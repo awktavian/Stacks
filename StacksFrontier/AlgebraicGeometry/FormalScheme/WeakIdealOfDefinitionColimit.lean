@@ -76,7 +76,7 @@ def SystemIndex : Type u := {I : IdealSheaf 𝔛.obj // I ∈ 𝒮}
 
 /-- Members of the system are ordered by reverse inclusion of their sections over every open. -/
 instance : Preorder (SystemIndex 𝒮) where
-  le I J := ∀ V, J.1.ideal V ≤ I.1.ideal V
+  le I J := ∀ V, J.val.ideal V ≤ I.val.ideal V
   le_refl _ _ := le_rfl
   le_trans _ _ _ h₁ h₂ V := (h₂ V).trans (h₁ V)
 
@@ -84,22 +84,22 @@ variable {𝒮}
 
 /-- The scheme `(𝔛, 𝒪_𝔛/ℐ)` of a member of the system. -/
 noncomputable abbrev systemScheme (I : SystemIndex 𝒮) : Scheme.{u} :=
-  I.1.quotientScheme (hI I.1 I.2) (hC I.1 I.2)
+  I.val.quotientScheme (hI I.val I.property) (hC I.val I.property)
 
 /-- The obvious morphism `(𝔛, 𝒪_𝔛/ℐ) → 𝔛` of a member of the system. -/
 noncomputable abbrev systemPoint (I : SystemIndex 𝒮) :
     schemeToLTRSObj (systemScheme hI hC I) ⟶ 𝔛.obj :=
-  I.1.quotientPoint (hI I.1 I.2) (hC I.1 I.2) h𝔛
+  I.val.quotientPoint (hI I.val I.property) (hC I.val I.property) h𝔛
 
 /-- For `𝒥 ⊆ ℐ`, the ideal sheaf `𝒥` kills the morphism `(𝔛, 𝒪_𝔛/ℐ) → 𝔛`. -/
 theorem kills_systemPoint_of_le {I J : SystemIndex 𝒮} (h : I ≤ J) :
-    J.1.Kills (systemPoint h𝔛 hI hC I) :=
-  fun V => (h V).trans (I.1.kills_quotientPoint (hI I.1 I.2) (hC I.1 I.2) h𝔛 V)
+    J.val.Kills (systemPoint h𝔛 hI hC I) :=
+  fun V => (h V).trans (I.val.kills_quotientPoint (hI I.val I.property) (hC I.val I.property) h𝔛 V)
 
 /-- The transition morphism `(𝔛, 𝒪_𝔛/ℐ) → (𝔛, 𝒪_𝔛/𝒥)` for `𝒥 ⊆ ℐ`. -/
 noncomputable def systemTransition {I J : SystemIndex 𝒮} (h : I ≤ J) :
     systemScheme hI hC I ⟶ systemScheme hI hC J :=
-  (J.1.existsUnique_quotientPoint_factor (hI J.1 J.2) (hC J.1 J.2) h𝔛 _
+  (J.val.existsUnique_quotientPoint_factor (hI J.val J.property) (hC J.val J.property) h𝔛 _
     (kills_systemPoint_of_le h𝔛 hI hC h)).choose
 
 /-- The transition morphism `(𝔛, 𝒪_𝔛/ℐ) → (𝔛, 𝒪_𝔛/𝒥)` composed with `(𝔛, 𝒪_𝔛/𝒥) → 𝔛` is
@@ -107,15 +107,16 @@ noncomputable def systemTransition {I J : SystemIndex 𝒮} (h : I ≤ J) :
 theorem systemTransition_comp {I J : SystemIndex 𝒮} (h : I ≤ J) :
     schemeToLTRS.map (systemTransition h𝔛 hI hC h) ≫ systemPoint h𝔛 hI hC J =
       systemPoint h𝔛 hI hC I :=
-  (J.1.existsUnique_quotientPoint_factor (hI J.1 J.2) (hC J.1 J.2) h𝔛 _
+  (J.val.existsUnique_quotientPoint_factor (hI J.val J.property) (hC J.val J.property) h𝔛 _
     (kills_systemPoint_of_le h𝔛 hI hC h)).choose_spec.1
 
 /-- Morphisms into a member of the system are determined by their composites with its point. -/
 theorem systemScheme_hom_ext {T : Scheme.{u}} {J : SystemIndex 𝒮} {a b : T ⟶ systemScheme hI hC J}
     (h : schemeToLTRS.map a ≫ systemPoint h𝔛 hI hC J =
       schemeToLTRS.map b ≫ systemPoint h𝔛 hI hC J) : a = b := by
-  obtain ⟨c, -, huniq⟩ := J.1.existsUnique_quotientPoint_factor (hI J.1 J.2) (hC J.1 J.2) h𝔛 _
-    ((J.1.kills_quotientPoint (hI J.1 J.2) (hC J.1 J.2) h𝔛).comp _)
+  obtain ⟨c, -, huniq⟩ := J.val.existsUnique_quotientPoint_factor (hI J.val J.property) (hC J.val
+      J.property) h𝔛 _
+    ((J.val.kills_quotientPoint (hI J.val J.property) (hC J.val J.property) h𝔛).comp _)
   exact (huniq a h).trans (huniq b rfl).symm
 
 /-- Composing with a transition morphism does not change the composite with the point. -/
@@ -141,44 +142,49 @@ a thickening by `isThickening_pullbackProj`. -/
 theorem isThickening_systemTransition {I J : SystemIndex 𝒮} (h : I ≤ J) :
     Stacks.Thickenings.IsThickening (systemTransition h𝔛 hI hC h) := by
   set φ := systemPoint h𝔛 hI hC J
-  have hτ : I.1.Kills (schemeToLTRS.map (systemTransition h𝔛 hI hC h) ≫ φ) := by
+  have hτ : I.val.Kills (schemeToLTRS.map (systemTransition h𝔛 hI hC h) ≫ φ) := by
     rw [systemTransition_comp]
-    exact I.1.kills_quotientPoint (hI I.1 I.2) (hC I.1 I.2) h𝔛
-  obtain ⟨m, hm, -⟩ := existsUnique_pullbackProj_factor I.1 (hI I.1 I.2) (hC I.1 I.2) h𝔛 _ hτ
-  obtain ⟨n, hn, -⟩ := I.1.existsUnique_quotientPoint_factor (hI I.1 I.2) (hC I.1 I.2) h𝔛
-    (schemeToLTRS.map (pullbackProj I.1 (hI I.1 I.2) (hC I.1 I.2) h𝔛 (φ := φ)) ≫ φ)
-    (kills_pullbackProj I.1 (hI I.1 I.2) (hC I.1 I.2) h𝔛)
+    exact I.val.kills_quotientPoint (hI I.val I.property) (hC I.val I.property) h𝔛
+  obtain ⟨m, hm, -⟩ := existsUnique_pullbackProj_factor I.val (hI I.val I.property) (hC I.val
+      I.property) h𝔛 _ hτ
+  obtain ⟨n, hn, -⟩ := I.val.existsUnique_quotientPoint_factor (hI I.val I.property) (hC I.val
+      I.property) h𝔛
+    (schemeToLTRS.map
+        (pullbackProj I.val (hI I.val I.property) (hC I.val I.property) h𝔛 (φ := φ)) ≫ φ)
+    (kills_pullbackProj I.val (hI I.val I.property) (hC I.val I.property) h𝔛)
   have hnτ : n ≫ systemTransition h𝔛 hI hC h =
-      pullbackProj I.1 (hI I.1 I.2) (hC I.1 I.2) h𝔛 (φ := φ) :=
+      pullbackProj I.val (hI I.val I.property) (hC I.val I.property) h𝔛 (φ := φ) :=
     systemScheme_hom_ext h𝔛 hI hC
       ((map_comp_systemTransition_comp_systemPoint h𝔛 hI hC h n).trans hn)
-  have := mono_pullbackProj I.1 (hI I.1 I.2) (hC I.1 I.2) h𝔛 (φ := φ)
+  have := mono_pullbackProj I.val (hI I.val I.property) (hC I.val I.property) h𝔛 (φ := φ)
   have : IsIso m := ⟨n, systemScheme_hom_ext h𝔛 hI hC (by
       rw [schemeToLTRS_map_comp_assoc, hn]
       erw [← schemeToLTRS_map_comp_assoc, hm]
       rw [systemTransition_comp, schemeToLTRS.map_id]
       exact (Category.id_comp _).symm),
-    (cancel_mono (pullbackProj I.1 (hI I.1 I.2) (hC I.1 I.2) h𝔛 (φ := φ))).mp (by
+    (cancel_mono
+        (pullbackProj I.val (hI I.val I.property) (hC I.val I.property) h𝔛 (φ := φ))).mp (by
       rw [Category.assoc, hm, hnτ, Category.id_comp])⟩
   rw [← hm]
   exact Stacks.Thickenings.isThickening_comp (Stacks.Thickenings.isThickening_of_isIso m)
-    (isThickening_pullbackProj I.1 (hI I.1 I.2) (hC I.1 I.2) h𝔛)
+    (isThickening_pullbackProj I.val (hI I.val I.property) (hC I.val I.property) h𝔛)
 
 /-- The morphisms `h_{(𝔛, 𝒪_𝔛/ℐ)} → h_𝔛` are compatible with the transitions. -/
 theorem yoneda_map_systemTransition_comp {I J : SystemIndex 𝒮} (h : I ≤ J) :
     yoneda.map (systemTransition h𝔛 hI hC h) ≫
-        J.1.quotientMorphism (hI J.1 J.2) (hC J.1 J.2) h𝔛 =
-      I.1.quotientMorphism (hI I.1 I.2) (hC I.1 I.2) h𝔛 := by
+        J.val.quotientMorphism (hI J.val J.property) (hC J.val J.property) h𝔛 =
+      I.val.quotientMorphism (hI I.val I.property) (hC I.val I.property) h𝔛 := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp, yonedaEquiv_yoneda_map]
-  exact InducedCategory.hom_ext ((J.1.quotientMorphism_app_hom (hI J.1 J.2) (hC J.1 J.2) h𝔛
+  exact InducedCategory.hom_ext ((J.val.quotientMorphism_app_hom (hI J.val J.property)
+      (hC J.val J.property) h𝔛
     _).trans (systemTransition_comp h𝔛 hI hC h))
 
 /-- The morphisms `h_{(𝔛, 𝒪_𝔛/ℐ)} → h_𝔛`, as a cocone over the system. -/
 noncomputable def systemCocone :
     systemDiagram h𝔛 hI hC ⋙ yoneda ⟶
       (Functor.const (SystemIndex 𝒮)).obj (mcQuillanFormalSchemePoints 𝔛) where
-  app I := I.1.quotientMorphism (hI I.1 I.2) (hC I.1 I.2) h𝔛
+  app I := I.val.quotientMorphism (hI I.val I.property) (hC I.val I.property) h𝔛
   naturality _ _ g := by
     simp only [Functor.comp_map, Functor.const_obj_map]
     exact yoneda_map_systemTransition_comp h𝔛 hI hC (leOfHom g)
@@ -202,7 +208,7 @@ theorem systemComparison_app_ι {T : Scheme.{u}} (I : SystemIndex 𝒮)
     (a : T ⟶ systemScheme hI hC I) :
     (systemComparison h𝔛 𝒮 hI hC).app (op T)
         ((colimit.ι (systemDiagram h𝔛 hI hC ⋙ yoneda) I).app (op T) a) =
-      (I.1.quotientMorphism (hI I.1 I.2) (hC I.1 I.2) h𝔛).app (op T) a :=
+      (I.val.quotientMorphism (hI I.val I.property) (hC I.val I.property) h𝔛).app (op T) a :=
   congrArg (fun η => η.app (op T) a) (colimit.ι_desc (Cocone.mk _ (systemCocone h𝔛 hI hC)) I)
 
 /-- For a directed family, the comparison map from the colimit is injective over every scheme. -/
@@ -219,7 +225,7 @@ theorem injective_systemComparison_app
     have := congrArg (fun z => z.hom) hxy
     simp only at this
     rwa [quotientMorphism_app_hom, quotientMorphism_app_hom] at this
-  obtain ⟨K, hK, hKle⟩ := hdir I.1 I.2 J.1 J.2
+  obtain ⟨K, hK, hKle⟩ := hdir I.val I.property J.val J.property
   have hIK : I ≤ ⟨K, hK⟩ := fun W => (hKle W).1
   have hJK : J ≤ ⟨K, hK⟩ := fun W => (hKle W).2
   have hx := congrArg (fun η => η.app (op T) a)
@@ -256,21 +262,22 @@ theorem isLocallySurjective_systemComparison
   set g : schemeToLTRSObj (V q).toScheme ⟶ 𝔛.obj := schemeToLTRS.map (V q).ι ≫ f
   have hg : Set.range g.toHom.base ⊆ (W : Set 𝔛.obj) := by
     rintro _ ⟨y, rfl⟩
-    exact hVU q y.2
+    exact hVU q y.property
   have : CompactSpace (V q).toScheme := isCompact_iff_compactSpace.mp (hVa q).isCompact
   obtain ⟨L, hL⟩ := exists_weakIdeal_kill_weakChartSections _ hW.chart.admissible hW.chart.iso g hg
   set e := weakChartSectionsHomeomorph _ hW.chart.admissible hW.chart.iso
-  have hnhds : e.symm ⁻¹' (L.1 : Set hW.chart.ring.α) ∈ nhds (0 : (𝔛.obj.presheaf.obj (op W)).α) :=
-    (L.2.1.preimage e.symm.continuous).mem_nhds (by
+  have hnhds : e.symm ⁻¹' (L.val : Set
+      hW.chart.ring.α) ∈ nhds (0 : (𝔛.obj.presheaf.obj (op W)).α) :=
+    (L.property.1.preimage e.symm.continuous).mem_nhds (by
       rw [Set.mem_preimage]
       rw [show e.symm 0 = 0 from (weakChartSectionsRingEquiv _ hW.chart.admissible
         hW.chart.iso).symm.map_zero]
-      exact L.1.zero_mem)
+      exact L.val.zero_mem)
   obtain ⟨I, hI𝒮, hIL⟩ := ((hfund.2 W hW).mem_iff).mp hnhds
   have hgI : I.Kills g := by
     refine I.kills_of_isCutOutOn (hC I hI𝒮) g hW hg fun t ht => ?_
     have := hL _ (hIL ht)
-    rwa [show (weakChartSections _ hW.chart.admissible hW.chart.iso).1 (e.symm t) = t from
+    rwa [show (weakChartSections _ hW.chart.admissible hW.chart.iso).val (e.symm t) = t from
       e.apply_symm_apply t] at this
   obtain ⟨k, hk, -⟩ := I.existsUnique_quotientPoint_factor (hI I hI𝒮) (hC I hI𝒮) h𝔛 g hgI
   exact ⟨(colimit.ι (systemDiagram h𝔛 hI hC ⋙ yoneda) ⟨I, hI𝒮⟩).app _ k,
@@ -289,7 +296,7 @@ theorem isColimitOfThickenings_of_isFundamentalSystem (hne : 𝒮.Nonempty)
     𝔛.IsColimitOfThickenings := by
   have : Nonempty (SystemIndex 𝒮) := ⟨⟨hne.some, hne.some_mem⟩⟩
   have : IsDirected (SystemIndex 𝒮) (· ≤ ·) := ⟨fun I J => by
-    obtain ⟨K, hK, hKle⟩ := hdir I.1 I.2 J.1 J.2
+    obtain ⟨K, hK, hKle⟩ := hdir I.val I.property J.val J.property
     exact ⟨⟨K, hK⟩, fun W => (hKle W).1, fun W => (hKle W).2⟩⟩
   exact ⟨SystemIndex 𝒮, inferInstance, inferInstance, inferInstance, systemDiagram h𝔛 hI hC,
     fun _ _ g => isThickening_systemTransition h𝔛 hI hC (leOfHom g), systemCocone h𝔛 hI hC,

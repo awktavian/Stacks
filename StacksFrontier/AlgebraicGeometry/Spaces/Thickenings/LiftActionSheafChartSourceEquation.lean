@@ -49,9 +49,9 @@ variable {Bb X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation
 
-variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
-  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-  {U' : SmallEtale C S hS X'.1}
+variable {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
+  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+  {U' : SmallEtale C S hS X'.obj}
   (P : ChartLiftPresentation C S hS p q a.hom U')
 
 /-- **The source comparison at a presented chart is the general chart-square comparison.**  The

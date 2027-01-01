@@ -127,7 +127,7 @@ private theorem coe_openSubspacesOrderIso_eq_range {X : (BigFppfOver B S hS)ᵒ�
     (hX : IsAlgebraicSpace B S hS X) (W : {W : Subfunctor X // IsOpenSubspace B S hS W}) :
     ((openSubspacesOrderIso B S hS X hX W : TopologicalSpace.Opens (points B S hS X)) :
         Set (points B S hS X)) =
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) :=
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) :=
   openSubspacesOrderIso_apply B S hS X hX W
 
 /-- Relative dimension at a point is unchanged by restricting the source to an open subspace
@@ -183,8 +183,8 @@ theorem range_pointsMap_boundedRelativeDimensionPart (d : ℕ)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f) :
     Set.range (pointsMap B S hS
-        (boundedRelativeDimensionPart B S hS d hX hY f hf).1.toFunctor
-        (boundedRelativeDimensionPart B S hS d hX hY f hf).1.ι) =
+        (boundedRelativeDimensionPart B S hS d hX hY f hf).val.toFunctor
+        (boundedRelativeDimensionPart B S hS d hX hY f hf).val.ι) =
       {x : points B S hS X | HasRelativeDimensionLEAt d B S hS f x} := by
   rw [setOf_hasRelativeDimensionLEAt_eq B S hS f d]
   simpa only [boundedRelativeDimensionPart, OrderIso.apply_symm_apply] using
@@ -201,17 +201,17 @@ theorem hasRelativeDimensionLE_boundedRelativeDimensionPart (d : ℕ)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f) :
     HasRelativeDimensionLE d B S hS
-      ((boundedRelativeDimensionPart B S hS d hX hY f hf).1.ι ≫ f) := by
+      ((boundedRelativeDimensionPart B S hS d hX hY f hf).val.ι ≫ f) := by
   intro x'
   obtain ⟨e, hed, hdim⟩ :
       HasRelativeDimensionLEAt d B S hS f (pointsMap B S hS
-        (boundedRelativeDimensionPart B S hS d hX hY f hf).1.toFunctor
-        (boundedRelativeDimensionPart B S hS d hX hY f hf).1.ι x') := by
+        (boundedRelativeDimensionPart B S hS d hX hY f hf).val.toFunctor
+        (boundedRelativeDimensionPart B S hS d hX hY f hf).val.ι x') := by
     rw [← Set.mem_ofPred_eq (p := fun x => HasRelativeDimensionLEAt d B S hS f x),
       ← range_pointsMap_boundedRelativeDimensionPart B S hS d hX hY f hf]
     exact ⟨x', rfl⟩
   exact ⟨e, hed, (hasRelativeDimensionAt_restrict_iff B S hS hY _
-    (boundedRelativeDimensionPart B S hS d hX hY f hf).2 f x' (e : ℕ∞)).2 hdim⟩
+    (boundedRelativeDimensionPart B S hS d hX hY f hf).property f x' (e : ℕ∞)).2 hdim⟩
 
 /-- **Hypothesis (3) of Stacks 06M3 for the first entry of Stacks 06M5: maximality.** Every
 open subspace of the source on which `f` has relative dimension `≤ d` is contained in
@@ -224,7 +224,7 @@ theorem le_boundedRelativeDimensionPart (d : ℕ)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
     (V : {V : Subfunctor X // IsOpenSubspace B S hS V})
-    (hV : HasRelativeDimensionLE d B S hS (V.1.ι ≫ f)) :
+    (hV : HasRelativeDimensionLE d B S hS (V.val.ι ≫ f)) :
     V ≤ boundedRelativeDimensionPart B S hS d hX hY f hf := by
   have hle : ((openSubspacesOrderIso B S hS X hX V :
         TopologicalSpace.Opens (points B S hS X)) : Set (points B S hS X)) ⊆
@@ -234,7 +234,8 @@ theorem le_boundedRelativeDimensionPart (d : ℕ)
       range_pointsMap_boundedRelativeDimensionPart]
     rintro x ⟨x', rfl⟩
     obtain ⟨e, hed, hdim⟩ := hV x'
-    exact ⟨e, hed, (hasRelativeDimensionAt_restrict_iff B S hS hY V.1 V.2 f x' (e : ℕ∞)).1 hdim⟩
+    exact ⟨e, hed,
+        (hasRelativeDimensionAt_restrict_iff B S hS hY V.val V.property f x' (e : ℕ∞)).1 hdim⟩
   exact (openSubspacesOrderIso B S hS X hX).le_iff_le.mp hle
 
 /-- `AlgebraicGeometry.Space.boundedRelativeDimensionPart` is a largest open subspace on which the
@@ -243,7 +244,7 @@ private theorem isGreatest_boundedRelativeDimensionPart (d : ℕ)
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f) :
     IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-      HasRelativeDimensionLE d B S hS (V.1.ι ≫ f)}
+      HasRelativeDimensionLE d B S hS (V.val.ι ≫ f)}
       (boundedRelativeDimensionPart B S hS d hX hY f hf) :=
   ⟨hasRelativeDimensionLE_boundedRelativeDimensionPart B S hS d hX hY f hf,
     fun V hV => le_boundedRelativeDimensionPart B S hS d hX hY f hf V hV⟩
@@ -268,7 +269,7 @@ theorem exists_isGreatest_hasRelativeDimensionLE (d : ℕ)
     (hY : IsAlgebraicSpace B S hS Y) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f) :
     ∃ W : {W : Subfunctor X // IsOpenSubspace B S hS W},
       IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-        HasRelativeDimensionLE d B S hS (V.1.ι ≫ f)} W :=
+        HasRelativeDimensionLE d B S hS (V.val.ι ≫ f)} W :=
   ⟨_, isGreatest_boundedRelativeDimensionPart B S hS d hX hY f hf⟩
 
 /-- **Stacks 06M5, first entry, hypothesis (4) of Stacks 06M3, for the canonical open
@@ -293,8 +294,8 @@ theorem boundedRelativeDimensionPart_preimage_of_isPullback (d : ℕ)
     (hY' : IsAlgebraicSpace B S hS Y') (hY : IsAlgebraicSpace B S hS Y)
     (hf : IsLocallyOfFiniteType B S hS f) :
     ∃ hf' : IsLocallyOfFiniteType B S hS f',
-      (boundedRelativeDimensionPart B S hS d hX' hY' f' hf').1 =
-        (boundedRelativeDimensionPart B S hS d hX hY f hf).1.preimage g' := by
+      (boundedRelativeDimensionPart B S hS d hX' hY' f' hf').val =
+        (boundedRelativeDimensionPart B S hS d hX hY f hf).val.preimage g' := by
   have hcat : IsPullback
       (ObjectProperty.homMk g' : (⟨X', hX'⟩ : AlgebraicSpaces B S hS) ⟶ ⟨X, hX⟩)
       (ObjectProperty.homMk f' : (⟨X', hX'⟩ : AlgebraicSpaces B S hS) ⟶ ⟨Y', hY'⟩)
@@ -305,10 +306,10 @@ theorem boundedRelativeDimensionPart_preimage_of_isPullback (d : ℕ)
     (isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback hcat hf
   refine ⟨hf', congrArg Subtype.val (?_ :
     boundedRelativeDimensionPart B S hS d hX' hY' f' hf' =
-      ⟨(boundedRelativeDimensionPart B S hS d hX hY f hf).1.preimage g',
+      ⟨(boundedRelativeDimensionPart B S hS d hX hY f hf).val.preimage g',
         isOpenSubspace_preimage B S hS g'
-          (boundedRelativeDimensionPart B S hS d hX hY f hf).1 hX hX'
-          (boundedRelativeDimensionPart B S hS d hX hY f hf).2⟩)⟩
+          (boundedRelativeDimensionPart B S hS d hX hY f hf).val hX hX'
+          (boundedRelativeDimensionPart B S hS d hX hY f hf).property⟩)⟩
   refine (openSubspacesOrderIso B S hS X' hX').injective (TopologicalSpace.Opens.ext ?_)
   rw [coe_openSubspacesOrderIso_eq_range, coe_openSubspacesOrderIso_eq_range,
     range_pointsMap_boundedRelativeDimensionPart, range_pointsMap_preimage_eq_preimage_range,
@@ -341,11 +342,11 @@ theorem eq_preimage_of_isGreatest_hasRelativeDimensionLE (d : ℕ)
     (hf : IsLocallyOfFiniteType B S hS f)
     (W : {W : Subfunctor X // IsOpenSubspace B S hS W})
     (hW : IsGreatest {V : {V : Subfunctor X // IsOpenSubspace B S hS V} |
-      HasRelativeDimensionLE d B S hS (V.1.ι ≫ f)} W)
+      HasRelativeDimensionLE d B S hS (V.val.ι ≫ f)} W)
     (W' : {W' : Subfunctor X' // IsOpenSubspace B S hS W'})
     (hW' : IsGreatest {V : {V : Subfunctor X' // IsOpenSubspace B S hS V} |
-      HasRelativeDimensionLE d B S hS (V.1.ι ≫ f')} W') :
-    W'.1 = W.1.preimage g' := by
+      HasRelativeDimensionLE d B S hS (V.val.ι ≫ f')} W') :
+    W'.val = W.val.preimage g' := by
   obtain ⟨hf', hpre⟩ :=
     boundedRelativeDimensionPart_preimage_of_isPullback B S hS d sq hX' hX hY' hY hf
   rw [hW'.unique (isGreatest_boundedRelativeDimensionPart B S hS d hX' hY' f' hf'),

@@ -217,7 +217,7 @@ theorem eq_zero_of_encard_invariant_zmod_le {G : Type*} [Group G] [TopologicalSp
       have h5 := (Padic.norm_int_le_pow_iff_dvd (((j' : ℕ) - j : ℕ) : ℤ) n).1
         (by exact_mod_cast h3)
       have h6 : ℓ ^ n ∣ (j' : ℕ) - j := by exact_mod_cast h5
-      have h7 : (j' : ℕ) - j < ℓ ^ n := lt_of_le_of_lt (Nat.sub_le _ _) j'.2
+      have h7 : (j' : ℕ) - j < ℓ ^ n := lt_of_le_of_lt (Nat.sub_le _ _) j'.isLt
       have h8 : 0 < (j' : ℕ) - j := Nat.sub_pos_of_lt hlt
       exact absurd (Nat.le_of_dvd h8 h6) (not_le.2 h7)
     calc ℓ ^ n = Nat.card (Fin (ℓ ^ n)) := (Nat.card_fin _).symm

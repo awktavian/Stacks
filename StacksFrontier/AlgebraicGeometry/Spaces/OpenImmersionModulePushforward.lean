@@ -95,7 +95,7 @@ inverse of the direct image.
 This is full faithfulness of the direct image read through the adjunction of Stacks 03LU: the
 counit of an adjunction is an isomorphism exactly when its right adjoint is fully faithful. -/
 theorem isIso_etaleModulePullbackAdjunction_counit (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS U.1 U.2) :
+    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS U.obj U.property) :
     IsIso ((etaleModulePullbackAdjunction B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).counit.app G) :=
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj).full
@@ -109,7 +109,7 @@ isomorphism `j_* ⋙ j^* ≅ 𝟭`. This is the functorial form of
 def etaleModulePullbackCounitIso (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom) :
     modulePushforward B S hS j ⋙
         etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj) ≅
-      𝟭 (Modules.{u, u} B S hS U.1 U.2) :=
+      𝟭 (Modules.{u, u} B S hS U.obj U.property) :=
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj).full
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj).faithful
   asIso (etaleModulePullbackAdjunction B S hS j (isEtale_of_isOpenImmersion B S hS hj)).counit

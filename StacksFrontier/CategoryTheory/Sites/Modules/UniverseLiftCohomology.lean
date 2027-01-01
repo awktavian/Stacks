@@ -83,12 +83,6 @@ end Square
 
 namespace RingTransport
 
--- The global instance `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is stated at a module
--- universe which is a `max` of four universe variables; at the free module universe `m` used
--- here, instance search against it leaves a stuck universe constraint. The instance that
--- applies is Mathlib's `SheafOfModules.instAbelian`, to which it unfolds.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D] {e : C ≌ D}
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
   {R : Sheaf J RingCat.{r₁}} {R' : Sheaf K RingCat.{r₂}} (T : RingTransport e R.obj R'.obj)

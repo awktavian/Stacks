@@ -92,31 +92,31 @@ for `f⁻¹ U` to be affine. No affineness of `f` is needed once `V` is given: t
 `f.resLE U V` is a morphism of affine schemes, so
 `Stacks.IdealSheaf.ideal_comap_top_of_isAffine` applies to it. -/
 theorem ideal_comap_of_isAffineOpen {X Y : Scheme.{u}} (I : Y.IdealSheafData) (f : X ⟶ Y)
-    (U : Y.affineOpens) (V : X.affineOpens) (e : V.1 ≤ f ⁻¹ᵁ U.1) :
-    (I.comap f).ideal V = Ideal.map (f.appLE U.1 V.1 e).hom (I.ideal U) := by
-  have hU : IsAffine U.1.toScheme := U.2
-  have hV : IsAffine V.1.toScheme := V.2
-  have hgtop : (f.resLE U.1 V.1 e).appTop =
-      U.1.topIso.hom ≫ f.appLE U.1 V.1 e ≫ V.1.topIso.inv := by
+    (U : Y.affineOpens) (V : X.affineOpens) (e : V.val ≤ f ⁻¹ᵁ U.val) :
+    (I.comap f).ideal V = Ideal.map (f.appLE U.val V.val e).hom (I.ideal U) := by
+  have hU : IsAffine U.val.toScheme := U.property
+  have hV : IsAffine V.val.toScheme := V.property
+  have hgtop : (f.resLE U.val V.val e).appTop =
+      U.val.topIso.hom ≫ f.appLE U.val V.val e ≫ V.val.topIso.inv := by
     rw [Scheme.Hom.appTop, Scheme.Hom.resLE_app_top]
-  have hcomap : (I.comap U.1.ι).comap (f.resLE U.1 V.1 e) = (I.comap f).comap V.1.ι := by
+  have hcomap : (I.comap U.val.ι).comap (f.resLE U.val V.val e) = (I.comap f).comap V.val.ι := by
     rw [← comap_comp, ← comap_comp, Scheme.Hom.resLE_comp_ι]
-  have key := Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap U.1.ι)
-    (f.resLE U.1 V.1 e)
-  have e1 : ((I.comap U.1.ι).comap (f.resLE U.1 V.1 e)).ideal
-        ⟨⊤, isAffineOpen_top V.1.toScheme⟩ =
-      Ideal.map V.1.topIso.inv.hom ((I.comap f).ideal V) :=
-    (congrArg (fun K : V.1.toScheme.IdealSheafData ↦
-        K.ideal ⟨⊤, isAffineOpen_top V.1.toScheme⟩) hcomap).trans
-      (Stacks.IdealSheaf.ideal_comap_ι_top (I.comap f) V.2 _)
-  have e2 : (I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top U.1.toScheme⟩ =
-      Ideal.map U.1.topIso.inv.hom (I.ideal U) :=
-    Stacks.IdealSheaf.ideal_comap_ι_top I U.2 _
-  have main : Ideal.map V.1.topIso.inv.hom ((I.comap f).ideal V) =
-      Ideal.map V.1.topIso.inv.hom (Ideal.map (f.appLE U.1 V.1 e).hom (I.ideal U)) := by
+  have key := Stacks.IdealSheaf.ideal_comap_top_of_isAffine (I.comap U.val.ι)
+    (f.resLE U.val V.val e)
+  have e1 : ((I.comap U.val.ι).comap (f.resLE U.val V.val e)).ideal
+        ⟨⊤, isAffineOpen_top V.val.toScheme⟩ =
+      Ideal.map V.val.topIso.inv.hom ((I.comap f).ideal V) :=
+    (congrArg (fun K : V.val.toScheme.IdealSheafData ↦
+        K.ideal ⟨⊤, isAffineOpen_top V.val.toScheme⟩) hcomap).trans
+      (Stacks.IdealSheaf.ideal_comap_ι_top (I.comap f) V.property _)
+  have e2 : (I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top U.val.toScheme⟩ =
+      Ideal.map U.val.topIso.inv.hom (I.ideal U) :=
+    Stacks.IdealSheaf.ideal_comap_ι_top I U.property _
+  have main : Ideal.map V.val.topIso.inv.hom ((I.comap f).ideal V) =
+      Ideal.map V.val.topIso.inv.hom (Ideal.map (f.appLE U.val V.val e).hom (I.ideal U)) := by
     rw [← e1, key, e2, Ideal.map_map, ← CommRingCat.hom_comp, hgtop, Iso.inv_hom_id_assoc,
       CommRingCat.hom_comp, ← Ideal.map_map]
-  exact Stacks.IdealSheaf.ideal_map_hom_injective V.1.topIso.symm main
+  exact Stacks.IdealSheaf.ideal_map_hom_injective V.val.topIso.symm main
 
 /-! ### The product ideal sheaf on an affine open of the fibre product -/
 
@@ -131,10 +131,10 @@ sections of `𝓘ⁿ` and of `𝓘'ⁿ`. -/
 theorem ideal_externalProduct_pow {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     (I : X.IdealSheafData) (I' : Y.IdealSheafData) (n : ℕ)
     (U : X.affineOpens) (V : Y.affineOpens) (W : (pullback f g).affineOpens)
-    (hU : W.1 ≤ pullback.fst f g ⁻¹ᵁ U.1) (hV : W.1 ≤ pullback.snd f g ⁻¹ᵁ V.1) :
+    (hU : W.val ≤ pullback.fst f g ⁻¹ᵁ U.val) (hV : W.val ≤ pullback.snd f g ⁻¹ᵁ V.val) :
     ((externalProduct f g I I') ^ n).ideal W =
-      Ideal.map ((pullback.fst f g).appLE U.1 W.1 hU).hom (I.ideal U ^ n) *
-        Ideal.map ((pullback.snd f g).appLE V.1 W.1 hV).hom (I'.ideal V ^ n) := by
+      Ideal.map ((pullback.fst f g).appLE U.val W.val hU).hom (I.ideal U ^ n) *
+        Ideal.map ((pullback.snd f g).appLE V.val W.val hV).hom (I'.ideal V ^ n) := by
   have h1 : ((externalProduct f g I I') ^ n).ideal W
       = ((I.comap (pullback.fst f g)).ideal W * (I'.comap (pullback.snd f g)).ideal W) ^ n := by
     simp [externalProduct]
@@ -156,11 +156,11 @@ identification of the two encodings of a power of an ideal sheaf. -/
 theorem obj_idealPow_externalProduct_affineOpen {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     (I : X.IdealSheafData) (I' : Y.IdealSheafData) (n : ℕ)
     (U : X.affineOpens) (V : Y.affineOpens) (W : (pullback f g).affineOpens)
-    (hU : W.1 ≤ pullback.fst f g ⁻¹ᵁ U.1) (hV : W.1 ≤ pullback.snd f g ⁻¹ᵁ V.1) :
+    (hU : W.val ≤ pullback.fst f g ⁻¹ᵁ U.val) (hV : W.val ≤ pullback.snd f g ⁻¹ᵁ V.val) :
     (idealPowerMultiple (Scheme.IdealSheafData.externalProduct f g I I') n
-          (structureModule (pullback f g))).toSubmodule.obj (op W.1) =
-      Ideal.map ((pullback.fst f g).appLE U.1 W.1 hU).hom (I.ideal U ^ n) *
-        Ideal.map ((pullback.snd f g).appLE V.1 W.1 hV).hom (I'.ideal V ^ n) :=
+          (structureModule (pullback f g))).toSubmodule.obj (op W.val) =
+      Ideal.map ((pullback.fst f g).appLE U.val W.val hU).hom (I.ideal U ^ n) *
+        Ideal.map ((pullback.snd f g).appLE V.val W.val hV).hom (I'.ideal V ^ n) :=
   (obj_idealPow_affineOpen_eq_ideal_pow _ n W).trans
     (Scheme.IdealSheafData.ideal_externalProduct_pow f g I I' n U V W hU hV)
 

@@ -158,14 +158,14 @@ public noncomputable def surjectiveDividedPowerPolynomialMap
     ext x
     rfl
   let qData := (D.homEquiv Q a).symm ⟨bPair, hbOver⟩
-  have hqAlg : qData.1.toRingHom.comp D.algebraMap.toRingHom = b := by
+  have hqAlg : qData.val.toRingHom.comp D.algebraMap.toRingHom = b := by
     have hh := D.homEquiv_apply Q a qData
-    have hval : (D.homEquiv Q a qData).1 = bPair :=
+    have hval : (D.homEquiv Q a qData).val = bPair :=
       congrArg Subtype.val ((D.homEquiv Q a).apply_symm_apply ⟨bPair, hbOver⟩)
     have hpair : bPair = IdealPair.Hom.comp
-        (IdealPair.Hom.ofDPMorphism qData.1) D.algebraMap := hval.symm.trans hh
+        (IdealPair.Hom.ofDPMorphism qData.val) D.algebraMap := hval.symm.trans hh
     have hr := congrArg IdealPair.Hom.toRingHom hpair.symm
-    change qData.1.toRingHom.comp D.algebraMap.toRingHom = bPair.toRingHom at hr
+    change qData.val.toRingHom.comp D.algebraMap.toRingHom = bPair.toRingHom at hr
     simpa only [bPair, IdealPair.Hom.ofRingHom] using hr
   let lift : Q.carrier →+* D.object.carrier :=
     SubringClass.subtype φ.toRingHom.range
@@ -184,22 +184,22 @@ public noncomputable def surjectiveDividedPowerPolynomialMap
     change (lift.comp q.toRingHom).comp coeff.toRingHom = D.algebraMap.toRingHom
     rw [hliftq]
     exact (congrArg DividedPowers.DPMorphism.toRingHom hφ.1).trans D.algebraMap_comp.symm
-  let r := liftDP.comp qData.1
+  let r := liftDP.comp qData.val
   have hrAlg : r.toRingHom.comp D.algebraMap.toRingHom = D.algebraMap.toRingHom := by
-    change lift.comp (qData.1.toRingHom.comp D.algebraMap.toRingHom) = _
+    change lift.comp (qData.val.toRingHom.comp D.algebraMap.toRingHom) = _
     rw [hqAlg, hliftb]
   have hrBase : r.comp D.structureMap = D.structureMap := by
     apply DividedPowers.DPMorphism.ext
     funext x
-    have hqbase : qData.1 (D.structureMap x) = a x := congrArg (fun g : B →+* Q.carrier => g x)
-      (congrArg DividedPowers.DPMorphism.toRingHom qData.2)
+    have hqbase : qData.val (D.structureMap x) = a x := congrArg (fun g : B →+* Q.carrier => g x)
+      (congrArg DividedPowers.DPMorphism.toRingHom qData.property)
     have hbase : liftDP (a x) = D.structureMap x :=
       calc
         liftDP (a x) = lift (q (coeff x)) := rfl
         _ = φ (coeff x) := (RingHom.ext_iff.mp hliftq (coeff x)).symm
         _ = D.structureMap x := congrArg (fun g : B →+* D.object.carrier => g x)
           (congrArg DividedPowers.DPMorphism.toRingHom hφ.1)
-    change liftDP (qData.1 (D.structureMap x)) = D.structureMap x
+    change liftDP (qData.val (D.structureMap x)) = D.structureMap x
     exact (congrArg liftDP hqbase).trans hbase
   have hrId : r = DividedPowers.DPMorphism.id D.object.dividedPowers := by
     have hid : (DividedPowers.DPMorphism.id D.object.dividedPowers).comp D.structureMap =
@@ -218,7 +218,7 @@ public noncomputable def surjectiveDividedPowerPolynomialMap
   refine ⟨φ, hφ.1, hφ.2, fun d => ?_⟩
   have hrd := congrArg (fun g : D.object.carrier →+* D.object.carrier => g d)
     (congrArg DividedPowers.DPMorphism.toRingHom hrId)
-  obtain ⟨x, hx⟩ := (qData.1 d).property
+  obtain ⟨x, hx⟩ := (qData.val d).property
   exact ⟨x, hx.trans hrd⟩
 
 end Crystalline

@@ -111,14 +111,14 @@ subscheme at the component's generic point over itself, and an open immersion in
 isomorphism of local rings. -/
 theorem componentMultiplicity_eq_of_isOpenImmersion {A B W' W : Scheme.{u}} (w' : W' ⟶ A)
     [IsClosedImmersion w'] (w : W ⟶ B) [IsClosedImmersion w] (q : W' ⟶ W) [IsOpenImmersion q]
-    (ξ : genericPoints W') (η : genericPoints W) (hη : q ξ.1 = η.1) :
+    (ξ : genericPoints W') (η : genericPoints W) (hη : q ξ.val = η.val) :
     componentMultiplicity w' ξ = componentMultiplicity w η := by
   rw [componentMultiplicity_eq_length_stalk w' ξ, componentMultiplicity_eq_length_stalk w η,
     ← hη]
-  have : IsIso (q.stalkMap ξ.1) :=
-    (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion q)).2 ξ.1
+  have : IsIso (q.stalkMap ξ.val) :=
+    (IsOpenImmersion.iff_isIso_stalkMap.mp (inferInstance : IsOpenImmersion q)).2 ξ.val
   exact congrArg (fun n : ℕ∞ => (n.toNat : ℤ))
-    (length_self_eq_of_commRingEquiv (asIso (q.stalkMap ξ.1)).commRingCatIsoToRingEquiv).symm
+    (length_self_eq_of_commRingEquiv (asIso (q.stalkMap ξ.val)).commRingCatIsoToRingEquiv).symm
 
 /-! ### Cartesian squares over an open immersion -/
 
@@ -188,8 +188,8 @@ theorem cycleAssociatedToClosedSubscheme_apply_of_isOpenImmersion (Cx Cy : ChowS
     (hW : schemeDeltaDimension Cy (w ≫ sB) ≤ (k : EInt))
     (hdim : ∀ x : A, relativeDimension Cx.dimensionFunction sA x =
       relativeDimension Cy.dimensionFunction sB (g x)) (x : A) :
-    (cycleAssociatedToClosedSubscheme Cx sA w' k).1 x =
-      (cycleAssociatedToClosedSubscheme Cy sB w k).1 (g x) := by
+    (cycleAssociatedToClosedSubscheme Cx sA w' k).val x =
+      (cycleAssociatedToClosedSubscheme Cy sB w k).val (g x) := by
   have hpt : ∀ z : W', g (w' z) = w (q z) := fun z => by
     simpa only [Scheme.Hom.comp_apply] using (congrArg (fun m : W' ⟶ B => m z) hsq).symm
   have hW' : schemeDeltaDimension Cx (w' ≫ sA) ≤ (k : EInt) := by
@@ -206,9 +206,9 @@ theorem cycleAssociatedToClosedSubscheme_apply_of_isOpenImmersion (Cx Cy : ChowS
       obtain ⟨η, hη, hcoeff'⟩ :=
         cycleAssociatedToClosedSubscheme_apply_eq_componentMultiplicity_of_mem_range
           Cy sB w k hW hgx hkB
-      have hqξ : q ξ.1 = η.1 := by
+      have hqξ : q ξ.val = η.val := by
         refine (inferInstance : IsClosedImmersion w).isClosedEmbedding.injective ?_
-        rw [← hpt ξ.1, hξ, hη]
+        rw [← hpt ξ.val, hξ, hη]
       rw [hcoeff, hcoeff', componentMultiplicity_eq_of_isOpenImmersion w' w q ξ η hqξ]
     · have hgx : g x ∉ Set.range (w : W → B) := fun hc =>
         hx (hrange.symm.subset (Set.mem_preimage.mpr hc))
@@ -228,8 +228,8 @@ theorem cycleAssociatedToClosedSubscheme_apply_of_isPullback (Cx Cy : ChowSituat
     (hW : schemeDeltaDimension Cy (w ≫ sB) ≤ (k : EInt))
     (hdim : ∀ x : A, relativeDimension Cx.dimensionFunction sA x =
       relativeDimension Cy.dimensionFunction sB (g x)) (x : A) :
-    (cycleAssociatedToClosedSubscheme Cx sA w' k).1 x =
-      (cycleAssociatedToClosedSubscheme Cy sB w k).1 (g x) :=
+    (cycleAssociatedToClosedSubscheme Cx sA w' k).val x =
+      (cycleAssociatedToClosedSubscheme Cy sB w k).val (g x) :=
   have : IsOpenImmersion q := isOpenImmersion_fst_of_isPullback L
   cycleAssociatedToClosedSubscheme_apply_of_isOpenImmersion Cx Cy sA sB g w w' q L.w
     (range_snd_eq_preimage_of_isPullback L) k hW hdim x
@@ -285,9 +285,9 @@ private theorem cycle_apply_fiber_of_isPullback (f : X ⟶ S) [LocallyOfFiniteTy
     (r : ℕ) (hdim : topologicalKrullDim ↥(pullback i (f.fiberι (i' t))) ≤ (r : WithBot ℕ∞))
     (x : fU.fiber t) :
     (cycleAssociatedToClosedSubscheme (fieldChowSituation (V.residueField t))
-        (fU.fiberToSpecResidueField t) w' (r : ℤ)).1 x =
+        (fU.fiberToSpecResidueField t) w' (r : ℤ)).val x =
       (cycleAssociatedToClosedSubscheme (fieldChowSituation (S.residueField (i' t)))
-        (f.fiberToSpecResidueField (i' t)) (fiberClosedImmersion f i (i' t)) (r : ℤ)).1
+        (f.fiberToSpecResidueField (i' t)) (fiberClosedImmersion f i (i' t)) (r : ℤ)).val
         (restrictedFiberMap f fU j i' h t x) :=
   cycleAssociatedToClosedSubscheme_apply_of_isPullback _ _ _ _ _ _ w' q L (r : ℤ)
     (schemeDeltaDimension_le_of_forall_relativeDimension_le _ _ _
@@ -314,7 +314,7 @@ theorem familyAssociatedToClosedSubscheme_openRestriction_apply (f : X ⟶ S)
     (i' : V ⟶ S) [IsOpenImmersion i'] (h : j ≫ f = fU ≫ i') (i : Z ⟶ X) [IsClosedImmersion i]
     (r : ℕ) (t : V)
     (hdim : topologicalKrullDim ↥(pullback i (f.fiberι (i' t))) ≤ (r : WithBot ℕ∞)) :
-    (restrictedFamily f fU j i' h r (familyAssociatedToClosedSubscheme f i r)).1 t =
+    (restrictedFamily f fU j i' h r (familyAssociatedToClosedSubscheme f i r)).val t =
       familyAssociatedToClosedSubscheme fU (pullback.fst j i) r t := by
   apply Subtype.ext
   ext x
@@ -325,7 +325,8 @@ theorem familyAssociatedToClosedSubscheme_openRestriction_apply (f : X ⟶ S)
       (asIso (i'.stalkMap t)).commRingCatIsoToRingEquiv).toCommRingCatIso.isIso_hom
   have : IsOpenImmersion (restrictedFiberMap f fU j i' h t) :=
     restrictedFiberMap_isOpenImmersion f fU j i' h t
-  refine ((restrictedFamily f fU j i' h r (familyAssociatedToClosedSubscheme f i r)).2 t x).trans ?_
+  refine ((restrictedFamily f fU j i' h r (familyAssociatedToClosedSubscheme f i r)).property t
+      x).trans ?_
   rw [familyAssociatedToClosedSubscheme_apply, familyAssociatedToClosedSubscheme_apply]
   exact (cycle_apply_fiber_of_isPullback f fU j i' h t i _
     (restrictedFiberClosedSubschemeMap f fU j i' h i t)
@@ -349,7 +350,7 @@ theorem familyAssociatedToClosedSubscheme_openRestriction (f : X ⟶ S) [Locally
     [IsOpenImmersion i'] (h : j ≫ f = fU ≫ i') (i : Z ⟶ X) [IsClosedImmersion i] (r : ℕ)
     (hdim : ∀ s : S,
       topologicalKrullDim ↥(pullback i (f.fiberι s)) ≤ (r : WithBot ℕ∞)) :
-    (restrictedFamily f fU j i' h r (familyAssociatedToClosedSubscheme f i r)).1 =
+    (restrictedFamily f fU j i' h r (familyAssociatedToClosedSubscheme f i r)).val =
       familyAssociatedToClosedSubscheme fU (pullback.fst j i) r :=
   funext fun t ↦
     familyAssociatedToClosedSubscheme_openRestriction_apply f fU j i' h i r t (hdim (i' t))

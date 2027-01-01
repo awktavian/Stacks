@@ -80,16 +80,16 @@ theorem isLocallyProjective_relativeDifferentials {X S : Scheme.{u}} {f : X ⟶ 
     Scheme.Modules.IsLocallyProjective (Scheme.Hom.relativeDifferentials f) := by
   rw [AlgebraicGeometry.isLocallyProjective_iff_exists_affineOpen_cover]
   refine ⟨Σ V : S.affineOpens, {U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ (V : S.Opens)},
-    fun i => (i.2.1 : X.Opens), TopologicalSpace.IsOpenCover.mk ?_, fun i => i.2.1.2, ?_⟩
+    fun i => (i.2.val : X.Opens), TopologicalSpace.IsOpenCover.mk ?_, fun i => i.2.val.property, ?_⟩
   · rw [iSup_sigma]
     exact (iSup_congr fun V : S.affineOpens =>
       Stacks.Smooth.iSup_affineOpens_le_eq X (f ⁻¹ᵁ (V : S.Opens))).trans
         (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top S))
   · rintro ⟨V, U, hUV⟩
-    show Module.Projective Γ(X, (U : X.Opens))
+    change Module.Projective Γ(X, (U : X.Opens))
       Γ(Scheme.Hom.relativeDifferentials f, (U : X.Opens))
-    let _ : IsAffine (U : X.Opens) := U.2
-    let _ : IsAffine (V : S.Opens) := V.2
+    let _ : IsAffine (U : X.Opens) := U.property
+    let _ : IsAffine (V : S.Opens) := V.property
     let _ : Algebra Γ(S, (V : S.Opens)) Γ(X, (U : X.Opens)) :=
       (f.appLE (V : S.Opens) (U : X.Opens) hUV).hom.toAlgebra
     have : Algebra.FormallySmooth Γ(S, (V : S.Opens)) Γ(X, (U : X.Opens)) := by
@@ -100,7 +100,7 @@ theorem isLocallyProjective_relativeDifferentials {X S : Scheme.{u}} {f : X ⟶ 
           (hf.resLE (U : X.Opens) (V : S.Opens) hUV))
     obtain ⟨e, -⟩ :=
       Stacks.AlgebraicGeometry.AffineDifferentialsIso.existsUnique_affineDifferentialsIso
-        f U.2 hUV V.2
+        f U.property hUV V.property
     have eL : Ω[Γ(X, (U : X.Opens))⁄Γ(S, (V : S.Opens))] ≃ₗ[Γ(X, (U : X.Opens))]
         Γ(Scheme.Hom.relativeDifferentials f, (U : X.Opens)) := e.symm.toLinearEquiv
     exact Module.Projective.of_equiv' eL

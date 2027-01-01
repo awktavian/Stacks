@@ -117,7 +117,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 morphisms differ by the transport along the equality. -/
 theorem pullbackComparison_symm_trans_pullbackComparison {T Z W : AlgebraicSpaces B S hS}
     {g₁ g₂ : T ⟶ Z} (h : g₁ = g₂) (p : Z ⟶ W) {v : T ⟶ W} (h₁ : g₁ ≫ p = v)
-    (h₂ : g₂ ≫ p = v) (M : Modules.{u, u} B S hS W.1 W.2) :
+    (h₂ : g₂ ≫ p = v) (M : Modules.{u, u} B S hS W.obj W.property) :
     (QuasiCoherentDescent.pullbackComparison B S hS g₁ p v h₁ M).symm ≪≫
         QuasiCoherentDescent.pullbackComparison B S hS g₂ p v h₂ M =
       eqToIso (congrArg (fun q : T ⟶ Z =>
@@ -132,7 +132,7 @@ composite `ψ_R` to the base of `M`, each taken through the factorization `ψ_U 
 theorem canonicalComparison_modulePullback_eq {T Y Z W : AlgebraicSpaces B S hS}
     (a b : T ⟶ Y) (φ : Y ⟶ Z) (π : Z ⟶ W) (h : a ≫ φ = b ≫ φ) {ψU : Y ⟶ W}
     (hU : φ ≫ π = ψU) {ψR : T ⟶ W} (wa : a ≫ ψU = ψR) (wb : b ≫ ψU = ψR)
-    (M : Modules.{u, u} B S hS W.1 W.2) :
+    (M : Modules.{u, u} B S hS W.obj W.property) :
     QuasiCoherentDescent.canonicalComparison a b φ φ h ((modulePullback B S hS π).obj M) =
       ((modulePullback B S hS a).mapIso
           (QuasiCoherentDescent.pullbackComparison B S hS φ π ψU hU M).symm ≪≫
@@ -164,21 +164,21 @@ end Canonical
 section ChartTwist
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
 
 /-- The twist `𝒪(1)` of the chart bundle `𝐏(ℰ|_V)`. -/
-abbrev chartBundleTwist (V : SmallEtale B S hS X.1) : (chartBundle E V).Modules :=
+abbrev chartBundleTwist (V : SmallEtale B S hS X.obj) : (chartBundle E V).Modules :=
   Stacks.RelativeProj.tautologicalDatumTwist (chartBundleModule E V)
 
 /-- The tautological quotient `π_V^* ℰ|_V ⟶ 𝒪(1)` of the chart bundle. -/
-abbrev chartBundleTautological (V : SmallEtale B S hS X.1) :
+abbrev chartBundleTautological (V : SmallEtale B S hS X.obj) :
     (Scheme.Modules.pullback (chartBundleToChart E V)).obj (chartBundleModule E V) ⟶
       chartBundleTwist E V :=
   Stacks.RelativeProj.tautologicalDatumUniv (chartBundleModule E V)
 
 /-- The comparison `h^* 𝒪_{𝐏(ℰ|_V)}(1) ≅ 𝒪_{𝐏(ℰ|_{V'})}(1)` of the twists along a morphism of
 charts. -/
-abbrev chartBundleTwistIso {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+abbrev chartBundleTwistIso {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     (Scheme.Modules.pullback (chartBundleMap E h)).obj (chartBundleTwist E V) ≅
       chartBundleTwist E V' :=
   Stacks.RelativeProj.tautologicalDatumTwistBaseChangeIso (chartSchemeMapOfSite h)
@@ -187,7 +187,7 @@ abbrev chartBundleTwistIso {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
 /-- The pullback of the tautological quotient of `𝐏(ℰ|_V)` along the morphism over `h : V' ⟶ V` is
 the tautological quotient of `𝐏(ℰ|_{V'})`, through the canonical identification of the pulled-back
 module. -/
-theorem chartBundleTwistIso_spec {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem chartBundleTwistIso_spec {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     (Scheme.Modules.pullback (chartBundleMap E h)).map (chartBundleTautological E V) ≫
         (chartBundleTwistIso E h).hom =
       (Scheme.Modules.pullbackComp (chartBundleMap E h) (chartBundleToChart E V)).hom.app
@@ -209,7 +209,7 @@ chart bundles `𝐏(ℰ|_{V'}) ⇉ 𝐏(ℰ|_V)` of the tautological quotient of
 tautological quotient of `𝐏(ℰ|_{V'})`: the comparison of the two pulled-back twists through
 `𝒪_{𝐏(ℰ|_{V'})}(1)` carries the one to the other, through the canonical identification of the two
 pulled-back modules through `π_{V'}^* ℰ|_{V'}`. -/
-theorem chartBundleTautological_pullback_comparison {V V' : SmallEtale B S hS X.1}
+theorem chartBundleTautological_pullback_comparison {V V' : SmallEtale B S hS X.obj}
     (h₁ h₂ : V' ⟶ V) :
     (Scheme.Modules.pullback (chartBundleMap E h₁)).map (chartBundleTautological E V) ≫
         (chartBundleTwistIso E h₁).hom ≫ (chartBundleTwistIso E h₂).inv =
@@ -249,7 +249,7 @@ end ChartTwist
 section QuotientReading
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) (hE : E.IsQuasicoherentOnSite)
+  (E : Modules.{u, u} B S hS X.obj X.property) (hE : E.IsQuasicoherentOnSite)
 
 /-- The morphism of readings on the scheme of `T` of `N ⟶ L` determined by a morphism
 `univ : ρ^*ℰ_Y ⟶ T_U` of modules on the scheme of `T`, through the reading `κ₀` of
@@ -277,11 +277,11 @@ end QuotientReading
 section Bundle
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- The twist of a chart bundle is quasi-coherent, being invertible. -/
-instance isQuasicoherent_chartBundleTwist (V : SmallEtale B S hS X.1) :
+instance isQuasicoherent_chartBundleTwist (V : SmallEtale B S hS X.obj) :
     (chartBundleTwist E V).IsQuasicoherent := by
   have h1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (chartBundleTwist E V) 1 :=
@@ -304,14 +304,14 @@ abbrev projectiveBundleAtlas :
   presentationAtlas (projectiveBundleChartPresentation E hfree)
 
 /-- The presenting chart of `X`. -/
-abbrev bundleBaseChart (X : AlgebraicSpaces B S hS) : SmallEtale B S hS X.1 :=
+abbrev bundleBaseChart (X : AlgebraicSpaces B S hS) : SmallEtale B S hS X.obj :=
   presentationChart (projectiveBundlePresentation X)
 
 /-- The projection of the presenting chart bundle to the presenting chart, as a morphism of the
 site. -/
 abbrev projectiveBundleChartProj :
     (projectiveBundleChartPresentation E hfree).U ⟶
-      (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X) :=
+      (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X) :=
   (projectiveBundleChartFamily E hfree).siteToChart (bundleBaseChart X)
 
 /-- The square `P_U ⟶ U ⟶ X` equals `P_U ⟶ P ⟶ X`. -/
@@ -324,8 +324,8 @@ theorem representedSpaceMap_projectiveBundleChartProj_comp :
 /-- The inverse image `φ^*π^*ℰ` of `ℰ` to the presenting chart bundle, along the atlas `φ` and the
 projection `π` of the projective bundle. -/
 abbrev projectiveBundleChartModule :
-    Modules.{u, u} B S hS (projectiveBundleGroupoid E hfree).objects.1
-      (projectiveBundleGroupoid E hfree).objects.2 :=
+    Modules.{u, u} B S hS (projectiveBundleGroupoid E hfree).objects.obj
+      (projectiveBundleGroupoid E hfree).objects.property :=
   (modulePullback B S hS (projectiveBundleAtlas E hfree)).obj
     ((modulePullback B S hS (projectiveBundleProj E hfree)).obj E)
 
@@ -338,8 +338,8 @@ theorem isQuasicoherentOnSite_projectiveBundleChartModule :
 /-- **The twist `𝒪_{P_U}(1)` of the presenting chart bundle, as a quasi-coherent module on the
 space of objects of the groupoid** `P_U`. -/
 def projectiveBundleChartTwist :
-    Modules.{u, u} B S hS (projectiveBundleGroupoid E hfree).objects.1
-      (projectiveBundleGroupoid E hfree).objects.2 :=
+    Modules.{u, u} B S hS (projectiveBundleGroupoid E hfree).objects.obj
+      (projectiveBundleGroupoid E hfree).objects.property :=
   ((representedQuasicoherentSchemeEquivalence B S hS
     (projectiveBundleChartPresentation E hfree).U).functor.obj
       ⟨chartBundleTwist E (bundleBaseChart X), isQuasicoherent_chartBundleTwist E _⟩).obj
@@ -429,9 +429,9 @@ private theorem descent_assembly_shape
     rw [← hnats, hRUq]
     simp only [Functor.map_comp, Category.assoc]
   rw [hs, hRUq]
-  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_assoc, Iso.map_inv_hom_id_assoc]
+  simp only [Functor.map_comp, Category.assoc, Iso.hom_inv_id_assoc, Iso.inv_hom_id_map_assoc]
   rw [reassoc_of% hsch, hsq]
-  simp only [Category.assoc, Iso.map_inv_hom_id_assoc]
+  simp only [Category.assoc, Iso.inv_hom_id_map_assoc]
 
 end Assembly
 
@@ -483,7 +483,7 @@ end Assembly'
 section Relation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 omit hE in
@@ -498,15 +498,15 @@ theorem schemeHom_comp_eq_of_eq {P' P Y' Y : BigFppfOver B S hS} {t : P' ⟶ P} 
     _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) x.left) heq
 
 /-- The relation chart of the presentation of `X`. -/
-abbrev bundleRelationChart (X : AlgebraicSpaces B S hS) : SmallEtale B S hS X.1 :=
+abbrev bundleRelationChart (X : AlgebraicSpaces B S hS) : SmallEtale B S hS X.obj :=
   presentationRelationChart (projectiveBundlePresentation X)
 
 /-- The square of the chart bundles over a morphism of charts, in the site. -/
-theorem siteMap_comp_siteToChart {V V' : SmallEtale B S hS X.1} (h : V' ⟶ V) :
+theorem siteMap_comp_siteToChart {V V' : SmallEtale B S hS X.obj} (h : V' ⟶ V) :
     (projectiveBundleChartFamily E hfree).siteMap h ≫
         (projectiveBundleChartFamily E hfree).siteToChart V =
       (projectiveBundleChartFamily E hfree).siteToChart V' ≫
-        (SmallEtale.toOver B S hS X.1).map h :=
+        (SmallEtale.toOver B S hS X.obj).map h :=
   ((projectiveBundleChartFamily E hfree).isPullback_siteMap h).w
 
 end Relation
@@ -516,7 +516,7 @@ end Relation
 section Descent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 omit hE in
@@ -553,7 +553,7 @@ abbrev bundleRelationSource :
 /-- The projection of the relation chart bundle to the relation chart, in the site. -/
 abbrev bundleRelationProj :
     (projectiveBundleChartPresentation E hfree).R ⟶
-      (SmallEtale.toOver B S hS X.1).obj (bundleRelationChart X) :=
+      (SmallEtale.toOver B S hS X.obj).obj (bundleRelationChart X) :=
   (projectiveBundleChartFamily E hfree).siteToChart (bundleRelationChart X)
 
 /-- A leg of the relation chart bundle, over a morphism of charts `h`, followed by `P_U ⟶ P ⟶ X`
@@ -598,7 +598,7 @@ section Generic
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) (hE : E.IsQuasicoherentOnSite)
+  (E : Modules.{u, u} B S hS X.obj X.property) (hE : E.IsQuasicoherentOnSite)
 
 /-- The comparison of the two pullbacks of a tautological quotient over a relation through the
 two commutative squares, as a named proposition. -/
@@ -801,7 +801,7 @@ theorem representedZariski_map_comp_reading
 `J : a^*N ≅ b^*N` of its two inverse images along `a, b : A' ⟶ A`: there is a morphism
 `β : a^*L ⟶ b^*L` with `a^*q ≫ β = J ≫ b^*q`. -/
 def IsoCompatible {A A' : AlgebraicSpaces B S hS} (a b : A' ⟶ A)
-    {N L : Modules.{u, u} B S hS A.1 A.2}
+    {N L : Modules.{u, u} B S hS A.obj A.property}
     (J : (modulePullback B S hS a).obj N ≅ (modulePullback B S hS b).obj N) (q : N ⟶ L) :
     Prop :=
   ∃ β : (modulePullback B S hS a).obj L ⟶ (modulePullback B S hS b).obj L,
@@ -892,17 +892,17 @@ section Concrete
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- **The comparison of the two pullbacks of the tautological quotient over a pair of morphisms
 of charts**, in the shape `AlgebraicGeometry.Space.TwistComparisonHyp`. -/
-theorem twistComparisonHyp_chartBundle {V V' : SmallEtale B S hS X.1} (h₁ h₂ : V' ⟶ V) :
+theorem twistComparisonHyp_chartBundle {V V' : SmallEtale B S hS X.obj} (h₁ h₂ : V' ⟶ V) :
     TwistComparisonHyp E hE ((projectiveBundleChartFamily E hfree).siteMap h₁)
       ((projectiveBundleChartFamily E hfree).siteMap h₂)
       ((projectiveBundleChartFamily E hfree).siteToChart V)
       ((projectiveBundleChartFamily E hfree).siteToChart V')
-      ((SmallEtale.toOver B S hS X.1).map h₁) ((SmallEtale.toOver B S hS X.1).map h₂)
+      ((SmallEtale.toOver B S hS X.obj).map h₁) ((SmallEtale.toOver B S hS X.obj).map h₂)
       (representedSpaceMap_toOver_map_comp_chartToSpace h₁)
       (representedSpaceMap_toOver_map_comp_chartToSpace h₂)
       (siteMap_comp_siteToChart E hfree h₁) (siteMap_comp_siteToChart E hfree h₂)
@@ -924,9 +924,9 @@ theorem twistComparisonHyp_projectiveBundle :
         (presentationRelationSourceHom (projectiveBundlePresentation X)))
       ((projectiveBundleChartFamily E hfree).siteToChart (bundleBaseChart X))
       ((projectiveBundleChartFamily E hfree).siteToChart (bundleRelationChart X))
-      ((SmallEtale.toOver B S hS X.1).map
+      ((SmallEtale.toOver B S hS X.obj).map
         (presentationRelationTargetHom (projectiveBundlePresentation X)))
-      ((SmallEtale.toOver B S hS X.1).map
+      ((SmallEtale.toOver B S hS X.obj).map
         (presentationRelationSourceHom (projectiveBundlePresentation X)))
       (representedSpaceMap_toOver_map_comp_chartToSpace
         (presentationRelationTargetHom (projectiveBundlePresentation X)))

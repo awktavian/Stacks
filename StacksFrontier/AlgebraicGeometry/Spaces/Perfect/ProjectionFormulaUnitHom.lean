@@ -30,6 +30,12 @@ of `D(𝒪_Y)`, it is compatible with the boundary maps of distinguished triangl
   `D_QCoh(𝒪_Y)` for `f` quasi-compact and quasi-separated and `P ∈ D_QCoh(𝒪_X)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -39,8 +45,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -54,9 +58,12 @@ def smallEtaleDerivedPullbackUnitIso (f : X ⟶ Y) :
     (smallEtaleRingedToposHom B S hS f)
 
 /-- The derived pushforward `Rf_*` along a morphism of algebraic spaces is additive. -/
-instance (f : X ⟶ Y) : (derivedPushforward (X := smallEtaleRingedTopos B S hS _)
+theorem additive_derivedPushforward
+    (f : X ⟶ Y) : (derivedPushforward (X := smallEtaleRingedTopos B S hS _)
     (Y := smallEtaleRingedTopos B S hS _) (smallEtaleRingedToposHom B S hS f)).Additive :=
   Functor.IsTriangulated.instAdditive (derivedModulePushforward B S hS f)
+
+attribute [local instance] AlgebraicGeometry.Space.additive_derivedPushforward
 
 /-- The derived pullback `Lf^*` along a morphism of algebraic spaces is additive, as a left
 adjoint. -/

@@ -78,6 +78,14 @@ public theorem subsingleton_H_of_isDenseSubsite
       ((Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}).functor.obj F) q)) :
     Subsingleton (Sheaf.H.{w} F q) := by
   let E := Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}
+  have : HasBinaryProducts (Sheaf K AddCommGrpCat.{a}) := by
+    have := Abelian.hasFiniteBiproducts (C := Sheaf K AddCommGrpCat.{a})
+    have := hasBinaryBiproducts_of_finite_biproducts (Sheaf K AddCommGrpCat.{a})
+    exact hasBinaryProducts_of_hasBinaryBiproducts
+  have : PreservesLimitsOfShape (Discrete WalkingPair) E.symm.functor :=
+    have := E.toAdjunction.rightAdjoint_preservesLimits.{0, 0}; inferInstance
+  have : E.symm.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isRightAdjoint _
   have : E.symm.functor.Additive := Functor.additive_of_preserves_binary_products _
   exact Stacks.CohomologyVanishing.subsingleton_ext_of_iso_source
     ((equivCommuteConstant' J AddCommGrpCat.{a} K G hTC hTD).app
@@ -104,6 +112,14 @@ public theorem subsingleton_H_of_isDenseSubsite'
       ((Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}).inverse.obj F) q)) :
     Subsingleton (Sheaf.H.{w'} F q) := by
   let E := Functor.IsDenseSubsite.sheafEquiv J K G AddCommGrpCat.{a}
+  have : HasBinaryProducts (Sheaf J AddCommGrpCat.{a}) := by
+    have := Abelian.hasFiniteBiproducts (C := Sheaf J AddCommGrpCat.{a})
+    have := hasBinaryBiproducts_of_finite_biproducts (Sheaf J AddCommGrpCat.{a})
+    exact hasBinaryProducts_of_hasBinaryBiproducts
+  have : PreservesLimitsOfShape (Discrete WalkingPair) E.functor :=
+    have := E.symm.toAdjunction.rightAdjoint_preservesLimits.{0, 0}; inferInstance
+  have : E.functor.PreservesZeroMorphisms :=
+    Functor.preservesZeroMorphisms_of_isRightAdjoint _
   have : E.functor.Additive := Functor.additive_of_preserves_binary_products _
   exact Stacks.CohomologyVanishing.subsingleton_ext_of_iso_source
     ((equivCommuteConstant J AddCommGrpCat.{a} K G hTC hTD).app

@@ -122,7 +122,7 @@ theorem mono_residueFieldMorphism_comp_of_isClosedImmersion
     (hYdec : IsDecentSpace B S hS Y) {i : Y ⟶ X} (hi : IsClosedImmersion B S hS i)
     (y : points B S hS Y) :
     Mono (residueFieldMorphism B S hS Y hYdec y ≫ i) :=
-  have := (residueFieldRepresentative B S hS Y hYdec y).2.2
+  have := (residueFieldRepresentative B S hS Y hYdec y).property.2
   have := mono_of_isClosedImmersion B S hS i hi
   mono_comp _ _
 
@@ -166,7 +166,7 @@ theorem IntegralClosedSubspace.closureImage_eq_pushforward (hX : IsAlgebraicSpac
     IntegralClosedSubspace.closureImage B S hS hX hXdec i Z =
       IntegralClosedSubspace.pushforward B S hS hX hY hXdec hi Z := by
   refine injective_integralClosedSubspaceSupport B S hS hX (IrreducibleCloseds.ext ?_)
-  show subspacePointSet B S hS X
+  change subspacePointSet B S hS X
       (IntegralClosedSubspace.closureImage B S hS hX hXdec i Z).subspace =
     subspacePointSet B S hS X
       (IntegralClosedSubspace.pushforward B S hS hX hY hXdec hi Z).subspace
@@ -239,7 +239,8 @@ theorem properPushforwardInDimension_eq_properCyclePushforward (sX : X ⟶ D.spa
     properPushforwardInDimension D sX sY hX hY f hfB hf k α =
       properCyclePushforward D sX hX sY hY hfB hf.2.1.2 k α :=
   Subtype.ext (funext fun Z' =>
-    properPushforwardCoeffInDimension_eq_properCyclePushforwardCoeff D sX sY hX hY f k α.1 α.2 Z')
+    properPushforwardCoeffInDimension_eq_properCyclePushforwardCoeff D sX sY hX hY f k α.val
+        α.property Z')
 
 /-- Proper pushforward of cycles does not see the name of the morphism: equal morphisms push
 forward equally. -/
@@ -359,7 +360,7 @@ theorem properCyclePushforward_ι_eq_integralClosedSubspacePushforward (sX : X �
           W.isClosedSubspace.2) k c =
       integralClosedSubspacePushforward D sX hX W k c :=
   Subtype.ext (funext fun Z =>
-    properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward D sX hX W c.1 Z)
+    properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward D sX hX W c.val Z)
 
 end Inclusion
 

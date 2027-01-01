@@ -34,6 +34,21 @@ isomorphism by testing it against the generator `L(g')^*M`, for `M` a perfect ge
 (`CategoryTheory.InternalHomTrace.pushforwardTrace_baseChange`).
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_quasicoherentDerivedPushforward
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedToposModules
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_smallEtaleModel
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -47,8 +62,6 @@ attribute [-instance] SheafOfModules.hasBinBiprod
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -89,7 +102,7 @@ private theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isIso_derivedPushf
   have hs : QcohDerived B S hS X' ((smallEtaleDerivedModulePullback B S hS g).obj
       (((smallEtaleDerivedSheafHom B S hS X).obj (op M)).obj K)) :=
     derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ g _ hH
-  let φ : (⟨_, hs⟩ : QuasicoherentDerivedCategory.{u, u} B S hS X'.1 X'.2) ⟶ ⟨_, ht⟩ :=
+  let φ : (⟨_, hs⟩ : QuasicoherentDerivedCategory.{u, u} B S hS X'.obj X'.property) ⟶ ⟨_, ht⟩ :=
     ObjectProperty.homMk (smallEtaleDerivedPullbackSheafHomMap g M K)
   have : IsIso ((QcohDerived B S hS X).ι.map
       ((quasicoherentDerivedPushforward B S hS g hgqc hgqs).map φ)) := h
@@ -107,7 +120,7 @@ isomorphisms of `D_QCoh` (Stacks 0E4R). -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom {X X' : AlgebraicSpaces B S hS}
     (g : X' ⟶ X) (hg : IsAffineHom B S hS g.hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M)
+    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) M)
     (hK : QcohDerived B S hS X K) :
     IsIso (smallEtaleDerivedPullbackSheafHomMap g M K) := by
   have hgqc := isQuasiCompact_of_isAffineHom_hom g hg
@@ -116,7 +129,7 @@ theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom {X X' : Algebr
   have h := isIso_derivedPushforward_map_smallEtaleDerivedPullbackSheafHomMap g hgqc hgqs M K hH hK
     (isIso_leftTensorHomDiagonal_of_model X _ M K (by
       rw [← RingedSite.derivedTensorHomDiagonal_eq_leftTensorHomDiagonal]
-      exact isIso_derivedTensorHomDiagonal_of_isPerfect B S hS X.1 X.2 _ _ _
+      exact isIso_derivedTensorHomDiagonal_of_isPerfect B S hS X.obj X.property _ _ _
         (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X M hM)))
   have ht : QcohDerived B S hS X' (((smallEtaleDerivedSheafHom B S hS X').obj
       (op ((smallEtaleDerivedModulePullback B S hS g).obj M))).obj
@@ -134,15 +147,16 @@ Stacks 0E4R). -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoherent
     {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (hg : IsAffineHom B S hS g.hom)
     (M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hM : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2) M)
+    (hM : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property) M)
     (hK : DerivedCategoryB.derivedCategoryBPlus
           (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
           (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) K)
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O))) K)
     (hgK : DerivedCategoryB.IsBoundedBelow ((smallEtaleDerivedModulePullback B S hS g).obj K))
     (hfin : Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-        (smallEtaleModelRingedSite B S hS X.1 X.2))
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj
         ((derivedPushforward (X := smallEtaleRingedTopos B S hS X')
           (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g)).obj
@@ -154,7 +168,7 @@ theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isAffineHom_of_isPseudoCoh
   have h := isIso_derivedPushforward_map_smallEtaleDerivedPullbackSheafHomMap g hgqc hgqs M K hH
     hK.2 (isIso_leftTensorHomDiagonal_of_model X _ M K (by
       rw [← RingedSite.derivedTensorHomDiagonal_eq_leftTensorHomDiagonal]
-      exact isIso_derivedTensorHomDiagonal_of_isPseudoCoherent B S hS X.1 X.2 _ _ _
+      exact isIso_derivedTensorHomDiagonal_of_isPseudoCoherent B S hS X.obj X.property _ _ _
         (isPseudoCoherent_smallEtaleModelDerivedEquivalence_functor_obj B S hS X M hM)
         (isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj B S hS X K hK.1) hfin))
   have ht : QcohDerived B S hS X' (((smallEtaleDerivedSheafHom B S hS X').obj
@@ -169,10 +183,10 @@ section Square
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
-  (hTor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
+  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
+  (hTor : TorIndependent X.property Y'.property Y.property f.hom g.hom)
 
 /-- The map of Stacks 08JF on algebraic spaces is the abstract pullback map of internal Homs. -/
 theorem smallEtaleDerivedPullbackSheafHomMap_eq {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
@@ -191,8 +205,8 @@ theorem smallEtaleDerivedPullbackSheafHomMap_eq {X X' : AlgebraicSpaces B S hS} 
 followed by `R𝓗om(L(g')^*M, α_K)` and the trace map of `f'`, after the base change map and read in
 `R𝓗om(Lg^*Rf_*M, Lg^*K)`, is `Lg^*` of the trace map of `f` followed by the map of Stacks 08JF. -/
 theorem smallEtalePushforwardTrace_baseChange
-    (M : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2)
+    (M : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property)
     [IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w M.obj)] :
     Stacks.CategoryTheory.BaseChange.map (smallEtaleDerivedModuleAdjunction B S hS f)
         (smallEtaleDerivedModuleAdjunction B S hS f')

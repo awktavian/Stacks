@@ -46,10 +46,10 @@ variable (X : AlgebraicGeometry.RingedSite.{u, v, w})
 theorem tensorWithComplexDG_unit_mem
     (M : (dgCategory.{_, _, max u v w t s} (Rep.{u, v, w, t, s, o} X R K).algebra).Obj)
     (p : ℤ) (x : M.grading p) :
-    ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.unit.app M).1.1 (x : M.M) ∈
+    ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.unit.app M).val.val (x : M.M) ∈
       ((Rep.{u, v, w, t, s, o} X R K).functor.obj
         ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).functor.obj M)).grading p := by
-  have h := ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.unit.app M).1.2.1 p
+  have h := ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).adjunction.unit.app M).val.property.1 p
     (x : M.M) x.property
   rw [add_zero] at h
   exact h
@@ -120,7 +120,7 @@ theorem tensorWithComplexDG_unit_map
     (Rep.{u, v, w, t, s, o} X R K).moduleHom
         ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).functor.obj M') (p + n)
         ⟨_, tensorWithComplexDG_unit_mem.{u, v, w, t, s, o} X R K M' (p + n)
-          ⟨f.1 x, f.2.1 p x x.property⟩⟩ =
+          ⟨f.val x, f.property.1 p x x.property⟩⟩ =
       (CompDG.{u, v, w, t, s, o} X R).comp (show n + p = p + n by omega)
         ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).functor.map f)
         ((Rep.{u, v, w, t, s, o} X R K).moduleHom
@@ -132,7 +132,7 @@ theorem tensorWithComplexDG_unit_map
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ?_)
   ext y
   refine eq_of_heq ((tensorWithComplexDG_unit_pure_heq.{u, v, w, t, s, o} X R K M' (p + n) q d
-    (by omega) ⟨f.1 x, f.2.1 p x x.property⟩ U y).trans ?_)
+    (by omega) ⟨f.val x, f.property.1 p x x.property⟩ U y).trans ?_)
   change HEq _ ((((tensorWithComplexDG.{u, v, w, t, s, o} X R K).functor.map f).v (q + p) d
     (by omega)).val.app U (((((Rep.{u, v, w, t, s, o} X R K).moduleHom
       ((tensorWithComplexDG.{u, v, w, t, s, o} X R K).functor.obj M) p

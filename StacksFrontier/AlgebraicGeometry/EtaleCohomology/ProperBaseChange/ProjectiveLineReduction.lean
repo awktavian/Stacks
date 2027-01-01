@@ -155,7 +155,7 @@ for the restriction of `f` over every affine open of the target, then it does so
 is the use the source makes of Lemma 59.51.6. -/
 public def BaseChangeZariskiLocalOnBase : Prop :=
   ∀ {X Y : Scheme.{u}} (f : X ⟶ Y),
-    (∀ V : Y.affineOpens, CohomologyCommutesWithBaseChange.{u, v} (f ∣_ V.1)) →
+    (∀ V : Y.affineOpens, CohomologyCommutesWithBaseChange.{u, v} (f ∣_ V.val)) →
       CohomologyCommutesWithBaseChange.{u, v} f
 
 /-- **[Stacks, Tag 0A4E].** Cohomology commutes with base change for a finite morphism. -/
@@ -200,7 +200,7 @@ public theorem cohomologyCommutesWithBaseChange_projectiveLineTowerHom
   induction n with
   | zero => exact hfin (𝟙 S) inferInstance
   | succ n ih =>
-      show CohomologyCommutesWithBaseChange.{u, v}
+      change CohomologyCommutesWithBaseChange.{u, v}
         ((ProjectiveSpace 1 (projectiveLineTower S n) ↘ projectiveLineTower S n) ≫
           projectiveLineTowerHom S n)
       exact hcomp _ _ inferInstance (isProper_projectiveLineTowerHom S n)
@@ -295,7 +295,7 @@ public theorem cohomologyCommutesWithBaseChange_of_projectiveLine
     CohomologyCommutesWithBaseChange.{u, v} f := by
   have := hf
   refine hloc f fun V ↦ ?_
-  have : IsAffine V.1.toScheme := V.2
+  have : IsAffine V.val.toScheme := V.property
   exact cohomologyCommutesWithBaseChange_of_isAffine hfin hcomp hdesc hchow hcover hline _
 
 end Stacks.EtaleCohomology

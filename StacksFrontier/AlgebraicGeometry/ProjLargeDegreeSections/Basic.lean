@@ -152,7 +152,7 @@ theorem exists_bijective_degreeNToGlobalSections
     refine Subtype.ext ?_
     rw [ZeroMemClass.coe_zero, ha]
     exact Finset.sum_eq_zero fun j _ ↦ smul_eq_zero_of_irrelevant_pow_annihilates 𝒮 hgen
-      (hxtors j) (by have := hxle j; omega) (a j).2
+      (hxtors j) (by have := hxle j; omega) (a j).property
   · intro s
     obtain ⟨m, a, hs⟩ := hygen n hydeg s
     have hk (k) : ((n - dy k).toNat : ℤ) + dy k = n := by have := hydeg k; omega
@@ -162,7 +162,8 @@ theorem exists_bijective_degreeNToGlobalSections
           = degreeNToGlobalSections 𝒮 𝒨 n m' := by
       obtain ⟨m', hm'⟩ := hytors k ((n - dy k).toNat) (a k) <|
         Ideal.pow_le_pow_right (by have := hyle k; omega)
-          (AlgebraicGeometry.ProjectiveSpectrum.Proj.mem_irrelevant_pow_of_mem 𝒮 hgen _ (a k).2)
+          (AlgebraicGeometry.ProjectiveSpectrum.Proj.mem_irrelevant_pow_of_mem 𝒮 hgen _
+              (a k).property)
       exact ⟨hk k ▸ m', by
         rw [hm', ofDegreeEq_degreeNToGlobalSections]⟩
     choose m' hm' using hterm

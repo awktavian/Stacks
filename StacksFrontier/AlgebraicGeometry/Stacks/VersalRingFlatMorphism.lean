@@ -118,7 +118,7 @@ variable (D : AlgebraicGeometry.Stack.VersalSituation.{u, w})
   (hx : (D.𝒳.val.val.p ⋙ Over.post D.B.inclusion).obj x = U)
   (u₀ : U.left)
   (xR : Deformation.Artin.CompleteLocalObjects D.B D.S D.hS D.𝒳.val.val.p)
-  (r : xR.obj.1 ⟶ x)
+  (r : xR.obj.obj ⟶ x)
   (e : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+*
     (Deformation.Artin.chosenBase D.B D.S D.hS D.𝒳.val.val.p xR.obj).R)
   (hrbase : ((eqToHom (Deformation.Artin.chosenBase_eq D.B D.S D.hS
@@ -206,7 +206,7 @@ theorem isEffective_and_objectMorphism_completion_factors
         Spec.map (CommRingCat.ofHom e.toRingHom) ≫
           U.left.fromSpecCompletedLocalRing u₀ ∧
       Nonempty (objectMorphism D.B D.S D.hS D.𝒳.val
-          (Functor.Fiber.mk (a := xR.obj.1) rfl) ≅
+          (Functor.Fiber.mk (a := xR.obj.obj) rfl) ≅
         schemeFibredCategoryMap D.B D.S D.hS (D.𝒳.val.val.p.map r) ≫
           objectMorphism D.B D.S D.hS D.𝒳.val (Functor.Fiber.mk (a := x) rfl)) :=
   ⟨⟨xR, ⟨eqToIso hξ.symm⟩⟩, hrbase,
@@ -226,7 +226,7 @@ produces from a chart, and Steps I and II of the source's proof, which reduce th
 it, are what the tree lacks. See the section "What this file does not contain" of this module. -/
 theorem flatObject_completeLocalRestriction
     (hxflat : flatObject D.B D.S D.hS D.𝒳.val x) :
-    flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 :=
+    flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj :=
   flatObject_of_flat D.B D.S D.hS D.𝒳 r
     (flat_schemeMap_completeLocalRestriction D U x hx u₀ xR r e hrbase) hxflat
 
@@ -237,7 +237,7 @@ a smooth 1-morphism is flat (**Stacks 04TA**); this is that reading of
 `AlgebraicGeometry.Stack.flatObject_completeLocalRestriction`. -/
 theorem flatObject_completeLocalRestriction_of_smoothObject
     (hxsmooth : smoothObject.{u, w} D.B D.S D.hS D.𝒳 x) :
-    flatObject D.B D.S D.hS D.𝒳.val xR.obj.1 :=
+    flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj :=
   flatObject_completeLocalRestriction D U x hx u₀ xR r e hrbase
     (flatObject_of_smoothObject.{u, w} D.B D.S D.hS D.𝒳 hxsmooth)
 
@@ -283,7 +283,7 @@ theorem exists_flat_isVersalRingAt_completion_of_isVersalAt
         (∃ xR : Deformation.Artin.CompleteLocalObjects D.B D.S D.hS D.𝒳.val.val.p,
           ξ = (Deformation.Artin.approximationFunctor D.B D.S D.hS D.𝒳.val.val.p
               D.𝒳.val.property).obj xR ∧
-            flatObject D.B D.S D.hS D.𝒳.val xR.obj.1) ∧
+            flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj) ∧
         IsVersalRingAt D iΛ hiΛ (ξ.level 0) (ξ.basePoint Λ iΛ hΛ)
           (locallyOfFiniteType_and_quasiCompact_residueField_formalBase D ξ Λ iΛ hΛ)
           (ξ.completeLocalBase Λ) := by

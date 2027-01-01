@@ -142,9 +142,9 @@ public def affineDatum (V : S.Opens) :
   toFun n := (restrictPowSectionHom P.L (f ⁻¹ᵁ V) n).comp
     ((P.valueHom n V).comp (A.componentEquiv V n).toAddMonoidHom)
   map_mul n m a b ab hab := by
-    obtain ⟨a', ha'⟩ := (A.mem_grading_iff V (a : A.sectionRing V)).mp a.2
-    obtain ⟨b', hb'⟩ := (A.mem_grading_iff V (b : A.sectionRing V)).mp b.2
-    obtain ⟨c', hc'⟩ := (A.mem_grading_iff V (ab : A.sectionRing V)).mp ab.2
+    obtain ⟨a', ha'⟩ := (A.mem_grading_iff V (a : A.sectionRing V)).mp a.property
+    obtain ⟨b', hb'⟩ := (A.mem_grading_iff V (b : A.sectionRing V)).mp b.property
+    obtain ⟨c', hc'⟩ := (A.mem_grading_iff V (ab : A.sectionRing V)).mp ab.property
     have hA : (a : A.sectionRing V) n = a' := by rw [← ha']; exact DirectSum.of_eq_same _ _
     have hB : (b : A.sectionRing V) m = b' := by rw [← hb']; exact DirectSum.of_eq_same _ _
     have hC : (ab : A.sectionRing V) (n + m) = c' := by

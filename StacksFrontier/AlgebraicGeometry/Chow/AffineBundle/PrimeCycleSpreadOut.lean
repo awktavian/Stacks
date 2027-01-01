@@ -60,7 +60,7 @@ theorem exists_isAffineOpen_monic_polynomial_map_eq (Y : Scheme.{u}) [IsIntegral
       q.Monic ∧ q.natDegree = p.natDegree ∧ q.map (germFunctionField Y hU).hom = p := by
   obtain ⟨U, hU, q, -, -, hqmap⟩ := exists_opens_monic_polynomial_map_eq Y hp
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hgV, hVU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hU U.2
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hU U.is_open'
   have hle : V ≤ U := hVU
   set q' : Polynomial ↑Γ(Y, V) := q.map (Y.presheaf.map (homOfLE hle).op).hom with hq'
   have hmap : q'.map (germFunctionField Y hgV).hom = p := by

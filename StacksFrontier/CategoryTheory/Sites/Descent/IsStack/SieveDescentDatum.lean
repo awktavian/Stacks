@@ -110,13 +110,13 @@ cartesian morphism from each of its objects to `x`, compatibly with the gluing i
   gluing isomorphisms, in place of an isomorphism with `(f_i^* X, can)`.", sga "3 IV 3.5.1"]
 def IsEffective : Prop :=
   ∃ (x : p.Fiber U)
-    (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R f), (D.obj f hf).1 ⟶ x.1),
+    (ζ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R f), (D.obj f hf).val ⟶ x.val),
     (∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : R f), p.IsCartesian f (ζ f hf)) ∧
     (∀ ⦃V W Z : 𝒮⦄ ⦃f : V ⟶ U⦄ (hf : R f) ⦃g : W ⟶ U⦄ (hg : R g)
        (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g),
        Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-           IsPreFibered.pullbackMap (D.obj g hg).2 ε' ≫ ζ g hg =
-         IsPreFibered.pullbackMap (D.obj f hf).2 ε ≫ ζ f hf)
+           IsPreFibered.pullbackMap (D.obj g hg).property ε' ≫ ζ g hg =
+         IsPreFibered.pullbackMap (D.obj f hf).property ε ≫ ζ f hf)
 
 end SieveDescentDatum
 

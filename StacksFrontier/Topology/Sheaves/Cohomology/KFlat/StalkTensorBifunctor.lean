@@ -83,9 +83,6 @@ noncomputable section
 
 namespace Stacks.SheafOfModules.KFlatStalkCriterion
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 variable (Y : AlgebraicGeometry.RingedSpace.{u, u}) (x : Y.carrier)
 
 /-- The stalk ring `𝒪_{Y,y}`, in the `RingCat`-valued spelling `stalkTensorIso` is stated at. -/

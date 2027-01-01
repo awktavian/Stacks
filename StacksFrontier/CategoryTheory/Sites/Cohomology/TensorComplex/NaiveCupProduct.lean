@@ -66,7 +66,7 @@ namespace Stacks.Cohomology.NaiveCupProduct
 
 universe u
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -93,7 +93,7 @@ attribute [-instance] instHasWeakSheafifyOfHasSheafify
 /-- Weak sheafification of abelian presheaves, from the global instance
 `Stacks.SheafOfModules.coefficientSheafification`, made a local instance of high priority so
 that `complexAdjunction` finds it rather than the section variable. -/
-private abbrev hasWeakSheafifyAddCommGrpCatNaiveCup (X : RingedTopos.{u, u, u}) :
+private abbrev hasWeakSheafifyAddCommGrpCatNaiveCup (X : RingedSite.{u, u, u}) :
     HasWeakSheafify X.J AddCommGrpCat.{u} :=
   inferInstance
 

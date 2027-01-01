@@ -69,21 +69,21 @@ quasi-coherent `𝒪_X`-module is flat over `X` in the chartwise sense of Stacks
 the identity of `X`, exactly when its geometric stalk at every geometric point `x̄` is a flat
 module over the étale local ring `𝒪_{X, x̄}`. -/
 theorem isFlatOver_id_iff_forall_flat_geometricModuleStalk {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
-    IsFlatOver B S hS X.2 (𝟙 X : X ⟶ X).hom F ↔
-      ∀ xbar : GeometricPoint B S hS X.1,
-        Module.Flat (etaleLocalRing B S hS X.1 xbar)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] :
+    IsFlatOver B S hS X.property (𝟙 X : X ⟶ X).hom F ↔
+      ∀ xbar : GeometricPoint B S hS X.obj,
+        Module.Flat (etaleLocalRing B S hS X.obj xbar)
           (geometricModuleStalk B S hS X xbar F) :=
   (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS (𝟙 X) F).trans
     (forall_congr' fun xbar => isFlatOverAtGeometricPoint_id_iff B S hS F xbar)
 
 /-- A quasi-coherent `𝒪_X`-module whose geometric stalks are all free is flat over `X`. -/
 theorem isFlatOver_id_of_forall_free_geometricModuleStalk {X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (hfree : ∀ xbar : GeometricPoint B S hS X.1,
-      Module.Free (etaleLocalRing B S hS X.1 xbar)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (hfree : ∀ xbar : GeometricPoint B S hS X.obj,
+      Module.Free (etaleLocalRing B S hS X.obj xbar)
         (geometricModuleStalk B S hS X xbar F)) :
-    IsFlatOver B S hS X.2 (𝟙 X : X ⟶ X).hom F :=
+    IsFlatOver B S hS X.property (𝟙 X : X ⟶ X).hom F :=
   (isFlatOver_id_iff_forall_flat_geometricModuleStalk B S hS F).2 fun xbar =>
     let := hfree xbar
     Module.Flat.of_free

@@ -128,7 +128,7 @@ private lemma fromZeroRingHom_eq_mk (s : Grading) :
     letI : GradedAlgebra s.grading := s.gradedAlgebra
     ∀ a : s.grading 0,
       HomogeneousLocalization.fromZeroRingHom s.grading (Submonoid.powers (x 0)) a =
-        HomogeneousLocalization.Away.mk s.grading (s.x_mem 0) 0 (a : ring) a.2 := by
+        HomogeneousLocalization.Away.mk s.grading (s.x_mem 0) 0 (a : ring) a.property := by
   let : GradedAlgebra s.grading := s.gradedAlgebra
   intro a
   apply HomogeneousLocalization.val_injective (Submonoid.powers (x 0))
@@ -336,7 +336,7 @@ private lemma not_isClosed_primeSpectrum_basicOpen_t :
   have hgeneric : p₀ ∈
       (PrimeSpectrum.basicOpen (t : baseRing) : Set (PrimeSpectrum baseRing)) := by
     rw [SetLike.mem_coe, PrimeSpectrum.mem_basicOpen, hp₀]
-    simp [Ideal.mem_bot]
+    simp
   have hsubset := hclosed.closure_subset_iff.2 (Set.singleton_subset_iff.2 hgeneric)
   rw [PrimeSpectrum.closure_singleton, hp₀, PrimeSpectrum.zeroLocus_bot] at hsubset
   have hprime : (Ideal.span {(t : baseRing)}).IsPrime :=

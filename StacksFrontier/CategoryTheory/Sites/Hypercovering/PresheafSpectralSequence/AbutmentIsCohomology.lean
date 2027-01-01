@@ -306,7 +306,6 @@ lemma homologyMap_comp_presheafSectionsResExtendIso_hom (n : ℕ)
         (extendUpNatMapHomologyNatIso (presheafSectionsFunctor J G K) n).hom.app
           (injectiveResolution F').cocomplex := by
   rw [homologyMap_presheafSectionsResZMap, presheafSectionsResExtendIso_hom_eq]
-  rfl
 
 /-- The right-hand side of the naturality square of `presheafSectionsResExtendIso`, written in the
 composite-functor spelling of `extendUpNatMapHomologyNatIso`. -/
@@ -321,7 +320,6 @@ lemma presheafSectionsResExtendIso_hom_comp_homologyMap (n : ℕ)
             (ComplexShape.up ℕ) n).map
               (InjectiveResolution.desc f (injectiveResolution F') (injectiveResolution F)) := by
   rw [homologyMap_presheafSectionsResNatMap, presheafSectionsResExtendIso_hom_eq]
-  rfl
 
 /-- The naturality square of `extendUpNatMapHomologyNatIso` at the chosen descent, in the spelling
 in which it is literally `CategoryTheory.NatTrans.naturality`. -/

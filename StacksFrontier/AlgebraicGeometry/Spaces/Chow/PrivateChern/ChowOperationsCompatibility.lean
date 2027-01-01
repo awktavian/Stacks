@@ -77,7 +77,7 @@ private theorem comp_apply_eq_of_chowClass {M N₁ N₂ : Type*} [AddCommMonoid 
 /-- Classes of cycles with the same coefficients in equal degrees are the same element of the
 Chow homology. -/
 theorem of_chowClass_congr {a b : ℤ} (h : a = b) (x : CycleGroup D sX a) (y : CycleGroup D sX b)
-    (hxy : x.1 = y.1) :
+    (hxy : x.val = y.val) :
     DirectSum.of (fun k => chowGroup.{u + 1} D sX hX k) a (chowClass.{u + 1} D sX hX a x) =
       DirectSum.of (fun k => chowGroup.{u + 1} D sX hX k) b (chowClass.{u + 1} D sX hX b y) := by
   subst h
@@ -238,9 +238,9 @@ theorem flatPullbackChow_flatPullbackChow_of_comm {f : X ⟶ Y} {g : Y ⟶ Z} {f
     flatPullbackChow_of_chowClass_eq D sX hX sY' hY' f' hf' r' hff' hfr' (k + s') (k + s' + r')
       rfl]
   refine of_chowClass_congr D sX hX (by omega) _ _ ?_
-  have e₁ := congrArg (fun φ => (φ b).1) (flatPullbackMap_comp D sX hX sY hY sZ hZ f g hf hg
+  have e₁ := congrArg (fun φ => (φ b).val) (flatPullbackMap_comp D sX hX sY hY sZ hZ f g hf hg
     r s hff hfr hgf hgs k (k + s + r) (by push_cast; omega))
-  have e₂ := congrArg (fun φ => (φ b).1) (flatPullbackMap_comp D sX hX sY' hY' sZ hZ f' g' hf' hg'
+  have e₂ := congrArg (fun φ => (φ b).val) (flatPullbackMap_comp D sX hX sY' hY' sZ hZ f' g' hf' hg'
     r' s' hff' hfr' hgf' hgs' k (k + s' + r') (by push_cast; omega))
   simp only [AddMonoidHom.comp_apply] at e₁ e₂
   rw [← e₁, ← e₂]

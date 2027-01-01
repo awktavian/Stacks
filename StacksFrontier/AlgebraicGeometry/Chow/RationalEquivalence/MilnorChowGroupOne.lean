@@ -118,20 +118,21 @@ the sum to zero. -/
 theorem finsum_pointClosureOrdBoundaryTerm_eq_zero (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (y : pointsOfDimension C p k) (x : pointsOfDimension C p (k + 2)) :
     (∑ᶠ x' : pointsOfDimension C p (k + 1),
-      pointClosureOrdBoundaryTerm C p k ξ y.1 x x') = 0 := by
-  by_cases hxy : (x.1 : X) ⤳ (y.1 : X)
+      pointClosureOrdBoundaryTerm C p k ξ y.val x x') = 0 := by
+  by_cases hxy : (x.val : X) ⤳ (y.val : X)
   swap
   · exact finsum_pointClosureOrdBoundaryTerm_eq_zero_of_not_specializes C p k ξ x hxy
-  have : IsLocallyNoetherian (integralComponentAt (x.1 : X)).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt (x.1 : X)).subschemeι ≫ p)
-  have hdim2 : ringKrullDim ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy))) = 2 :=
+  have : IsLocallyNoetherian (integralComponentAt (x.val : X)).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt (x.val : X)).subschemeι ≫ p)
+  have hdim2 : ringKrullDim ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy))) = 2 :=
     ringKrullDim_pointClosureStalk_eq_two_of_relativeDimension_sub_eq_two C p hxy
-      (by rw [(mem_pointsOfDimension C p).mp x.2, (mem_pointsOfDimension C p).mp y.2]; ring)
+      (by rw [(mem_pointsOfDimension C p).mp x.property,
+          (mem_pointsOfDimension C p).mp y.property]; ring)
   refine (finsum_pointClosureOrdBoundaryTerm_eq_finsum_intermediatePoint C p k ξ x y hxy).trans ?_
   refine Eq.trans (finsum_comp_equiv (heightOnePrimeEquivIntermediatePoint hdim2)
-    (f := fun z ↦ pointClosureOrdBoundaryTerm C p k ξ y.1 x
-      (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.2)
+    (f := fun z ↦ pointClosureOrdBoundaryTerm C p k ξ y.val x
+      (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.property)
         (specializes_iff_mem_closure.mp hxy) z))).symm ?_
   exact (finsum_congr fun q ↦
     pointClosureOrdBoundaryTerm_eq_localMilnorBoundaryOrder C p k ξ x y hxy hdim2 q).trans
@@ -244,7 +245,7 @@ theorem milnorChowClassOne_surjective (k : ℤ) :
 degree-two Milnor K-chain. -/
 theorem milnorChowClassOne_eq_zero_iff (k : ℤ) (a : milnorChowCycleGroup C p k) :
     milnorChowClassOne C p k a = 0 ↔
-      ∃ ξ : PointwiseKTwoGroup C p k, pointwiseMilnorBoundary C p k ξ = a.1 :=
+      ∃ ξ : PointwiseKTwoGroup C p k, pointwiseMilnorBoundary C p k ξ = a.val :=
   QuotientAddGroup.eq_zero_iff a
 
 end Stacks.Chow

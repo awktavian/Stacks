@@ -175,13 +175,13 @@ theorem map_norm_pow_eq_prod_fibre (hdim : ringKrullDim A = 1) (hdim' : ringKrul
             (Localization.AtPrime p.asIdeal)
             (Ideal.Quotient.mk (TameSymbolPreparation.fibreIdeal A' P q.asIdeal)
               (Algebra.TensorProduct.includeRight (y q.asIdeal))))).restrictScalars A') =
-      have := P.underIdeal_isMaximal (E p).1.asIdeal
-      Algebra.norm (ResidueField A') (residue (Localization.AtPrime (E p).1.asIdeal)
-          (P.localMap (E p).1.asIdeal (y (TameSymbolPreparation.underIdeal (E p).1.asIdeal)))) ^
-        (Ring.ord (Localization.AtPrime (E p).1.asIdeal)
-          (P.localMap (E p).1.asIdeal
-            (P.parameter (TameSymbolPreparation.underIdeal (E p).1.asIdeal)))).toNat := by
-    set Q := (E p).1
+      have := P.underIdeal_isMaximal (E p).val.asIdeal
+      Algebra.norm (ResidueField A') (residue (Localization.AtPrime (E p).val.asIdeal)
+          (P.localMap (E p).val.asIdeal (y (TameSymbolPreparation.underIdeal (E p).val.asIdeal)))) ^
+        (Ring.ord (Localization.AtPrime (E p).val.asIdeal)
+          (P.localMap (E p).val.asIdeal
+            (P.parameter (TameSymbolPreparation.underIdeal (E p).val.asIdeal)))).toNat := by
+    set Q := (E p).val
     have := P.underIdeal_isMaximal Q.asIdeal
     let P' := P.baseChange (fun i ↦ algebraMap A A' (a i)) (fun _ ↦ rfl)
       (exists_maximalIdeal_pow_le_closedFibre hdim hdim')

@@ -103,7 +103,7 @@ theorem ordInt_algebraMap_eq_ord (R : Type*) [CommRing R] [IsDomain R] [IsNoethe
   have hfrac : Ring.ordFrac R (K := K) (algebraMap R K r) =
       ((Multiplicative.ofAdd (((Ring.ord R r).toNat : ℤ)) : Multiplicative ℤ) :
         WithZero (Multiplicative ℤ)) := by
-    rw [Ring.ordFrac_eq_ord R hr, Ring.ordMonoidWithZeroHom_eq_coe R hr0 hn]
+    rw [Ring.ordFrac_eq_ord R, Ring.ordMonoidWithZeroHom_eq_coe R hr0 hn]
   unfold ordInt
   have h : WithZero.unzero (x := Ring.ordFrac R (K := K) (algebraMap R K r))
       ((hr'.isUnit.map (Ring.ordFrac R)).ne_zero) =
@@ -145,26 +145,26 @@ of its residue is the `Ring.ord` of that class. This is the nonzero counterpart 
 `Stacks.Chow.heightOneOrd_eq_zero_of_isUnit`, which is the case where `x` is a unit of `A` and
 the `Ring.ord` is therefore zero. -/
 theorem heightOneOrd_eq_ord_quotient (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (w : (ResidueField (Localization.AtPrime p.1.asIdeal))ˣ) {x : A}
-    (hx : x ∉ p.1.asIdeal)
-    (hw : (w : ResidueField (Localization.AtPrime p.1.asIdeal)) =
-      residue (Localization.AtPrime p.1.asIdeal)
-        (algebraMap A (Localization.AtPrime p.1.asIdeal) x)) :
+    (w : (ResidueField (Localization.AtPrime p.val.asIdeal))ˣ) {x : A}
+    (hx : x ∉ p.val.asIdeal)
+    (hw : (w : ResidueField (Localization.AtPrime p.val.asIdeal)) =
+      residue (Localization.AtPrime p.val.asIdeal)
+        (algebraMap A (Localization.AtPrime p.val.asIdeal) x)) :
     heightOneOrd hdim p w =
-      ((Ring.ord (A ⧸ p.1.asIdeal) (Ideal.Quotient.mk p.1.asIdeal x)).toNat : ℤ) := by
-  let _ : Ring.KrullDimLE 1 (A ⧸ p.1.asIdeal) :=
-    krullDimLE_quotient_of_height_eq_one hdim p.1.asIdeal p.2
-  have hval : (w : ResidueField (Localization.AtPrime p.1.asIdeal)) =
-      algebraMap (A ⧸ p.1.asIdeal) (ResidueField (Localization.AtPrime p.1.asIdeal))
-        (Ideal.Quotient.mk p.1.asIdeal x) := by
+      ((Ring.ord (A ⧸ p.val.asIdeal) (Ideal.Quotient.mk p.val.asIdeal x)).toNat : ℤ) := by
+  let _ : Ring.KrullDimLE 1 (A ⧸ p.val.asIdeal) :=
+    krullDimLE_quotient_of_height_eq_one hdim p.val.asIdeal p.property
+  have hval : (w : ResidueField (Localization.AtPrime p.val.asIdeal)) =
+      algebraMap (A ⧸ p.val.asIdeal) (ResidueField (Localization.AtPrime p.val.asIdeal))
+        (Ideal.Quotient.mk p.val.asIdeal x) := by
     rw [hw, residue_algebraMap_eq]
-  have hmkne : Ideal.Quotient.mk p.1.asIdeal x ≠ 0 := mt Ideal.Quotient.eq_zero_iff_mem.mp hx
-  have hne : algebraMap (A ⧸ p.1.asIdeal)
-      (ResidueField (Localization.AtPrime p.1.asIdeal))
-      (Ideal.Quotient.mk p.1.asIdeal x) ≠ 0 := hval ▸ w.ne_zero
-  change ordInt (A ⧸ p.1.asIdeal)
-    (w : ResidueField (Localization.AtPrime p.1.asIdeal)) w.ne_zero = _
-  rw [ordInt_val_congr (A ⧸ p.1.asIdeal) hval w.ne_zero hne,
+  have hmkne : Ideal.Quotient.mk p.val.asIdeal x ≠ 0 := mt Ideal.Quotient.eq_zero_iff_mem.mp hx
+  have hne : algebraMap (A ⧸ p.val.asIdeal)
+      (ResidueField (Localization.AtPrime p.val.asIdeal))
+      (Ideal.Quotient.mk p.val.asIdeal x) ≠ 0 := hval ▸ w.ne_zero
+  change ordInt (A ⧸ p.val.asIdeal)
+    (w : ResidueField (Localization.AtPrime p.val.asIdeal)) w.ne_zero = _
+  rw [ordInt_val_congr (A ⧸ p.val.asIdeal) hval w.ne_zero hne,
     ordInt_algebraMap_eq_ord _ _ hmkne hne]
 
 /-- **The summand of Stacks 0EAW when the first argument avoids the prime.** By Stacks 0EAN the
@@ -177,19 +177,19 @@ summand is that length times the order of vanishing of the class of the first ar
 `Stacks.Chow.tameSymbolOrderAt_eq_zero_of_isUnit_left` is the special case where `a` is a unit of
 `A`, in which the second factor vanishes; in general it need not. -/
 theorem tameSymbolOrderAt_eq_ord_mul_ord (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (a b : nonZeroDivisors A)
-    (ha : (a : A) ∉ p.1.asIdeal) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (a b : nonZeroDivisors A)
+    (ha : (a : A) ∉ p.val.asIdeal) :
     tameSymbolOrderAt hdim p symb a b =
-      (Ring.ord (Localization.AtPrime p.1.asIdeal)
-          (toLocalizationNonZeroDivisor p.1.asIdeal b :
-            Localization.AtPrime p.1.asIdeal)).toNat *
-        ((Ring.ord (A ⧸ p.1.asIdeal) (Ideal.Quotient.mk p.1.asIdeal (a : A))).toNat : ℤ) := by
-  have hau : IsUnit ((toLocalizationNonZeroDivisor p.1.asIdeal a :
-      Localization.AtPrime p.1.asIdeal)) :=
-    isUnit_toLocalizationNonZeroDivisor p.1.asIdeal a ha
+      (Ring.ord (Localization.AtPrime p.val.asIdeal)
+          (toLocalizationNonZeroDivisor p.val.asIdeal b :
+            Localization.AtPrime p.val.asIdeal)).toNat *
+        ((Ring.ord (A ⧸ p.val.asIdeal) (Ideal.Quotient.mk p.val.asIdeal (a : A))).toNat : ℤ) := by
+  have hau : IsUnit ((toLocalizationNonZeroDivisor p.val.asIdeal a :
+      Localization.AtPrime p.val.asIdeal)) :=
+    isUnit_toLocalizationNonZeroDivisor p.val.asIdeal a ha
   rw [show tameSymbolOrderAt hdim p symb a b =
-      heightOneOrd hdim p (symb (toLocalizationNonZeroDivisor p.1.asIdeal a)
-        (toLocalizationNonZeroDivisor p.1.asIdeal b)) from rfl,
+      heightOneOrd hdim p (symb (toLocalizationNonZeroDivisor p.val.asIdeal a)
+        (toLocalizationNonZeroDivisor p.val.asIdeal b)) from rfl,
     symb.unit_left _ _ hau.unit hau.unit_spec.symm, heightOneOrd_pow,
     heightOneOrd_eq_ord_quotient hdim p _ ha (by simp [toLocalizationNonZeroDivisor])]
 
@@ -202,7 +202,7 @@ variable (k : Type u) [Field k]
 /-- The ideal generated by a variable of `k[X₀, X₁]` is prime: a variable is a prime element. -/
 theorem isPrime_span_mvPolynomialX (i : Fin 2) :
     (Ideal.span {MvPolynomial.X i} : Ideal (MvPolynomial (Fin 2) k)).IsPrime :=
-  (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero i)).mpr MvPolynomial.X_prime
+  (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero i)).mpr MvPolynomial.prime_X
 
 /-- The ideal generated by a variable of `k[X₀, X₁]` has height one: it is generated by a
 nonzerodivisor which is not a unit. -/
@@ -221,13 +221,13 @@ noncomputable def mvPolynomialHeightOnePrimeX (i : Fin 2) :
 /-- The ideal underlying the height-one prime `(X_i)` of `k[X₀, X₁]` is `(X_i)`. -/
 @[simp]
 theorem asIdeal_mvPolynomialHeightOnePrimeX (i : Fin 2) :
-    (mvPolynomialHeightOnePrimeX k i).1.asIdeal = Ideal.span {MvPolynomial.X i} := rfl
+    (mvPolynomialHeightOnePrimeX k i).val.asIdeal = Ideal.span {MvPolynomial.X i} := rfl
 
 /-- A variable of `k[X₀, X₁]` does not lie in the ideal generated by the other one: evaluating at
 the point where the first is `0` and the second is `1` would make `1 = 0`. -/
 theorem notMem_span_mvPolynomialX {i j : Fin 2} (hij : i ≠ j) :
     (MvPolynomial.X j : MvPolynomial (Fin 2) k) ∉
-      (mvPolynomialHeightOnePrimeX k i).1.asIdeal := by
+      (mvPolynomialHeightOnePrimeX k i).val.asIdeal := by
   intro h
   rw [asIdeal_mvPolynomialHeightOnePrimeX, Ideal.mem_span_singleton] at h
   obtain ⟨c, hc⟩ := h
@@ -325,16 +325,16 @@ theorem tameSymbolOrderAt_mvPolynomialX_eq_one {i j : Fin 2} (hij : i ≠ j) :
         (mvPolynomialX k j) (mvPolynomialX k i) = 1 := by
   have _i : (Ideal.span {MvPolynomial.X i} : Ideal (MvPolynomial (Fin 2) k)).IsPrime :=
     isPrime_span_mvPolynomialX k i
-  have hlocal : Ring.ord (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal)
-      ((toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+  have hlocal : Ring.ord (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal)
+      ((toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).val.asIdeal
         (mvPolynomialX k i) :
-          Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal)) = 1 := by
+          Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal)) = 1 := by
     refine ord_eq_one_of_isMaximal ?_
     exact isMaximal_span_algebraMap_atPrime
       (A := MvPolynomial (Fin 2) k) (x := MvPolynomial.X i)
   have hquot : Ring.ord
-      (MvPolynomial (Fin 2) k ⧸ (mvPolynomialHeightOnePrimeX k i).1.asIdeal)
-      (Ideal.Quotient.mk (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+      (MvPolynomial (Fin 2) k ⧸ (mvPolynomialHeightOnePrimeX k i).val.asIdeal)
+      (Ideal.Quotient.mk (mvPolynomialHeightOnePrimeX k i).val.asIdeal
         ((mvPolynomialX k j : MvPolynomial (Fin 2) k))) = 1 :=
     ord_eq_one_of_isMaximal (isMaximal_span_quotientMk_mvPolynomialX k hij)
   rw [tameSymbolOrderAt_eq_ord_mul_ord _ _ _ _ _ (notMem_span_mvPolynomialX k hij),

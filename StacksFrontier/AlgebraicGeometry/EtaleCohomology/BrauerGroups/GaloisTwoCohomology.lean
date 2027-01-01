@@ -106,12 +106,12 @@ theorem coe_twoCocyclesMk (c : Gal(Ω/K) × Gal(Ω/K) → Ωˣ) (hlc : IsLocally
 /-- An element of `twoCocycles K Ω` is a locally constant map. -/
 theorem isLocallyConstant_of_mem_twoCocycles (c : twoCocycles K Ω) :
     IsLocallyConstant (c : Gal(Ω/K) × Gal(Ω/K) → Ωˣ) :=
-  c.2.1
+  c.property.1
 
 /-- An element of `twoCocycles K Ω` is a multiplicative `2`-cocycle. -/
 theorem isMulCocycle₂_of_mem_twoCocycles (c : twoCocycles K Ω) :
     IsMulCocycle₂ (c : Gal(Ω/K) × Gal(Ω/K) → Ωˣ) :=
-  c.2.2
+  c.property.2
 
 variable (K Ω)
 

@@ -179,9 +179,9 @@ geometric points. -/
 public theorem etaleStalk_eqToHom_naturality {t t' : GeometricPoint S} (h : t = t')
     {P Q : (SmallEtale B S hS)ᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v}} (φ : P ⟶ Q) :
     eqToHom (congrArg (fun r => etaleStalk B S hS r P) h) ≫
-        colim.map (Functor.whiskerLeft (CategoryOfElements.π
+        colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B S hS t')).op φ) =
-      colim.map (Functor.whiskerLeft (CategoryOfElements.π
+      colim.map (Functor.whiskerLeft (Functor.Elements.π
           (geometricPointFiber B S hS t)).op φ) ≫
         eqToHom (congrArg (fun r => etaleStalk B S hS r Q) h) := by
   cases h
@@ -210,9 +210,13 @@ stalk of `F` at `s`. -/
 public def fiberPointPullbackStalkIso (s : GeometricPoint Y.obj)
     (F : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v})
     (x : GeometricFiberPoint B f s) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     etaleStalk B X.obj X.property (x.toGeometricPoint B f s)
         ((abPullback.{u, v} B f).obj F).obj ≅
       etaleStalk B Y.obj Y.property s F.obj :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   etaleStalkSmallEtalePullObjIso B f (x.toGeometricPoint B f s)
       AddCommGrpCat.{max (u + 1) v} F ≪≫
     eqToIso (congrArg (fun r => etaleStalk B Y.obj Y.property r F.obj)
@@ -223,16 +227,21 @@ stalk of `F` at the geometric point below it is natural in the abelian sheaf. -/
 public theorem fiberPointPullbackStalkIso_natural (s : GeometricPoint Y.obj)
     {F G : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v}}
     (φ : F ⟶ G) (x : GeometricFiberPoint B f s) :
-    colim.map (Functor.whiskerLeft (CategoryOfElements.π (geometricPointFiber B X.obj X.property
-            (x.toGeometricPoint B f s))).op ((abPullback.{u, v} B f).map φ).1) ≫
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+    colim.map (Functor.whiskerLeft (Functor.Elements.π (geometricPointFiber B X.obj X.property
+            (x.toGeometricPoint B f s))).op ((abPullback.{u, v} B f).map φ).hom) ≫
         (fiberPointPullbackStalkIso.{u, v} B f s G x).hom =
       (fiberPointPullbackStalkIso.{u, v} B f s F x).hom ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op φ.1) := by
+          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op φ.hom) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   have hnat := (smallEtalePullbackSheafFiberIso B f (x.toGeometricPoint B f s)
     AddCommGrpCat.{max (u + 1) v}).hom.naturality φ
   have htr := etaleStalk_eqToHom_naturality.{u, v} B Y.obj Y.property
-    (toGeometricPoint_map B f s x) φ.1
+    (toGeometricPoint_map B f s x) φ.hom
   exact ((Category.assoc _ _ _).trans
     ((congrArg (fun m => (etaleStalkSmallEtalePullObjIso B f (x.toGeometricPoint B f s)
           AddCommGrpCat.{max (u + 1) v} F).hom ≫ m) htr).trans
@@ -276,7 +285,7 @@ public def weightedTraceStalkSummand (w : X.obj → ℤ)
         ((abPullback.{u, v} B f).obj F).obj) →+
       ↑(etaleStalk B Y.obj Y.property s F.obj) :=
   AddMonoidHom.mk'
-    (fun z => w (x.1 default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z)
+    (fun z => w (x.val default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z)
     (fun a b => by rw [map_add, smul_add])
 
 /-- The summand indexed by `x` sends `z` to the weight of `x` times the image of `z` under the
@@ -288,7 +297,7 @@ public theorem weightedTraceStalkSummand_apply (w : X.obj → ℤ)
     (z : ↑(etaleStalk B X.obj X.property (x.toGeometricPoint B f s)
       ((abPullback.{u, v} B f).obj F).obj)) :
     weightedTraceStalkSummand.{u, v} B f w F s x z =
-      w (x.1 default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z :=
+      w (x.val default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z :=
   rfl
 
 end FiberPoint
@@ -324,7 +333,7 @@ public theorem weightedTraceStalkMap_fiberStalkOf (w : X.obj → ℤ)
       ((abPullback.{u, v} B f).obj F).obj)) :
     weightedTraceStalkMap.{u, v} B f w F s
         (fiberStalkOf.{u, v} B f s ((abPullback.{u, v} B f).obj F) x z) =
-      w (x.1 default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z := by
+      w (x.val default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z := by
   let _inst : DecidableEq (GeometricFiberPoint B f s) := Classical.decEq _
   exact DirectSum.toAddMonoid_of (weightedTraceStalkSummand.{u, v} B f w F s) x z
 
@@ -339,7 +348,7 @@ public def HasWeightedTraceStalks (w : X.obj → ℤ)
   ∀ s : GeometricPoint Y.obj,
     (fShriekStalkIso.{u, v} B f s ((abPullback.{u, v} B f).obj F)).inv ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op τ.1) =
+          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op τ.hom) =
       weightedTraceStalkMap.{u, v} B f w F s
 
 /-- The summandwise reading of the characterising property: the trace carries a germ of
@@ -353,10 +362,10 @@ public theorem hasWeightedTraceStalks_fiberStalkOf (w : X.obj → ℤ)
     (z : ↑(etaleStalk B X.obj X.property (x.toGeometricPoint B f s)
       ((abPullback.{u, v} B f).obj F).obj)) :
     (colim.map (Functor.whiskerLeft
-        (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op τ.1))
+        (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op τ.hom))
       ((fShriekStalkIso.{u, v} B f s ((abPullback.{u, v} B f).obj F)).inv
         (fiberStalkOf.{u, v} B f s ((abPullback.{u, v} B f).obj F) x z)) =
-      w (x.1 default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z :=
+      w (x.val default) • (fiberPointPullbackStalkIso.{u, v} B f s F x).hom z :=
   (ConcreteCategory.congr_hom (h s)
       (fiberStalkOf.{u, v} B f s ((abPullback.{u, v} B f).obj F) x z)).trans
     (weightedTraceStalkMap_fiberStalkOf.{u, v} B f w F s x z)
@@ -387,7 +396,7 @@ public theorem subsingleton_hasWeightedTraceStalks (w : X.obj → ℤ)
     (F : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v}) :
     Subsingleton {τ : (fShriekFunctor.{u, v} B f).obj ((abPullback.{u, v} B f).obj F) ⟶ F //
       HasWeightedTraceStalks.{u, v} B f w F τ} :=
-  ⟨fun τ τ' => Subtype.ext (hasWeightedTraceStalks_unique.{u, v} B f w F τ.2 τ'.2)⟩
+  ⟨fun τ τ' => Subtype.ext (hasWeightedTraceStalks_unique.{u, v} B f w F τ.property τ'.property)⟩
 
 /-- **The characterising property of the trace map at the level of the finite-support direct
 image presheaf.** A morphism of presheaves `σ : f_{p!} f^{-1}F ⟶ F` has weighted trace stalks if
@@ -396,13 +405,13 @@ decomposition of Stacks 0F6P of the stalk of `f_{p!} f^{-1}F` at `s`, is the wei
 the geometric fibre above `s`. -/
 public def HasWeightedTracePresheafStalks (w : X.obj → ℤ)
     (F : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v})
-    (σ : (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+    (σ : (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
       ((abPullback.{u, v} B f).obj F) ⟶ F.obj) : Prop :=
   ∀ s : GeometricPoint Y.obj,
     (finiteSupportStalkIso.{u, max (u + 1) v} B f s ((abPullback.{u, v} B f).obj F)
           (fun _ => inferInstance)).inv ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op σ) =
+          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op σ) =
       weightedTraceStalkMap.{u, v} B f w F s
 
 /-- The stalk map of a morphism out of `f_! f^{-1}F`, read through the stalk decomposition of
@@ -414,23 +423,27 @@ public theorem finiteSupportStalkIso_inv_comp_stalkMap_toSheafify
     (F : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v})
     (τ : (fShriekFunctor.{u, v} B f).obj ((abPullback.{u, v} B f).obj F) ⟶ F)
     (s : GeometricPoint Y.obj) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (finiteSupportStalkIso.{u, max (u + 1) v} B f s ((abPullback.{u, v} B f).obj F)
           (fun _ => inferInstance)).inv ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
+          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
           (toSheafify (SmallEtale.topology B Y.obj Y.property)
             ((finiteSupportPushforward.{u, max (u + 1) v} B f
-              (fun _ => inferInstance)).1.obj ((abPullback.{u, v} B f).obj F)) ≫ τ.1)) =
+              (fun _ => inferInstance)).val.obj ((abPullback.{u, v} B f).obj F)) ≫ τ.hom)) =
       (fShriekStalkIso.{u, v} B f s ((abPullback.{u, v} B f).obj F)).inv ≫
         colim.map (Functor.whiskerLeft
-          (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op τ.1) :=
+          (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op τ.hom) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   (congrArg
     (fun m => (finiteSupportStalkIso.{u, max (u + 1) v} B f s
       ((abPullback.{u, v} B f).obj F) (fun _ => inferInstance)).inv ≫ m)
     ((etaleStalkPresheafFunctor B Y.obj Y.property s AddCommGrpCat.{max (u + 1) v}).map_comp
       (toSheafify (SmallEtale.topology B Y.obj Y.property)
         ((finiteSupportPushforward.{u, max (u + 1) v} B f
-          (fun _ => inferInstance)).1.obj ((abPullback.{u, v} B f).obj F))) τ.1)).trans
+          (fun _ => inferInstance)).val.obj ((abPullback.{u, v} B f).obj F))) τ.hom)).trans
     (Category.assoc _ _ _).symm
 
 /-- A morphism `f_! f^{-1}F ⟶ F` has the weighted trace behaviour on geometric stalks exactly
@@ -438,11 +451,16 @@ when the morphism of presheaves it restricts to along the sheafification unit do
 public theorem hasWeightedTraceStalks_iff_presheaf (w : X.obj → ℤ)
     (F : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v})
     (τ : (fShriekFunctor.{u, v} B f).obj ((abPullback.{u, v} B f).obj F) ⟶ F) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     HasWeightedTraceStalks.{u, v} B f w F τ ↔
       HasWeightedTracePresheafStalks.{u, v} B f w F
         (toSheafify (SmallEtale.topology B Y.obj Y.property)
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
-            (fun _ => inferInstance)).1.obj ((abPullback.{u, v} B f).obj F)) ≫ τ.1) := by
+            (fun _ => inferInstance)).val.obj ((abPullback.{u, v} B f).obj F)) ≫ τ.hom) :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   constructor
   · intro h s
     exact (finiteSupportStalkIso_inv_comp_stalkMap_toSheafify.{u, v} B f F τ s).trans (h s)
@@ -461,11 +479,16 @@ constant sheaf, and transported to a general `F` through the projection formula 
 0GKF. -/
 public theorem exists_hasWeightedTraceStalks_iff_presheaf (w : X.obj → ℤ)
     (F : Sheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max (u + 1) v}) :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (∃ τ : (fShriekFunctor.{u, v} B f).obj ((abPullback.{u, v} B f).obj F) ⟶ F,
         HasWeightedTraceStalks.{u, v} B f w F τ) ↔
-      ∃ σ : (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).1.obj
+      ∃ σ : (finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
           ((abPullback.{u, v} B f).obj F) ⟶ F.obj,
-        HasWeightedTracePresheafStalks.{u, v} B f w F σ := by
+        HasWeightedTracePresheafStalks.{u, v} B f w F σ :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
+  by
   refine ⟨fun ⟨τ, hτ⟩ => ⟨_, (hasWeightedTraceStalks_iff_presheaf.{u, v} B f w F τ).1 hτ⟩,
     fun ⟨σ, hσ⟩ => ⟨⟨sheafifyLift (SmallEtale.topology B Y.obj Y.property) σ F.property⟩,
       (hasWeightedTraceStalks_iff_presheaf.{u, v} B f w F _).2 (by rwa [toSheafify_sheafifyLift])⟩⟩
@@ -501,13 +524,13 @@ public theorem hasWeightedTraceStalks_zero
     HasWeightedTraceStalks.{u, v} B f (fun _ => (0 : ℤ)) F 0 := by
   intro s
   have hz : colim.map (Functor.whiskerLeft
-      (CategoryOfElements.π (geometricPointFiber B Y.obj Y.property s)).op
+      (Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op
       (0 : ((fShriekFunctor.{u, v} B f).obj
         ((abPullback.{u, v} B f).obj F)).obj ⟶ F.obj)) = 0 := by
     refine colimit.hom_ext fun j => ?_
     simp
   rw [weightedTraceStalkMap_zero.{u, v} B f F s,
-    show (0 : (fShriekFunctor.{u, v} B f).obj ((abPullback.{u, v} B f).obj F) ⟶ F).1 =
+    show (0 : (fShriekFunctor.{u, v} B f).obj ((abPullback.{u, v} B f).obj F) ⟶ F).hom =
       (0 : ((fShriekFunctor.{u, v} B f).obj ((abPullback.{u, v} B f).obj F)).obj ⟶ F.obj) from rfl,
     hz]
   exact comp_zero

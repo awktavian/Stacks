@@ -68,7 +68,7 @@ private lemma residueField_perfect
         · intro h
           have hh := congr_arg (fun g : K[X] => g.coeff (q - 1)) h
           have hq1 : q - 1 ≠ 0 := Nat.sub_ne_zero_iff_lt.mpr hprime.two_le
-          simp [coeff_add, coeff_C, hq1, hqK] at hh
+          simp [coeff_C, hq1, hqK] at hh
       obtain ⟨g, hgirr, hgdiv, hgsep⟩ := exists_sep_irred_factor_of_deriv_ne f hfd
       have hgdeg : g.degree ≠ 0 := (degree_pos_of_irreducible hgirr).ne'
       obtain ⟨z, hz⟩ := (IsSepClosed.splits_of_separable g hgsep).exists_eval_eq_zero hgdeg

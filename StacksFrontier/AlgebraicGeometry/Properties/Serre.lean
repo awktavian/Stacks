@@ -158,12 +158,12 @@ private lemma spec_hasPropertyS1_and_R0_iff (R : CommRingCat.{u})
     · intro x
       let e := (Spec.stalkIso R x).commRingCatIsoToRingEquiv
       let : IsLocalRing ((Spec R).presheaf.stalk x) := e.symm.isLocalRing
-      have : x.asIdeal.IsPrime := x.2
+      have : x.asIdeal.IsPrime := x.isPrime
       rw [spec_dimension_eq_height R x, spec_depth_eq_depthSup R x]
       exact_mod_cast hS1 x.asIdeal
     · intro x hdim
       rw [spec_dimension_eq_height R x] at hdim
-      have : x.asIdeal.IsPrime := x.2
+      have : x.asIdeal.IsPrime := x.isPrime
       have : IsRegularLocalRing (Localization.AtPrime x.asIdeal) :=
         hR0 x.asIdeal (le_antisymm (by exact_mod_cast hdim) bot_le)
       exact IsRegularLocalRing.of_ringEquiv (Spec.stalkIso R x).commRingCatIsoToRingEquiv.symm
@@ -223,7 +223,7 @@ private lemma schemePredicates_iff_of_openCover (X : Scheme.{u})
     [IsLocallyNoetherian X] (𝒰 : X.OpenCover) :
     (HasPropertySk X 1 ∧ IsRegularInCodimension X 0) ↔
       ∀ i, HasPropertySk (𝒰.X i) 1 ∧ IsRegularInCodimension (𝒰.X i) 0 := by
-  show ((∀ x, hasPropertyS1At X x) ∧ ∀ x, isRegularInCodimensionZeroAt X x) ↔
+  change ((∀ x, hasPropertyS1At X x) ∧ ∀ x, isRegularInCodimensionZeroAt X x) ↔
     ∀ i, (∀ x, hasPropertyS1At (𝒰.X i) x) ∧ ∀ x, isRegularInCodimensionZeroAt (𝒰.X i) x
   refine ⟨fun ⟨hs, hr⟩ i ↦ ⟨fun x ↦ (hasPropertyS1At_iff_of_stalkMap (𝒰.f i) x).mpr (hs _),
       fun x ↦ (isRegularInCodimensionZeroAt_iff_of_stalkMap (𝒰.f i) x).mpr (hr _)⟩,
@@ -238,7 +238,7 @@ private lemma schemePredicates_iff_of_iso {X Y : Scheme.{u}}
     [IsLocallyNoetherian X] [IsLocallyNoetherian Y] (e : X ≅ Y) :
     (HasPropertySk X 1 ∧ IsRegularInCodimension X 0) ↔
       (HasPropertySk Y 1 ∧ IsRegularInCodimension Y 0) := by
-  show ((∀ x, hasPropertyS1At X x) ∧ IsRegularInCodimension X 0) ↔
+  change ((∀ x, hasPropertyS1At X x) ∧ IsRegularInCodimension X 0) ↔
     ((∀ y, hasPropertyS1At Y y) ∧ IsRegularInCodimension Y 0)
   constructor
   · rintro ⟨hs, hr⟩
@@ -294,12 +294,12 @@ that open at the corresponding prime. -/
 private lemma nonempty_ringEquiv_stalk_localization {X : Scheme.{u}} (U : X.affineOpens)
     {x : X} (hx : x ∈ U.val) :
     Nonempty (X.presheaf.stalk x ≃+*
-      Localization.AtPrime (U.2.primeIdealOf ⟨x, hx⟩).asIdeal) := by
+      Localization.AtPrime (U.property.primeIdealOf ⟨x, hx⟩).asIdeal) := by
   let : Algebra Γ(X, U) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hx⟩
-  let : IsLocalization.AtPrime (X.presheaf.stalk x) (U.2.primeIdealOf ⟨x, hx⟩).asIdeal :=
-    U.2.isLocalization_stalk ⟨x, hx⟩
-  exact ⟨((IsLocalization.algEquiv (U.2.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
-    (Localization.AtPrime (U.2.primeIdealOf ⟨x, hx⟩).asIdeal)
+  let : IsLocalization.AtPrime (X.presheaf.stalk x) (U.property.primeIdealOf ⟨x, hx⟩).asIdeal :=
+    U.property.isLocalization_stalk ⟨x, hx⟩
+  exact ⟨((IsLocalization.algEquiv (U.property.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl
+    (Localization.AtPrime (U.property.primeIdealOf ⟨x, hx⟩).asIdeal)
     (X.presheaf.stalk x)).toRingEquiv).symm⟩
 
 /-- Every prime of the ring of sections of an affine open is the prime of a point of that open,
@@ -307,17 +307,17 @@ whose local ring is therefore the localization at that prime. -/
 private lemma exists_nonempty_ringEquiv_localization {X : Scheme.{u}} (U : X.affineOpens)
     (z : PrimeSpectrum Γ(X, U)) :
     ∃ x : X, Nonempty (X.presheaf.stalk x ≃+* Localization.AtPrime z.asIdeal) := by
-  have hx : U.2.fromSpec z ∈ U.val := by
-    have hz : z ∈ U.2.fromSpec ⁻¹ᵁ (U : X.Opens) := by
-      rw [U.2.fromSpec_preimage_self]; trivial
+  have hx : U.property.fromSpec z ∈ U.val := by
+    have hz : z ∈ U.property.fromSpec ⁻¹ᵁ (U : X.Opens) := by
+      rw [U.property.fromSpec_preimage_self]; trivial
     exact hz
-  refine ⟨U.2.fromSpec z, ⟨?_⟩⟩
-  let : Algebra Γ(X, U) (X.presheaf.stalk (U.2.fromSpec z)) :=
-    X.presheaf.algebra_section_stalk ⟨U.2.fromSpec z, hx⟩
-  let : IsLocalization.AtPrime (X.presheaf.stalk (U.2.fromSpec z)) z.asIdeal :=
-    U.2.isLocalization_stalk' z hx
+  refine ⟨U.property.fromSpec z, ⟨?_⟩⟩
+  let : Algebra Γ(X, U) (X.presheaf.stalk (U.property.fromSpec z)) :=
+    X.presheaf.algebra_section_stalk ⟨U.property.fromSpec z, hx⟩
+  let : IsLocalization.AtPrime (X.presheaf.stalk (U.property.fromSpec z)) z.asIdeal :=
+    U.property.isLocalization_stalk' z hx
   exact ((IsLocalization.algEquiv z.asIdeal.primeCompl (Localization.AtPrime z.asIdeal)
-    (X.presheaf.stalk (U.2.fromSpec z))).toRingEquiv).symm
+    (X.presheaf.stalk (U.property.fromSpec z))).toRingEquiv).symm
 
 /-- Normality of the ring of sections on every affine open gives Serre's conditions `(S₂)` and
 `(R₁)` for the scheme. -/
@@ -340,12 +340,12 @@ private lemma serreConditions_of_forall_affineOpen_isNormalRing (X : Scheme.{u})
         (isNormalRing_iff.mp (h U))
     constructor
     · refine (min_le_depth_iff_of_ringEquiv e ((2 : ℕ) : WithBot ℕ∞)).mpr ?_
-      simpa only [Nat.cast_ofNat] using hS (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
+      simpa only [Nat.cast_ofNat] using hS (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
     · refine (isRegularLocalRing_of_le_iff_of_ringEquiv e ((1 : ℕ) : WithBot ℕ∞)).mpr ?_
       intro hdim
-      refine hR (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal ?_
-      rw [IsLocalization.AtPrime.ringKrullDim_eq_height (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
-        (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal)] at hdim
+      refine hR (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal ?_
+      rw [IsLocalization.AtPrime.ringKrullDim_eq_height (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
+        (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal)] at hdim
       exact_mod_cast hdim
   exact ⟨(hasPropertySk_iff X 2).mpr fun x ↦ (key x).1, fun x ↦ (key x).2⟩
 

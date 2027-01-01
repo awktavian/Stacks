@@ -158,12 +158,12 @@ noncomputable def idealComparison₃ :
 thickenings, in the sense of the canonical factorization of **Stacks 08KZ**. -/
 noncomputable def HasInducedIdealMaps : Prop :=
   ((modulePushforward S.i₁).map S.idealComparison₂.hom ≫
-      (S.square₁₂.firstOrderIdealMap S.firstOrder₁ S.firstOrder₂).1 ≫
+      (S.square₁₂.firstOrderIdealMap S.firstOrder₁ S.firstOrder₂).val ≫
       (modulePullbackPushforwardAdjunction S.i₁).unit.app
         (AlgebraicGeometry.SheafOfModules.idealSheaf S.i₁) =
       (modulePushforward S.i₁).map S.idealMap₂₁) ∧
     ((modulePushforward S.i₂).map S.idealComparison₃.hom ≫
-      (S.square₂₃.firstOrderIdealMap S.firstOrder₂ S.firstOrder₃).1 ≫
+      (S.square₂₃.firstOrderIdealMap S.firstOrder₂ S.firstOrder₃).val ≫
       (modulePullbackPushforwardAdjunction S.i₂).unit.app
         (AlgebraicGeometry.SheafOfModules.idealSheaf S.i₂) =
       (modulePushforward S.i₂).map S.idealMap₃₂)

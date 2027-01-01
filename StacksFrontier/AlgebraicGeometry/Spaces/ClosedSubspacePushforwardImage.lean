@@ -72,27 +72,29 @@ a morphism of charts lying over `f : Y ⟶ Y'`, lies in the defining ideal of th
 `f⁻¹(Z')`.  No affineness is needed: the base change of `Z'` along the composite chart maps to
 that along the chart of `Y'`. -/
 private theorem appTop_mem_definingIdealAt_preimage {Y Y' : AlgebraicSpaces B S hS} (f : Y ⟶ Y')
-    (Z' : ClosedSubspaces B S hS Y'.1) (U : SmallEtale B S hS Y'.1) (V : SmallEtale B S hS Y.1)
-    (p : V.1.left ⟶ U.1.left) (hp : yoneda.map p ≫ U.1.hom = V.1.hom ≫ f.hom)
+    (Z' : ClosedSubspaces B S hS Y'.obj) (U : SmallEtale B S hS Y'.obj) (V : SmallEtale B S
+        hS Y.obj)
+    (p : V.obj.left ⟶ U.obj.left) (hp : yoneda.map p ≫ U.obj.hom = V.obj.hom ≫ f.hom)
     {a : ToType ((structureRingSheaf B S hS Y').obj.obj (op U))}
     (ha : a ∈ definingIdealAt B S hS Y' Z' (op U)) :
     ((BigFppfOver.toScheme B S hS).map p).appTop.hom a ∈
-      definingIdealAt B S hS Y (⟨Z'.1.preimage f.hom,
-        isClosedSubspace_preimage B S hS f.hom Z'.1 Y'.2 Y.2 Z'.2⟩ :
-        ClosedSubspaces B S hS Y.1) (op V) := by
+      definingIdealAt B S hS Y (⟨Z'.val.preimage f.hom,
+        isClosedSubspace_preimage B S hS f.hom Z'.val Y'.property Y.property Z'.property⟩ :
+        ClosedSubspaces B S hS Y.obj) (op V) := by
   rw [definingIdealAt_preimage B S hS f Z' V]
   have ha' : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (Z'.2.2.rep.snd U.1.hom)).op).hom a = 0 := by
+      (Z'.property.2.rep.snd U.obj.hom)).op).hom a = 0 := by
     rw [definingIdealAt_eq_ker B S hS Y' Z' U] at ha
     exact ha
-  obtain ⟨l, hl⟩ := exists_isPullback_snd_comp B S hS Z'.2.2.rep U.1.hom p
-    (V.1.hom ≫ f.hom) hp
+  obtain ⟨l, hl⟩ := exists_isPullback_snd_comp B S hS Z'.property.2.rep U.obj.hom p
+    (V.obj.hom ≫ f.hom) hp
   have key := congrArg (fun g => (Scheme.Γ.map g.op).hom a) hl.w
   simp only [op_comp, Functor.map_comp, CommRingCat.hom_comp] at key
   change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map l).op).hom
-      ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (Z'.2.2.rep.snd U.1.hom)).op).hom a) =
+      ((Scheme.Γ.map
+          ((BigFppfOver.toScheme B S hS).map (Z'.property.2.rep.snd U.obj.hom)).op).hom a) =
     (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-      (Z'.2.2.rep.snd (V.1.hom ≫ f.hom))).op).hom
+      (Z'.property.2.rep.snd (V.obj.hom ≫ f.hom))).op).hom
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map p).op).hom a) at key
   rw [ha', map_zero] at key
   exact key.symm
@@ -105,54 +107,54 @@ A point of `Y` over a scheme `T` is pulled back along the surjective étale `T �
 which it factors through `U`; on the affine chart `U` membership is read off the defining ideal,
 and membership descends along surjective étale morphisms. -/
 private theorem le_of_definingIdealAt_smallBaseChange_le {X Y : AlgebraicSpaces B S hS}
-    (π : Y ⟶ X) (hπ : yoneda.relativelyRepresentable π.hom) (Q : SmallEtale B S hS X.1)
+    (π : Y ⟶ X) (hπ : yoneda.relativelyRepresentable π.hom) (Q : SmallEtale B S hS X.obj)
     (hQs : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf Q.1.hom)
+      (BigFppfOver.toScheme B S hS)).presheaf Q.obj.hom)
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((smallBaseChange B S hS π hπ).obj Q).1.left))
-    (Z₁ Z₂ : ClosedSubspaces B S hS Y.1)
+      ((smallBaseChange B S hS π hπ).obj Q).obj.left))
+    (Z₁ Z₂ : ClosedSubspaces B S hS Y.obj)
     (h : definingIdealAt B S hS Y Z₂ (op ((smallBaseChange B S hS π hπ).obj Q)) ≤
       definingIdealAt B S hS Y Z₁ (op ((smallBaseChange B S hS π hπ).obj Q))) :
-    Z₁.1 ≤ Z₂.1 := by
+    Z₁.val ≤ Z₂.val := by
   intro T x hx
   set U := (smallBaseChange B S hS π hπ).obj Q with hUdef
-  set τ : yoneda.obj T.unop ⟶ Y.1 := yonedaEquiv.symm x with hτ
+  set τ : yoneda.obj T.unop ⟶ Y.obj := yonedaEquiv.symm x with hτ
   have hrep := Q.property.rep
   set q := hrep.snd (τ ≫ π.hom) with hq
-  refine mem_obj_of_surjective_etale B S hS Y.2.isSheaf Z₂.1 Z₂.2.1.isSheaf q
+  refine mem_obj_of_surjective_etale B S hS Y.property.isSheaf Z₂.val Z₂.property.1.isSheaf q
     (hQs.property_snd (τ ≫ π.hom)) (Q.property.property_snd (τ ≫ π.hom)) x ?_
-  have hw : yoneda.map (hrep.fst' (τ ≫ π.hom)) ≫ Q.1.hom =
+  have hw : yoneda.map (hrep.fst' (τ ≫ π.hom)) ≫ Q.obj.hom =
       yoneda.map q ≫ τ ≫ π.hom := by
     rw [hrep.map_fst' (τ ≫ π.hom)]
     exact hrep.w (τ ≫ π.hom)
   have hcond : (yoneda.map q ≫ τ) ≫ π.hom =
-      yoneda.map (hrep.fst' (τ ≫ π.hom)) ≫ Q.1.hom := by
+      yoneda.map (hrep.fst' (τ ≫ π.hom)) ≫ Q.obj.hom := by
     rw [Category.assoc, hw]
   set k := hπ.lift (yoneda.map q ≫ τ) (hrep.fst' (τ ≫ π.hom)) hcond with hk
-  have hval : Y.1.map q.op x = U.1.hom.app (op (hrep.pullback (τ ≫ π.hom))) k := by
-    change _ = (hπ.fst Q.1.hom).app (op (hrep.pullback (τ ≫ π.hom))) k
-    rw [← yonedaEquiv_yoneda_map_comp B S hS (hπ.fst Q.1.hom) k, hπ.lift_fst,
+  have hval : Y.obj.map q.op x = U.obj.hom.app (op (hrep.pullback (τ ≫ π.hom))) k := by
+    change _ = (hπ.fst Q.obj.hom).app (op (hrep.pullback (τ ≫ π.hom))) k
+    rw [← yonedaEquiv_yoneda_map_comp B S hS (hπ.fst Q.obj.hom) k, hπ.lift_fst,
       ← yonedaEquiv_naturality,
       show yonedaEquiv τ = x from Equiv.apply_symm_apply yonedaEquiv x]
   have := hU
   rw [hval, mem_obj_iff_definingIdealAt_le B S hS Y Z₂ U k]
   refine h.trans ?_
   rw [← mem_obj_iff_definingIdealAt_le B S hS Y Z₁ U k, ← hval]
-  exact Z₁.1.map q.op hx
+  exact Z₁.val.map q.op hx
 
 /-- A quasi-compact algebraic space `X` has a surjective étale chart `Q` whose base change along
 any affine morphism to `X` is affine. -/
 private theorem exists_surjective_smallEtale_affine_baseChange {X : AlgebraicSpaces B S hS}
-    (hX : IsQuasiCompactSpace B S hS X.1) :
-    ∃ Q : SmallEtale B S hS X.1, (MorphismProperty.inverseImage
+    (hX : IsQuasiCompactSpace B S hS X.obj) :
+    ∃ Q : SmallEtale B S hS X.obj, (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u})
-        (BigFppfOver.toScheme B S hS)).presheaf Q.1.hom ∧
+        (BigFppfOver.toScheme B S hS)).presheaf Q.obj.hom ∧
       ∀ {Y : AlgebraicSpaces B S hS} (π : Y ⟶ X) (hπ : yoneda.relativelyRepresentable π.hom),
         IsAffineHom B S hS π.hom →
         IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((smallBaseChange B S hS π hπ).obj Q).1.left) := by
+          ((smallBaseChange B S hS π hπ).obj Q).obj.left) := by
   obtain ⟨Q₀, φ, hQaff, hsurj, het⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
   exact ⟨⟨CostructuredArrow.mk φ, (isEtale_iff_presheaf_of_yoneda B S hS φ).1 het⟩, hsurj,
     fun π hπ hπa => isAffine_smallBaseChange_obj B S hS π hπ hπa _ hQaff⟩
 
@@ -166,53 +168,53 @@ of regular functions along the chart maps `Y ×_X Q ⟶ Y' ×_X Q` induced by `�
 Nothing is assumed of `ι` beyond the hypothesis on `t`; in the proof of Stacks 0GV1 it is a
 closed immersion of the system of Stacks 07VR. -/
 theorem preimage_eq_of_pushforwardSubmodule_eq_imageSubmodule {X Y Y' : AlgebraicSpaces B S hS}
-    (hX : IsQuasiCompactSpace B S hS X.1) (ι : Y ⟶ Y') (π' : Y' ⟶ X) {π : Y ⟶ X}
+    (hX : IsQuasiCompactSpace B S hS X.obj) (ι : Y ⟶ Y') (π' : Y' ⟶ X) {π : Y ⟶ X}
     (hι : ι ≫ π' = π) (hπa : IsAffineHom B S hS π.hom) (hπ'a : IsAffineHom B S hS π'.hom)
     (hπ : yoneda.relativelyRepresentable π.hom) (hπ' : yoneda.relativelyRepresentable π'.hom)
     (t : chartBaseChangeStructureModule B S hS π' hπ' ⟶ chartBaseChangeStructureModule B S hS π hπ)
-    (ht : ∀ (Q : SmallEtale B S hS X.1) (c : hπ.pullback Q.1.hom ⟶ hπ'.pullback Q.1.hom),
-      c ≫ hπ'.snd Q.1.hom = hπ.snd Q.1.hom →
-      yoneda.map c ≫ hπ'.fst Q.1.hom = hπ.fst Q.1.hom ≫ ι.hom →
+    (ht : ∀ (Q : SmallEtale B S hS X.obj) (c : hπ.pullback Q.obj.hom ⟶ hπ'.pullback Q.obj.hom),
+      c ≫ hπ'.snd Q.obj.hom = hπ.snd Q.obj.hom →
+      yoneda.map c ≫ hπ'.fst Q.obj.hom = hπ.fst Q.obj.hom ≫ ι.hom →
       ∀ a : chartSectionsRing B S hS Y' ((smallBaseChange B S hS π' hπ').obj Q),
         t.val.app (op Q) a = ((BigFppfOver.toScheme B S hS).map c).appTop.hom a)
-    (Z : ClosedSubspaces B S hS Y.1) (Z' : ClosedSubspaces B S hS Y'.1)
+    (Z : ClosedSubspaces B S hS Y.obj) (Z' : ClosedSubspaces B S hS Y'.obj)
     (h : pushforwardSubmodule B S hS π hπ _ (definingIdealSheaf B S hS Y Z) =
       imageSubmodule ((pushforwardSubmodule B S hS π' hπ' _
         (definingIdealSheaf B S hS Y' Z')).ι ≫ t)) :
-    Z'.1.preimage ι.hom = Z.1 := by
+    Z'.val.preimage ι.hom = Z.val := by
   -- the chart maps `Y ×_X Q ⟶ Y' ×_X Q` induced by `ι`
-  have hcond : ∀ Q : SmallEtale B S hS X.1, (hπ.fst Q.1.hom ≫ ι.hom) ≫ π'.hom =
-      yoneda.map (hπ.snd Q.1.hom) ≫ Q.1.hom := fun Q => by
+  have hcond : ∀ Q : SmallEtale B S hS X.obj, (hπ.fst Q.obj.hom ≫ ι.hom) ≫ π'.hom =
+      yoneda.map (hπ.snd Q.obj.hom) ≫ Q.obj.hom := fun Q => by
     have hιh : ι.hom ≫ π'.hom = π.hom := congrArg (fun g => g.hom) hι
-    rw [Category.assoc, hιh, hπ.w Q.1.hom]
-  let c : ∀ Q : SmallEtale B S hS X.1, hπ.pullback Q.1.hom ⟶ hπ'.pullback Q.1.hom := fun Q =>
-    hπ'.lift (hπ.fst Q.1.hom ≫ ι.hom) (hπ.snd Q.1.hom) (hcond Q)
-  have hc₁ : ∀ Q : SmallEtale B S hS X.1, c Q ≫ hπ'.snd Q.1.hom = hπ.snd Q.1.hom := fun Q =>
+    rw [Category.assoc, hιh, hπ.w Q.obj.hom]
+  let c : ∀ Q : SmallEtale B S hS X.obj, hπ.pullback Q.obj.hom ⟶ hπ'.pullback Q.obj.hom := fun Q =>
+    hπ'.lift (hπ.fst Q.obj.hom ≫ ι.hom) (hπ.snd Q.obj.hom) (hcond Q)
+  have hc₁ : ∀ Q : SmallEtale B S hS X.obj, c Q ≫ hπ'.snd Q.obj.hom = hπ.snd Q.obj.hom := fun Q =>
     hπ'.lift_snd _ _ _
-  have hc₂ : ∀ Q : SmallEtale B S hS X.1,
-      yoneda.map (c Q) ≫ hπ'.fst Q.1.hom = hπ.fst Q.1.hom ≫ ι.hom := fun Q =>
+  have hc₂ : ∀ Q : SmallEtale B S hS X.obj,
+      yoneda.map (c Q) ≫ hπ'.fst Q.obj.hom = hπ.fst Q.obj.hom ≫ ι.hom := fun Q =>
     hπ'.lift_fst _ _ _
-  set Z₂ : ClosedSubspaces B S hS Y.1 := ⟨Z'.1.preimage ι.hom,
-    isClosedSubspace_preimage B S hS ι.hom Z'.1 Y'.2 Y.2 Z'.2⟩ with hZ₂
+  set Z₂ : ClosedSubspaces B S hS Y.obj := ⟨Z'.val.preimage ι.hom,
+    isClosedSubspace_preimage B S hS ι.hom Z'.val Y'.property Y.property Z'.property⟩ with hZ₂
   -- the image of `π'_*ℐ'` lies in the direct image of the ideal of `ι⁻¹(Z')`
   have himage : imageSubmodule ((pushforwardSubmodule B S hS π' hπ' _
       (definingIdealSheaf B S hS Y' Z')).ι ≫ t) ≤
         pushforwardSubmodule B S hS π hπ _ (definingIdealSheaf B S hS Y Z₂) := by
     refine imageSubmodule_le _ ?_
     rintro ⟨Q⟩ m
-    change t.val.app (op Q) m.1 ∈ definingIdealAt B S hS Y Z₂
+    change t.val.app (op Q) m.val ∈ definingIdealAt B S hS Y Z₂
       (op ((smallBaseChange B S hS π hπ).obj Q))
-    rw [ht Q (c Q) (hc₁ Q) (hc₂ Q) m.1]
+    rw [ht Q (c Q) (hc₁ Q) (hc₂ Q) m.val]
     exact appTop_mem_definingIdealAt_preimage ι Z' ((smallBaseChange B S hS π' hπ').obj Q)
-      ((smallBaseChange B S hS π hπ).obj Q) (c Q) (hc₂ Q) m.2
+      ((smallBaseChange B S hS π hπ).obj Q) (c Q) (hc₂ Q) m.property
   -- an affine surjective étale chart of `X`, and its base changes
   obtain ⟨Q, hsurj, hQ⟩ := exists_surjective_smallEtale_affine_baseChange hX
   have hU := hQ π hπ hπa
   have hU' := hQ π' hπ' hπ'a
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((smallBaseChange B S hS π hπ).obj Q).1.left) := hU
+      ((smallBaseChange B S hS π hπ).obj Q).obj.left) := hU
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((smallBaseChange B S hS π' hπ').obj Q).1.left) := hU'
+      ((smallBaseChange B S hS π' hπ').obj Q).obj.left) := hU'
   have hK := definingIdealAt_preimage_eq_map B S hS ι Z' ((smallBaseChange B S hS π' hπ').obj Q)
     ((smallBaseChange B S hS π hπ).obj Q) (c Q) (hc₂ Q)
   have hmem : ∀ x, x ∈ definingIdealAt B S hS Y Z (op ((smallBaseChange B S hS π hπ).obj Q)) ↔
@@ -242,8 +244,8 @@ morphism.**  For `π : Y ⟶ X` affine with `X` quasi-compact, closed subspaces 
 whose defining ideals have the same direct image `π_*ℐ_{Z₁} = π_*ℐ_{Z₂}` are equal: both are read
 off the single affine chart `Y ×_X Q`, for `Q` an affine surjective étale chart of `X`. -/
 theorem eq_of_pushforwardSubmodule_definingIdealSheaf_eq {X Y : AlgebraicSpaces B S hS}
-    (hX : IsQuasiCompactSpace B S hS X.1) (π : Y ⟶ X) (hπa : IsAffineHom B S hS π.hom)
-    (hπ : yoneda.relativelyRepresentable π.hom) (Z₁ Z₂ : ClosedSubspaces B S hS Y.1)
+    (hX : IsQuasiCompactSpace B S hS X.obj) (π : Y ⟶ X) (hπa : IsAffineHom B S hS π.hom)
+    (hπ : yoneda.relativelyRepresentable π.hom) (Z₁ Z₂ : ClosedSubspaces B S hS Y.obj)
     (h : pushforwardSubmodule B S hS π hπ _ (definingIdealSheaf B S hS Y Z₁) =
       pushforwardSubmodule B S hS π hπ _ (definingIdealSheaf B S hS Y Z₂)) :
     Z₁ = Z₂ := by
@@ -264,13 +266,13 @@ closed subspaces `V(ℐ)` and `V(ℐ')` of
 ideal sheaves `ℐ`, `ℐ'` and inclusions of finite presentation, satisfy `V(ℐ) = ι⁻¹(V(ℐ'))`. -/
 theorem exists_closedSubspace_preimage_eq_of_pushforwardSubmodule_eq_imageSubmodule
     {X Y Y' : AlgebraicSpaces B S hS}
-    (hX : IsQuasiCompactSpace B S hS X.1) (ι : Y ⟶ Y') (π' : Y' ⟶ X) {π : Y ⟶ X}
+    (hX : IsQuasiCompactSpace B S hS X.obj) (ι : Y ⟶ Y') (π' : Y' ⟶ X) {π : Y ⟶ X}
     (hι : ι ≫ π' = π) (hπa : IsAffineHom B S hS π.hom) (hπ'a : IsAffineHom B S hS π'.hom)
     (hπ : yoneda.relativelyRepresentable π.hom) (hπ' : yoneda.relativelyRepresentable π'.hom)
     (t : chartBaseChangeStructureModule B S hS π' hπ' ⟶ chartBaseChangeStructureModule B S hS π hπ)
-    (ht : ∀ (Q : SmallEtale B S hS X.1) (c : hπ.pullback Q.1.hom ⟶ hπ'.pullback Q.1.hom),
-      c ≫ hπ'.snd Q.1.hom = hπ.snd Q.1.hom →
-      yoneda.map c ≫ hπ'.fst Q.1.hom = hπ.fst Q.1.hom ≫ ι.hom →
+    (ht : ∀ (Q : SmallEtale B S hS X.obj) (c : hπ.pullback Q.obj.hom ⟶ hπ'.pullback Q.obj.hom),
+      c ≫ hπ'.snd Q.obj.hom = hπ.snd Q.obj.hom →
+      yoneda.map c ≫ hπ'.fst Q.obj.hom = hπ.fst Q.obj.hom ≫ ι.hom →
       ∀ a : chartSectionsRing B S hS Y' ((smallBaseChange B S hS π' hπ').obj Q),
         t.val.app (op Q) a = ((BigFppfOver.toScheme B S hS).map c).appTop.hom a)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
@@ -279,10 +281,10 @@ theorem exists_closedSubspace_preimage_eq_of_pushforwardSubmodule_eq_imageSubmod
     (hI' : IsFiniteTypeQuasicoherentIdeal B S hS Y' I')
     (h : pushforwardSubmodule B S hS π hπ _ I =
       imageSubmodule ((pushforwardSubmodule B S hS π' hπ' _ I').ι ≫ t)) :
-    ∃ (Z : ClosedSubspaces B S hS Y.1) (Z' : ClosedSubspaces B S hS Y'.1),
+    ∃ (Z : ClosedSubspaces B S hS Y.obj) (Z' : ClosedSubspaces B S hS Y'.obj),
       definingIdealSheaf B S hS Y Z = I ∧ definingIdealSheaf B S hS Y' Z' = I' ∧
-        IsFinitePresentation B S hS Z.1.ι ∧ IsFinitePresentation B S hS Z'.1.ι ∧
-        Z'.1.preimage ι.hom = Z.1 := by
+        IsFinitePresentation B S hS Z.val.ι ∧ IsFinitePresentation B S hS Z'.val.ι ∧
+        Z'.val.preimage ι.hom = Z.val := by
   obtain ⟨Z, hZ, -, hZfp⟩ :=
     exists_closedSubspace_isFinitePresentation_ι_of_isFiniteTypeQuasicoherentIdeal B S hS Y I hI
   obtain ⟨Z', hZ', -, hZ'fp⟩ :=
@@ -299,13 +301,13 @@ and `ℐ' ⊆ 𝒪_{Y'}` be quasi-coherent sheaves of ideals with `π_*ℐ = t(�
 locus of `ℐ` is the inverse image under `|ι|` of the zero locus of `ℐ'`. -/
 theorem idealZeroLocus_eq_preimage_of_pushforwardSubmodule_eq_imageSubmodule
     {X Y Y' : AlgebraicSpaces B S hS}
-    (hX : IsQuasiCompactSpace B S hS X.1) (ι : Y ⟶ Y') (π' : Y' ⟶ X) {π : Y ⟶ X}
+    (hX : IsQuasiCompactSpace B S hS X.obj) (ι : Y ⟶ Y') (π' : Y' ⟶ X) {π : Y ⟶ X}
     (hι : ι ≫ π' = π) (hπa : IsAffineHom B S hS π.hom) (hπ'a : IsAffineHom B S hS π'.hom)
     (hπ : yoneda.relativelyRepresentable π.hom) (hπ' : yoneda.relativelyRepresentable π'.hom)
     (t : chartBaseChangeStructureModule B S hS π' hπ' ⟶ chartBaseChangeStructureModule B S hS π hπ)
-    (ht : ∀ (Q : SmallEtale B S hS X.1) (c : hπ.pullback Q.1.hom ⟶ hπ'.pullback Q.1.hom),
-      c ≫ hπ'.snd Q.1.hom = hπ.snd Q.1.hom →
-      yoneda.map c ≫ hπ'.fst Q.1.hom = hπ.fst Q.1.hom ≫ ι.hom →
+    (ht : ∀ (Q : SmallEtale B S hS X.obj) (c : hπ.pullback Q.obj.hom ⟶ hπ'.pullback Q.obj.hom),
+      c ≫ hπ'.snd Q.obj.hom = hπ.snd Q.obj.hom →
+      yoneda.map c ≫ hπ'.fst Q.obj.hom = hπ.fst Q.obj.hom ≫ ι.hom →
       ∀ a : chartSectionsRing B S hS Y' ((smallBaseChange B S hS π' hπ').obj Q),
         t.val.app (op Q) a = ((BigFppfOver.toScheme B S hS).map c).appTop.hom a)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
@@ -315,14 +317,14 @@ theorem idealZeroLocus_eq_preimage_of_pushforwardSubmodule_eq_imageSubmodule
     (h : pushforwardSubmodule B S hS π hπ _ I =
       imageSubmodule ((pushforwardSubmodule B S hS π' hπ' _ I').ι ≫ t)) :
     idealZeroLocus B S hS Y I =
-      pointsMap B S hS Y.1 ι.hom ⁻¹' idealZeroLocus B S hS Y' I' := by
+      pointsMap B S hS Y.obj ι.hom ⁻¹' idealZeroLocus B S hS Y' I' := by
   obtain ⟨Z, rfl⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS Y I hI
   obtain ⟨Z', rfl⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS Y' I' hI'
   rw [← range_pointsMap_ι_eq_idealZeroLocus B S hS Y Z,
     ← range_pointsMap_ι_eq_idealZeroLocus B S hS Y' Z',
     ← preimage_eq_of_pushforwardSubmodule_eq_imageSubmodule hX ι π' hι hπa hπ'a hπ hπ' t ht
       Z Z' h]
-  exact range_pointsMap_preimage_ι B S hS ι.hom Z'.1
+  exact range_pointsMap_preimage_ι B S hS ι.hom Z'.val
 
 end AlgebraicGeometry.Space
 

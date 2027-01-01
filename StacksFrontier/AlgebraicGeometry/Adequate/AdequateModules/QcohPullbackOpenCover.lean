@@ -95,10 +95,10 @@ public theorem universallyAcyclic_of_affine
   rw [universallyAcyclic_iff]
   intro T f
   refine AlgebraicGeometry.Modules.plus_subcategoryAcyclic_of_pullback
-    (fun U : T.affineOpens => U.1) (iSup_affineOpens_eq_top T) _ fun U => ?_
+    (fun U : T.affineOpens => U.val) (iSup_affineOpens_eq_top T) _ fun U => ?_
   exact (HomotopyCategory.Plus.subcategoryAcyclic _).prop_of_iso
     ((Functor.mapHomotopyCategoryPlusCompIso
-      (qcohPullbackComp (U.1).ι f).symm).app K).symm (h _ ((U.1).ι ≫ f) U.2)
+      (qcohPullbackComp (U.val).ι f).symm).app K).symm (h _ ((U.val).ι ≫ f) U.property)
 
 /-- **A morphism of `K⁺(QCoh(𝒪_S))` whose pullback to every affine scheme over `S` is a
 quasi-isomorphism is a universal quasi-isomorphism.** The universal quasi-isomorphisms are the

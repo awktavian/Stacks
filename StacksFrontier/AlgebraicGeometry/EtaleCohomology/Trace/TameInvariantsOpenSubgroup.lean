@@ -46,7 +46,7 @@ theorem isOpen_setOf_exists_toAdd_eq_mul {J : Subgroup G} (t : J →* Multiplica
     IsOpen {σ : J | ∃ c : ℤ_[ℓ], Multiplicative.toAdd (t σ) =
       c * Multiplicative.toAdd (t (T ^ m))} := by
   by_cases h0 : Multiplicative.toAdd (t T) = 0
-  · convert isOpen_univ
+  · convert isOpen_univ using 1
     ext σ
     simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
     obtain ⟨c, hc⟩ := hgen σ
@@ -85,7 +85,7 @@ theorem exists_forall_mem_of_mem_congruenceSubgroup (hρ : Continuous ρ) {J : S
     (H : Set J)ᶜ ∩ ((congruenceSubgroup ℓ r N).comap (ρ.comp J.subtype) : Set J)
   have hclosed : ∀ N, IsClosed (C N) := fun N =>
     hH.isClosed_compl.inter (Subgroup.isClosed_of_isOpen _
-      ((isOpen_congruenceSubgroup N).preimage (hρ.comp continuous_subtype_val)))
+      ((isOpen_congruenceSubgroup N).preimage (hρ.comp continuous_subtypeVal)))
   have hempty : ∃ N, C N = ∅ := by
     by_contra hne
     push Not at hne

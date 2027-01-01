@@ -110,10 +110,10 @@ private lemma secondOrder_pow_coords
   | zero =>
       simp only [zero_add, zero_add, pow_two, pow_one, pow_zero, one_smul]
       rw [hmul]
-      ext <;> simp [two_smul, smul_smul] <;> try module
+      ext <;> simp [two_smul, smul_smul] <;> module
   | succ n ih =>
       rw [show n + 1 + 2 = (n + 2) + 1 by omega, pow_succ, hmul, ih]
-      ext <;> simp [pow_succ, map_smul, smul_add, smul_smul] <;> try module
+      ext <;> simp [pow_succ, map_smul, smul_add, smul_smul] <;> module
 
 /-- `n! · γ_{n-1} a = n · a^{n-1}` for an element of a divided power ideal. -/
 private lemma factorial_mul_dpow_pred
@@ -533,7 +533,7 @@ public lemma secondOrderExtensionDpow_mul
       let goals ← Mathlib.Tactic.Module.matchScalars (← Lean.Elab.Tactic.getMainGoal)
       Lean.Elab.Tactic.setGoals goals
     all_goals try simp only
-    all_goals try ring_nf
+    all_goals ring_nf
     all_goals first
     | exact secondOrderScalarCross γ ((hJ b).1 hb) (e a).1 hn
     | exact secondOrderScalarDouble γ ((hJ b).1 hb) (e a).1 hn

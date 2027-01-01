@@ -105,7 +105,8 @@ about `D_QCoh(𝒪_X)`: of the comparisons (1) ≃ (2) ≃ (3) ≃ (4) of [Stack
 derived categories in
 `StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensDerivedComparison.lean` — and the step
 (3) ≃ (4), which is where the family below lives, in
-`StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensChaoticComparison.lean`. The family below is
+`StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensChaoticComparison.lean`. The family below
+is
 carried across that chain to `D_QCoh(𝒪_X)`, and [Stacks, Tag 0A9E] deduced from it, in
 `StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensChaoticQuasicoherentEquality.lean`.
 
@@ -131,7 +132,7 @@ themselves.
   for an arbitrary coarsening as
   `Stacks.Cohomology.CompareTopologies.derivedPullbackEquivalenceImageOfLE` and in the chaotic
   shape as `derivedPullbackEquivalenceImageOfBot`, both in
-  `StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningDerivedEquivalence.lean`.
+`StacksFrontier/CategoryTheory/Sites/Cohomology/ChangeOfTopology/CoarseningDerivedEquivalence.lean`.
 
 Instantiating the chaotic case **here** asked for three things, all of them now supplied: the
 vanishing of `H^p_Zar(U, F)` for `p > 0`, `U` an affine open and `F` quasi-coherent **on the
@@ -200,7 +201,8 @@ by `AlgebraicGeometry.Scheme.isBasis_affineOpens`. -/
 instance : X.affineOpensToOpens.IsCoverDense (Opens.grothendieckTopology X) where
   is_cover U := by
     intro x hx
-    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    obtain ⟨_, ⟨V, hV, rfl⟩, hxV,
+        hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
     exact ⟨V, homOfLE hVU, ⟨⟨V, hV⟩, 𝟙 _, homOfLE hVU, rfl⟩, hxV⟩
 
 /-- **The Zariski topology on the affine opens of `X`**, induced from the topology of `X.Opens`
@@ -274,7 +276,7 @@ theorem flat_presheaf_map_of_isAffineOpen {U V : X.Opens} (hU : IsAffineOpen U)
 which is the hypothesis of [Stacks, Tag 0GZR]. -/
 theorem flat_affineChaoticRingedSite_O_map {U V : X.affineChaoticRingedSite.Cᵒᵖ} (a : V ⟶ U) :
     RingHom.Flat (X.affineChaoticRingedSite.O.obj.map a).hom :=
-  flat_presheaf_map_of_isAffineOpen X V.unop.2 U.unop.2 (leOfHom a.unop)
+  flat_presheaf_map_of_isAffineOpen X V.unop.property U.unop.property (leOfHom a.unop)
 
 /-- The section rings of the structure sheaf of the affine site are commutative: they are rings
 of functions on a scheme, which the structure sheaf delivers as objects of `CommRingCat`. -/

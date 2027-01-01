@@ -73,15 +73,15 @@ variable {X : Scheme.{u}}
 /-- A section of the structure sheaf over an affine open which lies in the ideal of the closed
 complement of `V` is nonvanishing only inside `V`: the closed set it cuts out contains that
 complement. -/
-theorem basicOpen_le_of_mem_closedIdeal (V : X.Opens) (W : X.affineOpens) (a : Γ(X, W.1))
-    (ha : a ∈ (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.2⟩).ideal W) :
+theorem basicOpen_le_of_mem_closedIdeal (V : X.Opens) (W : X.affineOpens) (a : Γ(X, W.val))
+    (ha : a ∈ (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.is_open'⟩).ideal W) :
     X.basicOpen a ≤ V := by
   intro x hx
   by_contra hxV
-  have hxW : x ∈ W.1 := X.basicOpen_le a hx
-  have hxsupp : x ∈ (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.2⟩).support :=
+  have hxW : x ∈ W.val := X.basicOpen_le a hx
+  have hxsupp : x ∈ (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.is_open'⟩).support :=
     (Scheme.IdealSheafData.coe_support_vanishingIdeal
-      (⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.2⟩ : Closeds X)).ge hxV
+      (⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.is_open'⟩ : Closeds X)).ge hxV
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem hxW, Scheme.mem_zeroLocus_iff] at hxsupp
   exact hxsupp a ha hx
 
@@ -98,19 +98,19 @@ annihilator contains a power of a finitely generated ideal lying in its radical.
 theorem exists_pow_smul_submodule_obj_eq_bot [IsLocallyNoetherian X] (M : X.Modules)
     [M.IsCoherent] (N : M.Submodule) (hN : N.toSheafOfModules.IsQuasicoherent) (V : X.Opens)
     (hvan : ∀ W₀ : X.Opens, W₀ ≤ V → N.toSubmodule.obj (op W₀) = ⊥) (W : X.affineOpens) :
-    ∃ k : ℕ, (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.2⟩).ideal W ^ k •
-      (show Submodule Γ(X, W.1) Γ(M, W.1) from N.toSubmodule.obj (op W.1)) = ⊥ := by
+    ∃ k : ℕ, (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.is_open'⟩).ideal W ^ k •
+      (show Submodule Γ(X, W.val) Γ(M, W.val) from N.toSubmodule.obj (op W.val)) = ⊥ := by
   classical
   have hNqc : (N.toSheafOfModules : X.Modules).IsQuasicoherent := hN
-  have hring : IsNoetherianRing Γ(X, W.1) := IsLocallyNoetherian.component_noetherian W
-  have hMfin : Module.Finite Γ(X, W.1) Γ(M, W.1) := moduleFinite_sections M W
-  have hMnoeth : _root_.IsNoetherian Γ(X, W.1) Γ(M, W.1) := inferInstance
-  set NW : Submodule Γ(X, W.1) Γ(M, W.1) := N.toSubmodule.obj (op W.1) with hNW
-  have hrad : (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.2⟩).ideal W ≤
+  have hring : IsNoetherianRing Γ(X, W.val) := IsLocallyNoetherian.component_noetherian W
+  have hMfin : Module.Finite Γ(X, W.val) Γ(M, W.val) := moduleFinite_sections M W
+  have hMnoeth : _root_.IsNoetherian Γ(X, W.val) Γ(M, W.val) := inferInstance
+  set NW : Submodule Γ(X, W.val) Γ(M, W.val) := N.toSubmodule.obj (op W.val) with hNW
+  have hrad : (closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.is_open'⟩).ideal W ≤
       NW.annihilator.radical := by
     intro a ha
     have hbasic : X.basicOpen a ≤ V := basicOpen_le_of_mem_closedIdeal V W a ha
-    have hle : X.basicOpen a ≤ W.1 := X.basicOpen_le a
+    have hle : X.basicOpen a ≤ W.val := X.basicOpen_le a
     have hbot : N.toSubmodule.obj (op (X.basicOpen a)) = ⊥ := hvan _ hbasic
     let _hmod := Stacks.AlgebraicGeometry.QuasicoherentBaseChange.moduleOfLE
       (N.toSheafOfModules : X.Modules) hle
@@ -118,19 +118,19 @@ theorem exists_pow_smul_submodule_obj_eq_bot [IsLocallyNoetherian X] (M : X.Modu
         (Stacks.AlgebraicGeometry.QuasicoherentBaseChange.restrictₗ
           (N.toSheafOfModules : X.Modules) hle) :=
       Stacks.AlgebraicGeometry.QcohPushforwardOpen.isLocalizedModule_restrictₗ_of_eq
-        (N.toSheafOfModules : X.Modules) W.2.isCompact W.2.isQuasiSeparated a rfl hle
+        (N.toSheafOfModules : X.Modules) W.property.isCompact W.property.isQuasiSeparated a rfl hle
     -- every section over `W` is killed by a power of `a`
     have htor : ∀ s ∈ NW, ∃ j : ℕ, a ^ j • s = 0 := by
       intro s hs
       have hres : (Stacks.AlgebraicGeometry.QuasicoherentBaseChange.restrictₗ
           (N.toSheafOfModules : X.Modules) hle)
-            (⟨s, hs⟩ : Γ((N.toSheafOfModules : X.Modules), W.1)) = 0 :=
+            (⟨s, hs⟩ : Γ((N.toSheafOfModules : X.Modules), W.val)) = 0 :=
         Subtype.ext ((_root_.Submodule.mem_bot _).1
           (hbot.le (N.toSubmodule.map_mem (CategoryTheory.homOfLE hle).op hs)))
       obtain ⟨t, ht⟩ := (IsLocalizedModule.eq_zero_iff (Submonoid.powers a) _).1 hres
-      obtain ⟨j, hj⟩ := t.2
+      obtain ⟨j, hj⟩ := t.property
       refine ⟨j, ?_⟩
-      rw [show a ^ j = (t : Γ(X, W.1)) from hj]
+      rw [show a ^ j = (t : Γ(X, W.val)) from hj]
       exact congrArg Subtype.val ht
     obtain ⟨g, hg⟩ : NW.FG := IsNoetherian.noetherian _
     choose! jj hjj using htor
@@ -171,7 +171,7 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
     (W : X.affineOpens) :
     ∃ B : M.Submodule, B.toSheafOfModules.IsQuasicoherent ∧ B ≤ K ∧
       (∀ W₀ : X.Opens, W₀ ≤ V → B.toSubmodule.obj (op W₀) = K.toSubmodule.obj (op W₀)) ∧
-      ∀ W₀ : X.Opens, W₀ ≤ V ⊔ W.1 → ∀ s ∈ B.toSubmodule.obj (op W₀),
+      ∀ W₀ : X.Opens, W₀ ≤ V ⊔ W.val → ∀ s ∈ B.toSubmodule.obj (op W₀),
         (p.val.app (op W₀)) s = 0 → s = 0 := by
   classical
   have hKqc : (K.toSheafOfModules : X.Modules).IsQuasicoherent := hK
@@ -179,7 +179,7 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
   have hFqc : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
   have hKcoh : (K.toSheafOfModules : X.Modules).IsCoherent :=
     Stacks.AlgebraicGeometry.IdealPowerSmul.isCoherent_of_isQuasicoherent_submodule M K hK
-  set ℐ : X.IdealSheafData := closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.2⟩ with hℐ
+  set ℐ : X.IdealSheafData := closedIdeal ⟨(V : Set X)ᶜ, isClosed_compl_iff.mpr V.is_open'⟩ with hℐ
   set ψ : (K.toSheafOfModules : X.Modules) ⟶ F := K.ι ≫ p with hψ
   set n : (K.toSheafOfModules : X.Modules).Submodule :=
     Stacks.Algebraization.kernelSubmodule ψ with hn
@@ -187,8 +187,8 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
   have hnvan : ∀ W₀ : X.Opens, W₀ ≤ V → n.toSubmodule.obj (op W₀) = ⊥ := by
     intro W₀ hW₀
     refine le_antisymm (fun a ha => ?_) bot_le
-    have h1 : (p.val.app (op W₀)) a.1 = 0 := (mem_kernelSubmodule_iff ψ W₀ a).1 ha
-    exact (_root_.Submodule.mem_bot _).2 (Subtype.ext (hinj W₀ hW₀ a.1 a.2 h1))
+    have h1 : (p.val.app (op W₀)) a.val = 0 := (mem_kernelSubmodule_iff ψ W₀ a).1 ha
+    exact (_root_.Submodule.mem_bot _).2 (Subtype.ext (hinj W₀ hW₀ a.val a.property h1))
   have hnqc : (n.toSheafOfModules : X.Modules).IsQuasicoherent :=
     (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
       (Stacks.Algebraization.kernelSubmoduleIso ψ).symm
@@ -205,7 +205,7 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
       (SheafOfModules.unitToPushforwardObjUnit ℐ.subschemeι.toRingCatSheafHom)) W
   -- a high enough ideal power meets the kernel in zero over `W`
   have hsep : (Stacks.AlgebraicGeometry.IdealPowerSmul.idealPowSmul ℐ (k + c)
-      (K.toSheafOfModules : X.Modules) ⊓ n).toSubmodule.obj (op W.1) = ⊥ := by
+      (K.toSheafOfModules : X.Modules) ⊓ n).toSubmodule.obj (op W.val) = ⊥ := by
     rw [submodule_inf_obj,
       Stacks.AlgebraicGeometry.IdealPowerSmul.obj_idealPowSmul ℐ (k + c)
         (K.toSheafOfModules : X.Modules) W]
@@ -214,14 +214,14 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
     exact le_antisymm (hcW.le.trans
       ((smul_mono_right _ inf_le_right).trans (le_of_eq hk))) bot_le
   -- so it meets the kernel in zero over every open contained in `W`
-  have hseple : ∀ W₀ : X.Opens, W₀ ≤ W.1 →
+  have hseple : ∀ W₀ : X.Opens, W₀ ≤ W.val →
       (Stacks.AlgebraicGeometry.IdealPowerSmul.idealPowSmul ℐ (k + c)
         (K.toSheafOfModules : X.Modules) ⊓ n).toSubmodule.obj (op W₀) = ⊥ := by
     intro W₀ hW₀
     exact submodule_obj_eq_bot_of_le_affine _
       (isQuasicoherent_inf_kernelSubmodule _
         (Stacks.AlgebraicGeometry.IdealPowerSmul.isQuasicoherent_idealPowSmul ℐ (k + c) _) ψ)
-      W.2 hsep hW₀
+      W.property hsep hW₀
   -- the ideal power, read inside `M`
   set P : (K.toSheafOfModules : X.Modules).Submodule :=
     Stacks.AlgebraicGeometry.IdealPowerSmul.idealPowSmul ℐ (k + c)
@@ -235,7 +235,7 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
     obtain ⟨W₀, rfl⟩ : ∃ W₁ : X.Opens, op W₁ = W₀ := ⟨W₀.unop, rfl⟩
     rw [imageSubmodule_obj q hqmono W₀] at hs
     obtain ⟨t, rfl⟩ := hs
-    exact (P.ι.val.app (op W₀) t).2
+    exact (P.ι.val.app (op W₀) t).property
   refine ⟨imageSubmodule q, isQuasicoherent_imageSubmodule q, hBK, ?_, ?_⟩
   · -- `B` agrees with `K` over `V`
     intro W₀ hW₀
@@ -247,7 +247,7 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
     exact ⟨⟨⟨s, hs⟩, htop.ge _root_.Submodule.mem_top⟩, rfl⟩
   · -- `p` kills no nonzero section of `B` over an open contained in `V ⊔ W`
     intro W₀ hW₀ s hs hps
-    have hker : ∀ (W₁ : X.Opens) (hW₁ : W₁ ≤ W₀), W₁ ≤ V ∨ W₁ ≤ W.1 →
+    have hker : ∀ (W₁ : X.Opens) (hW₁ : W₁ ≤ W₀), W₁ ≤ V ∨ W₁ ≤ W.val →
         (M.val.map (CategoryTheory.homOfLE hW₁).op s : Γ(M, W₁)) = 0 := by
       intro W₁ hW₁ hcase
       have hsres : (M.val.map (CategoryTheory.homOfLE hW₁).op s : Γ(M, W₁)) ∈
@@ -261,18 +261,18 @@ theorem exists_submodule_eq_of_injective_sup_affine [IsLocallyNoetherian X] (M F
       have hpa : (p.val.app (op W₁)) (q.val.app (op W₁) a) = 0 := by rw [ha]; exact hpres
       rw [← ha]
       rcases hcase with hV | hWW
-      · exact hinj W₁ hV a.1.1 a.1.2 hpa
-      · have ha1 : a.1 = 0 := by
-          have hamem : a.1 ∈ (P ⊓ n).toSubmodule.obj (op W₁) :=
-            ⟨a.2, (mem_kernelSubmodule_iff ψ W₁ a.1).2 hpa⟩
+      · exact hinj W₁ hV a.val.val a.val.property hpa
+      · have ha1 : a.val = 0 := by
+          have hamem : a.val ∈ (P ⊓ n).toSubmodule.obj (op W₁) :=
+            ⟨a.property, (mem_kernelSubmodule_iff ψ W₁ a.val).2 hpa⟩
           rw [hseple W₁ hWW] at hamem
           exact (_root_.Submodule.mem_bot _).1 hamem
         exact congrArg Subtype.val ha1
     have hmem : s ∈ (Stacks.Algebraization.kernelSubmodule (𝟙 M)).toSubmodule.obj (op W₀) := by
       refine mem_submodule_of_locally_mem _ W₀ s fun x hx => ?_
-      obtain ⟨U, hU, hxU⟩ : ∃ U : X.Opens, (U ≤ V ∨ U ≤ W.1) ∧ x ∈ U :=
+      obtain ⟨U, hU, hxU⟩ : ∃ U : X.Opens, (U ≤ V ∨ U ≤ W.val) ∧ x ∈ U :=
         (TopologicalSpace.Opens.mem_sup.1 (hW₀ hx)).elim (fun h => ⟨V, .inl le_rfl, h⟩)
-          fun h => ⟨W.1, .inr le_rfl, h⟩
+          fun h => ⟨W.val, .inr le_rfl, h⟩
       exact ⟨W₀ ⊓ U, inf_le_left, ⟨hx, hxU⟩,
         (kernelSubmodule_id_obj M (op (W₀ ⊓ U))).ge ((_root_.Submodule.mem_bot _).2
           (hker (W₀ ⊓ U) inf_le_left (hU.imp (inf_le_right.trans ·) (inf_le_right.trans ·))))⟩

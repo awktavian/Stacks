@@ -29,12 +29,12 @@ universe u
 namespace Stacks.AlgebraicGeometry.GabberColimit
 
 variable {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
-  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1)) (hN : IsCompatible F N)
+  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val)) (hN : IsCompatible F N)
 
 include hN in
 /-- The sections of the subsheaf cut out by a compatible family over an affine open `U` are
 exactly `N U`. -/
-theorem localSections_eq (U : X.affineOpens) : localSections F N U.1 = N U :=
+theorem localSections_eq (U : X.affineOpens) : localSections F N U.val = N U :=
   obj_sheafSubmodule F N hN U
 
 end Stacks.AlgebraicGeometry.GabberColimit

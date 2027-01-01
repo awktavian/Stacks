@@ -71,7 +71,7 @@ variable (A : Type u) [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
 `(Spf B, 𝒪^B_J) → (Spf A, 𝒪^A_I)` of presheafed spaces of rings induced by `φ`: on points it is
 `q ↦ φ⁻¹(q)` and on sections it is `AlgebraicGeometry.spfComponentMap`. -/
 noncomputable def spfComponentSpaceMap (J : IdealsOfDefinition B) (I : IdealsOfDefinition A)
-    (hI : I.1 ≤ Ideal.comap φ J.1) :
+    (hI : I.val ≤ Ideal.comap φ J.val) :
     spfComponentSpace B J ⟶ spfComponentSpace A I where
   base := spfMapBase A B hφ
   c := spfComponentMap A B hφ J I hI
@@ -81,9 +81,9 @@ terms is the morphism of schemes `Spec (B/J) → Spec (A/I)` followed by the ide
 `Spec (A/I)` with `(Spf A, 𝒪^A_I)`: the square of spectra commutes definitionally, because
 `A/I → B/J` precomposed with `A → A/I` is `A → B → B/J`. -/
 theorem spfComponentHom_comp_spfComponentSpaceMap (J : IdealsOfDefinition B)
-    (I : IdealsOfDefinition A) (hI : I.1 ≤ Ideal.comap φ J.1) :
+    (I : IdealsOfDefinition A) (hI : I.val ≤ Ideal.comap φ J.val) :
     spfComponentHom B J ≫ spfComponentSpaceMap A B hφ J I hI
-      = (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.1 φ hI))).toLRSHom.toHom
+      = (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.val φ hI))).toLRSHom.toHom
           ≫ spfComponentHom A I :=
   PresheafedSpace.ext _ _ rfl (NatTrans.ext (funext fun _ => rfl))
 
@@ -92,7 +92,7 @@ stalks: it comes from the morphism of schemes `Spec (B/J) → Spec (A/I)`, whose
 local, and from the identifications of the `Spec (A/I)` with the space of open primes, which are
 isomorphisms on stalks. -/
 theorem isLocalHom_stalkMap_spfComponentSpaceMap (J : IdealsOfDefinition B)
-    (I : IdealsOfDefinition A) (hI : I.1 ≤ Ideal.comap φ J.1) (y : spfSpace B) :
+    (I : IdealsOfDefinition A) (hI : I.val ≤ Ideal.comap φ J.val) (y : spfSpace B) :
     IsLocalHom ((spfComponentSpaceMap A B hφ J I hI).stalkMap y).hom := by
   obtain ⟨q, rfl⟩ := surjective_spfOfQuotientOn B J y
   have hcomp : IsLocalHom
@@ -100,7 +100,7 @@ theorem isLocalHom_stalkMap_spfComponentSpaceMap (J : IdealsOfDefinition B)
     rw [spfComponentHom_comp_spfComponentSpaceMap, PresheafedSpace.stalkMap.comp]
     exact @RingHom.isLocalHom_comp _ _ _ _ _ _ _ _
       (LocallyRingedSpace.isLocalHomStalkMap
-        (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.1 φ hI))).toLRSHom q)
+        (Spec.map (CommRingCat.ofHom (Ideal.quotientMap J.val φ hI))).toLRSHom q)
       (isLocalHom_stalkMap_spfComponentHomOn A I _)
   rw [PresheafedSpace.stalkMap.comp] at hcomp
   exact @isLocalHom_of_comp _ _ _ _ _ _
@@ -112,7 +112,7 @@ variable (hA : IsPreAdmissible A)
 /-- The pseudo-discretisation of `AlgebraicGeometry.spfComponentSpaceMap`: the same morphism of
 presheafed spaces, read with the pseudo-discrete topologies on all rings of sections. -/
 noncomputable def spfComponentSpaceMapPseudoDiscrete (J : IdealsOfDefinition B)
-    (I : IdealsOfDefinition A) (hI : I.1 ≤ Ideal.comap φ J.1) :
+    (I : IdealsOfDefinition A) (hI : I.val ≤ Ideal.comap φ J.val) :
     pseudoDiscreteSpace (spfComponentSpace B J) ⟶ pseudoDiscreteSpace (spfComponentSpace A I) :=
   letI := prespectralSpace_spfSpace_of_isWeaklyPreAdmissible A
     (isWeaklyPreAdmissible_of_isPreAdmissible hA)
@@ -122,7 +122,7 @@ noncomputable def spfComponentSpaceMapPseudoDiscrete (J : IdealsOfDefinition B)
 /-- Forgetting the pseudo-discrete topologies returns
 `AlgebraicGeometry.spfComponentSpaceMap`. -/
 theorem forgetPseudoDiscreteHom_spfComponentSpaceMapPseudoDiscrete (J : IdealsOfDefinition B)
-    (I : IdealsOfDefinition A) (hI : I.1 ≤ Ideal.comap φ J.1) :
+    (I : IdealsOfDefinition A) (hI : I.val ≤ Ideal.comap φ J.val) :
     forgetPseudoDiscreteHom (spfComponentSpaceMapPseudoDiscrete A B hφ hA J I hI)
       = spfComponentSpaceMap A B hφ J I hI :=
   PresheafedSpace.ext _ _ rfl (NatTrans.ext (funext fun _ => rfl))
@@ -131,8 +131,8 @@ theorem forgetPseudoDiscreteHom_spfComponentSpaceMapPseudoDiscrete (J : IdealsOf
 pseudo-discrete topologies leaving the stalks of the underlying presheaves of rings
 unchanged. -/
 theorem isLocalHom_stalkMap_spfComponentSpaceMapPseudoDiscrete (J : IdealsOfDefinition B)
-    (I : IdealsOfDefinition A) (hI : I.1 ≤ Ideal.comap φ J.1) (y : spfSpace B) :
-    IsLocalHom ((spfComponentSpaceMapPseudoDiscrete A B hφ hA J I hI).stalkMap y).1 :=
+    (I : IdealsOfDefinition A) (hI : I.val ≤ Ideal.comap φ J.val) (y : spfSpace B) :
+    IsLocalHom ((spfComponentSpaceMapPseudoDiscrete A B hφ hA J I hI).stalkMap y).val :=
   (isLocalHom_stalkMap_iff (spfComponentSpaceMapPseudoDiscrete A B hφ hA J I hI) y).2
     (by rw [forgetPseudoDiscreteHom_spfComponentSpaceMapPseudoDiscrete]
         exact isLocalHom_stalkMap_spfComponentSpaceMap A B hφ J I hI y)
@@ -157,7 +157,7 @@ theorem spfMapC_comp_spfProjection (J : IdealsOfDefinition B) :
       (TopCat.Presheaf.pushforward TopCommRingCat.{u} (spfMapBase A B hφ)) :=
     whiskeringLeft_preservesLimitsOfShape (IdealsOfDefinition B)
       (Opens.map (spfMapBase A B hφ)).op
-  show (spfLimitMap A B hφ I₀ hA
+  change (spfLimitMap A B hφ I₀ hA
         ≫ (preservesLimitIso
             (TopCat.Presheaf.pushforward TopCommRingCat.{u} (spfMapBase A B hφ))
             (spfDiagram B ⋙ pseudoDiscreteFunctor)).inv)
@@ -174,13 +174,13 @@ theorem spfMapC_comp_spfProjection (J : IdealsOfDefinition B) :
 to `𝒪^A_{I₀ ⊓ φ⁻¹(J)}` and applying the induced map of terms. -/
 theorem spfMapC_app_spfProjectionOn_apply (J : IdealsOfDefinition B) (V : Opens (spfSpace A))
     (s : (spfPresheaf A).obj (op V)) :
-    ((spfProjectionOn B J).app (op ((Opens.map (spfMapBase A B hφ)).obj V))).1
-        (((spfMapC A B hφ I₀ hA).app (op V)).1 s)
+    ((spfProjectionOn B J).app (op ((Opens.map (spfMapBase A B hφ)).obj V))).val
+        (((spfMapC A B hφ I₀ hA).app (op V)).val s)
       = (((spfComponentSpaceMapPseudoDiscrete A B hφ hA J (spfPullbackIdeal A B hφ I₀ J)
-            (spfPullbackIdeal_le A B hφ I₀ J)).c).app (op V)).1
-          (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).1 s) :=
+            (spfPullbackIdeal_le A B hφ I₀ J)).c).app (op V)).val
+          (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).val s) :=
   congrArg (fun k : (spfPresheaf A).obj (op V) ⟶ (pseudoDiscrete (spfComponentOn B J)).obj
-      (op ((Opens.map (spfMapBase A B hφ)).obj V)) => k.1 s)
+      (op ((Opens.map (spfMapBase A B hφ)).obj V)) => k.val s)
     (congrFun (congrArg NatTrans.app (spfMapC_comp_spfProjection A B hφ hA I₀ J)) (op V))
 
 /-- Taking stalks, the comparison map of `Spf φ` followed by the projection onto the stalk of
@@ -188,49 +188,49 @@ theorem spfMapC_app_spfProjectionOn_apply (J : IdealsOfDefinition B) (V : Opens 
 induced morphism of terms. -/
 theorem spfProjection_stalk_stalkMap_spfMap (J : IdealsOfDefinition B) (y : spfSpace B)
     (a : ((spfPresheaf A).stalk ((spfMapBase A B hφ) y)).α) :
-    ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} y).map (spfProjection B J)).1
-        (((spfMap A B hφ I₀ hA).stalkMap y).1 a)
+    ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} y).map (spfProjection B J)).val
+        (((spfMap A B hφ I₀ hA).stalkMap y).val a)
       = ((spfComponentSpaceMapPseudoDiscrete A B hφ hA J (spfPullbackIdeal A B hφ I₀ J)
-            (spfPullbackIdeal_le A B hφ I₀ J)).stalkMap y).1
+            (spfPullbackIdeal_le A B hφ I₀ J)).stalkMap y).val
           (((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} ((spfMapBase A B hφ) y)).map
-              (spfProjection A (spfPullbackIdeal A B hφ I₀ J))).1 a) := by
+              (spfProjection A (spfPullbackIdeal A B hφ I₀ J))).val a) := by
   have : PreservesFilteredColimits (forget TopCommRingCat.{u}) :=
     (HasForget₂.forget_comp (C := TopCommRingCat.{u}) (D := CommRingCat.{u})) ▸
       (inferInstance : PreservesFilteredColimits
         (forget₂ TopCommRingCat.{u} CommRingCat.{u} ⋙ forget CommRingCat.{u}))
   obtain ⟨V, hxV, s, rfl⟩ := (spfPresheaf A).exists_germ_eq a
-  have h1 : ((spfMap A B hφ I₀ hA).stalkMap y).1
+  have h1 : ((spfMap A B hφ I₀ hA).stalkMap y).val
         ((spfPresheaf A).germ V ((spfMapBase A B hφ) y) hxV s)
       = (spfPresheaf B).germ ((Opens.map (spfMapBase A B hφ)).obj V) y hxV
-          (((spfMapC A B hφ I₀ hA).app (op V)).1 s) :=
+          (((spfMapC A B hφ I₀ hA).app (op V)).val s) :=
     PresheafedSpace.stalkMap_germ_apply (spfMap A B hφ I₀ hA) V y hxV s
-  have h2 : ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} y).map (spfProjectionOn B J)).1
+  have h2 : ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} y).map (spfProjectionOn B J)).val
         ((spfPresheaf B).germ ((Opens.map (spfMapBase A B hφ)).obj V) y hxV
-          (((spfMapC A B hφ I₀ hA).app (op V)).1 s))
+          (((spfMapC A B hφ I₀ hA).app (op V)).val s))
       = (pseudoDiscrete (spfComponentOn B J)).germ
           ((Opens.map (spfMapBase A B hφ)).obj V) y hxV
-          (((spfProjectionOn B J).app (op ((Opens.map (spfMapBase A B hφ)).obj V))).1
-            (((spfMapC A B hφ I₀ hA).app (op V)).1 s)) :=
+          (((spfProjectionOn B J).app (op ((Opens.map (spfMapBase A B hφ)).obj V))).val
+            (((spfMapC A B hφ I₀ hA).app (op V)).val s)) :=
     TopCat.Presheaf.stalkFunctor_map_germ_apply
       ((Opens.map (spfMapBase A B hφ)).obj V) y hxV (spfProjectionOn B J) _
   have h3 : ((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} ((spfMapBase A B hφ) y)).map
-          (spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J))).1
+          (spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J))).val
         ((spfPresheaf A).germ V ((spfMapBase A B hφ) y) hxV s)
       = (pseudoDiscrete (spfComponentOn A (spfPullbackIdeal A B hφ I₀ J))).germ V
           ((spfMapBase A B hφ) y) hxV
-          (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).1 s) :=
+          (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).val s) :=
     TopCat.Presheaf.stalkFunctor_map_germ_apply V ((spfMapBase A B hφ) y) hxV
       (spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)) s
   have h4 : ((spfComponentSpaceMapPseudoDiscrete A B hφ hA J (spfPullbackIdeal A B hφ I₀ J)
-          (spfPullbackIdeal_le A B hφ I₀ J)).stalkMap y).1
+          (spfPullbackIdeal_le A B hφ I₀ J)).stalkMap y).val
         ((pseudoDiscrete (spfComponentOn A (spfPullbackIdeal A B hφ I₀ J))).germ V
           ((spfMapBase A B hφ) y) hxV
-          (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).1 s))
+          (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).val s))
       = (pseudoDiscrete (spfComponentOn B J)).germ
           ((Opens.map (spfMapBase A B hφ)).obj V) y hxV
           ((((spfComponentSpaceMapPseudoDiscrete A B hφ hA J (spfPullbackIdeal A B hφ I₀ J)
-              (spfPullbackIdeal_le A B hφ I₀ J)).c).app (op V)).1
-            (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).1 s)) :=
+              (spfPullbackIdeal_le A B hφ I₀ J)).c).app (op V)).val
+            (((spfProjectionOn A (spfPullbackIdeal A B hφ I₀ J)).app (op V)).val s)) :=
     PresheafedSpace.stalkMap_germ_apply (spfComponentSpaceMapPseudoDiscrete A B hφ hA J
       (spfPullbackIdeal A B hφ I₀ J) (spfPullbackIdeal_le A B hφ I₀ J)) V y hxV _
   rw [h3, h4, h1, h2, spfMapC_app_spfProjectionOn_apply A B hφ hA I₀ J V s]
@@ -242,11 +242,11 @@ include hB in
 soon as its image in one term `𝒪^A_λ` is, and the induced map from that term to `𝒪^B_J` is a
 local homomorphism on stalks because it comes from a morphism of schemes. -/
 theorem isLocalHom_stalkMap_spfMap (y : spfSpace B) :
-    IsLocalHom ((spfMap A B hφ I₀ hA).stalkMap y).1 := by
+    IsLocalHom ((spfMap A B hφ I₀ hA).stalkMap y).val := by
   obtain ⟨J₀, hJ₀⟩ := hB
   refine ⟨fun a ha => ?_⟩
   have hunit : IsUnit (((TopCat.Presheaf.stalkFunctor TopCommRingCat.{u} y).map
-      (spfProjectionOn B ⟨J₀, hJ₀⟩)).1 (((spfMap A B hφ I₀ hA).stalkMap y).1 a)) :=
+      (spfProjectionOn B ⟨J₀, hJ₀⟩)).val (((spfMap A B hφ I₀ hA).stalkMap y).val a)) :=
     RingHom.isUnit_map _ ha
   rw [spfProjection_stalk_stalkMap_spfMap A B hφ hA I₀ ⟨J₀, hJ₀⟩ y a] at hunit
   exact (isLocalHom_spfProjectionOn_stalk A (spfPullbackIdeal A B hφ I₀ ⟨J₀, hJ₀⟩) _).map_nonunit _

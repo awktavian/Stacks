@@ -217,7 +217,7 @@ def stalkLift (s : Spec (.of Λ)) {T : Type*} [CommRing T] [Algebra Λ T]
   haveI : IsLocalization.AtPrime ((Spec (.of Λ)).presheaf.stalk s) (PrimeSpectrum.asIdeal s) :=
     StructureSheaf.IsLocalization.to_stalk Λ s
   IsLocalization.lift (M := (PrimeSpectrum.asIdeal s).primeCompl)
-    (S := (Spec (.of Λ)).presheaf.stalk s) (fun y => hT y y.2)
+    (S := (Spec (.of Λ)).presheaf.stalk s) (fun y => hT y y.property)
 
 /-- `stalkLift` extends `Λ → T`. -/
 theorem stalkLift_comp_toStalkHom (s : Spec (.of Λ)) {T : Type*} [CommRing T] [Algebra Λ T]
@@ -352,7 +352,7 @@ theorem exists_affineOpen_chart (g : X ⟶ puncturedCoprod 𝔪 C)
     rintro ⟨v, hv⟩
     have h1 : f u₀ = (puncturedSpec 𝔪).ι v := by
       rw [← hg, Scheme.Hom.comp_apply, ← hv, ← Scheme.Hom.comp_apply, inl_puncturedCoprodMap]
-    exact v.2 (h1.symm.trans hu₀)
+    exact v.property (h1.symm.trans hu₀)
   obtain ⟨_, ⟨V, hV, rfl⟩, hu₀V, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open
     (u := g ⁻¹ᵁ (Limits.coprod.inr : Spec (.of C) ⟶ puncturedCoprod 𝔪 C).opensRange) hinr
     (TopologicalSpace.Opens.isOpen _)

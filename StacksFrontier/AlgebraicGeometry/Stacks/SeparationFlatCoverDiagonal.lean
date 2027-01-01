@@ -149,7 +149,7 @@ theorem localEssSurj_productMap_of_flatCover
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : (CatFiberedInGroupoids.product 𝒲.val 𝒲.val).val.obj,
             ∃ φ : (CatFiberedInGroupoids.homFunctor
-                (CatFiberedInGroupoids.productMap f.hom f.hom)).obj z ⟶ t.1,
+                (CatFiberedInGroupoids.productMap f.hom f.hom)).obj z ⟶ t.val,
               (CatFiberedInGroupoids.product 𝒳.val 𝒳.val).val.p.IsHomLift k φ := by
   have hfr : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom :=
     isRepresentableByAlgebraicSpaces_of_isAlgebraicStack B S hS 𝒳.property h𝒲 f.hom

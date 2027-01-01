@@ -45,6 +45,12 @@ zero morphisms and therefore zero objects.
 * [Stacks Project, Tag 09BD](https://stacks.math.columbia.edu/tag/09BD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_constantFunctorOver
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -89,10 +95,8 @@ variable {C : Type} [SmallCategory C] (J : GrothendieckTopology C) (Λ : Type) [
   [HasWeakSheafify J CommRingCat.{0}] [HasWeakSheafify J RingCat.{0}]
   (U : C) [HasWeakSheafify (J.over U) RingCat.{0}]
   [(J.over U).WEqualsLocallyBijective RingCat.{0}]
-  [HasSheafify (J.over U) AddCommGrpCat.{0}]
   [(J.over U).WEqualsLocallyBijective AddCommGrpCat.{0}]
 
-omit [HasSheafify (J.over U) AddCommGrpCat] in
 /-- For a bounded above complex `P` of finite projective `Λ`-modules, the complex obtained by
 applying `AlgebraicGeometry.RingedSite.constantFunctorOver` termwise to `P` is K-flat over the
 restriction of the constant ring sheaf `Λ̲` to `U`. -/

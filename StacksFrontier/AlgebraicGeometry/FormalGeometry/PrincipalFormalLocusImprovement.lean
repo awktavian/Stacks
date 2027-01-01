@@ -24,8 +24,7 @@ public import StacksFrontier.AlgebraicGeometry.LocalCohomology.CoherentPushforwa
 public import
   StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.ExistenceDepthOutside
 public import StacksFrontier.AlgebraicGeometry.LocalCohomology.ImprovingCoherentModules.KernelCokernel
-public import
-  StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.DepthDimensionCriterionGlobal
+public import StacksFrontier.AlgebraicGeometry.LocalCohomology.PushforwardCoherence.DepthDimensionCriterionGlobal
 public import StacksFrontier.AlgebraicGeometry.Morphisms.FiniteType.UniversallyCatenaryExamples
 public import StacksFrontier.AlgebraicGeometry.ReflexiveExtend.Basic
 public import StacksFrontier.AlgebraicGeometry.ReflexiveOpenEquivalence.RestrictStalk
@@ -168,7 +167,7 @@ public theorem three_le_topCodim_of_two_lt_closureLocalDimension {p q : PrimeSpe
   have h12 : l (i 1) < l (i 2) := hmono (by simp [i, Fin.lt_def])
   have h23 : l (i 2) < l (i 3) := hmono (by simp [i, Fin.lt_def])
   exact three_le_topCodim_of_lt_of_lt_of_lt
-    (lt_of_le_of_lt (l (i 0)).2.1 h01) h12 (lt_of_lt_of_le h23 (l (i 3)).2.2)
+    (lt_of_le_of_lt (l (i 0)).property.1 h01) h12 (lt_of_lt_of_le h23 (l (i 3)).property.2)
 
 /-- If no prime lies strictly between `𝔭 ⊊ 𝔮`, the codimension of `V(𝔮)` in `V(𝔭)` is at most
 one. -/
@@ -185,7 +184,7 @@ public theorem topCodim_le_one_of_forall_not_lt {p q : PrimeSpectrum A}
   let Y := s ⟨1, by omega⟩
   let r : PrimeSpectrum A := e.symm (OrderDual.toDual Y)
   have hr : IrreducibleCloseds.closureSingleton r = Y := by
-    show OrderDual.ofDual (e (e.symm (OrderDual.toDual Y))) = Y
+    change OrderDual.ofDual (e (e.symm (OrderDual.toDual Y))) = Y
     rw [e.apply_symm_apply]
     rfl
   have hqY : IrreducibleCloseds.closureSingleton q < Y := by
@@ -325,7 +324,7 @@ public theorem notMem_associatedPoints_cokernel_smulPowHom_of_two_le_depth
   have hone : (1 : ℕ∞) ≤ Module.depth (X.presheaf.stalk x)
       (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) (QuotSMulTop g (M.presheaf.stalk x)) := by
     by_contra hlt
-    have h0 := ENat.lt_one_iff_eq_zero.mp (not_le.mp hlt)
+    have h0 := Order.lt_one_iff.mp (not_le.mp hlt)
     rw [h0, zero_add] at h090R
     exact absurd (h090R ▸ hdepth) (by norm_num)
   have hnot := maximalIdeal_not_isAssociatedPrimeStacks_of_one_le_depth hone
@@ -489,15 +488,15 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
         ⊗[(Spec (CommRingCat.of A)).presheaf.stalk z] q.asIdeal.ResidueField) 1)
     (F : (complementZeroLocus A a : Scheme).Modules) [F.IsCoherent]
     (x₀ : (complementZeroLocus A a : Scheme))
-    (hAss : Stacks.Divisors.associatedPoints F ⊆ {x₀}) (hx₀ : f ∉ x₀.1.asIdeal)
+    (hAss : Stacks.Divisors.associatedPoints F ⊆ {x₀}) (hx₀ : f ∉ x₀.val.asIdeal)
     (hdim : (∃ y : PrimeSpectrum A,
-        x₀.1.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
-      ∀ z : PrimeSpectrum A, x₀.1.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
-        (2 : WithBot ℕ∞) < closureLocalDimension A x₀.1 z) :
+        x₀.val.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
+      ∀ z : PrimeSpectrum A, x₀.val.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
+        (2 : WithBot ℕ∞) < closureLocalDimension A x₀.val z) :
     ∃ (G Q : (complementZeroLocus A a : Scheme).Modules) (i : F ⟶ G) (p : G ⟶ Q)
       (w : i ≫ p = 0), (ShortComplex.mk i p w).ShortExact ∧ G.IsCoherent ∧ Q.IsCoherent ∧
-      (∀ x ∈ Stacks.Divisors.associatedPoints G, f ∉ x.1.asIdeal) ∧
-      (∀ x ∈ Stacks.Divisors.associatedPoints Q, f ∈ x.1.asIdeal) ∧
+      (∀ x ∈ Stacks.Divisors.associatedPoints G, f ∉ x.val.asIdeal) ∧
+      (∀ x ∈ Stacks.Divisors.associatedPoints Q, f ∈ x.val.asIdeal) ∧
       ((Scheme.Modules.pushforward (complementZeroLocus A a).ι).obj
         ((quotientSystemNearVanishing A (Ideal.span {f}) a G).obj (op 1))).IsCoherent := by
   classical
@@ -505,17 +504,17 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
   let U := (complementZeroLocus A a : Scheme)
   let fU : Γ(U, ⊤) := complementTopScalars a f
   let Q₁ : U.Modules → U.Modules := fun M => cokernel (smulPowHom M fU 1)
-  have hunit : ∀ x : U, IsUnit ((U.presheaf.Γgerm x).hom fU) ↔ f ∉ x.1.asIdeal := fun x =>
+  have hunit : ∀ x : U, IsUnit ((U.presheaf.Γgerm x).hom fU) ↔ f ∉ x.val.asIdeal := fun x =>
     (U.mem_basicOpen fU x trivial).symm.trans (mem_basicOpen_complementScalar_iff A a x f)
   have _ : (Q₁ F).IsCoherent := SheafOfModules.cokernel_isCoherent _
-  have hle : ∀ {z w : U}, z ⤳ w → z.1.asIdeal ≤ w.1.asIdeal :=
+  have hle : ∀ {z w : U}, z ⤳ w → z.val.asIdeal ≤ w.val.asIdeal :=
     fun h => (PrimeSpectrum.le_iff_specializes _ _).2 ((subtype_specializes_iff _ _).1 h)
   have hF : F.IsQuasicoherent ∧ F.IsFiniteType :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F
   have _ : F.IsQuasicoherent := hF.1
   have _ : F.IsFiniteType := hF.2
   -- every point of the support specializes from `x₀`
-  have hsupp : ∀ x : U, Nontrivial (F.presheaf.stalk x) → x₀.1.asIdeal ≤ x.1.asIdeal := by
+  have hsupp : ∀ x : U, Nontrivial (F.presheaf.stalk x) → x₀.val.asIdeal ≤ x.val.asIdeal := by
     intro x hx
     have hx' : x ∈ SheafOfModules.supp F := (SheafOfModules.mem_supp_iff_nontrivial_stalk _ x).2 hx
     rw [supp_eq_closure_associatedPoints] at hx'
@@ -526,7 +525,7 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
       rw [Set.mem_singleton_iff.1 (hAss hx)]; exact hx₀)
   -- the associated points of `F / f F`
   have hQF : ∀ y ∈ Stacks.Divisors.associatedPoints (Q₁ F),
-      f ∈ y.1.asIdeal ∧ x₀.1.asIdeal ≤ y.1.asIdeal := fun y hy =>
+      f ∈ y.val.asIdeal ∧ x₀.val.asIdeal ≤ y.val.asIdeal := fun y hy =>
     ⟨by_contra fun h => notMem_associatedPoints_cokernel_smulPowHom_of_isUnit F fU y
         ((hunit y).2 h) hy,
       hsupp y (nontrivial_stalk_of_mem_associatedPoints_cokernel_smulPowHom F fU y hy)⟩
@@ -539,44 +538,45 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
         (complementZeroLocus A a : Scheme).ringCatSheaf ⊤ isTerminalTop (complementTopScalars a
         f))) G 1
     have heq := idealSheafNearVanishing_span_singleton_eq_scalarIdealData A a f
-    show ((Scheme.Modules.pushforward (complementZeroLocus A a).ι).obj
+    change ((Scheme.Modules.pushforward (complementZeroLocus A a).ι).obj
       (cokernel (idealPowerMultiple (idealSheafNearVanishing A (Ideal.span {f}) a) 1
           G).ι)).IsCoherent
     rw [heq]
     exact Stacks.AlgebraicGeometry.IrreducibleDevissage.isCoherent_of_iso'
       ((Scheme.Modules.pushforward (complementZeroLocus A a).ι).mapIso e) hG
   by_cases hmeet : ∃ y : PrimeSpectrum A,
-      x₀.1.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal
+      x₀.val.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal
   · have hcatX : IrreducibleClosedsCodim.IsCatenarySpace (PrimeSpectrum A) :=
       Ring.isUniversallyCatenary_iff_isUniversallyCatenary.1 hcat A inferInstance
     -- the points of `D` which are not immediate specializations of `x₀`, and their closures
     let Imm : U → Prop := fun y =>
-      ∀ r : PrimeSpectrum A, x₀.1.asIdeal < r.asIdeal → ¬ r.asIdeal < y.1.asIdeal
+      ∀ r : PrimeSpectrum A, x₀.val.asIdeal < r.asIdeal → ¬ r.asIdeal < y.val.asIdeal
     let D := Stacks.Divisors.associatedPoints (Q₁ F)
     let Z' : Set U := ⋃ y ∈ {y | y ∈ D ∧ ¬ Imm y}, closure {y}
     have hDfin : D.Finite := AlgebraicGeometry.associatedPoints_finite (Q₁ F)
     have hZ'closed : IsClosed Z' :=
-      (hDfin.subset fun _ hy => hy.1).isClosed_biUnion fun _ _ => isClosed_closure
+      (hDfin.subset (t := {y | y ∈ D ∧ ¬ Imm y}) fun _ hy => hy.1).isClosed_biUnion
+        fun _ _ => isClosed_closure
     let V : U.Opens := ⟨Z'ᶜ, hZ'closed.isOpen_compl⟩
-    have hZ' : ∀ z ∈ Z', ∃ y ∈ D, ¬ Imm y ∧ y.1.asIdeal ≤ z.1.asIdeal := by
+    have hZ' : ∀ z ∈ Z', ∃ y ∈ D, ¬ Imm y ∧ y.val.asIdeal ≤ z.val.asIdeal := by
       intro z hz
       simp only [Z', Set.mem_iUnion] at hz
       obtain ⟨y, ⟨hyD, hy⟩, hzy⟩ := hz
       exact ⟨y, hyD, hy, hle (specializes_iff_mem_closure.2 hzy)⟩
-    have hZ'f : ∀ z ∈ Z', f ∈ z.1.asIdeal := fun z hz => by
+    have hZ'f : ∀ z ∈ Z', f ∈ z.val.asIdeal := fun z hz => by
       obtain ⟨y, hyD, -, hyz⟩ := hZ' z hz
       exact hyz (hQF y hyD).1
     have hx₀V : x₀ ∈ V := fun h => hx₀ (hZ'f x₀ h)
     have hchain : ∀ z ∈ Z', ∃ r : PrimeSpectrum A,
-        x₀.1.asIdeal < r.asIdeal ∧ r.asIdeal < z.1.asIdeal := by
+        x₀.val.asIdeal < r.asIdeal ∧ r.asIdeal < z.val.asIdeal := by
       intro z hz
       obtain ⟨y, hyD, hy, hyz⟩ := hZ' z hz
       obtain ⟨hfy, hx₀y⟩ := hQF y hyD
-      by_cases hyz' : y.1.asIdeal = z.1.asIdeal
+      by_cases hyz' : y.val.asIdeal = z.val.asIdeal
       · simp only [Imm, not_forall, not_not, exists_prop] at hy
         obtain ⟨r, h₁, h₂⟩ := hy
         exact ⟨r, h₁, hyz' ▸ h₂⟩
-      · exact ⟨y.1, lt_of_le_of_ne hx₀y fun h => hx₀ (h ▸ hfy), lt_of_le_of_ne hyz hyz'⟩
+      · exact ⟨y.val, lt_of_le_of_ne hx₀y fun h => hx₀ (h ▸ hfy), lt_of_le_of_ne hyz hyz'⟩
     -- the improvement `G = j_*(F|_V)` and the unit `F ⟶ G`
     let M := (Scheme.Modules.pullback V.ι).obj F
     let G := (Scheme.Modules.pushforward V.ι).obj M
@@ -593,8 +593,8 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
     have hcohJ : ((Scheme.Modules.pushforward (V.ι ≫ (complementZeroLocus A a).ι)).obj
         M).IsCoherent := by
       refine isCoherent_pushforward_spec_of_two_le_topCodim A hcat hfib _ M fun x hx z hxz hz => ?_
-      have hx' : (V.ι ≫ (complementZeroLocus A a).ι).base x = x₀.1 := by
-        show (complementZeroLocus A a).ι.base (V.ι.base x) = x₀.1
+      have hx' : (V.ι ≫ (complementZeroLocus A a).ι).base x = x₀.val := by
+        change (complementZeroLocus A a).ι.base (V.ι.base x) = x₀.val
         rw [hAssM x hx]
         rfl
       rw [hx'] at hxz ⊢
@@ -607,7 +607,7 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
           refine hz ⟨(⟨z', hzV⟩ : V.toScheme), ?_⟩
           rfl
         obtain ⟨r, h₁, h₂⟩ := hchain z' hz'
-        exact two_le_topCodim_of_lt_of_lt (p := (x₀.1 : PrimeSpectrum A)) h₁ h₂
+        exact two_le_topCodim_of_lt_of_lt (p := (x₀.val : PrimeSpectrum A)) h₁ h₂
     have hG : G.IsCoherent := by
       have h1 : ((Scheme.Modules.pushforward (complementZeroLocus A a).ι).obj G).IsCoherent :=
         Stacks.AlgebraicGeometry.IrreducibleDevissage.isCoherent_of_iso'
@@ -665,7 +665,7 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
     · -- the associated points of `G / f G` are immediate specializations of `x₀` in `V(f)`
       refine htower G (isCoherent_pushforward_spec_of_two_le_topCodim A hcat hfib _ (Q₁ G)
         fun x hx z hxz hz => ?_)
-      have hfx : f ∈ x.1.asIdeal := by_contra fun h =>
+      have hfx : f ∈ x.val.asIdeal := by_contra fun h =>
         notMem_associatedPoints_cokernel_smulPowHom_of_isUnit G fU x ((hunit x).2 h) hx
       have hxV : x ∈ V := by
         by_contra hxV
@@ -676,13 +676,13 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
       have hImm : Imm x := by
         by_contra hI
         exact hxV (Set.mem_biUnion (x := x) ⟨hxD, hI⟩ (subset_closure rfl))
-      have hx₀x : x₀.1.asIdeal ≤ x.1.asIdeal := (hQF x hxD).2
-      change x.1.asIdeal ≤ z.asIdeal at hxz
+      have hx₀x : x₀.val.asIdeal ≤ x.val.asIdeal := (hQF x hxD).2
+      change x.val.asIdeal ≤ z.asIdeal at hxz
       have ha : a ≤ z.asIdeal := by
         by_contra ha
         exact hz ⟨⟨z, ha⟩, rfl⟩
       have h3 := three_le_topCodim_of_two_lt_closureLocalDimension
-        (hdim ⟨x.1, hx₀x, hfx, x.2⟩ z (hx₀x.trans hxz) ha)
+        (hdim ⟨x.val, hx₀x, hfx, x.property⟩ z (hx₀x.trans hxz) ha)
       exact two_le_topCodim_of_catenary hcatX hx₀x hImm hxz h3
   · -- no point of `U ∩ V(f)` lies on the closure of `x₀`: `F / f F` has no associated point
     refine ⟨F, cokernel (𝟙 F), 𝟙 F, cokernel.π (𝟙 F), cokernel.condition _,
@@ -698,7 +698,7 @@ theorem exists_shortExact_isCoherent_pushforward_of_associatedPoints_eq_singleto
     · refine htower F (isCoherent_pushforward_spec_of_two_le_topCodim A hcat hfib _ (Q₁ F)
         fun y hy => ?_)
       obtain ⟨hfy, hx₀y⟩ := hQF y hy
-      exact absurd ⟨y.1, hx₀y, hfy, y.2⟩ hmeet
+      exact absurd ⟨y.val, hx₀y, hfy, y.property⟩ hmeet
 
 end Stacks.Algebraization
 

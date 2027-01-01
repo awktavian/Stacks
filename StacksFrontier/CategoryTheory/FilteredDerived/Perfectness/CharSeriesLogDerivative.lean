@@ -83,14 +83,14 @@ theorem coeff_logDerivative_charSeries (φ : M →ₗ[Λ] M) {m : ℕ} (hm : m �
       intro x
       have hx : p (i (φ (p x))) = φ (p x) := LinearMap.congr_fun hpi (φ (p x))
       simp only [LinearMap.comp_apply]
-      rw [hx, pow_succ φ (k + 1), Module.End.mul_apply]
+      rw [hx, pow_succ φ (k + 1), mul_apply_eq_comp]
   let A := LinearMap.toMatrix (Pi.basisFun Λ (Fin n)) (Pi.basisFun Λ (Fin n)) (i.comp (φ.comp p))
   have hchar : charSeries φ 1 = Stacks.EtaleCohomology.localCharSeries A 1 := by
     rw [charSeries_retract i p hpi φ 1, charSeries_eq_det_matrix (Pi.basisFun Λ (Fin n))]
     rfl
   obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm
   rw [hchar, Stacks.EtaleCohomology.logDerivative_localCharSeries A one_ne_zero, map_neg,
-    Nat.cast_one, one_mul, Stacks.EtaleCohomology.coeff_traceSeries, if_pos ⟨one_dvd _, hm⟩,
+    Nat.cast_one, one_mul, Stacks.EtaleCohomology.coeff_traceSeries, ite_eq_left ⟨one_dvd _, hm⟩,
     Nat.div_one, htr, eval_freeModuleTrace, ← hpow k, ← LinearMap.toMatrix_pow]
 
 end ProjectiveDeterminant

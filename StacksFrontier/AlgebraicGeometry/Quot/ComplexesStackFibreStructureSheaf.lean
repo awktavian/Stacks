@@ -25,8 +25,6 @@ square of `t` is cartesian on presheaves
 
 @[expose] public noncomputable section
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
 
@@ -39,7 +37,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Restriction along chart base change along a thickening is additive. -/
 instance thickeningHomModuleEquivalence_functor_additive {X X' : AlgebraicSpaces B S hS}
     {i : X ⟶ X'} (hi : IsThickeningHom B S hS i)
-    (R : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) :
+    (R : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) :
     (thickeningHomModuleEquivalence B S hS hi R).functor.Additive :=
   ⟨rfl⟩
 
@@ -73,7 +71,8 @@ theorem comp_yoneda_map_eqToHom {P Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hg : eqToHom hB.symm ≫ g ≫ eqToHom hA = g') (h : i ≫ y = x ≫ yoneda.map g) :
     i ≫ y ≫ yoneda.map (eqToHom hA) = (x ≫ yoneda.map (eqToHom hB)) ≫ yoneda.map g' := by
   subst hA hB hg
-  simpa using h
+  simp only [eqToHom_refl, Category.comp_id, Category.id_comp]
+  exact h
 
 /-- Transport of a cartesian square over `yoneda.map g` along equalities of the corners. -/
 theorem isPullback_yoneda_map_eqToHom {P R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -104,9 +103,9 @@ def testSchemeRetractionRingIso (hbt : b ≫ t = 𝟙 T₀)
     (hT₀ : T₀.left = algebraOver k B S hS toS hk) (hT : T.left = squareZeroOver k B S hS toS V)
     (hβ : eqToHom hT₀.symm ≫ b.left ≫ eqToHom hT = squareZeroArrow k B S hS toS hk V) :
     thickeningRetractionRing B S hS (relativelyRepresentable_baseChangeMap B S hS D.f t) ≅
-      sqZeroExtSheafAnySite (structureSheaf B S hS (D.space T₀).1 (D.space T₀).2)
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).1)
-          (structureSheaf B S hS (D.space T₀).1 (D.space T₀).2) (SheafOfModules.unit _)
+      sqZeroExtSheafAnySite (structureSheaf B S hS (D.space T₀).obj (D.space T₀).property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).obj)
+          (structureSheaf B S hS (D.space T₀).obj (D.space T₀).property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk
             ((D.projection T₀).hom ≫ yoneda.map (eqToHom hT₀)))).obj V.obj) :=
   squareZeroRetractionRingIso
@@ -125,12 +124,12 @@ def testSchemeModuleEquivalence (hbt : b ≫ t = 𝟙 T₀)
     (hT₀ : T₀.left = algebraOver k B S hS toS hk) (hT : T.left = squareZeroOver k B S hS toS V)
     (hβ : eqToHom hT₀.symm ≫ b.left ≫ eqToHom hT = squareZeroArrow k B S hS toS hk V) :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space T₀).1 (D.space T₀).2)
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).1)
-            (structureSheaf B S hS (D.space T₀).1 (D.space T₀).2) (SheafOfModules.unit _)
+        (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space T₀).obj (D.space T₀).property)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space T₀).obj)
+            (structureSheaf B S hS (D.space T₀).obj (D.space T₀).property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk
               ((D.projection T₀).hom ≫ yoneda.map (eqToHom hT₀)))).obj V.obj))) ≌
-      SheafOfModules.{u} (smallEtaleRingSheaf B S hS (D.space T).1 (D.space T).2) :=
+      SheafOfModules.{u} (smallEtaleRingSheaf B S hS (D.space T).obj (D.space T).property) :=
   squareZeroModuleEquivalence (hq := relativelyRepresentable_baseChangeMap B S hS D.f t)
     (IsFirstOrderThickeningHom.isThickeningHom B S hS
       (isFirstOrderThickeningHom_relativeMap D b hb))

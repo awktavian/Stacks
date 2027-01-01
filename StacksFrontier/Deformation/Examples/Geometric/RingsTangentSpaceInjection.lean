@@ -184,7 +184,7 @@ public theorem flat_selfAlgebraOfBaseEquiv {R : Type w} [CommRing R]
     (e : R ≃+* TrivSqZeroExt k V) :
     letI := selfAlgebraOfBaseEquiv e
     Module.Flat (TrivSqZeroExt k V) R := by
-  letI := selfAlgebraOfBaseEquiv e
+  let := selfAlgebraOfBaseEquiv e
   refine Module.Flat.of_linearEquiv (M := TrivSqZeroExt k V) (N := R)
     { toFun := e
       map_add' := map_add e
@@ -195,6 +195,7 @@ public theorem flat_selfAlgebraOfBaseEquiv {R : Type w} [CommRing R]
   change e (e.symm a * r) = a * e r
   rw [map_mul, e.apply_symm_apply]
 
+omit [Algebra R k] [Algebra k Q] [IsScalarTower k (TrivSqZeroExt k V) Q] in
 include hQ in
 /-- A presentation of the base as `k ⊕ V` compatible with the structural map of `Q` writes the
 structural map of `Q` over `k ⊕ V` as that over `R`, read through the presentation. -/
@@ -205,26 +206,29 @@ public theorem algebraMap_eq_comp_symm :
     change algebraMap (TrivSqZeroExt k V) Q a = algebraMap R Q (e.symm a)
     rw [← hQ (e.symm a), e.apply_symm_apply]
 
+omit [Algebra R k] [Algebra k Q] [IsScalarTower k (TrivSqZeroExt k V) Q] in
 include hQ in
 /-- A presentation of the base as `k ⊕ V` compatible with the structural maps makes `R` an
 intermediate algebra of the tower `k ⊕ V → R → Q`. -/
 public theorem isScalarTower_selfAlgebraOfBaseEquiv :
     letI := selfAlgebraOfBaseEquiv e
     IsScalarTower (TrivSqZeroExt k V) R Q := by
-  letI := selfAlgebraOfBaseEquiv e
+  let := selfAlgebraOfBaseEquiv e
   exact IsScalarTower.of_algebraMap_eq fun a ↦
     RingHom.congr_fun (algebraMap_eq_comp_symm Q e hQ) a
 
+omit [Algebra R k] [Algebra k Q] [IsScalarTower k (TrivSqZeroExt k V) Q] in
 include hQ in
 /-- **A flat algebra over a base presented as `k ⊕ V` is flat over `k ⊕ V`.** This is the
 flatness hypothesis of `Deformation.Examples.firstOrderExtension`. -/
 public theorem flat_algebraOfBaseEquiv [Module.Flat R Q] :
     Module.Flat (TrivSqZeroExt k V) Q := by
-  letI := selfAlgebraOfBaseEquiv e
-  letI := isScalarTower_selfAlgebraOfBaseEquiv Q e hQ
-  letI := flat_selfAlgebraOfBaseEquiv (R := R) e
+  let := selfAlgebraOfBaseEquiv e
+  let := isScalarTower_selfAlgebraOfBaseEquiv Q e hQ
+  let := flat_selfAlgebraOfBaseEquiv (R := R) e
   exact Module.Flat.trans (TrivSqZeroExt k V) R Q
 
+omit [Algebra R k] in
 include hQ in
 /-- The structural map of `Q` as a `k`-algebra factors through the base. -/
 public theorem algebraMap_base_eq (c : k) :
@@ -273,6 +277,7 @@ public theorem isFirstOrderReduction_reductionOfBaseEquiv :
   rw [← IsScalarTower.algebraMap_apply R Q P, IsScalarTower.algebraMap_apply R k P, hρ,
     e.apply_symm_apply]
 
+omit [Algebra k Q] in
 /-- **The reduction of a deformation is surjective**, since `P` is the base change of `Q` along
 the surjection `R → k`. -/
 public theorem surjective_algebraMap_of_isPushout [Algebra.IsPushout R Q k P]
@@ -366,8 +371,8 @@ public theorem extClassOfBaseEquiv_map [Module.Flat R Q] [Algebra.IsPushout R Q 
     extClassOfBaseEquiv Q'' e'' hQ'' hρ'' hsurj''
       = naiveCotangentExtOneMap k P (tensorRightMap P f)
         (extClassOfBaseEquiv Q e hQ hρ hsurj) := by
-  letI := flat_algebraOfBaseEquiv (R := R) Q e hQ
-  letI := flat_algebraOfBaseEquiv (R := R'') Q'' e'' hQ''
+  let := flat_algebraOfBaseEquiv (R := R) Q e hQ
+  let := flat_algebraOfBaseEquiv (R := R'') Q'' e'' hQ''
   have hgalg : ∀ a : TrivSqZeroExt k V,
       g (algebraMap (TrivSqZeroExt k V) Q a)
         = algebraMap (TrivSqZeroExt k V') Q'' (TrivSqZeroExt.map f a) := by
@@ -453,29 +458,29 @@ variable {A : ArtinianLocalAlgCat.{u, w, w} Λ k}
 
 /-- The augmentation of the base of a point of a fibre of the deformation category of `P`. -/
 public abbrev fiberAug (x : (ringDeformationProjection Λ k P).Fiber A) :
-    (x.1.left.base : Type w) →ₐ[Λ] k := x.1.hom.base.hom
+    (x.val.left.base : Type w) →ₐ[Λ] k := x.val.hom.base.hom
 
 /-- The reduction of a point of a fibre of the deformation category of `P`. -/
 public abbrev fiberRed (x : (ringDeformationProjection Λ k P).Fiber A) :
-    x.1.left.fiber →+* P := x.1.hom.map.hom
+    x.val.left.fiber →+* P := x.val.hom.map.hom
 
 /-- The base-change square of a point of a fibre: its reduction carries the structural map of
 the flat algebra to the structural map of `P` along the augmentation. -/
 public theorem fiberRed_algebraMap (x : (ringDeformationProjection Λ k P).Fiber A)
-    (r : (x.1.left.base : Type w)) :
-    fiberRed x (algebraMap (x.1.left.base : Type w) x.1.left.fiber r)
+    (r : (x.val.left.base : Type w)) :
+    fiberRed x (algebraMap (x.val.left.base : Type w) x.val.left.fiber r)
       = algebraMap k P (fiberAug x r) := by
-  exact ConcreteCategory.congr_hom x.1.hom.cartesian.w r
+  exact ConcreteCategory.congr_hom x.val.hom.cartesian.w r
 
 /-- The augmentation of the base of a point of a fibre is the residue map followed by the
 chosen identification of the residue field with `k`. -/
 public theorem fiberAug_eq_residueEquiv (x : (ringDeformationProjection Λ k P).Fiber A)
-    (r : (x.1.left.base : Type w)) :
+    (r : (x.val.left.base : Type w)) :
     fiberAug x r
-      = x.1.left.base.residueEquiv (IsLocalRing.residue (x.1.left.base : Type w) r) := by
-  have hc := x.1.hom.base.residue_comm r
+      = x.val.left.base.residueEquiv (IsLocalRing.residue (x.val.left.base : Type w) r) := by
+  have hc := x.val.hom.base.residue_comm r
   change (residueFieldBase Λ k).residueEquiv (IsLocalRing.residue k (fiberAug x r))
-    = x.1.left.base.residueEquiv (IsLocalRing.residue (x.1.left.base : Type w) r) at hc
+    = x.val.left.base.residueEquiv (IsLocalRing.residue (x.val.left.base : Type w) r) at hc
   rw [residueFieldBase_residueEquiv_residue] at hc
   exact hc
 
@@ -486,35 +491,35 @@ public theorem fiberAug_surjective (x : (ringDeformationProjection Λ k P).Fiber
     Function.Surjective (fiberAug x) := by
   intro z
   obtain ⟨r, hr⟩ := IsLocalRing.residue_surjective
-    ((x.1.left.base.residueEquiv).symm z)
+    ((x.val.left.base.residueEquiv).symm z)
   refine ⟨r, ?_⟩
-  rw [fiberAug_eq_residueEquiv, hr, x.1.left.base.residueEquiv.apply_symm_apply]
+  rw [fiberAug_eq_residueEquiv, hr, x.val.left.base.residueEquiv.apply_symm_apply]
 
 /-- The `k`-algebra structure on the base of a point of a fibre, through its augmentation. -/
 @[instance_reducible]
 public def fiberAugAlgebra (x : (ringDeformationProjection Λ k P).Fiber A) :
-    Algebra (x.1.left.base : Type w) k :=
+    Algebra (x.val.left.base : Type w) k :=
   (fiberAug x).toRingHom.toAlgebra
 
 /-- The `P`-algebra structure on the flat algebra of a point of a fibre, through its
 reduction. -/
 @[instance_reducible]
 public def fiberRedAlgebra (x : (ringDeformationProjection Λ k P).Fiber A) :
-    Algebra x.1.left.fiber P :=
+    Algebra x.val.left.fiber P :=
   (fiberRed x).toAlgebra
 
 /-- The `P`-algebra structure on the base of a point of a fibre, through its augmentation and
 the structural map of `P`. -/
 @[instance_reducible]
 public def fiberBaseAlgebra (x : (ringDeformationProjection Λ k P).Fiber A) :
-    Algebra (x.1.left.base : Type w) P :=
+    Algebra (x.val.left.base : Type w) P :=
   Algebra.compHom P (fiberAug x).toRingHom
 
 /-- The base of a point of a fibre, its residue field and `P` form a tower. -/
 public theorem fiber_isScalarTower_aug (x : (ringDeformationProjection Λ k P).Fiber A) :
     letI := fiberAugAlgebra x
     letI := fiberBaseAlgebra x
-    IsScalarTower (x.1.left.base : Type w) k P :=
+    IsScalarTower (x.val.left.base : Type w) k P :=
   letI := fiberAugAlgebra x
   letI := fiberBaseAlgebra x
   IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
@@ -524,7 +529,7 @@ commutativity of the base-change square. -/
 public theorem fiber_isScalarTower_red (x : (ringDeformationProjection Λ k P).Fiber A) :
     letI := fiberRedAlgebra x
     letI := fiberBaseAlgebra x
-    IsScalarTower (x.1.left.base : Type w) x.1.left.fiber P :=
+    IsScalarTower (x.val.left.base : Type w) x.val.left.fiber P :=
   letI := fiberRedAlgebra x
   letI := fiberBaseAlgebra x
   IsScalarTower.of_algebraMap_eq fun r ↦ (fiberRed_algebraMap x r).symm
@@ -536,14 +541,14 @@ public theorem fiber_isPushout (x : (ringDeformationProjection Λ k P).Fiber A) 
     letI := fiberBaseAlgebra x
     letI := fiber_isScalarTower_aug x
     letI := fiber_isScalarTower_red x
-    Algebra.IsPushout (x.1.left.base : Type w) x.1.left.fiber k P := by
-  letI := fiberAugAlgebra x
-  letI := fiberRedAlgebra x
-  letI := fiberBaseAlgebra x
-  letI := fiber_isScalarTower_aug x
-  letI := fiber_isScalarTower_red x
+    Algebra.IsPushout (x.val.left.base : Type w) x.val.left.fiber k P := by
+  let := fiberAugAlgebra x
+  let := fiberRedAlgebra x
+  let := fiberBaseAlgebra x
+  let := fiber_isScalarTower_aug x
+  let := fiber_isScalarTower_red x
   apply CommRingCat.isPushout_iff_isPushout.mp
-  exact x.1.hom.cartesian
+  exact x.val.hom.cartesian
 
 /-- **The class in `Ext¹_P(NL_{P/k}, P ⊗[k] V)` of a point of a fibre of the deformation
 category whose base is presented as `k ⊕ V`.**
@@ -553,7 +558,7 @@ By `Deformation.Examples.firstOrderExtension` such a point is a square-zero exte
 presentation `e` of the base is data because the base of a point of the fibre over `k ⊕ V` is
 only *equal* to `k ⊕ V` as an object of `𝒞_Λ`. -/
 public def fiberExtClass (x : (ringDeformationProjection Λ k P).Fiber A)
-    (e : (x.1.left.base : Type w) ≃+* TrivSqZeroExt k V)
+    (e : (x.val.left.base : Type w) ≃+* TrivSqZeroExt k V)
     (hρ : ∀ r, fiberAug x r = (e r).fst) :
     naiveCotangentExtOne k P (P ⊗[k] V) :=
   letI := fiberAugAlgebra x
@@ -562,29 +567,29 @@ public def fiberExtClass (x : (ringDeformationProjection Λ k P).Fiber A)
   letI := fiber_isScalarTower_aug x
   letI := fiber_isScalarTower_red x
   letI := fiber_isPushout x
-  letI := algebraOfBaseEquiv x.1.left.fiber e
-  letI := baseAlgebraOfBaseEquiv x.1.left.fiber e
-  letI := isScalarTower_baseAlgebraOfBaseEquiv x.1.left.fiber e
-  extClassOfBaseEquiv (P := P) x.1.left.fiber e
-    (algebraMap_algebraOfBaseEquiv x.1.left.fiber e) hρ (fiberAug_surjective x)
+  letI := algebraOfBaseEquiv x.val.left.fiber e
+  letI := baseAlgebraOfBaseEquiv x.val.left.fiber e
+  letI := isScalarTower_baseAlgebraOfBaseEquiv x.val.left.fiber e
+  extClassOfBaseEquiv (P := P) x.val.left.fiber e
+    (algebraMap_algebraOfBaseEquiv x.val.left.fiber e) hρ (fiberAug_surjective x)
 
 variable {B : ArtinianLocalAlgCat.{u, w, w} Λ k}
 
 /-- A morphism of the deformation category carries the structural map of the flat algebra of its
 source to that of its target: this is the commutativity of its base-change square. -/
 public theorem fiberMap_algebraMap {x : (ringDeformationProjection Λ k P).Fiber A}
-    {y : (ringDeformationProjection Λ k P).Fiber B} (φ : x.1 ⟶ y.1)
-    (r : (x.1.left.base : Type w)) :
-    φ.left.map.hom (algebraMap (x.1.left.base : Type w) x.1.left.fiber r)
-      = algebraMap (y.1.left.base : Type w) y.1.left.fiber (φ.left.base.hom r) := by
+    {y : (ringDeformationProjection Λ k P).Fiber B} (φ : x.val ⟶ y.val)
+    (r : (x.val.left.base : Type w)) :
+    φ.left.map.hom (algebraMap (x.val.left.base : Type w) x.val.left.fiber r)
+      = algebraMap (y.val.left.base : Type w) y.val.left.fiber (φ.left.base.hom r) := by
   exact ConcreteCategory.congr_hom φ.left.cartesian.w r
 
 /-- A morphism of the deformation category is compatible with the reductions to `P`. -/
 public theorem fiberRed_fiberMap {x : (ringDeformationProjection Λ k P).Fiber A}
-    {y : (ringDeformationProjection Λ k P).Fiber B} (φ : x.1 ⟶ y.1)
-    (z : x.1.left.fiber) : fiberRed y (φ.left.map.hom z) = fiberRed x z := by
+    {y : (ringDeformationProjection Λ k P).Fiber B} (φ : x.val ⟶ y.val)
+    (z : x.val.left.fiber) : fiberRed y (φ.left.map.hom z) = fiberRed x z := by
   have hh := congrArg
-    (fun m : FlatAlgebraCategory.Hom x.1.left (residueFieldAlgebra (Λ := Λ) (k := k) P) ↦
+    (fun m : FlatAlgebraCategory.Hom x.val.left (residueFieldAlgebra (Λ := Λ) (k := k) P) ↦
       m.map.hom z) (Over.w φ)
   change fiberRed y (φ.left.map.hom z) = fiberRed x z at hh
   exact hh
@@ -599,34 +604,34 @@ instances of this statement: an isomorphism in a fibre is a morphism whose base 
 identity, which is induced by `f = id`. -/
 public theorem fiberExtClass_map {x : (ringDeformationProjection Λ k P).Fiber A}
     {y : (ringDeformationProjection Λ k P).Fiber B}
-    (ex : (x.1.left.base : Type w) ≃+* TrivSqZeroExt k V)
-    (ey : (y.1.left.base : Type w) ≃+* TrivSqZeroExt k V')
+    (ex : (x.val.left.base : Type w) ≃+* TrivSqZeroExt k V)
+    (ey : (y.val.left.base : Type w) ≃+* TrivSqZeroExt k V')
     (hρx : ∀ r, fiberAug x r = (ex r).fst) (hρy : ∀ r, fiberAug y r = (ey r).fst)
-    (φ : x.1 ⟶ y.1) (f : V →ₗ[k] V')
+    (φ : x.val ⟶ y.val) (f : V →ₗ[k] V')
     (hb : ∀ r, ey (φ.left.base.hom r) = TrivSqZeroExt.map f (ex r)) :
     fiberExtClass y ey hρy
       = naiveCotangentExtOneMap k P (tensorRightMap P f) (fiberExtClass x ex hρx) := by
-  letI := fiberAugAlgebra x
-  letI := fiberRedAlgebra x
-  letI := fiberBaseAlgebra x
-  letI := fiber_isScalarTower_aug x
-  letI := fiber_isScalarTower_red x
-  letI := fiber_isPushout x
-  letI := algebraOfBaseEquiv x.1.left.fiber ex
-  letI := baseAlgebraOfBaseEquiv x.1.left.fiber ex
-  letI := isScalarTower_baseAlgebraOfBaseEquiv x.1.left.fiber ex
-  letI := fiberAugAlgebra y
-  letI := fiberRedAlgebra y
-  letI := fiberBaseAlgebra y
-  letI := fiber_isScalarTower_aug y
-  letI := fiber_isScalarTower_red y
-  letI := fiber_isPushout y
-  letI := algebraOfBaseEquiv y.1.left.fiber ey
-  letI := baseAlgebraOfBaseEquiv y.1.left.fiber ey
-  letI := isScalarTower_baseAlgebraOfBaseEquiv y.1.left.fiber ey
+  let := fiberAugAlgebra x
+  let := fiberRedAlgebra x
+  let := fiberBaseAlgebra x
+  let := fiber_isScalarTower_aug x
+  let := fiber_isScalarTower_red x
+  let := fiber_isPushout x
+  let := algebraOfBaseEquiv x.val.left.fiber ex
+  let := baseAlgebraOfBaseEquiv x.val.left.fiber ex
+  let := isScalarTower_baseAlgebraOfBaseEquiv x.val.left.fiber ex
+  let := fiberAugAlgebra y
+  let := fiberRedAlgebra y
+  let := fiberBaseAlgebra y
+  let := fiber_isScalarTower_aug y
+  let := fiber_isScalarTower_red y
+  let := fiber_isPushout y
+  let := algebraOfBaseEquiv y.val.left.fiber ey
+  let := baseAlgebraOfBaseEquiv y.val.left.fiber ey
+  let := isScalarTower_baseAlgebraOfBaseEquiv y.val.left.fiber ey
   exact extClassOfBaseEquiv_map (P := P) ex ey
-    (algebraMap_algebraOfBaseEquiv x.1.left.fiber ex)
-    (algebraMap_algebraOfBaseEquiv y.1.left.fiber ey) hρx hρy
+    (algebraMap_algebraOfBaseEquiv x.val.left.fiber ex)
+    (algebraMap_algebraOfBaseEquiv y.val.left.fiber ey) hρx hρy
     (fiberAug_surjective x) (fiberAug_surjective y)
     φ.left.base.hom.toRingHom φ.left.map.hom (fiberMap_algebraMap φ) (fiberRed_fiberMap φ) f hb
 
@@ -637,17 +642,17 @@ extension `k ⊕ V` of Stacks 06IB: that base *equals* `k ⊕ V` as an object of
 the induced isomorphism of carriers. -/
 public def fiberSquareZeroEquiv (W : FGModuleCat.{w} k)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W)) :
-    (x.1.left.base : Type w) ≃+* TrivSqZeroExt k W.obj :=
-  ringEquivOfEq x.2
+    (x.val.left.base : Type w) ≃+* TrivSqZeroExt k W.obj :=
+  ringEquivOfEq x.property
 
 /-- Under the canonical presentation, the augmentation of the base is the first projection. -/
 public theorem fiberAug_fiberSquareZeroEquiv (W : FGModuleCat.{w} k)
     (x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W))
-    (r : (x.1.left.base : Type w)) :
+    (r : (x.val.left.base : Type w)) :
     fiberAug x r = (fiberSquareZeroEquiv W x r).fst :=
   (fiberAug_eq_residueEquiv x r).trans
-    ((residueEquiv_ringEquivOfEq x.2 r).symm.trans
-      (squareZeroExtensionArtinian_residue Λ k W (ringEquivOfEq x.2 r)))
+    ((residueEquiv_ringEquivOfEq x.property r).symm.trans
+      (squareZeroExtensionArtinian_residue Λ k W (ringEquivOfEq x.property r)))
 
 /-- **The class of a point of the fibre over `k ⊕ V`**, for the canonical presentation of its
 base. -/
@@ -662,9 +667,9 @@ by `f`. -/
 public theorem fiberSquareZeroEquiv_base_hom {W W' : FGModuleCat.{w} k} (f : W ⟶ W')
     {x : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W)}
     {y : (ringDeformationProjection Λ k P).Fiber ((squareZeroExtensionArtinian Λ k).obj W')}
-    (φ : x.1 ⟶ y.1)
+    (φ : x.val ⟶ y.val)
     [(ringDeformationProjection Λ k P).IsHomLift
-      ((squareZeroExtensionArtinian Λ k).map f) φ] (r : (x.1.left.base : Type w)) :
+      ((squareZeroExtensionArtinian Λ k).map f) φ] (r : (x.val.left.base : Type w)) :
     fiberSquareZeroEquiv W' y (φ.left.base.hom r)
       = TrivSqZeroExt.map f.hom.hom (fiberSquareZeroEquiv W x r) := by
   have hfac := IsHomLift.fac' (ringDeformationProjection Λ k P)
@@ -673,14 +678,14 @@ public theorem fiberSquareZeroEquiv_base_hom {W W' : FGModuleCat.{w} k} (f : W �
     ((squareZeroExtensionArtinian Λ k).map f) φ
   have hy := IsHomLift.codomain_eq (ringDeformationProjection Λ k P)
     ((squareZeroExtensionArtinian Λ k).map f) φ
-  have happ := congrArg (fun g : x.1.left.base ⟶ y.1.left.base ↦ g.hom r) hfac
+  have happ := congrArg (fun g : x.val.left.base ⟶ y.val.left.base ↦ g.hom r) hfac
   change φ.left.base.hom r
     = (eqToHom hy.symm).hom
       (((squareZeroExtensionArtinian Λ k).map f).hom ((eqToHom hx).hom r)) at happ
   rw [hom_eqToHom_apply, hom_eqToHom_apply] at happ
   change φ.left.base.hom r
     = ringEquivOfEq hy.symm (TrivSqZeroExt.map f.hom.hom (ringEquivOfEq hx r)) at happ
-  rw [ringEquivOfEq_symm] at happ
+  rw [ringEquivOfEq_symm hy] at happ
   change fiberSquareZeroEquiv W' y (φ.left.base.hom r) = _
   rw [happ]
   exact (ringEquivOfEq hy).apply_symm_apply _
@@ -726,8 +731,8 @@ public theorem exists_ringEquiv_of_extClassOfBaseEquiv_eq [Module.Flat R Q]
       = extClassOfBaseEquiv (P := P) Q₂ e₂ hQ₂ hρ₂ hsurj₂) :
     ∃ g : Q ≃+* Q₂, (∀ z : Q, algebraMap Q₂ P (g z) = algebraMap Q P z) ∧
       ∀ (a : TrivSqZeroExt k V) (z : Q), g (a • z) = a • g z := by
-  letI := flat_algebraOfBaseEquiv (R := R) Q e hQ
-  letI := flat_algebraOfBaseEquiv (R := R₂) Q₂ e₂ hQ₂
+  let := flat_algebraOfBaseEquiv (R := R) Q e hQ
+  let := flat_algebraOfBaseEquiv (R := R₂) Q₂ e₂ hQ₂
   set π := reductionOfBaseEquiv (P := P) Q e hQ hρ with hπdef
   set π₂ := reductionOfBaseEquiv (P := P) Q₂ e₂ hQ₂ hρ₂ with hπ₂def
   have hπ : Function.Surjective π := surjective_algebraMap_of_isPushout Q hsurj
@@ -788,10 +793,10 @@ public theorem squareZeroFiberExtClass_congr (W : FGModuleCat.{w} k)
   have h0 : (squareZeroExtensionArtinian Λ k).map (𝟙 W)
       = 𝟙 ((squareZeroExtensionArtinian Λ k).obj W) :=
     CategoryTheory.Functor.map_id _ W
-  letI : (ringDeformationProjection Λ k P).IsHomLift
+  let : (ringDeformationProjection Λ k P).IsHomLift
       ((squareZeroExtensionArtinian Λ k).map (𝟙 W)) i.hom.val := by
     rw [h0]
-    exact i.hom.2
+    exact i.hom.property
   have h := fiberExtClass_map (P := P) (fiberSquareZeroEquiv W a) (fiberSquareZeroEquiv W b)
     (fiberAug_fiberSquareZeroEquiv W a) (fiberAug_fiberSquareZeroEquiv W b)
     i.hom.val ((𝟙 W : W ⟶ W).hom.hom) (fiberSquareZeroEquiv_base_hom (𝟙 W) i.hom.val)
@@ -821,7 +826,7 @@ public theorem tangentExtClass_classOf (W : FGModuleCat.{w} k)
       ((squareZeroExtensionArtinian Λ k).obj W)) :
     tangentExtClass W (classOf (ringDeformationBasedCategory Λ k P)
       isCofiberedInGroupoids_ringDeformationProjection x) = squareZeroFiberExtClass W x := by
-  show Quotient.liftOn (cast _ (classOf (ringDeformationBasedCategory Λ k P)
+  change Quotient.liftOn (cast _ (classOf (ringDeformationBasedCategory Λ k P)
       isCofiberedInGroupoids_ringDeformationProjection x))
       (squareZeroFiberExtClass W) (squareZeroFiberExtClass_congr W) = _
   rw [classOf_eq (ringDeformationBasedCategory Λ k P)
@@ -842,10 +847,10 @@ public theorem tangentExtClass_naturality {W W' : FGModuleCat.{w} k} (f : W ⟶ 
     isCofiberedInGroupoids_ringDeformationProjection
     ((squareZeroExtensionArtinian Λ k).obj W) z
   obtain ⟨y₀, φ, hφ⟩ := exists_pushforward isCofiberedInGroupoids_ringDeformationProjection
-    ((squareZeroExtensionArtinian Λ k).map f) x.1 x.2
-  letI : (ringDeformationBasedCategory Λ k P).p.IsHomLift
+    ((squareZeroExtensionArtinian Λ k).map f) x.val x.property
+  let : (ringDeformationBasedCategory Λ k P).p.IsHomLift
       ((squareZeroExtensionArtinian Λ k).map f) φ := hφ
-  letI : (ringDeformationProjection Λ k P).IsHomLift
+  let : (ringDeformationProjection Λ k P).IsHomLift
       ((squareZeroExtensionArtinian Λ k).map f) φ := hφ
   let y : (ringDeformationProjection Λ k P).Fiber
       ((squareZeroExtensionArtinian Λ k).obj W') :=
@@ -876,11 +881,11 @@ presentations of their bases, is the comparison of the two presentations. -/
 public theorem fiberSquareZeroEquiv_eqToHom (W : FGModuleCat.{w} k)
     (x₁ x₂ : (ringDeformationProjection Λ k P).Fiber
       ((squareZeroExtensionArtinian Λ k).obj W))
-    (r : (x₁.1.left.base : Type w)) :
-    fiberSquareZeroEquiv W x₂ ((eqToHom (x₁.2.trans x₂.2.symm)).hom r)
+    (r : (x₁.val.left.base : Type w)) :
+    fiberSquareZeroEquiv W x₂ ((eqToHom (x₁.property.trans x₂.property.symm)).hom r)
       = fiberSquareZeroEquiv W x₁ r := by
   rw [hom_eqToHom_apply]
-  exact ringEquivOfEq_trans_apply (x₁.2.trans x₂.2.symm) x₂.2 r
+  exact ringEquivOfEq_trans_apply (x₁.property.trans x₂.property.symm) x₂.property r
 
 /-- **The class of a point of the fibre over `k ⊕ V` determines its isomorphism class.** Two
 points with the same class have isomorphic associated square-zero extensions by **Stacks
@@ -897,69 +902,69 @@ public theorem classOf_eq_of_squareZeroFiberExtClass_eq (W : FGModuleCat.{w} k)
         isCofiberedInGroupoids_ringDeformationProjection x₁
       = classOf (ringDeformationBasedCategory Λ k P)
         isCofiberedInGroupoids_ringDeformationProjection x₂ := by
-  letI := fiberAugAlgebra x₁
-  letI := fiberRedAlgebra x₁
-  letI := fiberBaseAlgebra x₁
-  letI := fiber_isScalarTower_aug x₁
-  letI := fiber_isScalarTower_red x₁
-  letI := fiber_isPushout x₁
-  letI := algebraOfBaseEquiv x₁.1.left.fiber (fiberSquareZeroEquiv W x₁)
-  letI := baseAlgebraOfBaseEquiv x₁.1.left.fiber (fiberSquareZeroEquiv W x₁)
-  letI := isScalarTower_baseAlgebraOfBaseEquiv x₁.1.left.fiber (fiberSquareZeroEquiv W x₁)
-  letI := fiberAugAlgebra x₂
-  letI := fiberRedAlgebra x₂
-  letI := fiberBaseAlgebra x₂
-  letI := fiber_isScalarTower_aug x₂
-  letI := fiber_isScalarTower_red x₂
-  letI := fiber_isPushout x₂
-  letI := algebraOfBaseEquiv x₂.1.left.fiber (fiberSquareZeroEquiv W x₂)
-  letI := baseAlgebraOfBaseEquiv x₂.1.left.fiber (fiberSquareZeroEquiv W x₂)
-  letI := isScalarTower_baseAlgebraOfBaseEquiv x₂.1.left.fiber (fiberSquareZeroEquiv W x₂)
+  let := fiberAugAlgebra x₁
+  let := fiberRedAlgebra x₁
+  let := fiberBaseAlgebra x₁
+  let := fiber_isScalarTower_aug x₁
+  let := fiber_isScalarTower_red x₁
+  let := fiber_isPushout x₁
+  let := algebraOfBaseEquiv x₁.val.left.fiber (fiberSquareZeroEquiv W x₁)
+  let := baseAlgebraOfBaseEquiv x₁.val.left.fiber (fiberSquareZeroEquiv W x₁)
+  let := isScalarTower_baseAlgebraOfBaseEquiv x₁.val.left.fiber (fiberSquareZeroEquiv W x₁)
+  let := fiberAugAlgebra x₂
+  let := fiberRedAlgebra x₂
+  let := fiberBaseAlgebra x₂
+  let := fiber_isScalarTower_aug x₂
+  let := fiber_isScalarTower_red x₂
+  let := fiber_isPushout x₂
+  let := algebraOfBaseEquiv x₂.val.left.fiber (fiberSquareZeroEquiv W x₂)
+  let := baseAlgebraOfBaseEquiv x₂.val.left.fiber (fiberSquareZeroEquiv W x₂)
+  let := isScalarTower_baseAlgebraOfBaseEquiv x₂.val.left.fiber (fiberSquareZeroEquiv W x₂)
   obtain ⟨g, hgred, hglin⟩ := exists_ringEquiv_of_extClassOfBaseEquiv_eq (P := P)
     (fiberSquareZeroEquiv W x₁) (fiberSquareZeroEquiv W x₂)
-    (algebraMap_algebraOfBaseEquiv x₁.1.left.fiber (fiberSquareZeroEquiv W x₁))
-    (algebraMap_algebraOfBaseEquiv x₂.1.left.fiber (fiberSquareZeroEquiv W x₂))
+    (algebraMap_algebraOfBaseEquiv x₁.val.left.fiber (fiberSquareZeroEquiv W x₁))
+    (algebraMap_algebraOfBaseEquiv x₂.val.left.fiber (fiberSquareZeroEquiv W x₂))
     (fiberAug_fiberSquareZeroEquiv W x₁) (fiberAug_fiberSquareZeroEquiv W x₂)
     (fiberAug_surjective x₁) (fiberAug_surjective x₂) heq
-  have hstruct : ∀ r : (x₁.1.left.base : Type w),
-      g (algebraMap (x₁.1.left.base : Type w) x₁.1.left.fiber r)
-        = algebraMap (x₂.1.left.base : Type w) x₂.1.left.fiber
-          ((eqToHom (x₁.2.trans x₂.2.symm)).hom r) := by
+  have hstruct : ∀ r : (x₁.val.left.base : Type w),
+      g (algebraMap (x₁.val.left.base : Type w) x₁.val.left.fiber r)
+        = algebraMap (x₂.val.left.base : Type w) x₂.val.left.fiber
+          ((eqToHom (x₁.property.trans x₂.property.symm)).hom r) := by
     intro r
-    rw [← algebraMap_algebraOfBaseEquiv x₁.1.left.fiber (fiberSquareZeroEquiv W x₁) r,
+    rw [← algebraMap_algebraOfBaseEquiv x₁.val.left.fiber (fiberSquareZeroEquiv W x₁) r,
       Algebra.algebraMap_eq_smul_one, hglin, map_one,
       ← Algebra.algebraMap_eq_smul_one, ← fiberSquareZeroEquiv_eqToHom W x₁ x₂ r,
-      algebraMap_algebraOfBaseEquiv x₂.1.left.fiber (fiberSquareZeroEquiv W x₂)]
-  let fhom : FlatAlgebraCategory.Hom x₁.1.left x₂.1.left :=
-    { base := eqToHom (x₁.2.trans x₂.2.symm)
+      algebraMap_algebraOfBaseEquiv x₂.val.left.fiber (fiberSquareZeroEquiv W x₂)]
+  let fhom : FlatAlgebraCategory.Hom x₁.val.left x₂.val.left :=
+    { base := eqToHom (x₁.property.trans x₂.property.symm)
       map := CommRingCat.ofHom g.toRingHom
       cartesian := by
-        have h0 : IsPushout (FlatAlgebraCategory.structureMap x₁.1.left) (𝟙 _) (𝟙 _)
-            (FlatAlgebraCategory.structureMap x₁.1.left) := IsPushout.of_id_snd
+        have h0 : IsPushout (FlatAlgebraCategory.structureMap x₁.val.left) (𝟙 _) (𝟙 _)
+            (FlatAlgebraCategory.structureMap x₁.val.left) := IsPushout.of_id_snd
         refine h0.of_iso (Iso.refl _) (Iso.refl _)
-          (RingEquiv.toCommRingCatIso (ringEquivOfEq (x₁.2.trans x₂.2.symm)))
+          (RingEquiv.toCommRingCatIso (ringEquivOfEq (x₁.property.trans x₂.property.symm)))
           (RingEquiv.toCommRingCatIso g) (by simp) ?_ (by ext y; rfl) ?_
         · ext r
-          change ringEquivOfEq (x₁.2.trans x₂.2.symm) r
-            = (eqToHom (x₁.2.trans x₂.2.symm)).hom r
+          change ringEquivOfEq (x₁.property.trans x₂.property.symm) r
+            = (eqToHom (x₁.property.trans x₂.property.symm)).hom r
           rw [hom_eqToHom_apply]
         · ext r
           exact (hstruct r).trans (congrArg
-            (algebraMap (x₂.1.left.base : Type w) x₂.1.left.fiber)
-            (hom_eqToHom_apply (x₁.2.trans x₂.2.symm) r)) }
-  have hover : fhom ≫ x₂.1.hom = x₁.1.hom := by
+            (algebraMap (x₂.val.left.base : Type w) x₂.val.left.fiber)
+            (hom_eqToHom_apply (x₁.property.trans x₂.property.symm) r)) }
+  have hover : fhom ≫ x₂.val.hom = x₁.val.hom := by
     refine FlatAlgebraCategory.Hom.ext ?_ ?_
     · exact isTerminal_residueFieldBase.hom_ext _ _
     · ext z
       exact hgred z
-  let φ : x₁.1 ⟶ x₂.1 := Over.homMk fhom hover
+  let φ : x₁.val ⟶ x₂.val := Over.homMk fhom hover
   have hlift : (ringDeformationProjection Λ k P).IsHomLift
       (𝟙 ((squareZeroExtensionArtinian Λ k).obj W)) φ := by
-    refine IsHomLift.of_fac' _ _ _ x₁.2 x₂.2 ?_
-    change (eqToHom (x₁.2.trans x₂.2.symm) :
-      x₁.1.left.base ⟶ x₂.1.left.base) = eqToHom x₁.2 ≫ 𝟙 _ ≫ eqToHom x₂.2.symm
+    refine IsHomLift.of_fac' _ _ _ x₁.property x₂.property ?_
+    change (eqToHom (x₁.property.trans x₂.property.symm) :
+      x₁.val.left.base ⟶ x₂.val.left.base) = eqToHom x₁.property ≫ 𝟙 _ ≫ eqToHom x₂.property.symm
     simp
-  letI : (ringDeformationBasedCategory Λ k P).p.IsHomLift
+  let : (ringDeformationBasedCategory Λ k P).p.IsHomLift
       (𝟙 ((squareZeroExtensionArtinian Λ k).obj W)) φ := hlift
   have h := map_classOf (ringDeformationBasedCategory Λ k P)
     isCofiberedInGroupoids_ringDeformationProjection

@@ -61,8 +61,8 @@ representable morphism `i : Z ⟶ X` of algebraic spaces whose chart base-change
 topology of `Z`, the direct image of sheaves of sets along the morphism of small étale topoi of
 Stacks 03G2, part (3), is fully faithful. -/
 def fullyFaithfulPushforwardOfChartConditions
-    (hcd : (smallBaseChange B S hS i hi).IsCoverDense (SmallEtale.topology B S hS Z.1))
-    (hlf : (smallBaseChange B S hS i hi).IsLocallyFull (SmallEtale.topology B S hS Z.1)) :
+    (hcd : (smallBaseChange B S hS i hi).IsCoverDense (SmallEtale.topology B S hS Z.obj))
+    (hlf : (smallBaseChange B S hS i hi).IsLocallyFull (SmallEtale.topology B S hS Z.obj)) :
     (smallToposMorphism B S hS i).pushforward.FullyFaithful :=
   have := hcd
   have := hlf
@@ -70,15 +70,15 @@ def fullyFaithfulPushforwardOfChartConditions
   Functor.FullyFaithful.ofIso
     (Functor.FullyFaithful.ofFullyFaithful
       ((smallBaseChange B S hS i hi).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1)))
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj)))
     (smallBaseChange_topos B S hS i hi).symm
 
 /-- **The inverse image is a left inverse of the direct image.** Under the two chart conditions
 the adjunction map `i⁻¹i_*G → G` is an isomorphism, naturally in the sheaf `G` on the small
 étale site of `Z`. -/
 def inverseImageCompPushforwardIsoOfChartConditions
-    (hcd : (smallBaseChange B S hS i hi).IsCoverDense (SmallEtale.topology B S hS Z.1))
-    (hlf : (smallBaseChange B S hS i hi).IsLocallyFull (SmallEtale.topology B S hS Z.1)) :
+    (hcd : (smallBaseChange B S hS i hi).IsCoverDense (SmallEtale.topology B S hS Z.obj))
+    (hlf : (smallBaseChange B S hS i hi).IsLocallyFull (SmallEtale.topology B S hS Z.obj)) :
     (smallToposMorphism B S hS i).pushforward ⋙
         (smallToposMorphism B S hS i).inverseImage ≅ 𝟭 _ :=
   have hff := fullyFaithfulPushforwardOfChartConditions B S hS i hi hcd hlf
@@ -92,15 +92,15 @@ def inverseImageCompPushforwardIsoOfChartConditions
 geometric point `z` of `Z` the stalk at its image in `X` of the small étale direct image of a
 sheaf of sets on `Z` is the stalk of that sheaf at `z`, naturally in the sheaf. -/
 def stalkPushforwardIsoOfChartConditions
-    (hcd : (smallBaseChange B S hS i hi).IsCoverDense (SmallEtale.topology B S hS Z.1))
-    (hlf : (smallBaseChange B S hS i hi).IsLocallyFull (SmallEtale.topology B S hS Z.1))
-    (z : GeometricPoint B S hS Z.1) :
+    (hcd : (smallBaseChange B S hS i hi).IsCoverDense (SmallEtale.topology B S hS Z.obj))
+    (hlf : (smallBaseChange B S hS i hi).IsLocallyFull (SmallEtale.topology B S hS Z.obj))
+    (z : GeometricPoint B S hS Z.obj) :
     (smallToposMorphism B S hS i).pushforward ⋙
-        sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⋙
+        sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⋙
           stalkSetFunctor (geometricPointMap i.hom z) ≅
-      sheafToPresheaf (SmallEtale.topology B S hS Z.1) (Type (u + 1)) ⋙
+      sheafToPresheaf (SmallEtale.topology B S hS Z.obj) (Type (u + 1)) ⋙
         stalkSetFunctor z :=
-  let T := sheafToPresheaf (SmallEtale.topology B S hS Z.1) (Type (u + 1)) ⋙ stalkSetFunctor z
+  let T := sheafToPresheaf (SmallEtale.topology B S hS Z.obj) (Type (u + 1)) ⋙ stalkSetFunctor z
   Functor.isoWhiskerLeft (smallToposMorphism B S hS i).pushforward
       (stalkInverseImageIso B S hS i hi z).symm ≪≫
     Functor.isoWhiskerRight
@@ -112,11 +112,11 @@ and let `z` be a geometric point of `Z` with image `x` in `X`. Then `(i_*F)_x = 
 sheaf of sets `F` on the small étale site of `Z`, naturally in `F`. -/
 @[stacks 0DK1]
 def stalkPushforwardIsoOfIsClosedImmersion (hci : IsClosedImmersion B S hS i.hom)
-    (z : GeometricPoint B S hS Z.1) :
+    (z : GeometricPoint B S hS Z.obj) :
     (smallToposMorphism B S hS i).pushforward ⋙
-        sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⋙
+        sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⋙
           stalkSetFunctor (geometricPointMap i.hom z) ≅
-      sheafToPresheaf (SmallEtale.topology B S hS Z.1) (Type (u + 1)) ⋙
+      sheafToPresheaf (SmallEtale.topology B S hS Z.obj) (Type (u + 1)) ⋙
         stalkSetFunctor z :=
   stalkPushforwardIsoOfChartConditions B S hS i hci.rep
     (smallBaseChange_isCoverDense_of_isClosedImmersion B S hS i hci)

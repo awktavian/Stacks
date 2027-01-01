@@ -124,7 +124,7 @@ theorem exists_isOpen_isIrreducible_topologicalKrullDimAt_eq_of_noetherianSpace
   have hVclosure : closure V = Z₀ :=
     closure_sUnion_irreducibleComponents_sdiff_singleton hfin Z₀ hZ₀
   have hVZ₀ : V ⊆ Z₀ := hVclosure ▸ subset_closure
-  have hVne : V.Nonempty := Set.nonempty_iff_ne_empty.mpr fun h =>
+  have hVne : V.Nonempty := Set.ne_empty_iff_nonempty.mp fun h =>
     hZ₀irr.nonempty.ne_empty (by rw [← hVclosure, h, closure_empty])
   have hVirr : IsIrreducible V := ⟨hVne, hZ₀irr.isPreirreducible.open_subset hVopen hVZ₀⟩
   have hVZ₀eq : Z₀ ∩ V = V := Set.inter_eq_self_of_subset_right hVZ₀
@@ -135,10 +135,10 @@ theorem exists_isOpen_isIrreducible_topologicalKrullDimAt_eq_of_noetherianSpace
     intro z hz
     rw [topologicalKrullDimAt]
     refine le_iInf fun U => ?_
-    have h := hcomp Z₀ hZ₀ U.1 U.2.2 ⟨z, hz, U.2.1⟩
-    calc topologicalKrullDim (V : Set X) = topologicalKrullDim (Z₀ ∩ U.1 : Set X) := by
+    have h := hcomp Z₀ hZ₀ U.val U.property.2 ⟨z, hz, U.property.1⟩
+    calc topologicalKrullDim (V : Set X) = topologicalKrullDim (Z₀ ∩ U.val : Set X) := by
           rw [hdimV, h]
-      _ ≤ topologicalKrullDim (U.1 : Set X) :=
+      _ ≤ topologicalKrullDim (U.val : Set X) :=
           topologicalKrullDim_le_of_subset Set.inter_subset_right
   set O₀ := (⋃₀ (irreducibleComponents X \ S))ᶜ with hO₀def
   have hO₀open : IsOpen O₀ := hopen _ Set.sdiff_subset
@@ -157,11 +157,11 @@ theorem exists_isOpen_isIrreducible_topologicalKrullDimAt_eq_of_noetherianSpace
     have hZS : irreducibleComponent (w : X) ∈ S := by
       refine ⟨hZw, ?_⟩
       by_contra hxZ
-      have hwO : (w : X) ∉ ⋃₀ (irreducibleComponents X \ S) := w.2
+      have hwO : (w : X) ∉ ⋃₀ (irreducibleComponents X \ S) := w.property
       exact hwO ⟨irreducibleComponent (w : X), ⟨hZw, fun h => hxZ h.2⟩, hwZ⟩
     have hsub : closure ({w} : Set (O₀ : Set X)) ⊆
         (Subtype.val ⁻¹' irreducibleComponent (w : X) : Set (O₀ : Set X)) :=
-      ((isClosed_irreducibleComponent).preimage continuous_subtype_val).closure_subset_iff.mpr
+      ((isClosed_irreducibleComponent).preimage continuous_subtypeVal).closure_subset_iff.mpr
         (by simpa using hwZ)
     have hpv : (Subtype.val ⁻¹' irreducibleComponent (w : X) : Set (O₀ : Set X)) =
         (Subtype.val ⁻¹' (irreducibleComponent (w : X) ∩ O₀) : Set (O₀ : Set X)) := by

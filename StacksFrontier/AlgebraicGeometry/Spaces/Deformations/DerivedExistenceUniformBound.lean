@@ -20,15 +20,18 @@ In Situation [Stacks, Tag 0DIK] the objects `Kₙ` of `D(𝒪_{Xₙ})` are pseud
 
 ## Main results
 
-* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isZero_homology_K_gt`: each `Kₙ` is
+* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.exists_isZero_homology_K_gt`: each `Kₙ`
+  is
   bounded above.
-* `AlgebraicGeometry.Space.DerivedExistenceSystem.isFiniteTypeOnSite_homology_K`: the top
+* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.isFiniteTypeOnSite_homology_K`: the top
   cohomology of `Kₙ` is of finite type.
-* `AlgebraicGeometry.Space.DerivedExistenceSystem.isZero_homology_K_succ`: if `Kₙ₊₁` lives in
+* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.isZero_homology_K_succ`: if `Kₙ₊₁` lives
+  in
   degrees `≤ c` and `Kₙ` in degrees `< c`, then `Hᶜ(Kₙ₊₁) = 0`.
-* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isZero_homology_K_gt_uniform`: the objects
+* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.exists_isZero_homology_K_gt_uniform`: the
+  objects
   `Kₙ` are uniformly bounded above.
-* `AlgebraicGeometry.Space.DerivedExistenceSystem.exists_isZero_homology_towerObj_gt_uniform`: the
+* `SeparatedDerivedExistenceSystem.exists_isZero_homology_towerObj_gt_uniform`: the
   same bound for the tower `Rjₙ,* Kₙ` in `D(𝒪_X)`.
 
 ## References
@@ -37,6 +40,13 @@ In Situation [Stacks, Tag 0DIK] the objects `Kₙ` of `D(𝒪_{Xₙ})` are pseud
 * [Stacks Project, Tag 08FX](https://stacks.math.columbia.edu/tag/08FX)
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
+
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 @[expose] public noncomputable section
 
@@ -80,12 +90,9 @@ theorem CategoryTheory.Adjunction.isZero_obj_of_forall_eq_zero {A A' : Type*} [C
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+namespace SeparatedDerivedExistenceSystem
 
-namespace DerivedExistenceSystem
-
-variable (D : DerivedExistenceSystem.{u})
+variable (D : SeparatedDerivedExistenceSystem.{u})
 
 /-- The inverse-limit base `Spec A` is affine. -/
 theorem isAffine_limitBaseObject :
@@ -95,18 +102,19 @@ theorem isAffine_limitBaseObject :
 
 /-- `X` is quasi-compact. -/
 theorem isQuasiCompactSpace_X :
-    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase D.X.left.1 :=
+    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase D.X.left.obj :=
   isQuasiCompactSpace_source_of_isQuasiCompact D.B (limitBase D.system) D.containsLimitBase
-    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2
+    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
     (isQuasiCompactSpace_yoneda_of_isAffine D.B (limitBase D.system) D.containsLimitBase _
       D.isAffine_limitBaseObject) D.finitePresentation.2.1
 
 /-- Each `Xₙ` is quasi-compact. -/
 theorem isQuasiCompactSpace_stage (n : ℕ) :
-    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase (D.stage n).1 :=
+    IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase (D.stage n).obj :=
   isQuasiCompactSpace_of_isClosedImmersion _ _ _ D.isQuasiCompactSpace_X
     (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom
-    (D.toDerivedExistenceSituation.closedSpaceProjection n)
+    ((isClosedImmersion_spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X
+      D.transition_surjective n))
 
 /-- **Each `Kₙ` is bounded above**: a pseudo-coherent object on the quasi-compact algebraic space
 `Xₙ` has vanishing cohomology in all large degrees. -/
@@ -116,7 +124,8 @@ theorem exists_isZero_homology_K_gt (n : ℕ) :
       IsZero ((DerivedCategory.homologyFunctor (D.toposModules (D.stage n)) j).obj (D.K n)) := by
   obtain ⟨E, hE, e⟩ := D.pseudoCoherent n
   exact exists_isZero_homology_gt_of_isPseudoCoherentFrom D.B (limitBase D.system)
-    D.containsLimitBase _ (D.stage n).2 (D.isQuasiCompactSpace_stage n) (D.K n) 0 ⟨E, hE 0, e⟩
+    D.containsLimitBase _ (D.stage n).property (D.isQuasiCompactSpace_stage n) (D.K
+        n) 0 ⟨E, hE 0, e⟩
 
 /-- **The top cohomology of `Kₙ` is of finite type**: if `Hⁱ(Kₙ) = 0` for `i > m` then `Hᵐ(Kₙ)`
 is an `𝒪_{Xₙ}`-module of finite type. -/
@@ -155,7 +164,8 @@ theorem homology_K_succ_hom_toposPushforward_eq_zero (n : ℕ) (c : ℤ)
     (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n)
   have := D.preservesFiniteColimits_toposPushforward
     (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n)
-    (D.toDerivedExistenceSituation.closedTransitionSpace n)
+    ((isClosedImmersion_transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X
+      D.transition_surjective n))
   have := D.φ_isIso n
   exact DerivedCategory.homology_hom_eq_zero_of_adjunction (D.toposPushforward
     (transitionSpace D.system D.B D.containsLimitBase D.containsBaseAt D.X n))
@@ -224,6 +234,6 @@ theorem exists_isZero_homology_towerObj_gt_uniform :
   D.exists_isZero_homology_K_gt_uniform.imp fun _ hb n j hj =>
     D.isZero_homology_towerObj n j (hb n j hj)
 
-end DerivedExistenceSystem
+end SeparatedDerivedExistenceSystem
 
 end AlgebraicGeometry.Space

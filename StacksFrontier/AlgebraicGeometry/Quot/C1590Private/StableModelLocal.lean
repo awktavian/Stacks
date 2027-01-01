@@ -137,7 +137,7 @@ theorem isAmple_dualizingSheafOverField_of_iso {K : Type u} [Field K] {W W₀ : 
     rw [hid]
     exact IsPullback.of_horiz_isIso ⟨by rw [he, Category.comp_id]⟩
   let eW := Stacks.Duality.dualizingSheafOverFieldBaseChangeIso g₀ e.hom g hsq
-  let : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2
+  let : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property
       ((Scheme.Modules.pullback e.hom).obj (Stacks.Duality.dualizingSheafOverField g₀)) :=
     Stacks.Modules.isInvertible_pullback _ _
   let : W.Over (Spec (.of K)) := ⟨g⟩
@@ -145,7 +145,7 @@ theorem isAmple_dualizingSheafOverField_of_iso {K : Type u} [Field K] {W W₀ : 
   have : IsIso ((Scheme.ΓSpecIso (.of K)).inv ≫ (W ↘ Spec (.of K)).appTop) :=
     inferInstanceAs (IsIso ((Scheme.ΓSpecIso (.of K)).inv ≫ g.appTop))
   have : ConnectedSpace W := connectedSpace_of_isIso_globalSections K g
-  have hω : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2
+  have hω : AlgebraicGeometry.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField g) :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities K W hdim hnodal
   have : CompactSpace W := QuasiCompact.compactSpace_of_compactSpace g

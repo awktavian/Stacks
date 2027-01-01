@@ -6,6 +6,7 @@ public import StacksFrontier.CategoryTheory.Sites.Stack.IsomPresheaf
 public import StacksFrontier.CategoryTheory.Sites.Localization.SheavesOverRepresentable
 public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
 public import Mathlib.CategoryTheory.Sites.CartesianMonoidal
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The sheaf of isomorphisms between two presented objects of a quotient stack
@@ -146,7 +147,7 @@ private noncomputable def liftIso (T : D) (point : F.obj (op T)) (V : Over T) :
   have hcart := hH.map_isStronglyCartesian V.hom
     (CoGrothendieck.cartesianLift (F := F.toPseudofunctor') point V.hom) hc
   exact Functor.fiberIsoOfCartesian V.hom
-    (Functor.IsPreFibered.pullbackMap ((imageFiber F p H hH T).obj point).2 V.hom)
+    (Functor.IsPreFibered.pullbackMap ((imageFiber F p H hH T).obj point).property V.hom)
     (H.map (CoGrothendieck.cartesianLift (F := F.toPseudofunctor') point V.hom))
     inferInstance inferInstance
 
@@ -155,14 +156,14 @@ map. -/
 private lemma liftIso_hom_fac (T : D) (point : F.obj (op T)) (V : Over T) :
     Functor.Fiber.fiberInclusion.map (liftIso F p H hH T point V).hom ≫
       H.map (CoGrothendieck.cartesianLift (F := F.toPseudofunctor') point V.hom) =
-      Functor.IsPreFibered.pullbackMap ((imageFiber F p H hH T).obj point).2 V.hom :=
+      Functor.IsPreFibered.pullbackMap ((imageFiber F p H hH T).obj point).property V.hom :=
   Functor.fiberIsoOfCartesian_hom_fac (p := p) _ _ _ _ _
 
 /-- The inverse of `liftIso` composed with the chosen pullback map is the image of the cartesian
 lift. -/
 private lemma liftIso_inv_fac (T : D) (point : F.obj (op T)) (V : Over T) :
     Functor.Fiber.fiberInclusion.map (liftIso F p H hH T point V).inv ≫
-      Functor.IsPreFibered.pullbackMap ((imageFiber F p H hH T).obj point).2 V.hom =
+      Functor.IsPreFibered.pullbackMap ((imageFiber F p H hH T).obj point).property V.hom =
       H.map (CoGrothendieck.cartesianLift (F := F.toPseudofunctor') point V.hom) :=
   Functor.fiberIsoOfCartesian_inv_fac (p := p) _ _ _ _ _
 
@@ -228,7 +229,7 @@ private lemma liftIso_naturality (T : D) (point : F.obj (op T))
     simpa using (inferInstance : p.IsHomLift (morphism.left ≫ 𝟙 W.left) _)
   have hm : (CoGrothendieck.forget F.toPseudofunctor').IsHomLift morphism.left
       (rawRestriction F T point morphism) := by
-    show (CoGrothendieck.forget F.toPseudofunctor').IsHomLift
+    change (CoGrothendieck.forget F.toPseudofunctor').IsHomLift
       ((CoGrothendieck.forget F.toPseudofunctor').map (rawRestriction F T point morphism)) _
     infer_instance
   have hh := hH.map_isHomLift morphism.left (rawRestriction F T point morphism)
@@ -299,7 +300,7 @@ private noncomputable def imageFiberFullyFaithful (full : H.FullyFaithful) (T : 
         rw [← hH.comp_eq]
         apply (Functor.isHomLift_comp_iff H p _ raw).2
         rw [hraw]
-        exact arrow.2
+        exact arrow.property
       let lifted : inclusion.obj first ⟶ inclusion.obj second := ⟨raw, hl⟩
       obtain ⟨preimage, hpreimage⟩ := inclusion.map_surjective lifted
       refine ⟨preimage, ?_⟩
@@ -357,12 +358,12 @@ private lemma homToMor_comp (T : D) (first second : F.obj (op T)) :
         hK.morPresheafMap ((imageFiber F p H hH T).obj first)
           ((imageFiber F p H hH T).obj second) := by
   ext V arrow
-  show (liftIso F q (H ⋙ K) (hH.comp hK) T first V.unop).hom ≫
+  change (liftIso F q (H ⋙ K) (hH.comp hK) T first V.unop).hom ≫
     (imageFiber F q (H ⋙ K) (hH.comp hK) V.unop.left).map arrow.down ≫
     (liftIso F q (H ⋙ K) (hH.comp hK) T second V.unop).inv = _
   rw [liftIso_comp F p H hH q K hK T first V.unop,
     liftIso_comp F p H hH q K hK T second V.unop]
-  show _ = (hK.morPresheafMap ((imageFiber F p H hH T).obj first)
+  change _ = (hK.morPresheafMap ((imageFiber F p H hH T).obj first)
     ((imageFiber F p H hH T).obj second)).app V
       ((liftIso F p H hH T first V.unop).hom ≫
         (imageFiber F p H hH V.unop.left).map arrow.down ≫
@@ -456,8 +457,8 @@ private lemma evaluationArrowEquiv_conjugate
     {first first' second second' : G.toGroupoidInFunctors.Evaluation (op T)}
     (hfirst : first = first') (hsecond : second' = second) (arrow : first' ⟶ second') :
     (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) first second
-      (eqToHom hfirst ≫ arrow ≫ eqToHom hsecond)).1 =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) first' second' arrow).1 := by
+      (eqToHom hfirst ≫ arrow ≫ eqToHom hsecond)).val =
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op T) first' second' arrow).val := by
   cases hfirst
   cases hsecond
   simp
@@ -470,9 +471,9 @@ private noncomputable def pointwiseHomArrowIso
       arrowSections G T first second := by
   refine NatIso.ofComponents (fun V => (Equiv.trans
     (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.unop.left) _ _)
-    { toFun := fun arrow => ⟨arrow.1, Prod.ext arrow.2.2 arrow.2.1⟩
-      invFun := fun arrow => ⟨arrow.1,
-        congrArg Prod.snd arrow.2, congrArg Prod.fst arrow.2⟩
+    { toFun := fun arrow => ⟨arrow.val, Prod.ext arrow.property.2 arrow.property.1⟩
+      invFun := fun arrow => ⟨arrow.val,
+        congrArg Prod.snd arrow.property, congrArg Prod.fst arrow.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }).toIso) ?_
   intro V W morphism
@@ -480,9 +481,9 @@ private noncomputable def pointwiseHomArrowIso
   apply Subtype.ext
   change (G.toGroupoidInFunctors.evaluationArrowEquiv (op W.unop.left) _ _
     (((pointwiseCategoryFunctor G).toPseudofunctor'.presheafHom first second).map
-      morphism arrow)).1 =
+      morphism arrow)).val =
       G.arrows.obj.map morphism.unop.left.op
-        (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.unop.left) _ _ arrow).1
+        (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.unop.left) _ _ arrow).val
   dsimp only [pointwiseCategoryFunctor, evaluationGroupoidFunctor,
     Functor.toPseudofunctor'_obj, Functor.toPseudofunctor'_map, Grpd.forgetToCat,
     Functor.comp_obj, Functor.comp_map] at arrow ⊢
@@ -580,7 +581,7 @@ noncomputable def presentedPullbackIso
     (T : BigFppfOver C S hS)
     (x' : G.objects.obj.obj (op T))
     (x : (quotientStack G).p.Fiber T)
-    (hx : x.1 = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
+    (hx : x.val = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
     (V : Over T) :
     Functor.pullbackFiber (quotientStack G).p x V.hom ≅
       (pointwiseToQuotientStackFiber G V.left).obj (G.objects.obj.map V.hom.op x') := by
@@ -596,7 +597,7 @@ noncomputable def presentedPullbackIso
   refine Functor.pullbackFiberIso (eqToIso (show x =
     (pointwiseToQuotientStackFiber G T).obj x' from Subtype.ext hx)) V.hom ≪≫ ?_
   exact Functor.fiberIsoOfCartesian V.hom
-    (Functor.IsPreFibered.pullbackMap ((pointwiseToQuotientStackFiber G T).obj x').2 V.hom)
+    (Functor.IsPreFibered.pullbackMap ((pointwiseToQuotientStackFiber G T).obj x').property V.hom)
     (F.map c) inferInstance inferInstance
 
 /-- A pointwise prestack arrow gives a section of the isomorphism presheaf by
@@ -606,8 +607,8 @@ noncomputable def pointwiseArrowSection
     (T : BigFppfOver C S hS)
     (x' y' : G.objects.obj.obj (op T))
     (x y : (quotientStack G).p.Fiber T)
-    (hx : x.1 = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
-    (hy : y.1 = (pointwiseToQuotientStack G).obj ⟨T, y'⟩)
+    (hx : x.val = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
+    (hy : y.val = (pointwiseToQuotientStack G).obj ⟨T, y'⟩)
     (V : Over T)
     (r : (show G.toGroupoidInFunctors.Evaluation (op V.left) from
         G.objects.obj.map V.hom.op x') ⟶ G.objects.obj.map V.hom.op y') :
@@ -627,7 +628,7 @@ noncomputable def arrowFiberOverSectionArrow
     G.arrows.obj.obj (op V.left) :=
   (pullback.snd
     (prod.lift (yonedaEquiv.symm y') (yonedaEquiv.symm x'))
-    (prod.lift G.target.hom G.source.hom)).app (op V.left) s.1
+    (prod.lift G.target.hom G.source.hom)).app (op V.left) s.val
 
 /-- In the slice fibre, the structure map is fixed, so the arrow-space section
 determines the whole section. -/
@@ -641,7 +642,7 @@ lemma arrowFiberOverSectionArrow_injective
   apply yonedaEquiv.symm.injective
   apply pullback.hom_ext
   · apply yonedaEquiv.injective
-    simpa only [yonedaEquiv_comp, Equiv.apply_symm_apply] using a.2.trans b.2.symm
+    simpa only [yonedaEquiv_comp, Equiv.apply_symm_apply] using a.property.trans b.property.symm
   · apply yonedaEquiv.injective
     simpa only [yonedaEquiv_comp, Equiv.apply_symm_apply, arrowFiberOverSectionArrow] using h
 
@@ -653,7 +654,7 @@ lemma pointwiseArrowSection_id
     (T : BigFppfOver C S hS)
     (x' : G.objects.obj.obj (op T))
     (x : (quotientStack G).p.Fiber T)
-    (hx : x.1 = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
+    (hx : x.val = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
     (V : Over T) :
     pointwiseArrowSection G T x' x' x x hx hx V (𝟙 _) =
       ⟨𝟙 (Functor.pullbackFiber (quotientStack G).p x V.hom),
@@ -667,7 +668,7 @@ private noncomputable def arrowFiberSectionsMap
     (first second : G.objects.obj.obj (op T)) :
     arrowFiberOver G T first second ⟶ arrowSections G T first second where
   app V := ↾fun element => ⟨arrowFiberOverSectionArrow G T first second V.unop element, by
-    have condition := congrArg (fun map => map.app (op V.unop.left) element.1)
+    have condition := congrArg (fun map => map.app (op V.unop.left) element.val)
       (pullback.condition
         (f := prod.lift (yonedaEquiv.symm second) (yonedaEquiv.symm first))
         (g := prod.lift G.target.hom G.source.hom))
@@ -681,13 +682,13 @@ private noncomputable def arrowFiberSectionsMap
           (yonedaEquiv.symm second).app (op V.unop.left) V.unop.hom
       simp only [← NatTrans.comp_app_apply, Category.assoc, prod.lift_fst] at target
       simpa only [NatTrans.comp_app_apply, arrowFiberOverSectionArrow,
-        element.2, NatTrans.id_app, types_id_apply] using target.symm
+        element.property, NatTrans.id_app, types_id_apply] using target.symm
     · change G.source.hom.app (op V.unop.left)
         (arrowFiberOverSectionArrow G T first second V.unop element) =
           (yonedaEquiv.symm first).app (op V.unop.left) V.unop.hom
       simp only [← NatTrans.comp_app_apply, Category.assoc, prod.lift_snd] at source
       simpa only [NatTrans.comp_app_apply, arrowFiberOverSectionArrow,
-        element.2, NatTrans.id_app, types_id_apply] using source.symm⟩
+        element.property, NatTrans.id_app, types_id_apply] using source.symm⟩
   naturality := by
     intro V W morphism
     ext element
@@ -695,7 +696,7 @@ private noncomputable def arrowFiberSectionsMap
     exact NatTrans.naturality_apply
       (pullback.snd
         (prod.lift (yonedaEquiv.symm second) (yonedaEquiv.symm first))
-        (prod.lift G.target.hom G.source.hom)) morphism.unop.left.op element.1
+        (prod.lift G.target.hom G.source.hom)) morphism.unop.left.op element.val
 
 private lemma arrowFiberSectionsMap_bijective
     (G : GroupoidInAlgebraicSpaces C S hS B)
@@ -709,24 +710,24 @@ private lemma arrowFiberSectionsMap_bijective
   · intro element
     let pair := prod.lift (yonedaEquiv.symm second) (yonedaEquiv.symm first)
     let endpoints := prod.lift G.target.hom G.source.hom
-    have condition : yoneda.map V.hom ≫ pair = yonedaEquiv.symm element.1 ≫ endpoints := by
+    have condition : yoneda.map V.hom ≫ pair = yonedaEquiv.symm element.val ≫ endpoints := by
       dsimp only [pair, endpoints]
       apply prod.hom_ext
       all_goals simp only [Category.assoc, prod.lift_fst, prod.lift_snd]
       all_goals apply yonedaEquiv.injective
       all_goals rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map]
       · simpa [pair, endpoints, yonedaEquiv_comp, yonedaEquiv_yoneda_map] using
-          (congrArg Prod.fst element.2).symm
+          (congrArg Prod.fst element.property).symm
       · simpa [pair, endpoints, yonedaEquiv_comp, yonedaEquiv_yoneda_map] using
-          (congrArg Prod.snd element.2).symm
-    let lift := pullback.lift (yoneda.map V.hom) (yonedaEquiv.symm element.1) condition
+          (congrArg Prod.snd element.property).symm
+    let lift := pullback.lift (yoneda.map V.hom) (yonedaEquiv.symm element.val) condition
     let result : (arrowFiberOver G T first second).obj (op V) :=
       ⟨yonedaEquiv lift, by
-        show (pullback.fst pair endpoints).app (op V.left) (yonedaEquiv lift) = V.hom
+        change (pullback.fst pair endpoints).app (op V.left) (yonedaEquiv lift) = V.hom
         rw [← yonedaEquiv_comp, pullback.lift_fst]
         exact yonedaEquiv_yoneda_map _⟩
     refine ⟨result, Subtype.ext ?_⟩
-    show (pullback.snd pair endpoints).app (op V.left) (yonedaEquiv lift) = element.1
+    change (pullback.snd pair endpoints).app (op V.left) (yonedaEquiv lift) = element.val
     rw [← yonedaEquiv_comp, pullback.lift_snd]
     exact yonedaEquiv.apply_symm_apply _
 
@@ -757,7 +758,7 @@ private lemma pointwiseHomToStackMor_isIso
   let equivalence := quotientPrestackEquivalence G
   let hEquiv := isFibredOneMorphism_presentationEquivalence G
   let hStack := isFibredOneMorphism_toQuotientStack G
-  show IsIso (homToMor.{u + 1, u, u, u, u + 1, u + 1}
+  change IsIso (homToMor.{u + 1, u, u, u, u + 1, u + 1}
     (pointwiseCategoryFunctor G) (quotientStack G).p
     (equivalence.functor ⋙ toQuotientStack G) (hEquiv.comp hStack)
     T first second)
@@ -830,7 +831,7 @@ private lemma presentedArrowFiberIso_hom_app
       G.objects.obj.map V.hom.op first) ⟶ G.objects.obj.map V.hom.op second)
     (element : (arrowFiberOver G T first second).obj (op V))
     (helement : arrowFiberOverSectionArrow G T first second V element =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ arrow).1) :
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ arrow).val) :
     (presentedArrowFiberIso G T first second).hom.app (op V) (ULift.up element) =
       pointwiseArrowSection G T first second
         ((pointwiseToQuotientStackFiber G T).obj first)
@@ -852,7 +853,7 @@ private lemma presentedArrowFiberIso_hom_app
   change ((stackMorIsomIso G T
     ((pointwiseToQuotientStackFiber G T).obj first)
     ((pointwiseToQuotientStackFiber G T).obj second)).hom.app (op V)
-      ((pointwiseHomToStackMor G T first second).app (op V) (ULift.up arrow))).1 = _ at hforget
+      ((pointwiseHomToStackMor G T first second).app (op V) (ULift.up arrow))).val = _ at hforget
   rw [hforget]
   simp [pointwiseHomToStackMor, homToMor, pointwiseArrowSection,
     presentedPullbackIso, liftIso, Iso.trans_hom]
@@ -867,8 +868,8 @@ def IsCanonicalArrowFiberIso
     (T : BigFppfOver C S hS)
     (x' y' : G.objects.obj.obj (op T))
     (x y : (quotientStack G).p.Fiber T)
-    (hx : x.1 = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
-    (hy : y.1 = (pointwiseToQuotientStack G).obj ⟨T, y'⟩)
+    (hx : x.val = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
+    (hy : y.val = (pointwiseToQuotientStack G).obj ⟨T, y'⟩)
     (e : (arrowFiberOver G T x' y' ⋙ uliftFunctor.{u + 1, u}) ≅
       (quotientStack G).p.isomPresheaf x y) : Prop :=
   ∀ (V : Over T)
@@ -876,7 +877,7 @@ def IsCanonicalArrowFiberIso
         G.objects.obj.map V.hom.op x') ⟶ G.objects.obj.map V.hom.op y'),
     arrowFiberOverSectionArrow G T x' y' V
       (e.inv.app (op V) (pointwiseArrowSection G T x' y' x y hx hy V r)).down =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ r).1
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ r).val
 
 /-- The isomorphism sheaf of two presented objects is canonically the slice
 pullback of the arrow space along their two points. The identification sends
@@ -889,8 +890,8 @@ theorem isomPresheaf_iso_pullback
     (T : BigFppfOver C S hS)
     (x' y' : G.objects.obj.obj (Opposite.op T))
     (x y : (quotientStack G).p.Fiber T)
-    (hx : x.1 = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
-    (hy : y.1 = (pointwiseToQuotientStack G).obj ⟨T, y'⟩) :
+    (hx : x.val = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
+    (hy : y.val = (pointwiseToQuotientStack G).obj ⟨T, y'⟩) :
     ∃ e : (arrowFiberOver G T x' y' ⋙ uliftFunctor.{u + 1, u}) ≅
         (quotientStack G).p.isomPresheaf x y,
       IsCanonicalArrowFiberIso G T x' y' x y hx hy e := by
@@ -901,7 +902,7 @@ theorem isomPresheaf_iso_pullback
   obtain ⟨element, helement⟩ := (arrowFiberSectionsMap_bijective G T x' y' V).2
     ((pointwiseHomArrowIso G T x' y').hom.app (op V) arrow)
   have harrow : arrowFiberOverSectionArrow G T x' y' V element =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ arrow).1 :=
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ arrow).val :=
     congrArg Subtype.val helement
   have hforward := presentedArrowFiberIso_hom_app G T x' y' V arrow element harrow
   have hinv : (presentedArrowFiberIso G T x' y').inv.app (op V)
@@ -915,8 +916,8 @@ variable (G : GroupoidInAlgebraicSpaces C S hS B)
   (T : BigFppfOver C S hS)
   (x' y' : G.objects.obj.obj (op T))
   (x y : (quotientStack G).p.Fiber T)
-  (hx : x.1 = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
-  (hy : y.1 = (pointwiseToQuotientStack G).obj ⟨T, y'⟩)
+  (hx : x.val = (pointwiseToQuotientStack G).obj ⟨T, x'⟩)
+  (hy : y.val = (pointwiseToQuotientStack G).obj ⟨T, y'⟩)
 
 /-- The specified natural isomorphism from the slice arrow fibre to the
 isomorphism presheaf of the presented quotient-stack objects. -/
@@ -934,7 +935,7 @@ theorem isomPresheafPullbackIso_inv_app (V : Over T)
     arrowFiberOverSectionArrow G T x' y' V
       ((isomPresheafPullbackIso G T x' y' x y hx hy).inv.app (op V)
         (pointwiseArrowSection G T x' y' x y hx hy V r)).down =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ r).1 :=
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ r).val :=
   (isomPresheaf_iso_pullback C S hS G T x' y' x y hx hy).choose_spec V r
 
 /-- The forward comparison sends an arrow-space section to the isomorphism
@@ -946,7 +947,7 @@ theorem isomPresheafPullbackIso_hom_app (V : Over T)
         G.objects.obj.map V.hom.op x') ⟶ G.objects.obj.map V.hom.op y')
     (s : (arrowFiberOver G T x' y').obj (op V))
     (hs : arrowFiberOverSectionArrow G T x' y' V s =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ r).1) :
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op V.left) _ _ r).val) :
     (isomPresheafPullbackIso G T x' y' x y hx hy).hom.app (op V) (ULift.up s) =
       pointwiseArrowSection G T x' y' x y hx hy V r := by
   let e := isomPresheafPullbackIso G T x' y' x y hx hy
@@ -955,7 +956,7 @@ theorem isomPresheafPullbackIso_hom_app (V : Over T)
     apply ULift.ext
     apply arrowFiberOverSectionArrow_injective G T x' y' V
     exact (isomPresheafPullbackIso_inv_app G T x' y' x y hx hy V r).trans hs.symm
-  show e.hom.app (op V) (ULift.up s) = _
+  change e.hom.app (op V) (ULift.up s) = _
   rw [← h]
   exact e.inv_hom_id_app_apply (op V) _
 

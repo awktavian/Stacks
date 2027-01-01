@@ -143,7 +143,7 @@ lemma choice_not_isSplitting : ¬ choice.IsSplitting := by
   intro h
   have key : (⟨⟨true⟩, rfl⟩ : proj.Fiber ⟨⟩) = ⟨⟨false⟩, rfl⟩ :=
     Functor.congr_obj (h.pullbackFunctor_id ⟨⟩) _
-  exact absurd (congrArg (fun z : proj.Fiber ⟨⟩ => z.1.tag) key) (by decide)
+  exact absurd (congrArg (fun z : proj.Fiber ⟨⟩ => z.val.tag) key) (by decide)
 
 /-- **The literal condition of Stacks 02XX does not imply the unit law `𝟙^* = 𝟭`.** `choice` is a
 choice of pullbacks for the fibred category `proj` satisfying `(f ∘ g)^* = g^* ∘ f^*` for every

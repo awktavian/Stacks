@@ -47,7 +47,7 @@ theorem val_comp_val_of_idem (M : TwistedKaroubi R C) (a : M ⟶ M) (ha : a ≫ 
 def imageOfIdem (M : TwistedKaroubi R C) (a : M ⟶ M) (ha : a ≫ a = a) : TwistedKaroubi R C where
   X := M.X
   p := a.val
-  p_mem := by simpa only [sub_self] using a.2.1
+  p_mem := by simpa only [sub_self] using a.property.1
   idem := val_comp_val_of_idem M a ha
   twist := M.twist
 
@@ -55,11 +55,11 @@ variable (M : TwistedKaroubi R C) (a : M ⟶ M) (ha : a ≫ a = a)
 
 /-- The inclusion `(X, a, m) ⟶ (X, p, m)`, given by `a`. -/
 def imageOfIdemι : imageOfIdem M a ha ⟶ M :=
-  Hom.mk a.val ⟨a.2.1, val_comp_val_of_idem M a ha, a.2.2.2⟩
+  Hom.mk a.val ⟨a.property.1, val_comp_val_of_idem M a ha, a.property.2.2⟩
 
 /-- The projection `(X, p, m) ⟶ (X, a, m)`, given by `a`. -/
 def imageOfIdemπ : M ⟶ imageOfIdem M a ha :=
-  Hom.mk a.val ⟨a.2.1, a.2.2.1, val_comp_val_of_idem M a ha⟩
+  Hom.mk a.val ⟨a.property.1, a.property.2.1, val_comp_val_of_idem M a ha⟩
 
 /-- The underlying morphism of the inclusion `imageOfIdemι M a ha` is `a.val`. -/
 @[simp]

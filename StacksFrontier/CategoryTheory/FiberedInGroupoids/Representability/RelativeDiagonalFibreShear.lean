@@ -112,29 +112,29 @@ namespace RelVertHom
 of a category fibred in groupoids is invertible. -/
 noncomputable def invHom (hp : p.IsFiberedInGroupoids) {a : 𝒯} (m : RelVertHom p𝒯 Y a) :
     (Y₂' Y).obj a ⟶ (Y₁' Y).obj a :=
-  @CategoryTheory.inv _ _ _ _ m.1.1 (VertHom.isIso hp m.1)
+  @CategoryTheory.inv _ _ _ _ m.val.val (VertHom.isIso hp m.val)
 
 /-- A section of `relVertHomPresheaf` followed by its inverse is the identity. -/
 @[simp] lemma comp_invHom (hp : p.IsFiberedInGroupoids) {a : 𝒯} (m : RelVertHom p𝒯 Y a) :
-    m.1.1 ≫ invHom hp m = 𝟙 _ := by
-  have := VertHom.isIso hp m.1
-  exact IsIso.hom_inv_id m.1.1
+    m.val.val ≫ invHom hp m = 𝟙 _ := by
+  have := VertHom.isIso hp m.val
+  exact IsIso.hom_inv_id m.val.val
 
 /-- The inverse of a section of `relVertHomPresheaf` followed by the section is the identity. -/
 @[simp] lemma invHom_comp (hp : p.IsFiberedInGroupoids) {a : 𝒯} (m : RelVertHom p𝒯 Y a) :
-    invHom hp m ≫ m.1.1 = 𝟙 _ := by
-  have := VertHom.isIso hp m.1
-  exact IsIso.inv_hom_id m.1.1
+    invHom hp m ≫ m.val.val = 𝟙 _ := by
+  have := VertHom.isIso hp m.val
+  exact IsIso.inv_hom_id m.val.val
 
 /-- The inverse of a section of `relVertHomPresheaf` is again vertical. -/
 lemma isHomLift_invHom (hp : p.IsFiberedInGroupoids) {a : 𝒯} (m : RelVertHom p𝒯 Y a) :
     p.IsHomLift (𝟙 (p𝒯.obj a)) (invHom hp m) := by
-  have := VertHom.isIso hp m.1
-  exact @IsHomLift.lift_id_inv _ _ _ _ p _ _ _ (asIso m.1.1) m.1.2
+  have := VertHom.isIso hp m.val
+  exact @IsHomLift.lift_id_inv _ _ _ _ p _ _ _ (asIso m.val.val) m.val.property
 
 /-- The image under `F` of the inverse of a section cancels the image of the section. -/
 lemma map_invHom_comp (hp : p.IsFiberedInGroupoids) {a : 𝒯} (m : RelVertHom p𝒯 Y a) :
-    F.map (invHom hp m) ≫ F.map m.1.1 = 𝟙 (F.obj ((Y₂' Y).obj a)) := by
+    F.map (invHom hp m) ≫ F.map m.val.val = 𝟙 (F.obj ((Y₂' Y).obj a)) := by
   rw [← F.map_comp, invHom_comp, F.map_id]
 
 end RelVertHom
@@ -146,12 +146,12 @@ the diagonal point `(x₂, x₂, id)`. -/
 noncomputable def shear (hp : p.IsFiberedInGroupoids) (hF : F ⋙ q = p) {a : 𝒯}
     (m m' : RelVertHom p𝒯 Y a) :
     RelVertHom p𝒯 (diagPoint Y hF) a :=
-  ⟨⟨RelVertHom.invHom hp m' ≫ m.1.1,
+  ⟨⟨RelVertHom.invHom hp m' ≫ m.val.val,
       Functor.isHomLift_comp_of_isHomLift_id p _ _ (𝟙 (p𝒯.obj a))
-        (RelVertHom.isHomLift_invHom hp m') m.1.2⟩,
+        (RelVertHom.isHomLift_invHom hp m') m.val.property⟩,
     by
-      have hmm' : F.map m.1.1 = F.map m'.1.1 := m.2.trans m'.2.symm
-      have key : F.map (RelVertHom.invHom hp m' ≫ m.1.1)
+      have hmm' : F.map m.val.val = F.map m'.val.val := m.property.trans m'.property.symm
+      have key : F.map (RelVertHom.invHom hp m' ≫ m.val.val)
           = 𝟙 (F.obj ((Y₂' Y).obj a)) := by
         rw [F.map_comp, hmm', RelVertHom.map_invHom_comp hp m']
       exact key⟩
@@ -159,12 +159,12 @@ noncomputable def shear (hp : p.IsFiberedInGroupoids) (hF : F ⋙ q = p) {a : �
 /-- The underlying morphism of the shear of `m` by `m'` is `m'⁻¹ ≫ m`. -/
 @[simp] lemma shear_coe (hp : p.IsFiberedInGroupoids) (hF : F ⋙ q = p) {a : 𝒯}
     (m m' : RelVertHom p𝒯 Y a) :
-    (shear hp hF m m').1.1 = RelVertHom.invHom hp m' ≫ m.1.1 := rfl
+    (shear hp hF m m').val.val = RelVertHom.invHom hp m' ≫ m.val.val := rfl
 
 /-- The shear of `m` by `m'`, composed with `m'` on the left, is `m` again. -/
 lemma comp_shear (hp : p.IsFiberedInGroupoids) (hF : F ⋙ q = p) {a : 𝒯}
     (m m' : RelVertHom p𝒯 Y a) :
-    m'.1.1 ≫ (shear hp hF m m').1.1 = m.1.1 := by
+    m'.val.val ≫ (shear hp hF m m').val.val = m.val.val := by
   rw [shear_coe, ← Category.assoc, RelVertHom.comp_invHom, Category.id_comp]
 
 /-- **The inverse of the shear.** Postcomposing a vertical automorphism of `x₂` killed by `F`
@@ -172,30 +172,30 @@ with a section `m'` of `Isom^α(x₁, x₂)` gives another section of `Isom^α(x
 noncomputable def unshear (hF : F ⋙ q = p) {a : 𝒯} (b : RelVertHom p𝒯 (diagPoint Y hF) a)
     (m' : RelVertHom p𝒯 Y a) :
     RelVertHom p𝒯 Y a :=
-  ⟨⟨m'.1.1 ≫ b.1.1,
-      Functor.isHomLift_comp_of_isHomLift_id p _ _ (𝟙 (p𝒯.obj a)) m'.1.2 b.1.2⟩,
+  ⟨⟨m'.val.val ≫ b.val.val,
+      Functor.isHomLift_comp_of_isHomLift_id p _ _ (𝟙 (p𝒯.obj a)) m'.val.property b.val.property⟩,
     by
-      have key : F.map (m'.1.1 ≫ b.1.1) = (Y.obj a).iso.hom := by
-        rw [F.map_comp, m'.2]
-        have hb : F.map b.1.1 = 𝟙 (F.obj ((Y₂' Y).obj a)) := b.2
+      have key : F.map (m'.val.val ≫ b.val.val) = (Y.obj a).iso.hom := by
+        rw [F.map_comp, m'.property]
+        have hb : F.map b.val.val = 𝟙 (F.obj ((Y₂' Y).obj a)) := b.property
         rw [hb, Category.comp_id]
       exact key⟩
 
 /-- The underlying morphism of the unshear of `b` by `m'` is `m' ≫ b`. -/
 @[simp] lemma unshear_coe (hF : F ⋙ q = p) {a : 𝒯} (b : RelVertHom p𝒯 (diagPoint Y hF) a)
     (m' : RelVertHom p𝒯 Y a) :
-    (unshear hF b m').1.1 = m'.1.1 ≫ b.1.1 := rfl
+    (unshear hF b m').val.val = m'.val.val ≫ b.val.val := rfl
 
 /-- Shearing the unshear of `b` by `m'` returns `b`. -/
 lemma shear_unshear (hp : p.IsFiberedInGroupoids) (hF : F ⋙ q = p) {a : 𝒯}
     (b : RelVertHom p𝒯 (diagPoint Y hF) a)
     (m' : RelVertHom p𝒯 Y a) :
     shear hp hF (unshear hF b m') m' = b := by
-  have := VertHom.isIso hp m'.1
+  have := VertHom.isIso hp m'.val
   refine RelVertHom.ext ?_
   have h := comp_shear hp hF (unshear hF b m') m'
   rw [unshear_coe] at h
-  exact (cancel_epi m'.1.1).mp h
+  exact (cancel_epi m'.val.val).mp h
 
 /-- Unshearing the shear of `m` by `m'` returns `m`. -/
 lemma unshear_shear (hp : p.IsFiberedInGroupoids) (hF : F ⋙ q = p) {a : 𝒯}
@@ -212,18 +212,18 @@ lemma shear_restrict (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
       = RelVertHom.restrict hq hp (diagPoint_comp_relProdP hY hF) hF h
           (shear hp hF m m') := by
   refine RelVertHom.restrict_uniq hq hp (diagPoint_comp_relProdP hY hF) hF h _ _ ?_
-  have hfac : ∀ n : RelVertHom p𝒯 Y a, (RelVertHom.restrict hq hp hY hF h n).1.1 ≫ (Y₂' Y).map h
-      = (Y₁' Y).map h ≫ n.1.1 := fun n =>
-    VertHom.restrict_fac hp (h1' hY) (h2' hY) h n.1
-  have := VertHom.isIso hp (RelVertHom.restrict hq hp hY hF h m').1
+  have hfac : ∀ n : RelVertHom p𝒯 Y a, (RelVertHom.restrict hq hp hY hF h n).val.val ≫ (Y₂' Y).map h
+      = (Y₁' Y).map h ≫ n.val.val := fun n =>
+    VertHom.restrict_fac hp (h1' hY) (h2' hY) h n.val
+  have := VertHom.isIso hp (RelVertHom.restrict hq hp hY hF h m').val
   have key : RelVertHom.invHom hp (RelVertHom.restrict hq hp hY hF h m') ≫ (Y₁' Y).map h
       = (Y₂' Y).map h ≫ RelVertHom.invHom hp m' := by
-    refine (cancel_epi (RelVertHom.restrict hq hp hY hF h m').1.1).mp ?_
+    refine (cancel_epi (RelVertHom.restrict hq hp hY hF h m').val.val).mp ?_
     rw [← Category.assoc, RelVertHom.comp_invHom, Category.id_comp, ← Category.assoc, hfac,
       Category.assoc, RelVertHom.comp_invHom, Category.comp_id]
   change (RelVertHom.invHom hp (RelVertHom.restrict hq hp hY hF h m') ≫
-      (RelVertHom.restrict hq hp hY hF h m).1.1) ≫ (Y₂' Y).map h
-    = (Y₂' Y).map h ≫ (RelVertHom.invHom hp m' ≫ m.1.1)
+      (RelVertHom.restrict hq hp hY hF h m).val.val) ≫ (Y₂' Y).map h
+    = (Y₂' Y).map h ≫ (RelVertHom.invHom hp m' ≫ m.val.val)
   rw [Category.assoc, hfac, ← Category.assoc, key, Category.assoc]
 
 /-- **The shear map.** The morphism of presheaves `Isom^α(x₁, x₂) ×_𝒯 Isom^α(x₁, x₂) ⟶
@@ -233,10 +233,10 @@ noncomputable def shearMap (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGrou
     Presheaf.fibreProduct (terminal.from (relVertHomPresheaf hq hp hY hF))
         (terminal.from (relVertHomPresheaf hq hp hY hF)) ⟶
       relVertHomPresheaf hq hp (diagPoint_comp_relProdP hY hF) hF where
-  app _ := ↾fun x => shear hp hF x.1.1 x.1.2
+  app _ := ↾fun x => shear hp hF x.val.1 x.val.2
   naturality _ _ h := by
     ext x
-    exact shear_restrict hq hp hY hF h.unop x.1.1 x.1.2
+    exact shear_restrict hq hp hY hF h.unop x.val.1 x.val.2
 
 /-- **The self-fibre-product of the fibre of the relative diagonal is a base change of the
 automorphism presheaf.** The shear map and the second projection of
@@ -258,11 +258,11 @@ theorem isPullback_shearMap (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGro
   rw [Types.isPullback_iff]
   refine ⟨hterm.hom_ext _ _, ?_, ?_⟩
   · rintro x y ⟨h₁, h₂⟩
-    have h₁' : shear hp hF x.1.1 x.1.2 = shear hp hF y.1.1 y.1.2 := h₁
-    have h₂' : x.1.2 = y.1.2 := h₂
+    have h₁' : shear hp hF x.val.1 x.val.2 = shear hp hF y.val.1 y.val.2 := h₁
+    have h₂' : x.val.2 = y.val.2 := h₂
     refine Subtype.ext (Prod.ext ?_ h₂')
-    have e1 := unshear_shear hp hF x.1.1 x.1.2
-    have e2 := unshear_shear hp hF y.1.1 y.1.2
+    have e1 := unshear_shear hp hF x.val.1 x.val.2
+    have e2 := unshear_shear hp hF y.val.1 y.val.2
     rw [← e1, ← e2, h₁', h₂']
   · intro b m _
     refine ⟨⟨(unshear hF b m, m), Subsingleton.elim _ _⟩, ?_, rfl⟩

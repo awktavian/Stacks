@@ -88,7 +88,7 @@ theorem smallSchemePullbackClassHom_bcMap_mem {T U : Over S} (g : T ⟶ U)
 def groupMap {T U : Over S} (g : T ⟶ U) : group f σ hσ U →+ group f σ hσ T :=
   ((Stacks.Picard.smallSchemePullbackClassHom (bcMap f g)).comp
     (group f σ hσ U).subtype).codRestrict _ fun x =>
-      smallSchemePullbackClassHom_bcMap_mem f σ hσ g x.1 x.2
+      smallSchemePullbackClassHom_bcMap_mem f σ hσ g x.val x.property
 
 /-- The underlying class of `groupMap f σ hσ g x` is the pullback of `x` along `X_T ⟶ X_U`. -/
 @[simp]
@@ -153,7 +153,7 @@ theorem existsUnique_group_glue (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLR
   let y : ∀ i, Stacks.Picard.ofScheme (bc f (U i)) := fun i =>
     smallEquiv _ ((x i : group f σ hσ (U i)) : Stacks.Picard.smallOfScheme (bc f (U i)))
   have hy0 : ∀ i, Stacks.Picard.schemePullbackClass (bcSection f σ hσ (U i)) (y i) = 0 :=
-    fun i => (mem_group_iff f σ hσ (U i) _).1 (x i).2
+    fun i => (mem_group_iff f σ hσ (U i) _).1 (x i).property
   have hagree : ∀ (V : Over S) (i j : ι) (a : V ⟶ U i) (b : V ⟶ U j), a ≫ g i = b ≫ g j →
       Stacks.Picard.schemePullbackClass (bcMap f a) (y i) =
         Stacks.Picard.schemePullbackClass (bcMap f b) (y j) := by
@@ -165,14 +165,14 @@ theorem existsUnique_group_glue (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLR
   let c₀ : Stacks.Picard.ofScheme (bc f T) := c - Stacks.Picard.schemePullbackClass (bcProj f T)
     (Stacks.Picard.schemePullbackClass (bcSection f σ hσ T) c)
   have hc₀ : Stacks.Picard.schemePullbackClass (bcSection f σ hσ T) c₀ = 0 := by
-    show Stacks.Picard.schemePullbackClassHom _ c₀ = 0
+    change Stacks.Picard.schemePullbackClassHom _ c₀ = 0
     rw [map_sub, sub_eq_zero]
     exact (schemePullbackClass_bcSection_bcProj f σ hσ T _).symm
   have hc₀i : ∀ i, Stacks.Picard.schemePullbackClass (bcMap f (g i)) c₀ = y i := by
     intro i
-    show Stacks.Picard.schemePullbackClassHom _ c₀ = y i
+    change Stacks.Picard.schemePullbackClassHom _ c₀ = y i
     rw [map_sub]
-    show Stacks.Picard.schemePullbackClass _ c -
+    change Stacks.Picard.schemePullbackClass _ c -
       Stacks.Picard.schemePullbackClass _ (Stacks.Picard.schemePullbackClass _ _) = y i
     rw [hc i, schemePullbackClass_bcProj_natural, ← schemePullbackClass_bcSection_natural,
       hc i, hy0 i,
@@ -183,16 +183,16 @@ theorem existsUnique_group_glue (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLR
   refine ⟨t₀, fun i => ?_, fun t ht => ?_⟩
   · apply Subtype.ext
     apply (smallEquiv (bc f (U i))).injective
-    show smallEquiv _ (Stacks.Picard.smallSchemePullbackClassHom (bcMap f (g i))
+    change smallEquiv _ (Stacks.Picard.smallSchemePullbackClassHom (bcMap f (g i))
       ((smallEquiv (bc f T)).symm c₀)) = y i
     rw [smallEquiv_smallSchemePullbackClassHom, AddEquiv.apply_symm_apply, hc₀i]
   · apply Subtype.ext
     apply (smallEquiv (bc f T)).injective
-    show smallEquiv _ _ = smallEquiv _ ((smallEquiv (bc f T)).symm c₀)
+    change smallEquiv _ _ = smallEquiv _ ((smallEquiv (bc f T)).symm c₀)
     rw [AddEquiv.apply_symm_apply]
     refine eq_of_section_eq f σ hσ hOiso g hfpqc _ _ ?_ fun i => ?_
     · rw [hc₀]
-      exact (mem_group_iff f σ hσ T _).1 t.2
+      exact (mem_group_iff f σ hσ T _).1 t.property
     · rw [hc₀i, ← smallEquiv_smallSchemePullbackClassHom]
       exact congrArg (smallEquiv _ ∘ Subtype.val) (ht i)
 
@@ -203,15 +203,16 @@ def subfunctor (H : ∀ T : Over S, AddSubgroup (group f σ hσ T))
       groupMap f σ hσ g x ∈ H T) : (Over S)ᵒᵖ ⥤ GrpCat.{u} where
   obj T := GrpCat.of (Multiplicative (H T.unop))
   map g := GrpCat.ofHom (AddMonoidHom.toMultiplicative
-    (((groupMap f σ hσ g.unop).comp (H _).subtype).codRestrict _ fun x => hH g.unop x.1 x.2))
+    (((groupMap f σ hσ g.unop).comp (H _).subtype).codRestrict _ fun x =>
+        hH g.unop x.val x.property))
   map_id T := by
     refine GrpCat.hom_ext (MonoidHom.ext fun x => ?_)
     exact congrArg Multiplicative.ofAdd (Subtype.ext
-      (groupMap_id f σ hσ T.unop (Multiplicative.toAdd x).1))
+      (groupMap_id f σ hσ T.unop (Multiplicative.toAdd x).val))
   map_comp g h := by
     refine GrpCat.hom_ext (MonoidHom.ext fun x => ?_)
     exact congrArg Multiplicative.ofAdd (Subtype.ext
-      (groupMap_comp f σ hσ h.unop g.unop (Multiplicative.toAdd x).1))
+      (groupMap_comp f σ hσ h.unop g.unop (Multiplicative.toAdd x).val))
 
 /-- The map of `subfunctor f σ hσ H hH` along `g` is the restriction of `groupMap f σ hσ g`. -/
 theorem subfunctor_map_apply (H : ∀ T : Over S, AddSubgroup (group f σ hσ T))
@@ -256,7 +257,8 @@ theorem isSheaf_subfunctor (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.
   obtain ⟨t, ht, huniq⟩ := existsUnique_group_glue f σ hσ hOiso g hR
     (fun i => (Multiplicative.toAdd (x i) : H (U i)))
     (fun V i j a b hab => congrArg (Subtype.val ∘ Multiplicative.toAdd) (hx i j V a b hab))
-  have htH : t ∈ H T := hloc g hR t fun i => by rw [ht i]; exact (Multiplicative.toAdd (x i)).2
+  have htH : t ∈ H T := hloc g hR t fun i => by
+    rw [ht i]; exact (Multiplicative.toAdd (x i)).property
   refine ⟨Multiplicative.ofAdd ⟨t, htH⟩, fun i => ?_, fun t' ht' => ?_⟩
   · exact congrArg Multiplicative.ofAdd (Subtype.ext (ht i))
   · exact congrArg Multiplicative.ofAdd (Subtype.ext (huniq _ fun i => congrArg

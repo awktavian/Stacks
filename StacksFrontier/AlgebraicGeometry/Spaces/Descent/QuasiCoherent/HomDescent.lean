@@ -72,7 +72,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 étale restrictions: the two descriptions of the inverse image are naturally isomorphic by
 Stacks 03LW. -/
 theorem etaleModulePullback_map_eq_of_modulePullback {A C : AlgebraicSpaces B S hS} (g : A ⟶ C)
-    (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS C.1 C.2} (φ ψ : M ⟶ N)
+    (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS C.obj C.property} (φ ψ : M ⟶ N)
     (h : (modulePullback B S hS g).map φ = (modulePullback B S hS g).map ψ) :
     (etaleModulePullback.{u, u} B S hS g hg).map φ =
       (etaleModulePullback.{u, u} B S hS g hg).map ψ := by
@@ -88,8 +88,8 @@ theorem etaleModulePullback_map_eq_of_modulePullback {A C : AlgebraicSpaces B S 
 /-- On sections over a chart of the source, the étale restriction of a morphism of modules is
 that morphism on sections over the chart of the target obtained by postcomposition. -/
 theorem etaleModulePullback_map_val_app {A C : AlgebraicSpaces B S hS} (g : A ⟶ C)
-    (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS C.1 C.2} (φ : M ⟶ N)
-    (V : SmallEtale B S hS A.1) :
+    (hg : IsEtale B S hS g.hom) {M N : Modules.{u, u} B S hS C.obj C.property} (φ : M ⟶ N)
+    (V : SmallEtale B S hS A.obj) :
     ((etaleModulePullback.{u, u} B S hS g hg).map φ).val.app (.op V) =
       φ.val.app (.op ((smallEtalePostcomp B S hS g hg).obj V)) :=
   rfl
@@ -101,18 +101,18 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 sections over every chart of the small étale site of `X`: the charts of the members cover that
 chart, and the target is a sheaf. -/
 theorem val_app_eq_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ ψ : M ⟶ N)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ ψ : M ⟶ N)
     (h : ∀ i, (modulePullback B S hS (f i)).map φ = (modulePullback B S hS (f i)).map ψ)
-    (W : SmallEtale B S hS X.1) :
+    (W : SmallEtale B S hS X.obj) :
     φ.val.app (.op W) = ψ.val.app (.op W) := by
-  have hsec : ∀ (i : I) (V : SmallEtale B S hS (Yi i).1),
+  have hsec : ∀ (i : I) (V : SmallEtale B S hS (Yi i).obj),
       φ.val.app (.op ((smallEtalePostcomp B S hS (f i) (hcov.etale i)).obj V)) =
         ψ.val.app (.op ((smallEtalePostcomp B S hS (f i) (hcov.etale i)).obj V)) := by
     intro i V
     exact congrArg (fun a => a.val.app (.op V))
       (etaleModulePullback_map_eq_of_modulePullback B S hS (f i) (hcov.etale i) φ ψ (h i))
-  have hN : Presieve.IsSheaf (SmallEtale.topology B S hS X.1)
+  have hN : Presieve.IsSheaf (SmallEtale.topology B S hS X.obj)
       (N.val.presheaf ⋙ CategoryTheory.forget AddCommGrpCat) :=
     (isSheaf_iff_isSheaf_of_type _ _).mp (Presheaf.isSheaf_comp_of_isSheaf _ _ _ N.isSheaf)
   obtain ⟨V, q, hcover⟩ := exists_refinement_of_isEtaleCovering B S hS Yi f hcov W
@@ -133,10 +133,10 @@ with the covering family taken after the equations rather than before.  No quasi
 assumed: this is the sheaf condition on the small étale site of `X`, read through the
 identification of the inverse image along an étale morphism with restriction of sections. -/
 theorem modulePullback_map_injective_of_isEtaleCovering'
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ ψ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ ψ : M ⟶ N)
     {Vi : I → AlgebraicSpaces B S hS} {fi : ∀ i, Vi i ⟶ X}
     (h : ∀ i, (modulePullback B S hS (fi i)).map φ = (modulePullback B S hS (fi i)).map ψ)
-    (hcov : IsEtaleCovering B S hS (fun i => (Vi i).1) (fun i => (fi i).hom)) :
+    (hcov : IsEtaleCovering B S hS (fun i => (Vi i).obj) (fun i => (fi i).hom)) :
     φ = ψ :=
   SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U =>
     val_app_eq_of_isEtaleCovering B S hS Vi fi hcov φ ψ h U.unop)
@@ -146,8 +146,8 @@ covering.**  No quasi-coherence is assumed: this is the sheaf condition on the s
 of `X`, read through the identification of the inverse image along an étale morphism with
 restriction of sections. -/
 theorem modulePullback_map_injective_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ ψ : M ⟶ N)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ ψ : M ⟶ N)
     (h : ∀ i, (modulePullback B S hS (f i)).map φ = (modulePullback B S hS (f i)).map ψ) :
     φ = ψ :=
   modulePullback_map_injective_of_isEtaleCovering' B S hS φ ψ h hcov
@@ -156,7 +156,7 @@ theorem modulePullback_map_injective_of_isEtaleCovering
 full faithfulness asserted by Stacks 04W6 for a Zariski covering and by Stacks 04W8 in
 general. -/
 theorem faithful_canonicalDescentFunctor_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (canonicalDescentFunctor B S hS Yi f).Faithful where
   map_injective {M N} φ ψ h := by
     refine ObjectProperty.hom_ext _ (modulePullback_map_injective_of_isEtaleCovering B S hS Yi f
@@ -170,10 +170,10 @@ theorem faithful_canonicalDescentFunctor_of_isEtaleCovering
 /-- **The canonical descent functor of a Zariski covering is faithful**, a Zariski covering
 being an étale covering by Stacks 0DF1. -/
 theorem faithful_canonicalDescentFunctor_of_isZariskiCovering
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (canonicalDescentFunctor B S hS Yi f).Faithful :=
   faithful_canonicalDescentFunctor_of_isEtaleCovering B S hS Yi f
-    (isEtaleCovering_of_isZariskiCovering B S hS X.2 (fun i => (Yi i).2) hcov)
+    (isEtaleCovering_of_isZariskiCovering B S hS X.property (fun i => (Yi i).property) hcov)
 
 end AlgebraicGeometry.Space.QuasiCoherentDescent
 

@@ -220,8 +220,8 @@ By Stacks 072W the sheaf `R^pε_*M` is the `J'`-sheafification of the presheaf `
 and a section of that presheaf over any object dies on a `J'`-covering, namely on one by members
 of `B`. No positivity of `p` is needed. -/
 theorem isZero_rightDerived_ofLE_obj (p : ℕ) (M : SheafOfModules.{m} R) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → IsZero (moduleCohomology R U p M)) :
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → IsZero (moduleCohomology R U p M)) :
     IsZero (((SheafOfModules.ofLE.{u, v, r, m} h R).rightDerived p).obj M) := by
   have hloc : ∀ (U : C) (x : ToType (((PresheafOfModules.toPresheaf.{m} (R.ofLE h).obj).obj
       (((forgetOfLE.{u, v, r, m} h R).rightDerived p).obj M)).obj (op U))),
@@ -247,8 +247,8 @@ The hypotheses are stated exactly as in
 `B` and for `F` in `A`. -/
 theorem isZero_rightDerived_ofLE_obj_of_weakSerre
     (A : ObjectProperty (SheafOfModules.{m} R)) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p → ∀ F : SheafOfModules.{m} R, A F →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p → ∀ F : SheafOfModules.{m} R, A F →
       IsZero (moduleCohomology R U p F))
     (p : ℕ) (hp : 0 < p) (F : SheafOfModules.{m} R) (hF : A F) :
     IsZero (((SheafOfModules.ofLE.{u, v, r, m} h R).rightDerived p).obj F) :=
@@ -275,8 +275,8 @@ functor `Rε_*` of `ε_*` on the unbounded derived category, the degree-`p` coho
 `Hᵖ(Rε_*(M[0]))` with the classical `R^pε_*M`. -/
 theorem isZero_homology_derivedPushforward_singleFunctor_obj (p : ℕ) (M : SheafOfModules.{m} R)
     (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → IsZero (moduleCohomology R U p M)) :
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → IsZero (moduleCohomology R U p M)) :
     IsZero ((DerivedCategory.homologyFunctor (SheafOfModules.{m} (R.ofLE h)) (p : ℤ)).obj
       (Rε.obj ((DerivedCategory.singleFunctor (SheafOfModules.{m} R) 0).obj M))) :=
   IsZero.of_iso (isZero_rightDerived_ofLE_obj.{u, v, r, m} h R p M B hB hvan)

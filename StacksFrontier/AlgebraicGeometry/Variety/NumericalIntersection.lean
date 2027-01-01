@@ -168,8 +168,8 @@ open Stacks.SheafOfModules.Invertible
 equal `RingedSpaceModuleAdjunction.modulePullback` spelling; the tag is carried there and not
 repeated here. -/
 instance isInvertible_pullbackObj {X Z : Scheme.{u}} (i : Z ⟶ X) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
-    SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
+    SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((Scheme.Modules.pullback i).obj L) :=
   Stacks.InvertiblePullback.isInvertibleModule_pullback i L
 
@@ -192,7 +192,7 @@ cohomology groups, so that no coherence hypothesis is needed to state the defini
 public noncomputable def intersectionNumber (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (_hd : topologicalKrullDim Z ≤ d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] : ℤ :=
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] : ℤ :=
   ∑ T : Finset (Fin d), (-1 : ℤ) ^ (d - T.card) *
     ∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
       (Module.finrank k (cohomologyOverField k (i ≫ f)
@@ -204,7 +204,7 @@ public noncomputable def intersectionNumber (k : Type u) [Field k] {X Z : Scheme
 public theorem intersectionNumber_eq_sum (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     intersectionNumber k f i d hd L =
       ∑ T : Finset (Fin d), (-1 : ℤ) ^ (d - T.card) *
         ∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
@@ -221,7 +221,7 @@ hypothesis is needed. -/
 public theorem isCoherent_twistedSheafUnitPullback (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     {d : ℕ} (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] (n : Fin d → ℤ) :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] (n : Fin d → ℤ) :
     (twistedSheaf (SheafOfModules.unit Z.ringCatSheaf)
       (fun j => (Scheme.Modules.pullback i).obj (L j)) n).IsCoherent :=
   have : (SheafOfModules.unit Z.ringCatSheaf).IsCoherent :=
@@ -236,7 +236,7 @@ is unconditional. -/
 public theorem intersectionNumber_eq_sum_eulerCharacteristic (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     intersectionNumber k f i d hd L =
       ∑ T : Finset (Fin d), (-1 : ℤ) ^ (d - T.card) *
         @eulerCharacteristic k _ Z (i ≫ f) inferInstance
@@ -260,7 +260,7 @@ the monomial computation
 public theorem intersectionNumber_eq_coeff (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)]
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)]
     (P : MvPolynomial (Fin d) ℚ)
     (hP : ∀ n : Fin d → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
       ((@eulerCharacteristic k _ Z (i ≫ f) inferInstance
@@ -295,7 +295,7 @@ is what pins down the value of `deg_𝓛(Z)` for a subscheme of dimension zero. 
 public theorem intersectionNumber_zero (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hd : topologicalKrullDim Z ≤ (0 : ℕ)) (L : Fin 0 → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     intersectionNumber k f i 0 hd L =
       @eulerCharacteristic k _ Z (i ≫ f) inferInstance (SheafOfModules.unit Z.ringCatSheaf)
         (Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k (i ≫ f)) := by
@@ -311,14 +311,14 @@ dimension at most `d`. -/
 public noncomputable def selfIntersectionNumber (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] : ℤ :=
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] : ℤ :=
   intersectionNumber k f i d hd fun _ => L
 
 /-- The self-intersection number is the intersection number of the constant family. -/
 public theorem selfIntersectionNumber_eq_intersectionNumber (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ d) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     selfIntersectionNumber k f i d hd L = intersectionNumber k f i d hd (fun _ => L) := rfl
 
 /-! ### The degree of a closed subscheme with respect to an ample module -/
@@ -338,7 +338,7 @@ implementation notes.  Ampleness is not used in the body: the source requires it
 public noncomputable def degreeWithRespectTo (k : Type u) [Field k] {X Z : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z = d) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (_hample : Scheme.Modules.IsAmple X L) : ℤ :=
   selfIntersectionNumber k f i d hd.le L
 
@@ -346,7 +346,7 @@ public noncomputable def degreeWithRespectTo (k : Type u) [Field k] {X Z : Schem
 public theorem degreeWithRespectTo_eq_selfIntersectionNumber (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z = d) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hample : Scheme.Modules.IsAmple X L) :
     degreeWithRespectTo k f i d hd L hample = selfIntersectionNumber k f i d hd.le L := rfl
 
@@ -369,17 +369,17 @@ it is in fact true for every `Z`. -/
 public theorem intersectionNumber_one_eq_invertibleCurveDegree (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hdim : topologicalKrullDim Z ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     intersectionNumber k f i 1 hdim (fun _ => L) =
       invertibleCurveDegree k (i ≫ f) hdim ((Scheme.Modules.pullback i).obj L) := by
   classical
   have e₁ : twistedSheaf (SheafOfModules.unit Z.ringCatSheaf)
       (fun _ : Fin 1 => (Scheme.Modules.pullback i).obj L) (fun _ => (1 : ℤ)) ≅
         (Scheme.Modules.pullback i).obj L :=
-    tensorProductIso Z.presheaf Z.ringCatSheaf.2 (Iso.refl _)
-        (tensorPowerOneIso Z.presheaf Z.ringCatSheaf.2
+    tensorProductIso Z.presheaf Z.ringCatSheaf.property (Iso.refl _)
+        (tensorPowerOneIso Z.presheaf Z.ringCatSheaf.property
           ((Scheme.Modules.pullback i).obj L)) ≪≫
-      tensorProductLeftUnitor Z.presheaf Z.ringCatSheaf.2
+      tensorProductLeftUnitor Z.presheaf Z.ringCatSheaf.property
         ((Scheme.Modules.pullback i).obj L)
   have key : ∀ M N : Z.Modules, (M ≅ N) →
       (∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
@@ -425,7 +425,7 @@ source's `≤ 1`. -/
 public theorem degreeWithRespectTo_eq_invertibleCurveDegree (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (hd : topologicalKrullDim Z = 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hample : Scheme.Modules.IsAmple X L) :
     degreeWithRespectTo k f i 1 hd L hample =
       invertibleCurveDegree k (i ≫ f) hd.le ((Scheme.Modules.pullback i).obj L) :=

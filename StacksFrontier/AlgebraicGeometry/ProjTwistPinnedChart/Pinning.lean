@@ -227,21 +227,21 @@ theorem resT_pullbackDegreeSection_eq_app_smul (f : A →+* Γ(Y, ⊤))
     (h1 : f (r : A) = 1) {g : Y ⟶ AlgebraicGeometry.Proj 𝒜}
     (hgeq : g = AlgebraicGeometry.Proj.fromOfGlobalSections 𝒜 f hf)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) = ⊤) (V : Y.Opens) :
-    resT V (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) a)
+    resT V (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) a)
       = resTop V (f (a : A)) •
-        resT V (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r) := by
+        resT V (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r) := by
   have hbo : Y.basicOpen (f (r : A)) = ⊤ := by
     rw [h1]; exact Y.basicOpen_of_isUnit isUnit_one
   have hVb : V ≤ Y.basicOpen (f (r : A)) := le_top.trans hbo.ge
-  have hV : V ≤ toProj 𝒜 (chartFactor 𝒜 r.2 g hg) ⁻¹ᵁ
+  have hV : V ≤ toProj 𝒜 (chartFactor 𝒜 r.property g hg) ⁻¹ᵁ
       AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) := by
     rw [toProj_chartFactor]; exact le_top.trans hg.ge
-  refine (resTop_pullbackDegreeSection_eq_smul 𝒜 (chartFactor 𝒜 r.2 g hg) a r hV).trans ?_
+  refine (resTop_pullbackDegreeSection_eq_smul 𝒜 (chartFactor 𝒜 r.property g hg) a r hV).trans ?_
   refine congrArg
-    (fun z => z • resT V (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r)) ?_
-  refine (appLE_awayToSection_fromOfGlobalSections 𝒜 f hf h0d r.2
-    ((toProj_chartFactor 𝒜 r.2 g hg).trans hgeq) hV hVb _).trans ?_
-  rw [projAwayHom_mk_of_app_eq_one 𝒜 f r.2 h1 1 (a : A) (by simp),
+    (fun z => z • resT V (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r)) ?_
+  refine (appLE_awayToSection_fromOfGlobalSections 𝒜 f hf h0d r.property
+    ((toProj_chartFactor 𝒜 r.property g hg).trans hgeq) hV hVb _).trans ?_
+  rw [projAwayHom_mk_of_app_eq_one 𝒜 f r.property h1 1 (a : A) (by simp),
     resTop_resTop hVb]
 
 end Stacks.AlgebraicGeometry.ProjTwistPinnedChart

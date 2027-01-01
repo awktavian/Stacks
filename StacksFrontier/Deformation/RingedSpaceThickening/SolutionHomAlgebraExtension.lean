@@ -249,7 +249,7 @@ into `𝒪_{X'}` and restricted along the round trip of opens, lies in the ideal
 theorem incl_mem_kernelIdeal (Q : DeformationSolution t ht f G c) {U : (Opens X.carrier)ᵒᵖ}
     (g : ((modulePushforward Q.i).obj G).val.obj ((Opens.map Q.baseIso.inv).op.obj U)) :
     Q.incl g ∈ kernelIdeal Q.thickenedSheafReduction.hom U := by
-  show (Q.thickenedReduction.app U).hom (Q.incl g) = 0
+  change (Q.thickenedReduction.app U).hom (Q.incl g) = 0
   rw [thickenedReduction_app]
   exact (congrArg _ (Q.reduction_incl g)).trans (map_zero _)
 
@@ -260,7 +260,7 @@ theorem θ_incl
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ)
       (y : ↥(kernelIdeal Q₁.toAlgebraExtension.reduction.hom V)),
       Q₂.toAlgebraExtension.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap
-        Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.2⟩ =
+        Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.property⟩ =
         Q₁.toAlgebraExtension.ideal.app V y)
     (V : (Opens X.carrier)ᵒᵖ)
     (g : ((modulePushforward Q₁.i).obj G).val.obj ((Opens.map Q₁.baseIso.inv).op.obj V))
@@ -282,7 +282,7 @@ theorem θ_incl
 variable (hred : θ ≫ Q₂.toAlgebraExtension.reduction = Q₁.toAlgebraExtension.reduction)
   (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal Q₁.toAlgebraExtension.reduction.hom V)),
       Q₂.toAlgebraExtension.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap
-        Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.2⟩ =
+        Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.property⟩ =
         Q₁.toAlgebraExtension.ideal.app V y)
 
 /-- The left-hand side of the ideal condition, on a section. -/
@@ -373,7 +373,7 @@ def spaceMap : Q₂.toAlgebraExtension.space ⟶ Q₁.toAlgebraExtension.space :
 theorem spaceMap_base : e.spaceMap.hom.base = 𝟙 X.carrier := by
   have h : Q₂.baseIso.hom ≫ e.hom.hom.base = Q₁.baseIso.hom :=
     congrArg (fun k : X ⟶ Q₁.X' => k.hom.base) e.thickening_comm
-  show Q₂.baseIso.hom ≫ e.hom.hom.base ≫ Q₁.baseIso.inv = 𝟙 X.carrier
+  change Q₂.baseIso.hom ≫ e.hom.hom.base ≫ Q₁.baseIso.inv = 𝟙 X.carrier
   rw [← Category.assoc, h, Iso.hom_inv_id]
 
 /-- The morphism of spaces of extensions is a morphism under `X`. -/
@@ -470,10 +470,10 @@ theorem extensionHom_ideal (V : (Opens X.carrier)ᵒᵖ)
     (y : ↥(kernelIdeal Q₁.toAlgebraExtension.reduction.hom V)) :
     Q₂.toAlgebraExtension.ideal.app V ⟨e.extensionHom.hom.app V y, kernelIdeal_le_comap
         Q₁.toAlgebraExtension.reduction.hom _ e.extensionHom.hom
-        (hom_of_comp_eq e.extensionHom_comp_reduction) V y.2⟩ =
+        (hom_of_comp_eq e.extensionHom_comp_reduction) V y.property⟩ =
       Q₁.toAlgebraExtension.ideal.app V y := by
   set g := Q₁.kernelSection y
-  have hy : (e.extensionHom.hom.app V).hom y.1 = Q₂.incl
+  have hy : (e.extensionHom.hom.app V).hom y.val = Q₂.incl
       (((modulePushforward Q₂.i).obj G).val.map ((Opens.map Q₂.baseIso.inv).op.map
         (eqToHom (congrArg op (e.spaceMap_opens V.unop))))
         (((modulePushforward Q₂.i).obj G).val.map (eqToHom (congrArg op
@@ -483,7 +483,7 @@ theorem extensionHom_ideal (V : (Opens X.carrier)ᵒᵖ)
             op ((Opens.map Q₁.i.hom.base).obj ((Opens.map Q₁.baseIso.inv).obj V.unop)) ⟶
               op ((Opens.map Q₂.i.hom.base).obj ((Opens.map e.hom.hom.base).obj
                 ((Opens.map Q₁.baseIso.inv).obj V.unop)))) g))) := by
-    refine (e.extensionHom_app_apply V y.1).trans ?_
+    refine (e.extensionHom_app_apply V y.val).trans ?_
     refine (congrArg (fun z => (Q₂.thickenedPresheaf.map
       (eqToHom (congrArg op (e.spaceMap_opens V.unop)))).hom ((Q₂.X'.presheaf.map _).hom
         ((e.hom.hom.c.app (op ((Opens.map Q₁.baseIso.inv).obj V.unop))).hom z)))
@@ -503,7 +503,7 @@ theorem exists_extensionHom :
       (hred : θ ≫ Q₂.toAlgebraExtension.reduction = Q₁.toAlgebraExtension.reduction),
       ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal Q₁.toAlgebraExtension.reduction.hom V)),
         Q₂.toAlgebraExtension.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap
-          Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.2⟩ =
+          Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.property⟩ =
           Q₁.toAlgebraExtension.ideal.app V y :=
   ⟨e.extensionHom, e.base_comp_extensionHom, e.extensionHom_comp_reduction, e.extensionHom_ideal⟩
 
@@ -528,7 +528,7 @@ theorem nonempty_solutionHom_iff (Q₁ Q₂ : DeformationSolution t ht f G c) :
         (hred : θ ≫ Q₂.toAlgebraExtension.reduction = Q₁.toAlgebraExtension.reduction),
         ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal Q₁.toAlgebraExtension.reduction.hom V)),
           Q₂.toAlgebraExtension.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap
-            Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.2⟩ =
+            Q₁.toAlgebraExtension.reduction.hom _ θ.hom (hom_of_comp_eq hred) V y.property⟩ =
             Q₁.toAlgebraExtension.ideal.app V y :=
   ⟨fun ⟨e⟩ => SolutionHom.exists_extensionHom e, fun ⟨θ, hbase, hred, hideal⟩ =>
     ⟨solutionHomOfExtensionHom θ hred hideal hbase⟩⟩

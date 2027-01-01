@@ -92,18 +92,18 @@ theorem isRepresentable_pointAutomorphismSpace (𝒳 : AlgebraicStacks.{u, w} B 
   let U := x.base
   let y : 𝒳.val.val.p.Fiber U := Functor.Fiber.mk x.over
   let F := isomSpace B S hS 𝒳.val U y y
-  have hF : IsAlgebraicSpace B U.left.1 U.left.2 F :=
+  have hF : IsAlgebraicSpace B U.left.obj U.left.property F :=
     isAlgebraicSpace_isomSpace B S hS 𝒳.val 𝒳.property U y y
-  have hlft : Space.IsLocallyOfFiniteType B U.left.1 U.left.2
-      ((Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from F) :=
-    Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.1 U.left.2 terminalIsTerminal
-      (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2) _ _
+  have hlft : Space.IsLocallyOfFiniteType B U.left.obj U.left.property
+      ((Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from F) :=
+    Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.obj U.left.property terminalIsTerminal
+      (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property) _ _
       (isLocallyOfFiniteType_isomPresheaf B S hS 𝒳.val 𝒳.property U y y)
-  have hqs (h : Space.IsQuasiSeparatedOver B U.left.1 U.left.2 F) :
-      Space.IsDecentSpace B U.left.1 U.left.2 F :=
+  have hqs (h : Space.IsQuasiSeparatedOver B U.left.obj U.left.property F) :
+      Space.IsDecentSpace B U.left.obj U.left.property F :=
     Space.isDecentSpace_of_isZariskiLocallyQuasiSeparatedOver B _ _ B.contains_terminal F hF
       (Space.isZariskiLocallyQuasiSeparatedOver_of_isQuasiSeparatedOver B _ _ hF h)
-  have hdec : Space.IsDecentSpace B U.left.1 U.left.2 F := by
+  have hdec : Space.IsDecentSpace B U.left.obj U.left.property F := by
     rcases h with h | h | h | h | h | h
     · exact hqs (isQuasiSeparatedOver_isomSpace_of_diagonal B S hS 𝒳 U y h)
     · exact Space.isDecentSpace_of_isLocallySeparatedOver B _ _ hF

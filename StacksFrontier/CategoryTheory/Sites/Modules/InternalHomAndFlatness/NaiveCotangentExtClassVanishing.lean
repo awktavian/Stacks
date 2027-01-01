@@ -85,8 +85,12 @@ theorem mkHomToSingle_comp_shiftIso_inv (f : X₀ ⟶ G)
         (singleObjXSelf (ComplexShape.up ℤ) 0 G).inv ≫
         (CochainComplex.shiftFunctorObjXIso ((single C (ComplexShape.up ℤ) 0).obj G)
           1 (-1) 0 (by omega)).inv := by
-      simp [CochainComplex.singleFunctors, singleObjXSelf, singleObjXIsoOfEq,
-        CochainComplex.shiftFunctorObjXIso]
+      simp only [Int.reduceNeg, CochainComplex.singleFunctors, Functor.comp_obj,
+        CochainComplex.shiftFunctor_obj_X', Int.reduceAdd, NatIso.ofComponents_inv_app, comp_f,
+        mkHomToSingle_f, singleObjXSelf, singleObjXIsoOfEq, eqToIso_refl, Iso.refl_inv,
+        Category.assoc, Hom.isoOfComponents_inv_f, CochainComplex.shiftFunctor_obj_X,
+        CochainComplex.shiftFunctorObjXIso, XIsoOfEq_rfl, Category.comp_id, Iso.cancel_iso_hom_left]
+      exact congrArg (f ≫ ·) (Category.id_comp _)
     exact h5.trans ((neg_neg _).symm.trans (congrArg Neg.neg h4.symm))
   · exact (show IsZero (((single C (ComplexShape.up ℤ) 0).obj G).X (n + 1)) from
       isZero_single_obj_X _ _ _ _ (by omega)).eq_of_tgt _ _

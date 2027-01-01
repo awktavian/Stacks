@@ -136,7 +136,7 @@ theorem isFlat_of_representedChart
     (hW : IsAlgebraicSpace B S hS W) (h : V ⟶ W)
     (u : algebraicSpaceStack.{u, w} B S hS T hT ⟶ algebraicSpaceStack.{u, w} B S hS V hV)
     (v : algebraicSpaceStack.{u, w} B S hS T hT ⟶ algebraicSpaceStack.{u, w} B S hS W hW)
-    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
         algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≅ v)
     (husurj : IsSurjective B S hS u)
     (huflat : AlgebraicStacks.IsFlat B S hS u)
@@ -173,7 +173,7 @@ theorem isFlat_of_representedChart
       (𝒰 := (algebraicSpaceStack.{u, w} B S hS T hT).val) (T := T) (V := V) (W := W)
       (StacksRepresentableCFG.EquivalenceOver.refl _) u.hom v.hom h
       (Bicategory.InducedBicategory.isoHom
-        (f := u ≫ Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1) (g := v) hcomm)
+        (f := u ≫ Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val) (g := v) hcomm)
   have hpq : Space.IsFlat B S hS (p ≫ h) := by rw [hmap]; exact hqFlatSp
   exact hdescent hT hV p h hpSurjSp hpFlatSp hpq
 
@@ -194,7 +194,7 @@ theorem isFlat_of_chart
     {𝒰 : AlgebraicStacks.{u, w} B S hS}
     (u : 𝒰 ⟶ algebraicSpaceStack.{u, w} B S hS V hV)
     (v : 𝒰 ⟶ algebraicSpaceStack.{u, w} B S hS W hW)
-    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+    (hcomm : u ≫ (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
         algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≅ v)
     (husurj : IsSurjective B S hS u)
     (huflat : AlgebraicStacks.IsFlat B S hS u)
@@ -274,7 +274,7 @@ theorem isFlat_of_comp_of_isSurjective_of_isFlat
     Stack.isTwoFibreProduct_twoFibreProductSquareAlgebraicStacks B S hS kSt E.fst
   let hSt : Stack.algebraicSpaceStack.{u, w} B S hS V hV ⟶
       Stack.algebraicSpaceStack.{u, w} B S hS W hW :=
-    Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).1
+    Bicategory.InducedBicategory.mkHom (Stack.associatedMap B S hS h).val
   have hKst : hSt ≅ kSt ≫ D.fst :=
     Bicategory.InducedBicategory.isoMk (f := hSt) (g := kSt ≫ D.fst) k₀.isoFst
   refine Stack.isFlat_of_chart B S hS hdescent hV hW h R.fst

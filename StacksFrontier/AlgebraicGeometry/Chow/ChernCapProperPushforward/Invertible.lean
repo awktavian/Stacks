@@ -149,7 +149,7 @@ theorem rationallyEquivalent_properPushforward_firstChernComponentCycleRule (x :
     integralComponentMap_comp_base C sX sY p hp x
   set N : W'.subscheme.Modules := (Scheme.Modules.pullback W'.subschemeι).obj L with hNdef
   have hNinv : AlgebraicGeometry.SheafOfModules.IsInvertible W'.subscheme.presheaf
-      W'.subscheme.ringCatSheaf.2 N := isInvertible_presheaf_modulePullback L _
+      W'.subscheme.ringCatSheaf.property N := isInvertible_presheaf_modulePullback L _
   have hNinv' : AlgebraicGeometry.SheafOfModules.IsInvertible W'.subscheme.sheaf.obj
       W'.subscheme.ringCatSheaf.property N := hNinv
   set σ := (exists_ne_zero_genericStalk
@@ -158,10 +158,10 @@ theorem rationallyEquivalent_properPushforward_firstChernComponentCycleRule (x :
     (isTrivializedNear_of_isInvertible N (genericPoint W'.subscheme))).choose_spec
   set τ := genericStalkPullback r N σ with hτdef
   have hRinv : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.presheaf
-      W.subscheme.ringCatSheaf.2 ((Scheme.Modules.pullback r).obj N) :=
+      W.subscheme.ringCatSheaf.property ((Scheme.Modules.pullback r).obj N) :=
     isInvertible_presheaf_modulePullback N r
   have hMinv : AlgebraicGeometry.SheafOfModules.IsInvertible W.subscheme.presheaf
-      W.subscheme.ringCatSheaf.2
+      W.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback W.subschemeι).obj ((Scheme.Modules.pullback p).obj L)) :=
     isInvertible_presheaf_modulePullback ((Scheme.Modules.pullback p).obj L) _
   have hτ : τ ≠ 0 :=

@@ -100,7 +100,7 @@ private lemma galoisActionIso_comp_desc
         Spec.map (CommRingCat.ofHom (algebraMap E K)) := by
     rw [← Spec.map_comp, Spec.map_inj]
     ext x
-    exact hσ x.1 x.2
+    exact hσ x.val x.property
   apply pullback.hom_ext
   · simp only [Category.assoc, hp₁, galoisActionIso_fst]
   · simp only [Category.assoc, hp₂, galoisActionIso_snd_assoc, hincl]
@@ -113,18 +113,18 @@ public abbrev FExt (k K : Type u) [Field k] [Field K] [Algebra k K] :=
 public instance (k K : Type u) [Field k] [Field K] [Algebra k K] :
     IsFiltered (FExt k K) where
   cocone_objs A B := by
-    have := A.2
-    have := B.2
-    exact ⟨⟨A.1 ⊔ B.1, IntermediateField.finiteDimensional_sup A.1 B.1⟩,
-      homOfLE (show A.1 ≤ A.1 ⊔ B.1 from le_sup_left),
-      homOfLE (show B.1 ≤ A.1 ⊔ B.1 from le_sup_right), trivial⟩
+    have := A.property
+    have := B.property
+    exact ⟨⟨A.val ⊔ B.val, IntermediateField.finiteDimensional_sup A.val B.val⟩,
+      homOfLE (show A.val ≤ A.val ⊔ B.val from le_sup_left),
+      homOfLE (show B.val ≤ A.val ⊔ B.val from le_sup_right), trivial⟩
   cocone_maps _ B _ _ := ⟨B, 𝟙 B, by subsingleton⟩
   nonempty := ⟨⟨⊥, inferInstance⟩⟩
 
 /-- The diagram of finite subextensions, as commutative rings. -/
 public def fextDiagram (k K : Type u) [Field k] [Field K] [Algebra k K] :
     FExt k K ⥤ CommRingCat where
-  obj E := CommRingCat.of E.1
+  obj E := CommRingCat.of E.val
   map f := CommRingCat.ofHom (IntermediateField.inclusion (leOfHom f)).toRingHom
   map_id _ := by ext x; rfl
   map_comp _ _ := by ext x; rfl
@@ -134,7 +134,7 @@ public def fextCocone (k K : Type u) [Field k] [Field K] [Algebra k K] :
     Cocone (fextDiagram k K) where
   pt := CommRingCat.of K
   ι := {
-    app E := CommRingCat.ofHom E.1.val.toRingHom
+    app E := CommRingCat.ofHom E.val.val.toRingHom
     naturality _ _ f := by ext x; rfl
   }
 
@@ -153,11 +153,11 @@ public noncomputable def fextEvalAtStage
 /-- Evaluation at a stage is computed by any subextension containing the element. -/
 public lemma fextEvalAtStage_eq
     {k K : Type u} [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k K]
-    (s : Cocone (fextDiagram k K)) (E : FExt k K) (x : K) (hx : x ∈ E.1) :
+    (s : Cocone (fextDiagram k K)) (E : FExt k K) (x : K) (hx : x ∈ E.val) :
     fextEvalAtStage s x = (s.ι.app E).hom ⟨x, hx⟩ := by
-  have hle : (fextStage x).1 ≤ E.1 :=
+  have hle : (fextStage x).val ≤ E.val :=
     IntermediateField.adjoin_le_iff.mpr (Set.singleton_subset_iff.mpr hx)
-  exact (congrArg (fun q : CommRingCat.of (fextStage x).1 ⟶ s.pt ↦
+  exact (congrArg (fun q : CommRingCat.of (fextStage x).val ⟶ s.pt ↦
     q.hom ⟨x, IntermediateField.mem_adjoin_simple_self k x⟩) (s.ι.naturality (homOfLE hle))).symm
 
 /-- The ring homomorphism out of the whole extension induced by a cocone. -/
@@ -174,29 +174,29 @@ public noncomputable def fextDescHom
   · rw [fextEvalAtStage_eq s (fextStage 1) 1 (IntermediateField.mem_adjoin_simple_self k 1)]
     exact (s.ι.app (fextStage 1)).hom.map_one
   · intro x y
-    let : FiniteDimensional k (fextStage x).1 := (fextStage x).2
-    let : FiniteDimensional k (fextStage y).1 := (fextStage y).2
-    let E : FExt k K := ⟨(fextStage x).1 ⊔ (fextStage y).1,
-      IntermediateField.finiteDimensional_sup (fextStage x).1 (fextStage y).1⟩
-    have hx : x ∈ E.1 := (show (fextStage x).1 ≤ E.1 from le_sup_left)
+    let : FiniteDimensional k (fextStage x).val := (fextStage x).property
+    let : FiniteDimensional k (fextStage y).val := (fextStage y).property
+    let E : FExt k K := ⟨(fextStage x).val ⊔ (fextStage y).val,
+      IntermediateField.finiteDimensional_sup (fextStage x).val (fextStage y).val⟩
+    have hx : x ∈ E.val := (show (fextStage x).val ≤ E.val from le_sup_left)
       (IntermediateField.mem_adjoin_simple_self k x)
-    have hy : y ∈ E.1 := (show (fextStage y).1 ≤ E.1 from le_sup_right)
+    have hy : y ∈ E.val := (show (fextStage y).val ≤ E.val from le_sup_right)
       (IntermediateField.mem_adjoin_simple_self k y)
-    rw [fextEvalAtStage_eq s E (x * y) (E.1.mul_mem hx hy), fextEvalAtStage_eq s E x hx,
+    rw [fextEvalAtStage_eq s E (x * y) (E.val.mul_mem hx hy), fextEvalAtStage_eq s E x hx,
       fextEvalAtStage_eq s E y hy]
     exact map_mul (s.ι.app E).hom ⟨x, hx⟩ ⟨y, hy⟩
   · rw [fextEvalAtStage_eq s (fextStage 0) 0 (IntermediateField.mem_adjoin_simple_self k 0)]
     exact (s.ι.app (fextStage 0)).hom.map_zero
   · intro x y
-    let : FiniteDimensional k (fextStage x).1 := (fextStage x).2
-    let : FiniteDimensional k (fextStage y).1 := (fextStage y).2
-    let E : FExt k K := ⟨(fextStage x).1 ⊔ (fextStage y).1,
-      IntermediateField.finiteDimensional_sup (fextStage x).1 (fextStage y).1⟩
-    have hx : x ∈ E.1 := (show (fextStage x).1 ≤ E.1 from le_sup_left)
+    let : FiniteDimensional k (fextStage x).val := (fextStage x).property
+    let : FiniteDimensional k (fextStage y).val := (fextStage y).property
+    let E : FExt k K := ⟨(fextStage x).val ⊔ (fextStage y).val,
+      IntermediateField.finiteDimensional_sup (fextStage x).val (fextStage y).val⟩
+    have hx : x ∈ E.val := (show (fextStage x).val ≤ E.val from le_sup_left)
       (IntermediateField.mem_adjoin_simple_self k x)
-    have hy : y ∈ E.1 := (show (fextStage y).1 ≤ E.1 from le_sup_right)
+    have hy : y ∈ E.val := (show (fextStage y).val ≤ E.val from le_sup_right)
       (IntermediateField.mem_adjoin_simple_self k y)
-    rw [fextEvalAtStage_eq s E (x + y) (E.1.add_mem hx hy), fextEvalAtStage_eq s E x hx,
+    rw [fextEvalAtStage_eq s E (x + y) (E.val.add_mem hx hy), fextEvalAtStage_eq s E x hx,
       fextEvalAtStage_eq s E y hy]
     exact map_add (s.ι.app E).hom ⟨x, hx⟩ ⟨y, hy⟩
 
@@ -220,16 +220,16 @@ public noncomputable def fextCoconeIsColimit
     uniq := ?_ }
   · intro s E
     ext x
-    exact fextEvalAtStage_eq s E x.1 x.2
+    exact fextEvalAtStage_eq s E x.val x.property
   · intro s m hm
     ext x
-    have he := congrArg (fun q : CommRingCat.of (fextStage x).1 ⟶ s.pt ↦
+    have he := congrArg (fun q : CommRingCat.of (fextStage x).val ⟶ s.pt ↦
       q.hom ⟨x, IntermediateField.mem_adjoin_simple_self k x⟩) (hm (fextStage x))
     have he' : m.hom x = fextEvalAtStage s x := by
-      change m.hom ((fextStage x).1.val
+      change m.hom ((fextStage x).val.val
         ⟨x, IntermediateField.mem_adjoin_simple_self k x⟩) =
         (s.ι.app (fextStage x)).hom ⟨x, IntermediateField.mem_adjoin_simple_self k x⟩ at he
-      have hcoe : ((fextStage x).1.val
+      have hcoe : ((fextStage x).val.val
           ⟨x, IntermediateField.mem_adjoin_simple_self k x⟩ : K) = x := rfl
       rw [hcoe] at he
       simpa [fextEvalAtStage] using he
@@ -257,7 +257,7 @@ public noncomputable def fextSpecConeIsLimit
 public def fextOverDiagram
     {k K : Type u} [Field k] [Field K] [Algebra k K] :
     (FExt k K)ᵒᵖ ⥤ Over (Scheme.Spec.obj (op (CommRingCat.of k))) where
-  obj i := Over.mk (spectrumMap k i.unop.1)
+  obj i := Over.mk (spectrumMap k i.unop.val)
   map {i j} f := by
     refine Over.homMk (Spec.map (CommRingCat.ofHom
       (IntermediateField.inclusion (leOfHom f.unop)).toRingHom)) (by
@@ -282,18 +282,18 @@ public noncomputable def fextOverCone
     Cone (fextOverDiagram (k := k) (K := K)) where
   pt := Over.mk (spectrumMap k K)
   π.app i := by
-    change Over.mk (spectrumMap k K) ⟶ Over.mk (spectrumMap k i.unop.1)
-    refine Over.homMk (Scheme.Spec.map (CommRingCat.ofHom (algebraMap i.unop.1 K)).op) (by
-      change Scheme.Spec.map (CommRingCat.ofHom (algebraMap i.unop.1 K)).op ≫
-        Spec.map (CommRingCat.ofHom (algebraMap k i.unop.1)) =
+    change Over.mk (spectrumMap k K) ⟶ Over.mk (spectrumMap k i.unop.val)
+    refine Over.homMk (Scheme.Spec.map (CommRingCat.ofHom (algebraMap i.unop.val K)).op) (by
+      change Scheme.Spec.map (CommRingCat.ofHom (algebraMap i.unop.val K)).op ≫
+        Spec.map (CommRingCat.ofHom (algebraMap k i.unop.val)) =
         Spec.map (CommRingCat.ofHom (algebraMap k K))
       rw [Scheme.Spec_map]
       rw [← Spec.map_comp, Spec.map_inj]
-      exact congrArg CommRingCat.ofHom (IsScalarTower.algebraMap_eq k i.unop.1 K).symm)
+      exact congrArg CommRingCat.ofHom (IsScalarTower.algebraMap_eq k i.unop.val K).symm)
   π.naturality i j f := by
     ext
-    change Spec.map (CommRingCat.ofHom (algebraMap j.unop.1 K)) =
-      Spec.map (CommRingCat.ofHom (algebraMap i.unop.1 K)) ≫
+    change Spec.map (CommRingCat.ofHom (algebraMap j.unop.val K)) =
+      Spec.map (CommRingCat.ofHom (algebraMap i.unop.val K)) ≫
         Spec.map (CommRingCat.ofHom
           (IntermediateField.inclusion (leOfHom f.unop)).toRingHom)
     rw [← Spec.map_comp, Spec.map_inj]
@@ -386,7 +386,7 @@ public lemma fextPullbackTransition_isAffineHom
 /-- An isomorphism of schemes pulls quasi-compact opens back to quasi-compact opens. -/
 private lemma compact_preimage_of_schemeIso
     {A B : Scheme.{u}} (e : A ≅ B) (W : B.Opens)
-    (hW : IsCompact W.1) : IsCompact (e.hom ⁻¹ᵁ W).1 :=
+    (hW : IsCompact W.carrier) : IsCompact (e.hom ⁻¹ᵁ W).carrier :=
   e.hom.homeomorph.isCompact_preimage.mpr hW
 
 /-- The morphism of spectra induced by the algebra map of an intermediate field into the
@@ -402,10 +402,10 @@ from a quasi-compact open after a finite intermediate extension. -/
 public theorem exists_finite_subextension_descending_isCompact_open
     {k K : Type u} [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k K]
     (X : Scheme.{u}) (f : X ⟶ Spec (CommRingCat.of k))
-    (V : (pullback f (spectrumMap k K)).Opens) (hV : IsCompact V.1) :
+    (V : (pullback f (spectrumMap k K)).Opens) (hV : IsCompact V.carrier) :
     ∃ (E : IntermediateField k K) (_ : FiniteDimensional k E)
       (V' : (pullback f (spectrumMap k E)).Opens),
-      IsCompact V'.1 ∧
+      IsCompact V'.carrier ∧
         ∃ p : pullback f (spectrumMap k K) ⟶ pullback f (spectrumMap k E),
           p ≫ pullback.fst f (spectrumMap k E) = pullback.fst f (spectrumMap k K) ∧
           p ≫ pullback.snd f (spectrumMap k E) =
@@ -424,8 +424,8 @@ public theorem exists_finite_subextension_descending_isCompact_open
     (fextPullbackDiagram (k := k) (K := K) X f)
     (fextPullbackCone (k := k) (K := K) X f)
     (fextPullbackConeIsLimit (k := k) (K := K) X f) UK hUK
-  let E : IntermediateField k K := i.unop.1
-  let : FiniteDimensional k E := i.unop.2
+  let E : IntermediateField k K := i.unop.val
+  let : FiniteDimensional k E := i.unop.property
   let eE : pullback f (spectrumMap k E) ≅
       (fextPullbackDiagram (k := k) (K := K) X f).obj i :=
     pullbackSymmetry f (spectrumMap k E)
@@ -478,7 +478,7 @@ subgroup of the Galois group. -/
 public theorem exists_open_subgroup_fixing_isCompact_open
     {k K : Type u} [Field k] [Field K] [Algebra k K] [IsGalois k K]
     (X : Scheme.{u}) (f : X ⟶ Spec (CommRingCat.of k))
-    (V : (pullback f (spectrumMap k K)).Opens) (hV : IsCompact V.1) :
+    (V : (pullback f (spectrumMap k K)).Opens) (hV : IsCompact V.carrier) :
     ∃ H : Subgroup Gal(K/k), IsOpen (H : Set Gal(K/k)) ∧
       ∀ σ : Gal(K/k), σ ∈ H →
         ∃ a : pullback f (spectrumMap k K) ≅ pullback f (spectrumMap k K),

@@ -23,6 +23,13 @@ The two statements are proved for an arbitrary pair of factorizations `U ⟶ V �
 situation, the kernel would otherwise have to unfold those pullbacks while comparing the spellings
 of the charts.
 
+The sections of a pullback of modules are sealed. In
+`AlgebraicGeometry.Space.PushoutModules.chartModProj_targetMap_of_comp` the restriction along which
+the naturality of the comparison of the triple is applied is therefore named, not inferred from
+the goal: inferred, it leaves the precomposition identity
+`AlgebraicGeometry.Space.modulePullbackChartSection_precomp` to be matched against the goal by
+unfolding the pullback, some 3,200 times, without success.
+
 ## Main results
 
 * `AlgebraicGeometry.Space.PushoutModules.chartModProj_targetMap_of_comp`: the first map.
@@ -50,7 +57,7 @@ namespace AlgebraicGeometry.Space
 theorem smallBaseChange_obj_congr {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X Y : AlgebraicSpaces B S hS} {f f' : X ⟶ Y} (h : f = f')
     (hf : yoneda.relativelyRepresentable f.hom) (hf' : yoneda.relativelyRepresentable f'.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     (smallBaseChange B S hS f hf).obj V = (smallBaseChange B S hS f' hf').obj V := by
   subst h
   rfl
@@ -104,7 +111,7 @@ of `V'`, read on the chart `W ×_{V'} U`. -/
 theorem chartModProj_targetMap_of_comp (ht : yoneda.relativelyRepresentable t.hom)
     (hv : yoneda.relativelyRepresentable v.hom) (htv : yoneda.relativelyRepresentable (t ≫ v).hom)
     (T : TripleGluing.Triple (modulePullback B S hS t) (modulePullback B S hS a))
-    (W : SmallEtale B S hS V'.1)
+    (W : SmallEtale B S hS V'.obj)
     (x : ((modulePushforward B S hS v).obj T.target).val.obj (op W)) :
     chartModProj B S hS (t ≫ v) htv ((modulePullback B S hS a).obj T.ambient) W
         ((TripleGluing.targetMap (qV := modulePushforward B S hS v)
@@ -138,12 +145,14 @@ theorem chartModProj_targetMap_of_comp (ht : yoneda.relativelyRepresentable t.ho
     (chartBaseChangeCompComparison B S hS t v ht hv htv W)
     (chartModProj B S hS v hv T.target W x)
   rw [targetMap_val_app, h1, h2]
-  exact (PresheafOfModules.naturality_apply T.comparison.hom.val _ _).symm.trans
-    (congrArg _ h3.symm)
+  refine (PresheafOfModules.naturality_apply T.comparison.hom.val
+    (chartBaseChangeCompComparison B S hS t v ht hv htv W).op _).symm.trans ?_
+  exact congrArg (T.comparison.hom.val.app _) h3.symm
 
 /-- Restriction of a module along the identity of a chart, spelled in the small étale category. -/
-theorem modules_map_id_op_apply {Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.1 Z.2)
-    (V : SmallEtale B S hS Z.1) (s : N.val.obj (op V)) : N.val.map (𝟙 V).op s = s :=
+theorem modules_map_id_op_apply {Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.obj
+    Z.property)
+    (V : SmallEtale B S hS Z.obj) (s : N.val.obj (op V)) : N.val.map (𝟙 V).op s = s :=
   presheafOfModules_map_id_apply N.val _ s
 
 /-- The chart projection of the comparison of direct images along `U ⟶ U' ⟶ V'`, transported
@@ -151,7 +160,7 @@ along the reflexive equality. -/
 theorem chartModProj_compTransport_self (ha : yoneda.relativelyRepresentable a.hom)
     (hu' : yoneda.relativelyRepresentable u'.hom)
     (hau : yoneda.relativelyRepresentable (a ≫ u').hom)
-    (N : Modules.{u, u} B S hS U.1 U.2) (W : SmallEtale B S hS V'.1)
+    (N : Modules.{u, u} B S hS U.obj U.property) (W : SmallEtale B S hS V'.obj)
     (z : ((modulePushforward B S hS a ⋙ modulePushforward B S hS u').obj N).val.obj (op W)) :
     chartModProj B S hS (a ≫ u') hau N W (((compTransport a u' (a ≫ u') rfl).app N).val.app _ z) =
       N.val.map (chartBaseChangeCompComparison B S hS a u' ha hu' hau W).op
@@ -165,7 +174,7 @@ theorem chartModProj_compTransport (ha : yoneda.relativelyRepresentable a.hom)
     (hu' : yoneda.relativelyRepresentable u'.hom)
     (hau : yoneda.relativelyRepresentable (a ≫ u').hom) {k : U ⟶ V'} (h : a ≫ u' = k)
     (hk : yoneda.relativelyRepresentable k.hom)
-    (N : Modules.{u, u} B S hS U.1 U.2) (W : SmallEtale B S hS V'.1)
+    (N : Modules.{u, u} B S hS U.obj U.property) (W : SmallEtale B S hS V'.obj)
     (z : ((modulePushforward B S hS a ⋙ modulePushforward B S hS u').obj N).val.obj (op W)) :
     chartModProj B S hS k hk N W (((compTransport a u' k h).app N).val.app _ z) =
       N.val.map (eqToHom (smallBaseChange_obj_congr h.symm hk hau W)).op
@@ -189,7 +198,7 @@ theorem chartModProj_ambientMap_of_comp
     (hau : yoneda.relativelyRepresentable (a ≫ u').hom) {k : U ⟶ V'} (h : a ≫ u' = k)
     (hk : yoneda.relativelyRepresentable k.hom)
     (T : TripleGluing.Triple (modulePullback B S hS t) (modulePullback B S hS a))
-    (W : SmallEtale B S hS V'.1)
+    (W : SmallEtale B S hS V'.obj)
     (y : ((modulePushforward B S hS u').obj T.ambient).val.obj (op W)) :
     chartModProj B S hS k hk ((modulePullback B S hS a).obj T.ambient) W
         ((TripleGluing.ambientMap (aC := modulePullbackAdjunction B S hS a)
@@ -236,13 +245,15 @@ theorem rep_targetRestriction : yoneda.relativelyRepresentable (targetRestrictio
 theorem rep_ambientRestriction : yoneda.relativelyRepresentable (ambientRestriction i f g).hom :=
   relativelyRepresentable_of_isAffineHom B S hS _ (isAffineHom_ambientRestriction i f g hi hf)
 
+omit hi in
 /-- The morphism `U ⟶ V` is representable. -/
 theorem rep_commonToTarget : yoneda.relativelyRepresentable (commonToTarget i f g).hom :=
-  relativelyRepresentable_of_isAffineHom B S hS _ (isAffineHom_commonToTarget i f g hi hf)
+  relativelyRepresentable_of_isAffineHom B S hS _ (isAffineHom_commonToTarget i f g hf)
 
+omit hf in
 /-- The morphism `U ⟶ U'` is representable. -/
 theorem rep_commonToAmbient : yoneda.relativelyRepresentable (commonToAmbient i f g).hom :=
-  relativelyRepresentable_of_isAffineHom B S hS _ (isAffineHom_commonToAmbient i f g hi hf)
+  relativelyRepresentable_of_isAffineHom B S hS _ (isAffineHom_commonToAmbient i f g hi)
 
 /-- The composite `U ⟶ V ⟶ V'` is representable. -/
 theorem rep_commonTargetComp :
@@ -261,15 +272,15 @@ theorem rep_commonAmbientComp :
 /-! ### The three base changes of a chart of `V'` -/
 
 /-- The chart `W_V = W ×_{V'} V` of `V`. -/
-abbrev targetChart (W : SmallEtale B S hS V'.1) : SmallEtale B S hS (targetSpace i f g).1 :=
+abbrev targetChart (W : SmallEtale B S hS V'.obj) : SmallEtale B S hS (targetSpace i f g).obj :=
   (smallBaseChange B S hS (targetRestriction i f g) (rep_targetRestriction i f g hi hf)).obj W
 
 /-- The chart `W_{U'} = W ×_{V'} U'` of `U'`. -/
-abbrev ambientChart (W : SmallEtale B S hS V'.1) : SmallEtale B S hS (ambientSpace i f g).1 :=
+abbrev ambientChart (W : SmallEtale B S hS V'.obj) : SmallEtale B S hS (ambientSpace i f g).obj :=
   (smallBaseChange B S hS (ambientRestriction i f g) (rep_ambientRestriction i f g hi hf)).obj W
 
 /-- The chart `W_U = W ×_{V'} U` of `U`, as the base change along `U ⟶ V ⟶ V'`. -/
-abbrev commonChart (W : SmallEtale B S hS V'.1) : SmallEtale B S hS (commonSpace i f g).1 :=
+abbrev commonChart (W : SmallEtale B S hS V'.obj) : SmallEtale B S hS (commonSpace i f g).obj :=
   (smallBaseChange B S hS (commonToTarget i f g ≫ targetRestriction i f g)
     (rep_commonTargetComp i f g hi hf)).obj W
 

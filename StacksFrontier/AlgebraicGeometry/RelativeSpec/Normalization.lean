@@ -97,25 +97,25 @@ instance isIntegralHom_toBase [UniversallyClosed f] [QuasiSeparated f] :
 of [Stacks, Tag 01LV] is inverse to it there. -/
 theorem isIso_toRelativeSpec_app [QuasiCompact f] [QuasiSeparated f] (U : S.affineOpens) :
     IsIso ((toRelativeSpec f).app
-      ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.1)) := by
+      ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.val)) := by
   have _ := isIso_universalAlgebraMap_app (pushforwardSituation f) U
   have hpre : toRelativeSpec f ⁻¹ᵁ
-      ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.1) = f ⁻¹ᵁ U.1 := by
+      ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.val) = f ⁻¹ᵁ U.val := by
     rw [← Scheme.Hom.comp_preimage, toRelativeSpec_toBase]
-  have hkey : (universalAlgebraMap (pushforwardSituation f)).right.app (op U.1) ≫
+  have hkey : (universalAlgebraMap (pushforwardSituation f)).right.app (op U.val) ≫
       (toRelativeSpec f).appLE
-        ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1) hpre.ge =
-      𝟙 Γ(X, f ⁻¹ᵁ U.1) := pairToHom_appLE (pushforwardPair f) U hpre.ge
-  have h2 : IsIso ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.1) ≫
+        ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val) hpre.ge =
+      𝟙 Γ(X, f ⁻¹ᵁ U.val) := pairToHom_appLE (pushforwardPair f) U hpre.ge
+  have h2 : IsIso ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.val) ≫
       (toRelativeSpec f).appLE
-        ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1) hpre.ge) := by
+        ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val) hpre.ge) := by
     rw [hkey]
     exact IsIso.id _
   have h3 : IsIso ((toRelativeSpec f).appLE
-      ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.1) (f ⁻¹ᵁ U.1) hpre.ge) :=
+      ((gluedSpectrum (pushforwardSituation f)).toBase ⁻¹ᵁ U.val) (f ⁻¹ᵁ U.val) hpre.ge) :=
     IsIso.of_isIso_comp_left
-      ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.1)) _
-  have hh : IsIso (homOfLE hpre.ge : f ⁻¹ᵁ U.1 ⟶ _) :=
+      ((universalAlgebraMap (pushforwardSituation f)).right.app (op U.val)) _
+  have hh : IsIso (homOfLE hpre.ge : f ⁻¹ᵁ U.val ⟶ _) :=
     CategoryTheory.homOfLE_isIso_of_eq _ hpre.symm
   change IsIso ((toRelativeSpec f).app _ ≫ X.presheaf.map (homOfLE hpre.ge).op) at h3
   exact (isIso_comp_right_iff _ _).mp h3

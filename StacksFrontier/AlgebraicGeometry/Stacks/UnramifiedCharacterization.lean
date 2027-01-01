@@ -118,7 +118,7 @@ theorem isRelativelyEtale_preHom_diagramCone_trivialBaseChange
     {𝒜 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
     {U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (g : 𝒜 ⟶ fibredCategory B S hS V)
     (cc : fibredCategory B S hS U ⟶ 𝒜) (hcc : IsRelativelyEtale B S hS cc)
-    (h : U ⟶ V) (e : (associatedMap B S hS h).1 ≅ cc ≫ g)
+    (h : U ⟶ V) (e : (associatedMap B S hS h).val ≅ cc ≫ g)
     (Q : Bicategory.TwoCommSq (𝟙 (fibredCategory B S hS V)) g)
     (hQ : Bicategory.IsTwoFibreProduct Q)
     (k : Bicategory.TwoCommSq.PreHom
@@ -140,7 +140,7 @@ private theorem nonempty_iso_associatedMap_representingMap
     (g : fibredCategory B S hS T ⟶ fibredCategory B S hS W) :
     Nonempty ((associatedMap B S hS (representingMap B S hS (fibredCategory B S hS T)
       (fibredCategory B S hS W) T W (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) g)).1 ≅ g) := by
+      (StacksRepresentableCFG.EquivalenceOver.refl _) g)).val ≅ g) := by
   obtain ⟨α, hα, -⟩ := existsUnique_twoIso_of_representingMap_eq B S hS
     (fibredCategory B S hS T) (fibredCategory B S hS W) T W
     (StacksRepresentableCFG.EquivalenceOver.refl _)
@@ -245,7 +245,7 @@ theorem isUnramifiedOnEveryEtaleDiagram_of_isUnramified_baseChange
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom).swap :=
     Quotient.out (hJfFP.from _)
   have hccet : IsRelativelyEtale B S hS kk.hom := hk _ hJfFP kk
-  have e : (associatedMap B S hS h).1 ≅
+  have e : (associatedMap B S hS h).val ≅
       kk.hom ≫ (twoFibreProductSquareAlgebraicStacks B S hS f b).snd.hom := kk.isoFst
   exact (hbc V hV b).2 U V hU hV
     (Bicategory.InducedBicategory.mkHom (kk.hom ≫

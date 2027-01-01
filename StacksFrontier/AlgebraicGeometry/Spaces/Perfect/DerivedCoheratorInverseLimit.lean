@@ -73,14 +73,16 @@ at the standard model, the one at which Stacks 0CSS is.
 * [Stacks Project, Tag 07KY](https://stacks.math.columbia.edu/tag/07KY)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isTriangulated_derivedCategoryB_isQuasicoherentOnSite
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe w w' u
 
@@ -90,7 +92,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section AnyModel
 
-variable (X : AlgebraicSpaces B S hS) [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+variable (X : AlgebraicSpaces B S hS) [HasDerivedCategory.{w}
+    (Modules.{u, u} B S hS X.obj X.property)]
 
 /-- **Stacks 0CST, the coherator commutes with derived limits.**  Let `X` be an algebraic space
 over `S`, `DQ` a right adjoint of the inclusion `ι : D_QCoh(𝒪_X) ⥤ D(𝒪_X)` and `F` an inverse
@@ -105,26 +108,26 @@ the source is the system of quasi-coherent sheaves `(𝓕ₙ)`, placed in degree
 of the inclusion D_QCoh(O_X) -> D(O_X), at every model of D(O_X), and every inverse system in \
 D_QCoh(O_X); DQ_X exists on a qcqs X by 0CR4"]
 theorem isDerivedLimit_coherator_obj
-    (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).FullSubcategory)
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).FullSubcategory)
     (adj : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⊣ DQ)
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⊣ DQ)
     (F : ℕᵒᵖ ⥤ (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).FullSubcategory)
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).FullSubcategory)
     [HasProduct fun n : ℕ ↦ (F ⋙ (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι).obj (op n)]
-    (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι).obj (op n)]
+    (L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hL : IsDerivedLimit (F ⋙ (DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι) L) :
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι) L) :
     ∃ h : HasProduct fun n : ℕ ↦ F.obj (op n),
       letI := h
       IsDerivedLimit F (DQ.obj L) := by
   let P := DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
   let : DQ.CommShift ℤ := adj.rightAdjointCommShift ℤ
   let : adj.CommShift ℤ := adj.commShift_of_leftAdjoint ℤ
   have : adj.IsTriangulated := Adjunction.IsTriangulated.mk' adj
@@ -152,29 +155,31 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- Sections over a chart preserve countable products, being an evaluation of sheaves of
 modules followed by the forgetful functor to abelian groups. -/
-theorem preservesLimitsOfShape_discrete_chartSectionsAb (U : SmallEtale B S hS X.1) :
+theorem preservesLimitsOfShape_discrete_chartSectionsAb (U : SmallEtale B S hS X.obj) :
     PreservesLimitsOfShape (Discrete ℕ) (chartSectionsAb B S hS X U) := by
   dsimp only [chartSectionsAb]
   have : PreservesLimitsOfShape (Discrete ℕ) (SheafOfModules.evaluation
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) (op U)) :=
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) (op U)) :=
     SheafOfModules.evaluationPreservesLimitsOfShape _ _ _
   infer_instance
 
 /-- The higher derived functors of the sections over an affine chart vanish on a quasi-coherent
 module. -/
-theorem isZero_rightDerived_chartSectionsAb_of_isAffineChart (U : SmallEtale B S hS X.1)
-    (hU : IsAffineChart B S hS X.1 U) (M : Modules.{u, u} B S hS X.1 X.2)
+theorem isZero_rightDerived_chartSectionsAb_of_isAffineChart (U : SmallEtale B S hS X.obj)
+    (hU : IsAffineChart B S hS X.obj U) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (p : ℕ) (hp : 0 < p) :
     IsZero (((chartSectionsAb B S hS X U).rightDerived p).obj M) :=
   IsZero.of_iso ((forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u}).map_isZero
-      (isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS X.1 X.2 U hU M hM p hp))
+      (isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS X.obj X.property U hU M
+          hM p hp))
     ((Stacks.Cohomology.ColimitsOfCohomology.rightDerivedCompExactIso
-      (SheafOfModules.evaluation (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) (op U))
+      (SheafOfModules.evaluation
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) (op U))
       (forget₂ (ModuleCat.{u} _) AddCommGrpCat.{u}) p).app M)
 
 section Models
 
-variable [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+variable [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u}]
 
 /-- **`RΓ(U, R lim 𝓕ₙ) = R lim Γ(U, 𝓕ₙ)`.**  For an inverse system `(𝓕ₙ)` of quasi-coherent
@@ -182,14 +187,14 @@ modules, a derived limit `L` of `(𝓕ₙ[0])` in `D(𝒪_X)`, an affine étale 
 complex `I` representing `L`, there is a derived limit `M` in `D(Ab)` of the system
 `(Γ(U, 𝓕ₙ)[0])` with `H^i(Γ(U, I^•)) ≅ H^i(M)` for every `i`; `M` is `RΓ(U, L)`. -/
 private theorem exists_isDerivedLimit_chartSections
-    (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.1 X.2)
+    (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.obj X.property)
     (hqc : ∀ n : ℕ, (𝓕.obj (op n)).IsQuasicoherentOnSite)
     [HasProduct fun n : ℕ ↦
-      (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj (op n)]
-    (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj (op n)]
+    (L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hL : IsDerivedLimit (𝓕 ⋙ DerivedCategory.singleFunctor _ 0) L)
-    (U : SmallEtale B S hS X.1) (hU : IsAffineChart B S hS X.1 U)
-    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (hI : I.IsKInjective)
+    (U : SmallEtale B S hS X.obj) (hU : IsAffineChart B S hS X.obj U)
+    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (hI : I.IsKInjective)
     (eI : Nonempty (DerivedCategory.Q.obj I ≅ L)) :
     ∃ (M : DerivedCategory AddCommGrpCat.{u}) (_ : HasProduct fun n : ℕ ↦
         (𝓕 ⋙ chartSectionsAb B S hS X U ⋙
@@ -200,7 +205,7 @@ private theorem exists_isDerivedLimit_chartSections
           (ComplexShape.up ℤ)).obj I).homology i ≅
             (DerivedCategory.homologyFunctor AddCommGrpCat.{u} i).obj M) := by
   obtain ⟨eI⟩ := eI
-  let A := Modules.{u, u} B S hS X.1 X.2
+  let A := Modules.{u, u} B S hS X.obj X.property
   let F := chartSectionsAb B S hS X U
   have := preservesLimitsOfShape_discrete_chartSectionsAb B S hS X U
   let RF := Stacks.DerivedFunctor.totalRightDerived F
@@ -218,7 +223,7 @@ private theorem exists_isDerivedLimit_chartSections
       (Stacks.DerivedFunctor.singleUnit F RF α)).app n) := fun n =>
     Stacks.DerivedFunctor.isIso_singleUnit_app F RF α
       (fun M => Stacks.DerivedFunctor.isGE_totalRightDerived_obj F _ 0)
-      (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) (𝓕.obj n)
+      (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) (𝓕.obj n)
       (isZero_rightDerived_chartSectionsAb_of_isAffineChart B S hS X U hU (𝓕.obj n) (hqc n.unop))
   have := NatIso.isIso_of_isIso_app (Functor.whiskerLeft 𝓕
       (Stacks.DerivedFunctor.singleUnit F RF α))
@@ -237,7 +242,7 @@ private theorem exists_isDerivedLimit_chartSections
   exact ((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} i).app _).symm ≪≫
     (DerivedCategory.homologyFunctor AddCommGrpCat.{u} i).mapIso
       (CategoryTheory.PushforwardMayerVietoris.rightDerivedObjIsoOfKInjective
-        (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) F inferInstance RF α
+        (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) F inferInstance RF α
         inferInstance I hI ≪≫ RF.mapIso eI)
 
 /-- **Stacks 0CST, `H^i(U, K) = H^i(R lim Γ(U, 𝓕ₙ))`.**  Let `(𝓕ₙ)` be an inverse system of
@@ -252,14 +257,14 @@ representing `L`. -/
 affine etale over X; R lim Gamma(U, F_n) is any derived limit in D(Ab), at any models; \
 H^i(U, K) is computed on a K-injective representative, as in 0CSS"]
 theorem nonempty_homology_chartSections_iso_of_isDerivedLimit_single
-    (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.1 X.2)
+    (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.obj X.property)
     (hqc : ∀ n : ℕ, (𝓕.obj (op n)).IsQuasicoherentOnSite)
     [HasProduct fun n : ℕ ↦
-      (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj (op n)]
-    (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj (op n)]
+    (L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hL : IsDerivedLimit (𝓕 ⋙ DerivedCategory.singleFunctor _ 0) L)
-    (U : SmallEtale B S hS X.1) (hU : IsAffineChart B S hS X.1 U)
-    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (hI : I.IsKInjective)
+    (U : SmallEtale B S hS X.obj) (hU : IsAffineChart B S hS X.obj U)
+    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (hI : I.IsKInjective)
     (eI : Nonempty (DerivedCategory.Q.obj I ≅ L))
     [HasProduct fun n : ℕ ↦ (𝓕 ⋙ chartSectionsAb B S hS X U ⋙
       DerivedCategory.singleFunctor AddCommGrpCat.{u} 0).obj (op n)]
@@ -278,7 +283,7 @@ theorem nonempty_homology_chartSections_iso_of_isDerivedLimit_single
 
 end Models
 
-variable [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
+variable [HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
 
 /-- **Stacks 0CST, `H^i(U, K) = 0` unless `i ∈ [0, 1]`.**  Let `(𝓕ₙ)` be an inverse system of
 quasi-coherent `𝒪_X`-modules on an algebraic space `X` and `L = R lim 𝓕ₙ` a derived limit in
@@ -287,14 +292,14 @@ chart `U` of `X` and every `i ∉ [0, 1]`. -/
 @[stacks 0CST "assertion H^i(U, R lim F_n) = 0 for i outside [0, 1] and U affine etale over X, \
 at any model of D(O_X)"]
 theorem isZero_homology_chartSections_of_isDerivedLimit_single
-    (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.1 X.2)
+    (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.obj X.property)
     (hqc : ∀ n : ℕ, (𝓕.obj (op n)).IsQuasicoherentOnSite)
     [HasProduct fun n : ℕ ↦
-      (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj (op n)]
-    (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj (op n)]
+    (L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hL : IsDerivedLimit (𝓕 ⋙ DerivedCategory.singleFunctor _ 0) L)
-    (U : SmallEtale B S hS X.1) (hU : IsAffineChart B S hS X.1 U)
-    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (hI : I.IsKInjective)
+    (U : SmallEtale B S hS X.obj) (hU : IsAffineChart B S hS X.obj U)
+    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (hI : I.IsKInjective)
     (eI : Nonempty (DerivedCategory.Q.obj I ≅ L)) (i : ℤ) (hi : i < 0 ∨ 1 < i) :
     IsZero ((((chartSectionsAb B S hS X U).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       I).homology i) := by
@@ -310,7 +315,7 @@ theorem isZero_homology_chartSections_of_isDerivedLimit_single
     intro n j hj
     let T := (DerivedCategory.singleFunctor AddCommGrpCat.{u} 0).obj
       ((chartSectionsAb B S hS X U).obj (𝓕.obj (op n)))
-    show IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} j).obj T)
+    change IsZero ((DerivedCategory.homologyFunctor AddCommGrpCat.{u} j).obj T)
     rcases lt_or_gt_of_ne hj with hj | hj
     · exact T.isZero_of_isGE 0 j hj
     · exact T.isZero_of_isLE 0 j hj
@@ -342,24 +347,25 @@ This is Stacks 0CSS (`AlgebraicGeometry.Space.exists_isZero_homology_coherator_o
 D^b_QCoh(O_X) and has vanishing cohomology sheaves in negative degrees (in [0, 1 + N], N = N(X) \
 uniform), by 0CSS; at the standard model, the one of 0CSS"]
 theorem exists_isZero_homology_coherator_obj_of_isDerivedLimit_single (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (DQ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (DQ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).FullSubcategory)
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).FullSubcategory)
     (adj : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι ⊣ DQ) :
-    ∃ N : ℤ, ∀ (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.1 X.2),
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι ⊣ DQ) :
+    ∃ N : ℤ, ∀ (𝓕 : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.obj X.property),
       (∀ n : ℕ, (𝓕.obj (op n)).IsQuasicoherentOnSite) →
       ∀ [HasProduct fun n : ℕ ↦
-        (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj (op n)]
-        (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)),
+        (𝓕 ⋙ DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj (op n)]
+        (L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)),
         IsDerivedLimit (𝓕 ⋙ DerivedCategory.singleFunctor _ 0) L →
         ∀ i : ℤ, i < 0 ∨ 1 + N < i →
-          IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+          IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
             ((DerivedCategoryB.derivedCategoryB
               (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-                (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι.obj (DQ.obj L))) := by
+                (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι.obj
+                    (DQ.obj L))) := by
   obtain ⟨N, hN⟩ := exists_isZero_homology_coherator_obj B S hS X hXqc hXqs DQ adj
   refine ⟨N, fun 𝓕 hqc _ L hL i hi => hN 0 1 L (fun U hU I hI eI j hj => ?_) i hi⟩
   exact isZero_homology_chartSections_of_isDerivedLimit_single B S hS X 𝓕 hqc L hL U hU I hI eI

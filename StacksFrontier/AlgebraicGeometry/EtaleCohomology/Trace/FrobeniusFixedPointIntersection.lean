@@ -82,7 +82,7 @@ theorem isReduced_of_isIso_absoluteFrobeniusPow (X : Scheme.{u}) [IsAffine X] (p
   have hred : _root_.IsReduced Γ(X, ⊤) := by
     refine (isReduced_iff_pow_one_lt (p ^ e)
       (Nat.one_lt_pow he (Fact.out : p.Prime).one_lt)).2 fun x hx => hinj ?_
-    show (absoluteFrobeniusPow X p hX e).appTop x = (absoluteFrobeniusPow X p hX e).appTop 0
+    change (absoluteFrobeniusPow X p hX e).appTop x = (absoluteFrobeniusPow X p hX e).appTop 0
     rw [absoluteFrobeniusPow_appTop_apply, absoluteFrobeniusPow_appTop_apply, hx, zero_pow]
     exact (pow_pos (Fact.out : p.Prime).pos e).ne'
   exact isReduced_of_isAffine_isReduced X
@@ -131,26 +131,28 @@ def fixedSectionsGeometricFrobeniusEquivRationalPoints :
   haveI hex : ∀ y : fixedSections (pullback.snd Y.hom (specAlgebraMap k kbar))
       (geometricFrobeniusBaseChange Y kbar p q hcard),
       ∃ x : Spec (.of k) ⟶ Y.left, x ≫ Y.hom = 𝟙 _ ∧
-        specAlgebraMap k kbar ≫ x = y.1 ≫ pullback.fst Y.hom (specAlgebraMap k kbar) := by
+        specAlgebraMap k kbar ≫ x = y.val ≫ pullback.fst Y.hom (specAlgebraMap k kbar) := by
     intro y
     refine exists_rationalPoint_of_specMap_comp_eq kbar Y.hom
       (arithmeticFrobeniusAlgClosure kbar p q hcard)
       (fun z => by rw [arithmeticFrobeniusAlgClosure_apply, hcard]) _
-      (by rw [Category.assoc, pullback.condition, ← Category.assoc, y.2.1, Category.id_comp]) ?_
+      (by rw [Category.assoc, pullback.condition, ← Category.assoc, y.property.1,
+        Category.id_comp]) ?_
     rw [← comp_geometricFrobenius_left_eq_specMap_comp, Category.assoc,
-      ← geometricFrobeniusBaseChange_comp_fst, ← Category.assoc, y.2.2]
+      ← geometricFrobeniusBaseChange_comp_fst, ← Category.assoc, y.property.2]
   { toFun := fun y => ⟨(hex y).choose, (hex y).choose_spec.1⟩
-    invFun := fun x => ⟨rationalPointBaseChangeLift Y kbar x.1 x.2,
-      rationalPointBaseChangeLift_snd Y kbar x.1 x.2,
-      rationalPointBaseChangeLift_comp_geometricFrobeniusBaseChange Y kbar x.1 x.2 p q hcard⟩
+    invFun := fun x => ⟨rationalPointBaseChangeLift Y kbar x.val x.property,
+      rationalPointBaseChangeLift_snd Y kbar x.val x.property,
+      rationalPointBaseChangeLift_comp_geometricFrobeniusBaseChange Y kbar x.val x.property
+          p q hcard⟩
     left_inv := fun y => Subtype.ext (pullback.hom_ext
       ((rationalPointBaseChangeLift_fst Y kbar _ (hex y).choose_spec.1).trans
         (hex y).choose_spec.2)
-      ((rationalPointBaseChangeLift_snd Y kbar _ (hex y).choose_spec.1).trans y.2.1.symm))
+      ((rationalPointBaseChangeLift_snd Y kbar _ (hex y).choose_spec.1).trans y.property.1.symm))
     right_inv := fun x => by
       have : Epi (specAlgebraMap k kbar) := Flat.epi_of_flat_of_surjective _
       exact Subtype.ext ((cancel_epi (specAlgebraMap k kbar)).1
-        ((hex _).choose_spec.2.trans (rationalPointBaseChangeLift_fst Y kbar x.1 x.2))) }
+        ((hex _).choose_spec.2.trans (rationalPointBaseChangeLift_fst Y kbar x.val x.property))) }
 
 variable [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]
   [IsCurve kbar (pullback.snd Y.hom (specAlgebraMap k kbar))]
@@ -167,11 +169,11 @@ theorem exists_geometricFrobeniusBaseChange_base_ne :
   have : Finite (rationalPoints Y.hom) := finite_rationalPoints Y.hom
   let ι : {s : Spec (.of kbar) ⟶ fieldBaseChange Y kbar // s ≫ fC = 𝟙 _} →
       fixedSections fC (geometricFrobeniusBaseChange Y kbar p q hcard) := fun s =>
-    ⟨s.1, s.2, ext_of_apply_closedPoint_eq fC
-      (by rw [Category.assoc, geometricFrobeniusBaseChange_comp_snd]; exact s.2) s.2
+    ⟨s.val, s.property, ext_of_apply_closedPoint_eq fC
+      (by rw [Category.assoc, geometricFrobeniusBaseChange_comp_snd]; exact s.property) s.property
       (hall _)⟩
   have hinj : Function.Injective ι := fun _ _ h =>
-    Subtype.ext (congrArg (fun t : fixedSections fC _ => t.1) h)
+    Subtype.ext (congrArg (fun t : fixedSections fC _ => t.val) h)
   have : Finite {s : Spec (.of kbar) ⟶ fieldBaseChange Y kbar // s ≫ fC = 𝟙 _} :=
     Finite.of_injective _
       ((fixedSectionsGeometricFrobeniusEquivRationalPoints Y kbar p q hcard).injective.comp hinj)

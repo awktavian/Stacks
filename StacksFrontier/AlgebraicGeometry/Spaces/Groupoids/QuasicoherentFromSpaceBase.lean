@@ -154,14 +154,14 @@ algebraic spaces whose composites with the target and the source of the groupoid
 It is the transport of `ℱ` along `t ≫ φ = s ≫ φ`, read through the comparisons of iterated
 inverse images of Stacks 03LU. -/
 def spaceBaseDescent (φ : G.objects ⟶ X) (hφ : G.target ≫ φ = G.source ≫ φ)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS G.target).obj ((modulePullback B S hS φ).obj M) ⟶
       (modulePullback B S hS G.source).obj ((modulePullback B S hS φ).obj M) :=
   modulePullbackUnflatten φ (pullbackTransport M hφ)
 
 /-- Flattened, the canonical transition morphism is the transport along `t ≫ φ = s ≫ φ`. -/
 theorem modulePullbackFlatten_spaceBaseDescent (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.obj X.property) :
     modulePullbackFlatten φ (spaceBaseDescent B S hS G φ hφ M) = pullbackTransport M hφ :=
   modulePullbackFlatten_unflatten φ (pullbackTransport M hφ)
 
@@ -169,7 +169,7 @@ theorem modulePullbackFlatten_spaceBaseDescent (φ : G.objects ⟶ X)
 along the equality `f ≫ t ≫ φ = f ≫ s ≫ φ`.  Both conditions of Stacks 0441 reduce to this
 identity. -/
 theorem modulePullbackFlatten_reindex_spaceBaseDescent (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.obj X.property)
     {Y : AlgebraicSpaces B S hS} (f : Y ⟶ G.arrows)
     (h' : (f ≫ G.target) ≫ φ = (f ≫ G.source) ≫ φ) :
     modulePullbackFlatten φ (modulePullbackReindex f (spaceBaseDescent B S hS G φ hφ M)) =
@@ -183,7 +183,7 @@ transport.**  This is `AlgebraicGeometry.Space.modulePullbackFlatten_reindex_spa
 with the two composites along `φ` named, which is what keeps the bracketing of a composite out
 of every term; see the implementation notes. -/
 theorem modulePullbackFlatten'_reindex_spaceBaseDescent (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.obj X.property)
     {Y : AlgebraicSpaces B S hS} (f : Y ⟶ G.arrows) {c d : Y ⟶ X}
     (hc : (f ≫ G.target) ≫ φ = c) (hd : (f ≫ G.source) ≫ φ = d) (e : c = d) :
     modulePullbackFlatten' φ hc hd
@@ -198,7 +198,7 @@ theorem modulePullbackFlatten'_reindex_spaceBaseDescent (φ : G.objects ⟶ X)
 
 /-- **The cocycle condition of Stacks 0441 for the canonical transition morphism.** -/
 theorem spaceBaseDescent_cocycle (φ : G.objects ⟶ X) (hφ : G.target ≫ φ = G.source ≫ φ)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     groupoidPullbackTransition B S hS G ((modulePullback B S hS φ).obj M)
         (spaceBaseDescent B S hS G φ hφ M) G.comp =
       groupoidTransitionComposite B S hS G ((modulePullback B S hS φ).obj M)
@@ -303,7 +303,7 @@ theorem spaceBaseDescent_cocycle (φ : G.objects ⟶ X) (hφ : G.target ≫ φ =
 
 /-- **The unit condition of Stacks 0441 for the canonical transition morphism.** -/
 theorem spaceBaseDescent_unit (φ : G.objects ⟶ X) (hφ : G.target ≫ φ = G.source ≫ φ)
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     groupoidPullbackTransition B S hS G ((modulePullback B S hS φ).obj M)
         (spaceBaseDescent B S hS G φ hφ M) (GroupoidInAlgebraicSpaces.identityArrow G) =
       pullbackTransport ((modulePullback B S hS φ).obj M)
@@ -324,7 +324,7 @@ theorem spaceBaseDescent_unit (φ : G.objects ⟶ X) (hφ : G.target ≫ φ = G.
 
 /-- **The canonical transition morphism is natural in the module on the base.** -/
 theorem spaceBaseDescent_naturality (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) {M N : Modules.{u, u} B S hS X.1 X.2} (ψ : M ⟶ N) :
+    (hφ : G.target ≫ φ = G.source ≫ φ) {M N : Modules.{u, u} B S hS X.obj X.property} (ψ : M ⟶ N) :
     spaceBaseDescent B S hS G φ hφ M ≫
         (modulePullback B S hS G.source).map ((modulePullback B S hS φ).map ψ) =
       (modulePullback B S hS G.target).map ((modulePullback B S hS φ).map ψ) ≫
@@ -339,7 +339,7 @@ together with its canonical transition morphism is a quasi-coherent module on th
 @[stacks 03M3 "the canonical descent datum on φ^*ℱ and the two conditions of Stacks 0441, for \
 a target which is an algebraic space"]
 def quasicoherentModuleOfSpaceBase (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hφ : G.target ≫ φ = G.source ≫ φ) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) : QuasicoherentModule B S hS G where
   F := ⟨(modulePullback B S hS φ).obj M,
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS φ M hM⟩
@@ -351,7 +351,7 @@ def quasicoherentModuleOfSpaceBase (φ : G.objects ⟶ X)
 `φ^*ℱ`. -/
 theorem quasicoherentModuleOfSpaceBase_F_obj (φ : G.objects ⟶ X)
     (hφ : G.target ≫ φ = G.source ≫ φ)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) :
     (quasicoherentModuleOfSpaceBase B S hS G φ hφ M hM).F.obj =
       (modulePullback B S hS φ).obj M :=
   rfl
@@ -365,7 +365,7 @@ groupoid is stated through these two projections, and the equation must be reach
 with them rather than by a conversion — see the implementation notes. -/
 theorem quasicoherentModuleOfSpaceBase_alpha (φ : G.objects ⟶ X)
     (hφ : G.target ≫ φ = G.source ≫ φ)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) :
     (quasicoherentModuleOfSpaceBase B S hS G φ hφ M hM).alpha =
       spaceBaseDescent B S hS G φ hφ M :=
   rfl

@@ -62,7 +62,7 @@ private lemma pow_add_eq_pow_of_mul_eq_zero
 private lemma maximalIdeal_le_radical_of_avoids_minimalPrimes
     {A : Type*} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (hdim : ringKrullDim A ≤ 1) (I : Ideal A)
-    (havoid : ∀ p : minimalPrimes A, ¬ I ≤ p.1) :
+    (havoid : ∀ p : minimalPrimes A, ¬ I ≤ p.val) :
     IsLocalRing.maximalIdeal A ≤ I.radical := by
   classical
   have hmax : (IsLocalRing.maximalIdeal A).height ≤ 1 := by
@@ -96,32 +96,32 @@ public theorem exists_pow_eq_pow_of_eq_at_minimalPrimes
     (hdim : ringKrullDim A ≤ 1) (a₁ a₂ : A)
     (ha₂ : a₂ ∈ IsLocalRing.maximalIdeal A)
     (heq : ∀ p : minimalPrimes A,
-      (algebraMap A (@Localization.AtPrime A _ p.1 p.2.isPrime)) a₁ =
-        (algebraMap A (@Localization.AtPrime A _ p.1 p.2.isPrime)) a₂) :
+      (algebraMap A (@Localization.AtPrime A _ p.val p.property.isPrime)) a₁ =
+        (algebraMap A (@Localization.AtPrime A _ p.val p.property.isPrime)) a₂) :
     ∃ n : ℕ, 0 < n ∧ a₁ ^ n = a₂ ^ n := by
   classical
   let x : A := a₁ - a₂
   have hxloc (p : minimalPrimes A) :
-      algebraMap A (@Localization.AtPrime A _ p.1 p.2.isPrime) x = 0 := by
+      algebraMap A (@Localization.AtPrime A _ p.val p.property.isPrime) x = 0 := by
     dsimp [x]
     rw [map_sub, sub_eq_zero]
     exact heq p
   have hden (p : minimalPrimes A) :
-      ∃ s : A, s ∉ p.1 ∧ s * x = 0 := by
-    have : p.1.IsPrime := p.2.isPrime
-    obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.1.primeCompl
-      (Localization.AtPrime p.1) x).mp (hxloc p)
-    exact ⟨s, Ideal.mem_primeCompl_iff.mp s.2, hs⟩
-  have hxmin (p : minimalPrimes A) : x ∈ p.1 := by
+      ∃ s : A, s ∉ p.val ∧ s * x = 0 := by
+    have : p.val.IsPrime := p.property.isPrime
+    obtain ⟨s, hs⟩ := (IsLocalization.map_eq_zero_iff p.val.primeCompl
+      (Localization.AtPrime p.val) x).mp (hxloc p)
+    exact ⟨s, Ideal.mem_primeCompl_iff.mp s.property, hs⟩
+  have hxmin (p : minimalPrimes A) : x ∈ p.val := by
     obtain ⟨s, hsnot, hs⟩ := hden p
-    have hmul : s * x ∈ p.1 := hs ▸ p.1.zero_mem
-    exact (p.2.isPrime.mul_mem_iff_mem_or_mem.mp hmul).resolve_left hsnot
+    have hmul : s * x ∈ p.val := hs ▸ p.val.zero_mem
+    exact (p.property.isPrime.mul_mem_iff_mem_or_mem.mp hmul).resolve_left hsnot
   have hxnil : IsNilpotent x := by
     refine nilpotent_iff_mem_prime.2 fun q hq => ?_
     obtain ⟨p, hp, hpq⟩ := Ideal.exists_minimalPrimes_le (bot_le : (⊥ : Ideal A) ≤ q)
     exact hpq (hxmin ⟨p, hp⟩)
   let I : Ideal A := (A ∙ x).annihilator
-  have havoid (p : minimalPrimes A) : ¬ I ≤ p.1 := fun hIp => by
+  have havoid (p : minimalPrimes A) : ¬ I ≤ p.val := fun hIp => by
     obtain ⟨s, hsnot, hs⟩ := hden p
     exact hsnot (hIp ((Submodule.mem_annihilator_span_singleton x s).2
       (by simpa [smul_eq_mul] using hs)))

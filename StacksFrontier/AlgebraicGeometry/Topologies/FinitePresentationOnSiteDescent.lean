@@ -86,7 +86,7 @@ private theorem exists_finite_free_hom_of_unit_homs
     fun i ↦ equivShrink N.sections (N.unitHomEquiv (s i)) with hidx
   refine ⟨Set.range idx, Set.finite_coe_iff.2 (Set.finite_range idx),
     fun i ↦ ⟨idx i, i, rfl⟩,
-    N.freeHomEquiv.symm fun c ↦ (equivShrink N.sections).symm c.1, ?_, fun i ↦ ?_⟩
+    N.freeHomEquiv.symm fun c ↦ (equivShrink N.sections).symm c.val, ?_, fun i ↦ ?_⟩
   · rintro ⟨_, i, rfl⟩
     exact ⟨i, rfl⟩
   · rw [← unitHomEquiv_symm_freeHomEquiv_apply, Equiv.apply_symm_apply]

@@ -35,6 +35,8 @@ function `c` on `X'` pulls back to multiplication by the function `c` on `G`
   equation.
 -/
 
+attribute [local instance] Deformation.Examples.familyStructureRingSheaf_isMulCommutative
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -70,10 +72,10 @@ section Square
 
 attribute [local irreducible] modulePullback
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g =
       @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ f (subspaceInclusion B S hS X' Z'))
 
@@ -116,11 +118,13 @@ variable (hSpec : ∀ A : ArtinianLocalAlgCat.{u, u, u} Λ k, B.Contains (Spec (
 variable (P : FlatAlgebraicSpaceFamily B hΛ hSpec) (f : P.base ⟶ residueFieldBase Λ k)
 
 /-- The sections of the structure sheaf of the special fibre commute. -/
-instance familySpecialStructureRingSheaf_isMulCommutative
-    (U : (SmallEtale B (Spec (.of Λ)) hΛ (spaceSpecialSpace B hΛ hSpec P f).1)ᵒᵖ) :
+theorem familySpecialStructureRingSheaf_isMulCommutative
+    (U : (SmallEtale B (Spec (.of Λ)) hΛ (spaceSpecialSpace B hΛ hSpec P f).obj)ᵒᵖ) :
     IsMulCommutative
       ((structureRingSheaf B (Spec (.of Λ)) hΛ (spaceSpecialSpace B hΛ hSpec P f)).obj.obj U) :=
   structureRingSheaf_isMulCommutative B (Spec (.of Λ)) hΛ (spaceSpecialSpace B hΛ hSpec P f) U
+
+attribute [local instance] Deformation.Examples.familySpecialStructureRingSheaf_isMulCommutative
 
 /-- **An element of the base ring, as a global function on the special fibre**: its pullback along
 `G ⊆ X' ⟶ Spec A`. -/
@@ -158,8 +162,8 @@ theorem familySpecialBaseFunction_one : familySpecialBaseFunction B hΛ hSpec P 
 
 /-- Multiplication by the function `1` on the special fibre is the identity. -/
 theorem globalSmul_familySpecialBaseFunction_one
-    (M : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ (spaceSpecialSpace B hΛ hSpec P f).1
-      (spaceSpecialSpace B hΛ hSpec P f).2) :
+    (M : Space.Modules.{u, u} B (Spec (.of Λ)) hΛ (spaceSpecialSpace B hΛ hSpec P f).obj
+      (spaceSpecialSpace B hΛ hSpec P f).property) :
     globalSmul _ (familySpecialBaseFunction B hΛ hSpec P f 1) M = 𝟙 M := by
   rw [familySpecialBaseFunction_one]
   exact globalSmul_one _ M
@@ -189,7 +193,7 @@ theorem modulePullback_id_map_familySpecialConormalSmul (a : P.base) :
       ((Scheme.ΓSpecIso (CommRingCat.of P.base)).inv.hom a) d).trans
       (congrArg (fun g => (pullbackToGlobalFunctions B (Spec (.of Λ)) hΛ
         (spaceSpecialSpace B hΛ hSpec P f) (spaceBaseOver B hΛ hSpec P.base) g
-        ((Scheme.ΓSpecIso (CommRingCat.of P.base)).inv.hom a)).1 (op d.U))
+        ((Scheme.ΓSpecIso (CommRingCat.of P.base)).inv.hom a)).val (op d.U))
         (Category.id_comp _)))
     (conormalModule B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)
       (spaceSpecialSubspace B hΛ hSpec P f))
@@ -273,12 +277,12 @@ theorem id_comp_spaceTotalToBase_eq :
       spaceTotalToBase B hΛ hSpec P ≫ schemeSpaceMap (spaceBaseOverMap B hΛ hSpec (𝟙 P.base)) := by
   rw [spaceBaseOverMap_id, Category.id_comp]
   apply ObjectProperty.hom_ext
-  show P.toBase = P.toBase ≫ yoneda.map (𝟙 _)
+  change P.toBase = P.toBase ≫ yoneda.map (𝟙 _)
   rw [CategoryTheory.Functor.map_id, Category.comp_id]
 
 variable (hann : ∀ a : P.base, εA * a = 0 ↔ a ∈ Ideal.span {εA})
   (hG : IsFirstOrderThickening B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)
-      (spaceSpecialSubspace B hΛ hSpec P f).1)
+      (spaceSpecialSubspace B hΛ hSpec P f).val)
 
 include hk hann hG in
 /-- **The conormal map of a self-map of the total space over a rescaling `ε ↦ c ε` of the base,

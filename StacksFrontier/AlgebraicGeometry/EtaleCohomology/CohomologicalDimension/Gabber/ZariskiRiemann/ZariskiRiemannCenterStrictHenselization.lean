@@ -75,7 +75,7 @@ theorem isLocalRing_centerRange : IsLocalRing (M.centerRange V hV) :=
 /-- The inclusion `A_Y ⊆ V` is a local homomorphism. -/
 theorem isLocalHom_centerRange_subtype : IsLocalHom (M.centerRange V hV).subtype := by
   refine ⟨fun x hx => ?_⟩
-  obtain ⟨s, hs⟩ := x.2
+  obtain ⟨s, hs⟩ := x.property
   have hfs : IsUnit ((M.centerStalkMap V hV).hom s) := by
     rw [hs]
     exact hx
@@ -91,13 +91,13 @@ def centerRanges : Set (Subring V) :=
   Set.range fun M : ProperModel B => M.centerRange V hV
 
 /-- Each `A_Y` is a local ring. -/
-instance isLocalRing_centerRanges (a : centerRanges V hV) : IsLocalRing a.1 := by
-  obtain ⟨M, hM⟩ := a.2
+instance isLocalRing_centerRanges (a : centerRanges V hV) : IsLocalRing a.val := by
+  obtain ⟨M, hM⟩ := a.property
   exact hM ▸ M.isLocalRing_centerRange V hV
 
 /-- Each `A_Y ⊆ V` is local. -/
-theorem isLocalHom_centerRanges_subtype (a : centerRanges V hV) : IsLocalHom a.1.subtype := by
-  obtain ⟨M, hM⟩ := a.2
+theorem isLocalHom_centerRanges_subtype (a : centerRanges V hV) : IsLocalHom a.val.subtype := by
+  obtain ⟨M, hM⟩ := a.property
   exact hM ▸ M.isLocalHom_centerRange_subtype V hV
 
 /-- The images `A_Y` form a directed family: `A_{Y₁}` and `A_{Y₂}` are contained in
@@ -114,24 +114,25 @@ instance nonempty_centerRanges : Nonempty (centerRanges V hV) :=
   ⟨⟨_, ProperModel.base, rfl⟩⟩
 
 /-- The images `A_Y` exhaust `V` (Zariski's theorem). -/
-theorem iSup_centerRanges : ⨆ a : centerRanges V hV, a.1 = ⊤ := by
+theorem iSup_centerRanges : ⨆ a : centerRanges V hV, a.val = ⊤ := by
   refine eq_top_iff.mpr ?_
   rw [← iSup_centerRange V hV]
-  exact iSup_le fun M => le_iSup (fun a : centerRanges V hV => a.1) ⟨_, M, rfl⟩
+  exact iSup_le fun M => le_iSup (fun a : centerRanges V hV => a.val) ⟨_, M, rfl⟩
 
 /-- The inclusions `A_Y ⊆ A_{Y'}` are local. -/
 theorem isLocalHom_subringInclusion_centerRanges (a b : centerRanges V hV) (hab : a ≤ b) :
-    IsLocalHom (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h) a b hab) := by
+    IsLocalHom (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h) a b
+        hab) := by
   have := isLocalHom_centerRanges_subtype V hV a
-  have hc : b.1.subtype.comp
-      (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h) a b hab) =
-      a.1.subtype :=
+  have hc : b.val.subtype.comp
+      (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h) a b hab) =
+      a.val.subtype :=
     RingHom.ext fun _ => rfl
-  have : IsLocalHom (b.1.subtype.comp
-      (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h) a b hab)) := by
+  have : IsLocalHom (b.val.subtype.comp
+      (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h) a b hab)) := by
     rw [hc]
     infer_instance
-  exact isLocalHom_of_comp _ b.1.subtype
+  exact isLocalHom_of_comp _ b.val.subtype
 
 /-- **The strict henselization of `V` is the direct limit of the strict henselizations of the
 local rings at the centers.** Let `A_Y^{sh}` be strict henselizations of the images `A_Y ⊆ V` of
@@ -142,22 +143,22 @@ henselization of `V`, with respect to any separable algebraic closure `κ` of th
 `V`. -/
 theorem exists_isStrictHenselization_colimit_centerRanges
     {Rsh : centerRanges V hV → Type u} [∀ a, CommRing (Rsh a)] [∀ a, IsLocalRing (Rsh a)]
-    [∀ a, Algebra a.1 (Rsh a)]
+    [∀ a, Algebra a.val (Rsh a)]
     (fsh : ∀ a b, a ≤ b → Rsh a →+* Rsh b) [DirectedSystem Rsh fun a b h => fsh a b h]
     {κsep : centerRanges V hV → Type*} [∀ a, Field (κsep a)]
-    [∀ a, Algebra (maximalIdeal a.1).ResidueField (κsep a)]
-    [∀ a, IsSepClosure (maximalIdeal a.1).ResidueField (κsep a)]
-    (hsh : ∀ a, IsStrictHenselization a.1 (κsep a) (Rsh a))
-    (hcomm : ∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.1 (Rsh a) x) =
-      algebraMap b.1 (Rsh b)
-        (subringInclusion (fun a : centerRanges V hV => a.1) (fun _ _ h => h) a b hab x))
+    [∀ a, Algebra (maximalIdeal a.val).ResidueField (κsep a)]
+    [∀ a, IsSepClosure (maximalIdeal a.val).ResidueField (κsep a)]
+    (hsh : ∀ a, IsStrictHenselization a.val (κsep a) (Rsh a))
+    (hcomm : ∀ a b (hab : a ≤ b) x, fsh a b hab (algebraMap a.val (Rsh a) x) =
+      algebraMap b.val (Rsh b)
+        (subringInclusion (fun a : centerRanges V hV => a.val) (fun _ _ h => h) a b hab x))
     (κ : Type*) [Field κ] [Algebra (maximalIdeal V).ResidueField κ]
     [IsSepClosure (maximalIdeal V).ResidueField κ] :
     ∃ (_ : IsLocalRing (colimitRing Rsh fsh)) (_ : Algebra V (colimitRing Rsh fsh)),
-      (∀ a (x : a.1), algebraMap V (colimitRing Rsh fsh) x =
-        colimitOf Rsh fsh a (algebraMap a.1 (Rsh a) x)) ∧
+      (∀ a (x : a.val), algebraMap V (colimitRing Rsh fsh) x =
+        colimitOf Rsh fsh a (algebraMap a.val (Rsh a) x)) ∧
       Nonempty (IsStrictHenselization V κ (colimitRing Rsh fsh)) := by
-  let A : centerRanges V hV → Subring V := fun a => a.1
+  let A : centerRanges V hV → Subring V := fun a => a.val
   have hA : Monotone A := fun _ _ h => h
   have := directedSystem_subringInclusion A hA
   have hf := isLocalHom_subringInclusion_centerRanges V hV

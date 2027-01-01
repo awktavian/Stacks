@@ -50,7 +50,7 @@ variable {p𝒯 Y}
 
 /-- Two natural families of vertical morphisms with the same components are equal. -/
 @[ext]
-lemma RelVertFamily.ext {ψ ψ' : RelVertFamily p𝒯 Y} (h : ∀ a, ψ.1 a = ψ'.1 a) : ψ = ψ' :=
+lemma RelVertFamily.ext {ψ ψ' : RelVertFamily p𝒯 Y} (h : ∀ a, ψ.val a = ψ'.val a) : ψ = ψ' :=
   Subtype.ext (funext h)
 
 variable (hq : q.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids)
@@ -64,15 +64,16 @@ noncomputable def relVertHomGlobalSectionEquiv :
     {t : ∀ a : 𝒯, (relVertHomPresheaf hq hp hY hF).obj (op a) //
       ∀ {a' a : 𝒯} (h : a' ⟶ a), (relVertHomPresheaf hq hp hY hF).map h.op (t a) = t a'} ≃
       RelVertFamily p𝒯 Y where
-  toFun t := ⟨fun a => (t.1 a).1.1, fun a => (t.1 a).1.2, fun a => (t.1 a).2, fun {a' a} h => by
-    have e : (t.1 a').1.1 = (VertHom.restrict hp (h1' hY) (h2' hY) h (t.1 a).1).1 :=
-      (congrArg (fun m : RelVertHom p𝒯 Y a' => m.1.1) (t.2 h)).symm
-    change (t.1 a').1.1 ≫ _ = _ ≫ (t.1 a).1.1
+  toFun t := ⟨fun a => (t.val a).val.val, fun a => (t.val a).val.property,
+      fun a => (t.val a).property, fun {a' a} h => by
+    have e : (t.val a').val.val = (VertHom.restrict hp (h1' hY) (h2' hY) h (t.val a).val).val :=
+      (congrArg (fun m : RelVertHom p𝒯 Y a' => m.val.val) (t.property h)).symm
+    change (t.val a').val.val ≫ _ = _ ≫ (t.val a).val.val
     rw [e]
-    exact VertHom.restrict_fac hp (h1' hY) (h2' hY) h (t.1 a).1⟩
-  invFun ψ := ⟨fun a => ⟨⟨ψ.1 a, ψ.2.1 a⟩, ψ.2.2.1 a⟩, fun {a' a} h =>
-    (RelVertHom.restrict_uniq hq hp hY hF h ⟨⟨ψ.1 a, ψ.2.1 a⟩, ψ.2.2.1 a⟩
-      ⟨⟨ψ.1 a', ψ.2.1 a'⟩, ψ.2.2.1 a'⟩ (ψ.2.2.2 h)).symm⟩
+    exact VertHom.restrict_fac hp (h1' hY) (h2' hY) h (t.val a).val⟩
+  invFun ψ := ⟨fun a => ⟨⟨ψ.val a, ψ.property.1 a⟩, ψ.property.2.1 a⟩, fun {a' a} h =>
+    (RelVertHom.restrict_uniq hq hp hY hF h ⟨⟨ψ.val a, ψ.property.1 a⟩, ψ.property.2.1 a⟩
+      ⟨⟨ψ.val a', ψ.property.1 a'⟩, ψ.property.2.1 a'⟩ (ψ.property.2.2 h)).symm⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -82,7 +83,7 @@ morphism `Y₁ a ⟶ Y₂ a` of the section `t a`. -/
 lemma relVertHomGlobalSectionEquiv_apply_coe
     (t : {t : ∀ a : 𝒯, (relVertHomPresheaf hq hp hY hF).obj (op a) //
       ∀ {a' a : 𝒯} (h : a' ⟶ a), (relVertHomPresheaf hq hp hY hF).map h.op (t a) = t a'})
-    (a : 𝒯) : (relVertHomGlobalSectionEquiv hq hp hY hF t).1 a = (t.1 a).1.1 :=
+    (a : 𝒯) : (relVertHomGlobalSectionEquiv hq hp hY hF t).val a = (t.val a).val.val :=
   rfl
 
 end CategoryTheory.TwoFibreProductOver.RelativeDiagonalFibre

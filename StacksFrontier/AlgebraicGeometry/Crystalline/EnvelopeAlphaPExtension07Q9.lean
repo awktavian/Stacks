@@ -11,3 +11,10 @@ This file re-exports the identification of the (completed) divided power envelop
 `α_p`-extension used in the proof of [Stacks, Lemma 60.25.4, Tag 07Q9], split into the parts
 below.
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat

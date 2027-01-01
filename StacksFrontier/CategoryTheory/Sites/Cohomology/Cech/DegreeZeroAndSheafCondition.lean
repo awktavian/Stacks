@@ -74,7 +74,7 @@ variable {C : Type u} [Category.{v} C]
 /-- The additive subgroup of families of sections satisfying the matching condition. -/
 public def matchingFamiliesAddSubgroup {X : C} (E : PreZeroHypercover.{w} X)
     (F : Cᵒᵖ ⥤ AddCommGrpCat.{a}) : AddSubgroup (∀ i, F.obj (op (E.X i))) where
-  carrier := PreZeroHypercover.IsMatching (F ⋙ forget AddCommGrpCat.{a}) E
+  carrier := {s | PreZeroHypercover.IsMatching (F ⋙ forget AddCommGrpCat.{a}) E s}
   zero_mem' := by
     intro i j T p q hpq
     simp

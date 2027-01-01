@@ -89,17 +89,17 @@ theorem toConormalUngradedHom_app_incl (k : ℤ) (W : i.coborderRange.toScheme.O
 
 /-- The ungraded `Ψ` is surjective on sections over an affine open of `U`. -/
 theorem surjective_toConormalUngradedHom_app (W : i.coborderRange.toScheme.affineOpens) :
-    Function.Surjective ((toConormalUngradedHom i).right.hom.app (op W.1)).hom := by
-  have hW : IsAffineOpen (i.liftCoborder ⁻¹ᵁ W.1) := W.2.preimage i.liftCoborder
+    Function.Surjective ((toConormalUngradedHom i).right.hom.app (op W.val)).hom := by
+  have hW : IsAffineOpen (i.liftCoborder ⁻¹ᵁ W.val) := W.property.preimage i.liftCoborder
   have hsurjg :
-      Function.Surjective (i.liftCoborder.appLE W.1 (i.liftCoborder ⁻¹ᵁ W.1) le_rfl).hom := by
+      Function.Surjective (i.liftCoborder.appLE W.val (i.liftCoborder ⁻¹ᵁ W.val) le_rfl).hom := by
     rw [Scheme.Hom.appLE_preimage_self]
-    exact i.liftCoborder.app_surjective W.1 W.2
+    exact i.liftCoborder.app_surjective W.val W.property
   have key : ∀ s : (conormalAlgebra i).algebra.toPresheafGradedAlgebra.Total
-      (op (i.liftCoborder ⁻¹ᵁ W.1)),
-      ∃ p, ((toConormalUngradedHom i).right.hom.app (op W.1)).hom p =
+      (op (i.liftCoborder ⁻¹ᵁ W.val)),
+      ∃ p, ((toConormalUngradedHom i).right.hom.app (op W.val)).hom p =
         (ungradedCommUnit Z (conormalAlgebra i).algebra
-          (conormalAlgebra i).mul_comm_int (i.liftCoborder ⁻¹ᵁ W.1)).hom s := by
+          (conormalAlgebra i).mul_comm_int (i.liftCoborder ⁻¹ᵁ W.val)).hom s := by
     intro s
     induction s using Stacks.GradedAlgebra.incl_induction with
     | zero => exact ⟨0, (map_zero _).trans (map_zero _).symm⟩
@@ -114,13 +114,13 @@ theorem surjective_toConormalUngradedHom_app (W : i.coborderRange.toScheme.affin
         have : (reesPiece (coborderIdeal i) (m : ℤ)).IsQuasicoherent :=
           reesPiece_isQuasicoherent (coborderIdeal i) (m : ℤ)
         obtain ⟨x, hx⟩ := Stacks.Conormal.pullbackSection_surjective i.liftCoborder
-          (reesPiece (coborderIdeal i) (m : ℤ)) le_rfl W.2 hW hsurjg y
+          (reesPiece (coborderIdeal i) (m : ℤ)) le_rfl W.property hW hsurjg y
         refine ⟨ungradedAlgebraSheafIncl i.coborderRange.toScheme
-          (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _) m W.1 x, ?_⟩
-        refine (toConormalUngradedHom_app_incl i m W.1 x).trans ?_
+          (extReesGradedAlgebra (coborderIdeal i)) (extReesGradedAlgebra_mul_comm _) m W.val x, ?_⟩
+        refine (toConormalUngradedHom_app_incl i m W.val x).trans ?_
         rw [toConormalExtAdd_of_nonneg i (Int.natCast_nonneg m)]
         exact congrArg (ungradedAlgebraSheafIncl Z (conormalAlgebra i).algebra
-          (conormalAlgebra i).mul_comm_int m (i.liftCoborder ⁻¹ᵁ W.1)) hx
+          (conormalAlgebra i).mul_comm_int m (i.liftCoborder ⁻¹ᵁ W.val)) hx
     | add s s' hs hs' =>
         obtain ⟨p, hp⟩ := hs
         obtain ⟨p', hp'⟩ := hs'
@@ -134,16 +134,16 @@ theorem surjective_toConormalUngradedHom_app (W : i.coborderRange.toScheme.affin
 
 /-- `Ψ` is surjective on sections over an affine open of `U`. -/
 theorem surjective_toConormalAlgebraHom_app (W : i.coborderRange.toScheme.affineOpens) :
-    Function.Surjective ((toConormalAlgebraHom i).right.hom.app (op W.1)).hom := by
+    Function.Surjective ((toConormalAlgebraHom i).right.hom.app (op W.val)).hom := by
   rw [toConormalAlgebraHom_eq]
-  exact surjective_right_app_comp _ _ (op W.1)
+  exact surjective_right_app_comp _ _ (op W.val)
     (surjective_right_app_of_iso (ungradedAlgebraSheafIsoGradedAlgebraSheaf
         i.coborderRange.toScheme (extReesGradedAlgebra (coborderIdeal i))
-        (extReesGradedAlgebra_mul_comm _)).symm (op W.1))
-    (surjective_right_app_comp _ _ (op W.1) (surjective_toConormalUngradedHom_app i W)
+        (extReesGradedAlgebra_mul_comm _)).symm (op W.val))
+    (surjective_right_app_comp _ _ (op W.val) (surjective_toConormalUngradedHom_app i W)
       (surjective_right_app_of_iso ((algebraPushforward i.liftCoborder).mapIso
         (ungradedAlgebraSheafIsoGradedAlgebraSheaf Z (conormalAlgebra i).algebra
-          (conormalAlgebra i).mul_comm_int)) (op W.1)))
+          (conormalAlgebra i).mul_comm_int)) (op W.val)))
 
 /-- The relative-spectrum situation of the extended Rees algebra of `ℐ` on `U`, whose glued
 spectrum is the deformation space. -/
@@ -161,10 +161,10 @@ def normalConeToDeformationAlgebraHom :
 /-- `normalConeToDeformationAlgebraHom` is surjective on sections over an affine open of `U`. -/
 theorem surjective_normalConeToDeformationAlgebraHom_app
     (W : i.coborderRange.toScheme.affineOpens) :
-    Function.Surjective ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.1)).hom :=
-  surjective_right_app_comp _ _ (op W.1) (surjective_toConormalAlgebraHom_app i W)
+    Function.Surjective ((normalConeToDeformationAlgebraHom i).right.hom.app (op W.val)).hom :=
+  surjective_right_app_comp _ _ (op W.val) (surjective_toConormalAlgebraHom_app i W)
     (surjective_right_app_of_iso ((algebraPushforward i.liftCoborder).mapIso
-      (pushforwardAlgebraIso (conormalAlgebraSheaf i)).symm) (op W.1))
+      (pushforwardAlgebraIso (conormalAlgebraSheaf i)).symm) (op W.val))
 
 /-- **The normal cone as the special fibre of the deformation space**: the morphism
 `κ : C_ZX ⟶ D` over `g : Z ⟶ U` whose algebra component is `Ψ`. -/
@@ -187,7 +187,7 @@ instance isClosedImmersion_normalConeToDeformation :
   Stacks.RelativeSpec.isClosedImmersion_pairToHom (s := deformationSituation i) _
     (fun W : i.coborderRange.toScheme.affineOpens => W) (iSup_affineOpens_eq_top _)
     (fun W => Stacks.RelativeSpec.isAffineOpen_toBase_preimage (normalConeSituation i)
-      ⟨i.liftCoborder ⁻¹ᵁ W.1, W.2.preimage i.liftCoborder⟩)
+      ⟨i.liftCoborder ⁻¹ᵁ W.val, W.property.preimage i.liftCoborder⟩)
     (fun W => surjective_normalConeToDeformationAlgebraHom_app i W)
 
 end Stacks.Deformation

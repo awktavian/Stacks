@@ -80,7 +80,7 @@ affine open `U` of `X` admits a decomposition `U = ∐ U_i` into constructible l
 subschemes such that every restriction `K|_{U_i}` is adic lisse. -/
 @[stacks 09C4 "part (2): adic constructible"]
 abbrev IsAdicConstructibleViaDerivedInverseImage (K : DerivedSheaves.{u, r, w} X Λ) : Prop :=
-  ∀ U : X.affineOpens, ∃ s : Scheme.ConstructibleStratification X U.1,
+  ∀ U : X.affineOpens, ∃ s : Scheme.ConstructibleStratification X U.val,
     ∀ i, IsAdicLisseDerivedSheaf.{u, r, w} (s.piece i) Λ I
       ((derivedInverseImage.{u, r, w} (s.inclusion i) Λ).obj K)
 
@@ -97,7 +97,7 @@ theorem exists_stratification_connectedSpace_isFiniteTypeLocallyConstant.{v}
     {X : Scheme.{u}} [IsNoetherian X] {Λ : Type v} [CommRing Λ] [IsNoetherianRing Λ] {m : ℕ}
     (F : Fin m → Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) v w} Λ))
     (hF : ∀ k, IsConstructibleModuleSheaf'.{u, v, w} X Λ (F k)) (U : X.affineOpens) :
-    ∃ s : Scheme.ConstructibleStratification X U.1, (∀ j, ConnectedSpace (s.piece j)) ∧
+    ∃ s : Scheme.ConstructibleStratification X U.val, (∀ j, ConnectedSpace (s.piece j)) ∧
       ∀ k j, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, max v w, v}
         (Scheme.ProEt.topology (s.piece j)) Λ
         ((proetaleModuleInverseImage.{u, v, w} (s.inclusion j) Λ).obj (F k)) := by
@@ -127,7 +127,7 @@ theorem exists_stratification_connectedSpace_isFiniteTypeLocallyConstant_homolog
     {X : Scheme.{u}} [IsNoetherian X] {Λ : Type (max (u + 1) w)} [CommRing Λ]
     [IsNoetherianRing Λ] {I : Ideal Λ} {K : DerivedSheaves.{u, max (u + 1) w, w} X Λ}
     (hK : IsConstructibleViaDerivedReduction.{u, w} X Λ I K) (U : X.affineOpens) :
-    ∃ s : Scheme.ConstructibleStratification X U.1, (∀ j, ConnectedSpace (s.piece j)) ∧
+    ∃ s : Scheme.ConstructibleStratification X U.val, (∀ j, ConnectedSpace (s.piece j)) ∧
       ∀ (i : ℤ) j, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1,
           max (u + 1) w, max (u + 1) w}
         (Scheme.ProEt.topology (s.piece j)) (Λ ⧸ I)

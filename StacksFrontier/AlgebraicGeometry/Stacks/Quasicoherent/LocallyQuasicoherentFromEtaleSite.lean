@@ -94,19 +94,19 @@ theorem isQuasicoherentOnSite_restrictModuleToSmallEtale
     (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) M.val,
       restrictModuleToSmallEtale_isSheaf B E h S hS p hp x M.val M.isSheaf⟩ :
-      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x))).IsQuasicoherentOnSite := by
   let := isEquivalence_overPost B S hS p hp x
-  let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   let J := associatedTopology B S hS p (etaleTopology B)
-  let K := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
+  let K := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
   obtain ⟨h₁, h₂⟩ := isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x
   have : q.IsContinuous K J := h₁
   have : q.IsCocontinuous K J := h₂
   have : ∀ X, (Over.post (X := X) q).IsContinuous (K.over X) (J.over (q.obj X)) :=
     fun X => Functor.isContinuous_overPost K J q X
-  let φ : SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x) ⟶
+  let φ : SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x) ⟶
       (q.sheafPushforwardContinuous RingCat.{u} K J).obj
         (ringStructureSheafCore B S hS p hp (etaleTopology B)
           (etaleTopology_le_topology B)) :=
@@ -117,7 +117,7 @@ theorem isQuasicoherentOnSite_restrictModuleToSmallEtale
       inferInstanceAs (IsIso (localStructurePresheafIso B E h S hS p hp x
         (etaleTopology B) (etaleTopology_le_topology B)).hom)
     exact isIso_of_reflects_iso φ (sheafToPresheaf K RingCat.{u})
-  have hcol : ∀ (X : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)) (Y : 𝒳)
+  have hcol : ∀ (X : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)) (Y : 𝒳)
       (f : q.obj X ⟶ Y),
       Limits.PreservesColimitsOfSize.{max (u + 1) m, max (u + 1) m}
         (SheafOfModules.pushforward.{max (u + 1) m}

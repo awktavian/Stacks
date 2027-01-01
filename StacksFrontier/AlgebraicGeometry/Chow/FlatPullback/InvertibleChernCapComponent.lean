@@ -66,21 +66,21 @@ of an integral closed subscheme `W ⊆ X` lies over the generic point of `W`. -/
 theorem base_genericPoint_irreducibleComponents_comap {X' X : Scheme.{u}} (f : X' ⟶ X)
     [LocallyOfFiniteType f] [Flat f] (W : X.IdealSheafData) [IsIntegral W.subscheme]
     (V : irreducibleComponents (W.comap f).subscheme) :
-    f.base ((W.comap f).subschemeι.base V.2.1.genericPoint) =
+    f.base ((W.comap f).subschemeι.base V.property.1.genericPoint) =
       W.subschemeι.base (genericPoint W.subscheme) := by
   have := flat_comapRestrict W f
-  have := isIntegral_integralComponentAt V.2.1.genericPoint
+  have := isIntegral_integralComponentAt V.property.1.genericPoint
   have := isDominant_subschemeι_integralComponentAt_comp (comapRestrict W f) V
-  have h1 : ((integralComponentAt V.2.1.genericPoint).subschemeι ≫ comapRestrict W f).base
-      (genericPoint (integralComponentAt V.2.1.genericPoint).subscheme) =
+  have h1 : ((integralComponentAt V.property.1.genericPoint).subschemeι ≫ comapRestrict W f).base
+      (genericPoint (integralComponentAt V.property.1.genericPoint).subscheme) =
       genericPoint W.subscheme :=
     Stacks.Divisors.base_genericPoint_of_isDominant _
-  have h2 : (comapRestrict W f).base V.2.1.genericPoint = genericPoint W.subscheme := by
+  have h2 : (comapRestrict W f).base V.property.1.genericPoint = genericPoint W.subscheme := by
     rw [← h1, Scheme.Hom.comp_apply]
     exact congrArg (comapRestrict W f).base
-      (subschemeι_genericPoint_integralComponentAt V.2.1.genericPoint).symm
-  have h3 : f.base ((W.comap f).subschemeι.base V.2.1.genericPoint) =
-      W.subschemeι.base ((comapRestrict W f).base V.2.1.genericPoint) := by
+      (subschemeι_genericPoint_integralComponentAt V.property.1.genericPoint).symm
+  have h3 : f.base ((W.comap f).subschemeι.base V.property.1.genericPoint) =
+      W.subschemeι.base ((comapRestrict W f).base V.property.1.genericPoint) := by
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, comapRestrict_subschemeι]
   rw [h3, h2]
 
@@ -91,7 +91,7 @@ theorem exists_irreducibleComponents_of_flatPullbackWeight_ne_zero (C : ChowSitu
     {X' X : Scheme.{u}} (sX' : X' ⟶ C.S) [LocallyOfFiniteType sX'] (f : X' ⟶ X) (x : X) (j : ℤ)
     {x' : X'} (hx' : f.base x' = x) (hw : flatPullbackWeight C sX' f j x' ≠ 0) :
     ∃ V : irreducibleComponents ((integralComponentAt x).comap f).subscheme,
-      ((integralComponentAt x).comap f).subschemeι.base V.2.1.genericPoint = x' := by
+      ((integralComponentAt x).comap f).subschemeι.base V.property.1.genericPoint = x' := by
   classical
   subst hx'
   have hw' : closedSubschemeCycleCoeff C sX'
@@ -101,9 +101,9 @@ theorem exists_irreducibleComponents_of_flatPullbackWeight_ne_zero (C : ChowSitu
   · rename_i h
     obtain ⟨ξ, hξ, -⟩ := h
     refine ⟨genericPoints.component ξ, ?_⟩
-    have hgen : (genericPoints.component ξ).2.1.genericPoint = ξ.1 :=
-      ((genericPoints.component ξ).2.1.isGenericPoint_genericPoint
-        (isClosed_of_mem_irreducibleComponents _ (genericPoints.component ξ).2)).eq
+    have hgen : (genericPoints.component ξ).property.1.genericPoint = ξ.val :=
+      ((genericPoints.component ξ).property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents _ (genericPoints.component ξ).property)).eq
         (genericPoints.isGenericPoint ξ)
     rw [hgen]
     exact hξ
@@ -139,24 +139,24 @@ theorem extendCycleGroup_flatPullback_cycleAssociatedToClosedSubscheme_apply
     (hx : relativeDimension C.dimensionFunction p x = k + 1) (y' : X') :
     ((firstChernCapRule C (f ≫ p) (k + (r : ℤ)) chern').extendCycleGroup
         (hcast ▸ flatPullback C (f ≫ p) p f rfl r hf (k + 1)
-          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).1 y'
+          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).val y'
       = ∑ᶠ x' ∈ f.base ⁻¹' {x},
           flatPullbackWeight C (f ≫ p) f (k + 1 + (r : ℤ)) x' *
-            (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').1 y' := by
+            (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').val y' := by
   set R' := firstChernCapRule C (f ≫ p) (k + (r : ℤ)) chern' with hR'
   set α₀ := cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)
     with hα₀
   set γ := flatPullback C (f ≫ p) p f rfl r hf (k + 1) α₀ with hγ
-  have hone : α₀.1 x = 1 :=
+  have hone : α₀.val x = 1 :=
     cycleAssociatedToClosedSubscheme_integralComponentAt_self C p x
       (schemeDeltaDimension_integralComponentAt_of_eq C p hx)
-  have hzero : ∀ z : X, z ≠ x → α₀.1 z = 0 := fun z hz ↦
+  have hzero : ∀ z : X, z ≠ x → α₀.val z = 0 := fun z hz ↦
     cycleAssociatedToClosedSubscheme_integralComponentAt_of_ne C p (k + 1) x hz
-  have h0 : (R'.extendCycleGroup (hcast ▸ γ)).1 y' =
-      ∑ᶠ x' : X', γ.1 x' *
-        (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').1 y' := by
-    rw [show (R'.extendCycleGroup (hcast ▸ γ)).1 y' =
-        R'.toComponentRule.extendCoeff (hcast ▸ γ : CycleGroup C (f ≫ p) _).1 y' from rfl,
+  have h0 : (R'.extendCycleGroup (hcast ▸ γ)).val y' =
+      ∑ᶠ x' : X', γ.val x' *
+        (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').val y' := by
+    rw [show (R'.extendCycleGroup (hcast ▸ γ)).val y' =
+        R'.toComponentRule.extendCoeff (hcast ▸ γ : CycleGroup C (f ≫ p) _).val y' from rfl,
       val_cycleGroup_cast C (f ≫ p) hcast γ]
     rfl
   rw [h0, ← finsum_mem_univ,
@@ -168,9 +168,9 @@ theorem extendCycleGroup_flatPullback_cycleAssociatedToClosedSubscheme_apply
     refine ⟨fun _ ↦ ?_, fun _ ↦ Set.mem_univ x'⟩
     by_contra hne
     refine hx' ?_
-    have hγ0 : γ.1 x' = 0 := by
+    have hγ0 : γ.val x' = 0 := by
       rw [hγ, flatPullback_apply, hzero (f.base x') (by exact hne), zero_mul]
-    change γ.1 x' * (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').1 y' = 0
+    change γ.val x' * (firstChernComponentCycleAt C (f ≫ p) (k + (r : ℤ)) chern' x').val y' = 0
     rw [hγ0, zero_mul]
 
 /-- The cap product cycle of the component case of Stacks 02SS is supported on the inverse image
@@ -182,7 +182,7 @@ theorem extendCycleGroup_eq_zero_of_notMem_range
     (hy' : y' ∉ Set.range ((integralComponentAt x).comap f).subschemeι.base) :
     ((firstChernCapRule C (f ≫ p) (k + (r : ℤ)) chern').extendCycleGroup
         (hcast ▸ flatPullback C (f ≫ p) p f rfl r hf (k + 1)
-          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).1 y'
+          (cycleAssociatedToClosedSubscheme C p (integralComponentAt x).subschemeι (k + 1)))).val y'
       = 0 := by
   rw [extendCycleGroup_flatPullback_cycleAssociatedToClosedSubscheme_apply C p f r hf k chern'
     hcast x hx y']
@@ -198,7 +198,7 @@ theorem extendCycleGroup_eq_zero_of_notMem_range
     ((integralComponentAt x).comap f).subschemeι.isClosedEmbedding.isClosed_range
   refine hclosed.closure_subset_iff.2 ?_ hmem
   rw [Set.singleton_subset_iff, ← hV]
-  exact ⟨V.2.1.genericPoint, rfl⟩
+  exact ⟨V.property.1.genericPoint, rfl⟩
 
 end Extend
 
@@ -217,10 +217,10 @@ theorem finite_irreducibleComponents_mem {Z : Scheme.{u}} [IsLocallyNoetherian Z
 component is that component. -/
 theorem coe_support_integralComponentAt_genericPoint {Z : Scheme.{u}}
     (V : irreducibleComponents Z) :
-    ((integralComponentAt V.2.1.genericPoint).support : Set Z) = (V : Set Z) := by
+    ((integralComponentAt V.property.1.genericPoint).support : Set Z) = (V : Set Z) := by
   rw [coe_support_integralComponentAt]
-  exact (V.2.1.isGenericPoint_genericPoint
-    (isClosed_of_mem_irreducibleComponents _ V.2)).def
+  exact (V.property.1.isGenericPoint_genericPoint
+    (isClosed_of_mem_irreducibleComponents _ V.property)).def
 
 end Stacks.Chow
 

@@ -68,11 +68,11 @@ theorem exists_isTwoFibreProduct_keelMoriModuliSpace_of_isEtale_of_isSeparated
     ∃ (M M' : AlgebraicSpaces B S hS)
       (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
       (f' : 𝒳' ⟶ algebraicSpaceStack.{u, w} B S hS M'.obj M'.property) (g : M' ⟶ M)
-      (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).1 = h.hom ≫ f.hom),
+      (hcomm : f'.hom ≫ (associatedMap B S hS g.hom).val = h.hom ≫ f.hom),
       Space.IsEtale B S hS g.hom ∧ Space.IsSeparated B S hS g.hom ∧
       Nonempty (Bicategory.IsTwoFibreProduct
         (⟨𝒳'.val, f'.hom, h.hom, eqToIso hcomm⟩ :
-          Bicategory.TwoCommSq (associatedMap B S hS g.hom).1 f.hom)) ∧
+          Bicategory.TwoCommSq (associatedMap B S hS g.hom).val f.hom)) ∧
       (IsUniformCategoricalModuliSpace B S hS M f.hom ∧ AlgebraicStacks.IsSeparated B S hS f ∧
         IsQuasiCompactMorphism.{u, w} B S hS f ∧ UniversalHomeomorphism B S hS f) ∧
       (IsUniformCategoricalModuliSpace B S hS M' f'.hom ∧ AlgebraicStacks.IsSeparated B S hS f' ∧

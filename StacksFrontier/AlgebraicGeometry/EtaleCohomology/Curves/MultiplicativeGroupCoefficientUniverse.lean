@@ -34,6 +34,10 @@ preservation of injective objects — are `AlgebraicGeometry.etaleUlift_properti
 * [Stacks Project, Tag 0A21](https://stacks.math.columbia.edu/tag/0A21)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -57,7 +61,7 @@ theorem isCurve_opensι_comp (k : Type u) [Field k] {X : Scheme.{u}} (g : X ⟶ 
   refine (isCurve_iff k _).2 ⟨{ }, ?_⟩
   rw [← IsCurve.topologicalKrullDim_eq_one (k := k) (f := g)]
   obtain ⟨x⟩ := ‹Nonempty U›
-  exact (topologicalKrullDim_eq_of_isOpen k X g (U : Set X) U.isOpen ⟨x.1, x.2⟩).symm
+  exact (topologicalKrullDim_eq_of_isOpen k X g (U : Set X) U.isOpen ⟨x.val, x.property⟩).symm
 
 end AlgebraicGeometry
 

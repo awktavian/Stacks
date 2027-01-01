@@ -45,6 +45,10 @@ images is the hypothesis `AlgebraicGeometry.Space.AcyclicHigherDirectImages` of
 * [Stacks Project, Tag 015A](https://stacks.math.columbia.edu/tag/015A)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -54,7 +58,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -63,8 +66,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 /-- **The cohomology sheaves of `Rf_*(𝓜[0])` are the higher direct images**:
 `H^n(Rf_*(𝓜[0])) ≅ R^n f_*𝓜` for a morphism `f` of algebraic spaces and an `𝒪_X`-module `𝓜`. -/
 def homologyDerivedModulePushforwardSingleZeroIso (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
-    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj
+    (M : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
+    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
         ((DerivedCategory.singleFunctor _ 0).obj M)) ≅
       ((modulePushforward B S hS f).rightDerived n).obj M :=
@@ -77,18 +80,21 @@ def homologyDerivedModulePushforwardSingleZeroIso (f : X ⟶ Y)
 `Γ(Y, H^n(Rf_*(𝓜[0]))) ≅ R^n(Γ(Y, f_* −))(𝓜)` when the higher direct images of `𝓜` are
 acyclic for global sections on `Y`. -/
 def globalSectionsHomologyDerivedModulePushforwardSingleIso (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hcoh : AcyclicHigherDirectImages B S hS f M) (n : ℕ) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hcoh : AcyclicHigherDirectImages B S hS f
+        M) (n : ℕ) :
     (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) n).obj
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) n).obj
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
           ((DerivedCategory.singleFunctor _ 0).obj M))) ≅
       ((modulePushforward B S hS f ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived n).obj M :=
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived n).obj M :=
   (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).mapIso
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).mapIso
     (homologyDerivedModulePushforwardSingleZeroIso B S hS f M n) ≪≫
   (globalSectionsRightDerivedIso B S hS f M (acyclicPushforwardOfInjective B S hS f) hcoh n).symm
 

@@ -81,7 +81,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- On the unit module a regular function is its own multiple of the unit function.  The result
 type is ascribed so that the scalar action is the module action the chartwise transpose is
 semilinear over, and not the ring's own multiplication. -/
-private theorem unit_smul_one {Z : AlgebraicSpaces B S hS} (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+private theorem unit_smul_one {Z : AlgebraicSpaces B S hS} (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (r : (structureRingSheaf B S hS Z).obj.obj W) :
     (r • (1 : (structureRingSheaf B S hS Z).obj.obj W) :
         (SheafOfModules.unit (structureRingSheaf B S hS Z)).val.obj W) = r :=
@@ -95,7 +95,7 @@ from the one value of the identification that corepresentability yields — its 
 function, `AlgebraicGeometry.Space.modulePullbackUnitIso_inv_val_app_one` — together with
 semilinearity. -/
 theorem modulePullbackUnitIso_hom_val_app_modulePullbackUnitSection
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (structureRingSheaf B S hS X').obj.obj (op d.V)) :
     (modulePullbackUnitIso B S hS g).hom.val.app (op d.U)
         (modulePullbackUnitSection B S hS g
@@ -205,7 +205,7 @@ spelling.  The library's
 `AlgebraicGeometry.Space.modulePullbackUnitIso_hom_val_app_modulePullbackChartSection` is the
 special case of the unit function; this is the general one. -/
 theorem modulePullbackUnitIso_hom_val_app_chartSection
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (structureRingSheaf B S hS X').obj.obj (op d.V)) :
     (modulePullbackUnitIso B S hS g).hom.val.app (op d.U)
         (modulePullbackChartSection B S hS g

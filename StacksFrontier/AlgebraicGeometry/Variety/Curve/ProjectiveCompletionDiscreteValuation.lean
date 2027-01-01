@@ -260,7 +260,7 @@ theorem exists_projective_completion_discreteValuation_of_isHQuasiProjective
   have hempty : IsEmpty (j.toNormalization.fiber y) := by
     refine ⟨fun z => hy ⟨j.toNormalization.fiberι y z, ?_⟩⟩
     have hp := (j.toNormalization.fiberHomeo y z).property
-    change j.toNormalization.base ((j.toNormalization.fiberHomeo y z).1) = y at hp
+    change j.toNormalization.base ((j.toNormalization.fiberHomeo y z).val) = y at hp
     rw [Scheme.Hom.fiberHomeo_apply] at hp
     exact hp
   exact isDiscreteValuationRing_stalk_normalization_of_isEmpty_fiber j hNagata y hdim1 hempty

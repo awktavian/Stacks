@@ -220,7 +220,7 @@ theorem saturationIdentification [CompactSpace (AlgebraicGeometry.Proj 𝒮)]
     {Z : Scheme.{u}} (i : Z ⟶ Proj 𝒮) [IsClosedImmersion i] :
     SaturationIdentification 𝒮 i := by
   obtain ⟨D, t, hD, ht, hcov⟩ := exists_equalDegree_finite_cover 𝒮
-  have hfam : ∀ j : {x : S // x ∈ t}, (j : S) ∈ 𝒮 D := fun j => ht _ j.2
+  have hfam : ∀ j : {x : S // x ∈ t}, (j : S) ∈ 𝒮 D := fun j => ht _ j.property
   exact Stacks.ProjQuotientChartIdeal.saturationIdentification_of_app_awayMk_eq_ideal 𝒮 i
     (fun j : {x : S // x ∈ t} => (j : S)) (fun _ => D) hfam (fun _ => hD) hcov
     fun j n a ha => app_awayMk_eq_zero_iff 𝒮 hD

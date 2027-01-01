@@ -162,6 +162,9 @@ The module universe is the universe `u` of the schemes, because
 * [Stacks Project, Tag 03G9](https://stacks.math.columbia.edu/tag/03G9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -179,7 +182,7 @@ The direct image is `AlgebraicGeometry.Space.modulePushforward`, the one of Stac
 `𝒪`-coefficients; the variant with coefficients in `f_*𝒪_X` is
 `AlgebraicGeometry.Space.DirectImagePreservesQuasicoherence`. -/
 def ModulePushforwardPreservesQuasicoherence {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) : Prop :=
-  ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite →
+  ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite →
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite
 
 /-- **The kernel clause of Stacks 03M1 for a single algebraic space**, as a property of it: the
@@ -218,18 +221,18 @@ theorem overlapImmersion_eq :
 
 /-- The direct image `j_*H` to `X` of the `𝒪_U`-module component of a glueing triple. -/
 def restrictionDirectImage :
-    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2 :=
+    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property :=
   Comma.fst _ _ ⋙ modulePushforward B S hS D.openImmersion
 
 /-- The direct image `f_*G` to `X` of the `𝒪_Y`-module component of a glueing triple. -/
 def ambientDirectImage :
-    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2 :=
+    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property :=
   Comma.snd _ _ ⋙ modulePushforward B S hS D.ambientMorphism
 
 /-- The direct image `(f ∘ j')_*(G|_V)` to `X` of the restriction to the overlap of the
 `𝒪_Y`-module component of a glueing triple. -/
 def overlapDirectImage :
-    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2 :=
+    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property :=
   (Comma.snd _ _ ⋙ modulePullback B S hS D.openImmersionOver) ⋙
     modulePushforward B S hS D.overlapImmersion
 
@@ -299,7 +302,7 @@ the glueing triple.  It is the kernel in the category of functors to the `𝒪_X
 quasi-coherence is assumed and the functoriality is that of a kernel. -/
 @[stacks 0AEX "the kernel module, as a functor of the glueing triple"]
 def glueingKernelDiagram :
-    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2 :=
+    D.moduleGlueingComma ⥤ Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property :=
   kernel D.glueingKernelMap
 
 /-- The value at a glueing triple of the module of Stacks 0AEX is the kernel of the value of the
@@ -314,7 +317,7 @@ def directImageSumObjIso (t : D.moduleGlueingComma) :
     (D.restrictionDirectImage ⊞ D.ambientDirectImage).obj t ≅
       D.restrictionDirectImage.obj t ⊞ D.ambientDirectImage.obj t :=
   have := preservesBinaryBiproducts_of_preservesBiproducts
-    ((evaluation D.moduleGlueingComma (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)).obj t)
+    ((evaluation D.moduleGlueingComma (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)).obj t)
   ((evaluation _ _).obj t).mapBiprod _ _
 
 /-! ### Quasi-coherence and the functor of Stacks 0AEX -/
@@ -381,7 +384,7 @@ theorem isQuasicoherentOnSite_glueingKernelDiagram_obj
       ModulePushforwardPreservesQuasicoherence B S hS D.overlapImmersion)
     (quasicoherentPullback_openImmersionOver :
       HasLocalInverseImagePresentations B S hS D.openImmersionOver)
-    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.1 D.spaceX.2)
+    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.obj D.spaceX.property)
     (t : D.moduleGlueingComma) (hleft : t.left.IsQuasicoherentOnSite)
     (hright : t.right.IsQuasicoherentOnSite) :
     (D.glueingKernelDiagram.obj t).IsQuasicoherentOnSite :=
@@ -408,8 +411,8 @@ def glueingKernelModules
       ModulePushforwardPreservesQuasicoherence B S hS D.overlapImmersion)
     (quasicoherentPullback_openImmersionOver :
       HasLocalInverseImagePresentations B S hS D.openImmersionOver)
-    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.1 D.spaceX.2) :
-    D.moduleGlueingData ⥤ QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2 :=
+    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.obj D.spaceX.property) :
+    D.moduleGlueingData ⥤ QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ D.glueingKernelDiagram) fun t ↦
     D.isQuasicoherentOnSite_glueingKernelDiagram_obj quasicoherentPushforward_openImmersion
       quasicoherentPushforward_ambientMorphism quasicoherentPushforward_overlapImmersion
@@ -424,7 +427,7 @@ variable (quasicoherentPushforward_openImmersion :
       ModulePushforwardPreservesQuasicoherence B S hS D.overlapImmersion)
     (quasicoherentPullback_openImmersionOver :
       HasLocalInverseImagePresentations B S hS D.openImmersionOver)
-    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.1 D.spaceX.2)
+    (quasicoherentKernels : HasQuasicoherentKernels B S hS D.spaceX.obj D.spaceX.property)
 
 /-- The underlying `𝒪_X`-module of the value of `glueingKernelModules` at a glueing triple is the
 value of `glueingKernelDiagram` at that triple. -/

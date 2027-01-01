@@ -118,16 +118,16 @@ theorem infinitesimalAutomorphisms_schemeMorphismDeformation_eq_bot
     {x₀ : (schemeMorphismDeformationCategoryProjection f pX pY hf).Fiber A₀}
     {xε : (schemeMorphismDeformationCategoryProjection f pX pY hf).Fiber Aε}
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hpair : IsCanonicalDualNumberPair g e)
-    (i : x₀.1 ⟶ xε.1)
+    (i : x₀.val ⟶ xε.val)
     (hi : (schemeMorphismDeformationCategoryProjection f pX pY hf).IsHomLift g i) :
     infinitesimalAutomorphisms hp g e hpair i hi = ⊥ := by
   obtain ⟨-, iε, -, -, -⟩ := hpair
   rw [Subgroup.eq_bot_iff_forall]
   intro a _
   obtain ⟨y, rfl⟩ := xε
-  exact Iso.ext <| Functor.Fiber.hom_ext <|
-    schemeMorphismDeformation_hom_eq_id_of_derivations f pX pY hf hX hY y iε a.hom.1
-      (map_eq_id_of_isHomLift_id a.hom.1 a.hom.2)
+  exact Aut.ext <| Iso.ext <| Functor.Fiber.hom_ext <|
+    schemeMorphismDeformation_hom_eq_id_of_derivations f pX pY hf hX hY y iε a.asIso.hom.val
+      (map_eq_id_of_isHomLift_id a.asIso.hom.val a.asIso.hom.property)
 
 end Deformation.Examples
 

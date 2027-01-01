@@ -64,10 +64,10 @@ variable (B : AlgebraicGeometry.BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Conta
 of restriction, obtained from the right Kan extension along composition with `U ⟶ X`, which
 carries sheaves to sheaves because that composition is cocontinuous. -/
 public abbrev abelianDirectImage :
-    Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property) AddCommGrpCat.{u + 1} ⥤
+    Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) AddCommGrpCat.{u + 1} ⥤
       Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1} :=
   (smallEtalePostcompose B X hX U).sheafPushforwardCocontinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- Restriction of abelian étale sheaves along `U ⟶ X` is left adjoint to direct image. This
@@ -76,7 +76,7 @@ canonical map `j^{-1}j_*F ⟶ F`. -/
 public def abelianDirectImageAdjunction :
     abelianRestriction B X hX U ⊣ abelianDirectImage B X hX U :=
   (smallEtalePostcompose B X hX U).sheafAdjunctionCocontinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 variable [IsOpenImmersion (B.inclusion.map U.obj.hom)]
@@ -91,7 +91,7 @@ public theorem abelianDirectImageAdjunction_counit_isIso :
     IsIso (abelianDirectImageAdjunction B X hX U).counit := by
   have : Mono U.obj.hom := B.inclusion.mono_of_mono_map inferInstance
   exact Functor.isIso_sheafAdjunctionCocontinuous_counit (smallEtalePostcompose B X hX U)
-    AddCommGrpCat.{u + 1} (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    AddCommGrpCat.{u + 1} (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- Direct image of abelian étale sheaves along an open immersion is fully faithful, the counit

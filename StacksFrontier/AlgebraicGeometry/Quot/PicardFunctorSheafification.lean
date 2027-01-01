@@ -147,7 +147,7 @@ def objectPicardClass {T : s.SchemesOver} (A : PicardObject s) (h : A.T = T) : s
 class is the Picard class of the invertible module. -/
 @[simp]
 theorem objectPicardClass_mk (T : s.SchemesOver)
-    (L : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) :
     objectPicardClass s ⟨T, L, hL⟩ rfl = picardClass (s.baseChange T) L hL :=
   rfl
@@ -156,7 +156,7 @@ theorem objectPicardClass_mk (T : s.SchemesOver)
 `Picardstack_{X/B, T}`. -/
 def fibrePicardClass {T : s.SchemesOver}
     (A : (picardProjection (modulePushforwardCoherence B S hS) s).Fiber T) : s.picardAt T :=
-  objectPicardClass s A.1 A.2
+  objectPicardClass s A.val A.property
 
 /-- Two objects of `Picardstack_{X/B}` lying over one test scheme `T` may be taken to be
 `⟨T, L, hL⟩` and `⟨T, L', hL'⟩`, with the equalities of test schemes `rfl`. -/
@@ -196,9 +196,9 @@ same Picard class**, stated for objects of the fibre. -/
 theorem fibrePicardClass_eq_of_hom {T : s.SchemesOver}
     {A C : (picardProjection (modulePushforwardCoherence B S hS) s).Fiber T} (m : A ⟶ C) :
     fibrePicardClass s A = fibrePicardClass s C := by
-  refine objectPicardClass_eq_of_hom s A.2 C.2 m.1 ?_
+  refine objectPicardClass_eq_of_hom s A.property C.property m.val ?_
   have h : (picardProjection (modulePushforwardCoherence B S hS) s).map
-      (Functor.Fiber.fiberInclusion.map m) = eqToHom A.2 ≫ 𝟙 T ≫ eqToHom C.2.symm :=
+      (Functor.Fiber.fiberInclusion.map m) = eqToHom A.property ≫ 𝟙 T ≫ eqToHom C.property.symm :=
     IsHomLift.fac' _ (𝟙 T) _
   rwa [Category.id_comp] at h
 
@@ -237,9 +237,10 @@ def fibreIsoClassEquiv (T : s.SchemesOver) :
         induction d using _root_.Quotient.ind with
         | _ C =>
           refine _root_.Quotient.sound ((Functor.isIsomorphicSetoid_r_iff _ _).2 ?_)
-          obtain ⟨m, hmb⟩ := exists_hom_of_objectPicardClass_eq s A.1 C.1 A.2 C.2 hcd
+          obtain ⟨m, hmb⟩ :=
+            exists_hom_of_objectPicardClass_eq s A.val C.val A.property C.property hcd
           have : (picardProjection (modulePushforwardCoherence B S hS) s).IsHomLift (𝟙 T) m :=
-            IsHomLift.of_fac' _ (𝟙 T) m A.2 C.2 (by rw [Category.id_comp]; exact hmb)
+            IsHomLift.of_fac' _ (𝟙 T) m A.property C.property (by rw [Category.id_comp]; exact hmb)
           have mf : A ⟶ C :=
             Functor.Fiber.homMk (picardProjection (modulePushforwardCoherence B S hS) s) T m
           have := (isGroupoid_fiber_picardProjection s T).all_isIso mf

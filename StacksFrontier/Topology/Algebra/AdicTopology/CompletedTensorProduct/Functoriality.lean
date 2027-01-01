@@ -67,12 +67,12 @@ public theorem tensorProductSubmodule_map_le
       tensorProductSubmodule P Q := by
   have hleft : TensorProduct.map f g ∘ₗ TensorProduct.map (P.comap f).subtype LinearMap.id =
       TensorProduct.map P.subtype (LinearMap.id : N' →ₗ[R] N') ∘ₗ
-        TensorProduct.map ((f ∘ₗ (P.comap f).subtype).codRestrict P (fun x => x.2)) g := by
+        TensorProduct.map ((f ∘ₗ (P.comap f).subtype).codRestrict P (fun x => x.property)) g := by
     ext x y
     rfl
   have hright : TensorProduct.map f g ∘ₗ TensorProduct.map LinearMap.id (Q.comap g).subtype =
       TensorProduct.map (LinearMap.id : M' →ₗ[R] M') Q.subtype ∘ₗ
-        TensorProduct.map f ((g ∘ₗ (Q.comap g).subtype).codRestrict Q (fun x => x.2)) := by
+        TensorProduct.map f ((g ∘ₗ (Q.comap g).subtype).codRestrict Q (fun x => x.property)) := by
     ext x y
     rfl
   unfold tensorProductSubmodule
@@ -103,10 +103,10 @@ public theorem continuous_tensorProduct_map
   refine ((hasBasis_tensorProductTopology (R := R) (M := M) (N := N)).tendsto_iff
     (hasBasis_tensorProductTopology (R := R) (M := M') (N := N'))).mpr ?_
   intro i _
-  refine ⟨(⟨i.1.1.comap f, ?_⟩, ⟨i.2.1.comap g, ?_⟩), trivial, fun x hx ↦ ?_⟩
-  · simpa [Submodule.comap_coe] using i.1.2.preimage hf
-  · simpa [Submodule.comap_coe] using i.2.2.preimage hg
-  · exact tensorProductSubmodule_map_le f g i.1.1 i.2.1
+  refine ⟨(⟨i.1.val.comap f, ?_⟩, ⟨i.2.val.comap g, ?_⟩), trivial, fun x hx ↦ ?_⟩
+  · simpa [Submodule.comap_coe] using i.1.property.preimage hf
+  · simpa [Submodule.comap_coe] using i.2.property.preimage hg
+  · exact tensorProductSubmodule_map_le f g i.1.val i.2.val
       (Submodule.mem_map_of_mem (show x ∈ tensorProductSubmodule _ _ from hx))
 
 end

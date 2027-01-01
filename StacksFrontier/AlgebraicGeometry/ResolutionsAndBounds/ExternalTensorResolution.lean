@@ -151,12 +151,12 @@ theorem exists_isFiniteLocallyFree_epi_externalTensorProduct (f : X ⟶ S) (g : 
   have : F.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent F
   obtain ⟨m, U, V, haff, hcov⟩ := exists_finite_affine_product_cover f g
   have hgen : ∀ i : Fin m, ∃ (k : ℕ)
-      (s : Fin k → Γ(F, pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1)),
+      (s : Fin k → Γ(F, pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val)),
       ∀ (W₁ : (pullback f g).Opens)
-        (h₁ : W₁ ≤ pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1)
+        (h₁ : W₁ ≤ pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val)
         (t : Γ(F, W₁)) (p : (pullback f g : Scheme.{u})), p ∈ W₁ →
         ∃ (W₂ : (pullback f g).Opens) (h₂ : W₂ ≤ W₁)
-          (h₃ : W₂ ≤ pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1), p ∈ W₂ ∧
+          (h₃ : W₂ ≤ pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val), p ∈ W₂ ∧
           ∃ c : Fin k → Γ(pullback f g, W₂),
             F.presheaf.map (homOfLE h₂).op t =
               ∑ j, c j • F.presheaf.map (homOfLE h₃).op (s j) := by
@@ -165,20 +165,20 @@ theorem exists_isFiniteLocallyFree_epi_externalTensorProduct (f : X ⟶ S) (g : 
     exact ⟨k, s, fun W₁ h₁ t p hp => hs h₁ t p hp⟩
   choose k s hs using hgen
   choose Em Gm hEm hGm φ hφ using fun (i : Fin m) (j : Fin (k i)) =>
-    exists_hom_app_eq_smul_restrict f g F (U i).1 (V i).1 (s i j)
+    exists_hom_app_eq_smul_restrict f g F (U i).val (V i).val (s i j)
   obtain ⟨E', G', hE', hG', θ, hfac⟩ := exists_factor_externalTensorProduct f g F
     (Λ := Σ i : Fin m, Fin (k i)) (fun l => Em l.1 l.2) (fun l => Gm l.1 l.2)
     (fun l => hEm l.1 l.2) (fun l => hGm l.1 l.2) (fun l => φ l.1 l.2)
   choose ι hι using hfac
   refine ⟨E', G', hE', hG', θ, epi_of_exists_app_eq θ fun W t p hp => ?_⟩
-  have hpT : p ∈ ⨆ i, pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1 := by
+  have hpT : p ∈ ⨆ i, pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val := by
     rw [hcov]
     trivial
   obtain ⟨i, hpi⟩ := Opens.mem_iSup.mp hpT
   obtain ⟨W₂, h₂, h₃, hpW₂, c, hc⟩ :=
-    hs i (W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1)) inf_le_right
+    hs i (W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val)) inf_le_right
       (F.presheaf.map (homOfLE (inf_le_left :
-        W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1) ≤ W)).op t)
+        W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val) ≤ W)).op t)
       p ⟨hp, hpi⟩
   choose Wl hWl hpWl u hu using fun j => hφ i j W₂ h₃ (c j) p hpW₂
   obtain ⟨Wc, hpWc, hWcW₂, hWcl⟩ := exists_opens_mem_le_of_fin Wl hpWl W₂ hpW₂

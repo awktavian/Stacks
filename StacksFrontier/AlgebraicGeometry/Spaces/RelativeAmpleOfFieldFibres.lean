@@ -54,7 +54,7 @@ theorem fieldValuedPoint_map_tautological {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
       ⟨t.carrier, t.contained, t.toBase, 𝟙 t.siteObject⟩ = t := by
   obtain ⟨K, hK, tb, v⟩ := t
   simp only [FieldValuedPoint.map, FieldValuedPoint.mk.injEq, heq_eq_eq, true_and]
-  show F.map (𝟙 _).op v = v
+  change F.map (𝟙 _).op v = v
   simp
 
 /-- The class of a field-valued point `t` of `F` lies in the image of the points of the scheme
@@ -80,18 +80,18 @@ The second clause is the first at the field-valued points of `Y'`, with Stacks 0
 factors through an open subspace exactly when it does so on points. -/
 theorem exists_isOpenSubspace_factors_iff_fieldFibres_of_isProper
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
-    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
+    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
       (∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L))) ∧
       ∀ ⦃Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y),
-        (∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
-          ∀ t : FieldValuedPoint B S hS Y'.1,
+        (∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ∀ t : FieldValuedPoint B S hS Y'.obj,
             ∃ (X'' : AlgebraicSpaces B S hS) (p'' : X'' ⟶ X)
               (f'' : X'' ⟶ schemeSpace t.siteObject),
               IsPullback p'' f'' f (ObjectProperty.homMk (yonedaEquiv.symm t.value) ≫ g) ∧
@@ -107,7 +107,7 @@ theorem exists_isOpenSubspace_factors_iff_fieldFibres_of_isProper
     refine (Category.assoc _ _ _).trans ?_
     rw [hl]
     rfl
-  · refine (factorsThrough_openSubspace_iff_points B S hS Y.2 Y'.2 V hV g.hom).mpr ?_
+  · refine (factorsThrough_openSubspace_iff_points B S hS Y.property Y'.property V hV g.hom).mpr ?_
     rintro _ ⟨y, rfl⟩
     obtain ⟨t, rfl⟩ := Quot.exists_rep y
     obtain ⟨X'', p'', f'', hsq, hamp⟩ := hfib t
@@ -116,9 +116,9 @@ theorem exists_isOpenSubspace_factors_iff_fieldFibres_of_isProper
     refine ⟨pointsMap B S hS _ l w, ?_⟩
     refine (pointsMap_comp_apply B S hS l V.ι w).symm.trans ?_
     rw [hl]
-    show pointsMap B S hS _ (yonedaEquiv.symm t.value ≫ g.hom) w = _
+    change pointsMap B S hS _ (yonedaEquiv.symm t.value ≫ g.hom) w = _
     rw [pointsMap_comp_apply]
-    exact congrArg (pointsMap B S hS Y'.1 g.hom) hw
+    exact congrArg (pointsMap B S hS Y'.obj g.hom) hw
 
 /-- **A module ample on the fibres over fields of a proper morphism is relatively ample.** Let
 `f : X ⟶ Y` be a proper morphism of algebraic spaces and `L` an invertible `𝒪_X`-module such that
@@ -129,10 +129,11 @@ By `exists_isOpenSubspace_factors_iff_fieldFibres_of_isProper` the identity of `
 through the open subspace of Stacks 0D3D, and the pullback of `L` along the identity is `L`. -/
 theorem isRelativelyAmple_of_isProper_of_fieldFibres
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (hfib : ∀ t : FieldValuedPoint B S hS Y.1,
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (hfib : ∀ t : FieldValuedPoint B S hS Y.obj,
       ∃ (X'' : AlgebraicSpaces B S hS) (p'' : X'' ⟶ X)
         (f'' : X'' ⟶ schemeSpace t.siteObject),
         IsPullback p'' f'' f (ObjectProperty.homMk (yonedaEquiv.symm t.value)) ∧
@@ -152,11 +153,12 @@ the restriction of `L` to `V` is invertible and ample relative to `V ⟶ Spec K`
 schemes (Stacks 01VH), then the pullback of `L` to that fibre is ample relative to the fibre in
 the sense of Stacks 0D31. This is Stacks 0D32, clause (2) implies clause (1). -/
 theorem isRelativelyAmple_fibre_of_scheme
-    {X Y : AlgebraicSpaces B S hS} {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (t : FieldValuedPoint B S hS Y.1) (V : BigFppfOver B S hS) (v : V ⟶ t.siteObject)
-    (q : yoneda.obj V ⟶ X.1)
+    {X Y : AlgebraicSpaces B S hS} {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (t : FieldValuedPoint B S hS Y.obj) (V : BigFppfOver B S hS) (v : V ⟶ t.siteObject)
+    (q : yoneda.obj V ⟶ X.obj)
     (hinv : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj V)
       (baseChangeModule B S hS L V q))
     (hamp : @Stacks.RelativeAmple.IsRelativelyAmple _ _ ((BigFppfOver.toScheme B S hS).map v)
@@ -198,11 +200,12 @@ This is `isRelativelyAmple_of_isProper_of_fieldFibres`, with each fibre read thr
 (`isRelativelyAmple_fibre_of_scheme`). -/
 theorem isRelativelyAmple_of_isProper_of_schemeFibres
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (hfib : ∀ t : FieldValuedPoint B S hS Y.1,
-      ∃ (V : BigFppfOver B S hS) (v : V ⟶ t.siteObject) (q : yoneda.obj V ⟶ X.1),
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (hfib : ∀ t : FieldValuedPoint B S hS Y.obj,
+      ∃ (V : BigFppfOver B S hS) (v : V ⟶ t.siteObject) (q : yoneda.obj V ⟶ X.obj),
         IsPullback q (yoneda.map v) f.hom (yonedaEquiv.symm t.value) ∧
           ∃ hinv : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj V)
               (baseChangeModule B S hS L V q),
@@ -213,7 +216,7 @@ theorem isRelativelyAmple_of_isProper_of_schemeFibres
   obtain ⟨V, v, q, hsq, hinv, hamp⟩ := hfib t
   exact ⟨representedAlgebraicSpace B S hS V, ObjectProperty.homMk q,
     ObjectProperty.homMk (yoneda.map v),
-    isPullback_homMk B S hS X.2 (isAlgebraicSpace_yoneda B S hS _) Y.2
+    isPullback_homMk B S hS X.property (isAlgebraicSpace_yoneda B S hS _) Y.property
       (isAlgebraicSpace_yoneda B S hS _) hsq,
     isRelativelyAmple_fibre_of_scheme hL t V v q hinv hamp⟩
 

@@ -125,22 +125,22 @@ noncomputable def henselianLocalRingRingEquivOfIsOpenImmersion
   letI hIsLocalX : IsLocalRing
       (↥(henselianLocalRing B S hS X hX (pointsMap B S hS U j x) hXdec) : Type (u + 1)) :=
     henselianLocalRing_isLocalRing B S hS X hX _ hXdec
-  letI hAlgU : Algebra (N.scheme.left.1.presheaf.stalk N.point)
+  letI hAlgU : Algebra (N.scheme.left.obj.presheaf.stalk N.point)
       (↥(henselianLocalRing B S hS U hU x hUdec) : Type (u + 1)) :=
     stalkAlgebra B S hS U hU x hUdec N
-  letI hAlgX : Algebra (N.scheme.left.1.presheaf.stalk N.point)
+  letI hAlgX : Algebra (N.scheme.left.obj.presheaf.stalk N.point)
       (↥(henselianLocalRing B S hS X hX (pointsMap B S hS U j x) hXdec) : Type (u + 1)) :=
     stalkAlgebra B S hS X hX _ hXdec ΦN
-  letI hHenselU : IsLocalRing.IsHenselization (N.scheme.left.1.presheaf.stalk N.point)
-      (IsLocalRing.ResidueField (N.scheme.left.1.presheaf.stalk N.point))
+  letI hHenselU : IsLocalRing.IsHenselization (N.scheme.left.obj.presheaf.stalk N.point)
+      (IsLocalRing.ResidueField (N.scheme.left.obj.presheaf.stalk N.point))
       (↥(henselianLocalRing B S hS U hU x hUdec) : Type (u + 1)) :=
     henselianLocalRing_isHenselization B S hS U hU x hUdec N
-  letI hHenselX : IsLocalRing.IsHenselization (N.scheme.left.1.presheaf.stalk N.point)
-      (IsLocalRing.ResidueField (N.scheme.left.1.presheaf.stalk N.point))
+  letI hHenselX : IsLocalRing.IsHenselization (N.scheme.left.obj.presheaf.stalk N.point)
+      (IsLocalRing.ResidueField (N.scheme.left.obj.presheaf.stalk N.point))
       (↥(henselianLocalRing B S hS X hX (pointsMap B S hS U j x) hXdec) : Type (u + 1)) :=
     henselianLocalRing_isHenselization B S hS X hX _ hXdec ΦN
   exact (StacksDraft.exists_ringEquiv_of_isHenselization
-    (R := N.scheme.left.1.presheaf.stalk N.point)
+    (R := N.scheme.left.obj.presheaf.stalk N.point)
     (H := (↥(henselianLocalRing B S hS U hU x hUdec) : Type (u + 1)))
     (H' :=
       (↥(henselianLocalRing B S hS X hX (pointsMap B S hS U j x) hXdec) : Type (u + 1)))).choose

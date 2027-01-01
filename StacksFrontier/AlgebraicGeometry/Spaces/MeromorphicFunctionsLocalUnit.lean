@@ -26,6 +26,10 @@ sections of `𝒪_F` with `c` regular (Stacks 0EMC), and `b = x · c` is then re
 * [Stacks Project, Tag 0ENC](https://stacks.math.columbia.edu/tag/0ENC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.regularSectionsLocalizationAlgebra
+attribute [local instance] AlgebraicGeometry.Space.regularSectionsLocalizationIsLocalization
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -88,7 +92,7 @@ theorem exists_sieve_isUnit_of_injective_mul (U : SmallEtale B S hS F)
         ((structurePresheaf B S hS F).map j.op
           (c : (structurePresheaf B S hS F).obj (op W)))) := fun Z j ↦
     isUnit_toMeromorphicFunctionSheaf B S hS F hF Z _
-      (isRegularSection_map B S hS F j _ c.2)
+      (isRegularSection_map B S hS F j _ c.property)
   have hres : ∀ (Z : SmallEtale B S hS F) (j : Z ⟶ W),
       ((meromorphicFunctionSheaf B S hS F hF).obj.map j.op).hom
           (((meromorphicFunctionSheaf B S hS F hF).obj.map k.op).hom x) =

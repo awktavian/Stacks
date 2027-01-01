@@ -80,7 +80,7 @@ instance hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy
 
 /-- The derived pullback exists along a composite of morphisms of small étale ringed topoi of
 algebraic spaces. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_comp {X Y Z : AlgebraicSpaces B S hS}
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_comp {X Y Z : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (g : Y ⟶ Z) :
     (pullbackOnHomotopy (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS g)
@@ -88,6 +88,8 @@ instance hasLeftDerivedFunctor_pullbackOnHomotopy_comp {X Y Z : AlgebraicSpaces 
   hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS g) (smallEtaleRingedToposHom B S hS f))
+
+attribute [local instance] AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_comp
 
 /-- **Stacks 0D6D for the small étale topoi of algebraic spaces**: `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*`. -/
 def smallEtaleDerivedPullbackCompIsoOfTwoIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)

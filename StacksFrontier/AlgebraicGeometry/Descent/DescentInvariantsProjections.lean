@@ -112,7 +112,7 @@ lemma descentInvariants_comp_transition :
           (algebraMap (descentInvariants R A C (algebraTransitionOfPushout hP hQ Φ h1 h2)) C) ≫
         kC := by
   ext c
-  have hc := c.2
+  have hc := c.property
   rw [mem_descentInvariants_iff] at hc
   have hu := algebraUnitTransition_algebraTransitionOfPushout hP hQ Φ h1 h2 (c : C)
   rw [algebraUnitTransition_apply] at hu

@@ -162,10 +162,10 @@ namespace AlgebraicGeometry.Space
 variable (C : BigFppfSite.{u}) (S : Scheme.{u}) (hS : C.Contains S)
 
 /-- The inclusion of a closed subspace of an algebraic space is a monomorphism. -/
-theorem mono_subspaceInclusion {X : AlgebraicSpaces C S hS} (Z : ClosedSubspaces C S hS X.1) :
+theorem mono_subspaceInclusion {X : AlgebraicSpaces C S hS} (Z : ClosedSubspaces C S hS X.obj) :
     Mono (subspaceInclusion C S hS X Z) := by
   apply (ObjectProperty.ι _).mono_of_mono_map
-  show Mono Z.1.ι
+  change Mono Z.val.ι
   infer_instance
 
 /-- **The inverse image of a closed subspace is the fibre product.**  For a morphism
@@ -182,14 +182,14 @@ theorem mono_subspaceInclusion {X : AlgebraicSpaces C S hS} (Z : ClosedSubspaces
 whose horizontal arrows are the two inclusions and whose left vertical arrow is the projection
 `p` is cartesian: `φ⁻¹(Z') = X ×_{X'} Z'`. -/
 theorem isPullback_subspaceInclusion_preimage {X X' : AlgebraicSpaces C S hS} (φ : X ⟶ X')
-    (Z' : ClosedSubspaces C S hS X'.1) :
+    (Z' : ClosedSubspaces C S hS X'.obj) :
     IsPullback (subspaceInclusion C S hS X (preimageSubspace C S hS φ Z'))
       (preimageProjection C S hS φ Z') φ (subspaceInclusion C S hS X' Z') := by
   have hrange : ∀ c : PullbackCone φ (subspaceInclusion C S hS X' Z'),
-      Subfunctor.range c.fst.hom ≤ Z'.1.preimage φ.hom := by
+      Subfunctor.range c.fst.hom ≤ Z'.val.preimage φ.hom := by
     intro c T point hpoint
     obtain ⟨x, rfl⟩ := hpoint
-    show φ.hom.app T (c.fst.hom.app T x) ∈ Z'.1.obj T
+    change φ.hom.app T (c.fst.hom.app T x) ∈ Z'.val.obj T
     have hx : φ.hom.app T (c.fst.hom.app T x) = (c.snd.hom.app T x).val :=
       congrArg (fun m : c.pt ⟶ X' => m.hom.app T x) c.condition
     rw [hx]
@@ -215,7 +215,17 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.1)
+  (U₀ : ClosedSubspaces C S hS G.objects.obj)
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_SectionsInfinitesimal :
+    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_SectionsInfinitesimal
+    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-! ### The unit of the restricted groupoid -/
 
@@ -229,10 +239,10 @@ private theorem source_app_of_comp_eq_id {f : G.objects ⟶ G.arrows} (hf : f �
 private theorem range_subspaceInclusion_comp_le_preimage {f : G.objects ⟶ G.arrows}
     (hf : f ≫ G.source = 𝟙 _) :
     Subfunctor.range (subspaceInclusion C S hS G.objects U₀ ≫ f).hom ≤
-      U₀.1.preimage G.source.hom := by
+      U₀.val.preimage G.source.hom := by
   intro T point hpoint
   obtain ⟨x, rfl⟩ := hpoint
-  change G.source.hom.app T (f.hom.app T x.val) ∈ U₀.1.obj T
+  change G.source.hom.app T (f.hom.app T x.val) ∈ U₀.val.obj T
   rw [source_app_of_comp_eq_id G hf]
   exact x.property
 
@@ -240,16 +250,16 @@ private theorem range_subspaceInclusion_comp_le_preimage {f : G.objects ⟶ G.ar
 of `U₀` along the source. -/
 theorem range_subspaceInclusion_comp_identityArrow :
     Subfunctor.range (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom ≤
-      U₀.1.preimage G.source.hom :=
+      U₀.val.preimage G.source.hom :=
   range_subspaceInclusion_comp_le_preimage G U₀ (identityArrow_comp_source G)
 
 /-- **The unit `e₀ : U₀ ⟶ R₀` of the restricted groupoid.**  The factorization of `i ≫ e`
 through the closed subspace `R₀ = s⁻¹(U₀)` of `R` provided by
 `range_subspaceInclusion_comp_identityArrow`. -/
 def restrictedUnit :
-    (⟨U₀.1.toFunctor, U₀.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS) :=
+    (⟨U₀.val.toFunctor, U₀.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS) :=
   ObjectProperty.homMk (Subfunctor.lift
     (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom
     (range_subspaceInclusion_comp_identityArrow G U₀))
@@ -287,27 +297,27 @@ theorem isPullback_restrictedArrows :
 /-- **Every section of the source carries `U₀` into `R₀ = s⁻¹(U₀)`:** for a section `δ` of `s`, the
 image of `i ≫ δ` lies in the inverse image of `U₀` along the source. -/
 theorem range_subspaceInclusion_comp_section (δ : Section G) :
-    Subfunctor.range (subspaceInclusion C S hS G.objects U₀ ≫ δ.1).hom ≤
-      U₀.1.preimage G.source.hom :=
-  range_subspaceInclusion_comp_le_preimage G U₀ δ.2
+    Subfunctor.range (subspaceInclusion C S hS G.objects U₀ ≫ δ.val).hom ≤
+      U₀.val.preimage G.source.hom :=
+  range_subspaceInclusion_comp_le_preimage G U₀ δ.property
 
 /-- **The restriction `δ|_{U₀} : U₀ ⟶ R₀` of a section of the source**, the factorization of
 `i ≫ δ` through the closed subspace `R₀ = s⁻¹(U₀)` of `R`. -/
 def restrictedSection (δ : Section G) :
-    (⟨U₀.1.toFunctor, U₀.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS) :=
+    (⟨U₀.val.toFunctor, U₀.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS) :=
   ObjectProperty.homMk (Subfunctor.lift
-    (subspaceInclusion C S hS G.objects U₀ ≫ δ.1).hom
+    (subspaceInclusion C S hS G.objects U₀ ≫ δ.val).hom
     (range_subspaceInclusion_comp_section G U₀ δ))
 
 /-- `δ|_{U₀}` is a factorization of `i ≫ δ` through the inclusion `j : R₀ ⟶ R`. -/
 theorem restrictedSection_comp_subspaceInclusion (δ : Section G) :
     restrictedSection G U₀ δ ≫
         subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀) =
-      subspaceInclusion C S hS G.objects U₀ ≫ δ.1 :=
+      subspaceInclusion C S hS G.objects U₀ ≫ δ.val :=
   ObjectProperty.hom_ext _ (Subfunctor.lift_ι
-    (subspaceInclusion C S hS G.objects U₀ ≫ δ.1).hom
+    (subspaceInclusion C S hS G.objects U₀ ≫ δ.val).hom
     (range_subspaceInclusion_comp_section G U₀ δ))
 
 /-! ### The sections infinitesimally close to the unit -/
@@ -318,7 +328,7 @@ when `δ|_{U₀} = e₀`.  Written as an equality of morphisms `U₀ ⟶ R`, whi
 equality of the restrictions `U₀ ⟶ R₀` by `isInfinitesimalSection_iff_restrictedSection`,
 because the inclusion `j : R₀ ⟶ R` is a monomorphism. -/
 def IsInfinitesimalSection (δ : Section G) : Prop :=
-  subspaceInclusion C S hS G.objects U₀ ≫ δ.1 =
+  subspaceInclusion C S hS G.objects U₀ ≫ δ.val =
     subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G
 
 /-- **The set `Γ₀` of [Stacks Project, Tag 0CKB]:** the sections of the source which agree with
@@ -355,7 +365,7 @@ theorem isInfinitesimalSection_iff_restrictedSection (δ : Section G) :
       restrictedSection_comp_subspaceInclusion, restrictedUnit_comp_subspaceInclusion]
     exact h
   · intro h
-    show subspaceInclusion C S hS G.objects U₀ ≫ δ.1 =
+    change subspaceInclusion C S hS G.objects U₀ ≫ δ.val =
       subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G
     rw [← restrictedSection_comp_subspaceInclusion G U₀ δ, h,
       restrictedUnit_comp_subspaceInclusion]
@@ -363,7 +373,7 @@ theorem isInfinitesimalSection_iff_restrictedSection (δ : Section G) :
 /-- An element of `Γ₀` agrees with the unit of the restricted groupoid after factorization
 through `R₀`: its restriction to `U₀` is `e₀` followed by the inclusion of `R₀`. -/
 theorem comp_eq_restrictedUnit_comp {δ : Section G} (hδ : IsInfinitesimalSection G U₀ δ) :
-    subspaceInclusion C S hS G.objects U₀ ≫ δ.1 =
+    subspaceInclusion C S hS G.objects U₀ ≫ δ.val =
       restrictedUnit G U₀ ≫
         subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀) :=
   hδ.trans (restrictedUnit_comp_subspaceInclusion G U₀).symm
@@ -403,23 +413,23 @@ composite of the arrow `δ₂` assigns to `y` with the arrow `δ₁` assigns to 
 arrow. -/
 theorem sectionCompHom_hom_app (δ₁ δ₂ : Section G) (T : (BigFppfOver C S hS)ᵒᵖ)
     (y : G.objects.obj.obj T)
-    (h : G.source.hom.app T (δ₁.1.hom.app T (G.target.hom.app T (δ₂.1.hom.app T y))) =
-      G.target.hom.app T (δ₂.1.hom.app T y)) :
+    (h : G.source.hom.app T (δ₁.val.hom.app T (G.target.hom.app T (δ₂.val.hom.app T y))) =
+      G.target.hom.app T (δ₂.val.hom.app T y)) :
     (sectionCompHom G δ₁ δ₂).hom.app T y =
       G.toGroupoidInFunctors.compose T
-        (δ₁.1.hom.app T (G.target.hom.app T (δ₂.1.hom.app T y))) (δ₂.1.hom.app T y) h := by
-  have hh : δ₁.1.hom ≫ G.source.hom = 𝟙 G.objects.obj := congrArg (fun f => f.hom) δ₁.2
+        (δ₁.val.hom.app T (G.target.hom.app T (δ₂.val.hom.app T y))) (δ₂.val.hom.app T y) h := by
+  have hh : δ₁.val.hom ≫ G.source.hom = 𝟙 G.objects.obj := congrArg (fun f => f.hom) δ₁.property
   let q : G.objects.obj ⟶
       Deformation.composableArrows G.objects.obj G.arrows.obj G.source.hom G.target.hom :=
     { app := fun T => ↾ fun x => ⟨
-        (δ₁.1.hom.app T (G.target.hom.app T (δ₂.1.hom.app T x)), δ₂.1.hom.app T x),
-        by rw [source_app_of_comp_eq_id G δ₁.2]⟩
+        (δ₁.val.hom.app T (G.target.hom.app T (δ₂.val.hom.app T x)), δ₂.val.hom.app T x),
+        by rw [source_app_of_comp_eq_id G δ₁.property]⟩
       naturality := by
         intro X Y f
         ext x
         simp [Deformation.composableArrows] }
   have hpair :
-      pullback.lift (δ₂.1.hom ≫ G.target.hom ≫ δ₁.1.hom) δ₂.1.hom
+      pullback.lift (δ₂.val.hom ≫ G.target.hom ≫ δ₁.val.hom) δ₂.val.hom
           (by simp [Category.assoc, hh]) =
         q ≫ composableToPullback G.source.hom G.target.hom := by
     apply pullback.hom_ext
@@ -431,8 +441,8 @@ theorem sectionCompHom_hom_app (δ₁ δ₂ : Section G) (T : (BigFppfOver C S h
       rfl
   have happ : (sectionCompHom G δ₁ δ₂).hom.app T y =
       (composableToPullback G.source.hom G.target.hom ≫ G.comp.hom).app T (q.app T y) := by
-    show G.comp.hom.app T
-        ((pullback.lift (δ₂.1.hom ≫ G.target.hom ≫ δ₁.1.hom) δ₂.1.hom
+    change G.comp.hom.app T
+        ((pullback.lift (δ₂.val.hom ≫ G.target.hom ≫ δ₁.val.hom) δ₂.val.hom
           (by simp [Category.assoc, hh])).app T y) =
       G.comp.hom.app T
         ((composableToPullback G.source.hom G.target.hom).app T (q.app T y))
@@ -450,11 +460,12 @@ theorem isInfinitesimalSection_sectionComp {δ₁ δ₂ : Section G}
     (h₁ : IsInfinitesimalSection G U₀ δ₁) (h₂ : IsInfinitesimalSection G U₀ δ₂) :
     IsInfinitesimalSection G U₀ (sectionComp G δ₁ δ₂) := by
   have hres : ∀ {δ : Section G}, IsInfinitesimalSection G U₀ δ →
-      ∀ (T : (BigFppfOver C S hS)ᵒᵖ) (x : U₀.1.toFunctor.obj T),
-        δ.1.hom.app T x.val = (identityArrow G).hom.app T x.val := by
+      ∀ (T : (BigFppfOver C S hS)ᵒᵖ) (x : U₀.val.toFunctor.obj T),
+        δ.val.hom.app T x.val = (identityArrow G).hom.app T x.val := by
     intro δ hδ T x
     exact congrArg
-      (fun m : (⟨U₀.1.toFunctor, U₀.2.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows => m.hom.app T x) hδ
+      (fun m : (⟨U₀.val.toFunctor, U₀.property.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows =>
+          m.hom.app T x) hδ
   apply ObjectProperty.hom_ext
   ext T x
   have hunitSrc : G.source.hom.app T ((identityArrow G).hom.app T x.val) = x.val :=
@@ -463,22 +474,22 @@ theorem isInfinitesimalSection_sectionComp {δ₁ δ₂ : Section G}
     congrArg (fun m : G.objects ⟶ G.objects => m.hom.app T x.val) (identityArrow_comp_target G)
   have hide : (identityArrow G).hom.app T x.val =
       G.toGroupoidInFunctors.identity T x.val := identityArrow_hom_app G T x.val
-  have hta : G.target.hom.app T (δ₂.1.hom.app T x.val) = x.val := by
+  have hta : G.target.hom.app T (δ₂.val.hom.app T x.val) = x.val := by
     rw [hres h₂ T x]
     exact hunitTgt
-  have hb : δ₂.1.hom.app T x.val = G.toGroupoidInFunctors.identity T x.val := by
+  have hb : δ₂.val.hom.app T x.val = G.toGroupoidInFunctors.identity T x.val := by
     rw [hres h₂ T x]
     exact hide
-  have ha : δ₁.1.hom.app T (G.target.hom.app T (δ₂.1.hom.app T x.val)) =
+  have ha : δ₁.val.hom.app T (G.target.hom.app T (δ₂.val.hom.app T x.val)) =
       G.toGroupoidInFunctors.identity T x.val := by
     rw [hta, hres h₁ T x]
     exact hide
   have hid : G.source.hom.app T (G.toGroupoidInFunctors.identity T x.val) =
       G.target.hom.app T (G.toGroupoidInFunctors.identity T x.val) := by
     rw [← hide, hunitSrc, hunitTgt]
-  show (sectionCompHom G δ₁ δ₂).hom.app T x.val = (identityArrow G).hom.app T x.val
-  rw [sectionCompHom_hom_app G δ₁ δ₂ T x.val (source_app_of_comp_eq_id G δ₁.2 T _),
-    compose_congr G T ha hb (source_app_of_comp_eq_id G δ₁.2 T _) hid,
+  change (sectionCompHom G δ₁ δ₂).hom.app T x.val = (identityArrow G).hom.app T x.val
+  rw [sectionCompHom_hom_app G δ₁ δ₂ T x.val (source_app_of_comp_eq_id G δ₁.property T _),
+    compose_congr G T ha hb (source_app_of_comp_eq_id G δ₁.property T _) hid,
     compose_identity_identity G T x.val hid]
   exact hide.symm
 
@@ -487,7 +498,7 @@ sections infinitesimally close to the unit, which lands there again by
 `isInfinitesimalSection_sectionComp`. -/
 def infinitesimalSectionComp (δ₁ δ₂ : InfinitesimalSections G U₀) :
     InfinitesimalSections G U₀ :=
-  ⟨sectionComp G δ₁.1 δ₂.1, isInfinitesimalSection_sectionComp G U₀ δ₁.2 δ₂.2⟩
+  ⟨sectionComp G δ₁.val δ₂.val, isInfinitesimalSection_sectionComp G U₀ δ₁.property δ₂.property⟩
 
 /-! ### The two sides of Equation (0CKE) -/
 
@@ -503,14 +514,14 @@ abbrev InfinitesimalSectionsHom :=
 /-- **The acting sheaf of [Stacks Project, Tag 061C] in the groupoid situation:**
 `SheafHom_{𝒪_{U₀}}(e₀^*Ω_{R₀/U₀}, 𝒞_{U₀/U})`, the internal Hom of the two modules whose global
 morphisms are `InfinitesimalSectionsHom`. -/
-def infinitesimalSectionsActionSheaf : Modules C S hS U₀.1.toFunctor U₀.2.1 :=
+def infinitesimalSectionsActionSheaf : Modules C S hS U₀.val.toFunctor U₀.property.1 :=
   liftActionSheaf C S hS U₀ (preimageProjection C S hS G.source U₀) (restrictedUnit G U₀)
 
 /-- **The sheaf of lifts of [Stacks Project, Tag 0CK7] in the groupoid situation:** on an étale
 chart `U'` of `U` its sections are the morphisms `U' ⟶ R` over `U` — over `s`, that is — whose
 restriction to `U₀ ×_U U'` is the restriction of `i ≫ e`. -/
 def infinitesimalSectionsLiftSheaf :
-    Subfunctor ((Space.SmallEtale.toOver C S hS G.objects.1).op ⋙ G.arrows.1) :=
+    Subfunctor ((Space.SmallEtale.toOver C S hS G.objects.obj).op ⋙ G.arrows.obj) :=
   liftsSubfunctor C S hS (𝟙 G.objects) G.source
     (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom
 
@@ -520,16 +531,16 @@ def infinitesimalSectionsLiftSheaf :
 as morphisms of functors. -/
 private theorem hom_facts_of_isInfinitesimalSection {δ : Section G}
     (hδ : IsInfinitesimalSection G U₀ δ) :
-    δ.1.hom ≫ G.source.hom = (𝟙 G.objects : G.objects ⟶ G.objects).hom ∧
-      U₀.1.ι ≫ δ.1.hom = (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom :=
-  ⟨congrArg (fun m : G.objects ⟶ G.objects => m.hom) δ.2,
-    congrArg (fun m : (⟨U₀.1.toFunctor, U₀.2.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows =>
+    δ.val.hom ≫ G.source.hom = (𝟙 G.objects : G.objects ⟶ G.objects).hom ∧
+      U₀.val.ι ≫ δ.val.hom = (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom :=
+  ⟨congrArg (fun m : G.objects ⟶ G.objects => m.hom) δ.property,
+    congrArg (fun m : (⟨U₀.val.toFunctor, U₀.property.1⟩ : AlgebraicSpaces C S hS) ⟶ G.arrows =>
       m.hom) hδ⟩
 
 /-- Membership in the sheaf of lifts of the family `α`, unfolded to a chart lift. -/
 private theorem isChartLift_of_mem_infinitesimalSectionsLiftSheaf
-    {U' : Space.SmallEtale C S hS G.objects.1}
-    {α : yoneda.obj ((Space.SmallEtale.toOver C S hS G.objects.1).obj U') ⟶ G.arrows.1}
+    {U' : Space.SmallEtale C S hS G.objects.obj}
+    {α : yoneda.obj ((Space.SmallEtale.toOver C S hS G.objects.obj).obj U') ⟶ G.arrows.obj}
     (h : yonedaEquiv α ∈ (infinitesimalSectionsLiftSheaf G U₀).obj (op U')) :
     IsChartLift C S hS (𝟙 G.objects) G.source
       (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom U' α := by
@@ -541,12 +552,12 @@ private theorem isChartLift_of_mem_infinitesimalSectionsLiftSheaf
 /-- **An element of `Γ₀` restricts on every étale chart of `U` to a section of the sheaf of
 lifts.** -/
 theorem mem_infinitesimalSectionsLiftSheaf {δ : Section G}
-    (hδ : IsInfinitesimalSection G U₀ δ) (U' : Space.SmallEtale C S hS G.objects.1) :
-    yonedaEquiv (U'.1.hom ≫ δ.1.hom) ∈
+    (hδ : IsInfinitesimalSection G U₀ δ) (U' : Space.SmallEtale C S hS G.objects.obj) :
+    yonedaEquiv (U'.obj.hom ≫ δ.val.hom) ∈
       (infinitesimalSectionsLiftSheaf G U₀).obj (op U') := by
-  show IsChartLift C S hS (𝟙 G.objects) G.source
+  change IsChartLift C S hS (𝟙 G.objects) G.source
     (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom U'
-    (yonedaEquiv.symm (yonedaEquiv (U'.1.hom ≫ δ.1.hom)))
+    (yonedaEquiv.symm (yonedaEquiv (U'.obj.hom ≫ δ.val.hom)))
   rw [Equiv.symm_apply_apply]
   obtain ⟨hsec, hres⟩ := hom_facts_of_isInfinitesimalSection G U₀ hδ
   refine ⟨?_, fun W k t hkt => ?_⟩
@@ -557,12 +568,12 @@ theorem mem_infinitesimalSectionsLiftSheaf {δ : Section G}
 `U'` of `U` is a lift, then `δ` agrees with the unit on every point of the chart which lies in
 `U₀`. -/
 theorem isInfinitesimalSection_of_mem_liftSheaf (δ : Section G)
-    (U' : Space.SmallEtale C S hS G.objects.1)
-    (h : yonedaEquiv (U'.1.hom ≫ δ.1.hom) ∈ (infinitesimalSectionsLiftSheaf G U₀).obj (op U'))
-    (W : BigFppfOver C S hS) (k : W ⟶ (Space.SmallEtale.toOver C S hS G.objects.1).obj U')
-    (x : yoneda.obj W ⟶ U₀.1.toFunctor)
-    (hkx : yoneda.map k ≫ U'.1.hom = x ≫ U₀.1.ι) :
-    yoneda.map k ≫ U'.1.hom ≫ δ.1.hom = x ≫ U₀.1.ι ≫ (identityArrow G).hom := by
+    (U' : Space.SmallEtale C S hS G.objects.obj)
+    (h : yonedaEquiv (U'.obj.hom ≫ δ.val.hom) ∈ (infinitesimalSectionsLiftSheaf G U₀).obj (op U'))
+    (W : BigFppfOver C S hS) (k : W ⟶ (Space.SmallEtale.toOver C S hS G.objects.obj).obj U')
+    (x : yoneda.obj W ⟶ U₀.val.toFunctor)
+    (hkx : yoneda.map k ≫ U'.obj.hom = x ≫ U₀.val.ι) :
+    yoneda.map k ≫ U'.obj.hom ≫ δ.val.hom = x ≫ U₀.val.ι ≫ (identityArrow G).hom := by
   exact (isChartLift_of_mem_infinitesimalSectionsLiftSheaf G U₀ h).2 W k x hkx
 
 /-- **A lift over a surjective étale chart of `U` comes from exactly one element of `Γ₀`.**  Let
@@ -571,36 +582,36 @@ and let `α : U₁ ⟶ R` be a section of the sheaf of lifts over `U₁` whose t
 any represented kernel pair of the atlas agree.  Then `α` is the restriction to `U₁` of exactly
 one element of `Γ₀`. -/
 theorem existsUnique_infinitesimalSection_of_mem_liftSheaf
-    (U₁ : Space.SmallEtale C S hS G.objects.1)
+    (U₁ : Space.SmallEtale C S hS G.objects.obj)
     (hsurj : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme C S hS))) U₁.1.hom)
-    (α : yoneda.obj ((Space.SmallEtale.toOver C S hS G.objects.1).obj U₁) ⟶ G.arrows.1)
+      (BigFppfOver.toScheme C S hS))) U₁.obj.hom)
+    (α : yoneda.obj ((Space.SmallEtale.toOver C S hS G.objects.obj).obj U₁) ⟶ G.arrows.obj)
     (hα : yonedaEquiv α ∈ (infinitesimalSectionsLiftSheaf G U₀).obj (op U₁))
     (hinv : ∀ (R' : BigFppfOver C S hS)
-      (s t : R' ⟶ (Space.SmallEtale.toOver C S hS G.objects.1).obj U₁),
-      IsPullback (yoneda.map s) (yoneda.map t) U₁.1.hom U₁.1.hom →
+      (s t : R' ⟶ (Space.SmallEtale.toOver C S hS G.objects.obj).obj U₁),
+      IsPullback (yoneda.map s) (yoneda.map t) U₁.obj.hom U₁.obj.hom →
         yoneda.map s ≫ α = yoneda.map t ≫ α) :
-    ∃! δ : InfinitesimalSections G U₀, U₁.1.hom ≫ δ.1.1.hom = α := by
+    ∃! δ : InfinitesimalSections G U₀, U₁.obj.hom ≫ δ.val.val.hom = α := by
   obtain ⟨a', ⟨hchart, hsrc, hres⟩, huniq⟩ :=
     Space.existsUnique_hom_of_isChartLift_atlas C S hS (𝟙 G.objects) G.source
       (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom U₁ hsurj α
       (isChartLift_of_mem_infinitesimalSectionsLiftSheaf G U₀ hα) hinv
   refine ⟨⟨⟨ObjectProperty.homMk a', ObjectProperty.hom_ext _ hsrc⟩,
     ObjectProperty.hom_ext _ hres⟩, hchart, fun ε hε => ?_⟩
-  obtain ⟨hεsrc, hεres⟩ := hom_facts_of_isInfinitesimalSection G U₀ ε.2
+  obtain ⟨hεsrc, hεres⟩ := hom_facts_of_isInfinitesimalSection G U₀ ε.property
   exact Subtype.ext (Subtype.ext
-    (ObjectProperty.hom_ext _ (huniq ε.1.1.hom ⟨hε, hεsrc, hεres⟩)))
+    (ObjectProperty.hom_ext _ (huniq ε.val.val.hom ⟨hε, hεsrc, hεres⟩)))
 
 /-- **The restrictions of an element of `Γ₀` to the étale charts of `U` are compatible with
 restriction**: they are the restrictions of one morphism `U ⟶ R`. -/
 theorem infinitesimalSection_map_restrict (δ : InfinitesimalSections G U₀)
-    {W V : Space.SmallEtale C S hS G.objects.1} (m : V ⟶ W) :
-    G.arrows.1.map ((Space.SmallEtale.toOver C S hS G.objects.1).map m).op
-        (yonedaEquiv (W.1.hom ≫ δ.1.1.hom)) =
-      yonedaEquiv (V.1.hom ≫ δ.1.1.hom) := by
-  have hw : yoneda.map ((Space.SmallEtale.toOver C S hS G.objects.1).map m) ≫ W.1.hom =
-      V.1.hom := CostructuredArrow.w _
+    {W V : Space.SmallEtale C S hS G.objects.obj} (m : V ⟶ W) :
+    G.arrows.obj.map ((Space.SmallEtale.toOver C S hS G.objects.obj).map m).op
+        (yonedaEquiv (W.obj.hom ≫ δ.val.val.hom)) =
+      yonedaEquiv (V.obj.hom ≫ δ.val.val.hom) := by
+  have hw : yoneda.map ((Space.SmallEtale.toOver C S hS G.objects.obj).map m) ≫ W.obj.hom =
+      V.obj.hom := CostructuredArrow.w _
   rw [yonedaEquiv_naturality]
   refine congrArg _ ?_
   rw [← Category.assoc, hw]
@@ -611,32 +622,32 @@ family of restrictions of exactly one element of `Γ₀`. -/
 theorem existsUnique_infinitesimalSection_of_sections
     (α : (infinitesimalSectionsLiftSheaf G U₀).toFunctor.sections) :
     ∃! δ : InfinitesimalSections G U₀,
-      ∀ W : Space.SmallEtale C S hS G.objects.1,
-        yonedaEquiv (W.1.hom ≫ δ.1.1.hom) = (α.1 (op W)).1 := by
-  set β : ∀ W : Space.SmallEtale C S hS G.objects.1,
-      yoneda.obj ((Space.SmallEtale.toOver C S hS G.objects.1).obj W) ⟶ G.arrows.1 :=
-    fun W => yonedaEquiv.symm ((α.1 (op W)).1 :
-      G.arrows.1.obj (op ((Space.SmallEtale.toOver C S hS G.objects.1).obj W))) with hβ
-  have hβapp : ∀ W : Space.SmallEtale C S hS G.objects.1,
-      yonedaEquiv (β W) = (α.1 (op W)).1 := fun W => Equiv.apply_symm_apply _ _
-  have hcompat : ∀ {W V : Space.SmallEtale C S hS G.objects.1} (m : V ⟶ W),
-      yoneda.map ((Space.SmallEtale.toOver C S hS G.objects.1).map m) ≫ β W = β V := by
+      ∀ W : Space.SmallEtale C S hS G.objects.obj,
+        yonedaEquiv (W.obj.hom ≫ δ.val.val.hom) = (α.val (op W)).val := by
+  set β : ∀ W : Space.SmallEtale C S hS G.objects.obj,
+      yoneda.obj ((Space.SmallEtale.toOver C S hS G.objects.obj).obj W) ⟶ G.arrows.obj :=
+    fun W => yonedaEquiv.symm ((α.val (op W)).val :
+      G.arrows.obj.obj (op ((Space.SmallEtale.toOver C S hS G.objects.obj).obj W))) with hβ
+  have hβapp : ∀ W : Space.SmallEtale C S hS G.objects.obj,
+      yonedaEquiv (β W) = (α.val (op W)).val := fun W => Equiv.apply_symm_apply _ _
+  have hcompat : ∀ {W V : Space.SmallEtale C S hS G.objects.obj} (m : V ⟶ W),
+      yoneda.map ((Space.SmallEtale.toOver C S hS G.objects.obj).map m) ≫ β W = β V := by
     intro W V m
-    have hα : G.arrows.1.map
-        ((Space.SmallEtale.toOver C S hS G.objects.1).map m).op (α.1 (op W)).1 =
-        (α.1 (op V)).1 := Subtype.ext_iff.1 (α.2 m.op)
+    have hα : G.arrows.obj.map
+        ((Space.SmallEtale.toOver C S hS G.objects.obj).map m).op (α.val (op W)).val =
+        (α.val (op V)).val := Subtype.ext_iff.1 (α.property m.op)
     refine yonedaEquiv.injective ?_
     rw [← yonedaEquiv_naturality, hβapp, hα, hβapp]
   obtain ⟨a', ⟨hall, hsrc, hres⟩, huniq⟩ :=
     Space.existsUnique_hom_of_isChartLift_family C S hS (𝟙 G.objects) G.source
       (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom β
-      (fun W => (α.1 (op W)).2) hcompat
+      (fun W => (α.val (op W)).property) hcompat
   refine ⟨⟨⟨ObjectProperty.homMk a', ObjectProperty.hom_ext _ hsrc⟩,
     ObjectProperty.hom_ext _ hres⟩, fun W => ?_, fun ε hε => ?_⟩
   · exact (congrArg yonedaEquiv (hall W)).trans (hβapp W)
-  · obtain ⟨hεsrc, hεres⟩ := hom_facts_of_isInfinitesimalSection G U₀ ε.2
+  · obtain ⟨hεsrc, hεres⟩ := hom_facts_of_isInfinitesimalSection G U₀ ε.property
     refine Subtype.ext (Subtype.ext (ObjectProperty.hom_ext _
-      (huniq ε.1.1.hom ⟨fun W => ?_, hεsrc, hεres⟩)))
+      (huniq ε.val.val.hom ⟨fun W => ?_, hεsrc, hεres⟩)))
     refine yonedaEquiv.injective ?_
     rw [hε W, hβapp]
 
@@ -644,9 +655,9 @@ theorem existsUnique_infinitesimalSection_of_sections
 
 /-- **`R₀ = s⁻¹(U₀)` is a first order thickening of `R`** as soon as `U₀ ⊂ U` is one. -/
 theorem isFirstOrderThickening_restrictedArrows
-    (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.1) :
-    IsFirstOrderThickening C S hS G.arrows (preimageSubspace C S hS G.source U₀).1 :=
-  isFirstOrderThickening_preimage C S hS U₀.1 G.source hU₀
+    (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.val) :
+    IsFirstOrderThickening C S hS G.arrows (preimageSubspace C S hS G.source U₀).val :=
+  isFirstOrderThickening_preimage C S hS U₀.val G.source hU₀
 
 /-- **The difference of two sections infinitesimally close to the unit.**  For a first order
 thickening `U₀ ⊂ U`, two elements `δ₁, δ₂` of `Γ₀` differ by an `𝒪_{U₀}`-linear map
@@ -654,7 +665,7 @@ thickening `U₀ ⊂ U`, two elements `δ₁, δ₂` of `Γ₀` differ by an `�
 every linear map is the difference of exactly one section from a given one. -/
 structure InfinitesimalSectionDifference where
   /-- `U` is a first order thickening of `U₀`. -/
-  firstOrder : IsFirstOrderThickening C S hS G.objects U₀.1
+  firstOrder : IsFirstOrderThickening C S hS G.objects U₀.val
   /-- The `𝒪_{U₀}`-linear map `e₀^*Ω_{R₀/U₀} ⟶ 𝒞_{U₀/U}` by which two sections of `Γ₀`
   differ. -/
   diff : InfinitesimalSections G U₀ → InfinitesimalSections G U₀ →

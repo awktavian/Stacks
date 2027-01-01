@@ -35,7 +35,7 @@ namespace AlgebraicGeometry.Stack
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : AlgebraicStacks.{u, w} B S hS) {V : BigFppfOver B S hS}
-  (z : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.val.obj)
+  (z : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.val.obj)
   (hz : z ⋙ 𝒳.val.val.p = Over.map V.hom)
 
 include hz in
@@ -63,7 +63,7 @@ is a specialization of a point in the image of `T₁`. If every point of `|𝒳|
 lies in `Ω`, then every point seen by `z T₂` lies in the closure of `Ω`. -/
 theorem pointsWithin_closure_of_specializes
     (Ω : Set (points B S hS 𝒳.val.val 𝒳.val.property))
-    {T₁ T₂ : BigFppfOver B V.left.1 V.left.2}
+    {T₁ T₂ : BigFppfOver B V.left.obj V.left.property}
     (hspec : ∀ v₂ ∈ Set.range (B.inclusion.map T₂.hom),
       ∃ v₁ ∈ Set.range (B.inclusion.map T₁.hom), v₁ ⤳ v₂)
     (h₁ : pointsWithin 𝒳 Ω (z.obj T₁)) :
@@ -87,14 +87,15 @@ theorem nonempty_iso_obj_of_isHomLift {V : BigFppfOver B S hS} {y₀ : 𝒳.val.
     {T : BigFppfOver B S hS} (a : T ⟶ V) {x : 𝒳.val.val.obj} (m : x ⟶ y₀)
     [𝒳.val.val.p.IsHomLift a m] :
     Nonempty (x ≅ (Over.iteratedSliceBackward V ⋙ G).obj
-      (Over.mk a.left : BigFppfOver B V.left.1 V.left.2)) := by
-  let β : (Over.iteratedSliceBackward V).obj (Over.mk a.left : BigFppfOver B V.left.1 V.left.2) ⟶
+      (Over.mk a.left : BigFppfOver B V.left.obj V.left.property)) := by
+  let β : (Over.iteratedSliceBackward V).obj
+      (Over.mk a.left : BigFppfOver B V.left.obj V.left.property) ⟶
       Over.mk (𝟙 V) := Over.homMk (Over.homMk a.left) (by ext; rfl)
   let m' := G.map β ≫ ξ.hom
   have hdom : 𝒳.val.val.p.obj ((Over.iteratedSliceBackward V ⋙ G).obj
-      (Over.mk a.left : BigFppfOver B V.left.1 V.left.2)) = T := by
+      (Over.mk a.left : BigFppfOver B V.left.obj V.left.property)) = T := by
     rw [← Functor.comp_obj, Functor.assoc, hGq]
-    show (Over.mk (a.left ≫ V.hom) : BigFppfOver B S hS) = T
+    change (Over.mk (a.left ≫ V.hom) : BigFppfOver B S hS) = T
     exact CostructuredArrow.obj_ext _ _ rfl (by simp)
   have hcod : 𝒳.val.val.p.obj y₀ = V := IsHomLift.codomain_eq 𝒳.val.val.p (𝟙 V) ξ.hom
   have : 𝒳.val.val.p.IsHomLift a m' := by

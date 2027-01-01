@@ -98,10 +98,9 @@ noncomputable def pullbackCompPostIso
       intro Z Z' g
       apply Over.OverMorphism.ext
       apply Limits.pullback.hom_ext
-      · simp [Over.pullback, Over.post, Category.assoc, ← Functor.map_comp,
-          Limits.pullback.lift_fst]
+      · simp [Over.pullback, Over.post, Category.assoc, ← Functor.map_comp]
       · simp [Over.pullback, Over.post, Category.assoc,
-          Limits.pullbackComparison_comp_snd, Limits.pullback.lift_snd])
+          Limits.pullbackComparison_comp_snd])
 
 end CategoryTheory.Over
 
@@ -112,8 +111,8 @@ lies over is contained in any big étale site with the same size cutoff. -/
 theorem contains_base (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
     (S : Scheme.{u}) (hS : B.Contains S) {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (x : 𝒳) :
-    E.Contains (p.obj x).left.1 := by
-  simpa [h] using (p.obj x).left.2
+    E.Contains (p.obj x).left.obj := by
+  simpa [h] using (p.obj x).left.property
 
 variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
   (S : Scheme.{u}) (hS : B.Contains S)
@@ -124,8 +123,8 @@ underlying the arrow is a morphism of the étale site's bounded category. -/
 @[stacks 06W2 "the morphism of schemes below an arrow"]
 def smallEtaleBaseMorphism {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) {x y : 𝒳} (φ : x ⟶ y) :
-    E.obj (p.obj x).left.1 (contains_base B E h S hS p x) ⟶
-      E.obj (p.obj y).left.1 (contains_base B E h S hS p y) :=
+    E.obj (p.obj x).left.obj (contains_base B E h S hS p x) ⟶
+      E.obj (p.obj y).left.obj (contains_base B E h S hS p y) :=
   ObjectProperty.homMk (B.inclusion.map (p.map φ).left)
 
 /-- **Stacks 06W2.** The comparison `c_φ : F|_{V_ét} ⟶ a_{small, *}(F|_{U_ét})` from the
@@ -147,8 +146,8 @@ noncomputable def restrictionPushforwardComparison {𝒳 : Type v} [Category.{w}
   let qy := Over.post (X := y) q
   letI : qx.IsEquivalence := isEquivalence_overPost B S hS p hp x
   letI : qy.IsEquivalence := isEquivalence_overPost B S hS p hp y
-  let jx := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)
-  let jy := smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y)
+  let jx := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)
+  let jy := smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y)
   let a := smallEtaleBaseMorphism B E h S hS p φ
   let bc := smallEtaleBaseChange E a
   let Xfun := bc ⋙ jx ⋙ qx.inv ⋙ Over.map φ
@@ -172,24 +171,24 @@ noncomputable def restrictionPushforwardComparison {𝒳 : Type v} [Category.{w}
     dsimp [bc, jx, jy, f, q]
     calc
       smallEtaleBaseChange E a ⋙
-          (SmallEtale.inclusion E (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+          (SmallEtale.inclusion E (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
             Over.post I) =
           (smallEtaleBaseChange E a ⋙
-            SmallEtale.inclusion E (p.obj x).left.1 (contains_base B E h S hS p x)) ⋙
+            SmallEtale.inclusion E (p.obj x).left.obj (contains_base B E h S hS p x)) ⋙
             Over.post I := rfl
-      _ = (SmallEtale.inclusion E (p.obj y).left.1 (contains_base B E h S hS p y) ⋙
+      _ = (SmallEtale.inclusion E (p.obj y).left.obj (contains_base B E h S hS p y) ⋙
             Over.pullback a) ⋙ Over.post I := by
           rw [smallEtaleBaseChange_comp_inclusion]
-      _ ≅ (SmallEtale.inclusion E (p.obj y).left.1 (contains_base B E h S hS p y) ⋙
+      _ ≅ (SmallEtale.inclusion E (p.obj y).left.obj (contains_base B E h S hS p y) ⋙
             Over.post I) ⋙ Over.pullback (I.map a) :=
           Functor.associator
-            (SmallEtale.inclusion E (p.obj y).left.1 (contains_base B E h S hS p y))
+            (SmallEtale.inclusion E (p.obj y).left.obj (contains_base B E h S hS p y))
             (Over.pullback a) (Over.post I) ≪≫
             Functor.isoWhiskerLeft
-              (SmallEtale.inclusion E (p.obj y).left.1 (contains_base B E h S hS p y))
+              (SmallEtale.inclusion E (p.obj y).left.obj (contains_base B E h S hS p y))
               (Over.pullbackCompPostIso I a) ≪≫
             (Functor.associator
-              (SmallEtale.inclusion E (p.obj y).left.1 (contains_base B E h S hS p y))
+              (SmallEtale.inclusion E (p.obj y).left.obj (contains_base B E h S hS p y))
               (Over.post I) (Over.pullback (I.map a))).symm
       _ = jy ⋙ Over.pullback f := rfl
   let hbeta : Xfun ⋙ qy ⟶ Yfun ⋙ qy := by
@@ -241,14 +240,14 @@ This specifies the comparison map, rather than merely producing one. -/
 theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) {x y : 𝒳} (φ : x ⟶ y)
     {A : Type t} [Category.{s} A] (F : 𝒳ᵒᵖ ⥤ A)
-    (W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :
+    (W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :
     letI : (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).IsEquivalence :=
       isEquivalence_overPost B S hS p hp x
     letI : (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).IsEquivalence :=
       isEquivalence_overPost B S hS p hp y
     let f := smallEtaleBaseMorphism B E h S hS p φ
-    let V' := (smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y)).obj W
-    let U' := (smallEtaleInclusion B E h (p.obj x).left.1
+    let V' := (smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y)).obj W
+    let U' := (smallEtaleInclusion B E h (p.obj x).left.obj
       (contains_base B E h S hS p x)).obj ((smallEtaleBaseChange E f).obj W)
     let y' := (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).inv.obj V'
     let x' := (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj U'
@@ -265,7 +264,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
     dsimp [εy]
     infer_instance
   let : IsIso εy.left := by
-    show IsIso ((Over.forget ((p ⋙ Over.forget (B.obj hS)).obj y)).map εy)
+    change IsIso ((Over.forget ((p ⋙ Over.forget (B.obj hS)).obj y)).map εy)
     infer_instance
   let q := p ⋙ Over.forget (B.obj hS)
   let qx := Over.post (X := x) q
@@ -274,8 +273,8 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
   let : qy.IsEquivalence := isEquivalence_overPost B S hS p hp y
   have hqxInv : qx.inv = qx.asEquivalence.inverse := rfl
   have hqyInv : qy.inv = qy.asEquivalence.inverse := rfl
-  let jx := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)
-  let jy := smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y)
+  let jx := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)
+  let jy := smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y)
   let a := smallEtaleBaseMorphism B E h S hS p φ
   let bc := smallEtaleBaseChange E a
   let Xfun := bc ⋙ jx ⋙ qx.inv ⋙ Over.map φ
@@ -303,7 +302,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
   have hcommLeftMap' :
       B.inclusion.map (Over.Hom.left
         (hcomm.hom.app (qx.inv.obj (jx.obj (bc.obj W))))) = eqToHom hcommObjEq := by
-    show (Over.Hom.left (hcomm.hom.app (qx.inv.obj (jx.obj (bc.obj W))))).hom =
+    change (Over.Hom.left (hcomm.hom.app (qx.inv.obj (jx.obj (bc.obj W))))).hom =
       eqToHom hcommObjEq
     rw [hcommLeft]
     cases hcommObjEq
@@ -322,7 +321,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
             (Functor.associator _ _ _).symm
       _ = jy ⋙ Over.pullback fpb := rfl
   have hpb := congrArg B.inclusion.map (PreservesPullback.iso_hom_fst I
-    ((SmallEtale.inclusion E (p.obj y).left.1 (contains_base B E h S hS p y)).obj W).hom a)
+    ((SmallEtale.inclusion E (p.obj y).left.obj (contains_base B E h S hS p y)).obj W).hom a)
   have hbaseProjection :
       B.inclusion.map (Over.Hom.left (hbase.hom.app W)) ≫
         B.inclusion.map (pullback.fst (jy.obj W).hom fpb) =
@@ -349,7 +348,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
         (Functor.isoWhiskerRight hbase (Over.map fpb)).hom ≫
         Functor.whiskerLeft jy (Over.mapPullbackAdj fpb).counit ≫
         Functor.whiskerLeft jy qy.asEquivalence.counitIso.inv := rfl
-  have hcounitApp (Z : Over (I.obj (E.obj (p.obj y).left.1 (contains_base B E h S hS p y)))) :
+  have hcounitApp (Z : Over (I.obj (E.obj (p.obj y).left.obj (contains_base B E h S hS p y)))) :
       (Over.mapPullbackAdj fpb).counit.app Z =
         Over.homMk (pullback.fst Z.hom fpb) pullback.condition := by
     apply Over.OverMorphism.ext
@@ -379,7 +378,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
   have hqyCancelUnderlying :
       (Over.Hom.left (qy.asEquivalence.counitIso.inv.app (jy.obj W))).hom ≫
         (Over.Hom.left ey).hom = 𝟙 _ := by
-    simpa using congrArg (fun g => g.hom) hqyCancelLeft
+    simp
   have hqxStepMap := congrArg B.inclusion.map hqxStep
   have hYobj : (Yfun ⋙ qy).obj W =
       (qy.asEquivalence.inverse ⋙ qy.asEquivalence.functor).obj (jy.obj W) := rfl
@@ -409,8 +408,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
           pullback.fst (jy.obj W).hom fpb ≫
           Over.Hom.left (qy.asEquivalence.counitIso.inv.app (jy.obj W)))
       hqxStepToMap
-    convert hstep using 1
-    rfl
+    convert hstep using 1 <;> rfl
   have hbetaMapDecomp :
       B.inclusion.map (Over.Hom.left (hbeta.app W)) =
         B.inclusion.map (Over.Hom.left (hcomm.hom.app (qx.inv.obj (jx.obj (bc.obj W))))) ≫
@@ -420,7 +418,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
         B.inclusion.map (pullback.fst (jy.obj W).hom fpb) ≫
         B.inclusion.map (Over.Hom.left
           (qy.asEquivalence.counitIso.inv.app (jy.obj W))) := by
-    show (Over.Hom.left (hbeta.app W)).hom =
+    change (Over.Hom.left (hbeta.app W)).hom =
       (Over.Hom.left (hcomm.hom.app (qx.inv.obj (jx.obj (bc.obj W))))).hom ≫
         (Over.Hom.left ν).hom ≫
         (Over.Hom.left ((Over.map fpb).map (hbase.hom.app W))).hom ≫
@@ -454,9 +452,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
     have hfirst :
         B.inclusion.map (Over.Hom.left (hbeta.app W)) ≫ B.inclusion.map ey.left = middle := by
       rw [hbetaMapDecomp, hcommLeftMap', Over.map_map_left]
-      convert hsuffix using 1
-      simp only [Category.assoc]
-      rfl
+      convert hsuffix using 1 <;> simp only [Category.assoc]; rfl
     have hsecond : middle =
         B.inclusion.map ex.left ≫
           (B.inclusion.map (Over.Hom.left (hbase.hom.app W)) ≫
@@ -470,7 +466,7 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
   have hproj_factor :
       B.inclusion.map (Over.Hom.left (p.map f')) ≫ B.inclusion.map ey.left =
         B.inclusion.map ex.left ≫ E.inclusion.map (pullback.fst W.obj.hom a) := by
-    show (Over.Hom.left (p.map f')).hom ≫ B.inclusion.map ey.left =
+    change (Over.Hom.left (p.map f')).hom ≫ B.inclusion.map ey.left =
       (Over.Hom.left ex).hom ≫ (pullback.fst W.obj.hom a).hom
     exact hprojLocal
   let qyff := Functor.FullyFaithful.ofFullyFaithful qy
@@ -483,11 +479,10 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
         (B.inclusion.map (Over.Hom.left (hbase.hom.app W)) ≫
           B.inclusion.map (pullback.fst (jy.obj W).hom fpb)) =
         B.inclusion.map ex.left ≫ E.inclusion.map (pullback.fst W.obj.hom a) := by
-    show (Over.Hom.left ex).hom ≫
+    change (Over.Hom.left ex).hom ≫
         ((Over.Hom.left (hbase.hom.app W)).hom ≫ (pullback.fst (jy.obj W).hom fpb).hom) =
       (Over.Hom.left ex).hom ≫ (pullback.fst W.obj.hom a).hom
     rw [hbaseProjectionHom]
-    rfl
   have hα : qyff.preimage (hbeta.app W) = candidate := by
     apply qy.map_injective
     rw [qyff.map_preimage]
@@ -495,9 +490,8 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
     apply B.inclusion.map_injective
     apply (cancel_mono (B.inclusion.map ey.left)).mp
     exact hbeta_factor.trans hprojectionAfterEx |>.trans (by
-      rw [← hproj_factor, hcandidateMap]
-      rfl)
-  show F.map (((Over.forget y).map (qyff.preimage (hbeta.app W))).op) = F.map f'.op
+      rw [← hproj_factor, hcandidateMap])
+  change F.map (((Over.forget y).map (qyff.preimage (hbeta.app W))).op) = F.map f'.op
   rw [hα]
   rfl
 
@@ -506,15 +500,15 @@ theorem restrictionPushforwardComparison_app {𝒳 : Type v} [Category.{w} 𝒳]
 theorem restrictionPushforwardComparison_naturality {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) {x y : 𝒳} (φ : x ⟶ y)
     {A : Type t} [Category.{s} A] {F G : 𝒳ᵒᵖ ⥤ A} (η : F ⟶ G)
-    (W : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :
+    (W : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :
     letI : (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).IsEquivalence :=
       isEquivalence_overPost B S hS p hp x
     letI : (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).IsEquivalence :=
       isEquivalence_overPost B S hS p hp y
     let y' := (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).inv.obj
-      ((smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y)).obj W)
+      ((smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y)).obj W)
     let x' := (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-      ((smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)).obj
+      ((smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj W))
     (restrictionPushforwardComparison B E h S hS p hp φ F).app (Opposite.op W) ≫
         η.app (Opposite.op x'.left) =
@@ -549,7 +543,7 @@ lemma coverPreserving_toGrothendieck_of_generators {C D : Type*} [Category C] [C
         let hpb := (IsPullback.of_hasPullback g f).map G
         let l := hpb.lift k t (by simpa using e.symm)
         refine ⟨pullback g f, pullback.snd g f, l, ?_, ?_⟩
-        · show S (pullback.snd g f ≫ f)
+        · change S (pullback.snd g f ≫ f)
           rw [← pullback.condition]
           exact S.downward_closed hg (pullback.fst g f)
         · exact (hpb.lift_snd _ _ _).symm) (K.pullback_stable (G.map f) ih)
@@ -562,7 +556,7 @@ lemma coverPreserving_toGrothendieck_of_generators {C D : Type*} [Category C] [C
       intro W q hq
       have hq' := (Sieve.functorPushforward_pullback_le G g R) (q ≫ k) hq
       change (R.functorPushforward G) ((q ≫ k) ≫ G.map g) at hq'
-      show (R.functorPushforward G) (q ≫ t)
+      change (R.functorPushforward G) (q ≫ t)
       rw [e]
       simpa only [Category.assoc] using hq'
 
@@ -603,10 +597,10 @@ private theorem isContinuous_overPost_cutoff (U : Scheme.{u}) (hU : E.Contains U
         C₀.2.map (schemeBelowInclusion E.cutoff) := by
       ext <;> simp [C₀, I, schemeBelowInclusion, PreZeroHypercover.map]
     have hW : IsEtaleCovering W := by
-      show ((C₀.2.map I).map (schemeBelowInclusion B.cutoff)).presieve₀ ∈
+      change ((C₀.2.map I).map (schemeBelowInclusion B.cutoff)).presieve₀ ∈
         Scheme.etalePrecoverage ((schemeBelowInclusion B.cutoff).obj (I.obj X.left))
       rw [hmap]
-      show (C₀.2.map (schemeBelowInclusion E.cutoff)).presieve₀ ∈
+      change (C₀.2.map (schemeBelowInclusion E.cutoff)).presieve₀ ∈
         Scheme.etalePrecoverage ((schemeBelowInclusion E.cutoff).obj X.left)
       exact BigEtaleSite.IsCovering.etale hC₀
     obtain ⟨W', hW', hComb⟩ := etaleCovering_has_representative B W hW
@@ -620,8 +614,9 @@ private theorem isContinuous_overPost_cutoff (U : Scheme.{u}) (hU : E.Contains U
       exact Precoverage.generate_mem_toGrothendieck ⟨Wfam, rfl, hW'⟩
     rw [← congrArg Sieve.generate hPres] at hbase
     dsimp [G, K]
-    rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_functorPushforward_post,
-      Sieve.overEquiv_generate]
+    rw [GrothendieckTopology.mem_over_iff]
+    erw [Sieve.overEquiv_functorPushforward_post]
+    rw [Sieve.overEquiv_generate]
     have hsrc : Sieve.generate
         (Presieve.functorPushforward (Over.forget (E.obj U hU)) C.presieve₀) =
         Sieve.generate C₀.2.presieve₀ := by
@@ -630,7 +625,7 @@ private theorem isContinuous_overPost_cutoff (U : Scheme.{u}) (hU : E.Contains U
         ← Sieve.arrows_generate_map_eq_functorPushforward]
     rw [hsrc]
     rw [PreZeroHypercover.presieve₀_map, Sieve.generate_map_eq_functorPushforward] at hbase
-    show Sieve.functorPushforward I (Sieve.generate C₀.2.presieve₀) ∈
+    change Sieve.functorPushforward I (Sieve.generate C₀.2.presieve₀) ∈
       etaleTopology B (I.obj X.left)
     exact hbase
   let : G.IsRightAdjoint := by infer_instance
@@ -645,9 +640,9 @@ theorem restrictToSmallEtale_isSheaf {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) (x : 𝒳)
     (F : Sheaf (associatedTopology B S hS p (etaleTopology B)) (Type (max (u + 1) t))) :
     Presheaf.IsSheaf
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       (restrictToSmallEtale B E h S hS p hp x F.obj) := by
-  let U := (p.obj x).left.1
+  let U := (p.obj x).left.obj
   let hU : E.Contains U := contains_base B E h S hS p x
   let J := SmallEtale.topology E U hU
   let Ubase := B.obj (show B.Contains U from by simpa [h] using hU)
@@ -659,7 +654,7 @@ theorem restrictToSmallEtale_isSheaf {𝒳 : Type v} [Category.{w} 𝒳]
   let : (Over.post I).IsContinuous (BigEtaleOver.topology E U hU) K :=
     isContinuous_overPost_cutoff B E h U hU
   let : (smallEtaleInclusion B E h U hU).IsContinuous J K := by
-    show (SmallEtale.inclusion E U hU ⋙ Over.post I).IsContinuous J K
+    change (SmallEtale.inclusion E U hU ⋙ Over.post I).IsContinuous J K
     exact Functor.isContinuous_comp _ _ J (BigEtaleOver.topology E U hU) K
   let q := p ⋙ Over.forget (B.obj hS)
   let e := Over.post (X := x) q
@@ -694,7 +689,7 @@ theorem restrictToSmallEtale_isSheaf {𝒳 : Type v} [Category.{w} 𝒳]
     rw [hEq]
     exact (Functor.le_inducedTopology_iff).1 le_rfl
   let : e.inv.IsContinuous K L := by
-    show eEquiv.inverse.IsContinuous K L
+    change eEquiv.inverse.IsContinuous K L
     exact hInvCont
   let : (Over.forget x).IsContinuous L (associatedTopology B S hS p (etaleTopology B)) :=
     inferInstance
@@ -703,7 +698,7 @@ theorem restrictToSmallEtale_isSheaf {𝒳 : Type v} [Category.{w} 𝒳]
     have h₁ := Functor.isContinuous_comp (smallEtaleInclusion B E h U hU) e.inv J K L
     exact Functor.isContinuous_comp (smallEtaleInclusion B E h U hU ⋙ e.inv)
       (Over.forget x) J L (associatedTopology B S hS p (etaleTopology B))
-  show Presheaf.IsSheaf J
+  change Presheaf.IsSheaf J
     ((smallEtaleInclusion B E h U hU).op ⋙
       (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.op ⋙
       (Over.forget x).op ⋙ F.obj)
@@ -716,7 +711,7 @@ sheaf on that site. -/
 noncomputable def restrictToSmallEtaleSheaf {𝒳 : Type v} [Category.{w} 𝒳]
     (p : 𝒳 ⥤ BigFppfOver B S hS) (hp : p.IsFiberedInGroupoids) (x : 𝒳)
     (F : Sheaf (associatedTopology B S hS p (etaleTopology B)) (Type (max (u + 1) t))) :
-    Sheaf (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+    Sheaf (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       (Type (max (u + 1) t)) :=
   ⟨restrictToSmallEtale B E h S hS p hp x F.obj,
     restrictToSmallEtale_isSheaf B E h S hS p hp x F⟩
@@ -731,12 +726,12 @@ noncomputable def restrictionInverseImageComparison {𝒳 : Type v} [Category.{w
     (F : Sheaf (associatedTopology B S hS p (etaleTopology B)) (Type (max (u + 1) t))) :
     ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).sheafPullback
         (Type (max (u + 1) t))
-        (SmallEtale.topology E (p.obj y).left.1 (contains_base B E h S hS p y))
-        (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))).obj
+        (SmallEtale.topology E (p.obj y).left.obj (contains_base B E h S hS p y))
+        (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))).obj
       (restrictToSmallEtaleSheaf B E h S hS p hp y F) ⟶
     restrictToSmallEtaleSheaf B E h S hS p hp x F :=
-  letI Jy := SmallEtale.topology E (p.obj y).left.1 (contains_base B E h S hS p y)
-  letI Jx := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
+  letI Jy := SmallEtale.topology E (p.obj y).left.obj (contains_base B E h S hS p y)
+  letI Jx := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
   letI G := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)
   letI Sy := restrictToSmallEtaleSheaf B E h S hS p hp y F
   letI Sx := restrictToSmallEtaleSheaf B E h S hS p hp x F

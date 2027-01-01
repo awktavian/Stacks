@@ -127,19 +127,19 @@ def isoOfCofanMatrixEq (hc : IsColimit (CokernelCofork.ofπ b hab))
   let g := CokernelCofork.IsColimit.desc' hc' ((cofanIso hP hP').inv ≫ b) (by
     rw [← Category.assoc, cofanIso_comp_eq_of_cofanMatrix_eq hP hQ hP' hQ' hm, Category.assoc,
       hab, comp_zero])
-  { hom := f.1
-    inv := g.1
+  { hom := f.val
+    inv := g.val
     hom_inv_id := by
       refine Cofork.IsColimit.hom_ext hc ?_
-      have hf : b ≫ f.1 = (cofanIso hP hP').hom ≫ b' := f.2
-      have hg : b' ≫ g.1 = (cofanIso hP hP').inv ≫ b := g.2
-      change b ≫ f.1 ≫ g.1 = b ≫ 𝟙 M
+      have hf : b ≫ f.val = (cofanIso hP hP').hom ≫ b' := f.property
+      have hg : b' ≫ g.val = (cofanIso hP hP').inv ≫ b := g.property
+      change b ≫ f.val ≫ g.val = b ≫ 𝟙 M
       rw [← Category.assoc, hf, Category.assoc, hg, Iso.hom_inv_id_assoc, Category.comp_id]
     inv_hom_id := by
       refine Cofork.IsColimit.hom_ext hc' ?_
-      have hf : b ≫ f.1 = (cofanIso hP hP').hom ≫ b' := f.2
-      have hg : b' ≫ g.1 = (cofanIso hP hP').inv ≫ b := g.2
-      change b' ≫ g.1 ≫ f.1 = b' ≫ 𝟙 M'
+      have hf : b ≫ f.val = (cofanIso hP hP').hom ≫ b' := f.property
+      have hg : b' ≫ g.val = (cofanIso hP hP').inv ≫ b := g.property
+      change b' ≫ g.val ≫ f.val = b' ≫ 𝟙 M'
       rw [← Category.assoc, hg, Category.assoc, hf, Iso.inv_hom_id_assoc, Category.comp_id] }
 
 end Matrix

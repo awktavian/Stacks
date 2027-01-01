@@ -73,101 +73,101 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-- The stalk at a geometric point of the level-`n` sheaf of an ℓ-adic sheaf, a module over
 `ℤ/ℓⁿ⁺¹ℤ`.
 
 See [Stacks Project, Tag 03UQ](https://stacks.math.columbia.edu/tag/03UQ). -/
-public abbrev finiteLevelStalk (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) (n : ℕ) :
+public abbrev finiteLevelStalk (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.obj) (n : ℕ) :
     ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))) :=
-  etaleStalk B X.1 X.property s (F.level n).obj
+  etaleStalk B X.obj X.property s (F.level n).obj
 
 /-- A geometric point of `X` as a point of the small étale site of `X`: its fibre is the
 category of étale neighbourhoods, which is cofiltered, essentially small, and jointly
 surjective for the étale topology. -/
-private noncomputable def finiteLevelStalkPoint (s : GeometricPoint X.1) :
-    (SmallEtale.topology B X.1 X.property).Point where
-  fiber := geometricPointFiber B X.1 X.property s
-  isCofiltered := isCofiltered_geometricPointFiber_elements B X.1 X.property s
+private noncomputable def finiteLevelStalkPoint (s : GeometricPoint X.obj) :
+    (SmallEtale.topology B X.obj X.property).Point where
+  fiber := geometricPointFiber B X.obj X.property s
+  isCofiltered := isCofiltered_geometricPointFiber_elements B X.obj X.property s
   initiallySmall := inferInstance
   jointly_surjective := by
     intro U R hR x
-    change (SmallEtale.precoverage B X.1 X.property).Saturate U R at hR
+    change (SmallEtale.precoverage B X.obj X.property).Saturate U R at hR
     induction hR with
     | of U P hP =>
-      obtain ⟨E, hEq, hE⟩ := (SmallEtale.mem_precoverage_iff B X.1 X.property).1 hP
+      obtain ⟨E, hEq, hE⟩ := (SmallEtale.mem_precoverage_iff B X.obj X.property).1 hP
       subst P
-      let E0 := PreZeroHypercover.map (SmallEtale.inclusion B X.1 X.property) E
-      let E1 := PreZeroHypercover.map (Over.forget (B.obj X.1 X.property)) E0
-      let E' : PreZeroHypercover.{u + 1} ((SmallEtale.toScheme B X.1 X.property).obj U) :=
+      let E0 := PreZeroHypercover.map (SmallEtale.inclusion B X.obj X.property) E
+      let E1 := PreZeroHypercover.map (Over.forget (B.obj X.obj X.property)) E0
+      let E' : PreZeroHypercover.{u + 1} ((SmallEtale.toScheme B X.obj X.property).obj U) :=
         PreZeroHypercover.map (schemeBelowInclusion B.cutoff) E1
       have h11' : E'.presieve₀ ∈ Scheme.jointlySurjectivePrecoverage.coverings
-          ((SmallEtale.toScheme B X.1 X.property).obj U) := by
+          ((SmallEtale.toScheme B X.obj X.property).obj U) := by
         simpa [E', E1, E0, SmallEtale.toScheme, BigEtaleOver.toScheme] using hE.1.1
       have h12' : E'.presieve₀ ∈ (MorphismProperty.precoverage @Etale).coverings
-          ((SmallEtale.toScheme B X.1 X.property).obj U) := by
+          ((SmallEtale.toScheme B X.obj X.property).obj U) := by
         simpa [E', E1, E0, SmallEtale.toScheme, BigEtaleOver.toScheme] using hE.1.2
       obtain ⟨i, y, hy⟩ :=
         (Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff Scheme.forget).mp h11'
-          (x.1 default)
+          (x.val default)
       let iE : E.I₀ := i
       have hEt : Etale (E'.f i) := (MorphismProperty.ofArrows_mem_precoverage.mp h12') i
-      obtain ⟨g, hg, hgy⟩ := Scheme.exists_fac_of_etale_of_isSepClosed (E'.f i) x.1 y hy
-      have hY : E'.X i = (SmallEtale.toScheme B X.1 X.property).obj (E.X iE) := rfl
-      have hcomm : (SmallEtale.toScheme B X.1 X.property).map (E.f iE) ≫
+      obtain ⟨g, hg, hgy⟩ := Scheme.exists_fac_of_etale_of_isSepClosed (E'.f i) x.val y hy
+      have hY : E'.X i = (SmallEtale.toScheme B X.obj X.property).obj (E.X iE) := rfl
+      have hcomm : (SmallEtale.toScheme B X.obj X.property).map (E.f iE) ≫
           B.inclusion.map U.obj.hom = B.inclusion.map (E.X iE).obj.hom :=
-        SmallEtale.toScheme_map_comp B X.1 X.property (E.f iE)
-      have hfi : E'.f i = (SmallEtale.toScheme B X.1 X.property).map (E.f iE) := by
+        SmallEtale.toScheme_map_comp B X.obj X.property (E.f iE)
+      have hfi : E'.f i = (SmallEtale.toScheme B X.obj X.property).map (E.f iE) := by
         dsimp [E', E1, E0, PreZeroHypercover.map, SmallEtale.toScheme, BigEtaleOver.toScheme]
       have heq : eqToHom hY ≫
-          (SmallEtale.toScheme B X.1 X.property).map (E.f iE) = E'.f i := by
+          (SmallEtale.toScheme B X.obj X.property).map (E.f iE) = E'.f i := by
         rw [show hY = rfl by apply Subsingleton.elim]
-        change (SmallEtale.toScheme B X.1 X.property).map (E.f iE) = E'.f i
+        change (SmallEtale.toScheme B X.obj X.property).map (E.f iE) = E'.f i
         exact hfi.symm
       have hcomp : (g ≫ eqToHom hY) ≫
-          (SmallEtale.toScheme B X.1 X.property).map (E.f iE) = g ≫ E'.f i := by
+          (SmallEtale.toScheme B X.obj X.property).map (E.f iE) = g ≫ E'.f i := by
         simpa only [Category.assoc] using congrArg (fun q => g ≫ q) heq
       refine ⟨E.X iE, E.f iE, ?_, ⟨g ≫ eqToHom hY, ?_⟩, ?_⟩
       · simpa [PreZeroHypercover.presieve₀] using (Sieve.ofArrows_mk E.X E.f iE)
       · calc
           (g ≫ eqToHom hY) ≫ B.inclusion.map (E.X iE).obj.hom =
-              (g ≫ eqToHom hY) ≫ ((SmallEtale.toScheme B X.1 X.property).map (E.f iE) ≫
+              (g ≫ eqToHom hY) ≫ ((SmallEtale.toScheme B X.obj X.property).map (E.f iE) ≫
                 B.inclusion.map U.obj.hom) :=
                 congrArg (fun q => (g ≫ eqToHom hY) ≫ q) hcomm.symm
           _ = (g ≫ E'.f i) ≫ B.inclusion.map U.obj.hom :=
                 congrArg (fun q => q ≫ B.inclusion.map U.obj.hom) hcomp
-          _ = x.1 ≫ B.inclusion.map U.obj.hom := by rw [hg]
-          _ = s.hom := x.2
+          _ = x.val ≫ B.inclusion.map U.obj.hom := by rw [hg]
+          _ = s.hom := x.property
       · apply Subtype.ext
         calc
-          (g ≫ eqToHom hY) ≫ (SmallEtale.toScheme B X.1 X.property).map (E.f iE) =
+          (g ≫ eqToHom hY) ≫ (SmallEtale.toScheme B X.obj X.property).map (E.f iE) =
               g ≫ E'.f i := hcomp
-          _ = x.1 := hg
+          _ = x.val := hg
     | top U => exact ⟨U, 𝟙 U, by simp, x, by simp⟩
     | pullback U S hS V f ih =>
-      obtain ⟨W, g, hg, z, hz⟩ := ih ((geometricPointFiber B X.1 X.property s).map f x)
-      let Fib := geometricPointFiber B X.1 X.property s
-      let dV : Fib.Elements := ⟨V, x⟩
-      let dW : Fib.Elements := ⟨W, z⟩
-      let dU : Fib.Elements := ⟨U, Fib.map f x⟩
-      let fV : dV ⟶ dU := CategoryOfElements.homMk dV dU f rfl
-      let fW : dW ⟶ dU := CategoryOfElements.homMk dW dU g hz
+      obtain ⟨W, g, hg, z, hz⟩ := ih ((geometricPointFiber B X.obj X.property s).map f x)
+      let Fib := geometricPointFiber B X.obj X.property s
+      let dV : Fib.Elements := Fib.elementsMk V x
+      let dW : Fib.Elements := Fib.elementsMk W z
+      let dU : Fib.Elements := Fib.elementsMk U (Fib.map f x)
+      let fV : dV ⟶ dU := Functor.Elements.homMk (x := dV) (y := dU) f rfl
+      let fW : dW ⟶ dU := Functor.Elements.homMk (x := dW) (y := dU) g hz
       obtain ⟨q, qV, qW, hq⟩ := IsCofiltered.cospan fV fW
-      have hmaps : qV.val ≫ f = qW.val ≫ g := congrArg Subtype.val hq
-      refine ⟨q.1, qV.val, ?_, q.2, ?_⟩
-      · change S (qV.val ≫ f)
+      have hmaps : qV.hom ≫ f = qW.hom ≫ g := congrArg Functor.Elements.Hom.hom hq
+      refine ⟨q.obj, qV.hom, ?_, q.val, ?_⟩
+      · change S (qV.hom ≫ f)
         rw [hmaps]
-        exact S.downward_closed hg qW.val
-      · exact qV.property
+        exact S.downward_closed hg qW.hom
+      · exact qV.map_val
     | transitive U S R hS hlocal ihS ihlocal =>
       obtain ⟨V, f, hf, y, hy⟩ := ihS x
       obtain ⟨W, g, hg, z, hz⟩ := ihlocal hf y
@@ -178,13 +178,13 @@ private noncomputable def finiteLevelStalkPoint (s : GeometricPoint X.1) :
 /-- The stalk of the scalar reduction of the level-`n+1` sheaf is the scalar extension of the
 level-`n+1` stalk. -/
 private noncomputable def finiteLevelStalkScalarComparison
-    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) (n : ℕ) :
+    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.obj) (n : ℕ) :
     ((finiteLevelStalkPoint B X s).sheafFiber.{u, u, u + 1, u + 1, u + 2}
       (A := ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))).obj
       ((F.level (n + 1)).scalarReduction B X ℓ n)) ≅
     (ModuleCat.extendScalars.{0, 0, u + 1} (finiteLevelRingHom ℓ n)).obj
       (finiteLevelStalk B X ℓ F s (n + 1)) := by
-  let J := SmallEtale.topology B X.1 X.property
+  let J := SmallEtale.topology B X.obj X.property
   let Φ : J.Point.{u, u, u + 1} := finiteLevelStalkPoint B X s
   letI := Φ.isCofiltered
   letI := Φ.initiallySmall
@@ -195,19 +195,19 @@ private noncomputable def finiteLevelStalkScalarComparison
     ModuleCat.instHasLimitsOfSize.{u + 1, u, 0}
   let E : ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 2))) ⥤ ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))) :=
     ModuleCat.extendScalars.{0, 0, u + 1} (finiteLevelRingHom ℓ n)
-  let C : Type (u + 1) := SmallEtale B X.1 X.property
+  let C : Type (u + 1) := SmallEtale B X.obj X.property
   let P : Cᵒᵖ ⥤ ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))) := (F.level (n + 1)).obj ⋙ E
   let e₁ := (Φ.presheafToSheafCompSheafFiberIso
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).app P
   let e₂ := (preservesColimitIso E
-    (((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op) ⋙
+    (((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op) ⋙
       (F.level (n + 1)).obj)).symm
   exact e₁ ≪≫ e₂
 
 /-- The fibre of the level-`n` sheaf at the site point attached to a geometric point is the
 level-`n` stalk. -/
 private noncomputable def finiteLevelStalkFiberComparison
-    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) (n : ℕ) :
+    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.obj) (n : ℕ) :
     ((finiteLevelStalkPoint B X s).sheafFiber).obj (F.level n) ≅
       finiteLevelStalk B X ℓ F s n := by
   dsimp [finiteLevelStalk, finiteLevelStalkPoint, GrothendieckTopology.Point.sheafFiber,
@@ -216,7 +216,7 @@ private noncomputable def finiteLevelStalkFiberComparison
 
 /-- The map on stalks induced by the scalar reduction of a transition of an ℓ-adic sheaf. -/
 private noncomputable def finiteLevelStalkScalarReductionMap
-    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) (n : ℕ) :
+    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.obj) (n : ℕ) :
     (ModuleCat.extendScalars.{0, 0, u + 1} (finiteLevelRingHom ℓ n)).obj
         (finiteLevelStalk B X ℓ F s (n + 1)) ⟶
       finiteLevelStalk B X ℓ F s n :=
@@ -228,7 +228,7 @@ private noncomputable def finiteLevelStalkScalarReductionMap
 
 /-- The map on stalks induced by the scalar reduction of a transition is an isomorphism. -/
 private theorem finiteLevelStalkScalarReductionMap_isIso
-    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) (n : ℕ) :
+    (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.obj) (n : ℕ) :
     IsIso (finiteLevelStalkScalarReductionMap B X ℓ F s n) := by
   have := F.reduction_isIso n
   unfold finiteLevelStalkScalarReductionMap
@@ -239,25 +239,25 @@ coefficient ring of the higher level.
 
 See [Stacks Project, Tag 03UQ](https://stacks.math.columbia.edu/tag/03UQ). -/
 public noncomputable def finiteLevelStalkTransition (F : LAdicSheaf B X ℓ)
-    (s : GeometricPoint X.1) (n : ℕ) :
+    (s : GeometricPoint X.obj) (n : ℕ) :
     finiteLevelStalk B X ℓ F s (n + 1) ⟶
       (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n)).obj
         (finiteLevelStalk B X ℓ F s n) :=
   colim.map (Functor.whiskerLeft
-    ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op)
+    ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op)
     (F.transition n).hom) ≫
     (preservesColimitIso (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-      (((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op) ⋙
+      (((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op) ⋙
         (F.level n).obj)).inv
 
 /-- The transition on stalks is the adjunct of the map induced by scalar reduction. -/
 private theorem finiteLevelStalkTransition_eq_scalarReductionMap (F : LAdicSheaf B X ℓ)
-    (s : GeometricPoint X.1) (n : ℕ) :
+    (s : GeometricPoint X.obj) (n : ℕ) :
     finiteLevelStalkTransition B X ℓ F s n =
       (ModuleCat.extendRestrictScalarsAdj (finiteLevelRingHom ℓ n)).homEquiv _ _
         (finiteLevelStalkScalarReductionMap B X ℓ F s n) := by
-  let J := SmallEtale.topology B X.1 X.property
-  let π := (CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op
+  let J := SmallEtale.topology B X.obj X.property
+  let π := (Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op
   let E := ModuleCat.extendScalars.{0, 0, u + 1} (finiteLevelRingHom ℓ n)
   let R := ModuleCat.restrictScalars.{u + 1, 0, 0} (finiteLevelRingHom ℓ n)
   let adj := ModuleCat.extendRestrictScalarsAdj.{u + 1, 0, 0} (finiteLevelRingHom ℓ n)
@@ -269,7 +269,7 @@ private theorem finiteLevelStalkTransition_eq_scalarReductionMap (F : LAdicSheaf
   let k := Functor.whiskerLeft π (a ≫ r.hom)
   have hmap : finiteLevelStalkScalarReductionMap B X ℓ F s n =
       (preservesColimitIso E A).hom ≫ colim.map k := by
-    show (preservesColimitIso E A).hom ≫ colim.map (Functor.whiskerLeft π a) ≫
+    change (preservesColimitIso E A).hom ≫ colim.map (Functor.whiskerLeft π a) ≫
       colim.map (Functor.whiskerLeft π r.hom) ≫ 𝟙 _ = _
     simp only [k, Functor.whiskerLeft_comp, Functor.map_comp, Category.comp_id]
   rw [hmap]
@@ -289,7 +289,7 @@ private theorem finiteLevelStalkTransition_eq_scalarReductionMap (F : LAdicSheaf
 /-- The transition on stalks is the unit of extension–restriction followed by the restriction
 of the map induced by scalar reduction. -/
 private theorem finiteLevelStalkTransition_eq_unit_comp (F : LAdicSheaf B X ℓ)
-    (s : GeometricPoint X.1) (n : ℕ) :
+    (s : GeometricPoint X.obj) (n : ℕ) :
     finiteLevelStalkTransition B X ℓ F s n =
       (ModuleCat.extendRestrictScalarsAdj (finiteLevelRingHom ℓ n)).unit.app
           (finiteLevelStalk B X ℓ F s (n + 1)) ≫
@@ -309,7 +309,7 @@ private theorem zmod_castHom_ker {m n : ℕ} (h : m ∣ n) :
       (CharP.intCast_eq_zero_iff (ZMod m) m z).mp (by simpa [RingHom.mem_ker] using hx)
     exact ⟨k, by simp [hk]⟩
   · rintro ⟨y, rfl⟩
-    show (ZMod.castHom h (ZMod m)) ((m : ZMod n) * y) = 0
+    change (ZMod.castHom h (ZMod m)) ((m : ZMod n) * y) = 0
     rw [map_mul, map_natCast]
     simp
 
@@ -323,13 +323,12 @@ private theorem scalarExtensionUnit_surjective {R S : Type} [CommRing R] [CommRi
   let _ : Module R S := Module.compHom S f
   let SR : ModuleCat R := (ModuleCat.restrictScalars f).obj (ModuleCat.of S S)
   let one : ↑SR := (1 : S)
-  show ∃ m : (M : Type (u + 1)), one ⊗ₜ[R] m = z
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨0, TensorProduct.tmul_zero _ _⟩
+  change ∃ m : (M : Type (u + 1)), one ⊗ₜ[R] m = z
+  induction z using TensorProduct.inductionOn with
   | tmul s m =>
     obtain ⟨r, rfl⟩ := hf s
     refine ⟨r • m, ?_⟩
-    show (1 : S) ⊗ₜ[R] (r • m) = f r ⊗ₜ[R] m
+    change (1 : S) ⊗ₜ[R] (r • m) = f r ⊗ₜ[R] m
     rw [← TensorProduct.smul_tmul, show (r • (1 : S) : S) = f r from mul_one (f r)]
   | add x y hx hy =>
     obtain ⟨a, rfl⟩ := hx
@@ -356,13 +355,13 @@ private theorem scalarExtensionUnit_ker {R S : Type} [CommRing R] [CommRing S] (
   have hη (x : M) : η.hom x = (1 : S) ⊗ₜ[R,f] x :=
     ModuleCat.extendRestrictScalarsAdj_unit_app_apply f M x
   have he (x : M) : e ((1 : S) ⊗ₜ[R,f] x) = Submodule.Quotient.mk x := by
-    show TensorProduct.quotTensorEquivQuotSMul (M : Type (u + 1)) I
+    change TensorProduct.quotTensorEquivQuotSMul (M : Type (u + 1)) I
       (qeq.symm 1 ⊗ₜ[R] x) = _
     have hq : qeq.symm (1 : S) = Ideal.Quotient.mk I (1 : R) := by simp [qeq]
     rw [hq]
     exact TensorProduct.quotTensorEquivQuotSMul_mk_one_tmul I x
   ext x
-  show η.hom x = 0 ↔ x ∈ I • (⊤ : Submodule R (M : Type (u + 1)))
+  change η.hom x = 0 ↔ x ∈ I • (⊤ : Submodule R (M : Type (u + 1)))
   constructor
   · intro hx
     have hη0 : (1 : S) ⊗ₜ[R,f] x = 0 := by
@@ -382,10 +381,10 @@ private theorem scalarExtensionUnit_ker {R S : Type} [CommRing R] [CommRing S] (
 
 /-- Every finite-level stalk of an ℓ-adic sheaf at a geometric point is finite. -/
 @[stacks 03UQ "finite_level_stalks"]
-public theorem finite_finiteLevelStalk (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.1) (n : ℕ) :
+public theorem finite_finiteLevelStalk (F : LAdicSheaf B X ℓ) (s : GeometricPoint X.obj) (n : ℕ) :
     Finite (finiteLevelStalk B X ℓ F s n) := by
   let K : CochainComplex
-      (Sheaf (SmallEtale.topology B X.1 X.property)
+      (Sheaf (SmallEtale.topology B X.obj X.property)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))) ℤ :=
     HomologicalComplex.mk (fun _ => F.level n) (fun _ _ => 0) (by intros; rfl) (by intros; simp)
   have hfin : Module.Finite (ZMod (ℓ ^ (n + 1)))
@@ -395,13 +394,14 @@ public theorem finite_finiteLevelStalk (F : LAdicSheaf B X ℓ) (s : GeometricPo
       Finite ((etaleModuleStalkFunctor.{u, u + 1, 0} B X (ZMod (ℓ ^ (n + 1))) s).obj
         (F.level n)) :=
     Module.finite_of_finite (ZMod (ℓ ^ (n + 1)))
-  simpa [finiteLevelStalk, etaleModuleStalkFunctor, etaleStalkPresheafFunctor, etaleStalk]
+  simpa [finiteLevelStalk, etaleModuleStalkFunctor, etaleStalkPresheafFunctor, etaleStalk,
+    Functor.Elements.π]
     using htype
 
 /-- Each transition between consecutive finite-level stalks is surjective. -/
 @[stacks 03UQ "finite_level_stalks"]
 public theorem finiteLevelStalkTransition_surjective (F : LAdicSheaf B X ℓ)
-    (s : GeometricPoint X.1) (n : ℕ) :
+    (s : GeometricPoint X.obj) (n : ℕ) :
     Function.Surjective (finiteLevelStalkTransition B X ℓ F s n).hom := by
   let f := finiteLevelRingHom ℓ n
   have hf : Function.Surjective f := ZMod.castHom_surjective _
@@ -417,14 +417,14 @@ public theorem finiteLevelStalkTransition_surjective (F : LAdicSheaf B X ℓ)
   obtain ⟨x, hx⟩ := hunit z
   refine ⟨x, ?_⟩
   rw [htransition]
-  show (ModuleCat.Hom.hom g) ((ModuleCat.Hom.hom (adj.unit.app M)) x) = y
+  change (ModuleCat.Hom.hom g) ((ModuleCat.Hom.hom (adj.unit.app M)) x) = y
   rw [hx, hz]
 
 /-- The transition identifies the quotient of the level-`n+1` stalk by `ℓⁿ⁺¹` with the
 level-`n` stalk. -/
 @[stacks 03UQ "finite_level_stalks"]
 public theorem finiteLevelStalkTransition_quotient (F : LAdicSheaf B X ℓ)
-    (s : GeometricPoint X.1) (n : ℕ) :
+    (s : GeometricPoint X.obj) (n : ℕ) :
     ∃ e : (finiteLevelStalk B X ℓ F s (n + 1) ⧸
         (Ideal.span ({(ℓ ^ (n + 1) : ZMod (ℓ ^ (n + 2)))} : Set (ZMod (ℓ ^ (n + 2))))) •
           (⊤ : Submodule (ZMod (ℓ ^ (n + 2))) (finiteLevelStalk B X ℓ F s (n + 1))))

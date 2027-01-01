@@ -421,7 +421,7 @@ theorem exists_iso_comp_eq_of_specialFibre_of_isAdicComplete
       (_g_compatible : ∀ n, adicBaseChangeSucc A I fX n ≫ g (n + 1) =
         g n ≫ adicBaseChangeSucc A I fY n),
       ∃! algebraization : {h : X ⟶ Y // h ≫ fY = fX},
-        ∀ n, adicBaseChangeMap A I algebraization.1 algebraization.2 n = g n)
+        ∀ n, adicBaseChangeMap A I algebraization.val algebraization.property n = g n)
     {Λ : Type u} [CommRing Λ] [IsLocalRing Λ] [IsNoetherianRing Λ]
     (hc : IsAdicComplete (maximalIdeal Λ) Λ)
     {X Y₁ Y₂ : Scheme.{u}} (fX : X ⟶ Spec (.of Λ)) (fY₁ : Y₁ ⟶ Spec (.of Λ))

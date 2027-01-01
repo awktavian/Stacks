@@ -68,6 +68,9 @@ form `Stacks.Cohomology.CompareTopologies.isZero_homology_derivedPushforwardCoar
 * [Stacks Project, Tag 05TD](https://stacks.math.columbia.edu/tag/05TD)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_pullbackTopos_coarseningHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -111,7 +114,7 @@ private lemma isZero_homology_singleFunctor_obj_of_ne {C : Type*} [Category C] [
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -208,7 +211,7 @@ theorem isIso_homology_derivedUnit_app_singleFunctor_obj
         ((CochainComplex.singleFunctor
           (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) 0).obj N)).f n) := by
     intro n
-    show IsIso (f.pullbackPushforwardAdjunctionTopos.unit.app
+    change IsIso (f.pullbackPushforwardAdjunctionTopos.unit.app
       (((CochainComplex.singleFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) 0).obj N).X n))
     by_cases hn : n = 0
@@ -379,8 +382,8 @@ theorem isIso_derivedUnit_app_singleFunctor_obj_imageOfLE
     (A : ObjectProperty (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O)))
     (hA : A.IsClosedUnderIsomorphisms)
     (B : Set S.C)
-    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : S.C, B U → ∀ p : ℕ, 0 < p →
+    (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : S.C, U ∈ B → ∀ p : ℕ, 0 < p →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O), A F →
       IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf S.O)
         U p F))

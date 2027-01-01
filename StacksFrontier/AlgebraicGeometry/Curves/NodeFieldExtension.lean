@@ -105,7 +105,7 @@ private lemma topologicalKrullDimAt_baseChange
   let : Algebra k Γ(X, U) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U (by simp)).hom.toAlgebra
   let : Algebra.FiniteType k Γ(X, U) := by
-    show (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U (by simp)).hom).FiniteType
+    change (((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U (by simp)).hom).FiniteType
     exact (f.finiteType_appLE (isAffineOpen_top _) hU _).comp
       (RingHom.FiniteType.of_surjective _
         (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv.surjective)
@@ -118,7 +118,7 @@ private lemma topologicalKrullDimAt_baseChange
   calc
     topologicalKrullDimAt Y y = topologicalKrullDimAt (↥V) ⟨y, hyV⟩ :=
       Topology.IsOpenEmbedding.topologicalKrullDimAt_eq
-        (IsOpen.isOpenEmbedding_subtypeVal V.2) ⟨y, hyV⟩
+        (IsOpen.isOpenEmbedding_subtypeVal V.is_open') ⟨y, hyV⟩
     _ = TopologicalSpace.localKrullDim (PrimeSpectrum (Γ(X, U) ⊗[k] K)) q := by
       rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim
         (PrimeSpectrum (Γ(X, U) ⊗[k] K)) q]
@@ -168,7 +168,7 @@ private lemma isClosed_of_isPullback_of_isClosed
   have hxFiber : IsClosed ({f.asFiber (g'.base x')} : Set (f.fiber (f.base (g'.base x')))) := by
     have h : IsClosed ({⟨g'.base x', by simp⟩} :
         Set (f.base ⁻¹' ({f.base (g'.base x')} : Set S))) := by
-      convert hxclosed.preimage continuous_subtype_val using 1
+      convert hxclosed.preimage continuous_subtypeVal using 1
       ext z
       simp only [Set.mem_singleton_iff, Set.mem_preimage]
       exact ⟨fun hz => congrArg Subtype.val hz, fun hz => Subtype.ext hz⟩
@@ -211,7 +211,7 @@ lemma isGeometricallyUnibranchRing_of_ringKrullDim_eq_zero
   let C := integralClosure R₀ (FractionRing R₀)
   have hCsurj : Function.Surjective (algebraMap R₀ C) := by
     intro z
-    obtain ⟨r, hr⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral z.2
+    obtain ⟨r, hr⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral z.property
     exact ⟨r, Subtype.ext hr⟩
   let : IsLocalRing C := IsLocalRing.of_surjective' (algebraMap R₀ C) hCsurj
   let q : A →+* R₀ := Ideal.Quotient.mk _
@@ -310,14 +310,14 @@ private lemma isNode_iff_isReduced_deltaInvariant_geometricBranches_of_isAlgClos
   have h12 : IsNode k X x ↔ IsNodalAlgebra k (X.presheaf.stalk x) :=
     isNode_iff_isNodalAlgebra_stalk_of_isAlgClosed k X x hx
   have h26 : IsNodalAlgebra k (X.presheaf.stalk x) ↔
-      (Algebra.IsSeparableExtension k (X.residueField x) ∧
+      (Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2) :=
     isNodalAlgebra_stalk_iff_deltaInvariant_eq_one_and_two_geometricBranches k X hdim x
   rw [h12, h26]
   exact ⟨fun h => ⟨h.2.1, h.2.2⟩,
-    fun h => ⟨Algebra.isSeparableExtension_of_perfectField k (X.residueField x), h.1, h.2⟩⟩
+    fun h => ⟨Algebra.isTranscendentalSeparable_of_perfectField k (X.residueField x), h.1, h.2⟩⟩
 
 /-- A flat morphism reflects reducedness of local rings. -/
 private lemma isReduced_stalk_of_flat {X Y : Scheme.{u}} (p : Y ⟶ X) [Flat p] (y : Y)
@@ -358,9 +358,9 @@ private lemma isNode_iff_baseChange_of_isAlgClosed
   let : X.Over (AlgebraicGeometry.Spec (.of k)) := ⟨f⟩
   let : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
   have : LocallyOfFiniteType (X ↘ AlgebraicGeometry.Spec (.of k)) := by
-    show LocallyOfFiniteType f; infer_instance
+    change LocallyOfFiniteType f; infer_instance
   have : LocallyOfFiniteType (Y ↘ AlgebraicGeometry.Spec (.of K)) := by
-    show LocallyOfFiniteType q; infer_instance
+    change LocallyOfFiniteType q; infer_instance
   have : Flat g := Flat.SpecMap_iff.mpr (RingHom.Flat.of_isField (Field.toIsField k) _)
   have hdimY : topologicalKrullDim Y = 1 := (topologicalKrullDim_baseChange k K X f).trans hdim
   have hbr : AlgebraicGeometry.numberOfGeometricBranches X x =
@@ -374,12 +374,12 @@ private lemma isNode_iff_baseChange_of_isAlgClosed
          let : Algebra k (Xnorm.residueField x') :=
            ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫
              Xnorm.Γevaluation x').hom.toAlgebra
-         Algebra.IsSeparableExtension k (Xnorm.residueField x')) := by
+         Algebra.IsTranscendentalSeparable k (Xnorm.residueField x')) := by
     intro Xnorm ν x' _
     let : Algebra k (Xnorm.residueField x') :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ (ν ≫ f).appTop ≫
         Xnorm.Γevaluation x').hom.toAlgebra
-    exact Algebra.isSeparableExtension_of_perfectField k _
+    exact Algebra.isTranscendentalSeparable_of_perfectField k _
   constructor
   · intro hnode
     have hx : IsClosed ({x} : Set X) := hnode.isClosed
@@ -462,7 +462,7 @@ private lemma isClosed_of_isNode_baseChange
   let q : Y ⟶ AlgebraicGeometry.Spec (.of K) := pullback.snd f g
   let : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
   have : LocallyOfFiniteType (Y ↘ AlgebraicGeometry.Spec (.of K)) := by
-    show LocallyOfFiniteType q; infer_instance
+    change LocallyOfFiniteType q; infer_instance
   have hdimY : topologicalKrullDim Y = 1 := (topologicalKrullDim_baseChange k K X f).trans hdim
   have hnode' : IsNode K Y y := hnode
   obtain ⟨-, -, hbrY⟩ :=
@@ -508,7 +508,7 @@ theorem isNode_iff_of_fieldExtension
   let c : AlgebraicGeometry.Spec (.of K') ⟶ AlgebraicGeometry.Spec (.of k') :=
     AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k' K'))
   have hbc : b ≫ g = c ≫ a := by
-    show AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap K K')) ≫
+    change AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap K K')) ≫
         AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k K)) =
       AlgebraicGeometry.Spec.map (CommRingCat.ofHom i.toRingHom) ≫
         AlgebraicGeometry.Spec.map (CommRingCat.ofHom (algebraMap k k'))
@@ -531,26 +531,26 @@ theorem isNode_iff_of_fieldExtension
   let e : Z ≅ V := pullbackLeftPullbackSndIso f g b ≪≫
     pullback.congrHom rfl hbc ≪≫ (pullbackLeftPullbackSndIso f a c).symm
   have he : e.hom ≫ qV = qZ := by
-    simp [e, qV, qZ, qU, q, pullback.map, Category.assoc, pullback.lift_snd]
+    simp [e, qV, qZ, qU, q, pullback.map, Category.assoc]
   have hep : e.hom ≫ pV ≫ pU = pZ ≫ p := by
-    simp [e, pV, pU, pZ, p, qU, q, pullback.map, Category.assoc, pullback.lift_fst]
+    simp [e, pV, pU, pZ, p, qU, q, pullback.map, Category.assoc]
   let : X.Over (AlgebraicGeometry.Spec (.of k)) := ⟨f⟩
   let : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
   let : U.Over (AlgebraicGeometry.Spec (.of k')) := ⟨qU⟩
   let : Z.Over (AlgebraicGeometry.Spec (.of K')) := ⟨qZ⟩
   let : V.Over (AlgebraicGeometry.Spec (.of K')) := ⟨qV⟩
   have : LocallyOfFiniteType (X ↘ AlgebraicGeometry.Spec (.of k)) := by
-    show LocallyOfFiniteType f; infer_instance
+    change LocallyOfFiniteType f; infer_instance
   have hlftq : LocallyOfFiniteType q := inferInstanceAs (LocallyOfFiniteType (pullback.snd f g))
   have hlftqU : LocallyOfFiniteType qU :=
     inferInstanceAs (LocallyOfFiniteType (pullback.snd f a))
   have : LocallyOfFiniteType (U ↘ AlgebraicGeometry.Spec (.of k')) := by
-    show LocallyOfFiniteType qU; infer_instance
+    change LocallyOfFiniteType qU; infer_instance
   have : LocallyOfFiniteType (Z ↘ AlgebraicGeometry.Spec (.of K')) := by
-    show LocallyOfFiniteType qZ
+    change LocallyOfFiniteType qZ
     exact inferInstanceAs (LocallyOfFiniteType (pullback.snd q b))
   have : LocallyOfFiniteType (V ↘ AlgebraicGeometry.Spec (.of K')) := by
-    show LocallyOfFiniteType qV
+    change LocallyOfFiniteType qV
     exact inferInstanceAs (LocallyOfFiniteType (pullback.snd qU c))
   have hdimU : topologicalKrullDim U = 1 :=
     (topologicalKrullDim_baseChange k k' X f).trans hdim

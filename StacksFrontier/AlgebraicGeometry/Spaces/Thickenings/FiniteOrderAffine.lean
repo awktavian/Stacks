@@ -36,20 +36,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **An `n`th order thickening of an affine algebraic space is affine.**  Let `G ⊂ X` be an
 `n`th order thickening of algebraic spaces over `S` whose closed member `G` is affine.  Then `X`
 is affine. -/
-theorem isAffineSpace_of_isNthOrderThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+theorem isAffineSpace_of_isNthOrderThickening {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
     {n : ℕ} (hG : IsNthOrderThickening B S hS n X G) (hGa : IsAffineSpace B S hS G.toFunctor) :
-    IsAffineSpace B S hS X.1 := by
+    IsAffineSpace B S hS X.obj := by
   obtain ⟨Xs, -, -, -, h0, hn, hle, hfo⟩ := exists_firstOrderThickening_filtration B S hS X hG
-  have key : ∀ k, IsAffineSpace B S hS (Xs k).1.toFunctor := by
+  have key : ∀ k, IsAffineSpace B S hS (Xs k).val.toFunctor := by
     intro k
     induction k with
     | zero => rw [h0]; exact hGa
     | succ k ih =>
       refine isAffineSpace_of_isFirstOrderThickening B S hS
-        (X := ⟨(Xs (k + 1)).1.toFunctor, (Xs (k + 1)).2.1⟩) (hfo k) (ih.of_iso ?_)
+        (X := ⟨(Xs (k + 1)).val.toFunctor, (Xs (k + 1)).property.1⟩) (hfo k) (ih.of_iso ?_)
       exact NatIso.ofComponents (fun T ↦ Equiv.toIso
-        { toFun := fun x ↦ ⟨⟨x.1, hle k T x.2⟩, x.2⟩
-          invFun := fun y ↦ ⟨y.1.1, y.2⟩
+        { toFun := fun x ↦ ⟨⟨x.val, hle k T x.property⟩, x.property⟩
+          invFun := fun y ↦ ⟨y.val.val, y.property⟩
           left_inv := fun _ ↦ rfl
           right_inv := fun _ ↦ rfl }) (fun _ ↦ rfl)
   have hX := key n

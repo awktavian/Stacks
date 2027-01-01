@@ -88,15 +88,15 @@ public theorem range_eq_integralClosure_of_isNormalRing_tensorProduct
     rw [isLocalization_iff]
     refine ⟨?_, ?_, ?_⟩
     · rintro ⟨_, n, rfl⟩
-      show IsUnit (g ((algebraMap B R fB) ^ n))
+      change IsUnit (g ((algebraMap B R fB) ^ n))
       rw [map_pow]
       exact hufB.pow n
     · intro z
       obtain ⟨⟨b, d⟩, hz⟩ := IsLocalization.surj
         (M := Submonoid.powers fB) (S := FractionRing B) z
-      obtain ⟨n, hpow⟩ := (Submonoid.mem_powers_iff d.1 fB).mp d.2
+      obtain ⟨n, hpow⟩ := (Submonoid.mem_powers_iff d.val fB).mp d.property
       refine ⟨(algebraMap B R b, ⟨(algebraMap B R fB) ^ n, ⟨n, rfl⟩⟩), ?_⟩
-      show z * g ((algebraMap B R fB) ^ n) = g (algebraMap B R b)
+      change z * g ((algebraMap B R fB) ^ n) = g (algebraMap B R b)
       rw [map_pow, hgfB, ← map_pow, hpow]
       exact hz.trans (hcompat b).symm
     · intro x y hxy
@@ -108,28 +108,28 @@ public theorem range_eq_integralClosure_of_isNormalRing_tensorProduct
       simpa [map_mul] using congrArg g hx
     exact hg (by simpa using hufB.mul_right_eq_zero.mp hm)
   have htotal : IsFractionRing R (FractionRing B) := by
-    show IsLocalization (nonZeroDivisors R) (FractionRing B)
+    change IsLocalization (nonZeroDivisors R) (FractionRing B)
     rw [isLocalization_iff]
     let : IsLocalization (Submonoid.powers (algebraMap B R fB)) (FractionRing B) := hRlocf
     refine ⟨?_, ?_, ?_⟩
     · intro r
-      have hregK : g r.1 ∈ nonZeroDivisors (FractionRing B) := by
+      have hregK : g r.val ∈ nonZeroDivisors (FractionRing B) := by
         rw [mem_nonZeroDivisors_iff_left]
         intro z hz
         obtain ⟨⟨a, d⟩, hrep⟩ := IsLocalization.surj
           (M := Submonoid.powers (algebraMap B R fB)) (S := FractionRing B) z
-        change z * g d.1 = g a at hrep
-        have hm : g r.1 * g a = 0 := by rw [← hrep, ← mul_assoc, hz, zero_mul]
-        have hra : r.1 * a = 0 := hg (by simpa [map_mul] using hm)
-        have ha : a = 0 := (mem_nonZeroDivisors_iff.mp r.2).1 a hra
-        have hz' : z * g d.1 = 0 := by simpa [ha] using hrep
+        change z * g d.val = g a at hrep
+        have hm : g r.val * g a = 0 := by rw [← hrep, ← mul_assoc, hz, zero_mul]
+        have hra : r.val * a = 0 := hg (by simpa [map_mul] using hm)
+        have ha : a = 0 := (mem_nonZeroDivisors_iff.mp r.property).1 a hra
+        have hz' : z * g d.val = 0 := by simpa [ha] using hrep
         exact (IsLocalization.map_units (FractionRing B) d).mul_left_eq_zero.mp hz'
       rwa [IsFractionRing.nonZeroDivisors_eq_isUnit B (FractionRing B)] at hregK
     · intro z
       obtain ⟨⟨a, d⟩, hrep⟩ := IsLocalization.surj
         (M := Submonoid.powers (algebraMap B R fB)) (S := FractionRing B) z
-      obtain ⟨n, hpow⟩ := (Submonoid.mem_powers_iff d.1 (algebraMap B R fB)).mp d.2
-      exact ⟨(a, ⟨d.1, hpow ▸ pow_mem hfR n⟩), hrep⟩
+      obtain ⟨n, hpow⟩ := (Submonoid.mem_powers_iff d.val (algebraMap B R fB)).mp d.property
+      exact ⟨(a, ⟨d.val, hpow ▸ pow_mem hfR n⟩), hrep⟩
     · intro x y hxy
       exact ⟨1, by simp [hg hxy]⟩
   let : Module.Finite B R := by

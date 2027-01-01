@@ -293,16 +293,22 @@ def towerPresheafToSheaf :
   map f := ⟨f⟩
 
 /-- The functor `towerPresheafToSheaf` is full. -/
-instance : (towerPresheafToSheaf A B C).Full where
+theorem full_towerPresheafToSheaf : (towerPresheafToSheaf A B C).Full where
   map_surjective f := ⟨f.val, rfl⟩
 
+attribute [local instance] CommAlgCat.full_towerPresheafToSheaf
+
 /-- The functor `towerPresheafToSheaf` is faithful. -/
-instance : (towerPresheafToSheaf A B C).Faithful where
+theorem faithful_towerPresheafToSheaf : (towerPresheafToSheaf A B C).Faithful where
   map_injective h := congrArg SheafOfModules.Hom.val h
 
+attribute [local instance] CommAlgCat.faithful_towerPresheafToSheaf
+
 /-- The functor `towerPresheafToSheaf` is essentially surjective. -/
-instance : (towerPresheafToSheaf A B C).EssSurj where
+theorem essSurj_towerPresheafToSheaf : (towerPresheafToSheaf A B C).EssSurj where
   mem_essImage N := ⟨N.val, ⟨Iso.refl _⟩⟩
+
+attribute [local instance] CommAlgCat.essSurj_towerPresheafToSheaf
 
 /-- The functor `towerPresheafToSheaf` from presheaves to sheaves of `C̲`-modules on
 `C_{C/B/A}` is an equivalence of categories. -/

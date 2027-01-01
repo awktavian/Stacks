@@ -20,8 +20,14 @@ alternating sum of the traces of `φ` on it is the ℓ-adic trace of the tower.
 None of these is registered under Tag 03V2: their hypotheses — the perfect tower and its
 identification with the cohomology of the levels — are what Tag 03V3 (perfectness of
 `RΓ_c(X_k̄, Fₙ)`), the compatibility of `RΓ_c` with reduction of coefficients, and the
-comparison of `RΓ_c` with `ℤ_[ℓ]`- and `ℤ/ℓⁿ⁺¹ℤ`-coefficients provide, and none of those is
-available yet.
+comparison of `RΓ_c` with `ℤ_[ℓ]`- and `ℤ/ℓⁿ⁺¹ℤ`-coefficients provide, so these statements are
+conditional. Those inputs are now available: Tag 03V3 at the levels is
+`Stacks.EtaleCohomology.LAdicSheaf.isPerfect_compactSupportFrobeniusCohomology_levelComplex`
+(its input `ProperDirectImageCtfInput` is `Stacks.EtaleCohomology.properDirectImageCtfInput`), and
+Tag 03V2 itself is proved, with no hypothesis beyond `ℓ ≠ p`, as
+`Stacks.EtaleCohomology.LAdicSheaf.traceFormula` (in
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Trace.LAdicTraceFormulaFinal`), where it is
+registered.
 
 ## Main results
 
@@ -57,22 +63,20 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
-  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+variable {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (F : LAdicSheaf B X ℓ) (T : PerfectTower.{u + 1} ℓ)
 
-omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- If `n ↦ Hⁱ_c(X_k̄, Fₙ)` is the cohomology system of a perfect tower, then
 `Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` is finite-dimensional. -/
 public theorem LAdicSheaf.finite_rationalGeometricCompactlySupportedCohomology_of_iso (i : ℤ)
@@ -82,7 +86,6 @@ public theorem LAdicSheaf.finite_rationalGeometricCompactlySupportedCohomology_o
       (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j kbar F i) :=
   finite_rational_limit_of_iso T i e
 
-omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- If, in every degree, `n ↦ Hⁱ_c(X_k̄, Fₙ)` is the cohomology system of a perfect tower, then
 `Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` vanishes in all but finitely many degrees. -/
 public theorem LAdicSheaf.finite_nontrivial_rationalGeometricCompactlySupportedCohomology_of_iso

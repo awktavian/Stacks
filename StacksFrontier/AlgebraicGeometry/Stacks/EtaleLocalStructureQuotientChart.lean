@@ -274,13 +274,13 @@ theorem pointsMap_chart_point {𝒳 : AlgebraicStacks.{u, w} B S hS} {U V : BigF
   let X : (quotientStack P.groupoid) ⥤ᵇ 𝒳.val.val := P.canonicalMap
   let η : BasedNatTrans (eUb.comp (BasedFunctor.comp (quotientStackProjection P.groupoid) X))
       f.hom.hom :=
-    { toNatTrans := P.extends_f.1.hom
-      isHomLift' := fun a => P.extends_f.2 a }
+    { toNatTrans := P.extends_f.val.hom
+      isHomLift' := fun a => P.extends_f.property a }
   have hR : AlgebraicStacks.pointsMap B S hS f p =
       pointsMap B S hS (fibredCategory B S hS (yoneda.obj U)).val
         (fibredCategory B S hS (yoneda.obj U)).property 𝒳.val.property
         (BasedFunctor.comp (quotientStackProjection P.groupoid) X) y := by
-    show pointsMap B S hS _ _ _ f.hom.hom p = _
+    change pointsMap B S hS _ _ _ f.hom.hom p = _
     rw [← pointsMap_eq_of_basedNatTrans B S hS _ _ _ η, ← pointsMap_comp]
   have hid : Space.pointsMap B S hS
       (Space.representedRealization s t c' hG').toGroupoidInFunctors.objects

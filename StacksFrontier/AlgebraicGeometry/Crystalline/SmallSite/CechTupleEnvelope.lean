@@ -26,7 +26,8 @@ nilpotent in `C_α` by
 intersection being affine.
 
 The second is the surjective presentation of `C_α` over that base, which is
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/CechTuplePresentation.lean`, read as a map of
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/CechTuplePresentation.lean`,
+read as a map of
 `A`-algebras.
 
 ## Main definitions
@@ -71,7 +72,8 @@ The transitions are produced by `Crystalline.envelopeIdealMap`, which reads the 
 property of the envelope ([Stacks, Tag 07H8], `Crystalline.DividedPowerEnvelope.homEquiv`) with
 the envelope of *another* ideal in *another* ring as its target.  That the property allows this is
 the content of
-`StacksFrontier/AlgebraicGeometry/Crystalline/EnvelopeFunctoriality.lean`: it is stated for a divided
+`StacksFrontier/AlgebraicGeometry/Crystalline/EnvelopeFunctoriality.lean`:
+it is stated for a divided
 power ring `A`, a ring `B` and an ideal `J ⊆ B`, and never mentions an affine crystalline
 situation, so the restriction to one situation was only in the wrappers
 `Crystalline.polynomialEnvelopeMap` and `Crystalline.completedEnvelope_isCoproduct`
@@ -100,6 +102,13 @@ being different — the remark's transition `T(α)_e ⟶ T(α ∘ φ)_e` lies ov
 * [Stacks Project, Tag 07KI](https://stacks.math.columbia.edu/tag/07KI)
 * [Stacks Project, Tag 07L4](https://stacks.math.columbia.edu/tag/07L4)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 
@@ -134,7 +143,7 @@ def interSituation [Scheme.IsSeparated S.X] (c : CechCovering S Λ) {n : ℕ}
   algebraC := (baseToSections S (c.inter α)).toAlgebra
   ideal_map_eq_bot := by
     refine Ideal.map_eq_bot_iff_le_ker _ |>.mpr fun s hs ↦ ?_
-    show sectionsRestrict (le_top : c.inter α ≤ ⊤) (baseSectionsToSections S s) = 0
+    change sectionsRestrict (le_top : c.inter α ≤ ⊤) (baseSectionsToSections S s) = 0
     rw [baseSectionsToSections_eq_zero_of_mem S s hs, map_zero]
   prime_nilpotent := by
     have h := isNilpotent_prime_sections_of_isAffineOpen S (c.inter α) (c.isAffineOpen_inter α)
@@ -236,7 +245,7 @@ theorem CechPresentation.tupleRename_comp_algebraMap {m n : SimplexCategory} (φ
         (MvPolynomial (P.tupleIndex α) ↥(interSituation c α).A) := by
   apply RingHom.ext
   intro r
-  simp only [RingHom.comp_apply, MvPolynomial.algebraMap_eq]
+  simp only [MvPolynomial.algebraMap_eq]
   exact P.tupleRename_C φ α r
 
 /-- **The transition morphism `D_{α ∘ φ} ⟶ D_α` of [Stacks, Tag 07MM]**, on the uncompleted
@@ -264,7 +273,7 @@ strictly functorial below. -/
 theorem CechPresentation.tupleEnvelopeMap_algebraMap {m n : SimplexCategory} (φ : m ⟶ n)
     (α : Fin (n.len + 1) → Λ)
     (x : MvPolynomial (P.tupleIndex fun i => α (φ.toOrderHom i)) ↥(interSituation c α).A) :
-    (P.tupleEnvelopeMap hP φ α).1.toRingHom
+    (P.tupleEnvelopeMap hP φ α).val.toRingHom
         ((P.tupleDividedPowerEnvelope hP fun i =>
           α (φ.toOrderHom i)).algebraMap.toRingHom x) =
       (P.tupleDividedPowerEnvelope hP α).algebraMap.toRingHom (P.tupleRename φ α x) :=
@@ -275,7 +284,7 @@ theorem CechPresentation.tupleEnvelopeMap_algebraMap {m n : SimplexCategory} (φ
 /-- The transition morphism is a morphism over the base `A`, read on elements. -/
 theorem CechPresentation.tupleEnvelopeMap_structureMap {m n : SimplexCategory} (φ : m ⟶ n)
     (α : Fin (n.len + 1) → Λ) (z : ↥(interSituation c α).A) :
-    (P.tupleEnvelopeMap hP φ α).1.toRingHom
+    (P.tupleEnvelopeMap hP φ α).val.toRingHom
         ((P.tupleDividedPowerEnvelope hP fun i =>
           α (φ.toOrderHom i)).structureMap.toRingHom z) =
       (P.tupleDividedPowerEnvelope hP α).structureMap.toRingHom z :=
@@ -288,7 +297,7 @@ theorem CechPresentation.tupleEnvelopeMap_structureMap {m n : SimplexCategory} (
 `...CechPresentation.tupleRename_id` is one and the envelope's universal property is a genuine
 `Equiv`. -/
 theorem CechPresentation.tupleEnvelopeMap_id (n : SimplexCategory) (α : Fin (n.len + 1) → Λ) :
-    (P.tupleEnvelopeMap hP (𝟙 n) α).1 =
+    (P.tupleEnvelopeMap hP (𝟙 n) α).val =
       DividedPowers.DPMorphism.id (P.tupleDividedPowerEnvelope hP α).object.dividedPowers := by
   refine (eq_envelopeIdealMap (P.tupleDividedPowerEnvelope hP α)
     (P.tupleDividedPowerEnvelope hP α) (P.tupleRename (𝟙 n) α) (P.tupleIdeal_map_le (𝟙 n) α)
@@ -297,7 +306,7 @@ theorem CechPresentation.tupleEnvelopeMap_id (n : SimplexCategory) (α : Fin (n.
     funext z
     rfl
   · intro x
-    show (P.tupleDividedPowerEnvelope hP α).algebraMap.toRingHom x =
+    change (P.tupleDividedPowerEnvelope hP α).algebraMap.toRingHom x =
       (P.tupleDividedPowerEnvelope hP α).algebraMap.toRingHom (P.tupleRename (𝟙 n) α x)
     rw [RingHom.congr_fun (P.tupleRename_id n α) x]
     rfl
@@ -306,20 +315,20 @@ theorem CechPresentation.tupleEnvelopeMap_id (n : SimplexCategory) (α : Fin (n.
 `map_comp` of a `...SmallSite.CechSystem`, on the envelopes. -/
 theorem CechPresentation.tupleEnvelopeMap_comp {l m n : SimplexCategory} (ψ : l ⟶ m) (φ : m ⟶ n)
     (α : Fin (n.len + 1) → Λ) :
-    (P.tupleEnvelopeMap hP (ψ ≫ φ) α).1 =
-      (P.tupleEnvelopeMap hP φ α).1.comp
-        (P.tupleEnvelopeMap hP ψ fun j => α (φ.toOrderHom j)).1 := by
+    (P.tupleEnvelopeMap hP (ψ ≫ φ) α).val =
+      (P.tupleEnvelopeMap hP φ α).val.comp
+        (P.tupleEnvelopeMap hP ψ fun j => α (φ.toOrderHom j)).val := by
   refine (eq_envelopeIdealMap
     (P.tupleDividedPowerEnvelope hP fun i => α ((ψ ≫ φ).toOrderHom i))
     (P.tupleDividedPowerEnvelope hP α) (P.tupleRename (ψ ≫ φ) α)
     (P.tupleIdeal_map_le (ψ ≫ φ) α) (P.tupleRename_comp_algebraMap (ψ ≫ φ) α) _ ?_ ?_).symm
   · apply DividedPowers.DPMorphism.ext
     funext z
-    exact (congrArg (P.tupleEnvelopeMap hP φ α).1.toRingHom
+    exact (congrArg (P.tupleEnvelopeMap hP φ α).val.toRingHom
       (P.tupleEnvelopeMap_structureMap hP ψ (fun j => α (φ.toOrderHom j)) z)).trans
       (P.tupleEnvelopeMap_structureMap hP φ α z)
   · intro x
-    refine (congrArg (P.tupleEnvelopeMap hP φ α).1.toRingHom
+    refine (congrArg (P.tupleEnvelopeMap hP φ α).val.toRingHom
       (P.tupleEnvelopeMap_algebraMap hP ψ (fun j => α (φ.toOrderHom j)) x)).trans
       ((P.tupleEnvelopeMap_algebraMap hP φ α _).trans ?_)
     exact congrArg _ (RingHom.congr_fun (P.tupleRename_comp ψ φ α) x).symm
@@ -358,14 +367,14 @@ def CechPresentation.tupleCompletedEnvelopeMap {m n : SimplexCategory} (φ : m �
     (adicCompletionRingMap_isDPMorphism
       (P.tupleDividedPowerEnvelope hP fun i => α (φ.toOrderHom i)).object.dividedPowers
       (P.tupleDividedPowerEnvelope hP α).object.dividedPowers S.p _ _
-      (P.tupleEnvelopeMap hP φ α).1)
+      (P.tupleEnvelopeMap hP φ α).val)
 
 /-- **The completed transition morphism along an identity is the identity.** -/
 theorem CechPresentation.tupleCompletedEnvelopeMap_id (n : SimplexCategory)
     (α : Fin (n.len + 1) → Λ) :
     P.tupleCompletedEnvelopeMap hP (𝟙 n) α =
       DividedPowers.DPMorphism.id (P.tupleCompletedEnvelopeRing hP α).dividedPowers := by
-  have hq : (P.tupleEnvelopeMap hP (𝟙 n) α).1.toRingHom =
+  have hq : (P.tupleEnvelopeMap hP (𝟙 n) α).val.toRingHom =
       RingHom.id (P.tupleDividedPowerEnvelope hP α).object :=
     congrArg DividedPowers.DPMorphism.toRingHom (P.tupleEnvelopeMap_id hP n α)
   have h := (congrArg (fun s => adicCompletionRingMap s (map_pAdicIdeal_le S.p s)) hq).trans
@@ -378,14 +387,14 @@ theorem CechPresentation.tupleCompletedEnvelopeMap_comp {l m n : SimplexCategory
     P.tupleCompletedEnvelopeMap hP (ψ ≫ φ) α =
       (P.tupleCompletedEnvelopeMap hP φ α).comp
         (P.tupleCompletedEnvelopeMap hP ψ fun j => α (φ.toOrderHom j)) := by
-  have hq : (P.tupleEnvelopeMap hP (ψ ≫ φ) α).1.toRingHom =
-      ((P.tupleEnvelopeMap hP φ α).1.toRingHom).comp
-        ((P.tupleEnvelopeMap hP ψ fun j => α (φ.toOrderHom j)).1.toRingHom) :=
+  have hq : (P.tupleEnvelopeMap hP (ψ ≫ φ) α).val.toRingHom =
+      ((P.tupleEnvelopeMap hP φ α).val.toRingHom).comp
+        ((P.tupleEnvelopeMap hP ψ fun j => α (φ.toOrderHom j)).val.toRingHom) :=
     congrArg DividedPowers.DPMorphism.toRingHom (P.tupleEnvelopeMap_comp hP ψ φ α)
   have h := (congrArg (fun s => adicCompletionRingMap s (map_pAdicIdeal_le S.p s)) hq).trans
     (adicCompletionRingMap_comp S.p
-      (P.tupleEnvelopeMap hP ψ fun j => α (φ.toOrderHom j)).1.toRingHom
-      (P.tupleEnvelopeMap hP φ α).1.toRingHom)
+      (P.tupleEnvelopeMap hP ψ fun j => α (φ.toOrderHom j)).val.toRingHom
+      (P.tupleEnvelopeMap hP φ α).val.toRingHom)
   exact DividedPowers.DPMorphism.ext (congrArg DFunLike.coe h)
 
 end Envelope

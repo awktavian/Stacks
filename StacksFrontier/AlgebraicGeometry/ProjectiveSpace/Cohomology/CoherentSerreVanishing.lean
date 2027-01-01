@@ -86,7 +86,7 @@ theorem adjoin_one_polyGrading :
 theorem range_coe_polyGrading_one :
     (Set.range fun f : polyGrading R n 1 => (f : MvPolynomial (Fin (n + 1)) R))
       = (polyGrading R n 1 : Set (MvPolynomial (Fin (n + 1)) R)) :=
-  Set.ext fun x => ⟨fun ⟨f, hf⟩ => hf ▸ f.2, fun hx => ⟨⟨x, hx⟩, rfl⟩⟩
+  Set.ext fun x => ⟨fun ⟨f, hf⟩ => hf ▸ f.property, fun hx => ⟨⟨x, hx⟩, rfl⟩⟩
 
 /-- A polynomial ring is generated in degree one over its degree-zero part, in the range
 spelling. -/

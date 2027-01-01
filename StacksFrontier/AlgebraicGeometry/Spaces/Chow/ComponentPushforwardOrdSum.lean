@@ -122,12 +122,12 @@ point of `Z` does not lie on the irreducible component `X'`, the coefficient at 
 theorem componentDivisorPushforward_apply_eq_zero_of_notMem
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : Z.ambientGenericPoint D.site D.base D.base_mem ∉
-      subspacePointSet D.site D.base D.base_mem X W.1.subspace) :
-    (data.toEtaleComponentDivisorData.componentDivisorPushforward W).1 Z = 0 := by
+      subspacePointSet D.site D.base D.base_mem X W.val.subspace) :
+    (data.toEtaleComponentDivisorData.componentDivisorPushforward W).val Z = 0 := by
   refine data.componentDivisorPushforward_apply_of_forall_ne W Z fun Z' hZ' => hZ ?_
   rw [← hZ']
   exact IntegralClosedSubspace.ambientGenericPoint_pushforward_mem D.site D.base D.base_mem hX.1
-    (D.isDecentSpace_of_isGood sX hX) W.1 Z'
+    (D.isDecentSpace_of_isGood sX hX) W.val Z'
 
 /-! ### The surviving terms as orders of vanishing -/
 
@@ -137,49 +137,49 @@ irreducible component `X'` of codimension one in `|X'|`, the coefficient of the 
 of `g ∘ f|_{X'}` at `Z'` is the order of vanishing of `g ∘ f|_{X'}` along the prime divisor `Z'`,
 computed with the canonical embedding of Stacks 0ENK on `X'`. -/
 theorem componentDivisorCycle_apply_eq_ord
-    (Z' : IntegralClosedSubspace D.site D.base D.base_mem W.1.subspace.toFunctor)
+    (Z' : IntegralClosedSubspace D.site D.base D.base_mem W.val.subspace.toFunctor)
     (hcod : codimension (integralClosedSubspaceSupport D.site D.base D.base_mem
-      (isGood_integralClosedSubspace D sX hX W.1).1 Z') = 1) :
-    (data.toEtaleComponentDivisorData.componentDivisorCycle W).1 Z' =
-      (integralClosedSubspaceFractionEmbedding D sX hX W.1).ord
+      (isGood_integralClosedSubspace D sX hX W.val).1 Z') = 1) :
+    (data.toEtaleComponentDivisorData.componentDivisorCycle W).val Z' =
+      (integralClosedSubspaceFractionEmbedding D sX hX W.val).ord
         (Units.map (rationalFunctionMap D.site D.base D.base_mem
-          (isGood_integralClosedSubspace D sX hX W.1).1 hY.1 W.1.isIntegralSpace hintY
-          (W.1.subspace.ι ≫ f) (data.dom W)).toMonoidHom hg.unit)
+          (isGood_integralClosedSubspace D sX hX W.val).1 hY.1 W.val.isIntegralSpace hintY
+          (W.val.subspace.ι ≫ f) (data.dom W)).toMonoidHom hg.unit)
         (Z'.toPrimeDivisor D.site D.base D.base_mem
-          (isGood_integralClosedSubspace D sX hX W.1).1 hcod) := by
-  let E := integralClosedSubspaceFractionEmbedding D sX hX W.1
+          (isGood_integralClosedSubspace D sX hX W.val).1 hcod) := by
+  let E := integralClosedSubspaceFractionEmbedding D sX hX W.val
   let := E.nontrivial
   let := E.isNoetherianRing
   let := E.krullDimLE
   have hZ' := IntegralClosedSubspace.toIntegralClosedSubspace_toPrimeDivisor
-    D.site D.base D.base_mem (isGood_integralClosedSubspace D sX hX W.1).1 Z' hcod
+    D.site D.base D.base_mem (isGood_integralClosedSubspace D sX hX W.val).1 Z' hcod
   have key := principalDivisorCycleCoefficients_toIntegralClosedSubspace D
-    (W.1.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.1)
-    W.1.isIntegralSpace.2.1 E.emb
+    (W.val.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.val)
+    W.val.isIntegralSpace.2.1 E.emb
     (data.toEtaleComponentDivisorData.componentRationalFunction W)
     (fun Q => data.toEtaleComponentDivisorData.unit W Q)
     (Z'.toPrimeDivisor D.site D.base D.base_mem
-      (isGood_integralClosedSubspace D sX hX W.1).1 hcod)
+      (isGood_integralClosedSubspace D sX hX W.val).1 hcod)
   rwa [hZ'] at key
 
 include data sY hY hbase hetale hintY hnY in
 /-- An integral closed subspace of an irreducible component `X'` whose image in `X` has
 δ-dimension `n - 1` has codimension one in `|X'|`. -/
 theorem codimension_eq_one_of_deltaDimension_pushforward_eq
-    (Z' : IntegralClosedSubspace D.site D.base D.base_mem W.1.subspace.toFunctor)
+    (Z' : IntegralClosedSubspace D.site D.base D.base_mem W.val.subspace.toFunctor)
     (hZ : deltaDimension D sX (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-      W.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.1.isClosedSubspace.2 Z') =
+      W.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.val.isClosedSubspace.2 Z') =
       n - 1) :
     codimension (integralClosedSubspaceSupport D.site D.base D.base_mem
-      (isGood_integralClosedSubspace D sX hX W.1).1 Z') = 1 := by
-  have hdim : deltaDimension D (W.1.subspace.ι ≫ sX) Z' = n - 1 := by
+      (isGood_integralClosedSubspace D sX hX W.val).1 Z') = 1 := by
+  have hdim : deltaDimension D (W.val.subspace.ι ≫ sX) Z' = n - 1 := by
     rw [← hZ]
     exact (IntegralClosedSubspace.deltaDimension_pushforward D sX hX.2.2 hX.1
-      W.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.1.isClosedSubspace.2 Z').symm
-  exact ((isPrimeDivisor_tfae_of_isIntegralSpace' D (W.1.subspace.ι ≫ sX)
-    (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace
+      W.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.val.isClosedSubspace.2 Z').symm
+  exact ((isPrimeDivisor_tfae_of_isIntegralSpace' D (W.val.subspace.ι ≫ sX)
+    (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace
     (deltaDimensionClosed_univ_irreducibleComponentSubspace D sX hX sY hY hbase hetale hintY
-      hnY W (isGood_integralClosedSubspace D sX hX W.1) (data.dom W)) Z').out 3 2).mp hdim
+      hnY W (isGood_integralClosedSubspace D sX hX W.val) (data.dom W)) Z').out 3 2).mp hdim
 
 /-! ### The sum over the components through the generic point -/
 
@@ -191,20 +191,20 @@ theorem componentPushforwardCoeff_eq_finsum_subtype
     data.toEtaleComponentDivisorData.componentPushforwardCoeff Z =
       ∑ᶠ V : {V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1 //
           Z.ambientGenericPoint D.site D.base D.base_mem ∈
-            subspacePointSet D.site D.base D.base_mem X V.1.subspace},
-        (data.toEtaleComponentDivisorData.componentDivisorPushforward V.1).1 Z := by
+            subspacePointSet D.site D.base D.base_mem X V.val.subspace},
+        (data.toEtaleComponentDivisorData.componentDivisorPushforward V.val).val Z := by
   classical
   rw [EtaleComponentDivisorData.componentPushforwardCoeff]
   refine Eq.trans ?_ (finsum_subtype_eq_finsum_cond
     (f := fun V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1 =>
-      (data.toEtaleComponentDivisorData.componentDivisorPushforward V).1 Z)
+      (data.toEtaleComponentDivisorData.componentDivisorPushforward V).val Z)
     (fun V => Z.ambientGenericPoint D.site D.base D.base_mem ∈
-      subspacePointSet D.site D.base D.base_mem X V.1.subspace)).symm
+      subspacePointSet D.site D.base D.base_mem X V.val.subspace)).symm
   refine finsum_congr fun V => ?_
   by_cases hV : Z.ambientGenericPoint D.site D.base D.base_mem ∈
-      subspacePointSet D.site D.base D.base_mem X V.1.subspace
-  · rw [finsum_eq_if, if_pos hV]
-  · rw [finsum_eq_if, if_neg hV]
+      subspacePointSet D.site D.base D.base_mem X V.val.subspace
+  · rw [finsum_eq_if, ite_eq_left hV]
+  · rw [finsum_eq_if, ite_eq_right hV]
     exact data.componentDivisorPushforward_apply_eq_zero_of_notMem V Z hV
 
 /-- **The right-hand side of Stacks 0EQ2 at `Z`, each term read on the component.** For a
@@ -219,23 +219,24 @@ theorem componentPushforwardCoeff_eq_finsum_componentDivisorCycle
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (r : ∀ V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
       Z.ambientGenericPoint D.site D.base D.base_mem ∈
-        subspacePointSet D.site D.base D.base_mem X V.1.subspace →
-      IntegralClosedSubspace D.site D.base D.base_mem V.1.subspace.toFunctor)
+        subspacePointSet D.site D.base D.base_mem X V.val.subspace →
+      IntegralClosedSubspace D.site D.base D.base_mem V.val.subspace.toFunctor)
     (hr : ∀ (V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
       (hV : Z.ambientGenericPoint D.site D.base D.base_mem ∈
-        subspacePointSet D.site D.base D.base_mem X V.1.subspace),
+        subspacePointSet D.site D.base D.base_mem X V.val.subspace),
       IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-        V.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.1.isClosedSubspace.2
+        V.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) V.val.isClosedSubspace.2
         (r V hV) = Z) :
     data.toEtaleComponentDivisorData.componentPushforwardCoeff Z =
       ∑ᶠ V : {V : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1 //
           Z.ambientGenericPoint D.site D.base D.base_mem ∈
-            subspacePointSet D.site D.base D.base_mem X V.1.subspace},
-        (data.toEtaleComponentDivisorData.componentDivisorCycle V.1).1 (r V.1 V.2) := by
+            subspacePointSet D.site D.base D.base_mem X V.val.subspace},
+        (data.toEtaleComponentDivisorData.componentDivisorCycle V.val).val (r V.val
+            V.property) := by
   rw [data.componentPushforwardCoeff_eq_finsum_subtype Z]
   refine finsum_congr fun V => ?_
-  have h := data.componentDivisorPushforward_apply_pushforward V.1 (r V.1 V.2)
-  rwa [hr V.1 V.2] at h
+  have h := data.componentDivisorPushforward_apply_pushforward V.val (r V.val V.property)
+  rwa [hr V.val V.property] at h
 
 end EtaleComponentDivisorDataOfGood
 

@@ -174,7 +174,7 @@ variable {C : Type u} [Category.{w} C] [Preadditive C] {K L : CochainComplex C �
 
 /-- The first projection of a mapping cocone, in terms of the mapping cone. -/
 theorem cocone_fst_f (p : ℤ) :
-    (mappingCocone.fst φ).f p = (mappingCone.fst φ).1.v (p + -1) p (by omega) := by
+    (mappingCocone.fst φ).f p = (mappingCone.fst φ).val.v (p + -1) p (by omega) := by
   simp [mappingCocone.fst,
     Cochain.leftShift_v (n := 1) _ (-1) 0 (by omega) p p (add_zero p) (p + -1) (by omega)]
   rfl
@@ -188,7 +188,7 @@ theorem cocone_snd_v (p : ℤ) :
 
 /-- The first projection of a mapping cone is the first projection of the homotopy cofiber. -/
 theorem fst_v_eq (i j : ℤ) (hij : i + 1 = j) :
-    (mappingCone.fst φ).1.v i j hij =
+    (mappingCone.fst φ).val.v i j hij =
       homotopyCofiber.fstX φ i j (ComplexShape.up_mk _ _ hij) := rfl
 
 /-- The second projection of a mapping cone is the second projection of the homotopy cofiber. -/
@@ -207,7 +207,7 @@ theorem hom_ext {M : CochainComplex C ℤ} {f g : M ⟶ mappingCocone φ}
   have key : ∀ (x : M.X p ⟶ (mappingCocone φ).X p),
       x = (x ≫ (mappingCocone.fst φ).f p) ≫ (mappingCocone.inl φ).v p p (add_zero p) +
         (x ≫ (mappingCocone.snd φ).v p (p + -1) rfl) ≫
-          (mappingCocone.inr φ).1.v (p + -1) p (by omega) := fun x => by
+          (mappingCocone.inr φ).val.v (p + -1) p (by omega) := fun x => by
     rw [Category.assoc, Category.assoc, ← Preadditive.comp_add,
       mappingCocone.id_X φ p (p + -1) rfl, Category.comp_id]
   rw [key (f.f p), key (g.f p), h₁ p, h₂ p]
@@ -260,8 +260,8 @@ variable {C : Type u} [Category.{w} C] [Preadditive C] [Limits.HasBinaryBiproduc
 /-- The map of mapping cones induced by a commutative square is compatible with the
 first projections. -/
 theorem coneMap_f_fst_v (p q : ℤ) (hpq : p + 1 = q) :
-    (mappingCone.map φ₁ φ₂ a b comm).f p ≫ (mappingCone.fst φ₂).1.v p q hpq =
-      (mappingCone.fst φ₁).1.v p q hpq ≫ a.f q := by
+    (mappingCone.map φ₁ φ₂ a b comm).f p ≫ (mappingCone.fst φ₂).val.v p q hpq =
+      (mappingCone.fst φ₁).val.v p q hpq ≫ a.f q := by
   simp [mappingCone.ext_from_iff _ q p hpq, mappingCone.map]
 
 /-- The map of mapping cones induced by a commutative square is compatible with the

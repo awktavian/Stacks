@@ -353,7 +353,7 @@ theorem exists_specialFiberComponentWeight_eq_pow_of_two
     refine ⟨fun x => ?_⟩
     obtain ⟨Y, hY, hxY⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
       ({x} : Set S.specialFiber) isIrreducible_singleton
-    have hx : x ∈ (⟨Y, hY⟩ : irreducibleComponents S.specialFiber).1 := hxY rfl
+    have hx : x ∈ (⟨Y, hY⟩ : irreducibleComponents S.specialFiber).val := hxY rfl
     rcases hcover ⟨Y, hY⟩ with h | h
     · rw [h, ← S.range_specialFiberComponentι, ← hρZ] at hx
       obtain ⟨y, rfl⟩ := hx

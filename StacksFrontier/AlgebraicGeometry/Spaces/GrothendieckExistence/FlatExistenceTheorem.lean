@@ -29,6 +29,12 @@ the proper support).
 * [Stacks Project, Tag 0CXB](https://stacks.math.columbia.edu/tag/0CXB)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -48,16 +54,16 @@ proper over `A`, with identifications `αₙ : F ⊗_{𝒪_X} 𝒪_{Xₙ} = iₙ
 compatible with the maps `φₙ : Fₙ₊₁ ⊗ 𝒪_{Xₙ} ≅ Fₙ` through `tₙ^* iₙ₊₁^* = iₙ^*`. -/
 @[stacks 0CXB]
 theorem exists_algebraization :
-    ∃ F : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2,
+    ∃ F : Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property,
       F.IsFinitePresentationOnSite ∧
-        IsFlatOver D.B D.S D.containsLimitBase D.X.left.2 D.X.hom.hom F ∧
-        ∃ hcl : IsClosed (supportOfSheaf D.B D.S D.containsLimitBase D.X.left.1
+        IsFlatOver D.B D.S D.containsLimitBase D.X.left.property D.X.hom.hom F ∧
+        ∃ hcl : IsClosed (supportOfSheaf D.B D.S D.containsLimitBase D.X.left.obj
             ((SheafOfModules.toSheaf _).obj F)),
-          IsProperOver D.B D.S D.containsLimitBase D.X.left.2
-            (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2 D.X.hom.hom
+          IsProperOver D.B D.S D.containsLimitBase D.X.left.property
+            (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property D.X.hom.hom
             (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation D.B D.S
               D.containsLimitBase D.finitePresentation.1)
-            (supportOfSheaf D.B D.S D.containsLimitBase D.X.left.1
+            (supportOfSheaf D.B D.S D.containsLimitBase D.X.left.obj
               ((SheafOfModules.toSheaf _).obj F)) hcl ∧
           ∃ α : ∀ n : ℕ, (modulePullback D.B D.S D.containsLimitBase
               (D.closedImmersion n)).obj F ≅ D.F n,

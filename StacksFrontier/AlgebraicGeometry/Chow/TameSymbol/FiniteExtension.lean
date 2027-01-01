@@ -106,7 +106,7 @@ def toExtensionNonZeroDivisor (hass : ¬ IsAssociatedPrime (maximalIdeal A) B)
   ⟨algebraMap A (Localization.AtPrime q.asIdeal) (a : A), by
     rw [IsScalarTower.algebraMap_apply A B (Localization.AtPrime q.asIdeal)]
     exact IsLocalization.nonZeroDivisors_le_comap (M := q.asIdeal.primeCompl)
-      (S := Localization.AtPrime q.asIdeal) (mem_nonZeroDivisors_algebraMap hass a.2)⟩
+      (S := Localization.AtPrime q.asIdeal) (mem_nonZeroDivisors_algebraMap hass a.property)⟩
 
 omit [Module.Finite A B] in
 /-- The underlying element of `toExtensionNonZeroDivisor hass q a` is the image of `a` in
@@ -276,7 +276,7 @@ private theorem normProd_eq_pow_of_forall
         (Ring.ord (Localization.AtPrime q.asIdeal)
           (algebraMap A (Localization.AtPrime q.asIdeal) b)).toNat)) :
     normProd hass symb a b = c ^ (Ring.ord A (b : A)).toNat := by
-  rw [normProd_eq, ord_toNat_eq_sum_finrank_mul_ord_toNat hass hinj hquot b.2,
+  rw [normProd_eq, ord_toNat_eq_sum_finrank_mul_ord_toNat hass hinj hquot b.property,
     ← Finset.prod_pow_eq_pow_sum]
   exact Finset.prod_congr rfl fun q _ => h q
 

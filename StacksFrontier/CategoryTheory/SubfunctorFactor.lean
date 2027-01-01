@@ -26,7 +26,7 @@ public theorem Subfunctor.le_of_comp_eq_ι {C : Type*} [Category C] {F : Cᵒᵖ
   intro U x hx
   have h : ((g.app U ⟨x, hx⟩ : Z.toFunctor.obj U) : F.obj U) = x :=
     congrArg (fun k : W.toFunctor ⟶ F ↦ k.app U ⟨x, hx⟩) hg
-  exact h ▸ (g.app U ⟨x, hx⟩).2
+  exact h ▸ (g.app U ⟨x, hx⟩).property
 
 end CategoryTheory
 

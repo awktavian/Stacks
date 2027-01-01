@@ -555,8 +555,8 @@ private theorem derivedObject_splits_of_free_homology
     (hfree : ∀ i : ℤ, Module.Free S
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} S) i).obj E)) :
     Nonempty (E ≅ ⨁ fun i : Finset.Icc (-1 : ℤ) 0 =>
-      (DerivedCategory.singleFunctor (ModuleCat.{u} S) i.1).obj
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} S) i.1).obj E)) := by
+      (DerivedCategory.singleFunctor (ModuleCat.{u} S) i.val).obj
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} S) i.val).obj E)) := by
   have hproj (i : ℤ) : CategoryTheory.Projective
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} S) i).obj E) := by
     let := hfree i
@@ -746,7 +746,7 @@ private theorem no_lift_xAxisModel (k : Type u) [CommRing k] [Nontrivial k] :
   have : E.IsGE (-1 : ℤ) := (isGE_restrictScalars_iff (rightTensorAlgebraMap k) E (-1)).1 hRestGE
   have : E.IsLE (0 : ℤ) := (isLE_restrictScalars_iff (rightTensorAlgebraMap k) E 0).1 hRestLE
   have hsplit : Nonempty (E ≅ ⨁ fun i : ↥(Finset.Icc (-1 : ℤ) 0) =>
-      (DerivedCategory.singleFunctor (ModuleCat.{u} B) i.1).obj ((H_B i.1).obj E)) := by
+      (DerivedCategory.singleFunctor (ModuleCat.{u} B) i.val).obj ((H_B i.val).obj E)) := by
     have hfree (i : ℤ) : Module.Free B ((H_B i).obj E) := by
       obtain rfl | rfl | hi : i = -1 ∨ i = 0 ∨ i < -1 ∨ 0 < i := by omega
       · exact (key _ (xConeHomologyMinusOneAsTensorLinearEquiv k)).1
@@ -759,27 +759,27 @@ private theorem no_lift_xAxisModel (k : Type u) [CommRing k] [Nontrivial k] :
     exact derivedObject_splits_of_free_homology E hfree
   obtain ⟨eSplit⟩ := hsplit
   let F := fun i : ↥(Finset.Icc (-1 : ℤ) 0) =>
-    (DerivedCategory.singleFunctor (ModuleCat.{u} B) i.1).obj ((H_B i.1).obj E)
+    (DerivedCategory.singleFunctor (ModuleCat.{u} B) i.val).obj ((H_B i.val).obj E)
   let X := (DerivedCategory.singleFunctor (ModuleCat.{u} B) (-1)).obj ((H_B (-1)).obj E)
   let Y := (DerivedCategory.singleFunctor (ModuleCat.{u} B) 0).obj ((H_B 0).obj E)
   let eIndex : (↥(Finset.Icc (-1 : ℤ) 0)) ≃ CategoryTheory.Limits.WalkingPair :=
-    { toFun := fun i => if i.1 = -1 then CategoryTheory.Limits.WalkingPair.left
+    { toFun := fun i => if i.val = -1 then CategoryTheory.Limits.WalkingPair.left
         else CategoryTheory.Limits.WalkingPair.right
       invFun := fun w => match w with
         | CategoryTheory.Limits.WalkingPair.left => ⟨-1, by norm_num [Finset.mem_Icc]⟩
         | CategoryTheory.Limits.WalkingPair.right => ⟨0, by norm_num [Finset.mem_Icc]⟩
       left_inv := fun i => by
-        have hm := Finset.mem_Icc.mp i.2
+        have hm := Finset.mem_Icc.mp i.property
         apply Subtype.ext
-        by_cases h : i.1 = -1
+        by_cases h : i.val = -1
         · simp [h]
-        · have h0 : i.1 = 0 := by omega
+        · have h0 : i.val = 0 := by omega
           simp [h0]
       right_inv := fun w => by cases w <;> rfl }
   let G := CategoryTheory.Limits.pairFunction X Y
   have heq (i : ↥(Finset.Icc (-1 : ℤ) 0)) : G (eIndex i) = F i := by
-    have hm := Finset.mem_Icc.mp i.2
-    obtain h | h : i.1 = -1 ∨ i.1 = 0 := by omega
+    have hm := Finset.mem_Icc.mp i.property
+    obtain h | h : i.val = -1 ∨ i.val = 0 := by omega
     · obtain rfl : i = ⟨-1, by simp⟩ := Subtype.ext h
       simp [eIndex, F, G, X]
     · obtain rfl : i = ⟨0, by simp⟩ := Subtype.ext h

@@ -106,15 +106,15 @@ public theorem smoothAt_tfae [LocallyOfFinitePresentation f] :
         (let k := X.residueField x
          GeneratedByAtMost k (relativeCotangentSpace f x)
            (topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x))),
-      ∃ (U : X.affineOpens) (V : S.affineOpens) (_ : x ∈ U.1)
-          (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
-        AlgebraicGeometry.IsStandardSmooth (f.resLE V.1 U.1 hUV),
-      ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1)
-          (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
-        letI : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V U hUV).hom.toAlgebra
+      ∃ (U : X.affineOpens) (V : S.affineOpens) (_ : x ∈ U.val)
+          (hUV : U.val ≤ f ⁻¹ᵁ V.val),
+        AlgebraicGeometry.IsStandardSmooth (f.resLE V.val U.val hUV),
+      ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val)
+          (hUV : U.val ≤ f ⁻¹ᵁ V.val),
+        letI : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V U hUV).hom.toAlgebra
         ∃ (n c : ℕ) (P : Algebra.PreSubmersivePresentation
-            Γ(S, V.1) Γ(X, U.1) (Fin n) (Fin c)),
-          P.jacobian ∉ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal] := by
+            Γ(S, V.val) Γ(X, U.val) (Fin n) (Fin c)),
+          P.jacobian ∉ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal] := by
   tfae_have 1 ↔ 5 := condition1_iff_condition5 f x
   tfae_have 5 → 6 := condition5_imp_condition6 f x
   tfae_have 6 → 1 := condition6_imp_condition1 f x

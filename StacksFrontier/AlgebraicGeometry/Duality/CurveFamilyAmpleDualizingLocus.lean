@@ -94,7 +94,7 @@ private theorem exists_mem_isRelativelyAmple_of_isAmple_pullbackModule (L : X.Mo
   have ha : a ≫ f.fiberι t = g' := hF.lift_fst _ _ _
   have hleft : IsPullback a f' (f.fiberToSpecResidueField t) (Spec.map φ) := by
     refine IsPullback.of_right ?_ (hF.lift_snd _ _ _) hF
-    show IsPullback (a ≫ f.fiberι t) f' f (Spec.map φ ≫ S.fromSpecResidueField t)
+    change IsPullback (a ≫ f.fiberι t) f' f (Spec.map φ ≫ S.fromSpecResidueField t)
     rwa [ha, hy]
   have hrelK : Stacks.RelativeAmple.IsRelativelyAmple f'
       (pullbackModule a (pullbackModule (f.fiberι t) L)) :=
@@ -124,7 +124,8 @@ theorem exists_opens_forall_mem_iff_isAmple_dualizingSheafOverField
     (hd : ∀ x : X, topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) = ((1 : ℕ) : WithBot ℕ∞))
     (hfib : ∀ (K : Type u) [Field K] (X' : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ S)
       (g' : X' ⟶ X) (f' : X' ⟶ Spec (CommRingCat.of K)) [IsProper f'], IsPullback g' f' f y →
-        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 (dualizingSheafOverField f')) :
+        SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
+            (dualizingSheafOverField f')) :
     ∃ U : S.Opens, ∀ (K : Type u) [Field K] (X' : Scheme.{u}) (y : Spec (CommRingCat.of K) ⟶ S)
       (g' : X' ⟶ X) (f' : X' ⟶ Spec (CommRingCat.of K)) [IsProper f']
       (sq : IsPullback g' f' f y),

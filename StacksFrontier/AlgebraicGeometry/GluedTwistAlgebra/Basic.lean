@@ -121,8 +121,9 @@ Everything is conditional on
 `Stacks.AlgebraicGeometry.ChartTransRelativeProj.IsNestedCocycle A n` in **every** integer degree,
 which is Tag 01MZ's third assertion. That hypothesis is discharged outright, in every integer
 degree, by `Stacks.AlgebraicGeometry.ProjTwistCocycle.isNestedCocycle`, which supersedes the
-degree-one-only `Stacks.AlgebraicGeometry.ChartCocycleRigidity.isNestedCocycle_one`. The hypothesis is kept in the statements below because the glued twist
-`gluedTwist A n hcoc` is indexed by it.
+degree-one-only `Stacks.AlgebraicGeometry.ChartCocycleRigidity.isNestedCocycle_one`. The
+hypothesis is kept in the statements below because the glued twist `gluedTwist A n hcoc` is
+indexed by it.
 
 Quasi-coherence of the pieces and commutativity of the product are fields of `TwistData` and are
 not addressed here.
@@ -158,9 +159,7 @@ namespace Stacks.AlgebraicGeometry.GluedTwistAlgebra
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
@@ -169,7 +168,7 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 /-- The family of inverse images of the affine opens of the base, which is both the chart family
 and the refinement family of `Stacks.AlgebraicGeometry.ChartTransRelativeProj.modelData`. -/
 public abbrev cover (m : S.affineOpens) : (relativeProj A).scheme.Opens :=
-  (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens)
+  (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens)
 
 /-- The inverse images of the affine opens of the base cover the relative Proj. -/
 public theorem iSup_cover : (⨆ m : S.affineOpens, cover A m) = ⊤ :=
@@ -210,8 +209,8 @@ public def IsMultiplicativeCmpGen : Prop :=
 along that affine open's chart of the chart's own absolute twist. -/
 public abbrev chartModule (n : ℤ) (m : S.affineOpens) :
     PresheafOfModules.{u} (relativeProj A).scheme.ringCatSheaf.obj :=
-  pushforwardVal ((relativeProj A).chart (m.1 : S.Opens) m.2)
-    (twistingSheaf (A.grading (m.1 : S.Opens)) n)
+  pushforwardVal ((relativeProj A).chart (m.val : S.Opens) m.property)
+    (twistingSheaf (A.grading (m.val : S.Opens)) n)
 
 /-- **The sections of the glued twist over an open inside a chart image are the sections of that
 chart's own twist**, `𝒪`-linearly. This is Stacks 00AL's comparison map `φ m` for the glueing
@@ -246,7 +245,7 @@ public theorem trans_chartSections (n : ℤ) (hcoc : IsNestedCocycle A n) (m l :
 /-! ### The absolute product on the chart modules -/
 
 /-- Shrinking an affine open of the base shrinks its inverse image. -/
-public theorem cover_mono {m r : S.affineOpens} (h : (r.1 : S.Opens) ≤ (m.1 : S.Opens)) :
+public theorem cover_mono {m r : S.affineOpens} (h : (r.val : S.Opens) ≤ (m.val : S.Opens)) :
     cover A r ≤ cover A m :=
   ((relativeProj A).toBase).preimage_mono h
 
@@ -257,12 +256,12 @@ public theorem resLE_absoluteTwistProduct (i j : ℤ) (m : S.affineOpens)
     {V W : (relativeProj A).scheme.Opens} (hWV : W ≤ V)
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     (chartModule A (i + j) m).resLE hWV
-        (absoluteTwistProduct (A.grading (m.1 : S.Opens)) i j
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V) a b)
-      = absoluteTwistProduct (A.grading (m.1 : S.Opens)) i j
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ W)
+        (absoluteTwistProduct (A.grading (m.val : S.Opens)) i j
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V) a b)
+      = absoluteTwistProduct (A.grading (m.val : S.Opens)) i j
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ W)
           ((chartModule A i m).resLE hWV a) ((chartModule A j m).resLE hWV b) :=
-  TwistDataConstruction.twistProd_naturality (A.grading (m.1 : S.Opens)) i j _ a b
+  TwistDataConstruction.twistProd_naturality (A.grading (m.val : S.Opens)) i j _ a b
 
 /-- **Every restriction map of the degree-zero twist carries the unit section to the unit
 section.** Both sides have the value `1` at every point. -/
@@ -279,13 +278,13 @@ chart modules.** -/
 public theorem resLE_absoluteTwistUnit (m : S.affineOpens)
     {V W : (relativeProj A).scheme.Opens} (hWV : W ≤ V) :
     (chartModule A 0 m).resLE hWV
-        (absoluteTwistUnit (A.grading (m.1 : S.Opens))
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V))
-      = absoluteTwistUnit (A.grading (m.1 : S.Opens))
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ W) :=
-  TwistDataConstruction.twist_ext (A.grading (m.1 : S.Opens)) fun x =>
-    (TwistDataConstruction.twistUnit_val (A.grading (m.1 : S.Opens)) _).trans
-      (TwistDataConstruction.twistUnit_val (A.grading (m.1 : S.Opens)) x).symm
+        (absoluteTwistUnit (A.grading (m.val : S.Opens))
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V))
+      = absoluteTwistUnit (A.grading (m.val : S.Opens))
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ W) :=
+  TwistDataConstruction.twist_ext (A.grading (m.val : S.Opens)) fun x =>
+    (TwistDataConstruction.twistUnit_val (A.grading (m.val : S.Opens)) _).trans
+      (TwistDataConstruction.twistUnit_val (A.grading (m.val : S.Opens)) x).symm
 
 /-! ### The chart transition is multiplicative -/
 
@@ -332,7 +331,7 @@ public theorem symm_cmpGen_one (hmul : IsMultiplicativeCmpGen A)
 public theorem modelData_cmp (n : ℤ) (hc : IsNestedCocycle A n) (r m : S.affineOpens)
     (hr : cover A r ≤ cover A m) :
     (modelData A n hc).cmp r m hr
-      = cmpGen A (r.1 : S.Opens) (m.1 : S.Opens) r.2 m.2 n hr hc :=
+      = cmpGen A (r.val : S.Opens) (m.val : S.Opens) r.property m.property n hr hc :=
   rfl
 
 /-- **Cancelling an affine open's own chart between two comparisons preserves the product.** The
@@ -382,9 +381,9 @@ public theorem trans_app_cmpGen (n : ℤ) (hc : IsNestedCocycle A n) (m l r : S.
     {V : (relativeProj A).scheme.Opens} (hr : V ≤ cover A r)
     (hm : V ≤ cover A m) (hl : V ≤ cover A l) (s : (chartModule A n m).obj (op V)) :
     (modelData A n hc).trans m l hm hl s
-      = ((cmpGen A (r.1 : S.Opens) (l.1 : S.Opens) r.2 l.2 n
+      = ((cmpGen A (r.val : S.Opens) (l.val : S.Opens) r.property l.property n
             (hk.trans inf_le_right) hc).app V hr).symm
-          ((cmpGen A (r.1 : S.Opens) (m.1 : S.Opens) r.2 m.2 n
+          ((cmpGen A (r.val : S.Opens) (m.val : S.Opens) r.property m.property n
             (hk.trans inf_le_left) hc).app V hr s) := by
   refine Eq.trans ((modelData A n hc).trans_app_of_le m l hm hl r hk hr s) ?_
   exact congrArg₂
@@ -398,45 +397,46 @@ public theorem trans_app_cmpGen (n : ℤ) (hc : IsNestedCocycle A n) (m l r : S.
 an affine open of the base below both.** There the transition is the composite of that open's two
 comparisons with its own chart, and the composite is multiplicative. -/
 public theorem trans_mul_of_le (hmul : IsMultiplicativeCmpGen A) (i j : ℤ)
-    (m l r : S.affineOpens) (hrm : (r.1 : S.Opens) ≤ (m.1 : S.Opens))
-    (hrl : (r.1 : S.Opens) ≤ (l.1 : S.Opens))
+    (m l r : S.affineOpens) (hrm : (r.val : S.Opens) ≤ (m.val : S.Opens))
+    (hrl : (r.val : S.Opens) ≤ (l.val : S.Opens))
     {V : (relativeProj A).scheme.Opens} (hr : V ≤ cover A r)
     (hm : V ≤ cover A m) (hl : V ≤ cover A l)
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     (modelData A (i + j) (hcoc (i + j))).trans m l hm hl
-        (absoluteTwistProduct (A.grading (m.1 : S.Opens)) i j
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V) a b)
-      = absoluteTwistProduct (A.grading (l.1 : S.Opens)) i j
-          ((relativeProj A).chart (l.1 : S.Opens) l.2 ⁻¹ᵁ V)
+        (absoluteTwistProduct (A.grading (m.val : S.Opens)) i j
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V) a b)
+      = absoluteTwistProduct (A.grading (l.val : S.Opens)) i j
+          ((relativeProj A).chart (l.val : S.Opens) l.property ⁻¹ᵁ V)
           ((modelData A i (hcoc i)).trans m l hm hl a)
           ((modelData A j (hcoc j)).trans m l hm hl b) := by
   have hk : cover A r ≤ cover A m ⊓ cover A l :=
     le_inf (cover_mono A hrm) (cover_mono A hrl)
   refine Eq.trans (trans_app_cmpGen A (i + j) (hcoc (i + j)) m l r hk hr hm hl _) ?_
-  refine Eq.trans (symm_comp_cmpGen_mul A hcoc hmul (r.1 : S.Opens) (m.1 : S.Opens)
-    (l.1 : S.Opens) r.2 m.2 l.2 i j (hk.trans inf_le_left) (hk.trans inf_le_right) V hr a b) ?_
-  exact congrArg₂ (absoluteTwistProduct (A.grading (l.1 : S.Opens)) i j
-      ((relativeProj A).chart (l.1 : S.Opens) l.2 ⁻¹ᵁ V))
+  refine Eq.trans (symm_comp_cmpGen_mul A hcoc hmul (r.val : S.Opens) (m.val : S.Opens)
+    (l.val : S.Opens) r.property m.property l.property i j (hk.trans inf_le_left)
+        (hk.trans inf_le_right) V hr a b) ?_
+  exact congrArg₂ (absoluteTwistProduct (A.grading (l.val : S.Opens)) i j
+      ((relativeProj A).chart (l.val : S.Opens) l.property ⁻¹ᵁ V))
     (trans_app_cmpGen A i (hcoc i) m l r hk hr hm hl a).symm
     (trans_app_cmpGen A j (hcoc j) m l r hk hr hm hl b).symm
 
 /-- **The non-nested chart transition carries the unit section to the unit section over an open
 inside the inverse image of an affine open of the base below both.** -/
 public theorem trans_one_of_le (hmul : IsMultiplicativeCmpGen A)
-    (m l r : S.affineOpens) (hrm : (r.1 : S.Opens) ≤ (m.1 : S.Opens))
-    (hrl : (r.1 : S.Opens) ≤ (l.1 : S.Opens))
+    (m l r : S.affineOpens) (hrm : (r.val : S.Opens) ≤ (m.val : S.Opens))
+    (hrl : (r.val : S.Opens) ≤ (l.val : S.Opens))
     {V : (relativeProj A).scheme.Opens} (hr : V ≤ cover A r)
     (hm : V ≤ cover A m) (hl : V ≤ cover A l) :
     (modelData A 0 (hcoc 0)).trans m l hm hl
-        (absoluteTwistUnit (A.grading (m.1 : S.Opens))
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V))
-      = absoluteTwistUnit (A.grading (l.1 : S.Opens))
-          ((relativeProj A).chart (l.1 : S.Opens) l.2 ⁻¹ᵁ V) := by
+        (absoluteTwistUnit (A.grading (m.val : S.Opens))
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V))
+      = absoluteTwistUnit (A.grading (l.val : S.Opens))
+          ((relativeProj A).chart (l.val : S.Opens) l.property ⁻¹ᵁ V) := by
   have hk : cover A r ≤ cover A m ⊓ cover A l :=
     le_inf (cover_mono A hrm) (cover_mono A hrl)
   refine Eq.trans (trans_app_cmpGen A 0 (hcoc 0) m l r hk hr hm hl _) ?_
-  exact symm_comp_cmpGen_one A hcoc hmul (r.1 : S.Opens) (m.1 : S.Opens) (l.1 : S.Opens)
-    r.2 m.2 l.2 (hk.trans inf_le_left) (hk.trans inf_le_right) V hr
+  exact symm_comp_cmpGen_one A hcoc hmul (r.val : S.Opens) (m.val : S.Opens) (l.val : S.Opens)
+    r.property m.property l.property (hk.trans inf_le_left) (hk.trans inf_le_right) V hr
 
 
 /-- Two sections of a chart module over an open inside two chart images are equal if their
@@ -444,16 +444,16 @@ restrictions to the inverse image of each affine open below both agree. -/
 private theorem eq_of_resLE_eq_of_le (n : ℤ) (m l : S.affineOpens)
     {V : (relativeProj A).scheme.Opens} (hm : V ≤ cover A m) (hl : V ≤ cover A l)
     (x y : (chartModule A n l).obj (op V))
-    (h : ∀ r : S.affineOpens, (r.1 : S.Opens) ≤ (m.1 : S.Opens) → (r.1 : S.Opens) ≤ l.1 →
+    (h : ∀ r : S.affineOpens, (r.val : S.Opens) ≤ (m.val : S.Opens) → (r.val : S.Opens) ≤ l.val →
       (chartModule A n l).resLE (inf_le_left : V ⊓ cover A r ≤ V) x
         = (chartModule A n l).resLE (inf_le_left : V ⊓ cover A r ≤ V) y) : x = y :=
   TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf
-    (isSheaf_pushChart A (l.1 : S.Opens) l.2 n)
-    (fun r : {r : S.affineOpens // (r.1 : S.Opens) ≤ (m.1 : S.Opens) ⊓ (l.1 : S.Opens)} =>
-      V ⊓ cover A r.1) (fun _ => inf_le_left)
+    (isSheaf_pushChart A (l.val : S.Opens) l.property n)
+    (fun r : {r : S.affineOpens // (r.val : S.Opens) ≤ (m.val : S.Opens) ⊓ (l.val : S.Opens)} =>
+      V ⊓ cover A r.val) (fun _ => inf_le_left)
     (TopCat.Sheaf.le_iSup_inf_of_le
-      (le_iSup_preimage_inf A (m.1 : S.Opens) (l.1 : S.Opens) V hm hl))
-    fun r => h r.1 (r.2.trans inf_le_left) (r.2.trans inf_le_right)
+      (le_iSup_preimage_inf A (m.val : S.Opens) (l.val : S.Opens) V hm hl))
+    fun r => h r.val (r.property.trans inf_le_left) (r.property.trans inf_le_right)
 
 /-- **The non-nested chart transition is multiplicative**, over every open inside both chart
 images. Checked on the cover of the open by the inverse images of the affine opens of the base
@@ -463,10 +463,10 @@ public theorem trans_mul (hmul : IsMultiplicativeCmpGen A) (i j : ℤ) (m l : S.
     {V : (relativeProj A).scheme.Opens} (hm : V ≤ cover A m) (hl : V ≤ cover A l)
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     (modelData A (i + j) (hcoc (i + j))).trans m l hm hl
-        (absoluteTwistProduct (A.grading (m.1 : S.Opens)) i j
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V) a b)
-      = absoluteTwistProduct (A.grading (l.1 : S.Opens)) i j
-          ((relativeProj A).chart (l.1 : S.Opens) l.2 ⁻¹ᵁ V)
+        (absoluteTwistProduct (A.grading (m.val : S.Opens)) i j
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V) a b)
+      = absoluteTwistProduct (A.grading (l.val : S.Opens)) i j
+          ((relativeProj A).chart (l.val : S.Opens) l.property ⁻¹ᵁ V)
           ((modelData A i (hcoc i)).trans m l hm hl a)
           ((modelData A j (hcoc j)).trans m l hm hl b) := by
   refine eq_of_resLE_eq_of_le A (i + j) m l hm hl _ _ fun r hrm hrl => ?_
@@ -477,8 +477,8 @@ public theorem trans_mul (hmul : IsMultiplicativeCmpGen A) (i j : ℤ) (m l : S.
   refine Eq.trans (trans_mul_of_le A hcoc hmul i j m l r hrm hrl inf_le_right
     (h₀.trans hm) (h₀.trans hl) _ _) ?_
   refine Eq.trans ?_ (resLE_absoluteTwistProduct A i j l h₀ _ _).symm
-  exact congrArg₂ (absoluteTwistProduct (A.grading (l.1 : S.Opens)) i j
-      ((relativeProj A).chart (l.1 : S.Opens) l.2 ⁻¹ᵁ (V ⊓ cover A r)))
+  exact congrArg₂ (absoluteTwistProduct (A.grading (l.val : S.Opens)) i j
+      ((relativeProj A).chart (l.val : S.Opens) l.property ⁻¹ᵁ (V ⊓ cover A r)))
     ((modelData A i (hcoc i)).trans_map m l hm hl h₀ a)
     ((modelData A j (hcoc j)).trans_map m l hm hl h₀ b)
 
@@ -487,10 +487,10 @@ open inside both chart images. -/
 public theorem trans_one (hmul : IsMultiplicativeCmpGen A) (m l : S.affineOpens)
     {V : (relativeProj A).scheme.Opens} (hm : V ≤ cover A m) (hl : V ≤ cover A l) :
     (modelData A 0 (hcoc 0)).trans m l hm hl
-        (absoluteTwistUnit (A.grading (m.1 : S.Opens))
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V))
-      = absoluteTwistUnit (A.grading (l.1 : S.Opens))
-          ((relativeProj A).chart (l.1 : S.Opens) l.2 ⁻¹ᵁ V) := by
+        (absoluteTwistUnit (A.grading (m.val : S.Opens))
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V))
+      = absoluteTwistUnit (A.grading (l.val : S.Opens))
+          ((relativeProj A).chart (l.val : S.Opens) l.property ⁻¹ᵁ V) := by
   refine eq_of_resLE_eq_of_le A 0 m l hm hl _ _ fun r hrm hrl => ?_
   have h₀ : V ⊓ cover A r ≤ V := inf_le_left
   refine Eq.trans ((modelData A 0 (hcoc 0)).trans_map m l hm hl h₀ _).symm ?_
@@ -636,41 +636,41 @@ arguments at the `chartModule` spelling. -/
 public def chartProd (i j : ℤ) (m : S.affineOpens) {V : (relativeProj A).scheme.Opens}
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     (chartModule A (i + j) m).obj (op V) :=
-  TwistDataConstruction.twistProd (A.grading (m.1 : S.Opens)) i j
-    (X := op ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V)) a b
+  TwistDataConstruction.twistProd (A.grading (m.val : S.Opens)) i j
+    (X := op ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V)) a b
 
 /-- **The unit section of the degree-zero twist on the pushed sections of a chart.** -/
 public def chartUnit (m : S.affineOpens) {V : (relativeProj A).scheme.Opens} :
     (chartModule A 0 m).obj (op V) :=
-  TwistDataConstruction.twistUnit (A.grading (m.1 : S.Opens))
-    (X := op ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V))
+  TwistDataConstruction.twistUnit (A.grading (m.val : S.Opens))
+    (X := op ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V))
 
 /-- `chartProd` is Tag 01MO's product; one delta step, taken only at the interfaces. -/
 public theorem chartProd_eq (i j : ℤ) (m : S.affineOpens) {V : (relativeProj A).scheme.Opens}
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     chartProd A i j m a b
-      = absoluteTwistProduct (A.grading (m.1 : S.Opens)) i j
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V) a b := rfl
+      = absoluteTwistProduct (A.grading (m.val : S.Opens)) i j
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V) a b := rfl
 
 /-- `chartUnit` is the absolute unit section. -/
 public theorem chartUnit_eq (m : S.affineOpens) {V : (relativeProj A).scheme.Opens} :
     chartUnit A m (V := V)
-      = absoluteTwistUnit (A.grading (m.1 : S.Opens))
-          ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V) := rfl
+      = absoluteTwistUnit (A.grading (m.val : S.Opens))
+          ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V) := rfl
 
 /-- The local product is additive in its first variable. -/
 public theorem chartProd_add_left (i j : ℤ) (m : S.affineOpens)
     {V : (relativeProj A).scheme.Opens} (a a' : (chartModule A i m).obj (op V))
     (b : (chartModule A j m).obj (op V)) :
     chartProd A i j m (a + a') b = chartProd A i j m a b + chartProd A i j m a' b :=
-  TwistDataConstruction.twistProd_add_left (A.grading (m.1 : S.Opens)) i j a a' b
+  TwistDataConstruction.twistProd_add_left (A.grading (m.val : S.Opens)) i j a a' b
 
 /-- The local product is additive in its second variable. -/
 public theorem chartProd_add_right (i j : ℤ) (m : S.affineOpens)
     {V : (relativeProj A).scheme.Opens} (a : (chartModule A i m).obj (op V))
     (b b' : (chartModule A j m).obj (op V)) :
     chartProd A i j m a (b + b') = chartProd A i j m a b + chartProd A i j m a b' :=
-  TwistDataConstruction.twistProd_add_right (A.grading (m.1 : S.Opens)) i j a b b'
+  TwistDataConstruction.twistProd_add_right (A.grading (m.val : S.Opens)) i j a b b'
 
 /-- **The local product is linear in its first variable for the pushforward module structure.**
 The scalar of the relative Proj acts through the chart; this is the only place that happens. -/
@@ -679,8 +679,8 @@ public theorem chartProd_smul_left (i j : ℤ) (m : S.affineOpens)
     (r : (relativeProj A).scheme.ringCatSheaf.obj.obj (op V))
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     chartProd A i j m (r • a) b = r • chartProd A i j m a b :=
-  TwistDataConstruction.twistProd_smul_left (A.grading (m.1 : S.Opens)) i j
-    (((relativeProj A).chart (m.1 : S.Opens) m.2).app V r) a b
+  TwistDataConstruction.twistProd_smul_left (A.grading (m.val : S.Opens)) i j
+    (((relativeProj A).chart (m.val : S.Opens) m.property).app V r) a b
 
 /-- **The local product is linear in its second variable for the pushforward module
 structure.** -/
@@ -689,8 +689,8 @@ public theorem chartProd_smul_right (i j : ℤ) (m : S.affineOpens)
     (r : (relativeProj A).scheme.ringCatSheaf.obj.obj (op V))
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     chartProd A i j m a (r • b) = r • chartProd A i j m a b :=
-  TwistDataConstruction.twistProd_smul_right (A.grading (m.1 : S.Opens)) i j
-    (((relativeProj A).chart (m.1 : S.Opens) m.2).app V r) a b
+  TwistDataConstruction.twistProd_smul_right (A.grading (m.val : S.Opens)) i j
+    (((relativeProj A).chart (m.val : S.Opens) m.property).app V r) a b
 
 /-- The local product commutes with the restriction maps. -/
 public theorem chartProd_resLE (i j : ℤ) (m : S.affineOpens)
@@ -698,13 +698,13 @@ public theorem chartProd_resLE (i j : ℤ) (m : S.affineOpens)
     (a : (chartModule A i m).obj (op V)) (b : (chartModule A j m).obj (op V)) :
     (chartModule A (i + j) m).resLE hWV (chartProd A i j m a b)
       = chartProd A i j m ((chartModule A i m).resLE hWV a) ((chartModule A j m).resLE hWV b) :=
-  TwistDataConstruction.twistProd_naturality (A.grading (m.1 : S.Opens)) i j _ a b
+  TwistDataConstruction.twistProd_naturality (A.grading (m.val : S.Opens)) i j _ a b
 
 /-- The local unit is compatible with the restriction maps. -/
 public theorem chartUnit_resLE (m : S.affineOpens) {V W : (relativeProj A).scheme.Opens}
     (hWV : W ≤ V) :
     (chartModule A 0 m).resLE hWV (chartUnit A m (V := V)) = chartUnit A m (V := W) :=
-  map_absoluteTwistUnit (A.grading (m.1 : S.Opens)) _
+  map_absoluteTwistUnit (A.grading (m.val : S.Opens)) _
 
 /-- The local product is associative. -/
 public theorem chartProd_heq_assoc (i j k : ℤ) (m : S.affineOpens)
@@ -712,19 +712,19 @@ public theorem chartProd_heq_assoc (i j k : ℤ) (m : S.affineOpens)
     (b : (chartModule A j m).obj (op V)) (c : (chartModule A k m).obj (op V)) :
     HEq (chartProd A (i + j) k m (chartProd A i j m a b) c)
       (chartProd A i (j + k) m a (chartProd A j k m b c)) :=
-  TwistDataConstruction.twistProd_heq_assoc (A.grading (m.1 : S.Opens)) i j k a b c
+  TwistDataConstruction.twistProd_heq_assoc (A.grading (m.val : S.Opens)) i j k a b c
 
 /-- The local unit is a left identity. -/
 public theorem chartProd_heq_one_mul (i : ℤ) (m : S.affineOpens)
     {V : (relativeProj A).scheme.Opens} (a : (chartModule A i m).obj (op V)) :
     HEq (chartProd A 0 i m (chartUnit A m) a) a :=
-  TwistDataConstruction.twistProd_heq_one_mul (A.grading (m.1 : S.Opens)) i a
+  TwistDataConstruction.twistProd_heq_one_mul (A.grading (m.val : S.Opens)) i a
 
 /-- The local unit is a right identity. -/
 public theorem chartProd_heq_mul_one (i : ℤ) (m : S.affineOpens)
     {V : (relativeProj A).scheme.Opens} (a : (chartModule A i m).obj (op V)) :
     HEq (chartProd A i 0 m a (chartUnit A m)) a :=
-  TwistDataConstruction.twistProd_heq_mul_one (A.grading (m.1 : S.Opens)) i a
+  TwistDataConstruction.twistProd_heq_mul_one (A.grading (m.val : S.Opens)) i a
 
 /-! ### The chart comparison, behind a name -/
 
@@ -795,15 +795,15 @@ public def mulData (i j : ℤ) (m : S.affineOpens) :
       (gluedTwist A j (hcoc j)).val (gluedTwist A (i + j) (hcoc (i + j))).val (cover A m) :=
   congrLocalBilinear (chartEquiv A i (hcoc i) m) (chartEquiv A j (hcoc j) m)
     (chartEquiv A (i + j) (hcoc (i + j)) m)
-    (pushLocalBilinear ((relativeProj A).chart (m.1 : S.Opens) m.2)
-      (ProjConeTwist.twistMul (A.grading (m.1 : S.Opens)) i j) (cover A m))
+    (pushLocalBilinear ((relativeProj A).chart (m.val : S.Opens) m.property)
+      (ProjConeTwist.twistMul (A.grading (m.val : S.Opens)) i j) (cover A m))
 
 /-- **The local unit of the glued twists over a chart image.** -/
 public def oneData (m : S.affineOpens) :
     TopCat.Sheaf.LocalSectionData (gluedTwist A 0 (hcoc 0)).val (cover A m) :=
   congrLocalSection (chartEquiv A 0 (hcoc 0) m)
-    (pushLocalSection ((relativeProj A).chart (m.1 : S.Opens) m.2)
-      (ProjConeTwist.twistOne (A.grading (m.1 : S.Opens))) (cover A m))
+    (pushLocalSection ((relativeProj A).chart (m.val : S.Opens) m.property)
+      (ProjConeTwist.twistOne (A.grading (m.val : S.Opens))) (cover A m))
 
 end Algebra
 

@@ -103,12 +103,13 @@ lemma freeMap_eq_of_pairs {I K L M N : Type*} [DecidableEq I] [AddCommGroup M] [
     rcases eq_or_ne (x - y) 0 with h0 | h0
     · rw [h0, Finsupp.mapDomain_zero]
     obtain ⟨i₀, hi₀⟩ := Finsupp.support_nonempty_iff.2 h0
-    have hfac : (fun i : {i // i ∈ (x - y).support} ↦ q i.1).FactorsThrough
-        (fun i : {i // i ∈ (x - y).support} ↦ p i.1) :=
-      fun i j hij ↦ hq i.1 (Finsupp.support_sub i.2) j.1 (Finsupp.support_sub j.2) hij
+    have hfac : (fun i : {i // i ∈ (x - y).support} ↦ q i.val).FactorsThrough
+        (fun i : {i // i ∈ (x - y).support} ↦ p i.val) :=
+      fun i j hij ↦
+        hq i.val (Finsupp.support_sub i.property) j.val (Finsupp.support_sub j.property) hij
     rw [Finsupp.mapDomain_congr (g := Function.extend
-        (fun i : {i // i ∈ (x - y).support} ↦ p i.1)
-        (fun i : {i // i ∈ (x - y).support} ↦ q i.1) (fun _ ↦ q i₀) ∘ p)
+        (fun i : {i // i ∈ (x - y).support} ↦ p i.val)
+        (fun i : {i // i ∈ (x - y).support} ↦ q i.val) (fun _ ↦ q i₀) ∘ p) rfl
         (fun i hi ↦ (hfac.extend_apply _ ⟨i, hi⟩).symm),
       Finsupp.mapDomain_comp, hzero, Finsupp.mapDomain_zero]
   rw [← sub_eq_zero, ← map_sub, freeMap_eq_mapRange_mapDomain, key, Finsupp.mapRange_zero]

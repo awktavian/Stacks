@@ -184,7 +184,7 @@ comparison of sheaves of sets.**  This is
 morphisms of sheaves of sets, with the right-hand side at the `CategoryTheory.Iso.trans`
 spelling that the sections formula uses. -/
 theorem moduleSheafFunctor_map_modulePushforwardChartIso_hom_app_ran (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         ((modulePushforwardChartIso B S hS f hf).hom.app M) =
       (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom.app
@@ -199,8 +199,8 @@ theorem moduleSheafFunctor_map_modulePushforwardChartIso_hom_app_ran (f : X ⟶ 
 /-- `AlgebraicGeometry.Space.modulePushforwardChartIso_hom_app_apply` with the right-hand side
 named as `AlgebraicGeometry.Space.chartComparison`. -/
 theorem modulePushforwardChartIso_hom_app_chartComparison (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS f).obj M).val.obj W) :
     (((modulePushforwardChartIso B S hS f hf).hom.app M).val.app W).hom z =
       ((chartComparison B S hS f hf).hom.app
@@ -215,7 +215,7 @@ of ringed topoi is the identity on sections.  This is
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_pushforwardModulesCompIso_inv_app` read on
 sections. -/
 theorem pushforwardModulesCompIso_inv_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (M : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : (((smallEtaleRingedToposHom B S hS f).pushforwardModules ⋙
       (smallEtaleRingedToposHom B S hS g).pushforwardModules).obj M).val.obj W) :
     (((RingedToposHom.pushforwardModulesCompIso (smallEtaleRingedToposHom B S hS f)
@@ -227,7 +227,7 @@ theorem pushforwardModulesCompIso_inv_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
 comparison `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp` of Stacks 03G2, part (3), read
 on sections.  This is the one factor of the composition comparison with content. -/
 theorem pushforwardModulesCompTransport_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (M : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (y : ((((smallEtaleRingedToposHom B S hS g).comp
       (smallEtaleRingedToposHom B S hS f)).pushforwardModules).obj M).val.obj W) :
     (((pushforwardModulesCompTransport B S hS f g).hom.app M).val.app W).hom y =
@@ -240,7 +240,7 @@ theorem pushforwardModulesCompTransport_hom_app_val_app (f : X ⟶ Y) (g : Y ⟶
 image of sheaves of sets of the underlying morphism.  This is
 `AlgebraicGeometry.Space.moduleSheafFunctor_map_modulePushforward_map` read on sections. -/
 theorem modulePushforward_map_val_app_apply (g : Y ⟶ Z)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (φ : M ⟶ N) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (φ : M ⟶ N) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS g).obj M).val.obj W) :
     (((modulePushforward B S hS g).map φ).val.app W).hom z =
       ((smallEtaleDirectImage B S hS g).map
@@ -255,15 +255,15 @@ composition comparison of the restriction functors, on sections. -/
 theorem smallBaseChangeModulePushforwardCompIso_hom_app_val_app_comp' (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable (f ≫ g).hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (M : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (y : ((smallBaseChangeModulePushforward.{u, u} B S hS f hf ⋙
       smallBaseChangeModulePushforward.{u, u} B S hS g hg).obj M).val.obj W) :
     (((smallBaseChangeModulePushforwardCompIsoOfRepresentable.{u, u} B S hS f g hf hg hfg).hom.app
         M).val.app W).hom y =
       ((Functor.sheafPushforwardContinuousComp'
           (smallBaseChange_comp B S hS f g hf hg hfg) (Type u)
-          (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-          (SmallEtale.topology B S hS X.1)).hom.app
+          (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+          (SmallEtale.topology B S hS X.obj)).hom.app
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) M)).hom.app W y :=
   (smallBaseChangeModulePushforwardCompIso_hom_app_val_app B S hS f g hf hg hfg M W y).trans
     (sheafPushforwardContinuousComp'_smallBaseChange_comp_app B S hS f g hf hg hfg
@@ -275,7 +275,7 @@ sheaves of sets it is, after which the identity is
 theorem modulePushforwardChartIso_hom_comp_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable (f ≫ g).hom)
-    (M : Modules.{u, u} B S hS X.1 X.2) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (M : Modules.{u, u} B S hS X.obj X.property) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj M).val.obj W) :
     (((smallBaseChangeModulePushforwardCompIsoOfRepresentable.{u, u} B S hS f g hf hg hfg).hom.app
             M).val.app W).hom
@@ -290,20 +290,20 @@ theorem modulePushforwardChartIso_hom_comp_val_app (f : X ⟶ Y) (g : Y ⟶ Z)
   refine Eq.trans (congrArg
     (fun y ↦ ((Functor.sheafPushforwardContinuousComp'
         (smallBaseChange_comp B S hS f g hf hg hfg) (Type u)
-        (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-        (SmallEtale.topology B S hS X.1)).hom.app
+        (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+        (SmallEtale.topology B S hS X.obj)).hom.app
       (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) M)).hom.app W y)
     (modulePushforwardChartIso_hom_app_chartComparison B S hS g hg
       ((smallBaseChangeModulePushforward.{u, u} B S hS f hf).obj M) W _)) ?_
   refine Eq.trans (congrArg
     (fun y ↦ ((Functor.sheafPushforwardContinuousComp'
           (smallBaseChange_comp B S hS f g hf hg hfg) (Type u)
-          (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-          (SmallEtale.topology B S hS X.1)).hom.app
+          (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+          (SmallEtale.topology B S hS X.obj)).hom.app
         (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) M)).hom.app W
       (((chartComparison B S hS g hg).hom.app
         (((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
           (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) M))).hom.app W y))
     ((modulePushforward_map_val_app_apply B S hS g
         ((modulePushforwardChartIso B S hS f hf).hom.app M) W z).trans

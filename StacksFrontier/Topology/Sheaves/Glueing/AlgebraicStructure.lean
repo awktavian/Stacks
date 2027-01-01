@@ -64,6 +64,12 @@ The third case of Stacks 00AM, sheaves of `O`-modules for a sheaf of rings `O` o
 treated here: there the `F i` are `O|_{U i}`-modules with semilinear restriction maps, which is a
 genuinely different development. It is carried out by
 `TopCat.Sheaf.OModuleGlueData` and its `gluedPresheafOfModules`.
+
+The second case, sheaves with values in an arbitrary type of algebraic structure (Stacks 007L),
+is `TopCat.Sheaf.AlgGlueData` and its `gluedPresheaf_isSheaf`, in
+`StacksFrontier/Topology/Sheaves/Glueing/OfAlgebraicStructureType.lean`. The constructions here are
+the concrete instances for `AddCommGrpCat` and `ModuleCat R`, whose sections are literally the
+compatible families of Stacks 00AL.
 -/
 
 @[expose] public section
@@ -190,7 +196,7 @@ def sectionsProdMap {W W' : Opens X} (h : W' ≤ W) :
 def sectionsMapHom {W W' : Opens X} (h : W' ≤ W) :
     AddCommGrpCat.of (D.sectionsAddSubgroup W) ⟶ AddCommGrpCat.of (D.sectionsAddSubgroup W') :=
   AddCommGrpCat.ofHom (AddMonoidHom.mk' (D.toGlueData.sectionsMap h) fun s t =>
-    Subtype.ext (map_add (D.sectionsProdMap h) s.1 t.1))
+    Subtype.ext (map_add (D.sectionsProdMap h) s.val t.val))
 
 /-- The glued presheaf of abelian groups. -/
 def gluedAddPresheaf : X.Presheaf AddCommGrpCat.{u} where
@@ -226,7 +232,7 @@ def gluedAddSheaf : X.Sheaf AddCommGrpCat.{u} := ⟨D.gluedAddPresheaf, D.gluedA
 as a homomorphism of abelian groups. -/
 def sectionsHom (i : ι) {V : Opens X} (hV : V ≤ U i) :
     AddCommGrpCat.of (D.sectionsAddSubgroup V) ⟶ (D.sheaf i).obj V hV :=
-  AddCommGrpCat.ofHom (AddMonoidHom.mk' (fun s => (D.sheaf i).map (le_inf le_rfl hV) (s.1 i))
+  AddCommGrpCat.ofHom (AddMonoidHom.mk' (fun s => (D.sheaf i).map (le_inf le_rfl hV) (s.val i))
     fun _ _ => by simp)
 
 end AddGlueData
@@ -346,8 +352,8 @@ def sectionsMapHom {W W' : Opens X} (h : W' ≤ W) :
     ModuleCat.of R (D.sectionsSubmodule W) ⟶ ModuleCat.of R (D.sectionsSubmodule W') :=
   ModuleCat.ofHom
     { toFun := D.toGlueData.sectionsMap h
-      map_add' := fun s t => Subtype.ext (map_add (D.sectionsProdMap h) s.1 t.1)
-      map_smul' := fun r s => Subtype.ext (map_smul (D.sectionsProdMap h) r s.1) }
+      map_add' := fun s t => Subtype.ext (map_add (D.sectionsProdMap h) s.val t.val)
+      map_smul' := fun r s => Subtype.ext (map_smul (D.sectionsProdMap h) r s.val) }
 
 /-- The glued presheaf of `R`-modules. -/
 def gluedModulePresheaf : X.Presheaf (ModuleCat.{u} R) where
@@ -384,7 +390,7 @@ as an `R`-linear map. -/
 def sectionsHom (i : ι) {V : Opens X} (hV : V ≤ U i) :
     ModuleCat.of R (D.sectionsSubmodule V) ⟶ (D.sheaf i).obj V hV :=
   ModuleCat.ofHom
-    { toFun := fun s => (D.sheaf i).map (le_inf le_rfl hV) (s.1 i)
+    { toFun := fun s => (D.sheaf i).map (le_inf le_rfl hV) (s.val i)
       map_add' := fun _ _ => by simp
       map_smul' := fun _ _ => by simp }
 

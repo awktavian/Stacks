@@ -154,16 +154,16 @@ public theorem surjective_derivedTensorFibre_neg_one_of_isVersalAt
   let D := squareZeroThickeningOfMkLe Λ A B S hS toS hA baseMap hbase A' hsurj hsq hmkker
   obtain ⟨wlift⟩ := hLifts A' D rfl rfl hkill
   have hA' : B.Contains (Spec (CommRingCat.of A')) := D.hA'
-  have hx' : p.obj wlift.1.right = algebraOver A' B S hS
+  have hx' : p.obj wlift.val.right = algebraOver A' B S hS
       (Spec.map (CommRingCat.ofHom (algebraMap Λ A')) ≫ baseMap) hA' :=
     lift_obj B S hS p hx D.arrow wlift
-  have hx'S : (p ⋙ Over.post B.inclusion).obj wlift.1.right =
+  have hx'S : (p ⋙ Over.post B.inclusion).obj wlift.val.right =
       Over.mk (Spec.map (CommRingCat.ofHom (algebraMap Λ A')) ≫ baseMap) :=
     (congrArg (Over.post B.inclusion).obj hx').trans rfl
-  have hlift : schemeMap (p ⋙ Over.post B.inclusion) hxS hx'S wlift.1.hom =
+  have hlift : schemeMap (p ⋙ Over.post B.inclusion) hxS hx'S wlift.val.hom =
       Spec.map (CommRingCat.ofHom (algebraMap A' A)) := by
     rw [schemeMap_lift_hom B S hS p hx D.arrow wlift hxS hx'S rfl rfl]
-    show 𝟙 ((BigFppfOver.toScheme B S hS).obj (algebraOver A B S hS toS hA)) ≫
+    change 𝟙 ((BigFppfOver.toScheme B S hS).obj (algebraOver A B S hS toS hA)) ≫
         (BigFppfOver.toScheme B S hS).map D.arrow ≫
         𝟙 ((BigFppfOver.toScheme B S hS).obj (Over.mk D.toS' : BigFppfOver B S hS)) =
       Spec.map (CommRingCat.ofHom (algebraMap A' A))
@@ -198,8 +198,8 @@ public theorem surjective_derivedTensorFibre_neg_one_of_isVersalAt
       (Cardinal.mk_le_max_of_surjective_of_mk_ker_le_max (algebraMap A' A) hsurj hmkker)
   -- versality lifts `A` through the small extension
   obtain ⟨σ, hσ⟩ := exists_algHom_powQuotient_of_liftsAtResiduePoint ε hε ε' hε' φ hφ hsurjφ n
-    B S hS toS hA hA' baseMap hbase hC hC' p hp x wlift.1.right hx hxS hx' hx'S wlift.1.hom hlift
-    (liftsAtResiduePoint_prime_base_of_isVersalAt toS u₀ baseMap
+    B S hS toS hA hA' baseMap hbase hC hC' p hp x wlift.val.right hx hxS hx' hx'S wlift.val.hom
+    hlift (liftsAtResiduePoint_prime_base_of_isVersalAt toS u₀ baseMap
       (p ⋙ Over.post B.inclusion) x hxS hversal)
   -- a lift gives a section, contradicting essential surjectivity
   exact not_isEssentialSurjection_of_lift_powQuotient ε hε n (powQuotientObj ε' hε' n)

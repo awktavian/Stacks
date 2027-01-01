@@ -138,7 +138,7 @@ containing `x`. -/
 lemma exists_basicOpen_le {V : (Spec R).Opens} {x : Spec R} (hx : x ∈ V) :
     ∃ g : R, x ∈ basicOpen R g ∧ basicOpen R g ≤ V := by
   obtain ⟨_, ⟨g, rfl⟩, hxg, hgV⟩ :=
-    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx V.2
+    PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hx V.is_open'
   exact ⟨g, hxg, hgV⟩
 
 /-- Restricting along `i` and then along `j` is restricting along `j ≫ i`. -/

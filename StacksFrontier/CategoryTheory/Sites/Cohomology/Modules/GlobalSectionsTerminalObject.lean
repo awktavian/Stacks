@@ -87,8 +87,8 @@ variable {V : C}
 theorem bijective_globalSectionsEval (hV : IsTerminal V) (M : SheafOfModules.{w} O) :
     Function.Bijective (globalSectionsEvalLinear O V M).hom := by
   have key : ∀ (s : M.sections) (X : Cᵒᵖ),
-      (M.val.presheaf ⋙ forget _).map (hV.from X.unop).op (s.1 (op V)) = s.1 X :=
-    fun s X ↦ s.2 (hV.from X.unop).op
+      (M.val.presheaf ⋙ forget _).map (hV.from X.unop).op (s.val (op V)) = s.val X :=
+    fun s X ↦ s.property (hV.from X.unop).op
   refine ⟨fun s t hst ↦ Subtype.ext (funext fun X ↦ ?_), fun x ↦ ?_⟩
   · rw [← key s X, ← key t X]
     exact congrArg _ (congrArg ULift.down hst)

@@ -115,7 +115,7 @@ theorem totalTo_cechCupProduct_totalFrom (b : ℕ) {m N : ℤ} (hN : m + b = N) 
   conv_rhs => rw [← Finset.univ_sum_single x]
   rw [map_sum, tmulHom_sum_left, map_sum, map_sum, rightMul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  exact totalTo_cechCupProduct_totSingle W μc eK eL eM D hμ b i.1.1 i.1.2 i.2 hN (x i) y
+  exact totalTo_cechCupProduct_totSingle W μc eK eL eM D hμ b i.val.1 i.val.2 i.property hN (x i) y
 
 include hμ in
 /-- When `M` vanishes in negative degrees, the image under `totalFrom` of the right

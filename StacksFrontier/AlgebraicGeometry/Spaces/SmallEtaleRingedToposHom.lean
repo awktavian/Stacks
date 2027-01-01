@@ -29,7 +29,7 @@ direct image the structure map takes values in; it is, *on the nose*:
 `(smallToposMorphismTypeU B S hS f).pushforward` and
 `AlgebraicGeometry.Space.smallEtaleDirectImage B S hS f` are the same functor, both being the
 spaces-étale direct image conjugated by the comparison equivalences of Stacks 03G1.  Second, a
-`AlgebraicGeometry.RingedTopos` carries its structure sheaf in `Sheaf J CommRingCat`, whereas
+`AlgebraicGeometry.RingedSite` carries its structure sheaf in `Sheaf J CommRingCat`, whereas
 the structure map is stated in `Sheaf J RingCat`, because that is what `SheafOfModules` consumes.
 The passage between the two is *not* a cast and *not* a new commutativity proof: the transported
 multiplication on the sections of the direct image is commutative by
@@ -221,7 +221,7 @@ structure ChartDiagram where
   /-- The vertical morphism of schemes. -/
   g : (SmallEtale.toOver B S hS F).obj U ⟶ (SmallEtale.toOver B S hS G).obj V
   /-- The diagram commutes. -/
-  comm : U.1.hom ≫ f = yoneda.map g ≫ V.1.hom
+  comm : U.obj.hom ≫ f = yoneda.map g ≫ V.obj.hom
 
 /-- A map of sections along a morphism of algebraic spaces, natural under simultaneous étale
 restriction of the source and target charts. -/
@@ -240,10 +240,10 @@ end FMap
 
 /-- The small étale ringed topos of an algebraic space. -/
 noncomputable abbrev smallEtaleRingedTopos (X : AlgebraicSpaces B S hS) :
-    RingedTopos.{u, u + 1, u} :=
-  { C := SmallEtale B S hS X.1
-    J := SmallEtale.topology B S hS X.1
-    O := structureSheaf B S hS X.1 X.2 }
+    RingedSite.{u + 1, u, u} :=
+  { C := SmallEtale B S hS X.obj
+    J := SmallEtale.topology B S hS X.obj
+    O := structureSheaf B S hS X.obj X.property }
 
 variable {X Y : AlgebraicSpaces B S hS}
 
@@ -254,7 +254,7 @@ noncomputable def structureSharpCommRing (f : X ⟶ Y) :
       (pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallToposMorphismTypeU B S hS f)).obj (smallEtaleRingedTopos B S hS X).O :=
   (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-    (SmallEtale.topology B S hS Y.1)).preimage (structureSharp B S hS f)
+    (SmallEtale.topology B S hS Y.obj)).preimage (structureSharp B S hS f)
 
 /-- Forgetting commutativity in `AlgebraicGeometry.Space.structureSharpCommRing` gives back the
 `RingCat`-valued structure map it was chosen over.  This is the defining property, and it is the
@@ -268,11 +268,11 @@ an unrelated equation — and there it does not terminate rather than merely run
 so every defeq problem mentioning one is a candidate.  It is therefore marked irreducible just
 below, and this lemma stands in for the transparency. -/
 theorem map_structureSharpCommRing (f : X ⟶ Y) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map (structureSharpCommRing B S hS f) =
       structureSharp B S hS f :=
   (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-    (SmallEtale.topology B S hS Y.1)).map_preimage _
+    (SmallEtale.topology B S hS Y.obj)).map_preimage _
 
 attribute [irreducible] structureSharpCommRing
 
@@ -287,12 +287,12 @@ noncomputable def smallEtaleRingedToposHom (f : X ⟶ Y) :
 @[stacks 03G8 "underlying geometric morphism"]
 noncomputable def smallEtaleRingedToposHom_pushforward (f : X ⟶ Y) :
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) ⋙
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) ⋙
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward ≅
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)) ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   smallToposMorphismTypeU_comparison B S hS f
 
 /-- Cartesian composition on spaces-étale direct images at the universe of the structure
@@ -318,27 +318,27 @@ noncomputable def smallBaseChange_pushforward_comparisonTypeU (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     letI := isContinuous_smallBaseChange B S hS f hf
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) ⋙
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) ⋙
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) ≅
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) ≅
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)) ⋙
       (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   letI := isContinuous_smallBaseChange B S hS f hf
   letI := Functor.isContinuous_comp (smallBaseChange B S hS f hf) (comparisonFunctor B S hS X)
-    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
     (SpacesEtale.topology B S hS X)
   letI := Functor.isContinuous_comp (comparisonFunctor B S hS Y)
-    (spacesBaseChange B S hS f).functor (SmallEtale.topology B S hS Y.1)
+    (spacesBaseChange B S hS f).functor (SmallEtale.topology B S hS Y.obj)
     (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)
   Functor.sheafPushforwardContinuousComp (smallBaseChange B S hS f hf)
-      (comparisonFunctor B S hS X) (Type u) (SmallEtale.topology B S hS Y.1)
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ≪≫
+      (comparisonFunctor B S hS X) (Type u) (SmallEtale.topology B S hS Y.obj)
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) ≪≫
     Functor.sheafPushforwardContinuousIso (smallBaseChange_comparison B S hS f hf)
-      (Type u) (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS X) ≪≫
+      (Type u) (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS X) ≪≫
     (Functor.sheafPushforwardContinuousComp (comparisonFunctor B S hS Y)
-      (spacesBaseChange B S hS f).functor (Type u) (SmallEtale.topology B S hS Y.1)
+      (spacesBaseChange B S hS f).functor (Type u) (SmallEtale.topology B S hS Y.obj)
       (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)).symm
 
 /-- **Stacks 03G8.** For a representable morphism of algebraic spaces the geometric direct
@@ -349,11 +349,11 @@ noncomputable def smallEtaleRingedToposHom_representable (f : X ⟶ Y)
     letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward ≅
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
   ((Functor.whiskeringLeft _ _ _).obj
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type u)
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))).preimageIso
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))).preimageIso
     (smallToposMorphismTypeU_comparison B S hS f ≪≫
       (smallBaseChange_pushforward_comparisonTypeU B S hS f hf).symm)
 
@@ -372,23 +372,23 @@ noncomputable def smallEtaleRingedToposHom_representableRing (f : X ⟶ Y)
     pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposHom B S hS f).toToposHom ≅
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS Y.obj)
       (Φ := (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward)
       (Φ' := (smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1))
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj))
       (smallEtaleRingedToposHom_representable B S hS f hf) ≪≫
     restrictionCommRingNatIso.{u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS Y.1)
-      (SmallEtale.topology B S hS X.1) (smallBaseChange B S hS f hf)
+      (SmallEtale.topology B S hS Y.obj)
+      (SmallEtale.topology B S hS X.obj) (smallBaseChange B S hS f hf)
 
 /-- Forgetting the ring operations in the comparison of direct images of sheaves of commutative
 rings gives back the comparison of direct images of sheaves of sets. -/
 theorem smallEtaleRingedToposHom_representableRing_forget (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (R : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}) :
+    (R : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
     (smallEtaleRingedTopos B S hS Y).forgetRing.map
         ((smallEtaleRingedToposHom_representableRing B S hS f hf).hom.app R) =
@@ -406,7 +406,7 @@ structure map of sheaves of rings. The chart formula
 `AlgebraicGeometry.Space.chartProjection_structureMapApp` therefore computes it. -/
 @[simp]
 theorem forgetCommRingSheaf_map_fSharp (f : X ⟶ Y) :
-    (sheafCompose (SmallEtale.topology B S hS Y.1)
+    (sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map
         (smallEtaleRingedToposHom B S hS f).fSharp =
       structureSharp B S hS f :=
@@ -461,22 +461,22 @@ private theorem mono_smallEtaleDirectImageRanIso_inv_app (f : X ⟶ Y) :
 on underlying sheaves of sets it is a component of an isomorphism of functors, and forgetting
 the ring structure is faithful. -/
 private theorem mono_pullbackRingSheafMapOfNatTrans_directImageRanIso (f : X ⟶ Y) :
-    Mono (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+    Mono (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
       (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv) := by
-  have hmono : Mono ((sheafCompose (SmallEtale.topology B S hS Y.1)
+  have hmono : Mono ((sheafCompose (SmallEtale.topology B S hS Y.obj)
       (forget RingCat.{u})).map (pullbackRingSheafMapOfNatTrans
-        (SmallEtale.topology B S hS Y.1) (structureRingSheaf B S hS X)
+        (SmallEtale.topology B S hS Y.obj) (structureRingSheaf B S hS X)
         (smallEtaleDirectImageRanIso B S hS f).inv)) := by
     rw [ringSheafMap_pullbackRingSheafMapOfNatTrans]
     exact mono_smallEtaleDirectImageRanIso_inv_app B S hS f
-  exact (sheafCompose (SmallEtale.topology B S hS Y.1)
+  exact (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (forget RingCat.{u})).mono_of_mono_map hmono
 
 /-- The structure map is its right Kan extension form followed by the comparison of the two
 forms of the direct image. -/
 private theorem structureSharp_eq_comp (f : X ⟶ Y) :
     structureSharp B S hS f = structureSharpRan B S hS f ≫
-      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+      pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
         (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv := rfl
 
 /-- The structure map of a morphism of algebraic spaces is a monomorphism of sheaves of
@@ -484,7 +484,7 @@ commutative rings exactly when, over every étale scheme chart of the target, th
 sections is injective. -/
 theorem mono_fSharp_iff_injective_structureMapApp (f : X ⟶ Y) :
     Mono (smallEtaleRingedToposHom B S hS f).fSharp ↔
-      ∀ V : SmallEtale B S hS Y.1, Function.Injective (structureMapApp B S hS f V) := by
+      ∀ V : SmallEtale B S hS Y.obj, Function.Injective (structureMapApp B S hS f V) := by
   rw [mono_iff_app_injective_commRingCat]
   refine ⟨fun h V => ?_, fun h Z => ?_⟩
   · have : Mono (structureSharp B S hS f) := by
@@ -492,7 +492,7 @@ theorem mono_fSharp_iff_injective_structureMapApp (f : X ⟶ Y) :
       exact (mono_iff_app_injective_ringCat _ _).mpr h
     rw [structureSharp_eq_comp] at this
     have h' : Mono (structureSharpRan B S hS f) :=
-      mono_of_mono _ (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+      mono_of_mono _ (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
         (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv)
     exact (mono_iff_app_injective_ringCat _ _).mp h' (op V)
   · have : Mono (structureSharpRan B S hS f) :=
@@ -555,7 +555,7 @@ followed by cartesian composition, is the composition isomorphism followed by th
 comparison of the composite.  The passage from the presented sheaf to the sheaf itself is
 naturality of `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp`. -/
 theorem smallToposMorphismTypeU_comp_presentation {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (g : Y ⟶ Z) (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (e : P ≅ (smallEtaleComparisonRestriction B S hS X).obj H) :
     (smallToposMorphismTypeU B S hS g).pushforward.map
@@ -594,7 +594,7 @@ def IsCartesianComposition {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y
           (smallEtaleRingedToposHom B S hS f)).toToposHom ≅
       pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposHom B S hS (f ≫ g)).toToposHom) : Prop :=
-  ∀ (R : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
+  ∀ (R : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (e : (smallEtaleRingedTopos B S hS X).forgetRing.obj R ≅
       (smallEtaleComparisonRestriction B S hS X).obj H),
@@ -622,7 +622,7 @@ noncomputable def smallEtaleRingedToposHom_compRingIso {X Y Z : AlgebraicSpaces 
       pushforwardCommRingFunctor.{u, u, u, u + 1, u, u + 1}
         (smallEtaleRingedToposHom B S hS (f ≫ g)).toToposHom :=
   pullbackCommRingSheafFunctorIsoOfNatIso.{u, u, u, u + 1, u, u + 1}
-    (SmallEtale.topology B S hS Z.1)
+    (SmallEtale.topology B S hS Z.obj)
     (Φ := ((smallEtaleRingedToposHom B S hS g).comp
       (smallEtaleRingedToposHom B S hS f)).toToposHom.pushforward)
     (Φ' := (smallEtaleRingedToposHom B S hS (f ≫ g)).toToposHom.pushforward)
@@ -643,7 +643,7 @@ theorem smallEtaleRingedToposHom_compRingIso_isCartesianComposition
       (smallToposMorphismTypeU_comp B S hS f g).hom.app
         ((smallEtaleRingedTopos B S hS X).forgetRing.obj R) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.1) R (smallToposMorphismTypeU_comp B S hS f g)
+      (SmallEtale.topology B S hS Z.obj) R (smallToposMorphismTypeU_comp B S hS f g)
   rw [hforget]
   exact smallToposMorphismTypeU_comp_presentation B S hS f g
     ((smallEtaleRingedTopos B S hS X).forgetRing.obj R) H e
@@ -652,14 +652,14 @@ theorem smallEtaleRingedToposHom_compRingIso_isCartesianComposition
 induced map to a cartesian spaces-étale chart computes its action on every section, after any
 presentation of the source sheaf. -/
 def IsChartCorrespondence (f : X ⟶ Y)
-    (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
-    (Q : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (e : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj ≃
+    (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (e : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj ≃
       (Q ⟶ (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.obj P)) : Prop :=
   ∀ (H : Sheaf (SpacesEtale.topology B S hS X) (Type u))
     (i : P ≅ (smallEtaleComparisonRestriction B S hS X).obj H)
-    (ξ : FMap B S hS X.1 Y.1 f.hom P.obj Q.obj)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (ξ : FMap B S hS X.obj Y.obj f.hom P.obj Q.obj)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (h : (comparisonFunctor B S hS X).obj d.U ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj d.V))
     (_hh : HEq
@@ -674,10 +674,10 @@ def IsChartCorrespondence (f : X ⟶ Y)
       e ξ ≫
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map i.hom ≫
         (smallEtaleRingedToposHom_pushforward B S hS f).hom.app H
-    (((sheafToPresheaf (SmallEtale.topology B S hS X.1)
+    (((sheafToPresheaf (SmallEtale.topology B S hS X.obj)
       (Type u)).map i.hom).app (op d.U)) (ξ.app d s) =
       H.obj.map h.op
-        (((sheafToPresheaf (SmallEtale.topology B S hS Y.1)
+        (((sheafToPresheaf (SmallEtale.topology B S hS Y.obj)
           (Type u)).map ψ).app (op d.V) s)
 
 /-- An étale chart of a representable algebraic space, as a scheme over the representing
@@ -687,7 +687,7 @@ noncomputable def schemeChartToOver (T : BigFppfOver B S hS) :
   Functor.toOver
     (SmallEtale.toOver B S hS (yoneda.obj T) ⋙ BigFppfOver.toScheme B S hS)
     ((BigFppfOver.toScheme B S hS).obj T)
-    (fun V => (BigFppfOver.toScheme B S hS).map (yoneda.preimage V.1.hom))
+    (fun V => (BigFppfOver.toScheme B S hS).map (yoneda.preimage V.obj.hom))
     (by
       intro V W k
       change (BigFppfOver.toScheme B S hS).map

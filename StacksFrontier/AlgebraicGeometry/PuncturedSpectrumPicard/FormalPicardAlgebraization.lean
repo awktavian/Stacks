@@ -167,10 +167,10 @@ theorem exists_compatible_idealPowerStages [IsNoetherianRing A]
           d n := by
   obtain ⟨c, hc0, hc⟩ := exists_isCompatiblePullback_puncturedClosedFibre A f hf hreg hvanish3 c₀
   refine ⟨fun n => schemePullbackClass (inv (stageHom A f n)) (c n), ?_, fun n => ?_⟩
-  · show schemePullbackClass (inv (stageHom A f 0)) (c 0) = _
+  · change schemePullbackClass (inv (stageHom A f 0)) (c 0) = _
     rw [hc0, schemePullbackClass_comp]
     rfl
-  · show schemePullbackClass _ (schemePullbackClass (inv (stageHom A f (n + 1))) (c (n + 1))) =
+  · change schemePullbackClass _ (schemePullbackClass (inv (stageHom A f (n + 1))) (c (n + 1))) =
       schemePullbackClass (inv (stageHom A f n)) (c n)
     have hsq : idealPowerStageSucc (puncturedPrincipalIdeal A f) n ≫
         inv (stageHom A f (n + 1)) =
@@ -203,16 +203,17 @@ theorem nonempty_iso_classModule_of_schemePullbackClass_eq {Y Z : Scheme.{u}} (g
 /-- The module representing a Picard class is finite locally free of rank one. -/
 theorem isFiniteLocallyFreeOfRank_one_classModule {Y : Scheme.{u}} (c : ofScheme Y) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (classModule c) 1 :=
-  ⟨((Stacks.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one
-    (X := Y.toRingedSpace) (classModule c)).mp
-      (picardRepresentative Y.toRingedSpace c).property).exists_isFiniteLocallyFreeOfRankData⟩
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.mk.{u, u, u}
+    ((Stacks.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one
+      (X := Y.toRingedSpace) (classModule c)).mp
+        (picardRepresentative Y.toRingedSpace c).property).exists_isFiniteLocallyFreeOfRankData
 
 /-- The module representing a Picard class is finite locally free. -/
 theorem isFiniteLocallyFree_classModule {Y : Scheme.{u}} (c : ofScheme Y) :
     Scheme.Modules.IsFiniteLocallyFree (classModule c) :=
   have := isFiniteLocallyFreeOfRank_one_classModule c
   (Scheme.Modules.isFiniteLocallyFree_iff _).mpr
-    (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ 1)
+    (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ 1)
 
 /-- On a locally Noetherian scheme the module representing a Picard class is coherent. -/
 theorem isCoherent_classModule {Y : Scheme.{u}} [IsLocallyNoetherian Y] (c : ofScheme Y) :
@@ -324,7 +325,7 @@ theorem exists_opens_isInvertible_of_pullback_iso {V Y : Scheme.{u}} (G : V.Modu
       freeAtPointOfRank_of_moduleIso e (freeAtPointOfRank_pullback j G y _ h1)
     have h4 : FreeAtPointOfRank (classModule c) y 1 :=
       ⟨⊤, trivial, invertibleRank_pullback (⊤ : Y.Opens).ι (classModule c) 1
-        ((Stacks.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_iff _ 1).mp
+        ((Stacks.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_iff.{u, u, u} _ 1).mp
           (isFiniteLocallyFreeOfRank_one_classModule c))⟩
     rwa [← freeAtPointOfRank_unique (classModule c) h3 h4]
   let W : V.Opens := ⟨{x | FreeAtPointOfRank G x 1}, isOpen_setOf_freeAtPointOfRank G 1⟩
@@ -337,11 +338,11 @@ theorem exists_opens_isInvertible_of_pullback_iso {V Y : Scheme.{u}} (G : V.Modu
       intro z
       obtain ⟨U, hzU, -, he⟩ := exists_restrict_iso_free_le_of_freeAtPointOfRank
         ((Scheme.Modules.pullback W.ι).obj G) z 1 ⊤ trivial
-        (freeAtPointOfRank_pullback W.ι G z 1 z.2)
+        (freeAtPointOfRank_pullback W.ι G z 1 z.property)
       exact ⟨U, hzU, ULift.{u} (Fin 1), ⟨Equiv.ulift⟩, he⟩
     exact (Stacks.SheafOfModules.isInvertible_iff_isFiniteLocallyFreeOfRank_one
       (X := W.toScheme.toRingedSpace) ((Scheme.Modules.pullback W.ι).obj G)).mpr
-      ((Stacks.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_iff _ 1).mp
+      ((Stacks.InvertibleRankOneScheme.isFiniteLocallyFreeOfRank_iff.{u, u, u} _ 1).mp
         (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.mk.{u, u, u}
           (Scheme.Modules.exists_isFiniteLocallyFreeOfRankData_of_pointwise _ 1 hpt)))
 

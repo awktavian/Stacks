@@ -111,7 +111,7 @@ def traceOpen (Z : Set X) (U : Opens X) : Opens (TopCat.of Z) :=
 /-- A point of `Z` lies in the trace of `U` exactly when it lies in `U`. -/
 @[simp]
 lemma mem_traceOpen {Z : Set X} {U : Opens X} {z : ↥(TopCat.of Z)} :
-    z ∈ traceOpen Z U ↔ (z.1 : ↥X) ∈ U := Iff.rfl
+    z ∈ traceOpen Z U ↔ (z.val : ↥X) ∈ U := Iff.rfl
 
 /-- The underlying set of the trace of `U` on `Z` is the preimage of `U`. -/
 lemma coe_traceOpen (Z : Set X) (U : Opens X) :
@@ -140,19 +140,19 @@ lemma exists_traceOpen_le_apply_eq_germ (F : X.Presheaf (Type u)) {Z : Set X}
     {W : Opens (TopCat.of Z)}
     (σ : (GermPullback.sheaf (subspaceInclusion Z) F).presheaf.obj (op W))
     {z : ↥(TopCat.of Z)} (hz : z ∈ W) :
-    ∃ (A : Opens X) (_ : (z.1 : ↥X) ∈ A) (_ : traceOpen Z A ≤ W) (t : F.obj (op A)),
-      ∀ (w : ↥(TopCat.of Z)) (hwW : w ∈ W) (hwA : (w.1 : ↥X) ∈ A),
-        σ.1 ⟨w, hwW⟩ = ⟨(w.1 : ↥X), F.germ A (w.1 : ↥X) hwA t⟩ := by
+    ∃ (A : Opens X) (_ : (z.val : ↥X) ∈ A) (_ : traceOpen Z A ≤ W) (t : F.obj (op A)),
+      ∀ (w : ↥(TopCat.of Z)) (hwW : w ∈ W) (hwA : (w.val : ↥X) ∈ A),
+        σ.val ⟨w, hwW⟩ = ⟨(w.val : ↥X), F.germ A (w.val : ↥X) hwA t⟩ := by
   obtain ⟨W₀, hzW₀, i, V, hV, t, ht⟩ := GermPullback.exists_repr σ hz
   obtain ⟨A₀, hA₀open, hA₀W₀⟩ := isOpen_induced_iff.mp W₀.isOpen
-  have hmemW₀ : ∀ (w : ↥(TopCat.of Z)), (w.1 : ↥X) ∈ A₀ ↔ w ∈ W₀ := Set.ext_iff.1 hA₀W₀
+  have hmemW₀ : ∀ (w : ↥(TopCat.of Z)), (w.val : ↥X) ∈ A₀ ↔ w ∈ W₀ := Set.ext_iff.1 hA₀W₀
   refine ⟨(⟨A₀, hA₀open⟩ : Opens X) ⊓ V, ⟨(hmemW₀ z).2 hzW₀, hV ⟨z, hzW₀⟩⟩, ?_,
     F.map (homOfLE (inf_le_right : (⟨A₀, hA₀open⟩ ⊓ V : Opens X) ≤ V)).op t, ?_⟩
   · intro w hw
     exact i.le ((hmemW₀ w).1 hw.1)
   · intro w hwW hwA
     rw [F.germ_res_apply (homOfLE (inf_le_right : (⟨A₀, hA₀open⟩ ⊓ V : Opens X) ≤ V))
-      (w.1 : ↥X) hwA t]
+      (w.val : ↥X) hwA t]
     exact ht ⟨w, (hmemW₀ w).1 hwA.1⟩
 
 /-! ### Shrinking a cover so that germwise equal families become equal -/
@@ -222,28 +222,28 @@ theorem exists_refinement_sections_of_isFlasque (F : X.Sheaf (Type u))
       ∃ s : ∀ τ : Fin (p + 1) → J, F.presheaf.obj (op (⨅ k, V (τ k))),
         ∀ (τ : Fin (p + 1) → J) (x : ↥X) (hxZ : x ∈ Z) (hxV : x ∈ ⨅ k, V (τ k))
           (hmem : (⟨x, hxZ⟩ : ↥(TopCat.of Z)) ∈ ⨅ k, traceOpen Z (U (α (τ k)))),
-          (ξ fun k ↦ α (τ k)).1 ⟨⟨x, hxZ⟩, hmem⟩
+          (ξ fun k ↦ α (τ k)).val ⟨⟨x, hxZ⟩, hmem⟩
             = ⟨x, F.presheaf.germ (⨅ k, V (τ k)) x hxV (s τ)⟩ := by
   classical
   have hcs : CompactSpace ↥(TopCat.of Z) := isCompact_iff_compactSpace.mp hZ
   have ht2 : T2Space ↥(TopCat.of Z) := by
     refine ⟨fun z w hzw ↦ ?_⟩
     obtain ⟨A, B, hA, hB, hzA, hwB, hAB⟩ :=
-      hSep z.1 z.2 w.1 w.2 fun h ↦ hzw (Subtype.ext h)
-    refine ⟨Subtype.val ⁻¹' A, Subtype.val ⁻¹' B, hA.preimage continuous_subtype_val,
-      hB.preimage continuous_subtype_val, hzA, hwB, ?_⟩
+      hSep z.val z.property w.val w.property fun h ↦ hzw (Subtype.ext h)
+    refine ⟨Subtype.val ⁻¹' A, Subtype.val ⁻¹' B, hA.preimage continuous_subtypeVal,
+      hB.preimage continuous_subtypeVal, hzA, hwB, ?_⟩
     rw [Set.disjoint_left]
     intro y hyA hyB
     exact (Set.disjoint_left.1 hAB) hyA hyB
   set Wi : ι → Set ↥(TopCat.of Z) := fun i ↦ Subtype.val ⁻¹' ((U i : Opens X) : Set ↥X) with hWidef
-  have hWiopen : ∀ i, IsOpen (Wi i) := fun i ↦ (U i).isOpen.preimage continuous_subtype_val
+  have hWiopen : ∀ i, IsOpen (Wi i) := fun i ↦ (U i).isOpen.preimage continuous_subtypeVal
   have hWicov : ⋃ i, Wi i = Set.univ := by
     refine Set.eq_univ_of_forall fun z ↦ ?_
-    obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hcov z.2)
+    obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hcov z.property)
     exact Set.mem_iUnion.2 ⟨i, hi⟩
   choose Arep hArepMem hArepLe trep htrep using fun (τ : Fin (p + 1) → ι)
     (k : ↥(⨅ a, traceOpen Z (U (τ a)))) ↦
-      exists_traceOpen_le_apply_eq_germ F.presheaf (ξ τ) k.2
+      exists_traceOpen_le_apply_eq_germ F.presheaf (ξ τ) k.property
   have hWcov : ∀ τ : Fin (p + 1) → ι,
       (⋂ a, Wi (τ a))
         = ⋃ k : ↥(⨅ a, traceOpen Z (U (τ a))),
@@ -263,7 +263,7 @@ theorem exists_refinement_sections_of_isFlasque (F : X.Sheaf (Type u))
   choose B hBopen hBtrace using fun j ↦ isOpen_induced_iff.mp (hV'open j)
   set Vo : J → Opens X := fun j ↦ (⟨B j, hBopen j⟩ : Opens X) ⊓ U (α j) with hVodef
   have hVoU : ∀ j, Vo j ≤ U (α j) := fun j ↦ inf_le_right
-  have hmemVo : ∀ (j : J) (z : ↥(TopCat.of Z)), (z.1 : ↥X) ∈ Vo j ↔ z ∈ V' j := by
+  have hmemVo : ∀ (j : J) (z : ↥(TopCat.of Z)), (z.val : ↥X) ∈ Vo j ↔ z ∈ V' j := by
     intro j z
     exact ⟨fun hz ↦ (Set.ext_iff.1 (hBtrace j) z).1 hz.1,
       fun hz ↦ ⟨(Set.ext_iff.1 (hBtrace j) z).2 hz, hV'clos j (subset_closure hz)⟩⟩
@@ -279,7 +279,7 @@ theorem exists_refinement_sections_of_isFlasque (F : X.Sheaf (Type u))
   have key : ∀ τ : Fin (p + 1) → J, ∃ t : F.presheaf.obj (op (⨅ k, Vo (τ k))),
       ∀ (x : ↥X) (hxZ : x ∈ Z) (hxV : x ∈ ⨅ k, Vo (τ k))
         (hmem : (⟨x, hxZ⟩ : ↥(TopCat.of Z)) ∈ ⨅ k, traceOpen Z (U (α (τ k)))),
-        (ξ fun k ↦ α (τ k)).1 ⟨⟨x, hxZ⟩, hmem⟩
+        (ξ fun k ↦ α (τ k)).val ⟨⟨x, hxZ⟩, hmem⟩
           = ⟨x, F.presheaf.germ (⨅ k, Vo (τ k)) x hxV t⟩ := by
     intro τ
     rcases hV'int τ with hempty | ⟨k, hsub⟩
@@ -316,7 +316,7 @@ theorem exists_global_restrictToSubset_eq_of_isFlasque (F : X.Sheaf (Type u))
   rw [← ht]
   refine GermPullback.ext fun w ↦ ?_
   rw [restrictToSubset_val, restrictToSubset_val, ← hs,
-    F.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤)) w.1.1 _ s]
+    F.presheaf.germ_res_apply (homOfLE (le_top : U ≤ ⊤)) w.val.val _ s]
 
 end Stacks.Topology.SectionsOnQuasiCompactSubset
 

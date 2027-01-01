@@ -75,11 +75,11 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- An étale chart `U = (V, u)` of `X'` is the image of the identity chart of `V` under
 postcomposition with `u`. -/
 theorem smallEtalePostcomp_obj_idEtaleChart {X' : AlgebraicSpaces B S hS}
-    (U : SmallEtale B S hS X'.1) :
-    (smallEtalePostcomp B S hS (ObjectProperty.homMk U.1.hom : yonedaSpace B S hS U.1.left ⟶ X')
-      (isEtale_of_presheaf_etale B S hS U.2)).obj (idEtaleChart B S hS U.1.left) = U := by
+    (U : SmallEtale B S hS X'.obj) :
+    (smallEtalePostcomp B S hS (ObjectProperty.homMk U.obj.hom : yonedaSpace B S hS U.obj.left ⟶ X')
+      (isEtale_of_presheaf_etale B S hS U.property)).obj (idEtaleChart B S hS U.obj.left) = U := by
   obtain ⟨⟨V, ⟨⟨⟩⟩, u⟩, hu⟩ := U
-  exact Stacks.CategoryTheory.fullSubcategory_eq_of_obj_eq
+  exact CategoryTheory.ObjectProperty.FullSubcategory.ext
     (congrArg CostructuredArrow.mk (Category.id_comp u) :)
 
 /-- **The sections of the pullback of a quasi-coherent module are bounded by the cutoff of the
@@ -88,15 +88,16 @@ of `X'` the sections of `g^*ℳ` over it are the global sections of the pullback
 scheme point `u ≫ g` of `X`, by Stacks 03LW and the composition law of pullbacks, and those are
 bounded by `AlgebraicGeometry.Space.exists_mk_modulePullback_sections_le`. -/
 theorem hasCardinalLT_modulePullback_sections {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (hbound : ∀ U : (SmallEtale B S hS X.1)ᵒᵖ, HasCardinalLT (M.val.obj U) B.cutoff)
-    (U : (SmallEtale B S hS X'.1)ᵒᵖ) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (hbound : ∀ U : (SmallEtale B S hS X.obj)ᵒᵖ, HasCardinalLT (M.val.obj U) B.cutoff)
+    (U : (SmallEtale B S hS X'.obj)ᵒᵖ) :
     HasCardinalLT (((modulePullback B S hS g).obj M).val.obj U) B.cutoff := by
-  let V := U.unop.1.left
-  let a : yonedaSpace B S hS V ⟶ X' := ObjectProperty.homMk U.unop.1.hom
-  have ha : IsEtale B S hS a.hom := isEtale_of_presheaf_etale B S hS U.unop.2
-  obtain ⟨c, hc, hle⟩ := exists_mk_modulePullback_sections_le X M hM hbound V (U.unop.1.hom ≫ g.hom)
-  let N := (modulePullback B S hS (pointHom (U.unop.1.hom ≫ g.hom))).obj M
+  let V := U.unop.obj.left
+  let a : yonedaSpace B S hS V ⟶ X' := ObjectProperty.homMk U.unop.obj.hom
+  have ha : IsEtale B S hS a.hom := isEtale_of_presheaf_etale B S hS U.unop.property
+  obtain ⟨c, hc, hle⟩ :=
+    exists_mk_modulePullback_sections_le X M hM hbound V (U.unop.obj.hom ≫ g.hom)
+  let N := (modulePullback B S hS (pointHom (U.unop.obj.hom ≫ g.hom))).obj M
   let G := (modulePullback B S hS g).obj M
   have hiso : ∀ {P Q : Modules.{u, u} B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)}
       (e : P ≅ Q) (W : (SmallEtale B S hS (yoneda.obj V))ᵒᵖ),

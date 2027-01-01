@@ -43,9 +43,9 @@ simpler fact holds: the inverse image of [Stacks, Tag 06WE] is objectwise restri
 exact, so its right adjoint `f_*` carries injectives to injectives, and the Grothendieck
 spectral sequence ([Stacks, Tag 015N]) applies directly.
 
-The library's `RingedTopos` form of [Stacks, Tag 0734],
+The library's `RingedSite` form of [Stacks, Tag 0734],
 `Stacks.Cohomology.Leray.exists_relativeLeraySpectralSequence`, is stated at
-`RingedTopos.{u, u, u}` and does not apply to the sites of algebraic stacks, whose objects live in
+`RingedSite.{u, u, u}` and does not apply to the sites of algebraic stacks, whose objects live in
 `Type (u + 1)`; this file is the instance of the same argument at the sites of stacks.
 
 ## References

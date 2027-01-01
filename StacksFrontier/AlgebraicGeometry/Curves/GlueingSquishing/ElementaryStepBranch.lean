@@ -181,8 +181,8 @@ theorem surjective_app_of_forall_surjective_stalkPushforwardMap {X' X : Scheme.{
   intro s
   have hloc : ∀ x : W, ∃ (V : X.Opens) (hVW : V ≤ W) (_ : (x : X) ∈ V) (t : Γ(X, V)),
       (X'.presheaf.map (homOfLE (f.preimage_mono hVW)).op).hom s = (f.app V).hom t :=
-    fun x => exists_app_eq_of_germ_mem_range f W x.2 s
-      (hW x x.2 ((f.base _* X'.presheaf).germ W (x : X) x.2 s))
+    fun x => exists_app_eq_of_germ_mem_range f W x.property s
+      (hW x x.property ((f.base _* X'.presheaf).germ W (x : X) x.property s))
   choose V hVW hxV t ht using hloc
   have hcover : W ≤ iSup V := fun y hy => Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hxV ⟨y, hy⟩⟩
   have key : ∀ (i : W) (Z : X.Opens) (hZ : Z ≤ V i),
@@ -532,7 +532,7 @@ theorem isElementaryChain_or_exists_split_measureOver_lt {k : Type u} [Field k] 
         by_contra hns
         exact absurd (hempty ▸ (hns : x ∈ badSet g.left)) (Set.notMem_empty x)
     exact isIso_of_reflects_iso g (Over.forget (Spec (.of k)))
-  obtain ⟨x₀, hx₀⟩ := Set.nonempty_iff_ne_empty.mpr hempty
+  obtain ⟨x₀, hx₀⟩ := Set.ne_empty_iff_nonempty.mp hempty
   by_cases hsingle : badSet g.left = {x₀}
   · exact isElementaryChain_or_exists_split_of_badSet_eq_singleton hsq g hg (hcls x₀ hx₀)
       hsingle

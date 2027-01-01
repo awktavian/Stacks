@@ -42,26 +42,26 @@ theorem IsLocallyNoetherianSpace.locallyFinite_image_irreducibleComponents
   · obtain ⟨x, rfl⟩ := hy
     obtain ⟨U, hUopen, hxU, hUnoeth⟩ := hY (f x)
     let V : Set X := f ⁻¹' U
-    let j : V → X := fun z ↦ z.1
+    let j : V → X := fun z ↦ z.val
     have hj : Topology.IsOpenEmbedding j :=
       (hUopen.preimage hf.continuous).isOpenEmbedding_subtypeVal
-    let k : V → U := fun z ↦ ⟨f z.1, z.2⟩
+    let k : V → U := fun z ↦ ⟨f z.val, z.property⟩
     have hk : Topology.IsInducing k :=
-      .of_comp (g := fun z : U ↦ (z : Y)) (by fun_prop) continuous_subtype_val
+      .of_comp (g := fun z : U ↦ (z : Y)) (by fun_prop) continuous_subtypeVal
         (by simpa [k, j, Function.comp_def] using hf.isInducing.comp hj.isInducing)
     have : NoetherianSpace V := hk.noetherianSpace
     let g : {C : irreducibleComponents X // (f '' (C : Set X) ∩ U).Nonempty} →
         irreducibleComponents V := fun C ↦
-      ⟨j ⁻¹' (C : Set X), preimage_mem_irreducibleComponents C.1.2 hj (by
-        obtain ⟨z, ⟨x, hx, rfl⟩, hz⟩ := C.2
+      ⟨j ⁻¹' (C : Set X), preimage_mem_irreducibleComponents C.val.property hj (by
+        obtain ⟨z, ⟨x, hx, rfl⟩, hz⟩ := C.property
         exact ⟨x, hx, ⟨⟨x, hz⟩, rfl⟩⟩)⟩
     have hclosure (E : {C : irreducibleComponents X // (f '' (C : Set X) ∩ U).Nonempty}) :
-        closure (j '' ((g E : irreducibleComponents V) : Set V)) = (E.1 : Set X) := by
+        closure (j '' ((g E : irreducibleComponents V) : Set V)) = (E.val : Set X) := by
       apply closure_image_preimage_of_isPreirreducible j hj.isOpenMap
-      · obtain ⟨_, ⟨x, hx, rfl⟩, hxU⟩ := E.2
+      · obtain ⟨_, ⟨x, hx, rfl⟩, hxU⟩ := E.property
         exact ⟨⟨x, hxU⟩, hx⟩
-      · exact E.1.2.1.2
-      · exact isClosed_of_mem_irreducibleComponents _ E.1.2
+      · exact E.val.property.1.2
+      · exact isClosed_of_mem_irreducibleComponents _ E.val.property
     have hginj : Function.Injective g := fun C D hCD ↦ Subtype.ext <| Subtype.ext <|
       (hclosure C).symm.trans ((congrArg
         (fun E : irreducibleComponents V ↦ closure (j '' (E : Set V))) hCD).trans (hclosure D))

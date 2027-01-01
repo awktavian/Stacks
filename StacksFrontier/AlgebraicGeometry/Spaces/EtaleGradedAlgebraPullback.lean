@@ -87,7 +87,7 @@ theorem natTrans_comp_mul_transfer {C D : Type*} [Category C] [Category D] [HasB
 étale chart `W` of `X`, which are sections of the pieces of `𝒜` over the composite chart, the
 comparison carries the multiplication of `𝒜` to the multiplication of `𝒜'`. -/
 def IsEtaleRestrictionMultiplicative : Prop :=
-  ∀ (i j : ℤ) (W : (SmallEtale B S hS X.1)ᵒᵖ)
+  ∀ (i j : ℤ) (W : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (𝒜.piece i).val.obj (op ((smallEtalePostcomp B S hS f hf).obj W.unop)))
     (y : (𝒜.piece j).val.obj (op ((smallEtalePostcomp B S hS f hf).obj W.unop))),
     (c (i + j)).hom.val.app W ((𝒜.mul i j).app _ x y) =

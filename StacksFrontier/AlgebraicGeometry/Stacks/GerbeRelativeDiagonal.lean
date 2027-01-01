@@ -225,12 +225,12 @@ theorem isomMap_isSurjective_and_isFlat_and_isLocallyOfFinitePresentation_of_isG
     (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS T hT ⟶ 𝒳) :
     IsRepresentableByAlgebraicSpaces B S hS (HigherDiagonal.isomMap B S hS f T hT x₁ x₂).hom ∧
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (HigherDiagonal.isomStack B S hS T hT (x₁ ≫ f) (x₂ ≫ f)).val.obj)
       (_hz : z ⋙ (HigherDiagonal.isomStack B S hS T hT (x₁ ≫ f) (x₂ ≫ f)).val.p =
         Over.map U.hom)
-      (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+      (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (HigherDiagonal.isomStack B S hS T hT x₁ x₂).val.p
@@ -238,11 +238,14 @@ theorem isomMap_isSurjective_and_isFlat_and_isLocallyOfFinitePresentation_of_isG
             (CatFiberedInGroupoids.homFunctor (HigherDiagonal.isomMap B S hS f T hT x₁ x₂)))
           (presheafOfCategories (G ⋙ typeToCat)).p) →
         Space.IsSurjective B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨G, hG⟩)).hom ∧
           Space.IsFlat B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨G, hG⟩)).hom ∧
           Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)).hom := by
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨G, hG⟩)).hom := by
   obtain ⟨hΔsurj, hΔflat, hΔlfp⟩ :=
     isSurjective_and_isFlat_and_isLocallyOfFinitePresentation_relativeDiagonal_of_isGerbeOver
       B S hS f hf

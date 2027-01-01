@@ -86,15 +86,15 @@ morphism `f : T ⟶ Q` of the big fppf site over `S` whose underlying morphism o
 étale and a point `p` of `T`, the morphism `Spec κ(p) ⟶ Spec κ(f(p))` of residue-field points of
 the site has étale underlying morphism of schemes. -/
 theorem etale_residueFieldObjectMap (T Q : BigFppfOver B S hS) (f : T ⟶ Q)
-    (hf : Etale ((BigFppfOver.toScheme B S hS).map f)) (p : T.left.1) :
+    (hf : Etale ((BigFppfOver.toScheme B S hS).map f)) (p : T.left.obj) :
     Etale ((BigFppfOver.toScheme B S hS).map (residueFieldObjectMap B S hS T Q f p)) := by
-  have : Etale f.left.1 := hf
-  exact etale_specMap_residueFieldMap f.left.1 p
+  have : Etale f.left.hom := hf
+  exact etale_specMap_residueFieldMap f.left.hom p
 
 /-- **The morphism of represented algebraic spaces induced on residue-field points by an étale
 morphism is étale.** -/
 theorem isEtale_schemeSpaceMap_residueFieldObjectMap (T Q : BigFppfOver B S hS) (f : T ⟶ Q)
-    (hf : Etale ((BigFppfOver.toScheme B S hS).map f)) (p : T.left.1) :
+    (hf : Etale ((BigFppfOver.toScheme B S hS).map f)) (p : T.left.obj) :
     IsEtale B S hS (schemeSpaceMap (residueFieldObjectMap B S hS T Q f p)).hom :=
   isEtale_schemeSpaceMap B S hS _ _ (etale_residueFieldObjectMap B S hS T Q f hf p)
 

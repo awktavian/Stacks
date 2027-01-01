@@ -87,7 +87,7 @@ theorem auxPoint_snd (u : G.objects.obj.obj T) (r' : G'.arrows.obj.obj T)
 /-- The `T`-point of `R''` underlying an arrow of the evaluated auxiliary groupoid. -/
 noncomputable abbrev auxArrowVal {P Q : (auxGroupoid φ).toGroupoidInFunctors.Evaluation T}
     (m : P ⟶ Q) : (auxArrows φ).obj.obj T :=
-  ((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv T P Q m).1
+  ((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv T P Q m).val
 
 /-- **The evaluated functor of the projection `g` sends an arrow of the evaluated auxiliary
 groupoid to the arrow of the evaluated groupoid of `G` represented by the first projection of the
@@ -95,7 +95,7 @@ corresponding `T`-point of `R''`.** -/
 theorem auxHom_evaluation_map_arrow
     {P Q : (auxGroupoid φ).toGroupoidInFunctors.Evaluation T} (m : P ⟶ Q) :
     (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _
-        (((auxHom φ).toGroupoidHom.evaluation T).map m)).1 =
+        (((auxHom φ).toGroupoidHom.evaluation T).map m)).val =
       (auxArrowsFst φ).hom.app T (auxArrowVal φ T m) :=
   (auxHom φ).toGroupoidHom.evaluation_map_arrow T m
 
@@ -105,7 +105,7 @@ theorem auxArrowVal_snd {P Q : (auxGroupoid φ).toGroupoidInFunctors.Evaluation 
     (auxArrowsSnd φ).hom.app T (auxArrowVal φ T m) = (auxObjectsSnd φ).hom.app T P :=
   (auxSource_app_snd φ T (auxArrowVal φ T m)).symm.trans
     (congrArg ((auxObjectsSnd φ).hom.app T)
-      (((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv T P Q m).2.1))
+      (((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv T P Q m).property.1))
 
 /-- **The evaluated functor of the projection `g` is faithful.** An arrow of the evaluated
 auxiliary groupoid is a `T`-point of `R''`, that is a pair `(r, r')`; its second component is the
@@ -137,12 +137,12 @@ noncomputable def auxEvaluationArrow (P Q : (auxGroupoid φ).toGroupoidInFunctor
       auxObjects_ext φ T
         ((auxSource_app_fst φ T _).trans ((congrArg (G.source.hom.app T)
             (auxArrowOfHom_fst φ T r)).trans
-          (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).2.1))
+          (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).property.1))
         ((auxSource_app_snd φ T _).trans (auxArrowOfHom_snd φ T r)),
       auxObjects_ext φ T
         ((auxTarget_app_fst φ T _).trans ((congrArg (G.target.hom.app T)
             (auxArrowOfHom_fst φ T r)).trans
-          (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).2.2))
+          (G.toGroupoidInFunctors.evaluationArrowEquiv T _ _ r).property.2))
         ((auxTarget_app_snd φ T _).trans hr)⟩
 
 /-- The `T`-point of `R''` underlying

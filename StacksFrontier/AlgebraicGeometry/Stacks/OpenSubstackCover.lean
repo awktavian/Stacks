@@ -116,13 +116,13 @@ of a morphism of the fibre of `P.ι ⋙ p` over `V`, and thinness of the latter 
 former. -/
 theorem Fiber.hom_eq_of_objectProperty_fiber_isThin (p : 𝒳 ⥤ 𝒮) {P : ObjectProperty 𝒳}
     (hthin : ∀ V : 𝒮, Quiver.IsThin ((P.ι ⋙ p).Fiber V))
-    {V : 𝒮} {z z' : p.Fiber V} (hz : P z.1) (hz' : P z'.1) (δ δ' : z ⟶ z') :
+    {V : 𝒮} {z z' : p.Fiber V} (hz : P z.val) (hz' : P z'.val) (δ δ' : z ⟶ z') :
     δ = δ' := by
   have hrfl : P.ι ⋙ p = P.ι ⋙ p := rfl
   have hL := Fiber.full_mapOfComp (p := P.ι ⋙ p) (q := p) (F := P.ι) hrfl V
   let L := Fiber.mapOfComp (P.ι ⋙ p) p P.ι hrfl V
-  let zP : (P.ι ⋙ p).Fiber V := ⟨⟨z.1, hz⟩, z.2⟩
-  let z'P : (P.ι ⋙ p).Fiber V := ⟨⟨z'.1, hz'⟩, z'.2⟩
+  let zP : (P.ι ⋙ p).Fiber V := ⟨⟨z.val, hz⟩, z.property⟩
+  let z'P : (P.ι ⋙ p).Fiber V := ⟨⟨z'.val, hz'⟩, z'.property⟩
   obtain ⟨a, ha⟩ := hL.map_surjective (show L.obj zP ⟶ L.obj z'P from δ)
   obtain ⟨a', ha'⟩ := hL.map_surjective (show L.obj zP ⟶ L.obj z'P from δ')
   obtain rfl : a = a' := (hthin V zP z'P).elim a a'
@@ -150,7 +150,7 @@ def IsOpenSubstackCover (𝒳 : AlgebraicStacks.{u, w} B S hS) {I : Type*}
   haveI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   ∀ (T : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber T),
     ∃ R ∈ BigFppfOver.topology B S hS T, ∀ ⦃V : BigFppfOver B S hS⦄ (f : V ⟶ T), R f →
-      ∃ i, (𝒰 i).property (Functor.pullbackFiber 𝒳.val.val.p x f).1
+      ∃ i, (𝒰 i).property (Functor.pullbackFiber 𝒳.val.val.p x f).val
 
 /-- The fibres of an open substack of `𝒳` which is representable by an algebraic space are thin.
 

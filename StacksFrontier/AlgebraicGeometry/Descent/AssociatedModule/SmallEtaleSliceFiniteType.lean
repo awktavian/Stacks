@@ -102,6 +102,9 @@ the convention of
 * [Stacks Project, Tag 09VA](https://stacks.math.columbia.edu/tag/09VA)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -198,7 +201,7 @@ public theorem isFiniteType_over_of_isFiniteType_over_associatedModule (V : S.Op
   let I := {W : S.Opens // W ≤ V ∧ ∃ (m : ℕ) (r : Fin m → 𝓕.val.obj (op W)),
     PresheafOfModules.Generates (Opens.grothendieckTopology ↥S) 𝓕.val r}
   refine Stacks.SheafOfModules.isFiniteType_over_of_locally_finite_generators S.ringCatSheaf 𝓕 V
-    (I := I) (fun i ↦ i.1) (fun i ↦ homOfLE i.2.1) ?_ ?_
+    (I := I) (fun i ↦ i.val) (fun i ↦ homOfLE i.property.1) ?_ ?_
   · rw [Opens.mem_grothendieckTopology]
     intro x hx
     obtain ⟨W, hWV, hxW, m, r, hr⟩ :=
@@ -206,7 +209,7 @@ public theorem isFiniteType_over_of_isFiniteType_over_associatedModule (V : S.Op
     refine ⟨W, homOfLE hWV, ?_, hxW⟩
     exact Sieve.ofArrows_mk _ _ (⟨W, hWV, m, r, hr⟩ : I)
   · intro i
-    obtain ⟨m, r, hr⟩ := i.2.2
+    obtain ⟨m, r, hr⟩ := i.property.2
     exact Stacks.SheafOfModules.exists_isFiniteType_generatingSections_of_generates 𝓕 r hr
 
 section Derived

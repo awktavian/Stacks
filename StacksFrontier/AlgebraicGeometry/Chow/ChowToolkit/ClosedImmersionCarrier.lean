@@ -103,29 +103,29 @@ theorem properPushforward_isRationallyEquivalentToZeroWithin_of_killsPrincipalDi
           principalDivisorPushforward C sY ((W j).map p) hT h with hP
   have hzero : ∀ j, ¬ P j → properPushforwardPrincipalDivisor C sX sY p (W j) (hW j) (g j) = 0 :=
     fun j hj ↦ (hrule (W j) (hW j) (hDim j) (g j)).resolve_right hj
-  choose hT hTDim h heq using fun j : {j // P j} ↦ j.2
+  choose hT hTDim h heq using fun j : {j // P j} ↦ j.property
   have hsupport (j : {j // P j}) :
-      ((((W j.1).map p)).support : Set Y) = closure (p.base '' ((W j.1).support : Set X)) := by
+      ((((W j.val).map p)).support : Set Y) = closure (p.base '' ((W j.val).support : Set X)) := by
     rw [Scheme.IdealSheafData.support_map]
     rfl
-  refine ⟨{j // P j}, fun j ↦ (W j.1).map p, hT, hTDim, ?_, ?_, h, fun y ↦ ?_⟩
+  refine ⟨{j // P j}, fun j ↦ (W j.val).map p, hT, hTDim, ?_, ?_, h, fun y ↦ ?_⟩
   · -- local finiteness of the new family: Stacks 02R2 for the proper, hence spectral, `p`
     have himg : LocallyFinite fun j : J ↦ closure (p.base '' ((W j).support : Set X)) :=
       locallyFinite_closure_image_of_isSpectralMap p.base p.isSpectralMap _ hLocal
-    rw [show (fun j : {j // P j} ↦ ((((W j.1).map p)).support : Set Y)) =
+    rw [show (fun j : {j // P j} ↦ ((((W j.val).map p)).support : Set Y)) =
         (fun j : J ↦ closure (p.base '' ((W j).support : Set X))) ∘ Subtype.val from
       funext hsupport]
     exact himg.comp_injective Subtype.val_injective
   · -- the carrier: a scheme-theoretic image lies in the closure of the image of the carrier
     intro j
     rw [hsupport j]
-    exact closure_mono (Set.image_mono (hsub j.1))
+    exact closure_mono (Set.image_mono (hsub j.val))
   · -- the coefficient identity, as in the reduction of Stacks 02S2
-    have hpush : (properPushforward C sX sY p hp k α).1 y =
+    have hpush : (properPushforward C sX sY p hp k α).val y =
         ∑ᶠ j : J, properPushforwardPrincipalDivisor C sX sY p (W j) (hW j) (g j) y := by
       refine algebraicCycle_map_finsum_apply p _ _ (fun j ↦ ((W j).support : Set X)) hLocal
         (fun j ↦ principalDivisorPushforward C sX (W j) (hW j) (g j))
-        (fun j ↦ support_principalDivisorPushforward_subset C sX (W j) (hW j) (g j)) α.1
+        (fun j ↦ support_principalDivisorPushforward_subset C sX (W j) (hW j) (g j)) α.val
         (fun x ↦ hg x) y
     rw [hpush]
     unfold principalDivisorFamilyCoefficient
@@ -206,8 +206,8 @@ theorem rationallyEquivalentToZero_finsum_of_closedSupports (p : X ⟶ C.S)
     (a : ∀ i, CycleGroup C ((T i).subschemeι ≫ p) k)
     (ha : ∀ i, IsRationallyEquivalentToZero C ((T i).subschemeι ≫ p) k (a i))
     {α : CycleGroup C p k}
-    (hα : ∀ x : X, α.1 x = ∑ᶠ i : I,
-      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (a i)).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ i : I,
+      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (a i)).val x) :
     IsRationallyEquivalentToZero C p k α := by
   refine rationallyEquivalentToZero_finsum C p k
     (fun i ↦ properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (a i))
@@ -223,7 +223,7 @@ coefficient of the pushforward there is empty; the image of `T.subschemeι` is `
 private theorem support_properPushforward_subschemeι_subset (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (k : ℤ) (T : X.IdealSheafData)
     (c : CycleGroup C (T.subschemeι ≫ p) k) :
-    Function.support (properPushforward C (T.subschemeι ≫ p) p T.subschemeι rfl k c).1 ⊆
+    Function.support (properPushforward C (T.subschemeι ≫ p) p T.subschemeι rfl k c).val ⊆
       (T.support : Set X) := by
   rw [← T.range_subschemeι]
   intro x hx
@@ -253,20 +253,20 @@ theorem rationallyEquivalent_finsum_of_closedSupports (p : X ⟶ C.S)
     (a b : ∀ i, CycleGroup C ((T i).subschemeι ≫ p) k)
     (hab : ∀ i, RationallyEquivalent C ((T i).subschemeι ≫ p) k (a i) (b i))
     {α β : CycleGroup C p k}
-    (hα : ∀ x : X, α.1 x = ∑ᶠ i : I,
-      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (a i)).1 x)
-    (hβ : ∀ x : X, β.1 x = ∑ᶠ i : I,
-      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (b i)).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ i : I,
+      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (a i)).val x)
+    (hβ : ∀ x : X, β.val x = ∑ᶠ i : I,
+      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (b i)).val x) :
     RationallyEquivalent C p k α β := by
-  show IsRationallyEquivalentToZero C p k (α - β)
+  change IsRationallyEquivalentToZero C p k (α - β)
   refine rationallyEquivalentToZero_finsum_of_closedSupports C p k T hT (fun i ↦ a i - b i)
     (fun i ↦ hab i) fun x ↦ ?_
   have hfin (c : ∀ i, CycleGroup C ((T i).subschemeι ≫ p) k) : (Function.support fun i : I ↦
-      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (c i)).1 x).Finite :=
+      (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (c i)).val x).Finite :=
     finite_support_of_locallyFinite _ hT
-      (fun i ↦ (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (c i)).1)
+      (fun i ↦ (properPushforward C ((T i).subschemeι ≫ p) p (T i).subschemeι rfl k (c i)).val)
       (fun i ↦ support_properPushforward_subschemeι_subset C p k (T i) (c i)) x
-  have hsub : (α - β).1 x = α.1 x - β.1 x := rfl
+  have hsub : (α - β).val x = α.val x - β.val x := rfl
   rw [hsub, hα x, hβ x, ← finsum_sub_distrib (hfin a) (hfin b)]
   refine finsum_congr fun i ↦ ?_
   rw [properPushforward_sub]

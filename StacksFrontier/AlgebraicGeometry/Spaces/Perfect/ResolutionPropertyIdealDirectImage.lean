@@ -72,9 +72,9 @@ case, and none of the steps of that reduction is available:
   (only the point set `AlgebraicGeometry.Space.idealZeroLocus`, as the situation's own
   condition reflects);
 * the affineness of the chart at a finite stage is Stacks 07SQ;
-* absolute Noetherian approximation, Stacks 07SU, is in the library only in the form
-  `AlgebraicGeometry.Space.hasNoetherianApproximation_of_isomorphicPresentation_limit`, which
-  is not unconditional.
+* absolute Noetherian approximation, Stacks 07SU, is in the library as
+  `AlgebraicGeometry.Space.hasNoetherianApproximation_of_isQuasiCompactSpace`, but only over the
+  base `⊤_ Scheme`, so it has to be transported to the base `S` of the situation.
 
 ## References
 
@@ -83,6 +83,10 @@ case, and none of the steps of that reduction is available:
 * [Stacks Project, Tag 0GUS](https://stacks.math.columbia.edu/tag/0GUS)
 * [Stacks Project, Tag 060Z](https://stacks.math.columbia.edu/tag/060Z)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 @[expose] public noncomputable section
 
@@ -94,8 +98,8 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    {hqc : IsQuasiCompactSpace B S hS X.1}
-    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1}
+    {hqc : IsQuasiCompactSpace B S hS X.obj}
+    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj}
 
 namespace ResolutionPropertyDescentSituation
 
@@ -108,7 +112,7 @@ abbrev πHom : sit.Y ⟶ X := ObjectProperty.homMk sit.π
 
 /-- **`π_*ℐ`.** The direct image along the finite morphism `π` of the situation of its sheaf of
 ideals `ℐ ⊆ 𝒪_Y`, as an `𝒪_X`-module on the small étale site of `X`. -/
-abbrev idealDirectImage : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev idealDirectImage : Modules.{u, u} B S hS X.obj X.property :=
   (smallBaseChangeModulePushforward B S hS sit.πHom
       (relativelyRepresentable_hom_of_isFinite B S hS sit.πHom sit.isFinite_π)).obj
     sit.I.toSheafOfModules
@@ -139,14 +143,14 @@ quotient of a finite locally free `𝒪_X`-module; the reverse implication, whos
 source reduces to the Noetherian case Stacks 0GV0, is not proved — see the module \
 documentation for the inputs it needs"]
 theorem exists_isFiniteLocallyFreeOnSite_epi_idealDirectImage_of_hasResolutionProperty
-    (hX : HasResolutionProperty.{u, u} B S hS X.1 X.2) :
-    ∃ (E : Modules.{u, u} B S hS X.1 X.2)
+    (hX : HasResolutionProperty.{u, u} B S hS X.obj X.property) :
+    ∃ (E : Modules.{u, u} B S hS X.obj X.property)
       (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (f : E ⟶ idealDirectImage B S hS hZ sit), Epi f := by
   have := isFiniteTypeOnSite_idealDirectImage B S hS hZ sit
-  exact (hasResolutionProperty_iff B S hS X.1 X.2).mp hX
+  exact (hasResolutionProperty_iff B S hS X.obj X.property).mp hX
     (⟨idealDirectImage B S hS hZ sit, isQuasicoherentOnSite_idealDirectImage B S hS hZ sit⟩ :
-      QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+      QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
 
 end ResolutionPropertyDescentSituation
 

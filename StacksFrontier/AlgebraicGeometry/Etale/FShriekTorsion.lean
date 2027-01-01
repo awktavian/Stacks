@@ -111,10 +111,10 @@ public theorem torsionSheafProperty_of_forall_etaleStalk
   obtain ⟨W, j, q, hq, hzero⟩ :=
     (etaleGerm_eq_zero_iff B S hS t F.obj V p (n • y)).1
       ((etaleGerm_nsmul B S hS t F.obj V p n y).trans hz)
-  refine ⟨W, j, ⟨n, hn, ?_⟩, q.1.base default, ?_⟩
+  refine ⟨W, j, ⟨n, hn, ?_⟩, q.val.base default, ?_⟩
   · rwa [← _root_.map_nsmul]
-  · have h2 : ((SmallEtale.toScheme B S hS).map j).base (q.1.base default) =
-        p.1.base default :=
+  · have h2 : ((SmallEtale.toScheme B S hS).map j).base (q.val.base default) =
+        p.val.base default :=
       congrArg (fun m : t.source ⟶ _ => m.base (default : ↥t.source)) (congrArg Subtype.val hq)
     exact h2.trans (geometricPointOfEtalePointLift_base B S hS V x)
 

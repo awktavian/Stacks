@@ -67,6 +67,16 @@ presentation over `k` is locally Noetherian by Stacks 0464 and 04ZK. The stateme
 * [Stacks Project, Tag 04ZK](https://stacks.math.columbia.edu/tag/04ZK)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -169,7 +179,7 @@ variable {X : AlgebraicSpaces B S hS} (k : Type u) [Field k]
 @[stacks 0DKP "in particular, an algebraic space of finite presentation over a field is \
 quasi-compact"]
 theorem isQuasiCompactSpace_of_isFinitePresentation_fieldSpace
-    (hfp : IsFinitePresentation B S hS f.hom) : IsQuasiCompactSpace B S hS X.1 :=
+    (hfp : IsFinitePresentation B S hS f.hom) : IsQuasiCompactSpace B S hS X.obj :=
   isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS f.hom
     (isAffineSpace_yoneda B S hS _ (by change IsAffine (Spec (.of k)); infer_instance)) hfp.2.1
 
@@ -177,8 +187,9 @@ theorem isQuasiCompactSpace_of_isFinitePresentation_fieldSpace
 Stacks 0464 and 04ZK, the spectrum of a field being Noetherian. -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_of_fieldSpace
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom) :
-    HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
-  isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (fieldSpace B hS hk b).2 f.hom
+    HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
+  isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property (fieldSpace B hS hk
+      b).property f.hom
     (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hlfp)
     (hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _)
       (by change IsLocallyNoetherian (Spec (.of k)); infer_instance))
@@ -235,7 +246,7 @@ local instance inverseImageOverSheafTensor_hasMapBifunctor
         ((inverseImageRingedSite B S hS f).over U).O) (ComplexShape.up ℤ) :=
   Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor.{u + 1, u, u, u, u} _ K L
 
-variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+variable [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
     [∀ U : (inverseImageRingedSite B S hS f).C,
       HasDerivedCategory.{e}
@@ -253,9 +264,10 @@ theorem isPerfectRelativeTo_iff_isBounded_and_isPseudoCoherent
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsPerfectRelativeTo B S hS f (isFlat_toFieldSpace B S hS k hk b f) hfp.1 T E ↔
-      (DerivedCategoryB.IsBounded E ∧ (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :=
+      (DerivedCategoryB.IsBounded E ∧
+          (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :=
   ⟨fun h => ⟨isBounded_of_isPerfectRelativeTo B S hS f
       (isQuasiCompactSpace_of_isFinitePresentation_fieldSpace B S hS k hk b f hfp) _ _ T E h,
       h.1⟩,
@@ -269,11 +281,12 @@ inverse-image ringed site against the derived tensor product of Stacks 06YU on t
 and only if it is bounded and pseudo-coherent. -/
 theorem isPerfectRelativeTo_canonical_iff_isBounded_and_isPseudoCoherent
     (hfp : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsPerfectRelativeTo B S hS f (isFlat_toFieldSpace B S hS k hk b f) hfp.1
         (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct
           ((inverseImageRingedSite B S hS f).over U)) E ↔
-      (DerivedCategoryB.IsBounded E ∧ (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :=
+      (DerivedCategoryB.IsBounded E ∧
+          (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :=
   isPerfectRelativeTo_iff_isBounded_and_isPseudoCoherent B S hS k hk b f hfp _ E
 
 /-- **Stacks 0DKP, for every derived tensor product.** Let `k` be a field and let `X` be an
@@ -285,12 +298,12 @@ theorem isPerfectRelativeTo_iff_derivedCategoryBBounded
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsPerfectRelativeTo B S hS f (isFlat_toFieldSpace B S hS k hk b f) hfp.1 T E ↔
       DerivedCategoryB.derivedCategoryBBounded
-        (fun M : Modules.{u, u} B S hS X.1 X.2 => M.IsCoherentOnSite) E :=
+        (fun M : Modules.{u, u} B S hS X.obj X.property => M.IsCoherentOnSite) E :=
   (isPerfectRelativeTo_iff_isBounded_and_isPseudoCoherent B S hS k hk b f hfp T E).trans
-    (isBounded_and_isPseudoCoherent_iff_derivedCategoryBBounded B S hS X.1 X.2
+    (isBounded_and_isPseudoCoherent_iff_derivedCategoryBBounded B S hS X.obj X.property
       (hasEtaleLocalProperty_isLocallyNoetherian_of_fieldSpace B S hS k hk b f hfp.1) E)
 
 /-- **Stacks 0DKP.** Let `k` be a field and let `X` be an algebraic space of finite presentation
@@ -301,12 +314,12 @@ Relative perfectness is read at the derived tensor product of Stacks 06YU on eac
 inverse-image ringed site. -/
 theorem isPerfectRelativeTo_canonical_iff_derivedCategoryBBounded
     (hfp : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsPerfectRelativeTo B S hS f (isFlat_toFieldSpace B S hS k hk b f) hfp.1
         (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct
           ((inverseImageRingedSite B S hS f).over U)) E ↔
       DerivedCategoryB.derivedCategoryBBounded
-        (fun M : Modules.{u, u} B S hS X.1 X.2 => M.IsCoherentOnSite) E :=
+        (fun M : Modules.{u, u} B S hS X.obj X.property => M.IsCoherentOnSite) E :=
   isPerfectRelativeTo_iff_derivedCategoryBBounded B S hS k hk b f hfp _ E
 
 /-- **A bounded pseudo-coherent object is `k`-perfect**, on an algebraic space which is only
@@ -314,8 +327,8 @@ assumed locally of finite presentation over the field `k`. This is the half of t
 equivalence of Stacks 0DKP that needs neither quasi-compactness nor quasi-separatedness. -/
 theorem isRelativelyPerfect_of_isBounded_of_isPseudoCoherent
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hpc : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hpc : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (hbdd : DerivedCategoryB.IsBounded E) :
     IsRelativelyPerfect B S hS f (isFlat_toFieldSpace B S hS k hk b f) hlfp E :=
   (isRelativelyPerfect_iff_isPerfectRelativeTo B S hS f _ hlfp
@@ -329,9 +342,10 @@ if it is bounded and pseudo-coherent. -/
 @[stacks 0DKP "`k`-perfect objects are the bounded pseudo-coherent ones"]
 theorem isRelativelyPerfect_iff_isBounded_and_isPseudoCoherent
     (hfp : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsRelativelyPerfect B S hS f (isFlat_toFieldSpace B S hS k hk b f) hfp.1 E ↔
-      (DerivedCategoryB.IsBounded E ∧ (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :=
+      (DerivedCategoryB.IsBounded E ∧
+          (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :=
   (isRelativelyPerfect_iff_isPerfectRelativeTo B S hS f _ _ _ E).trans
     (isPerfectRelativeTo_canonical_iff_isBounded_and_isPseudoCoherent B S hS k hk b f hfp E)
 
@@ -341,10 +355,10 @@ over `k`. An object `E` of `D(𝒪_X)` is `k`-perfect (Stacks 0DKN) if and only 
 @[stacks 0DKP "the `k`-perfect objects are exactly the objects of `D^b_Coh(X)`"]
 theorem isRelativelyPerfect_iff_derivedCategoryBBounded
     (hfp : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsRelativelyPerfect B S hS f (isFlat_toFieldSpace B S hS k hk b f) hfp.1 E ↔
       DerivedCategoryB.derivedCategoryBBounded
-        (fun M : Modules.{u, u} B S hS X.1 X.2 => M.IsCoherentOnSite) E :=
+        (fun M : Modules.{u, u} B S hS X.obj X.property => M.IsCoherentOnSite) E :=
   (isRelativelyPerfect_iff_isPerfectRelativeTo B S hS f _ _ _ E).trans
     (isPerfectRelativeTo_canonical_iff_derivedCategoryBBounded B S hS k hk b f hfp E)
 

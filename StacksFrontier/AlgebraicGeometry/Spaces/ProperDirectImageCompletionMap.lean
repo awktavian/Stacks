@@ -53,9 +53,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLattice
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -70,23 +67,24 @@ kernel and cokernel are annihilated by a power of `𝒦`. -/
 @[stacks 08BD]
 theorem exists_hom_completion_modulePushforward_annihilated
     (hZ0 : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ0 X.1) (hY : IsNoetherian B S hS hZ0 Y.1)
+    (hX : IsNoetherian B S hS hZ0 X.obj) (hY : IsNoetherian B S hS hZ0 Y.obj)
     (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) (hfp : IsProper B S hS f.hom)
     (J K : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).Submodule)
     (hJ : J.toSheafOfModules.IsQuasicoherentOnSite)
-    (Z : ClosedSubspaces B S hS Y.1) (hZ : definingIdealSheaf B S hS Y Z = K)
-    (hiso : IsIso ((openComplement B S hS Z.1).fromPreimage f.hom))
-    (G : CoherentAdicSystems B S hS Y.1 Y.2 J)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (Z : ClosedSubspaces B S hS Y.obj) (hZ : definingIdealSheaf B S hS Y Z = K)
+    (hiso : IsIso ((openComplement B S hS Z.val).fromPreimage f.hom))
+    (G : CoherentAdicSystems B S hS Y.obj Y.property J)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
     (β : G.obj ⋙ modulePullback B S hS f ≅
-      adicQuotientSystem B S hS X.1 X.2 (C1573.inverseImageIdeal B S hS f hf J) F) :
-    haveI : Fact (HasEtaleLocalProperty B S hS Y.1
+      adicQuotientSystem B S hS X.obj X.property (C1573.inverseImageIdeal B S hS f hf J) F) :
+    haveI : Fact (HasEtaleLocalProperty B S hS Y.obj
         (fun T : Scheme.{u} => IsLocallyNoetherian T)) := ⟨hY.2.2⟩
-    ∃ hP : IsCoherent B S hS Y.1 Y.2 ((modulePushforward B S hS f).obj F),
-      ∃ α : G ⟶ (completionFunctor B S hS Y.1 Y.2 J hJ).obj
+    ∃ hP : IsCoherent B S hS Y.obj Y.property ((modulePushforward B S hS f).obj F),
+      ∃ α : G ⟶ (completionFunctor B S hS Y.obj Y.property J hJ).obj
           ⟨(modulePushforward B S hS f).obj F, hP⟩,
-        IsSystemKernelCokernelAnnihilatedByPower B S hS Y.1 Y.2 K α.hom :=
+        IsSystemKernelCokernelAnnihilatedByPower B S hS Y.obj Y.property K α.hom :=
   by apply C1573.exists_hom_completion_modulePushforward_annihilated <;> assumption
 
 end AlgebraicGeometry.Space

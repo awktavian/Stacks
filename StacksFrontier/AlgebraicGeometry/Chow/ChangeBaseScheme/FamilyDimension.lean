@@ -116,7 +116,7 @@ has relative dimension at most `k + c + 1` over the new base.
 This is the first hypothesis of Stacks 02S5 for the base-changed family. -/
 theorem relativeDimension_familyBase_baseChangedFamily_le [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension B.base.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension B.base.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (ζ : (baseChangedFamily f B.g W).subscheme) :
     relativeDimension B.baseChange.dimensionFunction
         (familyBase (pullback.snd f B.g) (baseChangedFamily f B.g W)) ζ ≤ (k + B.c) + 1 := by
@@ -182,7 +182,7 @@ base change is the inverse image of the zero fibre of `W`, whose delta-dimension
 by `Stacks.Chow.schemeDeltaDimension_zeroFiber_le`. -/
 theorem schemeDeltaDimension_zeroFiber_baseChangedFamily_le [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension B.base.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension B.base.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection f)) :
     schemeDeltaDimension B.baseChange
         ((zeroFiber (pullback.snd f B.g) (baseChangedFamily f B.g W)).subschemeι ≫
@@ -196,7 +196,7 @@ theorem schemeDeltaDimension_zeroFiber_baseChangedFamily_le [IsIntegral W.subsch
 Stacks 02S5 for the base-changed family. -/
 theorem schemeDeltaDimension_infinityFiber_baseChangedFamily_le [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension B.base.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension B.base.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f)) :
     schemeDeltaDimension B.baseChange
         ((infinityFiber (pullback.snd f B.g) (baseChangedFamily f B.g W)).subschemeι ≫

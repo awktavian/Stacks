@@ -119,7 +119,7 @@ private theorem restrictStalk_smul {X Y : Scheme.{u}}
   let e := (asIso (j.stalkMap x)).symm.commRingCatIsoToRingEquiv
   let t : (G.restrict j).presheaf.stalk x ≃+ G.presheaf.stalk (j x) :=
     ((Scheme.Modules.restrictStalkNatIso j x).app G).addCommGroupIsoToAddEquiv
-  show t (r • m) = e r • t m
+  change t (r • m) = e r • t m
   obtain ⟨U₁, hx₁, a, ha⟩ := X.presheaf.exists_germ_eq r
   obtain ⟨U₂, hx₂, b, hb⟩ := (G.restrict j).presheaf.exists_germ_eq m
   let U := U₁ ⊓ U₂
@@ -139,7 +139,7 @@ private theorem restrictStalk_smul {X Y : Scheme.{u}}
       Y.presheaf.germ (j ''ᵁ U) (j x) (by simpa) ((j.appIso U).inv a') := by
     apply e.symm.injective
     simp only [e.symm_apply_apply]
-    show X.presheaf.germ U x hx a' = j.stalkMap x _
+    change X.presheaf.germ U x hx a' = j.stalkMap x _
     rw [j.germ_stalkMap_apply, Scheme.Hom.appIso_inv_app_apply]
     exact (X.presheaf.germ_res_apply _ _ _ _).symm
   have hM : X.presheaf.germ U x hx a' • (G.restrict j).presheaf.germ U x hx b' =
@@ -155,76 +155,76 @@ private theorem isLocalizedModule_tilde_toStalk {R : CommRingCat.{u}} (M : Modul
     IsLocalizedModule p.asIdeal.primeCompl (tilde.toStalk M p).hom := inferInstance
 
 theorem fromSpec_mem {X : Scheme.{u}} (U : X.affineOpens)
-    (y : Spec Γ(X, U.1)) : U.2.fromSpec y ∈ U.1 := by
-  have h : Set.range U.2.fromSpec = (U.1 : Set X) := U.2.range_fromSpec
+    (y : Spec Γ(X, U.val)) : U.property.fromSpec y ∈ U.val := by
+  have h : Set.range U.property.fromSpec = (U.val : Set X) := U.property.range_fromSpec
   exact h.le (Set.mem_range_self y)
 
 theorem fromSpec_stalkMap_germ {X : Scheme.{u}}
-    (U : X.affineOpens) (y : Spec Γ(X, U.1)) (r : Γ(X, U.1)) :
-    U.2.fromSpec.stalkMap y
-        (X.presheaf.germ U.1 (U.2.fromSpec y)
+    (U : X.affineOpens) (y : Spec Γ(X, U.val)) (r : Γ(X, U.val)) :
+    U.property.fromSpec.stalkMap y
+        (X.presheaf.germ U.val (U.property.fromSpec y)
           (fromSpec_mem U y) r) =
-      StructureSheaf.toStalk Γ(X, U.1) y r := by
-  rw [Scheme.Hom.germ_stalkMap_apply, U.2.fromSpec_app_self]
-  show (Spec Γ(X, U.1)).presheaf.germ _ y _
-      ((Spec Γ(X, U.1)).presheaf.map
-        (eqToHom U.2.fromSpec_preimage_self).op
-        ((Scheme.ΓSpecIso Γ(X, U.1)).inv r)) = _
-  exact (TopCat.Presheaf.germ_res_apply (Spec Γ(X, U.1)).presheaf
-    (eqToHom U.2.fromSpec_preimage_self) y _
-    ((Scheme.ΓSpecIso Γ(X, U.1)).inv r)).trans rfl
+      StructureSheaf.toStalk Γ(X, U.val) y r := by
+  rw [Scheme.Hom.germ_stalkMap_apply, U.property.fromSpec_app_self]
+  change (Spec Γ(X, U.val)).presheaf.germ _ y _
+      ((Spec Γ(X, U.val)).presheaf.map
+        (eqToHom U.property.fromSpec_preimage_self).op
+        ((Scheme.ΓSpecIso Γ(X, U.val)).inv r)) = _
+  exact (TopCat.Presheaf.germ_res_apply (Spec Γ(X, U.val)).presheaf
+    (eqToHom U.property.fromSpec_preimage_self) y _
+    ((Scheme.ΓSpecIso Γ(X, U.val)).inv r)).trans rfl
 
 noncomputable def affineModuleGermMap {X : Scheme.{u}} (F : X.Modules)
-    (U : X.affineOpens) (y : Spec Γ(X, U.1)) :
-    let x := U.2.fromSpec y
-    letI : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-      (X.presheaf.germ U.1 x (fromSpec_mem U y)).hom.toAlgebra
+    (U : X.affineOpens) (y : Spec Γ(X, U.val)) :
+    let x := U.property.fromSpec y
+    letI : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+      (X.presheaf.germ U.val x (fromSpec_mem U y)).hom.toAlgebra
     letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
         (R := X.presheaf) F.val x
-    letI : Module Γ(X, U.1) (F.presheaf.stalk x) :=
-      Module.compHom _ (algebraMap Γ(X, U.1) (X.presheaf.stalk x))
-    Γ(F, U.1) →ₗ[Γ(X, U.1)] F.presheaf.stalk x := by
-  let x := U.2.fromSpec y
-  letI : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    (X.presheaf.germ U.1 x (fromSpec_mem U y)).hom.toAlgebra
+    letI : Module Γ(X, U.val) (F.presheaf.stalk x) :=
+      Module.compHom _ (algebraMap Γ(X, U.val) (X.presheaf.stalk x))
+    Γ(F, U.val) →ₗ[Γ(X, U.val)] F.presheaf.stalk x := by
+  let x := U.property.fromSpec y
+  letI : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+    (X.presheaf.germ U.val x (fromSpec_mem U y)).hom.toAlgebra
   letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := X.presheaf) F.val x
-  letI : Module Γ(X, U.1) (F.presheaf.stalk x) :=
-    Module.compHom _ (algebraMap Γ(X, U.1) (X.presheaf.stalk x))
-  letI : IsScalarTower Γ(X, U.1) (X.presheaf.stalk x) (F.presheaf.stalk x) :=
+  letI : Module Γ(X, U.val) (F.presheaf.stalk x) :=
+    Module.compHom _ (algebraMap Γ(X, U.val) (X.presheaf.stalk x))
+  letI : IsScalarTower Γ(X, U.val) (X.presheaf.stalk x) (F.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   exact {
-    toFun := fun s => F.presheaf.germ U.1 x (fromSpec_mem U y) s
+    toFun := fun s => F.presheaf.germ U.val x (fromSpec_mem U y) s
     map_add' := by intro a b; simp
     map_smul' := by
       intro r m
-      change F.presheaf.germ U.1 x (fromSpec_mem U y) (r • m) =
-        algebraMap Γ(X, U.1) (X.presheaf.stalk x) r •
-          F.presheaf.germ U.1 x (fromSpec_mem U y) m
+      change F.presheaf.germ U.val x (fromSpec_mem U y) (r • m) =
+        algebraMap Γ(X, U.val) (X.presheaf.stalk x) r •
+          F.presheaf.germ U.val x (fromSpec_mem U y) m
       convert PresheafOfModules.germ_smul (R := X.presheaf)
-        F.val x U.1 (fromSpec_mem U y) r m using 1 <;> rfl }
+        F.val x U.val (fromSpec_mem U y) r m using 1 <;> rfl }
 
 theorem affineModuleGermMap_isLocalized {X : Scheme.{u}} (F : X.Modules)
-    [F.IsQuasicoherent] (U : X.affineOpens) (y : Spec Γ(X, U.1)) :
-    let x := U.2.fromSpec y
-    letI : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-      (X.presheaf.germ U.1 x (fromSpec_mem U y)).hom.toAlgebra
+    [F.IsQuasicoherent] (U : X.affineOpens) (y : Spec Γ(X, U.val)) :
+    let x := U.property.fromSpec y
+    letI : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+      (X.presheaf.germ U.val x (fromSpec_mem U y)).hom.toAlgebra
     letI : Module (X.presheaf.stalk x) (F.presheaf.stalk x) :=
       PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
         (R := X.presheaf) F.val x
-    letI : Module Γ(X, U.1) (F.presheaf.stalk x) :=
-      Module.compHom _ (algebraMap Γ(X, U.1) (X.presheaf.stalk x))
+    letI : Module Γ(X, U.val) (F.presheaf.stalk x) :=
+      Module.compHom _ (algebraMap Γ(X, U.val) (X.presheaf.stalk x))
     letI : y.asIdeal.IsPrime := y.isPrime
     IsLocalizedModule y.asIdeal.primeCompl (affineModuleGermMap F U y) := by
   let : y.asIdeal.IsPrime := y.isPrime
-  let A := Γ(X, U.1)
-  let j := U.2.fromSpec
+  let A := Γ(X, U.val)
+  let j := U.property.fromSpec
   let x := j y
   let B := X.presheaf.stalk x
   let C := (Spec A).presheaf.stalk y
-  let : IsOpenImmersion j := U.2.isOpenImmersion_fromSpec
+  let : IsOpenImmersion j := U.property.isOpenImmersion_fromSpec
   let G := F.restrict j
   let M := moduleSpecΓFunctor.obj G
   let : Module B (F.presheaf.stalk x) :=
@@ -236,7 +236,7 @@ theorem affineModuleGermMap_isLocalized {X : Scheme.{u}} (F : X.Modules)
   let : Module C ((tilde M).presheaf.stalk y) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
       (R := (Spec A).presheaf) (tilde M).val y
-  let : Algebra A B := (X.presheaf.germ U.1 x (fromSpec_mem U y)).hom.toAlgebra
+  let : Algebra A B := (X.presheaf.germ U.val x (fromSpec_mem U y)).hom.toAlgebra
   let : Algebra A C := StructureSheaf.stalkAlgebra A y
   let : Module A (F.presheaf.stalk x) := Module.compHom _ (algebraMap A B)
   let : IsScalarTower A B (F.presheaf.stalk x) :=
@@ -248,8 +248,8 @@ theorem affineModuleGermMap_isLocalized {X : Scheme.{u}} (F : X.Modules)
   have heRing (r : A) : eRing (algebraMap A C r) = algebraMap A B r := by
     apply eRing.symm.injective
     simp only [RingEquiv.symm_apply_apply]
-    show StructureSheaf.toStalk A y r = j.stalkMap y
-      (X.presheaf.germ U.1 x (fromSpec_mem U y) r)
+    change StructureSheaf.toStalk A y r = j.stalkMap y
+      (X.presheaf.germ U.val x (fromSpec_mem U y) r)
     exact (fromSpec_stalkMap_germ U y r).symm
   let : IsLocalization y.asIdeal.primeCompl C :=
     StructureSheaf.IsLocalization.to_stalk (R := A) y
@@ -267,21 +267,21 @@ theorem affineModuleGermMap_isLocalized {X : Scheme.{u}} (F : X.Modules)
     { eAdd with
       map_smul' := by
         intro r m
-        show t (q (r • m)) = r • t (q m)
+        change t (q (r • m)) = r • t (q m)
         rw [← IsScalarTower.algebraMap_smul C r m, q.map_smul,
           restrictStalk_smul, heRing]
         rfl }
-  let es : M ≃ₗ[A] Γ(F, U.1) := affineSectionsLinearEquiv F U.2
+  let es : M ≃ₗ[A] Γ(F, U.val) := affineSectionsLinearEquiv F U.property
   let g := e.toLinearMap.comp ((tilde.toStalk M y).hom.comp es.symm.toLinearMap)
   have hg : g = affineModuleGermMap F U y := by
     ext s
-    show t (q ((tilde.toStalk M y).hom (es.symm s))) = affineModuleGermMap F U y s
+    change t (q ((tilde.toStalk M y).hom (es.symm s))) = affineModuleGermMap F U y s
     have hq (v : M) :
         q ((tilde.toStalk M y).hom v) =
           G.presheaf.germ ⊤ y (by simp) v := by
       dsimp [q, squareZero_stalkLinearEquiv, tilde.toStalk,
         StructureSheaf.toStalkₗ]
-      show ConcreteCategory.hom
+      change ConcreteCategory.hom
           ((TopCat.Presheaf.stalkFunctor Ab y).map
             ((Scheme.Modules.toPresheaf (Spec A)).map G.fromTildeΓ))
           (TopCat.Presheaf.germ
@@ -305,8 +305,8 @@ theorem affineModuleGermMap_isLocalized {X : Scheme.{u}} (F : X.Modules)
       rfl
     rw [hq]
     dsimp [affineModuleGermMap]
-    let hU : j ''ᵁ (⊤ : (Spec A).Opens) = U.1 := by
-      rw [Scheme.Hom.image_top_eq_opensRange, U.2.opensRange_fromSpec]
+    let hU : j ''ᵁ (⊤ : (Spec A).Opens) = U.val := by
+      rw [Scheme.Hom.image_top_eq_opensRange, U.property.opensRange_fromSpec]
     let v : Γ(G, ⊤) := es.symm s
     have ht : t (G.presheaf.germ ⊤ y (by simp) v) =
         F.presheaf.germ (j ''ᵁ ⊤) (j y) (by simp)
@@ -319,7 +319,7 @@ theorem affineModuleGermMap_isLocalized {X : Scheme.{u}} (F : X.Modules)
       let e₁ := Scheme.Modules.restrictAppIso (f := j) F ⊤
       let e₂ := F.presheaf.mapIso (eqToIso hU).op
       have he : ConcreteCategory.hom (e₁.hom ≫ e₂.symm.hom) v = s := by
-        show es v = s
+        change es v = s
         exact es.apply_symm_apply s
       have hh := congrArg (fun w => ConcreteCategory.hom e₂.hom w) he
       have hcomp : ConcreteCategory.hom e₁.hom v =
@@ -360,13 +360,13 @@ private noncomputable def derivedPlusIsoNat
     Localization.inverts DerivedCategory.Plus.Qh (HomotopyCategory.Plus.quasiIso C) _
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff s).2 hs)
   have hinj : ∀ i, Injective (hp.obj.as.X i) := fun i => inferInstanceAs (Injective (L.X i))
-  have hunit : IsIso (F.rightDerivedFunctorPlusUnit.app hp) := by infer_instance
+  have hunit : IsIso (F.rightDerivedFunctorPlusUnith.app hp) := by infer_instance
   refine (DerivedCategory.Plus.homologyFunctor D (n : ℤ)).mapIso
     ((F.rightDerivedFunctorPlus.mapIso
         ((Functor.singleFunctorPlusIsoCompQh (A := C) 0).app A ≪≫
           @CategoryTheory.asIso _ _ _ _
             (DerivedCategory.Plus.Qh.map ((HomotopyCategory.Plus.quotient C).map sp)) hq)) ≪≫
-      (@CategoryTheory.asIso _ _ _ _ (F.rightDerivedFunctorPlusUnit.app hp) hunit).symm) ≪≫ ?_
+      (@CategoryTheory.asIso _ _ _ _ (F.rightDerivedFunctorPlusUnith.app hp) hunit).symm) ≪≫ ?_
   · exact (DerivedCategory.homologyFunctor D (n : ℤ)).mapIso
       ((DerivedCategory.quotientCompQhIso D).app ((F.mapHomologicalComplex _).obj L)) ≪≫
       ((DerivedCategory.homologyFunctorFactors D (n : ℤ)).app

@@ -264,33 +264,33 @@ abbrev Cone (tr : ∀ {i j : I}, j ≤ i → M i →ₗ[Λ] M j) (i : I) : Type 
   {u : Triple tr // i ≤ u.src}
 
 /-- The image of `ξ_u` in `Mᵢ`, which is the value of `x_u ε_{i,u}`. -/
-def xi {i : I} (u : Cone tr i) : M i := tr u.2 u.1.elt
+def xi {i : I} (u : Cone tr i) : M i := tr u.property u.val.elt
 
 /-- The inclusion of the triples contributing to the stage `i` into those contributing to a
 smaller stage `j`; it is along this inclusion that `ε_{i,u} ↦ ε_{j,u}`. -/
-def coneIncl {i j : I} (hji : j ≤ i) (u : Cone tr i) : Cone tr j := ⟨u.1, hji.trans u.2⟩
+def coneIncl {i j : I} (hji : j ≤ i) (u : Cone tr i) : Cone tr j := ⟨u.val, hji.trans u.property⟩
 
 /-- The inclusion `coneIncl` of triples is injective. -/
 theorem coneIncl_injective {i j : I} (hji : j ≤ i) :
     Function.Injective (coneIncl (tr := tr) hji) := fun _ _ huu' =>
-  Subtype.ext (congrArg (fun v : Cone tr j => v.1) huu')
+  Subtype.ext (congrArg (fun v : Cone tr j => v.val) huu')
 
 /-- The transition maps of the system send `ξ_u` at the stage `i` to `ξ_u` at the stage `j`. -/
 theorem tr_xi (h : IsSystem aug unit J tr) {i j : I} (hji : j ≤ i) (u : Cone tr i) :
-    tr hji (xi u) = xi (coneIncl hji u) := h.tr_tr u.2 hji u.1.elt
+    tr hji (xi u) = xi (coneIncl hji u) := h.tr_tr u.property hji u.val.elt
 
 /-- Once the transition map has passed the index `t(u)`, the element `ξ_u` has become zero. -/
 theorem tr_xi_eq_zero (h : IsSystem aug unit J tr) {i j : I} (hji : j ≤ i) (u : Cone tr i)
-    (hj : j ≤ u.1.tgt) : tr hji (xi u) = 0 :=
-  calc tr hji (xi u) = tr (hji.trans u.2) u.1.elt := h.tr_tr u.2 hji u.1.elt
-    _ = tr (hj.trans u.1.lt.le) u.1.elt := rfl
-    _ = tr hj (tr u.1.lt.le u.1.elt) := (h.tr_tr u.1.lt.le hj u.1.elt).symm
-    _ = 0 := by rw [u.1.mem, map_zero]
+    (hj : j ≤ u.val.tgt) : tr hji (xi u) = 0 :=
+  calc tr hji (xi u) = tr (hji.trans u.property) u.val.elt := h.tr_tr u.property hji u.val.elt
+    _ = tr (hj.trans u.val.lt.le) u.val.elt := rfl
+    _ = tr hj (tr u.val.lt.le u.val.elt) := (h.tr_tr u.val.lt.le hj u.val.elt).symm
+    _ = 0 := by rw [u.val.mem, map_zero]
 
 /-- The augmentation ideal annihilates `ξ_u`. -/
 theorem smul_xi_eq_zero (h : IsSystem aug unit J tr) {i : I} (u : Cone tr i) {a : Λ}
     (ha : aug a = 0) : a • xi u = 0 := by
-  rw [xi, ← map_smul, h.aug_ann u.1.lt ha u.1.elt u.1.mem, map_zero]
+  rw [xi, ← map_smul, h.aug_ann u.val.lt ha u.val.elt u.val.mem, map_zero]
 
 /-! ### The pairing `x_u ε_{i,u} = ξ_u` -/
 
@@ -298,7 +298,7 @@ theorem smul_xi_eq_zero (h : IsSystem aug unit J tr) {i : I} (u : Cone tr i) {a 
 `ε_{i,u}` is the image `ξ_u` of the third component of `u` in `Mᵢ`, extended bilinearly. -/
 def pairFun (unit : K →+* Λ) {i : I} (c : AugSpan aug (Triple tr))
     (e : AugSpan aug (Cone tr i)) : M i :=
-  (AugSpan.toFinsupp e).sum fun u d => unit (AugSpan.toFinsupp c u.1 * d) • xi u
+  (AugSpan.toFinsupp e).sum fun u d => unit (AugSpan.toFinsupp c u.val * d) • xi u
 
 /-- The pairing is additive in its first argument. -/
 theorem pairFun_add_left {i : I} (c c' : AugSpan aug (Triple tr))
@@ -372,7 +372,7 @@ def pair (h : IsSystem aug unit J tr) (i : I) :
 /-- The value of the pairing on the two vectors attached to one triple is `ξ_u`: this is the
 identity `x_u ε_{i,u} = ξ_u` of Stacks 0CBE. -/
 theorem pair_single_single (h : IsSystem aug unit J tr) {i : I} (u : Cone tr i) :
-    pair h i (AugSpan.single aug u.1) (AugSpan.single aug u) = xi u := by
+    pair h i (AugSpan.single aug u.val) (AugSpan.single aug u) = xi u := by
   rw [pair_apply, pairFun, AugSpan.toFinsupp_single, Finsupp.sum_single_index
     (by simp), AugSpan.toFinsupp_single,
     Finsupp.single_eq_same, mul_one, map_one, one_smul]
@@ -385,9 +385,9 @@ theorem tr_pairFun_eq_zero (h : IsSystem aug unit J tr) {i j : I} (hji : j ≤ i
     tr hji (pairFun unit c e) = 0 := by
   rw [pairFun, Finsupp.sum, map_sum]
   refine Finset.sum_eq_zero fun u _ => ?_
-  rcases eq_or_ne (AugSpan.toFinsupp c u.1) 0 with hu | hu
+  rcases eq_or_ne (AugSpan.toFinsupp c u.val) 0 with hu | hu
   · rw [hu, zero_mul, map_zero, zero_smul, map_zero]
-  · rw [map_smul, tr_xi_eq_zero h hji u (hc u.1 hu), smul_zero]
+  · rw [map_smul, tr_xi_eq_zero h hji u (hc u.val hu), smul_zero]
 
 /-- The pairing is compatible with the transition maps of the system and the inclusion
 `ε_{i,u} ↦ ε_{j,u}` of the new vectors; this is what makes the transition maps of the extended

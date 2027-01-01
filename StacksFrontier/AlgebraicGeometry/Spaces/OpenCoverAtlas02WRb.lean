@@ -3,6 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.OpenCoverAtlas02WR
 public import StacksFrontier.AlgebraicGeometry.Spaces.SiteGluingBySize
 public import StacksFrontier.AlgebraicGeometry.Spaces.ZariskiGluingInSite
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Gluing algebraic spaces along an open covering, with no bound on the index type
@@ -118,14 +119,14 @@ theorem sheafify_iSup_range_subfamily
       (fun j => (hc (ii j)).property_snd a) hJ
   rw [eq_top_iff]
   intro T t _
-  show (⨆ j, Subfunctor.range (c (ii j))).sieveOfSection t ∈
+  change (⨆ j, Subfunctor.range (c (ii j))).sieveOfSection t ∈
     BigFppfOver.topology B S hS (unop T)
   refine (BigFppfOver.topology B S hS).transitive (Presheaf.imageSieve_mem _ a t) _ ?_
   rintro Z f ⟨s, hs⟩
   refine (BigFppfOver.topology B S hS).superset_covering ?_
     ((BigFppfOver.topology B S hS).pullback_stable s hVcov)
   rintro Y₀ e ⟨W₀, h, _, ⟨j⟩, hfac⟩
-  show G.map (e ≫ f).op t ∈ (⨆ j, Subfunctor.range (c (ii j))).obj (op Y₀)
+  change G.map (e ≫ f).op t ∈ (⨆ j, Subfunctor.range (c (ii j))).obj (op Y₀)
   rw [Subfunctor.iSup_obj]
   refine Set.mem_iUnion.2 ⟨j, yonedaEquiv (yoneda.map h ≫ (hc (ii j)).rep.fst a), ?_⟩
   have key : yonedaEquiv (yoneda.map h ≫ (hc (ii j)).rep.fst a ≫ c (ii j)) =
@@ -167,9 +168,9 @@ theorem exists_subfamily_le_size
       ((BigFppfOver.toScheme B S hS).map ((hc i).rep.snd a)) := (hc i).property_snd a
     exact h.base_open.isOpen_range
   refine ⟨{W : ((BigFppfOver.toScheme B S hS).obj V).affineOpens //
-      ∃ i, (W.1 : Set ((BigFppfOver.toScheme B S hS).obj V)) ⊆
+      ∃ i, (W.val : Set ((BigFppfOver.toScheme B S hS).obj V)) ⊆
         Set.range ((BigFppfOver.toScheme B S hS).map ((hc i).rep.snd a)).base},
-    fun j => j.2.choose,
+    fun j => j.property.choose,
     (Cardinal.mk_subtype_le _).trans
       (Scheme.mk_affineOpens_le_size ((BigFppfOver.toScheme B S hS).obj V)), fun y => ?_⟩
   obtain ⟨i, hi⟩ := hI y
@@ -178,8 +179,9 @@ theorem exists_subfamily_le_size
       hi (hropen i)
   exact ⟨⟨⟨W, hW⟩, i, hVle⟩, (⟨⟨W, hW⟩, i, hVle⟩ :
     {W : ((BigFppfOver.toScheme B S hS).obj V).affineOpens //
-      ∃ i, (W.1 : Set ((BigFppfOver.toScheme B S hS).obj V)) ⊆
-        Set.range ((BigFppfOver.toScheme B S hS).map ((hc i).rep.snd a)).base}).2.choose_spec hyV⟩
+      ∃ i, (W.val : Set ((BigFppfOver.toScheme B S hS).obj V)) ⊆
+        Set.range ((BigFppfOver.toScheme B S hS).map
+            ((hc i).rep.snd a)).base}).property.choose_spec hyV⟩
 
 /-! ### Local surjectivity of an atlas -/
 

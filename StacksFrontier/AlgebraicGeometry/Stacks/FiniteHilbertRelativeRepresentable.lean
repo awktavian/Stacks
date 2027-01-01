@@ -174,14 +174,14 @@ theorem exists_equivalenceOver_of_obj
                 (d := d)).p ξ.universalFamily f.toFunctor)
             (presheafOfCategories (A ⋙ typeToCat)).p))
     (ξ : FiniteHilbert.Object B S hS 𝒳 𝒴 F d) (U : BigFppfOver B S hS) (hξU : ξ.U = U)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
       (finiteHilbertCategory (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
         (d := d)).obj)
     (hy : y ⋙ (finiteHilbertCategory (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
       (d := d)).p = Over.map U.hom)
     (hpt : y.obj (Over.mk (𝟙 U.left)) = ξ) :
-    ∃ A : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      P U.left.1 U.left.2 A ∧
+    ∃ A : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      P U.left.obj U.left.property A ∧
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒵.p
             (finiteHilbertCategory (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
@@ -287,7 +287,8 @@ theorem FiniteHilbert.Object.exists_isAlgebraicSpace_sectionSpace
       ((OverShriek.relocalizePresheafFunctor ξ.q.left).obj W)
       (OverShriek.relocalizeToYoneda ξ.q.left W),
     Space.isAlgebraicSpace_sectionSpace_of_isFiniteLocallyFree (Over.mk ξ.q.left)
-      (isAlgebraicSpace_viewOver B ξ.Z.left.1 ξ.U.left.1 ξ.Z.left.2 ξ.U.left.2 ξ.q.left W hW) _,
+      (isAlgebraicSpace_viewOver B ξ.Z.left.obj ξ.U.left.obj ξ.Z.left.property ξ.U.left.property
+          ξ.q.left W hW) _,
     ξ.nonempty_equivalenceOver_sectionSpace W (OverShriek.relocalizeToYoneda ξ.q.left W)
       (fun _ _ => rfl) γ hfibre⟩
 

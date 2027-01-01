@@ -96,6 +96,9 @@ conclusions of Stacks 0CWC are assembled.
 * [Stacks Project, Tag 09TP](https://stacks.math.columbia.edu/tag/09TP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -178,37 +181,37 @@ variable {B S hS}
 /-- A section of `Y` over an object `U` of the big fppf category over `S`, read as a test scheme
 of the situation: the costructured arrow out of `U` that the section names by Yoneda. -/
 def zeroTest (D : ModuleMapSituation.{u, u} B S hS) (U : BigFppfOver B S hS)
-    (x : D.Y.1.obj (Opposite.op U)) : D.SchemesOver :=
+    (x : D.Y.obj.obj (Opposite.op U)) : D.SchemesOver :=
   CostructuredArrow.mk (ObjectProperty.homMk (yonedaEquiv.symm x))
 
 @[simp]
 theorem zeroTest_left (D : ModuleMapSituation.{u, u} B S hS) (U : BigFppfOver B S hS)
-    (x : D.Y.1.obj (Opposite.op U)) : (D.zeroTest U x).left = U :=
+    (x : D.Y.obj.obj (Opposite.op U)) : (D.zeroTest U x).left = U :=
   rfl
 
 @[simp]
 theorem zeroTest_hom_hom (D : ModuleMapSituation.{u, u} B S hS) (U : BigFppfOver B S hS)
-    (x : D.Y.1.obj (Opposite.op U)) : (D.zeroTest U x).hom.hom = yonedaEquiv.symm x :=
+    (x : D.Y.obj.obj (Opposite.op U)) : (D.zeroTest U x).hom.hom = yonedaEquiv.symm x :=
   rfl
 
 /-- **`F_zero` as a subfunctor of the base.**  Its sections over an object `U` of the big fppf
 category over `S` are the sections `x` of `Y` over `U` such that the base change of `u` along
 `X ×_Y U ⟶ X`, the base change at the test scheme `x` names, is zero. -/
 @[stacks 083F "the variant F_zero, read as a subfunctor of the base"]
-def zeroSubfunctor (D : ModuleMapSituation.{u, u} B S hS) : Subfunctor D.Y.1 where
+def zeroSubfunctor (D : ModuleMapSituation.{u, u} B S hS) : Subfunctor D.Y.obj where
   obj U := {x | D.IsZeroAt (modulePullbackSystem B S hS) (D.zeroTest U.unop x)}
   map := by
     intro U V i x hx
     refine D.isZeroAt_of_hom (modulePullbackSystem B S hS)
-      (show D.zeroTest V.unop (D.Y.1.map i x) ⟶ D.zeroTest U.unop x from
+      (show D.zeroTest V.unop (D.Y.obj.map i x) ⟶ D.zeroTest U.unop x from
         CostructuredArrow.homMk i.unop ?_) hx
     apply ObjectProperty.hom_ext
-    change yoneda.map i.unop ≫ yonedaEquiv.symm x = yonedaEquiv.symm (D.Y.1.map i x)
+    change yoneda.map i.unop ≫ yonedaEquiv.symm x = yonedaEquiv.symm (D.Y.obj.map i x)
     apply yonedaEquiv.injective
     simpa using (yonedaEquiv_naturality (yonedaEquiv.symm x) i.unop).symm
 
 theorem mem_zeroSubfunctor_iff (D : ModuleMapSituation.{u, u} B S hS)
-    (U : BigFppfOver B S hS) (x : D.Y.1.obj (Opposite.op U)) :
+    (U : BigFppfOver B S hS) (x : D.Y.obj.obj (Opposite.op U)) :
     x ∈ D.zeroSubfunctor.obj (Opposite.op U) ↔
       D.IsZeroAt (modulePullbackSystem B S hS) (D.zeroTest U x) :=
   Iff.rfl
@@ -233,7 +236,7 @@ theorem isZeroAt_iff_exists_factor_zeroSubfunctor (D : ModuleMapSituation.{u, u}
 
 /-- **A subfunctor of `Y` that represents `F_zero` is the vanishing subfunctor.** -/
 theorem zeroSubfunctor_eq_of_forall_isZeroAt_iff (D : ModuleMapSituation.{u, u} B S hS)
-    (Z : Subfunctor D.Y.1)
+    (Z : Subfunctor D.Y.obj)
     (h : ∀ T : D.SchemesOver, D.IsZeroAt (modulePullbackSystem B S hS) T ↔
       ∃ k : yoneda.obj T.left ⟶ Z.toFunctor, k ≫ Z.ι = T.hom.hom) :
     D.zeroSubfunctor = Z := by
@@ -253,8 +256,8 @@ algebraic spaces over `S` whose image contains the support of `𝒢`.  Then the 
 `g^*u` over the base is the vanishing locus of `u`. -/
 theorem zeroSubfunctor_pullbackSituation_eq (hgflat : IsFlat B S hS g.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.zeroSubfunctor = (D.pullbackSituation g hF hG).zeroSubfunctor := by
   ext U x
   exact D.isZeroAt_pullbackSituation_iff_of_target g hF hG hgflat hGft hGsupp
@@ -301,9 +304,9 @@ theorem zeroSubfunctor_pullbackSituation_eq_of_relativeWeaklyAssociatedPoints_su
     (h0CVL : WeaklyAssociatedSubsetRelativeInput B S hS)
     (hgflat : IsFlat B S hS g.hom) (hf : IsLocallyOfFiniteType B S hS D.f.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hGass : relativeWeaklyAssociatedPoints B S hS D.f D.G ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.zeroSubfunctor = (D.pullbackSituation g hF hG).zeroSubfunctor := by
   have := D.quasicoherent_G
   have : SheafOfModules.IsFiniteType D.G :=
@@ -320,9 +323,9 @@ theorem mono_unit_pullbackBaseChangeMap_of_qcqs
     (hgflat : IsFlat B S hS g.hom) (hgqc : IsQuasiCompact B S hS g.hom)
     (hgqs : IsQuasiSeparated B S hS g.hom) (hf : IsLocallyOfFiniteType B S hS D.f.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hGass : relativeWeaklyAssociatedPoints B S hS D.f D.G ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     ∀ T : D.SchemesOver,
       Mono ((modulePullbackAdjunction B S hS (D.pullbackBaseChangeMap g hF hG T)).unit.app
         ((modulePullback B S hS (D.baseChangeProjection T)).obj D.G)) := by
@@ -344,9 +347,9 @@ theorem zeroSubfunctor_pullbackSituation_eq_of_relativeWeaklyAssociatedPoints_su
     (hgflat : IsFlat B S hS g.hom) (hgqc : IsQuasiCompact B S hS g.hom)
     (hgqs : IsQuasiSeparated B S hS g.hom) (hf : IsLocallyOfFiniteType B S hS D.f.hom)
     (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGflat : IsFlatOver B S hS D.X.2 D.f.hom D.G)
+    (hGflat : IsFlatOver B S hS D.X.property D.f.hom D.G)
     (hGass : relativeWeaklyAssociatedPoints B S hS D.f D.G ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     D.zeroSubfunctor = (D.pullbackSituation g hF hG).zeroSubfunctor :=
   D.zeroSubfunctor_pullbackSituation_eq_of_mono_unit g hF hG
     (D.mono_unit_pullbackBaseChangeMap_of_qcqs g hF hG h0CVL hgflat hgqc hgqs hf hGft hGflat
@@ -361,12 +364,12 @@ module `𝒢` of the map, at a point `y` of the base.  Purity of `𝒢` relative
 (2) of Stacks 0CWC, is `AlgebraicGeometry.Space.IsPureRelative` of this situation. -/
 def targetPrePureSituation (D : ModuleMapSituation.{u, u} B S hS)
     (hft : IsFiniteType B S hS D.f.hom) (hdec : IsDecent B S hS D.f.hom)
-    (hGft : SheafOfModules.IsFiniteTypeOnSite D.G) (y : points B S hS D.Y.1) :
+    (hGft : SheafOfModules.IsFiniteTypeOnSite D.G) (y : points B S hS D.Y.obj) :
     PrePureSituation.{u, u} B S hS where
-  X := D.X.1
-  Y := D.Y.1
-  hX := D.X.2
-  hY := D.Y.2
+  X := D.X.obj
+  Y := D.Y.obj
+  hX := D.X.property
+  hY := D.Y.property
   f := D.f.hom
   finiteType := hft
   decent := hdec
@@ -382,10 +385,10 @@ def HasFlatChartWithClosedZeroLocus (D : ModuleMapSituation.{u, u} B S hS) : Pro
   ∃ (X' : AlgebraicSpaces B S hS) (g : X' ⟶ D.X)
     (hF : ((modulePullback B S hS g).obj D.F).IsQuasicoherentOnSite)
     (hG : ((modulePullback B S hS g).obj D.G).IsQuasicoherentOnSite)
-    (Z : Subfunctor D.Y.1),
+    (Z : Subfunctor D.Y.obj),
     IsFlat B S hS g.hom ∧
-      supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-        Set.range (pointsMap B S hS X'.1 g.hom) ∧
+      supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+        Set.range (pointsMap B S hS X'.obj g.hom) ∧
       IsClosedSubspace B S hS Z ∧
       ∀ T : D.SchemesOver,
         (D.pullbackSituation g hF hG).IsZeroAt (modulePullbackSystem B S hS) T ↔
@@ -401,8 +404,8 @@ theorem isClosedSubspace_pullbackSituation_zeroSubfunctor_iff
     (hF : ((modulePullback B S hS g).obj D.F).IsQuasicoherentOnSite)
     (hG : ((modulePullback B S hS g).obj D.G).IsQuasicoherentOnSite)
     (hgflat : IsFlat B S hS g.hom) (hGft : SheafOfModules.IsFiniteTypeOnSite D.G)
-    (hGsupp : supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-      Set.range (pointsMap B S hS X'.1 g.hom)) :
+    (hGsupp : supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+      Set.range (pointsMap B S hS X'.obj g.hom)) :
     IsClosedSubspace B S hS (D.pullbackSituation g hF hG).zeroSubfunctor ↔
       IsClosedSubspace B S hS D.zeroSubfunctor := by
   rw [D.zeroSubfunctor_pullbackSituation_eq g hF hG hgflat hGft hGsupp]
@@ -417,8 +420,8 @@ theorem hasFlatChartWithClosedZeroLocus_iff (D : ModuleMapSituation.{u, u} B S h
         ((modulePullback B S hS g).obj D.F).IsQuasicoherentOnSite ∧
         ((modulePullback B S hS g).obj D.G).IsQuasicoherentOnSite ∧
         IsFlat B S hS g.hom ∧
-        supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.G) ⊆
-          Set.range (pointsMap B S hS X'.1 g.hom)) ∧
+        supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.G) ⊆
+          Set.range (pointsMap B S hS X'.obj g.hom)) ∧
       IsClosedSubspace B S hS D.zeroSubfunctor := by
   constructor
   · rintro ⟨X', g, hF, hG, Z, hgflat, hGsupp, hclosed, hrep⟩
@@ -452,11 +455,11 @@ affine étale neighbourhood `V ⟶ Y` of `y` and, over the base change to `V`, a
 on points contains the relative weak assassin `Ass_{X_V/V}(𝒢_V)` and along which the sections
 of `g^*𝒢_V` are projective over the functions on `V`. -/
 def HasAffineFlatChartEtaleLocallyOnBase (D : ModuleMapSituation.{u, u} B S hS) : Prop :=
-  ∀ y : points B S hS D.Y.1,
+  ∀ y : points B S hS D.Y.obj,
     ∃ (V : BigFppfOver B S hS) (b : schemeSpace V ⟶ D.Y),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
       IsEtale B S hS b.hom ∧
-      y ∈ Set.range (pointsMap B S hS (schemeSpace V).1 b.hom) ∧
+      y ∈ Set.range (pointsMap B S hS (schemeSpace V).obj b.hom) ∧
       ∃ (W : BigFppfOver B S hS) (g : schemeSpace W ⟶ (D.baseChangeTarget b).X)
         (_ : ((modulePullback B S hS g).obj (D.baseChangeTarget b).F).IsQuasicoherentOnSite)
         (_ : ((modulePullback B S hS g).obj (D.baseChangeTarget b).G).IsQuasicoherentOnSite)
@@ -466,7 +469,7 @@ def HasAffineFlatChartEtaleLocallyOnBase (D : ModuleMapSituation.{u, u} B S hS) 
           g ≫ (D.baseChangeTarget b).f = schemeSpaceMap α ∧
           relativeWeaklyAssociatedPoints B S hS (D.baseChangeTarget b).f
               (D.baseChangeTarget b).G ⊆
-            Set.range (pointsMap B S hS (schemeSpace W).1 g.hom) ∧
+            Set.range (pointsMap B S hS (schemeSpace W).obj g.hom) ∧
           (D.baseChangeTarget b).ChartSectionsProjective V W g α
 
 /-- **The dévissage of Stacks 0CWC.**  Every situation of Stacks 083F satisfying the hypotheses
@@ -478,10 +481,10 @@ def DevissageInput (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : 
   ∀ (D : ModuleMapSituation.{u, u} B S hS),
     IsFinitePresentation B S hS D.f.hom →
     SheafOfModules.IsFinitePresentationOnSite D.G →
-    _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.G →
+    _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.G →
     ∀ (hft : IsFiniteType B S hS D.f.hom) (hdec : IsDecent B S hS D.f.hom)
       (hGft : SheafOfModules.IsFiniteTypeOnSite D.G),
-      (∀ y : points B S hS D.Y.1,
+      (∀ y : points B S hS D.Y.obj,
         IsPureRelative (D.targetPrePureSituation hft hdec hGft y)) →
       D.HasAffineFlatChartEtaleLocallyOnBase
 
@@ -500,7 +503,7 @@ def AffineChartZeroLocusClosed (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Co
       (α : W ⟶ V),
       IsFlat B S hS g.hom →
       SheafOfModules.IsFiniteTypeOnSite D.G →
-      _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.2 D.f.hom D.G →
+      _root_.AlgebraicGeometry.Space.IsFlatOver B S hS D.X.property D.f.hom D.G →
       g ≫ D.f ≫ eqToHom hDY = schemeSpaceMap α →
       D.ChartSectionsProjective V W g α →
       IsClosedSubspace B S hS (D.pullbackSituation g hF hG).zeroSubfunctor
@@ -512,10 +515,10 @@ subfunctor of `Y` is a closed subspace. -/
 def ZeroLocusClosedEtaleLocalOnBase (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) : Prop :=
   ∀ (D : ModuleMapSituation.{u, u} B S hS),
-    (∀ y : points B S hS D.Y.1,
+    (∀ y : points B S hS D.Y.obj,
       ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ D.Y),
         IsEtale B S hS b.hom ∧
-        y ∈ Set.range (pointsMap B S hS Y'.1 b.hom) ∧
+        y ∈ Set.range (pointsMap B S hS Y'.obj b.hom) ∧
         IsClosedSubspace B S hS (D.baseChangeTarget b).zeroSubfunctor) →
     IsClosedSubspace B S hS D.zeroSubfunctor
 

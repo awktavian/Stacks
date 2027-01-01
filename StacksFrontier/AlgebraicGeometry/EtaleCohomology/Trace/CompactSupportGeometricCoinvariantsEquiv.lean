@@ -41,7 +41,7 @@ theorem bijective_linearMap_comp_comp {R : Type*} [Ring R] {A B C E : Type*} [Ad
 
 section Theta
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -52,7 +52,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 /-- **`θ_ρ` is bijective.** -/
 theorem bijective_compactSupportGeometricCoinvariantsMap
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     Function.Bijective (compactSupportGeometricCoinvariantsMap B X f kbar Λ y j hn hζ ρ) := by
@@ -81,7 +81,7 @@ theorem bijective_compactSupportGeometricCoinvariantsMap
 unity `ζ` (`n = #Λ`). -/
 def compactSupportGeometricCoinvariantsEquiv
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -98,7 +98,7 @@ def compactSupportGeometricCoinvariantsEquiv
 @[simp]
 theorem compactSupportGeometricCoinvariantsEquiv_apply
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (x : letI := connectedSpace_of_isCurve B X f
@@ -114,7 +114,7 @@ omit hζ in
 choice-free `AlgebraicGeometry.compactSupportGeometricTwistMap`. -/
 def compactSupportGeometricTwistEquiv
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -135,7 +135,7 @@ omit hζ in
 `compactSupportGeometricTwistMap`. -/
 theorem compactSupportGeometricTwistEquiv_toLinearMap
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     (compactSupportGeometricTwistEquiv B X f kbar Λ y j hn ρ).toLinearMap =
@@ -145,7 +145,7 @@ theorem compactSupportGeometricTwistEquiv_toLinearMap
 `ζ` its value is `θ_ρ(x)` for `ζ`. -/
 theorem compactSupportGeometricTwistEquiv_apply_ofMul
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)))
     (x : letI := connectedSpace_of_isCurve B X f

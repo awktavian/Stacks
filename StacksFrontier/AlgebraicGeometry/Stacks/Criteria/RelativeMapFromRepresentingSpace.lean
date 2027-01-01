@@ -67,8 +67,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {𝒳 : BasedCategory.{v₁, w₁} (BigFppfOver B S hS)}
   {𝒴 : BasedCategory.{v₂, w₂} (BigFppfOver B S hS)}
   {F : 𝒳 ⥤ᵇ 𝒴} {U : BigFppfOver B S hS}
-  {y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj}
-  {Xy : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
+  {y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj}
+  {Xy : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
   {e : StacksRepresentableCFG.EquivalenceOver
     (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y F.toFunctor)
     (presheafOfCategories (Xy ⋙ typeToCat)).p}
@@ -83,7 +83,8 @@ section.
 The section is named by *some* object of the 2-fibre product lying over `Z`
 (`CategoryTheory.PresheafOfCategories.exists_sectionOfObj`), and such an object is precisely a
 pair `(x, α)`. -/
-theorem exists_relativeSection_eq (Z : BigFppfOver B U.left.1 U.left.2) (s : Xy.obj (op Z)) :
+theorem exists_relativeSection_eq (Z : BigFppfOver B U.left.obj U.left.property) (s : Xy.obj
+    (op Z)) :
     ∃ (x : 𝒳.obj) (hx : 𝒳.p.obj x = (Over.map U.hom).obj Z)
       (α : y.obj Z ≅ F.toFunctor.obj x)
       (hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom),
@@ -107,10 +108,10 @@ No tag attribute is placed here: Stacks 06CK is the numbered display of the two 
 objects are `AlgebraicGeometry.Stack.relativeObj` and `AlgebraicGeometry.Stack.relativeMap` and
 already carry it; that the second diagram's assignment is surjective is not part of the
 display. -/
-theorem exists_relativeMap_eq (hXy : IsAlgebraicSpace B U.left.1 U.left.2 Xy)
-    (Z : BigFppfOver B U.left.1 U.left.2)
-    (g : (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B U.left.1 U.left.2 Z⟩ :
-        AlgebraicSpaces B U.left.1 U.left.2) ⟶ ⟨Xy, hXy⟩) :
+theorem exists_relativeMap_eq (hXy : IsAlgebraicSpace B U.left.obj U.left.property Xy)
+    (Z : BigFppfOver B U.left.obj U.left.property)
+    (g : (⟨yoneda.obj Z, isAlgebraicSpace_yoneda B U.left.obj U.left.property Z⟩ :
+        AlgebraicSpaces B U.left.obj U.left.property) ⟶ ⟨Xy, hXy⟩) :
     ∃ (x : 𝒳.obj) (hx : 𝒳.p.obj x = (Over.map U.hom).obj Z)
       (α : y.obj Z ≅ F.toFunctor.obj x)
       (hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom),
@@ -130,7 +131,8 @@ This is the converse of `AlgebraicGeometry.Stack.relativeSection_eq_of_vertical`
 The two objects of the 2-fibre product lie in one fibre and name the same section, so they are
 isomorphic in that fibre (`CategoryTheory.PresheafOfCategories.fiberIsoOfSectionOfObj_eq`); the
 first component of the isomorphism is the identity of `Z` and the second is `a`. -/
-theorem exists_hom_of_relativeSection_eq {Z : BigFppfOver B U.left.1 U.left.2} {x x' : 𝒳.obj}
+theorem exists_hom_of_relativeSection_eq {Z : BigFppfOver B U.left.obj U.left.property}
+    {x x' : 𝒳.obj}
     {hx : 𝒳.p.obj x = (Over.map U.hom).obj Z} {hx' : 𝒳.p.obj x' = (Over.map U.hom).obj Z}
     {α : y.obj Z ≅ F.toFunctor.obj x} {α' : y.obj Z ≅ F.toFunctor.obj x'}
     {hα : 𝒴.p.IsHomLift (𝟙 ((Over.map U.hom).obj Z)) α.hom}
@@ -143,7 +145,7 @@ theorem exists_hom_of_relativeSection_eq {Z : BigFppfOver B U.left.1 U.left.2} {
   obtain ⟨φ, hφ⟩ :
       ∃ φ : relativeObj F y Z x hx α hα ⟶ relativeObj F y Z x' hx' α' hα',
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y F.toFunctor).IsHomLift (𝟙 Z) φ :=
-    ⟨Functor.Fiber.fiberInclusion.map i.hom, i.hom.2⟩
+    ⟨Functor.Fiber.fiberInclusion.map i.hom, i.hom.property⟩
   have := hφ
   have hφa : φ.a = 𝟙 Z := by
     have h : φ.a = eqToHom (rfl : Z = Z) ≫ 𝟙 Z ≫ eqToHom (rfl : Z = Z) :=

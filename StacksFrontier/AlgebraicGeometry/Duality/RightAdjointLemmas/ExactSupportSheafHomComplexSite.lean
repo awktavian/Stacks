@@ -31,6 +31,15 @@ Let `i : Z ⟶ X` be a closed quotient morphism of ringed spaces, so that pushfo
 open AlgebraicGeometry CategoryTheory Opposite
 open RingedSpaceModuleAdjunction
 
+attribute [local instance]
+  ClosedQuotientMorphismOfRingedSpaces.additive_siteModulePushforward
+attribute [local instance]
+  ClosedQuotientMorphismOfRingedSpaces.additive_siteSheafHomExactSupport
+attribute [local instance]
+  ClosedQuotientMorphismOfRingedSpaces.preservesFiniteColimits_siteModulePushforward
+attribute [local instance]
+  ClosedQuotientMorphismOfRingedSpaces.preservesFiniteLimits_siteModulePushforward
+
 attribute [local instance] HasDerivedCategory.standard
 
 universe u

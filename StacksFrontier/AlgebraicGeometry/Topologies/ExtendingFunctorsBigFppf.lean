@@ -145,33 +145,33 @@ include hS in
 /-- An affine scheme of finite presentation over an affine open of a scheme contained in `B` is
 contained in `B`. -/
 theorem contains_of_finitePresentation {U : S.affineOpens} {V : Scheme.{u}}
-    (g : V ⟶ U.1.toScheme) [IsAffine V] (hg : FinitePresentation g) : B.Contains V := by
-  have hU : IsAffine U.1.toScheme := U.2
+    (g : V ⟶ U.val.toScheme) [IsAffine V] (hg : FinitePresentation g) : B.Contains V := by
+  have hU : IsAffine U.val.toScheme := U.property
   have : LocallyOfFinitePresentation g := hg.1
   have hft : LocallyOfFiniteType g := inferInstance
   have hrft : (g.appTop).hom.FiniteType :=
     (HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFiniteType)).mp hft
-  let : Algebra Γ(U.1.toScheme, ⊤) Γ(V, ⊤) := (g.appTop).hom.toAlgebra
-  have : Algebra.FiniteType Γ(U.1.toScheme, ⊤) Γ(V, ⊤) := hrft
-  have hR : (Spec (CommRingCat.of Γ(U.1.toScheme, ⊤))).size < B.cutoff :=
-    calc (Spec (CommRingCat.of Γ(U.1.toScheme, ⊤))).size = U.1.toScheme.size :=
-          Scheme.size_congr U.1.toScheme.isoSpec.symm
-      _ ≤ S.size := Scheme.size_coe_opens_le S U.1
+  let : Algebra Γ(U.val.toScheme, ⊤) Γ(V, ⊤) := (g.appTop).hom.toAlgebra
+  have : Algebra.FiniteType Γ(U.val.toScheme, ⊤) Γ(V, ⊤) := hrft
+  have hR : (Spec (CommRingCat.of Γ(U.val.toScheme, ⊤))).size < B.cutoff :=
+    calc (Spec (CommRingCat.of Γ(U.val.toScheme, ⊤))).size = U.val.toScheme.size :=
+          Scheme.size_congr U.val.toScheme.isoSpec.symm
+      _ ≤ S.size := Scheme.size_coe_opens_le S U.val
       _ < B.cutoff := hS
   have hV := Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
-    Γ(U.1.toScheme, ⊤) Γ(V, ⊤) hR
+    Γ(U.val.toScheme, ⊤) Γ(V, ⊤) hR
   exact (Scheme.size_congr V.isoSpec).trans_lt hV
 
 /-- **Condition (1) of Stacks 0EUW for the objects contained in `B`.** -/
 theorem hasAffineOpens_isContainedOver : HasAffineOpens (IsContainedOver B (S := S)) :=
-  fun X hX V => ⟨overOpen X V.1, (Scheme.size_coe_opens_le X.left V.1).trans_lt hX,
+  fun X hX V => ⟨overOpen X V.val, (Scheme.size_coe_opens_le X.left V.val).trans_lt hX,
     ⟨Iso.refl _⟩⟩
 
 include hS in
 /-- **Condition (2) of Stacks 0EUW for the objects contained in `B`.** -/
 theorem hasFinitePresentationAffines_isContainedOver :
     HasFinitePresentationAffines (IsContainedOver B (S := S)) :=
-  fun U V g hV hg => ⟨Over.mk (g ≫ U.1.ι),
+  fun U V g hV hg => ⟨Over.mk (g ≫ U.val.ι),
     have : IsAffine V := hV
     contains_of_finitePresentation B hS (V := V) g hg, ⟨Iso.refl _⟩⟩
 
@@ -180,8 +180,8 @@ theorem hasAffineOpens_isContainedLocallyNoetherianOver :
     HasAffineOpens (IsContainedLocallyNoetherianOver B (S := S)) :=
   fun X hX V =>
     have : IsLocallyNoetherian X.left := hX.2
-    ⟨overOpen X V.1, ⟨(Scheme.size_coe_opens_le X.left V.1).trans_lt hX.1,
-      isLocallyNoetherian_of_isOpenImmersion V.1.ι⟩, ⟨Iso.refl _⟩⟩
+    ⟨overOpen X V.val, ⟨(Scheme.size_coe_opens_le X.left V.val).trans_lt hX.1,
+      isLocallyNoetherian_of_isOpenImmersion V.val.ι⟩, ⟨Iso.refl _⟩⟩
 
 include hS in
 /-- **Condition (2) of Stacks 0EUW for the locally Noetherian objects contained in `B`**, over a
@@ -190,10 +190,10 @@ theorem hasFinitePresentationAffines_isContainedLocallyNoetherianOver [IsLocally
     HasFinitePresentationAffines (IsContainedLocallyNoetherianOver B (S := S)) :=
   fun U V g hV hg =>
     have : IsAffine V := hV
-    have : IsLocallyNoetherian U.1.toScheme := isLocallyNoetherian_of_isOpenImmersion U.1.ι
+    have : IsLocallyNoetherian U.val.toScheme := isLocallyNoetherian_of_isOpenImmersion U.val.ι
     have : LocallyOfFinitePresentation g := hg.1
-    ⟨Over.mk (g ≫ U.1.ι), ⟨contains_of_finitePresentation B hS (V := V) g hg,
-      LocallyOfFiniteType.isLocallyNoetherian (g ≫ U.1.ι)⟩, ⟨Iso.refl _⟩⟩
+    ⟨Over.mk (g ≫ U.val.ι), ⟨contains_of_finitePresentation B hS (V := V) g hg,
+      LocallyOfFiniteType.isLocallyNoetherian (g ≫ U.val.ι)⟩, ⟨Iso.refl _⟩⟩
 
 /-! ### Conditions (a) and (b) of Stacks 0EUW -/
 

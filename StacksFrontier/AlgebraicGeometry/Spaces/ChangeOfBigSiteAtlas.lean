@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.CoveringSieveDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.Immersions
 public import StacksFrontier.AlgebraicGeometry.Spaces.SpacesEtaleEssentiallySmall
 public import StacksFrontier.CategoryTheory.Sites.MorphismOfSitesLimits
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Transporting an étale atlas to an enlarged big fppf site

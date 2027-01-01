@@ -71,8 +71,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsIntegralHom B S hS f.hom)
-  {Ky : BigFppfOver B S hS} {y : yoneda.obj Ky ⟶ Y.1} (hy : IsClosedImmersion B S hS y)
-  {V : BigFppfOver B S hS} (v : yoneda.obj V ⟶ Y.1)
+  {Ky : BigFppfOver B S hS} {y : yoneda.obj Ky ⟶ Y.obj} (hy : IsClosedImmersion B S hS y)
+  {V : BigFppfOver B S hS} (v : yoneda.obj V ⟶ Y.obj)
 
 /-- The object of the site representing `X ×_Y V`, for `f : X ⟶ Y` integral. -/
 abbrev glueingChartSource : BigFppfOver B S hS :=
@@ -183,7 +183,7 @@ private theorem exists_map_of_isPullback {C : Type*} [Category C] {X Y : Cᵒᵖ
 
 section ChartMap
 
-variable {V V' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.1} {v' : yoneda.obj V' ⟶ Y.1}
+variable {V V' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.obj} {v' : yoneda.obj V' ⟶ Y.obj}
   (a : V ⟶ V') (ha : yoneda.map a ≫ v' = v)
 
 include ha in

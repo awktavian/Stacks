@@ -53,7 +53,7 @@ lemma isArtinianObject_of_epi [Epi f] [hX : IsArtinianObject X] :
 
 @[stacks 0FCH "=>"]
 instance : CategoryTheory.isArtinianObject.IsClosedUnderQuotients (C := C) where
-  prop_of_epi f _ hX := (CategoryTheory.isArtinianObject_of_epi f (hX := ⟨hX⟩)).1
+  prop_of_epi f _ hX := (CategoryTheory.isArtinianObject_of_epi f (hX := ⟨hX⟩)).prop
 
 /-- A simple object is Artinian: its subobject lattice is `{⊥, ⊤}`. -/
 lemma isArtinianObject_of_simple (X : C) [Simple X] : IsArtinianObject X := by

@@ -31,6 +31,9 @@ Spaces, Lemma 0D2U.
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -41,8 +44,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Cohomology of a module killed by the ideal of a closed immersion from a scheme.**  Let
@@ -50,14 +51,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 of `p`.  If the Zariski cohomology `Hⁿ(U, (p^* K)|_U)` vanishes, so does `Hⁿ(X, K)`. -/
 theorem isZero_rightDerived_globalSections_of_annihilatedByKerIdeal {X : AlgebraicSpaces B S hS}
     {U : BigFppfOver B S hS} (p : schemeSpace U ⟶ X)
-    (hp : IsClosedImmersion B S hS p.hom) (K : Modules.{u, u} B S hS X.1 X.2)
+    (hp : IsClosedImmersion B S hS p.hom) (K : Modules.{u, u} B S hS X.obj X.property)
     (hK : AnnihilatedByKerIdeal B S hS p K) (hKqc : K.IsQuasicoherentOnSite) (n : ℕ)
     (h : IsZero (Hgroup ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf ⊤ n
       (zariskiModule U ((modulePullback B S hS p).obj K)))) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived n).obj K) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived n).obj K) := by
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have := hasInjectiveResolutions_modules B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
   have hunit : IsIso ((modulePullbackAdjunction B S hS p).unit.app K) :=
     (essImage_modulePushforward_iff_isIso_modulePullbackAdjunction_unit B S hS p hp K).1
@@ -69,7 +70,7 @@ theorem isZero_rightDerived_globalSections_of_annihilatedByKerIdeal {X : Algebra
   refine ((Functor.map_isZero (globalSectionsRestrictScalars B S hS p) hU).of_iso
     (cohomologyIsoOfIsFinite B S hS p hfin _ hqc n).symm).of_iso ?_
   exact ((globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived n).mapIso
+    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived n).mapIso
     (@asIso _ _ _ _ _ hunit)
 
 end AlgebraicGeometry.Space

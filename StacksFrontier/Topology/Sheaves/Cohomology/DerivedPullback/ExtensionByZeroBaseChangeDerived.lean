@@ -93,7 +93,7 @@ The two resulting instances are seated here because they are otherwise available
 *K-flatness spellings.*  `Stacks.Cohomology.KFlatDerivedPullback.KFlatComplex` is
 `CochainComplex.KFlatBifunctor.KFlat` at the tensor product of sheaves of modules, while the
 stalk criterion `Stacks.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise` is stated for
-`Stacks.SheafOfModules.KFlat.KFlat`; the two are the same proposition
+`Stacks.SheafOfModules.KFlat`; the two are the same proposition
 (`Stacks.SheafOfModules.KFlat.kFlat_iff_kFlatBifunctor` is `Iff.rfl`), and likewise
 `structureSheafRing Y` and `Stacks.SheafOfModules.Tensor.ringSheaf Y.sheaf`
 are equal by `rfl` but invisibly so.  Every crossing below therefore happens in term position,
@@ -217,7 +217,6 @@ theorem kFlatComplex_extensionRestriction
     (Stacks.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise Y.sheaf K).1 hK
   refine (Stacks.SheafOfModules.KFlatStalkCriterion.kFlat_iff_stalkwise Y.sheaf _).2 ?_
   intro x
-  let := StacksDraft.StalkTensor.commRing_stalk_ringSheaf Y.sheaf x
   by_cases hx : x ∈ W
   · exact CochainComplex.KFlat.of_iso (stalkComplexExtensionRestrictionIso W K x hx).symm (hst x)
   · exact kFlat_of_forall_isZero _ fun i => isZero_stalkObj_extensionRestriction W K x hx i

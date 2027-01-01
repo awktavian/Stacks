@@ -115,15 +115,15 @@ theorem selfFibreDiagonal_comp_snd (f : X ⟶ Y) :
 theorem isEtale_selfFibreDiagonal (f : X ⟶ Y) (het : IsEtale B S hS f.hom) :
     IsEtale B S hS (selfFibreDiagonal B S hS f).hom :=
   isEtale_of_isEtale_over B S hS X.property (selfFibreSquare B S hS f).property X.property
-    (pullback.diagonal f.hom) (𝟙 X.1) (pullback.fst f.hom f.hom)
-    (isEtale_id B S hS X.1) (isEtale_selfFibreFst B S hS f het)
+    (pullback.diagonal f.hom) (𝟙 X.obj) (pullback.fst f.hom f.hom)
+    (isEtale_id B S hS X.obj) (isEtale_selfFibreFst B S hS f het)
     (pullback.diagonal_fst f.hom)
 
 /-- The composite of the diagonal with the first projection is étale, being the identity. -/
 theorem isEtale_selfFibreDiagonal_comp_fst (f : X ⟶ Y) :
     IsEtale B S hS (selfFibreDiagonal B S hS f ≫ selfFibreFst B S hS f).hom := by
   rw [selfFibreDiagonal_comp_fst]
-  exact isEtale_id B S hS X.1
+  exact isEtale_id B S hS X.obj
 
 /-! ### The two consequences of the diagonal being a section -/
 
@@ -134,20 +134,20 @@ noncomputable def diagonalEtalePullbackFstIso (f : X ⟶ Y) (het : IsEtale B S h
           (isEtale_selfFibreFst B S hS f het) ⋙
         etaleModulePullback.{u, u} B S hS (selfFibreDiagonal B S hS f)
           (isEtale_selfFibreDiagonal B S hS f het) ≅
-      𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+      𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   etaleModulePullbackCompIso B S hS (selfFibreDiagonal B S hS f) (selfFibreFst B S hS f)
       (isEtale_selfFibreDiagonal B S hS f het) (isEtale_selfFibreFst B S hS f het)
       (isEtale_selfFibreDiagonal_comp_fst B S hS f) ≪≫
     eqToIso (etaleModulePullback_congr B S hS (isEtale_selfFibreDiagonal_comp_fst B S hS f)
-      (isEtale_id B S hS X.1) (selfFibreDiagonal_comp_fst B S hS f)) ≪≫
-    etaleModulePullbackIdIso.{u, u} B S hS (isEtale_id B S hS X.1)
+      (isEtale_id B S hS X.obj) (selfFibreDiagonal_comp_fst B S hS f)) ≪≫
+    etaleModulePullbackIdIso.{u, u} B S hS (isEtale_id B S hS X.obj)
 
 /-- **`Δ_* ⋙ q_* ≅ 𝟭`**: the direct image along the diagonal followed by the direct image along
 the second projection is isomorphic to the identity. -/
 noncomputable def diagonalPushforwardSndIso (f : X ⟶ Y) :
     modulePushforward B S hS (selfFibreDiagonal B S hS f) ⋙
         modulePushforward B S hS (selfFibreSnd B S hS f) ≅
-      𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+      𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
   modulePushforwardCompIso B S hS (selfFibreDiagonal B S hS f) (selfFibreSnd B S hS f) ≪≫
     eqToIso (congrArg (modulePushforward B S hS) (selfFibreDiagonal_comp_snd B S hS f)) ≪≫
     modulePushforwardIdIso B S hS X
@@ -158,7 +158,7 @@ noncomputable def diagonalPushforwardSndIso (f : X ⟶ Y) :
 fibre square of `f` with itself, composed with the identification of the pullback of modules with
 étale restriction. -/
 noncomputable def counitSourceIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS f).obj ((modulePushforward B S hS f).obj F) ≅
       (modulePushforward B S hS (selfFibreSnd B S hS f)).obj
         ((etaleModulePullback.{u, u} B S hS (selfFibreFst B S hS f)
@@ -170,7 +170,7 @@ noncomputable def counitSourceIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 /-- **`q_*Δ_*Δ^*p^*ℱ ≅ ℱ`** for the relative diagonal `Δ` of the fibre square of `f` with
 itself. -/
 noncomputable def diagonalRetractIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS (selfFibreSnd B S hS f)).obj
         ((modulePushforward B S hS (selfFibreDiagonal B S hS f)).obj
           ((modulePullback B S hS (selfFibreDiagonal B S hS f)).obj
@@ -184,7 +184,7 @@ noncomputable def diagonalRetractIso (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
 /-- **The unit `p^*ℱ ⟶ Δ_*Δ^*p^*ℱ` of the adjunction `Δ^* ⊣ Δ_*` along the diagonal**, at the
 restriction of `ℱ` to the fibre square along the first projection. -/
 noncomputable def diagonalUnit (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     (etaleModulePullback.{u, u} B S hS (selfFibreFst B S hS f)
         (isEtale_selfFibreFst B S hS f het)).obj F ⟶
       (modulePushforward B S hS (selfFibreDiagonal B S hS f)).obj
@@ -200,7 +200,7 @@ morphism of algebraic spaces and `ℱ` an `𝒪_X`-module.  If the unit `p^*ℱ 
 diagonal of the fibre square of `f` with itself is a split epimorphism, then so is the counit
 `f^*f_*ℱ ⟶ ℱ` of the adjunction `f^* ⊣ f_*`. -/
 noncomputable def counitSplitEpiOfSplitEpiDiagonalUnit (f : X ⟶ Y)
-    (het : IsEtale B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (het : IsEtale B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hsplit : SplitEpi (diagonalUnit B S hS f het F)) :
     SplitEpi ((modulePullbackAdjunction B S hS f).counit.app F) :=
   Stacks.Adjunction.splitEpiCounitOfIsoRetract (modulePullbackAdjunction B S hS f)
@@ -222,9 +222,9 @@ separated étale morphism of algebraic spaces and `ℱ` an `𝒪_X`-module.  Giv
 `Δ_! ≅ Δ_*`, the counit `f^*f_*ℱ ⟶ ℱ` of the adjunction `f^* ⊣ f_*` is a split epimorphism. -/
 noncomputable def counitSplitEpiOfDiagonalShriekIso (f : X ⟶ Y)
     (het : IsEtale B S hS f.hom) (hsep : IsSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    {shriek : Modules.{u, u} B S hS X.1 X.2 ⥤
-      Modules.{u, u} B S hS (selfFibreSquare B S hS f).1 (selfFibreSquare B S hS f).2}
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    {shriek : Modules.{u, u} B S hS X.obj X.property ⥤
+      Modules.{u, u} B S hS (selfFibreSquare B S hS f).obj (selfFibreSquare B S hS f).property}
     (adjShriek : shriek ⊣ modulePullback B S hS (selfFibreDiagonal B S hS f))
     (θ : shriek ≅ modulePushforward B S hS (selfFibreDiagonal B S hS f)) :
     SplitEpi ((modulePullbackAdjunction B S hS f).counit.app F) :=

@@ -129,7 +129,7 @@ public theorem equidimensional_of_constant_fiber_local_dimension
   have hcomponent (V : Set Y) (hV : V ∈ irreducibleComponents Y) :
       topologicalKrullDim V = (d : WithBot ℕ∞) := by
     let c : irreducibleComponents Y := ⟨V, hV⟩
-    let x : Y := (genericPoints.ofComponent c).1
+    let x : Y := (genericPoints.ofComponent c).val
     obtain ⟨D, hD, hxD, hDdim⟩ :=
       exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt
         k Y q x
@@ -181,24 +181,24 @@ private theorem fiberCM_iff_arrowIso {X S X' S' : Scheme.{u}} (f : X ⟶ S) (g :
 private theorem cohenMacaulayAt_resLE
     {X S : Scheme.{u}} (f : X ⟶ S) [Flat f] [LocallyOfFinitePresentation f]
     (hCM : ∀ s : S, IsCohenMacaulay (f.fiber s))
-    (U : S.affineOpens) (V : X.affineOpens) (e : V.1 ≤ f ⁻¹ᵁ U.1)
-    (x : V.1.toScheme) :
-    Scheme.Hom.IsCohenMacaulayAt (f.resLE U.1 V.1 e)
-      (fun s => isLocallyNoetherian_fiber_of_locallyOfFiniteType (f.resLE U.1 V.1 e) s) x := by
-  let p := f.resLE U.1 V.1 e
-  have : IsAffine V.1.toScheme := V.2
-  have : IsAffine U.1.toScheme := U.2
+    (U : S.affineOpens) (V : X.affineOpens) (e : V.val ≤ f ⁻¹ᵁ U.val)
+    (x : V.val.toScheme) :
+    Scheme.Hom.IsCohenMacaulayAt (f.resLE U.val V.val e)
+      (fun s => isLocallyNoetherian_fiber_of_locallyOfFiniteType (f.resLE U.val V.val e) s) x := by
+  let p := f.resLE U.val V.val e
+  have : IsAffine V.val.toScheme := V.property
+  have : IsAffine U.val.toScheme := U.property
   have : Flat p := by
     rw [HasRingHomProperty.iff_of_isAffine (P := @Flat)]
     apply (RingHom.Flat.propertyIsLocal.respectsIso.arrow_mk_iso_iff
-      (arrowResLEAppIso f U.1 V.1 e)).mpr
-    let _ := (f.appLE U.1 V.1 e).hom.toAlgebra
-    exact RingHom.flat_algebraMap_iff.mpr (f.flat_appLE U.2 V.2 e)
+      (arrowResLEAppIso f U.val V.val e)).mpr
+    let _ := (f.appLE U.val V.val e).hom.toAlgebra
+    exact RingHom.flat_algebraMap_iff.mpr (f.flat_appLE U.property V.property e)
   let hf : ∀ s : S, IsLocallyNoetherian (f.fiber s) :=
     fun s => isLocallyNoetherian_fiber_of_locallyOfFiniteType f s
   have hCMf : Scheme.Hom.IsCohenMacaulay f hf :=
     (isCohenMacaulay_iff_flat_and_fibers f hf).2 ⟨inferInstance, hCM⟩
-  let j : V.1.toScheme ⟶ X := V.1.ι
+  let j : V.val.toScheme ⟶ X := V.val.ι
   have : IsOpenImmersion j := inferInstance
   have : LocallyOfFiniteType j := inferInstance
   let g := j ≫ f
@@ -213,23 +213,23 @@ private theorem cohenMacaulayAt_resLE
       (((j ≫ f).fiber (f (j x))).presheaf.stalk ((j ≫ f).asFiber x)) :=
     (localFiberCM_iff_sourceOpenImmersion j f x (hf _)
       (isLocallyNoetherian_fiber_of_locallyOfFiniteType g _)).mp (hCMf (j x)).2
-  let E : Arrow.mk (p ≫ U.1.ι) ≅ Arrow.mk g :=
-    Arrow.isoMk' (p ≫ U.1.ι) g (Iso.refl _) (Iso.refl _) (by
+  let E : Arrow.mk (p ≫ U.val.ι) ≅ Arrow.mk g :=
+    Arrow.isoMk' (p ≫ U.val.ι) g (Iso.refl _) (Iso.refl _) (by
       simp [p, g, j])
   have : IsNoetherianRing
-      (((p ≫ U.1.ι).fiber (U.1.ι (p x))).presheaf.stalk ((p ≫ U.1.ι).asFiber x)) :=
+      (((p ≫ U.val.ι).fiber (U.val.ι (p x))).presheaf.stalk ((p ≫ U.val.ι).asFiber x)) :=
     noetherianStalk_of_locallyNoetherian _
-      (isLocallyNoetherian_fiber_of_locallyOfFiniteType (p ≫ U.1.ι) _)
+      (isLocallyNoetherian_fiber_of_locallyOfFiniteType (p ≫ U.val.ι) _)
   have : IsLocalRing
-      (((p ≫ U.1.ι).fiber (U.1.ι (p x))).presheaf.stalk ((p ≫ U.1.ι).asFiber x)) :=
+      (((p ≫ U.val.ι).fiber (U.val.ι (p x))).presheaf.stalk ((p ≫ U.val.ι).asFiber x)) :=
     LocallyRingedSpace.isLocalRing _ _
   have hCMcomp : IsCohenMacaulayLocalRing
-      (((p ≫ U.1.ι).fiber (U.1.ι (p x))).presheaf.stalk
-        ((p ≫ U.1.ι).asFiber x)) := by
-    simpa [E] using (fiberCM_iff_arrowIso (p ≫ U.1.ι) g E x).mpr hCMg
-  have htarget := localFiberCM_iff_openTarget U.1.ι p (p x) x
+      (((p ≫ U.val.ι).fiber (U.val.ι (p x))).presheaf.stalk
+        ((p ≫ U.val.ι).asFiber x)) := by
+    simpa [E] using (fiberCM_iff_arrowIso (p ≫ U.val.ι) g E x).mpr hCMg
+  have htarget := localFiberCM_iff_openTarget U.val.ι p (p x) x
     (isLocallyNoetherian_fiber_of_locallyOfFiniteType p _)
-    (isLocallyNoetherian_fiber_of_locallyOfFiniteType (p ≫ U.1.ι) _)
+    (isLocallyNoetherian_fiber_of_locallyOfFiniteType (p ≫ U.val.ι) _)
   change IsFlatAt p.toLRSHom.toShHom x ∧
       IsCohenMacaulayLocalRing ((p.fiber (p x)).presheaf.stalk (p.asFiber x))
   exact ⟨(Flat.iff_flat_stalkMap p).mp inferInstance x, htarget.mpr hCMcomp⟩
@@ -237,24 +237,24 @@ private theorem cohenMacaulayAt_resLE
 private theorem fiberRingCM_chart
     {X S : Scheme.{u}} (f : X ⟶ S) [Flat f] [LocallyOfFinitePresentation f]
     (hCM : ∀ s : S, IsCohenMacaulay (f.fiber s))
-    (U : S.affineOpens) (V : X.affineOpens) (e : V.1 ≤ f ⁻¹ᵁ U.1)
-    (x : V.1.toScheme) :
-    let p := f.resLE U.1 V.1 e
+    (U : S.affineOpens) (V : X.affineOpens) (e : V.val ≤ f ⁻¹ᵁ U.val)
+    (x : V.val.toScheme) :
+    let p := f.resLE U.val V.val e
     let q := (arrowIsoSpecΓOfIsAffine p).hom.left x
     letI : q.asIdeal.IsPrime := q.isPrime
-    let R := Γ(U.1.toScheme, ⊤)
-    let T := Γ(V.1.toScheme, ⊤)
+    let R := Γ(U.val.toScheme, ⊤)
+    let T := Γ(V.val.toScheme, ⊤)
     letI : Algebra R T := p.appTop.hom.toAlgebra
     Module.IsMaximalCohenMacaulay
       (Localization.AtPrime (q.asIdeal.map (Ideal.Quotient.mk
         ((q.asIdeal.under R).map (algebraMap R T)))))
       (Localization.AtPrime (q.asIdeal.map (Ideal.Quotient.mk
         ((q.asIdeal.under R).map (algebraMap R T))))) := by
-  let p := f.resLE U.1 V.1 e
-  have : IsAffine V.1.toScheme := V.2
-  have : IsAffine U.1.toScheme := U.2
-  let : Algebra Γ(U.1.toScheme, ⊤) Γ(V.1.toScheme, ⊤) := p.appTop.hom.toAlgebra
-  let g : Spec (.of Γ(V.1.toScheme, ⊤)) ⟶ Spec (.of Γ(U.1.toScheme, ⊤)) :=
+  let p := f.resLE U.val V.val e
+  have : IsAffine V.val.toScheme := V.property
+  have : IsAffine U.val.toScheme := U.property
+  let : Algebra Γ(U.val.toScheme, ⊤) Γ(V.val.toScheme, ⊤) := p.appTop.hom.toAlgebra
+  let g : Spec (.of Γ(V.val.toScheme, ⊤)) ⟶ Spec (.of Γ(U.val.toScheme, ⊤)) :=
     Spec.map p.appTop
   let E := arrowIsoSpecΓOfIsAffine p
   let q := E.hom.left x
@@ -283,18 +283,18 @@ private lemma fiberDimensionAt_specMap_hom {R B : CommRingCat.{u}}
 
 private theorem fiberDimensionAt_resLE_eq_relativeDimensionAt
     {X S : Scheme.{u}} (f : X ⟶ S) (U : S.affineOpens) (V : X.affineOpens)
-    (e : V.1 ≤ f ⁻¹ᵁ U.1) (x : V.1.toScheme) :
-    topologicalKrullDimAt (f.fiber (f (V.1.ι x))) (f.asFiber (V.1.ι x)) =
-    let p := f.resLE U.1 V.1 e
+    (e : V.val ≤ f ⁻¹ᵁ U.val) (x : V.val.toScheme) :
+    topologicalKrullDimAt (f.fiber (f (V.val.ι x))) (f.asFiber (V.val.ι x)) =
+    let p := f.resLE U.val V.val e
     let E := arrowIsoSpecΓOfIsAffine p
     let q := E.hom.left x
     letI : q.asIdeal.IsPrime := q.isPrime
     letI := p.appTop.hom.toAlgebra
-    Algebra.relativeDimensionAt (Γ(U.1.toScheme, ⊤)) q.asIdeal := by
-  let p := f.resLE U.1 V.1 e
-  have : IsAffine V.1.toScheme := V.2
-  have : IsAffine U.1.toScheme := U.2
-  let : Algebra Γ(U.1.toScheme, ⊤) Γ(V.1.toScheme, ⊤) := p.appTop.hom.toAlgebra
+    Algebra.relativeDimensionAt (Γ(U.val.toScheme, ⊤)) q.asIdeal := by
+  let p := f.resLE U.val V.val e
+  have : IsAffine V.val.toScheme := V.property
+  have : IsAffine U.val.toScheme := U.property
+  let : Algebra Γ(U.val.toScheme, ⊤) Γ(V.val.toScheme, ⊤) := p.appTop.hom.toAlgebra
   let φ := p.appTop
   let g := Spec.map φ
   let E := arrowIsoSpecΓOfIsAffine p
@@ -302,7 +302,7 @@ private theorem fiberDimensionAt_resLE_eq_relativeDimensionAt
   have : IsOpenImmersion E.hom.right := inferInstance
   have h₁ := fiberDimensionAt_comp_embedding p E.hom.right
     E.hom.right.isOpenEmbedding.injective x
-  let K (m : V.1.toScheme ⟶ Spec (.of Γ(U.1.toScheme, ⊤))) : WithBot ℕ∞ :=
+  let K (m : V.val.toScheme ⟶ Spec (.of Γ(U.val.toScheme, ⊤))) : WithBot ℕ∞ :=
     topologicalKrullDimAt (m.fiber (m x)) (m.asFiber x)
   have h₂ : K (p ≫ E.hom.right) = K (E.hom.left ≫ g) :=
     (congrArg K E.hom.w).symm
@@ -310,20 +310,20 @@ private theorem fiberDimensionAt_resLE_eq_relativeDimensionAt
   have hIso : topologicalKrullDimAt (p.fiber (p x)) (p.asFiber x) =
       topologicalKrullDimAt (g.fiber (g (E.hom.left x))) (g.asFiber (E.hom.left x)) :=
     h₁.symm.trans (h₂.trans h₃)
-  let j := V.1.ι
+  let j := V.val.ι
   have h₄ := fiberDimensionAt_comp_openImmersion j f x
-  have h₅ := fiberDimensionAt_comp_embedding p U.1.ι
-    U.1.ι.isOpenEmbedding.injective x
+  have h₅ := fiberDimensionAt_comp_embedding p U.val.ι
+    U.val.ι.isOpenEmbedding.injective x
   have h₆ : topologicalKrullDimAt (p.fiber (p x)) (p.asFiber x) =
-      topologicalKrullDimAt (f.fiber (f (V.1.ι x))) (f.asFiber (V.1.ι x)) := by
+      topologicalKrullDimAt (f.fiber (f (V.val.ι x))) (f.asFiber (V.val.ι x)) := by
     calc
       topologicalKrullDimAt (p.fiber (p x)) (p.asFiber x) =
-          topologicalKrullDimAt ((p ≫ U.1.ι).fiber ((p ≫ U.1.ι) x))
-          ((p ≫ U.1.ι).asFiber x) := h₅.symm
+          topologicalKrullDimAt ((p ≫ U.val.ι).fiber ((p ≫ U.val.ι) x))
+          ((p ≫ U.val.ι).asFiber x) := h₅.symm
       _ = topologicalKrullDimAt ((j ≫ f).fiber ((j ≫ f) x)) ((j ≫ f).asFiber x) := by
         rw [Scheme.Hom.resLE_comp_ι]
       _ = topologicalKrullDimAt (f.fiber (f (j x))) (f.asFiber (j x)) := h₄
-      _ = topologicalKrullDimAt (f.fiber (f (V.1.ι x))) (f.asFiber (V.1.ι x)) := rfl
+      _ = topologicalKrullDimAt (f.fiber (f (V.val.ι x))) (f.asFiber (V.val.ι x)) := rfl
   have : (E.hom.left x).asIdeal.IsPrime := (E.hom.left x).isPrime
   have hSpec := fiberDimensionAt_specMap_hom φ (E.hom.left x)
   exact h₆.symm.trans (hIso.trans hSpec)
@@ -333,23 +333,23 @@ private lemma exists_nat_fiberDimensionAt {X S : Scheme.{u}}
     ∃ n : ℕ, topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
       ((n : ℕ) : WithBot ℕ∞) := by
   have hc : ∃ U : S.affineOpens, ∃ V : X.affineOpens,
-      ∃ e : V.1 ≤ f ⁻¹ᵁ U.1, V.1 ≤ ⊤ ∧ x ∈ V.1 := by
+      ∃ e : V.val ≤ f ⁻¹ᵁ U.val, V.val ≤ ⊤ ∧ x ∈ V.val := by
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     have hxWU : x ∈ (⊤ : Set X) ∩ f ⁻¹' (U : Set S) := ⟨Set.mem_univ _, hxU⟩
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVWU⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hxWU
-        (isOpen_univ.inter (U.2.preimage f.continuous))
+        (isOpen_univ.inter (U.is_open'.preimage f.continuous))
     exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hVWU.trans inf_le_right,
       hVWU.trans inf_le_left, hxV⟩
   obtain ⟨U', V', hVU, hVtop, hxV⟩ := hc
-  let _ := (f.appLE U'.1 V'.1 hVU).hom.toAlgebra
-  have : Algebra.FinitePresentation Γ(S, U'.1) Γ(X, V'.1) :=
-    f.finitePresentation_appLE U'.2 V'.2 hVU
-  let q := V'.2.primeIdealOf ⟨x, hxV⟩
+  let _ := (f.appLE U'.val V'.val hVU).hom.toAlgebra
+  have : Algebra.FinitePresentation Γ(S, U'.val) Γ(X, V'.val) :=
+    f.finitePresentation_appLE U'.property V'.property hVU
+  let q := V'.property.primeIdealOf ⟨x, hxV⟩
   have : q.asIdeal.IsPrime := q.isPrime
   obtain ⟨n, hn⟩ := Algebra.exists_relativeDimensionAt_eq_natCast
-    Γ(S, U'.1) q.asIdeal
+    Γ(S, U'.val) q.asIdeal
   refine ⟨n, ?_⟩
   rw [fiberDimensionAt_eq_relativeDimensionAt_chart f U' V' hVU x hxV]
   exact hn
@@ -376,28 +376,28 @@ public noncomputable def relativeDimensionFunction
   rw [isOpen_iff_forall_mem_open]
   intro x hx
   have hc : ∃ U : S.affineOpens, ∃ V : X.affineOpens,
-      ∃ e : V.1 ≤ f ⁻¹ᵁ U.1, V.1 ≤ ⊤ ∧ x ∈ V.1 := by
+      ∃ e : V.val ≤ f ⁻¹ᵁ U.val, V.val ≤ ⊤ ∧ x ∈ V.val := by
     obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     have hxWU : x ∈ (⊤ : Set X) ∩ f ⁻¹' (U : Set S) := ⟨Set.mem_univ _, hxU⟩
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVWU⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hxWU
-        (isOpen_univ.inter (U.2.preimage f.continuous))
+        (isOpen_univ.inter (U.is_open'.preimage f.continuous))
     exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hVWU.trans inf_le_right,
       hVWU.trans inf_le_left, hxV⟩
   obtain ⟨U, V, hVU, hVtop, hxV⟩ := hc
-  let p := f.resLE U.1 V.1 hVU
-  have : IsAffine V.1.toScheme := V.2
-  have : IsAffine U.1.toScheme := U.2
+  let p := f.resLE U.val V.val hVU
+  have : IsAffine V.val.toScheme := V.property
+  have : IsAffine U.val.toScheme := U.property
   have : Flat p := by
     rw [HasRingHomProperty.iff_of_isAffine (P := @Flat)]
     apply (RingHom.Flat.propertyIsLocal.respectsIso.arrow_mk_iso_iff
-      (arrowResLEAppIso f U.1 V.1 hVU)).mpr
-    let _ := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    exact RingHom.flat_algebraMap_iff.mpr (f.flat_appLE U.2 V.2 hVU)
+      (arrowResLEAppIso f U.val V.val hVU)).mpr
+    let _ := (f.appLE U.val V.val hVU).hom.toAlgebra
+    exact RingHom.flat_algebraMap_iff.mpr (f.flat_appLE U.property V.property hVU)
   have : LocallyOfFinitePresentation p := inferInstance
-  let R := Γ(U.1.toScheme, ⊤)
-  let T := Γ(V.1.toScheme, ⊤)
+  let R := Γ(U.val.toScheme, ⊤)
+  let T := Γ(V.val.toScheme, ⊤)
   let : Algebra R T := p.appTop.hom.toAlgebra
   let E := arrowIsoSpecΓOfIsAffine p
   let O : Set (PrimeSpectrum T) := {q |
@@ -413,43 +413,43 @@ public noncomputable def relativeDimensionFunction
     RingHom.finitePresentation_algebraMap.mp p.finitePresentation_appTop
   have hO : IsOpen O := Algebra.isOpen_setOf_isMaximalCohenMacaulay_fiber_and_relativeDimensionAt_eq
     R T d
-  let W : Set V.1.toScheme := E.hom.left ⁻¹' O
+  let W : Set V.val.toScheme := E.hom.left ⁻¹' O
   have hW : IsOpen W := hO.preimage (Scheme.Hom.continuous E.hom.left)
-  let A : Set X := V.1.ι.base '' W
-  have hA : IsOpen A := V.1.ι.isOpenEmbedding.isOpenMap W hW
+  let A : Set X := V.val.ι.base '' W
+  have hA : IsOpen A := V.val.ι.isOpenEmbedding.isOpenMap W hW
   refine ⟨A, ?_, hA, ?_⟩
   · intro y hy
     rcases hy with ⟨z, hz, rfl⟩
     let q : PrimeSpectrum T := E.hom.left z
     let : q.asIdeal.IsPrime := q.isPrime
-    have hNat : fiberDimensionNat f (V.1.ι z) = d := by
-      have hcast : (fiberDimensionNat f (V.1.ι z) : WithBot ℕ∞) =
+    have hNat : fiberDimensionNat f (V.val.ι z) = d := by
+      have hcast : (fiberDimensionNat f (V.val.ι z) : WithBot ℕ∞) =
           (d : WithBot ℕ∞) := by
         calc
-          _ = topologicalKrullDimAt (f.fiber (f (V.1.ι z)))
-              (f.asFiber (V.1.ι z)) := (fiberDimensionNat_spec f (V.1.ι z)).symm
+          _ = topologicalKrullDimAt (f.fiber (f (V.val.ι z)))
+              (f.asFiber (V.val.ι z)) := (fiberDimensionNat_spec f (V.val.ι z)).symm
           _ = Algebra.relativeDimensionAt R q.asIdeal := by
             simpa [q, R, T, E] using
               fiberDimensionAt_resLE_eq_relativeDimensionAt f U V hVU z
           _ = (d : WithBot ℕ∞) := by exact_mod_cast hz.2
       exact_mod_cast hcast
     exact hNat
-  · let z : V.1.toScheme := ⟨x, hxV⟩
+  · let z : V.val.toScheme := ⟨x, hxV⟩
     let q : PrimeSpectrum T := E.hom.left z
     let : q.asIdeal.IsPrime := q.isPrime
     have hCMq := fiberRingCM_chart f hCM U V hVU z
-    have hNat : fiberDimensionNat f (V.1.ι z) = d := by
+    have hNat : fiberDimensionNat f (V.val.ι z) = d := by
       simpa [z] using hx
     have hRel : Algebra.relativeDimensionAt R q.asIdeal = d := by
-      have hcast : (fiberDimensionNat f (V.1.ι z) : WithBot ℕ∞) =
+      have hcast : (fiberDimensionNat f (V.val.ι z) : WithBot ℕ∞) =
           (d : WithBot ℕ∞) := by exact_mod_cast hNat
-      have hcomp : topologicalKrullDimAt (f.fiber (f (V.1.ι z)))
-          (f.asFiber (V.1.ι z)) = Algebra.relativeDimensionAt R q.asIdeal := by
+      have hcomp : topologicalKrullDimAt (f.fiber (f (V.val.ι z)))
+          (f.asFiber (V.val.ι z)) = Algebra.relativeDimensionAt R q.asIdeal := by
         simpa [q, R, T, E] using
           fiberDimensionAt_resLE_eq_relativeDimensionAt f U V hVU z
       have hrelcast : Algebra.relativeDimensionAt R q.asIdeal =
-          (fiberDimensionNat f (V.1.ι z) : WithBot ℕ∞) :=
-        hcomp.symm.trans (fiberDimensionNat_spec f (V.1.ι z))
+          (fiberDimensionNat f (V.val.ι z) : WithBot ℕ∞) :=
+        hcomp.symm.trans (fiberDimensionNat_spec f (V.val.ι z))
       exact hrelcast.trans hcast
     have hz : z ∈ W := by
       change q ∈ O

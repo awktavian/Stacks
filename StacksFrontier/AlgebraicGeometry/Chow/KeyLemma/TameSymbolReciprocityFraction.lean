@@ -32,8 +32,8 @@ that is, Stacks 0EAX is equivalent to Stacks 0EAW. This is the content of the pr
 relation for `f, g ∈ K^*` to the relation for elements of `A`. It is stated as an `iff`, so it is
 a reformulation of Stacks 0EAX and not a weakening of it.
 
-The vanishing sum itself is *not* proved here, and no `@[stacks 0EAX]` attribute is attached: the
-reduction above turns Stacks 0EAX into Stacks 0EAW, which is open — see the implementation notes.
+The vanishing sum itself is not proved here; for the tame symbol of Stacks 0EAQ it is
+`Stacks.Chow.finsum_heightOneOrd_formulaTameSymbol_eq_zero` (Stacks 0EAX).
 
 As in `Stacks.Chow.finite_tameSymbolOrderAt_support`, none of this needs `A` to be local; the
 source states Stacks 0EAX for a local domain.
@@ -112,8 +112,8 @@ tame symbol of Stacks 0EAH requires of it. This is
 `Stacks.Chow.krullDimLE_localization_of_height_eq_one` installed as an instance, so that the
 extension of a symbol to the fraction field can be written without carrying it. -/
 local instance krullDimLE_localization_heightOnePrime (p : HeightOnePrime A) :
-    Ring.KrullDimLE 1 (Localization.AtPrime p.1.asIdeal) :=
-  krullDimLE_localization_of_height_eq_one p.1.asIdeal p.2
+    Ring.KrullDimLE 1 (Localization.AtPrime p.val.asIdeal) :=
+  krullDimLE_localization_of_height_eq_one p.val.asIdeal p.property
 
 omit [IsNoetherianRing A] in
 /-- A nonzerodivisor of `A`, viewed as a nonzerodivisor of the localization `A_𝔮`, has the same
@@ -121,14 +121,14 @@ image in the fraction field: both are the structure map of `A` into it. -/
 theorem regularFractionUnit_toLocalizationNonZeroDivisor (p : HeightOnePrime A)
     (a : nonZeroDivisors A) :
     regularFractionUnit (Q := FractionRing A)
-        (toLocalizationNonZeroDivisor p.1.asIdeal a) =
+        (toLocalizationNonZeroDivisor p.val.asIdeal a) =
       regularFractionUnit (Q := FractionRing A) a := by
   refine Units.ext ?_
   rw [regularFractionUnit_val, regularFractionUnit_val,
-    show ((toLocalizationNonZeroDivisor p.1.asIdeal a :
-        Localization.AtPrime p.1.asIdeal)) =
-      algebraMap A (Localization.AtPrime p.1.asIdeal) (a : A) from rfl]
-  exact (IsScalarTower.algebraMap_apply A (Localization.AtPrime p.1.asIdeal)
+    show ((toLocalizationNonZeroDivisor p.val.asIdeal a :
+        Localization.AtPrime p.val.asIdeal)) =
+      algebraMap A (Localization.AtPrime p.val.asIdeal) (a : A) from rfl]
+  exact (IsScalarTower.algebraMap_apply A (Localization.AtPrime p.val.asIdeal)
     (FractionRing A) (a : A)).symm
 
 /-- **The summand of Stacks 0EAX.** For a two-dimensional Noetherian domain `A`, a height-one
@@ -136,14 +136,14 @@ prime `𝔮` and a tame symbol on pairs of nonzerodivisors of `A_𝔮`, this is 
 along `A / 𝔮` of the value `∂_{A_𝔮}(f, g)` of the extended symbol of Stacks 0EAH on two units of
 the fraction field of `A`. -/
 noncomputable def fracTameSymbolOrderAt (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (f g : (FractionRing A)ˣ) : ℤ :=
   heightOneOrd hdim p (symb.extend (FractionRing A) f g)
 
 /-- The summand of Stacks 0EAX, written out. Stated so that the definition is not unfolded by a
 rewrite, which would generate an equation lemma for it. -/
 theorem fracTameSymbolOrderAt_eq_heightOneOrd (hdim : ringKrullDim A = 2)
-    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (f g : (FractionRing A)ˣ) :
     fracTameSymbolOrderAt hdim p symb f g =
       heightOneOrd hdim p (symb.extend (FractionRing A) f g) := rfl
@@ -151,7 +151,7 @@ theorem fracTameSymbolOrderAt_eq_heightOneOrd (hdim : ringKrullDim A = 2)
 /-- **On the images of nonzerodivisors of `A` the summand of Stacks 0EAX is the summand of
 Stacks 0EAW**, because the extension of Stacks 0EAH restricts to the given symbol. -/
 theorem fracTameSymbolOrderAt_regularFractionUnit (hdim : ringKrullDim A = 2)
-    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (a c : nonZeroDivisors A) :
     fracTameSymbolOrderAt hdim p symb (regularFractionUnit a) (regularFractionUnit c) =
       tameSymbolOrderAt hdim p symb a c := by
@@ -170,7 +170,7 @@ theorem fracTameSymbolOrderAt_regularFractionUnit (hdim : ringKrullDim A = 2)
 
 which is the defining formula of Stacks 0EAH read through the additive order of vanishing. -/
 theorem fracTameSymbolOrderAt_eq_of_presentation (hdim : ringKrullDim A = 2)
-    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (p : HeightOnePrime A) (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     {f g : (FractionRing A)ˣ} (a b c d : nonZeroDivisors A)
     (hf : f = regularFractionUnit (Q := FractionRing A) a *
       (regularFractionUnit (Q := FractionRing A) b)⁻¹)
@@ -182,21 +182,21 @@ theorem fracTameSymbolOrderAt_eq_of_presentation (hdim : ringKrullDim A = 2)
   have hlift : ∀ (u : (FractionRing A)ˣ) (x y : nonZeroDivisors A),
       u = regularFractionUnit (Q := FractionRing A) x *
         (regularFractionUnit (Q := FractionRing A) y)⁻¹ →
-      u = regularFractionUnit (toLocalizationNonZeroDivisor p.1.asIdeal x) *
+      u = regularFractionUnit (toLocalizationNonZeroDivisor p.val.asIdeal x) *
         (regularFractionUnit (Q := FractionRing A)
-          (toLocalizationNonZeroDivisor p.1.asIdeal y))⁻¹ := fun u x y h => by
+          (toLocalizationNonZeroDivisor p.val.asIdeal y))⁻¹ := fun u x y h => by
     rw [regularFractionUnit_toLocalizationNonZeroDivisor p x,
       regularFractionUnit_toLocalizationNonZeroDivisor p y]
     exact h
   have hbridge : ∀ x y : nonZeroDivisors A,
-      heightOneOrd hdim p (symb (toLocalizationNonZeroDivisor p.1.asIdeal x)
-        (toLocalizationNonZeroDivisor p.1.asIdeal y)) =
+      heightOneOrd hdim p (symb (toLocalizationNonZeroDivisor p.val.asIdeal x)
+        (toLocalizationNonZeroDivisor p.val.asIdeal y)) =
       tameSymbolOrderAt hdim p symb x y := fun _ _ => rfl
   rw [fracTameSymbolOrderAt_eq_heightOneOrd,
-    symb.extend_eq (FractionRing A) (toLocalizationNonZeroDivisor p.1.asIdeal a)
-      (toLocalizationNonZeroDivisor p.1.asIdeal b)
-      (toLocalizationNonZeroDivisor p.1.asIdeal c)
-      (toLocalizationNonZeroDivisor p.1.asIdeal d) (hlift f a b hf) (hlift g c d hg),
+    symb.extend_eq (FractionRing A) (toLocalizationNonZeroDivisor p.val.asIdeal a)
+      (toLocalizationNonZeroDivisor p.val.asIdeal b)
+      (toLocalizationNonZeroDivisor p.val.asIdeal c)
+      (toLocalizationNonZeroDivisor p.val.asIdeal d) (hlift f a b hf) (hlift g c d hg),
     heightOneOrd_mul, heightOneOrd_mul, heightOneOrd_mul, heightOneOrd_inv, heightOneOrd_inv,
     hbridge a c, hbridge a d, hbridge b c, hbridge b d]
   ring
@@ -211,7 +211,7 @@ theorem exists_presentation_fractionRing (f : (FractionRing A)ˣ) :
 
 /-- **The summand of Stacks 0EAX is additive in its first argument**, by Stacks 0EAI. -/
 theorem fracTameSymbolOrderAt_mul_left (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (f f' g : (FractionRing A)ˣ) :
     fracTameSymbolOrderAt hdim p symb (f * f') g =
       fracTameSymbolOrderAt hdim p symb f g + fracTameSymbolOrderAt hdim p symb f' g := by
@@ -221,7 +221,7 @@ theorem fracTameSymbolOrderAt_mul_left (hdim : ringKrullDim A = 2) (p : HeightOn
 
 /-- **The summand of Stacks 0EAX is additive in its second argument**, by Stacks 0EAI. -/
 theorem fracTameSymbolOrderAt_mul_right (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (f g g' : (FractionRing A)ˣ) :
     fracTameSymbolOrderAt hdim p symb f (g * g') =
       fracTameSymbolOrderAt hdim p symb f g + fracTameSymbolOrderAt hdim p symb f g' := by
@@ -231,21 +231,21 @@ theorem fracTameSymbolOrderAt_mul_right (hdim : ringKrullDim A = 2) (p : HeightO
 
 @[simp]
 theorem fracTameSymbolOrderAt_one_left (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (g : (FractionRing A)ˣ) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (g : (FractionRing A)ˣ) :
     fracTameSymbolOrderAt hdim p symb 1 g = 0 := by
   rw [fracTameSymbolOrderAt_eq_heightOneOrd, (symb.extend (FractionRing A)).one_left,
     heightOneOrd_one]
 
 @[simp]
 theorem fracTameSymbolOrderAt_one_right (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (f : (FractionRing A)ˣ) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (f : (FractionRing A)ˣ) :
     fracTameSymbolOrderAt hdim p symb f 1 = 0 := by
   rw [fracTameSymbolOrderAt_eq_heightOneOrd, (symb.extend (FractionRing A)).one_right,
     heightOneOrd_one]
 
 /-- **The summand of Stacks 0EAX is skew**, by Stacks 0EAJ. -/
 theorem fracTameSymbolOrderAt_add_swap (hdim : ringKrullDim A = 2) (p : HeightOnePrime A)
-    (symb : RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) (f g : (FractionRing A)ˣ) :
+    (symb : RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) (f g : (FractionRing A)ˣ) :
     fracTameSymbolOrderAt hdim p symb f g + fracTameSymbolOrderAt hdim p symb g f = 0 := by
   rw [fracTameSymbolOrderAt_eq_heightOneOrd, fracTameSymbolOrderAt_eq_heightOneOrd,
     ← heightOneOrd_mul, (symb.extend (FractionRing A)).skew, heightOneOrd_one]
@@ -256,7 +256,7 @@ tame-symbol order. Writing the two arguments as quotients of nonzerodivisors of 
 each summand through four summands of Stacks 0EAW, each of which has finite support by
 `Stacks.Chow.finite_tameSymbolOrderAt_support`. -/
 theorem finite_fracTameSymbolOrderAt_support (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (f g : (FractionRing A)ˣ) :
     {p : HeightOnePrime A | fracTameSymbolOrderAt hdim p (symb p) f g ≠ 0}.Finite := by
   obtain ⟨a, b, hf⟩ := exists_presentation_fractionRing f
@@ -276,7 +276,7 @@ theorem finite_fracTameSymbolOrderAt_support (hdim : ringKrullDim A = 2)
 /-- **The reciprocity sum of Stacks 0EAX is a finite sum** over any finite set of height-one
 primes carrying the contributing ones. -/
 theorem fracTameSymbolOrderAt_finsum_eq_sum (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (f g : (FractionRing A)ˣ) (s : Finset (HeightOnePrime A))
     (hs : ∀ p : HeightOnePrime A, fracTameSymbolOrderAt hdim p (symb p) f g ≠ 0 → p ∈ s) :
     ∑ᶠ p : HeightOnePrime A, fracTameSymbolOrderAt hdim p (symb p) f g =
@@ -287,7 +287,7 @@ theorem fracTameSymbolOrderAt_finsum_eq_sum (hdim : ringKrullDim A = 2)
 and `g = c / d` the reciprocity sum of Stacks 0EAX is the alternating sum of the four reciprocity
 sums of Stacks 0EAW on the numerators and denominators. -/
 theorem fracTameSymbolOrderAt_finsum_eq_of_presentation (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     {f g : (FractionRing A)ˣ} (a b c d : nonZeroDivisors A)
     (hf : f = regularFractionUnit (Q := FractionRing A) a *
       (regularFractionUnit (Q := FractionRing A) b)⁻¹)
@@ -314,7 +314,7 @@ of units of the fraction field: writing the arguments as quotients expands the s
 the former. This is the proof of Stacks 0EAX in the source. -/
 theorem fracTameSymbolOrderAt_finsum_eq_zero_of_forall_nonZeroDivisors
     (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal))
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal))
     (h : ∀ x y : nonZeroDivisors A,
       ∑ᶠ p : HeightOnePrime A, tameSymbolOrderAt hdim p (symb p) x y = 0)
     (f g : (FractionRing A)ˣ) :
@@ -332,7 +332,7 @@ other is the agreement of the two summands on the images of nonzerodivisors. Bei
 equivalence, this is a reformulation of Stacks 0EAX rather than a weakening of it. -/
 theorem fracTameSymbolOrderAt_finsum_eq_zero_iff_forall_nonZeroDivisors
     (hdim : ringKrullDim A = 2)
-    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.1.asIdeal)) :
+    (symb : ∀ p : HeightOnePrime A, RegularTameSymbol (Localization.AtPrime p.val.asIdeal)) :
     (∀ f g : (FractionRing A)ˣ,
         ∑ᶠ p : HeightOnePrime A, fracTameSymbolOrderAt hdim p (symb p) f g = 0) ↔
       ∀ x y : nonZeroDivisors A,

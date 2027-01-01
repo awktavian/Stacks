@@ -53,7 +53,6 @@ variable {X : RingedSpace.{u, u}} {A : TopCat.Sheaf CommRingCat.{u} X.carrier} {
 
 /-! Sheaves of modules over a ring sheaf form an abelian category. Finding that at these binders
 exceeds the default instance-synthesis budget, so the global instance is made a local one. -/
-attribute [local instance] _root_.SheafOfModules.instAbelian
 
 /-- **The lax comparison on a local pure tensor**: it carries the pure tensor of two local
 sections over the base ring sheaf to their pure tensor over the structure sheaf. -/

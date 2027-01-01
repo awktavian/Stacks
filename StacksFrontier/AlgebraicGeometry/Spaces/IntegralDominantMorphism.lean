@@ -177,8 +177,8 @@ theorem dimension_le_dimension_add_transcendenceDegree
       genericResidueFieldTranscendenceDegreeAt B S hS s.hom z ≤ r := by
     refine iSup_le fun ξ ↦ ?_
     rw [← eq_of_specializes_of_localRingDimension_eq_zero B S hS s.isAlgebraicSpace_source
-      s.isIntegralSpace_source.isDecentSpace ξ.2.2 s.sourcePoint
-      (s.isGenericPoint_sourcePoint.specializes (Set.mem_univ ξ.1))]
+      s.isIntegralSpace_source.isDecentSpace ξ.property.2 s.sourcePoint
+      (s.isGenericPoint_sourcePoint.specializes (Set.mem_univ ξ.val))]
     exact hdeg.le
   rw [dimension_eq_iSup_localRingDimension B S hS s.source s.isAlgebraicSpace_source]
   refine iSup_le fun z ↦ ?_
@@ -226,7 +226,7 @@ private theorem natCast_le_topologicalKrullDim_of_chain {α : Type*} [Topologica
   rw [topologicalKrullDim]
   exact Order.le_krullDim_iff.mpr ⟨LTSeries.mk n
     (fun i => ⟨closure {z (i : ℕ)}, isIrreducible_singleton.closure, isClosed_closure⟩)
-    (Fin.strictMono_iff_lt_succ.mpr fun i => by simpa using hlt i.1 i.2), by simp⟩
+    (Fin.strictMono_iff_lt_succ.mpr fun i => by simpa using hlt i.val i.isLt), by simp⟩
 
 /-- Conversely, a sober space whose Krull dimension is at least `n` carries a chain of `n`
 nontrivial specializations: take the generic points of a chain of irreducible closed

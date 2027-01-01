@@ -152,7 +152,7 @@ instance instModuleFiniteTwistChartUnivZeroDim (R : Type u) [CommRing R] (d : �
 def zeroDimCochainMap (R : Type u) [CommRing R] (d : ℤ) :
     laurentCechCochains R 0 d 0 →ₗ[R] twistChart R 0 d (Set.univ : Set (Fin (0 + 1))) where
   toFun c := ⟨(c : LaurentCochain R 0) Finset.univ, by
-    have h := (mem_laurentCechCochains.1 c.2).1 Finset.univ
+    have h := (mem_laurentCechCochains.1 c.property).1 Finset.univ
     rwa [Finset.coe_univ] at h⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -169,14 +169,15 @@ def zeroDimCochainEquiv (R : Type u) [CommRing R] (d : ℤ) :
     · rw [eq_univ_of_card_eq S hS]
       exact congrArg (fun y : twistChart R 0 d (Set.univ : Set (Fin (0 + 1))) =>
         (y : (Fin (0 + 1) → ℤ) →₀ R)) h
-    · rw [(mem_laurentCechCochains.1 c₁.2).2 S hS, (mem_laurentCechCochains.1 c₂.2).2 S hS]
+    · rw [(mem_laurentCechCochains.1 c₁.property).2 S hS,
+        (mem_laurentCechCochains.1 c₂.property).2 S hS]
   · refine ⟨⟨fun S => if S = Finset.univ then (x : (Fin (0 + 1) → ℤ) →₀ R) else 0,
       ⟨fun S => ?_, fun S hS => ?_⟩⟩, ?_⟩
     · change (if S = Finset.univ then (x : (Fin (0 + 1) → ℤ) →₀ R) else 0)
         ∈ twistChart R 0 d (S : Set (Fin (0 + 1)))
       by_cases hS : S = Finset.univ
       · rw [ite_eq_left hS, hS, Finset.coe_univ]
-        exact x.2
+        exact x.property
       · rw [ite_eq_right hS]
         exact zero_mem _
     · change (if S = Finset.univ then (x : (Fin (0 + 1) → ℤ) →₀ R) else 0) = 0

@@ -131,7 +131,7 @@ theorem isCompact_finset_inf {ι : Type*} {Z : X.Opens} (hZ : IsQuasiSeparated (
     have hsle : (s.inf V : X.Opens) ≤ Z := (Finset.inf_le hb).trans (hVZ b)
     rw [Finset.inf_cons]
     simpa using hZ ((V a : X.Opens) : Set X) ((s.inf V : X.Opens) : Set X)
-      (fun x hx ↦ hVZ a hx) (V a).2 (hVc a) (fun x hx ↦ hsle hx) (s.inf V).2 ih
+      (fun x hx ↦ hVZ a hx) (V a).is_open' (hVc a) (fun x hx ↦ hsle hx) (s.inf V).is_open' ih
 
 /-- **The degree bound attached to an affine covering of an inverse image.** Let `T ⊆ S` be an
 affine open with `f⁻¹T` quasi-separated, covered by the affine opens `U i`, `i < n`, and let
@@ -253,7 +253,8 @@ theorem exists_isZero_hgroup_preimage_of_isBasis (f : X ⟶ S)
   have hinter : ∀ (i : Fin (t j)) (T' : X.Opens), T' ≤ f ⁻¹ᵁ V → IsCompact (T' : Set X) →
       IsCompact ((T' ⊓ U j i : X.Opens) : Set X) := fun i T' hT' hT'c ↦ by
     simpa using hpreQS j (T' : Set X) ((U j i : X.Opens) : Set X)
-      (fun x hx ↦ hVle (hT' hx)) T'.2 hT'c (fun x hx ↦ hUle i hx) (U j i).2 (hUcompact i)
+      (fun x hx ↦ hVle (hT' hx)) T'.is_open' hT'c (fun x hx ↦ hUle i hx) (U j i).is_open'
+          (hUcompact i)
   have hcover : (f ⁻¹ᵁ V : X.Opens) ⊓ (Finset.univ : Finset (Fin (t j))).sup (U j) = f ⁻¹ᵁ V := by
     have hsup : (Finset.univ : Finset (Fin (t j))).sup (U j) = f ⁻¹ᵁ T j := by
       simpa [Finset.sup_eq_iSup] using hUcover j

@@ -178,11 +178,11 @@ theorem exists_forall_isZero_cohomologyOverField_one_natTensorPow [IsProper f]
   refine ⟨m₀, fun m hm => ?_⟩
   have e : ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj
         (SheafOfModules.unit X.ringCatSheaf)).obj
       (tensorPower X.toRingedSpace.presheaf (structureSheafRing X.toRingedSpace).property L
         (m : ℤ))) : X.Modules) ≅ natTensorPow (C := X.Modules) L m :=
-    Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor X.presheaf X.ringCatSheaf.2 _ ≪≫
+    Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor X.presheaf X.ringCatSheaf.property _ ≪≫
       tensorPowerIsoNatTensorPow L m
   exact (isZero_cohomologyOverField_of_isZero_rightDerived k f _ 1
     (hm₀ m 1 hm Nat.one_pos)).of_iso (cohomologyOverFieldIso k f e 1).symm
@@ -314,7 +314,7 @@ theorem divisorInvertibleDegree_vanishingIdeal_point_pow [IsProper f]
 theorem invertibleCurveDegree_vanishingIdeal_point_pow [IsProper f]
     [SmoothOfRelativeDimension 1 f] (h0 : Module.finrank k (structureSheafCohomology f 0) = 1)
     (hdim : topologicalKrullDim X ≤ 1) (p : Spec (.of k) ⟶ X) (hp : p ≫ f = 𝟙 _) (n : ℕ)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (modulesInvertibleSheaf
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (modulesInvertibleSheaf
       (Scheme.IdealSheafData.vanishingIdeal (⟨{point p}, isClosed_point f p hp⟩ : Closeds X) ^
         n))] :
     invertibleCurveDegree k f hdim (modulesInvertibleSheaf

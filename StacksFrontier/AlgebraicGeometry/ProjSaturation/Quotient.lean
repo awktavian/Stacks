@@ -91,7 +91,7 @@ theorem adjoin_image_eq_top_of_surjective {s : Set A} (ψ : 𝒜 →+*ᵍ ℬ)
   · exact fun x hx ↦ Algebra.subset_adjoin ⟨x, hx, rfl⟩
   · intro r
     simpa using Subalgebra.algebraMap_mem (Algebra.adjoin (ℬ 0) (ψ '' s))
-      (⟨ψ r, ψ.map_mem r.2⟩ : ℬ 0)
+      (⟨ψ r, ψ.map_mem r.property⟩ : ℬ 0)
   · exact fun x y _ _ hx hy ↦ (map_add ψ x y).symm ▸ add_mem hx hy
   · exact fun x y _ _ hx hy ↦ (map_mul ψ x y).symm ▸ mul_mem hx hy
 

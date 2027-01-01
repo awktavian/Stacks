@@ -274,15 +274,15 @@ says `𝒪_{V(I),x} = 𝒪_{X,x}/I_x`.
 Mathlib's `Scheme.IdealSheafData` records an ideal `I.ideal U ⊆ Γ(X, U)` for each *affine* open
 `U`, so the supremum is taken over those; it is not the image of any single one. -/
 noncomputable def stalkIdeal (x : X) : Ideal (X.presheaf.stalk x) :=
-  ⨆ U : {U : X.affineOpens // x ∈ U.1.1},
-    Ideal.map (X.presheaf.germ U.1.1 x U.2).hom (I.ideal U.1)
+  ⨆ U : {U : X.affineOpens // x ∈ U.val.carrier},
+    Ideal.map (X.presheaf.germ U.val.val x U.property).hom (I.ideal U.val)
 
 /-- The germ at `x` of a section of `I` over an affine open containing `x` lies in `I_x`. -/
-theorem germ_mem_stalkIdeal {x : X} (U : X.affineOpens) (hx : x ∈ U.1)
-    {a : Γ(X, U.1)} (ha : a ∈ I.ideal U) :
-    (X.presheaf.germ U.1 x hx).hom a ∈ I.stalkIdeal x :=
-  le_iSup (fun U : {U : X.affineOpens // x ∈ U.1.1} ↦
-    Ideal.map (X.presheaf.germ U.1.1 x U.2).hom (I.ideal U.1)) ⟨U, hx⟩
+theorem germ_mem_stalkIdeal {x : X} (U : X.affineOpens) (hx : x ∈ U.val)
+    {a : Γ(X, U.val)} (ha : a ∈ I.ideal U) :
+    (X.presheaf.germ U.val x hx).hom a ∈ I.stalkIdeal x :=
+  le_iSup (fun U : {U : X.affineOpens // x ∈ U.val.carrier} ↦
+    Ideal.map (X.presheaf.germ U.val.val x U.property).hom (I.ideal U.val)) ⟨U, hx⟩
       (Ideal.mem_map_of_mem _ ha)
 
 /-- The germs of sections of `I` die in the subscheme cut out by `I`. This is the easy half of
@@ -292,7 +292,7 @@ theorem stalkIdeal_le_ker_stalkMap_subschemeι (z : I.subscheme) :
   refine iSup_le fun U ↦ Ideal.map_le_iff_le_comap.2 fun a ha ↦ ?_
   simp only [Ideal.mem_comap, RingHom.mem_ker]
   rw [Scheme.Hom.germ_stalkMap_apply,
-    RingHom.mem_ker.1 ((I.ker_subschemeι_app U.1).ge ha), map_zero]
+    RingHom.mem_ker.1 ((I.ker_subschemeι_app U.val).ge ha), map_zero]
 
 /-- **The stalk of the closed subscheme cut out by an ideal sheaf.** For a point `z` of
 `I.subscheme` with image `x = I.subschemeι z` in `X`, the stalk map `𝒪_{X,x} ⟶ 𝒪_{V(I),z}` has
@@ -311,13 +311,13 @@ theorem ker_stalkMap_subschemeι (z : I.subscheme) :
       = (I.subscheme.presheaf.germ (I.subschemeι ⁻¹ᵁ U) z hxU) 0 := by
     rwa [map_zero]
   obtain ⟨W, hzW, iU, iV, hW⟩ := I.subscheme.presheaf.germ_eq z hxU hxU _ _ hs'
-  obtain ⟨t, ht, hpre⟩ := (I.subschemeι.isEmbedding.isInducing.isOpen_iff).1 W.2
+  obtain ⟨t, ht, hpre⟩ := (I.subschemeι.isEmbedding.isInducing.isOpen_iff).1 W.is_open'
   set V'' : X.Opens := ⟨t, ht⟩
   have hWV : W = I.subschemeι ⁻¹ᵁ V'' := TopologicalSpace.Opens.ext hpre.symm
   have hxV'' : I.subschemeι z ∈ V'' := show z ∈ I.subschemeι ⁻¹ᵁ V'' from hWV ▸ hzW
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVsub⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show I.subschemeι z ∈ (U ⊓ V'' : X.Opens) from ⟨hxU, hxV''⟩) (U ⊓ V'').2
+      (show I.subschemeι z ∈ (U ⊓ V'' : X.Opens) from ⟨hxU, hxV''⟩) (U ⊓ V'').is_open'
   have hVU : V ≤ U := hVsub.trans inf_le_left
   have hVV : V ≤ V'' := hVsub.trans inf_le_right
   have h1 : I.subschemeι ⁻¹ᵁ V ≤ W := hWV ▸ I.subschemeι.preimage_mono hVV

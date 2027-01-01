@@ -379,7 +379,7 @@ variable {𝒜 : BasedCategory.{u, u + 1} (BigFppfOver B S hS)}
 size of the recorded base, which is an object of the site. -/
 theorem contains_spectrum_fieldValuedPoint (p : FieldValuedPoint B S hS 𝒜) :
     B.Contains (Spec (.of p.carrier)) := by
-  have hb : ((BigFppfOver.toScheme B S hS).obj p.base).size < B.cutoff := p.base.left.2
+  have hb : ((BigFppfOver.toScheme B S hS).obj p.base).size < B.cutoff := p.base.left.property
   rw [Scheme.size_congr p.isSpec] at hb
   exact hb
 
@@ -1221,7 +1221,7 @@ stacks of Stacks 03YS that the two algebraic spaces determine. -/
 noncomputable abbrev algebraicSpaceStackMap {T G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hT : IsAlgebraicSpace B S hS T) (hG : IsAlgebraicSpace B S hS G) (g : T ⟶ G) :
     algebraicSpaceStack.{u, w} B S hS T hT ⟶ algebraicSpaceStack.{u, w} B S hS G hG :=
-  Bicategory.InducedBicategory.mkHom (associatedMap B S hS g).1
+  Bicategory.InducedBicategory.mkHom (associatedMap B S hS g).val
 
 /-- **A morphism of algebraic spaces over `S` is locally of finite type exactly when the
 1-morphism of algebraic stacks it induces is.** The smooth-diagram test of Stacks 06FS is read

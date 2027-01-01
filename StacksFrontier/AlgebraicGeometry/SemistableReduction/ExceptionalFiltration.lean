@@ -118,7 +118,7 @@ public theorem span_pow_eq_span_range_genMonomial (n : ℕ) :
     · rw [pow_succ, ih, Ideal.span_mul_span]
       refine Ideal.span_le.2 ?_
       rintro a ⟨m, ⟨j, rfl⟩, g, hg, rfl⟩
-      have hj : (j : ℕ) ≤ n := Nat.lt_succ_iff.1 j.2
+      have hj : (j : ℕ) ≤ n := Nat.lt_succ_iff.1 j.isLt
       rcases hg with hg | hg
       · rw [hg]
         exact Ideal.subset_span ⟨⟨(j : ℕ), by omega⟩, (genMonomial_mul_gen₁ x y hj).symm⟩
@@ -126,7 +126,7 @@ public theorem span_pow_eq_span_range_genMonomial (n : ℕ) :
         exact Ideal.subset_span
           ⟨⟨(j : ℕ) + 1, by omega⟩, (genMonomial_mul_gen₂ x y n (j : ℕ)).symm⟩
     · rintro a ⟨j, rfl⟩
-      exact genMonomial_mem_span_pow x y (Nat.lt_succ_iff.1 j.2)
+      exact genMonomial_mem_span_pow x y (Nat.lt_succ_iff.1 j.isLt)
 
 /-- Every element of `(x, y) ^ n` is an `A`-linear combination of the degree-`n` monomials
 in `x` and `y`. -/
@@ -137,7 +137,7 @@ public theorem exists_repr_of_mem_span_pow {n : ℕ} {a : A}
   obtain ⟨c, hc⟩ := Submodule.mem_span_range_iff_exists_fun A |>.1 ha
   refine ⟨fun j => if h : j < n + 1 then c ⟨j, h⟩ else 0, ?_⟩
   rw [← hc, Finset.sum_range fun j => (if h : j < n + 1 then c ⟨j, h⟩ else 0) * genMonomial x y n j]
-  exact Finset.sum_congr rfl fun j _ => by simp [j.2]
+  exact Finset.sum_congr rfl fun j _ => by simp [j.isLt]
 
 /-- Any `A`-linear combination of the degree-`n` monomials in `x` and `y` lies in
 `(x, y) ^ n`. -/

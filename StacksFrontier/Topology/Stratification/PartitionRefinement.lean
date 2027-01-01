@@ -245,13 +245,13 @@ lemma split_partition_on_complement {X : Type u}
   have hlc_q : ∀ ib, IsLocallyClosed (qparts ib) := by
     intro ⟨i, b⟩
     have h1 : IsLocallyClosed (Subtype.val ⁻¹' (parts i) : Set ↥Uᶜ) :=
-      (hlc i).preimage continuous_subtype_val
+      (hlc i).preimage continuous_subtypeVal
     cases b
     · have h2 : IsLocallyClosed ((Subtype.val ⁻¹' (closure U))ᶜ : Set ↥Uᶜ) :=
-        (isClosed_closure.preimage continuous_subtype_val).isOpen_compl.isLocallyClosed
+        (isClosed_closure.preimage continuous_subtypeVal).isOpen_compl.isLocallyClosed
       exact h1.inter h2
     · have h2 : IsLocallyClosed (Subtype.val ⁻¹' (closure U) : Set ↥Uᶜ) :=
-        isClosed_closure.isLocallyClosed.preimage continuous_subtype_val
+        isClosed_closure.isLocallyClosed.preimage continuous_subtypeVal
       exact h1.inter h2
   have hpd_q : ∀ ⦃ib jb : ι × Bool⦄, ib ≠ jb → Disjoint (qparts ib) (qparts jb) := by
     intro ⟨i, b⟩ ⟨j, c⟩ hne
@@ -398,7 +398,7 @@ lemma subspace_good_strat_from_smaller_closed
   have hFclosed : IsClosed F.carrier := F.isClosed'
   have hUcClosed : IsClosed (Uᶜ : Set ↥F.carrier) := hUopen.isClosed_compl
   have himg_closed : IsClosed (Subtype.val '' (Uᶜ : Set ↥F.carrier)) :=
-    hFclosed.isClosedMap_subtype_val _ hUcClosed
+    hFclosed.isClosedMap_subtypeVal _ hUcClosed
   let G : TopologicalSpace.Closeds X := ⟨Subtype.val '' (Uᶜ : Set ↥F.carrier), himg_closed⟩
   have hG_le : G ≤ F := fun x hx => by obtain ⟨⟨y, hy⟩, _, rfl⟩ := hx; exact hy
   have hG_lt : G < F := by
@@ -434,7 +434,7 @@ lemma good_stratification_induction {X : Type u}
     (hQfin : Q.IsFinite) :
     ∃ Q' : TopPartitionOpenCover.{u, u} ↥F.carrier,
       Q'.IsFinite ∧ Q'.IsGood ∧ Q'.Refines Q := by
-  apply (TopologicalSpace.instWellFoundedLTClosedsOfNoetherianSpace (α := X)).wf.induction
+  apply WellFounded.induction (TopologicalSpace.instWellFoundedLTClosedsOfNoetherianSpace (α := X))
     (C := fun F => ∀ (Q : TopPartitionOpenCover.{u, u} ↥F.carrier),
       Q.IsFinite →
       ∃ Q' : TopPartitionOpenCover.{u, u} ↥F.carrier,
@@ -511,7 +511,7 @@ theorem main_theorem09Y5 (X : Type u) [TopologicalSpace X]
     ι := ι'
     parts := fun i => Subtype.val ⁻¹' (Pu.parts i)
     locallyClosed := fun i =>
-      (Pu.locallyClosed i).preimage continuous_subtype_val
+      (Pu.locallyClosed i).preimage continuous_subtypeVal
     pairwiseDisjoint := fun {i j} hij =>
       (Pu.pairwiseDisjoint hij).preimage _
     covers := by

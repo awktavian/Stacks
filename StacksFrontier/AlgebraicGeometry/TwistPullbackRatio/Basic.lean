@@ -152,10 +152,6 @@ universe u w
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-- `O(1)` on `Proj S`, as a module on the scheme. -/
 noncomputable abbrev O1 : (AlgebraicGeometry.Proj 𝒮).Modules := twistingSheaf 𝒮 (1 : ℤ)
 
@@ -179,23 +175,23 @@ theorem degreeSection_res_eq {p q : S} (hp : p ∈ 𝒮 1) (hq : q ∈ 𝒮 1) :
   refine Subtype.ext (funext fun x => ?_)
   have key : ∀ (a : S) (ha : a ∈ 𝒮 1), ((O1 𝒮).presheaf.map
         (homOfLE (le_top (a := AlgebraicGeometry.Proj.basicOpen 𝒮 q))).op
-        (degreeSection 𝒮 1 ⟨a, ha⟩)).1 x =
-      Localization.mk a (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+        (degreeSection 𝒮 1 ⟨a, ha⟩)).val x =
+      Localization.mk a (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
     fun a ha => degreeSection_apply 𝒮 1 ⟨a, ha⟩ _
   have hR : ((AlgebraicGeometry.Proj.awayToSection 𝒮 q).hom
           (Away.mk 𝒮 hq 1 p (by simpa using hp)) •
         (O1 𝒮).presheaf.map
           (homOfLE (le_top (a := AlgebraicGeometry.Proj.basicOpen 𝒮 q))).op
-          (degreeSection 𝒮 1 ⟨q, hq⟩)).1 x =
+          (degreeSection 𝒮 1 ⟨q, hq⟩)).val x =
       HomogeneousLocalization.val
           (((AlgebraicGeometry.Proj.awayToSection 𝒮 q).hom
-            (Away.mk 𝒮 hq 1 p (by simpa using hp))).1 x) *
+            (Away.mk 𝒮 hq 1 p (by simpa using hp))).val x) *
         ((O1 𝒮).presheaf.map
           (homOfLE (le_top (a := AlgebraicGeometry.Proj.basicOpen 𝒮 q))).op
-          (degreeSection 𝒮 1 ⟨q, hq⟩)).1 x := rfl
+          (degreeSection 𝒮 1 ⟨q, hq⟩)).val x := rfl
   have hval : HomogeneousLocalization.val
       (((AlgebraicGeometry.Proj.awayToSection 𝒮 q).hom
-        (Away.mk 𝒮 hq 1 p (by simpa using hp))).1 x) =
+        (Away.mk 𝒮 hq 1 p (by simpa using hp))).val x) =
       Localization.mk p ⟨q ^ 1, _⟩ := rfl
   rw [key p hp, hR, hval, key q hq, Localization.mk_mul]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp; ring))
@@ -266,7 +262,6 @@ theorem appLE_awayToSection (t : Fin (n + 1) → Γ(V, ⊤))
     ((V.basicOpen (sectionsHom t (MvPolynomial.X i))).topIso.inv)).mp
       ((Category.assoc _ _ _).trans h3)
   exact CategoryTheory.ConcreteCategory.congr_hom h5 z
-
 
 /-- The degree-zero fraction `Tⱼ / Tᵢ` on the standard chart `D₊(Tᵢ)`. -/
 noncomputable def coordFraction (i j : Fin (n + 1)) :

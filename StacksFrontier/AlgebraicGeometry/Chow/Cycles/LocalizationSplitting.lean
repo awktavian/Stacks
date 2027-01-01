@@ -95,7 +95,7 @@ theorem isCompact_inter_of_isLocallyNoetherian {X : Scheme.{u}} [IsLocallyNoethe
   have : IsNoetherian V.toScheme := ⟨⟩
   have hnoeth : NoetherianSpace V.toScheme := inferInstance
   rw [← Subtype.image_preimage_coe]
-  exact (hnoeth.isCompact (Subtype.val ⁻¹' s)).image continuous_subtype_val
+  exact (hnoeth.isCompact (Subtype.val ⁻¹' s)).image continuous_subtypeVal
 
 /-! ### Families supported on a subset -/
 
@@ -132,8 +132,8 @@ again locally finite. -/
 noncomputable def locallyFiniteTruncate (W : Set X) :
     locallyFiniteDirectSum X T G →+ locallyFiniteDirectSum X T G where
   toFun a :=
-    ⟨fun x => if (x : X) ∈ W then a.1 x else 0, fun V hV =>
-      ((a.2 V hV).subset (by
+    ⟨fun x => if (x : X) ∈ W then a.val x else 0, fun V hV =>
+      ((a.property V hV).subset (by
         intro x hx
         refine ⟨hx.1, ?_⟩
         by_cases hxW : (x : X) ∈ W
@@ -152,12 +152,12 @@ zero otherwise. -/
 @[simp]
 theorem locallyFiniteTruncate_apply_coe (W : Set X) (a : locallyFiniteDirectSum X T G)
     (x : T) :
-    (locallyFiniteTruncate G W a).1 x = if (x : X) ∈ W then a.1 x else 0 := rfl
+    (locallyFiniteTruncate G W a).val x = if (x : X) ∈ W then a.val x else 0 := rfl
 
 /-- Truncation to `W` lands in the families supported on `W`. -/
 theorem locallyFiniteTruncate_mem_supportedOn (W : Set X)
     (a : locallyFiniteDirectSum X T G) :
-    (locallyFiniteTruncate G W a).1 ∈ supportedOn X T G W := by
+    (locallyFiniteTruncate G W a).val ∈ supportedOn X T G W := by
   classical
   intro x hx
   simp [hx]
@@ -172,7 +172,7 @@ theorem locallyFiniteTruncate_add_compl (W : Set X) (a : locallyFiniteDirectSum 
 
 /-- A family already supported on `W` is unchanged by truncation to `W`. -/
 theorem locallyFiniteTruncate_of_mem_supportedOn (W : Set X)
-    (a : locallyFiniteDirectSum X T G) (ha : a.1 ∈ supportedOn X T G W) :
+    (a : locallyFiniteDirectSum X T G) (ha : a.val ∈ supportedOn X T G W) :
     locallyFiniteTruncate G W a = a := by
   classical
   refine Subtype.ext (funext fun x => ?_)
@@ -199,7 +199,7 @@ def supportedOnSubgroup (X : Scheme.{u}) (T : Set X) (G : T → Type v)
 if its underlying family lies in `supportedOn X T G W`. -/
 @[simp]
 theorem mem_supportedOnSubgroup {W : Set X} {a : locallyFiniteDirectSum X T G} :
-    a ∈ supportedOnSubgroup X T G W ↔ a.1 ∈ supportedOn X T G W := Iff.rfl
+    a ∈ supportedOnSubgroup X T G W ↔ a.val ∈ supportedOn X T G W := Iff.rfl
 
 /-- **The families supported on `W` and those supported on its complement are complementary
 subgroups of the locally finite direct sum.** Equivalently the sequence

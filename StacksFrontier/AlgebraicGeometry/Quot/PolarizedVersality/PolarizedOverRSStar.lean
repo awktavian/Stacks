@@ -47,8 +47,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The fibre of `S-𝒫olarized` over `V` is the fibre of `𝒫olarized` over `V.left`. -/
 def fiberFunctor (V : BigFppfOver B S hS) :
     (projection B S hS).Fiber V ⥤ (polarizedProjection B).Fiber V.left where
-  obj x := ⟨x.1.polarized, congrArg Comma.left x.2⟩
-  map φ := ⟨φ.1.polarizedHom, isHomLift_polarizedProjection (𝟙 V) φ.1 φ.2⟩
+  obj x := ⟨x.val.polarized, congrArg Comma.left x.property⟩
+  map φ := ⟨φ.val.polarizedHom, isHomLift_polarizedProjection (𝟙 V) φ.val φ.property⟩
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -77,14 +77,15 @@ instance (V : BigFppfOver B S hS) : (fiberFunctor V).Full where
   map_surjective {x y} ψ := by
     obtain ⟨ψ, hψ⟩ := ψ
     have hfac := IsHomLift.fac' (polarizedProjection B) (𝟙 V.left) ψ
-    have hb : ψ.baseMap ≫ y.1.toBase = x.1.toBase := by
-      rw [toBase_eq y.2, toBase_eq x.2]
+    have hb : ψ.baseMap ≫ y.val.toBase = x.val.toBase := by
+      rw [toBase_eq y.property, toBase_eq x.property]
       exact comp_eqToHom_hom_eq (𝟙 V) ψ.baseMap _ _ hfac
-    exact ⟨⟨homMk ψ hb, isHomLift_projection (𝟙 V) (homMk ψ hb) x.2 y.2 hψ⟩, rfl⟩
+    exact ⟨⟨homMk ψ hb, isHomLift_projection (𝟙 V) (homMk ψ hb) x.property y.property hψ⟩, rfl⟩
 
 /-- The functor `fiberFunctor V` is essentially surjective. -/
 instance (V : BigFppfOver B S hS) : (fiberFunctor V).EssSurj where
-  mem_essImage z := ⟨⟨ofBase z.1 V z.2, projection_obj_ofBase z.1 V z.2⟩, ⟨Iso.refl _⟩⟩
+  mem_essImage z := ⟨⟨ofBase z.val V z.property, projection_obj_ofBase z.val V z.property⟩,
+      ⟨Iso.refl _⟩⟩
 
 /-- The functor `fiberFunctor V` is an equivalence. -/
 instance (V : BigFppfOver B S hS) : (fiberFunctor V).IsEquivalence where

@@ -60,10 +60,10 @@ symbol. -/
 private lemma move_entry (e : AdmissibleSequence R M)
     (j i : Fin (moduleLength R M)) (hji : j.val ≤ i.val)
     (hi : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.1 i ∈ initialSpan (R := R) e.1 j.val) :
+      r • e.val i ∈ initialSpan (R := R) e.val j.val) :
     ∃ f : AdmissibleSequence R M,
-      initialSpan (R := R) f.1 (moduleLength R M) = initialSpan e.1 (moduleLength R M) ∧
-      (∀ k, k.val < j.val → f.1 k = e.1 k) ∧ f.1 j = e.1 i ∧
+      initialSpan (R := R) f.val (moduleLength R M) = initialSpan e.val (moduleLength R M) ∧
+      (∀ k, k.val < j.val → f.val k = e.val k) ∧ f.val j = e.val i ∧
       symbol f ∈ (IsLocalRing.ResidueField R) ∙ symbol e := by
   classical
   by_cases h : j = i
@@ -74,12 +74,12 @@ private lemma move_entry (e : AdmissibleSequence R M)
   have hbi : b.val + 1 = i.val := by dsimp [b]; omega
   have hjb : j.val ≤ b.val := by dsimp [b]; omega
   have ha : ∀ r, r ∈ IsLocalRing.maximalIdeal R →
-      r • e.1 i ∈ initialSpan (R := R) e.1 b.val :=
-    fun r hr ↦ initialSpan_mono e.1 hjb (hi r hr)
-  let g : AdmissibleSequence R M := ⟨swapEntries e.1 i b, admissible_swap e i b hbi ha⟩
+      r • e.val i ∈ initialSpan (R := R) e.val b.val :=
+    fun r hr ↦ initialSpan_mono e.val hjb (hi r hr)
+  let g : AdmissibleSequence R M := ⟨swapEntries e.val i b, admissible_swap e i b hbi ha⟩
   have hg (r : R) (hr : r ∈ IsLocalRing.maximalIdeal R) :
-      r • g.1 b ∈ initialSpan (R := R) g.1 j.val := by
-    show r • swapEntries e.1 i b b ∈ initialSpan (R := R) (swapEntries e.1 i b) j.val
+      r • g.val b ∈ initialSpan (R := R) g.val j.val := by
+    change r • swapEntries e.val i b b ∈ initialSpan (R := R) (swapEntries e.val i b) j.val
     rw [initialSpan_swap _ _ _ (by omega)]
     simpa [swapEntries] using hi r hr
   obtain ⟨f, hfspan, hfprev, hfj, hfsym⟩ := move_entry g j b hjb hg
@@ -87,7 +87,7 @@ private lemma move_entry (e : AdmissibleSequence R M)
   · exact initialSpan_swap _ _ _ (by simp only [Fin.is_lt])
   · intro k hk
     rw [hfprev k hk]
-    show swapEntries e.1 i b k = e.1 k
+    change swapEntries e.val i b k = e.val k
     have hki : k ≠ i := by intro h; subst k; omega
     have hkb : k ≠ b := by intro h; subst k; omega
     simp [swapEntries, Equiv.swap_apply_of_ne_of_ne hki hkb]
@@ -98,37 +98,37 @@ termination_by i.val
 /-- Inductively match the target sequence entry by entry, keeping its symbol in the line
 spanned by the symbol of the spanning sequence `f`. -/
 private lemma symbol_mem_of_agree (e f : AdmissibleSequence R M)
-    (hf : initialSpan (R := R) f.1 (moduleLength R M) = ⊤)
-    (j : ℕ) (hj : j ≤ moduleLength R M) (hprev : ∀ k, k.val < j → f.1 k = e.1 k) :
+    (hf : initialSpan (R := R) f.val (moduleLength R M) = ⊤)
+    (j : ℕ) (hj : j ≤ moduleLength R M) (hprev : ∀ k, k.val < j → f.val k = e.val k) :
     symbol e ∈ (IsLocalRing.ResidueField R) ∙ symbol f := by
   classical
   by_cases hjn : j = moduleLength R M
   · have hfe : f = e := Subtype.ext (funext fun k ↦ hprev k (hjn ▸ k.is_lt))
     subst f; exact Submodule.mem_span_singleton_self _
   let a : Fin (moduleLength R M) := ⟨j, by omega⟩
-  have hp : initialSpan (R := R) f.1 j = initialSpan e.1 j := initialSpan_congr hprev
-  by_cases hdep : e.1 a ∈ initialSpan (R := R) e.1 j
+  have hp : initialSpan (R := R) f.val j = initialSpan e.val j := initialSpan_congr hprev
+  by_cases hdep : e.val a ∈ initialSpan (R := R) e.val j
   · exact symbol_eq_zero_of_mem_spanBefore e a hdep ▸ Submodule.zero_mem _
-  have hx : e.1 a ∉ initialSpan (R := R) f.1 j := hp ▸ hdep
-  obtain ⟨i, unit, y, hji, hiy, hy⟩ := exists_unit_entry f hf (e.1 a) hx
+  have hx : e.val a ∉ initialSpan (R := R) f.val j := hp ▸ hdep
+  obtain ⟨i, unit, y, hji, hiy, hy⟩ := exists_unit_entry f hf (e.val a) hx
   have hea (r : R) (hr : r ∈ IsLocalRing.maximalIdeal R) :
-      r • e.1 a ∈ initialSpan (R := R) f.1 j := hp.symm ▸ e.2 a r hr
-  have hadm := admissible_update f i (e.1 a) y unit hiy hy
-    (fun r hr ↦ initialSpan_mono f.1 hji (hea r hr))
-  let g : AdmissibleSequence R M := ⟨Function.update f.1 i (e.1 a), hadm⟩
-  have hgspan : initialSpan (R := R) g.1 (moduleLength R M) = ⊤ :=
-    (initialSpan_update f.1 i (e.1 a) y unit hiy hy _).trans hf
+      r • e.val a ∈ initialSpan (R := R) f.val j := hp.symm ▸ e.property a r hr
+  have hadm := admissible_update f i (e.val a) y unit hiy hy
+    (fun r hr ↦ initialSpan_mono f.val hji (hea r hr))
+  let g : AdmissibleSequence R M := ⟨Function.update f.val i (e.val a), hadm⟩
+  have hgspan : initialSpan (R := R) g.val (moduleLength R M) = ⊤ :=
+    (initialSpan_update f.val i (e.val a) y unit hiy hy _).trans hf
   have hgmem : symbol g ∈ (IsLocalRing.ResidueField R) ∙ symbol f :=
     (Submodule.smul_mem_iff_of_isUnit _ (unit.isUnit.map (IsLocalRing.residue R))).mp
-      (symbol_unitChange f i unit (e.1 a) y hiy hy hadm ▸ Submodule.mem_span_singleton_self _)
+      (symbol_unitChange f i unit (e.val a) y hiy hy hadm ▸ Submodule.mem_span_singleton_self _)
   have hgadm (r : R) (hr : r ∈ IsLocalRing.maximalIdeal R) :
-      r • g.1 i ∈ initialSpan (R := R) g.1 a.val := by
-    show r • Function.update f.1 i (e.1 a) i ∈
-      initialSpan (R := R) (Function.update f.1 i (e.1 a)) j
-    rw [Function.update_self, initialSpan_update f.1 i (e.1 a) y unit hiy hy]
+      r • g.val i ∈ initialSpan (R := R) g.val a.val := by
+    change r • Function.update f.val i (e.val a) i ∈
+      initialSpan (R := R) (Function.update f.val i (e.val a)) j
+    rw [Function.update_self, initialSpan_update f.val i (e.val a) y unit hiy hy]
     exact hea r hr
   obtain ⟨f', hf'span, hf'prev, hf'a, hf'mem⟩ := move_entry g a i hji hgadm
-  have hagree : ∀ k, k.val < j + 1 → f'.1 k = e.1 k := by
+  have hagree : ∀ k, k.val < j + 1 → f'.val k = e.val k := by
     intro k hk
     by_cases hka : k = a
     · subst k
@@ -138,7 +138,7 @@ private lemma symbol_mem_of_agree (e f : AdmissibleSequence R M)
         dsimp [a] at this
         omega
       rw [hf'prev k hkj]
-      show Function.update f.1 i (e.1 a) k = e.1 k
+      change Function.update f.val i (e.val a) k = e.val k
       rw [Function.update_of_ne (show k ≠ i by intro heq; subst k; omega), hprev k hkj]
   have ih := symbol_mem_of_agree e f' (hf'span.trans hgspan) (j + 1) (by omega) hagree
   exact mem_span_singleton_trans (mem_span_singleton_trans ih hf'mem) hgmem
@@ -148,10 +148,10 @@ termination_by moduleLength R M - j
 spans a finite-length module generates its determinant over the residue field. -/
 @[stacks 02P7 "generators", stacks 02P9 "generators"]
 public theorem span_symbol_eq_top (_hM : IsFiniteLength R M)
-    (e : AdmissibleSequence R M) (he : Submodule.span R (Set.range e.1) = ⊤) :
+    (e : AdmissibleSequence R M) (he : Submodule.span R (Set.range e.val) = ⊤) :
     (IsLocalRing.ResidueField R) ∙ symbol e = ⊤ := by
   apply eq_top_of_symbols_mem; intro f
-  exact symbol_mem_of_agree f e ((initialSpan_all e.1).trans he) 0 (Nat.zero_le _)
+  exact symbol_mem_of_agree f e ((initialSpan_all e.val).trans he) 0 (Nat.zero_le _)
     (fun _ h ↦ by omega)
 
 /-- **Stacks Project, Tag 02P7.** The determinant of a finite-length module over a local
@@ -162,7 +162,7 @@ public theorem finrank_determinant_le_one
     [AddCommGroup M] [Module R M] (hM : IsFiniteLength R M) :
     Module.finrank (IsLocalRing.ResidueField R) (determinant R M) ≤ 1 := by
   classical
-  by_cases hex : ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.1) = ⊤
+  by_cases hex : ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.val) = ⊤
   · obtain ⟨e, he⟩ := hex
     exact finrank_le_one (symbol e) fun x ↦
       Submodule.mem_span_singleton.mp (span_symbol_eq_top hM e he ▸ Submodule.mem_top)

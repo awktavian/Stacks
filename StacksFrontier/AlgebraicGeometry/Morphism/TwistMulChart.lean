@@ -50,7 +50,8 @@ inputs as open. Each of them is available.
    already proved **at the scheme-level spelling this area uses**, in both directions, as
    `Stacks.AlgebraicGeometry.TwistMultTransport.comparison_pullbackComp` and
    `comparison_pullbackComp_hom`
-   (`StacksFrontier/AlgebraicGeometry/TwistMultTransport/Structural.lean:209` and `:348`) — stated for
+   (`StacksFrontier/AlgebraicGeometry/TwistMultTransport/Structural.lean:209` and `:348`) —
+   stated for
    `AlgebraicGeometry.Scheme.Modules.pullbackComp`, `Stacks.PullbackTensorIso.pullbackTensorIso`
    and `Stacks.SheafOfModules.TensorStalkRingedSpace.tensorSheafMap`, which are the three spellings
    `TwistMul.lean` is written in. It is not obtained from `comparison_tensor`: it is proved
@@ -143,8 +144,6 @@ namespace Stacks.AlgebraicGeometry.Tag07ZGTwist
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}}
 
@@ -196,87 +195,124 @@ True by `rfl`: `restrictTensorIso` is *defined* as that composite, and the Tag 0
 definition — `Stacks.AlgebraicGeometry.RestrictionSections.comparisonIsoApp`, over a morphism of
 ringed spaces — is the same term as `Stacks.PullbackTensorIso.pullbackTensorIso`'s component over
 the underlying morphism of schemes. So the ringed-space/scheme spelling crossing that the
-implementation notes of `StacksFrontier/AlgebraicGeometry/PullbackTensorIso/Composite.lean` report as
-unaffordable *at the level of morphisms* is, for this pair of spellings, free. -/
+implementation notes of `StacksFrontier/AlgebraicGeometry/PullbackTensorIso/Composite.lean` report
+as unaffordable *at the level of morphisms* is, for this pair of spellings, free. -/
 public theorem restrictTensorIso_hom_chart :
-    (restrictTensorIso ((relativeProj A).chart U.1 U.2)
+    (restrictTensorIso ((relativeProj A).chart U.val U.property)
           (relativeTwist A m) (relativeTwist A n)).hom =
-      (Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.1 U.2)).hom.app
+      (Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.val U.property)).hom.app
           (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
               ⟨(((relativeProj A).scheme.toRingedSpace)).presheaf,
                 (((relativeProj A).scheme.toRingedSpace)).IsSheaf⟩))).obj
             (relativeTwist A m, relativeTwist A n)) ≫
         (Stacks.PullbackTensorIso.pullbackTensorIso
-            ((relativeProj A).chart U.1 U.2).toLRSHom.toShHom).hom.app
+            ((relativeProj A).chart U.val U.property).toLRSHom.toShHom).hom.app
               (relativeTwist A m, relativeTwist A n) ≫
           ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-              ⟨(((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).presheaf,
-                (((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).IsSheaf⟩)).map
+              ⟨(((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).presheaf,
+                (((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).IsSheaf⟩)).map
             ((((Scheme.Modules.restrictFunctorIsoPullback
-                ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A m)),
+                ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A m)),
               ((Scheme.Modules.restrictFunctorIsoPullback
-                ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A n))) :
+                ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A n))) :
               (_, _) ⟶ (_, _))) := rfl
 
 /-- **The chart identification on the `n`-th relative twist, factored** into the identification of
-restriction with inverse image and Tag 01NR's chart identification. True by `rfl`:
-`Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso` is defined as that composite. -/
+restriction with inverse image and Tag 01NR's chart identification.
+`Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso` is defined as that composite of
+isomorphisms, and the forward map is read off by `CategoryTheory.Iso.trans_hom`,
+`CategoryTheory.Iso.symm_hom` and `CategoryTheory.Iso.app_inv`. Proved by `rfl` directly at the
+level of morphisms, the declaration costs most of a heartbeat budget: the unifier decomposes both
+composites in the category of sheaves of modules instead of unfolding `chartTwistIso`. -/
 public theorem chartTwistIso_hom_factor :
     (chartTwistIso A n U).hom =
       (Scheme.Modules.restrictFunctorIsoPullback
-          ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A n) ≫
-        ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 n).hom := rfl
+          ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A n) ≫
+        ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
+          U.val U.property n).hom :=
+  (congrArg Iso.hom (show chartTwistIso A n U =
+      ((Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.val U.property)).app
+        (relativeTwist A n)).symm ≪≫
+        (GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.val U.property n
+        from rfl)).trans
+    ((Iso.trans_hom _ _).trans (congrArg
+      (· ≫ ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
+        U.val U.property n).hom)
+      ((Iso.symm_hom _).trans (Iso.app_inv _ _))))
+
+/-- **The tensor product of two morphisms given as composites is the composite of the tensor
+products**, for morphisms of `𝒪_X`-modules on a scheme composed in `X.Modules`.
+
+This is `Stacks.AlgebraicGeometry.TwistMultTransport.tensorSheafMap_comp` with the two composites
+named by hypotheses. Every object and morphism is a variable, so the passage from composition in
+`X.Modules` to composition in the category of sheaves of modules over the ringed space, where
+`tensorSheafMap_comp` is stated, is checked here once; applied to concrete morphisms the lemma
+only matches them. -/
+public theorem tensorSheafMap_eq_comp_of_eq {X : Scheme.{u}} {P P' P'' Q Q' Q'' : X.Modules}
+    {f : P ⟶ P''} {g : Q ⟶ Q''} (a : P ⟶ P') (a' : P' ⟶ P'') (b : Q ⟶ Q') (b' : Q' ⟶ Q'')
+    (hf : f = a ≫ a') (hg : g = b ≫ b') :
+    ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+        ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map ((f, g) : (_, _) ⟶ (_, _))) =
+      ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+          ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map ((a, b) : (_, _) ⟶ (_, _))) ≫
+        ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
+            ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩)).map
+          ((a', b') : (_, _) ⟶ (_, _))) := by
+  subst hf hg
+  exact tensorSheafMap_comp X.toRingedSpace a a' b b'
 
 /-- **The tensor product of the chart identifications on the `m`-th and the `n`-th twist, split**
 into the tensor product of the two restriction-to-inverse-image identifications followed by the
-tensor product of Tag 01NR's two chart identifications. Both morphism arguments of
-`Stacks.AlgebraicGeometry.TwistMultTransport.tensorSheafMap_comp` are written out rather than
-inferred, for the reason recorded in
-`StacksFrontier/AlgebraicGeometry/TwistMultCompat/Generic.lean`. -/
+tensor product of Tag 01NR's two chart identifications: `tensorSheafMap_eq_comp_of_eq` at the
+factorizations `chartTwistIso_hom_factor`. -/
 public theorem tensorSheafMap_chartTwistIso :
     ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-        ⟨(((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).presheaf,
-          (((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).IsSheaf⟩)).map
+        ⟨(((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).presheaf,
+          (((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).IsSheaf⟩)).map
       (((chartTwistIso A m U).hom, (chartTwistIso A n U).hom) : (_, _) ⟶ (_, _))) =
       ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-          ⟨(((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).presheaf,
-            (((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).IsSheaf⟩)).map
+          ⟨(((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).presheaf,
+            (((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).IsSheaf⟩)).map
         ((((Scheme.Modules.restrictFunctorIsoPullback
-            ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A m)),
+            ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A m)),
           ((Scheme.Modules.restrictFunctorIsoPullback
-            ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A n))) :
+            ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A n))) :
           (_, _) ⟶ (_, _))) ≫
         ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-            ⟨(((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).presheaf,
-              (((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).IsSheaf⟩)).map
-          ((((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 m).hom,
-            ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 n).hom) :
+            ⟨(((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).presheaf,
+              (((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).IsSheaf⟩)).map
+          ((((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
+                U.val U.property m).hom,
+            ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
+                U.val U.property n).hom) :
             (_, _) ⟶ (_, _))) :=
-  tensorSheafMap_comp (AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace
+  tensorSheafMap_eq_comp_of_eq
     ((Scheme.Modules.restrictFunctorIsoPullback
-      ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A m))
-    ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 m).hom
+      ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A m))
+    ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.val U.property m).hom
     ((Scheme.Modules.restrictFunctorIsoPullback
-      ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A n))
-    ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 n).hom
+      ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A n))
+    ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.val U.property n).hom
+    (chartTwistIso_hom_factor A m U) (chartTwistIso_hom_factor A n U)
 
 /-- **Naturality of the restriction-to-inverse-image identification at the product of the relative
 twists**, read backwards: the inverse image of the product followed by the identification on the
 `(m + n)`-th twist is the identification at the tensor product sheaf followed by the restriction of
 the product. -/
 public theorem restrictFunctorIsoPullback_inv_naturality_mul :
-    (Scheme.Modules.pullback ((relativeProj A).chart U.1 U.2)).map (relativeTwistMul A m n) ≫
+    (Scheme.Modules.pullback ((relativeProj A).chart U.val U.property)).map
+          (relativeTwistMul A m n) ≫
         (Scheme.Modules.restrictFunctorIsoPullback
-          ((relativeProj A).chart U.1 U.2)).inv.app (relativeTwist A (m + n)) =
-      (Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.1 U.2)).inv.app
+          ((relativeProj A).chart U.val U.property)).inv.app (relativeTwist A (m + n)) =
+      (Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.val U.property)).inv.app
           (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
               ⟨(((relativeProj A).scheme.toRingedSpace)).presheaf,
                 (((relativeProj A).scheme.toRingedSpace)).IsSheaf⟩))).obj
             (relativeTwist A m, relativeTwist A n)) ≫
-        (Scheme.Modules.restrictFunctor ((relativeProj A).chart U.1 U.2)).map
+        (Scheme.Modules.restrictFunctor ((relativeProj A).chart U.val U.property)).map
           (relativeTwistMul A m n) :=
   (Scheme.Modules.restrictFunctorIsoPullback
-    ((relativeProj A).chart U.1 U.2)).inv.naturality (relativeTwistMul A m n)
+    ((relativeProj A).chart U.val U.property)).inv.naturality (relativeTwistMul A m n)
 
 /-- **The chart's multiplication square in restriction form, at the canonical twist datum.** This
 is `Stacks.AlgebraicGeometry.TwistMapsInvertible.restrict_chart_mulSheaf_eq` — the only input below
@@ -285,22 +321,24 @@ with mathematical content, whose own content is the chart condition
 to `Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra`, so that no twist datum is
 carried as a hypothesis, and with the twist indices in this file's order. -/
 public theorem restrict_chart_mul_eq_chart :
-    (restrictTensorIso ((relativeProj A).chart U.1 U.2)
+    (restrictTensorIso ((relativeProj A).chart U.val U.property)
             (relativeTwist A m) (relativeTwist A n)).inv ≫
-        (Scheme.Modules.restrictFunctor ((relativeProj A).chart U.1 U.2)).map
+        (Scheme.Modules.restrictFunctor ((relativeProj A).chart U.val U.property)).map
           (relativeTwistMul A m n) =
       ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-          ⟨(((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).presheaf,
-            (((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).IsSheaf⟩)).map
-        ((((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 m).hom,
-          ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 n).hom) :
-          (_, _) ⟶ (_, _))) ≫
-        twistMultiplicationMap (A.grading U.1) m n ≫
+          ⟨(((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).presheaf,
+            (((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).IsSheaf⟩)).map
+        ((((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
+              U.val U.property m).hom,
           ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
-            U.1 U.2 (m + n)).inv :=
+              U.val U.property n).hom) :
+          (_, _) ⟶ (_, _))) ≫
+        twistMultiplicationMap (A.grading U.val) m n ≫
+          ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
+            U.val U.property (m + n)).inv :=
   TwistMapsInvertible.restrict_chart_mulSheaf_eq
     (GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData
-    (GluedTwistAlgebra.twistDataOfGradedAlgebra A).isGradedChartIso U.1 U.2 m n
+    (GluedTwistAlgebra.twistDataOfGradedAlgebra A).isGradedChartIso U.val U.property m n
 
 /-- **The chart identification of the relative twists is multiplicative, in pullback form.** The
 inverse image along the chart over an affine open `U` of the base of the product of the relative
@@ -315,25 +353,26 @@ transport of Tag 07ZG's graded-algebra clause needs: the clause is stated with
 inverse Tag 01CD comparison. No mathematics is added — the trade is `conj_mul_of_restrict`, and the
 two comparisons are the same term (`restrictTensorIso_hom_chart`). -/
 public theorem pullback_chart_relativeTwistMul :
-    (Scheme.Modules.pullback ((relativeProj A).chart U.1 U.2)).map (relativeTwistMul A m n) ≫
+    (Scheme.Modules.pullback ((relativeProj A).chart U.val U.property)).map
+          (relativeTwistMul A m n) ≫
         (chartTwistIso A (m + n) U).hom =
       (Stacks.PullbackTensorIso.pullbackTensorIso
-            ((relativeProj A).chart U.1 U.2).toLRSHom.toShHom).hom.app
+            ((relativeProj A).chart U.val U.property).toLRSHom.toShHom).hom.app
           (relativeTwist A m, relativeTwist A n) ≫
         ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-            ⟨(((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).presheaf,
-              (((AlgebraicGeometry.Proj (A.grading U.1)).toRingedSpace)).IsSheaf⟩)).map
+            ⟨(((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).presheaf,
+              (((AlgebraicGeometry.Proj (A.grading U.val)).toRingedSpace)).IsSheaf⟩)).map
           (((chartTwistIso A m U).hom, (chartTwistIso A n U).hom) : (_, _) ⟶ (_, _))) ≫
-          twistMultiplicationMap (A.grading U.1) m n :=
+          twistMultiplicationMap (A.grading U.val) m n :=
   conj_mul_of_restrict (restrictTensorIso_hom_chart A m n U)
     (Iso.inv_hom_id_app
-      (Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.1 U.2))
+      (Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.val U.property))
       (((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨(((relativeProj A).scheme.toRingedSpace)).presheaf,
             (((relativeProj A).scheme.toRingedSpace)).IsSheaf⟩))).obj
         (relativeTwist A m, relativeTwist A n)))
     (Iso.inv_hom_id
-      ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 (m + n)))
+      ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.val U.property (m + n)))
     (chartTwistIso_hom_factor A (m + n) U)
     (tensorSheafMap_chartTwistIso A m n U)
     (restrictFunctorIsoPullback_inv_naturality_mul A m n U)
@@ -360,35 +399,35 @@ affine opens, and in this shape the identity is what a transport along the facto
 public theorem bundle_mult_twistMap_chart (ψ : SheafGradedAlgebraHom A B) (m n : ℤ)
     (U : S.affineOpens) :
     (Scheme.Modules.pullback
-            (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).map
-          (twistMultiplicationMap (A.grading U.1) m n) ≫
-        twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) (m + n) =
+            (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).map
+          (twistMultiplicationMap (A.grading U.val) m n) ≫
+        twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) (m + n) =
       ((Stacks.PullbackTensorIso.pullbackTensorIso
-              (mapHom (A.grading U.1) (B.grading U.1)
-                (ψ.sectionHom U.1)).toLRSHom.toShHom).hom.app
-            (twistingSheaf (A.grading U.1) m, twistingSheaf (A.grading U.1) n) ≫
+              (mapHom (A.grading U.val) (B.grading U.val)
+                (ψ.sectionHom U.val)).toLRSHom.toShHom).hom.app
+            (twistingSheaf (A.grading U.val) m, twistingSheaf (A.grading U.val) n) ≫
           ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
-              ⟨(((mapDomain (A.grading U.1) (B.grading U.1)
-                (ψ.sectionHom U.1)).toScheme.toRingedSpace)).presheaf,
-                (((mapDomain (A.grading U.1) (B.grading U.1)
-                  (ψ.sectionHom U.1)).toScheme.toRingedSpace)).IsSheaf⟩)).map
-            (((twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) m),
-              (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n)) :
+              ⟨(((mapDomain (A.grading U.val) (B.grading U.val)
+                (ψ.sectionHom U.val)).toScheme.toRingedSpace)).presheaf,
+                (((mapDomain (A.grading U.val) (B.grading U.val)
+                  (ψ.sectionHom U.val)).toScheme.toRingedSpace)).IsSheaf⟩)).map
+            (((twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) m),
+              (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n)) :
               (_, _) ⟶ (_, _))) ≫
             (Stacks.PullbackTensorIso.pullbackTensorIso
-                (mapDomain (A.grading U.1) (B.grading U.1)
-                  (ψ.sectionHom U.1)).ι.toLRSHom.toShHom).inv.app
-              (twistingSheaf (B.grading U.1) m, twistingSheaf (B.grading U.1) n)) ≫
+                (mapDomain (A.grading U.val) (B.grading U.val)
+                  (ψ.sectionHom U.val)).ι.toLRSHom.toShHom).inv.app
+              (twistingSheaf (B.grading U.val) m, twistingSheaf (B.grading U.val) n)) ≫
         (Scheme.Modules.pullback
-            (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).map
-          (twistMultiplicationMap (B.grading U.1) m n) :=
+            (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).map
+          (twistMultiplicationMap (B.grading U.val) m n) :=
   transport_middle _ _ _ _ _ _ _
     (Iso.hom_inv_id_app
       (Stacks.PullbackTensorIso.pullbackTensorIso
-        (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).toLRSHom.toShHom)
-      (twistingSheaf (A.grading U.1) m, twistingSheaf (A.grading U.1) n))
+        (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).toLRSHom.toShHom)
+      (twistingSheaf (A.grading U.val) m, twistingSheaf (A.grading U.val) n))
     (ProjMapCard.twistMap_comp_pullbackTwistMultiplication
-      (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) m n)
+      (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) m n)
 
 end Stacks.AlgebraicGeometry.Tag07ZGTwist
 

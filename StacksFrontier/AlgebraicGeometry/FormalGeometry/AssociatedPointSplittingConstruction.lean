@@ -147,13 +147,13 @@ the prime of a member of `S` other than `x₀`. For `S` the associated points of
 `V(I)` and `x₀` a minimal one, this is the locus to divide by. -/
 public def splittingLocus (S : Set (complementZeroLocus A a : Scheme))
     (x₀ : (complementZeroLocus A a : Scheme)) : Set (complementZeroLocus A a : Scheme) :=
-  {x | I ≤ x.1.asIdeal} ∪ {x | ∃ y ∈ S, y ≠ x₀ ∧ y.1.asIdeal ≤ x.1.asIdeal}
+  {x | I ≤ x.val.asIdeal} ∪ {x | ∃ y ∈ S, y ≠ x₀ ∧ y.val.asIdeal ≤ x.val.asIdeal}
 
 /-- Membership in the locus is the disjunction of its two defining conditions. -/
 public theorem mem_splittingLocus {S : Set (complementZeroLocus A a : Scheme)}
     {x₀ x : (complementZeroLocus A a : Scheme)} :
     x ∈ splittingLocus A I a S x₀ ↔
-      I ≤ x.1.asIdeal ∨ ∃ y ∈ S, y ≠ x₀ ∧ y.1.asIdeal ≤ x.1.asIdeal :=
+      I ≤ x.val.asIdeal ∨ ∃ y ∈ S, y ≠ x₀ ∧ y.val.asIdeal ≤ x.val.asIdeal :=
   Iff.rfl
 
 /-- The locus grows under specialization, because a specialization of a point of the spectrum has
@@ -162,8 +162,8 @@ public theorem stableUnderSpecialization_splittingLocus
     (S : Set (complementZeroLocus A a : Scheme)) (x₀ : (complementZeroLocus A a : Scheme)) :
     StableUnderSpecialization (splittingLocus A I a S x₀) := by
   intro x z hxz hx
-  have hle : x.1.asIdeal ≤ z.1.asIdeal :=
-    (PrimeSpectrum.le_iff_specializes _ _).mpr (hxz.map continuous_subtype_val)
+  have hle : x.val.asIdeal ≤ z.val.asIdeal :=
+    (PrimeSpectrum.le_iff_specializes _ _).mpr (hxz.map continuous_subtypeVal)
   rcases hx with hx | ⟨y, hy, hyx₀, hyx⟩
   · exact Or.inl (hx.trans hle)
   · exact Or.inr ⟨y, hy, hyx₀, hyx.trans hle⟩
@@ -185,9 +185,9 @@ public theorem exists_shortExact_serreOne_of_nonempty [IsNoetherianRing A]
         associatedRank A I a F' < associatedRank A I a F := by
   obtain ⟨x₀, hx₀S, hx₀min⟩ :=
     (finite_associatedPointsOffVanishing A I a F).exists_minimalFor
-      (fun x => x.1.asIdeal) _ hne
+      (fun x => x.val.asIdeal) _ hne
   have hx₀uniq : ∀ y ∈ associatedPointsOffVanishing A I a F,
-      y.1.asIdeal ≤ x₀.1.asIdeal → y = x₀ := fun y hy hle =>
+      y.val.asIdeal ≤ x₀.val.asIdeal → y = x₀ := fun y hy hle =>
     Subtype.ext (PrimeSpectrum.ext (le_antisymm hle (hx₀min hy hle)))
   have hT : StableUnderSpecialization
       (splittingLocus A I a (associatedPointsOffVanishing A I a F) x₀) :=
@@ -224,7 +224,7 @@ public theorem exists_shortExact_serreOne_of_nonempty [IsNoetherianRing A]
     exact maximalIdeal_not_isAssociatedPrimeStacks_of_one_le_depth (hspec.2.2.2 x hxT) hxass
   -- off the locus the stalk clause identifies the associated points with those of `F`
   have hGassOff : ∀ x : (complementZeroLocus A a : Scheme),
-      x ∈ Stacks.Divisors.associatedPoints G → ¬ I ≤ x.1.asIdeal → x = x₀ := by
+      x ∈ Stacks.Divisors.associatedPoints G → ¬ I ≤ x.val.asIdeal → x = x₀ := by
     intro x hxG hxI
     have hxT : x ∉ splittingLocus A I a (associatedPointsOffVanishing A I a F) x₀ :=
       fun h => hGass x h hxG
@@ -241,7 +241,7 @@ public theorem exists_shortExact_serreOne_of_nonempty [IsNoetherianRing A]
             ((Scheme.Modules.restrictFunctor (opensOffVanishing A I a).ι).obj G) y →
           (opensOffVanishing A I a).ι.base y = x₀ := fun y hy =>
       hGassOff _ ((isAssociatedPoint_restrict_iff (opensOffVanishing A I a).ι G y).1 hy)
-        ((mem_opensOffVanishing A I a _).1 y.2)
+        ((mem_opensOffVanishing A I a _).1 y.property)
     refine (AlgebraicGeometry.hasNoEmbeddedAssociatedPoints_iff_hasPropertySk_one
       (opensOffVanishing A I a).toScheme _).1 ?_
     rintro y ⟨hyass, y', hy'ass, -, hy'ne⟩
@@ -261,7 +261,7 @@ public theorem exists_shortExact_serreOne_of_nonempty [IsNoetherianRing A]
       rw [← Functor.map_comp, kernel.condition, Functor.map_zero]
     refine notMem_associatedPoints_of_stalk_eq_zero (kernel g) x₀ fun m => ?_
     refine AlgebraicGeometry.stalk_map_injective_of_mono (kernel.ι g) x₀ ?_
-    show ((stalkAb (complementZeroLocus A a : Scheme) x₀).map (kernel.ι g)).hom m
+    change ((stalkAb (complementZeroLocus A a : Scheme) x₀).map (kernel.ι g)).hom m
       = ((stalkAb (complementZeroLocus A a : Scheme) x₀).map (kernel.ι g)).hom 0
     rw [hzero]
     rfl
@@ -271,7 +271,7 @@ public theorem exists_shortExact_serreOne_of_nonempty [IsNoetherianRing A]
     ⟨associatedPointsOffVanishing_subset_of_mono A I a (kernel.ι g) hx,
       fun hxx₀ => hx₀F' (hxx₀ ▸ hx.1)⟩
   have hlt : associatedRank A I a (kernel g) < associatedRank A I a F :=
-    Set.ncard_lt_ncard ⟨hsub.trans Set.diff_subset, fun hcon => (hsub (hcon hx₀S)).2 rfl⟩
+    Set.ncard_lt_ncard ⟨hsub.trans Set.sdiff_subset, fun hcon => (hsub (hcon hx₀S)).2 rfl⟩
       (finite_associatedPointsOffVanishing A I a F)
   exact ⟨kernel g, G, kernel.ι g, g, kernel.condition g,
     ⟨CategoryTheory.ShortComplex.exact_kernel g⟩, hF'c, hGc,

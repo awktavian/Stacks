@@ -77,30 +77,30 @@ theorem isLocallyPrincipal_of_isEffectiveCartierDivisor
 
 /-- A nonzerodivisor on an affine open restricts to a nonzerodivisor on a basic open of it:
 the ring of sections there is a localization. -/
-theorem isRegular_res_of_eq_basicOpen {U W : X.affineOpens} (hUW : W.1 ≤ U.1)
-    (g f : Γ(X, U.1)) (e : W.1 = X.basicOpen g) (hf : IsRegular f) :
+theorem isRegular_res_of_eq_basicOpen {U W : X.affineOpens} (hUW : W.val ≤ U.val)
+    (g f : Γ(X, U.val)) (e : W.val = X.basicOpen g) (hf : IsRegular f) :
     IsRegular ((X.presheaf.map (homOfLE hUW).op).hom f) := by
-  let _ : Algebra Γ(X, U.1) Γ(X, W.1) :=
+  let _ : Algebra Γ(X, U.val) Γ(X, W.val) :=
     (X.presheaf.map (homOfLE hUW).op).hom.toAlgebra
-  have _ : IsLocalization.Away g Γ(X, W.1) :=
-    U.2.isLocalization_of_eq_basicOpen g (homOfLE hUW) e
-  have hsmul : IsSMulRegular Γ(X, W.1)
+  have _ : IsLocalization.Away g Γ(X, W.val) :=
+    U.property.isLocalization_of_eq_basicOpen g (homOfLE hUW) e
+  have hsmul : IsSMulRegular Γ(X, W.val)
       ((X.presheaf.map (homOfLE hUW).op).hom f) := by
-    show IsSMulRegular Γ(X, W.1) (algebraMap Γ(X, U.1) Γ(X, W.1) f)
+    change IsSMulRegular Γ(X, W.val) (algebraMap Γ(X, U.val) Γ(X, W.val) f)
     exact (RingTheory.Sequence.isWeaklyRegular_singleton_iff _ _).1
-      (((RingTheory.Sequence.isWeaklyRegular_singleton_iff Γ(X, U.1) f).2
-        hf.isSMulRegular).of_isLocalization Γ(X, W.1) (.powers g))
+      (((RingTheory.Sequence.isWeaklyRegular_singleton_iff Γ(X, U.val) f).2
+        hf.isSMulRegular).of_isLocalization Γ(X, W.val) (.powers g))
   exact ⟨fun a b hab => hsmul (by simpa [Algebra.smul_def] using hab),
     fun a b hab => hsmul (by simpa [Algebra.smul_def, mul_comm] using hab)⟩
 
 /-- **On an affine open where the ideal is principal, the complement of the subscheme is the
 basic open of the generator.** -/
-theorem basicOpen_eq_inf_compl_support_of_ideal_eq_span (W : X.affineOpens) (f : Γ(X, W.1))
+theorem basicOpen_eq_inf_compl_support_of_ideal_eq_span (W : X.affineOpens) (f : Γ(X, W.val))
     (hgen : I.ideal W = Ideal.span {f}) :
-    X.basicOpen f = W.1 ⊓ I.support.compl := by
+    X.basicOpen f = W.val ⊓ I.support.compl := by
   ext y
-  show (y ∈ X.basicOpen f) ↔ (y ∈ W.1 ∧ y ∉ I.support)
-  by_cases hy : y ∈ W.1
+  change (y ∈ X.basicOpen f) ↔ (y ∈ W.val ∧ y ∉ I.support)
+  by_cases hy : y ∈ W.val
   · simp only [hy, true_and]
     rw [I.mem_support_iff_of_mem hy, hgen, Scheme.zeroLocus_span]
     simp [Scheme.mem_zeroLocus_iff]
@@ -111,8 +111,8 @@ affine open `W` inside that open and a nonzerodivisor `f ∈ Γ(X, W)` whose bas
 part of the complement of the divisor lying in `W`. -/
 theorem exists_affineOpen_basicOpen_eq_inf_compl_support
     (hI : IsEffectiveCartierDivisor I) (V : X.Opens) (x : X) (hxV : x ∈ V) :
-    ∃ W : X.affineOpens, x ∈ W.1 ∧ W.1 ≤ V ∧
-      ∃ f : Γ(X, W.1), IsRegular f ∧ X.basicOpen f = W.1 ⊓ I.support.compl := by
+    ∃ W : X.affineOpens, x ∈ W.val ∧ W.val ≤ V ∧
+      ∃ f : Γ(X, W.val), IsRegular f ∧ X.basicOpen f = W.val ⊓ I.support.compl := by
   obtain ⟨-, ⟨V₀, hV₀, rfl⟩, hxV₀, hV₀V⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open hxV V.isOpen
   obtain ⟨U, hU, hxU, f, hf, hgen⟩ :=
@@ -121,11 +121,11 @@ theorem exists_affineOpen_basicOpen_eq_inf_compl_support
     AlgebraicGeometry.exists_basicOpen_le_affine_inter hU hV₀ x ⟨hxU, hxV₀⟩
   let U' : X.affineOpens := ⟨U, hU⟩
   let V' : X.affineOpens := ⟨V₀, hV₀⟩
-  let g' : Γ(X, U'.1) := g
-  let g₀' : Γ(X, V'.1) := g₀
+  let g' : Γ(X, U'.val) := g
+  let g₀' : Γ(X, V'.val) := g₀
   let W : X.affineOpens := X.affineBasicOpen g'
   have hWU : W ≤ U' := X.affineBasicOpen_le g'
-  have hWV' : W.1 ≤ V'.1 := hgg₀.trans_le (X.affineBasicOpen_le g₀')
+  have hWV' : W.val ≤ V'.val := hgg₀.trans_le (X.affineBasicOpen_le g₀')
   have hgenW : I.ideal W = Ideal.span {(X.presheaf.map (homOfLE hWU).op).hom f} := by
     have h1 : I.ideal W = Ideal.map (X.presheaf.map (homOfLE hWU).op).hom (I.ideal U') :=
       (I.map_ideal hWU).symm
@@ -138,31 +138,31 @@ theorem exists_affineOpen_basicOpen_eq_inf_compl_support
 /-- **The comorphism of the complementary open immersion is injective on an affine chart.**
 On such a chart the sections of the complement are the localization at the generator, so the
 restriction map is `A → A_f`. -/
-theorem injective_app_compl_support_of_chart (W : X.affineOpens) (f : Γ(X, W.1))
-    (hbasic : X.basicOpen f = W.1 ⊓ I.support.compl) (hf : IsRegular f) :
-    Function.Injective (((Scheme.Opens.ι I.support.compl).app W.1).hom) := by
+theorem injective_app_compl_support_of_chart (W : X.affineOpens) (f : Γ(X, W.val))
+    (hbasic : X.basicOpen f = W.val ⊓ I.support.compl) (hf : IsRegular f) :
+    Function.Injective (((Scheme.Opens.ι I.support.compl).app W.val).hom) := by
   let Uc : X.Opens := I.support.compl
   let j : Uc.toScheme ⟶ X := Scheme.Opens.ι Uc
-  have hR : j ''ᵁ (j ⁻¹ᵁ W.1) = X.basicOpen f := by
+  have hR : j ''ᵁ (j ⁻¹ᵁ W.val) = X.basicOpen f := by
     rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι, hbasic,
       inf_comm]
-  have hRW : j ''ᵁ (j ⁻¹ᵁ W.1) ≤ W.1 := (hR.trans hbasic).le.trans inf_le_left
-  let rho : Γ(X, W.1) →+* Γ(X, j ''ᵁ (j ⁻¹ᵁ W.1)) :=
+  have hRW : j ''ᵁ (j ⁻¹ᵁ W.val) ≤ W.val := (hR.trans hbasic).le.trans inf_le_left
+  let rho : Γ(X, W.val) →+* Γ(X, j ''ᵁ (j ⁻¹ᵁ W.val)) :=
     (X.presheaf.map (homOfLE hRW).op).hom
-  let _ : Algebra Γ(X, W.1) Γ(X, j ''ᵁ (j ⁻¹ᵁ W.1)) := rho.toAlgebra
-  have _ : IsLocalization.Away f Γ(X, j ''ᵁ (j ⁻¹ᵁ W.1)) :=
-    W.2.isLocalization_of_eq_basicOpen f (homOfLE hRW) hR
+  let _ : Algebra Γ(X, W.val) Γ(X, j ''ᵁ (j ⁻¹ᵁ W.val)) := rho.toAlgebra
+  have _ : IsLocalization.Away f Γ(X, j ''ᵁ (j ⁻¹ᵁ W.val)) :=
+    W.property.isLocalization_of_eq_basicOpen f (homOfLE hRW) hR
   have hrho : Function.Injective rho := by
     refine IsLocalization.injectiveₛ (M := Submonoid.powers f) _ fun g hg => ?_
     obtain ⟨n, rfl⟩ := hg
     exact hf.pow n
-  have hcomp : j.app W.1 ≫ (j.appIso (j ⁻¹ᵁ W.1)).inv =
+  have hcomp : j.app W.val ≫ (j.appIso (j ⁻¹ᵁ W.val)).inv =
       X.presheaf.map (homOfLE hRW).op := by
     rw [j.app_appIso_inv]
     rfl
-  have hcompi : Function.Injective (j.app W.1 ≫ (j.appIso (j ⁻¹ᵁ W.1)).inv).hom := by
+  have hcompi : Function.Injective (j.app W.val ≫ (j.appIso (j ⁻¹ᵁ W.val)).inv).hom := by
     simpa only [hcomp, RingHom.comp_apply] using hrho
-  exact fun a b hab => hcompi (congrArg (j.appIso (j ⁻¹ᵁ W.1)).inv.hom hab)
+  exact fun a b hab => hcompi (congrArg (j.appIso (j ⁻¹ᵁ W.val)).inv.hom hab)
 
 /-- **The comorphism of the complementary open immersion is injective.**  Injectivity on
 sections is local, and the affine charts of
@@ -175,7 +175,7 @@ theorem injective_app_compl_support (hI : IsEffectiveCartierDivisor I) (V : X.Op
   refine X.IsSheaf.section_ext fun x hx => ?_
   obtain ⟨W, hxW, hWV, f, hf, hbasic⟩ :=
     exists_affineOpen_basicOpen_eq_inf_compl_support I hI V x hx
-  refine ⟨W.1, hWV, hxW, injective_app_compl_support_of_chart I W f hbasic hf ?_⟩
+  refine ⟨W.val, hWV, hxW, injective_app_compl_support_of_chart I W f hbasic hf ?_⟩
   have hn := j.naturality (homOfLE hWV).op
   have hn_s := congrArg (fun k => k.hom s) hn
   have hn_t := congrArg (fun k => k.hom t) hn

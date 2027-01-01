@@ -79,9 +79,9 @@ private theorem mono_split_from_connected_decomp (F : D ⥤ Type wX)
   let P (j : ι) := pullback i (f j)
   let S : Set ι := {j : ι | IsEmpty (F.obj (P j))}
   let J := {j : ι // j ∈ S}
-  let : Finite J := Finite.of_injective (fun j : J => j.1) Subtype.val_injective
-  let Z : D := colimit (Discrete.functor (fun j : J => A j.1))
-  let uX : Z ⟶ Y := Sigma.desc fun j : J => f j.1
+  let : Finite J := Finite.of_injective (fun j : J => j.val) Subtype.val_injective
+  let Z : D := colimit (Discrete.functor (fun j : J => A j.val))
+  let uX : Z ⟶ Y := Sigma.desc fun j : J => f j.val
   let g : X ⨿ Z ⟶ Y := coprod.desc i uX
   let eYcofan : Cofan (fun j : ι => F.obj (A j)) :=
     Cofan.mk (F.obj Y) (fun j => F.map (f j))
@@ -90,42 +90,42 @@ private theorem mono_split_from_connected_decomp (F : D ⥤ Type wX)
   let eY : (Σ j : ι, F.obj (A j)) ≃ F.obj Y :=
     CofanTypes.equivOfIsColimit ((Cofan.isColimit_cofanTypes_iff eYcofan).2 ⟨heYcofan⟩)
   have eY_apply (j : ι) (a : F.obj (A j)) : eY ⟨j, a⟩ = F.map (f j) a := rfl
-  let eZcofan : Cofan (fun j : J => F.obj (A j.1)) :=
-    Cofan.mk (F.obj Z) (fun j => F.map (Sigma.ι (fun j : J => A j.1) j))
+  let eZcofan : Cofan (fun j : J => F.obj (A j.val)) :=
+    Cofan.mk (F.obj Z) (fun j => F.map (Sigma.ι (fun j : J => A j.val) j))
   have heZcofan : IsColimit eZcofan :=
-    Cofan.isColimitMapCoconeEquiv F (fun j : J => A j.1)
-      (Cofan.mk Z (fun j => Sigma.ι (fun j : J => A j.1) j))
-      (isColimitOfPreserves F (coproductIsCoproduct (fun j : J => A j.1)))
-  let eZ : (Σ j : J, F.obj (A j.1)) ≃ F.obj Z :=
+    Cofan.isColimitMapCoconeEquiv F (fun j : J => A j.val)
+      (Cofan.mk Z (fun j => Sigma.ι (fun j : J => A j.val) j))
+      (isColimitOfPreserves F (coproductIsCoproduct (fun j : J => A j.val)))
+  let eZ : (Σ j : J, F.obj (A j.val)) ≃ F.obj Z :=
     CofanTypes.equivOfIsColimit ((Cofan.isColimit_cofanTypes_iff eZcofan).2 ⟨heZcofan⟩)
   let eXZ : F.obj X ⊕ F.obj Z ≅ F.obj (X ⨿ Z) :=
     (Types.binaryCoproductIso (F.obj X) (F.obj Z)).symm ≪≫ PreservesColimitPair.iso F X Z
   let m : F.obj X ⊕ F.obj Z → F.obj Y := fun z => F.map g (eXZ.hom z)
   have eXZ_inl (x : F.obj X) : (eXZ.hom) (Sum.inl x) = F.map coprod.inl x := by
-    show (↾Sum.inl ≫ eXZ.hom) x = _
+    change (↾Sum.inl ≫ eXZ.hom) x = _
     have hh : (↾Sum.inl) ≫ eXZ.hom = F.map coprod.inl := by
       dsimp [eXZ]
       rw [← Category.assoc, Types.binaryCoproductIso_inl_comp_inv]
-      exact coprodComparison_inl (F := F) (A := X) (B := Z)
+      exact inl_coprodComparison (F := F) (A := X) (B := Z)
     rw [hh]
   have eXZ_inr (z : F.obj Z) : (eXZ.hom) (Sum.inr z) = F.map coprod.inr z := by
-    show (↾Sum.inr ≫ eXZ.hom) z = _
+    change (↾Sum.inr ≫ eXZ.hom) z = _
     have hh : (↾Sum.inr) ≫ eXZ.hom = F.map coprod.inr := by
       dsimp [eXZ]
       rw [← Category.assoc, Types.binaryCoproductIso_inr_comp_inv]
-      exact coprodComparison_inr (F := F) (A := X) (B := Z)
+      exact inr_coprodComparison (F := F) (A := X) (B := Z)
     rw [hh]
   have hm_inl (x : F.obj X) : m (Sum.inl x) = F.map i x := by
-    show F.map g (eXZ.hom (Sum.inl x)) = _
+    change F.map g (eXZ.hom (Sum.inl x)) = _
     rw [eXZ_inl, ← ConcreteCategory.comp_apply, ← F.map_comp, coprod.inl_desc]
   have hm_inr (z : F.obj Z) : m (Sum.inr z) = F.map uX z := by
-    show F.map g (eXZ.hom (Sum.inr z)) = _
+    change F.map g (eXZ.hom (Sum.inr z)) = _
     rw [eXZ_inr, ← ConcreteCategory.comp_apply, ← F.map_comp, coprod.inr_desc]
-  have hu_component (j : J) (a : F.obj (A j.1)) :
-      F.map uX (F.map (Sigma.ι (fun j : J => A j.1) j) a) = F.map (f j.1) a := by
-    rw [← ConcreteCategory.comp_apply, ← F.map_comp, Sigma.ι_desc]
-  have hm_component (j : J) (a : F.obj (A j.1)) :
-      m (Sum.inr (F.map (Sigma.ι (fun j : J => A j.1) j) a)) = eY ⟨j.1, a⟩ := by
+  have hu_component (j : J) (a : F.obj (A j.val)) :
+      F.map uX (F.map (Sigma.ι (fun j : J => A j.val) j) a) = F.map (f j.val) a := by
+    rw [← ConcreteCategory.comp_apply, ← F.map_comp, Sigma.ι_comp_desc]
+  have hm_component (j : J) (a : F.obj (A j.val)) :
+      m (Sum.inr (F.map (Sigma.ι (fun j : J => A j.val) j) a)) = eY ⟨j.val, a⟩ := by
     rw [hm_inr, hu_component, eY_apply]
   have pullbackEquiv (j : ι) : F.obj (P j) ≃
       {q : F.obj X × F.obj (A j) // F.map i q.1 = F.map (f j) q.2} :=
@@ -140,13 +140,13 @@ private theorem mono_split_from_connected_decomp (F : D ⥤ Type wX)
     intro hinit
     have hempty := (isInitial_iff_isEmpty_fiber F (P j)).mp ⟨hinit⟩
     exact hempty.false (Classical.choice hp)
-  have hz_repr (z : F.obj Z) : ∃ (j : J) (a : F.obj (A j.1)),
-      F.map (Sigma.ι (fun j : J => A j.1) j) a = z :=
+  have hz_repr (z : F.obj Z) : ∃ (j : J) (a : F.obj (A j.val)),
+      F.map (Sigma.ι (fun j : J => A j.val) j) a = z :=
     ⟨(eZ.symm z).1, (eZ.symm z).2, eZ.apply_symm_apply z⟩
   have hm_inl_ne_inr (x : F.obj X) (z : F.obj Z) : m (Sum.inl x) ≠ m (Sum.inr z) := by
     intro hst
     obtain ⟨j, a, rfl⟩ := hz_repr z
-    exact j.2.false (Classical.choice (pullback_nonempty j.1 x a
+    exact j.property.false (Classical.choice (pullback_nonempty j.val x a
       ((hm_inl x).symm.trans (hst.trans (hm_component j a)))))
   have hm_injective : Function.Injective m := by
     rintro (x | z) (y | z') hst
@@ -157,7 +157,7 @@ private theorem mono_split_from_connected_decomp (F : D ⥤ Type wX)
     · exact (hm_inl_ne_inr y z hst.symm).elim
     · obtain ⟨j, a, rfl⟩ := hz_repr z
       obtain ⟨k, b, rfl⟩ := hz_repr z'
-      have hsig : (⟨j.1, a⟩ : Σ j : ι, F.obj (A j)) = ⟨k.1, b⟩ :=
+      have hsig : (⟨j.val, a⟩ : Σ j : ι, F.obj (A j)) = ⟨k.val, b⟩ :=
         eY.injective ((hm_component j a).symm.trans (hst.trans (hm_component k b)))
       obtain rfl : j = k := Subtype.ext (congrArg Sigma.fst hsig)
       cases hsig
@@ -167,9 +167,9 @@ private theorem mono_split_from_connected_decomp (F : D ⥤ Type wX)
     let q := eY.symm y
     by_cases hq : q.1 ∈ S
     · let j : J := ⟨q.1, hq⟩
-      refine ⟨Sum.inr (F.map (Sigma.ι (fun j : J => A j.1) j) q.2), ?_⟩
+      refine ⟨Sum.inr (F.map (Sigma.ι (fun j : J => A j.val) j) q.2), ?_⟩
       rw [hm_component]
-      show eY ⟨q.1, q.2⟩ = y
+      change eY ⟨q.1, q.2⟩ = y
       exact eY.apply_symm_apply y
     · have hp : Nonempty (F.obj (P q.1)) := not_isEmpty_iff.mp hq
       let hs := snd_iso_of_nonempty q.1 hp
@@ -293,12 +293,9 @@ public def IsInnerConjugate {G' G : Type*} [Group G'] [Group G]
   ∃ g : G, ∀ x : G', h₂ x = g * h₁ x * g⁻¹
 
 private lemma aut_conjAut_eq_inner {C : Type uX} [Category.{vX, uX} C] {X : C}
-    (g a : Aut X) : g.conjAut a = g * a * g⁻¹ := by
-  show (show X ≅ X from g).conjAut a = _
+    (g a : Aut X) : g.asIso.conjAut a = g * a * g⁻¹ := by
   apply Aut.ext
-  rw [Iso.conjAut_hom, Iso.conj_apply]
-  simp only [Aut.Aut_mul_def, Aut.Aut_inv_def]
-  cat_disch
+  simp [Iso.conjAut_apply]
 
 private def liftFiberIso {C : Type u} [Category.{v} C]
     {A B : C ⥤ FintypeCat.{w}}
@@ -411,7 +408,7 @@ public theorem nonempty_galoisFunctorData_of_fiberIso
         (continuous_apply (H.obj X)).comp continuous_induced_dom
       have hconj : Continuous (fun a : Aut (F'.obj (H.obj X)) => (t.app X).conjAut a) :=
         continuous_of_discreteTopology
-      show Continuous (fun σ : Aut F' => (t.app X).conjAut
+      change Continuous (fun σ : Aut F' => (t.app X).conjAut
         (CategoryTheory.PreGaloisCategory.autEmbedding F' σ (H.obj X)))
       exact hconj.comp heval
   }
@@ -420,10 +417,9 @@ public theorem nonempty_galoisFunctorData_of_fiberIso
     refine NatIso.ofComponents (fun X => ?_) (fun f => ?_)
     · refine ObjectProperty.isoMk _ (Action.mkIso (t.app X).symm ?_)
       intro g
-      show (inducedHom F F' H t g).hom.app X ≫ t.inv.app X =
-        t.inv.app X ≫ g.hom.app (H.obj X)
-      simp [inducedHom, Iso.conjAut_hom, Iso.conj_apply, Functor.mapAut]
-      rfl
+      change (inducedHom F F' H t g).asIso.hom.app X ≫ t.inv.app X =
+        t.inv.app X ≫ g.asIso.hom.app (H.obj X)
+      simp [inducedHom, Iso.conjAut_hom, Functor.mapAut]
     · apply ObjectProperty.hom_ext
       apply Action.Hom.ext
       simp only [ContAction.res, ObjectProperty.lift, Action.res, Functor.comp_map]
@@ -459,15 +455,15 @@ public theorem galoisFunctorData_hom_innerConjugate
     {t₁ t₂ : H ⋙ F' ≅ F} (d₁ : GaloisFunctorData F F' H t₁)
     (d₂ : GaloisFunctorData F F' H t₂) :
     IsInnerConjugate d₁.hom.toMonoidHom d₂.hom.toMonoidHom := by
-  let g : Aut F := t₁.symm ≪≫ t₂
+  let g : Aut F := .of (t₁.symm ≪≫ t₂)
   refine ⟨g, fun x => ?_⟩
   rw [d₂.hom_toMonoidHom, d₁.hom_toMonoidHom]
-  show t₂.conjAut
+  change t₂.conjAut
       (((Functor.whiskeringLeft C C' FintypeCat).obj H).mapAut F' x) =
     g *
       (t₁.conjAut (((Functor.whiskeringLeft C C' FintypeCat).obj H).mapAut F' x)) *
       g⁻¹
-  have ht : t₂ = t₁ ≪≫ g := by cat_disch
+  have ht : t₂ = t₁ ≪≫ g.asIso := by cat_disch
   rw [ht, Iso.trans_conjAut]
   exact aut_conjAut_eq_inner g _
 
@@ -528,7 +524,7 @@ public theorem nonempty_exactFunctorInducingData
       comp_preservesFiniteColimits E.functor (R ⋙ E'.inverse)⟩
   let t : H ⋙ F' ≅ F := by
     refine NatIso.ofComponents (fun X => ?_) ?_
-    · show F'.obj (E'.inverse.obj (R.obj (E.functor.obj X))) ≅ F.obj X
+    · change F'.obj (E'.inverse.obj (R.obj (E.functor.obj X))) ≅ F.obj X
       exact U'.mapIso (E'.counitIso.app (R.obj (E.functor.obj X)))
     · intro X Y f
       exact congrArg (fun g => U'.map g)
@@ -537,7 +533,7 @@ public theorem nonempty_exactFunctorInducingData
   refine ⟨⟨H, hHexact, t, d, ?_⟩⟩
   apply ContinuousMonoidHom.ext
   intro a
-  show d.hom.toMonoidHom a = h.toMonoidHom a
+  change d.hom.toMonoidHom a = h.toMonoidHom a
   rw [d.hom_toMonoidHom]
   apply Aut.ext
   ext X x
@@ -545,17 +541,17 @@ public theorem nonempty_exactFunctorInducingData
   let c := E'.counitIso.app A
   let y := (U'.mapIso c).inv.hom x
   change ((E'.inverse ⋙ E'.functor).obj A).obj.V at y
-  show ConcreteCategory.hom (c.hom.hom.hom)
-      (ConcreteCategory.hom (((E'.inverse ⋙ E'.functor).obj A).obj.ρ a) y) =
-    ((h a).hom.app X).hom x
+  change ConcreteCategory.hom (c.hom.hom.hom)
+      (ConcreteCategory.hom (((E'.inverse ⋙ E'.functor).obj A).obj.ρ a).asHom y) =
+    ((h a).asIso.hom.app X).hom x
   rw [← FintypeCat.comp_apply, ConcreteCategory.congr_hom (c.hom.hom.comm a) y,
     FintypeCat.comp_apply]
   have hy : ConcreteCategory.hom (c.hom.hom.hom) y = x := by
-    show ConcreteCategory.hom (U'.mapIso c).hom.hom y = x
+    change ConcreteCategory.hom (U'.mapIso c).hom.hom y = x
     exact ConcreteCategory.congr_hom ((U'.mapIso c).inv_hom_id) x
   rw [hy]
-  show ConcreteCategory.hom ((E.functor.obj X).obj.ρ (h a)) x = (h a).hom.app X x
-  show (h a) • x = (h a).hom.app X x
+  change ConcreteCategory.hom ((E.functor.obj X).obj.ρ (h a)).asHom x = (h a).asIso.hom.app X x
+  change (h a) • x = (h a).asIso.hom.app X x
   exact PreGaloisCategory.mulAction_def F (h a) x
 
 /-- The exact functor and fibre-functor isomorphism induced by a specified continuous

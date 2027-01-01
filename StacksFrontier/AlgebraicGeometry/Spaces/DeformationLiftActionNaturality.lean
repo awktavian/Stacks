@@ -49,23 +49,23 @@ comparison of Stacks 03LU indexed by that equation
 (`AlgebraicGeometry.Space.modulePullbackTriangle`), and the structure morphism to `T` replaced by
 any `p'` equal to `h' ≫ p`. -/
 theorem comp_derivationMove_of_eq {X₂ X W T : AlgebraicSpaces C S hS}
-    (Z₂ : ClosedSubspaces C S hS X₂.1) (Z : ClosedSubspaces C S hS X.1)
-    (W₀ : ClosedSubspaces C S hS W.1) (h' : X₂ ⟶ X)
-    (h : (⟨Z₂.1.toFunctor, Z₂.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS))
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces C S hS))
+    (Z₂ : ClosedSubspaces C S hS X₂.obj) (Z : ClosedSubspaces C S hS X.obj)
+    (W₀ : ClosedSubspaces C S hS W.obj) (h' : X₂ ⟶ X)
+    (h : (⟨Z₂.val.toFunctor, Z₂.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces C S hS))
     (hsq : subspaceInclusion C S hS X₂ Z₂ ≫ h' = h ≫ subspaceInclusion C S hS X Z)
     (q : W ⟶ T)
-    (hZ₂ : IsFirstOrderThickening C S hS X₂ Z₂.1) (hZ : IsFirstOrderThickening C S hS X Z.1)
-    (hW : IsFirstOrderThickening C S hS W W₀.1) (c : X ⟶ W)
+    (hZ₂ : IsFirstOrderThickening C S hS X₂ Z₂.val) (hZ : IsFirstOrderThickening C S hS X Z.val)
+    (hW : IsFirstOrderThickening C S hS W W₀.val) (c : X ⟶ W)
     (hc : subspaceInclusion C S hS X Z ≫ c = e₀ ≫ subspaceInclusion C S hS W W₀)
     (θ : (modulePullback C S hS e₀).obj
         (sheafOfDifferentials C S hS (subspaceInclusion C S hS W W₀ ≫ q)) ⟶
       conormalModule C S hS X Z)
     (p : X ⟶ T) (hcq : c ≫ q = p)
-    (e₀' : (⟨Z₂.1.toFunctor, Z₂.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces C S hS))
+    (e₀' : (⟨Z₂.val.toFunctor, Z₂.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces C S hS))
     (hfc : @CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ h e₀ = e₀')
     (hc' : subspaceInclusion C S hS X₂ Z₂ ≫ h' ≫ c = e₀' ≫ subspaceInclusion C S hS W W₀)
     (θ' : (modulePullback C S hS e₀').obj
@@ -84,7 +84,8 @@ theorem comp_derivationMove_of_eq {X₂ X W T : AlgebraicSpaces C S hS}
 /-- The comparison of an inverse image with an iterated inverse image along a factorization is
 the comparison `AlgebraicGeometry.Space.modulePullbackTriangle` indexed by the same equation. -/
 theorem pullbackComparison_hom_eq_modulePullbackTriangle_hom_app {A P P' : AlgebraicSpaces C S hS}
-    (g : P' ⟶ P) (p : P ⟶ A) (v : P' ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} C S hS A.1 A.2) :
+    (g : P' ⟶ P) (p : P ⟶ A) (v : P' ⟶ A) (hv : g ≫ p =
+        v) (M : Modules.{u, u} C S hS A.obj A.property) :
     (QuasiCoherentDescent.pullbackComparison C S hS g p v hv M).hom =
       (modulePullbackTriangle C S hS hv).hom.app M := by
   subst hv
@@ -97,7 +98,7 @@ along `r` of the comparison along `p ≫ α` is the comparison indexed by `r ≫
 theorem modulePullbackCompIso_inv_pullbackComparison_map_hom
     {Z₂s Z₁s ZGs YHs : AlgebraicSpaces C S hS}
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
-    (hq : r ≫ p = q) (hqα : r ≫ p ≫ α = q ≫ α) (M : Modules.{u, u} C S hS YHs.1 YHs.2) :
+    (hq : r ≫ p = q) (hqα : r ≫ p ≫ α = q ≫ α) (M : Modules.{u, u} C S hS YHs.obj YHs.property) :
     (modulePullbackCompIso C S hS q α).inv.app M ≫
         (QuasiCoherentDescent.pullbackComparison C S hS r p q hq
           ((modulePullback C S hS α).obj M)).hom ≫
@@ -113,8 +114,9 @@ morphism `cU ≫ θ ≫ eU⁻¹` of inverse images along `p`, restricted along `
 `cV` and `eV`, is `t ≫ g^*θ ≫ γ` as soon as the two outer comparisons are `t` and `γ` on the two
 sides. -/
 theorem comp_restrictForm_comp_eq {A P P' : AlgebraicSpaces C S hS} (g : P' ⟶ P) (p : P ⟶ A)
-    (v : P' ⟶ A) (hv : g ≫ p = v) {M N : Modules.{u, u} C S hS A.1 A.2}
-    {Mp Cφ : Modules.{u, u} C S hS P.1 P.2} {Ω₂ C₂ : Modules.{u, u} C S hS P'.1 P'.2}
+    (v : P' ⟶ A) (hv : g ≫ p = v) {M N : Modules.{u, u} C S hS A.obj A.property}
+    {Mp Cφ : Modules.{u, u} C S hS P.obj P.property}
+    {Ω₂ C₂ : Modules.{u, u} C S hS P'.obj P'.property}
     (cV : Ω₂ ⟶ (modulePullback C S hS v).obj M) (cU : (modulePullback C S hS p).obj M ⟶ Mp)
     (θ : Mp ⟶ Cφ) (eU : (modulePullback C S hS p).obj N ≅ Cφ)
     (eV : (modulePullback C S hS v).obj N ≅ C₂)
@@ -128,7 +130,7 @@ theorem comp_restrictForm_comp_eq {A P P' : AlgebraicSpaces C S hS} (g : P' ⟶ 
       t ≫ (modulePullback C S hS g).map θ ≫ γ := by
   rw [QuasiCoherentDescent.restrictForm_eq, H2, ← H1]
   simp only [QuasiCoherentDescent.factorForm, Functor.map_comp, Category.assoc,
-    Iso.inv_hom_id_assoc, Iso.map_inv_hom_id_assoc]
+    Iso.inv_hom_id_assoc, Iso.inv_hom_id_map_assoc]
 
 /-- **A restricted section of `SheafHom(α^*M, N)` read through Stacks 03LU.**  For `r ≫ p = q`,
 a map `θ : (p ≫ α)^*M ⟶ Cφ`, read as a map `p^*α^*M ⟶ p^*N` through Stacks 03LU and `eU`,
@@ -137,9 +139,10 @@ restricted along `r` and read back through Stacks 03LU and `eV`, is the comparis
 `r ≫ p = q`, followed by `r^*eU` and by `γ`. -/
 theorem compIso_inv_restrictForm_comp_eq {Z₂s Z₁s ZGs YHs : AlgebraicSpaces C S hS}
     (r : Z₂s ⟶ Z₁s) (p : Z₁s ⟶ ZGs) (q : Z₂s ⟶ ZGs) (α : ZGs ⟶ YHs)
-    (hq : r ≫ p = q) (hqα : r ≫ p ≫ α = q ≫ α) (M : Modules.{u, u} C S hS YHs.1 YHs.2)
-    {N : Modules.{u, u} C S hS ZGs.1 ZGs.2} {Cφ : Modules.{u, u} C S hS Z₁s.1 Z₁s.2}
-    {C₂ : Modules.{u, u} C S hS Z₂s.1 Z₂s.2}
+    (hq : r ≫ p = q) (hqα : r ≫ p ≫ α = q ≫ α) (M : Modules.{u, u} C S hS YHs.obj YHs.property)
+    {N : Modules.{u, u} C S hS ZGs.obj ZGs.property}
+    {Cφ : Modules.{u, u} C S hS Z₁s.obj Z₁s.property}
+    {C₂ : Modules.{u, u} C S hS Z₂s.obj Z₂s.property}
     (θ : (modulePullback C S hS (p ≫ α)).obj M ⟶ Cφ)
     (eU : (modulePullback C S hS p).obj N ≅ Cφ) (eV : (modulePullback C S hS q).obj N ≅ C₂)
     (γ : (modulePullback C S hS r).obj Cφ ⟶ C₂)
@@ -163,19 +166,22 @@ canonical maps `pU^*𝒞_{Z/X'} ⟶ 𝒞_{ZU/W}` and `pV^*𝒞_{Z/X'} ⟶ 𝒞_{
 `pU^*α^*Ω ⟶ pU^*𝒞_{Z/X'}` through Stacks 03LU and `eU`, restricted along `r` and read back through
 Stacks 03LU and `eV` — then `ψ ≫ (θ · c) = θ₂ · (ψ ≫ c)`. -/
 theorem comp_derivationMove_restriction {X' Y' T W W₂ : AlgebraicSpaces C S hS}
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (ZU : ClosedSubspaces C S hS W.1) (ZV : ClosedSubspaces C S hS W₂.1)
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (ZU : ClosedSubspaces C S hS W.obj) (ZV : ClosedSubspaces C S hS W₂.obj)
     (ψ : W₂ ⟶ W) (φ : W ⟶ X') (φ₂ : W₂ ⟶ X') (hφ : ψ ≫ φ = φ₂)
-    (pU : (⟨ZU.1.toFunctor, ZU.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
-    (pV : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
+    (pU : (⟨ZU.val.toFunctor, ZU.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
+    (pV : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
     (hsqU : subspaceInclusion C S hS W ZU ≫ φ = pU ≫ subspaceInclusion C S hS X' Z)
     (hsqV : subspaceInclusion C S hS W₂ ZV ≫ φ₂ = pV ≫ subspaceInclusion C S hS X' Z)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (q : Y' ⟶ T) (pX' : X' ⟶ T)
-    (hZU : IsFirstOrderThickening C S hS W ZU.1) (hZV : IsFirstOrderThickening C S hS W₂ ZV.1)
-    (hW : IsFirstOrderThickening C S hS Y' ZH.1)
-    (r : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨ZU.1.toFunctor, ZU.2.1⟩)
+    (hZU : IsFirstOrderThickening C S hS W ZU.val) (hZV : IsFirstOrderThickening C S hS W₂ ZV.val)
+    (hW : IsFirstOrderThickening C S hS Y' ZH.val)
+    (r : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨ZU.val.toFunctor, ZU.property.1⟩)
     (hr : subspaceInclusion C S hS W₂ ZV ≫ ψ = r ≫ subspaceInclusion C S hS W ZU)
     (hpr : r ≫ pU = pV)
     (eU : (modulePullback C S hS pU).obj (conormalModule C S hS X' Z) ≅
@@ -271,19 +277,22 @@ presented as the reading `θ = (θ'' read through Stacks 03LU and eU)` of a sect
 `SheafHom(α^*Ω, 𝒞_{X'/Z})` over `pU`, and its restriction `θ₂` the reading of the restriction of
 `θ''` along `r`. -/
 theorem comp_derivationMove_restriction_of_eq {X' Y' T W W₂ : AlgebraicSpaces C S hS}
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (ZU : ClosedSubspaces C S hS W.1) (ZV : ClosedSubspaces C S hS W₂.1)
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (ZU : ClosedSubspaces C S hS W.obj) (ZV : ClosedSubspaces C S hS W₂.obj)
     (ψ : W₂ ⟶ W) (φ : W ⟶ X') (φ₂ : W₂ ⟶ X') (hφ : ψ ≫ φ = φ₂)
-    (pU : (⟨ZU.1.toFunctor, ZU.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
-    (pV : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
+    (pU : (⟨ZU.val.toFunctor, ZU.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
+    (pV : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
     (hsqU : subspaceInclusion C S hS W ZU ≫ φ = pU ≫ subspaceInclusion C S hS X' Z)
     (hsqV : subspaceInclusion C S hS W₂ ZV ≫ φ₂ = pV ≫ subspaceInclusion C S hS X' Z)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (q : Y' ⟶ T) (pX' : X' ⟶ T)
-    (hZU : IsFirstOrderThickening C S hS W ZU.1) (hZV : IsFirstOrderThickening C S hS W₂ ZV.1)
-    (hW : IsFirstOrderThickening C S hS Y' ZH.1)
-    (r : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨ZU.1.toFunctor, ZU.2.1⟩)
+    (hZU : IsFirstOrderThickening C S hS W ZU.val) (hZV : IsFirstOrderThickening C S hS W₂ ZV.val)
+    (hW : IsFirstOrderThickening C S hS Y' ZH.val)
+    (r : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨ZU.val.toFunctor, ZU.property.1⟩)
     (hr : subspaceInclusion C S hS W₂ ZV ≫ ψ = r ≫ subspaceInclusion C S hS W ZU)
     (hpr : r ≫ pU = pV)
     (eU : (modulePullback C S hS pU).obj (conormalModule C S hS X' Z) ≅
@@ -332,19 +341,22 @@ of `Z` handed over as algebraic spaces `ZUs`, `ZVs` of their own, fixed by equat
 the readings of the sections, the projections, the restriction edge, the conormal modules and
 their identifications carried over them, fixed by heterogeneous equalities. -/
 theorem comp_derivationMove_restriction_of_spaces {X' Y' T W W₂ : AlgebraicSpaces C S hS}
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (ZU : ClosedSubspaces C S hS W.1) (ZV : ClosedSubspaces C S hS W₂.1)
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (ZU : ClosedSubspaces C S hS W.obj) (ZV : ClosedSubspaces C S hS W₂.obj)
     (ψ : W₂ ⟶ W) (φ : W ⟶ X') (φ₂ : W₂ ⟶ X') (hφ : ψ ≫ φ = φ₂)
-    (pU : (⟨ZU.1.toFunctor, ZU.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
-    (pV : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
+    (pU : (⟨ZU.val.toFunctor, ZU.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
+    (pV : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
     (hsqU : subspaceInclusion C S hS W ZU ≫ φ = pU ≫ subspaceInclusion C S hS X' Z)
     (hsqV : subspaceInclusion C S hS W₂ ZV ≫ φ₂ = pV ≫ subspaceInclusion C S hS X' Z)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (q : Y' ⟶ T) (pX' : X' ⟶ T)
-    (hZU : IsFirstOrderThickening C S hS W ZU.1) (hZV : IsFirstOrderThickening C S hS W₂ ZV.1)
-    (hW : IsFirstOrderThickening C S hS Y' ZH.1)
-    (r : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨ZU.1.toFunctor, ZU.2.1⟩)
+    (hZU : IsFirstOrderThickening C S hS W ZU.val) (hZV : IsFirstOrderThickening C S hS W₂ ZV.val)
+    (hW : IsFirstOrderThickening C S hS Y' ZH.val)
+    (r : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨ZU.val.toFunctor, ZU.property.1⟩)
     (hr : subspaceInclusion C S hS W₂ ZV ≫ ψ = r ≫ subspaceInclusion C S hS W ZU)
     (hpr : r ≫ pU = pV)
     (eU : (modulePullback C S hS pU).obj (conormalModule C S hS X' Z) ≅
@@ -371,18 +383,18 @@ theorem comp_derivationMove_restriction_of_spaces {X' Y' T W W₂ : AlgebraicSpa
         (sheafOfDifferentials C S hS (subspaceInclusion C S hS Y' ZH ≫ q)) ⟶
       conormalModule C S hS W₂ ZV)
     (ZUs ZVs ZGs ZHs : AlgebraicSpaces C S hS)
-    (hZUs : (⟨ZU.1.toFunctor, ZU.2.1⟩ : AlgebraicSpaces C S hS) = ZUs)
-    (hZVs : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) = ZVs)
-    (hZGs : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) = ZGs)
-    (hZHs : (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS) = ZHs)
+    (hZUs : (⟨ZU.val.toFunctor, ZU.property.1⟩ : AlgebraicSpaces C S hS) = ZUs)
+    (hZVs : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) = ZVs)
+    (hZGs : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) = ZGs)
+    (hZHs : (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS) = ZHs)
     (αs : ZGs ⟶ ZHs) (hαs : HEq αs α)
-    (Ωs : Modules.{u, u} C S hS ZHs.1 ZHs.2)
+    (Ωs : Modules.{u, u} C S hS ZHs.obj ZHs.property)
     (hΩs : HEq Ωs (sheafOfDifferentials C S hS (subspaceInclusion C S hS Y' ZH ≫ q)))
-    (Cs : Modules.{u, u} C S hS ZGs.1 ZGs.2) (hCs : HEq Cs (conormalModule C S hS X' Z))
+    (Cs : Modules.{u, u} C S hS ZGs.obj ZGs.property) (hCs : HEq Cs (conormalModule C S hS X' Z))
     (pUs : ZUs ⟶ ZGs) (hpUs : HEq pUs pU) (pVs : ZVs ⟶ ZGs) (hpVs : HEq pVs pV)
     (rs : ZVs ⟶ ZUs) (hrs : HEq rs r) (hprs : rs ≫ pUs = pVs)
-    (NU : Modules.{u, u} C S hS ZUs.1 ZUs.2) (hNU : HEq NU (conormalModule C S hS W ZU))
-    (NV : Modules.{u, u} C S hS ZVs.1 ZVs.2) (hNV : HEq NV (conormalModule C S hS W₂ ZV))
+    (NU : Modules.{u, u} C S hS ZUs.obj ZUs.property) (hNU : HEq NU (conormalModule C S hS W ZU))
+    (NV : Modules.{u, u} C S hS ZVs.obj ZVs.property) (hNV : HEq NV (conormalModule C S hS W₂ ZV))
     (eUs : (modulePullback C S hS pUs).obj Cs ≅ NU) (heUs : HEq eUs eU)
     (eVs : (modulePullback C S hS pVs).obj Cs ≅ NV) (heVs : HEq eVs eV)
     (θ'' : (modulePullback C S hS pUs).obj ((modulePullback C S hS αs).obj Ωs) ⟶
@@ -433,10 +445,11 @@ sheaf SheafHom_{O_X}(a^*Ω_{Y/B}, C_{X/X'}) and of the sheaf 061B"]
 theorem conormalLiftAction_map {U' V' : SpacesEtale C S hS X'} (k : V' ⟶ U')
     (θ : (modulePullback C S hS
           (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩)).obj
-          ((modulePullback C S hS (Y := (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).1.toFunctor,
-            (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).2.1⟩ : AlgebraicSpaces C S hS)) (X :=
-              (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.toFunctor,
-                (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2.1⟩ : AlgebraicSpaces C S hS)) a).obj
+          ((modulePullback C S hS (Y := (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).val.toFunctor,
+            (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).property.1⟩ : AlgebraicSpaces C S hS)) (X :=
+              (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.toFunctor,
+                (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property.1⟩ : AlgebraicSpaces C S
+                    hS)) a).obj
             (sheafOfDifferentials C S hS (subspaceInclusion C S hS Y' ⟨H, hH.1⟩ ≫ pY'))) ⟶
         (modulePullback C S hS
           (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩)).obj
@@ -445,32 +458,32 @@ theorem conormalLiftAction_map {U' V' : SpacesEtale C S hS X'} (k : V' ⟶ U')
     (conormalLiftSubfunctor C S hS hG hH pX' pY' a A).toFunctor.map k.op
         (conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ U' (Iso.homCongr
           ((modulePullbackCompIso C S hS (Z :=
-            (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).1.toFunctor,
-              (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).2.1⟩ : AlgebraicSpaces C S hS))
+            (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).val.toFunctor,
+              (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).property.1⟩ : AlgebraicSpaces C S hS))
           (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩)
             a).app (sheafOfDifferentials C S hS (subspaceInclusion C S hS Y' ⟨H, hH.1⟩ ≫ pY')))
           (conormalRestrictionIso C S hS hG U') θ) s) =
       conormalLiftAction C S hS pX' pY' a A hG₁ hH₁ V'
         (Iso.homCongr ((modulePullbackCompIso C S hS (Z :=
-          (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).1.toFunctor,
-            (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).2.1⟩ : AlgebraicSpaces C S hS))
+          (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).val.toFunctor,
+            (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).property.1⟩ : AlgebraicSpaces C S hS))
           (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj V').hom ⟨G, hG.1⟩)
             a).app (sheafOfDifferentials C S hS (subspaceInclusion C S hS Y' ⟨H, hH.1⟩ ≫ pY')))
           (conormalRestrictionIso C S hS hG V')
           (QuasiCoherentDescent.restrictForm C S hS
-            (P := (⟨((⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.preimage
+            (P := (⟨((⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.preimage
               ((SpacesEtale.inclusion C S hS X').obj V').hom.hom).toFunctor,
               (isClosedSubspace_preimage C S hS ((SpacesEtale.inclusion C S hS X').obj V').hom.hom
-                (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1 X'.2
-                  ((SpacesEtale.inclusion C S hS X').obj V').left.2
-                    (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2).1⟩ :
+                (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val X'.property
+                  ((SpacesEtale.inclusion C S hS X').obj V').left.property
+                    (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property).1⟩ :
               AlgebraicSpaces C S hS))
-            (Q := (⟨((⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.preimage
+            (Q := (⟨((⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.preimage
               ((SpacesEtale.inclusion C S hS X').obj U').hom.hom).toFunctor,
               (isClosedSubspace_preimage C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom.hom
-                (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1 X'.2
-                  ((SpacesEtale.inclusion C S hS X').obj U').left.2
-                    (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2).1⟩ :
+                (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val X'.property
+                  ((SpacesEtale.inclusion C S hS X').obj U').left.property
+                    (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property).1⟩ :
               AlgebraicSpaces C S hS))
             ((SpacesEtale.toSpaces C S hS (IsThickening.space C S hS hG)).map
               ((thickeningPreimage C S hS hG).map k))
@@ -509,14 +522,15 @@ theorem conormalLiftAction_map {U' V' : SpacesEtale C S hS X'} (k : V' ⟶ U')
     (SpacesEtale.toSpaces_map_comp_structure C S hS (IsThickening.space C S hS hG)
       ((thickeningPreimage C S hS hG).map k))
     (conormalRestrictionIso C S hS hG U') (hU U') (conormalRestrictionIso C S hS hG V') (hU V')
-    s.1 s.2.2.square s.2.1.1
-    ((conormalLiftSubfunctor C S hS hG hH pX' pY' a A).toFunctor.map k.op s).2.2.square
-    ((conormalLiftSubfunctor C S hS hG hH pX' pY' a A).toFunctor.map k.op s).2.1.1
+    s.val s.property.2.square s.property.1.1
+    ((conormalLiftSubfunctor C S hS hG hH pX' pY' a A).toFunctor.map k.op s).property.2.square
+    ((conormalLiftSubfunctor C S hS hG hH pX' pY' a A).toFunctor.map k.op s).property.1.1
     _ _ _ _
-    (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).1.toFunctor,
-      (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.1).2.1⟩ : AlgebraicSpaces C S hS)
-    (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).1.toFunctor,
-      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.1).2.1⟩ : AlgebraicSpaces C S hS) (by rfl) (by rfl)
+    (⟨(⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).val.toFunctor,
+      (⟨G, hG.1⟩ : ClosedSubspaces C S hS X'.obj).property.1⟩ : AlgebraicSpaces C S hS)
+    (⟨(⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).val.toFunctor,
+      (⟨H, hH.1⟩ : ClosedSubspaces C S hS Y'.obj).property.1⟩ : AlgebraicSpaces C S hS)
+          (by rfl) (by rfl)
         (by rfl) (by rfl) a HEq.rfl _ HEq.rfl _ HEq.rfl
     (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj U').hom ⟨G, hG.1⟩) HEq.rfl
     (preimageProjection C S hS ((SpacesEtale.inclusion C S hS X').obj V').hom ⟨G, hG.1⟩) HEq.rfl

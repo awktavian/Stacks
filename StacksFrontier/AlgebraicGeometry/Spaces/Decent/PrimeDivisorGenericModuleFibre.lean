@@ -80,13 +80,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Generic
 
 variable (R : Type u) [CommRing R] [IsLocalRing R]
-  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+  [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
     (Z.genericChart B S hS hX hdec).point) R]
   [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point))
     R]
   (hR : B.Contains (Spec (.of R)))
@@ -109,10 +109,10 @@ def PrimeDivisor.genericFibreReduction (L : Modules.{u, u} B S hS X hX) :
     (Z.genericModuleStalk B S hS hX hdec R hR L) 1
 
 omit [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point))
     R] in
 /-- The reduction of a section of `ℒ_ξ` to the fibre is the pure tensor `1 ⊗ t_ξ`. -/
@@ -124,10 +124,10 @@ theorem PrimeDivisor.genericFibreReduction_apply (L : Modules.{u, u} B S hS X hX
   rfl
 
 omit [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point))
     R] in
 /-- **The reduction `t_ξ|_Z` of a nonzero generator `t_ξ` of `ℒ_ξ` is nonzero**: the image of a
@@ -151,10 +151,10 @@ theorem PrimeDivisor.genericFibreReduction_ne_zero (L : Modules.{u, u} B S hS X 
   exact ht (((IsUnit.smul_eq_zero ⟨v, hv⟩).mp hzero))
 
 omit [IsLocalRing.IsHenselization
-    ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
     (IsLocalRing.ResidueField
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point))
     R] in
 /-- **The reduction `t_ξ|_Z` of a generator `t_ξ` of `ℒ_ξ` generates the fibre over `κ(ξ)`.**
@@ -167,8 +167,7 @@ theorem PrimeDivisor.span_genericFibreReduction_eq_top (L : Modules.{u, u} B S h
     Submodule.span (IsLocalRing.ResidueField R)
         {Z.genericFibreReduction B S hS hX hdec R hR L t} = ⊤ := by
   refine Submodule.eq_top_iff'.mpr fun x => ?_
-  induction x using TensorProduct.induction_on with
-  | zero => exact Submodule.zero_mem _
+  induction x using TensorProduct.inductionOn with
   | tmul a m =>
       obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp
         (hspan.ge (Submodule.mem_top :

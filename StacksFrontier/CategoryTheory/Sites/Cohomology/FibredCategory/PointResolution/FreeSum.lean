@@ -27,6 +27,8 @@ sheaves `j_{x!} ℤ_x`.
   the sheafification of a member of the class is a direct sum of the sheaves `j_{x!} ℤ_x`.
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -102,7 +104,7 @@ instance containsZero_isFreeSum : (IsFreeSum s).ContainsZero := by
     PEmpty, x, ⟨Iso.refl _⟩⟩⟩
   have : IsEmpty ((sigmaYoneda s x).obj y) := ⟨fun g => nomatch g.1⟩
   exact @AddCommGrpCat.isZero_of_subsingleton _
-    (inferInstanceAs (Subsingleton (FreeAbelianGroup ((sigmaYoneda s x).obj y))))
+    (inferInstanceAs (Subsingleton (FreeAddCommGroup ((sigmaYoneda s x).obj y))))
 
 /-- The class of free abelian presheaves on coproducts of representables is closed under binary
 direct sums. -/
@@ -140,18 +142,18 @@ lemma exists_epi_isFreeSum (G : s.Cᵒᵖ ⥤ AddCommGrpCat.{max w uD vD uC vC})
   let x : ι → s.C := fun i => i.1
   let π : Presheaf.freeAbelian.obj (sigmaYoneda s x) ⟶ G :=
     { app := fun y => AddCommGrpCat.ofHom
-        (FreeAbelianGroup.lift fun g : (sigmaYoneda s x).obj y => G.map g.2.down.op g.1.2)
+        (FreeAddCommGroup.lift fun g : (sigmaYoneda s x).obj y => G.map g.2.down.op g.1.2)
       naturality := fun y y' f => by
         ext z
-        change (FreeAbelianGroup.lift fun g : (sigmaYoneda s x).obj y' => G.map g.2.down.op g.1.2)
-            (FreeAbelianGroup.map _ z) =
-          G.map f ((FreeAbelianGroup.lift fun g : (sigmaYoneda s x).obj y =>
+        change (FreeAddCommGroup.lift fun g : (sigmaYoneda s x).obj y' => G.map g.2.down.op g.1.2)
+            (FreeAddCommGroup.map _ z) =
+          G.map f ((FreeAddCommGroup.lift fun g : (sigmaYoneda s x).obj y =>
             G.map g.2.down.op g.1.2) z)
-        induction z using FreeAbelianGroup.induction_on with
+        induction z using FreeAddCommGroup.induction_on with
         | zero => simp
         | of g =>
-          rw [FreeAbelianGroup.map_of_apply, FreeAbelianGroup.lift_apply_of,
-            FreeAbelianGroup.lift_apply_of]
+          rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
+            FreeAddCommGroup.lift_apply_of]
           change G.map (f.unop ≫ g.2.down).op g.1.2 = G.map f (G.map g.2.down.op g.1.2)
           rw [op_comp, Functor.map_comp, Quiver.Hom.op_unop]
           rfl
@@ -160,7 +162,7 @@ lemma exists_epi_isFreeSum (G : s.Cᵒᵖ ⥤ AddCommGrpCat.{max w uD vD uC vC})
   refine ⟨_, ⟨ι, x, ⟨Iso.refl _⟩⟩, π, ?_⟩
   have : ∀ y, Epi (π.app y) := fun y => by
     rw [AddCommGrpCat.epi_iff_surjective]
-    exact fun t => ⟨FreeAbelianGroup.of ⟨⟨y.unop, t⟩, ⟨𝟙 _⟩⟩, (FreeAbelianGroup.lift_apply_of
+    exact fun t => ⟨FreeAddCommGroup.of ⟨⟨y.unop, t⟩, ⟨𝟙 _⟩⟩, (FreeAddCommGroup.lift_apply_of
       (fun g : (sigmaYoneda s x).obj y => G.map g.2.down.op g.1.2) _).trans
         (by change G.map (𝟙 y.unop).op t = t; simp)⟩
   exact NatTrans.epi_of_epi_app _

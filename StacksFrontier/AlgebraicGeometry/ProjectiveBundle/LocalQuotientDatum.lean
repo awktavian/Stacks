@@ -76,15 +76,15 @@ variable {X : Scheme.{u}} {F L : X.Modules} [F.IsQuasicoherent]
 on sections.** The three conditions the inverse direction of Tag 0B3V's bijection needs of a
 cover member, on one cover. -/
 theorem exists_affineOpen_trivializing_surjective (q : F ⟶ L) [Epi q] (p : X) :
-    ∃ V : X.affineOpens, p ∈ V.1 ∧
-      Nonempty (L.over V.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over V.1)) ∧
-      Function.Surjective (q.val.app (op V.1)) := by
+    ∃ V : X.affineOpens, p ∈ V.val ∧
+      Nonempty (L.over V.val ≅ SheafOfModules.unit (X.ringCatSheaf.over V.val)) ∧
+      Function.Surjective (q.val.app (op V.val)) := by
   obtain ⟨V, hpV, hV⟩ := (invertibleSituation L).exists_trivializing_affineOpen p
   have : L.IsQuasicoherent :=
     have : Stacks.Ample.IsInvertibleModule X L :=
       (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr ‹_›
     Stacks.AmpleGlobalGeneration.isQuasicoherent_of_isInvertibleModule L
-  exact ⟨V, hpV, hV, Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X q V.1 V.2⟩
+  exact ⟨V, hpV, hV, Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X q V.val V.property⟩
 
 /-- **The lift, in the form the construction consumes.** Given a section `t` of `ℒ` over an
 affine open trivializing it — in practice the generator the trivialization provides — there is a
@@ -92,9 +92,9 @@ section of `ℰ` over that open mapping to it. This is the degree-one element wh
 which is what `Stacks.AlgebraicGeometry.ProjF1DegreeOneChart.toRelativeProjOfIsUnit` is applied
 to. -/
 theorem exists_lift_of_trivializing (q : F ⟶ L) [Epi q] (p : X) :
-    ∃ V : X.affineOpens, p ∈ V.1 ∧
-      Nonempty (L.over V.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over V.1)) ∧
-      ∀ t : L.val.obj (op V.1), ∃ s : F.val.obj (op V.1), q.val.app (op V.1) s = t := by
+    ∃ V : X.affineOpens, p ∈ V.val ∧
+      Nonempty (L.over V.val ≅ SheafOfModules.unit (X.ringCatSheaf.over V.val)) ∧
+      ∀ t : L.val.obj (op V.val), ∃ s : F.val.obj (op V.val), q.val.app (op V.val) s = t := by
   obtain ⟨V, hpV, hV, hsurj⟩ := exists_affineOpen_trivializing_surjective q p
   exact ⟨V, hpV, hV, fun t => hsurj t⟩
 

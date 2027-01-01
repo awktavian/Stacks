@@ -100,7 +100,8 @@ public theorem exact_of_exact_inverseImage_of_covering_image
     ext x s
     obtain ⟨R, hR, hRimage⟩ := hcover x.unop
     have hsep : Presheaf.IsSeparated
-        (AlgebraicGeometry.BigFppfOver.associatedTopology B S hS q τ) D.obj := D.2.isSeparated
+        (AlgebraicGeometry.BigFppfOver.associatedTopology B S hS q
+            τ) D.obj := D.property.isSeparated
     apply hsep x.unop R hR
     intro y g hg
     obtain ⟨z, ⟨e⟩⟩ := hRimage g hg
@@ -165,18 +166,19 @@ public theorem exact_of_exact_inverseImage_of_covering_image
   }
   let G := Subfunctor.range (Functor.whiskerRight C.g.hom (forget Ab))
   have hType : ∀ A : Sheaf J Ab.{a}, Presieve.IsSheaf J (A.obj ⋙ forget Ab) := fun A =>
-    (isSheaf_iff_isSheaf_of_type J _).mp (GrothendieckTopology.HasSheafCompose.isSheaf A.obj A.2)
+    (isSheaf_iff_isSheaf_of_type J _).mp (GrothendieckTopology.HasSheafCompose.isSheaf A.obj
+        A.property)
   have hX₃Type := hType C.X₃
   have hmem : ∀ (U : 𝒳ᵒᵖ) (x : C.X₂.obj.obj U),
       G.sieveOfSection (C.g.hom.app U x) ∈ J U.unop := by
     intro U x
-    show Presheaf.imageSieve (Functor.whiskerRight C.g.hom (forget Ab))
+    change Presheaf.imageSieve (Functor.whiskerRight C.g.hom (forget Ab))
       ((Functor.whiskerRight C.g.hom (forget Ab)).app U x) ∈ J U.unop
     rw [Presheaf.imageSieve_app (Functor.whiskerRight C.g.hom (forget Ab)) x]
     exact J.top_mem _
   let Qpre := localImagePresheaf J C.g.hom
   have hQunder : Presheaf.IsSheaf J (Qpre ⋙ forget Ab) := by
-    show Presheaf.IsSheaf J ((G.sheafify J).toFunctor)
+    change Presheaf.IsSheaf J ((G.sheafify J).toFunctor)
     exact (isSheaf_iff_isSheaf_of_type J _).mpr (G.sheafify_isSheaf hX₃Type)
   let Q : Sheaf J Ab := ⟨Qpre,
     Presheaf.isSheaf_of_isSheaf_comp J Qpre (forget Ab) hQunder⟩
@@ -189,7 +191,7 @@ public theorem exact_of_exact_inverseImage_of_covering_image
       intro U V i
       ext x
       apply Subtype.ext
-      show (ConcreteCategory.hom (C.g.hom.app V))
+      change (ConcreteCategory.hom (C.g.hom.app V))
           ((ConcreteCategory.hom (C.X₂.obj.map i)) x) =
         (ConcreteCategory.hom (C.X₃.obj.map i))
           ((ConcreteCategory.hom (C.g.hom.app U)) x)
@@ -197,7 +199,7 @@ public theorem exact_of_exact_inverseImage_of_covering_image
   let p : C.X₂ ⟶ Q := Sheaf.homEquiv.symm p0
   let j0 : Qpre ⟶ C.X₃.obj := {
     app := fun U => AddCommGrpCat.ofHom {
-      toFun := fun x => x.1
+      toFun := fun x => x.val
       map_zero' := rfl
       map_add' := by intro x y; rfl }
     naturality := by intro U V i; ext x; rfl }
@@ -216,18 +218,18 @@ public theorem exact_of_exact_inverseImage_of_covering_image
       (j.hom.app U) ((β.hom.app U) x) at hval
     exact Subtype.ext hval
   have hpLoc : Sheaf.IsLocallySurjective p := by
-    show Presheaf.IsLocallySurjective J p.hom
+    change Presheaf.IsLocallySurjective J p.hom
     refine ⟨?_⟩
     intro U s
-    apply J.superset_covering ?_ s.2
+    apply J.superset_covering ?_ s.property
     intro V i hi
     obtain ⟨x, hx⟩ : ∃ x, (Functor.whiskerRight C.g.hom (forget Ab)).app (op V) x =
-        (C.X₃.obj ⋙ forget Ab).map i.op s.1 := by
+        (C.X₃.obj ⋙ forget Ab).map i.op s.val := by
       simpa [G, Subfunctor.range_obj] using hi
-    show ∃ x, (p.hom.app (op V)) x = Qpre.map i.op s
+    change ∃ x, (p.hom.app (op V)) x = Qpre.map i.op s
     refine ⟨x, Subtype.ext ?_⟩
-    show (ConcreteCategory.hom (C.g.hom.app (op V))) x =
-      (ConcreteCategory.hom (C.X₃.obj.map i.op)) s.1
+    change (ConcreteCategory.hom (C.g.hom.app (op V))) x =
+      (ConcreteCategory.hom (C.X₃.obj.map i.op)) s.val
     exact hx
   let : Epi p := Sheaf.epi_of_isLocallySurjective p
   have hfp : C.f ≫ p = 0 :=
@@ -248,7 +250,7 @@ public theorem exact_of_exact_inverseImage_of_covering_image
       have hlocal : G.sieveOfSection gx ∈ J U.unop := hmem U x
       have hdesc := sheafifyLift_app_of_mem G
         (localImageRawDesc C hker_epi k hk) hAtype U gx hgx
-      show (ConcreteCategory.hom (d0.app U))
+      change (ConcreteCategory.hom (d0.app U))
           ((ConcreteCategory.hom (p0.app U)) x) =
         (ConcreteCategory.hom (k.hom.app U)) x
       have hp0x : (p0.app U) x = (⟨gx, hlocal⟩ : Qpre.obj U) := Subtype.ext rfl

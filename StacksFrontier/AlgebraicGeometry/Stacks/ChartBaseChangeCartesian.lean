@@ -58,17 +58,17 @@ variable {𝒳 𝒳' : AlgebraicStacks.{u, w} B S hS} (h : 𝒳' ⟶ 𝒳) {U W 
   {M M' : BigFppfOver B S hS} (gM : M' ⟶ M)
   (f : 𝒳.val ⟶ fibredCategory B S hS (yoneda.obj M))
   (f' : 𝒳'.val ⟶ fibredCategory B S hS (yoneda.obj M'))
-  (hcomm : f' ≫ (associatedMap B S hS (yoneda.map gM)).1 = h.hom ≫ f)
+  (hcomm : f' ≫ (associatedMap B S hS (yoneda.map gM)).val = h.hom ≫ f)
 
 /-- The 2-commutative square of the moduli maps. -/
 noncomputable abbrev moduliSquare :
-    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map gM)).1 f :=
+    Bicategory.TwoCommSq (associatedMap B S hS (yoneda.map gM)).val f :=
   ⟨𝒳'.val, f', h.hom, eqToIso hcomm⟩
 
 /-- The comparison 1-morphism `𝒳' ⟶ M' ×_M 𝒳` into the canonical 2-fibre product. -/
 noncomputable abbrev cartesianComparison :
     𝒳'.val ⟶ (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS (yoneda.map gM)).1 f).pt :=
+      (associatedMap B S hS (yoneda.map gM)).val f).pt :=
   CatFiberedInGroupoids.liftTwoFibreProductSquare.{u, u, u + 1, u + 1} _ _
     (moduliSquare h gM f f' hcomm)
 
@@ -154,21 +154,21 @@ noncomputable def twoFibreProductHomOfSetoids {𝒞 𝒳₁ 𝒴₁ 𝒮₁ : Ty
 /-- The underlying morphism of the image of a morphism of fibres. -/
 theorem fiberFunctorOfCompEq_map_val {𝒞 𝒜 𝒮₁ : Type*} [Category 𝒞] [Category 𝒜] [Category 𝒮₁]
     {p : 𝒜 ⥤ 𝒞} {r : 𝒮₁ ⥤ 𝒞} {F : 𝒜 ⥤ 𝒮₁} (hF : F ⋙ r = p) (U : 𝒞) {a b : p.Fiber U}
-    (φ : a ⟶ b) : ((Functor.fiberFunctorOfCompEq hF U).map φ).1 = F.map φ.1 :=
+    (φ : a ⟶ b) : ((Functor.fiberFunctorOfCompEq hF U).map φ).val = F.map φ.val :=
   rfl
 
 /-- A morphism of fibres is in the image of a functor of fibres as soon as its conjugate by two
 vertical isomorphisms is the image of a vertical morphism. -/
 theorem exists_fiber_preimage_of_conj {𝒞 𝒜 𝒮₁ : Type*} [Category 𝒞] [Category 𝒜]
     [Category 𝒮₁] {p : 𝒜 ⥤ 𝒞} {r : 𝒮₁ ⥤ 𝒞} {F : 𝒜 ⥤ 𝒮₁} (hF : F ⋙ r = p) {U : 𝒞}
-    {a b : p.Fiber U} {xa xb : 𝒜} (Ea : xa ≅ a.1) (Eb : xb ≅ b.1)
+    {a b : p.Fiber U} {xa xb : 𝒜} (Ea : xa ≅ a.val) (Eb : xb ≅ b.val)
     (hEa : p.IsHomLift (𝟙 U) Ea.hom) (hEb : p.IsHomLift (𝟙 U) Eb.hom)
     (Φ : (Functor.fiberFunctorOfCompEq hF U).obj a ⟶ (Functor.fiberFunctorOfCompEq hF U).obj b)
-    (ψ : xa ⟶ xb) (hψ : p.IsHomLift (𝟙 U) ψ) (hFψ : F.map ψ = F.map Ea.hom ≫ Φ.1 ≫ F.map Eb.inv) :
+    (ψ : xa ⟶ xb) (hψ : p.IsHomLift (𝟙 U) ψ) (hFψ : F.map ψ = F.map Ea.hom ≫ Φ.val ≫ F.map Eb.inv) :
     ∃ m : a ⟶ b, (Functor.fiberFunctorOfCompEq hF U).map m = Φ := by
   have hEa' : p.IsHomLift (𝟙 U) Ea.inv := IsHomLift.lift_id_inv p U Ea
   refine ⟨⟨Ea.inv ≫ ψ ≫ Eb.hom, inferInstance⟩, Functor.Fiber.hom_ext ?_⟩
-  show F.map (Ea.inv ≫ ψ ≫ Eb.hom) = Φ.1
+  change F.map (Ea.inv ≫ ψ ≫ Eb.hom) = Φ.val
   rw [F.map_comp, F.map_comp, hFψ]
   simp [← F.map_comp_assoc, ← F.map_comp]
 
@@ -177,7 +177,7 @@ between the images of two objects isomorphic to its source and target is the ima
 morphism. -/
 theorem exists_fiber_preimage_of_conj' {𝒞 𝒜 𝒮₁ : Type*} [Category 𝒞] [Category 𝒜]
     [Category 𝒮₁] {p : 𝒜 ⥤ 𝒞} {r : 𝒮₁ ⥤ 𝒞} {F : 𝒜 ⥤ 𝒮₁} (hF : F ⋙ r = p) {U : 𝒞}
-    {a b : p.Fiber U} {xa xb : 𝒜} (Ea : xa ≅ a.1) (Eb : xb ≅ b.1)
+    {a b : p.Fiber U} {xa xb : 𝒜} (Ea : xa ≅ a.val) (Eb : xb ≅ b.val)
     (hEa : p.IsHomLift (𝟙 U) Ea.hom) (hEb : p.IsHomLift (𝟙 U) Eb.hom)
     (Φ : (Functor.fiberFunctorOfCompEq hF U).obj a ⟶ (Functor.fiberFunctorOfCompEq hF U).obj b)
     (hpre : ∀ Ψ : F.obj xa ⟶ F.obj xb, r.IsHomLift (𝟙 U) Ψ →
@@ -186,8 +186,8 @@ theorem exists_fiber_preimage_of_conj' {𝒞 𝒜 𝒮₁ : Type*} [Category �
   have hEb' : p.IsHomLift (𝟙 U) Eb.inv := IsHomLift.lift_id_inv p U Eb
   have h₁ : r.IsHomLift (𝟙 U) (F.map Ea.hom) := Functor.isHomLift_map_of_comp_eq hF (𝟙 U) Ea.hom
   have h₂ : r.IsHomLift (𝟙 U) (F.map Eb.inv) := Functor.isHomLift_map_of_comp_eq hF (𝟙 U) Eb.inv
-  have h₃ : r.IsHomLift (𝟙 U) Φ.1 := Φ.2
-  obtain ⟨ψ, hψ, hFψ⟩ := hpre (F.map Ea.hom ≫ Φ.1 ≫ F.map Eb.inv) inferInstance
+  have h₃ : r.IsHomLift (𝟙 U) Φ.val := Φ.property
+  obtain ⟨ψ, hψ, hFψ⟩ := hpre (F.map Ea.hom ≫ Φ.val ≫ F.map Eb.inv) inferInstance
   exact exists_fiber_preimage_of_conj hF Ea Eb hEa hEb Φ ψ hψ hFψ
 
 /-- If a functor sends `ψ : X ⟶ X'` to the conjugate of `Φ` by the images of isomorphisms
@@ -225,20 +225,20 @@ theorem locallyEssSurjOnFibers_cartesianComparison (fU : W ⟶ U)
       (PresheafOfCategories.sliceElementsEquivalenceOver U) (chartMap h x eK))
     (q : U ⟶ M) (q' : W ⟶ M')
     (hq : BasedFunctor.comp x.hom.hom f.hom = BasedFunctor.comp (sliceElementsComparison B S hS U)
-      (associatedMap B S hS (yoneda.map q)).1.hom)
+      (associatedMap B S hS (yoneda.map q)).val.hom)
     (hq' : BasedFunctor.comp (chart' h x eK).hom f'.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS W)
-        (associatedMap B S hS (yoneda.map q')).1.hom)
+        (associatedMap B S hS (yoneda.map q')).val.hom)
     (hH2 : IsPullback (yoneda.map fU) (yoneda.map q') (yoneda.map q) (yoneda.map gM))
     (hx : Functor.LocallyEssSurjOnFibers 𝒳.val.isFiberedInGroupoids.isFibered
       (CatFiberedInGroupoids.homFunctor_comp_p x.hom) (BigFppfOver.topology B S hS)) :
     Functor.LocallyEssSurjOnFibers
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-        (associatedMap B S hS (yoneda.map gM)).1 f).pt.isFiberedInGroupoids.isFibered
+        (associatedMap B S hS (yoneda.map gM)).val f).pt.isFiberedInGroupoids.isFibered
       (CatFiberedInGroupoids.homFunctor_comp_p (cartesianComparison h gM f f' hcomm))
       (BigFppfOver.topology B S hS) := by
   let P := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-    (associatedMap B S hS (yoneda.map gM)).1 f
+    (associatedMap B S hS (yoneda.map gM)).val f
   have hPf : P.pt.val.p.IsFibered := P.pt.isFiberedInGroupoids.isFibered
   have h𝒳f : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   intro V₀ ⟨y, hy⟩
@@ -252,7 +252,7 @@ theorem locallyEssSurjOnFibers_cartesianComparison (fU : W ⟶ U)
   obtain ⟨⟨z₀, hz₀⟩, ⟨e⟩⟩ := hRl k hk
   change z₀.left = V at hz₀
   subst hz₀
-  let gS := (associatedMap B S hS (yoneda.map gM)).1
+  let gS := (associatedMap B S hS (yoneda.map gM)).val
   -- the element of `M` named by `f yy` is `m'₀ ≫ g`
   have hfyy : (f.hom.obj yy).base = yx.base := (Functor.congr_obj f.hom.w yy).trans hyb
   have hgyx : gS.hom.obj yx = ⟨yx.base, Discrete.mk (yx.fiber.as ≫ gM)⟩ :=
@@ -268,9 +268,9 @@ theorem locallyEssSurjOnFibers_cartesianComparison (fU : W ⟶ U)
     have := congrArg (fun F => F.obj z₀) hq
     exact this.trans (associatedMap_obj B S hS (yoneda.map q) _)
   -- the morphism `x z₀ ⟶ yy` over `k`
-  let χ := e.hom.1 ≫ Functor.IsPreFibered.pullbackMap hyb k
+  let χ := e.hom.val ≫ Functor.IsPreFibered.pullbackMap hyb k
   have hχ : 𝒳.val.val.p.IsHomLift k χ :=
-    isHomLift_comp_vertical₁ _ k e.hom.1 _ e.hom.2 inferInstance
+    isHomLift_comp_vertical₁ _ k e.hom.val _ e.hom.property inferInstance
   have h₂ : z₀.hom ≫ q = k ≫ yx.fiber.as ≫ gM := by
     have := fibredCategory_elementOf_eq_map (F := yoneda.obj M) (X := f.hom.obj (x.hom.hom.obj z₀))
       (Y := f.hom.obj yy) (congrArg (fun X => X.base) hfxz) hfyy k (f.hom.map χ)
@@ -292,7 +292,7 @@ theorem locallyEssSurjOnFibers_cartesianComparison (fU : W ⟶ U)
   have hf'a : f'.hom.obj a' = ⟨z₀.left, Discrete.mk (k ≫ yx.fiber.as)⟩ := by
     have := congrArg (fun F => F.obj wo) hq'
     refine this.trans ((associatedMap_obj B S hS (yoneda.map q') _).trans ?_)
-    show (⟨z₀.left, Discrete.mk (w ≫ q')⟩ : (fibredCategory B S hS (yoneda.obj M')).val.obj) = _
+    change (⟨z₀.left, Discrete.mk (w ≫ q')⟩ : (fibredCategory B S hS (yoneda.obj M')).val.obj) = _
     rw [hw₂]
   let ψa : f'.hom.obj a' ⟶ yx := eqToHom hf'a ≫ PresheafOfCategories.homMk k yx.fiber.as
   have hψa : (fibredCategory B S hS (yoneda.obj M')).val.p.IsHomLift (eqToHom hwo ≫ k) ψa :=
@@ -310,7 +310,7 @@ theorem locallyEssSurjOnFibers_cartesianComparison (fU : W ⟶ U)
     refine (representingMap_app_sectionOfObj (PresheafOfCategories.sliceElementsEquivalenceOver W)
       (PresheafOfCategories.sliceElementsEquivalenceOver U) (chartMap h x eK) wo rfl).symm.trans ?_
     rw [← hfU]
-    show (PresheafOfCategories.sectionOfObj (PresheafOfCategories.sliceElementsEquivalenceOver W)
+    change (PresheafOfCategories.sectionOfObj (PresheafOfCategories.sliceElementsEquivalenceOver W)
       wo rfl) ≫ fU = _
     rw [sectionOfObj_sliceElementsEquivalenceOver']
     refine Eq.trans ?_ (sectionOfObj_sliceElementsEquivalenceOver' z₀ rfl).symm
@@ -322,13 +322,13 @@ theorem locallyEssSurjOnFibers_cartesianComparison (fU : W ⟶ U)
   have hKb : (K.obj wo).base = z₀.left := comparison_base h x eK wo
   have hK₁ : 𝒳.val.val.p.IsHomLift (𝟙 z₀.left) (K.obj wo).iso.hom := by
     rw [← hKb]; exact (K.obj wo).vertical
-  have hK₂ : 𝒳.val.val.p.IsHomLift (𝟙 z₀.left) (x.hom.hom.map θ.hom.1) := by
-    have : (schemeStack.{u, w} B S hS U).val.val.p.IsHomLift (𝟙 z₀.left) θ.hom.1 := θ.hom.2
-    exact Functor.isHomLift_map_of_comp_eq x.hom.hom.w (𝟙 z₀.left) θ.hom.1
-  let ψb : h.hom.hom.obj a' ⟶ yy := (K.obj wo).iso.hom ≫ x.hom.hom.map θ.hom.1 ≫ e.hom.1 ≫
+  have hK₂ : 𝒳.val.val.p.IsHomLift (𝟙 z₀.left) (x.hom.hom.map θ.hom.val) := by
+    have : (schemeStack.{u, w} B S hS U).val.val.p.IsHomLift (𝟙 z₀.left) θ.hom.val := θ.hom.property
+    exact Functor.isHomLift_map_of_comp_eq x.hom.hom.w (𝟙 z₀.left) θ.hom.val
+  let ψb : h.hom.hom.obj a' ⟶ yy := (K.obj wo).iso.hom ≫ x.hom.hom.map θ.hom.val ≫ e.hom.val ≫
     Functor.IsPreFibered.pullbackMap hyb k
   have hψb₀ : 𝒳.val.val.p.IsHomLift k ψb :=
-    isHomLift_comp_vertical₃ _ k _ _ _ _ hK₁ hK₂ e.hom.2 inferInstance
+    isHomLift_comp_vertical₃ _ k _ _ _ _ hK₁ hK₂ e.hom.property inferInstance
   have hψb : 𝒳.val.val.p.IsHomLift (eqToHom hwo ≫ k) ψb :=
     isHomLift_eqToHom_comp _ hwo k ψb hψb₀
   have hMset : (fibredCategory B S hS (yoneda.obj M)).val.p.IsFiberedInSetoids :=
@@ -352,7 +352,7 @@ variable {gM f f' hcomm} in
 theorem exists_preimage_cartesianComparison (q' : W ⟶ M')
     (hq' : BasedFunctor.comp (chart' h x eK).hom f'.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS W)
-        (associatedMap B S hS (yoneda.map q')).1.hom)
+        (associatedMap B S hS (yoneda.map q')).val.hom)
     (hH3 : ∀ (V : BigFppfOver B S hS) (w₁ w₂ : V ⟶ W), w₁ ≫ q' = w₂ ≫ q' →
       ∀ α : (CatFiberedInGroupoids.homFunctor h.hom).obj
           ((CatFiberedInGroupoids.homFunctor (chart' h x eK)).obj (Over.mk w₁)) ⟶
@@ -368,7 +368,7 @@ theorem exists_preimage_cartesianComparison (q' : W ⟶ M')
       (CatFiberedInGroupoids.homFunctor (cartesianComparison h gM f f' hcomm)).obj
         ((CatFiberedInGroupoids.homFunctor (chart' h x eK)).obj (Over.mk w₂)))
     (hΦ : (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (associatedMap B S hS (yoneda.map gM)).1 f).pt.val.p.IsHomLift (𝟙 V) Φ) :
+      (associatedMap B S hS (yoneda.map gM)).val f).pt.val.p.IsHomLift (𝟙 V) Φ) :
     ∃ ψ : (CatFiberedInGroupoids.homFunctor (chart' h x eK)).obj (Over.mk w₁) ⟶
         (CatFiberedInGroupoids.homFunctor (chart' h x eK)).obj (Over.mk w₂),
       𝒳'.val.val.p.IsHomLift (𝟙 V) ψ ∧
@@ -408,7 +408,7 @@ between objects of the chart with one image in `M'`. -/
 theorem full_cartesianComparison (q' : W ⟶ M')
     (hq' : BasedFunctor.comp (chart' h x eK).hom f'.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS W)
-        (associatedMap B S hS (yoneda.map q')).1.hom)
+        (associatedMap B S hS (yoneda.map q')).val.hom)
     (hx' : Functor.LocallyEssSurjOnFibers 𝒳'.val.isFiberedInGroupoids.isFibered
       (CatFiberedInGroupoids.homFunctor_comp_p (chart' h x eK)) (BigFppfOver.topology B S hS))
     (hhf : (CatFiberedInGroupoids.homFunctor h.hom).Faithful)
@@ -423,7 +423,7 @@ theorem full_cartesianComparison (q' : W ⟶ M')
         𝒳'.val.val.p.IsHomLift (𝟙 V) ψ ∧ (CatFiberedInGroupoids.homFunctor h.hom).map ψ = α) :
     (CatFiberedInGroupoids.homFunctor (cartesianComparison h gM f f' hcomm)).Full := by
   let P := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-    (associatedMap B S hS (yoneda.map gM)).1 f
+    (associatedMap B S hS (yoneda.map gM)).val f
   let L := CatFiberedInGroupoids.homFunctor (cartesianComparison h gM f f' hcomm)
   have hPg : P.pt.val.p.IsFiberedInGroupoids := P.pt.isFiberedInGroupoids
   have hPf : P.pt.val.p.IsFibered := hPg.isFibered
@@ -435,7 +435,7 @@ theorem full_cartesianComparison (q' : W ⟶ M')
   obtain ⟨-, ⟨hstP, -⟩, -⟩ := isAlgebraicStack_twoFibreProductSquare.{u, w} B S hS
     (𝒳 := algebraicSpaceStack.{u, w} B S hS (yoneda.obj M') (isAlgebraicSpace_yoneda B S hS M'))
     (𝒵 := algebraicSpaceStack.{u, w} B S hS (yoneda.obj M) (isAlgebraicSpace_yoneda B S hS M))
-    (Bicategory.InducedBicategory.mkHom (associatedMap B S hS (yoneda.map gM)).1)
+    (Bicategory.InducedBicategory.mkHom (associatedMap B S hS (yoneda.map gM)).val)
     (Bicategory.InducedBicategory.mkHom f)
   have hLf : L.Faithful := ⟨fun {X Y} φ₁ φ₂ hφ => hhf.map_injective
     (congrArg TwoFibreProductOver.Hom.b hφ)⟩
@@ -450,7 +450,7 @@ theorem full_cartesianComparison (q' : W ⟶ M')
   obtain ⟨Rb, hRb, hRbl⟩ := hx' U₀ b
   refine ⟨Ra ⊓ Rb, (BigFppfOver.topology B S hS).intersection_covering hRa hRb,
     fun {V} k hk => ⟨fun m₁ m₂ hm => ?_, fun Φ => ?_⟩⟩
-  · exact Functor.Fiber.hom_ext (hLf.map_injective (congrArg (fun φ => φ.1) hm))
+  · exact Functor.Fiber.hom_ext (hLf.map_injective (congrArg (fun φ => φ.val) hm))
   obtain ⟨⟨⟨zal, ⟨⟨⟩⟩, zah⟩, hza⟩, ⟨ea⟩⟩ := hRal k hk.1
   obtain ⟨⟨⟨zbl, ⟨⟨⟩⟩, zbh⟩, hzb⟩, ⟨eb⟩⟩ := hRbl k hk.2
   change zal = V at hza
@@ -458,11 +458,11 @@ theorem full_cartesianComparison (q' : W ⟶ M')
   subst hza
   subst zbl
   let Ea : (CatFiberedInGroupoids.homFunctor (chart' h x eK)).obj (Over.mk zah) ≅
-      (Functor.pullbackFiber 𝒳'.val.val.p a k).1 := Functor.Fiber.fiberInclusion.mapIso ea
+      (Functor.pullbackFiber 𝒳'.val.val.p a k).val := Functor.Fiber.fiberInclusion.mapIso ea
   let Eb : (CatFiberedInGroupoids.homFunctor (chart' h x eK)).obj (Over.mk zbh) ≅
-      (Functor.pullbackFiber 𝒳'.val.val.p b k).1 := Functor.Fiber.fiberInclusion.mapIso eb
-  have hEa : 𝒳'.val.val.p.IsHomLift (𝟙 zal) Ea.hom := ea.hom.2
-  have hEb : 𝒳'.val.val.p.IsHomLift (𝟙 zal) Eb.hom := eb.hom.2
+      (Functor.pullbackFiber 𝒳'.val.val.p b k).val := Functor.Fiber.fiberInclusion.mapIso eb
+  have hEa : 𝒳'.val.val.p.IsHomLift (𝟙 zal) Ea.hom := ea.hom.property
+  have hEb : 𝒳'.val.val.p.IsHomLift (𝟙 zal) Eb.hom := eb.hom.property
   exact exists_fiber_preimage_of_conj' hF.comp_eq Ea Eb hEa hEb Φ
     (fun Ψ hΨ => exists_preimage_cartesianComparison h x eK q' hq' hH3 zah zbh Ψ hΨ)
 
@@ -476,10 +476,10 @@ theorem nonempty_isTwoFibreProduct_moduliSquare (fU : W ⟶ U)
       (PresheafOfCategories.sliceElementsEquivalenceOver U) (chartMap h x eK))
     (q : U ⟶ M) (q' : W ⟶ M')
     (hq : BasedFunctor.comp x.hom.hom f.hom = BasedFunctor.comp (sliceElementsComparison B S hS U)
-      (associatedMap B S hS (yoneda.map q)).1.hom)
+      (associatedMap B S hS (yoneda.map q)).val.hom)
     (hq' : BasedFunctor.comp (chart' h x eK).hom f'.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS W)
-        (associatedMap B S hS (yoneda.map q')).1.hom)
+        (associatedMap B S hS (yoneda.map q')).val.hom)
     (hH2 : IsPullback (yoneda.map fU) (yoneda.map q') (yoneda.map q) (yoneda.map gM))
     (hx : Functor.LocallyEssSurjOnFibers 𝒳.val.isFiberedInGroupoids.isFibered
       (CatFiberedInGroupoids.homFunctor_comp_p x.hom) (BigFppfOver.topology B S hS))
@@ -498,7 +498,7 @@ theorem nonempty_isTwoFibreProduct_moduliSquare (fU : W ⟶ U)
  :
     Nonempty (Bicategory.IsTwoFibreProduct (moduliSquare h gM f f' hcomm)) := by
   let P := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
-    (associatedMap B S hS (yoneda.map gM)).1 f
+    (associatedMap B S hS (yoneda.map gM)).val f
   let L := CatFiberedInGroupoids.homFunctor (cartesianComparison h gM f f' hcomm)
   have hPg : P.pt.val.p.IsFiberedInGroupoids := P.pt.isFiberedInGroupoids
   have hPf : P.pt.val.p.IsFibered := hPg.isFibered
@@ -510,7 +510,7 @@ theorem nonempty_isTwoFibreProduct_moduliSquare (fU : W ⟶ U)
   obtain ⟨-, ⟨hstP, -⟩, -⟩ := isAlgebraicStack_twoFibreProductSquare.{u, w} B S hS
     (𝒳 := algebraicSpaceStack.{u, w} B S hS (yoneda.obj M') (isAlgebraicSpace_yoneda B S hS M'))
     (𝒵 := algebraicSpaceStack.{u, w} B S hS (yoneda.obj M) (isAlgebraicSpace_yoneda B S hS M))
-    (Bicategory.InducedBicategory.mkHom (associatedMap B S hS (yoneda.map gM)).1)
+    (Bicategory.InducedBicategory.mkHom (associatedMap B S hS (yoneda.map gM)).val)
     (Bicategory.InducedBicategory.mkHom f)
   have hLf : L.Faithful := ⟨fun {X Y} φ₁ φ₂ hφ => hhf.map_injective
     (congrArg TwoFibreProductOver.Hom.b hφ)⟩

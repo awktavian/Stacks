@@ -43,15 +43,23 @@ criterion of Stacks 08G7 over the punctual ringed topos, the pseudo-coherence be
 * [Stacks Project, Tag 0CTM](https://stacks.math.columbia.edu/tag/0CTM)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u d
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.RingedSite
 
@@ -142,7 +150,7 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
 attribute [local instance high] sheafTensor_additive_ringedSite sheafTensor_obj_additive_ringedSite
@@ -161,7 +169,7 @@ theorem isPseudoCoherentFrom_point_of_isPseudoCoherentFrom_pointDerivedEquiv
     (K : DerivedCategory (pointRingedTopos (CommRingCat.of R)).Modules) (m : ℤ)
     (hK : StacksDraft.PseudoCoherence.IsPseudoCoherentFrom
       ((pointDerivedEquiv (R := R)).functor.obj K) m) :
-    (pointRingedTopos (CommRingCat.of R)).toRingedSite.IsPseudoCoherentFrom K m := by
+    (pointRingedTopos (CommRingCat.of R)).IsPseudoCoherentFrom K m := by
   obtain ⟨P, ⟨⟨a, ha⟩, ⟨b, hb⟩, hff⟩, α, hiso, hepi⟩ := hK
   let e := baseRingPointModulesEquiv (R := R)
   have hbd : {n : ℤ | ¬ IsZero (P.X n)}.Finite := (Set.finite_Icc a b).subset fun n hn =>
@@ -182,7 +190,7 @@ theorem isPseudoCoherentFrom_point_of_isPseudoCoherentFrom_pointDerivedEquiv
   have h := RingedSite.isIso_and_epi_homology_map_comp_mapDerivedCategory e.inverse α
     (e.inverse.mapDerivedCategoryFactors.app P).inv υ.hom m hiso hepi
   exact RingedSite.isPseudoCoherentFrom_of_global_derived_approximation
-    (pointRingedTopos (CommRingCat.of R)).toRingedSite K m _ hSP β h.1 h.2
+    (pointRingedTopos (CommRingCat.of R)) K m _ hSP β h.1 h.2
 
 end Point
 
@@ -199,22 +207,22 @@ ringed topos: it has Tor amplitude in some `[a, b]`
 (`AlgebraicGeometry.Space.exists_hasTorAmplitude_derivedPushforward_spacesEtaleModelToBaseRing`)
 and is `(a - 1)`-pseudo-coherent, so Stacks 08G7 applies. -/
 theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_isPseudoCoherent
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E)
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E)
     (hpc : StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E))) :
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E) := by
   obtain ⟨a, b, hab, hamp⟩ :=
     exists_hasTorAmplitude_derivedPushforward_spacesEtaleModelToBaseRing B S hS hZ hXqc hXqs f
       hflat hT E hE
   exact Stacks.SheafOfModules.DerivedTensorProduct.torAmplitudePerfectnessCriterion_general
-    (Z := (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite) _ _ a b hab hamp
+    (Z := (pointRingedTopos (CommRingCat.of (baseRing B S hS T)))) _ _ a b hab hamp
     (isPseudoCoherentFrom_point_of_isPseudoCoherentFrom_pointDerivedEquiv _ (a - 1)
       ((StacksDraft.PseudoCoherence.pseudoCoherent_iff_pseudoCoherentFrom_all_iff_finiteProjective
         _ 0).1.1 hpc (a - 1)))
@@ -225,11 +233,11 @@ quasi-separated space: `E` lies in `D_QCoh`
 and is bounded above, having finite Tor amplitude, and `Rf_*` is uniformly bounded above on
 `D_QCoh`. -/
 theorem exists_isLE_derivedPushforward_spacesEtaleModelToBaseRing_of_isPerfect
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) {R : Type u} [CommRing R]
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) {R : Type u} [CommRing R]
     (φ : R →+* modelGlobalFunctions B S hS X)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
     ∃ c : ℤ, ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X φ)).obj E).IsLE c := by
   obtain ⟨a, b, -, hamp⟩ := exists_hasTorAmplitude_of_isPerfect_spacesEtaleModel B S hS X hXqc E hE
   obtain ⟨N, hN⟩ := exists_isLE_derivedPushforward_spacesEtaleModelToBaseRing B S hS X φ hZ hXqc
@@ -237,9 +245,10 @@ theorem exists_isLE_derivedPushforward_spacesEtaleModelToBaseRing_of_isPerfect
   have hEb : E.IsLE b :=
     Stacks.SheafOfModules.DerivedTensorProduct.isLE_of_hasTorAmplitude
       (Stacks.SheafOfModules.canonicalDerivedTensorProduct.{u, u, u + 1}
-        (spacesEtaleModelRingedTopos B S hS X).toRingedSite) E hamp
+        (spacesEtaleModelRingedTopos B S hS X)) E hamp
   exact ⟨b + N, hN E
-    (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.1 X.2 _
+    (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.obj
+        X.property _
       (isPerfect_spacesEtaleModelModulesEquiv_functor B S hS X E hE)) b
     (isLE_mapDerivedCategory_spacesEtaleModelModulesEquiv B S hS X E b hEb)⟩
 
@@ -248,18 +257,18 @@ Over a Noetherian ring a bounded-above object with finite cohomology modules is 
 (Stacks 066E), and `Rf_*E` is bounded above
 (`exists_isLE_derivedPushforward_spacesEtaleModelToBaseRing_of_isPerfect`). -/
 theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_moduleFinite_homology
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) [IsNoetherianRing (baseRing B S hS T)]
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E)
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E)
     (hfin : ∀ i : ℤ, Module.Finite (baseRing B S hS T)
       ((DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing B S hS T)) i).obj
         ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
           ((derivedPushforward
             (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E)))) :
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E) := by
   obtain ⟨c, hc⟩ := exists_isLE_derivedPushforward_spacesEtaleModelToBaseRing_of_isPerfect B S hS
     hZ hXqc hXqs (baseRingHomOfMap f) E hE

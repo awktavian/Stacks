@@ -90,7 +90,7 @@ theorem mem_genericPoints_fromSpec_of_mem_minimalPrimes {X : Scheme.{u}} {U : X.
   have hηU : η ∈ U := mem_of_fromSpec hU ⟨r, hrp⟩
   have hprime : hU.primeIdealOf ⟨η, hηU⟩ = ⟨r, hrp⟩ := primeIdealOf_fromSpec hU ⟨r, hrp⟩
   refine (mem_genericPoints_iff_forall_specializes_eq η).2 fun z hz => ?_
-  have hzU : z ∈ U := hz.mem_open U.2 hηU
+  have hzU : z ∈ U := hz.mem_open U.is_open' hηU
   have hsub : (⟨z, hzU⟩ : ↥U) ⤳ ⟨η, hηU⟩ := by
     rwa [← Topology.IsInducing.subtypeVal.specializes_iff]
   have hspec : hU.primeIdealOf ⟨z, hzU⟩ ⤳ hU.primeIdealOf ⟨η, hηU⟩ :=
@@ -126,7 +126,7 @@ theorem toNat_trdeg_residueField_eq_affine {X S : Scheme.{u}} (f : X ⟶ S) (U :
     letI := (f.residueFieldMap x).hom.toAlgebra
     letI : (hV.primeIdealOf ⟨x, hx⟩).asIdeal.LiesOver
         (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal :=
-      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
+      ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).asIdeal).symm⟩
     letI := Ideal.ResidueField.algebraOfLiesOver (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal
       (hV.primeIdealOf ⟨x, hx⟩).asIdeal
     Algebra.trdeg (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal.ResidueField
@@ -135,7 +135,8 @@ theorem toNat_trdeg_residueField_eq_affine {X S : Scheme.{u}} (f : X ⟶ S) (U :
   let p := (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hx⟩).asIdeal
   let : Algebra Γ(S, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
-  let : q.LiesOver p := ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
+  let : q.LiesOver p := ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU
+      hx).asIdeal).symm⟩
   let := Ideal.ResidueField.algebraOfLiesOver p q
   let : Algebra (S.residueField (f x)) (X.residueField x) :=
     (f.residueFieldMap x).hom.toAlgebra
@@ -180,7 +181,7 @@ theorem underResidueTrdeg_le_of_mem_minimalPrimes {X S : Scheme.{u}} (f : X ⟶ 
     rw [← hprimeη]
     exact congrArg PrimeSpectrum.asIdeal (IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hηV)
   let : (hV.primeIdealOf ⟨η, hηV⟩).asIdeal.LiesOver pη :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hηV).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hηV).asIdeal).symm⟩
   let : r.LiesOver pη := ⟨by rw [← hpη]⟩
   let : Algebra (S.residueField (f η)) (X.residueField η) := (f.residueFieldMap η).hom.toAlgebra
   have hchart := toNat_trdeg_residueField_eq_affine f U hU V hV hVU η hηV
@@ -218,7 +219,7 @@ theorem ringKrullDim_stalk_add_trdeg_le_of_forall_genericPoints {X S : Scheme.{u
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (f ⁻¹ᵁ U).is_open'
   let A : Type u := Γ(S, U)
   let B : Type u := Γ(X, V)
   let : Algebra A B := (f.appLE U V hVU).hom.toAlgebra
@@ -227,7 +228,7 @@ theorem ringKrullDim_stalk_add_trdeg_le_of_forall_genericPoints {X S : Scheme.{u
   let p : Ideal A := (hU.primeIdealOf ⟨f x, hVU hxV⟩).asIdeal
   let q : Ideal B := (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
   let : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).asIdeal).symm⟩
   let := Ideal.ResidueField.algebraOfLiesOver p q
   have hchart := toNat_trdeg_residueField_eq_affine f U hU V hV hVU x hxV
   dsimp at hchart

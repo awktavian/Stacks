@@ -30,7 +30,8 @@ public import StacksFrontier.Cotangent.CohomologyPresheaf.SiteSectionsComparison
 public import StacksFrontier.Homology.DerivedIndexing.Basic
 public import StacksFrontier.CategoryTheory.Sites.InverseSystem.CohomologyOfColimitOfFiniteSites.AbelianSystemsAndSections
 
-/-! # Cohomology of a colimit of sites with finite coverings: morphism of sites and descent (Stacks 0A35, 0EXJ)
+/-! # Cohomology of a colimit of sites with finite coverings: morphism of sites and descent
+(Stacks 0A35, 0EXJ)
 
 The second of the four files on the cohomology of a colimit of sites with finite coverings
 (see `CohomologyOfColimitOfFiniteSites.AbelianSystemsAndSections`). It shows that the functors
@@ -1345,9 +1346,11 @@ Three remarks on the shape of this step.
   value at `B`, so its restriction along the inclusion `D.u : D.C j ⥤ D.C i` has the sheaf property
   for `{h₁, h₂}`, i.e. `D.u` is continuous in the sense of `Functor.IsContinuous`; but `D.u` does
   not preserve `A`, the fibre product of the covering `{h₁, h₂}`.
-* `Functor.isContinuous_toGrothendieck_of_pullbacksPreservedBy`, which is Stacks 00WW itself and
-  whose hypotheses `Precoverage.HasPullbacks` and `Precoverage.PullbacksPreservedBy` are Stacks
-  00VH (3) and 00WV (2), is nevertheless **not** applicable here: it also asks both precoverages to
+* `Functor.isContinuous_toGrothendieck_of_pullbacksPreservedBy`, Stacks 00WW for the generated
+  Grothendieck topologies (registered as
+  `Functor.isContinuous_toGrothendieck_of_preservesLimit_cospan`), whose hypotheses
+  `Precoverage.HasPullbacks` and `Precoverage.PullbacksPreservedBy` follow from Stacks 00VH (3)
+  and 00WV (2), is nevertheless **not** applicable here: it also asks both precoverages to
   be `Precoverage.IsStableUnderBaseChange`, and that class is stated for `Presieve.pullback`, the
   presieve of *all* `g` with `g ≫ f` in the covering, not for the finite family
   `Presieve.pullbackArrows` of Stacks 00VH (3). Neither `K` nor
@@ -1634,7 +1637,7 @@ private theorem hGOver {i : D.I}
     intro p q a
     refine Sheaf.hom_ext (NatTrans.ext (funext fun V => ConcreteCategory.hom_ext _ _ fun x => ?_))
     obtain ⟨V⟩ := V
-    show (g p).app (op V) x = _
+    change (g p).app (op V) x = _
     rw [hg a V x, ← comp'_hom_app_app (hu a.left) (D.J p.left) (D.J q.left) K.toGrothendieck]
     rfl
   -- the adjoint of `g p`, a map `F ⟶ u_{i,*}H` independent of the level `p`
@@ -1940,7 +1943,7 @@ private theorem preservesFiniteLimits_sections_of_hK (n : D.I) (W : D.C n)
       (fun {j} a => ⇑((sectionsTheta D u hu K a W).app F))
       (by
         intro j a
-        show ⇑(((sectionsNat (hu a) (D.J n) (D.J j) K.toGrothendieck).app F).hom.app (op W)) = _
+        change ⇑(((sectionsNat (hu a) (D.J n) (D.J j) K.toGrothendieck).app F).hom.app (op W)) = _
         rw [sectionsNat_app, homEquiv_symm_unit_eq_unitFac])
   refine
     preservesFiniteLimits_of_jointlySurjective _

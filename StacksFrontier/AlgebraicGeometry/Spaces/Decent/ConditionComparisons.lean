@@ -119,7 +119,7 @@ private theorem presheaf_inverseImage_of_isIso (P : MorphismProperty Scheme.{u})
   have _ : (MorphismProperty.inverseImage P
       (BigFppfOver.toScheme B S hS)).ContainsIdentities :=
     ⟨fun T ↦ by
-      show P ((BigFppfOver.toScheme B S hS).map (𝟙 T))
+      change P ((BigFppfOver.toScheme B S hS).map (𝟙 T))
       rw [CategoryTheory.Functor.map_id]
       exact hid _⟩
   exact MorphismProperty.presheaf_of_isIso _ f
@@ -193,12 +193,12 @@ theorem hasFiniteRelationFibersAtEveryPoint_of_hasFiniteChartAndRelationFibers
   intro x
   obtain ⟨V, ψ, y, hVaff, hψ, hy⟩ := exists_affine_etale_chart_of_point B S hS X hX x
   refine ⟨V, ψ, y, y, (isEtale_iff_presheaf_of_yoneda B S hS ψ).2 hψ, hy, hy, ?_⟩
-  show {r : points B S hS (pullback ψ ψ) |
+  change {r : points B S hS (pullback ψ ψ) |
     pointsMap B S hS (pullback ψ ψ) (pullback.fst ψ ψ) r = y ∧
     pointsMap B S hS (pullback ψ ψ) (pullback.snd ψ ψ) r = y}.Finite
   refine ((h x V hVaff ψ hψ).2).subset ?_
   rintro r ⟨hr, -⟩
-  show pointsMap B S hS (pullback ψ ψ) (pullback.fst ψ ψ ≫ ψ) r ∈ ({x} : Set _)
+  change pointsMap B S hS (pullback ψ ψ) (pullback.fst ψ ψ ≫ ψ) r ∈ ({x} : Set _)
   rwa [pointsMap_comp_apply, hr]
 
 /-- Conditions `(α)` and `(β)` imply condition `(γ)`: an algebraic space all of whose affine
@@ -259,7 +259,7 @@ private theorem subfunctor_eq_top_of_isLocallySurjective {C : Type u₁} [Catego
   have hcover (U : C) (x : F.obj (Opposite.op U)) : A.sieveOfSection x ∈ J U := by
     refine J.superset_covering ?_ (Presheaf.imageSieve_mem J A.ι x)
     rintro V f ⟨a, ha⟩
-    show F.map f.op x ∈ A.obj (Opposite.op V)
+    change F.map f.op x ∈ A.obj (Opposite.op V)
     rw [← ha]
     exact a.property
   refine le_antisymm le_top fun U x _ ↦ ?_
@@ -340,16 +340,16 @@ theorem hasFiniteChartFibersAtEveryPoint_of_isZariskiCover (hX : IsAlgebraicSpac
       (pointsMap B S hS (yoneda.obj U) φ (e.symm t))
     exact ⟨i, hi⟩
   set J := {p : Σ _ : I, T.affineOpens // ((p.2 : T.Opens) : Set T) ⊆ W p.1} with hJ
-  have hJcover : (Set.univ : Set T) ⊆ ⋃ j : J, ((j.1.2 : T.Opens) : Set T) := by
+  have hJcover : (Set.univ : Set T) ⊆ ⋃ j : J, ((j.val.2 : T.Opens) : Set T) := by
     rintro t -
     obtain ⟨i, hi⟩ := hWcover t
     obtain ⟨-, ⟨V₀, hV₀, rfl⟩, htV, hVsub⟩ :=
       T.isBasis_affineOpens.exists_subset_of_mem_open hi (hWopen i)
     exact Set.mem_iUnion.mpr ⟨⟨⟨i, ⟨V₀, hV₀⟩⟩, hVsub⟩, htV⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun j : J ↦ ((j.1.2 : T.Opens) : Set T)) (fun j ↦ (j.1.2 : T.Opens).isOpen) hJcover
+    (fun j : J ↦ ((j.val.2 : T.Opens) : Set T)) (fun j ↦ (j.val.2 : T.Opens).isOpen) hJcover
   choose V inc hincOpen hincRange hVaff using fun j : J ↦
-    BigFppfOver.exists_affineOpen_restrict B S hS U j.1.2
+    BigFppfOver.exists_affineOpen_restrict B S hS U j.val.2
   have hincEtale : ∀ j : J, (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) (yoneda.map (inc j) ≫ φ) := by
@@ -357,18 +357,18 @@ theorem hasFiniteChartFibersAtEveryPoint_of_isZariskiCover (hX : IsAlgebraicSpac
     have _ : AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (inc j)) := hincOpen j
     exact etale_comp_of_scheme B S hS (inc j) φ inferInstance hφ
-  have hfactor : ∀ j : J, ∃ g : yoneda.obj (V j) ⟶ (Xᵢ j.1.1).toFunctor,
-      g ≫ (Xᵢ j.1.1).ι = yoneda.map (inc j) ≫ φ := by
+  have hfactor : ∀ j : J, ∃ g : yoneda.obj (V j) ⟶ (Xᵢ j.val.1).toFunctor,
+      g ≫ (Xᵢ j.val.1).ι = yoneda.map (inc j) ≫ φ := by
     intro j
     refine (factorsThrough_openSubspace_iff_points B S hS hX
-      (isAlgebraicSpace_yoneda B S hS (V j)) (Xᵢ j.1.1) (hcover.1 j.1.1) _).2 ?_
+      (isAlgebraicSpace_yoneda B S hS (V j)) (Xᵢ j.val.1) (hcover.1 j.val.1) _).2 ?_
     rintro - ⟨w, rfl⟩
     set z := pointsMap B S hS (yoneda.obj (V j)) (yoneda.map (inc j)) w with hz
-    have hmem : pointsToScheme B S hS U z ∈ ((j.1.2 : T.Opens) : Set T) := by
+    have hmem : pointsToScheme B S hS U z ∈ ((j.val.2 : T.Opens) : Set T) := by
       rw [hz, pointsToScheme_pointsMap, ← hincRange j]
       exact Set.mem_range_self _
     rw [pointsMap_comp_apply]
-    exact (hWmem j.1.1 z).1 (j.2 hmem)
+    exact (hWmem j.val.1 z).1 (j.property hmem)
   have hfinite : ∀ j : J, (pointsMap B S hS (yoneda.obj (V j))
       (yoneda.map (inc j) ≫ φ) ⁻¹' {x}).Finite := by
     intro j
@@ -381,9 +381,9 @@ theorem hasFiniteChartFibersAtEveryPoint_of_isZariskiCover (hX : IsAlgebraicSpac
       (yoneda.map (inc j) ≫ φ) ⁻¹' {x}) with hempty | ⟨p, hp⟩
     · rw [hempty]
       exact Set.finite_empty
-    · refine (hα j.1.1 (pointsMap B S hS (yoneda.obj (V j)) g p) (V j) (hVaff j) g
+    · refine (hα j.val.1 (pointsMap B S hS (yoneda.obj (V j)) g p) (V j) (hVaff j) g
         hgEtale).subset fun q hq ↦ ?_
-      refine pointsMap_injective_of_mono B S hS (Xᵢ j.1.1).ι ?_
+      refine pointsMap_injective_of_mono B S hS (Xᵢ j.val.1).ι ?_
       rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, hg]
       exact hq.trans hp.symm
   refine ((s.finite_toSet.biUnion fun j _ ↦ (hfinite j).image
@@ -422,7 +422,7 @@ theorem hasFiniteRelationFibersAtEveryPoint_of_isZariskiCover
   have hpb : IsPullback (pullback.fst f f) (pullback.snd f f)
       (f ≫ (Xᵢ i).ι) (f ≫ (Xᵢ i).ι) :=
     isPullback_comp_mono (IsPullback.of_hasPullback f f) (Xᵢ i).ι
-  show {r : points B S hS (pullback (f ≫ (Xᵢ i).ι) (f ≫ (Xᵢ i).ι)) |
+  change {r : points B S hS (pullback (f ≫ (Xᵢ i).ι) (f ≫ (Xᵢ i).ι)) |
     pointsMap B S hS _ (pullback.fst (f ≫ (Xᵢ i).ι) (f ≫ (Xᵢ i).ι)) r = a ∧
     pointsMap B S hS _ (pullback.snd (f ≫ (Xᵢ i).ι) (f ≫ (Xᵢ i).ι)) r = b}.Finite
   refine (hfin.image (pointsMap B S hS (pullback f f) hpb.isoPullback.hom)).subset ?_
@@ -469,10 +469,10 @@ private theorem imageSieve_sigmaDesc_iff {I : Type u} {F : I → Cᵒᵖ ⥤ Typ
         (colimit.isColimit (Discrete.functor F))) y
     change (Sigma.desc f).app _ ((Sigma.ι F i).app _ z) = _ at hy
     exact ⟨i, z, by
-      simpa only [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_desc] using hy⟩
+      simpa only [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_comp_desc] using hy⟩
   · rintro ⟨i, y, hy⟩
     exact ⟨(Sigma.ι F i).app _ y, by
-      simpa only [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_desc] using hy⟩
+      simpa only [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_comp_desc] using hy⟩
 
 /-- Local surjectivity of a jointly descended family is inherited by the relocalization of
 the family along a morphism of the base. -/
@@ -485,7 +485,7 @@ private theorem relocalize_sigmaDesc_isLocallySurjective (J : GrothendieckTopolo
   constructor
   intro A p
   change {p : Σ ψ : A.left ⟶ V, G.obj (Opposite.op (Over.mk ψ)) // p.1 ≫ f = A.hom} at p
-  show Sieve.overEquiv A _ ∈ J A.left
+  change Sieve.overEquiv A _ ∈ J A.left
   have h := hα.imageSieve_mem p.val.2
   change Sieve.overEquiv (Over.mk p.val.1) _ ∈ J A.left at h
   refine J.superset_covering ?_ h
@@ -499,7 +499,7 @@ private theorem relocalize_sigmaDesc_isLocallySurjective (J : GrothendieckTopolo
       (fun i ↦ (OverShriek.relocalizePresheafFunctor f).map (α i))
       (show ((OverShriek.relocalizePresheafFunctor f).obj G).obj (Opposite.op A) from p)
       _).mpr ⟨i, ⟨⟨g ≫ p.val.1, y⟩, ?_⟩, ?_⟩
-  · show (g ≫ p.val.1) ≫ f = g ≫ A.hom
+  · change (g ≫ p.val.1) ≫ f = g ≫ A.hom
     rw [Category.assoc, p.property]
   · exact Subtype.ext (congrArg (Sigma.mk (g ≫ p.val.1)) hy)
 
@@ -522,7 +522,7 @@ private theorem sigmaDesc_comp_isLocallySurjective (J : GrothendieckTopology C) 
   intro W w hw
   obtain ⟨j, z, hz⟩ := (imageSieve_sigmaDesc_iff (g i) y w).mp hw
   refine (imageSieve_sigmaDesc_iff _ x (w ≫ t)).mpr ⟨⟨i, j⟩, z, ?_⟩
-  show (f i).app _ ((g i j).app _ z) = _
+  change (f i).app _ ((g i j).app _ z) = _
   rw [hz, NatTrans.naturality_apply, hy, op_comp, Y.map_comp_apply]
 
 end Relocalize

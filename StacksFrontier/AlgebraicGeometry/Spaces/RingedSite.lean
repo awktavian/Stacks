@@ -53,22 +53,26 @@ def smallEtaleRingedSite (hF : IsAlgebraicSpace B S hS F) : RingedSite.{u + 1, u
 
 /-- Every slice of the small étale ringed site of `F` admits sheafification of presheaves of
 abelian groups. -/
-instance smallEtaleRingedSite_hasWeakSheafify_over (hF : IsAlgebraicSpace B S hS F) :
+theorem smallEtaleRingedSite_hasWeakSheafify_over (hF : IsAlgebraicSpace B S hS F) :
     ∀ U : (smallEtaleRingedSite B S hS F hF).C,
       HasWeakSheafify ((smallEtaleRingedSite B S hS F hF).J.over U) AddCommGrpCat.{u} := by
   change ∀ U : SmallEtale B S hS F,
     HasWeakSheafify ((SmallEtale.topology B S hS F).over U) AddCommGrpCat.{u}
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+
 /-- On every slice of the small étale ringed site of `F`, the local equivalences of presheaves
 of abelian groups are exactly the locally bijective morphisms. -/
-instance smallEtaleRingedSite_wEqualsLocallyBijective_over (hF : IsAlgebraicSpace B S hS F) :
+theorem smallEtaleRingedSite_wEqualsLocallyBijective_over (hF : IsAlgebraicSpace B S hS F) :
     ∀ U : (smallEtaleRingedSite B S hS F hF).C,
       ((smallEtaleRingedSite B S hS F hF).J.over U).WEqualsLocallyBijective
         AddCommGrpCat.{u} := by
   change ∀ U : SmallEtale B S hS F,
     ((SmallEtale.topology B S hS F).over U).WEqualsLocallyBijective AddCommGrpCat.{u}
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
 
 /-- Sheaves of modules on the small étale ringed site of the algebraic space `F`, that is,
 `𝒪_F`-modules. The universe of the module sections is independent of the universe of the

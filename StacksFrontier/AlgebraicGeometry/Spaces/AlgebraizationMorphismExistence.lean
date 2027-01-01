@@ -177,13 +177,13 @@ theorem exists_quasiCompact_openSubspace_range_fibreGraph_le (hX : IsProper B S 
       ∀ n, Subfunctor.range (fibreGraph hg n) ≤ W₀ := by
   have hV : IsAlgebraicSpace B S hS (yoneda.obj V) := isAlgebraicSpace_yoneda B S hS V
   have hWp : IsAlgebraicSpace B S hS (pullback q.hom t.hom) :=
-    isAlgebraicSpace_pullback B S hS q.hom t.hom X.2 T.2 Q.2
-  have hX₁ : IsQuasiCompactSpace B S hS (fibreSpace V I fX 1).1 :=
+    isAlgebraicSpace_pullback B S hS q.hom t.hom X.property T.property Q.property
+  have hX₁ : IsQuasiCompactSpace B S hS (fibreSpace V I fX 1).obj :=
     isQuasiCompactSpace_of_universallyClosed_of_isAffine B S hS V inferInstance
-      (fibreSpace V I fX 1).2 hV _ (universallyClosed_comp B S hS X.2 hV _ _
-        (universallyClosed_of_isClosedImmersion B S hS (fibreSpace V I fX 1).2 X.2 _
-          (fibreThickening V I fX 1).2.2) hX.2.2)
-  have := compactSpace_points_of_isQuasiCompactSpace B S hS (fibreSpace V I fX 1).2 hX₁
+      (fibreSpace V I fX 1).property hV _ (universallyClosed_comp B S hS X.property hV _ _
+        (universallyClosed_of_isClosedImmersion B S hS (fibreSpace V I fX 1).property X.property _
+          (fibreThickening V I fX 1).property.2) hX.2.2)
+  have := compactSpace_points_of_isQuasiCompactSpace B S hS (fibreSpace V I fX 1).property hX₁
   have hK : IsCompact (Set.range (pointsMap B S hS _ (fibreGraph hg 1))) :=
     isCompact_range (continuous_pointsMap B S hS _)
   obtain ⟨Zc, c, hZc, hc_et, hKc⟩ := exists_affine_etale_chart_of_isCompact B S hS _ hWp hK
@@ -206,14 +206,14 @@ private theorem mem_fibreThickening_graphChartToBase_iff {V : BigFppfOver B S hS
     {fX : X ⟶ schemeSpace V} {Q T : AlgebraicSpaces B S hS} {q : X ⟶ Q} {t : T ⟶ Q}
     {g : ∀ n, fibreSpace V I fX n ⟶ T} (hg : ∀ n, g n ≫ t = fibreInclusion V I fX n ≫ q)
     {W₀ : Subfunctor (pullback q.hom t.hom)} (hW₀ : IsOpenSubspace B S hS W₀) (m n : ℕ) {U}
-    {x : (fibreSpace V I fX m).1.obj U} {w : W₀.toFunctor.obj U}
+    {x : (fibreSpace V I fX m).obj.obj U} {w : W₀.toFunctor.obj U}
     (hx : (fibreGraph hg m).app U x = W₀.ι.app U w) :
-    w ∈ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).1.obj U ↔
-      fX.hom.app U x.1 ∈ (adicQuotientSubspace V I n).1.obj U := by
-  have e : (pullback.fst q.hom t.hom).app U ((fibreGraph hg m).app U x) = x.1 :=
+    w ∈ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).val.obj U ↔
+      fX.hom.app U x.val ∈ (adicQuotientSubspace V I n).val.obj U := by
+  have e : (pullback.fst q.hom t.hom).app U ((fibreGraph hg m).app U x) = x.val :=
     congrArg (fun k => k.app U x) (fibreGraph_fst hg m)
   change fX.hom.app U ((pullback.fst q.hom t.hom).app U (W₀.ι.app U w)) ∈
-    (adicQuotientSubspace V I n).1.obj U ↔ _
+    (adicQuotientSubspace V I n).val.obj U ↔ _
   rw [← hx, e]
 
 omit [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
@@ -223,9 +223,9 @@ theorem preimage_range_fibreGraph_le_fibreThickening
     (hg : ∀ n, g n ≫ t = fibreInclusion V I fX n ≫ q) {W₀ : Subfunctor (pullback q.hom t.hom)}
     (hW₀ : IsOpenSubspace B S hS W₀) (n : ℕ) :
     (Subfunctor.range (fibreGraph hg n)).preimage W₀.ι ≤
-      (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).1 := by
+      (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).val := by
   rintro U w ⟨x, hx⟩
-  exact (mem_fibreThickening_graphChartToBase_iff hg hW₀ n n hx).2 x.2
+  exact (mem_fibreThickening_graphChartToBase_iff hg hW₀ n n hx).2 x.property
 
 omit [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
   [IsAdicComplete I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
@@ -237,7 +237,7 @@ theorem preimage_range_fibreGraph_eq_inf_fibreThickening
     {W₀ : Subfunctor (pullback q.hom t.hom)} (hW₀ : IsOpenSubspace B S hS W₀) (n : ℕ) :
     (Subfunctor.range (fibreGraph hg n)).preimage W₀.ι =
       (Subfunctor.range (fibreGraph hg (n + 1))).preimage W₀.ι ⊓
-        (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).1 := by
+        (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).val := by
   refine le_antisymm ?_ ?_
   · intro U w hw
     refine ⟨?_, preimage_range_fibreGraph_le_fibreThickening hg hW₀ n U hw⟩
@@ -248,9 +248,9 @@ theorem preimage_range_fibreGraph_eq_inf_fibreThickening
       (fibreTransition_comp_fibreGraph hg hc (Nat.le_succ n))
   · rintro U w ⟨⟨x, hx⟩, hthick⟩
     have hmem := (mem_fibreThickening_graphChartToBase_iff hg hW₀ (n + 1) n hx).1 hthick
-    refine ⟨⟨x.1, hmem⟩, ?_⟩
+    refine ⟨⟨x.val, hmem⟩, ?_⟩
     rw [← hx]
-    exact (congrArg (fun k => k.app U ⟨x.1, hmem⟩)
+    exact (congrArg (fun k => k.app U ⟨x.val, hmem⟩)
       (fibreTransition_comp_fibreGraph hg hc (Nat.le_succ n))).symm
 
 omit [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
@@ -266,12 +266,12 @@ theorem isProper_subspaceInclusion_preimage_range_fibreGraph_one (hX : IsProper 
   let Γ₁ : ClosedSubspaces B S hS W₀.toFunctor := ⟨_, hγ⟩
   change IsProper B S hS (subspaceInclusion B S hS ⟨W₀.toFunctor, hW₀.1⟩ Γ₁ ≫
     graphChartToBase (fX := fX) W₀ hW₀).hom
-  let γ₀ : (fibreSpace V I fX 1).1 ⟶ W₀.toFunctor := Subfunctor.lift (fibreGraph hg 1) hΓ
-  let e : (fibreSpace V I fX 1).1 ⟶ Γ₁.1.toFunctor :=
+  let γ₀ : (fibreSpace V I fX 1).obj ⟶ W₀.toFunctor := Subfunctor.lift (fibreGraph hg 1) hΓ
+  let e : (fibreSpace V I fX 1).obj ⟶ Γ₁.val.toFunctor :=
     Subfunctor.lift γ₀ (by
       rintro U _ ⟨x, rfl⟩
       exact ⟨x, rfl⟩)
-  have he : e ≫ Γ₁.1.ι ≫ W₀.ι ≫ pullback.fst q.hom t.hom = (fibreInclusion V I fX 1).hom := by
+  have he : e ≫ Γ₁.val.ι ≫ W₀.ι ≫ pullback.fst q.hom t.hom = (fibreInclusion V I fX 1).hom := by
     change γ₀ ≫ W₀.ι ≫ pullback.fst q.hom t.hom = _
     rw [Subfunctor.lift_ι_assoc, fibreGraph_fst]
   have : IsIso e := by
@@ -284,7 +284,7 @@ theorem isProper_subspaceInclusion_preimage_range_fibreGraph_one (hX : IsProper 
       simp only [NatTrans.comp_app, types_comp_apply] at e1 e2
       rw [hxx'] at e1
       exact Subtype.ext (e1.symm.trans e2)
-    · obtain ⟨x, hx⟩ := w.2
+    · obtain ⟨x, hx⟩ := w.property
       exact ⟨x, Subtype.ext (Subtype.ext hx)⟩
   have hcomp : (subspaceInclusion B S hS ⟨W₀.toFunctor, hW₀.1⟩ Γ₁ ≫
       graphChartToBase (fX := fX) W₀ hW₀).hom =
@@ -292,9 +292,9 @@ theorem isProper_subspaceInclusion_preimage_range_fibreGraph_one (hX : IsProper 
     rw [IsIso.eq_inv_comp, ← he]
     rfl
   rw [hcomp]
-  exact isProper_comp' B S hS _ _ (fibreSpace V I fX 1).2 hV (isProper_of_isIso B S hS _)
-    (isProper_comp' B S hS _ _ X.2 hV (isProper_of_isClosedImmersion B S hS
-      (fibreSpace V I fX 1).2 X.2 _ (fibreThickening V I fX 1).2.2) hX)
+  exact isProper_comp' B S hS _ _ (fibreSpace V I fX 1).property hV (isProper_of_isIso B S hS _)
+    (isProper_comp' B S hS _ _ X.property hV (isProper_of_isClosedImmersion B S hS
+      (fibreSpace V I fX 1).property X.property _ (fibreThickening V I fX 1).property.2) hX)
 
 omit [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] in
 /-- **The graphs algebraize** (Stacks 08BG applied to the graphs): inside a quasi-compact open
@@ -309,14 +309,14 @@ theorem exists_closedSubspace_inf_eq_range_fibreGraph (hX : IsProper B S hS fX.h
     (hΓ : ∀ n, Subfunctor.range (fibreGraph hg n) ≤ W₀)
     (h08BG : ClosedSubspaceTowerAlgebraizes V I (graphChartToBase (fX := fX) W₀ hW₀)) :
     ∃ Z' : ClosedSubspaces B S hS W₀.toFunctor,
-      IsProper B S hS (Z'.1.ι ≫ W₀.ι ≫ pullback.fst q.hom t.hom ≫ fX.hom) ∧
-      ∀ n, 1 ≤ n → Z'.1 ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).1 =
+      IsProper B S hS (Z'.val.ι ≫ W₀.ι ≫ pullback.fst q.hom t.hom ≫ fX.hom) ∧
+      ∀ n, 1 ≤ n → Z'.val ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).val =
         (Subfunctor.range (fibreGraph hg n)).preimage W₀.ι := by
   have hV : IsAlgebraicSpace B S hS (yoneda.obj V) := isAlgebraicSpace_yoneda B S hS V
   have hWp : IsAlgebraicSpace B S hS (pullback q.hom t.hom) :=
-    isAlgebraicSpace_pullback B S hS q.hom t.hom X.2 T.2 Q.2
+    isAlgebraicSpace_pullback B S hS q.hom t.hom X.property T.property Q.property
   have hγ : ∀ n, IsClosedSubspace B S hS (Subfunctor.range (fibreGraph hg n)) := fun n =>
-    isClosedSubspace_range_of_isClosedImmersion B S hS _ (fibreSpace V I fX n).2
+    isClosedSubspace_range_of_isClosedImmersion B S hS _ (fibreSpace V I fX n).property
       (isClosedImmersion_fibreGraph hg htsep n)
   let Γ' : ℕ → ClosedSubspaces B S hS W₀.toFunctor := fun n =>
     ⟨(Subfunctor.range (fibreGraph hg n)).preimage W₀.ι,
@@ -329,14 +329,15 @@ theorem exists_closedSubspace_inf_eq_range_fibreGraph (hX : IsProper B S hS fX.h
     isLocallyOfFiniteType_comp' B S hS _ _ hWp hV
       (isLocallyOfFiniteType_of_isImmersion B S hS _
         (isImmersion_of_isOpenImmersion B S hS hW₀.2))
-      (isLocallyOfFiniteType_comp' B S hS _ _ X.2 hV
-        (isLocallyOfFiniteType_pullback_fst' B S hS T.2 Q.2 X.2 t.hom q.hom htlft) hX.2.1.1)
+      (isLocallyOfFiniteType_comp' B S hS _ _ X.property hV
+        (isLocallyOfFiniteType_pullback_fst' B S hS T.property Q.property X.property t.hom q.hom
+            htlft) hX.2.1.1)
   have hqc : IsQuasiCompact B S hS (graphChartToBase (fX := fX) W₀ hW₀).hom :=
     AffineExtension.isQuasiCompact_to_yoneda B S hS hW₀.1 hW₀qc inferInstance _
   exact h08BG inferInstance hsep ⟨hlft, hqc⟩ Γ'
     (fun n _ => preimage_range_fibreGraph_le_fibreThickening hg hW₀ n)
     (fun n _ => preimage_range_fibreGraph_eq_inf_fibreThickening hg hc hW₀ n)
-    (isProper_subspaceInclusion_preimage_range_fibreGraph_one hX hg hW₀ (hΓ 1) (Γ' 1).2)
+    (isProper_subspaceInclusion_preimage_range_fibreGraph_one hX hg hW₀ (hΓ 1) (Γ' 1).property)
 
 omit [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
   [IsAdicComplete I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)] in
@@ -346,11 +347,11 @@ theorem exists_comp_eq_fibreGraph_of_inf_eq {hg : ∀ n, g n ≫ t = fibreInclus
     {W₀ : Subfunctor (pullback q.hom t.hom)} {hW₀ : IsOpenSubspace B S hS W₀}
     (hΓ : ∀ n, Subfunctor.range (fibreGraph hg n) ≤ W₀)
     {Z' : ClosedSubspaces B S hS W₀.toFunctor} {n : ℕ}
-    (hZ' : Z'.1 ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).1 =
+    (hZ' : Z'.val ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) n).val =
       (Subfunctor.range (fibreGraph hg n)).preimage W₀.ι) :
-    ∃ s : (fibreSpace V I fX n).1 ⟶ Z'.1.toFunctor, s ≫ Z'.1.ι ≫ W₀.ι = fibreGraph hg n := by
-  let γ₀ : (fibreSpace V I fX n).1 ⟶ W₀.toFunctor := Subfunctor.lift (fibreGraph hg n) (hΓ n)
-  have hle : Subfunctor.range γ₀ ≤ Z'.1 := by
+    ∃ s : (fibreSpace V I fX n).obj ⟶ Z'.val.toFunctor, s ≫ Z'.val.ι ≫ W₀.ι = fibreGraph hg n := by
+  let γ₀ : (fibreSpace V I fX n).obj ⟶ W₀.toFunctor := Subfunctor.lift (fibreGraph hg n) (hΓ n)
+  have hle : Subfunctor.range γ₀ ≤ Z'.val := by
     rintro U _ ⟨x, rfl⟩
     have hmem : γ₀.app U x ∈ ((Subfunctor.range (fibreGraph hg n)).preimage W₀.ι).obj U :=
       ⟨x, rfl⟩
@@ -385,32 +386,32 @@ theorem isClosedImmersion_closedSubspace_comp_pullbackFst (hX : IsProper B S hS 
     {hg : ∀ n, g n ≫ t = fibreInclusion V I fX n ≫ q}
     {W₀ : Subfunctor (pullback q.hom t.hom)} {hW₀ : IsOpenSubspace B S hS W₀}
     {Z' : ClosedSubspaces B S hS W₀.toFunctor}
-    (hZ'p : IsProper B S hS (Z'.1.ι ≫ W₀.ι ≫ pullback.fst q.hom t.hom ≫ fX.hom))
-    (hZ' : Z'.1 ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) 1).1 =
+    (hZ'p : IsProper B S hS (Z'.val.ι ≫ W₀.ι ≫ pullback.fst q.hom t.hom ≫ fX.hom))
+    (hZ' : Z'.val ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) 1).val =
       (Subfunctor.range (fibreGraph hg 1)).preimage W₀.ι)
-    (hle : (fibreThickening V I fX 1).1 ≤
-      Subfunctor.range ((Z'.1.ι ≫ W₀.ι) ≫ pullback.fst q.hom t.hom)) :
-    IsClosedImmersion B S hS ((Z'.1.ι ≫ W₀.ι) ≫ pullback.fst q.hom t.hom) := by
+    (hle : (fibreThickening V I fX 1).val ≤
+      Subfunctor.range ((Z'.val.ι ≫ W₀.ι) ≫ pullback.fst q.hom t.hom)) :
+    IsClosedImmersion B S hS ((Z'.val.ι ≫ W₀.ι) ≫ pullback.fst q.hom t.hom) := by
   have hV : IsAlgebraicSpace B S hS (yoneda.obj V) := isAlgebraicSpace_yoneda B S hS V
-  let π : Z'.1.toFunctor ⟶ pullback q.hom t.hom := Z'.1.ι ≫ W₀.ι
-  let p : Z'.1.toFunctor ⟶ X.1 := π ≫ pullback.fst q.hom t.hom
+  let π : Z'.val.toFunctor ⟶ pullback q.hom t.hom := Z'.val.ι ≫ W₀.ι
+  let p : Z'.val.toFunctor ⟶ X.obj := π ≫ pullback.fst q.hom t.hom
   have hpX : IsProper B S hS (p ≫ fX.hom) := by simpa only [p, π, Category.assoc] using hZ'p
   obtain ⟨W', hW'open, hW'⟩ := exists_isOpenSubspace_iff_isClosedImmersion_baseChange B S hS
-    Z'.2.1 X.2 hV p (p ≫ fX.hom) fX.hom rfl hpX.2.1.1 hpX.2.2 hX.1
+    Z'.property.1 X.property hV p (p ≫ fX.hom) fX.hom rfl hpX.2.1.1 hpX.2.2 hX.1
   let j₁ : yoneda.obj (adicCompletionQuotientObj B S hS V I 1) ⟶ (schemeSpace V).obj :=
     yoneda.map (adicCompletionQuotientObjHom B S hS V I 1)
-  have hpre : ∀ U (z : Z'.1.toFunctor.obj U), (p ≫ fX.hom).app U z ∈ Set.range (j₁.app U) →
-      ∃ x : (fibreSpace V I fX 1).1.obj U, (fibreGraph hg 1).app U x = π.app U z := by
+  have hpre : ∀ U (z : Z'.val.toFunctor.obj U), (p ≫ fX.hom).app U z ∈ Set.range (j₁.app U) →
+      ∃ x : (fibreSpace V I fX 1).obj.obj U, (fibreGraph hg 1).app U x = π.app U z := by
     intro U z hz
-    have hw : Z'.1.ι.app U z ∈
-        (Z'.1 ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) 1).1).obj U :=
-      ⟨z.2, hz⟩
+    have hw : Z'.val.ι.app U z ∈
+        (Z'.val ⊓ (fibreThickening V I (graphChartToBase (fX := fX) W₀ hW₀) 1).val).obj U :=
+      ⟨z.property, hz⟩
     rw [hZ'] at hw
     exact hw
-  have hpx : ∀ U (z : Z'.1.toFunctor.obj U) (x : (fibreSpace V I fX 1).1.obj U),
-      (fibreGraph hg 1).app U x = π.app U z → p.app U z = x.1 := by
+  have hpx : ∀ U (z : Z'.val.toFunctor.obj U) (x : (fibreSpace V I fX 1).obj.obj U),
+      (fibreGraph hg 1).app U x = π.app U z → p.app U z = x.val := by
     intro U z x hx
-    change (pullback.fst q.hom t.hom).app U (π.app U z) = x.1
+    change (pullback.fst q.hom t.hom).app U (π.app U z) = x.val
     rw [← hx]
     exact congrArg (fun k => k.app U x) (fibreGraph_fst hg 1)
   have hbc : IsIso (baseChangeOverBase B S hS p (p ≫ fX.hom) fX.hom rfl j₁) := by
@@ -422,7 +423,7 @@ theorem isClosedImmersion_closedSubspace_comp_pullbackFst (hX : IsProper B S hS 
         Subtype.ext ((hpx U z x hx).symm.trans (hzz'.trans (hpx U z' x' hx')))
       exact Subtype.ext (Subtype.ext (hx.symm.trans hx'))
     · intro U x hx
-      have hx1 : x ∈ (fibreThickening V I fX 1).1.obj U := hx
+      have hx1 : x ∈ (fibreThickening V I fX 1).val.obj U := hx
       exact hle U hx1
   obtain ⟨r, hr⟩ := (hW' _ (isAlgebraicSpace_yoneda B S hS _) j₁).2
     (@isClosedImmersion_of_isIso B S hS _ _ _ hbc)
@@ -455,21 +456,21 @@ theorem exists_comp_eq_of_closedSubspaceTowerAlgebraizes
   obtain ⟨W₀, hW₀, hW₀qc, hΓ⟩ := exists_quasiCompact_openSubspace_range_fibreGraph_le hX hg hc
   obtain ⟨Z', hZ'p, hZ'⟩ := exists_closedSubspace_inf_eq_range_fibreGraph hX htsep htlft hg hc
     W₀ hW₀ hW₀qc hΓ (h08BG _ _)
-  let π : Z'.1.toFunctor ⟶ pullback q.hom t.hom := Z'.1.ι ≫ W₀.ι
-  let p : Z'.1.toFunctor ⟶ X.1 := π ≫ pullback.fst q.hom t.hom
-  have hs : ∀ n, 1 ≤ n → ∃ s : (fibreSpace V I fX n).1 ⟶ Z'.1.toFunctor,
+  let π : Z'.val.toFunctor ⟶ pullback q.hom t.hom := Z'.val.ι ≫ W₀.ι
+  let p : Z'.val.toFunctor ⟶ X.obj := π ≫ pullback.fst q.hom t.hom
+  have hs : ∀ n, 1 ≤ n → ∃ s : (fibreSpace V I fX n).obj ⟶ Z'.val.toFunctor,
       s ≫ π = fibreGraph hg n := fun n hn => exists_comp_eq_fibreGraph_of_inf_eq hΓ (hZ' n hn)
   choose s hsπ using hs
   have hsp : ∀ n hn, s n hn ≫ p = (fibreInclusion V I fX n).hom := fun n hn => by
     change s n hn ≫ π ≫ pullback.fst q.hom t.hom = _
     rw [← Category.assoc, hsπ, fibreGraph_fst]
-  have hle : ∀ n, 1 ≤ n → (fibreThickening V I fX n).1 ≤ Subfunctor.range p := fun n hn => by
+  have hle : ∀ n, 1 ≤ n → (fibreThickening V I fX n).val ≤ Subfunctor.range p := fun n hn => by
     rintro U x hx
     exact ⟨(s n hn).app U ⟨x, hx⟩, congrArg (fun k => k.app U ⟨x, hx⟩) (hsp n hn)⟩
   have hpci : IsClosedImmersion B S hS p :=
     isClosedImmersion_closedSubspace_comp_pullbackFst hX hZ'p (hZ' 1 le_rfl) (hle 1 le_rfl)
   have hR : IsClosedSubspace B S hS (Subfunctor.range p) :=
-    isClosedSubspace_range_of_isClosedImmersion B S hS p Z'.2.1 hpci
+    isClosedSubspace_range_of_isClosedImmersion B S hS p Z'.property.1 hpci
   have hRtop : Subfunctor.range p = ⊤ := by
     refine eq_top_of_forall_fibreThickening_le V I fX hX ⟨_, hR⟩ fun n => ?_
     rcases Nat.eq_zero_or_pos n with rfl | hn

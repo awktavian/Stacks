@@ -43,17 +43,17 @@ theorem isIso_comparisonMap_structureSheaf_of_isBoundedBelow
         K (derivedStructureSheaf Y)) := by
   have hO := Stacks.Duality.KoszulRegular.isBoundedBelow_singleFunctor_obj
     (SheafOfModules.unit Y.ringCatSheaf)
-  refine isIso_of_forall_isIso_quasiCoherentDerivedPullback (fun V : Y.affineOpens => f ⁻¹ᵁ V.1)
-    (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top Y) f.base.1) _ fun V => ?_
-  have : IsAffine V.1.toScheme := V.2
-  have : IsNoetherian V.1.toScheme := isNoetherian_of_isOpenImmersion V.1.ι
-  have sq := (isPullback_morphismRestrict f V.1).flip
-  have : IsProper (f ∣_ V.1) := MorphismProperty.of_isPullback sq inferInstance
-  have : Perfect (f ∣_ V.1) := perfect_of_isPullback_of_flat sq
-  have : IsNoetherian (f ⁻¹ᵁ V.1).toScheme := isNoetherian_of_isProper (f ∣_ V.1)
-  exact (isIso_map_comparisonMap_baseChange_iff (f ⁻¹ᵁ V.1).ι (f ∣_ V.1) f V.1.ι sq (𝟭 _) K
+  refine isIso_of_forall_isIso_quasiCoherentDerivedPullback (fun V : Y.affineOpens => f ⁻¹ᵁ V.val)
+    (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top Y) f.base.hom') _ fun V => ?_
+  have : IsAffine V.val.toScheme := V.property
+  have : IsNoetherian V.val.toScheme := isNoetherian_of_isOpenImmersion V.val.ι
+  have sq := (isPullback_morphismRestrict f V.val).flip
+  have : IsProper (f ∣_ V.val) := MorphismProperty.of_isPullback sq inferInstance
+  have : Perfect (f ∣_ V.val) := perfect_of_isPullback_of_flat sq
+  have : IsNoetherian (f ⁻¹ᵁ V.val).toScheme := isNoetherian_of_isProper (f ∣_ V.val)
+  exact (isIso_map_comparisonMap_baseChange_iff (f ⁻¹ᵁ V.val).ι (f ∣_ V.val) f V.val.ι sq (𝟭 _) K
     (derivedStructureSheaf Y) hO (isBoundedBelow_tensor_derivedStructureSheaf K hK)).2
-    (isIso_comparisonMap_of_isAffine (f ∣_ V.1) _ _)
+    (isIso_comparisonMap_of_isAffine (f ∣_ V.val) _ _)
 
 /-- **Stacks Project, Tag 0A9U (Lemma 48.13.3).** Let `f : X ⟶ Y` be a perfect proper morphism of
 Noetherian schemes. The map `Lf^*K ⊗ᴸ_{𝒪_X} a(𝒪_Y) ⟶ a(K)` of [Stacks, Tag 0A9S] is an

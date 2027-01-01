@@ -331,9 +331,9 @@ public lemma exists_stalk_smul_repr (hflat : IsFlatOver f.toLRSHom.toShHom F)
   have : IsScalarTower Γ(S, V) R N := by
     refine ⟨fun c b n => ?_⟩
     rw [hsmul]
-    show (f.stalkMap y).hom (_ * b) • n = _
+    change (f.stalkMap y).hom (_ * b) • n = _
     rw [map_mul]
-    show _ = stalkPullback f V y hy c • ((f.stalkMap y) b • n)
+    change _ = stalkPullback f V y hy c • ((f.stalkMap y) b • n)
     rw [← mul_smul]
     congr 2
     simp [← Scheme.Hom.germ_stalkMap_apply, stalkPullback]
@@ -379,7 +379,7 @@ public lemma exists_nbhd_germ_eq_zero_aux (hflat : IsFlatOver f.toLRSHom.toShHom
         map_zero (S.presheaf.germ V s hs).hom]
     have hzero : S.presheaf.germ V s hs (c j) = 0 := by
       apply hr
-      show S.presheaf.germ V s hs r • S.presheaf.germ V s hs (c j) =
+      change S.presheaf.germ V s hs r • S.presheaf.germ V s hs (c j) =
         S.presheaf.germ V s hs r • (0 : S.presheaf.stalk s)
       rw [smul_eq_mul, smul_eq_mul, mul_zero, hmul]
     obtain ⟨V', hsV', i₁, i₂, he⟩ := TopCat.Presheaf.germ_eq S.presheaf s hs hs (c j) 0
@@ -412,15 +412,15 @@ public lemma exists_nbhd_germ_eq_zero (hflat : IsFlatOver f.toLRSHom.toShHom F) 
     ∃ (V' : S.Opens) (_ : s ∈ V') (_ : V' ≤ V), ∀ (y : X) (hy : y ∈ W), f.base y ∈ V' →
         TopCat.Presheaf.germ F.val.presheaf W y hy ξ = 0 := by
   choose U hyU hUW V' hsV' hV'le hgerm using fun (y : W) =>
-    exists_nbhd_germ_eq_zero_aux f F hflat hV hs r hr hW ξ hξ y.2
+    exists_nbhd_germ_eq_zero_aux f F hflat hV hs r hr hW ξ hξ y.property
   obtain ⟨T, hT⟩ := hWc.elim_finite_subcover (fun y : W => (U y : Set X))
     (fun y => (U y).isOpen) fun z hz => Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hyU ⟨z, hz⟩⟩
-  refine ⟨V ⊓ ⨅ i : {x : W // x ∈ T}, V' i.1, ⟨hs, mem_iInf_opens fun i => hsV' i.1⟩,
+  refine ⟨V ⊓ ⨅ i : {x : W // x ∈ T}, V' i.val, ⟨hs, mem_iInf_opens fun i => hsV' i.val⟩,
     inf_le_left, ?_⟩
   · intro y hy hyV
     obtain ⟨i, hi, hyi⟩ := Set.mem_iUnion₂.mp (hT hy)
-    have hle : (V ⊓ ⨅ i : {x : W // x ∈ T}, V' i.1) ≤ V' i :=
-      le_trans inf_le_right (iInf_le (fun i : {x : W // x ∈ T} => V' i.1) ⟨i, hi⟩)
+    have hle : (V ⊓ ⨅ i : {x : W // x ∈ T}, V' i.val) ≤ V' i :=
+      le_trans inf_le_right (iInf_le (fun i : {x : W // x ∈ T} => V' i.val) ⟨i, hi⟩)
     exact hgerm i y hyi (hle hyV)
 
 /-- The affine version of `exists_resF_eq_sum`: the neighbourhood can be taken affine, hence
@@ -540,36 +540,36 @@ public lemma exists_resF_div [QuasiCompact f] [QuasiSeparated f]
       (f.appLE V (f ⁻¹ᵁ V) (le_refl _) r) • η := by rwa [f.appLE_eq_app]
   -- Step 1: local division at every point.
   choose U hUaff hyU hUW V' hsV' hV'le hAW ζ hζ using fun (y : (f ⁻¹ᵁ V : X.Opens)) =>
-    exists_nbhd_div_aux f F hflat hV hs r t hb (le_refl (f ⁻¹ᵁ V)) ξ η hξ' y.2
+    exists_nbhd_div_aux f F hflat hV hs r t hb (le_refl (f ⁻¹ᵁ V)) ξ η hξ' y.property
   -- Step 2: a finite subcover.
   obtain ⟨T, hT⟩ := hVc.elim_finite_subcover (fun y : (f ⁻¹ᵁ V : X.Opens) => (U y : Set X))
     (fun y => (U y).isOpen) fun z hz => Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hyU ⟨z, hz⟩⟩
   -- Step 3: an affine neighbourhood `V₂` of `s` inside all of the `V' i`.
-  have hsV₁ : s ∈ V ⊓ ⨅ i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}, V' i.1 :=
-    ⟨hs, mem_iInf_opens fun i => hsV' i.1⟩
+  have hsV₁ : s ∈ V ⊓ ⨅ i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}, V' i.val :=
+    ⟨hs, mem_iInf_opens fun i => hsV' i.val⟩
   obtain ⟨_, ⟨V₂, hV₂aff, rfl⟩, hsV₂, hV₂sub⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open hsV₁ (_ : S.Opens).isOpen
-  have hV₂V₁ : V₂ ≤ V ⊓ ⨅ i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}, V' i.1 := hV₂sub
+  have hV₂V₁ : V₂ ≤ V ⊓ ⨅ i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}, V' i.val := hV₂sub
   have hV₂V : V₂ ≤ V := hV₂V₁.trans inf_le_left
-  have hV₂V' : ∀ i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}, V₂ ≤ V' i.1 := fun i =>
+  have hV₂V' : ∀ i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}, V₂ ≤ V' i.val := fun i =>
     hV₂V₁.trans (inf_le_right.trans (iInf_le _ i))
   have hV₂c : IsCompact ((f ⁻¹ᵁ V₂ : X.Opens) : Set X) := f.isCompact_preimage hV₂aff.isCompact
   have hpre₂ : (f ⁻¹ᵁ V₂ : X.Opens) ≤ f ⁻¹ᵁ V := fun _ hz => hV₂V hz
   -- Step 4: the local solutions on the pieces `B i`.
-  set B : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} → X.Opens := fun i => U i.1 ⊓ f ⁻¹ᵁ V₂ with hB
-  have hBle : ∀ i, B i ≤ U i.1 ⊓ f ⁻¹ᵁ V' i.1 := fun i =>
+  set B : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} → X.Opens := fun i => U i.val ⊓ f ⁻¹ᵁ V₂ with hB
+  have hBle : ∀ i, B i ≤ U i.val ⊓ f ⁻¹ᵁ V' i.val := fun i =>
     inf_le_inf_left _ fun _ hz => hV₂V' i hz
-  have hBpre : ∀ i, B i ≤ f ⁻¹ᵁ V := fun i => inf_le_left.trans (hUW i.1)
+  have hBpre : ∀ i, B i ≤ f ⁻¹ᵁ V := fun i => inf_le_left.trans (hUW i.val)
   have hBc : ∀ i, IsCompact ((B i : X.Opens) : Set X) := fun i => by
     rw [hB, Opens.coe_inf]
-    exact hqs _ _ (hUW i.1) (U i.1).isOpen (hUaff i.1).isCompact hpre₂
+    exact hqs _ _ (hUW i.val) (U i.val).isOpen (hUaff i.val).isCompact hpre₂
       (f ⁻¹ᵁ V₂).isOpen hV₂c
   set σ : (i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}) → Γ(F, B i) :=
     fun i => resF F (hBle i) (ζ i) with hσ
   have hσeq : ∀ i, resF F (hBpre i) ξ = (f.appLE V (B i) (hBpre i) r) • σ i := by
     intro i
-    rw [← resF_resF F (hAW i.1) (hBle i) ξ, hζ i.1]
-    exact resF_smul_appLE f F ((hAW i.1).trans (le_refl _)) (hBle i) r (ζ i.1)
+    rw [← resF_resF F (hAW i.val) (hBle i) ξ, hζ i.val]
+    exact resF_smul_appLE f F ((hAW i.val).trans (le_refl _)) (hBle i) r (ζ i.val)
   -- Step 5: kill the pairwise discrepancies by shrinking the neighbourhood of `s`.
   have hpair : ∀ i j : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T},
       ∃ (V'' : S.Opens) (_ : s ∈ V'') (_ : V'' ≤ V), ∀ (y : X) (hy : y ∈ B i ⊓ B j),
@@ -599,7 +599,7 @@ public lemma exists_resF_div [QuasiCompact f] [QuasiSeparated f]
   have hV₃V'' : ∀ i j, V₃ ≤ V'' i j := fun i j =>
     inf_le_right.trans ((iInf_le _ i).trans (iInf_le _ j))
   have hpre₃ : (f ⁻¹ᵁ V₃ : X.Opens) ≤ f ⁻¹ᵁ V := fun _ hz => hV₃V hz
-  set C : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} → X.Opens := fun i => U i.1 ⊓ f ⁻¹ᵁ V₃ with hC
+  set C : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} → X.Opens := fun i => U i.val ⊓ f ⁻¹ᵁ V₃ with hC
   have hCB : ∀ i, C i ≤ B i := fun i => inf_le_inf_left _ fun _ hz => hV₃V₂ hz
   have hCpre : ∀ i, C i ≤ f ⁻¹ᵁ V₃ := fun i => inf_le_right
   have hcompat : ∀ i j, resF F (inf_le_left.trans (hCB i) : C i ⊓ C j ≤ B i) (σ i) =

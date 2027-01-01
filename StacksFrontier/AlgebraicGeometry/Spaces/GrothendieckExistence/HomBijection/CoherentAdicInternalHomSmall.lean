@@ -30,6 +30,10 @@ inverse limit of the global sections of the latter with the morphisms of inverse
   the sections, read in the universe lift.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -141,11 +145,11 @@ def smallEtaleInternalHomSmallSectionsShrink (M N : Modules.{u, u} B S hS F hF) 
     (smallEtaleInternalHomSmall B S hS F hF M N).sections ≃
       (smallEtaleInternalHom B S hS F hF M N).sections where
   toFun s := PresheafOfModules.sectionsMk
-    (fun U => smallEtaleInternalHomSmallShrink B S hS F hF M N U (s.1 U))
-    fun U V g => (smallEtaleInternalHomSmallShrink_map B S hS F hF M N g (s.1 U)).symm.trans
+    (fun U => smallEtaleInternalHomSmallShrink B S hS F hF M N U (s.val U))
+    fun U V g => (smallEtaleInternalHomSmallShrink_map B S hS F hF M N g (s.val U)).symm.trans
       (congrArg _ (PresheafOfModules.sections_property s g))
   invFun s := PresheafOfModules.sectionsMk
-    (fun U => (smallEtaleInternalHomSmallShrink B S hS F hF M N U).symm (s.1 U))
+    (fun U => (smallEtaleInternalHomSmallShrink B S hS F hF M N U).symm (s.val U))
     fun U V g => by
       apply (smallEtaleInternalHomSmallShrink B S hS F hF M N V).injective
       refine (smallEtaleInternalHomSmallShrink_map B S hS F hF M N g _).trans ?_
@@ -166,7 +170,7 @@ theorem smallEtaleInternalHomSmallSectionsShrink_map (M : Modules.{u, u} B S hS 
       SheafOfModules.sectionsMap (smallEtaleInternalHomMapRight B S hS F hF M f)
         (smallEtaleInternalHomSmallSectionsShrink B S hS F hF M N s) :=
   PresheafOfModules.sections_ext _ _ fun U =>
-    smallEtaleInternalHomSmallShrink_mapRight B S hS F hF M f U (s.1 U)
+    smallEtaleInternalHomSmallShrink_mapRight B S hS F hF M f U (s.val U)
 
 /-! ### The comparison with the internal hom of the completion -/
 
@@ -231,14 +235,14 @@ def smallEtaleInternalHomSmallAdicSectionsShrink :
           (smallEtaleAdicQuotient B S hS F hF 𝓘 (n + 1) N))
         (fun n => smallEtaleInternalHomMapRight B S hS F hF M
           (smallEtaleAdicQuotientTransition B S hS F hF 𝓘 (n + 1) N)) where
-  toFun s := ⟨fun n => smallEtaleInternalHomSmallSectionsShrink B S hS F hF M _ (s.1 n),
+  toFun s := ⟨fun n => smallEtaleInternalHomSmallSectionsShrink B S hS F hF M _ (s.val n),
     fun n => by
-      rw [← smallEtaleInternalHomSmallSectionsShrink_map, s.2 n]⟩
-  invFun s := ⟨fun n => (smallEtaleInternalHomSmallSectionsShrink B S hS F hF M _).symm (s.1 n),
+      rw [← smallEtaleInternalHomSmallSectionsShrink_map, s.property n]⟩
+  invFun s := ⟨fun n => (smallEtaleInternalHomSmallSectionsShrink B S hS F hF M _).symm (s.val n),
     fun n => by
       apply (smallEtaleInternalHomSmallSectionsShrink B S hS F hF M _).injective
       rw [smallEtaleInternalHomSmallSectionsShrink_map, Equiv.apply_symm_apply,
-        Equiv.apply_symm_apply, s.2 n]⟩
+        Equiv.apply_symm_apply, s.property n]⟩
   left_inv s := Subtype.ext (funext fun n => Equiv.symm_apply_apply _ _)
   right_inv s := Subtype.ext (funext fun n => Equiv.apply_symm_apply _ _)
 

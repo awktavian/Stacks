@@ -125,9 +125,9 @@ public theorem normalizationQuotient_mono_iso_coproduct_skyscraperModule (X : Sc
       Nonempty
         (normalizationQuotient X (finite_irreducibleComponents_of_isNagataScheme X hX) ≅
           ∐ fun z : singularLocus X =>
-            skyscraperModule X z.1
+            skyscraperModule X z.val
               (normalizationQuotientStalk X
-                (finite_irreducibleComponents_of_isNagataScheme X hX) z.1)) ∧
+                (finite_irreducibleComponents_of_isNagataScheme X hX) z.val)) ∧
       ∀ x : X, ¬ IsZero (normalizationQuotientStalk X
           (finite_irreducibleComponents_of_isNagataScheme X hX) x) ↔ x ∈ singularLocus X :=
   ⟨Stacks.AlgebraicGeometry.Normalization.mono_toRingCatSheafHom_of_app_injective _

@@ -42,8 +42,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-- Every derived category below is Mathlib's standard model, the one
 `AlgebraicGeometry.Space.geometricFibreBetti` is stated at. -/
 local instance (priority := 10000) standardDerivedModel (C : Type*) [Category* C] [Abelian C] :
@@ -117,10 +115,10 @@ variable {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- The morphism presented by a field-valued point of a representable presheaf is the image
 under the Yoneda embedding of the morphism of site objects that the point is. -/
 theorem fieldHom_hom_eq_yoneda_map (p : FieldValuedPoint B S hS F)
-    (z : FieldValuedPoint B S hS (fieldValuedPointSpace B S hS p).1) :
+    (z : FieldValuedPoint B S hS (fieldValuedPointSpace B S hS p).obj) :
     (fieldHom B S hS (X := fieldValuedPointSpace B S hS p) z).hom = yoneda.map z.value :=
   yonedaEquiv.injective (by
-    show yonedaEquiv (fieldMorphism B S hS (fieldValuedPointSpace B S hS p).1 z) = _
+    change yonedaEquiv (fieldMorphism B S hS (fieldValuedPointSpace B S hS p).obj z) = _
     rw [yonedaEquiv_fieldMorphism, yonedaEquiv_yoneda_map])
 
 /-- The morphism of algebraic spaces presented by a morphism of spectra of fields is flat: the
@@ -132,15 +130,15 @@ theorem isFlat_yoneda_map_fieldValuedPoint {G : (BigFppfOver B S hS)ᵒᵖ ⥤ T
   refine (holdsOnEveryEtaleChart_yoneda_map_iff B S hS
     _root_.AlgebraicGeometry.Flat.isEtaleLocalOnSourceAndTarget κ).2 ?_
   let _ : Subsingleton ((BigFppfOver.toScheme B S hS).obj p.siteObject) := by
-    show Subsingleton (Spec (.of p.carrier)); infer_instance
+    change Subsingleton (Spec (.of p.carrier)); infer_instance
   let _ : IsIntegral ((BigFppfOver.toScheme B S hS).obj p.siteObject) := by
-    show IsIntegral (Spec (.of p.carrier)); infer_instance
+    change IsIntegral (Spec (.of p.carrier)); infer_instance
   infer_instance
 
 /-- The morphism of algebraic spaces presented by a field-valued point of the space of a field
 spectrum is flat. -/
 theorem isFlat_fieldHom (p : FieldValuedPoint B S hS F)
-    (z : FieldValuedPoint B S hS (fieldValuedPointSpace B S hS p).1) :
+    (z : FieldValuedPoint B S hS (fieldValuedPointSpace B S hS p).obj) :
     IsFlat B S hS (fieldHom B S hS (X := fieldValuedPointSpace B S hS p) z).hom := by
   rw [fieldHom_hom_eq_yoneda_map]
   exact isFlat_yoneda_map_fieldValuedPoint B S hS p z z.value
@@ -149,7 +147,7 @@ theorem isFlat_fieldHom (p : FieldValuedPoint B S hS F)
 field is a field: it is the étale local ring, a strict henselization of a local ring of that
 spectrum. -/
 theorem isField_geometricStalkRing_fieldValuedPointSpace (p : FieldValuedPoint B S hS F)
-    (z : GeometricPoint B S hS (fieldValuedPointSpace B S hS p).1) :
+    (z : GeometricPoint B S hS (fieldValuedPointSpace B S hS p).obj) :
     IsField (geometricStalkRing B S hS (X := fieldValuedPointSpace B S hS p) z) :=
   (pointStalkRingEquiv B S hS (fieldValuedPointSpace B S hS p) z).isField
     (isField_etaleLocalRing_yoneda p.siteObject
@@ -166,7 +164,7 @@ the spectrum of an algebraically closed field the fibre of a module at a geometr
 module of sections over the identity chart. -/
 theorem geometricFibreBetti_eq_finrank_idChart
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (i : ℤ) (x : GeometricPoint B S hS X.1) :
+    (i : ℤ) (x : GeometricPoint B S hS X.obj) :
     geometricFibreBetti B S hS E i x =
       Module.finrank
         ((ringedToposStructureRingSheaf B S hS (fieldValuedPointSpace B S hS x.val)).obj.obj
@@ -178,8 +176,8 @@ theorem geometricFibreBetti_eq_finrank_idChart
           (op (idChart B S hS x.val.siteObject))) := by
   have := x.property
   refine Eq.trans ((((Stacks.sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS (fieldValuedPointSpace B S hS x.val).1
-        (tautologicalGeometricPoint B S hS x) (fieldValuedPointSpace B S hS x.val).2)
+      (etaleSitePoint B S hS (fieldValuedPointSpace B S hS x.val).obj
+        (tautologicalGeometricPoint B S hS x) (fieldValuedPointSpace B S hS x.val).property)
       (smallEtaleRingedTopos B S hS
         (fieldValuedPointSpace B S hS x.val)).O).mapDerivedCategoryHomologyIso i).app
     ((fieldPullback B S hS x.val).obj E)).toLinearEquiv.finrank_eq) ?_

@@ -43,6 +43,10 @@ scheme is affine.
 * [Stacks Project, Tag 073E](https://stacks.math.columbia.edu/tag/073E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
@@ -55,51 +59,50 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u}))
 
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 /-- A global section of a sheaf of modules on the small étale site which vanishes on a chart
 covering the space vanishes. -/
 theorem sections_eq_zero_of_val_eq_zero {X : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS X.1 X.2} (U : SmallEtale B S hS X.1)
-    (hsurj : IsSurjective B S hS U.1.hom) (s : M.sections) (hs : s.val (op U) = 0) : s = 0 := by
+    {M : Modules.{u, u} B S hS X.obj X.property} (U : SmallEtale B S hS X.obj)
+    (hsurj : IsSurjective B S hS U.obj.hom) (s : M.sections) (hs : s.val (op U) = 0) : s = 0 := by
   ext W
   refine (SheafOfModules.Submodule.ker (𝟙 M)).isSheaf (s.val W)
-    ((SmallEtale.topology B S hS X.1).superset_covering ?_
-      (SmallEtale.coversTop_of_isSurjective B S hS X.1 X.2 U hsurj W.unop))
+    ((SmallEtale.topology B S hS X.obj).superset_covering ?_
+      (SmallEtale.coversTop_of_isSurjective B S hS X.obj X.property U hsurj W.unop))
   intro Z g hg
   obtain ⟨_, ⟨a⟩⟩ := hg
   have h1 : M.val.map g.op (s.val W) = s.val (op Z) := s.property g.op
   have h2 : M.val.map a.op (s.val (op U)) = s.val (op Z) := s.property a.op
-  show M.val.map g.op (s.val W) = 0
+  change M.val.map g.op (s.val W) = 0
   rw [h1, ← h2, hs]
   exact (ModuleCat.Hom.hom _).map_zero
 
 /-- A morphism of sheaves of modules lands in the kernel of its cokernel. -/
 private theorem val_app_mem_ker_cokernel_π {X : AlgebraicSpaces B S hS}
-    {G N : Modules.{u, u} B S hS X.1 X.2} (ψ : G ⟶ N)
-    (W : (smallEtaleRingedSite B S hS X.1 X.2).Cᵒᵖ) (x : G.val.obj W) :
+    {G N : Modules.{u, u} B S hS X.obj X.property} (ψ : G ⟶ N)
+    (W : (smallEtaleRingedSite B S hS X.obj X.property).Cᵒᵖ) (x : G.val.obj W) :
     ψ.val.app W x ∈ (SheafOfModules.Submodule.ker (cokernel.π ψ)).obj W := by
-  show (ψ ≫ cokernel.π ψ).val.app W x = 0
+  change (ψ ≫ cokernel.π ψ).val.app W x = 0
   rw [cokernel.condition]
   rfl
 
 /-- The corestriction of a morphism of sheaves of modules to the kernel of its cokernel is an
 epimorphism. -/
 private theorem epi_factorThru_ker_cokernel_π {X : AlgebraicSpaces B S hS}
-    {G N : Modules.{u, u} B S hS X.1 X.2} (ψ : G ⟶ N) :
+    {G N : Modules.{u, u} B S hS X.obj X.property} (ψ : G ⟶ N) :
     Epi ((SheafOfModules.Submodule.ker (cokernel.π ψ)).factorThru ψ
       (val_app_mem_ker_cokernel_π B S hS ψ)) := by
   have hq : (SheafOfModules.Submodule.ker (cokernel.π ψ)).factorThru ψ
       (val_app_mem_ker_cokernel_π B S hS ψ) =
-      Abelian.factorThruImage (C := Modules.{u, u} B S hS X.1 X.2) ψ ≫
+      Abelian.factorThruImage (C := Modules.{u, u} B S hS X.obj X.property) ψ ≫
         (SheafOfModules.Submodule.kerIsoKernel _).inv := by
     rw [← cancel_mono (SheafOfModules.Submodule.ker (cokernel.π ψ)).ι]
     simp only [SheafOfModules.Submodule.factorThru_ι, Category.assoc]
     rw [← SheafOfModules.Submodule.kerIsoKernel_hom_comp_ι, Iso.inv_hom_id_assoc]
-    exact (Abelian.image.fac (C := Modules.{u, u} B S hS X.1 X.2) ψ).symm
-  have h1 : Epi (Abelian.factorThruImage (C := Modules.{u, u} B S hS X.1 X.2) ψ) :=
-    Abelian.instEpiFactorThruImage (C := Modules.{u, u} B S hS X.1 X.2) ψ
+    exact (Abelian.image.fac (C := Modules.{u, u} B S hS X.obj X.property) ψ).symm
+  have h1 : Epi (Abelian.factorThruImage (C := Modules.{u, u} B S hS X.obj X.property) ψ) :=
+    Abelian.instEpiFactorThruImage (C := Modules.{u, u} B S hS X.obj X.property) ψ
   have h2 : Epi (SheafOfModules.Submodule.kerIsoKernel (cokernel.π ψ)).inv :=
     @IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv _)
   rw [hq]
@@ -108,26 +111,27 @@ private theorem epi_factorThru_ker_cokernel_π {X : AlgebraicSpaces B S hS}
 /-- **Global sections are right exact on quasi-coherent modules of a Noetherian algebraic space
 whose coherent modules have vanishing first cohomology.**  See the module docstring. -/
 theorem surjective_sectionsMap_of_forall_isCoherent_isZero_rightDerived_one
-    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.1)
-    (h : have := enoughInjectives_modules B S hS X.1 X.2
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
+    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.obj)
+    (h : have := enoughInjectives_modules B S hS X.obj X.property
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
         IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj F))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (g : M ⟶ N) (hg : Epi g)
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj F))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (g : M ⟶ N) (hg : Epi g)
     (hM : M.IsQuasicoherentOnSite) (hN' : N.IsQuasicoherentOnSite) :
     Function.Surjective (SheafOfModules.sectionsMap g) := by
-  have := enoughInjectives_modules B S hS X.1 X.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.1 X.2
-  have := isClosedUnderKernels_quasicoherentSheaves_smallEtale B S hS X.1 X.2
-  have := isClosedUnderCokernels_quasicoherentSheaves B S hS X.1 X.2
-  have hXN : Fact (HasEtaleLocalProperty B S hS X.1 IsLocallyNoetherian) := ⟨hN.2.2⟩
+  have := enoughInjectives_modules B S hS X.obj X.property
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.obj X.property
+  have := isClosedUnderKernels_quasicoherentSheaves_smallEtale B S hS X.obj X.property
+  have := isClosedUnderCokernels_quasicoherentSheaves B S hS X.obj X.property
+  have hXN : Fact (HasEtaleLocalProperty B S hS X.obj IsLocallyNoetherian) := ⟨hN.2.2⟩
   intro t
   -- a surjective affine chart, and a lift over it
   obtain ⟨U, hU, hUsurj, -⟩ := exists_surjective_isNoetherianAffineChart B S hS hZ X hN
-  have hsurj : IsSurjective B S hS U.1.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U.1.left U.1.hom).1 hUsurj
+  have hsurj : IsSurjective B S hS U.obj.hom :=
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U.obj.left
+        U.obj.hom).1 hUsurj
   have hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj U)) := hU.1
+      ((SmallEtale.toOver B S hS X.obj).obj U)) := hU.1
   obtain ⟨m, hm⟩ := surjective_val_app_of_epi_of_isQuasicoherentOnSite g hg hM hN' U hUaff
     (t.val (op U))
   -- a coherent submodule of `M` through the lift
@@ -138,7 +142,7 @@ theorem surjective_sectionsMap_of_forall_isCoherent_isZero_rightDerived_one
   -- `t` is a section of the image of `ψ`
   have ht0 : SheafOfModules.sectionsMap (cokernel.π ψ) t = 0 := by
     refine sections_eq_zero_of_val_eq_zero B S hS U hsurj _ ?_
-    show (cokernel.π ψ).val.app (op U) (t.val (op U)) = 0
+    change (cokernel.π ψ).val.app (op U) (t.val (op U)) = 0
     rw [← hm]
     exact val_app_mem_ker_cokernel_π B S hS ψ (op U) ⟨m, hmG⟩
   let t' : J.toSheafOfModules.sections :=
@@ -154,9 +158,10 @@ theorem surjective_sectionsMap_of_forall_isCoherent_isZero_rightDerived_one
         ((SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u} _).prop_cokernel ψ
           hG.toIsQuasicoherentOnSite hN'))
   have hqepi : Epi q := epi_factorThru_ker_cokernel_π B S hS ψ
-  have hJ : IsCoherent B S hS X.1 X.2 J.toSheafOfModules :=
-    isCoherent_of_epi_of_isQuasicoherentOnSite B S hS X.1 X.2 q hJq hG
-  have hK : IsCoherent B S hS X.1 X.2 (kernel q) := isCoherent_kernel B S hS X.1 X.2 hG hJ q
+  have hJ : IsCoherent B S hS X.obj X.property J.toSheafOfModules :=
+    isCoherent_of_epi_of_isQuasicoherentOnSite B S hS X.obj X.property q hJq hG
+  have hK : IsCoherent B S hS X.obj X.property (kernel
+      q) := isCoherent_kernel B S hS X.obj X.property hG hJ q
   have hSE : (ShortComplex.mk (kernel.ι q) q (kernel.condition q)).ShortExact :=
     { exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel q)
       epi_g := hqepi }
@@ -179,12 +184,12 @@ right exact on quasi-coherent modules
 which on a quasi-compact and quasi-separated space is Serre's criterion
 `AlgebraicGeometry.Space.isAffineSpace_of_surjective_sectionsMap`. -/
 theorem isAffineSpace_of_forall_isCoherent_isZero_rightDerived_one (X : AlgebraicSpaces B S hS)
-    (hN : IsNoetherian B S hS hZ X.1)
-    (h : have := enoughInjectives_modules B S hS X.1 X.2
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
+    (hN : IsNoetherian B S hS hZ X.obj)
+    (h : have := enoughInjectives_modules B S hS X.obj X.property
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
         IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj F)) :
-    IsAffineSpace B S hS X.1 :=
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj F)) :
+    IsAffineSpace B S hS X.obj :=
   isAffineSpace_of_surjective_sectionsMap B S hS hZ
     (fun _ _ g hg hM hN' =>
       surjective_sectionsMap_of_forall_isCoherent_isZero_rightDerived_one B S hS hZ hN h g hg hM

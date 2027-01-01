@@ -95,18 +95,18 @@ the canonical map to the double dual (`toDoubleDual_naturality`). Uniqueness is 
 separately: it is `cancel_epi` at the canonical map, which is an epimorphism whenever its target
 is the hull of a module whose hull map is epi, and is not needed below. -/
 theorem toReflexiveHull_comp_extendToReflexive {X : Scheme.{u}} {A B : X.Modules} (g : A ⟶ B)
-    [IsIso (toReflexiveHull B).1] :
-    (toReflexiveHull A).1 ≫ (reflexiveHullFunctor X).map g ≫
-        (asIso (toReflexiveHull B).1).inv = g :=
-  calc (toReflexiveHull A).1 ≫ (reflexiveHullFunctor X).map g ≫
-          (asIso (toReflexiveHull B).1).inv
-      = ((toReflexiveHull A).1 ≫ (reflexiveHullFunctor X).map g) ≫
-          (asIso (toReflexiveHull B).1).inv := (Category.assoc _ _ _).symm
-    _ = (g ≫ (toReflexiveHull B).1) ≫ (asIso (toReflexiveHull B).1).inv :=
-        congrArg (· ≫ (asIso (toReflexiveHull B).1).inv) (toDoubleDual_naturality g).symm
-    _ = g ≫ (toReflexiveHull B).1 ≫ (asIso (toReflexiveHull B).1).inv :=
+    [IsIso (toReflexiveHull B).val] :
+    (toReflexiveHull A).val ≫ (reflexiveHullFunctor X).map g ≫
+        (asIso (toReflexiveHull B).val).inv = g :=
+  calc (toReflexiveHull A).val ≫ (reflexiveHullFunctor X).map g ≫
+          (asIso (toReflexiveHull B).val).inv
+      = ((toReflexiveHull A).val ≫ (reflexiveHullFunctor X).map g) ≫
+          (asIso (toReflexiveHull B).val).inv := (Category.assoc _ _ _).symm
+    _ = (g ≫ (toReflexiveHull B).val) ≫ (asIso (toReflexiveHull B).val).inv :=
+        congrArg (· ≫ (asIso (toReflexiveHull B).val).inv) (toDoubleDual_naturality g).symm
+    _ = g ≫ (toReflexiveHull B).val ≫ (asIso (toReflexiveHull B).val).inv :=
         Category.assoc _ _ _
-    _ = g ≫ 𝟙 B := congrArg (g ≫ ·) (IsIso.hom_inv_id (f := (toReflexiveHull B).1))
+    _ = g ≫ 𝟙 B := congrArg (g ≫ ·) (IsIso.hom_inv_id (f := (toReflexiveHull B).val))
     _ = g := Category.comp_id g
 
 /-! ### The comparison morphism -/
@@ -121,7 +121,7 @@ def exteriorPowerPullbackToPullbackHull {X' X : Scheme.{u}} (f : X' ⟶ X) (Ω :
         (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))) :=
   (Scheme.Modules.exteriorPowerPullbackIso f Ω (r : ℤ)).inv ≫
     (Scheme.Modules.pullback f).map
-      (toReflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))).1
+      (toReflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))).val
 
 /-- **`(⋀^r f^*Ω)^{**} ⟶ f^*((⋀^r Ω)^{**})`.** Let `X` be an integral regular scheme of
 dimension at most two and let `Ω` be a coherent `𝒪_X`-module which is finite locally free of rank
@@ -148,12 +148,12 @@ def reflexiveHullExteriorPowerPullbackHom {X' X : Scheme.{u}} (f : X' ⟶ X)
       (Scheme.Modules.pullback f).obj
         (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))) :=
   haveI : IsIso (toReflexiveHull ((Scheme.Modules.pullback f).obj
-      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).1 :=
+      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).val :=
     (isReflexive_iff_isIso_toReflexiveHull _).mp
       (isReflexive_pullback_reflexiveHull_exteriorPower f hX hXdim Ω r U hU)
   (reflexiveHullFunctor X').map (exteriorPowerPullbackToPullbackHull f Ω r) ≫
     (asIso (toReflexiveHull ((Scheme.Modules.pullback f).obj
-      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).1).inv
+      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).val).inv
 
 /-- **The comparison morphism restricts to the canonical map along `⋀^r f^*Ω ⟶ (⋀^r f^*Ω)^{**}`**:
 it is the unique extension of `Stacks.BlowupTwistUnit.exteriorPowerPullbackToPullbackHull` across
@@ -170,11 +170,11 @@ theorem toReflexiveHull_comp_reflexiveHullExteriorPowerPullbackHom {X' X : Schem
     (Ω : X.Modules) [Ω.IsCoherent] (r : ℕ) (U : X.Opens) (hU : ∃ x : X, x ∈ U)
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (Ω.over U) r] :
     (toReflexiveHull (Scheme.Modules.exteriorPower
-          ((Scheme.Modules.pullback f).obj Ω) (r : ℤ))).1 ≫
+          ((Scheme.Modules.pullback f).obj Ω) (r : ℤ))).val ≫
         reflexiveHullExteriorPowerPullbackHom f hX hXdim Ω r U hU =
       exteriorPowerPullbackToPullbackHull f Ω r :=
   have : IsIso (toReflexiveHull ((Scheme.Modules.pullback f).obj
-      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).1 :=
+      (reflexiveHull (Scheme.Modules.exteriorPower Ω (r : ℤ))))).val :=
     (isReflexive_iff_isIso_toReflexiveHull _).mp
       (isReflexive_pullback_reflexiveHull_exteriorPower f hX hXdim Ω r U hU)
   toReflexiveHull_comp_extendToReflexive (exteriorPowerPullbackToPullbackHull f Ω r)

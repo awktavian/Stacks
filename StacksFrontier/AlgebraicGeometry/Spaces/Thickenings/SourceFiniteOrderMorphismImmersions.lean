@@ -115,7 +115,7 @@ theorem isFinite_iff (M : CartesianSourceFiniteOrderMorphismOfThickenings B S hS
     IsFinite B S hS M.f ↔ IsFinite B S hS M.f' :=
   ((isFinite_tfae B S hS M.sourceThickening.1.1 M.targetThickening.1.1 M.f).out 1 2).trans
     ((and_congr M.isProper_iff M.isLocallyQuasiFinite_iff).trans
-      ((isFinite_tfae B S hS M.X'.2 M.Y'.2 M.f').out 1 2).symm)
+      ((isFinite_tfae B S hS M.X'.property M.Y'.property M.f').out 1 2).symm)
 
 /-! ### Closed immersions -/
 
@@ -143,14 +143,16 @@ theorem isClosedImmersion_iff (M : CartesianSourceFiniteOrderMorphismOfThickenin
     isClosedImmersion_of_isPullback B S hS M.isPullback_algebraicSpaces hf'⟩
   obtain ⟨huc, hunram, huinj⟩ := (isClosedImmersion_iff_conditions B S hS
     M.sourceThickening.1.1 M.targetThickening.1.1 M.f).mp hf
-  refine (isClosedImmersion_iff_conditions B S hS M.X'.2 M.Y'.2 M.f').mpr
+  refine (isClosedImmersion_iff_conditions B S hS M.X'.property M.Y'.property M.f').mpr
     ⟨(universallyClosed_iff_universallyClosed_of_isThickening B S hS
       M.sourceThickening M.targetThickening M.morphism).mp huc, M.isUnramified_iff.mp hunram, ?_⟩
-  have hcomp := universallyInjective_comp B S hS M.targetThickening.1.1 M.Y'.2 M.f M.Y.ι huinj
-    ((isClosedImmersion_iff_conditions B S hS M.targetThickening.1.1 M.Y'.2 M.Y.ι).mp
-      M.targetThickening.1.2).2.2
+  have hcomp :=
+    universallyInjective_comp B S hS M.targetThickening.1.1 M.Y'.property M.f M.Y.ι huinj
+      ((isClosedImmersion_iff_conditions B S hS M.targetThickening.1.1 M.Y'.property M.Y.ι).mp
+        M.targetThickening.1.2).2.2
   rw [show M.f ≫ M.Y.ι = M.X.ι ≫ M.f' from M.morphism.w] at hcomp
-  exact universallyInjective_of_isSurjective_comp B S hS M.sourceThickening.1.1 M.X'.2 M.Y'.2
+  exact universallyInjective_of_isSurjective_comp B S hS M.sourceThickening.1.1 M.X'.property
+    M.Y'.property
     M.X.ι M.f' hcomp M.sourceThickening.2
 
 /-! ### Immersions -/
@@ -171,7 +173,7 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
     existsUnique_isOpenSubspace_preimage_eq_of_isThickening B S hS M.targetThickening V hV
   subst hV'pre
   let V'sp : AlgebraicSpaces B S hS := ⟨V'.toFunctor, hV'open.1⟩
-  let W : Subfunctor V'sp.1 := M.Y.preimage V'.ι
+  let W : Subfunctor V'sp.obj := M.Y.preimage V'.ι
   have hA : IsPullback (V'.fromPreimage M.Y.ι) (V'.preimage M.Y.ι).ι V'.ι M.Y.ι :=
     Subfunctor.isPullback_preimage M.Y.ι V'
   have hB : IsPullback (M.Y.fromPreimage V'.ι) W.ι M.Y.ι V'.ι :=
@@ -182,7 +184,7 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
     rw [Category.assoc, hA.w, ← Category.assoc, hcι]
     exact M.morphism.w
   -- The ambient morphism factors through `V'`, the thickenings being bijective on points.
-  have hrange : Set.range (pointsMap B S hS M.X'.1 M.f') ⊆
+  have hrange : Set.range (pointsMap B S hS M.X'.obj M.f') ⊆
       Set.range (pointsMap B S hS V'.toFunctor V'.ι) := by
     rintro y' ⟨x', rfl⟩
     obtain ⟨x, rfl⟩ := M.sourceThickening.2 x'
@@ -190,7 +192,8 @@ theorem isImmersion_right_of_isClosedImmersion_into_openSubspace
       (congrFun (pointsMap_comp B S hS M.X.toFunctor (c ≫ V'.fromPreimage M.Y.ι) V'.ι) x).symm.trans
         (hmaps ▸ congrFun (pointsMap_comp B S hS M.X.toFunctor M.X.ι M.f') x)⟩
   obtain ⟨g', hg'⟩ :=
-    (factorsThrough_openSubspace_iff_points B S hS M.Y'.2 M.X'.2 V' hV'open M.f').2 hrange
+    (factorsThrough_openSubspace_iff_points B S hS M.Y'.property M.X'.property V' hV'open
+        M.f').2 hrange
   have hw : (c ≫ e.hom) ≫ W.ι = M.X.ι ≫ g' := by
     refine (cancel_mono V'.ι).mp ?_
     simpa only [Category.assoc, e, hA.flip.isoIsPullback_hom_snd_assoc _ _ hB, hg'] using hmaps
@@ -248,9 +251,10 @@ immersion property to the first projection. -/
 theorem mono_pullback_fst_of_mono (M : CartesianSourceFiniteOrderMorphismOfThickenings B S hS)
     (hf : Mono M.f) : Mono (pullback.fst M.f' M.f') := by
   let P : AlgebraicSpaces B S hS :=
-    ⟨pullback M.f' M.f', isAlgebraicSpace_pullback B S hS M.f' M.f' M.X'.2 M.X'.2 M.Y'.2⟩
+    ⟨pullback M.f' M.f',
+        isAlgebraicSpace_pullback B S hS M.f' M.f' M.X'.property M.X'.property M.Y'.property⟩
   let p₁ : P ⟶ M.X' := ObjectProperty.homMk (pullback.fst M.f' M.f')
-  let Z : Subfunctor P.1 := M.X.preimage (pullback.fst M.f' M.f')
+  let Z : Subfunctor P.obj := M.X.preimage (pullback.fst M.f' M.f')
   let N : CartesianFiniteOrderMorphismOfThickenings B S hS :=
     { X' := P
       Y' := M.X'

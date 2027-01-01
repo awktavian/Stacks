@@ -138,8 +138,8 @@ theorem excisionSpace_hom_ext_of_range_le {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   ext A t
   refine Subtype.ext ((excisionBaseEquiv B S hS f h hV hW hY A).injective ?_)
   refine relativeMorphism_ext_of_range_le B S hS f h W₀ hiso
-    ((mem_excisionSub_iff B S hS f h hV hW hY _).1 (u₁.app A t).2)
-    ((mem_excisionSub_iff B S hS f h hV hW hY _).1 (u₂.app A t).2) ?_ ?_
+    ((mem_excisionSub_iff B S hS f h hV hW hY _).1 (u₁.app A t).property)
+    ((mem_excisionSub_iff B S hS f h hV hW hY _).1 (u₂.app A t).property) ?_ ?_
   · exact yonedaEquiv.injective (ConcreteCategory.congr_hom (NatTrans.congr_app huw A) t)
   · exact range_le_of_yonedaEquiv_mem B S hS W₀ _ (hle A ⟨t, rfl⟩)
 

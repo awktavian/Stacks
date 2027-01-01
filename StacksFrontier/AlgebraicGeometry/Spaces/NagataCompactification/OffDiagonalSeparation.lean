@@ -64,13 +64,13 @@ attribute [local instance] pointTopology
 /-- **Closed subspaces of a Noetherian algebraic space are of finite presentation.** The ideal
 of the closed subspace on an affine open of the atlas is an ideal of a Noetherian ring. -/
 theorem isFinitePresentation_ι_of_isNoetherian (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
-    (Z : ClosedSubspaces B S hS X.1) : IsFinitePresentation B S hS Z.1.ι := by
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
+    (Z : ClosedSubspaces B S hS X.obj) : IsFinitePresentation B S hS Z.val.ι := by
   rw [isFinitePresentation_ι_iff_fg_chartKer]
   intro A
   have hV : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj (atlasObj B S hS X)) :=
-    (exists_atlas_iff_forall_etale B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T)
-      X.2).mp hN.2.2 _ (atlasHom B S hS X) (atlasHom_etale B S hS X)
+    (exists_atlas_iff_forall_etale B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T)
+      X.property).mp hN.2.2 _ (atlasHom B S hS X) (atlasHom_etale B S hS X)
   have := hV.component_noetherian A
   exact IsNoetherian.noetherian _
 
@@ -91,10 +91,10 @@ the blowup of `X` in a closed subspace `Zc` disjoint from the image of an open i
 points of `X'` over the image of a set of points of `V` are the image of that set under `ι'`. -/
 theorem exists_isOpenImmersion_lift_of_isBlowupAlong {X X' : AlgebraicSpaces B S hS}
     {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V)
-    {Zc : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Zc b)
-    {ι : V ⟶ X.1} (hι : IsOpenImmersion B S hS ι)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.1 Zc.1)) :
-    ∃ ι' : V ⟶ X'.1, ι' ≫ b.hom = ι ∧ IsOpenImmersion B S hS ι' ∧
+    {Zc : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Zc b)
+    {ι : V ⟶ X.obj} (hι : IsOpenImmersion B S hS ι)
+    (hdisj : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.obj Zc.val)) :
+    ∃ ι' : V ⟶ X'.obj, ι' ≫ b.hom = ι ∧ IsOpenImmersion B S hS ι' ∧
       ∀ A : Set (points B S hS V),
         pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS V ι '' A) = pointsMap B S hS V ι' '' A := by
   have : Mono ι := mono_of_presheaf_isOpenImmersion hι
@@ -103,7 +103,7 @@ theorem exists_isOpenImmersion_lift_of_isBlowupAlong {X X' : AlgebraicSpaces B S
   have : Mono ι' := mono_of_mono_fac hι'b
   have hopen : IsOpenSubspace B S hS (Subfunctor.range ι') := by
     rw [hrange]
-    exact isOpenSubspace_preimage B S hS b.hom _ X.2 X'.2
+    exact isOpenSubspace_preimage B S hS b.hom _ X.property X'.property
       (isOpenSubspace_subfunctorRange B S hS hV hι)
   have hι'open : IsOpenImmersion B S hS ι' := by
     rw [← Subfunctor.toRange_ι ι']
@@ -111,7 +111,7 @@ theorem exists_isOpenImmersion_lift_of_isBlowupAlong {X X' : AlgebraicSpaces B S
   refine ⟨ι', hι'b, hι'open, fun A => Set.Subset.antisymm ?_ ?_⟩
   · intro x hx
     obtain ⟨a, ha, hax⟩ := hx
-    have hxr : x ∈ subspacePointSet B S hS X'.1 (Subfunctor.range ι') := by
+    have hxr : x ∈ subspacePointSet B S hS X'.obj (Subfunctor.range ι') := by
       rw [hrange, subspacePointSet_preimage, subspacePointSet_range]
       exact ⟨a, hax⟩
     rw [subspacePointSet_range] at hxr
@@ -142,30 +142,30 @@ private theorem isOpenEmbedding_pointsMap_of_isOpenImmersion_presheaf
 `V`-admissible blowup through which `ι` lifts (Stacks 0F46, part (2)). -/
 private theorem exists_isAdmissibleBlowup_lift_disjoint_closure
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.1)
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) {ι : V ⟶ X.1}
-    (hι : IsOpenImmersion B S hS ι) (U : OpenSubspaces B S hS X.1)
-    (hVU : Set.range (pointsMap B S hS V ι) ⊆ Set.range (pointsMap B S hS _ U.1.ι))
-    {T₁ T₂ : Set (points B S hS U.1.toFunctor)} (h₁ : IsClosed T₁) (h₂ : IsClosed T₂)
+    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.obj)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) {ι : V ⟶ X.obj}
+    (hι : IsOpenImmersion B S hS ι) (U : OpenSubspaces B S hS X.obj)
+    (hVU : Set.range (pointsMap B S hS V ι) ⊆ Set.range (pointsMap B S hS _ U.val.ι))
+    {T₁ T₂ : Set (points B S hS U.val.toFunctor)} (h₁ : IsClosed T₁) (h₂ : IsClosed T₂)
     (hdisj : Disjoint T₁ T₂) :
-    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.1),
+    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.obj),
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range ι, isOpenSubspace_subfunctorRange B S hS hV hι⟩
         b ∧ ι' ≫ b.hom = ι ∧ IsOpenImmersion B S hS ι' ∧
       (∀ A : Set (points B S hS V),
         pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS V ι '' A) = pointsMap B S hS V ι' '' A) ∧
-      Disjoint (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.1.ι '' T₁)))
-        (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.1.ι '' T₂))) := by
+      Disjoint (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.val.ι '' T₁)))
+        (closure (pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS _ U.val.ι '' T₂))) := by
   have : Mono ι := mono_of_presheaf_isOpenImmersion hι
-  have : TopologicalSpace.NoetherianSpace (points B S hS X.1) :=
-    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.1 X.2 hN.1 hN.2.2
-  have : TopologicalSpace.NoetherianSpace (points B S hS U.1.toFunctor) :=
-    (isOpenEmbedding_pointsMap_of_isOpenImmersion_presheaf U.2.2).isInducing.noetherianSpace
-  have hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor :=
-    (isQuasiCompactSpace_iff_compactSpace_points B S hS _ U.2.1).2 inferInstance
+  have : TopologicalSpace.NoetherianSpace (points B S hS X.obj) :=
+    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B S hS X.obj X.property hN.1 hN.2.2
+  have : TopologicalSpace.NoetherianSpace (points B S hS U.val.toFunctor) :=
+    (isOpenEmbedding_pointsMap_of_isOpenImmersion_presheaf U.property.2).isInducing.noetherianSpace
+  have hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor :=
+    (isQuasiCompactSpace_iff_compactSpace_points B S hS _ U.property.1).2 inferInstance
   obtain ⟨X', b, hb, hcl⟩ := exists_isAdmissibleBlowup_disjoint_closure hZ hN.1 hN.2.1 U hUqc
     _ _ h₁ h₂ h₁.isConstructible_of_noetherianSpace h₂.isConstructible_of_noetherianSpace hdisj
   obtain ⟨Zc, hZfp, hZdisj, hbl⟩ := hb
-  have hZV : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.1 Zc.1) :=
+  have hZV : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.obj Zc.val) :=
     Set.disjoint_of_subset_left hVU hZdisj
   obtain ⟨ι', hι'b, hι'open, hpre⟩ := exists_isOpenImmersion_lift_of_isBlowupAlong hV hbl hι hZV
   exact ⟨X', b, ι', ⟨Zc, hZfp, by rwa [subspacePointSet_range], hbl⟩, hι'b, hι'open, hpre, hcl⟩
@@ -176,31 +176,31 @@ immersion and `A₁, A₂` disjoint closed sets of points of `V`. There is a `V`
 `b : X' ⟶ X`, through which `ι` lifts to an open immersion `ι'`, such that the closures in `X'`
 of `ι' '' A₁` and `ι' '' A₂` are disjoint. -/
 theorem exists_isAdmissibleBlowup_disjoint_closure_image (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.1)
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) {ι : V ⟶ X.1}
+    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.obj)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) {ι : V ⟶ X.obj}
     (hι : IsOpenImmersion B S hS ι) {A₁ A₂ : Set (points B S hS V)} (h₁ : IsClosed A₁)
     (h₂ : IsClosed A₂) (hdisj : Disjoint A₁ A₂) :
-    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.1),
+    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.obj),
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range ι, isOpenSubspace_subfunctorRange B S hS hV hι⟩
         b ∧ ι' ≫ b.hom = ι ∧ IsOpenImmersion B S hS ι' ∧
       (∀ A : Set (points B S hS V),
         pointsMap B S hS _ b.hom ⁻¹' (pointsMap B S hS V ι '' A) = pointsMap B S hS V ι' '' A) ∧
       Disjoint (closure (pointsMap B S hS V ι' '' A₁)) (closure (pointsMap B S hS V ι' '' A₂)) := by
   have : Mono ι := mono_of_presheaf_isOpenImmersion hι
-  set U : OpenSubspaces B S hS X.1 :=
+  set U : OpenSubspaces B S hS X.obj :=
     ⟨Subfunctor.range ι, isOpenSubspace_subfunctorRange B S hS hV hι⟩ with hUdef
   have hιemb := isOpenEmbedding_pointsMap_of_isOpenImmersion_presheaf hι
-  have hrange : Set.range (pointsMap B S hS _ U.1.ι) = Set.range (pointsMap B S hS V ι) :=
+  have hrange : Set.range (pointsMap B S hS _ U.val.ι) = Set.range (pointsMap B S hS V ι) :=
     range_pointsMap_ι_range B S hS ι
   -- the traces on `U` of the images of `A₁` and `A₂`
   have htrace : ∀ A : Set (points B S hS V), IsClosed A →
-      IsClosed (pointsMap B S hS _ U.1.ι ⁻¹' (pointsMap B S hS V ι '' A)) ∧
-        pointsMap B S hS _ U.1.ι '' (pointsMap B S hS _ U.1.ι ⁻¹' (pointsMap B S hS V ι '' A)) =
+      IsClosed (pointsMap B S hS _ U.val.ι ⁻¹' (pointsMap B S hS V ι '' A)) ∧
+        pointsMap B S hS _ U.val.ι '' (pointsMap B S hS _ U.val.ι ⁻¹' (pointsMap B S hS V ι '' A)) =
           pointsMap B S hS V ι '' A := by
     intro A hA
     refine ⟨?_, ?_⟩
-    · have : pointsMap B S hS _ U.1.ι ⁻¹' (pointsMap B S hS V ι '' A) =
-          pointsMap B S hS _ U.1.ι ⁻¹' closure (pointsMap B S hS V ι '' A) := by
+    · have : pointsMap B S hS _ U.val.ι ⁻¹' (pointsMap B S hS V ι '' A) =
+          pointsMap B S hS _ U.val.ι ⁻¹' closure (pointsMap B S hS V ι '' A) := by
         ext x
         refine ⟨fun hx => subset_closure hx, fun hx => ?_⟩
         rw [← hιemb.closure_image_inter_range hA]
@@ -225,22 +225,22 @@ theorem exists_isAdmissibleBlowup_disjoint_closure_image (hZ : B.Contains (⊤_ 
 /-- **An infinitesimal neighbourhood has the same points.** The points of `Y⁽ⁿ⁾` are points of
 `Y`: where the ideal of `Y` is the unit ideal on an affine chart, so is its `n`-th power. -/
 theorem subspacePointSet_infinitesimalNeighbourhood_subset (X : AlgebraicSpaces B S hS)
-    (Y : ClosedSubspaces B S hS X.1) (n : ℕ) :
-    subspacePointSet B S hS X.1 (infinitesimalNeighbourhood B S hS X Y n).1 ⊆
-      subspacePointSet B S hS X.1 Y.1 := by
+    (Y : ClosedSubspaces B S hS X.obj) (n : ℕ) :
+    subspacePointSet B S hS X.obj (infinitesimalNeighbourhood B S hS X Y n).val ⊆
+      subspacePointSet B S hS X.obj Y.val := by
   intro x hx
-  change x ∈ Set.range (pointsMap B S hS _ (infinitesimalNeighbourhood B S hS X Y n).1.ι) at hx
-  change x ∈ Set.range (pointsMap B S hS _ Y.1.ι)
+  change x ∈ Set.range (pointsMap B S hS _ (infinitesimalNeighbourhood B S hS X Y n).val.ι) at hx
+  change x ∈ Set.range (pointsMap B S hS _ Y.val.ι)
   rw [range_pointsMap_ι_eq_idealZeroLocus] at hx ⊢
   intro hxu
   obtain ⟨U, hUaff, hU, hxU⟩ := exists_affine_chart_obj_eq_top_of_mem_idealUnitLocus B S hS X _ hxu
   refine hx ⟨U, ?_, hxU⟩
   rw [definingIdealSheaf_infinitesimalNeighbourhood]
-  have := idealPow_obj_eq_pow_of_isAffine B S hS X.1 X.2 (definingIdealSheaf B S hS X Y)
+  have := idealPow_obj_eq_pow_of_isAffine B S hS X.obj X.property (definingIdealSheaf B S hS X Y)
     (isQuasicoherentOnSite_definingIdealSheaf B S hS X Y) n hUaff
-  change chartSectionIdeal B S hS X.1 X.2 _ U = ⊤
+  change chartSectionIdeal B S hS X.obj X.property _ U = ⊤
   rw [this]
-  rw [show chartSectionIdeal B S hS X.1 X.2 (definingIdealSheaf B S hS X Y) U = ⊤ from hU,
+  rw [show chartSectionIdeal B S hS X.obj X.property (definingIdealSheaf B S hS X Y) U = ⊤ from hU,
     Ideal.top_pow]
 
 /-- The fibre product `X ×_Y X` of a proper `π : X ⟶ Y` is proper over `Y`. -/
@@ -253,7 +253,7 @@ theorem isProper_pullback_fst_comp {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 section Repair
 
 variable {X Y : AlgebraicSpaces B S hS} {π : X ⟶ Y} {V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {ι : V ⟶ X.1} {ψ : V ⟶ U} {q : U ⟶ Y.1} {j : U₁ ⟶ V}
+  {ι : V ⟶ X.obj} {ψ : V ⟶ U} {q : U ⟶ Y.obj} {j : U₁ ⟶ V}
 
 /-- **The off-diagonal points are closed among the points with coordinates in `U₁`**, as an
 equality of sets. -/
@@ -284,7 +284,7 @@ theorem offDiagonal_eq_closure_inter (hV : IsAlgebraicSpace B S hS V)
 the off-diagonal points `O` of `X ×_Y X` and in the closure of `ρ₀⁻¹ O` has a coordinate in `Ω`,
 then so has every point in the closure of the off-diagonal points of `X' ×_Y X'`. -/
 theorem mem_or_of_mem_closure_offDiagonal_of_comp {X' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {β : X' ⟶ X.1} {π' : X' ⟶ Y.1} {ι' : V ⟶ X'} (hι'β : ι' ≫ β = ι)
+    {β : X' ⟶ X.obj} {π' : X' ⟶ Y.obj} {ι' : V ⟶ X'} (hι'β : ι' ≫ β = ι)
     {ρ : pullback (j ≫ ψ) (j ≫ ψ) ⟶ pullback π.hom π.hom}
     (hρ₁ : ρ ≫ pullback.fst π.hom π.hom = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
     (hρ₂ : ρ ≫ pullback.snd π.hom π.hom = pullback.snd (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
@@ -330,7 +330,7 @@ off-diagonal points, the closure of the image `T` of `f⁻¹ Z`, and the boundar
 coincidence locus of `β⁻¹ D` and `β⁻¹(D ∩ Yb⁽ᴹ⁾)`. This is
 `AlgebraicGeometry.Space.exists_mem_coincidenceLocus_or_of_isBlowupAlong` on `X' ×_Y X'`. -/
 theorem exists_forall_isBlowupAlong_mem_coincidenceLocus (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS hZ Y.1)
+    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS hZ Y.obj)
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hU₁ : IsAlgebraicSpace B S hS U₁) (hψ : IsProper B S hS ψ) (hι : IsOpenImmersion B S hS ι)
     (hj : IsOpenImmersion B S hS j) (h : ψ ≫ q = ι ≫ π.hom) (hf : IsEtale B S hS (j ≫ ψ))
@@ -340,17 +340,17 @@ theorem exists_forall_isBlowupAlong_mem_coincidenceLocus (hZ : B.Contains (⊤_ 
     (hρ₁ : ρ ≫ pullback.fst π.hom π.hom = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
     (hρ₂ : ρ ≫ pullback.snd π.hom π.hom = pullback.snd (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
     (Ob : ClosedSubspaces B S hS (pullback π.hom π.hom))
-    (hOb : subspacePointSet B S hS _ Ob.1 = closure (pointsMap B S hS _ ρ ''
+    (hOb : subspacePointSet B S hS _ Ob.val = closure (pointsMap B S hS _ ρ ''
       (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ))
-    (D Yb : ClosedSubspaces B S hS X.1)
-    (hD : subspacePointSet B S hS _ D.1 =
+    (D Yb : ClosedSubspaces B S hS X.obj)
+    (hD : subspacePointSet B S hS _ D.val =
       closure (pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Zs)))
-    (hYb : subspacePointSet B S hS _ Yb.1 = (Set.range (pointsMap B S hS V ι))ᶜ) :
+    (hYb : subspacePointSet B S hS _ Yb.val = (Set.range (pointsMap B S hS V ι))ᶜ) :
     ∃ M : ℕ, ∀ {X' : AlgebraicSpaces B S hS} (β : X' ⟶ X),
-      IsBlowupAlong B S hS (schemeTheoreticIntersection B S hS X.1 X.2 D
+      IsBlowupAlong B S hS (schemeTheoreticIntersection B S hS X.obj X.property D
         (infinitesimalNeighbourhood B S hS X Yb M)) β →
-      ∀ (π' : X'.1 ⟶ Y.1), β.hom ≫ π.hom = π' → IsProper B S hS π' →
-      ∀ (ι' : V ⟶ X'.1), ι' ≫ β.hom = ι →
+      ∀ (π' : X'.obj ⟶ Y.obj), β.hom ≫ π.hom = π' → IsProper B S hS π' →
+      ∀ (ι' : V ⟶ X'.obj), ι' ≫ β.hom = ι →
       ∀ ρ' : pullback (j ≫ ψ) (j ≫ ψ) ⟶ pullback π' π',
         ρ' ≫ pullback.fst π' π' = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι' →
         ρ' ≫ pullback.snd π' π' = pullback.snd (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι' →
@@ -358,20 +358,21 @@ theorem exists_forall_isBlowupAlong_mem_coincidenceLocus (hZ : B.Contains (⊤_ 
             (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ),
           pointsMap B S hS _ (pullback.fst π' π') w ∈ coincidenceLocus B S hS X'
               (preimageClosedSubspace β D) (preimageClosedSubspace β
-                (schemeTheoreticIntersection B S hS X.1 X.2 D
+                (schemeTheoreticIntersection B S hS X.obj X.property D
                   (infinitesimalNeighbourhood B S hS X Yb M))) ∨
             pointsMap B S hS _ (pullback.snd π' π') w ∈ coincidenceLocus B S hS X'
               (preimageClosedSubspace β D) (preimageClosedSubspace β
-                (schemeTheoreticIntersection B S hS X.1 X.2 D
+                (schemeTheoreticIntersection B S hS X.obj X.property D
                   (infinitesimalNeighbourhood B S hS X Yb M))) := by
   have hP : IsAlgebraicSpace B S hS (pullback π.hom π.hom) :=
-    isAlgebraicSpace_pullback B S hS π.hom π.hom X.2 X.2 Y.2
+    isAlgebraicSpace_pullback B S hS π.hom π.hom X.property X.property Y.property
   have hPN : IsNoetherian B S hS hZ (pullback π.hom π.hom) :=
-    isNoetherian_of_isProper hZ hP Y.2 hYN _ (isProper_pullback_fst_comp X.2 Y.2 hπ)
+    isNoetherian_of_isProper hZ hP Y.property hYN _ (isProper_pullback_fst_comp X.property
+        Y.property hπ)
   have hjιopen : IsOpen (Set.range (pointsMap B S hS U₁ (j ≫ ι))) :=
     isOpen_range_pointsMap_of_isOpenImmersion B S hS _ (isOpenImmersion_comp B S hS _ _ hj hι)
   obtain ⟨M, hM⟩ := exists_mem_coincidenceLocus_or_of_isBlowupAlong hZ π Ob
-    (isNoetherian_closedSubfunctor B S hS hZ ⟨_, hP⟩ hPN Ob.2) D Yb
+    (isNoetherian_closedSubfunctor B S hS hZ ⟨_, hP⟩ hPN Ob.property) D Yb
     (fun w hw h₁ h₂ => by
       rw [hOb] at hw
       rw [hD] at h₁ h₂
@@ -397,14 +398,15 @@ theorem exists_forall_isBlowupAlong_mem_coincidenceLocus (hZ : B.Contains (⊤_ 
       exact snd_notMem_closure_of_mem_offDiagonal hρ₁ hρ₂ hV hU hψ hι hU₁ hj Zs hZs hiso hw)
   refine ⟨M, fun {X'} β hβ π' hπ' hπ'p ι' hι'β ρ' hρ'₁ hρ'₂ w hw => ?_⟩
   have hP' : IsAlgebraicSpace B S hS (pullback π' π') :=
-    isAlgebraicSpace_pullback B S hS _ _ X'.2 X'.2 Y.2
+    isAlgebraicSpace_pullback B S hS _ _ X'.property X'.property Y.property
   refine mem_or_of_mem_closure_offDiagonal_of_comp hι'β hρ₁ hρ₂
-    (ρ₀ := pullback.map π' π' π.hom π.hom β.hom β.hom (𝟙 Y.1)
+    (ρ₀ := pullback.map π' π' π.hom π.hom β.hom β.hom (𝟙 Y.obj)
       (by rw [Category.comp_id, hπ']) (by rw [Category.comp_id, hπ']))
     (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _) (fun w' h₁ h₂ => ?_) hρ'₁ hρ'₂ hw
   rw [← hOb] at h₁
   exact hM β hβ hP'
-    (isNoetherian_of_isProper hZ hP' Y.2 hYN _ (isProper_pullback_fst_comp X'.2 Y.2 hπ'p))
+    (isNoetherian_of_isProper hZ hP' Y.property hYN _
+        (isProper_pullback_fst_comp X'.property Y.property hπ'p))
     (pullback.fst _ _) (pullback.snd _ _) _ (pullback.lift_fst _ _ _)
     (pullback.lift_snd _ _ _) w' h₁ h₂
 
@@ -413,11 +415,11 @@ theorem exists_forall_isBlowupAlong_mem_coincidenceLocus (hZ : B.Contains (⊤_ 
 and `Zc` disjoint from `V`. Then the closure of the image of `f⁻¹ Z` in `X'` lies outside the
 coincidence locus of `β⁻¹ D` and `β⁻¹ Zc`: those points lie in `β⁻¹ D` and not in `β⁻¹ Zc`. -/
 theorem closure_image_subset_compl_coincidenceLocus {X' : AlgebraicSpaces B S hS} (β : X' ⟶ X)
-    {ι' : V ⟶ X'.1} (hι'β : ι' ≫ β.hom = ι) (Zs : Set (points B S hS U))
-    (D Zc : ClosedSubspaces B S hS X.1)
+    {ι' : V ⟶ X'.obj} (hι'β : ι' ≫ β.hom = ι) (Zs : Set (points B S hS U))
+    (D Zc : ClosedSubspaces B S hS X.obj)
     (hTD : pointsMap B S hS U₁ (j ≫ ι) '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Zs) ⊆
-      subspacePointSet B S hS X.1 D.1)
-    (hZcV : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.1 Zc.1)) :
+      subspacePointSet B S hS X.obj D.val)
+    (hZcV : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.obj Zc.val)) :
     closure (pointsMap B S hS U₁ (j ≫ ι') '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Zs)) ⊆
       (coincidenceLocus B S hS X' (preimageClosedSubspace β D) (preimageClosedSubspace β Zc))ᶜ := by
   refine closure_minimal ?_ (isOpen_coincidenceLocus B S hS X' _ _).isClosed_compl
@@ -426,10 +428,10 @@ theorem closure_image_subset_compl_coincidenceLocus {X' : AlgebraicSpaces B S hS
       pointsMap B S hS U₁ (j ≫ ι) y := by
     rw [← pointsMap_comp_apply, Category.assoc, hι'β]
   refine subspacePointSet_diff_subset_compl_coincidenceLocus B S hS X' _ _ ⟨?_, ?_⟩
-  · change _ ∈ subspacePointSet B S hS X'.1 (D.1.preimage β.hom)
+  · change _ ∈ subspacePointSet B S hS X'.obj (D.val.preimage β.hom)
     rw [subspacePointSet_preimage, Set.mem_preimage, hβy]
     exact hTD ⟨y, hy, rfl⟩
-  · change _ ∉ subspacePointSet B S hS X'.1 (Zc.1.preimage β.hom)
+  · change _ ∉ subspacePointSet B S hS X'.obj (Zc.val.preimage β.hom)
     rw [subspacePointSet_preimage, Set.mem_preimage, hβy]
     exact Set.disjoint_left.1 hZcV ⟨pointsMap B S hS _ j y, by rw [← pointsMap_comp_apply]⟩
 
@@ -445,20 +447,20 @@ The blowup is along `D ∩ ∂⁽ᴹ⁾` (`D` the closure of the image of `f⁻�
 from `AlgebraicGeometry.Space.exists_forall_isBlowupAlong_mem_coincidenceLocus`, and `R` is the
 complement of the coincidence locus of `β⁻¹ D` and the exceptional divisor. -/
 theorem exists_isAdmissibleBlowup_offDiagonal_separated (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS hZ Y.1)
+    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS hZ Y.obj)
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hU₁ : IsAlgebraicSpace B S hS U₁) (hψ : IsProper B S hS ψ) (hι : IsOpenImmersion B S hS ι)
     (hj : IsOpenImmersion B S hS j) (h : ψ ≫ q = ι ≫ π.hom) (hf : IsEtale B S hS (j ≫ ψ))
     (Zs : Set (points B S hS U)) (hZs : IsClosed Zs)
     (hiso : IsIso ((reducedClosedSubspace B S hS U hU Zs hZs).fromPreimage (j ≫ ψ))) :
-    ∃ (X' : AlgebraicSpaces B S hS) (β : X' ⟶ X) (ι' : V ⟶ X'.1) (R : Set (points B S hS X'.1)),
+    ∃ (X' : AlgebraicSpaces B S hS) (β : X' ⟶ X) (ι' : V ⟶ X'.obj) (R : Set (points B S hS X'.obj)),
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range ι, isOpenSubspace_subfunctorRange B S hS hV hι⟩
         β ∧ ι' ≫ β.hom = ι ∧ IsOpenImmersion B S hS ι' ∧
       (∀ A : Set (points B S hS V),
         pointsMap B S hS _ β.hom ⁻¹' (pointsMap B S hS V ι '' A) = pointsMap B S hS V ι' '' A) ∧
       IsClosed R ∧
       closure (pointsMap B S hS U₁ (j ≫ ι') '' (pointsMap B S hS U₁ (j ≫ ψ) ⁻¹' Zs)) ⊆ R ∧
-      ∀ (π' : X'.1 ⟶ Y.1), β.hom ≫ π.hom = π' →
+      ∀ (π' : X'.obj ⟶ Y.obj), β.hom ≫ π.hom = π' →
       ∀ ρ' : pullback (j ≫ ψ) (j ≫ ψ) ⟶ pullback π' π',
         ρ' ≫ pullback.fst π' π' = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι' →
         ρ' ≫ pullback.snd π' π' = pullback.snd (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι' →
@@ -467,9 +469,10 @@ theorem exists_isAdmissibleBlowup_offDiagonal_separated (hZ : B.Contains (⊤_ S
           pointsMap B S hS (pullback π' π') (pullback.fst π' π') w ∈ R →
           pointsMap B S hS (pullback π' π') (pullback.snd π' π') w ∈ R → False := by
   have : Mono ι := mono_of_presheaf_isOpenImmersion hι
-  have hXN : IsNoetherian B S hS hZ X.1 := isNoetherian_of_isProper hZ X.2 Y.2 hYN _ hπ
+  have hXN : IsNoetherian B S hS hZ X.obj :=
+    isNoetherian_of_isProper hZ X.property Y.property hYN _ hπ
   have hP : IsAlgebraicSpace B S hS (pullback π.hom π.hom) :=
-    isAlgebraicSpace_pullback B S hS π.hom π.hom X.2 X.2 Y.2
+    isAlgebraicSpace_pullback B S hS π.hom π.hom X.property X.property Y.property
   have hιopen : IsOpen (Set.range (pointsMap B S hS V ι)) :=
     isOpen_range_pointsMap_of_isOpenImmersion B S hS _ hι
   let ρ : pullback (j ≫ ψ) (j ≫ ψ) ⟶ pullback π.hom π.hom :=
@@ -479,28 +482,28 @@ theorem exists_isAdmissibleBlowup_offDiagonal_separated (hZ : B.Contains (⊤_ S
   let Ob : ClosedSubspaces B S hS (pullback π.hom π.hom) :=
     ⟨reducedClosedSubspace B S hS _ hP (closure O) isClosed_closure,
       isClosedSubspace_reducedClosedSubspace B S hS _ hP _ isClosed_closure⟩
-  let D : ClosedSubspaces B S hS X.1 :=
-    ⟨reducedClosedSubspace B S hS _ X.2 (closure T) isClosed_closure,
-      isClosedSubspace_reducedClosedSubspace B S hS _ X.2 _ isClosed_closure⟩
-  let Yb : ClosedSubspaces B S hS X.1 :=
-    ⟨reducedClosedSubspace B S hS _ X.2 _ hιopen.isClosed_compl,
-      isClosedSubspace_reducedClosedSubspace B S hS _ X.2 _ hιopen.isClosed_compl⟩
+  let D : ClosedSubspaces B S hS X.obj :=
+    ⟨reducedClosedSubspace B S hS _ X.property (closure T) isClosed_closure,
+      isClosedSubspace_reducedClosedSubspace B S hS _ X.property _ isClosed_closure⟩
+  let Yb : ClosedSubspaces B S hS X.obj :=
+    ⟨reducedClosedSubspace B S hS _ X.property _ hιopen.isClosed_compl,
+      isClosedSubspace_reducedClosedSubspace B S hS _ X.property _ hιopen.isClosed_compl⟩
   obtain ⟨M, hM⟩ := exists_forall_isBlowupAlong_mem_coincidenceLocus hZ hπ hYN hV hU hU₁ hψ hι
     hj h hf Zs hZs hiso (ρ := ρ) (by simp [ρ]) (by simp [ρ]) Ob
     (range_pointsMap_ι_reducedClosedSubspace B S hS _ hP _ _) D Yb
-    (range_pointsMap_ι_reducedClosedSubspace B S hS _ X.2 _ _)
-    (range_pointsMap_ι_reducedClosedSubspace B S hS _ X.2 _ _)
-  obtain ⟨X', β, hβ⟩ := exists_isBlowupAlong (schemeTheoreticIntersection B S hS X.1 X.2 D
+    (range_pointsMap_ι_reducedClosedSubspace B S hS _ X.property _ _)
+    (range_pointsMap_ι_reducedClosedSubspace B S hS _ X.property _ _)
+  obtain ⟨X', β, hβ⟩ := exists_isBlowupAlong (schemeTheoreticIntersection B S hS X.obj X.property D
     (infinitesimalNeighbourhood B S hS X Yb M))
-  have hZcV : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.1
-      (schemeTheoreticIntersection B S hS X.1 X.2 D
-        (infinitesimalNeighbourhood B S hS X Yb M)).1) := by
+  have hZcV : Disjoint (Set.range (pointsMap B S hS V ι)) (subspacePointSet B S hS X.obj
+      (schemeTheoreticIntersection B S hS X.obj X.property D
+        (infinitesimalNeighbourhood B S hS X Yb M)).val) := by
     rw [Set.disjoint_right]
     intro x hx
     have hx' := subspacePointSet_infinitesimalNeighbourhood_subset X Yb M
       ((subspacePointSet_inf B S hS _ _ ▸ hx).2)
-    have hYbpts : subspacePointSet B S hS X.1 Yb.1 = (Set.range (pointsMap B S hS V ι))ᶜ :=
-      range_pointsMap_ι_reducedClosedSubspace B S hS _ X.2 _ _
+    have hYbpts : subspacePointSet B S hS X.obj Yb.val = (Set.range (pointsMap B S hS V ι))ᶜ :=
+      range_pointsMap_ι_reducedClosedSubspace B S hS _ X.property _ _
     rw [hYbpts] at hx'
     exact hx'
   obtain ⟨ι', hι'β, hι'open, hpre⟩ := exists_isOpenImmersion_lift_of_isBlowupAlong hV hβ hι hZcV
@@ -508,12 +511,13 @@ theorem exists_isAdmissibleBlowup_offDiagonal_separated (hZ : B.Contains (⊤_ S
       ⟨Subfunctor.range ι, isOpenSubspace_subfunctorRange B S hS hV hι⟩ β :=
     ⟨_, isFinitePresentation_ι_of_isNoetherian hZ X hXN _, by rwa [subspacePointSet_range], hβ⟩
   have hπ' : IsProper B S hS (β.hom ≫ π.hom) :=
-    isProper_comp B S hS X'.2 X.2 Y.2 _ _ (IsAdmissibleBlowup.isProper B S hS hβadm) hπ
+    isProper_comp B S hS X'.property X.property Y.property _ _ (IsAdmissibleBlowup.isProper B S hS
+        hβadm) hπ
   refine ⟨X', β, ι', _, hβadm, hι'β, hι'open, hpre,
     (isOpen_coincidenceLocus B S hS X' _ _).isClosed_compl,
     closure_image_subset_compl_coincidenceLocus β hι'β Zs D _ (by
-      have hDpts : subspacePointSet B S hS X.1 D.1 = closure T :=
-        range_pointsMap_ι_reducedClosedSubspace B S hS _ X.2 _ _
+      have hDpts : subspacePointSet B S hS X.obj D.val = closure T :=
+        range_pointsMap_ι_reducedClosedSubspace B S hS _ X.property _ _
       rw [hDpts]; exact subset_closure) hZcV, ?_⟩
   intro π' hπ'eq ρ' hρ'₁ hρ'₂ w hw h₁ h₂
   rcases hM β hβ π' hπ'eq (hπ'eq ▸ hπ') ι' hι'β ρ' hρ'₁ hρ'₂ w hw with hc | hc
@@ -526,11 +530,11 @@ Stacks 0F4B). Let `X` be Noetherian, `ι : V ⟶ X` an open immersion with bound
 gives a `V`-admissible blowup `b : X' ⟶ X`, through which `ι` lifts, such that the closures of
 `b⁻¹(C ∩ V)` and `b⁻¹(∂ ∖ R)` are disjoint. -/
 theorem exists_isAdmissibleBlowup_disjoint_closure_boundary (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.1)
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) {ι : V ⟶ X.1}
-    (hι : IsOpenImmersion B S hS ι) {C R : Set (points B S hS X.1)} (hC : IsClosed C)
+    {X : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ X.obj)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hV : IsAlgebraicSpace B S hS V) {ι : V ⟶ X.obj}
+    (hι : IsOpenImmersion B S hS ι) {C R : Set (points B S hS X.obj)} (hC : IsClosed C)
     (hR : IsClosed R) (hCR : C ⊆ R) :
-    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.1),
+    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.obj),
       IsAdmissibleBlowup B S hS ⟨Subfunctor.range ι, isOpenSubspace_subfunctorRange B S hS hV hι⟩
         b ∧ ι' ≫ b.hom = ι ∧ IsOpenImmersion B S hS ι' ∧
       (∀ A : Set (points B S hS V),
@@ -542,9 +546,10 @@ theorem exists_isAdmissibleBlowup_disjoint_closure_boundary (hZ : B.Contains (�
     isOpen_range_pointsMap_of_isOpenImmersion B S hS _ hι
   set W := (R ∩ (Set.range (pointsMap B S hS V ι))ᶜ)ᶜ with hWdef
   have hWopen : IsOpen W := (hR.inter hιopen.isClosed_compl).isOpen_compl
-  let Uo : OpenSubspaces B S hS X.1 :=
-    ⟨openSubspaceOfPoints B S hS X.1 W, isOpenSubspace_openSubspaceOfPoints B S hS X.2 W hWopen⟩
-  have hUr : Set.range (pointsMap B S hS _ Uo.1.ι) = W :=
+  let Uo : OpenSubspaces B S hS X.obj :=
+    ⟨openSubspaceOfPoints B S hS X.obj W,
+        isOpenSubspace_openSubspaceOfPoints B S hS X.property W hWopen⟩
+  have hUr : Set.range (pointsMap B S hS _ Uo.val.ι) = W :=
     range_pointsMap_ι_openSubspaceOfPoints B S hS W
   have hVW : Set.range (pointsMap B S hS V ι) ⊆ W := fun x hx hx' => hx'.2 hx
   obtain ⟨X', b, ι', hb, hι'b, hι'open, hpre, hcl⟩ :=
@@ -554,16 +559,16 @@ theorem exists_isAdmissibleBlowup_disjoint_closure_boundary (hZ : B.Contains (�
     (by
       rw [Set.disjoint_iff]
       rintro x ⟨hx₁, hx₂⟩
-      have hxW : pointsMap B S hS _ Uo.1.ι x ∈ W := hUr ▸ ⟨x, rfl⟩
+      have hxW : pointsMap B S hS _ Uo.val.ι x ∈ W := hUr ▸ ⟨x, rfl⟩
       exact hxW ⟨hCR hx₁, hx₂⟩)
   refine ⟨X', b, ι', hb, hι'b, hι'open, hpre, ?_⟩
   refine Set.disjoint_of_subset (closure_mono (Set.preimage_mono ?_))
     (closure_mono (Set.preimage_mono ?_)) hcl
   · rintro x ⟨hxC, hxV⟩
-    obtain ⟨y, hy⟩ : x ∈ Set.range (pointsMap B S hS _ Uo.1.ι) := hUr ▸ hVW hxV
+    obtain ⟨y, hy⟩ : x ∈ Set.range (pointsMap B S hS _ Uo.val.ι) := hUr ▸ hVW hxV
     exact ⟨y, by rw [Set.mem_preimage, hy]; exact hxC, hy⟩
   · rintro x ⟨hxV, hxR⟩
-    obtain ⟨y, hy⟩ : x ∈ Set.range (pointsMap B S hS _ Uo.1.ι) := hUr ▸ fun h => hxR h.1
+    obtain ⟨y, hy⟩ : x ∈ Set.range (pointsMap B S hS _ Uo.val.ι) := hUr ▸ fun h => hxR h.1
     exact ⟨y, by rw [Set.mem_preimage, hy]; exact hxV, hy⟩
 
 end Repair

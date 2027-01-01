@@ -30,12 +30,14 @@ has coherent higher direct images along `f'`, and has support containing the ima
 * [Stacks Project, Tag 02O4](https://stacks.math.columbia.edu/tag/02O4)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Ample
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -54,8 +56,8 @@ theorem exists_chowTwist_hasCoherentHigherDirectImages (T : BigFppfOver B S hS)
     (hTN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T))
     (X' : AlgebraicSpaces B S hS)
     (f' : X' ⟶ ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩) (hf' : IsProper B S hS f'.hom)
-    {Z : Subfunctor X'.1} (hZ : IsClosedSubspace B S hS Z) :
-    ∃ (Z' : BigFppfOver B S hS) (p : yoneda.obj Z' ⟶ (closedSubfunctorSpace B S hS hZ).1)
+    {Z : Subfunctor X'.obj} (hZ : IsClosedSubspace B S hS Z) :
+    ∃ (Z' : BigFppfOver B S hS) (p : yoneda.obj Z' ⟶ (closedSubfunctorSpace B S hS hZ).obj)
       (M : ((BigFppfOver.toScheme B S hS).obj Z').Modules),
       IsProper B S hS p ∧ IsSurjective B S hS p ∧ M.IsCoherent ∧
       Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj Z') M ∧
@@ -69,7 +71,7 @@ theorem exists_chowTwist_hasCoherentHigherDirectImages (T : BigFppfOver B S hS)
             (⟨yoneda.obj Z', isAlgebraicSpace_yoneda B S hS Z'⟩ : AlgebraicSpaces B S hS) ⟶
               X')).rightDerived j).obj
           ((representedAssociatedModule B S hS Z' (isAlgebraicSpace_yoneda B S hS Z')).obj M))) ∧
-      IsCoherent B S hS X'.1 X'.2 ((modulePushforward B S hS
+      IsCoherent B S hS X'.obj X'.property ((modulePushforward B S hS
           (ObjectProperty.homMk p ≫ closedSubfunctorι B S hS hZ :
             (⟨yoneda.obj Z', isAlgebraicSpace_yoneda B S hS Z'⟩ : AlgebraicSpaces B S hS) ⟶ X')).obj
           ((representedAssociatedModule B S hS Z' (isAlgebraicSpace_yoneda B S hS Z')).obj M)) ∧
@@ -81,7 +83,7 @@ theorem exists_chowTwist_hasCoherentHigherDirectImages (T : BigFppfOver B S hS)
           (ObjectProperty.homMk p ≫ closedSubfunctorι B S hS hZ :
             (⟨yoneda.obj Z', isAlgebraicSpace_yoneda B S hS Z'⟩ : AlgebraicSpaces B S hS) ⟶
               X').hom) ⊆
-        supportOfSheaf B S hS X'.1 ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS
+        supportOfSheaf B S hS X'.obj ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS
           (ObjectProperty.homMk p ≫ closedSubfunctorι B S hS hZ :
             (⟨yoneda.obj Z', isAlgebraicSpace_yoneda B S hS Z'⟩ : AlgebraicSpaces B S hS) ⟶
               X')).obj
@@ -93,17 +95,17 @@ theorem exists_chowTwist_hasCoherentHigherDirectImages (T : BigFppfOver B S hS)
   let Zs := closedSubfunctorSpace B S hS hZ
   let ι := closedSubfunctorι B S hS hZ
   have hι : IsProper B S hS ι.hom :=
-    isProper_of_isClosedImmersion B S hS Zs.2 X'.2 _ hZ.2
+    isProper_of_isClosedImmersion B S hS Zs.property X'.property _ hZ.2
   have hg : IsProper B S hS (ι.hom ≫ f'.hom) :=
-    isProper_comp' B S hS ι.hom f'.hom X'.2 (isAlgebraicSpace_yoneda B S hS T) hι hf'
+    isProper_comp' B S hS ι.hom f'.hom X'.property (isAlgebraicSpace_yoneda B S hS T) hι hf'
   obtain ⟨Z', ψ, p, hp, hps, hw, hψ, hHproj⟩ :=
-    exists_chowSchemeCover_of_isProper_over_affine B S hS T hT Zs.2 (ι.hom ≫ f'.hom) hg
+    exists_chowSchemeCover_of_isProper_over_affine B S hS T hT Zs.property (ι.hom ≫ f'.hom) hg
   let q : (⟨yoneda.obj Z', isAlgebraicSpace_yoneda B S hS Z'⟩ : AlgebraicSpaces B S hS) ⟶ X' :=
     ObjectProperty.homMk p ≫ ι
   have hq : q.hom ≫ f'.hom = yoneda.map ψ := by
     rw [← hw]; rfl
   have hqp : IsProper B S hS q.hom :=
-    isProper_comp' B S hS p ι.hom Zs.2 X'.2 hp hι
+    isProper_comp' B S hS p ι.hom Zs.property X'.property hp hι
   obtain ⟨m, i, hi, hiψ⟩ := hHproj
   obtain ⟨D, k, hD, hk, -⟩ := exists_projectiveSpaceImmersion_of_isClosedImmersion B S hS T f'
     hf'.1 ψ q hq m i hi hiψ
@@ -116,12 +118,14 @@ theorem exists_chowTwist_hasCoherentHigherDirectImages (T : BigFppfOver B S hS)
     ⟨IsAffineSpace.isQuasiCompactSpace ⟨T, hT, ⟨Iso.refl _⟩⟩,
       isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS _ hZt
         ⟨T, inferInstance, ⟨Functor.representableByEquiv.symm (Iso.refl _)⟩⟩, hTY⟩
-  have hX'noeth : IsNoetherian B S hS hZt X'.1 :=
-    isNoetherian_of_isFinitePresentation B S hS hZt f'.hom X'.2 (isAlgebraicSpace_yoneda B S hS T)
-      (isFinitePresentation_of_isFiniteType B S hS X'.2 (isAlgebraicSpace_yoneda B S hS T) f'.hom
+  have hX'noeth : IsNoetherian B S hS hZt X'.obj :=
+    isNoetherian_of_isFinitePresentation B S hS hZt f'.hom X'.property (isAlgebraicSpace_yoneda
+        B S hS T)
+      (isFinitePresentation_of_isFiniteType B S hS X'.property
+          (isAlgebraicSpace_yoneda B S hS T) f'.hom
         hTY hf'.2.1 (isQuasiSeparated_of_isSeparated B S hS hf'.1)) hTnoeth
-  have hXqc : IsQuasiCompactSpace B S hS X'.1 := hX'noeth.1
-  have hXN : HasEtaleLocalProperty B S hS X'.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
+  have hXqc : IsQuasiCompactSpace B S hS X'.obj := hX'noeth.1
+  have hXN : HasEtaleLocalProperty B S hS X'.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
     hX'noeth.2.2
   have hD' : D.hom = ObjectProperty.homMk p ≫ closedSubfunctorι B S hS hZ := hD
   obtain ⟨d₀', hd₀⟩ := ProjectiveSpaceImmersion.exists_isZero_rightDerived_twistPow D k hk hXqc hXN
@@ -135,7 +139,7 @@ theorem exists_chowTwist_hasCoherentHigherDirectImages (T : BigFppfOver B S hS)
     ProjectiveSpaceImmersion.isCoherent_modulePushforward_twistPow D k hk hXN hDqc hDqs d₀
   let M := ProjectiveSpaceImmersion.twistPow k d₀
   have hpowZ : AlgebraicGeometry.SheafOfModules.IsInvertible (TS.obj Z').presheaf
-      (TS.obj Z').ringCatSheaf.2
+      (TS.obj Z').ringCatSheaf.property
       (Stacks.Ample.tensorPowModule (TS.obj Z') (ProjectiveSpaceImmersion.schemeTwist k)
         (d₀ : ℤ)) :=
     Stacks.Ample.isInvertibleModule_tensorPowModule (TS.obj Z')

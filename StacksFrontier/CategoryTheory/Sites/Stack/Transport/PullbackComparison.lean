@@ -52,41 +52,41 @@ open _root_.CategoryTheory.Functor
 /-- The canonical isomorphism between the image under `e.functor` of the chosen pullback of `x`
 along `g`, taken in `𝒳`, and the chosen pullback of `e.fiberMap x` along `g`, taken in `𝒴`. -/
 noncomputable def pullbackFiberFunctorIso {U : 𝒞} (x : 𝒳.p.Fiber U) {V : 𝒞} (g : V ⟶ U) :
-    e.functor.obj (pullbackFiber 𝒳.p x g).1 ≅ (pullbackFiber 𝒴.p (e.fiberMap x) g).1 :=
-  haveI : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.2 g)) :=
+    e.functor.obj (pullbackFiber 𝒳.p x g).val ≅ (pullbackFiber 𝒴.p (e.fiberMap x) g).val :=
+  haveI : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.property g)) :=
     e.isStronglyCartesian_map g _
-  IsCartesian.domainUniqueUpToIso 𝒴.p g (IsPreFibered.pullbackMap (e.fiberMap x).2 g)
-    (e.functor.map (IsPreFibered.pullbackMap x.2 g))
+  IsCartesian.domainUniqueUpToIso 𝒴.p g (IsPreFibered.pullbackMap (e.fiberMap x).property g)
+    (e.functor.map (IsPreFibered.pullbackMap x.property g))
 
 /-- The forward direction of `CategoryTheory.BasedCategory.Equivalence.pullbackFiberFunctorIso`
 lies over the identity of `V`. -/
 instance isHomLift_pullbackFiberFunctorIso_hom {U : 𝒞} (x : 𝒳.p.Fiber U) {V : 𝒞} (g : V ⟶ U) :
     𝒴.p.IsHomLift (𝟙 V) (e.pullbackFiberFunctorIso x g).hom :=
-  haveI : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.2 g)) :=
+  haveI : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.property g)) :=
     e.isStronglyCartesian_map g _
   IsCartesian.domainUniqueUpToIso_inv_isHomLift 𝒴.p g
-    (IsPreFibered.pullbackMap (e.fiberMap x).2 g)
-    (e.functor.map (IsPreFibered.pullbackMap x.2 g))
+    (IsPreFibered.pullbackMap (e.fiberMap x).property g)
+    (e.functor.map (IsPreFibered.pullbackMap x.property g))
 
 /-- The inverse direction of `CategoryTheory.BasedCategory.Equivalence.pullbackFiberFunctorIso`
 lies over the identity of `V`. -/
 instance isHomLift_pullbackFiberFunctorIso_inv {U : 𝒞} (x : 𝒳.p.Fiber U) {V : 𝒞} (g : V ⟶ U) :
     𝒴.p.IsHomLift (𝟙 V) (e.pullbackFiberFunctorIso x g).inv :=
-  haveI : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.2 g)) :=
+  haveI : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.property g)) :=
     e.isStronglyCartesian_map g _
   IsCartesian.domainUniqueUpToIso_hom_isHomLift 𝒴.p g
-    (IsPreFibered.pullbackMap (e.fiberMap x).2 g)
-    (e.functor.map (IsPreFibered.pullbackMap x.2 g))
+    (IsPreFibered.pullbackMap (e.fiberMap x).property g)
+    (e.functor.map (IsPreFibered.pullbackMap x.property g))
 
 /-- `pullbackFiberFunctorIso` is compatible with the two chosen cartesian lifts it compares. -/
 @[reassoc]
 lemma pullbackFiberFunctorIso_hom_fac {U : 𝒞} (x : 𝒳.p.Fiber U) {V : 𝒞} (g : V ⟶ U) :
-    (e.pullbackFiberFunctorIso x g).hom ≫ IsPreFibered.pullbackMap (e.fiberMap x).2 g =
-      e.functor.map (IsPreFibered.pullbackMap x.2 g) :=
-  have : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.2 g)) :=
+    (e.pullbackFiberFunctorIso x g).hom ≫ IsPreFibered.pullbackMap (e.fiberMap x).property g =
+      e.functor.map (IsPreFibered.pullbackMap x.property g) :=
+  have : 𝒴.p.IsStronglyCartesian g (e.functor.map (IsPreFibered.pullbackMap x.property g)) :=
     e.isStronglyCartesian_map g _
-  IsCartesian.fac 𝒴.p g (IsPreFibered.pullbackMap (e.fiberMap x).2 g)
-    (e.functor.map (IsPreFibered.pullbackMap x.2 g))
+  IsCartesian.fac 𝒴.p g (IsPreFibered.pullbackMap (e.fiberMap x).property g)
+    (e.functor.map (IsPreFibered.pullbackMap x.property g))
 
 /-- Naturality of `pullbackFiberFunctorIso`: conjugating by it turns the restriction map of the
 chosen pullbacks of `x` in `𝒳` into the restriction map of the chosen pullbacks of
@@ -101,7 +101,7 @@ lemma map_pullbackFiberMap {U : 𝒞} (x : 𝒳.p.Fiber U) {g₁ g₂ : Over U} 
   have hr := key h.left ((e.pullbackFiberFunctorIso x g₁.hom).hom ≫
     pullbackFiberMap 𝒴.p (e.fiberMap x) h) inferInstance
   refine IsStronglyCartesian.ext 𝒴.p g₂.hom
-    (IsPreFibered.pullbackMap (e.fiberMap x).2 g₂.hom) h.left ?_
+    (IsPreFibered.pullbackMap (e.fiberMap x).property g₂.hom) h.left ?_
   rw [Category.assoc, Category.assoc, pullbackFiberFunctorIso_hom_fac, pullbackFiberMap_fac,
     pullbackFiberFunctorIso_hom_fac, ← Functor.map_comp, pullbackFiberMap_fac]
 
@@ -119,8 +119,8 @@ lemma pullbackFiberFunctorIso_inv_map_pullbackFiberMap {U : 𝒞} (x : 𝒳.p.Fi
 compares. -/
 @[reassoc]
 lemma pullbackFiberFunctorIso_inv_fac {U : 𝒞} (x : 𝒳.p.Fiber U) {V : 𝒞} (f : V ⟶ U) :
-    (e.pullbackFiberFunctorIso x f).inv ≫ e.functor.map (IsPreFibered.pullbackMap x.2 f) =
-      IsPreFibered.pullbackMap (e.fiberMap x).2 f := by
+    (e.pullbackFiberFunctorIso x f).inv ≫ e.functor.map (IsPreFibered.pullbackMap x.property f) =
+      IsPreFibered.pullbackMap (e.fiberMap x).property f := by
   rw [Iso.inv_comp_eq, pullbackFiberFunctorIso_hom_fac]
 
 end BasedCategory.Equivalence

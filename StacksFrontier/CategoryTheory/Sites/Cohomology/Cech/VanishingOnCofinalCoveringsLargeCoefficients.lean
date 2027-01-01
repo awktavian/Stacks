@@ -53,25 +53,25 @@ theorem isZero_rightDerived_sheafSections_of_cechCohomology_isZero
     (Cov : ∀ U : C, Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
     (hProducts : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (F : Sheaf J AddCommGrpCat.{max a u v w})
     (hCech : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
       (p : ℕ), 0 < p →
-        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := hProducts E hE
-        IsZero (cechCohomology E.1 F.obj p))
+        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := hProducts E hE
+        IsZero (cechCohomology E.val F.obj p))
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero ((((sheafSections J AddCommGrpCat.{max a u v w}).obj (op U)).rightDerived p).obj F) := by
   have hsub : Subsingleton

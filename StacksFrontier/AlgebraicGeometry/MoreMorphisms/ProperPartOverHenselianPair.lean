@@ -34,8 +34,16 @@ which is possible because a nonempty closed subset of `Spec A` meets the closed 
 * `AlgebraicGeometry.exists_isClopen_preimage_eq_of_isProper_of_henselianPair`: the same for a
   proper morphism whose Stein first factor has geometrically connected fibres.
 * `AlgebraicGeometry.exists_isClopen_isProper_of_henselianPair_of_compactification`: the
-  conclusion of [Stacks, Tag 0CT9], from a compactification of `f` and clause (1) of
-  [Stacks, Tag 03H2].
+  conclusion of [Stacks, Tag 0CT9] for a morphism given with a compactification, the
+  connectedness of the Stein factorization being an explicit argument.
+
+[Stacks, Tag 0CT9] itself is `AlgebraicGeometry.exists_isClopen_isProper_of_henselianPair` in
+`StacksFrontier.AlgebraicGeometry.MoreMorphisms.ProperPartOverHenselianPair.Chow`, which follows the
+source: Chow's lemma ([Stacks, Tag 0202],
+`AlgebraicGeometry.hasChowModification_of_compactSpace_quasiSeparatedSpace`) reduces to a morphism
+with an immersion into projective space, whose scheme theoretic image is a compactification, and
+the connectedness input is clause (1) of [Stacks, Tag 03H2],
+`Stacks.SteinFactorization.geometricallyConnected_toNormalization_of_isProper`.
 
 ## Implementation notes
 
@@ -44,29 +52,11 @@ Finite type is expressed by `AlgebraicGeometry.LocallyOfFiniteType` together wit
 the equality `W ×_{Spec A} Spec (A ⧸ I) = Y` is expressed by an isomorphism whose composite with
 the canonical base-change immersion is the given immersion of `Y` into the closed fibre.
 
-The main theorem carries the tag, with a part string naming the two hypotheses it carries.
-Neither is the tag's own conclusion:  each is the conclusion of a *different* tag that the source
-quotes as an input and that no declaration in either Lean tree supplies.
-
-* `hcpt` is the conclusion of **[Stacks, Tag 0F41]**, Nagata's compactification theorem: a
-  separated morphism of finite type to a quasi-compact quasi-separated scheme factors as a
-  quasi-compact open immersion followed by a proper morphism.  Nothing in the repository proves
-  it; `AlgebraicGeometry.CategoryOfCompactifications` in
-  `StacksFrontier/AlgebraicGeometry/Flatness/Flattening/Compactifications.lean` takes exactly this
-  existence statement as a *field* of its standing data, and the Chow's lemma of
-  `StacksFrontier/AlgebraicGeometry/ChowFiniteType/Basic.lean` — the route the source takes instead
-  of Nagata — is itself conditional on
-  `AlgebraicGeometry.Scheme.FiniteTypeApproximation.IsOneAffineOpenStep`.
-* `hconn` is the connectedness assertion of clause (1) of **[Stacks, Tag 03H2]**, Zariski's
-  connectedness theorem for the Stein factorization.  In this repository it is available only
-  conditionally on [Stacks, Tag 0G7X], as
-  `Stacks.SteinFactorization.geometricallyConnected_toNormalization_of_etaleNeighborhood`, or
-  unconditionally only over the points at which the local ring of `f.normalization` is its own
-  residue field (`Stacks.SteinFactorization`
-  `.geometricallyConnected_fiberToSpecResidueField_toNormalization_of_flat`).
-
-With both inputs the main theorem is the tag with its two hypotheses deleted and nothing else
-changed.
+The compactification is the argument `hcpt` and the connectedness of the first Stein factor of
+every proper morphism to `Spec A` is the argument `hconn`.  The latter holds unconditionally
+(`Stacks.SteinFactorization.geometricallyConnected_toNormalization_of_isProper`), and is
+discharged by it in
+`StacksFrontier.AlgebraicGeometry.MoreMorphisms.ProperPartOverHenselianPair.Chow`.
 
 ## References
 
@@ -151,7 +141,7 @@ private theorem exists_isClopen_preimage_eq_of_range_eq {X Y Z : Type*} [Topolog
   ext x
   obtain ⟨y, hy⟩ := hr ▸ Set.mem_range_self x
   have hty : t y = x := hj.injective ((hjt y).trans hy)
-  show j x ∈ V ↔ x ∈ U
+  change j x ∈ V ↔ x ∈ U
   rw [← hy, ← hty]
   exact Set.ext_iff.mp he y
 
@@ -194,7 +184,7 @@ theorem subset_of_isClosed_of_forall_mem_zeroLocus {A : Type u} [CommRing A]
 theorem range_spec_map_quotient_mk {A : Type u} [CommRing A] (I : Ideal A) :
     Set.range (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk I))) =
       PrimeSpectrum.zeroLocus (I : Set A) := by
-  show Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = _
+  change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) = _
   rw [range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
 
 /-- **Lifting an open and closed subset along the quotient of an integral algebra.**  If `(A, I)`
@@ -213,10 +203,10 @@ theorem exists_isClopen_preimage_eq_of_isIntegral_of_henselianPair (A : Type u) 
   refine ⟨PrimeSpectrum.basicOpen b, PrimeSpectrum.isClopen_iff.mpr ⟨b, hb, rfl⟩, ?_⟩
   rw [hEq]
   ext x
-  show b ∉ (PrimeSpectrum.comap
+  change b ∉ (PrimeSpectrum.comap
     (Ideal.Quotient.mk (I.map (algebraMap A B))) x).asIdeal ↔ e ∉ x.asIdeal
   rw [PrimeSpectrum.comap_asIdeal]
-  show Ideal.Quotient.mk (I.map (algebraMap A B)) b ∉ x.asIdeal ↔ e ∉ x.asIdeal
+  change Ideal.Quotient.mk (I.map (algebraMap A B)) b ∉ x.asIdeal ↔ e ∉ x.asIdeal
   rw [show Ideal.Quotient.mk _ b = e from congrArg Subtype.val hmk]
 
 /-! ### Base change of a subscheme -/
@@ -245,7 +235,7 @@ private theorem range_eq_preimage_range_of_isPullback {P X Y S : Scheme.{u}} {a 
     {b : P ⟶ Y} {f : X ⟶ S} {g : Y ⟶ S} (hp : IsPullback a b f g) :
     Set.range a = f ⁻¹' Set.range g := by
   rw [← hp.isoPullback_hom_fst]
-  show Set.range (pullback.fst f g ∘ hp.isoPullback.hom) = _
+  change Set.range (pullback.fst f g ∘ hp.isoPullback.hom) = _
   rw [Set.range_comp, hp.isoPullback.hom.surjective.range_eq, Set.image_univ,
     Scheme.Pullback.range_fst]
 
@@ -281,16 +271,16 @@ theorem exists_isClopen_preimage_eq_of_isIntegralHom_of_henselianPair (A : Type 
   let j := pullback.fst h q ≫ T.isoSpec.hom
   have hr : Set.range j =
       Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk (I.map (algebraMap A B)))) := by
-    show Set.range (T.isoSpec.hom ∘ pullback.fst h q) = _
+    change Set.range (T.isoSpec.hom ∘ pullback.fst h q) = _
     rw [Set.range_comp, Scheme.Pullback.range_fst,
       show Set.range q = PrimeSpectrum.zeroLocus (I : Set A) from range_spec_map_quotient_mk I,
       range_comap_of_surjective _ _ Ideal.Quotient.mk_surjective, Ideal.mk_ker]
     ext b
     constructor
     · rintro ⟨t, ht, rfl⟩
-      show I.map φ.hom ≤ (T.isoSpec.hom t).asIdeal
+      change I.map φ.hom ≤ (T.isoSpec.hom t).asIdeal
       rw [Ideal.map_le_iff_le_comap]
-      show I ≤ (PrimeSpectrum.comap φ.hom (T.isoSpec.hom t)).asIdeal
+      change I ≤ (PrimeSpectrum.comap φ.hom (T.isoSpec.hom t)).asIdeal
       have hh : (Spec.map φ) (T.isoSpec.hom t) = h t := by
         rw [hφ]
         simp
@@ -299,9 +289,9 @@ theorem exists_isClopen_preimage_eq_of_isIntegralHom_of_henselianPair (A : Type 
       exact ht
     · intro hb
       refine ⟨T.isoSpec.inv b, ?_, by simp⟩
-      show I ≤ (h (T.isoSpec.inv b)).asIdeal
+      change I ≤ (h (T.isoSpec.inv b)).asIdeal
       have hh : h (T.isoSpec.inv b) = PrimeSpectrum.comap φ.hom b := by
-        show (T.isoSpec.inv ≫ h) b = (Spec.map φ) b
+        change (T.isoSpec.inv ≫ h) b = (Spec.map φ) b
         rw [hφ]
       rw [hh]
       exact Ideal.map_le_iff_le_comap.mp hb
@@ -344,40 +334,31 @@ theorem exists_isClopen_preimage_eq_of_isProper_of_henselianPair (A : Type u) [C
   refine ⟨g ⁻¹' V, hV.preimage g.continuous, ?_⟩
   have hc : g₀ ≫ pullback.fst h q = pullback.fst f q ≫ g := pullback.lift_fst _ _ _
   ext x
-  show g (pullback.fst f q x) ∈ V ↔ x ∈ U
+  change g (pullback.fst f q x) ∈ V ↔ x ∈ U
   rw [← Scheme.Hom.comp_apply, ← hc]
-  show g₀ x ∈ pullback.fst h q ⁻¹' V ↔ x ∈ U
+  change g₀ x ∈ pullback.fst h q ⁻¹' V ↔ x ∈ U
   rw [he]
   exact Set.ext_iff.mp hpre x
 
 /-! ### The proper part of the closed fibre -/
 
-/-- **[Stacks, Tag 0CT9] with [Stacks, Tag 0F41] carried as `hcpt` and clause (1) of
-[Stacks, Tag 03H2] carried as `hconn`.**
+/-- **The proper part of the closed fibre, given a compactification.**
 
-Let `(A, I)` be a henselian pair and let `f : X ⟶ Spec A` be separated and of finite type.  An
-open and closed subscheme `i : Y ⟶ X ×_{Spec A} Spec (A ⧸ I)` of the closed fibre which is proper
-over `Spec (A ⧸ I)` is the closed fibre of an open and closed subscheme `w : W ⟶ X` which is
-proper over `Spec A`.
+Let `(A, I)` be a henselian pair and let `f : X ⟶ Spec A` be separated and of finite type, given
+with a factorization `hcpt` as an open immersion followed by a proper morphism, and let `hconn`
+say that the first Stein factor of every proper morphism to `Spec A` has geometrically connected
+fibres.  An open and closed subscheme `i : Y ⟶ X ×_{Spec A} Spec (A ⧸ I)` of the closed fibre
+which is proper over `Spec (A ⧸ I)` is the closed fibre of an open and closed subscheme
+`w : W ⟶ X` which is proper over `Spec A`.
 
 Choosing a compactification `X ⟶ P ⟶ Spec A` of `f`, the image of `Y` in the closed fibre of `P`
 is open and closed and lifts to an open and closed subset `V` of `P`.  Since the points of `V`
 over the closed fibre lie in `X`, all of `V` does, and `V` cuts out the required subscheme of
 `X`.
 
-The tag's hypotheses and its full conclusion are exactly those below.  The two extra arguments
-are the conclusions of other tags, quoted by the source and unavailable here:  `hcpt` is
-Nagata's compactification theorem, Tag 0F41, and `hconn` is the connectedness conjunct of clause
-(1) of Tag 03H2, which rests on Tag 0G7X and hence on Tags 02OC and 02OB.  The quantifier on
-`hconn` is forced by `hcpt` being an existential:  the connectedness input is applied to the
-compactification `P`, which is produced rather than given.  The source reaches the same
-reduction through Chow's lemma (Tag 0202) and Tag 01RG instead of through Tag 0F41; that route
-is equally unavailable, Tag 0202 being conditional here on
-`Scheme.FiniteTypeApproximation.IsOneAffineOpenStep`. -/
-@[stacks 0CT9 "the whole statement, with two inputs the source quotes carried as named
-hypotheses: `hcpt`, Nagata compactification (Stacks 0F41), and `hconn`, the connectedness
-conjunct of clause (1) of Stacks 03H2 (through Stacks 0G7X, 02OC and 02OB); neither is proved in
-this repository, and neither is any part of this tag's own conclusion"]
+This is the second and third paragraphs of the proof of [Stacks, Tag 0CT9].  The statement of
+the tag, with no compactification given, is
+`AlgebraicGeometry.exists_isClopen_isProper_of_henselianPair`. -/
 theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type u) [CommRing A]
     (I : Ideal A) (hI : HenselianPair A I) {X : Scheme.{u}} (f : X ⟶ Spec (.of A))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
@@ -422,7 +403,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
       rw [Scheme.Pullback.range_fst]
       rwa [range_spec_map_quotient_mk I]
     have hx₀V : x₀ ∈ pullback.fst π q ⁻¹' V := by
-      show pullback.fst π q x₀ ∈ V
+      change pullback.fst π q x₀ ∈ V
       rwa [hx₀]
     rw [hV₀] at hx₀V
     obtain ⟨y, hy⟩ := hx₀V
@@ -431,7 +412,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
       j (pullback.fst f q (i y)) = pullback.fst π q (j₀ (i y)) :=
         (congrArg (fun k : pullback f q ⟶ P ↦ k (i y)) hj₀.w).symm
       _ = x := by
-        show pullback.fst π q ((i ≫ j₀) y) = x
+        change pullback.fst π q ((i ≫ j₀) y) = x
         rw [hy, hx₀]
   -- Cut `V` down to an open and closed subscheme of `X`.
   obtain ⟨W, v, hvOpen, hvClosed, hv⟩ := exists_isOpenImmersion_isClosedImmersion_range_eq hV
@@ -447,7 +428,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
     rw [← hj, ← Category.assoc, hwj]
     infer_instance
   refine ⟨W, w, inferInstance, inferInstance, inferInstance, ?_⟩
-  show ∃ e : Y ≅ pullback (w ≫ f) q, e.hom ≫ pullbackMapOfFac w f (w ≫ f) rfl q = i
+  change ∃ e : Y ≅ pullback (w ≫ f) q, e.hom ≫ pullbackMapOfFac w f (w ≫ f) rfl q = i
   have : IsOpenImmersion (pullbackMapOfFac w f (w ≫ f) rfl q) :=
     MorphismProperty.of_isPullback (isPullback_pullbackMapOfFac w f (w ≫ f) rfl q).flip
       inferInstance
@@ -456,7 +437,7 @@ theorem exists_isClopen_isProper_of_henselianPair_of_compactification (A : Type 
       hwRange]
     rw [range_eq_preimage_range_comp i j₀ j₀.isOpenEmbedding.injective, ← hV₀]
     ext x₀
-    show j₀ x₀ ∈ pullback.fst π q ⁻¹' V ↔ j (pullback.fst f q x₀) ∈ V
+    change j₀ x₀ ∈ pullback.fst π q ⁻¹' V ↔ j (pullback.fst f q x₀) ∈ V
     rw [← Scheme.Hom.comp_apply, ← hj₀.w]
     rfl
   exact ⟨IsOpenImmersion.isoOfRangeEq i (pullbackMapOfFac w f (w ≫ f) rfl q) hr,

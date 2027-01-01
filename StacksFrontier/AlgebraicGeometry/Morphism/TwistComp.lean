@@ -44,8 +44,7 @@ open Stacks.AlgebraicGeometry.Tag07ZGMorphism
 
 namespace Stacks.AlgebraicGeometry.Tag07ZGTwist
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -112,10 +111,10 @@ public theorem pullback_map_eq_of_legTransport_eq (w : Z ⟶ V) {a : V ⟶ X} {b
     (h : legTransport w α hd hi = legTransport w β hd hi) :
     (Scheme.Modules.pullback w).map α = (Scheme.Modules.pullback w).map β := by
   rw [legTransport_def, legTransport_def] at h
-  replace h := (cancel_epi ((Scheme.Modules.pullbackCongr hd).inv.app M)).mp h
-  replace h := (cancel_epi ((Scheme.Modules.pullbackComp w a).inv.app M)).mp h
-  exact (cancel_mono ((Scheme.Modules.pullbackComp w b).hom.app N ≫
-    (Scheme.Modules.pullbackCongr hi).hom.app N)).mp h
+  replace h := (Iso.cancel_iso_inv_left ((Scheme.Modules.pullbackCongr hd).app M) _ _).mp h
+  replace h := (Iso.cancel_iso_inv_left ((Scheme.Modules.pullbackComp w a).app M) _ _).mp h
+  exact (Iso.cancel_iso_hom_right _ _ ((Scheme.Modules.pullbackComp w b).app N ≪≫
+    (Scheme.Modules.pullbackCongr hi).app N)).mp h
 
 /-- **The transport to a leg which is itself a composite.** Transporting to `w ≫ q` is
 transporting to `q` and then to `w`; this is
@@ -144,6 +143,49 @@ private theorem pullbackCongr_hom_app_self (f : Z ⟶ X) (hf : f = f) (M : X.Mod
   rw [pullbackCongr_refl_eq]
   rfl
 
+/-- **A morphism out of an inverse image, read at a leg.** A morphism `g` from a scheme `Z` to `V`
+presents the inverse image along `g ≫ a` of `M`; this is `t : a^* M ⟶ N` transported to it, with
+the composite named by the equation `hc` so that `a` does not occur in the type.
+
+`Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistAt` is this at a chart of a relative projective
+spectrum. It is stated here, at the level of variables, so that its unfolding, its invertibility
+and its reading at a composed leg are proved once for all; at a concrete chart the kernel then
+compares two readings argument by argument instead of evaluating the composite. -/
+public def homAtLeg (a : V ⟶ X) {M : X.Modules} {N : V.Modules}
+    (t : (Scheme.Modules.pullback a).obj M ⟶ N) (g : Z ⟶ V) {c : Z ⟶ X} (hc : g ≫ a = c) :
+    (Scheme.Modules.pullback c).obj M ⟶ (Scheme.Modules.pullback g).obj N :=
+  (Scheme.Modules.pullbackCongr hc).inv.app M ≫
+    (Scheme.Modules.pullbackComp g a).inv.app M ≫ (Scheme.Modules.pullback g).map t
+
+/-- A morphism read at a leg, as the composite of its three factors. -/
+public theorem homAtLeg_def (a : V ⟶ X) {M : X.Modules} {N : V.Modules}
+    (t : (Scheme.Modules.pullback a).obj M ⟶ N) (g : Z ⟶ V) {c : Z ⟶ X} (hc : g ≫ a = c) :
+    homAtLeg a t g hc =
+      (Scheme.Modules.pullbackCongr hc).inv.app M ≫
+        (Scheme.Modules.pullbackComp g a).inv.app M ≫ (Scheme.Modules.pullback g).map t :=
+  rfl
+
+/-- An isomorphism read at a leg is an isomorphism: each of the three factors is. -/
+public theorem isIso_homAtLeg (a : V ⟶ X) {M : X.Modules} {N : V.Modules}
+    (t : (Scheme.Modules.pullback a).obj M ⟶ N) [ht : IsIso t] (g : Z ⟶ V) {c : Z ⟶ X}
+    (hc : g ≫ a = c) : IsIso (homAtLeg a t g hc) := by
+  rw [homAtLeg_def]
+  infer_instance
+
+/-- **A morphism read at a composed leg** is the morphism read at the second factor, transported to
+the first. This is `Stacks.AlgebraicGeometry.Tag07ZGTwist.pullback_three_comp_leg` in the
+vocabulary of `homAtLeg` and `legTransport`. -/
+public theorem homAtLeg_leg (a : V ⟶ X) {M : X.Modules} {N : V.Modules}
+    (t : (Scheme.Modules.pullback a).obj M ⟶ N) (k : Z' ⟶ Z) (g₀ : Z ⟶ V) {c₀ : Z ⟶ X}
+    (hc₀ : g₀ ≫ a = c₀) {g : Z' ⟶ V} (hg : k ≫ g₀ = g) {c : Z' ⟶ X} (hc : g ≫ a = c)
+    (hkc : k ≫ c₀ = c) :
+    homAtLeg a t g hc = legTransport k (homAtLeg a t g₀ hc₀) hkc hg := by
+  subst hg
+  refine Eq.trans (pullback_three_comp_leg k g₀ a t hc₀ hc hkc) ?_
+  refine Eq.trans ?_ (legTransport_def k (homAtLeg a t g₀ hc₀) hkc rfl).symm
+  rw [pullbackCongr_hom_app_self (k ≫ g₀) rfl N, Category.comp_id]
+  rfl
+
 end Generic
 
 /-! ### The chart identification of the relative twists, read at a leg -/
@@ -155,57 +197,47 @@ from a scheme `Z` to `Proj Γ(U, A)` presents the inverse image along `g ≫ i_U
 relative twist; this is the chart identification transported to it, with the composite named by the
 equation `hc` so that the chart does not occur in the type. -/
 public def chartTwistAt (A : SheafGradedAlgebra S) (n : ℤ) (U : S.affineOpens) {Z : Scheme.{u}}
-    (g : Z ⟶ AlgebraicGeometry.Proj (A.grading U.1))
-    {c : Z ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.1 U.2 = c) :
+    (g : Z ⟶ AlgebraicGeometry.Proj (A.grading U.val))
+    {c : Z ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.val U.property = c) :
     (Scheme.Modules.pullback c).obj (relativeTwist A n) ⟶
-      (Scheme.Modules.pullback g).obj (twistingSheaf (A.grading U.1) n) :=
-  (Scheme.Modules.pullbackCongr hc).inv.app (relativeTwist A n) ≫
-    (Scheme.Modules.pullbackComp g ((relativeProj A).chart U.1 U.2)).inv.app
-      (relativeTwist A n) ≫
-    (Scheme.Modules.pullback g).map (chartTwistIso A n U).hom
+      (Scheme.Modules.pullback g).obj (twistingSheaf (A.grading U.val) n) :=
+  homAtLeg ((relativeProj A).chart U.val U.property) (chartTwistIso A n U).hom g hc
 
 /-- The chart identification read at a leg, as the composite of its three factors. -/
 public theorem chartTwistAt_def (A : SheafGradedAlgebra S) (n : ℤ) (U : S.affineOpens)
-    {Z : Scheme.{u}} (g : Z ⟶ AlgebraicGeometry.Proj (A.grading U.1))
-    {c : Z ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.1 U.2 = c) :
+    {Z : Scheme.{u}} (g : Z ⟶ AlgebraicGeometry.Proj (A.grading U.val))
+    {c : Z ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.val U.property = c) :
     chartTwistAt A n U g hc =
       (Scheme.Modules.pullbackCongr hc).inv.app (relativeTwist A n) ≫
-        (Scheme.Modules.pullbackComp g ((relativeProj A).chart U.1 U.2)).inv.app
+        (Scheme.Modules.pullbackComp g ((relativeProj A).chart U.val U.property)).inv.app
           (relativeTwist A n) ≫
         (Scheme.Modules.pullback g).map (chartTwistIso A n U).hom :=
-  rfl
+  homAtLeg_def ((relativeProj A).chart U.val U.property) (chartTwistIso A n U).hom g hc
 
 /-- The chart identification read at a leg is an isomorphism: each of its three factors is. -/
 public instance isIso_chartTwistAt (A : SheafGradedAlgebra S) (n : ℤ) (U : S.affineOpens)
-    {Z : Scheme.{u}} (g : Z ⟶ AlgebraicGeometry.Proj (A.grading U.1))
-    {c : Z ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.1 U.2 = c) :
-    IsIso (chartTwistAt A n U g hc) := by
-  have h : chartTwistAt A n U g hc =
-      (((Scheme.Modules.pullbackCongr hc).app (relativeTwist A n)).symm ≪≫
-        ((Scheme.Modules.pullbackComp g ((relativeProj A).chart U.1 U.2)).app
-            (relativeTwist A n)).symm ≪≫
-        (Scheme.Modules.pullback g).mapIso (chartTwistIso A n U)).hom :=
-    rfl
-  rw [h]
-  infer_instance
+    {Z : Scheme.{u}} (g : Z ⟶ AlgebraicGeometry.Proj (A.grading U.val))
+    {c : Z ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.val U.property = c) :
+    IsIso (chartTwistAt A n U g hc) :=
+  -- `ht` is given by hand: instance search fails on `IsIso (chartTwistIso A n U).hom`, because
+  -- at instance transparency it cannot match the goal with `IsIso (Iso.hom _)` of
+  -- `Iso.isIso_hom`.
+  isIso_homAtLeg ((relativeProj A).chart U.val U.property) (chartTwistIso A n U).hom g hc
+    (ht := Iso.isIso_hom _)
 
 /-- **The chart identification read at a composed leg** is the chart identification read at the
 second factor, transported to the first. This is
 `Stacks.AlgebraicGeometry.Tag07ZGTwist.pullback_three_comp_leg` in the vocabulary of
 `legTransport`. -/
 public theorem chartTwistAt_leg (A : SheafGradedAlgebra S) (n : ℤ) (U : S.affineOpens)
-    {Z Z' : Scheme.{u}} (k : Z' ⟶ Z) (g₀ : Z ⟶ AlgebraicGeometry.Proj (A.grading U.1))
-    {c₀ : Z ⟶ (relativeProj A).scheme} (hc₀ : g₀ ≫ (relativeProj A).chart U.1 U.2 = c₀)
-    {g : Z' ⟶ AlgebraicGeometry.Proj (A.grading U.1)} (hg : k ≫ g₀ = g)
-    {c : Z' ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.1 U.2 = c)
+    {Z Z' : Scheme.{u}} (k : Z' ⟶ Z) (g₀ : Z ⟶ AlgebraicGeometry.Proj (A.grading U.val))
+    {c₀ : Z ⟶ (relativeProj A).scheme} (hc₀ : g₀ ≫ (relativeProj A).chart U.val U.property = c₀)
+    {g : Z' ⟶ AlgebraicGeometry.Proj (A.grading U.val)} (hg : k ≫ g₀ = g)
+    {c : Z' ⟶ (relativeProj A).scheme} (hc : g ≫ (relativeProj A).chart U.val U.property = c)
     (hkc : k ≫ c₀ = c) :
-    chartTwistAt A n U g hc = legTransport k (chartTwistAt A n U g₀ hc₀) hkc hg := by
-  subst hg
-  refine Eq.trans (pullback_three_comp_leg k g₀ ((relativeProj A).chart U.1 U.2)
-    (chartTwistIso A n U).hom hc₀ hc hkc) ?_
-  refine Eq.trans ?_ (legTransport_def k (chartTwistAt A n U g₀ hc₀) hkc rfl).symm
-  rw [pullbackCongr_hom_app_self (k ≫ g₀) rfl (twistingSheaf (A.grading U.1) n), Category.comp_id]
-  rfl
+    chartTwistAt A n U g hc = legTransport k (chartTwistAt A n U g₀ hc₀) hkc hg :=
+  homAtLeg_leg ((relativeProj A).chart U.val U.property) (chartTwistIso A n U).hom k g₀ hc₀ hg hc
+    hkc
 
 /-- **Tag 01MY's comparison map read at a composed leg**, in the vocabulary of `legTransport`.
 This is `Stacks.AlgebraicGeometry.Tag07ZGTwist.twistMapAt_comp_leg`. -/
@@ -236,18 +268,18 @@ This is `Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwistChart_comp_target` w
 transported chart identifications named by `chartTwistAt` and the affine-local comparison map
 traded for `θ_n` itself by `relativeTwistMap_chart`. -/
 public theorem legTransport_relativeTwistMap_chart (n : ℤ) (U : S.affineOpens)
-    {gd : (chartImage ψ U).toScheme ⟶ AlgebraicGeometry.Proj (A.grading U.1)}
+    {gd : (chartImage ψ U).toScheme ⟶ AlgebraicGeometry.Proj (A.grading U.val)}
     (hgd : (chartDomainIso ψ U).inv ≫
-      mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) = gd)
-    (hcd : gd ≫ (relativeProj A).chart U.1 U.2 = pieceIncl ψ U ≫ relativeMapHom ψ)
-    {gi : (chartImage ψ U).toScheme ⟶ AlgebraicGeometry.Proj (B.grading U.1)}
+      mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) = gd)
+    (hcd : gd ≫ (relativeProj A).chart U.val U.property = pieceIncl ψ U ≫ relativeMapHom ψ)
+    {gi : (chartImage ψ U).toScheme ⟶ AlgebraicGeometry.Proj (B.grading U.val)}
     (hgi : (chartDomainIso ψ U).inv ≫
-      (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι = gi)
-    (hci : gi ≫ (relativeProj B).chart U.1 U.2 = pieceIncl ψ U ≫ ψ.relativeMapDomain.ι) :
+      (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι = gi)
+    (hci : gi ≫ (relativeProj B).chart U.val U.property = pieceIncl ψ U ≫ ψ.relativeMapDomain.ι) :
     legTransport (pieceIncl ψ U) (relativeTwistMap ψ n) rfl rfl ≫
         chartTwistAt B n U gi hci =
       chartTwistAt A n U gd hcd ≫
-        twistMapAt (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n
+        twistMapAt (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n
           (chartDomainIso ψ U).inv hgd hgi := by
   subst hgd
   subst hgi
@@ -270,43 +302,43 @@ three middle legs *literally* equal, which is what makes the comparison maps can
 public theorem legTransport_relativeTwistMap_chart_leg (n : ℤ) (U : S.affineOpens)
     {Z : Scheme.{u}} (k : Z ⟶ (chartImage ψ U).toScheme)
     {t : Z ⟶ ψ.relativeMapDomain.toScheme} (ht : k ≫ pieceIncl ψ U = t)
-    {r : Z ⟶ (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).toScheme}
+    {r : Z ⟶ (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).toScheme}
     (hr : k ≫ (chartDomainIso ψ U).inv = r)
     {d : Z ⟶ (relativeProj A).scheme} (hd : t ≫ relativeMapHom ψ = d)
     {i : Z ⟶ (relativeProj B).scheme} (hi : t ≫ ψ.relativeMapDomain.ι = i)
-    {gd : Z ⟶ AlgebraicGeometry.Proj (A.grading U.1)}
-    (hgd : r ≫ mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) = gd)
-    (hcd : gd ≫ (relativeProj A).chart U.1 U.2 = d)
-    {gi : Z ⟶ AlgebraicGeometry.Proj (B.grading U.1)}
-    (hgi : r ≫ (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι = gi)
-    (hci : gi ≫ (relativeProj B).chart U.1 U.2 = i) :
+    {gd : Z ⟶ AlgebraicGeometry.Proj (A.grading U.val)}
+    (hgd : r ≫ mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) = gd)
+    (hcd : gd ≫ (relativeProj A).chart U.val U.property = d)
+    {gi : Z ⟶ AlgebraicGeometry.Proj (B.grading U.val)}
+    (hgi : r ≫ (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι = gi)
+    (hci : gi ≫ (relativeProj B).chart U.val U.property = i) :
     legTransport t (relativeTwistMap ψ n) hd hi ≫ chartTwistAt B n U gi hci =
       chartTwistAt A n U gd hcd ≫
-        twistMapAt (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n r hgd hgi := by
+        twistMapAt (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n r hgd hgi := by
   subst ht
   subst hr
   have hcd₀ : ((chartDomainIso ψ U).inv ≫
-        mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)) ≫
-      (relativeProj A).chart U.1 U.2 = pieceIncl ψ U ≫ relativeMapHom ψ :=
+        mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)) ≫
+      (relativeProj A).chart U.val U.property = pieceIncl ψ U ≫ relativeMapHom ψ :=
     (Category.assoc _ _ _).trans (pieceIncl_comp_relativeMapHom ψ U).symm
   have hci₀ : ((chartDomainIso ψ U).inv ≫
-        (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι) ≫
-      (relativeProj B).chart U.1 U.2 = pieceIncl ψ U ≫ ψ.relativeMapDomain.ι :=
+        (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι) ≫
+      (relativeProj B).chart U.val U.property = pieceIncl ψ U ≫ ψ.relativeMapDomain.ι :=
     (Category.assoc _ _ _).trans (pieceIncl_comp_ι ψ U).symm
   have hkd : k ≫ pieceIncl ψ U ≫ relativeMapHom ψ = d :=
     (Category.assoc _ _ _).symm.trans hd
   have hki : k ≫ pieceIncl ψ U ≫ ψ.relativeMapDomain.ι = i :=
     (Category.assoc _ _ _).symm.trans hi
   have hkgd : k ≫ (chartDomainIso ψ U).inv ≫
-      mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) = gd :=
+      mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) = gd :=
     (Category.assoc _ _ _).symm.trans hgd
   have hkgi : k ≫ (chartDomainIso ψ U).inv ≫
-      (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι = gi :=
+      (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι = gi :=
     (Category.assoc _ _ _).symm.trans hgi
   rw [legTransport_legTransport k (pieceIncl ψ U) (relativeTwistMap ψ n) rfl rfl hd hkd hi hki,
     chartTwistAt_leg B n U k _ hci₀ hkgi hci hki,
     chartTwistAt_leg A n U k _ hcd₀ hkgd hcd hkd,
-    twistMapAt_leg (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n k
+    twistMapAt_leg (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n k
       (chartDomainIso ψ U).inv rfl rfl hgd hkgd hgi hkgi]
   refine Eq.trans (legTransport_comp k _ _ hkd hki hkgi) ?_
   refine Eq.trans ?_ (legTransport_comp k _ _ hkd hkgd hkgi).symm
@@ -353,32 +385,32 @@ private theorem comp_chart_of (n : ℤ) (U : S.affineOpens)
     (hm₁ : a ≫ φ.relativeMapDomain.ι = m) (hm₂ : b ≫ relativeMapHom ψ = m)
     (hc : b ≫ ψ.relativeMapDomain.ι = (ψ.comp φ).relativeMapDomain.ι)
     (p : (chartImage (ψ.comp φ) U).toScheme ⟶
-      (mapDomain (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1)).toScheme)
+      (mapDomain (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val)).toScheme)
     (j : (chartImage (ψ.comp φ) U).toScheme ⟶
-      (mapDomain (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1)).toScheme)
+      (mapDomain (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val)).toScheme)
     (kφ : (chartImage (ψ.comp φ) U).toScheme ⟶ (chartImage φ U).toScheme)
     (kψ : (chartImage (ψ.comp φ) U).toScheme ⟶ (chartImage ψ U).toScheme)
     (htφ : kφ ≫ pieceIncl φ U = pieceIncl (ψ.comp φ) U ≫ a)
     (hrφ : kφ ≫ (chartDomainIso φ U).inv = p)
     (htψ : kψ ≫ pieceIncl ψ U = pieceIncl (ψ.comp φ) U ≫ b)
     (hrψ : kψ ≫ (chartDomainIso ψ U).inv = j)
-    {gd : (chartImage (ψ.comp φ) U).toScheme ⟶ AlgebraicGeometry.Proj (A.grading U.1)}
+    {gd : (chartImage (ψ.comp φ) U).toScheme ⟶ AlgebraicGeometry.Proj (A.grading U.val)}
     (hgdA : (chartDomainIso (ψ.comp φ) U).inv ≫
-      mapHom (A.grading U.1) (C.grading U.1) ((ψ.comp φ).sectionHom U.1) = gd)
-    (hgdφ : p ≫ mapHom (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1) = gd)
-    (hcdA : gd ≫ (relativeProj A).chart U.1 U.2 =
+      mapHom (A.grading U.val) (C.grading U.val) ((ψ.comp φ).sectionHom U.val) = gd)
+    (hgdφ : p ≫ mapHom (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val) = gd)
+    (hcdA : gd ≫ (relativeProj A).chart U.val U.property =
       pieceIncl (ψ.comp φ) U ≫ relativeMapHom (ψ.comp φ))
-    {gm : (chartImage (ψ.comp φ) U).toScheme ⟶ AlgebraicGeometry.Proj (B.grading U.1)}
-    (hgmφ : p ≫ (mapDomain (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1)).ι = gm)
-    (hgmψ : j ≫ mapHom (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1) = gm)
-    (hciB : gm ≫ (relativeProj B).chart U.1 U.2 = pieceIncl (ψ.comp φ) U ≫ m)
-    {gi : (chartImage (ψ.comp φ) U).toScheme ⟶ AlgebraicGeometry.Proj (C.grading U.1)}
+    {gm : (chartImage (ψ.comp φ) U).toScheme ⟶ AlgebraicGeometry.Proj (B.grading U.val)}
+    (hgmφ : p ≫ (mapDomain (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val)).ι = gm)
+    (hgmψ : j ≫ mapHom (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val) = gm)
+    (hciB : gm ≫ (relativeProj B).chart U.val U.property = pieceIncl (ψ.comp φ) U ≫ m)
+    {gi : (chartImage (ψ.comp φ) U).toScheme ⟶ AlgebraicGeometry.Proj (C.grading U.val)}
     (hgiA : (chartDomainIso (ψ.comp φ) U).inv ≫
-      (mapDomain (A.grading U.1) (C.grading U.1) ((ψ.comp φ).sectionHom U.1)).ι = gi)
-    (hgiψ : j ≫ (mapDomain (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1)).ι = gi)
-    (hciC : gi ≫ (relativeProj C).chart U.1 U.2 =
+      (mapDomain (A.grading U.val) (C.grading U.val) ((ψ.comp φ).sectionHom U.val)).ι = gi)
+    (hgiψ : j ≫ (mapDomain (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val)).ι = gi)
+    (hciC : gi ≫ (relativeProj C).chart U.val U.property =
       pieceIncl (ψ.comp φ) U ≫ (ψ.comp φ).relativeMapDomain.ι)
-    (hf : (ψ.comp φ).sectionHom U.1 = (ψ.sectionHom U.1).comp (φ.sectionHom U.1)) :
+    (hf : (ψ.comp φ).sectionHom U.val = (ψ.sectionHom U.val).comp (φ.sectionHom U.val)) :
     legTransport (pieceIncl (ψ.comp φ) U)
         (legTransport a (relativeTwistMap φ n) ha hm₁ ≫
           legTransport b (relativeTwistMap ψ n) hm₂ hc) rfl rfl =
@@ -403,8 +435,9 @@ private theorem comp_chart_of (n : ℤ) (U : S.affineOpens)
     ← Category.assoc,
     legTransport_relativeTwistMap_chart_leg φ n U kφ htφ hrφ h1 h2 hgdφ hcdA hgmφ hciB,
     Category.assoc,
-    ← twistMapAt_comp_of_eq (A.grading U.1) (B.grading U.1) (C.grading U.1) (φ.sectionHom U.1)
-      (ψ.sectionHom U.1) hf n (chartDomainIso (ψ.comp φ) U).inv p j hgdA hgdφ hgmφ hgmψ hgiA
+    ← twistMapAt_comp_of_eq (A.grading U.val) (B.grading U.val) (C.grading U.val)
+        (φ.sectionHom U.val)
+      (ψ.sectionHom U.val) hf n (chartDomainIso (ψ.comp φ) U).inv p j hgdA hgdφ hgmφ hgmψ hgiA
       hgiψ,
     legTransport_relativeTwistMap_chart (ψ.comp φ) n U hgdA hcdA hgiA hciC]
 
@@ -424,28 +457,28 @@ private theorem comp_chart (n : ℤ) (U : S.affineOpens)
         (legTransport a (relativeTwistMap φ n) ha hm₁ ≫
           legTransport b (relativeTwistMap ψ n) hm₂ hc) rfl rfl =
       legTransport (pieceIncl (ψ.comp φ) U) (relativeTwistMap (ψ.comp φ) n) rfl rfl := by
-  have hf := SheafGradedAlgebraHom.sectionHom_comp ψ φ U.1
-  have hle := RelativeProjMapComp.mapDomain_comp_le_of_eq (A.grading U.1) (B.grading U.1)
-    (C.grading U.1) (φ.sectionHom U.1) (ψ.sectionHom U.1) hf
-  obtain ⟨qa, hq1, hq2⟩ := RelativeProjMapComp.mapHom_comp_of_eq (A.grading U.1) (B.grading U.1)
-    (C.grading U.1) (φ.sectionHom U.1) (ψ.sectionHom U.1) hf hle
+  have hf := SheafGradedAlgebraHom.sectionHom_comp ψ φ U.val
+  have hle := RelativeProjMapComp.mapDomain_comp_le_of_eq (A.grading U.val) (B.grading U.val)
+    (C.grading U.val) (φ.sectionHom U.val) (ψ.sectionHom U.val) hf
+  obtain ⟨qa, hq1, hq2⟩ := RelativeProjMapComp.mapHom_comp_of_eq (A.grading U.val) (B.grading U.val)
+    (C.grading U.val) (φ.sectionHom U.val) (ψ.sectionHom U.val) hf hle
   obtain ⟨p, hp⟩ : ∃ p, (chartDomainIso (ψ.comp φ) U).inv ≫ qa = p := ⟨_, rfl⟩
   obtain ⟨j, hj⟩ : ∃ j, (chartDomainIso (ψ.comp φ) U).inv ≫
-      (AlgebraicGeometry.Proj (C.grading U.1)).homOfLE hle = j := ⟨_, rfl⟩
+      (AlgebraicGeometry.Proj (C.grading U.val)).homOfLE hle = j := ⟨_, rfl⟩
   have hrφ : (p ≫ (chartDomainIso φ U).hom) ≫ (chartDomainIso φ U).inv = p := by
     simp
   have hrψ : (j ≫ (chartDomainIso ψ U).hom) ≫ (chartDomainIso ψ U).inv = j := by
     simp
-  have hgdφ : p ≫ mapHom (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1) =
+  have hgdφ : p ≫ mapHom (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val) =
       (chartDomainIso (ψ.comp φ) U).inv ≫
-        mapHom (A.grading U.1) (C.grading U.1) ((ψ.comp φ).sectionHom U.1) := by
+        mapHom (A.grading U.val) (C.grading U.val) ((ψ.comp φ).sectionHom U.val) := by
     rw [← hp, Category.assoc, ← hq2]
-  have hgmψ : j ≫ mapHom (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1) =
-      p ≫ (mapDomain (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1)).ι := by
+  have hgmψ : j ≫ mapHom (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val) =
+      p ≫ (mapDomain (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val)).ι := by
     rw [← hj, ← hp, Category.assoc, Category.assoc, hq1]
-  have hgiψ : j ≫ (mapDomain (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1)).ι =
+  have hgiψ : j ≫ (mapDomain (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val)).ι =
       (chartDomainIso (ψ.comp φ) U).inv ≫
-        (mapDomain (A.grading U.1) (C.grading U.1) ((ψ.comp φ).sectionHom U.1)).ι := by
+        (mapDomain (A.grading U.val) (C.grading U.val) ((ψ.comp φ).sectionHom U.val)).ι := by
     rw [← hj, Category.assoc, Scheme.homOfLE_ι]
   have htψ : (j ≫ (chartDomainIso ψ U).hom) ≫ pieceIncl ψ U =
       pieceIncl (ψ.comp φ) U ≫ b := by
@@ -454,11 +487,11 @@ private theorem comp_chart (n : ℤ) (U : S.affineOpens)
     rw [hc, pieceIncl_comp_ι ψ U, pieceIncl_comp_ι (ψ.comp φ) U, Iso.hom_inv_id_assoc,
       ← Category.assoc, hgiψ, Category.assoc]
   have hkey : (j ≫ (chartDomainIso ψ U).hom) ≫ pieceIncl ψ U ≫ relativeMapHom ψ =
-      j ≫ mapHom (B.grading U.1) (C.grading U.1) (ψ.sectionHom U.1) ≫
-        (relativeProj B).chart U.1 U.2 := by
+      j ≫ mapHom (B.grading U.val) (C.grading U.val) (ψ.sectionHom U.val) ≫
+        (relativeProj B).chart U.val U.property := by
     rw [pieceIncl_comp_relativeMapHom ψ U, Category.assoc, Iso.hom_inv_id_assoc]
-  have hciB : (p ≫ (mapDomain (A.grading U.1) (B.grading U.1) (φ.sectionHom U.1)).ι) ≫
-      (relativeProj B).chart U.1 U.2 = pieceIncl (ψ.comp φ) U ≫ m := by
+  have hciB : (p ≫ (mapDomain (A.grading U.val) (B.grading U.val) (φ.sectionHom U.val)).ι) ≫
+      (relativeProj B).chart U.val U.property = pieceIncl (ψ.comp φ) U ≫ m := by
     rw [← hgmψ, Category.assoc, ← hkey, ← Category.assoc, htψ, Category.assoc, hm₂]
   have htφ : (p ≫ (chartDomainIso φ U).hom) ≫ pieceIncl φ U =
       pieceIncl (ψ.comp φ) U ≫ a := by

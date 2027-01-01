@@ -29,6 +29,8 @@ for a simpler reason: sections over `V` of `ε^*T` are flat base change, an exac
   quasi-isomorphism of complexes of `A`-modules.
 -/
 
+attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.epsT_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

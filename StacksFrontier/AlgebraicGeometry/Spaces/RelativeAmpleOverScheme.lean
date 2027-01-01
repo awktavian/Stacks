@@ -57,8 +57,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 the algebraic space `X` is a scheme. -/
 @[stacks 0D32 "the source is a scheme"]
 theorem IsRelativelyAmple.isRepresentable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} (h : IsRelativelyAmple B S hS f L)
-    [Y.1.IsRepresentable] : X.1.IsRepresentable :=
+    {L : Modules.{u, u} B S hS X.obj X.property} (h : IsRelativelyAmple B S hS f L)
+    [Y.obj.IsRepresentable] : X.obj.IsRepresentable :=
   Functor.isRepresentable_of_relativelyRepresentable_of_target_isRepresentable f.hom h.1
 
 /-- **Stacks 0D32, clause (1) implies clause (2).** Let `f : X ⟶ Y` be a morphism of algebraic
@@ -66,20 +66,20 @@ spaces whose target is the scheme `V`, and let `L` be ample relative to `f` in t
 Stacks 0D31. Then `X` is a scheme `U`, and the restriction of `L` to `U` is invertible and ample
 relative to the morphism `U ⟶ V` induced by `f`, in the sense of Stacks 01VH. -/
 theorem IsRelativelyAmple.exists_scheme {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} (h : IsRelativelyAmple B S hS f L)
-    (V : BigFppfOver B S hS) (eY : Y.1 ≅ yoneda.obj V) :
-    ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.1)
+    {L : Modules.{u, u} B S hS X.obj X.property} (h : IsRelativelyAmple B S hS f L)
+    (V : BigFppfOver B S hS) (eY : Y.obj ≅ yoneda.obj V) :
+    ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.obj)
       (hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U eX.hom)),
       @Stacks.RelativeAmple.IsRelativelyAmple _ _
         ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (eX.hom ≫ f.hom ≫ eY.hom)))
         (baseChangeModule B S hS L U eX.hom) hL := by
-  have hY : Y.1.IsRepresentable := isRepresentable_of_natIso (yoneda.obj V) eY.symm
-  have hX : X.1.IsRepresentable := h.isRepresentable
-  refine ⟨X.1.reprX, X.1.reprW, ?_⟩
-  have hmapq : yoneda.map (yoneda.preimage (X.1.reprW.hom ≫ f.hom ≫ eY.hom)) =
-      X.1.reprW.hom ≫ f.hom ≫ eY.hom := yoneda.map_preimage _
-  refine h.2 V X.1.reprX eY.inv X.1.reprW.hom _ (IsPullback.of_horiz_isIso ⟨?_⟩)
+  have hY : Y.obj.IsRepresentable := isRepresentable_of_natIso (yoneda.obj V) eY.symm
+  have hX : X.obj.IsRepresentable := h.isRepresentable
+  refine ⟨X.obj.reprX, X.obj.reprW, ?_⟩
+  have hmapq : yoneda.map (yoneda.preimage (X.obj.reprW.hom ≫ f.hom ≫ eY.hom)) =
+      X.obj.reprW.hom ≫ f.hom ≫ eY.hom := yoneda.map_preimage _
+  refine h.2 V X.obj.reprX eY.inv X.obj.reprW.hom _ (IsPullback.of_horiz_isIso ⟨?_⟩)
   rw [hmapq]
   simp
 
@@ -89,11 +89,12 @@ spaces whose target is the scheme `V`, let `L` be an invertible `𝒪_X`-module,
 induced by `f`, in the sense of Stacks 01VH. Then `L` is ample relative to `f` in the sense of
 Stacks 0D31. -/
 theorem isRelativelyAmple_of_exists_scheme {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (V : BigFppfOver B S hS) (eY : Y.1 ≅ yoneda.obj V)
-    (h : ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.1)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (V : BigFppfOver B S hS) (eY : Y.obj ≅ yoneda.obj V)
+    (h : ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.obj)
       (hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U eX.hom)),
       @Stacks.RelativeAmple.IsRelativelyAmple _ _
@@ -121,7 +122,8 @@ theorem isRelativelyAmple_of_exists_scheme {X Y : AlgebraicSpaces B S hS} (f : X
       hsq.of_iso (Iso.refl _) eX.symm (Iso.refl _) eY
         (by simp [hmapr]) (by simp) (by rw [hmapq]; simp) (by simp [hmaps])
     have hsq₂ : IsPullback r q' q s :=
-      IsPullback.of_map yoneda (yoneda.map_injective (by simpa using hsq₁.w)) hsq₁
+      IsPullback.of_map yoneda
+        (yoneda.map_injective (by simp only [Functor.map_comp]; exact hsq₁.w)) hsq₁
     have hamp' := Stacks.AmpleBridge.isRelativelyAmple_pullbackModule_of_isPullback
       (hsq₂.map (BigFppfOver.toScheme B S hS)) (baseChangeModule B S hS L U eX.hom) hamp
     obtain ⟨e⟩ := nonempty_baseChangeModule_baseChange_of_isInvertible L hLinv U U' eX.hom r
@@ -141,12 +143,13 @@ following are equivalent:
    morphism `U ⟶ V` induced by `f`, in the sense of schemes, Stacks 01VH. -/
 @[stacks 0D32]
 theorem isRelativelyAmple_iff_exists_scheme {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (V : BigFppfOver B S hS) (eY : Y.1 ≅ yoneda.obj V) :
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (V : BigFppfOver B S hS) (eY : Y.obj ≅ yoneda.obj V) :
     IsRelativelyAmple B S hS f L ↔
-      ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.1)
+      ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.obj)
         (hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
           (baseChangeModule B S hS L U eX.hom)),
         @Stacks.RelativeAmple.IsRelativelyAmple _ _

@@ -132,7 +132,7 @@ ideal it cuts out on any smaller affine open: the latter is the extension of the
 restriction map. -/
 public theorem exists_span_eq_ideal_of_le {X : Scheme.{u}} (I : X.IdealSheafData)
     {V W : X.affineOpens} (hVW : V ≤ W) (hW : (I.ideal W).IsPrincipal) :
-    ∃ g : Γ(X, V.1), I.ideal V = Ideal.span {g} := by
+    ∃ g : Γ(X, V.val), I.ideal V = Ideal.span {g} := by
   obtain ⟨g, hg⟩ := hW
   refine ⟨(X.presheaf.map (homOfLE hVW).op).hom g, ?_⟩
   rw [← I.map_ideal hVW, hg, Ideal.map_span, Set.image_singleton]
@@ -151,20 +151,20 @@ together with the equation `I|_V = (g)`. -/
 public theorem exists_affineOpens_appLE {X S : Scheme.{u}} (f : X ⟶ S) [IsIntegral X]
     [IsIntegral S] [IsDominant f] [LocallyOfFiniteType f] {I : X.IdealSheafData}
     (hI : IsLocallyPrincipal I) (x : X) :
-    ∃ (U : S.affineOpens) (V : X.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
-      f x ∈ U.1 ∧ x ∈ V.1 ∧ (∃ g : Γ(X, V.1), I.ideal V = Ideal.span {g}) ∧
-        Function.Injective (f.appLE U.1 V.1 hVU).hom ∧
-        (f.appLE U.1 V.1 hVU).hom.FiniteType := by
+    ∃ (U : S.affineOpens) (V : X.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+      f x ∈ U.val ∧ x ∈ V.val ∧ (∃ g : Γ(X, V.val), I.ideal V = Ideal.span {g}) ∧
+        Function.Injective (f.appLE U.val V.val hVU).hom ∧
+        (f.appLE U.val V.val hVU).hom.FiniteType := by
   obtain ⟨U, hxU⟩ := exists_affineOpens_mem (f x)
   obtain ⟨W, hxW, hW⟩ := hI x
-  have hxWU : x ∈ (W.1 ⊓ f ⁻¹ᵁ U.1 : X.Opens) := ⟨hxW, hxU⟩
+  have hxWU : x ∈ (W.val ⊓ f ⁻¹ᵁ U.val : X.Opens) := ⟨hxW, hxU⟩
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVsub⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxWU (W.1 ⊓ f ⁻¹ᵁ U.1).isOpen
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxWU (W.val ⊓ f ⁻¹ᵁ U.val).isOpen
   have hVW : (⟨V, hV⟩ : X.affineOpens) ≤ W := fun y hy => (hVsub hy).1
-  have hVU : V ≤ f ⁻¹ᵁ U.1 := fun y hy => (hVsub hy).2
+  have hVU : V ≤ f ⁻¹ᵁ U.val := fun y hy => (hVsub hy).2
   exact ⟨U, ⟨V, hV⟩, hVU, hxU, hxV, exists_span_eq_ideal_of_le I hVW hW,
     injective_appLE_of_isDominant f hVU ⟨x, hxV⟩,
-    f.finiteType_appLE U.2 hV hVU⟩
+    f.finiteType_appLE U.property hV hVU⟩
 
 /-- **Non-vacuity.** The hypothesis set of `Stacks.Divisors.exists_affineOpens_appLE` is
 satisfiable, so the chart it produces is not produced from contradictory hypotheses: the identity

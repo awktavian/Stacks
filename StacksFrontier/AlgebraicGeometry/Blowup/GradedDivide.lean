@@ -120,8 +120,8 @@ theorem awayDivide_mem_range
   classical
   rw [← DirectSum.sum_support_decompose 𝒜 x, map_sum]
   refine Subring.sum_mem _ fun n _ => ?_
-  obtain ⟨c, hc⟩ := hdiv n _ (DirectSum.decompose 𝒜 x n).2
-  rw [awayDivide_of_mem 𝒜 χ t (DirectSum.decompose 𝒜 x n).2, hc]
+  obtain ⟨c, hc⟩ := hdiv n _ (DirectSum.decompose 𝒜 x n).property
+  rw [awayDivide_of_mem 𝒜 χ t (DirectSum.decompose 𝒜 x n).property, hc]
   refine ⟨c, ?_⟩
   rw [map_mul, map_pow, mul_assoc, algebraMap_pow_mul_mul_invSelf_pow]
 

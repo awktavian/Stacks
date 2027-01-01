@@ -62,7 +62,7 @@ comparison of total complexes acts on the summand of bidegree `(p, q)` by it, as
 
 **Three spellings of the structure sheaf of the source, and what they cost.** The composite that
 the summandwise formula is about crosses three spellings of the sheaf of rings over which the
-sheaves of `𝒪_C`-modules are taken: `AlgebraicGeometry.RingedTopos.ringSheaf X`, which is the
+sheaves of `𝒪_C`-modules are taken: `AlgebraicGeometry.RingedSite.ringSheaf X`, which is the
 codomain of `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos`;
 `Stacks.SheafOfModules.Tensor.ringSheaf X.O`, over which
 `Stacks.Sheaves.RingedToposModules.pullbackModules` and the comparison of Stacks 03EL are
@@ -146,7 +146,7 @@ section Comparison
 
 universe v₂ u₂ w₂ v₃ u₃ w₃
 
-variable {X : RingedTopos.{v₂, u₂, w₂}} {Y : RingedTopos.{v₃, u₃, w₃}}
+variable {X : RingedSite.{u₂, v₂, w₂}} {Y : RingedSite.{u₃, v₃, w₃}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₃} RingCat.{w₃})]
   [X.J.HasSheafCompose (forget RingCat.{w₂})] [Y.J.HasSheafCompose (forget RingCat.{w₃})]
@@ -315,7 +315,7 @@ section UnitComparison
 
 universe u₄
 
-variable {X Y : RingedTopos.{u₄, u₄, u₄}}
+variable {X Y : RingedSite.{u₄, u₄, u₄}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u₄} RingCat.{u₄})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u₄} RingCat.{u₄})]
   [HasSheafify X.J AddCommGrpCat.{u₄}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u₄}]
@@ -350,7 +350,7 @@ section SiteMorphism
 
 universe u
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

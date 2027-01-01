@@ -86,7 +86,7 @@ point of a reduced algebraic space has codimension `0`.
 This is one inclusion of Stacks 0EN1, which identifies the weakly associated points of a
 reduced algebraic space with its codimension-zero points. -/
 theorem forall_localRingDimension_eq_zero_of_isReduced (X : AlgebraicSpaces B S hS)
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y)) :
+    (hred : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsReduced Y)) :
     ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0 := by
   intro z hz
   rw [weaklyAssociatedPointsOfSpace_eq_setOf_localRingDimension_eq_zero B S hS X hred] at hz
@@ -96,10 +96,10 @@ theorem forall_localRingDimension_eq_zero_of_isReduced (X : AlgebraicSpaces B S 
 point of an integral algebraic space has codimension `0`, integrality including
 reducedness. -/
 theorem forall_localRingDimension_eq_zero_of_isIntegralSpace (X : AlgebraicSpaces B S hS)
-    (hint : IsIntegralSpace B S hS X.1) :
+    (hint : IsIntegralSpace B S hS X.obj) :
     ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0 :=
   forall_localRingDimension_eq_zero_of_isReduced B S hS X
-    (hint.hasEtaleLocalProperty_isReduced B S hS X.1)
+    (hint.hasEtaleLocalProperty_isReduced B S hS X.obj)
 
 /-- **Hypothesis (c) of Stacks 0ENA on a decent algebraic space.** Every point of codimension
 `0` of a decent algebraic space is represented by a monomorphism from the spectrum of a field.

@@ -254,8 +254,8 @@ theorem isPullback_projection :
         (isUniversalFirstOrderThickening_preimage_gY B S hS L hY hφ) L.iloc L.iloc_comp L.fac)
       (universalThickeningCompFibreSubspace B S hS L.iloc
         (isUniversalFirstOrderThickening_preimage_gZ B S hS L hZ hφ)
-        (isUniversalFirstOrderThickening_preimage_gY B S hS L hY hφ) L.fac).1.ι
-      (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1.ι L.gZ.hom :=
+        (isUniversalFirstOrderThickening_preimage_gY B S hS L hY hφ) L.fac).val.ι
+      (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val.ι L.gZ.hom :=
   isPullback_universalThickeningCompFibreLocalizationProjection B S hS i hZ hY hfac φ L.gZ L.rZ
     L.over_gZ L.gY L.rY L.over_gY (isUniversalFirstOrderThickening_preimage_gZ B S hS L hZ hφ)
     (isUniversalFirstOrderThickening_preimage_gY B S hS L hY hφ) L.iloc L.iloc_comp L.fac
@@ -348,7 +348,7 @@ variable {X Y' Z' : AlgebraicSpaces B S hS} {Y : Subfunctor Y'.obj} {Z : Subfunc
 morphism `h : Z' ⟶ Y'` of clause (1) of Stacks 06BF carries `Z` into `Y`, which is
 `AlgebraicGeometry.Space.universalThickeningCompMap_restrict`. -/
 theorem le_universalThickeningCompFibreSubspace :
-    Z ≤ (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1 :=
+    Z ≤ (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val :=
   have P := Subfunctor.isPullback_preimage (universalThickeningCompMap B S hS i hZ hY hfac).hom Y
   Subfunctor.le_of_comp_eq_ι
     (P.lift i Z.ι (universalThickeningCompMap_restrict B S hS i hZ hY hfac).symm)
@@ -362,8 +362,8 @@ inverse image of `Z ⊆ Z'` along the inclusion of the fibre product — is an i
 This is what turns an étale chart of the space the conormal sequence of the composition is read
 on into an étale chart of `Z`. -/
 theorem isIso_fromPreimage_universalThickeningCompFibre :
-    IsIso (Z.fromPreimage (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1.ι) := by
-  set F := (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1
+    IsIso (Z.fromPreimage (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val.ι) := by
+  set F := (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val
   have hle : Z ≤ F := le_universalThickeningCompFibreSubspace B S hS i hZ hY hfac
   have hk : Subfunctor.homOfLe hle ≫ F.ι = Z.ι := Subfunctor.homOfLe_ι hle
   obtain ⟨n, hn⟩ : ∃ n : Z.toFunctor ⟶ (Z.preimage F.ι).toFunctor,
@@ -400,10 +400,10 @@ theorem exists_compatibleEtaleLocalization_of_fibreChart {V : AlgebraicSpaces B 
     ∃ (L : CompatibleEtaleLocalization B S hS Y Z pY pZ i (𝟙 X))
       (eZ : (Z.preimage L.gZ.hom).toFunctor ≅ V.obj),
       eZ.hom ≫ a ≫ Z.fromPreimage
-          (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1.ι =
+          (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val.ι =
         Z.fromPreimage L.gZ.hom := by
   have hiso := isIso_fromPreimage_universalThickeningCompFibre B S hS i hZ hY hfac
-  set f := a ≫ Z.fromPreimage (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).1.ι
+  set f := a ≫ Z.fromPreimage (universalThickeningCompFibreSubspace B S hS i hZ hY hfac).val.ι
   have hv : IsEtale B S hS f := isEtale_comp B S hS ha (isEtale_of_isIso B S hS _)
   have hφ : IsEtale B S hS (𝟙 X : X ⟶ X).hom := isEtale_of_isIso B S hS (𝟙 X.obj)
   have hw : IsEtale B S hS (𝟙 Y.toFunctor) := isEtale_of_isIso B S hS (𝟙 Y.toFunctor)

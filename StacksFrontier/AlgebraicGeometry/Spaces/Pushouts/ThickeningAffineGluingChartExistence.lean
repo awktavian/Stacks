@@ -79,14 +79,14 @@ surjective étale scheme chart `p' : U' ⟶ X'` with `U = X ×_{X'} U'`, the mor
 half of [Stacks Project, Tag 05ZS]. -/
 abbrev HasEtaleChartLifts : Prop :=
   ∀ {X X' : AlgebraicSpaces B S hS} (i : X ⟶ X'), IsThickeningHom B S hS i →
-    ∀ {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.1),
+    ∀ {U : BigFppfOver B S hS} (p : yoneda.obj U ⟶ X.obj),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p →
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) p →
-      ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U'),
+      ∃ (U' : BigFppfOver B S hS) (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U'),
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) p' ∧
@@ -122,8 +122,8 @@ theorem exists_thickeningAffineGluingChart_of_chartLift (hlift : HasEtaleChartLi
       IsPullback (yoneda.map D.inX') D.sqX'.chartTgt D.sqGlued.chartTgt aY.hom := by
   let F := BigFppfOver.toScheme B S hS
   have htr : ∀ {P₀ Q₀ R₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {E₁ E₂ : AlgebraicSpaces B S hS}
-      (eI : E₁ ≅ E₂) {x : P₀ ⟶ Q₀} {y : P₀ ⟶ R₀} {qq : Q₀ ⟶ E₁.1} {z : R₀ ⟶ E₁.1}
-      {z' : R₀ ⟶ E₂.1}, IsPullback x y qq z → z ≫ eI.hom.hom = z' →
+      (eI : E₁ ≅ E₂) {x : P₀ ⟶ Q₀} {y : P₀ ⟶ R₀} {qq : Q₀ ⟶ E₁.obj} {z : R₀ ⟶ E₁.obj}
+      {z' : R₀ ⟶ E₂.obj}, IsPullback x y qq z → z ≫ eI.hom.hom = z' →
         IsPullback x y (qq ≫ eI.hom.hom) z' := fun eI _ _ _ _ _ h hz ↦
     h.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) ((ObjectProperty.ι _).mapIso eI)
       (by simp) (by simp) (by simp) (by simpa using hz)
@@ -194,7 +194,7 @@ theorem exists_thickeningAffineGluingChart_of_chartLift (hlift : HasEtaleChartLi
       (yoneda.map (pullback.snd vY A.g) ≫ A.p) ≫ f.hom := by
     rw [Category.assoc, Category.assoc, ← hvYq, A.isPullback_affine.w, ← Category.assoc,
       ← Category.assoc, hU₁y.w]
-  obtain ⟨p₁, hp₁σ, hp₁X⟩ : ∃ p₁ : yoneda.obj (pullback vY A.g) ⟶ U.1,
+  obtain ⟨p₁, hp₁σ, hp₁X⟩ : ∃ p₁ : yoneda.obj (pullback vY A.g) ⟶ U.obj,
       p₁ ≫ σ.hom = yoneda.map (pullback.fst vY A.g) ≫ q₁ ∧
         p₁ ≫ pU.hom = yoneda.map (pullback.snd vY A.g) ≫ A.p :=
     ⟨hσ.lift _ _ hcomm₁, hσ.lift_fst _ _ _, hσ.lift_snd _ _ _⟩

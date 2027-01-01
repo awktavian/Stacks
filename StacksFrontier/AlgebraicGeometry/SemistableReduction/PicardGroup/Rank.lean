@@ -125,16 +125,16 @@ private theorem intersectionMatrixReal_ker_eq_span (T : NumericalType) :
 
 private theorem picardKernel_intersection_row (T : NumericalType)
     (x : LinearMap.ker (picardRelationMap T)) (j : Fin T.componentCount) :
-    ∑ i, T.intersection i j * x.1 i = 0 :=
-  (picardRelationMap_eq_zero_iff T x.1).mp x.2 j
+    ∑ i, T.intersection i j * x.val i = 0 :=
+  (picardRelationMap_eq_zero_iff T x.val).mp x.property j
 
 private theorem picardKernel_cross (T : NumericalType)
     (x : LinearMap.ker (picardRelationMap T)) (i j : Fin T.componentCount) :
-    x.1 j * T.multiplicity i = x.1 i * T.multiplicity j := by
-  let xR : Fin T.componentCount → ℝ := fun k => x.1 k
+    x.val j * T.multiplicity i = x.val i * T.multiplicity j := by
+  let xR : Fin T.componentCount → ℝ := fun k => x.val k
   have hxR : xR ∈ LinearMap.ker (intersectionMatrixReal T).mulVecLin := by
     refine (mem_ker_intersectionMatrixReal_iff T xR).mpr fun k => ?_
-    have hzR : ∑ i, (T.intersection i k : ℝ) * (x.1 i : ℝ) = 0 := by
+    have hzR : ∑ i, (T.intersection i k : ℝ) * (x.val i : ℝ) = 0 := by
       exact_mod_cast picardKernel_intersection_row T x k
     simpa [xR, T.intersection_symm] using hzR
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp
@@ -142,8 +142,8 @@ private theorem picardKernel_cross (T : NumericalType)
   have hi := congrFun hc i
   have hj := congrFun hc j
   simp only [Pi.smul_apply, multiplicityReal, smul_eq_mul, xR] at hi hj
-  have hcross : (x.1 j : ℝ) * (T.multiplicity i : ℝ) =
-      (x.1 i : ℝ) * (T.multiplicity j : ℝ) := by
+  have hcross : (x.val j : ℝ) * (T.multiplicity i : ℝ) =
+      (x.val i : ℝ) * (T.multiplicity j : ℝ) := by
     rw [← hj, ← hi]
     ring
   exact_mod_cast hcross
@@ -157,7 +157,8 @@ private theorem picardKernel_rank_eq_one (T : NumericalType) :
   let mK : K := ⟨T.multiplicity, multiplicity_mem_picardRelationMap_ker T⟩
   let lower : ℤ →ₗ[ℤ] K := LinearMap.toSpanSingleton ℤ K mK
   have hlower : Function.Injective lower := fun a b hab => mul_right_cancel₀ hm₀ <| by
-    simpa [lower, LinearMap.toSpanSingleton_apply, mK, m₀] using congrArg (fun v : K => v.1 i₀) hab
+    simpa [lower, LinearMap.toSpanSingleton_apply, mK,
+        m₀] using congrArg (fun v : K => v.val i₀) hab
   have hlowrank : 1 ≤ Module.rank ℤ K := by
     simpa only [CommSemiring.rank_self] using LinearMap.rank_le_of_injective lower hlower
   let coeff : K →ₗ[ℤ] ℤ := (LinearMap.proj i₀).comp K.subtype
@@ -165,9 +166,9 @@ private theorem picardKernel_rank_eq_one (T : NumericalType) :
     intro x y hxy
     refine Subtype.ext (funext fun j => mul_right_cancel₀ hm₀ ?_)
     calc
-      x.1 j * m₀ = x.1 i₀ * T.multiplicity j := picardKernel_cross T x i₀ j
-      _ = y.1 i₀ * T.multiplicity j := by rw [show x.1 i₀ = y.1 i₀ from hxy]
-      _ = y.1 j * m₀ := (picardKernel_cross T y i₀ j).symm
+      x.val j * m₀ = x.val i₀ * T.multiplicity j := picardKernel_cross T x i₀ j
+      _ = y.val i₀ * T.multiplicity j := by rw [show x.val i₀ = y.val i₀ from hxy]
+      _ = y.val j * m₀ := (picardKernel_cross T y i₀ j).symm
   have hupper : Module.rank ℤ K ≤ 1 := by
     simpa only [CommSemiring.rank_self] using LinearMap.rank_le_of_injective coeff hcoeff
   exact le_antisymm hupper hlowrank

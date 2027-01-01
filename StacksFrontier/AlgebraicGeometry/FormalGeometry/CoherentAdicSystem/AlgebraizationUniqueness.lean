@@ -139,8 +139,7 @@ public theorem exists_iso_of_algebraization_comparison [IsNoetherian X] (I : X.I
           (((completionFunctor X I).map a).hom.app (op k)))
         (2 * (s + r + 1)) hterm.1,
       idealPowerMultiple_eq_bot_of_iso I
-        (cokernelEpiComp (C := X.Modules) _
-          (((completionFunctor X I).map a).hom.app (op k)))
+        (cokernelEpiComp (C := X.Modules) (((completionFunctor X I).map a).hom.app (op k)) _)
         (2 * (s + r + 1)) hterm.2⟩
   obtain ⟨F₀, a₀, β₀, ⟨-, hk₀, hc₀⟩, huniq⟩ :=
     exists_unique_algebraization_of_isNoetherian I G Fsys

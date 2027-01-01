@@ -94,6 +94,18 @@ are recorded here as named instances rather than left to search.
 * [Stacks Project, Tag 06NW](https://stacks.math.columbia.edu/tag/06NW)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImage_additive
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImage_isRightAdjoint
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.abelianLowerShriek_additive
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Cocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pContinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -110,76 +122,86 @@ variable (S : MorphismSituation.{u₀, u₁, u₂, v₀, v₁, v₂, max w u₀ 
 
 /-- Abelian sheaves for the inherited topology on the source fibred category can be sheafified in
 the universe in which the three morphisms of topoi are formed. -/
-instance hasSheafifySourceTopology :
+theorem hasSheafifySourceTopology :
     HasSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   hasSheafify_addCommGrpCat.{u₂, v₂, max w u₀ u₁ u₂ v₀ v₁ v₂} S.sourceTopology
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopology
+
 /-- Abelian sheaves for the inherited topology on the target fibred category can be sheafified in
 the universe in which the three morphisms of topoi are formed. -/
-instance hasSheafifyTotalTopology :
+theorem hasSheafifyTotalTopology :
     HasSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   hasSheafify_addCommGrpCat.{u₁, v₁, max w u₀ u₁ u₂ v₀ v₁ v₂} S.totalTopology
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopology
+
 /-- Abelian sheaves on the base site can be sheafified in the universe in which the three morphisms
 of topoi are formed. -/
-instance hasSheafifyBaseTopology :
+theorem hasSheafifyBaseTopology :
     HasSheafify S.base.J AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   hasSheafify_addCommGrpCat.{u₀, v₀, max w u₀ u₁ u₂ v₀ v₁ v₂} S.base.J
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyBaseTopology
+
 /-- The weak form of sheafification on the target fibred category. -/
-instance hasWeakSheafifyTotalTopology :
+theorem hasWeakSheafifyTotalTopology :
     HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   S.hasSheafifyTotalTopology.isRightAdjoint
 
-/-- The weak form of sheafification on the base site. -/
-instance hasWeakSheafifyBaseTopology :
-    HasWeakSheafify S.base.J AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
-  S.hasSheafifyBaseTopology.isRightAdjoint
+attribute [local instance] hasWeakSheafifyTotalTopology
 
 /-- Abelian sheaves on the target fibred category form a Grothendieck abelian category. -/
-instance isGrothendieckAbelian_totalSheaves :
+theorem isGrothendieckAbelian_totalSheaves :
     IsGrothendieckAbelian.{max w u₀ u₁ u₂ v₀ v₁ v₂}
       (Sheaf S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
   isGrothendieckAbelian_sheaf_addCommGrpCat.{u₁, v₁, max w u₀ u₁ u₂ v₀ v₁ v₂} S.totalTopology
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_totalSheaves
+
 /-- Abelian sheaves on the base site form a Grothendieck abelian category. -/
-instance isGrothendieckAbelian_baseSheaves :
+theorem isGrothendieckAbelian_baseSheaves :
     IsGrothendieckAbelian.{max w u₀ u₁ u₂ v₀ v₁ v₂}
       (Sheaf S.base.J AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :=
   isGrothendieckAbelian_sheaf_addCommGrpCat.{u₀, v₀, max w u₀ u₁ u₂ v₀ v₁ v₂} S.base.J
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_baseSheaves
+
 /-- The source fibred category is small in the universe of the sections, its objects lying in a
 universe contained in that one. -/
-instance small_source : Small.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.source :=
+theorem small_source : Small.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.source :=
   small_max.{max w u₀ u₁ v₀ v₁ v₂, u₂} _
+
+attribute [local instance] small_source
 
 /-- The target fibred category is small in the universe of the sections, its objects lying in a
 universe contained in that one. -/
-instance small_total : Small.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.total :=
+theorem small_total : Small.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.total :=
   small_max.{max w u₀ u₂ v₀ v₁ v₂, u₁} _
+
+attribute [local instance] small_total
 
 /-! ### The three restrictions and their left adjoints -/
 
-/-- Restriction of abelian sheaves along `u` admits a left adjoint. -/
-instance uInverseImage_isRightAdjoint :
-    (S.u.sheafPushforwardContinuous AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}
-      S.sourceTopology S.totalTopology).IsRightAdjoint :=
-  (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous S.u
-    AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.sourceTopology S.totalTopology).isRightAdjoint
-
 /-- Restriction of abelian sheaves along `p` admits a left adjoint. -/
-instance pInverseImage_isRightAdjoint :
+theorem pInverseImage_isRightAdjoint :
     (S.p.sheafPushforwardContinuous AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}
       S.totalTopology S.base.J).IsRightAdjoint :=
   (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous S.p
     AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.totalTopology S.base.J).isRightAdjoint
 
+attribute [local instance] pInverseImage_isRightAdjoint
+
 /-- Restriction of abelian sheaves along `p'` admits a left adjoint. -/
-instance p'InverseImage_isRightAdjoint :
+theorem p'InverseImage_isRightAdjoint :
     (S.p'.sheafPushforwardContinuous AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}
       S.sourceTopology S.base.J).IsRightAdjoint :=
   (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous S.p'
     AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.sourceTopology S.base.J).isRightAdjoint
+
+attribute [local instance] p'InverseImage_isRightAdjoint
 
 /-- `π⁻¹ : Ab(D) ⥤ Ab(C)`, the inverse image of abelian sheaves along the morphism of topoi induced
 by the target's projection: restriction along `p`. -/
@@ -220,50 +242,61 @@ abbrev sourceAbelianLowerShriekAdjunction :
   S.p'.sheafAdjunctionContinuous AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.sourceTopology S.base.J
 
 /-- `π_!` is additive, being a left adjoint between additive categories. -/
-instance totalAbelianLowerShriek_additive : S.totalAbelianLowerShriek.Additive :=
+theorem totalAbelianLowerShriek_additive : S.totalAbelianLowerShriek.Additive :=
   Cohomology.DerivedLowerShriek.additive_abelianLowerShriek.{max w u₀ u₁ u₂ v₀ v₁ v₂,
     v₁, u₁, v₀, u₀} S.totalTopology S.base.J S.p
 
+attribute [local instance] totalAbelianLowerShriek_additive
+
 /-- `π'_!` is additive, being a left adjoint between additive categories. -/
-instance sourceAbelianLowerShriek_additive : S.sourceAbelianLowerShriek.Additive :=
+theorem sourceAbelianLowerShriek_additive : S.sourceAbelianLowerShriek.Additive :=
   Cohomology.DerivedLowerShriek.additive_abelianLowerShriek.{max w u₀ u₁ u₂ v₀ v₁ v₂,
     v₂, u₂, v₀, u₀} S.sourceTopology S.base.J S.p'
 
+attribute [local instance] sourceAbelianLowerShriek_additive
+
 /-- `g⁻¹` preserves finite colimits, being exact. -/
-instance abelianInverseImage_preservesFiniteColimits' :
+theorem abelianInverseImage_preservesFiniteColimits' :
     PreservesFiniteColimits S.abelianInverseImage :=
   Cohomology.DerivedLowerShriek.preservesFiniteColimits_abelianRestriction.{max w
     u₀ u₁ u₂ v₀ v₁ v₂, v₂, u₂, v₁, u₁} S.sourceTopology S.totalTopology S.u
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImage_preservesFiniteColimits'
+
 /-- `π⁻¹` is additive, being exact. -/
-instance totalAbelianInverseImage_additive : S.totalAbelianInverseImage.Additive :=
+theorem totalAbelianInverseImage_additive : S.totalAbelianInverseImage.Additive :=
   Cohomology.DerivedLowerShriek.additive_abelianRestriction.{max w u₀ u₁ u₂ v₀ v₁ v₂,
     v₁, u₁, v₀, u₀} S.totalTopology S.base.J S.p
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.totalAbelianInverseImage_additive
+
 /-- `π⁻¹` preserves finite colimits. -/
-instance totalAbelianInverseImage_preservesFiniteColimits :
+theorem totalAbelianInverseImage_preservesFiniteColimits :
     PreservesFiniteColimits S.totalAbelianInverseImage :=
   Cohomology.DerivedLowerShriek.preservesFiniteColimits_abelianRestriction.{max w
     u₀ u₁ u₂ v₀ v₁ v₂, v₁, u₁, v₀, u₀} S.totalTopology S.base.J S.p
 
-/-- `π⁻¹` preserves finite limits, being a right adjoint. -/
-instance totalAbelianInverseImage_preservesFiniteLimits :
-    PreservesFiniteLimits S.totalAbelianInverseImage := inferInstance
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.totalAbelianInverseImage_preservesFiniteColimits
 
 /-- `(π')⁻¹` is additive, being exact. -/
-instance sourceAbelianInverseImage_additive : S.sourceAbelianInverseImage.Additive :=
+theorem sourceAbelianInverseImage_additive : S.sourceAbelianInverseImage.Additive :=
   Cohomology.DerivedLowerShriek.additive_abelianRestriction.{max w u₀ u₁ u₂ v₀ v₁ v₂,
     v₂, u₂, v₀, u₀} S.sourceTopology S.base.J S.p'
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceAbelianInverseImage_additive
+
 /-- `(π')⁻¹` preserves finite colimits. -/
-instance sourceAbelianInverseImage_preservesFiniteColimits :
+theorem sourceAbelianInverseImage_preservesFiniteColimits :
     PreservesFiniteColimits S.sourceAbelianInverseImage :=
   Cohomology.DerivedLowerShriek.preservesFiniteColimits_abelianRestriction.{max w
     u₀ u₁ u₂ v₀ v₁ v₂, v₂, u₂, v₀, u₀} S.sourceTopology S.base.J S.p'
 
-/-- `(π')⁻¹` preserves finite limits, being a right adjoint. -/
-instance sourceAbelianInverseImage_preservesFiniteLimits :
-    PreservesFiniteLimits S.sourceAbelianInverseImage := inferInstance
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceAbelianInverseImage_preservesFiniteColimits
 
 /-! ### Restriction factors through the target fibred category -/
 

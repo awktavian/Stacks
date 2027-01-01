@@ -96,7 +96,7 @@ variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 /-- The singular locus of a family of curves: the set of points of the total space at which the
 structure morphism is not smooth. -/
 def CurveFamily.nonSmoothLocus (X : CurveFamily B hZ) :
-    Set (Space.points B integerBase hZ X.total.1) :=
+    Set (Space.points B integerBase hZ X.total.obj) :=
   {x | ¬ Space.IsSmoothAt B integerBase hZ X.toBase.hom x}
 
 /-- The singular locus of a family of curves is closed: the locus of smoothness of a morphism of
@@ -109,14 +109,14 @@ theorem CurveFamily.isClosed_nonSmoothLocus (X : CurveFamily B hZ) :
 /-- The singular locus of a family of curves with its reduced induced algebraic space structure,
 the closed subspace `Z ⊂ X` of Stacks 047X built on the closed set of non-smooth points. -/
 noncomputable def CurveFamily.singularSubspace (X : CurveFamily B hZ) :
-    Subfunctor X.total.1 :=
-  Space.reducedClosedSubspace B integerBase hZ X.total.1 X.total.property
+    Subfunctor X.total.obj :=
+  Space.reducedClosedSubspace B integerBase hZ X.total.obj X.total.property
     (CurveFamily.nonSmoothLocus B hZ X) (CurveFamily.isClosed_nonSmoothLocus B hZ X)
 
 /-- The reduced induced structure on the singular locus is a closed subspace. -/
 theorem CurveFamily.isClosedSubspace_singularSubspace (X : CurveFamily B hZ) :
     Space.IsClosedSubspace B integerBase hZ (CurveFamily.singularSubspace B hZ X) :=
-  Space.isClosedSubspace_reducedClosedSubspace B integerBase hZ X.total.1 X.total.property _ _
+  Space.isClosedSubspace_reducedClosedSubspace B integerBase hZ X.total.obj X.total.property _ _
 
 /-- The points of the reduced induced structure on the singular locus are the non-smooth
 points. -/
@@ -125,20 +125,20 @@ theorem CurveFamily.range_pointsMap_ι_singularSubspace (X : CurveFamily B hZ) :
         (CurveFamily.singularSubspace B hZ X).toFunctor
         (CurveFamily.singularSubspace B hZ X).ι) =
       CurveFamily.nonSmoothLocus B hZ X :=
-  Space.range_pointsMap_ι_reducedClosedSubspace B integerBase hZ X.total.1 X.total.property _ _
+  Space.range_pointsMap_ι_reducedClosedSubspace B integerBase hZ X.total.obj X.total.property _ _
 
 /-- The reduced induced structure on the singular locus is reduced. -/
 theorem CurveFamily.hasEtaleLocalProperty_isReduced_singularSubspace (X : CurveFamily B hZ) :
     Space.HasEtaleLocalProperty B integerBase hZ
       (CurveFamily.singularSubspace B hZ X).toFunctor (fun Y : Scheme.{u} => IsReduced Y) :=
-  Space.hasEtaleLocalProperty_isReduced_reducedClosedSubspace B integerBase hZ X.total.1
+  Space.hasEtaleLocalProperty_isReduced_reducedClosedSubspace B integerBase hZ X.total.obj
     X.total.property _ _
 
 /-- A closed subspace of the total space of a family of curves is proper over the base: it is a
 closed immersion into the total space, which is proper by Stacks 04XZ, followed by the structure
 morphism of the family, which is proper by definition (Stacks 04XY). -/
 theorem CurveFamily.isProper_of_isClosedSubspace (X : CurveFamily B hZ)
-    (Z : Subfunctor X.total.1) (hZc : Space.IsClosedSubspace B integerBase hZ Z) :
+    (Z : Subfunctor X.total.obj) (hZc : Space.IsClosedSubspace B integerBase hZ Z) :
     Space.IsProper B integerBase hZ (Z.ι ≫ X.toBase.hom) :=
   Space.isProper_comp B integerBase hZ hZc.1 X.total.property (schemeSpace X.base).property _ _
     (Space.isProper_of_isClosedImmersion B integerBase hZ hZc.1 X.total.property _ hZc.2)
@@ -158,14 +158,14 @@ space of a family of curves whose set of points is the singular locus, `Z → S`
 when the singular locus meets every fibre of `|X| → |S|` in a finite set. The right-hand side does
 not mention `Z`, so finiteness of `Z → S` does not depend on the closed subspace structure. -/
 theorem CurveFamily.isFinite_iff_forall_finite_nonSmoothLocus_fibre (X : CurveFamily B hZ)
-    (Z : Subfunctor X.total.1) (hZc : Space.IsClosedSubspace B integerBase hZ Z)
+    (Z : Subfunctor X.total.obj) (hZc : Space.IsClosedSubspace B integerBase hZ Z)
     (hZs : Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
       CurveFamily.nonSmoothLocus B hZ X) :
     Space.IsFinite B integerBase hZ (Z.ι ≫ X.toBase.hom) ↔
       ∀ y : Space.points B integerBase hZ (schemeSpace X.base).obj,
-        {x : Space.points B integerBase hZ X.total.1 |
+        {x : Space.points B integerBase hZ X.total.obj |
           x ∈ CurveFamily.nonSmoothLocus B hZ X ∧
-            Space.pointsMap B integerBase hZ X.total.1 X.toBase.hom x = y}.Finite := by
+            Space.pointsMap B integerBase hZ X.total.obj X.toBase.hom x = y}.Finite := by
   have h := Space.isFinite_comp_iff_forall_finite_fibre_of_isClosedSubspace B integerBase hZ
     X.total.property X.toBase.hom X.proper Z hZc
   rwa [hZs] at h
@@ -181,7 +181,7 @@ theorem CurveFamily.isFiniteNonSmoothLocus_iff_isFinite_singularSubspace (X : Cu
         ((CurveFamily.singularSubspace B hZ X).ι ≫ X.toBase.hom) := by
   constructor
   · rintro ⟨W, hWclosed, hWsupport, hWreduced, hWfinite⟩
-    obtain rfl := Space.eq_of_isAlgebraicSpaceStructure_isReduced B integerBase hZ X.total.1
+    obtain rfl := Space.eq_of_isAlgebraicSpaceStructure_isReduced B integerBase hZ X.total.obj
       X.total.property (CurveFamily.nonSmoothLocus B hZ X)
       (CurveFamily.isClosed_nonSmoothLocus B hZ X) W ⟨hWclosed, hWsupport⟩ hWreduced
     exact hWfinite
@@ -197,9 +197,9 @@ theorem CurveFamily.isFiniteNonSmoothLocus_iff_forall_finite_nonSmoothLocus_fibr
     (X : CurveFamily B hZ) :
     IsFiniteNonSmoothLocus B hZ X ↔
       ∀ y : Space.points B integerBase hZ (schemeSpace X.base).obj,
-        {x : Space.points B integerBase hZ X.total.1 |
+        {x : Space.points B integerBase hZ X.total.obj |
           x ∈ CurveFamily.nonSmoothLocus B hZ X ∧
-            Space.pointsMap B integerBase hZ X.total.1 X.toBase.hom x = y}.Finite :=
+            Space.pointsMap B integerBase hZ X.total.obj X.toBase.hom x = y}.Finite :=
   (CurveFamily.isFiniteNonSmoothLocus_iff_isFinite_singularSubspace B hZ X).trans
     (CurveFamily.isFinite_iff_forall_finite_nonSmoothLocus_fibre B hZ X _
       (CurveFamily.isClosedSubspace_singularSubspace B hZ X)
@@ -209,7 +209,7 @@ theorem CurveFamily.isFiniteNonSmoothLocus_iff_forall_finite_nonSmoothLocus_fibr
 singular locus is finite over the base: the condition reads the same for every closed subspace
 structure. -/
 theorem CurveFamily.isFiniteNonSmoothLocus_iff_isFinite_of_isClosedSubspace
-    (X : CurveFamily B hZ) (Z : Subfunctor X.total.1)
+    (X : CurveFamily B hZ) (Z : Subfunctor X.total.obj)
     (hZc : Space.IsClosedSubspace B integerBase hZ Z)
     (hZs : Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
       CurveFamily.nonSmoothLocus B hZ X) :
@@ -224,7 +224,7 @@ of `X → S` is finite over `S`. -/
 singular locus is finite over the base"]
 theorem CurveFamily.isFiniteNonSmoothLocus_iff_forall_isClosedSubspace (X : CurveFamily B hZ) :
     IsFiniteNonSmoothLocus B hZ X ↔
-      ∀ Z : Subfunctor X.total.1, Space.IsClosedSubspace B integerBase hZ Z →
+      ∀ Z : Subfunctor X.total.obj, Space.IsClosedSubspace B integerBase hZ Z →
         Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
           CurveFamily.nonSmoothLocus B hZ X →
         Space.IsFinite B integerBase hZ (Z.ι ≫ X.toBase.hom) :=
@@ -241,7 +241,7 @@ theorem CurveFamily.isFiniteNonSmoothLocus_iff_forall_isClosedSubspace (X : Curv
 singular locus is finite over the base"]
 theorem CurveFamily.isFiniteNonSmoothLocus_iff_exists_isClosedSubspace (X : CurveFamily B hZ) :
     IsFiniteNonSmoothLocus B hZ X ↔
-      ∃ Z : Subfunctor X.total.1, Space.IsClosedSubspace B integerBase hZ Z ∧
+      ∃ Z : Subfunctor X.total.obj, Space.IsClosedSubspace B integerBase hZ Z ∧
         Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
           CurveFamily.nonSmoothLocus B hZ X ∧
         Space.IsFinite B integerBase hZ (Z.ι ≫ X.toBase.hom) :=
@@ -259,15 +259,15 @@ finite: those points `s` of `|S|` such that the singular locus meets the fibre o
 set. -/
 def CurveFamily.finiteSingularBaseLocus (X : CurveFamily B hZ) :
     Set (Space.points B integerBase hZ (schemeSpace X.base).obj) :=
-  {y | {x : Space.points B integerBase hZ X.total.1 |
+  {y | {x : Space.points B integerBase hZ X.total.obj |
     x ∈ CurveFamily.nonSmoothLocus B hZ X ∧
-      Space.pointsMap B integerBase hZ X.total.1 X.toBase.hom x = y}.Finite}
+      Space.pointsMap B integerBase hZ X.total.obj X.toBase.hom x = y}.Finite}
 
 /-- Membership of the locus in the base, read on any closed subspace structure `Z` on the singular
 locus: the singular locus is finite over `s` exactly when `Z → S` is quasi-finite at every point of
 `|Z|` over `s` (Stacks 0ACZ). -/
 theorem CurveFamily.mem_finiteSingularBaseLocus_iff (X : CurveFamily B hZ)
-    (Z : Subfunctor X.total.1) (hZc : Space.IsClosedSubspace B integerBase hZ Z)
+    (Z : Subfunctor X.total.obj) (hZc : Space.IsClosedSubspace B integerBase hZ Z)
     (hZs : Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
       CurveFamily.nonSmoothLocus B hZ X)
     (y : Space.points B integerBase hZ (schemeSpace X.base).obj) :
@@ -275,9 +275,9 @@ theorem CurveFamily.mem_finiteSingularBaseLocus_iff (X : CurveFamily B hZ)
       ∀ z : Space.points B integerBase hZ Z.toFunctor,
         Space.pointsMap B integerBase hZ Z.toFunctor (Z.ι ≫ X.toBase.hom) z = y →
           Space.IsQuasiFiniteAt B integerBase hZ (Z.ι ≫ X.toBase.hom) z := by
-  show {x : Space.points B integerBase hZ X.total.1 |
+  change {x : Space.points B integerBase hZ X.total.obj |
     x ∈ CurveFamily.nonSmoothLocus B hZ X ∧
-      Space.pointsMap B integerBase hZ X.total.1 X.toBase.hom x = y}.Finite ↔ _
+      Space.pointsMap B integerBase hZ X.total.obj X.toBase.hom x = y}.Finite ↔ _
   rw [← hZs, Space.finite_fibre_range_iff_of_isClosedSubspace B integerBase hZ Z hZc]
   exact Space.finite_fibre_iff_forall_isQuasiFiniteAt_of_isProper B integerBase hZ hZc.1 _
     (CurveFamily.isProper_of_isClosedSubspace B hZ X Z hZc) y
@@ -299,7 +299,7 @@ theorem CurveFamily.isOpen_finiteSingularBaseLocus (X : CurveFamily B hZ) :
     rw [Set.mem_compl_iff, CurveFamily.mem_finiteSingularBaseLocus_iff B hZ X Z
       (CurveFamily.isClosedSubspace_singularSubspace B hZ X)
       (CurveFamily.range_pointsMap_ι_singularSubspace B hZ X)]
-    simp only [Set.mem_image, Set.mem_compl_iff, Set.mem_setOf_eq, not_forall]
+    simp only [Set.mem_image, Set.mem_compl_iff, Set.mem_ofPred_eq, not_forall]
     exact ⟨fun ⟨z, hz, hq⟩ => ⟨z, hq, hz⟩, fun ⟨z, hq, hz⟩ => ⟨z, hz, hq⟩⟩
   rw [← isClosed_compl_iff, hcompl]
   exact Space.isClosed_of_universallyClosed B integerBase hZ (schemeSpace X.base).property _
@@ -311,7 +311,7 @@ family it maps to: smoothness at a point is compatible with the cartesian square
 families (the flat case of Stacks 02V4 at a point). -/
 theorem CurveFamily.nonSmoothLocus_eq_preimage {F G : CurveFamily B hZ} (a : F ⟶ G) :
     CurveFamily.nonSmoothLocus B hZ F =
-      Space.pointsMap B integerBase hZ F.total.1 a.totalMap.hom ⁻¹'
+      Space.pointsMap B integerBase hZ F.total.obj a.totalMap.hom ⁻¹'
         CurveFamily.nonSmoothLocus B hZ G := by
   ext x
   exact not_congr (CurveFamily.isSmoothAt_iff_hom B hZ a x)

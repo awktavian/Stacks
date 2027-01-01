@@ -60,29 +60,29 @@ variable {X : AlgebraicSpaces B S hS} {T : BigFppfOver B S hS}
 /-- The étale chart `T ×_X V` of `h_T` cut out by an étale chart `V` of `X` along a scheme
 point `t : h_T ⟶ X`: the chosen represented pullback of the structure morphism of `V` along `t`,
 with its projection to `T`, which is étale. -/
-def representedChartPullback (t : yoneda.obj T ⟶ X.1) (V : SmallEtale B S hS X.1) :
+def representedChartPullback (t : yoneda.obj T ⟶ X.obj) (V : SmallEtale B S hS X.obj) :
     SmallEtale B S hS (yoneda.obj T) :=
-  ⟨CostructuredArrow.mk (yoneda.map (V.2.rep.snd t)), by
+  ⟨CostructuredArrow.mk (yoneda.map (V.property.rep.snd t)), by
     have : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).IsStableUnderBaseChange :=
       inverseImage_isStableUnderBaseChange B S hS inferInstance
-    exact MorphismProperty.relative_map (V.2.property_snd t)⟩
+    exact MorphismProperty.relative_map (V.property.property_snd t)⟩
 
 /-- The diagram of étale charts `T ×_X V ⟶ V` over a scheme point `t`. -/
 def representedChartPullbackDiagram (t : representedAlgebraicSpace B S hS T ⟶ X)
-    (V : SmallEtale B S hS X.1) :
-    ChartDiagram B S hS (yoneda.obj T) X.1 t.hom where
+    (V : SmallEtale B S hS X.obj) :
+    ChartDiagram B S hS (yoneda.obj T) X.obj t.hom where
   U := representedChartPullback B S hS t.hom V
   V := V
-  g := V.2.rep.fst' t.hom
-  comm := (V.2.rep.isPullback' t.hom).w.symm
+  g := V.property.rep.fst' t.hom
+  comm := (V.property.rep.isPullback' t.hom).w.symm
 
 /-- The chart section along a diagram of charts depends only on its two charts and its morphism
 of charts. -/
 theorem modulePullbackChartSection_congr_g {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (g' : (SmallEtale.toOver B S hS X.1).obj d.U ⟶ (SmallEtale.toOver B S hS Y.1).obj d.V)
-    (hg' : g' = d.g) (hc : d.U.1.hom ≫ f.hom = yoneda.map g' ≫ d.V.1.hom)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (g' : (SmallEtale.toOver B S hS X.obj).obj d.U ⟶ (SmallEtale.toOver B S hS Y.obj).obj d.V)
+    (hg' : g' = d.g) (hc : d.U.obj.hom ≫ f.hom = yoneda.map g' ≫ d.V.obj.hom)
     (s : M.val.obj (op d.V)) :
     modulePullbackChartSection B S hS f M ⟨d.U, d.V, g', hc⟩ s =
       modulePullbackChartSection B S hS f M d s := by
@@ -95,30 +95,30 @@ variable {T' : BigFppfOver B S hS}
 inverse images carries the iterated pullback of a global section to its pullback along the
 composite. -/
 theorem modulePullbackCompIso_globalSectionsPullbackMap_chartDiagram (h : T' ⟶ T)
-    (t : representedAlgebraicSpace B S hS T ⟶ X) (N : Modules.{u, u} B S hS X.1 X.2)
+    (t : representedAlgebraicSpace B S hS T ⟶ X) (N : Modules.{u, u} B S hS X.obj X.property)
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj N)
-    (e : ChartDiagram B S hS (yoneda.obj T') X.1 (representedMap B S hS h ≫ t).hom) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj N)
+    (e : ChartDiagram B S hS (yoneda.obj T') X.obj (representedMap B S hS h ≫ t).hom) :
     ((modulePullbackCompIso B S hS (representedMap B S hS h) t).hom.app N).val.app (op e.U)
         (((globalSectionsPullbackMap B S hS (representedMap B S hS h)
           ((modulePullback B S hS t).obj N)).hom
-            ((globalSectionsPullbackMap B S hS t N).hom σ)).1 (op e.U)) =
-      ((globalSectionsPullbackMap B S hS (representedMap B S hS h ≫ t) N).hom σ).1 (op e.U) := by
+            ((globalSectionsPullbackMap B S hS t N).hom σ)).val (op e.U)) =
+      ((globalSectionsPullbackMap B S hS (representedMap B S hS h ≫ t) N).hom σ).val (op e.U) := by
   let V := e.V
   let pre : e.U.obj.left ⟶ T' := Yoneda.fullyFaithful.preimage e.U.obj.hom
   have hpre : yoneda.map pre = e.U.obj.hom := Yoneda.fullyFaithful.map_preimage _
   have hi : yoneda.map e.g ≫ V.obj.hom = yoneda.map (pre ≫ h) ≫ t.hom := by
     rw [Functor.map_comp, Category.assoc, hpre]
     exact e.comm.symm
-  let ℓ := V.2.rep.lift' e.g (pre ≫ h) hi
-  have hℓ₁ : ℓ ≫ V.2.rep.fst' t.hom = e.g := V.2.rep.lift'_fst _ _ hi
-  have hℓ₂ : ℓ ≫ V.2.rep.snd t.hom = pre ≫ h := V.2.rep.lift'_snd _ _ hi
-  have ha : e.U.1.hom ≫ (representedMap B S hS h).hom =
-      yoneda.map ℓ ≫ (representedChartPullback B S hS t.hom V).1.hom := by
-    show e.U.obj.hom ≫ yoneda.map h = yoneda.map ℓ ≫ yoneda.map (V.2.rep.snd t.hom)
+  let ℓ := V.property.rep.lift' e.g (pre ≫ h) hi
+  have hℓ₁ : ℓ ≫ V.property.rep.fst' t.hom = e.g := V.property.rep.lift'_fst _ _ hi
+  have hℓ₂ : ℓ ≫ V.property.rep.snd t.hom = pre ≫ h := V.property.rep.lift'_snd _ _ hi
+  have ha : e.U.obj.hom ≫ (representedMap B S hS h).hom =
+      yoneda.map ℓ ≫ (representedChartPullback B S hS t.hom V).obj.hom := by
+    change e.U.obj.hom ≫ yoneda.map h = yoneda.map ℓ ≫ yoneda.map (V.property.rep.snd t.hom)
     rw [← Functor.map_comp, hℓ₂, Functor.map_comp, hpre]
-  have hk : e.U.1.hom ≫ (representedMap B S hS h ≫ t).hom =
-      yoneda.map (ℓ ≫ V.2.rep.fst' t.hom) ≫ V.1.hom := by
+  have hk : e.U.obj.hom ≫ (representedMap B S hS h ≫ t).hom =
+      yoneda.map (ℓ ≫ V.property.rep.fst' t.hom) ≫ V.obj.hom := by
     rw [hℓ₁]
     exact e.comm
   have h1 := globalSectionsPullbackMap_val_chartDiagram B S hS (representedMap B S hS h)
@@ -129,8 +129,8 @@ theorem modulePullbackCompIso_globalSectionsPullbackMap_chartDiagram (h : T' ⟶
       t N σ (representedChartPullbackDiagram B S hS t V))))).trans ?_
   refine (modulePullbackCompIso_hom_chartSection (representedMap B S hS h) t N
     (U := e.U) (V := representedChartPullback B S hS t.hom V) (W := V) ℓ
-    (V.2.rep.fst' t.hom) ha (representedChartPullbackDiagram B S hS t V).comm hk
-    (σ.1 (op V))).trans ?_
+    (V.property.rep.fst' t.hom) ha (representedChartPullbackDiagram B S hS t V).comm hk
+    (σ.val (op V))).trans ?_
   refine Eq.trans ?_
     (globalSectionsPullbackMap_val_chartDiagram B S hS (representedMap B S hS h ≫ t) N σ e).symm
   exact modulePullbackChartSection_congr_g B S hS (representedMap B S hS h ≫ t) N e _ hℓ₁ hk _
@@ -138,15 +138,15 @@ theorem modulePullbackCompIso_globalSectionsPullbackMap_chartDiagram (h : T' ⟶
 /-- The comparison of iterated inverse images carries the iterated pullback of a global section
 to its pullback along the composite, on every étale chart of `h_{T'}`. -/
 theorem modulePullbackCompIso_globalSectionsPullbackMap_represented (h : T' ⟶ T)
-    (t : representedAlgebraicSpace B S hS T ⟶ X) (N : Modules.{u, u} B S hS X.1 X.2)
+    (t : representedAlgebraicSpace B S hS T ⟶ X) (N : Modules.{u, u} B S hS X.obj X.property)
     (σ : (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj N)
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj N)
     (U : SmallEtale B S hS (yoneda.obj T')) :
     ((modulePullbackCompIso B S hS (representedMap B S hS h) t).hom.app N).val.app (op U)
         (((globalSectionsPullbackMap B S hS (representedMap B S hS h)
           ((modulePullback B S hS t).obj N)).hom
-            ((globalSectionsPullbackMap B S hS t N).hom σ)).1 (op U)) =
-      ((globalSectionsPullbackMap B S hS (representedMap B S hS h ≫ t) N).hom σ).1 (op U) := by
+            ((globalSectionsPullbackMap B S hS t N).hom σ)).val (op U)) =
+      ((globalSectionsPullbackMap B S hS (representedMap B S hS h ≫ t) N).hom σ).val (op U) := by
   obtain ⟨I, W, a, d, hdU, -, -, hcov⟩ :=
     exists_affine_chartDiagram_ofArrows B S hS (representedMap B S hS h ≫ t) U
   let a' : ∀ i, (d i).U ⟶ U := fun i => eqToHom (hdU i) ≫ a i
@@ -164,10 +164,10 @@ theorem modulePullbackCompIso_globalSectionsPullbackMap_represented (h : T' ⟶ 
     (Stacks.SheafOfModules.isSeparated_presheaf
       ((modulePullback B S hS (representedMap B S hS h ≫ t)).obj N) _ hcov')).ext ?_
   rintro Y f ⟨i⟩
-  refine (PresheafOfModules.naturality_apply κ.val (a' i).op (s₁.1 (op U))).symm.trans ?_
+  refine (PresheafOfModules.naturality_apply κ.val (a' i).op (s₁.val (op U))).symm.trans ?_
   refine Eq.trans ?_ ((modulePullbackCompIso_globalSectionsPullbackMap_chartDiagram B S hS h t N σ
-    (d i)).trans (s₂.2 (a' i).op).symm)
-  exact congrArg (κ.val.app (op (d i).U)) (s₁.2 (a' i).op)
+    (d i)).trans (s₂.property (a' i).op).symm)
+  exact congrArg (κ.val.app (op (d i).U)) (s₁.property (a' i).op)
 
 end AlgebraicGeometry.Space
 

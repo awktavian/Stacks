@@ -62,7 +62,7 @@ because degreewise pullback does not invert quasi-isomorphisms and the functor e
 left derived functor.  Restriction of scalars does invert them, in both directions, so the
 localization lifts it directly and no such argument is needed.
 
-**Universes.**  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`, as in
+**Universes.**  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`, as in
 `StacksPullbackFactorization`, and the derived categories are at the standard choice
 `CategoryTheory.HasDerivedCategory.standard`, as in the derived pullback statements of
 this directory.
@@ -92,7 +92,7 @@ attribute [local instance] HasDerivedCategory.standard
 attribute [local instance]
   AlgebraicGeometry.SheafOfModules.isRightAdjoint_sheafPushforwardContinuous_commRingCat
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]

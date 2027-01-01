@@ -95,7 +95,9 @@ ring `A` the stalk of `Spec A` at the closed point is `A` (Mathlib's
 `Module.Flat.trans` (the comparison makes `𝒪_{Spec A, f x}` a free `A`-module of rank one) and
 essential finiteness by `Algebra.EssFiniteType.comp`; no new transfer principle is proved. The
 module and algebra structures are supplied in `letI` binders rather than as instances, for the
-reason recorded in `StacksFrontier/AlgebraicGeometry/Scheme/Points/ModuleStalkSpecialization.lean`: a global instance would put an `A`-module
+reason recorded in
+`StacksFrontier/AlgebraicGeometry/Scheme/Points/ModuleStalkSpecialization.lean`: a global
+instance would put an `A`-module
 structure on the stalk of every module at every point of every scheme over every local ring.
 
 ## References
@@ -261,8 +263,9 @@ theorem stalkIdeal_le_comap_maximalIdeal {X : Scheme.{u}} (I : X.IdealSheafData)
   obtain ⟨z, rfl⟩ := (I.range_subschemeι ▸ hy : y ∈ Set.range I.subschemeι)
   refine iSup_le fun U ↦ Ideal.map_le_iff_le_comap.2 fun a ha ↦ ?_
   rw [Ideal.mem_comap, Ideal.mem_comap,
-    Stacks.ModuleStalkSpecialization.ringGerm_stalkSpecializes_apply U.2 h a]
-  exact stalkIdeal_le_maximalIdeal I z (I.germ_mem_stalkIdeal U.1 (h.mem_open U.1.1.2 U.2) ha)
+    Stacks.ModuleStalkSpecialization.ringGerm_stalkSpecializes_apply U.property h a]
+  exact stalkIdeal_le_maximalIdeal I z (I.germ_mem_stalkIdeal U.val
+      (h.mem_open U.val.val.is_open' U.property) ha)
 
 /-- **The radical hypothesis at the canonical prime of a generic point of `V(I)`.** For `y` in the
 support of `I` generalizing the image `x` of `z`, the prime of `𝒪_{X,x}` obtained by contracting
@@ -298,7 +301,7 @@ theorem apply_fiberι_comp {X S Y : Scheme.{u}} (f : X ⟶ S) (ι : Y ⟶ X) (s 
 /-- A point lies in the support of the vanishing ideal of the closure of its own singleton. -/
 theorem mem_support_vanishingIdeal_closure {X : Scheme.{u}} (y : X) :
     y ∈ (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({y} : Set X))).support := by
-  show y ∈ ((Scheme.IdealSheafData.vanishingIdeal
+  change y ∈ ((Scheme.IdealSheafData.vanishingIdeal
     (Closeds.closure ({y} : Set X))).support : Set X)
   rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
   exact subset_closure rfl

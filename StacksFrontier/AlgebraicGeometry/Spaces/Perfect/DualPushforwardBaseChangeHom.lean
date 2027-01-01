@@ -51,6 +51,13 @@ The isomorphism is the composite of
   isomorphism above is.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -58,10 +65,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -95,10 +98,10 @@ def homAddEquivOfIsoTarget {C : Type*} [Category C] [Preadditive C] (A : C) {N N
 def derivedPullbackPushforwardDualTensorIso (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) P)
+    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) P)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     (smallEtaleDerivedModulePullback B S hS g).obj
         ((smallEtaleDerivedModulePushforward B S hS f).obj
           (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
@@ -124,7 +127,7 @@ abbrev qcohDerivedSheafOfModules (Z : AlgebraicSpaces B S hS) :
 groups (`AlgebraicGeometry.Space.smallEtaleHomAddEquivUnitTensorDual`). -/
 def smallEtaleHomUnitTensorDualNatIso (Z : AlgebraicSpaces B S hS)
     (A : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
-    (hA : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.1 Z.2) A) :
+    (hA : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.obj Z.property) A) :
     homAddCommGrpFunctor A ≅
       (smallEtaleDerivedTensor B S hS Z).obj (smallEtaleDerivedDual B S hS Z A) ⋙
         homAddCommGrpFunctor (structureDerived Z) :=
@@ -149,11 +152,11 @@ complex of quasi-coherent modules flat over `Y` with `K = Rf_*(P^∨ ⊗^L 𝒢^
 def dualPushforwardBaseChangeHomNatIso (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) P)
+    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) P)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
           (DerivedCategory.Q.obj G)))) :
@@ -172,10 +175,10 @@ def dualPushforwardBaseChangeHomNatIso (sq : IsPullback g' f' f g)
   let G' := ((modulePullback B S hS g').mapHomologicalComplex (ComplexShape.up ℤ)).obj G
   let A := (smallEtaleDerivedModulePullback B S hS g').obj (smallEtaleDerivedDual B S hS X P)
   let W := ((smallEtaleDerivedTensor B S hS X').obj A).obj (DerivedCategory.Q.obj G')
-  have hgK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.1 Y'.2)
+  have hgK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.obj Y'.property)
       ((smallEtaleDerivedModulePullback B S hS g).obj K) :=
     isPerfect_smallEtaleDerivedModulePullback g K hK
-  have hgP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.1 X'.2)
+  have hgP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.obj X'.property)
       ((smallEtaleDerivedModulePullback B S hS g').obj P) :=
     isPerfect_smallEtaleDerivedModulePullback g' P hP
   have hf'qc : IsQuasiCompact B S hS f'.hom :=
@@ -191,7 +194,7 @@ def dualPushforwardBaseChangeHomNatIso (sq : IsPullback g' f' f g)
         isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS g' (G.X n) (hq n))
   haveI : ∀ N, IsIso ((Functor.whiskerLeft (qcohDerivedSheafOfModules Y').ι
       (unitHomProjectionFormula B S hS f' W)).app N) := fun N =>
-    isIso_unitHomProjectionFormula_app B S hS f' hf'qc hf'qs W hW N.1 N.2
+    isIso_unitHomProjectionFormula_app B S hS f' hf'qc hf'qs W hW N.obj N.property
   haveI := NatIso.isIso_of_isIso_app (Functor.whiskerLeft (qcohDerivedSheafOfModules Y').ι
       (unitHomProjectionFormula B S hS f' W))
   Functor.isoWhiskerLeft _ (homAddCommGrpFunctorIsoOfIso
@@ -227,11 +230,11 @@ def dualPushforwardBaseChangeHomNatIso (sq : IsPullback g' f' f g)
 def dualPushforwardBaseChangeHomAddEquiv (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) P)
+    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) P)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
           (DerivedCategory.Q.obj G))))
@@ -254,11 +257,11 @@ def dualPushforwardBaseChangeHomAddEquiv (sq : IsPullback g' f' f g)
 theorem dualPushforwardBaseChangeHomNatIso_naturality (sq : IsPullback g' f' f g)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) P)
+    (hP : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) P)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((smallEtaleDerivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj (smallEtaleDerivedDual B S hS X P)).obj
           (DerivedCategory.Q.obj G))))

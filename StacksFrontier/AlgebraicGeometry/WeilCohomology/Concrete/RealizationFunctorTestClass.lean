@@ -206,7 +206,7 @@ theorem blockAct_pull_fst_mul_pull_snd (hA : W.PerfectPairing) (hK : W.KunnethTr
         W.pull (fst X Y) x * W.pull (snd X Y) y *
           (W.pull (fst X Y) (a : W.H X) * W.pull (snd X Y) (b : W.H Y)) by
       rw [mul_assoc (W.pull (fst X Y) x * W.pull (snd X Y) y)],
-      pull_fst_mul_pull_snd_mul X Y x hy a.2, map_zsmul,
+      pull_fst_mul_pull_snd_mul X Y x hy a.property, map_zsmul,
       traceProj_pull_fst_mul_pull_snd hK hX hY]
     simp only [smul_mul_assoc, map_zsmul, map_smul, smul_eq_mul]
   exact congrArg Subtype.val h.symm

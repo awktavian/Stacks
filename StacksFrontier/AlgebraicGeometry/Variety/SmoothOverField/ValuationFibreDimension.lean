@@ -201,21 +201,21 @@ private theorem genericFiber_irreducible {X Y : Scheme.{u}} [IrreducibleSpace X]
 global functions. -/
 private theorem primeIdealOf_genericPoint_eq_bot {R : Type u} [CommRing R] [IsDomain R] :
     let U : (Spec (.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-    U.2.primeIdealOf ⟨genericPoint (Spec (.of R)), Set.mem_univ _⟩ =
+    U.property.primeIdealOf ⟨genericPoint (Spec (.of R)), Set.mem_univ _⟩ =
       (⊥ : Ideal Γ(Spec (.of R), ⊤)) := by
   classical
   dsimp only
   let A := Γ(Spec (.of R), ⊤)
   let U : (Spec (.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  let h := U.2.fromSpec
-  have : IsOpenImmersion h := U.2.isOpenImmersion_fromSpec
+  let h := U.property.fromSpec
+  have : IsOpenImmersion h := U.property.isOpenImmersion_fromSpec
   have hsurj : Function.Surjective h := fun x => by
-    rw [← Set.mem_range, U.2.range_fromSpec]
+    rw [← Set.mem_range, U.property.range_fromSpec]
     exact Set.mem_univ x
   have hg := surjective_maps_genericPoint h hsurj h.continuous
-  have hq : U.2.primeIdealOf ⟨genericPoint (Spec (.of R)), Set.mem_univ _⟩ =
+  have hq : U.property.primeIdealOf ⟨genericPoint (Spec (.of R)), Set.mem_univ _⟩ =
       genericPoint (PrimeSpectrum A) :=
-    h.isOpenEmbedding.injective ((U.2.fromSpec_primeIdealOf _).trans hg.symm)
+    h.isOpenEmbedding.injective ((U.property.fromSpec_primeIdealOf _).trans hg.symm)
   rw [hq]
   exact congrArg PrimeSpectrum.asIdeal (genericPoint_eq_bot_of_affine A)
 
@@ -224,9 +224,9 @@ global functions. -/
 private theorem primeIdealOf_closedPoint_isMaximal {R : Type u} [CommRing R]
     (p : PrimeSpectrum R) (hp : p.asIdeal.IsMaximal) :
     let U : (Spec (.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-    (U.2.primeIdealOf ⟨p, Set.mem_univ _⟩).asIdeal.IsMaximal := by
+    (U.property.primeIdealOf ⟨p, Set.mem_univ _⟩).asIdeal.IsMaximal := by
   let U : (Spec (.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  exact U.2.primeIdealOf_isMaximal_of_isClosed _
+  exact U.property.primeIdealOf_isMaximal_of_isClosed _
     ((PrimeSpectrum.isClosed_singleton_iff_isMaximal p).mpr hp)
 
 /-- On a suitable affine chart around a point of the special fibre, the local dimension of that
@@ -236,40 +236,40 @@ private theorem specialFiber_localDimension_eq_affine_genericRingDim
     {X : Scheme.{u}} [IrreducibleSpace X] [IsReduced X]
     (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] [Surjective f]
     (x : X) (hx : f x = ⟨IsLocalRing.maximalIdeal R, inferInstance⟩) :
-    ∃ (V : X.affineOpens), x ∈ V.1 ∧
-      (letI : Algebra (Γ(Spec (.of R), ⊤)) (Γ(X, V.1)) :=
-        (f.appLE ⊤ V.1 (by simp)).hom.toAlgebra
+    ∃ (V : X.affineOpens), x ∈ V.val ∧
+      (letI : Algebra (Γ(Spec (.of R), ⊤)) (Γ(X, V.val)) :=
+        (f.appLE ⊤ V.val (by simp)).hom.toAlgebra
        topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
-        ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.1))) := by
+        ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.val))) := by
   obtain ⟨_, ⟨Vopen, hVopen, rfl⟩, hxV, _⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   let V : X.affineOpens := ⟨Vopen, hVopen⟩
-  have : Nonempty (V.1 : Set X) := ⟨⟨x, hxV⟩⟩
-  have : IrreducibleSpace V.1 := V.1.isOpen.isOpenEmbedding_subtypeVal.irreducibleSpace
-  have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
-  have : IsReduced (Spec (.of Γ(X, V.1))) := isReduced_of_isOpenImmersion V.2.fromSpec
-  have : IrreducibleSpace (Spec (.of Γ(X, V.1))) :=
-    V.2.isoSpec.hom.homeomorph.irreducibleSpace_iff.mp inferInstance
-  have : IsIntegral (Spec (.of Γ(X, V.1))) := isIntegral_of_irreducibleSpace_of_isReduced _
-  have : IsDomain Γ(X, V.1) := (affine_isIntegral_iff (.of Γ(X, V.1))).mp inferInstance
+  have : Nonempty (V.val : Set X) := ⟨⟨x, hxV⟩⟩
+  have : IrreducibleSpace V.val := V.val.isOpen.isOpenEmbedding_subtypeVal.irreducibleSpace
+  have : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
+  have : IsReduced (Spec (.of Γ(X, V.val))) := isReduced_of_isOpenImmersion V.property.fromSpec
+  have : IrreducibleSpace (Spec (.of Γ(X, V.val))) :=
+    V.property.isoSpec.hom.homeomorph.irreducibleSpace_iff.mp inferInstance
+  have : IsIntegral (Spec (.of Γ(X, V.val))) := isIntegral_of_irreducibleSpace_of_isReduced _
+  have : IsDomain Γ(X, V.val) := (affine_isIntegral_iff (.of Γ(X, V.val))).mp inferInstance
   let U : (Spec (.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  have hVU : V.1 ≤ f ⁻¹ᵁ (⊤ : (Spec (.of R)).Opens) := by simp
-  let g := f.appLE (⊤ : (Spec (.of R)).Opens) V.1 hVU
+  have hVU : V.val ≤ f ⁻¹ᵁ (⊤ : (Spec (.of R)).Opens) := by simp
+  let g := f.appLE (⊤ : (Spec (.of R)).Opens) V.val hVU
   let A := Γ(Spec (.of R), ⊤)
-  let S := Γ(X, V.1)
+  let S := Γ(X, V.val)
   let : Algebra A S := g.hom.toAlgebra
-  have : Algebra.FiniteType A S := f.finiteType_appLE (isAffineOpen_top _) V.2 hVU
+  have : Algebra.FiniteType A S := f.finiteType_appLE (isAffineOpen_top _) V.property hVU
   let e : A ≃+* R := (Scheme.ΓSpecIso (.of R)).commRingCatIsoToRingEquiv
   have : IsDomain A := e.toMulEquiv.isDomain R
   have : ValuationRing A := e.symm.surjective.valuationRing e.symm.toRingHom
   have : IsLocalRing A := (ValuationRing.iff_local_bezout_domain.mp inferInstance).1
   have hg : f (genericPoint X) = genericPoint (Spec (.of R)) :=
     surjective_maps_genericPoint f f.surjective f.continuous
-  have hηV : genericPoint X ∈ V.1 := genericPoint_mem_of_mem V.1 hxV
-  let qη : PrimeSpectrum S := V.2.primeIdealOf ⟨genericPoint X, hηV⟩
+  have hηV : genericPoint X ∈ V.val := genericPoint_mem_of_mem V.val hxV
+  let qη : PrimeSpectrum S := V.property.primeIdealOf ⟨genericPoint X, hηV⟩
   have hqη : qη.asIdeal.comap (algebraMap A S) = ⊥ := by
     have hcomap := IsAffineOpen.comap_primeIdealOf_appLE (⊤ : (Spec (.of R)).Opens)
-      (isAffineOpen_top _) V.1 V.2 hVU hηV
+      (isAffineOpen_top _) V.val V.property hVU hηV
     rw [hg] at hcomap
     exact congrArg PrimeSpectrum.asIdeal hcomap |>.trans (by
       simpa [A, U] using (primeIdealOf_genericPoint_eq_bot (R := R)))
@@ -282,35 +282,35 @@ private theorem specialFiber_localDimension_eq_affine_genericRingDim
       exact qη.asIdeal.zero_mem
     rwa [hqη] at hmem
   have : FaithfulSMul A S := (faithfulSMul_iff_algebraMap_injective A S).mpr hinj
-  have hq : (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal.comap (algebraMap A S) =
+  have hq : (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal.comap (algebraMap A S) =
       IsLocalRing.maximalIdeal A := by
     have hcomap := IsAffineOpen.comap_primeIdealOf_appLE (⊤ : (Spec (.of R)).Opens)
-      (isAffineOpen_top _) V.1 V.2 hVU hxV
+      (isAffineOpen_top _) V.val V.property hVU hxV
     let Utop : (Spec (.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-    have hmax : (Utop.2.primeIdealOf ⟨f x, Set.mem_univ _⟩).asIdeal.IsMaximal := by
+    have hmax : (Utop.property.primeIdealOf ⟨f x, Set.mem_univ _⟩).asIdeal.IsMaximal := by
       simpa [hx, Utop] using
         (primeIdealOf_closedPoint_isMaximal
           (⟨IsLocalRing.maximalIdeal R, inferInstance⟩ : PrimeSpectrum R)
           (show (IsLocalRing.maximalIdeal R).IsMaximal from inferInstance))
-    have hmaxA : (Utop.2.primeIdealOf ⟨f x, Set.mem_univ _⟩).asIdeal =
+    have hmaxA : (Utop.property.primeIdealOf ⟨f x, Set.mem_univ _⟩).asIdeal =
         IsLocalRing.maximalIdeal A := by
       simpa [Utop, A] using IsLocalRing.eq_maximalIdeal hmax
     exact (congrArg PrimeSpectrum.asIdeal hcomap).trans hmaxA
   let p : PrimeSpectrum A := ⟨IsLocalRing.maximalIdeal A, inferInstance⟩
-  have hcomap : PrimeSpectrum.comap (algebraMap A S) (V.2.primeIdealOf ⟨x, hxV⟩) = p :=
+  have hcomap : PrimeSpectrum.comap (algebraMap A S) (V.property.primeIdealOf ⟨x, hxV⟩) = p :=
     PrimeSpectrum.ext hq
   let z : ↥(PrimeSpectrum.comap (algebraMap A S) ⁻¹' {p}) :=
-    ⟨V.2.primeIdealOf ⟨x, hxV⟩, hcomap⟩
+    ⟨V.property.primeIdealOf ⟨x, hxV⟩, hcomap⟩
   let x' := PrimeSpectrum.preimageHomeomorphFiber A S p z
   refine ⟨V, hxV, ?_⟩
   calc
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
-        Algebra.relativeDimensionAt A (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal := by
+        Algebra.relativeDimensionAt A (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal := by
       simpa [A, U] using
         fiberDimensionAt_eq_relativeDimensionAt_chart f U V (by simp [U]) x hxV
     _ = localKrullDim (PrimeSpectrum ((IsLocalRing.maximalIdeal A).Fiber S)) x' :=
-      relativeDimensionAt_eq_localKrullDim_preimage (A := Γ(Spec (.of R), ⊤)) (B := Γ(X, V.1)) p z
-    _ = ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.1)) := by
+      relativeDimensionAt_eq_localKrullDim_preimage (A := Γ(Spec (.of R), ⊤)) (B := Γ(X, V.val)) p z
+    _ = ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.val)) := by
       simpa [A, S] using localKrullDim_fiber_maximalIdeal_eq_ringKrullDim_fiber_bot x'
 
 /-- The reduced case of the pointwise statement: for a reduced irreducible source, the local
@@ -324,8 +324,8 @@ private theorem specialFiber_localDimension_eq_genericFiber_dimension_reduced
       topologicalKrullDim (f.fiber (genericPoint (Spec (.of R)))) := by
   obtain ⟨V, hxV, hlocal⟩ := specialFiber_localDimension_eq_affine_genericRingDim f x hx
   let y := genericPoint (Spec (.of R))
-  let j := V.2.fromSpec
-  have : IsOpenImmersion j := V.2.isOpenImmersion_fromSpec
+  let j := V.property.fromSpec
+  have : IsOpenImmersion j := V.property.isOpenImmersion_fromSpec
   let g := j ≫ f
   let m : g.fiber y ⟶ f.fiber y := Limits.pullback.map g
     ((Spec (.of R)).fromSpecResidueField y) f
@@ -336,9 +336,9 @@ private theorem specialFiber_localDimension_eq_genericFiber_dimension_reduced
       ((Spec (.of R)).fromSpecResidueField y) j (𝟙 _) (𝟙 _) (by simp [g]) (by simp)
   have hg : f (genericPoint X) = y :=
     surjective_maps_genericPoint f f.surjective f.continuous
-  have hηV : genericPoint X ∈ V.1 := genericPoint_mem_of_mem V.1 hxV
-  let qη : PrimeSpectrum Γ(X, V.1) := V.2.primeIdealOf ⟨genericPoint X, hηV⟩
-  have hjqη : j qη = genericPoint X := V.2.fromSpec_primeIdealOf ⟨genericPoint X, hηV⟩
+  have hηV : genericPoint X ∈ V.val := genericPoint_mem_of_mem V.val hxV
+  let qη : PrimeSpectrum Γ(X, V.val) := V.property.primeIdealOf ⟨genericPoint X, hηV⟩
+  have hjqη : j qη = genericPoint X := V.property.fromSpec_primeIdealOf ⟨genericPoint X, hηV⟩
   have hqy : g qη = y := by
     change f (j qη) = y
     rw [hjqη, hg]
@@ -361,43 +361,44 @@ private theorem specialFiber_localDimension_eq_genericFiber_dimension_reduced
       _ = topologicalKrullDim (Set.range m) :=
         IsHomeomorph.topologicalKrullDim_eq _ e.isHomeomorph
   let U : (Spec (.of R)).affineOpens := ⟨⊤, isAffineOpen_top _⟩
-  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  have hVU : V.1 ≤ f ⁻¹ᵁ U.1 := by simp [U]
-  let : Algebra Γ(Spec (.of R), ⊤) Γ(X, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-  let α := Spec.map (f.appLE U.1 V.1 hVU)
-  have hcomp : α ≫ U.2.fromSpec = g := IsAffineOpen.SpecMap_appLE_fromSpec f U.2 V.2 hVU
-  let p : PrimeSpectrum Γ(Spec (.of R), U.1) := U.2.primeIdealOf ⟨y, Set.mem_univ _⟩
-  have hp : U.2.fromSpec p = y := U.2.fromSpec_primeIdealOf ⟨y, Set.mem_univ _⟩
+  have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  have hVU : V.val ≤ f ⁻¹ᵁ U.val := by simp [U]
+  let : Algebra Γ(Spec (.of R), ⊤) Γ(X, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+  let α := Spec.map (f.appLE U.val V.val hVU)
+  have hcomp : α ≫ U.property.fromSpec = g :=
+    IsAffineOpen.SpecMap_appLE_fromSpec f U.property V.property hVU
+  let p : PrimeSpectrum Γ(Spec (.of R), U.val) := U.property.primeIdealOf ⟨y, Set.mem_univ _⟩
+  have hp : U.property.fromSpec p = y := U.property.fromSpec_primeIdealOf ⟨y, Set.mem_univ _⟩
   have hp0 : p.asIdeal = ⊥ := by
     dsimp [p, U, y]
     exact primeIdealOf_genericPoint_eq_bot (R := R)
   have hαq : α qη = p := by
-    apply U.2.fromSpec.isOpenEmbedding.injective
-    change (α ≫ U.2.fromSpec) qη = U.2.fromSpec p
+    apply U.property.fromSpec.isOpenEmbedding.injective
+    change (α ≫ U.property.fromSpec) qη = U.property.fromSpec p
     rw [hcomp, hqy, hp]
-  have hcompq : (α ≫ U.2.fromSpec) qη = y := by rw [hcomp, hqy]
-  have hdimComp : topologicalKrullDim ((α ≫ U.2.fromSpec).fiber y) =
+  have hcompq : (α ≫ U.property.fromSpec) qη = y := by rw [hcomp, hqy]
+  have hdimComp : topologicalKrullDim ((α ≫ U.property.fromSpec).fiber y) =
       topologicalKrullDim (α.fiber p) := by
     calc
-      _ = topologicalKrullDim ((α ≫ U.2.fromSpec).fiber
-          ((α ≫ U.2.fromSpec) qη)) := by rw [hcompq]
+      _ = topologicalKrullDim ((α ≫ U.property.fromSpec).fiber
+          ((α ≫ U.property.fromSpec) qη)) := by rw [hcompq]
       _ = topologicalKrullDim (α.fiber (α qη)) :=
         IsHomeomorph.topologicalKrullDim_eq _
-          (fiberHomeomorph_comp_injective α U.2.fromSpec
-            U.2.fromSpec.isOpenEmbedding.injective qη).isHomeomorph
+          (fiberHomeomorph_comp_injective α U.property.fromSpec
+            U.property.fromSpec.isOpenEmbedding.injective qη).isHomeomorph
       _ = topologicalKrullDim (α.fiber p) := by rw [hαq]
   have hdimChart : topologicalKrullDim (g.fiber y) =
-      ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.1)) := by
+      ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.val)) := by
     calc
       topologicalKrullDim (g.fiber y) =
-          topologicalKrullDim ((α ≫ U.2.fromSpec).fiber y) := by rw [← hcomp]
+          topologicalKrullDim ((α ≫ U.property.fromSpec).fiber y) := by rw [← hcomp]
       _ = topologicalKrullDim (α.fiber p) := hdimComp
-      _ = ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.1)) := by
+      _ = ringKrullDim ((⊥ : Ideal Γ(Spec (.of R), ⊤)).Fiber Γ(X, V.val)) := by
         have hspec := topologicalKrullDim_specMap_fiber_eq_ringKrullDim
-          (A := Γ(Spec (.of R), U.1)) (B := Γ(X, V.1)) p
+          (A := Γ(Spec (.of R), U.val)) (B := Γ(X, V.val)) p
         have hα : α = Spec.map (CommRingCat.ofHom
-            (algebraMap Γ(Spec (.of R), U.1) Γ(X, V.1))) := rfl
-        have hpb : p = (⟨⊥, inferInstance⟩ : PrimeSpectrum Γ(Spec (.of R), U.1)) :=
+            (algebraMap Γ(Spec (.of R), U.val) Γ(X, V.val))) := rfl
+        have hpb : p = (⟨⊥, inferInstance⟩ : PrimeSpectrum Γ(Spec (.of R), U.val)) :=
           PrimeSpectrum.ext hp0
         rw [hα, hspec, hpb]
   exact hlocal.trans (hdimChart.symm.trans (hchartOpen.trans hglobal.symm))

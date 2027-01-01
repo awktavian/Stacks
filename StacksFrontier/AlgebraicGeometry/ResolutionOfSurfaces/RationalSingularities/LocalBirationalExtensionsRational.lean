@@ -86,14 +86,16 @@ theorem ofIdealTop_ne_bot {A : Type u} [CommRing A] {J : Ideal A} (hJ : J ≠ �
 defining a rational singularity, and let `A ⟶ B` be a local extension of normal local domains
 with the same fraction field `K`, essentially of finite type, with `dim B = 2`. Then `B` defines
 a rational singularity. -/
-@[stacks 0BG0]
+@[stacks 0BG0 "a local extension A ⊂ B of domains with the same fraction field, essentially of \
+finite type, A a 2-dimensional local normal Nagata domain defining a rational singularity, \
+B normal of dimension 2: B defines a rational singularity"]
 theorem definesRationalSingularity_of_essFiniteType (A B : Type u) [CommRing A] [IsLocalRing A]
     [IsNormalDomain A] [CommRing B] [IsLocalRing B] [IsNormalDomain B] [Algebra A B]
     [IsLocalHom (algebraMap A B)] (K : Type u) [Field K] [Algebra A K] [Algebra B K]
     [IsScalarTower A B K] [IsFractionRing A K] [IsFractionRing B K] (hN : IsNagataRing A)
     (hA : ringKrullDim A = 2) (hB : ringKrullDim B = 2) (hft : Algebra.EssFiniteType A B)
     (hrat : DefinesRationalSingularity A) : DefinesRationalSingularity B := by
-  have : IsNoetherianRing A := hN.1
+  have : IsNoetherianRing A := hN.isNoetherianRing
   obtain ⟨J, t, ht, ht0, hint, P, hP, ⟨eB⟩⟩ :=
     Stacks.Blowup.exists_affineBlowup_localization_of_essFiniteType A B K hN hft
   have hJ : J ≠ ⊥ := fun h => ht0 (by rw [h] at ht; exact (Submodule.mem_bot A).mp ht)
@@ -136,8 +138,8 @@ theorem definesRationalSingularity_of_essFiniteType (A B : Type u) [CommRing A] 
   have hx₀W : j p₀ ∈ W := ⟨p₀, rfl⟩
   obtain ⟨x', hx'⟩ : ∃ x' : (ν ⁻¹ᵁ W).toScheme, (ν ∣_ W) x' = ⟨j p₀, hx₀W⟩ :=
     (ν ∣_ W).surjective _
-  let x : X := x'.1
-  have hxW : x ∈ ν ⁻¹ᵁ W := x'.2
+  let x : X := x'.val
+  have hxW : x ∈ ν ⁻¹ᵁ W := x'.property
   have hx : ν x = j p₀ := by
     have h := congrArg Subtype.val hx'
     rwa [morphismRestrict_base_coe] at h

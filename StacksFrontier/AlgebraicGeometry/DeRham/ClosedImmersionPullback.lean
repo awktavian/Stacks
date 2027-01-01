@@ -79,7 +79,7 @@ instance isIso_deRhamPushforwardToDerived : IsIso (deRhamPushforwardToDerived f 
   have := Stacks.ClosedImmersion.preservesHomology_abelianPushforward f.base
     f.isClosedEmbedding
   have := (abelianPushforward.{u, u} f.base).isIso_rightDerivedFunctorPlusUnit_of_preservesHomology
-  have hu : IsIso ((abelianPushforward.{u, u} f.base).rightDerivedFunctorPlusUnit.app
+  have hu : IsIso ((abelianPushforward.{u, u} f.base).rightDerivedFunctorPlusUnith.app
       ((HomotopyCategory.Plus.quotient (AbelianSheaf X'.toRingedSpace.carrier)).obj
         (SheafOfModules.deRhamAbelianComplexPlus (deRhamAlgebras p')
           (SheafOfModules.deRhamDifferential (deRhamAlgebras p'))))) :=
@@ -101,7 +101,7 @@ theorem deRhamCohomologyPullback_apply_eq_zero_iff (hcomm : f ≫ p = p' ≫ g) 
         ((sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
           (DerivedCategory.Plus.Q.map (deRhamAbelianPushforwardMapPlus f p p' g hcomm)))).hom b =
         0 := by
-  set e := (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} i).map
+  let e := (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u} i).map
     ((sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
         (deRhamPushforwardToDerived f p') ≫
       (derivedSectionsPushforwardIso f).inv.app
@@ -116,11 +116,11 @@ theorem deRhamCohomologyPullback_apply_eq_zero_iff (hcomm : f ≫ p = p' ≫ g) 
         ((sectionsFunctor X.toRingedSpace.carrier ⊤).rightDerivedFunctorPlus.map
           (DerivedCategory.Plus.Q.map (deRhamAbelianPushforwardMapPlus f p p' g hcomm))) ≫ e := by
     simp only [e, deRhamCohomologyPullback, deRhamDerivedSectionsPullback, Functor.map_comp]
-  rw [hfac, ConcreteCategory.comp_apply]
-  refine ⟨fun h => ?_, fun h => by rw [h, map_zero]⟩
+  simp only [hfac, ConcreteCategory.comp_apply]
+  refine ⟨fun h => ?_, fun h => by simp only [h, map_zero]⟩
   have h' := congrArg (inv e).hom h
-  rwa [map_zero, ← ConcreteCategory.comp_apply, IsIso.hom_inv_id,
-    ConcreteCategory.id_apply] at h'
+  simpa only [map_zero, ← ConcreteCategory.comp_apply, Category.assoc, IsIso.hom_inv_id,
+    Category.comp_id] using h'
 
 end AlgebraicGeometry.Scheme.Hom
 

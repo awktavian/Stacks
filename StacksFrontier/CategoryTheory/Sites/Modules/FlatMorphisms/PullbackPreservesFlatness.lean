@@ -73,7 +73,7 @@ assertions read at the other pullback of this development, not a third assertion
 source.  Stacks 0G6R likewise is registered on its statement with a bare attribute, and the
 placement of these two tags is not decided here.
 
-*Universes.*  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`.  The narrowing is
+*Universes.*  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`.  The narrowing is
 inherited: it is forced four independent ways on this chain, recorded in the implementation
 notes of
 `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/ChangeOfRingsReduction.lean`, and
@@ -147,7 +147,7 @@ end Stacks.SheafOfModules.FlatRingTransport
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -225,7 +225,7 @@ theorem pullbackPreservesIsFlatUniv :
   intro X Y _ _ _ _ _ _ f
   exact pullbackPreservesIsFlat f
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

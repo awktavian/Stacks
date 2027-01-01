@@ -50,7 +50,7 @@ universe u m
 namespace AlgebraicGeometry.Space.RelativeProjSituation.InvertibleTwistingRestriction
 
 variable {s : RelativeProjSituation.{u, m}}
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.1}
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.obj}
   (R : s.InvertibleTwistingRestriction f)
   {W : BigFppfOver s.site s.base s.containsBase} (w : yoneda.obj W ⟶ X) (hw : R.locusOpen W w = ⊤)
 
@@ -80,7 +80,7 @@ abbrev chartMorphism :
 /-- **The value of `r_{ℒ,ψ}` at a scheme point `w` of `U(ψ)` is the `W`-point of `Proj_Y(𝒜)`
 attached to `r_w`** through `W ×_Y Proj_Y(𝒜) = Proj_W((f ∘ w)^*𝒜)` (Stacks 084B). -/
 theorem pointEquivProjOver_point :
-    (s.relativeProjPoints.pointEquivProjOver W (w ≫ f) (𝟙 W) (R.point w hw)).1 =
+    (s.relativeProjPoints.pointEquivProjOver W (w ≫ f) (𝟙 W) (R.point w hw)).val =
       R.chartMorphism w hw :=
   s.relativeProjPoints.pointEquivProjOver_invertiblePoint _ _ _
 

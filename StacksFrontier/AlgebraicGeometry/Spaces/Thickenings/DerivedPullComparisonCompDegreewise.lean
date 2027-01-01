@@ -33,6 +33,12 @@ runs into elaboration timeouts.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedToposHom_comp_pullbackModules_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -112,7 +118,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 by the transport `AlgebraicGeometry.Space.pullbackModulesCompTransport`, on the homotopy category
 at the quotient of a complex, is the quotient of the same composite applied degreewise. -/
 theorem smallEtalePullbackMapHomotopyCompIso_trans_hom_app_quotient (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) :
+    (N : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) :
     (pullbackMapHomotopyCompIso (smallEtaleRingedToposHom B S hS f)
           (smallEtaleRingedToposHom B S hS g) ≪≫
         Stacks.Homology.mapHomotopyCategoryIso (pullbackModulesCompTransport B S hS f g)
@@ -131,7 +137,7 @@ three factors of `Space.smallEtaleDerivedPullbackData_compIso_inv_app_Q_comp_der
 are the localization of the inverse of the compositor of Stacks 03D6 followed by the transport
 `AlgebraicGeometry.Space.pullbackModulesCompTransport`, applied degreewise. -/
 theorem quotientCompModulePullbackIso_conj_compIso (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) :
+    (N : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) :
     (quotientCompModulePullbackIso B S hS f).inv.app
           ((((modulePullbackDataTopos B S hS).pull g).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj N) ≫
@@ -142,7 +148,7 @@ theorem quotientCompModulePullbackIso_conj_compIso (f : X ⟶ Y) (g : Y ⟶ Z)
             (ComplexShape.up ℤ)).hom.app
               ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj N)) ≫
         (quotientCompModulePullbackIso B S hS (f ≫ g)).hom.app N =
-      (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+      (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
         ((NatTrans.mapHomologicalComplex
         ((RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS f)
           (smallEtaleRingedToposHom B S hS g)).symm ≪≫ pullbackModulesCompTransport B S hS f g).hom
@@ -158,7 +164,7 @@ along `g` pushed along `f`, the comparison along `f`, and the localization of th
 compositor of Stacks 03D6 followed by `AlgebraicGeometry.Space.pullbackModulesCompTransport`,
 applied degreewise. -/
 theorem smallEtaleDerivedPullbackData_compIso_inv_app_Q_comp_derivedPullComparison_degreewise
-    (f : X ⟶ Y) (g : Y ⟶ Z) (N : CochainComplex (Modules.{u, u} B S hS Z.1 Z.2) ℤ) :
+    (f : X ⟶ Y) (g : Y ⟶ Z) (N : CochainComplex (Modules.{u, u} B S hS Z.obj Z.property) ℤ) :
     ((smallEtaleDerivedPullbackData B S hS).compIso f g).inv.app (DerivedCategory.Q.obj N) ≫
         (derivedPullComparison B S hS (f ≫ g)).app N =
       (derivedPull B S hS (hasDerivedModulePullbacks B S hS) f).map
@@ -166,7 +172,7 @@ theorem smallEtaleDerivedPullbackData_compIso_inv_app_Q_comp_derivedPullComparis
         (derivedPullComparison B S hS f).app
           ((((modulePullbackDataTopos B S hS).pull g).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj N) ≫
-        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
           ((NatTrans.mapHomologicalComplex
           ((RingedToposHom.pullbackModulesCompIso (smallEtaleRingedToposHom B S hS f)
           (smallEtaleRingedToposHom B S hS g)).symm ≪≫ pullbackModulesCompTransport B S hS f g).hom

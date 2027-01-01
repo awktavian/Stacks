@@ -167,19 +167,20 @@ public theorem perfect_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
       rw [← hWcover]
       exact le_iSup (fun i => (W i : Y.Opens)) i
     let K := Σ i : I, {U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ (W i)}
-    let U : K → X.affineOpens := fun k => k.2.1
+    let U : K → X.affineOpens := fun k => k.2.val
     have hUcover : ⨆ k : K, (U k : X.Opens) = (f ≫ g) ⁻¹ᵁ (V j) := by
-      refine le_antisymm (iSup_le fun k => k.2.2.trans (f.preimage_mono (hW k.1))) fun x hx => ?_
+      refine le_antisymm (iSup_le fun k =>
+          k.2.property.trans (f.preimage_mono (hW k.1))) fun x hx => ?_
       have hxW : f.base x ∈ ⨆ i, (W i : Y.Opens) := by
         rw [hWcover]
         simpa using hx
       obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.mp hxW
       obtain ⟨_, ⟨A, hA, rfl⟩, hxA, hAU⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open
-          (show x ∈ f ⁻¹ᵁ (W i : Y.Opens) from hxi) (f ⁻¹ᵁ (W i : Y.Opens)).2
+          (show x ∈ f ⁻¹ᵁ (W i : Y.Opens) from hxi) (f ⁻¹ᵁ (W i : Y.Opens)).is_open'
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨i, ⟨⟨A, hA⟩, hAU⟩⟩, hxA⟩
-    refine ⟨K, fun k => (U k : X.Opens), hUcover, fun k => (U k).2, fun k => ?_⟩
-    have hX : (U k : X.Opens) ≤ f ⁻¹ᵁ (W k.1 : Y.Opens) := k.2.2
+    refine ⟨K, fun k => (U k : X.Opens), hUcover, fun k => (U k).property, fun k => ?_⟩
+    have hX : (U k : X.Opens) ≤ f ⁻¹ᵁ (W k.1 : Y.Opens) := k.2.property
     let : Algebra Γ(Z, V j) Γ(Y, W k.1) := (g.appLE (V j) (W k.1) (hW k.1)).hom.toAlgebra
     let : Algebra Γ(Y, W k.1) Γ(X, U k) := (f.appLE (W k.1) (U k) hX).hom.toAlgebra
     let : Algebra Γ(Z, V j) Γ(X, U k) :=
@@ -197,7 +198,7 @@ public theorem perfect_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
     intro q Dcert
     rw [hAlg]
     exact perfectRingMap_comp (hWperfect k.1) (Perfect.perfect_appLE (f := f)
-      (U k : X.Opens) (U k).2 (W k.1 : Y.Opens) (hWaffine k.1) hX) Dcert
+      (U k : X.Opens) (U k).property (W k.1 : Y.Opens) (hWaffine k.1) hX) Dcert
   exact { perfect_appLE := (exists_affine_openCover_perfect_iff_forall (f ≫ g)).mp hcover }
 
 /-- **Stacks 0689** as a morphism-property statement: perfectness of morphisms of schemes is

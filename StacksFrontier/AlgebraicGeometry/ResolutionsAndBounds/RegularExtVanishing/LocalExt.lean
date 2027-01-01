@@ -227,7 +227,7 @@ theorem extVanishesNear_of_hasProjectiveDimensionLT {X : Scheme.{u}} [IsAffine X
       (((Scheme.Modules.restrictFunctor (liftToOpens V ι hι)).map_isZero hV).of_iso
         (restrictLiftIso V ι hι F)) _ _
   | 1, F, hF, x, h => by
-    have : _root_.SheafOfModules.IsFiniteType F := hF.isFiniteType
+    have : _root_.SheafOfModules.IsFiniteType.{u, u, u} F := hF.isFiniteType
     have hproj : Projective ((Stacks.ModuleSkyscraper.modulesStalkFunctor X x).obj F) :=
       projective_iff_hasProjectiveDimensionLT_one.mpr h
     have : Module.Projective (X.presheaf.stalk x)
@@ -247,7 +247,7 @@ theorem extVanishesNear_of_hasProjectiveDimensionLT {X : Scheme.{u}} [IsAffine X
           restrictFreeIso (liftToOpens V ι hι) (ULift.{u} (Fin r))) (Iso.refl _) k ?_
     exact subsingleton_zExt_free _ _ k (by omega)
   | m + 2, F, hF, x, h => by
-    have : _root_.SheafOfModules.IsFiniteType F := hF.isFiniteType
+    have : _root_.SheafOfModules.IsFiniteType.{u, u, u} F := hF.isFiniteType
     have hqc : F.IsQuasicoherent :=
       (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F).1
     obtain ⟨σ, hσ⟩ := Stacks.AmpleEventualGeneration.isFinGen_of_isAffine F hqc this
@@ -307,7 +307,7 @@ theorem exists_nbhd_subsingleton_zExt {X : Scheme.{u}} (hX : IsRegular X) (F : X
   have : IsAffine W.toScheme := hW
   have hWU : W ≤ U := fun w hw => by
     obtain ⟨v, -, rfl⟩ := hWV hw
-    exact v.2
+    exact v.property
   have hWU' : Set.range W.ι.base ⊆ U := by
     rw [Scheme.Opens.range_ι]
     exact hWU
@@ -316,7 +316,7 @@ theorem exists_nbhd_subsingleton_zExt {X : Scheme.{u}} (hX : IsRegular X) (F : X
     rw [← Scheme.Hom.comp_apply, liftToOpens_ι]
   have hι : Set.range ι.base ⊆ V' := by
     rintro _ ⟨w, rfl⟩
-    obtain ⟨v, hv, hv'⟩ := hWV (show W.ι.base w ∈ W from w.2)
+    obtain ⟨v, hv, hv'⟩ := hWV (show W.ι.base w ∈ W from w.property)
     rw [← hιU] at hv'
     rwa [← U.ι.isOpenEmbedding.injective hv']
   exact subsingleton_zExt_of_iso (restrictLiftIso U W.ι hWU' F) (restrictLiftIso U W.ι hWU' G) k

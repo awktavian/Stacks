@@ -153,19 +153,19 @@ theorem exists_schemeMorphism (ρ : exampleRing k →+* Stacks.CoordinatePlane.p
     refine ⟨⟨((Stacks.CoordinatePlane.puncturedPlane R).ι ≫
       Spec.map (CommRingCat.ofHom ρ)) q, ?_⟩, rfl⟩
     change ¬ (puncturingIdeal k : Set (exampleRing k)) ⊆
-      (PrimeSpectrum.comap ρ q.1).asIdeal
+      (PrimeSpectrum.comap ρ q.val).asIdeal
     intro hp
-    have hqmem : q.1 ∈
+    have hqmem : q.val ∈
         (Spec (CommRingCat.of (Stacks.CoordinatePlane.planeRing R))).basicOpen
             (Stacks.CoordinatePlane.planeCoord R 0) ⊔
           (Spec (CommRingCat.of (Stacks.CoordinatePlane.planeRing R))).basicOpen
-            (Stacks.CoordinatePlane.planeCoord R 1) := q.2
+            (Stacks.CoordinatePlane.planeCoord R 1) := q.property
     rw [TopologicalSpace.Opens.mem_sup, basicOpen_planeCoord, basicOpen_planeCoord] at hqmem
     have key : ∀ (i : Fin 2) (c : exampleRing k), c ∈ puncturingIdeal k →
-        ρ c = MvPolynomial.X i → q.1 ∈ PrimeSpectrum.basicOpen (MvPolynomial.X i) → False :=
+        ρ c = MvPolynomial.X i → q.val ∈ PrimeSpectrum.basicOpen (MvPolynomial.X i) → False :=
       fun i c hc hρc hq => (PrimeSpectrum.mem_basicOpen _ _).mp hq (by
         have hh := hp hc
-        change ρ c ∈ q.1.asIdeal at hh
+        change ρ c ∈ q.val.asIdeal at hh
         rwa [hρc] at hh)
     rcases hqmem with hq | hq
     · exact key 0 (coordX k) (Ideal.subset_span (by simp)) hx hq
@@ -203,14 +203,14 @@ exactly what its universal property
 (`Stacks.Algebraization.idealPowerMultiple_le_iff`) asks for; the conclusion then follows
 because a section of the subsheaf over any open is, sectionwise, in the kernel. -/
 theorem ι_comp_eq_zero_of_affine (f : F ⟶ G)
-    (h : ∀ (U : X.affineOpens) (r : Γ(X, U.1)), r ∈ I.ideal U ^ n →
-      ∀ m : Γ(F, U.1), f.app U.1 (r • m) = 0) :
+    (h : ∀ (U : X.affineOpens) (r : Γ(X, U.val)), r ∈ I.ideal U ^ n →
+      ∀ m : Γ(F, U.val), f.app U.val (r • m) = 0) :
     ((idealPowerMultiple I n F).ι :
         ((idealPowerMultiple I n F).toSheafOfModules : X.Modules) ⟶ F) ≫ f =
       (0 : ((idealPowerMultiple I n F).toSheafOfModules : X.Modules) ⟶ _) := by
   have hker := (idealPowerMultiple_le_iff I n F (kernelSubmodule f)).mpr fun U =>
     Submodule.smul_le.mpr fun r hr m _ =>
-      (kernelSubmodule_toSubmodule_obj f (op U.1)).ge (LinearMap.mem_ker.mpr (h U r hr m))
+      (kernelSubmodule_toSubmodule_obj f (op U.val)).ge (LinearMap.mem_ker.mpr (h U r hr m))
   refine Scheme.Modules.hom_ext _ _ fun V => ?_
   ext x
   exact (kernelSubmodule_toSubmodule_obj f (op V)).le
@@ -284,9 +284,9 @@ global sections the factorization is an additive map `H`, semilinear over `f`, a
 This is the step that replaces the source's omitted computation of `H⁰(U, ℱₙ)`: no description
 of those sections is needed, only one map out of them. -/
 theorem exists_quotientDescent {Y : Scheme.{u}} (n : ℕ) (f : Y ⟶ puncturedSpectrum k)
-    (hf : ∀ (U : (puncturedSpectrum k).affineOpens) (r : Γ(puncturedSpectrum k, U.1)),
+    (hf : ∀ (U : (puncturedSpectrum k).affineOpens) (r : Γ(puncturedSpectrum k, U.val)),
       r ∈ (idealSheafNearVanishing (exampleRing k) (adicIdeal k)
-        (puncturingIdeal k)).ideal U ^ n → f.app U.1 r = 0) :
+        (puncturingIdeal k)).ideal U ^ n → f.app U.val r = 0) :
     ∃ H : ToType Γ((adicQuotientSystem (idealSheafNearVanishing (exampleRing k) (adicIdeal k)
           (puncturingIdeal k)) (formalModule k)).obj (op n),
         (⊤ : (puncturedSpectrum k).Opens)) →+ ToType Γ(Y, (⊤ : Y.Opens)),
@@ -298,7 +298,7 @@ theorem exists_quotientDescent {Y : Scheme.{u}} (n : ℕ) (f : Y ⟶ puncturedSp
     (idealSheafNearVanishing (exampleRing k) (adicIdeal k) (puncturingIdeal k)) n
     (pushforwardStructure k f)
     (ι_comp_eq_zero_of_affine _ n _ (fun U r hr m =>
-      app_pushforwardStructure_smul_eq_zero k f U.1 r (hf U r hr) m)) ⊤
+      app_pushforwardStructure_smul_eq_zero k f U.val r (hf U r hr) m)) ⊤
   refine ⟨(pushforwardUnitTopAddEquiv f).toAddMonoidHom.comp H, fun a w => ?_, fun a => ?_⟩
   · exact (congrArg (pushforwardUnitTopAddEquiv f) (hsmul a w)).trans rfl
   · exact (congrArg (pushforwardUnitTopAddEquiv f) (hproj a)).trans
@@ -486,20 +486,20 @@ theorem app_eq_zero_of_mem_idealSheaf {R : Type u} [CommRing R]
     (f : (Stacks.CoordinatePlane.puncturedPlane R).toScheme ⟶ puncturedSpectrum k)
     (hfapp : ∀ w, f.app (⊤ : (puncturedSpectrum k).Opens) (structureMap k w) =
       (Stacks.CoordinatePlane.sectionsPuncturedPlane R).hom (ρ w))
-    (U : (puncturedSpectrum k).affineOpens) (r : Γ(puncturedSpectrum k, U.1))
+    (U : (puncturedSpectrum k).affineOpens) (r : Γ(puncturedSpectrum k, U.val))
     (hr : r ∈ (idealSheafNearVanishing (exampleRing k) (adicIdeal k)
       (puncturingIdeal k)).ideal U ^ n) :
-    f.app U.1 r = 0 := by
+    f.app U.val r = 0 := by
   rw [idealSheafNearVanishing_ideal_eq_map_structureMapAt, ← Ideal.map_pow] at hr
   have hzero : ∀ w ∈ adicIdeal k ^ n, ρ w = 0 := fun w hw =>
     Ideal.mem_bot.mp (hbot ▸ Ideal.mem_map_of_mem ρ hw)
-  have hker : Ideal.map (structureMapAt k U.1) (adicIdeal k ^ n) ≤
-      RingHom.ker (f.app U.1).hom := by
+  have hker : Ideal.map (structureMapAt k U.val) (adicIdeal k ^ n) ≤
+      RingHom.ker (f.app U.val).hom := by
     rw [Ideal.map_le_iff_le_comap]
     intro w hw
     refine RingHom.mem_ker.mpr ?_
     have hnat := ConcreteCategory.congr_hom
-      (f.naturality (homOfLE (le_top : U.1 ≤ ⊤)).op) (structureMap k w)
+      (f.naturality (homOfLE (le_top : U.val ≤ ⊤)).op) (structureMap k w)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, hfapp w, hzero w hw,
       map_zero] at hnat
     exact hnat.trans (map_zero _)

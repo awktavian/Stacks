@@ -126,7 +126,7 @@ private theorem coproduct_arrows_mem_bigFppfOverTopology (B : BigFppfSite.{u}) (
   let Y : ι → Scheme.{u} := fun i ↦ H.obj (V i)
   let cS : Cofan Y := Cofan.mk (H.obj c.pt) fun i ↦ H.map (c.inj i)
   have hcS : IsColimit cS :=
-    (Cofan.isColimitMapCoconeEquiv H V c).1 (isColimitOfPreserves H hc)
+    (Cofan.isColimitMapCoconeEquiv H V c).toFun (isColimitOfPreserves H hc)
   let e : H.obj c.pt ≅ ∐ Y :=
     IsColimit.coconePointUniqueUpToIso hcS (coproductIsCoproduct Y)
   have hopen : ∀ i, IsOpenImmersion (cS.inj i) := by
@@ -143,7 +143,7 @@ private theorem coproduct_arrows_mem_bigFppfOverTopology (B : BigFppfSite.{u}) (
   let E' : PreZeroHypercover.{u + 1} c.pt :=
     PreZeroHypercover.mk (ULift.{u + 1, u} ι) (fun i ↦ V i.down) fun i ↦ c.inj i.down
   have hE : IsFppfCovering (⟨F.obj c.pt, E'.map F⟩ : Covering.{u + 1, u, u + 1} B.Schemes) := by
-    show ((E'.map F).presieve₀).map B.inclusion ∈ Scheme.fppfPrecoverage (H.obj c.pt)
+    change ((E'.map F).presieve₀).map B.inclusion ∈ Scheme.fppfPrecoverage (H.obj c.pt)
     have hpres : ((E'.map F).presieve₀).map B.inclusion =
         (PreZeroHypercover.mk ι Y cS.inj).presieve₀ := by
       simp only [PreZeroHypercover.presieve₀_map, PreZeroHypercover.presieve₀,

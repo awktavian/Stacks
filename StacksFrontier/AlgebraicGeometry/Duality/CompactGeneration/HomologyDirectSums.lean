@@ -5,46 +5,21 @@ public import StacksFrontier.AlgebraicGeometry.Duality.QuasiCoherentAdjoint.Homo
 /-!
 # Cohomology preserves direct sums
 
-Let `A` be an abelian category in which the direct sum functor
-`colim : (Discrete J ⥤ A) ⥤ A` preserves homology — Grothendieck's axiom AB4 for the index type
-`J`, which a Grothendieck abelian category satisfies for every `J` in its own universe. Then the
-homology functor of short complexes, the cohomology functors of cochain complexes and the
-cohomology functors of the derived category all *preserve* `J`-indexed direct sums: not merely
-`Hⁿ(⨁ⱼ Kⱼ) ≅ ⨁ⱼ Hⁿ(Kⱼ)`, but the canonical comparison assembled from the injections is an
-isomorphism.
+Let `A` be a Grothendieck abelian category, so that direct sums indexed by any `J` in its own
+universe are exact (Grothendieck's axiom AB4). Then the cohomology functors of the derived category
+*preserve* `J`-indexed direct sums: not merely `Hⁿ(⨁ⱼ Kⱼ) ≅ ⨁ⱼ Hⁿ(Kⱼ)`, but the canonical
+comparison assembled from the injections is an isomorphism. For cochain complexes this is
+`Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor`, and for short complexes it is
+Mathlib's instance `ShortComplex.instPreservesColimitsOfShapeHomologyFunctor`.
 
 ## Main results
 
-* `Stacks.Duality.preservesColimitsOfShape_shortComplexHomologyFunctor` — the homology functor of
-  short complexes preserves `J`-indexed direct sums.
-* `Stacks.Duality.preservesColimitsOfShape_homologicalComplexHomologyFunctor` — the same for the
-  cohomology functors of cochain complexes.
-* `Stacks.Duality.preservesColimitsOfShape_derivedHomologyFunctor` — the same for the cohomology
-  functors of the derived category of a Grothendieck abelian category.
+* `Stacks.Duality.preservesColimitsOfShape_derivedHomologyFunctor` — the cohomology functors of
+  the derived category of a Grothendieck abelian category preserve `J`-indexed direct sums.
 * `Stacks.Duality.isLE_sigmaObj` and `Stacks.Duality.isGE_sigmaObj` — a direct sum of objects of
   `D(A)` lying in degrees `≤ n`, respectively in degrees `≥ n`, again lies in those degrees.
 
 ## Implementation notes
-
-`Stacks.Duality.homologyCoprodShortComplexIso` already produces the isomorphism
-`Hⁿ(⨁ⱼ Kⱼ) ≅ ⨁ⱼ Hⁿ(Kⱼ)`. What is added here is that the comparison assembled from the injections
-is the isomorphism, which is what upgrades the isomorphism to a `PreservesColimitsOfShape`
-instance, and that is the shape in which the compactness hypothesis of Brown representability is
-stated.
-
-The argument is run first for a diagram of short complexes of the special form
-`(ShortComplex.functorEquivalence _ _).functor.obj T`, coming from a short complex `T` of
-`Discrete J`-diagrams. For such a diagram the evaluation of `T` at `j` *is* the `j`-th object of
-the diagram and the direct sum of the diagram *is* `T.map colim`, so the only input needed is
-`CategoryTheory.ShortComplex.homologyMap_mapNatTrans` for the natural transformation
-`Stacks.Duality.evaluationToColim` from evaluation at `j` to the direct-sum functor, whose
-component at a diagram is the colimit injection: that lemma says exactly that the comparison
-isomorphisms `ShortComplex.mapHomologyIso` for evaluation and for `colim` intertwine the injection
-of the homologies with the homology of the injection. A general diagram is isomorphic to one of
-that form — `ShortComplex.functorEquivalence` is an equivalence — and preservation of a colimit is
-invariant under isomorphism of the diagram. Running the chase only in the special case avoids
-comparing `(ShortComplex.functorEquivalence _ _).functor.obj T` with a general diagram
-objectwise, which is where the definitional-unfolding obstructions of that equivalence live.
 
 The passage from cochain complexes to the derived category uses that `DerivedCategory.Q`
 preserves direct sums (`Stacks.SmallDerivedCategory.derivedCategoryQ_preservesCoproducts`) and is
@@ -66,94 +41,6 @@ universe w' w v u
 
 namespace Stacks.Duality
 
-/-! ### Direct sums of short complexes -/
-
-section
-
-variable {A : Type u} [Category.{v} A] [Abelian A] {J : Type w} [HasCoproductsOfShape J A]
-
-/-- The colimit injection at `j`, read as a natural transformation from evaluation at `j` to the
-direct-sum functor `colim : (Discrete J ⥤ A) ⥤ A`. -/
-@[simps]
-def evaluationToColim (j : Discrete J) :
-    (evaluation (Discrete J) A).obj j ⟶ colim (J := Discrete J) (C := A) where
-  app F := colimit.ι F j
-  naturality _ _ α := (ι_colimMap α j).symm
-
-variable (T : ShortComplex (Discrete J ⥤ A))
-
-/-- The direct sum `T.map colim` of the diagram of short complexes attached to a short complex
-`T` of `Discrete J`-diagrams, with the injections `T.mapNatTrans` of the colimit injections. -/
-@[simps]
-def mapColimCofan : Cocone ((ShortComplex.functorEquivalence (Discrete J) A).functor.obj T) where
-  pt := T.map (colim (J := Discrete J) (C := A))
-  ι := Discrete.natTrans fun j => T.mapNatTrans (evaluationToColim j)
-
-/-- `Stacks.Duality.mapColimCofan` is a direct sum: direct sums of short complexes are computed
-componentwise, and componentwise it is the direct sum of the three diagrams of `T`. -/
-def mapColimIsColimit : IsColimit (mapColimCofan T) :=
-  ShortComplex.isColimitOfIsColimitπ _ (colimit.isColimit T.X₁) (colimit.isColimit T.X₂)
-    (colimit.isColimit T.X₃)
-
-variable [(colim (J := Discrete J) (C := A)).PreservesHomology]
-
-/-- The comparison isomorphisms of `ShortComplex.mapHomologyIso` for the evaluation functors
-assemble into an isomorphism between the diagram of homologies of the diagram of short complexes
-attached to `T` and the diagram `T.homology` of homologies of `T`. -/
-def mapHomologyDiagramIso :
-    (ShortComplex.functorEquivalence (Discrete J) A).functor.obj T ⋙
-        ShortComplex.homologyFunctor A ≅ T.homology :=
-  Discrete.natIso fun j =>
-    (T.mapHomologyIso ((evaluation (Discrete J) A).obj j) :
-      ((ShortComplex.functorEquivalence (Discrete J) A).functor.obj T ⋙
-        ShortComplex.homologyFunctor A).obj j ≅ T.homology.obj j)
-
-/-- **Homology preserves the direct sum of a diagram of short complexes coming from a short
-complex of diagrams.** -/
-def isColimitMapHomologyCofan :
-    IsColimit ((ShortComplex.homologyFunctor A).mapCocone (mapColimCofan T)) :=
-  ((IsColimit.precomposeHomEquiv (mapHomologyDiagramIso T) (colimit.cocone T.homology)).2
-      (colimit.isColimit T.homology)).ofIsoColimit
-    (Cocone.ext (T.mapHomologyIso (colim (J := Discrete J) (C := A))).symm fun j =>
-      (Category.assoc _ _ _).trans
-        (ShortComplex.homologyMap_mapNatTrans T (evaluationToColim (A := A) j)).symm)
-
-/-- **Homology of short complexes preserves direct sums**, as soon as the direct-sum functor
-`colim : (Discrete J ⥤ A) ⥤ A` preserves homology. -/
-theorem preservesColimitsOfShape_shortComplexHomologyFunctor :
-    PreservesColimitsOfShape (Discrete J) (ShortComplex.homologyFunctor A) where
-  preservesColimit {K} :=
-    have : PreservesColimit
-        (((ShortComplex.functorEquivalence (Discrete J) A).inverse ⋙
-          (ShortComplex.functorEquivalence (Discrete J) A).functor).obj K)
-        (ShortComplex.homologyFunctor A) :=
-      preservesColimit_of_preserves_colimit_cocone (mapColimIsColimit _)
-        (isColimitMapHomologyCofan _)
-    preservesColimit_of_iso_diagram _
-      ((ShortComplex.functorEquivalence (Discrete J) A).counitIso.app K)
-
-end
-
-/-! ### Direct sums of cochain complexes -/
-
-section
-
-variable (A : Type u) [Category.{v} A] [Abelian A] {J : Type w} [HasCoproductsOfShape J A]
-  [(colim (J := Discrete J) (C := A)).PreservesHomology]
-
-/-- **Cohomology of cochain complexes preserves direct sums** — Grothendieck's axiom AB4 in the
-form that the canonical map `⨁ⱼ Hⁿ(Kⱼ) ⟶ Hⁿ(⨁ⱼ Kⱼ)` is an isomorphism. -/
-theorem preservesColimitsOfShape_homologicalComplexHomologyFunctor (n : ℤ) :
-    PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n) :=
-  have := preservesColimitsOfShape_shortComplexFunctor A (J := J) n
-  have := preservesColimitsOfShape_shortComplexHomologyFunctor (A := A) (J := J)
-  inferInstanceAs (PreservesColimitsOfShape (Discrete J)
-    (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) n ⋙
-      ShortComplex.homologyFunctor A))
-
-end
-
 /-! ### Direct sums in the derived category -/
 
 section
@@ -171,7 +58,8 @@ theorem preservesColimitsOfShape_derivedHomologyFunctor (n : ℤ) :
     set C : Discrete J ⥤ CochainComplex A ℤ :=
       Discrete.functor fun j => DerivedCategory.Q.objPreimage (F.obj ⟨j⟩) with hC
     have hfac : PreservesColimit C (DerivedCategory.Q ⋙ DerivedCategory.homologyFunctor A n) :=
-      have := preservesColimitsOfShape_homologicalComplexHomologyFunctor A (J := J) n
+      have := Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor
+        (A := A) (J := Discrete J) (ComplexShape.up ℤ) n
       preservesColimit_of_natIso _ (DerivedCategory.homologyFunctorFactors A n).symm
     have : PreservesColimit (C ⋙ DerivedCategory.Q) (DerivedCategory.homologyFunctor A n) :=
       preservesColimit_of_preserves_colimit_cocone

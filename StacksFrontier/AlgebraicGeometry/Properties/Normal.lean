@@ -111,26 +111,26 @@ private theorem normal_of_equiv {R S : Type*} [CommRing R] [CommRing S]
 /-- The stalk at the point of an affine open corresponding to a prime ideal of its section ring is
 the localization at that prime. -/
 private theorem nonempty_localization_equiv_stalk {X : Scheme.{u}} (U : X.affineOpens)
-    (y : PrimeSpectrum Γ(X, U)) (x : X) (hx : U.2.fromSpec y = x) :
+    (y : PrimeSpectrum Γ(X, U)) (x : X) (hx : U.property.fromSpec y = x) :
     Nonempty (Localization.AtPrime y.asIdeal ≃+* X.presheaf.stalk x) := by
   subst hx
-  let x' : U.1 := ⟨U.2.fromSpec y, (U.2.isoSpec.inv y).2⟩
+  let x' : U.val := ⟨U.property.fromSpec y, (U.property.isoSpec.inv y).property⟩
   let : Algebra Γ(X, U) (X.presheaf.stalk x') :=
     TopCat.Presheaf.algebra_section_stalk X.presheaf x'
   have : IsLocalization.AtPrime (X.presheaf.stalk x') y.asIdeal :=
-    U.2.isLocalization_stalk' y x'.2
+    U.property.isLocalization_stalk' y x'.property
   exact ⟨(IsLocalization.algEquiv y.asIdeal.primeCompl _ _).toRingEquiv⟩
 
 /-- Normality of the section ring of an affine open gives normality of the stalk at each of its
 points. -/
 private theorem normalStalk_of_normalAffineSections {X : Scheme.{u}}
-    (U : X.affineOpens) (x : U.1)
+    (U : X.affineOpens) (x : U.val)
     (hU : IsNormalRing Γ(X, U)) :
     ∃ _h : IsDomain (X.presheaf.stalk x),
       IsIntegrallyClosed (X.presheaf.stalk x) := by
-  let y := U.2.primeIdealOf x
+  let y := U.property.primeIdealOf x
   have : y.asIdeal.IsPrime := y.isPrime
-  obtain ⟨e⟩ := nonempty_localization_equiv_stalk U y x (U.2.fromSpec_primeIdealOf x)
+  obtain ⟨e⟩ := nonempty_localization_equiv_stalk U y x (U.property.fromSpec_primeIdealOf x)
   exact normal_of_equiv e ⟨(hU y.asIdeal).1, (hU y.asIdeal).2⟩
 
 /-- A normal scheme has normal section ring on every affine open. -/
@@ -148,7 +148,7 @@ private theorem isNormal_open_of_isNormal {X : Scheme.{u}}
     (hX : IsNormal X) (U : X.Opens) :
     IsNormal U.toScheme :=
   (isNormal_iff_stalk_normal _).2 fun x => normal_of_equiv
-    (U.stalkIso x).commRingCatIsoToRingEquiv.symm ⟨hX.stalk_isDomain x.1, hX.stalk_normal x.1⟩
+    (U.stalkIso x).commRingCatIsoToRingEquiv.symm ⟨hX.stalk_isDomain x.val, hX.stalk_normal x.val⟩
 
 /-- **Stacks Project, Tag 033J.** Normality of a scheme is equivalent to normality of the
 section ring on every affine open, on one affine open covering, or to the existence of an
@@ -198,9 +198,9 @@ sections on every nonempty affine open is a normal domain. -/
 @[stacks 033L]
 public theorem isNormal_iff_forall_affineOpen_normal (X : Scheme.{u}) [IsIntegral X] :
     IsNormal X ↔
-      ∀ U : X.affineOpens, ∀ _hU : Nonempty U.1,
-        letI : IsDomain Γ(X, U.1) := IsIntegral.component_integral U.1
-        IsIntegrallyClosed Γ(X, U.1) := by
+      ∀ U : X.affineOpens, ∀ _hU : Nonempty U.val,
+        letI : IsDomain Γ(X, U.val) := IsIntegral.component_integral U.val
+        IsIntegrallyClosed Γ(X, U.val) := by
   rw [isNormal_iff_stalk_normal]
   constructor
   · intro hX U hU
@@ -213,12 +213,12 @@ public theorem isNormal_iff_forall_affineOpen_normal (X : Scheme.{u}) [IsIntegra
     let U : X.affineOpens :=
       ⟨(X.affineCover.f (X.affineCover.idx x)).opensRange,
         isAffineOpen_opensRange (X.affineCover.f (X.affineCover.idx x))⟩
-    let xU : U.1 := ⟨x, X.affineCover.covers x⟩
-    let y := U.2.primeIdealOf xU
-    have : Nonempty U.1 := ⟨xU⟩
-    have : IsIntegrallyClosed Γ(X, U.1) := hX U ⟨xU⟩
+    let xU : U.val := ⟨x, X.affineCover.covers x⟩
+    let y := U.property.primeIdealOf xU
+    have : Nonempty U.val := ⟨xU⟩
+    have : IsIntegrallyClosed Γ(X, U.val) := hX U ⟨xU⟩
     have : y.asIdeal.IsPrime := y.isPrime
-    obtain ⟨e⟩ := nonempty_localization_equiv_stalk U y x (U.2.fromSpec_primeIdealOf xU)
+    obtain ⟨e⟩ := nonempty_localization_equiv_stalk U y x (U.property.fromSpec_primeIdealOf xU)
     have : IsDomain (Localization.AtPrime y.asIdeal) :=
       IsLocalization.isDomain_localization y.asIdeal.primeCompl_le_nonZeroDivisors
     exact normal_of_equiv e ⟨inferInstance,
@@ -234,7 +234,7 @@ private lemma exists_global_of_mem_all_stalks (X : Scheme.{u}) [IsIntegral X]
       algebraMap (X.presheaf.stalk x) X.functionField a = z) :
     ∃ a : Γ(X, ⊤), X.presheaf.Γgerm (genericPoint X) a = z :=
   let : Nonempty (⊤ : X.Opens) := ⟨⟨Nonempty.some inferInstance, trivial⟩⟩
-  exists_germToFunctionField_eq_of_forall_mem_range X ⊤ z fun x => hz x.1
+  exists_germToFunctionField_eq_of_forall_mem_range X ⊤ z fun x => hz x.val
 
 /-- The ring of global sections of an integral normal scheme is a normal domain. -/
 @[stacks 0358, ega "II 8.8.6.1"]
@@ -251,7 +251,7 @@ theorem normal_globalSections (X : Scheme.{u}) [IsIntegral X] [IsNormal X] :
   rw [isIntegrallyClosed_iff (FractionRing Γ(X, ⊤))]
   intro z hz
   have hz' : _root_.IsIntegral Γ(X, ⊤) (φ z) := by
-    show (algebraMap Γ(X, ⊤) X.functionField).IsIntegralElem (φ z)
+    change (algebraMap Γ(X, ⊤) X.functionField).IsIntegralElem (φ z)
     simpa only [show φ.comp (algebraMap Γ(X, ⊤) (FractionRing Γ(X, ⊤))) =
       algebraMap Γ(X, ⊤) X.functionField from by ext a; exact hφ a] using
       RingHom.IsIntegralElem.map hz φ
@@ -378,7 +378,7 @@ public theorem isNormal_iff_exists_iso_coproduct
     rw [Opens.mem_iSup]
     refine ⟨⟨irreducibleComponent x,
       irreducibleComponent_mem_irreducibleComponents x⟩, ?_⟩
-    show x ∈ (α ⟨irreducibleComponent x,
+    change x ∈ (α ⟨irreducibleComponent x,
       irreducibleComponent_mem_irreducibleComponents x⟩).opensRange
     rw [Scheme.Hom.mem_opensRange]
     exact ⟨⟨x, mem_irreducibleComponent⟩, rfl⟩
@@ -408,7 +408,7 @@ public theorem isNormal_iff_exists_iso_coproduct
     intro C
     have : IsNormal (Y C) := hnormalY C
     have : IrreducibleSpace (Y C) := by
-      show IrreducibleSpace (↑(C : Set X))
+      change IrreducibleSpace (↑(C : Set X))
       exact Subtype.irreducibleSpace C.property.1
     exact isIntegral_of_irreducibleSpace_of_isReduced (Y C)
   exact ⟨irreducibleComponents X, Y, hnormalY, hintegralY,

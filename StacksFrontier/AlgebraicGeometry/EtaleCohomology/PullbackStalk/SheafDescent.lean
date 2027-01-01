@@ -57,13 +57,13 @@ public structure SmallEtaleSheafPullbackSystem (B : BigEtaleSite.{u}) where
   /-- Its value at a scheme is the category of sheaves on the small étale site. -/
   fiber (X : B.Scheme) :
     pseudofunctor.obj (.mk (.op X)) =
-      Cat.of (Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
+      Cat.of (Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
   /-- Its transition functor along `f` is the small étale sheaf inverse image. -/
   pullback {X Y : B.Scheme} (f : X ⟶ Y) :
     (eqToHom (fiber Y).symm ≫ pseudofunctor.map f.op.toLoc ≫ eqToHom (fiber X)) =
       ((smallEtaleBaseChange B f).sheafPullback (Type (u + 1))
-        (SmallEtale.topology B Y.1 Y.property)
-        (SmallEtale.topology B X.1 X.property)).toCatHom
+        (SmallEtale.topology B Y.obj Y.property)
+        (SmallEtale.topology B X.obj X.property)).toCatHom
   /-- Its composition comparison is the canonical one. -/
   mapComp_canonical {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z) :
     HEq (pseudofunctor.mapComp g.op.toLoc f.op.toLoc)
@@ -89,11 +89,11 @@ private theorem adj_eqToHom_right
 the étale condition. -/
 private theorem baseChangeComp_inv (B : BigEtaleSite.{u})
     {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (U : SmallEtale B Z.1 Z.property) :
-    (SmallEtale.inclusion B X.1 X.property).map
+    (U : SmallEtale B Z.obj Z.property) :
+    (SmallEtale.inclusion B X.obj X.property).map
       ((smallEtaleBaseChange_compIso B X Y Z f g).val.inv.app U) =
       (Over.pullbackComp f g).hom.app U.obj := by
-  have hh : (SmallEtale.inclusion B X.1 X.property).mapIso
+  have hh : (SmallEtale.inclusion B X.obj X.property).mapIso
       ((smallEtaleBaseChange_compIso B X Y Z f g).val.app U) =
       (Over.pullbackComp f g).symm.app U.obj :=
     Iso.ext (smallEtaleBaseChange_compIso_app B X Y Z f g U)
@@ -101,9 +101,9 @@ private theorem baseChangeComp_inv (B : BigEtaleSite.{u})
 
 /-- Small étale base change is slice pullback after forgetting the étale condition. -/
 private theorem baseChange_map_inclusion (B : BigEtaleSite.{u})
-    {X Y : B.Scheme} (f : X ⟶ Y) {U V : SmallEtale B Y.1 Y.property} (a : U ⟶ V) :
-    (SmallEtale.inclusion B X.1 X.property).map ((smallEtaleBaseChange B f).map a) =
-      (Over.pullback f).map ((SmallEtale.inclusion B Y.1 Y.property).map a) := rfl
+    {X Y : B.Scheme} (f : X ⟶ Y) {U V : SmallEtale B Y.obj Y.property} (a : U ⟶ V) :
+    (SmallEtale.inclusion B X.obj X.property).map ((smallEtaleBaseChange B f).map a) =
+      (Over.pullback f).map ((SmallEtale.inclusion B Y.obj Y.property).map a) := rfl
 
 -- Base change is defined by lifting slice pullback along a full subcategory inclusion, so
 -- recognizing a base-changed object as the corresponding slice pullback is a round trip through
@@ -112,31 +112,31 @@ attribute [local implicit_reducible] smallEtaleBaseChange
 
 /-- Base change along an identity morphism is the identity of the small étale category. -/
 private noncomputable def baseChangeIdIso (B : BigEtaleSite.{u}) (X : B.Scheme) :
-    smallEtaleBaseChange B (𝟙 X) ≅ 𝟭 (SmallEtale B X.1 X.property) :=
+    smallEtaleBaseChange B (𝟙 X) ≅ 𝟭 (SmallEtale B X.obj X.property) :=
   NatIso.ofComponents (fun U =>
-    (Functor.FullyFaithful.ofFullyFaithful (SmallEtale.inclusion B X.1 X.property)).preimageIso
+    (Functor.FullyFaithful.ofFullyFaithful (SmallEtale.inclusion B X.obj X.property)).preimageIso
       (Over.pullbackId.app U.obj)) (by
     intro U V f
-    apply (SmallEtale.inclusion B X.1 X.property).map_injective
+    apply (SmallEtale.inclusion B X.obj X.property).map_injective
     simp only [Functor.map_comp, Functor.FullyFaithful.preimageIso_hom,
       Functor.FullyFaithful.map_preimage, baseChange_map_inclusion, Functor.id_map]
     exact Over.pullbackId.hom.naturality
-      ((SmallEtale.inclusion B X.1 X.property).map f))
+      ((SmallEtale.inclusion B X.obj X.property).map f))
 
 /-- Forgetting the étale condition identifies the identity comparison with the canonical
 comparison for slice pullback along an identity. -/
 private theorem baseChangeIdIso_hom_app (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (U : SmallEtale B X.1 X.property) :
-    (SmallEtale.inclusion B X.1 X.property).map ((baseChangeIdIso B X).hom.app U) =
+    (U : SmallEtale B X.obj X.property) :
+    (SmallEtale.inclusion B X.obj X.property).map ((baseChangeIdIso B X).hom.app U) =
       Over.pullbackId.hom.app U.obj :=
   (Functor.FullyFaithful.ofFullyFaithful
-    (SmallEtale.inclusion B X.1 X.property)).map_preimage _
+    (SmallEtale.inclusion B X.obj X.property)).map_preimage _
 
 /-- The composition comparisons of small étale base change are associative: the two ways of
 comparing a triple composite of base changes with base change along the composite agree. -/
 private theorem baseChangeCompIso_assoc (B : BigEtaleSite.{u})
     {W Z Y X : B.Scheme} (p : W ⟶ Z) (q : Z ⟶ Y) (r : Y ⟶ X)
-    (U : SmallEtale B X.1 X.property) :
+    (U : SmallEtale B X.obj X.property) :
     (smallEtaleBaseChange_compIso B W Z X p (q ≫ r)).val.inv.app U ≫
         (smallEtaleBaseChange B p).map
           ((smallEtaleBaseChange_compIso B Z Y X q r).val.inv.app U) ≫
@@ -153,9 +153,9 @@ private theorem baseChangeCompIso_assoc (B : BigEtaleSite.{u})
       Over.pullback_obj_left, Functor.comp_obj, Over.pullbackComp, conjugateIsoEquiv,
       conjugateEquiv, Iso.homCongr_symm, Equiv.trans_def, mateEquiv, Over.mapPullbackAdj,
       Over.map_obj_left, Equiv.trans_apply, Iso.homCongr_apply, Iso.symm_inv, Iso.symm_hom,
-      TwoSquare.equivNatTrans_symm_apply, Equiv.coe_fn_mk, Functor.whiskerRight_comp,
-      Functor.whiskerLeft_comp, Category.assoc, TwoSquare.equivNatTrans_apply,
-      Equiv.symm_trans, Equiv.symm_mk, Equiv.symm_symm, Iso.symm_symm_eq, Over.mapComp,
+      Equiv.coe_fn_mk, Functor.whiskerRight_comp,
+      Functor.whiskerLeft_comp, Category.assoc,
+      Equiv.symm_trans, Equiv.symm_mk, Iso.symm_symm_eq, Over.mapComp,
       NatTrans.comp_app, Functor.id_obj, Functor.rightUnitor_inv_app,
       Functor.whiskerLeft_app, Adjunction.comp_unit_app, Adjunction.mkOfHomEquiv_unit_app,
       Over.map_obj_hom, Over.pullback_obj_hom, Over.id_left, Functor.associator_hom_app,
@@ -172,7 +172,7 @@ private theorem baseChangeCompIso_assoc (B : BigEtaleSite.{u})
 /-- The composition comparison against an identity on the right is inverse to the identity
 comparison. -/
 private theorem baseChangeCompIso_comp_id (B : BigEtaleSite.{u})
-    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.1 X.property) :
+    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.obj X.property) :
     (smallEtaleBaseChange_compIso B Y X X r (𝟙 X)).val.inv.app U ≫
         (smallEtaleBaseChange B r).map ((baseChangeIdIso B X).hom.app U) =
       𝟙 ((smallEtaleBaseChange B r).obj U) := by
@@ -185,9 +185,9 @@ private theorem baseChangeCompIso_comp_id (B : BigEtaleSite.{u})
       Over.pullback_obj_left, Functor.id_obj, Functor.comp_obj, Over.pullbackComp,
       conjugateIsoEquiv, conjugateEquiv, Iso.homCongr_symm, Equiv.trans_def, mateEquiv,
       Over.mapPullbackAdj, Over.map_obj_left, Equiv.trans_apply, Iso.homCongr_apply,
-      Iso.symm_inv, Iso.symm_hom, TwoSquare.equivNatTrans_symm_apply, Equiv.coe_fn_mk,
+      Iso.symm_inv, Iso.symm_hom, Equiv.coe_fn_mk,
       Functor.whiskerRight_comp, Functor.whiskerLeft_comp, Category.assoc,
-      TwoSquare.equivNatTrans_apply, Equiv.symm_trans, Equiv.symm_mk, Equiv.symm_symm,
+      Equiv.symm_trans, Equiv.symm_mk,
       Iso.symm_symm_eq, Over.mapComp, NatTrans.comp_app, Functor.rightUnitor_inv_app,
       Functor.whiskerLeft_app, Adjunction.comp_unit_app, Adjunction.mkOfHomEquiv_unit_app,
       Over.map_obj_hom, Over.pullback_obj_hom, Over.id_left, Functor.associator_hom_app,
@@ -204,7 +204,7 @@ private theorem baseChangeCompIso_comp_id (B : BigEtaleSite.{u})
 /-- The composition comparison against an identity on the left is inverse to the identity
 comparison. -/
 private theorem baseChangeCompIso_id_comp (B : BigEtaleSite.{u})
-    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.1 X.property) :
+    {Y X : B.Scheme} (r : Y ⟶ X) (U : SmallEtale B X.obj X.property) :
     (smallEtaleBaseChange_compIso B Y Y X (𝟙 Y) r).val.inv.app U ≫
         (baseChangeIdIso B Y).hom.app ((smallEtaleBaseChange B r).obj U) =
       𝟙 ((smallEtaleBaseChange B r).obj U) := by
@@ -216,9 +216,9 @@ private theorem baseChangeCompIso_id_comp (B : BigEtaleSite.{u})
       Over.pullback_obj_left, Functor.id_obj, Functor.comp_obj, Over.pullbackComp,
       conjugateIsoEquiv, conjugateEquiv, Iso.homCongr_symm, Equiv.trans_def, mateEquiv,
       Over.mapPullbackAdj, Over.map_obj_left, Equiv.trans_apply, Iso.homCongr_apply,
-      Iso.symm_inv, Iso.symm_hom, TwoSquare.equivNatTrans_symm_apply, Equiv.coe_fn_mk,
+      Iso.symm_inv, Iso.symm_hom, Equiv.coe_fn_mk,
       Functor.whiskerRight_comp, Functor.whiskerLeft_comp, Category.assoc,
-      TwoSquare.equivNatTrans_apply, Equiv.symm_trans, Equiv.symm_mk, Equiv.symm_symm,
+      Equiv.symm_trans, Equiv.symm_mk,
       Iso.symm_symm_eq, Over.mapComp, NatTrans.comp_app, Functor.rightUnitor_inv_app,
       Functor.whiskerLeft_app, Adjunction.comp_unit_app, Adjunction.mkOfHomEquiv_unit_app,
       Over.map_obj_hom, Over.pullback_obj_hom, Over.id_left, Category.comp_id,
@@ -238,14 +238,14 @@ public theorem smallEtaleSheafPullbackSystem_nonempty
   refine ⟨?_⟩
   let adj {X Y : B.Scheme} (f : X ⟶ Y) :=
     (smallEtaleBaseChange B f).sheafAdjunctionContinuous (Type (u + 1))
-      (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)
   let pushId (X : B.Scheme) :=
     Functor.sheafPushforwardContinuousId' (baseChangeIdIso B X) (Type (u + 1))
-      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B X.obj X.property)
   let P : Pseudofunctor (LocallyDiscrete B.Schemeᵒᵖ) (Bicategory.Adj Cat) :=
     LocallyDiscrete.mkPseudofunctor
       (fun X => Bicategory.Adj.mk (Cat.of
-        (Sheaf (SmallEtale.topology B X.unop.1 X.unop.property) (Type (u + 1)))))
+        (Sheaf (SmallEtale.topology B X.unop.obj X.unop.property) (Type (u + 1)))))
       (fun f => .mk (adj f.unop).toCat)
       (fun X => Bicategory.Adj.iso₂Mk
         (Cat.Hom.isoMk (Adjunction.leftAdjointIdIso (adj (𝟙 X.unop)) (pushId X.unop)))
@@ -320,7 +320,7 @@ public noncomputable def smallEtaleSheafPullbackSystem
 /-- The functor sending a small étale sheaf to its canonical descent datum. -/
 public noncomputable def smallEtaleSheafDescentFunctor
     (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) :
-    Sheaf (SmallEtale.topology B Y.1 Y.property) (Type (u + 1)) ⥤
+    Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) ⥤
       (smallEtaleSheafPullbackSystem B).pseudofunctor.DescentData
         (fun _ : Unit ↦ f) :=
   (eqToHom ((smallEtaleSheafPullbackSystem B).fiber Y).symm).toFunctor ⋙

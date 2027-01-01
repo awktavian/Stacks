@@ -3,6 +3,10 @@ module
 public import Mathlib.CategoryTheory.Sites.GlobalSections
 public import Mathlib.Topology.Sheaves.Functors
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.GlobalSectionsClosed.InverseImage
+-- Imported for the `HasSheafify` instance
+-- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
+-- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # Global sections of étale sheaves over a closed subscheme
@@ -173,9 +177,9 @@ public theorem isIso_globalSectionsSmallEtaleInverseImageComparison_iff :
   rw [NatTrans.isIso_iff_isIso_app]
   refine ⟨fun h F g ↦ ?_, fun h F ↦ ?_⟩
   · rw [← isIso_iff_bijective,
-      ← (globalSectionsSmallEtaleInverseImageComparison.{u, v} i).2 F g]
+      ← (globalSectionsSmallEtaleInverseImageComparison.{u, v} i).property F g]
     exact h F
-  · rw [(globalSectionsSmallEtaleInverseImageComparison.{u, v} i).2 F
+  · rw [(globalSectionsSmallEtaleInverseImageComparison.{u, v} i).property F
       ((isTerminalSmallEtaleBaseChangeObj i terminalIsTerminal).from _),
       isIso_iff_bijective]
     exact h F _

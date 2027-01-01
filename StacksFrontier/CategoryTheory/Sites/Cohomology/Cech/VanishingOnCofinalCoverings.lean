@@ -18,6 +18,7 @@ public import Mathlib.CategoryTheory.Sites.SheafCohomology.Basic
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.IntegralComplexIsAResolution
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Cech.FirstVanishingAndSections
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Vanishing of sheaf cohomology from Čech vanishing on a cofinal system of coverings
@@ -112,7 +113,7 @@ local instance hasColimitsOfSize_addCommGrpCat_max :
 /-- `w`-indexed coproducts of abelian presheaves at the enlarged coefficient universe. -/
 local instance hasCoproducts_presheafAddCommGrpCat_max
     {C : Type u} [Category.{max v w} C] :
-    HasCoproducts.{w} (Cᵒᵖ ⥤ AddCommGrpCat.{max v w}) := fun _ => inferInstance
+    HasCoproducts.{w} (Cᵒᵖ ⥤ AddCommGrpCat.{max v w}) := ⟨fun _ => inferInstance⟩
 
 private lemma evalOp_preservesFiniteLimits
     {D : Type u} [Category.{v} D] {A : Type uA} [Category.{vA} A]
@@ -243,38 +244,38 @@ public theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_enoughInjectiv
       Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
     (hProducts : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (F : Sheaf J AddCommGrpCat.{max v w})
     (hCech : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
       (p : ℕ), 0 < p →
-        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := hProducts E hE
-        IsZero (cechCohomology E.1 F.obj p))
+        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := hProducts E hE
+        IsZero (cechCohomology E.val F.obj p))
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H' F p U) := by
   let P := fun (G : Sheaf J AddCommGrpCat.{max v w}) =>
     ∀ {V : C} (E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J V }) (hE : E ∈ Cov V)
       (n : ℕ), 0 < n →
         let := hProducts E hE
-        IsZero (cechCohomology E.1 G.obj n)
+        IsZero (cechCohomology E.val G.obj n)
   have main : ∀ (n : ℕ), 0 < n → ∀ (G : Sheaf J AddCommGrpCat.{max v w}), P G →
       ∀ V ∈ B, IsZero (Sheaf.H' G n V) := by
     intro n hn
     induction n using Nat.case_strong_induction_on with
-    | hz => simp at hn
-    | hi n ih =>
+    | zero => simp at hn
+    | succ n ih =>
       intro G hG V hV
       let ⟨ip⟩ := EnoughInjectives.presentation G
       let I := ip.J
@@ -294,7 +295,7 @@ public theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_enoughInjectiv
           exact hE.choose
         · intro R hR
           obtain ⟨E, hE, hER⟩ := hCovCofinal T hT R hR
-          exact ⟨E.1, ⟨E.2, hE⟩, hER⟩
+          exact ⟨E.val, ⟨E.property, hE⟩, hER⟩
         · intro E hE p i
           obtain ⟨hcov, hECov⟩ := hE
           exact hProducts ⟨E, hcov⟩ hECov p i
@@ -304,10 +305,10 @@ public theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_enoughInjectiv
       have hQ : P Q := by
         intro T E hE k hk
         let := hProducts E hE
-        let Fcech := sheafToPresheaf J (AddCommGrpCat.{max v w}) ⋙ cechComplexFunctor E.1
-        let : PreservesFiniteLimits (cechComplexFunctor E.1) :=
+        let Fcech := sheafToPresheaf J (AddCommGrpCat.{max v w}) ⋙ cechComplexFunctor E.val
+        let : PreservesFiniteLimits (cechComplexFunctor E.val) :=
           cechComplexFunctor_preservesFiniteLimits
-            (A := AddCommGrpCat.{max v w}) E.1
+            (A := AddCommGrpCat.{max v w}) E.val
         let : PreservesFiniteLimits Fcech := by
           dsimp [Fcech]
           infer_instance
@@ -318,9 +319,9 @@ public theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_enoughInjectiv
           HomologicalComplex.shortExact_of_degreewise_shortExact SC fun m => by
           have hm := hCovObjects E hE
           have hepi : Epi ((SC.map (HomologicalComplex.eval _ _ m)).g) := by
-            let W := fun i : Fin (m + 1) → E.1.I₀ =>
-              (∏ᶜ fun a ↦ Over.mk (E.1.f (i a))).left
-            change Epi (Limits.Pi.map fun i : Fin (m + 1) → E.1.I₀ =>
+            let W := fun i : Fin (m + 1) → E.val.I₀ =>
+              (∏ᶜ fun a ↦ Over.mk (E.val.f (i a))).left
+            change Epi (Limits.Pi.map fun i : Fin (m + 1) → E.val.I₀ =>
               ((sheafToPresheaf J (AddCommGrpCat.{max v w})).map S.g).app (op (W i)))
             apply epi_piMap_of_surjective.{w, v}
             intro i
@@ -341,7 +342,7 @@ public theorem sheafCohomology_isZero_of_cechCohomology_isZero_of_enoughInjectiv
         have hI : IsZero (SC.X₂.homology k) := by
           have hI : Injective I.obj :=
             (sheafificationAdjunction J AddCommGrpCat.{max v w}).map_injective I inferInstance
-          exact injective_cechCohomology_isZero' E.1 I.obj k hk
+          exact injective_cechCohomology_isZero' E.val I.obj k hk
         have hF : IsZero (SC.X₁.homology (k + 1)) :=
           hG E hE (k + 1) (Nat.zero_lt_succ k)
         exact (hSC.homology_exact₃ k (k + 1) (by simp)).isZero_X₂
@@ -417,25 +418,25 @@ public theorem sheafCohomology_isZero_of_cechCohomology_isZero
       Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
     (hProducts : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+      E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
     (hCovObjects : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-      U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B)
+      U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B)
     (hCovCofinal : ∀ U ∈ B, ∀ R ∈ J U,
       ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R)
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R)
     (F : Sheaf J AddCommGrpCat.{max v w})
     (hCech : ∀ {U : C}
       (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
       (p : ℕ), 0 < p →
-        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (i a))) := hProducts E hE
-        IsZero (cechCohomology E.1 F.obj p))
+        letI : ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (i a))) := hProducts E hE
+        IsZero (cechCohomology E.val F.obj p))
     (U : C) (hU : U ∈ B) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H' F p U) := by
   let : J.WEqualsLocallyBijective AddCommGrpCat.{max v w} :=

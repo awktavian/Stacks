@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Diagonal
 public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleLocal
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 public import StacksFrontier.AlgebraicGeometry.Spaces.MapDescent
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # From the represented base changes of the comparison of fibre products to its étale charts

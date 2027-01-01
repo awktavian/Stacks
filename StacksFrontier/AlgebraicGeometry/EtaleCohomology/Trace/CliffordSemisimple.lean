@@ -134,8 +134,8 @@ theorem map_unit_le_comap {W : Submodule K V} {a b : Module.End K V} {u : (Modul
     W.map (u : Module.End K V) ≤ (W.map (u : Module.End K V)).comap a := by
   rintro _ ⟨w, hw, rfl⟩
   refine ⟨b w, h hw, ?_⟩
-  rw [← hab, ← Module.End.mul_apply, ← mul_assoc, ← mul_assoc, Units.mul_inv, one_mul,
-    Module.End.mul_apply]
+  rw [← hab, ← mul_apply_eq_comp, ← mul_assoc, ← mul_assoc, Units.mul_inv, one_mul,
+    mul_apply_eq_comp]
 
 /-- **Clifford.**  The restriction of a semisimple representation of a group `Γ` to a normal
 subgroup `N` is semisimple. -/
@@ -166,11 +166,11 @@ theorem exists_isCompl_of_normal (Γ N : Subgroup (Module.End K V)ˣ) (hNΓ : N 
       have := h ⟨x, hx, rfl⟩
       rw [Submodule.mem_bot] at this ⊢
       have h2 := congrArg ((γ⁻¹ : (Module.End K V)ˣ) : Module.End K V) this
-      simpa [← Module.End.mul_apply] using h2
+      simpa [← mul_apply_eq_comp] using h2
     · have hY' : Y.map ((γ⁻¹ : (Module.End K V)ˣ) : Module.End K V) ≤ X₀ := by
         rintro _ ⟨y, hy, rfl⟩
         obtain ⟨x, hx, rfl⟩ := hY hy
-        simpa [← Module.End.mul_apply] using hx
+        simpa [← mul_apply_eq_comp] using hx
       rcases hX₀.2.2 _ hY' (htrans γ⁻¹ (inv_mem hγ) Y hYS) with h | h
       · left
         rw [eq_bot_iff] at h ⊢
@@ -178,13 +178,13 @@ theorem exists_isCompl_of_normal (Γ N : Subgroup (Module.End K V)ˣ) (hNΓ : N 
         have := h ⟨y, hy, rfl⟩
         rw [Submodule.mem_bot] at this ⊢
         have h2 := congrArg (γ : Module.End K V) this
-        simpa [← Module.End.mul_apply] using h2
+        simpa [← mul_apply_eq_comp] using h2
       · right
         refine le_antisymm hY ?_
         rintro _ ⟨x, hx, rfl⟩
         rw [← h] at hx
         obtain ⟨y, hy, rfl⟩ := hx
-        simpa [← Module.End.mul_apply] using hy
+        simpa [← mul_apply_eq_comp] using hy
   set Y := sSup {Z | ∃ γ ∈ Γ, Z = X₀.map (γ : Module.End K V)}
   have hYX : Y ≤ X := sSup_le fun Z ⟨γ, hγ, hZ⟩ => by
     subst hZ
@@ -198,7 +198,7 @@ theorem exists_isCompl_of_normal (Γ N : Subgroup (Module.End K V)ˣ) (hNΓ : N 
     change (γ' : Module.End K V) ((γ : Module.End K V) x) ∈ Y
     have hmem : X₀.map ((γ' * γ : (Module.End K V)ˣ) : Module.End K V) ≤ Y :=
       le_sSup ⟨γ' * γ, mul_mem hγ' hγ, rfl⟩
-    exact hmem ⟨x, hx, by rw [Units.val_mul, Module.End.mul_apply]⟩
+    exact hmem ⟨x, hx, by rw [Units.val_mul, mul_apply_eq_comp]⟩
   have hY0 : Y ≠ ⊥ := by
     intro h
     have : X₀.map ((1 : (Module.End K V)ˣ) : Module.End K V) ≤ Y := le_sSup ⟨1, one_mem _, rfl⟩

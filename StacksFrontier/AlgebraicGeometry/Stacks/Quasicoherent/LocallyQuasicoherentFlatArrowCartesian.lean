@@ -97,9 +97,9 @@ theorem bijective_restrictionBaseChange_of_isIso_sheafifiedRestrictComparison
   have hnat := hcoc F hlqc d.val d.isQuasicoherent d.isSheaf d.iso e (𝟙 x₂) e
     (Category.comp_id e).symm hid hiso
   -- the presheaf of Stacks 03DS of the module below `x₂`, at the two objects
-  let V : Scheme.{u} := (p.obj x₂).left.1
-  let Y₁ : BigFppfOver B V (p.obj x₂).left.2 := Over.mk ((p ⋙ Over.forget (B.obj hS)).map e)
-  let Y₂ : BigFppfOver B V (p.obj x₂).left.2 :=
+  let V : Scheme.{u} := (p.obj x₂).left.obj
+  let Y₁ : BigFppfOver B V (p.obj x₂).left.property := Over.mk ((p ⋙ Over.forget (B.obj hS)).map e)
+  let Y₂ : BigFppfOver B V (p.obj x₂).left.property :=
     Over.mk ((p ⋙ Over.forget (B.obj hS)).map (𝟙 x₂))
   let k : Y₁ ⟶ Y₂ := Over.homMk ((p ⋙ Over.forget (B.obj hS)).map e) (by simp [Y₁, Y₂])
   let W₁ : Over V := (Over.post B.inclusion).obj Y₁

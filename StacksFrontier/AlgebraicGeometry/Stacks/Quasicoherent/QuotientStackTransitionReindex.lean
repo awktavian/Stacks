@@ -55,7 +55,7 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 /-- The 1-morphism `𝒮_P ⟶ 𝒮_R` attached to a morphism `a : P ⟶ R` (Stacks 0458). -/
 noncomputable abbrev reindexLeg : (fibredCategory C S hS P.obj).val.obj ⥤
     (fibredCategory C S hS G.arrows.obj).val.obj :=
-  (associatedMap C S hS a.hom).1.hom.toFunctor
+  (associatedMap C S hS a.hom).val.hom.toFunctor
 
 /-- Through the tautological presentations by scheme charts, the 1-morphism attached to `a` is
 postcomposition with `a`. -/
@@ -96,8 +96,8 @@ theorem isFibredOneMorphism_reindexSourceProj :
     (fibredCategory C S hS P.obj).val.p.IsFibredOneMorphism (quotientStack G).p
       (reindexLeg G a ⋙ (quotientStackSourceLeg G ⋙ quotientStackProj G)) :=
   (isFiberedInGroupoids_quotientStack G).isFibredOneMorphism
-    (BasedFunctor.comp (associatedMap C S hS a.hom).1.hom
-      (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
+    (BasedFunctor.comp (associatedMap C S hS a.hom).val.hom
+      (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
         (quotientStackProjection G))).w
 
 /-- A morphism of the category fibred in sets attached to a presheaf is determined by its base. -/
@@ -189,8 +189,8 @@ theorem reindexTarget_comparisonMorphism_comp {U₀ : Space.SmallEtale C S hS P.
       (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀)
     (y : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀ ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W₀)
-    (hx : U₀.1.hom ≫ a.hom = yoneda.map x ≫ V₀.1.hom)
-    (hy : V₀.1.hom ≫ G.target.hom = yoneda.map y ≫ W₀.1.hom) :
+    (hx : U₀.obj.hom ≫ a.hom = yoneda.map x ≫ V₀.obj.hom)
+    (hy : V₀.obj.hom ≫ G.target.hom = yoneda.map y ≫ W₀.obj.hom) :
     Space.comparisonMorphism C S hS (fibredCategory C S hS P.obj).val.p
         (fibredCategory C S hS G.objects.obj).val.p
         (StacksRepresentableCFG.EquivalenceOver.refl (fibredCategory C S hS P.obj).val.p)
@@ -262,8 +262,8 @@ theorem reindexSource_comparisonMorphism_comp {U₀ : Space.SmallEtale C S hS P.
       (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀)
     (y : (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V₀ ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W₀)
-    (hx : U₀.1.hom ≫ a.hom = yoneda.map x ≫ V₀.1.hom)
-    (hy : V₀.1.hom ≫ G.source.hom = yoneda.map y ≫ W₀.1.hom) :
+    (hx : U₀.obj.hom ≫ a.hom = yoneda.map x ≫ V₀.obj.hom)
+    (hy : V₀.obj.hom ≫ G.source.hom = yoneda.map y ≫ W₀.obj.hom) :
     Space.comparisonMorphism C S hS (fibredCategory C S hS P.obj).val.p
         (fibredCategory C S hS G.objects.obj).val.p
         (StacksRepresentableCFG.EquivalenceOver.refl (fibredCategory C S hS P.obj).val.p)
@@ -328,11 +328,12 @@ maps: if `α ≫ c_s = c_t` and `a^*c_s`, `a^*c_t` are the comparisons of Stacks
 `d_s`, `d_t` up to a common `c`, then the reindexed transition followed by `d_s` is `d_t`.  The
 hypotheses `hs`, `ht` come first so that they fix the module `M`. -/
 theorem _root_.AlgebraicGeometry.Space.groupoidPullbackTransition_comp_eq
-    {M : Space.Modules.{u, u} C S hS G.objects.1 G.objects.2}
-    {Q : Space.Modules.{u, u} C S hS G.arrows.1 G.arrows.2}
+    {M : Space.Modules.{u, u} C S hS G.objects.obj G.objects.property}
+    {Q : Space.Modules.{u, u} C S hS G.arrows.obj G.arrows.property}
     {cs : (Space.modulePullback C S hS G.source).obj M ⟶ Q}
     {ct : (Space.modulePullback C S hS G.target).obj M ⟶ Q}
-    {H : Space.Modules.{u, u} C S hS P.1 P.2} {c : (Space.modulePullback C S hS a).obj Q ⟶ H}
+    {H : Space.Modules.{u, u} C S hS P.obj P.property} {c : (Space.modulePullback C S hS
+        a).obj Q ⟶ H}
     {ds : (Space.modulePullback C S hS (a ≫ G.source)).obj M ⟶ H}
     {dt : (Space.modulePullback C S hS (a ≫ G.target)).obj M ⟶ H}
     (hs : (Space.modulePullback C S hS a).map cs ≫ c =

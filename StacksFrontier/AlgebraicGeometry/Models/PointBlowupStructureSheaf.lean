@@ -94,7 +94,7 @@ theorem isReduced_quotient_of_isReduced_fiber [IsDiscreteValuationRing R] {X : S
     IsReduced (Γ(X, U) ⧸
       Ideal.span {X.presheaf.map (homOfLE le_top).op (globalFunctionOfBase p ϖ)}) := by
   let A := Γ(X, U)
-  have hU : IsAffineOpen (U : X.Opens) := U.2
+  have hU : IsAffineOpen (U : X.Opens) := U.property
   let ψ : CommRingCat.of R ⟶ Γ(X, U) :=
     (Scheme.ΓSpecIso (.of R)).inv ≫ p.appLE ⊤ U le_top
   have he : Spec.map ψ = hU.fromSpec ≫ p := by

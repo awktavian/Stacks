@@ -169,7 +169,7 @@ theorem isRationallyEquivalentToZeroWithinCanonical_finsum (sX : X ⟶ D.space) 
     (hβ : ∀ j, IsRationallyEquivalentToZeroWithinCanonical.{v} D sX hX k (β j) (E j))
     {α : CycleGroup D sX k}
     (hα : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.1 Z = ∑ᶠ j : J, (β j).1 Z) :
+      α.val Z = ∑ᶠ j : J, (β j).val Z) :
     IsRationallyEquivalentToZeroWithinCanonical.{v} D sX hX k α (⋃ j, E j) := by
   choose K W hWfin c hsub hdim hprin hsum using hβ
   have hVfin : LocallyFinite fun s : (j : J) × K j =>
@@ -178,13 +178,13 @@ theorem isRationallyEquivalentToZeroWithinCanonical_finsum (sX : X ⟶ D.space) 
   refine ⟨(j : J) × K j, fun s => W s.1 s.2, hVfin, fun s => c s.1 s.2,
     fun s => (hsub s.1 s.2).trans (Set.subset_iUnion E s.1), fun s => hdim s.1 s.2,
     fun s => hprin s.1 s.2, Subtype.ext (funext fun Z => ?_)⟩
-  have hterm : ∀ j : J, (β j).1 Z =
-      ∑ᶠ i : K j, (integralClosedSubspacePushforward D sX hX (W j i) k (c j i)).1 Z := fun j => by
+  have hterm : ∀ j : J, (β j).val Z =
+      ∑ᶠ i : K j, (integralClosedSubspacePushforward D sX hX (W j i) k (c j i)).val Z := fun j => by
     rw [hsum j]
     exact cycleFamilySum_apply D sX hX (W j) (hWfin j) k (c j) Z
   rw [hα Z, finsum_congr hterm]
   exact (Stacks.Chow.finsum_sigma (fun s : (j : J) × K j =>
-    (integralClosedSubspacePushforward D sX hX (W s.1 s.2) k (c s.1 s.2)).1 Z)
+    (integralClosedSubspacePushforward D sX hX (W s.1 s.2) k (c s.1 s.2)).val Z)
     (finite_support_cycleFamilyCoeff D sX hX (fun s : (j : J) × K j => W s.1 s.2) hVfin k
       (fun s => c s.1 s.2) Z)).symm
 
@@ -197,7 +197,7 @@ theorem isRationallyEquivalentToZeroCanonical_finsum (sX : X ⟶ D.space) (hX : 
     (hβ : ∀ j, IsRationallyEquivalentToZeroWithinCanonical.{v} D sX hX k (β j) (E j))
     {α : CycleGroup D sX k}
     (hα : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.1 Z = ∑ᶠ j : J, (β j).1 Z) :
+      α.val Z = ∑ᶠ j : J, (β j).val Z) :
     IsRationallyEquivalentToZeroCanonical.{v} D sX hX k α :=
   (isRationallyEquivalentToZeroWithinCanonical_finsum.{v} D sX hX k β E hE hβ
     hα).isRationallyEquivalentToZeroCanonical

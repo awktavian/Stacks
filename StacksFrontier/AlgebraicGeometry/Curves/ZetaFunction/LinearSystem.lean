@@ -41,7 +41,7 @@ variable {Ω : Type u} [Field Ω] [IsAlgClosed Ω] {C : Scheme.{u}} (g : C ⟶ S
 
 /-- **A rational function without poles is a nonzero constant.** -/
 theorem exists_eq_algebraMap_of_ord_nonneg {f : C.functionField} (hf0 : f ≠ 0)
-    (hf : ∀ x : ClosedPoint C, 0 ≤ C.ord f x.1) :
+    (hf : ∀ x : ClosedPoint C, 0 ≤ C.ord f x.val) :
     letI := ffAlg g
     ∃ c : Ω, c ≠ 0 ∧ f = algebraMap Ω C.functionField c := by
   let := ffAlg g
@@ -57,13 +57,13 @@ theorem exists_eq_algebraMap_of_ord_nonneg {f : C.functionField} (hf0 : f ≠ 0)
   · have hfc : f = algebraMap Ω C.functionField c := sub_eq_zero.1 (hd_def ▸ hd)
     exact ⟨c, hne hfc, hfc⟩
   exfalso
-  have hnonneg : ∀ y : ClosedPoint C, 0 ≤ C.ord d y.1 := fun y => by
+  have hnonneg : ∀ y : ClosedPoint C, 0 ≤ C.ord d y.val := fun y => by
     have := dvr_closedPoint g y
     by_cases hc0 : c = 0
     · rw [hd_def, hc0, map_zero, sub_zero]; exact hf y
-    have h1 := Scheme.ord_add (x := y.1) (f := f) (g := -algebraMap Ω C.functionField c)
+    have h1 := Scheme.ord_add (x := y.val) (f := f) (g := -algebraMap Ω C.functionField c)
       (by rw [← sub_eq_add_neg, ← hd_def]; exact hd)
-    have h2 : C.ord (-algebraMap Ω C.functionField c) y.1 = 0 := by
+    have h2 : C.ord (-algebraMap Ω C.functionField c) y.val = 0 := by
       rw [← map_neg]; exact ord_algebraMap_const g (neg_ne_zero.2 hc0) y
     rw [← sub_eq_add_neg, ← hd_def] at h1
     have := hf y
@@ -71,7 +71,7 @@ theorem exists_eq_algebraMap_of_ord_nonneg {f : C.functionField} (hf0 : f ≠ 0)
   have hdeg := degree_divOf g hd
   have hx₀mem : (⟨x₀, hx₀⟩ : ClosedPoint C) ∈ (divOf g hd).support := by
     rw [Finsupp.mem_support_iff, divOf_apply]
-    show C.ord d x₀ ≠ 0
+    change C.ord d x₀ ≠ 0
     omega
   have hle := Finset.single_le_sum (f := fun y => divOf g hd y)
     (fun y _ => by rw [divOf_apply]; exact hnonneg y) hx₀mem

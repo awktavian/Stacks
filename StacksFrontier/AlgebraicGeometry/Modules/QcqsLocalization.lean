@@ -143,11 +143,11 @@ theorem exists_pow_smul_eq_of_res_eq_of_isAffineOpen (M : X.Modules) [M.IsQuasic
   exact IsLocalizedModule.Away.exists_of_eq (f := restrictₗ M hWU) f H
 
 /-- A quasi-compact open is the supremum of finitely many affine opens contained in it. -/
-private theorem exists_finite_affine_cover {U : X.Opens} (hU : IsCompact U.1) :
+private theorem exists_finite_affine_cover {U : X.Opens} (hU : IsCompact U.carrier) :
     ∃ (s : Set X.affineOpens) (_ : Fintype s), (∀ i : s, (i : X.Opens) ≤ U) ∧
       U = iSup fun i : s ↦ (i : X.Opens) := by
   obtain ⟨s, hsfin, hcov⟩ :=
-    isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp ⟨hU, U.2⟩
+    isCompact_and_isOpen_iff_finite_and_eq_biUnion_affineOpens.mp ⟨hU, U.is_open'⟩
   replace hcov : U = iSup fun i : s ↦ (i : X.Opens) := by ext1; simpa using hcov
   refine ⟨s, hsfin.fintype, fun i ↦ ?_, hcov⟩
   rw [hcov]; exact le_iSup (fun i : s ↦ (i : X.Opens)) i
@@ -157,7 +157,7 @@ quasi-compact open `U` that agree over `W = X.basicOpen f` agree after multiplic
 of `f`. This is the module-valued analogue of
 `AlgebraicGeometry.exists_of_res_eq_of_qcqs`; note that quasi-separatedness is not needed. -/
 theorem exists_pow_smul_eq_of_res_eq_of_isCompact (M : X.Modules) [M.IsQuasicoherent]
-    {U : X.Opens} (hU : IsCompact U.1) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f)
+    {U : X.Opens} (hU : IsCompact U.carrier) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f)
     (hWU : W ≤ U) (z₁ z₂ : Γ(M, U))
     (H : M.presheaf.map (homOfLE hWU).op z₁ = M.presheaf.map (homOfLE hWU).op z₂) :
     ∃ n : ℕ, f ^ n • z₁ = f ^ n • z₂ := by
@@ -172,7 +172,7 @@ theorem exists_pow_smul_eq_of_res_eq_of_isCompact (M : X.Modules) [M.IsQuasicohe
         (X.presheaf.map (homOfLE (hle i)).op f) ^ k •
           M.presheaf.map (homOfLE (hle i)).op z₂ := by
     intro i
-    refine exists_pow_smul_eq_of_res_eq_of_isAffineOpen M i.1.2
+    refine exists_pow_smul_eq_of_res_eq_of_isAffineOpen M i.val.property
       (X.presheaf.map (homOfLE (hle i)).op f)
       ((X.basicOpen_res f (homOfLE (hle i)).op).symm) (hPV i) _ _ ?_
     rw [map_map M (hPV i) (hle i) (hPU i) z₁, map_map M (hPV i) (hle i) (hPU i) z₂,
@@ -192,7 +192,7 @@ theorem exists_pow_smul_eq_of_res_eq_of_isCompact (M : X.Modules) [M.IsQuasicohe
 quasi-compact open `U` that vanishes over `W = X.basicOpen f` is annihilated by a power of `f`.
 This is the module-valued analogue of `AlgebraicGeometry.exists_of_res_zero_of_qcqs`. -/
 theorem exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact (M : X.Modules) [M.IsQuasicoherent]
-    {U : X.Opens} (hU : IsCompact U.1) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f)
+    {U : X.Opens} (hU : IsCompact U.carrier) (f : Γ(X, U)) {W : X.Opens} (hW : W = X.basicOpen f)
     (hWU : W ≤ U) (z : Γ(M, U)) (H : M.presheaf.map (homOfLE hWU).op z = 0) :
     ∃ n : ℕ, f ^ n • z = 0 := by
   have H' : M.presheaf.map (homOfLE hWU).op z = M.presheaf.map (homOfLE hWU).op 0 := by
@@ -206,7 +206,7 @@ becomes the restriction of a section over `U` after multiplication by a power of
 the module-valued analogue of
 `AlgebraicGeometry.exists_eq_pow_mul_of_isCompact_of_isQuasiSeparated`. -/
 theorem exists_eq_pow_smul_of_isCompact_of_isQuasiSeparated (M : X.Modules) [M.IsQuasicoherent]
-    {U : X.Opens} (hU : IsCompact U.1) (hU' : IsQuasiSeparated U.1) (f : Γ(X, U))
+    {U : X.Opens} (hU : IsCompact U.carrier) (hU' : IsQuasiSeparated U.carrier) (f : Γ(X, U))
     (x : Γ(M, X.basicOpen f)) :
     ∃ (n : ℕ) (y : Γ(M, U)), M.presheaf.map (homOfLE (X.basicOpen_le f)).op y =
       (X.presheaf.map (homOfLE (X.basicOpen_le f)).op f) ^ n • x := by
@@ -222,7 +222,7 @@ theorem exists_eq_pow_smul_of_isCompact_of_isQuasiSeparated (M : X.Modules) [M.I
         (X.presheaf.map (homOfLE (hPU i)).op f) ^ n •
           M.presheaf.map (homOfLE (hPb i)).op x := by
     intro i
-    obtain ⟨n, y, hy⟩ := exists_eq_pow_smul_of_isAffineOpen M i.1.2
+    obtain ⟨n, y, hy⟩ := exists_eq_pow_smul_of_isAffineOpen M i.val.property
       (X.presheaf.map (homOfLE (hle i)).op f)
       ((X.basicOpen_res f (homOfLE (hle i)).op).symm) (hPV i)
       (M.presheaf.map (homOfLE (hPb i)).op x)
@@ -253,8 +253,9 @@ theorem exists_eq_pow_smul_of_isCompact_of_isQuasiSeparated (M : X.Modules) [M.I
   have hQc : ∀ i j : s, IsCompact (((i : X.Opens) ⊓ (j : X.Opens) : X.Opens) : Set X) := by
     intro i j
     rw [Opens.coe_inf]
-    exact hU' _ _ (hsub i) (i : X.Opens).2 i.1.2.isCompact (hsub j) (j : X.Opens).2
-      j.1.2.isCompact
+    exact hU' _ _ (hsub i) (i : X.Opens).is_open' i.val.property.isCompact (hsub
+        j) (j : X.Opens).is_open'
+      j.val.property.isCompact
   have hpair : ∀ i j : s, ∃ mij : ℕ,
       (X.presheaf.map (homOfLE (hQU i j)).op f) ^ mij •
           M.presheaf.map (homOfLE (hQi i j)).op (w i) =
@@ -323,7 +324,7 @@ This is the module-valued analogue of `AlgebraicGeometry.isLocalization_basicOpe
 generalizes the affine case
 `Stacks.AlgebraicGeometry.QuasicoherentBaseChange.isLocalizedModule_restrictₗ`. -/
 theorem isLocalizedModule_restrictₗ_of_qcqs (M : X.Modules) [M.IsQuasicoherent] {S : X.Opens}
-    (hS : IsCompact S.1) (hS' : IsQuasiSeparated S.1) (a : Γ(X, S)) {V : X.Opens}
+    (hS : IsCompact S.carrier) (hS' : IsQuasiSeparated S.carrier) (a : Γ(X, S)) {V : X.Opens}
     (hV : V = X.basicOpen a) (hVS : V ≤ S) :
     letI := moduleOfLE M hVS
     IsLocalizedModule.Away a (restrictₗ M hVS) := by
@@ -347,7 +348,7 @@ theorem isLocalizedModule_restrictₗ_of_qcqs (M : X.Modules) [M.IsQuasicoherent
 `exists_pow_smul_eq_of_res_eq_of_isCompact` to `W = X.basicOpen a`, convenient for use
 alongside `isLocalizedModule_restrictₗ_of_qcqs`. -/
 theorem exists_pow_smul_eq_of_res_basicOpen_eq_of_isCompact (M : X.Modules)
-    [M.IsQuasicoherent] {S : X.Opens} (hS : IsCompact S.1) (a : Γ(X, S)) (z₁ z₂ : Γ(M, S))
+    [M.IsQuasicoherent] {S : X.Opens} (hS : IsCompact S.carrier) (a : Γ(X, S)) (z₁ z₂ : Γ(M, S))
     (H : M.presheaf.map (homOfLE (X.basicOpen_le a)).op z₁ =
       M.presheaf.map (homOfLE (X.basicOpen_le a)).op z₂) :
     ∃ n : ℕ, a ^ n • z₁ = a ^ n • z₂ :=

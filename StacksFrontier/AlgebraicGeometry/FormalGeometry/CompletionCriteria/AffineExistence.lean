@@ -20,13 +20,14 @@ The construction is the affine case of Grothendieck existence, and every analyti
 available. Given a coherent adic system `(F_n)` along `I 𝒪_X`, its module of compatible global
 sections `M = limₙ Γ(X, F_n)` is `I`-adically complete, its projection to level `n` is surjective
 with kernel `I ^ (n+1) M`, and `M / I M` is a finite module (Stacks 087W, in
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/CoherentAdicSystem/Equivalence.lean`). Over an `I`-adically complete ring that forces `M`
-itself to be finite, by [Stacks, Tag 031D]. So `M̃` is a coherent module on `X`, and the surjection
-`M ↠ Γ(X, F_n)` with kernel `I ^ (n+1) M` becomes, after `~`, the quotient of `M̃` by
-`I ^ (n+1) M̃` — which is exactly the `n`-th term of the completion of `M̃`. Composing with the
-counit `Γ(X, F_n)~ ≅ F_n`, which is an isomorphism because `F_n` is quasi-coherent, identifies the
-two systems term by term; the identification is compatible with the transition maps because both
-sides are compatible with the canonical projections out of `M̃`, which are epimorphisms.
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/CoherentAdicSystem/Equivalence.lean`). Over an
+`I`-adically complete ring that forces `M` itself to be finite, by [Stacks, Tag 031D]. So `M̃` is a
+coherent module on `X`, and the surjection `M ↠ Γ(X, F_n)` with kernel `I ^ (n+1) M` becomes, after
+`~`, the quotient of `M̃` by `I ^ (n+1) M̃` — which is exactly the `n`-th term of the completion of
+`M̃`. Composing with the counit `Γ(X, F_n)~ ≅ F_n`, which is an isomorphism because `F_n` is
+quasi-coherent, identifies the two systems term by term; the identification is compatible with the
+transition maps because both sides are compatible with the canonical projections out of `M̃`, which
+are epimorphisms.
 
 ## Main results
 
@@ -47,8 +48,8 @@ sides are compatible with the canonical projections out of `M̃`, which are epim
 for a *proper* morphism to the spectrum of a complete ring; only the case of the identity morphism
 is proved here, so that tag's covering set is not complete. Tag 0EIL's covering set is spread over
 this file and
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionCriteria/Algebraization.lean`, and placing
-it is a separate decision.
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionCriteria/Algebraization.lean`, and
+placing it is a separate decision.
 
 The ideal of `Γ(X, 𝒪_X)` attached to `I` is `Ideal.map (Scheme.ΓSpecIso (.of A)).inv.hom I`; the
 statements of Stacks 087W are indexed by such an ideal through
@@ -156,7 +157,7 @@ public theorem essImage_completionFunctor_of_isAdicComplete (X : Scheme.{u}) [Is
     @asIso _ _ _ _ (adj.counit.app (F.obj.obj (op n)))
       (@isIso_affineTildeAdjunction_counit_app X _ (F.obj.obj (op n)) (hFq n))
   let c : ∀ n : ℕ, ((completionFunctor X J).obj G).obj.obj (op n) ≅ F.obj.obj (op n) := fun n =>
-    eqToIso (completionFunctor_obj X J G n) ≪≫ (q n).1 ≪≫ cn n
+    eqToIso (completionFunctor_obj X J G n) ≪≫ (q n).val ≪≫ cn n
   have hobj : ∀ n : ℕ, ((completionFunctor X J).obj G).obj.obj (op n) =
       Stacks.Algebraization.idealPowerQuotient J (n + 1) G.obj := completionFunctor_obj X J G
   have hinner : ∀ n : ℕ, completionProjection X J G n ≫ eqToHom (hobj n) =
@@ -169,9 +170,9 @@ public theorem essImage_completionFunctor_of_isAdicComplete (X : Scheme.{u}) [Is
       (affineTilde X).map (π n) ≫ (cn n).hom := by
     intro n
     refine Eq.trans (Category.assoc _ _ _).symm ?_
-    refine Eq.trans (congrArg (fun k => k ≫ ((q n).1.hom ≫ (cn n).hom)) (hinner n)) ?_
+    refine Eq.trans (congrArg (fun k => k ≫ ((q n).val.hom ≫ (cn n).hom)) (hinner n)) ?_
     refine Eq.trans (Category.assoc _ _ _).symm ?_
-    exact congrArg (fun k => k ≫ (cn n).hom) (q n).2
+    exact congrArg (fun k => k ≫ (cn n).hom) (q n).property
   have hqnat : ∀ {i j : ℕᵒᵖ} (g : i ⟶ j),
       ((affineTilde X).map (π i.unop) ≫ (cn i.unop).hom) ≫ F.obj.map g =
         (affineTilde X).map (π j.unop) ≫ (cn j.unop).hom := by

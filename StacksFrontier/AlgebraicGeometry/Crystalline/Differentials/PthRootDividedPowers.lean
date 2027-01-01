@@ -150,7 +150,7 @@ monomials `ξ^[n]`. -/
 public theorem primeDividedPowers_dpow_xiElt (hp : p ≠ 0) (n : ℕ) :
     (primeDividedPowers B p lam hp).dpow n (xiElt B p lam 1 0) = xiElt B p lam n 0 := by
   rw [xiElt_one_zero_eq_mk, xiElt_zero_eq_mk,
-    (isDPMorphism_relationQuotientMk B p lam hp).2 _ (polynomial_C_xi_mem B)]
+    (isDPMorphism_relationQuotientMk B p lam hp).dpow_comp _ (polynomial_C_xi_mem B)]
   congr 1
   rw [(isDPMorphism_C_polynomialDividedPowerRing (xiDPRing B)).dpow_comp (n := n) (xi B)
     (variable_mem_polynomialIdeal B ())]

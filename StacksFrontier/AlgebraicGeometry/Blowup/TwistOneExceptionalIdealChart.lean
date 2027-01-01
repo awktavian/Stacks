@@ -42,7 +42,7 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (U : X.affineOpens) (a : I.idea
 with each member of the family over the member's open
 (`Stacks.SheafOfModules.OModuleLocalPresheaf.LocalEquiv.glueLinearEquiv_eq`). -/
 theorem twistOneIsoExceptionalIdealModule_hom_app_of_le {V : (blowUp I).Opens}
-    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1)
+    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val)
     (t : ToType ((blowUpTwist I 1).val.obj (op V))) :
     ((twistOneIsoExceptionalIdealModule I).hom.val.app (op V)).hom t = chartEquiv I U a hV t :=
   (twistOneLocalEquiv I).glueLinearEquiv_eq
@@ -58,7 +58,7 @@ isomorphism canonical: it is the map `𝒪_{X'}(1) ⟶ 𝒪_{X'}` induced by the
 Rees algebra `A = ⨁ ℐⁿ`, and does not depend on `a`
 (`AlgebraicGeometry.chartEquiv_agree`). -/
 theorem incl_app_twistOneIsoExceptionalIdealModule_hom {V : (blowUp I).Opens}
-    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).1)
+    (hV : V ≤ (Stacks.BlowUpChartCover.chartOpen I U a).val)
     (t : ToType ((blowUpTwist I 1).val.obj (op V))) :
     ((Stacks.CartierAffineLocal.incl (exceptionalIdeal I)).val.app (op V)).hom
         (((twistOneIsoExceptionalIdealModule I).hom.val.app (op V)).hom t)

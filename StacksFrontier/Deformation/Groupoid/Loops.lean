@@ -71,7 +71,7 @@ knowing that the two copies of the equivalence are the same one. -/
 theorem evaluationArrowEquiv_symm_val (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : K.Evaluation T}
     (a : { a : K.arrows.obj T // K.source.app T a = x ∧ K.target.app T a = y }) :
-    (K.evaluationArrowEquiv T x y ((K.evaluationArrowEquiv T x y).symm a)).1 = a.1 :=
+    (K.evaluationArrowEquiv T x y ((K.evaluationArrowEquiv T x y).symm a)).val = a.val :=
   congrArg Subtype.val (Equiv.apply_symm_apply (K.evaluationArrowEquiv T x y) a)
 
 /-- A loop at an object `x` of an evaluation of a groupoid in functors: an arrow of the groupoid
@@ -90,7 +90,7 @@ def pointwiseLoops (K : GroupoidInFunctors.{u, v, w} D) (T : D) (x : K.Evaluatio
 arrow. -/
 theorem pointwiseLoops_val_cast (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : K.Evaluation T} (h : x = y) (a : pointwiseLoops K T x) :
-    (cast (congrArg (pointwiseLoops K T) h) a).1 = a.1 := by
+    (cast (congrArg (pointwiseLoops K T) h) a).val = a.val := by
   cases h
   rfl
 
@@ -99,29 +99,29 @@ to the loop `f⁻¹ a f` at `y`. -/
 noncomputable def conjugateLoopMap (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : K.Evaluation T} (f : x ⟶ y) : pointwiseLoops K T x → pointwiseLoops K T y := fun a =>
   let β := Groupoid.inv f ≫ (K.evaluationArrowEquiv T x x).symm a ≫ f
-  ⟨(K.evaluationArrowEquiv T y y β).1, (K.evaluationArrowEquiv T y y β).2.1,
-    (K.evaluationArrowEquiv T y y β).2.2⟩
+  ⟨(K.evaluationArrowEquiv T y y β).val, (K.evaluationArrowEquiv T y y β).property.1,
+    (K.evaluationArrowEquiv T y y β).property.2⟩
 
 /-- The arrow underlying the conjugate of a loop. -/
 theorem conjugateLoopMap_val (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : K.Evaluation T} (f : x ⟶ y) (a : pointwiseLoops K T x) :
-    (conjugateLoopMap K T f a).1 =
+    (conjugateLoopMap K T f a).val =
       (K.evaluationArrowEquiv T y y
-        (Groupoid.inv f ≫ (K.evaluationArrowEquiv T x x).symm a ≫ f)).1 :=
+        (Groupoid.inv f ≫ (K.evaluationArrowEquiv T x x).symm a ≫ f)).val :=
   rfl
 
 /-- Conjugation by an identity arrow is the identity on loops. -/
 theorem conjugateLoopMap_id (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     (x : K.Evaluation T) (a : pointwiseLoops K T x) :
-    (conjugateLoopMap K T (𝟙 x) a).1 = a.1 := by
+    (conjugateLoopMap K T (𝟙 x) a).val = a.val := by
   rw [conjugateLoopMap_val]
   simp
 
 /-- Conjugation by a composite is conjugation by the factors in turn. -/
 theorem conjugateLoopMap_comp (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y z : K.Evaluation T} (f : x ⟶ y) (g : y ⟶ z) (a : pointwiseLoops K T x) :
-    (conjugateLoopMap K T (f ≫ g) a).1 =
-      (conjugateLoopMap K T g (conjugateLoopMap K T f a)).1 := by
+    (conjugateLoopMap K T (f ≫ g) a).val =
+      (conjugateLoopMap K T g (conjugateLoopMap K T f a)).val := by
   set α := (K.evaluationArrowEquiv T x x).symm a with hα
   have hcat : Groupoid.inv (f ≫ g) ≫ α ≫ (f ≫ g) =
       Groupoid.inv g ≫ (Groupoid.inv f ≫ α ≫ f) ≫ g := by
@@ -132,7 +132,7 @@ theorem conjugateLoopMap_comp (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     apply Subtype.ext
     rw [Equiv.apply_symm_apply, conjugateLoopMap_val, hα]
   rw [conjugateLoopMap_val, conjugateLoopMap_val, hαf, ← hα]
-  exact congrArg (fun q => (K.evaluationArrowEquiv T z z q).1) hcat
+  exact congrArg (fun q => (K.evaluationArrowEquiv T z z q).val) hcat
 
 /-- The loop functor of an evaluation of a groupoid in functors: an object is sent to the type
 of loops at it, and an arrow to conjugation of loops by that arrow. -/
@@ -156,7 +156,7 @@ theorem loopConjugationFunctor_obj (K : GroupoidInFunctors.{u, v, w} D) (T : D)
 /-- The loop functor sends an arrow to conjugation of loops by that arrow. -/
 theorem loopConjugationFunctor_map_val (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : K.Evaluation T} (f : x ⟶ y) (a : pointwiseLoops K T x) :
-    ((loopConjugationFunctor K T).map f a).1 = (conjugateLoopMap K T f a).1 :=
+    ((loopConjugationFunctor K T).map f a).val = (conjugateLoopMap K T f a).val :=
   rfl
 
 end GroupoidInFunctors

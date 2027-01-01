@@ -165,7 +165,7 @@ private theorem isBirational_of_dense_isIso_morphismRestrict {A B : Scheme.{u}}
     [NoetherianSpace A] [NoetherianSpace B] (f : A ⟶ B) (U : B.Opens)
     (hU : Dense (U : Set B)) (hpre : Dense (f ⁻¹' (U : Set B))) [IsIso (f ∣_ U)] :
     IsBirational f := by
-  have hval (z : A) (hz : z ∈ f ⁻¹ᵁ U) : ((f ∣_ U) ⟨z, hz⟩).1 = f z :=
+  have hval (z : A) (hz : z ∈ f ⁻¹ᵁ U) : ((f ∣_ U) ⟨z, hz⟩).val = f z :=
     congrArg (fun g : (f ⁻¹ᵁ U).toScheme ⟶ B ↦ g ⟨z, hz⟩) (morphismRestrict_ι f U)
   have hmem {x : A} (hx : x ∈ genericPoints A) : x ∈ f ⁻¹ᵁ U :=
     mem_of_mem_genericPoints_of_dense (f ⁻¹ᵁ U) hpre hx
@@ -173,7 +173,7 @@ private theorem isBirational_of_dense_isIso_morphismRestrict {A B : Scheme.{u}}
     have H := U.ι.isOpenEmbedding.mem_genericPoints
       ((bijOn_genericPoints_of_iso (asIso (f ∣_ U))).mapsTo
         ((f ⁻¹ᵁ U).ι.isOpenEmbedding.mem_genericPoints_of_image (x := ⟨x, hmem hx⟩) hx))
-    change ((f ∣_ U) ⟨x, hmem hx⟩).1 ∈ genericPoints B at H
+    change ((f ∣_ U) ⟨x, hmem hx⟩).val ∈ genericPoints B at H
     rwa [← hval x (hmem hx)]
   refine isBirational_of_bijOn_of_isIso_stalkMap _ ⟨fun _ ↦ hgen, fun x hx y hy hxy ↦ ?_,
     fun y hy ↦ ?_⟩ fun x hx ↦ ?_
@@ -183,8 +183,8 @@ private theorem isBirational_of_dense_isIso_morphismRestrict {A B : Scheme.{u}}
   · have hyU := mem_of_mem_genericPoints_of_dense U hU hy
     obtain ⟨x, hx, he⟩ := (bijOn_genericPoints_of_iso (asIso (f ∣_ U))).surjOn
       (U.ι.isOpenEmbedding.mem_genericPoints_of_image (x := (⟨y, hyU⟩ : U.toScheme)) hy)
-    exact ⟨x.1, (f ⁻¹ᵁ U).ι.isOpenEmbedding.mem_genericPoints hx,
-      (hval x.1 x.2).symm.trans (congrArg Subtype.val he)⟩
+    exact ⟨x.val, (f ⁻¹ᵁ U).ι.isOpenEmbedding.mem_genericPoints hx,
+      (hval x.val x.property).symm.trans (congrArg Subtype.val he)⟩
   · exact (MorphismProperty.arrow_mk_iso_iff (P := .isomorphisms _)
       (morphismRestrictStalkMap f U ⟨x, hmem hx⟩)).mp
         (((isIso_iff_isIso_stalkMap (f ∣_ U)).mp inferInstance).2 _)
@@ -199,7 +199,7 @@ theorem isBirational_baseChangeMap (hV : IsPullback a b (ν ≫ q) j)
   have hiso : IsIso (baseChangeMap hV hW ∣_ (c ⁻¹ᵁ U)) :=
     isIso_baseChangeMap_morphismRestrict hV hW U
   refine isBirational_of_dense_isIso_morphismRestrict _ (c ⁻¹ᵁ U) (hU.preimage hc) ?_
-  show Dense ((baseChangeMap hV hW ⁻¹ᵁ (c ⁻¹ᵁ U) : V.Opens) : Set V)
+  change Dense ((baseChangeMap hV hW ⁻¹ᵁ (c ⁻¹ᵁ U) : V.Opens) : Set V)
   rw [baseChangeMap_preimage_preimage]
   exact hpre.preimage ha
 
@@ -273,7 +273,7 @@ theorem exists_normalizationScheme_iso_baseChangeMap_normalization_of_isBiration
     exists_normalizationScheme_iso_baseChangeMap_normalization hX hV hW
       (finite_irreducibleComponents_of_isCompact W)
       (fun U hU ↦ finite_irreducibleComponents_of_isCompact V _
-        (QuasiCompact.isCompact_preimage _ U.2 hU))
+        (QuasiCompact.isCompact_preimage _ U.is_open' hU))
       fun U _ ↦ hbirational.morphismRestrict U
   exact ⟨g, e, hg, he⟩
 

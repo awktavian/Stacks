@@ -643,8 +643,9 @@ private theorem etale_fixedPoints_of_inertia_eq_bot
   apply (RingHom.etale_algebraMap).mp
   apply RingHom.Etale.ofLocalizationSpanTarget (algebraMap RG B) s hs
   intro b
-  simpa only [← IsScalarTower.algebraMap_eq RG B (Localization.Away b.1),
-    RingHom.etale_algebraMap] using (show Algebra.Etale RG (Localization.Away b.1) from b.property)
+  simpa only [← IsScalarTower.algebraMap_eq RG B (Localization.Away b.val),
+    RingHom.etale_algebraMap] using (show Algebra.Etale RG (Localization.Away b.val)
+        from b.property)
 
 private theorem etale_of_invariant_of_inertia_eq_bot
     (A B G : Type u) [CommRing A] [CommRing B] [Algebra A B]
@@ -659,7 +660,7 @@ private theorem etale_of_invariant_of_inertia_eq_bot
   have hbij : Function.Bijective α := by
     refine ⟨fun x y hxy ↦ hinj (congrArg Subtype.val hxy), ?_⟩
     intro b
-    obtain ⟨a, ha⟩ := Algebra.IsInvariant.isInvariant (A := A) b.1 b.2
+    obtain ⟨a, ha⟩ := Algebra.IsInvariant.isInvariant (A := A) b.val b.property
     exact ⟨a, Subtype.ext ha⟩
   have : Algebra.Etale A RG := (RingHom.Etale.of_bijective hbij).toAlgebra
   have : IsScalarTower A RG B := .of_algebraMap_eq' rfl
@@ -921,7 +922,7 @@ private theorem finrank_sections_genericFiber
     intro c
     have hcint : _root_.IsIntegral Γ(X, U) (e_U.symm
         (algebraMap (integralClosure Γ(X, U) L) L c)) :=
-      IsIntegral.map e_U.symm.toAlgHom c.2
+      IsIntegral.map e_U.symm.toAlgHom c.property
     let n := (i.normalizationObjIso hU).inv
       (⟨e_U.symm (algebraMap (integralClosure Γ(X, U) L) L c), hcint⟩ :
         integralClosure Γ(X, U) Γ(Spec (.of L), i ⁻¹ᵁ U))
@@ -973,7 +974,7 @@ private theorem finrank_sections_genericFiber
   obtain ⟨⟨c, m⟩, hcm⟩ := IsLocalization.surj
     (Algebra.algebraMapSubmonoid (integralClosure Γ(X, U) L) (nonZeroDivisors Γ(X, U))) y
   obtain ⟨tc, htc⟩ := hint c
-  obtain ⟨tm, htm⟩ := hint m.1
+  obtain ⟨tm, htm⟩ := hint m.val
   have : Algebra.IsIntegral ↑X.functionField
       Γ(pullback i.fromNormalization (X.fromSpecStalk (genericPoint ↥X)), ⊤) :=
     Algebra.IsIntegral.of_finite _ _
@@ -985,10 +986,10 @@ private theorem finrank_sections_genericFiber
     exact (algebraMap ↑X.functionField L).injective.comp
       (IsFractionRing.injective Γ(X, U) ↑X.functionField)
   have hm0 : ψ tm ≠ 0 := by
-    obtain ⟨a, ha, hae⟩ := m.2
-    have h8 : (algebraMap (integralClosure Γ(X, U) L) L) m.1 =
+    obtain ⟨a, ha, hae⟩ := m.property
+    have h8 : (algebraMap (integralClosure Γ(X, U) L) L) m.val =
         algebraMap Γ(X, U) L a := by
-      rw [show m.1 = algebraMap Γ(X, U) (integralClosure Γ(X, U) L) a from hae.symm,
+      rw [show m.val = algebraMap Γ(X, U) (integralClosure Γ(X, U) L) a from hae.symm,
         ← IsScalarTower.algebraMap_apply]
     rw [htm, h8]
     intro h0
@@ -1157,9 +1158,9 @@ private theorem etale_integralClosure_of_ringEquiv
     Algebra.Etale SA (integralClosure SA SB) := by
   have hmem := isIntegral_of_ringEquiv d e hcomm
   let ι : integralClosure A B ≃+* integralClosure SA SB :=
-    { toFun c := ⟨e.symm c.1, (hmem c.1).mpr c.2⟩
-      invFun c := ⟨e c.1, (hmem (e c.1)).mp (by
-        rw [RingEquiv.symm_apply_apply]; exact c.2)⟩
+    { toFun c := ⟨e.symm c.val, (hmem c.val).mpr c.property⟩
+      invFun c := ⟨e c.val, (hmem (e c.val)).mp (by
+        rw [RingEquiv.symm_apply_apply]; exact c.property)⟩
       left_inv c := by ext; simp
       right_inv c := by ext; simp
       map_add' a b := by ext; simp
@@ -1480,7 +1481,6 @@ private lemma injective_tensorProduct_map
       LinearMap.lTensor R' f.toLinearMap z := by
     intro z
     induction z with
-    | zero => simp
     | tmul a b => simp
     | add x y hx hy => simp [map_add, hx, hy]
   have hl : Function.Injective (LinearMap.lTensor R' f.toLinearMap) :=
@@ -1588,8 +1588,8 @@ private lemma exists_primesOver_comap {R A : Type u} [CommRing R] [CommRing A] [
     ∃ (q : Ideal A) (_ : q.IsPrime) (_ : q.LiesOver p),
       q = m.comap (Algebra.TensorProduct.includeRight : A →ₐ[R] p.Fiber A).toRingHom :=
   ⟨((PrimeSpectrum.primesOverOrderIsoFiber R A p).symm ⟨m, inferInstance⟩ : Ideal A),
-    ((PrimeSpectrum.primesOverOrderIsoFiber R A p).symm ⟨m, inferInstance⟩).2.1,
-    ((PrimeSpectrum.primesOverOrderIsoFiber R A p).symm ⟨m, inferInstance⟩).2.2,
+    ((PrimeSpectrum.primesOverOrderIsoFiber R A p).symm ⟨m, inferInstance⟩).property.1,
+    ((PrimeSpectrum.primesOverOrderIsoFiber R A p).symm ⟨m, inferInstance⟩).property.2,
     PrimeSpectrum.coe_primesOverOrderIsoFiber_symm_apply ..⟩
 
 /-- Let `m` be a maximal ideal of the fibre `κ(p) ⊗ A` and `w` a prime of an `A`-algebra
@@ -1753,7 +1753,6 @@ private lemma finite_and_finrank_tensorProduct_le
       x ∈ Submodule.span (R' ⊗[R] K) (Set.range fun j => (1 : R') ⊗ₜ[R] b j) := by
     intro x
     induction x with
-    | zero => exact Submodule.zero_mem _
     | tmul a l =>
         have hl : a ⊗ₜ[R] l = ∑ j, a ⊗ₜ[R] (b.repr l j • b j) := by
           rw [← TensorProduct.tmul_sum, b.sum_repr l]

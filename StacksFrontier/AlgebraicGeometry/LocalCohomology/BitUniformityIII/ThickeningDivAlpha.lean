@@ -120,7 +120,7 @@ commutes with that power on the nose, so this is
 `Stacks.LocalCohomology.UniformityIII.ideal_thickeningIdeal_one_affineOpens` raised to the
 `n`-th power. -/
 theorem ideal_thickeningIdeal_affineOpens (n : ℕ) (V : (blowupScheme I).affineOpens) :
-    (thickeningIdeal I n).ideal V = Ideal.map (pullbackCoeffLE I V.1).hom I ^ n := by
+    (thickeningIdeal I n).ideal V = Ideal.map (pullbackCoeffLE I V.val).hom I ^ n := by
   have hpow : ∀ m : ℕ, (thickeningIdeal I m).ideal V =
       ((Scheme.IdealSheafData.ofIdealTop
         (Ideal.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom I)).comap
@@ -129,7 +129,7 @@ theorem ideal_thickeningIdeal_affineOpens (n : ℕ) (V : (blowupScheme I).affine
       ((Scheme.IdealSheafData.ofIdealTop
         (Ideal.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom I)).comap
           (Stacks.Blowup.toSpec I)) m) V
-  have hone : Ideal.map (pullbackCoeffLE I V.1).hom I =
+  have hone : Ideal.map (pullbackCoeffLE I V.val).hom I =
       ((Scheme.IdealSheafData.ofIdealTop
         (Ideal.map (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom I)).comap
           (Stacks.Blowup.toSpec I)).ideal V := by
@@ -143,19 +143,19 @@ of the pullback of `I`.** This is `ideal_thickeningIdeal_affineOpens` read throu
 `Stacks.LocalCohomology.UniformityIII.thickeningProj` by definitional unfolding of
 `SheafOfModules.unitToPushforwardObjUnit`. -/
 theorem mem_pow_of_app_thickeningProj_eq_zero (n : ℕ) (V : (blowupScheme I).affineOpens)
-    (c : Γ(blowupScheme I, V.1))
-    (hc : (thickeningProj I n).val.app (op V.1) (unitSection I V.1 c) = 0) :
-    c ∈ Ideal.map (pullbackCoeffLE I V.1).hom I ^ n := by
+    (c : Γ(blowupScheme I, V.val))
+    (hc : (thickeningProj I n).val.app (op V.val) (unitSection I V.val c) = 0) :
+    c ∈ Ideal.map (pullbackCoeffLE I V.val).hom I ^ n := by
   rw [← ideal_thickeningIdeal_affineOpens I n V, ← Scheme.IdealSheafData.ker_subschemeι_app]
   exact hc
 
 /-- The converse of `mem_pow_of_app_thickeningProj_eq_zero`: a section of `𝒪_X` over an affine
 open lying in the `n`-th power of the pullback of `I` is killed by `𝒪_X ⟶ 𝒪_{Yₙ}`. -/
 theorem app_thickeningProj_eq_zero_of_mem_pow (n : ℕ) (V : (blowupScheme I).affineOpens)
-    (c : Γ(blowupScheme I, V.1))
-    (hc : c ∈ Ideal.map (pullbackCoeffLE I V.1).hom I ^ n) :
-    (thickeningProj I n).val.app (op V.1) (unitSection I V.1 c) = 0 := by
-  have h : c ∈ RingHom.ker ((thickeningIdeal I n).subschemeι.app V.1).hom := by
+    (c : Γ(blowupScheme I, V.val))
+    (hc : c ∈ Ideal.map (pullbackCoeffLE I V.val).hom I ^ n) :
+    (thickeningProj I n).val.app (op V.val) (unitSection I V.val c) = 0 := by
+  have h : c ∈ RingHom.ker ((thickeningIdeal I n).subschemeι.app V.val).hom := by
     rw [Scheme.IdealSheafData.ker_subschemeι_app, ideal_thickeningIdeal_affineOpens I n V]
     exact hc
   exact h
@@ -181,10 +181,10 @@ theorem app_thickeningProj_map_eq_zero (k : ℕ) {U V : (blowupScheme I).Opens} 
 On an affine open each kernel is a power of one ideal of `Γ(X, V)`, by
 `mem_pow_of_app_thickeningProj_eq_zero`, so this is `Ideal.mul_mem_mul` and `pow_add`. -/
 theorem app_thickeningProj_mul_eq_zero_affineOpens (n m : ℕ)
-    (V : (blowupScheme I).affineOpens) (c d : Γ(blowupScheme I, V.1))
-    (hc : (thickeningProj I n).val.app (op V.1) (unitSection I V.1 c) = 0)
-    (hd : (thickeningProj I m).val.app (op V.1) (unitSection I V.1 d) = 0) :
-    (thickeningProj I (n + m)).val.app (op V.1) (unitSection I V.1 (c * d)) = 0 := by
+    (V : (blowupScheme I).affineOpens) (c d : Γ(blowupScheme I, V.val))
+    (hc : (thickeningProj I n).val.app (op V.val) (unitSection I V.val c) = 0)
+    (hd : (thickeningProj I m).val.app (op V.val) (unitSection I V.val d) = 0) :
+    (thickeningProj I (n + m)).val.app (op V.val) (unitSection I V.val (c * d)) = 0 := by
   refine app_thickeningProj_eq_zero_of_mem_pow I (n + m) V _ ?_
   rw [pow_add]
   exact Ideal.mul_mem_mul (mem_pow_of_app_thickeningProj_eq_zero I n V c hc)
@@ -221,8 +221,7 @@ theorem app_thickeningProj_mul_eq_zero (n m : ℕ) (V : (blowupScheme I).Opens)
 section Local
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 open AlgebraicGeometry.ProjectiveSpectrum.Proj (structureSheaf)
 
@@ -285,7 +284,7 @@ theorem exists_tensorObjTmul_app_one_succ_eq_zero (n q : ℕ) (U : (blowupScheme
         (homOfLE (le_top : U ≤ ⊤)).op)
       ((Stacks.Blowup.toSpec I).appTop.hom
         ((Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom b)))
-    (fun y => val_appTop_toSpec I b y.1)
+    (fun y => val_appTop_toSpec I b y.val)
   refine ⟨V, hV, hxV, ?_⟩
   have hfac : ((blowupTwist I q).val.map (homOfLE hV).op)
         ((ambientTwistMap I q).val.app (op U) c) =
@@ -380,7 +379,7 @@ theorem twistedThickeningIdealMap_comp_ambientTwistMap_comp_thickeningTwistProj_
         (sectionOfUnit I U.unop ((thickeningIdealι I n).val.app U a))
         (app_thickeningProj_app_thickeningIdealι_eq_zero I n U a) c x hx)) ?_
   refine Eq.symm ?_
-  show ((0 : (thickeningIdealSheaf I n ⊗ blowupTwist I (q + 1) :
+  change ((0 : (thickeningIdealSheaf I n ⊗ blowupTwist I (q + 1) :
       (blowupScheme I).Modules).val ⟶ (thickeningTwist I (n + 1) q).val).app U).hom _ = 0
   rfl
 
@@ -398,6 +397,7 @@ theorem kernel_ι_comp_ambientTwistMap_comp_thickeningTwistProj_eq_zero (n q : �
       (twistedThickeningIdealMap I n (q + 1))
       (twistedThickeningIdealMap_comp_thickeningTwistProj_eq_zero I n (q + 1))) :=
     isIso_kernelLift_twistedThickeningIdealMap I n (q + 1)
+  have := @IsIso.epi_of_iso _ _ _ _ _ this
   refine (cancel_epi (kernel.lift (thickeningTwistProj I n (q + 1))
     (twistedThickeningIdealMap I n (q + 1))
     (twistedThickeningIdealMap_comp_thickeningTwistProj_eq_zero I n (q + 1)))).mp ?_
@@ -454,12 +454,9 @@ The defining square of `divα` reduces it to the same statement for the ambient 
 theorem blowupΓMap_divα_thickeningSections (n q : ℕ) (x : (I ^ (q + 1) : Ideal A)) :
     blowupΓMap I (divα I n q) (thickeningSections I n (q + 1) x) =
       thickeningSections I (n + 1) q
-        ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.2⟩ := by
-  show blowupΓMap I (divα I n q)
-    (blowupΓMap I (thickeningTwistProj I n (q + 1)) (ambientSections I (q + 1) x)) = _
-  rw [← blowupΓMap_comp, thickeningTwistProj_comp_divα, blowupΓMap_comp,
-    blowupΓMap_ambientTwistMap_ambientSections]
-  rfl
+        ⟨(x : A), Ideal.pow_le_pow_right (Nat.le_succ q) x.property⟩ := by
+  rw [thickeningSections_apply, thickeningSections_apply, ← blowupΓMap_comp,
+    thickeningTwistProj_comp_divα, blowupΓMap_comp, blowupΓMap_ambientTwistMap_ambientSections]
 
 /-! ### Sections of the kernel, and the generators of the image -/
 
@@ -514,27 +511,27 @@ a section `y` of `ℐ_{Yₙ}` (`exists_app_kernel_ι_eq`, using
 `app_thickeningProj_eq_zero_of_mem_pow`); and the pure tensor `y ⊗ s'` is carried to
 `u·ambientTwistMap(s') = u·v·c`. -/
 theorem exists_app_twistedDiv_eq_smul (n q : ℕ) (V : (blowupScheme I).affineOpens)
-    (r : Γ(blowupScheme I, V.1))
-    (hr : r ∈ Ideal.map (pullbackCoeffLE I V.1).hom I ^ (n + 1))
-    (c : Γ(blowupTwist I q, V.1)) :
-    ∃ s : Γ((thickeningIdealSheaf I n ⊗ blowupTwist I (q + 1) : (blowupScheme I).Modules), V.1),
-      twistedDivSections I n q V.1 s = r • c := by
+    (r : Γ(blowupScheme I, V.val))
+    (hr : r ∈ Ideal.map (pullbackCoeffLE I V.val).hom I ^ (n + 1))
+    (c : Γ(blowupTwist I q, V.val)) :
+    ∃ s : Γ((thickeningIdealSheaf I n ⊗ blowupTwist I (q + 1) : (blowupScheme I).Modules), V.val),
+      twistedDivSections I n q V.val s = r • c := by
   rw [pow_succ] at hr
   refine Submodule.mul_induction_on hr ?_ ?_
   · intro u hu v hv
-    obtain ⟨s', hs'⟩ := exists_app_ambientTwistMap_eq_smul_of_mem_map I q V.1 v hv c
-    obtain ⟨y, hy⟩ := exists_app_kernel_ι_eq I (thickeningProj I n) V.1 (unitSection I V.1 u)
+    obtain ⟨s', hs'⟩ := exists_app_ambientTwistMap_eq_smul_of_mem_map I q V.val v hv c
+    obtain ⟨y, hy⟩ := exists_app_kernel_ι_eq I (thickeningProj I n) V.val (unitSection I V.val u)
       (app_thickeningProj_eq_zero_of_mem_pow I n V u hu)
     refine ⟨tensorObjTmul (blowupScheme I).toRingedSpace (thickeningIdealSheaf I n)
-      (blowupTwist I (q + 1)) (op V.1) y s', ?_⟩
-    show ((ambientTwistMap I q).val.app (op V.1))
-        (((twistedThickeningIdealMap I n (q + 1)).val.app (op V.1))
+      (blowupTwist I (q + 1)) (op V.val) y s', ?_⟩
+    change ((ambientTwistMap I q).val.app (op V.val))
+        (((twistedThickeningIdealMap I n (q + 1)).val.app (op V.val))
           (tensorObjTmul (blowupScheme I).toRingedSpace (thickeningIdealSheaf I n)
-            (blowupTwist I (q + 1)) (op V.1) y s')) = (u * v) • c
-    rw [app_twistedThickeningIdealMap_tmul I n (q + 1) V.1 y s',
-      show sectionOfUnit I V.1 ((thickeningIdealι I n).val.app (op V.1) y) = u from hy]
-    refine Eq.trans (((ambientTwistMap I q).val.app (op V.1)).hom.map_smul
-      (u : (blowupScheme I).ringCatSheaf.obj.obj (op V.1)) s') ?_
+            (blowupTwist I (q + 1)) (op V.val) y s')) = (u * v) • c
+    rw [app_twistedThickeningIdealMap_tmul I n (q + 1) V.val y s',
+      show sectionOfUnit I V.val ((thickeningIdealι I n).val.app (op V.val) y) = u from hy]
+    refine Eq.trans (((ambientTwistMap I q).val.app (op V.val)).hom.map_smul
+      (u : (blowupScheme I).ringCatSheaf.obj.obj (op V.val)) s') ?_
     rw [hs']
     exact smul_smul u v c
   · intro r₁ r₂ h₁ h₂
@@ -553,6 +550,21 @@ theorem twistedThickeningIdealMap_comp_ambientTwistMap_comp_eq_zero (n q : ℕ) 
   exact twistedThickeningIdealMap_comp_ambientTwistMap_comp_thickeningTwistProj_eq_zero I n q
 
 /-! ### The image is the whole kernel -/
+
+/-- `Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection` in `X.Modules`:
+a section of `M ⊗ N` is, on a covering sieve, a finite sum of local pure tensors. That lemma is
+stated for the `sheafTensor` object over `structureSheafRing X.toRingedSpace`; the tensor product
+being built on the sealed sheafification, identifying the two spellings at the concrete twists
+exhausts the recursion depth, so they meet here, for variables. -/
+private theorem modules_exists_sieve_sum_tensorObjTmul {X : Scheme.{u}} (M N : X.Modules)
+    (U : X.Opens) (t : (M ⊗ N).val.obj (op U)) :
+    ∃ S : Sieve U, S ∈ Stacks.SheafOfModules.TensorStalkRingedSpace.JX X.toRingedSpace U ∧
+      ∀ ⦃V : X.Opens⦄ (k : V ⟶ U), S.arrows k →
+        ∃ (n : ℕ) (a : Fin n → Γ(M, V)) (b : Fin n → Γ(N, V)),
+          (M ⊗ N).val.map k.op t =
+            ∑ j, tensorObjTmul X.toRingedSpace M N (op V) (a j) (b j) :=
+  Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection
+    (X := X.toRingedSpace) (F := M) N U t
 
 /-- **Every section of the kernel of `𝒪_X(q) ⟶ 𝒪_{Y_{n+1}}(q)` is locally in the image of
 `ℐ_{Yₙ} ⊗ 𝒪_X(q+1) → 𝒪_X(q)`.**
@@ -593,13 +605,13 @@ theorem exists_restrict_eq_app_twistedDiv (n q : ℕ) (U : (blowupScheme I).Open
       (IsIso.inv_hom_id (kernel.lift (thickeningTwistProj I (n + 1) q)
         (twistedThickeningIdealMap I (n + 1) q)
         (twistedThickeningIdealMap_comp_thickeningTwistProj_eq_zero I (n + 1) q)))
-  obtain ⟨S, hSmem, hS⟩ := Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection
-    (X := (blowupScheme I).toRingedSpace) (F := thickeningIdealSheaf I (n + 1))
-    (blowupTwist I q) U z
+  obtain ⟨S, hSmem, hS⟩ :=
+    modules_exists_sieve_sum_tensorObjTmul (thickeningIdealSheaf I (n + 1)) (blowupTwist I q) U z
   obtain ⟨W, k, hSk, hxW⟩ := (Opens.mem_grothendieckTopology _).mp hSmem x hxU
   obtain ⟨V, hVaff, hxV, hVW⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp (blowupScheme I).isBasis_affineOpens hxW
-  have hVU : V ≤ U := hVW.trans (leOfHom k)
+  lift V to (blowupScheme I).affineOpens using hVaff
+  have hVU : V.val ≤ U := hVW.trans (leOfHom k)
   obtain ⟨m, a, b, hab⟩ := hS (homOfLE hVW ≫ k) (S.downward_closed hSk _)
   rw [show (homOfLE hVW ≫ k) = homOfLE hVU from by rw [← homOfLE_leOfHom k, homOfLE_comp]]
     at hab
@@ -612,19 +624,15 @@ theorem exists_restrict_eq_app_twistedDiv (n q : ℕ) (U : (blowupScheme I).Open
       ((kernel.ι (thickeningTwistProj I (n + 1) q)).val.app (op U) t) =
       ∑ j : Fin m,
         sectionOfUnit I V ((thickeningIdealι I (n + 1)).val.app (op V) (a j)) • b j := by
-    have hab' : (thickeningIdealSheaf I (n + 1) ⊗ blowupTwist I q :
-          (blowupScheme I).Modules).val.map (homOfLE hVU).op z =
-        ∑ j : Fin m, tensorObjTmul (blowupScheme I).toRingedSpace
-          (thickeningIdealSheaf I (n + 1)) (blowupTwist I q) (op V) (a j) (b j) := hab
-    rw [hU', ← PresheafOfModules.naturality_apply, hab', map_sum]
-    exact Finset.sum_congr rfl fun j _ =>
-      app_twistedThickeningIdealMap_tmul I (n + 1) q V (a j) (b j)
+    rw [hU', ← PresheafOfModules.naturality_apply, hab, map_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [app_twistedThickeningIdealMap_tmul I (n + 1) q V (a j) (b j)]
   refine ⟨V, hVU, hxV, ?_⟩
   obtain ⟨s, hs⟩ := exists_eq_sum_of_forall_mem_range (twistedDivSections I n q V)
     (Finset.univ : Finset (Fin m))
     (fun j => sectionOfUnit I V ((thickeningIdealι I (n + 1)).val.app (op V) (a j)) • b j)
-    (fun j _ => exists_app_twistedDiv_eq_smul I n q ⟨V, hVaff⟩ _
-      (mem_pow_of_app_thickeningProj_eq_zero I (n + 1) ⟨V, hVaff⟩ _
+    (fun j _ => exists_app_twistedDiv_eq_smul I n q V _
+      (mem_pow_of_app_thickeningProj_eq_zero I (n + 1) V _
         (app_thickeningProj_app_thickeningIdealι_eq_zero I (n + 1) (op V) (a j))) (b j))
   exact ⟨s, hs.trans hVsum.symm⟩
 

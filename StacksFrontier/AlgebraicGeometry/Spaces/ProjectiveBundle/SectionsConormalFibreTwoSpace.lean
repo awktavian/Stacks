@@ -62,8 +62,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **The section of `𝐏((x^*ℰ)_Zar) ⟶ T` attached to a point of `𝐏(ℰ)` over a scheme point `x`**
 (Stacks 084B and the comparison of `x^*Sym(ℰ)` with `Sym(x^*ℰ)`). -/
-def pointRelativeProjSection (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
-    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+def pointRelativeProjSection (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
+    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       w ≫ (projectiveBundleπ X E hE hb).hom = x}) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T x
     {s : (BigFppfOver.toScheme B S hS).obj T ⟶
@@ -73,26 +73,26 @@ def pointRelativeProjSection (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
   situationSectionsEquiv (pointZariskiModule X E T x) (pointsEquivSections X E hE hb T x w)
 
 /-- The section of the relative Proj attached to a point, through the fibre of Stacks 084B. -/
-theorem pointsEquivSections_coe (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
-    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+theorem pointsEquivSections_coe (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
+    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       w ≫ (projectiveBundleπ X E hE hb).hom = x}) :
-    (pointsEquivSections X E hE hb T x w).1 =
+    (pointsEquivSections X E hE hb T x w).val =
       (BigFppfOver.toScheme B S hS).map
           ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver T x (𝟙 T)
-            ⟨w.1, w.2.trans (yoneda_map_id_comp_eq x).symm⟩).1 ≫
+            ⟨w.val, w.property.trans (yoneda_map_id_comp_eq x).symm⟩).val ≫
         ((projectiveBundleSituation X E hE hb).relativeProjPoints.fibreIso T x).hom ≫
           (pointProjIso X E hE hb T x).hom :=
   Category.assoc _ _ _
 
 /-- The section attached to a point is the section of the fibre of Stacks 084B followed by the
 identification of the fibre with the projective bundle. -/
-theorem pointBundleSection_eq (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
-    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+theorem pointBundleSection_eq (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
+    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       w ≫ (projectiveBundleπ X E hE hb).hom = x}) :
-    (pointRelativeProjSection X E hE hb T x w).1 =
+    (pointRelativeProjSection X E hE hb T x w).val =
       (BigFppfOver.toScheme B S hS).map
           ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver T x (𝟙 T)
-            ⟨w.1, w.2.trans (yoneda_map_id_comp_eq x).symm⟩).1 ≫
+            ⟨w.val, w.property.trans (yoneda_map_id_comp_eq x).symm⟩).val ≫
         (pointFibreProjectiveBundleIso X E hE hb T x).hom := by
   have := isQuasicoherent_pointZariskiModule X E hE T x
   refine (situationSectionsEquiv_apply_coe (pointZariskiModule X E T x) _).trans ?_
@@ -102,8 +102,8 @@ theorem pointBundleSection_eq (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1
 /-- **The class of a point is the class of its section** under Stacks 0B3V on `T`, through the
 dictionary of invertible quotients of Zariski readings. -/
 theorem projectiveBundleSectionsEquiv_pointBundleSection (T : BigFppfOver B S hS)
-    (x : yoneda.obj T ⟶ X.1)
-    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+    (x : yoneda.obj T ⟶ X.obj)
+    (w : {w : yoneda.obj T ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       w ≫ (projectiveBundleπ X E hE hb).hom = x}) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T x
     Stacks.RelativeProj.projectiveBundleSectionsEquiv (pointRelativeProjSection X E hE hb T x w) =
@@ -114,19 +114,19 @@ theorem projectiveBundleSectionsEquiv_pointBundleSection (T : BigFppfOver B S hS
     (symmetricSectionsEquivInvertibleQuotientClass_eq (pointZariskiModule X E T x) _).symm.trans ?_
   simp only [pointsEquivInvertibleQuotientClass, Equiv.trans_apply, Equiv.apply_symm_apply]
 
-variable {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1)
+variable {T : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj)
 
 /-- The section of the fibre attached to the point `k ≫ t` of a morphism `k` into the fibre
 `𝐏(ℰ)_T`, followed by the comparison of fibres along `j = k ≫ (𝐏(ℰ)_T ⟶ T)`, is `k`. -/
 theorem pointEquivOver_comp_fibreComparison {Z : BigFppfOver B S hS}
     (k : Z ⟶ (projectiveBundleSituation X E hE hb).relativeProjPoints.fibre T u) (j : Z ⟶ T)
     (hj : k ≫ (projectiveBundleSituation X E hE hb).relativeProjPoints.fibreHom T u = j)
-    (w : {w : yoneda.obj Z ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+    (w : {w : yoneda.obj Z ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       w ≫ (projectiveBundleπ X E hE hb).hom = yoneda.map (𝟙 Z) ≫ yoneda.map j ≫ u})
     (hk : yoneda.map k ≫ (projectiveBundleSituation X E hE hb).relativeProjPoints.fibreToSpace T u =
-      w.1) :
+      w.val) :
     ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver Z (yoneda.map j ≫ u)
-        (𝟙 Z) w).1 ≫
+        (𝟙 Z) w).val ≫
       (projectiveBundleSituation X E hE hb).relativeProjPoints.fibreComparison T u j = k := by
   apply Yoneda.fullyFaithful.map_injective
   refine ((projectiveBundleSituation X E hE hb).relativeProjPoints.isPullback T u).hom_ext ?_ ?_
@@ -134,16 +134,17 @@ theorem pointEquivOver_comp_fibreComparison {Z : BigFppfOver B S hS}
       (yoneda.map_comp _ _)).trans ((Category.assoc _ _ _).trans
         ((congrArg (yoneda.map
           ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver
-            Z (yoneda.map j ≫ u) (𝟙 Z) w).1 ≫ ·)
+            Z (yoneda.map j ≫ u) (𝟙 Z) w).val ≫ ·)
           (RelativeProjPoints.map_fibreComparison_comp_fibreToSpace _ T u j)).trans
           ((RelativeProjPoints.map_pointEquivOver _ Z (yoneda.map j ≫ u) (𝟙 Z) w).trans hk.symm))))
   · exact ((yoneda.map_comp _ _).symm.trans (congrArg yoneda.map ((Category.assoc _ _ _).trans
       ((congrArg (((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver
-          Z (yoneda.map j ≫ u) (𝟙 Z) w).1 ≫ ·)
+          Z (yoneda.map j ≫ u) (𝟙 Z) w).val ≫ ·)
         (RelativeProjPoints.fibreComparison_comp_fibreHom _ T u j)).trans
         ((Category.assoc _ _ _).symm.trans ((congrArg (· ≫ j)
           ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver Z
-            (yoneda.map j ≫ u) (𝟙 Z) w).2).trans ((Category.id_comp j).trans hj.symm))))))).trans
+            (yoneda.map j ≫ u) (𝟙 Z) w).property).trans
+                ((Category.id_comp j).trans hj.symm))))))).trans
       (yoneda.map_comp _ _)
 
 /-- **The section of a point of the fibre, followed by the base change of projective bundles, is
@@ -153,13 +154,13 @@ by `𝐏(((u ∘ j)^*ℰ)_Zar) ⟶ 𝐏((u^*ℰ)_Zar)` is `k` followed by the id
 theorem pointBundleSection_comp_projectiveBundleBaseChange {Z : BigFppfOver B S hS}
     (k : Z ⟶ (projectiveBundleSituation X E hE hb).relativeProjPoints.fibre T u) (j : Z ⟶ T)
     (hj : k ≫ (projectiveBundleSituation X E hE hb).relativeProjPoints.fibreHom T u = j)
-    (w : {w : yoneda.obj Z ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+    (w : {w : yoneda.obj Z ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       w ≫ (projectiveBundleπ X E hE hb).hom = yoneda.map j ≫ u})
     (hk : yoneda.map k ≫ (projectiveBundleSituation X E hE hb).relativeProjPoints.fibreToSpace T u =
-      w.1) :
+      w.val) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T u
     haveI := isQuasicoherent_pointZariskiModule X E hE Z (yoneda.map j ≫ u)
-    (pointRelativeProjSection X E hE hb Z (yoneda.map j ≫ u) w).1 ≫
+    (pointRelativeProjSection X E hE hb Z (yoneda.map j ≫ u) w).val ≫
         Stacks.RelativeProj.projectiveBundleBaseChange ((BigFppfOver.toScheme B S hS).map j)
           (pointZariskiModule X E T u) (pointZariskiModule X E Z (yoneda.map j ≫ u))
           (pointZariskiModuleBaseChangeIso X E hE u j) =
@@ -172,7 +173,7 @@ theorem pointBundleSection_comp_projectiveBundleBaseChange {Z : BigFppfOver B S 
     (pointBundleSection_eq X E hE hb Z (yoneda.map j ≫ u) w)).trans
     ((Category.assoc _ _ _).trans ((congrArg ((BigFppfOver.toScheme B S hS).map
       ((projectiveBundleSituation X E hE hb).relativeProjPoints.pointEquivOver Z
-        (yoneda.map j ≫ u) (𝟙 Z) ⟨w.1, w.2.trans (yoneda_map_id_comp_eq _).symm⟩).1 ≫ ·)
+        (yoneda.map j ≫ u) (𝟙 Z) ⟨w.val, w.property.trans (yoneda_map_id_comp_eq _).symm⟩).val ≫ ·)
       (toScheme_map_fibreComparison_comp_pointFibreProjectiveBundleIso X E hE hb u j)).trans
       ((Category.assoc _ _ _).symm.trans
         (congrArg (· ≫ (pointFibreProjectiveBundleIso X E hE hb T u).hom)
@@ -182,7 +183,7 @@ theorem pointBundleSection_comp_projectiveBundleBaseChange {Z : BigFppfOver B S 
 
 /-- The identification of the fibre with the projective bundle lies over the test object. -/
 theorem pointFibreProjectiveBundleIso_hom_comp_projectiveBundleToBase (T : BigFppfOver B S hS)
-    (x : yoneda.obj T ⟶ X.1) :
+    (x : yoneda.obj T ⟶ X.obj) :
     haveI := isQuasicoherent_pointZariskiModule X E hE T x
     (pointFibreProjectiveBundleIso X E hE hb T x).hom ≫
         Stacks.RelativeProj.projectiveBundleToBase _ (pointZariskiModule X E T x) =
@@ -258,15 +259,15 @@ variable {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
 /-- **The class of the image of a point under `𝐏(g^*ℰ) ⟶ 𝐏(ℰ)`** is the class of the point,
 transported along `(x' ≫ g)^*ℰ ≅ x'^* g^*ℰ`, with the point of `X` given up to equality. -/
 theorem pointsEquivInvertibleQuotientClass_projectiveBundleBaseChange {Z : BigFppfOver B S hS}
-    (x' : yoneda.obj Z ⟶ X'.1)
+    (x' : yoneda.obj Z ⟶ X'.obj)
     (w' : {w : yoneda.obj Z ⟶ (relativeProjSymmetricAlgebra X' ((modulePullback B S hS g).obj E)
-        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').1 //
+        (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').obj //
       w ≫ (projectiveBundleπ X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb').hom = x'})
-    (x₂ : yoneda.obj Z ⟶ X.1) (hx : x' ≫ g.hom = x₂)
-    (w₂ : {w : yoneda.obj Z ⟶ (relativeProjSymmetricAlgebra X E hE hb).1 //
+    (x₂ : yoneda.obj Z ⟶ X.obj) (hx : x' ≫ g.hom = x₂)
+    (w₂ : {w : yoneda.obj Z ⟶ (relativeProjSymmetricAlgebra X E hE hb).obj //
       w ≫ (projectiveBundleπ X E hE hb).hom = x₂})
-    (hw : w'.1 ≫ (projectiveBundleBaseChange X E hE hb g hb').hom = w₂.1) :
+    (hw : w'.val ≫ (projectiveBundleBaseChange X E hE hb g hb').hom = w₂.val) :
     pointsEquivInvertibleQuotientClass X E hE hb Z x₂ w₂ =
       invertibleQuotientTransportClass
         (eqToIso (congrArg (fun y => (modulePullback B S hS (pointHom y)).obj E) hx.symm) ≪≫
@@ -308,7 +309,7 @@ theorem modulePullback_congr {Y X₀ : AlgebraicSpaces B S hS} {d d' : Y ⟶ X�
 
 /-- The comparison `a^* d^* ≅ (d ∘ a)^*` along equal morphisms `d = d'`. -/
 theorem modulePullbackCompIso_inv_app_map_eqToHom_hom_app (a : W ⟶ Y) {d d' : Y ⟶ X₀}
-    (hd : d = d') (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (hd : d = d') (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompIso B S hS a d).inv.app M ≫
         (modulePullback B S hS a).map ((eqToHom (modulePullback_congr hd)).app M) ≫
         (modulePullbackCompIso B S hS a d').hom.app M =
@@ -319,7 +320,7 @@ theorem modulePullbackCompIso_inv_app_map_eqToHom_hom_app (a : W ⟶ Y) {d d' : 
 
 /-- The associativity coherence of Stacks 03LU, with the inner comparison moved across. -/
 theorem modulePullbackCompIso_inv_app_inv_app_map_hom_app (a : W ⟶ Y) (b : Y ⟶ X₁)
-    (c : X₁ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (c : X₁ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompIso B S hS (a ≫ b) c).inv.app M ≫
         (modulePullbackCompIso B S hS a b).inv.app ((modulePullback B S hS c).obj M) ≫
         (modulePullback B S hS a).map ((modulePullbackCompIso B S hS b c).hom.app M) =
@@ -330,7 +331,7 @@ theorem modulePullbackCompIso_inv_app_inv_app_map_hom_app (a : W ⟶ Y) (b : Y �
 /-- `modulePullbackCompIso_inv_app_inv_app_map_hom_app` with the associativity of the composite
 carried by an explicit identification. -/
 theorem modulePullbackCompIso_inv_app_inv_app_map_hom_app_eqToHom (a : W ⟶ Y) (b : Y ⟶ X₁)
-    (c : X₁ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (c : X₁ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompIso B S hS (a ≫ b) c).inv.app M ≫
         (modulePullbackCompIso B S hS a b).inv.app ((modulePullback B S hS c).obj M) ≫
         (modulePullback B S hS a).map ((modulePullbackCompIso B S hS b c).hom.app M) =
@@ -343,7 +344,7 @@ theorem modulePullbackCompIso_inv_app_inv_app_map_hom_app_eqToHom (a : W ⟶ Y) 
 /-- `modulePullbackCompIso_assoc_inv_app` rearranged, with the associativity of the composite
 carried by an explicit identification. -/
 theorem modulePullbackCompIso_map_inv_app_hom_app_eqToHom (a : W ⟶ Y) (b' : Y ⟶ Y₂)
-    (c' : Y₂ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (c' : Y₂ ⟶ X₀) (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullback B S hS a).map ((modulePullbackCompIso B S hS b' c').inv.app M) ≫
         (modulePullbackCompIso B S hS a b').hom.app ((modulePullback B S hS c').obj M) =
       (modulePullbackCompIso B S hS a (b' ≫ c')).hom.app M ≫
@@ -370,7 +371,8 @@ theorem _root_.CategoryTheory.modulePullbackCompIso_square_paste {𝒞 : Type*} 
 /-- The inverse images along the two factorizations of a commutative square `b ≫ c = b' ≫ c'`,
 preceded by `a`, agree. -/
 theorem modulePullback_obj_square_eq (a : W ⟶ Y) (b : Y ⟶ X₁) (c : X₁ ⟶ X₀)
-    (b' : Y ⟶ Y₂) (c' : Y₂ ⟶ X₀) (hbc : b ≫ c = b' ≫ c') (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (b' : Y ⟶ Y₂) (c' : Y₂ ⟶ X₀) (hbc : b ≫ c = b' ≫
+        c') (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullback B S hS ((a ≫ b') ≫ c')).obj M =
       (modulePullback B S hS ((a ≫ b) ≫ c)).obj M := by
   rw [Category.assoc, Category.assoc, hbc]
@@ -378,7 +380,8 @@ theorem modulePullback_obj_square_eq (a : W ⟶ Y) (b : Y ⟶ X₁) (c : X₁ �
 /-- **The comparisons of inverse images along the two factorizations of a commutative square
 `b ≫ c = b' ≫ c'`, preceded by `a`** (Stacks 03LU). -/
 theorem modulePullbackCompIso_square_coherence (a : W ⟶ Y) (b : Y ⟶ X₁) (c : X₁ ⟶ X₀)
-    (b' : Y ⟶ Y₂) (c' : Y₂ ⟶ X₀) (hbc : b ≫ c = b' ≫ c') (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (b' : Y ⟶ Y₂) (c' : Y₂ ⟶ X₀) (hbc : b ≫ c = b' ≫
+        c') (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     eqToHom (modulePullback_obj_square_eq a b c b' c' hbc M) ≫
         (modulePullbackCompIso B S hS (a ≫ b) c).inv.app M ≫
         (modulePullbackCompIso B S hS a b).inv.app ((modulePullback B S hS c).obj M) ≫
@@ -396,7 +399,7 @@ theorem modulePullbackCompIso_square_coherence (a : W ⟶ Y) (b : Y ⟶ X₁) (c
 
 /-- The comparison `a^* c^* ≅ (a ≫ c)^*` along equal morphisms `a = a'`. -/
 theorem modulePullbackCompIso_inv_app_of_eq {x y : W ⟶ X₁} (e : x = y) (c : X₁ ⟶ X₀)
-    (M : Modules.{u, u} B S hS X₀.1 X₀.2) :
+    (M : Modules.{u, u} B S hS X₀.obj X₀.property) :
     (modulePullbackCompIso B S hS x c).inv.app M =
       eqToHom (show (modulePullback B S hS (x ≫ c)).obj M = (modulePullback B S hS (y ≫ c)).obj M
           by rw [e]) ≫ (modulePullbackCompIso B S hS y c).inv.app M ≫
@@ -432,7 +435,7 @@ theorem _root_.CategoryTheory.pointZariskiModule_twoSpace_paste {𝒞 : Type*} [
 section TwoSpaceCocycle
 
 variable {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) {T' : BigFppfOver B S hS}
-  (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
+  (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T) (hvh : v ≫ g.hom = yoneda.map h ≫ u)
 
 include hvh in
 /-- The point `u ∘ h ∘ f'` of `X` is `g ∘ v ∘ f'`. -/
@@ -454,7 +457,7 @@ def pointTwoSpaceCompIso {Z : BigFppfOver B S hS} (f' : Z ⟶ T') :
 /-- A square `eS ≫ x₀ ≫ y ≫ aH ≫ aE ≫ aI ≫ j = k₀`, with its edges identified up to identities and
 an inverse pair `ε₂i ≫ ε₂ = 𝟙`, gives `(eφ ≫ x) ≫ y ≫ A ≫ j = k`. -/
 theorem _root_.CategoryTheory.comp_eq_of_square_of_eqToHom {𝒞 : Type*} [Category 𝒞]
-    {P₀ P₀' P₁ P₁' P₂ P₂' P₃ P₄ P₅ P₆ P₇ : 𝒞} (eφ : P₀ ⟶ P₁) (eS : P₀' ⟶ P₁') (ε₁ : P₁' ⟶ P₁)
+    {P₀ P₀' P₁ P₁' P₂ P₃ P₄ P₅ P₆ P₇ : 𝒞} (eφ : P₀ ⟶ P₁) (eS : P₀' ⟶ P₁') (ε₁ : P₁' ⟶ P₁)
     (x : P₁ ⟶ P₂) (ε₁' : P₂ ⟶ P₂) (y : P₂ ⟶ P₃) (aH : P₃ ⟶ P₄) (aE : P₄ ⟶ P₅) (aI : P₅ ⟶ P₆)
     (j : P₆ ⟶ P₇) (A : P₃ ⟶ P₆) (ε₂ : P₀' ⟶ P₀) (ε₂i : P₀ ⟶ P₀') (k : P₀ ⟶ P₇) (ε₂' : P₇ ⟶ P₇)
     (x₀ : P₁' ⟶ P₂) (k₀ : P₀' ⟶ P₇) (sq : eS ≫ x₀ ≫ y ≫ aH ≫ aE ≫ aI ≫ j = k₀)

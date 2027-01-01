@@ -76,7 +76,7 @@ noncomputable abbrev pairOverTo {C : SmallAlg (ringOf B S hS T') B.cutoff}
 noncomputable def isomToArr {C : SmallAlg (ringOf B S hS T') B.cutoff}
     {φ : specOver C ⟶ specOver (pairAlg P)} (h : pairAlg P ⟶ C) (p : specOverMap h = φ)
     (s : (pairIsom a ι).obj (op (Over.mk φ))) : Arr a ι C :=
-  morToArr a ι h.hom.hom ((pairIsom a ι).map (pairOverTo h p).op s).1
+  morToArr a ι h.hom.hom ((pairIsom a ι).map (pairOverTo h p).op s).val
 
 /-- The arrow `isomToArr h p s` does not depend on the choice of `h` with `Spec h = φ`. -/
 theorem isomToArr_congr {C : SmallAlg (ringOf B S hS T') B.cutoff}
@@ -89,14 +89,15 @@ theorem isomToArr_congr {C : SmallAlg (ringOf B S hS T') B.cutoff}
 /-- **The arrow of a point of the space of arrows over `T'`.** -/
 noncomputable def relToArr {C : SmallAlg (ringOf B S hS T') B.cutoff}
     (r : (relPoints T' (arrSpaceToBase a ι)).obj C) : Arr a ι C :=
-  isomToArr a ι (exists_specOverMap r.1.1 r.2).choose (exists_specOverMap r.1.1 r.2).choose_spec
-    r.1.2
+  isomToArr a ι (exists_specOverMap r.val.1 r.property).choose (exists_specOverMap r.val.1
+      r.property).choose_spec
+    r.val.2
 
 /-- The arrow of a point of the space of arrows over `T'` lying over `Spec h` is
 `isomToArr h p` of its section. -/
 theorem relToArr_eq {C : SmallAlg (ringOf B S hS T') B.cutoff}
     (r : (relPoints T' (arrSpaceToBase a ι)).obj C) (h : pairAlg P ⟶ C)
-    (p : specOverMap h = r.1.1) : relToArr a ι r = isomToArr a ι h p r.1.2 :=
+    (p : specOverMap h = r.val.1) : relToArr a ι r = isomToArr a ι h p r.val.2 :=
   isomToArr_congr a ι _ _ _ _ _
 
 /-- The point of the space of arrows given by a point `Spec h` of `Spec (P ⊗ P)` and a section of
@@ -109,13 +110,13 @@ noncomputable def arrPt {C : SmallAlg (ringOf B S hS T') B.cutoff} (h : pairAlg 
 /-- The arrow of the point `arrPt h s` is `morToArr` of the isomorphism `s`. -/
 theorem relToArr_arrPt {C : SmallAlg (ringOf B S hS T') B.cutoff} (h : pairAlg P ⟶ C)
     (s : (pairIsom a ι).obj (op (pairOver P h.hom.hom))) :
-    relToArr a ι (arrPt a ι h s) = morToArr a ι h.hom.hom s.1 := by
+    relToArr a ι (arrPt a ι h s) = morToArr a ι h.hom.hom s.val := by
   refine (relToArr_eq a ι _ h rfl).trans ?_
   have e : pairOverTo (P := P) h rfl = 𝟙 _ := Over.OverMorphism.ext rfl
-  show morToArr a ι h.hom.hom ((pairIsom a ι).map (pairOverTo h rfl).op s).1 = _
+  change morToArr a ι h.hom.hom ((pairIsom a ι).map (pairOverTo h rfl).op s).val = _
   rw [e, op_id]
   exact congrArg (fun t => morToArr a ι h.hom.hom (Subtype.val t))
-    (FunctorToTypes.map_id_apply (pairIsom a ι) s)
+    ((pairIsom a ι).map_id_apply _ s)
 
 /-- Every point of the space of arrows over `T'` is of the form `arrPt h s`. -/
 theorem exists_arrPt {C : SmallAlg (ringOf B S hS T') B.cutoff}
@@ -129,11 +130,11 @@ theorem exists_arrPt {C : SmallAlg (ringOf B S hS T') B.cutoff}
 /-- A morphism of a fibre of a category fibred in groupoids is an isomorphism. -/
 theorem isIso_fiber_hom {W : BigFppfOver B S hS} {x y : 𝒳.val.p.Fiber W} (m : x ⟶ y) :
     IsIso m := by
-  have := m.2
-  have := 𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift (𝟙 W) m.1
-  have : IsIso m.1 := Functor.IsStronglyCartesian.isIso_of_base_isIso 𝒳.val.p (𝟙 W) m.1
-  exact ⟨⟨⟨CategoryTheory.inv m.1, inferInstance⟩, Functor.Fiber.hom_ext (IsIso.hom_inv_id m.1),
-    Functor.Fiber.hom_ext (IsIso.inv_hom_id m.1)⟩⟩
+  have := m.property
+  have := 𝒳.isFiberedInGroupoids.isStronglyCartesian_homLift (𝟙 W) m.val
+  have : IsIso m.val := Functor.IsStronglyCartesian.isIso_of_base_isIso 𝒳.val.p (𝟙 W) m.val
+  exact ⟨⟨⟨CategoryTheory.inv m.val, inferInstance⟩, Functor.Fiber.hom_ext (IsIso.hom_inv_id m.val),
+    Functor.Fiber.hom_ext (IsIso.inv_hom_id m.val)⟩⟩
 
 /-- **The arrow of a point is injective.** -/
 theorem relToArr_injective {C : SmallAlg (ringOf B S hS T') B.cutoff} :
@@ -167,9 +168,9 @@ theorem relToArr_map {C D : SmallAlg (ringOf B S hS T') B.cutoff} (f : C ⟶ D)
       (Over.homMk (specOverMap f) rfl : Over.mk (specOverMap f ≫ specOverMap h) ⟶
         Over.mk (specOverMap h)) = pairOverMap f h.hom.hom :=
     Over.OverMorphism.ext (Category.id_comp _)
-  show morToArr a ι (h ≫ f).hom.hom ((pairIsom a ι).map (pairOverTo (h ≫ f)
+  change morToArr a ι (h ≫ f).hom.hom ((pairIsom a ι).map (pairOverTo (h ≫ f)
     (specOverMap_comp h f)).op ((pairIsom a ι).map (Over.homMk (specOverMap f) rfl :
-      Over.mk (specOverMap f ≫ specOverMap h) ⟶ Over.mk (specOverMap h)).op s)).1 = _
+      Over.mk (specOverMap f ≫ specOverMap h) ⟶ Over.mk (specOverMap h)).op s)).val = _
   rw [OverShriek.map_op_comp, e]
   rfl
 
@@ -193,7 +194,7 @@ noncomputable def arrChart (Q : SmallAlg (ringOf B S hS T') B.cutoff)
 /-- The chart of the arrows of a formally étale point is formally étale. -/
 theorem arrChart_isFormallyEtale (Q : SmallAlg (ringOf B S hS T') B.cutoff)
     (q : (relPoints T' (arrSpaceToBase a ι)).obj Q)
-    (hq : Space.FormallyEtale (yonedaEquiv.symm q.1)) : (arrChart a ι Q q).IsFormallyEtale :=
+    (hq : Space.FormallyEtale (yonedaEquiv.symm q.val)) : (arrChart a ι Q q).IsFormallyEtale :=
   chartPostcomp_isFormallyEtale (relChart_isFormallyEtale _ Q q hq) _ (relToArrNat_bijective a ι)
 
 /-- The value of the chart `arrChart Q q` at `v : Q → C` is the image of `relToArr q` by `v`. -/

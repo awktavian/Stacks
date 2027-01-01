@@ -67,7 +67,7 @@ theorem relativeDimension_add_two_le_of_not_subschemeSmoothAt_bot [IsAlgClosed k
   have hgen := relativeDimension_genericPoint_eq_of_opens p W d
   have hgenW : genericPoint X ∈ W := by
     obtain ⟨w⟩ := ‹Nonempty W›
-    exact ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr ⟨w.1, Set.mem_univ _, w.2⟩
+    exact ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr ⟨w.val, Set.mem_univ _, w.property⟩
   have : Smooth (W.ι ≫ p) := SmoothOfRelativeDimension.smooth d _
   by_contra hlt
   push Not at hlt
@@ -96,13 +96,13 @@ theorem relativeDimension_add_two_le_of_not_subschemeSmoothAt_bot [IsAlgClosed k
           relativeDimension (fieldChowSituation k).dimensionFunction p (genericPoint X) :=
         relativeDimension_lt_of_mem_closure_of_ne (fieldChowSituation k) p hmem hne
       have hcomp : ∀ W' : irreducibleComponents X,
-          relativeDimension (fieldChowSituation k).dimensionFunction p W'.2.1.genericPoint =
+          relativeDimension (fieldChowSituation k).dimensionFunction p W'.property.1.genericPoint =
             (d : ℤ) := by
         intro W'
-        have hg := W'.2.1.isGenericPoint_genericPoint
-          (isClosed_of_mem_irreducibleComponents _ W'.2)
-        have hmem : closure {W'.2.1.genericPoint} ∈ irreducibleComponents X := by
-          rw [hg.def]; exact W'.2
+        have hg := W'.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents _ W'.property)
+        have hmem : closure {W'.property.1.genericPoint} ∈ irreducibleComponents X := by
+          rw [hg.def]; exact W'.property
         rw [eq_genericPoint_of_closure_mem_irreducibleComponents hmem, hgen]
       have hdim := ringKrullDim_stalk_eq_toNat_sub_relativeDimension (fieldChowSituation k) p
         hcomp z
@@ -132,7 +132,7 @@ theorem relativeDimension_add_two_le_of_not_subschemeSmoothAt_bot [IsAlgClosed k
   set e := asIso (⊥ : X.IdealSheafData).subschemeι
   set s := e.inv z
   have hsz : (⊥ : X.IdealSheafData).subschemeι s = z := by
-    show (e.inv ≫ e.hom) z = z
+    change (e.inv ≫ e.hom) z = z
     rw [Iso.inv_hom_id]
     rfl
   have hregS : IsRegularLocalRing ((⊥ : X.IdealSheafData).subscheme.presheaf.stalk s) :=
@@ -153,7 +153,7 @@ theorem relativeDimension_add_two_le_of_not_subschemeSmoothAt_bot [IsAlgClosed k
     rw [irreducibleComponents_eq_singleton] at hη
     have hcl : closure ({η} : Set (⊥ : X.IdealSheafData).subscheme) = Set.univ := hη
     have hgη : IsGenericPoint ((⊥ : X.IdealSheafData).subschemeι η) Set.univ := by
-      show closure {(Scheme.homeoOfIso e) η} = Set.univ
+      change closure {(Scheme.homeoOfIso e) η} = Set.univ
       rw [← Set.image_singleton, ← (Scheme.homeoOfIso e).image_closure, hcl, Set.image_univ,
         (Scheme.homeoOfIso e).range_coe]
     rw [hgη.eq (genericPoint_spec X), hgen]

@@ -92,7 +92,7 @@ theorem isZero_rightDerived_sections_toSheaf_succ (I : SheafOfModules.{max u v r
       (ModuleSheafCohomology.isTorsionFree_sheafify J
         (uliftYoneda.{max u r t}.obj U ⋙ AddCommGrpCat.free) (fun point => by
           change Module.IsTorsionFree ℤ
-            (FreeAbelianGroup (ULift.{max u r t} (point.unop ⟶ U)))
+            (FreeAddCommGroup (ULift.{max u r t} (point.unop ⟶ U)))
           exact Module.Flat.isTorsionFree)) q e
   rw [h₀ a, h₀ b]
 

@@ -125,7 +125,7 @@ theorem IsQuasiIso.eq_zero_of_d_eq_zero (hf : IsQuasiIso f) (m : T₁.X₁) (h1 
 theorem IsQuasiIso.exists_of_d_eq_zero (hf : IsQuasiIso f) (m : T₂.X₁) (h1 : T₂.d m = 0) :
     ∃ n : T₁.X₁, T₁.d n = 0 ∧ f.f₁ n = m := by
   obtain ⟨n, hn⟩ := hf.1.2 ⟨m, h1⟩
-  exact ⟨n.1, n.2, (LinearMap.coe_restrict_apply _ _).symm.trans (congrArg Subtype.val hn)⟩
+  exact ⟨n.val, n.property, (LinearMap.coe_restrict_apply _ _).symm.trans (congrArg Subtype.val hn)⟩
 
 /-- A quasi-isomorphism is injective on the cokernel of the differential. -/
 theorem IsQuasiIso.exists_d_eq (hf : IsQuasiIso f) (n : T₁.X₀)
@@ -220,11 +220,11 @@ def presentationVariableCocone : Cocone ((OpenNhds.inclusion x).op ⋙ E) where
   pt := ToType (stalk B.obj x)
   ι :=
     { app := fun V ↦ TypeCat.ofHom fun t ↦
-        (germ B.obj V.unop.1 x V.unop.2).hom (α.app (op V.unop.1) t)
+        (germ B.obj V.unop.val x V.unop.property).hom (α.app (op V.unop.val) t)
       naturality := by
         intro V W f
         ext t
-        exact germ_app_res B E α x ((OpenNhds.inclusion x).map f.unop) W.unop.2 t }
+        exact germ_app_res B E α x ((OpenNhds.inclusion x).map f.unop) W.unop.property t }
 
 /-- The map `Eₓ → Bₓ` induced by a family of generators `α : E ⟶ B`: it sends the germ of a
 section `t` of `E` to the germ of `α(t)`. -/
@@ -320,7 +320,7 @@ theorem exists_germ_conormalClass_eq
   obtain ⟨z, hz⟩ := (stalkKernelIdeal φ.hom x).toCotangent_surjective
     (conormalSheafStalkLinearEquiv A B φ x ξ)
   obtain ⟨U, hx, y₀, hy₀, hgy⟩ := exists_germ_eq_of_mem_stalkKernelIdeal φ.hom x
-    (z : ToType (TopCat.Presheaf.stalk A.obj x)) z.2
+    (z : ToType (TopCat.Presheaf.stalk A.obj x)) z.property
   refine ⟨U, hx, ⟨y₀, hy₀⟩, (conormalSheafStalkLinearEquiv A B φ x).injective ?_⟩
   refine Eq.trans (conormalSheafStalkLinearEquiv_germ_conormalClass A B φ x R a U hx
     ⟨y₀, hy₀⟩) ?_
@@ -493,7 +493,7 @@ theorem cotangentSpaceStalkLinearEquiv_germ_tmul_d (U : Opens X) (hx : x ∈ U)
         KaehlerDifferential.D (ToType (TopCat.Presheaf.stalk R.obj x))
           (ToType (TopCat.Presheaf.stalk A.obj x))
           ((TopCat.Presheaf.germ A.obj U x hx).hom f) := by
-    show tensorPresheafStalkKaehlerLinearEquiv φ.hom a.hom x
+    change tensorPresheafStalkKaehlerLinearEquiv φ.hom a.hom x
       ((tensorSheafStalkSheafifyLinearEquiv R A B a φ x).symm _) = _
     refine Eq.trans (congrArg (tensorPresheafStalkKaehlerLinearEquiv φ.hom a.hom x)
       ((LinearEquiv.symm_apply_eq _).mpr hE.symm)) ?_
@@ -677,7 +677,7 @@ theorem tensorSheafMapOfFacStalk_eq_cotangentSpaceMap (c : R ⟶ B)
       (cotangentSpaceStalkLinearEquiv R A₁ B a₁ φ₁ x).toLinearMap.toAddMonoidHom) ?_) ξ
   intro U hx b f
   obtain ⟨b, rfl⟩ := Ideal.Quotient.mk_surjective b
-  show cotangentSpaceStalkLinearEquiv R A₂ B a₂ φ₂ x
+  change cotangentSpaceStalkLinearEquiv R A₂ B a₂ φ₂ x
       (tensorSheafMapOfFacStalk R A₁ A₂ B a₁ a₂ φ₁ φ₂ h x hφ ha _) = _
   refine Eq.trans (congrArg (cotangentSpaceStalkLinearEquiv R A₂ B a₂ φ₂ x)
     ((tensorSheafMapOfFacStalk_germ R A₁ A₂ B a₁ a₂ φ₁ φ₂ h x hφ ha U hx _).trans
@@ -858,7 +858,7 @@ family of generators `α : E ⟶ B` presenting `B`, the canonical comparison map
 theorem quasiIso_naiveCotangentComplexComparison :
     QuasiIso (naiveCotangentComplexComparison.{u, u, u, u}
       (Opens.grothendieckTopology X) A B a E α) := by
-  show QuasiIso (presentationNaiveCotangentComplexMap.{u, u, u, u}
+  change QuasiIso (presentationNaiveCotangentComplexMap.{u, u, u, u}
     (Opens.grothendieckTopology X) A E (underlyingPresheaf (Opens.grothendieckTopology X) B)
     α B a α (𝟙 _) (Category.comp_id α))
   refine (AlgebraicGeometry.SheafOfModules.quasiIso_iff_forall_stalk_quasiIso _ _).mpr fun x ↦ ?_

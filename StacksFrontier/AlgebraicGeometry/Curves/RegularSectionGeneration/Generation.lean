@@ -72,10 +72,10 @@ theorem exists_notMem_maximalSmul_of_epi {P Q : X.Modules} [IsInvertibleModule X
       (TopCat.Presheaf.stalk (C := Ab.{u}) Q.presheaf x)) ≤
       IsLocalRing.maximalIdeal (X.presheaf.stalk x) • ⊤ :=
     htop.le.trans (Submodule.span_le.2 (Set.singleton_subset_iff.2 hq))
-  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson_bot
+  have hbot := Submodule.eq_bot_of_le_smul_of_le_jacobson
     (IsLocalRing.maximalIdeal (X.presheaf.stalk x)) ⊤
     (htop ▸ Submodule.fg_span_singleton _) hle
-    (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top])
+    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
   obtain ⟨a, ha⟩ := hx
   exact ha ((Submodule.eq_bot_iff _).mp hbot a Submodule.mem_top)
 
@@ -101,7 +101,7 @@ theorem exists_section_quot_notMem_maximalSmul [Mono σ] (hdim : topologicalKrul
     (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent _).2
   have hF := topologicalKrullDim_supp_quot_le_zero L hdim σ hfin (le_refl 1)
   choose q hq using fun x : SheafOfModules.supp (quot σ 1) =>
-    exists_notMem_maximalSmul_of_epi (cokernel.π (mulMap σ 1)) x.2
+    exists_notMem_maximalSmul_of_epi (cokernel.π (mulMap σ 1)) x.property
   obtain ⟨s, hs⟩ := (bijective_suppGermHom_of_supp_le_zero k f (quot σ 1) hF).2 q
   refine ⟨(Stacks.SectionRingGeometric.schemeGlobalSectionsAddEquiv X _).symm s, fun x hx => ?_⟩
   have h1 : Stacks.SectionProduct.globalSection X _

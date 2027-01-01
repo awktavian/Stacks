@@ -199,7 +199,6 @@ end Stacks.AlgebraicGeometry.SheafSymmetricAlgebra
 namespace Stacks.AlgebraicGeometry.NonnegTruncation
 
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {X S : Scheme.{u}} (p : X ⟶ S)
   (B C : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf)
@@ -272,7 +271,6 @@ end Stacks.AlgebraicGeometry.NonnegTruncation
 namespace Stacks.AlgebraicGeometry.RelativeProjTwists
 
 attribute [local instance_reducible] AlgebraicGeometry.Scheme.Modules
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 open Stacks.AlgebraicGeometry.RelativeProjGradedIdeal
 

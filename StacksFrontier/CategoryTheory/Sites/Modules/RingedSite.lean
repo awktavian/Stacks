@@ -12,7 +12,8 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.Differentials
 /-!
 # Ringed sites
 
-A ringed site is a site equipped with a sheaf of commutative rings, its structure sheaf. A
+A ringed site is a site equipped with a sheaf of commutative rings, its structure sheaf. It
+presents a ringed topos, the topos of sheaves of sets on the site with the structure sheaf. A
 morphism of ringed sites consists of a morphism of the underlying sites together with a
 morphism from the target structure sheaf to the direct image of the source structure sheaf.
 Such morphisms compose by applying the first direct-image functor to the second structure map
@@ -27,10 +28,11 @@ preserved by the forgetful functor `forget₂ CommRingCat RingCat`.
 ## Main definitions
 
 * `AlgebraicGeometry.RingedSite`: a site together with its structure sheaf of commutative
-  rings.
+  rings; it presents a ringed topos.
 * `AlgebraicGeometry.RingedSite.Hom`: a morphism of ringed sites.
 * `AlgebraicGeometry.RingedSite.Hom.fsharpPullback`: the structure map in inverse-image form.
 * `AlgebraicGeometry.RingedSite.Hom.comp`: composition of morphisms of ringed sites.
+* `AlgebraicGeometry.RingedSite.Modules`: the sheaves of modules over the structure sheaf.
 
 ## Main results
 
@@ -44,6 +46,7 @@ preserved by the forgetful functor `forget₂ CommRingCat RingCat`.
 ## References
 
 * [Stacks Project, Tag 03AD](https://stacks.math.columbia.edu/tag/03AD)
+* [Stacks Project, Tag 01D3](https://stacks.math.columbia.edu/tag/01D3)
 -/
 
 @[expose] public section
@@ -55,8 +58,10 @@ universe u v w
 namespace AlgebraicGeometry
 
 /-- A ringed site is a category with a Grothendieck topology and a sheaf of commutative
-rings. -/
-@[stacks 03AD "part (1): ringed sites", sga "4 IV 11.1.1" "ringed site"]
+rings. It presents a ringed topos: the topos of sheaves of sets on the site, with the structure
+sheaf. -/
+@[stacks 03AD "part (1): ringed sites", stacks 01D3 "part (1): ringed topoi",
+  sga "4 Vbis 1.3.1" "absolute case (D = pt)", sga "4 IV 11.1.1" "ringed site and topos"]
 structure RingedSite where
   /-- The underlying category. -/
   C : Type u
@@ -156,6 +161,11 @@ theorem hasSheafCompose_forget₂_ringCat (X : RingedSite.{u, v, w}) :
   let : PreservesLimitsOfSize.{v, max u v} (forget₂ CommRingCat.{w} RingCat.{w}) :=
     preservesLimitsOfSize_forget₂_commRingCat_ringCat
   exact hasSheafCompose_of_preservesLimitsOfSize X.J
+
+/-- The category of sheaves of modules over the structure sheaf of a ringed site, taken over the
+sheaf of rings underlying it: the sheaves of modules on the ringed topos it presents. -/
+abbrev Modules (X : RingedSite.{u, v, w}) :=
+  SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, w} X.O)
 
 end RingedSite
 

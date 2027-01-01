@@ -118,22 +118,22 @@ noncomputable def sheafPairsHom (G : spacesEtaleSheafCat B S hS Y) :
     g ≫ sheafPairsFunctorToBase B S hS G =
       Functor.whiskerRight U.unop.obj.hom.hom uliftFunctor.{u + 1}}
   map {U U'} φ := TypeCat.ofHom fun g ↦
-    ⟨Functor.whiskerRight φ.unop.hom.left.hom uliftFunctor.{u + 1} ≫ g.1, by
-      rw [Category.assoc, g.2, ← Functor.whiskerRight_comp]
+    ⟨Functor.whiskerRight φ.unop.hom.left.hom uliftFunctor.{u + 1} ≫ g.val, by
+      rw [Category.assoc, g.property, ← Functor.whiskerRight_comp]
       congr 1
       exact congrArg (fun k ↦ k.hom) (Over.w φ.unop.hom)⟩
   map_id U := by
     refine TypeCat.homEquiv.injective (funext fun g ↦ ?_)
     apply Subtype.ext
-    change Functor.whiskerRight (𝟙 U.unop.obj.left.obj) uliftFunctor.{u + 1} ≫ g.1 = g.1
+    change Functor.whiskerRight (𝟙 U.unop.obj.left.obj) uliftFunctor.{u + 1} ≫ g.val = g.val
     rw [Functor.whiskerRight_id', Category.id_comp]
   map_comp φ ψ := by
     refine TypeCat.homEquiv.injective (funext fun g ↦ ?_)
     apply Subtype.ext
     change Functor.whiskerRight (ψ.unop.hom.left.hom ≫ φ.unop.hom.left.hom)
-        uliftFunctor.{u + 1} ≫ g.1 =
+        uliftFunctor.{u + 1} ≫ g.val =
       Functor.whiskerRight ψ.unop.hom.left.hom uliftFunctor.{u + 1} ≫
-        Functor.whiskerRight φ.unop.hom.left.hom uliftFunctor.{u + 1} ≫ g.1
+        Functor.whiskerRight φ.unop.hom.left.hom uliftFunctor.{u + 1} ≫ g.val
     rw [Functor.whiskerRight_comp, Category.assoc]
 
 /-- Lifting to `Type (u + 1)` is fully faithful on presheaves of `Type u` on the big fppf
@@ -162,13 +162,13 @@ noncomputable def yonedaIsoSheafPairsHom (G : spacesEtaleSheafCat B S hS Y)
           congr 1
           exact congrArg (fun k ↦ k.hom) (Over.w φ.hom)⟩
         invFun := fun g ↦ ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk
-          (H.preimage (g.1 ≫ ι.hom))) (by
+          (H.preimage (g.val ≫ ι.hom))) (by
             refine ObjectProperty.hom_ext _ (H.map_injective ?_)
-            change Functor.whiskerRight (H.preimage (g.1 ≫ ι.hom) ≫ W.obj.hom.hom)
+            change Functor.whiskerRight (H.preimage (g.val ≫ ι.hom) ≫ W.obj.hom.hom)
               uliftFunctor.{u + 1} = Functor.whiskerRight U.unop.obj.hom.hom uliftFunctor.{u + 1}
             rw [Functor.whiskerRight_comp]
-            change L.map (H.preimage (g.1 ≫ ι.hom)) ≫ _ = _
-            rw [H.map_preimage, Category.assoc, ← hι, g.2]))
+            change L.map (H.preimage (g.val ≫ ι.hom)) ≫ _ = _
+            rw [H.map_preimage, Category.assoc, ← hι, g.property]))
         left_inv := fun φ ↦ by
           refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_))
           apply H.map_injective
@@ -177,7 +177,7 @@ noncomputable def yonedaIsoSheafPairsHom (G : spacesEtaleSheafCat B S hS Y)
           rfl
         right_inv := fun g ↦ by
           refine Subtype.ext ?_
-          change L.map (H.preimage (g.1 ≫ ι.hom)) ≫ ι.inv = g.1
+          change L.map (H.preimage (g.val ≫ ι.hom)) ≫ ι.inv = g.val
           rw [H.map_preimage, Category.assoc, Iso.hom_inv_id, Category.comp_id] })
     (fun {U U'} φ ↦ by
       ext ψ
@@ -202,7 +202,7 @@ sheaf on the spaces-étale site (Stacks 03G1) and `X` for the functor
    adjoint `f_{small,!}` (Stacks 03LP), and for every such left adjoint `𝓕 ≅ f_{small,!} *`,
    where `*` is the terminal sheaf on `X'_étale`. -/
 @[stacks 0GF6]
-theorem sheafGivesSpace (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
+theorem sheafGivesSpace (F : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
     (hF : SheafGivesSpace.SatisfiesSetTheoreticCondition B S hS Y F) :
     IsAlgebraicSpaceULift.{u + 1} B S hS
         (sheafPairsFunctor B S hS ((smallEtaleToposEquiv B S hS Y).inverse.obj F)) ∧
@@ -215,13 +215,14 @@ theorem sheafGivesSpace (F : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1
           X'.obj ⋙ uliftFunctor.{u + 1}),
         sheafPairsFunctorToBase B S hS ((smallEtaleToposEquiv B S hS Y).inverse.obj F) =
             ι.hom ≫ Functor.whiskerRight f.hom uliftFunctor.{u + 1} ∧
-          (∃ L : Sheaf (SmallEtale.topology B S hS X'.1) (Type (u + 1)) ⥤
-              Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)),
+          (∃ L : Sheaf (SmallEtale.topology B S hS X'.obj) (Type (u + 1)) ⥤
+              Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)),
             Nonempty (L ⊣ (smallToposMorphism B S hS f).inverseImage)) ∧
-          ∀ (L : Sheaf (SmallEtale.topology B S hS X'.1) (Type (u + 1)) ⥤
-              Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)))
+          ∀ (L : Sheaf (SmallEtale.topology B S hS X'.obj) (Type (u + 1)) ⥤
+              Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)))
             (_ : L ⊣ (smallToposMorphism B S hS f).inverseImage),
-            Nonempty (F ≅ L.obj (⊤_ (Sheaf (SmallEtale.topology B S hS X'.1) (Type (u + 1))))) := by
+            Nonempty (F ≅
+                L.obj (⊤_ (Sheaf (SmallEtale.topology B S hS X'.obj) (Type (u + 1))))) := by
   let G := (smallEtaleToposEquiv B S hS Y).inverse.obj F
   obtain ⟨V, e, he⟩ := SheafGivesSpace.exists_epi_of_satisfiesSetTheoreticCondition B S hS hF
   obtain ⟨W, ⟨α⟩⟩ := exists_iso_yoneda_of_epi B S hS G V e

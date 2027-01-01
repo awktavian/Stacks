@@ -362,30 +362,30 @@ private theorem presentationEval₁_mem_ker
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (presentationToB D)) :
-    (presentationEval₁ D) x.1 ∈ RingHom.ker D.X₁.toB.toRingHom := by
-  change D.X₁.toB.toRingHom ((presentationEval₁ D).toRingHom x.1) = 0
+    (presentationEval₁ D) x.val ∈ RingHom.ker D.X₁.toB.toRingHom := by
+  change D.X₁.toB.toRingHom ((presentationEval₁ D).toRingHom x.val) = 0
   rw [← RingHom.comp_apply, presentationEval₁_toB]
-  exact x.2
+  exact x.property
 
 /-- The second evaluation of a relation lies in the kernel of the second extension. -/
 private theorem presentationEval₂_mem_ker
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (presentationToB D)) :
-    (presentationEval₂ D) x.1 ∈ RingHom.ker D.X₂.toB.toRingHom := by
-  change D.X₂.toB.toRingHom ((presentationEval₂ D) x.1) = 0
+    (presentationEval₂ D) x.val ∈ RingHom.ker D.X₂.toB.toRingHom := by
+  change D.X₂.toB.toRingHom ((presentationEval₂ D) x.val) = 0
   rw [← RingHom.comp_apply, presentationEval₂_toB]
-  simp [RingHom.mem_ker.mp x.2]
+  simp [RingHom.mem_ker.mp x.property]
 
 /-- Evaluation of a relation in the first extension, viewed in its specified kernel. -/
 public noncomputable def relationEval₁
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂}) :
     RingHom.ker (presentationToB D) →+ D.S₁.N where
-  toFun x := D.X₁.kernelEquiv.symm ⟨(presentationEval₁ D) x.1, by
-    change D.X₁.toB.toRingHom ((presentationEval₁ D).toRingHom x.1) = 0
+  toFun x := D.X₁.kernelEquiv.symm ⟨(presentationEval₁ D) x.val, by
+    change D.X₁.toB.toRingHom ((presentationEval₁ D).toRingHom x.val) = 0
     rw [← RingHom.comp_apply, presentationEval₁_toB]
-    exact x.2⟩
+    exact x.property⟩
   map_zero' := by
     apply D.X₁.kernelEquiv.injective
     rw [D.X₁.kernelEquiv.apply_symm_apply, map_zero D.X₁.kernelEquiv]
@@ -402,10 +402,10 @@ public noncomputable def relationEval₂
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂}) :
     RingHom.ker (presentationToB D) →+ D.S₂.N where
-  toFun x := D.X₂.kernelEquiv.symm ⟨(presentationEval₂ D) x.1, by
-    change D.X₂.toB.toRingHom ((presentationEval₂ D) x.1) = 0
+  toFun x := D.X₂.kernelEquiv.symm ⟨(presentationEval₂ D) x.val, by
+    change D.X₂.toB.toRingHom ((presentationEval₂ D) x.val) = 0
     rw [← RingHom.comp_apply, presentationEval₂_toB]
-    simp [RingHom.mem_ker.mp x.2]⟩
+    simp [RingHom.mem_ker.mp x.property]⟩
   map_zero' := by
     apply D.X₂.kernelEquiv.injective
     rw [D.X₂.kernelEquiv.apply_symm_apply, map_zero D.X₂.kernelEquiv]
@@ -430,7 +430,7 @@ public theorem relationEval₁_spec
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (presentationToB D)) :
     ((D.X₁.kernelEquiv (relationEval₁ D x) : RingHom.ker D.X₁.toB.toRingHom) :
-      D.X₁.B') = (presentationEval₁ D) x.1 :=
+      D.X₁.B') = (presentationEval₁ D) x.val :=
   congrArg Subtype.val (D.X₁.kernelEquiv.apply_symm_apply ⟨_, presentationEval₁_mem_ker D x⟩)
 
 /-- Viewed in the second extension, `relationEval₂ D x` is the evaluation of the relation `x`. -/
@@ -439,7 +439,7 @@ public theorem relationEval₂_spec
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (presentationToB D)) :
     ((D.X₂.kernelEquiv (relationEval₂ D x) : RingHom.ker D.X₂.toB.toRingHom) :
-      D.X₂.B') = (presentationEval₂ D) x.1 :=
+      D.X₂.B') = (presentationEval₂ D) x.val :=
   congrArg Subtype.val (D.X₂.kernelEquiv.apply_symm_apply ⟨_, presentationEval₂_mem_ker D x⟩)
 
 /-- The identified kernel of a square-zero solution has trivial products. -/
@@ -464,7 +464,7 @@ public theorem relationEval₁_mul_eq_zero
   apply D.X₁.kernelEquiv.injective
   apply Subtype.ext
   rw [relationEval₁_spec, map_zero]
-  change (presentationEval₁ D) (x.1 * y.1) = 0
+  change (presentationEval₁ D) (x.val * y.val) = 0
   rw [map_mul, ← relationEval₁_spec D x, ← relationEval₁_spec D y]
   exact kernelEquiv_mul_eq_zero D.X₁ _ _
 
@@ -478,7 +478,7 @@ public theorem relationEval₂_mul_eq_zero
   apply D.X₂.kernelEquiv.injective
   apply Subtype.ext
   rw [relationEval₂_spec, map_zero]
-  change (presentationEval₂ D) (x.1 * y.1) = 0
+  change (presentationEval₂ D) (x.val * y.val) = 0
   rw [map_mul, ← relationEval₂_spec D x, ← relationEval₂_spec D y]
   exact kernelEquiv_mul_eq_zero D.X₂ _ _
 
@@ -498,9 +498,9 @@ public theorem relationEval₁_mul
       v₁, v₂, v₃, v₄, w₁, w₂})
     (p : MvPolynomial D.S₁.B D.S₁.A')
     (x : RingHom.ker (presentationToB D)) :
-    relationEval₁ D ⟨p * x.1, by
+    relationEval₁ D ⟨p * x.val, by
       apply RingHom.mem_ker.mpr
-      rw [map_mul, RingHom.mem_ker.mp x.2, mul_zero]⟩ =
+      rw [map_mul, RingHom.mem_ker.mp x.property, mul_zero]⟩ =
       (presentationToB D p) • relationEval₁ D x := by
   apply D.X₁.kernelEquiv.injective
   apply Subtype.ext
@@ -515,9 +515,9 @@ public theorem relationEval₂_mul
       v₁, v₂, v₃, v₄, w₁, w₂})
     (p : MvPolynomial D.S₁.B D.S₁.A')
     (x : RingHom.ker (presentationToB D)) :
-    relationEval₂ D ⟨p * x.1, by
+    relationEval₂ D ⟨p * x.val, by
       apply RingHom.mem_ker.mpr
-      rw [map_mul, RingHom.mem_ker.mp x.2, mul_zero]⟩ =
+      rw [map_mul, RingHom.mem_ker.mp x.property, mul_zero]⟩ =
       (presentationToB D p) • relationEval₂ D x := by
   apply D.X₂.kernelEquiv.injective
   apply Subtype.ext
@@ -533,9 +533,9 @@ public theorem relationDifference_mul
       v₁, v₂, v₃, v₄, w₁, w₂})
     (p : MvPolynomial D.S₁.B D.S₁.A')
     (x : RingHom.ker (presentationToB D)) :
-    relationDifference D ⟨p * x.1, by
+    relationDifference D ⟨p * x.val, by
       apply RingHom.mem_ker.mpr
-      rw [map_mul, RingHom.mem_ker.mp x.2, mul_zero]⟩ =
+      rw [map_mul, RingHom.mem_ker.mp x.property, mul_zero]⟩ =
       (presentationToB D p) • relationDifference D x := by
   simp [relationDifference, relationEval₁_mul, relationEval₂_mul,
     map_smul, smul_sub]
@@ -571,7 +571,7 @@ public def coefficientRelation
     RingHom.ker (presentationToB D) := ⟨MvPolynomial.C i, by
   have hi : (i : D.S₁.A') ∈ RingHom.ker (algebraMap D.S₁.A' D.S₁.A) := by
     rw [D.S₁.kernel_eq]
-    exact i.2
+    exact i.property
   change (MvPolynomial.aeval (fun b : D.S₁.B ↦ b))
     (MvPolynomial.C (i : D.S₁.A')) = 0
   rw [MvPolynomial.aeval_C, IsScalarTower.algebraMap_apply D.S₁.A' D.S₁.A D.S₁.B,
@@ -654,21 +654,21 @@ public theorem reducedRelation_has_lift
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x : RingHom.ker (reducedPresentationToB D)) :
-    ∃ y : RingHom.ker (presentationToB D), coefficientReduction D y.1 = x.1 := by
-  obtain ⟨p, hp⟩ := coefficientReduction_surjective D x.1
+    ∃ y : RingHom.ker (presentationToB D), coefficientReduction D y.val = x.val := by
+  obtain ⟨p, hp⟩ := coefficientReduction_surjective D x.val
   refine ⟨⟨p, ?_⟩, hp⟩
   rw [RingHom.mem_ker, ← presentationToB_factor D, RingHom.comp_apply, hp]
-  exact RingHom.mem_ker.mp x.2
+  exact RingHom.mem_ker.mp x.property
 
 /-- The relation difference depends only on the reduced relation. -/
 public theorem relationDifference_eq_of_reduction_eq
     (D : CompatibleSquareZeroDeformationDiagram.{u₁, u₂, u₃, u₄,
       v₁, v₂, v₃, v₄, w₁, w₂})
     (x y : RingHom.ker (presentationToB D))
-    (hxy : coefficientReduction D x.1 = coefficientReduction D y.1) :
+    (hxy : coefficientReduction D x.val = coefficientReduction D y.val) :
     relationDifference D x = relationDifference D y := by
-  have hz := relationDifference_eq_zero_of_coefficientReduction D (x.1 - y.1)
-    ((RingHom.sub_mem_ker_iff _).mpr hxy) (sub_mem x.2 y.2)
+  have hz := relationDifference_eq_zero_of_coefficientReduction D (x.val - y.val)
+    ((RingHom.sub_mem_ker_iff _).mpr hxy) (sub_mem x.property y.property)
   change relationDifference D (x - y) = 0 at hz
   simpa only [map_sub, sub_eq_zero] using hz
 

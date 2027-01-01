@@ -80,7 +80,7 @@ public theorem isIso_homEquiv_symm_of_comp {C D D' : Type*} [Category C] [Catego
   have e3 : (adjC.homEquiv _ _).symm (g ≫ α.hom.app _) =
       I.map ((adjP.homEquiv _ _).symm gP) := by
     rw [h, Adjunction.comp_homEquiv]
-    show (adjI.homEquiv _ _).symm ((adjP.homEquiv _ _).symm (gP ≫ Rp.map (adjI.unit.app Y))) = _
+    change (adjI.homEquiv _ _).symm ((adjP.homEquiv _ _).symm (gP ≫ Rp.map (adjI.unit.app Y))) = _
     rw [Adjunction.homEquiv_naturality_right_symm, Adjunction.homEquiv_naturality_left_symm]
     have hid : (adjI.homEquiv Y (I.obj Y)).symm (adjI.unit.app Y) = 𝟙 (I.obj Y) :=
       (Equiv.symm_apply_eq _).mpr (Adjunction.homEquiv_id _ _).symm
@@ -92,9 +92,8 @@ public theorem isIso_homEquiv_symm_of_comp {C D D' : Type*} [Category C] [Catego
 
 section Bridge
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A B : Type u} {σ τ : Type u}
   [CommRing A] [CommRing B] [SetLike σ A] [AddSubgroupClass σ A]
@@ -107,15 +106,15 @@ include hdom in
 /-- On a domain of definition that is everything, Tag 01MY's base point is the image under
 `AlgebraicGeometry.Proj.map`. -/
 public theorem basePoint_eq_comapFun (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
-    basePoint 𝒜 ℬ ψ y = ProjectiveSpectrum.comapFun ψ hψ y.1 := by
-  show (mapHom 𝒜 ℬ ψ).base y = _
+    basePoint 𝒜 ℬ ψ y = ProjectiveSpectrum.comapFun ψ hψ y.val := by
+  change (mapHom 𝒜 ℬ ψ).base y = _
   rw [mapHom_eq_ι_comp 𝒜 ℬ ψ hψ hdom, Scheme.Hom.comp_apply]
   rfl
 
 /-- The fibre comparison of Tag 01MY at a point equal to `comapFun z` is the fibre comparison of
 `Stacks.ProjModuleComparison` for the ring itself, evaluated on a family of fibres. -/
 public theorem fibreMap_eq_moduleFibreMap {U : TopologicalSpace.Opens (ProjectiveSpectrum.top 𝒜)}
-    (a : ∀ x : U, ModuleFiber (M := A) 𝒜 x.1)
+    (a : ∀ x : U, ModuleFiber (M := A) 𝒜 x.val)
     (x : ProjectiveSpectrum 𝒜) (z : ProjectiveSpectrum ℬ)
     (hx : x = ProjectiveSpectrum.comapFun ψ hψ z)
     (h : x.asHomogeneousIdeal = z.asHomogeneousIdeal.comap ψ) (h₁ : x ∈ U)
@@ -126,7 +125,7 @@ public theorem fibreMap_eq_moduleFibreMap {U : TopologicalSpace.Opens (Projectiv
   induction a ⟨_, h₁⟩ using LocalizedModule.induction_on with
   | h m s =>
     rw [Stacks.ProjModuleComparison.fibreMap_mk]
-    exact fibreMap_mk 𝒜 ℬ ψ _ z h m s.1 s.2 _
+    exact fibreMap_mk 𝒜 ℬ ψ _ z h m s.val s.property _
 
 /-- **Tag 01MY's adjoint comparison is the module comparison of the twist.** Carried along
 `mapHom = U(φ).ι ≫ Proj.map φ` into the composite of direct images, `twistPushforwardMap` is
@@ -144,12 +143,12 @@ public theorem twistPushforwardMap_comp_eq (n : ℤ) :
           (twistingSheaf ℬ n)) := by
   ext U x
   refine Subtype.ext (funext fun z => ?_)
-  have hz : (z.1 : AlgebraicGeometry.Proj ℬ) ∈ mapDomain 𝒜 ℬ ψ := by
+  have hz : (z.val : AlgebraicGeometry.Proj ℬ) ∈ mapDomain 𝒜 ℬ ψ := by
     have : ∀ w : AlgebraicGeometry.Proj ℬ, w ∈ mapDomain 𝒜 ℬ ψ := fun w => by
       rw [hdom]; trivial
     exact this _
-  exact fibreMap_eq_moduleFibreMap 𝒜 ℬ ψ hψ x.1 (basePoint 𝒜 ℬ ψ ⟨z.1, hz⟩) z.1
-    (basePoint_eq_comapFun 𝒜 ℬ ψ hψ hdom ⟨z.1, hz⟩) _ _ _
+  exact fibreMap_eq_moduleFibreMap 𝒜 ℬ ψ hψ x.val (basePoint 𝒜 ℬ ψ ⟨z.val, hz⟩) z.val
+    (basePoint_eq_comapFun 𝒜 ℬ ψ hψ hdom ⟨z.val, hz⟩) _ _ _
 
 include hdom in
 /-- **Tag 01MY's comparison map on the `n`-th twist is an isomorphism as soon as the module
@@ -195,8 +194,8 @@ public theorem subsingleton_twistGrading_of_neg {R : Type u} [CommRing R]
     (ℛ : ℕ → AddSubgroup R) [GradedRing ℛ] {n i : ℤ} (hk : i + n < 0) :
     Subsingleton ↥(twistGrading (S := R) ℛ n i) := by
   refine ⟨fun x y => Subtype.ext ?_⟩
-  have hx := x.2
-  have hy := y.2
+  have hx := x.property
+  have hy := y.property
   simp only [twistGrading_apply, integerGrading_neg _ _ hk, Submodule.mem_bot] at hx hy
   rw [hx, hy]
 
@@ -217,16 +216,16 @@ public theorem isBaseChange_modulePieceMap_twistGrading (n i : ℤ) :
     have hB := mem_twistGrading_iff_of_nonneg ℬ hk
     let eM : ↥(gradePieceSubmodule 𝒜 (i + n).toNat) ≃ₗ[↥(𝒜 0)]
         ↥(twistGrading (S := A) 𝒜 n i) :=
-      { toFun := fun x => ⟨x.1, (hA _).2 x.2⟩
-        invFun := fun x => ⟨x.1, (hA _).1 x.2⟩
+      { toFun := fun x => ⟨x.val, (hA _).2 x.property⟩
+        invFun := fun x => ⟨x.val, (hA _).1 x.property⟩
         map_add' := fun _ _ => rfl
         map_smul' := fun r x => Subtype.ext (Algebra.smul_def r (x : A))
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     let eN : ↥(gradePieceSubmodule ℬ (i + n).toNat) ≃ₗ[↥(ℬ 0)]
         TargetPiece ℬ (twistGrading (S := B) ℬ n) i :=
-      { toFun := fun x => TargetPiece.ofPiece ⟨x.1, (hB _).2 x.2⟩
-        invFun := fun x => ⟨(TargetPiece.toPiece x).1, (hB _).1 (TargetPiece.toPiece x).2⟩
+      { toFun := fun x => TargetPiece.ofPiece ⟨x.val, (hB _).2 x.property⟩
+        invFun := fun x => ⟨(TargetPiece.toPiece x).val, (hB _).1 (TargetPiece.toPiece x).property⟩
         map_add' := fun _ _ => rfl
         map_smul' := fun r x => Subtype.ext (Algebra.smul_def r (x : B))
         left_inv := fun _ => rfl
@@ -247,13 +246,13 @@ of `𝒜 d`. -/
 public theorem irrelevant_le_map_of_isBaseChange :
     HomogeneousIdeal.irrelevant ℬ ≤ (HomogeneousIdeal.irrelevant 𝒜).map φ := by
   refine irrelevant_le_map_of_mem_span 𝒜 ℬ φ fun d hd g hg => ?_
-  refine (hfA d).inductionOn (⟨g, hg⟩ : ↥(gradePieceSubmodule ℬ d))
-    (fun x => (x : B) ∈ Ideal.span (φ '' ⋃ n > 0, (𝒜 n : Set A))) ?_ ?_ ?_ ?_
-  · exact zero_mem _
+  refine (hfA d).inductionOn
+    (motive := fun x => (x : B) ∈ Ideal.span (φ '' ⋃ n > 0, (𝒜 n : Set A)))
+    (⟨g, hg⟩ : ↥(gradePieceSubmodule ℬ d)) ?_ ?_ ?_
   · intro m
-    exact Ideal.subset_span ⟨m, Set.mem_iUnion₂.mpr ⟨d, hd, m.2⟩, rfl⟩
+    exact Ideal.subset_span ⟨m, Set.mem_iUnion₂.mpr ⟨d, hd, m.property⟩, rfl⟩
   · intro s x hx
-    show (s : B) * (x : B) ∈ _
+    change (s : B) * (x : B) ∈ _
     exact Ideal.mul_mem_left _ _ hx
   · intro x y hx hy
     exact add_mem hx hy
@@ -310,36 +309,36 @@ public theorem isBaseChange_of_ringEquiv
   let : Module S Q := Module.compHom Q eS.toRingHom
   let : Module R Q := Module.compHom Q eR.toRingHom
   have : IsScalarTower R S Q := ⟨fun r s q => by
-    show eS (r • s) • q = eR r • eS s • q
+    change eS (r • s) • q = eR r • eS s • q
     rw [Algebra.smul_def, map_mul, ← hRS, mul_smul, algebraMap_smul]⟩
   let g₀ : M →ₗ[R] Q :=
     { toFun := fun m => g (eM m)
       map_add' := fun a b => by rw [map_add, map_add]
       map_smul' := fun r m => by
-        show g (eM (r • m)) = eR r • g (eM m)
+        change g (eM (r • m)) = eR r • g (eM m)
         rw [heM, map_smul] }
   let G := hf.lift g₀
   let g' : N' →ₗ[S'] Q :=
     { toFun := fun x => G (eN.symm x)
       map_add' := fun a b => by rw [map_add, map_add]
       map_smul' := fun s x => by
-        show G (eN.symm (s • x)) = s • G (eN.symm x)
+        change G (eN.symm (s • x)) = s • G (eN.symm x)
         rw [heN', G.map_smul]
-        show eS (eS.symm s) • G (eN.symm x) = s • G (eN.symm x)
+        change eS (eS.symm s) • G (eN.symm x) = s • G (eN.symm x)
         rw [RingEquiv.apply_symm_apply] }
   refine ⟨g', LinearMap.ext fun m' => ?_, fun y hy => ?_⟩
   · obtain ⟨m, rfl⟩ := eM.surjective m'
-    show G (eN.symm (f' (eM m))) = g (eM m)
+    change G (eN.symm (f' (eM m))) = g (eM m)
     rw [hff, AddEquiv.symm_apply_apply]
     exact hf.lift_eq g₀ m
   · let Y : N →ₗ[S] Q :=
       { toFun := fun x => y (eN x)
         map_add' := fun a b => by rw [map_add, map_add]
         map_smul' := fun s x => by
-          show y (eN (s • x)) = eS s • y (eN x)
+          change y (eN (s • x)) = eS s • y (eN x)
           rw [heN, map_smul] }
     have hYG : Y = G := hf.algHom_ext Y G fun m => by
-      show y (eN (f m)) = G (f m)
+      change y (eN (f m)) = G (f m)
       rw [hf.lift_eq g₀ m, ← hff]
       exact LinearMap.congr_fun hy (eM m)
     refine LinearMap.ext fun x => ?_
@@ -365,8 +364,8 @@ public def gradeZeroRingEquivOfInverse (α : 𝒜 →+*ᵍ 𝒜') (α' : 𝒜' �
 public def gradePieceAddEquivOfInverse (α : 𝒜 →+*ᵍ 𝒜') (α' : 𝒜' →+*ᵍ 𝒜)
     (h₁ : α'.comp α = GradedRingHom.id 𝒜) (h₂ : α.comp α' = GradedRingHom.id 𝒜') (n : ℕ) :
     ↥(gradePieceSubmodule 𝒜 n) ≃+ ↥(gradePieceSubmodule 𝒜' n) where
-  toFun x := ⟨α x, α.map_mem x.2⟩
-  invFun x := ⟨α' x, α'.map_mem x.2⟩
+  toFun x := ⟨α x, α.map_mem x.property⟩
+  invFun x := ⟨α' x, α'.map_mem x.property⟩
   left_inv x := Subtype.ext (congrArg (fun k : 𝒜 →+*ᵍ 𝒜 => k (x : A)) h₁)
   right_inv x := Subtype.ext (congrArg (fun k : 𝒜' →+*ᵍ 𝒜' => k (x : A')) h₂)
   map_add' x y := Subtype.ext (map_add α (x : A) y)
@@ -391,16 +390,16 @@ public theorem isBaseChange_pieceMap_comp_of_isIso
     (gradePieceAddEquivOfInverse α' α hα₂ hα₁ n) (fun r m => Subtype.ext ?_)
     (gradePieceAddEquivOfInverse γ γ' hγ₁ hγ₂ n) (fun s x => Subtype.ext ?_)
     (fun m => Subtype.ext ?_) (hβ n)
-  · show (algebraMap ↥(𝒜 0) ↥(ℬ 0) (α'.gradedZeroRingHom r) : B) =
+  · change (algebraMap ↥(𝒜 0) ↥(ℬ 0) (α'.gradedZeroRingHom r) : B) =
       γ (algebraMap ↥(𝒜' 0) ↥(ℬ' 0) r : B')
     rw [halg, halgβ]
-    show γ (β (α (α' (r : A')))) = γ (β (r : A'))
+    change γ (β (α (α' (r : A')))) = γ (β (r : A'))
     rw [hαα]
-  · show α' ((r : A') * (m : A')) = (α' (r : A')) * α' (m : A')
+  · change α' ((r : A') * (m : A')) = (α' (r : A')) * α' (m : A')
     exact map_mul α' _ _
-  · show γ ((s : B') * (x : B')) = γ (s : B') * γ (x : B')
+  · change γ ((s : B') * (x : B')) = γ (s : B') * γ (x : B')
     exact map_mul γ _ _
-  · show γ (β (α (α' (m : A')))) = γ (β (m : A'))
+  · change γ (β (α (α' (m : A')))) = γ (β (m : A'))
     rw [hαα]
 
 end Transport

@@ -85,7 +85,7 @@ along the comparison of [Stacks, Tag 03G1] from the small étale site.  This is
 instance hasSheafify_spacesEtale_addCommGrp :
     HasSheafify (SpacesEtale.topology B S hS X) AddCommGrpCat.{u} :=
   Functor.IsDenseSubsite.hasSheafify_of_isEquivalence
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
     (comparisonFunctor B S hS X)
 
 /-- `Ext`-groups of the abelian sheaves on the spaces-étale site at the universe of the structure
@@ -110,7 +110,7 @@ isomorphism to a terminal object of the spaces-étale site.**  The image of that
 object of `Over X` whose structure morphism is the inverse of the representing isomorphism; an
 object of a slice whose structure morphism is an isomorphism is terminal, and the spaces-étale
 site is a full subcategory of the slice. -/
-def isTerminal_comparisonFunctor_representingChart (i : X.1 ≅ yoneda.obj T) :
+def isTerminal_comparisonFunctor_representingChart (i : X.obj ≅ yoneda.obj T) :
     IsTerminal ((comparisonFunctor B S hS X).obj (representingChart B S hS X T i)) := by
   refine ObjectProperty.isTerminal_of_isTerminal_obj _ ?_
   refine IsTerminal.ofIso Over.mkIdTerminal (Over.isoMk (ObjectProperty.isoMk
@@ -123,10 +123,10 @@ def isTerminal_comparisonFunctor_representingChart (i : X.1 ≅ yoneda.obj T) :
 `(AlgebraicGeometry.Space.smallEtaleRingedSite …).J`, to which it is definitionally equal; the
 two readings carry different instance terms and instance search does not unfold the
 projection. -/
-abbrev smallEtaleAbelianSheaf (K : Modules.{u, u} B S hS X.1 X.2) :
-    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} :=
+abbrev smallEtaleAbelianSheaf (K : Modules.{u, u} B S hS X.obj X.property) :
+    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} :=
   (SheafOfModules.toSheaf
-    (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj K
+    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).obj K
 
 /-- **The equivalence of [Stacks, Tag 03G1] on abelian sheaves at the universe of the structure
 rings**: an abelian sheaf on the small étale site of `X` is the same thing as an abelian sheaf on
@@ -134,9 +134,9 @@ its spaces-étale site.  This is the equivalence of
 `AlgebraicGeometry.Space.comparisonFunctor_sheafEquivalence`, packaged as
 `CategoryTheory.Functor.IsDenseSubsite.sheafEquiv`. -/
 abbrev spacesEtaleSheafEquiv :
-    Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u} ≌
+    Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u} ≌
       Sheaf (SpacesEtale.topology B S hS X) AddCommGrpCat.{u} :=
-  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.1)
+  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.obj)
     (SpacesEtale.topology B S hS X) (comparisonFunctor B S hS X) AddCommGrpCat.{u}
 
 variable {B S hS X}
@@ -154,13 +154,13 @@ This is `AlgebraicGeometry.Space.subsingleton_sheafH_of_isQuasicoherentOnSite` t
 `Stacks.Cohomology.DenseSubsiteVanishing.subsingleton_sheafH_functor`. -/
 @[sga "4 VII 4.4"]
 theorem subsingleton_sheafH_spacesEtale_of_isQuasicoherentOnSite
-    (hX : IsAffineSpace B S hS X.1) (K : Modules.{u, u} B S hS X.1 X.2)
+    (hX : IsAffineSpace B S hS X.obj) (K : Modules.{u, u} B S hS X.obj X.property)
     (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 0 < q) :
     Subsingleton (Sheaf.H.{u + 1}
       ((spacesEtaleSheafEquiv B S hS X).functor.obj (smallEtaleAbelianSheaf B S hS X K)) q) := by
   obtain ⟨T, hT, ⟨i⟩⟩ := hX
   exact Stacks.Cohomology.DenseSubsiteVanishing.subsingleton_sheafH_functor
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
     (comparisonFunctor B S hS X)
     (isTerminal_representingChart B S hS X T i)
     (isTerminal_comparisonFunctor_representingChart B S hS X T i)

@@ -33,6 +33,14 @@ it.
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -45,7 +53,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -77,14 +84,14 @@ Let `f : X ⟶ Y` be proper, flat and of finite presentation, `p` a field-valued
 Then the global sections of `H^j(Lp^* Rf_*𝒪_X)` vanish. -/
 theorem isZero_homModule_homology_smallEtaleDerivedModulePullback_derivedModulePushforward
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (p : FieldValuedPoint B S hS Y.1) (j : ℕ)
+    (hfp : IsFinitePresentation B S hS f.hom) (p : FieldValuedPoint B S hS Y.obj) (j : ℕ)
     (hvan : IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (AlgebraicSpaces.fiberProduct B S hS f
-          (ObjectProperty.homMk (yonedaEquiv.symm p.value) : schemeSpace p.siteObject ⟶ Y)).1
+          (ObjectProperty.homMk (yonedaEquiv.symm p.value) : schemeSpace p.siteObject ⟶ Y)).obj
         (AlgebraicSpaces.fiberProduct B S hS f
           (ObjectProperty.homMk (yonedaEquiv.symm p.value) :
-            schemeSpace p.siteObject ⟶ Y)).2).O)).rightDerived j).obj
+            schemeSpace p.siteObject ⟶ Y)).property).O)).rightDerived j).obj
       (structureSheafModule B S hS (AlgebraicSpaces.fiberProduct B S hS f
           (ObjectProperty.homMk (yonedaEquiv.symm p.value) : schemeSpace p.siteObject ⟶ Y))))) :
     IsZero ((homModule (SheafOfModules.unit _) (Stacks.SheafOfModules.unitEndRingHom.{u}
@@ -116,21 +123,21 @@ theorem isZero_homModule_homology_smallEtaleDerivedModulePullback_derivedModuleP
   let e₂ := globalSectionsHomologyDerivedModulePushforwardSingleIso B S hS f'
     (structureSheafModule B S hS X') hcoh j
   let e₃ := rightDerivedGlobalSectionsModulePushforwardIsoOfIsPullbackSection B S hS f'
-    (globalSectionsRingHom B S hS (schemeSpace V).1 (schemeSpace V).2 (𝟙 _))
-    (globalSectionsRingHom B S hS X'.1 X'.2 f'.hom)
+    (globalSectionsRingHom B S hS (schemeSpace V).obj (schemeSpace V).property (𝟙 _))
+    (globalSectionsRingHom B S hS X'.obj X'.property f'.hom)
     (fun c => isPullbackSection_globalSectionsRingHom B S hS V f' c)
     (structureSheafModule B S hS X') j
   have h₃ : IsZero ((ModuleCat.restrictScalars
-      (globalSectionsRingHom B S hS (schemeSpace V).1 (schemeSpace V).2 (𝟙 _))).obj
+      (globalSectionsRingHom B S hS (schemeSpace V).obj (schemeSpace V).property (𝟙 _))).obj
         (((modulePushforward B S hS f' ⋙
           Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived j).obj
+            (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived j).obj
           (structureSheafModule B S hS X'))) :=
     (Functor.map_isZero _ hvan).of_iso e₃
   have h₂ : IsZero ((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (schemeSpace V).1 (schemeSpace V).2).O)).obj
+        (schemeSpace V).obj (schemeSpace V).property).O)).obj
       ((DerivedCategory.homologyFunctor (SheafOfModules.{u}
           (ringedToposStructureRingSheaf B S hS (schemeSpace V))) (j : ℤ)).obj
         ((smallEtaleDerivedModulePullback B S hS g).obj
@@ -139,7 +146,7 @@ theorem isZero_homModule_homology_smallEtaleDerivedModulePullback_derivedModuleP
     have h₂' : IsZero (((modulePushforward B S hS f' ⋙
         Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (schemeSpace V).1 (schemeSpace V).2).O)).rightDerived j).obj
+            (schemeSpace V).obj (schemeSpace V).property).O)).rightDerived j).obj
           (structureSheafModule B S hS X')) :=
       @ModuleCat.isZero_of_subsingleton _ _ _ ‹Subsingleton ((ModuleCat.restrictScalars _).obj _)›
     exact (h₂'.of_iso e₂).of_iso

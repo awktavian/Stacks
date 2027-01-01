@@ -66,7 +66,7 @@ omit [F.IsQuasicoherent] in
 /-- A section of `F` over an open on which `I` is the unit ideal lies locally in the family
 defining `I ^ n • F`, hence is a section of `I ^ n • F`. -/
 theorem isLocallyIn_of_ideal_eq_top {U : X.Opens}
-    (hU : ∀ W : X.affineOpens, W.1 ≤ U → I.ideal W = ⊤) {V : X.Opens} (hV : V ≤ U)
+    (hU : ∀ W : X.affineOpens, W.val ≤ U → I.ideal W = ⊤) {V : X.Opens} (hV : V ≤ U)
     (s : Γ(F, V)) : IsLocallyIn F (idealPowFamily I n F) s := by
   intro W hW
   rw [idealPowFamily_eq_top I n F (hU W (hW.trans hV))]
@@ -82,7 +82,7 @@ theorem idealPowSmulHom_app_mkSection {V : X.Opens} (s : Γ(F, V))
 /-- **A point with a neighbourhood on which `I` is the unit ideal is outside the support of
 `F / I ^ n • F`.** -/
 theorem notMem_supp_cokernel {U : X.Opens} (x : X) (hxU : x ∈ U)
-    (hU : ∀ W : X.affineOpens, W.1 ≤ U → I.ideal W = ⊤) :
+    (hU : ∀ W : X.affineOpens, W.val ≤ U → I.ideal W = ⊤) :
     x ∉ SheafOfModules.supp (cokernel (idealPowSmulHom I n F)) := by
   have hzero : ∀ m : ↑(TopCat.Presheaf.stalk
       (cokernel (idealPowSmulHom I n F)).val.presheaf x), m = 0 := by

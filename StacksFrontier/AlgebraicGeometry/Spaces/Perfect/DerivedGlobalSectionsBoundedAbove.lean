@@ -31,6 +31,10 @@ On an affine `Y` étale over `X`, `Γ(X, y_* −)` is the sections functor at th
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -39,10 +43,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -53,42 +55,44 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 functors on quasi-coherent modules, and Stacks 08F7 (3) applies with `N = 1`. -/
 theorem isLE_rightDerived_pushforwardGlobalSections_of_isAffineSpace {X Y : AlgebraicSpaces B S hS}
     (y : Y ⟶ X) {R : Type u} [CommRing R] (φ : R →+* modelGlobalFunctions B S hS X)
-    (hY : IsAffineSpace B S hS Y.1)
-    (RF : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤ DerivedCategory AddCommGrpCat.{u})
+    (hY : IsAffineSpace B S hS Y.obj)
+    (RF : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤ DerivedCategory
+        AddCommGrpCat.{u})
     (α : (modulePushforward B S hS y ⋙
         baseRingGlobalSectionsAddCommGrp B S hS X φ).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) (hE : qcohDerivedProp B S hS Y E)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) (hE : qcohDerivedProp B S hS Y E)
     (c : ℤ) (hc : E.IsLE c) : (RF.obj E).IsLE c := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hY
   have hU := isTerminal_isoChart B S hS e.symm
-  have hUaff : IsAffineChart B S hS Y.1 (isoChart B S hS e.symm) := hT
+  have hUaff : IsAffineChart B S hS Y.obj (isoChart B S hS e.symm) := hT
   let F := modulePushforward B S hS y ⋙ baseRingGlobalSectionsAddCommGrp B S hS X φ
   let eF : F ≅ Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-      (smallEtaleRingedSite B S hS Y.1 Y.2) (isoChart B S hS e.symm) :=
+      (smallEtaleRingedSite B S hS Y.obj Y.property) (isoChart B S hS e.symm) :=
     pushforwardGlobalSectionsIsoOfIsTerminal B S hS y φ hU
-  have hgr := isGrothendieckAbelian_modules B S hS Y.1 Y.2
-  have := enoughInjectives_modules B S hS Y.1 Y.2
+  have hgr := isGrothendieckAbelian_modules B S hS Y.obj Y.property
+  have := enoughInjectives_modules B S hS Y.obj Y.property
   have := (modulePullbackAdjunction B S hS y).isRightAdjoint
   have := (baseRingTensorModuleAdjunction B S hS X φ).isRightAdjoint
   have : PreservesLimitsOfShape (Discrete ℕ) F := inferInstanceAs (PreservesLimitsOfShape
     (Discrete ℕ) (modulePushforward B S hS y ⋙ baseRingGlobalSectionsModule B S hS X φ ⋙
       forget₂ (ModuleCat.{u} R) AddCommGrpCat.{u}))
-  have hvan : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+  have hvan : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       ∀ n : ℕ, 0 < n → IsZero ((F.rightDerived n).obj M) := fun M hM n hn ↦
-    (isZero_rightDerived_sectionsFunctor_of_isAffineChart B S hS Y.1 Y.2 M hM _ hUaff n hn).of_iso
+    (isZero_rightDerived_sectionsFunctor_of_isAffineChart B S hS Y.obj Y.property M hM _ hUaff n
+        hn).of_iso
       { hom := (NatTrans.rightDerived eF.hom n).app M
         inv := (NatTrans.rightDerived eF.inv n).app M
         hom_inv_id := by simp [← NatTrans.comp_app, ← NatTrans.rightDerived_comp]
         inv_hom_id := by simp [← NatTrans.comp_app, ← NatTrans.rightDerived_comp] }
-  have hRF : ∀ M : Modules.{u, u} B S hS Y.1 Y.2, M.IsQuasicoherentOnSite →
+  have hRF : ∀ M : Modules.{u, u} B S hS Y.obj Y.property, M.IsQuasicoherentOnSite →
       ∀ p : ℤ, ((1 : ℕ) : ℤ) ≤ p → IsZero ((F.rightDerivedPlus p).obj M) := by
     intro M hM p hp
     obtain ⟨n, rfl⟩ : ∃ n : ℕ, p = n := ⟨p.toNat, by omega⟩
     exact (hvan M hM n (by omega)).of_iso (CategoryTheory.rightDerivedPlusObjIso F M n)
-  have h := isLE_rightDerived_obj_of_isLE B S hS Y.1 Y.2 F RF α 1 hRF E hE c hc
+  have h := isLE_rightDerived_obj_of_isLE B S hS Y.obj Y.property F RF α 1 hRF E hE c hc
   simpa using h
 
 /-- **The cohomology of a quasi-compact quasi-separated algebraic space is uniformly bounded on
@@ -100,24 +104,25 @@ object living in degrees `≤ c + N`. The affine case is
 induction is Stacks 08GP along the Mayer–Vietoris triangles of Stacks 08JK. -/
 theorem exists_isLE_rightDerived_baseRingGlobalSections
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     {R : Type u} [CommRing R] (φ : R →+* modelGlobalFunctions B S hS X)
-    (RΓ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤ DerivedCategory AddCommGrpCat.{u})
+    (RΓ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤ DerivedCategory
+        AddCommGrpCat.{u})
     (α : (baseRingGlobalSectionsAddCommGrp B S hS X φ).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RΓ)
     [RΓ.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] :
-    ∃ N : ℤ, ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))] :
+    ∃ N : ℤ, ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
       qcohDerivedProp B S hS X E → ∀ c : ℤ, E.IsLE c → (RΓ.obj E).IsLE (c + N) := by
-  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
-    isGrothendieckAbelian_modules B S hS X.1 X.2
+  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
+    isGrothendieckAbelian_modules B S hS X.obj X.property
   let _ := Functor.IsRightDerivedFunctor.commShift RΓ α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) ℤ
   have : RΓ.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor _ RΓ α
-  have hid : (𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))).IsRightDerivedFunctor
+  have hid : (𝟭 (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))).IsRightDerivedFunctor
       (pushforwardIdMapHomotopyCategoryIso B S hS X).hom
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
     Stacks.Cohomology.UnboundedComplexes.isRightDerivedFunctor_of_isIso_app_isKInjective
       _ DerivedCategory.Qh _ _ fun _ _ ↦ inferInstance
   obtain ⟨N, hN⟩ := exists_isLE_derivedPushforward_of_affine B S hS hZ hXqc hXqs (𝟙 X) RΓ

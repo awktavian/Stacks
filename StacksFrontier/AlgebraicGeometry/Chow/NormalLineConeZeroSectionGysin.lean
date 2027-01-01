@@ -481,7 +481,7 @@ theorem gysinBivariantClass_cap_normalCone_eq {n : ℤ}
     haveI := LocallyOfFiniteType.isLocallyNoetherian sX
     (gysinBivariantClass C (normalConeToX iY ≫ sX)
         (Stacks.Divisors.divisorSheaf (normalConeZeroSectionIdeal iY))
-        (Stacks.Divisors.divisorSheafGlobalSection (normalConeZeroSectionIdeal iY))).1.cap
+        (Stacks.Divisors.divisorSheafGlobalSection (normalConeZeroSectionIdeal iY))).val.cap
         (normalConeChangeOfCentreMap iZ iY h) n
         (fundamentalChowClass C (normalConeChangeOfCentreMap iZ iY h ≫ normalConeToX iY ≫ sX) n) =
       properChowPushforward C (normalConeToX iZY ≫ iY ≫ sX) _
@@ -511,7 +511,7 @@ theorem gysinBivariantClass_cap_normalCone_eq {n : ℤ}
       _ _ e hD (gysinOfInvertibleDescends C _ _ _ _) (gysinOfInvertibleDescends C _ _ _ _)
   have hT := chowPushforwardOfIso_eqToHom_apply_of_heq C (φ ≫ normalConeToX iY ≫ sX) (n - 1) hD
     _ _ hG (fundamentalChowClass C (φ ≫ normalConeToX iY ≫ sX) (n - 1 + 1))
-  rw [(gysinBivariantClass C (normalConeToX iY ≫ sX) L σ).2, gysinBivariantCap_apply,
+  rw [(gysinBivariantClass C (normalConeToX iY ≫ sX) L σ).property, gysinBivariantCap_apply,
     chowGroupDegreeEquiv_fundamentalChowClass, ← hT,
     gysin_normalConeResidual_fundamentalChowClass_eq C sX iY iZ h iZY hZY hX',
     ← properChowPushforward_eq_chowPushforwardOfIso C _ _ (eqToHom _) _ (n - 1)
@@ -600,7 +600,7 @@ theorem gysinBivariantClass_cap_normalCone {n : ℤ} (hZY : iZY ≫ iY = iZ)
     haveI := LocallyOfFiniteType.isLocallyNoetherian sX
     (gysinBivariantClass C (normalConeToX iY ≫ sX)
         (Stacks.Divisors.divisorSheaf (normalConeZeroSectionIdeal iY))
-        (Stacks.Divisors.divisorSheafGlobalSection (normalConeZeroSectionIdeal iY))).1.cap
+        (Stacks.Divisors.divisorSheafGlobalSection (normalConeZeroSectionIdeal iY))).val.cap
         (normalConeChangeOfCentreMap iZ iY (hZY ▸ Scheme.Hom.le_ker_comp iZY iY)) n
         (fundamentalChowClass C (normalConeChangeOfCentreMap iZ iY
           (hZY ▸ Scheme.Hom.le_ker_comp iZY iY) ≫ normalConeToX iY ≫ sX) n) =

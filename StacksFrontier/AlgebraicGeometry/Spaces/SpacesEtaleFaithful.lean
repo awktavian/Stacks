@@ -45,6 +45,22 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance hasPullbacks_presheaf_spacesEtaleFaithful :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_spacesEtaleFaithful
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Discrete limits of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasLimitsOfShape_discrete_presheaf_spacesEtaleFaithful
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
 /-! ### The equalizer of two morphisms into an étale algebraic space -/
 
 section Equalizer
@@ -90,7 +106,7 @@ theorem eq_of_isSurjective_of_isEtale (h𝒴 : IsAlgebraicSpace B S hS 𝒴)
       (isOpenImmersion_diagonal_of_isUnramified B S hS h𝒱 h𝒴 v
         (isUnramified_of_isEtale B S hS hv))
   have hfactor : (p ≫ α) ≫ pullback.diagonal v = p ≫ pullback.lift α β hv' :=
-    pullback.hom_ext (by simp [pullback.lift_fst]) (by simpa [pullback.lift_snd] using hpαβ)
+    pullback.hom_ext (by simp) (by simpa [pullback.lift_snd] using hpαβ)
   have hsurj : IsSurjective B S hS
       (pullback.snd (pullback.diagonal v) (pullback.lift α β hv')) := by
     intro x
@@ -105,7 +121,7 @@ theorem eq_of_isSurjective_of_isEtale (h𝒴 : IsAlgebraicSpace B S hS 𝒴)
           (isOpenImmersion_of_isPullback_presheaf B S hS
             (IsPullback.of_hasPullback g _).flip hincl)))
       hsurj
-  exact (cancel_epi _).mp (hα.trans hβ.symm)
+  exact (@cancel_epi _ _ _ _ _ _ (IsIso.epi_of_iso _) _ _).mp (hα.trans hβ.symm)
 
 end Equalizer
 
@@ -123,13 +139,13 @@ theorem faithful_functor_of_isSurjective (f : X ⟶ Y) (hf : IsSurjective B S hS
         (D.projection.app V').hom ≫ c.hom.left.hom =
           (D.functor.map c).hom.left.hom ≫ (D.projection.app V).hom :=
       fun c ↦ (congrArg (fun k ↦ k.hom) (D.projection.naturality c)).symm
-    have hw : ∀ c : V' ⟶ V, c.hom.left.hom ≫ V.1.hom.hom = V'.1.hom.hom :=
+    have hw : ∀ c : V' ⟶ V, c.hom.left.hom ≫ V.obj.hom.hom = V'.obj.hom.hom :=
       fun c ↦ congrArg (fun k ↦ k.hom) (Over.w c.hom)
     have hproj : IsSurjective B S hS (D.projection.app V').hom :=
       isSurjective_of_isPullback B S hS (D.isPullback V').flip hf
     exact ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _
-      (eq_of_isSurjective_of_isEtale B S hS Y.property V.1.left.property
-        V'.1.left.property (D.functor.obj V').1.left.property V.1.hom.hom V.property
+      (eq_of_isSurjective_of_isEtale B S hS Y.property V.obj.left.property
+        V'.obj.left.property (D.functor.obj V').obj.left.property V.obj.hom.hom V.property
         ((hw a).trans (hw b).symm) hproj (by rw [key a, key b, hab]))))
 
 /-- Let `f : X ⟶ Y` be an integral, universally injective and surjective morphism of algebraic

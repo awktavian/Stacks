@@ -76,10 +76,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1) (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+  {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj) (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   (qb : W ⟶ Bas)
 
 /-- **The linear map `θ : e₀^*Ω_{W₀/Bas} ⟶ 𝒞_{Z/X}` by which two morphisms agreeing on the
@@ -92,14 +92,12 @@ is `AlgebraicGeometry.Space.liftDifferenceDifferentialsHom`; its two hypotheses 
 own `hker` and
 `AlgebraicGeometry.Space.descend_restrictedLiftDifferenceData_structureSharpInverseImage_eq_zero`.
 -/
-@[stacks 0618 "the difference of two morphisms agreeing on the thickening and over the base, \
-as a linear map out of the pulled back differentials",
-  stacks 0619 "the linear map attached to the derivation by which the two comorphisms differ"]
+@[stacks 0619 "the linear map attached to the derivation by which the two comorphisms differ"]
 abbrev restrictedLiftDifferenceHom (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -123,7 +121,7 @@ theorem restrictedLiftDifferenceHom_eq (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -145,7 +143,7 @@ theorem restrictedLiftDifferenceData_f (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -162,7 +160,7 @@ theorem restrictedLiftDifferenceData_g (c c' : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -181,11 +179,10 @@ applies.
 
 This is the field `equiv_self` of `AlgebraicGeometry.Space.LiftDerivationAction` read at this
 difference. -/
-@[stacks 0618 "a morphism does not differ from itself: the linear map of the pair (c, c) is zero"]
 theorem restrictedLiftDifferenceHom_self (c : X ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hker : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -214,14 +211,12 @@ index equations holding by `AlgebraicGeometry.Space.restrictedLiftDifferenceData
 
 This is the field `equiv_add_equiv` of `AlgebraicGeometry.Space.LiftDerivationAction` read at
 this difference. -/
-@[stacks 0618 "the cocycle identity: the linear maps of three morphisms agreeing on the \
-thickening and over the base add along the chain"]
 theorem restrictedLiftDifferenceHom_add (c₁ c₂ c₃ : X ⟶ W)
     (h₁ : subspaceInclusion B S hS X Z ≫ c₁ = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h₂ : subspaceInclusion B S hS X Z ≫ c₂ = e₀ ≫ subspaceInclusion B S hS W W₀)
     (h₃ : subspaceInclusion B S hS X Z ≫ c₃ = e₀ ≫ subspaceInclusion B S hS W W₀)
     (hker₁₂ : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -229,7 +224,7 @@ theorem restrictedLiftDifferenceHom_add (c₁ c₂ c₃ : X ⟶ W)
         (restrictedSharpThroughThickening B S hS Z W₀ c₁ e₀ h₁).hom.app V x =
           (restrictedSharpThroughThickening B S hS Z W₀ c₂ e₀ h₂).hom.app V x)
     (hker₂₃ : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS
@@ -237,7 +232,7 @@ theorem restrictedLiftDifferenceHom_add (c₁ c₂ c₃ : X ⟶ W)
         (restrictedSharpThroughThickening B S hS Z W₀ c₂ e₀ h₂).hom.app V x =
           (restrictedSharpThroughThickening B S hS Z W₀ c₃ e₀ h₃).hom.app V x)
     (hker₁₃ : ∀ (V : (SmallEtale B S hS
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS
         (subspaceInclusion B S hS W W₀)).obj.obj V),
       (structureSharpRingInverseImage B S hS

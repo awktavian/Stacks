@@ -62,6 +62,11 @@ the source (Stacks 0006: a ring is a commutative ring with `1`).
 * [Stacks Project, Tag 0794](https://stacks.math.columbia.edu/tag/0794)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.DerivedLowerShriek.hasPointwiseLeftDerivedFunctor_lowerShriekOnHomotopy
+open Stacks.Cohomology.DerivedLowerShriek in
+attribute [local instance] isLeftDerivedFunctor_derivedLowerShriek_comp_derivedRestriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

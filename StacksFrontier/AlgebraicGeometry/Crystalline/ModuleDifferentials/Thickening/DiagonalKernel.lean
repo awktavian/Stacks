@@ -12,10 +12,11 @@ public import StacksFrontier.AlgebraicGeometry.Crystalline.ModuleDifferentials.U
 /-!
 # The diagonal of a coproduct of crystalline thickenings, and differentials
 
-Fix an affine crystalline situation with base `(A, I, γ)` and target `C`, and let `X` be a
-crystalline thickening of `C` over `A`.  Let `Y` be a coproduct of `X` with itself in the
-crystalline category `CRIS(C/A)`, with coprojections `s₀, s₁ : X → Y`, and let `Y → X` be the
-diagonal, the map inverting both coprojections.  Write `K` for the kernel of the diagonal on
+Fix an affine crystalline situation with base `(A, I, γ)` and target `C`, and let `X` be an
+object of the little crystalline category `Cris(C/A)` (the full subcategory of `CRIS(C/A)` where
+`C → B/J` is an isomorphism).  Let `Y` be a coproduct of `X` with itself in `Cris(C/A)`, with
+coprojections `s₀, s₁ : X → Y`, and let `Y → X` be the diagonal, the map inverting both
+coprojections.  Write `K` for the kernel of the diagonal on
 underlying rings.
 
 The intersection of `K` with the divided power ideal of `Y` is stable under the divided powers of
@@ -44,7 +45,12 @@ The canonical identification of divided power differentials with the diagonal co
 
 ## Implementation notes
 
-The coproduct is taken in `CRIS(C/A)` rather than in the category of all divided power rings, so
+This is the special case of Stacks Tag 07HV for objects of `Cris(C/A)`.  The lemma itself, for an
+arbitrary object of the big category `CRIS(C/A)` and its coproduct in `CRIS(C/A)`, is
+`Crystalline.DividedPowerThickening.isSubDPIdeal_and_existsUnique_dividedPowerDifferentialsEquiv`
+in `StacksFrontier.AlgebraicGeometry.Crystalline.ModuleDifferentials.Thickening.CRISConormalEquiv`.
+
+The coproduct is taken in `Cris(C/A)` rather than in the category of all divided power rings, so
 the diagonal is obtained from the colimit property of the crystalline category while the conormal
 module is built from the underlying rings.  The conormal module is regarded as a module over the
 ring of `X` through the first coprojection; modulo the square of the diagonal ideal either
@@ -154,10 +160,10 @@ theorem graphQuotientMap_eq_inl
 noncomputable abbrev firstOrderExtensionThickening
     {S : AffineCrystallineSituation.{u, v}}
     (X : CrystallineThickening.{u, v, w} S) (M : Type w)
-    [AddCommGroup M] [Module X.1.ring M] [Module X.1.ringᵐᵒᵖ M]
-    [IsCentralScalar X.1.ring M] : DividedPowerThickening S := by
+    [AddCommGroup M] [Module X.obj.ring M] [Module X.obj.ringᵐᵒᵖ M]
+    [IsCentralScalar X.obj.ring M] : DividedPowerThickening S := by
   classical
-  let D := X.1.ring
+  let D := X.obj.ring
   let T := firstOrderExtension D M
   let J := firstOrderExtensionIdeal D M
   let hdp := firstOrderExtension_dividedPowers D M
@@ -165,7 +171,7 @@ noncomputable abbrev firstOrderExtensionThickening
   have hmor := (Classical.choose_spec hdp).2
   let C : DividedPowerRing := ⟨T, J, δ⟩
   let base : DividedPowers.DPMorphism S.A.dividedPowers C.dividedPowers :=
-    (DividedPowers.DPMorphism.mk' hmor).comp X.1.fromBase
+    (DividedPowers.DPMorphism.mk' hmor).comp X.obj.fromBase
   have hinl : D.ideal ≤ Ideal.comap (TrivSqZeroExt.inlHom D M) C.ideal := by
     intro x hx
     change (TrivSqZeroExt.fstHom D D M).toRingHom
@@ -173,23 +179,23 @@ noncomputable abbrev firstOrderExtensionThickening
     simpa using hx
   let q : (D ⧸ D.ideal) →+* (C ⧸ C.ideal) :=
     firstOrderExtensionQuotientMap D M
-  refine ⟨C, base, ?_, q.comp X.1.toQuotient, ?_⟩
+  refine ⟨C, base, ?_, q.comp X.obj.toQuotient, ?_⟩
   · change IsNilpotent (TrivSqZeroExt.inl (S.p : D))
     simpa [TrivSqZeroExt.algebraMap_eq_inl] using
-      X.1.prime_nilpotent.map (algebraMap D T)
+      X.obj.prime_nilpotent.map (algebraMap D T)
   · ext a
-    have hxa := congrArg (fun f : S.A →+* D ⧸ D.ideal => (q.comp f) a) X.1.commutes
+    have hxa := congrArg (fun f : S.A →+* D ⧸ D.ideal => (q.comp f) a) X.obj.commutes
     have hi : (algebraMap D T : D →+* T) = TrivSqZeroExt.inlHom D M := by
       ext x
       · simp [T, firstOrderExtension, TrivSqZeroExt.algebraMap_eq_inl,
           TrivSqZeroExt.inlHom, TrivSqZeroExt.fst]
       · rfl
     change Ideal.Quotient.mk C.ideal
-      (algebraMap D T (X.1.fromBase.toRingHom a)) =
-      q (X.1.toQuotient (algebraMap S.A S.C a))
+      (algebraMap D T (X.obj.fromBase.toRingHom a)) =
+      q (X.obj.toQuotient (algebraMap S.A S.C a))
     rw [hi]
-    change q (Ideal.Quotient.mk D.ideal (X.1.fromBase.toRingHom a)) =
-      q (X.1.toQuotient (algebraMap S.A S.C a)) at hxa
+    change q (Ideal.Quotient.mk D.ideal (X.obj.fromBase.toRingHom a)) =
+      q (X.obj.toQuotient (algebraMap S.A S.C a)) at hxa
     simp only [DividedPowers.DPMorphism.toRingHom_apply] at hxa
     exact hxa
 
@@ -214,30 +220,30 @@ private theorem firstOrderExtensionQuotient_bijective
 theorem firstOrderExtensionThickening_isCrystalline
     {S : AffineCrystallineSituation.{u, v}}
     (X : CrystallineThickening.{u, v, w} S) (M : Type w)
-    [AddCommGroup M] [Module X.1.ring M] [Module X.1.ringᵐᵒᵖ M]
-    [IsCentralScalar X.1.ring M] :
+    [AddCommGroup M] [Module X.obj.ring M] [Module X.obj.ringᵐᵒᵖ M]
+    [IsCentralScalar X.obj.ring M] :
     DividedPowerThickening.IsCrystalline
       (firstOrderExtensionThickening X M) := by
   change Function.Bijective
-    ((firstOrderExtensionQuotientMap X.1.ring M).comp X.1.toQuotient)
-  exact (firstOrderExtensionQuotient_bijective X.1.ring M).comp X.property
+    ((firstOrderExtensionQuotientMap X.obj.ring M).comp X.obj.toQuotient)
+  exact (firstOrderExtensionQuotient_bijective X.obj.ring M).comp X.property
 
 noncomputable def firstOrderExtensionCrystalline
     {S : AffineCrystallineSituation.{u, v}}
     (X : CrystallineThickening.{u, v, w} S) (M : Type w)
-    [AddCommGroup M] [Module X.1.ring M] [Module X.1.ringᵐᵒᵖ M]
-    [IsCentralScalar X.1.ring M] : CrystallineThickening S :=
+    [AddCommGroup M] [Module X.obj.ring M] [Module X.obj.ringᵐᵒᵖ M]
+    [IsCentralScalar X.obj.ring M] : CrystallineThickening S :=
   ⟨firstOrderExtensionThickening X M,
     firstOrderExtensionThickening_isCrystalline X M⟩
 
 noncomputable def firstOrderExtensionMapZero
     {S : AffineCrystallineSituation.{u, v}}
     (X : CrystallineThickening.{u, v, w} S) (M : Type w)
-    [AddCommGroup M] [Module X.1.ring M] [Module X.1.ringᵐᵒᵖ M]
-    [IsCentralScalar X.1.ring M] :
-    X.1 ⟶ firstOrderExtensionThickening X M := by
+    [AddCommGroup M] [Module X.obj.ring M] [Module X.obj.ringᵐᵒᵖ M]
+    [IsCentralScalar X.obj.ring M] :
+    X.obj ⟶ firstOrderExtensionThickening X M := by
   classical
-  let D := X.1.ring
+  let D := X.obj.ring
   let hdp := firstOrderExtension_dividedPowers D M
   let δ := Classical.choose hdp
   have hmor := (Classical.choose_spec hdp).2
@@ -247,20 +253,20 @@ noncomputable def firstOrderExtensionMapZero
   refine { hom := f, fromBase_comp := ?_, toQuotient_comp := ?_ }
   · rfl
   · change (Ideal.quotientMap E.ring.ideal f.toRingHom
-      (Ideal.map_le_iff_le_comap.mp f.ideal_comp)).comp X.1.toQuotient =
+      (Ideal.map_le_iff_le_comap.mp f.ideal_comp)).comp X.obj.toQuotient =
       E.toQuotient
     rfl
 
 noncomputable def firstOrderExtensionMapGraph
     {S : AffineCrystallineSituation.{u, v}}
     (X : CrystallineThickening.{u, v, w} S) (M : Type w)
-    [AddCommGroup M] [Module X.1.ring M] [Module X.1.ringᵐᵒᵖ M]
-    [IsCentralScalar X.1.ring M]
-    (d : DividedPowerDerivation S.A X.1.ring
-      X.1.fromBase.toRingHom M) :
-    X.1 ⟶ firstOrderExtensionThickening X M := by
+    [AddCommGroup M] [Module X.obj.ring M] [Module X.obj.ringᵐᵒᵖ M]
+    [IsCentralScalar X.obj.ring M]
+    (d : DividedPowerDerivation S.A X.obj.ring
+      X.obj.fromBase.toRingHom M) :
+    X.obj ⟶ firstOrderExtensionThickening X M := by
   classical
-  let D := X.1.ring
+  let D := X.obj.ring
   let hdp := firstOrderExtension_dividedPowers D M
   let f := graphDPMorphism d hdp
   let E := firstOrderExtensionThickening X M
@@ -271,11 +277,11 @@ noncomputable def firstOrderExtensionMapGraph
     · rfl
     · exact d.map_ringHom a
   · change (Ideal.quotientMap E.ring.ideal f.toRingHom
-      (Ideal.map_le_iff_le_comap.mp f.ideal_comp)).comp X.1.toQuotient =
+      (Ideal.map_le_iff_le_comap.mp f.ideal_comp)).comp X.obj.toQuotient =
       E.toQuotient
     change (Ideal.quotientMap (firstOrderExtensionIdeal D M)
-      (graphRingHom d) _).comp X.1.toQuotient =
-      (firstOrderExtensionQuotientMap D M).comp X.1.toQuotient
+      (graphRingHom d) _).comp X.obj.toQuotient =
+      (firstOrderExtensionQuotientMap D M).comp X.obj.toQuotient
     rw [graphQuotientMap_eq_inl d]
 
 variable {S : AffineCrystallineSituation.{u, v}}
@@ -288,41 +294,41 @@ public noncomputable def diagonalMap (h : IsColimit (BinaryCofan.mk s₀ s₁)) 
 
 /-- The kernel of the diagonal map of affine crystalline thickenings. -/
 public noncomputable abbrev diagonalKernel (h : IsColimit (BinaryCofan.mk s₀ s₁)) :
-    Ideal Y.1.ring :=
+    Ideal Y.obj.ring :=
   RingHom.ker (diagonalMap h).hom.hom.toRingHom
 
 /-- The square and higher divided-power relations inside the diagonal kernel. -/
 public noncomputable def diagonalRelations (h : IsColimit (BinaryCofan.mk s₀ s₁)) :
-    Submodule Y.1.ring (diagonalKernel h) :=
+    Submodule Y.obj.ring (diagonalKernel h) :=
   Submodule.comap
-    (Submodule.subtype ((diagonalKernel h : Ideal Y.1.ring) : Submodule Y.1.ring Y.1.ring))
+    (Submodule.subtype ((diagonalKernel h : Ideal Y.obj.ring) : Submodule Y.obj.ring Y.obj.ring))
     ((((diagonalKernel h) ^ (2 : ℕ)) +
-      secondDividedPowerIdeal Y.1.ring.dividedPowers
-        (diagonalKernel h ⊓ Y.1.ring.ideal) : Ideal Y.1.ring) : Submodule Y.1.ring Y.1.ring)
+      secondDividedPowerIdeal Y.obj.ring.dividedPowers
+        (diagonalKernel h ⊓ Y.obj.ring.ideal) : Ideal Y.obj.ring) : Submodule Y.obj.ring Y.obj.ring)
 
 /-- The diagonal conormal module, with its `X.1.ring`-module structure induced by the
 first coprojection. -/
 public noncomputable def diagonalConormal (h : IsColimit (BinaryCofan.mk s₀ s₁)) :
     Type w :=
-  RestrictScalars X.1.ring Y.1.ring ((diagonalKernel h) ⧸ diagonalRelations h)
+  RestrictScalars X.obj.ring Y.obj.ring ((diagonalKernel h) ⧸ diagonalRelations h)
 
 /-- The additive group structure on the diagonal conormal module. -/
 public noncomputable instance (h : IsColimit (BinaryCofan.mk s₀ s₁)) :
     AddCommGroup (diagonalConormal h) :=
   inferInstanceAs (AddCommGroup
-    (RestrictScalars X.1.ring Y.1.ring ((diagonalKernel h) ⧸ diagonalRelations h)))
+    (RestrictScalars X.obj.ring Y.obj.ring ((diagonalKernel h) ⧸ diagonalRelations h)))
 
 /-- The `X.1.ring`-module structure on the diagonal conormal module, by restriction of
 scalars along the first coprojection. -/
 public noncomputable instance (h : IsColimit (BinaryCofan.mk s₀ s₁)) :
-    Module X.1.ring (diagonalConormal h) := by
-  letI : Algebra X.1.ring Y.1.ring := s₀.hom.hom.toRingHom.toAlgebra
-  exact inferInstanceAs (Module X.1.ring
-    (RestrictScalars X.1.ring Y.1.ring ((diagonalKernel h) ⧸ diagonalRelations h)))
+    Module X.obj.ring (diagonalConormal h) := by
+  letI : Algebra X.obj.ring Y.obj.ring := s₀.hom.hom.toRingHom.toAlgebra
+  exact inferInstanceAs (Module X.obj.ring
+    (RestrictScalars X.obj.ring Y.obj.ring ((diagonalKernel h) ⧸ diagonalRelations h)))
 
 /-- The class of the difference of the two coprojections in the diagonal conormal module. -/
 public noncomputable def diagonalDifference (h : IsColimit (BinaryCofan.mk s₀ s₁))
-    (b : X.1.ring) : diagonalConormal h :=
+    (b : X.obj.ring) : diagonalConormal h :=
   Submodule.Quotient.mk ⟨s₁.hom.hom b - s₀.hom.hom b, by
     rw [RingHom.mem_ker]
     change (diagonalMap h).hom.hom.toRingHom
@@ -340,7 +346,7 @@ noncomputable def diagonalClassRep
     {S : AffineCrystallineSituation.{u, v}}
     {X Y : CrystallineThickening.{u, v, w} S}
     {s₀ s₁ : X ⟶ Y} (h : IsColimit (BinaryCofan.mk s₀ s₁))
-    (y : Y.1.ring) : diagonalKernel h :=
+    (y : Y.obj.ring) : diagonalKernel h :=
   ⟨y - s₀.hom.hom ((diagonalMap h).hom.hom y), by
     rw [RingHom.mem_ker]
     change (diagonalMap h).hom.hom.toRingHom
@@ -365,14 +371,14 @@ noncomputable def diagonalClass
     {S : AffineCrystallineSituation.{u, v}}
     {X Y : CrystallineThickening.{u, v, w} S}
     {s₀ s₁ : X ⟶ Y} (h : IsColimit (BinaryCofan.mk s₀ s₁))
-    (y : Y.1.ring) : diagonalConormal h :=
+    (y : Y.obj.ring) : diagonalConormal h :=
   Submodule.Quotient.mk (diagonalClassRep h y)
 
 theorem diagonalClass_add
     {S : AffineCrystallineSituation.{u, v}}
     {X Y : CrystallineThickening.{u, v, w} S}
     {s₀ s₁ : X ⟶ Y} (h : IsColimit (BinaryCofan.mk s₀ s₁))
-    (y z : Y.1.ring) :
+    (y z : Y.obj.ring) :
     diagonalClass h (y + z) = diagonalClass h y + diagonalClass h z := by
   dsimp only [diagonalClass]
   change Submodule.Quotient.mk (diagonalClassRep h (y + z)) =
@@ -404,11 +410,11 @@ noncomputable def diagonalConormalLinearEquiv
     {S : AffineCrystallineSituation.{u, v}}
     {X Y : CrystallineThickening.{u, v, w} S}
     {s₀ s₁ : X ⟶ Y} (h : IsColimit (BinaryCofan.mk s₀ s₁)) :
-    letI : Algebra X.1.ring Y.1.ring := s₀.hom.hom.toRingHom.toAlgebra
-    diagonalConormal h ≃ₗ[X.1.ring]
+    letI : Algebra X.obj.ring Y.obj.ring := s₀.hom.hom.toRingHom.toAlgebra
+    diagonalConormal h ≃ₗ[X.obj.ring]
       (diagonalKernel h) ⧸ diagonalRelations h := by
-  letI : Algebra X.1.ring Y.1.ring := s₀.hom.hom.toRingHom.toAlgebra
-  letI : Module X.1.ring ((diagonalKernel h) ⧸ diagonalRelations h) :=
+  letI : Algebra X.obj.ring Y.obj.ring := s₀.hom.hom.toRingHom.toAlgebra
+  letI : Module X.obj.ring ((diagonalKernel h) ⧸ diagonalRelations h) :=
     Module.compHom ((diagonalKernel h) ⧸ diagonalRelations h)
       s₀.hom.hom.toRingHom
   refine { toAddEquiv := diagonalConormalAddEquiv h, map_smul' := ?_ }
@@ -424,14 +430,14 @@ theorem diagonalConormalLinearEquiv_apply
 /-- A class in the diagonal conormal module is a combination of two others, with coefficients in
 `X.1.ring`, as soon as the difference of representatives lies in the relations. -/
 private theorem diagonalClass_eq_smul_add_smul
-    (h : IsColimit (BinaryCofan.mk s₀ s₁)) (w z z' : Y.1.ring) (a b : X.1.ring)
-    (hmem : (diagonalClassRep h w : Y.1.ring) -
+    (h : IsColimit (BinaryCofan.mk s₀ s₁)) (w z z' : Y.obj.ring) (a b : X.obj.ring)
+    (hmem : (diagonalClassRep h w : Y.obj.ring) -
       (s₀.hom.hom a * diagonalClassRep h z + s₀.hom.hom b * diagonalClassRep h z') ∈
-      diagonalKernel h ^ (2 : ℕ) + secondDividedPowerIdeal Y.1.ring.dividedPowers
-        (diagonalKernel h ⊓ Y.1.ring.ideal)) :
+      diagonalKernel h ^ (2 : ℕ) + secondDividedPowerIdeal Y.obj.ring.dividedPowers
+        (diagonalKernel h ⊓ Y.obj.ring.ideal)) :
     diagonalClass h w = a • diagonalClass h z + b • diagonalClass h z' := by
-  let : Algebra X.1.ring Y.1.ring := s₀.hom.hom.toRingHom.toAlgebra
-  let : Module X.1.ring ((diagonalKernel h) ⧸ diagonalRelations h) :=
+  let : Algebra X.obj.ring Y.obj.ring := s₀.hom.hom.toRingHom.toAlgebra
+  let : Module X.obj.ring ((diagonalKernel h) ⧸ diagonalRelations h) :=
     Module.compHom ((diagonalKernel h) ⧸ diagonalRelations h)
       s₀.hom.hom.toRingHom
   apply (diagonalConormalLinearEquiv h).injective
@@ -443,10 +449,10 @@ private theorem diagonalClass_eq_smul_add_smul
           (diagonalKernel h) ⧸ diagonalRelations h) +
       s₀.hom.hom.toRingHom b • (Submodule.Quotient.mk (diagonalClassRep h z') :
           (diagonalKernel h) ⧸ diagonalRelations h)
-  rw [← Submodule.Quotient.mk_smul (R := Y.1.ring)
-      (M := diagonalKernel h) (p := diagonalRelations h) (S := Y.1.ring),
-    ← Submodule.Quotient.mk_smul (R := Y.1.ring)
-      (M := diagonalKernel h) (p := diagonalRelations h) (S := Y.1.ring),
+  rw [← Submodule.Quotient.mk_smul (R := Y.obj.ring)
+      (M := diagonalKernel h) (p := diagonalRelations h) (S := Y.obj.ring),
+    ← Submodule.Quotient.mk_smul (R := Y.obj.ring)
+      (M := diagonalKernel h) (p := diagonalRelations h) (S := Y.obj.ring),
     ← Submodule.Quotient.mk_add]
   exact (Submodule.Quotient.eq (diagonalRelations h)).2 hmem
 
@@ -454,15 +460,15 @@ theorem diagonalClass_mul
     {S : AffineCrystallineSituation.{u, v}}
     {X Y : CrystallineThickening.{u, v, w} S}
     {s₀ s₁ : X ⟶ Y} (h : IsColimit (BinaryCofan.mk s₀ s₁))
-    (y z : Y.1.ring) :
+    (y z : Y.obj.ring) :
     diagonalClass h (y * z) =
       (diagonalMap h).hom.hom y • diagonalClass h z +
         (diagonalMap h).hom.hom z • diagonalClass h y := by
   refine diagonalClass_eq_smul_add_smul h _ _ _ _ _ ?_
-  have heq : (diagonalClassRep h (y * z) : Y.1.ring) -
+  have heq : (diagonalClassRep h (y * z) : Y.obj.ring) -
       (s₀.hom.hom ((diagonalMap h).hom.hom y) * diagonalClassRep h z +
         s₀.hom.hom ((diagonalMap h).hom.hom z) * diagonalClassRep h y) =
-      (diagonalClassRep h y : Y.1.ring) * (diagonalClassRep h z : Y.1.ring) := by
+      (diagonalClassRep h y : Y.obj.ring) * (diagonalClassRep h z : Y.obj.ring) := by
     change (y * z - s₀.hom.hom.toRingHom
         ((diagonalMap h).hom.hom.toRingHom (y * z))) -
       (s₀.hom.hom.toRingHom ((diagonalMap h).hom.hom.toRingHom y) *
@@ -481,53 +487,53 @@ theorem diagonalClass_dpow
     {S : AffineCrystallineSituation.{u, v}}
     {X Y : CrystallineThickening.{u, v, w} S}
     {s₀ s₁ : X ⟶ Y} (h : IsColimit (BinaryCofan.mk s₀ s₁))
-    (n : ℕ) (y : Y.1.ring) (hn : 2 ≤ n) (hy : y ∈ Y.1.ring.ideal) :
-    diagonalClass h (Y.1.ring.dividedPowers.dpow n y) =
-      X.1.ring.dividedPowers.dpow (n - 1) ((diagonalMap h).hom.hom y) •
+    (n : ℕ) (y : Y.obj.ring) (hn : 2 ≤ n) (hy : y ∈ Y.obj.ring.ideal) :
+    diagonalClass h (Y.obj.ring.dividedPowers.dpow n y) =
+      X.obj.ring.dividedPowers.dpow (n - 1) ((diagonalMap h).hom.hom y) •
         diagonalClass h y := by
   refine (diagonalClass_eq_smul_add_smul h _ y y
-    (X.1.ring.dividedPowers.dpow (n - 1) ((diagonalMap h).hom.hom y)) 0 ?_).trans
+    (X.obj.ring.dividedPowers.dpow (n - 1) ((diagonalMap h).hom.hom y)) 0 ?_).trans
     (by rw [zero_smul, add_zero])
   rw [show s₀.hom.hom 0 = 0 from map_zero s₀.hom.hom.toRingHom, zero_mul, add_zero]
   let q := (diagonalMap h).hom.hom.toRingHom
   let a := s₀.hom.hom.toRingHom (q y)
   let k := diagonalClassRep h y
-  let I₂ := secondDividedPowerIdeal Y.1.ring.dividedPowers
-    (diagonalKernel h ⊓ Y.1.ring.ideal)
-  have hqy : q y ∈ X.1.ring.ideal :=
+  let I₂ := secondDividedPowerIdeal Y.obj.ring.dividedPowers
+    (diagonalKernel h ⊓ Y.obj.ring.ideal)
+  have hqy : q y ∈ X.obj.ring.ideal :=
     (Ideal.map_le_iff_le_comap.mp (diagonalMap h).hom.hom.ideal_comp) hy
-  have ha : a ∈ Y.1.ring.ideal :=
+  have ha : a ∈ Y.obj.ring.ideal :=
     (Ideal.map_le_iff_le_comap.mp s₀.hom.hom.ideal_comp) hqy
-  have hkK : (k : Y.1.ring) ∈ diagonalKernel h := k.property
-  have hkI : (k : Y.1.ring) ∈ Y.1.ring.ideal := by
+  have hkK : (k : Y.obj.ring) ∈ diagonalKernel h := k.property
+  have hkI : (k : Y.obj.ring) ∈ Y.obj.ring.ideal := by
     dsimp [k, diagonalClassRep]
     exact sub_mem hy ha
-  have hyak : y = a + (k : Y.1.ring) := by
+  have hyak : y = a + (k : Y.obj.ring) := by
     change y = s₀.hom.hom.toRingHom (q y) +
       (y - s₀.hom.hom.toRingHom (q y))
     abel
-  let F (i : ℕ) := Y.1.ring.dividedPowers.dpow i a *
-    Y.1.ring.dividedPowers.dpow (n - i) (k : Y.1.ring)
-  have hadd : Y.1.ring.dividedPowers.dpow n y =
+  let F (i : ℕ) := Y.obj.ring.dividedPowers.dpow i a *
+    Y.obj.ring.dividedPowers.dpow (n - i) (k : Y.obj.ring)
+  have hadd : Y.obj.ring.dividedPowers.dpow n y =
       ∑ i ∈ Finset.range (n + 1), F i := by
     rw [hyak]
-    exact Y.1.ring.dividedPowers.dpow_add' ha hkI
+    exact Y.obj.ring.dividedPowers.dpow_add' ha hkI
   have hsplit : (∑ i ∈ Finset.range (n + 1), F i) =
       (∑ i ∈ Finset.range (n - 1), F i) + F (n - 1) + F n := by
     rw [show n + 1 = (n - 1 + 1) + 1 by omega,
       Finset.sum_range_succ, Finset.sum_range_succ]
     simp only [show n - 1 + 1 = n by omega]
-  have hFn : F n = Y.1.ring.dividedPowers.dpow n a := by
+  have hFn : F n = Y.obj.ring.dividedPowers.dpow n a := by
     dsimp [F]
-    rw [Nat.sub_self, Y.1.ring.dividedPowers.dpow_zero hkI, mul_one]
+    rw [Nat.sub_self, Y.obj.ring.dividedPowers.dpow_zero hkI, mul_one]
   have hFnm1 : F (n - 1) =
-      Y.1.ring.dividedPowers.dpow (n - 1) a * (k : Y.1.ring) := by
+      Y.obj.ring.dividedPowers.dpow (n - 1) a * (k : Y.obj.ring) := by
     dsimp [F]
     rw [show n - (n - 1) = 1 by omega,
-      Y.1.ring.dividedPowers.dpow_one hkI]
-  have hcalc : Y.1.ring.dividedPowers.dpow n y -
-      Y.1.ring.dividedPowers.dpow n a -
-        Y.1.ring.dividedPowers.dpow (n - 1) a * (k : Y.1.ring) =
+      Y.obj.ring.dividedPowers.dpow_one hkI]
+  have hcalc : Y.obj.ring.dividedPowers.dpow n y -
+      Y.obj.ring.dividedPowers.dpow n a -
+        Y.obj.ring.dividedPowers.dpow (n - 1) a * (k : Y.obj.ring) =
       ∑ i ∈ Finset.range (n - 1), F i := by
     rw [hadd, hsplit, hFnm1, hFn]
     ring
@@ -535,42 +541,43 @@ theorem diagonalClass_dpow
     apply Submodule.sum_mem
     intro i hi
     have hi' : i < n - 1 := Finset.mem_range.mp hi
-    have hgen : Y.1.ring.dividedPowers.dpow (n - i) (k : Y.1.ring) ∈ I₂ := by
-      change Y.1.ring.dividedPowers.dpow (n - i) (k : Y.1.ring) ∈
-        Ideal.span {z | ∃ m, 2 ≤ m ∧ ∃ x, x ∈ diagonalKernel h ⊓ Y.1.ring.ideal ∧
-          z = Y.1.ring.dividedPowers.dpow m x}
+    have hgen : Y.obj.ring.dividedPowers.dpow (n - i) (k : Y.obj.ring) ∈ I₂ := by
+      change Y.obj.ring.dividedPowers.dpow (n - i) (k : Y.obj.ring) ∈
+        Ideal.span {z | ∃ m, 2 ≤ m ∧ ∃ x, x ∈ diagonalKernel h ⊓ Y.obj.ring.ideal ∧
+          z = Y.obj.ring.dividedPowers.dpow m x}
       apply Ideal.subset_span
       exact ⟨n - i, by omega, k, ⟨hkK, hkI⟩, rfl⟩
-    exact I₂.mul_mem_left (Y.1.ring.dividedPowers.dpow i a) hgen
-  have hqdp : q (Y.1.ring.dividedPowers.dpow n y) =
-      X.1.ring.dividedPowers.dpow n (q y) :=
+    exact I₂.mul_mem_left (Y.obj.ring.dividedPowers.dpow i a) hgen
+  have hqdp : q (Y.obj.ring.dividedPowers.dpow n y) =
+      X.obj.ring.dividedPowers.dpow n (q y) :=
     (diagonalMap h).hom.hom.isDPMorphism.dpow_comp y hy |>.symm
   have hs₀dp : ∀ m : ℕ, s₀.hom.hom.toRingHom
-      (X.1.ring.dividedPowers.dpow m (q y)) =
-      Y.1.ring.dividedPowers.dpow m a := by
+      (X.obj.ring.dividedPowers.dpow m (q y)) =
+      Y.obj.ring.dividedPowers.dpow m a := by
     intro m
     simpa [a] using
       (s₀.hom.hom.isDPMorphism.dpow_comp (q y) hqy).symm
-  have hrep : (diagonalClassRep h (Y.1.ring.dividedPowers.dpow n y) : Y.1.ring) =
-      Y.1.ring.dividedPowers.dpow n y - Y.1.ring.dividedPowers.dpow n a := by
-    change Y.1.ring.dividedPowers.dpow n y -
-      s₀.hom.hom.toRingHom (q (Y.1.ring.dividedPowers.dpow n y)) = _
+  have hrep : (diagonalClassRep h (Y.obj.ring.dividedPowers.dpow n y) : Y.obj.ring) =
+      Y.obj.ring.dividedPowers.dpow n y - Y.obj.ring.dividedPowers.dpow n a := by
+    change Y.obj.ring.dividedPowers.dpow n y -
+      s₀.hom.hom.toRingHom (q (Y.obj.ring.dividedPowers.dpow n y)) = _
     rw [hqdp, hs₀dp n]
-  change ((diagonalClassRep h (Y.1.ring.dividedPowers.dpow n y) : Y.1.ring) -
+  change ((diagonalClassRep h (Y.obj.ring.dividedPowers.dpow n y) : Y.obj.ring) -
       s₀.hom.hom.toRingHom
-        (X.1.ring.dividedPowers.dpow (n - 1) (q y)) * (k : Y.1.ring)) ∈
+        (X.obj.ring.dividedPowers.dpow (n - 1) (q y)) * (k : Y.obj.ring)) ∈
     diagonalKernel h ^ (2 : ℕ) + I₂
   rw [hrep, hs₀dp (n - 1), hcalc]
   exact Submodule.mem_sup_right htail
 
 /-- The intersection of the diagonal ideal with the crystalline divided power ideal is
-stable under divided powers. -/
-@[stacks 07HV "stability under divided powers"]
+stable under divided powers, for an object of `Cris(C/A)` and its self-coproduct in `Cris(C/A)`.
+This is the special case of part (1) of Stacks Tag 07HV for `Cris(C/A)`; the statement for
+`CRIS(C/A)` is `Crystalline.DividedPowerThickening.diagonalKernel_isSubDPIdeal`. -/
 public theorem diagonalKernel_isSubDPIdeal
     (h : IsColimit (BinaryCofan.mk s₀ s₁)) :
-    Y.1.ring.dividedPowers.IsSubDPIdeal (diagonalKernel h ⊓ Y.1.ring.ideal) :=
-  DividedPowers.isSubDPIdeal_ker Y.1.ring.dividedPowers
-    (hJ := X.1.ring.dividedPowers) (diagonalMap h).hom.hom.isDPMorphism
+    Y.obj.ring.dividedPowers.IsSubDPIdeal (diagonalKernel h ⊓ Y.obj.ring.ideal) :=
+  DividedPowers.isSubDPIdeal_ker Y.obj.ring.dividedPowers
+    (hJ := X.obj.ring.dividedPowers) (diagonalMap h).hom.hom.isDPMorphism
 
 end Crystalline
 

@@ -141,7 +141,7 @@ theorem exists_isDualizingModule_isInvertible_of_isGorenstein (B : Type u) [Comm
       ∃ K : DerivedCategory (ModuleCat.{u} B), Dualizing.IsDualizingComplex K)
     {X : Scheme.{u}} [IsGorenstein X] (f : X ⟶ Spec (.of B)) [LocallyOfFiniteType f] :
     ∃ ω : X.Modules, Stacks.Duality.IsDualizingModule ω ∧
-      AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 ω := by
+      AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property ω := by
   let := HasDerivedCategory.standard (ModuleCat.{u} B)
   obtain ⟨K, hK⟩ := hB
   refine ⟨SheafOfModules.unit X.ringCatSheaf,
@@ -238,14 +238,14 @@ theorem exists_singularPointBlowupChain_isDualizingModule_isInvertible_of_isDual
           ((rationalSingularitySituationBlowUp S).relativeDualizingComplex ωA).obj)
     (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
     (hN : IsNagataRing A) (hdim : ringKrullDim A = 2) (hrat : DefinesRationalSingularity A)
-    (hdual : letI : IsNoetherianRing A := hN.1
+    (hdual : letI : IsNoetherianRing A := hN.isNoetherianRing
       letI := HasDerivedCategory.standard (ModuleCat.{u} A)
       ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) :
     ∃ (X : Scheme.{u}) (f : X ⟶ Spec (.of A)),
       SingularPointBlowupChain IsNormal (Spec (.of A)) X f ∧
         ∃ _ : IsLocallyNoetherian X, ∃ ω : X.Modules, Stacks.Duality.IsDualizingModule ω ∧
-          AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 ω := by
-  let : IsNoetherianRing A := hN.1
+          AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property ω := by
+  let : IsNoetherianRing A := hN.isNoetherianRing
   obtain ⟨X, f, hchain, hgor⟩ :=
     exists_singularPointBlowupChain_isGorenstein_of_isDualizingComplex hE1 A hN hdim hrat hdual
   have : IsProper f := (isModification_of_singularPointBlowupChain_spec A hN hdim hchain).isProper

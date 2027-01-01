@@ -116,7 +116,7 @@ theorem bijective_restrict_of_pairwise_disjoint {X : Scheme.{u}} {ι : Type u} (
     · have hterminal := X.sheaf.isTerminalOfEqEmpty (U := U i ⊓ U j) (hdisjoint hij).eq_bot
       have huniq : Unique ((CategoryTheory.forget CommRingCat).obj
           (X.sheaf.obj.obj (op (U i ⊓ U j)))) :=
-        (Types.isTerminalEquivUnique _).1
+        (Types.isTerminalEquivUnique _).toFun
           (IsTerminal.isTerminalObj (CategoryTheory.forget CommRingCat) _ hterminal)
       exact (huniq.uniq _).trans (huniq.uniq _).symm
   refine ⟨fun s t hst => ?_, fun sf => ?_⟩

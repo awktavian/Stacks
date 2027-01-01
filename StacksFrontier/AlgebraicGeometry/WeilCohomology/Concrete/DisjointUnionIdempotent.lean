@@ -251,7 +251,7 @@ theorem pull_idempotentLeft_right (hCa : W.CycleClassPullback)
   have := isClosedImmersion_left_of_isColimit hc
   have h := congrArg (fun y ↦ (W.twCoord Y _ _ y : W.H Y))
     (pullTw_cycleClass_closedSubschemeClass_of_disjoint (W := W) hCa hc)
-  rw [twCoord_pullTw, coe_pullDeg, map_zero, ZeroMemClass.coe_zero] at h
+  rw [twCoord_pullTw, coe_pullDeg, LinearEquiv.map_zero, ZeroMemClass.coe_zero] at h
   exact h
 
 /-- **The pair of restrictions is surjective once each restriction is**: for `b = i^*a` and

@@ -65,18 +65,18 @@ public theorem isGorensteinRing_sections [AlgebraicGeometry.IsGorenstein X] (U :
   intro p hp
   obtain ⟨y, hy⟩ : ∃ y : U, hU.primeIdealOf y = ⟨p, hp⟩ := by
     refine ⟨hU.isoSpec.inv.base ⟨p, hp⟩, ?_⟩
-    show (hU.isoSpec.inv ≫ hU.isoSpec.hom).base _ = _
+    change (hU.isoSpec.inv ≫ hU.isoSpec.hom).base _ = _
     rw [hU.isoSpec.inv_hom_id]
     rfl
-  let : Algebra Γ(X, U) (X.presheaf.stalk y.1) :=
-    X.presheaf.algebra_section_stalk ⟨y.1, y.2⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk y.1) p := by
+  let : Algebra Γ(X, U) (X.presheaf.stalk y.val) :=
+    X.presheaf.algebra_section_stalk ⟨y.val, y.property⟩
+  have : IsLocalization.AtPrime (X.presheaf.stalk y.val) p := by
     have h := hU.isLocalization_stalk y
     rwa [hy] at h
   exact Dualizing.isGorensteinLocalRing_of_ringEquiv
     (IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p)
-      (X.presheaf.stalk y.1)).toRingEquiv
-    (AlgebraicGeometry.IsGorenstein.isGorensteinLocalRing y.1)
+      (X.presheaf.stalk y.val)).toRingEquiv
+    (AlgebraicGeometry.IsGorenstein.isGorensteinLocalRing y.val)
 
 /-- A Gorenstein scheme has a dualizing complex if and only if its structure sheaf, placed in
 degree zero, is a dualizing complex. -/

@@ -92,9 +92,8 @@ open Stacks.AlgebraicGeometry.ProjTwistCompare Stacks.AlgebraicGeometry.ProjTwis
 
 namespace Stacks.AlgebraicGeometry.RelativeProjChain
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -121,7 +120,7 @@ public theorem injective_awayMap_of_eventually_bijective (ψ : 𝒜 →+*ᵍ ℬ
   simp only [Away.map_mk, Away.val_mk] at hval
   rw [Localization.mk_eq_mk'] at hval
   obtain ⟨c, hc⟩ := (IsLocalization.eq (S := Localization.Away (ψ f))).mp hval
-  obtain ⟨j, hj⟩ := c.2
+  obtain ⟨j, hj⟩ := c.property
   rw [← hj] at hc
   have hone : 1 ≤ d := hd
   have hm : N ≤ (j + N + l + k) * d := by nlinarith
@@ -191,8 +190,8 @@ public theorem isIso_mapHom_of_eventually_bijective (ψ : 𝒜 →+*ᵍ ℬ)
 
 /-- **Stacks 07ZE (2)** on Tag 01MY's bundle: the underlying morphism of
 `Stacks.AlgebraicGeometry.ProjTwistCompare.projMapData` is an isomorphism. This is the form the
-statements of the chain quantify over, and it is the previous result unchanged, since the bundle's morphism
-is `mapHom` by definition. -/
+statements of the chain quantify over, and it is the previous result unchanged, since the bundle's
+morphism is `mapHom` by definition. -/
 @[stacks 07ZE "part (2), the projective-spectrum morphism is an isomorphism"]
 public theorem isIso_projMapData_hom_of_eventually_bijective (ψ : 𝒜 →+*ᵍ ℬ)
     (hψ : ∀ᶠ d : ℕ in atTop, Function.Bijective (GradedRingHom.gradedAddHom ψ d)) :
@@ -260,7 +259,7 @@ public theorem mk_eq_zero_of_map_mk_eq_zero (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
   obtain ⟨b, hb0⟩ := (mk_eq_zero_iff_exists_mul_eq_zero _ _).mp hz
   obtain ⟨e, he⟩ : ∃ e : ℕ, (DirectSum.decompose ℬ (b : B) e : B) ∉ y.asHomogeneousIdeal := by
     by_contra! h
-    exact b.2 (y.asHomogeneousIdeal.isHomogeneous.mem_iff.mpr h)
+    exact b.property (y.asHomogeneousIdeal.isHomogeneous.mem_iff.mpr h)
   have hc0 : ((DirectSum.decompose ℬ (b : B) e : ℬ e) : B) * ψ m = 0 :=
     (DirectSum.coe_decompose_mul_add_of_right_mem ℬ (i := e) (a := (b : B))
       (ψ.map_mem hm)).symm.trans
@@ -268,7 +267,7 @@ public theorem mk_eq_zero_of_map_mk_eq_zero (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
   have hl : N ≤ e + (N + 1) * d := by nlinarith
   have hc : ((DirectSum.decompose ℬ (b : B) e : ℬ e) : B) * ψ f ^ (N + 1) ∈
       ℬ (e + (N + 1) * d) :=
-    SetLike.mul_mem_graded (DirectSum.decompose ℬ (b : B) e).2
+    SetLike.mul_mem_graded (DirectSum.decompose ℬ (b : B) e).property
       (SetLike.pow_mem_graded (N + 1) (ψ.map_mem hf))
   obtain ⟨v, hv⟩ := (hN _ hl).surjective ⟨_, hc⟩
   have hv' : ψ (v : A) = ((DirectSum.decompose ℬ (b : B) e : ℬ e) : B) * ψ f ^ (N + 1) :=
@@ -280,7 +279,7 @@ public theorem mk_eq_zero_of_map_mk_eq_zero (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
     exact (y.isPrime.mem_or_mem hvy).elim he
       (fun h => hfy (y.isPrime.mem_of_pow_mem _ h))
   have hva : (v : A) * m = 0 := by
-    have hmul : (v : A) * m ∈ 𝒜 (e + (N + 1) * d + k) := SetLike.mul_mem_graded v.2 hm
+    have hmul : (v : A) * m ∈ 𝒜 (e + (N + 1) * d + k) := SetLike.mul_mem_graded v.property hm
     have hmap : ψ ((v : A) * m) = 0 := by
       rw [map_mul, hv', mul_right_comm, hc0, zero_mul]
     exact congrArg Subtype.val ((hN _ (by omega)).injective (a₁ := ⟨_, hmul⟩)
@@ -327,21 +326,21 @@ public theorem eq_zero_of_fibreMap_eq_zero (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
     (n : ℤ) (U : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 n).val.obj (op U)) (x : ↥(unop (op U)))
     {y : ProjectiveSpectrum ℬ}
-    (hxy : (x.1 : ProjectiveSpectrum 𝒜).asHomogeneousIdeal = y.asHomogeneousIdeal.comap ψ)
-    (hval : fibreMap 𝒜 ℬ ψ x.1 y hxy (a.1 x) = 0) :
-    a.1 x = 0 := by
-  obtain ⟨V, hxV, i, k, m, s, hm, hs, hns, heq⟩ := a.2 x
-  have hsx : s ∉ (x.1 : ProjectiveSpectrum 𝒜).asHomogeneousIdeal := hns ⟨x.1, hxV⟩
-  have hax : a.1 x = LocalizedModule.mk m ⟨s, hsx⟩ := heq ⟨x.1, hxV⟩
+    (hxy : (x.val : ProjectiveSpectrum 𝒜).asHomogeneousIdeal = y.asHomogeneousIdeal.comap ψ)
+    (hval : fibreMap 𝒜 ℬ ψ x.val y hxy (a.val x) = 0) :
+    a.val x = 0 := by
+  obtain ⟨V, hxV, i, k, m, s, hm, hs, hns, heq⟩ := a.property x
+  have hsx : s ∉ (x.val : ProjectiveSpectrum 𝒜).asHomogeneousIdeal := hns ⟨x.val, hxV⟩
+  have hax : a.val x = LocalizedModule.mk m ⟨s, hsx⟩ := heq ⟨x.val, hxV⟩
   have hψs : ψ s ∉ y.asHomogeneousIdeal := fun h => hsx (by rwa [hxy])
-  have hψvanish := (fibreMap_mk 𝒜 ℬ ψ x.1 y hxy m s hsx hψs).symm.trans
-    ((congrArg (fibreMap 𝒜 ℬ ψ x.1 y hxy) hax).symm.trans hval)
+  have hψvanish := (fibreMap_mk 𝒜 ℬ ψ x.val y hxy m s hsx hψs).symm.trans
+    ((congrArg (fibreMap 𝒜 ℬ ψ x.val y hxy) hax).symm.trans hval)
   refine hax.trans ?_
   by_cases hk : 0 ≤ (k : ℤ) + n
   · have hmk : m ∈ 𝒜 ((k : ℤ) + n).toNat := by
       simpa [twistGrading, integerGrading, hk] using hm
     exact mk_eq_zero_of_mk_one_eq_zero m ⟨s, hsx⟩
-      (mk_eq_zero_of_map_mk_eq_zero 𝒜 ℬ ψ hN x.1 y hxy hmk
+      (mk_eq_zero_of_map_mk_eq_zero 𝒜 ℬ ψ hN x.val y hxy hmk
         (mk_one_eq_zero_of_mk_eq_zero (ψ m) ⟨ψ s, hψs⟩ hψvanish))
   · rw [show m = 0 by simpa [twistGrading, integerGrading, hk] using hm, LocalizedModule.zero_mk]
 
@@ -355,18 +354,18 @@ public theorem eq_zero_of_twistPushforwardMap_app_eq_zero (ψ : 𝒜 →+*ᵍ �
     (a : (twistingSheaf 𝒜 n).val.obj (op U))
     (ha : ((twistPushforwardMap 𝒜 ℬ ψ n).val.app (op U)).hom' a = 0) : a = 0 := by
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨z₀, hz₀⟩ := hsurj x.1
+  obtain ⟨z₀, hz₀⟩ := hsurj x.val
   have hzU : z₀ ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ U := by
-    show (mapHom 𝒜 ℬ ψ).base z₀ ∈ U
+    change (mapHom 𝒜 ℬ ψ).base z₀ ∈ U
     rw [hz₀]
-    exact x.2
+    exact x.property
   set zz : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)) :=
-    ⟨z₀.1, mem_image_of_mem 𝒜 ℬ ψ z₀ hzU⟩
+    ⟨z₀.val, mem_image_of_mem 𝒜 ℬ ψ z₀ hzU⟩
   have hval : twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ zz)
-      (a.1 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ zz), liftPt_mem 𝒜 ℬ ψ zz⟩) = 0 :=
+      (a.val ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ zz), liftPt_mem 𝒜 ℬ ψ zz⟩) = 0 :=
     (twistPushforwardMap_app_val 𝒜 ℬ ψ n (op U) a zz).symm.trans
       (congrArg (fun t : (twistingSheaf ℬ n).val.obj
-        (op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U))) => t.1 zz) ha)
+        (op ((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U))) => t.val zz) ha)
   have hpt : (⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ zz), liftPt_mem 𝒜 ℬ ψ zz⟩ :
       ↥(unop (op U))) = x := Subtype.ext hz₀
   rw [← hpt]

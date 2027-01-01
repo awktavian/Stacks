@@ -30,13 +30,13 @@ variable (B : BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X) (U : SmallE
   (A : Type u') [Category.{v'} A]
 
 variable [HasLimitsOfSize.{u, u} A]
-  {LM : Sheaf U.obj.left.1.smallEtaleTopology A ⥤ Sheaf X.smallEtaleTopology A}
-  {LB : Sheaf (topology B U.obj.left.1 U.obj.left.property) A ⥤ Sheaf (topology B X hX) A}
-  (adjM : LM ⊣ (@Scheme.Etale.smallEtaleCompose U.obj.left.1 X (B.inclusion.map U.obj.hom)
+  {LM : Sheaf U.obj.left.obj.smallEtaleTopology A ⥤ Sheaf X.smallEtaleTopology A}
+  {LB : Sheaf (topology B U.obj.left.obj U.obj.left.property) A ⥤ Sheaf (topology B X hX) A}
+  (adjM : LM ⊣ (@Scheme.Etale.smallEtaleCompose U.obj.left.obj X (B.inclusion.map U.obj.hom)
         U.property).sheafPushforwardContinuous A
-        U.obj.left.1.smallEtaleTopology X.smallEtaleTopology)
+        U.obj.left.obj.smallEtaleTopology X.smallEtaleTopology)
   (adjB : LB ⊣ (smallEtalePostcompose B X hX U).sheafPushforwardContinuous A
-        (topology B U.obj.left.1 U.obj.left.property) (topology B X hX))
+        (topology B U.obj.left.obj U.obj.left.property) (topology B X hX))
 
 /-- **Extension by zero commutes with the equivalence of the two models of the small étale
 site.** For `U` in the small étale site of Tag 021B of `X`, with structure morphism `j`, let
@@ -46,10 +46,10 @@ site of Tag 021B to Mathlib's site and extending by zero there is the same as ex
 on the site of Tag 021B and then transporting. Both composites are left adjoint to the same
 functor, by `AlgebraicGeometry.SmallEtale.toEtaleSiteRestrictionIso`. -/
 public def sheafEquivExtensionByZeroIsoUnconditional :
-    (sheafEquiv B U.obj.left.1 U.obj.left.property A).functor ⋙ LM ≅
+    (sheafEquiv B U.obj.left.obj U.obj.left.property A).functor ⋙ LM ≅
       LB ⋙ (sheafEquiv B X hX A).functor :=
   Adjunction.leftAdjointUniq
-    (((sheafEquiv B U.obj.left.1 U.obj.left.property A).toAdjunction.comp adjM).ofNatIsoRight
+    (((sheafEquiv B U.obj.left.obj U.obj.left.property A).toAdjunction.comp adjM).ofNatIsoRight
       (toEtaleSiteRestrictionIso B X hX U A))
     (adjB.comp (sheafEquiv B X hX A).toAdjunction)
 

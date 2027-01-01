@@ -36,8 +36,6 @@ The underlying `𝒪_X`-module of `internalHomObj G H` is the sheaf Hom
 
 @[expose] public section
 
-attribute [local implicit_reducible] TopCat.Presheaf.IsSheaf
-
 open CategoryTheory CategoryTheory.Limits
 open Stacks.AlgebraicGeometry.ReflexiveModules (IsReflexive dualSheaf isReflexive_unit unitModule)
 open Stacks.AlgebraicGeometry.ReflexiveHull (CoherentModules CoherentReflexiveModules inclusion)
@@ -51,7 +49,8 @@ namespace AlgebraicGeometry.CoherentReflexive
 variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
 
 /-- A morphism of coherent reflexive modules is a morphism of the underlying `𝒪_X`-modules. -/
-def homEquiv₂ (A B : CoherentReflexiveModules X) : (A ⟶ B) ≃ (A.obj.obj ⟶ B.obj.obj) where
+noncomputable def homEquiv₂ (A B : CoherentReflexiveModules X) :
+    (A ⟶ B) ≃ (A.obj.obj ⟶ B.obj.obj) where
   toFun f := f.hom.hom
   invFun f := ObjectProperty.homMk (ObjectProperty.homMk f)
   left_inv _ := rfl

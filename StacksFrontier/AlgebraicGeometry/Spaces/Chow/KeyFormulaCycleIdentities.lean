@@ -169,9 +169,9 @@ theorem cycleFamilySum_sub (sX : X ⟶ D.space) (hX : D.IsGood sX)
     cycleFamilySum D sX hX W hWfin k (fun j => a j - b j) =
       cycleFamilySum D sX hX W hWfin k a - cycleFamilySum D sX hX W hWfin k b := by
   refine Subtype.ext (funext fun Y => ?_)
-  have hsub : ((cycleFamilySum D sX hX W hWfin k a - cycleFamilySum D sX hX W hWfin k b).1 Y) =
-      (cycleFamilySum D sX hX W hWfin k a).1 Y -
-        (cycleFamilySum D sX hX W hWfin k b).1 Y := by
+  have hsub : ((cycleFamilySum D sX hX W hWfin k a - cycleFamilySum D sX hX W hWfin k b).val Y) =
+      (cycleFamilySum D sX hX W hWfin k a).val Y -
+        (cycleFamilySum D sX hX W hWfin k b).val Y := by
     simp
   rw [hsub, cycleFamilySum_apply, cycleFamilySum_apply, cycleFamilySum_apply,
     ← finsum_sub_distrib (finite_support_cycleFamilyCoeff D sX hX W hWfin k a Y)
@@ -208,21 +208,21 @@ theorem firstChernCapCycleMap_eq_cycleFamilySum
       subspacePointSet D.site D.base D.base_mem X (Z i).subspace)
     (hdim : ∀ i, deltaDimension D sX (Z i) = k + 1)
     (hcover : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.1 W ≠ 0 → ∃ i, Z i = W) :
+      α.val W ≠ 0 → ∃ i, Z i = W) :
     firstChernCapCycleMap D sX hX k chern α =
-      cycleFamilySum D sX hX Z hZfin k (fun i => α.1 (Z i) • chern (Z i) (hdim i)) := by
+      cycleFamilySum D sX hX Z hZfin k (fun i => α.val (Z i) • chern (Z i) (hdim i)) := by
   refine Subtype.ext (funext fun Y => ?_)
   rw [firstChernCapCycleMap_apply, cycleFamilySum_apply]
   have hsupp : ∀ W ∈ Function.support
       (fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-        α.1 W * (firstChernComponentCycle D sX hX k chern W).1 Y),
+        α.val W * (firstChernComponentCycle D sX hX k chern W).val Y),
       W ∈ Set.range Z ↔ W ∈ Set.univ := by
     intro W hW
     simp only [Set.mem_univ, iff_true]
     obtain ⟨i, hi⟩ := hcover W (left_ne_zero_of_mul (Function.mem_support.1 hW))
     exact ⟨i, hi⟩
   rw [← finsum_mem_univ (fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      α.1 W * (firstChernComponentCycle D sX hX k chern W).1 Y),
+      α.val W * (firstChernComponentCycle D sX hX k chern W).val Y),
     ← finsum_mem_inter_support_eq' _ (Set.range Z) Set.univ hsupp, finsum_mem_range hZinj]
   refine finsum_congr fun i => ?_
   rw [firstChernComponentCycle_of_deltaDimension_eq D sX hX k chern (hdim i), map_zsmul]
@@ -296,7 +296,7 @@ theorem divisorCycleAt_coe (s : MeromorphicSection.{u, z} D.site D.base D.base_m
     (hd : ∀ x, d x = D.deltaValue sX x) {n : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
     {k : ℤ} (hk : k + 1 = n - 1) :
-    (divisorCycleAt.{u, z} D sX hX hdec L s ratio hfin hint d hd hn hk).1 =
+    (divisorCycleAt.{u, z} D sX hX hdec L s ratio hfin hint d hd hn hk).val =
       divisorCycleCoefficients D sX hX hdec L s ratio :=
   rfl
 
@@ -374,7 +374,7 @@ theorem firstChernCapCycleMap_divisorCycleAt_eq_cycleFamilySum
       fun i : I => (Z i).toIntegralClosedSubspace D.site D.base D.base_mem :=
     (PrimeDivisor.injective_toIntegralClosedSubspace D.site D.base D.base_mem).comp hZinj
   have hcover' : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (divisorCycleAt.{u, z} D sX hX hdec L s ratio hfin hint d hd hn hk).1 W ≠ 0 →
+      (divisorCycleAt.{u, z} D sX hX hdec L s ratio hfin hint d hd hn hk).val W ≠ 0 →
         ∃ i, (Z i).toIntegralClosedSubspace D.site D.base D.base_mem = W := by
     intro W hW
     rw [divisorCycleAt_coe] at hW

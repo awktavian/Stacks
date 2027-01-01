@@ -84,7 +84,7 @@ public theorem exists_open_eq_of_residueFieldMap_eq {S : Scheme.{u}} {X Y : Over
   let U : X.left.Opens := q ⁻¹ᵁ (pullback.diagonal Y.hom).opensRange
   have hsub : Set.range (U.ι ≫ q) ⊆ Set.range (pullback.diagonal Y.hom) := by
     rintro z ⟨w, rfl⟩
-    exact Scheme.Hom.mem_opensRange.mp w.2
+    exact Scheme.Hom.mem_opensRange.mp w.property
   let l := IsOpenImmersion.lift (pullback.diagonal Y.hom) (U.ι ≫ q) hsub
   have hl : l ≫ pullback.diagonal Y.hom = U.ι ≫ q := IsOpenImmersion.lift_fac _ _ _
   refine ⟨U, hxrange, ?_⟩

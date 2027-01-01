@@ -37,17 +37,19 @@ finite by Stacks 08AS.
 * [Stacks Project, Tag 0D0T](https://stacks.math.columbia.edu/tag/0D0T)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Abelian Stacks.Cohomology.SiteModules
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (hA : B.Contains (Spec (.of A)))
     (X : (BigFppfOver B (Spec (.of A)) hA)ᵒᵖ ⥤ Type u)
@@ -92,13 +94,13 @@ def unitHomLinearEquiv (M : Modules.{u, u} B (Spec (.of A)) hA X hX) :
       change (globalSmul _ (baseRingHom A B hA X hX a) _ ≫ φ).val.app U
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O).obj.obj U) =
-        (baseRingHom A B hA X hX a).1 U • φ.val.app U
+        (baseRingHom A B hA X hX a).val U • φ.val.app U
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O).obj.obj U)
-      change φ.val.app U ((baseRingHom A B hA X hX a).1 U •
+      change φ.val.app U ((baseRingHom A B hA X hX a).val U •
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O).obj.obj U)) =
-        (baseRingHom A B hA X hX a).1 U • φ.val.app U
+        (baseRingHom A B hA X hX a).val U • φ.val.app U
           (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
             (smallEtaleRingedSite B (Spec (.of A)) hA X hX).O).obj.obj U)
       let φ' : SheafOfModules.unit _ ⟶ M := φ

@@ -55,17 +55,27 @@ of the right size.
 * [Stacks Project, Tag 0AED](https://stacks.math.columbia.edu/tag/0AED)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.commShift_modelEquivalence
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_cohomologySupportedOn
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_modelQcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_modelEquivalence
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_modelQcohDerived
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- The derived categories here are the standard models, on which 09MC, 0AEC and `D_QCoh` are
 -- stated; the locally small model of `D(𝒪_Y)`, whose morphisms are one universe lower, is not.
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
@@ -82,7 +92,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section
 
-variable (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.1))
+variable (X : AlgebraicSpaces B S hS) (T : Set (points B S hS X.obj))
 
 /-- The image of `D_{QCoh,T}(𝒪_X)` in `D(𝒪_Y)`, for `Y` the equi-universe model of the small
 étale ringed site of `X`: the objects whose image in `D(𝒪_X)` has quasi-coherent cohomology
@@ -91,7 +101,7 @@ abbrev modelQcohDerivedSupportedOn :
     ObjectProperty (DerivedCategory
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (modelSite X).O))) :=
   modelQcohDerived X ⊓
-    ObjectProperty.inverseImage (CohomologySupportedOn B S hS X.1 X.2 T)
+    ObjectProperty.inverseImage (CohomologySupportedOn B S hS X.obj X.property T)
       (modelEquivalence X).inverse
 
 /-- `D_{QCoh,T}(𝒪_X)` is equivalent to its image in `D(𝒪_Y)`. -/
@@ -123,14 +133,15 @@ theorem modelQcohDerivedSupportedOn_prop_of_isColimit (hT : IsClosed T) {ι : Ty
     modelQcohDerivedSupportedOn X T c.pt := by
   have hq : modelQcohDerived X c.pt :=
     modelQcohDerived_prop_of_isColimit X Z c hc fun i => (hZ i).1
-  have hs : CohomologySupportedOn B S hS X.1 X.2 T ((modelEquivalence X).inverse.obj c.pt) := by
+  have hs : CohomologySupportedOn B S hS X.obj X.property T ((modelEquivalence X).inverse.obj
+      c.pt) := by
     have := isClosedUnderColimitsOfShape_cohomologySupportedOn X T hT ι
     have hc' : IsColimit ((modelEquivalence X).inverse.mapCocone c) :=
       isColimitOfPreserves (modelEquivalence X).inverse hc
-    have hF : ∀ j : Discrete ι, CohomologySupportedOn B S hS X.1 X.2 T
+    have hF : ∀ j : Discrete ι, CohomologySupportedOn B S hS X.obj X.property T
         ((Discrete.functor Z ⋙ (modelEquivalence X).inverse).obj j) := fun j => (hZ j.as).2
-    have h := @ObjectProperty.prop_of_isColimit _ _ (CohomologySupportedOn B S hS X.1 X.2 T)
-      (Discrete ι) _ this (Discrete.functor Z ⋙ (modelEquivalence X).inverse) _ hc' hF
+    have h := ObjectProperty.prop_of_isColimit
+      (CohomologySupportedOn B S hS X.obj X.property T) hc' hF
     rw [Functor.mapCocone_pt] at h
     exact h
   exact ⟨hq, hs⟩
@@ -138,7 +149,7 @@ theorem modelQcohDerivedSupportedOn_prop_of_isColimit (hT : IsClosed T) {ι : Ty
 /-- A complex on the equi-universe model whose lift is K-injective and which represents the image
 of a given object of `D(𝒪_X)`. -/
 theorem exists_kInjective_modelComplex_iso
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     ∃ K : CochainComplex (RingedSite.ModO.{u, u, u, u} (modelSite X)) ℤ,
       (RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K).IsKInjective ∧
       Nonempty ((modelEquivalence X).inverse.obj
@@ -163,9 +174,9 @@ theorem exists_kInjective_modelComplex_iso
 `D_{QCoh,T}(𝒪_X)`. -/
 theorem isZero_of_modelQcohDerivedSupportedOn
     (K : CochainComplex (RingedSite.ModO.{u, u, u, u} (modelSite X)) ℤ)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
-      CohomologySupportedOn B S hS X.1 X.2 T E.obj →
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
+      CohomologySupportedOn B S hS X.obj X.property T E.obj →
         (IsZero E.obj ↔ ∀ (n : ℤ) (g : P⟦n⟧ ⟶ E.obj), g = 0))
     (eP : (modelEquivalence X).inverse.obj
       (DerivedCategory.Q.obj (RingedSite.liftComplex.{u, u, u, u, u} (modelSite X) K)) ≅ P)
@@ -197,8 +208,8 @@ perfect generator of `D_{QCoh,T}(𝒪_X)` (Stacks 0AEC), formed on the equi-univ
 small étale ringed site of `X`, so that its carrier and `D(E, d)` live in the universe of `X`. -/
 @[stacks 0DK8]
 theorem exists_differentialGradedAlgebra_equivalence_of_supported
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (hT : IsClosed T) (hTc : IsCompact Tᶜ) :
     ∃ E : DifferentialGradedAlgebra.{0, u} ℤ, {i : ℤ | Nontrivial (E.Cohomology i)}.Finite ∧
       Nonempty ((quasicoherentDerivedSupportedOn X T).FullSubcategory ≌

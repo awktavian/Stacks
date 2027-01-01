@@ -113,7 +113,7 @@ theorem topologicalKrullDim_fiber_le_zero_of_universallyClosed {X P : Scheme.{u}
             g.isClosedMap _ (Stacks.Topology.Dimension.isClosed_singleton_of_closure_ne_univ
               hdim hcl)
           rw [Set.image_singleton] at himg
-          exact hy ((c.2 : g.base (c : X) = y) ▸ himg)
+          exact hy ((c.property : g.base (c : X) = y) ▸ himg)
         exact ⟨fun a b => Subtype.ext
           (inseparable_iff_closure_eq.mpr ((key a).trans (key b).symm)).eq⟩
       exact Subsingleton.discreteTopology

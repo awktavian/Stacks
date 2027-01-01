@@ -92,14 +92,14 @@ variable {X : Scheme.{u}} {F : X.Modules} {d : ℕ}
 /-- The generic point of a `d`-dimensional integral component of `Supp ℱ`, read as a point of
 the ambient scheme. -/
 public def genericPt (Z : DimIntegralSubscheme F d) : X :=
-  have := Z.2.1
-  Z.1.subschemeι (genericPoint Z.1.subscheme)
+  have := Z.property.1
+  Z.val.subschemeι (genericPoint Z.val.subscheme)
 
 /-- A `d`-dimensional integral component of `Supp ℱ` has dimension at most `d`, so its
 intersection number against `d` invertible modules is defined. -/
 public theorem topologicalKrullDim_le (Z : DimIntegralSubscheme F d) :
-    topologicalKrullDim Z.1.subscheme ≤ (d : WithBot ℕ∞) :=
-  le_of_eq Z.2.2.2
+    topologicalKrullDim Z.val.subscheme ≤ (d : WithBot ℕ∞) :=
+  le_of_eq Z.property.2.2
 
 end DimIntegralSubscheme
 
@@ -110,11 +110,11 @@ public theorem isEmpty_dimIntegralSubscheme_of_topologicalKrullDim_lt {X : Schem
     (F : X.Modules) {d : ℕ}
     (h : topologicalKrullDim (_root_.SheafOfModules.supp F) < (d : WithBot ℕ∞)) :
     IsEmpty (DimIntegralSubscheme F d) := by
-  refine ⟨fun W => absurd W.2.2.2 (ne_of_lt ?_)⟩
-  calc topologicalKrullDim W.1.subscheme
-      = topologicalKrullDim (W.1.support : Set X) := (topologicalKrullDim_support_eq W.1).symm
+  refine ⟨fun W => absurd W.property.2.2 (ne_of_lt ?_)⟩
+  calc topologicalKrullDim W.val.subscheme
+      = topologicalKrullDim (W.val.support : Set X) := (topologicalKrullDim_support_eq W.val).symm
     _ ≤ topologicalKrullDim (_root_.SheafOfModules.supp F) :=
-        (Topology.IsEmbedding.inclusion W.2.2.1).isInducing.topologicalKrullDim_le
+        (Topology.IsEmbedding.inclusion W.property.2.1).isInducing.topologicalKrullDim_le
     _ < (d : WithBot ℕ∞) := h
 
 /-- The support of the pushforward of the structure sheaf along a closed immersion `i : Z ⟶ X` has
@@ -138,7 +138,7 @@ public theorem intersectionNumber_eq_zero_of_topologicalKrullDim_lt (k : Type u)
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞))
     (hlt : topologicalKrullDim Z < (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     intersectionNumber k f i d hd L = 0 := by
   have hln : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have hZcoh : (Stacks.Ample.unitModule Z).IsCoherent :=
@@ -199,13 +199,13 @@ empty. -/
 public theorem intersectionNumber_eq_sum_dimComponents (k : Type u) [Field k]
     {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : Z ⟶ X) [IsClosedImmersion i]
     (d : ℕ) (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L j)] :
+    [∀ j, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L j)] :
     intersectionNumber k f i d hd L =
       ∑ᶠ W : DimIntegralSubscheme
           ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) d,
         Stacks.Chow.sheafMultiplicity
             ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) W.genericPt *
-          intersectionNumber k f W.1.subschemeι d W.topologicalKrullDim_le L := by
+          intersectionNumber k f W.val.subschemeι d W.topologicalKrullDim_le L := by
   rcases lt_or_eq_of_le hd with hlt | heq
   · -- No component has dimension `d`: the sum is empty and the intersection number vanishes.
     have : IsEmpty (DimIntegralSubscheme
@@ -220,8 +220,9 @@ public theorem intersectionNumber_eq_sum_dimComponents (k : Type u) [Field k]
         ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) d ≃
         TopDimIntegralSubscheme
           ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Z)) :=
-      { toFun := fun W => ⟨W.1, W.2.1, W.2.2.1, by rw [hdimF]; exact W.2.2.2⟩
-        invFun := fun W => ⟨W.1, W.2.1, W.2.2.1, by rw [← hdimF]; exact W.2.2.2⟩
+      { toFun := fun W => ⟨W.val, W.property.1, W.property.2.1, by rw [hdimF]; exact W.property.2.2⟩
+        invFun := fun W => ⟨W.val, W.property.1, W.property.2.1,
+            by rw [← hdimF]; exact W.property.2.2⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     refine (intersectionNumber_eq_sum_topDimComponents k f i d heq L).trans ?_

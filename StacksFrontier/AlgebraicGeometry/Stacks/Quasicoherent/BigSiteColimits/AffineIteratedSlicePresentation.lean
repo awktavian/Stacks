@@ -212,8 +212,8 @@ theorem hasGlobalPresentation_iteratedSliceLeft (U : C) (f : Over U)
   let F := _root_.SheafOfModules.pushforward.{max u v w} ψ
   let _ : F.IsLeftAdjoint :=
     (_root_.SheafOfModules.pushforwardPushforwardEquivalence (Over.iteratedSliceEquiv f) (𝟙 _) ψ
-      (by ext : 2; exact R.1.map_id _)
-      (by ext : 2; exact R.1.map_id _)).symm.isLeftAdjoint_functor
+      (by ext : 2; exact R.obj.map_id _)
+      (by ext : 2; exact R.obj.map_id _)).symm.isLeftAdjoint_functor
   let _ : F.PreservesZeroMorphisms := ⟨fun _ _ => rfl⟩
   exact hasGlobalPresentation_mapOf ((R.over U).over f) N
     (pushforwardUliftComparison ((R.over U).over f) ψ

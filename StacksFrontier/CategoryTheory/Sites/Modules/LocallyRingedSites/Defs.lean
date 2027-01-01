@@ -42,7 +42,8 @@ stalk of the structure sheaf is a nonzero ring.
   equalizer of the zero and one sections.
 * `AlgebraicGeometry.RingedSite.LocallyEitherUnit`: every section of a sheaf of commutative
   rings is locally either a unit or has unit complement.
-* `AlgebraicGeometry.RingedSite.IsLocallyRinged`: the locally ringed site predicate.
+* `AlgebraicGeometry.RingedSite.IsLocallyRinged`: the locally ringed site predicate, which is
+  also the locally ringed topos predicate of Stacks 04H8.
 
 ## Main results
 
@@ -67,6 +68,11 @@ stalk of the structure sheaf is a nonzero ring.
 without a conversion lemma. The site's objects, the site's morphisms and the rings of sections
 have independent universes; `AlgebraicGeometry.RingedSite.LocallyUnitOrOneSubUnit` is the
 special case in which they coincide, up to moving the restriction map across the subtraction.
+
+A ringed topos is the ringed site presenting it, so the predicate applies to a ringed topos as
+it stands, and it is the locally ringed topos predicate of Stacks 04H8; that it does not depend
+on the site presenting the topos is
+`AlgebraicGeometry.RingedSite.isLocallyRinged_iff_of_equivalence`.
 
 A covering family is represented by its generated covering sieve; equivalently, the local
 condition asks for a covering sieve all of whose arrows have the required property. The
@@ -239,11 +245,10 @@ theorem locallyUnitOrOneSubUnit_iff_stalksAreZeroOrLocal (X : RingedSite.{u, u, 
           rw [hcomp]
           exact hf.map (ConcreteCategory.hom (X.O.obj.map g.op))
     }
-    obtain ⟨P, hP₀⟩ := hX
-    have hP := (GrothendieckTopology.isConservativeFamily_subtypeVal_iff P).1 hP₀
+    obtain ⟨P, hP⟩ := hX
     let ι := Σ V : X.C, {f : V ⟶ U // S.arrows f}
     let dom : ι → X.C := fun i => i.1
-    let arrows : (i : ι) → dom i ⟶ U := fun i => i.2.1
+    let arrows : (i : ι) → dom i ⟶ U := fun i => i.2.val
     have hcoverGen : Sieve.ofArrows dom arrows ∈ X.J U := by
       apply (hP.jointly_reflect_ofArrows_mem (X := U) (U := dom) arrows).2
       intro Φ x
@@ -271,7 +276,7 @@ theorem locallyUnitOrOneSubUnit_iff_stalksAreZeroOrLocal (X : RingedSite.{u, u, 
       exact ⟨⟨V, ⟨f, hf⟩⟩, y, hxy⟩
     exact ⟨S, X.J.superset_covering (by
       rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
-      exact fun i => i.2.2) hcoverGen, fun _ _ hf => hf⟩
+      exact fun i => i.2.property) hcoverGen, fun _ _ hf => hf⟩
 
 /-! ### The equation `1 ≠ 0` -/
 
@@ -339,8 +344,12 @@ theorem locallyUnitOrOneSubUnit_iff_locallyEitherUnit (X : RingedSite.{u, u, u})
     simpa only [map_sub, map_one] using h g hg
 
 /-- A ringed site is locally ringed when the sections `0` and `1` of its structure sheaf are
-nowhere equal and every section is locally either a unit or has unit complement. -/
-@[stacks 04EU]
+nowhere equal and every section is locally either a unit or has unit complement.
+
+A ringed topos is locally ringed when the ringed site presenting it is (Stacks 04H8). A ringed
+topos is a ringed site here, so this is also that predicate. -/
+@[stacks 04EU, stacks 04H8 "locally ringed topoi: the ringed site presenting the topos is
+  locally ringed"]
 abbrev IsLocallyRinged (X : RingedSite.{u, v, w}) : Prop :=
   IsIso (oneIsNeverZero X) ∧ LocallyEitherUnit X.O
 
@@ -364,7 +373,7 @@ private lemma isIso_map_initialToEqualizer_iff
     have hk : k ≫ F.map f = k ≫ F.map g := by
       ext z
       exact hx
-    let y : F.obj (equalizer f g) := (Fork.IsLimit.lift' heq k hk).1 PUnit.unit
+    let y : F.obj (equalizer f g) := (Fork.IsLimit.lift' heq k hk).val PUnit.unit
     have : IsIso (F.map (initial.to (equalizer f g))) := h
     exact isEmptyElim (inv (F.map (initial.to (equalizer f g))) y)
   · intro h
@@ -430,7 +439,7 @@ private lemma isIso_sheafFiber_map_oneIsNeverZero_iff (X : RingedSite.{v, u, u})
     let j := Classical.choice (IsCofiltered.nonempty : Nonempty p.fiber.Elements)
     let x : (p.sheafFiber (A := Type u)).obj
         (Sheaf.terminal X.J Types.isTerminalPUnit.{u}) :=
-      p.toPresheafFiber j.1 j.2 (Sheaf.terminal X.J Types.isTerminalPUnit.{u}).obj PUnit.unit
+      p.toPresheafFiber j.obj j.val (Sheaf.terminal X.J Types.isTerminalPUnit.{u}).obj PUnit.unit
     apply h x
     apply ((isIso_iff_bijective
       ((p.sheafFiberCompIso (forget CommRingCat.{u})).hom.app X.O)).mp inferInstance).1
@@ -461,7 +470,7 @@ lemma isIso_oneIsNeverZero_iff_forall_nontrivial_stalk (X : RingedSite.{v, u, u}
       ∀ p : X.J.Point.{u}, Nontrivial ((p.presheafFiber (A := CommRingCat.{u})).obj X.O.obj) :=
   ⟨fun _ p ↦ nontrivial_stalk_of_isIso_oneIsNeverZero X p, fun h ↦ by
     obtain ⟨P, hP⟩ := hX
-    refine hP _ ?_
+    rw [hP.jointlyReflectIsomorphisms_type.isIso_iff]
     rintro ⟨p, hp⟩
     exact (isIso_sheafFiber_map_oneIsNeverZero_iff X p).2 (h p)⟩
 

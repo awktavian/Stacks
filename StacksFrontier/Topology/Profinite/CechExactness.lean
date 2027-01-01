@@ -8,7 +8,7 @@ public import Mathlib.Topology.Algebra.Nonarchimedean.Basic
 public import Mathlib.Topology.Algebra.OpenSubgroup
 public import Mathlib.Topology.Category.Profinite.Nobeling.Induction
 public import Mathlib.Topology.LocallyConstant.Algebra
-public import Mathlib.Topology.Separation.Profinite
+public import Mathlib.Topology.Separation.Regular
 public import StacksFrontier.Algebra.Module.Projective.DedekindSubmodule
 
 /-!
@@ -77,40 +77,40 @@ abbrev FibrePower (p : ℕ) : Type _ := {x : Fin (p + 1) → T' // ∀ a b, π (
 
 /-- The `j`-th face map, forgetting the `j`-th coordinate. -/
 def face {p : ℕ} (j : Fin (p + 2)) (x : FibrePower π (p + 1)) : FibrePower π p :=
-  ⟨x.1 ∘ j.succAbove, fun _ _ ↦ x.2 _ _⟩
+  ⟨x.val ∘ j.succAbove, fun _ _ ↦ x.property _ _⟩
 
 /-- The coordinates of the `j`-th face of `x` are those of `x` with the `j`-th one removed. -/
 @[simp]
 lemma face_coe {p : ℕ} (j : Fin (p + 2)) (x : FibrePower π (p + 1)) :
-    (face π j x).1 = x.1 ∘ j.succAbove := rfl
+    (face π j x).val = x.val ∘ j.succAbove := rfl
 
 /-- The face maps are continuous. -/
 lemma continuous_face {p : ℕ} (j : Fin (p + 2)) : Continuous (face π (p := p) j) := by
   refine Continuous.subtype_mk ?_ _
-  exact continuous_pi fun a ↦ (continuous_apply (j.succAbove a)).comp continuous_subtype_val
+  exact continuous_pi fun a ↦ (continuous_apply (j.succAbove a)).comp continuous_subtypeVal
 
 /-- The common image in `T` of the coordinates of a tuple. -/
-def basePt {p : ℕ} (x : FibrePower π p) : T := π (x.1 0)
+def basePt {p : ℕ} (x : FibrePower π p) : T := π (x.val 0)
 
 /-- Every coordinate of a tuple lies over its base point. -/
-lemma basePt_eq {p : ℕ} (x : FibrePower π p) (a : Fin (p + 1)) : basePt π x = π (x.1 a) :=
-  x.2 0 a
+lemma basePt_eq {p : ℕ} (x : FibrePower π p) (a : Fin (p + 1)) : basePt π x = π (x.val a) :=
+  x.property 0 a
 
 /-- A face of a tuple has the same base point as the tuple. -/
 @[simp]
 lemma basePt_face {p : ℕ} (j : Fin (p + 2)) (x : FibrePower π (p + 1)) :
     basePt π (face π j x) = basePt π x :=
-  x.2 _ _
+  x.property _ _
 
 /-- The base point of a tuple depends continuously on the tuple. -/
 lemma continuous_basePt {p : ℕ} : Continuous (basePt π (p := p)) :=
-  π.continuous.comp ((continuous_apply _).comp continuous_subtype_val)
+  π.continuous.comp ((continuous_apply _).comp continuous_subtypeVal)
 
 /-- The tuple `(y, x₀, …, xₚ)`, for `y` in the fibre containing the `xᵢ`. -/
 def consPt {p : ℕ} (y : T') (x : FibrePower π p) (h : basePt π x = π y) :
     FibrePower π (p + 1) :=
-  ⟨Fin.cons y x.1, by
-    have key : ∀ a : Fin (p + 2), π (Fin.cons (α := fun _ ↦ T') y x.1 a) = π y := by
+  ⟨Fin.cons y x.val, by
+    have key : ∀ a : Fin (p + 2), π (Fin.cons (α := fun _ ↦ T') y x.val a) = π y := by
       intro a
       refine Fin.cases ?_ (fun a ↦ ?_) a
       · simp
@@ -138,7 +138,7 @@ lemma face_succ_consPt {p : ℕ} (y : T') (x : FibrePower π (p + 1)) (h : baseP
 /-- The fibre power is closed in the space of all tuples. -/
 lemma isClosed_fibrePower [T2Space T] (p : ℕ) :
     IsClosed {x : Fin (p + 1) → T' | ∀ a b, π (x a) = π (x b)} := by
-  simp only [setOf_forall]
+  simp only [ofPred_forall]
   exact isClosed_iInter fun a ↦ isClosed_iInter fun b ↦
     isClosed_eq (π.continuous.comp (continuous_apply a)) (π.continuous.comp (continuous_apply b))
 
@@ -163,7 +163,7 @@ variable {T' T : Type*} [TopologicalSpace T'] [TopologicalSpace T] (π : C(T', T
 /-- The structure map of the Čech nerve along a morphism of the simplex category. -/
 def nerveMap {m n : SimplexCategory} (θ : m ⟶ n) (x : FibrePower π n.len) :
     FibrePower π m.len :=
-  ⟨x.1 ∘ θ.toOrderHom, fun _ _ ↦ x.2 _ _⟩
+  ⟨x.val ∘ θ.toOrderHom, fun _ _ ↦ x.property _ _⟩
 
 /-- The structure map of the Čech nerve along the coface map `δ j` is the face map `face π j`. -/
 lemma nerveMap_δ {p : ℕ} (j : Fin (p + 2)) (x : FibrePower π (p + 1)) :
@@ -202,7 +202,7 @@ lemma cechD_apply (p : ℕ) (c : FibrePower π p → A) (x : FibrePower π (p + 
 /-- The Čech differential composed with itself vanishes. -/
 lemma cechD_cechD (p : ℕ) (c : FibrePower π p → A) :
     cechD π (p + 1) (cechD π p c) = 0 := by
-  show (AlgebraicTopology.AlternatingCofaceMapComplex.objD (functionsCosimplicial π A) p ≫
+  change (AlgebraicTopology.AlternatingCofaceMapComplex.objD (functionsCosimplicial π A) p ≫
     AlgebraicTopology.AlternatingCofaceMapComplex.objD (functionsCosimplicial π A) (p + 1)).hom c
       = 0
   rw [AlgebraicTopology.AlternatingCofaceMapComplex.d_squared]
@@ -255,7 +255,7 @@ lemma continuous_cechD [TopologicalSpace A] [IsTopologicalAddGroup A] (p : ℕ)
     {c : FibrePower π p → A} (hc : Continuous c) : Continuous (cechD π p c) := by
   rw [show cechD π p c = fun x ↦ ∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) • c (face π j x) from
     funext (cechD_apply π p c)]
-  refine continuous_finset_sum _ fun j _ ↦ ?_
+  refine continuous_finsetSum _ fun j _ ↦ ?_
   exact (hc.comp (continuous_face π j)).zsmul _
 
 /-- **The homotopy identity on a fibre.** Inserting a point `y` of the fibre as the first
@@ -286,9 +286,9 @@ theorem exists_isLocallyConstant_extend {Z B : Type*} [TopologicalSpace Z] [Comp
   have : CompactSpace S := isCompact_iff_compactSpace.mp hS.isCompact
   let I := Set.range f
   have : Finite I := hf.range_finite.to_subtype
-  let Zs : I → Set Z := fun i ↦ Subtype.val '' (f ⁻¹' {i.1})
+  let Zs : I → Set Z := fun i ↦ Subtype.val '' (f ⁻¹' {i.val})
   have hZ : ∀ i, IsClosed (Zs i) := fun i ↦
-    hS.isClosedMap_subtype_val _ (hf.isClopen_fiber _).isClosed
+    hS.isClosedMap_subtypeVal _ (hf.isClopen_fiber _).isClosed
   have hdisj : Set.univ.PairwiseDisjoint Zs := by
     intro i _ j _ hij
     rw [Function.onFun, Set.disjoint_left]
@@ -308,13 +308,13 @@ theorem exists_isLocallyConstant_extend {Z B : Type*} [TopologicalSpace Z] [Comp
   have hidx_eq : ∀ z i, z ∈ C i → idx z = i := fun z i hz ↦ by
     by_contra h
     exact Set.disjoint_left.1 (hCdisj (Set.mem_univ _) (Set.mem_univ _) h) (hidx z) hz
-  refine ⟨fun z ↦ (idx z).1, ?_, fun s ↦ ?_⟩
+  refine ⟨fun z ↦ (idx z).val, ?_, fun s ↦ ?_⟩
   · rw [IsLocallyConstant.iff_exists_open]
     intro z
     refine ⟨C (idx z), (hCcl _).isOpen, hidx z, fun z' hz' ↦ ?_⟩
     rw [hidx_eq z' _ hz']
   · have : (s : Z) ∈ C ⟨f s, s, rfl⟩ := hZC _ ⟨s, rfl, rfl⟩
-    show (idx s).1 = f s
+    change (idx s).val = f s
     rw [hidx_eq _ _ this]
 
 end Extension
@@ -337,14 +337,14 @@ lemma exists_local_primitive {q : ℕ} (c : FibrePower π (q + 1) → A)
   obtain ⟨y, rfl⟩ := hπ t
   obtain ⟨cbar, hcbar, hcbar_eq⟩ :=
     exists_isLocallyConstant_extend (isClosed_fibrePower π (q + 1)) c hc
-  let btil : FibrePower π q → A := fun w ↦ cbar (Fin.cons y w.1)
-  have hcons : Continuous fun w : FibrePower π q ↦ (Fin.cons y w.1 : Fin (q + 2) → T') := by
+  let btil : FibrePower π q → A := fun w ↦ cbar (Fin.cons y w.val)
+  have hcons : Continuous fun w : FibrePower π q ↦ (Fin.cons y w.val : Fin (q + 2) → T') := by
     refine continuous_pi fun a ↦ ?_
     refine Fin.cases ?_ (fun a ↦ ?_) a
     · simp only [Fin.cons_zero]
       exact continuous_const
     · simp only [Fin.cons_succ]
-      exact (continuous_apply a).comp continuous_subtype_val
+      exact (continuous_apply a).comp continuous_subtypeVal
   have hbtil : IsLocallyConstant btil := hcbar.comp_continuous hcons
   have key : ∀ x : FibrePower π (q + 1), basePt π x = π y → cechD π q btil x = c x := by
     intro x hx
@@ -353,7 +353,7 @@ lemma exists_local_primitive {q : ℕ} (c : FibrePower π (q + 1) → A)
     rw [cechD_apply, h1]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     congr 1
-    exact hcbar_eq ⟨_, (consPt π y (face π k x) ((basePt_face π k x).trans hx)).2⟩
+    exact hcbar_eq ⟨_, (consPt π y (face π k x) ((basePt_face π k x).trans hx)).property⟩
   let e : FibrePower π (q + 1) → A := c - cechD π q btil
   have he : IsLocallyConstant e := hc.sub (isLocallyConstant_cechD π q hbtil)
   let bad : Set (FibrePower π (q + 1)) := (e ⁻¹' {0})ᶜ
@@ -363,7 +363,7 @@ lemma exists_local_primitive {q : ℕ} (c : FibrePower π (q + 1) → A)
   have ht : π y ∉ basePt π '' bad := by
     rintro ⟨x, hx, hxt⟩
     exact hx (show e x = 0 from sub_eq_zero.2 (key x hxt).symm)
-  obtain ⟨U, hU, htU, hUsub⟩ := compact_exists_isClopen_in_isOpen himg.isOpen_compl ht
+  obtain ⟨U, hU, htU, hUsub⟩ := exists_isClopen_mem_of_isOpen himg.isOpen_compl ht
   refine ⟨U, hU, htU, btil, hbtil, fun x hx ↦ ?_⟩
   by_contra hne
   exact hUsub hx ⟨x, fun h ↦ hne (sub_eq_zero.1 (show e x = 0 from h)).symm, rfl⟩
@@ -380,8 +380,8 @@ theorem exists_isLocallyConstant_cechD_eq {q : ℕ} (c : FibrePower π (q + 1) �
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover U (fun t ↦ (hU t).isOpen)
     (fun t _ ↦ Set.mem_iUnion.2 ⟨t, htU t⟩)
   obtain ⟨C, hCcl, -, hCU, hcov, hCdisj⟩ := exists_clopen_partition_of_clopen_cover
-    (I := s) (Z := fun _ ↦ ∅) (D := fun i ↦ U i.1) (fun _ ↦ isClosed_empty)
-    (fun i ↦ hU i.1) (fun _ ↦ Set.empty_subset _) (fun _ _ _ _ _ ↦ disjoint_bot_left)
+    (I := s) (Z := fun _ ↦ ∅) (D := fun i ↦ U i.val) (fun _ ↦ isClosed_empty)
+    (fun i ↦ hU i.val) (fun _ ↦ Set.empty_subset _) (fun _ _ _ _ _ ↦ disjoint_bot_left)
   have hmem : ∀ t : T, ∃ i : s, t ∈ C i := fun t ↦ by
     obtain ⟨t', ht', htt'⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ t))
     exact Set.mem_iUnion.1 (hcov (Set.mem_iUnion.2 ⟨⟨t', ht'⟩, htt'⟩))
@@ -389,10 +389,11 @@ theorem exists_isLocallyConstant_cechD_eq {q : ℕ} (c : FibrePower π (q + 1) �
   have hidx_eq : ∀ t i, t ∈ C i → idx t = i := fun t i ht ↦ by
     by_contra h
     exact Set.disjoint_left.1 (hCdisj (Set.mem_univ _) (Set.mem_univ _) h) (hidx t) ht
-  refine ⟨fun w ↦ b (idx (basePt π w)).1 w, ?_, ?_⟩
+  refine ⟨fun w ↦ b (idx (basePt π w)).val w, ?_, ?_⟩
   · rw [IsLocallyConstant.iff_exists_open]
     intro w
-    obtain ⟨V, hV, hwV, hVc⟩ := (IsLocallyConstant.iff_exists_open _).1 (hb (idx (basePt π w)).1) w
+    obtain ⟨V, hV, hwV, hVc⟩ := (IsLocallyConstant.iff_exists_open _).1 (hb
+        (idx (basePt π w)).val) w
     refine ⟨basePt π ⁻¹' C (idx (basePt π w)) ∩ V,
       ((hCcl _).isOpen.preimage (continuous_basePt π)).inter hV, ⟨hidx _, hwV⟩, ?_⟩
     rintro w' ⟨hw'C, hw'V⟩
@@ -496,7 +497,7 @@ lemma smulConst_sum_left {ι : Type*} (s : Finset ι) (φ : ι → LocallyConsta
 lemma smulConst_zsmul_left (n : ℤ) (φ : LocallyConstant Z ℤ) (a : A) :
     smulConst (n • φ) a = smulConst φ (n • a) :=
   LocallyConstant.ext fun z ↦ by
-    show (n • φ z) • a = φ z • (n • a)
+    change (n • φ z) • a = φ z • (n • a)
     rw [smul_eq_mul, smul_smul, mul_comm]
 
 /-- Postcomposing `smulConst φ a` with a homomorphism `ψ` gives `smulConst φ (ψ a)`. -/
@@ -528,7 +529,7 @@ lemma eq_sum_smulConst_fibreInd {ι : Type*} (q : LocallyConstant X ι) (R : Fin
   ext x
   rw [LC_sum_apply]
   simp only [smulConst_apply, fibreInd_apply, ite_smul, one_smul, zero_smul,
-    Finset.sum_ite_eq, if_pos (hR x), LocallyConstant.map_apply, Function.comp_apply]
+    Finset.sum_ite_eq, ite_eq_left (hR x), LocallyConstant.map_apply, Function.comp_apply]
 
 variable (s : LocallyConstant X ℤ →+ LocallyConstant Z ℤ)
 
@@ -655,7 +656,7 @@ lemma extendScalars_smulConst (φ : LocallyConstant X ℤ) (a : A) :
   ext x
   rw [LC_sum_apply]
   simp only [LocallyConstant.coe_smul, Pi.smul_apply, fibreInd_apply, smul_eq_mul, mul_ite,
-    mul_one, mul_zero, Finset.sum_ite_eq, if_pos (hR x)]
+    mul_one, mul_zero, Finset.sum_ite_eq, ite_eq_left (hR x)]
 
 /-- The extension is natural in the coefficients. -/
 lemma map_extendScalars (ψ : A →+ B) (f : LocallyConstant X A) :
@@ -789,7 +790,7 @@ theorem exists_augContraction (hπ : Function.Surjective π) :
     | zero =>
       change LocallyConstant T ℤ at x
       ext y
-      show cechD π 0 (fun w ↦ x (basePt π w)) y = 0
+      change cechD π 0 (fun w ↦ x (basePt π w)) y = 0
       rw [cechD_apply, Fin.sum_univ_two]
       simp [basePt_face]
     | succ n =>
@@ -916,7 +917,7 @@ theorem exists_continuous_cechD_eq (hY : IsProDiscrete Y) {q : ℕ}
       (bN N).map (QuotientAddGroup.map (N : AddSubgroup Y) (N' : AddSubgroup Y)
         (AddMonoidHom.id Y) hle) = bN N' := by
     intro N N' hle
-    show (extendScalars _ s₀ (reduceLC N cc)).map
+    change (extendScalars _ s₀ (reduceLC N cc)).map
       (QuotientAddGroup.map (N : AddSubgroup Y) (N' : AddSubgroup Y) (AddMonoidHom.id Y) hle) = _
     rw [map_extendScalars]
     rfl
@@ -929,7 +930,7 @@ theorem exists_continuous_cechD_eq (hY : IsProDiscrete Y) {q : ℕ}
       intro N N' hle
       refine QuotientAddGroup.eq_iff_sub_mem.1 ?_
       rw [hf N', ← hcompat N N' hle]
-      show _ = QuotientAddGroup.map _ _ (AddMonoidHom.id Y) hle (bN N w)
+      change _ = QuotientAddGroup.map _ _ (AddMonoidHom.id Y) hle (bN N w)
       rw [← hf N]
       rfl
     obtain ⟨y, hy⟩ := hY f hfc
@@ -980,7 +981,7 @@ variable {T' T : Type u} [TopologicalSpace T'] [TopologicalSpace T] (π : C(T', 
 lemma continuous_nerveMap {m n : SimplexCategory} (θ : m ⟶ n) :
     Continuous (nerveMap π θ) := by
   refine Continuous.subtype_mk ?_ _
-  exact continuous_pi fun a ↦ (continuous_apply _).comp continuous_subtype_val
+  exact continuous_pi fun a ↦ (continuous_apply _).comp continuous_subtypeVal
 
 /-- The cosimplicial abelian group of continuous `Y`-valued functions on the Čech nerve of `π`,
 lifted to the universe `max u v w`. -/
@@ -1042,7 +1043,7 @@ theorem isZero_homology_contCosimplicial (hπ : Function.Surjective π) (hY : Is
         z.down x) hc)
   obtain ⟨b, hb, hbc⟩ := exists_continuous_cechD_eq hπ hY c.down c.down.continuous hc'
   refine ⟨⟨⟨b, hb⟩⟩, ?_⟩
-  show (((AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{max u v w}).obj
+  change (((AlgebraicTopology.alternatingCofaceMapComplex AddCommGrpCat.{max u v w}).obj
       (contCosimplicial.{u, v, w} π Y)).d q (q + 1)).hom ⟨⟨b, hb⟩⟩ = c
   rw [hd]
   apply ULift.ext

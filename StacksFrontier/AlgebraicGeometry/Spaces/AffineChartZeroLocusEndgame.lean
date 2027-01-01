@@ -63,7 +63,7 @@ theorem BigFppfOver.exists_affine_cover_le_ker_appTop_iff (U : BigFppfOver B S h
   let 𝒰 : Scheme.OpenCover.{u, u} ((BigFppfOver.toScheme B S hS).obj U) :=
     ((BigFppfOver.toScheme B S hS).obj U).affineCover
   have hc : ∀ i, B.Contains (𝒰.X i) := fun i =>
-    B.contains_of_isOpenImmersion (𝒰.f i) U.left.2
+    B.contains_of_isOpenImmersion (𝒰.f i) U.left.property
   refine ⟨𝒰.I₀, fun i => BigFppfOver.mk B S hS (hc i) (𝒰.f i ≫ B.inclusion.map U.hom),
     fun i => Over.homMk (ObjectProperty.homMk (X := B.obj (hc i)) (Y := U.left) (𝒰.f i))
       (by apply ObjectProperty.hom_ext; rfl),
@@ -117,82 +117,82 @@ theorem exists_ideal_isZeroAt_iff_le_ker_of_isAffine
     (D : ModuleMapSituation.{u, u} B S hS) {Y₀ : BigFppfOver B S hS}
     (hDY : D.Y = schemeSpace Y₀)
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
-    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.1),
-      ∃ h : c ⟶ V₀.1.left, i = yoneda.map h ≫ V₀.1.hom)
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
+    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.obj),
+      ∃ h : c ⟶ V₀.obj.left, i = yoneda.map h ≫ V₀.obj.hom)
     (hproj :
       letI : CommRing
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
       letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
         chartSiteAlgebra B S hS D.X V₀ α
       letI : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
           ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
             (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u) :=
+            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u) :=
         Module.compHom _ (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))))
       Module.Projective (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
         ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
           (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u)) :
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u)) :
     ∃ I : Ideal (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u),
       ∀ T : D.SchemesOver, IsAffine (D.testScheme.obj T) →
         (D.IsZeroAt (modulePullbackSystem B S hS) T ↔
           I ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map
             (testSiteHom B S hS D hDY T)).appTop.hom) := by
   let : CommRing
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
   let : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
     chartSiteAlgebra B S hS D.X V₀ α
   let : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
       ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
         (isEtale_chartToSpace B S hS D.X V₀)).obj D.F).val.obj
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u) :=
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u) :=
     Module.compHom _ (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))))
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))))
   let : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
       ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
         (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u) :=
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u) :=
     Module.compHom _ (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))))
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))))
   have : IsScalarTower (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
       ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
         (isEtale_chartToSpace B S hS D.X V₀)).obj D.F).val.obj
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u) :=
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u) :=
     ⟨fun r c m => mul_smul (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) r) c m⟩
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) r) c m⟩
   have : IsScalarTower (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
       ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
         (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u) :=
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u) :=
     ⟨fun r c n => mul_smul (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) r) c n⟩
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) r) c n⟩
   obtain ⟨I, hI⟩ := Stacks.Flattening.exists_ideal_lTensor_tensorProduct_eq_zero_iff
     ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
       (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) hproj
+      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) hproj
   refine ⟨I, fun T hT => ?_⟩
   let := siteMorphismAlgebra B S hS (testSiteHom B S hS D hDY T)
   refine (isZeroAt_iff_baseChange_val_app B S hS D hDY hY₀ V₀ α hα hV₀ hV₀term T hT).trans ?_
@@ -224,7 +224,7 @@ theorem schemeSpaceMap_testSiteHom_comp_eqToHom (D : ModuleMapSituation.{u, u} B
   have hid : eqToHom hDY ≫ eqToHom hDY.symm = CategoryStruct.id D.Y :=
     (eqToHom_trans hDY hDY.symm).trans (eqToHom_refl _ _)
   refine ObjectProperty.hom_ext _ ?_
-  show yoneda.map (testSiteHom B S hS D hDY T) ≫ (eqToHom hDY.symm).hom = T.hom.hom
+  change yoneda.map (testSiteHom B S hS D hDY T) ≫ (eqToHom hDY.symm).hom = T.hom.hom
   rw [yoneda_map_testSiteHom B S hS D hDY T]
   exact (congrArg (fun m : D.Y ⟶ D.Y => T.hom.hom ≫ m.hom) hid).trans (Category.comp_id _)
 
@@ -271,32 +271,32 @@ theorem exists_ideal_isZeroAt_iff_le_ker
     (D : ModuleMapSituation.{u, u} B S hS) {Y₀ : BigFppfOver B S hS}
     (hDY : D.Y = schemeSpace Y₀)
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
-    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.1),
-      ∃ h : c ⟶ V₀.1.left, i = yoneda.map h ≫ V₀.1.hom)
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
+    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.obj),
+      ∃ h : c ⟶ V₀.obj.left, i = yoneda.map h ≫ V₀.obj.hom)
     (hproj :
       letI : CommRing
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
       letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
         chartSiteAlgebra B S hS D.X V₀ α
       letI : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
           ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
             (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u) :=
+            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u) :=
         Module.compHom _ (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))))
       Module.Projective (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
         ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
           (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u)) :
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u)) :
     ∃ I : Ideal (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u),
       ∀ T : D.SchemesOver,
         (D.IsZeroAt (modulePullbackSystem B S hS) T ↔
@@ -330,7 +330,7 @@ theorem exists_ideal_isZeroAt_iff_le_ker
 /-- If a closed subspace `Z` of the base represents the vanishing condition at every test scheme,
 then the vanishing subfunctor of the base is a closed subspace. -/
 theorem isClosedSubspace_zeroSubfunctor_of_forall_isZeroAt_iff
-    (D : ModuleMapSituation.{u, u} B S hS) (Z : Subfunctor D.Y.1)
+    (D : ModuleMapSituation.{u, u} B S hS) (Z : Subfunctor D.Y.obj)
     (h : ∀ T : D.SchemesOver, D.IsZeroAt (modulePullbackSystem B S hS) T ↔
       ∃ k : yoneda.obj T.left ⟶ Z.toFunctor, k ≫ Z.ι = T.hom.hom)
     (hZ : IsClosedSubspace B S hS Z) :
@@ -347,32 +347,32 @@ theorem isClosedSubspace_zeroSubfunctor_of_projective
     (D : ModuleMapSituation.{u, u} B S hS) {Y₀ : BigFppfOver B S hS}
     (hDY : D.Y = schemeSpace Y₀)
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
-    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.1),
-      ∃ h : c ⟶ V₀.1.left, i = yoneda.map h ≫ V₀.1.hom)
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
+    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.obj),
+      ∃ h : c ⟶ V₀.obj.left, i = yoneda.map h ≫ V₀.obj.hom)
     (hproj :
       letI : CommRing
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
       letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
         chartSiteAlgebra B S hS D.X V₀ α
       letI : Module (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
           ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
             (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u) :=
+            (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u) :=
         Module.compHom _ (algebraMap (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))))
       Module.Projective (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
         ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
           (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))) : Type u)) :
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))) : Type u)) :
     IsClosedSubspace B S hS D.zeroSubfunctor := by
   have := hY₀
   obtain ⟨I, hI⟩ := exists_ideal_isZeroAt_iff_le_ker B S hS D hDY hY₀ V₀ α hα hV₀ hV₀term hproj

@@ -140,12 +140,16 @@ theorem asIso_trans_symm_trans_inv_comp {𝒟 : Type*} [Category 𝒟] {X₁ X�
 section Injective
 
 variable (hinj : ∀ U, Function.Injective (h.hom.app U).hom)
-  [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
+  [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
+    HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
 
 /-- **The identification of the third vertex of the fundamental triangle is natural in the base
 ring**: `towerThirdVertexIso` of `A₁ ⟶ B ⟶ D` is that of `A₂ ⟶ B ⟶ D` composed with the sheafified
 map of cokernels induced by `k`. -/
 theorem towerThirdVertexNatural : TowerThirdVertexNatural.{t, u, v, w} J k g h hinj := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have := quasiIso_sheafify_sectionwiseFundamentalCokernelMap.{u, v, w} J (k ≫ g) h hinj
   have := quasiIso_sheafify_sectionwiseRelativeBaseChangeLeg.{u, v, w} J (k ≫ g) h hinj
   have := quasiIso_sheafify_sectionwiseFundamentalCokernelMap.{u, v, w} J g h hinj

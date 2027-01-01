@@ -76,13 +76,13 @@ private lemma exists_finiteEtale_model_over_open_of_preimage_le
     rw [Scheme.Hom.preimage_sup, hpre, ← Scheme.Hom.comp_preimage, hcomm,
       sup_eq_left.mpr hle]
   have hcompact : IsCompact ((Vi ⊔ f.app i ⁻¹ᵁ W : (D.obj i).Opens) : Set (D.obj i)) :=
-    hVi.union (QuasiCompact.isCompact_preimage (f := f.app i) _ W.2 hW)
+    hVi.union (QuasiCompact.isCompact_preimage (f := f.app i) _ W.is_open' hW)
   clear hpre
   subst hpre'
   have (j : Over i) : CompactSpace ((opensDiagram D i (Vi ⊔ f.app i ⁻¹ᵁ W)).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ (Vi ⊔ _).2 hcompact)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ (Vi ⊔ _).is_open' hcompact)
   have (j : Over i) : QuasiSeparatedSpace ((opensDiagram D i (Vi ⊔ f.app i ⁻¹ᵁ W)).obj j) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ (Vi ⊔ f.app i ⁻¹ᵁ W)).2).mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ (Vi ⊔ f.app i ⁻¹ᵁ W)).is_open').mp
       (.of_quasiSeparatedSpace _)
   obtain ⟨j, Bj, hBj⟩ := exists_finiteEtale_model (opensDiagram D i (Vi ⊔ f.app i ⁻¹ᵁ W))
     (opensCone D c i (Vi ⊔ f.app i ⁻¹ᵁ W)) (isLimitOpensCone D c hc i _) Y
@@ -104,11 +104,11 @@ private lemma exists_isIrreducible_nhds_of_isNormal (X : Scheme.{u}) [IsNoetheri
   let inclusion := Sigma.ι components point.1 ≫ iso.inv
   have : IsIntegral (components point.1) := hintegral point.1
   refine ⟨inclusion.opensRange, ⟨point.2, ?_⟩, ?_⟩
-  · show iso.inv (Sigma.ι components point.1 point.2) = x
+  · change iso.inv (Sigma.ι components point.1 point.2) = x
     rw [← sigmaMk_mk]
-    show iso.inv ((sigmaMk components) ((sigmaMk components).symm (iso.hom x))) = x
+    change iso.inv ((sigmaMk components) ((sigmaMk components).symm (iso.hom x))) = x
     simp
-  · show IsIrreducible (Set.range inclusion)
+  · change IsIrreducible (Set.range inclusion)
     rw [← Set.image_univ]
     exact (IrreducibleSpace.isIrreducible_univ _).image inclusion
       inclusion.continuous.continuousOn
@@ -121,7 +121,7 @@ private lemma exists_isAffineOpen_isPreirreducible_fiber_inter {X S : Scheme.{u}
     ∃ U : X.Opens, IsAffineOpen U ∧ x ∈ U ∧
       IsPreirreducible (f ⁻¹' {f x} ∩ (U : Set X)) := by
   have hsmooth : Smooth (f.fiberToSpecResidueField (f x)) := by
-    show Smooth (pullback.snd f (S.fromSpecResidueField (f x)))
+    change Smooth (pullback.snd f (S.fromSpecResidueField (f x)))
     infer_instance
   have : IsLocallyNoetherian (f.fiber (f x)) :=
     LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField (f x))
@@ -129,7 +129,7 @@ private lemma exists_isAffineOpen_isPreirreducible_fiber_inter {X S : Scheme.{u}
   have : IsNormal (f.fiber (f x)) := isNormal_of_isRegular _
     (@isRegular_of_smooth_over_field _ _ _ (f.fiberToSpecResidueField (f x)) hsmooth)
   obtain ⟨W, hxW, hW⟩ := exists_isIrreducible_nhds_of_isNormal _ (f.asFiber x)
-  obtain ⟨O, hO, hOW⟩ := (f.fiberι (f x)).isEmbedding.isInducing.isOpen_iff.mp W.2
+  obtain ⟨O, hO, hOW⟩ := (f.fiberι (f x)).isEmbedding.isInducing.isOpen_iff.mp W.is_open'
   have hxO : x ∈ O := by
     have hmem : f.asFiber x ∈ (f.fiberι (f x)).base ⁻¹' O := by rwa [hOW]
     simpa [Scheme.Hom.fiberι_asFiber] using hmem
@@ -139,9 +139,9 @@ private lemma exists_isAffineOpen_isPreirreducible_fiber_inter {X S : Scheme.{u}
       (f.fiberι (f x)).base '' ((f.fiberι (f x)).base ⁻¹' U) := by
     rw [Set.image_preimage_eq_inter_range, Scheme.Hom.range_fiberι, Set.inter_comm]
   rw [himage]
-  refine (hW.2.open_subset ((f.fiberι _).continuous.isOpen_preimage _ U.2) ?_).image _
+  refine (hW.2.open_subset ((f.fiberι _).continuous.isOpen_preimage _ U.is_open') ?_).image _
     (f.fiberι _).continuous.continuousOn
-  show _ ⊆ W.carrier
+  change _ ⊆ W.carrier
   rw [← hOW]
   exact Set.preimage_mono hUO
 
@@ -151,7 +151,7 @@ private lemma map_mem_preimage_of_comp_eq {T X : Scheme.{u}} {p : T ⟶ X} {U Vi
     (hgV : gV ≫ Vi.ι = V.ι ≫ p) (x : V.toScheme) : gU (V.ι x) ∈ U.ι ⁻¹ᵁ Vi := by
   change U.ι (gU (V.ι x)) ∈ Vi
   rw [← Scheme.Hom.comp_apply, hgU, ← Scheme.Hom.comp_apply, ← hgV, Scheme.Hom.comp_apply]
-  exact (gV x).2
+  exact (gV x).property
 
 /-- Let `f : X ⟶ S` and let `U ⊆ X` be open with `f⁻¹(s₀) ∩ U` preirreducible. An open `VU ⊆ U`
 containing every point of `U` off the fibre over `s₀` and meeting that fibre is dense in every
@@ -168,9 +168,9 @@ private lemma subset_closure_inter_fiber_of_isPreirreducible {X S : Scheme.{u}} 
     have hirr : IsPreirreducible ((U.ι ≫ f).base ⁻¹' {s₀}) := by
       convert hU.preimage U.ι.isOpenEmbedding using 1
       ext z
-      exact ⟨fun h ↦ ⟨h, z.2⟩, fun h ↦ h.1⟩
+      exact ⟨fun h ↦ ⟨h, z.property⟩, fun h ↦ h.1⟩
     rw [Set.inter_comm]
-    exact subset_closure_inter_of_isPreirreducible_of_isOpen hirr VU.2 hne hy
+    exact subset_closure_inter_of_isPreirreducible_of_isOpen hirr VU.is_open' hne hy
   · exact subset_closure ⟨hopen y (fun h ↦ hs (hy.symm.trans h)), hy⟩
 
 /-- Let `p : T ⟶ X` factor through an open `U ⊆ X` and let `gV : V ⟶ Vi` cover `p` on opens

@@ -154,7 +154,7 @@ When the square is cartesian each member is affine with the expected ring of sec
 theorem isOpenCover_inf_preimage (hcomm : f ≫ p = p' ≫ g) :
     IsOpenCover (fun t : {t : S.Opens × X.Opens × S'.Opens // IsAffineOpen t.1 ∧
         IsAffineOpen t.2.1 ∧ t.2.1 ≤ p ⁻¹ᵁ t.1 ∧ IsAffineOpen t.2.2 ∧ t.2.2 ≤ g ⁻¹ᵁ t.1} =>
-      f ⁻¹ᵁ t.1.2.1 ⊓ p' ⁻¹ᵁ t.1.2.2) := by
+      f ⁻¹ᵁ t.val.2.1 ⊓ p' ⁻¹ᵁ t.val.2.2) := by
   refine IsOpenCover.mk (top_le_iff.1 fun x _ => ?_)
   rw [Opens.mem_iSup]
   obtain ⟨V, hV, hmemV, -⟩ := Opens.isBasis_iff_nbhd.1 S.isBasis_affineOpens

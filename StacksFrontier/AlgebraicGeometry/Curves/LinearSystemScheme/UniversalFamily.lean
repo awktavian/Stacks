@@ -135,7 +135,7 @@ private theorem preimage_restrictHom_eq_top {T : Over (Spec (.of k))}
     (hV : V ≤ g.left ⁻¹ᵁ basicOpen (coordGrading k n) (MvPolynomial.X i)) :
     (restrictHom V.ι ≫ g).left ⁻¹ᵁ basicOpen (coordGrading k n) (MvPolynomial.X i) = ⊤ := by
   rw [Over.comp_left, Scheme.Hom.comp_preimage]
-  exact eq_top_iff.mpr fun x _ => hV x.2
+  exact eq_top_iff.mpr fun x _ => hV x.property
 
 /-- The composite of `g` with the inclusion of `g⁻¹ D₊(Tᵢ)` maps entirely into `D₊(Tᵢ)`. -/
 theorem preimage_chartPreimageHom {T : Over (Spec (.of k))} (g : T ⟶ projOver k (n := n))
@@ -206,7 +206,7 @@ theorem isFiniteLocallyFreeOfRank_familyOf {T : Over (Spec (.of k))} (g : T ⟶ 
       (Stacks.Bertini.isPullback_subschemeι_comap (familyOf k f L w g)
         (familyBaseChangeMap (curveOver f) (chartPreimageHom k g i))).flip
       (isPullback_familyBaseChangeMap (curveOver f) (chartPreimageHom k g i))
-  show (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property d)
+  change (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property d)
     (pullback.snd ((familyOf k f L w g).subschemeι ≫ pullback.snd f T.hom) U.ι)
   rwa [← (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.property d).cancel_left_of_respectsIso
       hsq.isoPullback.hom, hsq.isoPullback_hom_snd]

@@ -93,12 +93,12 @@ variable (χ : G →* ℤˣ)
 /-- The relations imposed by `χ` on the free abelian group on the morphisms into `W` are the
 relations of the character twist of that free abelian group. -/
 theorem characterSubgroup_actEnd (V : C) :
-    FreeAbelianGroup.characterSubgroup (actEnd act V) χ = characterRelations W act χ V := rfl
+    FreeAddCommGroup.characterSubgroup (actEnd act V) χ = characterRelations W act χ V := rfl
 
 /-- The quotient map from the free abelian group on the morphisms `V ⟶ W` onto the value of the
 twist presheaf at `V`. -/
 def twistProjection (V : C) :
-    FreeAbelianGroup (V ⟶ W) →+ (characterTwistPresheaf W act χ).obj (op V) where
+    FreeAddCommGroup (V ⟶ W) →+ (characterTwistPresheaf W act χ).obj (op V) where
   toFun z := QuotientAddGroup.mk z
   map_zero' := rfl
   map_add' _ _ := rfl
@@ -106,12 +106,12 @@ def twistProjection (V : C) :
 /-- The projection sends the generator of a morphism `φ` to its class in the twist presheaf. -/
 @[simp]
 theorem twistProjection_of {V : C} (φ : V ⟶ W) :
-    twistProjection act χ V (FreeAbelianGroup.of φ) = twistedGenerator W act χ φ := rfl
+    twistProjection act χ V (FreeAddCommGroup.of φ) = twistedGenerator W act χ φ := rfl
 
 /-- The class of a morphism in the twist presheaf is its class in the character twist of the free
 abelian group. -/
 theorem twistedGenerator_eq_characterClass {V : C} (φ : V ⟶ W) :
-    twistedGenerator W act χ φ = FreeAbelianGroup.characterClass (actEnd act V) χ φ := rfl
+    twistedGenerator W act χ φ = FreeAddCommGroup.characterClass (actEnd act V) χ φ := rfl
 
 end Act
 
@@ -170,12 +170,12 @@ theorem injective_comp_act {V : C} (p : V ⟶ W) (hV : (⊥ : Sieve V) ∉ J V) 
 `p : V ⟶ W`, over an object that the empty sieve does not cover. -/
 theorem characterRelations_le_ker {V : C} (p : V ⟶ W) (hV : (⊥ : Sieve V) ∉ J V) :
     characterRelations W act χ V ≤
-      (FreeAbelianGroup.characterWeightHom (ρ := actEnd act V) (χ := χ) p).ker := by
+      (FreeAddCommGroup.characterWeightHom (ρ := actEnd act V) (χ := χ) p).ker := by
   rw [characterRelations, AddSubgroup.closure_le]
   rintro x ⟨g, φ, rfl⟩
   simp only [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_zsmul,
-    FreeAbelianGroup.characterWeightHom_of, sub_eq_zero, smul_eq_mul]
-  exact FreeAbelianGroup.characterWeight_apply (h.injective_comp_act p hV) g φ
+    FreeAddCommGroup.characterWeightHom_of, sub_eq_zero, smul_eq_mul]
+  exact FreeAddCommGroup.characterWeight_apply (h.injective_comp_act p hV) g φ
 
 /-- **The coordinate functional of the twist presheaf at a morphism `p : V ⟶ W`**, over an
 object that the empty sieve does not cover: the additive map to `ℤ` taking the class of `p` to
@@ -183,17 +183,17 @@ object that the empty sieve does not cover: the additive map to `ℤ` taking the
 noncomputable def twistCoordinate {V : C} (p : V ⟶ W) (hV : (⊥ : Sieve V) ∉ J V) :
     (characterTwistPresheaf W act χ).obj (op V) →+ ℤ :=
   QuotientAddGroup.lift (characterRelations W act χ V)
-    (FreeAbelianGroup.characterWeightHom (ρ := actEnd act V) (χ := χ) p)
+    (FreeAddCommGroup.characterWeightHom (ρ := actEnd act V) (χ := χ) p)
     (h.characterRelations_le_ker χ p hV)
 
 /-- The coordinate functional at `p` takes the value `1` on the class of `p`. -/
 @[simp]
 theorem twistCoordinate_twistedGenerator_self {V : C} (p : V ⟶ W) (hV : (⊥ : Sieve V) ∉ J V) :
     h.twistCoordinate χ p hV (twistedGenerator W act χ p) = 1 := by
-  have h1 := FreeAbelianGroup.characterWeight_of_apply (ρ := actEnd act V) (χ := χ)
+  have h1 := FreeAddCommGroup.characterWeight_of_apply (ρ := actEnd act V) (χ := χ)
     (h.injective_comp_act p hV) 1
-  rw [FreeAbelianGroup.apply_one, map_one, Units.val_one] at h1
-  exact (FreeAbelianGroup.characterWeightHom_of (ρ := actEnd act V) (χ := χ) p p).trans h1
+  rw [FreeAddCommGroup.apply_one, map_one, Units.val_one] at h1
+  exact (FreeAddCommGroup.characterWeightHom_of (ρ := actEnd act V) (χ := χ) p p).trans h1
 
 /-- The class of a morphism `p : V ⟶ W` has infinite order in the twist presheaf, over an object
 that the empty sieve does not cover. -/
@@ -213,12 +213,12 @@ theorem injective_tmul_twistedGenerator {M : Type*} [AddCommGroup M] {V : C} (p 
 is, locally on an object lying over `W`, an integer multiple of the class of the structure
 morphism. -/
 private theorem exists_sieve_twistedGenerator_zsmul_mk {V : C} (p : V ⟶ W)
-    (z : FreeAbelianGroup (V ⟶ W)) :
+    (z : FreeAddCommGroup (V ⟶ W)) :
     ∃ S : Sieve V, S ∈ J V ∧ ∀ ⦃V' : C⦄ (f : V' ⟶ V), S f →
       ∃ n : ℤ, (characterTwistPresheaf W act χ).map f.op
           (twistProjection act χ V z) =
         n • twistedGenerator W act χ (f ≫ p) := by
-  induction z using FreeAbelianGroup.induction_on with
+  induction z using FreeAddCommGroup.induction_on with
   | zero =>
     refine ⟨⊤, J.top_mem V, fun V' f _ => ⟨0, ?_⟩⟩
     rw [map_zero, map_zero, zero_zsmul]

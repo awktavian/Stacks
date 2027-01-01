@@ -40,7 +40,7 @@ variable {R : Type u} [Ring R]
 /-- A finite sum `∑ i ∈ t, xL i * y i * xR i` with each `y i ∈ s` lies in `span s`. -/
 private theorem sum_mul_mul_mem_span {ι : Type*} (s : Set R) (t : Finset ι) (xL xR : ι → R)
     (y : ι → s) : ∑ i ∈ t, xL i * (y i : R) * xR i ∈ span s :=
-  sum_mem fun _ _ ↦ mul_mem_right _ _ _ <| mul_mem_left _ _ _ <| subset_span (y _).2
+  sum_mem fun _ _ ↦ mul_mem_right _ _ _ <| mul_mem_left _ _ _ <| subset_span (y _).property
 
 lemma mem_span_iff_exists_fin' (s : Set R) (x : R) :
     x ∈ span s ↔ ∃ (ι : Type u) (t : Finset ι) (xL : ι → R) (xR : ι → R) (y : ι → s),
@@ -69,7 +69,7 @@ lemma mem_span_ideal_iff_exists_fin (s : Ideal R) (x : R) :
     x ∈ span s ↔ ∃ (n : ℕ) (xR : Fin n → R) (y : Fin n → s),
       x = ∑ i : Fin n, (y i : R) * xR i := by
   rw [mem_span_iff_exists_fin]
-  exact ⟨fun ⟨n, xL, xR, y, _⟩ ↦ ⟨n, xR, fun i ↦ ⟨xL i * y i, s.mul_mem_left _ (y i).2⟩,
+  exact ⟨fun ⟨n, xL, xR, y, _⟩ ↦ ⟨n, xR, fun i ↦ ⟨xL i * y i, s.mul_mem_left _ (y i).property⟩,
     by simp_all⟩, fun ⟨n, xL, xR, hy⟩ ↦ ⟨n, 1, xL, xR, by simpa⟩⟩
 
 end TwoSidedIdeal
@@ -80,5 +80,5 @@ lemma IsSimpleRing.exists_sum_mul_mul_eq_one {R : Type*} [Ring R] [IsSimpleRing 
     (ha : a ≠ 0) : ∃ (n : ℕ) (x y : Fin n → R), ∑ i, x i * a * y i = 1 := by
   obtain ⟨n, x, y, z, eq⟩ := (TwoSidedIdeal.mem_span_iff_exists_fin {a} 1).1 <|
     one_mem_of_ne_zero_mem _ ha (TwoSidedIdeal.subset_span rfl)
-  simp_rw [show ∀ i, (z i : R) = a from fun i ↦ (z i).2] at eq
+  simp_rw [show ∀ i, (z i : R) = a from fun i ↦ (z i).property] at eq
   exact ⟨n, x, y, eq.symm⟩

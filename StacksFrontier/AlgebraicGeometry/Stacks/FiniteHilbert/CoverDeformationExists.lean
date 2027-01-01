@@ -80,18 +80,19 @@ used. -/
 theorem exists_coverDeformation (d : ℕ) {U U' : BigFppfOver B S hS} (i : U ⟶ U')
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U))
     (hi : Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map i))
-    (X' : (BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u)
-    (hX' : IsAlgebraicSpace B U'.left.1 U'.left.2 X')
-    (hflat : Space.IsFlat B U'.left.1 U'.left.2 (Space.toYonedaId B U'.left.1 U'.left.2 X'))
+    (X' : (BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u)
+    (hX' : IsAlgebraicSpace B U'.left.obj U'.left.property X')
+    (hflat : Space.IsFlat B U'.left.obj U'.left.property
+        (Space.toYonedaId B U'.left.obj U'.left.property X'))
     {Z : BigFppfOver B S hS} (q : Z ⟶ U)
     (hq : Stacks.Morphisms.IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map q) d)
-    (f : yoneda.obj (Over.mk q.left : BigFppfOver B U.left.1 U.left.2) ⟶
+    (f : yoneda.obj (Over.mk q.left : BigFppfOver B U.left.obj U.left.property) ⟶
       (OverShriek.relocalizeRestrict i.left).obj X')
-    (hunr : Space.IsUnramified B U.left.1 U.left.2 f)
-    (hlci : Space.IsLocalCompleteIntersection B U.left.1 U.left.2 f) :
+    (hunr : Space.IsUnramified B U.left.obj U.left.property f)
+    (hlci : Space.IsLocalCompleteIntersection B U.left.obj U.left.property f) :
     ∃ (Z' : BigFppfOver B S hS) (q' : Z' ⟶ U') (g : Z ⟶ Z') (hg : IsPullback g q q' i),
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map q') d ∧
-        ∃ f' : yoneda.obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) ⟶ X',
+        ∃ f' : yoneda.obj (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) ⟶ X',
           OverShriek.restrictYonedaHom i.left (coverComparisonOfSquare hg.w) ≫
               (OverShriek.relocalizeRestrict i.left).map f' = f := by
   obtain ⟨W, j, y, hj, hjy, -, huniv⟩ :=
@@ -103,7 +104,7 @@ theorem exists_coverDeformation (d : ℕ) {U U' : BigFppfOver B S hS} (i : U ⟶
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj Z) :=
     AlgebraicGeometry.Space.isAffine_of_isFiniteLocallyFree ((BigFppfOver.toScheme B S hS).map q)
       (Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ d) hU
-  have hjg : (BigFppfOver.toScheme B U'.left.1 U'.left.2).map j ≫ B.inclusion.map W.hom =
+  have hjg : (BigFppfOver.toScheme B U'.left.obj U'.left.property).map j ≫ B.inclusion.map W.hom =
       (BigFppfOver.toScheme B S hS).map q ≫ (BigFppfOver.toScheme B S hS).map i := by
     have h := congrArg (fun k => B.inclusion.map k) (Over.w j)
     simp only [Functor.map_comp] at h

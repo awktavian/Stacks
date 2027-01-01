@@ -167,7 +167,7 @@ theorem sieveOfSection_imageSections_comparison_mem
     (S : LocallyQuasiCompactZariskiSituation.{u, w'} S₀ Bound) (X : S.category)
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max u v))) {Z : Over X}
     (a : ((S.comparisonInverseImage.{u, w', v} X).obj F).obj.obj (Opposite.op Z)) :
-    (Stacks.SiteImageSections.imageSections (S.opensToSlice X).1
+    (Stacks.SiteImageSections.imageSections (S.opensToSlice X).val
         ((S.comparisonInverseImage.{u, w', v} X).obj F)).sieveOfSection a ∈
       S.zariskiTopology.over X Z := by
   have := S.opensToSlice_isContinuous X

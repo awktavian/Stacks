@@ -127,7 +127,7 @@ theorem meromorphicSection_eq_sheafSet_sections
 
 section GlobalMap
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
   (hf : PullbacksMeromorphicSections B S hS f.hom)
 
 /-- **The chartwise rule as an `f`-map at the universe of the objects of the site.**  The `f`-map
@@ -135,9 +135,9 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS
 from the universe of the structure rings to the universe of the objects of the two étale sites,
 which is where the descent of Stacks 03G4 is instantiated. -/
 noncomputable def fmapMeromorphicSectionsSheafUp :
-    FMap B S hS X.1 Y.1 f.hom
-      (meromorphicSectionModuleSetUp B S hS X.1 X.2 ((modulePullback B S hS f).obj M))
-      (meromorphicSectionModuleSetUp B S hS Y.1 Y.2 M) where
+    FMap B S hS X.obj Y.obj f.hom
+      (meromorphicSectionModuleSetUp B S hS X.obj X.property ((modulePullback B S hS f).obj M))
+      (meromorphicSectionModuleSetUp B S hS Y.obj Y.property M) where
   app d s := ULift.up (chartPullbackMeromorphicSectionsSheaf B S hS f M hf d s.down)
   naturality d d' i j h s :=
     congrArg ULift.up
@@ -149,12 +149,12 @@ and let `M ⊗_{𝒪_X} 𝒦_X` for `f^*M` map to `G` — for instance by a shea
 rule `m ⊗ a ↦ (f^*m) ⊗ (f^♯a)` becomes a morphism of presheaves on the small étale site of `Y`
 from `M ⊗_{𝒪_Y} 𝒦_Y` into the direct image of `H`. -/
 noncomputable def meromorphicSectionSheafDescendedHom
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (i : G ≅ (comparisonRestriction B S hS X).obj H)
-    (α : meromorphicSectionModuleSetUp B S hS X.1 X.2
+    (α : meromorphicSectionModuleSetUp B S hS X.obj X.property
       ((modulePullback B S hS f).obj M) ⟶ G.obj) :
-    meromorphicSectionModuleSetUp B S hS Y.1 Y.2 M ⟶
+    meromorphicSectionModuleSetUp B S hS Y.obj Y.property M ⟶
       ((spacesDirectImageRestriction B S hS f).obj H).obj :=
   descendedHomPresheaf B S hS f G _ H i
     (FMap.compSource B S hS f (fmapMeromorphicSectionsSheafUp B S hS f M hf) α)
@@ -196,18 +196,18 @@ additivity is AlgebraicGeometry.Space.pullbackMeromorphicSection_add; part (2) f
 invertible module is \
 AlgebraicGeometry.Space.isRegularMeromorphicSection_pullbackMeromorphicSection"]
 noncomputable def pullbackMeromorphicSection :
-    MeromorphicSection.{u, u} B S hS Y.1 Y.2 M →
-      MeromorphicSection.{u, u} B S hS X.1 X.2 ((modulePullback B S hS f).obj M) :=
-  let GX := meromorphicSectionSheafSet B S hS X.1 X.2 ((modulePullback B S hS f).obj M)
+    MeromorphicSection.{u, u} B S hS Y.obj Y.property M →
+      MeromorphicSection.{u, u} B S hS X.obj X.property ((modulePullback B S hS f).obj M) :=
+  let GX := meromorphicSectionSheafSet B S hS X.obj X.property ((modulePullback B S hS f).obj M)
   let H := (comparisonRestriction B S hS X).objPreimage GX
   let i := ((comparisonRestriction B S hS X).objObjPreimageIso GX).symm
-  let α : meromorphicSectionModuleSetUp B S hS X.1 X.2
+  let α : meromorphicSectionModuleSetUp B S hS X.obj X.property
       ((modulePullback B S hS f).obj M) ⟶ GX.obj :=
-    Functor.whiskerRight (toSheafify (SmallEtale.topology B S hS X.1)
-      (meromorphicSectionModuleUp B S hS X.1 X.2 ((modulePullback B S hS f).obj M)))
+    Functor.whiskerRight (toSheafify (SmallEtale.topology B S hS X.obj)
+      (meromorphicSectionModuleUp B S hS X.obj X.property ((modulePullback B S hS f).obj M)))
       (CategoryTheory.forget AddCommGrpCat.{u + 1})
-  let Ψ := (sheafifyForgetHomEquiv B S hS Y.1
-      (meromorphicSectionModuleUp B S hS Y.1 Y.2 M)
+  let Ψ := (sheafifyForgetHomEquiv B S hS Y.obj
+      (meromorphicSectionModuleUp B S hS Y.obj Y.property M)
       ((spacesDirectImageRestriction B S hS f).obj H)).symm
     (meromorphicSectionSheafDescendedHom B S hS f M hf GX H i α)
   fun s ↦

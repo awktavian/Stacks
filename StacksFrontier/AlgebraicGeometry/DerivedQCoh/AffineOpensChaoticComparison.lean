@@ -104,6 +104,12 @@ directions of it are.
 * [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
+attribute [local instance] AlgebraicGeometry.Scheme.additive_affineOpensModuleRestriction
+attribute [local instance]
+  AlgebraicGeometry.Scheme.preservesFiniteColimits_affineOpensModuleRestriction
+attribute [local instance]
+  AlgebraicGeometry.Scheme.preservesFiniteLimits_affineOpensModuleRestriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -189,7 +195,7 @@ theorem Scheme.isZero_moduleCohomology_affineZariskiRingedSite
       (X.affineOpensModuleRestrictionEquivalence.inverse.obj F) :=
     X.isQuasicoherent_eq_isQuasicoherentOnSite_ringCatSheaf ▸ hM
   have h01XB := Stacks.Cohomology.isZero_moduleCohomology_of_isAffineOpen X
-    (X.affineOpensModuleRestrictionEquivalence.inverse.obj F) hMq (U : X.Opens) U.2 p hp
+    (X.affineOpensModuleRestrictionEquivalence.inverse.obj F) hMq (U : X.Opens) U.property p hp
   have h2 := h01XB.of_iso
     (X.affineOpensModuleCohomologyIso U p
       (X.affineOpensModuleRestrictionEquivalence.inverse.obj F)).symm
@@ -220,7 +226,7 @@ quasi-coherence, which agrees there with the quasi-coherence of [Stacks, Tag 03D
 affine site's class corresponds to it across the equivalence of module categories, by
 `AlgebraicGeometry.Scheme.isQuasicoherentOnSite_affineZariski_iff`,
 and a weak Serre class pulls back along an exact functor. -/
-instance Scheme.isWeakSerreClass_isQuasicoherentOnSite_affineZariski :
+theorem Scheme.isWeakSerreClass_isQuasicoherentOnSite_affineZariski :
     (SheafOfModules.isQuasicoherentOnSite.{u, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf X.affineZariskiRingedSite.O)).IsWeakSerreClass :=
   have : (SheafOfModules.isQuasicoherentOnSite.{u, u, u, u} X.ringCatSheaf).IsWeakSerreClass :=
@@ -230,6 +236,9 @@ instance Scheme.isWeakSerreClass_isQuasicoherentOnSite_affineZariski :
     (SheafOfModules.isQuasicoherentOnSite.{u, u, u, u} X.ringCatSheaf)
     X.affineOpensModuleRestrictionEquivalence.inverse
     (X.isQuasicoherentOnSite_affineZariski_iff)
+
+attribute [local instance]
+  AlgebraicGeometry.Scheme.isWeakSerreClass_isQuasicoherentOnSite_affineZariski
 
 /-! ### The comparison (3) ≃ (4) of [Stacks, Tag 0GZZ] -/
 

@@ -35,11 +35,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/- A module imported here brings the global instance
-`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` into scope; it gives `Abelian` for these
-categories of modules at a universe join that is never the one used here. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -64,7 +59,7 @@ comparison, precomposed with the derived pullback-stalk comparison
 @[stacks 0DKF]
 def canonicalGeometricStalkBaseChangeCohomologyMap
     (f : X ⟶ Y) (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
-    (x' : GeometricPoint B S hS X'.1)
+    (x' : GeometricPoint B S hS X'.obj)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K')
@@ -97,7 +92,7 @@ def GeometricPointwiseBaseChange
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (K' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')))
     (φ : (smallEtaleDerivedModulePullback B S hS g').obj K ⟶ K') : Prop :=
-  ∀ (x' : GeometricPoint B S hS X'.1) (n : ℤ),
+  ∀ (x' : GeometricPoint B S hS X'.obj) (n : ℤ),
     IsIso (canonicalGeometricStalkBaseChangeCohomologyMap B S hS f g f' g' w x' K K' φ n)
 
 end AlgebraicGeometry.Space

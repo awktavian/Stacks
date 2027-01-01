@@ -98,7 +98,8 @@ of algebraic spaces, and both are carried as hypotheses rather than quietly assu
   on an étale chart combinations of unit images of sections of `M`; that local generation
   statement *is* now available, as
   `AlgebraicGeometry.Space.spanSieve_modulePullbackUnitSections_mem`
-  (`StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackUnitGeneration`).  What is still missing is a *common
+  (`StacksFrontier.AlgebraicGeometry.Spaces.ModulePullbackUnitGeneration`).  What is still missing
+  is a *common
   chart*: the generators of `𝓘' ⁿ` and the unit sections generating `f^*M` arrive on the charts
   of different chart diagrams, and the identity that multiplies them,
   `AlgebraicGeometry.Space.modulePullbackUnitSection_smul`, is about one chart diagram.  So the
@@ -129,6 +130,13 @@ the pullback case a single instantiation.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 03GA](https://stacks.math.columbia.edu/tag/03GA)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.hasBinaryBiproducts_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.hasCokernels_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.hasFiniteBiproducts_coherentAdicSystems
+attribute [local instance] AlgebraicGeometry.Space.preservesColimitParallelPairι
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -181,11 +189,13 @@ end Submodule
 section Transport
 
 variable {X X' : AlgebraicSpaces B S hS}
-  (L : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS X'.1 X'.2)
+  (L : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS X'.obj X'.property)
   (𝓘 : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
   (𝓘' : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
 
 /-- Compatibility of a functor `L : Mod(𝒪_X) ⥤ Mod(𝒪_{X'})` with the ideal-power multiples of
 `𝓘 ⊆ 𝒪_X` and of `𝓘' ⊆ 𝒪_{X'}`: a morphism out of `L M` annihilates the image of `L (𝓘 ⁿ M)`
@@ -195,17 +205,18 @@ For `L` the pullback along `f : X' ⟶ X` of Stacks 03LU this is the statement t
 inverse-image ideal `f⁻¹𝓘 · 𝒪_{X'}`, in the only form the construction of the pullback functor
 on coherent adic systems uses it; see the implementation notes of this file. -/
 def IdealPowerMultipleCompatible : Prop :=
-  ∀ (n : ℕ) (M : Modules.{u, u} B S hS X.1 X.2) {N : Modules.{u, u} B S hS X'.1 X'.2}
+  ∀ (n : ℕ) (M : Modules.{u, u} B S hS X.obj
+      X.property) {N : Modules.{u, u} B S hS X'.obj X'.property}
     (φ : L.obj M ⟶ N),
-    L.map (idealPowerMultiple B S hS X.1 X.2 𝓘 n M).ι ≫ φ = 0 ↔
-      (idealPowerMultiple B S hS X'.1 X'.2 𝓘' n (L.obj M)).ι ≫ φ = 0
+    L.map (idealPowerMultiple B S hS X.obj X.property 𝓘 n M).ι ≫ φ = 0 ↔
+      (idealPowerMultiple B S hS X'.obj X'.property 𝓘' n (L.obj M)).ι ≫ φ = 0
 
 /-- Termwise application of a functor preserving finite colimits preserves finite colimits:
 colimits in a functor category are computed levelwise. -/
 theorem whiskeringRight_preservesFiniteColimits [PreservesFiniteColimits L] :
     PreservesFiniteColimits
-      ((Functor.whiskeringRight ℕᵒᵖ (Modules.{u, u} B S hS X.1 X.2)
-        (Modules.{u, u} B S hS X'.1 X'.2)).obj L) where
+      ((Functor.whiskeringRight ℕᵒᵖ (Modules.{u, u} B S hS X.obj X.property)
+        (Modules.{u, u} B S hS X'.obj X'.property)).obj L) where
   preservesFiniteColimits J _ _ := by
     have : PreservesColimitsOfShape J L := PreservesFiniteColimits.preservesFiniteColimits J
     infer_instance
@@ -214,16 +225,16 @@ variable [L.PreservesZeroMorphisms] [PreservesColimitsOfShape WalkingParallelPai
 
 /-- A right exact functor compatible with ideal-power multiples carries the quotient by one to
 the quotient by the other, compatibly with the two quotient maps. -/
-theorem exists_functor_idealPowerQuotient_iso (n : ℕ) (M : Modules.{u, u} B S hS X.1 X.2)
-    (hw : ∀ {N : Modules.{u, u} B S hS X'.1 X'.2} (φ : L.obj M ⟶ N),
-      L.map (idealPowerMultiple B S hS X.1 X.2 𝓘 n M).ι ≫ φ = 0 ↔
-        (idealPowerMultiple B S hS X'.1 X'.2 𝓘' n (L.obj M)).ι ≫ φ = 0) :
-    ∃ e : L.obj (idealPowerQuotient B S hS X.1 X.2 𝓘 n M) ≅
-        idealPowerQuotient B S hS X'.1 X'.2 𝓘' n (L.obj M),
-      L.map (cokernel.π (idealPowerMultiple B S hS X.1 X.2 𝓘 n M).ι) ≫ e.hom =
-        cokernel.π (idealPowerMultiple B S hS X'.1 X'.2 𝓘' n (L.obj M)).ι := by
-  set P := idealPowerMultiple B S hS X.1 X.2 𝓘 n M
-  set Q := idealPowerMultiple B S hS X'.1 X'.2 𝓘' n (L.obj M)
+theorem exists_functor_idealPowerQuotient_iso (n : ℕ) (M : Modules.{u, u} B S hS X.obj X.property)
+    (hw : ∀ {N : Modules.{u, u} B S hS X'.obj X'.property} (φ : L.obj M ⟶ N),
+      L.map (idealPowerMultiple B S hS X.obj X.property 𝓘 n M).ι ≫ φ = 0 ↔
+        (idealPowerMultiple B S hS X'.obj X'.property 𝓘' n (L.obj M)).ι ≫ φ = 0) :
+    ∃ e : L.obj (idealPowerQuotient B S hS X.obj X.property 𝓘 n M) ≅
+        idealPowerQuotient B S hS X'.obj X'.property 𝓘' n (L.obj M),
+      L.map (cokernel.π (idealPowerMultiple B S hS X.obj X.property 𝓘 n M).ι) ≫ e.hom =
+        cokernel.π (idealPowerMultiple B S hS X'.obj X'.property 𝓘' n (L.obj M)).ι := by
+  set P := idealPowerMultiple B S hS X.obj X.property 𝓘 n M
+  set Q := idealPowerMultiple B S hS X'.obj X'.property 𝓘' n (L.obj M)
   have hc := isColimitCoforkMapOfIsColimit' L (cokernel.condition P.ι) (cokernelIsCokernel P.ι)
   let hc' := CokernelCofork.isColimitOfIsColimitOfIff' hc Q.ι fun {_} φ => hw φ
   let e := (cokernelIsCokernel Q.ι).coconePointUniqueUpToIso hc'
@@ -234,27 +245,27 @@ theorem exists_functor_idealPowerQuotient_iso (n : ℕ) (M : Modules.{u, u} B S 
 /-- **A right exact functor compatible with ideal-power multiples carries coherent adic systems
 to coherent adic systems**, provided it preserves coherence termwise. -/
 theorem isCoherentAdicSystem_map (hw : IdealPowerMultipleCompatible B S hS L 𝓘 𝓘')
-    {E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.1 X.2}
-    (hE : IsCoherentAdicSystem B S hS X.1 X.2 𝓘 E)
-    (hcoh : ∀ n : ℕ, IsCoherent B S hS X'.1 X'.2 (L.obj (E.obj (op n)))) :
-    IsCoherentAdicSystem B S hS X'.1 X'.2 𝓘' (E ⋙ L) := by
+    {E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.obj X.property}
+    (hE : IsCoherentAdicSystem B S hS X.obj X.property 𝓘 E)
+    (hcoh : ∀ n : ℕ, IsCoherent B S hS X'.obj X'.property (L.obj (E.obj (op n)))) :
+    IsCoherentAdicSystem B S hS X'.obj X'.property 𝓘' (E ⋙ L) := by
   refine ⟨hcoh, fun n => ?_, fun n => ?_⟩
-  · show idealPowerMultiple B S hS X'.1 X'.2 𝓘' (n + 1) (L.obj (E.obj (op n))) = ⊥
-    refine (submodule_ι_eq_zero_iff B S hS X'.1 X'.2 _).mp ?_
+  · change idealPowerMultiple B S hS X'.obj X'.property 𝓘' (n + 1) (L.obj (E.obj (op n))) = ⊥
+    refine (submodule_ι_eq_zero_iff B S hS X'.obj X'.property _).mp ?_
     have h := (hw (n + 1) (E.obj (op n)) (𝟙 _)).mp
-      (by simp [(submodule_ι_eq_zero_iff B S hS X.1 X.2 _).mpr (hE.2.1 n)])
+      (by simp [(submodule_ι_eq_zero_iff B S hS X.obj X.property _).mpr (hE.2.1 n)])
     exact (Category.comp_id _).symm.trans h
   · obtain ⟨q, hq⟩ := exists_functor_idealPowerQuotient_iso B S hS L 𝓘 𝓘' (n + 1)
       (E.obj (op (n + 1))) (hw (n + 1) (E.obj (op (n + 1))))
     obtain ⟨ei, hei⟩ := hE.2.2 n
     refine ⟨q.symm ≪≫ L.mapIso ei, ?_⟩
-    show cokernel.π _ ≫ (q.inv ≫ L.map ei.hom) = _
+    change cokernel.π _ ≫ (q.inv ≫ L.map ei.hom) = _
     rw [← hq, Category.assoc, Iso.hom_inv_id_assoc, ← L.map_comp, hei]
     rfl
 
 variable (hw : IdealPowerMultipleCompatible B S hS L 𝓘 𝓘')
-  (hcoh : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
-    IsCoherent B S hS X'.1 X'.2 (L.obj M))
+  (hcoh : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
+    IsCoherent B S hS X'.obj X'.property (L.obj M))
 
 /-- The functor `Coh(X, 𝓘) ⥤ Coh(X', 𝓘')` induced by a right exact functor on modules which is
 compatible with the ideal-power multiples and preserves coherence.
@@ -262,20 +273,22 @@ compatible with the ideal-power multiples and preserves coherence.
 It is built as a lift of termwise application of `L`, so its action on objects and morphisms is
 the canonical one; see `AlgebraicGeometry.Space.coherentAdicMap_obj_obj`. -/
 def coherentAdicMap :
-    CoherentAdicSystems B S hS X.1 X.2 𝓘 ⥤ CoherentAdicSystems B S hS X'.1 X'.2 𝓘' :=
-  ObjectProperty.lift (IsCoherentAdicSystem B S hS X'.1 X'.2 𝓘')
-    (ObjectProperty.ι (IsCoherentAdicSystem B S hS X.1 X.2 𝓘) ⋙
+    CoherentAdicSystems B S hS X.obj X.property 𝓘 ⥤
+      CoherentAdicSystems B S hS X'.obj X'.property 𝓘' :=
+  ObjectProperty.lift (IsCoherentAdicSystem B S hS X'.obj X'.property 𝓘')
+    (ObjectProperty.ι (IsCoherentAdicSystem B S hS X.obj X.property 𝓘) ⋙
       (Functor.whiskeringRight _ _ _).obj L)
     fun E => isCoherentAdicSystem_map B S hS L 𝓘 𝓘' hw E.property
       fun n => hcoh _ (E.property.1 n)
 
 /-- The induced functor sends the system `(E_n)` to the system `(L E_n)`. -/
-theorem coherentAdicMap_obj_obj (E : CoherentAdicSystems B S hS X.1 X.2 𝓘) (n : ℕᵒᵖ) :
+theorem coherentAdicMap_obj_obj (E : CoherentAdicSystems B S hS X.obj X.property 𝓘) (n : ℕᵒᵖ) :
     ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).obj E).obj.obj n = L.obj (E.obj.obj n) :=
   rfl
 
 /-- The induced functor acts on morphisms termwise. -/
-theorem coherentAdicMap_map_hom_app {E E' : CoherentAdicSystems B S hS X.1 X.2 𝓘} (α : E ⟶ E')
+theorem coherentAdicMap_map_hom_app {E E' : CoherentAdicSystems B S hS X.obj X.property 𝓘}
+    (α : E ⟶ E')
     (n : ℕᵒᵖ) :
     ((coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh).map α).hom.app n = L.map (α.hom.app n) :=
   rfl
@@ -287,19 +300,20 @@ category being levelwise; the inclusion of `Coh(X, 𝓘)` preserves finite colim
 there being levelwise; so the composite of the induced functor with the inclusion of
 `Coh(X', 𝓘')` preserves finite colimits, and that inclusion reflects them. -/
 theorem coherentAdicMap_rightExact [PreservesFiniteColimits L] :
-    rightExactFunctor _ _ (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh) := by
-  rw [rightExactFunctor_iff]
+    ObjectProperty.preservesFiniteColimits (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh) := by
+  rw [ObjectProperty.preservesFiniteColimits_iff]
   have hP : PreservesFiniteColimits
-      (ObjectProperty.ι (IsCoherentAdicSystem B S hS X.1 X.2 𝓘)) :=
-    coherentAdicInclusion_preservesFiniteColimits B S hS X.1 X.2 𝓘
+      (ObjectProperty.ι (IsCoherentAdicSystem B S hS X.obj X.property 𝓘)) :=
+    coherentAdicInclusion_preservesFiniteColimits B S hS X.obj X.property 𝓘
   have hW := whiskeringRight_preservesFiniteColimits B S hS L (X' := X')
   have hcomp : PreservesFiniteColimits (coherentAdicMap B S hS L 𝓘 𝓘' hw hcoh ⋙
-      ObjectProperty.ι (IsCoherentAdicSystem B S hS X'.1 X'.2 𝓘')) := by
-    show PreservesFiniteColimits (ObjectProperty.ι (IsCoherentAdicSystem B S hS X.1 X.2 𝓘) ⋙
+      ObjectProperty.ι (IsCoherentAdicSystem B S hS X'.obj X'.property 𝓘')) := by
+    change PreservesFiniteColimits (ObjectProperty.ι
+        (IsCoherentAdicSystem B S hS X.obj X.property 𝓘) ⋙
       (Functor.whiskeringRight _ _ _).obj L)
     infer_instance
   exact preservesFiniteColimits_of_reflects_of_preserves _
-    (ObjectProperty.ι (IsCoherentAdicSystem B S hS X'.1 X'.2 𝓘'))
+    (ObjectProperty.ι (IsCoherentAdicSystem B S hS X'.obj X'.property 𝓘'))
 
 end Transport
 
@@ -329,21 +343,25 @@ theorem preservesZeroMorphisms_modulePullback :
     ⟨_, ⟨modulePullbackAdjunction B S hS f⟩⟩
   inferInstance
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+
 variable (𝓘 : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
   (𝓘' : (SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O))).Submodule)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X'.obj X'.property).O))).Submodule)
   (hw : IdealPowerMultipleCompatible B S hS (modulePullback B S hS f) 𝓘 𝓘')
-  (hcoh : ∀ M : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 M →
-    IsCoherent B S hS X'.1 X'.2 ((modulePullback B S hS f).obj M))
+  (hcoh : ∀ M : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property M →
+    IsCoherent B S hS X'.obj X'.property ((modulePullback B S hS f).obj M))
 
 include hw hcoh in
 /-- **Termwise pullback of a coherent adic system along `𝓘` is a coherent adic system along
 `𝓘' = f⁻¹𝓘 · 𝒪_{X'}`.** -/
 theorem isCoherentAdicSystem_modulePullback
-    {E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.1 X.2}
-    (hE : IsCoherentAdicSystem B S hS X.1 X.2 𝓘 E) :
-    IsCoherentAdicSystem B S hS X'.1 X'.2 𝓘' (E ⋙ modulePullback B S hS f) :=
+    {E : ℕᵒᵖ ⥤ Modules.{u, u} B S hS X.obj X.property}
+    (hE : IsCoherentAdicSystem B S hS X.obj X.property 𝓘 E) :
+    IsCoherentAdicSystem B S hS X'.obj X'.property 𝓘' (E ⋙ modulePullback B S hS f) :=
   have := preservesZeroMorphisms_modulePullback B S hS f
   have := preservesFiniteColimits_modulePullback B S hS f
   isCoherentAdicSystem_map B S hS (modulePullback B S hS f) 𝓘 𝓘' hw hE
@@ -356,20 +374,21 @@ systems along `𝓘` to those along `𝓘' = f⁻¹𝓘 · 𝒪_{X'}`.
 It is built as a lift of termwise pullback, so its action on objects and morphisms is the
 canonical one; see `AlgebraicGeometry.Space.coherentAdicPullback_obj_obj`. -/
 def coherentAdicPullback :
-    CoherentAdicSystems B S hS X.1 X.2 𝓘 ⥤ CoherentAdicSystems B S hS X'.1 X'.2 𝓘' :=
+    CoherentAdicSystems B S hS X.obj X.property 𝓘 ⥤
+      CoherentAdicSystems B S hS X'.obj X'.property 𝓘' :=
   have := preservesZeroMorphisms_modulePullback B S hS f
   have := preservesFiniteColimits_modulePullback B S hS f
   coherentAdicMap B S hS (modulePullback B S hS f) 𝓘 𝓘' hw hcoh
 
 /-- **The pullback functor sends the system `(E_n)` to the system `(f^* E_n)`.** -/
-theorem coherentAdicPullback_obj_obj (E : CoherentAdicSystems B S hS X.1 X.2 𝓘) (n : ℕᵒᵖ) :
+theorem coherentAdicPullback_obj_obj (E : CoherentAdicSystems B S hS X.obj X.property 𝓘) (n : ℕᵒᵖ) :
     ((coherentAdicPullback B S hS f 𝓘 𝓘' hw hcoh).obj E).obj.obj n =
       (modulePullback B S hS f).obj (E.obj.obj n) :=
   rfl
 
 /-- The pullback functor on coherent adic systems acts on morphisms by termwise pullback. -/
 theorem coherentAdicPullback_map_hom_app
-    {E E' : CoherentAdicSystems B S hS X.1 X.2 𝓘} (α : E ⟶ E') (n : ℕᵒᵖ) :
+    {E E' : CoherentAdicSystems B S hS X.obj X.property 𝓘} (α : E ⟶ E') (n : ℕᵒᵖ) :
     ((coherentAdicPullback B S hS f 𝓘 𝓘' hw hcoh).map α).hom.app n =
       (modulePullback B S hS f).map (α.hom.app n) :=
   rfl
@@ -381,7 +400,7 @@ of `Coh(X, 𝓘)` preserves finite colimits, cokernels there being levelwise; so
 `f^*` with the inclusion of `Coh(X', 𝓘')` preserves finite colimits, and that inclusion reflects
 them. -/
 theorem coherentAdicPullback_rightExact :
-    rightExactFunctor _ _ (coherentAdicPullback B S hS f 𝓘 𝓘' hw hcoh) :=
+    ObjectProperty.preservesFiniteColimits (coherentAdicPullback B S hS f 𝓘 𝓘' hw hcoh) :=
   have := preservesZeroMorphisms_modulePullback B S hS f
   have := preservesFiniteColimits_modulePullback B S hS f
   coherentAdicMap_rightExact B S hS (modulePullback B S hS f) 𝓘 𝓘' hw hcoh
@@ -390,7 +409,8 @@ theorem coherentAdicPullback_rightExact :
 form of `AlgebraicGeometry.Space.coherentAdicPullback_rightExact`. -/
 theorem preservesFiniteColimits_coherentAdicPullback :
     PreservesFiniteColimits (coherentAdicPullback B S hS f 𝓘 𝓘' hw hcoh) :=
-  (rightExactFunctor_iff _).mp (coherentAdicPullback_rightExact B S hS f 𝓘 𝓘' hw hcoh)
+  (ObjectProperty.preservesFiniteColimits_iff _).mp
+    (coherentAdicPullback_rightExact B S hS f 𝓘 𝓘' hw hcoh)
 
 end Pullback
 

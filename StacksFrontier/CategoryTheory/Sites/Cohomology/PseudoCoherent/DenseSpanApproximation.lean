@@ -131,12 +131,13 @@ degree, an arrow into its object of the family from another one, and a section o
 perfect complex over the slice object that arrow defines. -/
 def Idx : Type t :=
   Σ (m : ℤ) (i j : ι) (a : {a : c j ⟶ c i // A.S m i a}) (d : ℤ) (l : ι) (h : c l ⟶ c j),
-    A.Sec m i j a.1 a.2 d l h
+    A.Sec m i j a.val a.property d l h
 
 /-- The generator attached to an index: the image of the section under the approximation. -/
 def gen : A.Idx → GenType c K
   | ⟨m, i, j, a, d, l, h, p⟩ =>
-    ⟨d, l, ((A.α m i j a.1 a.2).f d).val.app (op (Over.mk (h ≫ A.g m i j a.1 a.2))) p⟩
+    ⟨d, l, ((A.α m i j a.val a.property).f d).val.app
+        (op (Over.mk (h ≫ A.g m i j a.val a.property))) p⟩
 
 /-- **The generators of a dense choice of approximations.** -/
 def gens : Gens c K := Set.range A.gen
@@ -152,7 +153,7 @@ theorem mk_gens_le {ν : Cardinal.{t}} (hν : ℵ₀ ≤ ν) (hι : #ι ≤ ν)
     (fun j => mk_sigma_le_of_le hν ((Cardinal.mk_subtype_le _).trans (hHom j i))
       (fun a => mk_sigma_int_le hν (fun d => mk_sigma_le_of_le hν hι
         (fun l => mk_sigma_le_of_le hν (hHom l j) (fun h =>
-          mk_sections_le_of_isStrictlyPerfect (A.hP m i j a.1 a.2) d _ hν (hO l))))))))
+          mk_sections_le_of_isStrictlyPerfect (A.hP m i j a.val a.property) d _ hν (hO l))))))))
 
 variable [hc : (inducedFunctor c).IsCoverDense X.J]
 
@@ -172,7 +173,7 @@ theorem hasLocalHomology (G : Gens c K) (hG : A.gens ⊆ G) : X.HasLocalHomology
     A.hα j i j' a ha n (by omega)
   have hz₁ : ((X.restrictComplex K (A.V j i j' a ha)).d n k).val.app
       (op (Over.mk (A.g j i j' a ha))) ((K.X n).val.map a.op z) = 0 := by
-    show (K.d n k).val.app (op (c j')) ((K.X n).val.map a.op z) = 0
+    change (K.d n k).val.app (op (c j')) ((K.X n).val.map a.op z) = 0
     rw [PresheafOfModules.naturality_apply, hz, map_zero]
     rfl
   obtain ⟨S₁, hS₁, h₁⟩ := SheafOfModules.exists_mem_sieve_of_epi_homologyMap
@@ -187,7 +188,7 @@ theorem hasLocalHomology (G : Gens c K) (hG : A.gens ⊆ G) : X.HasLocalHomology
       (Functor.IsCoverDense.is_cover (G := inducedFunctor c) W)
     obtain ⟨⟨l, lift, map, fac⟩⟩ := he₂
     rw [← fac]
-    show (K.X n).val.map (lift ≫ map).op q ∈ (span G n).obj (op W₂)
+    change (K.X n).val.map (lift ≫ map).op q ∈ (span G n).obj (op W₂)
     rw [op_comp, PresheafOfModules.map_comp_apply]
     refine map_mem_span G lift.op (Submodule.subset_span ⟨l, _, 𝟙 _, hG ⟨⟨j, i, j', ⟨a, ha⟩, n, l,
       map ≫ b, ((A.P j i j' a ha).X n).val.map
@@ -201,7 +202,7 @@ theorem hasLocalHomology (G : Gens c K) (hG : A.gens ⊆ G) : X.HasLocalHomology
       rw [hq]
       exact PresheafOfModules.naturality_apply ((A.α j i j' a ha).f n).val _ p
     exact (SheafOfModules.map_id_apply (K.X n) (c l) _).trans key
-  · show ((X.restrictComplex K (A.V j i j' a ha)).d n k).val.app _
+  · change ((X.restrictComplex K (A.V j i j' a ha)).d n k).val.app _
       (((A.α j i j' a ha).f n).val.app _ p) = 0
     rw [← SheafOfModules.comp_val_app_apply, (A.α j i j' a ha).comm,
       SheafOfModules.comp_val_app_apply, hdp, map_zero]

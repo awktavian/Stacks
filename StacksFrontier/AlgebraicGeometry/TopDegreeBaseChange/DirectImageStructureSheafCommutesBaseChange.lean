@@ -81,7 +81,7 @@ theorem isIso_baseChangeNatTrans_structureSheaf_of_flat {X Y S X' Y' S' : Scheme
     IsIso ((AffinePushforward.baseChangeNatTrans hw.w).app (Scheme.unitModule X)) := by
   let I := {d : Y.Opens × S.Opens × S'.Opens // IsAffineOpen d.1 ∧ IsAffineOpen d.2.1 ∧
     IsAffineOpen d.2.2 ∧ d.1 ≤ q ⁻¹ᵁ d.2.1 ∧ d.2.2 ≤ h ⁻¹ᵁ d.2.1}
-  let U : I → Y'.Opens := fun i => g ⁻¹ᵁ i.1.1 ⊓ q' ⁻¹ᵁ i.1.2.2
+  let U : I → Y'.Opens := fun i => g ⁻¹ᵁ i.val.1 ⊓ q' ⁻¹ᵁ i.val.2.2
   have hU : IsOpenCover U := by
     refine eq_top_iff.mpr fun y _ => ?_
     obtain ⟨W, hW, hmW, -⟩ := Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens

@@ -95,10 +95,8 @@ namespace Stacks.AlgebraicGeometry.RelativeTwistRigidity
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (U V : S.Opens) (h : U ≤ V)
   (hU : IsAffineOpen U) (hV : IsAffineOpen V)

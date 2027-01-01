@@ -78,14 +78,14 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
 affine open `V` of the ambient open subscheme has `K(V) ^ (n + 1)` as its kernel, for `K` the
 defining ideal sheaf of the closed-immersion factorization of `i`. -/
 theorem ker_app_nthOrderι (n : ℕ) (V : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((nthOrderι i n).app V.1).hom = i.liftCoborder.ker.ideal V ^ (n + 1) :=
+    RingHom.ker ((nthOrderι i n).app V.val).hom = i.liftCoborder.ker.ideal V ^ (n + 1) :=
   ((i.liftCoborder.ker ^ (n + 1)).ker_subschemeι_app V).trans
     (congrFun (Scheme.IdealSheafData.ideal_pow (I := i.liftCoborder.ker) (n + 1)) V)
 
 /-- The chart of the first-order infinitesimal neighbourhood over an affine open `V` has
 `K(V) ^ 2` as its kernel. -/
 theorem ker_app_firstOrderι (V : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((nthOrderι i 1).app V.1).hom = i.liftCoborder.ker.ideal V ^ 2 :=
+    RingHom.ker ((nthOrderι i 1).app V.val).hom = i.liftCoborder.ker.ideal V ^ 2 :=
   ker_app_nthOrderι i 1 V
 
 /-! ### The defining ideal sheaf of the inclusion -/
@@ -95,18 +95,18 @@ affine open `V` of the ambient open subscheme, the ideal that `AlgebraicGeometry
 assigns to the inclusion `Z ⟶ Zₙ` is the image of `K(V)` under the chart map, for `K` the defining
 ideal sheaf of the closed-immersion factorization of `i`. -/
 theorem ker_ideal_nthOrderInclusion (n : ℕ) (V : i.coborderRange.toScheme.affineOpens) :
-    (nthOrderInclusion i n).ker.ideal ⟨nthOrderι i n ⁻¹ᵁ V.1, V.2.preimage _⟩ =
-      Ideal.map ((nthOrderι i n).app V.1).hom (i.liftCoborder.ker.ideal V) := by
+    (nthOrderInclusion i n).ker.ideal ⟨nthOrderι i n ⁻¹ᵁ V.val, V.property.preimage _⟩ =
+      Ideal.map ((nthOrderι i n).app V.val).hom (i.liftCoborder.ker.ideal V) := by
   rw [Stacks.ClosedImmersion.ker_ideal_preimage _ (nthOrderι i n) V _
     ((i.liftCoborder.ker ^ (n + 1)).subschemeι_app_surjective V), nthOrderInclusion_nthOrderι]
 
 /-- The section map of the inclusion `Z ⟶ Zₙ` over the chart `nthOrderι i n ⁻¹ᵁ V` has the
 image of `K(V)` under the chart map as its kernel. -/
 theorem ker_app_nthOrderInclusion (n : ℕ) (V : i.coborderRange.toScheme.affineOpens) :
-    RingHom.ker ((nthOrderInclusion i n).app (nthOrderι i n ⁻¹ᵁ V.1)).hom =
-      Ideal.map ((nthOrderι i n).app V.1).hom (i.liftCoborder.ker.ideal V) :=
+    RingHom.ker ((nthOrderInclusion i n).app (nthOrderι i n ⁻¹ᵁ V.val)).hom =
+      Ideal.map ((nthOrderι i n).app V.val).hom (i.liftCoborder.ker.ideal V) :=
   (Scheme.Hom.ker_apply (nthOrderInclusion i n)
-    ⟨nthOrderι i n ⁻¹ᵁ V.1, V.2.preimage _⟩).symm.trans (ker_ideal_nthOrderInclusion i n V)
+    ⟨nthOrderι i n ⁻¹ᵁ V.val, V.property.preimage _⟩).symm.trans (ker_ideal_nthOrderInclusion i n V)
 
 /-! ### The ringed-space ideal sheaf of the inclusion -/
 
@@ -116,18 +116,18 @@ of `K(V)` under the chart map. -/
 theorem range_idealSheafι_val_app_nthOrderInclusion (n : ℕ)
     (V : i.coborderRange.toScheme.affineOpens) :
     LinearMap.range ((Stacks.ClosedImmersion.idealSheafι
-          (nthOrderInclusion i n).toLRSHom.toShHom).val.app (op (nthOrderι i n ⁻¹ᵁ V.1))).hom =
-      Ideal.map ((nthOrderι i n).app V.1).hom (i.liftCoborder.ker.ideal V) :=
+          (nthOrderInclusion i n).toLRSHom.toShHom).val.app (op (nthOrderι i n ⁻¹ᵁ V.val))).hom =
+      Ideal.map ((nthOrderι i n).app V.val).hom (i.liftCoborder.ker.ideal V) :=
   (Stacks.ClosedImmersion.range_idealSheafι_val_app_eq_ker_ideal (nthOrderInclusion i n)
-    ⟨nthOrderι i n ⁻¹ᵁ V.1, V.2.preimage _⟩).trans (ker_ideal_nthOrderInclusion i n V)
+    ⟨nthOrderι i n ⁻¹ᵁ V.val, V.property.preimage _⟩).trans (ker_ideal_nthOrderInclusion i n V)
 
 /-- Over an affine open `V` of the ambient open subscheme, the sections of
 `Stacks.ClosedImmersion.idealSheaf (nthOrderInclusion i 1)` land in `Γ(Z₁, Z₁ ∩ V)` as the image
 of `K(V)` under the chart map, the quotient by `K(V) ^ 2`; so they are `K(V)/K(V)²`. -/
 theorem range_idealSheafι_val_app_firstOrder (V : i.coborderRange.toScheme.affineOpens) :
     LinearMap.range ((Stacks.ClosedImmersion.idealSheafι
-          (nthOrderInclusion i 1).toLRSHom.toShHom).val.app (op (nthOrderι i 1 ⁻¹ᵁ V.1))).hom =
-      Ideal.map ((nthOrderι i 1).app V.1).hom (i.liftCoborder.ker.ideal V) :=
+          (nthOrderInclusion i 1).toLRSHom.toShHom).val.app (op (nthOrderι i 1 ⁻¹ᵁ V.val))).hom =
+      Ideal.map ((nthOrderι i 1).app V.val).hom (i.liftCoborder.ker.ideal V) :=
   range_idealSheafι_val_app_nthOrderInclusion i 1 V
 
 /-! ### The ringed-space conormal comparison -/

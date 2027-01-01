@@ -123,8 +123,8 @@ theorem notMem_supportSet_zeroScheme_of_mem_nonvanishingOpen {X : Scheme.{u}} (L
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
   obtain ⟨g, hxg, -, ⟨e⟩⟩ := exists_basicOpen_linearEquiv L U x hxU
   rw [Scheme.IdealSheafData.mem_supportSet_iff_of_mem
-      (U := ⟨X.basicOpen g, U.2.basicOpen g⟩) hxg,
-    zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.2.basicOpen g⟩ e _ rfl,
+      (U := ⟨X.basicOpen g, U.property.basicOpen g⟩) hxg,
+    zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.property.basicOpen g⟩ e _ rfl,
     Scheme.zeroLocus_span, Scheme.zeroLocus_singleton, Set.mem_compl_iff, not_not]
   set a : Γ(X, X.basicOpen g) := e (L.presheaf.map (homOfLE le_top).op s) with ha
   refine (X.mem_basicOpen a x hxg).mpr ?_

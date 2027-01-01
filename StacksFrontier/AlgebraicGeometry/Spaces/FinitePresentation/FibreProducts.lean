@@ -69,30 +69,30 @@ private noncomputable def sectionFiberPullbackEquiv
       invFun := fun x => ?_
       left_inv := ?_
       right_inv := ?_ }
-  · let z := t.hom (e.hom p.1)
-    refine ⟨z.1.2, ?_⟩
-    have hz : z.1.1 = (pullback.fst b a).app d p.1 := by
+  · let z := t.hom (e.hom p.val)
+    refine ⟨z.val.2, ?_⟩
+    have hz : z.val.1 = (pullback.fst b a).app d p.val := by
       change ((Types.pullbackIsoPullback (b.app d) (a.app d)).hom
-        ((pullbackObjIso b a d).hom p.1)).1.1 = _
+        ((pullbackObjIso b a d).hom p.val)).val.1 = _
       calc
-        _ = pullback.fst (b.app d) (a.app d) ((pullbackObjIso b a d).hom p.1) :=
+        _ = pullback.fst (b.app d) (a.app d) ((pullbackObjIso b a d).hom p.val) :=
           Types.pullbackIsoPullback_hom_fst _ _ _
-        _ = (pullback.fst b a).app d p.1 := by
+        _ = (pullback.fst b a).app d p.val := by
           simpa only [ConcreteCategory.comp_apply] using
-            congrArg (fun k => k p.1) (pullbackObjIso_hom_comp_fst b a d)
+            congrArg (fun k => k p.val) (pullbackObjIso_hom_comp_fst b a d)
     calc
-      a.app d z.1.2 = b.app d z.1.1 := z.2.symm
-      _ = b.app d (H.map Y.unop.hom.op y) := by rw [hz, p.2]
+      a.app d z.val.2 = b.app d z.val.1 := z.property.symm
+      _ = b.app d (H.map Y.unop.hom.op y) := by rw [hz, p.property]
       _ = G.map Y.unop.hom.op (b.app (Opposite.op X) y) := by
         simpa only [ConcreteCategory.comp_apply] using
           congrArg (fun k => k y) (b.naturality Y.unop.hom.op)
   · let z : Types.PullbackObj (b.app d) (a.app d) :=
-      ⟨⟨H.map Y.unop.hom.op y, x.1⟩, by
+      ⟨⟨H.map Y.unop.hom.op y, x.val⟩, by
         calc
           b.app d (H.map Y.unop.hom.op y) = G.map Y.unop.hom.op (b.app (Opposite.op X) y) := by
             simpa only [ConcreteCategory.comp_apply] using
               congrArg (fun k => k y) (b.naturality Y.unop.hom.op)
-          _ = a.app d x.1 := x.2.symm⟩
+          _ = a.app d x.val := x.property.symm⟩
     refine ⟨e.inv (t.inv z), ?_⟩
     change (pullback.fst b a).app d
       ((pullbackObjIso b a d).inv ((Types.pullbackIsoPullback (b.app d) (a.app d)).inv z)) = _
@@ -102,9 +102,9 @@ private noncomputable def sectionFiberPullbackEquiv
         simpa only [ConcreteCategory.comp_apply] using
           congrArg (fun k => k ((Types.pullbackIsoPullback (b.app d) (a.app d)).inv z))
             (pullbackObjIso_inv_comp_fst b a d)
-      _ = z.1.1 := by
+      _ = z.val.1 := by
         have hf := congrArg (fun k => k z) (Types.pullbackIsoPullback_inv_fst (b.app d) (a.app d))
-        change _ = z.1.1 at hf
+        change _ = z.val.1 at hf
         simpa only [ConcreteCategory.comp_apply] using hf
   · intro p
     apply Subtype.ext
@@ -114,10 +114,10 @@ private noncomputable def sectionFiberPullbackEquiv
     simp only [Iso.toEquiv_apply, Iso.inv_hom_id_apply]
     apply Prod.ext
     · calc
-        H.map Y.unop.hom.op y = (pullback.fst b a).app d p.1 := p.2.symm
-        _ = pullback.fst (b.app d) (a.app d) ((pullbackObjIso b a d).hom p.1) := by
+        H.map Y.unop.hom.op y = (pullback.fst b a).app d p.val := p.property.symm
+        _ = pullback.fst (b.app d) (a.app d) ((pullbackObjIso b a d).hom p.val) := by
           simpa only [ConcreteCategory.comp_apply] using
-            (congrArg (fun k => k p.1) (pullbackObjIso_hom_comp_fst b a d)).symm
+            (congrArg (fun k => k p.val) (pullbackObjIso_hom_comp_fst b a d)).symm
     · simp [e, t]
   · intro x
     apply Subtype.ext
@@ -130,19 +130,19 @@ private theorem sectionFiberPullbackEquiv_val
     (X : BigFppfOver B S hS)
     (y : H.obj (Opposite.op X)) (Y : (Over X)ᵒᵖ)
     (p : (sectionFiber B S hS (pullback.fst b a) X y).obj Y) :
-    (sectionFiberPullbackEquiv B S hS a b X y Y p).1 =
-      (pullback.snd b a).app (Opposite.op Y.unop.left) p.1 := by
-  show ((Types.pullbackIsoPullback
+    (sectionFiberPullbackEquiv B S hS a b X y Y p).val =
+      (pullback.snd b a).app (Opposite.op Y.unop.left) p.val := by
+  change ((Types.pullbackIsoPullback
     (b.app (Opposite.op Y.unop.left)) (a.app (Opposite.op Y.unop.left))).hom
-      ((pullbackObjIso b a (Opposite.op Y.unop.left)).hom p.1)).1.2 = _
+      ((pullbackObjIso b a (Opposite.op Y.unop.left)).hom p.val)).val.2 = _
   calc
     _ = pullback.snd (b.app (Opposite.op Y.unop.left))
         (a.app (Opposite.op Y.unop.left))
-        ((pullbackObjIso b a (Opposite.op Y.unop.left)).hom p.1) :=
+        ((pullbackObjIso b a (Opposite.op Y.unop.left)).hom p.val) :=
       Types.pullbackIsoPullback_hom_snd _ _ _
-    _ = (pullback.snd b a).app (Opposite.op Y.unop.left) p.1 := by
+    _ = (pullback.snd b a).app (Opposite.op Y.unop.left) p.val := by
       simpa only [ConcreteCategory.comp_apply] using
-        congrArg (fun k => k p.1) (pullbackObjIso_hom_comp_snd b a (Opposite.op Y.unop.left))
+        congrArg (fun k => k p.val) (pullbackObjIso_hom_comp_snd b a (Opposite.op Y.unop.left))
 
 /-- The section fibre of the first projection of a fibre product of presheaves is isomorphic
 to the section fibre of the base transformation at the image section. -/
@@ -158,8 +158,8 @@ private noncomputable def sectionFiberPullbackIso
   ext x
   apply Subtype.ext
   change (sectionFiberPullbackEquiv B S hS a b X y Z
-      ((sectionFiber B S hS (pullback.fst b a) X y).map f x)).1 =
-    F.map f.unop.left.op ((sectionFiberPullbackEquiv B S hS a b X y Y x).1)
+      ((sectionFiber B S hS (pullback.fst b a) X y).map f x)).val =
+    F.map f.unop.left.op ((sectionFiberPullbackEquiv B S hS a b X y Y x).val)
   rw [sectionFiberPullbackEquiv_val, sectionFiberPullbackEquiv_val]
   simp [sectionFiber]
 
@@ -290,8 +290,8 @@ private def sectionFiberPrecomp
     (y : E.obj (Opposite.op X)) :
     sectionFiber B S hS (f ≫ g) X y ⟶
       sectionFiber B S hS g X y where
-  app Y := TypeCat.ofHom fun x => ⟨f.app (Opposite.op Y.unop.left) x.1, by
-    simpa [Functor.comp_apply] using x.2⟩
+  app Y := TypeCat.ofHom fun x => ⟨f.app (Opposite.op Y.unop.left) x.val, by
+    simpa [Functor.comp_apply] using x.property⟩
   naturality := by
     intro Y Z φ
     ext x
@@ -306,16 +306,16 @@ private noncomputable def sectionFiberPullbackRight
     (X : BigFppfOver B S hS) (y : E.obj (Opposite.op X)) :
     sectionFiber B S hS (pullback.fst a b ≫ a ≫ c) X y ⟶
       sectionFiber B S hS (b ≫ c) X y where
-  app Y := TypeCat.ofHom fun x => ⟨(pullback.snd a b).app (Opposite.op Y.unop.left) x.1, by
+  app Y := TypeCat.ofHom fun x => ⟨(pullback.snd a b).app (Opposite.op Y.unop.left) x.val, by
     let T := Opposite.op Y.unop.left
-    change c.app T (b.app T ((pullback.snd a b).app T x.1)) = _
-    have hbase : a.app T ((pullback.fst a b).app T x.1) =
-        b.app T ((pullback.snd a b).app T x.1) := by
+    change c.app T (b.app T ((pullback.snd a b).app T x.val)) = _
+    have hbase : a.app T ((pullback.fst a b).app T x.val) =
+        b.app T ((pullback.snd a b).app T x.val) := by
       simpa [Functor.comp_apply] using
-        congrArg (fun q => q.app T x.1) (pullback.condition (f := a) (g := b))
-    have hfst : c.app T (a.app T ((pullback.fst a b).app T x.1)) =
+        congrArg (fun q => q.app T x.val) (pullback.condition (f := a) (g := b))
+    have hfst : c.app T (a.app T ((pullback.fst a b).app T x.val)) =
         E.map Y.unop.hom.op y := by
-      simpa [Functor.comp_apply] using x.2
+      simpa [Functor.comp_apply] using x.property
     exact (congrArg (c.app T) hbase.symm).trans hfst⟩
   naturality := by
     intro Y Z φ
@@ -341,22 +341,22 @@ private theorem sectionFiberPullbackSquare
   rw [Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext x
-    exact Subtype.ext (congrArg (fun q => q.app T x.1) (pullback.condition (f := a) (g := b)))
+    exact Subtype.ext (congrArg (fun q => q.app T x.val) (pullback.condition (f := a) (g := b)))
   · intro x z h
     apply Subtype.ext
     apply Types.ext_of_isPullback hbase
     · simpa [sectionFiberPrecomp] using congrArg Subtype.val h.1
     · simpa [sectionFiberPullbackRight] using congrArg Subtype.val h.2
   · intro x z h
-    have heq : a.app T x.1 = b.app T z.1 := by
+    have heq : a.app T x.val = b.app T z.val := by
       simpa [sectionFiberPrecomp] using congrArg Subtype.val h
-    obtain ⟨p, hpF, hpH⟩ := Types.exists_of_isPullback hbase x.1 z.1 heq
-    have hpF' : (pullback.fst a b).app T p = x.1 := by simpa using hpF
-    have hpH' : (pullback.snd a b).app T p = z.1 := by simpa using hpH
+    obtain ⟨p, hpF, hpH⟩ := Types.exists_of_isPullback hbase x.val z.val heq
+    have hpF' : (pullback.fst a b).app T p = x.val := by simpa using hpF
+    have hpH' : (pullback.snd a b).app T p = z.val := by simpa using hpH
     refine ⟨⟨p, ?_⟩, Subtype.ext hpF', Subtype.ext hpH'⟩
-    show c.app T (a.app T ((pullback.fst a b).app T p)) = E.map Y.unop.hom.op y
+    change c.app T (a.app T ((pullback.fst a b).app T p)) = E.map Y.unop.hom.op y
     rw [hpF']
-    exact x.2
+    exact x.property
 
 /-- Relative limit preservation is stable under a fibre product of presheaves
 over a common intermediate presheaf. -/

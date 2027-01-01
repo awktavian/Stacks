@@ -47,10 +47,10 @@ weakly associated point of `g_*H` is the image of a weakly associated point of `
 def SchemeTargetAffinePushforwardWeaklyAssociatedImage : Prop :=
   ∀ (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS} (g : X ⟶ schemeSpace V),
     IsAffine ((BigFppfOver.toScheme B S hS).obj V) → IsAffineHom B S hS g.hom →
-      ∀ H : Modules.{u, u} B S hS X.1 X.2, H.IsQuasicoherentOnSite →
+      ∀ H : Modules.{u, u} B S hS X.obj X.property, H.IsQuasicoherentOnSite →
         weaklyAssociatedPoints B S hS (schemeSpace V)
             ((modulePushforward B S hS g).obj H) ⊆
-          pointsMap B S hS X.1 g.hom '' weaklyAssociatedPoints B S hS X H
+          pointsMap B S hS X.obj g.hom '' weaklyAssociatedPoints B S hS X H
 
 /-- Let `f : X ⟶ Y` be an affine morphism of algebraic spaces over `S` and let `F` be a
 quasi-coherent `𝒪_X`-module. Granted the hypothesis `h`, the same inclusion for a target
@@ -63,7 +63,7 @@ theorem affinePushforwardWeaklyAssociatedImage
     (h : SchemeTargetAffinePushforwardWeaklyAssociatedImage B S hS) :
     AffinePushforwardWeaklyAssociatedImage B S hS := by
   intro X Y f hf F hF y hy
-  obtain ⟨V, b, hV, hb, v, hv⟩ := exists_affine_etale_chart_at_point B S hS Y.1 Y.2 y
+  obtain ⟨V, b, hV, hb, v, hv⟩ := exists_affine_etale_chart_at_point B S hS Y.obj Y.property y
   let c : schemeSpace V ⟶ Y := ObjectProperty.homMk b
   have hc : IsEtale B S hS c.hom := (isEtale_iff_presheaf_of_yoneda B S hS b).2 hb
   have hwV : IsWeaklyAssociatedPoint B S hS (schemeSpace V)
@@ -82,7 +82,7 @@ theorem affinePushforwardWeaklyAssociatedImage
       ((modulePushforwardEtaleBaseChangeIso B S hS i f' f c sq hc).app F) v).2 hwV
   obtain ⟨x, hx, hxv⟩ := h V f' hV hf' _
     (isQuasicoherentOnSite_etaleModulePullback B S hS i hiEt F hF) hwX'
-  refine ⟨pointsMap B S hS X'.1 i.hom x,
+  refine ⟨pointsMap B S hS X'.obj i.hom x,
     (isWeaklyAssociatedPoint_etaleModulePullback_iff B S hS i hiEt F x).1 hx, ?_⟩
   rwa [← pointsMap_comp_apply,
     show i.hom ≫ f.hom = f'.hom ≫ c.hom from congrArg (fun k => k.hom) sq.w,

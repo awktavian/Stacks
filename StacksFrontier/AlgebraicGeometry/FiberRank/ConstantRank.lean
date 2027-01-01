@@ -77,12 +77,12 @@ public theorem isFiniteLocallyFreeOfRank_restrict_of_fiberRank_eq {X : Scheme.{u
     have : Finite (q.generators i).I := (hfin.isFiniteType i).finite
     have hcard : Nat.card (q.generators i).I = r :=
       (Stacks.FiniteLocallyFree.ModuleTFAE.fiberRank_eq_card_of_trivialization
-          F q hq i _ hzi).symm.trans (hr _ z.2)
+          F q hq i _ hzi).symm.trans (hr _ z.property)
     obtain ⟨e⟩ := nonempty_restrict_iso_free_of_isLocallyFreeData F q hq i
     have hrange : Set.range ((U.ι ⁻¹ᵁ q.X i).ι ≫ U.ι).base ⊆
         Set.range (Scheme.Opens.ι (q.X i)).base := by
       rintro _ ⟨y, rfl⟩
-      exact ⟨⟨y.1.1, y.2⟩, rfl⟩
+      exact ⟨⟨y.val.val, y.property⟩, rfl⟩
     obtain ⟨e'⟩ := Stacks.Modules.nonempty_restrictIsoFree_of_range_subset
       (Scheme.Opens.ι (q.X i)) ((U.ι ⁻¹ᵁ q.X i).ι ≫ U.ι) F (q.generators i).I hrange e
     exact ⟨U.ι ⁻¹ᵁ q.X i, hzi, (q.generators i).I, ⟨Finite.equivFinOfCardEq hcard⟩,

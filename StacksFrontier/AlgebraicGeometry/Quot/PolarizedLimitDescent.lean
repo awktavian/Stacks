@@ -170,15 +170,15 @@ lemma exists_stage_properFlatModel {I : Type u} [Category.{u} I] [IsCofiltered I
 
 /-- The pullback of an invertible sheaf of modules is invertible. -/
 private lemma isInvertible_pullback {Y Z : Scheme.{u}} (p : Y ⟶ Z) (M : Z.Modules)
-    (hM : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M) :
-    SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    (hM : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M) :
+    SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       ((Scheme.Modules.pullback p).obj M) :=
   have := hM
   Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback p.toLRSHom.toShHom M
 
 /-- Invertibility of a module on a scheme, in the spelling the ampleness API keys on. -/
 private lemma isInvertible_ringedSpace {Z : Scheme.{u}} {M : Z.Modules}
-    (h : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M) :
+    (h : SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M) :
     SheafOfModules.IsInvertible Z.toRingedSpace.presheaf
       (structureSheafRing
         Z.toRingedSpace).property M := h
@@ -189,10 +189,10 @@ module is the base change of such a datum over some stage. -/
 theorem exists_stage_polarizedModel {I : Type u} [Category.{u} I] [IsCofiltered I]
     (D : I ⥤ Scheme.{u}) [∀ i, IsAffine (D.obj i)] (c : Cone D) (hc : IsLimit c)
     {X : Scheme.{u}} (f : X ⟶ c.pt) [IsProper f] [Flat f] (hfp : FinitePresentation f)
-    (L : X.Modules) (hLinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
+    (L : X.Modules) (hLinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
     (hLamp : letI := hLinv; Stacks.RelativeAmple.IsRelativelyAmple f L) :
     ∃ (i : I) (Xᵢ : Scheme.{u}) (fᵢ : Xᵢ ⟶ D.obj i) (Lᵢ : Xᵢ.Modules)
-      (hinv : SheafOfModules.IsInvertible Xᵢ.presheaf Xᵢ.ringCatSheaf.2 Lᵢ) (g : X ⟶ Xᵢ),
+      (hinv : SheafOfModules.IsInvertible Xᵢ.presheaf Xᵢ.ringCatSheaf.property Lᵢ) (g : X ⟶ Xᵢ),
       IsProper fᵢ ∧ Flat fᵢ ∧ FinitePresentation fᵢ ∧
         (letI := hinv; Stacks.RelativeAmple.IsRelativelyAmple fᵢ Lᵢ) ∧
         IsPullback g f fᵢ (c.π.app i) ∧ Nonempty ((Scheme.Modules.pullback g).obj Lᵢ ≅ L) := by
@@ -278,7 +278,7 @@ theorem exists_stage_polarizedModel {I : Type u} [Category.{u} I] [IsCofiltered 
     finitePresentation_of_isPullback
       (IsPullback.of_hasPullback (D.map j'.hom) f₁).flip hfp₁, ?_, ?_, ?_⟩
   · have h1 : SheafOfModules.IsInvertible (Limits.pullback (D.map j'.hom) f₁).presheaf
-        (Limits.pullback (D.map j'.hom) f₁).ringCatSheaf.2
+        (Limits.pullback (D.map j'.hom) f₁).ringCatSheaf.property
         ((Scheme.Modules.pullback ((pullbackDiagram D i₁ f₁).map gj)).obj Lj) :=
       isInvertible_pullback _ Lj hLj
     have := isInvertible_ringedSpace h1

@@ -72,13 +72,13 @@ theorem range_pointsMap_subset_of_isOpen_of_forall_eq_top {A : BigFppfOver B S h
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (hdec : IsDecentSpace B S hS X) (Z : PrimeDivisor B S hS X)
     (R : Type u) [CommRing R] [IsLocalRing R]
-    [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) R]
     [IsLocalRing.IsHenselization
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)
       (IsLocalRing.ResidueField
-        ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+        ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point)) R]
     (hR : B.Contains (Spec (.of R)))
 
@@ -115,7 +115,7 @@ theorem PrimeDivisor.memGenericModuleStalk_of_eval_eq_of_mem_range
     (he : s.eval (op W) = toMeromorphicSectionValue B S hS X hX L W e)
     (hmem : Z.genericPoint B S hS X ∈
       Set.range (pointsMap B S hS
-        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.1.hom)) :
+        (yoneda.obj ((SmallEtale.toOver B S hS X).obj W)) W.obj.hom)) :
     Z.MemGenericModuleStalk B S hS hX hdec R hR L s := by
   set P : SmallEtale B S hS X → Prop := fun V =>
     ∃ e' : L.val.obj (op V), s.eval (op V) = toMeromorphicSectionValue B S hS X hX L V e'
@@ -127,11 +127,11 @@ theorem PrimeDivisor.memGenericModuleStalk_of_eval_eq_of_mem_range
           (Z.genericHenselianMorphism B S hS hX hdec R hR).hom) →
         ∃ V : SmallEtale B S hS X, P V ∧
           x ∈ Set.range (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X).obj V)) V.1.hom) := fun x hx =>
+            (yoneda.obj ((SmallEtale.toOver B S hS X).obj V)) V.obj.hom) := fun x hx =>
     ⟨W, ⟨e, he⟩, Z.range_pointsMap_genericHenselianMorphism_subset B S hS hX hdec R hR _
-      (isOpen_range_pointsMap_of_isEtale B S hS W.1.hom
+      (isOpen_range_pointsMap_of_isEtale B S hS W.obj.hom
         (isAlgebraicSpace_yoneda B S hS ((SmallEtale.toOver B S hS X).obj W)) hX
-        ((isEtale_iff_presheaf_of_yoneda B S hS W.1.hom).mpr W.property)) hmem hx⟩
+        ((isEtale_iff_presheaf_of_yoneda B S hS W.obj.hom).mpr W.property)) hmem hx⟩
   refine Z.memGenericModuleStalk_of_sieve B S hS hX hdec R hR L hL s
     { arrows := fun W' _ => ∃ e' :
           (Z.genericHenselianPullback B S hS hX hdec R hR L).val.obj (op W'),

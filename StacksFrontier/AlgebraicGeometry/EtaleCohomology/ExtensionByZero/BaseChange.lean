@@ -158,9 +158,15 @@ those two right adjoints agree by
 `Stacks.EtaleCohomology.smallEtaleRestrictionPushforwardBaseChangeIso`; the isomorphism is the
 mate of that agreement. -/
 def extensionByZeroBaseChangeIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (pullback j f)
     etaleAbelianInverseImage.{u, v} (pullback.fst j f) ⋙
         extensionByZero.{u, v} (pullback.snd j f) ≅
       extensionByZero.{u, v} j ⋙ etaleAbelianInverseImage.{u, v} f :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (pullback j f)
   Adjunction.leftAdjointCompIso
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (smallEtaleBaseChange (pullback.fst j f)) AddCommGrpCat.{max (u + 1) v}

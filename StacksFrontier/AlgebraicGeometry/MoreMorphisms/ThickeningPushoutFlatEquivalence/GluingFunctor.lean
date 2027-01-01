@@ -32,7 +32,7 @@ modules is quasi-coherent and flat over `Y'`.
 * `Stacks.Pushout.tripleHomEquiv`: a morphism of triples out of the comparison triple of `M` is
   the same thing as a morphism from `M` into the glued module.
 * `Stacks.Pushout.baseChangeTripleAdjunction`: the adjunction
-  `baseChangeTripleFunctor i f hi g ⊣ tripleGluingFunctor i f g`.
+  `baseChangeTripleFunctor i f g ⊣ tripleGluingFunctor i f g`.
 * `Stacks.Pushout.chartToBase` and `Stacks.Pushout.chartSurjection`: the two restrictions
   `Γ(Y, (Y ⟶ Y') ⁻¹ᵁ W) ⟶ Γ(X, (X ⟶ Y') ⁻¹ᵁ W)` and
   `Γ(X', (X' ⟶ Y') ⁻¹ᵁ W) ⟶ Γ(X, (X ⟶ Y') ⁻¹ᵁ W)`.
@@ -158,10 +158,10 @@ theorem exists_tensorEquiv_of_isPushout
     (congrArg CommRingCat.Hom.hom h'.w).symm
   let : Algebra.IsPushout R' S T Q := CommRingCat.isPushout_iff_isPushout.mp h'
   refine ⟨(Algebra.IsPushout.equiv R' S T Q).toRingEquiv, fun x ↦ ?_, fun y ↦ ?_⟩
-  · show Algebra.IsPushout.equiv R' S T Q (x ⊗ₜ[R'] (1 : T)) = α x
+  · change Algebra.IsPushout.equiv R' S T Q (x ⊗ₜ[R'] (1 : T)) = α x
     rw [Algebra.IsPushout.equiv_tmul, map_one, mul_one]
     rfl
-  · show Algebra.IsPushout.equiv R' S T Q ((1 : S) ⊗ₜ[R'] y) = β y
+  · change Algebra.IsPushout.equiv R' S T Q ((1 : S) ⊗ₜ[R'] y) = β y
     rw [Algebra.IsPushout.equiv_tmul, map_one, one_mul]
     rfl
 
@@ -289,6 +289,34 @@ noncomputable def ambientUnitNat :
           (ambientRestriction i f g)).hom ≫
         (Scheme.Modules.pushforwardCongr (commonToAmbient_comp_restriction i f g)).hom)
 
+/-- `Stacks.Pushout.targetUnitNat`, unfolded, with its instances spelled as at the uses. The
+equation lemma of a definition carries the instance proofs that Lean abstracts from its body, and
+the kernel compares the two spellings by evaluating both; rewrite with this lemma rather than
+unfolding `targetUnitNat`. -/
+theorem targetUnitNat_eq :
+    targetUnitNat i f g =
+      Functor.whiskerRight
+          (Scheme.Modules.pullbackPushforwardAdjunction (commonToTarget i f g)).unit
+          (Scheme.Modules.pushforward (targetRestriction i f g)) ≫
+        Functor.whiskerLeft (Scheme.Modules.pullback (commonToTarget i f g))
+          ((Scheme.Modules.pushforwardComp (commonToTarget i f g)
+              (targetRestriction i f g)).hom ≫
+            (Scheme.Modules.pushforwardCongr (commonToTarget_comp_restriction i f g)).hom) :=
+  rfl
+
+/-- `Stacks.Pushout.ambientUnitNat`, unfolded, with its instances spelled as at the uses (see
+`Stacks.Pushout.targetUnitNat_eq`). -/
+theorem ambientUnitNat_eq :
+    ambientUnitNat i f g =
+      Functor.whiskerRight
+          (Scheme.Modules.pullbackPushforwardAdjunction (commonToAmbient i f g)).unit
+          (Scheme.Modules.pushforward (ambientRestriction i f g)) ≫
+        Functor.whiskerLeft (Scheme.Modules.pullback (commonToAmbient i f g))
+          ((Scheme.Modules.pushforwardComp (commonToAmbient i f g)
+              (ambientRestriction i f g)).hom ≫
+            (Scheme.Modules.pushforwardCongr (commonToAmbient_comp_restriction i f g)).hom) :=
+  rfl
+
 /-- The comparison from the pushforward of the first component of a triple into the pushforward
 of the common restriction, using the triple's isomorphism. -/
 noncomputable def glueTargetNat :
@@ -309,6 +337,18 @@ of the common restriction. -/
 noncomputable def glueAmbientNat :
     glueAmbientFunctor i f g ⟶ glueCommonFunctor i f g :=
   Functor.whiskerLeft tripleAmbient (ambientUnitNat i f g)
+
+/-- The component of `Stacks.Pushout.glueTargetNat` at a triple. -/
+theorem glueTargetNat_app (T : GluingTriple i f g) :
+    (glueTargetNat i f g).app T =
+      (targetUnitNat i f g).app T.target ≫
+        (Scheme.Modules.pushforward (commonRestriction i f g)).map T.comparison.hom :=
+  rfl
+
+/-- The component of `Stacks.Pushout.glueAmbientNat` at a triple. -/
+theorem glueAmbientNat_app (T : GluingTriple i f g) :
+    (glueAmbientNat i f g).app T = (ambientUnitNat i f g).app T.ambient :=
+  rfl
 
 /-- The gluing functor of [Stacks Project, Tag 08KU]: a triple `(𝒢, ℱ', φ)` is sent to the
 fibre product

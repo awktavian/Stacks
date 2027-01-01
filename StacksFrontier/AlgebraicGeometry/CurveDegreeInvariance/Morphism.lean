@@ -195,7 +195,7 @@ closed set `f '' Wᶜ`. -/
 theorem exists_mem_preimage_le_of_isClosedMap {X Y : TopCat.{u}} (f : X ⟶ Y) (x : X)
     (hcl : IsClosedMap f) (hfib : f ⁻¹' {f x} ⊆ {x}) (W : Opens X) (hx : x ∈ W) :
     ∃ U : Opens Y, f x ∈ U ∧ (Opens.map f).obj U ≤ W := by
-  refine ⟨⟨(f '' (W : Set X)ᶜ)ᶜ, (hcl _ W.2.isClosed_compl).isOpen_compl⟩, ?_, ?_⟩
+  refine ⟨⟨(f '' (W : Set X)ᶜ)ᶜ, (hcl _ W.is_open'.isClosed_compl).isOpen_compl⟩, ?_, ?_⟩
   · rintro ⟨z, hz, hfz⟩
     exact hz ((hfib (Set.mem_preimage.mpr hfz)) ▸ hx)
   · intro z hz
@@ -418,8 +418,8 @@ theorem topologicalKrullDim_le_zero_of_isClosed_of_forall_notMem_genericPointsOn
     have hx : ({x} : Set ↥s) = Subtype.val ⁻¹' ({(x : X)} : Set X) := by
       ext y; simp [Subtype.ext_iff]
     rw [hx]
-    exact (isClosed_singleton_of_notMem_genericPointsOne hdim (hsgen x.1 x.2)).preimage
-      continuous_subtype_val⟩
+    exact (isClosed_singleton_of_notMem_genericPointsOne hdim (hsgen x.val x.property)).preimage
+      continuous_subtypeVal⟩
   have : QuasiSober ↥s := hs.isClosedEmbedding_subtypeVal.quasiSober
   exact Stacks.Topology.Dimension.topologicalKrullDim_le_zero_of_quasiSober_of_t1Space
 

@@ -901,6 +901,8 @@ noncomputable def sectionsCotangentComplexComparison (U : Cᵒᵖ) :
         (sectionsAlgebra J f U) ⟶
       ((moduleSections J f U).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (cotangentComplex J f) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.extendMap (cotangentMooreComparison J f U)
       (ComplexShape.embeddingUpIntLE 0) ≫
     (HomologicalComplex.mapHomologicalComplexExtendIso (moduleSections J f U)
@@ -916,6 +918,8 @@ theorem sectionsCotangentComplexComparison_f (U : Cᵒᵖ) (n : ℕ) :
           (sectionsAlgebra J f U) n).hom ≫
         cotangentTermComparison J f U (op ⦋n⦌) ≫
           (moduleSections J f U).map (cotangentComplex_degreeIso J f n).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have h : (ComplexShape.embeddingUpIntLE (0 : ℤ)).f n = -(n : ℤ) := by simp
   refine (HomologicalComplex.extendMap_mapHomologicalComplexExtendIso_f _ _
     (cotangentMooreComparison J f U) (ComplexShape.embeddingUpIntLE 0) h).trans ?_

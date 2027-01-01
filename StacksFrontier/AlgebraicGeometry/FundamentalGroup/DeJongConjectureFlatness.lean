@@ -54,7 +54,7 @@ theorem vanishesTwo_range_of_isClosedEmbedding {G π : Type*} [Group G] [Topolog
   have hesc : Continuous e.symm := by
     refine hemb.isEmbedding.continuous_iff.mpr ?_
     rw [show (ι : G → π) ∘ e.symm = Subtype.val from funext hesym]
-    exact continuous_subtype_val
+    exact continuous_subtypeVal
   intro c hcl hc
   let c' : G × G → M := fun p => c (e p.1, e p.2)
   have hc'l : IsLocallyConstant c' :=

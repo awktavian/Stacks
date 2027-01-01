@@ -67,7 +67,7 @@ theorem existsUnique_subfunctor_surjective_factorization (φ : F ⟶ G) :
       (∀ U, Function.Surjective (ψ.app U)) ∧ ψ ≫ G'.ι = φ := by
   refine ⟨Subfunctor.range φ, ⟨Subfunctor.toRange φ, fun U y ↦ ?_, Subfunctor.toRange_ι φ⟩,
     fun G' ⟨ψ, hψ, hfac⟩ ↦ eq_range_of_surjective_factorization ψ hψ hfac⟩
-  obtain ⟨x, hx⟩ := y.2
+  obtain ⟨x, hx⟩ := y.property
   exact ⟨x, Subtype.ext ((Subfunctor.toRange_app_val φ x).trans hx)⟩
 
 end CategoryTheory.Presheaf

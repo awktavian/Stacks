@@ -78,9 +78,6 @@ the cohomology `H^i_τ(𝒳, -)` of the source: in degree zero it is the global 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian Opposite
 open Stacks.Sites.CoverDescent
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Stack
 
 universe u w t

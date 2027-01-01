@@ -82,8 +82,8 @@ attribute [local instance] nonempty_top_chartScheme
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X : AlgebraicSpaces B S hS}
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (hdec : IsDecentSpace B S hS X.1) (Z : PrimeDivisor B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (hdec : IsDecentSpace B S hS X.obj) (Z : PrimeDivisor B S hS X.obj)
 
 /-- **The morphism of schemes from a chart of `Spec(𝒪_{U, u})` over the base change of `V` down
 to `V`.** It is the chart morphism `ι` followed by the vertical morphism of the cartesian square
@@ -92,12 +92,12 @@ to `V`.** It is the chart morphism `ι` followed by the vertical morphism of the
 It is given as a composite of two morphisms of schemes rather than as the morphism of schemes
 beneath a composite of morphisms of charts, so that `AlgebraicGeometry.Scheme.Hom.comp_appTop`
 applies to it definitionally. -/
-abbrev PrimeDivisor.genericStalkBaseChangeSchemeMap (V : SmallEtale B S hS X.1)
-    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.2 hdec).1}
-    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.2 hdec V) :
+abbrev PrimeDivisor.genericStalkBaseChangeSchemeMap (V : SmallEtale B S hS X.obj)
+    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.property hdec).obj}
+    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.property hdec V) :
     chartScheme Q ⟶ chartScheme V :=
   chartSchemeMap ι ≫
-    (BigFppfOver.toScheme B S hS).map (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V).g
+    (BigFppfOver.toScheme B S hS).map (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V).g
 
 /-- **The regular functions along that morphism**: restriction along the chart diagram of the
 base change, followed by restriction along `ι`.
@@ -106,14 +106,14 @@ Both identifications are definitional — `AlgebraicGeometry.Space.chartDiagramR
 for the chart diagram, the structure presheaf of the small étale site being global regular
 functions on the underlying schemes, and `AlgebraicGeometry.Scheme.Hom.comp_appTop` for the
 composite. -/
-theorem PrimeDivisor.appTop_genericStalkBaseChangeSchemeMap (V : SmallEtale B S hS X.1)
-    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.2 hdec).1}
-    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.2 hdec V)
-    (a : (structurePresheaf B S hS X.1).obj (op V)) :
+theorem PrimeDivisor.appTop_genericStalkBaseChangeSchemeMap (V : SmallEtale B S hS X.obj)
+    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.property hdec).obj}
+    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.property hdec V)
+    (a : (structurePresheaf B S hS X.obj).obj (op V)) :
     (Z.genericStalkBaseChangeSchemeMap B S hS hdec V ι).appTop.hom a =
-      ((structurePresheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1).map ι.op).hom
-        (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.2 hdec)
-          (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V) a) :=
+      ((structurePresheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj).map ι.op).hom
+        (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.property hdec)
+          (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V) a) :=
   rfl
 
 /-- **The morphism of schemes down to `V` is flat.** It is a morphism of étale charts of
@@ -126,9 +126,9 @@ This is what makes `AlgebraicGeometry.Flat.stalkMap` available at a point of `ch
 with it both the unit conditions of the two localization lifts the germ square below compares
 and — a stalk map of schemes being local — the faithful flatness that descends a unit of
 `𝒪_{Q, q}` to one of `𝒪_{V, z}`. -/
-theorem PrimeDivisor.flat_genericStalkBaseChangeSchemeMap (V : SmallEtale B S hS X.1)
-    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.2 hdec).1}
-    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.2 hdec V) :
+theorem PrimeDivisor.flat_genericStalkBaseChangeSchemeMap (V : SmallEtale B S hS X.obj)
+    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.property hdec).obj}
+    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.property hdec V) :
     AlgebraicGeometry.Flat (Z.genericStalkBaseChangeSchemeMap B S hS hdec V ι) := by
   have he : AlgebraicGeometry.Etale (chartSchemeMap ι) :=
     etale_toOver_map_of_smallEtale B S hS ι
@@ -136,8 +136,8 @@ theorem PrimeDivisor.flat_genericStalkBaseChangeSchemeMap (V : SmallEtale B S hS
     (AlgebraicGeometry.Etale.iff_flat_and_formallyUnramified.mp he).1
   have h2 : AlgebraicGeometry.Flat
       ((BigFppfOver.toScheme B S hS).map
-        (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V).g) :=
-    Z.flat_genericStalkBaseChangeDiagram_g B S hS X.2 hdec V
+        (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V).g) :=
+    Z.flat_genericStalkBaseChangeDiagram_g B S hS X.property hdec V
   exact MorphismProperty.comp_mem @AlgebraicGeometry.Flat _ _ h1 h2
 
 /-- **The germ square for the flat pullback of a meromorphic function.** Reading a meromorphic
@@ -159,43 +159,43 @@ after which the two readings of the restricted regular function agree by
 `AlgebraicGeometry.Space.PrimeDivisor.appTop_genericStalkBaseChangeSchemeMap`.
 
 This is the last unbuilt step of the flat-descent route of Stacks 0EPX. -/
-theorem PrimeDivisor.lift_chartMeromorphicFunctionFieldEquiv_eq (V : SmallEtale B S hS X.1)
+theorem PrimeDivisor.lift_chartMeromorphicFunctionFieldEquiv_eq (V : SmallEtale B S hS X.obj)
     [AlgebraicGeometry.IsIntegral (chartScheme V)] (hV : IsAffine (chartScheme V))
-    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.2 hdec).1}
-    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.2 hdec V) (q : chartScheme Q)
+    {Q : SmallEtale B S hS (Z.genericStalkSpace B S hS X.property hdec).obj}
+    (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS X.property hdec V) (q : chartScheme Q)
     (fV : ↥(chartScheme V).functionField →+*
       FractionRing ↥((chartScheme Q).presheaf.stalk q))
     (hfV : ∀ r : ↥((chartScheme V).presheaf.stalk
         ((Z.genericStalkBaseChangeSchemeMap B S hS hdec V ι).base q)),
       fV (algebraMap _ _ r) =
         algebraMap _ _ (((Z.genericStalkBaseChangeSchemeMap B S hS hdec V ι).stalkMap q).hom r))
-    (gQ : ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1
-          (Z.genericStalkSpace B S hS X.2 hdec).2).obj.obj (op Q)) →+*
+    (gQ : ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj
+          (Z.genericStalkSpace B S hS X.property hdec).property).obj.obj (op Q)) →+*
       FractionRing ↥((chartScheme Q).presheaf.stalk q))
     (hgQ : ∀ s : (structurePresheaf B S hS
-        (Z.genericStalkSpace B S hS X.2 hdec).1).obj (op Q),
+        (Z.genericStalkSpace B S hS X.property hdec).obj).obj (op Q),
       gQ (algebraMap _ _ s) =
         algebraMap _ _ ((chartScheme Q).presheaf.germ ⊤ q trivial s))
-    (c : (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) :
+    (c : (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) :
     fV (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV c) =
-      gQ (((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1
-            (Z.genericStalkSpace B S hS X.2 hdec).2).obj.map ι.op).hom
-        (chartMeromorphicPullbackHom B S hS (Z.genericStalkMorphism B S hS X.2 hdec)
-          (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.2 hdec)
-          (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V) c)) := by
+      gQ (((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj
+            (Z.genericStalkSpace B S hS X.property hdec).property).obj.map ι.op).hom
+        (chartMeromorphicPullbackHom B S hS (Z.genericStalkMorphism B S hS X.property hdec)
+          (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.property hdec)
+          (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V) c)) := by
   have := isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwa hfin V hV
   have key : fV.comp
         (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV).toRingEquiv.toRingHom =
-      gQ.comp ((((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1
-            (Z.genericStalkSpace B S hS X.2 hdec).2).obj.map ι.op).hom).comp
-        (chartMeromorphicPullbackHom B S hS (Z.genericStalkMorphism B S hS X.2 hdec)
-          (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.2 hdec)
-          (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V))) := by
-    refine IsLocalization.ringHom_ext ((structurePresheaf B S hS X.1).obj (op V))⁰
+      gQ.comp ((((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj
+            (Z.genericStalkSpace B S hS X.property hdec).property).obj.map ι.op).hom).comp
+        (chartMeromorphicPullbackHom B S hS (Z.genericStalkMorphism B S hS X.property hdec)
+          (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.property hdec)
+          (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V))) := by
+    refine IsLocalization.ringHom_ext ((structurePresheaf B S hS X.obj).obj (op V))⁰
       (RingHom.ext fun a => ?_)
     have hL : fV (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-          (algebraMap ((structurePresheaf B S hS X.1).obj (op V))
-            ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) a)) =
+          (algebraMap ((structurePresheaf B S hS X.obj).obj (op V))
+            ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) a)) =
         algebraMap ↥((chartScheme Q).presheaf.stalk q)
             (FractionRing ↥((chartScheme Q).presheaf.stalk q))
           (((Z.genericStalkBaseChangeSchemeMap B S hS hdec V ι).stalkMap q).hom
@@ -207,59 +207,59 @@ theorem PrimeDivisor.lift_chartMeromorphicFunctionFieldEquiv_eq (V : SmallEtale 
           (x := (Z.genericStalkBaseChangeSchemeMap B S hS hdec V ι).base q) trivial a]
       exact hfV _
     have hR : gQ (((meromorphicFunctionSheaf B S hS
-            (Z.genericStalkSpace B S hS X.2 hdec).1
-            (Z.genericStalkSpace B S hS X.2 hdec).2).obj.map ι.op).hom
-          (chartMeromorphicPullbackHom B S hS (Z.genericStalkMorphism B S hS X.2 hdec)
-            (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.2 hdec)
-            (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V)
-            (algebraMap ((structurePresheaf B S hS X.1).obj (op V))
-              ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) a))) =
+            (Z.genericStalkSpace B S hS X.property hdec).obj
+            (Z.genericStalkSpace B S hS X.property hdec).property).obj.map ι.op).hom
+          (chartMeromorphicPullbackHom B S hS (Z.genericStalkMorphism B S hS X.property hdec)
+            (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.property hdec)
+            (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V)
+            (algebraMap ((structurePresheaf B S hS X.obj).obj (op V))
+              ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) a))) =
         algebraMap ↥((chartScheme Q).presheaf.stalk q)
             (FractionRing ↥((chartScheme Q).presheaf.stalk q))
           ((chartScheme Q).presheaf.germ ⊤ q trivial
             ((Z.genericStalkBaseChangeSchemeMap B S hS hdec V ι).appTop.hom a)) := by
       have hpull : chartMeromorphicPullbackHom B S hS
-            (Z.genericStalkMorphism B S hS X.2 hdec)
-            (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.2 hdec)
-            (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V)
-            (algebraMap ((structurePresheaf B S hS X.1).obj (op V))
-              ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op V)) a) =
+            (Z.genericStalkMorphism B S hS X.property hdec)
+            (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.property hdec)
+            (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V)
+            (algebraMap ((structurePresheaf B S hS X.obj).obj (op V))
+              ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op V)) a) =
           algebraMap ((structurePresheaf B S hS
-                (Z.genericStalkSpace B S hS X.2 hdec).1).obj
-              (op (Z.genericStalkBaseChangeChart B S hS X.2 hdec V)))
-            ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1
-              (Z.genericStalkSpace B S hS X.2 hdec).2).obj.obj
-                (op (Z.genericStalkBaseChangeChart B S hS X.2 hdec V)))
-            (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.2 hdec)
-              (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V) a) :=
+                (Z.genericStalkSpace B S hS X.property hdec).obj).obj
+              (op (Z.genericStalkBaseChangeChart B S hS X.property hdec V)))
+            ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj
+              (Z.genericStalkSpace B S hS X.property hdec).property).obj.obj
+                (op (Z.genericStalkBaseChangeChart B S hS X.property hdec V)))
+            (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.property hdec)
+              (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V) a) :=
         RingHom.congr_fun (chartMeromorphicFunctionPullback_algebraMap B S hS
-          (Z.genericStalkMorphism B S hS X.2 hdec)
-          (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.2 hdec)
-          (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V)) a
+          (Z.genericStalkMorphism B S hS X.property hdec)
+          (Z.pullbacksMeromorphicSections_genericStalkMorphism B S hS X.property hdec)
+          (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V)) a
       have hres : ((meromorphicFunctionSheaf B S hS
-              (Z.genericStalkSpace B S hS X.2 hdec).1
-              (Z.genericStalkSpace B S hS X.2 hdec).2).obj.map ι.op).hom
+              (Z.genericStalkSpace B S hS X.property hdec).obj
+              (Z.genericStalkSpace B S hS X.property hdec).property).obj.map ι.op).hom
             (algebraMap ((structurePresheaf B S hS
-                  (Z.genericStalkSpace B S hS X.2 hdec).1).obj
-                (op (Z.genericStalkBaseChangeChart B S hS X.2 hdec V)))
-              ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1
-                (Z.genericStalkSpace B S hS X.2 hdec).2).obj.obj
-                  (op (Z.genericStalkBaseChangeChart B S hS X.2 hdec V)))
-              (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.2 hdec)
-                (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V) a)) =
+                  (Z.genericStalkSpace B S hS X.property hdec).obj).obj
+                (op (Z.genericStalkBaseChangeChart B S hS X.property hdec V)))
+              ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj
+                (Z.genericStalkSpace B S hS X.property hdec).property).obj.obj
+                  (op (Z.genericStalkBaseChangeChart B S hS X.property hdec V)))
+              (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.property hdec)
+                (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V) a)) =
           algebraMap ((structurePresheaf B S hS
-                (Z.genericStalkSpace B S hS X.2 hdec).1).obj (op Q))
-            ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1
-              (Z.genericStalkSpace B S hS X.2 hdec).2).obj.obj (op Q))
-            ((structurePresheaf B S hS (Z.genericStalkSpace B S hS X.2 hdec).1).map ι.op
-              (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.2 hdec)
-                (Z.genericStalkBaseChangeDiagram B S hS X.2 hdec V) a)) :=
+                (Z.genericStalkSpace B S hS X.property hdec).obj).obj (op Q))
+            ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj
+              (Z.genericStalkSpace B S hS X.property hdec).property).obj.obj (op Q))
+            ((structurePresheaf B S hS (Z.genericStalkSpace B S hS X.property hdec).obj).map ι.op
+              (chartDiagramRestrict B S hS (Z.genericStalkMorphism B S hS X.property hdec)
+                (Z.genericStalkBaseChangeDiagram B S hS X.property hdec V) a)) :=
         meromorphicFunctionSheaf_map_algebraMap B S hS
-          (Z.genericStalkSpace B S hS X.2 hdec) ι _
+          (Z.genericStalkSpace B S hS X.property hdec) ι _
       exact (congrArg gQ
         ((congrArg (fun x => ((meromorphicFunctionSheaf B S hS
-              (Z.genericStalkSpace B S hS X.2 hdec).1
-              (Z.genericStalkSpace B S hS X.2 hdec).2).obj.map ι.op).hom x)
+              (Z.genericStalkSpace B S hS X.property hdec).obj
+              (Z.genericStalkSpace B S hS X.property hdec).property).obj.map ι.op).hom x)
             hpull).trans hres)).trans (hgQ _)
     refine hL.trans (Eq.trans ?_ hR.symm)
     refine congrArg (algebraMap ↥((chartScheme Q).presheaf.stalk q)

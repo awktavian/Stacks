@@ -187,7 +187,7 @@ Hausdorff, locally quasi-compact space is again Hausdorff and locally quasi-comp
 noncomputable def openLocallyQuasiCompactHausdorff
     (X : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     (Y : X.qcSite.category) (U : Opens Y.obj) : LocallyQuasiCompactHausdorff.{u} :=
-  ⟨TopCat.of U, inferInstance, U.2.locallyCompactSpace⟩
+  ⟨TopCat.of U, inferInstance, U.is_open'.locallyCompactSpace⟩
 
 /-- An open subspace has at most as many points as the whole space, so it stays below the size
 cutoff of the bounded subcategory. -/
@@ -298,7 +298,7 @@ noncomputable def opensToSlice
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
     {F : Opens X.obj ⥤ Over X // ∀ U : Opens X.obj,
       Topology.IsOpenEmbedding ((F.obj U).hom : ((F.obj U).left).obj → X.obj) ∧
-      Set.range ((F.obj U).hom : ((F.obj U).left).obj → X.obj) = U.1} := by
+      Set.range ((F.obj U).hom : ((F.obj U).left).obj → X.obj) = U.carrier} := by
   classical
   let G : Opens X.obj ⥤ S.category :=
     { obj := fun U => ⟨openLocallyQuasiCompactHausdorff S X U,
@@ -307,7 +307,7 @@ noncomputable def opensToSlice
       map_id := by intro U; ext x; rfl
       map_comp := by intro U V W f g; ext x; rfl }
   let i : G ⟶ (Functor.const _).obj X :=
-    { app U := ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩⟩⟩
+    { app U := ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩⟩⟩
       naturality := by intro U V f; ext x; rfl }
   refine ⟨?_, ?_⟩
   · exact
@@ -316,7 +316,7 @@ noncomputable def opensToSlice
         map_id := by intro U; ext x; rfl
         map_comp := by intro U V W f g; ext x; rfl }
   · intro U
-    refine ⟨U.2.isOpenEmbedding_subtypeVal, ?_⟩
+    refine ⟨U.is_open'.isOpenEmbedding_subtypeVal, ?_⟩
     change Set.range (fun x : U => (x : X.obj)) = (U : Set X.obj)
     exact Subtype.range_val
 
@@ -325,24 +325,24 @@ site of `X` is, arrow by arrow, a Zariski covering of `U → X` in the localized
 private theorem opensToSlice_coverPreserving
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
     CoverPreserving (Opens.grothendieckTopology X.obj) (S.zariskiTopology.over X)
-      (S.opensToSlice X).1 := by
+      (S.opensToSlice X).val := by
   classical
-  let G := (S.opensToSlice X).1
+  let G := (S.opensToSlice X).val
   let E := S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop
   constructor
   intro U R hR
   rw [GrothendieckTopology.mem_over_iff]
   rw [Opens.mem_grothendieckTopology] at hR
-  have hR' : ∀ x : U, ∃ (V : Opens X.obj) (f : V ⟶ U), R f ∧ x.1 ∈ V := by
+  have hR' : ∀ x : U, ∃ (V : Opens X.obj) (f : V ⟶ U), R f ∧ x.val ∈ V := by
     intro x
-    obtain ⟨V, f, hf, hx⟩ := hR x x.2
+    obtain ⟨V, f, hf, hx⟩ := hR x x.property
     exact ⟨V, f, hf, by simpa using hx⟩
   let ι := {p : Σ V : Opens X.obj, V ⟶ U // R p.2}
-  let V : ι → Opens X.obj := fun i => i.1.1
-  let f : ∀ i, V i ⟶ U := fun i => i.1.2
+  let V : ι → Opens X.obj := fun i => i.val.1
+  let f : ∀ i, V i ⟶ U := fun i => i.val.2
   let T : Presieve (G.obj U).left := Presieve.ofArrows (fun i => (G.obj (V i)).left)
     (fun i => (G.map (f i)).left)
-  have hmem : ∀ i, R (f i) := fun i => i.2
+  have hmem : ∀ i, R (f i) := fun i => i.property
   have hT : T ∈ S.zariskiPrecoverage (G.obj U).left := by
     change T ∈ (TopCat.precoverage.comap E) ((G.obj U).left)
     rw [Precoverage.mem_comap_iff]
@@ -352,7 +352,7 @@ private theorem opensToSlice_coverPreserving
     · rw [Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff]
       intro y
       change ↥U at y
-      have hy : (y : X.obj) ∈ U := y.2
+      have hy : (y : X.obj) ∈ U := y.property
       obtain ⟨W, g, hg, hw⟩ := hR' ⟨y, hy⟩
       refine ⟨⟨⟨W, g⟩, hg⟩, ?_⟩
       change y ∈ Set.range (E.map ((G.map (f ⟨⟨W, g⟩, hg⟩)).left))
@@ -365,7 +365,7 @@ private theorem opensToSlice_coverPreserving
       have hemb (W : Opens X.obj) : Topology.IsOpenEmbedding
           (E.map (G.obj W).hom : E.obj (G.obj W).left → X.obj) := by
         change Topology.IsOpenEmbedding ((G.obj W).hom : _ → _)
-        exact ((S.opensToSlice X).2 W).1
+        exact ((S.opensToSlice X).property W).1
       apply Topology.IsOpenEmbedding.of_comp _ (hemb U)
       have hcomp' := congrArg
         (fun k : E.obj ((G.obj (V i)).left) ⟶ E.obj X =>
@@ -380,7 +380,7 @@ private theorem opensToSlice_coverPreserving
       (R.functorPushforward G).arrows ((G.map (f i)).left)
     refine ⟨G.obj (V i), G.map (f i), 𝟙 _, ?_, by simp⟩
     exact Sieve.image_mem_functorPushforward G R (hmem i)
-  have hGen : S.zariskiTopology ((G.obj U).left) (Sieve.generate T) :=
+  have hGen : Sieve.generate T ∈ S.zariskiTopology ((G.obj U).left) :=
     S.zariskiPrecoverage.generate_mem_toGrothendieck hT
   exact S.zariskiTopology.superset_covering hle hGen
 
@@ -390,9 +390,9 @@ faithful. -/
 private theorem opensToSlice_exists_lift
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (Z : Over X) (U : Opens X.obj) (hU : ∀ z : Z.left.obj, (Z.hom z) ∈ U) :
-    ∃ l : Z.left ⟶ ((S.opensToSlice X).1.obj U).left,
-      l ≫ ((S.opensToSlice X).1.obj U).hom = Z.hom := by
-  let G := (S.opensToSlice X).1
+    ∃ l : Z.left ⟶ ((S.opensToSlice X).val.obj U).left,
+      l ≫ ((S.opensToSlice X).val.obj U).hom = Z.hom := by
+  let G := (S.opensToSlice X).val
   let E := S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop
   let hInc : S.qcSite.inclusion.FullyFaithful := by
     change (ObjectProperty.ι _).FullyFaithful
@@ -418,14 +418,14 @@ private noncomputable def opensToSlice_lift
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (Z : Over X) (U : Opens X.obj)
     (hU : ∀ z : Z.left.obj, (Z.hom z) ∈ U) :
-    Z.left ⟶ ((S.opensToSlice X).1.obj U).left :=
+    Z.left ⟶ ((S.opensToSlice X).val.obj U).left :=
   (opensToSlice_exists_lift S X Z U hU).choose
 
 /-- The lift of `Z → X` through an open `U` containing its image is a map over `X`. -/
 private theorem opensToSlice_lift_commutes
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (Z : Over X) (U : Opens X.obj) (hU : ∀ z : Z.left.obj, (Z.hom z) ∈ U) :
-    opensToSlice_lift S X Z U hU ≫ ((S.opensToSlice X).1.obj U).hom = Z.hom :=
+    opensToSlice_lift S X Z U hU ≫ ((S.opensToSlice X).val.obj U).hom = Z.hom :=
   (opensToSlice_exists_lift S X Z U hU).choose_spec
 
 /-- The open-subset functor is representably flat: the opens through which a given map `Z → X`
@@ -438,15 +438,15 @@ functor preserving filtered colimits — such as `forget AddCommGrpCat` — be c
 comparison inverse image. This statement is public for that use. -/
 theorem opensToSlice_representablyFlat
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
-    RepresentablyFlat (S.opensToSlice X).1 := by
-  let G := (S.opensToSlice X).1
+    RepresentablyFlat (S.opensToSlice X).val := by
+  let G := (S.opensToSlice X).val
   constructor
   intro Z
   refine { cone_objs := ?_, cone_maps := ?_, nonempty := ?_ }
   · intro A B
     let W : Opens X.obj := A.right ⊓ B.right
     have hmem (C : StructuredArrow Z G) (z : Z.left.obj) : Z.hom z ∈ C.right :=
-      (Set.ext_iff.mp ((S.opensToSlice X).2 C.right).2 (Z.hom z)).mp
+      (Set.ext_iff.mp ((S.opensToSlice X).property C.right).2 (Z.hom z)).mp
         ⟨C.hom.left z, ConcreteCategory.congr_hom (Over.w C.hom) z⟩
     have hW (z : Z.left.obj) : Z.hom z ∈ W := ⟨hmem A z, hmem B z⟩
     let h : Z ⟶ G.obj W := Over.homMk (opensToSlice_lift S X Z W hW)
@@ -454,7 +454,7 @@ theorem opensToSlice_representablyFlat
     have hfac (C : StructuredArrow Z G) (hC : W ≤ C.right) :
         h ≫ G.map (homOfLE hC) = C.hom := by
       have : Mono (G.obj C.right).hom :=
-        ConcreteCategory.mono_of_injective _ ((S.opensToSlice X).2 C.right).1.injective
+        ConcreteCategory.mono_of_injective _ ((S.opensToSlice X).property C.right).1.injective
       apply Over.OverMorphism.ext
       apply (cancel_mono (G.obj C.right).hom).1
       calc
@@ -477,11 +477,11 @@ Zariski site of `LC`, so it induces the comparison morphism of topoi. -/
 @[stacks 09WY "the functor X_Zar → LC_Zar/X is continuous"]
 theorem opensToSlice_isContinuous
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
-    (S.opensToSlice X).1.IsContinuous (Opens.grothendieckTopology X.obj)
+    (S.opensToSlice X).val.IsContinuous (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X) := by
-  let : RepresentablyFlat (S.opensToSlice X).1 := opensToSlice_representablyFlat S X
+  let : RepresentablyFlat (S.opensToSlice X).val := opensToSlice_representablyFlat S X
   exact (Functor.isContinuous_iff_coverPreserving
-    (F := (S.opensToSlice X).1) (J := Opens.grothendieckTopology X.obj)
+    (F := (S.opensToSlice X).val) (J := Opens.grothendieckTopology X.obj)
     (K := S.zariskiTopology.over X)).2
     (opensToSlice_coverPreserving S X)
 
@@ -491,7 +491,7 @@ noncomputable def comparisonDirectImage
     (A : Type a) [Category.{b} A] :
     Sheaf (S.zariskiTopology.over X) A ⥤ Sheaf (Opens.grothendieckTopology X.obj) A :=
   letI := S.opensToSlice_isContinuous X
-  (S.opensToSlice X).1.sheafPushforwardContinuous A
+  (S.opensToSlice X).val.sheafPushforwardContinuous A
     (Opens.grothendieckTopology X.obj) (S.zariskiTopology.over X)
 
 /-- The slice of the site over an object is essentially small already in the universe `u` of the
@@ -524,7 +524,7 @@ together with a morphism, and both live in `Type u`. -/
 theorem small_costructuredArrow_opensToSlice
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
     (Y : (Over X)ᵒᵖ) :
-    Small.{max u t} (CostructuredArrow (S.opensToSlice X).1.op Y) :=
+    Small.{max u t} (CostructuredArrow (S.opensToSlice X).val.op Y) :=
   small_lift.{u, t, u} _
 
 /-- The direct image has the inverse-image left adjoint of the comparison morphism, for
@@ -532,7 +532,7 @@ coefficients in any universe containing the universe of the spaces. -/
 theorem comparisonDirectImage_isRightAdjoint
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
     (S.comparisonDirectImage X (Type (max u t))).IsRightAdjoint := by
-  let G := (S.opensToSlice X).1
+  let G := (S.opensToSlice X).val
   let A := Type (max u t)
   let _ : G.IsContinuous (Opens.grothendieckTopology X.obj) (S.zariskiTopology.over X) :=
     S.opensToSlice_isContinuous X
@@ -570,7 +570,7 @@ theorem comparisonInverseImage_preservesFiniteLimits
     PreservesFiniteLimits (comparisonInverseImage.{u, w, t} S X :
       Sheaf (Opens.grothendieckTopology X.obj) (Type (max u t)) ⥤
         Sheaf (S.zariskiTopology.over X) (Type (max u t))) := by
-  let G := (S.opensToSlice X).1
+  let G := (S.opensToSlice X).val
   let J := Opens.grothendieckTopology X.obj
   let K := S.zariskiTopology.over X
   let A := Type (max u t)
@@ -608,10 +608,10 @@ theorem abelianComparisonDirectImage_isRightAdjoint_ofSize
   let : HasSheafify (S.zariskiTopology.over X) AddCommGrpCat.{max u t} :=
     have := essentiallySmall_over.{u, w, t} S X
     hasSheafifyEssentiallySmallSite.{_, _, _, _, max u t} _ _
-  let : ∀ Y : (Over X)ᵒᵖ, Small.{max u t} (CostructuredArrow (S.opensToSlice X).1.op Y) :=
+  let : ∀ Y : (Over X)ᵒᵖ, Small.{max u t} (CostructuredArrow (S.opensToSlice X).val.op Y) :=
     small_costructuredArrow_opensToSlice.{u, w, t} S X
   let : ∀ Y : (Over X)ᵒᵖ,
-      HasColimitsOfShape (CostructuredArrow (S.opensToSlice X).1.op Y)
+      HasColimitsOfShape (CostructuredArrow (S.opensToSlice X).val.op Y)
         AddCommGrpCat.{max u t} :=
     fun _ => inferInstance
   dsimp [comparisonDirectImage]
@@ -655,7 +655,7 @@ theorem abelianComparisonInverseImageOfSize_exact
       Sheaf (S.zariskiTopology.over X) AddCommGrpCat.{max u t}) := by
   rw [exactFunctor_iff]
   constructor
-  · let G := (S.opensToSlice X).1
+  · let G := (S.opensToSlice X).val
     let J := Opens.grothendieckTopology X.obj
     let K := S.zariskiTopology.over X
     let A := AddCommGrpCat.{max u t}

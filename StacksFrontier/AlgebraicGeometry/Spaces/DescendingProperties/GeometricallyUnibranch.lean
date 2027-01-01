@@ -144,7 +144,7 @@ theorem isGeometricallyUnibranchAt_of_isFlatAt (hF : IsAlgebraicSpace B S hS F)
         (chartFieldValuedPoint_pointsMap V).trans himage, hbranch⟩
   intro U p hp
   exact (isGeometricallyUnibranch_iff_isGeometricallyUnibranchRing _).mpr
-    ((numberOfGeometricBranches_eq_one_iff _ _).mp (hall U.1.left U.1.hom U.2 p hp))
+    ((numberOfGeometricBranches_eq_one_iff _ _).mp (hall U.obj.left U.obj.hom U.property p hp))
 
 end AlgebraicGeometry.Space
 

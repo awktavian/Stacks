@@ -37,6 +37,15 @@ from the shifts of `G` is zero.
 * [Stacks Project, Tag 0GFI](https://stacks.math.columbia.edu/tag/0GFI)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isStableUnderShift
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -45,10 +54,6 @@ attribute [local instance] ModuleCat.hasDerivedCategory
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -61,17 +66,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **`Ext^i(P, E) = H^i(X, P^∨ ⊗^L E)` for a perfect `P`, as a vanishing statement.** -/
 theorem subsingleton_hom_shift_iff_isZero_homology_tensorDual (X : AlgebraicSpaces B S hS)
-    (P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (i : ℤ) :
+    (P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (i : ℤ) :
     Subsingleton (P ⟶ E⟦i⟧) ↔
       IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
             (((smallEtaleDerivedTensor B S hS X).obj
               (smallEtaleDerivedDual B S hS X P)).obj E))) := by
   refine Iff.trans ?_ (isZero_homology_derivedModuleGlobalSectionsSmallEtale_iff X _ i).symm
-  let φ := (shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) i).mapIso
+  let φ := (shiftFunctor (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) i).mapIso
     (smallEtaleDerivedSheafHomIsoTensorDual B S hS X P E hP)
   refine ((homUnitShiftSmallEtaleDerivedSheafHomEquiv X P E i).subsingleton_congr.symm.trans
     (Iso.homCongr (Iso.refl _) φ).subsingleton_congr).trans ?_
@@ -89,9 +94,9 @@ theorem exists_isGE_iff_exists_isZero_homology {R : Type (u + 1)} [Ring R]
 
 /-- `H^i(RHom_X(P, E)) = 0` exactly when `Ext^i(P, E) = 0` (Stacks 0B6E). -/
 theorem isZero_homology_globalDerivedHom_iff (X : AlgebraicSpaces B S hS)
-    (P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (i : ℤ) :
+    (P E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (i : ℤ) :
     IsZero ((DerivedCategory.homologyFunctor _ i).obj
-      ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+      ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E))) ↔
       Subsingleton (P ⟶ E⟦i⟧) := by
   refine (isZero_homology_derivedModuleGlobalSectionsSmallEtale_iff X _ i).trans ?_
@@ -100,8 +105,8 @@ theorem isZero_homology_globalDerivedHom_iff (X : AlgebraicSpaces B S hS)
 
 /-- `RHom_X(P, E)` is bounded below exactly when `Ext^i(P, E) = 0` for `i ≪ 0`. -/
 theorem exists_isGE_globalDerivedHom_iff (X : AlgebraicSpaces B S hS)
-    (P E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
-    (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+    (P E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
+    (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E)).IsGE a) ↔
       ∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (P ⟶ E⟦i⟧) := by
   rw [exists_isGE_iff_exists_isZero_homology]
@@ -109,11 +114,11 @@ theorem exists_isGE_globalDerivedHom_iff (X : AlgebraicSpaces B S hS)
 
 /-- **`RΓ(X, -)` is left t-exact**: if `M ∈ D^{≥ a}` then `H^i(X, M) = 0` for `i < a`. -/
 theorem isZero_homology_derivedModuleGlobalSectionsSmallEtale_of_isGE (X : AlgebraicSpaces B S hS)
-    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (a : ℤ) (hM : M.IsGE a) (i : ℤ)
+    (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (a : ℤ) (hM : M.IsGE a) (i : ℤ)
     (hi : i < a) :
     IsZero ((DerivedCategory.homologyFunctor
-      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-        ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj M)) := by
+      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+        ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj M)) := by
   refine (isZero_homology_derivedModuleGlobalSectionsSmallEtale_iff X M i).2 fun g => ?_
   exact DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g 0 (a - i) (by omega) inferInstance
     (DerivedCategory.TStructure.t.isGE_shift M a i (a - i) (by omega))
@@ -131,40 +136,40 @@ following are equivalent:
    `i ≪ 0`, and `RΓ(X, P ⊗^L E)` is bounded below. -/
 @[stacks 0GFI]
 theorem tfae_isGE_of_isPerfect_generator (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hG : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect G)
-    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (G : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hG : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect G)
+    (hgen : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       (∀ n : ℤ, Subsingleton (G⟦n⟧ ⟶ E.obj)) → IsZero E.obj)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     List.TFAE [
       ∃ a : ℤ, E.obj.IsGE a,
       ∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (G⟦-i⟧ ⟶ E.obj),
       ∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (G ⟶ E.obj⟦i⟧),
-      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op G)).obj E.obj)).IsGE a,
       ∃ N : ℤ, ∀ i : ℤ, i ≤ N → IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
             (((smallEtaleDerivedTensor B S hS X).obj
               (smallEtaleDerivedDual B S hS X G)).obj E.obj))),
-      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+      ∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
           (((smallEtaleDerivedTensor B S hS X).obj
             (smallEtaleDerivedDual B S hS X G)).obj E.obj)).IsGE a,
-      ∀ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-        (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P →
+      ∀ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+        (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P →
           (∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (P⟦-i⟧ ⟶ E.obj)) ∧
           (∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (P ⟶ E.obj⟦i⟧)) ∧
-          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
             (((smallEtaleDerivedSheafHom B S hS X).obj (op P)).obj E.obj)).IsGE a) ∧
           (∃ N : ℤ, ∀ i : ℤ, i ≤ N → IsZero ((DerivedCategory.homologyFunctor
-            (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+            (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+              ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
                 (((smallEtaleDerivedTensor B S hS X).obj P).obj E.obj)))) ∧
-          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+          (∃ a : ℤ, ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
               (((smallEtaleDerivedTensor B S hS X).obj P).obj E.obj)).IsGE a)] := by
-  have h23 : ∀ P : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
+  have h23 : ∀ P : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
       (∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (P⟦-i⟧ ⟶ E.obj)) ↔
         ∃ N : ℤ, ∀ i : ℤ, i ≤ N → Subsingleton (P ⟶ E.obj⟦i⟧) := fun P =>
     exists_congr fun _ => forall₂_congr fun i _ => subsingleton_hom_shift_neg_iff P E.obj i
@@ -179,8 +184,8 @@ theorem tfae_isGE_of_isPerfect_generator (X : AlgebraicSpaces B S hS)
           DerivedCategory.TStructure.t.zero_of_isLE_of_isGE g (b + i) a (by omega) hb' ha]⟩⟩
     obtain ⟨c, hc⟩ := exists_isGE_smallEtaleDerivedTensor_of_isPerfect hqc P hP
     have h5 : ∃ N : ℤ, ∀ i : ℤ, i ≤ N → IsZero ((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.1 X.2)) i).obj
-          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.1 X.2).obj
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS X.obj X.property)) i).obj
+          ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS X.obj X.property).obj
             (((smallEtaleDerivedTensor B S hS X).obj P).obj E.obj))) :=
       ⟨a + c - 1, fun i hi => isZero_homology_derivedModuleGlobalSectionsSmallEtale_of_isGE X _
         (a + c) (hc E.obj a ha) i (by omega)⟩

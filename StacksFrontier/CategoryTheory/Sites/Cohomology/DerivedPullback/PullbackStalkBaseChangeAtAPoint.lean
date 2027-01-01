@@ -102,7 +102,7 @@ namespace Stacks.Sheaves.DerivedPullback.KFlatPullbackEnoughPoints
 
 section Transport
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}]
@@ -191,7 +191,7 @@ instance isEmpty_point_pointlessSite :
 object and one morphism, and its structure sheaf is the unique presheaf of commutative rings
 on the empty site. -/
 @[sga "4 IV 4.4"]
-abbrev pointlessTopos : AlgebraicGeometry.RingedTopos.{u, u, u} where
+abbrev pointlessTopos : AlgebraicGeometry.RingedSite.{u, u, u} where
   C := PointlessSite.{u}
   J := ⊥
   O := ⟨fromIsEmpty _ CommRingCat.{u}, Presheaf.isSheaf_bot _⟩
@@ -200,7 +200,7 @@ abbrev pointlessTopos : AlgebraicGeometry.RingedTopos.{u, u, u} where
 
 /-- The ringed point over a commutative ring `R`: the site of the point with the trivial
 topology, carrying the constant sheaf `R`. -/
-abbrev ringedPoint (R : CommRingCat.{u}) : AlgebraicGeometry.RingedTopos.{u, u, u} where
+abbrev ringedPoint (R : CommRingCat.{u}) : AlgebraicGeometry.RingedSite.{u, u, u} where
   C := Stacks.Sheaves.RingedPoint.PointSite.{u, u}
   J := ⊥
   O := ⟨(Functor.const _).obj R, Presheaf.isSheaf_bot _⟩

@@ -142,7 +142,7 @@ theorem exists_ringEquiv_residueFieldHom_comm_of_isOpenImmersion
           ((BigFppfOver.toScheme B S hS).obj CX).fromSpecResidueField u ≫
             (BigFppfOver.toScheme B S hS).map h :=
       Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField _ u
-    show (BigFppfOver.toScheme B S hS).map gh = _
+    change (BigFppfOver.toScheme B S hS).map gh = _
     exact (cancel_mono
       (((BigFppfOver.toScheme B S hS).obj CY).fromSpecResidueField v)).1
       (hcan.trans hsqScheme.symm)
@@ -150,7 +150,7 @@ theorem exists_ringEquiv_residueFieldHom_comm_of_isOpenImmersion
   change ∃ g : _, _ ∧ _ at hspec0
   obtain ⟨g₀, hg₀spec, hg₀sq⟩ := hspec0
   have hmonoY : Mono (residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X f x)) :=
-    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).2.2
+    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).property.2
   have hsq1 : yoneda.map gX ≫ (yoneda.map g₀ ≫
         residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X f x)) =
       yoneda.map qu.siteHom ≫ (α ≫ f) :=
@@ -178,7 +178,7 @@ theorem exists_ringEquiv_residueFieldHom_comm_of_isOpenImmersion
       B.inclusion.map gh.left ≫ B.inclusion.map gY.left := by
     have e := congrArg (fun k : qu.siteObject B S hS (yoneda.obj CX) ⟶
         (residueFieldRepresentative B S hS Y hYdec
-          (pointsMap B S hS X f x)).1.siteObject B S hS Y ↦
+          (pointsMap B S hS X f x)).val.siteObject B S hS Y ↦
       B.inclusion.map k.left) hm
     exact ((B.inclusion.map_comp gX.left g₀.left).symm.trans e).trans
       (B.inclusion.map_comp gh.left gY.left)

@@ -218,22 +218,22 @@ public theorem sum_eq_zero_sectionsSystem (A : Type u) [CommRing A] (J : Ideal A
     [IsNoetherian X] (fX : X ⟶ Spec (.of A))
     (F : CoherentAdicSystems (baseIdealSheaf A J fX)) (W : X.affineOpens)
     {r d : ℕ} (ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A)
-    (h : KillsRelationsHom (baseSectionHom A fX W.1)
-      (sectionsLimit F W.1 : ModuleCat.{u} Γ(X, W.1)) J d ψ)
+    (h : KillsRelationsHom (baseSectionHom A fX W.val)
+      (sectionsLimit F W.val : ModuleCat.{u} Γ(X, W.val)) J d ψ)
     (n : ℕ) (σ : Fin r →₀ ℕ) (m p : ℕ) (g : Fin p → A)
     (hg : ∀ k, g k ∈ ((J ^ d : Ideal A) ^ n))
-    (y : Fin p → (sectionsSystem F W.1).obj (op (m + n * d)))
-    (hrel : (∑ k, baseSectionHom A fX W.1 (g k) • y k) = 0) :
-    (∑ k, baseSectionHom A fX W.1 (extendCoeff J d n ψ σ ⟨g k, hg k⟩) •
-        ((sectionsSystem F W.1).map (homOfLE (Nat.le_add_right m (n * d))).op).hom (y k)) = 0 :=
-  sum_eq_zero_of_quotientTower (baseSectionHom A fX W.1) h
-    (fun j => (sectionsProjection F W.1 j).hom)
-    (fun j k => ((sectionsSystem F W.1).map (homOfLE (Nat.le_add_right j k)).op).hom)
+    (y : Fin p → (sectionsSystem F W.val).obj (op (m + n * d)))
+    (hrel : (∑ k, baseSectionHom A fX W.val (g k) • y k) = 0) :
+    (∑ k, baseSectionHom A fX W.val (extendCoeff J d n ψ σ ⟨g k, hg k⟩) •
+        ((sectionsSystem F W.val).map (homOfLE (Nat.le_add_right m (n * d))).op).hom (y k)) = 0 :=
+  sum_eq_zero_of_quotientTower (baseSectionHom A fX W.val) h
+    (fun j => (sectionsProjection F W.val j).hom)
+    (fun j k => ((sectionsSystem F W.val).map (homOfLE (Nat.le_add_right j k)).op).hom)
     (fun j => affineOpen_limit_projection_surjective (baseIdealSheaf A J fX) F W j)
     (fun j => by
       rw [affineOpen_limit_projection_ker (baseIdealSheaf A J fX) F W j,
         baseIdealSheaf_ideal_pow_eq_map A J fX W (j + 1)])
-    (fun j k z => sectionsProjection_transition F W.1 j k z)
+    (fun j k z => sectionsProjection_transition F W.val j k z)
     n σ m p g hg y hrel
 
 /-! ### From an affine open to a basic open inside it -/
@@ -278,13 +278,13 @@ This is the uniformity of the exponent: a single `d`, found once on the chart `W
 basic open inside it. -/
 public theorem killsRelationsHom_sectionsLimit_basicOpen (A : Type u) [CommRing A] (J : Ideal A)
     [IsNoetherian X] (fX : X ⟶ Spec (.of A))
-    (F : CoherentAdicSystems (baseIdealSheaf A J fX)) (W : X.affineOpens) (a : Γ(X, W.1))
+    (F : CoherentAdicSystems (baseIdealSheaf A J fX)) (W : X.affineOpens) (a : Γ(X, W.val))
     {r d : ℕ} (ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A)
-    (h : KillsRelationsHom (baseSectionHom A fX W.1)
-      (sectionsLimit F W.1 : ModuleCat.{u} Γ(X, W.1)) J d ψ) :
+    (h : KillsRelationsHom (baseSectionHom A fX W.val)
+      (sectionsLimit F W.val : ModuleCat.{u} Γ(X, W.val)) J d ψ) :
     KillsRelationsHom (baseSectionHom A fX (X.basicOpen a))
       (sectionsLimit F (X.basicOpen a) : ModuleCat.{u} Γ(X, X.basicOpen a)) J d ψ := by
-  have hle : X.basicOpen a ≤ W.1 := X.basicOpen_le a
+  have hle : X.basicOpen a ≤ W.val := X.basicOpen_le a
   have hqc : ∀ j : ℕ, (F.obj.obj (op j)).IsQuasicoherent := fun j =>
     have : (F.obj.obj (op j)).IsCoherent := F.property.1 j
     isQuasicoherent_of_isCoherent (F.obj.obj (op j))
@@ -292,10 +292,10 @@ public theorem killsRelationsHom_sectionsLimit_basicOpen (A : Type u) [CommRing 
       letI := moduleOfLE (F.obj.obj (op j)) hle
       IsLocalizedModule (Submonoid.powers a) (restrictₗ (F.obj.obj (op j)) hle) := fun j =>
     have := hqc j
-    isLocalizedModule_restrictₗ (F.obj.obj (op j)) W.2 a rfl hle
+    isLocalizedModule_restrictₗ (F.obj.obj (op j)) W.property a rfl hle
   have hbase : ∀ (j : ℕ) (c : A) (y : Γ(F.obj.obj (op j), X.basicOpen a)),
       baseSectionHom A fX (X.basicOpen a) c • y =
-        (X.presheaf.map (homOfLE hle).op).hom (baseSectionHom A fX W.1 c) • y := by
+        (X.presheaf.map (homOfLE hle).op).hom (baseSectionHom A fX W.val c) • y := by
     intro j c y
     rw [baseSectionHom_map]
   refine killsRelationsHom_of_shift (baseSectionHom A fX (X.basicOpen a)) J d ψ
@@ -306,15 +306,15 @@ public theorem killsRelationsHom_sectionsLimit_basicOpen (A : Type u) [CommRing 
   · exact fun y hy => eq_zero_of_sectionsProjection F _ y hy
   · intro n σ m p g hg z hrel
     have hrel' : (∑ k, (X.presheaf.map (homOfLE hle).op).hom
-        (baseSectionHom A fX W.1 (g k)) • z k) = 0 := by
+        (baseSectionHom A fX W.val (g k)) • z k) = 0 := by
       refine Eq.trans (Finset.sum_congr rfl fun k _ => ?_) hrel
       exact (hbase (m + n * d) (g k) (z k)).symm
-    have key := sum_eq_zero_of_localizedTower (baseSectionHom A fX W.1) J d ψ
-      (P := fun j => (sectionsSystem F W.1).obj (op j))
+    have key := sum_eq_zero_of_localizedTower (baseSectionHom A fX W.val) J d ψ
+      (P := fun j => (sectionsSystem F W.val).obj (op j))
       (Q := fun j => Γ(F.obj.obj (op j), X.basicOpen a))
       (instQM := fun j => moduleOfLE (F.obj.obj (op j)) hle)
       (instLoc := hloc)
-      (fun j k => ((sectionsSystem F W.1).map (homOfLE (Nat.le_add_right j k)).op).hom)
+      (fun j k => ((sectionsSystem F W.val).map (homOfLE (Nat.le_add_right j k)).op).hom)
       (fun j k => transitionₗOfLE F hle j k)
       (Submonoid.powers a) (fun j => restrictₗ (F.obj.obj (op j)) hle)
       (fun j k y => (app_presheaf_map
@@ -331,12 +331,12 @@ public theorem killsRelationsHom_sectionsLimit_basicOpen (A : Type u) [CommRing 
 Every point of `V` lies in a chart, and the basic opens of an affine open form a basis of it
 (`AlgebraicGeometry.IsAffineOpen.exists_basicOpen_le`). -/
 public lemma le_iSup_basicOpen_charts {ι : Type u} (W : ι → X.affineOpens)
-    (hcov : (⨆ i, (W i).1) = ⊤) (V : X.Opens) :
-    V ≤ ⨆ q : { p : (i : ι) × Γ(X, (W i).1) // X.basicOpen p.2 ≤ V }, X.basicOpen q.1.2 := by
+    (hcov : (⨆ i, (W i).val) = ⊤) (V : X.Opens) :
+    V ≤ ⨆ q : { p : (i : ι) × Γ(X, (W i).val) // X.basicOpen p.2 ≤ V }, X.basicOpen q.val.2 := by
   intro x hx
-  have hxtop : x ∈ (⨆ i, (W i).1) := hcov ▸ trivial
+  have hxtop : x ∈ (⨆ i, (W i).val) := hcov ▸ trivial
   obtain ⟨i, hxi⟩ := TopologicalSpace.Opens.mem_iSup.1 hxtop
-  obtain ⟨f, hfV, hxf⟩ := (W i).2.exists_basicOpen_le (⟨x, hx⟩ : V) hxi
+  obtain ⟨f, hfV, hxf⟩ := (W i).property.exists_basicOpen_le (⟨x, hx⟩ : V) hxi
   exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨i, f⟩, hfV⟩, hxf⟩
 
 /-- **Relation-killing over the basic opens of the charts of an affine cover gives it over every
@@ -346,22 +346,22 @@ with the scalars by `Stacks.Coherent.baseSectionHom_map`. -/
 public theorem killsRelationsHom_sections_of_basicOpen_charts (A : Type u) [CommRing A]
     (J : Ideal A) (fX : X ⟶ Spec (.of A)) (G : X.Modules) {r d : ℕ}
     (ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A) {ι : Type u} (W : ι → X.affineOpens)
-    (hcov : (⨆ i, (W i).1) = ⊤)
-    (hkill : ∀ (i : ι) (a : Γ(X, (W i).1)),
+    (hcov : (⨆ i, (W i).val) = ⊤)
+    (hkill : ∀ (i : ι) (a : Γ(X, (W i).val)),
       KillsRelationsHom (baseSectionHom A fX (X.basicOpen a)) Γ(G, X.basicOpen a) J d ψ)
     (V : X.Opens) : KillsRelationsHom (baseSectionHom A fX V) Γ(G, V) J d ψ := by
   refine killsRelationsHom_of_compat (baseSectionHom A fX V)
-    (ι := { p : (i : ι) × Γ(X, (W i).1) // X.basicOpen p.2 ≤ V })
-    (fun q => baseSectionHom A fX (X.basicOpen q.1.2))
-    (fun q => (G.presheaf.map (homOfLE q.2).op).hom) ?_ ?_ fun q => hkill q.1.1 q.1.2
+    (ι := { p : (i : ι) × Γ(X, (W i).val) // X.basicOpen p.2 ≤ V })
+    (fun q => baseSectionHom A fX (X.basicOpen q.val.2))
+    (fun q => (G.presheaf.map (homOfLE q.property).op).hom) ?_ ?_ fun q => hkill q.val.1 q.val.2
   · intro q c x
-    show G.presheaf.map (homOfLE q.2).op (baseSectionHom A fX V c • x) = _
-    rw [G.map_smul (homOfLE q.2), baseSectionHom_map]
+    change G.presheaf.map (homOfLE q.property).op (baseSectionHom A fX V c • x) = _
+    rw [G.map_smul (homOfLE q.property), baseSectionHom_map]
   · intro s hs
     refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf G.isSheaf
-      (fun q : { p : (i : ι) × Γ(X, (W i).1) // X.basicOpen p.2 ≤ V } => X.basicOpen q.1.2)
-      (fun q => q.2) (le_iSup_basicOpen_charts W hcov V) fun q => ?_
-    have h2 : G.presheaf.map (homOfLE q.2).op (0 : Γ(G, V)) = 0 := map_zero _
+      (fun q : { p : (i : ι) × Γ(X, (W i).val) // X.basicOpen p.2 ≤ V } => X.basicOpen q.val.2)
+      (fun q => q.property) (le_iSup_basicOpen_charts W hcov V) fun q => ?_
+    have h2 : G.presheaf.map (homOfLE q.property).op (0 : Γ(G, V)) = 0 := map_zero _
     exact (hs q).trans h2.symm
 
 /-- **Stacks Project, Tag 0EH6**, the existence of the graded map, granted that the splitting
@@ -382,9 +382,9 @@ public theorem exists_gradedSplitting_of_killsRelationsHom_charts (A : Type u) [
     (J : Ideal A) [IsNoetherian X] (fX : X ⟶ Spec (.of A))
     (F : CoherentAdicSystems (baseIdealSheaf A J fX)) {r d : ℕ}
     (ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A) {ι : Type u} (W : ι → X.affineOpens)
-    (hcov : (⨆ i, (W i).1) = ⊤)
-    (hchart : ∀ i : ι, KillsRelationsHom (baseSectionHom A fX (W i).1)
-      (sectionsLimit F (W i).1 : ModuleCat.{u} Γ(X, (W i).1)) J d ψ) :
+    (hcov : (⨆ i, (W i).val) = ⊤)
+    (hchart : ∀ i : ι, KillsRelationsHom (baseSectionHom A fX (W i).val)
+      (sectionsLimit F (W i).val : ModuleCat.{u} Γ(X, (W i).val)) J d ψ) :
     ∃ Ψ : GradedSplittingComponents A J fX (limit (C := X.Modules) F.obj) r d,
       IsGradedSplitting A J fX (limit (C := X.Modules) F.obj) d ψ Ψ :=
   exists_gradedSplitting_of_killsRelationsHom A J fX _ ψ

@@ -218,7 +218,7 @@ variable {G : Type u} [Group G] {M : Type v} [AddCommGroup M] [DistribMulAction 
 @[instance_reducible]
 def subDistribMulAction (N : AddSubgroup M) (hN : ∀ (g : G) (m : M), m ∈ N → g • m ∈ N) :
     DistribMulAction G ↥N where
-  smul g x := ⟨g • (x : M), hN g x x.2⟩
+  smul g x := ⟨g • (x : M), hN g x x.property⟩
   one_smul x := Subtype.ext (one_smul G (x : M))
   mul_smul g h x := Subtype.ext (mul_smul g h (x : M))
   smul_zero g := Subtype.ext (smul_zero (A := M) g)

@@ -157,7 +157,7 @@ theorem subfunctor_eq_top_of_factorsThrough_closedPoint
       (Set.range (pointsMap B (Spec (CommRingCat.of A)) hS W.toFunctor W.ι)) := by
     simpa only [openSubspacesOrderIso_apply] using
       ((openSubspacesOrderIso B (Spec (CommRingCat.of A)) hS
-        (yoneda.obj (baseTerminal B (Spec (CommRingCat.of A)) hS)) hT) ⟨W, hWopen⟩).2
+        (yoneda.obj (baseTerminal B (Spec (CommRingCat.of A)) hS)) hT) ⟨W, hWopen⟩).is_open'
   obtain ⟨V, hVopen, hV⟩ :=
     ((pointTopologyFamily B (Spec (CommRingCat.of A)) hS).scheme
       (baseTerminal B (Spec (CommRingCat.of A)) hS)
@@ -178,6 +178,13 @@ theorem subfunctor_eq_top_of_factorsThrough_closedPoint
   change (k.app U f).val = f at heq
   exact heq ▸ (k.app U f).property
 
+/-- Pullbacks of presheaves on the big fppf site over `Spec A` (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_properModificationSpecialFibre
+    {X Y Z : (BigFppfOver B (Spec (.of A)) hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable [IsNoetherianRing A]
 
 /-- **Stacks 0AGM.** Let `(A, 𝔪, κ)` be a Noetherian local ring and let `g : X ⟶ Y` be a
@@ -191,7 +198,7 @@ contains the closed point, hence is the whole of `Spec A`. -/
 theorem isClosedImmersion_of_isClosedImmersion_specialFibre
     {X Y : ProperModification A B hS} (g : X ⟶ Y)
     (hg : IsClosedImmersion B (Spec (.of A)) hS
-      (baseChangeOverBase B (Spec (.of A)) hS g.hom.left X.1.hom Y.1.hom g.hom.w
+      (baseChangeOverBase B (Spec (.of A)) hS g.hom.left X.obj.hom Y.obj.hom g.hom.w
         (yoneda.map (residueSpecToBase A B hS)))) :
     IsClosedImmersion B (Spec (.of A)) hS g.hom.left := by
   have hZ := isAlgebraicSpace_yoneda B (Spec (CommRingCat.of A)) hS
@@ -199,7 +206,8 @@ theorem isClosedImmersion_of_isClosedImmersion_specialFibre
   have hR := isAlgebraicSpace_yoneda B (Spec (CommRingCat.of A)) hS (residueSpecOver A B hS)
   obtain ⟨W, hWopen, hW⟩ :=
     exists_isOpenSubspace_iff_isClosedImmersion_baseChange B (Spec (CommRingCat.of A)) hS
-      X.2.1.1 Y.2.1.1 hZ g.hom.left X.1.hom Y.1.hom g.hom.w X.2.2.2.1.1 X.2.2.2.2 Y.2.2.1
+      X.property.1.1 Y.property.1.1 hZ g.hom.left X.obj.hom Y.obj.hom g.hom.w X.property.2.2.1.1
+      X.property.2.2.2 Y.property.2.1
   obtain ⟨lift, hlift⟩ :=
     (hW (yoneda.obj (residueSpecOver A B hS)) hR
       (yoneda.map (residueSpecToBase A B hS))).mpr hg
@@ -212,7 +220,7 @@ theorem isClosedImmersion_of_isClosedImmersion_specialFibre
   exact ((MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B (Spec (CommRingCat.of A)) hS))).arrow_mk_iso_iff
-      (Arrow.isoMk (asIso (pullback.fst X.1.hom (𝟙 _))) (asIso (pullback.fst Y.1.hom (𝟙 _)))
+      (Arrow.isoMk (asIso (pullback.fst X.obj.hom (𝟙 _))) (asIso (pullback.fst Y.obj.hom (𝟙 _)))
         (by exact (pullback.lift_fst _ _ _).symm))).mp hci
 
 end AlgebraicGeometry.Space

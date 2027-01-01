@@ -166,7 +166,7 @@ private theorem exists_fg_le_zeroLocus_eq {A : Type u} [CommRing A] (I : Ideal A
     intro a ha
     simp only [hs, Finset.coe_image, Set.mem_image, Finset.mem_coe] at ha
     obtain ⟨f, -, rfl⟩ := ha
-    exact f.2
+    exact f.property
   refine ⟨Ideal.span (s : Set A), ⟨s, rfl⟩, Ideal.span_le.mpr hsI, ?_⟩
   refine Set.Subset.antisymm (Set.compl_subset_compl.mp fun x hx ↦ ?_)
     (PrimeSpectrum.zeroLocus_anti_mono fun a ha ↦ Ideal.span_le.mpr hsI ha)

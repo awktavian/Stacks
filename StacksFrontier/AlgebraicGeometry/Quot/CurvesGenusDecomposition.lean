@@ -159,19 +159,19 @@ theorem curvesGenus_isOpenSubstack_and_factors_iff_and_decomposition :
             (isGenusCurveFamily_of_hom g))) ∧
       (∀ X : CurveFamily B hZ, IsGenusCurveFamily B hZ g X → IsH01CurveFamily B hZ X) ∧
       (∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
         y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-        ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+        ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
             ObjectProperty.FullSubcategory (IsGenusCurveFamily B hZ g),
             z ⋙ ObjectProperty.ι (IsGenusCurveFamily B hZ g) = y) ↔
           IsGenusCurveFamily B hZ g (y.obj (Over.mk (𝟙 U.left))))) ∧
       (∀ (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
         (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
         (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
         y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
         (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-        ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+        ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
             ObjectProperty.FullSubcategory (IsGenusCurveFamily B hZ g),
             z ⋙ ObjectProperty.ι (IsGenusCurveFamily B hZ g) = y) ↔
           (topologicalKrullDim X.left = 1 ∧ Function.Bijective X.hom.appTop) ∧

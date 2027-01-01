@@ -157,7 +157,7 @@ public def derivedRestrictIsoOpensRangeIso {X X' : Scheme.{u}} (a : X' ⟶ X) [I
       (restrictFunctor a.opensRange.ι).mapDerivedCategory.obj E :=
   (Functor.mapDerivedCategoryCongr (pushforwardIsoRestrictInv a.isoOpensRange.hom)).app
       ((restrictFunctor a).mapDerivedCategory.obj E) ≪≫
-    (Functor.mapDerivedCategoryCompIso
+    (Functor.mapDerivedCategoryCompIso _ _ ≪≫ Functor.mapDerivedCategoryCongr
       ((restrictFunctorComp (inv a.isoOpensRange.hom) a).symm ≪≫
         restrictFunctorCongr ((IsIso.inv_comp_eq _).2 (a.isoOpensRange_hom_ι).symm))).app E
 
@@ -217,11 +217,11 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_restrict_affineOpen
     (hi : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = f)
     (E : DerivedCategory X.Modules) (m : ℤ)
     (h : Scheme.Modules.IsPseudoCoherentFromAfterPushforward i E m) (A : X.affineOpens) :
-    ∃ (k : ℕ) (j : (A.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin k)) S),
+    ∃ (k : ℕ) (j : (A.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin k)) S),
       IsClosedImmersion j ∧
-        j ≫ (AffineSpace.over (ULift.{u} (Fin k)) S).hom = A.1.ι ≫ f ∧
+        j ≫ (AffineSpace.over (ULift.{u} (Fin k)) S).hom = A.val.ι ≫ f ∧
           Scheme.Modules.IsPseudoCoherentFromAfterPushforward j
-            ((Scheme.Modules.restrictFunctor A.1.ι).mapDerivedCategory.obj E) m := by
+            ((Scheme.Modules.restrictFunctor A.val.ι).mapDerivedCategory.obj E) m := by
   have hVaff : IsAffine ((⊤ : S.Opens) : Scheme.{u}) := isAffineOpen_top S
   have hgι : (f ≫ S.topIso.inv) ≫ (⊤ : S.Opens).ι = f := by
     rw [Category.assoc, Scheme.toIso_inv_ι, Category.comp_id]
@@ -238,7 +238,7 @@ public theorem exists_isPseudoCoherentFromAfterPushforward_restrict_affineOpen
         (AffineSpace.map (ULift.{u} (Fin n)) S.topIso.inv) E m).2 h⟩
   refine ⟨k, j, hj, ?_, hjpc⟩
   rw [hjo]
-  exact congrArg (fun t : X ⟶ S => A.1.ι ≫ t) hgι
+  exact congrArg (fun t : X ⟶ S => A.val.ι ≫ t) hgι
 
 /-- **Stacks 09VD along an open immersion of the source.** The same statement as
 `AlgebraicGeometry.exists_isPseudoCoherentFromAfterPushforward_restrict_affineOpen`, for an open
@@ -315,16 +315,16 @@ affine open `⊤` of `X`, and the closed immersion it produces is moved back fro
 `(⊤ : X.Opens).toScheme` to `X` by
 `AlgebraicGeometry.Scheme.Modules.isPseudoCoherentFromAfterPushforward_precomp_inv_ι`. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_basicOpenBase {X S : Scheme.{u}}
-    [IsAffine X] [IsAffine S] (V : S.affineOpens) (hV : ∃ a : Γ(S, ⊤), V.1 = S.basicOpen a)
-    (g : X ⟶ (V.1 : Scheme.{u})) [LocallyOfFiniteType g] {n : ℕ}
-    (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})) [IsClosedImmersion i]
-    (hi : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom = g)
+    [IsAffine X] [IsAffine S] (V : S.affineOpens) (hV : ∃ a : Γ(S, ⊤), V.val = S.basicOpen a)
+    (g : X ⟶ (V.val : Scheme.{u})) [LocallyOfFiniteType g] {n : ℕ}
+    (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})) [IsClosedImmersion i]
+    (hi : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom = g)
     (E : DerivedCategory X.Modules) (m : ℤ)
     (h : Scheme.Modules.IsPseudoCoherentFromAfterPushforward i E m) :
     ∃ (k : ℕ) (j : X ⟶ AffineSpace (ULift.{u} (Fin k)) S), IsClosedImmersion j ∧
-      j ≫ (AffineSpace.over (ULift.{u} (Fin k)) S).hom = g ≫ V.1.ι ∧
+      j ≫ (AffineSpace.over (ULift.{u} (Fin k)) S).hom = g ≫ V.val.ι ∧
         Scheme.Modules.IsPseudoCoherentFromAfterPushforward j E m := by
-  have hVaff : IsAffine (V.1 : Scheme.{u}) := V.2
+  have hVaff : IsAffine (V.val : Scheme.{u}) := V.property
   have hqc : QuasiCompact g := inferInstance
   have hAiso : IsIso (⊤ : X.Opens).ι :=
     isIso_of_isOpenImmersion_of_opensRange_eq_top _ (Scheme.Opens.opensRange_ι ⊤)
@@ -350,17 +350,17 @@ public theorem exists_fin_basicOpen_refinement {X : Scheme.{u}} [IsAffine X] {ι
       PrimeSpectrum.IsStandardOpenCoverOfSpectrum g ∧ ∀ j, X.basicOpen (g j) ≤ O (a j) := by
   classical
   have hcover : (Set.univ : Set X) ⊆
-      ⋃ b : {b : Γ(X, ⊤) × ι // X.basicOpen b.1 ≤ O b.2}, (X.basicOpen b.1.1).1 := by
+      ⋃ b : {b : Γ(X, ⊤) × ι // X.basicOpen b.1 ≤ O b.2}, (X.basicOpen b.val.1).carrier := by
     intro x _
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hO ▸ (Opens.mem_top x))
     obtain ⟨b, hbO, hxb⟩ := (isAffineOpen_top X).exists_basicOpen_le (V := O i) ⟨x, hi⟩ trivial
     exact Set.mem_iUnion.2 ⟨⟨(b, i), hbO⟩, hxb⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun b : {b : Γ(X, ⊤) × ι // X.basicOpen b.1 ≤ O b.2} => (X.basicOpen b.1.1).1)
-    (fun b => (X.basicOpen b.1.1).2) hcover
-  refine ⟨t.card, fun j => (t.equivFin.symm j).1.1.1, fun j => (t.equivFin.symm j).1.1.2,
+    (fun b : {b : Γ(X, ⊤) × ι // X.basicOpen b.1 ≤ O b.2} => (X.basicOpen b.val.1).carrier)
+    (fun b => (X.basicOpen b.val.1).is_open') hcover
+  refine ⟨t.card, fun j => (t.equivFin.symm j).val.val.1, fun j => (t.equivFin.symm j).val.val.2,
     (Scheme.isStandardOpenCoverOfSpectrum_iff_iSup_basicOpen_eq_top _).mpr ?_,
-    fun j => (t.equivFin.symm j).1.2⟩
+    fun j => (t.equivFin.symm j).val.property⟩
   refine eq_top_iff.mpr fun x _ => ?_
   obtain ⟨b, hb, hx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
   exact Opens.mem_iSup.mpr ⟨t.equivFin ⟨b, hb⟩, by simpa using hx⟩
@@ -402,9 +402,11 @@ private theorem isPseudoCoherentFromAfterPushforward_restrict_restrict_of_comm
       ((Scheme.Modules.restrictFunctor b).mapDerivedCategory.obj
         ((Scheme.Modules.restrictFunctor u).mapDerivedCategory.obj E)) m := by
   refine Scheme.Modules.IsPseudoCoherentFromAfterPushforward.of_iso j hj ?_
-  exact (Functor.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctorComp a p).symm).app E ≪≫
+  exact (Functor.mapDerivedCategoryCompIso _ _ ≪≫
+      Functor.mapDerivedCategoryCongr (Scheme.Modules.restrictFunctorComp a p).symm).app E ≪≫
     (Functor.mapDerivedCategoryCongr (Scheme.Modules.restrictFunctorCongr h)).app E ≪≫
-    (Functor.mapDerivedCategoryCompIso (Scheme.Modules.restrictFunctorComp b u).symm).symm.app E
+    (Functor.mapDerivedCategoryCompIso _ _ ≪≫
+      Functor.mapDerivedCategoryCongr (Scheme.Modules.restrictFunctorComp b u).symm).symm.app E
 
 /-! ### Stacks 09UJ -/
 
@@ -424,53 +426,55 @@ immersion `D(r) ⟶ T`, so it passes to `B ⟶ D(r)`; and `D(r)` is a standard o
 passes to `B ⟶ V`. -/
 public theorem isPseudoCoherentFromAfterPushforward_overlap [LocallyOfFiniteType f]
     (E : DerivedCategory X.Modules) (m : ℤ) (P U : X.affineOpens) (T V : S.affineOpens)
-    (hPT : P.1 ≤ f ⁻¹ᵁ T.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
+    (hPT : P.val ≤ f ⁻¹ᵁ T.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
     (hP : f.IsPseudoCoherentFromOnAffinePair E m P T hPT)
-    (r : Γ((V.1 : Scheme.{u}), ⊤)) (hr : (V.1 : Scheme.{u}).basicOpen r ≤ V.1.ι ⁻¹ᵁ T.1)
-    (B : (U.1 : Scheme.{u}).affineOpens)
-    (hB : B.1 ≤ (U.1.ι ⁻¹ᵁ P.1) ⊓ (f.resLE V.1 U.1 hUV ⁻¹ᵁ (V.1 : Scheme.{u}).basicOpen r)) :
-    ∃ (k : ℕ) (j : (B.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin k)) (V.1 : Scheme.{u})),
+    (r : Γ((V.val : Scheme.{u}), ⊤)) (hr : (V.val : Scheme.{u}).basicOpen r ≤ V.val.ι ⁻¹ᵁ T.val)
+    (B : (U.val : Scheme.{u}).affineOpens)
+    (hB : B.val ≤ (U.val.ι ⁻¹ᵁ P.val) ⊓
+        (f.resLE V.val U.val hUV ⁻¹ᵁ (V.val : Scheme.{u}).basicOpen r)) :
+    ∃ (k : ℕ) (j : (B.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin k)) (V.val : Scheme.{u})),
       IsClosedImmersion j ∧
-        j ≫ (AffineSpace.over (ULift.{u} (Fin k)) (V.1 : Scheme.{u})).hom =
-          B.1.ι ≫ f.resLE V.1 U.1 hUV ∧
+        j ≫ (AffineSpace.over (ULift.{u} (Fin k)) (V.val : Scheme.{u})).hom =
+          B.val.ι ≫ f.resLE V.val U.val hUV ∧
           Scheme.Modules.IsPseudoCoherentFromAfterPushforward j
-            ((Scheme.Modules.restrictFunctor B.1.ι).mapDerivedCategory.obj
-              ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E)) m := by
+            ((Scheme.Modules.restrictFunctor B.val.ι).mapDerivedCategory.obj
+              ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E)) m := by
   obtain ⟨n, i, hi, hio, hipc⟩ := hP
   have := hi
-  have hPaff : IsAffine (P.1 : Scheme.{u}) := P.2
-  have hTaff : IsAffine (T.1 : Scheme.{u}) := T.2
-  have hVaff : IsAffine (V.1 : Scheme.{u}) := V.2
-  have hBaff : IsAffine (B.1 : Scheme.{u}) := B.2
-  have hWaffOpen : IsAffineOpen ((V.1 : Scheme.{u}).basicOpen r) :=
-    (isAffineOpen_top (V.1 : Scheme.{u})).basicOpen r
-  have hWaff : IsAffine (((V.1 : Scheme.{u}).basicOpen r : (V.1 : Scheme.{u}).Opens) :
+  have hPaff : IsAffine (P.val : Scheme.{u}) := P.property
+  have hTaff : IsAffine (T.val : Scheme.{u}) := T.property
+  have hVaff : IsAffine (V.val : Scheme.{u}) := V.property
+  have hBaff : IsAffine (B.val : Scheme.{u}) := B.property
+  have hWaffOpen : IsAffineOpen ((V.val : Scheme.{u}).basicOpen r) :=
+    (isAffineOpen_top (V.val : Scheme.{u})).basicOpen r
+  have hWaff : IsAffine (((V.val : Scheme.{u}).basicOpen r : (V.val : Scheme.{u}).Opens) :
     Scheme.{u}) := hWaffOpen
-  set a : (B.1 : Scheme.{u}) ⟶ (P.1 : Scheme.{u}) :=
-    (B.1.ι ≫ U.1.ι).liftOpens P.1 (fun x => (hB x.2).1)
-  set b : (((V.1 : Scheme.{u}).basicOpen r : (V.1 : Scheme.{u}).Opens) : Scheme.{u}) ⟶
-      (T.1 : Scheme.{u}) :=
-    (((V.1 : Scheme.{u}).basicOpen r).ι ≫ V.1.ι).liftOpens T.1 (fun x => hr x.2)
-  set g : (B.1 : Scheme.{u}) ⟶
-      (((V.1 : Scheme.{u}).basicOpen r : (V.1 : Scheme.{u}).Opens) : Scheme.{u}) :=
-    (B.1.ι ≫ f.resLE V.1 U.1 hUV).liftOpens ((V.1 : Scheme.{u}).basicOpen r)
-      (fun x => (hB x.2).2)
-  have haι : a ≫ P.1.ι = B.1.ι ≫ U.1.ι := Scheme.Hom.liftOpens_ι _ _ _
-  have hbι : b ≫ T.1.ι = ((V.1 : Scheme.{u}).basicOpen r).ι ≫ V.1.ι :=
+  set a : (B.val : Scheme.{u}) ⟶ (P.val : Scheme.{u}) :=
+    (B.val.ι ≫ U.val.ι).liftOpens P.val (fun x => (hB x.property).1)
+  set b : (((V.val : Scheme.{u}).basicOpen r : (V.val : Scheme.{u}).Opens) : Scheme.{u}) ⟶
+      (T.val : Scheme.{u}) :=
+    (((V.val : Scheme.{u}).basicOpen r).ι ≫ V.val.ι).liftOpens T.val (fun x => hr x.property)
+  set g : (B.val : Scheme.{u}) ⟶
+      (((V.val : Scheme.{u}).basicOpen r : (V.val : Scheme.{u}).Opens) : Scheme.{u}) :=
+    (B.val.ι ≫ f.resLE V.val U.val hUV).liftOpens ((V.val : Scheme.{u}).basicOpen r)
+      (fun x => (hB x.property).2)
+  have haι : a ≫ P.val.ι = B.val.ι ≫ U.val.ι := Scheme.Hom.liftOpens_ι _ _ _
+  have hbι : b ≫ T.val.ι = ((V.val : Scheme.{u}).basicOpen r).ι ≫ V.val.ι :=
     Scheme.Hom.liftOpens_ι _ _ _
-  have hgι : g ≫ ((V.1 : Scheme.{u}).basicOpen r).ι = B.1.ι ≫ f.resLE V.1 U.1 hUV :=
+  have hgι : g ≫ ((V.val : Scheme.{u}).basicOpen r).ι = B.val.ι ≫ f.resLE V.val U.val hUV :=
     Scheme.Hom.liftOpens_ι _ _ _
   have hao : IsOpenImmersion a := Scheme.Hom.isOpenImmersion_liftOpens _ _ _
   have hbo : IsOpenImmersion b := Scheme.Hom.isOpenImmersion_liftOpens _ _ _
-  have e1 : (g ≫ b) ≫ T.1.ι = (B.1.ι ≫ U.1.ι) ≫ f := by
+  have e1 : (g ≫ b) ≫ T.val.ι = (B.val.ι ≫ U.val.ι) ≫ f := by
     rw [Category.assoc, hbι, ← Category.assoc, hgι, Category.assoc,
       Scheme.Hom.resLE_comp_ι, ← Category.assoc]
-  have e2 : (a ≫ f.resLE T.1 P.1 hPT) ≫ T.1.ι = (B.1.ι ≫ U.1.ι) ≫ f := by
+  have e2 : (a ≫ f.resLE T.val P.val hPT) ≫ T.val.ι = (B.val.ι ≫ U.val.ι) ≫ f := by
     rw [Category.assoc, Scheme.Hom.resLE_comp_ι, ← Category.assoc, haι]
-  have hcomm : g ≫ b = a ≫ f.resLE T.1 P.1 hPT :=
-    (cancel_mono T.1.ι).1 (e1.trans e2.symm)
+  have hcomm : g ≫ b = a ≫ f.resLE T.val P.val hPT :=
+    (cancel_mono T.val.ι).1 (e1.trans e2.symm)
   obtain ⟨k₁, j₁, hj₁, hj₁o, hj₁pc⟩ :=
-    exists_isPseudoCoherentFromAfterPushforward_openSource (f.resLE T.1 P.1 hPT) a i hio _ m hipc
+    exists_isPseudoCoherentFromAfterPushforward_openSource (f.resLE T.val P.val
+        hPT) a i hio _ m hipc
   have := hj₁
   obtain ⟨j₂, hj₂, hj₂o, hj₂pc⟩ :=
     exists_isPseudoCoherentFromAfterPushforward_shrinkBase b j₁ g (by rw [hcomm, hj₁o]) _ m hj₁pc
@@ -482,9 +486,10 @@ public theorem isPseudoCoherentFromAfterPushforward_overlap [LocallyOfFiniteType
       infer_instance)
   obtain ⟨k₃, j₃, hj₃, hj₃o, hj₃pc⟩ :=
     exists_isPseudoCoherentFromAfterPushforward_basicOpenBase
-      ⟨(V.1 : Scheme.{u}).basicOpen r, hWaffOpen⟩ ⟨r, rfl⟩ g j₂ hj₂o _ m hj₂pc
+      ⟨(V.val : Scheme.{u}).basicOpen r, hWaffOpen⟩ ⟨r, rfl⟩ g j₂ hj₂o _ m hj₂pc
   refine ⟨k₃, j₃, hj₃, by rw [hj₃o, hgι], ?_⟩
-  exact isPseudoCoherentFromAfterPushforward_restrict_restrict_of_comm a P.1.ι B.1.ι U.1.ι haι j₃
+  exact isPseudoCoherentFromAfterPushforward_restrict_restrict_of_comm a P.val.ι B.val.ι U.val.ι
+    haι j₃
     E m hj₃pc
 
 /-- **Stacks 09UJ.** For `f : X ⟶ S` locally of finite type, `E` an object of the derived
@@ -508,16 +513,16 @@ asserts the existence of. This is the equivalence of Stacks 09VC
 two objects with separately chosen witnesses be compared at one common closed immersion. -/
 public theorem IsPseudoCoherentFromOnAffinePair.forall_isClosedImmersion [LocallyOfFiniteType f]
     {E : DerivedCategory X.Modules} {m : ℤ} {U : X.affineOpens} {V : S.affineOpens}
-    {hUV : U.1 ≤ f ⁻¹ᵁ V.1} (h : f.IsPseudoCoherentFromOnAffinePair E m U V hUV) (n : ℕ)
-    (i : (U.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u}))
+    {hUV : U.val ≤ f ⁻¹ᵁ V.val} (h : f.IsPseudoCoherentFromOnAffinePair E m U V hUV) (n : ℕ)
+    (i : (U.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u}))
     (hi : IsClosedImmersion i)
-    (hio : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom =
-      f.resLE V.1 U.1 hUV) :
+    (hio : i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom =
+      f.resLE V.val U.val hUV) :
     Scheme.Modules.IsPseudoCoherentFromAfterPushforward i
-      ((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategory.obj E) m :=
-  have : IsAffine (U.1 : Scheme.{u}) := U.2
-  have : IsAffine (V.1 : Scheme.{u}) := V.2
-  (Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_fin (f.resLE V.1 U.1 hUV) _ m).1 h n i
+      ((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategory.obj E) m :=
+  have : IsAffine (U.val : Scheme.{u}) := U.property
+  have : IsAffine (V.val : Scheme.{u}) := V.property
+  (Scheme.Modules.isPseudoCoherentFrom_some_iff_forall_fin (f.resLE V.val U.val hUV) _ m).1 h n i
     hi hio
 
 /-- **Stacks 09UJ, the final assertion.** If `E` is `m`-pseudo-coherent relative to `S`, then for
@@ -537,41 +542,41 @@ public theorem IsPseudoCoherentFrom.resLE [LocallyOfFiniteType f]
     IsPseudoCoherentFrom (f.resLE V U hUV)
       ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj E) m := by
   refine isPseudoCoherentFrom_of_forall_affinePair _ _ m fun A B hAB => ?_
-  set A' : X.affineOpens := ⟨U.ι ''ᵁ A.1, A.2.image_of_isOpenImmersion U.ι⟩
-  set B' : S.affineOpens := ⟨V.ι ''ᵁ B.1, B.2.image_of_isOpenImmersion V.ι⟩
-  have hA'aff : IsAffine (A'.1 : Scheme.{u}) := A'.2
-  have hB'aff : IsAffine (B'.1 : Scheme.{u}) := B'.2
-  have hAaff : IsAffine (A.1 : Scheme.{u}) := A.2
-  have haι : (U.ι.isoImage A.1).hom ≫ A'.1.ι = A.1.ι ≫ U.ι := U.ι.isoImage_hom_ι A.1
-  have hbι : (V.ι.isoImage B.1).hom ≫ B'.1.ι = B.1.ι ≫ V.ι := V.ι.isoImage_hom_ι B.1
-  have hA'B' : A'.1 ≤ f ⁻¹ᵁ B'.1 := by
+  set A' : X.affineOpens := ⟨U.ι ''ᵁ A.val, A.property.image_of_isOpenImmersion U.ι⟩
+  set B' : S.affineOpens := ⟨V.ι ''ᵁ B.val, B.property.image_of_isOpenImmersion V.ι⟩
+  have hA'aff : IsAffine (A'.val : Scheme.{u}) := A'.property
+  have hB'aff : IsAffine (B'.val : Scheme.{u}) := B'.property
+  have hAaff : IsAffine (A.val : Scheme.{u}) := A.property
+  have haι : (U.ι.isoImage A.val).hom ≫ A'.val.ι = A.val.ι ≫ U.ι := U.ι.isoImage_hom_ι A.val
+  have hbι : (V.ι.isoImage B.val).hom ≫ B'.val.ι = B.val.ι ≫ V.ι := V.ι.isoImage_hom_ι B.val
+  have hA'B' : A'.val ≤ f ⁻¹ᵁ B'.val := by
     rintro x ⟨y, hy, rfl⟩
     exact ⟨(f.resLE V U hUV).base y, hAB hy,
       congrArg (fun k : (U : Scheme.{u}) ⟶ S => k.base y) (Scheme.Hom.resLE_comp_ι f hUV)⟩
   obtain ⟨n, i, hi, hio, hipc⟩ :=
     isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hE A' B' hA'B'
   have := hi
-  have e1 : ((U.ι.isoImage A.1).hom ≫ f.resLE B'.1 A'.1 hA'B') ≫ B'.1.ι =
-      (A.1.ι ≫ U.ι) ≫ f := by
+  have e1 : ((U.ι.isoImage A.val).hom ≫ f.resLE B'.val A'.val hA'B') ≫ B'.val.ι =
+      (A.val.ι ≫ U.ι) ≫ f := by
     rw [Category.assoc, Scheme.Hom.resLE_comp_ι, ← Category.assoc, haι]
-  have e2 : (((f.resLE V U hUV).resLE B.1 A.1 hAB) ≫ (V.ι.isoImage B.1).hom) ≫ B'.1.ι =
-      (A.1.ι ≫ U.ι) ≫ f := by
+  have e2 : (((f.resLE V U hUV).resLE B.val A.val hAB) ≫ (V.ι.isoImage B.val).hom) ≫ B'.val.ι =
+      (A.val.ι ≫ U.ι) ≫ f := by
     rw [Category.assoc, hbι, Scheme.Hom.resLE_comp_ι_assoc, Scheme.Hom.resLE_comp_ι,
       ← Category.assoc]
   obtain ⟨k₁, j₁, hj₁, hj₁o, hj₁pc⟩ :=
-    exists_isPseudoCoherentFromAfterPushforward_openSource (f.resLE B'.1 A'.1 hA'B')
-      (U.ι.isoImage A.1).hom i hio _ m hipc
+    exists_isPseudoCoherentFromAfterPushforward_openSource (f.resLE B'.val A'.val hA'B')
+      (U.ι.isoImage A.val).hom i hio _ m hipc
   have := hj₁
-  have hcomm : (f.resLE V U hUV).resLE B.1 A.1 hAB ≫ (V.ι.isoImage B.1).hom =
-      j₁ ≫ (AffineSpace.over (ULift.{u} (Fin k₁)) (B'.1 : Scheme.{u})).hom := by
+  have hcomm : (f.resLE V U hUV).resLE B.val A.val hAB ≫ (V.ι.isoImage B.val).hom =
+      j₁ ≫ (AffineSpace.over (ULift.{u} (Fin k₁)) (B'.val : Scheme.{u})).hom := by
     rw [hj₁o]
-    exact (cancel_mono B'.1.ι).1 (e2.trans e1.symm)
+    exact (cancel_mono B'.val.ι).1 (e2.trans e1.symm)
   obtain ⟨j₂, hj₂, hj₂o, hj₂pc⟩ :=
-    exists_isPseudoCoherentFromAfterPushforward_shrinkBase (V.ι.isoImage B.1).hom j₁
-      ((f.resLE V U hUV).resLE B.1 A.1 hAB) hcomm _ m hj₁pc
+    exists_isPseudoCoherentFromAfterPushforward_shrinkBase (V.ι.isoImage B.val).hom j₁
+      ((f.resLE V U hUV).resLE B.val A.val hAB) hcomm _ m hj₁pc
   refine ⟨k₁, j₂, hj₂, hj₂o, ?_⟩
-  exact isPseudoCoherentFromAfterPushforward_restrict_restrict_of_comm (U.ι.isoImage A.1).hom
-    A'.1.ι A.1.ι U.ι haι j₂ E m hj₂pc
+  exact isPseudoCoherentFromAfterPushforward_restrict_restrict_of_comm (U.ι.isoImage A.val).hom
+    A'.val.ι A.val.ι U.ι haι j₂ E m hj₂pc
 
 end Scheme.Hom
 

@@ -140,7 +140,7 @@ subfunctor `V ⊆ U` to the category of elements of `U`: it sends the pair `(A, 
 forgetting that the section `s` lies in `V`. -/
 def chartSubfunctorMap (V : Subfunctor U) :
     (fibredCategory B S hS V.toFunctor).val.obj ⥤ (fibredCategory B S hS U).val.obj where
-  obj z := ⟨z.base, Discrete.mk z.fiber.as.1⟩
+  obj z := ⟨z.base, Discrete.mk z.fiber.as.val⟩
   map {z z'} v := ⟨v.base, Discrete.eqToHom (congrArg Subtype.val (Discrete.eq_of_hom v.fiber))⟩
   map_id z := by
     refine Pseudofunctor.CoGrothendieck.Hom.ext _ _ rfl ?_
@@ -153,7 +153,7 @@ def chartSubfunctorMap (V : Subfunctor U) :
 section, read in `U`. -/
 @[simp] theorem chartSubfunctorMap_obj (V : Subfunctor U)
     (z : (fibredCategory B S hS V.toFunctor).val.obj) :
-    (chartSubfunctorMap V).obj z = ⟨z.base, Discrete.mk z.fiber.as.1⟩ := rfl
+    (chartSubfunctorMap V).obj z = ⟨z.base, Discrete.mk z.fiber.as.val⟩ := rfl
 
 /-- `AlgebraicGeometry.Stack.chartSubfunctorMap` sends a morphism of `El V` to a morphism of
 `El U` over the same morphism of the site. -/
@@ -199,7 +199,7 @@ abbrev chartLocusObj (z : (fibredCategory B S hS V.toFunctor).val.obj) :
   base := z.base
   x := (chartSubfunctorMap V).obj z
   y := ⟨c.toFunctor.obj ((chartSubfunctorMap V).obj z),
-    (hV z.base z.fiber.as.1).1 z.fiber.as.2⟩
+    (hV z.base z.fiber.as.val).1 z.fiber.as.property⟩
   hx := rfl
   hy := c.w_obj _
   iso := Iso.refl _

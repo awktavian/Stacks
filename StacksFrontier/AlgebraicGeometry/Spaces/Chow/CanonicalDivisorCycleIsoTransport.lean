@@ -167,9 +167,9 @@ theorem canonicalDivisorCycleAt_pushforwardOfIso (hcomp : e.hom ≫ sY = sX) {k 
   refine Subtype.ext (funext fun T => ?_)
   obtain ⟨T₀, rfl⟩ := IntegralClosedSubspace.surjective_pushforward_of_iso D.site D.base
     D.base_mem hX.1 hY.1 hdecX hdecY e T
-  show cycleClosedPushforward D hY.1 hX.1 hdecY
+  change cycleClosedPushforward D hY.1 hX.1 hdecY
       (isClosedImmersion_of_isIso D.site D.base D.base_mem e.hom)
-      (canonicalDivisorCycleAt D sX hX hintX _ _ _ _ hkX).1 _ = _
+      (canonicalDivisorCycleAt D sX hX hintX _ _ _ _ hkX).val _ = _
   rw [cycleClosedPushforward_apply_pushforward]
   by_cases hcod : codimension
       (integralClosedSubspaceSupport D.site D.base D.base_mem hX.1 T₀) = 1
@@ -183,9 +183,9 @@ theorem canonicalDivisorCycleAt_pushforwardOfIso (hcomp : e.hom ≫ sY = sX) {k 
             (isInvertibleModule_modulePullback_algebraicSpacesIsoOfIso D.site D.base
             D.base_mem hX.1 hY.1 e M hM) _
             (isRegularMeromorphicSection_pullbackMeromorphicSection_algebraicSpacesIsoOfIso
-              D.site D.base D.base_mem hX.1 hY.1 e M hM τ hτ) hkX).1 _ = _ from
+              D.site D.base D.base_mem hX.1 hY.1 e M hM τ hτ) hkX).val _ = _ from
         divisorCycleCoefficients_toIntegralClosedSubspace D sX hX hdecX _ _ _ _,
-      show (canonicalDivisorCycleAt D sY hY hintY M hM τ hτ hkY).1 _ = _ from
+      show (canonicalDivisorCycleAt D sY hY hintY M hM τ hτ hkY).val _ = _ from
         divisorCycleCoefficients_toIntegralClosedSubspace D sY hY hdecY M τ _ _]
     exact (orderOfVanishingSection_canonicalLocalRatio_pushforwardOfIso_eq_unconditional
       D.site D.base D.base_mem hdecX hdecY _
@@ -195,9 +195,9 @@ theorem canonicalDivisorCycleAt_pushforwardOfIso (hcomp : e.hom ≫ sY = sX) {k 
             (isInvertibleModule_modulePullback_algebraicSpacesIsoOfIso D.site D.base
             D.base_mem hX.1 hY.1 e M hM) _
             (isRegularMeromorphicSection_pullbackMeromorphicSection_algebraicSpacesIsoOfIso
-              D.site D.base D.base_mem hX.1 hY.1 e M hM τ hτ) hkX).1 T₀ = 0 from
+              D.site D.base D.base_mem hX.1 hY.1 e M hM τ hτ) hkX).val T₀ = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sX hX hdecX _ _ _ hcod,
-      show (canonicalDivisorCycleAt D sY hY hintY M hM τ hτ hkY).1 _ = 0 from
+      show (canonicalDivisorCycleAt D sY hY hintY M hM τ hτ hkY).val _ = 0 from
         divisorCycleCoefficients_of_codimension_ne_one D sY hY hdecY M τ _ (by
           rwa [codimension_integralClosedSubspaceSupport_pushforward_of_iso D.site D.base
             D.base_mem hX.1 hY.1 hdecY e T₀])]

@@ -77,15 +77,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar]
@@ -97,7 +97,7 @@ section LevelExt
 /-- The level `Fₙ → Gₙ` of a morphism of ℓ-adic sheaves, read on Mathlib's small étale site. -/
 abbrev LAdicSheaf.etaleLevelMap {F G : LAdicSheaf B X ℓ} (φ : F ⟶ G) (n : ℕ) :
     LAdicSheaf.etaleLevel B X ℓ F n ⟶ LAdicSheaf.etaleLevel B X ℓ G n :=
-  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
+  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
     (φ.app n)
 
 /-- **The level `n` of `Hⁱ_c(X_k̄, F)` is `Ext^i(ℤ/N_Y, pr^{-1}(j_! Fₙ))`**, `N = ℓⁿ⁺¹`,
@@ -149,7 +149,8 @@ theorem LAdicSheaf.levelExtEquiv_naturality [Finite k] {F G : LAdicSheaf B X ℓ
             (LAdicSheaf.levelComplexMap φ n))) =
       (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} ℤ_[ℓ]) (i : ℤ)).map
           ((compactSupportFrobeniusFunctor.{u, 0} ℤ_[ℓ] f j kbar).map
-            ((etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1)) X.1).mapCochainComplexPlus.map
+            ((etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1))
+                X.obj).mapCochainComplexPlus.map
               (LAdicSheaf.levelComplexMap φ n))) ≫
         (compactSupportFrobeniusCohomologyGroupRestrictScalarsIso (PadicInt.toZModPow (n + 1))
           f j kbar (LAdicSheaf.levelComplex B X ℓ G n) (i : ℤ)).inv :=
@@ -158,7 +159,7 @@ theorem LAdicSheaf.levelExtEquiv_naturality [Finite k] {F G : LAdicSheaf B X ℓ
     (LAdicSheaf.etaleLevelMap B X ℓ φ n) i
   let C := compactSupportFrobeniusFunctor.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar
   let Hz := DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) (i : ℤ)
-  let res := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.1
+  let res := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.obj
   let e₁ := fun (F : LAdicSheaf B X ℓ) => H.mapIso
     (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F n)
   let e₂ := fun (F : LAdicSheaf B X ℓ) => compactSupportFrobeniusCohomologyGroupRestrictScalarsIso
@@ -180,7 +181,7 @@ theorem LAdicSheaf.levelExtEquiv_naturality [Finite k] {F G : LAdicSheaf B X ℓ
           ((etaleModuleExtensionByZero.{u, 0} (ZMod (ℓ ^ (n + 1))) j.immersion).map
             (LAdicSheaf.etaleLevelMap B X ℓ φ n)))) (add_zero i) :=
     fun z => congrArg (fun g => g.hom z) h₃
-  show (e₃ G).hom.hom ((e₂ G).inv.hom ((e₁ G).hom.hom ((H.map ((padicCoefficientComplex B X ℓ).map
+  change (e₃ G).hom.hom ((e₂ G).inv.hom ((e₁ G).hom.hom ((H.map ((padicCoefficientComplex B X ℓ).map
       (LAdicSheaf.padicLevelMap φ n))).hom x))) = ((e₃ F).hom.hom ((e₂ F).inv.hom
         ((e₁ F).hom.hom x))).comp _ (add_zero i)
   rw [s₁, s₂]
@@ -228,7 +229,7 @@ theorem LAdicSheaf.levelExtEquiv_frobenius (F : LAdicSheaf B X ℓ) (i n : ℕ)
   have h₁ : e₁.hom.hom ((canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
       ((padicCoefficientComplex B X ℓ).obj (LAdicSheaf.padicLevel B X ℓ F n)) i).hom x) =
       (canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
-        ((etaleModuleRestrictScalars ρ X.1).mapCochainComplexPlus.obj
+        ((etaleModuleRestrictScalars ρ X.obj).mapCochainComplexPlus.obj
           (LAdicSheaf.levelComplex B X ℓ F n)) i).hom (e₁.hom.hom x) := by
     have := congrArg H.map (Fr.naturality lv.hom)
     simp only [Functor.map_comp] at this
@@ -236,7 +237,7 @@ theorem LAdicSheaf.levelExtEquiv_frobenius (F : LAdicSheaf B X ℓ) (i n : ℕ)
   have h₂ := restrictScalars_canonicalCompactSupportFrobeniusGroup ρ f j kbar p q hcard
     (LAdicSheaf.levelComplex B X ℓ F n) (i : ℤ)
   have h₂' : ∀ z, e₂.hom.hom ((canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
-      ((etaleModuleRestrictScalars ρ X.1).mapCochainComplexPlus.obj
+      ((etaleModuleRestrictScalars ρ X.obj).mapCochainComplexPlus.obj
         (LAdicSheaf.levelComplex B X ℓ F n)) i).hom z) =
       (canonicalCompactSupportFrobeniusGroup.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar p q hcard
         (LAdicSheaf.levelComplex B X ℓ F n) i).hom (e₂.hom.hom z) := by
@@ -247,7 +248,7 @@ theorem LAdicSheaf.levelExtEquiv_frobenius (F : LAdicSheaf B X ℓ) (i n : ℕ)
           (canonicalCompactSupportFrobeniusGroup.{u, 0} (ZMod (ℓ ^ (n + 1))) f j kbar p q hcard
             (LAdicSheaf.levelComplex B X ℓ F n) i) =
         canonicalCompactSupportFrobeniusGroup.{u, 0} ℤ_[ℓ] f j kbar p q hcard
-          ((etaleModuleRestrictScalars ρ X.1).mapCochainComplexPlus.obj
+          ((etaleModuleRestrictScalars ρ X.obj).mapCochainComplexPlus.obj
             (LAdicSheaf.levelComplex B X ℓ F n)) i ≫
         (compactSupportFrobeniusCohomologyGroupRestrictScalarsIso ρ f j kbar
           (LAdicSheaf.levelComplex B X ℓ F n) (i : ℤ)).inv := by
@@ -260,7 +261,7 @@ theorem LAdicSheaf.levelExtEquiv_frobenius (F : LAdicSheaf B X ℓ) (i n : ℕ)
   have hB : ((compactSupportFrobeniusSingleIsoExt (ZMod (ℓ ^ (n + 1))) f j kbar K i).inv).hom
       (e₃ y) = y := e₃.symm_apply_apply y
   rw [hB] at h₃
-  show e₃ (e₂.hom.hom (e₁.hom.hom _)) = _
+  change e₃ (e₂.hom.hom (e₁.hom.hom _)) = _
   rw [h₁]
   exact (congrArg (fun z => e₃ z) (h₂' (e₁.hom.hom x))).trans h₃
 
@@ -294,15 +295,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [Algebra k kbar]
@@ -315,14 +316,14 @@ private theorem isProper_pullback_snd_of_isProper {A C D : Scheme.{u}} (g : A �
 omit [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [AlgebraicGeometry.IsNoetherian X.1] [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f]
+  [AlgebraicGeometry.IsNoetherian X.obj] [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f]
   [IsSeparated f] in
 /-- **An injective trace on `H²(X̄_k̄, ℤ/ℓⁿ⁺¹)` at every level**, when `X̄_k̄` is a smooth proper
 curve over the algebraically closed field `k̄` in which `ℓ` is invertible. -/
@@ -450,7 +451,7 @@ theorem LAdicSheaf.curveLevelPairing_map [Finite k]
   have := Fintype.ofFinite k
   obtain ⟨_, _, _⟩ := tensorRight_exact_of_flat _ (hflat₁ n)
   obtain ⟨_, _, _⟩ := tensorRight_exact_of_flat _ (hflat₂ n)
-  show t n (Stacks.ExtCup.cup.{u + 1, _, _}
+  change t n (Stacks.ExtCup.cup.{u + 1, _, _}
       (inverseImageConstantPairing
         (fieldBaseChangeProj (Over.mk j.toBase) kbar) (ℓ ^ (n + 1)) (μ₂ n))
       (LAdicSheaf.levelExtEquiv B X ℓ f j kbar F₂ 1 n
@@ -486,7 +487,7 @@ terms of `F` killed by `ℓ^K`), for injective traces `tₙ` on `H²(X̄_k̄, �
 theorem LAdicSheaf.curveLevelPairing_bounds [IsAlgClosed kbar]
     [IsCurve kbar (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
     [Smooth (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar))]
-    [Nonempty X.1] (hℓ : IsUnit (ℓ : kbar))
+    [Nonempty X.obj] (hℓ : IsUnit (ℓ : kbar))
     (t : ∀ n : ℕ, Ext.{u + 1} (𝟙_ (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1)))
         (fieldBaseChange (Over.mk j.toBase) kbar)))
         (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ (n + 1)))
@@ -549,7 +550,7 @@ theorem LAdicSheaf.curveLevelPairing_bounds [IsAlgClosed kbar]
   have : IsProper (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k kbar)) :=
     isProper_pullback_snd_of_isProper _ _ (inferInstanceAs (IsProper j.toBase))
   have : Nonempty (fieldBaseChange (Over.mk f) kbar) := by
-    obtain ⟨x⟩ := ‹Nonempty X.1›
+    obtain ⟨x⟩ := ‹Nonempty X.obj›
     obtain ⟨y, -, -⟩ := Scheme.Pullback.exists_preimage_pullback x (default : Spec (.of kbar))
       (f := f) (g := specAlgebraMap k kbar) (Subsingleton.elim _ _)
     exact ⟨y⟩
@@ -595,7 +596,7 @@ theorem LAdicSheaf.curveLevelPairing_bounds [IsAlgClosed kbar]
             ((padicCoefficientComplex B X ℓ).obj (LAdicSheaf.padicLevel B X ℓ F' n)) 1).hom y) =
         t n (constantExtRestriction (ZMod (ℓ ^ (n + 1))) πb 2
           (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) (φ n x) (φ' n y) hji)) := by
-      show t n (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) (φ n _) (φ' n _) hji) = _
+      change t n (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) (φ n _) (φ' n _) hji) = _
       rw [← key]
       exact congrArg₂ (fun a b => t n (Stacks.ExtCup.cup.{u + 1, _, _} (μY n) a b hji))
         (LAdicSheaf.levelExtEquiv_frobenius B X ℓ f j kbar p q hcard F 1 n x)

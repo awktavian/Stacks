@@ -104,7 +104,7 @@ private lemma supported_on_preimage_iff_pushforward_supported
       have hmapW0 : (Opens.map f.base).map iWU0 = homOfLE hpreW := Subsingleton.elim _ _
       rw [hmapW, hmapW0] at heq
       exact heq.trans (map_zero (F.presheaf.map (homOfLE hpreW).op).hom)
-    show F.presheaf.germ (f ⁻¹ᵁ U) x hx s = 0
+    change F.presheaf.germ (f ⁻¹ᵁ U) x hx s = 0
     rw [← TopCat.Presheaf.germ_res_apply F.presheaf (homOfLE hpreW) x hxpreW, hres]
     exact map_zero _
 
@@ -115,8 +115,8 @@ private lemma range_sheafSubmodule_inclusion {X : Scheme.{u}} {M : X.Modules}
   ext s
   constructor
   · rintro ⟨t, ht⟩
-    change t.1 = s at ht
-    subst s; exact t.2
+    change t.val = s at ht
+    subst s; exact t.property
   · exact fun hs => ⟨⟨s, hs⟩, rfl⟩
 
 /-- The range of the pushforward of the inclusion of a subsheaf, on an open `U`, consists of the
@@ -165,7 +165,7 @@ theorem range_pushforward_supportedSectionsSubmodule_eq
   rw [range_pushforward_sheafSubmodule_inclusion f N U, hP,
     range_sheafSubmodule_inclusion P U]
   ext s
-  show ((Scheme.Modules.pushforward_obj_obj f F U ▸ s : Γ(F, f ⁻¹ᵁ U)) ∈
+  change ((Scheme.Modules.pushforward_obj_obj f F U ▸ s : Γ(F, f ⁻¹ᵁ U)) ∈
       N.toSubmodule.obj (op (f ⁻¹ᵁ U))) ↔
     s ∈ P.toSubmodule.obj (op U)
   rw [mem_supportedSectionsSubmodule_iff,

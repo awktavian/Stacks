@@ -80,6 +80,10 @@ left, so each side is turned around by the symmetry of the tensor product.
 * [Stacks Project, Tag 01CI](https://stacks.math.columbia.edu/tag/01CI)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry TopologicalSpace RingedSpaceModuleAdjunction

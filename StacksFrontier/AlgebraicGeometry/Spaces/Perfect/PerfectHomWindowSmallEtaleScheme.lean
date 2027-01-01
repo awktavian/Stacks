@@ -33,10 +33,6 @@ gives a window for `K₀`.  That window serves for `K`: an object `L` of `D_QCoh
 `ε^*` commutes with cohomology and detects the vanishing of a module (Stacks 08H8), and `ε^*` is
 fully faithful on `D_QCoh`.
 
-This file is kept apart from the algebraic-space files that consume it: their import closure
-carries an `Abelian (SheafOfModules …)` instance at a `max` module universe against which the
-derived category of `𝒪_{T_étale}`-modules does not elaborate.
-
 The derived categories are the standard models, `CategoryTheory.HasDerivedCategory.standard`
 being a local instance of high priority as in the scheme statement of Stacks 09M4 applied here.
 
@@ -48,6 +44,10 @@ being a local instance of high priority as in the scheme statement of Stacks 09M
 * [Stacks Project, Tag 08H8](https://stacks.math.columbia.edu/tag/08H8)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.HomWindow
@@ -57,26 +57,6 @@ universe u
 attribute [local instance 100000] HasDerivedCategory.standard
 
 namespace AlgebraicGeometry.SmallEtale
-
-/-- The `𝒪`-modules on the small étale site of a scheme form an abelian category, at the module
-universe of the structure sheaf.  This is `SheafOfModules.instAbelian`, named so that it can be
-made a local instance of high priority: the import closure of this file also carries an
-`Abelian (SheafOfModules …)` instance at a `max` module universe, and instance search tries that
-one first and gets stuck on the universe constraint `u + 1 =?= max (u + 1) ?v`. -/
-noncomputable abbrev smallEtaleModulesAbelian (E : BigEtaleSite.{u}) (T : Scheme.{u})
-    (hT : E.Contains T) : Abelian (SheafOfModules.{u} (structureSheaf E T hT)) :=
-  SheafOfModules.instAbelian _
-
-/-- `smallEtaleModulesAbelian` at the spelling `AlgebraicGeometry.RingedSite.ringSheaf` of the
-structure sheaf, in which the perfectness predicate of Stacks 08G5 asks for its derived category.
-The two spellings are equal by `smallEtaleRingedSite_ringSheaf`, which is `rfl`. -/
-noncomputable abbrev smallEtaleRingedSiteModulesAbelian (E : BigEtaleSite.{u}) (T : Scheme.{u})
-    (hT : E.Contains T) :
-    Abelian (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite E T hT).O)) :=
-  smallEtaleModulesAbelian E T hT
-
-attribute [local instance 100000] smallEtaleModulesAbelian smallEtaleRingedSiteModulesAbelian
 
 variable (E : BigEtaleSite.{u}) (T : Scheme.{u}) (hT : E.Contains T)
   [CompactSpace T] [QuasiSeparatedSpace T]
@@ -104,7 +84,7 @@ theorem hasHomWindow_of_isPerfect
       (associatedModuleOfSheaf E T hT).mapDerivedCategory.obj (e.inverse.obj M).obj ≅ M.obj :=
     (DerivedCategoryB.derivedCategoryB (qcohOnSite E T hT)).ι.mapIso (e.counitIso.app M)
   have hK₀ : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := T.toRingedSpace) K₀.obj := by
-    refine (Stacks.Cohomology.PerfectComplexes.isPerfect_iff_ringedSite _ _).2 ?_
+    refine (Stacks.Cohomology.PerfectComplexes.isPerfect_iff_ringedSite T.toRingedSpace _).2 ?_
     exact isPerfectZariski_of_isPerfectSmallEtale E T hT K₀.obj
       (RingedSite.IsPerfect.of_iso (smallEtaleRingedSite E T hT) hK (eM K').symm)
   obtain ⟨a, b, hab, hwin⟩ :=

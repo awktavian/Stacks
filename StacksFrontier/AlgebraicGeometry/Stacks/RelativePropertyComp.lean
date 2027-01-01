@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.SmallerBaseRestriction
 public import StacksFrontier.AlgebraicGeometry.Stacks.RelativeProperty
 public import StacksFrontier.AlgebraicGeometry.Stacks.RepresentabilityComp
 public import StacksFrontier.CategoryTheory.FiberedInGroupoids.Representability.SliceBaseChangeComposite
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # A relative property stable under composition is stable under composition (Stacks 045B)
@@ -94,13 +95,13 @@ structural morphism of `U` of an algebraic space over `U` is an algebraic space 
 the image of the forward functor of Stacks 04SG, after forgetting the morphism to the
 representable algebraic space of `U`. -/
 theorem isAlgebraicSpace_relocalizePresheaf (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F) :
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F) :
     IsAlgebraicSpace B S hS ((relocalizePresheafFunctor U.hom).obj F) :=
   AlgebraicGeometry.isAlgebraicSpace_of_iso B S hS
-    ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app
+    ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app
       ⟨F, hF⟩).symm
-    ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
+    ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
 
 /-- **Stacks 04SG.** The morphism of algebraic spaces over `S` that the relative-property
 statements of Stacks 03YK and Stacks 026O are about — the structural morphism of the image of `F`
@@ -109,49 +110,52 @@ the relocalization's own structural morphism `CategoryTheory.OverShriek.relocali
 does. -/
 theorem prop_relocalizeToYoneda_iff (P : MorphismProperty (AlgebraicSpaces B S hS))
     [P.RespectsIso] (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F) :
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F) :
     P (ObjectProperty.homMk (relocalizeToYoneda U.hom F) :
         (⟨(relocalizePresheafFunctor U.hom).obj F,
             isAlgebraicSpace_relocalizePresheaf B S hS U F hF⟩ : AlgebraicSpaces B S hS) ⟶
           ⟨yoneda.obj (Over.mk U.hom), isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)⟩) ↔
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
   have hiso : IsIso (ObjectProperty.homMk
-        ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).inv.app
+        ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).inv.app
           ⟨F, hF⟩) :
       (⟨(relocalizePresheafFunctor U.hom).obj F,
           isAlgebraicSpace_relocalizePresheaf B S hS U F hF⟩ : AlgebraicSpaces B S hS) ⟶
-        ⟨((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).obj.left,
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+        ⟨((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩).obj.left,
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
             ⟨F, hF⟩).property⟩) :=
     ⟨⟨ObjectProperty.homMk
-        ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).hom.app
+        ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).hom.app
           ⟨F, hF⟩),
       ObjectProperty.hom_ext _ (by simp), ObjectProperty.hom_ext _ (by simp)⟩⟩
   have hfac : (ObjectProperty.homMk
-        ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).inv.app
+        ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).inv.app
           ⟨F, hF⟩) :
       (⟨(relocalizePresheafFunctor U.hom).obj F,
           isAlgebraicSpace_relocalizePresheaf B S hS U F hF⟩ : AlgebraicSpaces B S hS) ⟶
-        ⟨((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).obj.left,
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+        ⟨((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩).obj.left,
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
             ⟨F, hF⟩).property⟩) ≫
         algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩) =
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩) =
       ObjectProperty.homMk (relocalizeToYoneda U.hom F) :=
     ObjectProperty.hom_ext _
-      (relocalizeToYoneda_eq B U.left.1 S U.left.2 hS U.hom ⟨F, hF⟩)
+      (relocalizeToYoneda_eq B U.left.obj S U.left.property hS U.hom ⟨F, hF⟩)
   have key := P.cancel_left_of_respectsIso (ObjectProperty.homMk
-        ((spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).inv.app
+        ((spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).inv.app
           ⟨F, hF⟩) :
       (⟨(relocalizePresheafFunctor U.hom).obj F,
           isAlgebraicSpace_relocalizePresheaf B S hS U F hF⟩ : AlgebraicSpaces B S hS) ⟶
-        ⟨((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).obj.left,
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+        ⟨((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩).obj.left,
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
             ⟨F, hF⟩).property⟩)
     (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))
   rw [hfac] at key
   exact key
 
@@ -199,38 +203,39 @@ theorem prop_comp_of_atlasDescent
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hPf : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
     (hPg : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒴.val.p 𝒵.val.p z
             (CatFiberedInGroupoids.homFunctor g))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒵.val.p z
             (CatFiberedInGroupoids.homFunctor (f ≫ g)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   intro U zz hz Fp hFp hE
   obtain ⟨E⟩ := hE
   obtain ⟨Gq, hGq, ⟨EG⟩⟩ := hg U zz hz
@@ -252,8 +257,8 @@ theorem prop_comp_of_atlasDescent
       exists_isPullback_baseChangeNatTrans U.hom zz f.hom.w E EG g.hom.w hz
         𝒳.property 𝒴.property 𝒵.property T.left T.hom aa
     obtain ⟨F', hF', ⟨E'⟩⟩ := hf (Over.mk T.hom) y hy
-    have hfib : IsAlgebraicSpace B T.left.1 T.left.2 fib :=
-      isAlgebraicSpace_of_iso B T.left.1 T.left.2 (isoOfEquivalenceOver Efib E') hF'
+    have hfib : IsAlgebraicSpace B T.left.obj T.left.property fib :=
+      isAlgebraicSpace_of_iso B T.left.obj T.left.property (isoOfEquivalenceOver Efib E') hF'
     have hΛfib := Space.isAlgebraicSpace_relocalizePresheaf B S hS (Over.mk T.hom) fib hfib
     have hPfib : P (ObjectProperty.homMk (relocalizeToYoneda T.hom fib) :
         (⟨(relocalizePresheafFunctor T.hom).obj fib, hΛfib⟩ : AlgebraicSpaces B S hS) ⟶

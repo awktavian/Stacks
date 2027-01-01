@@ -52,10 +52,6 @@ identify with the strict one.  Finally the first two objects of the two triangle
 comparison-isomorphic through `CategoryTheory.Functor.mapDerivedCategoryComp`, so the two
 triangles are compared through `CategoryTheory.Pretriangulated.Triangle.isoMk`.
 
-The library's `AlgebraicGeometry.Space.exists_hom_of_glueData` of
-`StacksFrontier/AlgebraicGeometry/Spaces/Perfect/MayerVietorisGlueing.lean` is the same induced
-morphism with the triangle taken as a hypothesis; here it is proved.
-
 ## References
 
 * [Stacks Project, Tag 08HB](https://stacks.math.columbia.edu/tag/08HB)
@@ -63,6 +59,11 @@ morphism with the triangle taken as a hypothesis; here it is proved.
 * [Stacks Project, Tag 08H9](https://stacks.math.columbia.edu/tag/08H9)
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -72,28 +73,24 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
--- The universe-polymorphic `Abelian` instance of `Stacks.Cohomology.SiteModules`, imported with
--- `AlgebraicGeometry.Space.Modules` undetermined; the instance of Mathlib is the one used here.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 section Data
 
-variable [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+variable [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   [shriekU.Additive] [PreservesFiniteLimits shriekU] [PreservesFiniteColimits shriekU]
   [shriekV.Additive] [PreservesFiniteLimits shriekV] [PreservesFiniteColimits shriekV]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
@@ -113,7 +110,7 @@ and whose second map is the sum of the counits of the derived adjunctions. -/
 theorem mem_distTriang_mayerVietorisGlueMap (adjU : shriekU ⊣ edsRestrictOpen B S hS hsq)
     (adjV : shriekV ⊣ edsRestrictEtale B S hS hsq)
     (adjP : shriekP ⊣ edsRestrictInter B S hS hsq)
-    (F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ δ, Triangle.mk
         (biprod.lift
           (mayerVietorisGlueMap adjP.mapDerivedCategory adjU.mapDerivedCategory
@@ -122,7 +119,7 @@ theorem mem_distTriang_mayerVietorisGlueMap (adjU : shriekU ⊣ edsRestrictOpen 
             (edsDerivedRestrictCompEtale B S hS hsq) F)))
         (biprod.desc (adjU.mapDerivedCategory.counit.app F)
           (adjV.mapDerivedCategory.counit.app F)) δ ∈
-      distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) := by
+      distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) := by
   obtain ⟨δ, hδ⟩ := mem_distTriang_mayerVietoris B S hS hsq adjU adjV
     (edsShriekOpenComparison B S hS hsq adjU adjP)
     (edsShriekEtaleComparison B S hS hsq adjV adjP)
@@ -171,11 +168,11 @@ theorem exists_hom_of_glueData_of_isElementaryDistinguishedSquare
     (adjU : shriekU ⊣ edsRestrictOpen B S hS hsq)
     (adjV : shriekV ⊣ edsRestrictEtale B S hS hsq)
     (adjP : shriekP ⊣ edsRestrictInter B S hS hsq)
-    (F E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (F E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     {A : DerivedCategory
-      (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2)}
+      (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property)}
     {Bo : DerivedCategory
-      (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2)}
+      (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property)}
     (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
     (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo)
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅
@@ -244,19 +241,19 @@ V is b ∘ g. The compatibility over P is written with the identifications edsDe
 and edsDerivedRestrictCompEtale of the iterated restrictions with the restriction to P"]
 theorem exists_glued_object_and_hom
     (A : DerivedCategory
-      (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2))
+      (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property))
     (Bo : DerivedCategory
-      (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+      (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅
       (edsRestrictSnd B S hS hsq).mapDerivedCategory.obj Bo) :
-    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
       (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
       (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo),
       c.hom = (edsRestrictFst B S hS hsq).mapDerivedCategory.map f.inv ≫
           (edsDerivedRestrictCompOpen B S hS hsq).hom.app F ≫
             (edsDerivedRestrictCompEtale B S hS hsq).inv.app F ≫
             (edsRestrictSnd B S hS hsq).mapDerivedCategory.map g.hom ∧
-        ∀ (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+        ∀ (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
           (a : A ⟶ (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj E)
           (b : Bo ⟶ (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj E),
           (edsRestrictFst B S hS hsq).mapDerivedCategory.map a ≫

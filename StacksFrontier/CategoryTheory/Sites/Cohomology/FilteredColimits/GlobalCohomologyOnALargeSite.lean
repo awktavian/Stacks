@@ -386,7 +386,7 @@ lemma exists_coveringSet_of_sheafEquivalence
       refine hTepi g₂ h₂ fun j => ?_
       apply E.inverse.map_injective
       rw [E.inverse.map_comp, E.inverse.map_comp, hg₂, hh₂, hmap, Category.assoc,
-        Category.assoc, ← Category.assoc (f₀ j.1), ← Category.assoc (f₀ j.1), hgh j]
+        Category.assoc, ← Category.assoc (f₀ j.val), ← Category.assoc (f₀ j.val), hgh j]
     exact (cancel_mono (E.unitIso.app Z₀).hom).1 (by rw [← hg₂, ← hh₂, key])
 
 end CoveringSet

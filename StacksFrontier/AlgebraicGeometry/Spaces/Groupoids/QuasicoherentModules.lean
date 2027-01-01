@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.More.Diagrams
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.TransitionTransport
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleModulePullbackComp
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Quasi-coherent modules on a groupoid in algebraic spaces
@@ -145,7 +146,7 @@ private theorem identityArrow_app_source_target (G : GroupoidInAlgebraicSpaces B
       G.target.hom.app T ((identityArrow G).hom.app T x) = x := by
   let _ := G.toGroupoidInFunctors.evaluationGroupoid T
   have h := (G.toGroupoidInFunctors.evaluationArrowEquiv T
-    (show G.toGroupoidInFunctors.Evaluation T from x) x (𝟙 _)).2
+    (show G.toGroupoidInFunctors.Evaluation T from x) x (𝟙 _)).property
   rw [Deformation.GroupoidInFunctors.evaluationArrowEquiv_id] at h
   rw [identityArrow_hom_app]
   exact h
@@ -197,7 +198,7 @@ arrow space: the inverse image of `α` along `f`, with the composition isomorphi
 Stacks 03LU on either side so that the result is a morphism `(f ≫ t)^*ℱ ⟶ (f ≫ s)^*ℱ`. -/
 def groupoidPullbackTransition (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     {X : AlgebraicSpaces B S hS} (f : X ⟶ G.arrows) :
     (modulePullback B S hS (f ≫ G.target)).obj F ⟶
@@ -211,7 +212,7 @@ def groupoidPullbackTransition (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Co
 theorem groupoidPullbackTransition_naturality (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A)
-    {M N : Modules.{u, u} B S hS G.objects.1 G.objects.2}
+    {M N : Modules.{u, u} B S hS G.objects.obj G.objects.property}
     {α : (modulePullback B S hS G.target).obj M ⟶ (modulePullback B S hS G.source).obj M}
     {β : (modulePullback B S hS G.target).obj N ⟶ (modulePullback B S hS G.source).obj N}
     (φ : M ⟶ N)
@@ -224,7 +225,7 @@ theorem groupoidPullbackTransition_naturality (B : BigFppfSite.{u}) (S : Scheme.
         (modulePullback B S hS (f ≫ G.source)).map φ := by
   simp only [groupoidPullbackTransition, Iso.app_inv, Iso.app_hom, Category.assoc]
   rw [NatTrans.naturality_assoc]
-  show _ ≫ (modulePullback B S hS f).map
+  change _ ≫ (modulePullback B S hS f).map
     ((modulePullback B S hS G.target).map φ) ≫ _ = _
   rw [← Functor.map_comp_assoc, ← hφ, Functor.map_comp]
   simp only [Category.assoc]
@@ -237,7 +238,7 @@ groupoid.  The identification holds by definition; it is recorded because the el
 not perform the unfolding on its own. -/
 theorem groupoidPullbackTransition_eq_transitionReindex (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     {X : AlgebraicSpaces B S hS} (f : X ⟶ G.arrows) :
     groupoidPullbackTransition B S hS G F α f =
@@ -251,7 +252,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Two reindexings of a groupoid transition morphism, composed along a pair of morphisms `a`,
 `b` into the arrow space whose endpoints match: the source of `a` is the target of `b`. -/
-def groupoidTransitionPair (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+def groupoidTransitionPair (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.arrows)
     (h : a ≫ G.source = b ≫ G.target) :
@@ -267,7 +268,7 @@ once and propositionally: rewriting with it leaves a goal about
 `CategoryTheory.comp₃` whose factors are spelled exactly as the naturality lemmas below spell
 them, where `exact` needs no conversion at all. -/
 private theorem groupoidTransitionPair_eq₃
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.arrows)
     (h : a ≫ G.source = b ≫ G.target) :
@@ -278,7 +279,7 @@ private theorem groupoidTransitionPair_eq₃
 
 /-- The two-step composite of reindexings is natural in the module. -/
 theorem groupoidTransitionPair_naturality
-    {M N : Modules.{u, u} B S hS G.objects.1 G.objects.2}
+    {M N : Modules.{u, u} B S hS G.objects.obj G.objects.property}
     {α : (modulePullback B S hS G.target).obj M ⟶ (modulePullback B S hS G.source).obj M}
     {β : (modulePullback B S hS G.target).obj N ⟶ (modulePullback B S hS G.source).obj N}
     (φ : M ⟶ N)
@@ -303,7 +304,7 @@ by `rfl` on the fully written-out composite: that identification is not kernel-c
 types, since the kernel reaches into `modulePullback` and unfolds
 `RingedSite.ringSheaf (smallEtaleRingedSite …)`. Unfolding a *single* layer is syntactic and
 costs nothing, which is what makes this lemma usable where the direct equation is not. -/
-theorem groupoidTransitionPair_eq (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+theorem groupoidTransitionPair_eq (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.arrows)
     (h : a ≫ G.source = b ≫ G.target) :
@@ -319,7 +320,7 @@ projections of the space of composable pairs of arrows, read as a morphism
 Stacks 04P9.  This is the right-hand side of the cocycle condition of Stacks 0441. -/
 def groupoidTransitionComposite (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F) :
     (modulePullback B S hS (G.comp ≫ G.target)).obj F ⟶
       (modulePullback B S hS (G.comp ≫ G.source)).obj F :=
@@ -334,7 +335,7 @@ recorded as an equation. -/
 private theorem groupoidTransitionComposite_eq₃ (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F) :
     groupoidTransitionComposite B S hS G F α =
       comp₃ (pullbackTransport F (comp_comp_target G))
@@ -347,7 +348,7 @@ private theorem groupoidTransitionComposite_eq₃ (B : BigFppfSite.{u}) (S : Sch
 theorem groupoidTransitionComposite_naturality (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A)
-    {M N : Modules.{u, u} B S hS G.objects.1 G.objects.2}
+    {M N : Modules.{u, u} B S hS G.objects.obj G.objects.property}
     {α : (modulePullback B S hS G.target).obj M ⟶ (modulePullback B S hS G.source).obj M}
     {β : (modulePullback B S hS G.target).obj N ⟶ (modulePullback B S hS G.source).obj N}
     (φ : M ⟶ N)
@@ -374,7 +375,7 @@ is syntactic. -/
 theorem groupoidTransitionComposite_eq (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A)
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F) :
     groupoidTransitionComposite B S hS G F α
       = transitionComposite B S hS (U := G.objects) (V := G.arrows) F α
@@ -439,7 +440,7 @@ instance : Category (QuasicoherentModule B S hS G) where
 algebraic spaces, keeping only the module on the space of objects. -/
 @[implicit_reducible]
 def forget (G : GroupoidInAlgebraicSpaces B S hS A) :
-    QuasicoherentModule B S hS G ⥤ Modules.{u, u} B S hS G.objects.1 G.objects.2 where
+    QuasicoherentModule B S hS G ⥤ Modules.{u, u} B S hS G.objects.obj G.objects.property where
   obj M := M.F.obj
   map f := f.hom
 

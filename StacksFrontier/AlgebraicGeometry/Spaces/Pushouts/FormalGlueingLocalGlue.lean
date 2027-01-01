@@ -51,18 +51,18 @@ universe u
 namespace AlgebraicGeometry.Space.FormalGlueingSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-    (D : FormalGlueingSituation B S hS) (y : GeometricPoint B S hS D.spaceY.1)
+    (D : FormalGlueingSituation B S hS) (y : GeometricPoint B S hS D.spaceY.obj)
 
 /-- The étale local ring `𝒪_{X, x̄}` at the image `x̄ = f(ȳ)`. -/
 abbrev localRingX : CommRingCat.{u + 1} :=
-  etaleLocalRing B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y)
+  etaleLocalRing B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
 
 /-- The étale local ring `𝒪_{Y, ȳ}`. -/
-abbrev localRingY : CommRingCat.{u + 1} := etaleLocalRing B S hS D.spaceY.1 y
+abbrev localRingY : CommRingCat.{u + 1} := etaleLocalRing B S hS D.spaceY.obj y
 
 /-- `𝒪_{Y,ȳ}` as an `𝒪_{X,x̄}`-algebra through the map of étale local rings induced by `f`. -/
 instance localAlgebra : Algebra (D.localRingX y) (D.localRingY y) :=
-  (etaleLocalRingMap D.spaceY.2 D.ambientMorphism.hom y).toAlgebra
+  (etaleLocalRingMap D.spaceY.property D.ambientMorphism.hom y).toAlgebra
 
 /-- The localization of a composite is the composite of the localizations. -/
 theorem _root_.LocalizedModule.map_comp_apply {R : Type*} [CommRing R] (T : Submonoid R)
@@ -129,12 +129,12 @@ chart the point set of `f⁻¹Z` is the zero locus of the `gᵢ`, then the stalk
 `𝒢 ⟶ j'_*𝒢|_V` becomes bijective after inverting the germ of any `gᵢ`. -/
 theorem bijective_localizedMap_localB (t : D.moduleGlueingComma)
     (ht : t.right.IsQuasicoherentOnSite) (U₀ : SmallEtaleNeighborhood y) {ι : Type*}
-    (g : ι → chartRing B S hS D.spaceY.1 D.spaceY.2 U₀.chart)
+    (g : ι → chartRing B S hS D.spaceY.obj D.spaceY.property U₀.chart)
     (hg : chartPointsMap U₀.chart ⁻¹'
         Set.range (pointsMap B S hS (D.Z.preimage D.f).toFunctor (D.Z.preimage D.f).ι) =
       (chartScheme U₀.chart).zeroLocus (U := ⊤) (Set.range g)) (i : ι) :
     Function.Bijective (LocalizedModule.map
-      (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g i)))
+      (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g i)))
       (geometricModuleStalkLinearMap B S hS D.spaceY y (D.overlapUnit t))) := by
   have hqc' : ((modulePushforward B S hS D.openImmersionOver).obj
       ((modulePullback B S hS D.openImmersionOver).obj t.right)).IsQuasicoherentOnSite :=
@@ -142,7 +142,7 @@ theorem bijective_localizedMap_localB (t : D.moduleGlueingComma)
       D.isQuasiCompact_openImmersionOver D.isQuasiSeparated_openImmersionOver _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _ ht)
   have hpts := range_pointsMap_openChart_basicOpen_subset (D.Z.preimage D.f)
-    D.isClosedSubspace_preimage_Z U₀.chart g hg i
+    U₀.chart g hg i
   rw [← D.V_eq_openComplement_preimage] at hpts
   have hunit : IsIso ((modulePullback B S hS D.openImmersionOver).map (D.overlapUnit t)) :=
     isIso_modulePullback_map_unit_of_isOpenImmersion B S hS D.openImmersionOver
@@ -155,12 +155,12 @@ invertible. -/
 theorem bijective_localizedMap_localA (t : D.moduleGlueingComma) [IsIso t.hom]
     (hl : t.left.IsQuasicoherentOnSite) (hr : t.right.IsQuasicoherentOnSite)
     (U₀ : SmallEtaleNeighborhood y) {ι : Type*}
-    (g : ι → chartRing B S hS D.spaceY.1 D.spaceY.2 U₀.chart)
+    (g : ι → chartRing B S hS D.spaceY.obj D.spaceY.property U₀.chart)
     (hg : chartPointsMap U₀.chart ⁻¹'
         Set.range (pointsMap B S hS (D.Z.preimage D.f).toFunctor (D.Z.preimage D.f).ι) =
       (chartScheme U₀.chart).zeroLocus (U := ⊤) (Set.range g)) (i : ι) :
     Function.Bijective (LocalizedModule.map
-      (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g i)))
+      (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g i)))
       (D.localA y t).hom) := by
   have hqc' : ((modulePushforward B S hS D.openImmersionOver).obj
       ((modulePullback B S hS D.openImmersionOver).obj t.right)).IsQuasicoherentOnSite :=
@@ -172,7 +172,7 @@ theorem bijective_localizedMap_localA (t : D.moduleGlueingComma) [IsIso t.hom]
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ _
       (D.modulePushforwardPreservesQuasicoherence_openImmersion _ hl)
   have hpts := range_pointsMap_openChart_basicOpen_subset (D.Z.preimage D.f)
-    D.isClosedSubspace_preimage_Z U₀.chart g hg i
+    U₀.chart g hg i
   rw [← D.V_eq_openComplement_preimage] at hpts
   have hiso := D.isIso_modulePullback_map_overlapTranspose t
   have hstalk := bijective_localizedMap_of_isIso_modulePullback_of_heq B S hS (X := D.spaceY) U₀
@@ -180,15 +180,16 @@ theorem bijective_localizedMap_localA (t : D.moduleGlueingComma) [IsIso t.hom]
   set e := geometricModuleStalkPullbackIso B S hS D.ambientMorphism y
       ((modulePushforward B S hS D.openImmersion).obj t.left)
   have he := LocalizedModule.map_bijective
-      (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g i))) e.symm.toLinearEquiv
+      (Submonoid.powers
+          (etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g i))) e.symm.toLinearEquiv
   have hcomp : ⇑(LocalizedModule.map
-      (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g i)))
+      (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g i)))
         (D.localA y t).hom) =
       ⇑(LocalizedModule.map
-        (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g i)))
+        (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g i)))
         (geometricModuleStalkLinearMap B S hS D.spaceY y (D.overlapTranspose t))) ∘
       ⇑(LocalizedModule.map
-        (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.1 y (op U₀) (g i)))
+        (Submonoid.powers (etaleLocalRingGerm B S hS D.spaceY.obj y (op U₀) (g i)))
         e.symm.toLinearEquiv.toLinearMap) :=
     funext fun z => LocalizedModule.map_comp_apply _ _ _ z
   rw [hcomp]

@@ -91,8 +91,8 @@ lemma exists_isDirected_superset_of_countable {I : Type u} [Preorder I] [IsDirec
   classical
   choose sup hsup using fun a b : I => exists_ge_ge a b
   let step : Set I → Set I := fun T =>
-    T ∪ (fun p : T × T => sup p.1.1 p.2.1) '' Set.univ ∪
-      (fun p : Σ a : T, X a.1 => f p.1.1 p.2) '' Set.univ
+    T ∪ (fun p : T × T => sup p.1.val p.2.val) '' Set.univ ∪
+      (fun p : Σ a : T, X a.val => f p.1.val p.2) '' Set.univ
   let T : ℕ → Set I := fun n => Nat.rec S (fun _ Tn => step Tn) n
   have hTs : ∀ n, T (n + 1) = step (T n) := fun _ => rfl
   have hT : Monotone T := monotone_nat_of_le_succ fun n => by
@@ -119,12 +119,12 @@ lemma exists_isDirected_superset_of_countable {I : Type u} [Preorder I] [IsDirec
     rw [Cardinal.lift_uzero, Cardinal.mk_nat, Cardinal.lift_aleph0] at h
     exact h.trans (Cardinal.mul_le_of_le hμ hμ
       (ciSup_le fun n => (Cardinal.lift_uzero _).trans_le (hTcard n)))
-  · obtain ⟨n, ha⟩ := Set.mem_iUnion.mp a.2
-    obtain ⟨m, hb⟩ := Set.mem_iUnion.mp b.2
-    refine ⟨⟨sup a.1 b.1, Set.mem_iUnion.mpr ⟨max n m + 1, ?_⟩⟩, (hsup a.1 b.1).1,
-      (hsup a.1 b.1).2⟩
+  · obtain ⟨n, ha⟩ := Set.mem_iUnion.mp a.property
+    obtain ⟨m, hb⟩ := Set.mem_iUnion.mp b.property
+    refine ⟨⟨sup a.val b.val, Set.mem_iUnion.mpr ⟨max n m + 1, ?_⟩⟩, (hsup a.val b.val).1,
+      (hsup a.val b.val).2⟩
     rw [hTs]
-    exact Or.inl (Or.inr ⟨(⟨a.1, hT (le_max_left n m) ha⟩, ⟨b.1, hT (le_max_right n m) hb⟩),
+    exact Or.inl (Or.inr ⟨(⟨a.val, hT (le_max_left n m) ha⟩, ⟨b.val, hT (le_max_right n m) hb⟩),
       Set.mem_univ _, rfl⟩)
   · obtain ⟨n, hi⟩ := Set.mem_iUnion.mp hi
     refine Set.mem_iUnion.mpr ⟨n + 1, ?_⟩
@@ -178,8 +178,8 @@ lemma exists_small_isColimit_whisker_of_countable
     hJcard.trans_lt (max_lt hκ (Cardinal.mk_option_sigma_lt hκ hpt)), fun k =>
       isColimit_whisker_of_forall_exists (c k) _
         (fun y => ⟨⟨seed (some ⟨k, y⟩), hseed ⟨_, rfl⟩⟩, x k y, hx k y⟩)
-        fun j p q hpq => ⟨⟨kill j.1 ⟨k, p, q⟩, hkJ j.1 j.2 _⟩, hkle j.1 ⟨k, p, q⟩,
-          hkeq j.1 ⟨k, p, q⟩ hpq⟩⟩
+        fun j p q hpq => ⟨⟨kill j.val ⟨k, p, q⟩, hkJ j.val j.property _⟩, hkle j.val ⟨k, p, q⟩,
+          hkeq j.val ⟨k, p, q⟩ hpq⟩⟩
 
 /-- A morphism over `S` between schemes affine over `S` is affine. -/
 theorem isAffineHom_left_of_isAffineHom_hom {S : Scheme.{u}} {X Y : Over S} (f : X ⟶ Y)
@@ -293,12 +293,12 @@ lemma exists_small_isLimit_whisker_of_countable
     isAffineHom_π_app (D m) (c m) (hc m) (op i₀)
   obtain ⟨J, hJ, hne, hd, e, hJκ, he⟩ :=
     exists_small_isLimit_whisker_of_countable_over Dt ct hct
-      (fun m i Y _ f hf => @hcount m (op (unop i).1) Y _ f hf) hκ
+      (fun m i Y _ f hf => @hcount m (op (unop i).val) Y _ f hf) hκ
       hsize
   let _ := hJ
   let _ := hne
   let _ := hd
-  let e' : J →o I := ⟨fun j => (e j).1, fun _ _ h => e.monotone h⟩
+  let e' : J →o I := ⟨fun j => (e j).val, fun _ _ h => e.monotone h⟩
   exact ⟨J, inferInstance, inferInstance, inferInstance, e', hJκ, fun m =>
     ⟨(isLimitOfPreserves (Over.forget _) (he m).some).ofIsoLimit
       (Cone.ext (Iso.refl _) fun _ => (Category.id_comp _).symm)⟩⟩

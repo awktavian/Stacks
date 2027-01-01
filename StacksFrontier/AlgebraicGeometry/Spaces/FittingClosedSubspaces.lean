@@ -122,11 +122,11 @@ The chart-local membership criterion `AlgebraicGeometry.Space.mem_obj_iff_defini
 turns membership in `Z` into the vanishing of the defining ideal after pullback along `k`; the
 unit function is in that ideal, so it vanishes on `a`. -/
 theorem isEmpty_of_mem_obj_of_definingIdealAt_eq_top
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    (hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left))
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    (hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left))
     (hU : definingIdealAt B S hS X Z (op U) = ⊤)
-    {a : BigFppfOver B S hS} (k : a ⟶ U.1.left)
-    (hk : U.1.hom.app (op a) k ∈ Z.1.obj (op a)) :
+    {a : BigFppfOver B S hS} (k : a ⟶ U.obj.left)
+    (hk : U.obj.hom.app (op a) k ∈ Z.val.obj (op a)) :
     IsEmpty ((BigFppfOver.toScheme B S hS).obj a) := by
   have := hUaff
   rw [mem_obj_iff_definingIdealAt_le, hU] at hk
@@ -141,26 +141,26 @@ defining ideal is the unit ideal.**
 A point in both would have a field-valued representative dominating a representative on each
 side, and the spectrum of a field is not empty. -/
 theorem notMem_range_pointsMap_ι_of_definingIdealAt_eq_top
-    (Z : ClosedSubspaces B S hS X.1) (U : SmallEtale B S hS X.1)
-    (hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left))
+    (Z : ClosedSubspaces B S hS X.obj) (U : SmallEtale B S hS X.obj)
+    (hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left))
     (hU : definingIdealAt B S hS X Z (op U) = ⊤)
-    {x : points B S hS X.1}
+    {x : points B S hS X.obj}
     (hx : x ∈ Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom)) :
-    x ∉ Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) := by
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom)) :
+    x ∉ Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) := by
   rintro ⟨pz, hpz⟩
   obtain ⟨q, hq⟩ := hx
   obtain ⟨Q, rfl⟩ := Quot.exists_rep q
   obtain ⟨P, rfl⟩ := Quot.exists_rep pz
   rw [pointsMap_class] at hq hpz
   obtain ⟨R, ⟨α, hα⟩, ⟨β, hβ⟩⟩ :=
-    (FieldValuedPoint.class_eq_class_iff B S hS X.1 _ _).1 (hq.trans hpz.symm)
+    (FieldValuedPoint.class_eq_class_iff B S hS X.obj _ _).1 (hq.trans hpz.symm)
   -- `R.value` lies in `Z`, being a restriction of the image of a point of `Z`.
-  have hmemZ : R.value ∈ Z.1.obj (op R.siteObject) := hβ ▸ Z.1.map β.op P.value.2
+  have hmemZ : R.value ∈ Z.val.obj (op R.siteObject) := hβ ▸ Z.val.map β.op P.value.property
   -- `R.value` factors through the chart `U`, along `α ≫ Q.value`.
-  have hfac : R.value = U.1.hom.app (op R.siteObject) (α ≫ Q.value) := by
+  have hfac : R.value = U.obj.hom.app (op R.siteObject) (α ≫ Q.value) := by
     rw [← hα]
-    exact (congrArg (fun k ↦ k Q.value) (U.1.hom.naturality α.op)).symm
+    exact (congrArg (fun k ↦ k Q.value) (U.obj.hom.naturality α.op)).symm
   rw [hfac] at hmemZ
   exact (isEmpty_of_mem_obj_of_definingIdealAt_eq_top B S hS X Z U hUaff hU _ hmemZ).elim
     (IsLocalRing.closedPoint R.carrier)
@@ -172,15 +172,15 @@ This is `AlgebraicGeometry.Space.notMem_range_pointsMap_ι_of_definingIdealAt_eq
 of ideals `I` equal to the defining ideal sheaf of `Z`, the form in which the Fitting chain
 supplies it. -/
 theorem notMem_range_pointsMap_ι_of_definingIdealSheaf_obj_eq_top
-    (Z : ClosedSubspaces B S hS X.1)
+    (Z : ClosedSubspaces B S hS X.obj)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (hZI : definingIdealSheaf B S hS X Z = I) (U : SmallEtale B S hS X.1)
-    (hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left))
+    (hZI : definingIdealSheaf B S hS X Z = I) (U : SmallEtale B S hS X.obj)
+    (hUaff : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left))
     (hU : I.obj (op U) = ⊤)
-    {x : points B S hS X.1}
+    {x : points B S hS X.obj}
     (hx : x ∈ Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom)) :
-    x ∉ Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) :=
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom)) :
+    x ∉ Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) :=
   notMem_range_pointsMap_ι_of_definingIdealAt_eq_top B S hS X Z U hUaff
     (by rw [← definingIdealSheaf_obj B S hS X Z (op U), hZI]; exact hU) hx
 
@@ -194,20 +194,20 @@ An affine étale chart through the point is
 `AlgebraicGeometry.Space.exists_affine_etale_chart_at_point`, and finiteness of the sections
 over it produces the spanning family. -/
 theorem exists_affine_chart_span_eq_top_of_module_finite
-    (G : Modules.{u, u} B S hS X.1 X.2)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
-    (x : points B S hS X.1) :
-    ∃ (r : ℕ) (U : SmallEtale B S hS X.1) (s : Fin r → G.val.obj (op U)),
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
-        Submodule.span (chartRing B S hS X.1 X.2 U) (Set.range s) = ⊤ ∧
+    (G : Modules.{u, u} B S hS X.obj X.property)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
+    (x : points B S hS X.obj) :
+    ∃ (r : ℕ) (U : SmallEtale B S hS X.obj) (s : Fin r → G.val.obj (op U)),
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U) ∧
+        Submodule.span (chartRing B S hS X.obj X.property U) (Set.range s) = ⊤ ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom) := by
-  obtain ⟨W, b, hWaff, hbe, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.1 X.2 x
-  let U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk b, hbe⟩
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) := by
+  obtain ⟨W, b, hWaff, hbe, w, hw⟩ := exists_affine_etale_chart_at_point B S hS X.obj X.property x
+  let U : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk b, hbe⟩
   have := hfin U hWaff
-  obtain ⟨r, s, hs⟩ := Module.Finite.exists_fin (R := chartRing B S hS X.1 X.2 U)
+  obtain ⟨r, s, hs⟩ := Module.Finite.exists_fin (R := chartRing B S hS X.obj X.property U)
     (M := G.val.obj (op U))
   exact ⟨r, U, s, hWaff, hs, w, hw⟩
 
@@ -223,14 +223,14 @@ Each subspace comes from the surjectivity half of Stacks 03MB,
 decreases because the Fitting ideals increase and the correspondence of Stacks 03MB reverses
 inclusions. -/
 @[stacks 0CZ9 "the decreasing chain of closed subspaces cut out by the Fitting ideals"]
-theorem exists_fittingClosedSubspaces (G : Modules.{u, u} B S hS X.1 X.2)
+theorem exists_fittingClosedSubspaces (G : Modules.{u, u} B S hS X.obj X.property)
     (hqc : ∀ r : ℕ,
-      (fittingIdeal B S hS X.1 X.2 G r).toSheafOfModules.IsQuasicoherentOnSite) :
-    ∃ Z : ℕ → ClosedSubspaces B S hS X.1,
-      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r) ∧
-        Antitone fun r ↦ (Z r).1 := by
+      (fittingIdeal B S hS X.obj X.property G r).toSheafOfModules.IsQuasicoherentOnSite) :
+    ∃ Z : ℕ → ClosedSubspaces B S hS X.obj,
+      (∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r) ∧
+        Antitone fun r ↦ (Z r).val := by
   choose Z hZ using fun r : ℕ ↦ exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X
-    (fittingIdeal B S hS X.1 X.2 G r) (hqc r)
+    (fittingIdeal B S hS X.obj X.property G r) (hqc r)
   refine ⟨Z, hZ, fun r s hrs ↦ ?_⟩
   refine le_of_definingIdealSheaf_le B S hS X (Z s) (Z r) ?_
   rw [hZ r, hZ s]
@@ -245,12 +245,12 @@ Near every point the Fitting ideal sheaf is the whole structure sheaf from some 
 (`AlgebraicGeometry.Space.fittingIdeal_obj_eq_top_of_span_eq_top`), and a closed subspace misses
 the image of a chart on which its defining ideal is the unit ideal. -/
 theorem iInter_range_pointsMap_ι_fittingClosedSubspace_eq_empty
-    (G : Modules.{u, u} B S hS X.1 X.2) (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W))) :
-    (⋂ r : ℕ, Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι)) = ∅ := by
+    (G : Modules.{u, u} B S hS X.obj X.property) (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W))) :
+    (⋂ r : ℕ, Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι)) = ∅ := by
   refine Set.eq_empty_iff_forall_notMem.2 fun x hx ↦ ?_
   obtain ⟨r, U, s, hU, hs, hxU⟩ :=
     exists_affine_chart_span_eq_top_of_module_finite B S hS X G hfin x
@@ -259,17 +259,17 @@ theorem iInter_range_pointsMap_ι_fittingClosedSubspace_eq_empty
 
 /-- The intersection of a chain of closed subspaces of an algebraic space is a closed
 subspace. -/
-theorem isClosedSubspace_iInf (Z : ℕ → ClosedSubspaces B S hS X.1) :
-    IsClosedSubspace B S hS (⨅ r : ℕ, (Z r).1) := by
+theorem isClosedSubspace_iInf (Z : ℕ → ClosedSubspaces B S hS X.obj) :
+    IsClosedSubspace B S hS (⨅ r : ℕ, (Z r).val) := by
   rw [iInf]
-  exact isClosedSubspace_sInf B S hS X.2 _ (by rintro W ⟨r, rfl⟩; exact (Z r).2)
+  exact isClosedSubspace_sInf B S hS X.property _ (by rintro W ⟨r, rfl⟩; exact (Z r).property)
 
 /-- The point set of the intersection of a family of closed subspaces is empty as soon as the
 intersection of their point sets is. -/
 theorem range_pointsMap_ι_iInf_eq_empty_of_iInter_eq_empty
-    (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (h : (⋂ r : ℕ, Set.range (pointsMap B S hS (Z r).1.toFunctor (Z r).1.ι)) = ∅) :
-    Set.range (pointsMap B S hS (⨅ r : ℕ, (Z r).1).toFunctor (⨅ r : ℕ, (Z r).1).ι) = ∅ := by
+    (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (h : (⋂ r : ℕ, Set.range (pointsMap B S hS (Z r).val.toFunctor (Z r).val.ι)) = ∅) :
+    Set.range (pointsMap B S hS (⨅ r : ℕ, (Z r).val).toFunctor (⨅ r : ℕ, (Z r).val).ι) = ∅ := by
   rw [← Set.subset_empty_iff, ← h]
   exact Set.subset_iInter fun r ↦ range_pointsMap_ι_le B S hS (iInf_le _ r)
 
@@ -284,16 +284,17 @@ inclusion into the empty open subspace is detected on points by Stacks 03BZ; the
 holds for any family of subsheaves. -/
 @[stacks 0CZ9 "(1) the intersection is empty; (2), (3) and finite presentation not covered"]
 theorem iInf_fittingClosedSubspace_eq_sheafify_bot
-    (G : Modules.{u, u} B S hS X.1 X.2) (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.1 X.2 G r)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W))) :
-    (⨅ r : ℕ, (Z r).1) = (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS) := by
-  refine le_antisymm ?_ (le_iInf fun r ↦ Subfunctor.sheafify_le (⊥ : Subfunctor X.1) (Z r).1
-    bot_le ((isSheaf_iff_isSheaf_of_type _ _).1 X.2.isSheaf)
-    ((isSheaf_iff_isSheaf_of_type _ _).1 (Z r).2.1.isSheaf))
-  refine le_of_range_pointsMap_ι_subset B S hS (isOpenSubspace_sheafify_bot B S hS X.1 X.2) ?_
+    (G : Modules.{u, u} B S hS X.obj X.property) (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ r, definingIdealSheaf B S hS X (Z r) = fittingIdeal B S hS X.obj X.property G r)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W))) :
+    (⨅ r : ℕ, (Z r).val) = (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS) := by
+  refine le_antisymm ?_ (le_iInf fun r ↦ Subfunctor.sheafify_le (⊥ : Subfunctor X.obj) (Z r).val
+    bot_le ((isSheaf_iff_isSheaf_of_type _ _).1 X.property.isSheaf)
+    ((isSheaf_iff_isSheaf_of_type _ _).1 (Z r).property.1.isSheaf))
+  refine le_of_range_pointsMap_ι_subset B S hS (isOpenSubspace_sheafify_bot B S hS X.obj
+      X.property) ?_
   rw [range_pointsMap_ι_iInf_eq_empty_of_iInter_eq_empty B S hS X Z
     (iInter_range_pointsMap_ι_fittingClosedSubspace_eq_empty B S hS X G Z hZ hfin)]
   exact Set.empty_subset _

@@ -120,12 +120,12 @@ private lemma exists_mem_maximalIdeal_nonZeroDivisor
   have hTprime : ∀ I ∈ (fun q : Ideal B => q.comap (algebraMap A B)) '' associatedPrimes B B,
       I.IsPrime := by
     rintro I ⟨q, hq, rfl⟩
-    have := hq.1
+    have := hq.toIsPrime
     exact Ideal.comap_isPrime _ _
   have hTne : ∀ I ∈ (fun q : Ideal B => q.comap (algebraMap A B)) '' associatedPrimes B B,
       ¬ IsLocalRing.maximalIdeal A ≤ I := by
     rintro I ⟨q, hq, rfl⟩ hle
-    have hqp := hq.1
+    have hqp := hq.toIsPrime
     have hcp : (q.comap (algebraMap A B)).IsPrime := Ideal.comap_isPrime _ _
     exact hrange q hqp (le_antisymm (IsLocalRing.le_maximalIdeal hcp.ne_top) hle)
   have hnotsub : ¬ ((IsLocalRing.maximalIdeal A : Set A) ⊆
@@ -215,9 +215,9 @@ private lemma length_ker_lsmul_ne_top {f : A} (hf : algebraMap A B f ∈ B⁰)
   · have hsub : Subsingleton ↥N := by
       refine ⟨fun x y => Subtype.ext ?_⟩
       have hx : (1 : A) • (x : B ⧸ baseRange A B) = 0 :=
-        Submodule.mem_annihilator.mp (hI ▸ Submodule.mem_top) _ x.2
+        Submodule.mem_annihilator.mp (hI ▸ Submodule.mem_top) _ x.property
       have hy : (1 : A) • (y : B ⧸ baseRange A B) = 0 :=
-        Submodule.mem_annihilator.mp (hI ▸ Submodule.mem_top) _ y.2
+        Submodule.mem_annihilator.mp (hI ▸ Submodule.mem_top) _ y.property
       rw [one_smul] at hx hy
       rw [hx, hy]
     simp
@@ -234,7 +234,7 @@ private lemma length_ker_lsmul_ne_top {f : A} (hf : algebraMap A B f ∈ B⁰)
       (by omega) fun a ha x => ?_
     have ha' : a ∈ N.annihilator :=
       hn (Ideal.pow_le_pow_right (le_max_left n 1) ha)
-    exact Subtype.ext (Submodule.mem_annihilator.mp ha' _ x.2)
+    exact Subtype.ext (Submodule.mem_annihilator.mp ha' _ x.property)
 
 end Algebra
 

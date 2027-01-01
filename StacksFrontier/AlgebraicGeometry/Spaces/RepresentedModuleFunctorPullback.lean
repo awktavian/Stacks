@@ -40,7 +40,7 @@ to modules on the algebraic space `h_U`. -/
 noncomputable abbrev representedModuleFunctor (U : BigFppfOver B S hS) :
     (SheafOfModules.isQuasicoherent
         ((BigFppfOver.toScheme B S hS).obj U).ringCatSheaf).FullSubcategory ⥤
-      Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2 :=
+      Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property :=
   ObjectProperty.ι _ ⋙
     _root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj U) U.left.property ⋙
@@ -67,7 +67,8 @@ noncomputable def representedModuleFunctorFullyFaithful (U : BigFppfOver B S hS)
 
 /-- Every quasi-coherent module on `h_U` is in the essential image of the comparison. -/
 theorem exists_representedModuleFunctor_iso (U : BigFppfOver B S hS)
-    (M : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS (schemeSpace U).obj
+        (schemeSpace U).property) (hM : M.IsQuasicoherentOnSite) :
     ∃ N, Nonempty ((representedModuleFunctor B S hS U).obj N ≅ M) :=
   ⟨(representedQuasicoherentSchemeEquivalence B S hS U).inverse.obj ⟨M, hM⟩,
     ⟨(ObjectProperty.ι _).mapIso

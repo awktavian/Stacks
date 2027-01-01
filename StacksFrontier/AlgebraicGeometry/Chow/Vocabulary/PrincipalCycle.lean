@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.AlgebraicGeometry.AlgebraicCycle.Basic
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import Mathlib.Topology.NoetherianSpace
 public import StacksFrontier.AlgebraicGeometry.Chow.RationalEquivalence
 import StacksCore.Tactic.EgaSgaAttribute

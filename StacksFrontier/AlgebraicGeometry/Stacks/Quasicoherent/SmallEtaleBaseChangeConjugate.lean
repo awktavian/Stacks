@@ -246,10 +246,10 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 /-- The composite of the maps `a_{small}^♯` below two composable arrows, at the spelling indexed
 by the composite of the two base changes. -/
 public noncomputable abbrev smallEtaleStructureComparisonComp :
-    (SmallEtale.structureSheaf E (p.obj z).left.1 (contains_base B E h S hS p z)).obj ⟶
+    (SmallEtale.structureSheaf E (p.obj z).left.obj (contains_base B E h S hS p z)).obj ⟶
       (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p ψ) ⋙
           smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).op ⋙
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
   smallEtaleStructureComparison B E h S hS p hp ψ τ hτ ≫
     Functor.whiskerLeft
       (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p ψ)).op
@@ -270,7 +270,7 @@ public theorem smallEtaleStructureComparison_whiskerRight_comp :
     smallEtaleStructureComparison B E h S hS p hp (φ ≫ ψ) τ hτ ≫
         Functor.whiskerRight
           (NatIso.op (smallEtaleBaseChangeCompIso B E h S hS p φ ψ).symm).inv
-          (SmallEtale.structureSheaf E (p.obj x).left.1
+          (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj =
       smallEtaleStructureComparisonComp B E h S hS p hp τ hτ φ ψ :=
   NatTrans.ext (funext fun W ↦ ConcreteCategory.hom_ext _ _ fun r ↦

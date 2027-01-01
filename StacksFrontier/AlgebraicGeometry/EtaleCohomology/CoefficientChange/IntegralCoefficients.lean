@@ -44,8 +44,10 @@ endpoint here; the `ℤ`-module spelling is the middle layer through which it is
 
 * `Stacks.EtaleCohomology.etaleModuleForgetToAbelian_eq`: forgetting to abelian groups is
   forgetting to `ℤ`-modules followed by the equivalence, on the nose.
-* the `hasSheafify`, `isGrothendieckAbelian` and `enoughInjectives` instances: both integral
-  coefficient categories are as good as the `Λ`-linear one.
+* the `hasSheafify` facts (an instance for `ℤ`-modules, the theorem
+  `Stacks.EtaleCohomology.etaleAbelianSheaves_hasSheafify` for abelian groups) and the
+  `isGrothendieckAbelian` and `enoughInjectives` instances: both integral coefficient categories
+  are as good as the `Λ`-linear one.
 * `Stacks.EtaleCohomology.etaleModuleForgetToInt_additive`,
   `Stacks.EtaleCohomology.etaleModuleForgetToInt_preservesFiniteColimits` and their abelian
   counterparts: forgetting to integral coefficients is additive and exact.
@@ -117,6 +119,10 @@ ring's universe -- so it is established here from
 * [Stacks Project, Tag 0D6J](https://stacks.math.columbia.edu/tag/0D6J)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -147,8 +153,16 @@ instance etaleIntModules_hasSheafify :
     HasSheafify X.smallEtaleTopology (ModuleCat.{max (u + 1) r} ℤ) :=
   hasSheafifyEssentiallySmallSite.{_, _, _, _, max (u + 1) r} _ _
 
-/-- Abelian-group-valued presheaves on the small étale site can be sheafified. -/
-instance etaleAbelianSheaves_hasSheafify :
+/-- Abelian-group-valued presheaves on the small étale site can be sheafified.
+
+Not an instance. Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`) does
+not reach the coefficient universe `max (u + 1) r`: above `u + 1`, the universe of the objects of
+`X.Etale`, it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a
+smaller size, which Mathlib does not provide. At `u + 1` itself it does apply, and an instance
+here would compete with it there. The declarations below that need the abelian structure on
+`Stacks.EtaleCohomology.EtaleAbelianSheaves` name this theorem. -/
+theorem etaleAbelianSheaves_hasSheafify :
     HasSheafify X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r} :=
   hasSheafifyEssentiallySmallSite.{_, _, _, _, max (u + 1) r} _ _
 
@@ -162,7 +176,9 @@ instance etaleIntModules_isGrothendieckAbelian :
 
 /-- Sheaves of abelian groups on the small étale site form a Grothendieck abelian category. -/
 instance etaleAbelianSheaves_isGrothendieckAbelian :
+    haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
     IsGrothendieckAbelian.{max (u + 1) r} (EtaleAbelianSheaves.{u, r} X) :=
+  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
   have : ∀ W : X.Etaleᵒᵖ,
       HasLimitsOfShape (StructuredArrow W (equivSmallModel.{max (u + 1) r} X.Etale).inverse.op)
         AddCommGrpCat.{max (u + 1) r} := fun _ ↦ inferInstance
@@ -176,6 +192,7 @@ instance etaleIntModules_enoughInjectives : EnoughInjectives (EtaleIntModules.{u
 /-- Sheaves of abelian groups on the small étale site have enough injectives. -/
 instance etaleAbelianSheaves_enoughInjectives :
     EnoughInjectives (EtaleAbelianSheaves.{u, r} X) :=
+  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
   have := etaleAbelianSheaves_isGrothendieckAbelian.{u, r} X
   CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -270,6 +287,7 @@ instance etaleModuleForgetToAbelian_preservesFiniteLimits :
 /-- Forgetting to abelian groups is additive. -/
 instance etaleModuleForgetToAbelian_additive :
     (etaleModuleForgetToAbelian.{u, r} Λ X).Additive :=
+  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
   Functor.additive_of_preserves_binary_products _
 
 /-- Forgetting to abelian groups preserves finite colimits. -/
@@ -292,8 +310,10 @@ def etaleAbelianExtendForgetAdj :
 
 /-- **Forgetting to abelian groups on unbounded derived categories.** -/
 abbrev etaleModuleDerivedForgetToAbelian :
+    haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
     DerivedCategory (EtaleModules.{u, r} Λ X) ⥤
       DerivedCategory (EtaleAbelianSheaves.{u, r} X) :=
+  haveI := etaleAbelianSheaves_hasSheafify.{u, r} X
   (etaleModuleForgetToAbelian.{u, r} Λ X).mapDerivedCategory
 
 end Forget

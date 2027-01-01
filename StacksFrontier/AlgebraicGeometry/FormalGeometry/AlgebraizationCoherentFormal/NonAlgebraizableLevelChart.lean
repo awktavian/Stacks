@@ -129,7 +129,7 @@ public abbrev levelChart (r : AmbientRing k) (n : ℕ) : (levelOpen k n).toSchem
 /-- The two charts cover the punctured spectrum of `A/tⁿA`. -/
 public theorem sup_levelChart (n : ℕ) :
     (⊤ : (levelOpen k n).toScheme.Opens) ≤
-      levelChart k (xVar k) n ⊔ levelChart k (yVar k) n := fun z _ ↦ z.2
+      levelChart k (xVar k) n ⊔ levelChart k (yVar k) n := fun z _ ↦ z.property
 
 /-- The overlap of the two charts of the punctured spectrum of `A/tⁿA` is the chart of `xy`. -/
 public theorem inf_levelChart (n : ℕ) :

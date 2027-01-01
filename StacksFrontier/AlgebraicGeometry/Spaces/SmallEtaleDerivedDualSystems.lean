@@ -57,6 +57,14 @@ biduality and Stacks 0A0A are proved on the model and transported.  The model is
 * [Stacks Project, Tag 0CRK](https://stacks.math.columbia.edu/tag/0CRK)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -228,29 +236,43 @@ attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
 
 /-- The derived equivalence with the equi-universe model commutes with the shift. -/
-instance commShift_smallEtaleModelDerivedEquivalence_functor :
+@[instance_reducible]
+def commShift_smallEtaleModelDerivedEquivalence_functor :
     (smallEtaleModelDerivedEquivalence B S hS X).functor.CommShift ℤ :=
   (inferInstance :
     (smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategory.CommShift ℤ)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.commShift_smallEtaleModelDerivedEquivalence_functor
+
 /-- The derived equivalence with the equi-universe model is triangulated. -/
-instance isTriangulated_smallEtaleModelDerivedEquivalence_functor :
+theorem isTriangulated_smallEtaleModelDerivedEquivalence_functor :
     (smallEtaleModelDerivedEquivalence B S hS X).functor.IsTriangulated :=
   (inferInstance :
     (smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategory.IsTriangulated)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isTriangulated_smallEtaleModelDerivedEquivalence_functor
+
 /-- The inverse of the derived equivalence with the equi-universe model commutes with the
 shift. -/
-instance commShift_smallEtaleModelDerivedEquivalence_inverse :
+@[instance_reducible]
+def commShift_smallEtaleModelDerivedEquivalence_inverse :
     (smallEtaleModelDerivedEquivalence B S hS X).inverse.CommShift ℤ :=
   (inferInstance :
     (smallEtaleModelModulesEquivalence B S hS X).inverse.mapDerivedCategory.CommShift ℤ)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.commShift_smallEtaleModelDerivedEquivalence_inverse
+
 /-- The inverse of the derived equivalence with the equi-universe model is triangulated. -/
-instance isTriangulated_smallEtaleModelDerivedEquivalence_inverse :
+theorem isTriangulated_smallEtaleModelDerivedEquivalence_inverse :
     (smallEtaleModelDerivedEquivalence B S hS X).inverse.IsTriangulated :=
   (inferInstance :
     (smallEtaleModelModulesEquivalence B S hS X).inverse.mapDerivedCategory.IsTriangulated)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isTriangulated_smallEtaleModelDerivedEquivalence_inverse
 
 /-- Colimits over `ℕ` of `𝒪_X`-modules exist and are exact. -/
 instance hasExactColimitsOfShape_nat_smallEtaleModules :
@@ -275,6 +297,16 @@ instance preservesColimitsOfShape_discrete_nat_smallEtaleHomologyFunctor (i : �
     preservesColimitsOfShape_of_natIso
       (DerivedCategory.homologyFunctorFactors
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) i).symm
+  have : HasColimitsOfShape (Discrete (ULift.{u} ℕ))
+      (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :=
+    inferInstance
+  have : HasColimitsOfShape (Discrete (ULift.{u} ℕ))
+      (CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ) :=
+    ⟨fun F =>
+      have hF : ∀ n : ℤ, HasColimit (F ⋙ HomologicalComplex.eval
+          (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) (ComplexShape.up ℤ) n) :=
+        fun _ => HasColimitsOfShape.has_colimit _
+      ⟨⟨⟨_, HomologicalComplex.isColimitCoconeOfHasColimitEval F⟩⟩⟩⟩
   have := preservesColimitsOfShape_discrete_of_essSurj_comp DerivedCategory.Q
     (DerivedCategory.homologyFunctor
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) i)
@@ -287,8 +319,8 @@ theorem hasLimitsOfShape_discrete_nat_smallEtaleDerived :
     HasLimitsOfShape (Discrete ℕ)
       (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) :=
   have := Stacks.Injectives.hasProducts_derivedCategory.{u}
-    (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) (ULift.{u} ℕ)
-  hasLimitsOfShape_of_equivalence (Discrete.equivalence Equiv.ulift)
+    (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
+  hasLimitsOfShape_of_equivalence (Discrete.equivalence (Equiv.ulift.{u, 0} (α := ℕ)))
 
 /-- **The coprojections of a derived colimit in `D(𝒪_X)`, in a degree where the system is
 eventually constant** (Stacks 0CRK on an algebraic space). -/
@@ -325,19 +357,23 @@ private theorem comp_bidual_chain {C : Type*} [Category C] {P P' Q Q' R R' : C}
 double dual of the model. -/
 theorem smallEtaleModelDerivedEquivalence_map_smallEtaleDerivedBidualIso_hom
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
     (smallEtaleModelDerivedEquivalence B S hS X).functor.map
         (smallEtaleDerivedBidualIso B S hS X E hE).hom ≫
-      RingedSite.derivedBidual (smallEtaleModelRingedSite B S hS X.1 X.2)
+      RingedSite.derivedBidual (smallEtaleModelRingedSite B S hS X.obj X.property)
         (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-          (smallEtaleModelRingedSite B S hS X.1 X.2))
+          (smallEtaleModelRingedSite B S hS X.obj X.property))
         ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E) =
       (smallEtaleModelDerivedDualIso B S hS X (smallEtaleDerivedDual B S hS X E)).hom ≫
-        ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
+        ((RingedSite.derivedSheafHomBifunctor
+            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
           (smallEtaleModelDerivedDualIso B S hS X E).inv.op).app
-            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) := by
-  have := RingedSite.isIso_derivedBidual_of_isPerfect (smallEtaleModelRingedSite B S hS X.1 X.2)
-    (Stacks.SheafOfModules.canonicalDerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2))
+            (RingedSite.derivedStructureSheaf
+                (smallEtaleModelRingedSite B S hS X.obj X.property)) := by
+  have := RingedSite.isIso_derivedBidual_of_isPerfect (smallEtaleModelRingedSite B S hS X.obj
+      X.property)
+    (Stacks.SheafOfModules.canonicalDerivedTensorProduct
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
     ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E)
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E hE)
   simp only [smallEtaleDerivedBidualIso, Functor.FullyFaithful.preimageIso_hom,
@@ -348,45 +384,52 @@ theorem smallEtaleModelDerivedEquivalence_map_smallEtaleDerivedBidualIso_hom
 `ψ : E ⟶ E'` of perfect objects, `ψ^∨∨ ≫ (E'^∨∨ ≅ E') = (E^∨∨ ≅ E) ≫ ψ`. -/
 theorem smallEtaleDerivedBidualIso_naturality
     {E E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    (ψ : E ⟶ E') (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
-    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E') :
+    (ψ : E ⟶ E') (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
+    (hE' : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E') :
     smallEtaleDerivedDualOfHom B S hS X (smallEtaleDerivedDualOfHom B S hS X ψ) ≫
         (smallEtaleDerivedBidualIso B S hS X E' hE').hom =
       (smallEtaleDerivedBidualIso B S hS X E hE).hom ≫ ψ := by
   apply (smallEtaleModelDerivedEquivalence B S hS X).functor.map_injective
-  have := RingedSite.isIso_derivedBidual_of_isPerfect (smallEtaleModelRingedSite B S hS X.1 X.2)
-    (Stacks.SheafOfModules.canonicalDerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2))
+  have := RingedSite.isIso_derivedBidual_of_isPerfect (smallEtaleModelRingedSite B S hS X.obj
+      X.property)
+    (Stacks.SheafOfModules.canonicalDerivedTensorProduct
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
     ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E')
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X E' hE')
   have n' : (smallEtaleModelDerivedDualIso B S hS X E').inv ≫
       (smallEtaleModelDerivedEquivalence B S hS X).functor.map
         (smallEtaleDerivedDualOfHom B S hS X ψ) =
-      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
+      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property)).map
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.map ψ).op).app
-            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) ≫
+            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property)) ≫
         (smallEtaleModelDerivedDualIso B S hS X E).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
     exact smallEtaleModelDerivedDualIso_hom_naturality B S hS X ψ
-  have s₂ : ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
+  have s₂ : ((RingedSite.derivedSheafHomBifunctor
+      (smallEtaleModelRingedSite B S hS X.obj X.property)).map
         ((smallEtaleModelDerivedEquivalence B S hS X).functor.map
           (smallEtaleDerivedDualOfHom B S hS X ψ)).op).app
-          (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) ≫
-      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
+          (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property)) ≫
+      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property)).map
           (smallEtaleModelDerivedDualIso B S hS X E').inv.op).app
-            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) =
-      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
+            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property)) =
+      ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property)).map
           (smallEtaleModelDerivedDualIso B S hS X E).inv.op).app
-            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) ≫
-        ((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
-          (((RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2)).map
+            (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property)) ≫
+        ((RingedSite.derivedSheafHomBifunctor
+            (smallEtaleModelRingedSite B S hS X.obj X.property)).map
+          (((RingedSite.derivedSheafHomBifunctor
+              (smallEtaleModelRingedSite B S hS X.obj X.property)).map
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.map ψ).op).app
-              (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))).op).app
-          (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2)) :=
+              (RingedSite.derivedStructureSheaf
+                  (smallEtaleModelRingedSite B S hS X.obj X.property))).op).app
+          (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property)) :=
     CategoryTheory.Functor.map_op_comm_of_comm ((RingedSite.derivedSheafHomBifunctor
-      (smallEtaleModelRingedSite B S hS X.1 X.2)).flip.obj
-        (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.1 X.2))) n'
-  refine (cancel_mono (RingedSite.derivedBidual (smallEtaleModelRingedSite B S hS X.1 X.2)
-    (Stacks.SheafOfModules.canonicalDerivedTensorProduct (smallEtaleModelRingedSite B S hS X.1 X.2))
+      (smallEtaleModelRingedSite B S hS X.obj X.property)).flip.obj
+        (RingedSite.derivedStructureSheaf (smallEtaleModelRingedSite B S hS X.obj X.property))) n'
+  refine (cancel_mono (RingedSite.derivedBidual (smallEtaleModelRingedSite B S hS X.obj X.property)
+    (Stacks.SheafOfModules.canonicalDerivedTensorProduct
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
     ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E'))).1 ?_
   simp only [Functor.map_comp]
   exact comp_bidual_chain
@@ -401,7 +444,7 @@ theorem smallEtaleDerivedBidualIso_naturality
 `M : Jᵒᵖ ⥤ D(𝒪_X)` with perfect values, the system of double duals `j ↦ (M_j^∨)^∨` is `M`. -/
 def smallEtaleDerivedBidualSystemIso {J : Type*} [Category J]
     (M : Jᵒᵖ ⥤ DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hM : ∀ j, RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) (M.obj j)) :
+    (hM : ∀ j, RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) (M.obj j)) :
     (M.rightOp ⋙ (smallEtaleDerivedSheafHom B S hS X).flip.obj
         ((DerivedCategory.singleFunctor _ 0).obj
           (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)))).op ⋙
@@ -425,7 +468,7 @@ theorem isDerivedLimit_smallEtaleDerivedSheafHom_of_isHomotopyColimit_of_hasProd
     IsDerivedLimit (F.op ⋙ (smallEtaleDerivedSheafHom B S hS X).flip.obj E)
       (((smallEtaleDerivedSheafHom B S hS X).obj (op K)).obj E) := by
   have h₁ := RingedSite.isDerivedLimit_derivedSheafHom_of_isHomotopyColimit'
-    (smallEtaleModelRingedSite B S hS X.1 X.2)
+    (smallEtaleModelRingedSite B S hS X.obj X.property)
     (F ⋙ (smallEtaleModelDerivedEquivalence B S hS X).functor)
     ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj E)
     (hK.map (smallEtaleModelDerivedEquivalence B S hS X).functor)

@@ -21,6 +21,13 @@ to `A`.
 * [Stacks Project, Tag 0CX7](https://stacks.math.columbia.edu/tag/0CX7)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -38,15 +45,16 @@ variable (D : FlatSheafExistenceSituation.{u})
 `D_QCoh(𝒪_X) ⟶ D(𝒪_X)`) and `L` is a derived limit `R lim_{D(𝒪_X)} Fₙ` of the system `(iₙ,* Fₙ)`.
 Then `K` is pseudo-coherent relative to `A`. -/
 @[stacks 0CX7 "the full statement: for every coherator DQ_X and every derived limit L of (F_n) in \
-D(O_X), the K = DQ_X(L) of 0CX5 is pseudo-coherent relative to A; nothing is granted or assumed"]
+D(O_X), the K = DQ_X(L) of 0CX5 is pseudo-coherent relative to A, with no hypotheses beyond \
+Situation 0CX4; 0CX6, 0CWH and 0CTT are all proved in the library"]
 theorem isRelativelyPseudoCoherent_coheratorObj
     {DQ : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left ⥤
       (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).FullSubcategory}
     (adj : (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).ι ⊣ DQ)
     (L : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left)
     (hL : IsDerivedLimit D.derivedSystem L) :
-    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 D.X.hom.hom
-      D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) :=
+    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property
+      D.X.hom.hom D.isLocallyOfFiniteType_structureMorphism (D.coheratorObj DQ L) :=
   D.isRelativelyPseudoCoherent_coheratorObj_of_transitionCompatible adj L hL
     (fun n => D.stageTransitionCounitCompatible n)
     (fun E n => D.stageTensorSectionsTransitionCompatible n E)

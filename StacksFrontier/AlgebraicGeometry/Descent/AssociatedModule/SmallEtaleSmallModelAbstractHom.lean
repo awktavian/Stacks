@@ -30,9 +30,9 @@ composite.
 `AlgebraicGeometry.SmallEtale.isFlat_pullbackModulesToZariskiAbstract` is 05VD at `ε`: the
 pullback of a flat sheaf of `𝒪_S`-modules is a flat sheaf of `𝒪`-modules on the small étale
 site.  05VD binds its two ringed topoi at six independent universes, so the small étale ringed
-topos being a `RingedTopos.{u, u + 1, u}` — section universe strictly below object universe —
+topos being a `RingedSite.{u + 1, u, u}` — section universe strictly below object universe —
 costs nothing.  In particular 05VD does not pin its source to
-`RingedTopos.{v, max u v, max u v}`, and the factorization through the model serves only the
+`RingedSite.{max u v, v, max u v}`, and the factorization through the model serves only the
 statements on the model that other files consume.
 
 The second conclusion drawn is **the comparison-pullback of `ε^*G` is a flat sheaf of modules on
@@ -70,13 +70,14 @@ the model whenever `G` is a flat sheaf of `𝒪_S`-modules.**
   topoi being bound at six independent universes.
 * `AlgebraicGeometry.SmallEtale.isFlat_pullbackModulesSmallModelAbstract`: **Stacks 05VD for
   `ε` read on the model.**  The general Stacks 05VD applies verbatim, both ringed topoi being
-  `RingedTopos.{u, u, u}`.
+  `RingedSite.{u, u, u}`.
 * `AlgebraicGeometry.SmallEtale.isFlat_pullbackModulesToEtale_obj`: the comparison-pullback of
   `ε^*G` is flat on the model, for `G` flat on the small Zariski site.
 
 ## Implementation notes
 
-**A natural isomorphism this file does not build, and why 05VD does not need it.**  Stacks 05VD for `ε` itself — that `ε^*G` is a flat sheaf of
+**A natural isomorphism this file does not build, and why 05VD does not need it.**  Stacks 05VD
+for `ε` itself — that `ε^*G` is a flat sheaf of
 `𝒪`-modules on the small étale site — could also be obtained from
 `isFlat_pullbackModulesToEtale_obj` together with
 `AlgebraicGeometry.SmallEtale.isFlat_iff_smallModelModuleRestriction`, provided the two
@@ -154,7 +155,7 @@ argument is needed.
 **The comparison itself is not built here.**  `smallModelToposMorphism`,
 `pushCommRingIsoSmallModel`, `toEtaleAbstractRingedToposHom` and
 `fromEtaleAbstractRingedToposHom` are
-`AlgebraicGeometry.RingedTopos.smallModelToposMorphism`,
+`AlgebraicGeometry.RingedSite.smallModelToposMorphism`,
 `.pushforwardCommRingIsoSmallModel`, `.toSmallModelAbstractHom` and `.fromSmallModelAbstractHom`
 of `StacksFrontier.CategoryTheory.Sites.Modules.RingedToposSmallModelAbstractHom`, instantiated at
 the small étale ringed topos of `S`; nothing about them is special to that site.  Each
@@ -171,6 +172,9 @@ instance is therefore not found at the generic spelling.
 * [Stacks Project, Tag 08H7](https://stacks.math.columbia.edu/tag/08H7)
 * [Stacks Project, Tag 03ER](https://stacks.math.columbia.edu/tag/03ER), part (3)
 -/
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasWeakSheafify_ringedTopos_J
+attribute [local instance] AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_ringedTopos_J
 
 @[expose] public noncomputable section
 
@@ -192,21 +196,24 @@ Mathlib's equivalence of sheaf categories `CategoryTheory.Equivalence.sheafCongr
 so the adjunction is that equivalence read as an adjunction and the left exactness of the
 inverse image is unconditional.
 
-This is `AlgebraicGeometry.RingedTopos.smallModelToposMorphism`, the generic comparison of a
+This is `AlgebraicGeometry.RingedSite.smallModelToposMorphism`, the generic comparison of a
 ringed topos with its equi-universe model, at the small étale ringed topos of `S`; essential
 smallness is handed over by `AlgebraicGeometry.SmallEtale.essentiallySmall`, since the structure
 projection `(ringedTopos B S hS).C` does not reduce at instance transparency. -/
 public noncomputable def smallModelToposMorphism :
     MorphismOfTopoi (smallModelRingedTopos B S hS).Topos (ringedTopos B S hS).Topos :=
   letI : EssentiallySmall.{u} (ringedTopos B S hS).C := essentiallySmall B S hS
-  RingedTopos.smallModelToposMorphism (ringedTopos B S hS)
+  RingedSite.smallModelToposMorphism (ringedTopos B S hS)
 
 /-- The direct image of sheaves of sets along the comparison is an equivalence of topoi, being
 the inverse of `CategoryTheory.Equivalence.sheafCongr`. -/
-public instance isEquivalence_smallModelToposMorphism_pushforward :
+public theorem isEquivalence_smallModelToposMorphism_pushforward :
     (smallModelToposMorphism B S hS).pushforward.IsEquivalence :=
   letI : EssentiallySmall.{u} (ringedTopos B S hS).C := essentiallySmall B S hS
-  RingedTopos.isEquivalence_smallModelToposMorphism_pushforward (ringedTopos B S hS)
+  RingedSite.isEquivalence_smallModelToposMorphism_pushforward (ringedTopos B S hS)
+
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.isEquivalence_smallModelToposMorphism_pushforward
 
 /-- **The abstract direct image of sheaves of commutative rings along the comparison is
 restriction along the comparison of sites.**  The identification is the identity on sections. -/
@@ -215,7 +222,7 @@ public noncomputable def pushCommRingIsoSmallModel :
       (smallModelEquiv B S hS).functor.sheafPushforwardContinuous CommRingCat.{u}
         (topology B S hS) (smallModelTopology B S hS) :=
   letI : EssentiallySmall.{u} (ringedTopos B S hS).C := essentiallySmall B S hS
-  RingedTopos.pushforwardCommRingIsoSmallModel (ringedTopos B S hS)
+  RingedSite.pushforwardCommRingIsoSmallModel (ringedTopos B S hS)
 
 /-- The identification of the abstract direct image of the structure sheaf of the model with its
 restriction along the comparison of sites, which is the target of
@@ -237,7 +244,7 @@ isomorphism `AlgebraicGeometry.SmallEtale.toEtaleStructureIso` read through
 public noncomputable def toEtaleAbstractRingedToposHom :
     AlgebraicGeometry.RingedToposHom (smallModelRingedTopos B S hS) (ringedTopos B S hS) :=
   letI : EssentiallySmall.{u} (ringedTopos B S hS).C := essentiallySmall B S hS
-  RingedTopos.toSmallModelAbstractHom (ringedTopos B S hS)
+  RingedSite.toSmallModelAbstractHom (ringedTopos B S hS)
 
 /-- The underlying morphism of topoi of `toEtaleAbstractRingedToposHom` is
 `smallModelToposMorphism`. -/
@@ -255,17 +262,21 @@ public theorem toEtaleAbstractRingedToposHom_fSharp :
 /-- **The structure map of the comparison is an isomorphism**, being a composite of two
 isomorphisms.  With the direct image an equivalence of topoi, this says that the comparison is
 an equivalence of ringed topoi. -/
-public instance isIso_toEtaleAbstractRingedToposHom_fSharp :
+public theorem isIso_toEtaleAbstractRingedToposHom_fSharp :
     IsIso (toEtaleAbstractRingedToposHom B S hS).fSharp :=
   letI : EssentiallySmall.{u} (ringedTopos B S hS).C := essentiallySmall B S hS
-  RingedTopos.isIso_toSmallModelAbstractHom_fSharp (ringedTopos B S hS)
+  RingedSite.isIso_toSmallModelAbstractHom_fSharp (ringedTopos B S hS)
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.isIso_toEtaleAbstractRingedToposHom_fSharp
 
 /-- The direct image of the comparison, at the spelling in which
 `AlgebraicGeometry.RingedToposHom.inverse` demands it.  A structure projection does not unfold
 at instance transparency, so the instance has to be restated here. -/
-public instance isEquivalence_toEtaleAbstract_pushforward :
+public theorem isEquivalence_toEtaleAbstract_pushforward :
     (toEtaleAbstractRingedToposHom B S hS).toToposHom.pushforward.IsEquivalence :=
   isEquivalence_smallModelToposMorphism_pushforward B S hS
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.isEquivalence_toEtaleAbstract_pushforward
 
 /-- **The inverse of the comparison**, an abstract morphism of ringed topoi
 `(S_étale, 𝒪) ⟶ (model)`.  Its geometric datum is the comparison's read backwards and its
@@ -273,11 +284,11 @@ structure map is the inverse of the inverse-image form of the comparison's. -/
 public noncomputable def fromEtaleAbstractRingedToposHom :
     AlgebraicGeometry.RingedToposHom (ringedTopos B S hS) (smallModelRingedTopos B S hS) :=
   letI : EssentiallySmall.{u} (ringedTopos B S hS).C := essentiallySmall B S hS
-  RingedTopos.fromSmallModelAbstractHom (ringedTopos B S hS)
+  RingedSite.fromSmallModelAbstractHom (ringedTopos B S hS)
 
 /-- **`ε` on the model as an abstract morphism of ringed topoi**, the composite of the
 comparison with the abstract form `AlgebraicGeometry.SmallEtale.toZariskiAbstractRingedToposHom`
-of `ε`.  Both of its ringed topoi are `AlgebraicGeometry.RingedTopos.{u, u, u}`, which is the
+of `ε`.  Both of its ringed topoi are `AlgebraicGeometry.RingedSite.{u, u, u}`, which is the
 universe shape Stacks 05VD is available at. -/
 public noncomputable abbrev toZariskiSmallModelAbstractHom :=
   AlgebraicGeometry.RingedToposHom.comp (X := smallModelRingedTopos B S hS)
@@ -327,7 +338,7 @@ flat sheaf of `𝒪`-modules **on the small étale site**.
 This is the general Stacks 05VD,
 `Stacks.Sheaves.RingedToposModules.isFlat_pullbackModules`, applied verbatim at `ε`.  It is
 available because that theorem binds its two ringed topoi at six independent universes; the
-small étale ringed topos is a `RingedTopos.{u, u + 1, u}`, whose section universe lies strictly
+small étale ringed topos is a `RingedSite.{u + 1, u, u}`, whose section universe lies strictly
 below its object universe, and nothing about it has to be adjusted.  The typeclass hypotheses
 05VD asks of the source are the small étale site's own — a sheafification of type-valued
 presheaves, one of abelian presheaves, and the locally-bijective description of the weak
@@ -356,7 +367,7 @@ public theorem isFlat_pullbackModulesToZariskiAbstract
 
 This is the general Stacks 05VD,
 `Stacks.Sheaves.RingedToposModules.isFlat_pullbackModules`, applied verbatim at `ε_model`, the
-model and the small Zariski ringed topos of `S` both being `RingedTopos.{u, u, u}`. -/
+model and the small Zariski ringed topos of `S` both being `RingedSite.{u, u, u}`. -/
 public theorem isFlat_pullbackModulesSmallModelAbstract
     (G : _root_.SheafOfModules.{u} (Stacks.commRingSheafToRingSheaf
       (J := Opens.grothendieckTopology ↥S) S.zariskiCommRingSheaf))

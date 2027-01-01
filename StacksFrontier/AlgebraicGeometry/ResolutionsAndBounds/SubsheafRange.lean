@@ -168,10 +168,10 @@ lemma mem_rangeObj_of_local (a : A ⟶ M) [Mono a] {T : X.Opens} (s : Γ(M, T))
   classical
   choose! P hPle hxP hmem using h
   let ι : Type u := {x : ↥X // x ∈ T}
-  let U : ι → X.Opens := fun i => P i.1
-  have hUT : ∀ i, U i ≤ T := fun i => hPle i.1 i.2
+  let U : ι → X.Opens := fun i => P i.val
+  have hUT : ∀ i, U i ≤ T := fun i => hPle i.val i.property
   have hU : T ≤ iSup U := fun x hx => Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxP x hx⟩
-  have hres : ∀ i, res M (hUT i) s ∈ rangeObj a (U i) := fun i => hmem i.1 i.2
+  have hres : ∀ i, res M (hUT i) s ∈ rangeObj a (U i) := fun i => hmem i.val i.property
   choose sf hsf using hres
   have cpt : ∀ i j, res A (inf_le_left : U i ⊓ U j ≤ U i) (sf i) =
       res A (inf_le_right : U i ⊓ U j ≤ U j) (sf j) := by
@@ -294,7 +294,7 @@ lemma mem_pushObj_of_local (V : X.Opens) (N : SheafOfModules.Submodule (M.restri
     (h : ∀ x ∈ T, ∃ (P : X.Opens) (hP : P ≤ T), x ∈ P ∧ res M hP s ∈ pushObj V N P) :
     s ∈ pushObj V N T := by
   refine mem_pushObj.mpr (mem_of_local N _ fun y hy => ?_)
-  obtain ⟨Q, hQ, hyQ, hmem⟩ := h y.1 hy
+  obtain ⟨Q, hQ, hyQ, hmem⟩ := h y.val hy
   refine ⟨pre V (Q ⊓ T), pre_mono V inf_le_right, ⟨hyQ, hy⟩, ?_⟩
   have h2 := mem_pushObj.mp (mem_pushObj_res V N (inf_le_left : Q ⊓ T ≤ Q) hmem)
   rw [res_res, res_res] at h2
@@ -339,11 +339,11 @@ noncomputable def modι (N : SheafOfModules.Submodule M) : mod N ⟶ M := N.ι
 
 /-- A section of the module underlying a submodule, read as a section of `M`. -/
 lemma modι_app (N : SheafOfModules.Submodule M) (T : X.Opens) (x : Γ(mod N, T)) :
-    (modι N).app T x = (x : ↥(N.obj (op T))).1 := rfl
+    (modι N).app T x = (x : ↥(N.obj (op T))).val := rfl
 
 /-- A section of the module underlying a submodule is a section of that submodule. -/
 lemma mem_modι_app (N : SheafOfModules.Submodule M) (T : X.Opens) (x : Γ(mod N, T)) :
-    (modι N).app T x ∈ N.obj (op T) := (x : ↥(N.obj (op T))).2
+    (modι N).app T x ∈ N.obj (op T) := (x : ↥(N.obj (op T))).property
 
 /-- The inclusion of a submodule of `M` into `M` is a monomorphism. -/
 instance (N : SheafOfModules.Submodule M) : Mono (modι N) :=
@@ -384,11 +384,6 @@ lemma inclusion_comp {N N' : SheafOfModules.Submodule M}
     inclusion h ≫ modι N' = modι N :=
   Scheme.Modules.hom_ext _ _ fun T => by ext x; exact inclusion_app h T x
 
-/-- An open of an open subscheme has image contained in that open. -/
-lemma image_le (W : X.Opens) (T : W.toScheme.Opens) : W.ι ''ᵁ T ≤ W := by
-  rintro x ⟨y, -, rfl⟩
-  exact y.2
-
 /-- The inclusion of submodules is bijective on sections over an open where they agree. -/
 lemma bijective_inclusion_app {N N' : SheafOfModules.Submodule M}
     (h : ∀ T : X.Opens, N.obj (op T) ≤ N'.obj (op T)) (T : X.Opens)
@@ -412,7 +407,7 @@ lemma isIso_restrict_inclusion (W : X.Opens) {N N' : SheafOfModules.Submodule M}
     IsIso ((Scheme.Modules.restrictFunctor W.ι).map (inclusion h)) := by
   refine isIso_of_bijective_app _ fun T => ?_
   rw [app_restrict_map]
-  exact bijective_inclusion_app h (W.ι ''ᵁ T) (heq _ (image_le W T))
+  exact bijective_inclusion_app h (W.ι ''ᵁ T) (heq _ (W.ι_image_le T))
 
 /-! ### The range of a monomorphism is isomorphic to its source -/
 
@@ -495,7 +490,7 @@ noncomputable def pushAb (V : X.Opens) (N : SheafOfModules.Submodule (M.restrict
     (mod N).presheaf ⟶ ((mod (push V N)).restrict V.ι).val.presheaf where
   app W := AddCommGrpCat.ofHom
     { toFun := fun x =>
-        (⟨(x : ↥(N.obj W)).1, (mem_push_iff_image V N W.unop _).mpr (x : ↥(N.obj W)).2⟩ :
+        (⟨(x : ↥(N.obj W)).val, (mem_push_iff_image V N W.unop _).mpr (x : ↥(N.obj W)).property⟩ :
           ↥((push V N).obj (op (V.ι ''ᵁ W.unop))))
       map_zero' := Subtype.ext rfl
       map_add' := fun _ _ => Subtype.ext rfl }
@@ -514,13 +509,13 @@ noncomputable def pushRestrictHom (V : X.Opens)
 /-- The comparison map does nothing on sections. -/
 lemma pushRestrictHom_app_val (V : X.Opens) (N : SheafOfModules.Submodule (M.restrict V.ι))
     (W : V.toScheme.Opens) (x : Γ(mod N, W)) :
-    ((pushRestrictHom V N).app W x : ↥((push V N).obj (op (V.ι ''ᵁ W)))).1 =
-      (x : ↥(N.obj (op W))).1 := by
+    ((pushRestrictHom V N).app W x : ↥((push V N).obj (op (V.ι ''ᵁ W)))).val =
+      (x : ↥(N.obj (op W))).val := by
   have hv : (SheafOfModules.forget V.toScheme.ringCatSheaf).map (pushRestrictHom V N) =
       PresheafOfModules.homMk (pushAb V N) (fun _ _ _ => Subtype.ext rfl) :=
     (SheafOfModules.fullyFaithfulForget _).map_preimage _
   change (((SheafOfModules.forget V.toScheme.ringCatSheaf).map
-    (pushRestrictHom V N)).app (op W) x : ↥((push V N).obj (op (V.ι ''ᵁ W)))).1 = _
+    (pushRestrictHom V N)).app (op W) x : ↥((push V N).obj (op (V.ι ''ᵁ W)))).val = _
   rw [hv]
   rfl
 
@@ -528,11 +523,11 @@ lemma pushRestrictHom_app_val (V : X.Opens) (N : SheafOfModules.Submodule (M.res
 instance isIso_pushRestrictHom (V : X.Opens)
     (N : SheafOfModules.Submodule (M.restrict V.ι)) : IsIso (pushRestrictHom V N) := by
   refine isIso_of_bijective_app _ fun W => ⟨fun x y hxy => ?_, fun y => ?_⟩
-  · have h := congrArg (fun z => (z : ↥((push V N).obj (op (V.ι ''ᵁ W)))).1) hxy
+  · have h := congrArg (fun z => (z : ↥((push V N).obj (op (V.ι ''ᵁ W)))).val) hxy
     simp only [pushRestrictHom_app_val] at h
     exact Subtype.ext h
-  · refine ⟨(⟨(y : ↥((push V N).obj (op (V.ι ''ᵁ W)))).1,
-      (mem_push_iff_image V N W _).mp (y : ↥((push V N).obj (op (V.ι ''ᵁ W)))).2⟩ :
+  · refine ⟨(⟨(y : ↥((push V N).obj (op (V.ι ''ᵁ W)))).val,
+      (mem_push_iff_image V N W _).mp (y : ↥((push V N).obj (op (V.ι ''ᵁ W)))).property⟩ :
         ↥(N.obj (op W))), ?_⟩
     exact Subtype.ext (pushRestrictHom_app_val V N W _)
 

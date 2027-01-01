@@ -126,7 +126,7 @@ def fibreMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :
   toFun z := ⟨((A.obj.map f).hom (z : ↥(A.obj.obj X) × ↥(D.obj.obj X)).1,
       (D.obj.map f).hom (z : ↥(A.obj.obj X) × ↥(D.obj.obj X)).2), by
     have hz : p.hom.app X (z : ↥(A.obj.obj X) × ↥(D.obj.obj X)).1
-        = q.hom.app X (z : ↥(A.obj.obj X) × ↥(D.obj.obj X)).2 := z.2
+        = q.hom.app X (z : ↥(A.obj.obj X) × ↥(D.obj.obj X)).2 := z.property
     change p.hom.app Y ((A.obj.map f).hom _) = q.hom.app Y ((D.obj.map f).hom _)
     rw [NatTrans.naturality_apply p.hom f, NatTrans.naturality_apply q.hom f, hz]⟩
   map_one' := Subtype.ext (Prod.ext (map_one (A.obj.map f).hom) (map_one (D.obj.map f).hom))
@@ -171,7 +171,7 @@ def fibreVal (X : Cᵒᵖ) (z : ↥((fibrePresheaf p q).obj X)) :
 /-- The two components of a local section of the fibre product have the same image in `ℬ`. -/
 theorem fibreVal_mem (X : Cᵒᵖ) (z : ↥((fibrePresheaf p q).obj X)) :
     p.hom.app X (fibreVal p q X z).1 = q.hom.app X (fibreVal p q X z).2 :=
-  (z : ↥(fibreSubring p q X)).2
+  (z : ↥(fibreSubring p q X)).property
 
 /-- Two local sections of the fibre product with the same components are equal. -/
 theorem fibreVal_injective (X : Cᵒᵖ) : Function.Injective (fibreVal p q X) :=

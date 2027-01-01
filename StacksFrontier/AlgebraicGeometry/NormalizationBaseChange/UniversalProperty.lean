@@ -97,7 +97,7 @@ noncomputable def IsNormalRing.liftIntegralClosureFractionRingValue {A B : Type 
     (x : integralClosure A (FractionRing A)) : B :=
   Classical.choose (hB.exists_algebraMap_eq_of_isIntegral
     (IsIntegral.map_of_comp_eq φ (φ.fractionRingMap hreg)
-      (RingHom.algebraMap_comp_eq_fractionRingMap_comp φ hreg) x.2))
+      (RingHom.algebraMap_comp_eq_fractionRingMap_comp φ hreg) x.property))
 
 /-- The defining property of `IsNormalRing.liftIntegralClosureFractionRingValue`. -/
 theorem IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue {A B : Type u}
@@ -106,10 +106,10 @@ theorem IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue {A B : Type
     (x : integralClosure A (FractionRing A)) :
     algebraMap B (FractionRing B)
         (IsNormalRing.liftIntegralClosureFractionRingValue φ hreg hB x) =
-      φ.fractionRingMap hreg x.1 :=
+      φ.fractionRingMap hreg x.val :=
   Classical.choose_spec (hB.exists_algebraMap_eq_of_isIntegral
     (IsIntegral.map_of_comp_eq φ (φ.fractionRingMap hreg)
-      (RingHom.algebraMap_comp_eq_fractionRingMap_comp φ hreg) x.2))
+      (RingHom.algebraMap_comp_eq_fractionRingMap_comp φ hreg) x.property))
 
 /-- Let `φ : A → B` be a ring map carrying non-zerodivisors to non-zerodivisors, and let `B` be a
 normal ring.  Then `φ` extends to the integral closure of `A` in its total ring of fractions: the
@@ -129,7 +129,7 @@ noncomputable def IsNormalRing.liftIntegralClosureFractionRing {A B : Type u}
     rw [map_mul, IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue,
       IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue,
       IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue]
-    exact map_mul _ x.1 y.1
+    exact map_mul _ x.val y.val
   map_zero' := by
     apply IsFractionRing.injective B (FractionRing B)
     rw [IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue, map_zero]
@@ -139,7 +139,7 @@ noncomputable def IsNormalRing.liftIntegralClosureFractionRing {A B : Type u}
     rw [map_add, IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue,
       IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue,
       IsNormalRing.algebraMap_liftIntegralClosureFractionRingValue]
-    exact map_add _ x.1 y.1
+    exact map_add _ x.val y.val
 
 @[simp]
 theorem IsNormalRing.liftIntegralClosureFractionRing_apply {A B : Type u}
@@ -171,21 +171,21 @@ theorem IsNormalRing.liftIntegralClosureFractionRing_unique {A B : Type u}
     (hψ : ψ.comp (algebraMap A (integralClosure A (FractionRing A))) = φ) :
     ψ = IsNormalRing.liftIntegralClosureFractionRing φ hreg hB := by
   ext x
-  obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj (nonZeroDivisors A) x.1
-  have hx : x * algebraMap A (integralClosure A (FractionRing A)) s.1 =
+  obtain ⟨⟨a, s⟩, hs⟩ := IsLocalization.surj (nonZeroDivisors A) x.val
+  have hx : x * algebraMap A (integralClosure A (FractionRing A)) s.val =
       algebraMap A (integralClosure A (FractionRing A)) a := Subtype.ext hs
   have key (τ : integralClosure A (FractionRing A) →+* B)
       (hτ : τ.comp (algebraMap A (integralClosure A (FractionRing A))) = φ) :
-      τ x * φ s.1 = φ a := by
+      τ x * φ s.val = φ a := by
     have hτA (b : A) : τ (algebraMap A (integralClosure A (FractionRing A)) b) = φ b :=
       congrArg (fun k : A →+* B => k b) hτ
     simpa only [map_mul, hτA] using congrArg τ hx
   have hzero :
-      (ψ x - IsNormalRing.liftIntegralClosureFractionRing φ hreg hB x) * φ s.1 = 0 := by
+      (ψ x - IsNormalRing.liftIntegralClosureFractionRing φ hreg hB x) * φ s.val = 0 := by
     rw [sub_mul, (key ψ hψ).trans
       (key _ (IsNormalRing.liftIntegralClosureFractionRing_comp_algebraMap φ hreg hB)).symm]
     simp
-  exact sub_eq_zero.mp ((mem_nonZeroDivisors_iff.mp (hreg s.2)).2 _ hzero)
+  exact sub_eq_zero.mp ((mem_nonZeroDivisors_iff.mp (hreg s.property)).2 _ hzero)
 
 /-! ### Non-zerodivisors in a reduced ring -/
 
@@ -251,37 +251,37 @@ the source contracts to a minimal prime of the chart of the target. -/
 private theorem comap_mem_minimalPrimes_appLE {X Z : Scheme.{u}} (f : Z ⟶ X)
     (U : X.Opens) (V : Z.Opens) (hU : IsAffineOpen U) (hV : IsAffineOpen V)
     (hVU : V ≤ f ⁻¹ᵁ U)
-    (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X) :
+    (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X) :
     ∀ q ∈ minimalPrimes Γ(Z, V),
       Ideal.comap (f.appLE U V hVU).hom q ∈ minimalPrimes Γ(X, U) := by
   intro q hq
   let ηV : genericPoints (V : Set Z) := (genericPointsAffineOpenEquiv hV).symm ⟨q, hq⟩
-  let ηZV : {η : genericPoints Z // η.1 ∈ V} := (Scheme.genericPointsInOpenEquiv Z V).symm ηV
-  have hηVsubtype : ((Scheme.genericPointsInOpenEquiv Z V ηZV).1 : V) = (ηV.1 : V) :=
-    congrArg (fun ξ : genericPoints (V : Set Z) => (ξ.1 : V))
+  let ηZV : {η : genericPoints Z // η.val ∈ V} := (Scheme.genericPointsInOpenEquiv Z V).symm ηV
+  have hηVsubtype : ((Scheme.genericPointsInOpenEquiv Z V ηZV).val : V) = (ηV.val : V) :=
+    congrArg (fun ξ : genericPoints (V : Set Z) => (ξ.val : V))
       (Equiv.apply_symm_apply (Scheme.genericPointsInOpenEquiv Z V) ηV)
-  let ηZ : genericPoints Z := ηZV.1
-  have hηX : f ηZ.1 ∈ genericPoints X := hgeneric ηZ
-  have hηU : (f ηZ.1 : X) ∈ U := hVU ηZV.2
-  let ηXU : {η : genericPoints X // η.1 ∈ U} := ⟨⟨f ηZ.1, hηX⟩, hηU⟩
+  let ηZ : genericPoints Z := ηZV.val
+  have hηX : f ηZ.val ∈ genericPoints X := hgeneric ηZ
+  have hηU : (f ηZ.val : X) ∈ U := hVU ηZV.property
+  let ηXU : {η : genericPoints X // η.val ∈ U} := ⟨⟨f ηZ.val, hηX⟩, hηU⟩
   let p : minimalPrimes Γ(X, U) := genericPointsInOpenEquivMinimalPrimes hU ηXU
-  have hq' : (q : Ideal Γ(Z, V)) = (hV.primeIdealOf ⟨ηZ.1, ηZV.2⟩).asIdeal := by
+  have hq' : (q : Ideal Γ(Z, V)) = (hV.primeIdealOf ⟨ηZ.val, ηZV.property⟩).asIdeal := by
     calc
       (q : Ideal Γ(Z, V)) =
           (genericPointsAffineOpenEquiv hV ηV : minimalPrimes Γ(Z, V)) :=
         (congrArg Subtype.val (Equiv.apply_symm_apply (genericPointsAffineOpenEquiv hV)
           (⟨q, hq⟩ : minimalPrimes Γ(Z, V)))).symm
-      _ = (hV.isoSpec.hom ηV.1).asIdeal := genericPointsAffineOpenEquiv_asIdeal hV ηV
-      _ = (hV.primeIdealOf ⟨ηZ.1, ηZV.2⟩).asIdeal := by
+      _ = (hV.isoSpec.hom ηV.val).asIdeal := genericPointsAffineOpenEquiv_asIdeal hV ηV
+      _ = (hV.primeIdealOf ⟨ηZ.val, ηZV.property⟩).asIdeal := by
         simp only [IsAffineOpen.primeIdealOf]
         exact (congrArg (fun x : V => (hV.isoSpec.hom x).asIdeal) hηVsubtype).symm
-  have hp' : (p : Ideal Γ(X, U)) = (hU.primeIdealOf ⟨f ηZ.1, hηU⟩).asIdeal := by
+  have hp' : (p : Ideal Γ(X, U)) = (hU.primeIdealOf ⟨f ηZ.val, hηU⟩).asIdeal := by
     simpa [p, ηXU, ηZ] using genericPointsInOpenEquivMinimalPrimes_asIdeal hU ηXU
   have hcomap : Ideal.comap (f.appLE U V hVU).hom
-      (hV.primeIdealOf ⟨ηZ.1, ηZV.2⟩).asIdeal =
-      (hU.primeIdealOf ⟨f ηZ.1, hηU⟩).asIdeal :=
+      (hV.primeIdealOf ⟨ηZ.val, ηZV.property⟩).asIdeal =
+      (hU.primeIdealOf ⟨f ηZ.val, hηU⟩).asIdeal :=
     congrArg PrimeSpectrum.asIdeal
-      (IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU ηZV.2)
+      (IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU ηZV.property)
   rw [hq', hcomap]
   exact hp'.symm ▸ p.property
 
@@ -448,7 +448,7 @@ private def normalizationLiftIndex {X Z : Scheme.{u}} (f : Z ⟶ X) :=
 
 /-- The cover of the source indexed by `normalizationLiftIndex`. -/
 private noncomputable def normalizationLiftCover {X Z : Scheme.{u}} (f : Z ⟶ X) : Z.OpenCover :=
-  Z.openCoverOfIsOpenCover (fun i : normalizationLiftIndex f => i.1.2) (by
+  Z.openCoverOfIsOpenCover (fun i : normalizationLiftIndex f => i.val.2) (by
     apply TopologicalSpace.IsOpenCover.mk
     ext z
     constructor
@@ -459,22 +459,22 @@ private noncomputable def normalizationLiftCover {X Z : Scheme.{u}} (f : Z ⟶ X
       obtain ⟨_, ⟨U, hU, rfl⟩, hfzU, -⟩ :=
         X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f z)) isOpen_univ
       obtain ⟨_, ⟨V, hV, rfl⟩, hzV, hVU⟩ :=
-        Z.isBasis_affineOpens.exists_subset_of_mem_open hfzU (f ⁻¹ᵁ U).2
+        Z.isBasis_affineOpens.exists_subset_of_mem_open hfzU (f ⁻¹ᵁ U).is_open'
       exact ⟨⟨(U, V), hU, hV, hVU⟩, hzV⟩)
 
 /-- The chart ring map of one member of the cover. -/
 private noncomputable def normalizationLiftChartHom {X Z : Scheme.{u}} (f : Z ⟶ X)
-    (i : normalizationLiftIndex f) : Γ(X, i.1.1) →+* Γ(i.1.2.toScheme, ⊤) :=
-  i.1.2.topIso.inv.hom.comp (f.appLE i.1.1 i.1.2 i.2.2.2).hom
+    (i : normalizationLiftIndex f) : Γ(X, i.val.1) →+* Γ(i.val.2.toScheme, ⊤) :=
+  i.val.2.topIso.inv.hom.comp (f.appLE i.val.1 i.val.2 i.property.2.2).hom
 
 /-- The generic-point hypothesis read on one member of the cover. -/
 private theorem normalizationLiftChartHom_comap_minimalPrimes {X Z : Scheme.{u}} (f : Z ⟶ X)
-    (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X)
+    (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X)
     (i : normalizationLiftIndex f) :
-    ∀ q ∈ minimalPrimes Γ(i.1.2.toScheme, ⊤),
-      Ideal.comap (normalizationLiftChartHom f i) q ∈ minimalPrimes Γ(X, i.1.1) := by
+    ∀ q ∈ minimalPrimes Γ(i.val.2.toScheme, ⊤),
+      Ideal.comap (normalizationLiftChartHom f i) q ∈ minimalPrimes Γ(X, i.val.1) := by
   intro q hq
-  let V : Z.Opens := i.1.2
+  let V : Z.Opens := i.val.2
   let q' : Ideal Γ(Z, V) := Ideal.comap V.topIso.inv.hom q
   have hq' : q' ∈ minimalPrimes Γ(Z, V) := by
     have hbij : Function.Bijective V.topIso.inv.hom :=
@@ -487,7 +487,8 @@ private theorem normalizationLiftChartHom_comap_minimalPrimes {X Z : Scheme.{u}}
     change (⊥ : Ideal Γ(Z, V)).IsMinimalPrime (Ideal.comap V.topIso.inv.hom q)
     rw [← hker]
     exact hq''
-  have hr := comap_mem_minimalPrimes_appLE f i.1.1 V i.2.1 i.2.2.1 i.2.2.2 hgeneric q' hq'
+  have hr := comap_mem_minimalPrimes_appLE f i.val.1 V i.property.1 i.property.2.1 i.property.2.2
+    hgeneric q' hq'
   dsimp [normalizationLiftChartHom]
   rw [← Ideal.comap_comap]
   simpa [q'] using hr
@@ -495,24 +496,24 @@ private theorem normalizationLiftChartHom_comap_minimalPrimes {X Z : Scheme.{u}}
 /-- The affine-local lift on one member of the cover. -/
 private noncomputable def normalizationLiftOnIndex {X Z : Scheme.{u}} [IsReduced X] [IsNormal Z]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
-    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X)
-    (i : normalizationLiftIndex f) : (i.1.2).toScheme ⟶ X.normalizationScheme hX :=
-  letI : IsAffine i.1.2.toScheme := i.2.2.1
-  letI : IsNormal i.1.2.toScheme := isNormal_open i.1.2
-  affineLiftToNormalization hX i.1.1 i.2.1 (normalizationLiftChartHom f i)
+    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X)
+    (i : normalizationLiftIndex f) : (i.val.2).toScheme ⟶ X.normalizationScheme hX :=
+  letI : IsAffine i.val.2.toScheme := i.property.2.1
+  letI : IsNormal i.val.2.toScheme := isNormal_open i.val.2
+  affineLiftToNormalization hX i.val.1 i.property.1 (normalizationLiftChartHom f i)
     (normalizationLiftChartHom_comap_minimalPrimes f hgeneric i)
 
 /-- The local lift lies over the given morphism. -/
 private theorem normalizationLiftOnIndex_fac {X Z : Scheme.{u}} [IsReduced X] [IsNormal Z]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
-    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X)
+    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X)
     (i : normalizationLiftIndex f) :
-    normalizationLiftOnIndex hX f hgeneric i ≫ X.normalization hX = (i.1.2).ι ≫ f := by
-  let U : X.Opens := i.1.1
-  let V : Z.Opens := i.1.2
-  have hU : IsAffineOpen U := i.2.1
-  have hV : IsAffineOpen V := i.2.2.1
-  have hVU : V ≤ f ⁻¹ᵁ U := i.2.2.2
+    normalizationLiftOnIndex hX f hgeneric i ≫ X.normalization hX = (i.val.2).ι ≫ f := by
+  let U : X.Opens := i.val.1
+  let V : Z.Opens := i.val.2
+  have hU : IsAffineOpen U := i.property.1
+  have hV : IsAffineOpen V := i.property.2.1
+  have hVU : V ≤ f ⁻¹ᵁ U := i.property.2.2
   let  : IsAffine V.toScheme := hV
   let  : IsNormal V.toScheme := isNormal_open V
   let φ : Γ(X, U) →+* Γ(V, ⊤) := normalizationLiftChartHom f i
@@ -555,15 +556,16 @@ private theorem normalizationLiftOnIndex_fac {X Z : Scheme.{u}} [IsReduced X] [I
 /-- The local lift on one member of the cover is the only lift there. -/
 private theorem normalizationLiftOnIndex_unique {X Z : Scheme.{u}} [IsReduced X] [IsNormal Z]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
-    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X)
-    (i : normalizationLiftIndex f) (g : i.1.2.toScheme ⟶ X.normalizationScheme hX)
-    (hg : g ≫ X.normalization hX = i.1.2.ι ≫ f) :
+    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X)
+    (i : normalizationLiftIndex f) (g : i.val.2.toScheme ⟶ X.normalizationScheme hX)
+    (hg : g ≫ X.normalization hX = i.val.2.ι ≫ f) :
     g = normalizationLiftOnIndex hX f hgeneric i := by
-  let  : IsAffine i.1.2.toScheme := i.2.2.1
-  let  : IsNormal i.1.2.toScheme := isNormal_open i.1.2
-  exact affineLift_unique hX i.1.1 i.2.1 (i.1.2.ι ≫ f) (fun x ↦ i.2.2.2 x.2)
+  let  : IsAffine i.val.2.toScheme := i.property.2.1
+  let  : IsNormal i.val.2.toScheme := isNormal_open i.val.2
+  exact affineLift_unique hX i.val.1 i.property.1 (i.val.2.ι ≫ f) (fun x ↦
+      i.property.2.2 x.property)
     (normalizationLiftChartHom f i)
-    ((affineLiftToNormalization_fac hX i.1.1 i.2.1 (normalizationLiftChartHom f i)
+    ((affineLiftToNormalization_fac hX i.val.1 i.property.1 (normalizationLiftChartHom f i)
       (normalizationLiftChartHom_comap_minimalPrimes f hgeneric i)).symm.trans
         (normalizationLiftOnIndex_fac hX f hgeneric i))
     (normalizationLiftChartHom_comap_minimalPrimes f hgeneric i) g hg
@@ -572,21 +574,21 @@ private theorem normalizationLiftOnIndex_unique {X Z : Scheme.{u}} [IsReduced X]
 private theorem normalization_lift_unique_of_isReduced {X Z : Scheme.{u}} [IsReduced X]
     [IsNormal Z]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
-    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X)
+    (f : Z ⟶ X) (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X)
     (g₁ g₂ : Z ⟶ X.normalizationScheme hX)
     (h₁ : g₁ ≫ X.normalization hX = f) (h₂ : g₂ ≫ X.normalization hX = f) : g₁ = g₂ := by
   apply (normalizationLiftCover f).hom_ext
   intro i
-  exact (normalizationLiftOnIndex_unique hX f hgeneric i (i.1.2.ι ≫ g₁)
+  exact (normalizationLiftOnIndex_unique hX f hgeneric i (i.val.2.ι ≫ g₁)
     (by simp [Category.assoc, h₁])).trans
-      (normalizationLiftOnIndex_unique hX f hgeneric i (i.1.2.ι ≫ g₂)
+      (normalizationLiftOnIndex_unique hX f hgeneric i (i.val.2.ι ≫ g₂)
         (by simp [Category.assoc, h₂])).symm
 
 /-- The universal property of the normalization, for a reduced target. -/
 private theorem existsUnique_lift_normalization_of_isReduced {X Z : Scheme.{u}} [IsReduced X]
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (f : Z ⟶ X) [IsNormal Z]
-    (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X) :
+    (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X) :
     ∃! g : Z ⟶ X.normalizationScheme hX, g ≫ X.normalization hX = f := by
   let 𝒰 := normalizationLiftCover f
   let g := normalizationLiftOnIndex hX f hgeneric
@@ -599,8 +601,8 @@ private theorem existsUnique_lift_normalization_of_isReduced {X Z : Scheme.{u}} 
     have : IsNormal (Limits.pullback (𝒰.f i) (𝒰.f j)) := isNormal_of_isOpenImmersion a
     apply normalization_lift_unique_of_isReduced hX (a ≫ f)
     · intro η
-      exact hgeneric ⟨a η.1,
-        mem_genericPoints_of_generalizingMap a.isOpenEmbedding.generalizingMap η.2⟩
+      exact hgeneric ⟨a η.val,
+        mem_genericPoints_of_generalizingMap a.isOpenEmbedding.generalizingMap η.property⟩
     · exact (Category.assoc _ _ _).trans
         ((congrArg (fun k => Limits.pullback.fst (𝒰.f i) (𝒰.f j) ≫ k) (hg i)).trans
           (Category.assoc _ _ _).symm)
@@ -625,28 +627,28 @@ private theorem exists_genericPointResidueSpectrum_iso {X X' : Scheme.{u}} (α :
         Scheme.fromGenericPointResidueFields X' ≫ α := by
   classical
   let pointMap : genericPoints X' → genericPoints X := fun ξ =>
-    ⟨e ξ.1, mem_genericPoints_of_generalizingMap e.isOpenEmbedding.generalizingMap ξ.2⟩
+    ⟨e ξ.val, mem_genericPoints_of_generalizingMap e.isOpenEmbedding.generalizingMap ξ.property⟩
   have pointMap_bijective : Function.Bijective pointMap := by
     constructor
     · intro ξ ζ h
       exact Subtype.ext (e.injective (congrArg Subtype.val h))
     · intro η
-      refine ⟨⟨e.symm η.1,
-        mem_genericPoints_of_generalizingMap e.symm.isOpenEmbedding.generalizingMap η.2⟩, ?_⟩
-      exact Subtype.ext (e.apply_symm_apply η.1)
+      refine ⟨⟨e.symm η.val,
+        mem_genericPoints_of_generalizingMap e.symm.isOpenEmbedding.generalizingMap η.property⟩, ?_⟩
+      exact Subtype.ext (e.apply_symm_apply η.val)
   let pointsEquiv : genericPoints X' ≃ genericPoints X :=
     Equiv.ofBijective pointMap pointMap_bijective
-  let sourceFamily := fun ξ : genericPoints X' => Spec (.of (X'.residueField ξ.1))
-  let targetFamily := fun η : genericPoints X => Spec (.of (X.residueField η.1))
+  let sourceFamily := fun ξ : genericPoints X' => Spec (.of (X'.residueField ξ.val))
+  let targetFamily := fun η : genericPoints X => Spec (.of (X.residueField η.val))
   let reindex : Discrete (genericPoints X') ⥤ Discrete (genericPoints X) :=
     (Discrete.equivalence pointsEquiv).functor
   let reindexPointVal (ξ : genericPoints X') : genericPoints X :=
     (reindex.obj (Discrete.mk ξ)).as
-  have pointMap_reindex (ξ : genericPoints X') : α ξ.1 = (reindexPointVal ξ).1 := he ξ.1
+  have pointMap_reindex (ξ : genericPoints X') : α ξ.val = (reindexPointVal ξ).val := he ξ.val
   let residueIso (ξ : genericPoints X') :
-      X.residueField (reindexPointVal ξ).1 ≅ X'.residueField ξ.1 := by
-    letI : IsIso (α.residueFieldMap ξ.1) := hres ξ.1
-    exact (X.residueFieldCongr (pointMap_reindex ξ)).symm ≪≫ asIso (α.residueFieldMap ξ.1)
+      X.residueField (reindexPointVal ξ).val ≅ X'.residueField ξ.val := by
+    letI : IsIso (α.residueFieldMap ξ.val) := hres ξ.val
+    exact (X.residueFieldCongr (pointMap_reindex ξ)).symm ≪≫ asIso (α.residueFieldMap ξ.val)
   let targetReindexed := fun ξ : genericPoints X' => targetFamily (reindexPointVal ξ)
   let targetDiagram := Discrete.functor targetFamily
   let targetReindexedDiagram := Discrete.functor targetReindexed
@@ -661,8 +663,8 @@ private theorem exists_genericPointResidueSpectrum_iso {X X' : Scheme.{u}} (α :
     change (∐ sourceFamily) ≅ (∐ targetFamily)
     exact eComponents ≪≫ eReindexCoproduct ≪≫ eReindex
   have residueIso_fromSpec (ξ : genericPoints X') :
-      Spec.map (residueIso ξ).hom ≫ X.fromSpecResidueField (reindexPointVal ξ).1 =
-      Spec.map (α.residueFieldMap ξ.1) ≫ X.fromSpecResidueField (α ξ.1) := by
+      Spec.map (residueIso ξ).hom ≫ X.fromSpecResidueField (reindexPointVal ξ).val =
+      Spec.map (α.residueFieldMap ξ.val) ≫ X.fromSpecResidueField (α ξ.val) := by
     dsimp [residueIso]
     rw [Spec.map_comp, Category.assoc,
       Scheme.residueFieldCongr_fromSpecResidueField (pointMap_reindex ξ).symm]
@@ -685,20 +687,20 @@ private theorem exists_genericPointResidueSpectrum_iso {X X' : Scheme.{u}} (α :
     simp only [Category.assoc]
     rw [Limits.Sigma.ι_mapIso_hom_assoc componentIso ξ
       (eReindexCoproduct.hom ≫ eReindex.hom ≫
-        Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.1))]
-    rw [Limits.HasColimit.isoOfNatIso_ι_hom_assoc reindexNatIso (Discrete.mk ξ)
+        Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.val))]
+    rw [Limits.HasColimit.ι_isoOfNatIso_hom_assoc reindexNatIso (Discrete.mk ξ)
       (eReindex.hom ≫
-        Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.1))]
+        Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.val))]
     rw [Functor.Final.ι_colimitIso_hom_assoc reindex targetDiagram (Discrete.mk ξ)
-      (Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.1))]
+      (Limits.Sigma.desc (fun η : genericPoints X => X.fromSpecResidueField η.val))]
     have hreindex : reindexNatIso.hom.app (Discrete.mk ξ) = 𝟙 _ := by
       dsimp [reindexNatIso]
       rfl
-    rw [hreindex, Category.id_comp, Limits.Sigma.ι_desc_assoc]
+    rw [hreindex, Category.id_comp, Limits.Sigma.ι_comp_desc_assoc]
     simp only [componentIso, Functor.mapIso_hom, Scheme.Spec_map, Iso.op_hom, Opposite.unop_op]
     dsimp [targetDiagram]
-    rw [Limits.Sigma.ι_desc, residueIso_fromSpec]
-    exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField α ξ.1
+    rw [Limits.Sigma.ι_comp_desc, residueIso_fromSpec]
+    exact Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField α ξ.val
   exact ⟨E, hcomm⟩
 
 /-- The closed immersion of the reduction of a scheme is a homeomorphism. -/
@@ -793,15 +795,15 @@ normalization of `X`. -/
 theorem existsUnique_lift_normalization {X Z : Scheme.{u}}
     (hX : ∀ U : X.Opens, IsCompact (U : Set X) → (irreducibleComponents U).Finite)
     (f : Z ⟶ X) [IsNormal Z]
-    (hgeneric : ∀ η : genericPoints Z, f η.1 ∈ genericPoints X) :
+    (hgeneric : ∀ η : genericPoints Z, f η.val ∈ genericPoints X) :
     ∃! g : Z ⟶ X.normalizationScheme hX, g ≫ X.normalization hX = f := by
   let α := X.nilradical.subschemeι
   obtain ⟨eX, heX⟩ := exists_homeomorph_nilradical_subschemeι X
   obtain ⟨f', hf', -⟩ := Scheme.existsUnique_lift_nilradical_subschemeι f
   have hf'generic :
-      ∀ η : genericPoints Z, f' η.1 ∈ genericPoints X.nilradical.subscheme := by
+      ∀ η : genericPoints Z, f' η.val ∈ genericPoints X.nilradical.subscheme := by
     intro η
-    have heX' : eX.symm (f η.1) = f' η.1 := by
+    have heX' : eX.symm (f η.val) = f' η.val := by
       apply eX.injective
       rw [eX.apply_symm_apply, ← heX, ← Scheme.Hom.comp_apply, hf']
     rw [← heX']

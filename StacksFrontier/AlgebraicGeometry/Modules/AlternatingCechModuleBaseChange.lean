@@ -181,9 +181,9 @@ theorem pullbackSections_restr {V W : X.Opens} (h : V ≤ W) {V' : X'.Opens}
         (pullbackSections g F W s) := by
   have hnat := congr($(map_comp_pullbackSections' g F (homOfLE h)) s)
   rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at hnat
-  show CechCochains.restr _ hV' (pullbackSections g F V (F.presheaf.map (homOfLE h).op s)) = _
+  change CechCochains.restr _ hV' (pullbackSections g F V (F.presheaf.map (homOfLE h).op s)) = _
   rw [hnat]
-  show (((Scheme.Modules.pullback g).obj F).presheaf.map (homOfLE hV').op) _ = _
+  change (((Scheme.Modules.pullback g).obj F).presheaf.map (homOfLE hV').op) _ = _
   rw [← CategoryTheory.comp_apply, ← Functor.map_comp, ← op_comp]
   rfl
 
@@ -286,7 +286,7 @@ theorem cochainBaseChange_smul
   rw [cochainBaseChange_apply, cochainBaseChange_apply, cochain_smul_apply, pullbackSections_smul]
   have hb := congr($(hbase (CechCochains.inter U (e ∘ i))).hom a)
   rw [CommRingCat.hom_comp, CommRingCat.hom_comp] at hb
-  show ((Scheme.Modules.pullback g).obj F).presheaf.map
+  change ((Scheme.Modules.pullback g).obj F).presheaf.map
       (homOfLE (inter_eq_preimage g U U' e hU' i).le).op (_ • _) = _
   rw [show (g.app (CechCochains.inter U (e ∘ i))).hom
       ((baseRingHom f (CechCochains.inter U (e ∘ i))).hom a) =
@@ -371,7 +371,7 @@ theorem isBaseChange_pullbackSectionsBaseₗ [F.IsQuasicoherent] {W : X.Opens}
     IsScalarTower.of_algebraMap_smul fun _ _ ↦ rfl
   have _ : IsScalarTower A Γ(X, W) Γ((Scheme.Modules.pullback g).obj F, g ⁻¹ᵁ W) :=
     IsScalarTower.of_algebraMap_smul fun a x ↦ by
-      show ((g.app W).hom ((baseRingHom f W).hom a)) • x =
+      change ((g.app W).hom ((baseRingHom f W).hom a)) • x =
         ((baseRingHom f' (g ⁻¹ᵁ W)).hom (φ a)) • x
       exact congrArg (· • x) (DFunLike.congr_fun hw a)
   have hps : Algebra.IsPushout A Γ(X, W) A' Γ(X', g ⁻¹ᵁ W) := by
@@ -533,11 +533,11 @@ def alternatingCochainBaseChangeₗ (p : ℕ) :
   letI := cochainModule f U F p
   letI := cochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
   letI := baseAlternatingModule g U' F φ f' p
-  { toFun := fun s ↦ ⟨cochainBaseChange g U U' e F hU' p s.1,
-      cochainBaseChange_isAlternating g U U' e F hU' p s.1 s.2⟩
-    map_add' := fun s t ↦ Subtype.ext (cochainBaseChange_add g U U' e F hU' p s.1 t.1)
+  { toFun := fun s ↦ ⟨cochainBaseChange g U U' e F hU' p s.val,
+      cochainBaseChange_isAlternating g U U' e F hU' p s.val s.property⟩
+    map_add' := fun s t ↦ Subtype.ext (cochainBaseChange_add g U U' e F hU' p s.val t.val)
     map_smul' := fun a s ↦
-      Subtype.ext (cochainBaseChange_smul g U U' e F hU' φ f f' hbase p a s.1) }
+      Subtype.ext (cochainBaseChange_smul g U U' e F hU' φ f f' hbase p a s.val) }
 
 /-! ### The base-change isomorphism of the usual Čech complex -/
 
@@ -580,7 +580,7 @@ theorem cechModuleObjBaseChangeIso_comm (p : ℕ) :
       (ModuleCat.extendScalars φ).map (cechModuleDiff f U F p) ≫
         (cechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff (p + 1)).hom := by
   refine ModuleCat.ExtendScalars.hom_ext fun s ↦ ?_
-  show cechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p
+  change cechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p
       ((cechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff p).hom
         ((1 : A') ⊗ₜ[A] s)) =
     (cechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff (p + 1)).hom
@@ -608,10 +608,10 @@ def cechModuleComplexBaseChangeIso :
 def ordIndexEquiv {J J' : Type u} [LinearOrder J] [LinearOrder J'] (ε : J' ≃ J)
     (hε : StrictMono ε) (hε' : StrictMono ε.symm) (p : ℕ) :
     CechCochains.OrdIndex (I := J) p ≃ CechCochains.OrdIndex (I := J') p where
-  toFun i := ⟨ε.symm ∘ i.1, hε'.comp i.2⟩
-  invFun j := ⟨ε ∘ j.1, hε.comp j.2⟩
-  left_inv i := Subtype.ext (funext fun k ↦ ε.apply_symm_apply (i.1 k))
-  right_inv j := Subtype.ext (funext fun k ↦ ε.symm_apply_apply (j.1 k))
+  toFun i := ⟨ε.symm ∘ i.val, hε'.comp i.property⟩
+  invFun j := ⟨ε ∘ j.val, hε.comp j.property⟩
+  left_inv i := Subtype.ext (funext fun k ↦ ε.apply_symm_apply (i.val k))
+  right_inv j := Subtype.ext (funext fun k ↦ ε.symm_apply_apply (j.val k))
 
 include hsq hUaff in
 /-- **The alternating Čech cochains of the pullback are the base change of the alternating
@@ -642,33 +642,33 @@ theorem isBaseChange_alternatingCochainBaseChangeₗ (p : ℕ) :
   let _ := ordCochainModule f' U' ((Scheme.Modules.pullback g).obj F) p
   let _ : Module A (CechCochains.OrdCochain U' ((Scheme.Modules.pullback g).obj F).presheaf p) :=
     inferInstanceAs (Module A (∀ j : CechCochains.OrdIndex (I := I') p,
-      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.1)))
+      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.val)))
   have _ : IsScalarTower A A'
       (CechCochains.OrdCochain U' ((Scheme.Modules.pullback g).obj F).presheaf p) :=
     inferInstanceAs (IsScalarTower A A' (∀ j : CechCochains.OrdIndex (I := I') p,
-      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.1)))
+      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.val)))
   have hmono : StrictMono e := fun _ _ h ↦ h
   have hmono' : StrictMono e.symm := fun a b h ↦ by
-    show e (e.symm a) < e (e.symm b)
+    change e (e.symm a) < e (e.symm b)
     rwa [e.apply_symm_apply, e.apply_symm_apply]
   have _ : Finite I' := Finite.of_equiv I e.symm
-  let c : ∀ j : CechCochains.OrdIndex (I := I') p, Γ(F, CechCochains.inter U (e ∘ j.1)) →ₗ[A]
-      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.1) := fun j ↦
+  let c : ∀ j : CechCochains.OrdIndex (I := I') p, Γ(F, CechCochains.inter U (e ∘ j.val)) →ₗ[A]
+      Γ((Scheme.Modules.pullback g).obj F, CechCochains.inter U' j.val) := fun j ↦
     ((sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
-      (inter_eq_preimage g U U' e hU' j.1).symm).restrictScalars A).toLinearMap.comp
-      (pullbackSectionsBaseₗ g F φ f f' hbase (CechCochains.inter U (e ∘ j.1)))
+      (inter_eq_preimage g U U' e hU' j.val).symm).restrictScalars A).toLinearMap.comp
+      (pullbackSectionsBaseₗ g F φ f f' hbase (CechCochains.inter U (e ∘ j.val)))
   have hc : ∀ j, IsBaseChange A' (c j) := fun j ↦ by
-    have hWaff : IsAffineOpen (CechCochains.inter U (e ∘ j.1)) := inter_isAffineOpen f U hUaff _
+    have hWaff : IsAffineOpen (CechCochains.inter U (e ∘ j.val)) := inter_isAffineOpen f U hUaff _
     have hkey := isBaseChange_pullbackSectionsBaseₗ g F φ f f' hbase hWaff
       (isAffineOpen_preimage_of_isPullback φ f f' g hsq hWaff)
       (isPushout_baseRingHom φ f f' g hsq hWaff)
     refine (IsBaseChange.iff_of_equiv_comm (LinearEquiv.refl A _)
       (sectionsCongrₗ f' ((Scheme.Modules.pullback g).obj F)
-        (inter_eq_preimage g U U' e hU' j.1).symm) ?_).mp hkey
+        (inter_eq_preimage g U U' e hU' j.val).symm) ?_).mp hkey
     rfl
   refine (IsBaseChange.iff_of_equiv_comm
     (ordLinearEquiv f U F p ≪≫ₗ LinearEquiv.piCongrLeft' A
-      (fun i : CechCochains.OrdIndex (I := I) p ↦ Γ(F, CechCochains.inter U i.1))
+      (fun i : CechCochains.OrdIndex (I := I) p ↦ Γ(F, CechCochains.inter U i.val))
       (ordIndexEquiv e hmono hmono' p))
     (ordLinearEquiv f' U' ((Scheme.Modules.pullback g).obj F) p) ?_).mpr
     (isBaseChange_pi _ _ c hc)
@@ -711,7 +711,7 @@ theorem alternatingCechModuleObjBaseChangeIso_comm (p : ℕ) :
         (alternatingCechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff
           (p + 1)).hom := by
   refine ModuleCat.ExtendScalars.hom_ext fun s ↦ ?_
-  show alternatingCechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p
+  change alternatingCechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p
       ((alternatingCechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff p).hom
         ((1 : A') ⊗ₜ[A] s)) =
     (alternatingCechModuleObjBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff (p + 1)).hom
@@ -720,7 +720,7 @@ theorem alternatingCechModuleObjBaseChangeIso_comm (p : ℕ) :
         (alternatingCochainBaseChangeₗ g U U' e F hU' φ f f' hbase p s) =
       alternatingCochainBaseChangeₗ g U U' e F hU' φ f f' hbase (p + 1)
         (alternatingCechModuleD f U F p s) :=
-    Subtype.ext (cochainBaseChange_cechD g U U' e F hU' p s.1)
+    Subtype.ext (cochainBaseChange_cechD g U U' e F hU' p s.val)
   refine Eq.trans (congrArg
     (fun x ↦ alternatingCechModuleDiff f' U' ((Scheme.Modules.pullback g).obj F) p x)
     (alternatingCechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU' φ f f' hbase hsq hUaff
@@ -750,14 +750,14 @@ theorem baseChangeIso_inclusion_commutes :
       alternatingCechModuleComplex_inclusion f' U' ((Scheme.Modules.pullback g).obj F) := by
   refine HomologicalComplex.hom_ext _ _ (fun p ↦ ?_)
   refine ModuleCat.ExtendScalars.hom_ext fun s ↦ ?_
-  show (cechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff).hom.f p
+  change (cechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq hUaff).hom.f p
       ((ModuleCat.extendScalars φ).map (alternatingCechModuleSubtype f U F p)
         ((1 : A') ⊗ₜ[A] s)) =
     alternatingCechModuleSubtype f' U' ((Scheme.Modules.pullback g).obj F) p
       ((alternatingCechModuleComplexBaseChangeIso g U U' e F hU' φ f f' hbase hsq
         hUaff).hom.f p ((1 : A') ⊗ₜ[A] s))
   refine Eq.trans (cechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU' φ f f' hbase hsq hUaff
-    p s.1) ?_
+    p s.val) ?_
   exact congrArg Subtype.val (alternatingCechModuleObjBaseChangeIso_hom_one_tmul g U U' e F hU'
     φ f f' hbase hsq hUaff p s).symm
 

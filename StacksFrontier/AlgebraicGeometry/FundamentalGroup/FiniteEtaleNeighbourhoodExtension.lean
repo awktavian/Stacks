@@ -217,9 +217,9 @@ public theorem exists_finiteEtale_neighbourhood_extension_of_completion {X : Sch
     inferInstance c inferInstance Gw inferInstance d (D.nearMap hW 0)
     (fun U y => by
       obtain ⟨s, hs⟩ := (unit_comp_pushforward_surjective_ker z Gw _ φ' U).1 y
-      exact ⟨s, (happ U.1 s).trans hs⟩)
+      exact ⟨s, (happ U.val s).trans hs⟩)
     (fun U s hs => (unit_comp_pushforward_surjective_ker z Gw _ φ' U).2 s
-      ((happ U.1 s).symm.trans hs))
+      ((happ U.val s).symm.trans hs))
     hunit hmul
   have : Stacks.Morphisms.IsFiniteLocallyFree π :=
     (Stacks.Morphisms.isFiniteLocallyFree_iff π).mpr

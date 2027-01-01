@@ -121,7 +121,6 @@ namespace Stacks.AlgebraicGeometry.ProjRepresentsF1
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-! ### The pullback comparison, as a hypothesis -/
 
@@ -214,7 +213,7 @@ public structure F1Bundle (ι : TensorAlgebraPullbackIsos.{u} TA) where
   homEquiv_natural {T T' : Scheme.{u}} {f : T ⟶ S} (g : T' ⟶ T)
       (h : {k : T ⟶ (relativeProj A).scheme // k ≫ (relativeProj A).toBase = f}) :
     homEquiv (g ≫ f)
-        ⟨g ≫ h.1, by simpa [Category.assoc] using congrArg (fun k => g ≫ k) h.2⟩ =
+        ⟨g ≫ h.val, by simpa [Category.assoc] using congrArg (fun k => g ≫ k) h.property⟩ =
       pullbackClass g (homEquiv f h)
 
 /-- The representing bijections of Tag 01O4, together with the universal pair that normalises

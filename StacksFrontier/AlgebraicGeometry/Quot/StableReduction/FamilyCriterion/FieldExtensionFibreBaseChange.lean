@@ -55,7 +55,7 @@ theorem forall_not_isRationalBridge_of_isAmple_of_isInvertible_dualizingSheafOve
     (hdim : topologicalKrullDim X = 1)
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop)]
     (hnodal : Stacks.Curves.HasAtWorstNodalSingularities k X)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k)))]
     (hample : Scheme.Modules.IsAmple X (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))))
     (C : X.IdealSheafData) : ¬ IsRationalBridge k X C := by
@@ -139,12 +139,12 @@ theorem hasGenusTwoNoRationalTailNoRationalBridge_of_isPullback_specMapAlgebraMa
   have : ConnectedSpace V := connectedSpace_of_isIso_globalSections K f'
   obtain ⟨hωX, hωXample⟩ := isAmple_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X
     hdim hnodal htail hbridge hg
-  have hωX' : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have hωX' : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f) := hωX
-  have hωV : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2
+  have hωV : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f') :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities K V hVdim hVnodal
-  let : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2
+  let : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property
       ((Scheme.Modules.pullback g').obj (Stacks.Duality.dualizingSheafOverField f)) :=
     Stacks.Modules.isInvertible_pullback _ _
   have : IsAffineHom g' := MorphismProperty.of_isPullback h.flip inferInstance
@@ -152,7 +152,7 @@ theorem hasGenusTwoNoRationalTailNoRationalBridge_of_isPullback_specMapAlgebraMa
   have hωVample : Scheme.Modules.IsAmple V (Stacks.Duality.dualizingSheafOverField f') :=
     Scheme.Modules.isAmple_of_iso (Stacks.Duality.dualizingSheafOverFieldBaseChangeIso f g' f' h)
       (Scheme.Modules.isAmple_pullback_of_isAffineHom g' _ hωXample)
-  have : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (V ↘ Spec (.of K))) := hωV
   refine ⟨(genus_baseChange k K g' f' f h).symm ▸ hg, fun C => ?_, inferInstance, fun C => ?_⟩
   · exact Stacks.Curves.forall_not_isRationalTail_of_pullback_iso_of_isAmple hVdim hVnodal (𝟙 V)

@@ -39,6 +39,13 @@ invertible there; and the equivalences `Stacks.EtaleCohomology.etaleDerivedEquiv
   same composite is invertible when the base change map is.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] Stacks.EtaleCohomology.additive_etaleModulesEquivalence
+attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

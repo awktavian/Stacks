@@ -100,13 +100,13 @@ subfunctors agree by `rfl`, and `AlgebraicGeometry.Space.IsClosedSubspace` is a 
 the two closedness witnesses — one of them nested inside the other — agree by proof irrelevance
 and the two elements of `AlgebraicGeometry.Space.ClosedSubspaces` are equal on the nose. -/
 theorem closedSubspacePreimage_comp {V U X : AlgebraicSpaces B S hS} (ψ : V ⟶ U) (φ : U ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
-    (⟨Z.1.preimage (ψ ≫ φ).hom,
-        isClosedSubspace_preimage B S hS (ψ ≫ φ).hom Z.1 X.2 V.2 Z.2⟩ :
-      ClosedSubspaces B S hS V.1) =
-    ⟨(Z.1.preimage φ.hom).preimage ψ.hom,
-        isClosedSubspace_preimage B S hS ψ.hom (Z.1.preimage φ.hom) U.2 V.2
-          (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2)⟩ :=
+    (Z : ClosedSubspaces B S hS X.obj) :
+    (⟨Z.val.preimage (ψ ≫ φ).hom,
+        isClosedSubspace_preimage B S hS (ψ ≫ φ).hom Z.val X.property V.property Z.property⟩ :
+      ClosedSubspaces B S hS V.obj) =
+    ⟨(Z.val.preimage φ.hom).preimage ψ.hom,
+        isClosedSubspace_preimage B S hS ψ.hom (Z.val.preimage φ.hom) U.property V.property
+          (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property)⟩ :=
   rfl
 
 /-- **The projections of the inverse images of a closed subspace compose.**  For morphisms
@@ -120,28 +120,28 @@ whose morphisms are those of the underlying presheaves.  Together with
 `AlgebraicGeometry.Space.conormalPullbackCompIso_paste_app` consumes when the two stacked squares
 are the squares `AlgebraicGeometry.Space.conormalEtaleRestrictionSquare` of `ψ` and of `φ`. -/
 theorem subspaceProjection_comp {V U X : AlgebraicSpaces B S hS} (ψ : V ⟶ U) (φ : U ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
-    (ObjectProperty.homMk ((Z.1.preimage φ.hom).fromPreimage ψ.hom) :
-        (⟨((Z.1.preimage φ.hom).preimage ψ.hom).toFunctor,
-            (isClosedSubspace_preimage B S hS ψ.hom (Z.1.preimage φ.hom) U.2 V.2
-              (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2)).1⟩ :
+    (Z : ClosedSubspaces B S hS X.obj) :
+    (ObjectProperty.homMk ((Z.val.preimage φ.hom).fromPreimage ψ.hom) :
+        (⟨((Z.val.preimage φ.hom).preimage ψ.hom).toFunctor,
+            (isClosedSubspace_preimage B S hS ψ.hom (Z.val.preimage φ.hom) U.property V.property
+              (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property)).1⟩ :
           AlgebraicSpaces B S hS) ⟶
-        (⟨(Z.1.preimage φ.hom).toFunctor,
-            (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+        (⟨(Z.val.preimage φ.hom).toFunctor,
+            (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
           AlgebraicSpaces B S hS)) ≫
-      (ObjectProperty.homMk (Z.1.fromPreimage φ.hom) :
-        (⟨(Z.1.preimage φ.hom).toFunctor,
-            (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+      (ObjectProperty.homMk (Z.val.fromPreimage φ.hom) :
+        (⟨(Z.val.preimage φ.hom).toFunctor,
+            (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
           AlgebraicSpaces B S hS) ⟶
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) =
-    ObjectProperty.homMk (Z.1.fromPreimage (ψ ≫ φ).hom) :=
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) =
+    ObjectProperty.homMk (Z.val.fromPreimage (ψ ≫ φ).hom) :=
   rfl
 
 /-- **Stacks 09ZX.** The commutative square expressing that the inclusion of the inverse image
 of a subfunctor `Y` of `Y'` along `f : X' ⟶ Y'` lies over the inclusion of `Y`: a morphism in
 the arrow category from `(Y ×_{Y'} X' ⟶ X')` to `(Y ⟶ Y')`. -/
 @[stacks 09ZX "morphism of thickenings"]
-def thickeningBaseChangeHom {Y' X' : AlgebraicSpaces B S hS} (Y : Subfunctor Y'.1)
+def thickeningBaseChangeHom {Y' X' : AlgebraicSpaces B S hS} (Y : Subfunctor Y'.obj)
     (f : X' ⟶ Y') :
     Arrow.mk (Y.preimage f.hom).ι ⟶ Arrow.mk Y.ι :=
   Arrow.homMk' (Y.fromPreimage f.hom) f.hom (Subfunctor.fromPreimage_ι Y f.hom)
@@ -149,7 +149,7 @@ def thickeningBaseChangeHom {Y' X' : AlgebraicSpaces B S hS} (Y : Subfunctor Y'.
 /-- **Stacks 09ZX.** The inverse image of a thickening `Y ⊂ Y'` along a morphism of algebraic
 spaces `f : X' ⟶ Y'` is a thickening of `X'`. -/
 @[stacks 09ZX "base change of a thickening"]
-theorem isThickening_preimage {Y' X' : AlgebraicSpaces B S hS} (Y : Subfunctor Y'.1)
+theorem isThickening_preimage {Y' X' : AlgebraicSpaces B S hS} (Y : Subfunctor Y'.obj)
     (f : X' ⟶ Y') (hY : IsThickening B S hS Y' Y) :
     IsThickening B S hS X' (Y.preimage f.hom) := by
   have hpre : IsClosedSubspace B S hS (Y.preimage f.hom) :=

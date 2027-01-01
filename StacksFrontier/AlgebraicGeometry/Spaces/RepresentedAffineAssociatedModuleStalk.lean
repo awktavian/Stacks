@@ -62,6 +62,8 @@ off for the reason recorded in
 * [Stacks Project, Tag 04KG](https://stacks.math.columbia.edu/tag/04KG)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -69,8 +71,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 
 section Watts
@@ -429,7 +429,7 @@ def toSelfChart (V : SmallEtale B S hS (yoneda.obj U)) : V ⟶ selfChart B S hS 
 theorem selfChart_fiber_ext
     (a b : (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U)).fiber.obj
       (selfChart B S hS U)) : a = b :=
-  Subtype.ext (a.2.trans b.2.symm)
+  Subtype.ext (a.property.trans b.property.symm)
 
 /-- The canonical lift of a geometric point of `yoneda.obj U` to the identity chart, as an
 element of the fibre functor of the point of the small étale site. -/
@@ -662,7 +662,7 @@ theorem representedAffineStalkFunctor_map_generator (a : A) :
         (selfChartLift B S hS U x)) hK))
 
 /-- The functor `M ↦ (ε^*(M̃|_T))_{x̄}` is additive, each of its factors being additive. -/
-instance additive_representedAffineStalkFunctor :
+theorem additive_representedAffineStalkFunctor :
     (representedAffineStalkFunctor B S hS U x A i).Additive where
   map_add {_ _ f g} :=
     (congrArg (Stacks.sheafModuleFiberOfCommRing
@@ -676,6 +676,8 @@ instance additive_representedAffineStalkFunctor :
       (Stacks.sheafModuleFiberOfCommRing
         (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
         (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O).map_add
+
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineStalkFunctor
 
 /-- `(ε^*(Ã|_T))_{x̄}` is free of rank one over the stalk ring on its generator. -/
 theorem bijective_smul_representedAffineStalkGenerator :

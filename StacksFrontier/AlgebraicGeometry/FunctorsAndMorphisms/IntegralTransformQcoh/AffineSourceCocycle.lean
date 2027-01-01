@@ -149,9 +149,8 @@ namespace AlgebraicGeometry
 
 attribute [local instance] isOpenImmersion_over_comp_left
 
-attribute [local implicit_reducible] TopCat.Sheaf
-  AlgebraicGeometry.Scheme.Modules CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf structureSheafRing
+attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
+  structureSheafRing
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
   AlgebraicGeometry.Scheme.Modules.instCategory AlgebraicGeometry.Scheme.Modules.Hom
 
@@ -632,7 +631,7 @@ theorem affineSourceKernelSourceChangeIso_comp
       (affineSourceKernel R X Y F hF f),
     sourceChangeIso_hom_comp_map_affineSourceKernelSourceChangeIso,
     whiskerLeft_affineSourceKernelTriangle_assoc,
-    Iso.map_inv_hom_id_assoc, Iso.hom_inv_id_assoc]
+    Iso.inv_hom_id_map_assoc, Iso.hom_inv_id_assoc]
   refine Eq.trans (congrArg (fun z =>
     Functor.whiskerLeft (quasicoherentPushforward (Over.Hom.left (h ≫ g)))
           (affineSourceKernelIso R X Y F hF f).inv ≫

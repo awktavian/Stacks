@@ -24,9 +24,11 @@ when the residue-field extension is separable.
   formal power series ring, given a finite generating family of the ideal of completion.
 * `AlgebraicGeometry.exists_powerSeries_quotient_ringEquiv_adicCompletion` gives the
   power-series presentation and records its action on residue fields.
-* `AlgebraicGeometry.exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isSeparable`
-  gives a presentation compatible with the ground-field maps when the residue extension is
-  separable.
+* `exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isTranscendentalSeparable`, in the
+  namespace `AlgebraicGeometry`, gives a presentation compatible with the ground-field maps when
+  the residue extension is separable in the sense of Stacks 030O;
+  `exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isSeparable` is its special
+  case for separable algebraic residue extensions.
 
 ## Implementation notes
 
@@ -179,16 +181,20 @@ theorem exists_powerSeries_quotient_ringEquiv_adicCompletion
   obtain ⟨n, I, e, he⟩ := exists_powerSeries_presentation t ht
   refine ⟨n, I, e, ?_⟩
   intro a
-  show residue A (e (Ideal.Quotient.mk I (MvPowerSeries.C a))) = ρ a
+  change residue A (e (Ideal.Quotient.mk I (MvPowerSeries.C a))) = ρ a
   refine (congrArg (residue A) (he a)).trans ?_
-  show residue A (s (ρ a)) = ρ a
+  change residue A (s (ρ a)) = ρ a
   simpa only [RingHom.comp_apply, RingHom.id_apply] using
     congrArg (fun g => g (ρ a)) hs
 
-/-- If the residue field at the point is separable over the ground field, the power-series
-presentation of the completed local ring can be chosen to respect the ground-field maps. -/
-@[stacks 0C53 "separable ground-field compatibility"]
-theorem exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isSeparable
+/-- If the residue field at the point is separable over the ground field, in the sense of
+Stacks 030O (`Algebra.IsTranscendentalSeparable`, which allows transcendental extensions), the
+power-series presentation of the completed local ring can be chosen to respect the ground-field
+maps, that is, to be an isomorphism of `k`-algebras inducing the identity on residue fields. -/
+@[stacks 0C53 "separable ground-field compatibility: separability is Stacks 030O
+(`Algebra.IsTranscendentalSeparable`), and the `k`-algebra compatibility is stated as equality on
+elements of `k`"]
+theorem exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isTranscendentalSeparable
     (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
     [IsLocallyNoetherian X] (x : X)
     (hsep :
@@ -196,7 +202,7 @@ theorem exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isSeparable
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
       letI : Algebra k (X.residueField x) :=
         ((X.residue x).hom.comp kToStalk).toAlgebra
-      Algebra.IsSeparable k (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable k (X.residueField x)) :
     let kToStalk : k →+* X.presheaf.stalk x :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
     let kToResidue : k →+* X.residueField x := (X.residue x).hom.comp kToStalk
@@ -226,7 +232,8 @@ theorem exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isSeparable
   let _ : Algebra k (ResidueField R) := kToResidue.toAlgebra
   let _ : Algebra k (ResidueField A) :=
     ((residue A).comp ((algebraMap R A).comp kToStalk)).toAlgebra
-  have : Algebra.IsSeparable k (ResidueField R) := hsep
+  have : Algebra.FormallySmooth k (ResidueField R) :=
+    ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae k (ResidueField R)).2.out 1 6).mp hsep
   let ρ : ResidueField R →+* ResidueField A :=
     ResidueField.map (algebraMap R A)
   let ρe : ResidueField R ≃+* ResidueField A :=
@@ -235,38 +242,79 @@ theorem exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isSeparable
     { ρe with
       commutes' := by
         intro a
-        show ρ (residue R (kToStalk a)) =
+        change ρ (residue R (kToStalk a)) =
           residue A (algebraMap R A (kToStalk a))
         exact ResidueField.map_residue (algebraMap R A) (kToStalk a) }
-  have : Algebra.IsSeparable k (ResidueField A) := AlgEquiv.Algebra.isSeparable ρa
-  have hsepExt : Algebra.IsSeparableExtension k (ResidueField A) := by
-    constructor
-    intro K' _
-    have : Algebra.IsSeparable k K' := Algebra.IsSeparable.of_algHom k _ K'.val
-    obtain ⟨s, hs⟩ := exists_isTranscendenceBasis k K'
-    exact ⟨s, hs, Algebra.isSeparable_tower_top_of_isSeparable k _ _⟩
+  have : Algebra.FormallySmooth k (ResidueField A) := Algebra.FormallySmooth.of_equiv ρa
+  have hsepExt : Algebra.IsTranscendentalSeparable k (ResidueField A) :=
+    ((Algebra.isTranscendentalSeparable_of_charZero_and_tfae k (ResidueField A)).2.out 1 6).mpr ‹_›
   obtain ⟨s, hs⟩ := exists_residueField_algHom_section (k := k) (A := A) hsepExt
   let t : ResidueField R →+* A := s.toRingHom.comp ρe.toRingHom
   have ht : Function.Surjective ((residue A).comp t) := by
     intro b
     obtain ⟨a, rfl⟩ := ρe.surjective b
     refine ⟨a, ?_⟩
-    show residue A (s (ρ a)) = ρ a
+    change residue A (s (ρ a)) = ρ a
     exact congrArg (fun g : ResidueField A →ₐ[k] ResidueField A => g (ρ a)) hs
   obtain ⟨n, I, e, he⟩ := exists_powerSeries_presentation t ht
   refine ⟨n, I, e, ?_, ?_⟩
   · intro a
-    show residue A (e (Ideal.Quotient.mk I (MvPowerSeries.C a))) = ρ a
+    change residue A (e (Ideal.Quotient.mk I (MvPowerSeries.C a))) = ρ a
     refine (congrArg (residue A) (he a)).trans ?_
-    show residue A (s (ρ a)) = ρ a
+    change residue A (s (ρ a)) = ρ a
     exact congrArg (fun g : ResidueField A →ₐ[k] ResidueField A => g (ρ a)) hs
   · intro a
-    show e (Ideal.Quotient.mk I (MvPowerSeries.C (kToResidue a))) =
+    change e (Ideal.Quotient.mk I (MvPowerSeries.C (kToResidue a))) =
       algebraMap R A (kToStalk a)
     rw [he]
-    show s (ρe (kToResidue a)) = algebraMap R A (kToStalk a)
+    change s (ρe (kToResidue a)) = algebraMap R A (kToStalk a)
     rw [show ρe (kToResidue a) = algebraMap k (ResidueField A) a from ρa.commutes a]
     exact s.commutes a
+
+/-- If the residue field at the point is separable algebraic over the ground field
+(Mathlib's `Algebra.IsSeparable`), the power-series presentation of the completed local ring can
+be chosen to respect the ground-field maps. This is the special case of
+`exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isTranscendentalSeparable` for algebraic
+separable residue extensions. -/
+theorem exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isSeparable
+    (k : Type u) [Field k] (X : Scheme.{u}) (f : X ⟶ Spec (.of k))
+    [IsLocallyNoetherian X] (x : X)
+    (hsep :
+      let kToStalk : k →+* X.presheaf.stalk x :=
+        ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
+      letI : Algebra k (X.residueField x) :=
+        ((X.residue x).hom.comp kToStalk).toAlgebra
+      Algebra.IsSeparable k (X.residueField x)) :
+    let kToStalk : k →+* X.presheaf.stalk x :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
+    let kToResidue : k →+* X.residueField x := (X.residue x).hom.comp kToStalk
+    ∃ (n : ℕ) (I : Ideal (MvPowerSeries (Fin n) (X.residueField x)))
+      (e : (MvPowerSeries (Fin n) (X.residueField x) ⧸ I) ≃+*
+        AdicCompletion (maximalIdeal (X.presheaf.stalk x)) (X.presheaf.stalk x)),
+      (∀ a : X.residueField x,
+        residue (AdicCompletion (maximalIdeal (X.presheaf.stalk x))
+            (X.presheaf.stalk x))
+            (e (Ideal.Quotient.mk I (MvPowerSeries.C a))) =
+          IsLocalRing.ResidueField.map
+            (algebraMap (X.presheaf.stalk x)
+              (AdicCompletion (maximalIdeal (X.presheaf.stalk x))
+                (X.presheaf.stalk x))) a) ∧
+      (∀ a : k,
+        e (Ideal.Quotient.mk I (MvPowerSeries.C (kToResidue a))) =
+          algebraMap (X.presheaf.stalk x)
+            (AdicCompletion (maximalIdeal (X.presheaf.stalk x))
+              (X.presheaf.stalk x)) (kToStalk a)) := by
+  let kToStalk : k →+* X.presheaf.stalk x :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.presheaf.germ ⊤ x trivial).hom
+  let _ : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
+  have : Algebra.IsSeparable k (X.residueField x) := hsep
+  refine
+    exists_powerSeries_quotient_ringEquiv_adicCompletion_of_isTranscendentalSeparable k X f x ?_
+  constructor
+  intro K' _
+  have : Algebra.IsSeparable k K' := Algebra.IsSeparable.of_algHom k _ K'.val
+  obtain ⟨s, hs⟩ := exists_isTranscendenceBasis k K'
+  exact ⟨s, hs, Algebra.isSeparable_tower_top_of_isSeparable k _ _⟩
 
 end AlgebraicGeometry
 

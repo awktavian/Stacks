@@ -145,7 +145,7 @@ public theorem isPullback_infinitesimalMap :
       (residueMorphism A') (residueMorphism D.target) := by
   classical
   have hker : ∀ z : D.target, f.hom ((D.coordinate z).2 : A') = 0 :=
-    fun z => RingHom.mem_ker.mp (D.coordinate z).2.2
+    fun z => RingHom.mem_ker.mp (D.coordinate z).2.property
   have hid : ∀ a : A', (𝟙 A' : A' ⟶ A').hom a = a := fun _ => rfl
   have hw : ArtinianLocalAlgCat.pullbackFst_of_surjective f f (.inl hf) ≫ residueMorphism A' =
       D.g ≫ residueMorphism D.target := hom_residueFieldObject_ext _ _
@@ -231,14 +231,14 @@ extension `k ⊕ I`. -/
 public theorem exists_relativeInfinitesimalAutomorphisms_kernelTrivialExtension_mulEquiv
     (hrs : SatisfiesRS p) {A' A : ArtinianLocalAlgCat.{u, w, w} Λ k}
     {x' : p.Fiber A'} {x : p.Fiber A}
-    (g : A' ⟶ A) (φ : x'.1 ⟶ x.1) (hφ : p.IsHomLift g φ)
+    (g : A' ⟶ A) (φ : x'.val ⟶ x.val) (hφ : p.IsHomLift g φ)
     (hg : Function.Surjective g.hom)
     (hann : ∀ a : A', a ∈ maximalIdeal A' →
       ∀ i : RingHom.ker g.hom.toRingHom, a * (i : A') = 0)
     {x₀ : p.Fiber (residueFieldObject.{u, w, w} Λ k)}
-    (φ₀ : x'.1 ⟶ x₀.1) (hφ₀ : p.IsHomLift (residueMorphism A') φ₀) :
-    ∃ (Z : F) (π : p.obj Z ⟶ A') (c : Z ⟶ x'.1) (hc : p.IsHomLift π c)
-      (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (fI : xI.1 ⟶ x₀.1)
+    (φ₀ : x'.val ⟶ x₀.val) (hφ₀ : p.IsHomLift (residueMorphism A') φ₀) :
+    ∃ (Z : F) (π : p.obj Z ⟶ A') (c : Z ⟶ x'.val) (hc : p.IsHomLift π c)
+      (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (fI : xI.val ⟶ x₀.val)
       (hfI : p.IsHomLift
         (residueMorphism (infinitesimalDifferenceMap g hg hann).target) fI)
       (_ : ↥(relativeInfinitesimalAutomorphisms (x' := ⟨Z, rfl⟩) (x := x') hrs.1 π c hc) ≃*
@@ -267,7 +267,7 @@ public theorem exists_relativeInfinitesimalAutomorphisms_kernelTrivialExtension_
   let := hφ₀
   let := IsHomLift.map p cone.fst
   let := isStronglyCocartesian_of_isCofiberedInGroupoids hrs.1 γ cI hcI
-  let fI : XI ⟶ x₀.1 := Functor.IsStronglyCocartesian.map p γ cI hbase.w (cone.fst ≫ φ₀)
+  let fI : XI ⟶ x₀.val := Functor.IsStronglyCocartesian.map p γ cI hbase.w (cone.fst ≫ φ₀)
   have hfac : cI ≫ fI = cone.fst ≫ φ₀ :=
     Functor.IsStronglyCocartesian.fac p γ cI hbase.w (cone.fst ≫ φ₀)
   have hfI : p.IsHomLift
@@ -275,7 +275,8 @@ public theorem exists_relativeInfinitesimalAutomorphisms_kernelTrivialExtension_
     inferInstance
   let := hfI
   have hbaseI : IsPullback (p.map cone.fst) (p.map cI) (p.map φ₀) (p.map fI) := by
-    refine hbase.of_iso (Iso.refl _) (Iso.refl _) (eqToIso xI.2.symm) (eqToIso x₀.2.symm)
+    refine hbase.of_iso (Iso.refl _) (Iso.refl _) (eqToIso xI.property.symm) (eqToIso
+        x₀.property.symm)
       ?_ ?_ ?_ ?_
     · simp
     · rw [IsHomLift.fac' p γ cI]; simp
@@ -313,13 +314,13 @@ over `x` to the trivial extension `k ⊕ I`. -/
 public theorem exists_relativeInfinitesimalAutomorphisms_kernelTrivialExtension_action
     (hrs : SatisfiesRS p) {A' A : ArtinianLocalAlgCat.{u, w, w} Λ k}
     {x' : p.Fiber A'} {x : p.Fiber A}
-    (g : A' ⟶ A) (φ : x'.1 ⟶ x.1) (hφ : p.IsHomLift g φ)
+    (g : A' ⟶ A) (φ : x'.val ⟶ x.val) (hφ : p.IsHomLift g φ)
     (hg : Function.Surjective g.hom)
     (hann : ∀ a : A', a ∈ maximalIdeal A' →
       ∀ i : RingHom.ker g.hom.toRingHom, a * (i : A') = 0)
     {x₀ : p.Fiber (residueFieldObject.{u, w, w} Λ k)}
-    (φ₀ : x'.1 ⟶ x₀.1) (hφ₀ : p.IsHomLift (residueMorphism A') φ₀) :
-    ∃ (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (fI : xI.1 ⟶ x₀.1)
+    (φ₀ : x'.val ⟶ x₀.val) (hφ₀ : p.IsHomLift (residueMorphism A') φ₀) :
+    ∃ (xI : p.Fiber (infinitesimalDifferenceMap g hg hann).target) (fI : xI.val ⟶ x₀.val)
       (hfI : p.IsHomLift
         (residueMorphism (infinitesimalDifferenceMap g hg hann).target) fI)
       (act : ↥(relativeInfinitesimalAutomorphisms hrs.1

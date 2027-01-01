@@ -154,6 +154,13 @@ attribute [local instance] pointTopology
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullback_presheaf_constructibleSets
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Constructible sets -/
 
 /-- **Stacks 0ECW.** The inverse image of an étale-locally constructible subset of the points
@@ -182,7 +189,7 @@ theorem isEtaleLocallyConstructible_preimage
           ((schemePointsHomeomorph B S hS V).symm ⁻¹'
             (pointsMap B S hS (yoneda.obj V) q ⁻¹' E)) := by
     ext x
-    show pointsMap B S hS X f (pointsMap B S hS (yoneda.obj U) p
+    change pointsMap B S hS X f (pointsMap B S hS (yoneda.obj U) p
       ((schemePointsHomeomorph B S hS U).symm x)) ∈ E ↔ _
     rw [← pointsMap_comp_apply, hcomm, pointsMap_comp_apply,
       schemePointsHomeomorph_symm_naturality]
@@ -224,11 +231,11 @@ theorem isEtaleLocallyConstructible_image
   let p₁ : W ⟶ Vsp := ObjectProperty.homMk (pullback.fst g f)
   let p₂ : W ⟶ Xsp := ObjectProperty.homMk (pullback.snd g f)
   have sq : IsPullback p₁ p₂ gsp fsp := AlgebraicSpaces.isPullback_fiberProduct B S hS gsp fsp
-  have hWqc : IsQuasiCompactSpace B S hS W.1 :=
+  have hWqc : IsQuasiCompactSpace B S hS W.obj :=
     hf (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)
       (isQuasiCompactSpace_yoneda_obj B S hS inferInstance) g
   obtain ⟨T, t, hT, htSurj, htEtale⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS W.1 W.property).mp hWqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS W.obj W.property).mp hWqc
   let : IsAffine ((BigFppfOver.toScheme B S hS).obj T) := hT
   -- `T` sits over `V` by a morphism of the site and over `X` by an étale chart.
   let q : T ⟶ V := yonedaEquiv (t ≫ p₁.hom)
@@ -238,7 +245,7 @@ theorem isEtaleLocallyConstructible_image
   have hp₂Etale : IsEtale B S hS p₂.hom := isEtale_of_isPullback B S hS p₁ p₂ gsp fsp sq hg
   have hTXEtale : IsEtale B S hS (t ≫ p₂.hom) := isEtale_comp B S hS htEtale hp₂Etale
   have hsqhom : p₁.hom ≫ g = p₂.hom ≫ f := by
-    show (p₁ ≫ gsp).hom = (p₂ ≫ fsp).hom
+    change (p₁ ≫ gsp).hom = (p₂ ≫ fsp).hom
     rw [sq.w]
   have hcomm : yoneda.map q ≫ g = (t ≫ p₂.hom) ≫ f := by
     rw [hqmap, Category.assoc, Category.assoc, hsqhom]
@@ -273,9 +280,9 @@ theorem isEtaleLocallyConstructible_image
       obtain ⟨w, hw₁, hw₂⟩ := exists_point_of_isPullback B S hS sq
         ((schemePointsHomeomorph B S hS V).symm y) z hzy.symm
       obtain ⟨x, hx⟩ :=
-        (surjective_iff_surjective_pointsMap B S hS W.1 W.property T t).mp htSurj w
+        (surjective_iff_surjective_pointsMap B S hS W.obj W.property T t).mp htSurj w
       refine ⟨(schemePointsHomeomorph B S hS T) x, ?_, ?_⟩
-      · show pointsMap B S hS (yoneda.obj T) (t ≫ p₂.hom)
+      · change pointsMap B S hS (yoneda.obj T) (t ≫ p₂.hom)
           ((schemePointsHomeomorph B S hS T).symm
             ((schemePointsHomeomorph B S hS T) x)) ∈ E
         rwa [Homeomorph.symm_apply_apply, pointsMap_comp_apply, hx, hw₂]
@@ -441,7 +448,7 @@ This is the quantity written `E` in Stacks 0BAX; it really is a maximum, by
 noncomputable def genericResidueFieldTranscendenceDegreeAt (f : X ⟶ Y)
     (x : points B S hS X) : ℕ∞ :=
   ⨆ ξ : {ξ : points B S hS X // x ∈ closure {ξ} ∧ localRingDimension B S hS ξ = 0},
-    residueFieldTranscendenceDegreeAt B S hS f ξ.1
+    residueFieldTranscendenceDegreeAt B S hS f ξ.val
 
 /-- **Stacks 0BAX, finiteness of the family entering the maximum.** Under the hypotheses of the
 dimension formula only finitely many codimension-zero points of the source specialize to a
@@ -516,13 +523,13 @@ theorem exists_genericResidueFieldTranscendenceDegreeAt_eq (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f) (x : points B S hS X) :
     ∃ ξ : {ξ : points B S hS X // x ∈ closure {ξ} ∧ localRingDimension B S hS ξ = 0},
       genericResidueFieldTranscendenceDegreeAt B S hS f x =
-        residueFieldTranscendenceDegreeAt B S hS f ξ.1 := by
+        residueFieldTranscendenceDegreeAt B S hS f ξ.val := by
   obtain ⟨U, a, y, -, ha, hy⟩ := exists_affine_etale_chart_of_point B S hS X hX x
   obtain ⟨η, hηgen, hηy⟩ : ∃ η : (BigFppfOver.toScheme B S hS).obj U,
       η ∈ genericPoints ((BigFppfOver.toScheme B S hS).obj U) ∧
         η ⤳ pointsToScheme B S hS U y := by
     refine ⟨genericPoints.ofComponent ⟨irreducibleComponent (pointsToScheme B S hS U y),
-      irreducibleComponent_mem_irreducibleComponents _⟩, (genericPoints.ofComponent _).2, ?_⟩
+      irreducibleComponent_mem_irreducibleComponents _⟩, (genericPoints.ofComponent _).property, ?_⟩
     exact (genericPoints.isGenericPoint_ofComponent _).specializes mem_irreducibleComponent
   obtain ⟨hξx, hξdim⟩ := pointsMap_symm_mem_closure_and_localRingDimension_eq_zero B S hS hX U a
     ((isEtale_iff_presheaf_of_yoneda B S hS a).mpr ha) η hηgen y hηy
@@ -535,7 +542,7 @@ theorem exists_genericResidueFieldTranscendenceDegreeAt_eq (f : X ⟶ Y)
     ⟨⟨_, hξx, hξdim⟩⟩
   obtain ⟨z, hz⟩ := Finite.ciSup_mem (fun z : {ξ : points B S hS X //
       x ∈ closure {ξ} ∧ localRingDimension B S hS ξ = 0} =>
-    residueFieldTranscendenceDegreeAt B S hS f z.1)
+    residueFieldTranscendenceDegreeAt B S hS f z.val)
   exact ⟨z, hz.symm⟩
 
 /-- The numerical residue-field transcendence degree of a morphism of algebraic spaces at the
@@ -673,15 +680,15 @@ theorem dimension_le_add_iSup_residueFieldTranscendenceDegree (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f) :
     dimension B S hS X hX ≤ dimension B S hS Y hY +
       ((⨆ ξ : {ξ : points B S hS X // localRingDimension B S hS ξ = 0},
-        residueFieldTranscendenceDegreeAt B S hS f ξ.1 : ℕ∞) : WithBot ℕ∞) := by
+        residueFieldTranscendenceDegreeAt B S hS f ξ.val : ℕ∞) : WithBot ℕ∞) := by
   have hgeneric (z : points B S hS X) :
       (genericResidueFieldTranscendenceDegreeAt B S hS f z : WithBot ℕ∞) ≤
         ((⨆ ξ : {ξ : points B S hS X // localRingDimension B S hS ξ = 0},
-          residueFieldTranscendenceDegreeAt B S hS f ξ.1 : ℕ∞) : WithBot ℕ∞) := by
+          residueFieldTranscendenceDegreeAt B S hS f ξ.val : ℕ∞) : WithBot ℕ∞) := by
     obtain ⟨ξ, hξ⟩ :=
       exists_genericResidueFieldTranscendenceDegreeAt_eq B S hS f hX hY hNoeth hf z
     rw [hξ]
-    exact WithBot.coe_le_coe.mpr (le_iSup_of_le ⟨ξ.1, ξ.2.2⟩ le_rfl)
+    exact WithBot.coe_le_coe.mpr (le_iSup_of_le ⟨ξ.val, ξ.property.2⟩ le_rfl)
   rw [dimension_eq_iSup_localRingDimension B S hS X hX]
   refine iSup_le fun z => ?_
   calc (localRingDimension B S hS z : WithBot ℕ∞)

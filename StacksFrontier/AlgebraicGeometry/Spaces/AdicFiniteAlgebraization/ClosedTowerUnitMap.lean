@@ -63,16 +63,16 @@ theorem modulePullbackCompIsoOfEq_hom_app_comp_modulePullbackUnitIso_hom
 
 variable {X : AlgebraicSpaces B S hS} {Z : ℕ → AlgebraicSpaces B S hS} (ι : ∀ n, Z n ⟶ X)
   (t : ∀ n, Z n ⟶ Z (n + 1)) (hι : ∀ n, t n ≫ ι (n + 1) = ι n)
-  (hZ : ∀ n, HasEtaleLocalProperty B S hS (Z n).1 (fun V : Scheme.{u} => IsLocallyNoetherian V))
+  (hZ : ∀ n, HasEtaleLocalProperty B S hS (Z n).obj (fun V : Scheme.{u} => IsLocallyNoetherian V))
   (W : ∀ n, AffineOver B S hS (Z n)) (s : ∀ n, (W n).obj.left ⟶ (W (n + 1)).obj.left)
   (hcart : ∀ n, IsPullback (s n) (W n).obj.hom (W (n + 1)).obj.hom (t n))
-  (hcoh : ∀ n, IsCoherent B S hS (Z n).1 (Z n).2
+  (hcoh : ∀ n, IsCoherent B S hS (Z n).obj (Z n).property
     (pushforwardAlgebra B S hS (W n).obj).underlyingModule)
 
 /-- The structure sheaf of `X`, as a coherent module. -/
 abbrev unitCoherentModule
-    (hO : IsCoherent B S hS X.1 X.2 (SheafOfModules.unit (structureRingSheaf B S hS X))) :
-    CoherentModules.{u, u} B S hS X.1 X.2 :=
+    (hO : IsCoherent B S hS X.obj X.property (SheafOfModules.unit (structureRingSheaf B S hS X))) :
+    CoherentModules.{u, u} B S hS X.obj X.property :=
   ⟨_, hO⟩
 
 /-- The structure maps of a cartesian affine tower, read through `ι_n ^* 𝒪_X ≅ 𝒪_{Z_n}`, are
@@ -102,7 +102,7 @@ private theorem comp_comp_eq_of_comm {C : Type*} [Category C] {a b c d a' e : C}
 
 /-- A morphism out of the restriction of a coherent module to the thickenings, from maps
 `ι n ^* M ⟶ F_n` compatible with the transition isomorphisms. -/
-def thickeningRestrictionHomOfComm (M : CoherentModules.{u, u} B S hS X.1 X.2)
+def thickeningRestrictionHomOfComm (M : CoherentModules.{u, u} B S hS X.obj X.property)
     (A' : ThickeningCoherentSystem B S hS Z t)
     (σ : ∀ n, (modulePullback B S hS (ι n)).obj M.obj ⟶ (A'.term n).obj)
     (h : ∀ n, (modulePullback B S hS (t n)).map (σ (n + 1)) ≫ (A'.transitionIso n).hom =
@@ -113,7 +113,7 @@ def thickeningRestrictionHomOfComm (M : CoherentModules.{u, u} B S hS X.1 X.2)
 
 /-- The components of a morphism built by
 `AlgebraicGeometry.Space.thickeningRestrictionHomOfComm`. -/
-theorem thickeningRestrictionHomOfComm_app (M : CoherentModules.{u, u} B S hS X.1 X.2)
+theorem thickeningRestrictionHomOfComm_app (M : CoherentModules.{u, u} B S hS X.obj X.property)
     (A' : ThickeningCoherentSystem B S hS Z t)
     (σ : ∀ n, (modulePullback B S hS (ι n)).obj M.obj ⟶ (A'.term n).obj)
     (h : ∀ n, (modulePullback B S hS (t n)).map (σ (n + 1)) ≫ (A'.transitionIso n).hom =
@@ -122,7 +122,7 @@ theorem thickeningRestrictionHomOfComm_app (M : CoherentModules.{u, u} B S hS X.
   rfl
 
 /-- `AlgebraicGeometry.Space.affineTowerUnitHom_comm` precomposed with a morphism `N ⟶ 𝒪_X`. -/
-theorem affineTowerUnitHom_comm_of_hom (N : Modules.{u, u} B S hS X.1 X.2)
+theorem affineTowerUnitHom_comm_of_hom (N : Modules.{u, u} B S hS X.obj X.property)
     (φ : N ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)) (n : ℕ) :
     (modulePullback B S hS (t n)).map ((modulePullback B S hS (ι (n + 1))).map φ ≫
         (modulePullbackUnitIso B S hS (ι (n + 1))).hom ≫
@@ -140,7 +140,7 @@ theorem affineTowerUnitHom_comm_of_hom (N : Modules.{u, u} B S hS X.1 X.2)
 
 /-- `AlgebraicGeometry.Space.affineTowerUnitHom_comm_of_hom` with the comparison and the
 transition isomorphism replaced by isomorphisms equal to them. -/
-theorem affineTowerUnitHom_comm_of_iso (N : Modules.{u, u} B S hS X.1 X.2)
+theorem affineTowerUnitHom_comm_of_iso (N : Modules.{u, u} B S hS X.obj X.property)
     (φ : N ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)) (n : ℕ)
     (ρN : (modulePullback B S hS (t n)).obj ((modulePullback B S hS (ι (n + 1))).obj N) ≅
       (modulePullback B S hS (ι n)).obj N)
@@ -161,7 +161,7 @@ theorem affineTowerUnitHom_comm_of_iso (N : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The structure maps of a cartesian affine tower as a morphism of systems, out of the
 restriction of a coherent module mapping to the structure sheaf. -/
-def affineTowerUnitHomOfHom (M : CoherentModules.{u, u} B S hS X.1 X.2)
+def affineTowerUnitHomOfHom (M : CoherentModules.{u, u} B S hS X.obj X.property)
     (φ : M.obj ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)) :
     (thickeningRestriction B S hS ι t hι hZ).obj M ⟶
       affineTowerSystem B S hS t W s hcart hcoh :=
@@ -178,14 +178,15 @@ def affineTowerUnitHomOfHom (M : CoherentModules.{u, u} B S hS X.1 X.2)
 restriction of the structure sheaf of `X` to the tower to the system of the direct images, with
 components `ι_n ^* 𝒪_X ≅ 𝒪_{Z_n} ⟶ (W_n ⟶ Z_n)_* 𝒪_{W_n}`. -/
 def affineTowerUnitHom
-    (hO : IsCoherent B S hS X.1 X.2 (SheafOfModules.unit (structureRingSheaf B S hS X))) :
+    (hO : IsCoherent B S hS X.obj X.property (SheafOfModules.unit (structureRingSheaf B S hS X))) :
     (thickeningRestriction B S hS ι t hι hZ).obj (unitCoherentModule B S hS hO) ⟶
       affineTowerSystem B S hS t W s hcart hcoh :=
   affineTowerUnitHomOfHom B S hS ι t hι hZ W s hcart hcoh (unitCoherentModule B S hS hO) (𝟙 _)
 
 /-- The components of the morphism of systems of the structure maps. -/
 theorem affineTowerUnitHom_app
-    (hO : IsCoherent B S hS X.1 X.2 (SheafOfModules.unit (structureRingSheaf B S hS X))) (n : ℕ) :
+    (hO : IsCoherent B S hS X.obj X.property
+        (SheafOfModules.unit (structureRingSheaf B S hS X))) (n : ℕ) :
     (affineTowerUnitHom B S hS ι t hι hZ W s hcart hcoh hO).app n =
       (modulePullbackUnitIso B S hS (ι n)).hom ≫
         AlgebraSheaf.unitToUnderlyingModule (pushforwardAlgebra B S hS (W n).obj) :=
@@ -197,7 +198,8 @@ theorem affineTowerUnitHom_app
 /-- The components of the morphism of systems of the structure maps, read through
 `ι_n ^* 𝒪_X ≅ 𝒪_{Z_n}`, are the structure maps `𝒪_{Z_n} ⟶ (W_n ⟶ Z_n)_* 𝒪_{W_n}`. -/
 theorem modulePullbackUnitIso_inv_comp_affineTowerUnitHom_app
-    (hO : IsCoherent B S hS X.1 X.2 (SheafOfModules.unit (structureRingSheaf B S hS X))) (n : ℕ) :
+    (hO : IsCoherent B S hS X.obj X.property
+        (SheafOfModules.unit (structureRingSheaf B S hS X))) (n : ℕ) :
     (modulePullbackUnitIso B S hS (ι n)).inv ≫
         (affineTowerUnitHom B S hS ι t hι hZ W s hcart hcoh hO).app n =
       AlgebraSheaf.unitToUnderlyingModule (pushforwardAlgebra B S hS (W n).obj) :=

@@ -70,7 +70,7 @@ adjunction unit of `p`, then compare the direct and inverse images of the compos
 with those of `p` and `f` by the coherences of Stacks 03G2, part (3). -/
 public noncomputable def smallToposDescentMap {P Y X : AlgebraicSpaces B S hS}
     (p : P ⟶ Y) (f : Y ⟶ X)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (smallToposMorphism B S hS f).pushforward.obj
         ((smallToposMorphism B S hS f).inverseImage.obj F) ⟶
       (smallToposMorphism B S hS (p ≫ f)).pushforward.obj
@@ -91,7 +91,7 @@ Applied to the two projections `p₁, p₂ : Y ×_X Y ⟶ Y` of a self-intersect
 @[stacks 0DFX "the unit equalizes the two restrictions"]
 theorem unit_comp_smallToposDescentMap {P Y X : AlgebraicSpaces B S hS}
     (p : P ⟶ Y) (f : Y ⟶ X)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))) :
     (smallToposMorphism B S hS f).adj.unit.app F ≫ smallToposDescentMap B S hS p f F =
       (smallToposMorphism B S hS (p ≫ f)).adj.unit.app F := by
   let mp := smallToposMorphism B S hS p
@@ -145,7 +145,7 @@ the transpose of the map, pushed along `p⁻¹` and conjugated by the inverse-im
 Stacks 03G2, part (3). -/
 theorem homEquiv_symm_comp_smallToposDescentMap {P Y X : AlgebraicSpaces B S hS}
     (p : P ⟶ Y) (f : Y ⟶ X)
-    (F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+    (F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (k : G ⟶ (smallToposMorphism B S hS f).pushforward.obj
       ((smallToposMorphism B S hS f).inverseImage.obj F)) :
     ((smallToposMorphism B S hS (p ≫ f)).adj.homEquiv G
@@ -171,11 +171,11 @@ theorem homEquiv_symm_comp_smallToposDescentMap {P Y X : AlgebraicSpaces B S hS}
       mp.inverseImage.map δ := by
     dsimp [base, B₀, δ]
     rw [Adjunction.comp_homEquiv]
-    show (mp.adj.homEquiv _ _).symm ((mf.adj.homEquiv _ _).symm base) = _
+    change (mp.adj.homEquiv _ _).symm ((mf.adj.homEquiv _ _).symm base) = _
     rw [hmf, Adjunction.homEquiv_naturality_left_symm, Adjunction.homEquiv_symm_unit,
       Category.comp_id]
   have hmateComp : (mf.adj.comp mp.adj).homEquiv G B₀ (mp.inverseImage.map δ) = base :=
-    (Equiv.apply_eq_iff_eq_symm_apply _).2 htranspose.symm
+    (Equiv.eq_symm_apply _).1 htranspose.symm
   have hmate' : (mg.adj.homEquiv G B₀) (c.hom.app G ≫ mp.inverseImage.map δ) =
       base ≫ d.hom.app B₀ := by
     simpa [MorphismOfTopoi.comp] using

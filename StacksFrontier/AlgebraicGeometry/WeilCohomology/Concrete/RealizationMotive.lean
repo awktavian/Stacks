@@ -85,9 +85,9 @@ def cohomologyFunctor :
   obj X := W.cohomologyGraded X.unop
   map f n := ModuleCat.ofHom (W.pullDeg f.unop n)
   map_id X := funext fun _ ↦ congrArg ModuleCat.ofHom
-    (LinearMap.ext fun x ↦ Subtype.ext (DFunLike.congr_fun (W.pull_id X.unop) x.1))
+    (LinearMap.ext fun x ↦ Subtype.ext (DFunLike.congr_fun (W.pull_id X.unop) x.val))
   map_comp f g := funext fun _ ↦ congrArg ModuleCat.ofHom
-    (LinearMap.ext fun x ↦ Subtype.ext (DFunLike.congr_fun (W.pull_comp g.unop f.unop) x.1))
+    (LinearMap.ext fun x ↦ Subtype.ext (DFunLike.congr_fun (W.pull_comp g.unop f.unop) x.val))
 
 /-! ### The realization of Chow motives -/
 

@@ -181,7 +181,7 @@ theorem mem_nonZeroDivisors_algebraMap_localization (hA : ¬ IsField A)
     (hx : x ∈ nonZeroDivisors A) :
     algebraMap A (Localization.AtPrime q) x ∈ nonZeroDivisors (Localization.AtPrime q) :=
   (toExtensionNonZeroDivisor (not_isAssociatedPrime_maximalIdeal (B := B) hinj hA)
-    ⟨q, hq⟩ ⟨x, hx⟩).2
+    ⟨q, hq⟩ ⟨x, hx⟩).property
 
 /-- The unit part of a nonzerodivisor of `A` at a maximal ideal of a normal finite
 modification, with respect to `Stacks.Chow.modificationUniformizer`. -/

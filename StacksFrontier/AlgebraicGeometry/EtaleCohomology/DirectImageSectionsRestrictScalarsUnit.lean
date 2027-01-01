@@ -78,7 +78,7 @@ theorem isIso_mapCochainComplexPlusDerivedUnit_app_of_rightAcyclic {A B : Type*}
     [EnoughInjectives A] (T : A ⥤ B) [T.Additive] (K : CochainComplex.Plus A)
     (hK : ∀ n, T.rightAcyclic (K.obj.X n)) :
     IsIso (T.mapCochainComplexPlusDerivedUnit.app K) := by
-  have hu : IsIso (T.rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.quotient A).obj K)) :=
+  have hu : IsIso (T.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.quotient A).obj K)) :=
     T.isIso_rightDerivedFunctorPlusUnit_app_of_rightAcyclic _ hK
   rw [Functor.mapCochainComplexPlusDerivedUnit_app]
   have h₃ : IsIso (T.rightDerivedFunctorPlus.map
@@ -269,7 +269,7 @@ theorem directImageSectionsDerivedUnit_comp_map_restrictScalars
   let e' := DerivedCategory.Plus.Q.map (directImageSectionsRestrictScalarsComplexIso ρ f C).inv
   have hn : gμ ≫ d = a ≫ bm := (directImageSectionsDerivedUnit Λ f).naturality μ
   have hee : e' ≫ e = 𝟙 _ :=
-    (directImageSectionsRestrictScalarsComplexIso ρ f C).map_inv_hom_id DerivedCategory.Plus.Q
+    (directImageSectionsRestrictScalarsComplexIso ρ f C).inv_hom_id_map DerivedCategory.Plus.Q
   have hL : RΓ.map (Rf.map (DerivedCategory.Plus.Q.map μ ≫
       (Functor.mapDerivedCategoryPlusQIso (etaleModuleRestrictScalars ρ Y)).inv.app C)) = bm ≫ cm :=
     (congrArg RΓ.map (Rf.map_comp _ _)).trans (RΓ.map_comp _ _)

@@ -160,11 +160,11 @@ theorem localizedPowerSum_derivedTensor (p : ℕ) :
           (ofIsZero C a i₁ F₁ hF₁ h₁ hfin₁ 0).hasDefinedChernClasses_E
           (ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).hasDefinedChernClasses_E)
         (isZero_derivedTensor_compl_pullback i₁ i₂ hF₁ hF₂ h₁ h₂) p =
-      ∑ q ∈ (antidiagonal p).attach, (p.choose q.1.1 : ℤ) •
-        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+      ∑ q ∈ (antidiagonal p).attach, (p.choose q.val.1 : ℤ) •
+        bivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.property; omega)
           (supportedIntersectionMul C a i₁ i₂ (IsPullback.of_hasPullback i₁ i₂) _ rfl
-            ((ofIsZero C a i₁ F₁ hF₁ h₁ hfin₁ 0).localizedPowerSum h₁ q.1.1)
-            ((ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).localizedPowerSum h₂ q.1.2)) := by
+            ((ofIsZero C a i₁ F₁ hF₁ h₁ hfin₁ 0).localizedPowerSum h₁ q.val.1)
+            ((ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).localizedPowerSum h₂ q.val.2)) := by
   refine (LocalizedChernData.localizedPowerSum_derivedTensorOfIsZero C a i₁ i₂ hF₁ hF₂ h₁ h₂
     (ofIsZero C a i₁ F₁ hF₁ h₁ hfin₁ 0).hasDefinedChernClasses_E
     (ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).hasDefinedChernClasses_E _ p).trans ?_
@@ -332,10 +332,11 @@ theorem localizedChernChar_derivedTensor (p : ℕ) :
           (ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).hasDefinedChernClasses_E)
         (isZero_derivedTensor_compl_pullback i₁ i₂ hF₁ hF₂ h₁ h₂) p =
       ∑ q ∈ (antidiagonal p).attach,
-        rationalBivariantClassDegreeCongr C _ _ _ _ rfl (by have := mem_antidiagonal.1 q.2; omega)
+        rationalBivariantClassDegreeCongr C _ _ _ _ rfl
+          (by have := mem_antidiagonal.1 q.property; omega)
           (rationalSupportedIntersectionMul C a i₁ i₂ (IsPullback.of_hasPullback i₁ i₂) _ rfl
-            ((ofIsZero C a i₁ F₁ hF₁ h₁ hfin₁ 0).localizedChernChar h₁ q.1.1)
-            ((ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).localizedChernChar h₂ q.1.2)) :=
+            ((ofIsZero C a i₁ F₁ hF₁ h₁ hfin₁ 0).localizedChernChar h₁ q.val.1)
+            ((ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).localizedChernChar h₂ q.val.2)) :=
   tmul_eq_sum_rationalSupportedIntersectionMul_of_eq_sum_choose C a i₁ i₂ _ _ rfl
     (fun n ↦ (ofIsZero C a i₁ F₁ hF₁ h₁ hfin₁ 0).localizedPowerSum h₁ n)
     (fun n ↦ (ofIsZero C a i₂ F₂ hF₂ h₂ hfin₂ 0).localizedPowerSum h₂ n) _ p

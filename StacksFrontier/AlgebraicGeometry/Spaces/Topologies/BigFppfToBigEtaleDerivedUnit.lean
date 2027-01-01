@@ -100,15 +100,17 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 open Stacks.Cohomology.DerivedPullbackOnRingedTopoi
 
 /-- `Lε_X^*` exists. -/
-instance fppfToBigEtale_hasLeftDerivedFunctor (X : T.Spaces) :
+theorem fppfToBigEtale_hasLeftDerivedFunctor (X : T.Spaces) :
     (pullbackOnHomotopy
       (fppfToBigEtaleRingedHom T E h X).toRingedToposSiteHom).HasLeftDerivedFunctor
         (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy.{u + 1} _
     (fppfToBigEtaleRingedHom T E h X).isMorphismOfSites
 
+attribute [local instance] AlgebraicGeometry.BigFppfSpaceSite.fppfToBigEtale_hasLeftDerivedFunctor
+
 /-- `ε_X^*` on sheaves of modules is additive, being a left adjoint. -/
-instance fppfToBigEtale_pullbackTopos_additive (X : T.Spaces) :
+theorem fppfToBigEtale_pullbackTopos_additive (X : T.Spaces) :
     (fppfToBigEtaleRingedHom T E h X).toRingedToposSiteHom.pullbackTopos.Additive :=
   (fppfToBigEtaleRingedHom T E h X).toRingedToposSiteHom
     |>.pullbackPushforwardAdjunctionTopos.left_adjoint_additive

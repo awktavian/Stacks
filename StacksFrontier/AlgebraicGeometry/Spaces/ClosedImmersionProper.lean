@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleMorphisms
 public import StacksFrontier.AlgebraicGeometry.Spaces.ProperClosedImmersion
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Closed immersions of algebraic spaces on points

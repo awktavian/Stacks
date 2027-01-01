@@ -39,11 +39,12 @@ theorem exists_sum_degreeOne_mul (hgen : Algebra.adjoin (𝒮 0) (𝒮 1 : Set S
     rw [span_degreeOne_eq_irrelevant 𝒮 hgen]
     exact mem_irrelevant_of_mem_of_pos 𝒮 hx (Nat.succ_pos n)
   obtain ⟨r, c, g, hsum⟩ := Submodule.mem_span_set'.mp hxspan
-  refine ⟨r, fun i => ⟨(g i : S), SetLike.mem_coe.mp (g i).2⟩,
+  refine ⟨r, fun i => ⟨(g i : S), SetLike.mem_coe.mp (g i).property⟩,
     fun i => ⟨GradedRing.proj 𝒮 n (c i), proj_mem 𝒮 (c i) n⟩, ?_⟩
   rw [← proj_eq_self_of_mem 𝒮 hx, ← hsum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
-  rw [smul_eq_mul, proj_mul_eq 𝒮 (c i) (g i : S) 1 (n + 1) (SetLike.mem_coe.mp (g i).2) (by lia)]
+  rw [smul_eq_mul,
+      proj_mul_eq 𝒮 (c i) (g i : S) 1 (n + 1) (SetLike.mem_coe.mp (g i).property) (by lia)]
   exact mul_comm _ _
 
 end AlgebraicGeometry.ProjectiveSpectrum.Proj

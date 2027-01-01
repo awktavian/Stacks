@@ -149,18 +149,18 @@ rings**, along `e₀`, `j` and `l`: from `l_*((e₀ ≫ j)_*N)` to `(j ≫ l)_*(
 `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp_assoc`. -/
 theorem pushforwardRingSheafCompHom_comp_inv_assoc (e₀ : V₀ ⟶ V₁) (j : V₁ ⟶ V₂)
     {V₃ : AlgebraicSpaces B S hS} (l : V₂ ⟶ V₃)
-    (N : Sheaf (SmallEtale.topology B S hS V₀.1) RingCat.{u}) :
+    (N : Sheaf (SmallEtale.topology B S hS V₀.obj) RingCat.{u}) :
     pushforwardRingSheafCompHom B S hS (e₀ ≫ j) l N ≫
         pushforwardRingSheafCompInv B S hS e₀ (j ≫ l) N =
-      pullbackRingSheafMap (SmallEtale.topology B S hS V₃.1)
+      pullbackRingSheafMap (SmallEtale.topology B S hS V₃.obj)
           (smallToposMorphismTypeU B S hS l).pushforward
           (pushforwardRingSheafCompInv B S hS e₀ j N) ≫
         pushforwardRingSheafCompHom B S hS j l
-          (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₁.1)
+          (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₁.obj)
             (smallToposMorphismTypeU B S hS e₀).pushforward N) := by
-  refine (sheafCompose (SmallEtale.topology B S hS V₃.1)
+  refine (sheafCompose (SmallEtale.topology B S hS V₃.obj)
     (CategoryTheory.forget RingCat.{u})).map_injective ?_
-  let N' := (sheafCompose (SmallEtale.topology B S hS V₀.1)
+  let N' := (sheafCompose (SmallEtale.topology B S hS V₀.obj)
     (CategoryTheory.forget RingCat.{u})).obj N
   have hset := cocycle_inv (smallToposMorphismTypeU B S hS l).pushforward
     ((smallToposMorphismTypeU_comp B S hS e₀ j).hom.app N')
@@ -191,22 +191,22 @@ private theorem comp_eqToHom_comp_of_comp {Cc : Type*} [Category Cc] {X Y Z W : 
 `(j ≫ l)_*((e₀)_*N) = j'_*((e₀)_*N)`. -/
 theorem pushforwardRingSheafCompHom_comp_eqToHom_comp_inv (e₀ : V₀ ⟶ V₁) (j j' : V₁ ⟶ V₂)
     (l : V₂ ⟶ V₂) (hl : j ≫ l = j')
-    (N : Sheaf (SmallEtale.topology B S hS V₀.1) RingCat.{u}) :
+    (N : Sheaf (SmallEtale.topology B S hS V₀.obj) RingCat.{u}) :
     pushforwardRingSheafCompHom B S hS (e₀ ≫ j) l N ≫
         eqToHom (congrArg (fun m : V₀ ⟶ V₂ ↦
-          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.1)
+          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.obj)
             (smallToposMorphismTypeU B S hS m).pushforward N)
           ((Category.assoc e₀ j l).trans (congrArg (e₀ ≫ ·) hl))) ≫
         pushforwardRingSheafCompInv B S hS e₀ j' N =
       (pushforwardRingFunctor (smallToposMorphismTypeU B S hS l)).map
           (pushforwardRingSheafCompInv B S hS e₀ j N) ≫
         pushforwardRingSheafCompHom B S hS j l
-          (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₁.1)
+          (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₁.obj)
             (smallToposMorphismTypeU B S hS e₀).pushforward N) ≫
         eqToHom (congrArg (fun m : V₁ ⟶ V₂ ↦
-          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.1)
+          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.obj)
             (smallToposMorphismTypeU B S hS m).pushforward
-            (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₁.1)
+            (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₁.obj)
               (smallToposMorphismTypeU B S hS e₀).pushforward N)) hl) := by
   subst hl
   exact comp_eqToHom_comp_of_comp _ _ _ _ _ _
@@ -218,7 +218,7 @@ end PushforwardComp
 
 section Endomorphism
 
-variable {W : AlgebraicSpaces B S hS} (W₀ : ClosedSubspaces B S hS W.1)
+variable {W : AlgebraicSpaces B S hS} (W₀ : ClosedSubspaces B S hS W.obj)
 
 /-- **The ring endomorphism `λ̃` of `j^{-1}𝒪_W` induced by an endomorphism `λ` of `W` which is
 the identity on the closed subspace `W₀`**, `j ≫ λ = j`: the adjunct along `j^{-1} ⊣ j_*` of the
@@ -246,21 +246,21 @@ theorem restrictedEndomorphismSharp_comp_structureSharpRingInverseImage (l : W �
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS W W₀))) _ _).symm.trans
     (congrArg ((ringImageAdjunction (smallToposMorphismTypeU B S hS
       (subspaceInclusion B S hS W W₀))).homEquiv (structureRingSheaf B S hS W)
-      (structureRingSheaf B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))).symm
+      (structureRingSheaf B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))).symm
       (structureSharpThroughThickeningAt_comp_reduction B S hS W₀ l
         (subspaceInclusion B S hS W W₀) hl))
 
 /-- The comorphism read in the direct image along one of two equal morphisms is the comorphism
 read in the direct image along the other, transported. -/
 private theorem structureSharpThroughThickeningAt_eq_comp_eqToHom {X : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS X.1) (c : X ⟶ W)
-    (e e' : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (Z : ClosedSubspaces B S hS X.obj) (c : X ⟶ W)
+    (e e' : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e) (h' : subspaceInclusion B S hS X Z ≫ c = e')
     (he : e = e') :
     structureSharpThroughThickeningAt B S hS Z c e' h' =
       structureSharpThroughThickeningAt B S hS Z c e h ≫
-        eqToHom (congrArg (fun m : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦
-          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+        eqToHom (congrArg (fun m : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W ↦
+          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
             (smallToposMorphismTypeU B S hS m).pushforward
             (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))) he) := by
   subst he
@@ -269,20 +269,20 @@ private theorem structureSharpThroughThickeningAt_eq_comp_eqToHom {X : Algebraic
 /-- Transport along an equality of morphisms commutes with the direct image of a morphism of
 sheaves of rings. -/
 private theorem eqToHom_comp_map_pushforward {V : AlgebraicSpaces B S hS}
-    {O O' : Sheaf (SmallEtale.topology B S hS V.1) RingCat.{u}} (a : O ⟶ O') (m m' : V ⟶ W)
+    {O O' : Sheaf (SmallEtale.topology B S hS V.obj) RingCat.{u}} (a : O ⟶ O') (m m' : V ⟶ W)
     (hm : m = m') :
     eqToHom (congrArg (fun k : V ⟶ W ↦
-        pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+        pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
           (smallToposMorphismTypeU B S hS k).pushforward O) hm) ≫
         (pushforwardRingFunctor (smallToposMorphismTypeU B S hS m')).map a =
       (pushforwardRingFunctor (smallToposMorphismTypeU B S hS m)).map a ≫
         eqToHom (congrArg (fun k : V ⟶ W ↦
-          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+          pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
             (smallToposMorphismTypeU B S hS k).pushforward O') hm) := by
   subst hm
   simp
 
-variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The comorphism of `c : X ⟶ W` read through the thickening and then along any morphism
 `g : W ⟶ V` is the comorphism of `c ≫ g` read through the thickening**, through the comparison of
@@ -291,7 +291,7 @@ iterated direct images, with the restriction to the thickening named.  This is
 `AlgebraicGeometry.Space.structureSharp_comp_map_structureSharpThroughThickeningAt`, which states
 it for a morphism back to `X` only. -/
 theorem structureSharpThroughThickeningAt_comp {V : AlgebraicSpaces B S hS} (c : X ⟶ W)
-    (g : W ⟶ V) (κ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (g : W ⟶ V) (κ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = κ) :
     (structureSharp B S hS g ≫
         (pushforwardRingFunctor (smallToposMorphismTypeU B S hS g)).map
@@ -321,8 +321,8 @@ the thickening (`AlgebraicGeometry.Space.structureSharpThroughThickeningAt_comp`
 and the coherence `AlgebraicGeometry.Space.pushforwardRingSheafCompHom_comp_eqToHom_comp_inv`
 turn it into the adjunct of the left hand side. -/
 theorem restrictedSharpThroughThickening_comp_endomorphism (c : X ⟶ W)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (l : W ⟶ W) (hl : subspaceInclusion B S hS W W₀ ≫ l = subspaceInclusion B S hS W W₀)
     (h' : subspaceInclusion B S hS X Z ≫ c ≫ l = e₀ ≫ subspaceInclusion B S hS W W₀) :

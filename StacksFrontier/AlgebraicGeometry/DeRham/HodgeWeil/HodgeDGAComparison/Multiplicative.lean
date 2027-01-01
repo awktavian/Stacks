@@ -18,9 +18,8 @@ cohomology, and the unit to the unit.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
   AlgebraicGeometry.SheafOfModules.baseRingedSpace
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry ComplexShape
@@ -156,7 +155,7 @@ def hodgeSummandWedge (p q : ℕ) :
 theorem sandwich_paste {V : Type*} [Category* V] {a b c d e f g h : V} (ι : a ⟶ b)
     (desc : b ⟶ c) (s : c ⟶ d) (x : d ⟶ e) (y : e ⟶ f) (m : a ⟶ g) (n : g ⟶ h) (w : h ⟶ c)
     (hL : ι ≫ desc = m ≫ n ≫ w) :
-    ι ≫ ((desc ≫ s) ≫ x) ≫ y = m ≫ n ≫ w ≫ s ≫ x ≫ y := by
+    ι ≫ (desc ≫ s) ≫ x ≫ y = m ≫ n ≫ w ≫ s ≫ x ≫ y := by
   simp only [← Category.assoc] at hL ⊢
   rw [hL]
 
@@ -375,50 +374,50 @@ theorem hodgeSummandCohomologyIso_wedge_cup (p p' : ℕ) (n m q q' : ℤ) (h : -
 /-- The bidegree of a cup product of two classes of pure bidegree. -/
 abbrev HodgeBidegreeInt.add {n m : ℤ} (i : HodgeBidegreeInt n) (j : HodgeBidegreeInt m) :
     HodgeBidegreeInt (n + m) :=
-  ⟨(i.1.1 + j.1.1, i.1.2 + j.1.2), hodgeBidegreeInt_add i j⟩
+  ⟨(i.val.1 + j.val.1, i.val.2 + j.val.2), hodgeBidegreeInt_add i j⟩
 
 /-- **The cup product of the Hodge complex on two classes of pure bidegree** is the cup product
 on Hodge cohomology: `ι(ξ) ∪ ι(ζ) = ι(ξ ∪ ζ)` for `ξ ∈ H^q(X, Ω^p)` and `ζ ∈ H^{q'}(X, Ω^{p'})`,
 the cup product on the right being `hodgeCohomologyCup`, with its Koszul sign `(-1)^{q p'}`. -/
 theorem hodgeDgaCup_hodgeIncl {n m : ℤ} (i : HodgeBidegreeInt n) (j : HodgeBidegreeInt m)
-    (ξ : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ))
-    (ζ : hodgeCohomologyComponent B j.1.1 (j.1.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ))
+    (ζ : hodgeCohomologyComponent B j.val.1 (j.val.2 : ℤ)) :
     hodgeDgaCup B n m (hodgeIncl B i ξ) (hodgeIncl B j ζ) =
-      hodgeIncl B (i.add j) (reindexHodgeDeg B (Nat.cast_add i.1.2 j.1.2).symm
-        (hodgeCohomologyCup B i.1.1 j.1.1 (i.1.2 : ℤ) (j.1.2 : ℤ) ξ ζ)) := by
-  let a := (hodgeSummandCohomologyIso B i.1.1 n i.1.2 i.neg_add_eq).inv.hom ξ
-  let b := (hodgeSummandCohomologyIso B j.1.1 m j.1.2 j.neg_add_eq).inv.hom ζ
-  let c := (totalCupPairing (S := baseRingedSpace A) (hodgeSummand (A := A) B i.1.1)
-    (hodgeSummand (A := A) B j.1.1) n m).hom (a ⊗ₜ b)
-  have e1 := totalCupPairing_naturality_apply (S := baseRingedSpace A) (hodgeSummandι B i.1.1)
-    (hodgeSummandι B j.1.1) n m a b
+      hodgeIncl B (i.add j) (reindexHodgeDeg B (Nat.cast_add i.val.2 j.val.2).symm
+        (hodgeCohomologyCup B i.val.1 j.val.1 (i.val.2 : ℤ) (j.val.2 : ℤ) ξ ζ)) := by
+  let a := (hodgeSummandCohomologyIso B i.val.1 n i.val.2 i.neg_add_eq).inv.hom ξ
+  let b := (hodgeSummandCohomologyIso B j.val.1 m j.val.2 j.neg_add_eq).inv.hom ζ
+  let c := (totalCupPairing (S := baseRingedSpace A) (hodgeSummand (A := A) B i.val.1)
+    (hodgeSummand (A := A) B j.val.1) n m).hom (a ⊗ₜ b)
+  have e1 := totalCupPairing_naturality_apply (S := baseRingedSpace A) (hodgeSummandι B i.val.1)
+    (hodgeSummandι B j.val.1) n m a b
   have e2 := cohomologyMap_comp_apply (S := baseRingedSpace A)
-    (HomologicalComplex.mapBifunctorMap (hodgeSummandι B i.1.1) (hodgeSummandι B j.1.1)
+    (HomologicalComplex.mapBifunctorMap (hodgeSummandι B i.val.1) (hodgeSummandι B j.val.1)
       (sheafTensor A) (up ℤ))
     (dgAction (_root_.SheafOfModules.DifferentialGradedModule.regularModule (hodgeDGA B)))
     (n + m) c
   have e3 := congrArg (fun f => (cohomologyMap (S := baseRingedSpace A) f (n + m)).hom c)
-    (mapBifunctorMap_hodgeSummandι_dgAction B i.1.1 j.1.1)
-  have e4 := (cohomologyMap_comp_apply (S := baseRingedSpace A) (hodgeSummandWedge B i.1.1 j.1.1)
-    (hodgeSummandι B (i.1.1 + j.1.1)) (n + m) c).symm
-  have hq : (i.1.2 : ℤ) + (j.1.2 : ℤ) = ((i.1.2 + j.1.2 : ℕ) : ℤ) := (Nat.cast_add _ _).symm
-  have e5 := hodgeSummandCohomologyIso_congr B (i.1.1 + j.1.1)
-    (show -((i.1.1 + j.1.1 : ℕ) : ℤ) + (n + m) = (i.1.2 : ℤ) + (j.1.2 : ℤ) by
+    (mapBifunctorMap_hodgeSummandι_dgAction B i.val.1 j.val.1)
+  have e4 := (cohomologyMap_comp_apply (S := baseRingedSpace A)
+    (hodgeSummandWedge B i.val.1 j.val.1) (hodgeSummandι B (i.val.1 + j.val.1)) (n + m) c).symm
+  have hq : (i.val.2 : ℤ) + (j.val.2 : ℤ) = ((i.val.2 + j.val.2 : ℕ) : ℤ) := (Nat.cast_add _ _).symm
+  have e5 := hodgeSummandCohomologyIso_congr B (i.val.1 + j.val.1)
+    (show -((i.val.1 + j.val.1 : ℕ) : ℤ) + (n + m) = (i.val.2 : ℤ) + (j.val.2 : ℤ) by
       have := i.neg_add_eq
       have := j.neg_add_eq
       push_cast at *
       omega) hq
-    ((cohomologyMap (S := baseRingedSpace A) (hodgeSummandWedge B i.1.1 j.1.1) (n + m)).hom c)
-  have e6 := hodgeSummandCohomologyIso_wedge_cup B i.1.1 j.1.1 n m i.1.2 j.1.2 i.neg_add_eq
+    ((cohomologyMap (S := baseRingedSpace A) (hodgeSummandWedge B i.val.1 j.val.1) (n + m)).hom c)
+  have e6 := hodgeSummandCohomologyIso_wedge_cup B i.val.1 j.val.1 n m i.val.2 j.val.2 i.neg_add_eq
     j.neg_add_eq ξ ζ
   rw [e6] at e5
   refine (congrArg (fun z => (cohomologyMap (S := baseRingedSpace A)
     (dgAction (_root_.SheafOfModules.DifferentialGradedModule.regularModule (hodgeDGA B)))
       (n + m)).hom z) e1).trans (e2.trans (e3.trans (e4.trans ?_)))
   refine congrArg (fun z => (cohomologyMap (S := baseRingedSpace A)
-    (hodgeSummandι B (i.1.1 + j.1.1)) (n + m)).hom z) ?_
-  refine Eq.trans ?_ (congrArg (fun z => ((hodgeSummandCohomologyIso B (i.1.1 + j.1.1) (n + m)
-    (i.1.2 + j.1.2 : ℕ) (i.add j).neg_add_eq).inv.hom z)) e5)
+    (hodgeSummandι B (i.val.1 + j.val.1)) (n + m)).hom z) ?_
+  refine Eq.trans ?_ (congrArg (fun z => ((hodgeSummandCohomologyIso B (i.val.1 + j.val.1) (n + m)
+    (i.val.2 + j.val.2 : ℕ) (i.add j).neg_add_eq).inv.hom z)) e5)
   exact (ModuleCat.inv_hom_apply _ _).symm
 
 section CupAdditivity
@@ -622,7 +621,7 @@ cohomology. -/
 theorem hodgeDgaEquiv_one :
     hodgeDgaEquiv B 0 (dgaOneClass (hodgeDGA B)) = hodgePieceOne B := by
   change (∑ j ∈ hodgeBidegrees 0, (DirectSum.lof _ _ (fun i : HodgeBidegreeInt 0 =>
-      (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) j).comp (hodgeProj B j))
+      (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) j).comp (hodgeProj B j))
     (dgaOneClass (hodgeDGA B)) = _
   rw [LinearMap.sum_apply, Finset.sum_eq_single hodgeBidegreeZero, LinearMap.comp_apply,
     hodgeProj_dgaOneClass]
@@ -630,8 +629,8 @@ theorem hodgeDgaEquiv_one :
   · intro j _ hj
     exfalso
     refine hj (Subtype.ext ?_)
-    have h2 : j.1.1 + j.1.2 = 0 := by exact_mod_cast j.2
-    exact Prod.ext (show j.1.1 = 0 by omega) (show j.1.2 = 0 by omega)
+    have h2 : j.val.1 + j.val.2 = 0 := by exact_mod_cast j.property
+    exact Prod.ext (show j.val.1 = 0 by omega) (show j.val.2 = 0 by omega)
   · exact fun h => absurd (mem_hodgeBidegrees _) h
 
 end Unit

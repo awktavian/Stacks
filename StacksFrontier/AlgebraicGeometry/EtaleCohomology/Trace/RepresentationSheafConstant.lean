@@ -49,9 +49,8 @@ variable (Λ : Type r) [Ring Λ] (G : Type u') [Group G] [TopologicalSpace G]
 def finiteTypeContinuousModuleTrivial :
     ObjectProperty.FullSubcategory (ModuleCat.isFG.{w} Λ) ⥤
       FiniteTypeContinuousModule.{r, u', w} Λ G where
-  obj M := ⟨⟨⟨Action.trivial G M.obj, by
-      rw [Action.isContinuous_def]
-      exact continuous_snd⟩, ⟨rfl⟩⟩, M.property⟩
+  obj M := ⟨⟨⟨Action.trivial G M.obj, (Action.isContinuous_def _).2 continuous_snd⟩, ⟨rfl⟩⟩,
+    M.property⟩
   map f := ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
     { hom := f.hom
       comm := fun _ ↦ rfl }))
@@ -61,7 +60,7 @@ def finiteTypeContinuousModuleTrivialInvariantsIso :
     finiteTypeContinuousModuleTrivial Λ G ⋙ finiteTypeContinuousModuleInvariants Λ G ≅
       ObjectProperty.ι _ :=
   NatIso.ofComponents (fun M ↦ LinearEquiv.toModuleIso
-    { toFun := fun x ↦ x.1
+    { toFun := fun x ↦ x.val
       invFun := fun x ↦ ⟨x, fun _ ↦ rfl⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
@@ -97,8 +96,8 @@ theorem mem_finiteTypeContinuousModuleInvariantsSubmodule_of_rho_eq_one
 
 /-- A module isomorphic to one with the trivial action has the trivial action. -/
 theorem rho_apply_eq_of_iso {P Q : FiniteTypeContinuousModule.{r, u', w} Λ G} (c : P ≅ Q)
-    (hQ : ∀ g (v : Q.obj.obj.obj.V), ConcreteCategory.hom (Q.obj.obj.obj.ρ g) v = v) (g : G)
-    (v : P.obj.obj.obj.V) : ConcreteCategory.hom (P.obj.obj.obj.ρ g) v = v := by
+    (hQ : ∀ g (v : Q.obj.obj.obj.V), ConcreteCategory.hom (Q.obj.obj.obj.ρ g).asHom v = v) (g : G)
+    (v : P.obj.obj.obj.V) : ConcreteCategory.hom (P.obj.obj.obj.ρ g).asHom v = v := by
   let F := finiteTypeContinuousModuleToAction Λ G
   have hinj : Function.Injective (F.map c.hom).hom :=
     (ConcreteCategory.bijective_of_isIso ((Action.forget (ModuleCat.{w} Λ) G).mapIso
@@ -109,48 +108,49 @@ end Stacks.GroupCohomology
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (Λ : Type r) [Ring Λ] [Finite Λ]
 
-omit [ConnectedSpace X.1] [Finite Λ] in
+omit [ConnectedSpace X.obj] [Finite Λ] in
 /-- Sheafification of presheaves of `Λ`-modules on the small étale site of Stacks 021B, at the
 module universe of Tag 0DV5. -/
 local instance hasSheafify_smallEtale_moduleCat :
-    HasSheafify (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) :=
+    HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) :=
   Stacks.ModuleSheaf.hasSheafify_moduleCat.{u + 1} Λ _
 
 /-- The sheaf of the trivial action, on the site of Stacks 021B. -/
 abbrev trivialRepresentationSheafSmall :
     ObjectProperty.FullSubcategory (ModuleCat.isFG.{u + 1} Λ) ⥤
-      Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) :=
-  finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x) ⋙
+      Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) :=
+  finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x) ⋙
     (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse ⋙ ObjectProperty.ι _
 
 /-- **Global sections of the sheaf of a trivial action are the module**, naturally. -/
 def trivialRepresentationSheafSmallSectionsIso :
     trivialRepresentationSheafSmall B X x Λ ⋙
-        (sheafSections (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)).obj
-          (op (SmallEtale.final B X.1 X.2)) ≅
+        (sheafSections (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)).obj
+          (op (SmallEtale.final B X.obj X.property)) ≅
       ObjectProperty.ι _ :=
-  Functor.isoWhiskerLeft (finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x))
+  Functor.isoWhiskerLeft (finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x))
       (Functor.isoWhiskerLeft (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse
           (finiteTypeLocallyConstantModuleSheafSectionsIsoInvariants B X x Λ).symm ≪≫
         (Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).counitIso
           _ ≪≫ Functor.leftUnitor _) ≪≫
-    finiteTypeContinuousModuleTrivialInvariantsIso Λ (EtaleFundamentalGroup X.1 x)
+    finiteTypeContinuousModuleTrivialInvariantsIso Λ (EtaleFundamentalGroup X.obj x)
 
 /-- The comparison `M_X ⟶ ℱ_M` from the constant sheaf to the sheaf of the trivial action: the
 adjoint transpose of `M ≅ Γ(X, ℱ_M)`. -/
 def constantToTrivialRepresentationSheafSmall :
-    ObjectProperty.ι _ ⋙ constantSheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ⟶
+    ObjectProperty.ι _ ⋙ constantSheaf (SmallEtale.topology B X.obj
+        X.property) (ModuleCat.{u + 1} Λ) ⟶
       trivialRepresentationSheafSmall B X x Λ where
-  app M := ((constantSheafAdj (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)
-    (SmallEtale.finalIsTerminal B X.1 X.2)).homEquiv _ _).symm
+  app M := ((constantSheafAdj (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)
+    (SmallEtale.finalIsTerminal B X.obj X.property)).homEquiv _ _).symm
       ((trivialRepresentationSheafSmallSectionsIso B X x Λ).inv.app M)
   naturality M N g := by
-    apply ((constantSheafAdj (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)
-      (SmallEtale.finalIsTerminal B X.1 X.2)).homEquiv _ _).injective
+    apply ((constantSheafAdj (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)
+      (SmallEtale.finalIsTerminal B X.obj X.property)).homEquiv _ _).injective
     rw [Functor.comp_map, Adjunction.homEquiv_naturality_left,
       Adjunction.homEquiv_naturality_right, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     exact (trivialRepresentationSheafSmallSectionsIso B X x Λ).inv.naturality g
@@ -177,13 +177,13 @@ of the constant sheaf / global sections adjunction it is the isomorphism `M ≅ 
 theorem surjective_sections_constantToTrivialRepresentationSheafSmall
     (M : ObjectProperty.FullSubcategory (ModuleCat.isFG.{u + 1} Λ)) :
     Function.Surjective (((constantToTrivialRepresentationSheafSmall B X x Λ).app M).hom.app
-      (op (SmallEtale.final B X.1 X.2))) := by
-  have h := ((constantSheafAdj (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)
-    (SmallEtale.finalIsTerminal B X.1 X.2)).homEquiv_unit (X := M.obj)
+      (op (SmallEtale.final B X.obj X.property))) := by
+  have h := ((constantSheafAdj (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)
+    (SmallEtale.finalIsTerminal B X.obj X.property)).homEquiv_unit (X := M.obj)
       (Y := (trivialRepresentationSheafSmall B X x Λ).obj M)
       ((constantToTrivialRepresentationSheafSmall B X x Λ).app M))
-  have h2 : ((constantSheafAdj (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)
-      (SmallEtale.finalIsTerminal B X.1 X.2)).homEquiv _ _)
+  have h2 : ((constantSheafAdj (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)
+      (SmallEtale.finalIsTerminal B X.obj X.property)).homEquiv _ _)
         ((constantToTrivialRepresentationSheafSmall B X x Λ).app M) =
       (trivialRepresentationSheafSmallSectionsIso B X x Λ).inv.app M :=
     Equiv.apply_symm_apply _ _
@@ -198,7 +198,7 @@ theorem bijective_sections_constantToTrivialRepresentationSheafSmall
       (ObjectProperty.homMk ((constantToTrivialRepresentationSheafSmall B X x Λ).app M) :
         constantSheafFiniteTypeLocallyConstantModule B X Λ M.obj ⟶
           (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse.obj
-            ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x)).obj M))) := by
+            ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x)).obj M))) := by
   have eC : ToType ((finiteTypeLocallyConstantModuleSheafSections B X Λ).obj
       (constantSheafFiniteTypeLocallyConstantModule B X Λ M.obj)) ≃ ToType M.obj :=
     ((finiteTypeLocallyConstantModuleSheafSectionsIsoInvariants B X x Λ).app
@@ -209,7 +209,7 @@ theorem bijective_sections_constantToTrivialRepresentationSheafSmall
         (finiteTypeLocallyConstantModuleSheafEquivalenceConstantSheafEquiv B X Λ x M.obj))
   have eG : ToType ((finiteTypeLocallyConstantModuleSheafSections B X Λ).obj
       ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse.obj
-        ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x)).obj M))) ≃
+        ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x)).obj M))) ≃
         ToType M.obj :=
     ((trivialRepresentationSheafSmallSectionsIso B X x Λ).app M).toLinearEquiv.toEquiv
   have : Finite (ToType ((finiteTypeLocallyConstantModuleSheafSections B X Λ).obj
@@ -230,30 +230,30 @@ theorem isIso_constantToTrivialRepresentationSheafSmall
   have : Finite (ToType M.obj) := (moduleCat_isFG_iff_finite Λ M.obj).1 M.property
   let φ' : constantSheafFiniteTypeLocallyConstantModule B X Λ M.obj ⟶
       (finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse.obj
-        ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x)).obj M) :=
+        ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x)).obj M) :=
     ObjectProperty.homMk ((constantToTrivialRepresentationSheafSmall B X x Λ).app M)
   have hinv : Function.Bijective ((finiteTypeContinuousModuleInvariants Λ
-      (EtaleFundamentalGroup X.1 x)).map
+      (EtaleFundamentalGroup X.obj x)).map
         ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).functor.map φ')) :=
     bijective_of_comm_sq_of_iso Λ
       ((finiteTypeLocallyConstantModuleSheafSectionsIsoInvariants B X x Λ).app _)
       ((finiteTypeLocallyConstantModuleSheafSectionsIsoInvariants B X x Λ).app _)
       ((finiteTypeLocallyConstantModuleSheafSectionsIsoInvariants B X x Λ).hom.naturality φ')
       (bijective_sections_constantToTrivialRepresentationSheafSmall B X x Λ M)
-  have hQ := rho_apply_eq_of_iso Λ (EtaleFundamentalGroup X.1 x)
+  have hQ := rho_apply_eq_of_iso Λ (EtaleFundamentalGroup X.obj x)
     ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).counitIso.app
-      ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x)).obj M))
+      ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x)).obj M))
     (fun _ _ ↦ rfl)
   let eP := Equiv.subtypeUnivEquiv (mem_finiteTypeContinuousModuleInvariantsSubmodule_of_rho_eq_one
     Λ _ (rho_eq_one_finiteTypeLocallyConstantModuleSheafEquivalence_constantSheaf B X Λ x M.obj))
   let eQ := Equiv.subtypeUnivEquiv (p := (· ∈ finiteTypeContinuousModuleInvariantsSubmodule Λ
-      (EtaleFundamentalGroup X.1 x)
+      (EtaleFundamentalGroup X.obj x)
         ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).functor.obj
           ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).inverse.obj
-            ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x)).obj M)))))
+            ((finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x)).obj M)))))
     (fun v g ↦ hQ g v)
   have hund : Function.Bijective ((finiteTypeContinuousModuleToAction Λ
-      (EtaleFundamentalGroup X.1 x)).map
+      (EtaleFundamentalGroup X.obj x)).map
         ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).functor.map φ')).hom :=
     eQ.bijective.comp (hinv.comp eP.symm.bijective)
   have := isIso_of_bijective Λ _ _ hund
@@ -264,18 +264,19 @@ theorem isIso_constantToTrivialRepresentationSheafSmall
 /-- **The constant sheaf is the sheaf of the trivial action**, on the site of Stacks 021B,
 naturally in the finite module. -/
 def constantIsoTrivialRepresentationSheafSmall :
-    ObjectProperty.ι _ ⋙ constantSheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ≅
+    ObjectProperty.ι _ ⋙ constantSheaf (SmallEtale.topology B X.obj
+        X.property) (ModuleCat.{u + 1} Λ) ≅
       trivialRepresentationSheafSmall B X x Λ :=
   NatIso.ofComponents
     (fun M ↦ haveI := isIso_constantToTrivialRepresentationSheafSmall B X x Λ M
       asIso ((constantToTrivialRepresentationSheafSmall B X x Λ).app M))
     (fun g ↦ (constantToTrivialRepresentationSheafSmall B X x Λ).naturality g)
 
-omit [ConnectedSpace X.1] [Finite Λ] in
+omit [ConnectedSpace X.obj] [Finite Λ] in
 /-- Sheafification of presheaves of `Λ`-modules with lifted coefficients on the small étale site
 of Stacks 021B. -/
 local instance hasSheafify_smallEtale_moduleCat_max :
-    HasSheafify (SmallEtale.topology B X.1 X.2) (ModuleCat.{max (u + 1) r} Λ) :=
+    HasSheafify (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ) :=
   Stacks.ModuleSheaf.hasSheafify_moduleCat.{max (u + 1) r} Λ _
 
 /-- **`ℱ_M` is the constant sheaf `M_X` for a trivial action**, on Mathlib's small étale site and
@@ -283,29 +284,30 @@ with the coefficients of `AlgebraicGeometry.representationSheaf`: for a finite `
 the trivial action of `π₁(X, x)`, the sheaf attached to it is the constant sheaf with value `M`
 (lifted to the coefficient universe), naturally in `M`. -/
 def representationSheafTrivialIsoConstant :
-    finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.1 x) ⋙
+    finiteTypeContinuousModuleTrivial Λ (EtaleFundamentalGroup X.obj x) ⋙
         representationSheaf B X x Λ ≅
       ObjectProperty.ι _ ⋙ ModuleCat.uliftFunctor.{r, u + 1} Λ ⋙
-        constantSheaf X.1.smallEtaleTopology (ModuleCat.{max (u + 1) r} Λ) := by
+        constantSheaf X.obj.smallEtaleTopology (ModuleCat.{max (u + 1) r} Λ) := by
   letI := Stacks.EtaleCohomology.moduleCat_hasLimitsOfSize.{u, u, r, max (u + 1) r} Λ
-  haveI : ∀ Z : (X.1.Etale)ᵒᵖ, HasLimitsOfShape
-      (StructuredArrow Z (SmallEtale.toEtaleSite B X.1 X.2).op) (ModuleCat.{max (u + 1) r} Λ) :=
+  haveI : ∀ Z : (X.obj.Etale)ᵒᵖ, HasLimitsOfShape
+      (StructuredArrow Z
+          (SmallEtale.toEtaleSite B X.obj X.property).op) (ModuleCat.{max (u + 1) r} Λ) :=
     fun _ ↦ hasLimitsOfShape_of_essentiallySmall.{u} _ _
   exact Functor.isoWhiskerRight (constantIsoTrivialRepresentationSheafSmall B X x Λ).symm
-      (sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
-        (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{max (u + 1) r} Λ)).functor) ≪≫
+      (sheafCompose (SmallEtale.topology B X.obj X.property) (ModuleCat.uliftFunctor.{r, u + 1} Λ) ⋙
+        (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).functor) ≪≫
     Functor.isoWhiskerLeft (ObjectProperty.ι _)
       ((Functor.associator _ _ _).symm ≪≫
-        Functor.isoWhiskerRight (constantCommuteCompose (SmallEtale.topology B X.1 X.2)
+        Functor.isoWhiskerRight (constantCommuteCompose (SmallEtale.topology B X.obj X.property)
           (ModuleCat.uliftFunctor.{r, u + 1} Λ)) _ ≪≫
         Functor.associator _ _ _ ≪≫
         Functor.isoWhiskerLeft (ModuleCat.uliftFunctor.{r, u + 1} Λ)
           (Functor.isoWhiskerRight (Stacks.Cohomology.DenseSubsiteGlobal.constantSheafRestrictionIso
-              (SmallEtale.topology B X.1 X.2) X.1.smallEtaleTopology
-              (SmallEtale.toEtaleSite B X.1 X.2) (ModuleCat.{max (u + 1) r} Λ)).symm _ ≪≫
+              (SmallEtale.topology B X.obj X.property) X.obj.smallEtaleTopology
+              (SmallEtale.toEtaleSite B X.obj X.property) (ModuleCat.{max (u + 1) r} Λ)).symm _ ≪≫
             Functor.associator _ _ _ ≪≫
             Functor.isoWhiskerLeft _
-              (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{max (u + 1) r} Λ)).counitIso ≪≫
+              (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{max (u + 1) r} Λ)).counitIso ≪≫
             Functor.rightUnitor _))
 
 end AlgebraicGeometry

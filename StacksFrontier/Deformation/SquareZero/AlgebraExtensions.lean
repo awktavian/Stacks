@@ -111,13 +111,13 @@ public noncomputable def splitAlgebraExtension
     LinearEquiv.ofBijective g
       (by
         constructor
-        · exact fun x y h ↦ congrArg (fun z : RingHom.ker f.toRingHom ↦ z.1.snd) h
+        · exact fun x y h ↦ congrArg (fun z : RingHom.ker f.toRingHom ↦ z.val.snd) h
         · intro x
-          refine ⟨x.1.snd, ?_⟩
+          refine ⟨x.val.snd, ?_⟩
           apply Subtype.ext
           apply TrivSqZeroExt.ext
-          · change (TrivSqZeroExt.inr x.1.snd).fst = x.1.fst
-            simpa [f] using x.2.symm
+          · change (TrivSqZeroExt.inr x.val.snd).fst = x.val.fst
+            simpa [f] using x.property.symm
           · rfl)
   dsimp only [algebraExtensionProblem]
   exact
@@ -131,14 +131,14 @@ public noncomputable def splitAlgebraExtension
         intro x y
         apply Subtype.ext
         apply TrivSqZeroExt.ext
-        · change (TrivSqZeroExt.inl x.fst * y.1).fst = (x * y.1).fst
-          simp [TrivSqZeroExt.fst_mul, show y.1.fst = 0 from y.2]
-        · change (TrivSqZeroExt.inl x.fst * y.1).snd = (x * y.1).snd
-          simp [TrivSqZeroExt.snd_mul, show y.1.fst = 0 from y.2]
+        · change (TrivSqZeroExt.inl x.fst * y.val).fst = (x * y.val).fst
+          simp [TrivSqZeroExt.fst_mul, show y.val.fst = 0 from y.property]
+        · change (TrivSqZeroExt.inl x.fst * y.val).snd = (x * y.val).snd
+          simp [TrivSqZeroExt.snd_mul, show y.val.fst = 0 from y.property]
       kernelEquiv := e
       map_I := by
         intro i
-        have hi : (i : A) = 0 := i.2
+        have hi : (i : A) = 0 := i.property
         have h : i = 0 := Subtype.ext hi
         rw [h]
         simp only [map_zero, Submodule.coe_zero] }
@@ -205,7 +205,7 @@ public theorem squareZeroAlgebraExtensionClassesEquivExtOne_sub
       (Quotient.mk
         (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid
           (algebraExtensionProblem A B N)) X) =
-      (obstructionClass (comparisonDiagram X Y)).1 := by
+      (obstructionClass (comparisonDiagram X Y)).val := by
   rw [squareZeroAlgebraExtensionClassesEquivExtOne_mk_eq_vsub,
     squareZeroAlgebraExtensionClassesEquivExtOne_mk_eq_vsub]
   exact (@vsub_sub_vsub_cancel_right _ _ _

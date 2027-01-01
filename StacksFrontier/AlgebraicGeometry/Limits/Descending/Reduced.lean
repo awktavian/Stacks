@@ -81,7 +81,7 @@ theorem isReduced_cofilteredLimit_of_isReduced
     let O := opensDiagram E i U
     let oC := opensCone E c i U
     have hoC : IsLimit oC := isLimitOpensCone E c hc i U
-    have (j : Over i) : IsAffine (O.obj j) := U.2.preimage (E.map j.hom)
+    have (j : Over i) : IsAffine (O.obj j) := U.property.preimage (E.map j.hom)
     have (j : Over i) : CompactSpace (O.obj j) := inferInstance
     have (j : Over i) : QuasiSeparatedSpace (O.obj j) := inferInstance
     have (j : Over i) : IsReduced (O.obj j) := by
@@ -99,7 +99,7 @@ theorem isReduced_cofilteredLimit_of_isReduced
     let W : c.pt.Opens := c.π.app i ⁻¹ᵁ U
     have : IsReduced W := isReduced_of_isAffine_isReduced oC.pt
     have hxW : x ∈ c.π.app i ⁻¹ᵁ U := by
-      change c.π.app i x ∈ U.1
+      change c.π.app i x ∈ U.val
       rw [← hxi]
       change (E.obj i).affineCover.f j xj ∈ ((E.obj i).affineCover.f j).opensRange
       exact ⟨xj, rfl⟩

@@ -144,7 +144,7 @@ def ClauseOneHom
 def ClauseOneSections
     (θ : ∀ d : ℤ, (thetaSourceOfUnitalHom s f L ψ Px d).obj ⟶ (thetaTarget s f L ψ d).obj) :
     Prop :=
-  ∀ (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ) (d : ℕ)
+  ∀ (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ) (d : ℕ)
       (a : (s.shrink.algebra.piece (d : ℤ)).val.obj V),
     (((modulePullbackAdjunction s.shrink.site s.shrink.base s.shrink.containsBase
           (locusToBase s f L ψ)).homEquiv (s.shrink.algebra.piece (d : ℤ))

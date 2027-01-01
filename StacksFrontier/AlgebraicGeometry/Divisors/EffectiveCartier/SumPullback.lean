@@ -41,7 +41,7 @@ theorem comap_mul {X Y : Scheme.{u}} (f : X ⟶ Y) (I J : Y.IdealSheafData) :
     (I * J).comap f = I.comap f * J.comap f := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (ι := Σ U : Y.affineOpens, {V : X.affineOpens // (V : X.Opens) ≤ f ⁻¹ᵁ (U : Y.Opens)})
-    (fun i ↦ i.2.1) (top_le_iff.mp fun x _ ↦ ?_) ?_
+    (fun i ↦ i.2.val) (top_le_iff.mp fun x _ ↦ ?_) ?_
   · obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f.base x)) isOpen_univ
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=

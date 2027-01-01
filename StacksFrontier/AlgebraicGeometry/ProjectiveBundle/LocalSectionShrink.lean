@@ -168,8 +168,7 @@ public theorem localDehomogenize_res {W V : X.Opens} (hWV : W ≤ V) (q : F ⟶ 
 
 section Trivialization
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- **The restriction of an `over`-site trivialization along an inclusion of opens.** A module
 trivial on the restricted site of `V` is trivial on the restricted site of any `W ⊆ V`:

@@ -165,7 +165,7 @@ theorem isQuasiCompactSpace_unionOpen (hP : IsAlgebraicSpace B S hS P) {A₀ A�
   have hM := isOpenSubspace_unionOpen hP h₀ h₁
   have hsup : (A₀.preimage M.ι ⊔ A₁.preimage M.ι).sheafify (BigFppfOver.topology B S hS) = ⊤ := by
     refine top_le_iff.1 fun T z _ => ?_
-    obtain ⟨R, hR, hRU⟩ := exists_covering_of_mem_unionOpen A₀ A₁ z.2
+    obtain ⟨R, hR, hRU⟩ := exists_covering_of_mem_unionOpen A₀ A₁ z.property
     refine (BigFppfOver.topology B S hS).superset_covering (fun V f hf => hRU hf) hR
   refine Space.isQuasiCompactSpace_of_finite_jointly_surjective' B S hS hM.1
     (A := fun b : Bool => (bif b then A₁ else A₀).toFunctor)
@@ -190,7 +190,7 @@ variable {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 /-- The comparison `A ⟶ A.preimage M.ι` for `A ≤ M`. -/
 def toPreimageOfLe {A M : Subfunctor P} (h : A ≤ M) : A.toFunctor ⟶ (A.preimage M.ι).toFunctor where
-  app T := ↾fun z => ⟨⟨z.1, h T z.2⟩, z.2⟩
+  app T := ↾fun z => ⟨⟨z.val, h T z.property⟩, z.property⟩
 
 /-- Composing `toPreimageOfLe h` with the inclusion of `A.preimage M.ι` gives the inclusion
 `A ⟶ M`. -/
@@ -208,7 +208,7 @@ lemma toPreimageOfLe_fromPreimage {A M : Subfunctor P} (h : A ≤ M) :
 /-- The comparison `(A₀.preimage M.ι) ⊓ (A₁.preimage M.ι) ⟶ A₀ ⊓ A₁`. -/
 def interPreimageToInter (A₀ A₁ M : Subfunctor P) :
     (A₀.preimage M.ι ⊓ A₁.preimage M.ι).toFunctor ⟶ (A₀ ⊓ A₁).toFunctor where
-  app T := ↾fun z => ⟨z.1.1, z.2.1, z.2.2⟩
+  app T := ↾fun z => ⟨z.val.val, z.property.1, z.property.2⟩
 
 /-- **Gluing over the union of two open subspaces.** Let `A₀, A₁` be open subspaces of an
 algebraic space `P`, `M` their union, `y₀ : A₀ ⟶ 𝒳`, `y₁ : A₁ ⟶ 𝒳` 1-morphisms into an algebraic
@@ -264,7 +264,7 @@ theorem exists_hom_unionOpen (hP : IsAlgebraicSpace B S hS P) {A₀ A₁ : Subfu
       ∃ R ∈ BigFppfOver.topology B S hS T, ∀ ⦃V : BigFppfOver B S hS⦄ ⦃f : V ⟶ T⦄, R.arrows f →
         M.toFunctor.map f.op z ∈ (A₀.preimage M.ι).obj (op V) ∨
           M.toFunctor.map f.op z ∈ (A₁.preimage M.ι).obj (op V) :=
-    fun T z => exists_covering_of_mem_unionOpen A₀ A₁ z.2
+    fun T z => exists_covering_of_mem_unionOpen A₀ A₁ z.property
   obtain ⟨y, ⟨e₀⟩, ⟨e₁⟩⟩ := exists_hom_of_twoCover hM.1 (A₀.preimage M.ι) (A₁.preimage M.ι)
     hU₀.1 hU₁.1 hU₀₁.1 z₀ z₁ eU hcov
   -- reading the restrictions to `A₀`, `A₁` back

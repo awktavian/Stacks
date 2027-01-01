@@ -44,7 +44,7 @@ theorem exists_etale_divisor_of_smoothOfRelativeDimension_one {U W : Scheme.{u}}
     [SmoothOfRelativeDimension 1 g] [IsAffineHom g] [LocallyOfFiniteType g]
     [IsLocallyNoetherian W] [IsIntegral W] (k : Type u) [Field k] (p : ℕ) [Fact p.Prime]
     [CharP k p] (fW : W ⟶ Spec (.of k)) (u : U) :
-    ∃ W₀ : W.affineOpens, g.base u ∈ W₀.1 ∧
+    ∃ W₀ : W.affineOpens, g.base u ∈ W₀.val ∧
       letI : Algebra Γ(W, W₀) Γ(U, g ⁻¹ᵁ W₀) := (g.appLE W₀ (g ⁻¹ᵁ W₀) le_rfl).hom.toAlgebra
       ∃ (a : Γ(W, W₀)) (t : Γ(U, g ⁻¹ᵁ W₀)) (h : Γ(W, W₀)[X]), a ≠ 0 ∧ h.Monic ∧
         0 < h.natDegree ∧
@@ -89,7 +89,7 @@ theorem exists_etale_divisor_of_smoothOfRelativeDimension_one {U W : Scheme.{u}}
     rw [mem_nonZeroDivisors_iff_right]
     intro b hb
     refine Module.Flat.isSMulRegular_of_nonZeroDivisors (M := B) hs ?_
-    show s • b = s • (0 : B)
+    change s • b = s • (0 : B)
     rwa [smul_zero, Algebra.smul_def, mul_comm]
   have : Nontrivial BK := (IsLocalization.injective BK hle).nontrivial
   have : Algebra.IsPushout A B K BK :=

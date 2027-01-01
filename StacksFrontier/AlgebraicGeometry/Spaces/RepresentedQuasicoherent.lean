@@ -367,8 +367,8 @@ chart's object**, definitionally.
 This is what makes the equivalence of this file composable with the localization of Stacks 04M0
 at a chart: the two readings of the chart space are the same term, so a reader should not look
 for, or build, a comparison between them. -/
-theorem chartSpace_eq_yoneda (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1) :
-    (chartSpace B S hS X V).1 = yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V) := rfl
+theorem chartSpace_eq_yoneda (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj) :
+    (chartSpace B S hS X V).obj = yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V) := rfl
 
 end AlgebraicGeometry.Space
 
@@ -383,7 +383,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 site of that chart as an object of the category of quasi-coherent modules there. -/
 noncomputable def chartSmallEtaleQcoh
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (chartStructureRingSheaf B S hS X V)).FullSubcategory :=
   ⟨chartSmallEtaleRestriction B S hS X M V,
@@ -399,17 +399,17 @@ statement about `AlgebraicGeometry.Scheme.Modules` — such as the scheme case o
 applied to the restriction of a module on an algebraic space. -/
 noncomputable def chartSchemeQcoh
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
     (SheafOfModules.isQuasicoherent (chartScheme V).ringCatSheaf).FullSubcategory :=
   (representedQuasicoherentSchemeEquivalence B S hS
-      ((SmallEtale.toOver B S hS X.1).obj V)).inverse.obj
+      ((SmallEtale.toOver B S hS X.obj).obj V)).inverse.obj
     (chartSmallEtaleQcoh B S hS X M hM V)
 
 /-- The chart restriction of a quasi-coherent `𝒪_X`-module, as an
 `AlgebraicGeometry.Scheme.Modules` on the chart's scheme. -/
 noncomputable def chartSchemeModule
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
     AlgebraicGeometry.Scheme.Modules (chartScheme V) :=
   (chartSchemeQcoh B S hS X M hM V).obj
 
@@ -417,7 +417,7 @@ noncomputable def chartSchemeModule
 of the chart's scheme. -/
 theorem isQuasicoherent_chartSchemeModule
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.1) :
+    (hM : M.IsQuasicoherentOnSite) (V : SmallEtale B S hS X.obj) :
     SheafOfModules.IsQuasicoherent (chartSchemeModule B S hS X M hM V) :=
   (chartSchemeQcoh B S hS X M hM V).property
 

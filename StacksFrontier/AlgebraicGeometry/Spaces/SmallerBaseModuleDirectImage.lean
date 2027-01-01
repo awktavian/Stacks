@@ -53,24 +53,21 @@ the comparison unconditionally (`AlgebraicGeometry.Space.smallerBaseModulePushfo
 
 open CategoryTheory CategoryTheory.Limits Stacks.Sheaves.ToposPullback
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u
 
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Contains S}
   (h : B.obj hW ⟶ B.obj hS) {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B S hS}
-  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
+  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
 
 /-- The change of base on sheaves of sets: restriction along the equivalence of small étale
 sites `AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalenceOfIso`. -/
 abbrev smallerBaseSheafRestriction :
-    Sheaf (SmallEtale.topology B S hS Y.1) (Type u) ⥤ Sheaf (SmallEtale.topology B W hW Z.1)
+    Sheaf (SmallEtale.topology B S hS Y.obj) (Type u) ⥤ Sheaf (SmallEtale.topology B W hW Z.obj)
         (Type u) :=
   (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor.sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B W hW Z.1) (SmallEtale.topology B S hS Y.1)
+    (SmallEtale.topology B W hW Z.obj) (SmallEtale.topology B S hS Y.obj)
 
 /-- **The change of base of modules is an inverse image of modules**: the functor of
 `AlgebraicGeometry.Space.smallerBaseModulesEquivalenceOfIso` is the inverse image of modules of
@@ -78,26 +75,32 @@ Stacks 03D1 along the change of base of sheaves of sets, read over the structure
 through `Stacks.Sheaves.ToposPullback.restrictionRingIso`. -/
 def smallerBaseModulesEquivalenceIsoPullback :
     (smallerBaseModulesEquivalenceOfIso B h ε).functor ≅
-      pullbackModuleFunctor (SmallEtale.topology B W hW Z.1) (smallerBaseSheafRestriction B h ε)
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⋙
-        SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z.1)
-          (SmallEtale.topology B S hS Y.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).inv :=
+      pullbackModuleFunctor (SmallEtale.topology B W hW Z.obj) (smallerBaseSheafRestriction B h ε)
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⋙
+        SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z.obj)
+          (SmallEtale.topology B S hS Y.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)).inv :=
   (Functor.rightUnitor _).symm ≪≫
     Functor.isoWhiskerLeft _ (Stacks.Sheaves.RingedPoint.sheafRestrictScalarsCompIsoId
-      (restrictionRingIso (SmallEtale.topology B W hW Z.1)
-          (SmallEtale.topology B S hS Y.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).hom
-      (restrictionRingIso (SmallEtale.topology B W hW Z.1)
-          (SmallEtale.topology B S hS Y.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).inv
+      (restrictionRingIso (SmallEtale.topology B W hW Z.obj)
+          (SmallEtale.topology B S hS Y.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)).hom
+      (restrictionRingIso (SmallEtale.topology B W hW Z.obj)
+          (SmallEtale.topology B S hS Y.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)).inv
       (Iso.inv_hom_id _)).symm ≪≫ (Functor.associator _ _ _).symm ≪≫
-    Functor.isoWhiskerRight (restrictionModuleIso (SmallEtale.topology B W hW Z.1)
-      (SmallEtale.topology B S hS Y.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).symm
-      (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z.1)
-          (SmallEtale.topology B S hS Y.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).inv)
+    Functor.isoWhiskerRight (restrictionModuleIso (SmallEtale.topology B W hW Z.obj)
+      (SmallEtale.topology B S hS Y.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).symm
+      (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z.obj)
+          (SmallEtale.topology B S hS Y.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε).functor
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)).inv)
 
 section RestrictScalars
 
@@ -116,8 +119,8 @@ end RestrictScalars
 section DirectImage
 
 variable {Z₁ Z₂ : AlgebraicSpaces B W hW} {Y₁ Y₂ : AlgebraicSpaces B S hS}
-  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.1 ≅ Y₁.1)
-  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.1 ≅ Y₂.1)
+  (ε₁ : (OverShriek.relocalizePresheafFunctor h).obj Z₁.obj ≅ Y₁.obj)
+  (ε₂ : (OverShriek.relocalizePresheafFunctor h).obj Z₂.obj ≅ Y₂.obj)
   {f : Z₁ ⟶ Z₂} {g : Y₁ ⟶ Y₂}
   (hfg : ε₁.hom ≫ g.hom = (OverShriek.relocalizePresheafFunctor h).map f.hom ≫ ε₂.hom)
 
@@ -127,34 +130,35 @@ comparison `AlgebraicGeometry.Space.smallerBaseSmallEtaleDirectImageIso`, as a m
 of rings. -/
 abbrev smallerBaseStructureSharpLeft :
     ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)).obj
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)).obj
         (structureRingSheaf B S hS Y₂) ⟶
-      pullbackRingSheaf (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
-        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+      pullbackRingSheaf (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
+        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj) (smallerBaseSheafRestriction B h ε₁)
           (structureRingSheaf B S hS Y₁)) :=
-  ((((restrictionRingIso (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+  ((((restrictionRingIso (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
       (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor (structureRingSheaf B S hS Y₂)).inv ≫
-      (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
-      (structureSharp B S hS g))) ≫ (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1)
-      (SmallEtale.topology B S hS Y₂.1) (smallerBaseSheafRestriction B h ε₂)
+      (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
+      (structureSharp B S hS g))) ≫ (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+      (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSheafRestriction B h ε₂)
       (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁)).hom) ≫
-      (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.1)
+      (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.obj)
       (structureRingSheaf B S hS Y₁) (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom)) ≫
-      (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+      (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+          (SmallEtale.topology B W hW Z₁.obj)
       (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
       (structureRingSheaf B S hS Y₁)).inv
 
 /-- The structure map `f♯`, read over the change of base of `𝒪_{Y₁}`. -/
 abbrev smallerBaseStructureSharpRight :
     ((smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor.sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)).obj
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)).obj
         (structureRingSheaf B S hS Y₂) ⟶
-      pullbackRingSheaf (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
-        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+      pullbackRingSheaf (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
+        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj) (smallerBaseSheafRestriction B h ε₁)
           (structureRingSheaf B S hS Y₁)) :=
   structureSharp B W hW f ≫
-    pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
-      (restrictionRingIso (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+    pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
+      (restrictionRingIso (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
         (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor (structureRingSheaf B S hS Y₁)).inv
 
 /-- The change of base followed by the direct image of modules along `f`, in normal form: the
@@ -162,90 +166,100 @@ inverse images of modules along `(−)'` and along `f_*`, followed by restrictio
 `AlgebraicGeometry.Space.smallerBaseStructureSharpRight`. -/
 def smallerBasePushforwardRightIso :
     (smallerBaseModulesEquivalenceOfIso B h ε₁).functor ⋙ modulePushforward B W hW f ≅
-      ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
-          (structureRingSheaf B S hS Y₁)) ⋙ (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
+      ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
+          (smallerBaseSheafRestriction B h ε₁)
+          (structureRingSheaf B S hS Y₁)) ⋙
+              (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
               (smallEtaleDirectImage B W hW f)
-          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj)
+              (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁)))) ⋙
         SheafOfModules.restrictScalars (smallerBaseStructureSharpRight B h ε₁ ε₂) :=
   Functor.isoWhiskerRight (smallerBaseModulesEquivalenceIsoPullback B h ε₁)
       (modulePushforward B W hW f) ≪≫
-    Functor.isoWhiskerLeft ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1)
+    Functor.isoWhiskerLeft ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
         (smallerBaseSheafRestriction B h ε₁)
           (structureRingSheaf B S hS Y₁)) ⋙ SheafOfModules.restrictScalars (restrictionRingIso
-              (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+              (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
               (structureRingSheaf B S hS Y₁)).inv)
       (Iso.refl _ : modulePushforward B W hW f ≅
-        pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
+        pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
           (((smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor.sheafPushforwardContinuous
               RingCat.{u}
-          (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)).obj
+          (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)).obj
           (structureRingSheaf B S hS Y₁)) ⋙
               (SheafOfModules.restrictScalars (structureSharp B W hW f))) ≪≫
-    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1)
+    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
         (smallerBaseSheafRestriction B h ε₁)
           (structureRingSheaf B S hS Y₁)) (SheafOfModules.restrictScalars (restrictionRingIso
-              (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+              (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
               (structureRingSheaf B S hS Y₁)).inv)
-      (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
+      (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
           (((smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor.sheafPushforwardContinuous
               RingCat.{u}
-          (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)).obj
+          (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)).obj
           (structureRingSheaf B S hS Y₁)) ⋙
               (SheafOfModules.restrictScalars (structureSharp B W hW f))) ≪≫
-    Functor.isoWhiskerLeft (pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1)
+    Functor.isoWhiskerLeft (pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
         (smallerBaseSheafRestriction B h ε₁)
           (structureRingSheaf B S hS Y₁))
       ((Functor.associator (SheafOfModules.restrictScalars
-          (restrictionRingIso (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+          (restrictionRingIso (SmallEtale.topology B W hW Z₁.obj)
+              (SmallEtale.topology B S hS Y₁.obj)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
               (structureRingSheaf B S hS Y₁)).inv)
-        (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
+        (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
           (((smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor.sheafPushforwardContinuous
               RingCat.{u}
-          (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)).obj
+          (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)).obj
           (structureRingSheaf B S hS Y₁)))
               (SheafOfModules.restrictScalars (structureSharp B W hW f))).symm ≪≫
       Functor.isoWhiskerRight (pullbackModuleFunctorRestrictScalarsIso.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
-            (restrictionRingIso (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+        (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
+            (restrictionRingIso (SmallEtale.topology B W hW Z₁.obj)
+                (SmallEtale.topology B S hS Y₁.obj)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
               (structureRingSheaf B S hS Y₁)).inv)
               (SheafOfModules.restrictScalars (structureSharp B W hW f)) ≪≫
       Functor.associator
-          (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
-          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+          (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
+              (smallEtaleDirectImage B W hW f)
+          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj)
+              (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁)))
                 (SheafOfModules.restrictScalars (pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1}
-          (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f) (restrictionRingIso
-              (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+          (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f) (restrictionRingIso
+              (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
               (structureRingSheaf B S hS Y₁)).inv))
               (SheafOfModules.restrictScalars (structureSharp B W hW f))) ≪≫
-    (Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1)
+    (Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
         (smallerBaseSheafRestriction B h ε₁)
-          (structureRingSheaf B S hS Y₁)) (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
+          (structureRingSheaf B S hS Y₁)) (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
               (smallEtaleDirectImage B W hW f)
-          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj)
+              (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁)))
                 ((SheafOfModules.restrictScalars (pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1}
-          (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f) (restrictionRingIso
-              (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+          (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f) (restrictionRingIso
+              (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
               (structureRingSheaf B S hS Y₁)).inv)) ⋙
               (SheafOfModules.restrictScalars (structureSharp B W hW f)))).symm ≪≫
-    Functor.isoWhiskerLeft ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1)
+    Functor.isoWhiskerLeft ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
         (smallerBaseSheafRestriction B h ε₁)
-          (structureRingSheaf B S hS Y₁)) ⋙ (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
+          (structureRingSheaf B S hS Y₁)) ⋙
+              (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
               (smallEtaleDirectImage B W hW f)
-          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+          (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj)
+              (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁))))
       (smallerBaseRestrictScalarsCompIso (structureSharp B W hW f)
         (pullbackRingSheafMap.{u, u, u, u + 1, u, u + 1}
-          (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f) (restrictionRingIso
-              (SmallEtale.topology B W hW Z₁.1) (SmallEtale.topology B S hS Y₁.1)
+          (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f) (restrictionRingIso
+              (SmallEtale.topology B W hW Z₁.obj) (SmallEtale.topology B S hS Y₁.obj)
           (smallerBaseSmallEtaleEquivalenceOfIso B h ε₁).functor
               (structureRingSheaf B S hS Y₁)).inv))
 
@@ -255,231 +269,239 @@ inverse images of modules along `(−)'` and along `f_*`, followed by restrictio
 `AlgebraicGeometry.Space.smallerBaseStructureSharpLeft`. -/
 def smallerBasePushforwardLeftIso :
     modulePushforward B S hS g ⋙ (smallerBaseModulesEquivalenceOfIso B h ε₂).functor ≅
-      ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
-          (structureRingSheaf B S hS Y₁)) ⋙ (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
-          (smallEtaleDirectImage B W hW f) (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1)
+      ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
+          (smallerBaseSheafRestriction B h ε₁)
+          (structureRingSheaf B S hS Y₁)) ⋙
+              (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
+          (smallEtaleDirectImage B W hW f) (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj)
           (smallerBaseSheafRestriction B h ε₁) (structureRingSheaf B S hS Y₁)))) ⋙
         SheafOfModules.restrictScalars (smallerBaseStructureSharpLeft B h ε₁ ε₂ hfg) :=
   Functor.isoWhiskerLeft (modulePushforward B S hS g)
       (smallerBaseModulesEquivalenceIsoPullback B h ε₂) ≪≫
     Functor.isoWhiskerRight (Iso.refl _ : modulePushforward B S hS g ≅ (pullbackModuleFunctor
-        (SmallEtale.topology B S hS Y₂.1) (smallEtaleDirectImage B S hS g)
+        (SmallEtale.topology B S hS Y₂.obj) (smallEtaleDirectImage B S hS g)
         (structureRingSheaf B S hS Y₁)) ⋙
         (SheafOfModules.restrictScalars (structureSharp B S hS g))) ((pullbackModuleFunctor
-        (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+        (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (structureRingSheaf B S hS Y₂)) ⋙ (SheafOfModules.restrictScalars (restrictionRingIso
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
         (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
         (structureRingSheaf B S hS Y₂)).inv)) ≪≫
-    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B S hS Y₂.1)
+    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B S hS Y₂.obj)
         (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁))
         (SheafOfModules.restrictScalars (structureSharp B S hS g)) ((pullbackModuleFunctor
-        (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+        (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (structureRingSheaf B S hS Y₂)) ⋙ (SheafOfModules.restrictScalars (restrictionRingIso
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
         (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
         (structureRingSheaf B S hS Y₂)).inv)) ≪≫
-    Functor.isoWhiskerLeft (pullbackModuleFunctor (SmallEtale.topology B S hS Y₂.1)
+    Functor.isoWhiskerLeft (pullbackModuleFunctor (SmallEtale.topology B S hS Y₂.obj)
         (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁)) ((Functor.associator
         (SheafOfModules.restrictScalars (structureSharp B S hS g)) (pullbackModuleFunctor
-        (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+        (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (structureRingSheaf B S hS Y₂)) (SheafOfModules.restrictScalars (restrictionRingIso
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
         (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
         (structureRingSheaf B S hS Y₂)).inv)).symm ≪≫
       Functor.isoWhiskerRight (pullbackModuleFunctorRestrictScalarsIso.{u, u, u, u + 1, u, u + 1}
-        (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+        (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (structureSharp B S hS g)) (SheafOfModules.restrictScalars (restrictionRingIso
-            (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+            (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
             (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
             (structureRingSheaf B S hS Y₂)).inv) ≪≫
-      Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
-          (smallerBaseSheafRestriction B h ε₂) (pullbackRingSheaf (SmallEtale.topology B S hS Y₂.1)
+      Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
+          (smallerBaseSheafRestriction B h ε₂)
+              (pullbackRingSheaf (SmallEtale.topology B S hS Y₂.obj)
           (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁)))
-          (SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1)
+          (SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj)
           (smallerBaseSheafRestriction B h ε₂) (structureSharp B S hS g)))
-          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-          (SmallEtale.topology B S hS Y₂.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
+          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+          (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
           (structureRingSheaf B S hS Y₂)).inv)) ≪≫
-    (Functor.associator (pullbackModuleFunctor (SmallEtale.topology B S hS Y₂.1)
+    (Functor.associator (pullbackModuleFunctor (SmallEtale.topology B S hS Y₂.obj)
         (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁)) (pullbackModuleFunctor
-        (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂) (pullbackRingSheaf
-        (SmallEtale.topology B S hS Y₂.1) (smallEtaleDirectImage B S hS g)
+        (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂) (pullbackRingSheaf
+        (SmallEtale.topology B S hS Y₂.obj) (smallEtaleDirectImage B S hS g)
         (structureRingSheaf B S hS Y₁))) ((SheafOfModules.restrictScalars (pullbackRingSheafMap
-        (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+        (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (structureSharp B S hS g))) ⋙ (SheafOfModules.restrictScalars (restrictionRingIso
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
         (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
         (structureRingSheaf B S hS Y₂)).inv))).symm ≪≫
-    Functor.isoWhiskerRight (pullbackModuleCompIso (SmallEtale.topology B W hW Z₂.1)
-      (SmallEtale.topology B S hS Y₂.1) (smallerBaseSheafRestriction B h ε₂)
+    Functor.isoWhiskerRight (pullbackModuleCompIso (SmallEtale.topology B W hW Z₂.obj)
+      (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSheafRestriction B h ε₂)
       (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁))
-          ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1)
+          ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj)
           (smallerBaseSheafRestriction B h ε₂) (structureSharp B S hS g))) ⋙
-          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-          (SmallEtale.topology B S hS Y₂.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
+          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+          (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
           (structureRingSheaf B S hS Y₂)).inv)) ≪≫
-    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
+    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
         (smallEtaleDirectImage B S hS g ⋙ smallerBaseSheafRestriction B h ε₂)
         (structureRingSheaf B S hS Y₁)) (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
         (smallerBaseSheafRestriction B h ε₂) (smallEtaleDirectImage B S hS g)
         (structureRingSheaf B S hS Y₁)).hom) ((SheafOfModules.restrictScalars (pullbackRingSheafMap
-        (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+        (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (structureSharp B S hS g))) ⋙ (SheafOfModules.restrictScalars (restrictionRingIso
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
         (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
         (structureRingSheaf B S hS Y₂)).inv)) ≪≫
-    Functor.isoWhiskerRight (pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B W hW Z₂.1)
+    Functor.isoWhiskerRight (pullbackModuleFunctorIsoOfNatIso (SmallEtale.topology B W hW Z₂.obj)
       (structureRingSheaf B S hS Y₁) (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg)
-      (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.1)
+      (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.obj)
         (structureRingSheaf B S hS Y₁) (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom)
       (ringSheafMap_pullbackRingSheafMapOfNatTrans _ _ _)) ((SheafOfModules.restrictScalars
-          (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1)
-          (SmallEtale.topology B S hS Y₂.1) (smallerBaseSheafRestriction B h ε₂)
+          (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+          (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSheafRestriction B h ε₂)
           (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁)).hom) ⋙
-          ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1)
+          ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj)
           (smallerBaseSheafRestriction B h ε₂) (structureSharp B S hS g))) ⋙
-          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-          (SmallEtale.topology B S hS Y₂.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
+          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+          (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
           (structureRingSheaf B S hS Y₂)).inv))) ≪≫
-    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
+    Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
         (smallerBaseSheafRestriction B h ε₁ ⋙ smallEtaleDirectImage B W hW f)
         (structureRingSheaf B S hS Y₁)) (SheafOfModules.restrictScalars
-        (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.1)
+        (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.obj)
         (structureRingSheaf B S hS Y₁) (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom))
-        ((SheafOfModules.restrictScalars (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1)
-        (SmallEtale.topology B S hS Y₂.1) (smallerBaseSheafRestriction B h ε₂)
+        ((SheafOfModules.restrictScalars
+            (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+        (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁)).hom) ⋙
-        ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1)
+        ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj)
         (smallerBaseSheafRestriction B h ε₂) (structureSharp B S hS g))) ⋙
-        (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-        (SmallEtale.topology B S hS Y₂.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
+        (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+        (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
         (structureRingSheaf B S hS Y₂)).inv))) ≪≫
     Functor.isoWhiskerRight ((Functor.rightUnitor (pullbackModuleFunctor
-        (SmallEtale.topology B W hW Z₂.1)
+        (SmallEtale.topology B W hW Z₂.obj)
         (smallerBaseSheafRestriction B h ε₁ ⋙ smallEtaleDirectImage B W hW f)
         (structureRingSheaf B S hS Y₁))).symm ≪≫
-      Functor.isoWhiskerLeft (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
+      Functor.isoWhiskerLeft (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
           (smallerBaseSheafRestriction B h ε₁ ⋙ smallEtaleDirectImage B W hW f)
           (structureRingSheaf B S hS Y₁)) (Stacks.Sheaves.RingedPoint.sheafRestrictScalarsCompIsoId
-        (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1)
-            (SmallEtale.topology B W hW Z₁.1) (smallEtaleDirectImage B W hW f)
+        (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+            (SmallEtale.topology B W hW Z₁.obj) (smallEtaleDirectImage B W hW f)
             (smallerBaseSheafRestriction B h ε₁) (structureRingSheaf B S hS Y₁)).hom
-            (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1)
-            (SmallEtale.topology B W hW Z₁.1) (smallEtaleDirectImage B W hW f)
+            (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+            (SmallEtale.topology B W hW Z₁.obj) (smallEtaleDirectImage B W hW f)
             (smallerBaseSheafRestriction B h ε₁) (structureRingSheaf B S hS Y₁)).inv
             (Iso.inv_hom_id _)).symm ≪≫
-      (Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1)
+      (Functor.associator (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj)
           (smallerBaseSheafRestriction B h ε₁ ⋙ smallEtaleDirectImage B W hW f)
           (structureRingSheaf B S hS Y₁)) (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-          (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+          (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B W hW Z₁.obj)
           (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
           (structureRingSheaf B S hS Y₁)).hom) (SheafOfModules.restrictScalars
-          (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1)
-          (SmallEtale.topology B W hW Z₁.1) (smallEtaleDirectImage B W hW f)
+          (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+          (SmallEtale.topology B W hW Z₁.obj) (smallEtaleDirectImage B W hW f)
           (smallerBaseSheafRestriction B h ε₁) (structureRingSheaf B S hS Y₁)).inv)).symm ≪≫
-      Functor.isoWhiskerRight (pullbackModuleCompIso (SmallEtale.topology B W hW Z₂.1)
-        (SmallEtale.topology B W hW Z₁.1) (smallEtaleDirectImage B W hW f)
+      Functor.isoWhiskerRight (pullbackModuleCompIso (SmallEtale.topology B W hW Z₂.obj)
+        (SmallEtale.topology B W hW Z₁.obj) (smallEtaleDirectImage B W hW f)
         (smallerBaseSheafRestriction B h ε₁) (structureRingSheaf B S hS Y₁)).symm
             (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-            (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+            (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B W hW Z₁.obj)
             (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁)).inv))
       ((SheafOfModules.restrictScalars (pullbackRingSheafMapOfNatTrans
-          (SmallEtale.topology B W hW Z₂.1) (structureRingSheaf B S hS Y₁)
+          (SmallEtale.topology B W hW Z₂.obj) (structureRingSheaf B S hS Y₁)
           (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom)) ⋙
           ((SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-          (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+          (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
           (smallerBaseSheafRestriction B h ε₂) (smallEtaleDirectImage B S hS g)
           (structureRingSheaf B S hS Y₁)).hom) ⋙ ((SheafOfModules.restrictScalars
-          (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1)
+          (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj)
           (smallerBaseSheafRestriction B h ε₂) (structureSharp B S hS g))) ⋙
-          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-          (SmallEtale.topology B S hS Y₂.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
+          (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+          (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
           (structureRingSheaf B S hS Y₂)).inv)))) ≪≫
-    Functor.associator ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1)
+    Functor.associator ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
         (smallerBaseSheafRestriction B h ε₁) (structureRingSheaf B S hS Y₁)) ⋙
-        (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
-        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+        (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
+        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj) (smallerBaseSheafRestriction B h ε₁)
         (structureRingSheaf B S hS Y₁)))) (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-        (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+        (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B W hW Z₁.obj)
         (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
         (structureRingSheaf B S hS Y₁)).inv) ((SheafOfModules.restrictScalars
-        (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.1)
+        (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B W hW Z₂.obj)
         (structureRingSheaf B S hS Y₁) (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom)) ⋙
-        ((SheafOfModules.restrictScalars (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.1)
-        (SmallEtale.topology B S hS Y₂.1) (smallerBaseSheafRestriction B h ε₂)
+        ((SheafOfModules.restrictScalars
+            (pullbackRingSheafCompIso (SmallEtale.topology B W hW Z₂.obj)
+        (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSheafRestriction B h ε₂)
         (smallEtaleDirectImage B S hS g) (structureRingSheaf B S hS Y₁)).hom) ⋙
-        ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.1)
+        ((SheafOfModules.restrictScalars (pullbackRingSheafMap (SmallEtale.topology B W hW Z₂.obj)
         (smallerBaseSheafRestriction B h ε₂) (structureSharp B S hS g))) ⋙
-        (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-        (SmallEtale.topology B S hS Y₂.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
+        (SheafOfModules.restrictScalars (restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+        (SmallEtale.topology B S hS Y₂.obj) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
         (structureRingSheaf B S hS Y₂)).inv)))) ≪≫
-    Functor.isoWhiskerLeft ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.1)
+    Functor.isoWhiskerLeft ((pullbackModuleFunctor (SmallEtale.topology B W hW Z₁.obj)
         (smallerBaseSheafRestriction B h ε₁) (structureRingSheaf B S hS Y₁)) ⋙
-        (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.1) (smallEtaleDirectImage B W hW f)
-        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.1) (smallerBaseSheafRestriction B h ε₁)
+        (pullbackModuleFunctor (SmallEtale.topology B W hW Z₂.obj) (smallEtaleDirectImage B W hW f)
+        (pullbackRingSheaf (SmallEtale.topology B W hW Z₁.obj) (smallerBaseSheafRestriction B h ε₁)
         (structureRingSheaf B S hS Y₁))))
       (Functor.isoWhiskerLeft (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-          (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+          (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B W hW Z₁.obj)
           (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
           (structureRingSheaf B S hS Y₁)).inv) (Functor.isoWhiskerLeft
           (SheafOfModules.restrictScalars (pullbackRingSheafMapOfNatTrans
-          (SmallEtale.topology B W hW Z₂.1) (structureRingSheaf B S hS Y₁)
+          (SmallEtale.topology B W hW Z₂.obj) (structureRingSheaf B S hS Y₁)
           (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom)) (Functor.isoWhiskerLeft
           (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-          (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+          (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
           (smallerBaseSheafRestriction B h ε₂) (smallEtaleDirectImage B S hS g)
           (structureRingSheaf B S hS Y₁)).hom)
-          (smallerBaseRestrictScalarsCompIso (restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-              (SmallEtale.topology B S hS Y₂.1)
+          (smallerBaseRestrictScalarsCompIso (restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+              (SmallEtale.topology B S hS Y₂.obj)
               (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
               (structureRingSheaf B S hS Y₂)).inv (pullbackRingSheafMap
-              (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+              (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
               (structureSharp B S hS g))))) ≪≫
         Functor.isoWhiskerLeft (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-            (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+            (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B W hW Z₁.obj)
             (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁)).inv) (Functor.isoWhiskerLeft
             (SheafOfModules.restrictScalars (pullbackRingSheafMapOfNatTrans
-            (SmallEtale.topology B W hW Z₂.1) (structureRingSheaf B S hS Y₁)
+            (SmallEtale.topology B W hW Z₂.obj) (structureRingSheaf B S hS Y₁)
             (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom))
-          (smallerBaseRestrictScalarsCompIso ((restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-              (SmallEtale.topology B S hS Y₂.1)
+          (smallerBaseRestrictScalarsCompIso
+              ((restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+              (SmallEtale.topology B S hS Y₂.obj)
               (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
               (structureRingSheaf B S hS Y₂)).inv ≫ (pullbackRingSheafMap
-              (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+              (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
               (structureSharp B S hS g))) (pullbackRingSheafCompIso
-              (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+              (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
               (smallerBaseSheafRestriction B h ε₂) (smallEtaleDirectImage B S hS g)
               (structureRingSheaf B S hS Y₁)).hom)) ≪≫
         Functor.isoWhiskerLeft (SheafOfModules.restrictScalars (pullbackRingSheafCompIso
-            (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+            (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B W hW Z₁.obj)
             (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁)).inv)
-          (smallerBaseRestrictScalarsCompIso (((restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-              (SmallEtale.topology B S hS Y₂.1)
+          (smallerBaseRestrictScalarsCompIso
+              (((restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+              (SmallEtale.topology B S hS Y₂.obj)
               (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
               (structureRingSheaf B S hS Y₂)).inv ≫ (pullbackRingSheafMap
-              (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+              (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
               (structureSharp B S hS g))) ≫ (pullbackRingSheafCompIso
-              (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+              (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
               (smallerBaseSheafRestriction B h ε₂) (smallEtaleDirectImage B S hS g)
               (structureRingSheaf B S hS Y₁)).hom) (pullbackRingSheafMapOfNatTrans
-              (SmallEtale.topology B W hW Z₂.1) (structureRingSheaf B S hS Y₁)
+              (SmallEtale.topology B W hW Z₂.obj) (structureRingSheaf B S hS Y₁)
               (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom)) ≪≫
-        smallerBaseRestrictScalarsCompIso ((((restrictionRingIso (SmallEtale.topology B W hW Z₂.1)
-            (SmallEtale.topology B S hS Y₂.1) (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
+        smallerBaseRestrictScalarsCompIso ((((restrictionRingIso (SmallEtale.topology B W hW Z₂.obj)
+            (SmallEtale.topology B S hS Y₂.obj)
+                (smallerBaseSmallEtaleEquivalenceOfIso B h ε₂).functor
             (structureRingSheaf B S hS Y₂)).inv ≫ (pullbackRingSheafMap
-            (SmallEtale.topology B W hW Z₂.1) (smallerBaseSheafRestriction B h ε₂)
+            (SmallEtale.topology B W hW Z₂.obj) (smallerBaseSheafRestriction B h ε₂)
             (structureSharp B S hS g))) ≫ (pullbackRingSheafCompIso
-            (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B S hS Y₂.1)
+            (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B S hS Y₂.obj)
             (smallerBaseSheafRestriction B h ε₂) (smallEtaleDirectImage B S hS g)
             (structureRingSheaf B S hS Y₁)).hom) ≫ (pullbackRingSheafMapOfNatTrans
-            (SmallEtale.topology B W hW Z₂.1) (structureRingSheaf B S hS Y₁)
+            (SmallEtale.topology B W hW Z₂.obj) (structureRingSheaf B S hS Y₁)
             (smallerBaseSmallEtaleDirectImageIso B h ε₁ ε₂ hfg).hom)) (pullbackRingSheafCompIso
-            (SmallEtale.topology B W hW Z₂.1) (SmallEtale.topology B W hW Z₁.1)
+            (SmallEtale.topology B W hW Z₂.obj) (SmallEtale.topology B W hW Z₁.obj)
             (smallEtaleDirectImage B W hW f) (smallerBaseSheafRestriction B h ε₁)
             (structureRingSheaf B S hS Y₁)).inv)
 

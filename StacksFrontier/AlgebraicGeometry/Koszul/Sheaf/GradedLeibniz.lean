@@ -19,7 +19,8 @@ generators, and it is the form the Leibniz axiom of
 
 The file also provides the Koszul differential between two homogeneous degrees named
 independently of one another, `PresheafOfModules.exteriorKoszulDOf`. The differential of
-`StacksFrontier.AlgebraicGeometry.Koszul.Sheaf.Differential` has source `exteriorAlgebraPiece (n + 1)`
+`StacksFrontier.AlgebraicGeometry.Koszul.Sheaf.Differential` has source
+`exteriorAlgebraPiece (n + 1)`
 on the nose, which is what makes the `ℕ`-indexed chain complex assemble with no transport; a
 `CochainComplex` indexed by `ℤ`, on the other hand, wants a differential out of degree `-n` into
 degree `-(n + 1)`, and `-(n + 1) + 1` is not syntactically `-n`.
@@ -155,7 +156,7 @@ theorem exteriorAlgebraPieceVal_exteriorKoszulDOf_mul (p q : ℤ) {m n : ℤ} (h
         (Int.negOnePow p : ℤ) • (exteriorAlgebraPieceVal p F X x *
           Koszul.contraction (φ.dual X) (exteriorAlgebraPieceVal q F X y)) := by
   rw [exteriorAlgebraPieceVal_exteriorKoszulDOf, hz]
-  exact Koszul.contraction_mul_of_mem_intPiece (φ.dual X) p x.2 _
+  exact Koszul.contraction_mul_of_mem_intPiece (φ.dual X) p x.property _
 
 end PresheafOfModules
 

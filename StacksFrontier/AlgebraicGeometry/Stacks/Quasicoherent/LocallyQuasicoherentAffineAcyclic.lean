@@ -49,14 +49,9 @@ scheme have no higher cohomology.
 
 @[expose] public section
 
--- The ambient-universe instances on sheaves of modules state their module universe as a `max`
--- pattern which the module universe below does not match syntactically; the same instances are
--- supplied at explicit universes.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+-- The ambient-universe instance `sheafOfModules_hasDerivedCategory` states its module universe as
+-- a `max` pattern which the module universe below does not match syntactically.
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
@@ -194,7 +189,7 @@ theorem isZero_rightDerived_evaluation_of_isLocallyQuasicoherent
   let := isEquivalence_overPost B S hS p hp x
   let K := associatedTopology B S hS p (etaleTopology B)
   let R := ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)
-  let U := (p.obj x).left.1
+  let U := (p.obj x).left.obj
   let hU : E.Contains U := contains_base B E h S hS p x
   let J := SmallEtale.topology E U hU
   let q := smallEtaleInclusion B E h U hU ⋙

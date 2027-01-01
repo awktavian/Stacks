@@ -58,10 +58,6 @@ morphisms to the base equal.
 
 open CategoryTheory CategoryTheory.Limits
 
--- Left in place, this instance is selected ahead of `SheafOfModules.instAbelian` and leaves the
--- module universe of every subobject and cokernel below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 universe u

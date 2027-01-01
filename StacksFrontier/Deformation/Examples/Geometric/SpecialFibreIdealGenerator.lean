@@ -151,7 +151,7 @@ theorem ker_app_specialMap_eq_span (P : SchemeDeformationCategory (Λ := Λ) (k 
     {t : (P.base : Type u)}
     (ht : IsLocalRing.maximalIdeal (P.base : Type u) = Ideal.span {t})
     (V : P.scheme.affineOpens) :
-    RingHom.ker (P.specialMap.app V.1).hom = Ideal.span {baseSection P.toBase t V.1} := by
+    RingHom.ker (P.specialMap.app V.val).hom = Ideal.span {baseSection P.toBase t V.val} := by
   have := deformationSpecialMap_isClosedImmersion P
   rw [← Scheme.Hom.ker_apply, ker_eq_baseIdeal_of_isPullback P.toBase P.specialCartesian,
     Stacks.BaseAdicFiltration.baseIdeal_ideal, ht, Ideal.map_span, Set.image_singleton]

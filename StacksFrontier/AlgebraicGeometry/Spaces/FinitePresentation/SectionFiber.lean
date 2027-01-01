@@ -95,7 +95,7 @@ variable {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type v} (a : F ⟶ G) (X : BigFpp
 /-- The inclusion of the presheaf of lifts of `y` through `a` into the restriction of `F` to the
 big fppf site over `X`: it forgets that a lift lifts `y`. -/
 def sectionFiberι : sectionFiber B S hS a X y ⟶ (Over.forget X).op ⋙ F where
-  app _ := ↾fun x => x.1
+  app _ := ↾fun x => x.val
   naturality _ _ _ := rfl
 
 /-- The structural morphism of the presheaf of lifts of `y` through `a` to the final presheaf on
@@ -126,7 +126,7 @@ theorem isPullback_sectionFiberι :
   rw [Limits.Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext x
-    exact x.2
+    exact x.property
   · rintro x x' ⟨h, -⟩
     exact Subtype.ext h
   · intro x _ hx

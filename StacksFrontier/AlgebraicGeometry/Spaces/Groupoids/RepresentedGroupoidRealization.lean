@@ -46,18 +46,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The object scheme of the groupoid scheme of a represented groupoid lies in the site. -/
 theorem contains_representedGroupoidScheme_objects :
-    B.Contains (representedGroupoidScheme s t c hG).objects.left := U.left.2
+    B.Contains (representedGroupoidScheme s t c hG).objects.left := U.left.property
 
 /-- The arrow scheme of the groupoid scheme of a represented groupoid lies in the site. -/
 theorem contains_representedGroupoidScheme_arrows :
-    B.Contains (representedGroupoidScheme s t c hG).arrows.left := R.left.2
+    B.Contains (representedGroupoidScheme s t c hG).arrows.left := R.left.property
 
 /-- The scheme of composable pairs of the groupoid scheme of a represented groupoid lies in the
 site. -/
 theorem contains_representedGroupoidScheme_pullback :
     B.Contains (pullback (representedGroupoidScheme s t c hG).source
       (representedGroupoidScheme s t c hG).target).left :=
-  BigFppfSite.contains_pullback_left B _ _ R.left.2 R.left.2
+  BigFppfSite.contains_pullback_left B _ _ R.left.property R.left.property
 
 /-- The realization of the groupoid scheme of a represented groupoid. -/
 noncomputable abbrev representedRealization :
@@ -83,7 +83,7 @@ theorem representedRealization_compose (T : (BigFppfOver B S hS)ᵒᵖ)
       rw [← yonedaSchemePointEquiv_map B hS hR hU (representedGroupoidScheme s t c hG).source T a,
         ← yonedaSchemePointEquiv_map B hS hR hU (representedGroupoidScheme s t c hG).target T b]
       exact congrArg (yonedaSchemePointEquiv B hS hU T) h)).trans ?_
-  show pullback.lift (F.map a) (F.map b) _ ≫
+  change pullback.lift (F.map a) (F.map b) _ ≫
       ((isPullback_map_representedPairs s t).isoPullback.inv ≫ F.map (representedCompMap s t c)) =
     F.map (c.app T ⟨(a, b), h⟩)
   have hw : F.map a ≫ F.map s = F.map b ≫ F.map t := by
@@ -144,7 +144,7 @@ theorem representedRealizationHom_evaluation_faithful (T : (BigFppfOver B S hS)�
   apply Subtype.ext
   have hm := congrArg (fun k =>
     ((Stack.representedGroupoid B S hS s t c hG).toGroupoidInFunctors.evaluationArrowEquiv T _ _
-      k).1) hmn
+      k).val) hmn
   exact (Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow
       (representedRealizationHom s t c hG).toGroupoidHom T m).symm.trans
     (hm.trans (Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow
@@ -158,7 +158,7 @@ theorem representedRealizationHom_evaluation_full (T : (BigFppfOver B S hS)ᵒ�
   let q := (Stack.representedGroupoid B S hS s t c hG).toGroupoidInFunctors.evaluationArrowEquiv
     T x y m'
   refine ⟨((representedRealization s t c hG).toGroupoidInFunctors.evaluationArrowEquiv T x y).symm
-    ⟨q.1, q.2.1, q.2.2⟩, ?_⟩
+    ⟨q.val, q.property.1, q.property.2⟩, ?_⟩
   apply ((Stack.representedGroupoid B S hS s t c hG).toGroupoidInFunctors.evaluationArrowEquiv
     T _ _).injective
   apply Subtype.ext
@@ -166,7 +166,7 @@ theorem representedRealizationHom_evaluation_full (T : (BigFppfOver B S hS)ᵒ�
     (representedRealizationHom s t c hG).toGroupoidHom T _).trans ?_
   exact congrArg Subtype.val (Equiv.apply_symm_apply
     ((representedRealization s t c hG).toGroupoidInFunctors.evaluationArrowEquiv T x y)
-    ⟨q.1, q.2.1, q.2.2⟩)
+    ⟨q.val, q.property.1, q.property.2⟩)
 
 end AlgebraicGeometry.Space
 

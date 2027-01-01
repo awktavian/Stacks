@@ -348,22 +348,22 @@ private theorem genericPoints_fiber_comp_of_dimension_pullback
     {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
     (d : DimensionFunction Y) (δ : DimensionFunction S)
     (hd : ∀ y, d y = δ (g y)) (y : Y) (x : genericPoints (f ⁻¹' {y} : Set X)) :
-    (⟨x.1.1, by simpa using congrArg g x.1.2⟩ : ((f ≫ g) ⁻¹' {g y} : Set X)) ∈
+    (⟨x.val.val, by simpa using congrArg g x.val.property⟩ : ((f ≫ g) ⁻¹' {g y} : Set X)) ∈
       genericPoints ((f ≫ g) ⁻¹' {g y} : Set X) := by
   let _ : QuasiSober (f ⁻¹' {y} : Set X) := (f.fiberHomeo y).symm.isOpenEmbedding.quasiSober
   let _ : QuasiSober ((f ≫ g) ⁻¹' {g y} : Set X) :=
     ((f ≫ g).fiberHomeo (g y)).symm.isOpenEmbedding.quasiSober
   refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun z hz ↦ ?_
-  have hzx : (z : X) ⤳ (x.1 : X) := (subtype_specializes_iff _ _).1 hz
+  have hzx : (z : X) ⤳ (x.val : X) := (subtype_specializes_iff _ _).1 hz
   have hfy : f (z : X) ⤳ y := by
-    simpa only [show f (x.1 : X) = y from x.1.2] using hzx.map f.continuous
+    simpa only [show f (x.val : X) = y from x.val.property] using hzx.map f.continuous
   have hfz : f (z : X) = y := by
     by_contra hne
     have hlt := d.strictAnti_specializes hfy hne
-    rw [hd, hd, show g (f (z : X)) = g y from z.2] at hlt
+    rw [hd, hd, show g (f (z : X)) = g y from z.property] at hlt
     exact lt_irrefl _ hlt
-  have heq := (mem_genericPoints_iff_forall_specializes_eq x.1).1 x.2
-    (⟨z.1, hfz⟩ : (f ⁻¹' {y} : Set X)) ((subtype_specializes_iff _ x.1).2 hzx)
+  have heq := (mem_genericPoints_iff_forall_specializes_eq x.val).1 x.property
+    (⟨z.val, hfz⟩ : (f ⁻¹' {y} : Set X)) ((subtype_specializes_iff _ x.val).2 hzx)
   exact Subtype.ext (congrArg (fun t : (f ⁻¹' {y} : Set X) => (t : X)) heq)
 
 /-- **Stacks Project, Tag 0FVQ, hypothesis (2).** The projection from the limit base to a finite
@@ -376,17 +376,17 @@ stage is a flat base change of Chow situations with vanishing dimension shift. -
   c := 0
   dimensionFunction_eq_add := by
     intro y y'
-    have hyMem : (s.limitProjection i ≫ s.stageToBase i) y'.1.1 = s.stageToBase i y :=
-      congrArg (s.stageToBase i) y'.1.2
-    have hy : (⟨y'.1.1, hyMem⟩ :
+    have hyMem : (s.limitProjection i ≫ s.stageToBase i) y'.val.val = s.stageToBase i y :=
+      congrArg (s.stageToBase i) y'.val.property
+    have hy : (⟨y'.val.val, hyMem⟩ :
         ((s.limitProjection i ≫ s.stageToBase i) ⁻¹' {s.stageToBase i y} : Set _)) ∈
         genericPoints ((s.limitProjection i ≫ s.stageToBase i) ⁻¹'
           {s.stageToBase i y} : Set _) :=
       genericPoints_fiber_comp_of_dimension_pullback (s.limitProjection i) (s.stageToBase i)
         (s.stageDimension i) s.limitBaseChange.base.dimensionFunction (s.stageDimension_eq i) y y'
-    have hyMem' : s.limitBaseChange.g y'.1.1 = s.stageToBase i y := by
+    have hyMem' : s.limitBaseChange.g y'.val.val = s.stageToBase i y := by
       simpa only [s.limitProjection_comp_stageToBase i] using hyMem
-    have hy' : (⟨y'.1.1, hyMem'⟩ :
+    have hy' : (⟨y'.val.val, hyMem'⟩ :
         (s.limitBaseChange.g ⁻¹' {s.stageToBase i y} : Set _)) ∈
         genericPoints (s.limitBaseChange.g ⁻¹' {s.stageToBase i y} : Set _) := by
       let _ : QuasiSober (s.limitBaseChange.g ⁻¹' {s.stageToBase i y} : Set _) :=
@@ -398,22 +398,22 @@ stage is a flat base change of Chow situations with vanishing dimension shift. -
       refine (mem_genericPoints_iff_forall_specializes_eq _).2 fun z hz ↦ ?_
       have hzMem : (s.limitProjection i ≫ s.stageToBase i)
           (z : s.limitBaseChange.baseChange.S) = s.stageToBase i y := by
-        rw [congrArg (fun f : s.limitBaseChange.baseChange.S ⟶ s.limitBaseChange.base.S => f z.1)
+        rw [congrArg (fun f : s.limitBaseChange.baseChange.S ⟶ s.limitBaseChange.base.S => f z.val)
           (s.limitProjection_comp_stageToBase i)]
-        exact z.2
+        exact z.property
       have hzx : (z : s.limitBaseChange.baseChange.S) ⤳
-          (y'.1.1 : s.limitBaseChange.baseChange.S) :=
-        (subtype_specializes_iff z ⟨y'.1.1, hyMem'⟩).1 hz
+          (y'.val.val : s.limitBaseChange.baseChange.S) :=
+        (subtype_specializes_iff z ⟨y'.val.val, hyMem'⟩).1 hz
       have heq := (mem_genericPoints_iff_forall_specializes_eq _).1 hy
-        (⟨z.1, hzMem⟩ : ((s.limitProjection i ≫ s.stageToBase i) ⁻¹'
+        (⟨z.val, hzMem⟩ : ((s.limitProjection i ≫ s.stageToBase i) ⁻¹'
           {s.stageToBase i y} : Set _))
-        ((subtype_specializes_iff _ ⟨y'.1.1, hyMem⟩).2 hzx)
+        ((subtype_specializes_iff _ ⟨y'.val.val, hyMem⟩).2 hzx)
       exact Subtype.ext (congrArg
         (fun t : ((s.limitProjection i ≫ s.stageToBase i) ⁻¹'
           {s.stageToBase i y} : Set _) => (t : s.limitBaseChange.baseChange.S)) heq)
     have hd := s.limitBaseChange.dimensionFunction_eq_add (s.stageToBase i y) ⟨_, hy'⟩
     rw [s.shift_eq_zero, add_zero] at hd
-    change s.limitBaseChange.baseChange.dimensionFunction y'.1.1 = (s.stageDimension i) y + 0
+    change s.limitBaseChange.baseChange.dimensionFunction y'.val.val = (s.stageDimension i) y + 0
     rw [add_zero, s.stageDimension_eq i y]
     exact hd
 

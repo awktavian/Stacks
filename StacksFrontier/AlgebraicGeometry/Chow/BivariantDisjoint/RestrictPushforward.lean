@@ -119,7 +119,7 @@ theorem image_preimage_morphismRestrict (p : Y' ⟶ Y) (V : Y.Opens) (z : (V : S
   · rintro ⟨w, hw, rfl⟩
     rw [← opensι_morphismRestrict_base p V w, hw]
   · intro hx
-    have hxV : x ∈ (↑(p ⁻¹ᵁ V) : Set Y') := (hx ▸ z.2 : p.base x ∈ V)
+    have hxV : x ∈ (↑(p ⁻¹ᵁ V) : Set Y') := (hx ▸ z.property : p.base x ∈ V)
     rw [← Scheme.Opens.range_ι (p ⁻¹ᵁ V)] at hxV
     obtain ⟨w, rfl⟩ := hxV
     exact ⟨w, opensι_base_injective V ((opensι_morphismRestrict_base p V w).trans hx), rfl⟩
@@ -146,10 +146,10 @@ the residue degree of the restricted morphism is the residue degree of `p`
 (`Stacks.Chow.residueDegree_morphismRestrict`) and delta-dimension does not see an open subscheme
 (`Stacks.Chow.relativeDimension_opensι_comp`). -/
 theorem opensRestrictCycle_properPushforward (β : CycleGroup C sY' k) :
-    opensRestrictCycle V (properPushforward C sY' sY p hp k β).1 =
+    opensRestrictCycle V (properPushforward C sY' sY p hp k β).val =
       (properPushforward C ((p ⁻¹ᵁ V).ι ≫ sY') (V.ι ≫ sY) (p ∣_ V)
         (morphismRestrict_comp_opensι_comp p V sY' sY hp) k
-        (cycleGroupOpensRestrict C sY' (p ⁻¹ᵁ V) k β)).1 := by
+        (cycleGroupOpensRestrict C sY' (p ⁻¹ᵁ V) k β)).val := by
   apply Function.locallyFinsuppWithin.ext
   intro z
   rw [opensRestrictCycle_apply, properPushforward_apply, properPushforward_apply,

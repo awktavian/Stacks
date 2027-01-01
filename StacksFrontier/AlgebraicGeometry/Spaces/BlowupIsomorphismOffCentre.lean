@@ -99,7 +99,7 @@ Condition (4) of Stacks 083C — every point of the subspace has an affine étal
 the ambient space on which the subspace is cut out by a nonzerodivisor — holds vacuously, and
 it implies effective Cartier-ness by Stacks 083C. -/
 theorem isEffectiveCartierDivisor_of_isEmpty_points (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (h : IsEmpty (points B S hS D.1.toFunctor)) :
+    (D : ClosedSubspaces B S hS X.obj) (h : IsEmpty (points B S hS D.val.toFunctor)) :
     IsEffectiveCartierDivisor B S hS X D :=
   isEffectiveCartierDivisor_of_hasAffinePrincipalEtaleNeighborhoods B S hS X D
     fun x => (h.false x).elim
@@ -139,31 +139,34 @@ theorem isEmpty_points_preimage_of_disjoint {F G : (BigFppfOver B S hS)ᵒᵖ �
 /-- **The open complement `X ∖ Z` of a closed subspace.**  The point set of a closed subspace is
 closed by Stacks 04CD, and the order isomorphism of Stacks 03BZ turns its complement back into
 an open subspace of `X`. -/
-def openComplementOfClosedSubspace (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) :
-    OpenSubspaces B S hS X.1 :=
-  (openSubspacesOrderIso B S hS X.1 X.2).symm
-    ⟨(subspacePointSet B S hS X.1 Z.1)ᶜ,
-      (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 Z.1.ι Z.2.2).isOpen_compl⟩
+def openComplementOfClosedSubspace (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) :
+    OpenSubspaces B S hS X.obj :=
+  (openSubspacesOrderIso B S hS X.obj X.property).symm
+    ⟨(subspacePointSet B S hS X.obj Z.val)ᶜ,
+      (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property Z.val.ι
+          Z.property.2).isOpen_compl⟩
 
 /-- The points of the open complement of a closed subspace are exactly the points outside
 it. -/
 theorem subspacePointSet_openComplement (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    subspacePointSet B S hS X.1 (openComplementOfClosedSubspace B S hS X Z).1 =
-      (subspacePointSet B S hS X.1 Z.1)ᶜ := by
-  have h : openSubspacesOrderIso B S hS X.1 X.2 (openComplementOfClosedSubspace B S hS X Z) =
-      ⟨(subspacePointSet B S hS X.1 Z.1)ᶜ,
-        (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.2 Z.1.ι Z.2.2).isOpen_compl⟩ :=
+    (Z : ClosedSubspaces B S hS X.obj) :
+    subspacePointSet B S hS X.obj (openComplementOfClosedSubspace B S hS X Z).val =
+      (subspacePointSet B S hS X.obj Z.val)ᶜ := by
+  have h : openSubspacesOrderIso B S hS X.obj X.property (openComplementOfClosedSubspace B S
+      hS X Z) =
+      ⟨(subspacePointSet B S hS X.obj Z.val)ᶜ,
+        (isClosed_range_pointsMap_of_isClosedImmersion B S hS X.property Z.val.ι
+            Z.property.2).isOpen_compl⟩ :=
     OrderIso.apply_symm_apply _ _
-  exact (openSubspacesOrderIso_apply B S hS X.1 X.2
+  exact (openSubspacesOrderIso_apply B S hS X.obj X.property
       (openComplementOfClosedSubspace B S hS X Z)).symm.trans
-    (congrArg (fun W : TopologicalSpace.Opens (points B S hS X.1) => W.1) h)
+    (congrArg (fun W : TopologicalSpace.Opens (points B S hS X.obj) => W.carrier) h)
 
 /-- The centre of a blowup is disjoint from its open complement. -/
 theorem disjoint_subspacePointSet_openComplement (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    Disjoint (subspacePointSet B S hS X.1 Z.1)
-      (subspacePointSet B S hS X.1 (openComplementOfClosedSubspace B S hS X Z).1) := by
+    (Z : ClosedSubspaces B S hS X.obj) :
+    Disjoint (subspacePointSet B S hS X.obj Z.val)
+      (subspacePointSet B S hS X.obj (openComplementOfClosedSubspace B S hS X Z).val) := by
   rw [subspacePointSet_openComplement]
   exact disjoint_compl_right
 
@@ -181,10 +184,10 @@ being its final object, so the statement is a component of the hypothesis and it
 component. The mathematical content of part (2) of Stacks 085T is that the relative `Proj` of the
 Rees algebra has this property, which belongs to the construction of Stacks 085Q. -/
 theorem isEffectiveCartierDivisor_exceptionalDivisor {X X' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) :
+    {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) :
     IsEffectiveCartierDivisor B S hS X'
-      ⟨Z.1.preimage b.hom,
-        isClosedSubspace_preimage B S hS b.hom Z.1 X.2 X'.2 Z.2⟩ :=
+      ⟨Z.val.preimage b.hom,
+        isClosedSubspace_preimage B S hS b.hom Z.val X.property X'.property Z.property⟩ :=
   hb.isPullbackDefined
 
 /-- **Stacks 085T, part (1).** The blowup `b : X' ⟶ X` of an algebraic space `X` in a closed
@@ -198,55 +201,55 @@ over `X` by the universal property of Stacks 085U.  The morphism out of `X ∖ Z
 the identities by the uniqueness of those lifts. -/
 @[stacks 085T "part (1): the blowup is an isomorphism away from the centre"]
 theorem isIso_fromPreimage_openComplement {X X' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) :
-    IsIso ((openComplementOfClosedSubspace B S hS X Z).1.fromPreimage b.hom) := by
+    {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} (hb : IsBlowupAlong B S hS Z b) :
+    IsIso ((openComplementOfClosedSubspace B S hS X Z).val.fromPreimage b.hom) := by
   set U := openComplementOfClosedSubspace B S hS X Z with hU
   have hdisj := disjoint_subspacePointSet_openComplement B S hS X Z
-  set Y : AlgebraicSpaces B S hS := ⟨U.1.toFunctor, U.2.1⟩ with hY
-  have hPalg : IsAlgebraicSpace B S hS (U.1.preimage b.hom).toFunctor :=
+  set Y : AlgebraicSpaces B S hS := ⟨U.val.toFunctor, U.property.1⟩ with hY
+  have hPalg : IsAlgebraicSpace B S hS (U.val.preimage b.hom).toFunctor :=
     isAlgebraicSpace_of_iso B S hS
-      (Subfunctor.isPullback_preimage b.hom U.1).isoPullback.symm
-      (isAlgebraicSpace_pullback B S hS U.1.ι b.hom U.2.1 X'.2 X.2)
-  set P : AlgebraicSpaces B S hS := ⟨(U.1.preimage b.hom).toFunctor, hPalg⟩ with hP
-  set p : P.1 ⟶ Y.1 := U.1.fromPreimage b.hom with hp
+      (Subfunctor.isPullback_preimage b.hom U.val).isoPullback.symm
+      (isAlgebraicSpace_pullback B S hS U.val.ι b.hom U.property.1 X'.property X.property)
+  set P : AlgebraicSpaces B S hS := ⟨(U.val.preimage b.hom).toFunctor, hPalg⟩ with hP
+  set p : P.obj ⟶ Y.obj := U.val.fromPreimage b.hom with hp
   -- The inverse image of `Z` in the complement is an effective Cartier divisor.
-  have hYcart : IsPullbackDefined B S hS (ObjectProperty.homMk U.1.ι : Y ⟶ X) Z :=
+  have hYcart : IsPullbackDefined B S hS (ObjectProperty.homMk U.val.ι : Y ⟶ X) Z :=
     isEffectiveCartierDivisor_of_isEmpty_points B S hS Y _
-      (isEmpty_points_preimage_of_disjoint B S hS Z.1 U.1 hdisj U.1.ι (𝟙 _)
+      (isEmpty_points_preimage_of_disjoint B S hS Z.val U.val hdisj U.val.ι (𝟙 _)
         (Category.id_comp _))
-  obtain ⟨l, hl, -⟩ := hb.existsUnique_lift (ObjectProperty.homMk U.1.ι : Y ⟶ X) hYcart
-  have hlhom : l.hom ≫ b.hom = U.1.ι := congrArg (fun φ : Y ⟶ X => φ.hom) hl
+  obtain ⟨l, hl, -⟩ := hb.existsUnique_lift (ObjectProperty.homMk U.val.ι : Y ⟶ X) hYcart
+  have hlhom : l.hom ≫ b.hom = U.val.ι := congrArg (fun φ : Y ⟶ X => φ.hom) hl
   -- The lift out of the complement factors through the inverse image of the complement.
-  have hrange : Subfunctor.range l.hom ≤ U.1.preimage b.hom := by
+  have hrange : Subfunctor.range l.hom ≤ U.val.preimage b.hom := by
     rintro T x ⟨v, rfl⟩
-    change b.hom.app T (l.hom.app T v) ∈ U.1.obj T
-    exact (congrArg (fun φ => φ.app T v) hlhom) ▸ v.2
-  set inv : Y.1 ⟶ P.1 := Subfunctor.lift l.hom hrange with hinv
-  have hinvι : inv ≫ (U.1.preimage b.hom).ι = l.hom := Subfunctor.lift_ι _ _
-  have hright : inv ≫ p = 𝟙 Y.1 := by
-    refine (cancel_mono U.1.ι).1 ?_
+    change b.hom.app T (l.hom.app T v) ∈ U.val.obj T
+    exact (congrArg (fun φ => φ.app T v) hlhom) ▸ v.property
+  set inv : Y.obj ⟶ P.obj := Subfunctor.lift l.hom hrange with hinv
+  have hinvι : inv ≫ (U.val.preimage b.hom).ι = l.hom := Subfunctor.lift_ι _ _
+  have hright : inv ≫ p = 𝟙 Y.obj := by
+    refine (cancel_mono U.val.ι).1 ?_
     rw [Category.assoc, hp, Subfunctor.fromPreimage_ι, ← Category.assoc, hinvι, hlhom,
       Category.id_comp]
   -- The inverse image of `Z` in the inverse image of the complement is likewise an effective
   -- Cartier divisor.
   have hPcart : IsPullbackDefined B S hS
-      (ObjectProperty.homMk ((U.1.preimage b.hom).ι ≫ b.hom) : P ⟶ X) Z :=
+      (ObjectProperty.homMk ((U.val.preimage b.hom).ι ≫ b.hom) : P ⟶ X) Z :=
     isEffectiveCartierDivisor_of_isEmpty_points B S hS P _
-      (isEmpty_points_preimage_of_disjoint B S hS Z.1 U.1 hdisj
-        ((U.1.preimage b.hom).ι ≫ b.hom) p (Subfunctor.fromPreimage_ι _ _))
+      (isEmpty_points_preimage_of_disjoint B S hS Z.val U.val hdisj
+        ((U.val.preimage b.hom).ι ≫ b.hom) p (Subfunctor.fromPreimage_ι _ _))
   obtain ⟨c, -, huniq⟩ := hb.existsUnique_lift
-    (ObjectProperty.homMk ((U.1.preimage b.hom).ι ≫ b.hom) : P ⟶ X) hPcart
-  have hleft : p ≫ inv = 𝟙 P.1 := by
-    refine (cancel_mono (U.1.preimage b.hom).ι).1 ?_
+    (ObjectProperty.homMk ((U.val.preimage b.hom).ι ≫ b.hom) : P ⟶ X) hPcart
+  have hleft : p ≫ inv = 𝟙 P.obj := by
+    refine (cancel_mono (U.val.preimage b.hom).ι).1 ?_
     rw [Category.assoc, hinvι, Category.id_comp]
     have h₁ : (ObjectProperty.homMk (p ≫ l.hom) : P ⟶ X') ≫ b =
-        (ObjectProperty.homMk ((U.1.preimage b.hom).ι ≫ b.hom) : P ⟶ X) := by
+        (ObjectProperty.homMk ((U.val.preimage b.hom).ι ≫ b.hom) : P ⟶ X) := by
       refine ObjectProperty.hom_ext _ ?_
-      change (p ≫ l.hom) ≫ b.hom = (U.1.preimage b.hom).ι ≫ b.hom
+      change (p ≫ l.hom) ≫ b.hom = (U.val.preimage b.hom).ι ≫ b.hom
       rw [Category.assoc, hlhom, hp]
       exact Subfunctor.fromPreimage_ι _ _
-    have h₂ : (ObjectProperty.homMk (U.1.preimage b.hom).ι : P ⟶ X') ≫ b =
-        (ObjectProperty.homMk ((U.1.preimage b.hom).ι ≫ b.hom) : P ⟶ X) :=
+    have h₂ : (ObjectProperty.homMk (U.val.preimage b.hom).ι : P ⟶ X') ≫ b =
+        (ObjectProperty.homMk ((U.val.preimage b.hom).ι ≫ b.hom) : P ⟶ X) :=
       ObjectProperty.hom_ext _ rfl
     exact congrArg (fun φ : P ⟶ X' => φ.hom) ((huniq _ h₁).trans (huniq _ h₂).symm)
   exact ⟨inv, hleft, hright⟩

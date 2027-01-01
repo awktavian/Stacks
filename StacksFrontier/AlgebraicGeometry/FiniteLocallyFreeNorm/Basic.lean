@@ -77,12 +77,12 @@ namespace Stacks.AlgebraicGeometry.FiniteLocallyFreeNorm
 open Stacks.Norm
 
 @[sga "3 V 4.1"]
-private noncomputable def finiteProjectiveAlgebraNorm {R A : Type u}
+noncomputable def finiteProjectiveAlgebraNorm {R A : Type u}
     [CommRing R] [CommRing A] [Algebra R A]
     [Module.Finite R A] [Module.Projective R A] : A → R := fun a =>
   ProjectiveDeterminant.det (Algebra.lmul R A a)
 
-private lemma finiteProjectiveAlgebraNorm_mul {R A : Type u}
+lemma finiteProjectiveAlgebraNorm_mul {R A : Type u}
     [CommRing R] [CommRing A] [Algebra R A]
     [Module.Finite R A] [Module.Projective R A] (a b : A) :
     finiteProjectiveAlgebraNorm (R := R) (A := A) (a * b) =
@@ -158,7 +158,7 @@ private lemma finiteProjectiveAlgebraNorm_algebraMap_of_rank {R A : Type u}
 private alias module_rankAtStalk_eq_of_isFiniteLocallyFreeOfRank :=
     Module.rankAtStalk_eq_of_isFiniteLocallyFreeOfRank
 
-private lemma finiteProjectiveAlgebraNorm_baseChange {R A B : Type u}
+lemma finiteProjectiveAlgebraNorm_baseChange {R A B : Type u}
     [CommRing R] [CommRing A] [CommRing B]
     [Algebra R A] [Algebra R B]
     [Module.Finite R B] [Module.Projective R B] (b : B) :
@@ -171,8 +171,7 @@ private lemma finiteProjectiveAlgebraNorm_baseChange {R A B : Type u}
         (A ⊗[R] B) →ₗ[A] (A ⊗[R] B)) =
         (Algebra.lmul R B b).baseChange A := by
     refine LinearMap.ext fun z => ?_
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul a x =>
         simp only [LinearMap.baseChange_tmul]
         change ((1 : A) ⊗ₜ[R] b) * (a ⊗ₜ[R] x) = a ⊗ₜ[R] (b * x)
@@ -332,7 +331,7 @@ private lemma schemeModule_finiteLocallyFree_of_iso {X : Scheme.{u}} {M N : X.Mo
 transport of the local generating sections is
 `Stacks.AlgebraicGeometry.ComponentDegrees.exists_pullbackOver`; this is its rank-free
 counterpart to `Stacks.AlgebraicGeometry.ComponentDegrees.rankPullbackData`. -/
-private theorem finiteLocallyFreePullbackData {X Y : TopCat.{u}} (f : X ⟶ Y)
+theorem finiteLocallyFreePullbackData {X Y : TopCat.{u}} (f : X ⟶ Y)
     {S : Sheaf (Opens.grothendieckTopology Y) RingCat.{u}}
     {R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}}
     (φ : S ⟶ ((Opens.map f).sheafPushforwardContinuous RingCat _ _).obj R)
@@ -390,7 +389,7 @@ private noncomputable def pushforwardStructureSheaf_baseChangeIso
 
 /-- Being finite locally free of rank `r` is stable under arbitrary base change. -/
 @[ega "IV 21.15.8" "special case"]
-private lemma baseChange_isFiniteLocallyFreeOfRank
+lemma baseChange_isFiniteLocallyFreeOfRank
     {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'}
     {g' : X' ⟶ X} {g : S' ⟶ S} (sq : IsPullback g' f' f g) (r : ℕ)
     [h : Stacks.Morphisms.IsFiniteLocallyFreeOfRank f r] :
@@ -409,7 +408,7 @@ private lemma baseChange_isFiniteLocallyFreeOfRank
 
 /-- Being finite locally free is stable under arbitrary base change, with no constant rank. -/
 @[ega "IV 21.15.8" "more general"]
-private lemma baseChange_isFiniteLocallyFree
+lemma baseChange_isFiniteLocallyFree
     {X S X' S' : Scheme.{u}} {f : X ⟶ S} {f' : X' ⟶ S'}
     {g' : X' ⟶ X} {g : S' ⟶ S} (sq : IsPullback g' f' f g)
     [h : Stacks.Morphisms.IsFiniteLocallyFree f] :
@@ -426,20 +425,20 @@ private lemma finiteProjective_sections_of_card_affineOpen
     {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
     (hF : _root_.AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} F)
     (U : X.affineOpens) :
-    Module.Finite Γ(X, U.1) Γ(F, U.1) ∧
-      Module.Projective Γ(X, U.1) Γ(F, U.1) := by
-  let f := U.2.fromSpec
-  have : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
+    Module.Finite Γ(X, U.val) Γ(F, U.val) ∧
+      Module.Projective Γ(X, U.val) Γ(F, U.val) := by
+  let f := U.property.fromSpec
+  have : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
   let G := F.restrict f
   have hG : Scheme.Modules.IsFiniteLocallyFree G :=
     schemeModules_isFiniteLocallyFree_of_card G <| schemeModule_finiteLocallyFree_of_iso
       ((Scheme.Modules.restrictFunctorIsoPullback f).app F).symm
       (pullback_isFiniteLocallyFree f F hF)
-  have : Module.Finite Γ(X, U.1) Γ(G, ⊤) :=
+  have : Module.Finite Γ(X, U.val) Γ(G, ⊤) :=
     (moduleSpecΓ_finite_and_projective_of_isFiniteLocallyFree G hG).1
-  have : Module.Projective Γ(X, U.1) Γ(G, ⊤) :=
+  have : Module.Projective Γ(X, U.val) Γ(G, ⊤) :=
     (moduleSpecΓ_finite_and_projective_of_isFiniteLocallyFree G hG).2
-  let eSect := affineSectionsLinearEquiv F U.2
+  let eSect := affineSectionsLinearEquiv F U.property
   exact ⟨Module.Finite.equiv eSect, Module.Projective.of_equiv eSect⟩
 
 private lemma finiteProjectiveAlgebraNorm_pushout
@@ -496,9 +495,9 @@ private lemma rankAtStalk_sections_of_card_affineOpen
     {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent] (d : ℕ)
     [hF : _root_.AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F d]
     (U : X.affineOpens) :
-    ∀ p : PrimeSpectrum Γ(X, U.1), Module.rankAtStalk Γ(F, U.1) p = d := by
-  let f := U.2.fromSpec
-  have : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
+    ∀ p : PrimeSpectrum Γ(X, U.val), Module.rankAtStalk Γ(F, U.val) p = d := by
+  let f := U.property.fromSpec
+  have : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
   let G := F.restrict f
   have : _root_.AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback f).obj F) d :=
@@ -508,7 +507,7 @@ private lemma rankAtStalk_sections_of_card_affineOpen
     _root_.AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
       ((Scheme.Modules.restrictFunctorIsoPullback f).app F).symm inferInstance
   exact fun p => (congrFun (Module.rankAtStalk_eq_of_equiv
-    (affineSectionsLinearEquiv F U.2)) p).symm.trans
+    (affineSectionsLinearEquiv F U.property)) p).symm.trans
       (moduleSpecΓ_rankAtStalk_of_card G d inferInstance p)
 
 end Stacks.AlgebraicGeometry.FiniteLocallyFreeNorm

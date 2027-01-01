@@ -179,7 +179,7 @@ public theorem exists_pow_mul_eq_res (h : U ≤ V) (hU : IsAffineOpen U) (hV : I
     ∃ (N : ℕ) (c : A.grading V k),
       (a : A.sectionRing U) * A.strHom U (S.presheaf.map (homOfLE h).op f ^ N) =
         A.res h (c : A.sectionRing V) := by
-  obtain ⟨y, hy⟩ := a.2
+  obtain ⟨y, hy⟩ := a.property
   obtain ⟨N, b, hb⟩ := exists_pow_smul_eq_resPiece A h hU hV f hf k y
   refine ⟨N, ⟨DirectSum.of (A.sectionPieces V) k b, A.of_mem_grading V b⟩, ?_⟩
   rw [← hy, mul_comm, A.strHom_mul_of, hb, res_apply A, A.resRingHom_of]

@@ -38,7 +38,7 @@ universe w w'
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{w, w, w}}
+variable {X Y : AlgebraicGeometry.RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]

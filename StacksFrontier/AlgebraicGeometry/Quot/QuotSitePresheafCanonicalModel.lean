@@ -39,6 +39,9 @@ the Quot presheaf has a canonical model in the universe of the site.
 * [Stacks Project, Tag 079B](https://stacks.math.columbia.edu/tag/079B)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -53,13 +56,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `𝒪`-modules form a Grothendieck abelian category, the small étale site being essentially small,
 and a Grothendieck abelian category is well-powered. -/
 theorem small_subobject_modules (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) : Small.{u} (Subobject M) := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) :=
+    (M : Modules.{u, u} B S hS X.obj X.property) : Small.{u} (Subobject M) := by
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) :=
     SheafOfModules.instAbelian.{u, u, u, u + 1}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
-  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
-    isGrothendieckAbelian_modules B S hS X.1 X.2
-  have : WellPowered.{u} (Modules.{u, u} B S hS X.1 X.2) := IsGrothendieckAbelian.wellPowered _
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
+  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
+    isGrothendieckAbelian_modules B S hS X.obj X.property
+  have : WellPowered.{u} (Modules.{u, u} B S hS X.obj
+      X.property) := IsGrothendieckAbelian.wellPowered _
   exact WellPowered.subobject_small M
 
 namespace QuotSituation

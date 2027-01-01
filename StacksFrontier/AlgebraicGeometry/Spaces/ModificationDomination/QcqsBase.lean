@@ -68,16 +68,16 @@ theorem dominatesModifications_of_isAffineSpace {F : (BigFppfOver B S hS)ᵒᵖ 
 /-- **Every quasi-compact quasi-separated algebraic space dominates modifications**, by the
 induction principle of Stacks 08GP. -/
 theorem dominatesModifications_of_isQuasiCompactSpace (Y : AlgebraicSpaces B S hS)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1) :
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj) :
     DominatesModifications Y := by
   have h := qcqs_induction_on_self B S hS B.contains_terminal Y hYqc hYqs
     (fun F _ => ∀ hF : IsAlgebraicSpace B S hS F, DominatesModifications ⟨F, hF⟩)
     (fun V hVa hF => dominatesModifications_of_isAffineSpace hF hVa)
     (fun W V U φ _ hsq hWqc hWqs hUqc hVa hPU _ _ _ =>
-      dominatesModifications_of_isElementaryDistinguishedSquare (W := ⟨W.1.left.1, _⟩) U φ hsq
+      dominatesModifications_of_isElementaryDistinguishedSquare (W := ⟨W.obj.left.obj, _⟩) U φ hsq
         hWqc hWqs hUqc hVa (hPU _))
-  exact h Y.2
+  exact h Y.property
 
 /-- **Stacks 087G.** Let `S` be a scheme, let `f : X ⟶ Y` be a morphism of algebraic spaces over
 `S` and let `U ⊆ Y` be an open subspace. Assume that `Y` is quasi-compact and quasi-separated,
@@ -90,10 +90,10 @@ quasi-separatedness of `Y` is absolute quasi-separatedness; and `f⁻¹(U) ⟶ U
 `X ×_Y U ⟶ U`. -/
 @[stacks 087G]
 theorem exists_isAdmissibleBlowup_dominating_of_isProper {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
-    (U : OpenSubspaces B S hS Y.1) (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
-    (hf : IsProper B S hS f.hom) (hfU : IsIso (pullback.snd f.hom U.1.ι)) :
+    (f : X ⟶ Y) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
+    (U : OpenSubspaces B S hS Y.obj) (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
+    (hf : IsProper B S hS f.hom) (hfU : IsIso (pullback.snd f.hom U.val.ι)) :
     ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ Y), IsAdmissibleBlowup B S hS U b ∧
       ∃ g : Y' ⟶ X, g ≫ f = b :=
   dominatesModifications_of_isQuasiCompactSpace Y hYqc hYqs U hUqc X f hf hfU

@@ -84,6 +84,10 @@ The derived categories are those of `HasDerivedCategory.standard`, in which the 
 * [Stacks Project, Tag 0D5T](https://stacks.math.columbia.edu/tag/0D5T)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
@@ -102,9 +106,8 @@ universe u
 
 namespace Stacks.HodgeWeil
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -450,7 +453,7 @@ theorem injective_hodgePiecePullback {S' : Scheme.{u}} (g' : X' ⟶ X) (f' : X' 
     (g : S' ⟶ S) (w : g' ≫ f = f' ≫ g)
     (h : ∀ (p : ℕ) (q : ℤ), Function.Injective (hodgePullback g' f' f g w p q)) (n : ℤ) :
     Function.Injective (hodgePiecePullback g' f' f g w n) :=
-  (DirectSum.map_injective _).2 fun i => h i.1.1 (i.1.2 : ℤ)
+  (DirectSum.map_injective _).2 fun i => h i.val.1 (i.val.2 : ℤ)
 
 /-- **The pullback on `H^*_{Hodge}` is injective as soon as the pullbacks on the groups
 `H^q(X, Ω^p_{X/S})` are**: it is the direct sum of the pullbacks on the pieces

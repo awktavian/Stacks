@@ -50,7 +50,7 @@ private theorem mem_support_iff_exists_subschemeι_eq {z : X} :
 /-- **A point of the good locus is a point where `T` is smooth of relative dimension `r`.** -/
 theorem subschemeSmoothAt_of_mem_goodLocus (y : (goodLocus f T r).toScheme) :
     SubschemeSmoothAt f T r (T.subschemeι ((goodLocus f T r).ι y)) :=
-  ⟨_, rfl, goodLocus f T r, y.2, smoothOfRelativeDimension_goodLocus f T r⟩
+  ⟨_, rfl, goodLocus f T r, y.property, smoothOfRelativeDimension_goodLocus f T r⟩
 
 /-- **The locus where a closed subscheme is not smooth of relative dimension `r`**, as a closed
 subset of the ambient scheme: the image of the complement of the good locus. -/
@@ -68,7 +68,7 @@ theorem mem_notSmoothLocus_iff {z : X} :
     · exact (mem_support_iff_exists_subschemeι_eq T).2 ⟨y, rfl⟩
     · obtain ⟨y', hy'⟩ := exists_mem_goodLocus_of_subschemeSmoothAt f T r h
       have : (goodLocus f T r).ι y' = y := T.subschemeι.isClosedEmbedding.injective hy'
-      exact hy (this ▸ y'.2)
+      exact hy (this ▸ y'.property)
   · rintro ⟨hz, hns⟩
     obtain ⟨y, rfl⟩ := (mem_support_iff_exists_subschemeι_eq T).1 hz
     refine ⟨y, fun hy => hns ?_, rfl⟩
@@ -88,7 +88,7 @@ theorem relativeDimension_add_one_le_of_mem_support_vanishingIdeal [LocallyOfFin
   have hgen := relativeDimension_genericPoint_eq_of_opens p W d
   have hgenW : genericPoint X ∈ W := by
     obtain ⟨w⟩ := ‹Nonempty W›
-    exact ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr ⟨w.1, Set.mem_univ _, w.2⟩
+    exact ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr ⟨w.val, Set.mem_univ _, w.property⟩
   have hzW : z ∉ W := by
     have h := hz
     rw [← SetLike.mem_coe, Scheme.IdealSheafData.coe_support_vanishingIdeal] at h

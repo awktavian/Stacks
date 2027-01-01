@@ -208,12 +208,12 @@ cartesian projection `V ×_X X' ⟶ V`.
 This is `AlgebraicGeometry.Space.chartComparison_structureSharp` with
 `AlgebraicGeometry.Space.forgetRing_map_fSharp` applied to its left-hand side. -/
 theorem chartComparison_structureSharpSet (f : X' ⟶ X)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS X.obj)
     (t : (structureSetSheaf B S hS X).obj.obj (op V)) :
     ((chartComparison B S hS f hf).hom.app (structureSetSheaf B S hS X')).hom.app (op V)
         ((structureSharpSet B S hS f).hom.app (op V) t) =
       (forget CommRingCat.{u}).map
-        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op) t := by
+        (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op) t := by
   rw [← forgetRing_map_fSharp B S hS f]
   exact chartComparison_structureSharp B S hS f hf V t
 
@@ -228,14 +228,14 @@ This is the module-level analogue of
 the two factors of the comparison cannot be computed separately. -/
 theorem chartComparison_pushforwardUniversalDerivationHom (f : X' ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom) (p' : X' ⟶ Y')
-    (V : SmallEtale B S hS X.1) (t : (structureSetSheaf B S hS X).obj.obj (op V)) :
+    (V : SmallEtale B S hS X.obj) (t : (structureSetSheaf B S hS X).obj.obj (op V)) :
     ((chartComparison B S hS f hf).hom.app
           (CategoryTheory.Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X')
             (sheafOfDifferentials B S hS p'))).hom.app (op V)
         ((pushforwardUniversalDerivationHom B S hS f p').hom.app (op V) t) =
       (universalDerivation B S hS p').d (X := op ((smallBaseChange B S hS f hf).obj V))
         ((forget CommRingCat.{u}).map
-          (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op) t) := by
+          (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op) t) := by
   have h := CategoryTheory.Sheaf.hom_congr_app_apply
     ((chartComparison B S hS f hf).hom.naturality (universalDerivationHom B S hS p'))
     (op V) ((structureSharpSet B S hS f).hom.app (op V) t)
@@ -256,8 +256,8 @@ The right-hand side is written out as
 `AlgebraicGeometry.Space.chartComparison_hom_app`; naming the composite instead makes the proof
 below exceed the heartbeats. -/
 theorem modulePushforwardChartIso_hom_app_apply (f : X' ⟶ X)
-    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X'.1 X'.2)
-    (V : SmallEtale B S hS X.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (M : Modules.{u, u} B S hS X'.obj X'.property)
+    (V : SmallEtale B S hS X.obj)
     (z : ((modulePushforward B S hS f).obj M).val.obj (op V)) :
     (((modulePushforwardChartIso B S hS f hf).hom.app M).val.app (op V)).hom z =
       ((smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom.app
@@ -267,7 +267,7 @@ theorem modulePushforwardChartIso_hom_app_apply (f : X' ⟶ X)
   refine CategoryTheory.eqToIso_trans_hom_app_val_app_apply _ _ M (op V) z _ ?_
   refine heq_of_eq ?_
   exact (isoWhiskerRight_restriction_hom_app_val_app_apply
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'.1)
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'.obj)
       (structureRingSheaf B S hS X') (smallBaseChange B S hS f hf)
       (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf)
       (chartRingSheafMap B S hS f hf) _ (structureSharp B S hS f) M (op V) z)
@@ -291,21 +291,21 @@ It is `AlgebraicGeometry.Space.chartComparison_pushforwardUniversalDerivationHom
 the chart comparison in the module moving it past the direct image of `g`. -/
 theorem modulePushforwardChartIso_restrictDerivation_d (f : X' ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom) (p : X ⟶ Y) (p' : X' ⟶ Y') (q : Y' ⟶ Y)
-    (hcomm : f ≫ p = p' ≫ q) (C : Modules.{u, u} B S hS X'.1 X'.2)
-    (g : sheafOfDifferentials B S hS p' ⟶ C) (V : SmallEtale B S hS X.1)
+    (hcomm : f ≫ p = p' ≫ q) (C : Modules.{u, u} B S hS X'.obj X'.property)
+    (g : sheafOfDifferentials B S hS p' ⟶ C) (V : SmallEtale B S hS X.obj)
     (t : (structureSetSheaf B S hS X).obj.obj (op V)) :
     (((modulePushforwardChartIso B S hS f hf).hom.app C).val.app (op V)).hom
         ((restrictDerivation B S hS f p p' q hcomm C g).d t) =
       (g.val.app (op ((smallBaseChange B S hS f hf).obj V))).hom
         ((universalDerivation B S hS p').d (X := op ((smallBaseChange B S hS f hf).obj V))
           ((forget CommRingCat.{u}).map
-            (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op) t)) := by
+            (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op) t)) := by
   have h1 : (((modulePushforwardChartIso B S hS f hf).hom.app
         (sheafOfDifferentials B S hS p')).val.app (op V)).hom
         ((pushforwardUniversalDerivation B S hS f p p' q hcomm).d t) =
       (universalDerivation B S hS p').d (X := op ((smallBaseChange B S hS f hf).obj V))
         ((forget CommRingCat.{u}).map
-          (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op) t) := by
+          (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op) t) := by
     refine (modulePushforwardChartIso_hom_app_apply B S hS f hf
       (sheafOfDifferentials B S hS p') V _).trans ?_
     exact chartComparison_pushforwardUniversalDerivationHom B S hS f hf p' V t

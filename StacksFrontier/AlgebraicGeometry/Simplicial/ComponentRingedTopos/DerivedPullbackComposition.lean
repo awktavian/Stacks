@@ -57,6 +57,9 @@ ringed topoi, `Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackInvertsQuasiI
 * [Stacks Project, Tag 09WE](https://stacks.math.columbia.edu/tag/09WE)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -106,13 +109,16 @@ theorem componentKFlat_pullbackMapHomotopy {m n : SimplexCategory} (φ : m ⟶ n
 
 /-- Degreewise pullback along a transition morphism, followed by localization, has an
 everywhere-defined left derived functor. -/
-instance hasLeftDerivedFunctor_transitionPullbackOnHomotopy {m n : SimplexCategory}
+theorem hasLeftDerivedFunctor_transitionPullbackOnHomotopy {m n : SimplexCategory}
     (φ : m ⟶ n) :
     (pullbackOnHomotopy (S.transitionRingedToposHom O φ)).HasLeftDerivedFunctor
       (targetQuasiIso (S.componentRingedTopos O m)) :=
   Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy_hasLeftDerivedFunctor
     (S.transitionRingedToposHom O φ) (S.componentKFlat O m)
     (S.hasResolutions_componentKFlat O m) (S.transitionPullbackInvertsQuasiIso O φ)
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
 
 section Derived
 

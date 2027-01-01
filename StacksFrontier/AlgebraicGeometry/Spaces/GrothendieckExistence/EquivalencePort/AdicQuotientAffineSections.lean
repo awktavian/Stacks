@@ -3,6 +3,10 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAdicAffineQuotientSections
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentAdicInternalHom
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 namespace AlgebraicGeometry.Space.C1573
 end AlgebraicGeometry.Space.C1573
 

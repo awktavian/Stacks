@@ -188,7 +188,7 @@ Zariski open `W` of the chart's scheme, the comparison of structure sheaves of t
 site of that scheme, `AlgebraicGeometry.SmallEtale.structureMap`, followed by the structure map of
 the inverse of the comparison of the two small étale sites,
 `Stacks.SheafOfModules.reindexBackSharp`. -/
-noncomputable def chartSectionsRingHom (A : SmallEtale B S hS X.1)
+noncomputable def chartSectionsRingHom (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens) :
     (chartScheme A).ringCatSheaf.obj.obj (op W) →+*
       (structureRingSheaf B S hS X).obj.obj (op (openChartOfComparison B S hS X A W)) :=
@@ -203,7 +203,7 @@ noncomputable def chartSectionsRingHom (A : SmallEtale B S hS X.1)
       (chartScheme A) (chartFppfObject B S hS X A).left.property).hom.app (op W)).hom
 
 /-- The composite scalar map `chartSectionsRingHom` of the chart is surjective. -/
-theorem surjective_chartSectionsRingHom (A : SmallEtale B S hS X.1)
+theorem surjective_chartSectionsRingHom (A : SmallEtale B S hS X.obj)
     (W : (chartScheme A).Opens) :
     Function.Surjective (chartSectionsRingHom B S hS X A W) := by
   have h := Function.Surjective.comp
@@ -224,7 +224,7 @@ theorem surjective_chartSectionsRingHom (A : SmallEtale B S hS X.1)
 along the inverse of the comparison of the two small étale sites, of the restriction of `M` to
 the small étale site of the chart. -/
 theorem chartSchemeEtaleModule_eq_pushforward (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) :
+    (A : SmallEtale B S hS X.obj) :
     chartSchemeEtaleModule B S hS X M hM A =
       (SheafOfModules.pushforward.{u} (Stacks.SheafOfModules.reindexBackSharp
           (J' := SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
@@ -234,17 +234,18 @@ theorem chartSchemeEtaleModule_eq_pushforward (hM : M.IsQuasicoherentOnSite)
 
 /-- The sections of the restriction of `M` to the small étale site of a chart, over an object of
 that site, are, as a module, the sections of `M` over the étale chart of `X` it becomes. -/
-theorem chartSmallEtaleRestriction_obj_moduleCat (A : SmallEtale B S hS X.1)
-    (P : SmallEtale B S hS (chartSpace B S hS X A).1) :
+theorem chartSmallEtaleRestriction_obj_moduleCat (A : SmallEtale B S hS X.obj)
+    (P : SmallEtale B S hS (chartSpace B S hS X A).obj) :
     (chartSmallEtaleRestriction B S hS X M A).val.obj (op P) =
-      M.val.obj (op ((SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.obj P).left) :=
+      M.val.obj (op
+          ((SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor.obj P).left) :=
   rfl
 
 /-- The sections of the chart restriction of `M` over a Zariski open `W` of the chart's scheme
 are, as a module, the sections of `M` over the étale chart which `W` cuts out, with scalars
 restricted along `AlgebraicGeometry.Space.chartSectionsRingHom`. -/
 theorem restrictModule_chartSchemeEtaleModule_obj_moduleCat
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
           (chartSchemeEtaleModule B S hS X M hM A)).val.obj (op W) =
@@ -269,7 +270,7 @@ theorem restrictModule_chartSchemeEtaleModule_obj_moduleCat
 are linearly isomorphic, over the functions on `W`, to the sections of `M` over the étale chart
 which `W` cuts out with scalars restricted along `AlgebraicGeometry.Space.chartSectionsRingHom`. -/
 noncomputable def chartSectionsLinearEquiv (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) :
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) :
     ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
           (chartSchemeEtaleModule B S hS X M hM A)).val.obj (op W)
@@ -282,7 +283,7 @@ noncomputable def chartSectionsLinearEquiv (hM : M.IsQuasicoherentOnSite)
 restriction over `W` as `AlgebraicGeometry.Space.chartSectionsRingHom` of it acts on the
 corresponding section of `M` over the étale chart which `W` cuts out. -/
 theorem chartSectionsLinearEquiv_smul (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens)
     (r : (chartScheme A).ringCatSheaf.obj.obj (op W))
     (x : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj

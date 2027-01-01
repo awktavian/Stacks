@@ -92,7 +92,7 @@ included"]
 public theorem etale_quotientMap_weakIdealOfDefinition {f : B →+* A} (hf : f.Etale)
     (J : WeakIdealOfDefinitionIndex B) :
     (Ideal.quotientMap (extendedIdeal f J) f Ideal.le_comap_map).Etale :=
-  RingHom.Etale.quotientMap f hf J.1
+  RingHom.Etale.quotientMap f hf J.val
 
 /-- **Stacks 0AN8**, the étale-lift step of the essential surjectivity half.  Let `J₀` be a weak
 ideal of definition of a linearly topologized ring `B` and let `A₀` be an étale `B ⧸ J₀`-algebra.
@@ -124,22 +124,22 @@ representability, étaleness, full faithfulness — the equivalence of categorie
 McQuillan conclusion are not included"]
 public theorem exists_etale_surjection_weakIdealOfDefinition
     (J₀ : WeakIdealOfDefinitionIndex B) (A₀ : Type w) [CommRing A₀]
-    [Algebra (B ⧸ (J₀.1 : Ideal B)) A₀] [Algebra.Etale (B ⧸ (J₀.1 : Ideal B)) A₀] :
+    [Algebra (B ⧸ (J₀.val : Ideal B)) A₀] [Algebra.Etale (B ⧸ (J₀.val : Ideal B)) A₀] :
     ∃ (C : Type u) (_ : CommRing C) (_ : Algebra B C), Algebra.Etale B C ∧
       ∃ ψ : C →+* A₀, Function.Surjective ψ ∧
         RingHom.ker ψ = extendedIdeal (algebraMap B C) J₀ ∧
         ψ.comp (algebraMap B C) =
-          (algebraMap (B ⧸ (J₀.1 : Ideal B)) A₀).comp
-            (Ideal.Quotient.mk (J₀.1 : Ideal B)) := by
+          (algebraMap (B ⧸ (J₀.val : Ideal B)) A₀).comp
+            (Ideal.Quotient.mk (J₀.val : Ideal B)) := by
   let : Algebra B A₀ :=
-    ((algebraMap (B ⧸ (J₀.1 : Ideal B)) A₀).comp
-      (Ideal.Quotient.mk (J₀.1 : Ideal B))).toAlgebra
-  have : IsScalarTower B (B ⧸ (J₀.1 : Ideal B)) A₀ := .of_algebraMap_eq fun _ => rfl
+    ((algebraMap (B ⧸ (J₀.val : Ideal B)) A₀).comp
+      (Ideal.Quotient.mk (J₀.val : Ideal B))).toAlgebra
+  have : IsScalarTower B (B ⧸ (J₀.val : Ideal B)) A₀ := .of_algebraMap_eq fun _ => rfl
   obtain ⟨C, _, _, hC, ψ, hsurj, hker⟩ :=
-    etale_lift_along_surjection B (B ⧸ (J₀.1 : Ideal B)) A₀ Ideal.Quotient.mk_surjective
+    etale_lift_along_surjection B (B ⧸ (J₀.val : Ideal B)) A₀ Ideal.Quotient.mk_surjective
   refine ⟨C, inferInstance, inferInstance, hC, (ψ : C →+* A₀), hsurj, ?_,
     RingHom.ext ψ.commutes⟩
-  have hq : RingHom.ker (algebraMap B (B ⧸ (J₀.1 : Ideal B))) = (J₀.1 : Ideal B) := by
+  have hq : RingHom.ker (algebraMap B (B ⧸ (J₀.val : Ideal B))) = (J₀.val : Ideal B) := by
     ext x
     simp
   rw [hker, hq]
@@ -149,9 +149,9 @@ namespace CompletionOver
 /-- A weak ideal of definition of `B` lands in the kernel of the projection of the completion of
 `A` over `B` attached to it. -/
 public theorem le_comap_ker_projection (f : B →+* A) (J : WeakIdealOfDefinitionIndex B) :
-    (J.1 : Ideal B) ≤ Ideal.comap (canonicalMap f) (RingHom.ker (projection f J)) := by
+    (J.val : Ideal B) ≤ Ideal.comap (canonicalMap f) (RingHom.ker (projection f J)) := by
   intro b hb
-  show projection f J (canonicalMap f b) = 0
+  change projection f J (canonicalMap f b) = 0
   rw [projection_canonicalMap]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem f hb)
 
@@ -172,7 +172,7 @@ public theorem etale_quotientMap_canonicalMap {f : B →+* A} (hf : f.Etale)
   refine RingHom.etale_of_ringEquiv_comp _ equivalence ?_
   convert etale_quotientMap_weakIdealOfDefinition hf J using 1
   refine Ideal.Quotient.ringHom_ext (RingHom.ext fun b => ?_)
-  show equivalence (Ideal.Quotient.mk (RingHom.ker (projection f J)) (canonicalMap f b)) =
+  change equivalence (Ideal.Quotient.mk (RingHom.ker (projection f J)) (canonicalMap f b)) =
     Ideal.Quotient.mk (extendedIdeal f J) (f b)
   rw [RingHom.quotientKerEquivOfSurjective_apply_mk, projection_canonicalMap]
 

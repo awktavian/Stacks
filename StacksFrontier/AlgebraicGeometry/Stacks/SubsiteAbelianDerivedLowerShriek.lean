@@ -60,9 +60,9 @@ For `g : Sh(𝒳_{lisse,étale}) ⟶ Sh(𝒳_{étale})` the comparison morphism 
 * `g⁻¹ ∘ Lg_! = id`. -/
 @[stacks 07AS "part (1), the whole of it: existence of the unbounded left derived functor `Lg_!` \
 of `g_!` on abelian sheaves for the lisse-étale site, its adjunction `Lg_! ⊣ g⁻¹` (with \
-invertible unit), and `g⁻¹ ∘ Lg_! = id`, for every algebraic stack and with NO hypothesis. The \
-acyclicity statement of Tag 07AC is the theorem \
-`AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriekAcyclic` and the invertibility of the \
+invertible unit), and `g⁻¹ ∘ Lg_! = id`, for every algebraic stack, with no hypothesis. The \
+acyclicity statement of Tag 07AC is proved, as \
+`AlgebraicGeometry.Stack.LisseEtale.abelianLowerShriekAcyclic`, and the invertibility of the \
 ordinary unit is Tag 077I"]
 theorem abelianLowerShriek_derived :
     haveI := isContinuous_inclusion.{u, w} B S hS 𝒳 (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)
@@ -72,12 +72,12 @@ theorem abelianLowerShriek_derived :
         (closedUnderSmoothMorphisms.{u, w} B S hS 𝒳)).mapHomotopyCategory
         (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) ∧
+        (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) ∧
     (∃ adj : derivedAbelianLowerShriek.{u, w} B S hS 𝒳 ⊣
         derivedAbelianRestriction.{u, w} B S hS 𝒳, IsIso adj.unit) ∧
     Nonempty (derivedAbelianLowerShriek.{u, w} B S hS 𝒳 ⋙
         derivedAbelianRestriction.{u, w} B S hS 𝒳 ≅
-      𝟭 (DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}))) :=
+      𝟭 (DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}))) :=
   ⟨abelianLowerShriek_hasPointwiseLeftDerivedFunctor.{u, w} B S hS 𝒳,
     ⟨derivedAbelianLowerShriekAdjunction.{u, w} B S hS 𝒳,
       isIso_derivedAbelianLowerShriekAdjunction_unit.{u, w} B S hS 𝒳⟩,
@@ -102,9 +102,9 @@ For `g : Sh(𝒳_{flat,fppf}) ⟶ Sh(𝒳_{fppf})` the comparison morphism of to
 * `g⁻¹ ∘ Lg_! = id`. -/
 @[stacks 07AS "part (3), the whole of it: existence of the unbounded left derived functor `Lg_!` \
 of `g_!` on abelian sheaves for the flat-fppf site, its adjunction `Lg_! ⊣ g⁻¹` (with \
-invertible unit), and `g⁻¹ ∘ Lg_! = id`, for every algebraic stack and with NO hypothesis. The \
-acyclicity statement of Tag 07AC is the theorem \
-`AlgebraicGeometry.Stack.FlatFppf.abelianLowerShriekAcyclic` and the invertibility of the \
+invertible unit), and `g⁻¹ ∘ Lg_! = id`, for every algebraic stack, with no hypothesis. The \
+acyclicity statement of Tag 07AC is proved, as \
+`AlgebraicGeometry.Stack.FlatFppf.abelianLowerShriekAcyclic`, and the invertibility of the \
 ordinary unit is Tag 077I"]
 theorem abelianLowerShriek_derived :
     haveI := isContinuous_inclusion B S hS 𝒳 flatClosure
@@ -113,11 +113,11 @@ theorem abelianLowerShriek_derived :
     ((abelianLowerShriek B S hS 𝒳 flatClosure).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso
-        (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}) (ComplexShape.up ℤ)) ∧
+        (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}) (ComplexShape.up ℤ)) ∧
     (∃ adj : derivedAbelianLowerShriekFunctor B S hS 𝒳 ⊣ derivedAbelianRestriction B S hS 𝒳,
       IsIso adj.unit) ∧
     Nonempty (derivedAbelianLowerShriekFunctor B S hS 𝒳 ⋙ derivedAbelianRestriction B S hS 𝒳 ≅
-      𝟭 (DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) AbCat.{u, u + 1}))) :=
+      𝟭 (DerivedCategory (Sheaf (inclusionTopology B S hS 𝒳) Ab.{u + 1}))) :=
   ⟨abelianLowerShriek_hasPointwiseLeftDerivedFunctor B S hS 𝒳,
     ⟨derivedAbelianLowerShriekFunctorAdjunction B S hS 𝒳,
       isIso_derivedAbelianLowerShriekAdjunction_unit B S hS 𝒳 (abelianLowerShriekAcyclic B S hS 𝒳)⟩,

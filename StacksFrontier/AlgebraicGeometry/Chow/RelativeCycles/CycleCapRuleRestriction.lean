@@ -48,8 +48,8 @@ namespace Stacks.Chow
 def cycleGroupStructureCongr (C : ChowSituation.{u}) {X : Scheme.{u}} {f f' : X ⟶ C.S}
     [LocallyOfFiniteType f] [LocallyOfFiniteType f'] (hf : f = f') (k : ℤ) :
     CycleGroup C f k ≃+ CycleGroup C f' k where
-  toFun z := ⟨z.1, (mem_cyclesOfDimension_congr C hf rfl _).1 z.2⟩
-  invFun z := ⟨z.1, (mem_cyclesOfDimension_congr C hf rfl _).2 z.2⟩
+  toFun z := ⟨z.val, (mem_cyclesOfDimension_congr C hf rfl _).1 z.property⟩
+  invFun z := ⟨z.val, (mem_cyclesOfDimension_congr C hf rfl _).2 z.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -59,7 +59,7 @@ underlying cycle. -/
 @[simp]
 theorem cycleGroupStructureCongr_apply_coe (C : ChowSituation.{u}) {X : Scheme.{u}}
     {f f' : X ⟶ C.S} [LocallyOfFiniteType f] [LocallyOfFiniteType f'] (hf : f = f') (k : ℤ)
-    (z : CycleGroup C f k) : (cycleGroupStructureCongr C hf k z).1 = z.1 :=
+    (z : CycleGroup C f k) : (cycleGroupStructureCongr C hf k z).val = z.val :=
   rfl
 
 /-- Proper pushforward of cycles depends on the structure morphisms and the degree only through
@@ -68,10 +68,10 @@ theorem properPushforward_val_congr_structure (C : ChowSituation.{u}) {A B : Sch
     {sA sA' : A ⟶ C.S} [LocallyOfFiniteType sA] [LocallyOfFiniteType sA'] (hsA : sA = sA')
     {sB sB' : B ⟶ C.S} [LocallyOfFiniteType sB] [LocallyOfFiniteType sB'] (hsB : sB = sB')
     (f : A ⟶ B) [IsProper f] (hf : f ≫ sB = sA) (hf' : f ≫ sB' = sA') (k k' : ℤ)
-    (c : CycleGroup C sA k) (c' : CycleGroup C sA' k') (hc : c.1 = c'.1) :
-    (properPushforward C sA sB f hf k c).1 = (properPushforward C sA' sB' f hf' k' c').1 := by
+    (c : CycleGroup C sA k) (c' : CycleGroup C sA' k') (hc : c.val = c'.val) :
+    (properPushforward C sA sB f hf k c).val = (properPushforward C sA' sB' f hf' k' c').val := by
   subst hsA hsB
-  show AlgebraicCycle.map f _ _ c.1 = AlgebraicCycle.map f _ _ c'.1
+  change AlgebraicCycle.map f _ _ c.val = AlgebraicCycle.map f _ _ c'.val
   rw [hc]
 
 /-- Flat pullback of cycles depends on the structure morphisms only through their values and the
@@ -81,8 +81,8 @@ theorem flatPullback_val_congr_structure (C : ChowSituation.{u}) {A B : Scheme.{
     {sB sB' : B ⟶ C.S} [LocallyOfFiniteType sB] [LocallyOfFiniteType sB'] (hsB : sB = sB')
     (w : A ⟶ B) [LocallyOfFiniteType w] [Flat w] (hw : w ≫ sB = sA) (hw' : w ≫ sB' = sA')
     (d : ℕ) (hd : AlgebraicGeometry.RelativeDimension w d) (k : ℤ) (c : CycleGroup C sB k)
-    (c' : CycleGroup C sB' k) (hc : c.1 = c'.1) :
-    (flatPullback C sA sB w hw d hd k c).1 = (flatPullback C sA' sB' w hw' d hd k c').1 := by
+    (c' : CycleGroup C sB' k) (hc : c.val = c'.val) :
+    (flatPullback C sA sB w hw d hd k c).val = (flatPullback C sA' sB' w hw' d hd k c').val := by
   subst hsA hsB
   rw [Subtype.ext hc]
 
@@ -128,7 +128,7 @@ theorem gysinCycleMapAlong_congr_zeroScheme {Z : Scheme.{u}} (q : Z ⟶ C.S)
       rintro ⟨c₁, h₁⟩ ⟨c₂, h₂⟩ (rfl : c₁ = c₂)
       rfl
     exact key _ _ hcyc
-  show (gysinCycleMapRuleAlong C p q k L s i).extendCycleGroup =
+  change (gysinCycleMapRuleAlong C p q k L s i).extendCycleGroup =
     (gysinCycleMapRuleAlong C p q k L' s' i).extendCycleGroup
   rw [hrule]
 
@@ -224,10 +224,10 @@ theorem restrictCap_eq {T : Scheme.{u}} (h : T ⟶ T₀) [LocallyOfFiniteType h]
 /-- The coefficients of the restricted operation are those of the operation at `h ≫ w`, read
 through the pasting isomorphism. -/
 theorem restrictCap_apply {T : Scheme.{u}} (h : T ⟶ T₀) [LocallyOfFiniteType h] (e : ℤ)
-    (β : CycleGroup C (h ≫ w ≫ sY) e) (β' : CycleGroup C ((h ≫ w) ≫ sY) e) (hβ : β.1 = β'.1)
+    (β : CycleGroup C (h ≫ w ≫ sY) e) (β' : CycleGroup C ((h ≫ w) ≫ sY) e) (hβ : β.val = β'.val)
     (z : ↥(pullback (pullback.snd p w) h)) :
-    (c.restrictCap w h e β).1 z =
-      (c.cap (h ≫ w) e β').1 ((pullbackLeftPullbackSndIso p w h).hom z) := by
+    (c.restrictCap w h e β).val z =
+      (c.cap (h ≫ w) e β').val ((pullbackLeftPullbackSndIso p w h).hom z) := by
   rw [restrictCap_eq, show cycleGroupStructureCongr C (Category.assoc h w sY).symm e β = β' from
     Subtype.ext hβ]
   exact properPushforward_apply_of_isIso_inv C _ _ (pullbackLeftPullbackSndIso p w h).symm _ _ _ z
@@ -236,10 +236,10 @@ theorem restrictCap_apply {T : Scheme.{u}} (h : T ⟶ T₀) [LocallyOfFiniteType
 at `h ≫ g ≫ w`, read through the pasting isomorphism and the reassociation of `h ≫ g ≫ w`. -/
 private theorem restrictCap_comp_apply {T T' : Scheme.{u}} (g : T ⟶ T₀) [LocallyOfFiniteType g]
     (h : T' ⟶ T) [LocallyOfFiniteType h] (e : ℤ) (β : CycleGroup C ((h ≫ g) ≫ w ≫ sY) e)
-    (β' : CycleGroup C ((h ≫ g ≫ w) ≫ sY) e) (hβ : β.1 = β'.1)
+    (β' : CycleGroup C ((h ≫ g ≫ w) ≫ sY) e) (hβ : β.val = β'.val)
     (x : ↥(pullback (pullback.snd p w) (h ≫ g))) :
-    (c.restrictCap w (h ≫ g) e β).1 x =
-      (c.cap (h ≫ g ≫ w) e β').1
+    (c.restrictCap w (h ≫ g) e β).val x =
+      (c.cap (h ≫ g ≫ w) e β').val
         (((pullbackLeftPullbackSndIso p w (h ≫ g)).trans
           (pullback.congrHom rfl (Category.assoc h g w))).hom x) := by
   rw [c.restrictCap_apply w (h ≫ g) e β
@@ -303,14 +303,14 @@ theorem restrictCap_flatPullback {T T' : Scheme.{u}} (g : T ⟶ T₀) [LocallyOf
         (P := @Flat) inferInstance
     (c.restrictCap w (h ≫ g) (e + d)
         (flatPullback C ((h ≫ g) ≫ w ≫ sY) (g ≫ w ≫ sY) h (Category.assoc h g (w ≫ sY)).symm d
-          hd e β)).1 =
+          hd e β)).val =
       (flatPullback C (pullback.fst (pullback.snd p w) (h ≫ g) ≫ pullback.snd p w ≫ w ≫ sY)
         (pullback.fst (pullback.snd p w) g ≫ pullback.snd p w ≫ w ≫ sY)
         (bivariantBaseChangeMap (pullback.snd p w) g h)
         (bivariantBaseChangeMap_comp_structure (w ≫ sY) (pullback.snd p w) g h) d
         (AlgebraicGeometry.RelativeDimension.of_isPullback
           (isPullback_bivariantBaseChangeMap (pullback.snd p w) g h) hd)
-        ((r : ℤ) + e) (c.restrictCap w g e β)).1 := by
+        ((r : ℤ) + e) (c.restrictCap w g e β)).val := by
   have hg' : (h ≫ g) ≫ w = h ≫ g ≫ w := Category.assoc h g w
   set i := (pullbackLeftPullbackSndIso p w (h ≫ g)).trans (pullback.congrHom rfl hg') with hi
   set j := pullbackLeftPullbackSndIso p w g with hj
@@ -338,8 +338,8 @@ theorem restrictCap_flatPullback {T T' : Scheme.{u}} (g : T ⟶ T₀) [LocallyOf
       (isPullback_bivariantBaseChangeMap (pullback.snd p w) g h) hd) ((r : ℤ) + e)
     (c.cap (g ≫ w) e β₀)
   have hflat := c.cap_flatPullback (g ≫ w) h d hd e β₀
-  show _ = (flatPullback C _ _ (bivariantBaseChangeMap (pullback.snd p w) g h) _ d _ ((r : ℤ) + e)
-    (c.restrictCap w g e β)).1
+  change _ = (flatPullback C _ _ (bivariantBaseChangeMap (pullback.snd p w) g h) _ d _ ((r : ℤ) + e)
+    (c.restrictCap w g e β)).val
   rw [c.restrictCap_eq w g e β, key]
   refine Function.locallyFinsuppWithin.ext fun x ↦ ?_
   rw [c.restrictCap_comp_apply w g h (e + d) _ _
@@ -371,10 +371,10 @@ theorem CycleCapRule.restrict_cap (c : CycleCapRule C sY p r) {T₀ : Scheme.{u}
 theorem CycleCapRule.restrict_cap_apply (c : CycleCapRule C sY p r)
     {T₀ : Scheme.{u}} (w : T₀ ⟶ Y) [LocallyOfFiniteType w] {T : Scheme.{u}} (h : T ⟶ T₀)
     [LocallyOfFiniteType h] (e : ℤ) (β : CycleGroup C (h ≫ w ≫ sY) e)
-    (β' : CycleGroup C ((h ≫ w) ≫ sY) e) (hβ : β.1 = β'.1)
+    (β' : CycleGroup C ((h ≫ w) ≫ sY) e) (hβ : β.val = β'.val)
     (z : ↥(pullback (pullback.snd p w) h)) :
-    ((c.restrict w).cap h e β).1 z =
-      (c.cap (h ≫ w) e β').1 ((pullbackLeftPullbackSndIso p w h).hom z) :=
+    ((c.restrict w).cap h e β).val z =
+      (c.cap (h ≫ w) e β').val ((pullbackLeftPullbackSndIso p w h).hom z) :=
   c.restrictCap_apply w h e β β' hβ z
 
 /-- **From `i_* ∘ i^*` to the Gysin compatibility.** A rule compatible with proper pushforward

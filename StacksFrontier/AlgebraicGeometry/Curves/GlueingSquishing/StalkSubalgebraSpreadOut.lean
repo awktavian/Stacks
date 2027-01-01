@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.Noetherian
+public import Mathlib.Algebra.Module.LocalizedModule.Away
 public import StacksFrontier.AlgebraicGeometry.Curves.GlueingSquishing.LowerProperSubalgebra
 public import StacksFrontier.AlgebraicGeometry.Curves.GlueingSquishing.MinimalStep
 public import StacksFrontier.AlgebraicGeometry.SubalgebraGlueCover.Quasicoherent
@@ -232,22 +233,22 @@ sections. -/
 theorem val_restrictₗ_subalg {A : AlgebraSheaf X} (C : Subalg A) {U V : X.Opens} (h : V ≤ U)
     (z : Γ(underlyingModule (Subalg.toAlgebraSheaf C), U)) :
     letI := moduleOfLE (underlyingModule (Subalg.toAlgebraSheaf C)) h
-    (restrictₗ (underlyingModule (Subalg.toAlgebraSheaf C)) h z).1 =
-      (A.right.obj.map (homOfLE h).op).hom z.1 := rfl
+    (restrictₗ (underlyingModule (Subalg.toAlgebraSheaf C)) h z).val =
+      (A.right.obj.map (homOfLE h).op).hom z.val := rfl
 
 /-- The scalar action on the sections of the underlying module of a concrete subalgebra, on
 underlying sections. -/
 theorem val_smul_subalg {A : AlgebraSheaf X} (C : Subalg A) {U : X.Opens} (r : Γ(X, U))
     (z : Γ(underlyingModule (Subalg.toAlgebraSheaf C), U)) :
-    ((r • z : Γ(underlyingModule (Subalg.toAlgebraSheaf C), U))).1 =
-      (A.hom.hom.app (op U)).hom r * z.1 := rfl
+    ((r • z : Γ(underlyingModule (Subalg.toAlgebraSheaf C), U))).val =
+      (A.hom.hom.app (op U)).hom r * z.val := rfl
 
 /-- `val_smul_subalg` for the scalars restricted from a larger open. -/
 theorem val_smul_subalg_ofLE {A : AlgebraSheaf X} (C : Subalg A) {U V : X.Opens} (h : V ≤ U)
     (r : Γ(X, U)) (z : Γ(underlyingModule (Subalg.toAlgebraSheaf C), V)) :
     letI := moduleOfLE (underlyingModule (Subalg.toAlgebraSheaf C)) h
-    ((r • z : Γ(underlyingModule (Subalg.toAlgebraSheaf C), V))).1 =
-      (A.hom.hom.app (op V)).hom (X.presheaf.map (homOfLE h).op r) * z.1 := rfl
+    ((r • z : Γ(underlyingModule (Subalg.toAlgebraSheaf C), V))).val =
+      (A.hom.hom.app (op V)).hom (X.presheaf.map (homOfLE h).op r) * z.val := rfl
 
 /-! ### The subalgebra cut out by a subalgebra of one stalk -/
 
@@ -347,16 +348,16 @@ theorem isLocalizedModule_germPreimage (A : AlgebraSheaf X) [A.IsQuasicoherent] 
     · obtain ⟨v, hv⟩ := hunit.exists_left_inv
       refine ⟨v • z, ?_⟩
       rw [Module.algebraMap_end_apply]
-      show (X.presheaf.map (homOfLE hle).op a) • v • z = z
+      change (X.presheaf.map (homOfLE hle).op a) • v • z = z
       rw [smul_smul, mul_comm, hv, one_smul]
   · intro z
-    obtain ⟨n, s, hs⟩ := IsLocalizedModule.Away.surj (restrictₗ F hle) a (mofval A z.1)
+    obtain ⟨n, s, hs⟩ := IsLocalizedModule.Away.surj (restrictₗ F hle) a (mofval A z.val)
     -- the numerator over `U`, multiplied by `a`
     have hsval : (A.right.obj.map (homOfLE hle).op).hom (mval A s) =
         (A.hom.hom.app (op (X.basicOpen a))).hom
-            (X.presheaf.map (homOfLE hle).op (a ^ n)) * z.1 := by
+            (X.presheaf.map (homOfLE hle).op (a ^ n)) * z.val := by
       have h1 := congrArg (mval A) hs.symm
-      rw [mval_restrictₗ A hle s, mval_smul_ofLE A hle (a ^ n) (mofval A z.1),
+      rw [mval_restrictₗ A hle s, mval_smul_ofLE A hle (a ^ n) (mofval A z.val),
         mval_mofval] at h1
       exact h1
     refine ⟨n + 1, ⟨(A.hom.hom.app (op U)).hom a * mval A s, ?_⟩, ?_⟩
@@ -367,19 +368,19 @@ theorem isLocalizedModule_germPreimage (A : AlgebraSheaf X) [A.IsQuasicoherent] 
       · -- over a basic open containing `x` the germ of `s` is already in `E`
         have hgs : (germ A U x hxU).hom (mval A s) =
             algebraMap (X.presheaf.stalk x) (stalk A x)
-              (X.presheaf.germ U x hxU (a ^ n)) * (germ A (X.basicOpen a) x hxa).hom z.1 := by
+              (X.presheaf.germ U x hxU (a ^ n)) * (germ A (X.basicOpen a) x hxa).hom z.val := by
           rw [← germ_res A hle hxa (mval A s), hsval, map_mul,
             germ_app A hxa (X.presheaf.map (homOfLE hle).op (a ^ n)),
             TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE hle) x hxa (a ^ n)]
         rw [hgs]
         exact mul_mem (E.algebraMap_mem _)
-          (mul_mem (E.algebraMap_mem _) (germ_mem_of_mem_germPreimage hxa z.2))
+          (mul_mem (E.algebraMap_mem _) (germ_mem_of_mem_germPreimage hxa z.property))
       · -- over a basic open missing `x` the germ of `a` lies in the maximal ideal
         exact hmE _ ((IsLocalRing.mem_maximalIdeal _).mpr
           fun hu => hxa ((Scheme.mem_basicOpen X a x hxU).mpr hu)) _
     · refine Subtype.ext ?_
-      show (A.hom.hom.app (op (X.basicOpen a))).hom
-            (X.presheaf.map (homOfLE hle).op (a ^ (n + 1))) * z.1 =
+      change (A.hom.hom.app (op (X.basicOpen a))).hom
+            (X.presheaf.map (homOfLE hle).op (a ^ (n + 1))) * z.val =
           (A.right.obj.map (homOfLE hle).op).hom
             ((A.hom.hom.app (op U)).hom a * mval A s)
       have hmul : ∀ p q : Γ(X, X.basicOpen a),
@@ -388,17 +389,17 @@ theorem isLocalizedModule_germPreimage (A : AlgebraSheaf X) [A.IsQuasicoherent] 
               (A.hom.hom.app (op (X.basicOpen a))).hom q := fun p q => map_mul _ p q
       rw [map_mul, res_app hle a, hsval, pow_succ', map_mul, hmul, mul_assoc]
   · intro z hz
-    have h1 : (A.right.obj.map (homOfLE hle).op).hom z.1 = 0 := by
+    have h1 : (A.right.obj.map (homOfLE hle).op).hom z.val = 0 := by
       have h0 := congrArg Subtype.val hz
       rw [val_restrictₗ_subalg C hle z] at h0
       exact h0
-    have hz' : restrictₗ F hle (mofval A z.1) = restrictₗ F hle (0 : Γ(F, U)) :=
+    have hz' : restrictₗ F hle (mofval A z.val) = restrictₗ F hle (0 : Γ(F, U)) :=
       mval_inj A (by
         rw [mval_restrictₗ A hle, mval_restrictₗ A hle, mval_mofval, mval_zero, map_zero, h1])
     obtain ⟨n, hn⟩ := IsLocalizedModule.Away.exists_of_eq (f := restrictₗ F hle) a hz'
     refine ⟨n, Subtype.ext ?_⟩
     have h2 := congrArg (mval A) hn
-    rw [mval_smul A (a ^ n) (mofval A z.1), mval_smul A (a ^ n) (0 : Γ(F, U)), mval_mofval,
+    rw [mval_smul A (a ^ n) (mofval A z.val), mval_smul A (a ^ n) (0 : Γ(F, U)), mval_mofval,
       mval_zero, mul_zero] at h2
     rw [val_smul_subalg C (a ^ n) z]
     exact h2
@@ -433,7 +434,7 @@ theorem isFinite_subalg [IsLocallyNoetherian X] {A : AlgebraSheaf X} (C : Subalg
   have : Module.Finite Γ(X, U) (sections A U) := hA U hU
   have : IsNoetherian Γ(X, U) (sections A U) := isNoetherian_of_isNoetherianRing_of_finite _ _
   let := algebraSections (Subalg.toAlgebraSheaf C) U
-  show Module.Finite Γ(X, U) (sections (Subalg.toAlgebraSheaf C) U)
+  change Module.Finite Γ(X, U) (sections (Subalg.toAlgebraSheaf C) U)
   exact Module.Finite.of_injective
     ({ toFun := Subtype.val, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl } :
       sections (Subalg.toAlgebraSheaf C) U →ₗ[Γ(X, U)] sections A U) Subtype.val_injective
@@ -472,7 +473,7 @@ theorem exists_germ_eq_mul_unit {X' X : Scheme.{u}} (f : X' ⟶ X) [IsFinite f] 
     IsAffineOpen.isLocalization_pushforwardStalk f hU hx
   obtain ⟨⟨b, sden⟩, hbs⟩ := IsLocalization.surj (Algebra.algebraMapSubmonoid Γ(X', f ⁻¹ᵁ U)
     (hU.primeIdealOf ⟨x, hx⟩).asIdeal.primeCompl) b'
-  obtain ⟨r, hr, hrs⟩ := sden.2
+  obtain ⟨r, hr, hrs⟩ := sden.property
   have hunit : IsUnit (X.presheaf.germ U x hx r) :=
     IsLocalRing.notMem_maximalIdeal.mp fun hcon =>
       hr (IsAffineOpen.comap_maximalIdeal_germ hU (⟨x, hx⟩ : U) ▸ Ideal.mem_comap.mpr hcon)

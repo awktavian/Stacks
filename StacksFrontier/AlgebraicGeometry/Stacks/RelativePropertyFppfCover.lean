@@ -65,7 +65,7 @@ theorem AlgebraicStacks.localEssSurj_of_isSurjective_isFlat_isLocallyOfFinitePre
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : 𝒵.val.val.obj,
-            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.1,
+            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.val,
               𝒴.val.val.p.IsHomLift k φ := by
   have hflatBC : (spaceProperty B S hS
       (fun _ _ h => Space.IsFlat B S hS h)).IsStableUnderBaseChange :=

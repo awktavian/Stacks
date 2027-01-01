@@ -71,7 +71,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The comorphism read through the thickening, projected to a chart of the thickening.**
 
@@ -88,25 +88,25 @@ right hand side is the reading of
 `AlgebraicGeometry.Space.directImageChartProjection_structureSharpThroughThickening_chartPullback`,
 whose index does depend on `c`. -/
 theorem directImageChartProjection_structureSharpThroughThickening_comp (c : X ⟶ W)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (k : StructuredArrow
       (op (chartBaseChange B S hS (subspaceInclusion B S hS X Z) j.right.unop))
       (comparisonFunctor B S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)).op)
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
     (directImageChartProjection B S hS (subspaceInclusion B S hS X Z ≫ c) V
           (StructuredArrow.mk
             ((chartBaseChangeComp B S hS (subspaceInclusion B S hS X Z) c V j).op ≫
               k.hom))).app
         ((sheafCompose (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (CategoryTheory.forget RingCat.{u})).obj
           (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
         ((structureSharpThroughThickening B S hS Z c).hom.app (op V) b) =
       (directImageChartProjection B S hS (subspaceInclusion B S hS X Z) j.right.unop k).app
         ((sheafCompose (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (CategoryTheory.forget RingCat.{u})).obj
           (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
         ((thickeningRingUnit B S hS Z).hom.app j.right
@@ -118,7 +118,7 @@ theorem directImageChartProjection_structureSharpThroughThickening_comp (c : X �
     (congrArg ((directImageChartProjection B S hS (subspaceInclusion B S hS X Z)
         j.right.unop k).app
       ((sheafCompose (SmallEtale.topology B S hS
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
         (CategoryTheory.forget RingCat.{u})).obj
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))))
       (directImageChartProjection_structureSharpThroughThickening_chartPullback

@@ -211,13 +211,13 @@ theorem exists_unit_app_eval_sectionPow'_eq_zero [CompactSpace X] [QuasiCompact 
   refine eval_eq_zero_of_iSup_eq_top (PresheafOfModules.sectionsMap
     ((Scheme.Modules.pullbackPushforwardAdjunction i).unit.app
       Lpow[n * max 1 (σ.sup N)]).val (sectionPow' L s (max 1 (σ.sup N))))
-    (fun j : (σ : Set X) => V j.1) ?_ ?_ W
+    (fun j : (σ : Set X) => V j.val) ?_ ?_ W
   · refine le_antisymm le_top (fun y _ => Opens.mem_iSup.2 ?_)
     obtain ⟨x, hxσ, hyx⟩ : ∃ x ∈ σ, y ∈ V x := by
       have h := hσ (Set.mem_univ y)
       simpa using h
     exact ⟨⟨x, hxσ⟩, hyx⟩
-  · exact fun j => hNspec j.1 _ (le_trans (Finset.le_sup j.2) (le_max_right _ _))
+  · exact fun j => hNspec j.val _ (le_trans (Finset.le_sup j.property) (le_max_right _ _))
 
 end AlgebraicGeometry.Scheme.Modules
 

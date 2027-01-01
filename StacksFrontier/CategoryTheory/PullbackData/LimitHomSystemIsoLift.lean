@@ -98,15 +98,15 @@ theorem IsColim.exists_iso (hP : P.IsCoherent) [IsDirected J (· ≤ ·)] {X Y :
 /-- **The stages of a system beyond a given one**, as a system over the same base. -/
 def restrictIndex (S : LimitSystem (A := A) b J) (j₀ : J) :
     LimitSystem (A := A) b {j // j₀ ≤ j} where
-  stage j := S.stage j.1
-  toBase j := S.toBase j.1
+  stage j := S.stage j.val
+  toBase j := S.toBase j.val
   transition h := S.transition h
   transition_toBase h := S.transition_toBase h
   transition_comp h h' := S.transition_comp h h'
   limit := S.limit
   limitToBase := S.limitToBase
-  proj j := S.proj j.1
-  proj_toBase j := S.proj_toBase j.1
+  proj j := S.proj j.val
+  proj_toBase j := S.proj_toBase j.val
   proj_transition h := S.proj_transition h
 
 /-- **The colimit statement on the stages beyond a given one gives it on all stages**, the index
@@ -116,7 +116,7 @@ theorem isColim_of_restrictIndex (hP : P.IsCoherent) [IsDirected J (· ≤ ·)] 
   ι_trans i j hij φ := projHom_trans hP X Y hij φ
   exists_stage ψ := by
     obtain ⟨i, φ, hφ⟩ := h.exists_stage ψ
-    exact ⟨i.1, φ, hφ⟩
+    exact ⟨i.val, φ, hφ⟩
   exists_trans_eq i φ φ' hφ := by
     obtain ⟨m, hm₀, hmi⟩ := directed_of (· ≤ ·) j₀ i
     have hm : S.projHom P X Y m (S.trans P X Y i m hmi φ) =
@@ -124,10 +124,10 @@ theorem isColim_of_restrictIndex (hP : P.IsCoherent) [IsDirected J (· ≤ ·)] 
       rw [projHom_trans hP, projHom_trans hP]
       exact hφ
     obtain ⟨n, hn, hnm⟩ := h.exists_trans_eq ⟨m, hm₀⟩ _ _ hm
-    refine ⟨n.1, hmi.trans hn, ?_⟩
+    refine ⟨n.val, hmi.trans hn, ?_⟩
     have e := hnm
-    change S.trans P X Y m n.1 hn (S.trans P X Y i m hmi φ) =
-      S.trans P X Y m n.1 hn (S.trans P X Y i m hmi φ') at e
+    change S.trans P X Y m n.val hn (S.trans P X Y i m hmi φ) =
+      S.trans P X Y m n.val hn (S.trans P X Y i m hmi φ') at e
     rwa [trans_trans hP, trans_trans hP] at e
 
 end LimitSystem

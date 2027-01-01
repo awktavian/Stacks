@@ -55,17 +55,17 @@ noncomputable def arrowOfElem (G : GroupoidInFunctors.{u, v, w} C) (T : C)
 theorem evaluationArrowEquiv_arrowOfElem (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     (x y : G.Evaluation T) (a : G.arrows.obj T)
     (hx : G.source.app T a = x) (hy : G.target.app T a = y) :
-    (G.evaluationArrowEquiv T x y (G.arrowOfElem T x y a hx hy)).1 = a :=
+    (G.evaluationArrowEquiv T x y (G.arrowOfElem T x y a hx hy)).val = a :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- An arrow of an evaluated groupoid is the arrow represented by the element of the arrow
 functor it determines. -/
 theorem arrowOfElem_evaluationArrowEquiv (G : GroupoidInFunctors.{u, v, w} C) (T : C)
     (x y : G.Evaluation T) (b : x ⟶ y)
-    (hx : G.source.app T (G.evaluationArrowEquiv T x y b).1 = x)
-    (hy : G.target.app T (G.evaluationArrowEquiv T x y b).1 = y) :
-    G.arrowOfElem T x y (G.evaluationArrowEquiv T x y b).1 hx hy = b := by
-  have h : (⟨(G.evaluationArrowEquiv T x y b).1, hx, hy⟩ :
+    (hx : G.source.app T (G.evaluationArrowEquiv T x y b).val = x)
+    (hy : G.target.app T (G.evaluationArrowEquiv T x y b).val = y) :
+    G.arrowOfElem T x y (G.evaluationArrowEquiv T x y b).val hx hy = b := by
+  have h : (⟨(G.evaluationArrowEquiv T x y b).val, hx, hy⟩ :
       { a : G.arrows.obj T // G.source.app T a = x ∧ G.target.app T a = y }) =
       G.evaluationArrowEquiv T x y b := Subtype.ext rfl
   rw [arrowOfElem, h, Equiv.symm_apply_apply]
@@ -96,7 +96,7 @@ theorem hom_eq_of_evaluation_eq {G H : GroupoidInFunctors.{u, v, w} C} {F F' : G
   · ext T a
     have key : ∀ F'' : G ⟶ H, F''.mapArrows.app T a =
         (H.evaluationArrowEquiv T _ _
-          ((F''.evaluation T).map (G.arrowOfElem T _ _ a rfl rfl))).1 := by
+          ((F''.evaluation T).map (G.arrowOfElem T _ _ a rfl rfl))).val := by
       intro F''
       rw [Hom.evaluation_map_arrow, evaluationArrowEquiv_arrowOfElem]
     change F.mapArrows.app T a = F'.mapArrows.app T a
@@ -115,8 +115,8 @@ element of the arrow functor. -/
 private theorem evaluationArrowEquiv_map_congr {K L : GroupoidInFunctors.{u, v, w} C}
     {T S : C} {F F' : K.Evaluation T ⥤ L.Evaluation S} (h : F = F')
     {x y : K.Evaluation T} (b : x ⟶ y) :
-    (L.evaluationArrowEquiv S (F.obj x) (F.obj y) (F.map b)).1 =
-      (L.evaluationArrowEquiv S (F'.obj x) (F'.obj y) (F'.map b)).1 := by
+    (L.evaluationArrowEquiv S (F.obj x) (F.obj y) (F.map b)).val =
+      (L.evaluationArrowEquiv S (F'.obj x) (F'.obj y) (F'.map b)).val := by
   cases h
   rfl
 
@@ -133,7 +133,7 @@ noncomputable def natTransFunctor (T : C) : G.Evaluation T ⥤ H.Evaluation T :=
 /-- The element of the arrow functor of `H` representing the image under `α` of the arrow of
 an evaluated groupoid of `G` represented by an element of its arrow functor. -/
 noncomputable def natTransArrows (T : C) (a : G.arrows.obj T) : H.arrows.obj T :=
-  (H.evaluationArrowEquiv T _ _ ((natTransFunctor α T).map (G.arrowOfElem T _ _ a rfl rfl))).1
+  (H.evaluationArrowEquiv T _ _ ((natTransFunctor α T).map (G.arrowOfElem T _ _ a rfl rfl))).val
 
 /-- `natTransArrows α T a` is the element representing the image under `α` of the arrow
 represented by `a`, for any choice of its endpoints. -/
@@ -141,7 +141,7 @@ theorem natTransArrows_eq (T : C) (x y : G.Evaluation T) (a : G.arrows.obj T)
     (hx : G.source.app T a = x) (hy : G.target.app T a = y) :
     natTransArrows α T a =
       (H.evaluationArrowEquiv T ((natTransFunctor α T).obj x) ((natTransFunctor α T).obj y)
-        ((natTransFunctor α T).map (G.arrowOfElem T x y a hx hy))).1 := by
+        ((natTransFunctor α T).map (G.arrowOfElem T x y a hx hy))).val := by
   cases hx
   cases hy
   rfl
@@ -149,20 +149,20 @@ theorem natTransArrows_eq (T : C) (x y : G.Evaluation T) (a : G.arrows.obj T)
 /-- On the element representing an arrow `b`, `natTransArrows α T` gives the element
 representing the image of `b` under `α`. -/
 theorem natTransArrows_evaluationArrowEquiv (T : C) (x y : G.Evaluation T) (b : x ⟶ y) :
-    natTransArrows α T (G.evaluationArrowEquiv T x y b).1 =
+    natTransArrows α T (G.evaluationArrowEquiv T x y b).val =
       (H.evaluationArrowEquiv T ((natTransFunctor α T).obj x) ((natTransFunctor α T).obj y)
-        ((natTransFunctor α T).map b)).1 := by
-  rw [natTransArrows_eq α T x y _ (G.evaluationArrowEquiv T x y b).2.1
-    (G.evaluationArrowEquiv T x y b).2.2, arrowOfElem_evaluationArrowEquiv]
+        ((natTransFunctor α T).map b)).val := by
+  rw [natTransArrows_eq α T x y _ (G.evaluationArrowEquiv T x y b).property.1
+    (G.evaluationArrowEquiv T x y b).property.2, arrowOfElem_evaluationArrowEquiv]
 
 /-- Transport along the base category commutes with the morphism of evaluated groupoids. -/
 theorem natTransArrows_naturality_aux {T S : C} (f : T ⟶ S) (x y : G.Evaluation T)
     (b : x ⟶ y) :
     (H.evaluationArrowEquiv S ((natTransFunctor α S).obj ((evaluationMap G f).obj x))
         ((natTransFunctor α S).obj ((evaluationMap G f).obj y))
-        ((natTransFunctor α S).map ((evaluationMap G f).map b))).1 =
+        ((natTransFunctor α S).map ((evaluationMap G f).map b))).val =
       H.arrows.map f (H.evaluationArrowEquiv T ((natTransFunctor α T).obj x)
-        ((natTransFunctor α T).obj y) ((natTransFunctor α T).map b)).1 := by
+        ((natTransFunctor α T).obj y) ((natTransFunctor α T).map b)).val := by
   have hfun : evaluationMap G f ⋙ natTransFunctor α S =
       natTransFunctor α T ⋙ evaluationMap H f := α.naturality f
   exact (evaluationArrowEquiv_map_congr hfun b).trans
@@ -191,15 +191,15 @@ noncomputable def natTransArrowsHom : G.arrows ⟶ H.arrows where
     intro T S f
     ext a
     have hδ : (G.evaluationArrowEquiv S _ _
-        ((evaluationMap G f).map (G.arrowOfElem T _ _ a rfl rfl))).1 = G.arrows.map f a :=
+        ((evaluationMap G f).map (G.arrowOfElem T _ _ a rfl rfl))).val = G.arrows.map f a :=
       (evaluationMap_map_arrow G f (G.arrowOfElem T _ _ a rfl rfl)).trans
         (congrArg (G.arrows.map f) (G.evaluationArrowEquiv_arrowOfElem T _ _ a rfl rfl))
     change natTransArrows α S (G.arrows.map f a) = H.arrows.map f (natTransArrows α T a)
     calc natTransArrows α S (G.arrows.map f a)
         = natTransArrows α S (G.evaluationArrowEquiv S _ _
-            ((evaluationMap G f).map (G.arrowOfElem T _ _ a rfl rfl))).1 := by rw [hδ]
+            ((evaluationMap G f).map (G.arrowOfElem T _ _ a rfl rfl))).val := by rw [hδ]
       _ = (H.evaluationArrowEquiv S _ _ ((natTransFunctor α S).map
-            ((evaluationMap G f).map (G.arrowOfElem T _ _ a rfl rfl)))).1 :=
+            ((evaluationMap G f).map (G.arrowOfElem T _ _ a rfl rfl)))).val :=
           natTransArrows_evaluationArrowEquiv α S _ _ _
       _ = H.arrows.map f (natTransArrows α T a) :=
           natTransArrows_naturality_aux α f _ _ (G.arrowOfElem T _ _ a rfl rfl)
@@ -246,8 +246,8 @@ functors to groupoids. -/
 noncomputable def homOfNatTrans : G ⟶ H where
   mapObjects := natTransObjects α
   mapArrows := natTransArrowsHom α
-  map_source T _a := (H.evaluationArrowEquiv T _ _ _).2.1
-  map_target T _a := (H.evaluationArrowEquiv T _ _ _).2.2
+  map_source T _a := (H.evaluationArrowEquiv T _ _ _).property.1
+  map_target T _a := (H.evaluationArrowEquiv T _ _ _).property.2
   map_id T x := natTransArrows_identity α T x
   map_comp T a b h := natTransArrows_compose α T a b h _
 
@@ -258,7 +258,7 @@ theorem evaluationNatTrans_homOfNatTrans : evaluationNatTrans (homOfNatTrans α)
   refine CategoryTheory.Functor.ext (fun x => rfl) fun x y b =>
     hom_eq_transport H T rfl rfl _ _ ?_
   rw [Hom.evaluation_map_arrow]
-  change natTransArrows α T (G.evaluationArrowEquiv T x y b).1 = _
+  change natTransArrows α T (G.evaluationArrowEquiv T x y b).val = _
   exact natTransArrows_evaluationArrowEquiv α T x y b
 
 end
@@ -312,23 +312,23 @@ def grpdTarget : grpdArrows 𝒢 ⟶ grpdObjects 𝒢 where
 /-- The composability condition on a pair of arrows of a functor to groupoids. -/
 theorem grpdComposable {T : C}
     (p : (composableArrows (grpdObjects 𝒢) (grpdArrows 𝒢) (grpdSource 𝒢)
-      (grpdTarget 𝒢)).obj T) : p.1.2.2.1 = p.1.1.1 := p.2.symm
+      (grpdTarget 𝒢)).obj T) : p.val.2.2.1 = p.val.1.1 := p.property.symm
 
 /-- Composition of composable arrows of a functor to groupoids. -/
 noncomputable def grpdComp :
     composableArrows (grpdObjects 𝒢) (grpdArrows 𝒢) (grpdSource 𝒢) (grpdTarget 𝒢) ⟶
       grpdArrows 𝒢 where
-  app T := ↾ fun p => ⟨p.1.2.1, p.1.1.2.1,
-    p.1.2.2.2 ≫ eqToHom (grpdComposable 𝒢 p) ≫ p.1.1.2.2⟩
+  app T := ↾ fun p => ⟨p.val.2.1, p.val.1.2.1,
+    p.val.2.2.2 ≫ eqToHom (grpdComposable 𝒢 p) ≫ p.val.1.2.2⟩
   naturality {T S} f := by
     refine ConcreteCategory.hom_ext _ _ fun p => ?_
-    have h : (𝒢.map f).map (p.1.2.2.2 ≫ eqToHom (grpdComposable 𝒢 p) ≫ p.1.1.2.2) =
-        (𝒢.map f).map p.1.2.2.2 ≫
+    have h : (𝒢.map f).map (p.val.2.2.2 ≫ eqToHom (grpdComposable 𝒢 p) ≫ p.val.1.2.2) =
+        (𝒢.map f).map p.val.2.2.2 ≫
           eqToHom (congrArg (𝒢.map f).obj (grpdComposable 𝒢 p)) ≫
-          (𝒢.map f).map p.1.1.2.2 := by
+          (𝒢.map f).map p.val.1.2.2 := by
       rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, eqToHom_map]
-    exact congrArg (fun b : (𝒢.map f).obj p.1.2.1 ⟶ (𝒢.map f).obj p.1.1.2.1 =>
-      (⟨(𝒢.map f).obj p.1.2.1, (𝒢.map f).obj p.1.1.2.1, b⟩ :
+    exact congrArg (fun b : (𝒢.map f).obj p.val.2.1 ⟶ (𝒢.map f).obj p.val.1.2.1 =>
+      (⟨(𝒢.map f).obj p.val.2.1, (𝒢.map f).obj p.val.1.2.1, b⟩ :
         Σ x : ↥(𝒢.obj S), Σ y : ↥(𝒢.obj S), (x ⟶ y))) h.symm
 
 /-- Arrows of a value of a functor to groupoids are the triples of two objects and an arrow
@@ -337,7 +337,7 @@ def grpdArrowEquiv (T : C) (x y : ↥(𝒢.obj T)) :
     (x ⟶ y) ≃ { a : (grpdArrows 𝒢).obj T //
       (grpdSource 𝒢).app T a = x ∧ (grpdTarget 𝒢).app T a = y } where
   toFun b := ⟨⟨x, y, b⟩, rfl, rfl⟩
-  invFun a := eqToHom a.2.1.symm ≫ a.1.2.2 ≫ eqToHom a.2.2
+  invFun a := eqToHom a.property.1.symm ≫ a.val.2.2 ≫ eqToHom a.property.2
   left_inv b := (Category.id_comp (b ≫ 𝟙 y)).trans (Category.comp_id b)
   right_inv a := by
     obtain ⟨⟨x', y', b'⟩, hx, hy⟩ := a
@@ -349,9 +349,9 @@ def grpdArrowEquiv (T : C) (x y : ↥(𝒢.obj T)) :
 
 /-- Composition of arrows of a functor to groupoids, read on the arrow functor. -/
 theorem grpdComp_app (T : C) (x y z : ↥(𝒢.obj T)) (g : x ⟶ y) (f : y ⟶ z) :
-    (grpdComp 𝒢).app T ⟨((grpdArrowEquiv 𝒢 T y z f).1, (grpdArrowEquiv 𝒢 T x y g).1),
-        (grpdArrowEquiv 𝒢 T y z f).2.1.trans (grpdArrowEquiv 𝒢 T x y g).2.2.symm⟩ =
-      (grpdArrowEquiv 𝒢 T x z (g ≫ f)).1 :=
+    (grpdComp 𝒢).app T ⟨((grpdArrowEquiv 𝒢 T y z f).val, (grpdArrowEquiv 𝒢 T x y g).val),
+        (grpdArrowEquiv 𝒢 T y z f).property.1.trans (grpdArrowEquiv 𝒢 T x y g).property.2.symm⟩ =
+      (grpdArrowEquiv 𝒢 T x z (g ≫ f)).val :=
   congrArg (fun c : x ⟶ z =>
     (⟨x, z, c⟩ : Σ a : ↥(𝒢.obj T), Σ b : ↥(𝒢.obj T), (a ⟶ b)))
     (congrArg (fun c : y ⟶ z => g ≫ c) (Category.id_comp f))
@@ -409,15 +409,15 @@ noncomputable def grpdEvalInv (T : C) (x y : ↥(𝒢.obj T)) (b : x ⟶ y) : Gr
 /-- An arrow of an evaluated groupoid of `ofGrpdFunctor 𝒢` and its reading `grpdEvalHom` as
 an arrow of `𝒢` represent the same element of the arrow functor. -/
 theorem grpdArrowEquiv_grpdEvalHom (T : C) (x y : ↥(𝒢.obj T)) (b : GrpdEvalHom 𝒢 T x y) :
-    (grpdArrowEquiv 𝒢 T x y (grpdEvalHom 𝒢 T x y b)).1 =
-      ((ofGrpdFunctor 𝒢).evaluationArrowEquiv T x y b).1 :=
+    (grpdArrowEquiv 𝒢 T x y (grpdEvalHom 𝒢 T x y b)).val =
+      ((ofGrpdFunctor 𝒢).evaluationArrowEquiv T x y b).val :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- An arrow of `𝒢` and its reading `grpdEvalInv` as an arrow of an evaluated groupoid of
 `ofGrpdFunctor 𝒢` represent the same element of the arrow functor. -/
 theorem evaluationArrowEquiv_grpdEvalInv (T : C) (x y : ↥(𝒢.obj T)) (b : x ⟶ y) :
-    ((ofGrpdFunctor 𝒢).evaluationArrowEquiv T x y (grpdEvalInv 𝒢 T x y b)).1 =
-      (grpdArrowEquiv 𝒢 T x y b).1 :=
+    ((ofGrpdFunctor 𝒢).evaluationArrowEquiv T x y (grpdEvalInv 𝒢 T x y b)).val =
+      (grpdArrowEquiv 𝒢 T x y b).val :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
 /-- `grpdEvalInv` is a left inverse of `grpdEvalHom`. -/

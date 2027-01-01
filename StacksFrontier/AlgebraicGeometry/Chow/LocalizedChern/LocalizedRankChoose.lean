@@ -152,7 +152,7 @@ theorem localizedModificationClass_eq_supportedOfLocallyConstant (n : LocallyCon
       (modificationProjection f b ≫ f) (n.comap (modificationProjection f b).base.hom) 0)
       (t₀ ≫ modificationInclusionAtInfinity f b) :=
     vanishesOver_ofLocallyConstant C _ _ fun v ↦ by
-      have hv : n (π (t₀ v)) = 0 := v.2
+      have hv : n (π (t₀ v)) = 0 := v.property
       exact hv
   rw [localizedModificationClass_eq _ z t t₀ hT hT₀ hq hq₀]
   set i₁ := (TotalChowClass.levelSets n (ULift.up 0)).ι
@@ -160,7 +160,7 @@ theorem localizedModificationClass_eq_supportedOfLocallyConstant (n : LocallyCon
   have hcover : Set.range i₁ ∪ Set.range z = Set.univ := range_levelSets_zero_union_eq_univ hn
   have hva : BivariantClass.VanishesOver
       (TotalChowClass.res z rfl (TotalChowClass.ofLocallyConstant C f n) 0) (pullback.snd i₁ z) :=
-    vanishesOver_res_ofLocallyConstant_of_eq C f i₁ rfl fun y ↦ y.2
+    vanishesOver_res_ofLocallyConstant_of_eq C f i₁ rfl fun y ↦ y.property
   set D := gysinAtInfinityData C f b hA
   have hs₀ : ∀ x, (modificationProjection f b) (modificationSectionAtZero f b D.isIsoFibreAtZero x)
       = x := fun x ↦ by
@@ -192,9 +192,9 @@ theorem localizedModificationClass_eq_supportedOfLocallyConstant (n : LocallyCon
       rintro w ⟨v, rfl⟩
       left
       rw [Scheme.Opens.range_ι]
-      show n (π (pullback.fst π i₁ v)) = 0
+      change n (π (pullback.fst π i₁ v)) = 0
       rw [← Scheme.Hom.comp_apply, pullback.condition, Scheme.Hom.comp_apply]
-      exact (pullback.snd π i₁ v).2
+      exact (pullback.snd π i₁ v).property
   exact hext.eq_closedCoverExtension hcover hva
 
 /-- **The localized class of a locally constant function agreeing with `n ∘ π` over `𝐀¹_X`.** Let
@@ -226,12 +226,12 @@ theorem localizedModificationClass_ofLocallyConstant_eq (n : LocallyConstant X �
   set U := TotalChowClass.levelSets d (ULift.up 0)
   have : IsClosedImmersion U.ι := isClosedImmersion_levelSets_zero_ι d
   have hmU : ∀ w : U, m (U.ι w) = n (modificationProjection f b (U.ι w)) := fun w ↦ by
-    have : d (U.ι w) = 0 := w.2
+    have : d (U.ι w) = 0 := w.property
     exact sub_eq_zero.1 this
   have hrange : Set.range (pullback.fst b (projectiveLineAffineChart f)) ⊆ Set.range U.ι := by
     rintro w hw
     rw [Scheme.Opens.range_ι]
-    show d w = 0
+    change d w = 0
     exact sub_eq_zero.2 (hm w hw)
   have hι : IsIso (pullback.snd U.ι (pullback.fst b (projectiveLineAffineChart f))) := by
     rw [← (IsOpenImmersion.isPullback_lift_id _ U.ι hrange).isoPullback_inv_snd,
@@ -261,7 +261,7 @@ theorem localizedModificationClass_ofLocallyConstant_eq (n : LocallyConstant X �
   have hq' : BivariantClass.VanishesOver q' (t' ≫ modificationInclusionAtInfinity f b') := by
     rw [hqe]
     exact vanishesOver_ofLocallyConstant C (t' ≫ modificationInclusionAtInfinity f b')
-      (n.comap (modificationProjection f b').base.hom) fun v ↦ v.2
+      (n.comap (modificationProjection f b').base.hom) fun v ↦ v.property
   rw [← localizedModificationClass_eq_of_modification z hA U.ι rfl hA' t t' hT hT' hq hq'
     fun y _ _ k γ γ' h ↦ TotalChowClass.isRestriction_res _ U.ι hs 0 y k γ γ' h]
   exact localizedModificationClass_eq_supportedOfLocallyConstant C f b' hA' z n hn t' hT' hq' hqe

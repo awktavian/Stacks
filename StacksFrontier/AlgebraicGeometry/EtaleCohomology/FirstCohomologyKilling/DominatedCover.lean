@@ -78,12 +78,11 @@ theorem exists_finite_etale_surjective_restriction_eq_zero_of_dominatesFiniteEta
   have hfac : pullback.snd W.hom i = b ≫ v := (MorphismProperty.Over.w m).symm
   have h₁ : θ.mapExactFunctor (etaleAbelianInverseImage.{u, 0} (b ≫ v)) = 0 := by
     refine (mapExactFunctor_etaleAbelianInverseImage_comp_eq_zero_iff v b θ).1 ?_
-    rw [hk]
-    exact Ext.mapExactFunctor_zero _ _ _ _
+    simp only [hk, Ext.mapExactFunctor_zero]
   have h₂ : θ.mapExactFunctor (etaleAbelianInverseImage.{u, 0} (pullback.snd W.hom i)) = 0 :=
     (Stacks.ExtFunctorial.mapExactFunctor_eq_zero_iff_of_iso
       (eqToIso (congrArg (fun k => etaleAbelianInverseImage.{u, 0} k) hfac)) θ).2 h₁
-  rw [etaleCohomologyRestrictionMap_apply, h₂]
+  rw [etaleCohomologyRestrictionMap_apply.{u, 0, u + 1}, h₂]
   exact Ext.comp_zero _ _ _ _ _
 
 /-- **The degree-one effacement.** Let `i : Z ⟶ Y` be a morphism of connected schemes dominating

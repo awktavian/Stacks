@@ -55,7 +55,8 @@ The component datum of Stacks 02U5 is `c_j(ℰ|_W) ∩ [W]`, which is Stacks 02U
 below takes the component classes as an explicit argument `chern`, a
 `Stacks.Chow.ChernClassCycleRule`, so the construction is the parametric form of the definition and
 no Stacks attribute sits here. The operation of Stacks 02U5 itself — at the datum of the classes of
-Stacks 02U0, which `StacksFrontier.AlgebraicGeometry.Chow.ProjectiveBundleFormula.ChernClassesOfRank`
+Stacks 02U0, which
+`StacksFrontier.AlgebraicGeometry.Chow.ProjectiveBundleFormula.ChernClassesOfRank`
 reads off the projective space bundle formula — is
 `Stacks.Chow.GenuineChern.chernCapOnCycles` of
 `StacksFrontier.AlgebraicGeometry.Chow.GenuineChern.CapOnCycles`, registered there with its two
@@ -113,13 +114,13 @@ namespace Stacks.Chow
 /-- A `d`-cycle is an `e`-cycle whenever `d = e`. -/
 def cycleGroupOfEq {C : ChowSituation.{u}} {Y : Scheme.{u}} {q : Y ⟶ C.S}
     [LocallyOfFiniteType q] {d e : ℤ} (h : d = e) (α : CycleGroup C q d) : CycleGroup C q e :=
-  ⟨α.1, h ▸ α.2⟩
+  ⟨α.val, h ▸ α.property⟩
 
 /-- Reading a cycle in another degree does not change its coefficients. -/
 @[simp]
 theorem coe_cycleGroupOfEq {C : ChowSituation.{u}} {Y : Scheme.{u}} {q : Y ⟶ C.S}
     [LocallyOfFiniteType q] {d e : ℤ} (h : d = e) (α : CycleGroup C q d) :
-    (cycleGroupOfEq h α).1 = α.1 :=
+    (cycleGroupOfEq h α).val = α.val :=
   rfl
 
 /-! ### Rules on integral components with a prescribed drop in delta-dimension -/
@@ -137,7 +138,7 @@ structure GradedIntegralComponentRule where
   /-- The cycle attached to `W` is supported over `W`. -/
   support_subset : ∀ (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = (d : EInt)),
-    Function.support (cycle W hW hDim).1 ⊆ g.base ⁻¹' (W.support : Set X)
+    Function.support (cycle W hW hDim).val ⊆ g.base ⁻¹' (W.support : Set X)
 
 namespace GradedIntegralComponentRule
 
@@ -148,13 +149,13 @@ def totalize (W : X.IdealSheafData) : AlgebraicCycle Y ℤ :=
   open Classical in
   if h : IsIntegral W.subscheme ∧
       schemeDeltaDimension C (W.subschemeι ≫ p) = (d : EInt) then
-    (R.cycle W h.1 h.2).1
+    (R.cycle W h.1 h.2).val
   else 0
 
 /-- On an integral closed subscheme of delta-dimension `d` the totalized rule is the rule. -/
 theorem totalize_eq (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = (d : EInt)) :
-    R.totalize W = (R.cycle W hW hDim).1 := by
+    R.totalize W = (R.cycle W hW hDim).val := by
   classical
   rw [totalize, dite_eq_left (⟨hW, hDim⟩ : IsIntegral W.subscheme ∧ _)]
 
@@ -165,7 +166,7 @@ theorem totalize_mem_cyclesOfDimension (W : X.IdealSheafData) :
   by_cases h : IsIntegral W.subscheme ∧
       schemeDeltaDimension C (W.subschemeι ≫ p) = (d : EInt)
   · rw [R.totalize_eq W h.1 h.2]
-    exact (R.cycle W h.1 h.2).2
+    exact (R.cycle W h.1 h.2).property
   · rw [totalize, dite_eq_right h]
     exact (cyclesOfDimension C q e).zero_mem
 
@@ -192,28 +193,28 @@ subscheme of delta-dimension `d` is the cycle the original rule attaches to it. 
 theorem toComponentRule_cycle_genericPointOf (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = (d : EInt)) :
-    R.toComponentRule.cycle (genericPointOf W hW) = (R.cycle W hW hDim).1 := by
-  show R.totalize (integralComponentAt (genericPointOf W hW)) = _
+    R.toComponentRule.cycle (genericPointOf W hW) = (R.cycle W hW hDim).val := by
+  change R.totalize (integralComponentAt (genericPointOf W hW)) = _
   rw [integralComponentAt_genericPointOf W hW, R.totalize_eq W hW hDim]
 
 /-- The homomorphism `Z_d(X) → Z_e(Y)` extending a graded rule on integral components
 coefficientwise. -/
 def extendCycleGroup : CycleGroup C p d →+ CycleGroup C q e where
-  toFun α := ⟨R.toComponentRule.extend g.continuous α.1, by
+  toFun α := ⟨R.toComponentRule.extend g.continuous α.val, by
     rw [mem_cyclesOfDimension_iff_forall_point]
     intro y hy
     obtain ⟨x, hx⟩ := Set.mem_iUnion.1
-      (R.toComponentRule.support_extend_subset g.continuous α.1 (by exact hy))
+      (R.toComponentRule.support_extend_subset g.continuous α.val (by exact hy))
     exact (mem_cyclesOfDimension_iff_forall_point C q e _).1
       (R.totalize_mem_cyclesOfDimension (integralComponentAt x)) y (by exact hx)⟩
   map_zero' := Subtype.ext (map_zero (R.toComponentRule.extend g.continuous))
-  map_add' α β := Subtype.ext (map_add (R.toComponentRule.extend g.continuous) α.1 β.1)
+  map_add' α β := Subtype.ext (map_add (R.toComponentRule.extend g.continuous) α.val β.val)
 
 /-- The coefficient of `R.extendCycleGroup α` at `y` is that of the coefficientwise extension of
 the induced rule on points. -/
 @[simp]
 theorem extendCycleGroup_apply (α : CycleGroup C p d) (y : Y) :
-    (R.extendCycleGroup α).1 y = R.toComponentRule.extend g.continuous α.1 y := rfl
+    (R.extendCycleGroup α).val y = R.toComponentRule.extend g.continuous α.val y := rfl
 
 /-- The homomorphism `Z_d(X) → A_e(Y)` to the Chow group extending a graded rule on integral
 components coefficientwise. -/
@@ -234,9 +235,9 @@ theorem extendCycleGroup_apply_of_presentation {J : Type u} (W : J → X.IdealSh
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = (d : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p d)
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι d).1 x) (y : Y) :
-    (R.extendCycleGroup α).1 y = ∑ᶠ j : J, n j * (R.cycle (W j) (hW j) (hDim j)).1 y := by
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι d).val x) (y : Y) :
+    (R.extendCycleGroup α).val y = ∑ᶠ j : J, n j * (R.cycle (W j) (hW j) (hDim j)).val y := by
   have hclosure : (fun j ↦ closure {genericPointOf (W j) (hW j)}) =
       fun j ↦ ((W j).support : Set X) :=
     funext fun j ↦ (support_eq_closure_genericPointOf (W j) (hW j)).symm
@@ -245,13 +246,13 @@ theorem extendCycleGroup_apply_of_presentation {J : Type u} (W : J → X.IdealSh
   rw [extendCycleGroup_apply,
     R.toComponentRule.extend_apply_of_presentation g.continuous
       (fun j ↦ genericPointOf (W j) (hW j)) n
-      (fun j x ↦ (cycleAssociatedToClosedSubscheme C p (W j).subschemeι d).1 x)
+      (fun j x ↦ (cycleAssociatedToClosedSubscheme C p (W j).subschemeι d).val x)
       (fun j x hx ↦ by
         by_contra hne
         exact hx (cycleAssociatedToClosedSubscheme_integral_apply_of_ne C p (W j) (hW j)
           d hne))
       (fun j ↦ cycleAssociatedToClosedSubscheme_integral_apply C p (W j) (hW j) (hDim j))
-      hσ α.1 hα y]
+      hσ α.val hα y]
   exact finsum_congr fun j ↦ by
     rw [R.toComponentRule_cycle_genericPointOf (W j) (hW j) (hDim j)]
 
@@ -312,7 +313,7 @@ image of the morphism, and the image of the closed immersion of `W` is the suppo
 theorem support_chernClassComponentCycle_subset (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = (k : EInt)) :
-    Function.support (chernClassComponentCycle C p E r hrank k j chern W hW hDim).1 ⊆
+    Function.support (chernClassComponentCycle C p E r hrank k j chern W hW hDim).val ⊆
       (𝟙 X : X ⟶ X).base ⁻¹' (W.support : Set X) := by
   refine (support_properPushforward_subset C (W.subschemeι ≫ p) p W.subschemeι rfl
     (k - (j : ℤ)) _).trans ?_
@@ -334,12 +335,12 @@ def IsChernClassCap (F : CycleGroup C p k →+ chowGroup C p (k - (j : ℤ))) : 
     (hDim : ∀ t, schemeDeltaDimension C ((W t).subschemeι ≫ p) = (k : EInt))
     (_hLocal : LocallyFinite fun t ↦ ((W t).support : Set X))
     (n : J → ℤ) (α : CycleGroup C p k),
-    (∀ x : X, α.1 x = ∑ᶠ t : J, n t *
-      (cycleAssociatedToClosedSubscheme C p (W t).subschemeι k).1 x) →
+    (∀ x : X, α.val x = ∑ᶠ t : J, n t *
+      (cycleAssociatedToClosedSubscheme C p (W t).subschemeι k).val x) →
     ∃ β : CycleGroup C p (k - (j : ℤ)),
       F α = QuotientAddGroup.mk β ∧
-      ∀ x : X, β.1 x = ∑ᶠ t : J, n t *
-        (chernClassComponentCycle C p E r hrank k j chern (W t) (hW t) (hDim t)).1 x
+      ∀ x : X, β.val x = ∑ᶠ t : J, n t *
+        (chernClassComponentCycle C p E r hrank k j chern (W t) (hW t) (hDim t)).val x
 
 /-- **Stacks 02U5.** Construction of intersection with the `j`-th Chern class, together with the
 two clauses of the definition. -/
@@ -366,7 +367,7 @@ theorem chernClassCap_integral_cycle (W : X.IdealSheafData) (hW : IsIntegral W.s
         (cycleAssociatedToClosedSubscheme C p W.subschemeι k) =
       QuotientAddGroup.mk
         (chernClassComponentCycle C p E r hrank k j chern W hW hDim) := by
-  show QuotientAddGroup.mk
+  change QuotientAddGroup.mk
     ((chernClassCapRule C p E r hrank k j chern).extendCycleGroup
       (cycleAssociatedToClosedSubscheme C p W.subschemeι k)) = _
   exact congrArg QuotientAddGroup.mk
@@ -381,13 +382,13 @@ theorem chernClassCap_finsum {J : Type u} (W : J → X.IdealSheafData)
     (hDim : ∀ t, schemeDeltaDimension C ((W t).subschemeι ≫ p) = (k : EInt))
     (hLocal : LocallyFinite fun t ↦ ((W t).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p k)
-    (hα : ∀ x : X, α.1 x = ∑ᶠ t : J, n t *
-      (cycleAssociatedToClosedSubscheme C p (W t).subschemeι k).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ t : J, n t *
+      (cycleAssociatedToClosedSubscheme C p (W t).subschemeι k).val x) :
     ∃ β : CycleGroup C p (k - (j : ℤ)),
       chernClassCap C p E r hrank k j chern α = QuotientAddGroup.mk β ∧
-      ∀ x : X, β.1 x = ∑ᶠ t : J, n t *
-        (chernClassComponentCycle C p E r hrank k j chern (W t) (hW t) (hDim t)).1 x :=
-  (chernClassCapConstruction C p E r hrank k j chern).2 W hW hDim hLocal n α hα
+      ∀ x : X, β.val x = ∑ᶠ t : J, n t *
+        (chernClassComponentCycle C p E r hrank k j chern (W t) (hW t) (hDim t)).val x :=
+  (chernClassCapConstruction C p E r hrank k j chern).property W hW hDim hLocal n α hα
 
 /-! ### The first Chern class of a module of rank `r` -/
 

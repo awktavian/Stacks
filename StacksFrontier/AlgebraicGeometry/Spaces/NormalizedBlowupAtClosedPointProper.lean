@@ -75,15 +75,15 @@ the base-changed closed immersion is finitely generated there; this is finite pr
 the inclusion by Stacks 084Q read on a surjective étale chart,
 `AlgebraicGeometry.Space.isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart`. -/
 theorem isFinitePresentation_ι_of_hasEtaleLocalProperty_isLocallyNoetherian
-    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
     (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
-    IsFinitePresentation B S hS Z.1.ι := by
+    IsFinitePresentation B S hS Z.val.ι := by
   obtain ⟨V, b, hbSurj, hbEtale, hV⟩ := hLN
   refine (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
-    (Z := ⟨Z.1.toFunctor, Z.2.1⟩) (X := X) (ObjectProperty.homMk Z.1.ι) Z.2.2
+    (Z := ⟨Z.val.toFunctor, Z.property.1⟩) (X := X) (ObjectProperty.homMk Z.val.ι) Z.property.2
     hbEtale hbSurj).2 fun A => ?_
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V) := hV
-  have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, A.1) :=
+  have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, A.val) :=
     IsLocallyNoetherian.component_noetherian A
   exact IsNoetherian.noetherian _
 
@@ -129,7 +129,8 @@ The proof is the source's.  The blowing up `X' ⟶ X` is proper,
 locally Noetherian); hence `X'` is Nagata (Stacks 0BAU), the normalization `X'' ⟶ X'` is finite
 (Stacks 0BB5), hence proper (Stacks 04NZ), and the composite is proper (Stacks 04XY); `X''` is
 normal by Stacks 0BB4 and Nagata by Stacks 0BAU again. -/
-@[stacks 0BHK]
+@[stacks 0BHK "the lemma in full, with NOTHING carried: for a Nagata X, every normalized \
+blowing up of X at a closed point is an algebraic space, normal, Nagata, and proper over X"]
 theorem isNormal_and_isNagata_and_isProper_of_isNagata
     (hNagata : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsNagataScheme T)) :
     IsAlgebraicSpace B S hS N.space.obj ∧

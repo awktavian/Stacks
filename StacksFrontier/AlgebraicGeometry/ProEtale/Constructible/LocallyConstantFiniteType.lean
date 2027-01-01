@@ -43,8 +43,8 @@ theorem isConstructibleModuleSheaf'_of_isFiniteTypeLocallyConstant {X : Scheme.{
     (hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, max v w, v}
       (Scheme.ProEt.topology X) Λ G) :
     IsConstructibleModuleSheaf'.{u, v, w} X Λ G := fun U ↦
-  ⟨Scheme.ConstructibleStratification.single X U.1, fun _ ↦
-    isFiniteTypeLocallyConstantModuleSheaf_proetaleModuleInverseImage U.1.ι G hG⟩
+  ⟨Scheme.ConstructibleStratification.single X U.val, fun _ ↦
+    isFiniteTypeLocallyConstantModuleSheaf_proetaleModuleInverseImage U.val.ι G hG⟩
 
 end AlgebraicGeometry.ProEtale
 

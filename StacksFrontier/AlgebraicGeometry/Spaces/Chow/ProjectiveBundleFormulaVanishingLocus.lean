@@ -47,26 +47,26 @@ theorem coe_firstChernCapCycleMap_canonicalFirstChernRule_congr
     (L : Modules.{u, u} D.site D.base D.base_mem X hX.1)
     (hL : IsInvertibleModule (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) L)
     {a b : ℤ} (h : a = b) (β : CycleGroup D sX (a + 1)) (β' : CycleGroup D sX (b + 1))
-    (hβ : β.1 = β'.1) :
-    (firstChernCapCycleMap D sX hX a (canonicalFirstChernRule D sX hX L hL a) β).1 =
-      (firstChernCapCycleMap D sX hX b (canonicalFirstChernRule D sX hX L hL b) β').1 := by
+    (hβ : β.val = β'.val) :
+    (firstChernCapCycleMap D sX hX a (canonicalFirstChernRule D sX hX L hL a) β).val =
+      (firstChernCapCycleMap D sX hX b (canonicalFirstChernRule D sX hX L hL b) β').val := by
   subst h
   rw [Subtype.ext hβ]
 
 /-- Pushforward along a closed subspace only depends on the underlying cycle. -/
 theorem coe_cycleGroupClosedPushforward_congr (Y : Subfunctor X)
     (hY : IsClosedSubspace D.site D.base D.base_mem Y) {a b : ℤ} (h : a = b)
-    (β : CycleGroup D (Y.ι ≫ sX) a) (β' : CycleGroup D (Y.ι ≫ sX) b) (hβ : β.1 = β'.1) :
+    (β : CycleGroup D (Y.ι ≫ sX) a) (β' : CycleGroup D (Y.ι ≫ sX) b) (hβ : β.val = β'.val) :
     (cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2 sX hX.2.2
-        (Y.ι ≫ sX) rfl a β).1 =
+        (Y.ι ≫ sX) rfl a β).val =
       (cycleGroupClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2 sX hX.2.2
-        (Y.ι ≫ sX) rfl b β').1 := by
+        (Y.ι ≫ sX) rfl b β').val := by
   subst h
   rw [Subtype.ext hβ]
 
 /-- The class map commutes with the identifications of cycle groups of equal degrees. -/
 theorem chowClassCanonical_eq_of_coe_eq {a b : ℤ} (h : a = b) (x : CycleGroup D sX a)
-    (y : CycleGroup D sX b) (hxy : x.1 = y.1) :
+    (y : CycleGroup D sX b) (hxy : x.val = y.val) :
     chowGroupCanonicalCast.{u + 1} D sX hX h (chowClassCanonical.{u + 1} D sX hX a x) =
       chowClassCanonical.{u + 1} D sX hX b y := by
   subst h
@@ -94,34 +94,35 @@ variable (D : BaseSpaceDimensionSituation.{u})
 include hX hp in
 /-- The restriction of `π` to the vanishing locus is proper. -/
 theorem isProper_vanishingLocus_ι_comp :
-    IsProper D.site D.base D.base_mem ((vanishingLocus D sP hP L s).1.ι ≫ π) :=
-  isProper_comp D.site D.base D.base_mem (vanishingLocus D sP hP L s).2.1 hP.1 hX.1 _ π
-    (isProper_of_isClosedImmersion D.site D.base D.base_mem (vanishingLocus D sP hP L s).2.1 hP.1
-      _ (vanishingLocus D sP hP L s).2.2) hp
+    IsProper D.site D.base D.base_mem ((vanishingLocus D sP hP L s).val.ι ≫ π) :=
+  isProper_comp D.site D.base D.base_mem (vanishingLocus D sP hP L s).property.1 hP.1 hX.1 _ π
+    (isProper_of_isClosedImmersion D.site D.base D.base_mem
+        (vanishingLocus D sP hP L s).property.1 hP.1
+      _ (vanishingLocus D sP hP L s).property.2) hp
 
 /-- **The top power of Stacks 0ERU from the one on a relative effective Cartier divisor `Z(s)`.**
 If `π_{D,*}(c₁(ℒ|_D)^m ∩ π_D^*α) = α` in the Chow group for the vanishing locus `D = Z(s)`, then
 `π_*(c₁(ℒ)^{m+1} ∩ π^*α) = α`. -/
 theorem BundleTopPowerIdentity.of_vanishingLocus
-    (hD : BundleTopPowerIdentity D sX hX ((vanishingLocus D sP hP L s).1.ι ≫ sP)
-      (isGood_vanishingLocus D sP hP L s) ((vanishingLocus D sP hP L s).1.ι ≫ π)
-      (comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).1.ι ≫ sP) sP sX
-        (vanishingLocus D sP hP L s).1.ι π rfl hπB) m hE.2
+    (hD : BundleTopPowerIdentity D sX hX ((vanishingLocus D sP hP L s).val.ι ≫ sP)
+      (isGood_vanishingLocus D sP hP L s) ((vanishingLocus D sP hP L s).val.ι ≫ π)
+      (comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).val.ι ≫ sP) sP sX
+        (vanishingLocus D sP hP L s).val.ι π rfl hπB) m hE.2
       (hasRelativeDimension_ι_comp D sP hP sX hX π hπB m hrel _ hE)
       (isProper_vanishingLocus_ι_comp D sX hX sP hP π hp L s)
       (closedSubspaceModuleRestrict D sP hP L (vanishingLocus D sP hP L s))
       (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hP.1
-        (vanishingLocus D sP hP L s).1 (vanishingLocus D sP hP L s).2) L hL)) :
+        (vanishingLocus D sP hP L s).val (vanishingLocus D sP hP L s).property) L hL)) :
     BundleTopPowerIdentity D sX hX sP hP π hπB (m + 1) hflat hrel hp L hL := by
   intro k α
   set E := vanishingLocus D sP hP L s
   have hEg := isGood_vanishingLocus D sP hP L s
-  have hEB := comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).1.ι ≫ sP) sP sX
-    (vanishingLocus D sP hP L s).1.ι π rfl hπB
+  have hEB := comp_structureMorphism_eq D ((vanishingLocus D sP hP L s).val.ι ≫ sP) sP sX
+    (vanishingLocus D sP hP L s).val.ι π rfl hπB
   have hErel := hasRelativeDimension_ι_comp D sP hP sX hX π hπB m hrel _ hE
   have hEp := isProper_vanishingLocus_ι_comp D sX hX sP hP π hp L s
-  have hιp : IsProper D.site D.base D.base_mem E.1.ι :=
-    isProper_of_isClosedImmersion D.site D.base D.base_mem E.2.1 hP.1 _ E.2.2
+  have hιp : IsProper D.site D.base D.base_mem E.val.ι :=
+    isProper_of_isClosedImmersion D.site D.base D.base_mem E.property.1 hP.1 _ E.property.2
   have hLi : IsInvertibleSheaf D sP hP L :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL
   -- the degree `k = (k - 1) + 1` of Stacks 0ERE
@@ -130,15 +131,16 @@ theorem BundleTopPowerIdentity.of_vanishingLocus
   have h0ERE := chowClassCanonical_firstChernCapCycleMap_flatPullbackMap.{u + 1, u} D sP hP sX hX
     π hπB m hflat hrel L hLi s hE (k - 1) α'
   -- the cycle `π_D^*α` in degree `k + m`
-  set y := flatPullbackMap D (E.1.ι ≫ sP) hEg sX hX (E.1.ι ≫ π) hEB m hE.2 hErel k (k + m) rfl α
+  set y := flatPullbackMap D (E.val.ι ≫ sP) hEg sX hX (E.val.ι ≫ π) hEB m hE.2 hErel k (k + m) rfl α
   -- the cap power on `P` applied to `i_* y`
   have hpow : chowClassCanonical.{u + 1} D sP hP k
       (firstChernCapPowCycleMap D sP hP L hL (m + 1) k
         (flatPullbackMap D sP hP sX hX π hπB (m + 1) hflat hrel k (k + (m + 1 : ℕ)) rfl α)) =
       chowClassCanonical.{u + 1} D sP hP k
         (firstChernCapPowCycleMap D sP hP L hL m k
-          (cycleGroupClosedPushforward D hP.1 E.2.1 (D.isDecentSpace_of_isGood sP hP) E.2.2 sP
-            hP.2.2 (E.1.ι ≫ sP) rfl (k + m) y)) := by
+          (cycleGroupClosedPushforward D hP.1 E.property.1 (D.isDecentSpace_of_isGood sP hP)
+              E.property.2 sP
+            hP.2.2 (E.val.ι ≫ sP) rfl (k + m) y)) := by
     set α₀ : CycleGroup D sP (k + (m : ℤ) + ((1 : ℕ) : ℤ)) := cycleGroupCast D sP
       (by push_cast; ring)
       (flatPullbackMap D sP hP sX hX π hπB (m + 1) hflat hrel k (k + (m + 1 : ℕ)) rfl α)
@@ -169,21 +171,22 @@ theorem BundleTopPowerIdentity.of_vanishingLocus
           (by push_cast; ring) _ _ _ _ rfl)
     have h2 := chowClassCanonical_eq_of_coe_eq D sP hP (show k - 1 + m + 1 = k + m by ring)
       (closedSubspaceCyclePushforward D sP hP E (k - 1 + m + 1)
-        (flatPullbackMap D (E.1.ι ≫ sP) hEg sX hX (E.1.ι ≫ π) hEB m hE.2 hErel (k - 1 + 1)
+        (flatPullbackMap D (E.val.ι ≫ sP) hEg sX hX (E.val.ι ≫ π) hEB m hE.2 hErel (k - 1 + 1)
           (k - 1 + m + 1) (by ring) α'))
-      (cycleGroupClosedPushforward D hP.1 E.2.1 (D.isDecentSpace_of_isGood sP hP) E.2.2 sP
-        hP.2.2 (E.1.ι ≫ sP) rfl (k + m) y)
-      (coe_cycleGroupClosedPushforward_congr D sP hP E.1 E.2 (by ring) _ _
-        (coe_flatPullbackMap_congr D sX hX (E.1.ι ≫ sP) hEg (E.1.ι ≫ π) hEB m hE.2 hErel
+      (cycleGroupClosedPushforward D hP.1 E.property.1 (D.isDecentSpace_of_isGood sP hP)
+          E.property.2 sP
+        hP.2.2 (E.val.ι ≫ sP) rfl (k + m) y)
+      (coe_cycleGroupClosedPushforward_congr D sP hP E.val E.property (by ring) _ _
+        (coe_flatPullbackMap_congr D sX hX (E.val.ι ≫ sP) hEg (E.val.ι ≫ π) hEB m hE.2 hErel
           (by ring) (by ring) _ _ _ _ rfl))
     rw [← h1, ← h2, h0ERE]
   -- the cap powers along `i`, and `π_* i_* = π_{D,*}`
-  have hpush := cycleGroupClosedPushforward_firstChernCapPowCycleMapOfRule D sP hP E.1 E.2
+  have hpush := cycleGroupClosedPushforward_firstChernCapPowCycleMapOfRule D sP hP E.val E.property
     (fun m => canonicalFirstChernRule D sP hP L hL m) m k y
   rw [← chowGroupCanonicalProperPushforward_chowClassCanonical.{u + 1} D sP hP sX hX hπB hp, hpow,
     chowGroupCanonicalProperPushforward_chowClassCanonical,
     ← firstChernCapPowCycleMapOfRule_canonicalFirstChernRule D sP hP L hL m, ← hpush,
-    ← properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sP hP E.1 E.2,
+    ← properCyclePushforward_ι_eq_cycleGroupClosedPushforward D sP hP E.val E.property,
     properCyclePushforward_comp D _ sP sX _ hP hX rfl hπB hιp hp]
   refine Eq.trans ?_ (hD k α)
   rw [chowClassCanonical_eq_iff_rationallyEquivalentCanonical]
@@ -192,7 +195,8 @@ theorem BundleTopPowerIdentity.of_vanishingLocus
   refine isRationallyEquivalentToZeroCanonical_properCyclePushforward D _ hEg sX hX hEB hEp k _ ?_
   exact isRationallyEquivalentToZeroCanonical_firstChernCapPowCycleMapOfRule_sub D _ _
     (closedSubspaceModuleRestrict D sP hP L E)
-    (modulePullbackInvertible (closedSubspaceHom D.site D.base D.base_mem hP.1 E.1 E.2) L hL) _
+    (modulePullbackInvertible
+        (closedSubspaceHom D.site D.base D.base_mem hP.1 E.val E.property) L hL) _
     (fun m β' =>
       isRationallyEquivalentToZeroCanonical_firstChernCapCycleMap_closedSubspaceChernRule_sub
         D sP hP L hL E m β') m k y

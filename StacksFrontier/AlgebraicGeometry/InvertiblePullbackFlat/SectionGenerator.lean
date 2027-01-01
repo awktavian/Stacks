@@ -148,7 +148,7 @@ theorem bijective_smul_of_forall_exists_bijective_smul
   refine ⟨injective_smul_of_forall_exists_injective_smul u fun y hy => ?_, fun m => ?_⟩
   · obtain ⟨W, hyW, hWV, hb⟩ := h y hy
     exact ⟨W, hyW, hWV, (hb W le_rfl).1⟩
-  choose W hmemW hWV hb using fun y : V => h y.1 y.2
+  choose W hmemW hWV hb using fun y : V => h y.val y.property
   choose c hc using fun y : V => (hb y (W y) le_rfl).2
     (L.val.restrictₛₗ (homOfLE (hWV y)).op m)
   have hc' : ∀ y : V, (c y) • L.val.restrictₛₗ (homOfLE (hWV y)).op u

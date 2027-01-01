@@ -58,9 +58,9 @@ theorem isEquivalence_fiberMap_of_equivalenceOver {𝒞 : Type w₃} [Category.{
     { faithful := ⟨fun h =>
         Subtype.ext (e.hom.functor.map_injective (congrArg Subtype.val h))⟩
       full := ⟨fun φ => by
-        obtain ⟨ψ, hψ⟩ := e.hom.functor.map_surjective φ.1
+        obtain ⟨ψ, hψ⟩ := e.hom.functor.map_surjective φ.val
         have hlift : (e.hom.functor ⋙ q).IsHomLift (𝟙 Z) ψ := by
-          have : q.IsHomLift (𝟙 Z) (e.hom.functor.map ψ) := hψ ▸ φ.2
+          have : q.IsHomLift (𝟙 Z) (e.hom.functor.map ψ) := hψ ▸ φ.property
           exact IsHomLift.of_fac' (e.hom.functor ⋙ q) (𝟙 Z) ψ
             (IsHomLift.domain_eq q (𝟙 Z) (e.hom.functor.map ψ))
             (IsHomLift.codomain_eq q (𝟙 Z) (e.hom.functor.map ψ))
@@ -113,7 +113,7 @@ Stacks 07Y5. -/
 theorem satisfiesRS_of_equivalenceOver_diagonalBaseChange
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
     (hRS : SatisfiesRS B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids) (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
     (hy : y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom)
     {X₂ : Type v₂} [Category.{w₂} X₂] {Q : X₂ ⥤ BigFppfOver B S hS}
     (hQ : Q.IsFiberedInGroupoids)

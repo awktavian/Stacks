@@ -75,8 +75,9 @@ those lemmas — the defeq is then discharged by elaboration, which is not trans
 
 ## What is and is not proved
 
-No `@[stacks]` attribute is placed, and (07MK) is **not** proved: this is one of the two inputs
-the proof needs, the other being
+No `@[stacks]` attribute is placed here; (07MK) itself is proved in
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Formula07MKProof.lean`,
+which uses this equivalence.  It is one of the two inputs the proof needs, the other being
 `...SmallSite.pullbackAbelianSheafIsoPullbackAbelianRestriction`.  Nothing here asserts that
 `Cris(U/T)` is a localization of a topos, and nothing here identifies the limit of
 `...SmallSite.crisDirectImageObjObjIsoLimit` with the right-hand side of (07MK) — that step
@@ -92,6 +93,16 @@ strength of `pullbackCrystallineCommaEquivalence` below.
 * [Stacks Project, Tag 07IC](https://stacks.math.columbia.edu/tag/07IC)
 * [Stacks Project, Tag 07KL](https://stacks.math.columbia.edu/tag/07KL)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
 
 @[expose] public section
 
@@ -369,7 +380,7 @@ def pullbackCrisToComma :
     CostructuredArrow.mk (S := SmallSite.crisToBig S S' fS fX hf)
       (Y := (SmallSite.pullbackSmallChangeBase S S' fS fX hf A').obj B)
       (pullbackCommaProj S S' fS fX hf A' B.obj)
-  map {B C} k :=
+  map k :=
     CostructuredArrow.homMk ((SmallSite.pullbackSmallChangeBase S S' fS fX hf A').map k)
       (Thickening.Hom.ext
         ((Category.assoc _ _ _).symm.trans
@@ -392,7 +403,7 @@ instance faithful_pullbackCrisToComma : (pullbackCrisToComma S S' fS fX hf A').F
 the big crystalline categories, so a morphism of the comma category has the same two components,
 and the universal properties turn their two compatibilities into one. -/
 instance full_pullbackCrisToComma : (pullbackCrisToComma S S' fS fX hf A').Full where
-  map_surjective {B C} m :=
+  map_surjective m :=
     ⟨ObjectProperty.homMk
       { sourceHom := m.left.hom.sourceHom
         targetHom := m.left.hom.targetHom
@@ -419,7 +430,7 @@ theorem isCrystalline_pullbackCommaObj
   have : IsOpenImmersion (pullback.fst fX A'.obj.toX) :=
     isOpenImmersion_pullbackSituationToX S S' fX A'
   have hz : IsOpenImmersion Z.left.obj.toX := Z.left.property
-  show IsOpenImmersion
+  change IsOpenImmersion
     (pullback.lift Z.left.obj.toX Z.hom.sourceHom Z.hom.toX_naturality.symm)
   have e : pullback.lift Z.left.obj.toX Z.hom.sourceHom Z.hom.toX_naturality.symm ≫
       pullback.fst fX A'.obj.toX = Z.left.obj.toX := pullback.lift_fst _ _ _

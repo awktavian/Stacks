@@ -30,8 +30,8 @@ because `X` is finite over `S`. Each step below is one of those.
 * `X` is affine and `Γ(X, 𝒪_X)` is a finite `Γ(S, 𝒪_S)`-module: Mathlib's
   `AlgebraicGeometry.isAffine_of_isAffineHom` and `AlgebraicGeometry.Scheme.Hom.finite_appTop`.
 * The surjection is `Stacks.FiniteMorphismProjective.awayEval_surjective` of
-  `StacksFrontier.AlgebraicGeometry.FiniteMorphismProjective.ChartAlgebra`: the degree-zero homogeneous
-  localization `R[T]_{(T₀)}` is the polynomial ring on the affine coordinates `T_j / T₀`
+  `StacksFrontier.AlgebraicGeometry.FiniteMorphismProjective.ChartAlgebra`: the degree-zero
+  homogeneous localization `R[T]_{(T₀)}` is the polynomial ring on the affine coordinates `T_j / T₀`
   (`Stacks.AlgebraicGeometry.ProjPolyChart.chartEquiv`), and evaluating those at the generators
   is surjective. The source's `R[T] → Sym^*_R(A)` is not formed: the only consequence it has in
   the argument is this surjection onto the chart, which is obtained directly.
@@ -200,7 +200,7 @@ public theorem isHProjective_of_isFinite_of_isAffine {X S : Scheme.{u}} (f : X �
   let _ : Algebra ↥Γ(S, ⊤) ↥Γ(X, ⊤) := (f.appTop).hom.toAlgebra
   have : Module.Finite ↥Γ(S, ⊤) ↥Γ(X, ⊤) := f.finite_appTop
   obtain ⟨n, g, hg⟩ := Module.Finite.exists_fin (R := ↥Γ(S, ⊤)) (M := ↥Γ(X, ⊤))
-  set a : {j : Fin (n + 1) // j ≠ 0} → ↥Γ(X, ⊤) := fun j => g (j.1.pred j.2) with ha
+  set a : {j : Fin (n + 1) // j ≠ 0} → ↥Γ(X, ⊤) := fun j => g (j.val.pred j.property) with ha
   have hgen : Submodule.span ↥Γ(S, ⊤) (Set.range a) = ⊤ := by
     rw [show Set.range a = Set.range g from Set.Subset.antisymm
       (by rintro _ ⟨j, rfl⟩; exact ⟨_, rfl⟩)
@@ -234,7 +234,7 @@ a finite morphism is finite, and an affine open is an affine scheme. -/
 @[ega "II 6.1.11" "special case"]
 public theorem isHProjective_morphismRestrict {X S : Scheme.{u}} (f : X ⟶ S) [IsFinite f]
     (V : S.affineOpens) : Stacks.HProjective.IsHProjective (f ∣_ (V : S.Opens)) :=
-  have : IsAffine (V : S.Opens).toScheme := V.2
+  have : IsAffine (V : S.Opens).toScheme := V.property
   isHProjective_of_isFinite_of_isAffine _
 
 /-- **A finite morphism is H-projective over the members of an open cover of its base**, namely

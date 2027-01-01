@@ -271,8 +271,8 @@ because `π` commutes with restriction of sections. -/
 private theorem mem_idealPowerMultiple_obj_of_affineOpens {Z : Scheme.{u}}
     (K : Z.IdealSheafData) (G : Z.Modules) [G.IsQuasicoherent] {H : Z.Modules} (π : G ⟶ H)
     (k : ℕ) (U : Z.Opens) (s : Γ(G, U)) (hs : π.app U s = 0)
-    (hbound : ∀ W : Z.affineOpens, W.1 ≤ U → ∀ x : Γ(G, W.1), π.app W.1 x = 0 →
-      x ∈ K.ideal W ^ k • (⊤ : Submodule Γ(Z, W.1) Γ(G, W.1))) :
+    (hbound : ∀ W : Z.affineOpens, W.val ≤ U → ∀ x : Γ(G, W.val), π.app W.val x = 0 →
+      x ∈ K.ideal W ^ k • (⊤ : Submodule Γ(Z, W.val) Γ(G, W.val))) :
     s ∈ (idealPowerMultiple K k G).toSubmodule.obj (op U) := by
   refine Stacks.AlgebraicGeometry.IdealPower.mem_of_forall_affineOpens _ s fun W hW => ?_
   rw [idealPowerMultiple_toSubmodule_obj_affine]
@@ -352,12 +352,12 @@ what is still missing, and it is the flat base change of the Artin–Rees consta
 immersion of affines that the implementation notes of
 `StacksFrontier/AlgebraicGeometry/FormalGeometry/AdicArtinRees.lean` record as absent. -/
 public theorem isDirectImageAdicBoundedOn_of_forall_affineOpens (V : Y.Opens) (c : ℕ)
-    (h : ∀ n m : ℕ, n + c ≤ m → ∀ W : Y.affineOpens, W.1 ≤ V →
-      ∀ s : Γ((Scheme.Modules.pushforward f).obj F.obj, W.1),
+    (h : ∀ n m : ℕ, n + c ≤ m → ∀ W : Y.affineOpens, W.val ≤ V →
+      ∀ s : Γ((Scheme.Modules.pushforward f).obj F.obj, W.val),
         ((Scheme.Modules.pushforward f).map
-            (completionProjection X (J.comap f) F m)).app W.1 s = 0 →
+            (completionProjection X (J.comap f) F m)).app W.val s = 0 →
           s ∈ J.ideal W ^ (n + 1) •
-            (⊤ : Submodule Γ(Y, W.1) Γ((Scheme.Modules.pushforward f).obj F.obj, W.1))) :
+            (⊤ : Submodule Γ(Y, W.val) Γ((Scheme.Modules.pushforward f).obj F.obj, W.val))) :
     IsDirectImageAdicBoundedOn f J F V := by
   have hcoh : ((Scheme.Modules.pushforward f).obj F.obj).IsCoherent :=
     (properPushforwardCoherent f F).property
@@ -433,10 +433,10 @@ Only `[CompactSpace Y]` is used of the hypotheses on `Y`, as in
 is; `[IsNoetherian Y]` supplies it. There is no finiteness hypothesis at the call site: the
 hypothesis is taken over every affine open and the finite subfamily is produced here. -/
 public theorem isDirectImageAdicBounded_of_affineOpens
-    (h : ∀ V : Y.affineOpens, IsDirectImageAdicBoundedOn f J F V.1) :
+    (h : ∀ V : Y.affineOpens, IsDirectImageAdicBoundedOn f J F V.val) :
     IsDirectImageAdicBounded f J F := by
-  have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun V : Y.affineOpens => V.1) := by
-    have heq : Set.range (fun V : Y.affineOpens => V.1) = Y.affineOpens := by
+  have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun V : Y.affineOpens => V.val) := by
+    have heq : Set.range (fun V : Y.affineOpens => V.val) = Y.affineOpens := by
       ext W
       exact ⟨fun ⟨V, hV⟩ => hV ▸ V.property, fun hW => ⟨⟨W, hW⟩, rfl⟩⟩
     rw [heq]
@@ -444,7 +444,7 @@ public theorem isDirectImageAdicBounded_of_affineOpens
   obtain ⟨κ, hκ, a, hcov⟩ := hbasis.exists_iSup_eq_of_isCompact (⊤ : Y.Opens) isCompact_univ
   have : Finite κ := hκ
   obtain ⟨N, hN⟩ := Finite.exists_le fun k : κ => (h (a k)).choose
-  have hmem : ∀ x : Y, ∃ k : κ, x ∈ (a k).1 := by
+  have hmem : ∀ x : Y, ∃ k : κ, x ∈ (a k).val := by
     intro x
     have hx : x ∈ (⊤ : Y.Opens) := trivial
     rw [hcov] at hx
@@ -452,7 +452,7 @@ public theorem isDirectImageAdicBounded_of_affineOpens
   intro n
   refine ⟨n + N, Nat.le_add_right n N, ?_⟩
   refine Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_restrict_cover
-    (fun k : κ => (a k).1) hmem fun k => ?_
+    (fun k : κ => (a k).val) hmem fun k => ?_
   refine ((h (a k)).choose_spec n (n + N) (Nat.add_le_add_left (hN k) n)).trans ?_
   exact (Functor.map_zero _ _ _).symm
 
@@ -464,7 +464,7 @@ This is `Stacks.Coherent.mono_limMap_directImageQuotientComparisonSystem` with i
 replaced by the form in which Stacks 02OB can supply it, affine open by affine open, through
 `Stacks.Coherent.isDirectImageAdicBounded_of_affineOpens`. -/
 public theorem mono_limMap_directImageQuotientComparisonSystem_of_affineOpens
-    (h : ∀ V : Y.affineOpens, IsDirectImageAdicBoundedOn f J F V.1) :
+    (h : ∀ V : Y.affineOpens, IsDirectImageAdicBoundedOn f J F V.val) :
     Mono (limMap (C := Y.Modules) (directImageQuotientComparisonSystem f J F)) :=
   mono_limMap_directImageQuotientComparisonSystem f J F
     (isDirectImageAdicBounded_of_affineOpens f J F h)
@@ -475,7 +475,7 @@ Two morphisms out of a completion `𝒜 ^∧` with the same composite with
 every affine open of the base. -/
 public theorem eq_of_comp_directImageQuotientComparisonSystem_eq_of_affineOpens
     (𝒜 : AlgebraicGeometry.SheafOfModules.CoherentModules Y.ringCatSheaf)
-    (h : ∀ V : Y.affineOpens, IsDirectImageAdicBoundedOn f J F V.1)
+    (h : ∀ V : Y.affineOpens, IsDirectImageAdicBoundedOn f J F V.val)
     {u v : ((completionFunctor Y J).obj 𝒜).obj ⟶
       ((completionFunctor Y J).obj (properPushforwardCoherent f F)).obj}
     (hcomp : u ≫ directImageQuotientComparisonSystem f J F =

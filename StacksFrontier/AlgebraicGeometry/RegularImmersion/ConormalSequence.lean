@@ -156,52 +156,52 @@ closure of its range. -/
 private theorem isH1Regular_ker_app_of_kerGeneratedBy {W₀ C₀ : Scheme.{u}} (p : W₀ ⟶ C₀)
     [IsClosedImmersion p]
     (hp : _root_.AlgebraicGeometry.KerGeneratedBy (fun f => Koszul.IsH1Regular f) p)
-    (U : C₀.affineOpens) : Ideal.IsH1Regular (RingHom.ker (p.app U.1).hom) := by
+    (U : C₀.affineOpens) : Ideal.IsH1Regular (RingHom.ker (p.app U.val).hom) := by
   intro q hq
-  have hxU : U.2.fromSpec q ∈ U.1 := U.2.range_fromSpec.le ⟨q, rfl⟩
-  have hxzero : U.2.fromSpec q ∈
-      C₀.zeroLocus (RingHom.ker (p.app U.1).hom : Set Γ(C₀, U.1)) := by
+  have hxU : U.property.fromSpec q ∈ U.val := U.property.range_fromSpec.le ⟨q, rfl⟩
+  have hxzero : U.property.fromSpec q ∈
+      C₀.zeroLocus (RingHom.ker (p.app U.val).hom : Set Γ(C₀, U.val)) := by
     have hq' : q ∈ PrimeSpectrum.zeroLocus
-        (RingHom.ker (p.app U.1).hom : Set Γ(C₀, U.1)) := hq
-    rw [← U.2.fromSpec_preimage_zeroLocus] at hq'
+        (RingHom.ker (p.app U.val).hom : Set Γ(C₀, U.val)) := hq
+    rw [← U.property.fromSpec_preimage_zeroLocus] at hq'
     exact hq'
-  have hxp : U.2.fromSpec q ∈ closure (Set.range p.base) := by
+  have hxp : U.property.fromSpec q ∈ closure (Set.range p.base) := by
     rw [← Scheme.Hom.support_ker]
     exact (p.ker.mem_support_iff_of_mem hxU).mpr (by simpa [p.ker_apply] using hxzero)
   obtain ⟨V, hxV, r, f, hker, hf⟩ := hp _ hxp
-  obtain ⟨g, k, hgk, hxg⟩ := exists_basicOpen_le_affine_inter U.2 V.2 _ ⟨hxU, hxV⟩
-  have hWV : C₀.basicOpen g ≤ V.1 := hgk.le.trans (C₀.basicOpen_le k)
-  let ρ : Γ(C₀, V.1) →+* Γ(C₀, C₀.basicOpen g) := (C₀.presheaf.map (homOfLE hWV).op).hom
-  let _ : Algebra Γ(C₀, V.1) Γ(C₀, C₀.basicOpen g) := ρ.toAlgebra
+  obtain ⟨g, k, hgk, hxg⟩ := exists_basicOpen_le_affine_inter U.property V.property _ ⟨hxU, hxV⟩
+  have hWV : C₀.basicOpen g ≤ V.val := hgk.le.trans (C₀.basicOpen_le k)
+  let ρ : Γ(C₀, V.val) →+* Γ(C₀, C₀.basicOpen g) := (C₀.presheaf.map (homOfLE hWV).op).hom
+  let _ : Algebra Γ(C₀, V.val) Γ(C₀, C₀.basicOpen g) := ρ.toAlgebra
   have : IsLocalization.Away k Γ(C₀, C₀.basicOpen g) :=
-    V.2.isLocalization_of_eq_basicOpen k (homOfLE hWV) hgk
-  have : Module.Flat Γ(C₀, V.1) Γ(C₀, C₀.basicOpen g) :=
+    V.property.isLocalization_of_eq_basicOpen k (homOfLE hWV) hgk
+  have : Module.Flat Γ(C₀, V.val) Γ(C₀, C₀.basicOpen g) :=
     IsLocalization.flat _ (Submonoid.powers k)
-  have hρflat : ρ.Flat := inferInstanceAs (Module.Flat Γ(C₀, V.1) Γ(C₀, C₀.basicOpen g))
+  have hρflat : ρ.Flat := inferInstanceAs (Module.Flat Γ(C₀, V.val) Γ(C₀, C₀.basicOpen g))
   have hfW : Koszul.IsH1Regular fun n => ρ (f n) :=
     _root_.AlgebraicGeometry.isH1Regular_of_ringHomFlat ρ hρflat f hf
-  have hkerW : p.ker.ideal ⟨C₀.basicOpen g, U.2.basicOpen g⟩ =
+  have hkerW : p.ker.ideal ⟨C₀.basicOpen g, U.property.basicOpen g⟩ =
       Ideal.span (Set.range fun n => ρ (f n)) := by
-    rw [← p.ker.map_ideal (U := ⟨C₀.basicOpen g, U.2.basicOpen g⟩) (V := V) hWV,
+    rw [← p.ker.map_ideal (U := ⟨C₀.basicOpen g, U.property.basicOpen g⟩) (V := V) hWV,
       p.ker_apply V, hker, Ideal.map_span, ← Set.range_comp]
     rfl
-  have : IsLocalization.Away g Γ(C₀, C₀.basicOpen g) := U.2.isLocalization_basicOpen g
-  let e : Γ(C₀, C₀.basicOpen g) ≃ₐ[Γ(C₀, U.1)] Localization.Away g :=
+  have : IsLocalization.Away g Γ(C₀, C₀.basicOpen g) := U.property.isLocalization_basicOpen g
+  let e : Γ(C₀, C₀.basicOpen g) ≃ₐ[Γ(C₀, U.val)] Localization.Away g :=
     (IsLocalization.algEquiv (Submonoid.powers g) (Localization.Away g)
       Γ(C₀, C₀.basicOpen g)).symm
   have hg : g ∉ q.asIdeal := by
-    show q ∈ PrimeSpectrum.basicOpen g
-    rw [← U.2.fromSpec_preimage_basicOpen]
+    change q ∈ PrimeSpectrum.basicOpen g
+    rw [← U.property.fromSpec_preimage_basicOpen]
     exact hxg
   refine ⟨g, hg, r, fun n => e (ρ (f n)),
     _root_.AlgebraicGeometry.isH1Regular_of_ringHomFlat e.toRingEquiv.toRingHom
       (RingHom.Flat.of_bijective e.toRingEquiv.bijective) _ hfW, ?_⟩
   have hmap : e.toRingHom.comp (C₀.presheaf.map (homOfLE (C₀.basicOpen_le g)).op).hom =
-      algebraMap Γ(C₀, U.1) (Localization.Away g) := by
+      algebraMap Γ(C₀, U.val) (Localization.Away g) := by
     ext b
     exact e.commutes b
   rw [← p.ker_apply U, ← hmap, ← Ideal.map_map, p.ker.map_ideal_basicOpen U g]
-  show Ideal.map e.toRingHom (p.ker.ideal ⟨C₀.basicOpen g, U.2.basicOpen g⟩) = _
+  change Ideal.map e.toRingHom (p.ker.ideal ⟨C₀.basicOpen g, U.property.basicOpen g⟩) = _
   rw [hkerW, Ideal.map_span, ← Set.range_comp]
   rfl
 
@@ -470,7 +470,7 @@ theorem mono_conormalLeftMap (i : Z ⟶ Y) (j : Y ⟶ X) [IsImmersion i] [IsImme
       (homOfLE hCT) (homOfLE hprei) _).symm.trans ?_
     exact (val_map_congr (homOfLE hCT) hx0).trans (map_zero _)
   have hzero' : C.isoZ.inv.hom
-      (C.idealZ.toCotangent ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.2⟩) = 0 :=
+      (C.idealZ.toCotangent ⟨(k : Γ(X, C.V)), C.idealY_le_idealZ k.property⟩) = 0 :=
     (C.leftMap_unit_toCotangent k).symm.trans
       ((val_app_congr (conormalLeftMap i j) (op ((i ≫ j) ⁻¹ᵁ C.V))
         (chartGen_apply C (C.idealY.toCotangent k)).symm).trans hzero)
@@ -478,7 +478,7 @@ theorem mono_conormalLeftMap (i : Z ⟶ Y) (j : Y ⟶ X) [IsImmersion i] [IsImme
     (C.idealZ.toCotangent_eq_zero _).mp (eq_zero_of_iso_inv_eq_zero C.isoZ hzero')
   have hmem : (k : Γ(X, C.V)) ∈ C.idealY * C.idealZ := by
     rw [← chart_inf_sq i j hi C]
-    exact ⟨k.2, hsq⟩
+    exact ⟨k.property, hsq⟩
   refine hs.symm.trans ((TopCat.Presheaf.germ_res_apply'
     ((modulePullback i.toLRSHom.toShHom).obj
       (ClosedImmersion.conormalSheaf j.liftCoborder.toLRSHom.toShHom)).val.presheaf

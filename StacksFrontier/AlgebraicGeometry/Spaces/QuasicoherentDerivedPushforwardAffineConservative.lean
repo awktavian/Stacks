@@ -40,11 +40,15 @@ derived direct image of a module is its direct image, and the module case applie
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -61,34 +65,35 @@ variable {W Y : AlgebraicSpaces B S hS}
 
 /-- **A quasi-coherent module with zero direct image along an affine morphism is zero.** -/
 theorem isZero_of_isZero_modulePushforward_of_isAffineHom (g : W ⟶ Y)
-    (hg : IsAffineHom B S hS g.hom) (F : Modules.{u, u} B S hS W.1 W.2)
+    (hg : IsAffineHom B S hS g.hom) (F : Modules.{u, u} B S hS W.obj W.property)
     (hF : F.IsQuasicoherentOnSite) (h : IsZero ((modulePushforward B S hS g).obj F)) :
     IsZero F := by
   have hrep := relativelyRepresentable_of_isAffineHom B S hS g hg
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS W.1 W.2 F hF
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS W.obj W.property F hF
   have h' : IsZero ((smallBaseChangeModulePushforward.{u, u} B S hS g hrep).obj F) :=
     h.of_iso ((modulePushforwardChartIso B S hS g hrep).app F).symm
-  have hsBC : ∀ (V : SmallEtale B S hS Y.1)
+  have hsBC : ∀ (V : SmallEtale B S hS Y.obj)
       (x : F.val.obj (op ((smallBaseChange B S hS g hrep).obj V))), x = 0 := fun V x =>
     (ModuleCat.subsingleton_of_isZero
       ((SheafOfModules.isZero_iff_forall_isZero_obj _ _).mp h' V)).elim x 0
-  have hW' : ∀ (W' : SmallEtale B S hS W.1), HasAffineChartDiagram B S hS g W' →
+  have hW' : ∀ (W' : SmallEtale B S hS W.obj), HasAffineChartDiagram B S hS g W' →
       ∀ x : F.val.obj (op W'), x = 0 := by
     rintro W' ⟨hW'aff, V, q, hq, hVaff⟩ x
     let k : W' ⟶ (smallBaseChange B S hS g hrep).obj V :=
-      ObjectProperty.homMk (CostructuredArrow.homMk (hrep.lift W'.1.hom q hq.symm)
+      ObjectProperty.homMk (CostructuredArrow.homMk (hrep.lift W'.obj.hom q hq.symm)
         (hrep.lift_fst _ _ _))
     obtain ⟨y, rfl⟩ :=
       (hcart _ _ (isAffine_smallBaseChange_obj B S hS g hrep hg V hVaff) hW'aff k).2 x
     have : Subsingleton (F.val.obj (op ((smallBaseChange B S hS g hrep).obj V))) :=
       ⟨fun a b => (hsBC V a).trans (hsBC V b).symm⟩
     rw [Subsingleton.elim y 0, map_zero]
-  have key : ∀ {A A' A'' : (smallEtaleRingedSite B S hS W.1 W.2).C} (a : A' ⟶ A) (b : A'' ⟶ A')
+  have key : ∀ {A A' A'' : (smallEtaleRingedSite B S hS W.obj W.property).C} (a : A' ⟶
+      A) (b : A'' ⟶ A')
       (y : F.val.presheaf.obj (op A)),
       F.val.presheaf.map (b ≫ a).op y = F.val.presheaf.map b.op (F.val.presheaf.map a.op y) := by
     intro A A' A'' a b y
     rw [op_comp, F.val.presheaf.map_comp, ConcreteCategory.comp_apply]
-  refine isZero_of_sections_eq_zero B S hS W.1 W.2 F fun U x => ?_
+  refine isZero_of_sections_eq_zero B S hS W.obj W.property F fun U x => ?_
   let R : Sieve U :=
     { arrows := fun _ f => F.val.presheaf.map f.op x = 0
       downward_closed := by
@@ -101,27 +106,27 @@ theorem isZero_of_isZero_modulePushforward_of_isAffineHom (g : W ⟶ Y)
 section RightDerived
 
 variable (g : W ⟶ Y)
-  (RF : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+  (RF : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
   (α : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RF)
   [RF.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
 
 include α in
 /-- Along an affine `g`, the right derived direct image of `τ_{≥ i}` induces an isomorphism on
 `Hⁱ` of an object of `D_QCoh`. -/
 private theorem isIso_homologyMap_rightDerived_truncGEπ_of_isAffineHom
     (hg : IsAffineHom B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS W.1 W.2) q).obj E).IsQuasicoherentOnSite) (i : ℤ) :
+      (Modules.{u, u} B S hS W.obj W.property) q).obj E).IsQuasicoherentOnSite) (i : ℤ) :
     IsIso ((DerivedCategory.homologyFunctor _ i).map
       (RF.map ((DerivedCategory.TStructure.t.truncGEπ i).app E))) := by
   let PW := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS g) RF α
@@ -144,11 +149,11 @@ private theorem isIso_homologyMap_rightDerived_truncGEπ_of_isAffineHom
 include α in
 /-- The right derived direct image of `τ_{≤ i}` induces an isomorphism on `Hⁱ`. -/
 private theorem isIso_homologyMap_rightDerived_truncLEι
-    (E₁ : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) (i : ℤ) :
+    (E₁ : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) (i : ℤ) :
     IsIso ((DerivedCategory.homologyFunctor _ i).map
       (RF.map ((DerivedCategory.TStructure.t.truncLEι i).app E₁))) := by
   let _ := Functor.IsRightDerivedFunctor.commShift RF α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) ℤ
   have : RF.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor
       (modulePushforward B S hS g) RF α
@@ -175,12 +180,12 @@ include α in
 derived functor `Rg_*` of the direct image along an affine `g`. -/
 theorem isZero_of_isZero_rightDerived_modulePushforward_of_isAffineHom
     (hg : IsAffineHom B S hS g.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hqc : ∀ q : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS W.1 W.2) q).obj E).IsQuasicoherentOnSite)
+      (Modules.{u, u} B S hS W.obj W.property) q).obj E).IsQuasicoherentOnSite)
     (hE : IsZero (RF.obj E)) : IsZero E := by
   let PW := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
   intro i
   have hπ := isIso_homologyMap_rightDerived_truncGEπ_of_isAffineHom B S hS g RF α hg E hqc i
@@ -212,14 +217,14 @@ theorem isZero_of_isZero_rightDerived_modulePushforward_of_isAffineHom
   exact hzE₂.of_iso (((modulePushforward B S hS g).rightDerivedZeroIsoSelf.app M).symm ≪≫
     (Stacks.DerivedFunctor.homologyTotalRightDerivedSingleShiftIso
       (modulePushforward B S hS g) RF α
-      (exists_quasiIso_isKInjective_modules B S hS W.1 W.2) M i i 0 (by simp)).symm ≪≫
+      (exists_quasiIso_isKInjective_modules B S hS W.obj W.property) M i i 0 (by simp)).symm ≪≫
     ((DerivedCategory.homologyFunctor _ i).mapIso (RF.mapIso e)).symm)
 
 end RightDerived
 
 /-- **The canonical `Rg_*` along an affine morphism is conservative on `D_QCoh`.** -/
 theorem isZero_of_isZero_derivedModulePushforward_of_isAffineHom (g : W ⟶ Y)
-    (hg : IsAffineHom B S hS g.hom) (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (hg : IsAffineHom B S hS g.hom) (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hE : QcohDerived B S hS W E) (h : IsZero ((derivedModulePushforward B S hS g).obj E)) :
     IsZero E :=
   isZero_of_isZero_rightDerived_modulePushforward_of_isAffineHom B S hS g

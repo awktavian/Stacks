@@ -157,7 +157,7 @@ local instance sheafTensorAdditiveScheme (W : Scheme.{u}) :
 
 /-- Tensoring with a fixed module on a scheme is additive. -/
 local instance sheafTensorObjAdditiveScheme (W : Scheme.{u}) (M : W.Modules) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor W.sheaf).obj M).Additive :=
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} W.sheaf).obj M).Additive :=
   Stacks.Topology.SheafTensorAdditiveOnOpens.sheafTensorObjAdditive W.sheaf M
 
 /-- Degreewise pullback of modules along a morphism of schemes is additive. -/
@@ -175,7 +175,7 @@ local instance hasMapBifunctorScheme (W : Scheme.{u})
 
 /-- The tensor product is additive in its first variable. -/
 local instance sheafTensorFlipObjAdditive (W : Scheme.{u}) (N : TensorModules W) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor W.sheaf).flip.obj N).Additive where
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} W.sheaf).flip.obj N).Additive where
   map_add {_ _ f g} := by
     change ((Stacks.SheafOfModules.Tensor.sheafTensor W.sheaf).map (f + g)).app N = _
     rw [(Stacks.SheafOfModules.Tensor.sheafTensor W.sheaf).map_add]

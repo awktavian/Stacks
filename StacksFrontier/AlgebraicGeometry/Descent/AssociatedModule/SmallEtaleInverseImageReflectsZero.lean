@@ -139,7 +139,7 @@ public theorem injective_toSheafify_imageOpenPresheaf
   intro x y hxy
   have hcov := Presheaf.equalizerSieve_mem (topology B S hS)
     (toSheafify (topology B S hS) (imageOpenPresheaf B S hS F)) x y hxy
-  refine F.2.isSeparated (imageOpen B S hS (opensObj B S hS U))
+  refine F.property.isSeparated (imageOpen B S hS (opensObj B S hS U))
     (Presheaf.equalizerSieve (F := F.obj) x y) ?_ x y (fun _ _ hf => by exact hf)
   intro p hp
   obtain ⟨q, hq⟩ : p ∈ Set.range ⇑U.ι := hp

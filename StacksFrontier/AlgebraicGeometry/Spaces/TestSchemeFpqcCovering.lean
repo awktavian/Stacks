@@ -107,14 +107,14 @@ private theorem exists_mem_arrows_of_saturate {Y : AlgebraicSpaces B S hS}
       ((schemeSpaceFunctor B S hS).map (pullback.snd g.left f.left) ≫ T'.hom)
     let q₂ : P ⟶ T' := CostructuredArrow.homMk (pullback.snd g.left f.left) rfl
     let q₁ : P ⟶ A := CostructuredArrow.homMk (pullback.fst g.left f.left) (by
-      show (schemeSpaceFunctor B S hS).map (pullback.fst g.left f.left) ≫ A.hom =
+      change (schemeSpaceFunctor B S hS).map (pullback.fst g.left f.left) ≫ A.hom =
         (schemeSpaceFunctor B S hS).map (pullback.snd g.left f.left) ≫ T'.hom
       rw [← CostructuredArrow.w g, ← CostructuredArrow.w f, ← Category.assoc,
         ← Category.assoc, ← Functor.map_comp, ← Functor.map_comp, hcond])
     have hfac : q₂ ≫ f = q₁ ≫ g := CostructuredArrow.hom_ext _ _ hcond.symm
     refine ⟨P, q₂, ?_, exists_preimage_snd_of_isPullback
       ((IsPullback.of_hasPullback g.left f.left).map (BigFppfOver.toScheme B S hS)) t x ht⟩
-    show V.arrows (q₂ ≫ f)
+    change V.arrows (q₂ ≫ f)
     rw [hfac]
     exact V.downward_closed hg q₁
   | transitive X V W _ _ ihV ihW =>
@@ -147,7 +147,7 @@ through each of them. -/
 theorem exists_jointlySurjective_family_of_mem_fpqcTopology {Y : AlgebraicSpaces B S hS}
     {T : SchemesOver Y} {R : Sieve T} (hR : R ∈ fpqcTopology Y T) :
     ∃ (I : Type u) (T' : I → SchemesOver Y) (g : ∀ i, T' i ⟶ T), (∀ i, R.arrows (g i)) ∧
-      IsJointlySurjective B S hS (fun i ↦ (schemeSpace (T' i).left).1)
+      IsJointlySurjective B S hS (fun i ↦ (schemeSpace (T' i).left).obj)
         (fun i ↦ ((schemeSpaceFunctor B S hS).map (g i).left).hom) := by
   choose T' g hg t ht using exists_mem_arrows_of_mem_fpqcTopology B S hS hR
   exact ⟨(testSchemeFunctor Y).obj T, T', g, hg,

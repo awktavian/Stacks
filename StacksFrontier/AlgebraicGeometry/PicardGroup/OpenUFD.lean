@@ -80,12 +80,13 @@ theorem subsingleton_picardGroup_basicOpen (R : CommRingCat.{u}) [IsDomain R]
     [UniqueFactorizationMonoid R] (f : R) (hf : f ≠ 0) :
     Subsingleton (PicardGroup
       (Scheme.Opens.toScheme (X := Spec R) (PrimeSpectrum.basicOpen f)).presheaf
-      (Scheme.Opens.toScheme (X := Spec R) (PrimeSpectrum.basicOpen f)).ringCatSheaf.2) := by
+      (Scheme.Opens.toScheme (X := Spec R) (PrimeSpectrum.basicOpen f)).ringCatSheaf.property) := by
   let S := Localization.Away f
   have : IsDomain S := IsLocalization.Away.isDomain S hf
   have : UniqueFactorizationMonoid S :=
     UniqueFactorizationMonoid.of_isLocalization (S := Submonoid.powers f) S
-  have hS : Subsingleton (PicardGroup (Spec (.of S)).presheaf (Spec (.of S)).ringCatSheaf.2) :=
+  have hS : Subsingleton (PicardGroup (Spec (.of S)).presheaf
+      (Spec (.of S)).ringCatSheaf.property) :=
     subsingleton_picardGroup _ _ fun L hL =>
       have := hL; Stacks.PicardUFD.isTrivial_of_isInvertible_spec_of_ufd S L
   exact Stacks.PicardGroup.subsingleton_of_iso (basicOpenIsoSpecAway f).symm hS
@@ -142,7 +143,7 @@ theorem units_split_opens (R : CommRingCat.{u}) [IsDomain R] [UniqueFactorizatio
   have hi : U.ι ''ᵁ (V ⊓ W) = PrimeSpectrum.basicOpen f ⊓ PrimeSpectrum.basicOpen g := by
     rw [← hV, ← hW]
     exact Opens.ext (Set.image_inter U.ι.isOpenEmbedding.injective)
-  show ∀ w : ((Spec.structureSheaf R).obj.obj (op (U.ι ''ᵁ (V ⊓ W))))ˣ,
+  change ∀ w : ((Spec.structureSheaf R).obj.obj (op (U.ι ''ᵁ (V ⊓ W))))ˣ,
     ∃ (u : ((Spec.structureSheaf R).obj.obj (op (U.ι ''ᵁ V)))ˣ)
       (v : ((Spec.structureSheaf R).obj.obj (op (U.ι ''ᵁ W)))ˣ),
       (Spec.structureSheaf R).obj.map (homOfLE (U.ι.image_mono
@@ -171,8 +172,8 @@ private theorem image_preimage_eq_of_le {R : CommRingCat.{u}} (U T : (Spec R).Op
 image under `U.ι` is `T`. -/
 private theorem subsingleton_picardGroup_preimage {R : CommRingCat.{u}} {U T : (Spec R).Opens}
     {V : U.toScheme.Opens} (h : U.ι ''ᵁ V = T)
-    (hT : Subsingleton (PicardGroup T.toScheme.presheaf T.toScheme.ringCatSheaf.2)) :
-    Subsingleton (PicardGroup V.toScheme.presheaf V.toScheme.ringCatSheaf.2) :=
+    (hT : Subsingleton (PicardGroup T.toScheme.presheaf T.toScheme.ringCatSheaf.property)) :
+    Subsingleton (PicardGroup V.toScheme.presheaf V.toScheme.ringCatSheaf.property) :=
   Stacks.PicardGroup.subsingleton_of_iso (U.ι.isoImage _ ≪≫ (Spec R).isoOfEq h).symm hT
 
 /-- The Picard group of the union of two nonempty principal opens of the spectrum of a UFD is
@@ -181,7 +182,7 @@ theorem subsingleton_picardGroup_two_basicOpens (R : CommRingCat.{u}) [IsDomain 
     [UniqueFactorizationMonoid R] [NormalizationMonoid R] (f g : R) (hf : f ≠ 0) (hg : g ≠ 0)
     (P : (Spec R).Opens)
     (hP : P = PrimeSpectrum.basicOpen f ⊔ PrimeSpectrum.basicOpen g) :
-    Subsingleton (PicardGroup P.toScheme.presheaf P.toScheme.ringCatSheaf.2) := by
+    Subsingleton (PicardGroup P.toScheme.presheaf P.toScheme.ringCatSheaf.property) := by
   have hVim := image_preimage_eq_of_le P (PrimeSpectrum.basicOpen f)
     (by rw [hP]; exact le_sup_left)
   have hWim := image_preimage_eq_of_le P (PrimeSpectrum.basicOpen g)
@@ -204,7 +205,7 @@ regular functions extend, so triviality descends to `U`. -/
 @[stacks 0BDA "part (1)", sga "1 XI 6.5" "factorial-ring example"]
 theorem subsingleton_picardGroup_open_spectrum (R : Type u) [CommRing R] [IsDomain R]
     [UniqueFactorizationMonoid R] (U : (Spec (.of R)).Opens) :
-    Subsingleton (PicardGroup U.toScheme.presheaf U.toScheme.ringCatSheaf.2) := by
+    Subsingleton (PicardGroup U.toScheme.presheaf U.toScheme.ringCatSheaf.property) := by
   classical
   by_cases hU : IsEmpty U.toScheme
   · exact Stacks.PicardGroup.subsingleton_of_isEmpty hU
@@ -228,7 +229,7 @@ Affine space over `R` is the spectrum of `R[ι]`, which is again a unique factor
 @[stacks 0BDA "part (2)", ega "I 2.4.8" "more general"]
 theorem subsingleton_picardGroup_open_affineSpace (R : Type u) [CommRing R] [IsDomain R]
     [UniqueFactorizationMonoid R] (ι : Type u) (U : (AffineSpace ι (Spec (.of R))).Opens) :
-    Subsingleton (PicardGroup U.toScheme.presheaf U.toScheme.ringCatSheaf.2) :=
+    Subsingleton (PicardGroup U.toScheme.presheaf U.toScheme.ringCatSheaf.property) :=
   Stacks.PicardGroup.subsingleton_of_iso
     (Scheme.Hom.preimageIso (AffineSpace.SpecIso ι (.of R)).symm.hom U)
     (subsingleton_picardGroup_open_spectrum (MvPolynomial ι R) _)

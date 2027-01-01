@@ -48,12 +48,17 @@ sheaf, so strict perfectness and the two cohomological conditions survive, and t
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.postcompSliceModuleEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 
 namespace AlgebraicGeometry.RingedSite
@@ -142,44 +147,46 @@ approximation of `K|_Z` above degree `m` is restricted along `h` and carried acr
 equivalence of Stacks 04M0 to a strictly perfect approximation of `(f^*K)|_V` above degree `m`.
 -/
 theorem exists_approximation_over_postcomp {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C) (Z : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (hf : IsEtale B S hS f.hom) (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property)
+        ℤ) (m : ℤ)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C) (Z : (smallEtaleRingedSite B S hS X.obj
+        X.property).C)
     (h : (smallEtaleRingedSitePostcomp B S hS f hf).obj V ⟶ Z)
     (P : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).over Z)) ℤ)
+      (smallEtaleRingedSite B S hS X.obj X.property).O).over Z)) ℤ)
     (hP : IsStrictlyPerfect ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).over Z) P)
-    (α : P ⟶ (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K Z)
+      (smallEtaleRingedSite B S hS X.obj X.property).O).over Z) P)
+    (α : P ⟶ (smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K Z)
     (hiso : ∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap α j))
     (hepi : Epi (HomologicalComplex.homologyMap α m)) :
     ∃ P' : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V)) ℤ,
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V)) ℤ,
       IsStrictlyPerfect ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).over V) P' ∧
-        ∃ β : P' ⟶ (smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).over V) P' ∧
+        ∃ β : P' ⟶ (smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex
           (((etaleModulePullback B S hS f hf).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) V,
           (∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap β j)) ∧
             Epi (HomologicalComplex.homologyMap β m) := by
   let pull := etaleModulePullback B S hS f hf
-  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
+  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
   let M := SheafOfModules.overMap.{u} R h
   let F := (postcompSliceModuleEquivalence B S hS f hf V).functor
   let c₁ : (M.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K Z) ≅
-      (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K
+        ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K Z) ≅
+      (smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj V) :=
     (Stacks.SheafOfModules.overFunctorMapComplexIso.{u} R h).app K
   let c₂ : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K
+        ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K
           ((smallEtaleRingedSitePostcomp B S hS f hf).obj V)) ≅
-      (smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex
+      (smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex
         ((pull.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) V :=
     (Functor.mapHomologicalComplexCompIso (overEtaleModulePullbackIso B S hS f hf V)
         (ComplexShape.up ℤ)).app K ≪≫
       ((Functor.mapHomologicalComplexCompIso (Iso.refl _) (ComplexShape.up ℤ)).app K).symm
   let β : (F.mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((M.mapHomologicalComplex (ComplexShape.up ℤ)).obj P) ⟶
-      (smallEtaleRingedSite B S hS Y.1 Y.2).restrictComplex
+      (smallEtaleRingedSite B S hS Y.obj Y.property).restrictComplex
         ((pull.mapHomologicalComplex (ComplexShape.up ℤ)).obj K) V :=
     (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
         ((M.mapHomologicalComplex (ComplexShape.up ℤ)).map α ≫ c₁.hom) ≫ c₂.hom
@@ -190,12 +197,12 @@ theorem exists_approximation_over_postcomp {X Y : AlgebraicSpaces B S hS} (f : Y
 
 /-- The identity chart of the space represented by an étale chart `V`, composed with the chart
 map, is `V` again. -/
-def postcompChartIdChartHom {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.1) :
+def postcompChartIdChartHom {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.obj) :
     (smallEtaleRingedSitePostcomp B S hS (chartToSpace B S hS X V)
       (isEtale_chartToSpace B S hS X V)).obj (chartIdChart B S hS X V) ⟶ V :=
   ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _) (by
-    change yoneda.map (𝟙 _) ≫ V.1.hom = (chartIdChart B S hS X V).1.hom ≫ V.1.hom
-    have h : (chartIdChart B S hS X V).1.hom = 𝟙 _ := rfl
+    change yoneda.map (𝟙 _) ≫ V.obj.hom = (chartIdChart B S hS X V).obj.hom ≫ V.obj.hom
+    have h : (chartIdChart B S hS X V).obj.hom = 𝟙 _ := rfl
     rw [h, CategoryTheory.Functor.map_id]
     rfl))
 
@@ -206,19 +213,20 @@ with a map to `K|_V` which is an isomorphism on cohomology above degree `m` and 
 degree `m` gives a strictly perfect complex of modules on the algebraic space `V` itself with
 such a map to the pullback of `K` along the chart. -/
 theorem exists_chartApproximation {X : AlgebraicSpaces B S hS}
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (m : ℤ)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (P : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).over V)) ℤ)
+      (smallEtaleRingedSite B S hS X.obj X.property).O).over V)) ℤ)
     (hP : IsStrictlyPerfect ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).over V) P)
-    (α : P ⟶ (smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K V)
+      (smallEtaleRingedSite B S hS X.obj X.property).O).over V) P)
+    (α : P ⟶ (smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K V)
     (hiso : ∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap α j))
     (hepi : Epi (HomologicalComplex.homologyMap α m)) :
     ∃ P' : CochainComplex
-        (Modules.{u, u} B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2) ℤ,
+        (Modules.{u, u} B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property) ℤ,
       IsStrictlyPerfect (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2).O) P' ∧
+        (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
+            (chartSpace B S hS X V).property).O) P' ∧
         ∃ γ : P' ⟶ ((etaleModulePullback B S hS (chartToSpace B S hS X V)
             (isEtale_chartToSpace B S hS X V)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K,
           (∀ j : ℤ, m < j → IsIso (HomologicalComplex.homologyMap γ j)) ∧
@@ -227,7 +235,7 @@ theorem exists_chartApproximation {X : AlgebraicSpaces B S hS}
     (isEtale_chartToSpace B S hS X V) K m (chartIdChart B S hS X V) V (postcompChartIdChartHom V)
     P hP α hiso hepi
   exact RingedSite.exists_approximation_of_over_terminal
-    (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2)
+    (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property)
     (isTerminal_chartIdChart B S hS X V) _ m P₁ hP₁ β hβ hβ'
 
 end AlgebraicGeometry.Space

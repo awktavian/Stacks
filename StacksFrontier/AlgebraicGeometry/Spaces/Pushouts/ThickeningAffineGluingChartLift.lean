@@ -89,10 +89,11 @@ theorem pushoutGluing_spec_of_chartLift :
     let hatlas : HasThickeningAffineAtlases B S hS :=
       hasThickeningAffineAtlases_of_chartLift B S hS hlift
     letI := hasPushout_of_isThickening_of_isAffineHom B S hS hatlas i f hi hf
-    (∀ Z : Over (pushout i f), Z.left.1.IsRepresentable →
-        ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj Z).obj.left.left.1.IsRepresentable ∧
+    (∀ Z : Over (pushout i f), Z.left.obj.IsRepresentable →
         ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj
-          Z).obj.right.left.1.IsRepresentable) ∧
+            Z).obj.left.left.obj.IsRepresentable ∧
+        ((pushoutBaseChangeFunctor B S hS hatlas i f hi hf).obj
+          Z).obj.right.left.obj.IsRepresentable) ∧
       Nonempty (pushoutGluingFunctor B S hS hatlas i f hi hf ⊣
         pushoutBaseChangeFunctor B S hS hatlas i f hi hf) ∧
       (∀ T : pushoutGluingData B S hS i f,
@@ -104,9 +105,9 @@ theorem pushoutGluing_spec_of_chartLift :
               T.obj.left.hom ≫ pushout.inr i f ∧
             u' ≫ ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).hom =
               T.obj.right.hom ≫ pushout.inl i f) ∧
-      (∀ T : pushoutGluingData B S hS i f, T.obj.left.left.1.IsRepresentable →
-        T.obj.right.left.1.IsRepresentable →
-        ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).left.1.IsRepresentable) := by
+      (∀ T : pushoutGluingData B S hS i f, T.obj.left.left.obj.IsRepresentable →
+        T.obj.right.left.obj.IsRepresentable →
+        ((pushoutGluingFunctor B S hS hatlas i f hi hf).obj T).left.obj.IsRepresentable) := by
   intro hatlas
   let := hasPushout_of_isThickening_of_isAffineHom B S hS hatlas i f hi hf
   exact ⟨fun Z hZ => ⟨isRepresentable_pushoutBaseChangeFunctor_obj_left hatlas i f hi hf Z hZ,

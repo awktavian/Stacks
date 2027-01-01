@@ -320,9 +320,9 @@ public theorem modulesSections_eq_of_locally_eq {X : Scheme.{u}} (N : X.Modules)
         (Scheme.Modules.presheaf N).map (homOfLE hle).op t) : s = t := by
   choose! V' hle hx heq using h
   exact TopCat.Sheaf.eq_of_locally_eq' (⟨Scheme.Modules.presheaf N, N.isSheaf⟩ : TopCat.Sheaf _ _)
-    (fun x : {x : X.carrier // x ∈ V} => V' x.1) V (fun x => homOfLE (hle x.1 x.2))
+    (fun x : {x : X.carrier // x ∈ V} => V' x.val) V (fun x => homOfLE (hle x.val x.property))
     (fun x hx' => TopologicalSpace.Opens.mem_iSup.2 ⟨⟨x, hx'⟩, hx x hx'⟩) s t
-    fun x => heq x.1 x.2
+    fun x => heq x.val x.property
 
 /-- **The action on the sections over an open is compatible with restriction to a smaller open.**
 This is `Stacks.AlgebraicGeometry.ModuleHomGlue.localApp_map` read through
@@ -362,13 +362,13 @@ basis (`AlgebraicGeometry.Scheme.isBasis_affineOpens`), so this is
 public theorem localAppOpen_eq_of_affineOpens {X : Scheme.{u}} {U U' : X.Opens}
     {M N : X.Modules} (ψ : M.restrict U.ι ⟶ N.restrict U.ι)
     (ψ' : M.restrict U'.ι ⟶ N.restrict U'.ι)
-    (h : ∀ (k : X.affineOpens) (hkU : k.1 ≤ U) (hkU' : k.1 ≤ U'),
+    (h : ∀ (k : X.affineOpens) (hkU : k.val ≤ U) (hkU' : k.val ≤ U'),
       localAppOpen U ψ hkU = localAppOpen U' ψ' hkU')
     {V : X.Opens} (hVU : V ≤ U) (hVU' : V ≤ U') :
     localAppOpen U ψ hVU = localAppOpen U' ψ' hVU' := by
   refine localAppOpen_eq_of_locally_eq ψ ψ' hVU hVU' fun x hx => ?_
   obtain ⟨t, ⟨k, hk, rfl⟩, hxk, hkV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   exact ⟨k, hkV, hxk, h ⟨k, hk⟩ (hkV.trans hVU) (hkV.trans hVU')⟩
 
 /-- **An isomorphism of coherent `ℐ`-adic systems glues over an open cover from agreement on the
@@ -380,7 +380,7 @@ public theorem existsUnique_coherentSystemIso_of_affineComparison {X : Scheme.{u
     [IsLocallyNoetherian X] (I : X.IdealSheafData) {J : Type u} (U : J → X.Opens)
     (hU : IsOpenCover U) {S T : CoherentAdicSystems I}
     (ε : ∀ j, (restrictFunctor I (U j).ι).obj S ≅ (restrictFunctor I (U j).ι).obj T)
-    (hε : ∀ (i j : J) (n : ℕᵒᵖ) (k : X.affineOpens) (hki : k.1 ≤ U i) (hkj : k.1 ≤ U j),
+    (hε : ∀ (i j : J) (n : ℕᵒᵖ) (k : X.affineOpens) (hki : k.val ≤ U i) (hkj : k.val ≤ U j),
       localAppOpen (U i) ((ε i).hom.hom.app n) hki =
         localAppOpen (U j) ((ε j).hom.hom.app n) hkj) :
     ∃! d : S ≅ T, ∀ j, (restrictFunctor I (U j).ι).map d.hom = (ε j).hom :=
@@ -396,7 +396,7 @@ everywhere. -/
 public theorem existsUnique_hom_of_affineComparison {X : Scheme.{u}} {M N : X.Modules}
     {ι : Type u} {U : ι → X.Opens} (hU : ⨆ i, U i = ⊤)
     (ψ : ∀ i, M.restrict (U i).ι ⟶ N.restrict (U i).ι)
-    (hψ : ∀ (i j : ι) (k : X.affineOpens) (hki : k.1 ≤ U i) (hkj : k.1 ≤ U j),
+    (hψ : ∀ (i j : ι) (k : X.affineOpens) (hki : k.val ≤ U i) (hkj : k.val ≤ U j),
       localAppOpen (U i) (ψ i) hki = localAppOpen (U j) (ψ j) hkj) :
     ∃! φ : M ⟶ N, ∀ (i : ι) (V : X.Opens) (hV : V ≤ U i),
       Scheme.Modules.Hom.app φ V = localAppOpen (U i) (ψ i) hV :=
@@ -449,12 +449,12 @@ public theorem sectionMap_eq_of_affineOpens {X : Scheme.{u}} {M N : X.Modules} {
     (hg' : ∀ (V W : X.Opens) (hV : V ≤ U') (hWV : W ≤ V) (s : Γ(M, V)),
       g' W (hWV.trans hV) ((Scheme.Modules.presheaf M).map (homOfLE hWV).op s) =
         (Scheme.Modules.presheaf N).map (homOfLE hWV).op (g' V hV s))
-    (h : ∀ (k : X.affineOpens) (hkU : k.1 ≤ U) (hkU' : k.1 ≤ U'), g k.1 hkU = g' k.1 hkU')
+    (h : ∀ (k : X.affineOpens) (hkU : k.val ≤ U) (hkU' : k.val ≤ U'), g k.val hkU = g' k.val hkU')
     {V : X.Opens} (hVU : V ≤ U) (hVU' : V ≤ U') :
     g V hVU = g' V hVU' := by
   refine sectionMap_eq_of_locally_eq g g' hg hg' hVU hVU' fun x hx => ?_
   obtain ⟨t, ⟨k, hk, rfl⟩, hxk, hkV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   exact ⟨k, hkV, hxk, h ⟨k, hk⟩ (hkV.trans hVU) (hkV.trans hVU')⟩
 
 /-- **The glueing of morphisms of sheaves of modules on sections, with the overlap hypothesis
@@ -471,8 +471,8 @@ public theorem existsUnique_hom_of_cover_affineApp {X : Scheme.{u}} {M N : X.Mod
     (hres : ∀ (i : ι) (V W : X.Opens) (hV : V ≤ U i) (hWV : W ≤ V) (s : Γ(M, V)),
       g i W (hWV.trans hV) ((Scheme.Modules.presheaf M).map (homOfLE hWV).op s) =
         (Scheme.Modules.presheaf N).map (homOfLE hWV).op (g i V hV s))
-    (hg : ∀ (i j : ι) (k : X.affineOpens) (hki : k.1 ≤ U i) (hkj : k.1 ≤ U j),
-      g i k.1 hki = g j k.1 hkj) :
+    (hg : ∀ (i j : ι) (k : X.affineOpens) (hki : k.val ≤ U i) (hkj : k.val ≤ U j),
+      g i k.val hki = g j k.val hkj) :
     ∃! φ : M ⟶ N, ∀ (i : ι) (V : X.Opens) (hV : V ≤ U i),
       Scheme.Modules.Hom.app φ V = g i V hV :=
   existsUnique_hom_of_cover_app hU g hsmul hres

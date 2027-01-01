@@ -90,7 +90,7 @@ public theorem exists_open_geometricallyIrreducible_of_denseOpenIso {X X' Y : Sc
     simpa using this
   refine ⟨⟨V₁, hV₁o⟩ ⊓ ⟨V₂, hV₂o⟩, Set.nonempty_coe_sort.mpr hinter, ?_⟩
   refine geometricallyIrreducible_morphismRestrict_of_forall f _ fun v ↦ ?_
-  obtain ⟨hv₁, hv₂⟩ : (v : Y) ∈ V₁ ∧ (v : Y) ∈ V₂ := v.2
+  obtain ⟨hv₁, hv₂⟩ : (v : Y) ∈ V₁ ∧ (v : Y) ∈ V₂ := v.property
   rw [Scheme.Opens.ι_apply]
   refine geometricallyIrreducible_fiberToSpecResidueField_of_dense_opens_comp f _ U
     (hV₁ _ hv₁) ?_

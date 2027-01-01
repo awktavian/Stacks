@@ -72,16 +72,16 @@ The presheaf of such morphisms on the big fppf site of `S` is a sheaf
 small étale site of `X` into the big fppf site preserves sheaves
 (`AlgebraicGeometry.Space.SmallEtale.isSheaf_comp_toOver`). -/
 abbrev chartPointsSheaf (X : AlgebraicSpaces B S hS) (T : Scheme.{u}) :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type u) :=
-  ⟨(SmallEtale.toOver B S hS X.1).op ⋙ schemePoints B S hS T,
-    SmallEtale.isSheaf_comp_toOver B S hS X.1 (isSheaf_schemePoints B S hS T)⟩
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type u) :=
+  ⟨(SmallEtale.toOver B S hS X.obj).op ⋙ schemePoints B S hS T,
+    SmallEtale.isSheaf_comp_toOver B S hS X.obj (isSheaf_schemePoints B S hS T)⟩
 
 variable (f : X ⟶ Y)
 
 /-- The chart morphism `f_s : U ⟶ V` of `(f_small, f♯)` followed by the structure morphism of
 `V` to the base, as a map from `f_small⁻¹h_V` into
 `AlgebraicGeometry.Space.chartPointsSheaf`. -/
-def chartSchemeHomOverMap (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] :
+def chartSchemeHomOverMap (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] :
     (invRep (smallEtaleRingedToposHom B S hS f) V).obj ⟶
       (chartPointsSheaf X (B.inclusion.obj (B.obj hS))).obj where
   app U := ↾fun s ↦ chartSchemeHom (smallEtaleRingedToposHom B S hS f) V U.unop s ≫
@@ -94,7 +94,7 @@ def chartSchemeHomOverMap (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] :
 
 /-- The structure morphism of the chart `U` of `X` to the base, as a map from `f_small⁻¹h_V`
 into `AlgebraicGeometry.Space.chartPointsSheaf`; it does not depend on the section. -/
-def chartStructureMap (V : SmallEtale B S hS Y.1) :
+def chartStructureMap (V : SmallEtale B S hS Y.obj) :
     (invRep (smallEtaleRingedToposHom B S hS f) V).obj ⟶
       (chartPointsSheaf X (B.inclusion.obj (B.obj hS))).obj where
   app U := ↾fun _ ↦ B.inclusion.map U.unop.obj.left.hom
@@ -105,8 +105,8 @@ def chartStructureMap (V : SmallEtale B S hS Y.1) :
 
 /-- The value of `AlgebraicGeometry.Space.chartSchemeHomOverMap` at a section `s` over `U` is
 `f_s` followed by the structure morphism of `V` to the base. -/
-theorem chartSchemeHomOverMap_app (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)]
-    (U : SmallEtale B S hS X.1)
+theorem chartSchemeHomOverMap_app (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)]
+    (U : SmallEtale B S hS X.obj)
     (s : (invRep (smallEtaleRingedToposHom B S hS f) V).obj.obj (op U)) :
     (chartSchemeHomOverMap f V).app (op U) s =
       chartSchemeHom (smallEtaleRingedToposHom B S hS f) V U s ≫
@@ -115,7 +115,7 @@ theorem chartSchemeHomOverMap_app (V : SmallEtale B S hS Y.1) [IsAffine (chartSc
 
 /-- The value of `AlgebraicGeometry.Space.chartStructureMap` at any section over `U` is the
 structure morphism of `U` to the base. -/
-theorem chartStructureMap_app (V : SmallEtale B S hS Y.1) (U : SmallEtale B S hS X.1)
+theorem chartStructureMap_app (V : SmallEtale B S hS Y.obj) (U : SmallEtale B S hS X.obj)
     (s : (invRep (smallEtaleRingedToposHom B S hS f) V).obj.obj (op U)) :
     (chartStructureMap f V).app (op U) s = B.inclusion.map U.obj.left.hom :=
   rfl
@@ -123,7 +123,7 @@ theorem chartStructureMap_app (V : SmallEtale B S hS Y.1) (U : SmallEtale B S hS
 /-- `AlgebraicGeometry.Space.chartSchemeHomOverMap` and
 `AlgebraicGeometry.Space.chartStructureMap` agree on the sections coming from chart maps over
 `f`. -/
-theorem chartFiberToInvRep_comp_chartSchemeHomOverMap (V : SmallEtale B S hS Y.1)
+theorem chartFiberToInvRep_comp_chartSchemeHomOverMap (V : SmallEtale B S hS Y.obj)
     [IsAffine (chartSch V)] :
     chartFiberToInvRep f V ≫ chartSchemeHomOverMap f V =
       chartFiberToInvRep f V ≫ chartStructureMap f V := by
@@ -134,7 +134,7 @@ theorem chartFiberToInvRep_comp_chartSchemeHomOverMap (V : SmallEtale B S hS Y.1
 
 /-- `AlgebraicGeometry.Space.chartSchemeHomOverMap` and
 `AlgebraicGeometry.Space.chartStructureMap` are equal. -/
-theorem chartSchemeHomOverMap_eq_chartStructureMap (V : SmallEtale B S hS Y.1)
+theorem chartSchemeHomOverMap_eq_chartStructureMap (V : SmallEtale B S hS Y.obj)
     [IsAffine (chartSch V)] :
     chartSchemeHomOverMap f V = chartStructureMap f V :=
   ((W_chartFiberToInvRep f V).homEquiv

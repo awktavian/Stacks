@@ -268,20 +268,20 @@ theorem chartLoc_agree_zero (a b : EquationChart i 0) (V : X.Opens) (ha : V ≤ 
         (equationsClosedSet_equationChart i a) V ha x =
       chartLoc i π p b.ambient b.equations (isCutOutByEquationsOn_equationChart i b)
         (equationsClosedSet_equationChart i b) V hb x := by
-  have hcov : V ≤ ⨆ W : {W : X.affineOpens // (W : X.Opens) ≤ V}, (W.1 : X.Opens) := by
+  have hcov : V ≤ ⨆ W : {W : X.affineOpens // (W : X.Opens) ≤ V}, (W.val : X.Opens) := by
     intro y hy
     obtain ⟨_, ⟨W, hW, rfl⟩, hyW, hWV⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hy V.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hy V.is_open'
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨⟨W, hW⟩, hWV⟩, hyW⟩
   refine TopCat.Sheaf.eq_of_locally_eq'
     (F := (⟨(gysinTarget i π 0 p).presheaf, (gysinTarget i π 0 p).isSheaf⟩ :
       TopCat.Sheaf Ab.{u} X))
-    (fun W : {W : X.affineOpens // (W : X.Opens) ≤ V} => (W.1 : X.Opens))
-    V (fun W => homOfLE W.2) hcov _ _ fun W => ?_
-  rw [← chartLoc_res i π p _ _ _ _ V (W.1 : X.Opens) W.2 ha x,
-    ← chartLoc_res i π p _ _ _ _ V (W.1 : X.Opens) W.2 hb x]
-  exact chartLoc_agree_zero_of_isAffineOpen i π p a b (W.1 : X.Opens) W.1.2
-    (W.2.trans ha) (W.2.trans hb) _
+    (fun W : {W : X.affineOpens // (W : X.Opens) ≤ V} => (W.val : X.Opens))
+    V (fun W => homOfLE W.property) hcov _ _ fun W => ?_
+  rw [← chartLoc_res i π p _ _ _ _ V (W.val : X.Opens) W.property ha x,
+    ← chartLoc_res i π p _ _ _ _ V (W.val : X.Opens) W.property hb x]
+  exact chartLoc_agree_zero_of_isAffineOpen i π p a b (W.val : X.Opens) W.val.property
+    (W.property.trans ha) (W.property.trans hb) _
 
 end Zero
 

@@ -73,6 +73,13 @@ spellings, so that Mathlib's instances for restriction of scalars are not found 
 * [Stacks Project, Tag 079Q](https://stacks.math.columbia.edu/tag/079Q)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.isIso_derivedPullbackAdjunction_unit
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.preservesFiniteColimits_pushforwardTopos
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.preservesFiniteLimits_pushforwardTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -233,7 +240,7 @@ abbrev epsilonRestrictedUnit :
 /-- `Rε_* ∘ f_*` is a right derived functor of `ε_* ∘ f_*`: the comparison of `f_*` is
 invertible, `f_*` being exact, and that of `Rε_*` is invertible at the direct image of a
 K-injective complex by `isIso_derivedEpsilonPushforwardUnit_app_pushforwardTopos`. -/
-instance isRightDerivedFunctor_restrictedEpsilon :
+theorem isRightDerivedFunctor_restrictedEpsilon :
     (f.toRingedToposSiteHom.pushforwardTopos.mapDerivedCategory ⋙
         derivedEpsilonPushforward.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)).IsRightDerivedFunctor
@@ -246,6 +253,9 @@ instance isRightDerivedFunctor_restrictedEpsilon :
     (fun _ _ ↦ NatIso.isIso_app_of_isIso
       f.toRingedToposSiteHom.pushforwardTopos.mapDerivedCategoryFactorsh.symm.hom _)
     (fun I _ ↦ isIso_derivedEpsilonPushforwardUnit_app_pushforwardTopos f I)
+
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.isRightDerivedFunctor_restrictedEpsilon
 
 /-- `f_*^{ch} ∘ Rε_*` is a right derived functor of `f_*^{ch} ∘ ε_*`: the comparison of `Rε_*`
 is invertible on a K-injective complex, and that of the exact chaotic restriction everywhere. -/

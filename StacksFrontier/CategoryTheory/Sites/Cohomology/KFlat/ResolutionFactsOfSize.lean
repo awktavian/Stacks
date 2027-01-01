@@ -17,10 +17,10 @@ acyclic.
 
 `StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.KFlatPullbackAlongRingedTopoi`
 proves both, inside sections whose ringed topoi are at
-`AlgebraicGeometry.RingedTopos.{u, u, u}`.  This file proves them with the universe of the
+`AlgebraicGeometry.RingedSite.{u, u, u}`.  This file proves them with the universe of the
 sections of the structure sheaf independent of the two universes of the site, which is what a
 consumer at the small étale ringed topos of an algebraic space,
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, needs.
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, needs.
 
 ## Main results
 

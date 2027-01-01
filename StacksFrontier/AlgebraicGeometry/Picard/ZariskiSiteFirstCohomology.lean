@@ -98,9 +98,9 @@ named because instance search does not find it through the universe constraints 
 site. -/
 local instance zariskiPicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup (schemeRingedSite X).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup (schemeRingedSite X).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).property
 
 /-- **Stacks Project, Tag 03P8, the Zariski identification.** For any scheme `X` there is a
 canonical isomorphism of abelian groups `H¹_{Zar}(X, 𝐆_m) = Pic(X)`. -/
@@ -109,7 +109,7 @@ H¹_syntomic, H¹_smooth and H¹_étale with H¹_Zar are not covered"]
 def zariskiH1UnitsAddEquivPicardGroup :
     Sheaf.H (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (schemeRingedSite X)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (schemeRingedSite X).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup (schemeRingedSite X)
     (schemeRingedSite_isLocallyRinged X)
 
@@ -120,10 +120,10 @@ generators. -/
 theorem zariskiH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O))
     (hL : Stacks.SheafOfModules.IsInvertible (schemeRingedSite X).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).property L) :
     (zariskiH1UnitsAddEquivPicardGroup X).symm
         (Stacks.SheafOfModules.Picard.classOf (schemeRingedSite X).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf (schemeRingedSite X).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (schemeRingedSite X))
         (Quotient.mk (Stacks.Cohomology.Torsors.torsorSetoid

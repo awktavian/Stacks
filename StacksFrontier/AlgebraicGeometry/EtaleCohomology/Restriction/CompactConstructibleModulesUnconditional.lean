@@ -77,8 +77,8 @@ The inverse image along small étale base change and the sheafification of presh
 along small étale base change and the sheafification on the slices proved rather than assumed"]
 public theorem IsConstructibleModuleSheaf.isFinitelyPresentable_unconditional
     (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type (u + 1)) [CommRing R] [IsNoetherianRing R]
-    [CompactSpace X.1] [QuasiSeparatedSpace X.1]
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (hF : IsConstructibleModuleSheaf B X R F) :
     IsFinitelyPresentable.{u + 1} F :=
   IsConstructibleModuleSheaf.isFinitelyPresentable B X R F hF

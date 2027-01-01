@@ -229,7 +229,7 @@ noncomputable def prodDecomposition :
 block. -/
 noncomputable def prodToDirectSum (n : ℕ) :
     (symmetricPower n R (M × N)) →ₗ[R] DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N)) :=
+      (fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N)) :=
   (blockProj n (fun pq => TensorProduct R (symmetricPower pq.1 R M)
       (symmetricPower pq.2 R N))).comp
     (prodDecomposition.toLinearMap.comp (Submodule.subtype (symmetricPower n R (M × N))))
@@ -241,7 +241,7 @@ theorem prodDecomposition_symm_lof_tmul (n p q : ℕ) (h : p + q = n)
     prodDecomposition.symm (blockIncl (R := R) n
         (fun pq => TensorProduct R (symmetricPower pq.1 R M) (symmetricPower pq.2 R N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N))
+          (fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b))) =
       SymPow.symAlgMap (LinearMap.inl R M N) (a : SymmetricAlgebra R M) *
         SymPow.symAlgMap (LinearMap.inr R M N) (b : SymmetricAlgebra R N) := by
@@ -249,7 +249,7 @@ theorem prodDecomposition_symm_lof_tmul (n p q : ℕ) (h : p + q = n)
       (blockIncl (R := R) n
         (fun pq => TensorProduct R (symmetricPower pq.1 R M) (symmetricPower pq.2 R N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N))
+          (fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b))) =
       (a : SymmetricAlgebra R M) ⊗ₜ[R] (b : SymmetricAlgebra R N) := by
     rw [LinearEquiv.symm_apply_eq]
@@ -266,12 +266,12 @@ theorem prodDecomposition_symm_lof_tmul_mem (n p q : ℕ) (h : p + q = n)
     prodDecomposition.symm (blockIncl (R := R) n
         (fun pq => TensorProduct R (symmetricPower pq.1 R M) (symmetricPower pq.2 R N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N))
+          (fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N))
           ⟨(p, q), h⟩ (a ⊗ₜ[R] b))) ∈ symmetricPower n R (M × N) := by
   rw [prodDecomposition_symm_lof_tmul]
   have hmem := Submodule.mul_mem_mul
-    (symAlgMap_mapsTo p (LinearMap.inl R M N) _ a.2)
-    (symAlgMap_mapsTo q (LinearMap.inr R M N) _ b.2)
+    (symAlgMap_mapsTo p (LinearMap.inl R M N) _ a.property)
+    (symAlgMap_mapsTo q (LinearMap.inr R M N) _ b.property)
   rwa [show (symmetricPower p R (M × N)) * symmetricPower q R (M × N) =
       (LinearMap.range (SymmetricAlgebra.ι R (M × N))) ^ (p + q) from (pow_add _ p q).symm,
     h] at hmem
@@ -280,12 +280,12 @@ theorem prodDecomposition_symm_lof_tmul_mem (n p q : ℕ) (h : p + q = n)
 `Symⁿ(M × N)`. -/
 theorem prodDecomposition_symm_blockIncl_mem (n : ℕ)
     (pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n})
-    (t : TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N)) :
+    (t : TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N)) :
     prodDecomposition.symm (blockIncl (R := R) n
         (fun pq => TensorProduct R (symmetricPower pq.1 R M) (symmetricPower pq.2 R N))
         (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-          (fun pq => TensorProduct R (symmetricPower pq.1.1 R M)
-            (symmetricPower pq.1.2 R N)) pq t)) ∈ symmetricPower n R (M × N) := by
+          (fun pq => TensorProduct R (symmetricPower pq.val.1 R M)
+            (symmetricPower pq.val.2 R N)) pq t)) ∈ symmetricPower n R (M × N) := by
   obtain ⟨⟨p, q⟩, h⟩ := pq
   induction t using TensorProduct.inductionOn with
   | add x y hx hy =>
@@ -296,7 +296,7 @@ theorem prodDecomposition_symm_blockIncl_mem (n : ℕ)
 /-- The extraction map sends the preimage of `blockIncl y` under `prodDecomposition` back to `y`. -/
 private theorem prodToDirectSum_symm_blockIncl (n : ℕ)
     (y : DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N))
+      fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N))
     (hmem : prodDecomposition.symm (blockIncl (R := R) n
       (fun pq => TensorProduct R (symmetricPower pq.1 R M) (symmetricPower pq.2 R N)) y) ∈
         symmetricPower n R (M × N)) :
@@ -313,10 +313,10 @@ private theorem prodToDirectSum_symm_blockIncl (n : ℕ)
 `prodDecomposition`, and that preimage is carried back to it by the extraction map. -/
 theorem exists_prodToDirectSum_eq (n : ℕ)
     (y : DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N)) :
+      fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N)) :
     ∃ w : symmetricPower n R (M × N), prodToDirectSum n w = y := by
   have hmem : ∀ z : DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N)),
+      (fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N)),
       prodDecomposition.symm (blockIncl (R := R) n
           (fun pq => TensorProduct R (symmetricPower pq.1 R M) (symmetricPower pq.2 R N)) z)
         ∈ symmetricPower n R (M × N) := by
@@ -370,7 +370,7 @@ theorem tensorProdDecomposition_bidegSpanProd_le (k : ℕ) :
   rintro _ ⟨z, ⟨p, q, h, a, b, rfl⟩, rfl⟩
   rw [SetLike.mem_coe, LinearEquiv.coe_toLinearMap, tensorProdDecomposition_tmul]
   refine ⟨DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = k}
-    (fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N))
+    (fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N))
     ⟨(p, q), h⟩ (a ⊗ₜ[R] b), ?_⟩
   simp only [blockIncl, DirectSum.toModule_lof]
 
@@ -396,8 +396,9 @@ theorem bidegSpanProd_mul_le (k l : ℕ) :
           obtain ⟨i, j, rfl, a, b, rfl⟩ := hu
           obtain ⟨i', j', rfl, a', b', rfl⟩ := hv
           rw [Algebra.TensorProduct.tmul_mul_tmul]
-          exact tmul_mem_bidegSpanProd_of_mem (by omega) (SetLike.mul_mem_graded a.2 a'.2)
-            (SetLike.mul_mem_graded b.2 b'.2)
+          exact tmul_mem_bidegSpanProd_of_mem (by omega)
+            (SetLike.mul_mem_graded a.property a'.property)
+            (SetLike.mul_mem_graded b.property b'.property)
       | zero => rw [mul_zero]; exact Submodule.zero_mem _
       | add v₁ v₂ _ _ ih₁ ih₂ => rw [mul_add]; exact Submodule.add_mem _ ih₁ ih₂
       | smul c v _ ih => rw [mul_smul_comm]; exact Submodule.smul_mem _ _ ih
@@ -452,7 +453,7 @@ theorem bijective_prodToDirectSum (n : ℕ) :
         (fun pq => TensorProduct R (symmetricPower pq.1 R M) (symmetricPower pq.2 R N))) := by
     have halg : SymmetricAlgebra.prodToTensorProd (x : SymmetricAlgebra R (M × N)) ∈
         bidegSpanProd (R := R) (M := M) (N := N) n :=
-      prodToTensorProd_mem_bidegSpanProd _ x.2
+      prodToTensorProd_mem_bidegSpanProd _ x.property
     have hmap : prodDecomposition (x : SymmetricAlgebra R (M × N)) =
         tensorProdDecomposition
           (SymmetricAlgebra.prodToTensorProd (x : SymmetricAlgebra R (M × N))) := by
@@ -481,7 +482,7 @@ theorem bijective_prodToDirectSum (n : ℕ) :
 `Sym(M × N) ≅ Sym M ⊗ Sym N`. -/
 noncomputable def prodEquivDirectSum (n : ℕ) :
     (symmetricPower n R (M × N)) ≃ₗ[R] DirectSum {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-      (fun pq => TensorProduct R (symmetricPower pq.1.1 R M) (symmetricPower pq.1.2 R N)) :=
+      (fun pq => TensorProduct R (symmetricPower pq.val.1 R M) (symmetricPower pq.val.2 R N)) :=
   LinearEquiv.ofBijective (prodToDirectSum n) (bijective_prodToDirectSum n)
 
 /-- `prodEquivDirectSum` is given by `prodToDirectSum`. -/
@@ -495,8 +496,8 @@ theorem prodEquivDirectSum_symm_lof_tmul_coe (n p q : ℕ) (h : p + q = n)
     (a : symmetricPower p R M) (b : symmetricPower q R N) :
     (((prodEquivDirectSum (R := R) (M := M) (N := N) n).symm
           (DirectSum.lof R {pq : ℕ × ℕ // pq.1 + pq.2 = n}
-            (fun pq => TensorProduct R (symmetricPower pq.1.1 R M)
-              (symmetricPower pq.1.2 R N))
+            (fun pq => TensorProduct R (symmetricPower pq.val.1 R M)
+              (symmetricPower pq.val.2 R N))
             ⟨(p, q), h⟩ (a ⊗ₜ[R] b)) : symmetricPower n R (M × N)) :
         SymmetricAlgebra R (M × N)) =
       SymPow.symAlgMap (LinearMap.inl R M N) (a : SymmetricAlgebra R M) *

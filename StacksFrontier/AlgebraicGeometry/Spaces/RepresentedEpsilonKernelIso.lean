@@ -70,12 +70,12 @@ theorem isLocallyInjective_representedEpsilonKernelModel_over
     (hZW : Z ≤ (BigFppfOver.toScheme B S hS).map φ ⁻¹ᵁ W) (hZ : IsAffineOpen Z)
     (hW : IsAffineOpen W) :
     Presheaf.IsLocallyInjective ((SmallEtale.topology B S hS
-        (representedAlgebraicSpace B S hS U).1).over
+        (representedAlgebraicSpace B S hS U).obj).over
           (representedEpsilonChartDiagram B S hS φ hZW).U)
       (Functor.whiskerLeft (Over.forget (representedEpsilonChartDiagram B S hS φ hZW).U).op
         ((PresheafOfModules.toPresheaf _).map (representedEpsilonKernelModel B S hS φ))) := by
   refine Stacks.PresheafOfModules.isLocallyInjective_whiskerLeft_over_of_forall_eq_zero
-    (C := SmallEtale B S hS (representedAlgebraicSpace B S hS U).1)
+    (C := SmallEtale B S hS (representedAlgebraicSpace B S hS U).obj)
     (representedEpsilonKernelModel B S hS φ) _ fun V' w hw => ?_
   with_reducible exact
     exists_covering_representedEpsilonKernelPullbackModel_map_eq_zero B S hS φ hZW hZ hW V' w hw

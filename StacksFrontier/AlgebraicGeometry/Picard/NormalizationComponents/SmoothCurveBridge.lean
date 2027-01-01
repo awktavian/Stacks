@@ -90,12 +90,12 @@ theorem finiteDimensional_finrank_torsionBy_of_addEquiv {A : Type*} [AddCommGrou
     FiniteDimensional (ZMod ℓ) (AddSubgroup.torsionBy A (ℓ : ℤ)) ∧
       Module.finrank (ZMod ℓ) (AddSubgroup.torsionBy A (ℓ : ℤ)) = m := by
   let f : AddSubgroup.torsionBy A (ℓ : ℤ) →+ (Fin m → ZMod ℓ) :=
-    { toFun := fun x ↦ e ⟨x.1, x.2⟩
+    { toFun := fun x ↦ e ⟨x.val, x.property⟩
       map_zero' := map_zero e
-      map_add' := fun x y ↦ map_add e ⟨x.1, x.2⟩ ⟨y.1, y.2⟩ }
+      map_add' := fun x y ↦ map_add e ⟨x.val, x.property⟩ ⟨y.val, y.property⟩ }
   have hf : Function.Bijective f :=
     ⟨fun _ _ hxy ↦ Subtype.ext (congrArg Subtype.val (e.injective hxy)),
-      fun z ↦ let ⟨x, hx⟩ := e.surjective z; ⟨⟨x.1, x.2⟩, hx⟩⟩
+      fun z ↦ let ⟨x, hx⟩ := e.surjective z; ⟨⟨x.val, x.property⟩, hx⟩⟩
   let e' := LinearEquiv.ofBijective (f.toZModLinearMap ℓ) hf
   exact ⟨LinearEquiv.finiteDimensional e'.symm,
     e'.finrank_eq.trans (Module.finrank_fin_fun (ZMod ℓ))⟩

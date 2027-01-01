@@ -158,7 +158,7 @@ variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contai
         (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))) ≫
     U.left.fromSpecStalk u₀)
   (hbase : ξ.base.toS = g ≫ U.hom)
-  (r : xR.obj.1 ⟶ x)
+  (r : xR.obj.obj ⟶ x)
   (hr : p.IsCartesian (p.map r) r)
   (hrbase : HEq
     ((eqToHom (Deformation.Artin.chosenBase_eq B S hS p xR.obj).symm ≫

@@ -151,7 +151,7 @@ theorem pullbackPicardClass_normInvertible_eq_zero_of_curve
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
     haveI := hL
     pullbackPicardClass j
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap
           ((modulePullback g.toLRSHom.toShHom).obj L))
         (isInvertible_normInvertible π _ _
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π _
@@ -207,7 +207,7 @@ theorem pullbackPicardClass_normInvertible_fibrePower_eq_zero
     haveI := hL
     pullbackPicardClass j
         (normInvertible π
-          (finiteLocallyFreeNormOfRank π n.factorial n.factorial_pos).1.toMorphismNormMap
+          (finiteLocallyFreeNormOfRank π n.factorial n.factorial_pos).val.toMorphismNormMap
           ((modulePullback (Pi.π (fun _ : Fin n => Over.mk f) i₀).left.toLRSHom.toShHom).obj L))
         (isInvertible_normInvertible π _ _
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π _
@@ -232,7 +232,7 @@ theorem isTrivial_pullback_normInvertible_fibrePower
       (projectiveSpaceOverRing m (CommRingCat.of k)).ringCatIsSheaf
       ((modulePullback j.toLRSHom.toShHom).obj
         (normInvertible π
-          (finiteLocallyFreeNormOfRank π n.factorial n.factorial_pos).1.toMorphismNormMap
+          (finiteLocallyFreeNormOfRank π n.factorial n.factorial_pos).val.toMorphismNormMap
           ((modulePullback (Pi.π (fun _ : Fin n => Over.mk f) i₀).left.toLRSHom.toShHom).obj
             L))) :=
   (pullbackPicardClass_eq_zero_iff j _ _).mp

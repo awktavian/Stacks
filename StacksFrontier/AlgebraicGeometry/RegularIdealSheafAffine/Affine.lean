@@ -71,8 +71,8 @@ theorem precedingFamilyIdeal_eq_span_image (i : Fin r) (y : X) (hy : y ∈ U) :
 extension of `precedingIdeal f i` along the algebra map from the sections. -/
 private theorem precedingFamilyIdeal_eq_map (i : Fin r) (z : ↥U) :
     letI := TopCat.Presheaf.algebra_section_stalk X.presheaf z
-    precedingFamilyIdeal X.toRingedSpace U f i z.1 z.2
-      = Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk z.1))
+    precedingFamilyIdeal X.toRingedSpace U f i z.val z.property
+      = Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk z.val))
         (RingTheory.RegularIdealSheafAffine.precedingIdeal f i) := by
   rw [precedingFamilyIdeal_eq_span_image, RingTheory.RegularIdealSheafAffine.precedingIdeal,
     Ideal.map_span]
@@ -94,13 +94,13 @@ theorem forall_isRegularRel_germFamily_iff (hU : IsAffineOpen U) (i : Fin r) :
     let _ := TopCat.Presheaf.algebra_section_stalk X.presheaf z
     have _ := hU.isLocalization_stalk z
     have hmz : (hU.primeIdealOf z).asIdeal = m := congrArg PrimeSpectrum.asIdeal hz
-    have hstalk : IsRegularRel (algebraMap Γ(X, U) (X.presheaf.stalk z.1) (f i))
-        (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk z.1))
+    have hstalk : IsRegularRel (algebraMap Γ(X, U) (X.presheaf.stalk z.val) (f i))
+        (Ideal.map (algebraMap Γ(X, U) (X.presheaf.stalk z.val))
           (RingTheory.RegularIdealSheafAffine.precedingIdeal f i)) := by
       rw [← precedingFamilyIdeal_eq_map X U f i z]
-      exact h z.1 z.2
+      exact h z.val z.property
     obtain ⟨t, htT, hta⟩ := exists_mul_mem_of_isRegularRel_localization
-      (hU.primeIdealOf z).asIdeal.primeCompl (X.presheaf.stalk z.1) hstalk a ha
+      (hU.primeIdealOf z).asIdeal.primeCompl (X.presheaf.stalk z.val) hstalk a ha
     exact ⟨t, hmz ▸ htT, hta⟩
   · let _ := TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨y, hy⟩ : ↥U)
     have _ := hU.isLocalization_stalk (⟨y, hy⟩ : ↥U)

@@ -49,12 +49,13 @@ namespace AlgebraicGeometry.RingedSite
 
 variable (X : RingedSite.{u, v, max u v w}) (U : X.C)
 
-/-- A ringed site read as a ringed topos: the same site and the same structure sheaf. -/
-abbrev ringedTopos : RingedTopos.{v, u, max u v w} where
-  C := X.C
-  J := X.J
-  O := X.O
+/-- A ringed site read as a ringed topos: the same site and the same structure sheaf. This is
+the identity, as `AlgebraicGeometry.RingedSite.toRingedTopos` is, here at sections in
+`max u v w`. -/
+abbrev ringedTopos : RingedSite.{u, v, max u v w} := X
 
+-- `(ringedTopos X).O` reduces to `X.O` only once `ringedTopos` is unfolded, which `simp` does
+-- not do by itself: `ringedTopos X` is `X`, not a structure literal.
 /-- The sheaf of rings underlying the structure sheaf of `ringedTopos X` is the sheaf of rings
 underlying the structure sheaf of `X`. -/
 @[simp]

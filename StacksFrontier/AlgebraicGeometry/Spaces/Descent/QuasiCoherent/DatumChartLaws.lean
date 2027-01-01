@@ -102,7 +102,7 @@ theorem transitionHom_sect_restrict (D : DescentDatum B S hS Yi f) {T : Algebrai
     (i j : I) (v : T ⟶ pair B S hS Yi f i j) (vi : T ⟶ Yi i) (vj : T ⟶ Yi j)
     (hvj : IsEtale B S hS vj.hom)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
-    {U U' : SmallEtale B S hS T.1} (c : U' ⟶ U)
+    {U U' : SmallEtale B S hS T.obj} (c : U' ⟶ U)
     (m : ((modulePullback B S hS vi).obj (D.F i)).val.obj (.op U)) :
     etaleSect B S hS vj hvj (D.F j) U'
         ((transitionHom B S hS Yi f D i j v vi vj hi hj).val.app (.op U')
@@ -125,7 +125,7 @@ theorem transitionSect_restrict (D : DescentDatum B S hS Yi f) {T : AlgebraicSpa
     (i j : I) (v : T ⟶ pair B S hS Yi f i j) (vi : T ⟶ Yi i) (vj : T ⟶ Yi j)
     (hvi : IsEtale B S hS vi.hom) (hvj : IsEtale B S hS vj.hom)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
-    {U U' : SmallEtale B S hS T.1} (c : U' ⟶ U)
+    {U U' : SmallEtale B S hS T.obj} (c : U' ⟶ U)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS vi hvi).obj U))) :
     etaleSect B S hS vj hvj (D.F j) U'
         ((transitionHom B S hS Yi f D i j v vi vj hi hj).val.app (.op U')
@@ -148,10 +148,10 @@ third agree, on a section, with the component of that third.  The three morphism
 identified with the three components by hypotheses, which is what lets a consumer state the
 conclusion in its own spelling of them. -/
 theorem hom_val_app_comp_congr {D₀ : AlgebraicSpaces B S hS}
-    {P Q R : Modules.{u, u} B S hS D₀.1 D₀.2} {e : P ≅ Q} {e' : Q ≅ R} {e'' : P ≅ R}
+    {P Q R : Modules.{u, u} B S hS D₀.obj D₀.property} {e : P ≅ Q} {e' : Q ≅ R} {e'' : P ≅ R}
     (h : e ≪≫ e' = e'') (ψ : P ⟶ Q) (ψ' : Q ⟶ R) (ψ'' : P ⟶ R)
     (hψ : ψ = e.hom) (hψ' : ψ' = e'.hom) (hψ'' : ψ'' = e''.hom)
-    (U : SmallEtale B S hS D₀.1) (m : P.val.obj (.op U)) :
+    (U : SmallEtale B S hS D₀.obj) (m : P.val.obj (.op U)) :
     ψ'.val.app (.op U) (ψ.val.app (.op U) m) = ψ''.val.app (.op U) m := by
   subst hψ hψ' hψ''
   rw [← h]
@@ -172,7 +172,7 @@ theorem transitionHom_comp_apply (D : DescentDatum B S hS Yi f) (i j k : I)
     (hij₀ : vij ≫ pairFst B S hS Yi f i j = vi) (hij₁ : vij ≫ pairSnd B S hS Yi f i j = vj)
     (hjk₀ : vjk ≫ pairFst B S hS Yi f j k = vj) (hjk₁ : vjk ≫ pairSnd B S hS Yi f j k = vk)
     (hik₀ : vik ≫ pairFst B S hS Yi f i k = vi) (hik₁ : vik ≫ pairSnd B S hS Yi f i k = vk)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (m : ((modulePullback B S hS vi).obj (D.F i)).val.obj (.op U)) :
     (transitionHom B S hS Yi f D j k vjk vj vk hjk₀ hjk₁).val.app (.op U)
         ((transitionHom B S hS Yi f D i j vij vi vj hij₀ hij₁).val.app (.op U) m) =
@@ -204,7 +204,7 @@ theorem transitionSect_comp (D : DescentDatum B S hS Yi f) (i j k : I)
     (hij₀ : vij ≫ pairFst B S hS Yi f i j = vi) (hij₁ : vij ≫ pairSnd B S hS Yi f i j = vj)
     (hjk₀ : vjk ≫ pairFst B S hS Yi f j k = vj) (hjk₁ : vjk ≫ pairSnd B S hS Yi f j k = vk)
     (hik₀ : vik ≫ pairFst B S hS Yi f i k = vi) (hik₁ : vik ≫ pairSnd B S hS Yi f i k = vk)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS vi hvi).obj U))) :
     etaleSect B S hS vk hvk (D.F k) U
         ((transitionHom B S hS Yi f D j k vjk vj vk hjk₀ hjk₁).val.app (.op U)

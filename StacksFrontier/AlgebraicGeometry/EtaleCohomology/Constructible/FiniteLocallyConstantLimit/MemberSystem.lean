@@ -87,32 +87,34 @@ public theorem systemStageHom_refl {j : I} (h : j ≤ j) : systemStageHom B Dg h
 /-- The base change `W ×_{X_i} X_j → W ×_{X_i} X_k` of the transition morphism `X_j → X_k`, for
 stages `i ≤ k ≤ j`. -/
 public def memberSystemHom {j k : {j : I // i ≤ j}} (h : k ≤ j) :
-    pullback W.obj.hom (systemStageHom B Dg j.2) ⟶ pullback W.obj.hom (systemStageHom B Dg k.2) :=
-  pullback.map W.obj.hom (systemStageHom B Dg j.2) W.obj.hom (systemStageHom B Dg k.2) (𝟙 _)
-    (systemStageHom B Dg (show k.1 ≤ j.1 from h)) (𝟙 _)
+    pullback W.obj.hom (systemStageHom B Dg j.property) ⟶ pullback W.obj.hom (systemStageHom B Dg
+        k.property) :=
+  pullback.map W.obj.hom (systemStageHom B Dg j.property) W.obj.hom (systemStageHom B Dg
+      k.property) (𝟙 _)
+    (systemStageHom B Dg (show k.val ≤ j.val from h)) (𝟙 _)
     (by rw [Category.comp_id, Category.id_comp])
     (by rw [Category.comp_id, systemStageHom_comp])
 
 /-- The base change of a transition morphism is the identity on the `W`-component. -/
 @[reassoc (attr := simp)]
 public theorem memberSystemHom_fst {j k : {j : I // i ≤ j}} (h : k ≤ j) :
-    memberSystemHom B Dg i W h ≫ pullback.fst W.obj.hom (systemStageHom B Dg k.2) =
-      pullback.fst W.obj.hom (systemStageHom B Dg j.2) :=
+    memberSystemHom B Dg i W h ≫ pullback.fst W.obj.hom (systemStageHom B Dg k.property) =
+      pullback.fst W.obj.hom (systemStageHom B Dg j.property) :=
   (pullback.lift_fst _ _ _).trans (Category.comp_id _)
 
 /-- The base change of a transition morphism is the transition morphism on the stage
 component. -/
 @[reassoc (attr := simp)]
 public theorem memberSystemHom_snd {j k : {j : I // i ≤ j}} (h : k ≤ j) :
-    memberSystemHom B Dg i W h ≫ pullback.snd W.obj.hom (systemStageHom B Dg k.2) =
-      pullback.snd W.obj.hom (systemStageHom B Dg j.2) ≫
-        systemStageHom B Dg (show k.1 ≤ j.1 from h) :=
+    memberSystemHom B Dg i W h ≫ pullback.snd W.obj.hom (systemStageHom B Dg k.property) =
+      pullback.snd W.obj.hom (systemStageHom B Dg j.property) ≫
+        systemStageHom B Dg (show k.val ≤ j.val from h) :=
   pullback.lift_snd _ _ _
 
 /-- **The member system.** For an object `W` of the small étale site of the stage `X_i`, the
 inverse system `j ↦ W ×_{X_i} X_j` of base changes, indexed by the stages beyond `i`. -/
 public abbrev memberSystem : {j : I // i ≤ j}ᵒᵖ ⥤ B.Scheme where
-  obj j := pullback W.obj.hom (systemStageHom B Dg j.unop.2)
+  obj j := pullback W.obj.hom (systemStageHom B Dg j.unop.property)
   map {j k} e := memberSystemHom B Dg i W (leOfHom e.unop)
   map_id j := by
     apply pullback.hom_ext <;> simp
@@ -121,7 +123,7 @@ public abbrev memberSystem : {j : I // i ≤ j}ᵒᵖ ⥤ B.Scheme where
 
 /-- The objects of the member system are the base changes `W ×_{X_i} X_j`. -/
 public theorem memberSystem_obj (j : {j : I // i ≤ j}) :
-    (memberSystem B Dg i W).obj (op j) = pullback W.obj.hom (systemStageHom B Dg j.2) :=
+    (memberSystem B Dg i W).obj (op j) = pullback W.obj.hom (systemStageHom B Dg j.property) :=
   rfl
 
 /-- The transition morphisms of the member system are the base changes of the transition
@@ -134,8 +136,8 @@ public theorem systemStageHom_memberSystem {j k : {j : I // i ≤ j}} (h : k ≤
 @[reassoc (attr := simp)]
 public theorem systemStageHom_memberSystem_fst {j k : {j : I // i ≤ j}} (h : k ≤ j) :
     systemStageHom B (memberSystem B Dg i W) h ≫
-        pullback.fst W.obj.hom (systemStageHom B Dg k.2) =
-      pullback.fst W.obj.hom (systemStageHom B Dg j.2) :=
+        pullback.fst W.obj.hom (systemStageHom B Dg k.property) =
+      pullback.fst W.obj.hom (systemStageHom B Dg j.property) :=
   memberSystemHom_fst B Dg i W h
 
 /-- The transition morphisms of the member system are the transition morphisms of the original
@@ -143,33 +145,33 @@ system on the stage component. -/
 @[reassoc (attr := simp)]
 public theorem systemStageHom_memberSystem_snd {j k : {j : I // i ≤ j}} (h : k ≤ j) :
     systemStageHom B (memberSystem B Dg i W) h ≫
-        pullback.snd W.obj.hom (systemStageHom B Dg k.2) =
-      pullback.snd W.obj.hom (systemStageHom B Dg j.2) ≫
-        systemStageHom B Dg (show k.1 ≤ j.1 from h) :=
+        pullback.snd W.obj.hom (systemStageHom B Dg k.property) =
+      pullback.snd W.obj.hom (systemStageHom B Dg j.property) ≫
+        systemStageHom B Dg (show k.val ≤ j.val from h) :=
   memberSystemHom_snd B Dg i W h
 
 /-- The base change `W ×_{X_i} X → W ×_{X_i} X_j` of the projection `X → X_j`, for a stage
 `j` beyond `i`. -/
 public def memberConeHom (j : {j : I // i ≤ j}) :
     pullback W.obj.hom (coneStageHom B Dg c hX i) ⟶
-      pullback W.obj.hom (systemStageHom B Dg j.2) :=
-  pullback.map W.obj.hom (coneStageHom B Dg c hX i) W.obj.hom (systemStageHom B Dg j.2) (𝟙 _)
-    (coneStageHom B Dg c hX j.1) (𝟙 _)
+      pullback W.obj.hom (systemStageHom B Dg j.property) :=
+  pullback.map W.obj.hom (coneStageHom B Dg c hX i) W.obj.hom (systemStageHom B Dg j.property) (𝟙 _)
+    (coneStageHom B Dg c hX j.val) (𝟙 _)
     (by rw [Category.comp_id, Category.id_comp])
     (by rw [Category.comp_id, coneStageHom_comp])
 
 /-- The base change of a projection is the identity on the `W`-component. -/
 @[reassoc (attr := simp)]
 public theorem memberConeHom_fst (j : {j : I // i ≤ j}) :
-    memberConeHom B Dg c hX i W j ≫ pullback.fst W.obj.hom (systemStageHom B Dg j.2) =
+    memberConeHom B Dg c hX i W j ≫ pullback.fst W.obj.hom (systemStageHom B Dg j.property) =
       pullback.fst W.obj.hom (coneStageHom B Dg c hX i) :=
   (pullback.lift_fst _ _ _).trans (Category.comp_id _)
 
 /-- The base change of a projection is the projection on the stage component. -/
 @[reassoc (attr := simp)]
 public theorem memberConeHom_snd (j : {j : I // i ≤ j}) :
-    memberConeHom B Dg c hX i W j ≫ pullback.snd W.obj.hom (systemStageHom B Dg j.2) =
-      pullback.snd W.obj.hom (coneStageHom B Dg c hX i) ≫ coneStageHom B Dg c hX j.1 :=
+    memberConeHom B Dg c hX i W j ≫ pullback.snd W.obj.hom (systemStageHom B Dg j.property) =
+      pullback.snd W.obj.hom (coneStageHom B Dg c hX i) ≫ coneStageHom B Dg c hX j.val :=
   pullback.lift_snd _ _ _
 
 /-- The base changes of the projections are compatible with the base changes of the
@@ -220,7 +222,7 @@ public theorem coneStageHom_memberCone (j : {j : I // i ≤ j}) :
 public theorem coneStageHom_memberCone_fst (j : {j : I // i ≤ j}) :
     coneStageHom B (memberSystem B Dg i W) (memberCone B Dg c hX i W)
         (memberCone_contains B Dg c hX i W) j ≫
-        pullback.fst W.obj.hom (systemStageHom B Dg j.2) =
+        pullback.fst W.obj.hom (systemStageHom B Dg j.property) =
       pullback.fst W.obj.hom (coneStageHom B Dg c hX i) :=
   memberConeHom_fst B Dg c hX i W j
 
@@ -229,8 +231,8 @@ public theorem coneStageHom_memberCone_fst (j : {j : I // i ≤ j}) :
 public theorem coneStageHom_memberCone_snd (j : {j : I // i ≤ j}) :
     coneStageHom B (memberSystem B Dg i W) (memberCone B Dg c hX i W)
         (memberCone_contains B Dg c hX i W) j ≫
-        pullback.snd W.obj.hom (systemStageHom B Dg j.2) =
-      pullback.snd W.obj.hom (coneStageHom B Dg c hX i) ≫ coneStageHom B Dg c hX j.1 :=
+        pullback.snd W.obj.hom (systemStageHom B Dg j.property) =
+      pullback.snd W.obj.hom (coneStageHom B Dg c hX i) ≫ coneStageHom B Dg c hX j.val :=
   memberConeHom_snd B Dg c hX i W j
 
 /-- The cone over the stages beyond `i` of the original system obtained from a cone over the
@@ -240,7 +242,7 @@ public def memberStageCone (s : Cone (memberSystem B Dg i W ⋙ B.inclusion)) :
   pt := s.pt
   π :=
     { app j := s.π.app j ≫ B.inclusion.map (pullback.snd W.obj.hom
-        (systemStageHom B Dg j.unop.2))
+        (systemStageHom B Dg j.unop.property))
       naturality j k e := by
         dsimp only [Functor.const_obj_obj, Functor.const_obj_map, Functor.comp_map]
         rw [Category.id_comp, ← s.w e, Category.assoc, Functor.comp_map, Category.assoc]
@@ -250,9 +252,10 @@ public def memberStageCone (s : Cone (memberSystem B Dg i W ⋙ B.inclusion)) :
 
 /-- The base change of a transition morphism is cartesian over that transition morphism. -/
 public theorem isPullback_memberSystemHom {j k : {j : I // i ≤ j}} (h : k ≤ j) :
-    IsPullback (memberSystemHom B Dg i W h) (pullback.snd W.obj.hom (systemStageHom B Dg j.2))
-      (pullback.snd W.obj.hom (systemStageHom B Dg k.2))
-      (systemStageHom B Dg (show k.1 ≤ j.1 from h)) := by
+    IsPullback (memberSystemHom B Dg i W h) (pullback.snd W.obj.hom
+        (systemStageHom B Dg j.property))
+      (pullback.snd W.obj.hom (systemStageHom B Dg k.property))
+      (systemStageHom B Dg (show k.val ≤ j.val from h)) := by
   refine IsPullback.of_right ?_ (memberSystemHom_snd B Dg i W h) (IsPullback.of_hasPullback _ _)
   rw [memberSystemHom_fst, systemStageHom_comp]
   exact IsPullback.of_hasPullback _ _
@@ -273,9 +276,9 @@ system are. -/
 public theorem isAffineHom_memberSystem_fst
     (haff : ∀ {p q : Iᵒᵖ} (e : p ⟶ q), IsAffineHom (B.inclusion.map (Dg.map e)))
     (j : {j : I // i ≤ j}) :
-    IsAffineHom (B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg j.2))) :=
+    IsAffineHom (B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg j.property))) :=
   MorphismProperty.of_isPullback
-    ((IsPullback.of_hasPullback W.obj.hom (systemStageHom B Dg j.2)).map B.inclusion).flip
+    ((IsPullback.of_hasPullback W.obj.hom (systemStageHom B Dg j.property)).map B.inclusion).flip
       (haff _)
 
 variable {B Dg i W} in
@@ -288,7 +291,7 @@ public theorem memberSystem_compactSpace
   have := isAffineHom_memberSystem_fst haff (W := W) p
   have : CompactSpace (B.inclusion.obj W.obj.left) := hW
   exact QuasiCompact.compactSpace_of_compactSpace
-    (B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg p.2)))
+    (B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg p.property)))
 
 variable {B Dg i W} in
 /-- The stages of the member system are quasi-separated when `W` is quasi-separated and the
@@ -300,7 +303,7 @@ public theorem memberSystem_quasiSeparatedSpace
   have := isAffineHom_memberSystem_fst haff (W := W) p
   have : QuasiSeparatedSpace (B.inclusion.obj W.obj.left) := hW
   exact quasiSeparatedSpace_of_quasiSeparated
-    (B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg p.2)))
+    (B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg p.property)))
 
 /-- At the stage `i` itself, the first projection of `W ×_{X_i} X_i` followed by the structure
 morphism of `W` is the second projection. -/
@@ -312,10 +315,10 @@ public theorem pullback_fst_hom_systemStageHom_refl :
 /-- The `W`-components of the legs of a cone over the member system agree. -/
 public theorem memberSystem_cone_fst (s : Cone (memberSystem B Dg i W ⋙ B.inclusion))
     (j : {j : I // i ≤ j}) :
-    s.π.app (op j) ≫ B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg j.2)) =
+    s.π.app (op j) ≫ B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg j.property)) =
       s.π.app (op ⟨i, le_rfl⟩) ≫
         B.inclusion.map (pullback.fst W.obj.hom (systemStageHom B Dg (le_refl i))) := by
-  rw [← s.w (homOfLE j.2 : (⟨i, le_rfl⟩ : {j : I // i ≤ j}) ⟶ j).op, Category.assoc]
+  rw [← s.w (homOfLE j.property : (⟨i, le_rfl⟩ : {j : I // i ≤ j}) ⟶ j).op, Category.assoc]
   exact (congrArg (s.π.app (op j) ≫ ·) ((B.inclusion.map_comp _ _).symm.trans
     (congrArg B.inclusion.map (memberSystemHom_fst B Dg i W _)))).symm
 
@@ -344,7 +347,7 @@ public def memberConeIsLimit (hc : IsLimit c) : IsLimit (memberCone B Dg c hX i 
       have hl2 := hpb.lift_snd _ _ (hcomm s)
       generalize hpb.lift _ _ (hcomm s) = L at hl1 hl2 ⊢
       apply ((IsPullback.of_hasPullback W.obj.hom
-        (systemStageHom B Dg j.unop.2)).map B.inclusion).hom_ext
+        (systemStageHom B Dg j.unop.property)).map B.inclusion).hom_ext
       · refine (Category.assoc _ _ _).trans (Eq.trans ?_ (memberSystem_cone_fst B Dg i W s
           j.unop).symm)
         refine Eq.trans ?_ hl1
@@ -352,7 +355,7 @@ public def memberConeIsLimit (hc : IsLimit c) : IsLimit (memberCone B Dg c hX i 
           (congrArg B.inclusion.map (memberConeHom_fst B Dg c hX i W j.unop)))
       · refine (Category.assoc _ _ _).trans (Eq.trans ?_
           (hc'.fac (memberStageCone B Dg i W s) j))
-        refine Eq.trans ?_ (congrArg (· ≫ B.inclusion.map (coneStageHom B Dg c hX j.unop.1))
+        refine Eq.trans ?_ (congrArg (· ≫ B.inclusion.map (coneStageHom B Dg c hX j.unop.val))
           hl2)
         refine Eq.trans ?_ (Category.assoc _ _ _).symm
         exact congrArg (L ≫ ·) ((B.inclusion.map_comp _ _).symm.trans
@@ -367,7 +370,7 @@ public def memberConeIsLimit (hc : IsLimit c) : IsLimit (memberCone B Dg c hX i 
       · refine Eq.trans ?_ (hpb.lift_snd _ _ (hcomm s)).symm
         refine hc'.uniq (memberStageCone B Dg i W s) _ fun j => ?_
         refine Eq.trans ?_ (congrArg (· ≫ B.inclusion.map (pullback.snd W.obj.hom
-          (systemStageHom B Dg j.unop.2))) (hm j))
+          (systemStageHom B Dg j.unop.property))) (hm j))
         refine (Category.assoc _ _ _).trans (Eq.trans ?_ (Category.assoc _ _ _).symm)
         exact congrArg (m ≫ ·) ((B.inclusion.map_comp _ _).symm.trans
           ((congrArg B.inclusion.map (memberConeHom_snd B Dg c hX i W j.unop)).symm.trans

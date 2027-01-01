@@ -59,15 +59,15 @@ theorem exists_frobenius_section (U : X.Opens) (s : Γ(Y, π ⁻¹ᵁ U)) :
   · have : Nonempty U := ⟨⟨_, hU⟩⟩
     obtain ⟨k, hk⟩ := hpow (germY π U hU s)
     obtain ⟨a, ha⟩ := exists_germToFunctionField_eq_of_forall_mem_range X U k fun x => by
-      have : IsIntegrallyClosed (X.presheaf.stalk x.1) := IsNormal.stalk_normal x.1
+      have : IsIntegrallyClosed (X.presheaf.stalk x.val) := IsNormal.stalk_normal x.val
       refine IsIntegrallyClosed.isIntegral_iff.mp ?_
-      let : Algebra (X.presheaf.stalk x.1) Y.functionField :=
+      let : Algebra (X.presheaf.stalk x.val) Y.functionField :=
         ((dominantFunctionFieldMap π).comp
-          (algebraMap (X.presheaf.stalk x.1) X.functionField)).toAlgebra
-      have hy : _root_.IsIntegral (X.presheaf.stalk x.1) (germY π U hU s) := by
+          (algebraMap (X.presheaf.stalk x.val) X.functionField)).toAlgebra
+      have hy : _root_.IsIntegral (X.presheaf.stalk x.val) (germY π U hU s) := by
         obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-          X.isBasis_affineOpens.exists_subset_of_mem_open x.2 U.isOpen
-        have : Nonempty V := ⟨⟨x.1, hxV⟩⟩
+          X.isBasis_affineOpens.exists_subset_of_mem_open x.property U.isOpen
+        have : Nonempty V := ⟨⟨x.val, hxV⟩⟩
         have hηV : genericPoint X ∈ V := Stacks.Divisors.genericPoint_mem_of_nonempty V
         have hηV' := genericPoint_mem_preimage π V hηV
         let A := Γ(X, V)
@@ -89,23 +89,23 @@ theorem exists_frobenius_section (U : X.Opens) (s : Γ(Y, π ⁻¹ᵁ U)) :
           rw [Y.presheaf.germ_res_apply]
         have h1 : _root_.IsIntegral A (germY π U hU s) :=
           hg ▸ (IsIntegral.of_finite A sV).map g
-        let : Algebra A (X.presheaf.stalk x.1) :=
-          TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x.1, hxV⟩ : V)
-        have : IsScalarTower A (X.presheaf.stalk x.1) X.functionField :=
-          functionField_isScalarTower X V ⟨x.1, hxV⟩
-        have : IsScalarTower A (X.presheaf.stalk x.1) Y.functionField :=
+        let : Algebra A (X.presheaf.stalk x.val) :=
+          TopCat.Presheaf.algebra_section_stalk X.presheaf (⟨x.val, hxV⟩ : V)
+        have : IsScalarTower A (X.presheaf.stalk x.val) X.functionField :=
+          functionField_isScalarTower X V ⟨x.val, hxV⟩
+        have : IsScalarTower A (X.presheaf.stalk x.val) Y.functionField :=
           IsScalarTower.of_algebraMap_eq' (by
             ext a
             change _ = dominantFunctionFieldMap π (algebraMap _ X.functionField
-              (algebraMap A (X.presheaf.stalk x.1) a))
+              (algebraMap A (X.presheaf.stalk x.val) a))
             rw [← IsScalarTower.algebraMap_apply]
             rfl)
         exact h1.tower_top
-      have hyp : _root_.IsIntegral (X.presheaf.stalk x.1) (germY π U hU s ^ p) := hy.pow p
-      have : IsScalarTower (X.presheaf.stalk x.1) X.functionField Y.functionField :=
+      have hyp : _root_.IsIntegral (X.presheaf.stalk x.val) (germY π U hU s ^ p) := hy.pow p
+      have : IsScalarTower (X.presheaf.stalk x.val) X.functionField Y.functionField :=
         IsScalarTower.of_algebraMap_eq' rfl
       rw [← hk] at hyp
-      exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom (X.presheaf.stalk x.1)
+      exact (isIntegral_algHom_iff (IsScalarTower.toAlgHom (X.presheaf.stalk x.val)
         X.functionField Y.functionField) (dominantFunctionFieldMap π).injective).mp hyp
     refine ⟨a, fun hU' => ?_⟩
     rw [← hk, ← ha]

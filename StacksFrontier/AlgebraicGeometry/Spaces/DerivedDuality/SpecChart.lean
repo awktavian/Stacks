@@ -28,8 +28,6 @@ open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.SmallEtale
 
 variable (R : CommRingCat.{u}) [IsNoetherianRing R] (E : BigEtaleSite.{u})

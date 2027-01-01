@@ -59,10 +59,6 @@ universe u v
 
 namespace Stacks.SheafOfModules
 
-attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing SheafedSpace.sheaf sheafCompose
-  ModuleCat.restrictScalars
-
 variable (X : RingedSpace.{u, u}) (I : (SheafOfModules.unit (structureSheafRing X)).Submodule)
 
 /-! ### The quotient of the structure sheaf by an ideal subsheaf -/

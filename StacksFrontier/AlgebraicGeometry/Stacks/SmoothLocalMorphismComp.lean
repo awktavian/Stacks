@@ -91,16 +91,16 @@ right by `AlgebraicGeometry.Stack.representingMap_comp` and that computation at 
 uniqueness half of **Stacks 04SW** then produces the 2-isomorphism. -/
 theorem nonempty_twoIso_associatedMap_comp
     (F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (p : F ⟶ G) (q : G ⟶ H) :
-    Nonempty ((associatedMap B S hS (p ≫ q)).1 ≅
-      (associatedMap B S hS p).1 ≫ (associatedMap B S hS q).1) := by
+    Nonempty ((associatedMap B S hS (p ≫ q)).val ≅
+      (associatedMap B S hS p).val ≫ (associatedMap B S hS q).val) := by
   have hcomp : representingMap B S hS (fibredCategory B S hS F) (fibredCategory B S hS H) F H
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      ((associatedMap B S hS p).1 ≫ (associatedMap B S hS q).1) =
+      ((associatedMap B S hS p).val ≫ (associatedMap B S hS q).val) =
       representingMap B S hS (fibredCategory B S hS F) (fibredCategory B S hS H) F H
         (StacksRepresentableCFG.EquivalenceOver.refl _)
         (StacksRepresentableCFG.EquivalenceOver.refl _)
-        (associatedMap B S hS (p ≫ q)).1 := by
+        (associatedMap B S hS (p ≫ q)).val := by
     rw [representingMap_comp (𝒜 := fibredCategory B S hS F) (ℬ := fibredCategory B S hS G)
       (𝒞 := fibredCategory B S hS H) B S hS F G H
       (StacksRepresentableCFG.EquivalenceOver.refl _)
@@ -158,13 +158,13 @@ theorem hasPropertyOnSomeSmoothDiagram_comp
   obtain ⟨κ⟩ := nonempty_twoIso_associatedMap_comp B S hS U V W hTopF hTopG
   refine ⟨U, W, hU, hW, a, w, hTopF ≫ hTopG, ⟨?_⟩, hasm, hasu, hwsm,
     hcomp hU hV hW hTopF hTopG hPF hPG⟩
-  calc (associatedMap B S hS (hTopF ≫ hTopG)).1 ≫ w
-      ≅ ((associatedMap B S hS hTopF).1 ≫ (associatedMap B S hS hTopG).1) ≫ w :=
+  calc (associatedMap B S hS (hTopF ≫ hTopG)).val ≫ w
+      ≅ ((associatedMap B S hS hTopF).val ≫ (associatedMap B S hS hTopG).val) ≫ w :=
         Bicategory.whiskerRightIso κ w
-    _ ≅ (associatedMap B S hS hTopF).1 ≫ ((associatedMap B S hS hTopG).1 ≫ w) :=
+    _ ≅ (associatedMap B S hS hTopF).val ≫ ((associatedMap B S hS hTopG).val ≫ w) :=
         Bicategory.associator _ _ _
-    _ ≅ (associatedMap B S hS hTopF).1 ≫ (b ≫ g) := Bicategory.whiskerLeftIso _ ηG
-    _ ≅ ((associatedMap B S hS hTopF).1 ≫ b) ≫ g := (Bicategory.associator _ _ _).symm
+    _ ≅ (associatedMap B S hS hTopF).val ≫ (b ≫ g) := Bicategory.whiskerLeftIso _ ηG
+    _ ≅ ((associatedMap B S hS hTopF).val ≫ b) ≫ g := (Bicategory.associator _ _ _).symm
     _ ≅ (a ≫ f) ≫ g := Bicategory.whiskerRightIso ηF g
     _ ≅ a ≫ (f ≫ g) := Bicategory.associator _ _ _
 

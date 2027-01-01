@@ -103,7 +103,7 @@ module `𝒩`; the stalk `𝒩_η` at the generic point is a line over the funct
 stalk of the morphism is nonzero, so `𝒦_η = 0`, and a torsion-free module vanishing at the
 generic point is zero. -/
 theorem mono_of_ne_zero_of_isTorsionFree [IsLocallyNoetherian X] {N M : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] [M.IsQuasicoherent]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] [M.IsQuasicoherent]
     (hM : Stacks.AlgebraicGeometry.ReflexiveModules.IsTorsionFree M)
     (φ : N ⟶ M) (hφ : φ ≠ 0) : Mono φ := by
   refine Preadditive.mono_of_kernel_zero ?_
@@ -119,7 +119,7 @@ theorem mono_of_ne_zero_of_isTorsionFree [IsLocallyNoetherian X] {N M : X.Module
       ha (hinj (h0.trans (map_zero _).symm))
     have hrank :=
       Stacks.AlgebraicGeometry.ReflexiveModules.finrank_stalk_genericPoint_eq_one_of_isInvertible N
-    have hspan := (finrank_eq_one_iff_of_nonzero' _ hb).mp hrank
+    have hspan := (finrank_eq_one_iff_of_ne_zero' _ hb).mp hrank
     apply hφ
     refine eq_zero_of_mapFun_genericPoint_eq_zero_of_isTorsionFree hM φ fun c => ?_
     obtain ⟨r, hr⟩ := hspan c
@@ -201,7 +201,7 @@ theorem curveDegree_relativeDifferentials_eq_add_finrank
       (Scheme.Hom.relativeDifferentials (f ≫ pY)) :=
     (isTorsionFree_iff_isFiniteLocallyFree (isRegular_of_smooth_over_field (f ≫ pY)) hdim
       _).mpr ((f ≫ pY).isFiniteLocallyFree_relativeDifferentials)
-  have hinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have hinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj (Scheme.Hom.relativeDifferentials pY)) :=
     Stacks.ModuleDescent.isInvertible_of_isFiniteLocallyFreeOfRank_one X _ inferInstance
   have hmono : Mono df := mono_of_ne_zero_of_isTorsionFree htf df hdf

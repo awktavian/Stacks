@@ -343,7 +343,7 @@ def comapLinearEquiv {R : Type*} [Semiring R] {ι κ : Type*} (e : ι → κ)
 /-- The index map `{(p, q) ∈ ℕ² | p + q = n} → {(a, b) ∈ ℤ² | a + b = n}`. -/
 def natPairs (n : ℕ) :
     {pq : ℕ × ℕ // pq.1 + pq.2 = n} → Stacks.KunnethOverField.Pairs (n : ℤ) :=
-  fun pq ↦ ⟨((pq.1.1 : ℤ), (pq.1.2 : ℤ)), by rw [← Nat.cast_add, pq.2]⟩
+  fun pq ↦ ⟨((pq.val.1 : ℤ), (pq.val.2 : ℤ)), by rw [← Nat.cast_add, pq.property]⟩
 
 /-- `natPairs` is injective. -/
 theorem natPairs_injective (n : ℕ) : Function.Injective (natPairs n) := fun x y h ↦ by
@@ -352,9 +352,9 @@ theorem natPairs_injective (n : ℕ) : Function.Injective (natPairs n) := fun x 
 
 /-- A pair of nonnegative integers is in the range of `natPairs`. -/
 theorem mem_range_natPairs {n : ℕ} (ab : Stacks.KunnethOverField.Pairs (n : ℤ))
-    (h₁ : 0 ≤ ab.1.1) (h₂ : 0 ≤ ab.1.2) : ab ∈ Set.range (natPairs n) := by
-  refine ⟨⟨(ab.1.1.toNat, ab.1.2.toNat), ?_⟩, ?_⟩
-  · have := ab.2
+    (h₁ : 0 ≤ ab.val.1) (h₂ : 0 ≤ ab.val.2) : ab ∈ Set.range (natPairs n) := by
+  refine ⟨⟨(ab.val.1.toNat, ab.val.2.toNat), ?_⟩, ?_⟩
+  · have := ab.property
     omega
   · apply Subtype.ext
     simp [natPairs, Int.toNat_of_nonneg h₁, Int.toNat_of_nonneg h₂]
@@ -377,7 +377,7 @@ def coeffIso (q : ℕ) :
 /-- The source of the Künneth map, `⨁_{p + q = n} Hᵖ(X, F) ⊗_k Hᑫ(Y, G)`. -/
 abbrev kunnethSource : Type u :=
   ⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-    cohomologyOverField k f F pq.1.1 ⊗[k] cohomologyOverField k g G pq.1.2
+    cohomologyOverField k f F pq.val.1 ⊗[k] cohomologyOverField k g G pq.val.2
 
 /-- The source of the abstract Künneth map at `RΓ(X, F)` is `⨁_{p + q = n} Hᵖ(X, F) ⊗_k Hᑫ(Y, G)`:
 the pairs of integers with a negative entry index zero summands. -/
@@ -386,27 +386,27 @@ def sourceLinearEquiv :
         (derivedSections f F) ≃ₗ[k]
       kunnethSource f g F G n :=
   comapLinearEquiv (natPairs n) (natPairs_injective n) _ (fun ab hab ↦ by
-      by_cases h₁ : 0 ≤ ab.1.1
-      · have h₂ : ab.1.2 < 0 := by
+      by_cases h₁ : 0 ≤ ab.val.1
+      · have h₂ : ab.val.2 < 0 := by
           by_contra h₂
           exact hab (mem_range_natPairs ab h₁ (not_lt.mp h₂))
         have : Subsingleton
-            (Stacks.KunnethOverField.coeff (vectorTensor g G) (sections g) ab.1.2) :=
+            (Stacks.KunnethOverField.coeff (vectorTensor g G) (sections g) ab.val.2) :=
           ModuleCat.isZero_iff_subsingleton.mp
             (Functor.isZero_rightDerivedPlus_of_neg (sections g)
-              ((vectorTensor g G).obj (ModuleCat.of k k)) ab.1.2 h₂)
+              ((vectorTensor g G).obj (ModuleCat.of k k)) ab.val.2 h₂)
         exact (TensorProduct.uniqueRight (R := k)
-          (M := (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).obj
+          (M := (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).obj
             (derivedSections f F))).instSubsingleton
-      · have : Subsingleton ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.1.1).obj
+      · have : Subsingleton ((DerivedCategory.Plus.homologyFunctor (ModuleCat.{u} k) ab.val.1).obj
             (derivedSections f F)) := ModuleCat.isZero_iff_subsingleton.mp
-          (Functor.isZero_rightDerivedPlus_of_neg (sections f) F ab.1.1 (not_le.mp h₁))
+          (Functor.isZero_rightDerivedPlus_of_neg (sections f) F ab.val.1 (not_le.mp h₁))
         exact (TensorProduct.uniqueLeft (R := k)
           (N := Stacks.KunnethOverField.coeff (vectorTensor g G) (sections g)
-            ab.1.2)).instSubsingleton)
+            ab.val.2)).instSubsingleton)
       ≪≫ₗ
     DirectSum.congrLinearEquiv fun pq ↦ TensorProduct.congr
-      (homologyDerivedSectionsIso f F pq.1.1).toLinearEquiv (coeffIso g G pq.1.2).toLinearEquiv
+      (homologyDerivedSectionsIso f F pq.val.1).toLinearEquiv (coeffIso g G pq.val.2).toLinearEquiv
 
 /-- The target of the abstract Künneth map at `RΓ(X, F)` is `Hⁿ(X ×_k Y, pr₁^*F ⊗ pr₂^*G)`. -/
 def targetIso :
@@ -466,7 +466,7 @@ On the summand `(p, q)` it sends `x ⊗ y` to the image of `y ∈ Hᑫ(Y, G)` un
 `RΓ(Y, G ⊗_k RΓ(X, F)) ≅ RΓ(X ×_k Y, pr₁^*F ⊗ pr₂^*G)` (`derivedProductIso`). -/
 def kunnethMap :
     ModuleCat.of k (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-      cohomologyOverField k f F pq.1.1 ⊗[k] cohomologyOverField k g G pq.1.2) ⟶
+      cohomologyOverField k f F pq.val.1 ⊗[k] cohomologyOverField k g G pq.val.2) ⟶
       cohomologyOverField k (pullback.fst f g ≫ f) (externalTensorProduct f g F G) n :=
   @derivedKunnethMap k _ X Y f g _ _ F hF G hG n
 
@@ -476,8 +476,11 @@ and quasi-separated, the canonical map
 
 `⨁_{p + q = n} Hᵖ(X, F) ⊗_k Hᑫ(Y, G) ⟶ Hⁿ(X ×_{Spec k} Y, pr₁^*F ⊗_{𝒪_{X ×_k Y}} pr₂^*G)`
 
-of `AlgebraicGeometry.KunnethQcqs.kunnethMap` is an isomorphism for every `n`. -/
-@[stacks 0BEF]
+of `AlgebraicGeometry.KunnethQcqs.kunnethMap` is an isomorphism for every `n`; its inverse is
+`AlgebraicGeometry.KunnethQcqs.kunnethIso`. This is the library's registration of the tag: the
+untagged `AlgebraicGeometry.nonempty_kunnethIso` reaches an abstract isomorphism from a datum of
+derived global sections instead. -/
+@[stacks 0BEF "the canonical Künneth map, an isomorphism in every degree n"]
 theorem isIso_kunnethMap [CompactSpace Y] [QuasiSeparatedSpace Y] :
     IsIso (kunnethMap f g F G n) :=
   @isIso_derivedKunnethMap k _ X Y f g _ _ F hF G hG n _ _
@@ -488,7 +491,7 @@ the inverse of the Künneth map `AlgebraicGeometry.KunnethQcqs.kunnethMap`. -/
 def kunnethIso [CompactSpace Y] [QuasiSeparatedSpace Y] :
     cohomologyOverField k (pullback.fst f g ≫ f) (externalTensorProduct f g F G) n ≅
       ModuleCat.of k (⨁ pq : {pq : ℕ × ℕ // pq.1 + pq.2 = n},
-        cohomologyOverField k f F pq.1.1 ⊗[k] cohomologyOverField k g G pq.1.2) :=
+        cohomologyOverField k f F pq.val.1 ⊗[k] cohomologyOverField k g G pq.val.2) :=
   have := isIso_kunnethMap f g F G n
   (asIso (kunnethMap f g F G n)).symm
 

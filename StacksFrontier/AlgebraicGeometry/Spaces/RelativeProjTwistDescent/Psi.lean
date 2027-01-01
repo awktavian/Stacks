@@ -158,7 +158,7 @@ def psiChartSourceIso (n : ℤ) :
 homogeneous spectrum `Proj_U(u^*𝒜)` read through
 `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 theorem toScheme_map_fibreHom (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) :
+    (v : yoneda.obj V ⟶ s.space.obj) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map (s.relativeProjPoints.fibreHom V v) =
       s.toRelativeProj V v ≫ (relativeProj (s.shrink.pointAlgebra V v)).toBase :=
   s.relativeProjPoints.fibreHom_comp V v
@@ -167,7 +167,7 @@ theorem toScheme_map_fibreHom (V : BigFppfOver s.site s.base s.containsBase)
 `π_V^*(v^*𝒜)_n ⟶ 𝒪(n)` of the homogeneous-section map `(v^*𝒜)_n ⟶ π_{V*}𝒪(n)`, read on the
 scheme of `V ×_X P`, with `π_V` the structure morphism `V ×_X P ⟶ V`. -/
 def psiChartSchemeHom (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (n : ℕ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (n : ℕ) :
     (Scheme.Modules.pullback ((BigFppfOver.toScheme s.site s.base s.containsBase).map
         (s.relativeProjPoints.fibreHom V v))).obj ((s.shrink.pointAlgebra V v).piece (n : ℤ)) ⟶
       (s.twistPieceQcoh V v (n : ℤ)).obj :=

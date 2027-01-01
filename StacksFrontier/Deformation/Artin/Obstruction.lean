@@ -79,9 +79,9 @@ to `A`. The unique degree-zero summand is the localization of `A` at `1`. -/
 public noncomputable def extendedCechAugmentationZero (f : Fin r → A) :
     (Cech.cechComplex f A).X 0 ⟶ ModuleCat.of A A :=
   ModuleCat.ofHom <| DirectSum.toModule A _ _ fun s ↦
-    LocalizedModule.lift (Cech.cechSub f s.1) LinearMap.id (fun x ↦ by
-      obtain ⟨n, hn⟩ := x.2
-      simp [show (x : A) = 1 by simpa [Finset.card_eq_zero.mp s.2] using hn.symm])
+    LocalizedModule.lift (Cech.cechSub f s.val) LinearMap.id (fun x ↦ by
+      obtain ⟨n, hn⟩ := x.property
+      simp [show (x : A) = 1 by simpa [Finset.card_eq_zero.mp s.property] using hn.symm])
 
 /-- The canonical augmentation `C(f) ⟶ A[0]` of the extended alternating Čech complex. -/
 public noncomputable def extendedCechAugmentation (f : Fin r → A) :

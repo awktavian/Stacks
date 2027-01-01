@@ -97,7 +97,7 @@ theorem tensorCongr_self (p : Submodule R T) (h : p = p) (z : A ⊗[R] p) :
 
 /-- The identification `tensorCongr h` sends `a ⊗ x` to `a ⊗ x`, with `x` viewed in `q`. -/
 theorem tensorCongr_tmul {p q : Submodule R T} (h : p = q) (a : A) (x : p) :
-    tensorCongr (A := A) h (a ⊗ₜ[R] x) = a ⊗ₜ[R] (⟨(x : T), h ▸ x.2⟩ : q) :=
+    tensorCongr (A := A) h (a ⊗ₜ[R] x) = a ⊗ₜ[R] (⟨(x : T), h ▸ x.property⟩ : q) :=
   TensorProduct.congr_tmul _ _ a x
 
 /-- **Heterogeneous equality of base changes of equal submodules.** -/
@@ -153,7 +153,7 @@ def symMulₗ (i j : ℤ) :
     gradedPiece (R := R) M i →ₗ[R] gradedPiece (R := R) M j →ₗ[R] gradedPiece (R := R) M (i + j) :=
   LinearMap.mk₂ R
     (fun x y => ⟨(x : SymmetricAlgebra R M) * (y : SymmetricAlgebra R M),
-      mul_mem_gradedPiece M i j x.2 y.2⟩)
+      mul_mem_gradedPiece M i j x.property y.property⟩)
     (fun x x' y => Subtype.ext (add_mul _ _ _))
     (fun c x y => Subtype.ext (by simp))
     (fun x y y' => Subtype.ext (mul_add _ _ _))

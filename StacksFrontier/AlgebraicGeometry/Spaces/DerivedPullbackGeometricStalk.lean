@@ -52,6 +52,8 @@ of `𝒪_X`-modules it is therefore the composite of those two maps with the cou
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -62,13 +64,7 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-/- A module imported here brings the global instance
-`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` into scope; it gives `Abelian` for these
-categories of modules at a universe join that is never the one used here. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -82,22 +78,22 @@ variable {B S hS} {X' X : AlgebraicSpaces B S hS}
 the fibre of its structure map and the stalk ring map of the pullback of modules, coincide: both
 are the canonical homomorphism of étale local rings of Stacks 04NG. -/
 theorem stalkStructureMap_hom_eq_smallEtaleStalkPullbackRingMap_derived (g : X' ⟶ X)
-    (x' : GeometricPoint B S hS X'.1) :
+    (x' : GeometricPoint B S hS X'.obj) :
     (stalkStructureMap B S hS g x').hom = smallEtaleStalkPullbackRingMap B S hS g x' := by
   have h₁ := stalkStructureMapAsEtaleLocalRingMap_eq B S hS g x'
   have h₂ := pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS g x'
   refine RingHom.ext fun z => (pointStalkRingEquiv B S hS X' x').injective ?_
   have e₁ : pointStalkRingEquiv B S hS X' x' ((stalkStructureMap B S hS g x').hom z) =
-      etaleLocalRingMap X'.2 g.hom x' (pointStalkRingEquiv B S hS X _ z) := by
+      etaleLocalRingMap X'.property g.hom x' (pointStalkRingEquiv B S hS X _ z) := by
     have := DFunLike.congr_fun h₁ (pointStalkRingEquiv B S hS X _ z)
     exact (congrArg (fun t => pointStalkRingEquiv B S hS X' x' ((stalkStructureMap B S hS g x').hom
       t)) ((pointStalkRingEquiv B S hS X _).symm_apply_apply z).symm).trans this
   have e₂ : pointStalkRingEquiv B S hS X' x' (smallEtaleStalkPullbackRingMap B S hS g x' z) =
-      etaleLocalRingMap X'.2 g.hom x' (pointStalkRingEquiv B S hS X _ z) :=
+      etaleLocalRingMap X'.property g.hom x' (pointStalkRingEquiv B S hS X _ z) :=
     DFunLike.congr_fun h₂ z
   exact e₁.trans e₂.symm
 
-variable (g : X' ⟶ X) (x' : GeometricPoint B S hS X'.1)
+variable (g : X' ⟶ X) (x' : GeometricPoint B S hS X'.obj)
 
 /-- The derived extension of scalars along the stalk map `𝒪_{X,g(x̄')} ⟶ 𝒪_{X',x̄'}`. -/
 abbrev geometricStalkDerivedExtension :
@@ -145,18 +141,19 @@ def derivedExtensionGeometricStalkComplexIso :
         geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
           (geometricStalkDerivedExtension g x').functor ≅
       (Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property)
           (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         DerivedCategory.Q ⋙ (geometricStalkDerivedExtension g x').functor :=
   haveI := Stacks.instAdditiveSheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property) (smallEtaleRingedTopos B
+        S hS X).O
   Functor.isoWhiskerRight
       (DerivedCategory.quotientCompQhIso
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
       (geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
         (geometricStalkDerivedExtension g x').functor) ≪≫
     Functor.isoWhiskerRight (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property)
         (smallEtaleRingedTopos B S hS X).O).mapDerivedCategoryFactors
       (geometricStalkDerivedExtension g x').functor
 
@@ -165,17 +162,19 @@ stalk complex at `g(x̄')` is the stalk complex at `x̄'` of the degreewise pull
 derived category. -/
 def extensionGeometricStalkComplexIso :
     (Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property)
           (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
         CochainComplex.DerivedExtensionScalars.extensionOfScalarsComplexGeneral.{u, u, u, u + 1}
           (stalkStructureMap B S hS g x').hom ≅
       HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙ pullbackGeometricStalkOnHomotopy g x' :=
-  haveI := Stacks.instAdditiveSheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.1 x' X'.2)
+  haveI := Stacks.instAdditiveSheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x'
+      X'.property)
     (smallEtaleRingedTopos B S hS X').O
   haveI := Stacks.instAdditiveSheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property) (smallEtaleRingedTopos B
+        S hS X).O
   eqToIso (congrArg (fun φ => (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
           (ModuleCat.extendScalars φ).mapHomologicalComplex (ComplexShape.up ℤ) ⋙
             DerivedCategory.Q)
@@ -184,7 +183,7 @@ def extensionGeometricStalkComplexIso :
     Functor.isoWhiskerLeft
       ((smallEtaleRingedToposHom B S hS g).toModulesHom.pullbackModules.mapHomologicalComplex
         (ComplexShape.up ℤ))
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.1 x' X'.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x' X'.property)
         (smallEtaleRingedTopos B S hS X').O).mapDerivedCategoryFactors.symm ≪≫
     Functor.isoWhiskerLeft
       ((smallEtaleRingedToposHom B S hS g).toModulesHom.pullbackModules.mapHomologicalComplex
@@ -204,7 +203,7 @@ def derivedPullbackGeometricStalkComplexMap :
       HomotopyCategory.quotient _ (ComplexShape.up ℤ) ⋙ pullbackGeometricStalkOnHomotopy g x' :=
   (derivedExtensionGeometricStalkComplexIso g x').hom ≫
     Functor.whiskerLeft ((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ))
       (geometricStalkDerivedExtension g x').comparison ≫
     (extensionGeometricStalkComplexIso g x').hom
@@ -289,7 +288,7 @@ theorem exists_kFlat_resolution_kFlat_geometricStalks
     ∃ (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
       (s : P ⟶ M), QuasiIso s ∧
       smallEtaleModuleKFlat B S hS X ((HomotopyCategory.quotient _ _).obj P) ∧
-      ∀ x : GeometricPoint B S hS X.1, (stalkComplex x P).KFlat := by
+      ∀ x : GeometricPoint B S hS X.obj, (stalkComplex x P).KFlat := by
   obtain ⟨D, s, hLE, hflat, hqis, -⟩ :=
     Stacks.SheafOfModules.KFlatResolution.exists_resolution_colimit_ofSize
       (smallEtaleRingedTopos B S hS X).O M
@@ -301,27 +300,28 @@ theorem exists_kFlat_resolution_kFlat_geometricStalks
     fun x => ?_⟩
   have : Functor.Additive
       (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O) :=
-    Stacks.additive_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    Stacks.additive_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O
   have : PreservesColimitsOfSize.{0, 0}
       (C := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O) :=
-    Stacks.preservesColimits_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    Stacks.preservesColimits_sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O
   have := CochainComplex.KFlat.preservesColimit_mapHomologicalComplex D
-    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O)
   have hstage : ∀ n : ℕ, CochainComplex.KFlat.{u, u}
-      ((D ⋙ (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+      ((D ⋙ (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj n) := by
     intro n
     obtain ⟨b, hb⟩ := hLE n
     exact kFlat_stalkComplex x (D.obj n) b hb (hflat n)
   exact CochainComplex.KFlat.of_iso
-    (preservesColimitIso ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    (preservesColimitIso
+        ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)) D).symm
     (CochainComplex.KFlat.kFlat_colimit.{u, 0, 0, u} _ hstage)
 

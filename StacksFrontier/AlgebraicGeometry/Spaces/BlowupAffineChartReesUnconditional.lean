@@ -130,7 +130,7 @@ theorem exists_iso_proj_reesGrading_affineChart_unconditional
     {a : schemeSpace V ⟶ X} (ha : IsEtale B S hS a.hom)
     {q : W ⟶ schemeSpace V} {r : W ⟶ X'} (sq : IsPullback q r a b)
     (I : Ideal ↥Γ((BigFppfOver.toScheme B S hS).obj V,
-      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1))
+      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val))
     (hI : (reesChartIdeal (centreIdeal (preimageClosedSubspace a Z))
         (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V)).ideal
         (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)) = I) :
@@ -152,7 +152,7 @@ theorem exists_iso_proj_reesGrading_affineChart_unconditional
           Stacks.Blowup.toSpec I ≫
             (Stacks.RelativeProj.isAffineOpen (Stacks.Blowup.topAffineOpen
               ((BigFppfOver.toScheme B S hS).obj V))).isoSpec.inv ≫
-              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1.ι := by
+              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val.ι := by
   obtain ⟨e, he⟩ := exists_iso_schemeSpace_reesProjChart_of_isEtale hb V ha
     (contains_relativeProj_reesChartSituation_selfPresentation Z V a)
     (contains_relativeProj_reesRelationSituation _ _ _)
@@ -179,7 +179,7 @@ theorem exists_iSup_opensRange_specAffineBlowupι_affineChart_unconditional
     {a : schemeSpace V ⟶ X} (ha : IsEtale B S hS a.hom)
     {q : W ⟶ schemeSpace V} {r : W ⟶ X'} (sq : IsPullback q r a b)
     (I : Ideal ↥Γ((BigFppfOver.toScheme B S hS).obj V,
-      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1))
+      (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val))
     (hI : (reesChartIdeal (centreIdeal (preimageClosedSubspace a Z))
         (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V)).ideal
         (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)) = I) :
@@ -201,13 +201,14 @@ theorem exists_iSup_opensRange_specAffineBlowupι_affineChart_unconditional
           Stacks.Blowup.toSpec I ≫
             (Stacks.RelativeProj.isAffineOpen (Stacks.Blowup.topAffineOpen
               ((BigFppfOver.toScheme B S hS).obj V))).isoSpec.inv ≫
-              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).1.ι) ∧
+              (Stacks.Blowup.topAffineOpen ((BigFppfOver.toScheme B S hS).obj V)).val.ι) ∧
         (∀ c : I, _root_.AlgebraicGeometry.IsOpenImmersion
-            (Stacks.Blowup.specAffineBlowupι I (c : _) c.2 ≫ f.hom)) ∧
-          ⨆ c : I, (Stacks.Blowup.specAffineBlowupι I (c : _) c.2 ≫ f.hom).opensRange = ⊤ := by
+            (Stacks.Blowup.specAffineBlowupι I (c : _) c.property ≫ f.hom)) ∧
+          ⨆ c : I, (Stacks.Blowup.specAffineBlowupι I (c : _) c.property ≫
+              f.hom).opensRange = ⊤ := by
   obtain ⟨e, he, f, hf⟩ :=
     exists_iso_proj_reesGrading_affineChart_unconditional hb V ha sq I hI
-  exact ⟨e, he, f, hf, fun c => Stacks.Blowup.isOpenImmersion_specAffineBlowupι_comp I c.2 f,
+  exact ⟨e, he, f, hf, fun c => Stacks.Blowup.isOpenImmersion_specAffineBlowupι_comp I c.property f,
     Stacks.Blowup.iSup_opensRange_specAffineBlowupι_comp I f⟩
 
 

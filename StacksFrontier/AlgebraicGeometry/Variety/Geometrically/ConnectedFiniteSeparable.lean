@@ -55,7 +55,7 @@ private lemma connectedSpace_of_finite_level_fibers {Y : Type*} [TopologicalSpac
   by_cases hUempty : U = ∅
   · exact Or.inl hUempty
   right
-  obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hUempty
+  obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hUempty
   obtain ⟨i, hfiber⟩ := hlocal U hU.isOpen x hx
   have himage : IsClopen (p i '' Uᶜ) :=
     ⟨hclosed i Uᶜ hU.compl.isClosed, hopen i Uᶜ hU.compl.isOpen⟩
@@ -146,22 +146,22 @@ private lemma connectedSpace_separableClosure {k K : Type u} [Field k] [Field K]
       ConnectedSpace ↥(pullback f (spectrumMap k k'))) :
     ConnectedSpace ↥(pullback f (spectrumMap k K)) := by
   let I := {E : IntermediateField k K // FiniteDimensional k E}
-  let Z : I → Type u := fun i ↦ ↥(pullback f (spectrumMap k i.1))
+  let Z : I → Type u := fun i ↦ ↥(pullback f (spectrumMap k i.val))
   let p : ∀ i : I, ↥(pullback f (spectrumMap k K)) → Z i :=
-    fun i ↦ (finiteLevelMap f i.1).base
+    fun i ↦ (finiteLevelMap f i.val).base
   have : ∀ i : I, ConnectedSpace (Z i) := by
     intro i
-    let : FiniteDimensional k i.1 := i.2
-    let : Algebra.IsSeparable k i.1 :=
-      Algebra.isSeparable_tower_bot_of_isSeparable k i.1 K
-    exact h i.1
+    let : FiniteDimensional k i.val := i.property
+    let : Algebra.IsSeparable k i.val :=
+      Algebra.isSeparable_tower_bot_of_isSeparable k i.val K
+    exact h i.val
   have : Nonempty ↥(pullback f (spectrumMap k K)) := by
     obtain ⟨y⟩ : Nonempty (Z ⟨⊥, inferInstance⟩) := inferInstance
     have := finiteLevelMap_surjective (K := K) f ⊥
     exact ⟨((finiteLevelMap f ⊥).surjective y).choose⟩
   apply connectedSpace_of_finite_level_fibers I Z p
-  · exact fun i ↦ have := finiteLevelMap_universallyOpen f i.1; (finiteLevelMap f i.1).isOpenMap
-  · exact fun i ↦ have := finiteLevelMap_isIntegralHom f i.1; (finiteLevelMap f i.1).isClosedMap
+  · exact fun i ↦ have := finiteLevelMap_universallyOpen f i.val; (finiteLevelMap f i.val).isOpenMap
+  · exact fun i ↦ have := finiteLevelMap_isIntegralHom f i.val; (finiteLevelMap f i.val).isClosedMap
   · intro U hU x hx
     obtain ⟨W, hWcompact, hWopen, hxW, hWU⟩ :=
       PrespectralSpace.exists_isCompact_and_isOpen_between

@@ -261,30 +261,31 @@ theorem relativeProperty_relativeDiagonal_comp (P : MorphismProperty (AlgebraicS
     (hj : (CatFiberedInGroupoids.homFunctor j).Full ∧
       (CatFiberedInGroupoids.homFunctor j).Faithful)
     (hΔ : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ (twoFibreProduct B S hS 𝒵 𝒴 𝒴 π.hom π.hom).val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
+          (twoFibreProduct B S hS 𝒵 𝒴 𝒴 π.hom π.hom).val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS 𝒵 𝒴 𝒴 π.hom π.hom).val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒴.val.p
           (twoFibreProduct B S hS 𝒵 𝒴 𝒴 π.hom π.hom).val.p y
           (CatFiberedInGroupoids.homFunctor (relativeDiagonal B S hS 𝒴 𝒵 π)))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS 𝒵 𝒳 𝒳 (j ≫ π).hom (j ≫ π).hom).val.obj)
       (_hz : z ⋙ (twoFibreProduct B S hS 𝒵 𝒳 𝒳 (j ≫ π).hom (j ≫ π).hom).val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p
           (twoFibreProduct B S hS 𝒵 𝒳 𝒳 (j ≫ π).hom (j ≫ π).hom).val.p z
           (CatFiberedInGroupoids.homFunctor (relativeDiagonal B S hS 𝒳 𝒵 (j ≫ π))))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       P (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
   relativeProperty_baseChange.{u, v, w} B S hS P 𝒴 _ _
     (relativeDiagonal B S hS 𝒴 𝒵 π) (relativeDiagonalMapBoth B S hS j π)
     (relativeDiagonalCompSquare B S hS j π)

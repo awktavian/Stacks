@@ -164,6 +164,8 @@ compatible global sections, by `extZeroEquivSections`. -/
 @[sga "4 V 2.1.2"]
 abbrev moduleFunctorH (p : ℕ) :
     SheafOfModules.{max u v w} O ⥤ AddCommGrpCat.{max u v w} :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} J
   extFunctorObj (SheafOfModules.unit O) p
 
 /-- **Module cohomology in degree zero is the compatible global sections.** `Ext^0(O, F)` is
@@ -172,7 +174,11 @@ abbrev moduleFunctorH (p : ℕ) :
 This is what identifies `moduleFunctorH` as the cohomology of the source: it is a `δ`-functor
 whose degree-zero part is global sections, hence the right derived functor of global sections. -/
 def extZeroEquivSections (F : SheafOfModules.{max u v w} O) :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} J
     Ext (SheafOfModules.unit O) F 0 ≃ F.sections :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} J
   Ext.addEquiv₀.toEquiv.trans (SheafOfModules.unitHomEquiv F)
 
 end Cohomology

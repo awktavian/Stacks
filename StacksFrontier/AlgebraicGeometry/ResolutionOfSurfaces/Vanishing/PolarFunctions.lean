@@ -62,7 +62,7 @@ abbrev stalkSubring (x : X) : Subring X.functionField :=
 lemma algebraMap_stalkSpecializes {x y : X} (h : y ⤳ x) (t : X.presheaf.stalk x) :
     algebraMap (X.presheaf.stalk y) X.functionField (X.presheaf.stalkSpecializes h t) =
       algebraMap (X.presheaf.stalk x) X.functionField t := by
-  show X.presheaf.stalkSpecializes _ (X.presheaf.stalkSpecializes h t) =
+  change X.presheaf.stalkSpecializes _ (X.presheaf.stalkSpecializes h t) =
     X.presheaf.stalkSpecializes _ t
   rw [← CommRingCat.comp_apply, TopCat.Presheaf.stalkSpecializes_comp]
 
@@ -85,7 +85,7 @@ lemma mem_stalkSubring_of_forall_coheight_eq_one (x : X) (U : X.Opens) (hxU : x 
     (z : X.functionField) (h : ∀ y ∈ U, coheight y = 1 → z ∈ stalkSubring y) :
     z ∈ stalkSubring x := by
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU U.is_open'
   have hgen : genericPoint X ∈ W :=
     ((genericPoint_spec X).mem_open_set_iff W.isOpen).mpr ⟨x, trivial, hxW⟩
   have : Nonempty W := ⟨⟨x, hxW⟩⟩
@@ -95,89 +95,37 @@ lemma mem_stalkSubring_of_forall_coheight_eq_one (x : X) (U : X.Opens) (hxU : x 
     fun y hyW hy1 => h y (hWU hyW) hy1
   refine ⟨X.presheaf.germ W x hxW s, ?_⟩
   rw [← hs]
-  show X.presheaf.stalkSpecializes _ (X.presheaf.germ W x hxW s) = _
+  change X.presheaf.stalkSpecializes _ (X.presheaf.germ W x hxW s) = _
   rw [← CommRingCat.comp_apply, TopCat.Presheaf.germ_stalkSpecializes]
 
-/-- A nonzero rational function in the local ring at a codimension-one point has nonnegative
-order of vanishing there. -/
-lemma ord_nonneg_of_mem {y : X} (hy : coheight y = 1) {z : X.functionField}
-    (hz0 : z ≠ 0) (hz : z ∈ stalkSubring y) : 0 ≤ X.ord z y := by
+omit [IsNormal X] in
+/-- A nonzero rational function in the local ring at a point has nonnegative order of vanishing
+there (Mathlib's `AlgebraicGeometry.Scheme.ord_algebraMap_nonneg`). -/
+lemma ord_nonneg_of_mem {y : X} {z : X.functionField} (hz0 : z ≠ 0) (hz : z ∈ stalkSubring y) :
+    0 ≤ X.ord z y := by
   obtain ⟨t, rfl⟩ := hz
-  have ht0 : t ≠ 0 := by
-    rintro rfl
-    exact hz0 (map_zero _)
-  have : Ring.KrullDimLE 1 (X.presheaf.stalk y) :=
-    Stacks.Chow.krullDimLE_one_stalk_of_coheight_eq_one hy
-  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp
-    (Ring.ord_ne_top (R := X.presheaf.stalk y) (mem_nonZeroDivisors_of_ne_zero ht0))
-  rw [Stacks.Chow.ord_algebraMap_eq_ringOrd hy ht0 hn.symm]
-  exact Int.natCast_nonneg n
+  exact Scheme.ord_algebraMap_nonneg fun ht ↦ hz0 (by rw [ht, map_zero])
 
-/-- At a codimension-one point of a normal scheme, a nonzero rational function with nonnegative
-order of vanishing lies in the local ring. -/
+/-- At a codimension-one point of a normal scheme, a rational function with nonnegative order of
+vanishing lies in the local ring. -/
 lemma mem_of_ord_nonneg {y : X} (hy : coheight y = 1) {z : X.functionField}
-    (hz0 : z ≠ 0) (h : 0 ≤ X.ord z y) : z ∈ stalkSubring y := by
+    (h : 0 ≤ X.ord z y) : z ∈ stalkSubring y := by
   have := isDiscreteValuationRing_stalk_of_coheight_eq_one hy
-  exact exists_algebraMap_eq_of_zero_le_ord hy hz0 h
+  exact (Scheme.exists_algebraMap_eq_iff_ord_nonneg z).mpr h
 
 /-- At a codimension-one point, the order of vanishing of a nonzero element of the local ring is
 positive exactly when that element lies in the maximal ideal. -/
 lemma ord_pos_iff {y : X} (hy : coheight y = 1) {t : X.presheaf.stalk y} (ht0 : t ≠ 0) :
     0 < X.ord (algebraMap (X.presheaf.stalk y) X.functionField t) y ↔
       t ∈ maximalIdeal (X.presheaf.stalk y) := by
-  have : Ring.KrullDimLE 1 (X.presheaf.stalk y) :=
-    Stacks.Chow.krullDimLE_one_stalk_of_coheight_eq_one hy
-  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp
-    (Ring.ord_ne_top (R := X.presheaf.stalk y) (mem_nonZeroDivisors_of_ne_zero ht0))
-  rw [Stacks.Chow.ord_algebraMap_eq_ringOrd hy ht0 hn.symm, Nat.cast_pos]
-  refine ⟨fun hpos => ?_, fun hm => ?_⟩
-  · by_contra hm
-    rw [Ring.ord_of_isUnit (notMem_maximalIdeal.mp hm)] at hn
-    exact hpos.ne' (by exact_mod_cast hn)
-  · by_contra hle
-    have hn0 : Ring.ord (X.presheaf.stalk y) t = 0 := by
-      simp [← hn, Nat.eq_zero_of_not_pos hle]
-    exact (mem_maximalIdeal t).mp hm (Ideal.span_singleton_eq_top.mp
-      (Ideal.Quotient.subsingleton_iff.mp (Module.length_eq_zero_iff.mp hn0)))
+  have := isDiscreteValuationRing_stalk_of_coheight_eq_one hy
+  rw [Scheme.mem_maximalIdeal_iff_one_le_ord ht0, Order.one_le_iff_pos]
 
-/-- The order of vanishing of `1` is zero. -/
-lemma ord_one' (y : X) : X.ord (1 : X.functionField) y = 0 := by
-  have h := Scheme.ord_mul (x := y) (one_ne_zero (α := X.functionField)) one_ne_zero
-  rw [one_mul] at h
-  omega
-
-/-- The order of vanishing of a power. -/
-lemma ord_pow' (y : X) {z : X.functionField} (hz : z ≠ 0) (n : ℕ) :
-    X.ord (z ^ n) y = n * X.ord z y := by
-  induction n with
-  | zero => simp [ord_one']
-  | succ n ih =>
-    rw [pow_succ, Scheme.ord_mul (pow_ne_zero n hz) hz, ih]
-    push_cast
-    ring
-
-/-- The order of vanishing of an inverse. -/
-lemma ord_inv' (y : X) {z : X.functionField} (hz : z ≠ 0) :
-    X.ord z⁻¹ y = - X.ord z y := by
-  have h := Scheme.ord_mul (x := y) hz (inv_ne_zero hz)
-  rw [mul_inv_cancel₀ hz, ord_one'] at h
-  omega
-
-/-- The order of vanishing of a negative. -/
-lemma ord_neg' (y : X) (z : X.functionField) : X.ord (-z) y = X.ord z y := by
-  by_cases hz : z = 0
-  · simp [hz]
-  have h1 : X.ord (-1 : X.functionField) y = 0 := by
-    have h := Scheme.ord_mul (x := y) (neg_ne_zero.mpr (one_ne_zero (α := X.functionField)))
-      (neg_ne_zero.mpr one_ne_zero)
-    rw [neg_one_mul, neg_neg, ord_one'] at h
-    omega
-  rw [← neg_one_mul, Scheme.ord_mul (neg_ne_zero.mpr one_ne_zero) hz, h1, zero_add]
-
+omit [IsNormal X] in
 /-- The order of vanishing of `a ^ e * b ^ p`. -/
 private lemma ord_pow_mul_pow (y : X) {a b : X.functionField} (ha : a ≠ 0) (hb : b ≠ 0)
     (e p : ℕ) : X.ord (a ^ e * b ^ p) y = e * X.ord a y + p * X.ord b y := by
-  rw [Scheme.ord_mul (pow_ne_zero _ ha) (pow_ne_zero _ hb), ord_pow' y ha, ord_pow' y hb]
+  rw [Scheme.ord_mul (pow_ne_zero _ ha) (pow_ne_zero _ hb), Scheme.ord_pow, Scheme.ord_pow]
 
 /-- If `a` and `b` differ by an element of the local ring at a codimension-one point at which
 `b` is not regular, then `a` and `b` have the same, negative, order of vanishing there. -/
@@ -188,19 +136,19 @@ lemma ord_eq_of_sub_mem {y : X} (hy : coheight y = 1) {a b : X.functionField}
   have hb0 : b ≠ 0 := fun h => hb (h ▸ (stalkSubring y).zero_mem)
   have hblt : X.ord b y < 0 := by
     by_contra hle
-    exact hb (mem_of_ord_nonneg hy hb0 (not_lt.mp hle))
+    exact hb (mem_of_ord_nonneg hy (not_lt.mp hle))
   have ha0 : a ≠ 0 := by
     rintro rfl
     exact hb (by simpa using (stalkSubring y).neg_mem hab)
   refine ⟨ha0, ?_, hblt⟩
   by_cases hr : a - b = 0
   · rw [sub_eq_zero.mp hr]
-  have hr0 : 0 ≤ X.ord (a - b) y := ord_nonneg_of_mem hy hr hab
+  have hr0 : 0 ≤ X.ord (a - b) y := ord_nonneg_of_mem hr hab
   have h1 : min (X.ord b y) (X.ord (a - b) y) ≤ X.ord a y := by
     simpa using Scheme.ord_add (x := y) (f := b) (g := a - b) (by simpa using ha0)
   have h2 : min (X.ord a y) (X.ord (-(a - b)) y) ≤ X.ord b y := by
     simpa using Scheme.ord_add (x := y) (f := a) (g := -(a - b)) (by simpa using hb0)
-  rw [ord_neg'] at h2
+  rw [Scheme.ord_neg] at h2
   rw [min_eq_left (by omega)] at h1
   have : X.ord a y ≤ X.ord b y := by
     rcases min_choice (X.ord a y) (X.ord (a - b) y) with h | h <;> rw [h] at h2 <;> omega
@@ -346,10 +294,8 @@ theorem forall_mem_stalkSubring_of_polar
     obtain ⟨U, hxU, hU⟩ := hB x
     refine mem_stalkSubring_of_forall_coheight_eq_one x U hxU _ fun y hyU hy1 => ?_
     by_cases hyT' : y ∈ T'
-    · by_cases hH0 : H x = 0
-      · simp [hH0]
-      obtain ⟨hx0, hord, -⟩ := ord_eq_of_sub_mem hy1 hyT'.2 (hU y hyU)
-      refine mem_of_ord_nonneg hy1 hH0 ?_
+    · obtain ⟨hx0, hord, -⟩ := ord_eq_of_sub_mem hy1 hyT'.2 (hU y hyU)
+      refine mem_of_ord_nonneg hy1 ?_
       simp only [H]
       rw [ord_pow_mul_pow y hx0 hφ0, hord]
       exact hratio y hyT'
@@ -388,10 +334,10 @@ theorem forall_mem_stalkSubring_of_polar
       · exact ⟨0, zero_mem _, by rw [hr0, zero_div, map_zero]⟩
       have hδ0 : (h x - h y0) / h y0 ≠ 0 := div_ne_zero hr0 hy0h0
       have hδpos : 0 < X.ord ((h x - h y0) / h y0) y0 := by
-        rw [div_eq_mul_inv, Scheme.ord_mul hr0 (inv_ne_zero hy0h0), ord_inv' y0 hy0h0]
-        have := ord_nonneg_of_mem hy01 hr0 hr
+        rw [Scheme.ord_div y0 hr0 hy0h0]
+        have := ord_nonneg_of_mem hr0 hr
         omega
-      obtain ⟨d, hd⟩ := mem_of_ord_nonneg hy01 hδ0 hδpos.le
+      obtain ⟨d, hd⟩ := mem_of_ord_nonneg hy01 hδpos.le
       have hd0 : d ≠ 0 := by
         rintro rfl
         exact hδ0 (by rw [← hd, map_zero])
@@ -436,7 +382,7 @@ theorem forall_mem_stalkSubring_of_polar
   obtain ⟨U, hxU, hU⟩ := hB x0
   have hQh : h x0 ∈ stalkSubring Q :=
     mem_stalkSubring_of_sub_mem (hU Q (hQx.mem_open U.isOpen hxU)) (hA Q hQ1 hfQ)
-  have h1 := ord_nonneg_of_mem hQ1 hx00 hQh
+  have h1 := ord_nonneg_of_mem hx00 hQh
   have h2 := ord_baseFun_pos f hQ1 hφ0 hφQ
   simp only [H]
   rw [ord_pow_mul_pow Q hx00 hφ0, hpN]

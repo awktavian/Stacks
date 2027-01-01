@@ -297,7 +297,7 @@ public theorem eq_zero_of_zeroOpen_ne_bot [IrreducibleSpace X]
   have hne : ((zeroOpen B X hX F (SmallEtale.final B X hX) s :
       ((SmallEtale.toScheme B X hX).obj (SmallEtale.final B X hX)).Opens) :
         Set ((SmallEtale.toScheme B X hX).obj (SmallEtale.final B X hX))).Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun he => h (TopologicalSpace.Opens.ext he)
+    Set.ne_empty_iff_nonempty.1 fun he => h (TopologicalSpace.Opens.ext he)
   have hzero : ConcreteCategory.hom (F.obj.map (openObjectι B X hX (SmallEtale.final B X hX)
       (zeroOpen B X hX F (SmallEtale.final B X hX) s)).op) s = 0 := by
     refine (map_eq_zero_iff_le_zeroOpen B X hX F _ s _

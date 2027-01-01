@@ -166,16 +166,16 @@ theorem exists_toFunctionField_eq_of_cocycle [IsNormal V.X] [IsIntegral V.X] {J 
     have hne₂ : η ∈ π ⁻¹ᵁ (U a ⊓ U j₀) := mem_inf_of_mem hne hηW'
     obtain ⟨t, ht⟩ := exists_germToFunctionField_eq_of_forall_mem_range V.X (π ⁻¹ᵁ U a)
       (toFunctionField V π hne₂ (s a j₀)) (fun y => by
-        have hy : π y.1 ∈ U a := y.2
-        have hab : η ∈ π ⁻¹ᵁ (U (j (π y.1)) ⊓ U a) := genericPoint_mem_preimage_of_mem π _
-          (mem_inf_of_mem (hj (π y.1)) hy)
+        have hy : π y.val ∈ U a := y.property
+        have hab : η ∈ π ⁻¹ᵁ (U (j (π y.val)) ⊓ U a) := genericPoint_mem_preimage_of_mem π _
+          (mem_inf_of_mem (hj (π y.val)) hy)
         have hx : toFunctionField V π hne₂ (s a j₀) =
-            h y.1 - toFunctionField V π hab (s (j (π y.1)) a) := by
-          rw [← hs (j (π y.1)) a (hηj y.1) hne₂ hab]
+            h y.val - toFunctionField V π hab (s (j (π y.val)) a) := by
+          rw [← hs (j (π y.val)) a (hηj y.val) hne₂ hab]
           abel
         rw [hx]
-        exact sub_mem (hpolar y.1)
-          (toFunctionField_mem_stalkSubring V π _ (mem_inf_of_mem (hj (π y.1)) hy) _))
+        exact sub_mem (hpolar y.val)
+          (toFunctionField_mem_stalkSubring V π _ (mem_inf_of_mem (hj (π y.val)) hy) _))
     exact ⟨t, fun _ _ => ht⟩
   · exact ⟨0, fun h₁ => absurd h₁ hne⟩
 

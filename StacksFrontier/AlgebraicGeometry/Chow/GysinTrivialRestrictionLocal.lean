@@ -57,28 +57,28 @@ variable (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFini
 the components of `β`. -/
 private theorem gysinCycleMap_apply_eq_finsum (β : CycleGroup C p (k + 1))
     (y : (Stacks.Divisors.zeroScheme X L s).subscheme) :
-    (gysinCycleMap C p k L s htriv β).1 y = ∑ᶠ x : cycleSupportIndex β, β.1 x.1 *
-      (gysinCycleMapComponent C p k L s (integralComponentAt x.1)
-        (isIntegral_integralComponentAt x.1)
-        (schemeDeltaDimension_cycleSupportIndex β x)).1 y :=
+    (gysinCycleMap C p k L s htriv β).val y = ∑ᶠ x : cycleSupportIndex β, β.val x.val *
+      (gysinCycleMapComponent C p k L s (integralComponentAt x.val)
+        (isIntegral_integralComponentAt x.val)
+        (schemeDeltaDimension_cycleSupportIndex β x)).val y :=
   isGysinCycleMap_gysinCycleMap C p k L s htriv
-      (fun x : cycleSupportIndex β ↦ integralComponentAt x.1)
-      (fun x ↦ isIntegral_integralComponentAt x.1)
+      (fun x : cycleSupportIndex β ↦ integralComponentAt x.val)
+      (fun x ↦ isIntegral_integralComponentAt x.val)
       (fun x ↦ schemeDeltaDimension_cycleSupportIndex β x)
-      (locallyFinite_support_integralComponentAt β) (fun x ↦ β.1 x.1) β
+      (locallyFinite_support_integralComponentAt β) (fun x ↦ β.val x.val) β
       (cycle_eq_finsum_primeCycles β) y
 
 /-- A `(k+1)`-cycle supported in the zero scheme `D` has zero image under the Gysin map on
 cycles. -/
 theorem gysinCycleMap_eq_zero_of_support_subset (β : CycleGroup C p (k + 1))
-    (hβ : Function.support β.1 ⊆ ((Stacks.Divisors.zeroScheme X L s).support : Set X)) :
+    (hβ : Function.support β.val ⊆ ((Stacks.Divisors.zeroScheme X L s).support : Set X)) :
     gysinCycleMap C p k L s htriv β = 0 := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
   rw [gysinCycleMap_apply_eq_finsum C p k L s htriv β y]
   refine finsum_eq_zero_of_forall_eq_zero fun x ↦ ?_
-  rw [gysinCycleMapComponent_of_le C p k L s _ (isIntegral_integralComponentAt x.1)
+  rw [gysinCycleMapComponent_of_le C p k L s _ (isIntegral_integralComponentAt x.val)
     (schemeDeltaDimension_cycleSupportIndex β x)
-    ((le_integralComponentAt_iff_mem_support _ x.1).2 (hβ x.2))]
+    ((le_integralComponentAt_iff_mem_support _ x.val).2 (hβ x.property))]
   simp
 
 /-- The morphism of zero schemes induced by an open immersion is an open immersion. -/
@@ -122,40 +122,40 @@ theorem cycleGroupRestrict_gysinCycleMap {U : Scheme.{u}} (j : U ⟶ X) [IsOpenI
   rw [cycleGroupRestrict_apply,
     gysinCycleMap_apply_eq_finsum C p k L s htriv β (q.base y),
     gysinCycleMap_apply_eq_finsum C (j ≫ p) k _ _ htrivU βU y]
-  let φ : cycleSupportIndex βU → cycleSupportIndex β := fun x ↦ ⟨j.base x.1, x.2⟩
+  let φ : cycleSupportIndex βU → cycleSupportIndex β := fun x ↦ ⟨j.base x.val, x.property⟩
   have hφ : Function.Injective φ := fun a b h ↦
     Subtype.ext (j.isOpenEmbedding.injective (congrArg Subtype.val h))
-  have hsupp : Function.support (fun x : cycleSupportIndex β ↦ β.1 x.1 *
-      (gysinCycleMapComponent C p k L s (integralComponentAt x.1)
-        (isIntegral_integralComponentAt x.1)
-        (schemeDeltaDimension_cycleSupportIndex β x)).1 (q.base y)) ⊆ Set.range φ := by
+  have hsupp : Function.support (fun x : cycleSupportIndex β ↦ β.val x.val *
+      (gysinCycleMapComponent C p k L s (integralComponentAt x.val)
+        (isIntegral_integralComponentAt x.val)
+        (schemeDeltaDimension_cycleSupportIndex β x)).val (q.base y)) ⊆ Set.range φ := by
     intro x hx
     have hne := right_ne_zero_of_mul hx
-    have hmem := support_gysinCycleMapComponent_subset C p k L s (integralComponentAt x.1)
-      (isIntegral_integralComponentAt x.1) (schemeDeltaDimension_cycleSupportIndex β x) hne
+    have hmem := support_gysinCycleMapComponent_subset C p k L s (integralComponentAt x.val)
+      (isIntegral_integralComponentAt x.val) (schemeDeltaDimension_cycleSupportIndex β x) hne
     have hpt : D.subschemeι.base (q.base y) = j.base (DU.subschemeι.base y) := by
       rw [← Scheme.Hom.comp_apply, hqι, Scheme.Hom.comp_apply]
     rw [Set.mem_preimage, coe_support_integralComponentAt, hpt] at hmem
-    obtain ⟨w, hw⟩ : x.1 ∈ Set.range j.base :=
+    obtain ⟨w, hw⟩ : x.val ∈ Set.range j.base :=
       (specializes_iff_mem_closure.mpr hmem).mem_open j.isOpenEmbedding.isOpen_range ⟨_, rfl⟩
-    exact ⟨⟨w, show β.1 (j.base w) ≠ 0 from hw ▸ x.2⟩, Subtype.ext hw⟩
+    exact ⟨⟨w, show β.val (j.base w) ≠ 0 from hw ▸ x.property⟩, Subtype.ext hw⟩
   refine ((finsum_mem_univ _).symm.trans (finsum_mem_inter_support_eq' _ _ (Set.range φ)
     (fun x hx ↦ ⟨fun _ ↦ hsupp hx, fun _ ↦ trivial⟩))).trans ?_
   refine (finsum_mem_range hφ).trans (finsum_congr fun x ↦ ?_)
-  show β.1 (j.base x.1) * _ = β.1 (j.base x.1) * _
+  change β.val (j.base x.val) * _ = β.val (j.base x.val) * _
   congr 1
-  have hiff : D ≤ integralComponentAt (j.base x.1) ↔ DU ≤ integralComponentAt x.1 := by
+  have hiff : D ≤ integralComponentAt (j.base x.val) ↔ DU ≤ integralComponentAt x.val := by
     rw [le_integralComponentAt_iff_mem_support, le_integralComponentAt_iff_mem_support, hDUeq,
       Scheme.IdealSheafData.support_comap]
     rfl
-  by_cases h : D ≤ integralComponentAt (j.base x.1)
+  by_cases h : D ≤ integralComponentAt (j.base x.val)
   · rw [gysinCycleMapComponent_of_le C p k L s _ _ _ h,
       gysinCycleMapComponent_of_le C (j ≫ p) k _ _ _ _ _ (hiff.1 h)]
     rfl
   · rw [gysinCycleMapComponent_of_not_le C p k L s _ _ _ h,
       gysinCycleMapComponent_of_not_le C (j ≫ p) k _ _ _ _ _ (fun h' ↦ h (hiff.2 h'))]
-    have hcomap : (integralComponentAt x.1).comap DU.subschemeι =
-        ((integralComponentAt (j.base x.1)).comap D.subschemeι).comap q := by
+    have hcomap : (integralComponentAt x.val).comap DU.subschemeι =
+        ((integralComponentAt (j.base x.val)).comap D.subschemeι).comap q := by
       rw [← Scheme.IdealSheafData.comap_comp, hqι, Scheme.IdealSheafData.comap_comp,
         comap_integralComponentAt_of_isOpenImmersion]
     rw [hcomap, cycleAssociatedToClosedSubscheme_comap_of_isOpenImmersion C (D.subschemeι ≫ p)
@@ -179,11 +179,11 @@ theorem gysinCycleMap_cycleAssociatedToClosedSubscheme_of_isEffectiveCartierDivi
       Stacks.PresheafOfModules.sectionOfTop_val_top L.val s⟩
   rw [← gysinRule_extendCycleGroup_cycleAssociatedToClosedSubscheme C p k L s' Z hZ hDZ]
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  show (gysinCycleMapRule C p k L _).toComponentRule.extend _ _ y =
+  change (gysinCycleMapRule C p k L _).toComponentRule.extend _ _ y =
     (gysinRule C p k L _ _).toComponentRule.extend _ _ y
   rw [ComponentRule.extend_apply, ComponentRule.extend_apply]
   refine finsum_congr fun x ↦ ?_
-  by_cases hx : (cycleAssociatedToClosedSubscheme C p Z.subschemeι (k + 1)).1 x = 0
+  by_cases hx : (cycleAssociatedToClosedSubscheme C p Z.subschemeι (k + 1)).val x = 0
   · rw [hx, zero_mul, zero_mul]
   · congr 1
     have hxZ : x ∈ (Z.support : Set X) := by
@@ -191,11 +191,11 @@ theorem gysinCycleMap_cycleAssociatedToClosedSubscheme_of_isEffectiveCartierDivi
       rwa [Scheme.IdealSheafData.range_subschemeι] at h
     have hdim : relativeDimension C.dimensionFunction p x = k + 1 :=
       (mem_cyclesOfDimension_iff_forall_point C p (k + 1) _).1
-        (cycleAssociatedToClosedSubscheme C p Z.subschemeι (k + 1)).2 x hx
+        (cycleAssociatedToClosedSubscheme C p Z.subschemeι (k + 1)).property x hx
     have hnot : ¬ Stacks.Divisors.zeroScheme X L (s'.eval (.op ⊤)) ≤ integralComponentAt x :=
       fun hle ↦ not_mem_support_of_top_dimension_of_effectiveCartier C p k Z _ hZ hDZ x hxZ hdim
         ((le_integralComponentAt_iff_mem_support _ x).1 hle)
-    exact congrArg (fun c : CycleGroup C _ k ↦ c.1 y)
+    exact congrArg (fun c : CycleGroup C _ k ↦ c.val y)
       (gysinCycleMapRule_cycleAt_eq_gysinComponentCycleAt_of_not_le C p k L _
         (firstChernComponentClass C p k L) x hnot)
 
@@ -217,7 +217,7 @@ theorem gysinCycleMapPushforward_apply (β : CycleGroup C p (k + 1)) :
 
 /-- A cycle supported in the zero scheme is killed by `i_* ∘ i^*`. -/
 theorem gysinCycleMapPushforward_eq_zero_of_support_subset (β : CycleGroup C p (k + 1))
-    (hβ : Function.support β.1 ⊆ ((Stacks.Divisors.zeroScheme X L s).support : Set X)) :
+    (hβ : Function.support β.val ⊆ ((Stacks.Divisors.zeroScheme X L s).support : Set X)) :
     gysinCycleMapPushforward C p k L s htriv β = 0 := by
   rw [gysinCycleMapPushforward_apply, gysinCycleMap_eq_zero_of_support_subset C p k L s htriv β hβ,
     properPushforward_zero]
@@ -294,9 +294,9 @@ theorem gysinCycleMapPushforward_cycleAssociatedToClosedSubscheme (Z : X.IdealSh
 /-- `i_* ∘ i^*` does not see how the structure morphism to the base is written: for two equal
 structure morphisms, cycles with the same coefficients have images with the same coefficients. -/
 theorem gysinCycleMapPushforward_congr (q : X ⟶ C.S) [LocallyOfFiniteType q] (hpq : p = q)
-    (β : CycleGroup C p (k + 1)) (γ : CycleGroup C q (k + 1)) (h : β.1 = γ.1) :
-    (gysinCycleMapPushforward C p k L s htriv β).1 =
-      (gysinCycleMapPushforward C q k L s htriv γ).1 := by
+    (β : CycleGroup C p (k + 1)) (γ : CycleGroup C q (k + 1)) (h : β.val = γ.val) :
+    (gysinCycleMapPushforward C p k L s htriv β).val =
+      (gysinCycleMapPushforward C q k L s htriv γ).val := by
   subst hpq
   rw [Subtype.ext h]
 

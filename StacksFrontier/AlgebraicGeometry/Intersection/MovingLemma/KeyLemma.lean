@@ -180,7 +180,7 @@ public theorem topologicalKrullDim_closure_eq_of_relativeDimension_eq (k : Type 
 private theorem natCast_ne_top (q : ℕ) : ((q : ℕ) : WithBot ℕ∞) ≠ ⊤ := by
   intro h
   rw [← WithBot.coe_top] at h
-  exact (ENat.coe_ne_top q) (by exact_mod_cast h)
+  exact (ENat.natCast_ne_top q) (by exact_mod_cast h)
 
 /-- A natural number is not `⊥` in `WithBot ℕ∞`. -/
 private theorem natCast_ne_bot (q : ℕ) : ((q : ℕ) : WithBot ℕ∞) ≠ ⊥ := by
@@ -204,7 +204,7 @@ private theorem eq_of_subset_of_topologicalKrullDim_eq {T : Type*} [TopologicalS
     (h : topologicalKrullDim ↥W = topologicalKrullDim ↥Z) (hfin : topologicalKrullDim ↥Z < ⊤) :
     W = Z := by
   have : IrreducibleSpace ↥Z := Subtype.irreducibleSpace hZ
-  have huniv := eq_univ_of_topologicalKrullDim_eq (hW.preimage continuous_subtype_val)
+  have huniv := eq_univ_of_topologicalKrullDim_eq (hW.preimage continuous_subtypeVal)
     (by rw [topologicalKrullDim_preimage_val Z W hsub, h]) hfin
   rw [Set.preimage_eq_univ_iff, Subtype.range_coe] at huniv
   exact Set.Subset.antisymm hsub huniv
@@ -515,7 +515,7 @@ private theorem intersectProperly_torFormulaCycleIntersectionProduct_eq_single_o
     exact IrreducibleCloseds.ext hWeq ▸ hW
   subst hSempty
   refine ⟨?_, by rw [heq, Finset.sum_empty, add_zero]⟩
-  show topologicalKrullDim ↥((ZC : Set (projectiveSpaceOfModule k V)) ∩
+  change topologicalKrullDim ↥((ZC : Set (projectiveSpaceOfModule k V)) ∩
       (XC : Set (projectiveSpaceOfModule k V))) +
     topologicalKrullDim (projectiveSpaceOfModule k V) ≤
     topologicalKrullDim (ZC : Set (projectiveSpaceOfModule k V)) +
@@ -622,11 +622,11 @@ public theorem exists_isFinite_projection_excess_clauses_of_isOpenImmersion
   have hbUZ : ∀ s, bU s ∈ ZU := by
     rintro (s | ⟨i, y⟩)
     · exact hp₀Z
-    · exact (htsub i y.2).1
+    · exact (htsub i y.property).1
   have hbUcl : ∀ s, IsClosed ({bU s} : Set Y) := by
     rintro (s | ⟨i, y⟩)
     · exact hp₀cl
-    · exact htcl i _ y.2
+    · exact htcl i _ y.property
   set b : Unit ⊕ (Σ i : ι, ↥(t i)) → X := fun s => j₀.base (bU s) with hbdef
   have hbZ : ∀ s, b s ∈ Z := fun s => hbUZ s
   have hbcl : ∀ s, IsClosed ({b s} : Set X) := fun s => hclX _ (hbUcl s)
@@ -670,7 +670,9 @@ public theorem exists_isFinite_projection_excess_clauses_of_isOpenImmersion
     rw [← add_assoc] at h
     exact Stacks.RegularSequence.FibrewiseLocus.le_of_add_le_add_right_of_ne_bot_of_ne_top
       (by norm_num)
-      (by intro h1; rw [← WithBot.coe_top] at h1; exact (ENat.coe_ne_top 1) (by exact_mod_cast h1))
+      (by
+        intro h1; rw [← WithBot.coe_top] at h1
+        exact (ENat.natCast_ne_top 1) (by exact_mod_cast h1))
       h
   -- inside `U`, `W' ∩ T i` lies in `(W' ∩ T i ∩ Z) ∪ F i`
   set A' : Set Y := j₀.base ⁻¹' W' ∩ j₀.base ⁻¹' T i with hA'def
@@ -700,7 +702,7 @@ public theorem exists_isFinite_projection_excess_clauses_of_isOpenImmersion
     have hAne : A.Nonempty := by
       rcases Set.eq_empty_or_nonempty A with hempty | hne
       · have hbot : topologicalKrullDim ↥A = ⊥ := by
-          have : IsEmpty ↥A := ⟨fun z => (hempty ▸ z.2 : (z : Y) ∈ (∅ : Set _))⟩
+          have : IsEmpty ↥A := ⟨fun z => (hempty ▸ z.property : (z : Y) ∈ (∅ : Set _))⟩
           exact (topologicalKrullDim_eq_bot_iff_isEmpty _).mpr inferInstance
         rw [hbot, WithBot.bot_add] at hlt
         exact absurd hlt not_lt_bot
@@ -760,7 +762,9 @@ and every component of `C ∩ X` through such a point has dimension exactly `1`,
 disjunction is what condition (4) of the source's proof gives, and its first disjunct is the
 source's inequality whenever `Z ∩ T_i` is nonempty, by Tag 0AZP; in the empty case the second
 disjunct `dim (Z_j ∩ T_i) + n ≤ d + d' i` is what holds. The second clause is as the source has
-it, and is vacuous exactly in the empty case. -/
+it, and is vacuous exactly in the empty case. The statement on `X^{reg}` itself, with the source's
+inequality whenever `Z ∩ T_i` is nonempty and proper intersection when it is empty, is
+`exists_intersectProperly_cycleComap_regularLocus_eq`; the erratum is recorded in `errata.md`. -/
 @[stacks 0B61 "the variant of the moving lemma 0B0E stated there, for an arbitrary open subscheme \
 U ⟶ X of the nonsingular locus of a closed subvariety X ⊆ 𝐏(V) (the source's U = X^reg), with the \
 dimensions of the T_i allowed to vary; (C · X)|_U is the coefficientwise inverse image of the \
@@ -854,7 +858,7 @@ public theorem exists_intersectProperly_cycleComap_torFormulaCycleIntersectionPr
     Z.isIrreducible.closure_genericPoint Z.isClosed
   have hZbgen : hZbirr.genericPoint = j₀.base ζU := by
     refine (hZbirr.isGenericPoint_genericPoint hZbcl).eq ?_
-    show closure ({j₀.base ζU} : Set X) = Zb
+    change closure ({j₀.base ζU} : Set X) = Zb
     rw [hZbdef, ← hζUcl, closure_image_closure j₀.continuous, Set.image_singleton]
   -- `Y` has the dimension `n` of `X`
   obtain ⟨z₀, -⟩ := Z.isIrreducible.nonempty
@@ -892,21 +896,21 @@ public theorem exists_intersectProperly_cycleComap_torFormulaCycleIntersectionPr
         iX.isClosedEmbedding.isClosedMap _ hZbcl⟩
     have hdimZC : topologicalKrullDim (ZC : Set (projectiveSpaceOfModule k V)) =
         (d : WithBot ℕ∞) := by
-      show topologicalKrullDim ↥(iX.base '' Zb) = (d : WithBot ℕ∞)
+      change topologicalKrullDim ↥(iX.base '' Zb) = (d : WithBot ℕ∞)
       rw [hdimimg, hZbd]
     obtain ⟨hprop, hprodeq⟩ :=
       intersectProperly_torFormulaCycleIntersectionProduct_eq_single_of_eq k V hV ZC XC hdimZC
         hdimXC
     have hZCgen : ZC.isIrreducible.genericPoint = iX.base (j₀.base ζU) := by
       refine (ZC.isIrreducible.isGenericPoint_genericPoint ZC.isClosed').eq ?_
-      show closure ({iX.base (j₀.base ζU)} : Set (projectiveSpaceOfModule k V)) = iX.base '' Zb
+      change closure ({iX.base (j₀.base ζU)} : Set (projectiveSpaceOfModule k V)) = iX.base '' Zb
       rw [← hZbgen, ← Set.image_singleton, iX.isClosedEmbedding.closure_image_eq,
         hZbirr.closure_genericPoint hZbcl]
     refine ⟨ZC, ∅, 0, AlgebraicCycle.intersectProperly_single_genericPoint hprop, ?_,
       fun p hp => ?_, by simp, by simp, by simp, by simp, by simp⟩
     swap
     · rw [hprodeq, Function.locallyFinsuppWithin.single_apply] at hp
-      have hpeq : p = ZC.isIrreducible.genericPoint := by by_contra h; exact hp (if_neg h)
+      have hpeq : p = ZC.isIrreducible.genericPoint := by by_contra h; exact hp (ite_eq_right h)
       rw [hpeq]
       refine ⟨(ZC.isIrreducible.isGenericPoint_genericPoint ZC.isClosed').mem, ?_⟩
       rw [hXC, hZCgen]
@@ -916,8 +920,8 @@ public theorem exists_intersectProperly_cycleComap_torFormulaCycleIntersectionPr
     rw [cycleComap_apply, cycleComap_apply, Function.locallyFinsuppWithin.single_apply,
       Function.locallyFinsuppWithin.single_apply, hZCgen]
     by_cases hu : u = ζU
-    · rw [if_pos hu, if_pos (by rw [hu])]
-    · rw [if_neg hu, if_neg fun h => hu (hinjU (hinj h))]
+    · rw [ite_eq_left hu, ite_eq_left (by rw [hu])]
+    · rw [ite_eq_right hu, ite_eq_right fun h => hu (hinjU (hinj h))]
   -- `n < N`: a projection finite on `X`, étale at the generic point of `Zb`, along which every
   -- other closed subvariety of `π^{-1}(π(Zb))` of dimension `d` has the excess bounds in `U`
   obtain ⟨W, hWrank, j, hj, hfin, het, hexcess⟩ :=
@@ -1009,18 +1013,9 @@ The first clause is the disjunction that condition (4) of the source's proof yie
 disjunct is the source's own inequality, which Tag 0AZP supplies from the second whenever
 `Z ∩ T_i` is nonempty, and which alone would be false in the bottom case `Z ∩ T_i = ∅` — see the
 quadric-surface counterexample in the implementation notes of this module. The second clause is
-vacuous exactly on that bottom case and needs no guard. -/
-@[stacks 0B0E "the whole lemma. `X ⊂ 𝐏^N` is read as `⊆`, so `dim X = N` is covered: there `X` \
-is the whole of `𝐏(V)` and the conclusion holds with `C = Z` and an empty family of `Z_j`, which \
-is the empty case of the source's chain of projections. The non-strict dimension clause is \
-registered in the disjunctive form `dim (Z_j ∩ T_i) ≤ dim (Z ∩ T_i) ∨ dim (Z_j ∩ T_i) + n ≤ d + \
-d'` — written additively because `WithBot ℕ∞` has no subtraction — which is what condition (4) \
-of the source's proof yields and which implies the source's own first inequality wherever Tag \
-0AZP makes it true, namely whenever `Z ∩ T_i` is nonempty; in the bottom case `Z ∩ T_i = ∅` the \
-source's first inequality is refuted by a nonsingular quadric surface in 𝐏^3 with Z and T_1 two \
-distinct lines of one ruling, written out in this module's implementation notes, and the second \
-disjunct is what holds there. The strict clause is as the source has it, and is vacuous exactly \
-on that bottom case"]
+vacuous exactly on that bottom case and needs no guard. The registration of Tag 0B0E is
+`exists_intersectProperly_torFormulaCycleIntersectionProduct_eq_and_le`, which adds the source's
+inequality at every `i` with `Z ∩ T_i` nonempty. -/
 public theorem exists_intersectProperly_torFormulaCycleIntersectionProduct_eq
     (k V : Type u) [Field k] [IsAlgClosed k] [AddCommGroup V] [Module k V]
     [FiniteDimensional k V] [Nontrivial V] [DecidableEq (projectiveSpaceOfModule k V)]
@@ -1105,7 +1100,7 @@ public theorem exists_intersectProperly_torFormulaCycleIntersectionProduct_eq
       AC.isIrreducible.genericPoint = iX.base A.isIrreducible.genericPoint := by
     intro A AC hAC
     refine (AC.isIrreducible.isGenericPoint_genericPoint AC.isClosed').eq ?_
-    show closure ({iX.base A.isIrreducible.genericPoint} :
+    change closure ({iX.base A.isIrreducible.genericPoint} :
       Set (projectiveSpaceOfModule k V)) = AC
     rw [hclosure, hAC]
   have hZCgen := hgen Z' ZC hZC
@@ -1135,8 +1130,8 @@ public theorem exists_intersectProperly_torFormulaCycleIntersectionProduct_eq
       (Function.locallyFinsuppWithin.single C.isIrreducible.genericPoint (1 : ℤ))
       (Function.locallyFinsuppWithin.single XC.isIrreducible.genericPoint (1 : ℤ))
       ZC.isIrreducible.genericPoint = 1 := by
-    rw [hZCgen, heval, if_pos rfl, Finset.sum_eq_zero fun W hW => by
-      rw [if_neg]
+    rw [hZCgen, heval, ite_eq_left rfl, Finset.sum_eq_zero fun W hW => by
+      rw [ite_eq_right]
       intro h
       exact hZS (hgpinj W Z' h.symm ▸ hW), add_zero]
   obtain ⟨SP, mP, heqP, hZSP, hmP, hsuppP⟩ :=
@@ -1157,9 +1152,9 @@ public theorem exists_intersectProperly_torFormulaCycleIntersectionProduct_eq
         rw [← AlgebraicCycle.closureSingleton_genericPoint W',
           ← AlgebraicCycle.closureSingleton_genericPoint ZC, hZCgen, ← hu, hu']
       exact hW'Z ▸ hW'
-    · rw [if_neg hu', zero_add] at hp
+    · rw [ite_eq_right hu', zero_add] at hp
       obtain ⟨W, hW, hWne⟩ := Finset.exists_ne_zero_of_sum_ne_zero hp
-      have huW : u = W.isIrreducible.genericPoint := by by_contra h; exact hWne (if_neg h)
+      have huW : u = W.isIrreducible.genericPoint := by by_contra h; exact hWne (ite_eq_right h)
       refine ⟨W, hW, ?_⟩
       rw [← W'.isIrreducible.closure_genericPoint W'.isClosed', ← hu, huW, hclosure]
   have hinter : ∀ (A : IrreducibleCloseds X) (i : ι),

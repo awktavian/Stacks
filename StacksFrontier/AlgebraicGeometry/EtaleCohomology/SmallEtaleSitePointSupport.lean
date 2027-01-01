@@ -96,7 +96,7 @@ public theorem sitePoint_cover_surjective
       X i := (Y i.down).obj.left
       f i := (f i.down).hom.left }
   have hE : IsEtaleCovering ⟨X.obj.left, E⟩ := by
-    show (E.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage _
+    change (E.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage _
     rw [PreZeroHypercover.presieve₀_map, Presieve.map_ofArrows]
     exact (Scheme.ofArrows_mem_precoverage_iff (@Etale)).2
       ⟨fun x => (hc x).elim fun i hi => ⟨ULift.up i, hi⟩, fun i => he i.down⟩
@@ -106,7 +106,7 @@ public theorem sitePoint_cover_surjective
   obtain ⟨α, hY, hf⟩ := hcomb.2
   let Y' (j : E'.I₀) : SmallEtale B S hS :=
     ⟨Over.mk (E'.f j ≫ X.obj.hom), by
-      show Etale (B.inclusion.map (E'.f j ≫ X.obj.hom))
+      change Etale (B.inclusion.map (E'.f j ≫ X.obj.hom))
       rw [hf j, Category.assoc, Over.w, Functor.map_comp]
       infer_instance⟩
   let f' (j : E'.I₀) : Y' j ⟶ X := ObjectProperty.homMk (Over.homMk (E'.f j))
@@ -115,7 +115,7 @@ public theorem sitePoint_cover_surjective
   obtain ⟨j, b, hb⟩ := exists_fiber_preimage_of_presieve₀_mem B S hS p H hH a
   let l : Y' j ⟶ Y (α j).down := ObjectProperty.homMk
     (Over.homMk (eqToHom (hY j)) (by
-      show eqToHom (hY j) ≫ (Y (α j).down).obj.hom = E'.f j ≫ X.obj.hom
+      change eqToHom (hY j) ≫ (Y (α j).down).obj.hom = E'.f j ≫ X.obj.hom
       rw [hf j, Category.assoc, Over.w]))
   refine ⟨(α j).down, p.fiber.map l b, ?_⟩
   have hl : l ≫ f (α j).down = f' j :=
@@ -145,13 +145,13 @@ public theorem exists_isAffine_refinement_fiber
     ∃ b : p.fiber.Elements, IsAffine ((SmallEtale.toScheme B S hS).obj b.obj) ∧
       Nonempty (b ⟶ a) := by
   let X := (SmallEtale.toScheme B S hS).obj a.obj
-  let Y (U : X.affineOpens) := siteOpen B S hS a.obj U.1
-  let f (U : X.affineOpens) := siteOpenι B S hS a.obj U.1
+  let Y (U : X.affineOpens) := siteOpen B S hS a.obj U.val
+  let f (U : X.affineOpens) := siteOpenι B S hS a.obj U.val
   obtain ⟨U, b, hb⟩ := sitePoint_cover_surjective B S hS p Y f (fun x => by
     obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset
       (X := X) (x := x) (U := ⊤) (by trivial)
-    exact ⟨⟨U, hU⟩, ⟨⟨x, hxU⟩, rfl⟩⟩) (fun U => inferInstanceAs (Etale U.1.ι)) a.val
-  exact ⟨p.fiber.elementsMk (Y U) b, U.2, ⟨⟨f U, hb⟩⟩⟩
+    exact ⟨⟨U, hU⟩, ⟨⟨x, hxU⟩, rfl⟩⟩) (fun U => inferInstanceAs (Etale U.val.ι)) a.val
+  exact ⟨p.fiber.elementsMk (Y U) b, U.property, ⟨Functor.Elements.homMk (f U) hb⟩⟩
 
 /-- The open complement of an open subset which is also closed. -/
 public abbrev opensCompl {T : Scheme.{u}} (U : T.Opens)
@@ -191,28 +191,28 @@ public theorem exists_point_mem_iff_nonempty (F : S.Opens ⥤ Type w)
     ∃ x : S, ∀ U : S.Opens, (x ∈ (U : Set S)) ↔ Nonempty (F.obj U) := by
   classical
   let M : Type u := {U : S.Opens // ¬ Nonempty (F.obj U)}
-  let bad : Set S := ⋃ i : M, (i.1 : Set S)
+  let bad : Set S := ⋃ i : M, (i.val : Set S)
   let Z : Set S := badᶜ
-  have hbad : IsOpen bad := isOpen_iUnion fun i => i.1.2
+  have hbad : IsOpen bad := isOpen_iUnion fun i => i.val.is_open'
   have hZclosed : IsClosed Z := isClosed_compl_iff.mpr hbad
   have hZne : Z.Nonempty := by
     by_contra hn
     have hcov : bad = Set.univ := Set.compl_empty_iff.mp (Set.not_nonempty_iff_eq_empty.mp hn)
-    obtain ⟨i, hi⟩ := hCover ⊤ M (fun i => i.1) (fun _ => le_top)
+    obtain ⟨i, hi⟩ := hCover ⊤ M (fun i => i.val) (fun _ => le_top)
       (hcov.trans TopologicalSpace.Opens.coe_top.symm) hTop
-    exact i.2 hi
+    exact i.property hi
   have hPZ (U : S.Opens) : Nonempty (F.obj U) ↔ ∃ x, x ∈ Z ∧ x ∈ (U : Set S) := by
     constructor
     · intro hFU
       by_contra hdisj
       have hUbad : (U : Set S) ⊆ bad := fun x hxU => not_not.mp fun hx => hdisj ⟨x, hx, hxU⟩
-      let V : M → S.Opens := fun i => U ⊓ i.1
+      let V : M → S.Opens := fun i => U ⊓ i.val
       have hVcover : (⋃ i, (V i : Set S)) = (U : Set S) := Set.ext fun x =>
         ⟨fun hx => (Set.mem_iUnion.mp hx).elim fun _ hxi => hxi.1,
           fun hxU => (Set.mem_iUnion.mp (hUbad hxU)).elim fun i hxi =>
             Set.mem_iUnion.mpr ⟨i, hxU, hxi⟩⟩
       obtain ⟨i, hi⟩ := hCover U M V (fun _ => inf_le_left) hVcover hFU
-      exact i.2 (hi.map (F.map (homOfLE (inf_le_right : V i ≤ i.1))))
+      exact i.property (hi.map (F.map (homOfLE (inf_le_right : V i ≤ i.val))))
     · rintro ⟨x, hxZ, hxU⟩
       by_contra hFU
       exact hxZ (Set.mem_iUnion.mpr ⟨⟨U, hFU⟩, hxU⟩)
@@ -223,7 +223,7 @@ public theorem exists_point_mem_iff_nonempty (F : S.Opens ⥤ Type w)
     obtain ⟨x, hxZ, hxUV⟩ := (hPZ (⟨A, hA⟩ ⊓ ⟨D, hD⟩)).1 (hInter _ _ hFU hFV)
     exact ⟨x, hxZ, hxUV.1, hxUV.2⟩
   obtain ⟨x, hx⟩ := QuasiSober.sober ⟨hZne, hpre⟩ hZclosed
-  exact ⟨x, fun U => (hx.mem_open_set_iff U.2).trans (hPZ U).symm⟩
+  exact ⟨x, fun U => (hx.mem_open_set_iff U.is_open').trans (hPZ U).symm⟩
 
 /-- The morphism from the object of the small étale site attached to an open subscheme of `S`
 to the final object `S / S`. -/
@@ -295,12 +295,12 @@ public theorem openFiber_inter_nonempty (p : (SmallEtale.topology B S hS).Point.
       (X := z.obj.obj.left)
       (Y := ((opensToBoundedEtale B S hS).obj W).obj.left) g') ?_
     apply B.inclusion.map_injective
-    show B.inclusion.map (B.inclusion.preimage g') ≫ _ = _
+    change B.inclusion.map (B.inclusion.preimage g') ≫ _ = _
     rw [B.inclusion.map_preimage]
     have hg' : g' = g := by
       simp [g', ZS, opensToBoundedEtale, BigEtaleSite.inclusion, schemeBelowInclusion]
     rw [hg']
-    show g ≫ W.ι = B.inclusion.map z.obj.obj.hom
+    change g ≫ W.ι = B.inclusion.map z.obj.obj.hom
     calc
       g ≫ W.ι = (g ≫ S.homOfLE inf_le_left) ≫ U.ι := by
         simp [Category.assoc, Scheme.homOfLE_ι]
@@ -324,16 +324,16 @@ public theorem openFiber_cover (p : (SmallEtale.topology B S hS).Point.{max u w}
       X i := B.obj (V i.down).toScheme (Scheme.size_lt_of_isOpenImmersion (V i.down).ι hS)
       f i := B.inclusion.preimage (S.homOfLE (hle i.down)) }
   have hEtale : IsEtaleCovering ⟨B.obj U.toScheme hUsize, E⟩ := by
-    show (E.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage _
+    change (E.map B.inclusion).presieve₀ ∈ Scheme.etalePrecoverage _
     rw [PreZeroHypercover.presieve₀_map, Presieve.map_ofArrows]
     apply (Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).2
     constructor
     · intro x
-      have hx : (x.1 : S) ∈ (U : Set S) := x.2
+      have hx : (x.val : S) ∈ (U : Set S) := x.property
       obtain ⟨i, hxi⟩ := Set.mem_iUnion.mp (by rw [hcover]; exact hx)
-      refine ⟨ULift.up i, ⟨⟨x.1, hxi⟩, ?_⟩⟩
+      refine ⟨ULift.up i, ⟨⟨x.val, hxi⟩, ?_⟩⟩
       rw [B.inclusion.map_preimage]
-      exact Subtype.ext (Scheme.homOfLE_apply (hle i) ⟨x.1, hxi⟩)
+      exact Subtype.ext (Scheme.homOfLE_apply (hle i) ⟨x.val, hxi⟩)
     · intro i
       rw [B.inclusion.map_preimage]
       infer_instance
@@ -344,9 +344,9 @@ public theorem openFiber_cover (p : (SmallEtale.topology B S hS).Point.{max u w}
   let uS : B.obj U.toScheme hUsize ⟶ B.obj S hS := ObjectProperty.homMk U.ι
   let Yrep : ErepFam.I₀ → SmallEtale B S hS := fun j =>
     ⟨Over.mk (ErepFam.f j ≫ uS), by
-      show Etale (B.inclusion.map (ErepFam.f j ≫ uS))
+      change Etale (B.inclusion.map (ErepFam.f j ≫ uS))
       rw [Functor.map_comp]
-      show Etale (B.inclusion.map (ErepFam.f j) ≫ U.ι)
+      change Etale (B.inclusion.map (ErepFam.f j) ≫ U.ι)
       have hm := BigEtaleSite.IsCovering.etale hErep
       change (ErepFam.map B.inclusion).presieve₀ ∈ _ at hm
       have hi := (Scheme.ofArrows_mem_precoverage_iff
@@ -371,7 +371,7 @@ public theorem openFiber_cover (p : (SmallEtale.topology B S hS).Point.{max u w}
     simpa only [hXV, hα, ULift.down_up] using hfs j
   have hViSize : B.Contains (V i).toScheme := Scheme.size_lt_of_isOpenImmersion (V i).ι hS
   have hEMap : B.inclusion.map (E.f (ULift.up i)) = S.homOfLE (hle i) := by
-    show B.inclusion.map (B.inclusion.preimage
+    change B.inclusion.map (B.inclusion.preimage
       (X := B.obj (V i).toScheme hViSize) (Y := B.obj U.toScheme hUsize)
       (S.homOfLE (hle i))) = _
     exact B.inclusion.map_preimage _
@@ -379,7 +379,7 @@ public theorem openFiber_cover (p : (SmallEtale.topology B S hS).Point.{max u w}
     dsimp only [XU, XVi, opensToBoundedEtale]
     apply B.inclusion.map_injective
     rw [Functor.map_comp, hEMap]
-    show S.homOfLE (hle i) ≫ U.ι = (V i).ι
+    change S.homOfLE (hle i) ≫ U.ι = (V i).ι
     exact Scheme.homOfLE_ι S (hle i)
   let jOpen : Esmall.X j ⟶ XVi := by
     apply ObjectProperty.homMk
@@ -433,7 +433,7 @@ public theorem siteEtaleImageFactor_map (X : SmallEtale B S hS) :
         rintro _ ⟨z, rfl⟩
         exact ⟨⟨(B.inclusion.map X.obj.hom) z, ⟨z, rfl⟩⟩, rfl⟩) := by
   dsimp [siteEtaleImageFactor]
-  show B.inclusion.map (B.inclusion.preimage _) = _
+  change B.inclusion.map (B.inclusion.preimage _) = _
   exact B.inclusion.map_preimage _
 
 /-- If the fibre of a point at `X` is nonempty then the support of the point lies in the open
@@ -463,11 +463,11 @@ public theorem sitePoint_fiber_nonempty_of_support_in_image
   have hSingletonBound : Cardinal.mk PUnit ≤ B.coveringBound :=
     (B.coverings_isSite.1 (𝟙 (B.obj O.toScheme (Scheme.size_lt_of_isOpenImmersion O.ι hS)))).2
   have hcover : SmallEtale.IsCovering B S hS ⟨T, E⟩ := by
-    show B.IsCovering ⟨B.obj O.toScheme (Scheme.size_lt_of_isOpenImmersion O.ι hS),
+    change B.IsCovering ⟨B.obj O.toScheme (Scheme.size_lt_of_isOpenImmersion O.ι hS),
       (E.map (SmallEtale.inclusion B S hS)).map (Over.forget (B.obj S hS))⟩
-    show CovBounded IsEtaleCovering B.coveringBound _
+    change CovBounded IsEtaleCovering B.coveringBound _
     refine ⟨?_, hSingletonBound⟩
-    show (((E.map (SmallEtale.inclusion B S hS)).map
+    change (((E.map (SmallEtale.inclusion B S hS)).map
       (Over.forget (B.obj S hS))).map B.inclusion).presieve₀ ∈
         Scheme.etalePrecoverage (B.inclusion.obj (B.obj O.toScheme
           (Scheme.size_lt_of_isOpenImmersion O.ι hS)))
@@ -475,21 +475,21 @@ public theorem sitePoint_fiber_nonempty_of_support_in_image
     apply (Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).2
     constructor
     · intro y
-      show ∃ i, y ∈ Set.range (B.inclusion.map ((E.f i).hom).left)
+      change ∃ i, y ∈ Set.range (B.inclusion.map ((E.f i).hom).left)
       have hmap : B.inclusion.map (E.f PUnit.unit).hom.left =
           IsOpenImmersion.lift O.ι f hfRange := by
-        show B.inclusion.map (siteEtaleImageFactor B S hS X).hom.left = _
+        change B.inclusion.map (siteEtaleImageFactor B S hS X).hom.left = _
         simpa [O, f] using siteEtaleImageFactor_map B S hS X
-      obtain ⟨z, hz⟩ := (show (y.1 : S) ∈ Set.range f from y.2)
+      obtain ⟨z, hz⟩ := (show (y.val : S) ∈ Set.range f from y.property)
       refine ⟨PUnit.unit, ⟨z, ?_⟩⟩
       rw [hmap]
       apply Subtype.ext
       calc
         O.ι ((IsOpenImmersion.lift O.ι f hfRange) z) = f z :=
           congrArg (fun k => k z) (IsOpenImmersion.lift_fac O.ι f hfRange)
-        _ = y.1 := hz
+        _ = y.val := hz
     · intro i
-      show Etale (B.inclusion.map (E.f i).hom.left)
+      change Etale (B.inclusion.map (E.f i).hom.left)
       have : Etale (IsOpenImmersion.lift O.ι f hfRange ≫ O.ι) := by
         rw [IsOpenImmersion.lift_fac]
         exact X.property

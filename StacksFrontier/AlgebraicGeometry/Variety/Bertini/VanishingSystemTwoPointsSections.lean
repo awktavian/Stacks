@@ -118,7 +118,7 @@ theorem finrank_subschemeSections_eq_finrank_globalSections_of_coe_support_eq_pa
     AlgebraicGeometry.discreteTopology_of_isFinite_over_field k (I.subschemeι ≫ f)
   have : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
       (tensorPowModule X L n) := (inferInstance : IsInvertibleModule X (tensorPowModule X L n))
-  have : Stacks.SheafOfModules.IsInvertible I.subscheme.presheaf I.subscheme.ringCatSheaf.2
+  have : Stacks.SheafOfModules.IsInvertible I.subscheme.presheaf I.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback I.subschemeι).obj (tensorPowModule X L n)) :=
     Stacks.InvertibleBridge.stacksIsInvertible_of_algebraicGeometryIsInvertible
   obtain ⟨e⟩ := Stacks.SheafOfModules.nonempty_iso_unit_of_discreteTopology I.subscheme

@@ -60,8 +60,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 composition.  Stated for `AlgebraicGeometry.Space.Modules` so that peeling a composite off a
 section needs no reconciliation of that abbreviation with `SheafOfModules`. -/
 theorem modules_comp_val_app_apply {W : AlgebraicSpaces B S hS}
-    {M N P : Modules.{u, u} B S hS W.1 W.2} (φ : M ⟶ N) (ψ : N ⟶ P)
-    (U : (SmallEtale B S hS W.1)ᵒᵖ) (x : M.val.obj U) :
+    {M N P : Modules.{u, u} B S hS W.obj W.property} (φ : M ⟶ N) (ψ : N ⟶ P)
+    (U : (SmallEtale B S hS W.obj)ᵒᵖ) (x : M.val.obj U) :
     (φ ≫ ψ).val.app U x = ψ.val.app U (φ.val.app U x) := rfl
 
 /-- A fourfold composite of morphisms of `𝒪`-modules acts on sections by composition.  The
@@ -69,8 +69,8 @@ middle morphism is the *first* argument, so that an application with the four mo
 explicitly fixes the two intermediate objects by the spellings the middle one carries; every
 check an application then performs is between objects, never between their sections. -/
 theorem modules_comp4_val_app_apply {W : AlgebraicSpaces B S hS}
-    {Q R₁ R₂ R₃ P : Modules.{u, u} B S hS W.1 W.2} (c : R₂ ⟶ R₃) (b : R₁ ⟶ R₂) (a : Q ⟶ R₁)
-    (d : R₃ ⟶ P) (U : (SmallEtale B S hS W.1)ᵒᵖ) (x : Q.val.obj U) :
+    {Q R₁ R₂ R₃ P : Modules.{u, u} B S hS W.obj W.property} (c : R₂ ⟶ R₃) (b : R₁ ⟶ R₂) (a : Q ⟶ R₁)
+    (d : R₃ ⟶ P) (U : (SmallEtale B S hS W.obj)ᵒᵖ) (x : Q.val.obj U) :
     (((a ≫ b) ≫ c) ≫ d).val.app U x =
       d.val.app U (c.val.app U (b.val.app U (a.val.app U x))) := rfl
 
@@ -78,17 +78,17 @@ theorem modules_comp4_val_app_apply {W : AlgebraicSpaces B S hS}
 variable, so an application is a first-order match on `≫` and the composite is never reduced. -/
 theorem chartModProj_comp_apply {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    {Q R : Modules.{u, u} B S hS Y.1 Y.2} {N : Modules.{u, u} B S hS X.1 X.2}
+    {Q R : Modules.{u, u} B S hS Y.obj Y.property} {N : Modules.{u, u} B S hS X.obj X.property}
     (p : Q ⟶ R) (q : R ⟶ (modulePushforward B S hS f).obj N)
-    (V : SmallEtale B S hS Y.1) (x : Q.val.obj (op V)) :
+    (V : SmallEtale B S hS Y.obj) (x : Q.val.obj (op V)) :
     chartModProj B S hS f hrep N V ((p ≫ q).val.app (op V) x) =
       chartModProj B S hS f hrep N V (q.val.app (op V) (p.val.app (op V) x)) := rfl
 
 /-- **The chart projection of a section of the direct image of modules is injective**, being the
 set-level chart projection of the underlying sheaf of sets. -/
 theorem chartModProj_injective {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1) :
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj) :
     Function.Injective (chartModProj B S hS f hrep N V) :=
   chartSetProj_injective B S hS f hrep (moduleSetSheaf B S hS X N) V
 
@@ -107,7 +107,7 @@ variable {A C D : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C)
 `h`: the unit moves out of the projection, read on the sections over the base-changed chart.
 This is `AlgebraicGeometry.Space.chartModProj_map`. -/
 theorem chartModProj_modulePushforward_etaleModulePullbackAdjunction_unit
-    (M : Modules.{u, u} B S hS C.1 C.2) (V : SmallEtale B S hS C.1)
+    (M : Modules.{u, u} B S hS C.obj C.property) (V : SmallEtale B S hS C.obj)
     (z : ((modulePushforward B S hS g).obj
       ((etaleModulePullback.{u, u} B S hS g hg).obj M)).val.obj (op V)) :
     chartModProj B S hS g hrepg
@@ -134,7 +134,7 @@ identity consumes: the comparison of charts followed by the counit at `h` and th
 `AlgebraicGeometry.Space.chartBaseChangeCompComparison_counit` with the functor applied to a
 composite split, and with the strictness of postcomposition
 (`AlgebraicGeometry.Space.smallEtalePostcomp_map_comp`) absorbed. -/
-theorem postcomp_chartBaseChangeCompComparison_counit (V : SmallEtale B S hS C.1) :
+theorem postcomp_chartBaseChangeCompComparison_counit (V : SmallEtale B S hS C.obj) :
     (smallEtalePostcomp B S hS g hg).map
           ((smallEtalePostcomp B S hS h hh).map
               (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V) ≫
@@ -155,8 +155,8 @@ theorem postcomp_chartBaseChangeCompComparison_counit (V : SmallEtale B S hS C.1
 /-- The first half of the reindexing: restricting a section of the étale restriction along `g`
 first along the counit at `h` and then along the comparison of charts is restricting it along the
 composite of the two, inside that étale restriction. -/
-theorem etaleRestriction_counit_val_map_comp (M : Modules.{u, u} B S hS C.1 C.2)
-    (V : SmallEtale B S hS C.1)
+theorem etaleRestriction_counit_val_map_comp (M : Modules.{u, u} B S hS C.obj C.property)
+    (V : SmallEtale B S hS C.obj)
     (m : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj
       (op ((smallBaseChange B S hS g hrepg).obj V))) :
     ((etaleModulePullback.{u, u} B S hS h hh).obj
@@ -186,8 +186,8 @@ projection of `h`, postcomposed along `g`, is restricting it along the cartesian
 `h ≫ g`.  The two restrictions compose
 (`AlgebraicGeometry.Space.compCoherence_val_map_comp_apply`) and what is left is
 `AlgebraicGeometry.Space.postcomp_chartBaseChangeCompComparison_counit`. -/
-theorem postcomp_counit_val_map (M : Modules.{u, u} B S hS C.1 C.2)
-    (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+theorem postcomp_counit_val_map (M : Modules.{u, u} B S hS C.obj C.property)
+    (V : SmallEtale B S hS C.obj) (x : M.val.obj (op V)) :
     M.val.map
           ((smallEtalePostcomp B S hS g hg).map
             ((smallEtalePostcomp B S hS h hh).map
@@ -220,8 +220,8 @@ spellings of it ever have to be reconciled underneath
 
 /-- The chart projection of the strict composition comparison of étale restrictions, with the
 iterated restriction spelled as the value of the composite functor. -/
-theorem chartModProj_etaleModulePullbackComp_comp (M : Modules.{u, u} B S hS C.1 C.2)
-    (V : SmallEtale B S hS C.1)
+theorem chartModProj_etaleModulePullbackComp_comp (M : Modules.{u, u} B S hS C.obj C.property)
+    (V : SmallEtale B S hS C.obj)
     (z : ((modulePushforward B S hS (h ≫ g)).obj
       ((etaleModulePullback.{u, u} B S hS g hg ⋙
         etaleModulePullback.{u, u} B S hS h hh).obj M)).val.obj (op V)) :
@@ -240,8 +240,8 @@ theorem chartModProj_etaleModulePullbackComp_comp (M : Modules.{u, u} B S hS C.1
 /-- The unit of `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction` read on a section,
 as the fourfold composite of
 `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit_app`. -/
-theorem etaleModulePullbackCompAdjunction_unit_val_app (M : Modules.{u, u} B S hS C.1 C.2)
-    (V : SmallEtale B S hS C.1) (x : M.val.obj (op V)) :
+theorem etaleModulePullbackCompAdjunction_unit_val_app (M : Modules.{u, u} B S hS C.obj C.property)
+    (V : SmallEtale B S hS C.obj) (x : M.val.obj (op V)) :
     ((etaleModulePullbackCompAdjunction B S hS h g hh hg hhg).unit.app M).val.app (op V) x =
       ((((etaleModulePullbackAdjunction B S hS g hg).unit.app M ≫
               (modulePushforward B S hS g).map

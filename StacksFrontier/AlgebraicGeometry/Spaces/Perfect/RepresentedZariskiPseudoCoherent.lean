@@ -41,6 +41,20 @@ statement is Stacks 08HE.
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -48,9 +62,6 @@ attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preserves
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -60,21 +71,27 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (T : BigFppf
 
 /-- The equivalence of small étale sites of Stacks 04M0 is continuous, at the spelling of the two
 ringed sites. -/
-instance isContinuous_representedSmallEtaleEquivalence_functor_ringedSite :
+theorem isContinuous_representedSmallEtaleEquivalence_functor_ringedSite :
     (representedSmallEtaleEquivalence B S hS T).functor.IsContinuous
       (smallEtaleRingedSite B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)).J
       (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B)
         (representedSchemeRepresentedZariskiRingedToposHom B S hS T) T.left.property).J :=
   isContinuous_representedSmallEtaleEquivalence_functor B S hS T
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_functor_ringedSite
+
 /-- The inverse of the equivalence of small étale sites of Stacks 04M0 is continuous, at the
 spelling of the two ringed sites. -/
-instance isContinuous_representedSmallEtaleEquivalence_inverse_smallEtaleRingedSite :
+theorem isContinuous_representedSmallEtaleEquivalence_inverse_smallEtaleRingedSite :
     (representedSmallEtaleEquivalence B S hS T).inverse.IsContinuous
       (_root_.AlgebraicGeometry.smallEtaleRingedSite (associatedBigEtaleSite B)
         (representedSchemeRepresentedZariskiRingedToposHom B S hS T) T.left.property).J
       (smallEtaleRingedSite B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)).J :=
   isContinuous_representedSmallEtaleEquivalence_inverse B S hS T
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isContinuous_representedSmallEtaleEquivalence_inverse_smallEtaleRingedSite
 
 /-- The transport of modules along the equivalence of small étale sites of Stacks 04M0, as the
 equivalence of module categories it is. -/
@@ -95,9 +112,12 @@ abbrev representedPushforwardEquivalence :
     (hρ := isIso_representedStructureMap _ _ _ T)
 
 /-- The transport of modules along the equivalence of small étale sites is additive. -/
-instance additive_representedPushforwardEquivalence_functor :
+theorem additive_representedPushforwardEquivalence_functor :
     (representedPushforwardEquivalence T).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedPushforwardEquivalence_functor
 
 /-- **`Lε^*` is the associated-module functor of the small étale site of `X_0` followed by the
 transport along Stacks 04M0**, on objects of the derived category. -/

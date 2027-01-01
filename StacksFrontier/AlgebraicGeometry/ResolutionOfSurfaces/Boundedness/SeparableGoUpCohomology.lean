@@ -181,16 +181,16 @@ theorem length_firstCohomology_le {n : ℕ} (b e : Fin n → Γ(Y, ⊤)) (d : A)
       Module.length A (Submodule.torsionBy A (firstCohomologyAsBaseModule Y (π ≫ f)) d) := by
     let e' : Submodule.torsionBy A (firstCohomologyAsBaseModule Y (π ≫ f)) d ≃ₗ[A]
         Submodule.torsionBy A (firstCohomologyBase f F) d :=
-      { toFun := fun x => ⟨E x.1, by
+      { toFun := fun x => ⟨E x.val, by
           rw [Submodule.mem_torsionBy_iff, ← map_smul,
-            (Submodule.mem_torsionBy_iff _ _).mp x.2, map_zero]⟩
-        invFun := fun y => ⟨E.symm y.1, by
+            (Submodule.mem_torsionBy_iff _ _).mp x.property, map_zero]⟩
+        invFun := fun y => ⟨E.symm y.val, by
           rw [Submodule.mem_torsionBy_iff, ← map_smul,
-            (Submodule.mem_torsionBy_iff _ _).mp y.2, map_zero]⟩
-        left_inv := fun x => Subtype.ext (E.symm_apply_apply x.1)
-        right_inv := fun y => Subtype.ext (E.apply_symm_apply y.1)
-        map_add' := fun x y => Subtype.ext (map_add E x.1 y.1)
-        map_smul' := fun a x => Subtype.ext (map_smul E a x.1) }
+            (Submodule.mem_torsionBy_iff _ _).mp y.property, map_zero]⟩
+        left_inv := fun x => Subtype.ext (E.symm_apply_apply x.val)
+        right_inv := fun y => Subtype.ext (E.apply_symm_apply y.val)
+        map_add' := fun x y => Subtype.ext (map_add E x.val y.val)
+        map_smul' := fun a x => Subtype.ext (map_smul E a x.val) }
     exact e'.length_eq.symm
   rw [E.length_eq, ← htors]
   exact key

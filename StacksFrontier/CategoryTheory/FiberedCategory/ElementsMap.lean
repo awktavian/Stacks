@@ -84,7 +84,7 @@ lemma elementsFiberEquiv_elementsMap (m : F ⟶ G) {W : C}
     (x : (presheafOfCategories (F ⋙ typeToCat)).p.Fiber W) :
     m.app (op W) (elementsFiberEquiv F W x) =
       elementsFiberEquiv G W
-        (⟨(elementsMap m).obj x.1, x.2⟩ :
+        (⟨(elementsMap m).obj x.val, x.property⟩ :
           (presheafOfCategories (G ⋙ typeToCat)).p.Fiber W) := by
   obtain ⟨x, hx⟩ := x
   change (presheafOfCategories (F ⋙ typeToCat)).p.obj x = W at hx

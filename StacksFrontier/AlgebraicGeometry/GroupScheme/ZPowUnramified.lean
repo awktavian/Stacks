@@ -482,8 +482,8 @@ private lemma unramified_zpow_of_isAlgClosed_of_isUnit
   obtain ⟨y, hy, hyclosed⟩ := nonempty_inter_closedPoints
     (show Uᶜ.Nonempty from ⟨x, hx⟩) hopen.isClosed_compl.isLocallyClosed
   let point : 𝟙_ (Over (Spec (.of k))) ⟶ G := Over.homMk
-    ((pointEquivClosedPoint G.hom).symm ⟨y, hyclosed⟩).1
-    ((pointEquivClosedPoint G.hom).symm ⟨y, hyclosed⟩).2
+    ((pointEquivClosedPoint G.hom).symm ⟨y, hyclosed⟩).val
+    ((pointEquivClosedPoint G.hom).symm ⟨y, hyclosed⟩).property
   have hpoint : point.left (IsLocalRing.closedPoint k) = y :=
     congrArg Subtype.val ((pointEquivClosedPoint G.hom).apply_symm_apply ⟨y, hyclosed⟩)
   have hidentity := unramifiedAt_zpow_identity_of_isUnit k G

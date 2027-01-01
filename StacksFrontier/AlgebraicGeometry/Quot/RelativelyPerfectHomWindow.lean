@@ -75,12 +75,30 @@ triangle and the bound are therefore those of the model, transported along exact
 * [Stacks Project, Tag 0DJJ](https://stacks.math.columbia.edu/tag/0DJJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_additive
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.geometricStalkFunctor_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_additive
+attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_preservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.Space.inverseImageStalkFunctor_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceDerivedPushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
 open StacksDraft.TorAmplitude
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -120,7 +138,7 @@ theorem exists_distinguished_smallEtaleDerivedSheafHom
   let F := (smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategory
   let G := (smallEtaleModelModulesEquivalence B S hS X).inverse.mapDerivedCategory
   obtain ⟨δ₀, h₀⟩ := RingedSite.exists_distinguished_derivedSheafHom
-    (smallEtaleModelRingedSite B S hS X.1 X.2) (F.obj E) (F.mapTriangle.obj T)
+    (smallEtaleModelRingedSite B S hS X.obj X.property) (F.obj E) (F.mapTriangle.obj T)
     (F.map_distinguished T hT)
   exact ⟨G.map δ₀ ≫ (G.commShiftIso (1 : ℤ)).hom.app _, G.map_distinguished _ h₀⟩
 
@@ -134,7 +152,7 @@ theorem isGE_smallEtaleDerivedSheafHom_of_isLE_of_isGE
   let Φ := smallEtaleModelModulesEquivalence B S hS X
   rw [smallEtaleDerivedSheafHom_obj_obj]
   exact Φ.inverse.isGE_mapDerivedCategory_obj _ (n - m)
-    (RingedSite.isGE_derivedSheafHom (smallEtaleModelRingedSite B S hS X.1 X.2) _ _ m n
+    (RingedSite.isGE_derivedSheafHom (smallEtaleModelRingedSite B S hS X.obj X.property) _ _ m n
       (Φ.functor.isLE_mapDerivedCategory_obj P m hP)
       (Φ.functor.isGE_mapDerivedCategory_obj Q n hQ))
 
@@ -185,11 +203,12 @@ at `x̄`, read over the stalk of `f⁻¹𝒪_Y`, has Tor amplitude in `[a, b]`, 
 `AlgebraicGeometry.Space.exists_stalkBound_of_locallyHasFiniteTorDimension` and
 `AlgebraicGeometry.Space.hasTorAmplitudeCanonical_structureStalk_of_cartesian`. -/
 theorem hasTorAmplitudeCanonical_structureStalk_of_stalkBound (f : X ⟶ Y)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (eK : DerivedCategory.Q.obj K ≅ E)
-    (x : GeometricPoint B S hS X.1) (a b : ℤ)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property)
+        ℤ) (eK : DerivedCategory.Q.obj K ≅ E)
+    (x : GeometricPoint B S hS X.obj) (a b : ℤ)
     (h : HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f).O.obj)
       ((ModuleCat.restrictScalars.{u} (inverseImageStalkRingHom B S hS f x)).mapDerivedCategory.obj
         ((geometricStalkFunctor B S hS x).mapDerivedCategory.obj E)) a b) :
@@ -197,13 +216,13 @@ theorem hasTorAmplitudeCanonical_structureStalk_of_stalkBound (f : X ⟶ Y)
       ((ModuleCat.restrictScalars.{u}
           (smallEtaleStalkPullbackRingMap B S hS f x)).mapDerivedCategory.obj
         (DerivedCategory.Q.obj
-          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj K))) a b := by
   have h₁ : HasTorAmplitudeCanonical
-      (((etaleSitePoint B S hS X.1 x X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj x X.property).presheafFiber (A := CommRingCat.{u})).obj
         (inverseImageRingedSite B S hS f).O.obj)
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
         (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
       a b :=
     AlgebraicGeometry.BaseChangeTorAmplitude.hasTorAmplitudeCanonical_of_iso
@@ -214,9 +233,9 @@ theorem hasTorAmplitudeCanonical_structureStalk_of_stalkBound (f : X ⟶ Y)
     (derivedScalarRestriction B S hS f).mapIso eK.symm ≪≫
       (derivedScalarRestrictionFactors B S hS f).app K
   have h₂ := (hasTorAmplitudeCanonical_iff_of_iso
-    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+    ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
         (inverseImageRingedSite B S hS f).O).mapIso eS ≪≫
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (inverseImageRingedSite B S hS f).O).mapDerivedCategoryFactors.app _) a b).1 h₁
   have h₃ := (hasTorAmplitudeCanonical_scalarRestriction_stalk_iff B S hS f x K a b).1 h₂
   exact (hasTorAmplitudeCanonical_iff_of_iso
@@ -236,11 +255,11 @@ amplitude in `[a, b]` over `𝒪_{Y, f(g'(x̄'))}`.  Then the stalk at `x̄'` of
 of `K` along `g'` has no cohomology below `a`. -/
 theorem isZero_homology_stalk_pullbackModules_of_cartesian {X' Y' : AlgebraicSpaces B S hS}
     (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y) (hpb : IsPullback g' f' f g)
-    (hflat : IsFlat B S hS f.hom) (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (x' : GeometricPoint B S hS X'.1)
+    (hflat : IsFlat B S hS f.hom) (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (x' : GeometricPoint B S hS X'.obj)
     (hK : CochainComplex.KFlat.{u, u}
       (((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj K))
     (a b : ℤ)
     (hamp : HasTorAmplitudeCanonical
@@ -249,18 +268,18 @@ theorem isZero_homology_stalk_pullbackModules_of_cartesian {X' Y' : AlgebraicSpa
           (geometricPointMap g'.hom x'))).mapDerivedCategory.obj
         (DerivedCategory.Q.obj
           (((Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2)
+            (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
             (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj K))) a b)
     (i : ℤ) (hi : i < a) :
-    IsZero ((((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.1 x' X'.2)
+    IsZero ((((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X'.obj x' X'.property)
       (smallEtaleRingedTopos B S hS X').O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((((smallEtaleRingedToposHom B S hS g').toModulesHom.pullbackModules).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K)).homology i) := by
   let C := ((ModuleCat.extendScalars
       (smallEtaleStalkPullbackRingMap B S hS g' x')).mapHomologicalComplex (ComplexShape.up ℤ)).obj
     (((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap g'.hom x') X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap g'.hom x') X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj K)
   let ρ := ModuleCat.restrictScalars.{u} (smallEtaleStalkPullbackRingMap B S hS f' x')
   have hGE := isGE_of_hasTorAmplitudeCanonical _ a b
@@ -270,7 +289,8 @@ theorem isZero_homology_stalk_pullbackModules_of_cartesian {X' Y' : AlgebraicSpa
     (isGE_Q_obj_iff_isZero_homology _ a).1 hGE i hi
   have hC : IsZero (C.homology i) := by
     have h' : IsZero (ρ.obj (C.homology i)) := hρ.of_iso ((C.sc i).mapHomologyIso ρ).symm
-    rwa [ModuleCat.isZero_iff_subsingleton] at h' ⊢
+    rw [ModuleCat.isZero_iff_subsingleton] at h' ⊢
+    assumption
   exact hC.of_iso (HomologicalComplex.homologyMapIso
     (pullbackModulesStalkComplexIso B S hS g' x' K) i)
 
@@ -278,9 +298,9 @@ theorem isZero_homology_stalk_pullbackModules_of_cartesian {X' Y' : AlgebraicSpa
 have no cohomology in degree `i` has no cohomology in degree `i`: the geometric points are a
 conservative family (Stacks 04K5) and the stalk functors are exact. -/
 theorem isZero_homology_of_forall_isZero_homology_stalk
-    (P : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (i : ℤ)
-    (h : ∀ x : GeometricPoint B S hS X.1,
-      IsZero ((((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    (P : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (i : ℤ)
+    (h : ∀ x : GeometricPoint B S hS X.obj,
+      IsZero ((((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
           P).homology i)) :
     IsZero (P.homology i) := by
@@ -289,7 +309,7 @@ theorem isZero_homology_of_forall_isZero_homology_stalk
   rw [← HomologicalComplex.exactAt_iff_isZero_homology]
   refine (Stacks.exactAt_iff_forall_exactAt_mapSheafModuleFiberOfCommRing
     (smallEtaleRingedTopos B S hS X).O P
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2) i).2 ?_
+    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property) i).2 ?_
   rintro ⟨Φ, hΦ⟩
   obtain ⟨x, rfl⟩ := (ObjectProperty.ofObj_iff _ Φ).1 hΦ
   exact (HomologicalComplex.exactAt_iff_isZero_homology _ _).2 (h x)
@@ -309,9 +329,9 @@ extension of scalars of the stalk of `K` at `g'(x̄')` (Stacks 05V5), which has 
 (`AlgebraicGeometry.Space.hasTorAmplitudeCanonical_structureStalk_of_cartesian`), hence no
 cohomology below `a`. -/
 theorem exists_isGE_pull_of_isPerfectRelativeToCanonical
-    (f : X ⟶ Y) (hX : IsQuasiCompactSpace B S hS X.1) (hflat : IsFlat B S hS f.hom)
+    (f : X ⟶ Y) (hX : IsQuasiCompactSpace B S hS X.obj) (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hlfp E) :
     ∃ a : ℤ, ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y),
       IsPullback g' f' f g → ((smallEtaleDerivedModulePullback B S hS g').obj E).IsGE a := by
@@ -319,14 +339,15 @@ theorem exists_isGE_pull_of_isPerfectRelativeToCanonical
     (canonicalSliceDerivedTensorProduct B S hS f) E hE.2
   refine ⟨a, fun {X' Y'} g' f' g hpb => ?_⟩
   -- a K-flat representative of `E` which is a sequential colimit of bounded above flat complexes
-  let K₀ : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ := DerivedCategory.Q.objPreimage E
+  let K₀ : CochainComplex (Modules.{u, u} B S hS X.obj
+      X.property) ℤ := DerivedCategory.Q.objPreimage E
   have := Stacks.SheafOfModules.KFlatResolution.hasColimitsOfShape_nat_ofSize
     (smallEtaleRingedTopos B S hS X).O
   obtain ⟨Dn, α, hLE, hflatD, hqis, -⟩ :=
     Stacks.SheafOfModules.KFlatResolution.exists_resolution_colimit_ofSize
       (smallEtaleRingedTopos B S hS X).O K₀
   have hDn : HasColimit Dn := inferInstance
-  let K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ := (Arrow.mk α).left
+  let K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ := (Arrow.mk α).left
   let α' : K ⟶ K₀ := α
   have hQα : IsIso (DerivedCategory.Q.map α') := by
     rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -344,13 +365,13 @@ theorem exists_isGE_pull_of_isPerfectRelativeToCanonical
       (Stacks.commRingSheafToRingSheaf.{u, u + 1, u}
         (smallEtaleRingedTopos B S hS X).O)) ℤ from Dn) := hDn
   have hstalk : ∀ x, CochainComplex.KFlat.{u, u}
-      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K) := fun x =>
     Stacks.kFlat_mapHomologicalComplex_sheafModuleFiber_colimit
-      (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O _ hLE hflatD
+      (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O _ hLE hflatD
   -- the pullback, computed on `K`, and the bound at its stalks
-  let P : CochainComplex (Modules.{u, u} B S hS X'.1 X'.2) ℤ :=
+  let P : CochainComplex (Modules.{u, u} B S hS X'.obj X'.property) ℤ :=
     (((smallEtaleRingedToposHom B S hS g').toModulesHom.pullbackModules).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj K
   let e₂ : (smallEtaleDerivedModulePullback B S hS g').obj E ≅ DerivedCategory.Q.obj P :=
@@ -390,7 +411,7 @@ is the map of the statement.  The window is `a = a₀ - 1`. -/
 theorem relativelyPerfectHomWindow : RelativelyPerfectHomWindow B S hS := by
   intro _ X Y f hYqc _ _ hflat hfp E hE
   obtain ⟨a₀, ha₀⟩ := exists_isGE_pull_of_isPerfectRelativeToCanonical B S hS f
-    (isQuasiCompactSpace_of_isFinitePresentation B S hS f.hom Y.2 hYqc hfp) hflat hfp.1 E hE
+    (isQuasiCompactSpace_of_isFinitePresentation B S hS f.hom Y.property hYqc hfp) hflat hfp.1 E hE
   refine ⟨a₀ - 1, fun {X' Y'} g' f' g hpb {A A'} φ _ _ k hk i hi => ?_⟩
   obtain ⟨C, ψ, χ, hT⟩ := distinguished_cocone_triangle φ
   have hC : C.IsLE (k - 1) :=

@@ -114,7 +114,7 @@ theorem lTensor_subtype_eq_zero {X : Type v} [AddCommGroup X] [Module S X]
     LinearMap.lTensor X (J • (⊤ : Submodule S P)).subtype = 0 := by
   apply TensorProduct.ext'
   intro x y
-  simpa using tmul_eq_zero_of_mem_smul_top hX x y.2
+  simpa using tmul_eq_zero_of_mem_smul_top hX x y.property
 
 /-- **Tensoring with a module annihilated by `J` does not see `J • ⊤`.** The map
 `X ⊗ P → X ⊗ (P ⧸ J • ⊤)` is injective when `J` annihilates `X`; since it is also surjective it
@@ -182,7 +182,7 @@ theorem smul_top_self_eq_bot {J : Ideal S} (hJ : J ^ 2 = ⊥) :
   rw [Submodule.mem_bot]
   apply Subtype.ext
   have hmem : j * (k : S) ∈ J ^ 2 := by
-    rw [pow_two]; exact Ideal.mul_mem_mul hj k.2
+    rw [pow_two]; exact Ideal.mul_mem_mul hj k.property
   rw [hJ, Submodule.mem_bot] at hmem
   simpa [smul_eq_mul] using hmem
 

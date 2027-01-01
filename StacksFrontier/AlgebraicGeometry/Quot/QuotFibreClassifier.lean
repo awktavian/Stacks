@@ -36,8 +36,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local implicit_reducible] AlgebraicGeometry.Space.QuotSituation.toCoherentSituation
 
 namespace CategoryTheory.Functor
@@ -89,16 +87,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : QuotSit
 /-- **The pullback of a map `F_T ⟶ 𝒢` along a morphism `h : T' ⟶ T` of test schemes and a
 comparison `α : (X_h)^* 𝒢 ⟶ 𝒢'`**: `F_{T'} ≅ (X_h)^* F_T ⟶ (X_h)^* 𝒢 ⟶ 𝒢'`. -/
 def pullMapOf {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {M : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {M : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (α : (modulePullback B S hS (D.relativeMap h)).obj M ⟶ M')
     (v : D.baseChangeModule T ⟶ M) : D.baseChangeModule T' ⟶ M' :=
   (D.baseChangeComparison h).hom.app D.F ≫ (modulePullback B S hS (D.relativeMap h)).map v ≫ α
 
 /-- The pullback of `v` along `h` and `α` is `F_{T'} ≅ (X_h)^* F_T ⟶ (X_h)^* 𝒢 ⟶ 𝒢'`. -/
 theorem pullMapOf_def {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {M : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {M : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (α : (modulePullback B S hS (D.relativeMap h)).obj M ⟶ M')
     (v : D.baseChangeModule T ⟶ M) :
     D.pullMapOf h α v =
@@ -121,9 +119,9 @@ theorem pullMapOf_comp_of_factorization {T₂ T₁ T₀ : SchemesOver D.Y} (h : 
             (modulePullback B S hS (D.relativeMap k))
             (modulePullback B S hS (D.relativeMap h))) ≪≫
         (Functor.isoWhiskerLeft (modulePullback B S hS (D.sourceProjection T₀)) τ).symm)
-    {M₀ : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
-    {M₁ : Modules.{u, u} B S hS (D.space T₁).1 (D.space T₁).2}
-    {M₂ : Modules.{u, u} B S hS (D.space T₂).1 (D.space T₂).2}
+    {M₀ : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
+    {M₁ : Modules.{u, u} B S hS (D.space T₁).obj (D.space T₁).property}
+    {M₂ : Modules.{u, u} B S hS (D.space T₂).obj (D.space T₂).property}
     (α : (modulePullback B S hS (D.relativeMap h)).obj M₁ ⟶ M₂)
     (β : (modulePullback B S hS (D.relativeMap k)).obj M₀ ⟶ M₁)
     (v : D.baseChangeModule T₀ ⟶ M₀) :
@@ -139,9 +137,9 @@ theorem pullMapOf_comp_of_factorization {T₂ T₁ T₀ : SchemesOver D.Y} (h : 
 /-- **The pullback along a composite is the iterated pullback**, the comparison of the composite
 being built from the two comparisons by the composition comparison of Stacks 03LU. -/
 theorem pullMapOf_comp {T₂ T₁ T₀ : SchemesOver D.Y} (h : T₂ ⟶ T₁) (k : T₁ ⟶ T₀)
-    {M₀ : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
-    {M₁ : Modules.{u, u} B S hS (D.space T₁).1 (D.space T₁).2}
-    {M₂ : Modules.{u, u} B S hS (D.space T₂).1 (D.space T₂).2}
+    {M₀ : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
+    {M₁ : Modules.{u, u} B S hS (D.space T₁).obj (D.space T₁).property}
+    {M₂ : Modules.{u, u} B S hS (D.space T₂).obj (D.space T₂).property}
     (α : (modulePullback B S hS (D.relativeMap h)).obj M₁ ⟶ M₂)
     (β : (modulePullback B S hS (D.relativeMap k)).obj M₀ ⟶ M₁)
     (v : D.baseChangeModule T₀ ⟶ M₀) :
@@ -169,8 +167,8 @@ an identification `ψ : (X_h)^* 𝒢 ≅ 𝒢'`: `(X_h)^* F_T ≅ F_{T'} ⟶ �
 map out of `F_{T'}` becomes a section of the relative Hom functor of
 `AlgebraicGeometry.Space.QuotSituation.fibreHomFunctor`. -/
 def homOfPullMap {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (ψ : (modulePullback B S hS (D.relativeMap h)).obj G ≅ M)
     (v : D.baseChangeModule T' ⟶ M) :
     (modulePullback B S hS (D.relativeMap h)).obj (D.baseChangeModule T) ⟶
@@ -179,8 +177,8 @@ def homOfPullMap {T' T : SchemesOver D.Y} (h : T' ⟶ T)
 
 /-- The homomorphism attached to `v` through `ψ` is `(X_h)^* F_T ≅ F_{T'} ⟶ 𝒢' ≅ (X_h)^* 𝒢`. -/
 theorem homOfPullMap_def {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (ψ : (modulePullback B S hS (D.relativeMap h)).obj G ≅ M)
     (v : D.baseChangeModule T' ⟶ M) :
     D.homOfPullMap h ψ v = (D.baseChangeComparison h).inv.app D.F ≫ v ≫ ψ.inv :=
@@ -206,9 +204,9 @@ theorem homOfPullMap_pullMapOf_of_factorization {T₂ T₁ T₀ : SchemesOver D.
             (modulePullback B S hS (D.relativeMap h))
             (modulePullback B S hS (D.relativeMap k))) ≪≫
         (Functor.isoWhiskerLeft (modulePullback B S hS (D.sourceProjection T₀)) τ).symm)
-    {G : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2}
-    {M₁ : Modules.{u, u} B S hS (D.space T₁).1 (D.space T₁).2}
-    {M₂ : Modules.{u, u} B S hS (D.space T₂).1 (D.space T₂).2}
+    {G : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property}
+    {M₁ : Modules.{u, u} B S hS (D.space T₁).obj (D.space T₁).property}
+    {M₂ : Modules.{u, u} B S hS (D.space T₂).obj (D.space T₂).property}
     (ψ : (modulePullback B S hS (D.relativeMap h)).obj G ≅ M₁)
     (α : (modulePullback B S hS (D.relativeMap k)).obj M₁ ≅ M₂)
     (v : D.baseChangeModule T₁ ⟶ M₁) :
@@ -262,8 +260,8 @@ theorem pullMapOf_conj_comp {E' E A : CoherentObject D.toCoherentSituation}
 
 /-- The homomorphism attached to a map `v` gives `v` back. -/
 theorem homOfPullMap_spec {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (ψ : (modulePullback B S hS (D.relativeMap h)).obj G ≅ M)
     (v : D.baseChangeModule T' ⟶ M) :
     (D.baseChangeComparison h).hom.app D.F ≫ D.homOfPullMap h ψ v ≫ ψ.hom = v := by
@@ -272,8 +270,8 @@ theorem homOfPullMap_spec {T' T : SchemesOver D.Y} (h : T' ⟶ T)
 
 /-- The homomorphism attached to a map `v` is the only one giving `v` back. -/
 theorem homOfPullMap_unique {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (ψ : (modulePullback B S hS (D.relativeMap h)).obj G ≅ M)
     (v : D.baseChangeModule T' ⟶ M)
     (w : (modulePullback B S hS (D.relativeMap h)).obj

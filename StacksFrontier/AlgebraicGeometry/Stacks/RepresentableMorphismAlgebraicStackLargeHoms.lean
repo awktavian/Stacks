@@ -79,10 +79,10 @@ theorem isAlgebraicStack_source_of_isRepresentableByAlgebraicSpaces_largeHoms
   let E𝒴 : BasedCategory.Equivalence 𝒴.val 𝒴.val.shrinkHoms := e𝒴.toBasedEquivalence
   let 𝒳s : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS) :=
     CatFiberedInGroupoids.mk 𝒳.val.shrinkHoms
-      (StacksRepresentableCFG.isFiberedInGroupoids_of_equivalenceOver e𝒳.symm 𝒳.2)
+      (StacksRepresentableCFG.isFiberedInGroupoids_of_equivalenceOver e𝒳.symm 𝒳.property)
   let 𝒴s : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS) :=
     CatFiberedInGroupoids.mk 𝒴.val.shrinkHoms
-      (StacksRepresentableCFG.isFiberedInGroupoids_of_equivalenceOver e𝒴.symm 𝒴.2)
+      (StacksRepresentableCFG.isFiberedInGroupoids_of_equivalenceOver e𝒴.symm 𝒴.property)
   -- `j` carried to the small models
   let js : 𝒳s.val ⥤ᵇ 𝒴s.val :=
     BasedFunctor.comp E𝒳.inverse (BasedFunctor.comp j.hom E𝒴.functor)

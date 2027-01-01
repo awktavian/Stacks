@@ -112,7 +112,7 @@ criterion of Stacks 015Z applies. -/
 theorem injective_quasicoherentPushforward_obj_of_isFlat (f : X ⟶ Y)
     (hf : IsFlat B S hS f.hom) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J] :
+    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J] :
     Injective ((quasicoherentPushforward B S hS f
       (pushforwardPreservesQuasicoherence_of_qcqs B S hS f hfqc hfqs)).obj J) :=
   have := preservesMonomorphisms_quasicoherentPullbackFunctor_of_isFlat B S hS f hf

@@ -83,6 +83,13 @@ is transported along it.
 * [Stacks Project, Section 85.11 (Tag 0D9D)](https://stacks.math.columbia.edu/tag/0D9D)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -266,9 +273,12 @@ def componentCechComplexFunctor :
     (A.componentPushforwardModules ⦋n⦌).map_comp f g
 
 /-- The functor `F ↦ (a_{0,*}F_0 ⟶ a_{1,*}F_1 ⟶ …)` is additive. -/
-instance additive_componentCechComplexFunctor : A.componentCechComplexFunctor.Additive where
+theorem additive_componentCechComplexFunctor : A.componentCechComplexFunctor.Additive where
   map_add {_F _G _f _g} := HomologicalComplex.hom_ext _ _ fun n =>
     (A.componentPushforwardModules ⦋n⦌).map_add
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.RingedAugmentation.additive_componentCechComplexFunctor
 
 /-- The term in degree `p` of the complex of Stacks 0D7D is `a_{p,*}(-)_p`, naturally. -/
 def componentCechComplexFunctorEvalIso (p : ℕ) :
@@ -337,6 +347,9 @@ theorem exactAt_componentCechComplexFunctor_obj (F : (S.totalRingedTopos A.O).Mo
     ((A.componentCechComplex_d F (j + 1)).trans (A.moduleCechComplex_d_succ F (j + 1)).symm) _ _ h
 
 end CechComplexFunctor
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.RingedAugmentation.additive_componentCechComplexFunctor
 
 /-! ### Stacks 0D7F -/
 

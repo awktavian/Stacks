@@ -48,7 +48,7 @@ sections.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom ClosedRingedImmersion)
+open AlgebraicGeometry (RingedSite RingedToposHom ClosedRingedImmersion)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor commRingImageAdjunction
   commRingImageAdjunction_unit_forget)
 
@@ -56,7 +56,7 @@ universe v u v' u' w
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -66,7 +66,7 @@ variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
 
 /-- The auxiliary ringed topos used to transport the abelian structure: the source site carrying
 the inverse image of the structure sheaf of the target. -/
-noncomputable abbrev inverseImageRingedTopos (i : RingedToposHom X Y) : RingedTopos.{v, u, w} :=
+noncomputable abbrev inverseImageRingedTopos (i : RingedToposHom X Y) : RingedSite.{u, v, w} :=
   { C := X.C, J := X.J,
     O := ((inverseImageCommRingFunctor i.toToposHom).obj Y.O : Sheaf X.J CommRingCat.{w}) }
 

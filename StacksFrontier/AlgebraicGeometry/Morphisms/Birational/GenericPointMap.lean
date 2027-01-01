@@ -104,12 +104,12 @@ points and commuting with the structure maps. -/
 public structure GenericPointMap where
   toFun : C.RationalMapsOver → ∀ i, C.GenericPointLocalMap i
   map_point (f : C.RationalMapsOver) (g : C.X.PartialMap C.Y)
-      (represents : g.toRationalMap = f.1)
+      (represents : g.toRationalMap = f.val)
       (over : g.hom ≫ C.toBaseTarget = g.domain.ι ≫ C.toBaseSource)
       (mem : ∀ i, C.genericPoint i ∈ g.domain) (i) :
       (toFun f i).point = g.hom ⟨C.genericPoint i, mem i⟩
   map_stalk (f : C.RationalMapsOver) (g : C.X.PartialMap C.Y)
-      (represents : g.toRationalMap = f.1)
+      (represents : g.toRationalMap = f.val)
       (over : g.hom ≫ C.toBaseTarget = g.domain.ι ≫ C.toBaseSource)
       (mem : ∀ i, C.genericPoint i ∈ g.domain) (i) :
       HEq (toFun f i).stalkMap
@@ -149,7 +149,7 @@ public lemma genericPoint_mem_dense_open (U : C.X.Opens) (hU : Dense (U : Set C.
     rw [← hcl] at hZ
     exact Set.not_nonempty_empty hZ.1.1
   obtain ⟨x, hxV, hxU⟩ := hU.inter_open_nonempty V hVopen hVne
-  apply (IsGenericPoint.mem_open_set_iff (C.isGenericPoint i) U.2).2
+  apply (IsGenericPoint.mem_open_set_iff (C.isGenericPoint i) U.is_open').2
   refine ⟨x, ?_, hxU⟩
   have hxcl : x ∈ closure V := subset_closure hxV
   rw [closure_sUnion_irreducibleComponents_sdiff_singleton
@@ -390,36 +390,28 @@ private lemma stalkMap_heq_of_equiv (f g : C.X.PartialMap C.Y) (h : f.equiv g)
 /-- A chosen partial-map representative, over the base, of a rational map over the base. -/
 public noncomputable def representativeOver (f : C.RationalMapsOver) :
     C.X.PartialMap C.Y := by
-  let : C.X.Over C.S := ⟨C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  let : f.1.IsOver C.S := (Scheme.RationalMap.isOver_iff).mpr f.2
-  exact Classical.choose (f.1.exists_partialMap_over C.S)
+  let : f.val.IsOver C.toBaseSource C.toBaseTarget := (Scheme.RationalMap.isOver_iff).mpr f.property
+  exact Classical.choose (f.val.exists_partialMap_over C.toBaseSource C.toBaseTarget)
 
 /-- The chosen representative of a rational map over the base is itself over the base. -/
 public lemma representativeOver_base (f : C.RationalMapsOver) :
     (representativeOver C f).hom ≫ C.toBaseTarget =
       (representativeOver C f).domain.ι ≫ C.toBaseSource := by
-  let : C.X.Over C.S := ⟨C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  let : f.1.IsOver C.S := (Scheme.RationalMap.isOver_iff).mpr f.2
+  let : f.val.IsOver C.toBaseSource C.toBaseTarget := (Scheme.RationalMap.isOver_iff).mpr f.property
   exact (Scheme.PartialMap.isOver_iff).mp
-    (Classical.choose_spec (f.1.exists_partialMap_over C.S)).1
+    (Classical.choose_spec (f.val.exists_partialMap_over C.toBaseSource C.toBaseTarget)).1
 
 /-- The chosen representative of a rational map over the base induces that rational map. -/
 public lemma representativeOver_toRationalMap (f : C.RationalMapsOver) :
-    (representativeOver C f).toRationalMap = f.1 := by
-  let : C.X.Over C.S := ⟨C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  let : f.1.IsOver C.S := (Scheme.RationalMap.isOver_iff).mpr f.2
-  exact (Classical.choose_spec (f.1.exists_partialMap_over C.S)).2
+    (representativeOver C f).toRationalMap = f.val := by
+  let : f.val.IsOver C.toBaseSource C.toBaseTarget := (Scheme.RationalMap.isOver_iff).mpr f.property
+  exact (Classical.choose_spec (f.val.exists_partialMap_over C.toBaseSource C.toBaseTarget)).2
 
 /-- The generic-point map exists with its specified values on every
 representative over the base. -/
 public theorem nonempty_genericPointMap : Nonempty C.GenericPointMap := by
-  let : C.X.Over C.S := ⟨C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
   classical
-  have he : ∀ (f : C.RationalMapsOver) (g : C.X.PartialMap C.Y), g.toRationalMap = f.1 →
+  have he : ∀ (f : C.RationalMapsOver) (g : C.X.PartialMap C.Y), g.toRationalMap = f.val →
       (representativeOver C f).equiv g := fun f g represents ↦
     (Scheme.PartialMap.toRationalMap_eq_iff).mp
       ((representativeOver_toRationalMap C f).trans represents.symm)

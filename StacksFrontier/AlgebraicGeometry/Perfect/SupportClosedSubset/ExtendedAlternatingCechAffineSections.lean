@@ -88,14 +88,15 @@ namespace Stacks.Perfect.CechAffineSections
 with `p + 1` elements: send the tuple to its image. -/
 private def orderedIndexEquivFinset (c p : ℕ) :
     CechCochains.OrdIndex (I := Fin c) p ≃ {s : Finset (Fin c) // s.card = p + 1} where
-  toFun s := ⟨Finset.image s.1 Finset.univ, by
-    rw [Finset.card_image_of_injective _ s.2.injective]
+  toFun s := ⟨Finset.image s.val Finset.univ, by
+    rw [Finset.card_image_of_injective _ s.property.injective]
     simp⟩
-  invFun t := ⟨Finset.orderEmbOfFin t.1 t.2, (Finset.orderEmbOfFin t.1 t.2).strictMono⟩
+  invFun t := ⟨Finset.orderEmbOfFin t.val t.property,
+      (Finset.orderEmbOfFin t.val t.property).strictMono⟩
   left_inv s := Subtype.ext (Finset.orderEmbOfFin_unique
-    (by rw [Finset.card_image_of_injective _ s.2.injective]; simp)
-    (fun i => Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩) s.2).symm
-  right_inv t := Subtype.ext (Finset.image_orderEmbOfFin_univ t.1 t.2)
+    (by rw [Finset.card_image_of_injective _ s.property.injective]; simp)
+    (fun i => Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩) s.property).symm
+  right_inv t := Subtype.ext (Finset.image_orderEmbOfFin_univ t.val t.property)
 
 /-- Omitting the `j`-th entry of an injective tuple erases its value from the image. -/
 private theorem image_univ_comp_succAbove {c n : ℕ}
@@ -138,11 +139,11 @@ private theorem equationsOpen_eq_basicOpen_finsetProd
     {X : Scheme.{u}} {c p : ℕ} (f : Fin c → Γ(X, ⊤))
     (s : CechCochains.OrdIndex (I := Fin c) p) :
     Stacks.Perfect.ExtendedAlternatingCech.equationsOpen f p s =
-      X.basicOpen (∏ i ∈ (orderedIndexEquivFinset c p s).1, f i) := by
+      X.basicOpen (∏ i ∈ (orderedIndexEquivFinset c p s).val, f i) := by
   rw [equationsOpen_eq_basicOpen_prod]
-  show X.basicOpen (∏ k, f (s.1 k)) =
-    X.basicOpen (∏ i ∈ Finset.image s.1 Finset.univ, f i)
-  rw [Finset.prod_image fun _ _ _ _ hab => s.2.injective hab]
+  change X.basicOpen (∏ k, f (s.val k)) =
+    X.basicOpen (∏ i ∈ Finset.image s.val Finset.univ, f i)
+  rw [Finset.prod_image fun _ _ _ _ hab => s.property.injective hab]
 
 /-! ### The summands of the algebraic complex are the sections on the principal opens -/
 
@@ -195,7 +196,7 @@ indices. -/
 private theorem cechι_cast_target {R : Type u} [CommRing R] {r p : ℕ}
     (f : Fin r → R) (M : Type u) [AddCommGroup M] [Module R M]
     {S : Finset (Fin r)} {T T' : _root_.ExtendedAlternatingCech.Idx r p}
-    (h : T = T') (h₁ : S ⊆ T.1) (h₂ : S ⊆ T'.1) (x : Cech.cechMod f M S) :
+    (h : T = T') (h₁ : S ⊆ T.val) (h₂ : S ⊆ T'.val) (x : Cech.cechMod f M S) :
     h ▸ Cech.cechι f M h₁ x = Cech.cechι f M h₂ x := by
   subst h
   rfl
@@ -206,8 +207,8 @@ private theorem cechD_component {R : Type u} [CommRing R] {r p : ℕ}
     (f : Fin r → R) (M : Type u) [AddCommGroup M] [Module R M]
     (x : Cech.cechTerm f M p) (T : _root_.ExtendedAlternatingCech.Idx r (p + 1)) :
     Cech.cechD f M p x T =
-      ∑ k : T.1, Cech.cechSign T.1 k •
-        Cech.cechι f M (show (T.erase k).1 ⊆ T.1 from Finset.erase_subset _ _)
+      ∑ k : T.val, Cech.cechSign T.val k •
+        Cech.cechι f M (show (T.erase k).val ⊆ T.val from Finset.erase_subset _ _)
           (x (T.erase k)) := by
   classical
   induction x using DirectSum.induction_on with
@@ -215,39 +216,41 @@ private theorem cechD_component {R : Type u} [CommRing R] {r p : ℕ}
   | add x y hx hy => simp only [map_add, DirectSum.add_apply, hx, hy, zsmul_add,
       Finset.sum_add_distrib]
   | of S m =>
-    show Cech.cechD f M p (DirectSum.lof R _ _ S m) T = _
+    change Cech.cechD f M p (DirectSum.lof R _ _ S m) T = _
     rw [Cech.cechD_lof]
     simp only [DirectSum.sum_apply, DirectSum.smul_apply,
       DirectSum.lof_eq_of, DirectSum.of_apply]
-    by_cases h : ∃ k : T.1, S = T.erase k
+    by_cases h : ∃ k : T.val, S = T.erase k
     · obtain ⟨k, rfl⟩ := h
-      let k' : ↥((T.erase k).1ᶜ) := ⟨k, by simp⟩
-      have hI : (⟨insert (k' : Fin r) (T.erase k).1, by
-          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k'.2), (T.erase k).2]⟩ :
+      let k' : ↥((T.erase k).valᶜ) := ⟨k, by simp⟩
+      have hI : (⟨insert (k' : Fin r) (T.erase k).val, by
+          rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k'.property),
+            (T.erase k).property]⟩ :
           _root_.ExtendedAlternatingCech.Idx r (p + 1)) = T :=
-        Subtype.ext (Finset.insert_erase k.2)
-      have hE (l : T.1) (hne : l ≠ k) : T.erase k ≠ T.erase l := by
+        Subtype.ext (Finset.insert_erase k.property)
+      have hE (l : T.val) (hne : l ≠ k) : T.erase k ≠ T.erase l := by
         intro he
-        have hl : (l : Fin r) ∈ (T.erase k).1 := by
+        have hl : (l : Fin r) ∈ (T.erase k).val := by
           simp only [_root_.ExtendedAlternatingCech.Idx.val_erase, Finset.mem_erase]
-          exact ⟨fun h => hne (Subtype.ext h), l.2⟩
+          exact ⟨fun h => hne (Subtype.ext h), l.property⟩
         rw [he] at hl
         simp at hl
-      have hI' (l : ↥((T.erase k).1ᶜ)) (hne : l ≠ k') :
-          (⟨insert (l : Fin r) (T.erase k).1, by
-            rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp l.2), (T.erase k).2]⟩ :
+      have hI' (l : ↥((T.erase k).valᶜ)) (hne : l ≠ k') :
+          (⟨insert (l : Fin r) (T.erase k).val, by
+            rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp l.property),
+              (T.erase k).property]⟩ :
             _root_.ExtendedAlternatingCech.Idx r (p + 1)) ≠ T := by
         intro he
-        have hk : (k : Fin r) ∈ insert (l : Fin r) (T.erase k).1 := by
-          rw [show insert (l : Fin r) (T.erase k).1 = T.1 from congrArg Subtype.val he]
-          exact k.2
+        have hk : (k : Fin r) ∈ insert (l : Fin r) (T.erase k).val := by
+          rw [show insert (l : Fin r) (T.erase k).val = T.val from congrArg Subtype.val he]
+          exact k.property
         simp only [_root_.ExtendedAlternatingCech.Idx.val_erase, Finset.mem_insert,
           Finset.notMem_erase, or_false] at hk
         exact hne (Subtype.ext hk.symm)
       rw [Finset.sum_eq_single k', Finset.sum_eq_single k]
       · rw [dite_eq_left hI, dite_eq_left rfl,
-          cechι_cast_target f M hI _ (show (T.erase k).1 ⊆ T.1 from Finset.erase_subset _ _)]
-        show Cech.cechSign (T.1.erase k) k • _ = _
+          cechι_cast_target f M hI _ (show (T.erase k).val ⊆ T.val from Finset.erase_subset _ _)]
+        change Cech.cechSign (T.val.erase k) k • _ = _
         rw [Cech.cechSign_erase]
       · intro l _ hl
         simp only [hE l hl, dite_false, map_zero, zsmul_zero]
@@ -256,19 +259,19 @@ private theorem cechD_component {R : Type u} [CommRing R] {r p : ℕ}
         simp only [hI' l hl, dite_false, zsmul_zero]
       · intro hk'
         exact absurd (Finset.mem_attach _ k') hk'
-    · have hE (k : T.1) : S ≠ T.erase k := fun he => h ⟨k, he⟩
-      have hI (k : ↥(S.1ᶜ)) :
-          (⟨insert (k : Fin r) S.1, by
-            rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.2), S.2]⟩ :
+    · have hE (k : T.val) : S ≠ T.erase k := fun he => h ⟨k, he⟩
+      have hI (k : ↥(S.valᶜ)) :
+          (⟨insert (k : Fin r) S.val, by
+            rw [Finset.card_insert_of_notMem (Finset.mem_compl.mp k.property), S.property]⟩ :
             _root_.ExtendedAlternatingCech.Idx r (p + 1)) ≠ T := by
         intro he
-        have hk : (k : Fin r) ∈ T.1 := by
+        have hk : (k : Fin r) ∈ T.val := by
           rw [← congrArg Subtype.val he]
           exact Finset.mem_insert_self _ _
         refine h ⟨⟨k, hk⟩, Subtype.ext ?_⟩
-        show S.1 = T.1.erase k
+        change S.val = T.val.erase k
         rw [← congrArg Subtype.val he]
-        exact (Finset.erase_insert (Finset.mem_compl.mp k.2)).symm
+        exact (Finset.erase_insert (Finset.mem_compl.mp k.property)).symm
       simp only [hI, hE, dite_false, map_zero, zsmul_zero, Finset.sum_const_zero]
 
 /-! ### Naturality of the comparison of summands -/
@@ -330,14 +333,14 @@ private theorem cechModSectionsEquiv_naturality {X : Scheme.{u}} [IsAffine X] {c
     simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Cech.cechι_mk]
     apply eT.injective
     simp only [LinearEquiv.apply_symm_apply]
-    show cechModSectionsEquiv f F t _ =
+    change cechModSectionsEquiv f F t _ =
       F.presheaf.map (homOfLE (basicOpen_prod_antitone f h)).op
         (cechModSectionsEquiv f F s _)
     rw [cechModSectionsEquiv_mk, cechModSectionsEquiv_mk]
     exact ConcreteCategory.congr_hom (F.presheaf.map_comp
       (homOfLE (X.basicOpen_le (∏ j ∈ s, f j))).op
       (homOfLE (basicOpen_prod_antitone f h)).op) m
-  show eT (Cech.cechι f Γ(F, ⊤) h x) = ρ (eS x)
+  change eT (Cech.cechι f Γ(F, ⊤) h x) = ρ (eS x)
   rw [LinearMap.congr_fun he x]
   exact eT.apply_symm_apply _
 
@@ -348,17 +351,17 @@ sections of `F` over the principal intersection belonging to `s`. -/
 private def cechOrderedSectionsEquiv {X : Scheme.{u}} [IsAffine X] {c p : ℕ}
     (f : Fin c → Γ(X, ⊤)) (F : X.Modules) [F.IsQuasicoherent]
     (s : CechCochains.OrdIndex (I := Fin c) p) :
-    Cech.cechMod f Γ(F, ⊤) (orderedIndexEquivFinset c p s).1 ≃+
-      Γ(F, CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.1) := by
-  have h : CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.1 =
-      X.basicOpen (∏ i ∈ (orderedIndexEquivFinset c p s).1, f i) := by
+    Cech.cechMod f Γ(F, ⊤) (orderedIndexEquivFinset c p s).val ≃+
+      Γ(F, CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.val) := by
+  have h : CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.val =
+      X.basicOpen (∏ i ∈ (orderedIndexEquivFinset c p s).val, f i) := by
     simpa only [CechCochains.inter, top_inf_eq,
       Stacks.Perfect.ExtendedAlternatingCech.equationsOpen] using
       equationsOpen_eq_basicOpen_finsetProd f s
-  letI : Module Γ(X, ⊤) Γ(F, X.basicOpen (∏ i ∈ (orderedIndexEquivFinset c p s).1, f i)) :=
+  letI : Module Γ(X, ⊤) Γ(F, X.basicOpen (∏ i ∈ (orderedIndexEquivFinset c p s).val, f i)) :=
     Module.compHom _ (X.presheaf.map
-      (homOfLE (X.basicOpen_le (∏ i ∈ (orderedIndexEquivFinset c p s).1, f i))).op).hom
-  exact (cechModSectionsEquiv f F (orderedIndexEquivFinset c p s).1).toAddEquiv.trans
+      (homOfLE (X.basicOpen_le (∏ i ∈ (orderedIndexEquivFinset c p s).val, f i))).op).hom
+  exact (cechModSectionsEquiv f F (orderedIndexEquivFinset c p s).val).toAddEquiv.trans
     (F.presheaf.mapIso (eqToIso h).op).addCommGroupIsoToAddEquiv
 
 /-- The degree-`(p + 1)` term of the algebraic complex is the group of global sections of the
@@ -368,10 +371,10 @@ private def cechTermSectionsEquiv {X : Scheme.{u}} [IsAffine X] {c : ℕ} (f : F
     Cech.cechTerm f Γ(F, ⊤) (p + 1) ≃+
       Γ((extendedAlternatingCech f F).complex.X (p + 1), ⊤) := by
   let e₁ : Cech.cechTerm f Γ(F, ⊤) (p + 1) ≃ₗ[Γ(X, ⊤)]
-      ((s : {s : Finset (Fin c) // s.card = p + 1}) → Cech.cechMod f Γ(F, ⊤) s.1) :=
+      ((s : {s : Finset (Fin c) // s.card = p + 1}) → Cech.cechMod f Γ(F, ⊤) s.val) :=
     DFinsupp.linearEquivFunOnFintype
   let e₂ := LinearEquiv.piCongrLeft Γ(X, ⊤)
-    (fun s : {s : Finset (Fin c) // s.card = p + 1} => Cech.cechMod f Γ(F, ⊤) s.1)
+    (fun s : {s : Finset (Fin c) // s.card = p + 1} => Cech.cechMod f Γ(F, ⊤) s.val)
     (orderedIndexEquivFinset c p)
   let e₃ := AddEquiv.piCongrRight (cechOrderedSectionsEquiv f F (p := p))
   exact e₁.toAddEquiv.trans (e₂.symm.toAddEquiv.trans
@@ -384,7 +387,7 @@ private theorem cechTermSectionsEquiv_apply {X : Scheme.{u}} [IsAffine X] {c p :
     (x : Cech.cechTerm f Γ(F, ⊤) (p + 1)) (s : CechCochains.OrdIndex (I := Fin c) p) :
     (extendedAlternatingCech f F).sectionsIso p ⊤ (cechTermSectionsEquiv f F p x) s =
       cechOrderedSectionsEquiv f F s (x (orderedIndexEquivFinset c p s)) := by
-  show (extendedAlternatingCech f F).sectionsIso p ⊤
+  change (extendedAlternatingCech f F).sectionsIso p ⊤
       (((extendedAlternatingCech f F).sectionsIso p ⊤).symm
         (fun s => cechOrderedSectionsEquiv f F s (x (orderedIndexEquivFinset c p s)))) s = _
   exact congrArg (fun z : CechCochains.OrdCochain
@@ -393,9 +396,9 @@ private theorem cechTermSectionsEquiv_apply {X : Scheme.{u}} [IsAffine X] {c p :
 
 /-- The entries of a strictly increasing tuple enumerate its image. -/
 private def orderedElementEquiv {c p : ℕ} (s : CechCochains.OrdIndex (I := Fin c) p) :
-    Fin (p + 1) ≃ (orderedIndexEquivFinset c p s).1 :=
-  Equiv.ofBijective (fun j => ⟨s.1 j, Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩⟩)
-    ⟨fun _ _ h => s.2.injective (congrArg Subtype.val h), by
+    Fin (p + 1) ≃ (orderedIndexEquivFinset c p s).val :=
+  Equiv.ofBijective (fun j => ⟨s.val j, Finset.mem_image.mpr ⟨j, Finset.mem_univ _, rfl⟩⟩)
+    ⟨fun _ _ h => s.property.injective (congrArg Subtype.val h), by
       rintro ⟨a, ha⟩
       obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp ha
       exact ⟨j, rfl⟩⟩
@@ -403,23 +406,23 @@ private def orderedElementEquiv {c p : ℕ} (s : CechCochains.OrdIndex (I := Fin
 /-- Omitting an entry of a tuple erases the corresponding element of its image. -/
 private theorem orderedIndexEquivFinset_omit {c p : ℕ}
     (s : CechCochains.OrdIndex (I := Fin c) (p + 1)) (j : Fin (p + 2)) :
-    orderedIndexEquivFinset c p ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩ =
+    orderedIndexEquivFinset c p ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩ =
       _root_.ExtendedAlternatingCech.Idx.erase (orderedIndexEquivFinset c (p + 1) s)
         (orderedElementEquiv s j) :=
-  Subtype.ext (image_univ_comp_succAbove s.1 s.2.injective j)
+  Subtype.ext (image_univ_comp_succAbove s.val s.property.injective j)
 
 /-- The degreewise comparison carries a transition map of the algebraic complex to a restriction
 map of `F`. -/
 private theorem cechOrderedSectionsEquiv_naturality {X : Scheme.{u}} [IsAffine X] {c p q : ℕ}
     (f : Fin c → Γ(X, ⊤)) (F : X.Modules) [F.IsQuasicoherent]
     (s : CechCochains.OrdIndex (I := Fin c) p) (t : CechCochains.OrdIndex (I := Fin c) q)
-    (h : (orderedIndexEquivFinset c p s).1 ⊆ (orderedIndexEquivFinset c q t).1)
-    (hU : CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) t.1 ≤
-      CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.1)
-    (x : Cech.cechMod f Γ(F, ⊤) (orderedIndexEquivFinset c p s).1) :
+    (h : (orderedIndexEquivFinset c p s).val ⊆ (orderedIndexEquivFinset c q t).val)
+    (hU : CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) t.val ≤
+      CechCochains.inter (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.val)
+    (x : Cech.cechMod f Γ(F, ⊤) (orderedIndexEquivFinset c p s).val) :
     cechOrderedSectionsEquiv f F t (Cech.cechι f Γ(F, ⊤) h x) =
       F.presheaf.map (homOfLE hU).op (cechOrderedSectionsEquiv f F s x) := by
-  show F.presheaf.map _
+  change F.presheaf.map _
       (cechModSectionsEquiv f F _ (Cech.cechι f Γ(F, ⊤) h x)) =
     F.presheaf.map (homOfLE hU).op
       (F.presheaf.map _ (cechModSectionsEquiv f F _ x))
@@ -437,30 +440,30 @@ private theorem cechTermSectionsEquiv_comm_d {X : Scheme.{u}} [IsAffine X] {c : 
   apply ((extendedAlternatingCech f F).sectionsIso (p + 1) ⊤).injective
   funext s
   rw [cechTermSectionsEquiv_apply, (extendedAlternatingCech f F).differential_succ]
-  show cechOrderedSectionsEquiv f F s
+  change cechOrderedSectionsEquiv f F s
       (Cech.cechD f Γ(F, ⊤) (p + 1) x (orderedIndexEquivFinset c (p + 1) s)) =
     ∑ j : Fin (p + 2), (-1 : ℤ) ^ (j : ℕ) •
-      F.presheaf.map (homOfLE (CechCochains.inter_le_omit _ s.1 j)).op
+      F.presheaf.map (homOfLE (CechCochains.inter_le_omit _ s.val j)).op
         ((extendedAlternatingCech f F).sectionsIso p ⊤ (cechTermSectionsEquiv f F p x)
-          ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩)
+          ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩)
   simp only [cechTermSectionsEquiv_apply]
   rw [cechD_component, map_sum, ← (orderedElementEquiv s).sum_comp]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [map_zsmul]
-  show Cech.cechSign (Finset.image s.1 Finset.univ) (s.1 j) • _ = _
-  rw [cechSign_image_univ s.1 s.2 j]
+  change Cech.cechSign (Finset.image s.val Finset.univ) (s.val j) • _ = _
+  rw [cechSign_image_univ s.val s.property j]
   congr 1
   let t : CechCochains.OrdIndex (I := Fin c) p :=
-    ⟨s.1 ∘ j.succAbove, CechCochains.strictMono_omit s.2 j⟩
+    ⟨s.val ∘ j.succAbove, CechCochains.strictMono_omit s.property j⟩
   have ht := orderedIndexEquivFinset_omit s j
-  have hsub : (orderedIndexEquivFinset c p t).1 ⊆
-      (orderedIndexEquivFinset c (p + 1) s).1 := by
+  have hsub : (orderedIndexEquivFinset c p t).val ⊆
+      (orderedIndexEquivFinset c (p + 1) s).val := by
     rw [ht]
     exact Finset.erase_subset _ _
   rw [← _root_.ExtendedAlternatingCech.cechι_apply_congr f Γ(F, ⊤) (fun V => x V) ht
     (hsub := hsub)]
   exact cechOrderedSectionsEquiv_naturality f F t s hsub
-    (CechCochains.inter_le_omit _ s.1 j) _
+    (CechCochains.inter_le_omit _ s.val j) _
 
 /-! ### Degree zero -/
 
@@ -482,7 +485,7 @@ private theorem cechZeroSectionsEquiv_symm_apply {X : Scheme.{u}} [IsAffine X] {
     (s : _root_.ExtendedAlternatingCech.Idx c 0) :
     (cechZeroSectionsEquiv f F).symm x s =
       LocalizedModule.mk ((extendedAlternatingCech f F).zeroIso.hom.app ⊤ x) 1 := by
-  show ((_root_.ExtendedAlternatingCech.cechZeroEquiv f Γ(F, ⊤)).symm _) s = _
+  change ((_root_.ExtendedAlternatingCech.cechZeroEquiv f Γ(F, ⊤)).symm _) s = _
   rw [_root_.ExtendedAlternatingCech.cechZeroEquiv_symm_apply]
   rfl
 
@@ -492,8 +495,8 @@ private theorem cechOrderedSectionsEquiv_mk {X : Scheme.{u}} [IsAffine X] {c p :
     (s : CechCochains.OrdIndex (I := Fin c) p) (m : Γ(F, ⊤)) :
     cechOrderedSectionsEquiv f F s (LocalizedModule.mk m 1) =
       F.presheaf.map (homOfLE (show CechCochains.inter
-        (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.1 ≤ ⊤ from le_top)).op m := by
-  show F.presheaf.map _ (cechModSectionsEquiv f F _ _) = _
+        (fun i => (⊤ : X.Opens) ⊓ X.basicOpen (f i)) s.val ≤ ⊤ from le_top)).op m := by
+  change F.presheaf.map _ (cechModSectionsEquiv f F _ _) = _
   rw [show (LocalizedModule.mk m 1 : Cech.cechMod f Γ(F, ⊤) _) =
     LocalizedModule.mkLinearMap _ _ m from rfl, cechModSectionsEquiv_mk,
     ← F.presheaf.map_comp_apply]
@@ -513,11 +516,11 @@ private theorem cechZeroSectionsEquiv_comm_d {X : Scheme.{u}} [IsAffine X] {c : 
     cechD_component]
   simp only [cechZeroSectionsEquiv_symm_apply]
   rw [← (orderedElementEquiv s).sum_comp, Fin.sum_univ_one]
-  show cechOrderedSectionsEquiv f F s
-    (Cech.cechSign (Finset.image s.1 Finset.univ) (s.1 0) • _) = _
-  rw [cechSign_image_univ s.1 s.2 0]
+  change cechOrderedSectionsEquiv f F s
+    (Cech.cechSign (Finset.image s.val Finset.univ) (s.val 0) • _) = _
+  rw [cechSign_image_univ s.val s.property 0]
   simp only [Fin.val_zero, pow_zero, one_zsmul]
-  show cechOrderedSectionsEquiv f F s
+  change cechOrderedSectionsEquiv f F s
     (Cech.cechι f Γ(F, ⊤) _ (LocalizedModule.mkLinearMap _ _ _)) = _
   rw [Cech.cechι_mk]
   exact cechOrderedSectionsEquiv_mk f F s _
@@ -573,7 +576,7 @@ private theorem image_top_of_iso {X Y : Scheme.{u}} (e : X ≅ Y) :
     e.inv ''ᵁ (⊤ : Y.Opens) = ⊤ := by
   rw [Scheme.Hom.image_top_eq_opensRange]
   ext x
-  show (∃ y, e.inv y = x) ↔ True
+  change (∃ y, e.inv y = x) ↔ True
   exact iff_true_intro ⟨e.hom x, congrArg (fun f : X ⟶ X => f x) e.hom_inv_id⟩
 
 /-- Transport of global sections along an isomorphism of schemes. -/
@@ -587,7 +590,7 @@ private theorem restrictTopIso_naturality {X Y : Scheme.{u}} (e : X ≅ Y)
     {M N : X.Modules} (φ : M ⟶ N) :
     (((Scheme.Modules.restrictFunctor e.inv).map φ).app ⊤) ≫
       (restrictTopIso e N).hom = (restrictTopIso e M).hom ≫ φ.app ⊤ := by
-  show (φ.app (e.inv ''ᵁ ⊤)) ≫ N.presheaf.map _ = M.presheaf.map _ ≫ φ.app ⊤
+  change (φ.app (e.inv ''ᵁ ⊤)) ≫ N.presheaf.map _ = M.presheaf.map _ ≫ φ.app ⊤
   exact (φ.mapPresheaf.naturality _).symm
 
 /-- Restriction along the inverse of an isomorphism of schemes is an equivalence of categories of
@@ -675,10 +678,10 @@ private theorem isQuasicoherent_cechTerm {X : Scheme.{u}} [IsAffine X] {c : ℕ}
           (restrictedModule f F p s).IsQuasicoherent := by
         unfold Stacks.Perfect.ExtendedAlternatingCech.restrictedModule
         rw [equationsOpen_eq_basicOpen_prod]
-        let j := (X.basicOpen (∏ k, f (s.1 k))).ι
+        let j := (X.basicOpen (∏ k, f (s.val k))).ι
         have : ((Scheme.Modules.pullback j).obj F).IsQuasicoherent :=
           (SheafOfModules.isQuasicoherent
-              (X.basicOpen (∏ k, f (s.1 k))).toScheme.ringCatSheaf).prop_of_iso
+              (X.basicOpen (∏ k, f (s.val k))).toScheme.ringCatSheaf).prop_of_iso
             ((Scheme.Modules.restrictFunctorIsoPullback j).app F) inferInstance
         infer_instance
       exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso

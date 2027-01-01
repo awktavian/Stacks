@@ -92,8 +92,8 @@ theorem smul_top_eq_comap :
 
 /-- `I ^ n`, as a submodule of `R`, is the degree-`n` term of the `I`-adic filtration of `R`. -/
 def powEquivPower : ↥(I ^ n) ≃ₗ[R] AssociatedGraded.power (M := R) I n where
-  toFun a := ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩
-  invFun a := ⟨a.1, by simpa only [AssociatedGraded.ring_power_eq] using a.2⟩
+  toFun a := ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩
+  invFun a := ⟨a.val, by simpa only [AssociatedGraded.ring_power_eq] using a.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

@@ -168,7 +168,7 @@ public theorem isAdmissible_sections_of_stalk (R : CommRingCat.{u})
     obtain ⟨u, hu⟩ := (IsLocalization.map_eq_zero_iff x.asIdeal.primeCompl St sR).mp
       (hadm ((IsLocalization.AtPrime.to_map_mem_maximal_iff St x.asIdeal sR).mpr hs)
         ((IsLocalization.AtPrime.to_map_mem_maximal_iff St x.asIdeal tR).mpr ht))
-    exact u.2 (hIm (Ideal.mem_sup_right
+    exact u.property (hIm (Ideal.mem_sup_right
       (by rwa [Submodule.mem_annihilator_span_singleton, smul_eq_mul])))
   obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp (hI ▸ Submodule.mem_top : (1 : R) ∈ I)
   obtain ⟨a, b, hab⟩ := Ideal.mem_span_pair.mp hy
@@ -241,16 +241,16 @@ variable {C : Type*} [Category C] {𝒳 : Type*} [Category 𝒳] (p : 𝒳 ⥤ C
 /-- If `p` is injective on objects, each fibre has at most one object. -/
 public theorem subsingleton_fiber_of_injective (hobj : Function.Injective p.obj)
     (U : C) : Subsingleton (p.Fiber U) :=
-  ⟨fun a b => Subtype.ext (hobj (a.2.trans b.2.symm))⟩
+  ⟨fun a b => Subtype.ext (hobj (a.property.trans b.property.symm))⟩
 
 /-- If `p` is faithful, each fibre is thin. -/
 public theorem subsingleton_fiber_hom_of_faithful [p.Faithful] {U : C}
     (a b : p.Fiber U) : Subsingleton (a ⟶ b) := by
   refine ⟨fun φ ψ => Functor.Fiber.hom_ext (p.map_injective ?_)⟩
-  have := φ.2
-  have := ψ.2
-  change p.map φ.1 = p.map ψ.1
-  rw [IsHomLift.fac' p (𝟙 U) φ.1, IsHomLift.fac' p (𝟙 U) ψ.1]
+  have := φ.property
+  have := ψ.property
+  change p.map φ.val = p.map ψ.val
+  rw [IsHomLift.fac' p (𝟙 U) φ.val, IsHomLift.fac' p (𝟙 U) ψ.val]
 
 /-- **Condition (RS) for a category whose fibres have at most one object.** When `p` is
 faithful and injective on objects, the comparison from the fibre over `Z` to the two-fibre
@@ -282,9 +282,9 @@ public theorem eq_of_isHomLift_of_faithful [p.Faithful] {R T : C} (f : R ⟶ T) 
 
 /-- The identity of an object over `D.obj i` lies over `D.map (𝟙 i)`. -/
 private theorem isHomLift_map_id_id {I : Type*} [Category I] (D : I ⥤ C) {i : I}
-    (xi : p.Fiber (D.obj i)) : p.IsHomLift (D.map (𝟙 i)) (𝟙 xi.1) := by
+    (xi : p.Fiber (D.obj i)) : p.IsHomLift (D.map (𝟙 i)) (𝟙 xi.val) := by
   rw [D.map_id]
-  exact IsHomLift.id xi.2
+  exact IsHomLift.id xi.property
 
 /-- Descent of vertical morphisms holds for a faithful functor injective on objects. -/
 public theorem descentHom_of_injective [p.Faithful] (hobj : Function.Injective p.obj)
@@ -294,7 +294,7 @@ public theorem descentHom_of_injective [p.Faithful] (hobj : Function.Injective p
   have hid := isHomLift_map_id_id p D xi
   have hφε : p.IsHomLift (c.π.app i) (φ ≫ ε) := by
     simpa using (inferInstance : p.IsHomLift (𝟙 c.pt ≫ c.π.app i) (φ ≫ ε))
-  refine ⟨i, 𝟙 i, xi, xi, 𝟙 _, 𝟙 _, δ, 𝟙 _, hid, hid, hδ, IsHomLift.id xi.2,
+  refine ⟨i, 𝟙 i, xi, xi, 𝟙 _, 𝟙 _, δ, 𝟙 _, hid, hid, hδ, IsHomLift.id xi.property,
     Category.comp_id δ, ?_⟩
   simpa using eq_of_isHomLift_of_faithful p (c.π.app i) δ (φ ≫ ε)
 
@@ -371,7 +371,7 @@ public theorem PredeformationConstruction.subsingleton_fiber [q.Faithful]
   let := P.category
   refine ⟨fun a b => Subtype.ext (P.objects.injective
     (DeformationObject.eq_of_algebra_eq hq ?_))⟩
-  rw [← P.object_projection, ← P.object_projection, a.2, b.2]
+  rw [← P.object_projection, ← P.object_projection, a.property, b.property]
 
 end FibredInSets
 
@@ -471,8 +471,8 @@ public theorem isStack_artinAxiomsCategory :
   intro U R hR x _
   have hU : IsArtinAxiomsObject k B hS U := isArtinAxiomsObject_of_mem_topology B hS hR
     fun V f hf => by
-      have h2 : (x f hf).1.obj = V := (x f hf).2
-      exact h2 ▸ (x f hf).1.property
+      have h2 : (x f hf).val.obj = V := (x f hf).property
+      exact h2 ▸ (x f hf).val.property
   exact ⟨⟨⟨U, hU⟩, rfl⟩, fun V f hf => (hsub V).elim _ _, fun t _ => (hsub U).elim _ _⟩
 
 /-- The inclusion of the full subcategory `IsArtinAxiomsObject` is a stack in groupoids for the
@@ -533,8 +533,8 @@ public theorem isAdmissible_sections_of_isArtinAxiomsObject
 /-- In a local Artinian ring every element of the maximal ideal is nilpotent. -/
 private theorem isNilpotent_of_mem_maximalIdeal {A : Type*} [CommRing A] [IsLocalRing A]
     [IsArtinianRing A] {a : A} (ha : a ∈ IsLocalRing.maximalIdeal A) : IsNilpotent a := by
-  obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := A)
-  rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] at hn
+  obtain ⟨n, hn⟩ := IsArtinianRing.isNilpotent_jacobson A
+  rw [IsLocalRing.ringJacobson_eq_maximalIdeal] at hn
   exact ⟨n, by simpa [hn] using Ideal.pow_mem_pow ha n⟩
 
 /-- The map `k[s,t] → k[s,t]` killing `s` and fixing `t`. -/
@@ -554,8 +554,8 @@ public theorem satisfiesRS_artinAxiomsCategory :
   refine isEquivalence_fiberSquareComparison_of_injective _
     (fun a b hab => ObjectProperty.FullSubcategory.ext hab) _ _ _ _ _ _ fun a b => ?_
   obtain ⟨_, _, _⟩ := hY'
-  have hYob : IsArtinAxiomsObject k B hS T₁ := a.2 ▸ a.1.property
-  have hX'ob : IsArtinAxiomsObject k B hS T₀' := b.2 ▸ b.1.property
+  have hYob : IsArtinAxiomsObject k B hS T₁ := a.property ▸ a.val.property
+  have hX'ob : IsArtinAxiomsObject k B hS T₀' := b.property ▸ b.val.property
   refine ⟨⟨T₁', isArtinAxiomsObject_of_isAdmissible_sections B hS T₁' ?_⟩, rfl⟩
   rw [@isAdmissible_iff_of_isLocalRing k _ _ _ _ (OpennessCounterexample.sectionsAlgebra B hS T₁')]
   intro hs ht
@@ -745,14 +745,14 @@ public theorem finiteDimensional_tangentSpace_infinitesimalAutomorphisms_artinAx
         (isFiberedInGroupoids_artinAxiomsCategory B hS) (satisfiesRS_artinAxiomsCategory B hS)
         iΛ x₀ hx₀ hfin hqc
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
-    letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π
+    letI : Fact (SchlessingerConditionS2 (Functor.Elements.π
       (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
       ⟨schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD⟩
     FiniteDimensional K
         (artinianTangentSpace Λ K (isomorphismClasses 𝓕 hD.predeformation.cofibered)) ∧
       ∀ {A₀ Aε : ArtinianLocalAlgCat.{u, u, u} Λ K} {z₀ : D.projection.Fiber A₀}
         {zε : D.projection.Fiber Aε} (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hge : g ≫ e = 𝟙 A₀)
-        (i : z₀.1 ⟶ zε.1) (hi : D.projection.IsHomLift g i)
+        (i : z₀.val ⟶ zε.val) (hi : D.projection.IsHomLift g i)
         [AddCommGroup ↥(infinitesimalAutomorphismsAlongSplitPair
           hD.predeformation.cofibered g e hge i hi)]
         [Module K ↥(infinitesimalAutomorphismsAlongSplitPair
@@ -774,8 +774,8 @@ public theorem finiteDimensional_tangentSpace_infinitesimalAutomorphisms_artinAx
         (artinianTangentSpace Λ K (isomorphismClasses 𝓕 hD.predeformation.cofibered)) :=
       hcl _
     infer_instance
-  · have : Subsingleton (Aut zε) := ⟨fun a b => Iso.ext
-      ((subsingleton_fiber_hom_of_faithful D.projection zε zε).elim _ _)⟩
+  · have : Subsingleton (Aut zε) := ⟨fun a b => Aut.ext (Iso.ext
+      ((subsingleton_fiber_hom_of_faithful D.projection zε zε).elim _ _))⟩
     have : Subsingleton ↥(infinitesimalAutomorphismsAlongSplitPair
         hD.predeformation.cofibered g e hge i hi) :=
       ⟨fun a b => Subtype.ext (Subsingleton.elim _ _)⟩

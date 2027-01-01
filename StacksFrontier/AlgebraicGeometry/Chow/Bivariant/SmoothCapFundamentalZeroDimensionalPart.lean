@@ -251,7 +251,7 @@ theorem chowPushforwardOfIso_cap_opens_comp_structureFlatPullbackClass [Flat sX]
   rw [hcap, chowPushforwardOfIso_comp_apply]
   refine heq_of_eq (chowPushforwardOfIso_congr_apply C _ _ _ _ ?_ _ _ (k - p) _)
   simp only [hh, pullbackBaseChangeOfTestIso_hom_fst, pullbackRightPullbackFstIso_hom_fst]
-  all_goals rfl
+  rfl
 
 end ThroughOpen
 
@@ -278,7 +278,7 @@ theorem schemeDeltaDimension_opensι_le_zero :
   have h := schemeDeltaDimension_le_of_forall_relativeDimension_le C (V.ι ≫ 𝟙 C.S)
     (𝟙 (V : Scheme.{u})) (k := 0) fun w ↦ by
       rw [relativeDimension_opensι_comp, relativeDimension_id]
-      exact (hS.2.1 _ (hV _ w.2).1).le
+      exact (hS.2.1 _ (hV _ w.property).1).le
   simpa using h
 
 include hS hV hX in
@@ -318,7 +318,7 @@ theorem cap_fundamentalChowClass_eq_zero_of_cap_opens {G : GysinSystem C} {p : �
     have _ : Flat g₀ :=
       ((MorphismProperty.hasOfPostcompProperty_iff_le_diagonal (P := @Flat)
         (Q := @IsOpenImmersion)).mpr (fun _ _ f _ ↦ by
-          show Flat (pullback.diagonal f); infer_instance)).of_postcomp g₀ V.ι
+          change Flat (pullback.diagonal f); infer_instance)).of_postcomp g₀ V.ι
         inferInstance inferInstance
     have _ : LocallyOfFiniteType (g₀ ≫ V.ι) := by rw [hg₀]; infer_instance
     have _ : LocallyOfFiniteType g₀ := locallyOfFiniteType_of_comp g₀ V.ι
@@ -394,7 +394,7 @@ theorem exists_cycle_mem_range_bivariantCapOpenFundamentalClass (q : ℤ) {J : T
     ∃ P : CycleGroup C sX (0 - q),
       QuotientAddGroup.mk' (rationalEquivalences C sX (0 - q)) P ∈
           (bivariantCapOpenFundamentalClass C (gysinSystemOfInvertible C) sX V hX 0 q).range ∧
-        ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
+        ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ) := by
   by_cases hJ : IsEmpty J
   · refine ⟨0, zero_mem _, fun x ↦ ?_⟩
     rw [Set.eq_empty_of_isEmpty (y ⁻¹' {x}), finsum_mem_empty]
@@ -436,7 +436,7 @@ theorem exists_cycle_mem_range_bivariantCapOpenFundamentalClass (q : ℤ) {J : T
       rw [hδ j, hδ0]
       omega
     rw [e] at h
-    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_desc_assoc _ _ _).symm h
+    exact AlgebraicGeometry.RelativeDimension.of_eq (Sigma.ι_comp_desc_assoc _ _ _).symm h
   set ξ := flatPullbackBivariantClassOfInvertible C (Sigma.desc v ≫ sX) (𝟙 C.S)
     (Sigma.desc v ≫ sX) (Category.comp_id _) r hr with hξdef
   have hξ : bivariantCapOpenFundamentalClass C (gysinSystemOfInvertible C) (Sigma.desc v ≫ sX) V
@@ -467,7 +467,7 @@ theorem bivariantCapOpenFundamentalClass_surjective (q : ℤ) :
         (∀ j, relativeDimension C.dimensionFunction sX (y j) = k) →
         ∃ P : CycleGroup C sX k,
           QuotientAddGroup.mk' (rationalEquivalences C sX k) P ∈ K ∧
-            ∀ x, P.1 x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ)) →
+            ∀ x, P.val x = ∑ᶠ j ∈ y ⁻¹' {x}, (1 : ℤ)) →
       ∀ β : chowGroup C sX k, β ∈ K := by
     intro k K hK β
     obtain ⟨p, rfl⟩ : ∃ p : ℤ, k = 1 - p := ⟨1 - k, by ring⟩

@@ -54,7 +54,7 @@ pair of morphisms with a common target. Both are proved directly.
   component `h'`, and faithfulness gives its uniqueness. The comparison 2-morphism of the
   fill-in is that of `ψ` with the invertible one of `φ` cancelled.
 
-The two inputs that the earlier registration
+The two inputs that the earlier declaration
 `AlgebraicGeometry.Stack.EtaleSmoothLift.isFiberedInGroupoids` carried as hypotheses are
 corollaries here. `hiso`, the isomorphism clause of **Stacks 0CJC** read on smooth lifts, is
 `AlgebraicGeometry.Stack.EtaleSmoothLift.isIso_ambient_of_isIso_base`. `hfib`, that `p` is a
@@ -242,10 +242,10 @@ theorem exists_isPullback (hi : IsThickeningHom B S hS i) {V : AlgebraicSpaces B
   obtain ⟨V', ⟨φ⟩⟩ := (essSurj_spacesBaseChange_of_isThickening B S hS hi.2).mem_essImage O
   have : IsIso φ.inv.hom.left :=
     inferInstanceAs (IsIso ((SpacesEtale.toSpaces B S hS _).map φ.inv))
-  have h₀ : IsPullback φ.inv.hom.left (f ≫ hi.isoSpace.hom) (D.functor.obj V').1.hom (𝟙 _) :=
+  have h₀ : IsPullback φ.inv.hom.left (f ≫ hi.isoSpace.hom) (D.functor.obj V').obj.hom (𝟙 _) :=
     IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id]; exact Over.w φ.inv.hom⟩
   have h₁ := (h₀.paste_horiz (D.isPullback V')).paste_vert (isPullback_isoSpace_inv hi)
-  refine ⟨V'.1.left, φ.inv.hom.left ≫ D.projection.app V', V'.1.hom, V'.property, ?_⟩
+  refine ⟨V'.obj.left, φ.inv.hom.left ≫ D.projection.app V', V'.obj.hom, V'.property, ?_⟩
   rwa [Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.comp_id] at h₁
 
 /-- **Stacks 05ZH, fullness, read on cartesian squares.** Let `i : U ⟶ U'` be a thickening of
@@ -270,7 +270,7 @@ theorem exists_lift_of_isPullback (hi : IsThickeningHom B S hS i)
   rw [Category.comp_id] at hY₂ hV₂
   let eY := hY₂.isoIsPullback _ _ (D.isPullback Ye)
   let eV := hV₂.isoIsPullback _ _ (D.isPullback Ve)
-  have hc : (eY.inv ≫ h ≫ eV.hom) ≫ (D.functor.obj Ve).1.hom = (D.functor.obj Ye).1.hom := by
+  have hc : (eY.inv ≫ h ≫ eV.hom) ≫ (D.functor.obj Ve).obj.hom = (D.functor.obj Ye).obj.hom := by
     rw [Category.assoc, Category.assoc, IsPullback.isoIsPullback_hom_snd, ← Category.assoc h,
       hh, IsPullback.isoIsPullback_inv_snd]
   let c : D.functor.obj Ye ⟶ D.functor.obj Ve :=
@@ -578,7 +578,7 @@ the étale base change along `U ⊂ U'` (**Stacks 05ZH**, the source's **Stacks 
 the cartesian squares of `φ` and `ψ` and to their ambient components, étale by **Stacks 0CJS** —
 and it is unique by faithfulness of that base change and invertibility of the comparison
 2-morphism of `φ`. -/
-@[stacks 0CJT]
+@[stacks 0CJT "the projection of smooth lifts to the spaces-étale site is fibred in groupoids"]
 theorem isFiberedInGroupoids_proj :
     (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsFiberedInGroupoids where
   exists_lift {V U} f ξ hξ := by

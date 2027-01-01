@@ -50,6 +50,28 @@ site, as in Situation 0DC9 (`AlgebraicGeometry.RingedSite.LocalDerivedCategory`)
 * [Stacks Project, Tag 0D7S](https://stacks.math.columbia.edu/tag/0D7S)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteColimits
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.CoveringGlueing.cechTotalRestriction_preservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.RingedSite.CoveringGlueing.overRingedSite_hasPullbacks
+attribute [local instance] AlgebraicGeometry.RingedSite.derivedIteratedSliceTransport_isEquivalence
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.hasLeftDerivedFunctor_transition
+attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.summandRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteLimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.componentModulesRestriction_preservesFiniteLimits
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry Simplicial

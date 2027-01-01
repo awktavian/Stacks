@@ -45,15 +45,15 @@ namespace SpacesEtale
 /-- The inclusion of the complement of the diagonals into the `n`-fold self-product is an open
 immersion. -/
 theorem isOpenImmersion_diagonalComplementι (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom) :
+    (hsep : IsSeparated B S hS U.obj.hom.hom) :
     IsOpenImmersion B S hS
       ((toSpaces B S hS X).map (diagonalComplementι B S hS X U n hsep)).hom :=
-  (diagonalComplementSubspace B S hS X U n hsep).2.2
+  (diagonalComplementSubspace B S hS X U n hsep).property.2
 
 /-- The inclusion of the complement of the diagonals into the `n`-fold self-product is a closed
 immersion. -/
 theorem isClosedImmersion_diagonalComplementι (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom) :
+    (hsep : IsSeparated B S hS U.obj.hom.hom) :
     IsClosedImmersion B S hS
       ((toSpaces B S hS X).map (diagonalComplementι B S hS X U n hsep)).hom :=
   isClosedImmersion_of_isClosed_range_pointsMap B S hS _
@@ -64,10 +64,10 @@ theorem isClosedImmersion_diagonalComplementι (U : SpacesEtale B S hS X) (n : �
 
 /-- If the `n`-fold self-product is quasi-compact, then so is the complement of the diagonals. -/
 theorem isQuasiCompactSpace_diagonalComplement (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
-    (hqc : IsQuasiCompactSpace B S hS (underlying B S hS X (selfProd B S hS X U n)).1) :
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
+    (hqc : IsQuasiCompactSpace B S hS (underlying B S hS X (selfProd B S hS X U n)).obj) :
     IsQuasiCompactSpace B S hS
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 :=
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj :=
   isQuasiCompactSpace_of_isClosedImmersion B S hS hqc _
     (isClosedImmersion_diagonalComplementι B S hS X U n hsep)
 

@@ -58,8 +58,6 @@ Quot presheaf itself (`AlgebraicGeometry.Space.QuotSitePresheafModel`, Stacks 09
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -70,10 +68,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 Euler characteristic at `t` of the source of a morphism is the one of its target at the image
 of `t` (`AlgebraicGeometry.Space.CoherentHom.twistedEuler_eq`). -/
 theorem CoherentObject.hasHilbertPolynomial_of_coherentHom {D : CoherentSituation B S hS}
-    (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+    (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) {A' A : CoherentObject D} (m : CoherentHom A' A)
     (h : CoherentObject.HasHilbertPolynomial L P A) : CoherentObject.HasHilbertPolynomial L P A' :=
   fun t n => (h (m.baseScheme t) n).trans (m.twistedEuler_eq L t n).symm
@@ -84,10 +82,10 @@ variable (D : QuotSituation B S hS)
 
 section HilbertPolynomial
 
-variable (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+variable (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
   (P : ℤ → ℤ)
 
 /-- **`Quot^P_{F/X/B}`** (Stacks 0DP6 with the condition of Stacks 0DNF at `E_n = L^{⊗ n}`): the
@@ -95,9 +93,9 @@ subfunctor of the Quot presheaf of the quotients `F_T ⟶ 𝒬` with
 `P(n) = χ(X_t, 𝒬_t ⊗ L_t^{⊗ n})` for every `n ∈ ℤ` and every point `t` of `T`. -/
 def hilbertPolynomialQuot : Subfunctor D.quotSitePresheaf :=
   letI : Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS D.toCoherentSituation.X.1)
+        (structurePresheaf B S hS D.toCoherentSituation.X.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
+          D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
   D.quotCondition (CoherentObject.HasHilbertPolynomial L P)
     (fun {A' A} m h =>
       @CoherentObject.hasHilbertPolynomial_of_coherentHom B S hS D.toCoherentSituation L this P
@@ -107,9 +105,9 @@ def hilbertPolynomialQuot : Subfunctor D.quotSitePresheaf :=
 theorem mem_hilbertPolynomialQuot_iff {T : (BigFppfOver B S hS)ᵒᵖ}
     (x : D.quotSitePresheaf.obj T) :
     letI : Stacks.SheafOfModules.IsInvertible
-        (structurePresheaf B S hS D.toCoherentSituation.X.1)
+        (structurePresheaf B S hS D.toCoherentSituation.X.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
+          D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
     x ∈ (D.hilbertPolynomialQuot L P).obj T ↔
       ∀ (t : x.cohObject.testScheme) (n : ℤ), P n = x.cohObject.twistedEuler L t n :=
   Iff.rfl
@@ -160,7 +158,7 @@ def isoOfModel (M M' : D.SubfunctorModel Q) : M.presheaf ≅ M'.presheaf :=
 theorem isoOfModel_hom_comp_toBase (M M' : D.SubfunctorModel Q) :
     (isoOfModel M M').hom ≫ M'.toBase = M.toBase := by
   ext T z
-  show (D.quotSitePresheafToBase.app T (Q.ι.app T (M'.iso.hom.app T
+  change (D.quotSitePresheafToBase.app T (Q.ι.app T (M'.iso.hom.app T
     (M'.iso.inv.app T (M.iso.hom.app T ⟨z⟩))))).down = _
   rw [show M'.iso.hom.app T (M'.iso.inv.app T (M.iso.hom.app T ⟨z⟩)) = M.iso.hom.app T ⟨z⟩ from
     types_congr_hom (M'.iso.inv_hom_id_app T) _]

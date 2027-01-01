@@ -212,7 +212,7 @@ lemma inducesIsoKernel_cechBetaRow (p : ℤ) :
   have hz := InjectiveResolution.inclusionZero_comp_d J
   have hβ : ((cechComplexIntFunctor.{a} K E).map J.inclusionZero).f p ≫
       (((cechBicomplex.{a} K E J.cochainComplex).flip).X p).d 0 1 = 0 := by
-    show ((cechComplexIntFunctor.{a} K E).map J.inclusionZero).f p ≫
+    change ((cechComplexIntFunctor.{a} K E).map J.inclusionZero).f p ≫
       ((cechComplexIntFunctor.{a} K E).map (J.cochainComplex.d 0 1)).f p = 0
     rw [← HomologicalComplex.comp_f, ← Functor.map_comp, hz, Functor.map_zero,
       HomologicalComplex.zero_f]
@@ -304,7 +304,6 @@ lemma comparisonMapP_totalFlipIso_f
   rw [HomologicalComplex.comp_f, comparisonMapP_f, Category.assoc,
     HomologicalComplex₂.ιTotal_totalFlipIso_f_hom]
   simp only [rowZero_X, cechBetaRow_f, σ_def, zero_mul, Int.negOnePow_zero, one_smul]
-  rfl
 
 /-- **The augmentation `β` of [Stacks, Tag 03AX] is the comparison map of [Stacks, Tag 0133] for
 the rows.** Both are given in Čech degree `p` by the `p`-cochains of `F ⟶ J^0`, landing in the

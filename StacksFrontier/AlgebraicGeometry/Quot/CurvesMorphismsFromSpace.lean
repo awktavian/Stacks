@@ -207,11 +207,11 @@ theorem baseChangeFunctor_essSurj_of_le (hPQ : P ≤ Q)
     G.comp J
   let X := Φ.objPreimage G'
   let e : Φ.obj X ≅ G' := Φ.objObjPreimageIso G'
-  have hX : P X.1.of.hom := hP X.1.of X.2 fun a => by
+  have hX : P X.obj.of.hom := hP X.obj.of X.property fun a => by
     let ea := ((BasedNatTrans.forgetful _ _).mapIso e).app a
     let ec := (wideSubcategoryInclusion _ ⋙ (familyProperty B S hS Q).ι).mapIso ea
     exact familyProperty_of_iso ec.symm (G.obj a).obj.property
-  exact ⟨(⟨X.1, hX⟩ : SpacesOver B S hS P T),
+  exact ⟨(⟨X.obj, hX⟩ : SpacesOver B S hS P T),
     ⟨(BasedFunctor.postcompFullyFaithful (pointsCategory B S hS T) J
       (cartesianFamiliesInclusionFullyFaithful hPQ)).preimageIso e⟩⟩
 

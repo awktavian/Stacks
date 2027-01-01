@@ -133,8 +133,6 @@ theorem compIso_inv_app_comp_map_comp_app_comp_eq {𝒜 : Type u₁} [Category.{
 
 end Stacks.CategoryTheory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 open CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
 
@@ -208,34 +206,36 @@ section Coherence
 
 variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V W : SiteModule k B}
-  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
   {iW : X ⟶ X'W} (hiW : IsThickeningHom B S hS iW)
   {qW : X'W ⟶ X} (hW : iW ≫ qW = 𝟙 X) {hqW : yoneda.relativelyRepresentable qW.hom}
-  {p'W : X'W.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
+  {p'W : X'W.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
   {τW : squareZeroOver k B S hS toS W ⟶ algebraOver k B S hS toS hk}
   (hipW : iW.hom ≫ p'W = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk W))
   (hpbW : IsPullback qW.hom p'W p (yoneda.map τW))
   (hβτW : squareZeroArrow k B S hS toS hk W ≫ τW = 𝟙 _)
   {H : X'W ⟶ X'V} (hiV : IsThickeningHom B S hS (iW ≫ H))
   {qV : X'V ⟶ X} (hV : (iW ≫ H) ≫ qV = 𝟙 X) {hqV : yoneda.relativelyRepresentable qV.hom}
-  {p'V : X'V.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p'V : X'V.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τV : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hipV : (iW ≫ H).hom ≫ p'V = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpbV : IsPullback qV.hom p'V p (yoneda.map τV))
   (hβτV : squareZeroArrow k B S hS toS hk V ≫ τV = 𝟙 _)
   (hH : yoneda.relativelyRepresentable H.hom) {g : (sqZeroExtSheafAnySite
-    (structureSheaf B S hS X.1 X.2) ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
     (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)) ⟶ (sqZeroExtSheafAnySite
-    (structureSheaf B S hS X.1 X.2) ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
     (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))}
 
 include hiV hiW in
 /-- With `i_V = i_W ≫ H`, the comparison `AlgebraicGeometry.Space.squareZeroChartCompIso` of chart
 base changes is `AlgebraicGeometry.Space.smallBaseChangeChartCompIso`. -/
 theorem smallBaseChangeChartCompIso_hom_app_eq_squareZeroChartCompIso
-    (U : SmallEtale B S hS X'V.1) :
+    (U : SmallEtale B S hS X'V.obj) :
     (smallBaseChangeChartCompIso B S hS iW H hiW.isClosedImmersion.rep hH
         hiV.isClosedImmersion.rep).hom.app U =
       (squareZeroChartCompIso hiV hiW hH rfl).hom.app U := by
@@ -252,19 +252,23 @@ theorem squareZeroPushforwardNaturalityIso_hom_app_coherence
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (hgp : g ≫ (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k
-      (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+          (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)) = (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)
       (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (smallBaseChangeModulePushforward.{u, u} B S hS H hH).map
         ((squareZeroPushforwardIso (hq := hqW) hiW hW hipW hpbW hβτW).hom.app M) ≫
       (squareZeroPushforwardNaturalityIso hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH rfl
         hg).hom.app
         ((SheafOfModules.restrictScalars
-          ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
-            (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-              (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+          ((sheafCompose (SmallEtale.topology B S hS X.obj)
+              (forget₂ CommRingCat.{u} RingCat.{u})).map
+            (sqZeroExtSheafAnySiteProj
+                ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+              (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
               (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))).obj M) =
       (smallBaseChangeChartPushforwardCompIso B S hS iW H hiW.isClosedImmersion.rep hH
           hiV.isClosedImmersion.rep).hom.app M ≫
@@ -273,33 +277,37 @@ theorem squareZeroPushforwardNaturalityIso_hom_app_coherence
           ((restrictScalarsCompIsoOf g hgp).inv.app M) := by
   have key := pushforward_map_comp_pushforwardRestrictScalarsCongrIso_hom_app
     (squareZeroChartCompIso hiV hiW hH rfl)
-    (T := smallEtaleRingSheaf B S hS X'V.1 X'V.2) (R' := smallEtaleRingSheaf B S hS X'W.1 X'W.2)
-    (R := smallEtaleRingSheaf B S hS X.1 X.2)
+    (T := smallEtaleRingSheaf B S hS X'V.obj X'V.property) (R' :=
+        smallEtaleRingSheaf B S hS X'W.obj X'W.property)
+    (R := smallEtaleRingSheaf B S hS X.obj X.property)
     (R₀ := Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-      (structureSheaf B S hS X.1 X.2) ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (structureSheaf B S hS X.obj X.property)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (R₁ := Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-      (structureSheaf B S hS X.1 X.2) ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (structureSheaf B S hS X.obj X.property)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))
-    ((sheafCompose (SmallEtale.topology B S hS X'W.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X'W.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
       (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (smallBaseChangeSharp B S hS H hH)
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map g)
-    ((sheafCompose (SmallEtale.topology B S hS X'V.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map g)
+    ((sheafCompose (SmallEtale.topology B S hS X'V.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
       (squareZeroStructureSheafIso (hq := hqV) hiV hV hipV hpbV hβτV).hom)
     (squareZeroPushforwardNaturality_ringMap_eq hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH rfl
       hg)
     (σW := smallBaseChangeSharp B S hS iW hiW.isClosedImmersion.rep)
     (σV := smallBaseChangeSharp B S hS (iW ≫ H) hiV.isClosedImmersion.rep)
-    (πW := (sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
-      (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (πW := (sheafCompose (SmallEtale.topology B S hS X.obj)
+        (forget₂ CommRingCat.{u} RingCat.{u})).map
+      (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))) (πV := (sheafCompose
-      (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
-      (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (SmallEtale.topology B S hS X.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
+      (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (squareZeroPushforwardIso (hq := hqW) hiW hW hipW hpbW hβτW) (fun _ _ _ => rfl)
     (squareZeroPushforwardIso (hq := hqV) hiV hV hipV hpbV hβτV) (fun _ _ _ => rfl)
@@ -322,9 +330,11 @@ theorem squareZeroPushforwardIso_comp_coherence_app
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (hgp : g ≫ (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k
-      (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+          (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)) = (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)
       (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedTopos B S hS X).O)) :
@@ -337,18 +347,18 @@ theorem squareZeroPushforwardIso_comp_coherence_app
           squareZeroPushforwardIso (hq := hqW) hiW hW hipW hpbW hβτW).hom.app M) ≫
       (pushforwardModulesIsoModulePushforward B S hS H ≪≫
         modulePushforwardChartIso B S hS H hH).hom.app
-        ((SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map (sqZeroExtSheafAnySiteProj
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))) ⋙
           (squareZeroModuleEquivalence (hq := hqW) hiW hW hipW hpbW hβτW).functor).obj M) ≫
       (squareZeroPushforwardNaturalityIso hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH rfl
         hg).hom.app
-        ((SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((SheafOfModules.restrictScalars ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map (sqZeroExtSheafAnySiteProj
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-          (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))).obj M) =
     (pushforwardModulesIsoModulePushforward B S hS (iW ≫ H) ≪≫
         modulePushforwardChartIso B S hS (iW ≫ H) hiV.isClosedImmersion.rep ≪≫
@@ -378,9 +388,11 @@ theorem squareZeroPullbackRightAdjointIso_comp_coherence
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (hgp : g ≫ (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k
-      (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+          (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)) = (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)
       (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))) :
     (squareZeroPullbackRightAdjointIso (hq := hqV) hiV hV hipV hpbV hβτV).inv ≫
         Functor.whiskerRight ((pushforwardModulesCompTransport B S hS iW H).inv ≫
@@ -393,7 +405,7 @@ theorem squareZeroPullbackRightAdjointIso_comp_coherence
         Functor.whiskerRight
           (squareZeroPullbackRightAdjointIso (hq := hqW) hiW hW hipW hpbW hβτW).hom
           (SheafOfModules.restrictScalars
-            ((sheafCompose (SmallEtale.topology B S hS X.1)
+            ((sheafCompose (SmallEtale.topology B S hS X.obj)
               (forget₂ CommRingCat.{u} RingCat.{u})).map g)) =
       (restrictScalarsCompIsoOf g hgp).inv := by
   refine Stacks.CategoryTheory.rightAdjoint_comp_eq_of_equivalence
@@ -429,9 +441,11 @@ theorem extensionOfScalarsCompIso_hom_eq_squareZeroPullbackIso
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (hgp : g ≫ (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k
-      (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+          (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)) = (sqZeroExtSheafAnySiteProj
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)
       (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))) :
     (extensionOfScalarsCompIso g hgp).hom =
       Functor.whiskerLeft (extensionOfScalars g)

@@ -71,9 +71,8 @@ universe u
 instance search, which works at `reducible` transparency, sees through neither.  The same list
 is declared in `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
-  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
-  CategoryTheory.sheafCompose TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
+  AlgebraicGeometry.Scheme.Modules.instCategory
 
 /-! ### The left-hand side of a chart -/
 
@@ -121,7 +120,7 @@ def pullbackTensorFunctorCongr {X W : Scheme.{u}} {g g' : W ⟶ X} (h : g = g')
     (Functor.isoWhiskerRight (Scheme.Modules.pullbackCongr h)
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨W.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ W.presheaf
-          (forget₂ CommRingCat RingCat) W.ringCatSheaf.2⟩).obj N))
+          (forget₂ CommRingCat RingCat) W.ringCatSheaf.property⟩).obj N))
 
 /-- **The glued functor `𝓕 ↦ g^*𝓕 ⊗ M`, restricted to a chart.**  For `g : Y ≅ X`, a sheaf `M` of
 `𝒪_Y`-modules, an open `V ⊆ Y` to which `g` restricts as `f : V ≅ U` and an identification of
@@ -225,7 +224,7 @@ def pullbackTensorFunctorObjUnitIso {X Y : Scheme.{u}} (g : Y ⟶ X)
     (pullbackTensorFunctor g M).obj (quasicoherentUnit X) ≅ M :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-          (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).obj M).mapIso
+          (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).obj M).mapIso
       (AlgebraicGeometry.Scheme.Modules.pullbackUnitIso g) ≪≫
     tensorLeftFunctorObjUnitSchemeIso M
 

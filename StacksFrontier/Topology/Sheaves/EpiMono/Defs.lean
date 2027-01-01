@@ -122,7 +122,7 @@ theorem isLocallySurjective_iff_exists_cover {F G : TopCat.Presheaf (Type u) X} 
   constructor
   · intro h U t
     -- Index the chosen neighbourhoods by the points of `U`; they then form a cover of `U`.
-    choose V hVU hs hxV using fun p : {x : X // x ∈ U} => h U t p.1 p.2
+    choose V hVU hs hxV using fun p : {x : X // x ∈ U} => h U t p.val p.property
     exact ⟨{x : X // x ∈ U}, V, hVU,
       le_antisymm (fun x hx => Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxV ⟨x, hx⟩⟩) (iSup_le hVU), hs⟩
   · intro h U t x hx

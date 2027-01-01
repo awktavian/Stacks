@@ -26,6 +26,10 @@ is `M ⊗ AlgebraicGeometry.Space.tensorPow ℒ d`, the twist of the statement o
   multiplication by global functions.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
@@ -40,44 +44,46 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- **Twisting by `ℒ`**, `M ↦ M ⊗ ℒ`, in the spelling of the tensor bifunctor. -/
-def modulesTensorRightFunctor (L : Modules.{u, u} B S hS X.1 X.2) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS X.1 X.2 :=
+def modulesTensorRightFunctor (L : Modules.{u, u} B S hS X.obj X.property) :
+    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS X.obj X.property :=
   (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (structureSheaf B S hS X.1 X.2)).flip.obj L
+    (structureSheaf B S hS X.obj X.property)).flip.obj L
 
 /-- The `d`-th iterate of twisting by `ℒ`. -/
-def twistPowFunctor (L : Modules.{u, u} B S hS X.1 X.2) :
-    ℕ → (Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS X.1 X.2)
+def twistPowFunctor (L : Modules.{u, u} B S hS X.obj X.property) :
+    ℕ → (Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS X.obj X.property)
   | 0 => 𝟭 _
   | d + 1 => twistPowFunctor L d ⋙ modulesTensorRightFunctor L
 
-variable (L : Modules.{u, u} B S hS X.1 X.2)
+variable (L : Modules.{u, u} B S hS X.obj X.property)
 
 /-- An endofunctor of the `𝒪_X`-modules which commutes with multiplication by global functions,
 bundled with that commutation. -/
 structure GlobalLinearEndofunctor (X : AlgebraicSpaces B S hS) where
   /-- The functor. -/
-  functor : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS X.1 X.2
+  functor : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS X.obj X.property
   /-- It commutes with multiplication by global functions. -/
   map_globalSmul : ∀ (a : RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj) (M : Modules.{u, u} B S hS X.1 X.2),
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj) (M : Modules.{u, u} B S hS
+          X.obj X.property),
     functor.map (globalSmul _ a M) = globalSmul _ a (functor.obj M)
 
 /-- Twisting `M` by `ℒ` is the tensor product `M ⊗ ℒ`. -/
-theorem modulesTensorRightFunctor_obj (M : Modules.{u, u} B S hS X.1 X.2) :
+theorem modulesTensorRightFunctor_obj (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulesTensorRightFunctor L).obj M =
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS X.1 X.2)).obj M).obj L :=
+        (structureSheaf B S hS X.obj X.property)).obj M).obj L :=
   rfl
 
 /-- On objects, the `(d + 1)`-st iterated twist is the twist by `ℒ` of the `d`-th. -/
-theorem twistPowFunctor_obj_succ (M : Modules.{u, u} B S hS X.1 X.2) (d : ℕ) :
+theorem twistPowFunctor_obj_succ (M : Modules.{u, u} B S hS X.obj X.property) (d : ℕ) :
     (twistPowFunctor L (d + 1)).obj M =
       (modulesTensorRightFunctor L).obj ((twistPowFunctor L d).obj M) :=
   rfl
 
 /-- On morphisms, the `(d + 1)`-st iterated twist is the twist by `ℒ` of the `d`-th. -/
-theorem twistPowFunctor_map_succ {M N : Modules.{u, u} B S hS X.1 X.2} (g : M ⟶ N) (d : ℕ) :
+theorem twistPowFunctor_map_succ {M N : Modules.{u, u} B S hS X.obj X.property} (g : M ⟶
+    N) (d : ℕ) :
     (twistPowFunctor L (d + 1)).map g =
       (modulesTensorRightFunctor L).map ((twistPowFunctor L d).map g) :=
   rfl
@@ -95,54 +101,59 @@ def twistPowLinear (d : ℕ) : GlobalLinearEndofunctor (X := X) where
       change (modulesTensorRightFunctor L).map ((twistPowFunctor L d).map (globalSmul _ a M)) = _
       rw [ih]
       exact AlgebraicGeometry.SheafOfModules.sheafTensorRight_map_globalSectionToEnd.{u, u + 1, u}
-        (smallEtaleRingedSite B S hS X.1 X.2).O L ⟨a.1, a.2⟩ _
+        (smallEtaleRingedSite B S hS X.obj X.property).O L ⟨a.val, a.property⟩ _
 
-variable [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-  (structureRingPresheaf_isSheaf B S hS X.1 X.2) L]
+variable [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+  (structureRingPresheaf_isSheaf B S hS X.obj X.property) L]
 
 /-- For invertible `ℒ`, twisting by `ℒ` is an equivalence. -/
-instance isEquivalence_modulesTensorRightFunctor : (modulesTensorRightFunctor L).IsEquivalence :=
-  isEquivalence_tensorRightFunctor B S hS X.1 X.2 L
+theorem isEquivalence_modulesTensorRightFunctor : (modulesTensorRightFunctor L).IsEquivalence :=
+  isEquivalence_tensorRightFunctor B S hS X.obj X.property L
+
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_modulesTensorRightFunctor
 
 /-- For invertible `ℒ`, every iterated twist by `ℒ` is an equivalence. -/
-instance isEquivalence_twistPowFunctor : ∀ d, (twistPowFunctor L d).IsEquivalence
+theorem isEquivalence_twistPowFunctor : ∀ d, (twistPowFunctor L d).IsEquivalence
   | 0 => inferInstanceAs (𝟭 _).IsEquivalence
   | d + 1 => by
     have := isEquivalence_twistPowFunctor d
     exact inferInstanceAs (twistPowFunctor L d ⋙ modulesTensorRightFunctor L).IsEquivalence
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_twistPowFunctor
+
 attribute [local instance] modulesMonoidalCategory
 
-omit [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-  (structureRingPresheaf_isSheaf B S hS X.1 X.2) L] in
+omit [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+  (structureRingPresheaf_isSheaf B S hS X.obj X.property) L] in
 /-- `ℒ^{⊗ (d + 2)} = ℒ^{⊗ (d + 1)} ⊗ ℒ`. -/
 theorem tensorPow_add_two (d : ℕ) :
     tensorPow B S hS L (d + 2) = tensorPow B S hS L (d + 1) ⊗ L :=
   rfl
 
-omit [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-  (structureRingPresheaf_isSheaf B S hS X.1 X.2) L] in
+omit [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+  (structureRingPresheaf_isSheaf B S hS X.obj X.property) L] in
 /-- On objects, the `(d + 1)`-st iterated twist of `M` is the tensor product of the `d`-th
 iterated twist of `M` with `ℒ`. -/
-theorem twistPowFunctor_succ_obj (M : Modules.{u, u} B S hS X.1 X.2) (d : ℕ) :
+theorem twistPowFunctor_succ_obj (M : Modules.{u, u} B S hS X.obj X.property) (d : ℕ) :
     (twistPowFunctor L (d + 1)).obj M =
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS X.1 X.2)).obj ((twistPowFunctor L d).obj M)).obj L :=
+        (structureSheaf B S hS X.obj X.property)).obj ((twistPowFunctor L d).obj M)).obj L :=
   rfl
 
 /-- One step of `AlgebraicGeometry.Space.twistPowFunctorObjIso`. -/
-def twistPowFunctorObjIsoStep (M : Modules.{u, u} B S hS X.1 X.2) (d : ℕ)
+def twistPowFunctorObjIsoStep (M : Modules.{u, u} B S hS X.obj X.property) (d : ℕ)
     (e : (twistPowFunctor L (d + 1)).obj M ≅ M ⊗ tensorPow B S hS L (d + 1)) :
     (twistPowFunctor L (d + 2)).obj M ≅ M ⊗ (tensorPow B S hS L (d + 1) ⊗ L) :=
   eqToIso (twistPowFunctor_succ_obj L M (d + 1)) ≪≫
-    (modulesTensorObjIso B S hS X.1 X.2 ((twistPowFunctor L (d + 1)).obj M) L).symm ≪≫
+    (modulesTensorObjIso B S hS X.obj X.property ((twistPowFunctor L (d + 1)).obj M) L).symm ≪≫
     whiskerRightIso e L ≪≫ α_ M (tensorPow B S hS L (d + 1)) L
 
 /-- **The `d`-th iterated twist is the tensor product with `ℒ^{⊗ d}`.** -/
-def twistPowFunctorObjIso (M : Modules.{u, u} B S hS X.1 X.2) :
+def twistPowFunctorObjIso (M : Modules.{u, u} B S hS X.obj X.property) :
     ∀ d, (twistPowFunctor L d).obj M ≅ M ⊗ tensorPow B S hS L d
   | 0 => (ρ_ M).symm
-  | 1 => eqToIso (twistPowFunctor_succ_obj L M 0) ≪≫ (modulesTensorObjIso B S hS X.1 X.2 M L).symm
+  | 1 => eqToIso (twistPowFunctor_succ_obj L M 0) ≪≫ (modulesTensorObjIso B S hS X.obj X.property
+      M L).symm
   | d + 2 => twistPowFunctorObjIsoStep L M d (twistPowFunctorObjIso M (d + 1))
 
 end AlgebraicGeometry.Space

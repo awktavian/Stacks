@@ -122,7 +122,7 @@ private lemma isLocalHom_algebraMap_quotient_map
     [IsLocalHom (algebraMap B C)] (I : Ideal B) [IsLocalRing (B ⧸ I)]
     [IsLocalRing (C ⧸ I.map (algebraMap B C))] :
     IsLocalHom (algebraMap (B ⧸ I) (C ⧸ I.map (algebraMap B C))) := by
-  refine ((IsLocalRing.local_hom_TFAE _).out 3 1).mp ?_
+  refine ((IsLocalRing.local_hom_tfae _).out 3 1).mp ?_
   rw [map_maximalIdeal_quotient_map_eq]
   calc _ ≤ (IsLocalRing.maximalIdeal C).map (Ideal.Quotient.mk (I.map (algebraMap B C))) :=
         Ideal.map_mono (IsLocalRing.map_maximalIdeal_le (algebraMap B C))

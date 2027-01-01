@@ -61,7 +61,7 @@ theorem sectionOfPoint_fibre (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
       ⟨yoneda.map k ≫ d.fibreToSpace T f, d.fibre_point_comp T f k⟩) ?_)
   rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
     (d.pointEquivOver T f (k ≫ d.fibreHom T f)
-      ⟨yoneda.map k ≫ d.fibreToSpace T f, d.fibre_point_comp T f k⟩).2]
+      ⟨yoneda.map k ≫ d.fibreToSpace T f, d.fibre_point_comp T f k⟩).property]
 
 end RelativeProjPoints
 
@@ -115,12 +115,12 @@ theorem mem_range_relativeMapSpaceHom_iff (T : BigFppfOver B S hS) (f : yoneda.o
     have hσ : σ ≫ (relativeProj (dQ.algebra T f)).toBase = (BigFppfOver.toScheme B S hS).map r := by
       rw [Category.assoc, ← relativeMapHom_comp_toBase, ← Category.assoc, hτ, Category.assoc,
         ← dP.fibreHom_comp, ← CategoryTheory.Functor.map_comp]
-    set v := ((dQ.pointEquivProjOver T f r).symm ⟨σ, hσ⟩).1
-    have hvπ : v ≫ πQ = yoneda.map r ≫ f := ((dQ.pointEquivProjOver T f r).symm ⟨σ, hσ⟩).2
+    set v := ((dQ.pointEquivProjOver T f r).symm ⟨σ, hσ⟩).val
+    have hvπ : v ≫ πQ = yoneda.map r ≫ f := ((dQ.pointEquivProjOver T f r).symm ⟨σ, hσ⟩).property
     have hsec : dQ.sectionOfPoint T f r v hvπ = σ :=
       congrArg Subtype.val ((dQ.pointEquivProjOver T f r).apply_symm_apply ⟨σ, hσ⟩)
     have hd : IsDefinedOn dP dQ hψ.hom T f r v hvπ := by
-      show dQ.sectionOfPoint T f r v hvπ ⁻¹ᵁ (hψ.hom T f).relativeMapDomain = ⊤
+      change dQ.sectionOfPoint T f r v hvπ ⁻¹ᵁ (hψ.hom T f).relativeMapDomain = ⊤
       rw [hsec, Scheme.Hom.comp_preimage, Scheme.Opens.ι_preimage_self, Scheme.Hom.preimage_top]
     have hx : yonedaEquiv v ∈ hψ.relativeMapSubfunctor.obj (op a) :=
       (hψ.mem_relativeMapSubfunctor_iff T f r v hvπ).2 hd

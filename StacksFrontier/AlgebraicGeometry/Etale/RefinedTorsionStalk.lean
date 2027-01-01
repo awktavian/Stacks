@@ -97,11 +97,11 @@ public theorem isLocallyAnnihilatedBy_of_forall_etaleStalk (N : Set ℕ)
   obtain ⟨n, hn, hz⟩ := hF t (etaleGerm B S hS t F.obj V e y)
   obtain ⟨W, j, q, hq, hzero⟩ := (etaleGerm_eq_zero_iff B S hS t F.obj V e (n • y)).1
     ((etaleGerm_nsmul_of_hasColimit B S hS t F.obj V e n y).trans hz)
-  refine ⟨W, j, ⟨n, hn, ?_⟩, q.1.base default, ?_⟩
+  refine ⟨W, j, ⟨n, hn, ?_⟩, q.val.base default, ?_⟩
   · rwa [← _root_.map_nsmul]
-  · have h1 : q.1 ≫ (SmallEtale.toScheme B S hS).map j = e.1 := congrArg Subtype.val hq
-    have h2 : ((SmallEtale.toScheme B S hS).map j).base (q.1.base default) =
-        e.1.base default :=
+  · have h1 : q.val ≫ (SmallEtale.toScheme B S hS).map j = e.val := congrArg Subtype.val hq
+    have h2 : ((SmallEtale.toScheme B S hS).map j).base (q.val.base default) =
+        e.val.base default :=
       congrArg (fun m : t.source ⟶ _ ↦ m.base (default : ↥t.source)) h1
     exact h2.trans (geometricPointOfEtalePointLift_base B S hS V x)
 

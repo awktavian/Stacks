@@ -48,14 +48,14 @@ theorem mem_of_mem_genericPoints_of_dense_of_locallyFinite {T : Type*} [Topologi
   have hxc : closure {x} ∈ irreducibleComponents T := hx
   -- The components other than `closure {x}`.
   have hclosed : IsClosed (⋃ C : {C : irreducibleComponents T // (C : Set T) ≠ closure {x}},
-      (C.1 : Set T)) :=
+      (C.val : Set T)) :=
     (hlf.comp_injective Subtype.val_injective).isClosed_iUnion fun C ↦
-      isClosed_of_mem_irreducibleComponents _ C.1.2
+      isClosed_of_mem_irreducibleComponents _ C.val.property
   -- `closure {x}` misses the dense open set, so these components cover it.
   have hxcompl : closure {x} ⊆ Dᶜ :=
     hD.isClosed_compl.closure_subset_iff.2 (Set.singleton_subset_iff.2 hxD)
   have hDsub : D ⊆ ⋃ C : {C : irreducibleComponents T // (C : Set T) ≠ closure {x}},
-      (C.1 : Set T) := by
+      (C.val : Set T) := by
     intro y hy
     obtain ⟨W, hW, hyW⟩ :=
       exists_mem_irreducibleComponents_subset_of_isIrreducible {y} isIrreducible_singleton
@@ -65,7 +65,7 @@ theorem mem_of_mem_genericPoints_of_dense_of_locallyFinite {T : Type*} [Topologi
     ((hd.closure_eq ▸ closure_minimal hDsub hclosed : Set.univ ⊆ _) (Set.mem_univ x))
   have hle : closure {x} ⊆ (C : Set T) :=
     closure_minimal (Set.singleton_subset_iff.2 hxC)
-      (isClosed_of_mem_irreducibleComponents _ C.2)
-  exact hne (Set.Subset.antisymm (hxc.2 C.2.1 hle) hle)
+      (isClosed_of_mem_irreducibleComponents _ C.property)
+  exact hne (Set.Subset.antisymm (hxc.2 C.property.1 hle) hle)
 
 end TopologicalSpace

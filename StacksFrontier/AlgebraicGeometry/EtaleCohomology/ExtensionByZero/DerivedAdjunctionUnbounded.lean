@@ -105,8 +105,12 @@ instance isIso_etaleModuleDerivedExtensionByZeroUnboundedAdj_unit [IsOpenImmersi
 
 /-- **Forgetting the module structure commutes with `Rj_!`.** -/
 def etaleModuleDerivedExtensionByZeroUnboundedForgetIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} U
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     etaleModuleDerivedExtensionByZeroUnbounded.{u, r} Λ j ⋙ etaleModuleForgetDerived.{u, r} Λ X ≅
       etaleModuleForgetDerived.{u, r} Λ U ⋙ (extensionByZero.{u, r} j).mapDerivedCategory :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} U
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
   Functor.isoWhiskerRight (etaleModuleDerivedExtensionByZeroUnboundedIso.{u, r} Λ j) _ ≪≫
     etaleModuleExtensionByZeroMapDerivedCategoryForgetIso.{u, r} Λ j
 
@@ -186,9 +190,11 @@ theorem isIso_etaleModuleDerivedBaseChange_of_cohomologyCommutesWithBaseChange
     {X X' Y Y' : Scheme.{u}} {f : X ⟶ Y} (hf : CohomologyCommutesWithBaseChange.{u, r} f)
     {g : Y' ⟶ Y} {g' : X' ⟶ X} {f' : X' ⟶ Y'} (sq : IsPullback g' f' f g)
     (E : DerivedCategory (EtaleModules.{u, r} Λ X)) (n : ℤ) [E.IsGE n]
-    (hT : Stacks.Torsion.torsionCohomologyProperty.{max (u + 1) r} X.smallEtaleTopology
+    (hT : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      Stacks.Torsion.torsionCohomologyProperty.{max (u + 1) r} X.smallEtaleTopology
       ((etaleModuleForgetDerived.{u, r} Λ X).obj E)) :
     IsIso ((etaleModuleDerivedBaseChangeGeneral.{u, r} Λ f g g' f' sq.w).app E) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
   isIso_etaleModuleDerivedBaseChange_app_of_isIso.{u, r} Λ f g g' f' sq.w E
     (isIso_etaleAbelianDerivedBaseChange_of_cohomologyCommutesWithBaseChange.{u, r} hf sq _ n
       (Functor.isGE_obj_mapDerivedCategory _ E n inferInstance) hT)

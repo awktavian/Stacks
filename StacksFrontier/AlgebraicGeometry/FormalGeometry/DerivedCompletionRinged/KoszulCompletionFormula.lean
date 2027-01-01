@@ -75,6 +75,10 @@ derived dual of `K^n` is its termwise dual `K_n`, compatibly with the transition
 * [Stacks Project, Tag 0A0A](https://stacks.math.columbia.edu/tag/0A0A)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

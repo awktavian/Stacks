@@ -146,7 +146,7 @@ public theorem mem_range_idealSheaf_app_iff (y : Γ(C, W)) :
   constructor
   · rintro ⟨x, rfl⟩
     rw [kernelι_val_app_apply a W x]
-    exact (((Stacks.Conormal.idealSheafSectionsIso a W).hom).hom x).2
+    exact (((Stacks.Conormal.idealSheafSectionsIso a W).hom).hom x).property
   · intro hy
     refine ⟨((Stacks.Conormal.idealSheafSectionsIso a W).inv).hom ⟨y, hy⟩, ?_⟩
     rw [kernelι_val_app_apply a W]

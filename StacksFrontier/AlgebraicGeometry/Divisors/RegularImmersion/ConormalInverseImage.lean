@@ -97,7 +97,7 @@ theorem ker_smul_grSection_eq_zero (n : ℕ) (W : X.Opens) (a : Γ(X, W))
   refine TopCat.Presheaf.IsSheaf.section_ext (grPiece f.ker n).isSheaf (U := op W)
     fun x hx => ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
   refine ⟨V, hVW, hxV, ?_⟩
   have happ : (f.app V).hom (X.presheaf.map (homOfLE hVW).op a) = 0 := by
     have h := congrArg (fun φ : Γ(X, W) ⟶ Γ(Z, f ⁻¹ᵁ V) => CommRingCat.Hom.hom φ a)

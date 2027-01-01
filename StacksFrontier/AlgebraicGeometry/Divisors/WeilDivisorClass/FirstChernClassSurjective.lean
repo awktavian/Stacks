@@ -54,29 +54,30 @@ variable {X : Scheme.{u}}
 /-- Only finitely many prime divisors with a nonzero coefficient in a Weil divisor `D` meet a
 given affine open. -/
 theorem finite_primeDivisors_meeting_affine (D : WeilDivisor X) (U : X.affineOpens) :
-    {Z : PrimeDivisor X | D.val Z ≠ 0 ∧ (Z.support ∩ (U.1 : Set X)).Nonempty}.Finite := by
+    {Z : PrimeDivisor X | D.val Z ≠ 0 ∧ (Z.support ∩ (U.val : Set X)).Nonempty}.Finite := by
   classical
   have hloc : LocallyFinite (fun Z : PrimeDivisor X => if D.val Z = 0 then ∅ else Z.support) :=
     (mem_weilDivisor_iff D.val).mp D.property
-  refine (hloc.finite_nonempty_inter_compact U.2.isCompact).subset fun Z hZ => ?_
+  refine (hloc.finite_nonempty_inter_compact U.property.isCompact).subset fun Z hZ => ?_
   simp only [Set.mem_ofPred_eq] at hZ ⊢
   rw [ite_eq_right hZ.1]
   exact hZ.2
 
 /-- An ideal sheaf whose support misses an affine open is the unit ideal there. -/
 theorem ideal_eq_top_of_supportSet_inter_not_nonempty (I : X.IdealSheafData) (U : X.affineOpens)
-    (h : ¬ (I.supportSet ∩ (U.1 : Set X)).Nonempty) : I.ideal U = ⊤ := by
+    (h : ¬ (I.supportSet ∩ (U.val : Set X)).Nonempty) : I.ideal U = ⊤ := by
   refine PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp (Set.eq_empty_iff_forall_notMem.mpr ?_)
   intro y hy
-  have hy' : U.2.fromSpec.base y ∈ X.zeroLocus (U := U.1) (I.ideal U) ∩ (U.1 : Set X) := by
-    rw [← U.2.fromSpec_image_zeroLocus]
+  have hy' : U.property.fromSpec.base y ∈ X.zeroLocus (U :=
+      U.val) (I.ideal U) ∩ (U.val : Set X) := by
+    rw [← U.property.fromSpec_image_zeroLocus]
     exact ⟨y, hy, rfl⟩
   exact h ⟨_, I.zeroLocus_inter_subset_supportSet U hy', hy'.2⟩
 
 /-- A power of the ideal of an ideal sheaf whose support misses an affine open is the unit ideal
 there. -/
 theorem ideal_pow_eq_one_of_supportSet_inter_not_nonempty (I : X.IdealSheafData)
-    (U : X.affineOpens) (h : ¬ (I.supportSet ∩ (U.1 : Set X)).Nonempty) (n : ℕ) :
+    (U : X.affineOpens) (h : ¬ (I.supportSet ∩ (U.val : Set X)).Nonempty) (n : ℕ) :
     I.ideal U ^ n = 1 := by
   rw [ideal_eq_top_of_supportSet_inter_not_nonempty I U h, Ideal.top_pow, Ideal.one_eq_top]
 
@@ -104,7 +105,7 @@ def positiveWeilIdeal (D : WeilDivisor X) : X.IdealSheafData where
     refine (Finset.prod_subset hsub ?_).symm
     intro Z hZU hZV
     have hne : D.val Z ≠ 0 := ((Set.Finite.mem_toFinset _).mp hZU).1
-    have hd : ¬ ((Z.idealSheaf.supportSet) ∩ ((X.affineBasicOpen f).1 : Set X)).Nonempty := by
+    have hd : ¬ ((Z.idealSheaf.supportSet) ∩ ((X.affineBasicOpen f).val : Set X)).Nonempty := by
       intro hd
       exact hZV ((Set.Finite.mem_toFinset _).mpr ⟨hne, hd⟩)
     exact ideal_pow_eq_one_of_supportSet_inter_not_nonempty Z.idealSheaf (X.affineBasicOpen f)
@@ -235,16 +236,16 @@ theorem positiveWeilIdeal_stalk_genericPoint (D : WeilDivisor X) (Z : PrimeDivis
       (fun hmem => hV (PrimeDivisor.eq_of_genericPoint_mem_support hmem).symm)]
     simp
   rw [IdealSheafData.stalk_eq_map_germ _ Z.genericPoint ⟨W, hW⟩ hxW, positiveWeilIdeal_ideal,
-    show Ideal.map (X.presheaf.germ (⟨W, hW⟩ : X.affineOpens).1 Z.genericPoint hxW).hom
+    show Ideal.map (X.presheaf.germ (⟨W, hW⟩ : X.affineOpens).val Z.genericPoint hxW).hom
         (∏ V ∈ (finite_primeDivisors_meeting_affine D ⟨W, hW⟩).toFinset,
           V.idealSheaf.ideal ⟨W, hW⟩ ^ (D.val V).toNat) =
         ∏ V ∈ (finite_primeDivisors_meeting_affine D ⟨W, hW⟩).toFinset,
           (V.idealSheaf.ideal ⟨W, hW⟩ ^ (D.val V).toNat).map
-            (X.presheaf.germ (⟨W, hW⟩ : X.affineOpens).1 Z.genericPoint hxW).hom from
+            (X.presheaf.germ (⟨W, hW⟩ : X.affineOpens).val Z.genericPoint hxW).hom from
       map_prod (Ideal.mapHom _) _ _]
   have hterm : ∀ V : PrimeDivisor X,
       (V.idealSheaf.ideal ⟨W, hW⟩ ^ (D.val V).toNat).map
-          (X.presheaf.germ (⟨W, hW⟩ : X.affineOpens).1 Z.genericPoint hxW).hom =
+          (X.presheaf.germ (⟨W, hW⟩ : X.affineOpens).val Z.genericPoint hxW).hom =
         IdealSheafData.stalk V.idealSheaf Z.genericPoint ^ (D.val V).toNat := by
     intro V
     rw [Ideal.map_pow, IdealSheafData.stalk_eq_map_germ V.idealSheaf Z.genericPoint ⟨W, hW⟩ hxW]
@@ -287,8 +288,8 @@ omit [IsLocallyNoetherian X] in
 theorem positiveWeilDivisor_sub_neg (D : WeilDivisor X) :
     positiveWeilDivisor D - positiveWeilDivisor (-D) = D := by
   refine Subtype.ext (funext fun Z => ?_)
-  show ((D.val Z).toNat : ℤ) - (((-D).val Z).toNat : ℤ) = D.val Z
-  show ((D.val Z).toNat : ℤ) - ((-D.val Z).toNat : ℤ) = D.val Z
+  change ((D.val Z).toNat : ℤ) - (((-D).val Z).toNat : ℤ) = D.val Z
+  change ((D.val Z).toNat : ℤ) - ((-D.val Z).toNat : ℤ) = D.val Z
   omega
 
 /-! ### The Weil divisor class of the positive part -/
@@ -302,23 +303,17 @@ theorem Ring.ord_eq_of_span_eq_maximalIdeal_pow {R : Type*} [CommRing R] [IsDoma
     (h : Ideal.span {a} = IsLocalRing.maximalIdeal R ^ n) : Ring.ord R a = n := by
   rw [Ring.ord, h, IsDiscreteValuationRing.length_quotient_pow_maximalIdeal]
 
-/-- At a codimension-one point whose local ring is a discrete valuation ring, the order of
-vanishing of a generator of the `n`-th power of the maximal ideal is `n`. -/
-theorem ord_algebraMap_eq_of_span_eq_maximalIdeal_pow (x : X) (hx : coheight x = 1)
+/-- At a point whose local ring is a discrete valuation ring, the order of vanishing of a
+generator of the `n`-th power of the maximal ideal is `n`. -/
+theorem ord_algebraMap_eq_of_span_eq_maximalIdeal_pow (x : X)
     [IsDiscreteValuationRing (X.presheaf.stalk x)] (b : X.presheaf.stalk x) (n : ℕ)
     (hb : Ideal.span {b} = IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ n) :
     X.ord (algebraMap (X.presheaf.stalk x) X.functionField b) x = n := by
-  have hne : IsLocalRing.maximalIdeal (X.presheaf.stalk x) ^ n ≠ ⊥ := by
-    by_cases hn : n = 0
-    · simp [hn]
-    · exact (Ideal.pow_eq_bot hn).not.mpr (IsDiscreteValuationRing.not_a_field _)
-  have hb0 : b ≠ 0 := fun h => hne (by rw [← hb, h, Ideal.span_singleton_zero])
-  refine (X.ord_eq_iff hx ((map_ne_zero_iff _
-    (IsFractionRing.injective (X.presheaf.stalk x) X.functionField)).mpr hb0)).mpr ?_
-  show Ring.ordFrac (X.presheaf.stalk x) _ = _
-  rw [Ring.ordFrac_eq_ord _ hb0]
-  exact Ring.ordMonoidWithZeroHom_eq_coe _ (mem_nonZeroDivisors_iff_ne_zero.mpr hb0)
-    (Ring.ord_eq_of_span_eq_maximalIdeal_pow b n hb)
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible (X.presheaf.stalk x)
+  rw [(IsDiscreteValuationRing.irreducible_iff_uniformizer ϖ).mp hϖ, Ideal.span_singleton_pow,
+    Ideal.span_singleton_eq_span_singleton] at hb
+  obtain ⟨u, hu⟩ := hb.symm
+  exact Scheme.ord_algebraMap_eq_of_eq_unit_mul_pow b u hϖ n (by rw [← hu, mul_comm])
 
 /-- When the local rings of `X` are unique factorization domains, the Weil divisor class of the
 invertible sheaf `Stacks.Divisors.modulesInvertibleSheaf (positiveWeilIdeal D)` is the class of
@@ -341,8 +336,7 @@ theorem weilDivisorClassOfInvertibleSheaf_positiveWeilIdeal
     Stacks.AlgebraicGeometry.UnitsNormalProper.isDiscreteValuationRing_stalk
       (PrimeDivisor.coheight_genericPoint Z)
   rw [positiveWeilDivisor_apply]
-  exact (ord_algebraMap_eq_of_span_eq_maximalIdeal_pow Z.genericPoint
-    (PrimeDivisor.coheight_genericPoint Z) c (D.val Z).toNat
+  exact (ord_algebraMap_eq_of_span_eq_maximalIdeal_pow Z.genericPoint c (D.val Z).toNat
     (hc.symm.trans (positiveWeilIdeal_stalk_genericPoint D Z))).symm
 
 attribute [local instance] schemePicardGroupAddCommGroup

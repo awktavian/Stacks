@@ -83,7 +83,7 @@ theorem sectionsPi_hom_apply (G : ι → Y.Modules) (U : Y.Opens)
   have h2 : (productSectionsIso G U).hom ≫
       Pi.π (fun i ↦ (sectionsFunctor Y U).obj (G i)) i =
       (sectionsFunctor Y U).map (Pi.π G i) := by
-    rw [productSectionsIso, PreservesProduct.iso_hom, piComparison, Pi.lift_π]
+    rw [productSectionsIso, PreservesProduct.iso_hom, piComparison, Pi.lift_comp_π]
   exact h1.trans (by rw [← ConcreteCategory.comp_apply, h2])
 
 /-- Evaluation on an open set, as a functor to modules over the ring of sections, agrees on
@@ -123,26 +123,26 @@ variable {X : Scheme.{u}}
 preimage of such an open set in the local scheme is empty. -/
 theorem subsingleton_genericPointStalkModule_sections {η : genericPoints X} {U : X.Opens}
     (hη : (η : X) ∉ U) : Subsingleton Γ(genericPointStalkModule X η, U) := by
-  have h : (X.fromSpecStalk η.1) ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.2 hη
-  show Subsingleton
-    Γ(SheafOfModules.unit (Spec (X.presheaf.stalk η.1)).ringCatSheaf,
-      (X.fromSpecStalk η.1) ⁻¹ᵁ U)
+  have h : (X.fromSpecStalk η.val) ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.property hη
+  change Subsingleton
+    Γ(SheafOfModules.unit (Spec (X.presheaf.stalk η.val)).ringCatSheaf,
+      (X.fromSpecStalk η.val) ⁻¹ᵁ U)
   rw [h]
-  show Subsingleton ((Spec (X.presheaf.stalk η.1)).presheaf.obj (op ⊥))
+  change Subsingleton ((Spec (X.presheaf.stalk η.val)).presheaf.obj (op ⊥))
   infer_instance
 
 /-- Restricting a family of modules to the sub-index-type on which it may have sections loses
 nothing: the comparison of the two products of sections is bijective. -/
 theorem bijective_piRestrictIndex {A : ι → Type*} [∀ i, Zero (A i)] (p : ι → Prop)
     (h : ∀ i, ¬ p i → Subsingleton (A i)) :
-    Function.Bijective (fun (v : ∀ i, A i) (i : {i : ι // p i}) ↦ v i.1) := by
+    Function.Bijective (fun (v : ∀ i, A i) (i : {i : ι // p i}) ↦ v i.val) := by
   classical
   refine ⟨fun a b hab ↦ funext fun i ↦ ?_, fun w ↦ ?_⟩
   · by_cases hi : p i
     · exact congrFun hab ⟨i, hi⟩
     · exact (h i hi).elim _ _
   · refine ⟨fun i ↦ if hi : p i then w ⟨i, hi⟩ else 0, funext fun i ↦ ?_⟩
-    simp only [i.2, dite_true]
+    simp only [i.property, dite_true]
 
 /-! ### The restriction of a product to an open set -/
 
@@ -150,8 +150,8 @@ theorem bijective_piRestrictIndex {A : ι → Type*} [∀ i, Zero (A i)] (p : ι
 restrictions of the factors whose index satisfies `p`. -/
 noncomputable def restrictPiLift (V : X.Opens) (F : ι → X.Modules) (p : ι → Prop) :
     (Scheme.Modules.restrictFunctor V.ι).obj (∏ᶜ F) ⟶
-      ∏ᶜ fun i : {i : ι // p i} ↦ (Scheme.Modules.restrictFunctor V.ι).obj (F i.1) :=
-  Pi.lift fun i ↦ (Scheme.Modules.restrictFunctor V.ι).map (Pi.π F i.1)
+      ∏ᶜ fun i : {i : ι // p i} ↦ (Scheme.Modules.restrictFunctor V.ι).obj (F i.val) :=
+  Pi.lift fun i ↦ (Scheme.Modules.restrictFunctor V.ι).map (Pi.π F i.val)
 
 /-- The restriction of a morphism of modules along an open immersion `f`, evaluated on an open
 set `W`, is the original morphism evaluated on the image `f ''ᵁ W`. -/
@@ -175,17 +175,17 @@ theorem isIso_restrictPiLift (V : X.Opens) (F : ι → X.Modules) (p : ι → Pr
   rw [ConcreteCategory.isIso_iff_bijective]
   have hL := bijective_piApp F (V.ι ''ᵁ W)
   have hR := bijective_piApp
-    (fun i : {i : ι // p i} ↦ (Scheme.Modules.restrictFunctor V.ι).obj (F i.1)) W
+    (fun i : {i : ι // p i} ↦ (Scheme.Modules.restrictFunctor V.ι).obj (F i.val)) W
   have hI : Function.Bijective
-      (fun (v : ∀ i, Γ(F i, V.ι ''ᵁ W)) (i : {i : ι // p i}) ↦ v i.1) :=
+      (fun (v : ∀ i, Γ(F i, V.ι ''ᵁ W)) (i : {i : ι // p i}) ↦ v i.val) :=
     bijective_piRestrictIndex p fun i hi ↦ hsub i hi W
   refine (Function.Bijective.of_comp_iff' hR _).1 ?_
   have key : ∀ (x : Γ((Scheme.Modules.restrictFunctor V.ι).obj (∏ᶜ F), W)) (i : {i : ι // p i}),
       (Pi.π (fun j : {j : ι // p j} ↦
-        (Scheme.Modules.restrictFunctor V.ι).obj (F j.1)) i).app W
-          ((restrictPiLift V F p).app W x) = (Pi.π F i.1).app (V.ι ''ᵁ W) x := by
+        (Scheme.Modules.restrictFunctor V.ι).obj (F j.val)) i).app W
+          ((restrictPiLift V F p).app W x) = (Pi.π F i.val).app (V.ι ''ᵁ W) x := by
     intro x i
-    rw [comp_app_apply, restrictPiLift, Pi.lift_π, restrictFunctor_map_app]
+    rw [comp_app_apply, restrictPiLift, Pi.lift_comp_π, restrictFunctor_map_app]
     rfl
   refine Eq.mp (congrArg Function.Bijective (funext fun x ↦ funext fun i ↦ (key x i).symm))
     (hI.comp hL)
@@ -211,11 +211,11 @@ theorem isQuasicoherent_piGenericPointStalkModule (X : Scheme.{u})
       fun η ↦ (η : X) ∈ (V : X.Opens)) :=
     isIso_restrictPiLift _ _ _ hsub
   have hfinite : Finite {η : genericPoints X // (η : X) ∈ (V : X.Opens)} :=
-    finite_genericPoints_subtype X (hfin (V : X.Opens) V.2.isCompact)
+    finite_genericPoints_subtype X (hfin (V : X.Opens) V.property.isCompact)
   exact (SheafOfModules.isQuasicoherent (V : X.Opens).toScheme.ringCatSheaf).prop_of_iso
     (@asIso _ _ _ _ _ hiso).symm
     (@isQuasicoherent_pi _ _ hfinite _ fun i ↦
       Scheme.Modules.isQuasicoherent_restrictFunctor (V : X.Opens).ι
-        (genericPointStalkModule X i.1))
+        (genericPointStalkModule X i.val))
 
 end Stacks.AlgebraicGeometry.MeromorphicQuasicoherent

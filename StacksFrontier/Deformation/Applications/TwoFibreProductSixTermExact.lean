@@ -100,7 +100,7 @@ public theorem tangentConditionS2
     {𝓕 : BasedCategory.{v₁, u₁} (ArtinianLocalAlgCat.{u, max v w, w} Λ k)}
     (h𝓕 : IsDeformationCategory.{u, v, w} 𝓕.p) :
     SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered)) :=
+      (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered)) :=
   Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 h𝓕
 
 /-- The tangent module `T𝓕(M)` of a deformation category at a coordinate module `M`: the value
@@ -248,7 +248,7 @@ public theorem isDeformationCategory_productBased
 public theorem isHomLift_fibre_iso
     {U : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     (W : (TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g).Fiber U) :
-    pF.IsHomLift (𝟙 U) W.1.iso.hom := by
+    pF.IsHomLift (𝟙 U) W.val.iso.hom := by
   obtain ⟨W, hW⟩ := W
   subst hW
   exact W.vertical
@@ -351,12 +351,12 @@ public theorem exact_tangentProjPair_tangentLegDiff
     refine ⟨tangentClassAt.{u, v, w} (productBased.{u, v, w} pF f g)
       (isDeformationCategory_productBased.{u, v, w} pF f g hH hG hF) M
       ⟨{ base := (squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M
-         x := y.1
-         y := z.1
-         hx := y.2
-         hy := z.2
+         x := y.val
+         y := z.val
+         hx := y.property
+         hy := z.property
          iso := Fiber.fiberInclusion.mapIso e
-         vertical := e.hom.2 }, rfl⟩, ?_⟩
+         vertical := e.hom.property }, rfl⟩, ?_⟩
     refine Prod.ext ?_ ?_
     · rw [tangentProjPair_apply_fst.{u, v, w}]
       exact (tangentMapAt_tangentClassAt.{u, v, w}
@@ -383,16 +383,16 @@ public theorem exact_tangentProjPair_tangentLegDiff
       tangentMapAt_tangentClassAt.{u, v, w} hG hF (secondLegBased.{u, v, w} pF g) M _,
       sub_eq_zero, tangentClassAt_eq_iff.{u, v, w} (BasedCategory.ofFunctor pF) hF M _ _]
     have hv := isHomLift_fibre_iso.{u, v, w} pF f g W
-    refine ⟨{ hom := ⟨W.1.iso.hom, hv⟩
-              inv := ⟨W.1.iso.inv, ?_⟩
+    refine ⟨{ hom := ⟨W.val.iso.hom, hv⟩
+              inv := ⟨W.val.iso.inv, ?_⟩
               hom_inv_id := ?_
               inv_hom_id := ?_ }⟩
     · let := hv
-      exact inferInstanceAs (pF.IsHomLift (𝟙 _) W.1.iso.inv)
+      exact inferInstanceAs (pF.IsHomLift (𝟙 _) W.val.iso.inv)
     · apply Fiber.hom_ext
-      exact W.1.iso.hom_inv_id
+      exact W.val.iso.hom_inv_id
     · apply Fiber.hom_ext
-      exact W.1.iso.inv_hom_id
+      exact W.val.iso.inv_hom_id
 
 end TangentRow
 
@@ -445,7 +445,7 @@ universe u₁ v₁ u₂ v₂
 
 /-- A vertical isomorphism of the total category is an isomorphism of the fibre. -/
 public def fiberIsoOfVertical {X : Type u₁} [Category.{v₁} X] {C : Type u₂} [Category.{v₂} C]
-    {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.1 ≅ b.1)
+    {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.val ≅ b.val)
     (h : p.IsHomLift (𝟙 A) φ.hom) : a ≅ b where
   hom := ⟨φ.hom, h⟩
   inv := ⟨φ.inv, by have := h; infer_instance⟩
@@ -454,25 +454,25 @@ public def fiberIsoOfVertical {X : Type u₁} [Category.{v₁} X] {C : Type u₂
 
 @[simp]
 public theorem fiberIsoOfVertical_hom {X : Type u₁} [Category.{v₁} X] {C : Type u₂}
-    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.1 ≅ b.1)
+    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.val ≅ b.val)
     (h : p.IsHomLift (𝟙 A) φ.hom) :
     Functor.Fiber.fiberInclusion.map (fiberIsoOfVertical a b φ h).hom = φ.hom := rfl
 
 @[simp]
 public theorem fiberIsoOfVertical_inv {X : Type u₁} [Category.{v₁} X] {C : Type u₂}
-    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.1 ≅ b.1)
+    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.val ≅ b.val)
     (h : p.IsHomLift (𝟙 A) φ.hom) :
     Functor.Fiber.fiberInclusion.map (fiberIsoOfVertical a b φ h).inv = φ.inv := rfl
 
 @[simp]
 public theorem fiberIsoOfVertical_mapIso_hom {X : Type u₁} [Category.{v₁} X] {C : Type u₂}
-    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.1 ≅ b.1)
+    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.val ≅ b.val)
     (h : p.IsHomLift (𝟙 A) φ.hom) :
     (Functor.Fiber.fiberInclusion.mapIso (fiberIsoOfVertical a b φ h)).hom = φ.hom := rfl
 
 @[simp]
 public theorem fiberIsoOfVertical_mapIso_inv {X : Type u₁} [Category.{v₁} X] {C : Type u₂}
-    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.1 ≅ b.1)
+    [Category.{v₂} C] {p : X ⥤ C} {A : C} (a b : p.Fiber A) (φ : a.val ≅ b.val)
     (h : p.IsHomLift (𝟙 A) φ.hom) :
     (Functor.Fiber.fiberInclusion.mapIso (fiberIsoOfVertical a b φ h)).inv = φ.inv := rfl
 
@@ -491,30 +491,30 @@ public theorem infinitesimalAutomorphismsAlongSplitPair_eq_top_of_isThin
     {p : F ⥤ C} {A₀ Aε : C} {x₀ : p.Fiber A₀} {xε : p.Fiber Aε}
     (hp : IsCofiberedInGroupoids p)
     (g : A₀ ⟶ Aε) (e : Aε ⟶ A₀) (hge : g ≫ e = 𝟙 A₀)
-    (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
     (hthin : Quiver.IsThin (p.Fiber A₀)) :
     infinitesimalAutomorphismsAlongSplitPair hp g e hge i hi = ⊤ := by
   refine (Subgroup.eq_top_iff' _).2 fun a => ?_
   rw [mem_infinitesimalAutomorphismsAlongSplitPair_iff]
-  have hrl : p.IsHomLift e (canonicalRetraction hp g e hge i hi).1 :=
-    (canonicalRetraction hp g e hge i hi).2.1
-  have hrf : i ≫ (canonicalRetraction hp g e hge i hi).1 = 𝟙 x₀.1 :=
-    (canonicalRetraction hp g e hge i hi).2.2
-  have hal : p.IsHomLift (𝟙 Aε) a.hom.val := a.hom.2
+  have hrl : p.IsHomLift e (canonicalRetraction hp g e hge i hi).val :=
+    (canonicalRetraction hp g e hge i hi).property.1
+  have hrf : i ≫ (canonicalRetraction hp g e hge i hi).val = 𝟙 x₀.val :=
+    (canonicalRetraction hp g e hge i hi).property.2
+  have hal : p.IsHomLift (𝟙 Aε) a.asIso.hom.val := a.asIso.hom.property
   have hcoc := isStronglyCocartesian_of_isCofiberedInGroupoids hp g i hi
   have hi' := hi
-  have hcompl : p.IsHomLift e (a.hom.val ≫ (canonicalRetraction hp g e hge i hi).1) :=
+  have hcompl : p.IsHomLift e (a.asIso.hom.val ≫ (canonicalRetraction hp g e hge i hi).val) :=
     inferInstance
   have hendo : p.IsHomLift (𝟙 A₀)
-      (i ≫ a.hom.val ≫ (canonicalRetraction hp g e hge i hi).1) := by
+      (i ≫ a.asIso.hom.val ≫ (canonicalRetraction hp g e hge i hi).val) := by
     have h : p.IsHomLift (g ≫ e)
-      (i ≫ a.hom.val ≫ (canonicalRetraction hp g e hge i hi).1) := inferInstance
+      (i ≫ a.asIso.hom.val ≫ (canonicalRetraction hp g e hge i hi).val) := inferInstance
     rwa [hge] at h
   have hsub := hthin x₀ x₀
-  have hendoeq : i ≫ a.hom.val ≫ (canonicalRetraction hp g e hge i hi).1 = 𝟙 x₀.1 :=
+  have hendoeq : i ≫ a.asIso.hom.val ≫ (canonicalRetraction hp g e hge i hi).val = 𝟙 x₀.val :=
     congrArg Subtype.val
       (Subsingleton.elim
-        (⟨i ≫ a.hom.val ≫ (canonicalRetraction hp g e hge i hi).1, hendo⟩ : x₀ ⟶ x₀) (𝟙 x₀))
+        (⟨i ≫ a.asIso.hom.val ≫ (canonicalRetraction hp g e hge i hi).val, hendo⟩ : x₀ ⟶ x₀) (𝟙 x₀))
   exact Functor.IsStronglyCocartesian.ext p g i e (hendoeq.trans hrf.symm)
 
 /-- The special fibre of a predeformation category is thin: there is a unique morphism between
@@ -589,7 +589,7 @@ private theorem exists_vertical_iso_pushforward_of_tangentClassAt_eq_zero
     (PH : ChosenPushforwardsAt (f ⋙ pF) y₀) (M : FGModuleCat.{max v w} k)
     (a : (f ⋙ pF).Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
     (h : tangentClassAt.{u, v, w} (BasedCategory.ofFunctor (f ⋙ pF)) hH M a = 0) :
-    ∃ c : a.1 ≅ (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).1,
+    ∃ c : a.val ≅ (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).val,
       (f ⋙ pF).IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M)) c.hom ∧
         pF.IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
           (f.map c.hom) ∧
@@ -599,11 +599,11 @@ private theorem exists_vertical_iso_pushforward_of_tangentClassAt_eq_zero
     (h.trans (tangentClassAt_pushforward_eq_zero.{u, v, w}
       (BasedCategory.ofFunctor (f ⋙ pF)) hH y₀ PH M).symm)
   have h1 : (f ⋙ pF).IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-    i.hom.val := i.hom.2
+    i.hom.val := i.hom.property
   have h2 : (f ⋙ pF).IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-    i.inv.val := i.inv.2
+    i.inv.val := i.inv.property
   exact ⟨⟨i.hom.val, i.inv.val, congrArg Subtype.val i.hom_inv_id,
-      congrArg Subtype.val i.inv_hom_id⟩, i.hom.2,
+      congrArg Subtype.val i.inv_hom_id⟩, i.hom.property,
     Functor.isHomLift_map_of_comp_eq (rfl : f ⋙ pF = f ⋙ pF) _ i.hom.val,
     Functor.isHomLift_map_of_comp_eq (rfl : f ⋙ pF = f ⋙ pF) _ i.inv.val⟩
 
@@ -651,9 +651,9 @@ public theorem exists_aut_boundaryObject_tangentClassAt_eq
         (productSnd.{u, v, w} pF f g) M W] at hc
     exact hc
   obtain ⟨iI, hiI0, hiI1, hiI2⟩ := exists_vertical_iso_pushforward_of_tangentClassAt_eq_zero
-    pF f hH PH M ⟨W.1.x, _⟩ h1
+    pF f hH PH M ⟨W.val.x, _⟩ h1
   obtain ⟨jI, hjI0, hjI1, hjI2⟩ := exists_vertical_iso_pushforward_of_tangentClassAt_eq_zero
-    pF g hG PG M ⟨W.1.y, _⟩ h2
+    pF g hG PG M ⟨W.val.y, _⟩ h2
   -- The comparison isomorphisms of the source are vertical, and so is that of `W`.
   have hb1 := (isHomLift_boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).1
   have hb2 := (isHomLift_boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).2
@@ -663,20 +663,20 @@ public theorem exists_aut_boundaryObject_tangentClassAt_eq
     hF.predeformation.cofibered M).2
   have hWv := isHomLift_fibre_iso.{u, v, w} pF f g W
   have hWv' : pF.IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-      W.1.iso.inv := by have := hWv; infer_instance
+      W.val.iso.inv := by have := hWv; infer_instance
   have hWv' : pF.IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-      W.1.iso.inv := by have := hWv; infer_instance
+      W.val.iso.inv := by have := hWv; infer_instance
   have hv : pF.IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
       ((boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).hom ≫
-        f.map iI.inv ≫ W.1.iso.hom ≫ g.map jI.hom ≫
+        f.map iI.inv ≫ W.val.iso.hom ≫ g.map jI.hom ≫
           (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF
             hF.predeformation.cofibered M).inv) := inferInstance
-  refine ⟨fiberIsoOfVertical _ _
+  refine ⟨Aut.of <| fiberIsoOfVertical _ _
     ⟨(boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).hom ≫
-        f.map iI.inv ≫ W.1.iso.hom ≫ g.map jI.hom ≫
+        f.map iI.inv ≫ W.val.iso.hom ≫ g.map jI.hom ≫
           (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hF.predeformation.cofibered M).inv,
       (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hF.predeformation.cofibered M).hom ≫
-        g.map jI.inv ≫ W.1.iso.inv ≫ f.map iI.hom ≫
+        g.map jI.inv ≫ W.val.iso.inv ≫ f.map iI.hom ≫
           (boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).inv,
       by simp, by simp⟩
     hv, ?_⟩
@@ -684,15 +684,16 @@ public theorem exists_aut_boundaryObject_tangentClassAt_eq
     (isDeformationCategory_productBased.{u, v, w} pF f g hH hG hF) M _ _).mpr
     ⟨(fiberIsoOfVertical W _
       (TwoFibreProductOver.isoMkVertical iI jI hiI0 hjI0 ?_) ?_).symm⟩
-  · change f.map iI.hom ≫
+  · dsimp only [boundaryObject]
+    change f.map iI.hom ≫
         (boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).inv ≫
           (((boundaryCompareFst.{u, v, w} f PH PF hF.predeformation.cofibered M).hom ≫
-              f.map iI.inv ≫ W.1.iso.hom ≫ g.map jI.hom ≫
+              f.map iI.inv ≫ W.val.iso.hom ≫ g.map jI.hom ≫
                 (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF
                   hF.predeformation.cofibered M).inv) ≫
             (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF
               hF.predeformation.cofibered M).hom) =
-      W.1.iso.hom ≫ g.map jI.hom
+      W.val.iso.hom ≫ g.map jI.hom
     simp
   · exact TwoFibreProductOver.structureFunctor_isHomLift _ (𝟙 _) hiI0
 
@@ -725,7 +726,7 @@ public theorem exact_boundaryFun_tangentProjPair
         boundaryFun.{u, v, w} f g hzy hcmp PH PG PF hF.predeformation.cofibered
           (isDeformationCategory_productBased.{u, v, w} pF f g hH hG hF).predeformation
           (tangentConditionS2.{u, v, w}
-            (isDeformationCategory_productBased.{u, v, w} pF f g hH hG hF)) M α.1)
+            (isDeformationCategory_productBased.{u, v, w} pF f g hH hG hF)) M α.val)
       (tangentProjPair.{u, v, w} pF f g hH hG hF M) := by
   intro t
   constructor
@@ -748,7 +749,7 @@ public theorem exact_boundaryFun_tangentProjPair
       (PF.inclusion_cocartesian _).toIsHomLift hthin]
     exact Subgroup.mem_top α
   · rintro ⟨α, rfl⟩
-    exact tangentProjPair_boundaryFun_eq_zero.{u, v, w} pF f g hH hG hF hzy hcmp PH PG PF M α.1
+    exact tangentProjPair_boundaryFun_eq_zero.{u, v, w} pF f g hH hG hF hzy hcmp PH PG PF M α.val
 
 end BoundaryKernel
 

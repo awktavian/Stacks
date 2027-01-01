@@ -26,11 +26,9 @@ The three steps of the Stacks proof are:
 
 * `g` is proper. The modification `c : X' ⟶ X` of the right-hand square is proper and so is `f`,
   hence `g ≫ b = c ≫ f` is proper (tag 01W3); the modification `b : Y' ⟶ Y` is proper, hence
-  separated, so properness descends to `g` by
-  `AlgebraicGeometry.isProper_of_isProper_of_isSeparated` (tag 01W6).
+  separated, so properness descends to `g` by `AlgebraicGeometry.IsProper.of_comp` (tag 01W6).
 * The image of `g` is open and closed. It is open because a flat morphism locally of finite
-  presentation is universally open
-  (`AlgebraicGeometry.universallyOpen_of_flat_of_locallyOfFinitePresentation`, tag 01UA), and
+  presentation is universally open (`AlgebraicGeometry.UniversallyOpen.of_flat`, tag 01UA), and
   closed because a proper morphism is universally closed, hence a closed map (tag 01W6).
 * `Y'` is replaced by that clopen image. The replacement is the closed subscheme cut out by
   `W.ι.ker`, the kernel of the inclusion of the open subscheme `W` carried by the image. Because
@@ -144,11 +142,11 @@ public theorem compl_support_comap_subset_range {X Y X' Y' : Scheme.{u}} (f : X 
   have hmem : b.base y ∈ (UZ : Set Y) := by
     simpa [UZ, Scheme.IdealSheafData.support_comap] using hy
   obtain ⟨q, hq⟩ := Scheme.Hom.surjective ((c ≫ f) ∣_ UZ) ⟨b.base y, hmem⟩
-  have hq' : (c ≫ f).base q.1 = b.base y := by
+  have hq' : (c ≫ f).base q.val = b.base y := by
     rw [← morphismRestrict_base_coe (c ≫ f) UZ q, hq]
-  have hkey : b.base (g.base q.1) = b.base y := by
+  have hkey : b.base (g.base q.val) = b.base y := by
     rw [← Scheme.Hom.comp_apply, hcomm, hq']
-  exact ⟨q.1, Stacks.StrictTransform.injOn_preimage_of_isIso_morphismRestrict b UZ
+  exact ⟨q.val, Stacks.StrictTransform.injOn_preimage_of_isIso_morphismRestrict b UZ
     (by simpa [hkey] using hmem) hmem hkey⟩
 
 /-- **Stacks Project, Tag 0EVF, the shrinking step.** Let `f : X ⟶ Y` be proper and surjective
@@ -177,9 +175,10 @@ public theorem exists_surjective_of_hasFlatAlmostBlowUpSquarePair {X Y : Scheme.
   have hqc : QuasiCompact g := hfp.quasiCompact
   have hqs : QuasiSeparated g := hfp.quasiSeparated
   -- `g` is proper, because `g ≫ b = c ≫ f` is proper and `b` is separated
-  have hgproper : IsProper g := isProper_of_isProper_of_isSeparated g b (c ≫ f) hcomm
+  have : IsProper (g ≫ b) := hcomm ▸ inferInstance
+  have hgproper : IsProper g := .of_comp g b
   -- the image of `g` is clopen, and carries an open subscheme `W` whose inclusion is also closed
-  have huo : UniversallyOpen g := universallyOpen_of_flat_of_locallyOfFinitePresentation g
+  have huo : UniversallyOpen g := UniversallyOpen.of_flat g
   have hWopen : IsOpen (Set.range g.base) := Set.image_univ ▸ g.isOpenMap _ isOpen_univ
   have hWclosed : IsClosed (Set.range g.base) := Set.image_univ ▸ g.isClosedMap _ isClosed_univ
   obtain ⟨W, hWcarrier⟩ : ∃ W : Y'.Opens, (W : Set Y') = Set.range g.base :=

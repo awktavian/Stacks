@@ -104,9 +104,8 @@ namespace AlgebraicGeometry
 instance search, which works at `reducible` transparency, sees through neither.  The same list
 is declared in `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean`. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
-  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
-  CategoryTheory.sheafCompose TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
+  AlgebraicGeometry.Scheme.Modules.instCategory
 
 /-! ### Cancelling a fully faithful functor out of an endomorphism -/
 
@@ -115,9 +114,10 @@ functor.**  For `Φ : C ⥤ D` fully faithful and `σ : Φ ⟶ Φ`, taking the p
 component gives an endomorphism of `𝟭 C`; its naturality is the naturality of `σ`, read through
 the faithfulness of `Φ`. -/
 def catCenterOfFullyFaithful {C : Type*} [Category* C] {D : Type*} [Category* D] {Φ : C ⥤ D}
-    (hΦ : Φ.FullyFaithful) (σ : Φ ⟶ Φ) : CatCenter C where
-  app A := hΦ.preimage (σ.app A)
-  naturality A B φ := hΦ.map_injective (by simp)
+    (hΦ : Φ.FullyFaithful) (σ : Φ ⟶ Φ) : CatCenter C :=
+  End.of
+    { app A := hΦ.preimage (σ.app A)
+      naturality A B φ := hΦ.map_injective (by simp) }
 
 /-- The image under `Φ` of the component at `A` of `catCenterOfFullyFaithful hΦ σ` is the
 component `σ.app A`. -/
@@ -135,7 +135,7 @@ theorem eq_id_of_catCenterOfFullyFaithful_eq_one {C : Type*} [Category* C] {D : 
     (h : catCenterOfFullyFaithful hΦ σ = 1) : σ = 𝟙 Φ := by
   ext B
   rw [← map_catCenterOfFullyFaithful_app hΦ σ B, h]
-  simp [CategoryTheory.End.one_def]
+  simp [CatCenter.app_one]
 
 /-- **An endomorphism conjugate to the identity is the identity.** -/
 theorem eq_id_of_conj_eq_id {C : Type*} [Category* C] {G H : C} (κ : G ≅ H) (τ : H ⟶ H)
@@ -154,7 +154,7 @@ inclusion of the quasi-coherent modules (fully faithful) followed by
 (`AlgebraicGeometry.twistedPullback_isEquivalence`). -/
 def fullyFaithfulPullbackTensorFunctor {U W : Scheme.{u}} (β : W ≅ U)
     (N : SheafOfModules.{u} W.ringCatSheaf)
-    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N) :
+    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N) :
     (pullbackTensorFunctor β.hom N).FullyFaithful :=
   haveI : (twistedPullback β.hom N).IsEquivalence := twistedPullback_isEquivalence β N hN
   (ObjectProperty.fullyFaithfulι (SheafOfModules.isQuasicoherent U.ringCatSheaf)).comp
@@ -182,7 +182,7 @@ The object at which the endomorphism is prescribed is the restriction to `U` of 
 `𝒪_X`-module isomorphic to `𝒪_X`, which is how the global statement below hands it over. -/
 theorem natTrans_eq_id_of_app_restrictUnit {X W : Scheme.{u}} (U : X.Opens)
     (hU : IsAffineOpen U) (β : W ≅ U.toScheme) (N : SheafOfModules.{u} W.ringCatSheaf)
-    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N)
+    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N)
     (A : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory)
     (hA : Nonempty (A.obj ≅ SheafOfModules.unit X.ringCatSheaf))
     (σ : pullbackTensorFunctor β.hom N ⟶ pullbackTensorFunctor β.hom N)
@@ -212,7 +212,7 @@ affine `U`. -/
 theorem natTrans_eq_id_of_app_unit_eq_id {X W : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsAffineOpen U) (β : W ≅ U.toScheme)
     (N : SheafOfModules.{u} W.ringCatSheaf)
-    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N)
+    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N)
     (A : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory)
     (hA : Nonempty (A.obj ≅ SheafOfModules.unit X.ringCatSheaf))
     (τ : pullbackTensorFunctor (β.hom ≫ U.ι) N ⟶ pullbackTensorFunctor (β.hom ≫ U.ι) N)
@@ -247,7 +247,7 @@ endomorphism of the source, is the identity. -/
 theorem natIso_eq_of_app_unit_eq {X W : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
     (U : X.Opens) (hU : IsAffineOpen U) (β : W ≅ U.toScheme)
     (N : SheafOfModules.{u} W.ringCatSheaf)
-    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N)
+    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N)
     (A : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory)
     (hA : Nonempty (A.obj ≅ SheafOfModules.unit X.ringCatSheaf))
     {G : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ⥤
@@ -272,7 +272,7 @@ equality. -/
 theorem natIso_eq_of_app_unit_eq_of_iso {X W : Scheme.{u}} [CompactSpace X]
     [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsAffineOpen U) (β : W ≅ U.toScheme)
     (N : SheafOfModules.{u} W.ringCatSheaf)
-    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N)
+    (hN : Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N)
     (A : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory)
     (hA : Nonempty (A.obj ≅ SheafOfModules.unit X.ringCatSheaf))
     {G P : (SheafOfModules.isQuasicoherent X.ringCatSheaf).FullSubcategory ⥤

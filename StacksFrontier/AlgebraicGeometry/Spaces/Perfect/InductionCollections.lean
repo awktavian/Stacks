@@ -66,6 +66,42 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_inductionCollections
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_inductionCollections
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Products indexed by `Type` of presheaves on the big fppf site (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasProducts_presheaf_inductionCollections
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasProducts.{0} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Finite products of presheaves on the big fppf site (instance search times out without
+this shortcut). -/
+private instance hasFiniteProducts_presheaf_inductionCollections
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasFiniteProducts ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Binary products of presheaves on the big fppf site (instance search times out without
+this shortcut). -/
+private instance hasBinaryProducts_presheaf_inductionCollections
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasBinaryProducts ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasBinaryProduct_presheaf_inductionCollections
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    (X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :
+    HasLimit (pair X Y) :=
+  HasLimitsOfShape.has_limit _
+
 
 private noncomputable def relocalizedYonedaRepresentableBy'
     (B : BigFppfSite.{u}) (S S' : Scheme.{u})
@@ -80,11 +116,11 @@ private noncomputable def relocalizedYonedaRepresentableBy'
       { toFun := fun x => ⟨⟨x.left ≫ U.hom, Over.homMk x.left rfl⟩, by
           change x.left ≫ U.hom ≫ g = W.hom
           simpa [Category.assoc] using x.w⟩
-        invFun := fun x => Over.homMk x.1.2.left (by
+        invFun := fun x => Over.homMk x.val.2.left (by
           calc
-            x.1.2.left ≫ U.hom ≫ g = x.1.1 ≫ g :=
-              congrArg (fun t => t ≫ g) x.1.2.w
-            _ = W.hom := x.2)
+            x.val.2.left ≫ U.hom ≫ g = x.val.1 ≫ g :=
+              congrArg (fun t => t ≫ g) x.val.2.w
+            _ = W.hom := x.property)
         left_inv := fun x => by ext; rfl
         right_inv := by
           rintro ⟨⟨ψ, x⟩, hψ⟩
@@ -120,7 +156,7 @@ private theorem isSeparatedOver_of_iso
       (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))
   change Q (diag F) at hF
-  show Q (diag G)
+  change Q (diag G)
   have hnat : diag F ≫ prod.map e.hom e.hom = e.hom ≫ diag G := by
     apply prod.hom_ext <;> simp
   rw [← MorphismProperty.cancel_left_of_respectsIso Q e.hom, ← hnat]
@@ -198,9 +234,9 @@ public theorem isQuasiCompactSeparated_base
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXsep : IsAbsolutelySeparated B S hS hZ X.1) :
-    IsQuasiCompactSeparated B S hS hZ X.1 := ⟨hXqc, hXsep⟩
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXsep : IsAbsolutelySeparated B S hS hZ X.obj) :
+    IsQuasiCompactSeparated B S hS hZ X.obj := ⟨hXqc, hXsep⟩
 
 /-- Every member of the collection is quasi-separated. -/
 @[stacks 08GR "separated_objects"]
@@ -220,8 +256,8 @@ public theorem IsQuasiCompactSeparated.of_openImmersion
     (X : AlgebraicSpaces B S hS)
     (W : SpacesEtale B S hS X)
     (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (i : U ⟶ W.1.left.1)
-    (hW : IsQuasiCompactSeparated B S hS hZ W.1.left.1)
+    (i : U ⟶ W.obj.left.obj)
+    (hW : IsQuasiCompactSeparated B S hS hZ W.obj.left.obj)
     (hUspace : IsAlgebraicSpace B S hS U)
     (hi : IsOpenImmersion B S hS i)
     (hUqc : IsQuasiCompactSpace B S hS U) :
@@ -229,11 +265,11 @@ public theorem IsQuasiCompactSeparated.of_openImmersion
   refine ⟨hUqc, ?_⟩
   have hiSep : IsSeparated B S hS i :=
     (isSeparated_iff_presheaf
-      B S hS i hUspace W.1.left.property hi.1).2 (by
+      B S hS i hUspace W.obj.left.property hi.1).2 (by
       refine ⟨hi.1, ?_⟩
       intro T V g fst snd hs
       have hopen := hi.2 g fst snd hs
-      show _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map snd)
+      change _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map snd)
       let : _root_.AlgebraicGeometry.IsOpenImmersion
         ((BigFppfOver.toScheme B S hS).map snd) := hopen
       infer_instance)
@@ -246,10 +282,10 @@ public theorem isQuasiCompactSeparated_of_isAffineSpace
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (V : SpacesEtale B S hS X)
-    (hV : IsAffineSpace B S hS V.1.left.1) :
-    IsQuasiCompactSeparated B S hS hZ V.1.left.1 :=
+    (hV : IsAffineSpace B S hS V.obj.left.obj) :
+    IsQuasiCompactSeparated B S hS hZ V.obj.left.obj :=
   ⟨hV.isQuasiCompactSpace,
-    isAbsolutelySeparated_of_isAffineSpace_aux B S hS hZ V.1.left.1 hV⟩
+    isAbsolutelySeparated_of_isAffineSpace_aux B S hS hZ V.obj.left.obj hV⟩
 
 /-- Induction on quasi-compact separated objects of the spaces-étale site. -/
 @[stacks 08GR "separated_objects"]
@@ -257,33 +293,31 @@ public theorem qcqs_induction_on_quasiCompactSeparated
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXsep : IsAbsolutelySeparated B S hS hZ X.1)
     (P : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.1) → Prop)
+      (Y ⟶ X.obj) → Prop)
     (hPaff : ∀ V : SpacesEtale B S hS X,
-      IsAffineSpace B S hS V.1.left.1 →
-        P V.1.left.1 V.1.hom.hom)
+      IsAffineSpace B S hS V.obj.left.obj →
+        P V.obj.left.obj V.obj.hom.hom)
     (hstep : ∀ (W V : SpacesEtale B S hS X)
-      (U : Subfunctor W.1.left.1)
-      (f : V.1.left.1 ⟶ W.1.left.1),
-      (f ≫ W.1.hom.hom = V.1.hom.hom) →
-      IsElementaryDistinguishedSquare B S hS W.1.left.property U f →
-      IsQuasiCompactSeparated B S hS hZ W.1.left.1 →
+      (U : Subfunctor W.obj.left.obj)
+      (f : V.obj.left.obj ⟶ W.obj.left.obj),
+      (f ≫ W.obj.hom.hom = V.obj.hom.hom) →
+      IsElementaryDistinguishedSquare B S hS W.obj.left.property U f →
+      IsQuasiCompactSeparated B S hS hZ W.obj.left.obj →
       IsQuasiCompactSpace B S hS U.toFunctor →
-      IsAffineSpace B S hS V.1.left.1 →
-      P U.toFunctor (U.ι ≫ W.1.hom.hom) →
-      P V.1.left.1 V.1.hom.hom →
+      IsAffineSpace B S hS V.obj.left.obj →
+      P U.toFunctor (U.ι ≫ W.obj.hom.hom) →
+      P V.obj.left.obj V.obj.hom.hom →
       P (pullback U.ι f)
-        (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
-      P W.1.left.1 W.1.hom.hom) :
+        (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
+      P W.obj.left.obj W.obj.hom.hom) :
     ∀ W : SpacesEtale B S hS X,
-      IsQuasiCompactSeparated B S hS hZ W.1.left.1 →
-        P W.1.left.1 W.1.hom.hom :=
-  qcqs_induction_on_collection B S hS hZ X hXqc
-    (isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ X.1 hXsep)
+      IsQuasiCompactSeparated B S hS hZ W.obj.left.obj →
+        P W.obj.left.obj W.obj.hom.hom :=
+  qcqs_induction_on_collection B S hS hZ X
     (fun Y _ => IsQuasiCompactSeparated B S hS hZ Y) P
-    (fun W hW => ⟨hW.1, IsQuasiCompactSeparated.isAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 hW⟩)
+    (fun W hW =>
+        ⟨hW.1, IsQuasiCompactSeparated.isAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj hW⟩)
     (fun W U i hW hUspace hi hUqc =>
       IsQuasiCompactSeparated.of_openImmersion B S hS hZ X W U i hW hUspace hi hUqc)
     (isQuasiCompactSeparated_of_isAffineSpace B S hS hZ X) hPaff hstep
@@ -376,10 +410,10 @@ public theorem isQuasiCompactWithAffineDiagonal_base
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
     (hXdiag : IsAffineHom B (⊤_ Scheme.{u}) hZ
-      (diag (viewOverIntegers B S hS hZ X.1))) :
-    IsQuasiCompactWithAffineDiagonal B S hS hZ X.1 := ⟨hXqc, hXdiag⟩
+      (diag (viewOverIntegers B S hS hZ X.obj))) :
+    IsQuasiCompactWithAffineDiagonal B S hS hZ X.obj := ⟨hXqc, hXdiag⟩
 
 /-- Every member of the collection is quasi-separated. -/
 @[stacks 08GR "affine_diagonal_objects"]
@@ -388,10 +422,10 @@ public theorem IsQuasiCompactWithAffineDiagonal.isAbsolutelyQuasiSeparated
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (W : SpacesEtale B S hS X)
-    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.1.left.1) :
-    IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 := by
+    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.obj.left.obj) :
+    IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj := by
   apply (isAbsolutelyQuasiSeparated_iff_compactSpace_pullback_affine B S hS hZ
-    W.1.left.1 W.1.left.2).2
+    W.obj.left.obj W.obj.left.property).2
   intro U V f g hU hV
   have hf : IsAffineHom B S hS f :=
     isAffineHom_of_affine_source_of_isAffineHom_diag B S hS hZ ⟨U, hU⟩ f hW.2
@@ -409,8 +443,8 @@ public theorem IsQuasiCompactWithAffineDiagonal.of_openImmersion
     (X : AlgebraicSpaces B S hS)
     (W : SpacesEtale B S hS X)
     (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (i : U ⟶ W.1.left.1)
-    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.1.left.1)
+    (i : U ⟶ W.obj.left.obj)
+    (hW : IsQuasiCompactWithAffineDiagonal B S hS hZ W.obj.left.obj)
     (_hUspace : IsAlgebraicSpace B S hS U)
     (hi : IsOpenImmersion B S hS i)
     (hUqc : IsQuasiCompactSpace B S hS U) :
@@ -429,8 +463,8 @@ public theorem isQuasiCompactWithAffineDiagonal_of_isAffineSpace
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (V : SpacesEtale B S hS X)
-    (hV : IsAffineSpace B S hS V.1.left.1) :
-    IsQuasiCompactWithAffineDiagonal B S hS hZ V.1.left.1 := by
+    (hV : IsAffineSpace B S hS V.obj.left.obj) :
+    IsQuasiCompactWithAffineDiagonal B S hS hZ V.obj.left.obj := by
   obtain ⟨hqc, hsep⟩ := isQuasiCompactSeparated_of_isAffineSpace B S hS hZ X V hV
   exact ⟨hqc, isAffineHom_of_isClosedImmersion B (⊤_ Scheme.{u}) hZ _ hsep⟩
 
@@ -442,7 +476,6 @@ private theorem isAbsolutelyQuasiSeparated_of_openImmersion_aux
     (hZ : B.Contains (⊤_ Scheme.{u}))
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F)
-    (hG : IsAlgebraicSpace B S hS G)
     (hGqs : IsAbsolutelyQuasiSeparated B S hS hZ G)
     (f : F ⟶ G) (hf : IsOpenImmersion B S hS f) :
     IsAbsolutelyQuasiSeparated B S hS hZ F := by
@@ -470,14 +503,14 @@ public def IsBasicEtaleObject
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
     (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (g : Y ⟶ X.1) : Prop :=
+    (g : Y ⟶ X.obj) : Prop :=
   IsQuasiCompactSpace B S hS Y ∧
     (IsOpenImmersion B S hS g ∨
       ∃ V : SpacesEtale B S hS X,
-        IsAffineSpace B S hS V.1.left.1 ∧
-          ∃ i : Y ⟶ V.1.left.1,
+        IsAffineSpace B S hS V.obj.left.obj ∧
+          ∃ i : Y ⟶ V.obj.left.obj,
             IsOpenImmersion B S hS i ∧
-              i ≫ V.1.hom.hom = g)
+              i ≫ V.obj.hom.hom = g)
 
 /-- The collection hypotheses from Tag 08GQ, including membership of `X`. -/
 public structure IsAdmissibleCollection
@@ -485,33 +518,33 @@ public structure IsAdmissibleCollection
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (C : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.1) → Prop) : Prop where
-  base_mem : C X.1 (𝟙 X.1)
+      (Y ⟶ X.obj) → Prop) : Prop where
+  base_mem : C X.obj (𝟙 X.obj)
   quasiCompact : ∀ W : SpacesEtale B S hS X,
-    C W.1.left.1 W.1.hom.hom → IsQuasiCompactSpace B S hS W.1.left.1
+    C W.obj.left.obj W.obj.hom.hom → IsQuasiCompactSpace B S hS W.obj.left.obj
   quasiSeparated : ∀ W : SpacesEtale B S hS X,
-    C W.1.left.1 W.1.hom.hom →
-      IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1
+    C W.obj.left.obj W.obj.hom.hom →
+      IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj
   of_openImmersion : ∀ (W : SpacesEtale B S hS X)
     (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (i : U ⟶ W.1.left.1),
-    C W.1.left.1 W.1.hom.hom →
+    (i : U ⟶ W.obj.left.obj),
+    C W.obj.left.obj W.obj.hom.hom →
     IsAlgebraicSpace B S hS U →
     IsOpenImmersion B S hS i →
     IsQuasiCompactSpace B S hS U →
-    C U (i ≫ W.1.hom.hom)
+    C U (i ≫ W.obj.hom.hom)
   of_affine : ∀ V : SpacesEtale B S hS X,
-    IsAffineSpace B S hS V.1.left.1 →
-      C V.1.left.1 V.1.hom.hom
+    IsAffineSpace B S hS V.obj.left.obj →
+      C V.obj.left.obj V.obj.hom.hom
 
 /-- The base belongs to the basic collection. -/
 @[stacks 08GR "smallest_collection"]
 public theorem isBasicEtaleObject_base
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) :
-    IsBasicEtaleObject B S hS X X.1 (𝟙 X.1) :=
-  ⟨hXqc, Or.inl (isOpenImmersion_id B S hS X.1)⟩
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) :
+    IsBasicEtaleObject B S hS X X.obj (𝟙 X.obj) :=
+  ⟨hXqc, Or.inl (isOpenImmersion_id B S hS X.obj)⟩
 
 /-- A basic étale object is quasi-compact. -/
 @[stacks 08GR "smallest_collection"]
@@ -519,8 +552,8 @@ public theorem IsBasicEtaleObject.isQuasiCompactSpace
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
     (W : SpacesEtale B S hS X)
-    (hW : IsBasicEtaleObject B S hS X W.1.left.1 W.1.hom.hom) :
-    IsQuasiCompactSpace B S hS W.1.left.1 := hW.1
+    (hW : IsBasicEtaleObject B S hS X W.obj.left.obj W.obj.hom.hom) :
+    IsQuasiCompactSpace B S hS W.obj.left.obj := hW.1
 
 /-- A basic étale object is quasi-separated when `X` is. -/
 @[stacks 08GR "smallest_collection"]
@@ -528,16 +561,16 @@ public theorem IsBasicEtaleObject.isAbsolutelyQuasiSeparated
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (W : SpacesEtale B S hS X)
-    (hW : IsBasicEtaleObject B S hS X W.1.left.1 W.1.hom.hom) :
-    IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1 := by
+    (hW : IsBasicEtaleObject B S hS X W.obj.left.obj W.obj.hom.hom) :
+    IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj := by
   rcases hW.2 with hopen | ⟨V, hVaff, i, hi, hcomp⟩
   · exact isAbsolutelyQuasiSeparated_of_openImmersion_aux B S hS hZ
-      W.1.left.property X.property hXqs W.1.hom.hom hopen
+      W.obj.left.property hXqs W.obj.hom.hom hopen
   · exact isAbsolutelyQuasiSeparated_of_openImmersion_aux B S hS hZ
-      W.1.left.property V.1.left.property
-      (isAbsolutelyQuasiSeparated_of_isAffineSpace_aux B S hS hZ V.1.left.1 hVaff) i hi
+      W.obj.left.property
+      (isAbsolutelyQuasiSeparated_of_isAffineSpace_aux B S hS hZ V.obj.left.obj hVaff) i hi
 
 /-- Quasi-compact open subspaces of basic objects are basic. -/
 @[stacks 08GR "smallest_collection"]
@@ -546,12 +579,11 @@ public theorem IsBasicEtaleObject.of_openImmersion
     (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
     (W : SpacesEtale B S hS X)
     (U : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (i : U ⟶ W.1.left.1)
-    (hW : IsBasicEtaleObject B S hS X W.1.left.1 W.1.hom.hom)
-    (hUspace : IsAlgebraicSpace B S hS U)
+    (i : U ⟶ W.obj.left.obj)
+    (hW : IsBasicEtaleObject B S hS X W.obj.left.obj W.obj.hom.hom)
     (hi : IsOpenImmersion B S hS i)
     (hUqc : IsQuasiCompactSpace B S hS U) :
-    IsBasicEtaleObject B S hS X U (i ≫ W.1.hom.hom) := by
+    IsBasicEtaleObject B S hS X U (i ≫ W.obj.hom.hom) := by
   refine ⟨hUqc, ?_⟩
   rcases hW.2 with hopen | ⟨V, hVaff, j, hj, hcomp⟩
   · exact Or.inl (MorphismProperty.comp_mem _ _ _ hi hopen)
@@ -565,8 +597,8 @@ public theorem isBasicEtaleObject_of_isAffineSpace
     (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
     (V : SpacesEtale B S hS X)
-    (hV : IsAffineSpace B S hS V.1.left.1) :
-    IsBasicEtaleObject B S hS X V.1.left.1 V.1.hom.hom := by
+    (hV : IsAffineSpace B S hS V.obj.left.obj) :
+    IsBasicEtaleObject B S hS X V.obj.left.obj V.obj.hom.hom := by
   let hVorig := hV
   obtain ⟨T, hTaff, ⟨e⟩⟩ := hV
   let : IsAffine ((BigFppfOver.toScheme B S hS).obj T) := hTaff
@@ -578,10 +610,10 @@ public theorem isBasicEtaleObject_of_isAffineSpace
     let : IsIso snd := Yoneda.fullyFaithful.isIso_of_isIso_map snd
     let : IsIso ((BigFppfOver.toScheme B S hS).map snd) :=
       Functor.map_isIso _ snd
-    show Surjective ((BigFppfOver.toScheme B S hS).map snd)
+    change Surjective ((BigFppfOver.toScheme B S hS).map snd)
     infer_instance
   exact ⟨isQuasiCompactSpace_of_iso_aux B S hS e.symm hTqc, Or.inr ⟨V, hVorig, 𝟙 _,
-    isOpenImmersion_id B S hS V.1.left.1, by simp⟩⟩
+    isOpenImmersion_id B S hS V.obj.left.obj, by simp⟩⟩
 
 /-- Every admissible collection contains all basic objects. -/
 @[stacks 08GR "smallest_collection"]
@@ -590,18 +622,18 @@ public theorem IsAdmissibleCollection.mem_of_isBasicEtaleObject
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u}))
     (X : AlgebraicSpaces B S hS)
     (C : (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) →
-      (Y ⟶ X.1) → Prop)
+      (Y ⟶ X.obj) → Prop)
     (hC : IsAdmissibleCollection B S hS hZ X C)
     (W : SpacesEtale B S hS X)
-    (hW : IsBasicEtaleObject B S hS X W.1.left.1 W.1.hom.hom) :
-    C W.1.left.1 W.1.hom.hom := by
+    (hW : IsBasicEtaleObject B S hS X W.obj.left.obj W.obj.hom.hom) :
+    C W.obj.left.obj W.obj.hom.hom := by
   rcases hW.2 with hopen | ⟨V, hVaff, i, hi, hcomp⟩
   · let Xobj := spacesTerminal B S hS X
     simpa [Xobj, spacesTerminal, Category.comp_id] using
-      hC.of_openImmersion Xobj W.1.left.1 W.1.hom.hom
-      hC.base_mem W.1.left.property hopen hW.1
-  · simpa [hcomp] using hC.of_openImmersion V W.1.left.1 i (hC.of_affine V hVaff)
-      W.1.left.property hi hW.1
+      hC.of_openImmersion Xobj W.obj.left.obj W.obj.hom.hom
+      hC.base_mem W.obj.left.property hopen hW.1
+  · simpa [hcomp] using hC.of_openImmersion V W.obj.left.obj i (hC.of_affine V hVaff)
+      W.obj.left.property hi hW.1
 
 
 end AlgebraicGeometry.Space

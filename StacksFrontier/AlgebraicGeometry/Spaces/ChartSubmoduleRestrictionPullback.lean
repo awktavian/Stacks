@@ -43,7 +43,7 @@ variable {X : AlgebraicGeometry.Scheme.{u}} {F : X.Modules}
 /-- The factorization of a morphism through its local image is an epimorphism. -/
 instance epi_toImageModule {A : X.Modules} (f : A ⟶ F) : Epi (toImageModule f) := by
   refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {U} s => ?_⟩
-  refine GrothendieckTopology.superset_covering _ (fun V i hi => ?_) s.2
+  refine GrothendieckTopology.superset_covering _ (fun V i hi => ?_) s.property
   obtain ⟨a, ha⟩ := hi
   exact ⟨a, Subtype.ext ha⟩
 
@@ -87,49 +87,51 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The chart restriction of a submodule is the local image of the chart restriction of its
 inclusion. -/
-theorem restrictSubmoduleToChart_eq_ofHom (M : Modules.{u, u} B S hS X.1 X.2) (K : M.Submodule)
-    (W : SmallEtale B S hS X.1) :
+theorem restrictSubmoduleToChart_eq_ofHom (M : Modules.{u, u} B S hS X.obj
+    X.property) (K : M.Submodule)
+    (W : SmallEtale B S hS X.obj) :
     restrictSubmoduleToChart M K W =
-      ofHom (X := chartScheme W) ((restrictToChartSchemeFunctor B S hS X.1 X.2 W).map K.ι) :=
+      ofHom (X :=
+          chartScheme W) ((restrictToChartSchemeFunctor B S hS X.obj X.property W).map K.ι) :=
   rfl
 
 /-- **The chart restriction of a quasi-coherent submodule along a morphism of charts.**  For a
 quasi-coherent `𝒪_X`-module `M`, a quasi-coherent submodule `K ⊆ M` and a morphism `g : V ⟶ U` of
 étale charts, `K|_V` is the local image of the pullback along `chartSchemeMap g` of the inclusion
 `K|_U ⊆ M|_U`, followed by the comparison isomorphism `(chartSchemeMap g)^* M|_U ≅ M|_V`. -/
-theorem restrictSubmoduleToChart_eq_ofHom_pullback (M : Modules.{u, u} B S hS X.1 X.2)
+theorem restrictSubmoduleToChart_eq_ofHom_pullback (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (K : M.Submodule)
-    (hK : K.toSheafOfModules.IsQuasicoherentOnSite) {U V : SmallEtale B S hS X.1} (g : V ⟶ U) :
+    (hK : K.toSheafOfModules.IsQuasicoherentOnSite) {U V : SmallEtale B S hS X.obj} (g : V ⟶ U) :
     restrictSubmoduleToChart M K V =
       ofHom ((Scheme.Modules.pullback (chartSchemeMap g)).map
           (inclusion (restrictSubmoduleToChart M K U)) ≫
         (restrictToChartSchemePullbackComparisonIso X M hM g).hom) := by
   have hiso := isIso_restrictToChartSchemePullbackComparison X K.toSheafOfModules hK g
-  have hfac : toImageModule ((restrictToChartSchemeFunctor B S hS X.1 X.2 U).map K.ι) ≫
+  have hfac : toImageModule ((restrictToChartSchemeFunctor B S hS X.obj X.property U).map K.ι) ≫
       inclusion (restrictSubmoduleToChart M K U) =
-        (restrictToChartSchemeFunctor B S hS X.1 X.2 U).map K.ι :=
+        (restrictToChartSchemeFunctor B S hS X.obj X.property U).map K.ι :=
     toImageModule_imageModuleι _
   have hnat := restrictToChartSchemePullbackComparison_naturality X K.ι g
   have : (Scheme.Modules.pullback (chartSchemeMap g)).PreservesEpimorphisms :=
     Functor.preservesEpimorphisms_of_adjunction
       (Scheme.Modules.pullbackPushforwardAdjunction (chartSchemeMap g))
   have hepi := @Functor.map_epi _ _ _ _ (Scheme.Modules.pullback (chartSchemeMap g)) this _ _
-    (toImageModule ((restrictToChartSchemeFunctor B S hS X.1 X.2 U).map K.ι))
+    (toImageModule ((restrictToChartSchemeFunctor B S hS X.obj X.property U).map K.ι))
     (epi_toImageModule _)
   refine (@ofHom_iso_comp _ _ _ _ _ hiso _).symm.trans ?_
   refine (congrArg ofHom hnat.symm).trans ?_
   refine Eq.trans ?_ (@ofHom_epi_comp _ _ _ _ _ hepi _)
   refine congrArg ofHom ?_
-  exact (congrArg (· ≫ restrictToChartSchemePullbackComparison B S hS X.1 X.2 M g)
+  exact (congrArg (· ≫ restrictToChartSchemePullbackComparison B S hS X.obj X.property M g)
     ((congrArg (Scheme.Modules.pullback (chartSchemeMap g)).map hfac.symm).trans
       ((Scheme.Modules.pullback (chartSchemeMap g)).map_comp _ _))).trans (Category.assoc _ _ _)
 
 /-- **Inclusions of chart restrictions of quasi-coherent submodules descend along morphisms of
 charts.** -/
-theorem restrictSubmoduleToChart_le_of_le (M : Modules.{u, u} B S hS X.1 X.2)
+theorem restrictSubmoduleToChart_le_of_le (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) {K₁ K₂ : M.Submodule}
     (hK₁ : K₁.toSheafOfModules.IsQuasicoherentOnSite)
-    (hK₂ : K₂.toSheafOfModules.IsQuasicoherentOnSite) {U V : SmallEtale B S hS X.1} (g : V ⟶ U)
+    (hK₂ : K₂.toSheafOfModules.IsQuasicoherentOnSite) {U V : SmallEtale B S hS X.obj} (g : V ⟶ U)
     (h : restrictSubmoduleToChart M K₁ U ≤ restrictSubmoduleToChart M K₂ U) :
     restrictSubmoduleToChart M K₁ V ≤ restrictSubmoduleToChart M K₂ V := by
   rw [restrictSubmoduleToChart_eq_ofHom_pullback X M hM K₁ hK₁ g,
@@ -142,10 +144,10 @@ theorem restrictSubmoduleToChart_le_of_le (M : Modules.{u, u} B S hS X.1 X.2)
 /-- **Over a terminal chart, comparing two quasi-coherent submodules at that chart suffices.**  If
 `U` is a terminal étale chart of `X` (for instance the identity chart of a scheme,
 `AlgebraicGeometry.Space.isTerminalIdEtaleChart`) and `K₁|_U ≤ K₂|_U`, then `K₁ ≤ K₂`. -/
-theorem le_of_restrictSubmoduleToChart_le_of_isTerminal (M : Modules.{u, u} B S hS X.1 X.2)
+theorem le_of_restrictSubmoduleToChart_le_of_isTerminal (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) {K₁ K₂ : M.Submodule}
     (hK₁ : K₁.toSheafOfModules.IsQuasicoherentOnSite)
-    (hK₂ : K₂.toSheafOfModules.IsQuasicoherentOnSite) {U : SmallEtale B S hS X.1}
+    (hK₂ : K₂.toSheafOfModules.IsQuasicoherentOnSite) {U : SmallEtale B S hS X.obj}
     (hU : Limits.IsTerminal U)
     (h : restrictSubmoduleToChart M K₁ U ≤ restrictSubmoduleToChart M K₂ U) : K₁ ≤ K₂ :=
   le_of_forall_restrictSubmoduleToChart_le X M fun W =>
@@ -153,10 +155,10 @@ theorem le_of_restrictSubmoduleToChart_le_of_isTerminal (M : Modules.{u, u} B S 
 
 /-- Over a terminal chart, two quasi-coherent submodules with the same restriction to that chart
 are equal. -/
-theorem eq_of_restrictSubmoduleToChart_eq_of_isTerminal (M : Modules.{u, u} B S hS X.1 X.2)
+theorem eq_of_restrictSubmoduleToChart_eq_of_isTerminal (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) {K₁ K₂ : M.Submodule}
     (hK₁ : K₁.toSheafOfModules.IsQuasicoherentOnSite)
-    (hK₂ : K₂.toSheafOfModules.IsQuasicoherentOnSite) {U : SmallEtale B S hS X.1}
+    (hK₂ : K₂.toSheafOfModules.IsQuasicoherentOnSite) {U : SmallEtale B S hS X.obj}
     (hU : Limits.IsTerminal U)
     (h : restrictSubmoduleToChart M K₁ U = restrictSubmoduleToChart M K₂ U) : K₁ = K₂ :=
   le_antisymm (le_of_restrictSubmoduleToChart_le_of_isTerminal X M hM hK₁ hK₂ hU h.le)

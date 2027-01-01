@@ -118,7 +118,7 @@ budget; stated generically the same rewrite is cheap, and no `maxHeartbeats` has
 
 Local surjectivity of a morphism of sheaves of commutative rings is by definition that of the
 underlying morphism of sheaves of sets, and `Presheaf.isLocallySurjective_iff_whisker_forget` is
-the passage between the two readings; `AlgebraicGeometry.RingedTopos.forgetRing` is the forgetful
+the passage between the two readings; `AlgebraicGeometry.RingedSite.forgetRing` is the forgetful
 functor of `CommRingCat` factored through `RingCat`, which is how the structure map of a
 `RingedToposHom` is typed.
 
@@ -157,7 +157,7 @@ universe v u w v' u' w'
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -220,7 +220,7 @@ of Stacks 04E5, and its structure map in direct-image form `𝒪_A ⟶ c_*𝒪_Z
 which is the surjectivity clause of Stacks 03MB. -/
 theorem isLocallySurjective_structureSharpInverseImage_of_isClosedImmersion (c : Z ⟶ A)
     (hc : IsClosedImmersion B S hS c.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z.obj)
       (structureSharpInverseImage B S hS c).hom := by
   have hdirSet : Sheaf.IsLocallySurjective
       ((smallEtaleRingedTopos B S hS A).forgetRing.map
@@ -245,25 +245,25 @@ isomorphism of its source, so local surjectivity for `c`
 gives local surjectivity for `c ≫ a`, which is `i`. -/
 theorem isLocallySurjective_structureSharpInverseImage_of_isImmersion (i : Z ⟶ X)
     (hi : IsImmersion B S hS i.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z.obj)
       (structureSharpInverseImage B S hS i).hom := by
   have ha : IsEtale B S hS (immersionAmbientInclusion B S hS i hi).hom :=
     isEtale_immersionAmbientInclusion B S hS i hi
   have hiso : Sheaf.IsLocallySurjective
       (etaleBaseInverseImageStructureSheafIso B S hS
-        (immersionClosedFactorization B S hS X.2 Z.2 i.hom hi)
+        (immersionClosedFactorization B S hS X.property Z.property i.hom hi)
         (immersionAmbientInclusion B S hS i hi) ha).hom :=
     Sheaf.isLocallySurjective_of_iso _
   have hclosed : Sheaf.IsLocallySurjective (structureSharpInverseImage B S hS
-      (immersionClosedFactorization B S hS X.2 Z.2 i.hom hi)) :=
+      (immersionClosedFactorization B S hS X.property Z.property i.hom hi)) :=
     isLocallySurjective_structureSharpInverseImage_of_isClosedImmersion B S hS _
-      (isClosedImmersion_boundaryComplementLift B S hS X.2 Z.2 i.hom hi)
-  have hcomp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z.1)
+      (isClosedImmersion_boundaryComplementLift B S hS X.property Z.property i.hom hi)
+  have hcomp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Z.obj)
       (structureSharpInverseImage B S hS
-        (immersionClosedFactorization B S hS X.2 Z.2 i.hom hi ≫
+        (immersionClosedFactorization B S hS X.property Z.property i.hom hi ≫
           immersionAmbientInclusion B S hS i hi)).hom := by
     rw [← etaleBaseInverseImageStructureSheafIso_hom_structureSharpInverseImage B S hS
-      (immersionClosedFactorization B S hS X.2 Z.2 i.hom hi)
+      (immersionClosedFactorization B S hS X.property Z.property i.hom hi)
       (immersionAmbientInclusion B S hS i hi) ha]
     exact Sheaf.isLocallySurjective_comp _ _
   rwa [immersionClosedFactorization_comp_immersionAmbientInclusion B S hS i hi] at hcomp
@@ -280,14 +280,14 @@ A derivation vanishes on the image of `f♯` and commutes with restriction, so i
 restrictions of the given section to the members of the covering sieve on which that section is
 in the image of `f♯`; the target is a sheaf, hence separated, so the value itself vanishes. -/
 theorem derivation_d_eq_zero_of_isLocallySurjective (f : X ⟶ Y)
-    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f).hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    (D : F.val.Derivation' (structureSharpInverseImage B S hS f).hom)
-    {U : SmallEtale B S hS X.1}
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    (D : PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom)
+    {U : SmallEtale B S hS X.obj}
     (x : ((smallEtaleRingedTopos B S hS X).O.obj.obj (op U) : CommRingCat.{u})) :
     D.d x = 0 := by
-  have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.1) F.val.presheaf :=
+  have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS X.obj) F.val.presheaf :=
     F.isSheaf.isSeparated
   refine hsep U (Presheaf.imageSieve (structureSharpInverseImage B S hS f).hom x)
     (hsharp.imageSieve_mem _) (D.d x) 0 ?_
@@ -303,11 +303,12 @@ surjective, then a sheaf of `𝒪_X`-modules carries at most one `Y`-derivation:
 `AlgebraicGeometry.Space.derivation_d_eq_zero_of_isLocallySurjective` the underlying additive
 map of any two of them is zero. -/
 theorem derivation_eq_of_isLocallySurjective (f : X ⟶ Y)
-    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f).hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    (D D' : F.val.Derivation' (structureSharpInverseImage B S hS f).hom) : D = D' := by
-  apply PresheafOfModules.Derivation.ext
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    (D D' : PresheafOfModulesOfCommRing.Derivation' F.val
+      (structureSharpInverseImage B S hS f).hom) : D = D' := by
+  apply PresheafOfModulesOfCommRing.Derivation.ext
   ext W z
   exact (derivation_d_eq_zero_of_isLocallySurjective B S hS f hsharp F D z).trans
     (derivation_d_eq_zero_of_isLocallySurjective B S hS f hsharp F D' z).symm
@@ -328,7 +329,7 @@ the source's statement. -/
   source's hypothesis is that an immersion of algebraic spaces has locally surjective structure
   map, which is the inverse-image form of the surjectivity clause of 03MB"]
 theorem isZero_sheafOfDifferentials_of_isLocallySurjective (f : X ⟶ Y)
-    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (hsharp : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f).hom) :
     IsZero (sheafOfDifferentials B S hS f) := by
   rw [IsZero.iff_id_eq_zero]
@@ -358,7 +359,7 @@ the hypothesis-free form of this statement is
   over all immersions of algebraic spaces over `S`"]
 theorem isZero_sheafOfDifferentials_of_isImmersion
     (hsharp : ∀ (X' Y' : AlgebraicSpaces B S hS) (g : X' ⟶ Y'), IsImmersion B S hS g.hom →
-      Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X'.1)
+      Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X'.obj)
         (structureSharpInverseImage B S hS g).hom)
     (f : X ⟶ Y) (hf : IsImmersion B S hS f.hom) :
     IsZero (sheafOfDifferentials B S hS f) :=

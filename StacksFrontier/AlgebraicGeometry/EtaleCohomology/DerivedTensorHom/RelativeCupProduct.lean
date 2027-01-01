@@ -28,6 +28,10 @@ and `D(Y_étale, Λ)` through `Stacks.EtaleCohomology.etaleDerivedEquivalence` a
   `D(X_étale, Λ)`, as a natural transformation of bifunctors.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

@@ -58,11 +58,15 @@ No `@[stacks]` attribute is placed: [Stacks, Tag 09IR] is registered on its sche
 form.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.derivedCategoryB_isQuasicoherentOnSite_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -72,12 +76,6 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {hX : IsAlgebraicSpace B S hS X}
-
-/-- The rings of sections of the structure sheaf of the small étale site are commutative. -/
-instance isMulCommutative_ringSheaf_smallEtale (U : (smallEtaleRingedSite B S hS X hX).Cᵒᵖ) :
-    IsMulCommutative
-      (((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O)).obj.obj U) :=
-  ⟨⟨fun a b => (chartRing_commRing B S hS X hX U.unop).mul_comm a b⟩⟩
 
 /-- The ring of global functions on `X`: compatible families of sections of `𝒪_X`. -/
 local notation "globalRing" hX:max =>
@@ -96,25 +94,25 @@ attribute [local instance] DerivedCategory.homologyFunctor_linear
 on that chart. -/
 theorem globalRing_smul_val_app (a : globalRing hX) {M N : Modules.{u, u} B S hS X hX} (g : M ⟶ N)
     (U : SmallEtale B S hS X) (x : M.val.obj (op U)) :
-    (a • g).val.app (op U) x = a.1 (op U) • g.val.app (op U) x :=
+    (a • g).val.app (op U) x = a.val (op U) • g.val.app (op U) x :=
   (g.val.app (op U)).hom.map_smul _ x
 
 /-- If `a • 𝟙` vanishes on an object `P` of `D(𝒪_X)` and `a` becomes a unit on a chart `U`, then
 the cohomology sheaves of `P` have no nonzero section over `U`. -/
 theorem subsingleton_homology_sections_of_smul_id_eq_zero (a : globalRing hX)
     (P : DerivedCategory (Modules.{u, u} B S hS X hX)) (N : ℕ) (hN : a ^ N • 𝟙 P = 0)
-    (U : SmallEtale B S hS X) (hU : IsUnit (a.1 (op U))) (q : ℤ) :
+    (U : SmallEtale B S hS X) (hU : IsUnit (a.val (op U))) (q : ℤ) :
     Subsingleton (((DerivedCategory.homologyFunctor _ q).obj P).val.obj (op U)) := by
   refine ⟨fun s t => ?_⟩
   have h0 : ∀ x : ((DerivedCategory.homologyFunctor _ q).obj P).val.obj (op U),
-      (a ^ N).1 (op U) • x = 0 := by
+      (a ^ N).val (op U) • x = 0 := by
     intro x
     have h := congrArg (fun k => k.val.app (op U) x)
       (congrArg (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) q).map hN)
     simp only [Functor.map_smul, CategoryTheory.Functor.map_id, Functor.map_zero] at h
     rw [globalRing_smul_val_app] at h
     exact h.trans rfl
-  have hu : IsUnit ((a ^ N).1 (op U)) := by
+  have hu : IsUnit ((a ^ N).val (op U)) := by
     rw [SubmonoidClass.coe_pow, Pi.pow_apply]
     exact hU.pow N
   obtain ⟨v, hv⟩ := hu
@@ -204,7 +202,7 @@ theorem exists_pow_smul_id_koszul_eq_zero :
 /-- **The Koszul object vanishes where one of its functions is invertible**: its cohomology
 sheaves have no nonzero section over a chart on which a member of the list becomes a unit. -/
 theorem subsingleton_homology_koszul_sections (l : List (globalRing hX))
-    (U : SmallEtale B S hS X) (hU : ∃ b ∈ l, IsUnit (b.1 (op U))) (q : ℤ) :
+    (U : SmallEtale B S hS X) (hU : ∃ b ∈ l, IsUnit (b.val (op U))) (q : ℤ) :
     Subsingleton (((DerivedCategory.homologyFunctor _ q).obj (koszul hX l)).val.obj (op U)) := by
   obtain ⟨b, hb, hu⟩ := hU
   obtain ⟨N, hN⟩ := exists_pow_smul_id_koszul_eq_zero l b hb
@@ -262,7 +260,7 @@ theorem isCompactObject_koszulQuasicoherent (T : SmallEtale B S hS X) (hT : IsTe
 theorem homFromUnitSections_smul (T : SmallEtale B S hS X) (hT : IsTerminal T)
     (E : DerivedCategory (Modules.{u, u} B S hS X hX)) (a : globalRing hX)
     (x : (DerivedCategory.singleFunctor _ 0).obj (structureModule ⟨X, hX⟩) ⟶ E) :
-    homFromUnitSections T hT E (a • x) = a.1 (op T) • homFromUnitSections T hT E x := by
+    homFromUnitSections T hT E (a • x) = a.val (op T) • homFromUnitSections T hT E x := by
   have key : ∀ y : (DerivedCategory.singleFunctor _ 0).obj (structureModule ⟨X, hX⟩) ⟶ E,
       homFromUnitSections T hT E y = ((homologyUnitIso (hX := hX)).inv ≫
         (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) 0).map y).val.app
@@ -276,7 +274,7 @@ theorem homFromUnitSections_smul (T : SmallEtale B S hS X) (hT : IsTerminal T)
 every cohomology sheaf of `M` has no nonzero section. -/
 def VanishesWhereUnit (a : globalRing hX) (M : DerivedCategory (Modules.{u, u} B S hS X hX)) :
     Prop :=
-  ∀ (U : SmallEtale B S hS X), IsUnit (a.1 (op U)) → ∀ q : ℤ,
+  ∀ (U : SmallEtale B S hS X), IsUnit (a.val (op U)) → ∀ q : ℤ,
     Subsingleton (((DerivedCategory.homologyFunctor _ q).obj M).val.obj (op U))
 
 /-- Vanishing where `a` is a unit is preserved by every shift `M ↦ M⟦n⟧`. -/
@@ -298,11 +296,11 @@ theorem exists_pow_smul_eq_zero_of_unit (T : SmallEtale B S hS X) (hT : IsTermin
     ∃ N : ℕ, a ^ N • x = 0 := by
   set H := (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X hX) 0).obj M
   have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X hX H (hM 0)
-  set g := a.1 (op T)
+  set g := a.val (op T)
   let V := openChart B S hS X T ((chartScheme T).basicOpen g)
   let ι := openChartInclusion B S hS X T ((chartScheme T).basicOpen g)
-  have haV : a.1 (op V) = chartRestrict (hF := hX) ι g := (a.2 ι.op).symm
-  have hunit : IsUnit (a.1 (op V)) := by
+  have haV : a.val (op V) = chartRestrict (hF := hX) ι g := (a.property ι.op).symm
+  have hunit : IsUnit (a.val (op V)) := by
     rw [haV]
     exact isUnit_chartRestrict_openChartInclusion_basicOpen B S hS hX T hTa g
   obtain ⟨k, hk⟩ := (chartRestrictLinear_openChart_basicOpen_eq_zero_iff B S hS hX H hcart T hTa

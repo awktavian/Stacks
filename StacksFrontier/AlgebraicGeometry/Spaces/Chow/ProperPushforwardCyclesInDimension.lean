@@ -166,7 +166,7 @@ noncomputable def cycleOfIntegralClosedSubspace (sX : X ⟶ D.space) (k : ℤ)
 theorem cycleOfIntegralClosedSubspace_coe (sX : X ⟶ D.space) (k : ℤ)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : deltaDimension D sX Z = k) :
-    (cycleOfIntegralClosedSubspace D sX k Z hZ).1 = cycleCoeff D Z :=
+    (cycleOfIntegralClosedSubspace D sX k Z hZ).val = cycleCoeff D Z :=
   rfl
 
 end Generator
@@ -284,7 +284,7 @@ theorem finite_integralClosedImage_eq_and_ne_zero (sX : X ⟶ D.space) (sY : Y �
   refine hVfin.subset ?_
   rintro Z ⟨hZimg, hZne⟩
   refine ⟨Z'.ambientGenericPoint D.site D.base D.base_mem, ?_, mem_of_mem_nhds hV⟩
-  show Z'.ambientGenericPoint D.site D.base D.base_mem ∈
+  change Z'.ambientGenericPoint D.site D.base D.base_mem ∈
     closure (pointsMap D.site D.base D.base_mem X f '' supportFamily D α Z)
   rw [closure_image_supportFamily D sY hY f hZne, hZimg]
   exact ⟨Z'.genericPoint D.site D.base D.base_mem, rfl⟩
@@ -327,7 +327,7 @@ theorem properPushforwardCoeffInDimension_mem_cyclesOfDimension (sX : X ⟶ D.sp
       exists_integralClosedImage_eq_of_properPushforwardCoeffInDimension_ne_zero
         D sX sY hX hY f k α Z' hZ'ne
     refine ⟨Z, ⟨q, ?_, hqV⟩, hZimg⟩
-    show q ∈ closure (pointsMap D.site D.base D.base_mem X f '' supportFamily D α Z)
+    change q ∈ closure (pointsMap D.site D.base D.base_mem X f '' supportFamily D α Z)
     rw [closure_image_supportFamily D sY hY f hZne, hZimg]
     exact hqZ'
   · obtain ⟨Z, hZmem, hZne⟩ := exists_ne_zero_of_finsum_mem_ne_zero hZ'
@@ -348,15 +348,16 @@ noncomputable def properPushforwardInDimension (sX : X ⟶ D.space) (sY : Y ⟶ 
     (hX : D.IsGood sX) (hY : D.IsGood sY) (f : X ⟶ Y) (hfB : f ≫ sY = sX)
     (hf : IsProper D.site D.base D.base_mem f) (k : ℤ) :
     CycleGroup D sX k → CycleGroup D sY k :=
-  fun α ↦ ⟨properPushforwardCoeffInDimension D sX sY hX hY f k α.1,
-    properPushforwardCoeffInDimension_mem_cyclesOfDimension D sX sY hX hY f hfB hf k α.1 α.2⟩
+  fun α ↦ ⟨properPushforwardCoeffInDimension D sX sY hX hY f k α.val,
+    properPushforwardCoeffInDimension_mem_cyclesOfDimension D sX sY hX hY f hfB hf k α.val
+        α.property⟩
 
 /-- The coefficients of a proper pushforward. -/
 theorem properPushforwardInDimension_coe (sX : X ⟶ D.space) (sY : Y ⟶ D.space) (hX : D.IsGood sX)
     (hY : D.IsGood sY) (f : X ⟶ Y) (hfB : f ≫ sY = sX)
     (hf : IsProper D.site D.base D.base_mem f) (k : ℤ) (α : CycleGroup D sX k) :
-    (properPushforwardInDimension D sX sY hX hY f hfB hf k α).1 =
-      properPushforwardCoeffInDimension D sX sY hX hY f k α.1 :=
+    (properPushforwardInDimension D sX sY hX hY f hfB hf k α).val =
+      properPushforwardCoeffInDimension D sX sY hX hY f k α.val :=
   rfl
 
 /-! ### The pushforward of the cycle of an integral closed subspace -/
@@ -388,7 +389,7 @@ theorem properPushforwardCoeffInDimension_cycleCoeff (sX : X ⟶ D.space) (sY : 
       exact eq_of_cycleCoeff_ne_zero D (left_ne_zero_of_mul hV)
     · intro V hV
       have hVZ : V = Z := Finset.mem_singleton.1 (Finset.mem_coe.1 hV)
-      show cycleImageSubspace D sY hY f V = Z'
+      change cycleImageSubspace D sY hY f V = Z'
       rwa [hVZ]
     · rw [Finset.sum_singleton, cycleCoeff_self, one_mul]
   · rw [cycleCoeff_eq_zero D (Ne.symm himg), zero_mul]
@@ -431,7 +432,7 @@ theorem properPushforwardInDimension_cycleOfIntegralClosedSubspace (sX : X ⟶ D
   refine Subtype.ext (funext fun Z' ↦ ?_)
   have hco : ((IntegralClosedSubspace.degreeOverImage D sX sY hX hY f Z : ℤ) •
       cycleOfIntegralClosedSubspace D sY k
-        (cycleImageSubspace D sY hY f Z) hdim).1 Z' =
+        (cycleImageSubspace D sY hY f Z) hdim).val Z' =
       (IntegralClosedSubspace.degreeOverImage D sX sY hX hY f Z : ℤ) *
         cycleCoeff D (cycleImageSubspace D sY hY f Z) Z' := by
     simp [cycleOfIntegralClosedSubspace_coe]
@@ -449,7 +450,7 @@ theorem properPushforwardInDimension_zero (sX : X ⟶ D.space) (sY : Y ⟶ D.spa
     (hf : IsProper D.site D.base D.base_mem f) (k : ℤ) :
     properPushforwardInDimension D sX sY hX hY f hfB hf k 0 = 0 := by
   refine Subtype.ext (funext fun Z' ↦ ?_)
-  show properPushforwardCoeffInDimension D sX sY hX hY f k (0 : CycleGroup D sX k).1 Z' = 0
+  change properPushforwardCoeffInDimension D sX sY hX hY f k (0 : CycleGroup D sX k).val Z' = 0
   rw [properPushforwardCoeffInDimension]
   exact finsum_mem_eq_zero_of_forall_eq_zero fun V _ ↦ zero_mul _
 
@@ -476,17 +477,17 @@ theorem properPushforwardInDimension_add (sX : X ⟶ D.space) (sY : Y ⟶ D.spac
       properPushforwardInDimension D sX sY hX hY f hfB hf k α +
         properPushforwardInDimension D sX sY hX hY f hfB hf k β := by
   refine Subtype.ext (funext fun Z' ↦ ?_)
-  show properPushforwardCoeffInDimension D sX sY hX hY f k (α.1 + β.1) Z' =
-    properPushforwardCoeffInDimension D sX sY hX hY f k α.1 Z' +
-      properPushforwardCoeffInDimension D sX sY hX hY f k β.1 Z'
+  change properPushforwardCoeffInDimension D sX sY hX hY f k (α.val + β.val) Z' =
+    properPushforwardCoeffInDimension D sX sY hX hY f k α.val Z' +
+      properPushforwardCoeffInDimension D sX sY hX hY f k β.val Z'
   rw [properPushforwardCoeffInDimension, properPushforwardCoeffInDimension,
     properPushforwardCoeffInDimension,
-    finsum_mem_congr rfl (fun V _ ↦ show (α.1 + β.1) V *
+    finsum_mem_congr rfl (fun V _ ↦ show (α.val + β.val) V *
           properPushforwardWeightInDimension D sX sY hX hY f k V =
-        α.1 V * properPushforwardWeightInDimension D sX sY hX hY f k V +
-          β.1 V * properPushforwardWeightInDimension D sX sY hX hY f k V from add_mul _ _ _),
-    finsum_mem_add_distrib' (finite_inter_support D sX sY hX hY f hfB hf k α.1 α.2 Z')
-      (finite_inter_support D sX sY hX hY f hfB hf k β.1 β.2 Z')]
+        α.val V * properPushforwardWeightInDimension D sX sY hX hY f k V +
+          β.val V * properPushforwardWeightInDimension D sX sY hX hY f k V from add_mul _ _ _),
+    finsum_mem_add_distrib' (finite_inter_support D sX sY hX hY f hfB hf k α.val α.property Z')
+      (finite_inter_support D sX sY hX hY f hfB hf k β.val β.property Z')]
 
 /-- Proper pushforward respects negation. -/
 theorem properPushforwardInDimension_neg (sX : X ⟶ D.space) (sY : Y ⟶ D.space) (hX : D.IsGood sX)
@@ -572,10 +573,10 @@ theorem properPushforwardInDimension_comp (sX : X ⟶ D.space) (sY : Y ⟶ D.spa
   refine Subtype.ext (funext fun Z'' ↦ ?_)
   have hfin := finite_integralClosedImage_eq_and_ne_zero D sX sW hX hW (f ≫ g)
     (by rw [Category.assoc, hgB, hfB])
-    (isProper_comp D.site D.base D.base_mem hX.1 hY.1 hW.1 f g hf hg) k α.1 α.2 Z''
+    (isProper_comp D.site D.base D.base_mem hX.1 hY.1 hW.1 f g hf hg) k α.val α.property Z''
   have hfib : {Z | cycleImageSubspace D sW hW g
       (cycleImageSubspace D sY hY f Z) = Z'' ∧
-      α.1 Z * properPushforwardWeightInDimension D sX sY hX hY f k Z ≠ 0}.Finite := by
+      α.val Z * properPushforwardWeightInDimension D sX sY hX hY f k Z ≠ 0}.Finite := by
     refine hfin.subset ?_
     rintro Z ⟨hZ, hZne⟩
     refine ⟨?_, left_ne_zero_of_mul hZne⟩
@@ -583,33 +584,33 @@ theorem properPushforwardInDimension_comp (sX : X ⟶ D.space) (sY : Y ⟶ D.spa
   have hkey := finsum_fiberwise_mul
     (fun Z ↦ cycleImageSubspace D sY hY f Z)
     (fun Z' ↦ cycleImageSubspace D sW hW g Z')
-    (fun Z ↦ α.1 Z * properPushforwardWeightInDimension D sX sY hX hY f k Z)
+    (fun Z ↦ α.val Z * properPushforwardWeightInDimension D sX sY hX hY f k Z)
     (fun Z' ↦ properPushforwardWeightInDimension D sY sW hY hW g k Z') Z'' hfib
-  show properPushforwardCoeffInDimension D sY sW hY hW g k
-      (properPushforwardCoeffInDimension D sX sY hX hY f k α.1) Z'' =
-    properPushforwardCoeffInDimension D sX sW hX hW (f ≫ g) k α.1 Z''
+  change properPushforwardCoeffInDimension D sY sW hY hW g k
+      (properPushforwardCoeffInDimension D sX sY hX hY f k α.val) Z'' =
+    properPushforwardCoeffInDimension D sX sW hX hW (f ≫ g) k α.val Z''
   calc properPushforwardCoeffInDimension D sY sW hY hW g k
-          (properPushforwardCoeffInDimension D sX sY hX hY f k α.1) Z''
+          (properPushforwardCoeffInDimension D sX sY hX hY f k α.val) Z''
       = ∑ᶠ Z' ∈ (fun Z' ↦ cycleImageSubspace D sW hW g Z') ⁻¹' {Z''},
           (∑ᶠ Z ∈ (fun Z ↦ cycleImageSubspace D sY hY f Z) ⁻¹' {Z'},
-              α.1 Z * properPushforwardWeightInDimension D sX sY hX hY f k Z) *
+              α.val Z * properPushforwardWeightInDimension D sX sY hX hY f k Z) *
             properPushforwardWeightInDimension D sY sW hY hW g k Z' := rfl
     _ = ∑ᶠ Z ∈ (fun Z ↦ cycleImageSubspace D sW hW g
             (cycleImageSubspace D sY hY f Z)) ⁻¹' {Z''},
-          α.1 Z * properPushforwardWeightInDimension D sX sY hX hY f k Z *
+          α.val Z * properPushforwardWeightInDimension D sX sY hX hY f k Z *
             properPushforwardWeightInDimension D sY sW hY hW g k
               (cycleImageSubspace D sY hY f Z) := hkey
-    _ = properPushforwardCoeffInDimension D sX sW hX hW (f ≫ g) k α.1 Z'' := by
+    _ = properPushforwardCoeffInDimension D sX sW hX hW (f ≫ g) k α.val Z'' := by
         rw [properPushforwardCoeffInDimension]
         refine finsum_mem_congr ?_ ?_
         · ext Z
           simp only [Set.mem_preimage, Set.mem_singleton_iff,
             IntegralClosedSubspace.integralClosedImage_integralClosedImage D sY sW hY hW f g Z]
         · intro Z _
-          by_cases hα : α.1 Z = 0
+          by_cases hα : α.val Z = 0
           · rw [hα, zero_mul, zero_mul, zero_mul]
           · rw [properPushforwardWeightInDimension_comp D sX sY sW hX hY hW f g hfB hgB k Z
-                (α.2.2 Z hα)]
+                (α.property.2 Z hα)]
             ring
 
 end Functoriality

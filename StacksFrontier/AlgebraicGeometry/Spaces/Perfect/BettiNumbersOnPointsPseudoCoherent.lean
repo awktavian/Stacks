@@ -65,6 +65,18 @@ perfect)", is `AlgebraicGeometry.RingedSite.IsPseudoCoherent` on the small étal
 * [Stacks Project, Tag 08JL](https://stacks.math.columbia.edu/tag/08JL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Topology
@@ -73,7 +85,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 
@@ -120,9 +131,9 @@ Betti-number function.**  On every étale chart it agrees, under the homeomorphi
 charting scheme. -/
 theorem isEtaleLocallyDerivedFibreBetti_derivedFibreBetti
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (i : ℤ) :
-    IsEtaleLocallyDerivedFibreBetti B S hS X.1 (derivedFibreBetti X E i) i := by
-  have hEqc := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (i : ℤ) :
+    IsEtaleLocallyDerivedFibreBetti B S hS X.obj (derivedFibreBetti X E i) i := by
+  have hEqc := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE
   intro U φ _
   let g : schemeSpace U ⟶ X := ObjectProperty.homMk φ
   let K := (smallEtaleDerivedModulePullback B S hS g).obj E
@@ -137,7 +148,7 @@ theorem isEtaleLocallyDerivedFibreBetti_derivedFibreBetti
   have hz : z = schemePoint B S hS U (Quot.out x) :=
     ((schemePointsHomeomorph B S hS U).apply_symm_apply z).symm.trans
       (congrArg (pointsToScheme B S hS U) (Quot.out_eq x)).symm
-  have hclass : (FieldValuedPoint.map B S hS (yoneda.obj U) φ (Quot.out x)).class B S hS X.1 =
+  have hclass : (FieldValuedPoint.map B S hS (yoneda.obj U) φ (Quot.out x)).class B S hS X.obj =
       pointsMap B S hS (yoneda.obj U) φ x :=
     (pointsMap_class B S hS (yoneda.obj U) φ (Quot.out x)).symm.trans
       (congrArg (pointsMap B S hS (yoneda.obj U) φ) (Quot.out_eq x))
@@ -172,7 +183,7 @@ private theorem finrank_restrictScalars_of_bijective {R R' : Type u} [Ring R] [R
 field-valued point.** -/
 theorem geometricFibreBetti_eq_derivedFibreBettiAt
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (i : ℤ) (x : GeometricPoint B S hS X.1) :
+    (i : ℤ) (x : GeometricPoint B S hS X.obj) :
     geometricFibreBetti B S hS E i x = derivedFibreBettiAt X E i x.val := by
   rw [geometricFibreBetti_eq_finrank_idChart]
   have : IsIso x.val.fieldToSections :=
@@ -184,22 +195,22 @@ theorem geometricFibreBetti_eq_derivedFibreBettiAt
 /-- **The two Betti-number functions of a pseudo-coherent object of `D(𝒪_X)` on `|X|` agree.** -/
 theorem geometricFibreBettiFunction_eq_derivedFibreBetti
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (i : ℤ) :
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (i : ℤ) :
     geometricFibreBettiFunction B S hS E i = derivedFibreBetti X E i := by
-  have hEqc := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE
+  have hEqc := derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE
   funext y
   exact (geometricFibreBetti_eq_derivedFibreBettiAt B S hS E i
-    (canonicalGeometricPoint B S hS X.1 y)).trans
+    (canonicalGeometricPoint B S hS X.obj y)).trans
       (derivedFibreBettiAt_eq_of_class_eq B S hS X E hEqc i
-        ((canonicalGeometricPoint_image B S hS X.1 y).trans (Quot.out_eq y).symm))
+        ((canonicalGeometricPoint_image B S hS X.obj y).trans (Quot.out_eq y).symm))
 
 /-- **The Betti-number function `β_i` of [Stacks, Tag 0D1Y] of a pseudo-coherent object of
 `D(𝒪_X)` is an `i`-th Betti-number function** in the sense of
 `AlgebraicGeometry.Space.IsEtaleLocallyDerivedFibreBetti`. -/
 theorem isEtaleLocallyDerivedFibreBetti_geometricFibreBettiFunction
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (i : ℤ) :
-    IsEtaleLocallyDerivedFibreBetti B S hS X.1 (geometricFibreBettiFunction B S hS E i) i := by
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (i : ℤ) :
+    IsEtaleLocallyDerivedFibreBetti B S hS X.obj (geometricFibreBettiFunction B S hS E i) i := by
   rw [geometricFibreBettiFunction_eq_derivedFibreBetti B S hS E hE i]
   exact isEtaleLocallyDerivedFibreBetti_derivedFibreBetti B S hS E hE i
 
@@ -214,10 +225,10 @@ Nothing is assumed beyond pseudo-coherence of `E`.  The scheme-level input is pa
 @[stacks 0D1Y "clause (2)"]
 theorem upperSemicontinuous_geometricFibreBettiFunction
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (i : ℤ) :
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (i : ℤ) :
     UpperSemicontinuous (geometricFibreBettiFunction B S hS E i) :=
-  IsEtaleLocallyDerivedFibreBetti.upperSemicontinuous B S hS X.1
-    (geometricFibreBettiFunction B S hS E i) i X.2
+  IsEtaleLocallyDerivedFibreBetti.upperSemicontinuous B S hS X.obj
+    (geometricFibreBettiFunction B S hS E i) i X.property
     (isEtaleLocallyDerivedFibreBetti_geometricFibreBettiFunction B S hS E hE i)
 
 /-- **Stacks 0D1Y, clause (3): the level sets of `β_i` are étale locally constructible.**  For a
@@ -230,9 +241,9 @@ Nothing is assumed beyond pseudo-coherence of `E`.  The scheme-level input is pa
 @[stacks 0D1Y "clause (3)"]
 theorem isEtaleLocallyConstructible_setOf_geometricFibreBettiFunction_eq
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) (i : ℤ) (n : ℕ) :
-    IsEtaleLocallyConstructible B S hS X.1 {x | geometricFibreBettiFunction B S hS E i x = n} :=
-  IsEtaleLocallyDerivedFibreBetti.isEtaleLocallyConstructible_setOf_eq B S hS X.1
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) (i : ℤ) (n : ℕ) :
+    IsEtaleLocallyConstructible B S hS X.obj {x | geometricFibreBettiFunction B S hS E i x = n} :=
+  IsEtaleLocallyDerivedFibreBetti.isEtaleLocallyConstructible_setOf_eq B S hS X.obj
     (geometricFibreBettiFunction B S hS E i) i
     (isEtaleLocallyDerivedFibreBetti_geometricFibreBettiFunction B S hS E hE i) n
 

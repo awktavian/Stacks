@@ -140,14 +140,14 @@ theorem torIndependent_of_flat_lifts
     { (Algebra.TensorProduct.lift fA (IsScalarTower.toAlgHom R R' A')
         fun _ _ => Commute.all _ _) with
       commutes' := fun r => by
-        show Algebra.TensorProduct.lift _ _ _ (1 ⊗ₜ[R] r) = _
+        change Algebra.TensorProduct.lift _ _ _ (1 ⊗ₜ[R] r) = _
         rw [Algebra.TensorProduct.lift_tmul]
         simp }
   let gB : (B ⊗[R] R') →ₐ[R'] B' :=
     { (Algebra.TensorProduct.lift fB (IsScalarTower.toAlgHom R R' B')
         fun _ _ => Commute.all _ _) with
       commutes' := fun r => by
-        show Algebra.TensorProduct.lift _ _ _ (1 ⊗ₜ[R] r) = _
+        change Algebra.TensorProduct.lift _ _ _ (1 ⊗ₜ[R] r) = _
         rw [Algebra.TensorProduct.lift_tmul]
         simp }
   rw [torIndependent_iff_subsingleton_tor] at h1 ⊢
@@ -240,8 +240,7 @@ theorem flat_tensorProduct_lift_atPrime
       (Algebra.TensorProduct.lift f (IsScalarTower.toAlgHom R S Ssh)
           fun _ _ => Commute.all _ _).toRingHom.comp c := by
     refine RingHom.ext fun z => ?_
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul a r =>
       have hca : c (a ⊗ₜ[R] r) = r ⊗ₜ[R] a := rfl
       simp only [RingHom.comp_apply, hca, AlgHom.toRingHom_eq_coe, RingHom.coe_coe,
@@ -494,7 +493,7 @@ theorem torIndependent_yoneda_of_torIndependent_scheme
         (etaleLocalRingMap_comp_chartLocalRingToEtaleLocalRing_yoneda B S hS gV vbar)
         ((eqToHom h₁).hom x)
       simp only [RingHom.comp_apply] at hcg hsqV
-      show chartLocalRingToEtaleLocalRing B S hS (yoneda.obj V₀)
+      change chartLocalRingToEtaleLocalRing B S hS (yoneda.obj V₀)
           (isAlgebraicSpace_yoneda B S hS V₀) (yonedaIdentityNeighborhood V₀ vbar)
           ((((BigFppfOver.toScheme B S hS).map gV).stalkMap
             (chartPoint B S hS (yoneda.obj V₀)
@@ -595,10 +594,10 @@ gives condition (1) by
 theorem torIndependent_of_torIndependent_scheme_diagram
     {Bs X Y PX PY : AlgebraicSpaces B S hS} (fX : X ⟶ Bs) (gY : Y ⟶ Bs)
     {U₀ V₀ W₀ : BigFppfOver B S hS}
-    (c : yoneda.obj W₀ ⟶ Bs.1) (a : yoneda.obj U₀ ⟶ X.1) (uw : U₀ ⟶ W₀)
-    (b : yoneda.obj V₀ ⟶ Y.1) (vw : V₀ ⟶ W₀)
-    (pX : PX ⟶ X) (pW : PX.1 ⟶ yoneda.obj W₀) (qY : PY ⟶ Y) (qW : PY.1 ⟶ yoneda.obj W₀)
-    (u' : yoneda.obj U₀ ⟶ PX.1) (v' : yoneda.obj V₀ ⟶ PY.1)
+    (c : yoneda.obj W₀ ⟶ Bs.obj) (a : yoneda.obj U₀ ⟶ X.obj) (uw : U₀ ⟶ W₀)
+    (b : yoneda.obj V₀ ⟶ Y.obj) (vw : V₀ ⟶ W₀)
+    (pX : PX ⟶ X) (pW : PX.obj ⟶ yoneda.obj W₀) (qY : PY ⟶ Y) (qW : PY.obj ⟶ yoneda.obj W₀)
+    (u' : yoneda.obj U₀ ⟶ PX.obj) (v' : yoneda.obj V₀ ⟶ PY.obj)
     (sqX : IsPullback pX.hom pW fX.hom c) (sqY : IsPullback qY.hom qW gY.hom c)
     (hu'X : u' ≫ pX.hom = a) (hu'W : u' ≫ pW = yoneda.map uw)
     (hv'Y : v' ≫ qY.hom = b) (hv'W : v' ≫ qW = yoneda.map vw)
@@ -608,7 +607,7 @@ theorem torIndependent_of_torIndependent_scheme_diagram
     (hvEtale : IsEtale B S hS v') (hvSurj : IsSurjective B S hS v')
     (h : AlgebraicGeometry.TorIndependent ((BigFppfOver.toScheme B S hS).map uw)
       ((BigFppfOver.toScheme B S hS).map vw)) :
-    TorIndependent X.2 Y.2 Bs.2 fX.hom gY.hom :=
+    TorIndependent X.property Y.property Bs.property fX.hom gY.hom :=
   torIndependent_of_isEtale_surjective_diagram B S hS
     (U := ⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩)
     (V := ⟨yoneda.obj V₀, isAlgebraicSpace_yoneda B S hS V₀⟩)

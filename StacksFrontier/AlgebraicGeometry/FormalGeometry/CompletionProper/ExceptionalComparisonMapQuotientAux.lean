@@ -111,12 +111,12 @@ evaluation at an open, and `r` kills that one. -/
 public theorem smul_eq_zero_of_app_eq_zero_affine {K : Y.IdealSheafData} {t : ℕ}
     {M N : Y.Modules} (f : M ⟶ N)
     (hker : idealPowerMultiple K t (kernel (C := Y.Modules) f) = ⊥)
-    (U : Y.affineOpens) {r : Γ(Y, U)} (hr : r ∈ K.ideal U ^ t) {x : Γ(M, U.1)}
-    (hx : f.app U.1 x = 0) : r • x = 0 := by
-  obtain ⟨y, hy⟩ := Stacks.Algebraization.exists_kernel_section f U.1 x hx
+    (U : Y.affineOpens) {r : Γ(Y, U)} (hr : r ∈ K.ideal U ^ t) {x : Γ(M, U.val)}
+    (hx : f.app U.val x = 0) : r • x = 0 := by
+  obtain ⟨y, hy⟩ := Stacks.Algebraization.exists_kernel_section f U.val x hx
   calc
-    r • x = r • (kernel.ι (C := Y.Modules) f).app U.1 y := by rw [hy]
-    _ = (kernel.ι (C := Y.Modules) f).app U.1 (r • y) :=
+    r • x = r • (kernel.ι (C := Y.Modules) f).app U.val y := by rw [hy]
+    _ = (kernel.ι (C := Y.Modules) f).app U.val (r • y) :=
       (Scheme.Modules.Hom.app_smul _ _ _).symm
     _ = 0 := by
       rw [affine_sections_annihilated_of_idealPowerMultiple_eq_bot hker U hr y, map_zero]
@@ -130,9 +130,9 @@ quasi-coherent modules. -/
 public theorem smul_mem_range_of_cokernel_eq_bot_affine {K : Y.IdealSheafData} {t : ℕ}
     {M N : Y.Modules} [M.IsQuasicoherent] [N.IsQuasicoherent] (f : M ⟶ N)
     (hcok : idealPowerMultiple K t (cokernel (C := Y.Modules) f) = ⊥)
-    (U : Y.affineOpens) {r : Γ(Y, U)} (hr : r ∈ K.ideal U ^ t) (y : Γ(N, U.1)) :
-    ∃ x : Γ(M, U.1), f.app U.1 x = r • y := by
-  have hzero : (cokernel.π (C := Y.Modules) f).app U.1 (r • y) = 0 := by
+    (U : Y.affineOpens) {r : Γ(Y, U)} (hr : r ∈ K.ideal U ^ t) (y : Γ(N, U.val)) :
+    ∃ x : Γ(M, U.val), f.app U.val x = r • y := by
+  have hzero : (cokernel.π (C := Y.Modules) f).app U.val (r • y) = 0 := by
     rw [Scheme.Modules.Hom.app_smul]
     exact affine_sections_annihilated_of_idealPowerMultiple_eq_bot hcok U hr _
   exact (Stacks.Algebraization.affine_sections_cokernel_exact f U (r • y)).mp hzero
@@ -153,11 +153,12 @@ variable [IsLocallyNoetherian Y] (J K : Y.IdealSheafData)
 
 /-- The projection to level `n` intertwines `c` with the level `n` of `c^` on affine sections. -/
 private theorem app_completionProjection_app_hom (n : ℕ) (U : Y.affineOpens)
-    (x : Γ(G.obj, U.1)) :
-    Scheme.Modules.Hom.app (completionProjection Y J H n) U.1 (Scheme.Modules.Hom.app c.hom U.1 x) =
-      Scheme.Modules.Hom.app (((completionFunctor Y J).map c).hom.app (op n)) U.1
-        (Scheme.Modules.Hom.app (completionProjection Y J G n) U.1 x) :=
-  congrArg (fun φ => Scheme.Modules.Hom.app φ U.1 x)
+    (x : Γ(G.obj, U.val)) :
+    Scheme.Modules.Hom.app (completionProjection Y J H n) U.val (Scheme.Modules.Hom.app c.hom
+        U.val x) =
+      Scheme.Modules.Hom.app (((completionFunctor Y J).map c).hom.app (op n)) U.val
+        (Scheme.Modules.Hom.app (completionProjection Y J G n) U.val x) :=
+  congrArg (fun φ => Scheme.Modules.Hom.app φ U.val x)
     (completionFunctor_map_quotient Y J c n).symm
 
 /-- **`𝒦 ᵗ` annihilates the cokernel of every level of `c^`.** If `𝒦 ᵗ` annihilates `Coker(c)`
@@ -190,25 +191,25 @@ public theorem idealPowerMultiple_cokernel_completionFunctor_map_eq_bot {t : ℕ
   have hepi : Epi (C := Y.Modules) (cokernel.π β) := coequalizer.π_epi
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U r hr z => ?_
   obtain ⟨w, hw⟩ :=
-    AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen (cokernel.π β) U.2 z
-  obtain ⟨y, hy⟩ : ∃ y : Γ(H.obj, U.1),
-      Scheme.Modules.Hom.app (completionProjection Y J H n) U.1 y = w :=
+    AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen (cokernel.π β) U.property z
+  obtain ⟨y, hy⟩ : ∃ y : Γ(H.obj, U.val),
+      Scheme.Modules.Hom.app (completionProjection Y J H n) U.val y = w :=
     completionProjection_app_surjective Y J H n U w
   obtain ⟨x, hx⟩ := smul_mem_range_of_cokernel_eq_bot_affine c.hom hcok U hr y
-  have hrw : r • w = Scheme.Modules.Hom.app (completionProjection Y J H n) U.1
-      (Scheme.Modules.Hom.app c.hom U.1 x) := by
+  have hrw : r • w = Scheme.Modules.Hom.app (completionProjection Y J H n) U.val
+      (Scheme.Modules.Hom.app c.hom U.val x) := by
     rw [hx, ← hy]
     exact (Scheme.Modules.Hom.app_smul _ _ _).symm
   calc
-    r • z = r • Scheme.Modules.Hom.app (cokernel.π β) U.1 w := by rw [hw]
-    _ = Scheme.Modules.Hom.app (cokernel.π β) U.1 (r • w) :=
+    r • z = r • Scheme.Modules.Hom.app (cokernel.π β) U.val w := by rw [hw]
+    _ = Scheme.Modules.Hom.app (cokernel.π β) U.val (r • w) :=
         (Scheme.Modules.Hom.app_smul _ _ _).symm
-    _ = Scheme.Modules.Hom.app (cokernel.π β) U.1
-          (Scheme.Modules.Hom.app β U.1
-            (Scheme.Modules.Hom.app (completionProjection Y J G n) U.1 x)) := by
+    _ = Scheme.Modules.Hom.app (cokernel.π β) U.val
+          (Scheme.Modules.Hom.app β U.val
+            (Scheme.Modules.Hom.app (completionProjection Y J G n) U.val x)) := by
         rw [hrw, app_completionProjection_app_hom J c]
-    _ = 0 := congrArg (fun φ => Scheme.Modules.Hom.app φ U.1
-          (Scheme.Modules.Hom.app (completionProjection Y J G n) U.1 x))
+    _ = 0 := congrArg (fun φ => Scheme.Modules.Hom.app φ U.val
+          (Scheme.Modules.Hom.app (completionProjection Y J G n) U.val x))
           (cokernel.condition β)
 
 /-- **`𝒦 ²ᵗ` annihilates the kernel of every level of `c^`.** If one power `𝒦 ᵗ` annihilates both
@@ -232,24 +233,24 @@ public theorem idealPowerMultiple_kernel_completionFunctor_map_eq_bot {t : ℕ}
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U ρ hρ z => ?_
   have hprod : ∀ s ∈ K.ideal U ^ t, ∀ r ∈ K.ideal U ^ t, (s * r) • z = 0 := by
     intro s hs r hr
-    obtain ⟨x, hx⟩ : ∃ x : Γ(G.obj, U.1),
-        Scheme.Modules.Hom.app (completionProjection Y J G n) U.1 x =
-          Scheme.Modules.Hom.app (kernel.ι β) U.1 z :=
+    obtain ⟨x, hx⟩ : ∃ x : Γ(G.obj, U.val),
+        Scheme.Modules.Hom.app (completionProjection Y J G n) U.val x =
+          Scheme.Modules.Hom.app (kernel.ι β) U.val z :=
       completionProjection_app_surjective Y J G n U _
-    have hβz : Scheme.Modules.Hom.app β U.1
-        (Scheme.Modules.Hom.app (kernel.ι β) U.1 z) = 0 :=
-      congrArg (fun φ => Scheme.Modules.Hom.app φ U.1 z) (kernel.condition β)
-    have hqc : Scheme.Modules.Hom.app (completionProjection Y J H n) U.1
-        (Scheme.Modules.Hom.app c.hom U.1 x) = 0 := by
+    have hβz : Scheme.Modules.Hom.app β U.val
+        (Scheme.Modules.Hom.app (kernel.ι β) U.val z) = 0 :=
+      congrArg (fun φ => Scheme.Modules.Hom.app φ U.val z) (kernel.condition β)
+    have hqc : Scheme.Modules.Hom.app (completionProjection Y J H n) U.val
+        (Scheme.Modules.Hom.app c.hom U.val x) = 0 := by
       rw [app_completionProjection_app_hom J c, hx]
       exact hβz
     have hmem := (completionProjection_app_eq_zero_iff Y J H n U _).1 hqc
     rw [idealPowerMultiple_toSubmodule_obj_affine J (n + 1) H.obj U] at hmem
-    have hlift : ∀ v : Γ(H.obj, U.1),
-        v ∈ J.ideal U ^ (n + 1) • (⊤ : Submodule Γ(Y, U) Γ(H.obj, U.1)) →
-        ∃ w : Γ(G.obj, U.1),
-          w ∈ J.ideal U ^ (n + 1) • (⊤ : Submodule Γ(Y, U) Γ(G.obj, U.1)) ∧
-            Scheme.Modules.Hom.app c.hom U.1 w = r • v := by
+    have hlift : ∀ v : Γ(H.obj, U.val),
+        v ∈ J.ideal U ^ (n + 1) • (⊤ : Submodule Γ(Y, U) Γ(H.obj, U.val)) →
+        ∃ w : Γ(G.obj, U.val),
+          w ∈ J.ideal U ^ (n + 1) • (⊤ : Submodule Γ(Y, U) Γ(G.obj, U.val)) ∧
+            Scheme.Modules.Hom.app c.hom U.val w = r • v := by
       intro v hv
       refine Submodule.smul_induction_on hv ?_ ?_
       · intro a ha v' _
@@ -259,23 +260,23 @@ public theorem idealPowerMultiple_kernel_completionFunctor_map_eq_bot {t : ℕ}
       · rintro v₁ v₂ ⟨w₁, hw₁, e₁⟩ ⟨w₂, hw₂, e₂⟩
         exact ⟨w₁ + w₂, add_mem hw₁ hw₂, by rw [map_add, e₁, e₂, smul_add]⟩
     obtain ⟨w, hwmem, hwc⟩ := hlift _ hmem
-    have hsub : Scheme.Modules.Hom.app c.hom U.1 (r • x - w) = 0 := by
+    have hsub : Scheme.Modules.Hom.app c.hom U.val (r • x - w) = 0 := by
       erw [map_sub, Scheme.Modules.Hom.app_smul, hwc, sub_self]
     have hs0 : s • (r • x - w) = 0 :=
       smul_eq_zero_of_app_eq_zero_affine c.hom hker U hs hsub
     rw [smul_sub, sub_eq_zero] at hs0
-    have hGker : Scheme.Modules.Hom.app (completionProjection Y J G n) U.1
+    have hGker : Scheme.Modules.Hom.app (completionProjection Y J G n) U.val
         ((s * r) • x) = 0 := by
       refine (completionProjection_app_eq_zero_iff Y J G n U _).2 ?_
       rw [idealPowerMultiple_toSubmodule_obj_affine J (n + 1) G.obj U, mul_smul, hs0]
       exact Submodule.smul_mem _ s hwmem
-    have hgz : Scheme.Modules.Hom.app (kernel.ι β) U.1 ((s * r) • z) = 0 := by
+    have hgz : Scheme.Modules.Hom.app (kernel.ι β) U.val ((s * r) • z) = 0 := by
       erw [Scheme.Modules.Hom.app_smul, ← hx, ← Scheme.Modules.Hom.app_smul]
       exact hGker
-    exact Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι β U.1
+    exact Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι β U.val
       (hgz.trans (map_zero _).symm)
   have hle : K.ideal U ^ (2 * t) ≤
-      LinearMap.ker (LinearMap.toSpanSingleton Γ(Y, U) Γ(kernel β, U.1) z) := by
+      LinearMap.ker (LinearMap.toSpanSingleton Γ(Y, U) Γ(kernel β, U.val) z) := by
     rw [two_mul, pow_add]
     exact Ideal.mul_le.2 fun s hs r hr => hprod s hs r hr
   exact hle hρ

@@ -71,7 +71,7 @@ private theorem exists_relativeDimension_image_mem {X Y : Scheme.{u}} (f : X ⟶
     (hy : b < f.fiberDimension y) :
     ∃ d : ℕ, b < (d : WithBot ℕ∞) ∧ y ∈ f '' (U d : Set X) := by
   have hq : LocallyOfFiniteType (f.fiberToSpecResidueField y) := by
-    show LocallyOfFiniteType (Limits.pullback.snd f (Y.fromSpecResidueField y))
+    change LocallyOfFiniteType (Limits.pullback.snd f (Y.fromSpecResidueField y))
     infer_instance
   have hdim : b < topologicalKrullDim (f.fiber y) := hy
   rw [topologicalKrullDim_eq_iSup_localKrullDim] at hdim
@@ -81,14 +81,14 @@ private theorem exists_relativeDimension_image_mem {X Y : Scheme.{u}} (f : X ⟶
     exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt
       (Y.residueField y) (f.fiber y) (f.fiberToSpecResidueField y) x
   let c : irreducibleComponents (f.fiber y) := ⟨Z, hZ⟩
-  let η : f.fiber y := (genericPoints.ofComponent c).1
+  let η : f.fiber y := (genericPoints.ofComponent c).val
   have hηZ : closure ({η} : Set (f.fiber y)) = Z := genericPoints.isGenericPoint_ofComponent c
   have : IsLocallyNoetherian (f.fiber y) :=
     LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField y)
   obtain ⟨d, hηd⟩ : ∃ d : ℕ, f.fiberι y η ∈ U d :=
     Opens.mem_iSup.mp (mem_of_mem_genericPoints_of_dense_scheme (f.fiber y)
-      ((iSup U).2.preimage (f.fiberι y).continuous) (hdense y)
-      (genericPoints.ofComponent c).2)
+      ((iSup U).is_open'.preimage (f.fiberι y).continuous) (hdense y)
+      (genericPoints.ofComponent c).property)
   have hηdim : topologicalKrullDimAt (f.fiber y) η = topologicalKrullDim Z := by
     rw [topologicalKrullDimAt_eq_iSup_irreducibleComponents (Y.residueField y) (f.fiber y)
       (f.fiberToSpecResidueField y) η]
@@ -99,7 +99,7 @@ private theorem exists_relativeDimension_image_mem {X Y : Scheme.{u}} (f : X ⟶
       exact Set.Subset.antisymm (hZ.2 hW.1 hZW) hZW
     exact le_antisymm (iSup_le fun W ↦ iSup_le fun hW ↦ by rw [honly W hW.1 hW.2])
       (le_iSup_of_le Z (le_iSup_of_le ⟨hZ, hηZ ▸ subset_closure (Set.mem_singleton η)⟩ le_rfl))
-  refine ⟨d, ?_, ⟨f.fiberι y η, hηd, (f.fiberHomeo y η).2⟩⟩
+  refine ⟨d, ?_, ⟨f.fiberι y η, hηd, (f.fiberHomeo y η).property⟩⟩
   calc b < topologicalKrullDimAt (f.fiber y) x := hx
     _ = topologicalKrullDim Z := hZdim.symm
     _ = topologicalKrullDimAt (f.fiber y) η := hηdim.symm
@@ -116,7 +116,7 @@ public lemma lowerSemicontinuous_fiberDimension {X Y : Scheme.{u}} (f : X ⟶ Y)
   rw [lowerSemicontinuous_iff_isOpen_preimage]
   intro b
   have hlevel : f.fiberDimension ⁻¹' Set.Ioi b =
-      ⋃ d : {d : ℕ // b < (d : WithBot ℕ∞)}, f '' (U d.1 : Set X) := by
+      ⋃ d : {d : ℕ // b < (d : WithBot ℕ∞)}, f '' (U d.val : Set X) := by
     ext y
     simp only [Set.mem_preimage, Set.mem_iUnion, Set.mem_Ioi]
     constructor
@@ -124,11 +124,12 @@ public lemma lowerSemicontinuous_fiberDimension {X Y : Scheme.{u}} (f : X ⟶ Y)
       obtain ⟨d, hd, hdy⟩ := exists_relativeDimension_image_mem f U hdense hrel b hy
       exact ⟨⟨d, hd⟩, hdy⟩
     · rintro ⟨d, x, hx, rfl⟩
-      exact lt_of_lt_of_le d.2 (Scheme.Hom.le_fiberDimension_of_le_topologicalKrullDimAt_fiber f
-        rfl (topologicalKrullDimAt_fiber_eq_of_relativeDimension f (U d.1) d.1 (hrel d.1) x
+      exact lt_of_lt_of_le d.property
+        (Scheme.Hom.le_fiberDimension_of_le_topologicalKrullDimAt_fiber f
+        rfl (topologicalKrullDimAt_fiber_eq_of_relativeDimension f (U d.val) d.val (hrel d.val) x
           hx).ge)
   rw [hlevel]
-  exact isOpen_iUnion fun d ↦ f.isOpenMap _ (U d.1).2
+  exact isOpen_iUnion fun d ↦ f.isOpenMap _ (U d.val).is_open'
 
 end AlgebraicGeometry
 

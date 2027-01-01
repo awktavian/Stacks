@@ -70,9 +70,6 @@ namespace AlgebraicGeometry.Stack
 
 universe u w v₁ u₁ v₂ u₂
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] FlatFppf.hasSheafify_fppf_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_fppf_addCommGrpCat enoughInjectives_fppfModules
 

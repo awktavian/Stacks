@@ -192,11 +192,11 @@ private theorem exists_specializes_of_mem_closure_isOpen_scheme
   have : QuasiSober V := V.isOpenEmbedding'.quasiSober
   have hx' : (⟨x, hxV⟩ : V) ∈ closure (Subtype.val ⁻¹' D) := by
     rw [← V.isOpenEmbedding'.isOpenMap.preimage_closure_eq_closure_preimage
-      continuous_subtype_val]
+      continuous_subtypeVal]
     exact hx
   obtain ⟨y, hy, hspec⟩ := exists_specializes_of_mem_closure_isOpen
-    (hfinite V hV.isCompact) (hD.preimage continuous_subtype_val) hx'
-  exact ⟨y.val, hy, hspec.map continuous_subtype_val⟩
+    (hfinite V hV.isCompact) (hD.preimage continuous_subtypeVal) hx'
+  exact ⟨y.val, hy, hspec.map continuous_subtypeVal⟩
 
 /-! ### Shrinking a neighbourhood until two sections agree -/
 

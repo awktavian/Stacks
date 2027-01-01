@@ -67,7 +67,7 @@ private theorem _root_.AlgebraicGeometry.Scheme.exists_germ_eq_one_of_isIdempote
     (Y : Scheme.{u}) [_root_.AlgebraicGeometry.IsReduced Y] (r : Γ(Y, ⊤))
     (hr : IsIdempotentElem r) (h0 : r ≠ 0) :
     ∃ x, (Y.presheaf.germ ⊤ x trivial).hom r = 1 := by
-  obtain ⟨x, hx⟩ : (Y.basicOpen r : Set Y).Nonempty := Set.nonempty_iff_ne_empty.mpr fun h =>
+  obtain ⟨x, hx⟩ : (Y.basicOpen r : Set Y).Nonempty := Set.ne_empty_iff_nonempty.mp fun h =>
     h0 ((_root_.AlgebraicGeometry.basicOpen_eq_bot_iff r).mp (TopologicalSpace.Opens.ext h))
   exact ⟨x, (IsIdempotentElem.iff_eq_one_of_isUnit ((Scheme.mem_basicOpen_top _ r x).mp hx)).mp
     (hr.map (Y.presheaf.germ ⊤ x trivial).hom)⟩
@@ -211,11 +211,11 @@ theorem isSeparable_componentFunctions_of_finite
   have hfinite : Module.Finite k (componentFunctions B (Spec (.of k)) hS X c) :=
     finite_componentFunctions_of_finite k B hS X hfin fac c
   have hsepExt :
-      Algebra.IsSeparableExtension k (componentFunctions B (Spec (.of k)) hS X c) :=
-    ((Algebra.isSeparableExtension_tfae k (componentFunctions B (Spec (.of k)) hS X c)
+      Algebra.IsTranscendentalSeparable k (componentFunctions B (Spec (.of k)) hS X c) :=
+    ((Algebra.isTranscendentalSeparable_tfae k (componentFunctions B (Spec (.of k)) hS X c)
       (ringExpChar k)).out 4 1).mp (isGeometricallyReduced_componentFunctions k B hS X hX hgr fac c)
   exact ⟨hfield, hfinite,
-    Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension k
+    Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isTranscendentalSeparable k
       (componentFunctions B (Spec (.of k)) hS X c)⟩
 
 end Field

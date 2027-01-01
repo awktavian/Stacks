@@ -157,7 +157,7 @@ theorem deltaDimension_closureImage_of_properCycleDegree_ne_zero (sX : X ⟶ D.s
         (D.isDecentSpace_of_isGood sY hY) f Z) = deltaDimension D sX Z := by
   by_contra hne
   refine hZ ?_
-  show (if deltaDimension D sY (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
+  change (if deltaDimension D sY (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
       hY.1 (D.isDecentSpace_of_isGood sY hY) f Z) = deltaDimension D sX Z then
     ((functionFieldDegree D sX hX sY hY f Z : ℤ)) else 0) = 0
   split_ifs
@@ -213,7 +213,7 @@ variable (D : BaseSpaceDimensionSituation.{u})
 
 /-- The point sets of the integral closed subspaces with a nonzero coefficient: the family whose
 local finiteness is the cycle condition on `α`. -/
-abbrev cycleSupportFamily (α : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ)
+noncomputable abbrev cycleSupportFamily (α : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     Set (points D.site D.base D.base_mem X) :=
   if α Z = 0 then ∅ else subspacePointSet D.site D.base D.base_mem X Z.subspace
@@ -271,7 +271,7 @@ theorem finite_properCycleFibre (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y 
   refine hVfin.subset ?_
   rintro Z ⟨hZne, hZim⟩
   refine ⟨Z'.ambientGenericPoint D.site D.base D.base_mem, ?_, mem_of_mem_nhds hV⟩
-  show Z'.ambientGenericPoint D.site D.base D.base_mem ∈
+  change Z'.ambientGenericPoint D.site D.base D.base_mem ∈
     closure (pointsMap D.site D.base D.base_mem X f '' cycleSupportFamily D α Z)
   rw [closure_image_cycleSupportFamily D sY hY f α hZne, hZim,
     ← Z'.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hY.1]
@@ -346,28 +346,28 @@ integral closed subspace carrying a nonzero coefficient has δ-dimension `k`. -/
 theorem properCyclePushforwardCoeff_mem_cyclesOfDimension (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (sY : Y ⟶ D.space) (hY : D.IsGood sY) {f : X ⟶ Y} (hfB : f ≫ sY = sX)
     (hf : IsQuasiCompact D.site D.base D.base_mem f) (k : ℤ) (α : CycleGroup D sX k) :
-    properCyclePushforwardCoeff D sX hX sY hY f α.1 ∈ cyclesOfDimension D sY k := by
-  obtain ⟨hαfin, hαdim⟩ := α.2
+    properCyclePushforwardCoeff D sX hX sY hY f α.val ∈ cyclesOfDimension D sY k := by
+  obtain ⟨hαfin, hαdim⟩ := α.property
   obtain ⟨hlf, -⟩ := locallyFinite_closure_image_pointsMap D sX hX sY hY hfB hf
-    (cycleSupportFamily D α.1) (isClosed_cycleSupportFamily D sX hX α.1) hαfin
+    (cycleSupportFamily D α.val) (isClosed_cycleSupportFamily D sX hX α.val) hαfin
   refine ⟨fun x => ?_, fun Z' hZ' => ?_⟩
   · obtain ⟨V, hV, hVfin⟩ := hlf x
     refine ⟨V, hV, (hVfin.image (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
       hY.1 (D.isDecentSpace_of_isGood sY hY) f)).subset ?_⟩
     rintro Z' ⟨p, hp, hpV⟩
-    have hp' : p ∈ (if properCyclePushforwardCoeff D sX hX sY hY f α.1 Z' = 0 then
+    have hp' : p ∈ (if properCyclePushforwardCoeff D sX hX sY hY f α.val Z' = 0 then
         (∅ : Set (points D.site D.base D.base_mem Y))
       else subspacePointSet D.site D.base D.base_mem Y Z'.subspace) := hp
     split_ifs at hp' with hcoeff
     · exact absurd hp' (Set.notMem_empty p)
     obtain ⟨Z, hZne, hZim, -⟩ :=
-      exists_of_properPushforwardCoeff_ne_zero D sX hX sY hY f α.1 hcoeff
+      exists_of_properPushforwardCoeff_ne_zero D sX hX sY hY f α.val hcoeff
     refine ⟨Z, ⟨p, ?_, hpV⟩, hZim⟩
-    show p ∈ closure (pointsMap D.site D.base D.base_mem X f '' cycleSupportFamily D α.1 Z)
-    rw [closure_image_cycleSupportFamily D sY hY f α.1 hZne, hZim]
+    change p ∈ closure (pointsMap D.site D.base D.base_mem X f '' cycleSupportFamily D α.val Z)
+    rw [closure_image_cycleSupportFamily D sY hY f α.val hZne, hZim]
     exact hp'
   · obtain ⟨Z, hZne, hZim, hdeg⟩ :=
-      exists_of_properPushforwardCoeff_ne_zero D sX hX sY hY f α.1 hZ'
+      exists_of_properPushforwardCoeff_ne_zero D sX hX sY hY f α.val hZ'
     rw [← hZim, deltaDimension_closureImage_of_properCycleDegree_ne_zero D sX hX sY hY f hdeg]
     exact hαdim Z hZne
 
@@ -381,23 +381,24 @@ noncomputable def properCyclePushforward (sX : X ⟶ D.space) (hX : D.IsGood sX)
     (hY : D.IsGood sY) {f : X ⟶ Y} (hfB : f ≫ sY = sX)
     (hf : IsQuasiCompact D.site D.base D.base_mem f) (k : ℤ) :
     CycleGroup D sX k →+ CycleGroup D sY k where
-  toFun α := ⟨properCyclePushforwardCoeff D sX hX sY hY f α.1,
+  toFun α := ⟨properCyclePushforwardCoeff D sX hX sY hY f α.val,
     properCyclePushforwardCoeff_mem_cyclesOfDimension D sX hX sY hY hfB hf k α⟩
   map_zero' := by
     refine Subtype.ext (funext fun Z' => ?_)
-    change properCyclePushforwardCoeff D sX hX sY hY f (0 : CycleGroup D sX k).1 Z' = 0
+    change properCyclePushforwardCoeff D sX hX sY hY f (0 : CycleGroup D sX k).val Z' = 0
     exact finsum_eq_zero_of_forall_eq_zero fun Z => by
       change (0 : IntegralClosedSubspace D.site D.base D.base_mem X → ℤ) Z * _ = 0
       rw [Pi.zero_apply, zero_mul]
   map_add' := by
     intro α β
     refine Subtype.ext (funext fun Z' => ?_)
-    change properCyclePushforwardCoeff D sX hX sY hY f (α.1 + β.1) Z' =
-      properCyclePushforwardCoeff D sX hX sY hY f α.1 Z' +
-        properCyclePushforwardCoeff D sX hX sY hY f β.1 Z'
+    change properCyclePushforwardCoeff D sX hX sY hY f (α.val + β.val) Z' =
+      properCyclePushforwardCoeff D sX hX sY hY f α.val Z' +
+        properCyclePushforwardCoeff D sX hX sY hY f β.val Z'
     rw [properCyclePushforwardCoeff, properCyclePushforwardCoeff, properCyclePushforwardCoeff,
-      ← finsum_add_distrib (hasFiniteSupport_properCycleMult D sX hX sY hY hfB hf α.1 α.2.1 Z')
-        (hasFiniteSupport_properCycleMult D sX hX sY hY hfB hf β.1 β.2.1 Z')]
+      ← finsum_add_distrib
+          (hasFiniteSupport_properCycleMult D sX hX sY hY hfB hf α.val α.property.1 Z')
+        (hasFiniteSupport_properCycleMult D sX hX sY hY hfB hf β.val β.property.1 Z')]
     exact finsum_congr fun Z => by rw [Pi.add_apply, add_mul]
 
 /-- The coefficient of the proper pushforward at an integral
@@ -406,9 +407,9 @@ theorem properPushforward_apply (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y 
     (hY : D.IsGood sY) {f : X ⟶ Y} (hfB : f ≫ sY = sX)
     (hf : IsQuasiCompact D.site D.base D.base_mem f) (k : ℤ) (α : CycleGroup D sX k)
     (Z' : IntegralClosedSubspace D.site D.base D.base_mem Y) :
-    (properCyclePushforward D sX hX sY hY hfB hf k α).1 Z' =
+    (properCyclePushforward D sX hX sY hY hfB hf k α).val Z' =
       ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-        α.1 Z * properCycleMult D sX hX sY hY f Z Z' :=
+        α.val Z * properCycleMult D sX hX sY hY f Z Z' :=
   rfl
 
 end Pushforward

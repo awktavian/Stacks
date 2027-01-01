@@ -8,6 +8,7 @@ public import Mathlib.CategoryTheory.MorphismProperty.Ind
 public import Mathlib.CategoryTheory.Presentable.StrongGenerator
 public import Mathlib.RingTheory.Flat.Localization
 public import Mathlib.RingTheory.Ideal.Pure
+public import Mathlib.RingTheory.Ideal.IdempotentFG
 public import Mathlib.RingTheory.RingHom.Etale
 public import Mathlib.RingTheory.RingHom.Locally
 public import Mathlib.RingTheory.Smooth.NoetherianDescent
@@ -411,8 +412,7 @@ private lemma interMap_injective (A₀ B T₀ : Type u) [CommRing A₀] [CommRin
   have hagree : ∀ z : ↥(interAlg A₀ B s) ⊗[A₀] T₀,
       interMap A₀ B T₀ s z = LinearMap.rTensor T₀ (interAlg A₀ B s).val.toLinearMap z := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul a t => simp [interMap]
     | add x y hx hy => simp [hx, hy]
   intro x y hxy
@@ -434,8 +434,7 @@ private lemma exists_interMap_eq {A₀ B T₀ : Type u} [CommRing A₀] [CommRin
     [Algebra A₀ B] [Algebra A₀ T₀] (ξ : B ⊗[A₀] T₀) :
     ∃ s : Finset B, ∃ x, interMap A₀ B T₀ s x = ξ := by
   classical
-  induction ξ using TensorProduct.induction_on with
-  | zero => exact ⟨∅, 0, by rw [map_zero]⟩
+  induction ξ using TensorProduct.inductionOn with
   | tmul b t =>
       refine ⟨{b}, (⟨b, Algebra.subset_adjoin (by simp)⟩ : ↥(interAlg A₀ B {b})) ⊗ₜ t, ?_⟩
       rw [interMap, Algebra.TensorProduct.map_tmul, AlgHom.id_apply, Subalgebra.val_apply]
@@ -484,8 +483,7 @@ private lemma adjoin_tmul_image_eq_top {A₀ A T₀ : Type u} [CommRing A₀] [C
         exact mul_mem hx hy
   have h2 : ∀ ξ : A ⊗[A₀] T₀, ξ ∈ C := by
     intro ξ
-    induction ξ using TensorProduct.induction_on with
-    | zero => exact zero_mem _
+    induction ξ using TensorProduct.inductionOn with
     | tmul a t =>
         rw [show a ⊗ₜ[A₀] t = (algebraMap A (A ⊗[A₀] T₀) a) * ((1 : A) ⊗ₜ[A₀] t) from by
           rw [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.tmul_mul_tmul,
@@ -610,18 +608,18 @@ private lemma exists_finite_cover_equations {B Ξ : Type u} [CommRing B] [CommRi
   obtain ⟨r, u, N, hru, hy, hinv⟩ := exists_equations_of_isStandardOpenImmersion (R := B) g
   exact ⟨r, u, N, hru, fun y _ ↦ hy y, hinv⟩
 
-/-- **A local isomorphism descends to a subalgebra of finite type over `ℤ`.** If `T` is a local
-isomorphism over `B`, then there is a ring `A` of finite type over `ℤ` with a map to `B` and a
-local isomorphism `A → T'` whose base change along `A → B` is `T`. -/
-private lemma exists_intermediate_isLocalIso (B T : Type u) [CommRing B] [CommRing T]
-    [Algebra B T] [Algebra.IsLocalIso B T] :
+/-- `exists_intermediate_isLocalIso` for `B ⊗[A₀] T₀`, with `T₀` étale over a ring `A₀` of finite
+type over `ℤ`. The base ring `A₀` is a variable: were it a subalgebra of `B`, instance search for
+the algebra structures of the intermediate subalgebras `interAlg A₀ B s` would also try the
+instances of subalgebras at `A₀`. -/
+private lemma exists_intermediate_isLocalIso_tensorProduct {A₀ B T₀ : Type u} [CommRing A₀]
+    [CommRing B] [CommRing T₀] [Algebra A₀ B] [Algebra A₀ T₀] [Algebra.Etale A₀ T₀]
+    [Algebra.IsLocalIso B (B ⊗[A₀] T₀)] (hA₀ : Algebra.FiniteType ℤ A₀) :
     ∃ (A : Type u) (_ : CommRing A) (_ : Algebra A B) (T' : Type u) (_ : CommRing T')
       (_ : Algebra A T'), Algebra.FiniteType ℤ A ∧ Algebra.IsLocalIso A T' ∧
-      Nonempty (T ≃ₐ[B] B ⊗[A] T') := by
+      Nonempty (B ⊗[A₀] T₀ ≃ₐ[B] B ⊗[A] T') := by
   classical
-  obtain ⟨A₀, T₀, _, _, hA₀fg, hT₀et, ⟨e⟩⟩ := Algebra.Etale.exists_subalgebra_fg ℤ B T
-  have hLI : Algebra.IsLocalIso B (B ⊗[A₀] T₀) := Algebra.IsLocalIso.of_algEquiv e
-  obtain ⟨s₀, hs₀⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra ↥A₀ T₀).FG)
+  obtain ⟨s₀, hs₀⟩ := (Algebra.FiniteType.out : (⊤ : Subalgebra A₀ T₀).FG)
   obtain ⟨G, hGspan, hdata⟩ := exists_finite_cover_equations (B := B) (Ξ := B ⊗[A₀] T₀)
     (s₀.image (fun t ↦ (1 : B) ⊗ₜ[A₀] t))
   choose! r u N hru hy hinv using hdata
@@ -634,14 +632,14 @@ private lemma exists_intermediate_isLocalIso (B T : Type u) [CommRing B] [CommRi
     obtain ⟨f, hf⟩ := h1
     exact ⟨f, by simpa using hf.2⟩
   -- all the data lives over one subalgebra of finite type
-  obtain ⟨s₁, hs₁⟩ := exists_interMap_eq_finset (A₀ := ↥A₀) (B := B) (T₀ := T₀)
+  obtain ⟨s₁, hs₁⟩ := exists_interMap_eq_finset (A₀ := A₀) (B := B) (T₀ := T₀)
     (G ∪ G.image u ∪ G.image c)
   set sfin : Finset B := s₁ ∪ (G.image r ∪ G.image b ∪
     (G ×ˢ s₀.image (fun t ↦ (1 : B) ⊗ₜ[A₀] t)).image (fun q ↦ a q.1 q.2)) with hsfin
-  have hmemA : ∀ x ∈ sfin, x ∈ interAlg ↥A₀ B sfin := fun x hx ↦
+  have hmemA : ∀ x ∈ sfin, x ∈ interAlg A₀ B sfin := fun x hx ↦
     Algebra.subset_adjoin (by simpa using hx)
   have hliftex : ∀ ξ ∈ G ∪ G.image u ∪ G.image c,
-      ∃ x : ↥(interAlg ↥A₀ B sfin) ⊗[↥A₀] T₀, interMap ↥A₀ B T₀ sfin x = ξ := fun ξ hξ ↦
+      ∃ x : ↥(interAlg A₀ B sfin) ⊗[A₀] T₀, interMap A₀ B T₀ sfin x = ξ := fun ξ hξ ↦
     exists_interMap_eq_mono Finset.subset_union_left (hs₁ ξ hξ)
   choose! lift hlift using hliftex
   -- membership bookkeeping
@@ -653,35 +651,46 @@ private lemma exists_intermediate_isLocalIso (B T : Type u) [CommRing B] [CommRi
   have hcmem : ∀ g ∈ G, c g ∈ G ∪ G.image u ∪ G.image c := fun g hg ↦ by
     simp only [Finset.mem_union, Finset.mem_image]
     exact Or.inr ⟨g, hg, rfl⟩
-  have hrmem : ∀ g ∈ G, r g ∈ interAlg ↥A₀ B sfin := fun g hg ↦ by
+  have hrmem : ∀ g ∈ G, r g ∈ interAlg A₀ B sfin := fun g hg ↦ by
     refine hmemA _ ?_
     simp only [hsfin, Finset.mem_union, Finset.mem_image]
     exact Or.inr (Or.inl (Or.inl ⟨g, hg, rfl⟩))
-  have hbmem : ∀ g ∈ G, b g ∈ interAlg ↥A₀ B sfin := fun g hg ↦ by
+  have hbmem : ∀ g ∈ G, b g ∈ interAlg A₀ B sfin := fun g hg ↦ by
     refine hmemA _ ?_
     simp only [hsfin, Finset.mem_union, Finset.mem_image]
     exact Or.inr (Or.inl (Or.inr ⟨g, hg, rfl⟩))
-  have hamem : ∀ g ∈ G, ∀ t ∈ s₀, a g ((1 : B) ⊗ₜ[↥A₀] t) ∈ interAlg ↥A₀ B sfin :=
+  have hamem : ∀ g ∈ G, ∀ t ∈ s₀, a g ((1 : B) ⊗ₜ[A₀] t) ∈ interAlg A₀ B sfin :=
     fun g hg t ht ↦ by
       refine hmemA _ ?_
       simp only [hsfin, Finset.mem_union, Finset.mem_image]
-      exact Or.inr (Or.inr ⟨(g, (1 : B) ⊗ₜ[↥A₀] t),
+      exact Or.inr (Or.inr ⟨(g, (1 : B) ⊗ₜ[A₀] t),
         Finset.mem_product.mpr ⟨hg, Finset.mem_image.mpr ⟨t, ht, rfl⟩⟩, rfl⟩)
-  have hLIdown : Algebra.IsLocalIso ↥(interAlg ↥A₀ B sfin)
-      (↥(interAlg ↥A₀ B sfin) ⊗[↥A₀] T₀) :=
+  have hLIdown : Algebra.IsLocalIso ↥(interAlg A₀ B sfin) (↥(interAlg A₀ B sfin) ⊗[A₀] T₀) :=
     isLocalIso_interAlg sfin s₀ hs₀ G r b u c N n' m' a n m lift
       (fun g hg ↦ hlift g (hgmem g hg)) (fun g hg ↦ hlift (u g) (humem g hg))
       (fun g hg ↦ hlift (c g) (hcmem g hg)) hrmem hbmem hamem hc hru
       (fun g hg t ht ↦ ha g hg _ (Finset.mem_image.mpr ⟨t, ht, rfl⟩)) hb
   -- finite type over `ℤ`
-  have hftA : Algebra.FiniteType ℤ ↥(interAlg ↥A₀ B sfin) := by
-    have h0 : Algebra.FiniteType ℤ ↥A₀ := ⟨A₀.fg_top.mpr hA₀fg⟩
-    have h1 : Algebra.FiniteType ↥A₀ ↥(interAlg ↥A₀ B sfin) :=
-      ⟨(Subalgebra.fg_top _).mpr ⟨sfin, rfl⟩⟩
-    exact Algebra.FiniteType.trans h0 h1
-  exact ⟨↥(interAlg ↥A₀ B sfin), inferInstance, inferInstance, _, inferInstance, inferInstance,
+  have hftA : Algebra.FiniteType ℤ ↥(interAlg A₀ B sfin) :=
+    hA₀.trans ⟨(Subalgebra.fg_top _).mpr ⟨sfin, rfl⟩⟩
+  exact ⟨↥(interAlg A₀ B sfin), inferInstance, inferInstance, _, inferInstance, inferInstance,
     hftA, hLIdown,
-    ⟨e.trans (Algebra.TensorProduct.cancelBaseChange ↥A₀ ↥(interAlg ↥A₀ B sfin) B B T₀).symm⟩⟩
+    ⟨(Algebra.TensorProduct.cancelBaseChange A₀ ↥(interAlg A₀ B sfin) B B T₀).symm⟩⟩
+
+/-- **A local isomorphism descends to a subalgebra of finite type over `ℤ`.** If `T` is a local
+isomorphism over `B`, then there is a ring `A` of finite type over `ℤ` with a map to `B` and a
+local isomorphism `A → T'` whose base change along `A → B` is `T`. -/
+private lemma exists_intermediate_isLocalIso (B T : Type u) [CommRing B] [CommRing T]
+    [Algebra B T] [Algebra.IsLocalIso B T] :
+    ∃ (A : Type u) (_ : CommRing A) (_ : Algebra A B) (T' : Type u) (_ : CommRing T')
+      (_ : Algebra A T'), Algebra.FiniteType ℤ A ∧ Algebra.IsLocalIso A T' ∧
+      Nonempty (T ≃ₐ[B] B ⊗[A] T') := by
+  obtain ⟨A₀, T₀, _, _, hA₀fg, hT₀et, ⟨e⟩⟩ := Algebra.Etale.exists_subalgebra_fg ℤ B T
+  have hLI : Algebra.IsLocalIso B (B ⊗[A₀] T₀) := Algebra.IsLocalIso.of_algEquiv e
+  obtain ⟨A, _, _, T', _, _, hA, hT', ⟨e'⟩⟩ :=
+    exists_intermediate_isLocalIso_tensorProduct (A₀ := ↥A₀) (B := B) (T₀ := T₀)
+      ⟨A₀.fg_top.mpr hA₀fg⟩
+  exact ⟨A, _, _, T', _, _, hA, hT', ⟨e.trans e'⟩⟩
 
 /-! ## Spreading out a local isomorphism over a filtered colimit -/
 
@@ -784,7 +793,7 @@ private theorem ind_localIso_iff_ind_algebraMap {R Λ : Type u} [CommRing R] [Co
   have hinv : (CommAlgCat.localIso.{u, u} R) = (CommRingCat.localIso.{u}).underObj.inverseImage
       (commAlgCatEquivUnder (CommRingCat.of R)).functor := by
     ext S
-    show Algebra.IsLocalIso R S ↔
+    change Algebra.IsLocalIso R S ↔
       RingHom.Locally RingHom.IsStandardOpenImmersion (algebraMap R S)
     exact Algebra.isLocalIso_iff_locally
   rw [MorphismProperty.ind_iff_ind_underMk,
@@ -844,7 +853,7 @@ private theorem isLocalIso_changeBase {A : Type u} {A' : Type*} {E : Type*} [Com
   have h1 : Algebra.IsStandardOpenImmersion A' A :=
     Algebra.IsStandardOpenImmersion.of_bijective eA.symm.bijective
   have h2 : IsScalarTower A' A E := IsScalarTower.of_algebraMap_eq fun a' ↦ by
-    show algebraMap A' E a' = algebraMap A E (eA.symm a')
+    change algebraMap A' E a' = algebraMap A E (eA.symm a')
     rw [he, eA.apply_symm_apply]
   exact Algebra.IsLocalIso.trans A' A E
 
@@ -861,7 +870,7 @@ private theorem ind_localIso_changeScalars {A : Type u} {B : Type v} {T : Type w
     refine ⟨J, inferInstance, inferInstance, pres.map E.functor, fun j ↦ ?_⟩
     exact @isLocalIso_changeBase A B (pres.diag.obj j) _ _ _ (pres.diag.obj j).algebra
       ((StacksDraft.commAlgChangeScalars e).obj (pres.diag.obj j)).algebra e (fun a ↦ by
-        show algebraMap A (pres.diag.obj j) a =
+        change algebraMap A (pres.diag.obj j) a =
           algebraMap A (pres.diag.obj j) (e.symm (e a))
         rw [e.symm_apply_apply]) (hp j)
   refine (CommAlgCat.localIso.{v, w} B).ind.prop_of_iso ?_ ht
@@ -870,7 +879,7 @@ private theorem ind_localIso_changeScalars {A : Type u} {B : Type v} {T : Type w
     { toRingEquiv := RingEquiv.refl T
       commutes' := by
         intro b
-        show algebraMap A T (e.symm b) = algebraMap B T b
+        change algebraMap A T (e.symm b) = algebraMap B T b
         rw [he, e.apply_symm_apply] }
 
 /-- Ind-Zariski-ness transports along a commuting square of ring equivalences, even when the two
@@ -898,16 +907,16 @@ private theorem isIndZariski_ofEquivAux {A B : Type u} {A' B' : Type v}
     { toRingHom := eB.symm.toRingHom.comp (f.toRingHom.comp eC.toRingEquiv.toRingHom)
       commutes' := by
         intro a
-        show eB.symm (f (eC (algebraMap A (Shrink C) a))) = _
+        change eB.symm (f (eC (algebraMap A (Shrink C) a))) = _
         rw [eC.commutes]
-        show eB.symm (f (algebraMap A' C (eA a))) = _
+        change eB.symm (f (algebraMap A' C (eA a))) = _
         rw [f.commutes, ← he, eB.symm_apply_apply] }
   let _ : Algebra.FinitePresentation A (Shrink.{u} C) :=
     Algebra.FinitePresentation.equiv eC.symm
   obtain ⟨E, _, _, hli, g, h, hgh⟩ := hi _ f'
   let _ : Algebra A' E := ((algebraMap A E).comp eA.symm.toRingHom).toAlgebra
   have hli' : Algebra.IsLocalIso A' E := isLocalIso_changeBase eA (fun a ↦ by
-    show algebraMap A E a = algebraMap A E (eA.symm (eA a))
+    change algebraMap A E a = algebraMap A E (eA.symm (eA a))
     rw [eA.symm_apply_apply])
   let _ : Algebra A' A := eA.symm.toRingHom.toAlgebra
   have htower : IsScalarTower A' A E := IsScalarTower.of_algebraMap_eq' rfl
@@ -925,22 +934,22 @@ private theorem isIndZariski_ofEquivAux {A B : Type u} {A' B' : Type v}
       commutes' := ?_ }, ?_⟩
   · intro a
     apply eE.injective
-    show eE (eE.symm (g (eC.symm (algebraMap A' C a)))) = _
+    change eE (eE.symm (g (eC.symm (algebraMap A' C a)))) = _
     rw [eE.apply_symm_apply, eE.commutes]
     have hc : algebraMap A' C a = algebraMap A C (eA.symm a) := by
-      show _ = algebraMap A' C (eA (eA.symm a))
+      change _ = algebraMap A' C (eA (eA.symm a))
       rw [eA.apply_symm_apply]
     rw [hc, eC.symm.commutes, g.commutes]
     rfl
   · intro a
-    show eB (h (eE (algebraMap A' (Shrink E) a))) = _
+    change eB (h (eE (algebraMap A' (Shrink E) a))) = _
     rw [eE.commutes]
-    show eB (h (algebraMap A E (eA.symm a))) = _
+    change eB (h (algebraMap A E (eA.symm a))) = _
     rw [h.commutes, he, eA.apply_symm_apply]
   · ext c
-    show eB (h (eE (eE.symm (g (eC.symm c))))) = f c
+    change eB (h (eE (eE.symm (g (eC.symm c))))) = f c
     rw [eE.apply_symm_apply, ← AlgHom.comp_apply, hgh]
-    show eB (eB.symm (f (eC (eC.symm c)))) = f c
+    change eB (eB.symm (f (eC (eC.symm c)))) = f c
     rw [eC.apply_symm_apply, eB.apply_symm_apply]
 
 /-- Ind-Zariski-ness of `A → B` is ind-Zariski-ness of the fully lifted map `ULift A → ULift B`,
@@ -968,7 +977,7 @@ theorem Algebra.IsIndZariski.of_equiv {A B A' B' : Type*}
   exact isIndZariski_ofEquivAux
     (ULift.ringEquiv.trans (eA.trans ULift.ringEquiv.symm))
     (ULift.ringEquiv.trans (eB.trans ULift.ringEquiv.symm))
-    (fun a ↦ ULift.ext _ _ (he a.down)) hi
+    (fun a ↦ ULift.ext (he a.down)) hi
 
 /-- The composition of two ind-Zariski algebra maps, in a single universe. -/
 private theorem commAlgCat_ind_localIso_comp {A B C : Type u} [CommRing A] [CommRing B]

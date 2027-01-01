@@ -35,6 +35,10 @@ basic opens suffice by quasi-compactness.
 * `Stacks.EtaleCohomology.exists_pieces_of_isConstructibleOnEveryBigSite`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

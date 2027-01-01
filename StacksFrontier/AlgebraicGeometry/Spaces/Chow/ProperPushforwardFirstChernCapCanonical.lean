@@ -86,18 +86,18 @@ theorem chowClassCanonical_firstChernCapCycleMap_chernPulledRule (α : CycleGrou
             (modulePullbackInvertible q L hL) k) α) =
       chowClassCanonical.{u + 1} D sX hX k
         (firstChernCapCycleMap D sX hX k (chernPulledRule D hX hY q L hL k) α) := by
-  let I := {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0}
-  have hdim : ∀ i : I, deltaDimension D sX i.1 = k + 1 := fun i => α.2.2 i.1 i.2
-  have hcover : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W ≠ 0 →
-      ∃ i : I, i.1 = W := fun W hW => ⟨⟨W, hW⟩, rfl⟩
+  let I := {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0}
+  have hdim : ∀ i : I, deltaDimension D sX i.val = k + 1 := fun i => α.property.2 i.val i.property
+  have hcover : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W ≠ 0 →
+      ∃ i : I, i.val = W := fun W hW => ⟨⟨W, hW⟩, rfl⟩
   have hsum := fun R => firstChernCapCycleMap_eq_cycleFamilySum D sX hX k R α Subtype.val
     Subtype.val_injective (locallyFinite_cycleSupport α) hdim hcover
   rw [hsum, hsum, ← sub_eq_zero, ← map_sub, ← cycleFamilySum_sub]
   refine chowClassCanonical_cycleFamilySum_eq_zero.{u + 1} D sX hX k Subtype.val
     (locallyFinite_cycleSupport α) _ hdim fun i => ?_
-  have h := isPrincipalDivisorCycleOfGood_canonicalPullbackRule_sub D hX hY q L hL i.1
-    (chernComponentMap D hX hY q i.1) (chernComponentMap_comp_ι D hX hY q i.1) k (hdim i)
-    (by rw [deltaDimensionClosed_univ_integralClosedSubspace D sX hX i.1, hdim i]) (α.1 i.1)
+  have h := isPrincipalDivisorCycleOfGood_canonicalPullbackRule_sub D hX hY q L hL i.val
+    (chernComponentMap D hX hY q i.val) (chernComponentMap_comp_ι D hX hY q i.val) k (hdim i)
+    (by rw [deltaDimensionClosed_univ_integralClosedSubspace D sX hX i.val, hdim i]) (α.val i.val)
   rwa [smul_sub] at h
 
 /-- **The projection formula at the level of cycles, for the rule of the pulled-back sections.**
@@ -168,7 +168,7 @@ theorem chowClassCanonical_properPushforward_canonicalFirstChernCap_of_component
     hY q hqB hq L hL k α, chowClassCanonical_eq_iff_rationallyEquivalentCanonical]
   have h := (chowClassCanonical_eq_iff_rationallyEquivalentCanonical.{u + 1} D sX hX k _ _).1
     (chowClassCanonical_firstChernCapCycleMap_chernPulledRule D hX hY q L hL k α)
-  show IsRationallyEquivalentToZeroCanonical.{u + 1} D sY hY k (_ - _)
+  change IsRationallyEquivalentToZeroCanonical.{u + 1} D sY hY k (_ - _)
   rw [← map_sub]
   exact hrat _ h
 

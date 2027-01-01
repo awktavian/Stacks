@@ -24,8 +24,11 @@ through `X`.
 
 * `AlgebraicGeometry.VanishingSituation.isIso_morphismRestrict_puncturedSpectrumOpen`: the
   modification is an isomorphism over the punctured spectrum.
-* `AlgebraicGeometry.VanishingSituation.exists_isAdmissibleBlowup_dominating` is
-  [Stacks, Tag 0B4M].
+* `AlgebraicGeometry.VanishingSituation.exists_isAdmissibleBlowup_dominating`: a `U`-admissible
+  blowup dominating `X`, from the two inputs of the general domination lemma. With those inputs
+  supplied, [Stacks, Tag 0B4M] is
+  `AlgebraicGeometry.VanishingSituation.exists_isAdmissibleBlowup_dominating_of_noetherian`
+  (`StacksFrontier/AlgebraicGeometry/Flatness/Flattening/StrictTransformOpenImmersion.lean`).
 
 ## The isomorphism over the punctured spectrum
 
@@ -44,15 +47,15 @@ isomorphism ([Stacks, Tag 0AB1]).
 
 ## Implementation notes
 
-The two hypotheses of `exists_isAdmissibleBlowup_dominating` are exactly the two cited results
-carried as hypotheses by [Stacks, Tag 081T] of
+The two hypotheses of `exists_isAdmissibleBlowup_dominating` are the two inputs of
+`AlgebraicGeometry.exists_isAdmissibleBlowup_dominating` in
 `StacksFrontier/AlgebraicGeometry/Blowup/DominatedByBlowup.lean`, namely
-`AlgebraicGeometry.CartierBoundaryReduction` for [Stacks, Tag 080Y] and
-`AlgebraicGeometry.StrictTransformOpenImmersion` for [Stacks, Tag 081S], neither of which is
-proved in this library. They are passed through unchanged, so discharging them here is the same
-substitution as discharging them in 081T. Nothing of 0B4M's own assertion is assumed: the whole
-content 0B4M adds over 081T is that Situation 0AX8's modification is an isomorphism over `U`,
-and that is proved.
+`AlgebraicGeometry.CartierBoundaryReduction` ([Stacks, Tag 080Y]) and
+`AlgebraicGeometry.StrictTransformOpenImmersion` ([Stacks, Tag 081S]). Both are proved in this
+library for Situation 0AX8, by `AlgebraicGeometry.cartierBoundaryReduction` and
+`AlgebraicGeometry.VanishingSituation.strictTransformOpenImmersion`; the unconditional
+statement is
+`AlgebraicGeometry.VanishingSituation.exists_isAdmissibleBlowup_dominating_of_noetherian`.
 
 The facts about the generic point of a birational morphism used below are
 `StacksFrontier.AlgebraicGeometry.Morphisms.Birational.GenericPoint`.
@@ -114,7 +117,7 @@ public theorem subsingleton_fiber_genericPoint {X Y : Scheme.{u}}
     preimage_genericPoint f hf
   have key : ∀ w : f.fiber (genericPoint Y), f.fiberι (genericPoint Y) w = genericPoint X := by
     intro w
-    have h : f.fiberι (genericPoint Y) w ∈ f ⁻¹' {genericPoint Y} := (f.fiberHomeo _ w).2
+    have h : f.fiberι (genericPoint Y) w ∈ f ⁻¹' {genericPoint Y} := (f.fiberHomeo _ w).property
     rw [hpre] at h
     simpa using h
   refine ⟨fun z z' => ?_⟩
@@ -132,7 +135,7 @@ public theorem topologicalKrullDimAt_fiber_genericPoint_eq_zero {X Y : Scheme.{u
     rw [hmap]; exact subsingleton_fiber_genericPoint f hf
   have _ : Nonempty (f.fiber (f (genericPoint X))) := ⟨f.asFiber (genericPoint X)⟩
   have _ : LocallyOfFiniteType (f.fiberToSpecResidueField (f (genericPoint X))) := by
-    show LocallyOfFiniteType (Limits.pullback.snd f
+    change LocallyOfFiniteType (Limits.pullback.snd f
       (Y.fromSpecResidueField (f (genericPoint X))))
     infer_instance
   have _ : IsLocallyNoetherian (f.fiber (f (genericPoint X))) :=
@@ -186,7 +189,7 @@ private theorem topologicalKrullDim_fiber_le_zero_of_ringKrullDim_stalk_le_one
   rw [topologicalKrullDim_eq_iSup_localKrullDim]
   refine iSup_le fun z => ?_
   have hx : f (f.fiberι y z) = y :=
-    Set.mem_singleton_iff.mp (Set.mem_preimage.mp (f.fiberHomeo y z).2)
+    Set.mem_singleton_iff.mp (Set.mem_preimage.mp (f.fiberHomeo y z).property)
   have hpoint : fiberHomeomorphOfEq f hx (f.asFiber (f.fiberι y z)) = z := by
     refine (f.fiberι y).isEmbedding.injective ?_
     rw [fiberι_fiberHomeomorphOfEq]
@@ -260,7 +263,7 @@ private theorem ringKrullDim_stalk_le_one (V : VanishingSituation.{u}) (p : V.ba
 
 /-- The local rings of an open subscheme are the local rings of the ambient scheme. -/
 private theorem ringKrullDim_stalk_toScheme {X : Scheme.{u}} (U : X.Opens) (y : U) :
-    ringKrullDim (U.toScheme.presheaf.stalk y) = ringKrullDim (X.presheaf.stalk y.1) :=
+    ringKrullDim (U.toScheme.presheaf.stalk y) = ringKrullDim (X.presheaf.stalk y.val) :=
   ringKrullDim_eq_of_ringEquiv (U.stalkIso y).commRingCatIsoToRingEquiv
 
 /-- **The modification of Situation [Stacks, Tag 0AX8] is an isomorphism over the punctured
@@ -280,7 +283,7 @@ public theorem isIso_morphismRestrict_puncturedSpectrumOpen (V : VanishingSituat
     IsBirational.genericPoint_eq V.f V.modification.isBirational
   have hfne : Nonempty (V.f ⁻¹ᵁ V.puncturedSpectrumOpen) :=
     ⟨⟨genericPoint V.X, by
-      show V.f (genericPoint V.X) ∈ V.puncturedSpectrumOpen
+      change V.f (genericPoint V.X) ∈ V.puncturedSpectrumOpen
       rw [hmapgen]
       exact hgen⟩⟩
   have hbir : IsBirational (V.f ∣_ V.puncturedSpectrumOpen) :=
@@ -292,23 +295,24 @@ public theorem isIso_morphismRestrict_puncturedSpectrumOpen (V : VanishingSituat
     intro y
     refine topologicalKrullDim_fiber_le_zero_of_ringKrullDim_stalk_le_one _ hbir y
       (le_of_eq_of_le (ringKrullDim_stalk_toScheme V.puncturedSpectrumOpen y) ?_)
-    exact V.ringKrullDim_stalk_le_one y.1 ((V.mem_puncturedSpectrumOpen_iff _).1 y.2)
+    exact V.ringKrullDim_stalk_le_one y.val ((V.mem_puncturedSpectrumOpen_iff _).1 y.property)
   have : IsFinite (V.f ∣_ V.puncturedSpectrumOpen) :=
     isFinite_of_isProper_of_forall_topologicalKrullDim_fiber_le_zero _ hdim
   exact isIso_of_isIntegralHom_of_isBirational_of_isNormal _ hbir
 
 /-! ### Tag 0B4M -/
 
-/-- **Stacks Project, Tag 0B4M.** In Situation [Stacks, Tag 0AX8] there is a `U`-admissible
-blowup `b : S' ⟶ S` of the punctured spectrum `U = S ∖ {s}` which dominates `X`: it factors as
+/-- In Situation [Stacks, Tag 0AX8], given the inputs `h080Y` and `h081S` of
+`AlgebraicGeometry.exists_isAdmissibleBlowup_dominating`, there is a `U`-admissible blowup
+`b : S' ⟶ S` of the punctured spectrum `U = S ∖ {s}` which dominates `X`: it factors as
 `S' ⟶ X ⟶ S`.
 
-This is the case of [Stacks, Tag 081T] at the modification `f`, which is an isomorphism over `U`
-by `isIso_morphismRestrict_puncturedSpectrumOpen`. The two hypotheses are the cited results
-[Stacks, Tag 080Y] and [Stacks, Tag 081S] that 081T carries, passed through
-unchanged. -/
-@[stacks 0B4M "the case of the cited 081T at Situation 0AX8's modification; 081T's own carried \
-inputs 080Y and 081S are passed through as hypotheses"]
+This applies that lemma at the modification `f`, which is an isomorphism over `U` by
+`isIso_morphismRestrict_puncturedSpectrumOpen`. Both inputs are proved in this library
+(`AlgebraicGeometry.cartierBoundaryReduction` and
+`AlgebraicGeometry.VanishingSituation.strictTransformOpenImmersion`), and
+`AlgebraicGeometry.VanishingSituation.exists_isAdmissibleBlowup_dominating_of_noetherian`
+supplies them, giving [Stacks, Tag 0B4M] with no hypothesis. -/
 public theorem exists_isAdmissibleBlowup_dominating (V : VanishingSituation.{u})
     (h080Y : CartierBoundaryReduction V.base V.puncturedSpectrumOpen)
     (h081S : StrictTransformOpenImmersion V.f V.puncturedSpectrumOpen) :

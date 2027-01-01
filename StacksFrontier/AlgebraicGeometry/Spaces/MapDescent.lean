@@ -4,6 +4,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Diagonal
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteType
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeDiagonal
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The comparison of two fibre products of algebraic spaces

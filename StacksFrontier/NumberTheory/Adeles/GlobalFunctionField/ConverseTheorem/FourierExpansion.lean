@@ -410,7 +410,7 @@ public theorem apply_eq_one_of_mem_charKernel {ψ : AddChar (AdeleRing K) Λ}
 public theorem mulShift_charKernel_injective {ψ : AddChar (AdeleRing K) Λ}
     (hψ : IsAdelicChar k K ψ) (hψ1 : ψ ≠ 1) (D : Place K →₀ ℤ) :
     Function.Injective fun ξ : charKernel k K ψ D =>
-      (⟨ψ.mulShift (diag k K ξ), fun _ hb => apply_eq_one_of_mem_charKernel k hψ ξ.2 hb⟩ :
+      (⟨ψ.mulShift (diag k K ξ), fun _ hb => apply_eq_one_of_mem_charKernel k hψ ξ.property hb⟩ :
         {θ : AddChar (AdeleRing K) Λ // ∀ a ∈ principal k K ⊔ adeleLattice K D, θ a = 1}) :=
   fun ξ _ h => Subtype.ext ((existsUnique_eq_mulShift k hψ hψ1 (hψ.mulShift k ξ)).unique rfl
     (congrArg Subtype.val h))
@@ -466,7 +466,7 @@ public theorem sum_charKernel_apply [HasEnoughRootsOfUnity Λ (ringChar k)]
     ∑ ξ : charKernel k K ψ D, ψ (diag k K ξ * b) =
       if b ∈ principal k K ⊔ adeleLattice K D then (hOne k K D : Λ) else 0 := by
   split_ifs with hb
-  · rw [Finset.sum_congr rfl fun ξ _ => apply_eq_one_of_mem_charKernel k hψ ξ.2 hb,
+  · rw [Finset.sum_congr rfl fun ξ _ => apply_eq_one_of_mem_charKernel k hψ ξ.property hb,
       Finset.sum_const, Finset.card_univ, nsmul_one, ← Nat.card_eq_fintype_card,
       natCard_charKernel k hψ hψ1 D]
   · obtain ⟨ξ₀, hξ₀, hne⟩ := exists_mulShift_apply_ne_one k hψ hψ1 hb
@@ -512,7 +512,7 @@ public theorem fourier_inversion [NeZero (ringChar k : Λ)] [HasEnoughRootsOfUni
     intro ξ
     have hper : IsPeriodic (fun y => φ y * ψ (diag k K (-(ξ : K)) * y)) H :=
       hφ.mul (isPeriodic_addChar (ψ.mulShift (diag k K (-(ξ : K))))
-        fun b hb => apply_eq_one_of_mem_charKernel k hψ (S.neg_mem ξ.2) hb)
+        fun b hb => apply_eq_one_of_mem_charKernel k hψ (S.neg_mem ξ.property) hb)
     rw [fourierCoeff, adeleAvg_eq k hper, avgOver_eq_sum]
   simp_rw [hcoeff]
   have hiff (g : AdeleRing K ⧸ H) : z - Quotient.out g ∈ H ↔ g = (z : AdeleRing K ⧸ H) := by
@@ -521,10 +521,10 @@ public theorem fourier_inversion [NeZero (ringChar k : Λ)] [HasEnoughRootsOfUni
   calc φ z = (hOne k K D : Λ)⁻¹ * ∑ g : AdeleRing K ⧸ H,
         φ (Quotient.out g) * (if z - Quotient.out g ∈ H then (hOne k K D : Λ) else 0) := by
         rw [Finset.sum_eq_single (z : AdeleRing K ⧸ H)]
-        · rw [if_pos ((hiff _).2 rfl), hφ.apply_out, mul_comm,
+        · rw [ite_eq_left ((hiff _).2 rfl), hφ.apply_out, mul_comm,
             mul_inv_cancel_right₀ (hOne_cast_ne_zero k D)]
         · intro g _ hg
-          rw [if_neg (fun h => hg ((hiff g).1 h)), mul_zero]
+          rw [ite_eq_right (fun h => hg ((hiff g).1 h)), mul_zero]
         · exact fun h => absurd (Finset.mem_univ _) h
     _ = (hOne k K D : Λ)⁻¹ * ∑ g : AdeleRing K ⧸ H, φ (Quotient.out g) *
         ∑ ξ : S, ψ (diag k K ξ * (z - Quotient.out g)) := by

@@ -105,7 +105,7 @@ theorem GarelMaps.absoluteFormsMap_comp {L : Y.Modules} {δ : Γ(L, ⊤)} {c : f
       (ρ_ (f.pullbackForms p)).inv ≫ (f.pullbackForms p ◁ Scheme.Modules.globalSectionHom L δ) := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V => ?_)
   ext ω
-  show (c p).val.app V ((f.absoluteFormsMap p).val.app V ω) =
+  change (c p).val.app V ((f.absoluteFormsMap p).val.app V ω) =
     (f.pullbackForms p ◁ Scheme.Modules.globalSectionHom L δ).val.app V
       ((ρ_ (f.pullbackForms p)).inv.val.app V ω)
   rw [GarelMaps.app_absoluteFormsMap hn hm p V.unop ω]
@@ -141,9 +141,9 @@ theorem eq_of_isNormalized_of_isMultiplicative_of_isCompatible {c c' : GarelRule
         (Scheme.Modules.pullback V.ι).map (c' f hf hq p) := by
     obtain ⟨U, V, e, σ, B₀, _, _, n, P₀, h, a, b, w, hy, hopen, hdom, hJ, hqf, hsyn⟩ :=
       exists_niceChartSquare f hf y
-    refine ⟨V.1, hy, ?_⟩
-    have wr : V.1.ι ≫ f = f.resLE U.1 V.1 e ≫ U.1.ι := (resLE_comp_ι f e).symm
-    have : IsOpenImmersion (pullback.lift V.1.ι (f.resLE U.1 V.1 e) wr) :=
+    refine ⟨V.val, hy, ?_⟩
+    have wr : V.val.ι ≫ f = f.resLE U.val V.val e ≫ U.val.ι := (resLE_comp_ι f e).symm
+    have : IsOpenImmersion (pullback.lift V.val.ι (f.resLE U.val V.val e) wr) :=
       isOpenImmersion_lift_resLE f e
     have hg := syntomic_of_isOpenImmersion_lift wr hf
     have hqg := locallyQuasiFinite_of_isOpenImmersion_lift wr
@@ -152,12 +152,12 @@ theorem eq_of_isNormalized_of_isMultiplicative_of_isCompatible {c c' : GarelRule
     have hN : c (NiceChart.hom σ h) hφ hqφ = c' (NiceChart.hom σ h) hφ hqφ := funext fun q =>
       GarelMaps.eq_of_niceChart (σ := σ) (h := h) (P₀ := P₀) hJ (h₁ _ hφ hqφ) (h₂ _ hφ hqφ)
         (h₁' _ hφ hqφ) (h₂' _ hφ hqφ) q
-    have hV : c (f.resLE U.1 V.1 e) hg hqg = c' (f.resLE U.1 V.1 e) hg hqg :=
+    have hV : c (f.resLE U.val V.val e) hg hqg = c' (f.resLE U.val V.val e) hg hqg :=
       GarelMaps.eq_of_isMultiplicative_of_isCompatible w (detNLPullbackIso w hφ hg).hom
         (h₂ _ hg hqg) (h₂' _ hg hqg) (h₃ _ _ a b w hφ hqφ hg hqg)
         (hN ▸ h₃' _ _ a b w hφ hqφ hg hqg)
     exact GarelMaps.pullback_map_eq_of_isCompatible wr (detNLPullbackIso wr hf hg).hom
-      (h₃ f _ U.1.ι V.1.ι wr hf hq hg hqg) (hV ▸ h₃' f _ U.1.ι V.1.ι wr hf hq hg hqg) p
+      (h₃ f _ U.val.ι V.val.ι wr hf hq hg hqg) (hV ▸ h₃' f _ U.val.ι V.val.ι wr hf hq hg hqg) p
   choose W hW heq using key
   exact Stacks.AlgebraicGeometry.ModuleLimits.hom_ext_of_pullback_cover W
     (fun y => ⟨y, hW y⟩) heq

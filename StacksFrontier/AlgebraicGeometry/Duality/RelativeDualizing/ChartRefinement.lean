@@ -70,10 +70,11 @@ namespace Stacks.Discriminant
 /-- A principal open of `V₁` inside a principal open `Y.basicOpen a ≤ V₁` of `V₂` is principal
 on `V₂`. -/
 private theorem exists_basicOpen_eq_of_le_aux {Y : Scheme.{u}} (V₁ V₂ : Y.affineOpens)
-    (g : Γ(Y, V₁.1)) (a : Γ(Y, V₂.1)) (ha : Y.basicOpen a ≤ V₁.1)
+    (g : Γ(Y, V₁.val)) (a : Γ(Y, V₂.val)) (ha : Y.basicOpen a ≤ V₁.val)
     (h : Y.basicOpen g ≤ Y.basicOpen a) :
-    ∃ g₂ : Γ(Y, V₂.1), Y.basicOpen g₂ = Y.basicOpen g := by
-  obtain ⟨g₂, hg₂⟩ := V₂.2.basicOpen_basicOpen_is_basicOpen a (Y.presheaf.map (homOfLE ha).op g)
+    ∃ g₂ : Γ(Y, V₂.val), Y.basicOpen g₂ = Y.basicOpen g := by
+  obtain ⟨g₂,
+      hg₂⟩ := V₂.property.basicOpen_basicOpen_is_basicOpen a (Y.presheaf.map (homOfLE ha).op g)
   exact ⟨g₂, by rw [hg₂, Scheme.basicOpen_res, inf_eq_right.mpr h]⟩
 
 /-- Two affine opens of a scheme admit a common basic-open refinement inside any prescribed open
@@ -81,15 +82,15 @@ around any common point: given affine opens `V₁ V₂` of `Y`, an open `O ≤ V
 `y ∈ O`, there are `g₁ : Γ(Y, V₁)` and `g₂ : Γ(Y, V₂)` with `Y.basicOpen g₁ = Y.basicOpen g₂`,
 `y ∈ Y.basicOpen g₁` and `Y.basicOpen g₁ ≤ O`. -/
 public theorem exists_common_basicOpen_le {Y : Scheme.{u}} (V₁ V₂ : Y.affineOpens)
-    (O : Y.Opens) (hO : O ≤ V₁.1 ⊓ V₂.1) (y : Y) (hy : y ∈ O) :
-    ∃ (g₁ : Γ(Y, V₁.1)) (g₂ : Γ(Y, V₂.1)),
+    (O : Y.Opens) (hO : O ≤ V₁.val ⊓ V₂.val) (y : Y) (hy : y ∈ O) :
+    ∃ (g₁ : Γ(Y, V₁.val)) (g₂ : Γ(Y, V₂.val)),
       Y.basicOpen g₁ = Y.basicOpen g₂ ∧ y ∈ Y.basicOpen g₁ ∧ Y.basicOpen g₁ ≤ O := by
   obtain ⟨hy₁, hy₂⟩ := hO hy
   obtain ⟨a₁, a₂, ha, hya⟩ :=
-    AlgebraicGeometry.exists_basicOpen_le_affine_inter V₁.2 V₂.2 y ⟨hy₁, hy₂⟩
+    AlgebraicGeometry.exists_basicOpen_le_affine_inter V₁.property V₂.property y ⟨hy₁, hy₂⟩
   obtain ⟨g₁, hg₁le, hyg₁⟩ :=
-    V₁.2.exists_basicOpen_le (V := O ⊓ Y.basicOpen a₁) ⟨y, ⟨hy, hya⟩⟩ hy₁
-  have hle₂ : Y.basicOpen a₂ ≤ V₁.1 := by rw [← ha]; exact Y.basicOpen_le a₁
+    V₁.property.exists_basicOpen_le (V := O ⊓ Y.basicOpen a₁) ⟨y, ⟨hy, hya⟩⟩ hy₁
+  have hle₂ : Y.basicOpen a₂ ≤ V₁.val := by rw [← ha]; exact Y.basicOpen_le a₁
   have hsub : Y.basicOpen g₁ ≤ Y.basicOpen a₂ := by
     rw [← ha]; exact hg₁le.trans inf_le_right
   obtain ⟨g₂, hg₂⟩ := exists_basicOpen_eq_of_le_aux V₁ V₂ g₁ a₂ hle₂ hsub
@@ -98,9 +99,9 @@ public theorem exists_common_basicOpen_le {Y : Scheme.{u}} (V₁ V₂ : Y.affine
 /-- The common basic-open refinements of two affine opens form a basis of their intersection,
 indexed by the pairs of functions presenting one open on either chart. -/
 public theorem common_basicOpen_isBasis {Y : Scheme.{u}} (V₁ V₂ : Y.affineOpens) :
-    ∀ O : Y.Opens, O ≤ V₁.1 ⊓ V₂.1 → ∀ y ∈ O,
-      ∃ p : {q : Γ(Y, V₁.1) × Γ(Y, V₂.1) // Y.basicOpen q.1 = Y.basicOpen q.2},
-        y ∈ Y.basicOpen p.1.1 ∧ Y.basicOpen p.1.1 ≤ O := by
+    ∀ O : Y.Opens, O ≤ V₁.val ⊓ V₂.val → ∀ y ∈ O,
+      ∃ p : {q : Γ(Y, V₁.val) × Γ(Y, V₂.val) // Y.basicOpen q.1 = Y.basicOpen q.2},
+        y ∈ Y.basicOpen p.val.1 ∧ Y.basicOpen p.val.1 ≤ O := by
   intro O hO y hy
   obtain ⟨g₁, g₂, he, hyg₁, hg₁le⟩ := exists_common_basicOpen_le V₁ V₂ O hO y hy
   exact ⟨⟨(g₁, g₂), he⟩, hyg₁, hg₁le⟩
@@ -109,9 +110,9 @@ public theorem common_basicOpen_isBasis {Y : Scheme.{u}} (V₁ V₂ : Y.affineOp
 chart `V₁` which lies inside a principal open `Y.basicOpen a` of a second affine chart `V₂` (with
 that principal open inside `V₁`) is itself a principal open of `V₂`. -/
 public theorem exists_basicOpen_eq_of_le {Y : Scheme.{u}} (V₁ V₂ : Y.affineOpens)
-    (g : Γ(Y, V₁.1)) (a : Γ(Y, V₂.1)) (ha : Y.basicOpen a ≤ V₁.1)
+    (g : Γ(Y, V₁.val)) (a : Γ(Y, V₂.val)) (ha : Y.basicOpen a ≤ V₁.val)
     (h : Y.basicOpen g ≤ Y.basicOpen a) :
-    ∃ g₂ : Γ(Y, V₂.1), Y.basicOpen g₂ = Y.basicOpen g :=
+    ∃ g₂ : Γ(Y, V₂.val), Y.basicOpen g₂ = Y.basicOpen g :=
   exists_basicOpen_eq_of_le_aux V₁ V₂ g a ha h
 
 /-- **Three affine opens admit a common basic-open refinement.** The three-chart form of
@@ -119,17 +120,17 @@ public theorem exists_basicOpen_eq_of_le {Y : Scheme.{u}} (V₁ V₂ : Y.affineO
 `V₃`, containing a prescribed common point and inside a prescribed open of the triple
 intersection. -/
 public theorem exists_common_basicOpen_le₃ {Y : Scheme.{u}} (V₁ V₂ V₃ : Y.affineOpens)
-    (O : Y.Opens) (hO : O ≤ V₁.1 ⊓ V₂.1 ⊓ V₃.1) (y : Y) (hy : y ∈ O) :
-    ∃ (g₁ : Γ(Y, V₁.1)) (g₂ : Γ(Y, V₂.1)) (g₃ : Γ(Y, V₃.1)),
+    (O : Y.Opens) (hO : O ≤ V₁.val ⊓ V₂.val ⊓ V₃.val) (y : Y) (hy : y ∈ O) :
+    ∃ (g₁ : Γ(Y, V₁.val)) (g₂ : Γ(Y, V₂.val)) (g₃ : Γ(Y, V₃.val)),
       Y.basicOpen g₁ = Y.basicOpen g₂ ∧ Y.basicOpen g₁ = Y.basicOpen g₃ ∧
         y ∈ Y.basicOpen g₁ ∧ Y.basicOpen g₁ ≤ O := by
   obtain ⟨b₁, b₂, hb, hyb, hbO⟩ :=
     exists_common_basicOpen_le V₁ V₂ O (le_trans hO inf_le_left) y hy
-  have h3 : Y.basicOpen b₁ ≤ V₁.1 ⊓ V₃.1 :=
+  have h3 : Y.basicOpen b₁ ≤ V₁.val ⊓ V₃.val :=
     le_inf (Y.basicOpen_le b₁) (hbO.trans (le_trans hO inf_le_right))
   obtain ⟨g₁, g₃, hg, hyg, hgle⟩ :=
     exists_common_basicOpen_le V₁ V₃ (Y.basicOpen b₁) h3 y hyb
-  have hb₂le : Y.basicOpen b₂ ≤ V₁.1 := by rw [← hb]; exact Y.basicOpen_le b₁
+  have hb₂le : Y.basicOpen b₂ ≤ V₁.val := by rw [← hb]; exact Y.basicOpen_le b₁
   have hsub : Y.basicOpen g₁ ≤ Y.basicOpen b₂ := by rw [← hb]; exact hgle
   obtain ⟨g₂, hg₂⟩ := exists_basicOpen_eq_of_le V₁ V₂ g₁ b₂ hb₂le hsub
   exact ⟨g₁, g₂, g₃, hg₂.symm, hg, hyg, hgle.trans hbO⟩
@@ -138,10 +139,10 @@ public theorem exists_common_basicOpen_le₃ {Y : Scheme.{u}} (V₁ V₂ V₃ : 
 intersection. This is what a cocycle identity for comparisons extended from the two-chart basis
 is proved on. -/
 public theorem common_basicOpen_isBasis₃ {Y : Scheme.{u}} (V₁ V₂ V₃ : Y.affineOpens) :
-    ∀ O : Y.Opens, O ≤ V₁.1 ⊓ V₂.1 ⊓ V₃.1 → ∀ y ∈ O,
-      ∃ p : {q : Γ(Y, V₁.1) × Γ(Y, V₂.1) × Γ(Y, V₃.1) //
+    ∀ O : Y.Opens, O ≤ V₁.val ⊓ V₂.val ⊓ V₃.val → ∀ y ∈ O,
+      ∃ p : {q : Γ(Y, V₁.val) × Γ(Y, V₂.val) × Γ(Y, V₃.val) //
           Y.basicOpen q.1 = Y.basicOpen q.2.1 ∧ Y.basicOpen q.1 = Y.basicOpen q.2.2},
-        y ∈ Y.basicOpen p.1.1 ∧ Y.basicOpen p.1.1 ≤ O := by
+        y ∈ Y.basicOpen p.val.1 ∧ Y.basicOpen p.val.1 ≤ O := by
   intro O hO y hy
   obtain ⟨g₁, g₂, g₃, he₂, he₃, hyg, hgle⟩ := exists_common_basicOpen_le₃ V₁ V₂ V₃ O hO y hy
   exact ⟨⟨(g₁, g₂, g₃), he₂, he₃⟩, hyg, hgle⟩

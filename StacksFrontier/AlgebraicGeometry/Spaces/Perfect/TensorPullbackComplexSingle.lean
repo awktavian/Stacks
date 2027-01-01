@@ -24,6 +24,10 @@ These are the degree and support statements used in the proof of Stacks 08JR.
 * [Stacks Project, Tag 08GF](https://stacks.math.columbia.edu/tag/08GF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_tensorPullbackBifunctor
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,7 +39,6 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleRingedTopos
 
@@ -75,23 +78,23 @@ theorem isGE_Q_obj_tensorPullbackComplex_single (a : ℤ) (hG : ∀ n : ℤ, n <
 support of `M`. -/
 theorem supportOfSheaf_sheafTensor_subset_left
     (M N : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
           (smallEtaleRingedTopos B S hS X).O).obj M).obj N)) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) := by
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) := by
   intro x hx
   by_contra h
-  refine (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.1 X.2 _ x).2
+  refine (notMem_supportOfSheaf_iff_forall_isZero_sheafFiber B S hS X.obj X.property _ x).2
     (fun p hp => ?_) hx
-  exact Stacks.isZero_sheafFiber_sheafTensor_of_left (etaleSitePoint B S hS X.1 p X.2)
+  exact Stacks.isZero_sheafFiber_sheafTensor_of_left (etaleSitePoint B S hS X.obj p X.property)
     (smallEtaleRingedTopos B S hS X).O M N (isZero_moduleSheafFiber_of_notMem B S hS X M x h p hp)
 
 /-- **The cohomology of `𝒢^• ⊗ f^*ℱ` is supported on `T`** if the supports of the `𝒢ⁿ` are
 (Stacks 08GF). -/
-theorem cohomologySupportedOn_Q_obj_tensorPullbackComplex_single (T : Set (points B S hS X.1))
-    (hG : ∀ n : ℤ, supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj (G.X n)) ⊆ T)
+theorem cohomologySupportedOn_Q_obj_tensorPullbackComplex_single (T : Set (points B S hS X.obj))
+    (hG : ∀ n : ℤ, supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj (G.X n)) ⊆ T)
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :
-    CohomologySupportedOn.{u, u} B S hS X.1 X.2 T (DerivedCategory.Q.obj
+    CohomologySupportedOn.{u, u} B S hS X.obj X.property T (DerivedCategory.Q.obj
       ((tensorPullbackComplex f G).obj
         ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).obj F))) :=
   cohomologySupportedOn_Q_obj_of_supportOfSheaf_X_subset X _ T fun n =>

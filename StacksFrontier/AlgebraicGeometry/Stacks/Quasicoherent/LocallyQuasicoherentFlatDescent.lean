@@ -136,12 +136,12 @@ noncomputable abbrev IsFppfLocalSmallEtaleQuasicoherence {𝒳 : Type v} [Catego
     (∀ i, (⟨restrictModuleToSmallEtale B E h S hS p hp (y i) (etaleTopology B)
           (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp (y i) F hF⟩ :
-      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj (y i)).left.1
+      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj (y i)).left.obj
         (contains_base B E h S hS p (y i)))).IsQuasicoherentOnSite) →
     (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F hF⟩ :
-      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x))).IsQuasicoherentOnSite
 
 /-- **Stacks 07AP, its fppf-local half.** Let `f j : 𝒵 j ⟶ 𝒳` be a family of flat, locally
@@ -179,7 +179,7 @@ theorem exists_fppfCovering_isQuasicoherentOnSite_restrictModuleToSmallEtale {J 
                 restrictModuleToSmallEtale_isSheaf B E h S hS 𝒳.val.val.p
                   𝒳.val.isFiberedInGroupoids (y i) F hF⟩ :
               SheafOfModules.{m} (SmallEtale.structureSheaf E
-                (𝒳.val.val.p.obj (y i)).left.1
+                (𝒳.val.val.p.obj (y i)).left.obj
                 (contains_base B E h S hS 𝒳.val.val.p (y i)))).IsQuasicoherentOnSite := by
   classical
   obtain ⟨I, W, k, a, hkflat, hklfp, hkcov, hklift⟩ :=

@@ -83,7 +83,7 @@ with their refutations, the reasoning being worth keeping and the conclusion not
 `Stacks.Sheaves.DerivedPullback.KFlatPullbackEnoughPoints.kFlat_pullback_of_enoughPoints`: the
 morphism is spelled with `AlgebraicGeometry.RingedToposSiteHom`, which is the generality in which
 the module pullback of Stacks 03D6 part (2) is defined here, and both ringed topoi are taken at
-`AlgebraicGeometry.RingedTopos.{u, u, u}`, a narrowing forced independently by
+`AlgebraicGeometry.RingedSite.{u, u, u}`, a narrowing forced independently by
 `SheafOfModules.pullback` and by both parts of Stacks 0DEN.
 
 ## References
@@ -114,7 +114,7 @@ This is `Stacks.Sheaves.KFlatStalkCriterion.kFlatStalk_of_kFlat_unconditional` p
 predicate `StalkKFlat`, which the deduction of Stacks 0DEP consumes on the *target* ringed
 topos.  No tag is placed here: the statement is part (1) of Stacks 0DEN restated at a ringed
 topos rather than a ringed site, and the tag sits on the ringed-site form. -/
-theorem stalkKFlat (Z : AlgebraicGeometry.RingedTopos.{u, u, u})
+theorem stalkKFlat (Z : AlgebraicGeometry.RingedSite.{u, u, u})
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [HasWeakSheafify Z.J AddCommGrpCat.{u}]
     [Z.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -131,7 +131,7 @@ theorem stalkKFlat (Z : AlgebraicGeometry.RingedTopos.{u, u, u})
 
 section Pullback
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasWeakSheafify X.J AddCommGrpCat.{u}]

@@ -210,7 +210,7 @@ private theorem isMRegular_add_one_of_hasData (k : Type u) [Field k]
     ∀ (F : (projectiveSpaceOverRing n (.of k)).Modules) (hF : F.IsCoherent) (m : ℤ),
       @IsMRegular k _ n F hF m → @IsMRegular k _ n F hF (m + 1) := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro F hFc m hFreg
     rcases Nat.eq_zero_or_pos n with hn0 | hn
     · intro i hi hin

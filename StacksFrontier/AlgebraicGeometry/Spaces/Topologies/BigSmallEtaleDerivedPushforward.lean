@@ -381,7 +381,7 @@ public def derivedBigSmallEtalePushforwardIso :
             (DerivedCategory.Qh ⋙ Rh).map e.hom) := by
         exact ah.naturality e.hom ▸ hcomp
       exact (isIso_comp_right_iff _ _).mp hcomp'
-    dsimp [aR]
+    dsimp [aR, HomotopyCategory.quotient_obj_as]
     infer_instance
   let := hL
   let := hR

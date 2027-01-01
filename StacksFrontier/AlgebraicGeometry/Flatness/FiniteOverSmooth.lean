@@ -188,14 +188,14 @@ private noncomputable def ofQuotientOutside (P : Ideal A) (s : Set σ) :
       MvPolynomial σ A ⧸ (Ideal.map C P ⊔ Ideal.span (X '' s)) :=
   eval₂Hom (Ideal.Quotient.lift P ((Ideal.Quotient.mk _).comp C) fun _ ha =>
       Ideal.Quotient.eq_zero_iff_mem.mpr (C_mem_sup_map_C_span_X P s ha))
-    fun j => Ideal.Quotient.mk _ (X j.1)
+    fun j => Ideal.Quotient.mk _ (X j.val)
 
 private lemma ofQuotientOutside_C (P : Ideal A) (s : Set σ) (a : A) :
     ofQuotientOutside P s (C (Ideal.Quotient.mk P a)) = Ideal.Quotient.mk _ (C a) := by
   simp [ofQuotientOutside]
 
 private lemma ofQuotientOutside_X (P : Ideal A) (s : Set σ) (j : {i : σ // i ∉ s}) :
-    ofQuotientOutside P s (X j) = Ideal.Quotient.mk _ (X j.1) := by
+    ofQuotientOutside P s (X j) = Ideal.Quotient.mk _ (X j.val) := by
   simp [ofQuotientOutside]
 
 /-- `Stacks.Flatness.toQuotientOutside` descends to the quotient by `(𝔭, x_i : i ∈ s)`. -/
@@ -221,7 +221,7 @@ private noncomputable def quotientOutsideEquiv (P : Ideal A) (s : Set σ) :
           toQuotientOutside_C, RingHom.id_apply])
       (fun j => by
         simp only [RingHom.comp_apply, ofQuotientOutside_X, quotientOutsideHom_mk,
-          toQuotientOutside_X_notMem P s j.2, RingHom.id_apply]))
+          toQuotientOutside_X_notMem P s j.property, RingHom.id_apply]))
     (Ideal.Quotient.ringHom_ext (MvPolynomial.ringHom_ext
       (fun a => by
         simp only [RingHom.comp_apply, quotientOutsideHom_mk, toQuotientOutside_C,
@@ -266,7 +266,7 @@ private lemma residueEmbedding_injective (P : Ideal A) [P.IsPrime] (s : Set σ) 
 private lemma residueEmbedding_quotientOutsideEquiv (P : Ideal A) [P.IsPrime] (s : Set σ)
     (z : MvPolynomial σ A ⧸ (Ideal.map C P ⊔ Ideal.span (X '' s))) :
     residueEmbedding P s (quotientOutsideEquiv P s z) = algebraMap _ _ z := by
-  show algebraMap _ _ ((quotientOutsideEquiv P s).symm (quotientOutsideEquiv P s z)) = _
+  change algebraMap _ _ ((quotientOutsideEquiv P s).symm (quotientOutsideEquiv P s z)) = _
   rw [RingEquiv.symm_apply_apply]
 
 private lemma residueEmbedding_C (P : Ideal A) [P.IsPrime] (s : Set σ) (a : A) :

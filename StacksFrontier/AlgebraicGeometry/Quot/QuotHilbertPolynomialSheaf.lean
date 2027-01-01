@@ -33,8 +33,6 @@ whenever the Quot presheaf is (Stacks 09TT).
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
@@ -44,16 +42,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : QuotSit
 /-- **`Quot^P_{F/X/B}` is an fppf sheaf when the Quot presheaf is** (Stacks 09TT for the
 subfunctor of Remark 0DP6 at `E_n = L^{⊗ n}`): the Hilbert polynomial condition is checked on
 points, and every point of a test scheme is hit by a member of any covering sieve. -/
-theorem isSheaf_hilbertPolynomialQuot (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem isSheaf_hilbertPolynomialQuot (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) (hP : Presheaf.IsSheaf (BigFppfOver.topology B S hS) D.quotSitePresheaf) :
     Presheaf.IsSheaf (BigFppfOver.topology B S hS) (D.hilbertPolynomialQuot L P).toFunctor := by
   let : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS D.toCoherentSituation.X.1)
+      (structurePresheaf B S hS D.toCoherentSituation.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
+        D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
   refine D.isSheaf_toFunctor_of_isSheaf _ hP fun T x hx ↦ ?_
   refine (D.mem_hilbertPolynomialQuot_iff L P x).2 fun t n ↦ ?_
   obtain ⟨V, v, -, hv, -, -, y, hy⟩ :=

@@ -16,6 +16,9 @@ glue to a pair on `Z/V` which is a relative dualizing complex, by Stacks 0E60 ap
 * `AlgebraicGeometry.Space.nonempty_relativeDualizingComplex_of_isColimit_cofan`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -24,9 +27,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- No global `HasDerivedCategory` instance applies to modules on small étale sites, which are not
 -- `SmallCategory`; at low priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -50,7 +50,7 @@ theorem nonempty_relativeDualizingComplex_of_isColimit_cofan
     {b : ∀ i, Yi i ⟶ V}
     (hc : IsColimit (Cofan.mk ((algebraicSpacesToSheaf B S hS).obj V)
       fun i => (algebraicSpacesToSheaf B S hS).map (b i)))
-    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).1)
+    (hYi : ∀ i, IsAffineSpace B S hS (Yi i).obj)
     {Z : AlgebraicSpaces B S hS} (f : Z ⟶ V) (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom) :
     Nonempty (RelativeDualizingComplex hZ f hf hfl hfp) := by

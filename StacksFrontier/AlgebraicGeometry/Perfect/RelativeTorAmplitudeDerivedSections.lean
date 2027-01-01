@@ -164,7 +164,7 @@ theorem forall_hasTorAmplitudeAtPoint_iff_derivedSections (E : DerivedCategory X
       (tilde.functor Γ(X, U)).mapDerivedCategoryFactors.app M
   have h1 : (∀ y : X, y ∈ U → HasTorAmplitudeAtPoint f E y a b) ↔
       ∀ y : U.toScheme, HasTorAmplitudeAtPoint (U.ι ≫ f) E' y a b :=
-    ⟨fun h y => (hasTorAmplitudeAtPoint_restrictFunctor_iff f U.ι E y a b).2 (h _ y.2),
+    ⟨fun h y => (hasTorAmplitudeAtPoint_restrictFunctor_iff f U.ι E y a b).2 (h _ y.property),
       fun h y hy => (hasTorAmplitudeAtPoint_restrictFunctor_iff f U.ι E ⟨y, hy⟩ a b).1
         (h ⟨y, hy⟩)⟩
   refine h1.trans ((hasTorAmplitudeOver_iff_forall_hasTorAmplitudeAtPoint _ E' a b).symm.trans ?_)
@@ -204,8 +204,9 @@ theorem torDimension_derivedSections_tfae
         ∃ (ι : Type u) (V : ι → S.affineOpens),
           (⨆ i, (V i : S.Opens)) = ⊤ ∧
             ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens),
-              (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
-                ∀ j, ∃ e : (U j : X.Opens) ≤ f ⁻¹ᵁ (V i).1, HasFiniteTorDimensionCanonical Γ(S, V i)
+              (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
+                ∀ j, ∃ e : (U j : X.Opens) ≤ f ⁻¹ᵁ (V i).val,
+                    HasFiniteTorDimensionCanonical Γ(S, V i)
                   ((ModuleCat.restrictScalars (f.appLE (V i) (U j) e).hom).mapDerivedCategory.obj
                     ((derivedSectionsUnbounded X (U j)).obj E))] := by
   tfae_have 1 → 2 := by
@@ -220,8 +221,9 @@ theorem torDimension_derivedSections_tfae
   tfae_have 2 → 3 := by
     intro h
     refine ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V => ?_⟩
-    exact ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U => U.1,
-      iSup_affineOpens_subtype_eq _, fun U => ⟨U.2, h _ U.1.2 _ V.2 U.2⟩⟩
+    exact ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U => U.val,
+      iSup_affineOpens_subtype_eq _,
+          fun U => ⟨U.property, h _ U.val.property _ V.property U.property⟩⟩
   tfae_have 3 → 1 := by
     rintro ⟨ι, V, hVtop, hcov⟩
     choose κ U hU hfin using hcov
@@ -238,8 +240,9 @@ theorem torDimension_derivedSections_tfae
         (hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical _ _).1 hp
       exact ⟨a, b, fun y hy =>
         (hasTorAmplitudeCanonical_stalk_derivedScalarRestriction_iff_hasTorAmplitudeAtPoint
-          f y E a b).2 ((forall_hasTorAmplitudeAtPoint_iff_derivedSections f E hE (U p.1 p.2).2
-          (V p.1).2 e a b).2 hab y hy)⟩
+          f y E a b).2
+              ((forall_hasTorAmplitudeAtPoint_iff_derivedSections f E hE (U p.1 p.2).property
+          (V p.1).property e a b).2 hab y hy)⟩
   tfae_finish
 
 end AlgebraicGeometry.Scheme.Hom

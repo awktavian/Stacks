@@ -128,31 +128,31 @@ theorem isIso_initialTo_iff_isAbsolutelyWeaklyNormal (X : Scheme.{u})
     [HasLocallyInitialUniversalHomeomorphismOver X] (Y : UniversalHomeomorphismOver X) :
     IsIso ((initial.to Y).hom.left) ↔ IsAbsolutelyWeaklyNormal Y.obj.left := by
   have hlocal : ∀ U : X.affineOpens,
-      IsIso (((initial.to Y).hom.left) ∣_ (Y.obj.hom ⁻¹ᵁ U.1)) ↔
-        IsAbsolutelyWeaklyNormal (Y.obj.hom ⁻¹ᵁ U.1).toScheme := by
+      IsIso (((initial.to Y).hom.left) ∣_ (Y.obj.hom ⁻¹ᵁ U.val)) ↔
+        IsAbsolutelyWeaklyNormal (Y.obj.hom ⁻¹ᵁ U.val).toScheme := by
     intro U
-    have hUaff : IsAffine U.1.toScheme := U.2
-    have hYaff : IsAffine (Y.obj.hom ⁻¹ᵁ U.1).toScheme :=
-      isAffine_of_universalHomeomorphism (Y.obj.hom ∣_ U.1) (Y.restrict U.1).property
-    set hA := isInitial_restrict_initial (X := X) U.1 with hAdef
-    have hstep : IsIso (((initial.to Y).hom.left) ∣_ (Y.obj.hom ⁻¹ᵁ U.1)) ↔
-        IsIso ((hA.to (Y.restrict U.1)).hom.left) := by
-      rw [hAdef, isInitial_restrict_initial_to U.1 Y]
+    have hUaff : IsAffine U.val.toScheme := U.property
+    have hYaff : IsAffine (Y.obj.hom ⁻¹ᵁ U.val).toScheme :=
+      isAffine_of_universalHomeomorphism (Y.obj.hom ∣_ U.val) (Y.restrict U.val).property
+    set hA := isInitial_restrict_initial (X := X) U.val with hAdef
+    have hstep : IsIso (((initial.to Y).hom.left) ∣_ (Y.obj.hom ⁻¹ᵁ U.val)) ↔
+        IsIso ((hA.to (Y.restrict U.val)).hom.left) := by
+      rw [hAdef, isInitial_restrict_initial_to U.val Y]
       exact (isIso_resLE_iff _ _ (by rw [← Scheme.Hom.comp_preimage, (initial.to Y).hom.w])).symm
     rw [hstep, isAbsolutelyWeaklyNormal_iff_sections]
     refine ⟨fun h => ?_, fun h => isIso_of_isInitial_universalHomeomorphismOver hA _ h⟩
     exact isAbsolutelyWeaklyNormalRing_propertyIsLocal.of_ringEquiv
       (Scheme.Γ.mapIso
-        (asIso ((hA.to (Y.restrict U.1)).hom.left)).op).symm.commRingCatIsoToRingEquiv
+        (asIso ((hA.to (Y.restrict U.val)).hom.left)).op).symm.commRingCatIsoToRingEquiv
       (isAbsolutelyWeaklyNormalRing_of_isInitial_universalHomeomorphismOver hA)
-  have hsup : ⨆ U : X.affineOpens, Y.obj.hom ⁻¹ᵁ U.1 = ⊤ :=
+  have hsup : ⨆ U : X.affineOpens, Y.obj.hom ⁻¹ᵁ U.val = ⊤ :=
     Scheme.Hom.iSup_preimage_eq_top _ (iSup_affineOpens_eq_top X)
   refine ⟨fun h => (isLocally_iff_exists_openCover isAbsolutelyWeaklyNormalRing_propertyIsLocal
-      Y.obj.left).mpr ⟨X.affineOpens, fun U => Y.obj.hom ⁻¹ᵁ U.1,
+      Y.obj.left).mpr ⟨X.affineOpens, fun U => Y.obj.hom ⁻¹ᵁ U.val,
         TopologicalSpace.IsOpenCover.mk hsup, fun U => (hlocal U).mp
           (IsZariskiLocalAtTarget.restrict (P := MorphismProperty.isomorphisms Scheme) h _)⟩,
     fun h => IsZariskiLocalAtTarget.of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme)
-      (fun U : X.affineOpens => Y.obj.hom ⁻¹ᵁ U.1) hsup fun U => (hlocal U).mpr
+      (fun U : X.affineOpens => Y.obj.hom ⁻¹ᵁ U.val) hsup fun U => (hlocal U).mpr
         (isLocally_open isAbsolutelyWeaklyNormalRing_propertyIsLocal Y.obj.left h _)⟩
 
 end AlgebraicGeometry

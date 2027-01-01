@@ -73,10 +73,10 @@ theorem preservesEpimorphisms_modulePullback {W V : AlgebraicSpaces B S hS} (a :
 
 section Square
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **An epimorphic conormal module map stays epimorphic under inverse image.**  For a
 commutative square of algebraic spaces in which `Z` is a closed subspace of `X` and `Z'` a
@@ -86,7 +86,7 @@ is. -/
 theorem epi_modulePullback_map_conormalMap
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     {W : AlgebraicSpaces B S hS}
-    (a : W ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+    (a : W ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
     (hep : Epi (conormalMap B S hS Z Z' g f hsq)) :
     Epi ((modulePullback B S hS a).map (conormalMap B S hS Z Z' g f hsq)) :=
   have := hep
@@ -108,9 +108,9 @@ order to see that the map `A : a^*𝒞_{Y/Y'} ⟶ 𝒞_{X/X'}` is determined by 
 @[stacks 0CK7 "surjectivity of the inverse image along `a` of the conormal surjection of a \
 cartesian thickening"]
 theorem epi_modulePullback_conormalMap {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
-    (Z' : ClosedSubspaces B S hS X'.1) {W : AlgebraicSpaces B S hS}
-    (a : W ⟶ (⟨(preimageSubspace B S hS g Z').1.toFunctor,
-      (preimageSubspace B S hS g Z').2.1⟩ : AlgebraicSpaces B S hS)) :
+    (Z' : ClosedSubspaces B S hS X'.obj) {W : AlgebraicSpaces B S hS}
+    (a : W ⟶ (⟨(preimageSubspace B S hS g Z').val.toFunctor,
+      (preimageSubspace B S hS g Z').property.1⟩ : AlgebraicSpaces B S hS)) :
     Epi ((modulePullback B S hS a).map
       (conormalMap B S hS (preimageSubspace B S hS g Z') Z' g
         (preimageProjection B S hS g Z')

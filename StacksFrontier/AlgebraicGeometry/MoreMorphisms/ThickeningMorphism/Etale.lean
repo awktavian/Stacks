@@ -153,13 +153,13 @@ theorem etale_of_isKerBaseChange {i : X ⟶ X'} {f : X ⟶ Y} {f' : X' ⟶ Y'} {
   have hB : Function.Surjective (algebraMap Γ(X', U') Γ(X, i ⁻¹ᵁ U')) :=
     i.app_surjective U' hU'
   have hI : RingHom.ker (algebraMap Γ(Y', V') Γ(Y, j ⁻¹ᵁ V')) ^ 2 = ⊥ := by
-    show RingHom.ker (j.app V').hom ^ 2 = ⊥
+    change RingHom.ker (j.app V').hom ^ 2 = ⊥
     rw [← j.ker_apply ⟨V', hV'⟩]
     simpa using congrArg (fun K : Y'.IdealSheafData => K.ideal ⟨V', hV'⟩) hj
   let g : ↥(RingHom.ker (j.app V').hom) →ₗ[Γ(Y', V')] ↥(RingHom.ker (i.app U').hom) :=
     { toFun x := ⟨(f'.appLE V' U' e).hom (x : Γ(Y', V')), by
         rw [RingHom.mem_ker, ← RingHom.comp_apply, hsq, RingHom.comp_apply,
-          RingHom.mem_ker.mp x.2, map_zero]⟩
+          RingHom.mem_ker.mp x.property, map_zero]⟩
       map_add' x y := by ext; simp
       map_smul' r x := Subtype.ext (map_mul (f'.appLE V' U' e).hom r (x : Γ(Y', V'))) }
   have hg : ∀ x, (g x : Γ(X', U')) = (f'.appLE V' U' e).hom (x : Γ(Y', V')) := fun _ => rfl

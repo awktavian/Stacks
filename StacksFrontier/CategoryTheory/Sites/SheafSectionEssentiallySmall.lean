@@ -14,7 +14,7 @@ property of sheafification. The usual statement of this identification,
 `C : Type u` with `Category.{u} C` — objects *and* morphisms in one and the same universe — and
 for `M : Sheaf J (Type u)`. The small étale site of an algebraic space has objects in
 `Type (u + 1)` and morphisms in `Type u`, and `AlgebraicGeometry.Space.smallEtaleRingedTopos` is
-accordingly a `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, whose topos of sheaves of sets is
+accordingly a `AlgebraicGeometry.RingedSite.{u + 1, u, u}`, whose topos of sheaves of sets is
 `Sheaf J (Type u)`.
 
 This file states the identification at `C : Type u₁` with `Category.{v} C` and

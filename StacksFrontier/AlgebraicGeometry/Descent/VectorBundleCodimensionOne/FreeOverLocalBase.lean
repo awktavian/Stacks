@@ -64,12 +64,12 @@ public theorem exists_isFiniteLocallyFree_pullback_iso {X S : Scheme.{u}} (f : X
     (hfree : ∀ s : S, ringKrullDim (S.presheaf.stalk s) = 1 →
       ∃ I : Type u, Nonempty
         ((Scheme.Modules.pullback (pullback.fst f (S.fromSpecStalk s))).obj E ≅
-          SheafOfModules.free I))
+          SheafOfModules.free (R := (pullback f (S.fromSpecStalk s)).ringCatSheaf) I))
     (hfree₀ : ∀ s : S, ringKrullDim (S.presheaf.stalk s) = 0 →
       (∀ t : S, s ⤳ t → ringKrullDim (S.presheaf.stalk t) ≠ 1) →
       ∃ I : Type u, Nonempty
         ((Scheme.Modules.pullback (pullback.fst f (S.fromSpecStalk s))).obj E ≅
-          SheafOfModules.free I)) :
+          SheafOfModules.free (R := (pullback f (S.fromSpecStalk s)).ringCatSheaf) I)) :
     ∃ M : S.Modules, SheafOfModules.IsFiniteLocallyFree.{u, u, u} M ∧
       Nonempty ((Scheme.Modules.pullback f).obj M ≅ E) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -92,7 +92,7 @@ public theorem exists_isFiniteLocallyFree_pullback_iso {X S : Scheme.{u}} (f : X
   have hlocal : ∀ (x : X) (s : S), f x ⤳ s →
       (∃ I : Type u, Nonempty
         ((Scheme.Modules.pullback (pullback.fst f (S.fromSpecStalk s))).obj E ≅
-          SheafOfModules.free I)) →
+          SheafOfModules.free (R := (pullback f (S.fromSpecStalk s)).ringCatSheaf) I)) →
       IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
         ((PresheafOfModules.toPresheaf X.ringCatSheaf.obj).map
           ((Scheme.Modules.pullbackPushforwardAdjunction f).counit.app E).val)) := by

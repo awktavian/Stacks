@@ -69,7 +69,8 @@ Stacks.Cohomology.CompareTopologies.imageOfLE bot_le 𝒪 (quasi-coherent module
 class — the image of the quasi-coherent modules under `ε_*` — and this file connects the right
 class to `qcohCohomologyProperty`. That equality is
 `AlgebraicGeometry.Scheme.imageOfLE_eq_isQuasicoherentOnSite_affineChaotic` of
-`StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensChaoticQuasicoherentEquality.lean`, where it
+`StacksFrontier/AlgebraicGeometry/DerivedQCoh/AffineOpensChaoticQuasicoherentEquality.lean`, where
+it
 is combined with the chain (1) ≃ (2) ≃ (3) ≃ (4) proved here to discharge the hypothesis of
 `AlgebraicGeometry.exists_generating_family_quasiCoherentDerivedCategory_of_adjunction` and hence
 [Stacks, Tag 0A9E]. One of its two inclusions is proved below.
@@ -312,7 +313,7 @@ theorem Scheme.isIso_canonicalMap_affineChaotic_of_isQuasicoherent
         (X.affineOpensModuleRestriction.obj M')) f) := by
   have : M'.IsQuasicoherent := hM'
   have hle : (U : X.Opens) ≤ (V : X.Opens) := leOfHom f
-  exact isIso_restrictionBaseChange_of_isQuasicoherent M' U.2 V.2 hle
+  exact isIso_restrictionBaseChange_of_isQuasicoherent M' U.property V.property hle
 
 /-- **One of the two inclusions of the remaining equality.** The image under `ε_*` of the
 quasi-coherent modules on the affine Zariski site of a scheme consists of quasi-coherent modules

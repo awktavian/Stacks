@@ -148,9 +148,9 @@ theorem completedClass_rank_cap_fundamentalChowClass (k : _root_.ConnectedCompon
     rw [isIso_iff_isOpenImmersion_and_surjective]
     refine ⟨by unfold shrinkTest; infer_instance, ⟨fun w => ?_⟩⟩
     let a : (X.connectedComponentOpens (i.continuous.connectedComponentsMap k) : Scheme.{u}) :=
-      ⟨(componentAmbient i k).ι w, componentAmbient_le i k w.2⟩
+      ⟨(componentAmbient i k).ι w, componentAmbient_le i k w.property⟩
     have hmem : a ∈ shrinkOpens X.connectedComponentOpens i.continuous.connectedComponentsMap
-        (componentAmbient i) id k (𝟙 _) := w.2
+        (componentAmbient i) id k (𝟙 _) := w.property
     refine ⟨⟨a, hmem⟩, ?_⟩
     apply (componentAmbient i (id k)).ι.isOpenEmbedding.injective
     exact (Scheme.Hom.comp_apply _ _ _).symm.trans (congrArg (fun φ => φ.base ⟨a, hmem⟩)

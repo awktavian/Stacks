@@ -44,6 +44,10 @@ every point is invertible (Stacks 0B8Q).
 * [Stacks Project, Tag 0B8Q](https://stacks.math.columbia.edu/tag/0B8Q)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,14 +62,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `𝒪_X`-module is finite free on the slice of the small étale site of `X` at an étale scheme chart
 `W`, then its inverse image along the structure morphism of `W` is free. -/
 theorem isFreeModule_modulePullback_chartToSpace_of_isFiniteFree_over
-    (X : AlgebraicSpaces B S hS) (N : Modules.{u, u} B S hS X.1 X.2) (W : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (N : Modules.{u, u} B S hS X.obj X.property) (W : SmallEtale B S
+        hS X.obj)
     (h : SheafOfModules.IsFiniteFree ((structureRingSheaf B S hS X).over W) (N.over W)) :
     IsFreeModule B S hS (chartSpace B S hS X W)
       ((modulePullback B S hS (chartToSpace B S hS X W)).obj N) := by
   have h₁ := (@Stacks.SheafOfModules.isFiniteFree_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over W)
-    (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 W)
+    ((SmallEtale.topology B S hS X.obj).over W)
+    (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj W)
     (isContinuous_chartLocalization_chartSpace B S hS X W) _
     ((structureRingSheaf B S hS X).over W) (N.over W)).2 h
   have h₂ := Stacks.SheafOfModules.isFiniteFree_of_iso
@@ -79,7 +84,7 @@ quasi-coherent `𝒪_X`-module whose inverse images along the members of an fpqc
 all invertible is invertible. -/
 theorem isInvertibleModule_of_isFpqcCovering_of_isQuasicoherentOnSite {I : Type v}
     {X : AlgebraicSpaces B S hS} {Xi : I → AlgebraicSpaces B S hS} (f : ∀ i, Xi i ⟶ X)
-    (hf : IsFpqcCovering B S hS fun i ↦ (f i).hom) (N : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsFpqcCovering B S hS fun i ↦ (f i).hom) (N : Modules.{u, u} B S hS X.obj X.property)
     (hN : N.IsQuasicoherentOnSite)
     (hNi : ∀ i, IsInvertibleModule (Xi i) ((modulePullback B S hS (f i)).obj N)) :
     IsInvertibleModule X N := by
@@ -91,14 +96,14 @@ theorem isInvertibleModule_of_isFpqcCovering_of_isQuasicoherentOnSite {I : Type 
     (isFiniteLocallyFreeOfRank_one_of_forall_mem_etaleRankOneFreeLocus B S hS N fun x => ?_)
   obtain ⟨k, y, hy⟩ := (isJointlySurjective_iff B S hS _ _).1
     (isJointlySurjective_of_isFpqcCovering B S hS _ hf) x
-  obtain ⟨U, p, hp⟩ := exists_chart_point B S hS X.1 X.2 x
+  obtain ⟨U, p, hp⟩ := exists_chart_point B S hS X.obj X.property x
   obtain ⟨J, V, g, hcov, hfree⟩ := hlf U
-  obtain ⟨W, g', hg', q, hq⟩ := SmallEtale.exists_mem_arrows_pointsMap_eq B S hS X.1 hcov p
+  obtain ⟨W, g', hg', q, hq⟩ := SmallEtale.exists_mem_arrows_pointsMap_eq B S hS X.obj hcov p
   obtain ⟨i, h, -⟩ := Sieve.ofArrows.exists hg'
-  have hW : yoneda.map ((SmallEtale.toOver B S hS X.1).map g') ≫ U.obj.hom =
+  have hW : yoneda.map ((SmallEtale.toOver B S hS X.obj).map g') ≫ U.obj.hom =
       yoneda.map h.hom.left ≫ (V i).obj.hom :=
     (CostructuredArrow.w g'.hom).trans (CostructuredArrow.w h.hom).symm
-  set v := pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W))
+  set v := pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W))
     (yoneda.map h.hom.left) q
   have hv : pointsMap B S hS (yoneda.obj (V i).obj.left) (V i).obj.hom v = x := by
     rw [← pointsMap_apply_comm B S hS hW q, hq]

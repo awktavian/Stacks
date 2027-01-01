@@ -104,7 +104,7 @@ theorem supportSet_eq_support_of_genericPoint_mem [IsIntegral X] {D : X.IdealShe
   have hproper : ((D.support : Closeds X) : Set X) ≠ Set.univ := fun h =>
     ne_bot_of_isEffectiveCartierDivisor hD
       (Scheme.IdealSheafData.support_eq_top_iff.mp (SetLike.coe_injective h))
-  exact Z.support_eq_of_isIrreducible (D.support : Closeds X).2 hirred subset_rfl hZ hproper
+  exact Z.support_eq_of_isIrreducible (D.support : Closeds X).isClosed' hirred subset_rfl hZ hproper
 
 /-- The generic point of the closed subscheme of an effective Cartier divisor with integral
 subscheme is the generic point of any prime divisor whose generic point lies on it. -/

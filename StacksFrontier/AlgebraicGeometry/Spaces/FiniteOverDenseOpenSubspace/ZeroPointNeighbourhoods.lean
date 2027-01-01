@@ -113,6 +113,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 attribute [local instance] pointTopology
 attribute [local instance] CategoryTheory.MorphismProperty.relative_isStableUnderBaseChange
 
+local instance (priority := high) hasPullback_presheaf_ZeroPointNeighbourhoods
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 lemma genericPoints_finite_of_zero_finite
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace B S hS Y)
@@ -149,55 +154,55 @@ lemma exists_open_nhds_unique_generic
       isClosed_of_mem_irreducibleComponents Z hZ.1
   let V : TopologicalSpace.Opens P := ⟨sᶜ, hs.isOpen_compl⟩
   refine ⟨V, ?_, ?_⟩
-  · show (η : P) ∉ s
+  · change (η : P) ∉ s
     intro h
     obtain ⟨Z, hZ, hηZ⟩ := h
     have hsub : closure ({(η : P)} : Set P) ⊆ Z :=
       closure_minimal (Set.singleton_subset_iff.mpr hηZ)
         (isClosed_of_mem_irreducibleComponents Z hZ.1)
     have heq : Z = closure ({(η : P)} : Set P) :=
-      Set.Subset.antisymm (η.2.2 hZ.1.1 hsub) hsub
+      Set.Subset.antisymm (η.property.2 hZ.1.1 hsub) hsub
     exact hZ.2 (by simp [heq])
   · intro ξ hξ
     have hsub : closure ({(ξ : P)} : Set P) ⊆ closure (V : Set P) :=
       closure_mono (Set.singleton_subset_iff.mpr hξ)
     change closure ({(ξ : P)} : Set P) ⊆ closure sᶜ at hsub
     dsimp [s] at hsub
-    rw [closure_sUnion_irreducibleComponents_sdiff_singleton hc _ η.2] at hsub
+    rw [closure_sUnion_irreducibleComponents_sdiff_singleton hc _ η.property] at hsub
     have heq : closure ({(ξ : P)} : Set P) = closure ({(η : P)} : Set P) :=
-      Set.Subset.antisymm hsub (ξ.2.2 η.2.1 hsub)
+      Set.Subset.antisymm hsub (ξ.property.2 η.property.1 hsub)
     exact genericPoints.component_injective (Subtype.ext heq)
 
 private lemma exists_dense_affineOpen_of_finite_genericPoints
     (T : Scheme.{u}) (hfinite : (genericPoints T).Finite) :
-    ∃ V : T.affineOpens, Dense (V.1 : Set T) := by
+    ∃ V : T.affineOpens, Dense (V.val : Set T) := by
   classical
   let : Finite (genericPoints T) := hfinite.to_subtype
   have hchoose (η : genericPoints T) :
-      ∃ V : T.affineOpens, (η : T) ∈ V.1 ∧
-        ∀ ξ : genericPoints T, (ξ : T) ∈ V.1 → ξ = η := by
+      ∃ V : T.affineOpens, (η : T) ∈ V.val ∧
+        ∀ ξ : genericPoints T, (ξ : T) ∈ V.val → ξ = η := by
     obtain ⟨O, hηO, huniq⟩ := exists_open_nhds_unique_generic hfinite η
     obtain ⟨V, hV, hηV, hVO⟩ := exists_isAffineOpen_mem_and_subset hηO
     exact ⟨⟨V, hV⟩, hηV, fun ξ hξ => huniq ξ (hVO hξ)⟩
   choose V hV huniq using hchoose
   have hgen : Dense (genericPoints T) := dense_iff_closure_eq.mpr genericPoints.closure
-  have hdisj : Pairwise (Function.onFun Disjoint (fun η => (V η).1)) := by
+  have hdisj : Pairwise (Function.onFun Disjoint (fun η => (V η).val)) := by
     intro η ξ hne
     apply disjoint_iff_inf_le.mpr
     intro x hx
     obtain ⟨z, hz, hzgen⟩ := hgen.inter_open_nonempty
-      ((V η).1 ∩ (V ξ).1) ((V η).1.isOpen.inter (V ξ).1.isOpen) ⟨x, hx⟩
+      ((V η).val ∩ (V ξ).val) ((V η).val.isOpen.inter (V ξ).val.isOpen) ⟨x, hx⟩
     exact hne ((huniq η ⟨z, hzgen⟩ hz.1).symm.trans
       (huniq ξ ⟨z, hzgen⟩ hz.2))
-  refine ⟨⟨⨆ η, (V η).1, IsAffineOpen.iSup_of_disjoint (fun η => (V η).2) hdisj⟩, ?_⟩
+  refine ⟨⟨⨆ η, (V η).val, IsAffineOpen.iSup_of_disjoint (fun η => (V η).property) hdisj⟩, ?_⟩
   exact hgen.mono fun η hη => TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨η, hη⟩, hV ⟨η, hη⟩⟩
 
 /-- The open subspace corresponding to an open set of points has exactly that set of points. -/
 private lemma range_pointsMap_openSubspacesOrderIso_symm
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace B S hS Y) (O : TopologicalSpace.Opens (points B S hS Y)) :
-    Set.range (pointsMap B S hS ((openSubspacesOrderIso B S hS Y hY).symm O).1.toFunctor
-      ((openSubspacesOrderIso B S hS Y hY).symm O).1.ι) = (O : Set (points B S hS Y)) := by
+    Set.range (pointsMap B S hS ((openSubspacesOrderIso B S hS Y hY).symm O).val.toFunctor
+      ((openSubspacesOrderIso B S hS Y hY).symm O).val.ι) = (O : Set (points B S hS Y)) := by
   have h := openSubspacesOrderIso_apply B S hS Y hY ((openSubspacesOrderIso B S hS Y hY).symm O)
   rw [OrderIso.apply_symm_apply] at h
   exact h.symm
@@ -227,8 +232,8 @@ private lemma exists_open_subspace_isolating_zero_point
   obtain ⟨O, hyO, huniq⟩ := exists_open_nhds_unique_generic hgen ⟨y, hygen⟩
   let e := openSubspacesOrderIso B S hS Y hY
   let Vdata := e.symm O
-  let V : Subfunctor Y := Vdata.1
-  have hV : IsOpenSubspace B S hS V := Vdata.2
+  let V : Subfunctor Y := Vdata.val
+  have hV : IsOpenSubspace B S hS V := Vdata.property
   have hImage : Set.range (pointsMap B S hS V.toFunctor V.ι) =
       (O : Set (points B S hS Y)) := range_pointsMap_openSubspacesOrderIso_symm B S hS hY O
   refine ⟨V, hV, ?_, ?_⟩
@@ -260,7 +265,7 @@ lemma finite_fiber_over_zero_point
   have hmem : x ∈ (pointsMap B S hS X f) ⁻¹'
       {y : points B S hS Y |
         localRingDimension B S hS y = 0} := by
-    show localRingDimension B S hS
+    change localRingDimension B S hS
       (pointsMap B S hS X f x) = 0
     rw [hx]
     exact hy
@@ -531,12 +536,12 @@ noncomputable def openPreimageFactorIso
     intro T x hx
     obtain ⟨y, rfl⟩ := hx
     change (pullback.fst f i).app T (k.app T y) ∈ U.obj T
-    have heq : (pullback.fst f i).app T (k.app T y) = y.1 := by
+    have heq : (pullback.fst f i).app T (k.app T y) = y.val := by
       have h := congrFun (congrArg (fun q => q.app T) hfst) y
-      change (pullback.fst f i).app T (k.app T y) = y.1 at h
+      change (pullback.fst f i).app T (k.app T y) = y.val at h
       exact h
     rw [heq]
-    exact y.2
+    exact y.property
   let k' : U.toFunctor ⟶ (U.preimage (pullback.fst f i)).toFunctor :=
     Subfunctor.lift k hk
   refine ⟨U.fromPreimage (pullback.fst f i), k', ?_, ?_⟩
@@ -623,7 +628,7 @@ private theorem preimageIso_hom_ι
     {C : Type v} [Category.{w} C] {F : Cᵒᵖ ⥤ Type u}
     {U V : Subfunctor F} (h : U ≤ V) :
     (preimageIso_of_le h).hom ≫ U.ι = (U.preimage V.ι).ι ≫ V.ι := by
-  show U.fromPreimage V.ι ≫ U.ι = (U.preimage V.ι).ι ≫ V.ι
+  change U.fromPreimage V.ι ≫ U.ι = (U.preimage V.ι).ι ≫ V.ι
   exact Subfunctor.fromPreimage_ι U V.ι
 
 lemma exists_dense_open_isFinite_of_finite_open_neighborhoods
@@ -655,21 +660,21 @@ lemma exists_dense_open_isFinite_of_finite_open_neighborhoods
   let en : I ≃ Fin n := Fintype.equivFin I
   let e := openSubspacesOrderIso B S hS Y hY
   let U (i : Fin n) : Subfunctor Y :=
-    (hnear (en.symm i).1 (en.symm i).2).choose
+    (hnear (en.symm i).val (en.symm i).property).choose
   have hU (i : Fin n) : IsOpenSubspace B S hS (U i) :=
-    (hnear (en.symm i).1 (en.symm i).2).choose_spec.1
-  have hUpt (i : Fin n) : (en.symm i).1 ∈
+    (hnear (en.symm i).val (en.symm i).property).choose_spec.1
+  have hUpt (i : Fin n) : (en.symm i).val ∈
       Set.range (pointsMap B S hS (U i).toFunctor (U i).ι) :=
-    (hnear (en.symm i).1 (en.symm i).2).choose_spec.2.1
+    (hnear (en.symm i).val (en.symm i).property).choose_spec.2.1
   have hUfin (i : Fin n) : IsFinite B S hS
       (pullback.snd f (U i).ι) :=
-    (hnear (en.symm i).1 (en.symm i).2).choose_spec.2.2
+    (hnear (en.symm i).val (en.symm i).property).choose_spec.2.2
   let Udata (i : Fin n) : {W : Subfunctor Y // IsOpenSubspace B S hS W} :=
     ⟨U i, hU i⟩
   let O : TopologicalSpace.Opens (points B S hS Y) := ⨆ i, e (Udata i)
   let Vdata := e.symm O
-  let V : Subfunctor Y := Vdata.1
-  have hV : IsOpenSubspace B S hS V := Vdata.2
+  let V : Subfunctor Y := Vdata.val
+  have hV : IsOpenSubspace B S hS V := Vdata.property
   have hEv : e Vdata = O := e.apply_symm_apply O
   have hVimage : Set.range (pointsMap B S hS V.toFunctor V.ι) =
       (O : Set (points B S hS Y)) := range_pointsMap_openSubspacesOrderIso_symm B S hS hY O
@@ -679,7 +684,7 @@ lemma exists_dense_open_isFinite_of_finite_open_neighborhoods
     intro y hy
     let i : Fin n := en ⟨y, hy⟩
     have hyi : y ∈ (e (Udata i) : Set (points B S hS Y)) := by
-      show y ∈ (e (Udata i)).1
+      change y ∈ (e (Udata i)).carrier
       rw [openSubspacesOrderIso_apply
         B S hS Y hY (Udata i)]
       simpa [i] using hUpt i
@@ -689,7 +694,7 @@ lemma exists_dense_open_isFinite_of_finite_open_neighborhoods
     exact (codimensionZeroPoints_dense B S hS hY).mono hzero
   let T (i : Fin n) : Subfunctor V.toFunctor := (U i).preimage V.ι
   have hTV (i : Fin n) : U i ≤ V := by
-    show (Udata i).1 ≤ Vdata.1
+    change (Udata i).val ≤ Vdata.val
     apply (e.le_iff_le).mp
     rw [hEv]
     exact le_iSup (fun i : Fin n => e (Udata i)) i

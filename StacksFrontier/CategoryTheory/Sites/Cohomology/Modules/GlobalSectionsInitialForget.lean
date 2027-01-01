@@ -44,8 +44,8 @@ def globalSectionsEquivOfIsInitial (M : SheafOfModules.{w} O) (X : Cᵒᵖ) (hX 
   constructor
   · intro s t hst
     refine Subtype.ext (funext fun Y => ?_)
-    have hs := s.2 (hX.to Y)
-    have ht := t.2 (hX.to Y)
+    have hs := s.property (hX.to Y)
+    have ht := t.property (hX.to Y)
     exact hs.symm.trans ((congrArg (M.val.map (hX.to Y)) hst).trans ht)
   · intro a
     refine ⟨⟨fun Y => M.val.map (hX.to Y) a, ?_⟩, ?_⟩

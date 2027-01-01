@@ -95,7 +95,7 @@ multiplication is bijective that
 `Stacks.SheafOfModules.injective_smul_of_bijective_smul_of_span_eq_top` asks for. -/
 theorem injective_smul_genericPoint_of_span_eq_top (X : Scheme.{u}) [IsIntegral X]
     (F : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F]
     {m : F.presheaf.stalk (genericPoint X)}
     (hm : Submodule.span (X.presheaf.stalk (genericPoint X)) {m} = ⊤) :
     Function.Injective fun r : X.presheaf.stalk (genericPoint X) => r • m := by
@@ -108,7 +108,7 @@ conjunct `IsRegularMeromorphicSection` of the family that proof's penultimate pa
 discharged for the named section `AlgebraicGeometry.meromorphicSectionOfGenericStalk X F m`. -/
 theorem isRegularMeromorphicSection_of_span_eq_top_genericPoint (X : Scheme.{u}) [IsIntegral X]
     (F : X.Modules) [F.IsQuasicoherent]
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F]
     {m : F.presheaf.stalk (genericPoint X)}
     (hm : Submodule.span (X.presheaf.stalk (genericPoint X)) {m} = ⊤) :
     IsRegularMeromorphicSection X.sheaf F (meromorphicSectionOfGenericStalk X F m) :=
@@ -122,7 +122,7 @@ The scalar action on `Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk` is 
 `Stacks.SheafOfModules.TensorStalkRingedSpace.stalkModule`. -/
 theorem isRegularMeromorphicSection_of_span_eq_top_grpStalk (X : Scheme.{u}) [IsIntegral X]
     (F : X.Modules) [F.IsQuasicoherent]
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F]
     (m : grpStalk X.toRingedSpace F.val (genericPoint X))
     (hm : letI := stalkModule X.toRingedSpace F.val (genericPoint X)
       Submodule.span (ringStalk X.toRingedSpace (genericPoint X)) {m} = ⊤) :

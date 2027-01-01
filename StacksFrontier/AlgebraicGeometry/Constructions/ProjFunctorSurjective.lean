@@ -86,7 +86,8 @@ divisibility — which is what `F(Y)` is for quasi-compact `Y` — is in
 over the quasi-compact test objects, is in
 `StacksFrontier/AlgebraicGeometry/Constructions/ProjFunctorRepresentable.lean`. Those two files
 consume the surjectivity below together with the injectivity of
-`StacksFrontier/AlgebraicGeometry/Constructions/ProjFunctorInjective.lean`, and give the bijection of
+`StacksFrontier/AlgebraicGeometry/Constructions/ProjFunctorInjective.lean`,
+and give the bijection of
 [Stacks, Tag 01NC] as a single `Equiv` and a `CategoryTheory.Functor.RepresentableBy` datum for
 `Proj(A)`.
 
@@ -241,7 +242,7 @@ theorem degreeOnePullback {L : Y.Modules} [IsInvertibleModule Y L]
         ((twistCast 𝒜 (h ≫ p.1) (one_mul d)).hom.app ⊤ (psiPullbackHom 𝒜 (h ≫ p.1) 1 x))
       = (unitorPow ((Scheme.Modules.pullback h).obj L)).hom.app ⊤
           ((pullbackSections 𝒜 ψ h).toFun 1 x) := by
-  have hx : (x : A) ∈ 𝒜 d := by simpa using x.2
+  have hx : (x : A) ∈ 𝒜 d := by simpa using x.property
   rw [twistCast_hom_app_psiPullbackHom 𝒜 (h ≫ p.1) x hx, Iso.trans_hom,
     Scheme.Modules.Hom.comp_app, CategoryTheory.comp_apply,
     pullbackTwistComp_hom_app_pullbackDegreeSection 𝒜 h p.1 ⟨(x : A), hx⟩,
@@ -264,24 +265,25 @@ theorem degreeNPullback {L : Y.Modules} [IsInvertibleModule Y L]
     resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n)
         ((pullbackSections 𝒜 ψ h).toFun n a) V
       = (toProj 𝒜 (h ≫ p.1)).appLE (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V hV
-          ((AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A)).hom (Away.mk 𝒜 f.2 n x hx))
+          ((AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A)).hom (Away.mk 𝒜 f.property n x hx))
         • resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n)
-            ((pullbackSections 𝒜 ψ h).pow f.2 n) V := by
+            ((pullbackSections 𝒜 ψ h).pow f.property n) V := by
   have hVW : V ≤ h ⁻¹ᵁ (toProj 𝒜 p.1 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) := hV
-  have key := resTop_pullSection_eq_smul h n (ψ.toFun n a) (ψ.pow f.2 n) hVW _
+  have key := resTop_pullSection_eq_smul h n (ψ.toFun n a) (ψ.pow f.property n) hVW _
     (hp.2 f _ le_rfl n x hx a hax)
   rw [show (pullbackSections 𝒜 ψ h).toFun n a = pullSection h L n (ψ.toFun n a) from rfl,
-    show (pullbackSections 𝒜 ψ h).pow f.2 n = pullSection h L n (ψ.pow f.2 n) from rfl, key]
+    show (pullbackSections 𝒜 ψ h).pow f.property n =
+        pullSection h L n (ψ.pow f.property n) from rfl, key]
   refine congrArg
     (fun z : Γ(Y', V) =>
       z • resTop (natTensorPow ((Scheme.Modules.pullback h).obj L) n)
-        (pullSection h L n (ψ.pow f.2 n)) V) ?_
+        (pullSection h L n (ψ.pow f.property n)) V) ?_
   refine Eq.trans ?_ (appLE_congr (Category.assoc h p.1 (degreeOpen 𝒜 d).ι).symm
     (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) V (by exact hV) hV _)
   refine Eq.trans ?_ (ConcreteCategory.congr_hom
     (Scheme.Hom.appLE_comp_appLE h (toProj 𝒜 p.1)
       (AlgebraicGeometry.Proj.basicOpen 𝒜 (f : A)) _ V le_rfl hVW)
-    ((AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A)).hom (Away.mk 𝒜 f.2 n x hx)))
+    ((AlgebraicGeometry.Proj.awayToSection 𝒜 (f : A)).hom (Away.mk 𝒜 f.property n x hx)))
   exact (CommRingCat.comp_apply _ _ _).symm
 
 /-- **Compatibility is stable under pullback**, the second of the two statements about
@@ -355,7 +357,7 @@ theorem Fd.classifyingMorphism_pullback (hd : 0 < d) (h : Y' ⟶ Y) (ξ : Fd �
   induction ξ using Quotient.ind with
   | _ t =>
       have := t.isInvertible
-      show toProj 𝒜 (ProjTripleClassifying.classifyingHom 𝒜 hd
+      change toProj 𝒜 (ProjTripleClassifying.classifyingHom 𝒜 hd
           (ProjTriplePullback.pullbackSections 𝒜 t.psi h) _)
         = h ≫ toProj 𝒜 (ProjTripleClassifying.classifyingHom 𝒜 hd t.psi t.generated)
       rw [ProjClassifyingPullback.classifyingHom_pullbackSections 𝒜 hd t.psi t.generated h]
@@ -382,7 +384,7 @@ def universalDegreeTriple (d : ℕ) : DegreeTriple 𝒮 d (degreeOpen 𝒮 d).to
 theorem Fd.classifyingMorphism_universalDegreeTriple (d : ℕ) (hd : 0 < d) :
     Fd.classifyingMorphism 𝒮 hd (Fd.mk 𝒮 (universalDegreeTriple 𝒮 d))
       = (degreeOpen 𝒮 d).ι := by
-  show toProj 𝒮 (ProjTripleClassifying.classifyingHom 𝒮 hd
+  change toProj 𝒮 (ProjTripleClassifying.classifyingHom 𝒮 hd
       (universalVeroneseSections 𝒮 d) _) = _
   rw [ProjClassifyingPullback.classifyingHom_universalVeroneseSections 𝒮 d hd]
   exact Category.id_comp _

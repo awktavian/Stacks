@@ -11,6 +11,10 @@ public import StacksFrontier.AlgebraicGeometry.Properties.Constructible
 public import StacksFrontier.RingTheory.LocalCohomology.Deps.QuasicoherentAffineVanishing
 public import StacksFrontier.RingTheory.LocalCohomology.DimensionVanishing.HgroupOfSheafCohomology
 public import StacksFrontier.Topology.Sheaves.Cohomology.Vanishing.SpectralSpaces
+-- Imported for the `HasSheafify` instance
+-- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
+-- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # Étale cohomology with constant coefficients `𝐙/p𝐙` in characteristic `p`

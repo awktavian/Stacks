@@ -67,13 +67,13 @@ of an `𝒪_X`-module to an étale scheme chart, read on the small étale site o
 locally free exactly when the restriction to the slice of the small étale site of `X` is. -/
 @[stacks 03DM "finite locally free, at the localization of 04M0 at a chart"]
 theorem isFiniteLocallyFreeOnSite_chartSmallEtaleRestriction_iff (X : AlgebraicSpaces B S hS)
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj) :
     SheafOfModules.IsFiniteLocallyFreeOnSite (chartSmallEtaleRestriction B S hS X M U) ↔
       SheafOfModules.IsFiniteLocallyFreeOnSite (M.over U) :=
   @Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
     ((structureRingSheaf B S hS X).over U)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U)
@@ -107,10 +107,10 @@ quasi-coherent `𝒪_X`-module, read on the small étale site of the chart *spac
 the chart space of its restriction to the small étale site of the chart *scheme*. -/
 noncomputable def representedSmallEtaleChartSchemeEtaleModuleIso (X : AlgebraicSpaces B S hS)
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) :=
+    (A : SmallEtale B S hS X.obj) :=
   (ObjectProperty.ι _).mapIso
     ((representedQuasicoherentEquivalence B S hS
-      ((SmallEtale.toOver B S hS X.1).obj A)).counitIso.app
+      ((SmallEtale.toOver B S hS X.obj).obj A)).counitIso.app
         (chartSmallEtaleQcoh B S hS X M hM A))
 
 /-- **If the Zariski chart module of Stacks 03DX (2) is finite locally free, the restriction of
@@ -122,7 +122,7 @@ The chain is Stacks 05VG for the clause 03DL (2) at `τ = étale`
 then the two reindexings above. -/
 theorem isFiniteLocallyFreeOnSite_over_of_isFiniteLocallyFree_chartSchemeModule
     (X : AlgebraicSpaces B S hS) (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj)
     (h : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (chartSchemeModule B S hS X M hM A)) :
     SheafOfModules.IsFiniteLocallyFreeOnSite (M.over A) := by
@@ -134,7 +134,7 @@ theorem isFiniteLocallyFreeOnSite_over_of_isFiniteLocallyFree_chartSchemeModule
     (associatedModuleChartSchemeModuleIso B S hS X M hM A)
     (_root_.AlgebraicGeometry.SmallEtale.isFiniteLocallyFreeOnSite_associatedModule
       (associatedBigEtaleSite B) (chartScheme A)
-      ((SmallEtale.toOver B S hS X.1).obj A).left.property _ h)
+      ((SmallEtale.toOver B S hS X.obj).obj A).left.property _ h)
 
 end AlgebraicGeometry.Space
 

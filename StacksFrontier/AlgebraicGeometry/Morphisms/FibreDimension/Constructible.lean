@@ -83,7 +83,7 @@ private theorem exists_noetherianSpace_model {X : Scheme.{u}} (R : CommRingCat.{
   have : Algebra.FiniteType ℤ (Algebra.adjoin ℤ (i.unop : Set R)) :=
     (Subalgebra.fg_iff_finiteType _).mp (Subalgebra.fg_adjoin_finset _)
   have := Algebra.FiniteType.isNoetherianRing ℤ (Algebra.adjoin ℤ (i.unop : Set R))
-  show NoetherianSpace (Spec (CommRingCat.of (Algebra.adjoin ℤ (i.unop : Set R))))
+  change NoetherianSpace (Spec (CommRingCat.of (Algebra.adjoin ℤ (i.unop : Set R))))
   infer_instance
 
 /-- A generic point of a subset is a generic point of the whole of the corresponding subspace. -/
@@ -103,7 +103,7 @@ private theorem exists_opens_fiberDimension_eq_of_isIrreducible_of_eq_bot {X Y :
     (hZ : IsIrreducible Z) (hZclosed : IsClosed Z) (η : Y) (hη : IsGenericPoint η Z)
     (hbot : f.fiberDimension η = ⊥) :
     ∃ V : Opens Z, (V : Set Z).Nonempty ∧
-      ∀ z : V, f.fiberDimension z.1.1 = f.fiberDimension η := by
+      ∀ z : V, f.fiberDimension z.val.val = f.fiberDimension η := by
   classical
   have : LocallyOfFiniteType f := inferInstance
   have himgLoc : IsLocallyConstructible (Set.range f) := by
@@ -123,12 +123,12 @@ private theorem exists_opens_fiberDimension_eq_of_isIrreducible_of_eq_bot {X Y :
     · exact hnotdense hdense
   obtain ⟨z, hzZ, hznot⟩ := Set.not_subset.mp (by simpa [IsDenseIn] using hnotDense)
   let V : Opens Z := ⟨{x | (x : Y) ∉ closure (Set.range f ∩ Z)},
-    (isClosed_closure.preimage continuous_subtype_val).isOpen_compl⟩
+    (isClosed_closure.preimage continuous_subtypeVal).isOpen_compl⟩
   refine ⟨V, ⟨⟨z, hzZ⟩, hznot⟩, fun w ↦ ?_⟩
-  have hwEmpty : IsEmpty (f.fiber w.1.1) := by
-    refine ⟨fun q ↦ w.2 (subset_closure ⟨⟨f.fiberι w.1.1 q, ?_⟩, w.1.2⟩)⟩
-    exact (f.range_fiberι w.1.1).subset ⟨q, rfl⟩
-  rw [(f.fiberDimension_eq_bot_iff_isEmpty w.1.1).2 hwEmpty, hbot]
+  have hwEmpty : IsEmpty (f.fiber w.val.val) := by
+    refine ⟨fun q ↦ w.property (subset_closure ⟨⟨f.fiberι w.val.val q, ?_⟩, w.val.property⟩)⟩
+    exact (f.range_fiberι w.val.val).subset ⟨q, rfl⟩
+  rw [(f.fiberDimension_eq_bot_iff_isEmpty w.val.val).2 hwEmpty, hbot]
 
 /-- On an irreducible closed subset of a Noetherian target on whose generic point the fibre has
 finite dimension `n`, the dimension of the fibres is constant on a nonempty open subset: this is
@@ -139,7 +139,7 @@ private theorem exists_opens_fiberDimension_eq_of_isIrreducible_of_eq_natCast {X
     (hZ : IsIrreducible Z) (hZclosed : IsClosed Z) (η : Y) (hη : IsGenericPoint η Z) (n : ℕ)
     (hcast : f.fiberDimension η = (n : WithBot ℕ∞)) :
     ∃ V : Opens Z, (V : Set Z).Nonempty ∧
-      ∀ z : V, f.fiberDimension z.1.1 = f.fiberDimension η := by
+      ∀ z : V, f.fiberDimension z.val.val = f.fiberDimension η := by
   classical
   have : LocallyOfFiniteType f := inferInstance
   let I : Y.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal ⟨Z, hZclosed⟩
@@ -148,8 +148,8 @@ private theorem exists_opens_fiberDimension_eq_of_isIrreducible_of_eq_natCast {X
     rfl
   let e : I.subscheme ≃ₜ Z :=
     I.subschemeι.isEmbedding.toHomeomorph.trans (Homeomorph.setCongr hrange)
-  have hval : ∀ x : I.subscheme, (e x).1 = I.subschemeι x := fun x ↦ by
-    show (I.subschemeι.isEmbedding.toHomeomorph x).1 = I.subschemeι x
+  have hval : ∀ x : I.subscheme, (e x).val = I.subschemeι x := fun x ↦ by
+    change (I.subschemeι.isEmbedding.toHomeomorph x).val = I.subschemeι x
     simp
   have : IrreducibleSpace I.subscheme := e.irreducibleSpace_iff.2 (Subtype.irreducibleSpace hZ)
   let ηI : I.subscheme := e.symm ⟨η, hη.mem⟩
@@ -167,9 +167,9 @@ private theorem exists_opens_fiberDimension_eq_of_isIrreducible_of_eq_natCast {X
   have : QuasiCompact fZ := inferInstance
   obtain ⟨VZ, hVZne, hVZ⟩ := exists_nonempty_open_fiberDimension_eq fZ n ηI hηI
     (by rw [hdimη, hcast])
-  refine ⟨⟨e '' (VZ : Set I.subscheme), e.isOpenMap _ VZ.2⟩, hVZne.image e, fun z ↦ ?_⟩
-  obtain ⟨x, hx, hxz⟩ := z.2
-  calc f.fiberDimension z.1.1 = f.fiberDimension (I.subschemeι x) := by rw [← hval x, hxz]
+  refine ⟨⟨e '' (VZ : Set I.subscheme), e.isOpenMap _ VZ.is_open'⟩, hVZne.image e, fun z ↦ ?_⟩
+  obtain ⟨x, hx, hxz⟩ := z.property
+  calc f.fiberDimension z.val.val = f.fiberDimension (I.subschemeι x) := by rw [← hval x, hxz]
     _ = fZ.fiberDimension x :=
       (congrFun (Scheme.Hom.fiberDimension_pullback_snd f I.subschemeι) x).symm
     _ = (n : WithBot ℕ∞) := hVZ x hx
@@ -184,7 +184,7 @@ private theorem exists_opens_fiberDimension_eq_of_isIrreducible {X Y : Scheme.{u
     [QuasiCompact f] [QuasiSeparated f] (Z : Set Y) (hZ : IsIrreducible Z) (hZclosed : IsClosed Z)
     (η : Y) (hη : IsGenericPoint η Z) :
     ∃ V : Opens Z, (V : Set Z).Nonempty ∧
-      ∀ z : V, f.fiberDimension z.1.1 = f.fiberDimension η := by
+      ∀ z : V, f.fiberDimension z.val.val = f.fiberDimension η := by
   classical
   have : LocallyOfFiniteType f := inferInstance
   by_cases hbot : f.fiberDimension η = ⊥
@@ -247,7 +247,7 @@ private theorem isLocallyConstructible_fiberDimension_eq_of_isAffine {X Y : Sche
       {y : Y | f.fiberDimension y = n} := by
     rw [fiberDimension_comp_iso f Y.isoSpec]
     ext y
-    show f.fiberDimension (Y.isoSpec.inv (Y.isoSpec.hom y)) = n ↔ f.fiberDimension y = n
+    change f.fiberDimension (Y.isoSpec.inv (Y.isoSpec.hom y)) = n ↔ f.fiberDimension y = n
     rw [hinv y]
   rwa [hset] at h
 

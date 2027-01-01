@@ -90,8 +90,8 @@ section Stalks
 
 open AlgebraicGeometry.SmallEtale
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) O)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) O)
   (hρ : Continuous ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ))
 
 local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
@@ -99,19 +99,20 @@ local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B
 /-- The action of `Λ'_k` on the abelian sheaf underlying the `k`-th level of `ℱ_ρ`, on the small
 étale site of Stacks 021B. -/
 public def coeffLevelStacksRingHom (k : ℕ) :
-    coeffLevelRing ℓ O k →+* End ((sheafCompose (SmallEtale.topology B X.1 X.2)
+    coeffLevelRing ℓ O k →+* End ((sheafCompose (SmallEtale.topology B X.obj X.property)
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1})).obj
         (representationLevelSheaf B X x e₀
           ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ k)) :=
-  (Stacks.ModuleCatLift.mapEndRingHom (sheafCompose (SmallEtale.topology B X.1 X.2)
+  (Stacks.ModuleCatLift.mapEndRingHom (sheafCompose (SmallEtale.topology B X.obj X.property)
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1})) _).comp
     (coeffLevelSheafRingHom b B X x e₀ σ hρ k)
 
 /-- **The `k`-th level of `ℱ_ρ` as a sheaf of `Λ'_k`-modules** on the small étale site of
 Stacks 021B. -/
 public def coeffLevelStacksSheaf (k : ℕ) :
-    Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) :=
-  Stacks.ModuleCatLift.sheafOfEndAction (coeffLevelRing ℓ O k) (SmallEtale.topology B X.1 X.2)
+    Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) :=
+  Stacks.ModuleCatLift.sheafOfEndAction (coeffLevelRing ℓ O k) (SmallEtale.topology B X.obj
+      X.property)
     _ (coeffLevelStacksRingHom b B X x σ hρ k)
 
 /-- Multiplication by `c` on the `Λ'_k`-sheaf, as an endomorphism of sheaves of modules. -/
@@ -121,40 +122,40 @@ public def coeffLevelStacksSMul (k : ℕ) (c : coeffLevelRing ℓ O k) :
 
 /-- On underlying abelian sheaves, multiplication by `c` is the action of `c`. -/
 public theorem forget₂_coeffLevelStacksSMul (k : ℕ) (c : coeffLevelRing ℓ O k) :
-    (sheafCompose (SmallEtale.topology B X.1 X.2)
+    (sheafCompose (SmallEtale.topology B X.obj X.property)
         (forget₂ (ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) AddCommGrpCat.{u + 1})).map
       (coeffLevelStacksSMul b B X x σ hρ k c) =
-      (sheafCompose (SmallEtale.topology B X.1 X.2)
+      (sheafCompose (SmallEtale.topology B X.obj X.property)
         (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1})).map
         (coeffLevelSheafMap b B X x e₀ σ hρ k c) := by
   ext U y
-  show c • (show (coeffLevelStacksSheaf b B X x σ hρ k).obj.obj U from y) = _
+  change c • (show (coeffLevelStacksSheaf b B X x σ hρ k).obj.obj U from y) = _
   exact (ModuleCat.mkOfSMul'_smul _ c _).trans rfl
 
 /-- **The stalk of the `Λ'_k`-sheaf at `s̄` is `(ℤ/ℓᵏ)^{md}`**, as abelian groups, along a path
 `t` from `s̄` to `x̄`: through the stalk of the common underlying abelian sheaf. -/
-public def coeffLevelStalkIso {s : GeometricPoint X.1}
+public def coeffLevelStalkIso {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (k : ℕ) :
     (forget₂ (ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) AddCommGrpCat.{u + 1}).obj
-        (etaleStalk B X.1 X.2 s (coeffLevelStacksSheaf b B X x σ hρ k).obj) ≅
+        (etaleStalk B X.obj X.property s (coeffLevelStacksSheaf b B X x σ hρ k).obj) ≅
       AddCommGrpCat.of (ULift.{u + 1} (Fin (m * d) → ZMod (ℓ ^ k))) :=
-  etaleStalkForget₂Iso B X.1 X.2 s (coeffLevelRing ℓ O k) _ ≪≫
-    (etaleStalkForget₂Iso B X.1 X.2 s (ZMod (ℓ ^ k)) _).symm ≪≫
+  etaleStalkForget₂Iso B X.obj X.property s (coeffLevelRing ℓ O k) _ ≪≫
+    (etaleStalkForget₂Iso B X.obj X.property s (ZMod (ℓ ^ k)) _).symm ≪≫
       representationLevelStalkIso B X x _ hρ t k
 
 /-- The stalk identification `coeffLevelStalkIso`, as an additive map to `(ℤ/ℓᵏ)^{md}`. -/
-private def coeffLevelStalkAddHom {s : GeometricPoint X.1}
+private def coeffLevelStalkAddHom {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (k : ℕ) :
-    (etaleStalk B X.1 X.2 s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
+    (etaleStalk B X.obj X.property s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
       ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) →+ (Fin (m * d) → ZMod (ℓ ^ k)) where
   toFun v := ((coeffLevelStalkIso b B X x σ hρ t k).hom v).down
   map_zero' := congrArg ULift.down ((coeffLevelStalkIso b B X x σ hρ t k).hom.hom.map_zero)
   map_add' v w := congrArg ULift.down ((coeffLevelStalkIso b B X x σ hρ t k).hom.hom.map_add v w)
 
 /-- **The identification of the stalk is linear over `Λ'_k` for the elements `1 ⊗ o`.** -/
-public theorem coeffLevelStalkIso_smul_of {s : GeometricPoint X.1}
+public theorem coeffLevelStalkIso_smul_of {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (k : ℕ) (o : O)
-    (v : (etaleStalk B X.1 X.2 s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
+    (v : (etaleStalk B X.obj X.property s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
       ModuleCat.{u + 1} (coeffLevelRing ℓ O k))) :
     ((coeffLevelStalkIso b B X x σ hρ t k).hom (coeffLevelRing.of ℓ O k o • v)).down =
       ((coefficientScalarRingHom b m o).map (PadicInt.toZModPow k)) *ᵥ
@@ -167,38 +168,38 @@ public theorem coeffLevelStalkIso_smul_of {s : GeometricPoint X.1}
   have hof : coeffLevelSheafMap b B X x e₀ σ hρ k (coeffLevelRing.of ℓ O k o) =
       representationLevelMap B X x e₀ hρ hρ (coefficientScalarRingHom b m o) hA k :=
     coeffLevelSheafMap_of b B X x e₀ σ hρ k o
-  have h1 := etaleStalkForget₂Iso_hom_naturality B X.1 X.2 s (coeffLevelRing ℓ O k)
+  have h1 := etaleStalkForget₂Iso_hom_naturality B X.obj X.property s (coeffLevelRing ℓ O k)
     (coeffLevelStacksSMul b B X x σ hρ k (coeffLevelRing.of ℓ O k o))
   rw [forget₂_coeffLevelStacksSMul, hof] at h1
-  have h2 := etaleStalkForget₂Iso_hom_naturality B X.1 X.2 s (ZMod (ℓ ^ k))
+  have h2 := etaleStalkForget₂Iso_hom_naturality B X.obj X.property s (ZMod (ℓ ^ k))
     (representationLevelMap B X x e₀ hρ hρ (coefficientScalarRingHom b m o) hA k)
   have hsm : (coeffLevelRing.of ℓ O k o • v :
-      (etaleStalk B X.1 X.2 s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
+      (etaleStalk B X.obj X.property s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
         ModuleCat.{u + 1} (coeffLevelRing ℓ O k))) =
       (forget₂ (ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) AddCommGrpCat.{u + 1}).map
         (colim.map (Functor.whiskerLeft
-          ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op)
+          ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op)
           (coeffLevelStacksSMul b B X x σ hρ k (coeffLevelRing.of ℓ O k o)).hom)) v :=
     (colimMap_smulNatEnd_apply _ _ v).symm
-  set Φ₁ := etaleStalkForget₂Iso B X.1 X.2 s (coeffLevelRing ℓ O k)
+  set Φ₁ := etaleStalkForget₂Iso B X.obj X.property s (coeffLevelRing ℓ O k)
     (coeffLevelStacksSheaf b B X x σ hρ k) with hΦ₁
-  set ΦZ := etaleStalkForget₂Iso B X.1 X.2 s (ZMod (ℓ ^ k))
+  set ΦZ := etaleStalkForget₂Iso B X.obj X.property s (ZMod (ℓ ^ k))
     (representationLevelSheaf B X x e₀
       ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ k) with hΦZ
   set z := ΦZ.inv (Φ₁.hom v) with hz
   have e1 := ConcreteCategory.congr_hom h1 v
   have e2 := ConcreteCategory.congr_hom h2 z
   have e3 : ΦZ.hom z = Φ₁.hom v := Iso.inv_hom_id_apply ΦZ (Φ₁.hom v)
-  show ((representationLevelStalkIso B X x _ hρ t k).hom
+  change ((representationLevelStalkIso B X x _ hρ t k).hom
       (ΦZ.inv (Φ₁.hom (coeffLevelRing.of ℓ O k o • v)))).down = _
   rw [hsm]
   have e4 : ΦZ.inv (Φ₁.hom ((forget₂ (ModuleCat.{u + 1} (coeffLevelRing ℓ O k))
       AddCommGrpCat.{u + 1}).map (colim.map (Functor.whiskerLeft
-        ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op)
+        ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op)
         (coeffLevelStacksSMul b B X x σ hρ k (coeffLevelRing.of ℓ O k o)).hom)) v)) =
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1}).map
         (colim.map (Functor.whiskerLeft
-          ((CategoryOfElements.π (geometricPointFiber B X.1 X.property s)).op)
+          ((Functor.Elements.π (geometricPointFiber B X.obj X.property s)).op)
           (representationLevelMap B X x e₀ hρ hρ (coefficientScalarRingHom b m o) hA k).hom))
             z := by
     refine (congrArg ΦZ.inv (e1.trans ?_)).trans (Iso.hom_inv_id_apply ΦZ _)
@@ -208,14 +209,15 @@ public theorem coeffLevelStalkIso_smul_of {s : GeometricPoint X.1}
 
 /-- **The identification of the stalk is linear over `Λ'_k`**: `c` acts through
 `coeffLevelMatrix`. -/
-public theorem coeffLevelStalkIso_smul {s : GeometricPoint X.1}
+public theorem coeffLevelStalkIso_smul {s : GeometricPoint X.obj}
     (t : finiteEtaleFiberFunctor s ≅ finiteEtaleFiberFunctor x) (k : ℕ)
     (c : coeffLevelRing ℓ O k)
-    (v : (etaleStalk B X.1 X.2 s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
+    (v : (etaleStalk B X.obj X.property s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
       ModuleCat.{u + 1} (coeffLevelRing ℓ O k))) :
     ((coeffLevelStalkIso b B X x σ hρ t k).hom (c • v)).down =
       coeffLevelMatrix ℓ b m k c *ᵥ ((coeffLevelStalkIso b B X x σ hρ t k).hom v).down := by
-  let : Module (ZMod (ℓ ^ k)) (etaleStalk B X.1 X.2 s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
+  let : Module (ZMod (ℓ ^ k)) (etaleStalk B X.obj X.property s
+      (coeffLevelStacksSheaf b B X x σ hρ k).obj :
       ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) :=
     Module.compHom _ (algebraMap (ZMod (ℓ ^ k)) (coeffLevelRing ℓ O k))
   let Ψ := coeffLevelStalkAddHom b B X x σ hρ t k
@@ -226,13 +228,13 @@ public theorem coeffLevelStalkIso_smul {s : GeometricPoint X.1}
         abel
       map_smul' := fun a c => by
         have h1 : (a • c) • v = a • (c • v) := by
-          show (a • c) • v = algebraMap (ZMod (ℓ ^ k)) (coeffLevelRing ℓ O k) a • (c • v)
+          change (a • c) • v = algebraMap (ZMod (ℓ ^ k)) (coeffLevelRing ℓ O k) a • (c • v)
           rw [smul_smul, Algebra.smul_def]
         rw [h1, ZMod.map_smul Ψ, map_smul (coeffLevelMatrix ℓ b m k) a c, Matrix.smul_mulVec,
           ← smul_sub]
         rfl }
   have hL : L = 0 := (coeffLevelBasis ℓ b k).ext fun i => by
-    show Ψ (coeffLevelBasis ℓ b k i • v) - coeffLevelMatrix ℓ b m k (coeffLevelBasis ℓ b k i) *ᵥ
+    change Ψ (coeffLevelBasis ℓ b k i • v) - coeffLevelMatrix ℓ b m k (coeffLevelBasis ℓ b k i) *ᵥ
       Ψ v = 0
     rw [coeffLevelBasis_apply, sub_eq_zero, coeffLevelMatrix_of]
     exact coeffLevelStalkIso_smul_of b B X x σ hρ t k (b i) v
@@ -240,11 +242,11 @@ public theorem coeffLevelStalkIso_smul {s : GeometricPoint X.1}
 
 /-- **The stalks of the `Λ'_k`-sheaf are flat over `Λ'_k`**: along a path `t`, the stalk is
 `(ℤ/ℓᵏ)^{md} ≃ (Λ'_k)^m`, linearly over `Λ'_k`. -/
-public theorem flat_etaleStalk_coeffLevelStacksSheaf (k : ℕ) (s : GeometricPoint X.1) :
+public theorem flat_etaleStalk_coeffLevelStacksSheaf (k : ℕ) (s : GeometricPoint X.obj) :
     Module.Flat (coeffLevelRing ℓ O k)
-      (etaleStalk B X.1 X.2 s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
+      (etaleStalk B X.obj X.property s (coeffLevelStacksSheaf b B X x σ hρ k).obj :
         ModuleCat.{u + 1} (coeffLevelRing ℓ O k)) := by
-  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.1 s x
+  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.obj s x
   have hb := ConcreteCategory.bijective_of_isIso (coeffLevelStalkIso b B X x σ hρ t k).hom
   let Ψ := coeffLevelStalkAddHom b B X x σ hρ t k
   refine flat_of_bijective_smul (W := Fin m → coeffLevelRing ℓ O k)
@@ -253,14 +255,14 @@ public theorem flat_etaleStalk_coeffLevelStacksSheaf (k : ℕ) (s : GeometricPoi
   · exact (congrArg (coeffLevelVecEquiv ℓ b m k)
         (coeffLevelStalkIso_smul b B X x σ hρ t k c v)).trans
       (coeffLevelVecEquiv_mulVec ℓ b m k c _)
-  · exact hb.1 (ULift.ext _ _ ((coeffLevelVecEquiv ℓ b m k).injective h))
+  · exact hb.1 (ULift.ext ((coeffLevelVecEquiv ℓ b m k).injective h))
   · obtain ⟨v, hv⟩ := hb.2 (ULift.up ((coeffLevelVecEquiv ℓ b m k).symm w))
     refine ⟨v, ?_⟩
-    show coeffLevelVecEquiv ℓ b m k ((coeffLevelStalkIso b B X x σ hρ t k).hom v).down = w
+    change coeffLevelVecEquiv ℓ b m k ((coeffLevelStalkIso b B X x σ hρ t k).hom v).down = w
     rw [hv, LinearEquiv.apply_symm_apply]
 
 /-- **The stalks of the `Λ'_k`-sheaf are flat over `Λ'_k`.** -/
-public theorem flat_etaleModuleStalk_coeffLevelStacksSheaf (k : ℕ) (s : GeometricPoint X.1) :
+public theorem flat_etaleModuleStalk_coeffLevelStacksSheaf (k : ℕ) (s : GeometricPoint X.obj) :
     Module.Flat (coeffLevelRing ℓ O k)
       ((etaleModuleStalkFunctor.{u, u + 1, 0} B X (coeffLevelRing ℓ O k) s).obj
         (coeffLevelStacksSheaf b B X x σ hρ k)) :=
@@ -269,7 +271,7 @@ public theorem flat_etaleModuleStalk_coeffLevelStacksSheaf (k : ℕ) (s : Geomet
 /-- **The `Λ'_k`-sheaf is finite locally constant**, its underlying abelian sheaf being so. -/
 public theorem isFiniteLocallyConstant_coeffLevelStacksSheaf (k : ℕ) [NeZero (ℓ ^ k)]
     [Module.Finite ℤ_[ℓ] O] :
-    IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2)
+    IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property)
       (coeffLevelStacksSheaf b B X x σ hρ k) :=
   (isFiniteLocallyConstant_moduleSheaf_iff_forget₂ _ _ _).2
     ((e₀).inverse.obj (levelAbelian ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ)
@@ -293,15 +295,15 @@ section Comparison
 
 open AlgebraicGeometry.SmallEtale
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) O)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) O)
   (hρ : Continuous ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ))
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [IsNoetherian X.1]
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
 
 local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x
 
@@ -309,22 +311,30 @@ attribute [local instance] sheafEquiv_functor_additive
 
 /-- The unit of the comparison of the small étale sites, at the `n`-th level of `ℱ_ρ`. -/
 abbrev coeffLevelUnit (n : ℕ) :=
-  (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
+  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitIso.app
     (representationLevelSheaf B X x e₀
       ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ (n + 1))
 
+omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+    ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- The unit commutes with the action of `Λ'_{n+1}`, on sections. -/
 theorem coeffLevelUnit_hom_smul (n : ℕ) (c : coeffLevelRing ℓ O (n + 1))
-    (V : (SmallEtale B X.1 X.2)ᵒᵖ)
+    (V : (SmallEtale B X.obj X.property)ᵒᵖ)
     (y : (representationLevelSheaf B X x e₀
       ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ (n + 1)).obj.obj V) :
     ((coeffLevelUnit b B X x σ hρ n).hom.hom.app V).hom
         (((coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c).hom.app V).hom y) =
-      (((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.map
-        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
+      (((SmallEtale.sheafEquiv B X.obj X.property
+          (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.map
+        ((SmallEtale.sheafEquiv B X.obj X.property
+            (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
           (coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c))).hom.app V).hom
         (((coeffLevelUnit b B X x σ hρ n).hom.hom.app V).hom y) := by
-  have h := (SmallEtale.sheafEquiv B X.1 X.2
+  have h := (SmallEtale.sheafEquiv B X.obj X.property
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unit.naturality
       (coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c)
   exact ConcreteCategory.congr_hom (congrArg (fun f => f.hom.app V) h) y
@@ -332,23 +342,27 @@ theorem coeffLevelUnit_hom_smul (n : ℕ) (c : coeffLevelRing ℓ O (n + 1))
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [AlgebraicGeometry.IsNoetherian X.1] in
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- The inverse of the unit commutes with the action of `Λ'_{n+1}`, on sections. -/
 theorem coeffLevelUnit_inv_smul (n : ℕ) (c : coeffLevelRing ℓ O (n + 1))
-    (V : (SmallEtale B X.1 X.2)ᵒᵖ)
-    (y : ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
-      ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.obj
+    (V : (SmallEtale B X.obj X.property)ᵒᵖ)
+    (y : ((SmallEtale.sheafEquiv B X.obj X.property
+        (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
+      ((SmallEtale.sheafEquiv B X.obj X.property
+          (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.obj
         (representationLevelSheaf B X x e₀
           ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ (n + 1)))).obj.obj V) :
     ((coeffLevelUnit b B X x σ hρ n).inv.hom.app V).hom
-        ((((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.map
-          ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
+        ((((SmallEtale.sheafEquiv B X.obj X.property
+            (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.map
+          ((SmallEtale.sheafEquiv B X.obj X.property
+              (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
             (coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c))).hom.app V).hom y) =
       ((coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c).hom.app V).hom
         (((coeffLevelUnit b B X x σ hρ n).inv.hom.app V).hom y) := by
-  have h := (SmallEtale.sheafEquiv B X.1 X.2
+  have h := (SmallEtale.sheafEquiv B X.obj X.property
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).unitInv.naturality
       (coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c)
   exact ConcreteCategory.congr_hom (congrArg (fun f => f.hom.app V) h) y
@@ -370,9 +384,9 @@ public def coeffLevelStacksSheafHom (n : ℕ) :
           map_smul' := fun c y => by
             change ((coeffLevelUnit b B X x σ hρ n).hom.hom.app V).hom
                 (((coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c).hom.app V).hom y) =
-              (((SmallEtale.sheafEquiv B X.1 X.2
+              (((SmallEtale.sheafEquiv B X.obj X.property
                   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.map
-                ((SmallEtale.sheafEquiv B X.1 X.2
+                ((SmallEtale.sheafEquiv B X.obj X.property
                     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).functor.map
                   (coeffLevelSheafMap b B X x e₀ σ hρ (n + 1) c))).hom.app V).hom
                 (((coeffLevelUnit b B X x σ hρ n).hom.hom.app V).hom y)
@@ -383,6 +397,12 @@ public def coeffLevelStacksSheafHom (n : ℕ) :
           ((coeffLevelUnit b B X x σ hρ n).hom.hom.naturality f) y
         exact h }
 
+omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+    ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- The comparison is an isomorphism, componentwise the unit. -/
 public theorem isIso_coeffLevelStacksSheafHom (n : ℕ) :
     IsIso (coeffLevelStacksSheafHom b B X x σ hρ n) := by
@@ -392,6 +412,12 @@ public theorem isIso_coeffLevelStacksSheafHom (n : ℕ) :
     exact ConcreteCategory.bijective_of_isIso ((coeffLevelUnit b B X x σ hρ n).hom.hom.app V)
   exact isIso_of_reflects_iso _ (sheafToPresheaf _ _)
 
+omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+    ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [AlgebraicGeometry.IsNoetherian X.obj] in
 /-- **The `n`-th level of `ℱ_ρ` is a constructible flat sheaf of `Λ'_{n+1}`-modules** on Mathlib's
 small étale site. -/
 public theorem isConstructibleFlatEtaleModule_coeffLevelEtaleSheaf (n : ℕ)

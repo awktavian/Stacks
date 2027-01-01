@@ -66,6 +66,8 @@ them local.
 * [Stacks Project, Tag 0EPU](https://stacks.math.columbia.edu/tag/0EPU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -146,14 +148,14 @@ theorem orderOfVanishingSection_canonicalLocalRatio_eq_zero_of_coefficient
     (hL : IsInvertibleModule (B := B) ⟨X, hX⟩ L)
     (t : MeromorphicSection.{u, u} B S hS X hX L)
     (ht : IsRegularMeromorphicSection.{u, u} B S hS X hX L t)
-    {w : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+    {w : (structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
       (op (Z.genericStalkChart B S hS hX hdec))}
     (hw : IsUnit w)
     (hwc : Z.genericStalkCoefficient B S hS hX hdec L hL t =
-      algebraMap ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1).obj
+      algebraMap ((structurePresheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj).obj
           (op (Z.genericStalkChart B S hS hX hdec)))
-        ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2).obj.obj
+        ((meromorphicFunctionSheaf B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property).obj.obj
             (op (Z.genericStalkChart B S hS hX hdec))) w) :
     orderOfVanishingSection.{u, u} B S hS hX hdec Z L t
         (Z.canonicalLocalRatio B S hS hX hdec L hL hInt hN) = 0 :=

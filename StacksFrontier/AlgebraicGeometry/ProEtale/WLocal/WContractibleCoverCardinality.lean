@@ -96,7 +96,7 @@ private theorem algebraMap_maximalSpectrum_injective (R : Type u) [CommRing R] :
   have hsJ : (s : R) ∈ J := by
     rw [Submodule.mem_annihilator_span_singleton]
     simpa [smul_eq_mul, mul_comm] using hs
-  exact s.2 (hJm hsJ)
+  exact s.property (hJm hsJ)
 
 /-- A commutative ring whose localizations at maximal ideals all have cardinality at most `κ` has
 cardinality at most `κ` raised to the number of its maximal ideals. -/
@@ -220,13 +220,13 @@ private theorem exists_wLocal_strictlyHenselian_extension_le (A : Type u) [CommR
   have hclosedCCard :
       Cardinal.mk (closedPoints (PrimeSpectrum C)) ≤ (2 : Cardinal.{u}) ^ κ := by
     have henc : Function.Injective fun p : closedPoints (PrimeSpectrum C) =>
-        Ideal.map mkJ p.1.asIdeal := by
+        Ideal.map mkJ p.val.asIdeal := by
       intro p q hpq
       refine Subtype.ext (PrimeSpectrum.ext ?_)
-      calc p.1.asIdeal = Ideal.comap mkJ (Ideal.map mkJ p.1.asIdeal) :=
-            (Ideal.comap_map_mk (hJle p.1 p.2)).symm
-        _ = Ideal.comap mkJ (Ideal.map mkJ q.1.asIdeal) := congrArg (Ideal.comap mkJ) hpq
-        _ = q.1.asIdeal := Ideal.comap_map_mk (hJle q.1 q.2)
+      calc p.val.asIdeal = Ideal.comap mkJ (Ideal.map mkJ p.val.asIdeal) :=
+            (Ideal.comap_map_mk (hJle p.val p.property)).symm
+        _ = Ideal.comap mkJ (Ideal.map mkJ q.val.asIdeal) := congrArg (Ideal.comap mkJ) hpq
+        _ = q.val.asIdeal := Ideal.comap_map_mk (hJle q.val q.property)
     calc
       Cardinal.mk (closedPoints (PrimeSpectrum C)) ≤ Cardinal.mk (Ideal (C ⧸ J)) :=
         Cardinal.mk_le_of_injective henc
@@ -349,20 +349,20 @@ theorem exists_small_faithfullyFlat_ind_etale_wContractible (A : Type u) [CommRi
         PrimeSpectrum.comap (algebraMap C D) m.toPrimeSpectrum ∈
           closedPoints (PrimeSpectrum C) :=
       hDclosed.subset (mem_closedPoints_iff.mpr
-        ((PrimeSpectrum.isClosed_singleton_iff_isMaximal m.toPrimeSpectrum).mpr m.2))
+        ((PrimeSpectrum.isClosed_singleton_iff_isMaximal m.toPrimeSpectrum).mpr m.isMaximal))
     refine Cardinal.mk_le_of_injective (f := fun m : MaximalSpectrum D =>
       ((⟨PrimeSpectrum.comap (algebraMap C D) m.toPrimeSpectrum, hclosedOf m⟩ :
         closedPoints (PrimeSpectrum C)), g m.toPrimeSpectrum)) ?_
     intro m n hmn
     have h1 : PrimeSpectrum.comap (algebraMap C D) m.toPrimeSpectrum =
         PrimeSpectrum.comap (algebraMap C D) n.toPrimeSpectrum :=
-      congrArg (fun z : closedPoints (PrimeSpectrum C) × T => z.1.1) hmn
+      congrArg (fun z : closedPoints (PrimeSpectrum C) × T => z.1.val) hmn
     have h2 : g m.toPrimeSpectrum = g n.toPrimeSpectrum :=
       congrArg (fun z : closedPoints (PrimeSpectrum C) × T => z.2) hmn
     exact MaximalSpectrum.toPrimeSpectrum_injective (hDinj (Prod.ext h1 h2))
   have hDloc : ∀ m : MaximalSpectrum D, Cardinal.mk (Localization.AtPrime m.asIdeal) ≤ κ := by
     intro m
-    have : m.asIdeal.IsPrime := m.2.isPrime
+    have : m.asIdeal.IsPrime := m.isMaximal.isPrime
     have : (m.asIdeal.comap (algebraMap C D)).IsPrime := Ideal.IsPrime.comap (algebraMap C D)
     calc
       Cardinal.mk (Localization.AtPrime m.asIdeal) =

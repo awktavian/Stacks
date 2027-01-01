@@ -89,7 +89,7 @@ The comparison of the peeled datum is the outer peeling isomorphism, the given i
 the inverse of the inner peeling isomorphism; both peeling isomorphisms are natural in the
 module, and the middle square is the hypothesis. -/
 theorem isCompatible_of_restrictIso
-    (mod mod' : ∀ V : X.affineOpens, ((V.1 : X.Opens) : Scheme.{u}).Modules)
+    (mod mod' : ∀ V : X.affineOpens, ((V.val : X.Opens) : Scheme.{u}).Modules)
     (θ : ∀ (V W : X.affineOpens) (h : V ≤ W),
       mod V ≅ Scheme.Modules.restrict (mod W) (X.homOfLE (coe_le_coe h)))
     (hθ : ∀ (V V' W : X.affineOpens) (h : V ≤ V') (h' : V' ≤ W),
@@ -117,13 +117,13 @@ theorem isCompatible_of_restrictIso
   have hout := restrictPushforwardIso_hom_naturality (α V)
   have hin := restrictPushforwardLeIso_hom_naturality (coe_le_coe h) (α W)
   have hinv : (restrictPushforwardLeIso (coe_le_coe h) (mod W)).inv ≫
-      pushRes (V.1 : X.Opens) W (α W) =
+      pushRes (V.val : X.Opens) W (α W) =
       (Scheme.Modules.restrictFunctor (X.homOfLE (coe_le_coe h))).map (α W) ≫
         (restrictPushforwardLeIso (coe_le_coe h) (mod' W)).inv := by
     rw [Iso.inv_comp_eq, ← Category.assoc, hin, Category.assoc, Iso.hom_inv_id,
       Category.comp_id]
-  show (compOfRestrictIso mod θ V W h).hom ≫ pushRes (V.1 : X.Opens) W (α W) =
-    pushRes (V.1 : X.Opens) V (α V) ≫ (compOfRestrictIso mod' θ' V W h).hom
+  change (compOfRestrictIso mod θ V W h).hom ≫ pushRes (V.val : X.Opens) W (α W) =
+    pushRes (V.val : X.Opens) V (α V) ≫ (compOfRestrictIso mod' θ' V W h).hom
   dsimp only [compOfRestrictIso]
   simp only [Iso.trans_hom, Iso.symm_hom, Category.assoc]
   rw [hinv, reassoc_of% hα V W h, ← Category.assoc, hout, Category.assoc]
@@ -138,7 +138,7 @@ condition is available when the family `θ` is a concrete construction.
 The proof is the one of `comp_trans_of_restrictIso`, which uses the hypothesis only at that
 chain. -/
 theorem comp_trans_of_restrictIso_at
-    (mod : ∀ V : X.affineOpens, ((V.1 : X.Opens) : Scheme.{u}).Modules)
+    (mod : ∀ V : X.affineOpens, ((V.val : X.Opens) : Scheme.{u}).Modules)
     (θ : ∀ (V W : X.affineOpens) (h : V ≤ W),
       mod V ≅ Scheme.Modules.restrict (mod W) (X.homOfLE (coe_le_coe h)))
     (V V' W : X.affineOpens) (h : V ≤ V') (h' : V' ≤ W)
@@ -149,7 +149,7 @@ theorem comp_trans_of_restrictIso_at
       (θ V W (h.trans h')).hom) :
     (compOfRestrictIso mod θ V V' h).hom ≫
         restrictLocal (compOfRestrictIso mod θ V' W h').hom
-          (show (V.1 : X.Opens) ≤ (V'.1 : X.Opens) from h) =
+          (show (V.val : X.Opens) ≤ (V'.val : X.Opens) from h) =
       (compOfRestrictIso mod θ V W (h.trans h')).hom := by
   dsimp only [compOfRestrictIso]
   rw [restrictLocal_eq]

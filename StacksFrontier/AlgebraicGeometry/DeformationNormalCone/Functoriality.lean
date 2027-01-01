@@ -44,7 +44,7 @@ theorem idealKernel_ι_comp_eq_zero_of_le {X : Scheme.{u}} {P Q : X.IdealSheafDa
   have hx := congrArg (fun φ => φ.val.app U x)
     (kernel.condition (SheafOfModules.unitToPushforwardObjUnit P.subschemeι.toRingCatSheafHom))
   simp only at hx
-  show (Q.subschemeι.app U.unop).hom
+  change (Q.subschemeι.app U.unop).hom
       ((kernel.ι (SheafOfModules.unitToPushforwardObjUnit
         P.subschemeι.toRingCatSheafHom)).val.app U x) = 0
   change (P.subschemeι.app U.unop).hom
@@ -322,42 +322,42 @@ theorem paramChartOf_eq_chartIncl (I : U.IdealSheafData) (W : U.Opens) :
 /-- **The morphism of deformation spaces on a homogeneous section**: it sends `x t^k` over `W` to
 `h^♯(x) t^k` over `h⁻¹W`. -/
 theorem deformationMap_appLE_chartIncl (W : U.affineOpens) (k : ℤ)
-    (x : ((extReesGradedAlgebra J).piece k).val.obj (op W.1))
-    (hle : (deformationSpaceToBase J' ≫ h) ⁻¹ᵁ W.1 ≤
-      deformationMap h J J' hJ ⁻¹ᵁ (deformationSpaceToBase J ⁻¹ᵁ W.1)) :
-    ((deformationMap h J J' hJ).appLE (deformationSpaceToBase J ⁻¹ᵁ W.1)
-        ((deformationSpaceToBase J' ≫ h) ⁻¹ᵁ W.1) hle).hom (chartIncl J k W.1 x) =
-      chartIncl J' k (h ⁻¹ᵁ W.1) (extReesPullback h J J' hJ k W.1 x) := by
+    (x : ((extReesGradedAlgebra J).piece k).val.obj (op W.val))
+    (hle : (deformationSpaceToBase J' ≫ h) ⁻¹ᵁ W.val ≤
+      deformationMap h J J' hJ ⁻¹ᵁ (deformationSpaceToBase J ⁻¹ᵁ W.val)) :
+    ((deformationMap h J J' hJ).appLE (deformationSpaceToBase J ⁻¹ᵁ W.val)
+        ((deformationSpaceToBase J' ≫ h) ⁻¹ᵁ W.val) hle).hom (chartIncl J k W.val x) =
+      chartIncl J' k (h ⁻¹ᵁ W.val) (extReesPullback h J J' hJ k W.val x) := by
   have happLE := pairToHom_appLE (deformationPair h J J' hJ) W hle
   refine (congrArg (fun φ => φ.hom (((ungradedAlgebraSheafIsoGradedAlgebraSheaf U
-    (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J)).hom.right.hom.app (op W.1)).hom
+    (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J)).hom.right.hom.app (op W.val)).hom
       (ungradedAlgebraSheafIncl U (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J) k
-        W.1 x))) happLE).trans ?_
+        W.val x))) happLE).trans ?_
   have hinv : ((ungradedAlgebraSheafIsoGradedAlgebraSheaf U (extReesGradedAlgebra J)
-      (extReesGradedAlgebra_mul_comm J)).inv.right.hom.app (op W.1)).hom
+      (extReesGradedAlgebra_mul_comm J)).inv.right.hom.app (op W.val)).hom
       (((ungradedAlgebraSheafIsoGradedAlgebraSheaf U (extReesGradedAlgebra J)
-        (extReesGradedAlgebra_mul_comm J)).hom.right.hom.app (op W.1)).hom
+        (extReesGradedAlgebra_mul_comm J)).hom.right.hom.app (op W.val)).hom
         (ungradedAlgebraSheafIncl U (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J) k
-          W.1 x)) =
+          W.val x)) =
       ungradedAlgebraSheafIncl U (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J) k
-        W.1 x :=
+        W.val x :=
     congrArg (fun k' : ungradedAlgebraSheaf U (extReesGradedAlgebra J)
         (extReesGradedAlgebra_mul_comm J) ⟶ ungradedAlgebraSheaf U (extReesGradedAlgebra J)
-        (extReesGradedAlgebra_mul_comm J) => (k'.right.hom.app (op W.1)).hom
+        (extReesGradedAlgebra_mul_comm J) => (k'.right.hom.app (op W.val)).hom
           (ungradedAlgebraSheafIncl U (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J) k
-            W.1 x))
+            W.val x))
       (ungradedAlgebraSheafIsoGradedAlgebraSheaf U (extReesGradedAlgebra J)
         (extReesGradedAlgebra_mul_comm J)).hom_inv_id
-  show ((universalAlgebraMap (extReesSituation J')).right.app (op (h ⁻¹ᵁ W.1))).hom
+  change ((universalAlgebraMap (extReesSituation J')).right.app (op (h ⁻¹ᵁ W.val))).hom
       (((ungradedAlgebraSheafIsoGradedAlgebraSheaf U' (extReesGradedAlgebra J')
-        (extReesGradedAlgebra_mul_comm J')).hom.right.hom.app (op (h ⁻¹ᵁ W.1))).hom
-        (((deformationUngradedHom h J J' hJ).right.hom.app (op W.1)).hom
+        (extReesGradedAlgebra_mul_comm J')).hom.right.hom.app (op (h ⁻¹ᵁ W.val))).hom
+        (((deformationUngradedHom h J J' hJ).right.hom.app (op W.val)).hom
           (((ungradedAlgebraSheafIsoGradedAlgebraSheaf U (extReesGradedAlgebra J)
-            (extReesGradedAlgebra_mul_comm J)).inv.right.hom.app (op W.1)).hom
+            (extReesGradedAlgebra_mul_comm J)).inv.right.hom.app (op W.val)).hom
             (((ungradedAlgebraSheafIsoGradedAlgebraSheaf U (extReesGradedAlgebra J)
-              (extReesGradedAlgebra_mul_comm J)).hom.right.hom.app (op W.1)).hom
+              (extReesGradedAlgebra_mul_comm J)).hom.right.hom.app (op W.val)).hom
               (ungradedAlgebraSheafIncl U (extReesGradedAlgebra J)
-                (extReesGradedAlgebra_mul_comm J) k W.1 x))))) = _
+                (extReesGradedAlgebra_mul_comm J) k W.val x))))) = _
   rw [hinv, deformationUngradedHom_app_incl]
   rfl
 
@@ -379,21 +379,21 @@ private theorem preimage_le_deformationMap_preimage (W : U.Opens) {W' : U'.Opens
 
 /-- **The morphism of deformation spaces pulls `t⁻¹` back to `t⁻¹` on charts.** -/
 theorem deformationMap_appLE_paramChartOf (W : U.affineOpens) (W' : U'.Opens)
-    (hW' : W' ≤ h ⁻¹ᵁ W.1)
+    (hW' : W' ≤ h ⁻¹ᵁ W.val)
     (hle : deformationSpaceToBase J' ⁻¹ᵁ W' ≤
-      deformationMap h J J' hJ ⁻¹ᵁ (deformationSpaceToBase J ⁻¹ᵁ W.1)) :
-    ((deformationMap h J J' hJ).appLE (deformationSpaceToBase J ⁻¹ᵁ W.1)
-        (deformationSpaceToBase J' ⁻¹ᵁ W') hle).hom (paramChartOf J W.1) =
+      deformationMap h J J' hJ ⁻¹ᵁ (deformationSpaceToBase J ⁻¹ᵁ W.val)) :
+    ((deformationMap h J J' hJ).appLE (deformationSpaceToBase J ⁻¹ᵁ W.val)
+        (deformationSpaceToBase J' ⁻¹ᵁ W') hle).hom (paramChartOf J W.val) =
       paramChartOf J' W' := by
-  have hle' := preimage_le_deformationMap_preimage h J J' hJ W.1 (le_refl (h ⁻¹ᵁ W.1))
-  have hres : deformationSpaceToBase J' ⁻¹ᵁ W' ≤ (deformationSpaceToBase J' ≫ h) ⁻¹ᵁ W.1 :=
+  have hle' := preimage_le_deformationMap_preimage h J J' hJ W.val (le_refl (h ⁻¹ᵁ W.val))
+  have hres : deformationSpaceToBase J' ⁻¹ᵁ W' ≤ (deformationSpaceToBase J' ≫ h) ⁻¹ᵁ W.val :=
     Scheme.Hom.preimage_mono _ hW'
   have hcomp := Scheme.Hom.appLE_map (deformationMap h J J' hJ) hle' (homOfLE hres).op
   rw [← hcomp]
   refine (congrArg ((deformationSpace J').presheaf.map (homOfLE hres).op).hom
-    ((deformationMap_appLE_chartIncl h J J' hJ W (-1) (paramPiece J W.1) hle').trans
-      (congrArg (chartIncl J' (-1) (h ⁻¹ᵁ W.1))
-        (extReesPullback_paramPiece h J J' hJ W.1)))).trans ?_
+    ((deformationMap_appLE_chartIncl h J J' hJ W (-1) (paramPiece J W.val) hle').trans
+      (congrArg (chartIncl J' (-1) (h ⁻¹ᵁ W.val))
+        (extReesPullback_paramPiece h J J' hJ W.val)))).trans ?_
   exact paramChartOf_restrict J' hW'
 
 /-- **The inverse image of `Z(t⁻¹)` under the morphism of deformation spaces is `Z(t⁻¹)`.** -/
@@ -403,26 +403,26 @@ theorem comap_zeroScheme_paramGlobal :
       Stacks.Divisors.zeroScheme (deformationSpace J') (Scheme.unitModule (deformationSpace J'))
         (paramGlobal J') := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
-    (fun P : Σ W : U.affineOpens, {W' : U'.affineOpens // W'.1 ≤ h ⁻¹ᵁ W.1} =>
-      (⟨deformationSpaceToBase J' ⁻¹ᵁ P.2.1.1,
-        Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation J') P.2.1⟩ :
+    (fun P : Σ W : U.affineOpens, {W' : U'.affineOpens // W'.val ≤ h ⁻¹ᵁ W.val} =>
+      (⟨deformationSpaceToBase J' ⁻¹ᵁ P.2.val.val,
+        Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation J') P.2.val⟩ :
           (deformationSpace J').affineOpens)) ?_ fun P => ?_
   · refine eq_top_iff.2 fun x _ => ?_
     obtain ⟨W, hW⟩ := Stacks.Divisors.exists_affineOpens_mem (h (deformationSpaceToBase J' x))
     obtain ⟨W', hW'⟩ := Stacks.Divisors.exists_affineOpens_mem (deformationSpaceToBase J' x)
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVle⟩ := U'.isBasis_affineOpens.exists_subset_of_mem_open
-      (show deformationSpaceToBase J' x ∈ (W'.1 ⊓ h ⁻¹ᵁ W.1 : U'.Opens) from ⟨hW', hW⟩)
-      (W'.1 ⊓ h ⁻¹ᵁ W.1).isOpen
+      (show deformationSpaceToBase J' x ∈ (W'.val ⊓ h ⁻¹ᵁ W.val : U'.Opens) from ⟨hW', hW⟩)
+      (W'.val ⊓ h ⁻¹ᵁ W.val).isOpen
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨W, ⟨⟨V, hV⟩, fun y hy => (hVle hy).2⟩⟩, hxV⟩
   · obtain ⟨W, W', hW'⟩ := P
-    have hle := preimage_le_deformationMap_preimage h J J' hJ W.1 hW'
+    have hle := preimage_le_deformationMap_preimage h J J' hJ W.val hW'
     refine (Stacks.IdealSheaf.ideal_comap_appLE _ _
       ⟨_, Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation J) W⟩ _ hle).trans ?_
     refine (congrArg (Ideal.map _) (zeroScheme_paramGlobal_ideal J W)).trans ?_
     refine (Ideal.map_span _ _).trans ?_
     refine Eq.trans ?_ (zeroScheme_paramGlobal_ideal J' W').symm
     refine congrArg Ideal.span ((Set.image_singleton).trans ?_)
-    exact congrArg _ (deformationMap_appLE_paramChartOf h J J' hJ W W'.1 hW' hle)
+    exact congrArg _ (deformationMap_appLE_paramChartOf h J J' hJ W W'.val hW' hle)
 
 end Stacks.Deformation
 
@@ -435,16 +435,16 @@ variable {U U' : Scheme.{u}} (h : U' ⟶ U) (J : U.IdealSheafData) (J' : U'.Idea
 homogeneous ones. -/
 theorem ungradedIncl_induction (I : U.IdealSheafData) (W : U.affineOpens)
     {P : AlgebraSheaf.sections (ungradedAlgebraSheaf U (extReesGradedAlgebra I)
-      (extReesGradedAlgebra_mul_comm I)) W.1 → Prop}
+      (extReesGradedAlgebra_mul_comm I)) W.val → Prop}
     (h0 : P 0) (hadd : ∀ a b, P a → P b → P (a + b))
     (hincl : ∀ k x, P (ungradedAlgebraSheafIncl U (extReesGradedAlgebra I)
-      (extReesGradedAlgebra_mul_comm I) k W.1 x)) (y) : P y := by
-  let F : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.1) →+*
+      (extReesGradedAlgebra_mul_comm I) k W.val x)) (y) : P y := by
+  let F : (extReesGradedAlgebra I).toPresheafGradedAlgebra.Total (op W.val) →+*
       AlgebraSheaf.sections (ungradedAlgebraSheaf U (extReesGradedAlgebra I)
-        (extReesGradedAlgebra_mul_comm I)) W.1 :=
-    (ungradedCommUnit U (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.1).hom
+        (extReesGradedAlgebra_mul_comm I)) W.val :=
+    (ungradedCommUnit U (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.val).hom
   have hF : Function.Surjective F := (bijective_ungradedCommUnit_of_isAffineOpen U
-    (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.2).2
+    (extReesGradedAlgebra I) (extReesGradedAlgebra_mul_comm I) W.property).2
   obtain ⟨t, rfl⟩ := hF y
   induction t using Stacks.GradedAlgebra.incl_induction with
   | zero => rw [map_zero]; exact h0
@@ -456,26 +456,26 @@ include hJ in
 when `ℐ' = ℐ𝒪_{U'}`. -/
 theorem extReesPullback_surjective [IsClosedImmersion h] (hJ' : J' = J.comap h)
     (W : U.affineOpens) (k : ℤ) :
-    Function.Surjective (extReesPullback h J J' hJ k W.1) := by
+    Function.Surjective (extReesPullback h J J' hJ k W.val) := by
   intro z
-  have hW' : IsAffineOpen (h ⁻¹ᵁ W.1) := W.2.preimage h
+  have hW' : IsAffineOpen (h ⁻¹ᵁ W.val) := W.property.preimage h
   have hmem := reesPieceAmbient_mem_affine J' (k.toNat : ℤ) (Int.natCast_nonneg _)
-    ⟨h ⁻¹ᵁ W.1, hW'⟩ z
-  have hsurj : Function.Surjective (h.app W.1).hom := h.app_surjective W.1 W.2
-  have hmap : J'.ideal ⟨h ⁻¹ᵁ W.1, hW'⟩ = (J.ideal W).map (h.app W.1).hom := by
-    rw [hJ', Stacks.IdealSheaf.ideal_comap_appLE _ _ W ⟨h ⁻¹ᵁ W.1, hW'⟩ le_rfl,
+    ⟨h ⁻¹ᵁ W.val, hW'⟩ z
+  have hsurj : Function.Surjective (h.app W.val).hom := h.app_surjective W.val W.property
+  have hmap : J'.ideal ⟨h ⁻¹ᵁ W.val, hW'⟩ = (J.ideal W).map (h.app W.val).hom := by
+    rw [hJ', Stacks.IdealSheaf.ideal_comap_appLE _ _ W ⟨h ⁻¹ᵁ W.val, hW'⟩ le_rfl,
       ← Scheme.Hom.app_eq_appLE]
   rw [hmap, ← Ideal.map_pow, Int.toNat_natCast] at hmem
   obtain ⟨a, ha, hax⟩ := (Ideal.mem_map_iff_of_surjective _ hsurj).1 hmem
   refine ⟨(reesPieceAffineEquiv J (k.toNat : ℤ) (Int.natCast_nonneg _) W).symm
     ⟨a, by rw [Int.toNat_natCast]; exact ha⟩, ?_⟩
-  refine extReesAmbient_injective J' k (h ⁻¹ᵁ W.1) ?_
+  refine extReesAmbient_injective J' k (h ⁻¹ᵁ W.val) ?_
   rw [extReesAmbient_extReesPullback]
   have h1 := reesPieceAffineEquiv_coe J (k.toNat : ℤ) (Int.natCast_nonneg _) W
     ((reesPieceAffineEquiv J (k.toNat : ℤ) (Int.natCast_nonneg _) W).symm
       ⟨a, by rw [Int.toNat_natCast]; exact ha⟩)
   rw [AddEquiv.apply_symm_apply] at h1
-  show (h.app W.1).hom (reesPieceAmbient J (k.toNat : ℤ) W.1 _) = _
+  change (h.app W.val).hom (reesPieceAmbient J (k.toNat : ℤ) W.val _) = _
   rw [← h1]
   exact hax
 
@@ -487,20 +487,20 @@ theorem isClosedImmersion_deformationMap [IsClosedImmersion h] (hJ' : J' = J.com
   refine Stacks.RelativeSpec.isClosedImmersion_pairToHom (s := extReesSituation J) _
     (fun W : U.affineOpens => W) (iSup_affineOpens_eq_top _) (fun W => ?_) (fun W => ?_)
   · exact (Stacks.RelativeSpec.isAffineOpen_toBase_preimage (extReesSituation J')
-      ⟨h ⁻¹ᵁ W.1, W.2.preimage h⟩)
-  · have hW' : IsAffineOpen (h ⁻¹ᵁ W.1) := W.2.preimage h
-    have := isIso_universalAlgebraMap_app (extReesSituation J') ⟨h ⁻¹ᵁ W.1, hW'⟩
-    show Function.Surjective ((deformationAlgebraHom h J J' hJ).right.hom.app (op W.1)).hom
+      ⟨h ⁻¹ᵁ W.val, W.property.preimage h⟩)
+  · have hW' : IsAffineOpen (h ⁻¹ᵁ W.val) := W.property.preimage h
+    have := isIso_universalAlgebraMap_app (extReesSituation J') ⟨h ⁻¹ᵁ W.val, hW'⟩
+    change Function.Surjective ((deformationAlgebraHom h J J' hJ).right.hom.app (op W.val)).hom
     have hU := ConcreteCategory.bijective_of_isIso
-      ((universalAlgebraMap (extReesSituation J')).right.app (op (h ⁻¹ᵁ W.1)))
+      ((universalAlgebraMap (extReesSituation J')).right.app (op (h ⁻¹ᵁ W.val)))
     have he' := bijective_algebraSheafIso_app (ungradedAlgebraSheafIsoGradedAlgebraSheaf U'
-      (extReesGradedAlgebra J') (extReesGradedAlgebra_mul_comm J')) (h ⁻¹ᵁ W.1)
+      (extReesGradedAlgebra J') (extReesGradedAlgebra_mul_comm J')) (h ⁻¹ᵁ W.val)
     have he := bijective_algebraSheafIso_app (ungradedAlgebraSheafIsoGradedAlgebraSheaf U
-      (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J)).symm W.1
+      (extReesGradedAlgebra J) (extReesGradedAlgebra_mul_comm J)).symm W.val
     have hmid : Function.Surjective
-        ((deformationUngradedHom h J J' hJ).right.hom.app (op W.1)).hom := by
+        ((deformationUngradedHom h J J' hJ).right.hom.app (op W.val)).hom := by
       intro y
-      induction y using ungradedIncl_induction J' ⟨h ⁻¹ᵁ W.1, hW'⟩ with
+      induction y using ungradedIncl_induction J' ⟨h ⁻¹ᵁ W.val, hW'⟩ with
       | h0 => exact ⟨0, map_zero _⟩
       | hadd a b ha hb =>
         obtain ⟨a', rfl⟩ := ha
@@ -508,7 +508,7 @@ theorem isClosedImmersion_deformationMap [IsClosedImmersion h] (hJ' : J' = J.com
         exact ⟨a' + b', map_add _ _ _⟩
       | hincl k z =>
         obtain ⟨x, rfl⟩ := extReesPullback_surjective h J J' hJ hJ' W k z
-        exact ⟨_, deformationUngradedHom_app_incl h J J' hJ k W.1 x⟩
+        exact ⟨_, deformationUngradedHom_app_incl h J J' hJ k W.val x⟩
     exact hU.2.comp (he'.2.comp (hmid.comp he.2))
 
 end Stacks.Deformation
@@ -521,12 +521,12 @@ variable {U U' : Scheme.{u}} (h : U' ⟶ U) (J : U.IdealSheafData) (J' : U'.Idea
 /-- `Stacks.Deformation.deformationMap_appLE_chartIncl` with the chart of the source written as
 `π'⁻¹(h⁻¹W)`. -/
 theorem deformationMap_appLE_chartIncl' (W : U.affineOpens) (k : ℤ)
-    (x : ((extReesGradedAlgebra J).piece k).val.obj (op W.1))
-    (hle : deformationSpaceToBase J' ⁻¹ᵁ (h ⁻¹ᵁ W.1) ≤
-      deformationMap h J J' hJ ⁻¹ᵁ (deformationSpaceToBase J ⁻¹ᵁ W.1)) :
-    ((deformationMap h J J' hJ).appLE (deformationSpaceToBase J ⁻¹ᵁ W.1)
-        (deformationSpaceToBase J' ⁻¹ᵁ (h ⁻¹ᵁ W.1)) hle).hom (chartIncl J k W.1 x) =
-      chartIncl J' k (h ⁻¹ᵁ W.1) (extReesPullback h J J' hJ k W.1 x) :=
+    (x : ((extReesGradedAlgebra J).piece k).val.obj (op W.val))
+    (hle : deformationSpaceToBase J' ⁻¹ᵁ (h ⁻¹ᵁ W.val) ≤
+      deformationMap h J J' hJ ⁻¹ᵁ (deformationSpaceToBase J ⁻¹ᵁ W.val)) :
+    ((deformationMap h J J' hJ).appLE (deformationSpaceToBase J ⁻¹ᵁ W.val)
+        (deformationSpaceToBase J' ⁻¹ᵁ (h ⁻¹ᵁ W.val)) hle).hom (chartIncl J k W.val x) =
+      chartIncl J' k (h ⁻¹ᵁ W.val) (extReesPullback h J J' hJ k W.val x) :=
   deformationMap_appLE_chartIncl h J J' hJ W k x hle
 
 end Stacks.Deformation

@@ -78,7 +78,7 @@ hence of finite presentation, and it is also the pullback of `M|_{A'}` along a s
 hence fpqc, covering, so Stacks 05B0 descends finite presentation to `A'`. -/
 theorem isFinitePresentation_restrictToChartScheme_of_isSurjective
     (M : Modules.{u, u} B S hS Z hZ) (hM : M.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS Z) (hsurj : IsSurjective B S hS A.1.hom)
+    (A : SmallEtale B S hS Z) (hsurj : IsSurjective B S hS A.obj.hom)
     (hA : (restrictToChartScheme B S hS Z hZ M A).IsFinitePresentation)
     (A' : SmallEtale B S hS Z) :
     (restrictToChartScheme B S hS Z hZ M A').IsFinitePresentation := by
@@ -113,7 +113,7 @@ converse needs only that an algebraic space has a chart surjective on points at 
 atlas. -/
 theorem exists_surjective_isFinitePresentation_iff_forall (M : Modules.{u, u} B S hS Z hZ)
     (hM : M.IsQuasicoherentOnSite) :
-    (∃ A : SmallEtale B S hS Z, IsSurjective B S hS A.1.hom ∧
+    (∃ A : SmallEtale B S hS Z, IsSurjective B S hS A.obj.hom ∧
         (restrictToChartScheme B S hS Z hZ M A).IsFinitePresentation) ↔
       ∀ A : SmallEtale B S hS Z, (restrictToChartScheme B S hS Z hZ M A).IsFinitePresentation := by
   refine ⟨fun ⟨A, hsurj, hA⟩ =>

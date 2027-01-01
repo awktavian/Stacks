@@ -79,7 +79,7 @@ def RelativeAutomorphism
     (a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj) : Type u :=
   {φ : VertHom 𝒳.val.val.p (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.p
       x.hom.hom.toFunctor x.hom.hom.toFunctor a //
-    f.hom.hom.toFunctor.map φ.1 = 𝟙 _}
+    f.hom.hom.toFunctor.map φ.val = 𝟙 _}
 
 namespace RelativeAutomorphism
 
@@ -87,7 +87,7 @@ variable {B S hS Z hZ f x}
 
 /-- Two relative automorphisms are equal when their underlying morphisms of `𝒳` are. -/
 @[ext] lemma ext {a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj}
-    {φ ψ : RelativeAutomorphism B S hS Z hZ f x a} (h : φ.1.1 = ψ.1.1) : φ = ψ :=
+    {φ ψ : RelativeAutomorphism B S hS Z hZ f x a} (h : φ.val.val = ψ.val.val) : φ = ψ :=
   Subtype.ext (Subtype.ext h)
 
 variable (B S hS Z hZ f x)
@@ -111,34 +111,34 @@ noncomputable instance instGroup
   one := ⟨⟨𝟙 _, isHomLift_id B S hS Z hZ x a⟩,
     CategoryTheory.Functor.map_id f.hom.hom.toFunctor _⟩
   mul φ ψ :=
-    ⟨⟨ψ.1.1 ≫ φ.1.1, by
-      have h1 := ψ.1.2
-      have h2 := φ.1.2
+    ⟨⟨ψ.val.val ≫ φ.val.val, by
+      have h1 := ψ.val.property
+      have h2 := φ.val.property
       exact IsHomLift.comp_of_lift_id _ _ _ _⟩, by
-      rw [CategoryTheory.Functor.map_comp, ψ.2, φ.2, Category.comp_id]⟩
+      rw [CategoryTheory.Functor.map_comp, ψ.property, φ.property, Category.comp_id]⟩
   inv φ :=
-    ⟨VertHom.symmVal 𝒳.val.isFiberedInGroupoids φ.1, by
-      have hiso := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.1
-      change f.hom.hom.toFunctor.map (CategoryTheory.inv φ.1.1) = _
-      have h : f.hom.hom.toFunctor.map φ.1.1 ≫
-          f.hom.hom.toFunctor.map (CategoryTheory.inv φ.1.1) = 𝟙 _ := by
+    ⟨VertHom.symmVal 𝒳.val.isFiberedInGroupoids φ.val, by
+      have hiso := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.val
+      change f.hom.hom.toFunctor.map (CategoryTheory.inv φ.val.val) = _
+      have h : f.hom.hom.toFunctor.map φ.val.val ≫
+          f.hom.hom.toFunctor.map (CategoryTheory.inv φ.val.val) = 𝟙 _ := by
         rw [← CategoryTheory.Functor.map_comp, IsIso.hom_inv_id,
           CategoryTheory.Functor.map_id]
-      rwa [φ.2, Category.id_comp] at h⟩
+      rwa [φ.property, Category.id_comp] at h⟩
   mul_assoc φ ψ χ := RelativeAutomorphism.ext (Category.assoc _ _ _).symm
   one_mul φ := RelativeAutomorphism.ext (Category.comp_id _)
   mul_one φ := RelativeAutomorphism.ext (Category.id_comp _)
   inv_mul_cancel φ := by
-    have := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.1
+    have := VertHom.isIso_val 𝒳.val.isFiberedInGroupoids φ.val
     exact RelativeAutomorphism.ext (IsIso.hom_inv_id _)
 
 /-- The underlying morphism of the unit relative automorphism is the identity. -/
 @[simp] lemma one_val (a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj) :
-    (1 : RelativeAutomorphism B S hS Z hZ f x a).1.1 = 𝟙 _ := rfl
+    (1 : RelativeAutomorphism B S hS Z hZ f x a).val.val = 𝟙 _ := rfl
 
 /-- The underlying morphism of `φ * ψ` is `ψ` followed by `φ`. -/
 @[simp] lemma mul_val {a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj}
-    (φ ψ : RelativeAutomorphism B S hS Z hZ f x a) : (φ * ψ).1.1 = ψ.1.1 ≫ φ.1.1 := rfl
+    (φ ψ : RelativeAutomorphism B S hS Z hZ f x a) : (φ * ψ).val.val = ψ.val.val ≫ φ.val.val := rfl
 
 /-- The composite `x ≫ f` lies over the category of elements of `Z`. -/
 lemma comp_w :
@@ -151,7 +151,7 @@ lemma map_restrict_eq_id
     {a' a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj} (h : a' ⟶ a)
     (φ : RelativeAutomorphism B S hS Z hZ f x a) :
     f.hom.hom.toFunctor.map
-        (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.1).1 =
+        (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.val).val =
       𝟙 _ := by
   have hXF := comp_w B S hS Z hZ f x
   have hlift := VertHom.isHomLift_map (p := 𝒴.val.val.p)
@@ -163,8 +163,8 @@ lemma map_restrict_eq_id
   have hvert : 𝒴.val.val.p.IsHomLift
       (𝟙 ((algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.p.obj a'))
       (f.hom.hom.toFunctor.map
-        (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.1).1) := by
-    have := (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.1).2
+        (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.val).val) := by
+    have := (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.val).property
     exact Functor.isHomLift_map_of_comp_eq f.hom.hom.w _ _
   have hvert' : 𝒴.val.val.p.IsHomLift
       (𝟙 ((algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.p.obj a'))
@@ -175,13 +175,13 @@ lemma map_restrict_eq_id
     rw [← hobj]
     infer_instance
   have hfac := VertHom.restrict_fac 𝒳.val.isFiberedInGroupoids
-    (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w h φ.1
+    (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w h φ.val
   have e1 : f.hom.hom.toFunctor.map
-      (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.1).1 ≫
+      (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.val).val ≫
         (x.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor).map h =
       (x.hom.hom.toFunctor ⋙ f.hom.hom.toFunctor).map h := by
     change _ ≫ f.hom.hom.toFunctor.map (x.hom.hom.toFunctor.map h) = _
-    rw [← CategoryTheory.Functor.map_comp, hfac, CategoryTheory.Functor.map_comp, φ.2,
+    rw [← CategoryTheory.Functor.map_comp, hfac, CategoryTheory.Functor.map_comp, φ.property,
       Category.comp_id]
     rfl
   have u1 := Functor.IsStronglyCartesian.map_uniq 𝒴.val.val.p
@@ -200,7 +200,7 @@ noncomputable def restrict
     {a' a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj} (h : a' ⟶ a)
     (φ : RelativeAutomorphism B S hS Z hZ f x a) :
     RelativeAutomorphism B S hS Z hZ f x a' :=
-  ⟨VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.1,
+  ⟨VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.val,
     map_restrict_eq_id B S hS Z hZ f x h φ⟩
 
 /-- The underlying vertical morphism of a restricted relative automorphism is the restriction
@@ -208,8 +208,8 @@ of the underlying vertical morphism. -/
 @[simp] lemma restrict_val
     {a' a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj} (h : a' ⟶ a)
     (φ : RelativeAutomorphism B S hS Z hZ f x a) :
-    (restrict B S hS Z hZ f x h φ).1 =
-      VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.1 := rfl
+    (restrict B S hS Z hZ f x h φ).val =
+      VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.val := rfl
 
 /-- Restriction is multiplicative: it preserves composition of relative automorphisms. -/
 lemma restrict_mul {a' a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj} (h : a' ⟶ a)
@@ -218,14 +218,14 @@ lemma restrict_mul {a' a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj}
       restrict B S hS Z hZ f x h φ * restrict B S hS Z hZ f x h ψ := by
   refine (RelativeAutomorphism.ext ?_).symm
   have hφ := VertHom.restrict_fac 𝒳.val.isFiberedInGroupoids
-    (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w h φ.1
+    (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w h φ.val
   have hψ := VertHom.restrict_fac 𝒳.val.isFiberedInGroupoids
-    (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w h ψ.1
+    (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w h ψ.val
   exact congrArg Subtype.val (VertHom.restrict_uniq 𝒳.val.isFiberedInGroupoids
     (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w h
-    (φ * ψ).1 ((restrict B S hS Z hZ f x h φ * restrict B S hS Z hZ f x h ψ).1) (by
-      change ((VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h ψ.1).1 ≫
-        (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.1).1) ≫ _ = _
+    (φ * ψ).val ((restrict B S hS Z hZ f x h φ * restrict B S hS Z hZ f x h ψ).val) (by
+      change ((VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h ψ.val).val ≫
+        (VertHom.restrict 𝒳.val.isFiberedInGroupoids x.hom.hom.w x.hom.hom.w h φ.val).val) ≫ _ = _
       rw [Category.assoc, hφ, ← Category.assoc, hψ, Category.assoc]
       rfl))
 
@@ -234,8 +234,8 @@ lemma restrict_one {a' a : (algebraicSpaceStack.{u, w} B S hS Z hZ).val.val.obj}
     restrict B S hS Z hZ f x h 1 = 1 :=
   (RelativeAutomorphism.ext (congrArg Subtype.val (VertHom.restrict_uniq
     𝒳.val.isFiberedInGroupoids (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor)
-    x.hom.hom.w x.hom.hom.w h (1 : RelativeAutomorphism B S hS Z hZ f x a).1
-    (1 : RelativeAutomorphism B S hS Z hZ f x a').1
+    x.hom.hom.w x.hom.hom.w h (1 : RelativeAutomorphism B S hS Z hZ f x a).val
+    (1 : RelativeAutomorphism B S hS Z hZ f x a').val
     ((Category.id_comp _).trans (Category.comp_id _).symm)))).symm
 
 end RelativeAutomorphism
@@ -252,11 +252,11 @@ noncomputable def relativeAutomorphismGroupPresheaf :
     (fun φ ψ => RelativeAutomorphism.restrict_mul B S hS Z hZ f x h.unop φ ψ))
   map_id _ := GrpCat.hom_ext <| MonoidHom.ext fun φ =>
     Subtype.ext (VertHom.restrict_id 𝒳.val.isFiberedInGroupoids
-      (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w φ.1)
+      (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w φ.val)
   map_comp g h := GrpCat.hom_ext <| MonoidHom.ext fun φ =>
     Subtype.ext (VertHom.restrict_comp 𝒳.val.isFiberedInGroupoids
       (Y₁ := x.hom.hom.toFunctor) (Y₂ := x.hom.hom.toFunctor) x.hom.hom.w x.hom.hom.w
-      h.unop g.unop φ.1)
+      h.unop g.unop φ.val)
 
 /-- The underlying presheaf of sets of
 `AlgebraicGeometry.Stack.relativeAutomorphismGroupPresheaf`. -/

@@ -50,7 +50,6 @@ directions.
 
 @[expose] public section
 
-attribute [local implicit_reducible] CategoryTheory.asIso
 
 open AlgebraicGeometry CategoryTheory
 
@@ -71,25 +70,25 @@ private lemma retraction_section_app (A A' : C ⥤ CommRingCat.{w})
     (split : A ⟶ A') (π : SplitMono split)
     (U : C) (a : A.obj U) :
     (π.retraction.app U) (split.app U a) = a := by
-  show ((split ≫ π.retraction).app U) a = a
+  change ((split ≫ π.retraction).app U) a = a
   simp [π.id]
 
 /-- The map on kernel ideals induced by a morphism in the indexing category. -/
 def quotientKernelMap {U V : C} (f : U ⟶ V) :
     RingHom.ker (quotient.app U).hom → RingHom.ker (quotient.app V).hom := fun x ↦
-  ⟨A'.map f x.1, by
+  ⟨A'.map f x.val, by
     rw [RingHom.mem_ker]
-    change (quotient.app V) (A'.map f x.1) = 0
+    change (quotient.app V) (A'.map f x.val) = 0
     rw [← CommRingCat.comp_apply, quotient.naturality f, CommRingCat.comp_apply,
-      RingHom.mem_ker.mp x.2, map_zero]⟩
+      RingHom.mem_ker.mp x.property, map_zero]⟩
 
 /-- The infinitesimal term in the product of two elements of a split square-zero extension. -/
 def quotientKernelMul (split : A ⟶ A') {U : C} (a b : A.obj U)
     (x y : RingHom.ker (quotient.app U).hom) : RingHom.ker (quotient.app U).hom :=
-  ⟨split.app U a * y.1 + split.app U b * x.1, by
+  ⟨split.app U a * y.val + split.app U b * x.val, by
     rw [RingHom.mem_ker]
     simp only [map_add, map_mul]
-    rw [RingHom.mem_ker.mp y.2, RingHom.mem_ker.mp x.2, mul_zero, mul_zero, zero_add]⟩
+    rw [RingHom.mem_ker.mp y.property, RingHom.mem_ker.mp x.property, mul_zero, mul_zero, zero_add]⟩
 
 /-- A natural identification of a presheaf of rings with a trivial square-zero extension.
 
@@ -101,7 +100,7 @@ structure PresheafTrivialSquareZeroEquiv (split : A ⟶ A') where
   equiv (U : C) : (A.obj U × RingHom.ker (quotient.app U).hom) ≃ A'.obj U
   /-- The equivalence is the canonical map `(a, x) ↦ section(a) + x`. -/
   apply_eq (U : C) (a : A.obj U) (x : RingHom.ker (quotient.app U).hom) :
-    equiv U (a, x) = split.app U a + x.1
+    equiv U (a, x) = split.app U a + x.val
   /-- The canonical equivalence preserves zero. -/
   map_zero (U : C) : equiv U (0, 0) = 0
   /-- The canonical equivalence preserves one. -/
@@ -129,7 +128,7 @@ noncomputable def splittingFromTrivialization
     (h_sq : ∀ U : C, RingHom.ker (π.retraction.app U).hom ^ 2 = ⊥) :
   PresheafTrivialSquareZeroEquiv A' A π.retraction split :=
   { equiv := fun U =>
-      { toFun := fun z => split.app U z.1 + z.2.1
+      { toFun := fun z => split.app U z.1 + z.2.val
         invFun := fun y =>
           (π.retraction.app U y,
             ⟨y - split.app U (π.retraction.app U y), by
@@ -137,32 +136,32 @@ noncomputable def splittingFromTrivialization
         left_inv := by
           rintro ⟨a, x⟩
           apply Prod.ext
-          · simp [RingHom.mem_ker.mp x.2, retraction_section_app A A' split π U]
+          · simp [RingHom.mem_ker.mp x.property, retraction_section_app A A' split π U]
           · apply Subtype.ext
-            simp [RingHom.mem_ker.mp x.2, retraction_section_app A A' split π U]
+            simp [RingHom.mem_ker.mp x.property, retraction_section_app A A' split π U]
         right_inv := by intro y; dsimp; abel }
     apply_eq _ _ _ := rfl
     map_zero := by intro U; simp
     map_one := by intro U; simp
     map_add := by
       intro U a b x y
-      change (split.app U a + x.1) + (split.app U b + y.1) =
-        split.app U (a + b) + (x.1 + y.1)
+      change (split.app U a + x.val) + (split.app U b + y.val) =
+        split.app U (a + b) + (x.val + y.val)
       rw [map_add]; abel
     map_mul := by
       intro U a b x y
-      have hxy : x.1 * y.1 = 0 := by
-        have hmem : x.1 * y.1 ∈ RingHom.ker (π.retraction.app U).hom ^ 2 := by
-          simpa only [pow_two] using Ideal.mul_mem_mul x.2 y.2
+      have hxy : x.val * y.val = 0 := by
+        have hmem : x.val * y.val ∈ RingHom.ker (π.retraction.app U).hom ^ 2 := by
+          simpa only [pow_two] using Ideal.mul_mem_mul x.property y.property
         simpa [h_sq U] using hmem
-      change (split.app U a + x.1) * (split.app U b + y.1) =
+      change (split.app U a + x.val) * (split.app U b + y.val) =
         split.app U (a * b) +
-          (split.app U a * y.1 + split.app U b * x.1)
+          (split.app U a * y.val + split.app U b * x.val)
       rw [map_mul, mul_add, add_mul, add_mul, hxy]; ring
     naturality := by
       intro U V f z
-      change A'.map f (split.app U z.1 + z.2.1) =
-        split.app V (A.map f z.1) + A'.map f z.2.1
+      change A'.map f (split.app U z.1 + z.2.val) =
+        split.app V (A.map f z.1) + A'.map f z.2.val
       rw [map_add, ← CommRingCat.comp_apply, ← split.naturality f,
         CommRingCat.comp_apply]
     kernel_sq := h_sq }

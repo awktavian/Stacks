@@ -30,8 +30,8 @@ kills one of the two idempotents `(1, 0)`, `(0, 1)` and therefore restricts to a
 the diagonal copy of `κ`. So the residue field at `m` is `κ`, which is `k` at a split node.
 
 Carrying this to the fibre of the normalization morphism uses the same chain as
-`Stacks.Curves.isSeparableExtension_residueField_normalization_of_isNodalAlgebra`: the points of
-`X^ν` above `x` are the maximal ideals of the stalk of `ν_* 𝒪_{X^ν}`, compatibly with residue
+`Stacks.Curves.isTranscendentalSeparable_residueField_normalization_of_isNodalAlgebra`: the points
+of `X^ν` above `x` are the maximal ideals of the stalk of `ν_* 𝒪_{X^ν}`, compatibly with residue
 fields (`AlgebraicGeometry.normalizationFiberEquivMaximalSpectrum`), and that stalk is `A'`
 because the local ring at a node is reduced (Stacks Tag 0C3B, part (2)).
 
@@ -47,6 +47,9 @@ because the local ring at a node is reduced (Stacks Tag 0C3B, part (2)).
 * `Stacks.Curves.bijective_fieldToResidue_of_bijective_fieldToResidue_normalization` — the
   converse passage: if some point of the normalization above `x` has residue field `k`, so does
   `x`.
+* `Stacks.Curves.surjective_algebraMap_residueField_integralClosure_of_nonempty_algEquiv_prod` —
+  the residue field at a maximal ideal of the normalization of a local ring with split quadratic
+  algebra is reached from the ring.
 
 ## Implementation notes
 
@@ -54,15 +57,18 @@ The `k`-algebra structure on the residue field of the normalization is read off 
 homomorphism `AlgebraicGeometry.fieldToResidue` of the composite structure morphism `ν ≫ f`, the
 same form in which `Stacks.Curves.IsSplitNode` records that `κ(x)` is `k`; its factorization
 through `𝒪_{X,x}` is the naturality of evaluation of global sections at a point, as in
-`Stacks.Curves.isSeparableExtension_residueField_normalization_of_isNodalAlgebra`.
+`Stacks.Curves.isTranscendentalSeparable_residueField_normalization_of_isNodalAlgebra`.
 
 The algebraic step is stated as the surjectivity of a composite of ring homomorphisms rather than
 of an `algebraMap` out of the quotient, so that no algebra structure on the quotient enters: the
 quotient of a quadratic algebra carries two competing ones, through the residue field and through
 the integral closure, and the statement would have to choose.
 
-No `@[stacks]` tag is carried here: these are components of Stacks Tag 0CBW, whose statement is
-`Stacks.Curves.isSplitNode_tfae_normalizationFibre_adicCompletion`.
+The results over a field `k` with `κ(x) = k` are components of Stacks Tag 0CBW, whose statement
+is `Stacks.Curves.isSplitNode_tfae_normalizationFibre_adicCompletion`, and carry no tag. The
+closing assertion of Stacks Tag 0CBU, for an arbitrary locally Noetherian `k`-scheme and an
+arbitrary residue field `κ(x)`, is
+`Stacks.Curves.nonempty_quadraticAlgebra_algEquiv_prod_iff_normalizationFiber`.
 
 ## References
 
@@ -162,15 +168,46 @@ public theorem bijective_algebraMap_residueField_integralClosure_of_nonempty_alg
   have hcomm : (σ.comp (algebraMap (ResidueField A) (quadraticAlgebra A))).comp
       (algebraMap k (ResidueField A)) = algebraMap k m.asIdeal.ResidueField := by
     refine RingHom.ext fun c ↦ ?_
-    show σ (algebraMap (ResidueField A) (quadraticAlgebra A)
+    change σ (algebraMap (ResidueField A) (quadraticAlgebra A)
       (algebraMap k (ResidueField A) c)) = _
     rw [← IsScalarTower.algebraMap_apply k (ResidueField A) (quadraticAlgebra A) c]
-    show etot (Ideal.Quotient.mk Ibar (algebraMap k (quadraticAlgebra A) c)) = _
+    change etot (Ideal.Quotient.mk Ibar (algebraMap k (quadraticAlgebra A) c)) = _
     rw [← Ideal.Quotient.mk_algebraMap (R₁ := k)]
     exact etot.commutes c
   refine ⟨(algebraMap k m.asIdeal.ResidueField).injective, ?_⟩
   rw [← hcomm]
   exact hρ.comp hres.2
+
+/-- **The residue field at a maximal ideal of the normalization of a local ring with split
+quadratic algebra is a quotient of the local ring.**
+
+A maximal ideal `m` of `A' = integralClosure A (FractionRing A)` contains `𝔪_A A'`
+(`Stacks.Curves.map_maximalIdeal_le_of_isMaximal`), so the residue field at `m` is a quotient of
+`quadraticAlgebra A`; if the latter is `κ × κ`, it is already reached from `κ`, hence from `A`. -/
+public theorem surjective_algebraMap_residueField_integralClosure_of_nonempty_algEquiv_prod
+    (A : Type u) [CommRing A] [IsLocalRing A]
+    (hsplit : Nonempty (quadraticAlgebra A ≃ₐ[ResidueField A]
+      (ResidueField A × ResidueField A)))
+    (m : MaximalSpectrum ↥(integralClosure A (FractionRing A))) :
+    Function.Surjective (algebraMap A m.asIdeal.ResidueField) := by
+  have hm : m.asIdeal.IsMaximal := m.isMaximal
+  have hJm : (maximalIdeal A).map
+      (algebraMap A ↥(integralClosure A (FractionRing A))) ≤ m.asIdeal :=
+    map_maximalIdeal_le_of_isMaximal m.asIdeal
+  let σ : quadraticAlgebra A →+* m.asIdeal.ResidueField :=
+    Ideal.Quotient.lift _ (algebraMap ↥(integralClosure A (FractionRing A))
+      m.asIdeal.ResidueField) fun b hb ↦ Ideal.algebraMap_residueField_eq_zero.mpr (hJm hb)
+  have hσ : Function.Surjective σ := by
+    intro z
+    obtain ⟨b, rfl⟩ := m.asIdeal.algebraMap_residueField_surjective z
+    exact ⟨Ideal.Quotient.mk _ b, rfl⟩
+  have hρ : Function.Surjective (σ.comp (algebraMap (ResidueField A) (quadraticAlgebra A))) :=
+    surjective_comp_algebraMap_of_nonempty_algEquiv_prod hsplit σ hσ
+  intro z
+  obtain ⟨c, rfl⟩ := hρ z
+  obtain ⟨a, rfl⟩ := IsLocalRing.residue_surjective c
+  exact ⟨a, (IsScalarTower.algebraMap_apply A ↥(integralClosure A (FractionRing A))
+    m.asIdeal.ResidueField a).trans rfl⟩
 
 /-! ### The residue fields of the fibre of the normalization -/
 
@@ -183,7 +220,7 @@ private theorem fieldToResidue_normalization_apply
       ((normalizationOverField k f).residueFieldMap x').hom
         ((X.residue (normalizationOverField k f x')).hom
           ((fieldToStalk f (normalizationOverField k f x')).hom c)) := by
-  show ((normalizationSchemeOverField k f).Γevaluation x').hom
+  change ((normalizationSchemeOverField k f).Γevaluation x').hom
     ((Scheme.Hom.appTop (normalizationOverField k f ≫ f)).hom
       ((Scheme.ΓSpecIso (.of k)).inv.hom c)) = _
   rw [show Scheme.Hom.appTop (normalizationOverField k f ≫ f) =
@@ -274,7 +311,7 @@ public theorem bijective_fieldToResidue_normalization_of_isNodalAlgebra
       (fieldToResidue (ν ≫ f) x').hom : k → _) = algebraMap k m.asIdeal.ResidueField :=
     funext hcommk
   refine (Function.Bijective.of_comp_iff' (EquivLike.bijective ψ) _).mp ?_
-  show Function.Bijective (((ψ : _ →+* m.asIdeal.ResidueField).comp
+  change Function.Bijective (((ψ : _ →+* m.asIdeal.ResidueField).comp
     (fieldToResidue (ν ≫ f) x').hom : k → _))
   rw [hfun]
   exact hmres

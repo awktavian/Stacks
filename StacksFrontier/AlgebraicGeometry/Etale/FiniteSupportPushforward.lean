@@ -218,7 +218,7 @@ public def finiteSupportPushforwardIso (B : BigEtaleSite.{u}) {X Y : B.Scheme} (
         sheafToPresheaf (SmallEtale.topology B Y.obj Y.property) AddCommGrpCat.{max u v} //
       ∀ (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max u v})
         (V : SmallEtale B Y.obj Y.property) (E : FiniteSupport B f V)
-        (s : supportedSections B X.obj X.property F (baseChange B f V) E.1
+        (s : supportedSections B X.obj X.property F (baseChange B f V) E.val
           (finiteSupport_isLocallyClosed B f V E)),
         letI := hsmall V
         (F.obj.map (openObjectι B X.obj X.property (baseChange B f V)

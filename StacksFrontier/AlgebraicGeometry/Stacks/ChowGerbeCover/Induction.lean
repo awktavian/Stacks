@@ -249,7 +249,7 @@ theorem hasSectionCoverOver_of_sectionFamily_of_step {Y : (BigFppfOver B S hS)�
       exact ⟨hv, Set.mem_iInter₂.2 fun i _ => hall i⟩
     · simp only [not_forall] at hall
       obtain ⟨i, hi⟩ := hall
-      exact Or.inr (Set.mem_iUnion₂.2 ⟨i, i.2, hRcov i ⟨hv, hi⟩⟩)
+      exact Or.inr (Set.mem_iUnion₂.2 ⟨i, i.isLt, hRcov i ⟨hv, hi⟩⟩)
 
 end AlgebraicGeometry.Stack.AlgebraicStacks
 

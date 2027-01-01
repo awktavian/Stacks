@@ -59,10 +59,10 @@ support is compact.**
 
 The support is the image on points of the closed immersion of the scheme theoretic support, which
 is continuous, and the source is compact by hypothesis. -/
-theorem isCompact_supportOfSheaf_of_compactSpace (F : Modules.{u, u} B S hS X.1 X.2)
+theorem isCompact_supportOfSheaf_of_compactSpace (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F)
     (hcpt : CompactSpace (points B S hS (schemeTheoreticSupport B S hS X F).toFunctor)) :
-    IsCompact (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) := by
+    IsCompact (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) := by
   rw [supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X F hF hFft]
   exact isCompact_range (continuous_pointsMap B S hS _)
 

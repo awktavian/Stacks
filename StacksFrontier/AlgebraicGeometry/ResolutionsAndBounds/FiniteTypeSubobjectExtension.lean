@@ -108,7 +108,7 @@ private theorem isQuasicoherent_restrict_of_range_eq {Y Z : Scheme.{u}} (M : X.M
 /-- The image in `X` of the preimage of `T` in the open subscheme `V` is `T ⊓ V`. -/
 private theorem image_pre_eq_inf (V T : X.Opens) : V.ι ''ᵁ pre V T = T ⊓ V := by
   ext x
-  exact ⟨by rintro ⟨y, hy, rfl⟩; exact ⟨hy, y.2⟩, fun ⟨hxT, hxV⟩ => ⟨⟨x, hxV⟩, hxT, rfl⟩⟩
+  exact ⟨by rintro ⟨y, hy, rfl⟩; exact ⟨hy, y.property⟩, fun ⟨hxT, hxV⟩ => ⟨⟨x, hxV⟩, hxT, rfl⟩⟩
 
 /-- The open immersion of the preimage of `T` in the open subscheme `V`, composed with the
 inclusion of `V`, has the same image as the inclusion of `T ⊓ V`. -/
@@ -149,7 +149,7 @@ private theorem isQuasicoherent_restrict_pre_of_restrict (N : X.Modules) (V W : 
 /-- Two opens whose supremum is `Y` have preimages in the open subscheme `Y` covering it. -/
 private theorem pre_sup_eq_top {W V Y : X.Opens} (hWV : W ⊔ V = Y) : pre Y W ⊔ pre Y V = ⊤ := by
   refine top_le_iff.1 fun y _ => ?_
-  have hy : y.1 ∈ W ⊔ V := hWV ▸ y.2
+  have hy : y.val ∈ W ⊔ V := hWV ▸ y.property
   exact hy
 
 /-! ### Comparing two submodules over an open -/
@@ -214,7 +214,7 @@ private theorem isIso_restrict_modι (N : SheafOfModules.Submodule M) (U : X.Ope
   refine isIso_of_bijective_app _ fun T => ?_
   rw [app_restrict_map]
   refine ⟨fun x y hxy => injective_app (modι N) _ hxy, fun y => ?_⟩
-  exact ⟨mkSection N y (h _ (image_le U T) y), rfl⟩
+  exact ⟨mkSection N y (h _ (U.ι_image_le T) y), rfl⟩
 
 /-! ### The gluing over an open rather than over the whole scheme -/
 
@@ -288,7 +288,7 @@ is quasi-coherent and of finite type agrees over `W` with a quasi-coherent submo
 which is of finite type over `W`. -/
 private theorem exists_quasicoherentSubmodule_eq_of_le [QuasiSeparatedSpace X]
     (M : X.Modules) [M.IsQuasicoherent] (N : SheafOfModules.Submodule M)
-    (W : X.Opens) (hW : IsCompact W.1)
+    (W : X.Opens) (hW : IsCompact W.carrier)
     (hNqc : ((mod N).restrict W.ι).IsQuasicoherent)
     (hNft : ((mod N).restrict W.ι).IsFiniteType) :
     ∃ B : SheafOfModules.Submodule M, (mod B).IsQuasicoherent ∧
@@ -339,7 +339,7 @@ over `V`. -/
 @[ega "I 9.4.3" "affine case"]
 private theorem exists_finiteTypeSubmodule_of_isAffineOpen [QuasiSeparatedSpace X] (M : X.Modules)
     (B : SheafOfModules.Submodule M) (hBqc : (mod B).IsQuasicoherent)
-    (W : X.Opens) (hW : IsCompact W.1) (hBft : ((mod B).restrict W.ι).IsFiniteType)
+    (W : X.Opens) (hW : IsCompact W.carrier) (hBft : ((mod B).restrict W.ι).IsFiniteType)
     (V : X.Opens) (hVa : IsAffineOpen V) :
     ∃ C : SheafOfModules.Submodule M,
       ((mod C).restrict V.ι).IsQuasicoherent ∧
@@ -347,7 +347,7 @@ private theorem exists_finiteTypeSubmodule_of_isAffineOpen [QuasiSeparatedSpace 
       (∀ T : X.Opens, T ≤ W → B.obj (op T) ≤ C.obj (op T)) ∧
       (∀ T : X.Opens, T ≤ V → C.obj (op T) ≤ B.obj (op T)) := by
   have hqcV : QuasiCompact V.ι := quasiCompact_opens_ι hVa.isCompact
-  have hPc : IsCompact (pre V W).1 := V.ι.isCompact_preimage hW
+  have hPc : IsCompact (pre V W).carrier := V.ι.isCompact_preimage hW
   have hVaff : IsAffine V.toScheme := hVa
   have hft4 : (((mod B).restrict V.ι).restrict (pre V W).ι).IsFiniteType :=
     isFiniteType_restrict_pre_of_restrict (mod B) V W
@@ -387,7 +387,7 @@ private theorem exists_finiteTypeSubmodule_of_isAffineOpen [QuasiSeparatedSpace 
 which is everything over the quasi-compact open `U`, and which is quasi-coherent and of finite
 type over `U` together with the members of the `Finset`. -/
 private theorem exists_submodule_of_finset_affineOpens [QuasiSeparatedSpace X] (M : X.Modules)
-    [M.IsQuasicoherent] (U : X.Opens) (hU : IsCompact U.1)
+    [M.IsQuasicoherent] (U : X.Opens) (hU : IsCompact U.carrier)
     [(M.restrict U.ι).IsFiniteType] (s : Finset X.affineOpens) :
     ∃ N : SheafOfModules.Submodule M,
       (∀ T : X.Opens, T ≤ U → ∀ x : Γ(M, T), x ∈ N.obj (op T)) ∧
@@ -409,12 +409,12 @@ private theorem exists_submodule_of_finset_affineOpens [QuasiSeparatedSpace X] (
         (isoOfMono (𝟙 (M.restrict U.ι)) ≪≫ pushRestrictIso U _)
   | @insert V s hV ih =>
     obtain ⟨N, hNU, hNqc, hNft⟩ := ih
-    have hWc : IsCompact (U ⊔ ⨆ V' ∈ s, (V' : X.Opens)).1 :=
+    have hWc : IsCompact (U ⊔ ⨆ V' ∈ s, (V' : X.Opens)).carrier :=
       isCompact_sup_biSup_affineOpens hU s
     obtain ⟨B, hBqc, hBft, hBN⟩ :=
       exists_quasicoherentSubmodule_eq_of_le M N _ hWc hNqc hNft
     obtain ⟨C, hCqc, hCft, hBC, hCB⟩ :=
-      exists_finiteTypeSubmodule_of_isAffineOpen M B hBqc _ hWc hBft (V : X.Opens) V.2
+      exists_finiteTypeSubmodule_of_isAffineOpen M B hBqc _ hWc hBft (V : X.Opens) V.property
     have hsup : (U ⊔ ⨆ V' ∈ s, (V' : X.Opens)) ⊔ (V : X.Opens)
         = U ⊔ ⨆ V' ∈ insert V s, (V' : X.Opens) := by
       rw [Finset.iSup_insert, sup_assoc, sup_comm (⨆ V' ∈ s, (V' : X.Opens))]
@@ -442,7 +442,7 @@ of finite type and an isomorphism of `G'|_U` with `G` compatible with the inclus
 theorem exists_finiteTypeQuasicoherentSubobject_extension
     {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
     (F : X.Modules) [F.IsQuasicoherent]
-    (U : X.Opens) (hU : IsCompact U.1)
+    (U : X.Opens) (hU : IsCompact U.carrier)
     (G : CategoryTheory.Subobject (F.restrict U.ι))
     [(G : U.toScheme.Modules).IsQuasicoherent]
     [(G : U.toScheme.Modules).IsFiniteType] :
@@ -578,7 +578,7 @@ theorem isFinitelyGeneratedAt_restrict {Z : Scheme.{u}} (f : Z ⟶ X) [IsOpenImm
   have hran : Set.range ((f ⁻¹ᵁ V₀).ι ≫ f).base ⊆ Set.range V₀.ι.base := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨v, rfl⟩
-    exact v.2
+    exact v.property
   refine ⟨f ⁻¹ᵁ V₀, hxV₀, GeneratingSections.equivOfIso
     ((Scheme.Modules.restrictFunctorComp (f ⁻¹ᵁ V₀).ι f).app N)
     (generatingSectionsOfRangeSubset N V₀.ι ((f ⁻¹ᵁ V₀).ι ≫ f) hran σ), hσ⟩
@@ -592,10 +592,10 @@ theorem isCompact_preimage_ι_of_quasiSeparatedSpace {X : Scheme.{u}} [QuasiSepa
   rw [(Y.ι.isOpenEmbedding.isEmbedding).isCompact_iff]
   have himg : (Y.ι.base '' ((Y.ι ⁻¹ᵁ V : Y.toScheme.Opens) : Set Y.toScheme)) =
       (V : Set X) ∩ (Y : Set X) := by
-    show ⇑Y.ι '' (⇑Y.ι ⁻¹' (V : Set X)) = _
+    change ⇑Y.ι '' (⇑Y.ι ⁻¹' (V : Set X)) = _
     rw [Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι]
   rw [himg]
-  exact QuasiSeparatedSpace.inter_isCompact _ _ V.2 hVc Y.2 hYc
+  exact QuasiSeparatedSpace.inter_isCompact _ _ V.is_open' hVc Y.is_open' hYc
 
 /-- If `φ` is a monomorphism into the restriction of `C` to an affine open `Y` which is already
 bijective on sections over the opens lying in `V`, then the graph kernel of `φ` is a quasi-coherent
@@ -640,7 +640,7 @@ theorem exists_subobject_step {X : Scheme.{u}} [QuasiSeparatedSpace X]
   have hYaff : IsAffine Y.toScheme := hY
   have hYc : IsCompact (Y : Set X) := hY.isCompact
   have hQC : QuasiCompact Y.ι := quasiCompact_iff_isSpectralMap.mpr
-    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hYc.isRetrocompact Y.2))
+    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hYc.isRetrocompact Y.is_open'))
   have hCqc' : (C : X.Modules).IsQuasicoherent := hCqc
   have hNY : ((Scheme.Modules.restrictFunctor Y.ι).obj (C : X.Modules)).IsQuasicoherent :=
     restrictFunctor_isQuasicoherent Y.ι (C : X.Modules)
@@ -650,7 +650,7 @@ theorem exists_subobject_step {X : Scheme.{u}} [QuasiSeparatedSpace X]
       ((Scheme.Modules.restrictFunctor Y.ι).obj (C : X.Modules))).IsFiniteType :=
     isFiniteType_of_forall_isFinitelyGeneratedAt _ fun z => isFinitelyGeneratedAt_of_iso
       ((Scheme.Modules.restrictFunctorComp (Y.ι ⁻¹ᵁ V).ι Y.ι).app (C : X.Modules))
-      (isFinitelyGeneratedAt_restrict ((Y.ι ⁻¹ᵁ V).ι ≫ Y.ι) (C : X.Modules) z (hCfg _ z.2))
+      (isFinitelyGeneratedAt_restrict ((Y.ι ⁻¹ᵁ V).ι ≫ Y.ι) (C : X.Modules) z (hCfg _ z.property))
   obtain ⟨B, hBqc, hBft, hBiso⟩ := exists_finiteTypeSubobject_isIso_app_of_isAffine
     ((Scheme.Modules.restrictFunctor Y.ι).obj (C : X.Modules)) (Y.ι ⁻¹ᵁ V) hWc hft
   have hBqc' : (B : Y.toScheme.Modules).IsQuasicoherent := hBqc
@@ -664,6 +664,9 @@ theorem exists_subobject_step {X : Scheme.{u}} [QuasiSeparatedSpace X]
         (C : X.Modules)).app W') := isIso_app_of_isIso _ W'
     rw [Scheme.Modules.Hom.comp_app]
     infer_instance
+  have : Mono (B.arrow ≫ (Scheme.Modules.restrictFunctorIsoPullback Y.ι).hom.app
+      (C : X.Modules)) :=
+    mono_comp _ ((Scheme.Modules.restrictFunctorIsoPullback Y.ι).app (C : X.Modules)).hom
   obtain ⟨K, hKqc, p, hpmono, hpV, hKY⟩ :=
     exists_subobject_of_restrict (C : X.Modules) Y V (B : Y.toScheme.Modules)
       (B.arrow ≫ (Scheme.Modules.restrictFunctorIsoPullback Y.ι).hom.app (C : X.Modules)) hφapp
@@ -703,7 +706,7 @@ theorem isCompact_sup_finset_affineOpens {X : Scheme.{u}} (U : X.Opens)
   | empty => simpa using hU
   | @insert Y s hYs ih =>
       rw [sup_insert_affineOpens, TopologicalSpace.Opens.coe_sup]
-      exact ih.union (Y : X.affineOpens).2.isCompact
+      exact ih.union (Y : X.affineOpens).property.isCompact
 
 /-- For every `Finset` of affine opens, a quasi-coherent module `H` of finite type over a
 quasi-compact open `U` has a quasi-coherent submodule which agrees with it on `U` and is finitely
@@ -736,7 +739,7 @@ private theorem exists_subobject_finset {X : Scheme.{u}} [QuasiSeparatedSpace X]
       obtain ⟨C, hCqc, hCfg, hCU⟩ := ih
       obtain ⟨C', hC'qc, hC'fg, hC'U⟩ := exists_subobject_step H U
         (U ⊔ s.sup (fun Y => (Y : X.Opens))) le_sup_left
-        (isCompact_sup_finset_affineOpens U hUc s) (Y : X.Opens) (Y : X.affineOpens).2
+        (isCompact_sup_finset_affineOpens U hUc s) (Y : X.Opens) (Y : X.affineOpens).property
         C hCqc hCfg hCU
       refine ⟨C', hC'qc, fun x hx => hC'fg x ?_, hC'U⟩
       rwa [← sup_insert_affineOpens]

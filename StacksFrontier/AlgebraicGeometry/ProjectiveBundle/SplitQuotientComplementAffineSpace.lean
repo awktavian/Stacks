@@ -287,7 +287,7 @@ variable [F.IsQuasicoherent] [G.IsQuasicoherent] [Epi u] {T : Scheme.{u}}
 def splitClassifyingMorphism (g : T ⟶ X)
     (c : (Scheme.Modules.pullback g).obj G ⟶ Scheme.unitModule T) : T ⟶ projectiveBundle X F :=
   ((tautologicalDatum F).classifyingMorphismOver ((Scheme.Modules.pullback g).obj F) (Iso.refl _)
-    (S.splitQuotient c)).1
+    (S.splitQuotient c)).val
 
 omit [G.IsQuasicoherent] [Epi u] in
 /-- The classifying morphism of `ρ_c` lies over `g`. -/
@@ -296,7 +296,7 @@ theorem splitClassifyingMorphism_comp (g : T ⟶ X)
     (c : (Scheme.Modules.pullback g).obj G ⟶ Scheme.unitModule T) :
     S.splitClassifyingMorphism g c ≫ projectiveBundleToBase X F = g :=
   ((tautologicalDatum F).classifyingMorphismOver ((Scheme.Modules.pullback g).obj F) (Iso.refl _)
-    (S.splitQuotient c)).2
+    (S.splitQuotient c)).property
 
 omit [G.IsQuasicoherent] [Epi u] in
 /-- The classifying morphism of `ρ_c` pulls back `ρ_c`. -/
@@ -365,9 +365,10 @@ theorem overQuotientMap_comp (k : T' ⟶ T) (f : T ⟶ projectiveBundle X F)
           ((Scheme.Modules.pullbackComp f (projectiveBundleToBase X F)).inv.app F) ≫
         (Scheme.Modules.pullbackComp k f).hom.app
           ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F) := by
-    rw [← cancel_epi ((Scheme.Modules.pullback k).map
-      ((Scheme.Modules.pullbackComp f (projectiveBundleToBase X F)).hom.app F) ≫
-        (Scheme.Modules.pullbackComp k (f ≫ projectiveBundleToBase X F)).hom.app F),
+    rw [← cancel_epi ((Scheme.Modules.pullback k).mapIso
+      ((Scheme.Modules.pullbackComp f (projectiveBundleToBase X F)).app F) ≪≫
+        (Scheme.Modules.pullbackComp k (f ≫ projectiveBundleToBase X F)).app F).hom,
+      Iso.trans_hom, Functor.mapIso_hom, Iso.app_hom, Iso.app_hom,
       Category.assoc, reassoc_of% hA]
     simp [Scheme.Modules.pullbackCongr, ← Functor.map_comp_assoc]
   have n := (Scheme.Modules.pullbackComp k f).hom.naturality (tautologicalDatum F).univ

@@ -119,24 +119,24 @@ private theorem invariantsForkIso_spec
 theorem invariantsTensorEquiv_tmul
     (h : Algebra.UniversallyInjective R A) (D : ModuleCat.DescentData.{u, u, w} R A)
     (a : A) (m : ModuleCat.invariantSubmodule R A D) :
-    invariantsTensorEquiv R A h D (a ⊗ₜ[R] m) = a • (m.1 : D.module) := by
+    invariantsTensorEquiv R A h D (a ⊗ₜ[R] m) = a • (m.val : D.module) := by
   have hcmp₁ : ModuleCat.DescentData.descentComparisonHom R A D
       (ULift.up (invariantsTensorEquiv R A h D (a ⊗ₜ[R] m))) =
-      a ⊗ₜ[R] (m.1 : ModuleCat.restrictModule R A D.module) := by
+      a ⊗ₜ[R] (m.val : ModuleCat.restrictModule R A D.module) := by
     simpa [invariantsTensorEquiv, tensorPushforwardComparison, LinearMap.lTensor_tmul] using
       invariantsForkIso_spec R A h D (a ⊗ₜ[R] m)
   have hmul : D.transitionRestrictScalars R A
-      (((a • (m.1 : D.module) : D.module) : ModuleCat.restrictModule R A D.module) ⊗ₜ[R]
-        (1 : A)) = a ⊗ₜ[R] (m.1 : ModuleCat.restrictModule R A D.module) := by
+      (((a • (m.val : D.module) : D.module) : ModuleCat.restrictModule R A D.module) ⊗ₜ[R]
+        (1 : A)) = a ⊗ₜ[R] (m.val : ModuleCat.restrictModule R A D.module) := by
     have hcmp := (tensorPushforwardComparison_tmul R A D a m).symm
     change D.transitionRestrictScalars R A
-      ((a • (m.1 : ModuleCat.restrictModule R A D.module)) ⊗ₜ[R] (1 : A)) =
-        a ⊗ₜ[R] (m.1 : ModuleCat.restrictModule R A D.module) at hcmp
+      ((a • (m.val : ModuleCat.restrictModule R A D.module)) ⊗ₜ[R] (1 : A)) =
+        a ⊗ₜ[R] (m.val : ModuleCat.restrictModule R A D.module) at hcmp
     convert hcmp using 1
   have hcmp₂ : ModuleCat.DescentData.descentComparisonHom R A D
-      (ULift.up (a • (m.1 : D.module))) =
-      a ⊗ₜ[R] (m.1 : ModuleCat.restrictModule R A D.module) := by
-    rw [ModuleCat.DescentData.descentComparisonHom_apply R A D (a • (m.1 : D.module))]
+      (ULift.up (a • (m.val : D.module))) =
+      a ⊗ₜ[R] (m.val : ModuleCat.restrictModule R A D.module) := by
+    rw [ModuleCat.DescentData.descentComparisonHom_apply R A D (a • (m.val : D.module))]
     exact hmul
   exact congrArg ULift.down
     (ModuleCat.DescentData.descentComparisonHom_injective R A D (hcmp₁.trans hcmp₂.symm))
@@ -146,10 +146,10 @@ sends `(a • m) ⊗ b` to `a ⊗ (b • m)`. -/
 theorem transition_smul_tmul (D : ModuleCat.DescentData.{u, u, w} R A)
     (a b : A) (m : ModuleCat.invariantSubmodule R A D) :
     D.transition
-        (((a • (m.1 : D.module) : D.module) : ModuleCat.restrictModule R A D.module) ⊗ₜ[R] b) =
-      a ⊗ₜ[R] ((b • (m.1 : D.module) : D.module) : ModuleCat.restrictModule R A D.module) := by
-  have hinv : D.transition (m.1 ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] m.1 := m.2
-  have h := D.transition.map_smul (a ⊗ₜ[R] b) (m.1 ⊗ₜ[R] (1 : A))
+        (((a • (m.val : D.module) : D.module) : ModuleCat.restrictModule R A D.module) ⊗ₜ[R] b) =
+      a ⊗ₜ[R] ((b • (m.val : D.module) : D.module) : ModuleCat.restrictModule R A D.module) := by
+  have hinv : D.transition (m.val ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] m.val := m.property
+  have h := D.transition.map_smul (a ⊗ₜ[R] b) (m.val ⊗ₜ[R] (1 : A))
   rwa [ModuleCat.sourceTensor_smul_tmul, hinv, ModuleCat.targetTensor_smul_tmul,
     mul_one, mul_one] at h
 

@@ -40,8 +40,6 @@ from the module of `X` corresponding to `𝒪(-d)^{⊕ r}`: the surjection
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 
 open ProjectiveQuot
@@ -72,7 +70,7 @@ variable {D : Space.QuotSituation B integerBase B.contains_integerBase} (E : Pro
 /-- **The reading of a quasi-coherent module of finite type on `X` is of finite type** on
 `ℙⁿ_W`. -/
 theorem isFiniteType_baseReading
-    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2)
+    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property)
     (hA : A.IsQuasicoherentOnSite) (hft : SheafOfModules.IsFiniteTypeOnSite A) :
     ((baseReading E φ).obj A).IsFiniteType :=
   isFiniteType_representedZariskiModule (projectiveSite B n W) _

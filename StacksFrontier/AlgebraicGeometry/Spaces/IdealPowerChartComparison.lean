@@ -99,17 +99,17 @@ to every affine open `W` inside `U` lies in `I(W) ^ n · Γ(F, W)`. -/
 theorem mem_obj_idealPowSmul_iff (I : T.IdealSheafData) (n : ℕ) (F : T.Modules)
     [F.IsQuasicoherent] {U : T.Opens} (s : Γ(F, U)) :
     s ∈ (idealPowSmul I n F).toSubmodule.obj (op U) ↔
-      ∀ (W : T.affineOpens) (h : W.1 ≤ U),
+      ∀ (W : T.affineOpens) (h : W.val ≤ U),
         F.presheaf.map (homOfLE h).op s
-          ∈ I.ideal W ^ n • (⊤ : Submodule Γ(T, W.1) Γ(F, W.1)) := Iff.rfl
+          ∈ I.ideal W ^ n • (⊤ : Submodule Γ(T, W.val) Γ(F, W.val)) := Iff.rfl
 
 /-- A section over `U` whose restriction to every affine open `W` inside `U` lies in
 `I(W) ^ n · Γ(F, W)` is a section of `I ^ n • F` over `U`. -/
 theorem mem_obj_idealPowSmul_of_forall_affineOpens (I : T.IdealSheafData) (n : ℕ) (F : T.Modules)
     [F.IsQuasicoherent] {U : T.Opens} {s : Γ(F, U)}
-    (h : ∀ (W : T.affineOpens) (hW : W.1 ≤ U),
+    (h : ∀ (W : T.affineOpens) (hW : W.val ≤ U),
       F.presheaf.map (homOfLE hW).op s
-        ∈ I.ideal W ^ n • (⊤ : Submodule Γ(T, W.1) Γ(F, W.1))) :
+        ∈ I.ideal W ^ n • (⊤ : Submodule Γ(T, W.val) Γ(F, W.val))) :
     s ∈ (idealPowSmul I n F).toSubmodule.obj (op U) :=
   (mem_obj_idealPowSmul_iff I n F s).2 h
 
@@ -157,18 +157,18 @@ theorem mem_obj_idealPowSmul_of_forall_chart
     (𝒢 : Modules.{u, u} B S hS F hF) (h𝒢 : 𝒢.IsQuasicoherentOnSite) (k : ℕ)
     {T : Scheme.{u}} (I : T.IdealSheafData) (Mc : T.Modules) [Mc.IsQuasicoherent]
     {U : T.Opens} {x : Γ(Mc, U)}
-    (P : ∀ W : T.affineOpens, W.1 ≤ U → SmallEtale B S hS F)
-    (hP : ∀ (W : T.affineOpens) (hW : W.1 ≤ U),
+    (P : ∀ W : T.affineOpens, W.val ≤ U → SmallEtale B S hS F)
+    (hP : ∀ (W : T.affineOpens) (hW : W.val ≤ U),
       IsAffine ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj (P W hW)))
-    (g : ∀ (W : T.affineOpens) (hW : W.1 ≤ U),
-      Γ(T, W.1) →+* chartRing B S hS F hF (P W hW))
-    (hg : ∀ (W : T.affineOpens) (hW : W.1 ≤ U), Function.Surjective (g W hW))
-    (e : ∀ (W : T.affineOpens) (hW : W.1 ≤ U), Γ(Mc, W.1) ≃+ 𝒢.val.obj (op (P W hW)))
-    (he : ∀ (W : T.affineOpens) (hW : W.1 ≤ U) (r : Γ(T, W.1)) (y : Γ(Mc, W.1)),
+    (g : ∀ (W : T.affineOpens) (hW : W.val ≤ U),
+      Γ(T, W.val) →+* chartRing B S hS F hF (P W hW))
+    (hg : ∀ (W : T.affineOpens) (hW : W.val ≤ U), Function.Surjective (g W hW))
+    (e : ∀ (W : T.affineOpens) (hW : W.val ≤ U), Γ(Mc, W.val) ≃+ 𝒢.val.obj (op (P W hW)))
+    (he : ∀ (W : T.affineOpens) (hW : W.val ≤ U) (r : Γ(T, W.val)) (y : Γ(Mc, W.val)),
       e W hW (r • y) = g W hW r • e W hW y)
-    (hJ : ∀ (W : T.affineOpens) (hW : W.1 ≤ U),
+    (hJ : ∀ (W : T.affineOpens) (hW : W.val ≤ U),
       Ideal.map (g W hW) (I.ideal W) = chartSectionIdeal B S hS F hF ℐ (P W hW))
-    (hx : ∀ (W : T.affineOpens) (hW : W.1 ≤ U),
+    (hx : ∀ (W : T.affineOpens) (hW : W.val ≤ U),
       e W hW (Mc.presheaf.map (homOfLE hW).op x)
         ∈ chartSubmodule B S hS F hF (idealPowSubmodule ℐ k 𝒢) (P W hW)) :
     x ∈ (Stacks.AlgebraicGeometry.IdealPowerSmul.idealPowSmul I k Mc).toSubmodule.obj (op U) :=

@@ -143,7 +143,7 @@ noncomputable def internalHomTildeIso (R : CommRingCat.{u})
   have hcanon := congrArg (fun k : ModuleCat.of R (M ⟶ N) ⟶ moduleSpecΓFunctor.obj H.obj => k f)
     (AlgebraicGeometry.tilde_adjunction_unit_map_counit (R := R) H.obj eₘ.inv)
   convert hcanon using 1
-  all_goals rfl
+  rfl
 
 /-- **Stacks Project, Tag 01I8 (`internal_hom`).**
 

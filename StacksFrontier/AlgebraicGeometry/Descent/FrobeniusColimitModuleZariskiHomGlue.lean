@@ -112,7 +112,8 @@ theorem existsUnique_hom_of_over_of_cover {ι : Type t} (V : ι → Opens (X : T
         (φ j).val.app (op (Over.mk (homOfLE hWj)))) :
     ∃! ψ : M ⟶ N, ∀ i, (_root_.SheafOfModules.overFunctor R (V i)).map ψ = φ i := by
   -- the opens hit by the family, each with a choice of index realising it
-  have hσ : ∀ W : { W : Opens (X : TopCat) // ∃ i, V i = W }, ∃ i, V i = W.1 := fun W => W.2
+  have hσ : ∀ W : { W : Opens (X : TopCat) // ∃ i, V i = W }, ∃ i, V i = W.val :=
+    fun W => W.property
   choose σ hσeq using hσ
   have hVcov : ⨆ W : { W : Opens (X : TopCat) // ∃ i, V i = W }, V (σ W) = ⊤ := by
     rw [eq_top_iff, ← hV]

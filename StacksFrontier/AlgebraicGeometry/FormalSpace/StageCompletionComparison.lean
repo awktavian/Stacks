@@ -110,7 +110,7 @@ theorem Scheme.toSpecΓ_comp_Spec_map {X : Scheme.{u}} {T : Type u} [CommRing T]
     (X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom b)) ≫ Spec.map (CommRingCat.ofHom k) = p := by
   have h' : CommRingCat.ofHom k ≫ CommRingCat.ofHom b =
       (Scheme.ΓSpecIso (CommRingCat.of T)).inv ≫ p.appTop := by
-    show CommRingCat.ofHom (b.comp k) = _
+    change CommRingCat.ofHom (b.comp k) = _
     rw [h]
     rfl
   rw [Category.assoc, ← Spec.map_comp, h', Spec.map_comp, ← Category.assoc,
@@ -128,7 +128,7 @@ theorem Scheme.toSpecΓ_Spec_map_naturality {X Y : Scheme.{u}} (m : X ⟶ Y)
       (X.toSpecΓ ≫ Spec.map (CommRingCat.ofHom b)) ≫ Spec.map (CommRingCat.ofHom k) := by
   have h' : CommRingCat.ofHom a ≫ m.appTop =
       CommRingCat.ofHom k ≫ CommRingCat.ofHom b := by
-    show CommRingCat.ofHom (m.appTop.hom.comp a) = CommRingCat.ofHom (b.comp k)
+    change CommRingCat.ofHom (m.appTop.hom.comp a) = CommRingCat.ofHom (b.comp k)
     rw [h]
   rw [← Category.assoc, Scheme.toSpecΓ_naturality, Category.assoc, ← Spec.map_comp, h',
     Spec.map_comp, Category.assoc]
@@ -154,10 +154,10 @@ variable {𝔅 : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 𝔅.Contains S}
 noncomputable def stageCompletionRingEquiv (J : WeakIdealsBelow R J₀) :
     (TopologicalRing.CompletionOver (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) ⧸
         (kerProjectionIdeal (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-          (OrderDual.ofDual J.1)).1) ≃+*
-      stageBaseChangeRing D v hY hV hv J.1 :=
+          (OrderDual.ofDual J.val)).val) ≃+*
+      stageBaseChangeRing D v hY hV hv J.val :=
   (quotientKerProjectionRingEquiv (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-      (OrderDual.ofDual J.1)).trans
+      (OrderDual.ofDual J.val)).trans
     (stageComparison D v hY hV hv J₀ J).toRingEquiv
 
 /-- `AlgebraicGeometry.FormalSpace.stageCompletionRingEquiv` sends the class of `x` to the image
@@ -167,7 +167,7 @@ theorem stageCompletionRingEquiv_mk (J : WeakIdealsBelow R J₀)
     stageCompletionRingEquiv D v hY hV hv J₀ J (Ideal.Quotient.mk _ x) =
       stageComparison D v hY hV hv J₀ J
         (TopologicalRing.CompletionOver.projection
-          (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) (OrderDual.ofDual J.1) x) := rfl
+          (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) (OrderDual.ofDual J.val) x) := rfl
 
 /-- **The identifications `A^∧ ⧸ ker (A^∧ → A ⧸ KA) ≅ Ā_K` are compatible with the stage
 transitions.** -/
@@ -179,15 +179,15 @@ theorem stageCompletionRingEquiv_naturality {J K : WeakIdealsBelow R J₀} (g : 
           (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
           (le_of_weakIdealsBelowHom g))) := by
   refine Ideal.Quotient.ringHom_ext (RingHom.ext fun x => ?_)
-  show stageBaseChangeRingMap D v hY hV hv J₀ g
+  change stageBaseChangeRingMap D v hY hV hv J₀ g
       (stageCompletionRingEquiv D v hY hV hv J₀ K (Ideal.Quotient.mk _ x)) =
     stageCompletionRingEquiv D v hY hV hv J₀ J
       (Ideal.Quotient.factor _ (Ideal.Quotient.mk _ x))
   rw [Ideal.Quotient.factor_mk, stageCompletionRingEquiv_mk, stageCompletionRingEquiv_mk]
   refine (RingHom.congr_fun (stageComparison_naturality D v hY hV hv J₀ g)
-    (TopologicalRing.CompletionOver.projection _ (OrderDual.ofDual K.1) x)).trans ?_
+    (TopologicalRing.CompletionOver.projection _ (OrderDual.ofDual K.val) x)).trans ?_
   exact congrArg (stageComparison D v hY hV hv J₀ J)
-    (x.2 (OrderDual.ofDual K.1) (OrderDual.ofDual J.1) (le_of_weakIdealsBelowHom g))
+    (x.property (OrderDual.ofDual K.val) (OrderDual.ofDual J.val) (le_of_weakIdealsBelowHom g))
 
 variable (E : QuotientSystem 𝔅 S hS
     (TopologicalRing.CompletionOver (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))))
@@ -203,47 +203,47 @@ theorem stageCompletionRingEquiv_comp_quotientMap (J : WeakIdealsBelow R J₀) :
     (stageCompletionRingEquiv D v hY hV hv J₀ J).toRingHom.comp
         (Ideal.quotientMap
           (kerProjectionIdeal (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-            (OrderDual.ofDual J.1)).1 c.toRingHom
+            (OrderDual.ofDual J.val)).val c.toRingHom
           (le_comap_kerProjectionIdeal
-              (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) c hc (OrderDual.ofDual J.1))) =
-      stageBaseChangeRingHom D v hY hV hv J.1 := by
+              (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) c hc (OrderDual.ofDual J.val))) =
+      stageBaseChangeRingHom D v hY hV hv J.val := by
   refine Ideal.Quotient.ringHom_ext (RingHom.ext fun r => ?_)
-  show stageCompletionRingEquiv D v hY hV hv J₀ J
+  change stageCompletionRingEquiv D v hY hV hv J₀ J
       (Ideal.quotientMap _ c.toRingHom _ (Ideal.Quotient.mk _ r)) = _
   rw [Ideal.quotientMap_mk, stageCompletionRingEquiv_mk, hc,
     TopologicalRing.CompletionOver.projection_canonicalMap]
   exact (stageComparison D v hY hV hv J₀ J).commutes
-    (Ideal.Quotient.mk (OrderDual.ofDual J.1).1 r)
+    (Ideal.Quotient.mk (OrderDual.ofDual J.val).val r)
 
 
 /-- The quotient stage of the completion attached to a weak ideal of definition `J ⊆ J₀`, as an
 object of the big affine fppf category over `S`. -/
 noncomputable abbrev completionStage (J : WeakIdealsBelow R J₀) : BigAffineFppf 𝔅 S hS :=
   E.diagram.obj ((kerProjectionDiagram
-    (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))).obj J.1)
+    (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))).obj J.val)
 
 /-- The stage map of the canonical continuous map, from the quotient stage of the completion at
 `J` down to the quotient stage `Spec (R ⧸ J)` of the base. -/
 noncomputable abbrev completionStageProj (J : WeakIdealsBelow R J₀) :
     (BigAffineFppf.inclusion 𝔅 S hS).obj (completionStage D v hY hV hv J₀ E J) ⟶
-      (BigAffineFppf.inclusion 𝔅 S hS).obj (D.diagram.obj J.1) :=
+      (BigAffineFppf.inclusion 𝔅 S hS).obj (D.diagram.obj J.val) :=
   (BigAffineFppf.inclusion 𝔅 S hS).map
-    (c.stageMap (OrderDual.ofDual J.1)
+    (c.stageMap (OrderDual.ofDual J.val)
       (kerProjectionIdeal (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-        (OrderDual.ofDual J.1))
+        (OrderDual.ofDual J.val))
       (le_comap_kerProjectionIdeal
-        (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) c hc (OrderDual.ofDual J.1)))
+        (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) c hc (OrderDual.ofDual J.val)))
 
 /-- **The stage model and the quotient stage of the completion have isomorphic underlying
 schemes**: the spectrum of `AlgebraicGeometry.FormalSpace.stageCompletionRingEquiv`, transported
 along `Scheme.isoSpec` of the chosen affine model. -/
 noncomputable def stageCompletionSchemeIso (J : WeakIdealsBelow R J₀) :
-    (BigFppfOver.toScheme 𝔅 S hS).obj (stageBaseChangeModel D v hY hV hv J.1).obj ≅
+    (BigFppfOver.toScheme 𝔅 S hS).obj (stageBaseChangeModel D v hY hV hv J.val).obj ≅
       (BigFppfOver.toScheme 𝔅 S hS).obj
         ((BigAffineFppf.inclusion 𝔅 S hS).obj (completionStage D v hY hV hv J₀ E J)) :=
-  have _ := (stageBaseChangeModel D v hY hV hv J.1).isAffine
+  have _ := (stageBaseChangeModel D v hY hV hv J.val).isAffine
   ((BigFppfOver.toScheme 𝔅 S hS).obj
-      (stageBaseChangeModel D v hY hV hv J.1).obj).isoSpec.trans
+      (stageBaseChangeModel D v hY hV hv J.val).obj).isoSpec.trans
     (Scheme.Spec.mapIso (stageCompletionRingEquiv D v hY hV hv J₀ J).toCommRingCatIso.op)
 
 /-- The forward direction of `AlgebraicGeometry.FormalSpace.stageCompletionSchemeIso` is
@@ -251,7 +251,7 @@ noncomputable def stageCompletionSchemeIso (J : WeakIdealsBelow R J₀) :
 theorem stageCompletionSchemeIso_hom (J : WeakIdealsBelow R J₀) :
     (stageCompletionSchemeIso D v hY hV hv J₀ E J).hom =
       ((BigFppfOver.toScheme 𝔅 S hS).obj
-          (stageBaseChangeModel D v hY hV hv J.1).obj).toSpecΓ ≫
+          (stageBaseChangeModel D v hY hV hv J.val).obj).toSpecΓ ≫
         Spec.map (CommRingCat.ofHom
           (stageCompletionRingEquiv D v hY hV hv J₀ J).toRingHom) := rfl
 
@@ -260,10 +260,10 @@ theorem toScheme_map_completionStageProj (J : WeakIdealsBelow R J₀) :
     (BigFppfOver.toScheme 𝔅 S hS).map (completionStageProj D v hY hV hv J₀ E c hc J) =
       Spec.map (CommRingCat.ofHom (Ideal.quotientMap
         (kerProjectionIdeal (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-          (OrderDual.ofDual J.1)).1 c.toRingHom
+          (OrderDual.ofDual J.val)).val c.toRingHom
         (le_comap_kerProjectionIdeal
           (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) c hc
-          (OrderDual.ofDual J.1)))) := rfl
+          (OrderDual.ofDual J.val)))) := rfl
 
 /-- The transition of the quotient stages of the completion, on underlying schemes. -/
 theorem toScheme_map_completionStage_map {J K : WeakIdealsBelow R J₀} (g : J ⟶ K) :
@@ -280,7 +280,7 @@ over the quotient stage `Spec (R ⧸ J)` of the base**, at the level of schemes.
 theorem stageCompletionSchemeIso_hom_comp (J : WeakIdealsBelow R J₀) :
     (stageCompletionSchemeIso D v hY hV hv J₀ E J).hom ≫
         (BigFppfOver.toScheme 𝔅 S hS).map (completionStageProj D v hY hV hv J₀ E c hc J) =
-      (BigFppfOver.toScheme 𝔅 S hS).map (stageBaseChangeModel D v hY hV hv J.1).proj := by
+      (BigFppfOver.toScheme 𝔅 S hS).map (stageBaseChangeModel D v hY hV hv J.val).proj := by
   rw [stageCompletionSchemeIso_hom, toScheme_map_completionStageProj]
   exact Scheme.toSpecΓ_comp_Spec_map _ _ _
     (stageCompletionRingEquiv_comp_quotientMap D v hY hV hv J₀ E c hc J)
@@ -306,15 +306,15 @@ include hc in
 site**, with underlying scheme isomorphism
 `AlgebraicGeometry.FormalSpace.stageCompletionSchemeIso`. -/
 noncomputable def stageCompletionSiteIso (J : WeakIdealsBelow R J₀) :
-    (stageBaseChangeModel D v hY hV hv J.1).obj ≅
+    (stageBaseChangeModel D v hY hV hv J.val).obj ≅
       (BigAffineFppf.inclusion 𝔅 S hS).obj (completionStage D v hY hV hv J₀ E J) where
-  hom := BigFppfOver.homOfTriangle 𝔅 S hS (stageBaseChangeModel D v hY hV hv J.1).proj
+  hom := BigFppfOver.homOfTriangle 𝔅 S hS (stageBaseChangeModel D v hY hV hv J.val).proj
     (completionStageProj D v hY hV hv J₀ E c hc J)
     (stageCompletionSchemeIso D v hY hV hv J₀ E J).hom
     (stageCompletionSchemeIso_hom_comp D v hY hV hv J₀ E c hc J)
   inv := BigFppfOver.homOfTriangle 𝔅 S hS
     (completionStageProj D v hY hV hv J₀ E c hc J)
-    (stageBaseChangeModel D v hY hV hv J.1).proj
+    (stageBaseChangeModel D v hY hV hv J.val).proj
     (stageCompletionSchemeIso D v hY hV hv J₀ E J).inv
     ((congrArg (fun z => (stageCompletionSchemeIso D v hY hV hv J₀ E J).inv ≫ z)
         (stageCompletionSchemeIso_hom_comp D v hY hV hv J₀ E c hc J)).symm.trans
@@ -333,7 +333,7 @@ theorem toScheme_map_stageCompletionSiteIso_hom (J : WeakIdealsBelow R J₀) :
         (stageCompletionSiteIso D v hY hV hv J₀ E c hc J).hom =
       (stageCompletionSchemeIso D v hY hV hv J₀ E J).hom :=
   BigFppfOver.toScheme_map_homOfTriangle 𝔅 S hS
-    (stageBaseChangeModel D v hY hV hv J.1).proj
+    (stageBaseChangeModel D v hY hV hv J.val).proj
     (completionStageProj D v hY hV hv J₀ E c hc J)
     (stageCompletionSchemeIso D v hY hV hv J₀ E J).hom
     (stageCompletionSchemeIso_hom_comp D v hY hV hv J₀ E c hc J)
@@ -343,9 +343,9 @@ over the quotient stage `Spec (R ⧸ J)` of the base.** -/
 theorem stageCompletionSiteIso_hom_comp (J : WeakIdealsBelow R J₀) :
     (stageCompletionSiteIso D v hY hV hv J₀ E c hc J).hom ≫
         completionStageProj D v hY hV hv J₀ E c hc J =
-      (stageBaseChangeModel D v hY hV hv J.1).proj :=
+      (stageBaseChangeModel D v hY hV hv J.val).proj :=
   BigFppfOver.homOfTriangle_comp 𝔅 S hS
-    (stageBaseChangeModel D v hY hV hv J.1).proj
+    (stageBaseChangeModel D v hY hV hv J.val).proj
     (completionStageProj D v hY hV hv J₀ E c hc J)
     (stageCompletionSchemeIso D v hY hV hv J₀ E J).hom
     (stageCompletionSchemeIso_hom_comp D v hY hV hv J₀ E c hc J)
@@ -389,10 +389,10 @@ noncomputable def stageCompletionModelNatIso :
 transported along `AlgebraicGeometry.FormalSpace.isoStageBaseChange`. -/
 theorem stageCompletionSheafIso_naturality {J K : WeakIdealsBelow R J₀} (g : J ⟶ K) :
     (stageBaseChangeDiagram D v).map ((weakIdealsBelowInclusion R J₀).map g) ≫
-        ((isoStageBaseChange D v hY hV hv K.1).inv ≫
+        ((isoStageBaseChange D v hY hV hv K.val).inv ≫
           (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
             (stageCompletionSiteIso D v hY hV hv J₀ E c hc K).hom) =
-      ((isoStageBaseChange D v hY hV hv J.1).inv ≫
+      ((isoStageBaseChange D v hY hV hv J.val).inv ≫
           (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
             (stageCompletionSiteIso D v hY hV hv J₀ E c hc J).hom) ≫
         (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
@@ -400,20 +400,20 @@ theorem stageCompletionSheafIso_naturality {J K : WeakIdealsBelow R J₀} (g : J
             ((kerProjectionDiagram (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))).map
               ((weakIdealsBelowInclusion R J₀).map g)))) := by
   refine Eq.trans (Category.assoc _ _ _).symm ?_
-  refine Eq.trans (Iso.inv_hom_id_assoc (isoStageBaseChange D v hY hV hv J.1) _).symm ?_
-  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.1).inv ≫ z)
+  refine Eq.trans (Iso.inv_hom_id_assoc (isoStageBaseChange D v hY hV hv J.val) _).symm ?_
+  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.val).inv ≫ z)
     (Category.assoc _ _ _).symm) ?_
-  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.1).inv ≫
+  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.val).inv ≫
       (z ≫ (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
         (stageCompletionSiteIso D v hY hV hv J₀ E c hc K).hom))
     (map_stageBaseChangeModelDiagram_map D v hY hV hv
       ((weakIdealsBelowInclusion R J₀).map g)).symm) ?_
-  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.1).inv ≫ z)
+  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.val).inv ≫ z)
     (CategoryTheory.Functor.map_comp _ _ _).symm) ?_
-  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.1).inv ≫
+  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.val).inv ≫
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map z)
     (stageCompletionSiteIso_naturality D v hY hV hv J₀ E c hc g)) ?_
-  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.1).inv ≫ z)
+  refine Eq.trans (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.val).inv ≫ z)
     (CategoryTheory.Functor.map_comp _ _ _)) ?_
   exact (Category.assoc _ _ _).symm
 
@@ -426,7 +426,7 @@ noncomputable def stageCompletionNatIso :
         (kerProjectionDiagram (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) ⋙
           formalSpectrumDiagram E) :=
   NatIso.ofComponents
-    (fun J => (isoStageBaseChange D v hY hV hv J.1).symm.trans
+    (fun J => (isoStageBaseChange D v hY hV hv J.val).symm.trans
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).mapIso
         (stageCompletionSiteIso D v hY hV hv J₀ E c hc J)))
     (fun g => stageCompletionSheafIso_naturality D v hY hV hv J₀ E c hc g)
@@ -436,7 +436,7 @@ of `AlgebraicGeometry.FormalSpace.isoStageBaseChange` followed by the sheafified
 `AlgebraicGeometry.FormalSpace.stageCompletionSiteIso`. -/
 theorem stageCompletionNatIso_hom_app (J : WeakIdealsBelow R J₀) :
     (stageCompletionNatIso D v hY hV hv J₀ E c hc).hom.app J =
-      (isoStageBaseChange D v hY hV hv J.1).inv ≫
+      (isoStageBaseChange D v hY hV hv J.val).inv ≫
         (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
           (stageCompletionSiteIso D v hY hV hv J₀ E c hc J).hom := rfl
 
@@ -449,42 +449,42 @@ theorem stageCompletionNatIso_hom_app_comp (hR : TopologicalRing.IsWeaklyAdmissi
     (stageCompletionNatIso D v hY hV hv J₀ E c hc).hom.app J ≫
           formalSpectrumInclusion E
             ((kerProjectionDiagram
-              (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))).obj J.1) ≫
+              (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))).obj J.val) ≫
         formalSpectrumMap hR c =
-      pullback.fst (formalSpectrumInclusion D J.1) v ≫ formalSpectrumInclusion D J.1 := by
+      pullback.fst (formalSpectrumInclusion D J.val) v ≫ formalSpectrumInclusion D J.val := by
   have h2 : (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
         (stageCompletionSiteIso D v hY hV hv J₀ E c hc J).hom ≫
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
         (completionStageProj D v hY hV hv J₀ E c hc J) =
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
-        (stageBaseChangeModel D v hY hV hv J.1).proj := by
+        (stageBaseChangeModel D v hY hV hv J.val).proj := by
     rw [← Functor.map_comp, stageCompletionSiteIso_hom_comp]
-  have h3 : (isoStageBaseChange D v hY hV hv J.1).inv ≫
+  have h3 : (isoStageBaseChange D v hY hV hv J.val).inv ≫
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
-        (stageBaseChangeModel D v hY hV hv J.1).proj =
-      pullback.fst (formalSpectrumInclusion D J.1) v :=
-    (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.1).inv ≫ z)
-        (isoStageBaseChange_hom_fst D v hY hV hv J.1)).symm.trans
-      (Iso.inv_hom_id_assoc (isoStageBaseChange D v hY hV hv J.1)
-        (pullback.fst (formalSpectrumInclusion D J.1) v))
+        (stageBaseChangeModel D v hY hV hv J.val).proj =
+      pullback.fst (formalSpectrumInclusion D J.val) v :=
+    (congrArg (fun z => (isoStageBaseChange D v hY hV hv J.val).inv ≫ z)
+        (isoStageBaseChange_hom_fst D v hY hV hv J.val)).symm.trans
+      (Iso.inv_hom_id_assoc (isoStageBaseChange D v hY hV hv J.val)
+        (pullback.fst (formalSpectrumInclusion D J.val) v))
   have h1 : (stageCompletionNatIso D v hY hV hv J₀ E c hc).hom.app J ≫
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
         (completionStageProj D v hY hV hv J₀ E c hc J) =
-      pullback.fst (formalSpectrumInclusion D J.1) v :=
+      pullback.fst (formalSpectrumInclusion D J.val) v :=
     (congrArg (fun z => z ≫ (Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
           (completionStageProj D v hY hV hv J₀ E c hc J))
         (stageCompletionNatIso_hom_app D v hY hV hv J₀ E c hc J)).trans
       ((Category.assoc _ _ _).trans
-        ((congrArg (fun z => (isoStageBaseChange D v hY hV hv J.1).inv ≫ z) h2).trans h3))
+        ((congrArg (fun z => (isoStageBaseChange D v hY hV hv J.val).inv ≫ z) h2).trans h3))
   exact (congrArg (fun z => (stageCompletionNatIso D v hY hV hv J₀ E c hc).hom.app J ≫ z)
-      (formalSpectrumMap_spec hR c (OrderDual.ofDual J.1)
+      (formalSpectrumMap_spec hR c (OrderDual.ofDual J.val)
         (kerProjectionIdeal (algebraMap R (stageLiftAlgebra D v hY hV hv J₀))
-          (OrderDual.ofDual J.1))
+          (OrderDual.ofDual J.val))
         (le_comap_kerProjectionIdeal
           (algebraMap R (stageLiftAlgebra D v hY hV hv J₀)) c hc
-          (OrderDual.ofDual J.1)))).trans
+          (OrderDual.ofDual J.val)))).trans
     ((Category.assoc _ _ _).symm.trans
-      (congrArg (fun z => z ≫ formalSpectrumInclusion D J.1) h1))
+      (congrArg (fun z => z ≫ formalSpectrumInclusion D J.val) h1))
 
 end AlgebraicGeometry.FormalSpace
 

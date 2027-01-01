@@ -78,7 +78,7 @@ def smallBaseChangeModuleBaseChangeMap (comm : g' ≫ π = π' ≫ g)
 module. -/
 theorem smallBaseChangeModuleBaseChangeMap_app (comm : g' ≫ π = π' ≫ g)
     (hπ : yoneda.relativelyRepresentable π.hom) (hπ' : yoneda.relativelyRepresentable π'.hom)
-    (F : Modules.{u, u} B S hS Y.1 Y.2) :
+    (F : Modules.{u, u} B S hS Y.obj Y.property) :
     (smallBaseChangeModuleBaseChangeMap comm hπ hπ').app F =
       (modulePullback B S hS g).map ((modulePushforwardChartIso B S hS π hπ).inv.app F) ≫
         (moduleBaseChangeMap π g π' g' comm).app F ≫
@@ -94,7 +94,7 @@ is the base change map `AlgebraicGeometry.Space.smallBaseChangeModuleBaseChangeM
 `AlgebraicGeometry.Space.modulePushforwardChartIso` of the two direct images. -/
 def smallBaseChangeModuleAffineBaseChangeIso (sq : IsPullback g' π' π g)
     (hπa : IsAffineHom B S hS π.hom) (hπ : yoneda.relativelyRepresentable π.hom)
-    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.1 Y.2)
+    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) :
     (modulePullback B S hS g).obj ((smallBaseChangeModulePushforward.{u, u} B S hS π hπ).obj F) ≅
       (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
@@ -107,7 +107,7 @@ def smallBaseChangeModuleAffineBaseChangeIso (sq : IsPullback g' π' π g)
 base change map `AlgebraicGeometry.Space.smallBaseChangeModuleBaseChangeMap`. -/
 theorem smallBaseChangeModuleAffineBaseChangeIso_hom (sq : IsPullback g' π' π g)
     (hπa : IsAffineHom B S hS π.hom) (hπ : yoneda.relativelyRepresentable π.hom)
-    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.1 Y.2)
+    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) :
     (smallBaseChangeModuleAffineBaseChangeIso sq hπa hπ hπ' F hF).hom =
       (smallBaseChangeModuleBaseChangeMap sq.w hπ hπ').app F := by
@@ -121,7 +121,7 @@ morphism `π` is affine, the base change map `g^*(π_*F) ⟶ π'_*((g')^*F)` is 
 every quasi-coherent `𝒪_Y`-module `F`.  The bottom morphism `g` is arbitrary. -/
 theorem isIso_smallBaseChangeModuleBaseChangeMap_app_of_isAffineHom (sq : IsPullback g' π' π g)
     (hπa : IsAffineHom B S hS π.hom) (hπ : yoneda.relativelyRepresentable π.hom)
-    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.1 Y.2)
+    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) :
     IsIso ((smallBaseChangeModuleBaseChangeMap sq.w hπ hπ').app F) :=
   smallBaseChangeModuleAffineBaseChangeIso_hom sq hπa hπ hπ' F hF ▸
@@ -131,7 +131,7 @@ theorem isIso_smallBaseChangeModuleBaseChangeMap_app_of_isAffineHom (sq : IsPull
 of quasi-coherent `𝒪_Y`-modules, `g^*(π_*φ)` and `π'_*((g')^*φ)` correspond under it. -/
 theorem smallBaseChangeModuleAffineBaseChangeIso_hom_naturality (sq : IsPullback g' π' π g)
     (hπa : IsAffineHom B S hS π.hom) (hπ : yoneda.relativelyRepresentable π.hom)
-    (hπ' : yoneda.relativelyRepresentable π'.hom) {F G : Modules.{u, u} B S hS Y.1 Y.2}
+    (hπ' : yoneda.relativelyRepresentable π'.hom) {F G : Modules.{u, u} B S hS Y.obj Y.property}
     (hF : F.IsQuasicoherentOnSite) (hG : G.IsQuasicoherentOnSite) (φ : F ⟶ G) :
     (modulePullback B S hS g).map ((smallBaseChangeModulePushforward.{u, u} B S hS π hπ).map φ) ≫
         (smallBaseChangeModuleAffineBaseChangeIso sq hπa hπ hπ' G hG).hom =

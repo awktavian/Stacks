@@ -261,7 +261,7 @@ theorem finite_openCohomology_of_hasFiniteFreeStalks
     exact Submodule.smul_mem_pointwise_smul z f ⊤ Submodule.mem_top
   have htor : Module.IsTorsionBySet S.A N₀ (Ideal.span {f} : Ideal S.A) := by
     intro x a
-    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp a.2
+    obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.mp a.property
     have h : (a : S.A) • x = c • (f • x) := by rw [smul_smul, ← hc]
     rw [h, hkill, smul_zero]
   let : Module (S.A ⧸ Ideal.span {f}) N₀ := htor.module

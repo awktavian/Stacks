@@ -387,13 +387,13 @@ variable (S : Finset B) (b' : B)
 
 /-- The incidences between a new object `b'` and a `Finset` `S` of objects: an arrow of `B`
 from `b'` to an object of `S`, or from an object of `S` to `b'`. -/
-private abbrev Incidence : Type := Σ s : {x // x ∈ S}, ((b' ⟶ s.1) ⊕ (s.1 ⟶ b'))
+private abbrev Incidence : Type := Σ s : {x // x ∈ S}, ((b' ⟶ s.val) ⊕ (s.val ⟶ b'))
 
 /-- The object of `C` an incidence between `b'` and `S` constrains: the image under `G` of the
 target of the arrow. -/
 @[implicit_reducible]
 private def incidenceObj : Incidence B S b' → C
-  | ⟨s, Sum.inl _⟩ => G.obj s.1
+  | ⟨s, Sum.inl _⟩ => G.obj s.val
   | ⟨_, Sum.inr _⟩ => G.obj b'
 
 /-- The leg of a partial limit over `S` at an incidence. -/
@@ -546,7 +546,7 @@ private lemma exists_adjacent_notMem [IsConnected B] (S : Finset B) (hne : S ≠
     (hnu : S ≠ Finset.univ) : ∃ s ∈ S, ∃ b' ∉ S, Adjacent B s b' := by
   by_contra h
   push Not at h
-  obtain ⟨j₀, hj₀⟩ := Finset.nonempty_iff_ne_empty.mpr hne
+  obtain ⟨j₀, hj₀⟩ := Finset.ne_empty_iff_nonempty.mp hne
   have hcl : ∀ {j₁ j₂ : B} (_ : j₁ ⟶ j₂), j₁ ∈ S ↔ j₂ ∈ S := fun f =>
     ⟨fun h₁ => Classical.byContradiction fun h₂ => h _ h₁ _ h₂ (Or.inl ⟨f⟩),
       fun h₂ => Classical.byContradiction fun h₁ => h _ h₂ _ h₁ (Or.inr ⟨f⟩)⟩
@@ -570,7 +570,7 @@ private lemma nonempty_partialConnectedLimit_univ [IsConnected B] :
     by_cases hnu : S = Finset.univ
     · exact hnu ▸ hP
     · obtain ⟨s, hsS, b', hb', hadj⟩ :=
-        exists_adjacent_notMem B S (Finset.nonempty_iff_ne_empty.mp hne) hnu
+        exists_adjacent_notMem B S (Finset.ne_empty_iff_nonempty.mpr hne) hnu
       have hlt : (Finset.univ \ insert b' S).card < m := by
         rw [← hcard, Finset.sdiff_insert]
         exact Finset.card_erase_lt_of_mem (Finset.mem_sdiff.2 ⟨Finset.mem_univ _, hb'⟩)

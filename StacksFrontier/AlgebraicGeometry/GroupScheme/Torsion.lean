@@ -104,8 +104,8 @@ noncomputable def torsionPointsEquiv (X : C) (n : ℤ) :
   toFun t := ⟨t ≫ torsionι G n, by
     rw [← Category.comp_id (t ≫ torsionι G n), ← GrpObj.comp_zpow, Category.assoc,
       (isPullback_torsion G n).w, ← Category.assoc, Hom.one_def, toUnit_unique (t ≫ _)]⟩
-  invFun x := (isPullback_torsion G n).lift x.1 (toUnit X) (by
-    rw [GrpObj.comp_zpow, Category.comp_id, x.2]; rfl)
+  invFun x := (isPullback_torsion G n).lift x.val (toUnit X) (by
+    rw [GrpObj.comp_zpow, Category.comp_id, x.property]; rfl)
   left_inv t := (isPullback_torsion G n).hom_ext (by simp) (toUnit_unique _ _)
   right_inv x := Subtype.ext (by simp)
 
@@ -133,7 +133,7 @@ theorem isPullback_torsion_left (n : ℤ) :
 to `Y`. -/
 noncomputable def sectionsEquivHomFromUnit (Y : Over S) :
     {σ : S ⟶ Y.left // σ ≫ Y.hom = 𝟙 S} ≃ (𝟙_ (Over S) ⟶ Y) where
-  toFun σ := Over.homMk σ.1 σ.2
+  toFun σ := Over.homMk σ.val σ.property
   invFun t := ⟨t.left, by simp⟩
   left_inv σ := rfl
   right_inv t := by ext; rfl
@@ -172,9 +172,9 @@ noncomputable def torsionByEquivHomTorsion (n : ℤ) :
       x ∈ AddSubgroup.torsionBy _ n ↔ x.toMul ^ n = 1 := fun x =>
     (Submodule.mem_torsionBy_iff n x).trans <| by
       rw [← toMul_zsmul, ← toMul_zero, Additive.toMul.injective.eq_iff]
-  { toFun x := (GrpObj.torsionPointsEquiv G _ n).symm ⟨x.1.toMul, (hmem x.1).mp x.2⟩
+  { toFun x := (GrpObj.torsionPointsEquiv G _ n).symm ⟨x.val.toMul, (hmem x.val).mp x.property⟩
     invFun t := ⟨Additive.ofMul (GrpObj.torsionPointsEquiv G _ n t : _ ⟶ G), (hmem _).mpr
-      (GrpObj.torsionPointsEquiv G _ n t).2⟩
+      (GrpObj.torsionPointsEquiv G _ n t).property⟩
     left_inv x := Subtype.ext (by simp)
     right_inv t := by
       rw [Equiv.symm_apply_eq]

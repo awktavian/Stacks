@@ -105,9 +105,6 @@ noncomputable def isEquivalenceOver_of_exists_vertical_iso {p : 𝒳 ⥤ 𝒞} {
     refine IsHomLift.of_fac' q (𝟙 (q.obj ((inv ⋙ F).obj y))) (α y).inv rfl (hαho y) ?_
     simp [hαmapinv y]
 
--- The chosen preimage of an object of a fibre and the inclusion of a fibre are semireducible, so
--- the endpoints of the composites below agree only once they unfold.
-set_option backward.isDefEq.respectTransparency false in
 /-- If the functors induced by `F` on the fibres are essentially surjective, then `F` has
 vertical preimages. -/
 theorem exists_vertical_iso_of_fiber_essSurj {p : 𝒳 ⥤ 𝒞} {q : 𝒴 ⥤ 𝒞} {F : 𝒳 ⥤ 𝒴}
@@ -127,13 +124,13 @@ theorem exists_vertical_iso_of_fiber_essSurj {p : 𝒳 ⥤ 𝒞} {q : 𝒴 ⥤ �
   have hsrc : Fiber.fiberInclusion.obj ((Fiber.mapOfComp p q F hF U).obj obar)
       = F.obj (Fiber.fiberInclusion.obj obar) := Functor.congr_obj hcomp obar
   have htgt : Fiber.fiberInclusion.obj yf = y := rfl
-  refine ⟨Fiber.fiberInclusion.obj obar, obar.2, eqToIso htgt.symm ≪≫ tI ≪≫ eqToIso hsrc, ?_⟩
+  refine ⟨Fiber.fiberInclusion.obj obar, obar.property, eqToIso htgt.symm ≪≫ tI ≪≫ eqToIso hsrc, ?_⟩
   have hlifttI : q.IsHomLift (𝟙 U) tI.hom := by
     rw [htI]
     simp only [Functor.mapIso_hom]
     infer_instance
   have hFoU : q.obj (F.obj (Fiber.fiberInclusion.obj obar)) = U :=
-    (Functor.congr_obj hF _).trans obar.2
+    (Functor.congr_obj hF _).trans obar.property
   have hlift1 : q.IsHomLift (𝟙 U) (eqToHom htgt.symm) := IsHomLift.eqToHom_domain_lift_id _ rfl
   have hlift2 : q.IsHomLift (𝟙 U) (eqToHom hsrc) := IsHomLift.eqToHom_codomain_lift_id _ hFoU
   simp only [Iso.trans_hom, eqToIso.hom]
@@ -146,14 +143,14 @@ theorem fiber_essSurj_of_isEquivalenceOver {p : 𝒳 ⥤ 𝒞} {q : 𝒴 ⥤ �
     (hF : F ⋙ q = p) (E : IsEquivalenceOver p q F) (U : 𝒞) :
     (Fiber.mapOfComp p q F hF U).EssSurj := by
   refine ⟨fun yf => ?_⟩
-  have hoU : p.obj (E.inv.obj yf.1) = U := (Functor.congr_obj E.inv_over yf.1).trans yf.2
+  have hoU : p.obj (E.inv.obj yf.val) = U := (Functor.congr_obj E.inv_over yf.val).trans yf.property
   refine ⟨Fiber.mk (p := p) hoU, ⟨?_⟩⟩
-  have hlift : q.IsHomLift (𝟙 U) (E.counitIso.hom.app yf.1) := by
+  have hlift : q.IsHomLift (𝟙 U) (E.counitIso.hom.app yf.val) := by
     obtain ⟨he, hmap⟩ :=
-      (IsHomLift.id_iff_exists_eqToHom q (E.counitIso.hom.app yf.1)).1 (E.counit_vertical yf.1)
-    refine IsHomLift.of_fac' q (𝟙 U) (E.counitIso.hom.app yf.1)
-      ((Functor.congr_obj hF _).trans hoU) yf.2 ?_
+      (IsHomLift.id_iff_exists_eqToHom q (E.counitIso.hom.app yf.val)).1 (E.counit_vertical yf.val)
+    refine IsHomLift.of_fac' q (𝟙 U) (E.counitIso.hom.app yf.val)
+      ((Functor.congr_obj hF _).trans hoU) yf.property ?_
     simp [hmap]
-  exact Fiber.isoMk (p := q) (Iso.app E.counitIso yf.1) hlift
+  exact Fiber.isoMk (p := q) (Iso.app E.counitIso yf.val) hlift
 
 end CategoryTheory.Functor

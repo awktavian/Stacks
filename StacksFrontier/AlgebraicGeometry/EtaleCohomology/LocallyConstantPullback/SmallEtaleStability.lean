@@ -109,18 +109,18 @@ public theorem nonempty_constantSheafIso_baseChange_over {S T : B.Scheme} (g : T
         (((smallEtaleBaseChange B g).sheafPullback A
           (SmallEtale.topology B S.obj S.property)
           (SmallEtale.topology B T.obj T.property)).obj H)) := by
-  have hwV : HasWeakSheafify (SmallEtale.topology B V.obj.left.1 V.obj.left.property) A :=
+  have hwV : HasWeakSheafify (SmallEtale.topology B V.obj.left.obj V.obj.left.property) A :=
     hasWeakSheafify_smallEtale_of_over B S.obj S.property V A
   have hwW : HasWeakSheafify (SmallEtale.topology B
-      ((smallEtaleBaseChange B g).obj V).obj.left.1
+      ((smallEtaleBaseChange B g).obj V).obj.left.obj
       ((smallEtaleBaseChange B g).obj V).obj.left.property) A :=
     hasWeakSheafify_smallEtale_of_over B T.obj T.property ((smallEtaleBaseChange B g).obj V) A
   have := hra V.obj.left ((smallEtaleBaseChange B g).obj V).obj.left
     (pullback.fst V.obj.hom g)
   have : Functor.IsContinuous (smallEtaleBaseChange B
       (T := ((smallEtaleBaseChange B g).obj V).obj.left) (pullback.fst V.obj.hom g))
-      (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-      (SmallEtale.topology B ((smallEtaleBaseChange B g).obj V).obj.left.1
+      (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+      (SmallEtale.topology B ((smallEtaleBaseChange B g).obj V).obj.left.obj
         ((smallEtaleBaseChange B g).obj V).obj.left.property) :=
     smallEtaleBaseChange_isContinuous B _
   obtain ⟨c⟩ := (nonempty_constantSheafIso_over_iff B S.obj S.property V A H E).mp h
@@ -135,14 +135,14 @@ public theorem nonempty_constantSheafIso_baseChange_over {S T : B.Scheme} (g : T
       ((smallEtaleBaseChange B g).obj V).obj.hom g A).app H) ≪≫ ?_
   refine eqToIso (congrArg (fun m => ((smallEtaleBaseChange B m).sheafPullback A
       (SmallEtale.topology B S.obj S.property)
-      (SmallEtale.topology B ((smallEtaleBaseChange B g).obj V).obj.left.1
+      (SmallEtale.topology B ((smallEtaleBaseChange B g).obj V).obj.left.obj
         ((smallEtaleBaseChange B g).obj V).obj.left.property)).obj H) hsq.symm) ≪≫ ?_
   refine ((smallEtaleSheafPullbackCompIso B ((smallEtaleBaseChange B g).obj V).obj.left
       V.obj.left S (pullback.fst V.obj.hom g) V.obj.hom A).app H).symm ≪≫ ?_
   exact ((smallEtaleBaseChange B (T := ((smallEtaleBaseChange B g).obj V).obj.left)
         (pullback.fst V.obj.hom g)).sheafPullback A
-      (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-      (SmallEtale.topology B ((smallEtaleBaseChange B g).obj V).obj.left.1
+      (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+      (SmallEtale.topology B ((smallEtaleBaseChange B g).obj V).obj.left.obj
         ((smallEtaleBaseChange B g).obj V).obj.left.property)).mapIso c.symm ≪≫
     (smallEtaleSheafPullbackConstantSheafIso B
       (T := ((smallEtaleBaseChange B g).obj V).obj.left) (pullback.fst V.obj.hom g) A).app E

@@ -5,6 +5,7 @@ public import StacksFrontier.CategoryTheory.Sites.Simplicial.AbelianSumFormula.M
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.Cartesian
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.DerivedSystem
 public import StacksFrontier.RingTheory.Dualizing.DerivedHomBaseChange.Conservative
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cartesian objects of the derived category of a simplicial site (Stacks 07TF (3))

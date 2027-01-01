@@ -319,7 +319,7 @@ def changeBaseFiberedInGroupoids
     (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, t} (BigFppfOver B S hS)) :
     CatFiberedInGroupoids.{u, v, u + 1, t} (BigFppfOver B S' hS') :=
   ⟨changeBase B S S' hS hS' g 𝒳.val,
-    (isFiberedInGroupoids_changeBase_iff B S S' hS hS' g 𝒳.val).2 𝒳.2⟩
+    (isFiberedInGroupoids_changeBase_iff B S S' hS hS' g 𝒳.val).2 𝒳.property⟩
 
 /-- The underlying category over the big fppf site of `S'` of `changeBaseFiberedInGroupoids 𝒳`
 is `changeBase 𝒳.val`. -/
@@ -336,7 +336,7 @@ lemma changeBaseFiberedInGroupoids_val
 `changeBase 𝒳` over the big fppf site of `S'`, taken at the object of the site of `S'` with the
 same underlying scheme and structure morphism composed with `g`. -/
 lemma comp_changeBase_p_eq_map (𝒳 : BasedCategory.{v, t} (BigFppfOver B S hS))
-    (V : BigFppfOver B S hS) (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.obj)
+    (V : BigFppfOver B S hS) (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.obj)
     (hy : y ⋙ 𝒳.p = Over.map V.hom) :
     y ⋙ (changeBase B S S' hS hS' g 𝒳).p = Over.map (V.hom ≫ g) := by
   rw [changeBase_p, ← Functor.assoc, hy, Over.mapComp_eq]
@@ -353,7 +353,7 @@ the base is lost by Construction A. Together with
 scheme-valued points in the two sides of the algebraicity criterion. -/
 @[stacks 04X5 "the scheme-valued points of Construction A"]
 lemma exists_comp_p_eq_map_of_changeBase (𝒳 : BasedCategory.{v, t} (BigFppfOver B S hS))
-    (V' : BigFppfOver B S' hS') (y : BigFppfOver B V'.left.1 V'.left.2 ⥤ 𝒳.obj)
+    (V' : BigFppfOver B S' hS') (y : BigFppfOver B V'.left.obj V'.left.property ⥤ 𝒳.obj)
     (hy : y ⋙ (changeBase B S S' hS hS' g 𝒳).p = Over.map V'.hom) :
     ∃ h : V'.left ⟶ B.obj hS, y ⋙ 𝒳.p = Over.map h ∧ h ≫ g = V'.hom :=
   Over.exists_eq_map_of_comp_map g V'.hom (y ⋙ 𝒳.p) (by rw [Functor.assoc]; exact hy)
@@ -559,11 +559,11 @@ theorem hasRelativeProperty_smooth_changeBaseHom_iff (Q : MorphismProperty Schem
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (_hf : IsRepresentableByAlgebraicSpaces B S hS f.hom) :
     (∀ (U : BigFppfOver B S' hS')
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒴).val.obj)
         (_hy : y ⋙ (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒴).val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳).val.p
@@ -572,31 +572,33 @@ theorem hasRelativeProperty_smooth_changeBaseHom_iff (Q : MorphismProperty Schem
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.HoldsOnEveryEtaleChart B S' hS' Q
           (algebraicSpaceMap B S' hS' U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S' U.left.2 hS' U.hom).obj
+            ((spacesOverSmallerBaseFunctor B U.left.obj S' U.left.property hS' U.hom).obj
               ⟨F, hF⟩)).hom) ↔
       (∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.HoldsOnEveryEtaleChart B S hS Q
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
               ⟨F, hF⟩)).hom) := by
   constructor
   · rintro hbig U y hy F hF ⟨E⟩
-    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.1 S U.left.2 hS
+    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.obj S
+        U.left.property hS
       U.hom S' hS' g (U.hom ≫ g) rfl Q F hF).1 (hbig ((Over.map g).obj U) y
         (comp_changeBase_p_eq_map B S S' hS hS' g 𝒴.val U y hy) F hF
         ⟨TwoFibreProductOver.unrelocalizeFstEquivalenceOver_trans g hy f.hom.w E⟩)
   · rintro hsmall U' y hy' F hF ⟨E'⟩
     obtain ⟨h₀, hy, hg⟩ := exists_comp_p_eq_map_of_changeBase B S S' hS hS' g 𝒴.val U' y hy'
     rw [← hg, Over.mapComp_eq] at E'
-    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U'.left.1 S U'.left.2
+    exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U'.left.obj S
+        U'.left.property
       hS h₀ S' hS' g U'.hom hg Q F hF).2
         (hsmall (Over.mk h₀) y hy F hF
           ⟨TwoFibreProductOver.fstEquivalenceOver_trans g hy f.hom.w E'⟩)
@@ -951,16 +953,16 @@ theorem forall_isSurjective_and_isSmooth_iff_hasRelativeProperty
     {𝒵 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)}
     (f : 𝒵.val ⥤ᵇ 𝒴.val) (hf : IsRepresentableByAlgebraicSpaces B S hS f) :
     (∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map V.hom)
-      (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒵.val.p 𝒴.val.p y f.toFunctor)
         (presheafOfCategories (F ⋙ typeToCat)).p) →
         (let m := (algebraicSpaceMap B S hS V
           ((spacesOverSmallerBaseFunctor
-            B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+            B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
          Space.IsSurjective B S hS m ∧ Space.IsSmooth B S hS m)) ↔
       HasRelativeProperty.{u, v, w, vP} B S hS (Space.surjectiveMorphismProperty B S hS)
           (Bicategory.InducedBicategory.mkHom f) hf ∧
@@ -997,7 +999,7 @@ theorem hasRelativeProperty_iff_of_equivalence_source
       HasRelativeProperty.{u, v, w, vP} B S hS P
         (Bicategory.InducedBicategory.mkHom f) hf := by
   have key : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj),
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj),
       y ⋙ 𝒴.val.p = Over.map V.hom →
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒵'.val.p 𝒴.val.p y
@@ -1178,7 +1180,7 @@ on 1-morphisms and 2-morphisms are
 def changeBaseAlgebraicStack (𝒳 : AlgebraicStacks.{u, w} B S hS) :
     AlgebraicStacks.{u, w} B S' hS' :=
   ⟨changeBaseFiberedInGroupoids B S S' hS hS' g 𝒳.val,
-    (isAlgebraicStack_changeBase_iff B S S' hS hS' g 𝒳.val.val).2 𝒳.2⟩
+    (isAlgebraicStack_changeBase_iff B S S' hS hS' g 𝒳.val.val).2 𝒳.property⟩
 
 /-- The category fibred in groupoids underlying Construction A of an algebraic stack is
 Construction A of its underlying category fibred in groupoids. -/

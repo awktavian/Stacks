@@ -34,6 +34,8 @@ the left-hand side to the pullback of `t·s`, the right-hand side to `t·c·s|_U
   equation.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.structureRingSheaf_isMulCommutative
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -59,7 +61,7 @@ def familyBaseFunction (a : P.base) :
 
 /-- The value of the global function of `a` on an étale chart is the pullback of `a` there. -/
 theorem familyBaseFunction_apply (a : P.base) (U : SmallEtale B (Spec (.of Λ)) hΛ P.space) :
-    (familyBaseFunction B hΛ hSpec P a).1 (op U) = familyChartScalar B hΛ hSpec P U a :=
+    (familyBaseFunction B hΛ hSpec P a).val (op U) = familyChartScalar B hΛ hSpec P U a :=
   rfl
 
 variable {σ : P.base ⟶ P.base}
@@ -71,8 +73,8 @@ include hJ in
 /-- **The pullback of an element of the base along a chart diagram over `J` is the pullback of
 its image under `σ`.** -/
 theorem chartDiagramPullback_familyChartScalar
-    (d : ChartDiagram B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P).1
-      (spaceTotalSpace B hΛ hSpec P).1 J.hom) (a : P.base) :
+    (d : ChartDiagram B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P).obj
+      (spaceTotalSpace B hΛ hSpec P).obj J.hom) (a : P.base) :
     chartDiagramPullback B (Spec (.of Λ)) hΛ J d (familyChartScalar B hΛ hSpec P d.V a) =
       familyChartScalar B hΛ hSpec P d.U (σ.hom a) := by
   refine (chartDiagramPullback_pullbackToGlobalFunctions B (Spec (.of Λ)) hΛ J
@@ -84,9 +86,9 @@ theorem chartDiagramPullback_familyChartScalar
   change (Scheme.ΓSpecIso (CommRingCat.of P.base)).inv.hom (σ.hom a) =
     (Spec.map (CommRingCat.ofHom σ.hom.toRingHom)).appTop.hom
       ((Scheme.ΓSpecIso (CommRingCat.of P.base)).inv.hom a) at h
-  show _ = (pullbackToGlobalFunctions B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)
+  change _ = (pullbackToGlobalFunctions B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)
     (spaceBaseOver B hΛ hSpec P.base) (spaceTotalToBase B hΛ hSpec P)
-    ((Scheme.ΓSpecIso (CommRingCat.of P.base)).inv.hom (σ.hom a))).1 (op d.U)
+    ((Scheme.ΓSpecIso (CommRingCat.of P.base)).inv.hom (σ.hom a))).val (op d.U)
   rw [h]
   rfl
 
@@ -95,7 +97,7 @@ of the function along the chart diagram: the chart section of `s = s · 1` is th
 times the chart section of `1`, which the identification carries to `1`. -/
 theorem modulePullbackUnitIso_hom_val_app_modulePullbackChartSection_eq
     {Y Z : AlgebraicSpaces B (Spec (.of Λ)) hΛ} (h : Y ⟶ Z)
-    (d : ChartDiagram B (Spec (.of Λ)) hΛ Y.1 Z.1 h.hom)
+    (d : ChartDiagram B (Spec (.of Λ)) hΛ Y.obj Z.obj h.hom)
     (s : (structureRingSheaf B (Spec (.of Λ)) hΛ Z).obj.obj (op d.V)) :
     (modulePullbackUnitIso B (Spec (.of Λ)) hΛ h).hom.val.app (op d.U)
         (modulePullbackChartSection B (Spec (.of Λ)) hΛ h
@@ -120,21 +122,23 @@ variable (f : P.base ⟶ residueFieldBase Λ k) (εA : P.base)
 
 /-- The sections of the structure sheaf of the total space commute, in the unbundled form
 `Stacks.Cohomology.SiteModules.globalSmul` takes. -/
-instance familyStructureRingSheaf_isMulCommutative
-    (U : (SmallEtale B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P).1)ᵒᵖ) :
+theorem familyStructureRingSheaf_isMulCommutative
+    (U : (SmallEtale B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P).obj)ᵒᵖ) :
     IsMulCommutative
       ((structureRingSheaf B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)).obj.obj U) :=
   structureRingSheaf_isMulCommutative B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P) U
+
+attribute [local instance] Deformation.Examples.familyStructureRingSheaf_isMulCommutative
 
 include hJ in
 /-- **A self-map of the total space over a rescaling `ε ↦ c ε` of the base, on the multiplication
 by `ε`.**  `J^*(ε·) ≫ (J^*𝓘_G ⟶ 𝓘_G) = (J^*𝒪_{X'} ≅ 𝒪_{X'}) ≫ c· ≫ ε·`. -/
 theorem modulePullback_map_specialEpsilonMul_comp_idealSheafMap (c : P.base)
     (hσ : σ.hom εA = c * εA)
-    (f₀ : (⟨(spaceSpecialSubspace B hΛ hSpec P f).1.toFunctor,
-        (spaceSpecialSubspace B hΛ hSpec P f).2.1⟩ : AlgebraicSpaces B (Spec (.of Λ)) hΛ) ⟶
-      ⟨(spaceSpecialSubspace B hΛ hSpec P f).1.toFunctor,
-        (spaceSpecialSubspace B hΛ hSpec P f).2.1⟩)
+    (f₀ : (⟨(spaceSpecialSubspace B hΛ hSpec P f).val.toFunctor,
+        (spaceSpecialSubspace B hΛ hSpec P f).property.1⟩ : AlgebraicSpaces B (Spec (.of Λ)) hΛ) ⟶
+      ⟨(spaceSpecialSubspace B hΛ hSpec P f).val.toFunctor,
+        (spaceSpecialSubspace B hΛ hSpec P f).property.1⟩)
     (hsq : subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)
         (spaceSpecialSubspace B hΛ hSpec P f) ≫ J =
       f₀ ≫ subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)
@@ -148,7 +152,7 @@ theorem modulePullback_map_specialEpsilonMul_comp_idealSheafMap (c : P.base)
   refine ((modulePullbackAdjunction B (Spec (.of Λ)) hΛ J).homEquiv _ _).injective ?_
   refine (modulePushforwardHomEquiv B (Spec (.of Λ)) hΛ J _ _).injective ?_
   refine ModuleFMap.ext B (Spec (.of Λ)) hΛ (funext fun d => funext fun s => ?_)
-  show (modulePullbackHomFMap B (Spec (.of Λ)) hΛ J _ _ _).app d s =
+  change (modulePullbackHomFMap B (Spec (.of Λ)) hΛ J _ _ _).app d s =
     (modulePullbackHomFMap B (Spec (.of Λ)) hΛ J _ _ _).app d s
   refine (modulePullbackHomFMap_app B (Spec (.of Λ)) hΛ J _ _ _ d s).trans
     (Eq.trans ?_ (modulePullbackHomFMap_app B (Spec (.of Λ)) hΛ J _ _ _ d s).symm)
@@ -188,10 +192,10 @@ theorem modulePullback_map_specialEpsilonMul_comp_idealSheafMap (c : P.base)
   let s' : ToType ((structureRingSheaf B (Spec (.of Λ)) hΛ
       (spaceTotalSpace B hΛ hSpec P)).obj.obj (op d.V)) := s
   have key : chartDiagramPullback B (Spec (.of Λ)) hΛ J d
-      ((specialEpsilonMul B hΛ hSpec P f εA hk).val.app (op d.V) s).1 =
+      ((specialEpsilonMul B hΛ hSpec P f εA hk).val.app (op d.V) s).val =
       familyChartScalar B hΛ hSpec P d.U εA *
-        ((familyBaseFunction B hΛ hSpec P c).1 (op d.U) * pbs) := by
-    show chartDiagramPullback B (Spec (.of Λ)) hΛ J d
+        ((familyBaseFunction B hΛ hSpec P c).val (op d.U) * pbs) := by
+    change chartDiagramPullback B (Spec (.of Λ)) hΛ J d
       (familyChartScalar B hΛ hSpec P d.V εA * s') = _
     let tU : ToType ((structureRingSheaf B (Spec (.of Λ)) hΛ
       (spaceTotalSpace B hΛ hSpec P)).obj.obj (op d.U)) := familyChartScalar B hΛ hSpec P d.U εA
@@ -207,9 +211,9 @@ theorem modulePullback_map_specialEpsilonMul_comp_idealSheafMap (c : P.base)
     exact (m1.trans (congrArg (· * pbs) (ht.trans hc : tV' = cU * tU))).trans m3
   exact ((congrArg (fun x => ((idealSheafMap B (Spec (.of Λ)) hΛ
       (spaceSpecialSubspace B hΛ hSpec P f) (spaceSpecialSubspace B hΛ hSpec P f) J f₀
-      hsq).val.app (op d.U) x).1) hA).trans hL).trans
+      hsq).val.app (op d.U) x).val) hA).trans hL).trans
     (key.trans (congrArg (fun y => familyChartScalar B hΛ hSpec P d.U εA *
-      ((familyBaseFunction B hΛ hSpec P c).1 (op d.U) * y)) hu.symm))
+      ((familyBaseFunction B hΛ hSpec P c).val (op d.U) * y)) hu.symm))
 
 end Deformation.Examples
 

@@ -107,7 +107,7 @@ theorem etaleRingedSite_ringSheaf :
 /-- The sections of the internal Hom of two étale sheaves of modules with sections in `u` are
 `u`-small: over `x` they are the morphisms between the restrictions to the slice `𝒳/x`, and that
 slice is essentially `u`-small by Stacks 06W0. -/
-instance small_internalHomSheaf_etaleRingedSite
+theorem small_internalHomSheaf_etaleRingedSite
     (F G : SheafOfModules.{u}
       (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B)))
     (X : 𝒳ᵒᵖ) :
@@ -120,6 +120,8 @@ instance small_internalHomSheaf_etaleRingedSite
         (RingedSite.valOf (etaleRingedSite B S hS p hp) F) ⟶
       (restrFun (etaleRingedSite B S hS p hp).O.obj X.unop).obj
         (RingedSite.valOf (etaleRingedSite B S hS p hp) G)))
+
+attribute [local instance] AlgebraicGeometry.Stack.small_internalHomSheaf_etaleRingedSite
 
 /-- **The internal Hom `𝓗om_{𝒪_𝒳}(F, G)` of Stacks 03EM in `Mod(𝒳_étale, 𝒪_𝒳)`.** Its sections
 over `x` are the morphisms `F|_{𝒳/x} ⟶ G|_{𝒳/x}`; these form a `u`-small set because the slice
@@ -169,10 +171,10 @@ noncomputable def sliceRestrictToSmallEtale (y : 𝒳) :
     PresheafOfModules.{u} ((ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).over y).obj ⥤
       PresheafOfModules.{u}
-        (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y)).obj :=
+        (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y)).obj :=
   letI := isEquivalence_overPost B S hS p hp y
   PresheafOfModules.pushforward₀
-      (smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y) ⋙
+      (smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y) ⋙
         (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).inv)
       ((ringStructureSheafCore B S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B)).over y).obj ⋙
@@ -197,7 +199,7 @@ instance preservesLimitsOfShape_sliceRestrictToSmallEtale (y : 𝒳) (K : Type) 
   refine ⟨fun {D} => ⟨fun {c} hc => ?_⟩⟩
   refine ⟨PresheafOfModules.evaluationJointlyReflectsLimits _ _ fun X => ?_⟩
   have := isEquivalence_overPost B S hS p hp y
-  let q := smallEtaleInclusion B E h (p.obj y).left.1 (contains_base B E h S hS p y) ⋙
+  let q := smallEtaleInclusion B E h (p.obj y).left.obj (contains_base B E h S hS p y) ⋙
     (Over.post (X := y) (p ⋙ Over.forget (B.obj hS))).inv
   have : PreservesLimit (D ⋙ PresheafOfModules.evaluation ((ringStructureSheafCore B S hS p hp
       (etaleTopology B) (etaleTopology_le_topology B)).over y).obj (q.op.obj X))
@@ -252,7 +254,7 @@ theorem isQuasicoherentOnSite_restrictSheafToSmallEtale_etaleInternalHom (y : �
   let T := rs.obj G
   let fg := SheafOfModules.forget (Rs.over y)
   let ft := SheafOfModules.forget
-    (SmallEtale.structureSheaf E (p.obj y).left.1 (contains_base B E h S hS p y))
+    (SmallEtale.structureSheaf E (p.obj y).left.obj (contains_base B E h S hS p y))
   let ε : ∀ m : ℕ, (ft.obj (∏ᶜ fun _ : Fin m => T)) ≅
       r.obj (fg.obj (∏ᶜ fun _ : Fin m => G.over y)) := fun m =>
     PreservesProduct.iso ft (fun _ : Fin m => T) ≪≫

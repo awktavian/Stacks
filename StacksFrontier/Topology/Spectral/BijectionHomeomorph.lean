@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Topology.Spectral.Basic
 public import StacksFrontier.Topology.Spectral.ConstructibleTopology
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -64,7 +65,7 @@ theorem isOpen_constructibleTopology [SpectralSpace X] {S : Set X}
       compl_mem' := fun {a} ha => @IsClopen.compl X (constructibleTopology X) a ha
       bot_mem' := @isClopen_empty X (constructibleTopology X) }
   have hgen : {U : Set X | IsOpen U ∧ IsRetrocompact U} ⊆ ↑L := fun U ⟨hUopen, hUretro⟩ =>
-    hUretro.isCompact.isClopen_constructibleTopology hUopen
+    hUretro.isCompact.isClopen_constructibleTopology_of_isOpen hUopen
   exact (BooleanSubalgebra.closure_le.mpr hgen hS).2
 
 /-- On a spectral space every constructible set is closed for the constructible topology; apply
@@ -86,7 +87,7 @@ a basis, in every open containing `x`; that is exactly `z ⤳ x`. -/
 theorem exists_mem_specializes_of_mem_closure [SpectralSpace X] {E : Set X}
     (hE : IsConstructible E) {x : X} (hx : x ∈ closure E) : ∃ z ∈ E, z ⤳ x := by
   let ι := {V : Set X // IsOpen V ∧ IsCompact V ∧ x ∈ V}
-  let t : ι → Set X := fun V => V.1 ∩ E
+  let t : ι → Set X := fun V => V.val ∩ E
   have hι : Nonempty ι := ⟨⟨Set.univ, isOpen_univ, CompactSpace.isCompact_univ, Set.mem_univ x⟩⟩
   have hne : ∀ i : ι, (t i).Nonempty := fun ⟨_, hVopen, _, hxV⟩ =>
     mem_closure_iff.mp hx _ hVopen hxV
@@ -97,7 +98,7 @@ theorem exists_mem_specializes_of_mem_closure [SpectralSpace X] {E : Set X}
       Set.inter_subset_inter_left E Set.inter_subset_right⟩
   have hclosed : ∀ i : ι, IsClosed[constructibleTopology X] (t i) := fun ⟨V, hVopen, hVcomp, _⟩ =>
     @IsClosed.inter X V E (constructibleTopology X)
-      (hVcomp.isClopen_constructibleTopology hVopen).1 hE.isClosed_constructibleTopology
+      (hVcomp.isClopen_constructibleTopology_of_isOpen hVopen).1 hE.isClosed_constructibleTopology
   obtain ⟨z, hz⟩ : (⋂ i : ι, t i).Nonempty :=
     @IsCompact.nonempty_iInter_of_directed_nonempty_isCompact_isClosed
       X (constructibleTopology X) ι hι t hdir hne

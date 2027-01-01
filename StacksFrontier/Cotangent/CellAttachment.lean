@@ -69,7 +69,7 @@ theorem isIso_skAdj_counit_app (X : SSet.{w}) (n : ℕ)
     apply le_antisymm le_top
     rw [SSet.Subcomplex.le_iff_contains_nonDegenerate]
     intro m x hx
-    exact X.mem_skeleton x.1 (X.dim_lt_of_nonDegenerate x (n + 1))
+    exact X.mem_skeleton x.val (X.dim_lt_of_nonDegenerate x (n + 1))
   rw [← he]
   have hi : IsIso (X.skeleton (n + 1)).ι := by
     rw [hs]
@@ -147,7 +147,7 @@ noncomputable def cellMap (b : CellBoundary P d I)
   MvPolynomial.aevalTower
     ((IsScalarTower.toAlgHom A (P.obj (op Δ))
       (MvPolynomial (CellVariable d I Δ) (P.obj (op Δ)))).comp (P.map f.op).hom)
-    (fun x => cellValue b Δ (f ≫ x.2.1) x.1)
+    (fun x => cellValue b Δ (f ≫ x.2.val) x.1)
 
 /-- The structure map of an attachment acts on constants through the structure map of `P`. -/
 lemma cellMap_C (b : CellBoundary P d I) {Δ Δ' : SimplexCategory}
@@ -159,7 +159,7 @@ lemma cellMap_C (b : CellBoundary P d I) {Δ Δ' : SimplexCategory}
 along `f ≫ x.2.1` indexed by `x.1`. -/
 lemma cellMap_X (b : CellBoundary P d I) {Δ Δ' : SimplexCategory}
     (f : Δ ⟶ Δ') (x : CellVariable d I Δ') :
-    cellMap b f (MvPolynomial.X x) = cellValue b Δ (f ≫ x.2.1) x.1 := by
+    cellMap b f (MvPolynomial.X x) = cellValue b Δ (f ≫ x.2.val) x.1 := by
   simp [cellMap]
 
 /-- The structure map along `f` of an attachment carries the cell value along `α` to the cell value
@@ -182,7 +182,7 @@ lemma cellMap_id (b : CellBoundary P d I) (Δ : SimplexCategory) :
   · intro r
     simp [cellMap_C]
   · intro x
-    simp [cellMap_X, cellValue, x.2.2]
+    simp [cellMap_X, cellValue, x.2.property]
 
 /-- The structure map of an attachment along a composite is the composite of the structure maps. -/
 lemma cellMap_comp (b : CellBoundary P d I) {Δ Δ' Δ'' : SimplexCategory}
@@ -217,7 +217,7 @@ lemma attachCellsι_app (b : CellBoundary P d I) (Δ : SimplexCategoryᵒᵖ)
 lemma isEmpty_cellVariable {I : Type v} {Δ : SimplexCategory} (h : Δ.len < d) :
     IsEmpty (CellVariable d I Δ) := by
   refine ⟨fun x => ?_⟩
-  have hc := Fintype.card_le_of_surjective _ x.2.2
+  have hc := Fintype.card_le_of_surjective _ x.2.property
   simp only [Fintype.card_fin] at hc
   omega
 
@@ -246,7 +246,7 @@ noncomputable def cellDescApp (b : CellBoundary P d I)
     (t : I → Q.obj (op ⦋d⦌)) (Δ : SimplexCategoryᵒᵖ) :
     (attachCells b).obj Δ ⟶ Q.obj Δ :=
   CommAlgCat.ofHom (MvPolynomial.aevalTower (f.app Δ).hom
-    (fun x => (Q.map x.2.1.op).hom (t x.1)))
+    (fun x => (Q.map x.2.val.op).hom (t x.1)))
 
 /-- The map out of an attachment agrees with `f` on the constants. -/
 lemma cellDescApp_C (b : CellBoundary P d I)
@@ -260,7 +260,7 @@ lemma cellDescApp_C (b : CellBoundary P d I)
 lemma cellDescApp_X (b : CellBoundary P d I)
     {Q : SimplicialObject (CommAlgCat.{max u v} A)} (f : P ⟶ Q)
     (t : I → Q.obj (op ⦋d⦌)) (Δ : SimplexCategoryᵒᵖ) (x : CellVariable d I Δ.unop) :
-    cellDescApp b f t Δ (MvPolynomial.X x) = Q.map x.2.1.op (t x.1) :=
+    cellDescApp b f t Δ (MvPolynomial.X x) = Q.map x.2.val.op (t x.1) :=
   MvPolynomial.aevalTower_X _ _ _
 
 /-- When `f` matches the images of the `t i` on the boundary, the map out of an attachment sends

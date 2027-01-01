@@ -57,14 +57,51 @@ theorem baseMap_comp_chartMap (V : X.Opens) :
     baseMap g ≫ chartMap f V = totalChartMap f g V :=
   Scheme.Hom.appLE_comp_appLE f g _ _ _ _ _
 
-/-- The identification of the relative forms over an affine open with Kähler forms, as an
-additive equivalence. -/
-def formsEquiv {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens} (hV : IsAffineOpen V)
-    (a : ℕ) :
-    Γ(Scheme.Hom.relativeDifferentialForms q (a : ℤ), V) ≃+
-      ⋀[Γ(X, V)]^a ↑(CommRingCat.KaehlerDifferential (q.appLE ⊤ V (le_preimage_top q V))) :=
+/-- The map of `formsEquiv`: the isomorphism
+`Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso` from the sections of `Ω^a_{X/T}`
+over the affine open `V` to Kähler forms, applied to a section. -/
+def formsEquivFun {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens}
+    (hV : IsAffineOpen V) (a : ℕ) (l : Γ(Scheme.Hom.relativeDifferentialForms q (a : ℤ), V)) :
+    ⋀[Γ(X, V)]^a ↑(CommRingCat.KaehlerDifferential (q.appLE ⊤ V (le_preimage_top q V))) :=
   (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso q hV (isAffineOpen_top T)
-    (le_preimage_top q V) a).toLinearEquiv.toAddEquiv
+    (le_preimage_top q V) a).hom l
+
+/-- The inverse map of `formsEquiv`: the inverse of the isomorphism
+`Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso`, applied to a Kähler form. -/
+def formsEquivInvFun {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens}
+    (hV : IsAffineOpen V) (a : ℕ)
+    (w : ⋀[Γ(X, V)]^a ↑(CommRingCat.KaehlerDifferential (q.appLE ⊤ V (le_preimage_top q V)))) :
+    Γ(Scheme.Hom.relativeDifferentialForms q (a : ℤ), V) :=
+  (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso q hV (isAffineOpen_top T)
+    (le_preimage_top q V) a).inv w
+
+/-- The identification of the relative forms over an affine open with Kähler forms, as an
+additive equivalence: the isomorphism
+`Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso` (`formsEquiv_apply`).
+
+Its maps are the definitions `formsEquivFun` and `formsEquivInvFun`. To check the forms data on
+the Čech intersections (`formsDataTotal`, `formsDataRel`), the kernel compares the values of
+`formsEquiv` at two spellings of a section: that of `Stacks.KatzOda.Cech.FormsData` and that of
+the lemmas below. Since these values are applications of `formsEquivFun`, it compares the two
+sections, instead of evaluating the comparison isomorphism on both of them. -/
+def formsEquiv {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens}
+    (hV : IsAffineOpen V) (a : ℕ) :
+    Γ(Scheme.Hom.relativeDifferentialForms q (a : ℤ), V) ≃+
+      ⋀[Γ(X, V)]^a ↑(CommRingCat.KaehlerDifferential (q.appLE ⊤ V (le_preimage_top q V))) where
+  toFun := formsEquivFun q hV a
+  invFun := formsEquivInvFun q hV a
+  left_inv l := by simp [formsEquivFun, formsEquivInvFun]
+  right_inv w := by simp [formsEquivFun, formsEquivInvFun]
+  map_add' x y := by simp [formsEquivFun]
+
+/-- `formsEquiv q hV a` is given by the isomorphism
+`Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso` of sections of `Ω^a_{X/T}` over
+the affine open `V` with Kähler forms. -/
+theorem formsEquiv_apply {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens}
+    (hV : IsAffineOpen V) (a : ℕ) (l : Γ(Scheme.Hom.relativeDifferentialForms q (a : ℤ), V)) :
+    formsEquiv q hV a l = (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso q hV
+      (isAffineOpen_top T) (le_preimage_top q V) a).hom l :=
+  rfl
 
 /-- `formsEquiv` is semilinear along the ring map `Γ(T, 𝒪_T) ⟶ Γ(X, V)` induced by `q`. -/
 theorem formsEquiv_smul {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens}
@@ -74,7 +111,7 @@ theorem formsEquiv_smul {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens
     formsEquiv q hV a (r • l) = q.appLE ⊤ V (le_preimage_top q V) r • formsEquiv q hV a l := by
   let := baseModule q (Scheme.Hom.relativeDifferentialForms q (a : ℤ)) V
   have e : r • l = q.appLE ⊤ V (le_preimage_top q V) r • l := rfl
-  rw [e]
+  rw [e, formsEquiv_apply, formsEquiv_apply]
   exact Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_smul q hV
     (isAffineOpen_top T) (le_preimage_top q V) a (q.appLE ⊤ V (le_preimage_top q V) r) l
 
@@ -87,8 +124,9 @@ theorem formsEquiv_restrict {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V V' : 
         ((Scheme.Hom.relativeDifferentialForms q (a : ℤ)).presheaf.map (homOfLE hle).op l) =
       Stacks.AlgebraicGeometry.AffineOpenDeRham.formsMap (q.appLE ⊤ V (le_preimage_top q V))
         (q.appLE ⊤ V' (le_preimage_top q V')) (X.presheaf.map (homOfLE hle).op)
-        (Scheme.Hom.appLE_map _ _ _) a (formsEquiv q hV a l) :=
-  Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_restrict hV hV'
+        (Scheme.Hom.appLE_map _ _ _) a (formsEquiv q hV a l) := by
+  rw [formsEquiv_apply, formsEquiv_apply]
+  exact Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_restrict hV hV'
     (isAffineOpen_top T) (le_preimage_top q V) (le_preimage_top q V') hle a l
 
 /-- `formsEquiv` carries the de Rham differential of `X/T` to the exterior derivative
@@ -96,9 +134,11 @@ theorem formsEquiv_restrict {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V V' : 
 theorem formsEquiv_d {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens}
     (hV : IsAffineOpen V) (a : ℕ) (l : Γ(Scheme.Hom.relativeDifferentialForms q (a : ℤ), V)) :
     formsEquiv q hV (a + 1) ((q.deRhamComplex.d a (a + 1)).val.app (op V) l) =
-      Stacks.KatzOda.dForms (q.appLE ⊤ V (le_preimage_top q V)) a (formsEquiv q hV a l) :=
-  Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_deRhamComplex_d q hV
-    (isAffineOpen_top T) (le_preimage_top q V) a l
+      Stacks.KatzOda.dForms (q.appLE ⊤ V (le_preimage_top q V)) a (formsEquiv q hV a l) := by
+  rw [formsEquiv_apply q hV a l]
+  exact (formsEquiv_apply q hV (a + 1) _).trans
+    (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_deRhamComplex_d q hV
+      (isAffineOpen_top T) (le_preimage_top q V) a l)
 
 /-- The sections of the forms of `X/T` over `V`, a module over `Γ(T, 𝒪_T)` through `q^♯`,
 identified with themselves. -/

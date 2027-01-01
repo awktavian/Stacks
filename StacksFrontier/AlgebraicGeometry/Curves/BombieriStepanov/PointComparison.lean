@@ -37,24 +37,24 @@ theorem finite_fieldValuedPoints {k : Type u} [Field k] [Finite k] {X : Scheme.{
   classical
   have hpos : 0 < Module.finrank k K := Module.finrank_pos
   set S := (closedPointsDegreeLE f (Module.finrank k K)).filter
-    (fun x => residueDegree f x.1 ∣ Module.finrank k K)
+    (fun x => residueDegree f x.val ∣ Module.finrank k K)
   have hmem : ∀ (x : X) (σ : residueEmbeddings f K x),
       ∃ h : IsClosed ({x} : Set X), (⟨x, h⟩ : closedPoints X) ∈ S := by
     intro x σ
     obtain ⟨hc, hd⟩ := isClosed_and_dvd_of_residueEmbeddings f K x σ
     refine ⟨hc, Finset.mem_filter.2 ⟨?_, hd⟩⟩
-    simp only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_setOf_eq]
+    simp only [closedPointsDegreeLE, Set.Finite.mem_toFinset, Set.mem_ofPred_eq]
     exact Nat.le_of_dvd hpos hd
-  let e : (Σ x : X, residueEmbeddings f K x) ≃ Σ y : S, residueEmbeddings f K y.1.1 :=
+  let e : (Σ x : X, residueEmbeddings f K x) ≃ Σ y : S, residueEmbeddings f K y.val.val :=
     { toFun := fun c => ⟨⟨⟨c.1, (hmem c.1 c.2).1⟩, (hmem c.1 c.2).2⟩, c.2⟩
-      invFun := fun c => ⟨c.1.1.1, c.2⟩
+      invFun := fun c => ⟨c.1.val.val, c.2⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
-  have hfin : ∀ y : S, Finite (residueEmbeddings f K y.1.1) := by
+  have hfin : ∀ y : S, Finite (residueEmbeddings f K y.val.val) := by
     intro y
     refine Nat.finite_of_card_ne_zero ?_
-    have hd := (Finset.mem_filter.1 y.2).2
-    rw [natCard_residueEmbeddings, if_pos hd]
+    have hd := (Finset.mem_filter.1 y.property).2
+    rw [natCard_residueEmbeddings, ite_eq_left hd]
     intro h0
     rw [h0, zero_dvd_iff] at hd
     omega
@@ -62,7 +62,7 @@ theorem finite_fieldValuedPoints {k : Type u} [Field k] [Finite k] {X : Scheme.{
 
 section Residue
 
-variable {M : Scheme.{u}} [IsIntegral M] {A : Type u} [CommRing A] [IsDedekindDomain A]
+variable {M : Scheme.{u}} [IsIntegral M] {A : Type u} [CommRing A]
   [Algebra A M.functionField] [IsFractionRing A M.functionField]
 
 /-- A homomorphism with kernel `P` factors through the residue field at the place of `P`. -/
@@ -82,7 +82,7 @@ theorem exists_residueField_ringHom {Ω : Type*} [Field Ω] (φ : A →+* Ω)
   refine ⟨ψ₀.comp (RingHom.quotientKerEquivOfSurjective hθs).symm.toRingHom, fun a => ?_⟩
   have h1 : (RingHom.quotientKerEquivOfSurjective hθs).symm (θ a) = Ideal.Quotient.mk _ a := by
     rw [RingEquiv.symm_apply_eq, RingHom.quotientKerEquivOfSurjective_apply_mk]
-  show ψ₀ ((RingHom.quotientKerEquivOfSurjective hθs).symm (θ a)) = φ a
+  change ψ₀ ((RingHom.quotientKerEquivOfSurjective hθs).symm (θ a)) = φ a
   rw [h1]
   rfl
 
@@ -100,8 +100,8 @@ theorem residueEmbeddings_apply_eq_of_heq {k : Type u} [Field k] {X : Scheme.{u}
     (hA' : ∀ a : A, ∃ s : X.presheaf.stalk x',
       algebraMap (X.presheaf.stalk x') X.functionField s = algebraMap A X.functionField a)
     (a : A) :
-    σ.1.hom (IsLocalRing.residue _ (toStalk x hA a)) =
-      σ'.1.hom (IsLocalRing.residue _ (toStalk x' hA' a)) := by
+    σ.val.hom (IsLocalRing.residue _ (toStalk x hA a)) =
+      σ'.val.hom (IsLocalRing.residue _ (toStalk x' hA' a)) := by
   subst h
   rw [eq_of_heq hσ]
 
@@ -165,18 +165,18 @@ private theorem exists_residueEmbeddings_apply_eq {k : Type u} [Field k] {X : Sc
     (hkA : ∀ c : k, algebraMap A X.functionField (algebraMap k A c) =
       (fieldToStalk p (genericPoint X)).hom c)
     {Ω : Type u} [Field Ω] {ι₀ : k →+* Ω} {Q : ℕ} (K : Subfield Ω) (hι₀K : ∀ c, ι₀ c ∈ K)
-    (hmemK : ∀ z, z ∈ K ↔ z ^ Q = z) (ψ : PointsOver A ι₀) (hψ : ∀ a, ψ.1 a ^ Q = ψ.1 a)
-    [(RingHom.ker ψ.1).IsMaximal] {x : X}
+    (hmemK : ∀ z, z ∈ K ↔ z ^ Q = z) (ψ : PointsOver A ι₀) (hψ : ∀ a, ψ.val a ^ Q = ψ.val a)
+    [(RingHom.ker ψ.val).IsMaximal] {x : X}
     (hx : ∀ f : X.functionField,
       (∃ s : X.presheaf.stalk x, algebraMap _ X.functionField s = f) ↔
-        ∃ a t : A, t ∉ RingHom.ker ψ.1 ∧ f = algebraMap A X.functionField a *
+        ∃ a t : A, t ∉ RingHom.ker ψ.val ∧ f = algebraMap A X.functionField a *
           (algebraMap A _ t)⁻¹) :
     letI : Algebra k K := (ι₀.codRestrict K hι₀K).toAlgebra
     ∃ σ : residueEmbeddings p K x, ∀ a,
-      (σ.1.hom (IsLocalRing.residue _ (toStalk x (forall_exists_algebraMap_eq hx) a)) : Ω) =
-        ψ.1 a := by
+      (σ.val.hom (IsLocalRing.residue _ (toStalk x (forall_exists_algebraMap_eq hx) a)) : Ω) =
+        ψ.val a := by
   let : Algebra k K := (ι₀.codRestrict K hι₀K).toAlgebra
-  obtain ⟨ψb, hψb⟩ := exists_residueField_ringHom ψ.1 hx
+  obtain ⟨ψb, hψb⟩ := exists_residueField_ringHom ψ.val hx
   have hval : ∀ z, ψb z ∈ K := by
     intro z
     obtain ⟨a, rfl⟩ := surjective_residue_comp_toStalk hx z
@@ -184,9 +184,9 @@ private theorem exists_residueEmbeddings_apply_eq {k : Type u} [Field k] {X : Sc
     exact hψ a
   refine ⟨⟨CommRingCat.ofHom (ψb.codRestrict K hval), ?_⟩, hψb⟩
   ext c
-  show ψb (IsLocalRing.residue _ ((fieldToStalk p x).hom c)) = ι₀ c
+  change ψb (IsLocalRing.residue _ ((fieldToStalk p x).hom c)) = ι₀ c
   rw [← toStalk_algebraMap p hkA x (forall_exists_algebraMap_eq hx), hψb]
-  exact congrArg (fun F : k →+* Ω => F c) ψ.2
+  exact congrArg (fun F : k →+* Ω => F c) ψ.property
 
 open Stacks.EtaleCohomology in
 /-- **Frobenius-fixed homomorphisms are points of the curve.** For a proper curve `X` over `k`
@@ -203,42 +203,43 @@ private theorem exists_injective_fieldValuedPoints {k : Type u} [Field k] {X : S
     {Ω : Type u} [Field Ω] (ι₀ : k →+* Ω) {Q : ℕ} (hQ1 : 1 < Q) (K : Subfield Ω)
     (hι₀K : ∀ c, ι₀ c ∈ K) (hmemK : ∀ z, z ∈ K ↔ z ^ Q = z) :
     letI : Algebra k K := (ι₀.codRestrict K hι₀K).toAlgebra
-    ∃ Φ : {ψ : PointsOver A ι₀ | ∀ a, ψ.1 a ^ Q = ψ.1 a} → fieldValuedPoints p K,
+    ∃ Φ : {ψ : PointsOver A ι₀ | ∀ a, ψ.val a ^ Q = ψ.val a} → fieldValuedPoints p K,
       Function.Injective Φ := by
   classical
   let : Algebra k K := (ι₀.codRestrict K hι₀K).toAlgebra
-  set T := {ψ : PointsOver A ι₀ | ∀ a, ψ.1 a ^ Q = ψ.1 a}
+  set T := {ψ : PointsOver A ι₀ | ∀ a, ψ.val a ^ Q = ψ.val a}
   obtain ⟨hRfin, -⟩ := setOf_pow_eq_self_finite_ncard_le (Ω := Ω) hQ1
-  have hmax : ∀ ψ ∈ T, (RingHom.ker ψ.1).IsMaximal := fun ψ hψ =>
-    isMaximal_ker_of_finite_range ψ.1 (hRfin.subset (Set.range_subset_iff.2 hψ))
+  have hmax : ∀ ψ ∈ T, (RingHom.ker ψ.val).IsMaximal := fun ψ hψ =>
+    isMaximal_ker_of_finite_range ψ.val (hRfin.subset (Set.range_subset_iff.2 hψ))
   -- a place of `X`, hence `R(X)` is infinite
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace p
   obtain ⟨x₀, -, hx₀⟩ := (isClosed_univ (X := X)).exists_closed_singleton Set.univ_nonempty
   set P₀ : CurvePlace X := ⟨x₀, coheight_eq_one_of_isCurve k p hx₀⟩
   have hplace : ∀ ψ ∈ T, ∃ x : CurvePlace X, ∀ f : X.functionField,
-      (∃ s : X.presheaf.stalk x.1, algebraMap _ X.functionField s = f) ↔
-        ∃ a t : A, t ∉ RingHom.ker ψ.1 ∧ f = algebraMap A X.functionField a *
+      (∃ s : X.presheaf.stalk x.val, algebraMap _ X.functionField s = f) ↔
+        ∃ a t : A, t ∉ RingHom.ker ψ.val ∧ f = algebraMap A X.functionField a *
           (algebraMap A _ t)⁻¹ := by
     intro ψ hψ
     have := hmax ψ hψ
     exact exists_curvePlace_eq_localization p hdvr (fun c => ⟨_, hkA c⟩) _
-      (ker_ne_bot_of_forall_pow_eq_self hdvr hRfin P₀ ψ.1 hψ)
+      (ker_ne_bot_of_forall_pow_eq_self hdvr hRfin P₀ ψ.val hψ)
   have : Nonempty (CurvePlace X) := ⟨P₀⟩
   choose! Xp hXp using hplace
-  have hAx : ∀ ψ ∈ T, ∀ a : A, ∃ s : X.presheaf.stalk (Xp ψ).1,
-      algebraMap (X.presheaf.stalk (Xp ψ).1) X.functionField s =
+  have hAx : ∀ ψ ∈ T, ∀ a : A, ∃ s : X.presheaf.stalk (Xp ψ).val,
+      algebraMap (X.presheaf.stalk (Xp ψ).val) X.functionField s =
         algebraMap A X.functionField a := by
     intro ψ hψ
     have := hmax ψ hψ
     exact forall_exists_algebraMap_eq (hXp ψ hψ)
   -- the residue embedding of a Frobenius-fixed point
-  have hemb : ∀ ψ : T, ∃ σ : residueEmbeddings p K (Xp ψ.1).1, ∀ a,
-      (σ.1.hom (IsLocalRing.residue _ (toStalk (Xp ψ.1).1 (hAx ψ.1 ψ.2) a)) : Ω) =
-        ψ.1.1 a := fun ψ => by
-    have := hmax ψ.1 ψ.2
-    exact exists_residueEmbeddings_apply_eq p hkA K hι₀K hmemK ψ.1 ψ.2 (hXp ψ.1 ψ.2)
+  have hemb : ∀ ψ : T, ∃ σ : residueEmbeddings p K (Xp ψ.val).val, ∀ a,
+      (σ.val.hom (IsLocalRing.residue _ (toStalk (Xp ψ.val).val (hAx ψ.val ψ.property) a)) : Ω) =
+        ψ.val.val a := fun ψ => by
+    have := hmax ψ.val ψ.property
+    exact exists_residueEmbeddings_apply_eq p hkA K hι₀K hmemK ψ.val ψ.property (hXp ψ.val
+        ψ.property)
   choose σψ hσψ using hemb
-  refine ⟨fun ψ => (fieldValuedPointsEquiv p K).symm ⟨(Xp ψ.1).1, σψ ψ⟩, fun ψ ψ' h => ?_⟩
+  refine ⟨fun ψ => (fieldValuedPointsEquiv p K).symm ⟨(Xp ψ.val).val, σψ ψ⟩, fun ψ ψ' h => ?_⟩
   obtain ⟨hx, hσ⟩ := Sigma.mk.inj_iff.1 ((fieldValuedPointsEquiv p K).symm.injective h)
   refine Subtype.ext (Subtype.ext (RingHom.ext fun a => ?_))
   rw [← hσψ ψ a, ← hσψ ψ' a]
@@ -260,8 +261,8 @@ theorem ncard_frobFixed_le {k : Type u} [Field k] [Fintype k] (pr : ℕ) [Fact p
     {Ω : Type u} [Field Ω] [IsAlgClosed Ω] (ι₀ : k →+* Ω) {m : ℕ} (hm : m ≠ 0) (N : ℕ)
     (hN : ∀ (K : Type u) [Field K] [Algebra k K] [Finite K], Module.finrank k K = m →
       Nat.card (fieldValuedPoints p K) = N) :
-    {ψ : PointsOver A ι₀ | ∀ a, ψ.1 a ^ (Fintype.card k ^ m) = ψ.1 a}.Finite ∧
-      {ψ : PointsOver A ι₀ | ∀ a, ψ.1 a ^ (Fintype.card k ^ m) = ψ.1 a}.ncard ≤ N := by
+    {ψ : PointsOver A ι₀ | ∀ a, ψ.val a ^ (Fintype.card k ^ m) = ψ.val a}.Finite ∧
+      {ψ : PointsOver A ι₀ | ∀ a, ψ.val a ^ (Fintype.card k ^ m) = ψ.val a}.ncard ≤ N := by
   classical
   obtain ⟨n, -, hq⟩ := FiniteField.card k pr
   set Q := Fintype.card k ^ m with hQdef
@@ -286,7 +287,7 @@ theorem ncard_frobFixed_le {k : Type u} [Field k] [Fintype k] (pr : ℕ) [Fact p
   have : Finite K'' := Nat.finite_of_card_ne_zero (by omega)
   have hfr : Module.finrank k K'' = m := finrank_eq_of_natCard_eq hQdef hcardK
   have := finite_fieldValuedPoints p K''
-  set T := {ψ : PointsOver A ι₀ | ∀ a, ψ.1 a ^ Q = ψ.1 a}
+  set T := {ψ : PointsOver A ι₀ | ∀ a, ψ.val a ^ Q = ψ.val a}
   obtain ⟨Φ, hΦ⟩ := exists_injective_fieldValuedPoints p hdvr hkA ι₀ hQ1 K'' hι₀K hmemK
   have : Finite T := Finite.of_injective Φ hΦ
   refine ⟨Set.toFinite T, ?_⟩

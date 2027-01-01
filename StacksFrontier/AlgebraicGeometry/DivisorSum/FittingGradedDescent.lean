@@ -147,7 +147,7 @@ Note the index: the divisor is `D i`, the source's `D_{i+1}`, and not the tail `
 defines the step `Fⁱ`. -/
 theorem annihilatedByKer_submoduleGraded_fittingIncr [F.IsQuasicoherent]
     {D : ℕ → X.IdealSheafData} (hD : IsLocallyFiniteFamily D)
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, N ≤ j → (D j).ideal V = ⊤))
     (i : ℕ) (hle : fittingIncr D F i ≤ fittingIncr D F (i + 1)) :
@@ -157,7 +157,7 @@ theorem annihilatedByKer_submoduleGraded_fittingIncr [F.IsQuasicoherent]
   refine Stacks.ClosedImmersion.annihilatedByKer_of_forall_exists_affineOpen _ _
     fun B x hxB => ?_
   obtain ⟨V, hxV, N, e, hlow, htop⟩ := hchart x
-  obtain ⟨W, hxW, hWle⟩ := exists_affineOpen_mem_le x (B ⊓ V.1) ⟨hxB, hxV⟩
+  obtain ⟨W, hxW, hWle⟩ := exists_affineOpen_mem_le x (B ⊓ V.val) ⟨hxB, hxV⟩
   obtain ⟨e', hlow', htop'⟩ :=
     exists_forall_ideal_eq_span_and_eq_top_of_le hlow htop (hWle.trans inf_le_right)
   refine ⟨W, hWle.trans inf_le_left, hxW, fun a ha m => ?_⟩
@@ -185,7 +185,7 @@ This is `Stacks.ClosedImmersion.pushforward_essImage_iff` applied to
 image along a closed immersion is cut out by exactly that annihilation condition. -/
 theorem essImage_pushforward_submoduleGraded_fittingIncr [F.IsQuasicoherent]
     {D : ℕ → X.IdealSheafData} (hD : IsLocallyFiniteFamily D)
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, N ≤ j → (D j).ideal V = ⊤))
     (i : ℕ) (hle : fittingIncr D F i ≤ fittingIncr D F (i + 1)) :
@@ -210,7 +210,7 @@ being of finite type. -/
 theorem annihilatedByKer_submoduleGraded_fittingDecr [F.IsQuasicoherent]
     {D : ℕ → X.IdealSheafData} (hD : IsLocallyFiniteFamily D)
     (hDcart : ∀ j, IsEffectiveCartierDivisor (D j))
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, N ≤ j → (D j).ideal V = ⊤))
     (i : ℕ) (hle : fittingDecr D F (i + 2) ≤ fittingDecr D F (i + 1)) :
@@ -220,7 +220,7 @@ theorem annihilatedByKer_submoduleGraded_fittingDecr [F.IsQuasicoherent]
   refine Stacks.ClosedImmersion.annihilatedByKer_of_forall_exists_affineOpen _ _
     fun B x hxB => ?_
   obtain ⟨V, hxV, N, e, hlow, htop⟩ := hchart x
-  obtain ⟨W, hxW, hWle⟩ := exists_affineOpen_mem_le x (B ⊓ V.1) ⟨hxB, hxV⟩
+  obtain ⟨W, hxW, hWle⟩ := exists_affineOpen_mem_le x (B ⊓ V.val) ⟨hxB, hxV⟩
   obtain ⟨e', hlow', htop'⟩ :=
     exists_forall_ideal_eq_span_and_eq_top_of_le hlow htop (hWle.trans inf_le_right)
   refine ⟨W, hWle.trans inf_le_left, hxW, fun a ha m => ?_⟩
@@ -249,7 +249,7 @@ This is `Stacks.ClosedImmersion.pushforward_essImage_iff` applied to
 theorem essImage_pushforward_submoduleGraded_fittingDecr [F.IsQuasicoherent]
     {D : ℕ → X.IdealSheafData} (hD : IsLocallyFiniteFamily D)
     (hDcart : ∀ j, IsEffectiveCartierDivisor (D j))
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (N : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, N ≤ j → (D j).ideal V = ⊤))
     (i : ℕ) (hle : fittingDecr D F (i + 2) ≤ fittingDecr D F (i + 1)) :

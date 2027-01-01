@@ -7,6 +7,7 @@ public import Mathlib.Algebra.Homology.ShortComplex.Exact
 public import Mathlib.CategoryTheory.Limits.Types.ColimitTypeFiltered
 public import Mathlib.CategoryTheory.Sites.Abelian
 public import Mathlib.CategoryTheory.Sites.LeftExact
+public import Mathlib.CategoryTheory.Sites.Point.Skyscraper
 public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 public import Mathlib.RingTheory.Algebraic.Cardinality
 public import Mathlib.SetTheory.Cardinal.ENat
@@ -36,8 +37,7 @@ and `pointStalkIso` transports that to the geometric stalk.
 * `AlgebraicGeometry.Space.injective_iff_stalkSetMap_injective`,
 * `AlgebraicGeometry.Space.surjective_iff_stalkSetMap_surjective`,
 * `AlgebraicGeometry.Space.exact_iff_stalk_exact`.
-* `AlgebraicGeometry.Space.isConservativeFamilyOfPoints_etaleSitePoint`,
-  `AlgebraicGeometry.Space.isConservativeFamily_etaleSitePoint` and
+* `AlgebraicGeometry.Space.isConservativeFamilyOfPoints_etaleSitePoint` and
   `AlgebraicGeometry.Space.hasConservativeFamily_smallEtale`: the geometric points are a
   conservative family of points of the small étale site, so that site has enough points.
   This is the form in which Stacks 04KH and 073C cite the theorem; it is not one of the
@@ -147,7 +147,7 @@ theorem exists_geo_lift_at_chart_point (U : SmallEtale B S hS X)
     (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X).obj U)) :
     ∃ (x : GeometricPoint B S hS X), ∃ p : GeometricFiber B S hS X x U,
       ∃ z' : (BigFppfOver.toScheme B S hS).obj x.val.siteObject,
-        ((BigFppfOver.toScheme B S hS).map p.1) z' = z := by
+        ((BigFppfOver.toScheme B S hS).map p.val) z' = z := by
   let T := (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X).obj U)
   let K := T.residueField z
   have hT : T.size < B.cutoff := (SmallEtale.toOver B S hS X).obj U |>.left.property
@@ -190,7 +190,7 @@ theorem exists_geo_lift_at_chart_point (U : SmallEtale B S hS X)
     change Spec (.of L)
     exact default
   refine ⟨x, p, z', ?_⟩
-  have hp : (BigFppfOver.toScheme B S hS).map p.1 = H := by
+  have hp : (BigFppfOver.toScheme B S hS).map p.val = H := by
     dsimp [p, qval, m]
     change B.inclusion.map (B.inclusion.preimage
       (show B.inclusion.obj (B.obj hL) ⟶ B.inclusion.obj Tsite.left from H)) = H
@@ -214,12 +214,12 @@ private noncomputable def neighborhoodSectionsIso {A : Type w} [Category A]
     (P : (SmallEtale B S hS X)ᵒᵖ ⥤ A) (x : GeometricPoint B S hS X) :
     (neighborhoodFiberElementsEquiv B S hS X x).symm.op.functor ⋙
         SmallEtaleNeighborhood.sections (x := x) P ≅
-      (CategoryOfElements.π (geometricFiber B S hS X x)).op ⋙ P :=
+      (Functor.Elements.π (geometricFiber B S hS X x)).op ⋙ P :=
   NatIso.ofComponents (fun j => Iso.refl _) (by
     intro j j' g
     change P.map
       (((neighborhoodFiberElementsEquiv B S hS X x).symm.op.functor.map g).unop.hom).op ≫ 𝟙 _ =
-        𝟙 _ ≫ P.map g.unop.val.op
+        𝟙 _ ≫ P.map g.unop.hom.op
     simp only [Category.comp_id, Category.id_comp]
     congr 1)
 
@@ -244,7 +244,7 @@ private noncomputable def pointStalkIso {A : Type w} [Category A]
   have : HasColimitsOfShape (geometricFiber B S hS X x).Elementsᵒᵖ A :=
     inferInstanceAs (HasColimitsOfShape (etaleSitePoint B S hS X x hX).fiber.Elementsᵒᵖ A)
   let e := (neighborhoodFiberElementsEquiv B S hS X x).symm.op
-  change colimit ((CategoryOfElements.π (geometricFiber B S hS X x)).op ⋙ P) ≅
+  change colimit ((Functor.Elements.π (geometricFiber B S hS X x)).op ⋙ P) ≅
     colimit (SmallEtaleNeighborhood.sections (x := x) P)
   exact HasColimit.isoOfEquivalence e (neighborhoodSectionsIso B S hS X P x)
 
@@ -259,11 +259,11 @@ private theorem pointStalkIso_naturality {A : Type w} [Category A]
   have : HasColimitsOfShape (geometricFiber B S hS X x).Elementsᵒᵖ A :=
     inferInstanceAs (HasColimitsOfShape (etaleSitePoint B S hS X x hX).fiber.Elementsᵒᵖ A)
   let e := (neighborhoodFiberElementsEquiv B S hS X x).symm.op
-  let dP := (CategoryOfElements.π (geometricFiber B S hS X x)).op ⋙ P
-  let dQ := (CategoryOfElements.π (geometricFiber B S hS X x)).op ⋙ Q
+  let dP := (Functor.Elements.π (geometricFiber B S hS X x)).op ⋙ P
+  let dQ := (Functor.Elements.π (geometricFiber B S hS X x)).op ⋙ Q
   let nP := neighborhoodSectionsIso B S hS X P x
   let nQ := neighborhoodSectionsIso B S hS X Q x
-  let π := (CategoryOfElements.π (geometricFiber B S hS X x)).op
+  let π := (Functor.Elements.π (geometricFiber B S hS X x)).op
   let tP : dP ⟶ dQ := Functor.whiskerLeft π f
   let ν : (SmallEtaleNeighborhood x)ᵒᵖ ⥤ (SmallEtale B S hS X)ᵒᵖ := {
     obj := fun U => Opposite.op U.unop.chart
@@ -278,7 +278,7 @@ private theorem pointStalkIso_naturality {A : Type w} [Category A]
       cases k with
       | op p =>
         cases p with
-        | mk U y => rfl
+        | mk y => rfl
     have hobj : Opposite.op (e.functor.obj k).unop.chart = π.obj k :=
       congrArg Opposite.op hchart
     cases hobj
@@ -286,8 +286,8 @@ private theorem pointStalkIso_naturality {A : Type w} [Category A]
     simp
   apply colimit.hom_ext
   rintro ⟨j⟩
-  let j' := Opposite.op j
-  let k := (e.functor ⋙ e.inverse).obj j'
+  let j' : (geometricFiber B S hS X x).Elementsᵒᵖ := Opposite.op j
+  let k : (geometricFiber B S hS X x).Elementsᵒᵖ := j'
   change colimit.ι dP j' ≫ (HasColimit.isoOfEquivalence e nP).hom ≫ colim.map tN =
     colimit.ι dP j' ≫ colim.map tP ≫ (HasColimit.isoOfEquivalence e nQ).hom
   have hsq := congrArg (fun α => α.app k) hsquare
@@ -299,48 +299,32 @@ private theorem pointStalkIso_naturality {A : Type w} [Category A]
         rw [Category.assoc, Iso.hom_inv_id_app]; exact congrArg _ (Category.comp_id _).symm
       _ = nP.inv.app k ≫ (nP.hom.app k ≫ tP.app k) ≫ nQ.inv.app k := by rw [hs]
       _ = _ := by simp [Category.assoc]
-  have ht := tP.naturality (e.unit.app j')
-  have ht' : dP.map (e.unit.app j') ≫ tP.app k =
-      tP.app j' ≫ dQ.map (e.unit.app j') := ht
   have hIsoP : colimit.ι dP j' ≫ (HasColimit.isoOfEquivalence e nP).hom =
-      dP.map (e.unit.app j') ≫ nP.inv.app k ≫
+      nP.inv.app k ≫
         colimit.ι (SmallEtaleNeighborhood.sections (x := x) P) (e.functor.obj k) :=
     HasColimit.ι_isoOfEquivalence_hom e nP j'
   have hMapP := colimit.ι_map tN (e.functor.obj k)
   have hIsoQ : colimit.ι dQ j' ≫ (HasColimit.isoOfEquivalence e nQ).hom =
-      dQ.map (e.unit.app j') ≫ nQ.inv.app k ≫
+      nQ.inv.app k ≫
         colimit.ι (SmallEtaleNeighborhood.sections (x := x) Q) (e.functor.obj k) :=
     HasColimit.ι_isoOfEquivalence_hom e nQ j'
   have hMapQ := colimit.ι_map tP j'
   calc
-    _ = dP.map (e.unit.app j') ≫ nP.inv.app k ≫ tN.app (e.functor.obj k) ≫
+    _ = (colimit.ι dP j' ≫ (HasColimit.isoOfEquivalence e nP).hom) ≫ colim.map tN := by
+      simp only [Category.assoc]
+    _ = nP.inv.app k ≫
+        colimit.ι (SmallEtaleNeighborhood.sections (x := x) P) (e.functor.obj k) ≫
+          colim.map tN := by rw [hIsoP, Category.assoc]
+    _ = (nP.inv.app k ≫ tN.app (e.functor.obj k)) ≫
         colimit.ι (SmallEtaleNeighborhood.sections (x := x) Q) (e.functor.obj k) := by
-      calc
-        _ = (colimit.ι dP j' ≫ (HasColimit.isoOfEquivalence e nP).hom) ≫ colim.map tN := by
-          simp only [Category.assoc]
-        _ = (dP.map (e.unit.app j') ≫ nP.inv.app k ≫
-            colimit.ι (SmallEtaleNeighborhood.sections (x := x) P) (e.functor.obj k)) ≫
-            colim.map tN := by rw [hIsoP]
-        _ = _ := by
-          simpa only [Category.assoc] using
-            congrArg (fun g => dP.map (e.unit.app j') ≫ nP.inv.app k ≫ g) hMapP
-    _ = dP.map (e.unit.app j') ≫ (nP.inv.app k ≫ tN.app (e.functor.obj k)) ≫
+      rw [hMapP, Category.assoc]
+    _ = tP.app k ≫ nQ.inv.app k ≫
         colimit.ι (SmallEtaleNeighborhood.sections (x := x) Q) (e.functor.obj k) := by
-      simp [Category.assoc]
-    _ = dP.map (e.unit.app j') ≫ (tP.app k ≫ nQ.inv.app k) ≫
-        colimit.ι (SmallEtaleNeighborhood.sections (x := x) Q) (e.functor.obj k) := by
-      rw [hsq']
-    _ = (dP.map (e.unit.app j') ≫ tP.app k) ≫ nQ.inv.app k ≫
-        colimit.ι (SmallEtaleNeighborhood.sections (x := x) Q) (e.functor.obj k) := by
-      simp [Category.assoc]
-    _ = (tP.app j' ≫ dQ.map (e.unit.app j')) ≫ nQ.inv.app k ≫
-        colimit.ι (SmallEtaleNeighborhood.sections (x := x) Q) (e.functor.obj k) := by
-      rw [ht']
+      rw [hsq', Category.assoc]
     _ = tP.app j' ≫ colimit.ι dQ j' ≫ (HasColimit.isoOfEquivalence e nQ).hom := by
-      simpa only [Category.assoc] using (congrArg (fun g => tP.app j' ≫ g) hIsoQ).symm
+      rw [hIsoQ]
     _ = _ := by
-      simpa only [Category.assoc] using
-        (congrArg (fun g => g ≫ (HasColimit.isoOfEquivalence e nQ).hom) hMapQ).symm
+      rw [← Category.assoc, ← hMapQ, Category.assoc]
 
 /-- A map of presheaves of sets which is injective on sections over every étale chart is
 injective on every geometric stalk: the stalk is a filtered colimit, so two germs agree only
@@ -398,7 +382,7 @@ theorem smallEtale_sieve_of_pointwise_covering (U : SmallEtale B S hS X)
   let E : PreZeroHypercover.{u + 1} ((SmallEtale.toOver B S hS X).obj U).left := {
     I₀ := I
     X i := ((SmallEtale.toOver B S hS X).obj i.down.1).left
-    f i := ((SmallEtale.toOver B S hS X).map i.down.2.1).left }
+    f i := ((SmallEtale.toOver B S hS X).map i.down.2.val).left }
   let Ecov : Covering B.Schemes := ⟨((SmallEtale.toOver B S hS X).obj U).left, E⟩
   have hEt : _root_.AlgebraicGeometry.IsEtaleCovering Ecov := by
     change (Ecov.2.map B.inclusion).presieve₀ ∈
@@ -416,7 +400,7 @@ theorem smallEtale_sieve_of_pointwise_covering (U : SmallEtale B S hS X)
       change ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X).map g)) z' = z
       simpa [E, Ecov] using hz'
     · intro i
-      let g := i.down.2.1
+      let g := i.down.2.val
       let cg := (SmallEtale.inclusion B S hS X).map g
       have hχ : yoneda.map cg.left ≫ U.obj.hom =
           ((SmallEtale.inclusion B S hS X).obj i.down.1).hom := cg.w
@@ -435,7 +419,7 @@ theorem smallEtale_sieve_of_pointwise_covering (U : SmallEtale B S hS X)
   let Esite : PreZeroHypercover U := {
     I₀ := E'family.I₀
     X i := (β i).down.1
-    f i := (β i).down.2.1 }
+    f i := (β i).down.2.val }
   have hpre : Esite.presieve₀ ∈ SmallEtale.precoverage B S hS X U := by
     rw [SmallEtale.mem_precoverage_iff]
     refine ⟨Esite, rfl, ?_⟩
@@ -489,7 +473,7 @@ theorem smallEtale_sieve_of_pointwise_covering (U : SmallEtale B S hS X)
   apply (SmallEtale.topology B S hS X).superset_covering ?_ hgen
   rw [Sieve.generate_le_iff]
   rintro V g ⟨i⟩
-  exact (β i).down.2.2
+  exact (β i).down.2.property
 
 /-- A sieve over an étale chart is covering as soon as, for every geometric point and every lift
 of it to the chart, some lift of the point to a member of the sieve factors through that lift. -/
@@ -503,8 +487,8 @@ private theorem smallEtale_sieve_of_geometric_lifts (U : SmallEtale B S hS X) (R
   intro z
   obtain ⟨x, p, z', hz⟩ := exists_geo_lift_at_chart_point B S hS X U z
   obtain ⟨V, g, hg, q, hq⟩ := h x p
-  refine ⟨V, g, hg, (BigFppfOver.toScheme B S hS).map q.1 z', ?_⟩
-  have hm : q.1 ≫ (SmallEtale.toOver B S hS X).map g = p.1 := congrArg Subtype.val hq
+  refine ⟨V, g, hg, (BigFppfOver.toScheme B S hS).map q.val z', ?_⟩
+  have hm : q.val ≫ (SmallEtale.toOver B S hS X).map g = p.val := congrArg Subtype.val hq
   rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, hm]
   exact hz
 
@@ -526,7 +510,7 @@ theorem injective_iff_stalkSetMap_injective
     have hcover : R ∈ SmallEtale.topology B S hS X U := by
       apply smallEtale_sieve_of_geometric_lifts B S hS X hX
       intro x p
-      let N : SmallEtaleNeighborhood x := ⟨U, p.1, p.2⟩
+      let N : SmallEtaleNeighborhood x := ⟨U, p.val, p.property⟩
       let j : (SmallEtaleNeighborhood x)ᵒᵖ := Opposite.op N
       let d := SmallEtaleNeighborhood.sections (x := x) F.obj
       have hstalk : stalkSetMap x a.hom (d.ιColimitType j s) =
@@ -543,7 +527,7 @@ theorem injective_iff_stalkSetMap_injective
         Subtype.ext ?_⟩
       · change (F.obj.map g.op) s = (F.obj.map g.op) t
         simpa [g, d, SmallEtaleNeighborhood.sections] using hEq
-      · change k.unop.point ≫ (SmallEtale.toOver B S hS X).map g = p.1
+      · change k.unop.point ≫ (SmallEtale.toOver B S hS X).map g = p.val
         simpa [N, g] using f.unop.point_comp
     apply (((isSheaf_iff_isSheaf_of_type
       (SmallEtale.topology B S hS X) F.obj).1 F.property).isSeparated R hcover).ext
@@ -568,7 +552,7 @@ theorem surjective_iff_stalkSetMap_surjective
     have hR := Presheaf.imageSieve_mem (SmallEtale.topology B S hS X) a.hom b
     let hp : Φ.fiber.obj N.unop.chart := ⟨N.unop.point, N.unop.point_comp⟩
     obtain ⟨V, g, hg, p', hp'⟩ := Φ.jointly_surjective _ hR hp
-    let N' : SmallEtaleNeighborhood x := ⟨V, p'.1, p'.2⟩
+    let N' : SmallEtaleNeighborhood x := ⟨V, p'.val, p'.property⟩
     let s := Presheaf.localPreimage a.hom b g hg
     have hs : a.hom.app (Opposite.op V) s = G.obj.map g.op b :=
       Presheaf.app_localPreimage a.hom b g hg
@@ -584,7 +568,7 @@ theorem surjective_iff_stalkSetMap_surjective
     let R := Presheaf.imageSieve a.hom b
     apply smallEtale_sieve_of_geometric_lifts B S hS X hX
     intro x p
-    let N : SmallEtaleNeighborhood x := ⟨U, p.1, p.2⟩
+    let N : SmallEtaleNeighborhood x := ⟨U, p.val, p.property⟩
     let e := SmallEtaleNeighborhood.sections (x := x) G.obj
     let d := SmallEtaleNeighborhood.sections (x := x) F.obj
     obtain ⟨sClass, hs⟩ := h x (e.ιColimitType (Opposite.op N) b)
@@ -605,7 +589,7 @@ theorem surjective_iff_stalkSetMap_surjective
         a.hom.app (Opposite.op k.unop.chart) ((F.obj.map f.unop.hom.op) s) =
             G.obj.map f.unop.hom.op (a.hom.app (Opposite.op j.unop.chart) s) := hnat
         _ = G.obj.map m.op b := heq
-    · change k.unop.point ≫ (SmallEtale.toOver B S hS X).map m = p.1
+    · change k.unop.point ≫ (SmallEtale.toOver B S hS X).map m = p.val
       simpa [N, m] using g.unop.point_comp
 
 /-! ### Exactness of sequences of sheaves of abelian groups -/
@@ -766,20 +750,11 @@ theorem isConservativeFamilyOfPoints_etaleSitePoint :
   obtain ⟨V, g, hg, q, hq⟩ := hR ⟨etaleSitePoint B S hS X x hX, hmem⟩ p
   exact ⟨V, g, hg, q, hq⟩
 
-/-- The geometric points of an algebraic space are a conservative family of points of its
-small étale site, in the indexed shape of Stacks 00YK (1). -/
-theorem isConservativeFamily_etaleSitePoint :
-    (SmallEtale.topology B S hS X).IsConservativeFamily
-      (fun x : GeometricPoint B S hS X => etaleSitePoint B S hS X x hX) :=
-  (GrothendieckTopology.isConservativeFamily_iff_ofObj _).2
-    (isConservativeFamilyOfPoints_etaleSitePoint B S hS X hX)
-
 /-- The small étale site of an algebraic space has enough points, in the sense of
 Stacks 00YK (2): the geometric points are a conservative family. -/
 theorem hasConservativeFamily_smallEtale :
     (SmallEtale.topology B S hS X).HasConservativeFamily.{u} :=
-  GrothendieckTopology.IsConservativeFamily.hasConservativeFamily
-    (isConservativeFamily_etaleSitePoint B S hS X hX)
+  (isConservativeFamilyOfPoints_etaleSitePoint B S hS X hX).hasConservativeFamily
 
 /-! ### Exactness of the geometric stalk functors -/
 
@@ -892,7 +867,7 @@ private theorem pointFiber_preservesFiniteLimits {C : Type (u + 1)} [Category.{u
     {J : GrothendieckTopology C} (p : J.Point.{u}) :
     PreservesFiniteLimits (p.presheafFiber (A := Type (max (u + 1) w))) := by
   change PreservesFiniteLimits
-    ((Functor.whiskeringLeft _ _ _).obj (CategoryOfElements.π p.fiber).op ⋙
+    ((Functor.whiskeringLeft _ _ _).obj (Functor.Elements.π p.fiber).op ⋙
       colim (J := p.fiber.Elementsᵒᵖ) (C := Type (max (u + 1) w)))
   exact comp_preservesFiniteLimits _ _
 
@@ -902,7 +877,7 @@ private theorem pointFiber_preservesColimits {C : Type (u + 1)} [Category.{u} C]
     {J : GrothendieckTopology C} (p : J.Point.{u}) :
     PreservesColimits (p.presheafFiber (A := Type (max (u + 1) w))) := by
   change PreservesColimits
-    ((Functor.whiskeringLeft _ _ _).obj (CategoryOfElements.π p.fiber).op ⋙
+    ((Functor.whiskeringLeft _ _ _).obj (Functor.Elements.π p.fiber).op ⋙
       colim (J := p.fiber.Elementsᵒᵖ) (C := Type (max (u + 1) w)))
   exact comp_preservesColimits _ _
 
@@ -1045,7 +1020,7 @@ theorem presheafSetStalk_preservesColimits (x : GeometricPoint B S hS X) :
       (A := Type (max (u + 1) w))) := by
     change PreservesColimitsOfSize.{w, w}
       ((Functor.whiskeringLeft _ _ _).obj
-        (CategoryOfElements.π (etaleSitePoint B S hS X x hX).fiber).op ⋙
+        (Functor.Elements.π (etaleSitePoint B S hS X x hX).fiber).op ⋙
         colim (J := (etaleSitePoint B S hS X x hX).fiber.Elementsᵒᵖ)
           (C := Type (max (u + 1) w)))
     exact comp_preservesColimits _ _

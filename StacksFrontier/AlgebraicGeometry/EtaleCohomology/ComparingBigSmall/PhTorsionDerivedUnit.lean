@@ -67,7 +67,7 @@ public theorem isIso_phEtaleTorsionDerivedSmallEtaleUnit (X : (phAssociatedBigEt
       ((DerivedCategory.Plus.homologyFunctor _ i).obj K)) :
     IsIso (derivedSmallEtaleFineUnit (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph B X.1 X.2 F).1)
+      (fun X F => (smallEtaleInverseImage_isSheaf_ph B X.obj X.property F).1)
       (properDirectImageComparison _) (BigPHSite.exists_properRefinement B) X K) :=
   isIso_derivedSmallEtaleFineUnit _ _ _ _ _ _ X K hK
 

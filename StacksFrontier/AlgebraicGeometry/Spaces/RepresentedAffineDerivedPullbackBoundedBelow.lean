@@ -27,9 +27,20 @@ of the cohomology sheaves of objects of `D_QCoh(𝒪_{U'})` (`Rg_*Φ_{R'}M ≅ �
   for every bounded below `K ∈ D_QCoh(𝒪_U)` when `R'` has finite Tor dimension over `R`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 attribute [-instance] SheafOfModules.hasBinBiprod
+
+attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_smallEtaleModel
 
 @[expose] public noncomputable section
 
@@ -38,14 +49,9 @@ open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -125,13 +131,16 @@ theorem isBoundedBelow_smallEtaleDerivedModulePullback_representedSpaceMap
     (hKb : DerivedCategoryB.IsBoundedBelow K) :
     DerivedCategoryB.IsBoundedBelow
       ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS g)).obj K) := by
+  -- The total tensor complexes on the model of the represented space, named: instance search does
+  -- not see `yoneda.obj U` as the `.obj` of an algebraic space.
+  have := hasMapBifunctor_sheafTensor_smallEtaleModel B S hS
+    ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
   have hg := isAffineHom_representedSpaceMap B S hS g
   have hfin := hasFiniteTorDimension_derivedPushforward_structureDerived_representedSpaceMap
     B S hS g hR
   have hfinM := hasFiniteTorDimension_smallEtaleModelDerivedEquivalence_functor_obj B S hS
     ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ _
-    (Stacks.SheafOfModules.canonicalDerivedTensorProduct
-      (smallEtaleModelRingedSite B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))) _ hfin
+    (Stacks.SheafOfModules.canonicalDerivedTensorProduct _) _ hfin
   have hbM :=
     Stacks.SheafOfModules.DerivedTensorProduct.isBoundedBelow_tensor_of_hasFiniteTorDimension
       _ _ _ hfinM (isBoundedBelow_smallEtaleModelDerivedEquivalence_functor_obj B S hS _ K hKb)

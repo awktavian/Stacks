@@ -56,6 +56,10 @@ quantify over it; `ULift (ZMod ℓ)` is one such group.
 * [Stacks Project, Tag 03SG](https://stacks.math.columbia.edu/tag/03SG)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry

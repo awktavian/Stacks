@@ -53,7 +53,7 @@ theorem exists_nhd_eq_sum_elemSec (hc : IsColimit c) {V : Opens T} (s : c.pt.val
     (y : T) (hy : y ∈ V) :
     ∃ (Z : Opens T) (hZ : Z ≤ V), y ∈ Z ∧ ∃ (S : Finset I) (hS : ∀ α ∈ S, Z ≤ imTop (U α))
       (coef : I → O.obj.obj (op Z)),
-        resS c.pt hZ s = ∑ α ∈ S.attach, coef α • elemSec O U c α (hS α.1 α.2) := by
+        resS c.pt hZ s = ∑ α ∈ S.attach, coef α • elemSec O U c α (hS α.val α.property) := by
   classical
   obtain ⟨Sv, hSv, hsum⟩ :=
     Stacks.SheafOfModules.CoproductSheafificationLarge.exists_sieve_sum_inj_of_isColimit O
@@ -96,7 +96,7 @@ theorem exists_nhd_eq_sum_elemSec (hc : IsColimit c) {V : Opens T} (s : c.pt.val
     rw [resS_app, ← resS_resS _ (hZα α hα₀) (hZα₁ α), hout α hαU, resS_zero, map_zero]
   rw [h0, add_zero, ← Finset.sum_attach]
   refine Finset.sum_congr rfl fun α _ => ?_
-  rw [resS_app, hcoef α.1 α.2, map_smul]
+  rw [resS_app, hcoef α.val α.property, map_smul]
 
 open Classical in
 /-- The generator of the summand `α` over `Z`, and zero when `Z` is not inside `U_α`. -/
@@ -142,7 +142,7 @@ theorem exists_nhd_inSpan (hc : IsColimit c) {V : Opens T} (s : c.pt.val.obj (op
   obtain ⟨Z, hZ, hyZ, S, hS, coef, h⟩ := exists_nhd_eq_sum_elemSec O U c hc s y hy
   refine ⟨Z, hZ, hyZ, S, hS, coef, h.trans ?_⟩
   rw [← Finset.sum_attach S (fun α => coef α • elemSecD O U c α Z)]
-  exact Finset.sum_congr rfl fun α _ => by rw [elemSecD_of_le O U c α (hS α.1 α.2)]
+  exact Finset.sum_congr rfl fun α _ => by rw [elemSecD_of_le O U c α (hS α.val α.property)]
 
 /-- **Finitely many sections of a sum of extensions by zero lie, near each point, in the span of
 finitely many generators.** -/

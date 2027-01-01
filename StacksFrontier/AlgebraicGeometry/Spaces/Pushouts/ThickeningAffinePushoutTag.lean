@@ -61,13 +61,13 @@ theorem exists_hasPushout_isThickeningHom_inr_isPullback_appTop
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom) :
     ∃ _ : HasPushout i f,
       IsThickeningHom B S hS (pushout.inr i f) ∧
-      ∀ {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ (pushout i f).1)
+      ∀ {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ (pushout i f).obj)
         (_hwE : IsEtale B S hS w)
-        {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.1}
+        {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.obj}
         (_h₁ : IsPullback (yoneda.map u₁) p₁ w (pushout.inl i f).hom)
-        {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.1}
+        {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.obj}
         (_h₂ : IsPullback (yoneda.map u₂) p₂ w (pushout.inr i f).hom)
-        {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.1}
+        {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.obj}
         (_h₀₁ : IsPullback (yoneda.map iW) p₀ p₁ i.hom)
         (_h₀₂ : IsPullback (yoneda.map fW) p₀ p₂ f.hom)
         (hw₀ : iW ≫ u₁ = fW ≫ u₂),

@@ -160,7 +160,7 @@ public theorem exists_stratification_isStratifiedSheaf_forall (X : B.Scheme)
           (SmallEtale.topology B T'.obj T'.property)).obj G))
     {n : ℕ} {F : Fin n → Sheaf (SmallEtale.topology B X.obj X.property) D}
     (hF : ∀ j, IsStratifiedSheaf B X P (F j)) (V : X.obj.affineOpens) :
-    ∃ r : ConstructibleStratification B X V.1, ∀ (k) (j),
+    ∃ r : ConstructibleStratification B X V.val, ∀ (k) (j),
       P (r.piece k) (((smallEtaleBaseChange B (r.inclusion k)).sheafPullback D
         (SmallEtale.topology B X.obj X.property)
         (SmallEtale.topology B (r.piece k).obj (r.piece k).property)).obj (F j)) := by
@@ -194,7 +194,7 @@ public theorem exists_stratification_isFiniteLocallyConstant_forall (X : B.Schem
     (hF : ∀ j, IsStratifiedSheaf B X
       (isFiniteLocallyConstantSmallEtale B (FA := FA) (CA := CA)) (F j))
     (V : X.obj.affineOpens) :
-    ∃ r : ConstructibleStratification B X V.1, ∀ (k) (j),
+    ∃ r : ConstructibleStratification B X V.val, ∀ (k) (j),
       isFiniteLocallyConstantSmallEtale B (FA := FA) (CA := CA) (r.piece k)
         (((smallEtaleBaseChange B (r.inclusion k)).sheafPullback A
           (SmallEtale.topology B X.obj X.property)

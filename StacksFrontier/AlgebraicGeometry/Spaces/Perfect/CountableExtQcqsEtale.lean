@@ -50,6 +50,13 @@ The induction of Stacks 08GP is run directly on the groups `Ext^n(E|_Y, K|_Y)`:
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -67,9 +74,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Clauses
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
@@ -112,7 +116,7 @@ omit [HasDerivedCategory.{w} AddCommGrpCat.{u}] in
 along `j` is restricting along `j ≫ g`. -/
 def etaleRestrictDerivedCompIso {Z Y X : AlgebraicSpaces B S hS} (j : Z ⟶ Y) (g : Y ⟶ X)
     (hj : IsEtale B S hS j.hom) (hg : IsEtale B S hS g.hom) (hjg : IsEtale B S hS (j ≫ g).hom)
-    (A : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (A : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory.obj
         ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj A) ≅
       (etaleModulePullback.{u, u} B S hS (j ≫ g) hjg).mapDerivedCategory.obj A :=
@@ -159,9 +163,9 @@ countable. -/
 theorem countable_hom_shift_etaleRestrict_yoneda (X Y : AlgebraicSpaces B S hS)
     (T : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     (hY : Y = schemeSpace T) (g : Y ⟶ X)
-    (hg : IsEtale B S hS g.hom) (E K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) (hKq : QcohDerived B S hS X K)
-    (hK : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V → ∀ j : ℤ,
+    (hg : IsEtale B S hS g.hom) (E K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E) (hKq : QcohDerived B S hS X K)
+    (hK : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V → ∀ j : ℤ,
       Countable (((DerivedCategory.homologyFunctor _ j).obj K).val.obj (op V))) (n : ℤ) :
     Countable ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E ⟶
       ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj K)⟦n⟧) := by
@@ -201,9 +205,6 @@ end Clauses
 
 section Unconditional
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
@@ -217,10 +218,10 @@ omit [HasDerivedCategory.{w} AddCommGrpCat.{u}] in
 `E` perfect and `K ∈ D_QCoh(𝒪_X)` with countable sections of its cohomology sheaves over the
 affine étale charts of `X`, the groups `Ext^n(E|_Y, K|_Y)` are countable. -/
 theorem countable_hom_shift_etaleRestrict_of_isAffineSpace (X Y : AlgebraicSpaces B S hS)
-    (hYa : IsAffineSpace B S hS Y.1) (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (E K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E) (hKq : QcohDerived B S hS X K)
-    (hK : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V → ∀ j : ℤ,
+    (hYa : IsAffineSpace B S hS Y.obj) (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
+    (E K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E) (hKq : QcohDerived B S hS X K)
+    (hK : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V → ∀ j : ℤ,
       Countable (((DerivedCategory.homologyFunctor _ j).obj K).val.obj (op V))) (n : ℤ) :
     Countable ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj E ⟶
       ((etaleModulePullback.{u, u} B S hS g hg).mapDerivedCategory.obj K)⟦n⟧) := by
@@ -232,7 +233,7 @@ theorem countable_hom_shift_etaleRestrict_of_isAffineSpace (X Y : AlgebraicSpace
   have he₁ : IsEtale B S hS e.hom.hom := isEtale_of_isIso B S hS i.hom
   have he₂ : IsEtale B S hS e.inv.hom := isEtale_of_isIso B S hS i.inv
   have hg' : IsEtale B S hS (e.inv ≫ g).hom := isEtale_comp B S hS he₂ hg
-  have hid : IsEtale B S hS (𝟙 Y : Y ⟶ Y).hom := isEtale_of_isIso B S hS (𝟙 Y.1)
+  have hid : IsEtale B S hS (𝟙 Y : Y ⟶ Y).hom := isEtale_of_isIso B S hS (𝟙 Y.obj)
   have he : IsEtale B S hS (e.hom ≫ e.inv).hom := isEtale_comp B S hS he₁ he₂
   let G := (etaleModulePullback.{u, u} B S hS e.inv he₂).mapDerivedCategory
   let F := (etaleModulePullback.{u, u} B S hS e.hom he₁).mapDerivedCategory
@@ -242,7 +243,7 @@ theorem countable_hom_shift_etaleRestrict_of_isAffineSpace (X Y : AlgebraicSpace
         (etaleModulePullbackCompIso B S hS e.hom e.inv he₁ he₂ he ≪≫
           etaleModulePullbackCongr B S hS he hid e.hom_inv_id ≪≫
           etaleModulePullbackIdIso B S hS hid) ≪≫
-      Functor.mapDerivedCategoryIdIso
+      Functor.mapDerivedCategoryIdIso _
   have : G.Faithful := Functor.Faithful.of_comp_iso hGF
   have hc := countable_hom_shift_etaleRestrict_yoneda X Y' T hY' (e.inv ≫ g) hg' E K hE hKq hK n
   have hc' := countable_hom_shift_of_iso
@@ -260,9 +261,9 @@ omit [HasDerivedCategory.{w} AddCommGrpCat.{u}] in
 `Y = U`, `V` and `P`, then `Ext^n(E, F)` is countable for every `n`: this is the exactness of the
 Mayer–Vietoris sequence of Stacks 08H9 at its first term. -/
 theorem countable_hom_shift_of_eds {W : AlgebraicSpaces B S hS}
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.1} {f : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U f)
-    (E F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.obj} {f : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property U f)
+    (E F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hU : ∀ n : ℤ, Countable ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E ⟶
       ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -298,8 +299,6 @@ affine `U`, where `Ext^i(E|_U, K|_U) = Hom_{D(R)}(RΓ(U, E), RΓ(U, K)[i])` with
 perfect complex of `R`-modules and `H^j(RΓ(U, K)) = Γ(U, H^j(K))` countable, and the
 Mayer–Vietoris step, which is the long exact sequence of Stacks 08H9. -/
 theorem countable_ext_of_qcqs_etale_of_countable_sections (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.obj)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
     (hK : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V → ∀ i : ℤ,
       Countable (((DerivedCategory.homologyFunctor _ i).obj K.obj).val.obj (op V)))
@@ -328,13 +327,13 @@ theorem countable_ext_of_qcqs_etale_of_countable_sections (X : AlgebraicSpaces B
       Pred Y g → Pred Y g' := by
     rintro _ _ _ rfl h
     exact h
-  refine qcqs_induction_on B S hS B.contains_terminal X hXqc hXqs Pred
+  refine qcqs_induction_on B S hS B.contains_terminal X Pred
     (fun V hV hY hg n => countable_hom_shift_etaleRestrict_of_isAffineSpace X ⟨_, hY⟩ hV _ hg
       E K.obj hE K.property hK n) ?_ U hUqc hUqs U.obj.left.property U.property i
   intro W V Uo f hcomm hsq _ _ _ _ hU hV hP hY hg n
   let W' : AlgebraicSpaces B S hS := ⟨W.obj.left.obj, hY⟩
   let gW : W' ⟶ X := ObjectProperty.homMk W.obj.hom.hom
-  have hsq' : IsElementaryDistinguishedSquare B S hS W'.2 Uo f := hsq
+  have hsq' : IsElementaryDistinguishedSquare B S hS W'.property Uo f := hsq
   have hUW : IsEtale B S hS (edsOpenHom B S hS hsq' ≫ gW).hom :=
     isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq') hg
   have hVW : IsEtale B S hS (edsEtaleHom B S hS hsq' ≫ gW).hom :=
@@ -345,15 +344,15 @@ theorem countable_ext_of_qcqs_etale_of_countable_sections (X : AlgebraicSpaces B
   · exact countable_hom_shift_of_iso
       (etaleRestrictDerivedCompIso (edsOpenHom B S hS hsq') gW _ hg hUW E).symm
       (etaleRestrictDerivedCompIso (edsOpenHom B S hS hsq') gW _ hg hUW K.obj).symm m
-      (hU (edsOpen B S hS hsq').2 hUW m)
+      (hU (edsOpen B S hS hsq').property hUW m)
   · exact countable_hom_shift_of_iso
       (etaleRestrictDerivedCompIso (edsEtaleHom B S hS hsq') gW _ hg hVW E).symm
       (etaleRestrictDerivedCompIso (edsEtaleHom B S hS hsq') gW _ hg hVW K.obj).symm m
-      (tr hcomm.symm hV (edsEtale B S hS hsq').2 hVW m)
+      (tr hcomm.symm hV (edsEtale B S hS hsq').property hVW m)
   · exact countable_hom_shift_of_iso
       (etaleRestrictDerivedCompIso (edsInterHom B S hS hsq') gW _ hg hPW E).symm
       (etaleRestrictDerivedCompIso (edsInterHom B S hS hsq') gW _ hg hPW K.obj).symm m
-      (tr (Category.assoc _ _ _).symm hP (edsInter B S hS hsq').2 hPW m)
+      (tr (Category.assoc _ _ _).symm hP (edsInter B S hS hsq').property hPW m)
 
 end Unconditional
 

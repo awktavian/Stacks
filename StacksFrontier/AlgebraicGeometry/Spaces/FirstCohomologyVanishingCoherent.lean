@@ -66,7 +66,7 @@ a retract: for `r ≥ 1` the module `𝓕` is a retract of `⨁_{i < r} 𝓕` th
 `CategoryTheory.Limits.biproduct.ι` and `CategoryTheory.Limits.biproduct.π`, an additive
 functor carries that retraction to a retraction, and a retract of a zero object is zero.
 
-### What is still missing for Tag 07VP
+### What this route to Tag 07VP still lacks
 
 [Stacks, Tag 07VP] asserts that a Noetherian algebraic space receiving a finite surjective
 morphism from an affine scheme is affine, and its proof has three steps. The result of this
@@ -107,26 +107,17 @@ missing, and the second of them is missing from the development entirely.
   and `Stacks.Cohomology.rightDerived_comp_iso_of_preservesHomology`; no lemma in the library
   composes those two.
 * Finally [Stacks, Tag 07V6], Serre's criterion for affineness of an algebraic space, which
-  turns the vanishing of `H¹` on all quasi-coherent modules into affineness. **It has no
-  carrier in this development at all.** Its own proof needs [Stacks, Tag 07V5] — present as
-  `AlgebraicGeometry.Space.CohomologyVanishingSituation.isSeparated_toSpecGlobalFunctions` but
-  with [Stacks, Tag 09YB] and [Stacks, Tag 07V0] as named hypotheses — and
-  [Stacks, Tag 07V4] — present as
-  `AlgebraicGeometry.Space.universallyInjective_toSpecGlobalFunctions` but with two unproved
-  inputs named `hclosed` and `hfaithful` — together with [Stacks, Tag 073K],
-  [Stacks, Tag 06RW], [Stacks, Tag 0418] and Serre's criterion for schemes
-  [Stacks, Tag 01XF]. Of those four the last three are proved unconditionally, as
-  `Stacks.SerreCriterion.isAffine_of_forall_isZero_H1_ideal`,
-  `AlgebraicGeometry.Space.isLocallyQuasiFinite_iff_forall_discreteTopology_fibre` and
-  `AlgebraicGeometry.Space.relativelyRepresentable_of_isLocallyQuasiFinite_isSeparated`; and of
-  073K the degree the proof of 07V6 uses — part (1) at `i = 0`, which is the identification
-  `φ^*φ_*𝒪_U = t_*𝒪_R` for an étale chart and its kernel pair — is proved unconditionally as
-  `AlgebraicGeometry.Space.flatBaseChangeZero`, although in the derived-category shape of
-  `AlgebraicGeometry.Space.BaseChangeDiagram.baseChangeMap` only the base change map itself is
-  constructed. Since 07V5 and 07V4 are conditional here, 07V6 cannot be proved unconditionally
-  either, and so 07VP cannot be registered. What of 07V6's proof *is* available is assembled in
-  `StacksFrontier/AlgebraicGeometry/Spaces/CohomologyVanishingAffineScheme.lean`: its last two
-  paragraphs, from separatedness, universal injectivity and finite type to affineness.
+  turns the vanishing of `H¹` on all quasi-coherent modules into affineness. It is proved, in
+  the situation of [Stacks, Tag 07UY], as
+  `AlgebraicGeometry.Space.CohomologyVanishingSituation.isAffineSpace`
+  (`StacksFrontier/AlgebraicGeometry/Spaces/AffinenessCriteria.lean`), and its neighbours
+  [Stacks, Tag 07V4] and [Stacks, Tag 07V5] are proved unconditionally as
+  `…CohomologyVanishingSituation.universallyInjective_toSpecGlobalFunctionsOverIntegers` and
+  `…CohomologyVanishingSituation.isSeparated_toSpecGlobalFunctions`.
+  [Stacks, Tag 07VP] itself is proved by another route, as
+  `AlgebraicGeometry.Space.isAffineSpace_of_isFinite_of_isSurjective`
+  (`StacksFrontier/AlgebraicGeometry/Spaces/FiniteSurjectiveAffineSource.lean`), and not through
+  this file.
 
 ## References
 
@@ -136,12 +127,14 @@ missing, and the second of them is missing from the development entirely.
 * [Stacks Project, Tag 07V6](https://stacks.math.columbia.edu/tag/07V6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 noncomputable section
@@ -160,18 +153,18 @@ This is the pointwise form of `AlgebraicGeometry.Space.FirstCohomologyVanishingA
 the vanishing hypothesis of [Stacks, Tag 07UY]: that one quantifies this over the quasi-coherent
 modules. The pointwise form is what the dévissage criterion [Stacks, Tag 07UT] takes as its
 property of coherent modules. -/
-def FirstCohomologyVanishes (M : Modules.{u, u} B S hS X.1 X.2) : Prop :=
-  have := enoughInjectives_modules B S hS X.1 X.2
+def FirstCohomologyVanishes (M : Modules.{u, u} B S hS X.obj X.property) : Prop :=
+  have := enoughInjectives_modules B S hS X.obj X.property
   IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1).obj M)
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1).obj M)
 
 /-- The vanishing hypothesis of [Stacks, Tag 07UY] at the module universe of the structure rings
 is the pointwise vanishing `AlgebraicGeometry.Space.FirstCohomologyVanishes` quantified over the
 quasi-coherent modules. -/
 theorem firstCohomologyVanishingAtRingUniverse_iff :
     FirstCohomologyVanishingAtRingUniverse B S hS X ↔
-      ∀ M : Modules.{u, u} B S hS X.1 X.2, M.IsQuasicoherentOnSite →
+      ∀ M : Modules.{u, u} B S hS X.obj X.property, M.IsQuasicoherentOnSite →
         FirstCohomologyVanishes B S hS X M :=
   Iff.rfl
 
@@ -183,13 +176,14 @@ cohomological `δ`-functor: the long exact cohomology sequence of a short exact 
 universe absorbs the universe of the site and so cannot be the universe of the structure rings;
 see this file's implementation notes. -/
 def firstCohomologyDeltaFunctor :
-    CategoryTheory.DeltaFunctor (Modules.{u, u} B S hS X.1 X.2)
+    CategoryTheory.DeltaFunctor (Modules.{u, u} B S hS X.obj X.property)
       (ModuleCat.{u + 1} (GlobalSectionRing
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :=
-  have := enoughInjectives_modules B S hS X.1 X.2
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) :=
+  have := enoughInjectives_modules B S hS X.obj X.property
   Stacks.DerivedIndexing.rightDerivedDeltaFunctorOfEnoughInjectives
     (globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- **Step (2) of the proof of [Stacks, Tag 07VP].** On a Noetherian algebraic space `X` for
 which first-cohomology vanishing has generic subsheaves — hypothesis (3) of the dévissage
@@ -205,9 +199,9 @@ This is **not** [Stacks, Tag 07VP]: the generic subsheaves are a hypothesis here
 needs besides them the passage from coherent to quasi-coherent modules and Serre's criterion for
 affineness [Stacks, Tag 07V6]. See this file's docstring for the three missing steps. -/
 theorem isZero_firstCohomology_of_isCoherent_of_hasGenericSubsheaves
-    (noeth : IsNoetherian B S hS B.contains_terminal X.1)
+    (noeth : IsNoetherian B S hS B.contains_terminal X.obj)
     (generic : HasGenericSubsheaves B S hS X (FirstCohomologyVanishes B S hS X))
-    (F : Modules.{u, u} B S hS X.1 X.2) (coherent : IsCoherent B S hS X.1 X.2 F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (coherent : IsCoherent B S hS X.obj X.property F) :
     FirstCohomologyVanishes B S hS X F := by
   refine property_of_isCoherent_of_hasGenericSubsheaves B S hS X
     (FirstCohomologyVanishes B S hS X) noeth (fun M hM => ?_) (fun E hE _ _ _ h₁ h₃ => ?_)
@@ -216,10 +210,10 @@ theorem isZero_firstCohomology_of_isCoherent_of_hasGenericSubsheaves
     exact ((firstCohomologyDeltaFunctor B S hS X).functor 1).map_isZero hM
   · exact ((firstCohomologyDeltaFunctor B S hS X).exact_map hE 1).isZero_X₂_iff.2
       ⟨h₁.eq_of_src _ _, h₃.eq_of_tgt _ _⟩
-  · have := enoughInjectives_modules B S hS X.1 X.2
+  · have := enoughInjectives_modules B S hS X.obj X.property
     set Φ := (globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived 1 with hΦ
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived 1 with hΦ
     exact IsZero.of_retract h
       { i := Φ.map (biproduct.ι (fun _ : Fin r => G) ⟨0, hr⟩)
         r := Φ.map (biproduct.π (fun _ : Fin r => G) ⟨0, hr⟩)

@@ -58,7 +58,8 @@ public theorem isStandardEtaleCovering_iff {T : Scheme.{u}} [IsAffine T] {I : Ty
     IsStandardEtaleCovering U f ↔
       Finite I ∧ (∀ i, IsAffine (U i)) ∧ (⋃ i, Set.range (f i)) = Set.univ ∧
         ∀ i, Etale (f i) :=
-  ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4⟩, fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
+  ⟨fun h ↦ ⟨h.finite_index, h.affine_source, h.jointly_surjective, h.standard⟩,
+      fun ⟨h₁, h₂, h₃, h₄⟩ ↦ ⟨h₁, h₂, h₃, h₄⟩⟩
 
 namespace Scheme
 

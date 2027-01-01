@@ -28,18 +28,18 @@ namespace AlgebraicGeometry.Scheme
 
 /-- **There are at most `2 ^ size Y` quasi-coherent ideal sheaves on a scheme `Y`.** -/
 theorem mk_idealSheafData_le (Y : Scheme.{u}) : #Y.IdealSheafData ≤ 2 ^ Y.size := by
-  let φ : Y.IdealSheafData → Set (Σ U : Y.affineOpens, Γ(Y, U.1)) :=
+  let φ : Y.IdealSheafData → Set (Σ U : Y.affineOpens, Γ(Y, U.val)) :=
     fun I => {p | p.2 ∈ I.ideal p.1}
   have hφ : Function.Injective φ := by
     intro I J h
     ext U x
-    exact Iff.of_eq (congrArg (fun S => (⟨U, x⟩ : Σ U : Y.affineOpens, Γ(Y, U.1)) ∈ S) h)
+    exact Iff.of_eq (congrArg (fun S => (⟨U, x⟩ : Σ U : Y.affineOpens, Γ(Y, U.val)) ∈ S) h)
   refine (Cardinal.mk_le_of_injective hφ).trans ?_
   rw [Cardinal.mk_set]
   refine Cardinal.power_le_power_left two_ne_zero ?_
   rw [Cardinal.mk_sigma]
   refine (Cardinal.sum_le_mk_mul_iSup _).trans ?_
-  calc #Y.affineOpens * (⨆ U : Y.affineOpens, #Γ(Y, U.1)) ≤ Y.size * Y.size :=
+  calc #Y.affineOpens * (⨆ U : Y.affineOpens, #Γ(Y, U.val)) ≤ Y.size * Y.size :=
         mul_le_mul' Y.mk_affineOpens_le_size (ciSup_le' fun U => Y.mk_sections_le_size U)
     _ = Y.size := Cardinal.mul_eq_self Y.aleph0_le_size
 

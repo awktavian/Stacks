@@ -133,7 +133,7 @@ theorem isPullback_yoneda_of_forall_exists {C : Type u} [Category.{w} C]
       F.map (s.snd.app T e).op x ∈ G.obj (op T.unop) := by
     intro s T e
     rw [← key s T e]
-    exact (s.fst.app T e).2
+    exact (s.fst.app T e).property
   have hfac : ∀ (s : PullbackCone G.ι (yonedaEquiv.symm x)) (T : Cᵒᵖ) (e : s.pt.obj T),
       (huniv T.unop (s.snd.app T e) (hmem s T e)).choose ≫ p = s.snd.app T e :=
     fun s T e => (huniv T.unop (s.snd.app T e) (hmem s T e)).choose_spec
@@ -222,7 +222,7 @@ theorem Sheaf.exists_isPullback_range_cofan_inj (ι : ∀ i, F i ⟶ P)
     (BigFppfOver.toScheme B S hS).mono_of_mono_map (IsOpenImmersion.mono _)
   -- the image of the `i₀`-th piece is closed: its complement is the union of the others
   have hcompl : (Set.range ((BigFppfOver.toScheme B S hS).map (p i₀)))ᶜ
-      = ⋃ i : {i : I // i ≠ i₀}, Set.range ((BigFppfOver.toScheme B S hS).map (p i.1)) := by
+      = ⋃ i : {i : I // i ≠ i₀}, Set.range ((BigFppfOver.toScheme B S hS).map (p i.val)) := by
     refine Set.eq_of_subset_of_subset (fun v hv => ?_) (fun v hv => ?_)
     · obtain ⟨i, hi⟩ := hcov v
       exact Set.mem_iUnion.2 ⟨⟨i, fun h => hv (h ▸ hi)⟩, hi⟩
@@ -231,8 +231,8 @@ theorem Sheaf.exists_isPullback_range_cofan_inj (ι : ∀ i, F i ⟶ P)
   have hclosed : IsClosed (Set.range ((BigFppfOver.toScheme B S hS).map (p i₀))) := by
     rw [← isOpen_compl_iff, hcompl]
     exact isOpen_iUnion fun i =>
-      have := hoi i.1
-      IsOpenImmersion.isOpen_range ((BigFppfOver.toScheme B S hS).map (p i.1))
+      have := hoi i.val
+      IsOpenImmersion.isOpen_range ((BigFppfOver.toScheme B S hS).map (p i.val))
   refine ⟨W' i₀, yonedaEquiv.symm ⟨P.obj.map (p i₀).op (yonedaEquiv t), z, hz⟩, p i₀, ?_,
     hoi i₀, hclosed⟩
   have hpb := Subfunctor.isPullback_yoneda_of_forall_exists (Subfunctor.range (ι i₀).hom)

@@ -104,7 +104,7 @@ theorem invertibleCurveDegree_eq_genus_of_cohomology [SmoothOfRelativeDimension 
     {X' : Scheme.{u}} (g' : X' ⟶ X) (f' : X' ⟶ Spec (.of K))
     (h : IsPullback g' f' f (Spec.map (CommRingCat.ofHom (algebraMap k K)))) [IsProper f']
     (hdim : topologicalKrullDim X' ≤ 1) (L : X'.Modules)
-    [SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property L]
     (h0 : Module.finrank K (cohomologyOverField K f' L 0) = 1)
     (hpos : ∀ n : ℕ, 0 < n → Subsingleton (cohomologyOverField K f' L n)) :
     invertibleCurveDegree K f' hdim L = genus f := by
@@ -140,7 +140,7 @@ theorem spec_map_algebraMap_overResidueFieldAlgebra (T : Over (Spec (.of k))) (t
     Spec.map (CommRingCat.ofHom (algebraMap k (T.left.residueField t))) =
       T.left.fromSpecResidueField t ≫ T.hom := by
   let := overResidueFieldAlgebra T t
-  show Spec.map (CommRingCat.ofHom (Spec.preimage _).hom) = _
+  change Spec.map (CommRingCat.ofHom (Spec.preimage _).hom) = _
   rw [CommRingCat.ofHom_hom, Spec.map_preimage]
 
 end AlgebraicGeometry

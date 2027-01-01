@@ -123,9 +123,9 @@ geometric point above `p`, by Stacks 0EE1
 `AlgebraicGeometry.Space.lengthAtPoint_eq_geometricLength`, and it is what makes this number
 the one Stacks 0EE2 attaches to a point of `|X|`: "`F` has length `d` at `p`" is
 `lengthAtPoint B S hS X p F = d`. -/
-def lengthAtPoint (X : AlgebraicSpaces B S hS) (p : points B S hS X.1)
-    (F : Modules.{u, m} B S hS X.1 X.2) : ℕ∞ :=
-  geometricLength B S hS X (exists_geometricRepresentative B S hS X.1 p).choose F
+def lengthAtPoint (X : AlgebraicSpaces B S hS) (p : points B S hS X.obj)
+    (F : Modules.{u, m} B S hS X.obj X.property) : ℕ∞ :=
+  geometricLength B S hS X (exists_geometricRepresentative B S hS X.obj p).choose F
 
 /-- **Stacks 0EE1 as the well-posedness of the length at a point of the space.** Let `F` be a
 quasi-coherent `𝒪_X`-module, let `p` be a point of `|X|` and let `x̄` be *any* geometric point
@@ -136,18 +136,18 @@ above `p` and so has the same image point as `x̄`; the length of a quasi-cohere
 geometric point depends only on that image point, which is Stacks 0EE1,
 `AlgebraicGeometry.Space.geometricLength_eq_of_image_eq`. -/
 theorem lengthAtPoint_eq_geometricLength (X : AlgebraicSpaces B S hS)
-    {p : points B S hS X.1} {x : GeometricPoint B S hS X.1} (hx : x.LiesOver p)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
+    {p : points B S hS X.obj} {x : GeometricPoint B S hS X.obj} (hx : x.LiesOver p)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] :
     lengthAtPoint B S hS X p F = geometricLength B S hS X x F :=
-  geometricLength_eq_of_image_eq B S hS X.2
-    (exists_geometricRepresentative B S hS X.1 p).choose x
-    ((exists_geometricRepresentative B S hS X.1 p).choose_spec.trans hx.symm) F
+  geometricLength_eq_of_image_eq B S hS X.property
+    (exists_geometricRepresentative B S hS X.obj p).choose x
+    ((exists_geometricRepresentative B S hS X.obj p).choose_spec.trans hx.symm) F
 
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The direct image of a quasi-coherent module along a closed immersion is quasi-coherent. -/
 private theorem isQuasicoherentOnSite_chartDirectImage (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
     [G.IsQuasicoherentOnSite] : (chartDirectImage B S hS f hf G).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_smallBaseChangeModulePushforward_of_isAffineHom f hf.rep
     (isAffineHom_of_isClosedImmersion B S hS f.hom hf) ‹G.IsQuasicoherentOnSite›
@@ -155,12 +155,12 @@ private theorem isQuasicoherentOnSite_chartDirectImage (f : X ⟶ Y)
 /-- A quasi-coherent module has length `d` at every geometric point above `p` exactly when it
 has length `d` at `p`. -/
 private theorem forall_liesOver_geometricLength_eq_iff (Z : AlgebraicSpaces B S hS)
-    (p : points B S hS Z.1) (F : Modules.{u, u} B S hS Z.1 Z.2) [F.IsQuasicoherentOnSite]
+    (p : points B S hS Z.obj) (F : Modules.{u, u} B S hS Z.obj Z.property) [F.IsQuasicoherentOnSite]
     (d : ℕ∞) :
-    (∀ z : GeometricPoint B S hS Z.1, z.LiesOver p → geometricLength B S hS Z z F = d) ↔
+    (∀ z : GeometricPoint B S hS Z.obj, z.LiesOver p → geometricLength B S hS Z z F = d) ↔
       lengthAtPoint B S hS Z p F = d := by
   refine ⟨fun h => ?_, fun h z hz => ?_⟩
-  · obtain ⟨z, hz⟩ := exists_geometricRepresentative B S hS Z.1 p
+  · obtain ⟨z, hz⟩ := exists_geometricRepresentative B S hS Z.obj p
     exact (lengthAtPoint_eq_geometricLength B S hS Z hz F).trans (h z hz)
   · exact (lengthAtPoint_eq_geometricLength B S hS Z hz F).symm.trans h
 
@@ -176,14 +176,14 @@ module at a geometric point depends only on the point of the space underneath it
 length of `G` at `x̄` by
 `AlgebraicGeometry.Space.geometricLength_chartDirectImage`. -/
 theorem geometricLength_chartDirectImage_of_liesOver (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
-    [G.IsQuasicoherentOnSite] {p : points B S hS X.1}
-    {x : GeometricPoint B S hS X.1} (hx : x.LiesOver p)
-    {y : GeometricPoint B S hS Y.1} (hy : y.LiesOver (pointsMap B S hS X.1 f.hom p)) :
+    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    [G.IsQuasicoherentOnSite] {p : points B S hS X.obj}
+    {x : GeometricPoint B S hS X.obj} (hx : x.LiesOver p)
+    {y : GeometricPoint B S hS Y.obj} (hy : y.LiesOver (pointsMap B S hS X.obj f.hom p)) :
     geometricLength B S hS Y y (chartDirectImage B S hS f hf G) =
       geometricLength B S hS X x G :=
   have := isQuasicoherentOnSite_chartDirectImage B S hS f hf G
-  (geometricLength_eq_of_image_eq B S hS Y.2 y (geometricPointMap f.hom x)
+  (geometricLength_eq_of_image_eq B S hS Y.property y (geometricPointMap f.hom x)
       (by rw [hy, geometricPointMap_image, hx]) (chartDirectImage B S hS f hf G)).trans
     (geometricLength_chartDirectImage B S hS f hf x G)
 
@@ -200,13 +200,13 @@ there is `AlgebraicGeometry.Space.lengthAtPoint_eq_geometricLength`, which is St
 immersion being affine. What is left is the equality at the geometric points, which is
 `AlgebraicGeometry.Space.geometricLength_chartDirectImage_of_liesOver`. -/
 theorem lengthAtPoint_chartDirectImage (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom)
-    (G : Modules.{u, u} B S hS X.1 X.2) [G.IsQuasicoherentOnSite]
-    (p : points B S hS X.1) :
-    lengthAtPoint B S hS Y (pointsMap B S hS X.1 f.hom p) (chartDirectImage B S hS f hf G) =
+    (G : Modules.{u, u} B S hS X.obj X.property) [G.IsQuasicoherentOnSite]
+    (p : points B S hS X.obj) :
+    lengthAtPoint B S hS Y (pointsMap B S hS X.obj f.hom p) (chartDirectImage B S hS f hf G) =
       lengthAtPoint B S hS X p G := by
   have := isQuasicoherentOnSite_chartDirectImage B S hS f hf G
-  obtain ⟨x, hx⟩ := exists_geometricRepresentative B S hS X.1 p
-  have hy : (geometricPointMap f.hom x).LiesOver (pointsMap B S hS X.1 f.hom p) := by
+  obtain ⟨x, hx⟩ := exists_geometricRepresentative B S hS X.obj p
+  have hy : (geometricPointMap f.hom x).LiesOver (pointsMap B S hS X.obj f.hom p) := by
     rw [GeometricPoint.LiesOver, geometricPointMap_image, hx]
   rw [lengthAtPoint_eq_geometricLength B S hS Y hy (chartDirectImage B S hS f hf G),
     lengthAtPoint_eq_geometricLength B S hS X hx G]
@@ -224,10 +224,10 @@ point of the space, `AlgebraicGeometry.Space.lengthAtPoint`, is `d`. Both sides 
 @[stacks 0EE3 "at a point of the space, for the direct image of modules along base change of
   étale scheme charts"]
 theorem lengthAtPoint_chartDirectImage_iff (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
-    [G.IsQuasicoherentOnSite] (p : points B S hS X.1) (d : ℕ∞) :
+    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    [G.IsQuasicoherentOnSite] (p : points B S hS X.obj) (d : ℕ∞) :
     lengthAtPoint B S hS X p G = d ↔
-      lengthAtPoint B S hS Y (pointsMap B S hS X.1 f.hom p)
+      lengthAtPoint B S hS Y (pointsMap B S hS X.obj f.hom p)
         (chartDirectImage B S hS f hf G) = d := by
   rw [lengthAtPoint_chartDirectImage B S hS f hf G p]
 
@@ -244,11 +244,11 @@ is equivalent to the corresponding side of that equivalence — the quantifier i
 because the quantified value is constant. A geometric point above either point exists by
 Stacks 0488, part (1). -/
 theorem geometricLength_chartDirectImage_iff_liesOver (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.1 X.2)
-    [G.IsQuasicoherentOnSite] (p : points B S hS X.1) (d : ℕ∞) :
-    (∀ x : GeometricPoint B S hS X.1, x.LiesOver p →
+    (hf : IsClosedImmersion B S hS f.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    [G.IsQuasicoherentOnSite] (p : points B S hS X.obj) (d : ℕ∞) :
+    (∀ x : GeometricPoint B S hS X.obj, x.LiesOver p →
         geometricLength B S hS X x G = d) ↔
-      ∀ y : GeometricPoint B S hS Y.1, y.LiesOver (pointsMap B S hS X.1 f.hom p) →
+      ∀ y : GeometricPoint B S hS Y.obj, y.LiesOver (pointsMap B S hS X.obj f.hom p) →
         geometricLength B S hS Y y (chartDirectImage B S hS f hf G) = d := by
   have := isQuasicoherentOnSite_chartDirectImage B S hS f hf G
   rw [forall_liesOver_geometricLength_eq_iff B S hS X p G,

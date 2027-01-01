@@ -44,6 +44,12 @@ Nothing below is a clause of a tag, so no `@[stacks …]` attribute is attached.
 * [Stacks Project, Tag 08G8](https://stacks.math.columbia.edu/tag/08G8)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovFPreservesFiniteColimits
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovFPreservesFiniteLimits
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.ovF_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry

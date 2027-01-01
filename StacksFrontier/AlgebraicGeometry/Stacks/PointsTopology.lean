@@ -208,7 +208,7 @@ theorem spacePointMap_comp (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
   funext q
   refine Quot.inductionOn q ?_
   intro p
-  show spacePointMap B S hS F 𝒴 (f.comp g) (p.class B S hS F) =
+  change spacePointMap B S hS F 𝒴 (f.comp g) (p.class B S hS F) =
     pointsMap B S hS 𝒳.val 𝒳.property 𝒴.property g
       (spacePointMap B S hS F 𝒳 f (p.class B S hS F))
   rw [spacePointMap_class B S hS F 𝒴 (f.comp g) p, spacePointMap_class B S hS F 𝒳 f p,
@@ -225,7 +225,7 @@ private noncomputable def spacePointRepresentative
     (p : FieldValuedPoint B S hS (fibredCategory B S hS F).val) :
     Space.FieldValuedPoint B S hS F := by
   have hK : B.Contains (Spec (.of p.carrier)) := by
-    have h := p.base.left.2
+    have h := p.base.left.property
     change ((BigFppfOver.toScheme B S hS).obj p.base).size < B.cutoff at h
     rwa [Scheme.size_congr p.isSpec] at h
   let toBase := p.isSpec.inv ≫ B.inclusion.map p.base.hom
@@ -328,7 +328,7 @@ theorem representationMap_naturality
       ⟨CatFiberedInGroupoids.homFunctor f, CatFiberedInGroupoids.homFunctor_comp_p f⟩
       p.siteObject p.value
     obtain ⟨i⟩ := Functor.exists_iso_of_isoClassMk_eq h
-    exact (class_eq_class_iff_hasCommonExtension B S hS _ _ _ _).mpr ⟨_, ⟨i.hom.1⟩, ⟨𝟙 _⟩⟩
+    exact (class_eq_class_iff_hasCommonExtension B S hS _ _ _ _).mpr ⟨_, ⟨i.hom.val⟩, ⟨𝟙 _⟩⟩
 
 /-! ### The topology -/
 
@@ -336,7 +336,7 @@ theorem representationMap_naturality
 space: an algebraic space over `S` together with a 1-morphism from its category of elements. -/
 abbrev SpaceChart (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)) :=
   Σ F : {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u // IsAlgebraicSpace B S hS F},
-    (fibredCategory B S hS F.1).val ⥤ᵇ 𝒳.val
+    (fibredCategory B S hS F.val).val ⥤ᵇ 𝒳.val
 
 /-- The topology on the points of a category fibred in groupoids over the big fppf site of `S`:
 the supremum, over all charts by algebraic spaces, of the topologies coinduced from the point
@@ -346,8 +346,8 @@ noncomputable def pointTopology
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)) :
     TopologicalSpace (points B S hS 𝒳.val 𝒳.property) :=
   ⨆ c : SpaceChart B S hS 𝒳,
-    TopologicalSpace.coinduced (spacePointMap B S hS c.1.1 𝒳 c.2)
-      (Space.pointTopology B S hS c.1.1)
+    TopologicalSpace.coinduced (spacePointMap B S hS c.1.val 𝒳 c.2)
+      (Space.pointTopology B S hS c.1.val)
 
 /-- The open sets of `AlgebraicGeometry.Stack.pointTopology` are exactly those whose preimage
 along every chart by an algebraic space is open. -/
@@ -356,8 +356,8 @@ theorem isOpen_pointTopology_iff
     (W : Set (points B S hS 𝒳.val 𝒳.property)) :
     @IsOpen _ (pointTopology B S hS 𝒳) W ↔
       ∀ c : SpaceChart B S hS 𝒳,
-        @IsOpen _ (Space.pointTopology B S hS c.1.1)
-          (spacePointMap B S hS c.1.1 𝒳 c.2 ⁻¹' W) := by
+        @IsOpen _ (Space.pointTopology B S hS c.1.val)
+          (spacePointMap B S hS c.1.val 𝒳 c.2 ⁻¹' W) := by
   rw [pointTopology, isOpen_iSup_iff]
   simp only [isOpen_coinduced]
 
@@ -395,16 +395,16 @@ theorem isOpenMap_spacePointMap (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (f : (fibredCategory B S hS F).val ⥤ᵇ 𝒳.val)
     (hbase : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.obj)
       (_hy : y ⋙ 𝒳.val.p = Over.map U.hom)
-      (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+      (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom)
           (fibredCategory B S hS F).val.p 𝒳.val.p y f.toFunctor)
         (presheafOfCategories (G ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)).hom
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩)).hom
        Space.IsFlat B S hS g ∧ Space.IsLocallyOfFinitePresentation B S hS g)) :
     @IsOpenMap _ _ (Space.pointTopology B S hS F) (pointTopology B S hS 𝒳)
       (spacePointMap B S hS F 𝒳 f) := by
@@ -467,7 +467,7 @@ theorem isOpenMap_spacePointMap (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (congrFun (spacePointMap_comp B S hS F Fcfg 𝒳 (BasedFunctor.id Fcfg.val) f) z).symm
   have hcomm : ∀ z, gp (pA z) = fp (pF z) := by
     intro z
-    show pointsMap B S hS Acfg.val Acfg.property 𝒳.property gb
+    change pointsMap B S hS Acfg.val Acfg.property 𝒳.property gb
         (pointsMap B S hS Q.pt.val Q.pt.property Acfg.property Q.fst.hom z) =
       pointsMap B S hS Fcfg.val Fcfg.property 𝒳.property f
         (pointsMap B S hS Q.pt.val Q.pt.property Fcfg.property Q.snd.hom z)
@@ -532,16 +532,16 @@ structure PointTopologyFamily where
       (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
       (f : (fibredCategory B S hS F).val ⥤ᵇ 𝒳.val),
     (∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.obj)
       (_hy : y ⋙ 𝒳.val.p = Over.map U.hom)
-      (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+      (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom)
           (fibredCategory B S hS F).val.p 𝒳.val.p y f.toFunctor)
         (presheafOfCategories (G ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)).hom
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩)).hom
        Space.IsFlat B S hS g ∧ Space.IsLocallyOfFinitePresentation B S hS g)) →
     @IsOpenMap _ _ (Space.pointTopology B S hS F) (topology 𝒳 h𝒳)
       (spacePointMap B S hS F 𝒳 f)
@@ -563,7 +563,7 @@ theorem isOpen_pointTopology_of_family (t : PointTopologyFamily.{u, w} B S hS)
     (hW : @IsOpen _ (t.topology 𝒳 h𝒳) W) :
     @IsOpen _ (pointTopology B S hS 𝒳) W :=
   (isOpen_pointTopology_iff B S hS 𝒳 W).2 fun c ↦
-    continuous_def.1 (t.space_continuous c.1.1 c.1.2 𝒳 h𝒳 c.2) W hW
+    continuous_def.1 (t.space_continuous c.1.val c.1.property 𝒳 h𝒳 c.2) W hW
 
 /-- A surjective open map detects open sets. -/
 private theorem isOpen_of_surjective_isOpenMap {α β : Type*} [TopologicalSpace α]

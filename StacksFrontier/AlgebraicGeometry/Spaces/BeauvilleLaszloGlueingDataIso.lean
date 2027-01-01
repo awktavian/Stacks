@@ -96,8 +96,8 @@ noncomputable def glueingDataHomMk
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (mX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ⟶
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : mU' ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
-    (hmX' : mU' ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
+    (hmU : mU' ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
+    (hmX' : mU' ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
     D ⟶ E :=
   ObjectProperty.homMk
     { left :=
@@ -116,8 +116,8 @@ theorem glueingDataHomMk_overU'
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (mX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ⟶
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : mU' ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
-    (hmX' : mU' ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
+    (hmU : mU' ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
+    (hmX' : mU' ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
     (overU' B U' U X' hU' hU hX' gU gX').map
       (glueingDataHomMk B U' U X' hU' hU hX' gU gX' mU' mU mX' hmU hmX') = mU' :=
   rfl
@@ -131,8 +131,8 @@ theorem glueingDataHomMk_overU
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (mX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ⟶
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : mU' ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
-    (hmX' : mU' ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
+    (hmU : mU' ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
+    (hmX' : mU' ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
     (overU B U' U X' hU' hU hX' gU gX').map
       (glueingDataHomMk B U' U X' hU' hU hX' gU gX' mU' mU mX' hmU hmX') = mU :=
   rfl
@@ -146,8 +146,8 @@ theorem glueingDataHomMk_overX'
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (mX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ⟶
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : mU' ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
-    (hmX' : mU' ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
+    (hmU : mU' ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map mU)
+    (hmX' : mU' ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map mX') :
     (overX' B U' U X' hU' hU hX' gU gX').map
       (glueingDataHomMk B U' U X' hU' hU hX' gU gX' mU' mU mX' hmU hmX') = mX' :=
   rfl
@@ -162,8 +162,8 @@ noncomputable def glueingDataIsoMk
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (eX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ≅
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : eU'.hom ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
-    (hmX' : eU'.hom ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
+    (hmU : eU'.hom ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
+    (hmX' : eU'.hom ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
     D ≅ E where
   hom := glueingDataHomMk B U' U X' hU' hU hX' gU gX' eU'.hom eU.hom eX'.hom hmU hmX'
   inv := glueingDataHomMk B U' U X' hU' hU hX' gU gX' eU'.inv eU.inv eX'.inv
@@ -195,8 +195,8 @@ theorem glueingDataIsoMk_hom_overU'
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (eX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ≅
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : eU'.hom ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
-    (hmX' : eU'.hom ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
+    (hmU : eU'.hom ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
+    (hmX' : eU'.hom ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
     (overU' B U' U X' hU' hU hX' gU gX').map
       (glueingDataIsoMk B U' U X' hU' hU hX' gU gX' eU' eU eX' hmU hmX').hom = eU'.hom :=
   rfl
@@ -210,8 +210,8 @@ theorem glueingDataIsoMk_hom_overU
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (eX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ≅
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : eU'.hom ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
-    (hmX' : eU'.hom ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
+    (hmU : eU'.hom ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
+    (hmX' : eU'.hom ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
     (overU B U' U X' hU' hU hX' gU gX').map
       (glueingDataIsoMk B U' U X' hU' hU hX' gU gX' eU' eU eX' hmU hmX').hom = eU.hom :=
   rfl
@@ -225,8 +225,8 @@ theorem glueingDataIsoMk_hom_overX'
       (overU B U' U X' hU' hU hX' gU gX').obj E)
     (eX' : (overX' B U' U X' hU' hU hX' gU gX').obj D ≅
       (overX' B U' U X' hU' hU hX' gU gX').obj E)
-    (hmU : eU'.hom ≫ E.1.left.hom = D.1.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
-    (hmX' : eU'.hom ≫ E.1.hom = D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
+    (hmU : eU'.hom ≫ E.obj.left.hom = D.obj.left.hom ≫ (baseChange B U' U hU' hU gU).map eU.hom)
+    (hmX' : eU'.hom ≫ E.obj.hom = D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom) :
     (overX' B U' U X' hU' hU hX' gU gX').map
       (glueingDataIsoMk B U' U X' hU' hU hX' gU gX' eU' eU eX' hmU hmX').hom = eX'.hom :=
   rfl
@@ -237,9 +237,9 @@ arrow to the restriction of the `U`-component with the structure arrow to the re
 noncomputable def glueingDataCompare (D : GlueingData B U' U X' hU' hU hX' gU gX') :
     (baseChange B U' U hU' hU gU).obj ((overU B U' U X' hU' hU hX' gU gX').obj D) ≅
       (baseChange B U' X' hU' hX' gX').obj ((overX' B U' U X' hU' hU hX' gU gX').obj D) :=
-  haveI : IsIso D.1.left.hom := D.2.1
-  haveI : IsIso D.1.hom := D.2.2
-  (asIso D.1.left.hom).symm ≪≫ asIso D.1.hom
+  haveI : IsIso D.obj.left.hom := D.property.1
+  haveI : IsIso D.obj.hom := D.property.2
+  (asIso D.obj.left.hom).symm ≪≫ asIso D.obj.hom
 
 /-- Two cartesian glueing triples are isomorphic as soon as their `U`- and `X'`-components are,
 compatibly with the glueing isomorphisms; the middle component isomorphism is then forced. -/
@@ -254,15 +254,15 @@ noncomputable def glueingDataIsoMk_of_compare
       (baseChange B U' U hU' hU gU).map eU.hom ≫
         (glueingDataCompare B U' U X' hU' hU hX' gU gX' E).hom) :
     D ≅ E :=
-  haveI : IsIso D.1.left.hom := D.2.1
-  haveI : IsIso E.1.left.hom := E.2.1
+  haveI : IsIso D.obj.left.hom := D.property.1
+  haveI : IsIso E.obj.left.hom := E.property.1
   glueingDataIsoMk B U' U X' hU' hU hX' gU gX'
-    (asIso D.1.left.hom ≪≫ (baseChange B U' U hU' hU gU).mapIso eU ≪≫
-      (asIso E.1.left.hom).symm) eU eX'
+    (asIso D.obj.left.hom ≪≫ (baseChange B U' U hU' hU gU).mapIso eU ≪≫
+      (asIso E.obj.left.hom).symm) eU eX'
     (by simp)
     (by
-      have h' : inv D.1.left.hom ≫ D.1.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom =
-          (baseChange B U' U hU' hU gU).map eU.hom ≫ inv E.1.left.hom ≫ E.1.hom := by
+      have h' : inv D.obj.left.hom ≫ D.obj.hom ≫ (baseChange B U' X' hU' hX' gX').map eX'.hom =
+          (baseChange B U' U hU' hU gU).map eU.hom ≫ inv E.obj.left.hom ≫ E.obj.hom := by
         simpa only [glueingDataCompare, Iso.trans_hom, Iso.symm_hom, asIso_hom, asIso_inv,
           Category.assoc] using h
       simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, asIso_hom, asIso_inv,

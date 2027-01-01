@@ -108,18 +108,18 @@ theorem exists_shortExact_associatedPoints_subset_singleton
     ∃ (F' F'' : (complementZeroLocus A a : Scheme).Modules) (i : F' ⟶ F) (p : F ⟶ F'')
       (w : i ≫ p = 0) (x₀ : (complementZeroLocus A a : Scheme)),
       (ShortComplex.mk i p w).ShortExact ∧ F'.IsCoherent ∧ F''.IsCoherent ∧
-      x₀ ∈ Stacks.Divisors.associatedPoints F ∧ ¬ I ≤ x₀.1.asIdeal ∧
+      x₀ ∈ Stacks.Divisors.associatedPoints F ∧ ¬ I ≤ x₀.val.asIdeal ∧
       Stacks.Divisors.associatedPoints F'' ⊆ {x₀} ∧
       Stacks.Divisors.associatedPoints F' ⊆ Stacks.Divisors.associatedPoints F ∧
       associatedRank A I a F' < associatedRank A I a F := by
   have hSfin : (associatedPointsOffVanishing A I a F).Finite :=
     finite_associatedPointsOffVanishing A I a F
   obtain ⟨x₀, hx₀S, hx₀min⟩ := Set.Finite.exists_minimalFor
-    (fun x : (complementZeroLocus A a : Scheme) => x.1.asIdeal) _ hSfin hne
+    (fun x : (complementZeroLocus A a : Scheme) => x.val.asIdeal) _ hSfin hne
   -- the specialization-stable locus along which the torsion is removed
-  let T : Set (complementZeroLocus A a : Scheme) := {z | I ≤ z.1.asIdeal ∨
-    ∃ x ∈ associatedPointsOffVanishing A I a F, x ≠ x₀ ∧ x.1.asIdeal ≤ z.1.asIdeal}
-  have hle : ∀ {z w : (complementZeroLocus A a : Scheme)}, z ⤳ w → z.1.asIdeal ≤ w.1.asIdeal :=
+  let T : Set (complementZeroLocus A a : Scheme) := {z | I ≤ z.val.asIdeal ∨
+    ∃ x ∈ associatedPointsOffVanishing A I a F, x ≠ x₀ ∧ x.val.asIdeal ≤ z.val.asIdeal}
+  have hle : ∀ {z w : (complementZeroLocus A a : Scheme)}, z ⤳ w → z.val.asIdeal ≤ w.val.asIdeal :=
     fun h => (PrimeSpectrum.le_iff_specializes _ _).2 ((subtype_specializes_iff _ _).1 h)
   have hTstab : StableUnderSpecialization T := by
     intro z w hzw hz
@@ -145,7 +145,7 @@ theorem exists_shortExact_associatedPoints_subset_singleton
     intro y hy
     by_contra hyne
     refine hnotass y ?_ hy
-    by_cases hyI : I ≤ y.1.asIdeal
+    by_cases hyI : I ≤ y.val.asIdeal
     · exact Or.inl hyI
     · exact Or.inr ⟨y, ⟨hsub y hy, hyI⟩, hyne, le_rfl⟩
   -- the kernel of the quotient map has a vanishing stalk at `x₀`, so loses `x₀`
@@ -200,11 +200,11 @@ theorem isIso_comparisonMap_span_singleton_of_associatedPoints
     ∀ (n : ℕ) (F : (complementZeroLocus A a : Scheme).Modules) [F.IsCoherent],
       associatedRank A (Ideal.span {f}) a F = n →
       (∀ x : (complementZeroLocus A a : Scheme),
-        x ∈ Stacks.Divisors.associatedPoints F → f ∉ x.1.asIdeal →
+        x ∈ Stacks.Divisors.associatedPoints F → f ∉ x.val.asIdeal →
         (∃ y : PrimeSpectrum A,
-          x.1.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
-        ∀ z : PrimeSpectrum A, x.1.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
-          (2 : WithBot ℕ∞) < closureLocalDimension A x.1 z) →
+          x.val.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
+        ∀ z : PrimeSpectrum A, x.val.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
+          (2 : WithBot ℕ∞) < closureLocalDimension A x.val z) →
       IsIso (comparisonMap A (Ideal.span {f}) a F) := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -213,7 +213,7 @@ theorem isIso_comparisonMap_span_singleton_of_associatedPoints
   by_cases hne : (associatedPointsOffVanishing A (Ideal.span {f}) a F).Nonempty
   · obtain ⟨F', F'', i, p, w, x₀, hS, hF', hF'', hx₀, hx₀I, hAss'', hAss', hlt⟩ :=
       exists_shortExact_associatedPoints_subset_singleton A (Ideal.span {f}) a F hne
-    have hx₀f : f ∉ x₀.1.asIdeal := fun h =>
+    have hx₀f : f ∉ x₀.val.asIdeal := fun h =>
       hx₀I ((Ideal.span_singleton_le_iff_mem _).2 h)
     -- the quotient with one associated point
     have h'' : IsIso (comparisonMap A (Ideal.span {f}) a F'') := by
@@ -263,11 +263,11 @@ theorem isIso_comparisonMap_span_singleton_of_two_lt_closureLocalDimension
     (hcomplete : IsAdicComplete (Ideal.span {f}) A)
     (hdualizing : ∃ K : DerivedCategory (ModuleCat.{v} A), Dualizing.IsDualizingComplex K)
     (hdimension : ∀ x : (complementZeroLocus A a : Scheme),
-      x ∈ Stacks.Divisors.associatedPoints F → f ∉ x.1.asIdeal →
+      x ∈ Stacks.Divisors.associatedPoints F → f ∉ x.val.asIdeal →
       (∃ y : PrimeSpectrum A,
-        x.1.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
-      ∀ z : PrimeSpectrum A, x.1.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
-        (2 : WithBot ℕ∞) < closureLocalDimension A x.1 z) :
+        x.val.asIdeal ≤ y.asIdeal ∧ f ∈ y.asIdeal ∧ ¬ a ≤ y.asIdeal) →
+      ∀ z : PrimeSpectrum A, x.val.asIdeal ≤ z.asIdeal → a ≤ z.asIdeal →
+        (2 : WithBot ℕ∞) < closureLocalDimension A x.val z) :
     IsIso (comparisonMap A (Ideal.span {f}) a F) :=
   have ⟨hcat, hfib⟩ := isUniversallyCatenary_and_formalFibres_of_isDualizingComplex A hdualizing
   isIso_comparisonMap_span_singleton_of_associatedPoints A a f hcomplete hcat hfib _ F rfl

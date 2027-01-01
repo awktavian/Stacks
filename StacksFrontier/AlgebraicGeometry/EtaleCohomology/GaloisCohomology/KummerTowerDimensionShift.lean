@@ -93,8 +93,8 @@ omit [IsGalois F Ω] in
 /-- An automorphism fixes `F(x)` exactly when it fixes `x`. -/
 theorem mem_fixingSubgroup_adjoin_simple_iff (g : Gal(Ω/F)) (x : Ω) :
     g ∈ (F⟮x⟯).fixingSubgroup ↔ g x = x := by
-  rw [← Subgroup.zpowers_le, ← IntermediateField.le_iff_le, adjoin_simple_le_iff,
-    IntermediateField.mem_fixedField_iff]
+  rw [← Subgroup.zpowers_le, ← IntermediateField.le_fixedField_iff_le_fixingSubgroup,
+    adjoin_simple_le_iff, IntermediateField.mem_fixedField_iff]
   refine ⟨fun h ↦ h g (Subgroup.mem_zpowers g), fun h f hf ↦ ?_⟩
   have hs : g ∈ MulAction.stabilizer Gal(Ω/F) x := h
   exact (Subgroup.zpowers_le.mpr hs) hf
@@ -103,7 +103,7 @@ omit [IsGalois F Ω] in
 /-- An automorphism fixes `F(S)` exactly when it fixes every element of `S`. -/
 theorem mem_fixingSubgroup_adjoin_iff (g : Gal(Ω/F)) (S : Set Ω) :
     g ∈ (adjoin F S).fixingSubgroup ↔ ∀ x ∈ S, g x = x := by
-  rw [← Subgroup.zpowers_le, ← IntermediateField.le_iff_le, adjoin_le_iff]
+  rw [← Subgroup.zpowers_le, ← IntermediateField.le_fixedField_iff_le_fixingSubgroup, adjoin_le_iff]
   refine ⟨fun h x hx ↦ (IntermediateField.mem_fixedField_iff _ _).mp (h hx) g
     (Subgroup.mem_zpowers g), fun h x hx ↦ ?_⟩
   rw [SetLike.mem_coe, IntermediateField.mem_fixedField_iff]

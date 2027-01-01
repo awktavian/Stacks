@@ -40,11 +40,16 @@ of `𝓛`); its étale cohomology is the Zariski cohomology of `G ⊗ 𝒪(1)^{�
 * [Stacks Project, Tag 0DPB](https://stacks.math.columbia.edu/tag/0DPB)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 
@@ -61,19 +66,21 @@ local notation "𝒯" => BigFppfOver.toScheme B integerBase B.contains_integerBa
 /-- A twisting step `M ⊗ N^{⊗ m}` of a quasi-coherent module by an invertible module is
 quasi-coherent. -/
 theorem isQuasicoherentOnSite_twistStep (Z : AlgebraicSpaces B integerBase B.contains_integerBase)
-    (N : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2)
+    (N : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property)
     [hN : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
-      B.contains_integerBase Z.1)
+      B.contains_integerBase Z.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase Z.1 Z.2).O).property N]
-    (m : ℤ) (M : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2)
+        B.contains_integerBase Z.obj Z.property).O).property N]
+    (m : ℤ) (M : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property)
     (hM : M.IsQuasicoherentOnSite) :
-    (Space.twistStep B integerBase B.contains_integerBase Z.1 Z.2 N m M).IsQuasicoherentOnSite :=
+    (Space.twistStep B integerBase B.contains_integerBase Z.obj Z.property N m
+        M).IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.DerivedTensorProduct.isQuasicoherentOnSite_sheafTensor
-    (X := Space.smallEtaleRingedSite B integerBase B.contains_integerBase Z.1 Z.2) M _ hM
+    (X := Space.smallEtaleRingedSite B integerBase B.contains_integerBase Z.obj Z.property) M _ hM
     (Space.isQuasicoherentOnSite_of_isInvertible B integerBase B.contains_integerBase Z _
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _
-        (Space.isInvertible_invertibleTensorPower B integerBase B.contains_integerBase Z.1 Z.2
+        (Space.isInvertible_invertibleTensorPower B integerBase B.contains_integerBase Z.obj
+            Z.property
           N m)))
 
 /-! ### The twisted module on a fibre, read on `ℙⁿ_{κ(t)}` -/
@@ -104,71 +111,81 @@ theorem isQuasicoherentOnSite_fibreModule : (A.fibreModule t).IsQuasicoherentOnS
 
 /-- `𝓛_t`, the pullback of `𝓛` to the fibre `X_t`. -/
 abbrev fibreTwisting : Space.Modules.{u, u} B integerBase B.contains_integerBase
-    (A.fibreSpace t).1 (A.fibreSpace t).2 :=
+    (A.fibreSpace t).obj (A.fibreSpace t).property :=
   (Space.modulePullback B integerBase B.contains_integerBase
     (D.sourceProjection (A.pointTest t))).obj (twistingModule E)
 
 /-- `𝓛_t` is an invertible module on the fibre `X_t`. -/
-instance isInvertible_fibreTwisting :
+theorem isInvertible_fibreTwisting :
     Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
-      B.contains_integerBase (D.space (A.pointTest t)).1)
+      B.contains_integerBase (D.space (A.pointTest t)).obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase (D.space (A.pointTest t)).1 (D.space (A.pointTest t)).2).O).property
+        B.contains_integerBase (D.space (A.pointTest t)).obj
+            (D.space (A.pointTest t)).property).O).property
       (fibreTwisting E A t) :=
   Space.stacksIsInvertible_modulePullback_obj B integerBase B.contains_integerBase _ _
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwisting
+
 /-- `𝓛_t` is invertible, in the spelling of `AlgebraicGeometry.Space.CoherentObject.fibreSpace`. -/
-instance isInvertible_fibreTwisting' :
+theorem isInvertible_fibreTwisting' :
     Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
-      B.contains_integerBase (A.fibreSpace t).1)
+      B.contains_integerBase (A.fibreSpace t).obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase (A.fibreSpace t).1 (A.fibreSpace t).2).O).property
+        B.contains_integerBase (A.fibreSpace t).obj (A.fibreSpace t).property).O).property
       (fibreTwisting E A t) :=
   isInvertible_fibreTwisting E A t
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwisting'
+
 /-- `𝓛` is invertible, in the spelling of the coherent situation underlying `D`. -/
-instance isInvertible_twistingModule' :
+theorem isInvertible_twistingModule' :
     Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
-      B.contains_integerBase D.toCoherentSituation.X.1)
+      B.contains_integerBase D.toCoherentSituation.X.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O).property
+        B.contains_integerBase D.toCoherentSituation.X.obj
+            D.toCoherentSituation.X.property).O).property
       (twistingModule E) :=
   isInvertible_twistingModule E
+
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule'
 
 /-- `𝒪(1)` on `ℙⁿ_{κ(t)}` is invertible. -/
 instance isInvertible_fibreTwistingSheaf :
     SheafOfModules.IsInvertible ((𝒯).obj (fibreSite (n := n) A t)).presheaf
-      ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.2
+      ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.property
       (twistingSheaf n ((𝒯).obj (A.pointScheme t)) 1) :=
   Stacks.AlgebraicGeometry.ProjTwistTensorPow.isInvertibleModule_twistOver n _ 1
 
 /-- `𝒪(1)` on `ℙⁿ_{κ(t)}` is invertible, in the spelling of Stacks 01CU. -/
 instance stacksIsInvertible_fibreTwistingSheaf :
     Stacks.SheafOfModules.IsInvertible ((𝒯).obj (fibreSite (n := n) A t)).presheaf
-      ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.2
+      ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.property
       (twistingSheaf n ((𝒯).obj (A.pointScheme t)) 1) :=
   Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
     (isInvertible_fibreTwistingSheaf A t)
 
 /-- `𝓛_t` read on the algebraic space of `ℙⁿ_{κ(t)}`. -/
 abbrev fibreTwistingRead : Space.Modules.{u, u} B integerBase B.contains_integerBase
-    (schemeSpace (fibreSite (n := n) A t)).1 (schemeSpace (fibreSite (n := n) A t)).2 :=
+    (schemeSpace (fibreSite (n := n) A t)).obj (schemeSpace (fibreSite (n := n) A t)).property :=
   (Space.modulePullback B integerBase B.contains_integerBase
     (spaceIso E (A.pointTest t)).hom).obj (fibreTwisting E A t)
 
 /-- `𝓛_t` read on the algebraic space of `ℙⁿ_{κ(t)}` is an invertible module. -/
-instance isInvertible_fibreTwistingRead :
+theorem isInvertible_fibreTwistingRead :
     Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
-      B.contains_integerBase (schemeSpace (fibreSite (n := n) A t)).1)
+      B.contains_integerBase (schemeSpace (fibreSite (n := n) A t)).obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase (schemeSpace (fibreSite (n := n) A t)).1
-          (schemeSpace (fibreSite (n := n) A t)).2).O).property
+        B.contains_integerBase (schemeSpace (fibreSite (n := n) A t)).obj
+          (schemeSpace (fibreSite (n := n) A t)).property).O).property
       (fibreTwistingRead E A t) :=
   Space.stacksIsInvertible_modulePullback_obj B integerBase B.contains_integerBase _ _
     (hM := isInvertible_fibreTwisting E A t)
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwistingRead
+
 /-- `𝓛_t` read on `h_{ℙⁿ_{κ(t)}}` is invertible, in the spelling of the represented space. -/
-instance isInvertible_fibreTwistingRead' :
+theorem isInvertible_fibreTwistingRead' :
     Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
       B.contains_integerBase (yoneda.obj (fibreSite (n := n) A t)))
       (Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
@@ -177,6 +194,8 @@ instance isInvertible_fibreTwistingRead' :
             (fibreSite (n := n) A t))).O).property
       (fibreTwistingRead E A t) :=
   isInvertible_fibreTwistingRead E A t
+
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwistingRead'
 
 /-- `𝒬_t` on the algebraic space of `ℙⁿ_{κ(t)}` is the associated module of its reading. -/
 def fibreModuleReadIso :
@@ -212,10 +231,10 @@ abbrev fibreReadingTwist (m : ℤ) : ((𝒯).obj (fibreSite (n := n) A t)).Modul
   ((Stacks.SheafOfModules.Tensor.sheafTensor
     ⟨((𝒯).obj (fibreSite (n := n) A t)).presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ ((𝒯).obj (fibreSite (n := n) A t)).presheaf
-        (forget₂ CommRingCat RingCat) ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.2⟩).obj
+        (forget₂ CommRingCat RingCat) ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.property⟩).obj
       (fibreReading E A t)).obj
     (Stacks.SheafOfModules.Invertible.tensorPower ((𝒯).obj (fibreSite (n := n) A t)).presheaf
-      ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.2
+      ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.property
       (twistingSheaf n ((𝒯).obj (A.pointScheme t)) 1) m)
 
 /-- **`𝒬_t ⊗ 𝓛_t^{⊗ m}`, carried to the algebraic space of `ℙⁿ_{κ(t)}`, is the associated module
@@ -223,22 +242,23 @@ of `G ⊗ 𝒪(1)^{⊗ m}`** (Stacks 03EL, 01CU, 03DX). -/
 def fibreTwistStepIso (m : ℤ) :
     (Space.modulePullback B integerBase B.contains_integerBase
         (spaceIso E (A.pointTest t)).hom).obj
-        (Space.twistStep B integerBase B.contains_integerBase (A.fibreSpace t).1
-          (A.fibreSpace t).2 (fibreTwisting E A t) m (A.fibreModule t)) ≅
+        (Space.twistStep B integerBase B.contains_integerBase (A.fibreSpace t).obj
+          (A.fibreSpace t).property (fibreTwisting E A t) m (A.fibreModule t)) ≅
       (fibreAssociated A t).obj (fibreReadingTwist E A t m) :=
   Space.modulePullbackSheafTensorIso B integerBase B.contains_integerBase
       (spaceIso E (A.pointTest t)).hom (A.fibreModule t)
-      (Space.invertibleTensorPower B integerBase B.contains_integerBase (A.fibreSpace t).1
-        (A.fibreSpace t).2 (fibreTwisting E A t) m) ≪≫
+      (Space.invertibleTensorPower B integerBase B.contains_integerBase (A.fibreSpace t).obj
+        (A.fibreSpace t).property (fibreTwisting E A t) m) ≪≫
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       (Space.smallEtaleRingedSite B integerBase B.contains_integerBase
-        (schemeSpace (fibreSite (n := n) A t)).1 (schemeSpace (fibreSite (n := n) A t)).2).O).obj
+        (schemeSpace (fibreSite (n := n) A t)).obj
+            (schemeSpace (fibreSite (n := n) A t)).property).O).obj
         ((Space.modulePullback B integerBase B.contains_integerBase
           (spaceIso E (A.pointTest t)).hom).obj (A.fibreModule t))).mapIso
       (Space.modulePullbackInvertibleTensorPowerIso B integerBase B.contains_integerBase
         (spaceIso E (A.pointTest t)).hom (fibreTwisting E A t) m) ≪≫
     Space.twistStepIso B integerBase B.contains_integerBase
-      (schemeSpace (fibreSite (n := n) A t)).1 (schemeSpace (fibreSite (n := n) A t)).2
+      (schemeSpace (fibreSite (n := n) A t)).obj (schemeSpace (fibreSite (n := n) A t)).property
       (fibreTwistingRead E A t) m (fibreModuleReadIso E A t) ≪≫
     (Space.representedAssociatedModuleTwistStepIso B integerBase B.contains_integerBase
       (fibreSite (n := n) A t) (twistingSheaf n ((𝒯).obj (A.pointScheme t)) 1)
@@ -248,7 +268,7 @@ def fibreTwistStepIso (m : ℤ) :
 twists of `AlgebraicGeometry.ProjectiveQuot.twist`. -/
 def fibreTensorPowerIso (m : ℤ) :
     Stacks.SheafOfModules.Invertible.tensorPower ((𝒯).obj (fibreSite (n := n) A t)).presheaf
-        ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.2
+        ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.property
         (twistingSheaf n ((𝒯).obj (A.pointScheme t)) 1) m ≅
       twistingSheaf n ((𝒯).obj (A.pointScheme t)) m :=
   Stacks.PowerFamilyBridge.tensorPowerModuleIso (projectiveSpaceOver n ((𝒯).obj (A.pointScheme t)))
@@ -260,7 +280,7 @@ def fibreTensorPowerIso (m : ℤ) :
 def fibreReadingTwistIso (m : ℤ) :
     fibreReadingTwist E A t m ≅ projectiveTwist n (fibre t ((reading E A.T).obj A.F)) m :=
   Stacks.SheafOfModules.Invertible.tensorProductIso ((𝒯).obj (fibreSite (n := n) A t)).presheaf
-    ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.2
+    ((𝒯).obj (fibreSite (n := n) A t)).ringCatSheaf.property
     (readingPullbackIso E (A.pointTestHom t) A.F A.quasicoherent) (fibreTensorPowerIso A t m)
 
 /-! ### Euler characteristics -/
@@ -270,8 +290,8 @@ structure morphism to `Spec κ(t)`. -/
 abbrev fibreSpaceFieldHom : A.testScheme.residueField t →+*
     Stacks.Cohomology.SiteModules.GlobalSectionRing
       ((Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase (schemeSpace (fibreSite (n := n) A t)).1
-          (schemeSpace (fibreSite (n := n) A t)).2).O)) :=
+        B.contains_integerBase (schemeSpace (fibreSite (n := n) A t)).obj
+          (schemeSpace (fibreSite (n := n) A t)).property).O)) :=
   (Space.globalSectionsRingHom B integerBase B.contains_integerBase _ _
       (schemeSpaceMap (projectiveSiteStructure B n (A.pointScheme t))).hom).comp
     (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom
@@ -281,12 +301,12 @@ algebraic space of `ℙⁿ_{κ(t)}`**: move along `h_{ℙⁿ_{κ(t)}} ≅ X_t`. 
 theorem twistedEuler_twistingModule_eq (m : ℤ) :
     A.twistedEuler (twistingModule E) t m =
       Space.eulerCharacteristicAlong B integerBase B.contains_integerBase
-        (schemeSpace (fibreSite (n := n) A t)).1 (schemeSpace (fibreSite (n := n) A t)).2
+        (schemeSpace (fibreSite (n := n) A t)).obj (schemeSpace (fibreSite (n := n) A t)).property
         (A.testScheme.residueField t) (fibreSpaceFieldHom A t)
         ((Space.modulePullback B integerBase B.contains_integerBase
           (spaceIso E (A.pointTest t)).hom).obj
-          (Space.twistStep B integerBase B.contains_integerBase (A.fibreSpace t).1
-            (A.fibreSpace t).2 (fibreTwisting E A t) m (A.fibreModule t))) := by
+          (Space.twistStep B integerBase B.contains_integerBase (A.fibreSpace t).obj
+            (A.fibreSpace t).property (fibreTwisting E A t) m (A.fibreModule t))) := by
   have hproj : (spaceIso E (A.pointTest t)).inv.hom ≫
       (schemeSpaceMap (projectiveSiteStructure B n (A.pointScheme t))).hom =
         (D.toCoherentSituation.projection (A.pointTest t)).hom :=
@@ -306,20 +326,21 @@ theorem twistedEuler_twistingModule_eq (m : ℤ) :
       B.contains_integerBase (spaceIso E (A.pointTest t)).inv _ _ _
   have h0 := Space.CoherentObject.twistedEuler_eq_fibreTensorPower (twistingModule E) A t m
   have h3 : ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (Space.smallEtaleRingedSite B integerBase B.contains_integerBase (A.fibreSpace t).1
-        (A.fibreSpace t).2).O).obj (A.fibreModule t)).obj
-      (Space.invertibleTensorPower B integerBase B.contains_integerBase (A.fibreSpace t).1
-        (A.fibreSpace t).2 (fibreTwisting E A t) m) =
-      Space.twistStep B integerBase B.contains_integerBase (A.fibreSpace t).1
-            (A.fibreSpace t).2 (fibreTwisting E A t) m (A.fibreModule t) := rfl
+      (Space.smallEtaleRingedSite B integerBase B.contains_integerBase (A.fibreSpace t).obj
+        (A.fibreSpace t).property).O).obj (A.fibreModule t)).obj
+      (Space.invertibleTensorPower B integerBase B.contains_integerBase (A.fibreSpace t).obj
+        (A.fibreSpace t).property (fibreTwisting E A t) m) =
+      Space.twistStep B integerBase B.contains_integerBase (A.fibreSpace t).obj
+            (A.fibreSpace t).property (fibreTwisting E A t) m (A.fibreModule t) := rfl
   have h4 : A.twistedEuler (twistingModule E) t m =
       Space.eulerCharacteristicAlong B integerBase B.contains_integerBase
-        (A.fibreSpace t).1 (A.fibreSpace t).2 (A.testScheme.residueField t) (A.fibreFieldHom t)
+        (A.fibreSpace t).obj (A.fibreSpace t).property (A.testScheme.residueField
+            t) (A.fibreFieldHom t)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (Space.smallEtaleRingedSite B integerBase B.contains_integerBase (A.fibreSpace t).1
-        (A.fibreSpace t).2).O).obj (A.fibreModule t)).obj
-      (Space.invertibleTensorPower B integerBase B.contains_integerBase (A.fibreSpace t).1
-        (A.fibreSpace t).2 (fibreTwisting E A t) m)) := h0
+      (Space.smallEtaleRingedSite B integerBase B.contains_integerBase (A.fibreSpace t).obj
+        (A.fibreSpace t).property).O).obj (A.fibreModule t)).obj
+      (Space.invertibleTensorPower B integerBase B.contains_integerBase (A.fibreSpace t).obj
+        (A.fibreSpace t).property (fibreTwisting E A t) m)) := h0
   rw [h3] at h4
   exact h4.trans (Space.eulerCharacteristicAlong_modulePullback_of_iso
     (spaceIso E (A.pointTest t)) _ _ _ hc _
@@ -330,7 +351,7 @@ associated module of `G ⊗ 𝒪(1)^{⊗ m}` on the algebraic space of `ℙⁿ_{
 theorem twistedEuler_twistingModule_eq_associated (m : ℤ) :
     A.twistedEuler (twistingModule E) t m =
       Space.eulerCharacteristicAlong B integerBase B.contains_integerBase
-        (schemeSpace (fibreSite (n := n) A t)).1 (schemeSpace (fibreSite (n := n) A t)).2
+        (schemeSpace (fibreSite (n := n) A t)).obj (schemeSpace (fibreSite (n := n) A t)).property
         (A.testScheme.residueField t) (fibreSpaceFieldHom A t)
         ((fibreAssociated A t).obj (fibreReadingTwist E A t m)) :=
   (twistedEuler_twistingModule_eq E A t m).trans
@@ -348,7 +369,7 @@ abbrev fibreZariskiFieldHom : A.testScheme.residueField t →+*
 morphism. -/
 theorem chartToScheme_idChart_projectiveSiteStructure :
     Space.chartToScheme B integerBase B.contains_integerBase
-        (schemeSpace (fibreSite (n := n) A t)).1
+        (schemeSpace (fibreSite (n := n) A t)).obj
         (schemeSpaceMap (projectiveSiteStructure B n (A.pointScheme t))).hom
         (Space.idChart B integerBase B.contains_integerBase (fibreSite (n := n) A t)) =
       projectiveSiteStructure B n (A.pointScheme t) := by
@@ -386,7 +407,7 @@ theorem fibreFieldHom_compatible (a : A.testScheme.residueField t) :
           (Opposite.op (Space.idChart B integerBase B.contains_integerBase
             (fibreSite (n := n) A t)))) (fibreSpaceFieldHom A t a) =
       (Scheme.Γ.map ((𝒯).map (Space.chartToScheme B integerBase B.contains_integerBase
-        (schemeSpace (fibreSite (n := n) A t)).1
+        (schemeSpace (fibreSite (n := n) A t)).obj
         (schemeSpaceMap (projectiveSiteStructure B n (A.pointScheme t))).hom
         (Space.idChart B integerBase B.contains_integerBase (fibreSite (n := n) A t)))).op).hom
         ((Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom a) := rfl
@@ -410,7 +431,7 @@ the Euler characteristic of the module on the scheme** (Stacks 03DW over `κ(t)`
 theorem eulerCharacteristicAlong_fibreAssociated (H : ((𝒯).obj (fibreSite (n := n) A t)).Modules)
     (hH : SheafOfModules.IsQuasicoherent H) :
     Space.eulerCharacteristicAlong B integerBase B.contains_integerBase
-        (schemeSpace (fibreSite (n := n) A t)).1 (schemeSpace (fibreSite (n := n) A t)).2
+        (schemeSpace (fibreSite (n := n) A t)).obj (schemeSpace (fibreSite (n := n) A t)).property
         (A.testScheme.residueField t) (fibreSpaceFieldHom A t) ((fibreAssociated A t).obj H) =
       ∑ᶠ i : ℕ, (-1 : ℤ) ^ i * (Module.finrank (A.testScheme.residueField t)
         (cohomologyOverField (A.testScheme.residueField t)
@@ -456,6 +477,16 @@ theorem twistedEuler_twistingModule_eq_hilbertPolynomial (m : ℤ) :
   exact finrank_cohomologyOverField_eq_of_iso _ _ (fibreReadingTwistIso E A t m) i
 
 end Fibre
+
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwisting
+
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwisting'
+
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwistingRead
+
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_fibreTwistingRead'
+
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule'
 
 /-! ### `Quot^P` with respect to `𝓛` -/
 

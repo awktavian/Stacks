@@ -72,9 +72,9 @@ point of `X` with residue field `k`. There is a constant `γ` such that, wheneve
 `q ^ ν = r²` with `r = p ^ e` and `r > γ² + 3γ + 1`, every finite set `S` of closed points other
 than `P₀` whose degrees divide `ν` has `∑_{x ∈ S} deg x + 1 ≤ q ^ ν + (2γ + 1) r`. -/
 theorem exists_sum_curveDeg_add_one_le [Fintype k] (pr : ℕ) [Fact pr.Prime] [CharP k pr]
-    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.1} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
+    (P₀ : CurvePlace X) (hcl : IsClosed ({P₀.val} : Set X)) (hP₀ : curveDeg k p P₀ = 1)
     (hsurj : Function.Surjective fun c : k =>
-      IsLocalRing.residue (X.presheaf.stalk P₀.1) ((fieldToStalk p P₀.1).hom c)) :
+      IsLocalRing.residue (X.presheaf.stalk P₀.val) ((fieldToStalk p P₀.val).hom c)) :
     ∃ γ : ℕ, ∀ e ν : ℕ, Fintype.card k ^ ν = pr ^ e * pr ^ e → γ ^ 2 + 3 * γ + 1 < pr ^ e →
       ∀ S : Finset (CurvePlace X), P₀ ∉ S → (∀ P ∈ S, curveDeg k p P ∣ ν) →
         ∑ P ∈ S, curveDeg k p P + 1 ≤ pr ^ e * pr ^ e + (2 * γ + 1) * pr ^ e := by
@@ -83,18 +83,18 @@ theorem exists_sum_curveDeg_add_one_le [Fintype k] (pr : ℕ) [Fact pr.Prime] [C
     charP_of_injective_algebraMap (algebraMap k X.functionField).injective pr
   have hD := hasDegreeFormula_curveVal hdvr k p
   have hres : IsResidueRational (k := k) (curveVal hdvr P₀) := by
-    have := hdvr P₀.1 P₀.2
-    exact isResidueRational_schemeVal p P₀.2 hsurj
+    have := hdvr P₀.val P₀.property
+    exact isResidueRational_schemeVal p P₀.property hsurj
   obtain ⟨e₀, a, b, ha, ha0, hae, hb, hb0, hbe⟩ :=
     exists_consecutive_poleOrders hdvr k p P₀ hP₀ hcl
   have hRR := pow_le_natCard_poleSpace hD hP₀ hres e₀ ha ha0 hae hb hb0 hbe
   refine ⟨e₀ * e₀, fun e ν hq hr S hS₀ hSdeg => ?_⟩
   refine sum_deg_add_one_le pr e hD hP₀ hP₀ hres (e₀ * e₀) hRR hr id (fun n y hy => hy) S hS₀
     fun P hP n y hy => ?_
-  have := hdvr P.1 P.2
+  have := hdvr P.val P.property
   have hPP₀ : P ≠ P₀ := fun h => hS₀ (h ▸ hP)
-  have h := one_le_schemeVal_sub_pow P.2 (pr ^ e * pr ^ e)
-    (fun c => by rw [← hq]; exact pow_card_pow_residueField p P.1 (hSdeg P hP) c)
+  have h := one_le_schemeVal_sub_pow (pr ^ e * pr ^ e)
+    (fun c => by rw [← hq]; exact pow_card_pow_residueField p P.val (hSdeg P hP) c)
     (hy.2 P hPP₀)
   exact h
 

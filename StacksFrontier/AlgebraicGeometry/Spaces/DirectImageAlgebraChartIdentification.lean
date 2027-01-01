@@ -118,8 +118,8 @@ chart `Y ×_X V`, by `AlgebraicGeometry.Space.pushforwardAlgebraSectionsIso`, an
 `V` read through that identification: a ring map `Γ(Y ×_X V) ⟶ 𝒜(V)`. -/
 def pushforwardAlgebraChartComparison {X : AlgebraicSpaces B S hS} {Y : Over X}
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : pushforwardAlgebra B S hS Y ⟶ A)
-    (V : SmallEtale B S hS X.1) :
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : pushforwardAlgebra B S hS Y ⟶ A)
+    (V : SmallEtale B S hS X.obj) :
     Γ(chartScheme ((smallBaseChange B S hS Y.hom hY).obj V), ⊤) ⟶ A.right.obj.obj (op V) :=
   (pushforwardAlgebraSectionsIso B S hS Y hY V).inv ≫ φ.right.hom.app (op V)
 
@@ -127,8 +127,8 @@ def pushforwardAlgebraChartComparison {X : AlgebraicSpaces B S hS} {Y : Over X}
 identification of those sections with the regular functions on the base-changed chart. -/
 theorem right_app_eq_pushforwardAlgebraChartComparison {X : AlgebraicSpaces B S hS}
     {Y : Over X} (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : pushforwardAlgebra B S hS Y ⟶ A)
-    (V : SmallEtale B S hS X.1) :
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : pushforwardAlgebra B S hS Y ⟶ A)
+    (V : SmallEtale B S hS X.obj) :
     φ.right.hom.app (op V) =
       (pushforwardAlgebraSectionsIso B S hS Y hY V).hom ≫
         pushforwardAlgebraChartComparison B S hS hY φ V := by
@@ -140,8 +140,8 @@ every chart**: a morphism `φ : Y.hom_* 𝒪_Y ⟶ 𝒜` of algebra sheaves whos
 chart of `X` is an isomorphism. -/
 theorem isIso_of_isIso_pushforwardAlgebraChartComparison {X : AlgebraicSpaces B S hS}
     {Y : Over X} (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : pushforwardAlgebra B S hS Y ⟶ A)
-    (h : ∀ V : SmallEtale B S hS X.1,
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : pushforwardAlgebra B S hS Y ⟶ A)
+    (h : ∀ V : SmallEtale B S hS X.obj,
       IsIso (pushforwardAlgebraChartComparison B S hS hY φ V)) :
     IsIso φ := by
   refine AlgebraSheaf.isIso_of_isIso_right_app φ fun U => ?_
@@ -153,8 +153,8 @@ theorem isIso_of_isIso_pushforwardAlgebraChartComparison {X : AlgebraicSpaces B 
 every chart**, as an isomorphism of algebra sheaves rather than as invertibility of `φ`. -/
 def pushforwardAlgebraIsoOfChartComparison {X : AlgebraicSpaces B S hS} {Y : Over X}
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (φ : pushforwardAlgebra B S hS Y ⟶ A)
-    (h : ∀ V : SmallEtale B S hS X.1,
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (φ : pushforwardAlgebra B S hS Y ⟶ A)
+    (h : ∀ V : SmallEtale B S hS X.obj,
       IsIso (pushforwardAlgebraChartComparison B S hS hY φ V)) :
     pushforwardAlgebra B S hS Y ≅ A :=
   haveI := isIso_of_isIso_pushforwardAlgebraChartComparison B S hS hY φ h
@@ -172,7 +172,7 @@ algebra `𝒜` lies in the essential image of
 theorem essImage_affinePushforwardAlgebraFunctor_of_isIso_chartComparison
     {X : AlgebraicSpaces B S hS} (A : QuasicoherentAlgebra B S hS X)
     (Y : AffineOver B S hS X) (φ : pushforwardAlgebra B S hS Y.obj ⟶ A.obj)
-    (h : ∀ V : SmallEtale B S hS X.1,
+    (h : ∀ V : SmallEtale B S hS X.obj,
       IsIso (pushforwardAlgebraChartComparison B S hS
         (relativelyRepresentable_of_isAffineHom B S hS Y.obj.hom Y.property) φ V)) :
     (quasicoherentPushforwardAlgebraFunctor B S hS X).essImage A :=
@@ -205,7 +205,7 @@ chart.**  For a quasi-coherent sheaf `𝒜` of `𝒪_X`-algebras and an étale s
 the global functions on the relative spectrum over `V` of the restriction `𝒜|_V` are the
 sections `𝒜(V)`. -/
 def relativeSpecChartSectionsIso (A : QuasicoherentAlgebra B S hS X)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     Γ(Stacks.AffineAlgebraEquivalence.relativeSpec (A.obj.restrictToChartScheme B S hS V), ⊤) ≅
       A.obj.right.obj.obj (op V) :=
   relativeSpecSectionsTopIso (A.obj.restrictToChartScheme B S hS V) ≪≫

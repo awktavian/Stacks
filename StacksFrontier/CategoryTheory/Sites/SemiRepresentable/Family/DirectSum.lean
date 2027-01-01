@@ -642,13 +642,15 @@ noncomputable def morphismRestrCompEquivalenceIso :
 
 /-- `f_i^*` has a left adjoint: it is restriction along a continuous functor whose source is
 essentially small. -/
-instance morphismComponentRestr_isRightAdjoint (i : K.I) :
+theorem morphismComponentRestr_isRightAdjoint (i : K.I) :
     (morphismComponentRestr X f i).IsRightAdjoint :=
   Stacks.Sheaves.ToposPullback.isRightAdjoint_restrictionModules
     (X.J.over (K.obj i)) (componentwiseTopology X.J L)
     (Over.map (f.φ i) ⋙
       CategoryTheory.Sigma.incl (C := fun k : L.I => Over (L.obj k)) (f.f i))
     (familyLocalizationRingSheaf X L)
+
+attribute [local instance] AlgebraicGeometry.RingedSite.morphismComponentRestr_isRightAdjoint
 
 /-- The `i`-th summand of `f_!`: the left adjoint of `f_i^*`. -/
 noncomputable abbrev morphismComponentLowerShriek (i : K.I) :

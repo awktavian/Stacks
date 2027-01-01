@@ -254,7 +254,7 @@ theorem complementCohomologyZeroEquivSections_naturality
     complementCohomologyZeroEquivSections D N
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map (D.complement.map g) x) =
       (complementSectionsFunctor A I).map g (complementCohomologyZeroEquivSections D M x) := by
-  show complementSectionsHom I (associatedSheaf A N)
+  change complementSectionsHom I (associatedSheaf A N)
       (D.sectionsIso N ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) 0).map
         (D.complement.map g) x)) = _
   rw [D.sectionsIso_naturality g x]
@@ -425,13 +425,13 @@ def sectionsTransition (A : Type u) [CommRing A] (I : Ideal A) (f : A)
     (M : ModuleCat.{u} A) (n : ℕ) :
     sectionsModPower A I f M (n + 1) ⟶ sectionsModPower A I f M n :=
   ((modulesSpecToSheaf.map
-    (tilde.map (R := .of A) (quotientTransition A f M n))).1.app _)
+    (tilde.map (R := .of A) (quotientTransition A f M n))).hom.app _)
 
 /-- The inverse limit of the modules of sections of `(M / fⁿM)̃`, represented as
 compatible sequences. -/
 def compatibleSections (A : Type u) [CommRing A] (I : Ideal A) (f : A)
     (M : ModuleCat.{u} A) : Submodule A (∀ n, sectionsModPower A I f M n) where
-  carrier x := ∀ n, sectionsTransition A I f M n (x (n + 1)) = x n
+  carrier := {x | ∀ n, sectionsTransition A I f M n (x (n + 1)) = x n}
   zero_mem' n := by simp
   add_mem' hx hy n := by simp [hx n, hy n]
   smul_mem' a x hx n := by simp [hx n]
@@ -444,7 +444,7 @@ def sections (A : Type u) [CommRing A] (I : Ideal A)
 /-- The map on sections induced by `M → M / fⁿM`. -/
 def sectionQuotientMap (A : Type u) [CommRing A] (I : Ideal A) (f : A)
     (M : ModuleCat.{u} A) (n : ℕ) : sections A I M ⟶ sectionsModPower A I f M n :=
-  ((modulesSpecToSheaf.map (tilde.map (R := .of A) (quotientMap A f M n))).1.app _)
+  ((modulesSpecToSheaf.map (tilde.map (R := .of A) (quotientMap A f M n))).hom.app _)
 
 /-- The canonical map from sections of `M̃` to the inverse limit of the sections of
 `(M / fⁿM)̃`. -/
@@ -461,7 +461,7 @@ def sectionsToLimit (A : Type u) [CommRing A] (I : Ideal A) (f : A)
       congr 1
     have hs := congrArg (fun k ↦ modulesSpecToSheaf.map k) ht
     rw [CategoryTheory.Functor.map_comp] at hs
-    have ha := congrArg (fun k ↦ k.1.app (.op (openComplement A I))) hs
+    have ha := congrArg (fun k ↦ k.hom.app (.op (openComplement A I))) hs
     exact congrArg (fun k : sections A I M ⟶ sectionsModPower A I f M n ↦ k.hom x) ha⟩
   map_add' x y := by ext n; simp
   map_smul' a x := Subtype.ext <| funext fun n ↦ map_smul (sectionQuotientMap A I f M n).hom a x

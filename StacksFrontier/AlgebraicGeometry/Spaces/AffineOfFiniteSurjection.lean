@@ -376,16 +376,16 @@ theorem isAffineSpace_of_isFinite_of_isFinitePresentation_of_isTerminal
   let β : M.targetLimit ≅ Y :=
     @asIso _ _ _ _ (pullback.fst (limit.π M.base (op M.initial)) (𝟙 _)) hfst ≪≫ e.symm
   have hsq : M.mapLimit = α.hom ≫ f ≫ β.inv := by
-    rw [← cancel_mono β.hom]
+    rw [← Iso.cancel_iso_hom_right _ _ β]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-    rw [← cancel_mono e.hom]
+    rw [← Iso.cancel_iso_hom_right _ _ e]
     have h1 : M.mapLimit ≫ β.hom ≫ e.hom = pullback.fst (limit.π A.diagram i) X₀.hom := by
       simp only [β, Iso.trans_hom, Iso.symm_hom, Category.assoc, Iso.inv_hom_id, Category.comp_id]
       exact M.mapLimit_fst
     have h2 : eX.inv.left ≫ f ≫ e.hom = pullback.snd X₀.hom (limit.π A.diagram i) := Over.w eX.inv
     simp only [Category.assoc] at h1 ⊢
     rw [h1]
-    show _ = (pullbackSymmetry (limit.π A.diagram i) X₀.hom).hom ≫ eX.inv.left ≫ f ≫ e.hom
+    change _ = (pullbackSymmetry (limit.π A.diagram i) X₀.hom).hom ≫ eX.inv.left ≫ f ≫ e.hom
     rw [h2, pullbackSymmetry_hom_comp_snd]
   have hfinLim : IsFinite B (⊤_ Scheme.{u}) hZ M.mapLimit := by
     rw [hsq]
@@ -410,7 +410,7 @@ theorem isAffineSpace_of_isFinite_of_isFinitePresentation_of_isTerminal
     (M.stagesSourceDescentSituation).exists_isAffineSpace_system_obj_of_siteContainsBaseChangeLimits
       hconvS (IsAffineSpace.of_iso haff α.symm)
   obtain ⟨m₁, h₁, h₂⟩ := exists_ge_ge i₁ i₂
-  obtain ⟨m, h₃, h₄⟩ := exists_ge_ge m₁ k.1
+  obtain ⟨m, h₃, h₄⟩ := exists_ge_ge m₁ k.val
   have hm : M.initial ≤ m := hi₁.trans (h₁.trans h₃)
   have hfinm : IsFinite B (⊤_ Scheme.{u}) hZ (M.mapAt m hm) :=
     M.isFinite_mapAt_of_le hi₁ (h₁.trans h₃) hfin₁
@@ -480,6 +480,7 @@ some `X_a` is affine. As `f` factors through `X_a ⟶ Y`, the latter is surjecti
 morphism of finite presentation,
 `AlgebraicGeometry.Space.isAffineSpace_of_isFinite_of_isFinitePresentation_of_isSurjective`, which
 runs through Stacks 07SU, 07SK, 084Z, 07SN, 07SQ and 07VP, concludes. -/
+@[stacks 07VS "the target of a finite surjection from an affine algebraic space is affine"]
 theorem isAffineSpace_target_of_isFinite_of_isSurjective
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)

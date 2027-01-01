@@ -88,7 +88,7 @@ Stacks 0822 has the integral closure for its algebra, and is identified with `T`
 theorem isIntegrallyClosed_pushforwardAlgebra_of_isRelativeNormalization_id
     {T Y : AlgebraicSpaces B S hS} (q : Y ⟶ T) (hqc : IsQuasiCompact B S hS q.hom)
     (hqs : IsQuasiSeparated B S hS q.hom)
-    (h : IsRelativeNormalization B S hS q.hom (𝟙 T.1) q.hom) :
+    (h : IsRelativeNormalization B S hS q.hom (𝟙 T.obj) q.hom) :
     (pushforwardAlgebra B S hS (Over.mk q)).IsIntegrallyClosed :=
   isIntegrallyClosed_of_isRelativeNormalization_id B S hS q h
     (normalizationInQcqsAffineOver B S hS q hqc hqs) (toNormalizationInQcqsOver q hqc hqs)
@@ -207,7 +207,7 @@ theorem existsUnique_iso_normalizationInQcqs_baseChange_of_isSmooth (f : Y₁ �
     (sqP : IsPullback p q φ (normalizationInQcqsHom B S hS f hfqc hfqs)) {f₂P : Y₂ ⟶ P}
     (h₁ : f₂P ≫ q = g ≫ toNormalizationInQcqs f hfqc hfqs) (h₂ : f₂P ≫ p = f₂) :
     ∃ (hqc₂ : IsQuasiCompact B S hS f₂.hom) (hqs₂ : IsQuasiSeparated B S hS f₂.hom),
-      ∃! e : (normalizationInQcqs B S hS f₂ hqc₂ hqs₂).1 ≅ P.1,
+      ∃! e : (normalizationInQcqs B S hS f₂ hqc₂ hqs₂).obj ≅ P.obj,
         (toNormalizationInQcqs f₂ hqc₂ hqs₂).hom ≫ e.hom = f₂P.hom ∧
           e.hom ≫ p.hom = (normalizationInQcqsHom B S hS f₂ hqc₂ hqs₂).hom := by
   have hsq : IsPullback g.hom f₂.hom f.hom φ.hom := sq.map (ObjectProperty.ι _)
@@ -220,8 +220,9 @@ theorem existsUnique_iso_normalizationInQcqs_baseChange_of_isSmooth (f : Y₁ �
     hsqP.hom_ext (by rw [hnorm₁.baseChangeFactorization_fst]; exact congrArg (·.hom) h₂.symm)
       (by rw [hnorm₁.baseChangeFactorization_snd]; exact congrArg (·.hom) h₁.symm)
   obtain ⟨e, ⟨he₁, he₂⟩, heu⟩ := hnorm₁.existsUnique_iso_baseChange_of_isSmooth
-    (isRelativeNormalization_normalizationInQcqs f₂ hqc₂ hqs₂) X₁.2 X₂.2 Y₁.2
-    (normalizationInQcqs B S hS f hfqc hfqs).2 (normalizationInQcqs B S hS f₂ hqc₂ hqs₂).2
+    (isRelativeNormalization_normalizationInQcqs f₂ hqc₂ hqs₂) X₁.property X₂.property Y₁.property
+    (normalizationInQcqs B S hS f hfqc hfqs).property (normalizationInQcqs B S hS f₂ hqc₂
+        hqs₂).property
     hfqc hfqs hφ hsq hsqP
   refine ⟨hqc₂, hqs₂, e, ⟨he₁.trans hfac, he₂⟩, fun e' ⟨he₁', he₂'⟩ => heu e' ⟨?_, he₂'⟩⟩
   rw [hfac]

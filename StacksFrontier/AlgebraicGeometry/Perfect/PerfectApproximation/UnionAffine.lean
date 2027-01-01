@@ -135,7 +135,7 @@ theorem approximationByPerfectComplexes_sup_affine (X : Scheme.{u}) (U V : X.Ope
     have hx : x ∈ (⊤ : X.Opens) := trivial
     rwa [← hcover] at hx
   -- the part of `T` outside `U` is a closed subset of `V`
-  have hT'closed : IsClosed (T \ (U : Set X)) := hT.sdiff U.2
+  have hT'closed : IsClosed (T \ (U : Set X)) := hT.sdiff U.is_open'
   have hT'V : T \ (U : Set X) ⊆ (V : Set X) := fun x hx => (hmem x).resolve_left hx.2
   -- the two integers of Tag 08EN
   obtain ⟨a, ha0, ha⟩ := exists_nonneg_of_approximationByPerfectComplexes hUapp
@@ -151,7 +151,7 @@ theorem approximationByPerfectComplexes_sup_affine (X : Scheme.{u}) (U V : X.Ope
         rw [Scheme.Opens.range_ι]
         simpa using hUVc
       have hVUopen : IsOpen (⇑V.ι.base ⁻¹' (U : Set X)) :=
-        U.2.preimage V.ι.base.hom.continuous
+        U.is_open'.preimage V.ι.base.hom.continuous
       have hsets : ((⇑V.ι.base ⁻¹' (T \ (U : Set X)))ᶜ : Set (V : Scheme.{u})) =
           (⇑V.ι.base ⁻¹' (Tᶜ)) ∪ (⇑V.ι.base ⁻¹' (U : Set X)) := by
         ext y
@@ -170,7 +170,7 @@ theorem approximationByPerfectComplexes_sup_affine (X : Scheme.{u}) (U V : X.Ope
     rw [← Set.preimage_compl]
     refine Stacks.Perfect.LiftingComplexes.isCompact_preimage hVaff.fromSpec (Tᶜ) ?_
     rw [hVaff.range_fromSpec]
-    exact hTc hVaff.isCompact V.2
+    exact hTc hVaff.isCompact V.is_open'
   have hW : IsCompact ((hVaff.fromSpec ⁻¹ᵁ U.ι.opensRange : (Spec Γ(X, V)).Opens) :
       Set (Spec Γ(X, V))) := by
     change IsCompact (⇑hVaff.fromSpec.base ⁻¹' ((U.ι.opensRange : X.Opens) : Set X))

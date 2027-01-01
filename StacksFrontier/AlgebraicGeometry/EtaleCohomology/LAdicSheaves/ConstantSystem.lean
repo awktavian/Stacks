@@ -51,7 +51,7 @@ namespace AlgebraicGeometry
 section Generator
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type r) [CommRing R]
-  (U : SmallEtale B X.1 X.property)
+  (U : SmallEtale B X.obj X.property)
 
 /-- The generator of `j_{U!}\underline{R}_U`: the section over `U` of the extension by zero at
 `U` of the constant free rank-one module sheaf that corresponds, under
@@ -65,7 +65,7 @@ public def moduleShriekConstantGenerator :
 morphism out of `j_{U!}\underline{R}_U` is the image under it of
 `AlgebraicGeometry.moduleShriekConstantGenerator`. -/
 public theorem moduleShriekConstantSectionEquiv_apply
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} R))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} R))
     (g : moduleShriekConstant.{u, r, r} B X R U ⟶ F) :
     moduleShriekConstantSectionEquiv.{u, r, r} B X R U F g =
       (g.hom.app (op U)).hom (moduleShriekConstantGenerator B X R U) := by
@@ -78,7 +78,7 @@ public theorem moduleShriekConstantSectionEquiv_apply
 /-- A morphism out of `j_{U!}\underline{R}_U` built from a section by
 `AlgebraicGeometry.moduleShriekConstantSectionEquiv` carries the generator to that section. -/
 private theorem moduleShriekConstantSectionEquiv_symm_generator
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{max (u + 1) r} R))
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{max (u + 1) r} R))
     (s : (forget (ModuleCat.{max (u + 1) r} R)).obj (F.obj.obj (op U))) :
     (((moduleShriekConstantSectionEquiv.{u, r, r} B X R U F).symm s).hom.app (op U)).hom
       (moduleShriekConstantGenerator B X R U) = s := by
@@ -113,16 +113,16 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
-variable (U : SmallEtale B X.1 X.property)
+variable (U : SmallEtale B X.obj X.property)
 
 /-- The level `n` sheaf of the system: the extension by zero at `U` of the constant free
 rank-one `ℤ/ℓⁿ⁺¹ℤ`-module sheaf. -/
@@ -167,13 +167,13 @@ public def LAdicSheaf.shriekConstantReductionInv (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ n : ℕ, HasWeakSheafify
-    (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The transition map carries the generator at level `n + 1` to the generator at level `n`. -/
 public theorem LAdicSheaf.shriekConstantTransition_generator (n : ℕ) :
@@ -185,10 +185,10 @@ public theorem LAdicSheaf.shriekConstantTransition_generator (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The unit of the scalar reduction/restriction adjunction carries the generator at level
 `n + 1` to `Stacks.EtaleCohomology.LAdicSheaf.shriekConstantUnitSection`. -/
@@ -202,10 +202,10 @@ public theorem LAdicSheaf.shriekConstantUnit_generator (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- `Stacks.EtaleCohomology.LAdicSheaf.shriekConstantReductionInv` carries the generator at
 level `n` to `Stacks.EtaleCohomology.LAdicSheaf.shriekConstantUnitSection`. -/
@@ -218,10 +218,10 @@ public theorem LAdicSheaf.shriekConstantReductionInv_generator (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The mate of the transition map corresponds to the transition map under the scalar
 reduction/restriction adjunction. -/
@@ -235,10 +235,10 @@ public theorem LAdicSheaf.homEquiv_shriekConstantReduction (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The mate of the transition map carries
 `Stacks.EtaleCohomology.LAdicSheaf.shriekConstantUnitSection` to the generator at level `n`. -/
@@ -268,10 +268,10 @@ public theorem LAdicSheaf.shriekConstantReduction_unitSection (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- The mate of the transition map of the system of extensions by zero of the constant free
 rank-one module sheaves is an isomorphism, with inverse
@@ -317,7 +317,7 @@ public theorem LAdicSheaf.isIso_shriekConstantReduction (n : ℕ) :
 
 section System
 
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
   [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
 
 /-- The ℓ-adic sheaf of extensions by zero of the constant free rank-one module sheaves at a
@@ -343,7 +343,7 @@ public theorem LAdicSheaf.shriekConstantSystem_level
 /-- The constant ℓ-adic sheaf: the system at the final object `X / X` of the small étale site,
 whose level `n` is the constant free rank-one `ℤ/ℓⁿ⁺¹ℤ`-module sheaf. -/
 public def LAdicSheaf.constantSystem : LAdicSheaf.{u, u + 1} B X ℓ :=
-  LAdicSheaf.shriekConstantSystem B X ℓ (SmallEtale.final B X.1 X.property)
+  LAdicSheaf.shriekConstantSystem B X ℓ (SmallEtale.final B X.obj X.property)
 
 /-- The level `n` of `Stacks.EtaleCohomology.LAdicSheaf.constantSystem` is the extension by zero
 at the final object of the small étale site of the constant free rank-one `ℤ/ℓⁿ⁺¹ℤ`-module
@@ -352,7 +352,7 @@ sheaf. -/
 public theorem LAdicSheaf.constantSystem_level (n : ℕ) :
     (LAdicSheaf.constantSystem B X ℓ).level n =
       moduleShriekConstant.{u, 0, 0} B X (ZMod (ℓ ^ (n + 1)))
-        (SmallEtale.final B X.1 X.property) := rfl
+        (SmallEtale.final B X.obj X.property) := rfl
 
 end System
 

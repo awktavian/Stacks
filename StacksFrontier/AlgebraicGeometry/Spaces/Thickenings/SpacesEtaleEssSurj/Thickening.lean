@@ -35,10 +35,10 @@ variable {f : X ⟶ Y} {C : SpacesEtale B S hS X}
 a chart `ζ` of `Y` by an object `Z` of the site, the base change of the inclusion of a thickening
 `G ⊂ Y` along `ζ` is represented by an object `J` of the site, and the morphism `j : J ⟶ Z` is a
 closed immersion of schemes which is surjective on points. -/
-theorem exists_chart_isClosedImmersion_of_isThickening {G : Subfunctor Y.1}
-    (hG : IsThickening B S hS Y G) (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.1) :
+theorem exists_chart_isClosedImmersion_of_isThickening {G : Subfunctor Y.obj}
+    (hG : IsThickening B S hS Y G) (Z : BigFppfOver B S hS) (ζ : yoneda.obj Z ⟶ Y.obj) :
     ∃ (J : BigFppfOver B S hS) (j : J ⟶ Z)
-        (η : yoneda.obj J ⟶ (IsThickening.space B S hS hG).1),
+        (η : yoneda.obj J ⟶ (IsThickening.space B S hS hG).obj),
       IsPullback (yoneda.map j) η ζ (IsThickening.inclusion B S hS hG).hom ∧
         _root_.AlgebraicGeometry.IsClosedImmersion
           ((BigFppfOver.toScheme B S hS).map j) ∧
@@ -51,17 +51,17 @@ theorem exists_chart_isClosedImmersion_of_isThickening {G : Subfunctor Y.1}
 
 /-- Two morphisms over `Y` into an algebraic space unramified over `Y` which agree after composing
 with a base change of the inclusion of a thickening are equal. -/
-theorem hom_ext_presheaf_of_isThickening {G : Subfunctor Y.1}
+theorem hom_ext_presheaf_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G)
     {F Gp H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hGp : IsAlgebraicSpace B S hS Gp)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ (IsThickening.space B S hS hG).1}
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ (IsThickening.space B S hS hG).obj}
     (hpb : IsPullback π q v (IsThickening.inclusion B S hS hG).hom)
-    (w : Gp ⟶ Y.1) (hw : IsUnramified B S hS w) (α β : F ⟶ Gp)
+    (w : Gp ⟶ Y.obj) (hw : IsUnramified B S hS w) (α β : F ⟶ Gp)
     (hα : α ≫ w = v) (hβ : β ≫ w = v) (h : π ≫ α = π ≫ β) : α = β := by
   have hH : IsAlgebraicSpace B S hS H :=
-    isAlgebraicSpace_of_isPullback hF (IsThickening.space B S hS hG).2 Y.2.isSheaf
-      Y.2.diagonal_representable hpb
+    isAlgebraicSpace_of_isPullback hF (IsThickening.space B S hS hG).property Y.property.isSheaf
+      Y.property.diagonal_representable hpb
   have hπ : IsSurjective B S hS π :=
     isSurjective_of_isPullback B S hS
       (p := (ObjectProperty.homMk q :
@@ -70,21 +70,21 @@ theorem hom_ext_presheaf_of_isThickening {G : Subfunctor Y.1}
       (g := IsThickening.inclusion B S hS hG)
       (f := (ObjectProperty.homMk v : (⟨F, hF⟩ : AlgebraicSpaces B S hS) ⟶ Y))
       (IsPullback.of_map_of_faithful (ObjectProperty.ι _) hpb.flip) hG.2
-  exact eq_of_comp_eq_of_isSurjective B S hS hGp Y.2 w hw α β (by rw [hα, hβ]) π hπ h
+  exact eq_of_comp_eq_of_isSurjective B S hS hGp Y.property w hw α β (by rw [hα, hβ]) π hπ h
 
 /-- Let `G ⊂ Y` be a thickening of algebraic spaces over `S`, let `v : F ⟶ Y.1` and
 `w : Gp ⟶ Y.1` be étale with `F` and `Gp` algebraic spaces, and let `π : H ⟶ F` be a base change
 of the inclusion of the thickening. Every morphism `H ⟶ Gp` over `Y` extends to a morphism
 `F ⟶ Gp` over `Y`. -/
 @[sga "1 I 5.6" "existence clause"]
-theorem exists_hom_presheaf_of_isThickening {G : Subfunctor Y.1}
+theorem exists_hom_presheaf_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G)
     {F Gp H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hGp : IsAlgebraicSpace B S hS Gp)
-    {v : F ⟶ Y.1} (hv : IsEtale B S hS v)
-    {π : H ⟶ F} {q : H ⟶ (IsThickening.space B S hS hG).1}
+    {v : F ⟶ Y.obj} (hv : IsEtale B S hS v)
+    {π : H ⟶ F} {q : H ⟶ (IsThickening.space B S hS hG).obj}
     (hpb : IsPullback π q v (IsThickening.inclusion B S hS hG).hom)
-    (w : Gp ⟶ Y.1) (hw : IsEtale B S hS w)
+    (w : Gp ⟶ Y.obj) (hw : IsEtale B S hS w)
     (d : H ⟶ Gp) (hd : d ≫ w = π ≫ v) :
     ∃ α : F ⟶ Gp, π ≫ α = d ∧ α ≫ w = v := by
   let V' : SpacesEtale B S hS Y :=
@@ -94,42 +94,42 @@ theorem exists_hom_presheaf_of_isThickening {G : Subfunctor Y.1}
   have sq : ∀ V : SpacesEtale B S hS Y, IsPullback
       ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).projection.app V).hom
       (((spacesBaseChange B S hS
-        (IsThickening.inclusion B S hS hG)).functor.obj V).1.hom).hom V.1.hom.hom
+        (IsThickening.inclusion B S hS hG)).functor.obj V).obj.hom).hom V.obj.hom.hom
       (IsThickening.inclusion B S hS hG).hom := fun V ↦
     AlgebraicSpaces.isPullback_hom B S hS
       ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).isPullback V)
   have sqV' := sq V'
   have sqV := sq V
   obtain ⟨θ, hθiso, hθ⟩ : ∃ θ : H ⟶ ((spacesBaseChange B S hS
-      (IsThickening.inclusion B S hS hG)).functor.obj V').1.left.1,
+      (IsThickening.inclusion B S hS hG)).functor.obj V').obj.left.obj,
       IsIso θ ∧ θ ≫ ((spacesBaseChange B S hS
         (IsThickening.inclusion B S hS hG)).projection.app V').hom = π :=
     ⟨(hpb.isoIsPullback _ _ sqV').hom, inferInstance,
       IsPullback.isoIsPullback_hom_fst _ _ hpb sqV'⟩
   have := hθiso
   have hcond : (inv θ ≫ d) ≫ w = (((spacesBaseChange B S hS
-      (IsThickening.inclusion B S hS hG)).functor.obj V').1.hom).hom ≫
+      (IsThickening.inclusion B S hS hG)).functor.obj V').obj.hom).hom ≫
         (IsThickening.inclusion B S hS hG).hom := by
     rw [Category.assoc, hd, ← hθ, Category.assoc, IsIso.inv_hom_id_assoc]
     exact sqV'.w
   obtain ⟨cpre, hcpre₁, hcpre₂⟩ : ∃ cpre : ((spacesBaseChange B S hS
-      (IsThickening.inclusion B S hS hG)).functor.obj V').1.left.1 ⟶
+      (IsThickening.inclusion B S hS hG)).functor.obj V').obj.left.obj ⟶
         ((spacesBaseChange B S hS
-          (IsThickening.inclusion B S hS hG)).functor.obj V).1.left.1,
+          (IsThickening.inclusion B S hS hG)).functor.obj V).obj.left.obj,
       cpre ≫ ((spacesBaseChange B S hS
           (IsThickening.inclusion B S hS hG)).projection.app V).hom = inv θ ≫ d ∧
         cpre ≫ (((spacesBaseChange B S hS
-          (IsThickening.inclusion B S hS hG)).functor.obj V).1.hom).hom =
+          (IsThickening.inclusion B S hS hG)).functor.obj V).obj.hom).hom =
             (((spacesBaseChange B S hS
-              (IsThickening.inclusion B S hS hG)).functor.obj V').1.hom).hom :=
+              (IsThickening.inclusion B S hS hG)).functor.obj V').obj.hom).hom :=
     ⟨sqV.lift _ _ hcond, sqV.lift_fst _ _ hcond, sqV.lift_snd _ _ hcond⟩
   have hc : (ObjectProperty.homMk cpre : ((spacesBaseChange B S hS
-      (IsThickening.inclusion B S hS hG)).functor.obj V').1.left ⟶
+      (IsThickening.inclusion B S hS hG)).functor.obj V').obj.left ⟶
         ((spacesBaseChange B S hS
-          (IsThickening.inclusion B S hS hG)).functor.obj V).1.left) ≫
-      ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.obj V).1.hom =
+          (IsThickening.inclusion B S hS hG)).functor.obj V).obj.left) ≫
+      ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.obj V).obj.hom =
         ((spacesBaseChange B S hS
-          (IsThickening.inclusion B S hS hG)).functor.obj V').1.hom :=
+          (IsThickening.inclusion B S hS hG)).functor.obj V').obj.hom :=
     ObjectProperty.hom_ext _ hcpre₂
   obtain ⟨a, ha⟩ := (full_spacesBaseChange_of_isThickening B S hS hG).map_surjective
     (ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk cpre) hc))
@@ -162,20 +162,20 @@ there are objects `V`, `W`, `U`, `R` of the site, structure morphisms `v`, `w` m
 étale over `Y`, a surjective étale chart `c` of `C` by `U` with kernel pair `(s, t)` by `R`, and
 projections `a : U ⟶ V`, `b : R ⟶ W` exhibiting `U` and `R` as the base changes of `V` and of
 `W` along the inclusion of the thickening. -/
-theorem exists_liftedEtalePresentation_charts_of_isThickening {G : Subfunctor Y.1}
+theorem exists_liftedEtalePresentation_charts_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G)
     (C : SpacesEtale B S hS (IsThickening.space B S hS hG)) :
-    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.1) (w : yoneda.obj W ⟶ Y.1)
-        (c : yoneda.obj U ⟶ C.1.left.1) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
+    ∃ (V W U R : BigFppfOver B S hS) (v : yoneda.obj V ⟶ Y.obj) (w : yoneda.obj W ⟶ Y.obj)
+        (c : yoneda.obj U ⟶ C.obj.left.obj) (a : U ⟶ V) (b : R ⟶ W) (s t : R ⟶ U),
       IsEtale B S hS v ∧ IsEtale B S hS w ∧ IsEtale B S hS c ∧
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@Surjective.{u} : MorphismProperty Scheme.{u})
           (BigFppfOver.toScheme B S hS))) c ∧
-        IsPullback (yoneda.map a) (c ≫ C.1.hom.hom) v (IsThickening.inclusion B S hS hG).hom ∧
+        IsPullback (yoneda.map a) (c ≫ C.obj.hom.hom) v (IsThickening.inclusion B S hS hG).hom ∧
         IsPullback (yoneda.map t) (yoneda.map s) c c ∧
-        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.1.hom.hom) w
+        IsPullback (yoneda.map b) (yoneda.map t ≫ c ≫ C.obj.hom.hom) w
           (IsThickening.inclusion B S hS hG).hom := by
-  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.2.exists_atlas
+  obtain ⟨Z, ζ, hζS, hζE⟩ := Y.property.exists_atlas
   have hζI : IsEtale B S hS ζ := isEtale_of_presheaf_etale B S hS hζE
   obtain ⟨J, j, η, hchart, hci, hjsurj⟩ :=
     exists_chart_isClosedImmersion_of_isThickening B S hS hG Z ζ
@@ -185,14 +185,14 @@ theorem exists_liftedEtalePresentation_charts_of_isThickening {G : Subfunctor Y.
     etalePresheaf_of_isPullback B S hS hchart hζE
   have hηS : (SurjSite B S hS).presheaf η :=
     surjectivePresheaf_of_isPullback B S hS hchart hζS
-  obtain ⟨U', c', hc'S, hc'E⟩ := C.1.left.2.exists_atlas
-  have hg₀E : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (c' ≫ C.1.hom.hom) :=
+  obtain ⟨U', c', hc'S, hc'E⟩ := C.obj.left.property.exists_atlas
+  have hg₀E : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (c' ≫ C.obj.hom.hom) :=
     presheaf_etale_of_isEtale B S hS
-      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.2)
+      (isEtale_comp B S hS (isEtale_of_presheaf_etale B S hS hc'E) C.property)
   obtain ⟨U, κ, m, hUpb⟩ :
       ∃ (U : BigFppfOver B S hS) (κ : yoneda.obj U ⟶ yoneda.obj J) (m : U ⟶ U'),
-        IsPullback κ (yoneda.map m) η (c' ≫ C.1.hom.hom) :=
-    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.1.hom.hom)⟩
+        IsPullback κ (yoneda.map m) η (c' ≫ C.obj.hom.hom) :=
+    ⟨_, _, _, hηE.rep.isPullback (c' ≫ C.obj.hom.hom)⟩
   obtain ⟨k, hkmap⟩ := yoneda.map_surjective κ
   rw [← hkmap] at hUpb
   have hmE : (AlgebraicGeometry.FormalSpace.etaleProperty B S hS).presheaf (yoneda.map m) :=
@@ -206,7 +206,7 @@ theorem exists_liftedEtalePresentation_charts_of_isThickening {G : Subfunctor Y.
     etaleSite_presheaf_comp B S hS hmE hc'E
   have hcS : (SurjSite B S hS).presheaf (yoneda.map m ≫ c') :=
     surjSite_presheaf_comp B S hS hmS hc'S
-  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.1.hom.hom := by
+  have hcw : yoneda.map k ≫ η = (yoneda.map m ≫ c') ≫ C.obj.hom.hom := by
     rw [Category.assoc]; exact hUpb.w
   obtain ⟨R, s₀, t₀, hker⟩ :
       ∃ (R : BigFppfOver B S hS) (s t : R ⟶ U),
@@ -233,15 +233,15 @@ theorem exists_liftedEtalePresentation_charts_of_isThickening {G : Subfunctor Y.
 
 /-- Every object of the spaces-étale site of `G` admits a lifted étale presentation across the
 inclusion of a thickening `G ⊂ Y` of arbitrary order. -/
-theorem nonempty_liftedEtalePresentation_of_isThickening {G : Subfunctor Y.1}
+theorem nonempty_liftedEtalePresentation_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G)
     (C : SpacesEtale B S hS (IsThickening.space B S hS hG)) :
     Nonempty (LiftedEtalePresentation B S hS (IsThickening.inclusion B S hS hG) C) := by
   obtain ⟨V, W, U, R, v, w, c, a, b, s, t, hv, hw, hc, hcS, hA, hC, hB⟩ :=
     exists_liftedEtalePresentation_charts_of_isThickening B S hS hG C
-  have hpbQ : ∀ {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : F ⟶ Y.1),
+  have hpbQ : ∀ {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (φ : F ⟶ Y.obj),
       ∃ (Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (π : Q ⟶ F)
-        (q : Q ⟶ (IsThickening.space B S hS hG).1),
+        (q : Q ⟶ (IsThickening.space B S hS hG).obj),
         IsPullback π q φ (IsThickening.inclusion B S hS hG).hom :=
     fun φ ↦ ⟨_, _, _, (Subfunctor.isPullback_preimage φ G).flip⟩
   have hVas := isAlgebraicSpace_yoneda B S hS V
@@ -400,11 +400,11 @@ theorem nonempty_liftedEtalePresentation_of_isThickening {G : Subfunctor Y.1}
     rw [Category.assoc, hπ₂w]; exact hQ.w
   obtain ⟨ζ₁, hζ₁b, hζ₁x⟩ : ∃ ζ : Q ⟶ yoneda.obj R,
       ζ ≫ yoneda.map b = πQ ≫ yoneda.map (pullback.fst k₁ k₂) ∧
-        ζ ≫ (yoneda.map t ≫ c ≫ C.1.hom.hom) = qQ :=
+        ζ ≫ (yoneda.map t ≫ c ≫ C.obj.hom.hom) = qQ :=
     ⟨hB.lift _ _ hQ₁, hB.lift_fst _ _ hQ₁, hB.lift_snd _ _ hQ₁⟩
   obtain ⟨ζ₂, hζ₂b, hζ₂x⟩ : ∃ ζ : Q ⟶ yoneda.obj R,
       ζ ≫ yoneda.map b = πQ ≫ yoneda.map (pullback.snd k₁ k₂) ∧
-        ζ ≫ (yoneda.map t ≫ c ≫ C.1.hom.hom) = qQ :=
+        ζ ≫ (yoneda.map t ≫ c ≫ C.obj.hom.hom) = qQ :=
     ⟨hB.lift _ _ hQ₂, hB.lift_fst _ _ hQ₂, hB.lift_snd _ _ hQ₂⟩
   have hcross : ζ₁ ≫ yoneda.map t = ζ₂ ≫ yoneda.map s := by
     refine (cancel_mono (yoneda.map a)).1 ?_
@@ -423,8 +423,8 @@ theorem nonempty_liftedEtalePresentation_of_isThickening {G : Subfunctor Y.1}
   obtain ⟨ζ, hζt, hζs⟩ : ∃ ζ : Q ⟶ yoneda.obj R,
       ζ ≫ yoneda.map t = ζ₂ ≫ yoneda.map t ∧ ζ ≫ yoneda.map s = ζ₁ ≫ yoneda.map s :=
     ⟨hC.lift _ _ hzc, hC.lift_fst _ _ hzc, hC.lift_snd _ _ hzc⟩
-  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.1.hom.hom = qQ := by
-    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.1.hom.hom), hζt, Category.assoc]
+  have hζx : ζ ≫ yoneda.map t ≫ c ≫ C.obj.hom.hom = qQ := by
+    rw [← Category.assoc ζ (yoneda.map t) (c ≫ C.obj.hom.hom), hζt, Category.assoc]
     exact hζ₂x
   have hdt : (ζ ≫ yoneda.map b) ≫ w = πQ ≫ yoneda.map (pullback.fst k₁ k₂) ≫ w := by
     rw [Category.assoc, hB.w, ← Category.assoc, hζx]
@@ -518,7 +518,7 @@ the tag for an arbitrary INTEGRAL, UNIVERSALLY INJECTIVE and SURJECTIVE morphism
 wider class: the library proves only that a thickening inclusion belongs to it (Stacks 05ZL, \
 `AlgebraicGeometry.Space.isIntegralHom_universallyInjective_isSurjective_ι_of_isThickening`) \
 and not the converse, so that wider class is NOT covered"]
-theorem essSurj_spacesBaseChange_of_isThickening {G : Subfunctor Y.1}
+theorem essSurj_spacesBaseChange_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G) :
     (spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.EssSurj where
   mem_essImage C := by
@@ -537,7 +537,7 @@ that a thickening inclusion lies in that class (Stacks 05ZL, \
 not the converse. The first-order statement \
 `AlgebraicGeometry.Space.isEquivalence_spacesBaseChange_of_isFirstOrderThickening` is \
 subsumed up to the identification of the source of `f` with the range of `f.hom`"]
-theorem isEquivalence_spacesBaseChange_of_isThickening {G : Subfunctor Y.1}
+theorem isEquivalence_spacesBaseChange_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G) :
     (spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.IsEquivalence :=
   let := full_spacesBaseChange_of_isThickening B S hS hG

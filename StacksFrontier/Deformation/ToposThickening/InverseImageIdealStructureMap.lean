@@ -82,7 +82,7 @@ extension of scalars happens; the statement adds none.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.RingedToposHom (pullbackUnitStructureMap)
 open Stacks.Sheaves.ToposPullback (pullbackModuleUnitIso)
 open Stacks.Sheaves.RingedToposModules (inverseImageModules fSharpAdjunction)
@@ -92,8 +92,8 @@ universe v u w v' u' w' v'' u'' w'' v''' u''' w'''
 
 namespace Deformation.ToposThickening.MorphismOfThickenings
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w'}}
-  {S : RingedTopos.{v'', u'', w''}} {S' : RingedTopos.{v''', u''', w'''}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w'}}
+  {S : RingedSite.{u'', v'', w''}} {S' : RingedSite.{u''', v''', w'''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w'})]
   [S.J.HasSheafCompose (forget RingCat.{w''})] [S'.J.HasSheafCompose (forget RingCat.{w'''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

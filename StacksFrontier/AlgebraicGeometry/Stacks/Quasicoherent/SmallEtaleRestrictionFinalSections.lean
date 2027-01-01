@@ -91,13 +91,13 @@ variable (B : BigFppfSite.{u}) (E : BigEtaleSite.{u}) (h : E.cutoff = B.cutoff)
 
 /-- The final object `U / U` of the small étale site of the scheme `U` below an object `x` of a
 category fibred in groupoids. -/
-abbrev smallEtaleFinal : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) :=
-  SmallEtale.final E (p.obj x).left.1 (contains_base B E h S hS p x)
+abbrev smallEtaleFinal : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) :=
+  SmallEtale.final E (p.obj x).left.obj (contains_base B E h S hS p x)
 
 /-- The image of the final object of the small étale site of `U` in the big fppf slice over `U`
 is `U / U` there as well, hence terminal. -/
 noncomputable def isTerminal_smallEtaleInclusion_obj_final :
-    IsTerminal ((smallEtaleInclusion B E h (p.obj x).left.1
+    IsTerminal ((smallEtaleInclusion B E h (p.obj x).left.obj
       (contains_base B E h S hS p x)).obj (smallEtaleFinal B E h S hS p x)) :=
   Over.mkIdTerminal
 
@@ -107,7 +107,7 @@ equivalence of Stacks 06W0 and read in `𝒳`. -/
 noncomputable abbrev smallEtaleFinalObject : 𝒳 :=
   letI := isEquivalence_overPost B S hS p hp x
   ((Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv.obj
-    ((smallEtaleInclusion B E h (p.obj x).left.1
+    ((smallEtaleInclusion B E h (p.obj x).left.obj
       (contains_base B E h S hS p x)).obj (smallEtaleFinal B E h S hS p x))).left
 
 /-- **The counit of the equivalence of Stacks 06W0 at the final object of the small étale
@@ -162,7 +162,7 @@ sets `F` on `𝒳` are the sections of `F` at `x`. -/
 noncomputable def globalSectionsRestrictToSmallEtaleEquiv (F : 𝒳ᵒᵖ ⥤ Type t) :
     Presheaf.globalSections (restrictToSmallEtale B E h S hS p hp x F) ≃ F.obj (op x) :=
   (Presheaf.globalSectionsEquivObjOfIsTerminal
-    (SmallEtale.finalIsTerminal E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (SmallEtale.finalIsTerminal E (p.obj x).left.obj (contains_base B E h S hS p x))
     (restrictToSmallEtale B E h S hS p hp x F)).trans
       (restrictToSmallEtaleFinalIso B E h S hS p hp x F).toEquiv
 

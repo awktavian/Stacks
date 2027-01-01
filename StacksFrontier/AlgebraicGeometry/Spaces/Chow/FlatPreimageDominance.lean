@@ -98,7 +98,7 @@ theorem isGenericPoint_map_of_generalizingMap {α β : Type*} [TopologicalSpace 
     IsGenericPoint (φ x) V := by
   have hTclosed : IsClosed (φ ⁻¹' V) := hξ.isClosed.preimage hcont
   obtain ⟨c, -, hcx⟩ := hx.mem
-  have hxT : x ∈ φ ⁻¹' V := hcx ▸ c.2
+  have hxT : x ∈ φ ⁻¹' V := hcx ▸ c.property
   have h1 : ξ ⤳ φ x := hξ.specializes hxT
   obtain ⟨x', hx'x, hx'ξ⟩ := hgen h1
   have hx'T : x' ∈ φ ⁻¹' V := by
@@ -109,7 +109,7 @@ theorem isGenericPoint_map_of_generalizingMap {α β : Type*} [TopologicalSpace 
       irreducibleComponent_mem_irreducibleComponents _⟩
   have hC'closed : IsClosed (Subtype.val '' (C' : Set (φ ⁻¹' V))) :=
     hTclosed.isClosedEmbedding_subtypeVal.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents _ C'.2)
+      (isClosed_of_mem_irreducibleComponents _ C'.property)
   have hx'C' : x' ∈ Subtype.val '' (C' : Set (φ ⁻¹' V)) :=
     ⟨⟨x', hx'T⟩, mem_irreducibleComponent, rfl⟩
   have hxC' : x ∈ Subtype.val '' (C' : Set (φ ⁻¹' V)) :=
@@ -122,7 +122,7 @@ theorem isGenericPoint_map_of_generalizingMap {α β : Type*} [TopologicalSpace 
   have hxx' : x ⤳ x' := by
     refine specializes_iff_mem_closure.2 ?_
     rw [hx.def]
-    exact Set.image_mono (C.2.2 C'.2.1 hsub) hx'C'
+    exact Set.image_mono (C.property.2 C'.property.1 hsub) hx'C'
   have h2 : φ x ⤳ ξ := hx'ξ ▸ hxx'.map hcont
   rw [isGenericPoint_def, ← hξ.def]
   exact inseparable_iff_closure_eq.1 (inseparable_iff_specializes_and.2 ⟨h2, h1⟩)

@@ -276,33 +276,33 @@ def squareClass :
           standardResolutionContract A B 0 b))
         (fun b b' => by
           rw [← QuotientAddGroup.mk_add, QuotientAddGroup.eq_iff_sub_mem]
-          obtain ⟨h1, h2, -⟩ := contract_add_sub A B b b' b.2 b'.2
+          obtain ⟨h1, h2, -⟩ := contract_add_sub A B b b' b.property b'.property
           convert mul_mem_boundaryOfSquares A B _ _ h1
-            (standardResolutionContract_mem A B 0 _ a.2) h2
-            (δ_one_standardResolutionContract_zero A B _ a.2) using 1
+            (standardResolutionContract_mem A B 0 _ a.property) h2
+            (δ_one_standardResolutionContract_zero A B _ a.property) using 1
           rw [Submodule.coe_add]
           ring))
       (fun a a' => by
         ext b
         simp only [AddMonoidHom.mk'_apply, AddMonoidHom.add_apply]
         rw [← QuotientAddGroup.mk_add, QuotientAddGroup.eq_iff_sub_mem]
-        obtain ⟨h1, h2, -⟩ := contract_add_sub A B a a' a.2 a'.2
+        obtain ⟨h1, h2, -⟩ := contract_add_sub A B a a' a.property a'.property
         convert mul_mem_boundaryOfSquares A B _ _ h1
-          (standardResolutionContract_mem A B 0 _ b.2) h2
-          (δ_one_standardResolutionContract_zero A B _ b.2) using 1
+          (standardResolutionContract_mem A B 0 _ b.property) h2
+          (δ_one_standardResolutionContract_zero A B _ b.property) using 1
         rw [Submodule.coe_add]
         ring))
     (fun r a b => by
       simp only [AddMonoidHom.mk'_apply]
       rw [QuotientAddGroup.eq_iff_sub_mem]
-      obtain ⟨h1, h2, -⟩ := contract_smul_sub A B r a a.2
-      obtain ⟨h1', h2', -⟩ := contract_smul_sub A B r b b.2
+      obtain ⟨h1, h2, -⟩ := contract_smul_sub A B r a a.property
+      obtain ⟨h1', h2', -⟩ := contract_smul_sub A B r b b.property
       have e1 := mul_mem_boundaryOfSquares A B _ _ h1
-        (standardResolutionContract_mem A B 0 _ b.2) h2
-        (δ_one_standardResolutionContract_zero A B _ b.2)
+        (standardResolutionContract_mem A B 0 _ b.property) h2
+        (δ_one_standardResolutionContract_zero A B _ b.property)
       have e2 := mul_mem_boundaryOfSquares A B _ _ h1'
-        (standardResolutionContract_mem A B 0 _ a.2) h2'
-        (δ_one_standardResolutionContract_zero A B _ a.2)
+        (standardResolutionContract_mem A B 0 _ a.property) h2'
+        (δ_one_standardResolutionContract_zero A B _ a.property)
       convert sub_mem e1 e2 using 1
       rw [Submodule.coe_smul, Submodule.coe_smul, smul_eq_mul, smul_eq_mul]
       ring)
@@ -386,8 +386,8 @@ theorem squareClass_idealTensorMap_eq_of_homotopy {Q : Type w} [CommRing Q] [Alg
   have hw : w ∈ augmentationIdeal A B (op ⦋2⦌) ^ 2 := by
     refine Ideal.sum_mem _ fun p _ => ?_
     rw [pow_two]
-    exact Ideal.mul_mem_mul (standardResolutionContract_mem A B 1 _ (hEmem _ p.1.2))
-      (standardResolutionContract_mem A B 1 _ (hEmem _ p.2.2))
+    exact Ideal.mul_mem_mul (standardResolutionContract_mem A B 1 _ (hEmem _ p.1.property))
+      (standardResolutionContract_mem A B 1 _ (hEmem _ p.2.property))
   have hmul : (∑ p ∈ S, (p.1 : Q) * p.2) = 0 := by
     rw [map_sum] at hξ
     simpa using hξ

@@ -104,12 +104,12 @@ quasi-coherent `𝒪_X`-module, let `U` be an étale scheme chart of `X` and let
 of its scheme.  Then the chart restriction of `M` at the étale chart `W` cuts out of `U` is the
 Zariski restriction to `W` of the chart restriction of `M` at `U`. -/
 theorem nonempty_restrictToChart_chartOpens (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS X.1) (W : (chartScheme U).Opens) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (U : SmallEtale B S hS X.obj) (W : (chartScheme U).Opens) :
     Nonempty ((show (W : Scheme.{u}).Modules from
-        restrictToChart B S hS X.2 M ((chartOpens B S hS U).obj W)) ≅
+        restrictToChart B S hS X.property M ((chartOpens B S hS U).obj W)) ≅
       Scheme.Modules.restrict
-        (show (chartScheme U).Modules from restrictToChart B S hS X.2 M U) W.ι) := by
+        (show (chartScheme U).Modules from restrictToChart B S hS X.property M U) W.ι) := by
   obtain ⟨e⟩ := nonempty_pullback_restrictToChartScheme B S hS X M hM
     (show (chartOpens B S hS U).obj W ⟶ U from
       ObjectProperty.homMk (CostructuredArrow.homMk (chartOpenOverι B S hS U W) rfl))
@@ -117,11 +117,11 @@ theorem nonempty_restrictToChart_chartOpens (X : AlgebraicSpaces B S hS)
       (show (chartOpens B S hS U).obj W ⟶ U from
         ObjectProperty.homMk (CostructuredArrow.homMk (chartOpenOverι B S hS U W) rfl)) = W.ι from
     rfl] at e
-  exact ⟨restrictToChartIsoRestrictToChartScheme B S hS X.2 M _ ≪≫ e.symm ≪≫
+  exact ⟨restrictToChartIsoRestrictToChartScheme B S hS X.property M _ ≪≫ e.symm ≪≫
     ((Scheme.Modules.restrictFunctorIsoPullback W.ι).app
-        (restrictToChartScheme B S hS X.1 X.2 M U)).symm ≪≫
+        (restrictToChartScheme B S hS X.obj X.property M U)).symm ≪≫
     (Scheme.Modules.restrictFunctor W.ι).mapIso
-      (restrictToChartIsoRestrictToChartScheme B S hS X.2 M U).symm⟩
+      (restrictToChartIsoRestrictToChartScheme B S hS X.property M U).symm⟩
 
 /-! ### Finite freeness across the two site comparisons -/
 
@@ -137,7 +137,7 @@ private theorem isFiniteFree_iff_of_iso {C : Type (u + 1)} [Category.{u} C]
 chart are equivalent. -/
 private theorem isFiniteFree_chartSmallEtaleRestriction_iff
     (X : AlgebraicSpaces B S hS) (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) :
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) :
     SheafOfModules.IsFiniteFree (chartStructureRingSheaf B S hS X A)
         (chartSmallEtaleRestriction B S hS X M A) ↔
       SheafOfModules.IsFiniteFree (chartScheme A).ringCatSheaf
@@ -151,13 +151,13 @@ private theorem isFiniteFree_chartSmallEtaleRestriction_iff
     (associatedModuleChartSchemeModuleIso B S hS X M hM A)).symm.trans ?_
   exact _root_.AlgebraicGeometry.SmallEtale.isFiniteFree_associatedModule_iff
     (associatedBigEtaleSite B) (chartScheme A)
-    ((SmallEtale.toOver B S hS X.1).obj A).left.property (chartSchemeModule B S hS X M hM A)
+    ((SmallEtale.toOver B S hS X.obj).obj A).left.property (chartSchemeModule B S hS X M hM A)
 
 /-- **If the Zariski chart module of Stacks 03DX (2) is finite free, so is the 04M0 reading of the
 restriction of the module to the chart.** -/
 theorem isFiniteFree_chartSmallEtaleRestriction_of_isFiniteFree_chartSchemeModule
     (X : AlgebraicSpaces B S hS) (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj)
     (h : SheafOfModules.IsFiniteFree (chartScheme A).ringCatSheaf
       (chartSchemeModule B S hS X M hM A)) :
     SheafOfModules.IsFiniteFree (chartStructureRingSheaf B S hS X A)
@@ -168,7 +168,7 @@ theorem isFiniteFree_chartSmallEtaleRestriction_of_isFiniteFree_chartSchemeModul
 free, so is the Zariski chart module of Stacks 03DX (2).** -/
 theorem isFiniteFree_chartSchemeModule_of_isFiniteFree_chartSmallEtaleRestriction
     (X : AlgebraicSpaces B S hS) (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1)
+    (hM : M.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj)
     (h : SheafOfModules.IsFiniteFree (chartStructureRingSheaf B S hS X A)
       (chartSmallEtaleRestriction B S hS X M A)) :
     SheafOfModules.IsFiniteFree (chartScheme A).ringCatSheaf
@@ -178,17 +178,17 @@ theorem isFiniteFree_chartSchemeModule_of_isFiniteFree_chartSmallEtaleRestrictio
 /-- **A trivialization of the chart restriction on a Zariski open of the chart makes the chart
 restriction at the chart that open cuts out finite free.** -/
 theorem isFiniteFree_restrictToChart_chartOpens (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (U : SmallEtale B S hS X.1) (W : (chartScheme U).Opens) (r : ℕ)
-    (e : (restrictToChart B S hS X.2 M U).over W ≅
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (U : SmallEtale B S hS X.obj) (W : (chartScheme U).Opens) (r : ℕ)
+    (e : (restrictToChart B S hS X.property M U).over W ≅
       SheafOfModules.free (ULift.{u} (Fin r))) :
     SheafOfModules.IsFiniteFree (chartScheme ((chartOpens B S hS U).obj W)).ringCatSheaf
-      (restrictToChart B S hS X.2 M ((chartOpens B S hS U).obj W)) := by
+      (restrictToChart B S hS X.property M ((chartOpens B S hS U).obj W)) := by
   obtain ⟨c⟩ := nonempty_restrictToChart_chartOpens B S hS X M hM U W
   have e2 : Scheme.Modules.restrict
-        (show (chartScheme U).Modules from restrictToChart B S hS X.2 M U) W.ι ≅
+        (show (chartScheme U).Modules from restrictToChart B S hS X.property M U) W.ι ≅
       SheafOfModules.free (R := (W : Scheme.{u}).ringCatSheaf) (ULift.{u} (Fin r)) :=
-    ((Scheme.Modules.overFunctorEquiv W).app (restrictToChart B S hS X.2 M U)).symm ≪≫
+    ((Scheme.Modules.overFunctorEquiv W).app (restrictToChart B S hS X.property M U)).symm ≪≫
       (Scheme.Modules.overEquiv W).functor.mapIso e ≪≫
       Scheme.Modules.overEquivFunctorObjFree W (ULift.{u} (Fin r))
   exact Stacks.SheafOfModules.isFiniteFree_of_iso (c ≪≫ e2).symm
@@ -206,8 +206,8 @@ clause (4) at a geometric point xbar implies that the image point of xbar lies i
 points of |X| admitting an etale morphism of algebraic spaces a : V -> X through them along which \
 the inverse image of F is finite free in the sense of 03DE(2), which is the locus of Stacks 0CZT"]
 theorem mem_etaleFiniteFreeLocus_of_isFiniteFreeNearGeometricPoint
-    {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (xbar : GeometricPoint B S hS X.1)
+    {X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (xbar : GeometricPoint B S hS X.obj)
     (h : IsFiniteFreeNearGeometricPoint B S hS xbar M) :
     xbar.image ∈ etaleFiniteFreeLocus B S hS M := by
   obtain ⟨N, r, W, hW, ⟨e⟩⟩ := h
@@ -246,10 +246,10 @@ the locus of Stacks 0CZT; the fibre stalk and its base ring are in the QUOTIENT 
 M_xbar / m_ybar M_xbar over O_{X, xbar} / m_ybar O_{X, xbar}, whose identification with the stalk \
 on the geometric fibre X_ybar is condition (2) of Stacks 05WY and is not available"]
 theorem mem_etaleFiniteFreeLocus_of_flat_geometricFibreModuleStalk
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property)
     [M.IsQuasicoherentOnSite] (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hfp : IsFinitePresentationOnCharts B S hS X.2 M)
-    (xbar : GeometricPoint B S hS X.1)
+    (hfp : IsFinitePresentationOnCharts B S hS X.property M)
+    (xbar : GeometricPoint B S hS X.obj)
     (hflat : IsFlatOverAtGeometricPoint B S hS f M xbar)
     (hfibre : Module.Flat (geometricFibreLocalRing B S hS f xbar)
       (geometricFibreModuleStalk B S hS f M xbar)) :

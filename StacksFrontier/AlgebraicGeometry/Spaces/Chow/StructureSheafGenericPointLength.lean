@@ -64,9 +64,9 @@ sheaf: a local ring is nonzero. -/
 @[ega "IV 4.7.7" "Case F = O_X"]
 theorem geometricLength_structureSheafModule_ne_top_iff_mem_genericPoints
     (X : AlgebraicSpaces B S hS)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (xbar : GeometricPoint B S hS X.1) (W : SmallEtale B S hS X.1) (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (xbar : GeometricPoint B S hS X.obj) (W : SmallEtale B S hS X.obj) (u : chartScheme W)
+    (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image) :
     geometricLength B S hS X xbar (structureSheafModule B S hS X) ≠ ⊤ ↔
       u ∈ genericPoints (chartScheme W) := by
   have : IsLocallyNoetherian (chartScheme W) :=
@@ -78,9 +78,9 @@ theorem geometricLength_structureSheafModule_ne_top_iff_mem_genericPoints
 @[ega "IV 4.7.7" "Case F = O_X"]
 theorem geometricLength_structureSheafModule_eq_top_of_notMem_genericPoints
     (X : AlgebraicSpaces B S hS)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (xbar : GeometricPoint B S hS X.1) (W : SmallEtale B S hS X.1) (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image)
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (xbar : GeometricPoint B S hS X.obj) (W : SmallEtale B S hS X.obj) (u : chartScheme W)
+    (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image)
     (hgen : u ∉ genericPoints (chartScheme W)) :
     geometricLength B S hS X xbar (structureSheafModule B S hS X) = ⊤ :=
   not_ne_iff.mp <| mt (geometricLength_structureSheafModule_ne_top_iff_mem_genericPoints B S hS X
@@ -91,9 +91,9 @@ when some chart point over that geometric point is not a generic point of its ch
 length is then `⊤` and `ENat.toNat ⊤ = 0`. -/
 theorem toNat_geometricLength_structureSheafModule_eq_zero_of_notMem_genericPoints
     (X : AlgebraicSpaces B S hS)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (xbar : GeometricPoint B S hS X.1) (W : SmallEtale B S hS X.1) (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image)
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (xbar : GeometricPoint B S hS X.obj) (W : SmallEtale B S hS X.obj) (u : chartScheme W)
+    (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image)
     (hgen : u ∉ genericPoints (chartScheme W)) :
     (geometricLength B S hS X xbar (structureSheafModule B S hS X)).toNat = 0 := by
   rw [geometricLength_structureSheafModule_eq_top_of_notMem_genericPoints B S hS X hLN
@@ -106,12 +106,12 @@ points, of possibly different charts, with the same image in `|X|` are either bo
 or neither. -/
 theorem mem_genericPoints_iff_of_chartSchemeToPoints_eq
     (X : AlgebraicSpaces B S hS)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (W W' : SmallEtale B S hS X.1) (u : chartScheme W) (u' : chartScheme W')
-    (huu' : chartSchemeToPoints B S hS X.1 W u = chartSchemeToPoints B S hS X.1 W' u') :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (W W' : SmallEtale B S hS X.obj) (u : chartScheme W) (u' : chartScheme W')
+    (huu' : chartSchemeToPoints B S hS X.obj W u = chartSchemeToPoints B S hS X.obj W' u') :
     u ∈ genericPoints (chartScheme W) ↔ u' ∈ genericPoints (chartScheme W') := by
   obtain ⟨xbar, hxbar⟩ :=
-    exists_geometricRepresentative B S hS X.1 (chartSchemeToPoints B S hS X.1 W u)
+    exists_geometricRepresentative B S hS X.obj (chartSchemeToPoints B S hS X.obj W u)
   rw [← geometricLength_structureSheafModule_ne_top_iff_mem_genericPoints B S hS X hLN
       xbar W u hxbar.symm,
     ← geometricLength_structureSheafModule_ne_top_iff_mem_genericPoints B S hS X hLN

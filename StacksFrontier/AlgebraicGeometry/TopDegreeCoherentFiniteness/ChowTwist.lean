@@ -83,7 +83,7 @@ theorem exists_chowTwist {Z : Scheme.{u}} (f : Z ⟶ Spec (.of k)) [LocallyOfFin
     Stacks.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Y
   obtain ⟨n₀, hn₀⟩ := open Stacks.AlgebraicGeometry.AmpleTwistAcyclicity in
     exists_isZero_rightDerivedPlus_pushforward_tensorPowModule π (unitModule Y) L hLπ
-  have hpow : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+  have hpow : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (tensorPowModule Y L (n₀ : ℤ)) := isInvertibleModule_tensorPowModule Y L (n₀ : ℤ)
   have hMcoh : (Stacks.RelativeVeryAmple.tensorModules Y (unitModule Y)
       (tensorPowModule Y L (n₀ : ℤ))).IsCoherent :=

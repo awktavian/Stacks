@@ -236,7 +236,7 @@ theorem acyclic_restrict_tilde_extend_seqComplex {A : Type u} [CommRing A] {r : 
   rw [HomologicalComplex.exactAt_iff]
   refine (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact
     (openComplement f).toScheme.ringCatSheaf _).2 fun y => ?_
-  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp y.2
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp y.property
   obtain ⟨H⟩ := homotopy_smul_id_extend_seqComplex f i
   refine (ShortComplex.exact_iff_of_iso (ShortComplex.mapNatIso
     ((((tilde.functor (CommRingCat.of A)).mapHomologicalComplex (ComplexShape.up ℤ)).obj

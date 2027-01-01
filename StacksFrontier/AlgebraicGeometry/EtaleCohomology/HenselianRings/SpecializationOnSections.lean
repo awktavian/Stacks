@@ -45,82 +45,83 @@ namespace AlgebraicGeometry
 /-- Base change along a morphism of the big étale site carries the final object of the small
 étale site to a terminal object. -/
 public def etaleBaseChangeFinalIsTerminal (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) :
-    IsTerminal ((smallEtaleBaseChange B f).obj (SmallEtale.final B Y.1 Y.property)) :=
-  IsTerminal.isTerminalOfObj (SmallEtale.inclusion B X.1 X.property) _
+    IsTerminal ((smallEtaleBaseChange B f).obj (SmallEtale.final B Y.obj Y.property)) :=
+  IsTerminal.isTerminalOfObj (SmallEtale.inclusion B X.obj X.property) _
     ((Over.mkIdTerminal : IsTerminal (Over.mk (𝟙 Y))).isTerminalObj (Over.pullback f) _)
 
 section
 
 variable {A : Type w} [Category.{v} A] (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
-  [HasWeakSheafify (SmallEtale.topology B Y.1 Y.property) A]
-  [HasWeakSheafify (SmallEtale.topology B X.1 X.property) A]
+  [HasWeakSheafify (SmallEtale.topology B Y.obj Y.property) A]
+  [HasWeakSheafify (SmallEtale.topology B X.obj X.property) A]
   [((smallEtaleBaseChange B f).sheafPushforwardContinuous A
-    (SmallEtale.topology B Y.1 Y.property) (SmallEtale.topology B X.1 X.property)).IsRightAdjoint]
+    (SmallEtale.topology B Y.obj Y.property)
+        (SmallEtale.topology B X.obj X.property)).IsRightAdjoint]
 
 /-- Pullback of global sections along a morphism `f` of the big étale site: the unit of the
 pullback–pushforward adjunction read over the final object of the small étale site of the
 target, restricted along the unique map from the final object of the small étale site of the
 source to the base change of that final object. -/
 public def smallEtalePullbackGlobalSections
-    (G : Sheaf (SmallEtale.topology B Y.1 Y.property) A) :
-    (Sheaf.Γ (SmallEtale.topology B Y.1 Y.property) A).obj G ⟶
-      (Sheaf.Γ (SmallEtale.topology B X.1 X.property) A).obj
+    (G : Sheaf (SmallEtale.topology B Y.obj Y.property) A) :
+    (Sheaf.Γ (SmallEtale.topology B Y.obj Y.property) A).obj G ⟶
+      (Sheaf.Γ (SmallEtale.topology B X.obj X.property) A).obj
         (((smallEtaleBaseChange B f).sheafPullback A
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).obj G) :=
-  let V := SmallEtale.final B Y.1 Y.property
-  let U := SmallEtale.final B X.1 X.property
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).obj G) :=
+  let V := SmallEtale.final B Y.obj Y.property
+  let U := SmallEtale.final B X.obj X.property
   let P := (smallEtaleBaseChange B f).sheafPullback A
-    (SmallEtale.topology B Y.1 Y.property)
-    (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Y.obj Y.property)
+    (SmallEtale.topology B X.obj X.property)
   let a : U ⟶ (smallEtaleBaseChange B f).obj V :=
     (etaleBaseChangeFinalIsTerminal B f).from U
   (Sheaf.ΓNatIsoSheafSections _ _
-      (SmallEtale.finalIsTerminal B Y.1 Y.property)).hom.app G ≫
+      (SmallEtale.finalIsTerminal B Y.obj Y.property)).hom.app G ≫
     (((smallEtaleBaseChange B f).sheafAdjunctionContinuous A
-      (SmallEtale.topology B Y.1 Y.property)
-      (SmallEtale.topology B X.1 X.property)).unit.app G).hom.app (op V) ≫
+      (SmallEtale.topology B Y.obj Y.property)
+      (SmallEtale.topology B X.obj X.property)).unit.app G).hom.app (op V) ≫
     (P.obj G).obj.map a.op ≫
     (Sheaf.ΓNatIsoSheafSections _ _
-      (SmallEtale.finalIsTerminal B X.1 X.property)).inv.app (P.obj G)
+      (SmallEtale.finalIsTerminal B X.obj X.property)).inv.app (P.obj G)
 
 /-- Pullback of global sections along `f`, as a composite of natural transformations built from
 the unit of the pullback–pushforward adjunction. -/
 private def smallEtalePullbackGlobalSectionsNatAux :
-    Sheaf.Γ (SmallEtale.topology B Y.1 Y.property) A ⟶
+    Sheaf.Γ (SmallEtale.topology B Y.obj Y.property) A ⟶
       (smallEtaleBaseChange B f).sheafPullback A
-        (SmallEtale.topology B Y.1 Y.property)
-        (SmallEtale.topology B X.1 X.property) ⋙
-        Sheaf.Γ (SmallEtale.topology B X.1 X.property) A :=
+        (SmallEtale.topology B Y.obj Y.property)
+        (SmallEtale.topology B X.obj X.property) ⋙
+        Sheaf.Γ (SmallEtale.topology B X.obj X.property) A :=
   let P := (smallEtaleBaseChange B f).sheafPullback A
-    (SmallEtale.topology B Y.1 Y.property)
-    (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Y.obj Y.property)
+    (SmallEtale.topology B X.obj X.property)
   let Q := (smallEtaleBaseChange B f).sheafPushforwardContinuous A
-    (SmallEtale.topology B Y.1 Y.property)
-    (SmallEtale.topology B X.1 X.property)
-  let V := SmallEtale.final B Y.1 Y.property
-  let U := SmallEtale.final B X.1 X.property
-  let eY := Sheaf.ΓNatIsoSheafSections (SmallEtale.topology B Y.1 Y.property)
-    A (SmallEtale.finalIsTerminal B Y.1 Y.property)
-  let eX := Sheaf.ΓNatIsoSheafSections (SmallEtale.topology B X.1 X.property)
-    A (SmallEtale.finalIsTerminal B X.1 X.property)
-  let secY := (sheafSections (SmallEtale.topology B Y.1 Y.property) A).obj (op V)
-  let secX := (sheafSections (SmallEtale.topology B X.1 X.property) A).obj (op U)
+    (SmallEtale.topology B Y.obj Y.property)
+    (SmallEtale.topology B X.obj X.property)
+  let V := SmallEtale.final B Y.obj Y.property
+  let U := SmallEtale.final B X.obj X.property
+  let eY := Sheaf.ΓNatIsoSheafSections (SmallEtale.topology B Y.obj Y.property)
+    A (SmallEtale.finalIsTerminal B Y.obj Y.property)
+  let eX := Sheaf.ΓNatIsoSheafSections (SmallEtale.topology B X.obj X.property)
+    A (SmallEtale.finalIsTerminal B X.obj X.property)
+  let secY := (sheafSections (SmallEtale.topology B Y.obj Y.property) A).obj (op V)
+  let secX := (sheafSections (SmallEtale.topology B X.obj X.property) A).obj (op U)
   let a : U ⟶ (smallEtaleBaseChange B f).obj V :=
     (etaleBaseChangeFinalIsTerminal B f).from U
   let restrict : ((P ⋙ Q) ⋙ secY) ⟶ P ⋙ secX :=
     { app := fun G => (P.obj G).obj.map a.op
       naturality := fun _ _ α => ((P.map α).hom.naturality a.op).symm }
   let adj := (smallEtaleBaseChange B f).sheafAdjunctionContinuous A
-    (SmallEtale.topology B Y.1 Y.property)
-    (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B Y.obj Y.property)
+    (SmallEtale.topology B X.obj X.property)
   eY.hom ≫ (Functor.leftUnitor secY).inv ≫
     Functor.whiskerRight adj.unit secY ≫
     (Functor.associator P Q secY).hom ≫ restrict ≫
     (Functor.whiskerLeft P eX.inv)
 
 private theorem smallEtalePullbackGlobalSectionsNatAux_app
-    (G : Sheaf (SmallEtale.topology B Y.1 Y.property) A) :
+    (G : Sheaf (SmallEtale.topology B Y.obj Y.property) A) :
     (smallEtalePullbackGlobalSectionsNatAux B f).app G =
       smallEtalePullbackGlobalSections B f G := by
   simp [smallEtalePullbackGlobalSectionsNatAux, smallEtalePullbackGlobalSections,
@@ -128,25 +129,25 @@ private theorem smallEtalePullbackGlobalSectionsNatAux_app
 
 /-- Pullback of global sections is natural in the sheaf. -/
 public theorem smallEtalePullbackGlobalSections_naturality
-    {G H : Sheaf (SmallEtale.topology B Y.1 Y.property) A} (α : G ⟶ H) :
-    (Sheaf.Γ (SmallEtale.topology B Y.1 Y.property) A).map α ≫
+    {G H : Sheaf (SmallEtale.topology B Y.obj Y.property) A} (α : G ⟶ H) :
+    (Sheaf.Γ (SmallEtale.topology B Y.obj Y.property) A).map α ≫
       smallEtalePullbackGlobalSections B f H =
     smallEtalePullbackGlobalSections B f G ≫
-    (Sheaf.Γ (SmallEtale.topology B X.1 X.property) A).map
+    (Sheaf.Γ (SmallEtale.topology B X.obj X.property) A).map
         (((smallEtaleBaseChange B f).sheafPullback A
-          (SmallEtale.topology B Y.1 Y.property)
-          (SmallEtale.topology B X.1 X.property)).map α) := by
+          (SmallEtale.topology B Y.obj Y.property)
+          (SmallEtale.topology B X.obj X.property)).map α) := by
   simpa only [smallEtalePullbackGlobalSectionsNatAux_app, Functor.comp_obj,
     Functor.comp_map] using (smallEtalePullbackGlobalSectionsNatAux B f).naturality α
 
 /-- The natural transformation whose components pull global sections back along a morphism of
 the big étale site. -/
 public def smallEtalePullbackGlobalSectionsNat :
-    Sheaf.Γ (SmallEtale.topology B Y.1 Y.property) A ⟶
+    Sheaf.Γ (SmallEtale.topology B Y.obj Y.property) A ⟶
       (smallEtaleBaseChange B f).sheafPullback A
-        (SmallEtale.topology B Y.1 Y.property)
-        (SmallEtale.topology B X.1 X.property) ⋙
-        Sheaf.Γ (SmallEtale.topology B X.1 X.property) A where
+        (SmallEtale.topology B Y.obj Y.property)
+        (SmallEtale.topology B X.obj X.property) ⋙
+        Sheaf.Γ (SmallEtale.topology B X.obj X.property) A where
   app G := smallEtalePullbackGlobalSections B f G
   naturality _ _ α := smallEtalePullbackGlobalSections_naturality B f α
 
@@ -281,36 +282,36 @@ public theorem specializationMapOnSections_germ
   let U := finalNeighborhood B
     ↥(etaleLocalRing B S hS (t.map (strictHenselizationToBase B S hS s))) hU x
   let V := finalNeighborhood B ↥(etaleLocalRing B S hS s) hT (x.map (B.inclusion.map c))
-  let a := (etaleBaseChangeFinalIsTerminal B c).from U.1
+  let a := (etaleBaseChangeFinalIsTerminal B c).from U.obj
   let t₀ := (Sheaf.ΓNatIsoSheafSections
     (SmallEtale.topology B _ hT) (Type (u + 1))
     (SmallEtale.finalIsTerminal B _ hT)).hom.app G σ
   let aOver := (SmallEtale.inclusion B _ hU).map a
   have h_over := Over.w aOver
-  change aOver.left ≫ pullback.snd V.1.obj.hom c = U.1.obj.hom at h_over
+  change aOver.left ≫ pullback.snd V.obj.obj.hom c = U.obj.obj.hom at h_over
   have hmap {X Y Z : B.Scheme} {f : X ⟶ Y} {g : Y ⟶ Z} {h : X ⟶ Z} (e : f ≫ g = h) :
       B.inclusion.map f ≫ B.inclusion.map g = B.inclusion.map h :=
     (B.inclusion.map_comp _ _).symm.trans (congrArg B.inclusion.map e)
   have h_over_map : B.inclusion.map aOver.left ≫
-      B.inclusion.map (pullback.snd V.1.obj.hom c) = B.inclusion.map U.1.obj.hom :=
+      B.inclusion.map (pullback.snd V.obj.obj.hom c) = B.inclusion.map U.obj.obj.hom :=
     hmap h_over
-  have hpull : B.inclusion.map (pullback.fst V.1.obj.hom c) ≫
-      B.inclusion.map V.1.obj.hom =
-        B.inclusion.map (pullback.snd V.1.obj.hom c) ≫ B.inclusion.map c :=
+  have hpull : B.inclusion.map (pullback.fst V.obj.obj.hom c) ≫
+      B.inclusion.map V.obj.obj.hom =
+        B.inclusion.map (pullback.snd V.obj.obj.hom c) ≫ B.inclusion.map c :=
     hmap pullback.condition
-  have ha_after : U.2.1 ≫ (SmallEtale.toScheme B _ hU).map a ≫
-      B.inclusion.map (pullback.fst V.1.obj.hom c) ≫ B.inclusion.map V.1.obj.hom =
-        V.2.1 ≫ B.inclusion.map V.1.obj.hom := by
-    change U.2.1 ≫ B.inclusion.map aOver.left ≫ B.inclusion.map (pullback.fst V.1.obj.hom c) ≫
-      B.inclusion.map V.1.obj.hom = _
+  have ha_after : U.val.val ≫ (SmallEtale.toScheme B _ hU).map a ≫
+      B.inclusion.map (pullback.fst V.obj.obj.hom c) ≫ B.inclusion.map V.obj.obj.hom =
+        V.val.val ≫ B.inclusion.map V.obj.obj.hom := by
+    change U.val.val ≫ B.inclusion.map aOver.left ≫ B.inclusion.map (pullback.fst V.obj.obj.hom c) ≫
+      B.inclusion.map V.obj.obj.hom = _
     erw [hpull, ← Category.assoc (B.inclusion.map aOver.left), h_over_map]
     change x.hom ≫ B.inclusion.map c = x.hom ≫ c.hom
     rfl
-  have : Mono (B.inclusion.map V.1.obj.hom) :=
+  have : Mono (B.inclusion.map V.obj.obj.hom) :=
     inferInstanceAs (Mono (𝟙 (Spec (.of ↥(etaleLocalRing B S hS s)))))
-  have ha : U.2.1 ≫ (SmallEtale.toScheme B _ hU).map a ≫
-      B.inclusion.map (pullback.fst V.1.obj.hom c) = V.2.1 :=
-    (cancel_mono (B.inclusion.map V.1.obj.hom)).1 ha_after
+  have ha : U.val.val ≫ (SmallEtale.toScheme B _ hU).map a ≫
+      B.inclusion.map (pullback.fst V.obj.obj.hom c) = V.val.val :=
+    (cancel_mono (B.inclusion.map V.obj.obj.hom)).1 ha_after
   have hsection :
       (globalSectionsToEtaleStalk B
         ↥(etaleLocalRing B S hS (t.map (strictHenselizationToBase B S hS s))) hU x
@@ -318,13 +319,13 @@ public theorem specializationMapOnSections_germ
           (SmallEtale.topology B _ hT) (SmallEtale.topology B _ hU)).obj G))
         (specializationMapOnSections B S hS s t hT hU F σ) =
         colimit.ι
-              ((CategoryOfElements.π (geometricPointFiber B
+              ((Functor.Elements.π (geometricPointFiber B
           (strictHenselization B S hS
             (t.map (strictHenselizationToBase B S hS s))) hU x)).op ⋙
           (((smallEtaleBaseChange B c).sheafPullback (Type (u + 1))
             (SmallEtale.topology B _ hT) (SmallEtale.topology B _ hU)).obj G).obj)
         (Opposite.op U)
-        (pullbackSectionAlong B c G V.1 U.1 a t₀) := by
+        (pullbackSectionAlong B c G V.obj U.obj a t₀) := by
     let H := ((smallEtaleBaseChange B c).sheafPullback (Type (u + 1))
       (SmallEtale.topology B _ hT) (SmallEtale.topology B _ hU)).obj G
     let isoU := Sheaf.ΓNatIsoSheafSections (SmallEtale.topology B
@@ -337,11 +338,11 @@ public theorem specializationMapOnSections_germ
       (SmallEtale.topology B _ hT) (SmallEtale.topology B _ hU)).obj G).obj.map a.op)
       (((((smallEtaleBaseChange B c).sheafAdjunctionContinuous (Type (u + 1))
         (SmallEtale.topology B _ hT) (SmallEtale.topology B _ hU)).unit.app G).hom.app
-        (Opposite.op V.1))
+        (Opposite.op V.obj))
         ((Sheaf.ΓNatIsoSheafSections (SmallEtale.topology B _ hT) (Type (u + 1)
           ) (SmallEtale.finalIsTerminal B _ hT)).hom.app G σ))
     let ι := colimit.ι
-      ((CategoryOfElements.π (geometricPointFiber B
+      ((Functor.Elements.π (geometricPointFiber B
         (strictHenselization B S hS
           (t.map (strictHenselizationToBase B S hS s))) hU x)).op ⋙
         (((smallEtaleBaseChange B c).sheafPullback (Type (u + 1))
@@ -349,9 +350,9 @@ public theorem specializationMapOnSections_germ
       (Opposite.op U)
     have hz : (ConcreteCategory.hom (isoU.hom.app H))
         ((ConcreteCategory.hom (isoU.inv.app H)) z) = z := by
-      show (isoU.inv.app H ≫ isoU.hom.app H) z = z
+      change (isoU.inv.app H ≫ isoU.hom.app H) z = z
       exact congrArg (fun g => g z) (isoU.inv_hom_id_app H)
-    show ((smallEtalePullbackGlobalSections B c G) ≫
+    change ((smallEtalePullbackGlobalSections B c G) ≫
       globalSectionsToEtaleStalk B
         ↥(etaleLocalRing B S hS (t.map (strictHenselizationToBase B S hS s))) hU x H) σ = _
     dsimp only [smallEtalePullbackGlobalSections, globalSectionsToEtaleStalk]

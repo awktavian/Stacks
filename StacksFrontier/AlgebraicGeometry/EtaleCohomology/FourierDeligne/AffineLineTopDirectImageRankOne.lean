@@ -7,8 +7,7 @@ public import
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.SeparablyClosedFieldCohomology
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FiniteLocallyConstant.GaloisTrivializationInverseImage
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ExtensionByZero.CoverTriangleModules
-public import
-  StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.FourierGenericCoinvariantFibreSplit
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FourierDeligne.FourierGenericCoinvariantFibreSplit
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Duality.LocallyFreeRankOneDual
 
 /-!
@@ -95,26 +94,26 @@ theorem isLocallyConstantWith_homology_two_derivedLowerShriek_tensorUnit
   intro U
   obtain ⟨I, V, f, hcov, htriv⟩ :=
     isFiniteTypeLocallyConstant_homology_derivedLowerShriek_tensorUnit_affineLine Λ k j 2 U
-  refine ⟨{ i : I // Nonempty (V i).left }, fun i ↦ V i.1, fun i ↦ f i.1, ?_, fun i ↦ ?_⟩
+  refine ⟨{ i : I // Nonempty (V i).left }, fun i ↦ V i.val, fun i ↦ f i.val, ?_, fun i ↦ ?_⟩
   · rw [Scheme.ofArrows_mem_smallEtaleTopology_iff] at hcov ⊢
     refine Set.eq_univ_of_forall fun u ↦ ?_
     obtain ⟨i, w, hw⟩ := Set.mem_iUnion.1 (hcov ▸ Set.mem_univ u)
     exact Set.mem_iUnion.2 ⟨⟨i, ⟨w⟩⟩, w, hw⟩
-  · obtain ⟨E, -, ⟨e⟩⟩ := htriv i.1
-    obtain ⟨w⟩ := i.2
-    let s := GeometricPoint.ofPoint (V i.1).left w
-    let g : Spec (.of s.residueField) ⟶ Spec (.of k) := s.hom ≫ (V i.1).hom
+  · obtain ⟨E, -, ⟨e⟩⟩ := htriv i.val
+    obtain ⟨w⟩ := i.property
+    let s := GeometricPoint.ofPoint (V i.val).left w
+    let g : Spec (.of s.residueField) ⟶ Spec (.of k) := s.hom ≫ (V i.val).hom
     let : Algebra k s.residueField := (Spec.preimage g).hom.toAlgebra
     have hg : Stacks.Frobenius.specAlgebraMap k s.residueField = g := Spec.map_preimage g
     obtain ⟨l⟩ :=
       nonempty_linearEquiv_globalSections_inverseImage_homology_two_derivedLowerShriek_tensorUnit
         k Λ hq j s.residueField
     rw [hg] at l
-    let e' := etaleModuleInverseImageIsoConstantOfOverPullback (V i.1) Λ T E e
+    let e' := etaleModuleInverseImageIsoConstantOfOverPullback (V i.val) Λ T E e
     let e'' : (etaleModuleInverseImage.{u, 0} Λ g).obj T ≅
         (constantSheaf (Spec (.of s.residueField)).smallEtaleTopology
           (ModuleCat.{u + 1} Λ)).obj E :=
-      (etaleModuleInverseImageCompIso Λ s.hom (V i.1).hom).app T ≪≫
+      (etaleModuleInverseImageCompIso Λ s.hom (V i.val).hom).app T ≪≫
         (etaleModuleInverseImage.{u, 0} Λ s.hom).mapIso e' ≪≫
         (etaleModuleInverseImageConstantIso Λ s.hom).app E
     have : HasLimitsOfSize.{0, u} (ModuleCat.{u + 1} Λ) := ModuleCat.hasLimitsOfSize.{0, u, u + 1}

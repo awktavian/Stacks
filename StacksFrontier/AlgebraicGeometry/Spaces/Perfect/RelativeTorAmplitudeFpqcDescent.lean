@@ -283,19 +283,19 @@ theorem hasTorAmplitudeCanonical_restrict_iff_baseChange
     (algebraMap R A) (algebraMap R B) (algebraMap A T) (algebraMap B T)
     sq Dbase.functor Dtop.functor Dbase.comparison Dtop.comparison
     Dbase.isLeftDerived Dtop.isLeftDerived
-  have hcmp : IsIso cmp.2.1 :=
+  have hcmp : IsIso cmp.2.val :=
     @RingTheory.TorIndependence.derivedBaseChangeComparison_isIso_of_torIndependent.{u, u, u, u,
       u, u + 1, u + 1, u + 1, u + 1}
     R A B T _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     hTor Dbase.functor Dtop.functor Dbase.comparison Dtop.comparison
     Dbase.isLeftDerived Dtop.isLeftDerived
-  have hcmpE : IsIso (cmp.2.1.app E) := by
-    have : IsIso cmp.2.1 := hcmp
+  have hcmpE : IsIso (cmp.2.val.app E) := by
+    have : IsIso cmp.2.val := hcmp
     infer_instance
   have hbase : HasTorAmplitudeCanonical B
       (Dbase.functor.obj
         ((ModuleCat.restrictScalars (algebraMap R A)).mapDerivedCategory.obj E)) a b :=
-    hasTorAmplitudeCanonical_of_iso (asIso (cmp.2.1.app E)).symm a b hE
+    hasTorAmplitudeCanonical_of_iso (asIso (cmp.2.val.app E)).symm a b hE
   exact hasTorAmplitudeCanonical_of_faithfullyFlat_derived _ a b hbase
 
 /-- The finite-Tor-dimension form of the ring-level equivalence behind Stacks 0DL2: under the
@@ -365,73 +365,73 @@ tensor product. -/
 theorem hasTorAmplitudeCanonical_etaleStalk_iff_of_cartesian
     {X' X Y' Y : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y')
     (f : X ⟶ Y) (g : Y' ⟶ Y) (hpb : IsPullback g' f' f g)
-    (htor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
-    (x' : GeometricPoint B S hS X'.1)
+    (htor : TorIndependent X.property Y'.property Y.property f.hom g.hom)
+    (x' : GeometricPoint B S hS X'.obj)
     (E : DerivedCategory (ModuleCat.{u + 1}
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')))) (a b : ℤ) :
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')))) (a b : ℤ) :
     letI : Algebra
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
-      (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
+      (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
     letI : Algebra
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
-      ((eqToHom (congrArg (etaleLocalRing B S hS Y.1)
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+      ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj)
           (congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') hpb.w)) ≫
         CommRingCat.ofHom
-          (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
+          (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
     Module.FaithfullyFlat
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) →
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) →
     letI T := TensorProduct
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-    letI : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+    letI : Algebra ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T :=
       Algebra.TensorProduct.rightAlgebra
     (HasTorAmplitudeCanonical
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
         ((ModuleCat.restrictScalars
-          (etaleLocalRingMap X.2 f.hom
+          (etaleLocalRingMap X.property f.hom
             (geometricPointMap g'.hom x'))).mapDerivedCategory.obj E) a b ↔
-      HasTorAmplitudeCanonical ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
+      HasTorAmplitudeCanonical ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
         ((ModuleCat.restrictScalars (algebraMap
-            ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T)).mapDerivedCategory.obj
+            ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T)).mapDerivedCategory.obj
           ((totalDerivedExtensionScalars.{u + 1, u + 1, u + 1} (algebraMap
-            ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T)).functor.obj E))
+            ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) T)).functor.obj E))
         a b) := by
   have h : geometricPointMap f.hom (geometricPointMap g'.hom x') =
       geometricPointMap g.hom (geometricPointMap f'.hom x') :=
     congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') hpb.w
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
-    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
+    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫
       CommRingCat.ofHom
-        (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
+        (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
   intro hff
   let T := TensorProduct
-    ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-    ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-    ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-  let : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
+    ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+    ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+    ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+  let : Algebra ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T :=
     Algebra.TensorProduct.rightAlgebra
   let : IsScalarTower
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T :=
     Algebra.TensorProduct.right_isScalarTower
   let : Algebra.IsPushout
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T :=
     TensorProduct.isPushout
   let : Module.FaithfullyFlat
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) := hff
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) := hff
   exact hasTorAmplitudeCanonical_restrict_iff_baseChange (T := T)
     (torIndependent_etaleLocalRing f g htor (geometricPointMap g'.hom x')
       (geometricPointMap f'.hom x') h) E a b
@@ -448,41 +448,41 @@ lemma to the first. -/
 theorem hasFiniteTorDimensionCanonical_etaleStalk_iff_of_cartesian
     {X' X Y' Y : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y')
     (f : X ⟶ Y) (g : Y' ⟶ Y) (hpb : IsPullback g' f' f g)
-    (htor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
-    (x' : GeometricPoint B S hS X'.1)
+    (htor : TorIndependent X.property Y'.property Y.property f.hom g.hom)
+    (x' : GeometricPoint B S hS X'.obj)
     (E : DerivedCategory (ModuleCat.{u + 1}
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')))) :
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')))) :
     letI : Algebra
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
-      (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
+      (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
     letI : Algebra
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
-      ((eqToHom (congrArg (etaleLocalRing B S hS Y.1)
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+      ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj)
           (congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') hpb.w)) ≫
         CommRingCat.ofHom
-          (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
+          (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
     Module.FaithfullyFlat
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) →
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) →
     letI T := TensorProduct
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-        ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-    letI : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+    letI : Algebra ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T :=
       Algebra.TensorProduct.rightAlgebra
     (HasFiniteTorDimensionCanonical
-        ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+        ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
         ((ModuleCat.restrictScalars
-          (etaleLocalRingMap X.2 f.hom
+          (etaleLocalRingMap X.property f.hom
             (geometricPointMap g'.hom x'))).mapDerivedCategory.obj E) ↔
       HasFiniteTorDimensionCanonical
-        ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
+        ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
         ((ModuleCat.restrictScalars (algebraMap
-            ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T)).mapDerivedCategory.obj
+            ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T)).mapDerivedCategory.obj
           ((totalDerivedExtensionScalars.{u + 1, u + 1, u + 1} (algebraMap
-            ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T)).functor.obj E))) := by
+            ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) T)).functor.obj E))) := by
   intro hff
   rw [hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical,
     hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical]

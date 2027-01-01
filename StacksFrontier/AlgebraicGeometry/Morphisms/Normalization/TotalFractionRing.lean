@@ -122,7 +122,7 @@ private theorem quotientToAtPrimeFractionRing
   have hsm : algebraMap (A ⧸ p) (Localization.AtPrime p)
       (Ideal.Quotient.mk p (x.2 : A)) ≠ 0 :=
     (map_ne_zero_iff _ (FaithfulSMul.algebraMap_injective _ _)).mpr
-      fun h => x.2.2 (Ideal.Quotient.eq_zero_iff_mem.mp h)
+      fun h => x.2.property (Ideal.Quotient.eq_zero_iff_mem.mp h)
   exact ⟨Ideal.Quotient.mk p x.1, Ideal.Quotient.mk p (x.2 : A), (eq_div_iff hsm).2 hx⟩
 
 /-- The `A`-algebra structure on an `A ⧸ I`-algebra, through the quotient map. -/
@@ -169,8 +169,8 @@ private noncomputable def integralClosurePiEquiv
     (R : Type*) [CommRing R] {ι : Type*} [Finite ι] (S : ι → Type*)
     [∀ i, CommRing (S i)] [∀ i, Algebra R (S i)] :
     integralClosure R (∀ i, S i) ≃ₐ[R] ∀ i, integralClosure R (S i) :=
-  { toFun := fun x i ↦ ⟨x.1 i, (isIntegral_pi_iff_const x.1).mp x.2 i⟩
-    invFun := fun x ↦ ⟨fun i ↦ (x i).1, (isIntegral_pi_iff_const _).mpr fun i ↦ (x i).2⟩
+  { toFun := fun x i ↦ ⟨x.val i, (isIntegral_pi_iff_const x.val).mp x.property i⟩
+    invFun := fun x ↦ ⟨fun i ↦ (x i).val, (isIntegral_pi_iff_const _).mpr fun i ↦ (x i).property⟩
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
     map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl
     commutes' := fun _ ↦ rfl }
@@ -196,8 +196,8 @@ private noncomputable def integralClosureQuotientEquiv
       integralClosure (R ⧸ I) S) : S) = algebraMap R S r) →
     integralClosure R S ≃ₐ[R] integralClosure (R ⧸ I) S :=
   fun h' ↦
-  { toFun := fun x ↦ ⟨x.1, (isIntegral_quotient_iff I h x.1).mp x.2⟩
-    invFun := fun x ↦ ⟨x.1, (isIntegral_quotient_iff I h x.1).mpr x.2⟩
+  { toFun := fun x ↦ ⟨x.val, (isIntegral_quotient_iff I h x.val).mp x.property⟩
+    invFun := fun x ↦ ⟨x.val, (isIntegral_quotient_iff I h x.val).mpr x.property⟩
     left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl
     map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl
     commutes' := fun r ↦ Subtype.ext (h' r).symm }

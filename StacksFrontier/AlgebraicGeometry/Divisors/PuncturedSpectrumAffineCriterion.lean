@@ -133,7 +133,7 @@ private lemma exists_pow_smul_mem_range {U : (Spec (.of A)).Opens} (hU : IsAffin
   obtain ⟨⟨a, s⟩, hx⟩ := IsLocalization.surj (M := Submonoid.powers g)
     (algebraMap Γ(Spec (.of A), U) Γ(Spec (.of A), (Spec (.of A)).basicOpen β) b)
   dsimp only at hx
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   rw [← hn, mul_comm] at hx
   have hzero : algebraMap Γ(Spec (.of A), U) Γ(Spec (.of A), (Spec (.of A)).basicOpen β)
       (g ^ n • b - algebraMap A Γ(Spec (.of A), U) a) = 0 := by
@@ -395,7 +395,7 @@ private lemma fromSpecStalk_preimage_eq_puncturedSpectrum (U : X.Opens)
   · intro hpU hp
     subst p
     rw [hfclosed] at hpU
-    exact ξ.2 hpU
+    exact ξ.property hpU
   · intro hp
     by_contra hpU
     set y : ↑((U : Set X)ᶜ) := ⟨f p, hpU⟩ with hy
@@ -413,7 +413,7 @@ private lemma fromSpecStalk_preimage_eq_puncturedSpectrum (U : X.Opens)
         (Set.singleton_subset_iff.mpr hξW)
     have hback : (ξ : X) ⤳ f p :=
       (hξ.specializes (hZ.2 hW.1 hZW (hCW (subset_closure (Set.mem_singleton y))))).map
-        continuous_subtype_val
+        continuous_subtypeVal
     have hpoint : f p = (ξ : X) := (inseparable_iff_specializes_and.mpr ⟨hspec, hback⟩).eq
     exact hp (f.isEmbedding.injective (by rw [hfclosed, hpoint]))
 
@@ -459,7 +459,7 @@ private lemma exists_mem_open_specializes_of_mem_closure
   have hclV : xV ∈ closure (W : Set Y) := by
     refine mem_closure_iff.2 fun O hO hxO => ?_
     obtain ⟨y, hyO, hyU⟩ := mem_closure_iff.1 hξ (Subtype.val '' O)
-      (V.2.isOpenEmbedding_subtypeVal.isOpenMap O hO) ⟨xV, hxO, rfl⟩
+      (V.is_open'.isOpenEmbedding_subtypeVal.isOpenMap O hO) ⟨xV, hxO, rfl⟩
     obtain ⟨z, hzO, rfl⟩ := hyO
     exact ⟨z, hzO, hyU⟩
   have : IsNoetherianRing Γ(X, V) := IsLocallyNoetherian.component_noetherian ⟨V, hVaff⟩
@@ -472,24 +472,24 @@ private lemma exists_mem_open_specializes_of_mem_closure
   obtain ⟨D, hD, hxD⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     (closure ({xC} : Set C)) isIrreducible_singleton.closure
   set η : genericPoints C := genericPoints.ofComponent ⟨D, hD⟩ with hη
-  have hηD : IsGenericPoint η.1 D := genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩
-  set W' : Set C := {c | (c.1 : Y) ∈ W} with hW'
-  have hW'open : IsOpen W' := W.2.preimage continuous_subtype_val
+  have hηD : IsGenericPoint η.val D := genericPoints.isGenericPoint_ofComponent ⟨D, hD⟩
+  set W' : Set C := {c | (c.val : Y) ∈ W} with hW'
+  have hW'open : IsOpen W' := W.is_open'.preimage continuous_subtypeVal
   have hW'dense : closure W' = Set.univ := by
     rw [Topology.IsInducing.subtypeVal.closure_eq_preimage_closure_image]
     have himage : Subtype.val '' W' = (W : Set Y) := by
       ext y
       exact ⟨fun ⟨_, hzW, hz⟩ => hz ▸ hzW, fun hyW => ⟨⟨y, subset_closure hyW⟩, hyW, rfl⟩⟩
     rw [himage]
-    exact Set.eq_univ_iff_forall.2 fun c => c.2
+    exact Set.eq_univ_iff_forall.2 fun c => c.property
   obtain ⟨O, hOopen, hOne, hOD⟩ :=
     NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent D hD
   obtain ⟨c, hcW, hcO⟩ := (closure_inter_open_nonempty_iff hOopen).1
     (by rw [hW'dense]; exact hOne.mono fun c hc => ⟨trivial, hc⟩)
-  have hηW : η.1 ∈ W' := (hηD.mem_open_set_iff hW'open).2 ⟨c, hOD hcO, hcW⟩
-  exact ⟨V.ι η.1.1, hηW,
+  have hηW : η.val ∈ W' := (hηD.mem_open_set_iff hW'open).2 ⟨c, hOD hcO, hcW⟩
+  exact ⟨V.ι η.val.val, hηW,
     (hηD.specializes (hxD (subset_closure (Set.mem_singleton xC)))).map
-      (continuous_subtype_val.comp continuous_subtype_val)⟩
+      (continuous_subtypeVal.comp continuous_subtypeVal)⟩
 
 /-- With the hypotheses of
 `Stacks.Divisors.krullDimLE_one_stalk_at_genericPoint_compl_affineOpenImmersion`, if `U` is dense
@@ -516,10 +516,10 @@ theorem ringKrullDim_stalk_at_genericPoint_compl_affineOpenImmersion_eq_one
     intro he
     subst p
     rw [Scheme.fromSpecStalk_closedPoint] at hp
-    exact ξ.2 (hp.symm ▸ hηU)
+    exact ξ.property (hp.symm ▸ hηU)
   have hnot0 : ¬ Ring.KrullDimLE 0 A := by
     intro h0
-    have hpmax : p.asIdeal.IsMaximal := (Ring.krullDimLE_zero_iff.1 h0) p.asIdeal p.2
+    have hpmax : p.asIdeal.IsMaximal := (Ring.krullDimLE_zero_iff.1 h0) p.asIdeal p.isPrime
     exact hpne (PrimeSpectrum.ext (by rw [eq_maximalIdeal hpmax]; rfl))
   exact le_antisymm
     (Ring.krullDimLE_iff.1

@@ -48,11 +48,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Congr
 
-variable {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
-  (q : W ⟶ T) (hZ : IsFirstOrderThickening B S hS X Z.1)
+variable {X W T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
+  (q : W ⟶ T) (hZ : IsFirstOrderThickening B S hS X Z.val)
 
 /-- The action `θ · c` depends only on `c` and `θ`. -/
 theorem derivationMove_congr {c c' : X ⟶ W} (hcc : c = c')
@@ -79,7 +79,7 @@ variable {Q R R'' T T'' P : AlgebraicSpaces B S hS} (b : R ⟶ T) (b'' : R'' ⟶
   (hga : @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ g a =
     @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ e f₀)
   (hiso : IsIso (sheafOfDifferentialsMap B S hS f₀ b'' b t hcomm))
-  (C₁ : Modules.{u, u} B S hS P.1 P.2) (C : Modules.{u, u} B S hS Q.1 Q.2)
+  (C₁ : Modules.{u, u} B S hS P.obj P.property) (C : Modules.{u, u} B S hS Q.obj Q.property)
   (θ₁ : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS b'') ⟶ C₁)
   (κ : (modulePullback B S hS g).obj C₁ ⟶ C)
 
@@ -111,23 +111,23 @@ end EtaleDatum
 section EtaleLocalization
 
 variable {T₁' T₂' X₁' X₂' B₁ B₂ : AlgebraicSpaces B S hS}
-  (Z₁ : ClosedSubspaces B S hS T₁'.1) (Z₂ : ClosedSubspaces B S hS T₂'.1)
-  (W₁ : ClosedSubspaces B S hS X₁'.1) (W₂ : ClosedSubspaces B S hS X₂'.1)
+  (Z₁ : ClosedSubspaces B S hS T₁'.obj) (Z₂ : ClosedSubspaces B S hS T₂'.obj)
+  (W₁ : ClosedSubspaces B S hS X₁'.obj) (W₂ : ClosedSubspaces B S hS X₂'.obj)
   (h' : T₂' ⟶ T₁')
-  (h : (⟨Z₂.1.toFunctor, Z₂.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z₁.1.toFunctor, Z₁.2.1⟩ : AlgebraicSpaces B S hS))
+  (h : (⟨Z₂.val.toFunctor, Z₂.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z₁.val.toFunctor, Z₁.property.1⟩ : AlgebraicSpaces B S hS))
   (hh : subspaceInclusion B S hS T₂' Z₂ ≫ h' = h ≫ subspaceInclusion B S hS T₁' Z₁)
   (a₁' : T₁' ⟶ X₁')
-  (a₁ : (⟨Z₁.1.toFunctor, Z₁.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₁.1.toFunctor, W₁.2.1⟩ : AlgebraicSpaces B S hS))
+  (a₁ : (⟨Z₁.val.toFunctor, Z₁.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₁.val.toFunctor, W₁.property.1⟩ : AlgebraicSpaces B S hS))
   (ha₁ : subspaceInclusion B S hS T₁' Z₁ ≫ a₁' = a₁ ≫ subspaceInclusion B S hS X₁' W₁)
   (a₂' : T₂' ⟶ X₂')
-  (a₂ : (⟨Z₂.1.toFunctor, Z₂.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₂.1.toFunctor, W₂.2.1⟩ : AlgebraicSpaces B S hS))
+  (a₂ : (⟨Z₂.val.toFunctor, Z₂.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₂.val.toFunctor, W₂.property.1⟩ : AlgebraicSpaces B S hS))
   (ha₂ : subspaceInclusion B S hS T₂' Z₂ ≫ a₂' = a₂ ≫ subspaceInclusion B S hS X₂' W₂)
   (f' : X₂' ⟶ X₁')
-  (f : (⟨W₂.1.toFunctor, W₂.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₁.1.toFunctor, W₁.2.1⟩ : AlgebraicSpaces B S hS))
+  (f : (⟨W₂.val.toFunctor, W₂.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₁.val.toFunctor, W₁.property.1⟩ : AlgebraicSpaces B S hS))
   (hf : subspaceInclusion B S hS X₂' W₂ ≫ f' = f ≫ subspaceInclusion B S hS X₁' W₁)
   (q₁ : X₁' ⟶ B₁) (q₂ : X₂' ⟶ B₂) (ε : B₂ ⟶ B₁) (hq : f' ≫ q₁ = q₂ ≫ ε)
 
@@ -150,8 +150,9 @@ theorem comp_comp_eq_comp_comp_of_square_of_over (ca' : a₂' ≫ f' = h' ≫ a�
 include hq hf in
 /-- The postcomposition law of the action (`AlgebraicGeometry.Space.derivationMove_comp`) at
 the morphism `(f, f')` over `ε`: `(θ₂ · a₂') ≫ f' = θ'' · (a₂' ≫ f')`. -/
-theorem derivationMove_comp_of_square (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.1)
-    (hX₁ : IsFirstOrderThickening B S hS X₁' W₁.1) (hX₂ : IsFirstOrderThickening B S hS X₂' W₂.1)
+theorem derivationMove_comp_of_square (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.val)
+    (hX₁ : IsFirstOrderThickening B S hS X₁' W₁.val) (hX₂ : IsFirstOrderThickening B S hS
+        X₂' W₂.val)
     (θ₂ : (modulePullback B S hS a₂).obj
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS X₂' W₂ ≫ q₂)) ⟶
       conormalModule B S hS T₂' Z₂) :
@@ -170,8 +171,9 @@ theorem derivationMove_comp_of_square (hT₂ : IsFirstOrderThickening B S hS T�
 /-- The precomposition law of the action (`AlgebraicGeometry.Space.comp_derivationMove_of_eq`)
 at the morphism `(h, h')`, with the edge `h ≫ a₁` read as `a₂ ≫ f`:
 `h' ≫ (θ₁ · a₁') = θ' · (h' ≫ a₁')`. -/
-theorem comp_derivationMove_of_square (hT₁ : IsFirstOrderThickening B S hS T₁' Z₁.1)
-    (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.1) (hX₁ : IsFirstOrderThickening B S hS X₁' W₁.1)
+theorem comp_derivationMove_of_square (hT₁ : IsFirstOrderThickening B S hS T₁' Z₁.val)
+    (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.val) (hX₁ : IsFirstOrderThickening B S hS
+        X₁' W₁.val)
     (ca' : a₂' ≫ f' = h' ≫ a₁')
     (ca : @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ a₂ f =
       @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ h a₁)
@@ -194,7 +196,7 @@ theorem comp_derivationMove_of_square (hT₁ : IsFirstOrderThickening B S hS T�
 
 /-- The actions `θ'' · (a₂' ≫ f')` and `θ' · (h' ≫ a₁')` agree when `a₂ ≫ f = h ≫ a₁`,
 `a₂' ≫ f' = h' ≫ a₁'` and their data `θ''` and `θ'` are equal. -/
-theorem derivationMove_eq_of_square (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.1)
+theorem derivationMove_eq_of_square (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.val)
     (ca' : a₂' ≫ f' = h' ≫ a₁')
     (ca : @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ a₂ f =
       @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ h a₁)
@@ -231,8 +233,10 @@ theorem derivationMove_eq_of_square (hT₂ : IsFirstOrderThickening B S hS T₂'
 /-- The equality `(θ₂ · a₂') ≫ f' = h' ≫ (θ₁ · a₁')` of [Stacks Project, Tag 0CK8], for any `θ₂`
 whose datum of the postcomposition law is `h^*θ₁` followed by the conormal map of `(h, h')`. -/
 theorem derivationMove_comp_of_postcompDerivationDatum_eq
-    (hT₁ : IsFirstOrderThickening B S hS T₁' Z₁.1) (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.1)
-    (hX₁ : IsFirstOrderThickening B S hS X₁' W₁.1) (hX₂ : IsFirstOrderThickening B S hS X₂' W₂.1)
+    (hT₁ : IsFirstOrderThickening B S hS T₁' Z₁.val) (hT₂ : IsFirstOrderThickening B S hS
+        T₂' Z₂.val)
+    (hX₁ : IsFirstOrderThickening B S hS X₁' W₁.val) (hX₂ : IsFirstOrderThickening B S hS
+        X₂' W₂.val)
     (ca' : a₂' ≫ f' = h' ≫ a₁')
     (ca : @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ a₂ f =
       @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ h a₁)
@@ -270,8 +274,10 @@ square `f' ≫ q₁ = q₂ ≫ ε` with `X₂ ⟶ X₁` and `ε : B₂ ⟶ B₁`
 (θ₂ · a₂') ≫ f' = h' ≫ (θ₁ · a₁') for θ₂ the composite a₂^*Ω_{X₂/B₂} = h^*a₁^*Ω_{X₁/B₁} → \
 h^*C_{T₁/T₁'} → C_{T₂/T₂'}, the equality sign the identification of 04CU"]
 theorem derivationMove_comp_of_etale
-    (hT₁ : IsFirstOrderThickening B S hS T₁' Z₁.1) (hT₂ : IsFirstOrderThickening B S hS T₂' Z₂.1)
-    (hX₁ : IsFirstOrderThickening B S hS X₁' W₁.1) (hX₂ : IsFirstOrderThickening B S hS X₂' W₂.1)
+    (hT₁ : IsFirstOrderThickening B S hS T₁' Z₁.val) (hT₂ : IsFirstOrderThickening B S hS
+        T₂' Z₂.val)
+    (hX₁ : IsFirstOrderThickening B S hS X₁' W₁.val) (hX₂ : IsFirstOrderThickening B S hS
+        X₂' W₂.val)
     (ca' : a₂' ≫ f' = h' ≫ a₁') (ca : @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ a₂ f =
       @CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ h a₁)
     (hfet : IsEtale B S hS f.hom) (hεet : IsEtale B S hS ε.hom)

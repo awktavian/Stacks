@@ -37,9 +37,9 @@ namespace AlgebraicGeometry
 `k`-subalgebra `A ⊆ K` with `K` the fraction field of `A`, which is a variety over `k`. -/
 noncomputable def affineModelOfFieldExtension {k : Type u} [Field k]
     (K : FinitelyGeneratedFieldExtension k) : Variety k := by
-  let L : Type u := K.1
-  letI : Field L := K.2.1.toField
-  letI : Algebra.EssFiniteType k L := K.2.2
+  let L : Type u := K.obj
+  letI : Field L := K.property.1.toField
+  letI : Algebra.EssFiniteType k L := K.property.2
   let A : Subalgebra k L := Algebra.EssFiniteType.subalgebra k L
   letI : Algebra.FiniteType k A := inferInstance
   letI : IsDomain A := inferInstance
@@ -62,9 +62,9 @@ noncomputable def affineModelOfFieldExtension {k : Type u} [Field k]
 localizations of the domain `A` at its nonzero divisors. -/
 noncomputable def affineModelFunctionFieldAlgEquiv {k : Type u} [Field k]
     (K : FinitelyGeneratedFieldExtension k) :
-    let L : Type u := K.1
-    letI : Field L := K.2.1.toField
-    letI : Algebra.EssFiniteType k L := K.2.2
+    let L : Type u := K.obj
+    letI : Field L := K.property.1.toField
+    letI : Algebra.EssFiniteType k L := K.property.2
     let A : Subalgebra k L := Algebra.EssFiniteType.subalgebra k L
     letI : IsDomain A := inferInstance
     let R : CommRingCat := .of A
@@ -73,9 +73,9 @@ noncomputable def affineModelFunctionFieldAlgEquiv {k : Type u} [Field k]
     letI : Algebra R (Spec R).functionField :=
       RingHom.toAlgebra ((StructureSheaf.toStalk R (genericPoint (Spec R))).hom)
     (Spec R).functionField ≃ₐ[R] L := by
-  let L : Type u := K.1
-  letI : Algebra.EssFiniteType k L := K.2.2
-  letI : Field L := K.2.1.toField
+  let L : Type u := K.obj
+  letI : Algebra.EssFiniteType k L := K.property.2
+  letI : Field L := K.property.1.toField
   let A : Subalgebra k L := Algebra.EssFiniteType.subalgebra k L
   letI : IsDomain A := inferInstance
   let R : CommRingCat := .of A
@@ -105,17 +105,17 @@ Unfolding the generic-point stalk maps for the affine model is more expensive th
 which is why this identification is isolated in its own lemma. -/
 lemma affineModel_functionFieldAlgebraMap {k : Type u} [Field k]
     (K : FinitelyGeneratedFieldExtension k) :
-    let L : Type u := K.1
-    letI : Field L := K.2.1.toField
-    letI : Algebra.EssFiniteType k L := K.2.2
+    let L : Type u := K.obj
+    letI : Field L := K.property.1.toField
+    letI : Algebra.EssFiniteType k L := K.property.2
     let A : Subalgebra k L := Algebra.EssFiniteType.subalgebra k L
     let X : Variety k := affineModelOfFieldExtension K
     functionFieldAlgebraMap X =
       (StructureSheaf.toStalk A (genericPoint (Spec (.of A)))).hom.comp
         (algebraMap k A) := by
-  let L : Type u := K.1
-  let : Field L := K.2.1.toField
-  let : Algebra.EssFiniteType k L := K.2.2
+  let L : Type u := K.obj
+  let : Field L := K.property.1.toField
+  let : Algebra.EssFiniteType k L := K.property.2
   let A : Subalgebra k L := Algebra.EssFiniteType.subalgebra k L
   let X : Variety k := affineModelOfFieldExtension K
   let η := genericPoint X.toScheme
@@ -131,13 +131,13 @@ The algebra equivalence unfolds the same function-field localization and its bas
 as `AlgebraicGeometry.affineModelFunctionFieldAlgEquiv`. -/
 noncomputable def affineModelFunctionFieldAlgEquivOver {k : Type u} [Field k]
     (K : FinitelyGeneratedFieldExtension k) :
-    let L : Type u := K.1
-    letI : Field L := K.2.1.toField
-    letI : Algebra.EssFiniteType k L := K.2.2
+    let L : Type u := K.obj
+    letI : Field L := K.property.1.toField
+    letI : Algebra.EssFiniteType k L := K.property.2
     (affineModelOfFieldExtension K).toScheme.functionField ≃ₐ[k] L := by
-  let L : Type u := K.1
-  letI : Field L := K.2.1.toField
-  letI : Algebra.EssFiniteType k L := K.2.2
+  let L : Type u := K.obj
+  letI : Field L := K.property.1.toField
+  letI : Algebra.EssFiniteType k L := K.property.2
   let A : Subalgebra k L := Algebra.EssFiniteType.subalgebra k L
   let R : CommRingCat := .of A
   let X : Variety k := affineModelOfFieldExtension K

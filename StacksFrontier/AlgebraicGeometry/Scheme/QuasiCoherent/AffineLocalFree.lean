@@ -180,12 +180,12 @@ The point lies in the image of `AlgebraicGeometry.IsAffineOpen.fromSpec` of such
 transported back to an open of `X` by
 `Stacks.Modules.exists_restrict_iso_free_of_isOpenImmersion`. -/
 theorem isFiniteLocallyFreeOfRank_of_module_affineOpens (F : X.Modules) [F.IsQuasicoherent]
-    (r : ℕ) (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
-      Module.IsFiniteLocallyFreeOfRank Γ(X, U.1) Γ(F, U.1) r) :
+    (r : ℕ) (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+      Module.IsFiniteLocallyFreeOfRank Γ(X, U.val) Γ(F, U.val) r) :
     F.IsFiniteLocallyFreeOfRank r := by
   intro x
   obtain ⟨U, hxU, hmod⟩ := h x
-  have hU : IsAffineOpen U.1 := U.2
+  have hU : IsAffineOpen U.val := U.property
   have hx : x ∈ Set.range hU.fromSpec.base := by
     rwa [← Scheme.Hom.coe_opensRange, hU.opensRange_fromSpec]
   obtain ⟨y, hy⟩ := hx

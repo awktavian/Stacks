@@ -89,13 +89,13 @@ theorem relativeDimension_le_of_mem_denominatorBadLocus (C : ChowSituation.{u})
   have hgen : IsGenericPoint hW.1.genericPoint W :=
     hW.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents W hW)
   have hne : hW.1.genericPoint ≠ x := fun h =>
-    genericPoint_notMem_of_isNowhereDense X hW hgen (denominatorBadLocus_isClosed X L s hL hs)
+    genericPoint_notMem_of_isNowhereDense X hW hgen (denominatorBadLocus_isClosed X L s hL)
       (denominatorBadLocus_isNowhereDense X L s hL hs) (h ▸ hx)
   rw [schemeDeltaDimension_eq_iSup] at hdim
   have hWle : relativeDimension C.dimensionFunction f hW.1.genericPoint ≤ k + 1 := by
     have hle := WithBotTop.coe_le_coe.mp ((le_iSup
-      (fun V : irreducibleComponents X => (deltaDimension C f ⟨(V : Set X), V.2.1,
-        isClosed_of_mem_irreducibleComponents (V : Set X) V.2⟩ : EInt))
+      (fun V : irreducibleComponents X => (deltaDimension C f ⟨(V : Set X), V.property.1,
+        isClosed_of_mem_irreducibleComponents (V : Set X) V.property⟩ : EInt))
       (⟨W, hW⟩ : irreducibleComponents X)).trans hdim)
     rwa [deltaDimension_eq_of_isGenericPoint C f _ _ hgen] at hle
   have hlt := d.strictAnti_specializes (hgen.specializes hxW) hne
@@ -202,7 +202,7 @@ public theorem isCoherent_denominatorIdealTimesModule {X : Scheme.{u}}
       Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel
         (M := tensorModulesDecl X (denominatorIdeal X L s) F) (N := F)
         (denominatorIdealAction X L F s)
-    show (kernel (cokernel.π (denominatorIdealAction X L F s))).IsQuasicoherent
+    change (kernel (cokernel.π (denominatorIdealAction X L F s))).IsQuasicoherent
     exact @Stacks.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel X F _
       (cokernel.π (denominatorIdealAction X L F s)) inferInstance hcoker
   exact @Stacks.AlgebraicGeometry.CoherentSubquotients.isCoherent_of_mono X _ F
@@ -258,7 +258,7 @@ theorem isCoherent_denominatorSectionQuotient (C : ChowSituation.{u}) {X : Schem
   have hLq : L.IsQuasicoherent := _root_.isQuasicoherent_of_isCoherent L
   have hFLq : (tensorModulesDecl X F L).IsQuasicoherent :=
     @AlgebraicGeometry.tensorSheaf_isQuasicoherent X.toRingedSpace _ _ hFq hLq
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   have hFLc : (tensorModulesDecl X F L).IsCoherent :=
     AlgebraicGeometry.SheafOfModules.isCoherent_tensorSheaf_of_isInvertible X F L
   have hPq : (denominatorIdealTimesModule X L F s).IsQuasicoherent :=

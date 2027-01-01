@@ -163,7 +163,7 @@ noncomputable def conormalMap [IsAffine T'] [IsAffine S'] {i : T ⟶ T'} {j : S 
   letI := Smooth.thickeningKerModule hj
   letI := conormalModuleAlong hi f
   { toFun := fun x ↦
-      ⟨k.appTop.hom (x : Γ(S', (⊤ : S'.Opens))), mem_ker_appTop_of_comm comm x.2⟩
+      ⟨k.appTop.hom (x : Γ(S', (⊤ : S'.Opens))), mem_ker_appTop_of_comm comm x.property⟩
     map_add' := fun x y ↦ Subtype.ext (by
       simp only [Submodule.coe_add]
       exact map_add _ _ _)

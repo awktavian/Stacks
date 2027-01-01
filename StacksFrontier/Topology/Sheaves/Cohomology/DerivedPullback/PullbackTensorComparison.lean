@@ -45,19 +45,19 @@ section Transport
 variable {A B : Type*} [Category A] [Category B] [Preadditive A] [Preadditive B]
   (F : A ⥤ A ⥤ A) (G : B ⥤ B ⥤ B) (P : A ⥤ B)
   [F.Additive] [∀ Z, (F.obj Z).Additive] [G.Additive] [∀ Z, (G.obj Z).Additive] [P.Additive]
-  [∀ K L : CochainComplex A ℤ, HomologicalComplex.HasMapBifunctorReg K L F (ComplexShape.up ℤ)]
-  [∀ K L : CochainComplex B ℤ, HomologicalComplex.HasMapBifunctorReg K L G (ComplexShape.up ℤ)]
+  [∀ K L : CochainComplex A ℤ, HomologicalComplex.HasMapBifunctor K L F (ComplexShape.up ℤ)]
+  [∀ K L : CochainComplex B ℤ, HomologicalComplex.HasMapBifunctor K L G (ComplexShape.up ℤ)]
 
 /-- `Tot(F(-, -))`, the total complex of a bifunctor, as a functor on *pairs* of cochain
 complexes.  Writing it on the product category rather than in curried form is what makes
 naturality in both variables a single statement.
 
-It is a reducible `def` of `Functor.map₂HomologicalComplexReg` rather than an `abbrev` of
-Mathlib's `Functor.map₂HomologicalComplex`, so that the kernel compares two spellings of it, and
-of its values, argument by argument instead of evaluating `F`. -/
+It is a reducible `def` rather than an `abbrev`, as Mathlib's `HomologicalComplex.mapBifunctor`
+is, so that the kernel compares two spellings of it, and of its values, argument by argument
+instead of evaluating `F`. -/
 @[reducible] def totalComplexPair :
     CochainComplex A ℤ × CochainComplex A ℤ ⥤ CochainComplex A ℤ :=
-  Functor.uncurry.obj (F.map₂HomologicalComplexReg (ComplexShape.up ℤ) (ComplexShape.up ℤ)
+  Functor.uncurry.obj (F.map₂HomologicalComplex (ComplexShape.up ℤ) (ComplexShape.up ℤ)
     (ComplexShape.up ℤ))
 
 /-- The total complex of a bifunctor, on a morphism of the product category: it is the total
@@ -66,7 +66,7 @@ product into its two one-sided parts, and
 `HomologicalComplex.mapBifunctorMap_eq_map₂_comp` recombines them. -/
 theorem totalComplexPair_map {K K' L L' : CochainComplex A ℤ} (a : K ⟶ K') (b : L ⟶ L') :
     (totalComplexPair F).map (a ×ₘ b) =
-      HomologicalComplex.mapBifunctorMapReg a b F (ComplexShape.up ℤ) :=
+      HomologicalComplex.mapBifunctorMap a b F (ComplexShape.up ℤ) :=
   HomologicalComplex.mapBifunctorMap_eq_map₂_comp F _ a b
 
 variable
@@ -103,12 +103,12 @@ def totalComplexPairTransport :
     (fun {KL KL'} g => by
       have hA : (totalComplexPair F ⋙ P.mapHomologicalComplex (ComplexShape.up ℤ)).map g =
           (P.mapHomologicalComplex (ComplexShape.up ℤ)).map
-            (HomologicalComplex.mapBifunctorMapReg g.1 g.2 F (ComplexShape.up ℤ)) :=
+            (HomologicalComplex.mapBifunctorMap g.1 g.2 F (ComplexShape.up ℤ)) :=
         congrArg (P.mapHomologicalComplex (ComplexShape.up ℤ)).map
           (totalComplexPair_map F g.1 g.2)
       have hB : ((P.mapHomologicalComplex (ComplexShape.up ℤ)).prod
             (P.mapHomologicalComplex (ComplexShape.up ℤ)) ⋙ totalComplexPair G).map g =
-          HomologicalComplex.mapBifunctorMapReg
+          HomologicalComplex.mapBifunctorMap
             ((P.mapHomologicalComplex (ComplexShape.up ℤ)).map g.1)
             ((P.mapHomologicalComplex (ComplexShape.up ℤ)).map g.2) G (ComplexShape.up ℤ) :=
         totalComplexPair_map G _ _
@@ -134,10 +134,10 @@ attribute [local instance] modulePullback_preservesAntidiagonalCoproducts
 -- `TopCat.Sheaf CommRingCat X.carrier`, so `TopCat.Sheaf` and the `TopCat.Presheaf.IsSheaf` of
 -- its sheaf condition have to unfold too.  Without all of this `dsimp` silently does nothing and
 -- the subsequent rewrite reports that it did not find a pattern the goal visibly contains.
+-- Mathlib marks the bridging `sheafCompose` and `SheafedSpace.sheaf` `@[implicit_reducible]` and
+-- makes `TopCat.Sheaf` and `TopCat.Presheaf.IsSheaf` abbreviations, so those four are not listed.
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback structureSheafRing
   Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
-  TopCat.Presheaf.IsSheaf TopCat.Sheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
@@ -154,7 +154,8 @@ instance hasTotal_mapBicomplex_modulePullback
     (K L : CochainComplex (AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.Modules Y) ℤ) :
     HomologicalComplex₂.HasTotal
       (HomologicalComplex₂.mapBicomplex (StacksDraft.KFlat.modulePullback f)
-        ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf).mapBifunctorHomologicalComplex
+        ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+            Y.sheaf).mapBifunctorHomologicalComplex
           (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K).obj L)) (ComplexShape.up ℤ) :=
   inferInstance
 
@@ -171,7 +172,8 @@ def pullbackTensorComplexNatIso :
       (pullbackComplex f).prod (pullbackComplex f) ⋙
         totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf) :=
   totalComplexPairTransport (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf) (StacksDraft.KFlat.modulePullback f)
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf)
+    (StacksDraft.KFlat.modulePullback f)
     (comparisonAppIso f) (fun {_ _} w B => comparisonAppIso_naturality_left f w B)
     (fun A {_ _} w => comparisonAppIso_naturality_right f A w)
 
@@ -245,7 +247,8 @@ def derivedToTensorNatTrans (Z : RingedSpace.{u, u})
     exact h.trans (congrArg
       ((Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct Z.sheaf).toTensor KL.1 KL.2 ≫
         DerivedCategory.Q.map ·)
-      (totalComplexPair_map (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf) g.1 g.2).symm)
+      (totalComplexPair_map (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Z.sheaf)
+        g.1 g.2).symm)
 
 /-- The functor `(K, L) ↦ Lf^*(K ⊗^L_{𝒪_Y} L)` on `D(𝒪_Y) × D(𝒪_Y)`. -/
 abbrev pullbackOfTensor :
@@ -273,7 +276,8 @@ def leftComparison :
         pullbackComplex f ⋙ DerivedCategory.Q :=
   Functor.whiskerRight (derivedToTensorNatTrans Y)
       (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f) ≫
-    Functor.whiskerLeft (totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf))
+    Functor.whiskerLeft
+      (totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf))
       (derivedPullbackNatTrans f)
 
 /-- The comparison of `Lf^*K ⊗^L_{𝒪_X} Lf^*L` with `Q(f^*Tot(K ⊗_{𝒪_Y} L))`: the derived
@@ -302,7 +306,8 @@ theorem isIso_leftComparison_app
     (hL : AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.KFlat Y L) :
     IsIso ((leftComparison f).app (K, L)) := by
   have h : IsIso ((derivedPullbackNatTrans f).app
-      ((totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).obj (K, L))) :=
+      ((totalComplexPair (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        Y.sheaf)).obj (K, L))) :=
     isIso_derivedPullbackNatTrans_app f _ (kFlat_tensorComplex Y K L hK hL)
   dsimp only [leftComparison, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.whiskerLeft_app, derivedToTensorNatTrans]
@@ -412,7 +417,8 @@ theorem modelComparison_naturality
 Stacks 06YS this is a localization of the K-flat objects at the quasi-isomorphisms between
 them, which is what a transformation of functors on `D(𝒪_Y)` descends along. -/
 abbrev kFlatQY :=
-  CochainComplex.KFlatBifunctor.kFlatQ (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
+  CochainComplex.KFlatBifunctor.kFlatQ
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)
 
 /-- Pairs of K-flat objects of the homotopy category, viewed in `D(𝒪_Y) × D(𝒪_Y)`. -/
 abbrev kFlatQPair := (kFlatQY (Y := Y)).prod (kFlatQY (Y := Y))
@@ -463,7 +469,8 @@ map, and the bridge is natural in cochain maps. -/
 theorem kFlatQPairIso_naturality {M N : (CochainComplex.KFlatBifunctor.kFlatObjects
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory ×
     (CochainComplex.KFlatBifunctor.kFlatObjects
-      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory} (g : M ⟶ N) :
+      (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.sheaf)).FullSubcategory}
+    (g : M ⟶ N) :
     (kFlatQPair (Y := Y)).map g ≫ (kFlatQPairIso N).hom =
       (kFlatQPairIso M).hom ≫
         (DerivedCategory.Q.map g.1.hom.out ×ₘ DerivedCategory.Q.map g.2.hom.out) := by

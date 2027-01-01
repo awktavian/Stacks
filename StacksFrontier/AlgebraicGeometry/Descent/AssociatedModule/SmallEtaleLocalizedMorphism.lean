@@ -10,12 +10,12 @@ import StacksCore.Tactic.StacksAttribute
 Stacks 04IF localizes a morphism of ringed topoi `(f, f♯) : (Sh(C), O) ⟶ (Sh(D), O')` at a sheaf
 `G` on the target and at `F = f⁻¹G` on the source.  Its form in the library,
 `AlgebraicGeometry.RingedToposHom.localized`, is stated for a morphism of
-`AlgebraicGeometry.RingedTopos.{u, u, u}`, and that binder cannot be widened: the site of
+`AlgebraicGeometry.RingedSite.{u, u, u}`, and that binder cannot be widened: the site of
 elements of a sheaf is a comma category over presheaves, so the universe of the sections and the
 universe of the morphisms of the site must agree, and the pointwise right Kan extension computing
 the inverse image of sheaves is a size condition of the same kind.
 
-`AlgebraicGeometry.SmallEtale.ringedTopos` is an `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` —
+`AlgebraicGeometry.SmallEtale.ringedTopos` is an `AlgebraicGeometry.RingedSite.{u + 1, u, u}` —
 the objects of the small étale site of a scheme lie one universe above its morphisms and above
 the sections of its structure sheaf — so the library's Stacks 04IF does not apply to it.  The small
 étale site is nevertheless essentially small at `u`
@@ -81,10 +81,10 @@ model of the target at `G`.
 It is obtained by transport: `ψ` is conjugated by the comparisons of the two small étale ringed
 topoi with their equi-universe models — an equivalence of ringed topoi on each side, so nothing
 is lost — and Stacks 04IF is applied to the conjugate, whose two ringed topoi are
-`AlgebraicGeometry.RingedTopos.{u, u, u}`. -/
+`AlgebraicGeometry.RingedSite.{u, u, u}`. -/
 @[stacks 04IF "the localized morphism of ringed topoi of a morphism of the small étale ringed
   topoi of two schemes, obtained by transporting the morphism through the `Type u` equi-universe
-  models of the two small étale ringed topoi, to which the statement at `RingedTopos.{u, u, u}`
+  models of the two small étale ringed topoi, to which the statement at `RingedSite.{u, u, u}`
   applies"]
 def localizedSmallModelMorphism
     (ψ : RingedToposHom (ringedTopos B S hS) (ringedTopos B T hT))

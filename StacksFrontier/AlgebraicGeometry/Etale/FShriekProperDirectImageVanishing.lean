@@ -97,7 +97,7 @@ public theorem isZero_etaleStalk_fShriekFunctor_of_not_mem_range (f : X ⟶ Y)
     (s : GeometricPoint Y.obj) (hs : s.hom default ∉ Set.range (B.inclusion.map f)) :
     IsZero (etaleStalk B Y.obj Y.property s ((fShriekFunctor.{u, u} B f).obj F).obj) := by
   have : IsEmpty (GeometricFiberPoint B f s) :=
-    ⟨fun x ↦ hs ⟨x.1 default, by rw [← Scheme.Hom.comp_apply, x.2]⟩⟩
+    ⟨fun x ↦ hs ⟨x.val default, by rw [← Scheme.Hom.comp_apply, x.property]⟩⟩
   have : Subsingleton (fiberStalks.{u, u + 1} B f s F) :=
     ⟨fun a b ↦ DFinsupp.ext fun x ↦ isEmptyElim x⟩
   exact (AddCommGrpCat.isZero_of_subsingleton _).of_iso (fShriekStalkIso.{u, u} B f s F)

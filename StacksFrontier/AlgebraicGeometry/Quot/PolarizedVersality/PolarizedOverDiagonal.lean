@@ -44,19 +44,19 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : Scheme.
 theorem isGroupoid_fiber {𝒳 C : Type*} [Category 𝒳] [Category C] (p : 𝒳 ⥤ C)
     [p.IsFibered] (hp : p.IsFiberedInGroupoids) (V : C) : IsGroupoid (p.Fiber V) where
   all_isIso {a b} φ := by
-    have : p.IsHomLift (𝟙 V) φ.1 := φ.2
-    have := hp.isStronglyCartesian_homLift (𝟙 V) φ.1
-    have : IsIso φ.1 := IsStronglyCartesian.isIso_of_base_isIso p (𝟙 V) φ.1
-    have hinv : p.IsHomLift (𝟙 V) (inv φ.1) := by
-      simpa using (inferInstance : p.IsHomLift (inv (𝟙 V)) (inv φ.1))
-    exact ⟨⟨inv φ.1, hinv⟩, Fiber.hom_ext (IsIso.hom_inv_id φ.1),
-      Fiber.hom_ext (IsIso.inv_hom_id φ.1)⟩
+    have : p.IsHomLift (𝟙 V) φ.val := φ.property
+    have := hp.isStronglyCartesian_homLift (𝟙 V) φ.val
+    have : IsIso φ.val := IsStronglyCartesian.isIso_of_base_isIso p (𝟙 V) φ.val
+    have hinv : p.IsHomLift (𝟙 V) (inv φ.val) := by
+      simpa using (inferInstance : p.IsHomLift (inv (𝟙 V)) (inv φ.val))
+    exact ⟨⟨inv φ.val, hinv⟩, Fiber.hom_ext (IsIso.hom_inv_id φ.val),
+      Fiber.hom_ext (IsIso.inv_hom_id φ.val)⟩
 
 /-- The chosen pullbacks of a fibred category form a system of cartesian lifts. -/
 abbrev chosenLiftSystem {𝒳 C : Type*} [Category 𝒳] [Category C] (p : 𝒳 ⥤ C)
     [p.IsFibered] {U : C} (x : p.Fiber U) : CartesianLiftSystem p x where
-  obj f := (pullbackFiber p x f.hom).1
-  hom f := IsPreFibered.pullbackMap x.2 f.hom
+  obj f := (pullbackFiber p x f.hom).val
+  hom f := IsPreFibered.pullbackMap x.property f.hom
   isStronglyCartesian f := IsFibered.isStronglyCartesian_of_isCartesian p f.hom _
   trans h := pullbackFiberMap p x h
   trans_isHomLift _ := inferInstance
@@ -68,21 +68,22 @@ variable {U : BigFppfOver B S hS} (x : (projection B S hS).Fiber U)
 into `U`, lifted to `S-𝒫olarized`: a system of cartesian lifts of `x`. -/
 abbrev liftSystem : CartesianLiftSystem (projection B S hS) x where
   obj f := ofBase (pullbackFiber (polarizedSliceProjection B hT' hT) (toSliceFiber hT x)
-      ((toTerminal hT).map f.hom)).1 f.left (congrArg Comma.left (pullbackFiber
-        (polarizedSliceProjection B hT' hT) (toSliceFiber hT x) ((toTerminal hT).map f.hom)).2)
-  hom f := liftHom (projection_obj_ofBase _ _ _) x.2 f.hom
-    (IsPreFibered.pullbackMap (toSliceFiber hT x).2 ((toTerminal hT).map f.hom))
+      ((toTerminal hT).map f.hom)).val f.left (congrArg Comma.left (pullbackFiber
+        (polarizedSliceProjection B hT' hT) (toSliceFiber hT x)
+            ((toTerminal hT).map f.hom)).property)
+  hom f := liftHom (projection_obj_ofBase _ _ _) x.property f.hom
+    (IsPreFibered.pullbackMap (toSliceFiber hT x).property ((toTerminal hT).map f.hom))
     (isHomLift_left_of_sliceAtTerminal (polarizedProjection B) hT ((toTerminal hT).map f.hom) _
       (inferInstance : (polarizedSliceProjection B hT' hT).IsHomLift ((toTerminal hT).map f.hom)
-        (IsPreFibered.pullbackMap (toSliceFiber hT x).2 ((toTerminal hT).map f.hom))))
+        (IsPreFibered.pullbackMap (toSliceFiber hT x).property ((toTerminal hT).map f.hom))))
   isStronglyCartesian f :=
     @Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift _ _ _ _ _
       (isFiberedInGroupoids_projection B S hS) _ _ _ _ f.hom _ <|
-      isHomLift_liftHom (projection_obj_ofBase _ _ _) x.2 f.hom
-        (IsPreFibered.pullbackMap (toSliceFiber hT x).2 ((toTerminal hT).map f.hom))
+      isHomLift_liftHom (projection_obj_ofBase _ _ _) x.property f.hom
+        (IsPreFibered.pullbackMap (toSliceFiber hT x).property ((toTerminal hT).map f.hom))
         (isHomLift_left_of_sliceAtTerminal (polarizedProjection B) hT ((toTerminal hT).map f.hom) _
           (inferInstance : (polarizedSliceProjection B hT' hT).IsHomLift ((toTerminal hT).map f.hom)
-            (IsPreFibered.pullbackMap (toSliceFiber hT x).2 ((toTerminal hT).map f.hom))))
+            (IsPreFibered.pullbackMap (toSliceFiber hT x).property ((toTerminal hT).map f.hom))))
   trans h := liftHom (projection_obj_ofBase _ _ _) (projection_obj_ofBase _ _ _) h.left
     (pullbackFiberMap (polarizedSliceProjection B hT' hT) (toSliceFiber hT x)
       ((Over.post (toTerminal hT)).map h))
@@ -99,13 +100,13 @@ variable (y : (projection B S hS).Fiber U)
 /-- The morphisms of `S-𝒫olarized` out of the lift of `x` along `f` into `y`, over `f`, are the
 morphisms of polarized families over the underlying morphism. -/
 def homOverEquiv (f : Over U) :
-    (liftSystem hT x).homOver y.1 f ≃
+    (liftSystem hT x).homOver y.val f ≃
       (chosenLiftSystem (polarizedSliceProjection B hT' hT) (toSliceFiber hT x)).homOver
-        y.1.polarized ((Over.post (toTerminal hT)).obj f) where
-  toFun φ := ⟨φ.1.polarizedHom, isHomLift_slice hT _ φ.1.polarizedHom
-    (projection_obj_ofBase _ _ _) y.2 (isHomLift_polarizedProjection f.hom φ.1 φ.2)⟩
-  invFun φ := ⟨liftHom (projection_obj_ofBase _ _ _) y.2 f.hom φ.1
-      (isHomLift_left_of_sliceAtTerminal (polarizedProjection B) hT _ φ.1 φ.2),
+        y.val.polarized ((Over.post (toTerminal hT)).obj f) where
+  toFun φ := ⟨φ.val.polarizedHom, isHomLift_slice hT _ φ.val.polarizedHom
+    (projection_obj_ofBase _ _ _) y.property (isHomLift_polarizedProjection f.hom φ.val φ.property)⟩
+  invFun φ := ⟨liftHom (projection_obj_ofBase _ _ _) y.property f.hom φ.val
+      (isHomLift_left_of_sliceAtTerminal (polarizedProjection B) hT _ φ.val φ.property),
     isHomLift_liftHom _ _ _ _ _⟩
   left_inv _ := Subtype.ext (PolarizedFamilyOver.Hom.ext rfl)
   right_inv _ := rfl
@@ -159,7 +160,7 @@ theorem hasRepresentableDiagonal_stack : Stack.HasRepresentableDiagonal B S hS (
   refine (Stack.hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS _).2 ?_
   intro U x y
   have hZ : B.Contains (Spec (CommRingCat.of (ULift.{u} ℤ))) := by
-    show (Spec (CommRingCat.of (ULift.{u} ℤ))).size < B.cutoff
+    change (Spec (CommRingCat.of (ULift.{u} ℤ))).size < B.cutoff
     rw [Scheme.size_Spec]
     simpa using B.aleph0_lt_cutoff
   let hT := isTerminal_obj_specULiftZ B hZ

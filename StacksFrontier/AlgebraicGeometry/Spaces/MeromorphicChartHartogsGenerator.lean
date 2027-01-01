@@ -67,6 +67,8 @@ affineness.
 * [Stacks Project, Tag 0EPX](https://stacks.math.columbia.edu/tag/0EPX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite Order
@@ -82,14 +84,14 @@ attribute [local instance] nonempty_top_chartScheme
 attribute [local instance] chartMeromorphicFunctionAlgebra chartFunctionFieldAlgebra
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1)
-    (e : (W : SmallEtale B S hS X.1) → (W ⟶ V) → L.val.obj (op W))
-    (hcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ V) (g : W' ⟶ W),
+    (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj)
+    (e : (W : SmallEtale B S hS X.obj) → (W ⟶ V) → L.val.obj (op W))
+    (hcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ V) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hfree : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ V),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • e W k)
-    (t : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
+    (hfree : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ V),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • e W k)
+    (t : MeromorphicSection.{u, u} B S hS X.obj X.property L)
 
 /-- **A unit ratio against a free generator makes the section a generator.** If the ratio of `t`
 against the free generator `e` over the chart `V` is the image of a unit regular function `y` on
@@ -101,56 +103,59 @@ and it is the construction already made inside
 `AlgebraicGeometry.Space.exists_generatesOnChart_of_isRegularMeromorphicSection` for a unit
 coefficient arising for a different reason, isolated so that the Hartogs route can use it. -/
 theorem generatesOnChart_of_chartRatio_eq_algebraMap
-    (y : chartRing B S hS X.1 X.2 V) (hyu : IsUnit y)
-    (hy : chartRatio B S hS X.1 X.2 L V e hcompat hfree t =
-      algebraMap (chartRing B S hS X.1 X.2 V)
-        ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op V)) y) :
-    GeneratesOnChart B S hS X.2 L t V := by
-  refine ⟨fun Z j ↦ chartRestrict (hF := X.2) j y • e Z j, ?_, ?_, ?_⟩
+    (y : chartRing B S hS X.obj X.property V) (hyu : IsUnit y)
+    (hy : chartRatio B S hS X.obj X.property L V e hcompat hfree t =
+      algebraMap (chartRing B S hS X.obj X.property V)
+        ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op V)) y) :
+    GeneratesOnChart B S hS X.property L t V := by
+  refine ⟨fun Z j ↦ chartRestrict (hF := X.property) j y • e Z j, ?_, ?_, ?_⟩
   · intro Z Z' j g
-    show (L.val.map g.op).hom (chartRestrict (hF := X.2) j y • e Z j) =
-      chartRestrict (hF := X.2) (g ≫ j) y • e Z' (g ≫ j)
+    change (L.val.map g.op).hom (chartRestrict (hF := X.property) j y • e Z j) =
+      chartRestrict (hF := X.property) (g ≫ j) y • e Z' (g ≫ j)
     refine Eq.trans
-      (L.val.map_smul g.op (chartRestrict (hF := X.2) j y) (e Z j)) ?_
+      (L.val.map_smul g.op (chartRestrict (hF := X.property) j y) (e Z j)) ?_
     rw [hcompat Z Z' j g]
-    exact congrArg (fun v : chartRing B S hS X.1 X.2 Z' ↦ v • e Z' (g ≫ j))
-      (DFunLike.congr_fun (chartRestrict_comp (hF := X.2) j g) y).symm
+    exact congrArg (fun v : chartRing B S hS X.obj X.property Z' ↦ v • e Z' (g ≫ j))
+      (DFunLike.congr_fun (chartRestrict_comp (hF := X.property) j g) y).symm
   · intro Z j
-    show Function.Bijective fun r : chartRing B S hS X.1 X.2 Z ↦
-      r • (chartRestrict (hF := X.2) j y • e Z j)
-    have huZ : IsUnit (chartRestrict (hF := X.2) j y) := hyu.map (chartRestrict (hF := X.2) j)
+    change Function.Bijective fun r : chartRing B S hS X.obj X.property Z ↦
+      r • (chartRestrict (hF := X.property) j y • e Z j)
+    have huZ : IsUnit (chartRestrict (hF := X.property) j y) := hyu.map (chartRestrict
+        (hF := X.property) j)
     have hmul : Function.Bijective
-        fun r : chartRing B S hS X.1 X.2 Z ↦ r * chartRestrict (hF := X.2) j y :=
+        fun r : chartRing B S hS X.obj X.property Z ↦ r * chartRestrict (hF := X.property) j y :=
       IsUnit.isUnit_iff_mulRight_bijective.mp huZ
-    have heq : (fun r : chartRing B S hS X.1 X.2 Z ↦
-          r • (chartRestrict (hF := X.2) j y • e Z j)) =
-        (fun w : chartRing B S hS X.1 X.2 Z ↦ w • e Z j) ∘
-          fun r : chartRing B S hS X.1 X.2 Z ↦ r * chartRestrict (hF := X.2) j y :=
-      funext fun r ↦ smul_smul r (chartRestrict (hF := X.2) j y) (e Z j)
+    have heq : (fun r : chartRing B S hS X.obj X.property Z ↦
+          r • (chartRestrict (hF := X.property) j y • e Z j)) =
+        (fun w : chartRing B S hS X.obj X.property Z ↦ w • e Z j) ∘
+          fun r : chartRing B S hS X.obj X.property Z ↦ r * chartRestrict (hF := X.property) j y :=
+      funext fun r ↦ smul_smul r (chartRestrict (hF := X.property) j y) (e Z j)
     rw [heq]
     exact (hfree Z j).comp hmul
-  · show t.eval (op V) = toMeromorphicSectionSheaf B S hS X.1 X.2 L V
+  · change t.eval (op V) = toMeromorphicSectionSheaf B S hS X.obj X.property L V
       ((1 : (Stacks.SheafOfModules.Tensor.ringSheaf
-          (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj (op V)) ⊗ₜ[
-        chartRing B S hS X.1 X.2 V] (chartRestrict (hF := X.2) (𝟙 V) y • e V (𝟙 V)) :
-        (meromorphicSectionModule B S hS X.1 X.2 L).obj (op V))
-    have hidr : chartRestrict (hF := X.2) (𝟙 V) y = y :=
-      DFunLike.congr_fun (chartRestrict_id (hF := X.2) V) y
+          (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj (op V)) ⊗ₜ[
+        chartRing B S hS X.obj X.property V]
+            (chartRestrict (hF := X.property) (𝟙 V) y • e V (𝟙 V)) :
+        (meromorphicSectionModule B S hS X.obj X.property L).obj (op V))
+    have hidr : chartRestrict (hF := X.property) (𝟙 V) y = y :=
+      DFunLike.congr_fun (chartRestrict_id (hF := X.property) V) y
     rw [hidr]
     refine Eq.trans
-      (eval_eq_toMeromorphicSectionSheaf_tmul_chartRatio B S hS X.1 X.2 L V e hcompat hfree t) ?_
-    refine congrArg (toMeromorphicSectionSheaf B S hS X.1 X.2 L V) ?_
+      (eval_eq_toMeromorphicSectionSheaf_tmul_chartRatio B S hS X.obj X.property L V e hcompat
+          hfree t) ?_
+    refine congrArg (toMeromorphicSectionSheaf B S hS X.obj X.property L V) ?_
     refine Eq.trans (congrArg
       (fun w : (Stacks.SheafOfModules.Tensor.ringSheaf
-          (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj (op V) ↦
-        (w ⊗ₜ[chartRing B S hS X.1 X.2 V] e V (𝟙 V) :
-          (meromorphicSectionModule B S hS X.1 X.2 L).obj (op V)))
-      (hy.trans (mul_one (algebraMap (chartRing B S hS X.1 X.2 V)
-        ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op V)) y)).symm))
-      (meromorphicSectionModule_tmul_smul B S hS X.1 X.2 L V y 1 (e V (𝟙 V))).symm
+          (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj (op V) ↦
+        (w ⊗ₜ[chartRing B S hS X.obj X.property V] e V (𝟙 V) :
+          (meromorphicSectionModule B S hS X.obj X.property L).obj (op V)))
+      (hy.trans (mul_one (algebraMap (chartRing B S hS X.obj X.property V)
+        ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op V)) y)).symm))
+      (meromorphicSectionModule_tmul_smul B S hS X.obj X.property L V y 1 (e V (𝟙 V))).symm
 
 variable (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
 
 open Stacks.AlgebraicGeometry.UnitsNormalProper in
 /-- **Algebraic Hartogs on an étale chart.** On an integral, affine, normal, locally Noetherian
@@ -168,30 +173,23 @@ theorem exists_isUnit_chartRatio_of_forall_ord_eq_zero
     [IsLocallyNoetherian (chartScheme V)]
     [AlgebraicGeometry.IsNormal (chartScheme V)]
     (hV : IsAffine (chartScheme V))
-    (hne : chartRatio B S hS X.1 X.2 L V e hcompat hfree t ≠ 0)
+    (hne : chartRatio B S hS X.obj X.property L V e hcompat hfree t ≠ 0)
     (h0 : ∀ z : chartScheme V, coheight z = 1 →
       (chartScheme V).ord (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-        (chartRatio B S hS X.1 X.2 L V e hcompat hfree t)) z = 0) :
-    ∃ y : chartRing B S hS X.1 X.2 V, IsUnit y ∧
-      chartRatio B S hS X.1 X.2 L V e hcompat hfree t =
-        algebraMap (chartRing B S hS X.1 X.2 V)
-          ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op V)) y := by
+        (chartRatio B S hS X.obj X.property L V e hcompat hfree t)) z = 0) :
+    ∃ y : chartRing B S hS X.obj X.property V, IsUnit y ∧
+      chartRatio B S hS X.obj X.property L V e hcompat hfree t =
+        algebraMap (chartRing B S hS X.obj X.property V)
+          ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op V)) y := by
   have hz0 : chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-      (chartRatio B S hS X.1 X.2 L V e hcompat hfree t) ≠ 0 := fun h =>
+      (chartRatio B S hS X.obj X.property L V e hcompat hfree t) ≠ 0 := fun h =>
     hne ((chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV).injective
       (h.trans (map_zero _).symm))
-  have hone : ∀ z : chartScheme V,
-      (chartScheme V).ord (1 : ↥(chartScheme V).functionField) z = 0 := fun z =>
-    (congrArg (fun w : ↥(chartScheme V).functionField ↦ (chartScheme V).ord w z)
-      (map_one ((chartScheme V).germToFunctionField ⊤).hom).symm).trans
-      (Scheme.ord_of_isUnit (U := ⊤) isUnit_one trivial)
   have h0inv : ∀ z : chartScheme V, coheight z = 1 →
       (chartScheme V).ord (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-        (chartRatio B S hS X.1 X.2 L V e hcompat hfree t))⁻¹ z = 0 := by
+        (chartRatio B S hS X.obj X.property L V e hcompat hfree t))⁻¹ z = 0 := by
     intro z hz
-    have hsum := Scheme.ord_mul (X := chartScheme V) (x := z) hz0 (inv_ne_zero hz0)
-    rw [mul_inv_cancel₀ hz0, h0 z hz, zero_add] at hsum
-    exact hsum.symm.trans (hone z)
+    rw [Scheme.ord_inv, h0 z hz, neg_zero]
   obtain ⟨a, ha⟩ := exists_globalSection_of_forall_ord_eq_zero (X := chartScheme V) hz0 h0
   obtain ⟨b, hb⟩ :=
     exists_globalSection_of_forall_ord_eq_zero (X := chartScheme V) (inv_ne_zero hz0) h0inv
@@ -220,11 +218,11 @@ theorem generatesOnChart_of_forall_ord_eq_zero
     [IsLocallyNoetherian (chartScheme V)]
     [AlgebraicGeometry.IsNormal (chartScheme V)]
     (hV : IsAffine (chartScheme V))
-    (hne : chartRatio B S hS X.1 X.2 L V e hcompat hfree t ≠ 0)
+    (hne : chartRatio B S hS X.obj X.property L V e hcompat hfree t ≠ 0)
     (h0 : ∀ z : chartScheme V, coheight z = 1 →
       (chartScheme V).ord (chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
-        (chartRatio B S hS X.1 X.2 L V e hcompat hfree t)) z = 0) :
-    GeneratesOnChart B S hS X.2 L t V :=
+        (chartRatio B S hS X.obj X.property L V e hcompat hfree t)) z = 0) :
+    GeneratesOnChart B S hS X.property L t V :=
   let ⟨y, hyu, hy⟩ := exists_isUnit_chartRatio_of_forall_ord_eq_zero B S hS X L V e hcompat
     hfree t hwa hfin hV hne h0
   generatesOnChart_of_chartRatio_eq_algebraMap B S hS X L V e hcompat hfree t y hyu hy
@@ -244,34 +242,35 @@ function field of the chart scheme by Stacks 0EN6, part (2)
 (`AlgebraicGeometry.Space.chartMeromorphicFunctionFieldEquiv`), and that is a field. -/
 theorem chartRatio_ne_zero_of_isRegularMeromorphicSection
     [AlgebraicGeometry.IsIntegral (chartScheme V)] (hV : IsAffine (chartScheme V))
-    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t) :
-    chartRatio B S hS X.1 X.2 L V e hcompat hfree t ≠ 0 := by
+    (hreg : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t) :
+    chartRatio B S hS X.obj X.property L V e hcompat hfree t ≠ 0 := by
   intro h
   have hconst : ∀ r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj (op V),
-      r • t.eval (op V) = toMeromorphicSectionSheaf B S hS X.1 X.2 L V
+        (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj (op V),
+      r • t.eval (op V) = toMeromorphicSectionSheaf B S hS X.obj X.property L V
         ((0 : (Stacks.SheafOfModules.Tensor.ringSheaf
-            (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj (op V))
-          ⊗ₜ[chartRing B S hS X.1 X.2 V] e V (𝟙 V)) := by
+            (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj (op V))
+          ⊗ₜ[chartRing B S hS X.obj X.property V] e V (𝟙 V)) := by
     intro r
     refine Eq.trans (congrArg
-      (fun z : (meromorphicSectionSheaf.{u, u} B S hS X.1 X.2 L).val.obj (op V) ↦ r • z)
-      (eval_eq_toMeromorphicSectionSheaf_tmul_chartRatio B S hS X.1 X.2 L V e hcompat
+      (fun z : (meromorphicSectionSheaf.{u, u} B S hS X.obj X.property L).val.obj (op V) ↦ r • z)
+      (eval_eq_toMeromorphicSectionSheaf_tmul_chartRatio B S hS X.obj X.property L V e hcompat
         hfree t)) ?_
-    refine Eq.trans (toMeromorphicSectionSheaf_smul B S hS X.1 X.2 L V r
-      (chartRatio B S hS X.1 X.2 L V e hcompat hfree t ⊗ₜ[chartRing B S hS X.1 X.2 V]
+    refine Eq.trans (toMeromorphicSectionSheaf_smul B S hS X.obj X.property L V r
+      (chartRatio B S hS X.obj X.property L V e hcompat hfree t
+          ⊗ₜ[chartRing B S hS X.obj X.property V]
           e V (𝟙 V) :
-        (meromorphicSectionModule B S hS X.1 X.2 L).obj (op V))).symm ?_
-    refine congrArg (toMeromorphicSectionSheaf B S hS X.1 X.2 L V) ?_
-    refine (meromorphicSectionModule_smul_tmul B S hS X.1 X.2 L V _ r
-      (chartRatio B S hS X.1 X.2 L V e hcompat hfree t) (e V (𝟙 V)) rfl).trans ?_
+        (meromorphicSectionModule B S hS X.obj X.property L).obj (op V))).symm ?_
+    refine congrArg (toMeromorphicSectionSheaf B S hS X.obj X.property L V) ?_
+    refine (meromorphicSectionModule_smul_tmul B S hS X.obj X.property L V _ r
+      (chartRatio B S hS X.obj X.property L V e hcompat hfree t) (e V (𝟙 V)) rfl).trans ?_
     exact congrArg (fun z : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj (op V) ↦
-      (z ⊗ₜ[chartRing B S hS X.1 X.2 V] e V (𝟙 V) :
-        (meromorphicSectionModule B S hS X.1 X.2 L).obj (op V)))
+        (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj (op V) ↦
+      (z ⊗ₜ[chartRing B S hS X.obj X.property V] e V (𝟙 V) :
+        (meromorphicSectionModule B S hS X.obj X.property L).obj (op V)))
       (by rw [h, mul_zero])
   have hone : (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
-      (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj (op V)) = 0 :=
+      (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj (op V)) = 0 :=
     hreg V ((hconst 1).trans (hconst 0).symm)
   have hequiv := chartMeromorphicFunctionFieldEquiv B S hS X hwa hfin V hV
   exact one_ne_zero (α := ↥(chartScheme V).functionField)

@@ -103,7 +103,7 @@ public theorem sum_eq_zero_of_projections {I : Type*} (A : I → Type*)
     (l.map fun a => f a.1 a.2).sum = 0 := by
   classical
   induction hn : l.length using Nat.strong_induction_on generalizing l with
-  | h n ih =>
+  | ind n ih =>
     cases l with
     | nil => simp
     | cons a l =>

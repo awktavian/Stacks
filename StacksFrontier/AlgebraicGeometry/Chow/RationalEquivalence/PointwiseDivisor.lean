@@ -125,8 +125,8 @@ theorem principalCycle_one (Y : Scheme.{u}) [IsIntegral Y] [IsLocallyNoetherian 
 function field. -/
 theorem rationalFunctionsEquivFunctionField_ne_zero (Y : Scheme.{u}) [IsIntegral Y]
     (g : (rationalFunctions Y)ˣ) :
-    (rationalFunctionsEquivFunctionField Y).1 (g : rationalFunctions Y) ≠ 0 :=
-  fun h ↦ g.ne_zero ((rationalFunctionsEquivFunctionField Y).1.injective
+    (rationalFunctionsEquivFunctionField Y).val (g : rationalFunctions Y) ≠ 0 :=
+  fun h ↦ g.ne_zero ((rationalFunctionsEquivFunctionField Y).val.injective
     (h.trans (map_zero _).symm))
 
 section PushforwardAdditive
@@ -174,7 +174,7 @@ def rationalFunctionsEquivResidueFieldOfGenericPoint (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme) {x : X} (hx : genericPointOf W hW = x) :
     rationalFunctions W.subscheme ≃+* X.residueField x :=
   letI := hW
-  ((rationalFunctionsEquivResidueField W.subscheme).1.trans
+  ((rationalFunctionsEquivResidueField W.subscheme).val.trans
     (RingEquiv.ofBijective (W.subschemeι.residueFieldMap (genericPoint W.subscheme)).hom
       (bijective_residueFieldMap_of_isClosedImmersion W.subschemeι _)).symm).trans
     (X.residueFieldCongr hx).commRingCatIsoToRingEquiv
@@ -222,19 +222,19 @@ theorem integralComponentFunction_mul (x : X) (u v : (X.residueField x)ˣ) :
 points of relative dimension `k + 1`: the source of the divisor differential. -/
 abbrev PointwiseKOneGroup (k : ℤ) : Type u :=
   ↥(locallyFiniteDirectSum X (pointsOfDimension C p (k + 1))
-    fun x ↦ MilnorKTheory (X.residueField x.1) 1)
+    fun x ↦ MilnorKTheory (X.residueField x.val) 1)
 
 /-- The nonzero rational function on `closure {x}` attached to the degree-one Milnor K-class of a
 pointwise chain at a point `x` of relative dimension `k + 1`. -/
 def pointwiseComponentFunction (k : ℤ) (a : PointwiseKOneGroup C p k)
     (x : pointsOfDimension C p (k + 1)) :
-    (rationalFunctions (integralComponentAt x.1).subscheme)ˣ :=
-  integralComponentFunction x.1
-    (Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField x.1) (a.1 x)))
+    (rationalFunctions (integralComponentAt x.val).subscheme)ˣ :=
+  integralComponentFunction x.val
+    (Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField x.val) (a.val x)))
 
 /-- Where the chain vanishes, the attached rational function is the constant function `1`. -/
 theorem pointwiseComponentFunction_of_eq_zero (k : ℤ) (a : PointwiseKOneGroup C p k)
-    {x : pointsOfDimension C p (k + 1)} (hx : a.1 x = 0) :
+    {x : pointsOfDimension C p (k + 1)} (hx : a.val x = 0) :
     pointwiseComponentFunction C p k a x = 1 := by
   simp [pointwiseComponentFunction, hx]
 
@@ -244,25 +244,25 @@ theorem pointwiseComponentFunction_add (k : ℤ) (a b : PointwiseKOneGroup C p k
     (x : pointsOfDimension C p (k + 1)) :
     pointwiseComponentFunction C p k (a + b) x =
       pointwiseComponentFunction C p k a x * pointwiseComponentFunction C p k b x := by
-  simp [pointwiseComponentFunction, show (a + b).1 x = a.1 x + b.1 x from rfl]
+  simp [pointwiseComponentFunction, show (a + b).val x = a.val x + b.val x from rfl]
 
 /-- The closures of the points at which a pointwise chain is nonzero form a locally finite
 family: every point of `X` has an affine, hence quasi-compact, open neighbourhood containing only
 finitely many of those points, and the closure of a point meets an open set only if the point
 itself does. -/
 theorem locallyFinite_closure_pointwiseSupport (k : ℤ) (a : PointwiseKOneGroup C p k) :
-    LocallyFinite fun j : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} ↦
-      closure ({j.1.1} : Set X) := by
+    LocallyFinite fun j : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} ↦
+      closure ({j.val.val} : Set X) := by
   intro z
   obtain ⟨_, ⟨U, hUaff, rfl⟩, hzU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ z) isOpen_univ
-  refine ⟨(U : Set X), U.2.mem_nhds hzU, ?_⟩
+  refine ⟨(U : Set X), U.is_open'.mem_nhds hzU, ?_⟩
   refine Set.Finite.of_finite_image
-    (f := fun j : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} ↦ j.1)
-    ((a.2 U hUaff.isCompact).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
+    (f := fun j : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} ↦ j.val)
+    ((a.property U hUaff.isCompact).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨j, ⟨w, hwcl, hwU⟩, rfl⟩
-  obtain ⟨v, hvU, hv⟩ := mem_closure_iff.mp hwcl (U : Set X) U.2 hwU
-  exact ⟨by rw [← Set.mem_singleton_iff.mp hv]; exact hvU, j.2⟩
+  obtain ⟨v, hvU, hv⟩ := mem_closure_iff.mp hwcl (U : Set X) U.is_open' hwU
+  exact ⟨by rw [← Set.mem_singleton_iff.mp hv]; exact hvU, j.property⟩
 
 /-! ### The divisor of a pointwise Milnor K₁-chain -/
 
@@ -273,19 +273,19 @@ pushforward to `X` of the principal divisor on `closure {x}` of the rational fun
 the Milnor K-class of the chain at `x`. -/
 def pointwiseDivisorTerm (k : ℤ) (a : PointwiseKOneGroup C p k)
     (x : pointsOfDimension C p (k + 1)) : AlgebraicCycle X ℤ :=
-  principalDivisorPushforward C p (integralComponentAt x.1) (isIntegral_integralComponentAt x.1)
+  principalDivisorPushforward C p (integralComponentAt x.val) (isIntegral_integralComponentAt x.val)
     (pointwiseComponentFunction C p k a x)
 
 /-- A point where the chain vanishes contributes nothing to its divisor. -/
 theorem pointwiseDivisorTerm_of_eq_zero (k : ℤ) (a : PointwiseKOneGroup C p k)
-    {x : pointsOfDimension C p (k + 1)} (hx : a.1 x = 0) :
+    {x : pointsOfDimension C p (k + 1)} (hx : a.val x = 0) :
     pointwiseDivisorTerm C p k a x = 0 := by
   rw [pointwiseDivisorTerm, pointwiseComponentFunction_of_eq_zero C p k a hx,
     principalDivisorPushforward_one]
 
 /-- A point where the chain vanishes contributes the coefficient zero at every point of `X`. -/
 theorem pointwiseDivisorTerm_apply_of_eq_zero (k : ℤ) (a : PointwiseKOneGroup C p k)
-    {x : pointsOfDimension C p (k + 1)} (hx : a.1 x = 0) (y : X) :
+    {x : pointsOfDimension C p (k + 1)} (hx : a.val x = 0) (y : X) :
     pointwiseDivisorTerm C p k a x y = 0 := by
   rw [pointwiseDivisorTerm_of_eq_zero C p k a hx]
   rfl
@@ -294,15 +294,15 @@ theorem pointwiseDivisorTerm_apply_of_eq_zero (k : ℤ) (a : PointwiseKOneGroup 
 of that point. -/
 theorem support_pointwiseDivisorTerm_subset (k : ℤ) (a : PointwiseKOneGroup C p k)
     (x : pointsOfDimension C p (k + 1)) :
-    Function.support (pointwiseDivisorTerm C p k a x) ⊆ closure ({x.1} : Set X) := by
+    Function.support (pointwiseDivisorTerm C p k a x) ⊆ closure ({x.val} : Set X) := by
   simp only [pointwiseDivisorTerm]
   simpa only [coe_support_integralComponentAt] using
-    support_principalDivisorPushforward_subset C p (integralComponentAt x.1)
-      (isIntegral_integralComponentAt x.1) (pointwiseComponentFunction C p k a x)
+    support_principalDivisorPushforward_subset C p (integralComponentAt x.val)
+      (isIntegral_integralComponentAt x.val) (pointwiseComponentFunction C p k a x)
 
 /-- Away from the closure of a point, that point contributes nothing to the divisor. -/
 theorem pointwiseDivisorTerm_apply_of_notMem_closure (k : ℤ) (a : PointwiseKOneGroup C p k)
-    (x : pointsOfDimension C p (k + 1)) {y : X} (hy : y ∉ closure ({x.1} : Set X)) :
+    (x : pointsOfDimension C p (k + 1)) {y : X} (hy : y ∉ closure ({x.val} : Set X)) :
     pointwiseDivisorTerm C p k a x y = 0 := by
   by_contra h
   exact hy (support_pointwiseDivisorTerm_subset C p k a x h)
@@ -322,10 +322,10 @@ theorem finite_support_pointwiseDivisorTerm (k : ℤ) (a : PointwiseKOneGroup C 
       pointwiseDivisorTerm C p k a x y).Finite := by
   obtain ⟨t, ht, hfin⟩ := locallyFinite_closure_pointwiseSupport C p k a y
   refine (Set.Finite.image
-    (fun j : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} ↦ j.1) hfin).subset ?_
+    (fun j : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} ↦ j.val) hfin).subset ?_
   intro x hx
-  have hax : a.1 x ≠ 0 := fun h ↦ hx (pointwiseDivisorTerm_apply_of_eq_zero C p k a h y)
-  have hy : y ∈ closure ({x.1} : Set X) := by
+  have hax : a.val x ≠ 0 := fun h ↦ hx (pointwiseDivisorTerm_apply_of_eq_zero C p k a h y)
+  have hy : y ∈ closure ({x.val} : Set X) := by
     by_contra hnot
     exact hx (pointwiseDivisorTerm_apply_of_notMem_closure C p k a x hnot)
   exact ⟨⟨x, hax⟩, ⟨y, hy, mem_of_mem_nhds ht⟩, rfl⟩
@@ -333,16 +333,16 @@ theorem finite_support_pointwiseDivisorTerm (k : ℤ) (a : PointwiseKOneGroup C 
 /-- **Stacks 02RW.** The locally finite sum of the contributions of the points of relative
 dimension `k + 1` to the divisor of a pointwise Milnor K₁-chain is a `k`-cycle. -/
 theorem exists_pointwiseDivisorSum (k : ℤ) (a : PointwiseKOneGroup C p k) :
-    ∃ α : CycleGroup C p k, ∀ y : X, α.1 y =
+    ∃ α : CycleGroup C p k, ∀ y : X, α.val y =
       principalDivisorFamilyCoefficient C p
-        (fun j : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} ↦
-          integralComponentAt j.1.1)
-        (fun j ↦ isIntegral_integralComponentAt j.1.1)
-        (fun j ↦ pointwiseComponentFunction C p k a j.1) y :=
+        (fun j : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} ↦
+          integralComponentAt j.val.val)
+        (fun j ↦ isIntegral_integralComponentAt j.val.val)
+        (fun j ↦ pointwiseComponentFunction C p k a j.val) y :=
   exists_principalDivisorFamilySum C p k _ _
     (fun j ↦ by
       rw [schemeDeltaDimension_integralComponentAt C p]
-      exact congrArg _ ((mem_pointsOfDimension C p).mp j.1.2))
+      exact congrArg _ ((mem_pointsOfDimension C p).mp j.val.property))
     (by
       simpa only [coe_support_integralComponentAt] using
         locallyFinite_closure_pointwiseSupport C p k a)
@@ -355,29 +355,29 @@ def pointwiseDivisorSum (k : ℤ) (a : PointwiseKOneGroup C p k) : CycleGroup C 
 /-- The coefficients of the divisor of a pointwise chain are given by the divisor formula for the
 family of closures of the points at which the chain is nonzero. -/
 theorem pointwiseDivisorSum_spec (k : ℤ) (a : PointwiseKOneGroup C p k) (y : X) :
-    (pointwiseDivisorSum C p k a).1 y =
+    (pointwiseDivisorSum C p k a).val y =
       principalDivisorFamilyCoefficient C p
-        (fun j : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} ↦
-          integralComponentAt j.1.1)
-        (fun j ↦ isIntegral_integralComponentAt j.1.1)
-        (fun j ↦ pointwiseComponentFunction C p k a j.1) y :=
+        (fun j : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} ↦
+          integralComponentAt j.val.val)
+        (fun j ↦ isIntegral_integralComponentAt j.val.val)
+        (fun j ↦ pointwiseComponentFunction C p k a j.val) y :=
   (exists_pointwiseDivisorSum C p k a).choose_spec y
 
 /-- The coefficient of the divisor of a pointwise chain at a point of `X` is the locally finite
 sum, over *all* points of relative dimension `k + 1`, of their contributions: a point at which
 the chain vanishes contributes nothing. -/
 theorem pointwiseDivisorSum_apply (k : ℤ) (a : PointwiseKOneGroup C p k) (y : X) :
-    (pointwiseDivisorSum C p k a).1 y =
+    (pointwiseDivisorSum C p k a).val y =
       ∑ᶠ x : pointsOfDimension C p (k + 1), pointwiseDivisorTerm C p k a x y := by
   rw [pointwiseDivisorSum_spec]
   have hsub : (Function.support fun x : pointsOfDimension C p (k + 1) ↦
-      pointwiseDivisorTerm C p k a x y) ⊆ {x | a.1 x ≠ 0} := by
+      pointwiseDivisorTerm C p k a x y) ⊆ {x | a.val x ≠ 0} := by
     intro x hx
     by_contra hax
     exact hx (pointwiseDivisorTerm_apply_of_eq_zero C p k a (not_not.mp hax) y)
   have h := finsum_set_coe_eq_finsum_mem
     (f := fun x : pointsOfDimension C p (k + 1) ↦ pointwiseDivisorTerm C p k a x y)
-    {x : pointsOfDimension C p (k + 1) | a.1 x ≠ 0}
+    {x : pointsOfDimension C p (k + 1) | a.val x ≠ 0}
   rw [finsum_mem_def, Set.indicator_eq_self.mpr hsub] at h
   exact h
 
@@ -386,8 +386,8 @@ theorem pointwiseDivisorSum_add (k : ℤ) (a b : PointwiseKOneGroup C p k) :
     pointwiseDivisorSum C p k (a + b) =
       pointwiseDivisorSum C p k a + pointwiseDivisorSum C p k b := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
-  show (pointwiseDivisorSum C p k (a + b)).1 y =
-    (pointwiseDivisorSum C p k a).1 y + (pointwiseDivisorSum C p k b).1 y
+  change (pointwiseDivisorSum C p k (a + b)).val y =
+    (pointwiseDivisorSum C p k a).val y + (pointwiseDivisorSum C p k b).val y
   rw [pointwiseDivisorSum_apply, pointwiseDivisorSum_apply, pointwiseDivisorSum_apply,
     ← finsum_add_distrib (finite_support_pointwiseDivisorTerm C p k a y)
       (finite_support_pointwiseDivisorTerm C p k b y)]
@@ -408,28 +408,28 @@ structure on the closure of its generic point, and a rational function on it is 
 value there. -/
 theorem principalDivisorFamilyCoefficient_eq_of_genericPointOf (k : ℤ)
     (a : PointwiseKOneGroup C p k)
-    (W : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} → X.IdealSheafData)
+    (W : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} → X.IdealSheafData)
     (hW : ∀ j, IsIntegral (W j).subscheme)
-    (hGeneric : ∀ j, genericPointOf (W j) (hW j) = j.1.1)
+    (hGeneric : ∀ j, genericPointOf (W j) (hW j) = j.val.val)
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ)
     (hCompat : ∀ j, rationalFunctionUnitsEquivOfGenericPoint (W j) (hW j) (hGeneric j) (g j) =
-      Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField j.1.1) (a.1 j.1)))
+      Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField j.val.val) (a.val j.val)))
     (y : X) :
     principalDivisorFamilyCoefficient C p W hW g y =
       principalDivisorFamilyCoefficient C p
-        (fun j : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} ↦
-          integralComponentAt j.1.1)
-        (fun j ↦ isIntegral_integralComponentAt j.1.1)
-        (fun j ↦ pointwiseComponentFunction C p k a j.1) y := by
-  have hWfun : W = fun j ↦ integralComponentAt j.1.1 :=
+        (fun j : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} ↦
+          integralComponentAt j.val.val)
+        (fun j ↦ isIntegral_integralComponentAt j.val.val)
+        (fun j ↦ pointwiseComponentFunction C p k a j.val) y := by
+  have hWfun : W = fun j ↦ integralComponentAt j.val.val :=
     funext fun j ↦ (integralComponentAt_genericPointOf (W j) (hW j)).symm.trans
       (congrArg integralComponentAt (hGeneric j))
   subst hWfun
-  have hgj : ∀ j, g j = pointwiseComponentFunction C p k a j.1 := fun j ↦
-    (rationalFunctionUnitsEquivOfGenericPoint (integralComponentAt j.1.1) (hW j)
+  have hgj : ∀ j, g j = pointwiseComponentFunction C p k a j.val := fun j ↦
+    (rationalFunctionUnitsEquivOfGenericPoint (integralComponentAt j.val.val) (hW j)
         (hGeneric j)).injective
-      ((hCompat j).trans (integralComponentFunction_value j.1.1 _).symm)
-  show (∑ᶠ j, principalDivisorPushforward C p _ _ (g j) y) = _
+      ((hCompat j).trans (integralComponentFunction_value j.val.val _).symm)
+  change (∑ᶠ j, principalDivisorPushforward C p _ _ (g j) y) = _
   exact finsum_congr fun j ↦ by rw [hgj j]
 
 /-! ### The divisor differential -/
@@ -443,15 +443,15 @@ coefficient at `y` of the sum of the pushed-forward principal divisors of the `g
 def IsPointwiseDivisorDifferential (k : ℤ)
     (d : PointwiseKOneGroup C p k →+ PointwiseCycleGroup C p k) : Prop :=
   ∀ (a : PointwiseKOneGroup C p k)
-    (W : {x : pointsOfDimension C p (k + 1) // a.1 x ≠ 0} → X.IdealSheafData)
+    (W : {x : pointsOfDimension C p (k + 1) // a.val x ≠ 0} → X.IdealSheafData)
     (hW : ∀ j, IsIntegral (W j).subscheme)
-    (hGeneric : ∀ j, genericPointOf (W j) (hW j) = j.1.1)
+    (hGeneric : ∀ j, genericPointOf (W j) (hW j) = j.val.val)
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ),
     (∀ j, rationalFunctionUnitsEquivOfGenericPoint (W j) (hW j) (hGeneric j) (g j) =
-      Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField j.1.1) (a.1 j.1))) →
+      Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField j.val.val) (a.val j.val))) →
     ∀ y : pointsOfDimension C p k,
-      milnorKTheoryZeroAddEquiv (X.residueField y.1) ((d a).1 y) =
-        principalDivisorFamilyCoefficient C p W hW g y.1
+      milnorKTheoryZeroAddEquiv (X.residueField y.val) ((d a).val y) =
+        principalDivisorFamilyCoefficient C p W hW g y.val
 
 /-- **Stacks 0GU3.** The divisor differential from pointwise Milnor K₁-chains at the points of
 relative dimension `k + 1` to pointwise Milnor K₀-chains at the points of relative dimension `k`:
@@ -474,12 +474,12 @@ def pointwiseDivisorDifferential (k : ℤ) :
 theorem pointwiseDivisorDifferential_spec (k : ℤ) :
     IsPointwiseDivisorDifferential C p k (pointwiseDivisorDifferential C p k) := by
   intro a W hW hGeneric g hCompat y
-  have hcoord : milnorKTheoryZeroAddEquiv (X.residueField y.1)
-      ((pointwiseDivisorDifferential C p k a).1 y) = (pointwiseDivisorSum C p k a).1 y :=
+  have hcoord : milnorKTheoryZeroAddEquiv (X.residueField y.val)
+      ((pointwiseDivisorDifferential C p k a).val y) = (pointwiseDivisorSum C p k a).val y :=
     pointwiseCycleEquiv_apply C p k (pointwiseDivisorSum C p k a) y
   rw [hcoord, pointwiseDivisorSum_spec]
   exact (principalDivisorFamilyCoefficient_eq_of_genericPointOf C p k a W hW hGeneric g
-    hCompat y.1).symm
+    hCompat y.val).symm
 
 /-- **Stacks 0GU3.** There is a homomorphism from pointwise Milnor K₁-chains to pointwise Milnor
 K₀-chains satisfying the coordinatewise divisor formula. -/

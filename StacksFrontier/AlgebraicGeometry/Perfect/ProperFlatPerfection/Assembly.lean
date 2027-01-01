@@ -39,8 +39,8 @@ All in the namespace `AlgebraicGeometry.ProperFlatFibreEulerCharacteristic`.
 
 The two reductions are `isPerfect_derivedPushforward_singleFunctor_of_isAffine_of_baseChange` and
 `isPerfect_derivedPushforward_singleFunctor_of_baseChange` in
-`StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatModuleDirectImage.lean`, stated there without the
-abbreviation `derivedPushforwardModule`; this file restates them with it.
+`StacksFrontier/AlgebraicGeometry/Perfect/ProperFlatModuleDirectImage.lean`, stated there without
+the abbreviation `derivedPushforwardModule`; this file restates them with it.
 
 The reduction takes the base-change half `BaseChangeDerivedPushforward` as an explicit argument;
 the unconditional statement supplies it with `baseChangeDerivedPushforward`.
@@ -88,10 +88,7 @@ theorem perfectDerivedPushforward_of_baseChange (hbc : BaseChangeDerivedPushforw
 
 /-- Let `f : X ⟶ S` be a proper morphism of finite presentation and `ℱ` an `𝒪_X`-module of
 finite presentation, flat over `S`. Then `Rf_*ℱ` is a perfect object of `D(𝒪_S)`. -/
-@[stacks 0B91 "clause (2), the perfection half: for f proper of finite presentation and a module \
-of finite presentation flat over S, Rf_*F is a perfect object of D(O_S), over an arbitrary base. \
-Proved by Noetherian approximation of (f, F), the Noetherian case, base change and stability of \
-perfection under derived pullback; nothing is granted", sga "6 IV 3.3.2" "3.3.2.3, special case"]
+@[sga "6 IV 3.3.2" "3.3.2.3, special case"]
 theorem perfectDerivedPushforward : PerfectDerivedPushforward.{u} :=
   perfectDerivedPushforward_of_baseChange baseChangeDerivedPushforward
 

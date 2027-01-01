@@ -70,38 +70,38 @@ private theorem determinantExactSequenceMap_natural_on_symbols
   by_cases hfbar : symbol fbar = 0
   · simp [hfbar]
   let eu : AdmissibleSequence R K'.of.obj :=
-    ⟨(fun a ↦ u.iso.hom.hom.hom (e.1 (Fin.cast (F.map_length u).symm a))),
+    ⟨(fun a ↦ u.iso.hom.hom.hom (e.val (Fin.cast (F.map_length u).symm a))),
       F.map_admissible u e⟩
   let fbu : AdmissibleSequence R M'.of.obj :=
-    ⟨(fun a ↦ w.iso.hom.hom.hom (fbar.1 (Fin.cast (F.map_length w).symm a))),
+    ⟨(fun a ↦ w.iso.hom.hom.hom (fbar.val (Fin.cast (F.map_length w).symm a))),
       F.map_admissible w fbar⟩
   have heu : symbol eu ≠ 0 := fun h ↦ he <| (F.mapLinearEquiv u).injective <| by
     simpa only [map_zero, F.map_symbol] using h
   have hfbu : symbol fbu ≠ 0 := fun h ↦ hfbar <| (F.mapLinearEquiv w).injective <| by
     simpa only [map_zero, F.map_symbol] using h
   let f : Fin (moduleLength R M.of.obj) → L.of.obj :=
-    fun a ↦ Classical.choose (hp (fbar.1 a))
-  have hfp : ∀ a, p (f a) = fbar.1 a :=
-    fun a ↦ Classical.choose_spec (hp (fbar.1 a))
+    fun a ↦ Classical.choose (hp (fbar.val a))
+  have hfp : ∀ a, p (f a) = fbar.val a :=
+    fun a ↦ Classical.choose_spec (hp (fbar.val a))
   obtain ⟨hlen, hadmiss, hsource⟩ :=
     determinantExactSequenceMap_spec i p hi hp hip
       K.of.property L.of.property M.of.property e fbar he hfbar f hfp
   let f' : Fin (moduleLength R M'.of.obj) → L'.of.obj :=
     fun a ↦ v.iso.hom.hom.hom (f (Fin.cast (F.map_length w).symm a))
-  have hf'p : ∀ a, p' (f' a) = fbu.1 a := fun a ↦ by
+  have hf'p : ∀ a, p' (f' a) = fbu.val a := fun a ↦ by
     simpa only [LinearMap.comp_apply, hfp] using
       congrArg (fun g : L.of.obj →ₗ[R] M'.of.obj => g (f (Fin.cast (F.map_length w).symm a))) hw
   obtain ⟨hlen', hadmiss', htarget⟩ :=
     determinantExactSequenceMap_spec i' p' hi' hp' hip'
       K'.of.property L'.of.property M'.of.property eu fbu heu hfbu f' hf'p
   let q : Fin (moduleLength R L.of.obj) → L.of.obj :=
-    fun a ↦ Fin.append (fun b ↦ i (e.1 b)) f (Fin.cast hlen a)
+    fun a ↦ Fin.append (fun b ↦ i (e.val b)) f (Fin.cast hlen a)
   let q' : Fin (moduleLength R L'.of.obj) → L'.of.obj :=
-    fun a ↦ Fin.append (fun b ↦ i' (eu.1 b)) f' (Fin.cast hlen' a)
+    fun a ↦ Fin.append (fun b ↦ i' (eu.val b)) f' (Fin.cast hlen' a)
   have hseq : q' = fun a ↦ v.iso.hom.hom.hom
       (q (Fin.cast (F.map_length v).symm a)) := by
     have hsum : ∀ j : Fin (moduleLength R K'.of.obj + moduleLength R M'.of.obj),
-        Fin.append (fun b ↦ i' (eu.1 b)) f' j =
+        Fin.append (fun b ↦ i' (eu.val b)) f' j =
           v.iso.hom.hom.hom
             (q (Fin.cast (F.map_length v).symm (Fin.cast hlen'.symm j))) := by
       intro j
@@ -114,10 +114,10 @@ private theorem determinantExactSequenceMap_natural_on_symbols
           apply Fin.ext
           simp [b₀, Fin.val_cast]
         rw [Fin.append_left]
-        show i' (eu.1 b) = _
+        change i' (eu.val b) = _
         dsimp only [q]
         rw [hidx, Fin.append_left]
-        exact congrArg (fun g : K.of.obj →ₗ[R] L'.of.obj => g (e.1 b₀)) hu
+        exact congrArg (fun g : K.of.obj →ₗ[R] L'.of.obj => g (e.val b₀)) hu
       · intro b
         let b₀ := Fin.cast (F.map_length w).symm b
         have hidx : Fin.cast hlen
@@ -126,7 +126,7 @@ private theorem determinantExactSequenceMap_natural_on_symbols
           apply Fin.ext
           simp [b₀, Fin.val_cast, Fin.val_natAdd, ← F.map_length u]
         rw [Fin.append_right]
-        show f' b = _
+        change f' b = _
         dsimp only [q]
         rw [hidx, Fin.append_right]
     funext a
@@ -160,8 +160,7 @@ public theorem determinantExactSequenceMap_natural
         (determinantExactSequenceMap i p hi hp hip
           K.of.property L.of.property M.of.property) := by
   refine LinearMap.ext fun z ↦ ?_
-  induction z using TensorProduct.induction_on with
-  | zero => simp
+  induction z using TensorProduct.inductionOn with
   | add x y hx hy =>
       simp only [LinearMap.comp_apply, map_add, hx, hy]
   | tmul x y =>

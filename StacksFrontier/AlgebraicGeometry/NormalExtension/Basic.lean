@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import Mathlib.RingTheory.Localization.AsSubring
 public import Mathlib.RingTheory.Valuation.Discrete.IsDiscreteValuationRing
 public import StacksFrontier.RingTheory.DiscreteValuationRing.TFAE
@@ -81,7 +82,7 @@ private theorem exists_isAffineOpen_mem (z : X) : ∃ U : X.Opens, IsAffineOpen 
     rw [iSup_affineOpens_eq_top X]
     trivial
   obtain ⟨W, hW⟩ := Opens.mem_iSup.mp hz
-  exact ⟨W, W.2, hW⟩
+  exact ⟨W, W.property, hW⟩
 
 /-- The generic point of an irreducible space lies in every nonempty open. -/
 private theorem genericPoint_mem_of_nonempty (W : X.Opens) (hW : (W : Set X).Nonempty) :
@@ -136,15 +137,15 @@ generic point of a global section.
 
 Normality is the hypothesis that the ring of sections on every affine open is integrally closed. -/
 theorem exists_germ_top_eq_of_forall_coheight_eq_one [IsLocallyNoetherian X]
-    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.1)) (g : X.functionField)
+    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.val)) (g : X.functionField)
     (h : ∀ z : X, coheight z = 1 →
       ∃ t : X.presheaf.stalk z, algebraMap (X.presheaf.stalk z) X.functionField t = g) :
     ∃ s : Γ(X, ⊤), X.presheaf.germ ⊤ (genericPoint X) trivial s = g := by
   classical
-  set ι := {U : X.affineOpens // genericPoint X ∈ (U.1 : X.Opens)}
-  set V : ι → X.Opens := fun i => (i.1.1 : X.Opens)
-  have hsec : ∀ i : ι, ∃ s : Γ(X, V i), X.presheaf.germ (V i) (genericPoint X) i.2 s = g :=
-    fun i => i.1.2.exists_germ_eq_of_forall_coheight_eq_one i.2 (hnorm i.1) g
+  set ι := {U : X.affineOpens // genericPoint X ∈ (U.val : X.Opens)}
+  set V : ι → X.Opens := fun i => (i.val.val : X.Opens)
+  have hsec : ∀ i : ι, ∃ s : Γ(X, V i), X.presheaf.germ (V i) (genericPoint X) i.property s = g :=
+    fun i => i.val.property.exists_germ_eq_of_forall_coheight_eq_one i.property (hnorm i.val) g
       fun z _ hzc => h z hzc
   choose sf hsf using hsec
   have hi : ∀ x : X, ∃ i : ι, x ∈ V i := fun x => by
@@ -153,7 +154,7 @@ theorem exists_germ_top_eq_of_forall_coheight_eq_one [IsLocallyNoetherian X]
   have hcover : (⊤ : X.Opens) ≤ iSup V := fun x _ => Opens.mem_iSup.mpr (hi x)
   have hcompat : TopCat.Presheaf.IsCompatible X.presheaf V sf := by
     intro i j
-    have hij : genericPoint X ∈ V i ⊓ V j := ⟨i.2, j.2⟩
+    have hij : genericPoint X ∈ V i ⊓ V j := ⟨i.property, j.property⟩
     refine germ_injective_of_isIntegral X (U := V i ⊓ V j) (genericPoint X) hij ?_
     rw [X.presheaf.germ_res_apply (Opens.infLELeft (V i) (V j)) _ hij,
       X.presheaf.germ_res_apply (Opens.infLERight (V i) (V j)) _ hij, hsf i, hsf j]
@@ -166,7 +167,7 @@ theorem exists_germ_top_eq_of_forall_coheight_eq_one [IsLocallyNoetherian X]
 integral scheme at a point of codimension one is a discrete valuation ring. -/
 @[sga "3 X 8.4" "partial"]
 theorem isDiscreteValuationRing_stalk [IsLocallyNoetherian X]
-    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.1)) {z : X} (hz : coheight z = 1) :
+    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.val)) {z : X} (hz : coheight z = 1) :
     IsDiscreteValuationRing (X.presheaf.stalk z) := by
   obtain ⟨U, hU, hzU⟩ := exists_isAffineOpen_mem z
   have hne : Nonempty U := ⟨⟨z, hzU⟩⟩
@@ -194,33 +195,15 @@ theorem isDiscreteValuationRing_stalk [IsLocallyNoetherian X]
   obtain ⟨_, hdvr⟩ := ((isDiscreteValuationRing_tfae (X.presheaf.stalk z)).out 5 1).mp hpack
   exact hdvr
 
-/-- At a point of codimension one whose local ring is a discrete valuation ring, a nonzero element
-of the function field with nonnegative order of vanishing lies in that local ring. -/
-theorem exists_algebraMap_eq_of_zero_le_ord [IsLocallyNoetherian X] {z : X}
-    (hz : coheight z = 1) [IsDiscreteValuationRing (X.presheaf.stalk z)]
-    {g : X.functionField} (hg : g ≠ 0) (hord : 0 ≤ X.ord g z) :
-    ∃ t : X.presheaf.stalk z, algebraMap (X.presheaf.stalk z) X.functionField t = g := by
-  have h1 : (((Multiplicative.ofAdd (0 : ℤ)) : Multiplicative ℤ) : ℤᵐ⁰) ≤ X.ordHom z hz g :=
-    (Scheme.le_ord_iff hz hg).mp hord
-  have hkd : Ring.KrullDimLE 1 (X.presheaf.stalk z) := krullDimLE_of_coheight_le hz.le
-  have h2 : X.ordHom z hz g = Ring.ordFrac (X.presheaf.stalk z) g := rfl
-  rw [h2, Ring.ordFrac_eq_valuation_inv] at h1
-  have hv0 : (IsDiscreteValuationRing.maximalIdeal (X.presheaf.stalk z)).valuation
-      X.functionField g ≠ 0 := by simpa using hg
-  have h3 : (IsDiscreteValuationRing.maximalIdeal (X.presheaf.stalk z)).valuation
-      X.functionField g ≤ 1 :=
-    (one_le_inv₀ (lt_of_le_of_ne zero_le hv0.symm)).mp (by simpa using h1)
-  exact IsDiscreteValuationRing.exists_lift_of_le_one h3
-
 /-- **Algebraic Hartogs, order-of-vanishing form.** On a normal integral locally Noetherian scheme,
-a nonzero element of the function field whose order of vanishing at every point of codimension one
-is nonnegative is the germ at the generic point of a global section. -/
+an element of the function field whose order of vanishing at every point of codimension one is
+nonnegative is the germ at the generic point of a global section. -/
 theorem exists_germ_top_eq_of_forall_zero_le_ord [IsLocallyNoetherian X]
-    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.1)) {g : X.functionField}
-    (hg : g ≠ 0) (h : ∀ z : X, coheight z = 1 → 0 ≤ X.ord g z) :
+    (hnorm : ∀ U : X.affineOpens, IsIntegrallyClosed Γ(X, U.val)) {g : X.functionField}
+    (h : ∀ z : X, coheight z = 1 → 0 ≤ X.ord g z) :
     ∃ s : Γ(X, ⊤), X.presheaf.germ ⊤ (genericPoint X) trivial s = g :=
   exists_germ_top_eq_of_forall_coheight_eq_one hnorm g fun z hzc => by
     have := isDiscreteValuationRing_stalk hnorm hzc
-    exact exists_algebraMap_eq_of_zero_le_ord hzc hg (h z hzc)
+    exact (Scheme.exists_algebraMap_eq_iff_ord_nonneg g).mpr (h z hzc)
 
 end AlgebraicGeometry

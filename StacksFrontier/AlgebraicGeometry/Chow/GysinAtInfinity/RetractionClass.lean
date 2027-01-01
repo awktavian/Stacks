@@ -416,7 +416,7 @@ def infinityGysinClass :
     (infinityIso f b) (infinityIso_hom_comp f b) 1
     (gysinSystemOfInvertible_isNaturalUnderBaseChangeIso C)
     (gysinBivariantClass C (modificationProjection f b ≫ f) (infinityModule f b)
-      (infinitySectionOnW f b)).1
+      (infinitySectionOnW f b)).val
 
 
 /-- The Gysin map at infinity on `W ×_X T`, `Stacks.Chow.GysinAtInfinity.infinityGysin`, is the

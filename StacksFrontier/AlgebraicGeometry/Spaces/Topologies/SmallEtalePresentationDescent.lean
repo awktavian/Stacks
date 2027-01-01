@@ -223,7 +223,7 @@ composition law of the resulting groupoid. This is the functor taking a sheaf `�
 site of `U`, and the canonical isomorphism `α : t⁻¹𝒢 ⟶ s⁻¹𝒢`, whose pentagon over `R₂`
 commutes. -/
 noncomputable def toPresentationDescentData :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⥤
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⥤
       (smallEtaleSheafSystem B S hS (X := X)).DescentData'
         (fun _ _ : Unit => presentationChosenPullback B S hS t s hR)
         (fun _ _ _ : Unit =>

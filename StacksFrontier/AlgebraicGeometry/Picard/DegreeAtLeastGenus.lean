@@ -72,7 +72,7 @@ finite locally free of rank `d` over `k`. On `k`-points, this is the surjectivit
 [Stacks, Tag 0BA0] (5). -/
 theorem exists_isEffectiveCartierDivisor_of_genus_le_invertibleCurveDegree [IsIntegral X]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : (genus f : ℤ) ≤ @invertibleCurveDegree k _ X f _ hdim L hL) :
     ∃ (D : X.IdealSheafData) (d : ℕ), Stacks.Divisors.IsEffectiveCartierDivisor D ∧
       Nonempty (L ≅ Stacks.Divisors.invertibleSheaf' D) ∧

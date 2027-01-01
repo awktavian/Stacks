@@ -89,13 +89,13 @@ private theorem symbol_scaledSequence {R : Type u} {M : Type v}
     [CommRing R] [IsLocalRing R] [AddCommGroup M] [Module R M]
     (e : AdmissibleSequence R M) (a : Rˣ)
     (S : Finset (Fin (moduleLength R M))) :
-    symbol ⟨scaledSequence e.1 a S, scaledSequence_admissible e.1 e.2 a S⟩ =
+    symbol ⟨scaledSequence e.val a S, scaledSequence_admissible e.val e.property a S⟩ =
       (IsLocalRing.residue R a ^ S.card) • symbol e := by
   classical
   induction S using Finset.induction_on with
   | empty =>
-      have heq : (⟨scaledSequence e.1 a ∅,
-          scaledSequence_admissible e.1 e.2 a ∅⟩ : AdmissibleSequence R M) = e := by
+      have heq : (⟨scaledSequence e.val a ∅,
+          scaledSequence_admissible e.val e.property a ∅⟩ : AdmissibleSequence R M) = e := by
         apply Subtype.ext
         funext i
         simp [scaledSequence]
@@ -103,29 +103,29 @@ private theorem symbol_scaledSequence {R : Type u} {M : Type v}
       simp
   | @insert i S hi ih =>
       let eS : AdmissibleSequence R M :=
-        ⟨scaledSequence e.1 a S, scaledSequence_admissible e.1 e.2 a S⟩
+        ⟨scaledSequence e.val a S, scaledSequence_admissible e.val e.property a S⟩
       let eIns : AdmissibleSequence R M :=
-        ⟨scaledSequence e.1 a (insert i S),
-          scaledSequence_admissible e.1 e.2 a (insert i S)⟩
-      have hentry : eIns.1 i = (a : R) • eS.1 i := by
+        ⟨scaledSequence e.val a (insert i S),
+          scaledSequence_admissible e.val e.property a (insert i S)⟩
+      have hentry : eIns.val i = (a : R) • eS.val i := by
         simp [eIns, eS, scaledSequence, hi]
-      have hbase : Function.update eIns.1 i (eS.1 i) = eS.1 := by
+      have hbase : Function.update eIns.val i (eS.val i) = eS.val := by
         funext j
         by_cases hji : j = i
         · subst j
           simp [Function.update]
         · simp [Function.update, hji, eIns, eS, scaledSequence, Finset.mem_insert]
       have hadm : IsAdmissibleSequence (R := R)
-          (Function.update eIns.1 i (eS.1 i)) := by
+          (Function.update eIns.val i (eS.val i)) := by
         rw [hbase]
-        exact eS.2
+        exact eS.property
       have hbaseSubtype :
-          (⟨Function.update eIns.1 i (eS.1 i), hadm⟩ : AdmissibleSequence R M) = eS :=
+          (⟨Function.update eIns.val i (eS.val i), hadm⟩ : AdmissibleSequence R M) = eS :=
         Subtype.ext hbase
-      have hstep := symbol_unitChange eIns i a (eS.1 i) 0 (by simpa using hentry)
+      have hstep := symbol_unitChange eIns i a (eS.val i) 0 (by simpa using hentry)
         (by simp) hadm
-      have hsym : symbol ⟨scaledSequence e.1 a (insert i S),
-          scaledSequence_admissible e.1 e.2 a (insert i S)⟩ = symbol eIns := rfl
+      have hsym : symbol ⟨scaledSequence e.val a (insert i S),
+          scaledSequence_admissible e.val e.property a (insert i S)⟩ = symbol eIns := rfl
       rw [hbaseSubtype] at hstep
       rw [hsym, hstep, ih]
       simp [hi, pow_succ, smul_smul, mul_comm]
@@ -146,17 +146,17 @@ public theorem determinantFunctor_map_unit_smul
       (determinantFunctor R).mapLinearEquiv f (symbol e) = c • symbol e := by
     have hseq :
         (fun i ↦ f.iso.hom.hom.hom
-          (e.1 (Fin.cast ((determinantFunctor R).map_length f).symm i))) =
-          scaledSequence e.1 a Finset.univ := by
+          (e.val (Fin.cast ((determinantFunctor R).map_length f).symm i))) =
+          scaledSequence e.val a Finset.univ := by
       funext i
       simp only [scaledSequence, Finset.mem_univ, ite_eq_left]
       rw [hf, Fin.cast_eq_self]
     have hsub :
         (⟨fun i ↦ f.iso.hom.hom.hom
-          (e.1 (Fin.cast ((determinantFunctor R).map_length f).symm i)),
+          (e.val (Fin.cast ((determinantFunctor R).map_length f).symm i)),
           (determinantFunctor R).map_admissible f e⟩ : AdmissibleSequence R X.of.obj) =
-          ⟨scaledSequence e.1 a Finset.univ,
-            scaledSequence_admissible e.1 e.2 a Finset.univ⟩ :=
+          ⟨scaledSequence e.val a Finset.univ,
+            scaledSequence_admissible e.val e.property a Finset.univ⟩ :=
       Subtype.ext hseq
     rw [(determinantFunctor R).map_symbol f e, hsub]
     simpa [c, moduleLength] using symbol_scaledSequence e a Finset.univ

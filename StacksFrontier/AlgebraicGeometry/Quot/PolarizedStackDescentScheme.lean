@@ -77,28 +77,28 @@ the family of algebraic spaces of `x` to `y`. -/
 def totalMapToRepresented {x : PolarizedFamily B}
     {y : CartesianProperFlatSpaces B integerBase B.contains_integerBase}
     (φ : (forgetPolarization B).obj x ⟶ y) {Z : BigFppfOver B integerBase B.contains_integerBase}
-    (e : yoneda.obj Z ≅ y.obj.obj.left.1) :
+    (e : yoneda.obj Z ≅ y.obj.obj.left.obj) :
     x.total ⟶ (BigFppfOver.toScheme B integerBase B.contains_integerBase).obj Z :=
   (BigFppfOver.toScheme B integerBase B.contains_integerBase).map
-    (Yoneda.fullyFaithful.preimage (φ.1.hom.left.hom ≫ e.inv))
+    (Yoneda.fullyFaithful.preimage (φ.hom.hom.left.hom ≫ e.inv))
 
 /-- `AlgebraicGeometry.PolarizedFamily.totalMapToRepresented` of a composite with the image of a
 morphism of polarized families is the composite with its morphism of total spaces. -/
 theorem totalMapToRepresented_comp {x' x : PolarizedFamily B}
     {y : CartesianProperFlatSpaces B integerBase B.contains_integerBase} (ψ : x' ⟶ x)
     (φ : (forgetPolarization B).obj x ⟶ y) {Z : BigFppfOver B integerBase B.contains_integerBase}
-    (e : yoneda.obj Z ≅ y.obj.obj.left.1) :
+    (e : yoneda.obj Z ≅ y.obj.obj.left.obj) :
     totalMapToRepresented ((forgetPolarization B).map ψ ≫ φ) e =
       ψ.totalMap ≫ totalMapToRepresented φ e := by
   have h₁ : Yoneda.fullyFaithful.preimage
-      (((forgetPolarization B).map ψ ≫ φ).1.hom.left.hom ≫ e.inv) =
-      totalMapOverIntegers ψ ≫ Yoneda.fullyFaithful.preimage (φ.1.hom.left.hom ≫ e.inv) := by
+      (((forgetPolarization B).map ψ ≫ φ).hom.hom.left.hom ≫ e.inv) =
+      totalMapOverIntegers ψ ≫ Yoneda.fullyFaithful.preimage (φ.hom.hom.left.hom ≫ e.inv) := by
     refine Yoneda.fullyFaithful.map_injective ?_
     refine (Yoneda.fullyFaithful.map_preimage _).trans ?_
     refine Eq.trans ?_ (yoneda.map_comp _ _).symm
     refine Eq.trans ?_ (congrArg (fun k => yoneda.map (totalMapOverIntegers ψ) ≫ k)
       (Yoneda.fullyFaithful.map_preimage _).symm)
-    exact Category.assoc (yoneda.map (totalMapOverIntegers ψ)) φ.1.hom.left.hom e.inv
+    exact Category.assoc (yoneda.map (totalMapOverIntegers ψ)) φ.hom.hom.left.hom e.inv
   exact (congrArg (BigFppfOver.toScheme B integerBase B.contains_integerBase).map h₁).trans
     ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map_comp _ _)
 
@@ -106,11 +106,11 @@ theorem totalMapToRepresented_comp {x' x : PolarizedFamily B}
 family `y` lying over `U`, as a morphism of schemes to `U`. -/
 def representedToBase {U : B.Schemes} (y : (polarizedFamiliesProperFlatProjection B).Fiber U)
     {Z : BigFppfOver B integerBase B.contains_integerBase}
-    (e : yoneda.obj Z ≅ y.1.obj.obj.left.1) :
+    (e : yoneda.obj Z ≅ y.val.obj.obj.left.obj) :
     (BigFppfOver.toScheme B integerBase B.contains_integerBase).obj Z ⟶ B.inclusion.obj U :=
   (BigFppfOver.toScheme B integerBase B.contains_integerBase).map
-      (Yoneda.fullyFaithful.preimage (e.hom ≫ y.1.obj.obj.hom)) ≫
-    B.inclusion.map (eqToHom y.2)
+      (Yoneda.fullyFaithful.preimage (e.hom ≫ y.val.obj.obj.hom)) ≫
+    B.inclusion.map (eqToHom y.property)
 
 /-- **A morphism over `g` into a represented family is a cartesian square over `g`.** Let `x` be
 a polarized family over `V`, `y` a finitely presented, flat and proper family of algebraic spaces
@@ -119,20 +119,20 @@ from the family underlying `x` to `y` lying over `g : V ⟶ U`. Then the square 
 morphism of total spaces, the structure morphism of `x`, that of `Z` and `g` is cartesian. -/
 theorem isPullback_totalMapToRepresented {U V : B.Schemes} {x : PolarizedFamily B}
     (hx : x.base = V) (y : (polarizedFamiliesProperFlatProjection B).Fiber U) (g : V ⟶ U)
-    (φ : (forgetPolarization B).obj x ⟶ y.1)
+    (φ : (forgetPolarization B).obj x ⟶ y.val)
     [hφ : (polarizedFamiliesProperFlatProjection B).IsHomLift g φ]
     {Z : BigFppfOver B integerBase B.contains_integerBase}
-    (e : yoneda.obj Z ≅ y.1.obj.obj.left.1) :
+    (e : yoneda.obj Z ≅ y.val.obj.obj.left.obj) :
     IsPullback (totalMapToRepresented φ e) (x.toBase ≫ B.inclusion.map (eqToHom hx))
       (representedToBase y e) (B.inclusion.map g) := by
   have h := isPullback_of_forgetPolarization_hom B φ e
   have hfac := IsHomLift.fac' (polarizedFamiliesProperFlatProjection B) g φ
-  have hbase : (polarizedFamiliesProperFlatProjection B).map φ ≫ eqToHom y.2 =
+  have hbase : (polarizedFamiliesProperFlatProjection B).map φ ≫ eqToHom y.property =
       eqToHom hx ≫ g := by
     rw [hfac, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
     rfl
   refine IsPullback.of_iso h (Iso.refl _) (Iso.refl _)
-    (B.inclusion.mapIso (eqToIso hx)) (B.inclusion.mapIso (eqToIso y.2)) ?_ ?_ ?_ ?_
+    (B.inclusion.mapIso (eqToIso hx)) (B.inclusion.mapIso (eqToIso y.property)) ?_ ?_ ?_ ?_
   · exact (Category.comp_id _).trans (Category.id_comp _).symm
   · exact (Category.id_comp _).symm
   · exact (Category.id_comp _).symm
@@ -166,13 +166,13 @@ the gluing isomorphism of `D` itself: the comparisons `mapPbIso` cancel. -/
 theorem map_comp_eq_of_mapF (hF1 : IsFibredOneMorphism p q F) {U : 𝒞} {R : Sieve U}
     (D : SieveDescentDatum p R) {V W Z : 𝒞} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g) {y : 𝒯}
-    (ζf : F.obj (D.obj f hf).1 ⟶ y) (ζg : F.obj (D.obj g hg).1 ⟶ y)
+    (ζf : F.obj (D.obj f hf).val ⟶ y) (ζg : F.obj (D.obj g hg).val ⟶ y)
     (h : Fiber.fiberInclusion.map ((D.mapF hF1).iso hf hg ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap ((D.mapF hF1).obj g hg).2 ε' ≫ ζg =
-      IsPreFibered.pullbackMap ((D.mapF hF1).obj f hf).2 ε ≫ ζf) :
+        IsPreFibered.pullbackMap ((D.mapF hF1).obj g hg).property ε' ≫ ζg =
+      IsPreFibered.pullbackMap ((D.mapF hF1).obj f hf).property ε ≫ ζf) :
     F.map (Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg).2 ε') ≫ ζg =
-      F.map (IsPreFibered.pullbackMap (D.obj f hf).2 ε) ≫ ζf := by
+        IsPreFibered.pullbackMap (D.obj g hg).property ε') ≫ ζg =
+      F.map (IsPreFibered.pullbackMap (D.obj f hf).property ε) ≫ ζf := by
   have hiso : ((D.mapF hF1).iso hf hg ε ε' heq).hom =
       (mapPbIso hF1 (D.obj f hf) ε).hom ≫
         ((Fiber.mapOfComp p q F hF1.comp_eq Z).map (D.iso hf hg ε ε' heq).hom ≫
@@ -182,9 +182,9 @@ theorem map_comp_eq_of_mapF (hF1 : IsFibredOneMorphism p q F) {U : 𝒞} {R : Si
       F.map (Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom) :=
     Fiber.fiberInclusion_map_mapOfComp_map p q F hF1.comp_eq Z _
   have e1 : F.map (Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg).2 ε') ≫ ζg =
+        IsPreFibered.pullbackMap (D.obj g hg).property ε') ≫ ζg =
       F.map (Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom) ≫
-        F.map (IsPreFibered.pullbackMap (D.obj g hg).2 ε') ≫ ζg :=
+        F.map (IsPreFibered.pullbackMap (D.obj g hg).property ε') ≫ ζg :=
     (F.map_comp _ _ =≫ ζg).trans (Category.assoc _ _ _)
   have e2 := (mapPbIso_inv_fac_assoc hF1 (D.obj g hg) ε' ζg).symm
   have e3 : Fiber.fiberInclusion.map ((D.mapF hF1).iso hf hg ε ε' heq).hom =
@@ -196,19 +196,19 @@ theorem map_comp_eq_of_mapF (hF1 : IsFibredOneMorphism p q F) {U : 𝒞} {R : Si
     rfl
   have key : Fiber.fiberInclusion.map (mapPbIso hF1 (D.obj f hf) ε).hom ≫
       (F.map (Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg).2 ε') ≫ ζg) =
+        IsPreFibered.pullbackMap (D.obj g hg).property ε') ≫ ζg) =
       Fiber.fiberInclusion.map (mapPbIso hF1 (D.obj f hf) ε).hom ≫
-        (F.map (IsPreFibered.pullbackMap (D.obj f hf).2 ε) ≫ ζf) := by
+        (F.map (IsPreFibered.pullbackMap (D.obj f hf).property ε) ≫ ζf) := by
     refine Eq.trans ?_ (h.trans (mapPbIso_hom_fac_assoc hF1 (D.obj f hf) ε ζf).symm)
     refine (congrArg (fun m => Fiber.fiberInclusion.map (mapPbIso hF1 (D.obj f hf) ε).hom ≫ m)
       (e1.trans (congrArg
         (fun m => F.map (Fiber.fiberInclusion.map (D.iso hf hg ε ε' heq).hom) ≫ m) e2))).trans ?_
     refine Eq.trans ?_ (congrArg (fun m => m ≫
-      IsPreFibered.pullbackMap ((D.mapF hF1).obj g hg).2 ε' ≫ ζg) e3).symm
+      IsPreFibered.pullbackMap ((D.mapF hF1).obj g hg).property ε' ≫ ζg) e3).symm
     refine Eq.trans ?_ (congrArg (fun m => (Fiber.fiberInclusion.map
         (mapPbIso hF1 (D.obj f hf) ε).hom ≫ m ≫
           Fiber.fiberInclusion.map (mapPbIso hF1 (D.obj g hg) ε').inv) ≫
-        IsPreFibered.pullbackMap ((D.mapF hF1).obj g hg).2 ε' ≫ ζg) hmap).symm
+        IsPreFibered.pullbackMap ((D.mapF hF1).obj g hg).property ε' ≫ ζg) hmap).symm
     exact ((Category.assoc _ _ _).trans (congrArg
       (fun m => Fiber.fiberInclusion.map (mapPbIso hF1 (D.obj f hf) ε).hom ≫ m)
       (Category.assoc _ _ _))).symm
@@ -246,11 +246,11 @@ structure PolarizedDescentScheme
   /-- Its structure morphism. -/
   toBase : total ⟶ B.inclusion.obj U
   /-- The morphism from the total space of each member of the datum. -/
-  totalMap : ∀ i, (D.obj (f i) (Sieve.ofArrows_mk V f i)).1.total ⟶ total
+  totalMap : ∀ i, (D.obj (f i) (Sieve.ofArrows_mk V f i)).val.total ⟶ total
   /-- Each member of the datum is the base change of the descended family. -/
   isPullback : ∀ i, IsPullback (totalMap i)
-    ((D.obj (f i) (Sieve.ofArrows_mk V f i)).1.toBase ≫
-      B.inclusion.map (eqToHom (D.obj (f i) (Sieve.ofArrows_mk V f i)).2))
+    ((D.obj (f i) (Sieve.ofArrows_mk V f i)).val.toBase ≫
+      B.inclusion.map (eqToHom (D.obj (f i) (Sieve.ofArrows_mk V f i)).property))
     toBase (B.inclusion.map (f i))
   /-- The morphisms from the members are compatible with the gluing isomorphisms of the datum
   over every scheme mapping compatibly to two members of the covering family. -/
@@ -258,9 +258,10 @@ structure PolarizedDescentScheme
       (h : b ≫ f i = b' ≫ f j),
     (Fiber.fiberInclusion.map
           (D.iso (Sieve.ofArrows_mk V f i) (Sieve.ofArrows_mk V f j) b b' h).hom ≫
-        IsPreFibered.pullbackMap (D.obj (f j) (Sieve.ofArrows_mk V f j)).2 b').totalMap ≫
+        IsPreFibered.pullbackMap (D.obj (f j) (Sieve.ofArrows_mk V f j)).property b').totalMap ≫
         totalMap j =
-      (IsPreFibered.pullbackMap (D.obj (f i) (Sieve.ofArrows_mk V f i)).2 b).totalMap ≫ totalMap i
+      (IsPreFibered.pullbackMap (D.obj (f i) (Sieve.ofArrows_mk V f i)).property
+          b).totalMap ≫ totalMap i
 
 namespace PolarizedDescentScheme
 
@@ -276,23 +277,23 @@ include hf
 as the structure morphisms of the members of the datum have it. -/
 private theorem prop_toBase_of_forall {P : MorphismProperty Scheme.{u}}
     [P.IsLocalAtTarget (Scheme.fpqcPrecoverage)]
-    (h : ∀ i, P (D.obj (f i) (Sieve.ofArrows_mk V f i)).1.toBase) : P S.toBase :=
+    (h : ∀ i, P (D.obj (f i) (Sieve.ofArrows_mk V f i)).val.toBase) : P S.toBase :=
   MorphismProperty.IsLocalAtTarget.of_forall_isPullback hf S.isPullback
     fun i => PolarizedFamily.prop_toBase_comp_eqToHom _ (h i)
 
 /-- **The descended family is proper** (Stacks 02L1): its base changes along the covering family
 are the members of the datum, which are proper. -/
 theorem isProper_toBase : IsProper S.toBase :=
-  prop_toBase_of_forall hf S fun i => (D.obj (f i) (Sieve.ofArrows_mk V f i)).1.proper
+  prop_toBase_of_forall hf S fun i => (D.obj (f i) (Sieve.ofArrows_mk V f i)).val.proper
 
 /-- **The descended family is flat** (Stacks 02L2). -/
 theorem flat_toBase : Flat S.toBase :=
-  prop_toBase_of_forall hf S fun i => (D.obj (f i) (Sieve.ofArrows_mk V f i)).1.flat
+  prop_toBase_of_forall hf S fun i => (D.obj (f i) (Sieve.ofArrows_mk V f i)).val.flat
 
 /-- **The descended family is of finite presentation** (Stacks 02L0). -/
 theorem finitePresentation_toBase : FinitePresentation S.toBase :=
   prop_toBase_of_forall hf S fun i =>
-    (D.obj (f i) (Sieve.ofArrows_mk V f i)).1.finitePresentation
+    (D.obj (f i) (Sieve.ofArrows_mk V f i)).val.finitePresentation
 
 end Local
 
@@ -305,23 +306,24 @@ underlying the `ζ i`, is the scheme of the descended family: the squares are ca
 `AlgebraicGeometry.PolarizedFamily.isPullback_totalMapToRepresented`, and the compatibility is
 the compatibility of the `ζ i` read on total spaces. -/
 def ofRepresented (y : (polarizedFamiliesProperFlatProjection B).Fiber U)
-    (ζ : ∀ i, (forgetPolarization B).obj (D.obj (f i) (Sieve.ofArrows_mk V f i)).1 ⟶ y.1)
+    (ζ : ∀ i, (forgetPolarization B).obj (D.obj (f i) (Sieve.ofArrows_mk V f i)).val ⟶ y.val)
     (hζ : ∀ i, (polarizedFamiliesProperFlatProjection B).IsHomLift (f i) (ζ i))
     (hglue : ∀ (i j : I) ⦃W : B.Schemes⦄ (b : W ⟶ V i) (b' : W ⟶ V j)
         (h : b ≫ f i = b' ≫ f j), (forgetPolarization B).map
           (Fiber.fiberInclusion.map
             (D.iso (Sieve.ofArrows_mk V f i) (Sieve.ofArrows_mk V f j) b b' h).hom ≫
-          IsPreFibered.pullbackMap (D.obj (f j) (Sieve.ofArrows_mk V f j)).2 b') ≫ ζ j =
+          IsPreFibered.pullbackMap (D.obj (f j) (Sieve.ofArrows_mk V f j)).property b') ≫ ζ j =
         (forgetPolarization B).map
-          (IsPreFibered.pullbackMap (D.obj (f i) (Sieve.ofArrows_mk V f i)).2 b) ≫ ζ i)
+          (IsPreFibered.pullbackMap (D.obj (f i) (Sieve.ofArrows_mk V f i)).property b) ≫ ζ i)
     {Z : BigFppfOver B integerBase B.contains_integerBase}
-    (e : yoneda.obj Z ≅ y.1.obj.obj.left.1) : PolarizedDescentScheme D where
+    (e : yoneda.obj Z ≅ y.val.obj.obj.left.obj) : PolarizedDescentScheme D where
   total := (BigFppfOver.toScheme B integerBase B.contains_integerBase).obj Z
   toBase := PolarizedFamily.representedToBase y e
   totalMap i := PolarizedFamily.totalMapToRepresented (ζ i) e
   isPullback i :=
     haveI := hζ i
-    PolarizedFamily.isPullback_totalMapToRepresented (D.obj (f i) (Sieve.ofArrows_mk V f i)).2
+    PolarizedFamily.isPullback_totalMapToRepresented (D.obj (f i)
+        (Sieve.ofArrows_mk V f i)).property
       y (f i) (ζ i) e
   totalMap_glue i j _ b b' h :=
     (PolarizedFamily.totalMapToRepresented_comp _ (ζ j) e).symm.trans

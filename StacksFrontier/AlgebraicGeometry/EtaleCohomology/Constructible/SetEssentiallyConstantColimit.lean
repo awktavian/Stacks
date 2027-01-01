@@ -43,9 +43,9 @@ filtered colimit of sheaves of sets on `X_étale`. If `F` and all the `F_i` are 
 the ind-object `F_i` is essentially constant with value `F`. -/
 @[stacks 095P "part (1), sheaves of sets"]
 public theorem exists_isEssentiallyConstantWith_of_isConstructibleSetSheaf_colimit
-    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     {I : Type v} [Category.{v'} I] [IsFiltered I] [EssentiallySmall.{u + 1} I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
+    (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
     (t : Cocone F) (ht : IsColimit t)
     (hF : ∀ i, IsConstructibleSetSheaf B X (F.obj i))
     (hcolim : IsConstructibleSetSheaf B X t.pt) :

@@ -1,6 +1,6 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Chow.FirstChernClass.PrimeDivisor
+public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.Chow.KeyLemma.ReciprocityCanonical
 public import StacksFrontier.AlgebraicGeometry.Chow.TameSymbol.KrullDimOne
 import StacksCore.Tactic.EgaSgaAttribute
@@ -41,7 +41,7 @@ stalks are domains.
   `Stacks.Chow.ringKrullDim_stalk_eq_two_of_coheight_eq_two` — the two dimension statements.
 * `Stacks.Chow.ringKrullDim_stalk_genericPoint_eq_one` — the first of them at the generic point of
   a prime divisor, where the coheight is one by
-  `Stacks.Divisors.PrimeDivisor.coheight_genericPoint`.
+  `AlgebraicGeometry.PrimeDivisor.coheight_genericPoint`.
 * `Stacks.Chow.finsum_fracTameSymbolOrderAt_stalk_eq_zero` — **Stacks 0EAX at a codimension-two
   point of an integral scheme**: the reciprocity sum over the height-one primes of `𝒪_{X, ξ}`
   vanishes. This is the local identity to which Stacks 0AYC reduces.
@@ -90,8 +90,8 @@ theorem ringKrullDim_stalk_eq_two_of_coheight_eq_two {x : X} (hx : coheight x = 
   rfl
 
 /-- **The local ring at the generic point of a prime divisor is one-dimensional.** A prime
-divisor has codimension one, which is `Stacks.Divisors.PrimeDivisor.coheight_genericPoint`. -/
-theorem ringKrullDim_stalk_genericPoint_eq_one (Z : Stacks.Divisors.PrimeDivisor X) :
+divisor has codimension one, which is `AlgebraicGeometry.PrimeDivisor.coheight_genericPoint`. -/
+theorem ringKrullDim_stalk_genericPoint_eq_one (Z : AlgebraicGeometry.PrimeDivisor X) :
     ringKrullDim (X.presheaf.stalk Z.genericPoint) = 1 :=
   ringKrullDim_stalk_eq_one_of_coheight_eq_one Z.coheight_genericPoint
 
@@ -123,7 +123,7 @@ def tameSymbolAtCoheightOne {x : X} (hx : coheight x = 1) :
   tameSymbolOfKrullDimOne (ringKrullDim_stalk_eq_one_of_coheight_eq_one hx) X.functionField
 
 /-- The tame symbol at a codimension-one point of the generic point of a prime divisor. -/
-abbrev tameSymbolAtGenericPoint (Z : Stacks.Divisors.PrimeDivisor X) :
+abbrev tameSymbolAtGenericPoint (Z : AlgebraicGeometry.PrimeDivisor X) :
     TameSymbol (X.presheaf.stalk Z.genericPoint) X.functionField :=
   tameSymbolAtCoheightOne Z.coheight_genericPoint
 

@@ -50,9 +50,9 @@ namespace AlgebraicGeometry.Scheme
 kernel over that open: the two are related by naturality of the map on sections. -/
 private theorem mem_ker_app_of_mem_ker_appTop {X Y : Scheme.{u}} (f : X ⟶ Y)
     (U : Y.affineOpens) {s : Γ(Y, ⊤)} (hs : s ∈ RingHom.ker f.appTop.hom) :
-    (Y.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op).hom s ∈
-      RingHom.ker (f.app U.1).hom := by
-  have h1 := f.naturality (U' := (⊤ : Y.Opens)) (U := U.1) (homOfLE le_top).op
+    (Y.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op).hom s ∈
+      RingHom.ker (f.app U.val).hom := by
+  have h1 := f.naturality (U' := (⊤ : Y.Opens)) (U := U.val) (homOfLE le_top).op
   have h2 := congrArg (fun φ => (CommRingCat.Hom.hom φ) s) h1
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply] at h2
   rw [RingHom.mem_ker] at hs ⊢
@@ -69,23 +69,23 @@ theorem ker_appTop_pow_eq_bot {X Y : Scheme.{u}} (f : X ⟶ Y) (hqc : QuasiCompa
     (hf : f.ker ^ n = ⊥) : RingHom.ker f.appTop.hom ^ n = ⊥ := by
   have := hqc
   have key : ∀ U : Y.affineOpens, ∀ s ∈ RingHom.ker f.appTop.hom ^ n,
-      (Y.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op).hom s = 0 := by
+      (Y.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op).hom s = 0 := by
     intro U s hs
-    have hbot : RingHom.ker (f.app U.1).hom ^ n = ⊥ := by
+    have hbot : RingHom.ker (f.app U.val).hom ^ n = ⊥ := by
       have hpow : (f.ker ^ n).ideal U = (f.ker.ideal U) ^ n :=
         congrFun (Scheme.IdealSheafData.ideal_pow f.ker n) U
       rw [← Scheme.Hom.ker_apply f U, ← hpow, hf]
       rfl
-    have hmap : Ideal.map (Y.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op).hom
-        (RingHom.ker f.appTop.hom) ≤ RingHom.ker (f.app U.1).hom :=
+    have hmap : Ideal.map (Y.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op).hom
+        (RingHom.ker f.appTop.hom) ≤ RingHom.ker (f.app U.val).hom :=
       Ideal.map_le_iff_le_comap.mpr fun x hx => mem_ker_app_of_mem_ker_appTop f U hx
-    have hle : Ideal.map (Y.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op).hom
+    have hle : Ideal.map (Y.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op).hom
         (RingHom.ker f.appTop.hom ^ n) ≤ ⊥ := by
       rw [Ideal.map_pow, ← hbot]
       exact Ideal.pow_right_mono hmap n
     exact hle (Ideal.mem_map_of_mem _ hs)
   refine le_antisymm (fun s hs => ?_) bot_le
-  show s = 0
+  change s = 0
   refine Y.IsSheaf.section_ext (U := op (⊤ : Y.Opens)) ?_
   intro x _
   obtain ⟨V, ⟨U, hU, rfl⟩, hxU, -⟩ :=

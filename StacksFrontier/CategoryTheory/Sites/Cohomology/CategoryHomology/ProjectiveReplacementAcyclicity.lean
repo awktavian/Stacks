@@ -340,17 +340,17 @@ over the representing object: the generator `h : V ⟶ U` is sent to the restric
 section along `h`. -/
 def freeRepresentableHom {F : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (U : C) (s : F.obj (op U)) :
     freeRepresentablePresheaf U ⟶ F where
-  app Y := AddCommGrpCat.ofHom (FreeAbelianGroup.lift fun h : Y.unop ⟶ U ↦ (F.map h.op) s)
+  app Y := AddCommGrpCat.ofHom (FreeAddCommGroup.lift fun h : Y.unop ⟶ U ↦ (F.map h.op) s)
   naturality Y Z f := by
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro g
-    change (FreeAbelianGroup.lift fun h : Z.unop ⟶ U ↦ (F.map h.op) s)
-        ((AddCommGrpCat.free.map ((yoneda.obj U).map f)) (FreeAbelianGroup.of g))
-      = (F.map f) ((FreeAbelianGroup.lift fun h : Y.unop ⟶ U ↦ (F.map h.op) s)
-          (FreeAbelianGroup.of g))
-    rw [AddCommGrpCat.free_map_coe, FreeAbelianGroup.map_of, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of]
+    change (FreeAddCommGroup.lift fun h : Z.unop ⟶ U ↦ (F.map h.op) s)
+        (FreeAddCommGroup.map ((yoneda.obj U).map f) (FreeAddCommGroup.of g))
+      = (F.map f) ((FreeAddCommGroup.lift fun h : Y.unop ⟶ U ↦ (F.map h.op) s)
+          (FreeAddCommGroup.of g))
+    rw [FreeAddCommGroup.map_of_apply, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of]
     change (F.map (f.unop ≫ g).op) s = (F.map f) ((F.map g.op) s)
     rw [CategoryTheory.op_comp, F.map_comp, CategoryTheory.comp_apply]
     rfl
@@ -358,9 +358,9 @@ def freeRepresentableHom {F : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (U : C) (s : F.obj 
 /-- The value of `Stacks.CategoryHomology.freeRepresentableHom` on the generator `𝟙 U`: it is
 the given section. -/
 lemma freeRepresentableHom_id {F : Cᵒᵖ ⥤ AddCommGrpCat.{u}} (U : C) (s : F.obj (op U)) :
-    (freeRepresentableHom U s).app (op U) (FreeAbelianGroup.of (𝟙 U)) = s := by
-  change (FreeAbelianGroup.lift fun h : U ⟶ U ↦ (F.map h.op) s) (FreeAbelianGroup.of (𝟙 U)) = s
-  rw [FreeAbelianGroup.lift_apply_of, op_id, F.map_id]
+    (freeRepresentableHom U s).app (op U) (FreeAddCommGroup.of (𝟙 U)) = s := by
+  change (FreeAddCommGroup.lift fun h : U ⟶ U ↦ (F.map h.op) s) (FreeAddCommGroup.of (𝟙 U)) = s
+  rw [FreeAddCommGroup.lift_apply_of, op_id, F.map_id]
   rfl
 
 /-- The index set of the canonical presentation of a presheaf: a pair of an object of `C` and a
@@ -384,7 +384,7 @@ noncomputable def freeCoverHom (F : Cᵒᵖ ⥤ AddCommGrpCat.{u}) : freeCover F
 instance freeCoverHom_epi (F : Cᵒᵖ ⥤ AddCommGrpCat.{u}) : Epi (freeCoverHom F) :=
   letI : DecidableEq (freeCoverIndex F) := Classical.decEq _
   epi_directSumPresheafDesc _ _ fun Y s ↦
-    ⟨⟨Y.unop, s⟩, FreeAbelianGroup.of (𝟙 Y.unop), freeRepresentableHom_id Y.unop s⟩
+    ⟨⟨Y.unop, s⟩, FreeAddCommGroup.of (𝟙 Y.unop), freeRepresentableHom_id Y.unop s⟩
 
 /-- The canonical presentation of a presheaf has acyclic simplicial replacement in every
 positive degree. -/

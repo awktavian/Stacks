@@ -41,8 +41,9 @@ theorem weakIdeals_nonempty_isDirected (hA : TopologicalRing.IsWeaklyAdmissible 
   refine ⟨?_, ⟨fun J K => ?_⟩⟩
   · obtain ⟨J, hJ⟩ := hA.1
     exact ⟨OrderDual.toDual ⟨J, hJ⟩⟩
-  · exact ⟨OrderDual.toDual ⟨J.1 ⊓ K.1, ⟨J.2.1.inter K.2.1, fun x hx => J.2.2 x hx.1⟩⟩,
-      (inf_le_left : J.1 ⊓ K.1 ≤ J.1), (inf_le_right : J.1 ⊓ K.1 ≤ K.1)⟩
+  · exact ⟨OrderDual.toDual
+      ⟨J.val ⊓ K.val, ⟨J.property.1.inter K.property.1, fun x hx => J.property.2 x hx.1⟩⟩,
+      (inf_le_left : J.val ⊓ K.val ≤ J.val), (inf_le_right : J.val ⊓ K.val ≤ K.val)⟩
 
 /-- The stages are subsheaves of `X`. -/
 theorem mono_quotientMap (hA : TopologicalRing.IsWeaklyAdmissible A) (J : WeakIdeals A) :
@@ -85,8 +86,8 @@ of definition. Then every morphism `h_W^# ⟶ X` factors through the stage `Spec
 theorem exists_stage_factor (hA : TopologicalRing.IsWeaklyAdmissible A)
     (J₁ : WeakIdeals A) (C : CommRingCat.{u}) (W : BigFppfOver B S hS)
     (eW : (BigFppfOver.toScheme B S hS).obj W = Spec C)
-    (hJ₁ : ∀ (M : WeakIdeals A) (ρ : A ⧸ M.1 →+* C) (x : A), x ∈ J₁.1 →
-      ρ (Ideal.Quotient.mk M.1 x) = 0)
+    (hJ₁ : ∀ (M : WeakIdeals A) (ρ : A ⧸ M.val →+* C) (x : A), x ∈ J₁.val →
+      ρ (Ideal.Quotient.mk M.val x) = 0)
     (a : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj W ⟶ X) :
     ∃ σ : W ⟶ (BigAffineFppf.inclusion B S hS).obj (P.diagram.obj J₁),
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map σ ≫
@@ -102,12 +103,12 @@ theorem exists_stage_factor (hA : TopologicalRing.IsWeaklyAdmissible A)
     (fun _ _ f => weak_quotient_transition_isThickening B S hS A X P f) P.colimitIso V a
   obtain ⟨m, hjm, h1m⟩ := hdir.directed j J₁
   let g' : V ⟶ D.obj m := g ≫ D.map (homOfLE hjm)
-  let ψ : Spec C ⟶ Spec (.of (A ⧸ m.1)) :=
+  let ψ : Spec C ⟶ Spec (.of (A ⧸ m.val)) :=
     eqToHom eW.symm ≫ (BigAffineFppf.toScheme B S hS).map g' ≫ (P.quotientIso m).hom
-  let ρ : CommRingCat.of (A ⧸ m.1) ⟶ C := Spec.preimage ψ
-  let ρ₁ : A ⧸ J₁.1 →+* C := Ideal.Quotient.lift J₁.1 (ρ.hom.comp (Ideal.Quotient.mk m.1))
+  let ρ : CommRingCat.of (A ⧸ m.val) ⟶ C := Spec.preimage ψ
+  let ρ₁ : A ⧸ J₁.val →+* C := Ideal.Quotient.lift J₁.val (ρ.hom.comp (Ideal.Quotient.mk m.val))
     (fun x hx => hJ₁ m ρ.hom x hx)
-  have hρ₁ : (CommRingCat.ofHom (Ideal.Quotient.factor (show m.1 ≤ J₁.1 from h1m)) ≫
+  have hρ₁ : (CommRingCat.ofHom (Ideal.Quotient.factor (show m.val ≤ J₁.val from h1m)) ≫
       CommRingCat.ofHom ρ₁) = ρ := by
     ext x
     rfl
@@ -141,8 +142,8 @@ ring map `A ⧸ J → C` out of a quotient by a weak ideal of definition. Then e
 theorem existsUnique_stage_factor (hA : TopologicalRing.IsWeaklyAdmissible A)
     (J₁ : WeakIdeals A) (C : CommRingCat.{u}) (W : BigFppfOver B S hS)
     (eW : (BigFppfOver.toScheme B S hS).obj W = Spec C)
-    (hJ₁ : ∀ (M : WeakIdeals A) (ρ : A ⧸ M.1 →+* C) (x : A), x ∈ J₁.1 →
-      ρ (Ideal.Quotient.mk M.1 x) = 0)
+    (hJ₁ : ∀ (M : WeakIdeals A) (ρ : A ⧸ M.val →+* C) (x : A), x ∈ J₁.val →
+      ρ (Ideal.Quotient.mk M.val x) = 0)
     (a : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj W ⟶ X) :
     ∃! σ : W ⟶ (BigAffineFppf.inclusion B S hS).obj (P.diagram.obj J₁),
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map σ ≫

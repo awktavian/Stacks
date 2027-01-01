@@ -128,13 +128,13 @@ theorem intersectProperly_flatPullback (K : Type u) [Field K] {X Y : Scheme.{u}}
     (he : topologicalKrullDim X = topologicalKrullDim Y + (e : WithBot ℕ∞)) (r s : ℕ)
     (α : CycleGroup (fieldChowSituation K) sY (r : ℤ))
     (β : CycleGroup (fieldChowSituation K) sY (s : ℤ))
-    (hαβ : AlgebraicCycle.IntersectProperly α.1 β.1) :
+    (hαβ : AlgebraicCycle.IntersectProperly α.val β.val) :
     haveI : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
     AlgebraicCycle.IntersectProperly
       (flatPullback (fieldChowSituation K) sX sY f hbase e
-        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).1
+        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).val
       (flatPullback (fieldChowSituation K) sX sY f hbase e
-        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).1 := by
+        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).val := by
   have hlft : LocallyOfFiniteType f := locallyOfFiniteType_of_isVariety_comp K sX sY f hbase
   obtain ⟨dY, hdY⟩ := exists_topologicalKrullDim_eq_natCast_of_isVariety K sY
   have hdX : topologicalKrullDim X = ((dY + e : ℕ) : WithBot ℕ∞) := by
@@ -143,12 +143,12 @@ theorem intersectProperly_flatPullback (K : Type u) [Field K] {X Y : Scheme.{u}}
   have hdW' : deltaDimension (fieldChowSituation K) sX W' = ((r + e : ℕ) : ℤ) := by
     have h := (mem_cyclesOfDimension (fieldChowSituation K) sX ((r : ℤ) + (e : ℤ)) _).1
       (flatPullback (fieldChowSituation K) sX sY f hbase e
-        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).2 W' hW'
+        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (r : ℤ) α).property W' hW'
     rw [h]; push_cast; ring
   have hdV' : deltaDimension (fieldChowSituation K) sX V' = ((s + e : ℕ) : ℤ) := by
     have h := (mem_cyclesOfDimension (fieldChowSituation K) sX ((s : ℤ) + (e : ℤ)) _).1
       (flatPullback (fieldChowSituation K) sX sY f hbase e
-        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).2 V' hV'
+        (relativeDimension_of_flat_of_isVariety K sX sY f hbase e he) (s : ℤ) β).property V' hV'
     rw [h]; push_cast; ring
   have hdimW' := topologicalKrullDim_coe_eq K sX W' (r + e) hdW'
   have hdimV' := topologicalKrullDim_coe_eq K sX V' (s + e) hdV'
@@ -168,10 +168,10 @@ theorem intersectProperly_flatPullback (K : Type u) [Field K] {X Y : Scheme.{u}}
   have hWV : AlgebraicGeometry.IntersectProperly W V :=
     hαβ W V (by rw [hWgen]; exact hαw) (by rw [hVgen]; exact hβv)
   have hdimW := topologicalKrullDim_coe_eq K sY W r
-    ((mem_cyclesOfDimension (fieldChowSituation K) sY (r : ℤ) α.1).1 α.2 W
+    ((mem_cyclesOfDimension (fieldChowSituation K) sY (r : ℤ) α.val).1 α.property W
       (by rw [hWgen]; exact hαw))
   have hdimV := topologicalKrullDim_coe_eq K sY V s
-    ((mem_cyclesOfDimension (fieldChowSituation K) sY (s : ℤ) β.1).1 β.2 V
+    ((mem_cyclesOfDimension (fieldChowSituation K) sY (s : ℤ) β.val).1 β.property V
       (by rw [hVgen]; exact hβv))
   have hsubW : (W' : Set X) ⊆ f.base ⁻¹' (W : Set Y) := by
     rw [coe_eq_closure_genericPoint W']

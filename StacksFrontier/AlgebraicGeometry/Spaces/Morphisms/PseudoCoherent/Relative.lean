@@ -117,6 +117,9 @@ Each implication of the equivalence is a separate declaration; elaborating them 
 * [Stacks Project, Tag 0695](https://stacks.math.columbia.edu/tag/0695)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -477,9 +480,9 @@ theorem forall_chart_of_derivedSections
     IsPseudoCoherentFromOnChart B S hS h hX f hf E m U V a b g ha hb hc := by
   let T := BigFppfOver.toScheme B S hS
   have := hf U V a b g ha hb hc
-  let idx := {p : (T.obj U).affineOpens × (T.obj V).affineOpens // p.1.1 ≤ T.map g ⁻¹ᵁ p.2.1}
-  let srcs : idx → Scheme.{u} := fun i ↦ (i.1.1.1 : Scheme.{u})
-  let arrows : ∀ i : idx, srcs i ⟶ T.obj U := fun i ↦ i.1.1.1.ι
+  let idx := {p : (T.obj U).affineOpens × (T.obj V).affineOpens // p.1.val ≤ T.map g ⁻¹ᵁ p.2.val}
+  let srcs : idx → Scheme.{u} := fun i ↦ (i.val.1.val : Scheme.{u})
+  let arrows : ∀ i : idx, srcs i ⟶ T.obj U := fun i ↦ i.val.1.val.ι
   have hcover : Presieve.ofArrows srcs arrows ∈ Scheme.fppfPrecoverage (T.obj U) := by
     refine (Scheme.ofArrows_mem_precoverage_iff _).mpr
       ⟨?_, fun _ ↦ ⟨inferInstance, inferInstance⟩⟩
@@ -492,23 +495,23 @@ theorem forall_chart_of_derivedSections
   refine h.fppfDescent srcs arrows (T.map g) hcover (h.chartComplex hX E ha) m ?_
   intro i hiType
   have := hiType
-  let sIncl := openChartMap B S hS U i.1.1.1
-  let tIncl := openChartMap B S hS V i.1.2.1
-  have hsEtale : AlgebraicGeometry.Etale (T.map sIncl) := etale_openChartMap B S hS U i.1.1.1
-  have htEtale : AlgebraicGeometry.Etale (T.map tIncl) := etale_openChartMap B S hS V i.1.2.1
-  have : IsAffine (T.obj (openChartObject B S hS U i.1.1.1)) := by
-    change IsAffine (i.1.1.1 : Scheme.{u})
+  let sIncl := openChartMap B S hS U i.val.1.val
+  let tIncl := openChartMap B S hS V i.val.2.val
+  have hsEtale : AlgebraicGeometry.Etale (T.map sIncl) := etale_openChartMap B S hS U i.val.1.val
+  have htEtale : AlgebraicGeometry.Etale (T.map tIncl) := etale_openChartMap B S hS V i.val.2.val
+  have : IsAffine (T.obj (openChartObject B S hS U i.val.1.val)) := by
+    change IsAffine (i.val.1.val : Scheme.{u})
     infer_instance
-  have : IsAffine (T.obj (openChartObject B S hS V i.1.2.1)) := by
-    change IsAffine (i.1.2.1 : Scheme.{u})
+  have : IsAffine (T.obj (openChartObject B S hS V i.val.2.val)) := by
+    change IsAffine (i.val.2.val : Scheme.{u})
     infer_instance
-  let rmap : openChartObject B S hS U i.1.1.1 ⟶ openChartObject B S hS V i.1.2.1 :=
-    Over.homMk ⟨(T.map g).resLE i.1.2.1 i.1.1.1 i.2⟩ (by
+  let rmap : openChartObject B S hS U i.val.1.val ⟶ openChartObject B S hS V i.val.2.val :=
+    Over.homMk ⟨(T.map g).resLE i.val.2.val i.val.1.val i.property⟩ (by
       apply ObjectProperty.hom_ext
-      change (T.map g).resLE i.1.2.1 i.1.1.1 i.2 ≫ (i.1.2.1.ι ≫ V.hom.hom) =
-        i.1.1.1.ι ≫ U.hom.hom
+      change (T.map g).resLE i.val.2.val i.val.1.val i.property ≫ (i.val.2.val.ι ≫ V.hom.hom) =
+        i.val.1.val.ι ≫ U.hom.hom
       rw [← Category.assoc, Scheme.Hom.resLE_comp_ι]
-      exact congrArg (fun φ ↦ i.1.1.1.ι ≫ φ) (congrArg (fun φ ↦ φ.hom) g.w))
+      exact congrArg (fun φ ↦ i.val.1.val.ι ≫ φ) (congrArg (fun φ ↦ φ.hom) g.w))
   have hsquare : rmap ≫ tIncl = sIncl ≫ g := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext

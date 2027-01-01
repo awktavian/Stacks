@@ -75,16 +75,16 @@ theorem relationMap_composable {W : BigFppfOver B S hS}
       (SelfIntersection.relationTargetMap eU' eR')).obj (op W)) :
     (SelfIntersection.relationSourceMap eU eR).app (op W)
         ((representingMap B S hS _ _ R₀'.obj R₀.obj eR' eR (relationMap h x eK)).app (op W)
-          q.1.1) =
+          q.val.1) =
       (SelfIntersection.relationTargetMap eU eR).app (op W)
         ((representingMap B S hS _ _ R₀'.obj R₀.obj eR' eR (relationMap h x eK)).app (op W)
-          q.1.2) := by
-  have hs := congrArg (fun m => m.app (op W) q.1.1)
+          q.val.2) := by
+  have hs := congrArg (fun m => m.app (op W) q.val.1)
     (isPullback_relationSource h x eK eU eU' eR eR').w
-  have ht := congrArg (fun m => m.app (op W) q.1.2)
+  have ht := congrArg (fun m => m.app (op W) q.val.2)
     (isPullback_relationTarget h x eK eU eU' eR eR').w
   simp only [NatTrans.comp_app, types_comp_apply] at hs ht
-  rw [hs, ht, q.2]
+  rw [hs, ht, q.property]
 
 /-- **The morphism of relations respects composition.** -/
 theorem relationMap_compositionLaw
@@ -97,9 +97,9 @@ theorem relationMap_compositionLaw
         ((SelfIntersection.compositionLaw eU' eR' hset').app (op W) q) =
       (SelfIntersection.compositionLaw eU eR hset).app (op W)
         ⟨((representingMap B S hS _ _ R₀'.obj R₀.obj eR' eR (relationMap h x eK)).app (op W)
-            q.1.1,
+            q.val.1,
           (representingMap B S hS _ _ R₀'.obj R₀.obj eR' eR (relationMap h x eK)).app (op W)
-            q.1.2), relationMap_composable h x eK eU eU' eR eR' q⟩ := by
+            q.val.2), relationMap_composable h x eK eU eU' eR eR' q⟩ := by
   obtain ⟨⟨g, r⟩, hq⟩ := q
   obtain ⟨y, hb, h₁, h₂⟩ := SelfIntersection.exists_composable eU' eR' g r hq
   subst h₁ h₂ hb

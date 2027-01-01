@@ -36,6 +36,18 @@ Let `U = Spec A` be affine, `X` a quasi-compact and quasi-separated algebraic sp
 * [Stacks Project, Tag 0CWH](https://stacks.math.columbia.edu/tag/0CWH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
@@ -43,10 +55,6 @@ open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -67,9 +75,10 @@ quasi-compact and quasi-separated over the affine `U`: there is `N` with `Hⁱ(X
 `i > a + N` whenever `M ∈ D_QCoh(𝒪_X)` lies in degrees `≤ a`. -/
 theorem exists_isZero_homology_representedAffineDerivedSections_of_isLE
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace U)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
-    ∃ N : ℤ, ∀ M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), QcohDerived B S hS X M →
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
+    ∃ N : ℤ, ∀ M : DerivedCategory (Modules.{u, u} B S hS X.obj
+        X.property), QcohDerived B S hS X M →
       ∀ a : ℤ, M.IsLE a → ∀ i : ℤ, a + N < i →
         IsZero ((DerivedCategory.homologyFunctor _ i).obj
           ((representedAffineDerivedSections B S hS U).obj
@@ -81,7 +90,7 @@ theorem exists_isZero_homology_representedAffineDerivedSections_of_isLE
     isQuasiCompact_of_isQuasiCompactSpace B S hS B.contains_terminal
       (isAlgebraicSpace_yoneda B S hS U) hUqs hXqc f.hom
   have hfqs : IsQuasiSeparated B S hS f.hom :=
-    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.2 hXqs
+    isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS B.contains_terminal X.property hXqs
       f.hom
   obtain ⟨N, hN⟩ := exists_isLE_derivedModulePushforward_obj f hfqc hfqs hUqc
   refine ⟨N, fun M hM a ha i hi => ?_⟩
@@ -96,17 +105,17 @@ every perfect `E` in `D(𝒪_X)`, then it is pseudo-coherent in `D(A)` for every
 in `D(𝒪_X)`. Here `RΓ(X, -)` is `RΓ(U, Rf_* -)`. -/
 theorem isPseudoCoherent_representedAffineDerivedSections_tensor
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace U)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hK : QcohDerived B S hS X K)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hK : QcohDerived B S hS X K)
     (hKb : ∃ b : ℤ, K.IsLE b)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E →
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E →
         StacksDraft.PseudoCoherence.IsPseudoCoherent
           ((representedAffineDerivedSections B S hS U).obj ((derivedModulePushforward B S hS f).obj
             (((smallEtaleDerivedTensor B S hS X).obj E).obj K))))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((representedAffineDerivedSections B S hS U).obj ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj K))) := by
@@ -114,7 +123,7 @@ theorem isPseudoCoherent_representedAffineDerivedSections_tensor
   obtain ⟨N, hN⟩ := exists_isZero_homology_representedAffineDerivedSections_of_isLE f hXqc hXqs
   obtain ⟨r, hr⟩ := exists_approximatesFrom_of_isPseudoCoherentFrom B S hS X hXqc hXqs
   have hEq : QcohDerived B S hS X E :=
-    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE
+    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE
   rw [StacksDraft.PseudoCoherence.pseudoCoherent_iff_all]
   intro m
   let c : ℤ := m - N - 1 - b

@@ -126,37 +126,37 @@ by `a` and `(a j)^(k+1) • m i = (a i)^(k+1) • m j`, there are an `N` and a m
 `θ : Iᴺ|_W ⟶ (F/F_N)|_W` with `(a i)^(k+1) • θ((a i)^N) = (a i)^N • [m i]` over `W`. -/
 theorem exists_affineQuotientHom_pow_smul_eq (I : X.IdealSheafData) (F : X.Modules)
     [F.IsQuasicoherent] (hFG : ∀ V : X.affineOpens, (I.ideal V).FG) (W : X.affineOpens)
-    {ι : Type*} [Finite ι] (a : ι → Γ(X, W.1)) (hspan : I.ideal W = Ideal.span (Set.range a))
-    (k : ℕ) (m : ι → Γ(F, W.1)) (hrel : ∀ i j, a j ^ (k + 1) • m i = a i ^ (k + 1) • m j) :
-    ∃ (N : ℕ) (θ : Scheme.Modules.restrict (idealPow I N) W.1.ι ⟶
-        Scheme.Modules.restrict (quotientModule I F N) W.1.ι),
-      ∀ (i : ι) (x : Γ(idealPow I N, W.1)), (x.1 : Γ(X, W.1)) = a i ^ N →
-        a i ^ (k + 1) • restrictSections θ W.1 le_rfl x
-          = a i ^ N • (quotientπ I F N).app W.1 (m i) := by
+    {ι : Type*} [Finite ι] (a : ι → Γ(X, W.val)) (hspan : I.ideal W = Ideal.span (Set.range a))
+    (k : ℕ) (m : ι → Γ(F, W.val)) (hrel : ∀ i j, a j ^ (k + 1) • m i = a i ^ (k + 1) • m j) :
+    ∃ (N : ℕ) (θ : Scheme.Modules.restrict (idealPow I N) W.val.ι ⟶
+        Scheme.Modules.restrict (quotientModule I F N) W.val.ι),
+      ∀ (i : ι) (x : Γ(idealPow I N, W.val)), (x.val : Γ(X, W.val)) = a i ^ N →
+        a i ^ (k + 1) • restrictSections θ W.val le_rfl x
+          = a i ^ N • (quotientπ I F N).app W.val (m i) := by
   classical
   obtain ⟨N, φ, hφ⟩ := exists_idealPow_linearMap_of_cross_relations
-    (A := Γ(X, W.1)) (M := Γ(F, W.1)) a (k + 1) (Nat.le_add_left 1 k) m hrel
-  have hpow : (I.ideal W ^ N : Ideal Γ(X, W.1)) = Ideal.span (Set.range a) ^ N := by rw [hspan]
-  have htor : Submodule.torsionBySet Γ(X, W.1) Γ(F, W.1)
-        ((Ideal.span (Set.range a) ^ N : Ideal Γ(X, W.1)) : Set Γ(X, W.1))
-      = Submodule.torsionBySet Γ(X, W.1) Γ(F, W.1)
-        ((I.ideal W ^ N : Ideal Γ(X, W.1)) : Set Γ(X, W.1)) := by rw [hpow]
-  set ψ : ↥(I.ideal W ^ N : Ideal Γ(X, W.1)) →ₗ[Γ(X, W.1)] affineQuotient I F N W :=
+    (A := Γ(X, W.val)) (M := Γ(F, W.val)) a (k + 1) (Nat.le_add_left 1 k) m hrel
+  have hpow : (I.ideal W ^ N : Ideal Γ(X, W.val)) = Ideal.span (Set.range a) ^ N := by rw [hspan]
+  have htor : Submodule.torsionBySet Γ(X, W.val) Γ(F, W.val)
+        ((Ideal.span (Set.range a) ^ N : Ideal Γ(X, W.val)) : Set Γ(X, W.val))
+      = Submodule.torsionBySet Γ(X, W.val) Γ(F, W.val)
+        ((I.ideal W ^ N : Ideal Γ(X, W.val)) : Set Γ(X, W.val)) := by rw [hpow]
+  set ψ : ↥(I.ideal W ^ N : Ideal Γ(X, W.val)) →ₗ[Γ(X, W.val)] affineQuotient I F N W :=
     (Submodule.quotEquivOfEq _ _ htor).toLinearMap ∘ₗ φ ∘ₗ Submodule.inclusion hpow.le
   obtain ⟨θ, hθ⟩ := exists_restrictSections_eq_of_affineQuotientHom I F hFG N W ψ
   refine ⟨N, θ, fun i x hx => ?_⟩
   rw [hθ x]
   obtain ⟨x, hxm⟩ := x
   obtain rfl : x = a i ^ N := hx
-  have hmem : (a i ^ N : Γ(X, W.1)) ∈ Ideal.span (Set.range a) ^ N :=
+  have hmem : (a i ^ N : Γ(X, W.val)) ∈ Ideal.span (Set.range a) ^ N :=
     Ideal.pow_mem_pow (Ideal.subset_span (Set.mem_range_self i)) N
   calc _ = a i ^ (k + 1) • quotientSectionsAffineEquiv I F N hFG W
           ((Submodule.quotEquivOfEq _ _ htor) (φ ⟨a i ^ N, hmem⟩)) := rfl
     _ = quotientSectionsAffineEquiv I F N hFG W ((Submodule.quotEquivOfEq _ _ htor)
           (a i ^ (k + 1) • φ ⟨a i ^ N, hmem⟩)) := by rw [map_smul, map_smul]
     _ = quotientSectionsAffineEquiv I F N hFG W ((Submodule.quotEquivOfEq _ _ htor)
-          ((a i ^ N : Γ(X, W.1)) • Submodule.mkQ _ (m i))) := by rw [hφ i ⟨a i ^ N, hmem⟩]
-    _ = a i ^ N • (quotientπ I F N).app W.1 (m i) := by
+          ((a i ^ N : Γ(X, W.val)) • Submodule.mkQ _ (m i))) := by rw [hφ i ⟨a i ^ N, hmem⟩]
+    _ = a i ^ N • (quotientπ I F N).app W.val (m i) := by
         rw [map_smul, map_smul, Submodule.mkQ_apply, Submodule.quotEquivOfEq_mk,
           ← Submodule.mkQ_apply, quotientSectionsAffineEquiv_mkQ]
 
@@ -165,16 +165,16 @@ open Stacks.LocalCohomology in
 of `b ∈ I(W)` and `bᵏ⁺¹ • θ(bᴺ) = bᴺ • [b • m]` over `W`, then `θ` sends the unit section of
 `Iᴺ` to `[s]` over every open inside that basic open and missing the support of `I`. -/
 theorem restrictSections_oneSection_eq_of_le_basicOpen (I : X.IdealSheafData) (F : X.Modules)
-    (W : X.affineOpens) {N k : ℕ} (θ : Scheme.Modules.restrict (idealPow I N) W.1.ι ⟶
-      Scheme.Modules.restrict (quotientModule I F N) W.1.ι)
-    {b : Γ(X, W.1)} (hb : b ∈ I.ideal W) (s : Γ(F, (I.support.compl : X.Opens)))
-    {m : Γ(F, W.1)} (hm : F.presheaf.map (homOfLE (X.basicOpen_le b)).op m =
+    (W : X.affineOpens) {N k : ℕ} (θ : Scheme.Modules.restrict (idealPow I N) W.val.ι ⟶
+      Scheme.Modules.restrict (quotientModule I F N) W.val.ι)
+    {b : Γ(X, W.val)} (hb : b ∈ I.ideal W) (s : Γ(F, (I.support.compl : X.Opens)))
+    {m : Γ(F, W.val)} (hm : F.presheaf.map (homOfLE (X.basicOpen_le b)).op m =
       (X.presheaf.map (homOfLE (X.basicOpen_le b)).op b) ^ k •
         F.presheaf.map (homOfLE (basicOpen_le_idealComplement I W hb)).op s)
-    {x : Γ(idealPow I N, W.1)} (hx : (x.1 : Γ(X, W.1)) = b ^ N)
-    (hθ : b ^ (k + 1) • restrictSections θ W.1 le_rfl x
-      = b ^ N • (quotientπ I F N).app W.1 (b • m))
-    {V : X.Opens} (hVb : V ≤ X.basicOpen b) (hVW : V ≤ W.1)
+    {x : Γ(idealPow I N, W.val)} (hx : (x.val : Γ(X, W.val)) = b ^ N)
+    (hθ : b ^ (k + 1) • restrictSections θ W.val le_rfl x
+      = b ^ N • (quotientπ I F N).app W.val (b • m))
+    {V : X.Opens} (hVb : V ≤ X.basicOpen b) (hVW : V ≤ W.val)
     (hVU : V ≤ (I.support.compl : X.Opens)) :
     restrictSections θ V hVW ((idealPow I N).presheaf.map (homOfLE hVU).op (oneSection I N))
       = (quotientπ I F N).app V (F.presheaf.map (homOfLE hVU).op s) := by
@@ -191,8 +191,8 @@ theorem restrictSections_oneSection_eq_of_le_basicOpen (I : X.IdealSheafData) (F
   have hL : r ^ (N + (k + 1)) • restrictSections θ V hVW
         ((idealPow I N).presheaf.map (homOfLE hVU).op (oneSection I N))
       = (quotientModule I F N).presheaf.map (homOfLE hVW).op
-          (b ^ (k + 1) • restrictSections θ W.1 le_rfl x) := by
-    rw [Scheme.Modules.map_smul, ← restrictSections_res θ V W.1 hVW le_rfl x, hres,
+          (b ^ (k + 1) • restrictSections θ W.val le_rfl x) := by
+    rw [Scheme.Modules.map_smul, ← restrictSections_res θ V W.val hVW le_rfl x, hres,
       restrictSections_smul, smul_smul, hscal]
   have hmV : F.presheaf.map (homOfLE hVW).op (b • m)
       = r ^ (k + 1) • F.presheaf.map (homOfLE hVU).op s := by
@@ -205,7 +205,7 @@ theorem restrictSections_oneSection_eq_of_le_basicOpen (I : X.IdealSheafData) (F
     rfl
   have hR : r ^ (N + (k + 1)) • (quotientπ I F N).app V (F.presheaf.map (homOfLE hVU).op s)
       = (quotientModule I F N).presheaf.map (homOfLE hVW).op
-          (b ^ N • (quotientπ I F N).app W.1 (b • m)) := by
+          (b ^ N • (quotientπ I F N).app W.val (b • m)) := by
     rw [Scheme.Modules.map_smul, app_naturality (quotientπ I F N) hVW, hmV,
       Scheme.Modules.Hom.app_smul, smul_smul, add_comm N (k + 1), hscal]
   rw [hL, hR, hθ]
@@ -219,28 +219,28 @@ missing the support of `I`. -/
 theorem exists_affine_restrictSections_oneSection_eq (I : X.IdealSheafData) (F : X.Modules)
     [F.IsQuasicoherent] (hFG : ∀ V : X.affineOpens, (I.ideal V).FG) (W : X.affineOpens)
     (s : Γ(F, (I.support.compl : X.Opens))) :
-    ∃ (n : ℕ) (θ : Scheme.Modules.restrict (idealPow I n) W.1.ι ⟶
-        Scheme.Modules.restrict (quotientModule I F n) W.1.ι),
-      ∀ (V : X.Opens) (hVW : V ≤ W.1) (hVU : V ≤ (I.support.compl : X.Opens)),
+    ∃ (n : ℕ) (θ : Scheme.Modules.restrict (idealPow I n) W.val.ι ⟶
+        Scheme.Modules.restrict (quotientModule I F n) W.val.ι),
+      ∀ (V : X.Opens) (hVW : V ≤ W.val) (hVU : V ≤ (I.support.compl : X.Opens)),
         restrictSections θ V hVW
             ((idealPow I n).presheaf.map (homOfLE hVU).op (oneSection I n))
           = (quotientπ I F n).app V (F.presheaf.map (homOfLE hVU).op s) := by
   classical
   obtain ⟨T, hT⟩ := hFG W
-  set ι : Type u := {x : Γ(X, W.1) // x ∈ T}
-  set a : ι → Γ(X, W.1) := Subtype.val
+  set ι : Type u := {x : Γ(X, W.val) // x ∈ T}
+  set a : ι → Γ(X, W.val) := Subtype.val
   have hspan : I.ideal W = Ideal.span (Set.range a) := by
-    rw [show Set.range a = (T : Set Γ(X, W.1)) from Subtype.range_coe]
+    rw [show Set.range a = (T : Set Γ(X, W.val)) from Subtype.range_coe]
     exact hT.symm
   have ha : ∀ i, a i ∈ I.ideal W := fun i => hspan ▸ Ideal.subset_span ⟨i, rfl⟩
   obtain ⟨k, m, hm, hrel⟩ := exists_compatible_family I F W a ha s
   obtain ⟨N, θ, hθ⟩ := exists_affineQuotientHom_pow_smul_eq I F hFG W a hspan k
     (fun i => a i • m i) fun i j => pow_succ_smul_smul_eq_of_pow_smul_eq (hrel i j)
-  have hxi : ∀ i, (a i ^ N : Γ(X, W.1)) ∈
-      (idealPowerMultiple I N (structureModule X)).toSubmodule.obj (op W.1) := fun i => by
+  have hxi : ∀ i, (a i ^ N : Γ(X, W.val)) ∈
+      (idealPowerMultiple I N (structureModule X)).toSubmodule.obj (op W.val) := fun i => by
     rw [obj_idealPow_affineOpen I N W]
     exact Ideal.pow_mem_pow (ha i) N
-  set xi : ι → Γ(idealPow I N, W.1) := fun i => ⟨a i ^ N, hxi i⟩
+  set xi : ι → Γ(idealPow I N, W.val) := fun i => ⟨a i ^ N, hxi i⟩
   refine ⟨N, θ, fun V hVW hVU => ?_⟩
   refine TopCat.Presheaf.IsSheaf.section_ext (quotientModule I F N).isSheaf fun y hy => ?_
   obtain ⟨i, hyi⟩ := exists_mem_basicOpen_of_span I W a hspan (hVW hy) (hVU hy)

@@ -430,7 +430,7 @@ private theorem eq_zero_of_gradedWeight_eq_zero (d : ℕ+ →₀ ℕ) (hd : grad
   refine Finsupp.ext fun i => ?_
   by_contra hi
   have hle := support_index_le_gradedWeight d i (Finsupp.mem_support_iff.mpr hi)
-  have hipos : 0 < (i : ℕ) := i.2
+  have hipos : 0 < (i : ℕ) := i.property
   omega
 
 /-- Newton's recurrence for the coefficient of a monomial in the power-sum polynomial of its own
@@ -514,7 +514,7 @@ private theorem coeff_X_succPNat_gradedWeight_pred (d : ℕ+ →₀ ℕ) :
   by_cases hu : exponentMass d = 1
   · obtain ⟨i, rfl⟩ := (Finsupp.sum_eq_one_iff d).mp hu
     have hw : gradedWeight (Finsupp.single i 1) = (i : ℕ) := by simp [gradedWeight]
-    have hipos : 0 < (i : ℕ) := i.2
+    have hipos : 0 < (i : ℕ) := i.property
     have hidx : Nat.succPNat (gradedWeight (Finsupp.single i 1) - 1) = i := by
       apply Subtype.ext
       change gradedWeight (Finsupp.single i 1) - 1 + 1 = (i : ℕ)
@@ -567,7 +567,7 @@ private theorem coeff_powerSumSeries_zero :
       (powerSumPolynomialQ (p : ℕ)).coeff 0 = 0
   have hp : gradedWeight (0 : ℕ+ →₀ ℕ) ≠ (p : ℕ) := by
     simp only [gradedWeight, Finsupp.sum_zero_index]
-    exact (Nat.ne_of_gt p.2).symm
+    exact (Nat.ne_of_gt p.property).symm
   rw [coeff_powerSumPolynomialQ_eq_zero 0 hp]
   simp
 

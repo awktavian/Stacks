@@ -38,7 +38,9 @@ and the degreewise map for `μ • ξ` is that for `ξ` after rescaling the `i`-
 The summands of Tag 0FMT and of this file are the same terms except for the proofs of
 `IsFiniteLocallyFree ℰ` they carry (elaborated with different sheafification instances in scope).
 They are identified by `convert`, argument by argument: unifying the two whole summands with
-`exact` does not finish in reasonable time.
+`exact` does not finish in reasonable time. For the same reason `bundleClassU_pow_mul_pull` first
+reads the pullback and the first Chern class of Tag 0FMT as those of the data
+(`pullbackPiece_bundleProj`, `firstChernClassPiece_bundle`, stated for the maps themselves).
 
 ## References
 
@@ -47,6 +49,10 @@ They are identified by `convert`, argument by argument: unifying the two whole s
 * [Stacks Project, Section 0FWC](https://stacks.math.columbia.edu/tag/0FWC)
 * [Stacks Project, Tag 0FWD](https://stacks.math.columbia.edu/tag/0FWD)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -141,7 +147,7 @@ theorem bijective_smul_of_grade (X : (SmoothProjectiveScheme k).FullSubcategory)
   subst h
   refine ⟨fun x y hxy => DirectSum.of_injective (β := piece X) m ?_, fun y => ?_⟩
   · exact smul_right_injective _ hc (congrArg Subtype.val hxy)
-  · obtain ⟨z, hz⟩ := (DirectSum.mem_rangeGrading k (piece X) m _).1 (c⁻¹ • y).2
+  · obtain ⟨z, hz⟩ := (DirectSum.mem_rangeGrading k (piece X) m _).1 (c⁻¹ • y).property
     refine ⟨z, Subtype.ext ?_⟩
     change c • DirectSum.of (piece X) m z = (y : cohomology X)
     rw [← hz, Submodule.coe_smul, smul_smul, mul_inv_cancel₀ hc, one_smul]
@@ -177,6 +183,26 @@ theorem bundleClassU_deRham (X : (SmoothProjectiveScheme k).FullSubcategory)
   simp only [firstChernClass]
   exact tateTwistCoordinates_untwist_symm _ _ _
 
+/-- On `𝐏(ℰ)`, the pullback of the de Rham data along the projection is the pullback
+`Stacks.DeRhamKatzOdaCech.deRhamPullbackModule` of Tag 0FMT. -/
+theorem pullbackPiece_bundleProj (X : (SmoothProjectiveScheme k).FullSubcategory)
+    (E : ((toScheme k).obj X).Modules) (r : ℕ)
+    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E (r + 1)]
+    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] (m : ℤ) :
+    pullbackPiece (bundleProj X E r) m =
+      DeRhamKatzOdaCech.deRhamPullbackModule (Stacks.Chow.bundleProj E) X.obj.hom m :=
+  rfl
+
+/-- On `𝐏(ℰ)`, the first Chern class of the de Rham data is the first Chern class
+`Stacks.DeRhamBaseChange.deRhamFirstChernClassPicard` of Tag 0FMT. -/
+theorem firstChernClassPiece_bundle (X : (SmoothProjectiveScheme k).FullSubcategory)
+    (E : ((toScheme k).obj X).Modules) (r : ℕ)
+    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E (r + 1)]
+    [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} E] :
+    firstChernClassPiece (bundle X E r) =
+      Stacks.DeRhamBaseChange.deRhamFirstChernClassPicard (Stacks.Chow.bundleProj E ≫ X.obj.hom) :=
+  rfl
+
 /-- **The `i`-th summand of the projective bundle formula of the de Rham data is that of
 Tag 0FMT**: for `x ∈ H^{n - 2i}_{dR}(X/k)` rescaled by `μ^{-i}` (`μ = twistScalar`),
 `ξ^i ∪ p^*(μ^{-i} [x])` is the class of `c₁^{dR}(𝒪_P(1))^i ∪ p^*x ∈ H^n_{dR}(P/k)`. -/
@@ -206,6 +232,12 @@ theorem bundleClassU_pow_mul_pull (X : (SmoothProjectiveScheme k).FullSubcategor
           (DeRhamKatzOdaCech.deRhamPullbackModule (Stacks.Chow.bundleProj E) X.obj.hom
             (n - ((2 * i : ℕ) : ℤ)) x))) := by
   let := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree E (r + 1)
+  -- Read the pullback and the first Chern class of Tag 0FMT in the right-hand side as those of the
+  -- data, so that the closing `exact` meets the same maps on both sides: unifying a map applied in
+  -- one spelling with the map applied in the other unfolds both through the realizations of de
+  -- Rham cohomology.
+  simp only [← pullbackPiece_bundleProj X E r (n - ((2 * i : ℕ) : ℤ)),
+    ← firstChernClassPiece_bundle X E r]
   exact ((congrArg (fun ξ => ξ ^ i * (deRhamFirstChernClassData k).pull (bundleProj X E r)
       ((twistScalar (deRhamFirstChernClassData k).coord)⁻¹ ^ i •
         (DirectSum.of (piece X) _ x : (deRhamFirstChernClassData k).H X)))

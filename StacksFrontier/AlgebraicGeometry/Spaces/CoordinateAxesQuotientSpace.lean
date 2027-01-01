@@ -283,14 +283,14 @@ noncomputable def sumMap :
     (quotientSpace S B hS).obj ⟶
       Stacks.Groupoids.points (Over.post (X := B.obj hS) B.inclusion)
         (AffineLineInvolution.affineLine S.k) :=
-  (quotientSumMap B S hS).1
+  (quotientSumMap B S hS).val
 
 /-- The descended sum map restricts to `(x, y) ↦ x + y` along the projection `U ⟶ X`. -/
 theorem quotientMap_comp_sumMap :
     quotientMap S B hS ≫ sumMap S B hS =
       (Over.post (X := B.obj hS) B.inclusion).op.whiskerLeft
         (yoneda.map (coordinateSumMap S)) :=
-  (quotientSumMap B S hS).2
+  (quotientSumMap B S hS).property
 
 /-- The descended sum map on a point of `X` coming from a `T`-point of `U`. -/
 theorem sumMap_app_quotientMap (T : BigFppfOver B (Spec (.of S.k)) hS)

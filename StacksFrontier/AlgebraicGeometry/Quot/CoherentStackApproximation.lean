@@ -71,10 +71,10 @@ theorem isIso_schemeSpaceFunctor_map_eqToHom {U V : BigFppfOver B S hS} (e : U =
 
 /-- Flatness over a target composed with an isomorphism is flatness over the target. -/
 theorem isFlatOver_of_isFlatOver_comp_isIso {X Y Y' : AlgebraicSpaces B S hS} (q : X ⟶ Y)
-    (ρ : Y ⟶ Y') [IsIso ρ] (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (h : IsFlatOver B S hS X.2 (q ≫ ρ).hom F) : IsFlatOver B S hS X.2 q.hom F := by
+    (ρ : Y ⟶ Y') [IsIso ρ] (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (h : IsFlatOver B S hS X.property (q ≫ ρ).hom F) : IsFlatOver B S hS X.property q.hom F := by
   have : IsIso (inv ρ).hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map (inv ρ)))
-  have h1 := isFlatOver_comp_of_isFlat B S hS (q ≫ ρ) (inv ρ) F h (isFlat_of_isIso _ Y.2)
+  have h1 := isFlatOver_comp_of_isFlat B S hS (q ≫ ρ) (inv ρ) F h (isFlat_of_isIso _ Y.property)
   rwa [Category.assoc, IsIso.hom_inv_id, Category.comp_id] at h1
 
 namespace CoherentSituation
@@ -138,18 +138,19 @@ include e he in
 /-- Grothendieck's existence theorem on the thickenings of a complete local base. -/
 theorem levelTower_exists_of_compatible [IsNoetherianRing A.R]
     [IsAdicComplete (maximalIdeal A.R) A.R]
-    [Fact (HasEtaleLocalProperty B S hS (D.space T).1
+    [Fact (HasEtaleLocalProperty B S hS (D.space T).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V))]
     (hπ : IsFiniteType B S hS (D.projectionTo A hA hT).hom)
     (hsep : IsSeparated B S hS (D.projectionTo A hA hT).hom)
-    (F : ∀ n, Modules.{u, u} B S hS (D.space (L n)).1 (D.space (L n)).2)
-    (hF : ∀ n, IsCoherent B S hS (D.space (L n)).1 (D.space (L n)).2 (F n))
+    (F : ∀ n, Modules.{u, u} B S hS (D.space (L n)).obj (D.space (L n)).property)
+    (hF : ∀ n, IsCoherent B S hS (D.space (L n)).obj (D.space (L n)).property (F n))
     (φ : ∀ n, (modulePullback B S hS (D.relativeMap (t n))).obj (F (n + 1)) ≅ F n)
     (hp : IsLocallyOfFiniteType B S hS (D.projection (L 0)).hom)
-    (hF₀p : HasProperSupport B S hS (D.space (L 0)).2 (schemeSpace (L 0).left).2
+    (hF₀p : HasProperSupport B S hS (D.space (L 0)).property (schemeSpace (L 0).left).property
       (D.projection (L 0)).hom hp ((SheafOfModules.toSheaf _).obj (F 0))) :
-    ∃ (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (_ : IsCoherent B S hS _ _ G)
-      (_ : HasProperSupport B S hS (D.space T).2 (schemeSpace _).2 (D.projectionTo A hA hT).hom
+    ∃ (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (_ : IsCoherent B S hS _ _ G)
+      (_ : HasProperSupport B S hS (D.space T).property (schemeSpace _).property
+          (D.projectionTo A hA hT).hom
         hπ.1 ((SheafOfModules.toSheaf _).obj G))
       (ψ : ∀ n, (modulePullback B S hS (D.relativeMap (a n))).obj G ≅ F n),
       ∀ n, (modulePullbackTriangle B S hS (D.levelTower_comp L a t ht n)).hom.app G ≫
@@ -172,10 +173,10 @@ variable (A : Deformation.Artin.FormalBase S) (hA : B.Contains (Spec (.of A.R)))
 /-- The base change to a locally Noetherian test scheme is locally Noetherian. -/
 theorem fact_space (T : SchemesOver D.Y) (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
     (hN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T.left)) :
-    Fact (HasEtaleLocalProperty B S hS (D.space T).1
+    Fact (HasEtaleLocalProperty B S hS (D.space T).obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
-  ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (D.space T).2
-    ((schemeSpaceFunctor B S hS).obj T.left).2 _ hp
+  ⟨isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (D.space T).property
+    ((schemeSpaceFunctor B S hS).obj T.left).property _ hp
     ((exists_atlas_iff_of_representable B S hS _ _ T.left (Iso.refl _)).2 hN)⟩
 
 /-- The spectrum of a complete local base is locally Noetherian. -/
@@ -199,15 +200,15 @@ theorem isLocallyOfFiniteType_projectionTo {T : SchemesOver D.Y}
     (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom) :
     IsLocallyOfFiniteType B S hS (D.projectionTo A hA hT).hom :=
   have := isIso_schemeSpaceFunctor_map_eqToHom_hom hT
-  isLocallyOfFiniteType_comp' B S hS _ _ ((schemeSpaceFunctor B S hS).obj T.left).2
-    (schemeSpace _).2 hp
+  isLocallyOfFiniteType_comp' B S hS _ _ ((schemeSpaceFunctor B S hS).obj T.left).property
+    (schemeSpace _).property hp
     (isLocallyOfFiniteType_of_isClosedImmersion B S hS _
       (isClosedImmersion_of_isIso B S hS ((schemeSpaceFunctor B S hS).map (eqToHom hT)).hom))
 
 /-- The module of an object over a locally Noetherian test scheme is coherent. -/
 theorem isCoherent_F (x : CoherentObject D)
     (hN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj x.T.left)) :
-    IsCoherent B S hS (D.space x.T).1 (D.space x.T).2 x.F := by
+    IsCoherent B S hS (D.space x.T).obj (D.space x.T).property x.F := by
   have := D.fact_space x.T x.properSupport.1 hN
   exact (isCoherent_iff_isFinitePresentationOnSite B S hS _ _ x.F).2 x.finitePresentation
 
@@ -217,12 +218,13 @@ private theorem hasProperSupport_projectionTo_iff (A : Deformation.Artin.FormalB
     (hT : T.left = Deformation.Artin.baseOver B S hS A hA)
     (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
     (hp' : IsLocallyOfFiniteType B S hS (D.projectionTo A hA hT).hom)
-    (F : Sheaf (SmallEtale.topology B S hS (D.space T).1) AddCommGrpCat.{u}) :
-    HasProperSupport B S hS (D.space T).2 (schemeSpace _).2 (D.projectionTo A hA hT).hom hp' F ↔
-      HasProperSupport B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+    (F : Sheaf (SmallEtale.topology B S hS (D.space T).obj) AddCommGrpCat.{u}) :
+    HasProperSupport B S hS (D.space T).property (schemeSpace _).property (D.projectionTo A hA
+        hT).hom hp' F ↔
+      HasProperSupport B S hS (D.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property
         (D.projection T).hom hp F :=
-  @hasProperSupport_comp_isIso_iff B S hS _ _ _ (D.space T).2
-    ((schemeSpaceFunctor B S hS).obj T.left).2 (schemeSpace _).2 (D.projection T).hom
+  @hasProperSupport_comp_isIso_iff B S hS _ _ _ (D.space T).property
+    ((schemeSpaceFunctor B S hS).obj T.left).property (schemeSpace _).property (D.projection T).hom
     ((schemeSpaceFunctor B S hS).map (eqToHom hT)).hom
     (isIso_schemeSpaceFunctor_map_eqToHom_hom hT) hp hp' F
 
@@ -230,7 +232,8 @@ private theorem hasProperSupport_projectionTo_iff (A : Deformation.Artin.FormalB
 theorem hasProperSupport_F (x : CoherentObject D)
     (hT : x.T.left = Deformation.Artin.baseOver B S hS A hA)
     (hp : IsLocallyOfFiniteType B S hS (D.projectionTo A hA hT).hom) :
-    HasProperSupport B S hS (D.space x.T).2 (schemeSpace _).2 (D.projectionTo A hA hT).hom hp
+    HasProperSupport B S hS (D.space x.T).property (schemeSpace _).property (D.projectionTo A hA
+        hT).hom hp
       ((SheafOfModules.toSheaf _).obj x.F) := by
   obtain ⟨hp', hU, hprop⟩ := x.properSupport
   exact (D.hasProperSupport_projectionTo_iff A hA hT hp' hp _).2 ⟨hU, hprop⟩
@@ -240,8 +243,8 @@ theorem isFiniteType_projectionTo {T : SchemesOver D.Y}
     (hT : T.left = Deformation.Artin.baseOver B S hS A hA) :
     IsFiniteType B S hS (D.projectionTo A hA hT).hom := by
   have h1 := isFiniteType_of_isFinitePresentation B S hS
-    (IsFinitePresentation.of_isPullback B S hS (D.space T).2 D.X.2
-      ((schemeSpaceFunctor B S hS).obj T.left).2 D.Y.2
+    (IsFinitePresentation.of_isPullback B S hS (D.space T).property D.X.property
+      ((schemeSpaceFunctor B S hS).obj T.left).property D.Y.property
       (AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeSpace D.f T))
       D.finitePresentation)
   exact (@isFiniteType_comp_isIso_iff B S hS _ _ _ _ _
@@ -287,7 +290,7 @@ private theorem existsUnique_hom_of_thickenings (Y : AlgebraicSpaces B S hS)
   obtain ⟨y, hy, hyu⟩ := FormalSpace.existsUnique_section_of_compatible_truncations hR
     (fun n => maximalIdeal A.R ^ (n + 1))
     (fun n => Ideal.pow_le_self n.succ_ne_zero) (fun n => Ideal.pow_le_pow_right (Nat.le_succ _))
-    (fun n => ⟨n + 1, le_rfl⟩) (fun k => ⟨k, Ideal.pow_le_pow_right (Nat.le_succ k)⟩) Y.2
+    (fun n => ⟨n + 1, le_rfl⟩) (fun k => ⟨k, Ideal.pow_le_pow_right (Nat.le_succ k)⟩) Y.property
     T eT W eW ι hι τ hτ
     (fun n => yonedaEquiv (g n).hom) (fun n =>
       (yonedaEquiv_naturality _ _).trans (congrArg (fun k => yonedaEquiv k.hom) (hg n)))
@@ -381,12 +384,12 @@ theorem comp_mk_eq_mk {A₀ A₁ X : CoherentObject D} (m : CoherentHom A₀ A�
 
 /-- `comp_mk_eq_mk` for an object given by its components. -/
 theorem comp_mk_eq_mk_of {A₀ A₁ : CoherentObject D} (T : SchemesOver D.Y)
-    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (hGq : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (hGq : G.IsQuasicoherentOnSite)
     (hfp : G.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom G)
+    (hflat : IsFlatOver B S hS (D.space T).property (D.projection T).hom G)
     (hps : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T G)),
-      IsProperOver B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+      IsProperOver B S hS (D.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property
         (D.projection T).hom hp (D.support T G) hU)
     (m : CoherentHom A₀ A₁) (c₁ : A₁.T ⟶ T)
     (g₁ : (modulePullback B S hS (D.relativeMap c₁)).obj G ⟶ A₁.F)
@@ -489,7 +492,7 @@ theorem isLocallyOfFiniteType_projection_of :
 
 include hT₀ in
 /-- The base change of `X` to the complete local base is locally Noetherian. -/
-theorem fact_space_of : Fact (HasEtaleLocalProperty B S hS (D.space T₀).1
+theorem fact_space_of : Fact (HasEtaleLocalProperty B S hS (D.space T₀).obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) :=
   D.fact_space _ (D.isLocallyOfFiniteType_projection_of A hA T₀ hT₀)
     (by rw [hT₀]; exact isLocallyNoetherian_baseOver A hA)
@@ -497,8 +500,9 @@ theorem fact_space_of : Fact (HasEtaleLocalProperty B S hS (D.space T₀).1
 include ha hta in
 /-- The algebraization of a compatible system of objects. -/
 theorem exists_algebraization (hsep : IsSeparated B S hS D.f.hom) :
-    ∃ (G : Modules.{u, u} B S hS (D.space T₀).1 (D.space T₀).2) (_ : IsCoherent B S hS _ _ G)
-      (_ : HasProperSupport B S hS (D.space T₀).2 (schemeSpace _).2
+    ∃ (G : Modules.{u, u} B S hS (D.space T₀).obj (D.space T₀).property) (_ : IsCoherent B S
+        hS _ _ G)
+      (_ : HasProperSupport B S hS (D.space T₀).property (schemeSpace _).property
         (D.projectionTo A hA hT₀).hom (D.isFiniteType_projectionTo A hA hT₀).1
         ((SheafOfModules.toSheaf _).obj G))
       (ψ : ∀ n, (modulePullback B S hS (D.relativeMap (a n))).obj G ≅ (L n).F),
@@ -535,10 +539,10 @@ theorem exists_realization (hsep : IsSeparated B S hS D.f.hom) :
   have hGq : G.IsQuasicoherentOnSite := hG.toIsQuasicoherentOnSite
   have hT := D.levelTower A hA hT₀ (fun n => (L n).T) a (fun n => (t n).base) hta
     (D.levelIso A c L hL) (D.levelIso_spec' A c hA L hL T₀ hT₀ a ha)
-  have hflatπ : IsFlatOver B S hS (D.space T₀).2 (D.projectionTo A hA hT₀).hom G :=
+  have hflatπ : IsFlatOver B S hS (D.space T₀).property (D.projectionTo A hA hT₀).hom G :=
     hT.isFlatOver_of_isFlatOver_restrictions le_rfl hπft.1 G hG hGp
       fun n => IsFlatOver.of_iso B S hS _ (ψ n).symm (L n).flat
-  have hflat : IsFlatOver B S hS (D.space T₀).2 (D.projection T₀).hom G :=
+  have hflat : IsFlatOver B S hS (D.space T₀).property (D.projection T₀).hom G :=
     @isFlatOver_of_isFlatOver_comp_isIso B S hS _ _ _ (D.projection T₀)
       ((schemeSpaceFunctor B S hS).map (eqToHom hT₀)) (isIso_schemeSpaceFunctor_map_eqToHom hT₀)
       G hGq hflatπ
@@ -548,7 +552,7 @@ theorem exists_realization (hsep : IsSeparated B S hS D.f.hom) :
     (isCoherent_iff_isFinitePresentationOnSite B S hS _ _ G).1 hG
   have hps : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T₀).hom)
       (hU : IsClosed (D.support T₀ G)),
-      IsProperOver B S hS (D.space T₀).2 ((schemeSpaceFunctor B S hS).obj T₀.left).2
+      IsProperOver B S hS (D.space T₀).property ((schemeSpaceFunctor B S hS).obj T₀.left).property
         (D.projection T₀).hom hp (D.support T₀ G) hU := ⟨hp₀, hprop.1, hprop.2⟩
   refine ⟨⟨T₀, G, hGq, hfp, hflat, hps⟩, rfl, fun n => ⟨a n, (ψ n).hom, Iso.isIso_hom (ψ n)⟩,
     fun n => ?_, fun n => ?_⟩
@@ -632,8 +636,8 @@ image along `g` and `p`. -/
 theorem modulePullbackTriangle_hom_app_map_inv_app_comp {W X Y Z : AlgebraicSpaces B S hS}
     {f : W ⟶ X} {g : X ⟶ Y} {p : Y ⟶ Z} {k : W ⟶ Y} {q : X ⟶ Z} {r : W ⟶ Z}
     (hk : f ≫ g = k) (hq : g ≫ p = q) (hr : f ≫ q = r) (hkr : k ≫ p = r)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) {L₀ : Modules.{u, u} B S hS W.1 W.2}
-    {L₁ : Modules.{u, u} B S hS X.1 X.2} (μ₁ : (modulePullback B S hS q).obj M ⟶ L₁)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) {L₀ : Modules.{u, u} B S hS W.obj W.property}
+    {L₁ : Modules.{u, u} B S hS X.obj X.property} (μ₁ : (modulePullback B S hS q).obj M ⟶ L₁)
     (τ : (modulePullback B S hS f).obj L₁ ⟶ L₀) (μ₀ : (modulePullback B S hS r).obj M ⟶ L₀)
     (h : (modulePullbackTriangle B S hS hr).hom.app M ≫ (modulePullback B S hS f).map μ₁ ≫ τ =
       μ₀) :
@@ -738,7 +742,8 @@ include hφb in
 /-- The inverse image of the module of `y` along the identification of the base changes has
 support proper over the complete local base. -/
 theorem hasProperSupport_pullback_extensionBase :
-    HasProperSupport B S hS (D.space x.T).2 (schemeSpace _).2 (D.projectionTo A hA hx).hom
+    HasProperSupport B S hS (D.space x.T).property (schemeSpace _).property (D.projectionTo A
+        hA hx).hom
       (D.isFiniteType_projectionTo A hA hx).1
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS (D.relativeMap φb)).obj y.F)) := by
   have := D.isIso_relativeMap_extensionBase x y hy φb hφb
@@ -755,7 +760,7 @@ theorem hasProperSupport_pullback_extensionBase :
     (D.projectionTo A hA (hy.trans hx)) hgy hg₁ y.F y.quasicoherent
     (isFiniteTypeOnSite_of_isCoherentOnSite B S hS (D.space y.T) y.F)
     (D.hasProperSupport_F A hA y (hy.trans hx) hgy)
-  exact (hasProperSupport_congr_hom B S hS (D.space x.T).2 (schemeSpace _).2
+  exact (hasProperSupport_congr_hom B S hS (D.space x.T).property (schemeSpace _).property
     (by rw [heq]) hg₁ (D.isFiniteType_projectionTo A hA hx).1 _).1 h
 
 include hρ hφb hμb hμ in
@@ -901,7 +906,7 @@ theorem hasUniqueExtensions_approximationFunctor :
   obtain ⟨φ, ⟨hφ₁, hφ₂⟩, hu⟩ := D.existsUnique_extension
     (Deformation.Artin.chosenBase B S hS _ x.obj) (Deformation.Artin.chosenContains B S hS _ x.obj)
     (fun n => (D.approximationFunctor.obj x).level n)
-    (fun n => (D.approximationFunctor.obj x).transition n) x.obj.1
+    (fun n => (D.approximationFunctor.obj x).transition n) x.obj.obj
     (Deformation.Artin.chosenBase_eq B S hS _ x.obj) (fun n => r x n) (htrans x) _ he y hy
     (fun n => m n) hμb hm
   refine ⟨φ, ⟨IsHomLift.of_fac' _ _ _ rfl hy ?_, hφ₂⟩, fun φ' ⟨h₁, h₂⟩ => hu φ' ⟨?_, h₂⟩⟩
@@ -909,7 +914,7 @@ theorem hasUniqueExtensions_approximationFunctor :
     exact hφ₁
   · have := h₁
     have h := IsHomLift.fac' (coherentSiteProjection D.categoryData)
-      (𝟙 ((coherentSiteProjection D.categoryData).obj x.obj.1)) φ'
+      (𝟙 ((coherentSiteProjection D.categoryData).obj x.obj.obj)) φ'
     rwa [eqToHom_refl, Category.id_comp, Category.id_comp] at h
 
 /-- The functor of Equation 07X6 at `Coh_{X/Y}` is full. -/

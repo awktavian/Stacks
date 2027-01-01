@@ -115,9 +115,8 @@ the invertibility hypothesis below does not deliver
 `Stacks.SheafOfModules.tensorLeftFunctor_isEquivalence`.  The same list is declared in
 `StacksFrontier/AlgebraicGeometry/QuasiCoherent/AffineReconstruction.lean` for the same reason. -/
 attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
-  AlgebraicGeometry.SheafedSpace.sheaf AlgebraicGeometry.Scheme.Modules
-  AlgebraicGeometry.Scheme.Modules.Hom AlgebraicGeometry.Scheme.Modules.instCategory
-  CategoryTheory.sheafCompose TopCat.Sheaf
+  AlgebraicGeometry.Scheme.Modules AlgebraicGeometry.Scheme.Modules.Hom
+  AlgebraicGeometry.Scheme.Modules.instCategory
 
 /-! ### A zero module has empty support -/
 
@@ -156,19 +155,19 @@ def pullbackTensorFunctorQuasicoherentRestrictIso {W S : Scheme.{u}} (U : S.Open
       (Scheme.Modules.pullback β ⋙
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨W.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ W.presheaf
-            (forget₂ CommRingCat RingCat) W.ringCatSheaf.2⟩).obj N) ≪≫
+            (forget₂ CommRingCat RingCat) W.ringCatSheaf.property⟩).obj N) ≪≫
     Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft (ObjectProperty.ι (SheafOfModules.isQuasicoherent S.ringCatSheaf))
         (Scheme.Modules.restrictFunctorIsoPullback U.ι))
       (Scheme.Modules.pullback β ⋙
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨W.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ W.presheaf
-            (forget₂ CommRingCat RingCat) W.ringCatSheaf.2⟩).obj N) ≪≫
+            (forget₂ CommRingCat RingCat) W.ringCatSheaf.property⟩).obj N) ≪≫
     Functor.isoWhiskerLeft (ObjectProperty.ι (SheafOfModules.isQuasicoherent S.ringCatSheaf))
       (Functor.isoWhiskerRight (Scheme.Modules.pullbackComp β U.ι)
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨W.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ W.presheaf
-            (forget₂ CommRingCat RingCat) W.ringCatSheaf.2⟩).obj N))
+            (forget₂ CommRingCat RingCat) W.ringCatSheaf.property⟩).obj N))
 
 /-! ### The topological half: the second morphism lands where the first does -/
 
@@ -186,8 +185,8 @@ quasi-coherent module `G` with `Supp G = S \ U`.  Then `Supp (g^*G) = g^{-1}(S \
 `g'^{-1}(S \ U)` is empty. -/
 theorem range_subset_of_iso_pullbackTensorFunctor {W S : Scheme.{u}} [CompactSpace S]
     [QuasiSeparatedSpace S] (g g' : W ⟶ S) (N N' : SheafOfModules.{u} W.ringCatSheaf)
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N]
-    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2 N']
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N]
+    [Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property N']
     (θ : pullbackTensorFunctor g N ≅ pullbackTensorFunctor g' N') (U : S.Opens)
     (hU : IsCompact (U : Set S)) (hg : Set.range g ⊆ (U : Set S)) :
     Set.range g' ⊆ (U : Set S) := by
@@ -203,13 +202,13 @@ theorem range_subset_of_iso_pullbackTensorFunctor {W S : Scheme.{u}} [CompactSpa
   have hz2 : IsZero ((pullbackTensorFunctor g N).obj G) :=
     Functor.map_isZero ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨W.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ W.presheaf
-        (forget₂ CommRingCat RingCat) W.ringCatSheaf.2⟩).obj N) hz
+        (forget₂ CommRingCat RingCat) W.ringCatSheaf.property⟩).obj N) hz
   -- Transport along `θ` and reflect through the equivalence given by the invertible `N'`.
   have hz4 : IsZero ((Scheme.Modules.pullback g').obj G.obj) :=
     IsZero.of_full_of_faithful_of_isZero
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨W.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ W.presheaf
-          (forget₂ CommRingCat RingCat) W.ringCatSheaf.2⟩).obj N') _
+          (forget₂ CommRingCat RingCat) W.ringCatSheaf.property⟩).obj N') _
       ((θ.app G).isZero_iff.mp hz2)
   have hempty : (g' ⁻¹' (U : Set S)ᶜ) = ∅ := by
     rw [← show SheafOfModules.supp G.obj = (U : Set S)ᶜ from hGsupp,
@@ -244,7 +243,7 @@ theorem eq_of_iso_pullbackTensorFunctor_of_range_subset {W X : Scheme.{u}} [IsAf
     (hg : Set.range g ⊆ (U : Set X)) :
     g = g' := by
   have hinv : ∀ (L : ModuleCat.{u} Γ(W, ⊤)) [Module.Invertible Γ(W, ⊤) L],
-      Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.2
+      Stacks.SheafOfModules.IsInvertible W.presheaf W.ringCatSheaf.property
         ((Stacks.RingedSpace.pullbackFunctor W.isoSpec.hom.toLRSHom.toShHom).obj (tilde L)) :=
     fun L _ => @Stacks.RingedSpace.modulePullback_isInvertible _ _
       W.isoSpec.hom.toLRSHom.toShHom (tilde L) (isInvertible_tilde _ _)

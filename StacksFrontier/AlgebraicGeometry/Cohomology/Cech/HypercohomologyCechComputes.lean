@@ -64,7 +64,7 @@ theorem isIso_cechClass_of_acyclic {I : Type u} (U : I → Opens X) (hU : ⊤ = 
     (K : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf O)))
     (hac : ∀ (q : ℤ) (r : ℕ) (s : Fin (r + 1) → I) (m : ℕ), 0 < m →
       IsZero (((SheafOfModules.evaluation.{u} (ringSheaf O) (op (⨅ k, U (s k)))).rightDerived
-        m).obj (K.1.X q))) (n : ℤ) :
+        m).obj (K.obj.X q))) (n : ℤ) :
     IsIso (cechClass O U hU K n) := by
   have h := AlgebraicGeometry.DeRhamTypeComplex.isIso_cechToDerivedSections_app X (ringSheaf O)
     ⊤ U hU K hac
@@ -82,7 +82,7 @@ theorem bijective_cechClass_of_acyclic {I : Type u} (U : I → Opens X) (hU : �
     (K : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf O)))
     (hac : ∀ (q : ℤ) (r : ℕ) (s : Fin (r + 1) → I) (m : ℕ), 0 < m →
       IsZero (((SheafOfModules.evaluation.{u} (ringSheaf O) (op (⨅ k, U (s k)))).rightDerived
-        m).obj (K.1.X q))) (n : ℤ) :
+        m).obj (K.obj.X q))) (n : ℤ) :
     Function.Bijective (cechClass O U hU K n) := by
   have := isIso_cechClass_of_acyclic O U hU K hac n
   exact ConcreteCategory.bijective_of_isIso _
@@ -98,7 +98,7 @@ abbrev AffineRefinementIndex {I : Type u} (U : I → S.Opens) : Type u :=
 
 /-- **The affine opens contained in the members of an open covering cover the scheme.** -/
 theorem top_eq_iSup_affineRefinement {I : Type u} (U : I → S.Opens) (hU : ⊤ = ⨆ i, U i) :
-    (⊤ : S.Opens) = ⨆ j : AffineRefinementIndex S U, (j.1.2 : S.Opens) := by
+    (⊤ : S.Opens) = ⨆ j : AffineRefinementIndex S U, (j.val.2 : S.Opens) := by
   refine (eq_top_iff.2 fun x _ => ?_).symm
   have hx : x ∈ (⨆ i, U i) := hU ▸ trivial
   obtain ⟨i, hi⟩ := Opens.mem_iSup.1 hx
@@ -120,7 +120,7 @@ theorem isZero_rightDerived_singlePlus_of_isAffineOpen
     (hV : ∀ j, IsAffineOpen (V j)) (F : S.Modules) [F.IsQuasicoherent] (q : ℤ) (r : ℕ)
     (s : Fin (r + 1) → J) (m : ℕ) (hm : 0 < m) :
     IsZero (((SheafOfModules.evaluation.{u} (ringSheaf S.sheaf) (op (⨅ k, V (s k)))).rightDerived
-      m).obj ((singlePlus S.sheaf F 0).1.X q)) := by
+      m).obj ((singlePlus S.sheaf F 0).obj.X q)) := by
   by_cases hq : q = 0
   · subst hq
     exact (Stacks.Cohomology.Cech.isZero_rightDerived_evaluation_of_isZero_hgroup S _ F m
@@ -143,17 +143,17 @@ theorem cechComputesSheaf_of_isQuasicoherent
   refine ⟨fun a => ?_, fun I U hU z hz => ?_⟩
   · have hb := bijective_cechClass_of_acyclic S.sheaf (fun W : S.affineOpens => (W : S.Opens))
       (top_eq_iSup_affineOpens S) (singlePlus S.sheaf F 0)
-      (isZero_rightDerived_singlePlus_of_isAffineOpen S _ (fun W => W.2) F) n
+      (isZero_rightDerived_singlePlus_of_isAffineOpen S _ (fun W => W.property) F) n
     obtain ⟨z, hz⟩ := hb.2 a
     exact ⟨_, _, _, z, hz⟩
-  · let V := fun j : AffineRefinementIndex S U => (j.1.2 : S.Opens)
+  · let V := fun j : AffineRefinementIndex S U => (j.val.2 : S.Opens)
     have hV := top_eq_iSup_affineRefinement S U hU
-    have hc : ∀ j : AffineRefinementIndex S U, V j ≤ U j.1.1 := fun j => j.2
+    have hc : ∀ j : AffineRefinementIndex S U, V j ≤ U j.val.1 := fun j => j.property
     have hb := bijective_cechClass_of_acyclic S.sheaf V hV (singlePlus S.sheaf F 0)
-      (isZero_rightDerived_singlePlus_of_isAffineOpen S V (fun j => j.1.2.2) F) n
-    refine ⟨_, V, hV, fun j => j.1.1, hc, hb.1 ?_⟩
+      (isZero_rightDerived_singlePlus_of_isAffineOpen S V (fun j => j.val.2.property) F) n
+    refine ⟨_, V, hV, fun j => j.val.1, hc, hb.1 ?_⟩
     have h := ConcreteCategory.congr_hom (cechClass_refinement S.sheaf U hU V hV
-      (fun j => j.1.1) hc (singlePlus S.sheaf F 0) n) z
+      (fun j => j.val.1) hc (singlePlus S.sheaf F 0) n) z
     rw [ConcreteCategory.comp_apply] at h
     rw [map_zero, h, hz]
 

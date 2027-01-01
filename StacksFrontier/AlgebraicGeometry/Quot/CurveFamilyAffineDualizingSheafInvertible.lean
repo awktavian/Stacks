@@ -38,21 +38,25 @@ Stacks 0E6P (for at-worst-nodal families) and the invertibility clause of Stacks
 * [Stacks Project, Tag 068V](https://stacks.math.columbia.edu/tag/068V)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 -- The sheafification instances of the small étale sites are put first, since instance search
 -- otherwise gets stuck on the universe constraints of the general ones.
 open scoped Stacks.StandardDerivedModel
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-  AlgebraicGeometry.Space.SmallEtale.instHasSheafify
+attribute [local instance 5000] AlgebraicGeometry.Space.SmallEtale.instHasSheafify
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijective
   AlgebraicGeometry.Space.SmallEtale.instHasSheafifyOver
   AlgebraicGeometry.Space.SmallEtale.instWEqualsLocallyBijectiveOver
@@ -68,23 +72,25 @@ theorem isFiniteLocallyFreeOfIntRank_one_of_isInvertibleModule (Z : AlgebraicSpa
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfIntRank.{u, u, u + 1} L 1 := by
   have h₁ := (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one L).1 hL
   have h₂ := (AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfIntRank_natCast_iff L 1).2
-    (RingedSite.isFiniteLocallyFreeOfRank_sheafOfModules (smallEtaleRingedSite B S hS Z.1 Z.2)
+    (RingedSite.isFiniteLocallyFreeOfRank_sheafOfModules
+        (smallEtaleRingedSite B S hS Z.obj Z.property)
       L h₁)
   rwa [Nat.cast_one] at h₂
 
 /-- **A module of rank one placed in one degree has an invertible cohomology sheaf there.** If
 `E ≅ M[-n]` with `M` finite locally free of rank one, then `H^n(E) ≅ M` is invertible. -/
 theorem isInvertibleModule_homology_of_isFiniteLocallyFreeOfIntRankInDegree
-    (Z : AlgebraicSpaces B S hS) (E : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) (n : ℤ)
+    (Z : AlgebraicSpaces B S hS) (E : DerivedCategory
+        (Modules.{u, u} B S hS Z.obj Z.property)) (n : ℤ)
     (h : IsFiniteLocallyFreeOfIntRankInDegree B S hS Z E n 1) :
     IsInvertibleModule Z ((DerivedCategory.homologyFunctor _ n).obj E) := by
   obtain ⟨M, hM, ⟨e⟩⟩ := h
   have hM₁ := (AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfIntRank_natCast_iff M 1).1
     (by rwa [Nat.cast_one])
   have hR := RingedSite.isFiniteLocallyFreeOfRank_of_sheafOfModules
-    (smallEtaleRingedSite B S hS Z.1 Z.2) M 1 hM₁
+    (smallEtaleRingedSite B S hS Z.obj Z.property) M 1 hM₁
   have : IsInvertibleModule Z M := (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one M).2 hR
-  let e' : M ≅ (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) n).obj E :=
+  let e' : M ≅ (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.obj Z.property) n).obj E :=
     ((DerivedCategory.singleFunctorCompHomologyFunctorIso _ n).app M).symm ≪≫
       (DerivedCategory.homologyFunctor _ n).mapIso e.symm
   exact Stacks.SheafOfModules.isInvertible_of_iso _ _ e'
@@ -123,7 +129,8 @@ theorem isFreeOfRankInDegree_smallEtaleDerivedModulePullback_affineDualizingComp
     fun n hn => isZero_homology_smallEtaleDerivedModulePullback_affineDualizingComplex G hA hG p
       V v q h n hn
   let M := (DerivedCategory.homologyFunctor
-    (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).1 (schemeSpace V).2) (-1)).obj EV
+    (Space.Modules.{u, u} B integerBase hZ (schemeSpace V).obj (schemeSpace V).property)
+      (-1)).obj EV
   have sq := isPullback_fieldPointPresentation h
   have hP := isAffineSpace_fieldPoint (G := G) p
   obtain ⟨e, -⟩ := (affineRelativeDualizingComplex G hA).isAffineBaseChangePair
@@ -207,11 +214,11 @@ invertible** (Stacks 0E6R): `ω_{X/S} = H^{-1}(ω^•_{X/S})` is an invertible `
 theorem isInvertible_homology_affineDualizingComplex (G : CurveFamily B hZ)
     (hA : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj G.base))
     (hG : Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ G.toBase.hom) :
-    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.1)
+    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ G.total.1 G.total.2).O)).property
+        (Space.smallEtaleRingedSite B integerBase hZ G.total.obj G.total.property).O)).property
       ((DerivedCategory.homologyFunctor
-        (Space.Modules.{u, u} B integerBase hZ G.total.1 G.total.2) (-1)).obj
+        (Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property) (-1)).obj
           (G.affineDualizingComplex hA).obj) :=
   Space.isInvertibleModule_homology_of_isFiniteLocallyFreeOfIntRankInDegree G.total _ (-1)
     (isFiniteLocallyFreeOfIntRankInDegree_affineDualizingComplex G hA hG)

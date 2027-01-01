@@ -155,6 +155,8 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 sectionwise tensor product, sheafified. This is the functor of Tag 03CZ. -/
 noncomputable abbrev towerExtendScalars :
     targetModules.{u, v, w} J B ⥤ targetModules.{u, v, w} J D :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   extendScalars J h.hom
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).property
@@ -163,6 +165,8 @@ noncomputable abbrev towerExtendScalars :
 the functor `CategoryTheory.Sheaf.squareRestrict` of the square functoriality. -/
 noncomputable abbrev towerExtendRestrictAdjunction :
     towerExtendScalars.{u, v, w} J h ⊣ squareRestrict.{u, v, w} J h :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   extendRestrictScalarsAdjunction J h.hom
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} D).property
@@ -198,6 +202,8 @@ alternating-face-map complex of the degreewise base change, reindexed so that si
 one; see the module documentation. -/
 noncomputable def baseChangedCotangentComplex :
     CochainComplex (targetModules.{u, v, w} J D) ℤ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((alternatingFaceMapComplex (targetModules.{u, v, w} J D)).obj
       (baseChangedCotangentSimplicialModule.{u, v, w} J g h)).extend
     (ComplexShape.embeddingUpIntLE 0)
@@ -208,6 +214,8 @@ noncomputable def baseChangedCotangentComplex_degreeIso (n : ℕ) :
     (baseChangedCotangentComplex.{u, v, w} J g h).X (-(n : ℤ)) ≅
       (towerExtendScalars.{u, v, w} J h).obj
         ((cotangentSimplicialModule.{u, v, w} J g).object.obj (op ⦋n⦌)) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.extendXIso _ (ComplexShape.embeddingUpIntLE 0) (by simp)
 
 /-! ## The two displayed arrows -/
@@ -283,6 +291,8 @@ documentation. -/
   not claimed by this declaration"]
 noncomputable def towerCotangentBaseChange :
     baseChangedCotangentComplex.{u, v, w} J g h ⟶ cotangentComplex.{u, v, w} J (g ≫ h) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.extendMap
     ((alternatingFaceMapComplex (targetModules.{u, v, w} J D)).map
       (baseChangeSimplicialMap.{u, v, w} J g h))
@@ -295,6 +305,8 @@ lemma towerCotangentBaseChange_f (n : ℕ) :
       (baseChangedCotangentComplex_degreeIso.{u, v, w} J g h n).hom ≫
         (baseChangeSimplicialMap.{u, v, w} J g h).app (op ⦋n⦌) ≫
           (cotangentComplex_degreeIso.{u, v, w} J (g ≫ h) n).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hn : (ComplexShape.embeddingUpIntLE (0 : ℤ)).f n = -(n : ℤ) := by simp
   rw [towerCotangentBaseChange, HomologicalComplex.extendMap_f _ _ hn]
   rfl
@@ -366,25 +378,31 @@ documentation. -/
   as are Tag 08SE and the ISOMORPHISM of Tag 08SY. The first vertex carries the DEGREEWISE \
   tensor product in place of the derived one"]
 theorem exists_distTriang_cotangentComplexDerived_of_shortExact
-    [HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
+    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+     HasDerivedCategory.{t} (targetModules.{u, v, w} J D)]
     (S : ShortComplex (CochainComplex (targetModules.{u, v, w} J D) ℤ)) (hS : S.ShortExact)
     (e₁ : S.X₁ ≅ baseChangedCotangentComplex.{u, v, w} J g h)
     (e₂ : S.X₂ ≅ cotangentComplex.{u, v, w} J (g ≫ h))
     (e₃ : S.X₃ ≅ cotangentComplex.{u, v, w} J h)
     (hf : S.f = e₁.hom ≫ towerCotangentBaseChange.{u, v, w} J g h ≫ e₂.inv)
     (hg : S.g = e₂.hom ≫ towerCotangentChangeOfBase.{u, v, w} J g h ≫ e₃.inv) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ∃ δ : cotangentComplexDerived.{u, v, w, t} J h ⟶
         (DerivedCategory.Q.obj (baseChangedCotangentComplex.{u, v, w} J g h))⟦(1 : ℤ)⟧,
       Triangle.mk (DerivedCategory.Q.map (towerCotangentBaseChange.{u, v, w} J g h))
           (DerivedCategory.Q.map (towerCotangentChangeOfBase.{u, v, w} J g h)) δ ∈
         distTriang (DerivedCategory (targetModules.{u, v, w} J D)) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   refine exists_distTriang_of_arrows _ (DerivedCategory.triangleOfSES_distinguished hS)
     (DerivedCategory.Q.mapIso e₁) (DerivedCategory.Q.mapIso e₂) (DerivedCategory.Q.mapIso e₃)
     _ _ ?_ ?_
   · change DerivedCategory.Q.map S.f = _
-    simp [hf]; rfl
+    simp [hf]
   · change DerivedCategory.Q.map S.g = _
-    simp [hg]; rfl
+    simp [hg]
 
 end CategoryTheory.Sheaf
 

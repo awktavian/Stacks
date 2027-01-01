@@ -162,7 +162,7 @@ private theorem irrelevant_le_of_var_mem (p q : B) (h : ∀ m, var n m ∈ image
   have hspan := Stacks.AlgebraicGeometry.ProjPolyChart.homogeneous_mem_span_X B n hd hg
   refine (Ideal.span_le.2 ?_) hspan
   rintro _ ⟨i, rfl⟩
-  simpa [var, i.2] using h i
+  simpa [var, i.isLt] using h i
 
 /-- On the chart `x ≠ 0`: the images of the `c_k` generate the irrelevant ideal. -/
 theorem irrelevant_le_map_mulHom_one_left (t : B) :

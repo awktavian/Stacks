@@ -44,14 +44,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [IsNoetherian X.1]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (J : CompactificationOf (Over.mk f)) (kbar : Type u)
   [Field kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p]
   (hcard : Fintype.card k = p ^ q)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **`ψ_* ∘ π_X^*` on `Hⁱ_c(X_k̄, F) ⊗ ℚ_ℓ`, as the base change of the limit of the levels.** -/
 public theorem baseChange_limMap_pullback_comp_systemMap (F : LAdicSheaf B X ℓ) (ψ : F ⟶ F)
     (i : ℤ) :
@@ -78,21 +79,21 @@ end Limit
 
 variable {ℓ : ℕ} [Fact ℓ.Prime] {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] {d : ℕ}
   (b : Module.Basis (Fin d) ℤ_[ℓ] O) {m : ℕ}
-  (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
-  (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) O)
+  (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+  (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) O)
   (hρ : Continuous ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ))
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  [IsNoetherian X.obj]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (J : CompactificationOf (Over.mk f)) (kbar : Type u)
   [Field kbar] [IsAlgClosed kbar] [Algebra k kbar] [Algebra.IsAlgebraic k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] [CharP kbar p] (hcard : Fintype.card k = p ^ q)
@@ -103,16 +104,16 @@ local notation "e₀" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B
 `∑_{deg y = 1} Tr(c ∘ π_y | ℱ_ȳ ⊗ ℚ_ℓ) = ∑ᵢ (-1)ⁱ Tr(c ∘ π_X^* | Hⁱ_c(X_k̄, ℱ) ⊗ ℚ_ℓ)`, for `X` of
 dimension at most one over `k` and `ℓ ≠ p`. -/
 public theorem finsum_trace_coefficientScalar_comp_rationalStalkFrobenius [Module.Free ℤ_[ℓ] O]
-    [Module.Finite ℤ_[ℓ] O] (hℓp : ℓ ≠ p) (hdim : topologicalKrullDim X.1 ≤ 1) (c : O) :
-    ∑ᶠ (y : closedPoints X.1) (_ : residueDegree f y.1 = 1),
+    [Module.Finite ℤ_[ℓ] O] (hℓp : ℓ ≠ p) (hdim : topologicalKrullDim X.obj ≤ 1) (c : O) :
+    ∑ᶠ (y : closedPoints X.obj) (_ : residueDegree f y.val = 1),
         LinearMap.trace ℚ_[ℓ] _
           (LAdicSheaf.rationalStalkMap (representationLAdicSheafMap B X x e₀ hρ hρ
               (coefficientScalarRingHom b m c)
               (fun g => coefficientScalarRingHom_commute b m c (σ g).val))
-              (geometricPointAt X.1 y.1) ∘ₗ
+              (geometricPointAt X.obj y.val) ∘ₗ
             LAdicSheaf.rationalStalkFrobenius B X ℓ (representationLAdicSheaf B X x e₀
-              ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ) y.1
-              (finite_residueField f y.1 y.2) ^ 1) =
+              ((Units.map (coefficientMatrixRingHom b m).toMonoidHom).comp σ) hρ) y.val
+              (finite_residueField f y.val y.property) ^ 1) =
       ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) * LinearMap.trace ℚ_[ℓ] _
         (((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
             (LAdicSheaf.geometricCompactlySupportedCohomologyMap f J kbar

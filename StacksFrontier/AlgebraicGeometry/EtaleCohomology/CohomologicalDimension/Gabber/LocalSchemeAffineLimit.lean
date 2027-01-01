@@ -38,32 +38,32 @@ variable {X : Scheme.{u}} (η : X) (V₀ : AffineOpenNhds X η)
 
 /-- The affine open neighbourhoods of `η` contained in `V₀`, ordered by reverse inclusion. -/
 abbrev LocalAffineIndex : Type u :=
-  {V : X.Opens // IsAffineOpen V ∧ η ∈ V ∧ V ≤ V₀.obj.1}ᵒᵈ
+  {V : X.Opens // IsAffineOpen V ∧ η ∈ V ∧ V ≤ V₀.obj.val}ᵒᵈ
 
 /-- Two affine open neighbourhoods of `η` in `V₀` contain a third. -/
 instance : IsDirected (LocalAffineIndex η V₀) (· ≤ ·) := ⟨fun a b => by
   obtain ⟨W, hW, hηW, hWab⟩ := exists_isAffineOpen_mem_and_subset
-    (show η ∈ (OrderDual.ofDual a).1 ⊓ (OrderDual.ofDual b).1 from
-      ⟨(OrderDual.ofDual a).2.2.1, (OrderDual.ofDual b).2.2.1⟩)
+    (show η ∈ (OrderDual.ofDual a).val ⊓ (OrderDual.ofDual b).val from
+      ⟨(OrderDual.ofDual a).property.2.1, (OrderDual.ofDual b).property.2.1⟩)
   refine ⟨OrderDual.toDual ⟨W, hW, hηW, ?_⟩, ?_, ?_⟩
-  · exact fun x hx => (OrderDual.ofDual a).2.2.2 (hWab hx).1
+  · exact fun x hx => (OrderDual.ofDual a).property.2.2 (hWab hx).1
   · exact fun x hx => (hWab hx).1
   · exact fun x hx => (hWab hx).2⟩
 
 /-- `V₀` itself is the least element of the index. -/
 instance : OrderBot (LocalAffineIndex η V₀) where
-  bot := OrderDual.toDual ⟨V₀.obj.1, V₀.property, V₀.obj.2, le_rfl⟩
-  bot_le a := (OrderDual.ofDual a).2.2.2
+  bot := OrderDual.toDual ⟨V₀.obj.val, V₀.property, V₀.obj.property, le_rfl⟩
+  bot_le a := (OrderDual.ofDual a).property.2.2
 
 /-- The index is nonempty: it contains `V₀`. -/
 instance : Nonempty (LocalAffineIndex η V₀) := ⟨⊥⟩
 
 /-- The inclusion of the index into the affine open neighbourhoods of `η`. -/
 def localAffineIndexToNhds : (LocalAffineIndex η V₀)ᵒᵖ ⥤ AffineOpenNhds X η where
-  obj i := ⟨⟨(OrderDual.ofDual i.unop).1, (OrderDual.ofDual i.unop).2.2.1⟩,
-    (OrderDual.ofDual i.unop).2.1⟩
-  map {i j} f := ObjectProperty.homMk (homOfLE (show (OrderDual.ofDual i.unop).1 ≤
-    (OrderDual.ofDual j.unop).1 from leOfHom f.unop))
+  obj i := ⟨⟨(OrderDual.ofDual i.unop).val, (OrderDual.ofDual i.unop).property.2.1⟩,
+    (OrderDual.ofDual i.unop).property.1⟩
+  map {i j} f := ObjectProperty.homMk (homOfLE (show (OrderDual.ofDual i.unop).val ≤
+    (OrderDual.ofDual j.unop).val from leOfHom f.unop))
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -72,7 +72,7 @@ neighbourhoods of `η`. -/
 instance : (localAffineIndexToNhds η V₀).Initial :=
   Functor.initial_of_exists_of_isCofiltered _ (fun W => by
     obtain ⟨V, hV, hηV, hVW⟩ := exists_isAffineOpen_mem_and_subset
-      (show η ∈ W.obj.1 ⊓ V₀.obj.1 from ⟨W.obj.2, V₀.obj.2⟩)
+      (show η ∈ W.obj.val ⊓ V₀.obj.val from ⟨W.obj.property, V₀.obj.property⟩)
     exact ⟨op (OrderDual.toDual ⟨V, hV, hηV, fun x hx => (hVW hx).2⟩),
       ⟨ObjectProperty.homMk (homOfLE fun x hx => (hVW hx).1)⟩⟩)
     (fun _ _ => ⟨_, 𝟙 _, (affineOpenNhds X η).ι.map_injective (Subsingleton.elim _ _)⟩)
@@ -98,8 +98,8 @@ theorem localAffineCone_pt : (localAffineCone η V₀).pt = Spec (X.presheaf.sta
 /-- The leg of `localAffineCone η V₀` at `V` is the canonical morphism `Spec 𝒪_{X,η} ⟶ V`. -/
 theorem localAffineCone_π_app (i : (LocalAffineIndex η V₀)ᵒᵖ) :
     (localAffineCone η V₀).π.app i =
-      Scheme.Opens.fromSpecStalkOfMem (X := X) (OrderDual.ofDual i.unop).1 η
-        (OrderDual.ofDual i.unop).2.2.1 :=
+      Scheme.Opens.fromSpecStalkOfMem (X := X) (OrderDual.ofDual i.unop).val η
+        (OrderDual.ofDual i.unop).property.2.1 :=
   rfl
 
 /-- The legs of the cone followed by the structure morphisms are `X.fromSpecStalk η`. -/
@@ -116,12 +116,12 @@ def isLimitLocalAffineCone : IsLimit (localAffineCone η V₀) :=
 /-- Each scheme of the underlying diagram is affine. -/
 instance isAffine_localAffineDiagram_obj (i : (LocalAffineIndex η V₀)ᵒᵖ) :
     IsAffine ((localAffineEtaleDiagram η V₀ ⋙ Scheme.Etale.forget X ⋙ Over.forget X).obj i) :=
-  (OrderDual.ofDual i.unop).2.1
+  (OrderDual.ofDual i.unop).property.1
 
 /-- Each étale `X`-scheme `V ⟶ X` of the diagram has affine source. -/
 instance isAffine_localAffineEtaleDiagram_obj_left (i : (LocalAffineIndex η V₀)ᵒᵖ) :
     IsAffine ((localAffineEtaleDiagram η V₀).obj i).left :=
-  (OrderDual.ofDual i.unop).2.1
+  (OrderDual.ofDual i.unop).property.1
 
 /-- The transition morphisms of the underlying diagram are affine. -/
 instance isAffineHom_localAffineDiagram_map {i j : (LocalAffineIndex η V₀)ᵒᵖ} (a : i ⟶ j) :

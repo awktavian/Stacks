@@ -198,22 +198,22 @@ theorem isSeparated_relativeDiagonal_of_valuativeCriterionUniqueness (f : 𝒳 �
   intro U y hy F hF he
   obtain ⟨e⟩ := he
   -- quasi-separatedness of the base change, moved to the site of `U`
-  have hqsW : Space.IsQuasiSeparated B U.left.1 U.left.2
-      (Space.toYonedaId B U.left.1 U.left.2 F) :=
-    (Space.isQuasiSeparated_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom F).mp
+  have hqsW : Space.IsQuasiSeparated B U.left.obj U.left.property
+      (Space.toYonedaId B U.left.obj U.left.property F) :=
+    (Space.isQuasiSeparated_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom F).mp
       ((prop_algebraicSpaceMap_iff B S hS (Space.quasiSeparatedProperty B S hS) U F hF).mp
         (hqs U y hy F hF ⟨e⟩))
   -- separatedness of the base change over the site of `U`, by Stacks 03KV
-  have hsepW : Space.IsSeparated B U.left.1 U.left.2
-      (Space.toYonedaId B U.left.1 U.left.2 F) :=
+  have hsepW : Space.IsSeparated B U.left.obj U.left.property
+      (Space.toYonedaId B U.left.obj U.left.property F) :=
     Space.isSeparated_of_isQuasiSeparated_of_valuativeCriterion_uniqueness hF
-      (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _) _ hqsW
-      (hslice U y hy F hF e (Space.toYonedaId B U.left.1 U.left.2 F))
-  have _ := isIso_relocalizeToYoneda_yonedaId B U.left.1 S U.left.2 hS U.hom
+      (isAlgebraicSpace_yoneda B U.left.obj U.left.property _) _ hqsW
+      (hslice U y hy F hF e (Space.toYonedaId B U.left.obj U.left.property F))
+  have _ := isIso_relocalizeToYoneda_yonedaId B U.left.obj S U.left.property hS U.hom
   have hsepS : Space.IsSeparated B S hS (OverShriek.relocalizeToYoneda U.hom F) := by
-    rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.1 S U.left.2 hS U.hom F]
+    rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.obj S U.left.property hS U.hom F]
     refine (MorphismProperty.cancel_right_of_respectsIso (@Space.IsSeparated B S hS) _ _).2 ?_
-    exact Space.isSeparated_relocalize B U.left.1 U.left.2 hS U.hom hsepW
+    exact Space.isSeparated_relocalize B U.left.obj U.left.property hS U.hom hsepW
   exact (prop_algebraicSpaceMap_iff B S hS (Space.separatedProperty B S hS) U F hF).mpr hsepS
 
 /-! ### Stacks 0CLR -/

@@ -137,8 +137,9 @@ variable [K.Full] [K.Faithful]
 omit [K.Full] [K.Faithful] in
 /-- **`G'` agrees with the second projection on the morphisms of `Pairs`.** -/
 theorem compIso_naturality {X Y : Pairs K F ℓ hL} (f : X ⟶ Y) :
-    G'.map f.1.1 ≫ (compIso ℓ hL G' φ' Y.expr).hom = (compIso ℓ hL G' φ' X.expr).hom ≫ f.1.2 := by
-  obtain ⟨X', Y', φ, c, hX', -, h⟩ := f.2
+    G'.map f.val.1 ≫ (compIso ℓ hL G' φ' Y.expr).hom = (compIso ℓ hL G' φ'
+        X.expr).hom ≫ f.val.2 := by
+  obtain ⟨X', Y', φ, c, hX', -, h⟩ := f.property
   have a := h.transport (𝕋 := ((T, hL.inv) : ℳ × 𝒞)) (Prod.fst ℳ 𝒞 ⋙ G') (fstIso G' φ')
     (tateIso G' φ' (ℓ := ℓ) (hL := hL)) (fstIso_compat ℓ hL G' φ')
   have b := h.transport (𝕋 := ((T, hL.inv) : ℳ × 𝒞)) (Prod.snd ℳ 𝒞) (sndIso K F)
@@ -146,14 +147,15 @@ theorem compIso_naturality {X Y : Pairs K F ℓ hL} (f : X ⟶ Y) :
   have hc := IsInvertible.rightCancel (isInvertible_prod_snd (IsInvertible.map_tensor
     (K.prod' F) X.isInvertible hX'))
   have e := hc.1 (a.whiskerRight_eq b)
-  change ((evFst ℓ hL G' φ').app X.expr).inv ≫ G'.map f.1.1 ≫ ((evFst ℓ hL G' φ').app Y.expr).hom =
-    ((evSnd K F hL).app X.expr).inv ≫ f.1.2 ≫ ((evSnd K F hL).app Y.expr).hom at e
+  change ((evFst ℓ hL G' φ').app X.expr).inv ≫ G'.map f.val.1 ≫ ((evFst ℓ hL G' φ').app
+      Y.expr).hom =
+    ((evSnd K F hL).app X.expr).inv ≫ f.val.2 ≫ ((evSnd K F hL).app Y.expr).hom at e
   simp only [compIso, Iso.app_hom, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
     Category.assoc]
   rw [← cancel_epi ((evFst ℓ hL G' φ').app X.expr).inv]
   simp only [Iso.app_hom, Iso.app_inv] at e ⊢
   rw [Iso.inv_hom_id_app_assoc, reassoc_of% e, Iso.hom_inv_id_app]
-  exact congrArg (_ ≫ ·) (Category.comp_id f.1.2)
+  exact congrArg (_ ≫ ·) (Category.comp_id f.val.2)
 
 /-- **A braided extension agrees with the second projection on `Pairs`.** -/
 def compNatIso : pr₁ K F ℓ hL ⋙ G' ≅ pr₂ K F ℓ hL :=

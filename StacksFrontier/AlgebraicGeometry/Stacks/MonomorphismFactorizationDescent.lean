@@ -98,7 +98,7 @@ theorem nonempty_isEquivalenceOver_of_isMonomorphism_of_cover
       (CatFiberedInGroupoids.homFunctor j.hom)) := by
   have hy : T.iteratedSliceBackward ⋙ (schemeStack.{u, w} B S hS T).val.val.p =
       Over.map T.hom := Over.iteratedSliceBackward_forget T
-  have hlift : ∀ a : BigFppfOver B T.left.1 T.left.2,
+  have hlift : ∀ a : BigFppfOver B T.left.obj T.left.property,
       ∃ (x : 𝒦.val.val.obj)
         (i : (T.iteratedSliceBackward ⋙ CatFiberedInGroupoids.homFunctor b.hom).obj a ≅
           (CatFiberedInGroupoids.homFunctor j.hom).obj x),

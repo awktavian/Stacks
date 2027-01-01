@@ -132,9 +132,10 @@ unapplied counterpart at the original spelling.
 variable, and never by unfolding the composite against that factor.**
 `AlgebraicGeometry.Space.chartSchemeModuleSectionsLinearEquiv` is a `LinearEquiv.trans`, and —
 as the implementation notes of
-`StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleInternalHomAffineChartEvaluation` record — every comparison which unfolds it
-against its two factors applied in turn exhausts the heartbeat budget, in either direction and
-unapplied as well as applied.  What is free at the default budget is this pair:
+`StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleInternalHomAffineChartEvaluation` record —
+every comparison which unfolds it against its two factors applied in turn exhausts the heartbeat
+budget, in either direction and unapplied as well as applied. What is free at the default budget is
+this pair:
 
 * `AlgebraicGeometry.Space.chartSchemeModuleSectionsLinearEquiv_eq_trans`, the delta equation
   *unapplied*, which is `rfl`, and `congrArg` of it at a section; and
@@ -317,16 +318,16 @@ the chart's scheme cuts out.**  This is `AlgebraicGeometry.Space.openChartOfComp
 the projection of the slice: the étale chart which the open cuts out, together with its structural
 morphism to `A`.  A morphism of the restrictions to the slice has a component at this object, not
 at the étale chart alone. -/
-noncomputable abbrev openChartOfComparisonOver (A : SmallEtale B S hS X.1)
+noncomputable abbrev openChartOfComparisonOver (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) : CategoryTheory.Over A :=
-  (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor.obj
+  (SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor.obj
     ((representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A)).inverse.obj
       (_root_.AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property V))
 
 /-- The étale chart underlying `AlgebraicGeometry.Space.openChartOfComparisonOver` is
 `AlgebraicGeometry.Space.openChartOfComparison`, by `rfl`. -/
-theorem openChartOfComparisonOver_left (A : SmallEtale B S hS X.1)
+theorem openChartOfComparisonOver_left (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) :
     (openChartOfComparisonOver B S hS X A V).left = openChartOfComparison B S hS X A V := rfl
 
@@ -338,7 +339,7 @@ variable (M N : SheafOfModules.{u} (structureRingSheaf B S hS X))
 /-- **The Hom-set transport of the chart restriction with its last leg not yet applied**: a
 morphism of the restrictions to the slice of the small étale site of `X` at a chart, read as a
 morphism of the quasi-coherent restrictions to the small étale site of the chart's *scheme*. -/
-noncomputable def chartEtaleQcohHom (A : SmallEtale B S hS X.1) (α : M.over A ⟶ N.over A) :
+noncomputable def chartEtaleQcohHom (A : SmallEtale B S hS X.obj) (α : M.over A ⟶ N.over A) :
     chartSchemeEtaleQcoh B S hS X M hM A ⟶ chartSchemeEtaleQcoh B S hS X N hN A :=
   (representedQuasicoherentEquivalence B S hS (chartFppfObject B S hS X A)).inverse.map
     ((chartSmallEtaleQcohHomEquiv B S hS X M N hM hN A).symm
@@ -347,7 +348,7 @@ noncomputable def chartEtaleQcohHom (A : SmallEtale B S hS X.1) (α : M.over A �
 /-- **The Hom-set transport is the image of `AlgebraicGeometry.Space.chartEtaleQcohHom` under the
 inverse of the equivalence of Descent, Proposition 03DX (2)**, by `rfl`: the two legs before it
 are a pushforward and the inverse of the inclusion of a full subcategory. -/
-theorem chartSchemeModuleHomEquiv_eq_ι_map (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleHomEquiv_eq_ι_map (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) :
     chartSchemeModuleHomEquiv B S hS X M N hM hN A α =
       (SheafOfModules.isQuasicoherent (chartScheme A).ringCatSheaf).ι.map
@@ -365,7 +366,7 @@ comparison of Stacks 04M0 at the *image* of the structure sheaf of the slice rat
 `AlgebraicGeometry.Space.chartStructureRingSheaf`: the two are definitionally equal, but the
 second spelling makes every later definitional check compare them again, once for each occurrence
 inside the chain. -/
-theorem ι_map_chartEtaleQcohHom (A : SmallEtale B S hS X.1) (α : M.over A ⟶ N.over A) :
+theorem ι_map_chartEtaleQcohHom (A : SmallEtale B S hS X.obj) (α : M.over A ⟶ N.over A) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A))).ι.map
         (chartEtaleQcohHom B S hS X M N hM hN A α) =
@@ -374,10 +375,10 @@ theorem ι_map_chartEtaleQcohHom (A : SmallEtale B S hS X.1) (α : M.over A ⟶ 
           (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A))
           (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))).map
         ((SheafOfModules.pushforward.{u}
-            (𝟙 (((SmallEtale.chartLocalizationEquivalence B S hS X.1
+            (𝟙 (((SmallEtale.chartLocalizationEquivalence B S hS X.obj
                     A).functor.sheafPushforwardContinuous RingCat.{u}
                   (SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
-                  ((SmallEtale.topology B S hS X.1).over A)).obj
+                  ((SmallEtale.topology B S hS X.obj).over A)).obj
                 ((structureRingSheaf B S hS X).over A)))).map α) := rfl
 
 /-! ### Naturality of the chart transport along the Hom-set transport -/
@@ -388,7 +389,7 @@ morphism of the quasi-coherent restrictions to the small étale site of the char
 This is `AlgebraicGeometry.Space.associatedModuleChartSchemeModuleIso_naturality` with the
 morphism no longer required to come from a morphism of quasi-coherent `𝒪_X`-modules: the first
 proof only ever used `CategoryTheory.NatTrans.naturality` of that counit. -/
-theorem associatedModuleChartSchemeModuleIso_naturality_hom (A : SmallEtale B S hS X.1)
+theorem associatedModuleChartSchemeModuleIso_naturality_hom (A : SmallEtale B S hS X.obj)
     (g : chartSchemeEtaleQcoh B S hS X M hM A ⟶ chartSchemeEtaleQcoh B S hS X N hN A) :
     (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
           (chartScheme A) (chartFppfObject B S hS X A).left.property).map
@@ -420,7 +421,7 @@ This is `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule_naturality` 
 which need not come from a morphism of quasi-coherent `𝒪_X`-modules; it is glued from the unit of
 the associated-module adjunction and the counit of the equivalence of Descent, Proposition
 03DX (2) by `Stacks.CategoryTheory.comp_unit_comp_map`, exactly as the first one is. -/
-theorem chartSchemeModuleIsoRestrictModule_naturality_hom (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleIsoRestrictModule_naturality_hom (A : SmallEtale B S hS X.obj)
     (g : chartSchemeEtaleQcoh B S hS X M hM A ⟶ chartSchemeEtaleQcoh B S hS X N hN A) :
     (SheafOfModules.isQuasicoherent (chartScheme A).ringCatSheaf).ι.map
           ((_root_.AlgebraicGeometry.SmallEtale.associatedModuleEquivalence'
@@ -453,7 +454,7 @@ followed by the restriction, along the inclusion of the small Zariski site, of t
 This is the statement that crosses the `CategoryTheory.Functor.objPreimage` in the inverse of
 `AlgebraicGeometry.Space.representedQuasicoherentSchemeEquivalence`: the transport is never
 unfolded there, it is conjugated. -/
-theorem chartSchemeModuleHomEquiv_naturality (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleHomEquiv_naturality (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) :
     chartSchemeModuleHomEquiv B S hS X M N hM hN A α ≫
         (chartSchemeModuleIsoRestrictModule B S hS X N hN A).hom =
@@ -470,7 +471,7 @@ theorem chartSchemeModuleHomEquiv_naturality (A : SmallEtale B S hS X.1)
 
 /-- **The transport of `α` to the small Zariski site of the chart's scheme, read on sections over
 a Zariski open.**  This is the morphism whose components the formula below computes. -/
-noncomputable def chartHomSectionsMap (A : SmallEtale B S hS X.1) (α : M.over A ⟶ N.over A)
+noncomputable def chartHomSectionsMap (A : SmallEtale B S hS X.obj) (α : M.over A ⟶ N.over A)
     (V : (chartScheme A).Opens) :
     ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
@@ -485,7 +486,7 @@ noncomputable def chartHomSectionsMap (A : SmallEtale B S hS X.1) (α : M.over A
       (chartEtaleQcohHom B S hS X M N hM hN A α))).val.app (op V)
 
 /-- **The naturality square of the Hom-set transport, read on a section.** -/
-theorem chartSchemeModuleHomEquiv_naturality_apply (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleHomEquiv_naturality_apply (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     ((chartSchemeModuleIsoRestrictModule B S hS X N hN A).hom.val.app (op V)).hom
@@ -511,7 +512,7 @@ Only the sections side is respelled: the module side is left at its original spe
 step below composes with it syntactically.  Respelling both at once is what
 `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_obj_moduleCat` already does in two
 steps, for the heartbeat reason recorded there. -/
-theorem chartSectionsOver_obj_moduleCat (A : SmallEtale B S hS X.1)
+theorem chartSectionsOver_obj_moduleCat (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) :
     ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
@@ -527,7 +528,7 @@ They are parameters because the conclusion mentions each of them inside a
 `CategoryTheory.eqToHom`: as parameters their types are elaborated once and nothing is matched,
 whereas the three-layer spelling of the chart restriction which they carry would otherwise be
 matched against the original one at every occurrence. -/
-theorem chartHomSectionsMapRaw_naturality (A : SmallEtale B S hS X.1)
+theorem chartHomSectionsMapRaw_naturality (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (hM' : ((SheafOfModules.pushforward.{u} (_root_.AlgebraicGeometry.SmallEtale.structureMap
             (associatedBigEtaleSite B) (chartScheme A)
@@ -537,10 +538,10 @@ theorem chartHomSectionsMapRaw_naturality (A : SmallEtale B S hS X.1)
             (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A))
             (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))).obj
           ((SheafOfModules.pushforward.{u}
-              (𝟙 (((SmallEtale.chartLocalizationEquivalence B S hS X.1
+              (𝟙 (((SmallEtale.chartLocalizationEquivalence B S hS X.obj
                       A).functor.sheafPushforwardContinuous RingCat.{u}
                     (SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
-                    ((SmallEtale.topology B S hS X.1).over A)).obj
+                    ((SmallEtale.topology B S hS X.obj).over A)).obj
                   ((structureRingSheaf B S hS X).over A)))).obj (M.over A)))).val.obj (op V) =
       (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X A V)).obj
         ((M.over A).val.obj (op (openChartOfComparisonOver B S hS X A V))))
@@ -552,10 +553,10 @@ theorem chartHomSectionsMapRaw_naturality (A : SmallEtale B S hS X.1)
             (representedSmallEtaleEquivalence B S hS (chartFppfObject B S hS X A))
             (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))).obj
           ((SheafOfModules.pushforward.{u}
-              (𝟙 (((SmallEtale.chartLocalizationEquivalence B S hS X.1
+              (𝟙 (((SmallEtale.chartLocalizationEquivalence B S hS X.obj
                       A).functor.sheafPushforwardContinuous RingCat.{u}
                     (SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
-                    ((SmallEtale.topology B S hS X.1).over A)).obj
+                    ((SmallEtale.topology B S hS X.obj).over A)).obj
                   ((structureRingSheaf B S hS X).over A)))).obj (N.over A)))).val.obj (op V) =
       (ModuleCat.restrictScalars (chartSectionsRingHom B S hS X A V)).obj
         ((N.over A).val.obj (op (openChartOfComparisonOver B S hS X A V)))) :
@@ -577,8 +578,8 @@ theorem chartHomSectionsMapRaw_naturality (A : SmallEtale B S hS X.1)
       (representedSchemeStructureSheaf B S hS (chartFppfObject B S hS X A)))
     (J₂ := SmallEtale.topology B S hS (yoneda.obj (chartFppfObject B S hS X A)))
     (C₃ := CategoryTheory.Over A)
-    (J₃ := (SmallEtale.topology B S hS X.1).over A)
-    (F₃ := (SmallEtale.chartLocalizationEquivalence B S hS X.1 A).functor)
+    (J₃ := (SmallEtale.topology B S hS X.obj).over A)
+    (F₃ := (SmallEtale.chartLocalizationEquivalence B S hS X.obj A).functor)
     (R₃ := (structureRingSheaf B S hS X).over A)
     (inst₃ := isContinuous_chartLocalization_chartSpace B S hS X A)
     (f := α) (A := V)
@@ -592,7 +593,7 @@ theorem chartHomSectionsMapRaw_naturality (A : SmallEtale B S hS X.1)
 
 /-- `AlgebraicGeometry.Space.chartHomSectionsMapRaw_naturality` at the chart sections
 identification. -/
-theorem chartHomSectionsMapRaw_naturality' (A : SmallEtale B S hS X.1)
+theorem chartHomSectionsMapRaw_naturality' (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens) :
     ((SheafOfModules.pushforward.{u} (_root_.AlgebraicGeometry.SmallEtale.structureMap
               (associatedBigEtaleSite B) (chartScheme A)
@@ -610,7 +611,7 @@ theorem chartHomSectionsMapRaw_naturality' (A : SmallEtale B S hS X.1)
 
 /-- `AlgebraicGeometry.Space.chartHomSectionsMapRaw_naturality'` with its left factor spelled by
 `AlgebraicGeometry.Space.chartHomSectionsMap`. -/
-theorem chartHomSectionsMap_naturality (A : SmallEtale B S hS X.1)
+theorem chartHomSectionsMap_naturality (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens) :
     chartHomSectionsMap B S hS X M N hM hN A α V ≫
         eqToHom (chartSectionsOver_obj_moduleCat B S hS X N hN A V) =
@@ -621,7 +622,7 @@ theorem chartHomSectionsMap_naturality (A : SmallEtale B S hS X.1)
 
 /-- The left-hand composite of `AlgebraicGeometry.Space.chartHomSectionsMap_naturality`, read on
 a section. -/
-theorem chartHomSectionsMap_comp_eqToHom_apply (A : SmallEtale B S hS X.1)
+theorem chartHomSectionsMap_comp_eqToHom_apply (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (y : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
@@ -635,7 +636,7 @@ theorem chartHomSectionsMap_comp_eqToHom_apply (A : SmallEtale B S hS X.1)
 
 /-- The right-hand composite of `AlgebraicGeometry.Space.chartHomSectionsMap_naturality`, read on
 a section. -/
-theorem eqToHom_comp_restrictScalars_map_chartHom_apply (A : SmallEtale B S hS X.1)
+theorem eqToHom_comp_restrictScalars_map_chartHom_apply (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (y : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
@@ -651,7 +652,7 @@ theorem eqToHom_comp_restrictScalars_map_chartHom_apply (A : SmallEtale B S hS X
     (α.val.app (op (openChartOfComparisonOver B S hS X A V))) y
 
 /-- **The component square, read on a section.** -/
-theorem chartHomSectionsMap_naturality_over_apply (A : SmallEtale B S hS X.1)
+theorem chartHomSectionsMap_naturality_over_apply (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (y : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
@@ -669,7 +670,7 @@ theorem chartHomSectionsMap_naturality_over_apply (A : SmallEtale B S hS X.1)
 /-- **The two spellings of the chart sections identification agree on every section.**  Both are
 transports along equalities of modules whose underlying types agree by projections alone, so
 `Stacks.ModuleCat.eqToHom_hom_apply` reduces each to a `cast` and proof irrelevance finishes. -/
-theorem eqToHom_chartSectionsOver_apply (A : SmallEtale B S hS X.1)
+theorem eqToHom_chartSectionsOver_apply (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens)
     (y : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
@@ -681,7 +682,7 @@ theorem eqToHom_chartSectionsOver_apply (A : SmallEtale B S hS X.1)
       (chartSectionsOver_obj_moduleCat B S hS X M hM A V) y).symm
 
 /-- **The component square, read on a section, at the original chart sections identification.** -/
-theorem chartHomSectionsMap_naturality_apply (A : SmallEtale B S hS X.1)
+theorem chartHomSectionsMap_naturality_apply (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (y : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
@@ -715,7 +716,7 @@ per-chart condition of `AlgebraicGeometry.Space.homRestr_eq_of_forall_openChart_
 only through `homRestr … (openChartInclusion … A (V i)) α`, whose components are the components of
 `α` over the objects of the slice which the Zariski opens cut out, and this computes those from
 the transport on the chart's scheme. -/
-theorem chartSectionsLinearEquiv_chartSchemeModuleHomEquiv_apply (A : SmallEtale B S hS X.1)
+theorem chartSectionsLinearEquiv_chartSchemeModuleHomEquiv_apply (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     chartSectionsLinearEquiv B S hS X N hN A V
@@ -741,7 +742,7 @@ This is the direction in which a morphism produced on the chart's scheme — suc
 `AlgebraicGeometry.Space.chartAlpha` carries back from the first display of [Stacks, Tag 01YB] —
 has its components over the Zariski opens of the chart's scheme computed. -/
 theorem chartSectionsLinearEquiv_chartSchemeModuleHomEquiv_symm_apply
-    (A : SmallEtale B S hS X.1)
+    (A : SmallEtale B S hS X.obj)
     (β : chartSchemeModule B S hS X M hM A ⟶ chartSchemeModule B S hS X N hN A)
     (V : (chartScheme A).Opens)
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
@@ -767,7 +768,7 @@ theorem chartSectionsLinearEquiv_chartSchemeModuleHomEquiv_symm_apply
 a linear equivalence** over the functions on that open.
 
 This is the first factor of `AlgebraicGeometry.Space.chartSchemeModuleSectionsLinearEquiv`. -/
-noncomputable def chartSchemeModuleIsoRestrictModuleLinearEquiv (A : SmallEtale B S hS X.1)
+noncomputable def chartSchemeModuleIsoRestrictModuleLinearEquiv (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) :
     (chartSchemeModule B S hS X M hM A).val.obj (op V)
       ≃ₗ[(chartScheme A).ringCatSheaf.obj.obj (op V)]
@@ -789,7 +790,7 @@ equivalence, read on a section.**  The first factor contributes the component of
 The second equivalence is left a variable deliberately, and that is what makes this `rfl`: with
 `AlgebraicGeometry.Space.chartSectionsLinearEquiv` in its place the `whnf` of the coercion unfolds
 that factor's `CategoryTheory.eqToIso` and the comparison exhausts the heartbeat budget. -/
-theorem trans_chartSchemeModuleIsoRestrictModuleLinearEquiv_apply (A : SmallEtale B S hS X.1)
+theorem trans_chartSchemeModuleIsoRestrictModuleLinearEquiv_apply (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens)
     {Z : _root_.ModuleCat.{u} ((chartScheme A).ringCatSheaf.obj.obj (op V))}
     (e : (((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -803,7 +804,7 @@ theorem trans_chartSchemeModuleIsoRestrictModuleLinearEquiv_apply (A : SmallEtal
 
 /-- The composite sections identification is the transitivity of its two factors, by `rfl`: that
 is how it is defined.  Stated *unapplied*, which is where the comparison is free. -/
-theorem chartSchemeModuleSectionsLinearEquiv_eq_trans (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleSectionsLinearEquiv_eq_trans (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) :
     chartSchemeModuleSectionsLinearEquiv B S hS X M hM A V =
       LinearEquiv.trans (chartSchemeModuleIsoRestrictModuleLinearEquiv B S hS X M hM A V)
@@ -817,7 +818,7 @@ chart restriction is `AlgebraicGeometry.Space.chartSectionsLinearEquiv` of its i
 
 This is the delta equation, read on a section through the two free steps described in the
 implementation notes. -/
-theorem chartSchemeModuleSectionsLinearEquiv_apply (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleSectionsLinearEquiv_apply (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens)
     (y : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     chartSchemeModuleSectionsLinearEquiv B S hS X M hM A V y =
@@ -843,7 +844,7 @@ component of the section, and the composite is what that reading holds.  It is p
 the formula at the factors, and not there from it: the composite cannot be decomposed after the
 fact, and the implementation notes say what that costs and why this pair of steps does not. -/
 theorem chartSchemeModuleSectionsLinearEquiv_chartSchemeModuleHomEquiv_apply
-    (A : SmallEtale B S hS X.1) (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.obj) (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     chartSchemeModuleSectionsLinearEquiv B S hS X N hN A V
         (((chartSchemeModuleHomEquiv B S hS X M N hM hN A α).val.app (op V)).hom x) =

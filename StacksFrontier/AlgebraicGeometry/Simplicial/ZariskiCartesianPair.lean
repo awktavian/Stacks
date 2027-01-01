@@ -165,7 +165,7 @@ noncomputable def zariskiPairFunctor : CartesianZariskiModule X ⥤ (zariskiModu
 
 /-- The functor to pairs is faithful: a morphism of cartesian modules is determined by its
 component in degree zero. -/
-instance zariskiPairFunctor_faithful : (zariskiPairFunctor X).Faithful where
+theorem zariskiPairFunctor_faithful : (zariskiPairFunctor X).Faithful where
   map_injective {M M'} f g h := by
     have h0 : (componentModule X (op ⦋0⦌)).map f.hom = (componentModule X (op ⦋0⦌)).map g.hom :=
       congrArg SimplicialPseudoFamily.Pair.Hom.map h
@@ -179,10 +179,12 @@ instance zariskiPairFunctor_faithful : (zariskiPairFunctor X).Faithful where
     exact (cancel_epi ((cartesianModuleSystem X M.obj M.property).trans μ).hom).mp
       (hf.symm.trans hg)
 
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.zariskiPairFunctor_faithful
+
 /-- The functor to pairs is full: a morphism in degree zero compatible with the comparison
 isomorphisms extends to the components by Stacks 0D7I's argument, and the extended family
 assembles into a morphism of modules on the total Zariski site. -/
-instance zariskiPairFunctor_full : (zariskiPairFunctor X).Full where
+theorem zariskiPairFunctor_full : (zariskiPairFunctor X).Full where
   map_surjective {M M'} f := by
     let N := cartesianModuleSystem X M.obj M.property
     let N' := cartesianModuleSystem X M'.obj M'.property
@@ -198,12 +200,16 @@ instance zariskiPairFunctor_full : (zariskiPairFunctor X).Full where
       ((componentModule_map_homOfFamily β hβ ⦋0⦌).trans
         SimplicialPseudoFamily.CartesianSystem.homFamily_zero)⟩
 
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.zariskiPairFunctor_full
+
 /-- **Stacks 07TH for the total Zariski site**, essential surjectivity: every pair is the pair of
 the cartesian module glued from its cartesian system. -/
-instance zariskiPairFunctor_essSurj : (zariskiPairFunctor X).EssSurj where
+theorem zariskiPairFunctor_essSurj : (zariskiPairFunctor X).EssSurj where
   mem_essImage A :=
     ⟨⟨systemModule ((zariskiModuleFamily X).pairSystem A.obj A.iso A.cocycle),
       isCartesianModule_systemModule _⟩, ⟨systemModulePairIso A⟩⟩
+
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.zariskiPairFunctor_essSurj
 
 /-- **Stacks 07TH for the total Zariski site of a simplicial scheme.** The functor from cartesian
 sheaves of `𝒪_X`-modules on `X_Zar` to pairs `(ℱ, α)` of a module `ℱ` on `X_0` and an

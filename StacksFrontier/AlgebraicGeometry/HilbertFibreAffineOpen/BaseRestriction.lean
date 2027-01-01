@@ -87,14 +87,14 @@ theorem HasAffineFinitePointsInFibres.morphismRestrict {X S : Scheme.{u}} {f : X
   intro s E hE hEs
   -- Push `E` into `X`; it is finite and lies in the fibre over `s`.
   have hE'fin : (Subtype.val '' E : Set X).Finite := hE.image _
-  have hE'fib : ∀ x ∈ (Subtype.val '' E : Set X), f.base x = s.1 := by
+  have hE'fib : ∀ x ∈ (Subtype.val '' E : Set X), f.base x = s.val := by
     rintro _ ⟨y, hy, rfl⟩
     rw [← morphismRestrict_base_coe f V y, hEs y hy]
-  obtain ⟨U, hU, hEU⟩ := hf s.1 _ hE'fin hE'fib
+  obtain ⟨U, hU, hEU⟩ := hf s.val _ hE'fin hE'fib
   -- `E` lies in `f ⁻¹ᵁ V` as well, so prime avoidance shrinks `U` into `f ⁻¹ᵁ V`.
   have hEV : (Subtype.val '' E : Set X) ⊆ ((f ⁻¹ᵁ V : X.Opens) : Set X) := by
     rintro _ ⟨y, _, rfl⟩
-    exact y.2
+    exact y.property
   obtain ⟨r, hrE, hrV⟩ := hU.exists_basicOpen_subset_of_finite hE'fin hEU (f ⁻¹ᵁ V) hEV
   -- The basic open is affine and contained in `f ⁻¹ᵁ V`, hence an affine open of `f ⁻¹ᵁ V`.
   refine ⟨(f ⁻¹ᵁ V).ι ⁻¹ᵁ X.basicOpen r,

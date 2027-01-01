@@ -90,7 +90,7 @@ vanishing at no generic point of an irreducible component of `X` other than `x` 
 This is [Stacks, Tag 0B58], whose two hypotheses on the base field — that it be infinite and
 that `x` be rational — are both automatic over an algebraically closed field. -/
 public theorem exists_globalSection_vanishing_genericPoint [IsAlgClosed S.k] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (x : S.X) (hx : IsClosed ({x} : Set S.X)) :
     ∃ s : Γ(L, ⊤), x ∉ nonvanishingLocus L s ∧
@@ -114,7 +114,7 @@ invertible. Tensoring by `ℒ^{⊗ -1}` is faithful (it is an equivalence), so i
 module does not move a coherent module with zero-dimensional support ([Stacks, Tag 0AYT] at
 rank one); and `Hom(ℳ, ω_X) = 0` by clause (5) of [Stacks, Tag 0BS2], since `H¹(X, ℳ) = 0`. -/
 public theorem isZero_of_mono_tensorSheaf_dualizingSheafOverField (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] (M : S.X.Modules)
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] (M : S.X.Modules)
     (u : M ⟶ ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)
           (S.X.ringCatSheaf.property)⟩).obj
@@ -123,13 +123,13 @@ public theorem isZero_of_mono_tensorSheaf_dualizingSheafOverField (L : S.X.Modul
     (hsupp : topologicalKrullDim (SheafOfModules.supp M) ≤ 0) : IsZero M := by
   have : IsLocallyNoetherian S.X := LocallyOfFiniteType.isLocallyNoetherian S.f
   have := hM
-  have hinv : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2
+  have hinv : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property
       (tensorPowerModule L (-1)) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry S.X.presheaf
         S.X.ringCatSheaf.property (tensorPowerModule L (-1))).1
       (Stacks.SheafOfModules.Invertible.tensorPower_isInvertible S.X.presheaf
         S.X.ringCatSheaf.property L (-1))
-  have hinv' : Stacks.SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2
+  have hinv' : Stacks.SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property
       (tensorPowerModule L (-1)) :=
     Stacks.SheafOfModules.Invertible.tensorPower_isInvertible S.X.presheaf
       S.X.ringCatSheaf.property L (-1)
@@ -168,7 +168,7 @@ closed point `x`, the section of `ℒ` of [Stacks, Tag 0B58] vanishing at `x` gi
 onto `𝒬`, and since the section vanishes at `x`, Nakayama kills the stalk at `x` of the cokernel
 of the map from the free module on all global sections. -/
 public theorem subsingleton_modulesStalk_cokernel_globalSectionsHom [IsAlgClosed S.k]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hω : (Stacks.Duality.dualizingSheafOverField S.f).IsCoherent)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L)
@@ -234,7 +234,7 @@ the exact sequence and section count of Section [Stacks, Tag 0B5B], [Stacks, Tag
 duality and `dim H¹(X, ω_X) = 1` of clause (5) of [Stacks, Tag 0BS2] and Nakayama. -/
 public theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isAlgClosed_of_isCoherent
     [IsAlgClosed S.k] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hω : (Stacks.Duality.dualizingSheafOverField S.f).IsCoherent)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
@@ -255,7 +255,7 @@ public theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isAlgClosed_
     @SheafOfModules.isClosed_supp _ _ _ hCft
   by_contra hne
   obtain ⟨x, hx, hxcl⟩ := Stacks.SerreAffinenessCriterion.exists_isClosed_singleton_mem
-    hCcl (Set.nonempty_iff_ne_empty.mpr hne)
+    hCcl (Set.ne_empty_iff_nonempty.mp hne)
   obtain ⟨a, ha⟩ := hx
   exact ha (@Subsingleton.elim _
     (S.subsingleton_modulesStalk_cokernel_globalSectionsHom L hL hω hd x hxcl) a 0)
@@ -291,7 +291,7 @@ be a very ample invertible `𝒪_X`-module with `deg(ℒ) ≥ 2`. Then `ω ⊗ �
 coherent, and the statement is
 `nonempty_generatingSections_dualizing_tensorSheaf_of_isAlgClosed_of_isCoherent`. -/
 public theorem nonempty_generatingSections_tensorSheaf_of_isAlgClosed [IsAlgClosed S.k]
-    (ω L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (ω L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hωc : ω.IsCoherent) (hdual : S.FirstCohomologyDuality ω)
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hd : 2 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :

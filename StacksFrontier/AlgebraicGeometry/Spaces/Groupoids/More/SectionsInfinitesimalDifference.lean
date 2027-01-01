@@ -50,7 +50,7 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.1)
+  (U₀ : ClosedSubspaces C S hS G.objects.obj)
 
 /-- **The two comorphisms of two sections of `Γ₀` agree after the comorphism of the source.**
 This is `AlgebraicGeometry.Space.structureSharp_comp_map_structureSharpThroughThickeningAt_eq`
@@ -60,19 +60,19 @@ theorem structureSharp_source_comp_map_structureSharpThroughThickeningAt_eq
     (δ₁ δ₂ : InfinitesimalSections G U₀) :
     structureSharp C S hS G.source ≫
         (pushforwardRingFunctor (smallToposMorphismTypeU C S hS G.source)).map
-          (structureSharpThroughThickeningAt C S hS U₀ δ₁.1.1
+          (structureSharpThroughThickeningAt C S hS U₀ δ₁.val.val
             (restrictedUnit G U₀ ≫
               subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-            (comp_eq_restrictedUnit_comp G U₀ δ₁.2)) =
+            (comp_eq_restrictedUnit_comp G U₀ δ₁.property)) =
       structureSharp C S hS G.source ≫
         (pushforwardRingFunctor (smallToposMorphismTypeU C S hS G.source)).map
-          (structureSharpThroughThickeningAt C S hS U₀ δ₂.1.1
+          (structureSharpThroughThickeningAt C S hS U₀ δ₂.val.val
             (restrictedUnit G U₀ ≫
               subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-            (comp_eq_restrictedUnit_comp G U₀ δ₂.2)) :=
-  structureSharp_comp_map_structureSharpThroughThickeningAt_eq C S hS U₀ δ₁.1.1 δ₂.1.1
-    G.source _ (comp_eq_restrictedUnit_comp G U₀ δ₁.2)
-    (comp_eq_restrictedUnit_comp G U₀ δ₂.2) (δ₁.1.2.trans δ₂.1.2.symm)
+            (comp_eq_restrictedUnit_comp G U₀ δ₂.property)) :=
+  structureSharp_comp_map_structureSharpThroughThickeningAt_eq C S hS U₀ δ₁.val.val δ₂.val.val
+    G.source _ (comp_eq_restrictedUnit_comp G U₀ δ₁.property)
+    (comp_eq_restrictedUnit_comp G U₀ δ₂.property) (δ₁.val.property.trans δ₂.val.property.symm)
 
 end AlgebraicGeometry.GroupoidInAlgebraicSpaces
 

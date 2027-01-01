@@ -38,26 +38,26 @@ variable (B : BigEtaleSite.{u}) {X Y Z : B.Scheme} (f : X ⟶ Y) (g : Y ⟶ Z)
 
 /-- The point of the geometric fibre of `g` below a point of the geometric fibre of `f ≫ g`. -/
 public def compFiberPoint (x : GeometricFiberPoint B (f ≫ g) s) : GeometricFiberPoint B g s :=
-  ⟨x.1 ≫ B.inclusion.map f, by rw [Category.assoc, ← Functor.map_comp]; exact x.2⟩
+  ⟨x.val ≫ B.inclusion.map f, by rw [Category.assoc, ← Functor.map_comp]; exact x.property⟩
 
 /-- A point of the geometric fibre of `f ≫ g`, as a point of the geometric fibre of `f` over the
 point below it. -/
 public def compFiberPointLift (x : GeometricFiberPoint B (f ≫ g) s) :
     GeometricFiberPoint B f ((compFiberPoint B f g s x).toGeometricPoint B g s) :=
-  ⟨x.1, rfl⟩
+  ⟨x.val, rfl⟩
 
 /-- A point of the geometric fibre of `f` over a point of the geometric fibre of `g`, as a point
 of the geometric fibre of `f ≫ g`. -/
 public def compFiberPointOf (y : GeometricFiberPoint B g s)
     (x : GeometricFiberPoint B f (y.toGeometricPoint B g s)) :
     GeometricFiberPoint B (f ≫ g) s :=
-  ⟨x.1, by rw [Functor.map_comp, ← Category.assoc, x.2]; exact y.2⟩
+  ⟨x.val, by rw [Functor.map_comp, ← Category.assoc, x.property]; exact y.property⟩
 
 /-- The point below `compFiberPointOf B f g s y x` is `y`. -/
 public theorem compFiberPoint_compFiberPointOf (y : GeometricFiberPoint B g s)
     (x : GeometricFiberPoint B f (y.toGeometricPoint B g s)) :
     compFiberPoint B f g s (compFiberPointOf B f g s y x) = y :=
-  Subtype.ext x.2
+  Subtype.ext x.property
 
 variable [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
   (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})

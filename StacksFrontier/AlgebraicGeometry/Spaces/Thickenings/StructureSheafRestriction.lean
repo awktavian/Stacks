@@ -95,31 +95,31 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The comparison `g_*(f_* O) ⟶ (f ≫ g)_* O` of iterated direct images of sheaves of rings,
 the one `AlgebraicGeometry.Space.structureSharp_comp` uses. -/
 abbrev pushRingComp {V₁ V₂ V₃ : AlgebraicSpaces B S hS} (f : V₁ ⟶ V₂) (g : V₂ ⟶ V₃)
-    (O : Sheaf (SmallEtale.topology B S hS V₁.1) RingCat.{u}) :
-    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.1)
+    (O : Sheaf (SmallEtale.topology B S hS V₁.obj) RingCat.{u}) :
+    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.obj)
         (smallToposMorphismTypeU B S hS g).pushforward
-        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.1)
+        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.obj)
           (smallToposMorphismTypeU B S hS f).pushforward O) ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.obj)
         (smallToposMorphismTypeU B S hS (f ≫ g)).pushforward O :=
-  (pullbackRingSheafComp (SmallEtale.topology B S hS V₂.1) (SmallEtale.topology B S hS V₃.1)
+  (pullbackRingSheafComp (SmallEtale.topology B S hS V₂.obj) (SmallEtale.topology B S hS V₃.obj)
       (smallToposMorphismTypeU B S hS f).pushforward
       (smallToposMorphismTypeU B S hS g).pushforward O).hom ≫
-    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS V₃.1) O
+    pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS V₃.obj) O
       (smallToposMorphismTypeU_comp B S hS f g).hom
 
 /-- The same comparison backwards, `(f ≫ g)_* O ⟶ g_*(f_* O)`. -/
 abbrev pushRingCompInv {V₁ V₂ V₃ : AlgebraicSpaces B S hS} (f : V₁ ⟶ V₂) (g : V₂ ⟶ V₃)
-    (O : Sheaf (SmallEtale.topology B S hS V₁.1) RingCat.{u}) :
-    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.1)
+    (O : Sheaf (SmallEtale.topology B S hS V₁.obj) RingCat.{u}) :
+    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.obj)
         (smallToposMorphismTypeU B S hS (f ≫ g)).pushforward O ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₃.obj)
         (smallToposMorphismTypeU B S hS g).pushforward
-        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.1)
+        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS V₂.obj)
           (smallToposMorphismTypeU B S hS f).pushforward O) :=
-  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS V₃.1) O
+  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS V₃.obj) O
       (smallToposMorphismTypeU_comp B S hS f g).inv ≫
-    (pullbackRingSheafComp (SmallEtale.topology B S hS V₂.1) (SmallEtale.topology B S hS V₃.1)
+    (pullbackRingSheafComp (SmallEtale.topology B S hS V₂.obj) (SmallEtale.topology B S hS V₃.obj)
       (smallToposMorphismTypeU B S hS f).pushforward
       (smallToposMorphismTypeU B S hS g).pushforward O).inv
 
@@ -127,9 +127,9 @@ abbrev pushRingCompInv {V₁ V₂ V₃ : AlgebraicSpaces B S hS} (f : V₁ ⟶ V
 def kappaPush {Zs : AlgebraicSpaces B S hS} (i : Zs ⟶ X) (φ : U ⟶ X) (q : P ⟶ U) (p : P ⟶ Zs)
     (hsq : q ≫ φ = p ≫ i) :
     structureRingSheaf B S hS X ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
         (smallToposMorphismTypeU B S hS i).pushforward
-        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Zs.1)
+        (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Zs.obj)
           (smallToposMorphismTypeU B S hS p).pushforward
           (structureRingSheafInverseImage B S hS q)) :=
   structureSharp B S hS φ ≫
@@ -137,7 +137,7 @@ def kappaPush {Zs : AlgebraicSpaces B S hS} (i : Zs ⟶ X) (φ : U ⟶ X) (q : P
       (ringUnit (smallToposMorphismTypeU B S hS q) (structureRingSheaf B S hS U)) ≫
     pushRingComp B S hS q φ (structureRingSheafInverseImage B S hS q) ≫
     eqToHom (congrArg (fun m : P ⟶ X =>
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
         (smallToposMorphismTypeU B S hS m).pushforward
         (structureRingSheafInverseImage B S hS q)) hsq) ≫
     pushRingCompInv B S hS p i (structureRingSheafInverseImage B S hS q)
@@ -146,7 +146,7 @@ def kappaPush {Zs : AlgebraicSpaces B S hS} (i : Zs ⟶ X) (φ : U ⟶ X) (q : P
 def structureRingInverseImageRestrict {Zs : AlgebraicSpaces B S hS} (i : Zs ⟶ X) (φ : U ⟶ X)
     (q : P ⟶ U) (p : P ⟶ Zs) (hsq : q ≫ φ = p ≫ i) :
     structureRingSheafInverseImage B S hS i ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Zs.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Zs.obj)
         (smallToposMorphismTypeU B S hS p).pushforward
         (structureRingSheafInverseImage B S hS q) :=
   ((ringImageAdjunction (smallToposMorphismTypeU B S hS i)).homEquiv

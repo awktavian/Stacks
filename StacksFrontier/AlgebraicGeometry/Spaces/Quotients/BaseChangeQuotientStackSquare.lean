@@ -150,7 +150,7 @@ theorem quotientStackProjection_comp_quotientStackMap
     (L : quotientStack G ⥤ᵇ (fibredCategory C S hS Y).val) :
     BasedFunctor.comp (quotientStackProjection G')
         (BasedFunctor.comp (quotientStackMap h) L) =
-      BasedFunctor.comp (associatedMap C S hS h.toGroupoidHom.mapObjects).1.hom
+      BasedFunctor.comp (associatedMap C S hS h.toGroupoidHom.mapObjects).val.hom
         (BasedFunctor.comp (quotientStackProjection G) L) := by
   have : (fibredCategory C S hS Y).val.p.IsFiberedInSets :=
     inferInstanceAs (PresheafOfCategories.discreteProjection Y).IsFiberedInSets
@@ -194,7 +194,7 @@ theorem baseChangeQuotientStackSquare_commutes :
         (quotientStackToBase (invariantTargetGroupoid G XtoB φ hφB hφ)) =
       BasedFunctor.comp
         (quotientStackToBase (invariantBaseChangeGroupoid G XtoB g φ hφB hφ))
-        (associatedMap C S hS g.hom).1.hom := by
+        (associatedMap C S hS g.hom).val.hom := by
   refine restriction_injective (invariantBaseChangeGroupoid G XtoB g φ hφB hφ) _ _ ?_
   have hpb :
       (Space.baseChange (invariantTargetGroupoid G XtoB φ hφB hφ) g).projection.mapObjects ≫
@@ -207,14 +207,14 @@ theorem baseChangeQuotientStackSquare_commutes :
       (g := g) (hg := hg) (φ := φ) (hφB := hφB) (hφ := hφ))
     (quotientStackToBase (invariantTargetGroupoid G XtoB φ hφB hφ))
   have hcomp : ∀ {F G H : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G) (b : G ⟶ H),
-      (associatedMap C S hS (a ≫ b)).1.hom =
-        BasedFunctor.comp (associatedMap C S hS a).1.hom (associatedMap C S hS b).1.hom :=
+      (associatedMap C S hS (a ≫ b)).val.hom =
+        BasedFunctor.comp (associatedMap C S hS a).val.hom (associatedMap C S hS b).val.hom :=
     fun a b => congrArg (fun k => k.hom) (associatedMap_comp C S hS a b)
   refine hstep.trans ?_
   refine (congrArg (BasedFunctor.comp _)
     (quotientStackProjection_comp_toBase (invariantTargetGroupoid G XtoB φ hφB hφ))).trans ?_
   refine (hcomp _ _).symm.trans ?_
-  refine (congrArg (fun a => (associatedMap C S hS a).1.hom) hpb).trans ?_
+  refine (congrArg (fun a => (associatedMap C S hS a).val.hom) hpb).trans ?_
   refine (hcomp _ _).trans ?_
   exact congrArg (fun k => BasedFunctor.comp k _)
     (quotientStackProjection_comp_toBase

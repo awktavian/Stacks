@@ -35,14 +35,23 @@ flat (Stacks 068R).
 * [Stacks Project, Tag 068R](https://stacks.math.columbia.edu/tag/068R)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -273,26 +282,27 @@ theorem isPseudoCoherentFrom_iff_forall_isAffineChart (X : AlgebraicSpaces B S h
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E)
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) E)
     (m : ℤ) :
-    RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.1 X.2) E m ↔
-      ∀ (W : SmallEtale B S hS X.1) (hW : IsAffineChart B S hS X.1 W),
+    RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.obj X.property) E m ↔
+      ∀ (W : SmallEtale B S hS X.obj) (hW : IsAffineChart B S hS X.obj W),
         haveI : IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.1).obj W)) := hW
+          ((SmallEtale.toOver B S hS X.obj).obj W)) := hW
         StacksDraft.PseudoCoherence.IsPseudoCoherentFrom
-          ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.1).obj W)).obj
+          ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS X.obj).obj W)).obj
             ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X W)).obj E)) m := by
   refine ⟨fun h W hW => ?_, fun h => ?_⟩
   · have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj W)) := hW
+        ((SmallEtale.toOver B S hS X.obj).obj W)) := hW
     exact isPseudoCoherentFrom_representedAffineDerivedSections_obj B S hS _ _
       (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS X W) E hE) m
       (isPseudoCoherentFrom_smallEtaleDerivedModulePullback_general (chartToSpace B S hS X W) E m h)
   · refine isPseudoCoherentFrom_of_chart_approximation E m fun U =>
-      ⟨fun W _ => IsAffineChart B S hS X.1 W, generate_isAffineChart_mem_topology B S hS X U,
+      ⟨fun W _ => IsAffineChart B S hS X.obj W, generate_isAffineChart_mem_topology B S hS X U,
         fun W g hW => ?_⟩
     have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj W)) := hW
+        ((SmallEtale.toOver B S hS X.obj).obj W)) := hW
     exact exists_approximation_of_isPseudoCoherentFrom_representedAffineDerivedSections B S hS _
       _ (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
         (chartToSpace B S hS X W) E hE) m

@@ -193,11 +193,11 @@ private theorem exists_dense_isClosedImmersion_of_isHomeomorph
     [IsClosedImmersion (pullback.snd f g ∣_ V)] :
     ∃ U : A.Opens, Dense (U : Set A) ∧ IsClosedImmersion (f ∣_ U) := by
   let e := hg.homeomorph
-  let U : A.Opens := ⟨e.symm ⁻¹' V, V.2.preimage e.symm.continuous⟩
+  let U : A.Opens := ⟨e.symm ⁻¹' V, V.is_open'.preimage e.symm.continuous⟩
   have hU : Dense (U : Set A) := hV.preimage e.symm.isOpenMap
   have hUV : g ⁻¹ᵁ U = V := by
     ext x
-    show e.symm (e x) ∈ V ↔ x ∈ V
+    change e.symm (e x) ∈ V ↔ x ∈ V
     simp
   have hci : IsClosedImmersion (pullback.snd f g ∣_ g ⁻¹ᵁ U) := by
     rw [hUV]
@@ -264,11 +264,11 @@ private theorem bijOn_genericPoints_normalizationOverField (k : Type u) [Field k
     exact heq ▸ hcomp
   · obtain ⟨V, hV, hiso⟩ := exists_dense_open_isIso_morphismRestrict_of_isBirational
       (X.nilradical.subscheme.normalization hX') hbir (Or.inl hnqc) (Or.inl ⟨hnft, hred⟩)
-    let U : X.Opens := ⟨er.symm ⁻¹' V, V.2.preimage er.symm.continuous⟩
+    let U : X.Opens := ⟨er.symm ⁻¹' V, V.is_open'.preimage er.symm.continuous⟩
     have hU : Dense (U : Set X) := hV.preimage er.symm.isOpenMap
     have hUV : X.nilradical.subschemeι ⁻¹ᵁ U = V := by
       ext x
-      show er.symm (er x) ∈ V ↔ x ∈ V
+      change er.symm (er x) ∈ V ↔ x ∈ V
       simp
     have hci : IsClosedImmersion (X.nilradical.subscheme.normalization hX' ∣_
         X.nilradical.subschemeι ⁻¹ᵁ U) := by
@@ -314,14 +314,14 @@ variable (k K : Type u) [Field k] [Field K] [Algebra k K] [Algebra.IsAlgebraic k
 /-- Every stage of the diagram of base changes is a compact scheme. -/
 private instance compactSpace_fextPullbackDiagram_obj (i : (FExt k K)ᵒᵖ) :
     CompactSpace ((fextPullbackDiagram (k := k) (K := K) X p).obj i) :=
-  @QuasiCompact.compactSpace_of_compactSpace _ _ (pullback.fst (spectrumMap k i.unop.1) p)
-    (quasiCompact_pullbackFst_spectrumMap k i.unop.1 p) inferInstance
+  @QuasiCompact.compactSpace_of_compactSpace _ _ (pullback.fst (spectrumMap k i.unop.val) p)
+    (quasiCompact_pullbackFst_spectrumMap k i.unop.val p) inferInstance
 
 /-- Every stage of the diagram of base changes is locally Noetherian. -/
 private instance isLocallyNoetherian_fextPullbackDiagram_obj (i : (FExt k K)ᵒᵖ) :
     IsLocallyNoetherian ((fextPullbackDiagram (k := k) (K := K) X p).obj i) :=
-  @LocallyOfFiniteType.isLocallyNoetherian _ _ (pullback.fst (spectrumMap k i.unop.1) p)
-    (locallyOfFiniteType_pullbackFst_spectrumMap k i.unop.1 p) inferInstance
+  @LocallyOfFiniteType.isLocallyNoetherian _ _ (pullback.fst (spectrumMap k i.unop.val) p)
+    (locallyOfFiniteType_pullbackFst_spectrumMap k i.unop.val p) inferInstance
 
 /-- Every stage of the diagram of base changes is quasi-separated. -/
 private instance quasiSeparatedSpace_fextPullbackDiagram_obj (i : (FExt k K)ᵒᵖ) :
@@ -333,29 +333,29 @@ omit [LocallyOfFiniteType p] [QuasiCompact p] in
 along the structure morphism of the stage `E`. -/
 private theorem isPullback_fextPullbackCone_π (i : (FExt k K)ᵒᵖ) :
     IsPullback ((fextPullbackCone (k := k) (K := K) X p).π.app i)
-      (pullback.fst (spectrumMap k K) p) (pullback.fst (spectrumMap k i.unop.1) p)
-      (Spec.map (ofHom (algebraMap i.unop.1 K))) := by
+      (pullback.fst (spectrumMap k K) p) (pullback.fst (spectrumMap k i.unop.val) p)
+      (Spec.map (ofHom (algebraMap i.unop.val K))) := by
   have hfst : (fextPullbackCone (k := k) (K := K) X p).π.app i ≫
-      pullback.fst (spectrumMap k i.unop.1) p =
-      pullback.fst (spectrumMap k K) p ≫ Spec.map (ofHom (algebraMap i.unop.1 K)) := by
+      pullback.fst (spectrumMap k i.unop.val) p =
+      pullback.fst (spectrumMap k K) p ≫ Spec.map (ofHom (algebraMap i.unop.val K)) := by
     dsimp [fextPullbackCone, fextOverCone]
     exact pullback.lift_fst _ _ _
   have hsnd : (fextPullbackCone (k := k) (K := K) X p).π.app i ≫
-      pullback.snd (spectrumMap k i.unop.1) p = pullback.snd (spectrumMap k K) p := by
+      pullback.snd (spectrumMap k i.unop.val) p = pullback.snd (spectrumMap k K) p := by
     dsimp [fextPullbackCone, fextOverCone]
     exact pullback.lift_snd _ _ _
-  have hfield : Spec.map (ofHom (algebraMap i.unop.1 K)) ≫ spectrumMap k i.unop.1 =
+  have hfield : Spec.map (ofHom (algebraMap i.unop.val K)) ≫ spectrumMap k i.unop.val =
       spectrumMap k K := by
     dsimp [spectrumMap]
     rw [← Spec.map_comp, Spec.map_inj]
-    exact congrArg ofHom (IsScalarTower.algebraMap_eq k i.unop.1 K).symm
+    exact congrArg ofHom (IsScalarTower.algebraMap_eq k i.unop.val K).symm
   have hwide : IsPullback ((fextPullbackCone (k := k) (K := K) X p).π.app i ≫
-      pullback.snd (spectrumMap k i.unop.1) p) (pullback.fst (spectrumMap k K) p) p
-      (Spec.map (ofHom (algebraMap i.unop.1 K)) ≫ spectrumMap k i.unop.1) := by
+      pullback.snd (spectrumMap k i.unop.val) p) (pullback.fst (spectrumMap k K) p) p
+      (Spec.map (ofHom (algebraMap i.unop.val K)) ≫ spectrumMap k i.unop.val) := by
     rw [hsnd, hfield]
     exact (IsPullback.of_hasPullback _ _).flip
   exact (IsPullback.paste_horiz_iff
-    (IsPullback.of_hasPullback (spectrumMap k i.unop.1) p).flip hfst).mp hwide
+    (IsPullback.of_hasPullback (spectrumMap k i.unop.val) p).flip hfst).mp hwide
 
 /-- **Spreading out.** A finite morphism onto the base change of `p` to an algebraic extension
 `K/k` is the base change of a finite morphism onto the base change of `p` to some finite
@@ -415,7 +415,7 @@ private theorem exists_finiteDimensional_isFinite_model
       (Over.pullback (c.π.app j)).obj ((Over.pullback (D.map g)).obj Yᵢ) :=
     (eqToIso (congrArg (fun a ↦ Over.pullback a) (c.w g).symm)).app Yᵢ ≪≫
       (Over.pullbackComp (c.π.app j) (D.map g)).app Yᵢ
-  exact ⟨j.unop.1, j.unop.2, ((Over.pullback (D.map g)).obj Yᵢ).left,
+  exact ⟨j.unop.val, j.unop.property, ((Over.pullback (D.map g)).obj Yᵢ).left,
     ((Over.pullback (D.map g)).obj Yᵢ).hom, hfinZ, c.π.app j,
     isPullback_fextPullbackCone_π k K p j,
     (Over.forget c.pt).mapIso (eY ≪≫ ψ).symm, Over.w (eY ≪≫ ψ).inv⟩
@@ -519,7 +519,7 @@ private theorem exists_finiteDimensional_isGeometricallyNormal_normalizationOver
         (pullback (spectrumMap k (E : Type u)) p : Scheme.{u}) ↦
           r (hfsthomeo.homeomorph.symm z)) (pullback.condition (f := μ) (g := q))
       simp only [Scheme.Hom.comp_apply] at hc
-      show q ((pullback.snd μ q) (hfsthomeo.homeomorph.symm z)) = μ z
+      change q ((pullback.snd μ q) (hfsthomeo.homeomorph.symm z)) = μ z
       rw [← hc, hd]
     exact heq ▸ hcc
   have hciφ : IsClosedImmersion (pullback.snd μ q ∣_ UK) := by

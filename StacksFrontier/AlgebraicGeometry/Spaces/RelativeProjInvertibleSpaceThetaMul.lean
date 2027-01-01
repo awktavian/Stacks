@@ -143,7 +143,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The comparison `a^*b^* ≅ a'^*b'^*` as the composite of its three factors, at the level of
 isomorphisms. -/
-theorem modulePullbackCompTransportIso_eq_trans (M : Modules.{u, u} B S hS P.1 P.2) :
+theorem modulePullbackCompTransportIso_eq_trans (M : Modules.{u, u} B S hS P.obj P.property) :
     modulePullbackCompTransportIso a b a' b' h M =
       (modulePullbackCompIso B S hS a b).app M ≪≫
         eqToIso (congrArg (fun k => (modulePullback B S hS k).obj M) h) ≪≫
@@ -155,7 +155,7 @@ multiplication to the iterated pulled-back multiplication**: for `μ : T_i ⊗ T
 `𝒪_P`-modules, `a^*b^*T_i ⊗ a^*b^*T_j ≅ a^*(b^*T_i ⊗ b^*T_j) ≅ a^*b^*(T_i ⊗ T_j) ⟶ a^*b^*T_k`
 followed by the comparison at `T_k` is the tensor product of the comparisons at `T_i` and `T_j`
 followed by the same morphism for `a'` and `b'` (Stacks 03EL and 03LU). -/
-theorem modulePullbackCompTransportIso_hom_mul (Ti Tj Tk : Modules.{u, u} B S hS P.1 P.2)
+theorem modulePullbackCompTransportIso_hom_mul (Ti Tj Tk : Modules.{u, u} B S hS P.obj P.property)
     (μ : Ti ⊗ Tj ⟶ Tk) :
     ((modulePullbackTensorIso B S hS a ((modulePullback B S hS b).obj Ti)
         ((modulePullback B S hS b).obj Tj)).inv ≫
@@ -184,7 +184,7 @@ theorem modulePullbackCompTransportIso_hom_mul (Ti Tj Tk : Modules.{u, u} B S hS
 /-- **The comparison `a^*b^* ≅ a'^*b'^*` for `a ≫ b = a' ≫ b'` carries the iterated pulled-back
 unit to the iterated pulled-back unit**: for `ν : 𝒪_P ⟶ T`, `𝒪_A ≅ a^*𝒪_Y ≅ a^*b^*𝒪_P ⟶ a^*b^*T`
 followed by the comparison at `T` is the same morphism for `a'` and `b'` (Stacks 03LU). -/
-theorem modulePullbackCompTransportIso_hom_one (T : Modules.{u, u} B S hS P.1 P.2)
+theorem modulePullbackCompTransportIso_hom_one (T : Modules.{u, u} B S hS P.obj P.property)
     (ν : SheafOfModules.unit (structureRingSheaf B S hS P) ⟶ T) :
     ((modulePullbackUnitIso B S hS a).inv ≫
       (modulePullback B S hS a).map ((modulePullbackUnitIso B S hS b).inv ≫
@@ -200,8 +200,9 @@ theorem modulePullbackCompTransportIso_hom_one (T : Modules.{u, u} B S hS P.1 P.
     (unitSquare_inv _ _ ((modulePullbackCompIso B S hS a' b').app T)
       (modulePullbackUnitIso_inv_comp_map_comp_modulePullbackCompIso_hom_app B S hS a' b' T ν))
 
-variable {Ti Tj Tk : Modules.{u, u} B S hS P.1 P.2} {Fi Fj Fk : Modules.{u, u} B S hS Z.1 Z.2}
-  {Ei Ej Ek : Modules.{u, u} B S hS A.1 A.2}
+variable {Ti Tj Tk : Modules.{u, u} B S hS P.obj P.property}
+  {Fi Fj Fk : Modules.{u, u} B S hS Z.obj Z.property}
+  {Ei Ej Ek : Modules.{u, u} B S hS A.obj A.property}
   {ιi : (modulePullback B S hS b').obj Ti ≅ Fi} {ιj : (modulePullback B S hS b').obj Tj ≅ Fj}
   {ιk : (modulePullback B S hS b').obj Tk ≅ Fk}
   {κi : (modulePullback B S hS a').obj Fi ≅ Ei} {κj : (modulePullback B S hS a').obj Fj ≅ Ej}
@@ -309,7 +310,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X U : Algeb
 
 /-- **The unit `𝒪_T ⟶ (x^*ℒ)^{⊗ 0}`** of the Laurent algebra of the restriction `x^*ℒ` of `ℒ` to
 a scheme point `x : T ⟶ X`, as a morphism of quasi-coherent modules on `T`. -/
-def pointLaurentPieceUnit (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+def pointLaurentPieceUnit (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     quasicoherentUnitObj B S hS T ⟶ pointLaurentPieceQcoh L T x 0 :=
   ObjectProperty.homMk (SheafOfModules.GradedAlgebra.oneHom (laurent (pointLine B S hS L T x)))
 
@@ -317,7 +318,7 @@ def pointLaurentPieceUnit (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
 multiplicative**: it carries the multiplication of the Zariski reading of `x^*(⨁_n ℒ^{⊗ n})` to
 the multiplication of the Laurent algebra of `x^*ℒ` (`AlgebraicGeometry.Space.pointLaurentHom` is
 a homomorphism of graded algebras). -/
-theorem pointLaurentReadingIso_hom_mul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
+theorem pointLaurentReadingIso_hom_mul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
     (i j : ℤ) :
     (ObjectProperty.homMk (SheafOfModules.GradedAlgebra.mulSheaf
         (zariskiReading T (etalePointAlgebra (Stacks.SheafOfModules.TensorPower.laurentAlgebra
@@ -335,7 +336,7 @@ theorem pointLaurentReadingIso_hom_mul (T : BigFppfOver B S hS) (x : yoneda.obj 
 
 /-- **The identification of the Zariski reading of `x^*(ℒ^{⊗ 0})` with `(x^*ℒ)^{⊗ 0}` is
 unital** (the unit companion of `AlgebraicGeometry.Space.pointLaurentReadingIso_hom_mul`). -/
-theorem pointLaurentReadingIso_hom_one (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem pointLaurentReadingIso_hom_one (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     (ObjectProperty.homMk (SheafOfModules.GradedAlgebra.oneHom
         (zariskiReading T (etalePointAlgebra (Stacks.SheafOfModules.TensorPower.laurentAlgebra
           (smallEtaleRingedTopos B S hS X).O.obj
@@ -382,7 +383,7 @@ theorem zariskiReadingQuasicoherentIso_trans_hom_mul {T : BigFppfOver B S hS}
 point `x : T ⟶ X`, `AlgebraicGeometry.Space.pointTargetIso` carries the inverse image along `x` of
 the multiplication of `⨁_n ℒ^{⊗ n}`, read through Stacks 03EL, to the morphism attached by
 Stacks 03DX (2) to the multiplication of the Laurent algebra of `x^*ℒ`. -/
-theorem pointTargetIso_hom_mul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (i j : ℤ) :
+theorem pointTargetIso_hom_mul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (i j : ℤ) :
     ((modulePullbackTensorIso B S hS (pointHom x)
         (SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
@@ -393,7 +394,7 @@ theorem pointTargetIso_hom_mul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.
             (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property
               L) j)).inv ≫
       (modulePullback B S hS (pointHom x)).map
-        ((modulesTensorObjIso B S hS X.1 X.2
+        ((modulesTensorObjIso B S hS X.obj X.property
           (SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
             (Stacks.SheafOfModules.TensorPower.laurentAlgebra
               (smallEtaleRingedTopos B S hS X).O.obj
@@ -424,7 +425,7 @@ theorem pointTargetIso_hom_mul (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.
 `x : T ⟶ X`, `AlgebraicGeometry.Space.pointTargetIso` carries the inverse image along `x` of the
 unit of `⨁_n ℒ^{⊗ n}`, read through Stacks 03LU, to the morphism attached by Stacks 03DX (2) to
 the unit of the Laurent algebra of `x^*ℒ`. -/
-theorem pointTargetIso_hom_one (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+theorem pointTargetIso_hom_one (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     ((modulePullbackUnitIso B S hS (pointHom x)).inv ≫
       (modulePullback B S hS (pointHom x)).map
         (SheafOfModules.GradedAlgebra.oneHom
@@ -447,8 +448,9 @@ variable {Y : AlgebraicSpaces B S hS} (j : U ⟶ X) (w : Y ⟶ U) (x : Y ⟶ X) 
 `x^*T_n = (j ∘ w)^*T_n ≅ w^*j^*T_n` of Stacks 03LU, is multiplicative**: if `e` carries
 `x^*μ` (read through Stacks 03EL) to `μ_N`, then the composites `τ_n` carry `μ_N` to the
 iterated inverse image of `μ` along `j` and `w`. -/
-theorem symmTransComp_hom_mul {Ti Tk Tik : Modules.{u, u} B S hS X.1 X.2}
-    {Ni Nk Nik : Modules.{u, u} B S hS Y.1 Y.2} {ei : (modulePullback B S hS x).obj Ti ≅ Ni}
+theorem symmTransComp_hom_mul {Ti Tk Tik : Modules.{u, u} B S hS X.obj X.property}
+    {Ni Nk Nik : Modules.{u, u} B S hS Y.obj Y.property} {ei : (modulePullback B S hS
+        x).obj Ti ≅ Ni}
     {ek : (modulePullback B S hS x).obj Tk ≅ Nk} {eik : (modulePullback B S hS x).obj Tik ≅ Nik}
     {τi : Ni ≅ (modulePullback B S hS w).obj ((modulePullback B S hS j).obj Ti)}
     {τk : Nk ≅ (modulePullback B S hS w).obj ((modulePullback B S hS j).obj Tk)}
@@ -476,8 +478,8 @@ theorem symmTransComp_hom_mul {Ti Tk Tik : Modules.{u, u} B S hS X.1 X.2}
         Ti Tk Tik μ))
 
 /-- The unit companion of `AlgebraicGeometry.Space.symmTransComp_hom_mul`. -/
-theorem symmTransComp_hom_one {T : Modules.{u, u} B S hS X.1 X.2}
-    {N : Modules.{u, u} B S hS Y.1 Y.2} {e : (modulePullback B S hS x).obj T ≅ N}
+theorem symmTransComp_hom_one {T : Modules.{u, u} B S hS X.obj X.property}
+    {N : Modules.{u, u} B S hS Y.obj Y.property} {e : (modulePullback B S hS x).obj T ≅ N}
     {τ : N ≅ (modulePullback B S hS w).obj ((modulePullback B S hS j).obj T)}
     (hτ : τ = e.symm ≪≫ eqToIso (congrArg (fun g => (modulePullback B S hS g).obj T) h) ≪≫
       ((modulePullbackCompIso B S hS w j).app T).symm)
@@ -499,7 +501,7 @@ theorem symmTransComp_hom_one {T : Modules.{u, u} B S hS X.1 X.2}
 
 end Comparison
 
-variable (j : U ⟶ X) {W : BigFppfOver B S hS} (w : yoneda.obj W ⟶ U.1) (x : yoneda.obj W ⟶ X.1)
+variable (j : U ⟶ X) {W : BigFppfOver B S hS} (w : yoneda.obj W ⟶ U.obj) (x : yoneda.obj W ⟶ X.obj)
   (h : pointHom x = pointHom w ≫ j)
 
 /-- **The target factor of a chart map is multiplicative** (Stacks 0D2Z): for a morphism
@@ -554,8 +556,8 @@ theorem pointTargetIso_symm_trans_hom_mul (i k : ℤ)
       ((modulePullbackCompIso B S hS (pointHom w) j).app _).symm)
     :
     representedTensorChartMul B S hS (pointLaurentPieceMul L W x i k) ≫ τik.hom =
-      MonoidalCategoryStruct.tensorHom (C := Modules.{u, u} B S hS (yonedaSpace B S hS W).1
-        (yonedaSpace B S hS W).2) τi.hom τk.hom ≫
+      MonoidalCategoryStruct.tensorHom (C := Modules.{u, u} B S hS (yonedaSpace B S hS W).obj
+        (yonedaSpace B S hS W).property) τi.hom τk.hom ≫
         (modulePullbackTensorIso B S hS (pointHom w) ((modulePullback B S hS j).obj
           (SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
@@ -576,7 +578,7 @@ theorem pointTargetIso_symm_trans_hom_mul (i k : ℤ)
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
             (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property
               L) k)).inv ≫
-          (modulePullback B S hS j).map ((modulesTensorObjIso B S hS X.1 X.2
+          (modulePullback B S hS j).map ((modulesTensorObjIso B S hS X.obj X.property
             (SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
             (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property
@@ -636,7 +638,7 @@ def laurentRestrictMul (i k : ℤ) :=
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
             (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property
               L) k)).inv ≫
-    (modulePullback B S hS j).map ((modulesTensorObjIso B S hS X.1 X.2
+    (modulePullback B S hS j).map ((modulesTensorObjIso B S hS X.obj X.property
       (SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
             (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property
@@ -706,8 +708,8 @@ theorem pointTargetIso_symm_trans_hom_mul_restrict (i k : ℤ)
               L) (i + k))) h) ≪≫
       ((modulePullbackCompIso B S hS (pointHom w) j).app _).symm) :
     representedTensorChartMul B S hS (pointLaurentPieceMul L W x i k) ≫ τik.hom =
-      MonoidalCategoryStruct.tensorHom (C := Modules.{u, u} B S hS (yonedaSpace B S hS W).1
-        (yonedaSpace B S hS W).2) τi.hom τk.hom ≫
+      MonoidalCategoryStruct.tensorHom (C := Modules.{u, u} B S hS (yonedaSpace B S hS W).obj
+        (yonedaSpace B S hS W).property) τi.hom τk.hom ≫
         (modulePullbackTensorIso B S hS (pointHom w) ((modulePullback B S hS j).obj
           (SheafOfModules.GradedAlgebra.piece (R := structureRingSheaf B S hS X)
           (Stacks.SheafOfModules.TensorPower.laurentAlgebra (smallEtaleRingedTopos B S hS X).O.obj
@@ -750,7 +752,7 @@ namespace RelativeProjSituation.InvertibleTwistingRestriction
 section Source
 
 variable {s : RelativeProjSituation.{u, m}}
-  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.1}
+  {X : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u} {f : X ⟶ s.space.obj}
   (R : s.InvertibleTwistingRestriction f) (hX : IsAlgebraicSpace s.site s.base s.containsBase X)
   (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
 

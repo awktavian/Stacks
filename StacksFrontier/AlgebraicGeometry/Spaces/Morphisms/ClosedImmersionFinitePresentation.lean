@@ -123,7 +123,7 @@ theorem isFinitePresentation_iff_isLocallyOfFinitePresentation (i : Z ⟶ X)
 /-- Local finite presentation of a closed immersion follows from that of its base change along one
 surjective étale chart. -/
 private theorem isLocallyOfFinitePresentation_of_surjectiveEtaleChart (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
+    (hi : IsClosedImmersion B S hS i.hom) {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.obj}
     (hbEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b)
@@ -136,7 +136,7 @@ private theorem isLocallyOfFinitePresentation_of_surjectiveEtaleChart (i : Z ⟶
   (holdsOnEveryEtaleChart_iff_surjectiveChart B S hS
     (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u} : MorphismProperty Scheme.{u})
     _root_.AlgebraicGeometry.LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget
-    Z.2 X.2 i.hom).mpr
+    Z.property X.property i.hom).mpr
     ⟨_, V, hi.rep.fst b, b, hi.rep.snd b,
       (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
         (hi.rep.isPullback b).flip hbEtale, hbEtale,
@@ -158,7 +158,7 @@ to the morphism of spaces.  No attribute is attached here: one direction of a ta
 tag. -/
 theorem fg_ideal_ker_rep_snd_of_isFinitePresentation (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (h : IsFinitePresentation B S hS i.hom)
-    {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
+    {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.obj}
     (hbEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b)
@@ -198,7 +198,7 @@ conjuncts of finite presentation hold for every closed immersion, by
   ega "IV 8.6.1" "more general",
   sga "3 XI 6.4" "more general"]
 theorem isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.1}
+    (hi : IsClosedImmersion B S hS i.hom) {V : BigFppfOver B S hS} {b : yoneda.obj V ⟶ X.obj}
     (hbEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b)
@@ -226,13 +226,13 @@ Stacks 03G2 part (4) on schemes.  Local finite presentation is Zariski local on 
 it holds over `b`, and Stacks 03MJ then gives it on every chart. -/
 theorem isLocallyOfFinitePresentation_of_forall_affine_chart (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (hchartLFP : ∀ C : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj C) →
+    (hchartLFP : ∀ C : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj C) →
         _root_.AlgebraicGeometry.LocallyOfFinitePresentation
-          ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.1.hom))) :
+          ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.obj.hom))) :
     IsLocallyOfFinitePresentation B S hS i.hom := by
-  obtain ⟨V, b, hbSurj, hbEtale⟩ := X.2.exists_atlas
-  have hbchart : IsEtaleChart B S hS X.1 (CostructuredArrow.mk b) := hbEtale
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := X.property.exists_atlas
+  have hbchart : IsEtaleChart B S hS X.obj (CostructuredArrow.mk b) := hbEtale
   have hzl : _root_.AlgebraicGeometry.IsZariskiLocalAtTarget
       (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u}) :=
     _root_.AlgebraicGeometry.HasRingHomProperty.instIsZariskiLocalAtTarget
@@ -244,17 +244,17 @@ theorem isLocallyOfFinitePresentation_of_forall_affine_chart (i : Z ⟶ X)
   have hb : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)) := by
     refine _root_.AlgebraicGeometry.IsZariskiLocalAtTarget.of_iSup_eq_top
-      (fun A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens => A.1)
+      (fun A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens => A.val)
       (iSup_affineOpens_eq_top _) fun A => ?_
-    obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS hi.rep b (openSubHom V A.1) _ rfl
-    rw [toScheme_map_openSubHom B S hS V A.1] at hsq
+    obtain ⟨l, hsq⟩ := exists_isPullback_snd_comp B S hS hi.rep b (openSubHom V A.val) _ rfl
+    rw [toScheme_map_openSubHom B S hS V A.val] at hsq
     have hLFP : _root_.AlgebraicGeometry.LocallyOfFinitePresentation
         ((BigFppfOver.toScheme B S hS).map
-          (hi.rep.snd (yoneda.map (openSubHom V A.1) ≫ b))) :=
-      hchartLFP (openChart B S hS X.1 ⟨CostructuredArrow.mk b, hbchart⟩ A.1) A.2
+          (hi.rep.snd (yoneda.map (openSubHom V A.val) ≫ b))) :=
+      hchartLFP (openChart B S hS X.obj ⟨CostructuredArrow.mk b, hbchart⟩ A.val) A.property
     rw [← hsq.isoIsPullback_hom_snd _ _
       (_root_.AlgebraicGeometry.isPullback_morphismRestrict
-        ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)) A.1).flip] at hLFP
+        ((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)) A.val).flip] at hLFP
     exact (MorphismProperty.cancel_left_of_respectsIso
       (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u}) _ _).1 hLFP
   exact isLocallyOfFinitePresentation_of_surjectiveEtaleChart B S hS i hi hbEtale hbSurj hb
@@ -286,9 +286,9 @@ theorem isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf (i : Z ⟶ 
   refine ⟨isFiniteTypeOnSite_kernelIdealSheaf_of_isFinitePresentation B S hS i hi, fun hft => ?_⟩
   refine (isFinitePresentation_iff_isLocallyOfFinitePresentation B S hS i hi).2 ?_
   refine isLocallyOfFinitePresentation_of_forall_affine_chart B S hS i hi fun C hCaff => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj C.1.left) := hCaff
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj C.obj.left) := hCaff
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.1.hom)) := hi.property_snd C.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd C.obj.hom)) := hi.property_snd C.obj.hom
   refine (_root_.AlgebraicGeometry.locallyOfFinitePresentation_iff_fg_ker _).2 ?_
   refine _root_.AlgebraicGeometry.Scheme.IdealSheafData.isFiniteType_of_fg_ideal_top _ ?_
   rw [Scheme.Hom.ker_apply]
@@ -314,7 +314,7 @@ source's own finite-type condition, and
 chart-level surrogate. -/
 theorem isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf_of_chart (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (hchart : ∀ (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.1),
+    (hchart : ∀ (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.obj),
       (MorphismProperty.inverseImage
         (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf b →
@@ -326,7 +326,7 @@ theorem isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf_of_chart (i
           (((BigFppfOver.toScheme B S hS).map (hi.rep.snd b)).ker.ideal A).FG)) :
     IsFinitePresentation B S hS i.hom ↔
       SheafOfModules.IsFiniteTypeOnSite (kernelIdealSheaf B S hS i).toSheafOfModules := by
-  obtain ⟨V, b, hbSurj, hbEtale⟩ := X.2.exists_atlas
+  obtain ⟨V, b, hbSurj, hbEtale⟩ := X.property.exists_atlas
   rw [isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS i hi hbEtale hbSurj,
     hchart V b hbEtale hbSurj]
 

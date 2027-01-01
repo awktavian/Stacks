@@ -83,21 +83,22 @@ private theorem mono_fieldMorphism_map_residueFieldRepresentative {F G : _ ⥤ T
     [Mono α] (hdec : IsDecentSpace D.site D.base D.base_mem F)
     (x : points D.site D.base D.base_mem F) :
     Mono (fieldMorphism D.site D.base D.base_mem G (FieldValuedPoint.map D.site D.base D.base_mem
-      F α (residueFieldRepresentative D.site D.base D.base_mem F hdec x).1)) ∧
+      F α (residueFieldRepresentative D.site D.base D.base_mem F hdec x).val)) ∧
     fieldMorphism D.site D.base D.base_mem G (FieldValuedPoint.map D.site D.base D.base_mem
-      F α (residueFieldRepresentative D.site D.base D.base_mem F hdec x).1) =
+      F α (residueFieldRepresentative D.site D.base D.base_mem F hdec x).val) =
       fieldMorphism D.site D.base D.base_mem F
-        (residueFieldRepresentative D.site D.base D.base_mem F hdec x).1 ≫ α ∧
+        (residueFieldRepresentative D.site D.base D.base_mem F hdec x).val ≫ α ∧
     (FieldValuedPoint.map D.site D.base D.base_mem F α
-      (residueFieldRepresentative D.site D.base D.base_mem F hdec x).1).class D.site D.base
+      (residueFieldRepresentative D.site D.base D.base_mem F hdec x).val).class D.site D.base
         D.base_mem G = pointsMap D.site D.base D.base_mem F α x := by
   have hf := fieldMorphism_map D.site D.base D.base_mem F α
-    (residueFieldRepresentative D.site D.base D.base_mem F hdec x).1
+    (residueFieldRepresentative D.site D.base D.base_mem F hdec x).val
   refine ⟨?_, hf, ?_⟩
   · rw [hf]
     exact @mono_comp _ _ _ _ _ _ (residueFieldRepresentative D.site D.base D.base_mem F hdec
-      x).2.2 _ inferInstance
-  · rw [← pointsMap_class, (residueFieldRepresentative D.site D.base D.base_mem F hdec x).2.1]
+      x).property.2 _ inferInstance
+  · rw [← pointsMap_class,
+      (residueFieldRepresentative D.site D.base D.base_mem F hdec x).property.1]
 
 include hintY in
 /-- **The generic fibre of a proper dominant morphism of integral good algebraic spaces of the same
@@ -118,11 +119,11 @@ theorem exists_isPullback_residueFieldMorphism_genericPoint_of_isProper {p : X �
     (hdim : deltaDimensionClosed D sX hX Set.univ isClosed_univ =
       deltaDimensionClosed D sY hY Set.univ isClosed_univ) :
     ∃ g : (residueFieldRepresentative D.site D.base D.base_mem X hintX.2.1
-          (genericPoint D.site D.base D.base_mem hX.1 hintX)).1.siteObject
+          (genericPoint D.site D.base D.base_mem hX.1 hintX)).val.siteObject
           D.site D.base D.base_mem X ⟶
         (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
           (pointsMap D.site D.base D.base_mem X p
-            (genericPoint D.site D.base D.base_mem hX.1 hintX))).1.siteObject
+            (genericPoint D.site D.base D.base_mem hX.1 hintX))).val.siteObject
           D.site D.base D.base_mem Y,
       IsPullback
         (residueFieldMorphism D.site D.base D.base_mem X hintX.2.1
@@ -198,9 +199,9 @@ theorem exists_isPullback_residueFieldMorphism_genericPoint_of_isProper {p : X �
     hXW hWopen.1 hdecXW hdecW hredXW hredW xW hdimW hfib
   have hpaste := hgW.paste_horiz hsq
   -- Step 5: transport to the chosen residue-field points of `X` and `Y`.
-  let rX := (residueFieldRepresentative D.site D.base D.base_mem (pullback p W.ι) hdecXW xW).1
+  let rX := (residueFieldRepresentative D.site D.base D.base_mem (pullback p W.ι) hdecXW xW).val
   let rY := (residueFieldRepresentative D.site D.base D.base_mem W.toFunctor hdecW
-    (pointsMap D.site D.base D.base_mem _ (pullback.snd p W.ι) xW)).1
+    (pointsMap D.site D.base D.base_mem _ (pullback.snd p W.ι) xW)).val
   let qX := FieldValuedPoint.map D.site D.base D.base_mem _ (pullback.fst p W.ι) rX
   let qY := FieldValuedPoint.map D.site D.base D.base_mem _ W.ι rY
   obtain ⟨hqXm, hqXf, hqXc⟩ := mono_fieldMorphism_map_residueFieldRepresentative D

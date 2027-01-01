@@ -76,7 +76,7 @@ morphism `f` of algebraic spaces.
 
 The type is left to be inferred; see the implementation notes. -/
 noncomputable def directImageRingCounit (f : X ⟶ Y) :=
-  pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+  pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
     (ringCounit (smallEtaleRingedToposHom B S hS f).toToposHom (structureRingSheaf B S hS X))
 
@@ -91,9 +91,9 @@ triangle identity of the adjunction. -/
 theorem ringUnit_comp_directImageRingCounit (f : X ⟶ Y) :
     (ringUnit (smallEtaleRingedToposHom B S hS f).toToposHom
           (structureRingSheaf B S hS Y) ≫
-        pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+        pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
-          (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+          (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
             (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
             (structureSharp B S hS f))) ≫
       directImageRingCounit B S hS f =

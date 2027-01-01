@@ -172,7 +172,7 @@ the exceptional divisor, assembled from its modules of sections over the affine 
 def strictTransformIdeal : (blowUpPullback f ℐ).IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U ↦
     (SheafOfModules.supportedSectionsSubmodule (exceptionalPullbackSet f ℐ)
-      (SheafOfModules.unit (blowUpPullback f ℐ).ringCatSheaf)).toSubmodule.obj (op U.1)
+      (SheafOfModules.unit (blowUpPullback f ℐ).ringCatSheaf)).toSubmodule.obj (op U.val)
 
 /-- The defining ideal of the strict transform is the kernel ideal sheaf of the inclusion of the
 complement of `pr_{S'}⁻¹ E`: a section of the structure sheaf is supported on `pr_{S'}⁻¹ E`
@@ -181,14 +181,14 @@ theorem strictTransformIdeal_eq_ker :
     strictTransformIdeal f ℐ = (Scheme.Opens.ι (exceptionalPullbackCompl f ℐ)).ker := by
   rw [strictTransformIdeal, Scheme.Hom.ker]
   exact congrArg Scheme.IdealSheafData.ofIdeals
-    (funext fun U ↦ SheafOfModules.supportedSectionsSubmodule_unit_eq_ker _ rfl U.1)
+    (funext fun U ↦ SheafOfModules.supportedSectionsSubmodule_unit_eq_ker _ rfl U.val)
 
 /-- On an affine open, the defining ideal of the strict transform is contained in the module of
 sections supported on `pr_{S'}⁻¹ E`. -/
 theorem ideal_strictTransformIdeal_le (U : (blowUpPullback f ℐ).affineOpens) :
     (strictTransformIdeal f ℐ).ideal U ≤
       (SheafOfModules.supportedSectionsSubmodule (exceptionalPullbackSet f ℐ)
-        (SheafOfModules.unit (blowUpPullback f ℐ).ringCatSheaf)).toSubmodule.obj (op U.1) :=
+        (SheafOfModules.unit (blowUpPullback f ℐ).ringCatSheaf)).toSubmodule.obj (op U.val) :=
   Scheme.IdealSheafData.ideal_ofIdeals_le _ _
 
 /-- On an affine open, the defining ideal of the strict transform consists of exactly the
@@ -199,9 +199,9 @@ theorem ideal_strictTransformIdeal_of_quasiCompact
     (U : (blowUpPullback f ℐ).affineOpens) :
     (strictTransformIdeal f ℐ).ideal U =
       (SheafOfModules.supportedSectionsSubmodule (exceptionalPullbackSet f ℐ)
-        (SheafOfModules.unit (blowUpPullback f ℐ).ringCatSheaf)).toSubmodule.obj (op U.1) := by
+        (SheafOfModules.unit (blowUpPullback f ℐ).ringCatSheaf)).toSubmodule.obj (op U.val) := by
   rw [strictTransformIdeal_eq_ker, Scheme.Hom.ker_apply]
-  exact (SheafOfModules.supportedSectionsSubmodule_unit_eq_ker _ rfl U.1).symm
+  exact (SheafOfModules.supportedSectionsSubmodule_unit_eq_ker _ rfl U.val).symm
 
 /-- The strict transform of `X` along the blowup of the base in `ℐ`: the closed subscheme of
 `X ×_S S'` cut out by the ideal of sections supported on the inverse image of the exceptional

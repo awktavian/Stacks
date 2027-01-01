@@ -101,21 +101,21 @@ theorem hom_ext_of_externalTensorSection_target
     (h : ∀ (c : Chart a b) (s : Γ(F.module, c.left)) (t : Γ(G.module, c.right))
       (h₁ : c.ι.opensRange ≤ pullback.fst a b ⁻¹ᵁ c.left)
       (h₂ : c.ι.opensRange ≤ pullback.snd a b ⁻¹ᵁ c.right),
-      P.1 (op c.ι.opensRange)
+      P.val (op c.ι.opensRange)
           (externalTensorSection a b F.module G.module s t c.ι.opensRange h₁ h₂) =
-        Q.1 (op c.ι.opensRange)
+        Q.val (op c.ι.opensRange)
           (externalTensorSection a b F.module G.module s t c.ι.opensRange h₁ h₂)) :
     P = Q := by
-  obtain ⟨k, hk⟩ := P.2
-  obtain ⟨l, hl⟩ := Q.2
-  refine Subtype.ext (globalDiffOp_ext_of_chart_sections_overBase a b (max k l) P.1 Q.1
+  obtain ⟨k, hk⟩ := P.property
+  obtain ⟨l, hl⟩ := Q.property
+  refine Subtype.ext (globalDiffOp_ext_of_chart_sections_overBase a b (max k l) P.val Q.val
     (isGlobalDiffOpOfOrder_of_le _ (Nat.le_max_left k l) _ hk)
     (isGlobalDiffOpOfOrder_of_le _ (Nat.le_max_right k l) _ hl) fun c x ↦ ?_)
   have h₁ : c.ι.opensRange ≤ pullback.fst a b ⁻¹ᵁ c.left := c.opensRange_ι.le.trans inf_le_left
   have h₂ : c.ι.opensRange ≤ pullback.snd a b ⁻¹ᵁ c.right := c.opensRange_ι.le.trans inf_le_right
   exact c.ext_of_externalTensorSection_of_eq F.module G.module
     (by rw [Scheme.Hom.image_top_eq_opensRange, Scheme.Hom.opensRange_comp_of_isIso]) h₁ h₂
-    (P.1 (op c.ι.opensRange)) (Q.1 (op c.ι.opensRange)) (fun s t ↦ h c s t h₁ h₂) x
+    (P.val (op c.ι.opensRange)) (Q.val (op c.ι.opensRange)) (fun s t ↦ h c s t h₁ h₂) x
 
 end FiniteOrderDifferentialOperatorCategory
 
@@ -131,7 +131,7 @@ variable {Z T : Scheme.{u}} (c : Z ⟶ T)
 as the differential of the relative de Rham complex. -/
 theorem deRhamDiffOpDifferential_apply (p : ℕ) (U : (Z.Opens)ᵒᵖ)
     (s : (relativeDifferentialForms c (p : ℤ)).val.obj U) :
-    (deRhamDiffOpDifferential c p).1 U s = ((deRhamComplex c).d p (p + 1)).val.app U s :=
+    (deRhamDiffOpDifferential c p).val U s = ((deRhamComplex c).d p (p + 1)).val.app U s :=
   (congrArg (fun z : (deRhamComplex c).X p ⟶ (deRhamComplex c).X (p + 1) => z.val.app U s)
     (deRhamComplex_d c p)).symm
 
@@ -139,9 +139,9 @@ theorem deRhamDiffOpDifferential_apply (p : ℕ) (U : (Z.Opens)ᵒᵖ)
 sections as the differential of the relative de Rham complex. -/
 theorem deRhamDiffOpComplex_d_apply (p : ℕ) (U : (Z.Opens)ᵒᵖ)
     (s : (relativeDifferentialForms c (p : ℤ)).val.obj U) :
-    ((deRhamDiffOpComplex c).d p (p + 1)).1 U s =
+    ((deRhamDiffOpComplex c).d p (p + 1)).val U s =
       ((deRhamComplex c).d p (p + 1)).val.app U s :=
-  (congrArg (fun z : deRhamDiffOpTerm c p ⟶ deRhamDiffOpTerm c (p + 1) => z.1 U s)
+  (congrArg (fun z : deRhamDiffOpTerm c p ⟶ deRhamDiffOpTerm c (p + 1) => z.val U s)
     (deRhamDiffOpComplex_d c p)).trans (deRhamDiffOpDifferential_apply c p U s)
 
 /-- Transporting a differential form along an equality of degrees is the reindexing isomorphism of
@@ -210,7 +210,7 @@ theorem deRhamBoxWedgeHom_externalTensorSection (m p q : ℕ) (h : p + q = m)
     {U : X.Opens} {V : Y.Opens} (ω : Γ(relativeDifferentialForms a (p : ℤ), U))
     (η : Γ(relativeDifferentialForms b (q : ℤ), V)) (W : (pullback a b).Opens)
     (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U) (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V) :
-    (deRhamBoxWedgeHom a b m p q h).1 (op W)
+    (deRhamBoxWedgeHom a b m p q h).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
           (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂) =
       (eqToHom (congrArg (fun k : ℕ =>
@@ -285,7 +285,7 @@ comparison followed by the de Rham differential of the fibre product carries the
 to `ω` and `η` to `d (pr₁^*ω ∧ pr₂^*η)`. -/
 theorem deRhamBoxWedgeHom_comp_d_apply :
     (deRhamBoxWedgeHom a b (p + q) p q rfl ≫
-          (deRhamDiffOpComplex (pullback.fst a b ≫ a)).d (p + q) (p + q + 1)).1 (op W)
+          (deRhamDiffOpComplex (pullback.fst a b ≫ a)).d (p + q) (p + q + 1)).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
           (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂) =
       ((deRhamComplex (pullback.fst a b ≫ a)).d (p + q) (p + q + 1)).val.app (op W)
@@ -295,7 +295,7 @@ theorem deRhamBoxWedgeHom_comp_d_apply :
           ((relativeDifferentialForms (pullback.fst a b ≫ a) (q : ℤ)).presheaf.map
             (homOfLE hW₂).op (deRhamBoxRightPullback a b (q : ℤ) V η))) := by
   refine Eq.trans (congrArg
-    (((deRhamDiffOpComplex (pullback.fst a b ≫ a)).d (p + q) (p + q + 1)).1 (op W))
+    (((deRhamDiffOpComplex (pullback.fst a b ≫ a)).d (p + q) (p + q + 1)).val (op W))
     ((deRhamBoxWedgeHom_externalTensorSection a b (p + q) p q rfl ω η W hW₁ hW₂).trans
       (eqToHom_exteriorPower_val_app_rfl (pullback.fst a b ≫ a) (p + q) (op W) _))) ?_
   exact deRhamDiffOpComplex_d_apply (pullback.fst a b ≫ a) (p + q) (op W) _
@@ -303,13 +303,13 @@ theorem deRhamBoxWedgeHom_comp_d_apply :
 /-- **The first differential of the double complex on a pure external tensor section**: `d ⊠ 1`
 carries the section attached to `ω` and `η` to the section attached to `dω` and `η`. -/
 theorem d_f_apply_externalTensorSection :
-    (((deRhamBoxDoubleComplex a b).d p (p + 1)).f q).1 (op W)
+    (((deRhamBoxDoubleComplex a b).d p (p + 1)).f q).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
           (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂) =
       externalTensorSection a b (relativeDifferentialForms a ((p + 1 : ℕ) : ℤ))
         (relativeDifferentialForms b (q : ℤ))
         (((deRhamComplex a).d p (p + 1)).val.app (op U) ω) η W hW₁ hW₂ :=
-  (congrArg (fun T => T.1 (op W)
+  (congrArg (fun T => T.val (op W)
       (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
         (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂))
     (deRhamBoxDoubleComplex_d_f a b p q)).trans
@@ -323,13 +323,13 @@ theorem d_f_apply_externalTensorSection :
 /-- **The second differential of the double complex on a pure external tensor section**: `1 ⊠ d`
 carries the section attached to `ω` and `η` to the section attached to `ω` and `dη`. -/
 theorem X_d_apply_externalTensorSection :
-    ((((deRhamBoxDoubleComplex a b).X p).d q (q + 1)).1 (op W)
+    ((((deRhamBoxDoubleComplex a b).X p).d q (q + 1)).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
           (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂)) =
       externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
         (relativeDifferentialForms b ((q + 1 : ℕ) : ℤ)) ω
         (((deRhamComplex b).d q (q + 1)).val.app (op V) η) W hW₁ hW₂ :=
-  (congrArg (fun T => T.1 (op W)
+  (congrArg (fun T => T.val (op W)
       (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
         (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂))
     (deRhamBoxDoubleComplex_X_d a b p q)).trans
@@ -344,7 +344,7 @@ theorem X_d_apply_externalTensorSection :
 because the pullback of forms commutes with the de Rham differential. -/
 theorem deRhamBoxWedgeHom_externalTensorSection_dLeft :
     (deRhamBoxWedgeHom a b (p + q + 1) (p + 1) q
-          (show p + 1 + q = p + q + 1 by omega)).1 (op W)
+          (show p + 1 + q = p + q + 1 by omega)).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a ((p + 1 : ℕ) : ℤ))
           (relativeDifferentialForms b (q : ℤ))
           (((deRhamComplex a).d p (p + 1)).val.app (op U) ω) η W hW₁ hW₂) =
@@ -374,7 +374,7 @@ theorem deRhamBoxWedgeHom_externalTensorSection_dLeft :
 because the pullback of forms commutes with the de Rham differential. -/
 theorem deRhamBoxWedgeHom_externalTensorSection_dRight :
     (deRhamBoxWedgeHom a b (p + q + 1) p (q + 1)
-          (show p + (q + 1) = p + q + 1 by omega)).1 (op W)
+          (show p + (q + 1) = p + q + 1 by omega)).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
           (relativeDifferentialForms b ((q + 1 : ℕ) : ℤ)) ω
           (((deRhamComplex b).d q (q + 1)).val.app (op V) η) W hW₁ hW₂) =
@@ -406,7 +406,7 @@ to `ω` and `η` to `d(pr₁^*ω) ∧ pr₂^*η`. -/
 theorem d_comp_deRhamBoxWedgeHom_apply :
     (((deRhamBoxDoubleComplex a b).d p (p + 1)).f q ≫
           deRhamBoxWedgeHom a b (p + q + 1) (p + 1) q
-            (show p + 1 + q = p + q + 1 by omega)).1 (op W)
+            (show p + 1 + q = p + q + 1 by omega)).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
           (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂) =
       ((deRhamComplex (pullback.fst a b ≫ a)).XIsoOfEq
@@ -418,7 +418,7 @@ theorem d_comp_deRhamBoxWedgeHom_apply :
           ((relativeDifferentialForms (pullback.fst a b ≫ a) (q : ℤ)).presheaf.map
             (homOfLE hW₂).op (deRhamBoxRightPullback a b (q : ℤ) V η))) :=
   (congrArg ((deRhamBoxWedgeHom a b (p + q + 1) (p + 1) q
-        (show p + 1 + q = p + q + 1 by omega)).1 (op W))
+        (show p + 1 + q = p + q + 1 by omega)).val (op W))
     (d_f_apply_externalTensorSection a b p q ω η W hW₁ hW₂)).trans
     (deRhamBoxWedgeHom_externalTensorSection_dLeft a b p q ω η W hW₁ hW₂)
 
@@ -428,7 +428,7 @@ to `ω` and `η` to `pr₁^*ω ∧ d(pr₂^*η)`. -/
 theorem X_d_comp_deRhamBoxWedgeHom_apply :
     ((((deRhamBoxDoubleComplex a b).X p).d q (q + 1) ≫
           deRhamBoxWedgeHom a b (p + q + 1) p (q + 1)
-            (show p + (q + 1) = p + q + 1 by omega)).1 (op W)
+            (show p + (q + 1) = p + q + 1 by omega)).val (op W)
         (externalTensorSection a b (relativeDifferentialForms a (p : ℤ))
           (relativeDifferentialForms b (q : ℤ)) ω η W hW₁ hW₂)) =
       ((deRhamComplex (pullback.fst a b ≫ a)).XIsoOfEq
@@ -440,7 +440,7 @@ theorem X_d_comp_deRhamBoxWedgeHom_apply :
             ((relativeDifferentialForms (pullback.fst a b ≫ a) (q : ℤ)).presheaf.map
               (homOfLE hW₂).op (deRhamBoxRightPullback a b (q : ℤ) V η)))) :=
   (congrArg ((deRhamBoxWedgeHom a b (p + q + 1) p (q + 1)
-        (show p + (q + 1) = p + q + 1 by omega)).1 (op W))
+        (show p + (q + 1) = p + q + 1 by omega)).val (op W))
     (X_d_apply_externalTensorSection a b p q ω η W hW₁ hW₂)).trans
     (deRhamBoxWedgeHom_externalTensorSection_dRight a b p q ω η W hW₁ hW₂)
 

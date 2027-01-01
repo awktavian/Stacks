@@ -132,7 +132,7 @@ section Chart
 
 variable (s : RelativeProjSituation.{u, u}) {Z : AlgebraicSpaces s.site s.base s.containsBase}
   (i : Z ⟶ s.Proj) (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- **The ideal of Tag 0801 of the base change of a closed subspace, read through `ψ`.**  At a
 scheme point `f : T ⟶ X`, a section `a` of `(f^*𝒜)_n` over `W` lies in the graded ideal of the
@@ -147,7 +147,7 @@ theorem mem_twistKerGradedIdeal_chartClosedSubscheme_iff
         (RelativeProjSituation.chartClosedSubscheme i hi T f)).piece (n : ℤ)).toSubmodule.obj
           (op W) ↔
       Scheme.Modules.pullbackSection ((BigFppfOver.toScheme s.site s.base s.containsBase).map
-          ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.snd
+          ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.snd
             (s.relativeProjPoints.fibreToSpace T f)))
         ((Scheme.Modules.pullback (s.relativeProjPoints.fibreIso T f).hom).obj
           ((Tag07ZGTwist.twistAlgebra (s.relativeProjPoints.algebra T f)).piece (n : ℤ)))
@@ -165,7 +165,7 @@ theorem mem_twistKerGradedIdeal_chartClosedSubscheme_iff
             (by rw [s.relativeProjPoints.fibreHom_comp T f]; exact le_rfl) a)) = 0 := by
   have : AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme s.site s.base s.containsBase).map
-          ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.snd
+          ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.snd
             (s.relativeProjPoints.fibreToSpace T f)) ≫ (s.relativeProjPoints.fibreIso T f).hom) :=
     RelativeProjSituation.isClosedImmersion_chartClosedSubscheme i hi T f
   exact mem_twistKerGradedIdeal_iff_pullbackAdjointPsi _ _ _ _

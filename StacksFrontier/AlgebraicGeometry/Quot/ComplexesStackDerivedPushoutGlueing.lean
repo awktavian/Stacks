@@ -50,6 +50,8 @@ built on them within its budget.
 * [Stacks Project, Tag 0DLK](https://stacks.math.columbia.edu/tag/0DLK)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -342,8 +344,6 @@ noncomputable def modelEquivSelfFunctorIso {C : Type*} [Category* C] [Abelian C]
 end StacksDraft.DerivedModel
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

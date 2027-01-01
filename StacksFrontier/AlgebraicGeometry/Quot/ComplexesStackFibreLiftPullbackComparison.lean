@@ -46,9 +46,11 @@ classes of lifts of `E₀⟦m⟧` with pullback
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
@@ -210,9 +212,9 @@ abbrev fibreGenericDerivedCategory {U : FGModuleCat.{u} k}
     (h : HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
       (coefficientRing (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) U)))) :
     HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+      (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map
           (eqToHom (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -230,16 +232,16 @@ theorem fibreGenericDerivedCategory_heq {U : FGModuleCat.{u} k}
 variable (D iΛ x₀ hx₀ hk) in
 /-- The ring map `𝒪_{X₀}[U] ⟶ 𝒪_{X₀}[U']` of a linear map, in the spelling of the retractions. -/
 def fibreGenericRingMap {U U' : FGModuleCat.{u} k} (f : U ⟶ U') :
-    (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map
           (eqToHom (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
       ((fgSiteModule B hk).obj U).obj)) ⟶ (sqZeroExtSheafAnySite
-          (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+          (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map
           (eqToHom (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -257,8 +259,8 @@ variable (D iΛ x₀ hx₀ hk) in
 /-- `𝒪_{X₀} ⊗_k U` in the spelling of the retractions is `𝒪_{X₀} ⊗_k U` at the coefficient map of
 the field point. -/
 theorem fibreGenericModule_eq (U : FGModuleCat.{u} k) :
-    ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+    ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map
           (eqToHom (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -316,9 +318,9 @@ theorem fibreDataDerivedEquivalence_functor_eq_V :
     (fibreDataDerivedEquivalence (hx₀ := hx₀) AV.T mV.base tV hbtV hbV hTV hβV).functor =
       (letI : HasDerivedCategory.{d} (SheafOfModules.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-          (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+          (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -342,9 +344,9 @@ theorem fibreDataDerivedEquivalence_functor_eq_W :
     (fibreDataDerivedEquivalence (hx₀ := hx₀) AW.T mW.base tW hbtW hbW hTW hβW).functor =
       (letI : HasDerivedCategory.{d} (SheafOfModules.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-          (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+          (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -371,9 +373,9 @@ theorem fibreDataDerivedPullbackIso_heq_V :
         (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)).obj V))))
       (letI : HasDerivedCategory.{d} (SheafOfModules.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-          (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+          (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -402,9 +404,9 @@ theorem fibreDataDerivedPullbackIso_heq_W :
         (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)).obj W))))
       (letI : HasDerivedCategory.{d} (SheafOfModules.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-          (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+          (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -432,18 +434,18 @@ include hb htφ hφ in
 theorem fibreDataStructureSheafIso_naturality :
     (letI : HasDerivedCategory.{d} (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-        (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+        (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
             ((fgSiteModule B hk).obj V).obj)))) := hDV
     letI : HasDerivedCategory.{d} (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite
-        (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+        (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -465,16 +467,17 @@ theorem fibreDataStructureSheafIso_naturality :
         (D.relativeMap_section_comp_retraction hbtV)
         (relativelyRepresentable_baseChangeMap B S hS D.f tV) CommRingCat.{u}).functor.map
           (coefficientRingMap (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f :
-              (sqZeroExtSheafAnySite (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+              (sqZeroExtSheafAnySite
+                (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
             ((fgSiteModule B hk).obj V).obj)) ⟶ (sqZeroExtSheafAnySite
-            (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+            (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map (eqToHom
             (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -615,19 +618,19 @@ the comparison of `φ`, is the derived pullback along `X_φ` of the automorphism
 theorem fibreDataPullbackComparison_aut (hK : DerivedCategory.TStructure.t.minus x₀.E)
     (α : Aut (fibreDataDerivedLift (hDer := hDV) AV mV tV hbtV hbV hTV hβV hK).K.obj) :
     φ.fibre ≫ (fibreDataComplexAut (hDer := hDW) AW mW tW hbtW hbW hTW hβW hK
-        ((fibreDataPullbackComparison f AV AW mW mV φ hb tV tW hbtV hbV hTV hβV hbtW hbW hTW hβW htφ
-            hφ).symm ≪≫
+        (Aut.of ((fibreDataPullbackComparison f AV AW mW mV φ hb tV tW hbtV hbV hTV hβV hbtW hbW hTW
+            hβW htφ hφ).symm ≪≫
           (derivedExtensionOfScalars.{d, d} (coefficientRingMap
-              (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f)).mapIso α ≪≫
+              (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f)).mapIso α.asIso ≪≫
           fibreDataPullbackComparison f AV AW mW mV φ hb tV tW hbtV hbV hTV hβV hbtW hbW hTW hβW htφ
-              hφ)).hom =
+              hφ))).hom =
       ((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap φ.base)).map
           (fibreDataComplexAut (hDer := hDV) AV mV tV hbtV hbV hTV hβV hK α).hom ≫ φ.fibre :=
   Functor.pullbackComparison_aut_eq _ _ _ _
       (fibreDataPullbackNaturality f AV AW mW mV φ hb tV tW hbtV hbV hTV hβV hbtW hbW hTW hβW htφ
       hφ) _ _ φ.fibre φ.isIso_fibre _
     (fibreDataPullbackComparison_hom_map f AV AW mW mV φ hb tV tW hbtV hbV hTV hβV hbtW hbW hTW hβW
-        htφ hφ) α
+        htφ hφ) α.asIso
 
 
 
@@ -670,8 +673,8 @@ theorem fibreDataDerivedPullbackIso_heq_generic_V :
       (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk) hTV _ _ (congrArg CommaMorphism.left hbtV)
       _ hβV)
         (derivedExtensionOfScalarsData.{d, u + 1} (sqZeroExtSheafAnySiteProj
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map
           (eqToHom (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -717,8 +720,8 @@ theorem fibreDataDerivedPullbackIso_heq_generic_W :
       (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk) hTW _ _ (congrArg CommaMorphism.left hbtW)
       _ hβW)
         (derivedExtensionOfScalarsData.{d, u + 1} (sqZeroExtSheafAnySiteProj
-          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).1)
-      (structureSheaf B S hS (D.space x₀.T).1 (D.space x₀.T).2) (SheafOfModules.unit _)
+          ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS (D.space x₀.T).obj)
+      (structureSheaf B S hS (D.space x₀.T).obj (D.space x₀.T).property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ) hk
         ((D.projection x₀.T).hom ≫ yoneda.map
           (eqToHom (fieldPoint_left_eq_algebraOver D iΛ x₀ hx₀ hk))))).obj
@@ -896,29 +899,29 @@ section Fibre
 (over another square-zero extension) and the retraction of the target. -/
 theorem fibreLiftRetraction_eq_comp_of_right {M M' : SiteModule k B}
     {y : FibreLift D iΛ x₀ hx₀ hk M} {y' : FibreLift D iΛ x₀ hx₀ hk M'}
-        (ψ : y.1.right ⟶ y'.1.right) :
+        (ψ : y.val.right ⟶ y'.val.right) :
     ψ.a.base ≫ fibreLiftRetraction y' = fibreLiftRetraction y := by
-  have hw : ψ.a.base ≫ y'.1.right.iso.hom.down =
-      y.1.right.iso.hom.down ≫ ((schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ.b).down :=
+  have hw : ψ.a.base ≫ y'.val.right.iso.hom.down =
+      y.val.right.iso.hom.down ≫ ((schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ.b).down :=
     congrArg ULift.down ψ.w
   have hb : ((schemePointToBase D.Y x₀.T.left x₀.T.hom).map ψ.b).down ≫
-      CostructuredArrow.homMk (overMapHom x₀.T.left y'.1.right.y) rfl =
-        CostructuredArrow.homMk (overMapHom x₀.T.left y.1.right.y) rfl := by
+      CostructuredArrow.homMk (overMapHom x₀.T.left y'.val.right.y) rfl =
+        CostructuredArrow.homMk (overMapHom x₀.T.left y.val.right.y) rfl := by
     apply CostructuredArrow.hom_ext
-    change (Over.map x₀.T.left.hom).map ψ.b ≫ overMapHom x₀.T.left y'.1.right.y =
-      overMapHom x₀.T.left y.1.right.y
+    change (Over.map x₀.T.left.hom).map ψ.b ≫ overMapHom x₀.T.left y'.val.right.y =
+      overMapHom x₀.T.left y.val.right.y
     exact Over.OverMorphism.ext (Over.w ψ.b)
   unfold fibreLiftRetraction
-  exact (((congrArg (y.1.right.iso.hom.down ≫ ·) hb.symm).trans
+  exact (((congrArg (y.val.right.iso.hom.down ≫ ·) hb.symm).trans
     (Category.assoc _ _ _).symm).trans
-    ((congrArg (· ≫ CostructuredArrow.homMk (overMapHom x₀.T.left y'.1.right.y) rfl)
+    ((congrArg (· ≫ CostructuredArrow.homMk (overMapHom x₀.T.left y'.val.right.y) rfl)
       hw.symm).trans (Category.assoc _ _ _))).symm
 
 /-- The base map of a morphism of lifts of `w₀` lying over `Spec k[W] ⟶ Spec k[V]` is that map,
 up to the equalities of the underlying objects of the site. -/
 theorem fibreLift_base_left_conj_of_isHomLift {V W : FGModuleCat.{u} k} (f : V ⟶ W)
     {a : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V)}
-    {b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)} (φ : b.1.right ⟶ a.1.right)
+    {b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)} (φ : b.val.right ⟶ a.val.right)
     (hφ : (TwoFibreProductOver.structureFunctor (complexesFunctor D) (Over.map x₀.T.left.hom)
         (baseProj D.Y) (complexesToBaseObjects D)
         (schemePointToBase D.Y x₀.T.left x₀.T.hom)).IsHomLift
@@ -959,11 +962,11 @@ carries automorphisms compatibly with `φ`
 theorem fibreLiftAutPullback (hK : DerivedCategory.TStructure.t.minus x₀.E) :
     FibreLiftAutPullback (hDer := hDer) hK := by
   intro V W f a b φ hφ hw
-  have hm : b.1.hom.a ≫ φ.a = a.1.hom.a :=
+  have hm : b.val.hom.a ≫ φ.a = a.val.hom.a :=
     (TwoFibreProductOver.comp_a _ _).symm.trans (congrArg TwoFibreProductOver.Hom.a hw)
-  have hb : b.1.hom.a.base ≫ φ.a.base = a.1.hom.a.base := congrArg (fun m => m.base) hm
-  refine ⟨fibreDataPullbackComparison (hDV := hDer V) (hDW := hDer W) f a.1.right.x b.1.right.x
-      b.1.hom.a a.1.hom.a φ.a hb
+  have hb : b.val.hom.a.base ≫ φ.a.base = a.val.hom.a.base := congrArg (fun m => m.base) hm
+  refine ⟨fibreDataPullbackComparison (hDV := hDer V) (hDW := hDer W) f a.val.right.x b.val.right.x
+      b.val.hom.a a.val.hom.a φ.a hb
       (fibreLiftRetraction a) (fibreLiftRetraction b) (fibreLiftSection_comp_retraction a)
       (isSquareZeroClosedImmersion_fibreLiftSection a) (fibreLiftScheme_left_eq a)
       (fibreLiftSection_conj a) (fibreLiftSection_comp_retraction b)

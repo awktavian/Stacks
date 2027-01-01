@@ -144,13 +144,13 @@ theorem heq_yonedaShiftHom_add (S : ShiftAxiomBIso C) (a b : ℤ) (X : C.Obj)
       (α : C.Hom z ((S.shiftFunctor (a + b)).obj X) i),
       HEq ((S.toShift a z X (i' + b)).symm
             ((S.toShift b z ((S.shiftFunctor a).obj X) i').symm
-              (C.comp hi (S.addIso a b X).hom.1 α)))
+              (C.comp hi (S.addIso a b X).hom.val α)))
           ((S.toShift (a + b) z X i).symm α)) :
     HEq (RightModule.homComp (add_zero (0 : ℤ))
           (RightModule.shiftMap (yonedaShiftHom S a X) b)
           (RightModule.homComp (add_zero (0 : ℤ))
             (yonedaShiftHom S b ((S.shiftFunctor a).obj X))
-            (yonedaPostcomp C (S.addIso a b X).hom.1)))
+            (yonedaPostcomp C (S.addIso a b X).hom.val)))
       (yonedaShiftHom S (a + b) X) := by
   refine RightModule.homogeneousMap_heq rfl
     (rightModuleShift_obj_add C a b (yonedaRightModule C X)).symm ?_
@@ -182,7 +182,7 @@ comparison `X⟦0⟧ ≅ X`.** This is `CochainComplex.rightShift_zero_comp`, re
 theorem dgToShift_zero_symm (x y : CochainComplex A ℤ) (i : ℤ)
     (a : (dgCategory A).Hom y ((dgShiftFunctor A 0).obj x) i) :
     ((dgShiftAxiomBIso A).toShift 0 y x i).symm a =
-      (dgCategory A).comp (show (0 : ℤ) + i = i + 0 by omega) (dgZeroIso A x).hom.1 a := by
+      (dgCategory A).comp (show (0 : ℤ) + i = i + 0 by omega) (dgZeroIso A x).hom.val a := by
   refine ((dgShiftAxiomBIso A).toShift 0 y x i).symm_apply_eq.mpr ?_
   exact (rightShift_zero_comp x y i (i + 0) (by omega) a).symm
 
@@ -190,7 +190,7 @@ theorem dgToShift_zero_symm (x y : CochainComplex A ℤ) (i : ℤ)
 The two morphisms have different targets, `h_X` and `(h_X)⟦0⟧`, which are equal by
 `DGCategory.RightModule.shift_zero`; the comparison is therefore heterogeneous. -/
 theorem heq_yonedaShiftHom_zero (x : CochainComplex A ℤ) :
-    HEq (DGCategory.yonedaPostcomp (dgCategory A) (dgZeroIso A x).hom.1)
+    HEq (DGCategory.yonedaPostcomp (dgCategory A) (dgZeroIso A x).hom.val)
       (DGCategory.yonedaShiftHom (dgShiftAxiomBIso A) 0 x) := by
   refine DGCategory.RightModule.homogeneousMap_heq rfl
     (DGCategory.RightModule.shift_zero
@@ -243,7 +243,7 @@ theorem dgToShift_add_symm (a b : ℤ) (x z : CochainComplex A ℤ) (i i' : ℤ)
     (α : (dgCategory A).Hom z ((dgShiftFunctor A (a + b)).obj x) i) :
     ((dgShiftAxiomBIso A).toShift a z x (i' + b)).symm
         (((dgShiftAxiomBIso A).toShift b z ((dgShiftFunctor A a).obj x) i').symm
-          ((dgCategory A).comp hi (dgAddIso A a b x).hom.1 α)) =
+          ((dgCategory A).comp hi (dgAddIso A a b x).hom.val α)) =
       Cochain.rightUnshift α (i' + b + a) (by omega) := by
   refine ((dgShiftAxiomBIso A).toShift a z x (i' + b)).symm_apply_eq.mpr ?_
   refine ((dgShiftAxiomBIso A).toShift b z ((dgShiftFunctor A a).obj x) i').symm_apply_eq.mpr ?_
@@ -267,7 +267,7 @@ theorem heq_dgToShift_add_symm (a b : ℤ) (x z : CochainComplex A ℤ) (i i' : 
     HEq (((dgShiftAxiomBIso A).toShift a z x (i' + b)).symm
           (((dgShiftAxiomBIso A).toShift b z
               (((dgShiftAxiomBIso A).shiftFunctor a).obj x) i').symm
-            ((dgCategory A).comp hi ((dgShiftAxiomBIso A).addIso a b x).hom.1 α)))
+            ((dgCategory A).comp hi ((dgShiftAxiomBIso A).addIso a b x).hom.val α)))
       (((dgShiftAxiomBIso A).toShift (a + b) z x i).symm α) := by
   refine HEq.trans (heq_of_eq (dgToShift_add_symm A a b x z i i' hi α)) ?_
   exact heq_rightUnshift A x z (a + b) i (i' + b + a) (i + (a + b)) α (by omega) (by omega)

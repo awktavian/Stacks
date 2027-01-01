@@ -103,18 +103,18 @@ where the sum does not vanish is a point where one of the summands does not vani
 its relative dimension. -/
 theorem exists_cycleGroup_finsum (C : ChowSituation.{u}) {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (k : ℤ) {J : Type u} (c : J → CycleGroup C p k) (E : J → Set X)
-    (hE : LocallyFinite E) (hsub : ∀ j, Function.support (fun x ↦ (c j).1 x) ⊆ E j) :
-    ∃ γ : CycleGroup C p k, ∀ x : X, γ.1 x = ∑ᶠ j : J, (c j).1 x := by
-  have hloc := locallyFiniteSupport_finsum_of_locallyFinite E hE (fun j x ↦ (c j).1 x) hsub
-    fun j ↦ (c j).1.locallyFiniteSupport
-  refine ⟨⟨⟨fun x ↦ ∑ᶠ j : J, (c j).1 x, by simp, fun z _ ↦ hloc z⟩, ?_⟩, fun _ ↦ rfl⟩
+    (hE : LocallyFinite E) (hsub : ∀ j, Function.support (fun x ↦ (c j).val x) ⊆ E j) :
+    ∃ γ : CycleGroup C p k, ∀ x : X, γ.val x = ∑ᶠ j : J, (c j).val x := by
+  have hloc := locallyFiniteSupport_finsum_of_locallyFinite E hE (fun j x ↦ (c j).val x) hsub
+    fun j ↦ (c j).val.locallyFiniteSupport
+  refine ⟨⟨⟨fun x ↦ ∑ᶠ j : J, (c j).val x, by simp, fun z _ ↦ hloc z⟩, ?_⟩, fun _ ↦ rfl⟩
   rw [mem_cyclesOfDimension_iff_forall_point]
   intro x hx
-  obtain ⟨j, hj⟩ : ∃ j : J, (c j).1 x ≠ 0 := by
+  obtain ⟨j, hj⟩ : ∃ j : J, (c j).val x ≠ 0 := by
     by_contra h
     push Not at h
     exact hx (finsum_eq_zero_of_forall_eq_zero h)
-  exact (mem_cyclesOfDimension_iff_forall_point C p k _).1 (c j).2 x hj
+  exact (mem_cyclesOfDimension_iff_forall_point C p k _).1 (c j).property x hj
 
 /-! ### The situation adapted to a global section of the first module -/
 
@@ -180,7 +180,7 @@ theorem withSectionGeneratorsL_ratioL_eq_one (hs : s ≠ 0) (i : ℱ.Index)
     (hξ : ¬ Stacks.Divisors.zeroScheme X L s ≤ integralComponentAt (ℱ.componentPoint i)) :
     (ℱ.withSectionGeneratorsL s).ratioL i = 1 := by
   refine ((ℱ.withSectionGeneratorsL s).ratioL_eq_one_iff i).mpr ?_
-  show toGenericStalk L (ℱ.componentPoint i) (gysinGenerator L s (ℱ.componentPoint i)) =
+  change toGenericStalk L (ℱ.componentPoint i) (gysinGenerator L s (ℱ.componentPoint i)) =
     ℱ.sectionL
   rw [gysinGenerator_eq_germ L s hs hξ,
     toGenericStalk_germ (Opens.mem_top (ℱ.componentPoint i)) (Opens.mem_top (genericPoint X))]
@@ -191,7 +191,7 @@ zero**: the order of the constant rational function `1`. -/
 theorem orderL_eq_zero_of_ratioL_eq_one {i : ℱ.Index} (h : ℱ.ratioL i = 1) : ℱ.orderL i = 0 := by
   rw [ℱ.orderL_eq_ord_ratioL i, h,
     ← map_one (algebraMap (X.presheaf.stalk (ℱ.componentPoint i)) X.functionField)]
-  exact Scheme.ord_algebraMap_of_isUnit (ℱ.coheight_componentPoint i) isUnit_one
+  exact Scheme.ord_algebraMap_eq_zero_of_isUnit isUnit_one
 
 end KeyFormulaSituation
 
@@ -220,26 +220,26 @@ and the component comparison of Stacks 02T8, whose witnesses lie inside `Z_i ∩
 only carriers inside `D`; see the module documentation. -/
 theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
     (hn : schemeDeltaDimension C p = ((k + 2 : ℤ) : EInt))
-    (s : Γ(L, ⊤)) (hs : s ≠ 0) (ℱ : KeyFormulaSituation L N)
+    (s : Γ(L, ⊤)) (ℱ : KeyFormulaSituation L N)
     (hratio : ∀ i, ¬ Stacks.Divisors.zeroScheme X L s ≤
       integralComponentAt (ℱ.componentPoint i) → ℱ.ratioL i = 1)
     (hgenL : ∀ i, ¬ Stacks.Divisors.zeroScheme X L s ≤
         integralComponentAt (ℱ.componentPoint i) →
       ℱ.localGeneratorL i = L.presheaf.germ ⊤ (ℱ.componentPoint i) trivial s)
     (β : CycleGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k)
-    (hβ : ∀ z : (Stacks.Divisors.zeroScheme X L s).subscheme, β.1 z =
+    (hβ : ∀ z : (Stacks.Divisors.zeroScheme X L s).subscheme, β.val z =
       ∑ᶠ i : ℱ.Index, ℱ.orderN i *
         (gysinComponentCycle C p k L s (firstChernComponentClass C p k L)
           (integralComponentAt (ℱ.componentPoint i)) (isIntegral_integralComponentAt _)
-          (ℱ.schemeDeltaDimension_integralComponentAt_componentPoint C p k hn i)).1 z)
+          (ℱ.schemeDeltaDimension_integralComponentAt_componentPoint C p k hn i)).val z)
     (δ : CycleGroup C p k)
-    (hδ : ∀ x : X, δ.1 x = ∑ᶠ i : ℱ.Index, ℱ.orderL i *
+    (hδ : ∀ x : X, δ.val x = ∑ᶠ i : ℱ.Index, ℱ.orderL i *
       (properPushforward C ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ p) p
         (integralComponentAt (ℱ.componentPoint i)).subschemeι rfl k
         (chernCycleOfRestrictedStalk C p k N (integralComponentAt (ℱ.componentPoint i))
           (isIntegral_integralComponentAt _)
           (ℱ.schemeDeltaDimension_integralComponentAt_componentPoint C p k hn i)
-          (genericPointOf_integralComponentAt _) (ℱ.localGeneratorN i))).1 x) :
+          (genericPointOf_integralComponentAt _) (ℱ.localGeneratorN i))).val x) :
     IsRationallyEquivalentToZeroWithin C p k
       (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
         (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k β - δ)
@@ -274,7 +274,7 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
         (ℱ.localGeneratorN i))
     with hdvN
   -- each family is supported on its own member
-  have hsuppgc : ∀ i : ℱ.Index, Function.support (fun y ↦ (gc i).1 y) ⊆
+  have hsuppgc : ∀ i : ℱ.Index, Function.support (fun y ↦ (gc i).val y) ⊆
       ((integralComponentAt (ℱ.componentPoint i)).support : Set X) := by
     intro i y hy
     simp only [hgc] at hy
@@ -290,7 +290,7 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
       (c : CycleGroup C ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ p) k),
       Function.support (fun y ↦ (properPushforward C
         ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ p) p
-        (integralComponentAt (ℱ.componentPoint i)).subschemeι rfl k c).1 y) ⊆
+        (integralComponentAt (ℱ.componentPoint i)).subschemeι rfl k c).val y) ⊆
       ((integralComponentAt (ℱ.componentPoint i)).support : Set X) := by
     intro i c
     rw [← Scheme.IdealSheafData.range_subschemeι]
@@ -298,16 +298,16 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
       ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ p) p
       (integralComponentAt (ℱ.componentPoint i)).subschemeι rfl k _
   have hfin : ∀ (w : ℱ.Index → ℤ) (c : ℱ.Index → CycleGroup C p k),
-      (∀ i, Function.support (fun y ↦ (c i).1 y) ⊆
+      (∀ i, Function.support (fun y ↦ (c i).val y) ⊆
         ((integralComponentAt (ℱ.componentPoint i)).support : Set X)) →
-      ∀ y : X, (Function.support fun i : ℱ.Index ↦ w i * (c i).1 y).Finite :=
-    fun w c hc y ↦ finite_support_of_locallyFinite _ hlocal (fun i y ↦ w i * (c i).1 y)
+      ∀ y : X, (Function.support fun i : ℱ.Index ↦ w i * (c i).val y).Finite :=
+    fun w c hc y ↦ finite_support_of_locallyFinite _ hlocal (fun i y ↦ w i * (c i).val y)
       (fun i y hy ↦ hc i (right_ne_zero_of_mul (by exact hy))) y
   -- the Gysin cycle, pushed forward to `X`, is the weighted sum of the `gc i`
   have hpushβ : ∀ y : X,
       (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
-          (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k β).1 y =
-        ∑ᶠ i : ℱ.Index, ℱ.orderN i * (gc i).1 y := by
+          (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k β).val y =
+        ∑ᶠ i : ℱ.Index, ℱ.orderN i * (gc i).val y := by
     intro y
     by_cases hr : y ∈ Set.range (Stacks.Divisors.zeroScheme X L s).subschemeι.base
     · obtain ⟨z, rfl⟩ := hr
@@ -340,24 +340,24 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
           (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorN i) -
         ℱ.orderN i • chernCycleOfRestrictedStalk C p k L
           (integralComponentAt (ℱ.componentPoint i)) (isIntegral_integralComponentAt _)
-          (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i))).1 :=
+          (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i))).val :=
     fun _ ↦ rfl
   have hleft : ∀ y : X, (ℱ.toKeyFormulaData C p).leftCoeff C p y =
-      ∑ᶠ i : ℱ.Index, (ℱ.orderL i * (dvN i).1 y - ℱ.orderN i * (dvL i).1 y) := by
+      ∑ᶠ i : ℱ.Index, (ℱ.orderL i * (dvN i).val y - ℱ.orderN i * (dvL i).val y) := by
     intro y
-    show ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C p
+    change ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C p
       (integralComponentAt (ℱ.componentPoint i))
       ((ℱ.toKeyFormulaData C p).componentDifference i) y = _
     refine finsum_congr fun i ↦ ?_
     rw [hcd i]
-    show (properPushforward C ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ p) p
+    change (properPushforward C ((integralComponentAt (ℱ.componentPoint i)).subschemeι ≫ p) p
       (integralComponentAt (ℱ.componentPoint i)).subschemeι rfl k
       (ℱ.orderL i • chernCycleOfRestrictedStalk C p k N
           (integralComponentAt (ℱ.componentPoint i)) (isIntegral_integralComponentAt _)
           (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorN i) -
         ℱ.orderN i • chernCycleOfRestrictedStalk C p k L
           (integralComponentAt (ℱ.componentPoint i)) (isIntegral_integralComponentAt _)
-          (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i))).1 y = _
+          (hdim i) (genericPointOf_integralComponentAt _) (ℱ.localGeneratorL i))).val y = _
     rw [properPushforward_sub, hzsmul i, hzsmul i]
     simp only [hdvL, hdvN]
     rfl
@@ -367,7 +367,7 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
       (deltaDimensionFunction_apply C p)
     rwa [show (k + 2 - 2 : ℤ) = k from by ring] at h
   obtain ⟨α, hαval⟩ : ∃ α : CycleGroup C p k,
-      ∀ y : X, α.1 y = (ℱ.toKeyFormulaData C p).leftCoeff C p y :=
+      ∀ y : X, α.val y = (ℱ.toKeyFormulaData C p).leftCoeff C p y :=
     ⟨⟨(ℱ.toKeyFormulaData C p).leftCycle C p, hmemα⟩, fun _ ↦ rfl⟩
   -- the key formula: `α` is rationally equivalent to zero inside `D`
   have hαzero : IsRationallyEquivalentToZeroWithin C p k α
@@ -377,11 +377,11 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
       (fun i hi ↦ hratio i fun hle ↦ hi ((le_integralComponentAt_iff_mem_support _ _).1 hle))
       hdim α hαval).mono ?_
     refine Set.iUnion_subset fun j ↦ ?_
-    have hcl : (((ℱ.toKeyFormulaData C p).component j.1).support : Set X) =
-        closure {ℱ.componentPoint j.1} := coe_support_integralComponentAt _
+    have hcl : (((ℱ.toKeyFormulaData C p).component j.val).support : Set X) =
+        closure {ℱ.componentPoint j.val} := coe_support_integralComponentAt _
     rw [hcl]
     exact ((Stacks.Divisors.zeroScheme X L s).support.isClosed.closure_subset_iff).mpr
-      (Set.singleton_subset_iff.mpr j.2)
+      (Set.singleton_subset_iff.mpr j.property)
   -- the component comparisons, summed over the locally finite family
   have hsum : IsRationallyEquivalentToZeroWithin C p k
       (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
@@ -398,11 +398,11 @@ theorem isRationallyEquivalentToZeroWithin_properPushforward_gysinCycle_sub
           (ℱ.componentPoint i) (hdim i) (ℱ.isStalkBasis_localGeneratorL i) (hgenL i))
         (ℱ.orderN i) fun x ↦ ?_
       rfl
-    · have hzs : ∀ i : ℱ.Index, ((ℱ.orderN i • (gc i - dvL i) : CycleGroup C p k)).1 y =
-          ℱ.orderN i * ((gc i).1 y - (dvL i).1 y) := fun _ ↦ rfl
-      show (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
-        (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k β).1 y - δ.1 y + α.1 y = _
-      have hdvsupp : ∀ i, Function.support (fun y ↦ (dvL i).1 y) ⊆
+    · have hzs : ∀ i : ℱ.Index, ((ℱ.orderN i • (gc i - dvL i) : CycleGroup C p k)).val y =
+          ℱ.orderN i * ((gc i).val y - (dvL i).val y) := fun _ ↦ rfl
+      change (properPushforward C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) p
+        (Stacks.Divisors.zeroScheme X L s).subschemeι rfl k β).val y - δ.val y + α.val y = _
+      have hdvsupp : ∀ i, Function.support (fun y ↦ (dvL i).val y) ⊆
           ((integralComponentAt (ℱ.componentPoint i)).support : Set X) := fun i ↦ hsuppdv i _
       rw [hpushβ y, hδ y, hαval y, hleft y,
         finsum_sub_distrib (hfin ℱ.orderL dvN (fun i ↦ hsuppdv i _) y)

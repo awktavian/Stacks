@@ -66,6 +66,8 @@ that tag type-check.
 * [Stacks Project, Tag 0A0G](https://stacks.math.columbia.edu/tag/0A0G)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedToposHom.isIso_denseReplacementHom_j'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -74,19 +76,19 @@ universe u
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom.{u, u, u, u, u, u} X Y)
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom.{u, u, u, u, u, u} X Y)
   {C' : Type u} [SmallCategory C'] (J' : GrothendieckTopology C') (v : X.C ⥤ C')
   [v.IsDenseSubsite X.J J']
   {D' : Type u} [SmallCategory D'] (K' : GrothendieckTopology D') (w : Y.C ⥤ D')
   [w.IsDenseSubsite Y.J K']
-  (hs : RingedSite.Hom (denseReplacement X J' v).toRingedSite
-    (denseReplacement Y K' w).toRingedSite)
+  (hs : RingedSite.Hom (denseReplacement X J' v)
+    (denseReplacement Y K' w))
   (τ : TwoIso.{u, u, u, u, u, u} (A := X) (B := denseReplacement Y K' w)
     (RingedToposHom.comp.{u, u, u, u, u, u, u, u, u} (Y := denseReplacement X J' v)
       hs.ringedToposHom (denseReplacementHom X J' v))
     (RingedToposHom.comp.{u, u, u, u, u, u, u, u, u} (denseReplacementHom Y K' w) f))
   (I : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))))
 
 include τ in
 /-- **The sheaves of ideals match along the square of [Stacks, Tag 03CR].** The ideal

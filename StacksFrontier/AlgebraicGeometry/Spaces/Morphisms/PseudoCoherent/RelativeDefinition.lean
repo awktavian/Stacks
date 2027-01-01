@@ -135,6 +135,9 @@ local instance as in `StacksFrontier/AlgebraicGeometry/PseudoCoherent/Relative.l
 * [Stacks Project, Tag 03XF](https://stacks.math.columbia.edu/tag/03XF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite

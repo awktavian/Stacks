@@ -90,8 +90,8 @@ omit [IsAffineHom (pullback.diagonal (terminal.from X))]
 /-- **The Alexander–Whitney product commutes with refinement**: restricting `boxCup` of two Čech
 cochains to the refined product covering gives `boxCup` of their restrictions. -/
 theorem refCochain_boxCup {n : ℕ} (pq : Idx n)
-    (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.1.1)
-    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.1.2) :
+    (c : Cochain (sectionsK X (structureRingHom f) F) CX.U pq.val.1)
+    (e : Cochain (sectionsK Y (structureRingHom g) G) CY.U pq.val.2) :
     refCochain _ _ _ (Prod.map rX rY) (prodCover_refines f g CX CX' CY CY' rX hrX rY hrY) n
         (boxCup f g CX CY F G pq c e) =
       boxCup f g CX' CY' F G pq (refCochain _ CX.U CX'.U rX hrX _ c)
@@ -108,8 +108,8 @@ theorem kunnethIsoOfCovers_eq_of_refines (n : ℕ) :
     kunnethIsoOfCovers f g CX' CY' F G n = kunnethIsoOfCovers f g CX CY F G n := by
   refine LinearEquiv.symm_bijective.injective (LinearEquiv.toLinearMap_injective
     (DirectSum.linearMap_ext k fun pq => TensorProduct.ext' fun a b => ?_))
-  obtain ⟨α, rfl⟩ := (cechEquivX f CX F pq.1.1).surjective a
-  obtain ⟨β, rfl⟩ := (cechEquivX g CY G pq.1.2).surjective b
+  obtain ⟨α, rfl⟩ := (cechEquivX f CX F pq.val.1).surjective a
+  obtain ⟨β, rfl⟩ := (cechEquivX g CY G pq.val.2).surjective b
   obtain ⟨c, hc, rfl⟩ := Hmk_surjective _ _ α
   obtain ⟨e, he, rfl⟩ := Hmk_surjective _ _ β
   simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]

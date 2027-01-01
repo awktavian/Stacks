@@ -51,6 +51,10 @@ construction of `𝐏(ℰ)`.
 * [Stacks Project, Tag 0ERT](https://stacks.math.columbia.edu/tag/0ERT)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -70,7 +74,7 @@ def IsProjectiveBundleProjection : MorphismProperty ((BigFppfOver B S hS)ᵒᵖ 
   fun P X π => ∃ (hX : IsAlgebraicSpace B S hS X) (E : Modules.{u, u} B S hS X hX) (s : ℕ)
     (_ : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X hX) E (s + 1))
     (hqc : E.IsQuasicoherentOnSite) (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
-    (e : P ≅ (@projectiveBundle B S hS ⟨X, hX⟩ E hqc hfree).1),
+    (e : P ≅ (@projectiveBundle B S hS ⟨X, hX⟩ E hqc hfree).obj),
       e.hom ≫ (@projectiveBundleProj B S hS ⟨X, hX⟩ E hqc hfree).hom = π
 
 /-- **The projective bundle towers**: the finite composites of projective bundle projections,
@@ -99,7 +103,7 @@ theorem isProjectiveBundleProjection_projectiveBundleDatum_proj
       (projectiveBundleDatum E s hE).proj := by
   let := isQuasicoherentOnSite_of_rank E hE
   have key : ∃ (e : (projectiveBundleDatum E s hE).space ≅
-      (projectiveBundle (X := goodSpace hX) E (isFiniteLocallyFreeOnSite_of_rank E hE)).1),
+      (projectiveBundle (X := goodSpace hX) E (isFiniteLocallyFreeOnSite_of_rank E hE)).obj),
       e.hom ≫ (projectiveBundleProj (X := goodSpace hX) E
         (isFiniteLocallyFreeOnSite_of_rank E hE)).hom = (projectiveBundleDatum E s hE).proj :=
     ⟨Iso.refl _, Category.id_comp _⟩
@@ -113,22 +117,22 @@ theorem hasSplittingStep_of_epi_of_algebraicSpace
     (Q : MorphismProperty ((BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u))
     (E : Modules.{u, u} D.site D.base D.base_mem X hX.1) (s : ℕ)
     (hE : IsFiniteLocallyFreeOfRank D sX hX E (s + 1))
-    {Z : AlgebraicSpaces D.site D.base D.base_mem} (sZ : Z.1 ⟶ D.space) (hZ : D.IsGood sZ)
+    {Z : AlgebraicSpaces D.site D.base D.base_mem} (sZ : Z.obj ⟶ D.space) (hZ : D.IsGood sZ)
     (π : Z ⟶ goodSpace hX) (hπ : π.hom ≫ sX = sZ) (d : ℕ)
     (hflat : IsFlat D.site D.base D.base_mem π.hom)
     (hd : HasRelativeDimension d D.site D.base D.base_mem π.hom) (hQ : Q π.hom)
     (hinj : HasInjectiveChowBaseChange.{v} D sX π.hom d)
-    (L : Modules.{u, u} D.site D.base D.base_mem Z.1 Z.2)
+    (L : Modules.{u, u} D.site D.base D.base_mem Z.obj Z.property)
     (τ : (modulePullback D.site D.base D.base_mem π).obj E ⟶ L) [Epi τ]
     (hLinv : IsInvertibleModule Z L) :
     HasSplittingStep.{v} D Q sX hX E s :=
   have : Stacks.SheafOfModules.IsInvertible
-      (smallEtaleRingedSite D.site D.base D.base_mem Z.1 Z.2).O.obj
+      (smallEtaleRingedSite D.site D.base D.base_mem Z.obj Z.property).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite D.site D.base D.base_mem Z.1 Z.2).O).property L := hLinv
+        (smallEtaleRingedSite D.site D.base D.base_mem Z.obj Z.property).O).property L := hLinv
   hasSplittingStep_of_epi D Q sX hX E s hE sZ hZ π.hom hπ d hflat hd hQ hinj L τ
     (RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible' _ _
-      (smallEtaleRingedSite_isLocallyRinged D.site D.base D.base_mem Z.1 Z.2)) hLinv
+      (smallEtaleRingedSite_isLocallyRinged D.site D.base D.base_mem Z.obj Z.property)) hLinv
 
 /-- **The projective bundle is a splitting step.** For a module `ℰ` of rank `s + 1` on a good
 algebraic space `X/B`, the projective bundle `π : 𝐏(ℰ) ⟶ X`, flat of relative dimension `s`,

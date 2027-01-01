@@ -133,7 +133,7 @@ private theorem exists_cover_isColimitCofanOfRank_of_coversTop {C : Type u} [Cat
         ∀ i, ∃ ι : ∀ _ : Fin r, SheafOfModules.unit (R.over (V i)) ⟶ M.over (V i),
           Nonempty (IsColimit (Cofan.mk (M.over (V i)) ι)) := by
   refine ⟨Σ Z : C, { g : Z ⟶ W // (Sieve.ofObjects Y W).arrows g }, fun x => x.1,
-    fun x => x.2.1, ?_, ?_⟩
+    fun x => x.2.val, ?_, ?_⟩
   · refine J.superset_covering ?_ (hY W)
     intro Z g hg
     exact Sieve.ofArrows_mk _ _ (⟨Z, g, hg⟩ : Σ Z : C, { g : Z ⟶ W // _ })

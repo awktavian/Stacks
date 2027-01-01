@@ -141,8 +141,8 @@ attribute [local instance 100000] HasDerivedCategory.standard
 theorem nonempty_iso_biproduct_homology (V : DerivedCategory (Spec (.of k)).Modules) (a b : ℤ)
     [V.IsGE a] [V.IsLE b] :
     Nonempty (V ≅ ⨁ fun i : Finset.Icc a b =>
-      (DerivedCategory.singleFunctor _ i.1).obj
-        ((DerivedCategory.homologyFunctor _ i.1).obj V)) := by
+      (DerivedCategory.singleFunctor _ i.val).obj
+        ((DerivedCategory.homologyFunctor _ i.val).obj V)) := by
   let := HasExt.standard (Spec (.of k)).Modules
   exact DerivedCategory.nonempty_iso_biproduct_singleFunctor_obj_homology_of_forall_ext_two_eq_zero
     V a b fun _ B e => by
@@ -238,7 +238,7 @@ theorem mem_window_of_isCoherent_homology (V : DerivedCategory (Spec (.of k)).Mo
   obtain ⟨e⟩ := nonempty_iso_biproduct_homology k V a b
   exact ObjectProperty.prop_of_iso _ e.symm
     (prop_biproduct_retractClosure_binaryProductsClosure P (hsingle a ⟨le_rfl, hle⟩) _
-      fun i => hR i.1 (Finset.mem_Icc.1 i.2))
+      fun i => hR i.val (Finset.mem_Icc.1 i.property))
 
 end AlgebraicGeometry.SpecFieldDerived
 

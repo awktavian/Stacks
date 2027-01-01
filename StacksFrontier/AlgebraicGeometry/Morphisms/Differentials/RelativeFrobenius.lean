@@ -92,7 +92,7 @@ theorem Scheme.Hom.relativeDifferentials_hom_ext {X S : Scheme.{u}} {f : X ⟶ S
     (inverseImageStructureMap f) T
     ((SheafOfModules.universalDerivation (inverseImageStructureMap f)).postcomp ψ₁.val)
   refine (hu ψ₁ rfl).trans (hu ψ₂ ?_).symm
-  apply PresheafOfModules.Derivation.ext
+  apply PresheafOfModulesOfCommRing.Derivation.ext
   ext U a
   exact (e U.unop a).symm
 
@@ -165,7 +165,7 @@ theorem Scheme.Hom.isIso_toRelativeDifferentials_of_d_inverseImageStructureMap
   have hρd : ∀ (U : X.Opens) (a : Γ(X, U)),
       (ρ.val.app (.op U)).hom ((universalRelativeDerivation f).d a)
         = (universalRelativeDerivation (f ≫ g)).d a := fun U a =>
-    PresheafOfModules.Derivation.congr_d hρ a
+    PresheafOfModulesOfCommRing.Derivation.congr_d hρ a
   refine ⟨ρ, relativeDifferentials_hom_ext fun U a => ?_,
     relativeDifferentials_hom_ext fun U a => ?_⟩
   · exact (congrArg (fun z => (ρ.val.app (.op U)).hom z)
@@ -308,7 +308,7 @@ theorem d_appLE_relativeFrobenius_eq_zero_of_isAffineOpen
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id] at h
     rw [h, hj, Scheme.ΓSpecIso_naturality]
   rw [hfinal]
-  exact (((Scheme.ΓSpecIso Kc).hom.hom) ((ψ.appLE V ⊤ hψV).hom b₀)).2
+  exact (((Scheme.ΓSpecIso Kc).hom.hom) ((ψ.appLE V ⊤ hψV).hom b₀)).property
 
 include hPB hb in
 /-- The universal relative derivation of `X` over `S` annihilates every local section of the

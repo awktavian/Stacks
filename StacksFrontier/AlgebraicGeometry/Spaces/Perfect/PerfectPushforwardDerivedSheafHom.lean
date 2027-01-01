@@ -51,18 +51,26 @@ right derived functor of the pushforward of modules, as in Stacks 0DKJ.
 * [Stacks Project, Tag 08JJ](https://stacks.math.columbia.edu/tag/08JJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_obj_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] smallEtaleRingedSite_essentiallySmall
   Stacks.hasSheafCompose_forget₂_commRingCat pointTopology isGrothendieckAbelian_modules
 
@@ -71,9 +79,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 /-- **`Rf_* RSheafHom(E, 𝒢^•) ≅ Rf_*(E^∨ ⊗^L 𝒢^•)` for a perfect `E`**: the direct image of the
 identification `RSheafHom(E, 𝒢^•) ≅ E^∨ ⊗^L 𝒢^•` of Stacks 08JJ. -/
 def derivedSheafHomPushforwardIsoTensorDual (f : X ⟶ Y)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj G) ≅
       (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
@@ -89,12 +97,12 @@ complex of coherent `𝒪_X`-modules, flat over `Y`, with support proper over `Y
 theorem isPerfect_derivedModulePushforward_smallEtaleDerivedSheafHom
     (hTop : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E)
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (hY : IsNoetherian B S hS hTop Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hG : FlatProperSupportComplex B S hS f hf G) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
         (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj (DerivedCategory.Q.obj G))) :=
   RingedSite.IsPerfect.of_iso _

@@ -225,7 +225,7 @@ end Between
 /-- Pushing forward along base change and shrinking the domain to the site algebras commute, on
 the nose: both read a module-valued functor on all `A'`-algebras at `B ⊗_A A'`, for `B` an
 algebra of the site. -/
-theorem pushforwardOn_restrictDomain (G' : ModuleValuedFunctor.{w, u} A') :
+theorem pushforwardOn_restrictDomain (G' : PresheafOfModules.{w} (algebraRingDiagram.{u} A')) :
     pushforwardOn f P hcl
         ((restrictDomain.{w, u} (siteAlgebraInclusion.{u, u} A' P) (𝟭 _)).obj G') =
       (restrictDomain.{w, u} (siteAlgebraInclusion.{u, u} A P) (𝟭 _)).obj

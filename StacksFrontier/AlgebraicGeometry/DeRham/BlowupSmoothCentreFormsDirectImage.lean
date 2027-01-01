@@ -497,8 +497,8 @@ theorem isIso_formsDirectImage_of_smooth (hbc1 : BlowupFormsFlatBaseChange.{u})
         have hxW : x ∈ W := hx
         have hempty : IsEmpty ↥(i ⁻¹ᵁ W) := by
           refine ⟨fun y => ?_⟩
-          have hy : i.base y.1 ∈ W := y.2
-          exact hy ⟨y.1, rfl⟩
+          have hy : i.base y.val ∈ W := y.property
+          exact hy ⟨y.val, rfl⟩
         have hIE : IsEmpty ↥(i ⁻¹ᵁ W).toScheme := hempty
         have := isIso_blowUpToBase_of_ker_eq_top (restrictCentre i W)
           (AlgebraicGeometry.Scheme.ker_eq_top_of_isEmpty _)

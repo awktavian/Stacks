@@ -177,11 +177,11 @@ theorem exists_open_geometricallyIrreducible_of_universalHomeomorphismCover
   refine ⟨⟨a '' (e.hom ⁻¹' (V'' : Set (Spec Γ(Y', ⊤)))),
     hao _ (V''.isOpen.preimage e.hom.continuous)⟩, ⟨⟨a y₀, y₀, ?_, rfl⟩⟩, ?_⟩
   · rw [Set.mem_preimage, hy₀]
-    exact v''.2
+    exact v''.property
   · rw [geometricallyIrreducible_morphismRestrict_iff_forall]
     intro w
-    obtain ⟨y', hy', hy'eq⟩ : ∃ y' : Y', e.hom y' ∈ V'' ∧ a y' = w.1 := by
-      obtain ⟨y', hy', hy'eq⟩ := w.2
+    obtain ⟨y', hy', hy'eq⟩ : ∃ y' : Y', e.hom y' ∈ V'' ∧ a y' = w.val := by
+      obtain ⟨y', hy', hy'eq⟩ := w.property
       exact ⟨y', hy', hy'eq⟩
     have hkey := key y' hy'
     rw [hy'eq] at hkey

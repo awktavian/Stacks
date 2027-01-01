@@ -70,7 +70,7 @@ projection `U ×_V T ⟶ T`, a base change of the morphism below `φ`. This is
 flatness. -/
 theorem exists_restrictionPushforwardComparison_app_eq_of_flat
     (hφ : Flat (B.inclusion.map (p.map φ).left))
-    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)) :
+    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)) :
     ∃ φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
         (etaleIndex B E h S hS p hp y).obj T,
@@ -103,14 +103,14 @@ theorem exists_restrictionPushforwardComparison_app_eq_of_flat
       (A : Over ((p ⋙ Over.forget (B.obj hS)).obj z)),
       IsIso (B.inclusion.map ((Over.post (X := z) (p ⋙ Over.forget (B.obj hS))
         ).asEquivalence.counit.app A).left) := fun z _ A => by
-    show IsIso ((Over.forget _ ⋙ B.inclusion).map _)
+    change IsIso ((Over.forget _ ⋙ B.inclusion).map _)
     infer_instance
   exact @key _ _ _ _ _ _ _ _ (hiso y _) (hiso x _) hproj hfst
 
 /-- An arrow of `𝒳` out of the image of an étale arrow followed by a flat one lies over a flat
 morphism of schemes. -/
 theorem flat_etaleIndex_map_comp
-    {T T' : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+    {T T' : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
     (a : T ⟶ T') {z : 𝒳} (ψ : (etaleIndex B E h S hS p hp x).obj T' ⟶ z)
     (hψ : Flat (B.inclusion.map (p.map ψ).left)) :
     Flat (B.inclusion.map (p.map ((etaleIndex B E h S hS p hp x).map a ≫ ψ)).left) := by
@@ -129,12 +129,12 @@ private theorem bijective_restrictionBaseChange_etaleIndex_map_comp
           Function.Bijective (Stacks.PresheafOfModules.restrictionBaseChange.{v, w, u, m}
             (R := (structureSheaf B S hS p hp τ hτ).obj)
             (commRestrictModule B S hS p hp τ hτ F) e.op))
-    {T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)}
+    {T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)}
     (hT : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj y).left.1 (contains_base B E h S hS p y)).obj T))
-    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+      ((SmallEtale.toScheme E (p.obj y).left.obj (contains_base B E h S hS p y)).obj T))
+    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
     (hW : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj x).left.1 (contains_base B E h S hS p x)).obj W))
+      ((SmallEtale.toScheme E (p.obj x).left.obj (contains_base B E h S hS p x)).obj W))
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T) ⟶
@@ -162,12 +162,12 @@ theorem exists_restrictModulePullbackComparisonUnivLE_app_eq_of_flatCartesian
             (R := (structureSheaf B S hS p hp τ hτ).obj)
             (commRestrictModule B S hS p hp τ hτ F) e.op))
     (hφ : Flat (B.inclusion.map (p.map φ).left))
-    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
     (hT : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj y).left.1 (contains_base B E h S hS p y)).obj T))
-    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+      ((SmallEtale.toScheme E (p.obj y).left.obj (contains_base B E h S hS p y)).obj T))
+    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
     (hW : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj x).left.1 (contains_base B E h S hS p x)).obj W))
+      ((SmallEtale.toScheme E (p.obj x).left.obj (contains_base B E h S hS p x)).obj W))
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     (s : (restrictModuleToSmallEtale B E h S hS p hp x τ hτ F).obj (op W)) :
     ∃ t, (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app (op W) t = s := by
@@ -191,12 +191,12 @@ theorem eq_zero_of_mem_pullbackUnitSpan_of_flatCartesian
             (R := (structureSheaf B S hS p hp τ hτ).obj)
             (commRestrictModule B S hS p hp τ hτ F) e.op))
     (hφ : Flat (B.inclusion.map (p.map φ).left))
-    (T : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y))
+    (T : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y))
     (hT : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj y).left.1 (contains_base B E h S hS p y)).obj T))
-    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
+      ((SmallEtale.toScheme E (p.obj y).left.obj (contains_base B E h S hS p y)).obj T))
+    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
     (hW : _root_.AlgebraicGeometry.IsAffine
-      ((SmallEtale.toScheme E (p.obj x).left.1 (contains_base B E h S hS p x)).obj W))
+      ((SmallEtale.toScheme E (p.obj x).left.obj (contains_base B E h S hS p x)).obj W))
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj T)
     {q : ((PresheafOfModules.pullback.{max u m}
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).obj
@@ -226,7 +226,7 @@ theorem isLocallyInjective_restrictModulePullbackComparisonUnivLE_of_flatCartesi
             (commRestrictModule B S hS p hp τ hτ F) e.op))
     (hφ : Flat (B.inclusion.map (p.map φ).left)) :
     Presheaf.IsLocallyInjective
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F)) := by
   constructor
@@ -261,7 +261,7 @@ theorem isLocallyInjective_restrictModulePullbackComparisonUnivLE_of_flatCartesi
       hφ T hT (SmallEtale.isAffine_affineImageCover_X E _ _ W'' i) _ hm hc
     rw [(P.map ((SmallEtale.affineImageCover E _ _ W'').f i ≫ g).op).hom.map_sub] at h0
     exact sub_eq_zero.1 h0
-  show P.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op y₁ =
+  change P.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op y₁ =
     P.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op y₂
   rw [Category.assoc, op_comp, PresheafOfModules.map_comp_apply,
     PresheafOfModules.map_comp_apply, key]
@@ -278,7 +278,7 @@ theorem isLocallySurjective_restrictModulePullbackComparisonUnivLE_of_flatCartes
             (commRestrictModule B S hS p hp τ hτ F) e.op))
     (hφ : Flat (B.inclusion.map (p.map φ).left)) :
     Presheaf.IsLocallySurjective
-      (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       ((PresheafOfModules.toPresheaf _).map
         (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F)) := by
   constructor
@@ -299,7 +299,7 @@ theorem isLocallySurjective_restrictModulePullbackComparisonUnivLE_of_flatCartes
     ((SmallEtale.affineImageCover E _ _ W'').f i ≫ a)
     (Q.map ((SmallEtale.affineImageCover E _ _ W'').f i ≫ g).op s')
   refine ⟨P.map j.op t, ?_⟩
-  show (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app (op Z)
+  change (restrictModulePullbackComparisonUnivLE B E h S hS p hp φ τ hτ F).app (op Z)
     (P.map j.op t) = Q.map ((j ≫ (SmallEtale.affineImageCover E _ _ W'').f i) ≫ g).op s'
   rw [PresheafOfModules.naturality_apply, ht, Category.assoc]
   exact (PresheafOfModules.map_comp_apply Q

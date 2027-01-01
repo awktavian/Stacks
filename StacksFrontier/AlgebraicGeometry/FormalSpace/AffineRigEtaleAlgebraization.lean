@@ -123,12 +123,12 @@ def adicQuotientSystem (hA : B.Contains (Spec (.of A))) (f : Spec (.of A) ⟶ S)
     (hI : I.FG) : AdicQuotientSystem B S hS I where
   inSite J := by
     have hsurj : Function.Surjective
-        ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))) := by
+        ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))) := by
       let : TopologicalSpace A := I.adicTopology
       obtain ⟨-, ⟨n, rfl⟩, hn⟩ :=
         (I.ringFilterBasis.moduleFilterBasis (I.adic_module_basis
           (AdicCompletion I A))).toAddGroupFilterBasis.nhds_zero_hasBasis.mem_iff.mp
-          (J.2.1.mem_nhds J.1.zero_mem)
+          (J.property.1.mem_nhds J.val.zero_mem)
       intro y
       obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
       obtain ⟨a, ha⟩ := (I ^ n • (⊤ : Submodule A A)).mkQ_surjective
@@ -143,12 +143,12 @@ def adicQuotientSystem (hA : B.Contains (Spec (.of A))) (f : Spec (.of A) ⟶ S)
       rw [map_sub, AdicCompletion.algebraMap_apply, AdicCompletion.eval_of]
       exact sub_eq_zero.mpr ha
     have : AlgebraicGeometry.IsClosedImmersion (Spec.map (CommRingCat.ofHom
-        ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))))) :=
+        ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))))) :=
       IsClosedImmersion.spec_of_surjective _ hsurj
     exact lt_of_le_of_lt (Scheme.size_le_of_mono_quasiCompact (Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A)))))) hA
+      ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A)))))) hA
   overS J := Spec.map (CommRingCat.ofHom
-    ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A)))) ≫ f
+    ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A)))) ≫ f
   compatible J L h := by
     rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     rfl
@@ -253,6 +253,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] Space.pointTopology
 
+/-- Discrete limits of presheaves on the big fppf site (instance search times out without
+this shortcut in Lean v4.35.0). -/
+local instance (priority := high) hasLimitsOfShape_discrete_affineRigEtaleAlgebraization
+    (J : Type) : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
 /-- A continuous homomorphism over the base between two topological `R`-algebras whose quotient
 systems have the structure morphisms induced by a fixed `Spec R ⟶ S`, given by an `R`-algebra
 map. -/
@@ -260,9 +266,9 @@ private def continuousHomOfAlgHom {R A C : Type u} [CommRing R] [CommRing A] [Co
     [TopologicalSpace A] [TopologicalSpace C] [Algebra R A] [Algebra R C]
     (s : Spec (.of R) ⟶ S) (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C)
     (hD : ∀ J, D.overS J = Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk J.1).comp (algebraMap R A))) ≫ s)
+      ((Ideal.Quotient.mk J.val).comp (algebraMap R A))) ≫ s)
     (hE : ∀ K, E.overS K = Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk K.1).comp (algebraMap R C))) ≫ s)
+      ((Ideal.Quotient.mk K.val).comp (algebraMap R C))) ≫ s)
     (g : A →ₐ[R] C) (hg : Continuous g) : ContinuousHom D E where
   toRingHom := g.toRingHom
   continuous := hg
@@ -270,7 +276,7 @@ private def continuousHomOfAlgHom {R A C : Type u} [CommRing R] [CommRing A] [Co
     rw [hD, hE, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 2
     ext r
-    exact congrArg (Ideal.Quotient.mk K.1) (g.commutes r)
+    exact congrArg (Ideal.Quotient.mk K.val) (g.commutes r)
 
 /-- The identity of a topological ring, as a continuous homomorphism over the base. -/
 private def continuousHomId {A : Type u} [CommRing A] [TopologicalSpace A]
@@ -287,9 +293,9 @@ private def formalSpectrumIsoOfAlgEquiv {R A C : Type u} [CommRing R] [CommRing 
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (s : Spec (.of R) ⟶ S) (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C)
     (hD : ∀ J, D.overS J = Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk J.1).comp (algebraMap R A))) ≫ s)
+      ((Ideal.Quotient.mk J.val).comp (algebraMap R A))) ≫ s)
     (hE : ∀ K, E.overS K = Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk K.1).comp (algebraMap R C))) ≫ s)
+      ((Ideal.Quotient.mk K.val).comp (algebraMap R C))) ≫ s)
     (e : A ≃ₐ[R] C) (he : Continuous e) (he' : Continuous e.symm) :
     formalSpectrum E ≅ formalSpectrum D where
   hom := formalSpectrumMap hA (continuousHomOfAlgHom B S hS s D E hD hE e.toAlgHom he)
@@ -395,11 +401,11 @@ theorem exists_affine_algebraization_of_isRigEtale
       zeroLocusPoints B S hS hR s I = zeroLocusPoints B S hS hR' s' I' := by
     rw [zeroLocusPoints_eq_preimage_pointsToScheme, zeroLocusPoints_eq_preimage_pointsToScheme]
     ext x
-    show Space.pointsToScheme B S hS X (Space.pointsMap B S hS (yoneda.obj X') (yoneda.map f) x)
+    change Space.pointsToScheme B S hS X (Space.pointsMap B S hS (yoneda.obj X') (yoneda.map f) x)
         ∈ PrimeSpectrum.zeroLocus (I : Set R) ↔
       Space.pointsToScheme B S hS X' x ∈ PrimeSpectrum.zeroLocus (I' : Set R')
     rw [Space.pointsToScheme_pointsMap, hfmap]
-    show I ≤ Ideal.comap (algebraMap R R') _ ↔ I' ≤ _
+    change I ≤ Ideal.comap (algebraMap R R') _ ↔ I' ≤ _
     exact Ideal.map_le_iff_le_comap.symm
   let A' := AdicCompletion I' R'
   let : TopologicalSpace A' := I'.adicModuleTopology A'
@@ -409,18 +415,18 @@ theorem exists_affine_algebraization_of_isRigEtale
   have := isIso_completionComparison_adicQuotientSystem B S hS hR' s' I' hI'
   let cmp' := completionComparison B S hS hR' s' I' D' hD'
   have hCE : ∀ K, E.overS K = Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk K.1).comp (algebraMap R C))) ≫ s := by
+      ((Ideal.Quotient.mk K.val).comp (algebraMap R C))) ≫ s := by
     intro K
     obtain ⟨Jw, hJw⟩ := exists_isWeakIdealOfDefinition_le_comap hwA.1 φ.toRingHom φ.continuous K
     rw [← φ.overS Jw K hJw]
-    show Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 φ.toRingHom hJw)) ≫
-        (Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk Jw.1).comp (algebraMap R A))) ≫ s) = _
+    change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val φ.toRingHom hJw)) ≫
+        (Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk Jw.val).comp (algebraMap R A))) ≫ s) = _
     rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     rfl
   have hD'R : ∀ K, D'.overS K = Spec.map (CommRingCat.ofHom
-      ((Ideal.Quotient.mk K.1).comp (algebraMap R A'))) ≫ s := by
+      ((Ideal.Quotient.mk K.val).comp (algebraMap R A'))) ≫ s := by
     intro K
-    show Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.1).comp (algebraMap R' A'))) ≫
+    change Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.val).comp (algebraMap R' A'))) ≫
       Spec.map (CommRingCat.ofHom (algebraMap R R')) ≫ s = _
     rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 3
@@ -490,15 +496,15 @@ theorem exists_affine_algebraization_of_isRigEtale
         quotientStageToAffine B S hS hR' s' I' D' hD' K ≫ f := by
       apply Over.OverMorphism.ext
       apply ObjectProperty.hom_ext
-      show Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 χ.toRingHom hJw)) ≫
-          Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk Jw.1).comp (algebraMap R A))) =
-        Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.1).comp (algebraMap R' A'))) ≫
+      change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val χ.toRingHom hJw)) ≫
+          Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk Jw.val).comp (algebraMap R A))) =
+        Spec.map (CommRingCat.ofHom ((Ideal.Quotient.mk K.val).comp (algebraMap R' A'))) ≫
           Spec.map (CommRingCat.ofHom (algebraMap R R'))
       rw [← Spec.map_comp, ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
       congr 2
       ext r
-      show Ideal.Quotient.mk K.1 (eR' (algebraMap R C r)) =
-        Ideal.Quotient.mk K.1 (algebraMap R' A' (algebraMap R R' r))
+      change Ideal.Quotient.mk K.val (eR' (algebraMap R C r)) =
+        Ideal.Quotient.mk K.val (algebraMap R' A' (algebraMap R R' r))
       rw [eR'.commutes, ← IsScalarTower.algebraMap_apply]
     have hl : formalSpectrumInclusion D' (OrderDual.toDual K) ≫ formalSpectrumMap hwA χ ≫
         cmp ≫ ιX = (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).symm
@@ -556,12 +562,12 @@ theorem exists_affine_algebraization_of_isRigEtale
       Space.pointsToScheme B S hS X '' zeroLocusPoints B S hS hR s I := by
     rw [zeroLocusPoints_eq_preimage_pointsToScheme]
     refine Eq.trans ?_ (Set.image_preimage_eq _ (Space.surjective_pointsToScheme B S hS X)).symm
-    show Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) =
+    change Set.range (PrimeSpectrum.comap (Ideal.Quotient.mk I)) =
       PrimeSpectrum.zeroLocus (I : Set R)
     ext x
     constructor
     · rintro ⟨y, rfl⟩ a ha
-      show Ideal.Quotient.mk I a ∈ y.asIdeal
+      change Ideal.Quotient.mk I a ∈ y.asIdeal
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr ha]
       exact y.asIdeal.zero_mem
     · intro hx
@@ -569,7 +575,7 @@ theorem exists_affine_algebraization_of_isRigEtale
       refine ⟨⟨x.asIdeal.map (Ideal.Quotient.mk I),
         Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective hker⟩, ?_⟩
       ext a
-      show Ideal.Quotient.mk I a ∈ x.asIdeal.map (Ideal.Quotient.mk I) ↔ a ∈ x.asIdeal
+      change Ideal.Quotient.mk I a ∈ x.asIdeal.map (Ideal.Quotient.mk I) ↔ a ∈ x.asIdeal
       rw [Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective]
       refine ⟨?_, fun ha ↦ ⟨a, ha, rfl⟩⟩
       rintro ⟨b, hb, hab⟩

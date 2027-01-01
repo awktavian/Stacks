@@ -49,7 +49,8 @@ is an epimorphism.
 ## Implementation notes
 
 **No coevaluation, and no left dual.**  The implementation notes of
-`StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ResolutionPropertyFiniteLocallyFreeDualTwist` record
+`StacksFrontier.AlgebraicGeometry.Spaces.Perfect.ResolutionPropertyFiniteLocallyFreeDualTwist`
+record
 the coevaluation `𝒪_Y ⟶ ℬ ⊗ ℬ^∨` of Stacks 0FNY — equivalently, the left-dual property of `ℬ^∨` —
 as the obstruction to the dual twist, on the ground that without it the transposed map cannot be
 formed.  That is not so: the composite displayed above *is* the transposed map, and writing it
@@ -136,9 +137,9 @@ finite locally free by Stacks 03ZV, and surjectivity enters as the monomorphism
 the form in which this development has the positive rank the source asks for. -/
 theorem epi_dualEvaluationDesc_pushforwardStructureModule (f : X ⟶ Y)
     (hsurj : IsSurjective B S hS f.hom) (hflf : IsFiniteLocallyFree B S hS f) :
-    Epi (dualEvaluationDesc B S hS Y.1 Y.2 (pushforwardStructureModule B S hS f)) := by
+    Epi (dualEvaluationDesc B S hS Y.obj Y.property (pushforwardStructureModule B S hS f)) := by
   obtain ⟨m, hm⟩ := exists_mono_unit_pushforwardStructureModule B S hS f hsurj hflf
-  exact epi_dualEvaluationDesc B S hS Y.1 Y.2 _ hflf.2 m hm
+  exact epi_dualEvaluationDesc B S hS Y.obj Y.property _ hflf.2 m hm
 
 /-- **The projection formula and the dual twist, the last two steps of the proof of
 Stacks 0GUV**: `AlgebraicGeometry.Space.DirectImageDualDescent` holds for every morphism `f` of
@@ -159,16 +160,16 @@ This discharges the hypothesis `hdual` of
 theorem directImageDualDescent (f : X ⟶ Y) : DirectImageDualDescent B S hS f := by
   intro hsurj hflf G hG _ M hM φ hφ
   have hD := isFiniteLocallyFreeOnSite_dual_pushforwardStructureModule B S hS f hflf
-  refine ⟨_, isFiniteLocallyFreeOnSite_tensorObj B S hS Y.1 Y.2 _ M hD hM,
-    (smallEtaleInternalHomSmall B S hS Y.1 Y.2 (pushforwardStructureModule B S hS f)
-        (𝟙_ (Modules.{u, u} B S hS Y.1 Y.2)) ◁
+  refine ⟨_, isFiniteLocallyFreeOnSite_tensorObj B S hS Y.obj Y.property _ M hD hM,
+    (smallEtaleInternalHomSmall B S hS Y.obj Y.property (pushforwardStructureModule B S hS f)
+        (𝟙_ (Modules.{u, u} B S hS Y.obj Y.property)) ◁
       (φ ≫ (modulePushforwardPullbackIsoSheafTensor B S hS f hflf.1 G hG ≪≫
-        (modulesTensorObjIso B S hS Y.1 Y.2
+        (modulesTensorObjIso B S hS Y.obj Y.property
           (pushforwardStructureModule B S hS f) G).symm).hom)) ≫
       (α_ _ _ _).inv ≫
-      (dualEvaluationDesc B S hS Y.1 Y.2 (pushforwardStructureModule B S hS f) ▷ G) ≫
+      (dualEvaluationDesc B S hS Y.obj Y.property (pushforwardStructureModule B S hS f) ▷ G) ≫
       (λ_ G).hom, ?_⟩
-  exact epi_dualTwistComp B S hS Y.1 Y.2 _
+  exact epi_dualTwistComp B S hS Y.obj Y.property _
     (epi_dualEvaluationDesc_pushforwardStructureModule B S hS f hsurj hflf) _
     (@epi_comp _ _ _ _ _ _ hφ _ (epi_hom_of_iso _))
 
@@ -184,8 +185,8 @@ the tag's: `f` surjective, `f` finite locally free, and `X` having the resolutio
 @[stacks 0GUV]
 theorem hasResolutionProperty_of_isSurjective_isFiniteLocallyFree_unconditional (f : X ⟶ Y)
     (hsurj : IsSurjective B S hS f.hom) (hflf : IsFiniteLocallyFree B S hS f)
-    (hX : HasResolutionProperty.{u, u} B S hS X.1 X.2) :
-    HasResolutionProperty.{u, u} B S hS Y.1 Y.2 :=
+    (hX : HasResolutionProperty.{u, u} B S hS X.obj X.property) :
+    HasResolutionProperty.{u, u} B S hS Y.obj Y.property :=
   hasResolutionProperty_of_isSurjective_isFiniteLocallyFree_of_dualTwist B S hS f hsurj hflf
     (directImageDualDescent B S hS f) hX
 

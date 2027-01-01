@@ -222,42 +222,42 @@ where the two sections `id` and `i` of `Mor(x, x)` agree. -/
 theorem exists_locus_of_morPresheaf {U : 𝒞} (x : p.Fiber U)
     (hx : Presheaf.HasRepresentableEqualizerLoci (p.morPresheaf x x)) (i : x ⟶ x) :
     ∃ (M : 𝒞) (m : M ⟶ U), Mono m ∧
-      ∀ ⦃T : 𝒞⦄ (g : T ⟶ U) ⦃w : 𝒳⦄ (t : w ⟶ x.1) [p.IsHomLift g t],
-        t ≫ i.1 = t ↔ ∃ k, k ≫ m = g := by
-  let π₁ := IsPreFibered.pullbackMap x.2 (𝟙 U)
+      ∀ ⦃T : 𝒞⦄ (g : T ⟶ U) ⦃w : 𝒳⦄ (t : w ⟶ x.val) [p.IsHomLift g t],
+        t ≫ i.val = t ↔ ∃ k, k ≫ m = g := by
+  let π₁ := IsPreFibered.pullbackMap x.property (𝟙 U)
   have : p.IsHomLift (𝟙 U) π₁ :=
-    inferInstanceAs (p.IsHomLift (𝟙 U) (IsPreFibered.pullbackMap x.2 (𝟙 U)))
-  have : p.IsHomLift (𝟙 U) i.1 := i.2
-  have : p.IsHomLift (𝟙 U) (π₁ ≫ i.1) := inferInstance
-  let χ := IsCartesian.map p (𝟙 U) π₁ (π₁ ≫ i.1)
-  have hχ : χ ≫ π₁ = π₁ ≫ i.1 := IsCartesian.fac p (𝟙 U) π₁ (π₁ ≫ i.1)
+    inferInstanceAs (p.IsHomLift (𝟙 U) (IsPreFibered.pullbackMap x.property (𝟙 U)))
+  have : p.IsHomLift (𝟙 U) i.val := i.property
+  have : p.IsHomLift (𝟙 U) (π₁ ≫ i.val) := inferInstance
+  let χ := IsCartesian.map p (𝟙 U) π₁ (π₁ ≫ i.val)
+  have hχ : χ ≫ π₁ = π₁ ≫ i.val := IsCartesian.fac p (𝟙 U) π₁ (π₁ ≫ i.val)
   let s₂ : (p.morPresheaf x x).obj (op (Over.mk (𝟙 U))) := ⟨χ, IsCartesian.map_isHomLift _ _ _ _⟩
   let s₁ : (p.morPresheaf x x).obj (op (Over.mk (𝟙 U))) := 𝟙 _
   obtain ⟨M, m, hm, H⟩ := hx s₁ s₂
   have hm' : m.left = M.hom := by simpa using Over.w m
-  have key : ∀ ⦃T : 𝒞⦄ (g : T ⟶ U) ⦃w : 𝒳⦄ (t : w ⟶ x.1) [p.IsHomLift g t],
+  have key : ∀ ⦃T : 𝒞⦄ (g : T ⟶ U) ⦃w : 𝒳⦄ (t : w ⟶ x.val) [p.IsHomLift g t],
       (p.morPresheaf x x).map (Over.homMk g : Over.mk g ⟶ Over.mk (𝟙 U)).op s₁ =
         (p.morPresheaf x x).map (Over.homMk g : Over.mk g ⟶ Over.mk (𝟙 U)).op s₂ ↔
-          t ≫ i.1 = t := by
+          t ≫ i.val = t := by
     intro T g w t _
     let hV : Over.mk g ⟶ Over.mk (𝟙 U) := Over.homMk g
-    let πV : (pullbackFiber p x g).1 ⟶ x.1 := IsPreFibered.pullbackMap x.2 g
+    let πV : (pullbackFiber p x g).val ⟶ x.val := IsPreFibered.pullbackMap x.property g
     have : p.IsStronglyCartesian g t := hp.isStronglyCartesian_homLift g t
     have : p.IsStronglyCartesian g πV := hp.isStronglyCartesian_homLift g πV
-    have transfer : ∀ {w₁ w₂ : 𝒳} (t₁ : w₁ ⟶ x.1) (t₂ : w₂ ⟶ x.1)
+    have transfer : ∀ {w₁ w₂ : 𝒳} (t₁ : w₁ ⟶ x.val) (t₂ : w₂ ⟶ x.val)
         [p.IsStronglyCartesian g t₁] [p.IsStronglyCartesian g t₂],
-        t₁ ≫ i.1 = t₁ → t₂ ≫ i.1 = t₂ := by
+        t₁ ≫ i.val = t₁ → t₂ ≫ i.val = t₂ := by
       intro w₁ w₂ t₁ t₂ _ _ h
       rw [← IsStronglyCartesian.fac p g t₁ (f' := g) (g := 𝟙 T) (Category.id_comp g).symm t₂,
         Category.assoc, h]
-    have hchain : pullbackFiberMap p x hV ≫ χ ≫ π₁ = πV ≫ i.1 := by
+    have hchain : pullbackFiberMap p x hV ≫ χ ≫ π₁ = πV ≫ i.val := by
       rw [hχ, ← Category.assoc]
-      exact congrArg (· ≫ i.1) (pullbackFiberMap_fac p x hV)
+      exact congrArg (· ≫ i.val) (pullbackFiberMap_fac p x hV)
     change morRestrict p x x hV s₁ = morRestrict p x x hV s₂ ↔ _
     rw [show s₁ = 𝟙 _ from rfl, morRestrict_id_hom]
     constructor
     · intro h
-      have h' : πV ≫ i.1 = πV := by
+      have h' : πV ≫ i.val = πV := by
         rw [← (morRestrict_fac p x x hV s₂).trans hchain, ← h]
         exact Category.id_comp πV
       exact transfer πV t h'

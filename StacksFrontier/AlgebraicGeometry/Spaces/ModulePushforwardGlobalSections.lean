@@ -48,11 +48,12 @@ underlying set-valued functors of two additive functors into abelian groups is a
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -129,22 +130,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 spaces and an `𝒪_X`-module `𝓜`, `Γ(Y, f_*𝓜) ≃ Γ(X, 𝓜)`: the underlying sheaf of sets of
 `f_*𝓜` is the direct image of that of `𝓜` along the morphism of small étale topoi of `f`, and
 `AlgebraicGeometry.Space.pushforwardSectionsEquiv` applies. -/
-def modulePushforwardSectionsEquiv (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2) :
+def modulePushforwardSectionsEquiv (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property) :
     ((modulePushforward B S hS f).obj M).sections ≃ M.sections :=
   pushforwardSectionsEquiv (smallToposMorphismTypeU B S hS f) (moduleSetSheaf B S hS X M)
 
 /-- `AlgebraicGeometry.Space.modulePushforwardSectionsEquiv` is natural in the module. -/
 lemma modulePushforwardSectionsEquiv_naturality (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (q : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (q : M ⟶ N)
     (s : ((modulePushforward B S hS f).obj M).sections) :
     modulePushforwardSectionsEquiv B S hS f N
         (SheafOfModules.sectionsMap ((modulePushforward B S hS f).map q) s) =
       SheafOfModules.sectionsMap q (modulePushforwardSectionsEquiv B S hS f M s) := by
   let φ := smallToposMorphismTypeU B S hS f
   let g : moduleSetSheaf B S hS X M ⟶ moduleSetSheaf B S hS X N :=
-    (sheafCompose (SmallEtale.topology B S hS X.1) (forget AddCommGrpCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS X.obj) (forget AddCommGrpCat.{u})).map
       ((SheafOfModules.toSheaf _).map q)
-  apply (sheafSectionsEquivHomFinal (SmallEtale.topology B S hS X.1)
+  apply (sheafSectionsEquivHomFinal (SmallEtale.topology B S hS X.obj)
     (moduleSetSheaf B S hS X N)).injective
   calc sheafSectionsEquivHomFinal _ (moduleSetSheaf B S hS X N)
         (modulePushforwardSectionsEquiv B S hS f N
@@ -166,23 +167,26 @@ lemma modulePushforwardSectionsEquiv_naturality (f : X ⟶ Y)
 
 /-- The global sections of `𝒪_Y`-modules after the direct image, read in abelian groups. -/
 abbrev pushforwardGlobalSectionsAb (f : X ⟶ Y) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ AddCommGrpCat.{u + 1} :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ AddCommGrpCat.{u + 1} :=
   modulePushforward B S hS f ⋙
     Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⋙
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) ⋙
     forget₂ _ AddCommGrpCat.{u + 1}
 
 /-- The global sections of `𝒪_X`-modules, read in abelian groups. -/
 abbrev globalSectionsAb (X : AlgebraicSpaces B S hS) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ AddCommGrpCat.{u + 1} :=
+    Modules.{u, u} B S hS X.obj X.property ⥤ AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⋙
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) ⋙
     forget₂ _ AddCommGrpCat.{u + 1}
 
 /-- The global sections of the direct image, read in abelian groups, form an additive functor. -/
-instance (f : X ⟶ Y) : (pushforwardGlobalSectionsAb B S hS f).Additive := by
+theorem additive_pushforwardGlobalSectionsAb
+    (f : X ⟶ Y) : (pushforwardGlobalSectionsAb B S hS f).Additive := by
   have := modulePushforward_additive B S hS f
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.additive_pushforwardGlobalSectionsAb
 
 /-- `AlgebraicGeometry.Space.modulePushforwardSectionsEquiv` as a natural transformation of the
 underlying set-valued functors. -/

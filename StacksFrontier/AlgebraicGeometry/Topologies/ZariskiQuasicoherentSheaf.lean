@@ -499,8 +499,8 @@ public theorem isSheafFor_pullbackSections (P : PullbackSectionsPresheaf S F) (R
     (hcov : ∀ y : Y.left, ∃ (A : Over S) (g : A ⟶ Y) (_ : R g), y ∈ Set.range g.left.base) :
     Presieve.IsSheafFor (P.functor ⋙ CategoryTheory.forget AddCommGrpCat) R := by
   intro x hx
-  have hoi' : ∀ i : Σ A : Over S, { g : A ⟶ Y // R g }, IsOpenImmersion i.2.1.left :=
-    fun i ↦ hoi i.2.1 i.2.2
+  have hoi' : ∀ i : Σ A : Over S, { g : A ⟶ Y // R g }, IsOpenImmersion i.2.val.left :=
+    fun i ↦ hoi i.2.val i.2.property
   have key : ∀ {A : Over S} (g : A ⟶ Y) [IsOpenImmersion g.left]
       (t : ToType (P.functor.obj (op Y))),
       overSectionsMap F Y g ((P.objIso (op A)).hom (P.functor.map g.op t)) =
@@ -516,42 +516,42 @@ public theorem isSheafFor_pullbackSections (P : PullbackSectionsPresheaf S F) (R
     exact ConcreteCategory.congr_hom hmor t
   have hcompat : ∀ i j : Σ A : Over S, { g : A ⟶ Y // R g },
       ((pullback Y.hom).obj F).presheaf.map
-          (Opens.infLELeft (i.2.1.left ''ᵁ (⊤ : i.1.left.Opens))
-            (j.2.1.left ''ᵁ (⊤ : j.1.left.Opens))).op
-          (overSectionsMap F Y i.2.1 ((P.objIso (op i.1)).hom (x i.2.1 i.2.2))) =
+          (Opens.infLELeft (i.2.val.left ''ᵁ (⊤ : i.1.left.Opens))
+            (j.2.val.left ''ᵁ (⊤ : j.1.left.Opens))).op
+          (overSectionsMap F Y i.2.val ((P.objIso (op i.1)).hom (x i.2.val i.2.property))) =
         ((pullback Y.hom).obj F).presheaf.map
-          (Opens.infLERight (i.2.1.left ''ᵁ (⊤ : i.1.left.Opens))
-            (j.2.1.left ''ᵁ (⊤ : j.1.left.Opens))).op
-          (overSectionsMap F Y j.2.1 ((P.objIso (op j.1)).hom (x j.2.1 j.2.2))) := by
+          (Opens.infLERight (i.2.val.left ''ᵁ (⊤ : i.1.left.Opens))
+            (j.2.val.left ''ᵁ (⊤ : j.1.left.Opens))).op
+          (overSectionsMap F Y j.2.val ((P.objIso (op j.1)).hom (x j.2.val j.2.property))) := by
     intro i j
-    refine overSections_compatible F Y i.2.1 j.2.1 _ _ fun C k₁ k₂ hk ↦ ?_
+    refine overSections_compatible F Y i.2.val j.2.val _ _ fun C k₁ k₂ hk ↦ ?_
     have h₁ := ConcreteCategory.congr_hom (objIso_hom_pullbackSectionsMap F P k₁)
-      (x i.2.1 i.2.2)
+      (x i.2.val i.2.property)
     have h₂ := ConcreteCategory.congr_hom (objIso_hom_pullbackSectionsMap F P k₂)
-      (x j.2.1 j.2.2)
+      (x j.2.val j.2.property)
     rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply] at h₁ h₂
     rw [h₁, h₂]
     exact congrArg (ConcreteCategory.hom (P.objIso (op C)).hom)
-      (hx k₁ k₂ i.2.2 j.2.2 hk)
+      (hx k₁ k₂ i.2.property j.2.property hk)
   obtain ⟨s, hs, hsuniq⟩ := TopCat.Sheaf.existsUnique_gluing'
     (⟨((pullback Y.hom).obj F).presheaf, ((pullback Y.hom).obj F).isSheaf⟩ :
       TopCat.Sheaf AddCommGrpCat.{u} Y.left)
-    (fun i : Σ A : Over S, { g : A ⟶ Y // R g } ↦ i.2.1.left ''ᵁ (⊤ : i.1.left.Opens))
+    (fun i : Σ A : Over S, { g : A ⟶ Y // R g } ↦ i.2.val.left ''ᵁ (⊤ : i.1.left.Opens))
     (⊤ : Y.left.Opens) (fun _ ↦ homOfLE le_top)
     (by
       intro y _
       obtain ⟨A, g, hg, hy⟩ := hcov y
       refine TopologicalSpace.Opens.mem_iSup.2 ⟨⟨A, ⟨g, hg⟩⟩, ?_⟩
       rwa [Scheme.Hom.image_top_eq_opensRange])
-    (fun i ↦ overSectionsMap F Y i.2.1 ((P.objIso (op i.1)).hom (x i.2.1 i.2.2)))
+    (fun i ↦ overSectionsMap F Y i.2.val ((P.objIso (op i.1)).hom (x i.2.val i.2.property)))
     hcompat
   have hglue : ∀ t : ToType (P.functor.obj (op Y)),
       (∀ {A : Over S} (g : A ⟶ Y) (hg : R g), P.functor.map g.op t = x g hg) →
       (P.objIso (op Y)).hom t = s := by
     intro t ht
     refine hsuniq _ fun i ↦ ?_
-    have : IsOpenImmersion i.2.1.left := hoi' i
-    rw [← key i.2.1 t, ht i.2.1 i.2.2]
+    have : IsOpenImmersion i.2.val.left := hoi' i
+    rw [← key i.2.val t, ht i.2.val i.2.property]
   refine ⟨(P.objIso (op Y)).inv s, ?_, ?_⟩
   · intro A g hg
     have : IsOpenImmersion g.left := hoi g hg

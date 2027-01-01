@@ -115,7 +115,7 @@ lemma IsAffineOpen.mem_basicOpen_iff_mem_primeCompl {U : Z.Opens} (hU : IsAffine
     (x : U) (s : Γ(Z, U)) :
     (x : Z) ∈ Z.basicOpen s ↔ s ∈ (hU.primeIdealOf x).asIdeal.primeCompl := by
   let := hU.isLocalization_stalk x
-  rw [Z.mem_basicOpen s x x.2,
+  rw [Z.mem_basicOpen s x x.property,
     ← IsLocalization.AtPrime.isUnit_to_map_iff (Z.presheaf.stalk x)
       (hU.primeIdealOf x).asIdeal s,
     TopCat.Presheaf.stalk_open_algebraMap Z.presheaf x]

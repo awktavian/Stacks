@@ -61,9 +61,9 @@ private theorem finsum_comm_of_ne_zero_mem {A B : Type*} (f : A → B → ℤ) (
 theorem subspacePointSet_subset_of_firstChernCapCycleMap_ne_zero
     (T : Set (points D.site D.base D.base_mem X)) (α : CycleGroup D sX (k + 1))
     (hαT : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-      α.1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T)
+      α.val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : (firstChernCapCycleMap D sX hX k chern α).1 Z ≠ 0) :
+    (hZ : (firstChernCapCycleMap D sX hX k chern α).val Z ≠ 0) :
     subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T := by
   obtain ⟨W, hW, hWZ⟩ := exists_ne_zero_of_firstChernCapCoeff_ne_zero D sX hX k chern α Z hZ
   exact (subspacePointSet_subset_of_firstChernComponentCycle_ne_zero D sX hX k chern W Z
@@ -75,14 +75,14 @@ theorem firstChernCapCycleMap_locallyFiniteCycleSum
     (T : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite T)
     (α : I → CycleGroup D sX (k + 1))
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
+      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ T i) :
     firstChernCapCycleMap D sX hX k chern (locallyFiniteCycleSum D sX (k + 1) T hT α hαT) =
       locallyFiniteCycleSum D sX k T hT (fun i => firstChernCapCycleMap D sX hX k chern (α i))
         (fun i => subspacePointSet_subset_of_firstChernCapCycleMap_ne_zero D sX hX k chern (T i)
           (α i) (hαT i)) := by
   classical
   refine Subtype.ext (funext fun Z => ?_)
-  show firstChernCapCoeff D sX hX k chern (locallyFiniteCycleSum D sX (k + 1) T hT α hαT) Z =
+  change firstChernCapCoeff D sX hX k chern (locallyFiniteCycleSum D sX (k + 1) T hT α hαT) Z =
     ∑ᶠ i : I, firstChernCapCoeff D sX hX k chern (α i) Z
   set ξ := pointsMap D.site D.base D.base_mem Z.subspace.toFunctor Z.subspace.ι
     (Z.genericPoint D.site D.base D.base_mem)
@@ -90,18 +90,18 @@ theorem firstChernCapCycleMap_locallyFiniteCycleSum
   obtain ⟨V, hV, hVfin⟩ := hT ξ
   set F := {i : I | (T i ∩ V).Nonempty}
   have hF : F.Finite := hVfin
-  set S := ⋃ i ∈ F, {W : IntegralClosedSubspace D.site D.base D.base_mem X | (α i).1 W ≠ 0 ∧
+  set S := ⋃ i ∈ F, {W : IntegralClosedSubspace D.site D.base D.base_mem X | (α i).val W ≠ 0 ∧
       ξ ∈ subspacePointSet D.site D.base D.base_mem X W.subspace}
   have hS : S.Finite := hF.biUnion fun i _ => by
-    obtain ⟨Vi, hVi, hVifin⟩ := (α i).2.1 ξ
+    obtain ⟨Vi, hVi, hVifin⟩ := (α i).property.1 ξ
     refine hVifin.subset ?_
     rintro W ⟨hW, hξW⟩
     exact ⟨ξ, by simpa [hW] using hξW, mem_of_mem_nhds hVi⟩
   set g : I → IntegralClosedSubspace D.site D.base D.base_mem X → ℤ := fun i W =>
-    (α i).1 W * (firstChernComponentCycle D sX hX k chern W).1 Z
+    (α i).val W * (firstChernComponentCycle D sX hX k chern W).val Z
   have hg : ∀ i W, g i W ≠ 0 → i ∈ F ∧ W ∈ S := by
     intro i W hgiW
-    have hαW : (α i).1 W ≠ 0 := left_ne_zero_of_mul hgiW
+    have hαW : (α i).val W ≠ 0 := left_ne_zero_of_mul hgiW
     have hξW : ξ ∈ subspacePointSet D.site D.base D.base_mem X W.subspace :=
       subspacePointSet_subset_of_firstChernComponentCycle_ne_zero D sX hX k chern W Z
         (right_ne_zero_of_mul hgiW) hξ

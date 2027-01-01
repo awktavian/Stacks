@@ -109,29 +109,29 @@ supplies, and regularity of `F`, which is **Stacks 06M1** at the smooth structur
 `F ⟶ Spec k`. -/
 theorem exists_fn_isRegular_ofList_eq_maximalIdeal_etaleLocalRing_of_isUnramified
     {Xs Fs : AlgebraicSpaces B S hS} (ξ : Fs ⟶ Xs) (hξ : IsUnramified B S hS ξ.hom)
-    (hreg : HasEtaleLocalProperty B S hS Fs.1 (fun X : Scheme.{u} => IsRegular X))
-    {z : GeometricPoint B S hS Fs.1} (N : SmallEtaleNeighborhood z)
-    (Uch : SmallEtale B S hS Xs.1) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
+    (hreg : HasEtaleLocalProperty B S hS Fs.obj (fun X : Scheme.{u} => IsRegular X))
+    {z : GeometricPoint B S hS Fs.obj} (N : SmallEtaleNeighborhood z)
+    (Uch : SmallEtale B S hS Xs.obj) (gNU : N.chart.obj.left ⟶ Uch.obj.left)
     (hsq : N.chart.obj.hom ≫ ξ.hom = yoneda.map gNU ≫ Uch.obj.hom) :
-    letI : IsLocalRing (etaleLocalRing B S hS Fs.1 z) :=
-      isLocalRing_etaleLocalRing B S hS Fs.1 Fs.2 z
-    ∃ t : Fin (maximalIdeal (chartLocalRing B S hS Fs.1 N)).spanFinrank →
-        chartLocalRing B S hS Xs.1 (targetNeighborhood B S hS N Uch gNU hsq),
+    letI : IsLocalRing (etaleLocalRing B S hS Fs.obj z) :=
+      isLocalRing_etaleLocalRing B S hS Fs.obj Fs.property z
+    ∃ t : Fin (maximalIdeal (chartLocalRing B S hS Fs.obj N)).spanFinrank →
+        chartLocalRing B S hS Xs.obj (targetNeighborhood B S hS N Uch gNU hsq),
       (∀ i, t i ∈ maximalIdeal
-        (chartLocalRing B S hS Xs.1 (targetNeighborhood B S hS N Uch gNU hsq))) ∧
-        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 z)
-            (List.ofFn fun i => etaleLocalRingMap Fs.2 ξ.hom z
-              (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2
+        (chartLocalRing B S hS Xs.obj (targetNeighborhood B S hS N Uch gNU hsq))) ∧
+        RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj z)
+            (List.ofFn fun i => etaleLocalRingMap Fs.property ξ.hom z
+              (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property
                 (targetNeighborhood B S hS N Uch gNU hsq) (t i))) ∧
-          Ideal.ofList (List.ofFn fun i => etaleLocalRingMap Fs.2 ξ.hom z
-              (chartLocalRingToEtaleLocalRing B S hS Xs.1 Xs.2
+          Ideal.ofList (List.ofFn fun i => etaleLocalRingMap Fs.property ξ.hom z
+              (chartLocalRingToEtaleLocalRing B S hS Xs.obj Xs.property
                 (targetNeighborhood B S hS N Uch gNU hsq) (t i))) =
-            maximalIdeal (etaleLocalRing B S hS Fs.1 z) := by
+            maximalIdeal (etaleLocalRing B S hS Fs.obj z) := by
   have : Unramified ((BigFppfOver.toScheme B S hS).map gNU) :=
     unramified_chartMap_of_isUnramified B S hS hξ N.chart Uch gNU hsq
   exact exists_fn_isRegular_ofList_eq_maximalIdeal_etaleLocalRing_of_unramifiedAt B S hS ξ N Uch
-    gNU hsq (Unramified.unramifiedAt (chartPoint B S hS Fs.1 N))
-    (isRegularLocalRing_chartLocalRing B S hS Fs.2 hreg N)
+    gNU hsq (Unramified.unramifiedAt (chartPoint B S hS Fs.obj N))
+    (isRegularLocalRing_chartLocalRing B S hS Fs.property hreg N)
 
 end AlgebraicGeometry.Space
 

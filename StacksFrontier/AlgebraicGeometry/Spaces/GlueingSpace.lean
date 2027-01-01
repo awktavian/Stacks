@@ -84,6 +84,16 @@ attribute [local instance] hasPullbacks_bigFppfOver preservesPullbacks_bigFppfOv
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_GlueingSpace :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_GlueingSpace
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **The functor from the big fppf category over `S` to schemes reflects cospan limits.**  It
 preserves them, the category has them, and it reflects isomorphisms, being the composite of the
 forgetful functor of a slice with a full subcategory inclusion. -/
@@ -94,8 +104,8 @@ theorem reflectsPullbacks_bigFppfOverToScheme :
 section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsIntegralHom B S hS f.hom)
-  {Ky : BigFppfOver B S hS} {y : yoneda.obj Ky ⟶ Y.1} (hy : IsClosedImmersion B S hS y)
-  {V : BigFppfOver B S hS} (v : yoneda.obj V ⟶ Y.1)
+  {Ky : BigFppfOver B S hS} {y : yoneda.obj Ky ⟶ Y.obj} (hy : IsClosedImmersion B S hS y)
+  {V : BigFppfOver B S hS} (v : yoneda.obj V ⟶ Y.obj)
 
 /-! ### The chart-level pushout as an object of the site -/
 
@@ -183,7 +193,7 @@ theorem glueingChartSiteInl_comp_toBase :
 
 section ChartMap
 
-variable {V V' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.1} {v' : yoneda.obj V' ⟶ Y.1}
+variable {V V' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.obj} {v' : yoneda.obj V' ⟶ Y.obj}
   (a : V ⟶ V') (ha : yoneda.map a ≫ v' = v)
 
 include ha in
@@ -293,8 +303,8 @@ end ChartMap
 
 section ChartComp
 
-variable {V V' V'' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.1} {v' : yoneda.obj V' ⟶ Y.1}
-  {v'' : yoneda.obj V'' ⟶ Y.1}
+variable {V V' V'' : BigFppfOver B S hS} {v : yoneda.obj V ⟶ Y.obj} {v' : yoneda.obj V' ⟶ Y.obj}
+  {v'' : yoneda.obj V'' ⟶ Y.obj}
   (a : V ⟶ V') (ha : yoneda.map a ≫ v' = v) (b : V' ⟶ V'') (hb : yoneda.map b ≫ v'' = v')
 
 /-- **Functoriality of the chart-level pushout in the site.** -/
@@ -325,8 +335,8 @@ end ChartComp
 /-- Two factorizations of the same chart morphism give the same composite of induced morphisms of
 chart-level pushouts. -/
 private theorem glueingChartSitePushoutMap_comp_congr {W₁ W₂ W₃ W₄ : BigFppfOver B S hS}
-    {w₁ : yoneda.obj W₁ ⟶ Y.1} {w₂ : yoneda.obj W₂ ⟶ Y.1} {w₃ : yoneda.obj W₃ ⟶ Y.1}
-    {w₄ : yoneda.obj W₄ ⟶ Y.1} (a : W₁ ⟶ W₂)
+    {w₁ : yoneda.obj W₁ ⟶ Y.obj} {w₂ : yoneda.obj W₂ ⟶ Y.obj} {w₃ : yoneda.obj W₃ ⟶ Y.obj}
+    {w₄ : yoneda.obj W₄ ⟶ Y.obj} (a : W₁ ⟶ W₂)
     (ha : yoneda.map a ≫ w₂ = w₁) (b : W₂ ⟶ W₄) (hb : yoneda.map b ≫ w₄ = w₂) (a' : W₁ ⟶ W₃)
     (ha' : yoneda.map a' ≫ w₃ = w₁) (b' : W₃ ⟶ W₄) (hb' : yoneda.map b' ≫ w₄ = w₃)
     (h : a ≫ b = a' ≫ b') :
@@ -343,7 +353,7 @@ private theorem glueingChartSitePushoutMap_comp_congr {W₁ W₂ W₃ W₄ : Big
 
 section Relation
 
-variable (c : EtaleChartRelation B S hS Y.1)
+variable (c : EtaleChartRelation B S hS Y.obj)
 
 /-- The chart-level pushout over the chart of a separated étale chart relation. -/
 abbrev glueingRelationBase : BigFppfOver B S hS :=
@@ -533,13 +543,13 @@ theorem isEquivalenceRelation_yoneda_glueingRelation :
       CategoryTheory.Functor.map_id]
   · rw [← CategoryTheory.Functor.map_comp, glueingRelationFlip_comp_target]
   · rw [← CategoryTheory.Functor.map_comp, glueingRelationFlip_comp_source]
-  · show yoneda.map (glueingRelationComp B S hS f hf hy c) ≫
+  · change yoneda.map (glueingRelationComp B S hS f hf hy c) ≫
         yoneda.map (glueingRelationTarget B S hS f hf hy c) =
       yoneda.map (glueingRelationFirst B S hS f hf hy c) ≫
         yoneda.map (glueingRelationTarget B S hS f hf hy c)
     rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
       glueingRelationComp_comp_target]
-  · show yoneda.map (glueingRelationComp B S hS f hf hy c) ≫
+  · change yoneda.map (glueingRelationComp B S hS f hf hy c) ≫
         yoneda.map (glueingRelationSource B S hS f hf hy c) =
       yoneda.map (glueingRelationSecond B S hS f hf hy c) ≫
         yoneda.map (glueingRelationSource B S hS f hf hy c)
@@ -638,7 +648,7 @@ theorem etale_glueingSpaceChart :
 /-! #### The factorization `X ⟶ X' ⟶ Y` -/
 
 /-- The chart of `X` obtained by base change of the chart of `Y` along `f`. -/
-abbrev glueingSourceChart : yoneda.obj (glueingChartSource B S hS f hf c.u) ⟶ X.1 :=
+abbrev glueingSourceChart : yoneda.obj (glueingChartSource B S hS f hf c.u) ⟶ X.obj :=
   (relativelyRepresentable_of_isIntegralHom B S hS f hf).fst c.u
 
 omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
@@ -672,7 +682,7 @@ theorem etale_glueingSourceChart :
 
 /-- The structure morphism of `P_U` to `Y`, which the relation leaves invariant. -/
 abbrev glueingBaseInvariant :
-    yoneda.obj (glueingRelationBase B S hS f hf hy c) ⟶ Y.1 :=
+    yoneda.obj (glueingRelationBase B S hS f hf hy c) ⟶ Y.obj :=
   yoneda.map (glueingChartSiteToBase B S hS f hf hy c.u) ≫ c.u
 
 omit [HasSheafify (BigFppfOver.topology B S hS) (Type u)] in
@@ -688,9 +698,9 @@ theorem glueingBaseInvariant_invariant :
 
 /-- **The morphism `X' ⟶ Y` of [Stacks Project, Tag 0EDM].**  The structure morphism of `P_U`
 to `Y` is invariant under the relation, so it descends to the quotient. -/
-def glueingSpaceToBase : (glueingSpaceSheaf B S hS f hf hy c).obj ⟶ Y.1 :=
+def glueingSpaceToBase : (glueingSpaceSheaf B S hS f hf hy c).obj ⟶ Y.obj :=
   (existsUnique_desc_of_surjective_etale_atlas B S hS
-    (glueingSpaceSheaf B S hS f hf hy c).cond (glueingSpaceChart B S hS f hf hy c)
+    (glueingSpaceSheaf B S hS f hf hy c).property (glueingSpaceChart B S hS f hf hy c)
     (isPullback_glueingSpaceChart B S hS f hf hy c)
     (surjective_glueingSpaceChart B S hS f hf hy c)
     (etale_glueingSpaceChart B S hS f hf hy c) Y.property.isSheaf
@@ -702,7 +712,7 @@ theorem glueingSpaceChart_comp_toBase :
     glueingSpaceChart B S hS f hf hy c ≫ glueingSpaceToBase B S hS f hf hy c =
       glueingBaseInvariant B S hS f hf hy c :=
   (existsUnique_desc_of_surjective_etale_atlas B S hS
-    (glueingSpaceSheaf B S hS f hf hy c).cond (glueingSpaceChart B S hS f hf hy c)
+    (glueingSpaceSheaf B S hS f hf hy c).property (glueingSpaceChart B S hS f hf hy c)
     (isPullback_glueingSpaceChart B S hS f hf hy c)
     (surjective_glueingSpaceChart B S hS f hf hy c)
     (etale_glueingSpaceChart B S hS f hf hy c) Y.property.isSheaf
@@ -728,11 +738,11 @@ theorem glueingSourceInvariant_invariant :
 /-- **The morphism `X ⟶ X'` of [Stacks Project, Tag 0EDM].**  The composite
 `X ×_Y U ⟶ P_U ⟶ X'` is invariant under the relation on the chart `X ×_Y U` of `X`, so it
 descends to `X`. -/
-def glueingSpaceFromSource : X.1 ⟶ (glueingSpaceSheaf B S hS f hf hy c).obj :=
+def glueingSpaceFromSource : X.obj ⟶ (glueingSpaceSheaf B S hS f hf hy c).obj :=
   (existsUnique_desc_of_surjective_etale_atlas B S hS X.property.isSheaf
     (glueingSourceChart B S hS f hf c) (isPullback_glueingSourceChart B S hS f hf c)
     (surjective_glueingSourceChart B S hS f hf c) (etale_glueingSourceChart B S hS f hf c)
-    (glueingSpaceSheaf B S hS f hf hy c).cond (glueingSourceInvariant B S hS f hf hy c)
+    (glueingSpaceSheaf B S hS f hf hy c).property (glueingSourceInvariant B S hS f hf hy c)
     (glueingSourceInvariant_invariant B S hS f hf hy c)).choose
 
 /-- The chart `X ×_Y U ⟶ X` followed by `X ⟶ X'` is the composite `X ×_Y U ⟶ P_U ⟶ X'`. -/
@@ -742,7 +752,7 @@ theorem glueingSourceChart_comp_fromSource :
   (existsUnique_desc_of_surjective_etale_atlas B S hS X.property.isSheaf
     (glueingSourceChart B S hS f hf c) (isPullback_glueingSourceChart B S hS f hf c)
     (surjective_glueingSourceChart B S hS f hf c) (etale_glueingSourceChart B S hS f hf c)
-    (glueingSpaceSheaf B S hS f hf hy c).cond (glueingSourceInvariant B S hS f hf hy c)
+    (glueingSpaceSheaf B S hS f hf hy c).property (glueingSourceInvariant B S hS f hf hy c)
     (glueingSourceInvariant_invariant B S hS f hf hy c)).choose_spec.1
 
 /-- **The factorization of `f`.**  The two descended morphisms compose to `f`. -/
@@ -756,12 +766,12 @@ theorem glueingSpaceFromSource_comp_toBase :
       rw [← Category.assoc, ← Category.assoc, glueingChartSourceMap_comp_fst,
         glueingChartSourceMap_comp_fst])
   refine (huniq _ ?_).trans (huniq f.hom rfl).symm
-  show glueingSourceChart B S hS f hf c ≫
+  change glueingSourceChart B S hS f hf c ≫
       (glueingSpaceFromSource B S hS f hf hy c ≫ glueingSpaceToBase B S hS f hf hy c) =
     glueingSourceChart B S hS f hf c ≫ f.hom
   rw [← Category.assoc, glueingSourceChart_comp_fromSource, Category.assoc,
     glueingSpaceChart_comp_toBase]
-  show yoneda.map (glueingChartSiteInl B S hS f hf hy c.u) ≫
+  change yoneda.map (glueingChartSiteInl B S hS f hf hy c.u) ≫
       (yoneda.map (glueingChartSiteToBase B S hS f hf hy c.u) ≫ c.u) =
     glueingSourceChart B S hS f hf c ≫ f.hom
   rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, glueingChartSiteInl_comp_toBase]
@@ -950,7 +960,7 @@ def glueingSpacePoint : yoneda.obj Ky ⟶ (glueingSpaceSheaf B S hS f hf hy c).o
   (existsUnique_desc_of_surjective_etale_atlas B S hS
     (isAlgebraicSpace_yoneda B S hS Ky).isSheaf (glueingFibreChart B S hS hy c)
     (isPullback_glueingFibreChart B S hS hy c) (surjective_glueingFibreChart B S hS hy c)
-    (etale_glueingFibreChart B S hS hy c) (glueingSpaceSheaf B S hS f hf hy c).cond
+    (etale_glueingFibreChart B S hS hy c) (glueingSpaceSheaf B S hS f hf hy c).property
     (glueingFibreInvariant B S hS f hf hy c)
     (glueingFibreInvariant_invariant B S hS f hf hy c)).choose
 
@@ -962,7 +972,7 @@ theorem glueingFibreChart_comp_point :
   (existsUnique_desc_of_surjective_etale_atlas B S hS
     (isAlgebraicSpace_yoneda B S hS Ky).isSheaf (glueingFibreChart B S hS hy c)
     (isPullback_glueingFibreChart B S hS hy c) (surjective_glueingFibreChart B S hS hy c)
-    (etale_glueingFibreChart B S hS hy c) (glueingSpaceSheaf B S hS f hf hy c).cond
+    (etale_glueingFibreChart B S hS hy c) (glueingSpaceSheaf B S hS f hf hy c).property
     (glueingFibreInvariant B S hS f hf hy c)
     (glueingFibreInvariant_invariant B S hS f hf hy c)).choose_spec.1
 
@@ -978,12 +988,12 @@ theorem glueingSpacePoint_comp_toBase :
       rw [← Category.assoc, ← Category.assoc, glueingChartFibreMap_comp_fst,
         glueingChartFibreMap_comp_fst])
   refine (huniq _ ?_).trans (huniq y rfl).symm
-  show glueingFibreChart B S hS hy c ≫
+  change glueingFibreChart B S hS hy c ≫
       (glueingSpacePoint B S hS f hf hy c ≫ glueingSpaceToBase B S hS f hf hy c) =
     glueingFibreChart B S hS hy c ≫ y
   rw [← Category.assoc, glueingFibreChart_comp_point, Category.assoc,
     glueingSpaceChart_comp_toBase]
-  show yoneda.map (glueingChartSiteInr B S hS f hf hy c.u) ≫
+  change yoneda.map (glueingChartSiteInr B S hS f hf hy c.u) ≫
       (yoneda.map (glueingChartSiteToBase B S hS f hf hy c.u) ≫ c.u) =
     glueingFibreChart B S hS hy c ≫ y
   rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, glueingChartSiteInr_comp_toBase]
@@ -1089,7 +1099,7 @@ theorem preimage_range_pointsMap_glueingSpaceToBase :
         (glueingChartFibre_isPullback B S hS hy c.u) Set.univ
   refine (Set.preimage_eq_preimage (isSurjective_glueingSpaceChart B S hS f hf hy c)).mp ?_
   rw [hR, ← Set.preimage_comp, ← pointsMap_comp, glueingSpaceChart_comp_toBase]
-  show pointsMap B S hS (yoneda.obj (glueingRelationBase B S hS f hf hy c))
+  change pointsMap B S hS (yoneda.obj (glueingRelationBase B S hS f hf hy c))
         (yoneda.map (glueingChartSiteToBase B S hS f hf hy c.u) ≫ c.u) ⁻¹'
       Set.range (pointsMap B S hS (yoneda.obj Ky) y) = _
   rw [pointsMap_comp, Set.preimage_comp, hL]

@@ -82,8 +82,8 @@ For `A = h_U` and `ρ = 𝟙` this is the presheaf `F_φ` of Stacks 00Y1; for `A
 def fiber (ρ : yoneda.obj U ⟶ A) {F : Cᵒᵖ ⥤ Type v} (φ : F ⟶ A) : (Over U)ᵒᵖ ⥤ Type v where
   obj W := {s : F.obj (op W.unop.left) //
     φ.app (op W.unop.left) s = ρ.app (op W.unop.left) W.unop.hom}
-  map {W W'} g := ↾fun s => ⟨F.map g.unop.left.op s.1, by
-    rw [NatTrans.naturality_apply φ g.unop.left.op s.1, s.2,
+  map {W W'} g := ↾fun s => ⟨F.map g.unop.left.op s.val, by
+    rw [NatTrans.naturality_apply φ g.unop.left.op s.val, s.property,
       ← NatTrans.naturality_apply ρ g.unop.left.op W.unop.hom]
     exact congrArg _ (Over.w g.unop)⟩
   map_id _ := by ext s; simp
@@ -95,18 +95,18 @@ def fiber (ρ : yoneda.obj U ⟶ A) {F : Cᵒᵖ ⥤ Type v} (φ : F ⟶ A) : (O
 /-- The inclusion of `fiber ρ φ` into the restriction `j_U^{-1}F` of `F` to `C/U`. -/
 def fiberι (ρ : yoneda.obj U ⟶ A) {F : Cᵒᵖ ⥤ Type v} (φ : F ⟶ A) :
     fiber ρ φ ⟶ (Over.forget U).op ⋙ F where
-  app := fun _ => ↾fun s => s.1
+  app := fun _ => ↾fun s => s.val
   naturality _ _ _ := rfl
 
 /-- A morphism `(F, φ) ⟶ (F', φ')` of presheaves over `A` induces a map of fibres. -/
 def fiberMap (ρ : yoneda.obj U ⟶ A) {T T' : Over A} (f : T ⟶ T') :
     fiber ρ T.hom ⟶ fiber ρ T'.hom where
-  app W := ↾fun s => ⟨f.left.app (op W.unop.left) s.1, by
-    rw [← NatTrans.comp_app_apply, Over.w f, s.2]⟩
+  app W := ↾fun s => ⟨f.left.app (op W.unop.left) s.val, by
+    rw [← NatTrans.comp_app_apply, Over.w f, s.property]⟩
   naturality {W W'} g := by
     ext s
     refine Subtype.ext ?_
-    exact NatTrans.naturality_apply f.left g.unop.left.op s.1
+    exact NatTrans.naturality_apply f.left g.unop.left.op s.val
 
 /-- The fibre construction as a functor `PSh(C)/A ⥤ PSh(C/U)`. -/
 @[sga "3 I 1.4" "more general"]
@@ -134,10 +134,10 @@ lemma isSheaf_fiber {K : GrothendieckTopology (Over U)} (ρ : yoneda.obj U ⟶ A
     simp only [Functor.comp_map, Functor.op_map, Over.forget_map, Quiver.Hom.unop_op]
     rw [← NatTrans.naturality_apply φ f.left.op t, ← NatTrans.naturality_apply ρ f.left.op W.hom]
     simp only [yoneda_obj_map, TypeCat.ofHom_apply, Quiver.Hom.unop_op]
-    rw [Over.w f, show F.map f.left.op t = (x f hf).1 from ht f hf]
-    exact (x f hf).2
+    rw [Over.w f, show F.map f.left.op t = (x f hf).val from ht f hf]
+    exact (x f hf).property
   refine ⟨⟨t, hmem⟩, fun {Y} f hf => Subtype.ext (ht f hf), fun y hy => Subtype.ext ?_⟩
-  exact htu y.1 (fun {Y} f hf => congrArg Subtype.val (hy f hf))
+  exact htu y.val (fun {Y} f hf => congrArg Subtype.val (hy f hf))
 
 /-! ### The presheaf level statement -/
 
@@ -372,13 +372,13 @@ instance isLocallySurjective_sheafUnitApp (G : (Over U)ᵒᵖ ⥤ Type v) :
     Presheaf.IsLocallySurjective (J.over U) (sheafUnitApp J G) where
   imageSieve_mem {W} t := by
     rw [GrothendieckTopology.mem_over_iff]
-    refine J.transitive (Presheaf.imageSieve_mem J (toSheafify J (presheaf G)) t.1) _ ?_
+    refine J.transitive (Presheaf.imageSieve_mem J (toSheafify J (presheaf G)) t.val) _ ?_
     intro V g hg
     obtain ⟨⟨ψ, s⟩, hp⟩ := hg
     have step1 : (sheafifyMap J (presheafToYoneda G)).app (op V)
-          ((sheafify J (presheaf G)).map g.op t.1)
+          ((sheafify J (presheaf G)).map g.op t.val)
         = (toSheafify J (yoneda.obj U)).app (op V) (g ≫ W.hom) := by
-      rw [NatTrans.naturality_apply (sheafifyMap J (presheafToYoneda G)) g.op t.1, t.2,
+      rw [NatTrans.naturality_apply (sheafifyMap J (presheafToYoneda G)) g.op t.val, t.property,
         ← NatTrans.naturality_apply (toSheafify J (yoneda.obj U)) g.op W.hom]
       rfl
     have key : (toSheafify J (yoneda.obj U)).app (op V) ψ
@@ -411,9 +411,9 @@ instance isLocallySurjective_sheafUnitApp (G : (Over U)ᵒᵖ ⥤ Type v) :
             ((toSheafify J (presheaf G)).app (op V) (⟨ψ, s⟩ :
               Σ φ : V ⟶ U, G.obj (op (Over.mk φ)))) :=
           NatTrans.naturality_apply (toSheafify J (presheaf G)) h.op _
-      _ = (sheafify J (presheaf G)).map h.op ((sheafify J (presheaf G)).map g.op t.1) :=
+      _ = (sheafify J (presheaf G)).map h.op ((sheafify J (presheaf G)).map g.op t.val) :=
           congrArg (fun x => (sheafify J (presheaf G)).map h.op x) hp
-      _ = (sheafify J (presheaf G)).map (h ≫ g).op t.1 := by
+      _ = (sheafify J (presheaf G)).map (h ≫ g).op t.val := by
           rw [← (sheafify J (presheaf G)).map_comp_apply, ← op_comp]
 
 /-- **The unit is locally injective.** Two sections of `G` over `(X, a)` with the same image are
@@ -495,7 +495,7 @@ instance faithful_sheafFiberFunctor : (sheafFiberFunctor (U := U) J).Faithful wh
       rw [NatTrans.naturality_apply T.hom.hom k.op s, ← ha]
     have h' := congrArg (fun m : (sheafFiberFunctor J).obj T ⟶ (sheafFiberFunctor J).obj T' =>
         ((m.hom.app (op (Over.mk a))) (⟨T.left.obj.map k.op s, hmem⟩ :
-          ToType (((sheafFiberFunctor J).obj T).obj.obj (op (Over.mk a))))).1) h
+          ToType (((sheafFiberFunctor J).obj T).obj.obj (op (Over.mk a))))).val) h
     have h'' : f.left.hom.app (op Y) (T.left.obj.map k.op s)
         = g.left.hom.app (op Y) (T.left.obj.map k.op s) := h'
     exact ((NatTrans.naturality_apply f.left.hom k.op s).symm.trans h'').trans

@@ -27,7 +27,8 @@ comparison `AlgebraicGeometry.Space.squarePullbackCompIso`**, read at
 
 That is the hypothesis `hΞ` of
 `AlgebraicGeometry.Space.conormalSheafMap_representedConormalKernelIdealZPowIso` of
-`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleRepresentedNaturality.lean`, so the naturality
+`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleRepresentedNaturality.lean`, so the
+naturality
 of part (1) of [Stacks Project, Tag 04G2] in the closed immersion is unconditional from here; it
 is restated as such below.
 
@@ -71,7 +72,8 @@ own.
 > `CategoryTheory.CategoryStruct.comp` and reaches for `AlgebraicGeometry.Space.modulePullback` —
 > a left adjoint built by sheafification — and the share is a deterministic timeout.
 
-Both halves are checked directly.  The transport along the commutativity of the square of represented
+Both halves are checked directly.  The transport along the commutativity of the square of
+represented
 spaces, spelled `representedSpaceMap b ≫ representedSpaceMap j'` on the reading's side and
 `representedSpaceMap (b ≫ j')` on the transport identity's, satisfies
 `eqToHom e₁ = eqToHom e₂` by **`rfl`, free**, as a goal on its own; the two **objects** it runs
@@ -82,22 +84,40 @@ earlier record that "reconciling the two spellings is free at the level of the o
 of a bare object equation and false of a share, and it was the share that blocked the
 instantiation.
 
-### The three devices that remove it
+### The devices that remove it
 
-* the middle transport is **never shared**: it is removed from every composite by
-  `Stacks.CategoryTheory.mid_eq_of_reading`, which solves the reading for it, after which every
-  remaining hypothesis is transport-free;
-* the transport `δ` of the inner objects, which the transport identity and
-  `Stacks.CategoryTheory.map_map_comp_eqToHom` spell differently, is **taken twice** by
-  `Stacks.CategoryTheory.square_transport_aux_of_mid`, with `rfl` between the two spellings;
+* **no transport is shared inside a composite**: the three identities that hold a transport
+  along the commutativity of the square — the reading, the transport identity and the inner
+  square comparison — are read as **equalities in `CategoryTheory.Arrow`** before the engine
+  `Stacks.CategoryTheory.square_transport_aux_of_arrow` is applied, by
+  `Stacks.CategoryTheory.arrow_mk_comp_eq_of_reading` (the reading solved for its middle
+  transport), `Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq_eqToHom_comp` and
+  `Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq`.  Each of these takes the statement it
+  converts as its first argument, so that its instance is read off that statement; and the
+  engine's hypotheses then hold no `CategoryTheory.eqToHom` at all, while a morphism they share
+  occurs as an argument of `CategoryTheory.Arrow.mk`, a regular definition, whose arguments the
+  kernel compares directly.  The transports are recovered inside the engine, at plain variables,
+  by `CategoryTheory.Arrow.mk_eq_mk_iff`.  In particular the transport `δ` of the inner objects,
+  which the transport identity and `Stacks.CategoryTheory.map_map_comp_eqToHom` spell
+  differently, is never compared at all;
 * the two transports whose spelling `hΞ`'s own statement fixes — the one at `b` read at
   `Stacks.ClosedImmersion.conormalSheaf` rather than at the pulled-back ideal sheaf, and the one
   at `j` read at the pulled-back ideal sheaf — are **supplied** to
   `Stacks.CategoryTheory.comp₃_mid_eq_of` and `Stacks.CategoryTheory.cancel_left_of_comp₃`
   instead of being inherited from the two composition laws.
 
-With those three in place the assembly is **two applications**, not one, and both are free: the
-hypothesis sets of `Stacks.CategoryTheory.square_transport_aux_of_mid` and of
+The first device replaces two older ones, since deleted: solving the reading for the middle
+transport by cancelling its outer factors, and taking `δ` twice with `rfl` between its two
+spellings.  Those kept the transports as `CategoryTheory.eqToHom`s inside composites, and on
+Mathlib's v4.36 pin that application cost about 955 000 kernel heartbeats, nearly all of it point
+maps of the morphisms of the square and `Set.Mem`: the composites it compares spell their objects
+differently, so the kernel unfolds them down to their components, and with them each
+`CategoryTheory.eqToHom` along the commutativity of the square to an `Eq.rec`, whose reduction
+compares its two endpoints, the two routes around the square, which are not definitionally equal.
+
+With those devices in place the assembly is **two applications**, not one, and both are free: the
+hypothesis sets of the first half (`Stacks.CategoryTheory.square_transport_aux_of_arrow`, and
+before it the older form with the transports inside composites) and of
 `Stacks.CategoryTheory.eq_of_comp_cancel_right` were each checked on their own.  A single
 application holding all of them is a kernel deterministic timeout even with every share removed,
 so the split is necessary too.
@@ -433,13 +453,18 @@ The proof instantiates the generic engine of
 law `AlgebraicGeometry.Space.representedAssociatedModulePullbackIso_comp_of_eq` and the three
 residual steps proved above.  Every step of that engine is at plain variables; what the shape of
 the instantiation below is arranged for is the **kernel**, and the arrangement is exactly the
-three devices the implementation notes of this file record: the middle transport is reached by
-`Stacks.CategoryTheory.mid_eq_of_reading`, which removes it from every composite; the transport
-`δ` of the inner objects is taken twice, with `rfl` between the two spellings; and the two
-transports whose spelling the goal fixes — the one at `b` read at
-`Stacks.ClosedImmersion.conormalSheaf` and the one at `j` read at the pulled-back ideal sheaf —
-are **supplied** to `Stacks.CategoryTheory.comp₃_mid_eq_of` and
-`Stacks.CategoryTheory.cancel_left_of_comp₃` rather than inherited from the composition laws. -/
+devices the implementation notes of this file record: the reading, the transport identity and
+the inner square comparison are read as equalities in `CategoryTheory.Arrow`, so that no
+transport along the commutativity of the square occurs inside a composite that the first half
+`Stacks.CategoryTheory.square_transport_aux_of_arrow` compares; and the two transports whose
+spelling the goal fixes — the one at `b` read at `Stacks.ClosedImmersion.conormalSheaf` and the
+one at `j` read at the pulled-back ideal sheaf — are **supplied** to
+`Stacks.CategoryTheory.comp₃_mid_eq_of` and `Stacks.CategoryTheory.cancel_left_of_comp₃` rather
+than inherited from the composition laws.
+
+With the transports left inside composites, as the older form of the first half took them, the
+kernel check of the first half exceeded the heartbeat budget about five times over on Mathlib's
+v4.36 pin (the theorem cost 1 025 091 heartbeats in all instead of about 168 000). -/
 theorem representedAssociatedModulePullbackIso_squarePullbackCompIso
     (hsq : j ≫ a = b ≫ j') :
     (modulePullback B S hS (representedSpaceMap B S hS b)).map
@@ -587,6 +612,10 @@ theorem representedAssociatedModulePullbackIso_squarePullbackCompIso
       ((BigFppfOver.toScheme B S hS).obj R) R.left.property)
     (representedSmallEtaleModuleEquivalence B S hS R).functor
     (pullbackComp_comp_eqToHom B S hS j j' b a hsq hA _ rfl _ rfl) hΨ
+  -- the transports along the commutativity of the square, read as equalities of arrows
+  have hs := Stacks.CategoryTheory.arrow_mk_comp_eq_of_reading hreading hc'
+  replace hmid := Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq_eqToHom_comp hmid
+  replace hπ := Stacks.CategoryTheory.arrow_mk_eq_of_comp_eqToHom_eq hπ
   -- the composition law on the route b then j'
   have hL1 := representedAssociatedModulePullbackIso_comp_of_eq B S hS b j'
     (relativelyRepresentable_yoneda_map B S hS b)
@@ -601,28 +630,12 @@ theorem representedAssociatedModulePullbackIso_squarePullbackCompIso
     (relativelyRepresentable_yoneda_map B S hS (j ≫ a))
     (Stacks.ClosedImmersion.idealSheaf
       ((BigFppfOver.toScheme B S hS).map j').toLRSHom.toShHom) _ rfl
-  -- hcc, hcc' : the composition comparison of the route b then j', read at the module
-  have hcc := Iso.hom_inv_id_app (modulePullbackCompIso B S hS (representedSpaceMap B S hS b)
-      (representedSpaceMap B S hS j'))
-    ((representedSmallEtaleModuleEquivalence B S hS V').functor.obj
-      ((_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
-          ((BigFppfOver.toScheme B S hS).obj V') V'.left.property).obj
-        (Stacks.ClosedImmersion.idealSheaf
-          ((BigFppfOver.toScheme B S hS).map j').toLRSHom.toShHom)))
-  have hcc' := Iso.inv_hom_id_app (modulePullbackCompIso B S hS (representedSpaceMap B S hS b)
-      (representedSpaceMap B S hS j'))
-    ((representedSmallEtaleModuleEquivalence B S hS V').functor.obj
-      ((_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
-          ((BigFppfOver.toScheme B S hS).obj V') V'.left.property).obj
-        (Stacks.ClosedImmersion.idealSheaf
-          ((BigFppfOver.toScheme B S hS).map j').toLRSHom.toShHom)))
-  have hs := Stacks.CategoryTheory.mid_eq_of_reading hcc' hc' hreading
   have hL1' := Stacks.CategoryTheory.comp₃_mid_eq_of hL1
     (representedAssociatedModulePullbackIso B S hS b
       (relativelyRepresentable_yoneda_map B S hS b)
       (Stacks.ClosedImmersion.conormalSheaf
         ((BigFppfOver.toScheme B S hS).map j').toLRSHom.toShHom)).hom rfl
-  have haux := Stacks.CategoryTheory.square_transport_aux_of_mid hmid hs hc' hL1' hπ rfl hx hcc hc
+  have haux := Stacks.CategoryTheory.square_transport_aux_of_arrow hmid hs hL1' hπ hx
   have hrot := Stacks.CategoryTheory.cancel_left_of_comp₃ hL2 hy
     (representedAssociatedModulePullbackIso B S hS j
       (relativelyRepresentable_yoneda_map B S hS j)

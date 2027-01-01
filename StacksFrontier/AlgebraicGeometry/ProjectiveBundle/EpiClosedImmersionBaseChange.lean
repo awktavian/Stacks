@@ -97,7 +97,7 @@ theorem baseChangeGradedHom_strHom (W : X.AffineZariskiSite) (W' : X'.AffineZari
           W.toOpens r) =
       (schemeSheafGradedAlgebra E' (isQuasicoherentPieces_of_isQuasicoherent E')).strHom
         W'.toOpens ((g.appLE W.toOpens W'.toOpens h).hom r) := by
-  show situationSectionRingHomInv E' (isQuasicoherentPieces_of_isQuasicoherent E') W'.toOpens
+  change situationSectionRingHomInv E' (isQuasicoherentPieces_of_isQuasicoherent E') W'.toOpens
       (Stacks.RelativeProj.Situation.sectionRingBaseChange (s := symSituation E)
         (s' := symSituation E') g (Stacks.RelativeProj.symmetricSituationPullbackHom g E E' hE)
         W.toOpens W'.toOpens h (situationSectionRingHom E
@@ -137,13 +137,13 @@ theorem irrelevant_le_schemeBaseChangeGradedHom (W : X.AffineZariskiSite)
 theorem chart_baseChangeHom_scheme (W : X.AffineZariskiSite) (W' : X'.AffineZariskiSite)
     (h : W'.toOpens ≤ g ⁻¹ᵁ W.toOpens) :
     (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (schemeSheafGradedAlgebra E'
-        (isQuasicoherentPieces_of_isQuasicoherent E'))).chart W'.toOpens W'.2 ≫
+        (isQuasicoherentPieces_of_isQuasicoherent E'))).chart W'.toOpens W'.property ≫
         baseChangeHom g E (isQuasicoherentPieces_of_isQuasicoherent E) E'
           (isQuasicoherentPieces_of_isQuasicoherent E') hE =
       AlgebraicGeometry.Proj.map (schemeBaseChangeGradedHom g E E' hE W W' h)
           (irrelevant_le_schemeBaseChangeGradedHom g E E' hE W W' h) ≫
         (Stacks.AlgebraicGeometry.RelativeProj.relativeProj (schemeSheafGradedAlgebra E
-          (isQuasicoherentPieces_of_isQuasicoherent E))).chart W.toOpens W.2 :=
+          (isQuasicoherentPieces_of_isQuasicoherent E))).chart W.toOpens W.property :=
   chart_baseChangeHom g E _ E' _ hE W W' h
 
 /-- In degree zero, `schemeBaseChangeGradedHom` is the pullback of functions
@@ -217,7 +217,7 @@ theorem sectionHom_comp_baseChangeGradedHom (W : X.AffineZariskiSite)
       ((schemeSheafGradedAlgebraHom u (isQuasicoherentPieces_of_isQuasicoherent F)
         (isQuasicoherentPieces_of_isQuasicoherent G)).sectionHom W.toOpens) := by
   refine Stacks.SymTwistChart.gradedRingHom_ext_degree_one F
-    (isQuasicoherentPieces_of_isQuasicoherent F) (show IsAffineOpen W.toOpens from W.2)
+    (isQuasicoherentPieces_of_isQuasicoherent F) (show IsAffineOpen W.toOpens from W.property)
     (fun r => ?_) (fun m => ?_)
   · rw [GradedRingHom.comp_apply, GradedRingHom.comp_apply,
       Stacks.ProjectiveBundle.schemeBaseChangeGradedHom_strHom,
@@ -246,13 +246,13 @@ theorem sectionHom_comp_baseChangeGradedHom (W : X.AffineZariskiSite)
 /-- The morphism of the substrate on the chart over an affine open: `Proj` of `Sym(u)` on sections
 followed by the chart. -/
 theorem chart_comp_symGradedMapOfEpi (W : X.AffineZariskiSite) :
-    (symGradedBundle G).chart W.toOpens W.2 ≫ symGradedMapOfEpi u =
+    (symGradedBundle G).chart W.toOpens W.property ≫ symGradedMapOfEpi u =
       AlgebraicGeometry.Proj.map
           ((schemeSheafGradedAlgebraHom u (isQuasicoherentPieces_of_isQuasicoherent F)
             (isQuasicoherentPieces_of_isQuasicoherent G)).sectionHom W.toOpens)
           (Stacks.AlgebraicGeometry.ProjBundleSurjection.irrelevant_le_map_sectionHom
-            (surjectiveOnAffineSections_symGradedHom u) W.2) ≫
-        (symGradedBundle F).chart W.toOpens W.2 := by
+            (surjectiveOnAffineSections_symGradedHom u) W.property) ≫
+        (symGradedBundle F).chart W.toOpens W.property := by
   rw [symGradedMapOfEpi_eq, Stacks.AlgebraicGeometry.ProjBundleSurjection.chart_comp_map,
     Stacks.AlgebraicGeometry.ProjBundleSurjection.chartMap_eq_map]
 
@@ -268,12 +268,12 @@ theorem symGradedMapOfEpi_comp_baseChangeHom :
   refine Stacks.AlgebraicGeometry.RelativeProj.RelativeProjData.hom_ext_of_cover
     (symGradedBundle G') _ _
     (ι := {p : X.AffineZariskiSite × X'.AffineZariskiSite // p.2.toOpens ≤ g ⁻¹ᵁ p.1.toOpens})
-    (fun p => p.1.2.toOpens) (fun p => p.1.2.2) (fun x' => ?_) (fun p => ?_)
+    (fun p => p.val.2.toOpens) (fun p => p.val.2.property) (fun x' => ?_) (fun p => ?_)
   · obtain ⟨W, W', h, hx⟩ := Stacks.ProjectiveBundle.exists_affineZariskiSite_le_preimage g x'
     exact ⟨⟨(W, W'), h⟩, hx⟩
   · obtain ⟨⟨W, W'⟩, h⟩ := p
-    show (symGradedBundle G').chart W'.toOpens W'.2 ≫ (symGradedMapOfEpi u' ≫ _) =
-      (symGradedBundle G').chart W'.toOpens W'.2 ≫ (_ ≫ symGradedMapOfEpi u)
+    change (symGradedBundle G').chart W'.toOpens W'.property ≫ (symGradedMapOfEpi u' ≫ _) =
+      (symGradedBundle G').chart W'.toOpens W'.property ≫ (_ ≫ symGradedMapOfEpi u)
     have c2 := Stacks.ProjectiveBundle.chart_baseChangeHom_scheme g F F' eF W W' h
     have c3 := Stacks.ProjectiveBundle.chart_baseChangeHom_scheme g G G' eG W W' h
     have lhs := (Category.assoc _ _ _).symm.trans

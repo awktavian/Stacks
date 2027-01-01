@@ -88,7 +88,7 @@ theorem isAffineAlgebraicSpaceOver_of_isLimit_predicateSystem
     (c : Cone R) (hc : IsLimit c) : IsAffineAlgebraicSpaceOver Y c.pt :=
   isAffineAlgebraicSpaceOver_of_isLimit B S hS (predicateSystem B S hS R h)
     (predicateSystemProjection B S hS R h) (isAlgebraicSpace_predicateSystem B S hS R h) hlim i₀
-    haff ((Cones.postcompose (predicateSystemIso B S hS R h).inv).obj c)
+    haff ((Cone.postcompose (predicateSystemIso B S hS R h).inv).obj c)
     ((IsLimit.postcomposeInvEquiv (predicateSystemIso B S hS R h) c).symm hc) (Iso.refl _)
 
 end PredicateSystem
@@ -98,14 +98,15 @@ section Equalizer
 /-- **The equalizer of two morphisms of algebraic spaces over `Y`, the target being affine over
 `Y`, is an algebraic space whose morphism to the source is affine.** -/
 theorem isAlgebraicSpace_equalizer_and_isAffineHom_ι {P Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hP : IsAlgebraicSpace B S hS P) (hQ : IsAlgebraicSpace B S hS Q) (q : Q ⟶ Y.1)
+    (hP : IsAlgebraicSpace B S hS P) (hQ : IsAlgebraicSpace B S hS Q) (q : Q ⟶ Y.obj)
     (hq : IsAffineHom B S hS q) (a b : P ⟶ Q) (hab : a ≫ q = b ≫ q) :
     IsAlgebraicSpace B S hS (equalizer a b) ∧ IsAffineHom B S hS (equalizer.ι a b) := by
   have sq := isPullback_equalizer_pullbackDiagonal a b q hab
-  have hQQ := isAlgebraicSpace_pullback B S hS q q hQ hQ Y.2
+  have hQQ := isAlgebraicSpace_pullback B S hS q q hQ hQ Y.property
   refine ⟨(isAlgebraicSpace_pullback B S hS (pullback.lift a b hab) (pullback.diagonal q) hP hQ
     hQQ).of_iso sq.isoPullback.symm, IsAffineHom.of_isPullback sq.flip ?_⟩
-  exact isAffineHom_of_isClosedImmersion B S hS _ (isSeparated_of_isAffineHom B S hS q hQ Y.2 hq)
+  exact isAffineHom_of_isClosedImmersion B S hS _ (isSeparated_of_isAffineHom B S hS q hQ
+      Y.property hq)
 
 variable {R₁ R₂ : (SchemesOver Y)ᵒᵖ ⥤ Type (u + 1)}
 
@@ -151,7 +152,7 @@ theorem isAffineAlgebraicSpaceOver_of_isLimit_fork {a b : R₁ ⟶ R₂}
       fac := by
         rintro s ⟨_ | _⟩
         · exact equalizer.lift_ι _ _
-        · show (equalizer.lift _ _ ≫ equalizer.ι _ _ ≫ D.map l) = s.π.app o
+        · change (equalizer.lift _ _ ≫ equalizer.ι _ _ ≫ D.map l) = s.π.app o
           rw [equalizer.lift_ι_assoc]
           exact (s.π.naturality l).symm.trans (Category.id_comp _)
       uniq := fun s m hm => equalizer.hom_ext ((hm z).trans (equalizer.lift_ι _ _).symm) }

@@ -177,13 +177,13 @@ only to see that the zero scheme is itself a member of the ordered set; the uppe
 @[stacks 0846 "part (1): maximality, with vanishing on a closed subspace read chartwise and \
 with the realization of the evaluation ideal by a closed subspace assumed"]
 theorem isGreatest_zeroScheme_of_exists_definingIdealAt_eq (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
-    (hZ : ∃ Z : ClosedSubspaces B S hS X.1, ∀ U : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1 →
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
+    (hZ : ∃ Z : ClosedSubspaces B S hS X.obj, ∀ U : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj →
       definingIdealAt B S hS X Z (op U) = sectionEvaluationIdealAt B S hS X L s U) :
-    IsGreatest {W : ClosedSubspaces B S hS X.1 |
-      ∀ U : SmallEtale B S hS X.1,
-        IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1 →
+    IsGreatest {W : ClosedSubspaces B S hS X.obj |
+      ∀ U : SmallEtale B S hS X.obj,
+        IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj →
         sectionEvaluationIdealAt B S hS X L s U ≤ definingIdealAt B S hS X W (op U)}
       (zeroScheme B S hS X L s) := by
   obtain ⟨Z, h⟩ := hZ
@@ -204,18 +204,18 @@ unconditional. -/
 chartwise and with the realization of the evaluation ideal by a closed subspace assumed"]
 theorem exists_comp_eq_zeroScheme_iff_of_exists_definingIdealAt_eq
     (X Y : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
-    (hZ : ∃ Z : ClosedSubspaces B S hS X.1, ∀ U : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1 →
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
+    (hZ : ∃ Z : ClosedSubspaces B S hS X.obj, ∀ U : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj →
       definingIdealAt B S hS X Z (op U) = sectionEvaluationIdealAt B S hS X L s U)
     (f : Y ⟶ X) :
-    (∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).1.toFunctor,
-        (zeroScheme B S hS X L s).2.1⟩ : AlgebraicSpaces B S hS),
-      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).1.ι = f) ↔
-      ∀ U : SmallEtale B S hS X.1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
-        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.1.left) (y : yoneda.obj a ⟶ Y.1),
-          yoneda.map k ≫ U.1.hom = y ≫ f.hom →
+    (∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).val.toFunctor,
+        (zeroScheme B S hS X L s).property.1⟩ : AlgebraicSpaces B S hS),
+      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).val.ι = f) ↔
+      ∀ U : SmallEtale B S hS X.obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
+        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.obj.left) (y : yoneda.obj a ⟶ Y.obj),
+          yoneda.map k ≫ U.obj.hom = y ≫ f.hom →
             sectionEvaluationIdealAt B S hS X L s U ≤
               RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom := by
   obtain ⟨Z, h⟩ := hZ
@@ -237,11 +237,11 @@ clause of Stacks 0B8M. -/
 the inverse tensor power of the invertible module and local generation of that power by one \
 section"]
 theorem isLocallyPrincipal_zeroScheme_of_epi_inverseTensorPower (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     [AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L]
     (s : L.sections)
-    (hfree : _root_.SheafOfModules.IsLocallyGeneratedByOnSite
+    (hfree : _root_.SheafOfModules.IsLocallyGeneratedByOnSite.{u + 1, u, u}
       (Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
         (structureRingSheaf B S hS X).property L (-1)) 1)
     (p : Stacks.SheafOfModules.Invertible.tensorPower (structureCommRings B S hS X)
@@ -262,15 +262,16 @@ ideal of the section as its defining ideal on the affine étale charts. -/
 @[stacks 0846 "part (4) read chartwise: the zero scheme is cut out on an affine chart by one \
 regular function, with the realization of the evaluation ideal by a closed subspace assumed"]
 theorem definingIdealAt_zeroScheme_eq_span_generator (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
-    (hZ : ∃ Z : ClosedSubspaces B S hS X.1, ∀ U : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1 →
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
+    (hZ : ∃ Z : ClosedSubspaces B S hS X.obj, ∀ U : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj →
       definingIdealAt B S hS X Z (op U) = sectionEvaluationIdealAt B S hS X L s U)
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1)
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj)
     (t : ToType (L.val.obj (op U)))
     (l₀ : Module.Dual
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
         (op U))
       (L.val.obj (op U)))
     (hb : ∀ x, l₀ x • t = x) :

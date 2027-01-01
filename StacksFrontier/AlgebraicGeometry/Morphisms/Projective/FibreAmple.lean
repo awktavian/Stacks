@@ -66,7 +66,7 @@ ample.** For a cartesian square with sides `q : Z ⟶ V`, `g : Z ⟶ S'`, `f : V
 theorem Scheme.Modules.isAmple_pullback_of_isRelativelyAmple_of_isPullback
     {V Y Z S' : Scheme.{u}} {f : V ⟶ Y} {y : S' ⟶ Y} {q : Z ⟶ V} {g : Z ⟶ S'} [IsAffine S']
     (hsq : IsPullback q g f y) (H : V.Modules)
-    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 H]
+    [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property H]
     (hH : Stacks.RelativeAmple.IsRelativelyAmple f H) :
     Scheme.Modules.IsAmple Z ((Scheme.Modules.pullback q).obj H) :=
   Scheme.Modules.isAmple_of_isRelativelyAmple g _
@@ -79,11 +79,11 @@ every closed subscheme of a fibre.** For `f : V ⟶ Y` projective there is an in
 `Z`, and so is its pullback along every closed immersion `j : W ⟶ Z`. -/
 theorem IsProjective.exists_isAmple_pullback_of_isPullback {V Y : Scheme.{u}} {f : V ⟶ Y}
     (hf : IsProjective f) :
-    ∃ (H : V.Modules) (hH : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 H),
+    ∃ (H : V.Modules) (hH : SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property H),
       letI := hH
       ∀ (K : Type u) [Field K] (y : Spec (.of K) ⟶ Y) {Z : Scheme.{u}} (q : Z ⟶ V)
         (g : Z ⟶ Spec (.of K)), IsPullback q g f y →
-        SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+        SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
             ((Scheme.Modules.pullback q).obj H) ∧
           Scheme.Modules.IsAmple Z ((Scheme.Modules.pullback q).obj H) ∧
           ∀ {W : Scheme.{u}} (j : W ⟶ Z) [IsClosedImmersion j],

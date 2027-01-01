@@ -84,7 +84,7 @@ Bl_ℐ(S)`, so a point `z` generic in its fibre is `j w` for one of those charts
 corresponding to `w` is then identified with the extension of the prime below it, which is the
 prime at which the hypothesis speaks. -/
 private theorem freeNearFibreGeneric_of_forall_chartFreeOfRank {X S : Scheme.{u}} [IsAffine X]
-    [IsAffine S] (f : X ⟶ S) (F : X.Modules) [F.IsQuasicoherent] (M : ModuleCat.{u} Γ(X, ⊤))
+    [IsAffine S] (f : X ⟶ S) (F : X.Modules) [F.IsQuasicoherent]
     (r : ℕ) [Algebra Γ(S, ⊤) Γ(X, ⊤)]
     (halg : (algebraMap Γ(S, ⊤) Γ(X, ⊤) : Γ(S, ⊤) →+* Γ(X, ⊤)) = f.appTop.hom)
     [Module.Flat Γ(S, ⊤) Γ(X, ⊤)]
@@ -96,7 +96,7 @@ private theorem freeNearFibreGeneric_of_forall_chartFreeOfRank {X S : Scheme.{u}
     (hchart : ∀ (a : Γ(S, ⊤)) (ha : a ∈ I),
       letI : Fact (a ∈ I) := ⟨ha⟩
       ∀ q' : Ideal (Blowup I a), q'.IsPrime →
-        ChartFreeOfRank f F M (CommRingCat.of (Γ(X, ⊤) ⊗[Γ(S, ⊤)] Blowup I a))
+        ChartFreeOfRank f F (CommRingCat.of (Γ(X, ⊤) ⊗[Γ(S, ⊤)] Blowup I a))
           (CommRingCat.ofHom (algebraMap Γ(X, ⊤) (Γ(X, ⊤) ⊗[Γ(S, ⊤)] Blowup I a)))
           (algebraMap Γ(X, ⊤) (Γ(X, ⊤) ⊗[Γ(S, ⊤)] Blowup I a) (f.appTop.hom a)) r
           (Ideal.map Algebra.TensorProduct.includeRight q')) :
@@ -113,7 +113,7 @@ private theorem freeNearFibreGeneric_of_forall_chartFreeOfRank {X S : Scheme.{u}
   -- Step 1: a blowup chart through the image of `z`.
   obtain ⟨a, t', ht'⟩ := exists_blowUpQuotientChartOfIdeal_preimage ℐ
     (pullback.snd f (blowUpToBase ℐ) z)
-  let : Fact ((a : Γ(S, ⊤)) ∈ ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) := ⟨a.2⟩
+  let : Fact ((a : Γ(S, ⊤)) ∈ ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) := ⟨a.property⟩
   set T := Blowup (ℐ.ideal ⟨⊤, isAffineOpen_top S⟩) (a : Γ(S, ⊤))
   set B := Γ(X, ⊤) ⊗[Γ(S, ⊤)] T
   let : Algebra T B := Algebra.TensorProduct.rightAlgebra
@@ -163,14 +163,14 @@ private theorem freeNearFibreGeneric_of_forall_chartFreeOfRank {X S : Scheme.{u}
   have hclos' : v₂ ∈ closure ({w} : Set (Spec (CommRingCat.of B))) := by
     rw [← hpre, ← j.isOpenEmbedding.isOpenMap.preimage_closure_eq_closure_preimage
       j.base.hom.continuous]
-    show j v₂ ∈ closure ({j.base w} : Set (baseChange f (blowUpToBase ℐ)))
+    change j v₂ ∈ closure ({j.base w} : Set (baseChange f (blowUpToBase ℐ)))
     rwa [hw]
   have hge : w.asIdeal ≤ Ideal.map ι t'.asIdeal :=
     (PrimeSpectrum.le_iff_mem_closure (R := B) w v₂).mpr hclos'
   have hPQ : Ideal.map ι t'.asIdeal =
       w.asIdeal := le_antisymm hle hge
   -- Step 6: the trivialisation of [Stacks, Tag 0810] at that prime.
-  obtain ⟨g, hg, ⟨etriv⟩⟩ := hchart (a : Γ(S, ⊤)) a.2 t'.asIdeal hq' (blowUpToBase ℐ)
+  obtain ⟨g, hg, ⟨etriv⟩⟩ := hchart (a : Γ(S, ⊤)) a.property t'.asIdeal hq' (blowUpToBase ℐ)
     (exceptionalIdeal ℐ) j (blowUpQuotientBaseChangeChart_fst f ℐ (a : Γ(S, ⊤)))
     (preimage_exceptionalPreimage_blowUpQuotientBaseChangeChart f ℐ (a : Γ(S, ⊤)))
   rw [hPQ] at hg
@@ -226,7 +226,7 @@ public theorem freeNearFibreGeneric_blowUp_of_affine
   have hid : (Scheme.IdealSheafData.ofIdealTop I).ideal ⟨⊤, isAffineOpen_top S⟩ = I := by
     simp
   refine ⟨Scheme.IdealSheafData.ofIdealTop I, fun U ↦ ?_, fun q hq ↦ ?_,
-    freeNearFibreGeneric_of_forall_chartFreeOfRank f F M r halg hfibre _ I hid hchart⟩
+    freeNearFibreGeneric_of_forall_chartFreeOfRank f F r halg hfibre _ I hid hchart⟩
   · rw [Scheme.IdealSheafData.ofIdealTop_ideal]
     exact hIfg.map _
   · rw [hid]

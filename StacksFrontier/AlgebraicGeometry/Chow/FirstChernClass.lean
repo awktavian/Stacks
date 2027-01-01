@@ -80,7 +80,7 @@ def firstChernComponentCycle (W : X.IdealSheafData) (hW : IsIntegral W.subscheme
 theorem support_firstChernComponentCycle_subset (W : X.IdealSheafData)
     (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)) :
-    Function.support (firstChernComponentCycle C p k chern W hW hDim).1 ⊆
+    Function.support (firstChernComponentCycle C p k chern W hW hDim).val ⊆
       (𝟙 X : X ⟶ X).base ⁻¹' (W.support : Set X) := by
   refine (support_properPushforward_subset C (W.subschemeι ≫ p) p W.subschemeι rfl k _).trans ?_
   rw [W.range_subschemeι]
@@ -103,12 +103,12 @@ def IsFirstChernClassCap (F : CycleGroup C p (k + 1) →+ chowGroup C p k) : Pro
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (_hLocal : LocallyFinite fun j ↦ ((W j).support : Set X))
     (n : J → ℤ) (α : CycleGroup C p (k + 1)),
-    (∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) →
+    (∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) →
     ∃ β : CycleGroup C p k,
       F α = QuotientAddGroup.mk β ∧
-      ∀ x : X, β.1 x = ∑ᶠ j : J, n j *
-        (firstChernComponentCycle C p k chern (W j) (hW j) (hDim j)).1 x
+      ∀ x : X, β.val x = ∑ᶠ j : J, n j *
+        (firstChernComponentCycle C p k chern (W j) (hW j) (hDim j)).val x
 
 /-- **Stacks 02SO.** Construction of the first Chern class cap product, together with its
 locally finite component rule. -/
@@ -131,7 +131,7 @@ theorem firstChernClassCap_integral_cycle (W : X.IdealSheafData) (hW : IsIntegra
     firstChernClassCap C p k chern
         (cycleAssociatedToClosedSubscheme C p W.subschemeι (k + 1)) =
       QuotientAddGroup.mk (firstChernComponentCycle C p k chern W hW hDim) := by
-  show QuotientAddGroup.mk
+  change QuotientAddGroup.mk
     ((firstChernCapRule C p k chern).extendCycleGroup
       (cycleAssociatedToClosedSubscheme C p W.subschemeι (k + 1))) = _
   exact congrArg QuotientAddGroup.mk
@@ -144,13 +144,13 @@ theorem firstChernClassCap_finsum {J : Type u} (W : J → X.IdealSheafData)
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
     ∃ β : CycleGroup C p k,
       firstChernClassCap C p k chern α = QuotientAddGroup.mk β ∧
-      ∀ x : X, β.1 x = ∑ᶠ j : J, n j *
-        (firstChernComponentCycle C p k chern (W j) (hW j) (hDim j)).1 x :=
-  (firstChernClassCapConstruction C p k chern).2 W hW hDim hLocal n α hα
+      ∀ x : X, β.val x = ∑ᶠ j : J, n j *
+        (firstChernComponentCycle C p k chern (W j) (hW j) (hDim j)).val x :=
+  (firstChernClassCapConstruction C p k chern).property W hW hDim hLocal n α hα
 
 end Stacks.Chow
 

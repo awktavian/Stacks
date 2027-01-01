@@ -80,7 +80,7 @@ theorem shortExact_map_pullback_kernelSequence (E : X.Modules) (Q : InvertibleQu
 `shortExact_pullback` of `Stacks.Divisors.BundleSplittingDatum` is stated in: the sub-object is
 the categorical kernel and the two maps compose to zero by the kernel condition. -/
 theorem shortExact_map_pullback_of_epi_isInvertible {E L : X.Modules} (q : E ⟶ L) (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     ((ShortComplex.mk (kernel.ι q) q (kernel.condition q)).map
       (Scheme.Modules.pullback g)).ShortExact :=
   shortExact_map_pullback_kernelSequence g E ⟨L, hL, q, hq⟩

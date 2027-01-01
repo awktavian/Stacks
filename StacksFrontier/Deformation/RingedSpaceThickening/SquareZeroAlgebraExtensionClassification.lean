@@ -67,8 +67,6 @@ open _root_.Stacks.Sheaves.Differentials (sqZeroExtSheafInl)
 
 universe u
 
-attribute [local instance 5000] _root_.SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.RingedSpaceThickening.SquareZeroAlgebraExtension
 
 variable {X S : RingedSpace.{u, u}} {f : X ⟶ S}
@@ -171,19 +169,20 @@ def pushoutIdealEquiv (U : (Opens X.carrier)ᵒᵖ) :
   AddEquiv.ofBijective (pushoutIdealHom E α δ U)
     ⟨fun n m h ↦ pushoutInr_injective.{u} _ _ (pushoutDatum E α δ) U (congrArg Subtype.val h),
       fun s ↦ by
-        obtain ⟨n, hn⟩ := (pushoutProj_app_eq_zero_iff.{u} _ _ (pushoutDatum E α δ) U s.1).1 s.2
+        obtain ⟨n, hn⟩ :=
+          (pushoutProj_app_eq_zero_iff.{u} _ _ (pushoutDatum E α δ) U s.val).1 s.property
         exact ⟨n, Subtype.ext hn⟩⟩
 
 /-- The image of a section `n` of `𝒢` in the pushout is `pushoutInr n`. -/
 theorem pushoutIdealEquiv_apply (U : (Opens X.carrier)ᵒᵖ) (n : G.val.obj U) :
-    (pushoutIdealEquiv E α δ U n).1 = pushoutInr.{u} _ _ (pushoutDatum E α δ) U n :=
+    (pushoutIdealEquiv E α δ U n).val = pushoutInr.{u} _ _ (pushoutDatum E α δ) U n :=
   rfl
 
 /-- The inverse of `pushoutIdealEquiv` commutes with restriction of sections. -/
 theorem pushoutIdealEquiv_symm_map {U V : (Opens X.carrier)ᵒᵖ} (i : U ⟶ V)
     (s : kernelIdeal (pushoutProj.{u} _ _ (pushoutDatum E α δ)).hom U) :
-    (pushoutIdealEquiv E α δ V).symm ⟨((pushoutRing E α δ).obj.map i).hom s.1,
-      Stacks.Sites.Conormal.map_kernel _ i s.2⟩ =
+    (pushoutIdealEquiv E α δ V).symm ⟨((pushoutRing E α δ).obj.map i).hom s.val,
+      Stacks.Sites.Conormal.map_kernel _ i s.property⟩ =
       G.val.map i ((pushoutIdealEquiv E α δ U).symm s) := by
   obtain ⟨n, rfl⟩ := (pushoutIdealEquiv E α δ U).surjective s
   rw [AddEquiv.symm_apply_apply]
@@ -264,10 +263,10 @@ theorem conormalToIdeal_presentedPushout : (presentedPushout E α δ).conormalTo
     (fun U x ↦ ?_)
   refine (Stacks.Sites.Conormal.conormalDesc_toAssociatedModule.{u, u, u, u} _ G _ U x).trans ?_
   rw [PresentedSquareZeroExtension.idealRestriction_app]
-  have hL : ((presentedPushout E α δ).lift.hom.app U).hom x.1 =
+  have hL : ((presentedPushout E α δ).lift.hom.app U).hom x.val =
       pushoutInr.{u} _ _ (pushoutDatum E α δ) U ((pushoutDatum E α δ).app U x) :=
     (congrArg (fun t : freeAlgebraSheaf (Opens.grothendieckTopology X.carrier)
-      (inverseImageBaseRing f) E ⟶ pushoutRing E α δ ↦ (t.hom.app U).hom x.1)
+      (inverseImageBaseRing f) E ⟶ pushoutRing E α δ ↦ (t.hom.app U).hom x.val)
         (lift_presentedPushout E α δ)).trans
       (pushoutMk_inl.{u} _ _ (pushoutDatum E α δ) U x)
   refine (congrArg (pushoutIdealEquiv E α δ U).symm (Subtype.ext hL :

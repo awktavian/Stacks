@@ -88,7 +88,7 @@ theorem exists_tautologicalSectionOver_res_eq_smul (m : Γ(E, W)) :
     ∃ g : Γ((bundle E).scheme, tautologicalChart E W s),
       (tautologicalTwist E (symPieces E)).presheaf.map
             (homOfLE (tautologicalChart_le E W s)).op (tautologicalSectionOver E W m) =
-        ((tautologicalTwist E (symPieces E)).smul g).hom
+        ((tautologicalTwist E (symPieces E)).smul g).asHom.hom
           ((tautologicalTwist E (symPieces E)).presheaf.map
             (homOfLE (tautologicalChart_le E W s)).op (tautologicalSectionOver E W s)) :=
   exists_eq_smul_res_of_subset_nonvanishingLocusOn (tautologicalTwist E (symPieces E))
@@ -186,7 +186,7 @@ theorem appLE_tautologicalChart_kernelTautologicalMapTwisted_eq_zero (hW : IsAff
     σ.appLE (tautologicalChart E W s) W
         (le_preimage_tautologicalChart E Q hσ e hqe W s hW eL hs)
         ((kernelTautologicalMapTwisted E Q).val.app (op (tautologicalChart E W s))
-          (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.2
+          (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.property
             (op (tautologicalChart E W s))
             ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
             (inverseTautologicalTwist E)
@@ -268,7 +268,7 @@ theorem hom_pullbackSection_smul_tautologicalSectionOver (hW : IsAffineOpen W)
       ((tautologicalTwist E (symPieces E)).presheaf.map (homOfLE hV).op
         (tautologicalSectionOver E W s)))) ?_
   refine Eq.trans ((e.hom.val.app (op W)).hom.map_smul (eL c) _) ?_
-  refine Eq.trans (congrArg (fun y : Γ(Q.L, W) => (Q.L.smul (eL c)).hom y) hbase) ?_
+  refine Eq.trans (congrArg (fun y : Γ(Q.L, W) => (Q.L.smul (eL c)).asHom.hom y) hbase) ?_
   refine eL.injective ?_
   refine Eq.trans (eL.map_smul (eL c) (Q.q.val.app (op W) s)) ?_
   refine Eq.trans (congrArg (fun y : Γ(X, W) => eL c • y) hs) ?_
@@ -303,6 +303,21 @@ section Hw
 open Stacks.ProjBundleInverseBaseChange (negOneMulPairingIso'
   exists_tensorPairing_eq_one_of_forall_germ_notMem_maximalIdeal_smul_top_right
   exists_negOneMulIso_hom_tensorSectionsAt_eq_one inverseTwistBaseChangeIso_inv_val_app)
+
+/-- The pairing `Stacks.SheafOfModules.tensorPairing` against a trivialisation `ψ` of a tensor
+product sheaf is `ψ` applied to `Stacks.SheafOfModules.tensorSectionsAt`: the units of
+`Stacks.SheafOfModules.Tensor.sheafificationAdjunction` and of
+`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction` agree on sections. -/
+private theorem tensorPairing_eq_hom_tensorSectionsAt {Y : RingedSpace.{u, u}}
+    {M P : _root_.SheafOfModules.{u} (structureSheafRing Y)}
+    (ψ : ((Stacks.SheafOfModules.Tensor.sheafTensor ⟨Y.presheaf, Y.IsSheaf⟩).obj M).obj P ≅
+      _root_.SheafOfModules.unit (structureSheafRing Y))
+    (V : TopologicalSpace.Opens Y.carrier) (a : M.val.obj (op V)) (b : P.val.obj (op V)) :
+    Stacks.SheafOfModules.tensorPairing ψ V a b =
+      ψ.hom.val.app (op V)
+        (tensorSectionsAt Y.presheaf (structureSheafRing Y).property (op V) M P a b) :=
+  congrArg (ψ.hom.val.app (op V))
+    (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction_unit_app_app_apply _ _ _ _).symm
 
 include hσ e hqe in
 /-- **The hypothesis `hw` of
@@ -350,10 +365,11 @@ still carries, and the target identification is not touched — see this module'
 here". -/
 theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app (hW : IsAffineOpen W)
     (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] Γ(X, W)) (hs : chartLinearForm Q W eL s = 1)
-    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1), W))
+    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L
+        (-1), W))
     (hw : ∀ (V : X.Opens) (hVW : V ≤ W), Function.Bijective fun d : Γ(X, V) =>
       d • (show X.Modules from Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-        X.ringCatSheaf.2 Q.L (-1)).presheaf.map (homOfLE hVW).op w) :
+        X.ringCatSheaf.property Q.L (-1)).presheaf.map (homOfLE hVW).op w) :
     ∃ w₀ : Γ(inverseTautologicalTwist E, tautologicalChart E W s),
       (inverseTwistBaseChangeIso E Q e).inv.val.app (op W) w =
         Scheme.Modules.pullbackSection σ (inverseTautologicalTwist E) (tautologicalChart E W s) W
@@ -365,7 +381,7 @@ theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app (hW : IsAff
       (negOneMulPairingIso' (X := X.toRingedSpace) Q.L) W w
       (fun y hy => Stacks.SheafOfModules.notMem_maximalIdeal_smul_top_of_forall_bijective_smul
         (X := X.toRingedSpace)
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
         w (fun V hVW => hw V hVW) y hy)
   have hunit : IsUnit (eL c) :=
     isUnit_linearEquiv_of_tensorPairing_eq_unitSection Q.L _ _ W eL c w hc
@@ -386,10 +402,12 @@ theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app (hW : IsAff
         b₀ hb₀def y hy)
   refine ⟨w₀, inverseTwistBaseChangeIso_inv_val_app E Q e
     (tautologicalChart E W s) W hWV w₀ b₀ w hup ?_⟩
-  exact Eq.trans (congrArg (fun z : Γ(Q.L, W) =>
+  exact (tensorPairing_eq_hom_tensorSectionsAt _ W _ w).symm.trans
+    ((congrArg (fun z : Γ(Q.L, W) =>
       Stacks.SheafOfModules.tensorPairing (negOneMulPairingIso' (X := X.toRingedSpace) Q.L)
         W z w)
-    (hom_pullbackSection_smul_tautologicalSectionOver E Q hσ e hqe W s hW eL hs c b₀ hb₀def)) hc
+    (hom_pullbackSection_smul_tautologicalSectionOver E Q hσ e hqe W s hW eL hs c b₀ hb₀def)).trans
+      hc)
 
 include hσ e hqe in
 /-- **`hw` with nothing left to assume, for the generator a trivialisation of the restriction
@@ -409,12 +427,13 @@ theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app_restrictIso
     (hW : IsAffineOpen W) (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] Γ(X, W))
     (hs : chartLinearForm Q W eL s = 1)
     (θ : (Scheme.Modules.restrictFunctor W.ι).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) ≅
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)) ≅
       𝟙_ (↑W : Scheme.{u}).Modules)
     (hUW : W ≤ W.ι ''ᵁ (⊤ : (↑W : Scheme.{u}).Opens))
-    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1), W))
+    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L
+        (-1), W))
     (hw : w = (show X.Modules from Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-          X.ringCatSheaf.2 Q.L (-1)).presheaf.map (homOfLE hUW).op
+          X.ringCatSheaf.property Q.L (-1)).presheaf.map (homOfLE hUW).op
         (θ.inv.val.app (op (⊤ : (↑W : Scheme.{u}).Opens))
           (1 : Γ((↑W : Scheme.{u}), (⊤ : (↑W : Scheme.{u}).Opens))))) :
     ∃ w₀ : Γ(inverseTautologicalTwist E, tautologicalChart E W s),
@@ -424,7 +443,7 @@ theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app_restrictIso
   exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app E Q hσ e hqe W s hW eL hs w
     (fun V hVW => Stacks.SheafOfModules.bijective_smul_of_forall_germ_notMem_maximalIdeal_smul_top
       (X := X.toRingedSpace)
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
       w V hVW
       (fun y hy => notMem_maximalIdeal_smul_top_restrictIsoUnit_res _ W θ W hUW w hw y (hVW hy)))
 
@@ -462,7 +481,8 @@ The pin is the `hup` the construction returns, carried to the
 3 still owes. -/
 theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app_pinned (hW : IsAffineOpen W)
     (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] Γ(X, W)) (hs : chartLinearForm Q W eL s = 1)
-    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1), W))
+    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L
+        (-1), W))
     (hpair : Stacks.SheafOfModules.tensorPairing
         (negOneMulPairingIso' (X := X.toRingedSpace) Q.L) W (Q.q.app W s) w =
       Stacks.SheafOfModules.unitSection X.toRingedSpace W) :
@@ -472,7 +492,7 @@ theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app_pinned (hW 
             (tautologicalChart E W s) W
             (le_preimage_tautologicalChart E Q hσ e hqe W s hW eL hs) w₀ ∧
         Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-            (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E))
+            (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E))
             (op (tautologicalChart E W s))
             ((tautologicalTwist E (symPieces E)).presheaf.map
               (homOfLE (tautologicalChart_le E W s)).op (tautologicalSectionOver E W s)) w₀ =
@@ -506,15 +526,16 @@ theorem exists_pullbackSection_inverseTwistBaseChangeIso_inv_val_app_pinned (hW 
         b₀ hb₀smul y hy)
   refine ⟨w₀, inverseTwistBaseChangeIso_inv_val_app E Q e
     (tautologicalChart E W s) W hWV w₀ b₀ w hup
-    (Eq.trans (congrArg (fun z : Γ(Q.L, W) =>
+    ((tensorPairing_eq_hom_tensorSectionsAt _ W _ w).symm.trans
+      ((congrArg (fun z : Γ(Q.L, W) =>
         Stacks.SheafOfModules.tensorPairing (negOneMulPairingIso' (X := X.toRingedSpace) Q.L)
           W z w)
       (hom_pullbackSection_smul_tautologicalSectionOver E Q hσ e hqe W s hW eL hs
-        (Q.q.app W s) b₀ hb₀smul)) hpair), ?_⟩
+        (Q.q.app W s) b₀ hb₀smul)).trans hpair)), ?_⟩
   refine Eq.trans (congrArg (fun z : Γ(tautologicalTwist E (symPieces E),
       tautologicalChart E W s) =>
     Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-      (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E))
+      (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E))
       (op (tautologicalChart E W s)) z w₀) hb₀).symm ?_
   exact Eq.trans (sectionMulNegOne_eq_negOneMulIso (tautologicalTwist E (symPieces E))
     (tautologicalChart E W s) b₀ w₀) hup

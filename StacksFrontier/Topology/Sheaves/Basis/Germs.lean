@@ -142,14 +142,14 @@ def germ {B : Set (Set X)} (F : PresheafOnBasisOpenSet B) {V : Set X} (hV : V �
 /-- The germ map `Φ_U : F.obj U hU → ∀ x : U, Stalk F x.1` sends a section
 `s` to the family of its germs. -/
 def germMap {B : Set (Set X)} (F : PresheafOnBasisOpenSet B) {U : Set X} (hU : U ∈ B)
-    (s : F.obj U hU) : ∀ x : U, Stalk F x.1 :=
-  fun x => germ F hU x.2 s
+    (s : F.obj U hU) : ∀ x : U, Stalk F x.val :=
+  fun x => germ F hU x.property s
 
 /-- Condition (*): a family `(s_x)_{x ∈ U}` of germs satisfies (*) if for
 every `x ∈ U` there is a basis element `V` with `x ∈ V ⊆ U` and a section
 `σ` on `V` whose germ at every `y ∈ V` equals `s_y`. -/
 def ConditionStar {B : Set (Set X)} (F : PresheafOnBasisOpenSet B) {U : Set X}
-    (s : ∀ x : U, Stalk F x.1) : Prop :=
+    (s : ∀ x : U, Stalk F x.val) : Prop :=
   ∀ x : U, ∃ (V : Set X) (hV : V ∈ B) (_ : (x : X) ∈ V) (hVU : V ⊆ U)
     (σ : F.obj V hV), ∀ (y : X) (hyV : y ∈ V),
     s ⟨y, hVU hyV⟩ = germ F hV hyV σ
@@ -267,11 +267,11 @@ omit [TopologicalSpace X] in
 /-- **Forward direction of `germMap_range_eq_conditionStar`.** Any family in
 the range of `germMap F hU` satisfies condition (*). -/
 lemma germMap_range_subset_conditionStar {B : Set (Set X)} (F : PresheafOnBasisOpenSet B)
-    {U : Set X} (hU : U ∈ B) (s : ∀ x : U, Stalk F x.1)
+    {U : Set X} (hU : U ∈ B) (s : ∀ x : U, Stalk F x.val)
     (h : ∃ t : F.obj U hU, germMap F hU t = s) :
     ConditionStar F s := by
   obtain ⟨t, rfl⟩ := h
-  exact fun x => ⟨U, hU, x.2, Set.Subset.refl U, t, fun _ _ => rfl⟩
+  exact fun x => ⟨U, hU, x.property, Set.Subset.refl U, t, fun _ _ => rfl⟩
 
 /-! ## The backward direction: (*)-families are in the range -/
 
@@ -282,7 +282,7 @@ a family `s` satisfying `ConditionStar`, extract per-point data
 germs equal `s`. -/
 lemma conditionStar_subset_germMap_range {B : Set (Set X)}
     (hB : IsTopologicalBasis B) (F : PresheafOnBasisOpenSet B) (hF : F.IsSheaf)
-    {U : Set X} (hU : U ∈ B) (s : ∀ x : U, Stalk F x.1)
+    {U : Set X} (hU : U ∈ B) (s : ∀ x : U, Stalk F x.val)
     (h : ConditionStar F s) :
     ∃ t : F.obj U hU, germMap F hU t = s := by
   -- Step 1: Extract per-point data from `ConditionStar`.
@@ -299,7 +299,7 @@ lemma conditionStar_subset_germMap_range {B : Set (Set X)}
   -- restriction is `σ x`; and by condition (*) this germ equals `s x`.
   refine ⟨t, funext fun x => ?_⟩
   have h := germ_res F hU (hV x) (hVU x) (hxV x) t
-  rwa [ht x, ← hgerm x x.1 (hxV x)] at h
+  rwa [ht x, ← hgerm x x.val (hxV x)] at h
 
 /-! ## Main statements -/
 
@@ -315,7 +315,7 @@ theorem germMap_injective {B : Set (Set X)} (hB : IsTopologicalBasis B)
       (hWU : W ⊆ U), F.res hU hW hWU s = F.res hU hW hWU t := by
     intro x
     obtain ⟨W, hW, hxW, hWU, _, hres⟩ := (germ_eq_iff_rel hB F
-      (⟨U, hU, x.2, s⟩ : StalkDatum F x.1) ⟨U, hU, x.2, t⟩).mp (congrFun hst x)
+      (⟨U, hU, x.property, s⟩ : StalkDatum F x.val) ⟨U, hU, x.property, t⟩).mp (congrFun hst x)
     exact ⟨W, hW, hxW, hWU, hres⟩
   choose W hW hxW hWU hres using hpt
   -- These `W x` cover `U`.
@@ -328,7 +328,7 @@ theorem germMap_injective {B : Set (Set X)} (hB : IsTopologicalBasis B)
 exactly the set of `(*)`-families. -/
 theorem germMap_range_eq_conditionStar {B : Set (Set X)}
     (hB : IsTopologicalBasis B) (F : PresheafOnBasisOpenSet B) (hF : F.IsSheaf)
-    {U : Set X} (hU : U ∈ B) (s : ∀ x : U, Stalk F x.1) :
+    {U : Set X} (hU : U ∈ B) (s : ∀ x : U, Stalk F x.val) :
     (∃ t : F.obj U hU, germMap F hU t = s) ↔ ConditionStar F s :=
   ⟨germMap_range_subset_conditionStar F hU s, conditionStar_subset_germMap_range hB F hF hU s⟩
 
@@ -342,7 +342,7 @@ theorem germMap_bijection {B : Set (Set X)} (hB : IsTopologicalBasis B)
       (fun s : F.obj U hU =>
         (⟨germMap F hU s, by
           rw [← germMap_range_eq_conditionStar hB F hF hU]; exact ⟨s, rfl⟩⟩ :
-          {f : ∀ x : U, Stalk F x.1 // ConditionStar F f})) := by
+          {f : ∀ x : U, Stalk F x.val // ConditionStar F f})) := by
   refine ⟨fun s t hst => germMap_injective hB F hF hU (congrArg Subtype.val hst), ?_⟩
   -- Surjective: any `(*)`-family is in the range of `germMap`.
   rintro ⟨f, hf⟩

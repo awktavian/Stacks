@@ -241,34 +241,35 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 fibre at `ȳ` of the transpose `f^*K ⟶ M`, at the element `e⁻¹(1 ⊗ v)` of `(f^*K)_ȳ`, is the
 comparison `θ` of the direct image applied to the fibre of `k` at `v`. -/
 theorem moduleFiber_homEquiv_symm_apply {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1) {K : Modules.{u, u} B S hS X.1 X.2}
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (k : K ⟶ (modulePushforward B S hS f).obj M)
+    (y : GeometricPoint B S hS Y.obj) {K : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (k : K ⟶ (modulePushforward B S hS f).obj M)
     (v : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
         (smallEtaleRingedTopos B S hS X).O).obj K) :
-    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         (((modulePullbackAdjunction B S hS f).homEquiv K M).symm k)
         ((modulePullbackFiberIso B S hS f y).inv.app K
-          ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.1 y Y.2)
+          ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.obj y Y.property)
             (smallEtaleRingedTopos B S hS Y).O.obj) ⊗ₜ[_, smallEtaleStalkPullbackRingMap B S hS f y]
               v)) =
       (directImageFiberMap B S hS f y).app M
         ((Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           (smallEtaleRingedTopos B S hS X).O).map k v) := by
   have hn := ConcreteCategory.congr_hom ((modulePullbackFiberIso B S hS f y).inv.naturality k)
-    ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.1 y Y.2)
+    ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.obj y Y.property)
       (smallEtaleRingedTopos B S hS Y).O.obj) ⊗ₜ[_, smallEtaleStalkPullbackRingMap B S hS f y] v)
   have hc := ConcreteCategory.congr_hom ((Stacks.sheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS Y.1 y Y.2) (smallEtaleRingedTopos B S hS Y).O).map_comp
+    (etaleSitePoint B S hS Y.obj y Y.property) (smallEtaleRingedTopos B S hS Y).O).map_comp
       ((modulePullback B S hS f).map k) ((modulePullbackAdjunction B S hS f).counit.app M))
     ((modulePullbackFiberIso B S hS f y).inv.app K
-      ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.1 y Y.2)
+      ((1 : Stacks.ringFiber (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O.obj) ⊗ₜ[_, smallEtaleStalkPullbackRingMap B S hS f y] v))
   rw [Adjunction.homEquiv_counit]
   refine hc.trans ?_
-  refine (congrArg (fun w => (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+  refine (congrArg
+      (fun w => (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
     (smallEtaleRingedTopos B S hS Y).O).map ((modulePullbackAdjunction B S hS f).counit.app M) w)
     hn.symm).trans ?_
   rfl
@@ -277,40 +278,40 @@ theorem moduleFiber_homEquiv_symm_apply {X Y : AlgebraicSpaces B S hS} (f : Y �
 Stacks 05VQ and the identification of fibres with geometric stalks, the transpose of
 `k : K ⟶ f_*M` sends `1 ⊗ v` to the comparison `θ` of the direct image applied to `k(v)`. -/
 theorem geometricModuleStalkMap_homEquiv_symm_tmul {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1) {K : Modules.{u, u} B S hS X.1 X.2}
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (k : K ⟶ (modulePushforward B S hS f).obj M)
+    (y : GeometricPoint B S hS Y.obj) {K : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (k : K ⟶ (modulePushforward B S hS f).obj M)
     (v : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
         (smallEtaleRingedTopos B S hS X).O).obj K) :
     geometricModuleStalkMap B S hS Y y (((modulePullbackAdjunction B S hS f).homEquiv K M).symm k)
         ((geometricModuleStalkPullbackIso B S hS f y K).inv
-          ((1 : etaleLocalRing B S hS Y.1 y) ⊗ₜ[_, etaleLocalRingMap Y.2 f.hom y]
+          ((1 : etaleLocalRing B S hS Y.obj y) ⊗ₜ[_, etaleLocalRingMap Y.property f.hom y]
             fiberStalkAddEquiv B S hS X (geometricPointMap f.hom y) K v)) =
       fiberStalkAddEquiv B S hS Y y M
         ((directImageFiberMap B S hS f y).app M
           ((Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+            (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
             (smallEtaleRingedTopos B S hS X).O).map k v)) := by
   rw [geometricModuleStalkPullbackIso_inv_tmul, ← fiberStalkAddEquiv_naturality,
     moduleFiber_homEquiv_symm_apply]
 
 /-- `geometricModuleStalkMap_homEquiv_symm_tmul`, for any natural transformation equal to `θ`. -/
 theorem geometricModuleStalkMap_homEquiv_symm_tmul_of {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1)
+    (y : GeometricPoint B S hS Y.obj)
     (θ' : type_of% (directImageFiberMap B S hS f y)) (hθ : θ' = directImageFiberMap B S hS f y)
-    {K : Modules.{u, u} B S hS X.1 X.2}
-    {M : Modules.{u, u} B S hS Y.1 Y.2} (k : K ⟶ (modulePushforward B S hS f).obj M)
+    {K : Modules.{u, u} B S hS X.obj X.property}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} (k : K ⟶ (modulePushforward B S hS f).obj M)
     (v : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
         (smallEtaleRingedTopos B S hS X).O).obj K) :
     geometricModuleStalkMap B S hS Y y (((modulePullbackAdjunction B S hS f).homEquiv K M).symm k)
         ((geometricModuleStalkPullbackIso B S hS f y K).inv
-          ((1 : etaleLocalRing B S hS Y.1 y) ⊗ₜ[_, etaleLocalRingMap Y.2 f.hom y]
+          ((1 : etaleLocalRing B S hS Y.obj y) ⊗ₜ[_, etaleLocalRingMap Y.property f.hom y]
             fiberStalkAddEquiv B S hS X (geometricPointMap f.hom y) K v)) =
       fiberStalkAddEquiv B S hS Y y M
         (θ'.app M
           ((Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+            (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
             (smallEtaleRingedTopos B S hS X).O).map k v)) := by
   subst hθ
   exact geometricModuleStalkMap_homEquiv_symm_tmul f y k v
@@ -328,7 +329,7 @@ theorem overlapTranspose_eq_squareTranspose (t : D.moduleGlueingComma) :
       (modulePullbackAdjunction B S hS D.openImmersionOver) D.overlapPullbackComparison.inv
       t.left t.hom := rfl
 
-variable (y : GeometricPoint B S hS D.spaceY.1)
+variable (y : GeometricPoint B S hS D.spaceY.obj)
 
 /-- The target of a morphism, spelled as the morphism's own type spells it. -/
 abbrev homTarget {C : Type*} [Quiver C] {X Y : C} (_ : X ⟶ Y) : C := Y
@@ -341,17 +342,18 @@ abbrev glueingTriple (t : D.moduleGlueingData) : Comma (modulePullback B S hS D.
 /-- `b` on the image of a fibre element. -/
 theorem localB_fiberStalkAddEquiv (t : Comma (modulePullback B S hS D.overlapRestriction)
       (modulePullback B S hS D.openImmersionOver))
-    (p : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.1 y D.spaceY.2)
+    (p : (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.obj y D.spaceY.property)
         (smallEtaleRingedTopos B S hS D.spaceY).O).obj t.right) :
     (D.localB y t).hom (fiberStalkAddEquiv B S hS D.spaceY y t.right p) =
       fiberStalkAddEquiv B S hS D.spaceY y ((modulePushforward B S hS D.openImmersionOver).obj
         ((modulePullback B S hS D.openImmersionOver).obj t.right))
         (ConcreteCategory.hom
-          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj))
           (X := homTarget ((directImageFiberMap B S hS D.ambientMorphism y).app t.right))
-          ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.1 y D.spaceY.2)
+          ((Stacks.sheafModuleFiberOfCommRing
+              (etaleSitePoint B S hS D.spaceY.obj y D.spaceY.property)
           (smallEtaleRingedTopos B S hS D.spaceY).O ⋙
             ModuleCat.restrictScalars
               (smallEtaleStalkPullbackRingMap B S hS D.ambientMorphism y)).map
@@ -391,7 +393,8 @@ theorem glueingCounitRightStalk_apply (t : D.moduleGlueingData)
 /-- The map `β` on a pure tensor of the geometric stalk of the module of Stacks 0AEX. -/
 theorem glueingCounitRight_tmul_fiberStalkAddEquiv' (t : D.moduleGlueingData)
     (k : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj (D.glueingKernelDiagram.obj t.obj)) :
     geometricModuleStalkMap B S hS D.spaceY y (D.glueingCounitRight t)
         ((geometricModuleStalkPullbackIso B S hS D.ambientMorphism y
@@ -401,8 +404,8 @@ theorem glueingCounitRight_tmul_fiberStalkAddEquiv' (t : D.moduleGlueingData)
       fiberStalkAddEquiv B S hS D.spaceY y _
         ((directImageFiberMap B S hS D.ambientMorphism y).app _
           ((Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y)
-              D.spaceX.2) (smallEtaleRingedTopos B S hS D.spaceX).O).map
+            (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+              D.spaceX.property) (smallEtaleRingedTopos B S hS D.spaceX).O).map
             (Adjunction.commaSndMap D.glueingKernelSnd t.obj) k)) :=
   geometricModuleStalkMap_homEquiv_symm_tmul D.ambientMorphism y
     (Adjunction.commaSndMap D.glueingKernelSnd t.obj) k
@@ -411,15 +414,16 @@ theorem glueingCounitRight_tmul_fiberStalkAddEquiv' (t : D.moduleGlueingData)
 Stacks 0AEX. -/
 theorem glueingCounitRight_tmul_fiberStalkAddEquiv (t : D.moduleGlueingData)
     (k : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj (D.glueingKernelDiagram.obj t.obj)) :
     (D.glueingCounitRightStalk y t).hom ((1 : D.localRingY y) ⊗ₜ[D.localRingX y]
         fiberStalkAddEquiv B S hS D.spaceX (geometricPointMap D.ambientMorphism.hom y) _ k) =
       fiberStalkAddEquiv B S hS D.spaceY y _
         ((directImageFiberMap B S hS D.ambientMorphism y).app _
           ((Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y)
-              D.spaceX.2) (smallEtaleRingedTopos B S hS D.spaceX).O).map
+            (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+              D.spaceX.property) (smallEtaleRingedTopos B S hS D.spaceX).O).map
             (Adjunction.commaSndMap D.glueingKernelSnd t.obj) k)) :=
   (D.glueingCounitRightStalk_apply y t _).trans
     (D.glueingCounitRight_tmul_fiberStalkAddEquiv' y t k)
@@ -430,24 +434,27 @@ theorem commaFiberMap_apply (t : D.moduleGlueingComma)
     (g : Adjunction.commaTransposeHom (modulePushforward B S hS D.openImmersion)
       (modulePushforward B S hS D.ambientMorphism) (modulePushforward B S hS D.openImmersionOver) t)
     (n : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj
           ((modulePushforward B S hS D.openImmersion).obj t.left)) :
-    ConcreteCategory.hom (C := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+    ConcreteCategory.hom (C := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj)))
             (Adjunction.commaFiberMap
-              (E' := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+              (E' := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj)))
               (F' := modulePushforward B S hS D.openImmersion)
               (G' := modulePushforward B S hS D.ambientMorphism)
               (R' := modulePushforward B S hS D.openImmersionOver)
                 (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O) (X := t) g) n =
       (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).map g n := rfl
 
 /-- A natural transformation of the type of `θ`, applied at `j'_*𝒢|_V`, read in the `ringFiber`
@@ -455,24 +462,27 @@ spelling of the category of modules over the stalk ring. -/
 theorem directImageFiberMap_app_apply (t : D.moduleGlueingComma)
     (θ' : type_of% (directImageFiberMap B S hS D.ambientMorphism y))
     (m : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj
           ((modulePushforward B S hS D.ambientMorphism).obj
               ((modulePushforward B S hS D.openImmersionOver).obj
                 ((modulePullback B S hS D.openImmersionOver).obj t.right)))) :
         ConcreteCategory.hom
-          (C := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+          (C := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj)))
-          (X := @CategoryTheory.Functor.obj (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)
+          (X := @CategoryTheory.Functor.obj (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)
               (@SheafOfModules.instCategory _ _ _ _)
             _ _ (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O)
             ((modulePushforward B S hS D.ambientMorphism).obj
               ((modulePushforward B S hS D.openImmersionOver).obj
                 ((modulePullback B S hS D.openImmersionOver).obj t.right))))
-          (Y := (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.1 y D.spaceY.2)
+          (Y := (Stacks.sheafModuleFiberOfCommRing
+              (etaleSitePoint B S hS D.spaceY.obj y D.spaceY.property)
             (smallEtaleRingedTopos B S hS D.spaceY).O ⋙
               ModuleCat.restrictScalars
                 (smallEtaleStalkPullbackRingMap B S hS D.ambientMorphism y)).obj
@@ -483,7 +493,8 @@ theorem directImageFiberMap_app_apply (t : D.moduleGlueingComma)
 /-- `a` on a pure tensor, read through Stacks 05VQ in the extension-of-scalars form. -/
 theorem localA_tmul_eq (t : D.moduleGlueingComma)
     (n : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj
           ((modulePushforward B S hS D.openImmersion).obj t.left)) :
     (D.localA y t).hom ((1 : D.localRingY y) ⊗ₜ[D.localRingX y]
@@ -491,7 +502,7 @@ theorem localA_tmul_eq (t : D.moduleGlueingComma)
       geometricModuleStalkMap B S hS D.spaceY y (D.overlapTranspose t)
         ((geometricModuleStalkPullbackIso B S hS D.ambientMorphism y
           ((modulePushforward B S hS D.openImmersion).obj t.left)).inv
-          ((1 : etaleLocalRing B S hS D.spaceY.1 y) ⊗ₜ[_, etaleLocalRingMap D.spaceY.2
+          ((1 : etaleLocalRing B S hS D.spaceY.obj y) ⊗ₜ[_, etaleLocalRingMap D.spaceY.property
             D.ambientMorphism.hom y]
             fiberStalkAddEquiv B S hS D.spaceX (geometricPointMap D.ambientMorphism.hom y)
               _ n)) := by
@@ -508,7 +519,8 @@ theorem localA_tmul_fiberStalkAddEquiv_of (t : D.moduleGlueingComma)
     (hg : ((modulePullbackAdjunction B S hS D.ambientMorphism).homEquiv _ _).symm g =
       D.overlapTranspose t)
     (n : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj
           ((modulePushforward B S hS D.openImmersion).obj t.left)) :
     (D.localA y t).hom ((1 : D.localRingY y) ⊗ₜ[D.localRingX y]
@@ -516,19 +528,20 @@ theorem localA_tmul_fiberStalkAddEquiv_of (t : D.moduleGlueingComma)
       fiberStalkAddEquiv B S hS D.spaceY y ((modulePushforward B S hS D.openImmersionOver).obj
           ((modulePullback B S hS D.openImmersionOver).obj t.right))
         (ConcreteCategory.hom
-          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj))
-          (X := @CategoryTheory.Functor.obj (Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2)
+          (X := @CategoryTheory.Functor.obj (Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property)
               (@SheafOfModules.instCategory _ _ _ _)
             _ _ (Stacks.sheafModuleFiberOfCommRing
-              (etaleSitePoint B S hS D.spaceX.1
-                (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+              (etaleSitePoint B S hS D.spaceX.obj
+                (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
               (smallEtaleRingedTopos B S hS D.spaceX).O)
             ((modulePushforward B S hS D.ambientMorphism).obj
               ((modulePushforward B S hS D.openImmersionOver).obj
                 ((modulePullback B S hS D.openImmersionOver).obj t.right))))
-          (Y := (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.1 y D.spaceY.2)
+          (Y := (Stacks.sheafModuleFiberOfCommRing
+              (etaleSitePoint B S hS D.spaceY.obj y D.spaceY.property)
             (smallEtaleRingedTopos B S hS D.spaceY).O ⋙
               ModuleCat.restrictScalars
                 (smallEtaleStalkPullbackRingMap B S hS D.ambientMorphism y)).obj
@@ -536,19 +549,19 @@ theorem localA_tmul_fiberStalkAddEquiv_of (t : D.moduleGlueingComma)
                   modulePushforward B S hS D.openImmersionOver).obj t.right))
           (θ'.app _)
           (ConcreteCategory.hom
-            (C := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+            (C := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj)))
             (Adjunction.commaFiberMap
-              (E' := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+              (E' := (ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj)))
               (F' := modulePushforward B S hS D.openImmersion)
               (G' := modulePushforward B S hS D.ambientMorphism)
               (R' := modulePushforward B S hS D.openImmersionOver)
               (Stacks.sheafModuleFiberOfCommRing
-                (etaleSitePoint B S hS D.spaceX.1
-                  (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+                (etaleSitePoint B S hS D.spaceX.obj
+                  (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
                 (smallEtaleRingedTopos B S hS D.spaceX).O) (X := t) g) n)) := by
   rw [directImageFiberMap_app_apply D y t θ', commaFiberMap_apply D y t g n, localA_tmul_eq, ← hg]
   exact geometricModuleStalkMap_homEquiv_symm_tmul_of D.ambientMorphism y θ' hθ g n
@@ -557,7 +570,8 @@ theorem localA_tmul_fiberStalkAddEquiv_of (t : D.moduleGlueingComma)
 `ringFiber` spelling of the stalk ring. -/
 theorem kernelFst_fiberStalkAddEquiv (t : D.moduleGlueingData)
     (k : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj (D.glueingKernelDiagram.obj t.obj)) :
     geometricModuleStalkLinearMap B S hS D.spaceX (geometricPointMap D.ambientMorphism.hom y)
         (Adjunction.commaFstMap D.glueingKernelFst t.obj)
@@ -565,11 +579,12 @@ theorem kernelFst_fiberStalkAddEquiv (t : D.moduleGlueingData)
       fiberStalkAddEquiv B S hS D.spaceX (geometricPointMap D.ambientMorphism.hom y)
         ((modulePushforward B S hS D.openImmersion).obj t.obj.left)
         (ConcreteCategory.hom
-          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj))
           ((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).map
           (Adjunction.commaFstMap D.glueingKernelFst t.obj)) k) :=
   (fiberStalkAddEquiv_naturality B S hS D.spaceX _
@@ -581,22 +596,24 @@ theorem glueingCounitRightStalk_tmul_fiberStalkAddEquiv (t : D.moduleGlueingData
     (θ' : type_of% (directImageFiberMap B S hS D.ambientMorphism y))
     (hθ : θ' = directImageFiberMap B S hS D.ambientMorphism y)
     (k : (Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).obj (D.glueingKernelDiagram.obj t.obj)) :
     (D.glueingCounitRightStalk y t).hom ((1 : D.localRingY y) ⊗ₜ[D.localRingX y]
         fiberStalkAddEquiv B S hS D.spaceX (geometricPointMap D.ambientMorphism.hom y) _ k) =
       fiberStalkAddEquiv B S hS D.spaceY y t.obj.right
         (ConcreteCategory.hom
-          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+          (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj))
           (θ'.app _)
           (ConcreteCategory.hom
-            (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+            (C := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj))
             ((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+        (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+            D.spaceX.property)
         (smallEtaleRingedTopos B S hS D.spaceX).O).map
           (Adjunction.commaSndMap D.glueingKernelSnd t.obj)) k)) := by
   subst hθ
@@ -607,7 +624,7 @@ pullbacks.**  Read through `J`, the pullback square of the module of Stacks 0AEX
 pullback square whose top row is `J` of the direct image of the unit `𝒢 ⟶ j'_*𝒢|_V`; the right
 map of the pasted square is `J` of a transpose of the map of the triple. -/
 theorem exists_isPullback_glueingKernel_fiber {E' : Type*} [Category* E']
-    (J : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2 ⥤ E')
+    (J : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property ⥤ E')
     [hJ : PreservesLimitsOfShape WalkingCospan J]
     (X : Comma (modulePullback B S hS D.overlapRestriction)
       (modulePullback B S hS D.openImmersionOver)) {Y₁ Y₂ : E'}
@@ -651,10 +668,10 @@ theorem bijective_glueingCounitRight_of_isPullback (t : D.moduleGlueingData)
         (D.glueingTriple t).right)
       ((modulePushforward B S hS D.ambientMorphism ⋙
           Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y)
-              D.spaceX.2) (smallEtaleRingedTopos B S hS D.spaceX).O).map
+            (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+              D.spaceX.property) (smallEtaleRingedTopos B S hS D.spaceX).O).map
         ((modulePullbackAdjunction B S hS D.openImmersionOver).unit.app (D.glueingTriple t).right))
-      ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.1 y D.spaceY.2)
+      ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.obj y D.spaceY.property)
             (smallEtaleRingedTopos B S hS D.spaceY).O ⋙
           ModuleCat.restrictScalars (smallEtaleStalkPullbackRingMap B S hS D.ambientMorphism y)).map
         ((modulePullbackAdjunction B S hS D.openImmersionOver).unit.app (D.glueingTriple t).right))
@@ -669,14 +686,16 @@ theorem bijective_glueingCounitRight_of_isPullback (t : D.moduleGlueingData)
       θ' = directImageFiberMap B S hS D.ambientMorphism y := ⟨_, rfl⟩
   rw [← hθ'] at hH
   have hfl := Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+    (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+        D.spaceX.property)
     (smallEtaleRingedTopos B S hS D.spaceX).O
   obtain ⟨q, hq', hP⟩ := D.exists_isPullback_glueingKernel_fiber
-    (E' := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.1
-          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+    (E' := ModuleCat.{u} (Stacks.ringFiber (etaleSitePoint B S hS D.spaceX.obj
+          (geometricPointMap D.ambientMorphism.hom y) D.spaceX.property)
           (smallEtaleRingedTopos B S hS D.spaceX).O.obj))
     (Stacks.sheafModuleFiberOfCommRing
-      (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y) D.spaceX.2)
+      (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+          D.spaceX.property)
       (smallEtaleRingedTopos B S hS D.spaceX).O) (hJ := hfl.preservesFiniteLimits WalkingCospan)
       (D.glueingTriple t) hH
   obtain ⟨hw0, hinj0, hsurj0⟩ := ModuleCat.isPullback_comp_elem hP

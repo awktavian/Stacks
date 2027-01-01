@@ -113,8 +113,8 @@ theorem hasLocalNilpotentSections_of_iso_spec_isArtinianRing (T : BigFppfOver B 
     (e : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of R)) :
     HasLocalNilpotentSections B S hS T :=
   hasLocalNilpotentSections_of_iso B S hS T
-    (by simpa [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] using
-      IsArtinianRing.isNilpotent_jacobson_bot (R := R)) e
+    (by simpa [IsLocalRing.ringJacobson_eq_maximalIdeal] using
+      IsArtinianRing.isNilpotent_jacobson R) e
 
 /-- Shrinking the class of test objects preserves the lifting condition. -/
 theorem FormallySmoothOn.mono {P Q : BigFppfOver B S hS → Prop} (hPQ : ∀ T, P T → Q T)

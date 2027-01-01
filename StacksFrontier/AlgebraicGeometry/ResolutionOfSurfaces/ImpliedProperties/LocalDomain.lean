@@ -149,10 +149,10 @@ theorem integralClosureToIntegrallyClosed_injective
   intro x y hxy
   refine Subtype.ext (fK.injective ?_)
   have hx : algebraMap C (FractionRing C)
-      (integralClosureToIntegrallyClosed hAC x) = fK x.1 :=
+      (integralClosureToIntegrallyClosed hAC x) = fK x.val :=
     IsIntegralClosure.algebraMap_lift A C (FractionRing C) x
   have hy : algebraMap C (FractionRing C)
-      (integralClosureToIntegrallyClosed hAC y) = fK y.1 :=
+      (integralClosureToIntegrallyClosed hAC y) = fK y.val :=
     IsIntegralClosure.algebraMap_lift A C (FractionRing C) y
   exact hx.symm.trans ((congrArg (algebraMap C (FractionRing C)) hxy).trans hy)
 
@@ -212,10 +212,10 @@ theorem IsRegular.of_iso {X Y : Scheme.{u}} (e : X ≅ Y) (hY : IsRegular Y) :
     IsRegular X := by
   intro x
   obtain ⟨U, hxU, hreg⟩ := hY (e.hom.base x)
-  have hrange : U.1 ≤ e.hom.opensRange := fun y _ => ⟨e.inv.base y, by simp⟩
-  have : IsIso (e.hom.app U.1) := e.hom.isIso_app U.1 hrange
-  exact ⟨⟨e.hom ⁻¹ᵁ U.1, U.2.preimage_of_isIso e.hom⟩, hxU,
-    IsRegularRing.of_ringEquiv (asIso (e.hom.app U.1)).commRingCatIsoToRingEquiv⟩
+  have hrange : U.val ≤ e.hom.opensRange := fun y _ => ⟨e.inv.base y, by simp⟩
+  have : IsIso (e.hom.app U.val) := e.hom.isIso_app U.val hrange
+  exact ⟨⟨e.hom ⁻¹ᵁ U.val, U.property.preimage_of_isIso e.hom⟩, hxU,
+    IsRegularRing.of_ringEquiv (asIso (e.hom.app U.val)).commRingCatIsoToRingEquiv⟩
 
 /-- If `Spec S` is a regular scheme then `S` is a regular ring, `S` being the global sections. -/
 private theorem isRegularRing_of_isRegular_spec (S : Type u) [CommRing S]
@@ -244,7 +244,7 @@ theorem exists_isRegularRing_localizationAway_of_isRegular_opens
     ∃ a : A, a ≠ 0 ∧ IsRegularRing (Localization.Away a) := by
   obtain ⟨_, ⟨a, rfl⟩, ha, hsub⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open
-      (show (x : Spec (.of A)) ∈ (V : Set (Spec (.of A))) from x.2) V.2
+      (show (x : Spec (.of A)) ∈ (V : Set (Spec (.of A))) from x.property) V.is_open'
   have hane : a ≠ 0 := fun h => ha (h ▸ Ideal.zero_mem _)
   let d : Spec (.of (Localization.Away a)) ⟶ Spec (.of A) :=
     Spec.map (CommRingCat.ofHom (algebraMap A (Localization.Away a)))
@@ -509,9 +509,9 @@ theorem isRegularRing_genericFormalFibre_of_regular_alteration
   obtain ⟨_, ⟨W, hW, rfl⟩, hηW, _⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (genericPoint X)) isOpen_univ
   let U : X.affineOpens := ⟨W, hW⟩
-  let R := Γ(X, U.1)
-  let v : (U.1).toScheme ⟶ X := U.1.ι
-  let q : Spec (.of R) ⟶ Spec (.of A) := U.2.isoSpec.symm.hom ≫ v ≫ f
+  let R := Γ(X, U.val)
+  let v : (U.val).toScheme ⟶ X := U.val.ι
+  let q : Spec (.of R) ⟶ Spec (.of A) := U.property.isoSpec.symm.hom ≫ v ≫ f
   obtain ⟨φ, hφ⟩ := Spec.map_surjective q
   let : Algebra A R := φ.hom.toAlgebra
   -- `A → R` is injective, `U` being dense in `X` and `f` dominant.
@@ -527,7 +527,7 @@ theorem isRegularRing_genericFormalFibre_of_regular_alteration
   let g : Spec (.of C) ⟶ Spec (.of A) := Spec.map (CommRingCat.ofHom (algebraMap A C))
   have hXhat : IsRegular (pullback f g : Scheme.{u}) :=
     (isRegular_pullback_completion_iff A X f).mp hX
-  let w : Spec (.of R) ⟶ X := U.2.isoSpec.symm.hom ≫ v
+  let w : Spec (.of R) ⟶ X := U.property.isoSpec.symm.hom ≫ v
   have : IsOpenImmersion w := inferInstance
   have hV : IsRegular (pullback w (pullback.fst f g) : Scheme.{u}) :=
     IsRegular.of_iso

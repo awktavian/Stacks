@@ -57,7 +57,7 @@ theorem exists_ofSchemeDegree_eq_one : ∃ c : ofScheme X, ofSchemeDegree k f hd
   have h1 := invertibleCurveDegree_invertibleSheaf_eq_finrank_cohomologyOverField_zero k f hdim D
   have h2 := finrank_cohomologyOverField_pullback_eq_one k f hxc
     (Scheme.unitModule X)
-    (AlgebraicGeometry.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.2)
+    (AlgebraicGeometry.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property)
   rw [finrank_cohomologyOverField_eq_of_iso k (D.subschemeι ≫ f)
     (Scheme.Modules.pullbackUnitIso D.subschemeι) 0] at h2
   refine Eq.trans ?_ (h1.trans ?_)
@@ -78,7 +78,7 @@ theorem shortExact_ofSchemeDegree :
     Function.Injective (ofSchemeDegreeZero k f hdim).subtype ∧
       Function.Exact (ofSchemeDegreeZero k f hdim).subtype (ofSchemeDegree k f hdim) ∧
       Function.Surjective (ofSchemeDegree k f hdim) :=
-  ⟨Subtype.val_injective, fun y => ⟨fun hy => ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.2⟩,
+  ⟨Subtype.val_injective, fun y => ⟨fun hy => ⟨⟨y, hy⟩, rfl⟩, by rintro ⟨z, rfl⟩; exact z.property⟩,
     surjective_ofSchemeDegree k f hdim⟩
 
 end Stacks.Picard

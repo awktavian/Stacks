@@ -86,7 +86,7 @@ abbrev Equivalent (j : PreRelation R U) (p : FieldValuedPoint B S hS Z)
   ∃ (q : FieldValuedPoint B S hS Z) (f : q.siteObject B S hS Z ⟶ p.siteObject B S hS Z),
     Z.map f.op p.value = q.value ∧
       ∃ x' y' : TestPoint (q.siteObject B S hS Z) (yonedaEquiv.symm q.value) U,
-        x'.1 = yoneda.map f ≫ x.1 ∧ y'.1 = yoneda.map f ≫ y.1 ∧ j.WeaklyEquivalent q x' y'
+        x'.val = yoneda.map f ≫ x.val ∧ y'.val = yoneda.map f ≫ y.val ∧ j.WeaklyEquivalent q x' y'
 
 /-- The *weak orbit* of a point of `U` over a geometric point of
 `Z`: its class for weak equivalence over the given algebraically closed field. -/
@@ -130,7 +130,7 @@ theorem orbit_eq_targets_after_extension (j : PreRelation R U)
           (f : q.siteObject B S hS Z ⟶ p.val.siteObject B S hS Z),
           Z.map f.op p.val.value = q.value ∧
             ∃ x' y' : TestPoint (q.siteObject B S hS Z) (yonedaEquiv.symm q.value) U,
-              x'.1 = yoneda.map f ≫ x.1 ∧ y'.1 = yoneda.map f ≫ y.1 ∧
+              x'.val = yoneda.map f ≫ x.val ∧ y'.val = yoneda.map f ≫ y.val ∧
                 j.Rel (yonedaEquiv.symm q.value) y' x'} := by
   ext y
   constructor

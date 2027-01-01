@@ -48,9 +48,6 @@ chain: `rw` and `simp` cannot be used at all here, since after the first spellin
 goal is no longer type-correct at the `implicit` transparency level that they unify at, and they
 report "did not find an occurrence" on patterns that are visibly present.
 
-Even split, `commutes_triangle`, which crosses between the spellings once more, needs a little
-over 200000 heartbeats, so it carries a local heartbeat budget of 250000.
-
 ## References
 
 * [Stacks Project, Tag 08PA](https://stacks.math.columbia.edu/tag/08PA)
@@ -153,9 +150,6 @@ theorem forgetRing_map_compFSharp_comp_commutativityIso :
       ((S.sourceTopos S.pi').forgetRing.obj (S.sourceTopos S.pi').O))).trans
     S.forgetRing_map_compFSharp_comp_mate
 
-set_option maxHeartbeats 250000 in
--- Assembling the chain re-checks the two spellings of the composite once more, which costs,
--- a little over 200000 heartbeats; see the implementation notes above.
 /-- **Stacks 08PA**, the commutativity of the triangle: the 2-isomorphism `π_* ∘ g_* ≅ (π')_*`
 carries the structure map of the composite `π ∘ g` to the structure map of `π'`, after forgetting
 the ring operations. This is the `commutes` field of `RingedToposDiagram`. -/

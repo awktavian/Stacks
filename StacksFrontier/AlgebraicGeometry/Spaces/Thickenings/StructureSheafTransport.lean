@@ -92,7 +92,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- **Stacks 05ZM for sheaves of commutative rings.** For a thickening `G ⊂ X` of algebraic
 spaces over `S`, the sheaves of commutative rings on the small étale site of `X` and on the small
@@ -104,17 +104,17 @@ This is the comparison lemma for the dense subsite inclusion
 instantiation needs the essential smallness of the site. -/
 @[stacks 05ZM "equivalence of the small étale sheaves of commutative rings"]
 noncomputable def smallEtaleCommRingSheafEquiv_of_isThickening (hG : IsThickening B S hS X G) :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} ≌
-      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} ≌
+      Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) CommRingCat.{u} :=
   letI := isContinuous_smallBaseChange B S hS (IsThickening.inclusion B S hS hG)
     (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep
   letI := thickeningChartBaseChange_isDenseSubsite B S hS hG
-  letI : ∀ Y : (SmallEtale B S hS (IsThickening.space B S hS hG).1)ᵒᵖ,
+  letI : ∀ Y : (SmallEtale B S hS (IsThickening.space B S hS hG).obj)ᵒᵖ,
       HasLimitsOfShape (StructuredArrow Y (thickeningChartBaseChange B S hS hG).op)
         CommRingCat.{u} :=
     fun _ ↦ hasLimitsOfShape_of_essentiallySmall _ _
-  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1)
+  Functor.IsDenseSubsite.sheafEquiv (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj)
     (thickeningChartBaseChange B S hS hG) CommRingCat.{u}
 
 /-- **`𝒪_X` read on the small étale site of a thickening `G ⊂ X`.** The structure sheaf of the
@@ -123,7 +123,7 @@ ambient space, transported along the equivalence of Stacks 05ZM for sheaves of c
 This is the sheaf that Stacks 05ZT asserts is isomorphic to a prescribed square-zero extension
 of `𝒪_G`. -/
 noncomputable def smallEtaleThickeningStructureSheaf (hG : IsThickening B S hS X G) :
-    Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) CommRingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) CommRingCat.{u} :=
   (smallEtaleCommRingSheafEquiv_of_isThickening B S hS hG).functor.obj
     (smallEtaleRingedTopos B S hS X).O
 
@@ -137,8 +137,8 @@ theorem smallEtaleCommRingSheafEquiv_inverse_eq (hG : IsThickening B S hS X G) :
       (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep
     (smallEtaleCommRingSheafEquiv_of_isThickening B S hS hG).inverse =
       (thickeningChartBaseChange B S hS hG).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS (IsThickening.space B S hS hG).1) :=
+        (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS (IsThickening.space B S hS hG).obj) :=
   rfl
 
 /--

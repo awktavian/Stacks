@@ -180,12 +180,12 @@ theorem isPushout_of_isFlat_of_isFiniteOrderThickening
   obtain ⟨A⟩ := nonempty_thickeningAffineAtlas_of_isFiniteOrderThickening B S hS i f hi hn hf
   obtain ⟨Epo, aY₀, bY₀, qm, hpush, hqm, hqmS, hqmE, haX', hbYc⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B S hS A hi
-  let eP : Epo.1 ≅ E.1 := (ObjectProperty.ι _).mapIso (hpush.isoIsPushout _ _ hE)
+  let eP : Epo.obj ≅ E.obj := (ObjectProperty.ι _).mapIso (hpush.isoIsPushout _ _ hE)
   have hinl : aY₀.hom ≫ eP.hom = aY.hom :=
     congrArg (fun φ => φ.hom) (hpush.inl_isoIsPushout_hom _ _ hE)
   have hinr : bY₀.hom ≫ eP.hom = bY.hom :=
     congrArg (fun φ => φ.hom) (hpush.inr_isoIsPushout_hom _ _ hE)
-  have key : ∀ {P X Y} {a : P ⟶ X} {b : P ⟶ Y} {c : X ⟶ Epo.1} {d : Y ⟶ Epo.1} {d' : Y ⟶ E.1},
+  have key : ∀ {P X Y} {a : P ⟶ X} {b : P ⟶ Y} {c : X ⟶ Epo.obj} {d : Y ⟶ Epo.obj} {d' : Y ⟶ E.obj},
       IsPullback a b c d → d ≫ eP.hom = d' → IsPullback a b (c ≫ eP.hom) d' :=
     fun h hd => h.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP (by simp) (by simp) (by simp)
       (by simpa using hd)

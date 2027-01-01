@@ -96,9 +96,9 @@ private theorem exists_etaleNeighborhood_decomposition_through_point {S T : Sche
       (m : Fin 1 → ℕ)
       (D : Option (Σ i, Fin (m i)) → (pullback q V.toBase).Opens)
       (v : ∀ i j, D (some ⟨i, j⟩)),
-      Set.PairwiseDisjoint Set.univ (fun k ↦ (D k).1) ∧
-      (⋃ k, (D k).1) = Set.univ ∧
-      (∀ k, IsClopen (D k).1) ∧
+      Set.PairwiseDisjoint Set.univ (fun k ↦ (D k).carrier) ∧
+      (⋃ k, (D k).carrier) = Set.univ ∧
+      (∀ k, IsClopen (D k).carrier) ∧
       (∀ i j,
         let V' := D (some ⟨i, j⟩)
         let g := V'.ι ≫ pullback.snd q V.toBase
@@ -176,7 +176,7 @@ over `x`, some open neighbourhood of `x` has preimage contained in `R`. -/
 theorem exists_opens_forall_mem_of_fiber_subset {X S : Scheme.{u}} (g : X ⟶ S)
     [UniversallyClosed g] (R : X.Opens) (x : S) (hx : ∀ a, g a = x → a ∈ R) :
     ∃ V : S.Opens, x ∈ V ∧ ∀ a, g a ∈ V → a ∈ R := by
-  refine ⟨⟨(g.base '' (R : Set X)ᶜ)ᶜ, (g.isClosedMap _ R.2.isClosed_compl).isOpen_compl⟩,
+  refine ⟨⟨(g.base '' (R : Set X)ᶜ)ᶜ, (g.isClosedMap _ R.is_open'.isClosed_compl).isOpen_compl⟩,
     ?_, fun a ha => ?_⟩
   · change x ∉ g.base '' (R : Set X)ᶜ
     rintro ⟨a, ha, rfl⟩
@@ -216,7 +216,7 @@ private theorem exists_isAffineOpen_le_preimage {U Y : Scheme.{u}} (q : U ⟶ Y)
   obtain ⟨_, ⟨B, hB, rfl⟩, hyB, -⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open (a := q u) (by trivial) isOpen_univ
   obtain ⟨_, ⟨A, hA, rfl⟩, huA, hAB⟩ := U.isBasis_affineOpens.exists_subset_of_mem_open
-    (show u ∈ q ⁻¹ᵁ B from hyB) (q ⁻¹ᵁ B).2
+    (show u ∈ q ⁻¹ᵁ B from hyB) (q ⁻¹ᵁ B).is_open'
   exact ⟨B, A, hB, hA, huA, hAB⟩
 
 /-- Property (A) for `f` can be checked on schemes `U` étale over the source for which the

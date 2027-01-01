@@ -172,8 +172,9 @@ private noncomputable def tensorDifferentialBalanced
       convert hthird using 1
       let F : {z : ℤ // q + 1 + n = z ∧ p + z = d + 1} →
           TensorDegree.{u, v, w, t, s, o} X R K M U (d + 1) := fun z =>
-        tensorDegreePure.{u, v, w, t, s, o} X R K M U (d + 1) p z.1 z.2.2 x
-          (((((Rep.{u, v, w, t, s, o} X R K).algebraHom n a).v (q + 1) z.1 z.2.1).val.app U)
+        tensorDegreePure.{u, v, w, t, s, o} X R K M U (d + 1) p z.val z.property.2 x
+          (((((Rep.{u, v, w, t, s, o} X R K).algebraHom n a).v (q + 1) z.val
+              z.property.1).val.app U)
             ((((liftComplex.{u, v, w, t, s} X K).d q (q + 1)).val.app U) y))
       change F ⟨q + (n + 1), by omega, by omega⟩ =
         F ⟨q + 1 + n, by omega, by omega⟩
@@ -196,8 +197,8 @@ private noncomputable def tensorDifferentialBalanced
           ((((liftComplex.{u, v, w, t, s} X K).d (q + n) (q + (n + 1))).val.app U) ay) := by
       let F : {z : ℤ // p + z = d + 1} →
           TensorDegree.{u, v, w, t, s, o} X R K M U (d + 1) := fun z =>
-        tensorDegreePure.{u, v, w, t, s, o} X R K M U (d + 1) p z.1 z.2 x
-          ((((liftComplex.{u, v, w, t, s} X K).d (q + n) z.1).val.app U) ay)
+        tensorDegreePure.{u, v, w, t, s, o} X R K M U (d + 1) p z.val z.property x
+          ((((liftComplex.{u, v, w, t, s} X K).d (q + n) z.val).val.app U) ay)
       change F ⟨q + n + 1, by omega⟩ =
         F ⟨q + (n + 1), by omega⟩
       congr 1
@@ -332,18 +333,18 @@ private lemma tensorDegreeMap_d
     tensorDegreeMap_pure.{u, v, w, t, s, o} X R K,
     tensorDegreeDifferential_pure.{u, v, w, t, s, o} X R K, map_add, map_zsmul]
   let z₁ : M.grading (p + (n + 1)) :=
-    ⟨M.d (f.1 x), by
+    ⟨M.d (f.val x), by
       simpa only [add_assoc] using
-        M.d_mem (p + n) (f.1 x) (f.2.1 p x x.property)⟩
+        M.d_mem (p + n) (f.val x) (f.property.1 p x x.property)⟩
   let z₂ : M.grading (p + (n + 1)) :=
-    ⟨f.1 (L.d x), by
+    ⟨f.val (L.d x), by
       simpa only [add_assoc, add_left_comm, add_comm] using
-        f.2.1 (p + 1) (L.d x) (L.d_mem p x x.property)⟩
+        f.property.1 (p + 1) (L.d x) (L.d_mem p x x.property)⟩
   have hz : homogeneousGradedMap ((dgCategory _).d f) p x =
       z₁ + ((n + 1).negOnePow : ℤ) • z₂ := by
     apply Subtype.ext
-    change (((dgCategory _).d f).1 : L.M →ₗ[ℤ] M.M) x =
-      M.d (f.1 x) + ((n + 1).negOnePow : ℤ) • f.1 (L.d x)
+    change (((dgCategory _).d f).val : L.M →ₗ[ℤ] M.M) x =
+      M.d (f.val x) + ((n + 1).negOnePow : ℤ) • f.val (L.d x)
     rw [dgCategory_d_val,
       show gradedSign R n = ((n.negOnePow : ℤ) : R) from (intCast_negOnePow n).symm]
     simp only [LinearMap.restrictScalars_apply, LinearMap.sub_apply,

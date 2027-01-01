@@ -113,6 +113,20 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/- Pullback instances of `FibreDegreeStratification`, which instance search does not find
+under Lean v4.35.0. -/
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_StratumSiteDatum :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  CategoryTheory.Limits.functorCategoryHasLimitsOfShape
+
+/-- The pullback of two morphisms of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_StratumSiteDatum
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The field-valued point determined by a site object with a field spectrum -/
 
 /-- **From the datum of Tag 03JL to the datum of Tag 086T.** Let `T` be an object of the big
@@ -150,7 +164,7 @@ theorem exists_fieldValuedPoint_comp_eq
     Over.mk (⟨e.inv ≫ T.hom.hom⟩ : B.obj hk ⟶ B.obj hS)
   have hw : eB.hom ≫ A.hom = T.hom := by
     ext
-    show e.hom ≫ e.inv ≫ T.hom.hom = T.hom.hom
+    change e.hom ≫ e.inv ≫ T.hom.hom = T.hom.hom
     rw [← Category.assoc, e.hom_inv_id, Category.id_comp]
   set ε : T ≅ A := Over.isoMk eB hw
   refine ⟨{ carrier := k, contained := hk, toBase := e.inv ≫ T.hom.hom,

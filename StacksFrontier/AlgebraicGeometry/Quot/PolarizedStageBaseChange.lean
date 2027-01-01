@@ -53,7 +53,7 @@ theorem isInvertible_pullback_snd_lineBundle (x : PolarizedFamily B) {V : B.Sche
     (g : V ⟶ x.base) :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (Limits.pullback (B.inclusion.map g) x.toBase).presheaf
-      (Limits.pullback (B.inclusion.map g) x.toBase).ringCatSheaf.2
+      (Limits.pullback (B.inclusion.map g) x.toBase).ringCatSheaf.property
       ((Scheme.Modules.pullback (Limits.pullback.snd (B.inclusion.map g) x.toBase)).obj
         x.lineBundle) :=
   have := x.invertible

@@ -36,18 +36,25 @@ By the projection formula (Stacks 08IN) and flatness of `f`,
   `H^q(X, f^*K) = 0` for `q ≥ 2`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -59,24 +66,25 @@ theorem isZero_rightDerived_modulePushforward_modulePullback_of_torAmplitude
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hfl : IsFlat B S hS f.hom)
-    (hT : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
+    (hT : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
       letI := HasDerivedCategory.standard
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
-      ∀ (K : Modules.{u, u} B S hS Y.1 Y.2), K.IsQuasicoherentOnSite → ∀ i : ℤ, 2 ≤ i →
+      ∀ (K : Modules.{u, u} B S hS Y.obj Y.property), K.IsQuasicoherentOnSite → ∀ i : ℤ, 2 ≤ i →
         IsZero ((DerivedCategory.homologyFunctor _ i).obj
           (((smallEtaleDerivedTensor B S hS Y).obj ((derivedModulePushforward B S hS f).obj
             ((DerivedCategory.singleFunctor _ 0).obj (structureModule X)))).obj
               ((DerivedCategory.singleFunctor _ 0).obj K))))
-    (K : Modules.{u, u} B S hS Y.1 Y.2) (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 2 ≤ q) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (K : Modules.{u, u} B S hS Y.obj
+        Y.property) (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 2 ≤ q) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((modulePushforward B S hS f).rightDerived q).obj
       ((modulePullback B S hS f).obj K)) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   have hKq : QcohDerived B S hS Y ((DerivedCategory.singleFunctor _ 0).obj K) :=
     (DerivedCategoryB.derivedCategoryBPlus_singleFunctor_obj _
       (WeakSerre.isWeakSerre_of_isWeakSerreClass _) K hK).2
@@ -105,26 +113,27 @@ an affine algebraic space such that `Rf_*𝒪_X ⊗^L K[0]` has no cohomology in
 quasi-coherent `K`, the cohomology `H^q(X, f^*K)` vanishes for `q ≥ 2`: it is
 `Γ(Y, R^qf_*(f^*K))` by Stacks 08EX over an affine base. -/
 theorem isZero_rightDerived_globalSections_modulePullback_of_isAffineSpace_of_torAmplitude
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsAffineSpace B S hS Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsAffineSpace B S hS Y.obj)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hfl : IsFlat B S hS f.hom)
-    (hT : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
-      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.1 Y.2)
+    (hT : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
+      letI := HasDerivedCategory.standard (Modules.{u, u} B S hS Y.obj Y.property)
       letI := HasDerivedCategory.standard
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
-      ∀ (K : Modules.{u, u} B S hS Y.1 Y.2), K.IsQuasicoherentOnSite → ∀ i : ℤ, 2 ≤ i →
+      ∀ (K : Modules.{u, u} B S hS Y.obj Y.property), K.IsQuasicoherentOnSite → ∀ i : ℤ, 2 ≤ i →
         IsZero ((DerivedCategory.homologyFunctor _ i).obj
           (((smallEtaleDerivedTensor B S hS Y).obj ((derivedModulePushforward B S hS f).obj
             ((DerivedCategory.singleFunctor _ 0).obj (structureModule X)))).obj
               ((DerivedCategory.singleFunctor _ 0).obj K))))
-    (K : Modules.{u, u} B S hS Y.1 Y.2) (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 2 ≤ q) :
+    (K : Modules.{u, u} B S hS Y.obj
+        Y.property) (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 2 ≤ q) :
     have : HasInjectiveResolutions (SheafOfModules.{u} (structureRingSheaf B S hS X)) :=
-      hasInjectiveResolutions_modules B S hS X.1 X.2
+      hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).rightDerived q).obj ((modulePullback B S hS f).obj K)) := by
   have : HasInjectiveResolutions (SheafOfModules.{u} (structureRingSheaf B S hS X)) :=
-    hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS Y.1 Y.2
+    hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS Y.obj Y.property
   have : ((modulePullback B S hS f).obj K).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f K hK
   have h₁ := isZero_rightDerived_modulePushforward_modulePullback_of_torAmplitude B S hS f hfqc
@@ -150,7 +159,7 @@ theorem isZero_rightDerived_globalSections_modulePullback_of_torAmplitude
     {X : AlgebraicSpaces B S hS} (f : X ⟶ schemeSpace U)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (hfl : IsFlat B S hS f.hom)
-    (hT : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    (hT : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
       letI := HasDerivedCategory.standard
         (Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
       letI := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
@@ -165,7 +174,7 @@ theorem isZero_rightDerived_globalSections_modulePullback_of_torAmplitude
     (K : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     (hK : K.IsQuasicoherentOnSite) (q : ℕ) (hq : 2 ≤ q) :
     have : HasInjectiveResolutions (SheafOfModules.{u} (structureRingSheaf B S hS X)) :=
-      hasInjectiveResolutions_modules B S hS X.1 X.2
+      hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (structureRingSheaf B S hS X)).rightDerived q).obj ((modulePullback B S hS f).obj K)) :=
   isZero_rightDerived_globalSections_modulePullback_of_isAffineSpace_of_torAmplitude B S hS f

@@ -74,19 +74,19 @@ theorem isIntegralSpace_and_isBirational_of_isBlowupAlong_closedPoint
   classical
   set Z := closedPointSubspace B S hS x hx with hZdef
   set U := openComplementOfClosedSubspace B S hS X Z with hUdef
-  have hZpts : subspacePointSet B S hS X.obj Z.1 = {x} :=
+  have hZpts : subspacePointSet B S hS X.obj Z.val = {x} :=
     range_pointsMap_ι_reducedClosedSubspace B S hS X.obj X.property {x} hx
-  have hUpts : subspacePointSet B S hS X.obj U.1 = {x}ᶜ := by
+  have hUpts : subspacePointSet B S hS X.obj U.val = {x}ᶜ := by
     rw [hUdef, subspacePointSet_openComplement, hZpts]
-  have hZU : subspacePointSet B S hS X.obj Z.1 = (subspacePointSet B S hS X.obj U.1)ᶜ := by
+  have hZU : subspacePointSet B S hS X.obj Z.val = (subspacePointSet B S hS X.obj U.val)ᶜ := by
     rw [hUdef, subspacePointSet_openComplement, compl_compl]
-  have hiso : IsIso (U.1.fromPreimage b.hom) := isIso_fromPreimage_openComplement hb
-  set P := U.1.preimage b.hom with hPdef
-  have hP : IsOpenSubspace B S hS P := isOpenSubspace_preimage B S hS b.hom U.1 X.2 X'.2 U.2
+  have hiso : IsIso (U.val.fromPreimage b.hom) := isIso_fromPreimage_openComplement hb
+  set P := U.val.preimage b.hom with hPdef
+  have hP : IsOpenSubspace B S hS P :=
+    isOpenSubspace_preimage B S hS b.hom U.val X.property X'.property U.property
   -- The topology of `|X|`: sober and irreducible.
   have hXdec : IsDecentSpace B S hS X.obj := hXint.isDecentSpace B S hS X.obj
-  obtain ⟨_, _⟩ := stacksSober_iff_t0_and_quasiSober.mp
-    (stacksSober_points_of_isDecentSpace B S hS X.property hXdec)
+  obtain ⟨_, _⟩ := t0Space_and_quasiSober_points_of_isDecentSpace B S hS X.property hXdec
   let : IrreducibleSpace (points B S hS X.obj) := hXint.2.2
   set η := genericPoint (points B S hS X.obj) with hηdef
   have hηx : η ≠ x := by
@@ -96,19 +96,19 @@ theorem isIntegralSpace_and_isBirational_of_isBlowupAlong_closedPoint
     have hsp : η ⤳ y := (genericPoint_spec (points B S hS X.obj)).specializes (Set.mem_univ y)
     rw [h, specializes_iff_mem_closure, hx.closure_eq] at hsp
     exact hsp
-  have hηU : η ∈ subspacePointSet B S hS X.obj U.1 := by
+  have hηU : η ∈ subspacePointSet B S hS X.obj U.val := by
     rw [hUpts]; exact hηx
   -- `|P|` is irreducible, being homeomorphic to a nonempty open subset of `|X|`.
-  have hiU := isOpenEmbedding_pointsMap_ι B S hS U.2
+  have hiU := isOpenEmbedding_pointsMap_ι B S hS U.property
   have hiP := isOpenEmbedding_pointsMap_ι B S hS hP
-  let e := pointsHomeomorphOfIso B S hS (asIso (U.1.fromPreimage b.hom))
-  have hj : Topology.IsOpenEmbedding (pointsMap B S hS U.1.toFunctor U.1.ι ∘ e) :=
+  let e := pointsHomeomorphOfIso B S hS (asIso (U.val.fromPreimage b.hom))
+  have hj : Topology.IsOpenEmbedding (pointsMap B S hS U.val.toFunctor U.val.ι ∘ e) :=
     hiU.comp e.isOpenEmbedding
   have hsq : ∀ p, pointsMap B S hS X'.obj b.hom (pointsMap B S hS P.toFunctor P.ι p) =
-      pointsMap B S hS U.1.toFunctor U.1.ι (e p) := by
+      pointsMap B S hS U.val.toFunctor U.val.ι (e p) := by
     intro p
-    change _ = pointsMap B S hS U.1.toFunctor U.1.ι
-      (pointsMap B S hS P.toFunctor (U.1.fromPreimage b.hom) p)
+    change _ = pointsMap B S hS U.val.toFunctor U.val.ι
+      (pointsMap B S hS P.toFunctor (U.val.fromPreimage b.hom) p)
     rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, Subfunctor.fromPreimage_ι]
   obtain ⟨u, hu⟩ := hηU
   let : PreirreducibleSpace (points B S hS P.toFunctor) := hj.preirreducibleSpace
@@ -130,8 +130,7 @@ theorem isIntegralSpace_and_isBirational_of_isBlowupAlong_closedPoint
   have hX'int : IsIntegralSpace B S hS X'.obj := ⟨hX'red, hdec, hX'irr⟩
   refine ⟨hX'int, ?_⟩
   -- Birationality, from the isomorphism over `U`.
-  obtain ⟨_, _⟩ := stacksSober_iff_t0_and_quasiSober.mp
-    (stacksSober_points_of_isDecentSpace B S hS X'.property hdec)
+  obtain ⟨_, _⟩ := t0Space_and_quasiSober_points_of_isDecentSpace B S hS X'.property hdec
   have hgenX : genericPoints (points B S hS X'.obj) ⊆
       Set.range (pointsMap B S hS P.toFunctor P.ι) := by
     rw [genericPoints_eq_singleton, Set.singleton_subset_iff]
@@ -139,10 +138,10 @@ theorem isIntegralSpace_and_isBirational_of_isBlowupAlong_closedPoint
       hiP.isOpen_range).mpr ?_
     exact ⟨_, Set.mem_univ _, Set.mem_range_self (e.symm u)⟩
   have hgenY : genericPoints (points B S hS X.obj) ⊆
-      Set.range (pointsMap B S hS U.1.toFunctor U.1.ι) := by
+      Set.range (pointsMap B S hS U.val.toFunctor U.val.ι) := by
     rw [genericPoints_eq_singleton, Set.singleton_subset_iff]
     exact ⟨u, hu⟩
-  exact isBirational_of_isIso_fromPreimage X'.property X.property _ _ _ _ b.hom U.1 U.2
+  exact isBirational_of_isIso_fromPreimage X'.property X.property _ _ _ _ b.hom U.val U.property
     hgenX hgenY
 
 end AlgebraicGeometry.Space

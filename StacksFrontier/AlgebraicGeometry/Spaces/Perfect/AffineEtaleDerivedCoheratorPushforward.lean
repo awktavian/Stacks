@@ -47,14 +47,27 @@ invertible at `j_* I`, hence its counit at `i_X(j_* I)`.
 * [Stacks Project, Tag 08H0](https://stacks.math.columbia.edu/tag/08H0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.abelian_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_modules_algebraicSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_quasicoherentSheaves_algebraicSpace'
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_quasicoherentSheavesι
+attribute [local instance] AlgebraicGeometry.Space.quasicoherentPushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 universe u
 
@@ -69,7 +82,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Restriction of quasi-coherent modules along an étale morphism `j : V ⟶ X`: the étale
 pullback of modules preserves quasi-coherence. -/
 def quasicoherentEtalePullback :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS V.1 V.2 :=
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS V.obj V.property :=
   ObjectProperty.lift _ (quasicoherentSheavesι B S hS X ⋙ etaleModulePullback.{u, u} B S hS j hj)
     fun M => isQuasicoherentOnSite_etaleModulePullback B S hS j hj M.obj M.property
 
@@ -81,20 +95,20 @@ def quasicoherentEtalePullbackAdjunction (hpush : PushforwardPreservesQuasicoher
     (ObjectProperty.fullyFaithfulι _) (ObjectProperty.fullyFaithfulι _)
     (ObjectProperty.liftCompιIso _ _ _).symm (ObjectProperty.liftCompιIso _ _ _).symm
 
-variable (hV : IsAffineSpace B S hS V.1) (hpush : PushforwardPreservesQuasicoherence B S hS j)
-  (Rj : DerivedCategory (Modules.{u, u} B S hS V.1 V.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+variable (hV : IsAffineSpace B S hS V.obj) (hpush : PushforwardPreservesQuasicoherence B S hS j)
+  (Rj : DerivedCategory (Modules.{u, u} B S hS V.obj V.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
   (βj : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rj)
   [Rj.IsRightDerivedFunctor βj
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.1 V.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS V.obj V.property) (ComplexShape.up ℤ))]
   (H : DerivedPushforwardComputedOnKInjectives B S hS j Rj βj)
 
 include hj hV H in
 /-- **The comparison of the derived coherator `RQ_X` is invertible at `j_* I`**, for `I` a
 K-injective complex of quasi-coherent `𝒪_V`-modules. -/
 theorem isIso_spaceDerivedCoheratorUnit_app_quasicoherentPushforward
-    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS V.1 V.2) ℤ) [I.IsKInjective] :
+    (I : CochainComplex (QuasicoherentSheaves.{u, u} B S hS V.obj V.property) ℤ) [I.IsKInjective] :
     IsIso ((spaceDerivedCoheratorUnit B S hS X).app
       ((quasicoherentSheavesι B S hS X).mapHomotopyCategory (ComplexShape.up ℤ) |>.obj
         ((quasicoherentPushforward B S hS j hpush).mapHomotopyCategory (ComplexShape.up ℤ) |>.obj
@@ -113,14 +127,14 @@ include hj hV hpush H in
 /-- **`Rj_* F` has quasi-coherent cohomology and the counit of the derived coherator adjunction
 is invertible at it**, for every object `F` of `D_QCoh(𝒪_V)`. -/
 theorem derivedQuasicoherentProperty_and_isIso_counit_derivedPushforward
-    (F : DerivedCategory (Modules.{u, u} B S hS V.1 V.2))
+    (F : DerivedCategory (Modules.{u, u} B S hS V.obj V.property))
     (hF : derivedQuasicoherentProperty B S hS V F) :
     derivedQuasicoherentProperty B S hS X (Rj.obj F) ∧
       IsIso ((spaceDerivedInclusionAdjunction B S hS X).counit.app (Rj.obj F)) := by
   -- `F` is `i_V` of a K-injective complex of quasi-coherent modules
   have hcV := isIso_spaceDerivedInclusionAdjunction_counit_app_of_isAffineSpace B S hS V hV F hF
   obtain ⟨I, s, hI, hs⟩ := Stacks.Cohomology.Localization.enoughKInjectives
-    (C := QuasicoherentSheaves.{u, u} B S hS V.1 V.2)
+    (C := QuasicoherentSheaves.{u, u} B S hS V.obj V.property)
     (DerivedCategory.Q.objPreimage ((spaceDerivedCoherator B S hS V).obj F))
   have : IsIso (DerivedCategory.Q.map s) :=
     Localization.inverts DerivedCategory.Q (HomologicalComplex.quasiIso _ _) s hs
@@ -133,7 +147,7 @@ theorem derivedQuasicoherentProperty_and_isIso_counit_derivedPushforward
     (quasicoherentSheavesι B S hS V).mapDerivedCategory.mapIso eI ≪≫
       asIso ((spaceDerivedInclusionAdjunction B S hS V).counit.app F)
   -- by the square, `Rj_* F` is `i_X` of `j_* I`
-  let Z := (HomotopyCategory.quotient (QuasicoherentSheaves.{u, u} B S hS V.1 V.2)
+  let Z := (HomotopyCategory.quotient (QuasicoherentSheaves.{u, u} B S hS V.obj V.property)
     (ComplexShape.up ℤ)).obj I
   have hβ : IsIso (βj.app ((quasicoherentSheavesι B S hS V).mapHomotopyCategory
       (ComplexShape.up ℤ) |>.obj Z)) := H I hI
@@ -153,7 +167,7 @@ theorem derivedQuasicoherentProperty_and_isIso_counit_derivedPushforward
         ((quasicoherentPushforward B S hS j hpush).mapHomotopyCategory
           (ComplexShape.up ℤ) |>.obj Z)).symm
   refine ⟨derivedCategoryB_quasicoherent_of_iso B S hS X eR.symm
-    (derivedCategoryB_mapDerivedCategory_obj B S hS X.1 X.2 _), ?_⟩
+    (derivedCategoryB_mapDerivedCategory_obj B S hS X.obj X.property _), ?_⟩
   -- the unit, hence the counit, of the derived coherator adjunction is invertible there
   have hunit := (Stacks.DerivedCoherator.isIso_inclusionDerivedAdjunction_unit_app_iff
     (quasicoherentSheavesι B S hS X) (spaceCoheratorAdjunction B S hS X)

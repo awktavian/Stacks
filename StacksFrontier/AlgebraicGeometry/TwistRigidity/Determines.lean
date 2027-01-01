@@ -48,8 +48,6 @@ namespace Stacks.AlgebraicGeometry.TwistRigidity
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
@@ -97,7 +95,7 @@ public theorem fixesDegreeSections_chartEndo (D E : TwistData A) (e : D.algebra 
     FixesDegreeSections (chartEndo D E e U hU) := by
   let := D.chartData.chart_isOpenImmersion U hU
   intro k c
-  obtain ⟨y, hy⟩ := c.2
+  obtain ⟨y, hy⟩ := c.property
   have hc : c = ⟨DirectSum.of (A.sectionPieces U) k y, A.of_mem_grading U y⟩ :=
     Subtype.ext hy.symm
   subst hc
@@ -141,7 +139,7 @@ public theorem determinesChartIso (A : SheafGradedAlgebra S) : DeterminesChartIs
   have hstep : (D.chartData.chartIso U hU n).hom ≫ chartEndo D E e U hU n =
       (Scheme.Modules.restrictFunctor ((relativeProj A).chart U hU)).map (e.hom.app n) ≫
         (E.chartData.chartIso U hU n).hom := by
-    show (D.chartData.chartIso U hU n).hom ≫ (D.chartData.chartIso U hU n).inv ≫
+    change (D.chartData.chartIso U hU n).hom ≫ (D.chartData.chartIso U hU n).inv ≫
       ((Scheme.Modules.restrictFunctor ((relativeProj A).chart U hU)).map (e.hom.app n) ≫
         (E.chartData.chartIso U hU n).hom) = _
     exact (D.chartData.chartIso U hU n).hom_inv_id_assoc _

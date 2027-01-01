@@ -61,10 +61,10 @@ def finiteGModuleCommGrpMap {M M' : (ContinuousGAddCommGrp.isFinite.{u', w} G).F
 /-- The counit `finiteGModuleCommGrpCounit` is natural. -/
 theorem finiteGModuleCommGrpCounit_map
     {M M' : (ContinuousGAddCommGrp.isFinite.{u', w} G).FullSubcategory} (f : M ⟶ M')
-    (t : (finiteGSetForget.{w, w} G).obj (finiteGModuleCommGrp G M).X) :
-    (finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit M')
-        ((finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpMap f).hom.hom.hom t) =
-      f.hom.hom.hom.hom.hom ((finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit M) t) :=
+    (t : (finiteGSetForget.{w} G).obj (finiteGModuleCommGrp G M).X) :
+    (finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit M')
+        ((finiteGSetForget.{w} G).map (finiteGModuleCommGrpMap f).hom.hom.hom t) =
+      f.hom.hom.hom.hom.hom ((finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit M) t) :=
   congrArg (fun k : (commGrpContinuousGSetEquivalence.{u', w} (G := G)).functor.obj
         ((commGrpContinuousGSetEquivalence.{u', w} (G := G)).inverse.obj M.obj) ⟶ M'.obj =>
       (AlgebraicGeometry.ContinuousGSet.forget G).map
@@ -78,10 +78,10 @@ counit. -/
 theorem finiteGSetHom_ext_of_counit
     {X : (AlgebraicGeometry.ContinuousGSet.isFinite.{u', w} G).FullSubcategory}
     {φ ψ : X ⟶ (finiteGModuleCommGrp G L).X}
-    (h : ∀ w, (finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit L)
-        ((finiteGSetForget.{w, w} G).map φ w) =
-      (finiteGSetForget.{w, w} G).map (finiteGModuleCommGrpCounit L)
-        ((finiteGSetForget.{w, w} G).map ψ w)) : φ = ψ := by
+    (h : ∀ w, (finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit L)
+        ((finiteGSetForget.{w} G).map φ w) =
+      (finiteGSetForget.{w} G).map (finiteGModuleCommGrpCounit L)
+        ((finiteGSetForget.{w} G).map ψ w)) : φ = ψ := by
   iterate 3 apply ObjectProperty.hom_ext
   ext w
   exact (finiteGModuleCommGrpCounit_bijective L).1 (h w)
@@ -90,12 +90,12 @@ theorem finiteGSetHom_ext_of_counit
 theorem whiskerRight_finiteGModulePairing (f : M' ⟶ M)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M'.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M'.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P' ((M'.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M'.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = P (f.hom.hom.hom.hom.hom a) b) :
     (finiteGModuleCommGrpMap f).hom.hom.hom ▷ (finiteGModuleCommGrp G N).X ≫
         finiteGModulePairing M N L P hP = finiteGModulePairing M' N L P' hP' := by
@@ -104,21 +104,21 @@ theorem whiskerRight_finiteGModulePairing (f : M' ⟶ M)
     finiteGModuleCommGrpCounit_finiteGModulePairing]
   refine Eq.trans ?_ (hPP' _ _).symm
   rw [← types_comp_apply
-      ((finiteGSetForget.{w, w} G).map _) ((finiteGSetForget.{w, w} G).map (fst _ _)),
+      ((finiteGSetForget.{w} G).map _) ((finiteGSetForget.{w} G).map (fst _ _)),
     ← Functor.map_comp, whiskerRight_fst, Functor.map_comp, types_comp_apply,
-    finiteGModuleCommGrpCounit_map, ← types_comp_apply ((finiteGSetForget.{w, w} G).map _)
-      ((finiteGSetForget.{w, w} G).map (snd _ _)), ← Functor.map_comp, whiskerRight_snd]
+    finiteGModuleCommGrpCounit_map, ← types_comp_apply ((finiteGSetForget.{w} G).map _)
+      ((finiteGSetForget.{w} G).map (snd _ _)), ← Functor.map_comp, whiskerRight_snd]
 
 /-- **The pairing of group objects is natural in the second module.** -/
 theorem whiskerLeft_finiteGModulePairing (f : N' ⟶ N)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M.obj.obj.obj.V →+ N'.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N'.obj.obj.obj.V),
-      P' ((M.obj.obj.obj.ρ g).hom a) ((N'.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M.obj.obj.obj.ρ g).asHom.hom a) ((N'.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = P a (f.hom.hom.hom.hom.hom b)) :
     (finiteGModuleCommGrp G M).X ◁ (finiteGModuleCommGrpMap f).hom.hom.hom ≫
         finiteGModulePairing M N L P hP = finiteGModulePairing M N' L P' hP' := by
@@ -127,21 +127,21 @@ theorem whiskerLeft_finiteGModulePairing (f : N' ⟶ N)
     finiteGModuleCommGrpCounit_finiteGModulePairing]
   refine Eq.trans ?_ (hPP' _ _).symm
   rw [← types_comp_apply
-      ((finiteGSetForget.{w, w} G).map _) ((finiteGSetForget.{w, w} G).map (snd _ _)),
+      ((finiteGSetForget.{w} G).map _) ((finiteGSetForget.{w} G).map (snd _ _)),
     ← Functor.map_comp, whiskerLeft_snd, Functor.map_comp, types_comp_apply,
-    finiteGModuleCommGrpCounit_map, ← types_comp_apply ((finiteGSetForget.{w, w} G).map _)
-      ((finiteGSetForget.{w, w} G).map (fst _ _)), ← Functor.map_comp, whiskerLeft_fst]
+    finiteGModuleCommGrpCounit_map, ← types_comp_apply ((finiteGSetForget.{w} G).map _)
+      ((finiteGSetForget.{w} G).map (fst _ _)), ← Functor.map_comp, whiskerLeft_fst]
 
 /-- **The pairing of group objects is natural in the target module.** -/
 theorem finiteGModulePairing_comp_map (f : L ⟶ L')
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L'.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P' ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L'.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L'.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = f.hom.hom.hom.hom.hom (P a b)) :
     finiteGModulePairing M N L P hP ≫ (finiteGModuleCommGrpMap f).hom.hom.hom =
       finiteGModulePairing M N L' P' hP' := by
@@ -169,7 +169,7 @@ theorem sectionsPairing_map_left {R R' S T : CommGrp (Sheaf J (Type w))} (φ : R
       Sites.AbelianSheaf.sectionsPairing hβ' U x y := by
   let : (sheafToPresheaf J (Type w)).Braided := .ofChosenFiniteProducts _
   subst h
-  show ((Functor.LaxMonoidal.μ (sheafToPresheaf J (Type w)) R.X S.X ≫
+  change ((Functor.LaxMonoidal.μ (sheafToPresheaf J (Type w)) R.X S.X ≫
       (sheafToPresheaf J (Type w)).map β).app U _) =
     ((Functor.LaxMonoidal.μ (sheafToPresheaf J (Type w)) R'.X S.X ≫
       (sheafToPresheaf J (Type w)).map (φ.hom.hom.hom ▷ S.X ≫ β)).app U _)
@@ -188,7 +188,7 @@ theorem sectionsPairing_map_right {R S S' T : CommGrp (Sheaf J (Type w))} (φ : 
       Sites.AbelianSheaf.sectionsPairing hβ' U x y := by
   let : (sheafToPresheaf J (Type w)).Braided := .ofChosenFiniteProducts _
   subst h
-  show ((Functor.LaxMonoidal.μ (sheafToPresheaf J (Type w)) R.X S.X ≫
+  change ((Functor.LaxMonoidal.μ (sheafToPresheaf J (Type w)) R.X S.X ≫
       (sheafToPresheaf J (Type w)).map β).app U _) =
     ((Functor.LaxMonoidal.μ (sheafToPresheaf J (Type w)) R.X S'.X ≫
       (sheafToPresheaf J (Type w)).map (R.X ◁ φ.hom.hom.hom ≫ β)).app U _)
@@ -266,12 +266,12 @@ omit [∀ U : C, HasWeakSheafify (J.over U) AddCommGrpCat.{max u v}] in
 theorem whiskerRight_finiteLocallyConstantInternalPairing (f : M' ⟶ M)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M'.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M'.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P' ((M'.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M'.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = P (f.hom.hom.hom.hom.hom a) b) :
     letI : e.inverse.Braided := .ofChosenFiniteProducts _
     (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.map
@@ -289,12 +289,12 @@ omit [∀ U : C, HasWeakSheafify (J.over U) AddCommGrpCat.{max u v}] in
 theorem whiskerLeft_finiteLocallyConstantInternalPairing (f : N' ⟶ N)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M.obj.obj.obj.V →+ N'.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N'.obj.obj.obj.V),
-      P' ((M.obj.obj.obj.ρ g).hom a) ((N'.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M.obj.obj.obj.ρ g).asHom.hom a) ((N'.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = P a (f.hom.hom.hom.hom.hom b)) :
     letI : e.inverse.Braided := .ofChosenFiniteProducts _
     _ ◁ (isFiniteLocallyConstantSetSheaf.{v, u, u} J).ι.map
@@ -312,12 +312,12 @@ omit [∀ U : C, HasWeakSheafify (J.over U) AddCommGrpCat.{max u v}] in
 theorem finiteLocallyConstantInternalPairing_comp_map (f : L ⟶ L')
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L'.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P' ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L'.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L'.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = f.hom.hom.hom.hom.hom (P a b)) :
     letI : e.inverse.Braided := .ofChosenFiniteProducts _
     finiteLocallyConstantInternalPairing J e M N L P hP ≫
@@ -337,12 +337,12 @@ pairing attached to `P ∘ (f × 1)` evaluated on `a`. -/
 theorem finiteLocallyConstantPairing_map_left (f : M' ⟶ M)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M'.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M'.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P' ((M'.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M'.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = P (f.hom.hom.hom.hom.hom a) b) (U : Cᵒᵖ)
     (a : ((finiteLocallyConstantAbelianEquivalenceOfSetEquivalence J G e).inverse.obj
       M').obj.obj.obj U)
@@ -366,12 +366,12 @@ theorem finiteLocallyConstantPairing_map_left (f : M' ⟶ M)
 theorem finiteLocallyConstantPairing_map_right (f : N' ⟶ N)
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M.obj.obj.obj.V →+ N'.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N'.obj.obj.obj.V),
-      P' ((M.obj.obj.obj.ρ g).hom a) ((N'.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M.obj.obj.obj.ρ g).asHom.hom a) ((N'.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = P a (f.hom.hom.hom.hom.hom b)) (U : Cᵒᵖ)
     (a : ((finiteLocallyConstantAbelianEquivalenceOfSetEquivalence J G e).inverse.obj
       M).obj.obj.obj U)
@@ -395,12 +395,12 @@ theorem finiteLocallyConstantPairing_map_right (f : N' ⟶ N)
 theorem map_finiteLocallyConstantPairing (f : L ⟶ L')
     (P : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L.obj.obj.obj.V)
     (hP : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L.obj.obj.obj.ρ g).hom (P a b))
+      P ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L.obj.obj.obj.ρ g).asHom.hom (P a b))
     (P' : M.obj.obj.obj.V →+ N.obj.obj.obj.V →+ L'.obj.obj.obj.V)
     (hP' : ∀ (g : G) (a : M.obj.obj.obj.V) (b : N.obj.obj.obj.V),
-      P' ((M.obj.obj.obj.ρ g).hom a) ((N.obj.obj.obj.ρ g).hom b) =
-        (L'.obj.obj.obj.ρ g).hom (P' a b))
+      P' ((M.obj.obj.obj.ρ g).asHom.hom a) ((N.obj.obj.obj.ρ g).asHom.hom b) =
+        (L'.obj.obj.obj.ρ g).asHom.hom (P' a b))
     (hPP' : ∀ a b, P' a b = f.hom.hom.hom.hom.hom (P a b)) (U : Cᵒᵖ)
     (a : ((finiteLocallyConstantAbelianEquivalenceOfSetEquivalence J G e).inverse.obj
       M).obj.obj.obj U)

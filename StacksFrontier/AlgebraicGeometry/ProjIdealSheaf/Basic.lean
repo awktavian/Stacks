@@ -179,7 +179,7 @@ theorem mem_idealOfClosedSubscheme_iff_forall_affineOpens {Z : Scheme.{u}} (i : 
       ∀ (n : ℕ) (U : (Proj 𝒮).affineOpens),
         (zeroScheme (Proj 𝒮) (twistingSheaf 𝒮 (n : ℤ))
             (degreeSection 𝒮 n (DirectSum.decompose 𝒮 a n))).ideal U ≤
-          RingHom.ker (i.app U.1).hom :=
+          RingHom.ker (i.app U.val).hom :=
   (mem_idealOfClosedSubscheme_iff_zeroScheme_le_ker 𝒮 i a).trans
     (forall_congr' fun _ => Scheme.IdealSheafData.le_ofIdeals_iff)
 
@@ -211,7 +211,7 @@ theorem projectiveSpace_mem_idealOfClosedSubscheme_iff {Z : Scheme.{u}}
             (twistingSheaf (MvPolynomial.homogeneousSubmodule (Fin d) R) (n : ℤ))
             (degreeSection (MvPolynomial.homogeneousSubmodule (Fin d) R) n
               (DirectSum.decompose (MvPolynomial.homogeneousSubmodule (Fin d) R) a n))).ideal U ≤
-          RingHom.ker (i.app U.1).hom :=
+          RingHom.ker (i.app U.val).hom :=
   mem_idealOfClosedSubscheme_iff_forall_affineOpens _ i a
 
 end ProjectiveSpace

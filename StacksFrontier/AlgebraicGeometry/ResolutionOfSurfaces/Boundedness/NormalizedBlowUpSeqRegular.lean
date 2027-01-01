@@ -124,7 +124,7 @@ theorem isRegularLocalRing_and_isZero_of_normalizedBlowUpSeq (A : Type u) [CommR
     (∀ w : W, IsClosed ({w} : Set W) → IsRegularLocalRing (W.presheaf.stalk w)) ∧
       IsZero (structureSheafH1 W) := by
   have : IsNormalDomain A := isNormalDomain_of_isRegularLocalRing A
-  have : IsNoetherianRing A := (inferInstance : IsNagataRing A).1
+  have : IsNoetherianRing A := (inferInstance : IsNagataRing A).isNoetherianRing
   have : IsNormal (Spec (.of A)) :=
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed A)
   have : IsLocallyNoetherian (Spec (.of A)) := isLocallyNoetherian_Spec.mpr inferInstance

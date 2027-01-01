@@ -53,6 +53,9 @@ the identifications `L(k ∘ k')^* = L(k')^* ∘ Lk^*` and `c = a ∘ b` of Stac
 * [Stacks Project, Tag 0E5F](https://stacks.math.columbia.edu/tag/0E5F)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -69,13 +72,13 @@ section Vertical
 variable {X X' Y Y' Z Z' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y ⟶ Z} {f' : X' ⟶ Y'}
   {g' : Y' ⟶ Z'} {k : X' ⟶ X} {l : Y' ⟶ Y} {m : Z' ⟶ Z}
   (sqt : IsPullback k f' f l) (sqb : IsPullback l g' g m)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-  (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z.1)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
-  (hZ'qc : IsQuasiCompactSpace B S hS Z'.1) (hZ'qs : IsAbsolutelyQuasiSeparated B S hS hZ Z'.1)
-  (hTt : TorIndependent X.2 Y'.2 Y.2 f.hom l.hom)
-  (hTb : TorIndependent Y.2 Z'.2 Z.2 g.hom m.hom)
+  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+  (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z.obj)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
+  (hZ'qc : IsQuasiCompactSpace B S hS Z'.obj) (hZ'qs : IsAbsolutelyQuasiSeparated B S hS hZ Z'.obj)
+  (hTt : TorIndependent X.property Y'.property Y.property f.hom l.hom)
+  (hTb : TorIndependent Y.property Z'.property Z.property g.hom m.hom)
 
 /-- The base change map `Lk^* ∘ c ⟶ c' ∘ Lm^*` (Stacks 0E5D) of the outer rectangle of two
 vertically stacked squares, read through the identifications `a ∘ b ≅ c` and `a' ∘ b' ≅ c'` of
@@ -95,12 +98,12 @@ def quasicoherentDerivedRightAdjointBaseChangeMapPasteVert :
       (RightAdjointBaseChange.rightAdjointCompIso (squareAdjF hZ hXqc hXqs hYqs)
         (squareAdjF hZ hYqc hYqs hZqs) (squareAdjF hZ hXqc hXqs hZqs)
         (quasicoherentDerivedPushforwardCompIso f g
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z.2 hZqs hYqc g.hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.2 hYqs g.hom)
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z.2 hZqs hXqc (f ≫ g).hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom)
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z.property hZqs hYqc g.hom)
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y.property hYqs g.hom)
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z.property hZqs hXqc (f ≫ g).hom)
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs
             (f ≫ g).hom))).hom
       (quasicoherentDerivedModulePullback k) ≫
     quasicoherentDerivedRightAdjointBaseChangeMap hZ (sqt.paste_vert sqb) hXqc hXqs hZqs
@@ -111,15 +114,15 @@ def quasicoherentDerivedRightAdjointBaseChangeMapPasteVert :
         (squareAdjF' hZ sqb hYqc hYqs hZqs hZ'qc hZ'qs)
         (squareAdjF' hZ (sqt.paste_vert sqb) hXqc hXqs hZqs hZ'qc hZ'qs)
         (quasicoherentDerivedPushforwardCompIso f' g'
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y'.2 hY'qs
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y'.property hY'qs
             (isQuasiCompactSpace_of_isPullback hZ sqt hXqc hYqs hY'qc) f'.hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.2
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.property
             (isAbsolutelyQuasiSeparated_of_isPullback hZ sqt hXqs hY'qs) f'.hom)
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z'.2 hZ'qs hY'qc g'.hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y'.2 hY'qs g'.hom)
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z'.2 hZ'qs
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z'.property hZ'qs hY'qc g'.hom)
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y'.property hY'qs g'.hom)
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Z'.property hZ'qs
             (isQuasiCompactSpace_of_isPullback hZ sqt hXqc hYqs hY'qc) (f' ≫ g').hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.2
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.property
             (isAbsolutelyQuasiSeparated_of_isPullback hZ sqt hXqs hY'qs) (f' ≫ g').hom))).inv
 
 /-- Stacks 0E5E in the form `γ_{top+bot} = γ_bot ∘ γ_top`: the base change map of the outer
@@ -149,14 +152,14 @@ section Horizontal
 variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {f' : X' ⟶ Y'}
   {f'' : X'' ⟶ Y''} {g : X' ⟶ X} {g' : X'' ⟶ X'} {h : Y' ⟶ Y} {h' : Y'' ⟶ Y'}
   (sqr : IsPullback g f' f h) (sql : IsPullback g' f'' f' h')
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-  (hX'qc : IsQuasiCompactSpace B S hS X'.1) (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.1)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
-  (hY''qc : IsQuasiCompactSpace B S hS Y''.1)
-  (hY''qs : IsAbsolutelyQuasiSeparated B S hS hZ Y''.1)
-  (hTr : TorIndependent X.2 Y'.2 Y.2 f.hom h.hom)
-  (hTl : TorIndependent X'.2 Y''.2 Y'.2 f'.hom h'.hom)
+  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+  (hX'qc : IsQuasiCompactSpace B S hS X'.obj) (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.obj)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
+  (hY''qc : IsQuasiCompactSpace B S hS Y''.obj)
+  (hY''qs : IsAbsolutelyQuasiSeparated B S hS hZ Y''.obj)
+  (hTr : TorIndependent X.property Y'.property Y.property f.hom h.hom)
+  (hTl : TorIndependent X'.property Y''.property Y'.property f'.hom h'.hom)
 
 /-- The base change map `L(g ∘ g')^* ∘ a ⟶ a'' ∘ L(h ∘ h')^*` (Stacks 0E5D) of the outer
 rectangle of two horizontally adjacent squares, read through the identifications
@@ -208,20 +211,20 @@ variable {X X' X'' Y Y' Y'' Z Z' Z'' : AlgebraicSpaces B S hS}
   {k : X' ⟶ X} {k' : X'' ⟶ X'} {l : Y' ⟶ Y} {l' : Y'' ⟶ Y'} {m : Z' ⟶ Z} {m' : Z'' ⟶ Z'}
   (sqA : IsPullback k' f'' f' l') (sqB : IsPullback k f' f l)
   (sqC : IsPullback l' g'' g' m') (sqD : IsPullback l g' g m)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hX'qc : IsQuasiCompactSpace B S hS X'.1) (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.1)
-  (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
-  (hY''qc : IsQuasiCompactSpace B S hS Y''.1)
-  (hY''qs : IsAbsolutelyQuasiSeparated B S hS hZ Y''.1)
-  (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z.1)
-  (hZ'qc : IsQuasiCompactSpace B S hS Z'.1) (hZ'qs : IsAbsolutelyQuasiSeparated B S hS hZ Z'.1)
-  (hZ''qc : IsQuasiCompactSpace B S hS Z''.1)
-  (hZ''qs : IsAbsolutelyQuasiSeparated B S hS hZ Z''.1)
-  (hTA : TorIndependent X'.2 Y''.2 Y'.2 f'.hom l'.hom)
-  (hTB : TorIndependent X.2 Y'.2 Y.2 f.hom l.hom)
-  (hTC : TorIndependent Y'.2 Z''.2 Z'.2 g'.hom m'.hom)
-  (hTD : TorIndependent Y.2 Z'.2 Z.2 g.hom m.hom)
+  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hX'qc : IsQuasiCompactSpace B S hS X'.obj) (hX'qs : IsAbsolutelyQuasiSeparated B S hS hZ X'.obj)
+  (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
+  (hY''qc : IsQuasiCompactSpace B S hS Y''.obj)
+  (hY''qs : IsAbsolutelyQuasiSeparated B S hS hZ Y''.obj)
+  (hZqs : IsAbsolutelyQuasiSeparated B S hS hZ Z.obj)
+  (hZ'qc : IsQuasiCompactSpace B S hS Z'.obj) (hZ'qs : IsAbsolutelyQuasiSeparated B S hS hZ Z'.obj)
+  (hZ''qc : IsQuasiCompactSpace B S hS Z''.obj)
+  (hZ''qs : IsAbsolutelyQuasiSeparated B S hS hZ Z''.obj)
+  (hTA : TorIndependent X'.property Y''.property Y'.property f'.hom l'.hom)
+  (hTB : TorIndependent X.property Y'.property Y.property f.hom l.hom)
+  (hTC : TorIndependent Y'.property Z''.property Z'.property g'.hom m'.hom)
+  (hTD : TorIndependent Y.property Z'.property Z.property g.hom m.hom)
 
 /-- The commutative square with which Stacks 0E5G concludes:
 `γ_A ∘ γ_D = γ_D ∘ γ_A` as maps `(k')^* ∘ a' ∘ l^* ∘ b ⟶ a'' ∘ (l')^* ∘ b' ∘ m^*`, by

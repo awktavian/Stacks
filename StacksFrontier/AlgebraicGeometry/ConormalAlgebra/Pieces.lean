@@ -196,7 +196,7 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ) (U : X.affineOpens)
 `Stacks.Blowup.reesPieceAffineEquiv` with its linearity, which is
 `Stacks.Blowup.reesPieceAffineEquiv_smul`. -/
 noncomputable def reesAffineLinearEquiv :
-    Γ(reesModule I (n : ℤ), U.1) ≃ₗ[Γ(X, U)] ↥(I.ideal U ^ n) :=
+    Γ(reesModule I (n : ℤ), U.val) ≃ₗ[Γ(X, U)] ↥(I.ideal U ^ n) :=
   { Stacks.Blowup.reesPieceAffineEquiv I (n : ℤ) (Int.natCast_nonneg n) U with
     map_smul' := fun r a => Subtype.ext
       (Stacks.Blowup.reesPieceAffineEquiv_smul I (n : ℤ) (Int.natCast_nonneg n) U r a) }
@@ -204,7 +204,7 @@ noncomputable def reesAffineLinearEquiv :
 /-- The linear equivalence `reesAffineLinearEquiv I n U` agrees elementwise with the equivalence
 `Stacks.Blowup.reesPieceAffineEquiv`. -/
 @[simp]
-theorem reesAffineLinearEquiv_apply (a : Γ(reesModule I (n : ℤ), U.1)) :
+theorem reesAffineLinearEquiv_apply (a : Γ(reesModule I (n : ℤ), U.val)) :
     reesAffineLinearEquiv I n U a =
       Stacks.Blowup.reesPieceAffineEquiv I (n : ℤ) (Int.natCast_nonneg n) U a := rfl
 
@@ -220,7 +220,7 @@ private theorem mem_smul_top_congr {R : Type*} [CommRing R] {M N : Type*}
   rw [← hmap, Submodule.mem_map_equiv]
   simp
 
-variable {Z : Scheme.{u}} (i : Z ⟶ X) (hV : IsAffineOpen (i ⁻¹ᵁ U.1))
+variable {Z : Scheme.{u}} (i : Z ⟶ X) (hV : IsAffineOpen (i ⁻¹ᵁ U.val))
 
 include hV in
 /-- **The degree-`n` conormal sections of a chart.** On an affine chart `U` whose kernel ideal is
@@ -232,17 +232,17 @@ Together with `Stacks.Conormal.reesPullbackSection_surjective` this says that th
 sections of `i^*(⨁ₙ Iⁿ)` over the chart are `I(U)ⁿ/I(U)ⁿ⁺¹`: the local associated-graded
 description of the conormal algebra, [Stacks, Tag 0630]. -/
 theorem reesPullbackSection_eq_zero_iff
-    (hker : RingHom.ker (i.app U.1).hom = I.ideal U)
-    (hsurj : Function.Surjective (i.app U.1).hom)
+    (hker : RingHom.ker (i.app U.val).hom = I.ideal U)
+    (hsurj : Function.Surjective (i.app U.val).hom)
     (a : ↥(I.ideal U ^ n)) :
     haveI : (reesModule I (n : ℤ)).IsQuasicoherent :=
       Stacks.Blowup.reesPiece_isQuasicoherent I (n : ℤ)
-    Scheme.Modules.pullbackSection i (reesModule I (n : ℤ)) U.1 (i ⁻¹ᵁ U.1) le_rfl
+    Scheme.Modules.pullbackSection i (reesModule I (n : ℤ)) U.val (i ⁻¹ᵁ U.val) le_rfl
         ((reesAffineLinearEquiv I n U).symm a) = 0 ↔
       (a : Γ(X, U)) ∈ I.ideal U ^ (n + 1) := by
   have := Stacks.Blowup.reesPiece_isQuasicoherent I (n : ℤ)
-  rw [← Scheme.Hom.appLE_preimage_self i U.1] at hker hsurj
-  rw [pullbackSection_eq_zero_iff i (reesModule I (n : ℤ)) le_rfl U.2 hV hsurj,
+  rw [← Scheme.Hom.appLE_preimage_self i U.val] at hker hsurj
+  rw [pullbackSection_eq_zero_iff i (reesModule I (n : ℤ)) le_rfl U.property hV hsurj,
     mem_smul_top_congr (reesAffineLinearEquiv I n U) _ _,
     LinearEquiv.apply_symm_apply, hker, smul_top_eq_comap, Submodule.mem_comap,
     Submodule.coe_subtype]
@@ -251,15 +251,15 @@ include hV in
 /-- **The degree-`n` conormal sections of a chart are all pullbacks.** Every section of the
 degree-`n` piece of `i^*(⨁ₙ Iⁿ)` over the chart is the pullback of a section of `I(U)ⁿ`. -/
 theorem reesPullbackSection_surjective
-    (hsurj : Function.Surjective (i.app U.1).hom) :
+    (hsurj : Function.Surjective (i.app U.val).hom) :
     haveI : (reesModule I (n : ℤ)).IsQuasicoherent :=
       Stacks.Blowup.reesPiece_isQuasicoherent I (n : ℤ)
     Function.Surjective fun a : ↥(I.ideal U ^ n) =>
-      Scheme.Modules.pullbackSection i (reesModule I (n : ℤ)) U.1 (i ⁻¹ᵁ U.1) le_rfl
+      Scheme.Modules.pullbackSection i (reesModule I (n : ℤ)) U.val (i ⁻¹ᵁ U.val) le_rfl
         ((reesAffineLinearEquiv I n U).symm a) := by
   have := Stacks.Blowup.reesPiece_isQuasicoherent I (n : ℤ)
-  rw [← Scheme.Hom.appLE_preimage_self i U.1] at hsurj
-  exact (pullbackSection_surjective i (reesModule I (n : ℤ)) le_rfl U.2 hV hsurj).comp
+  rw [← Scheme.Hom.appLE_preimage_self i U.val] at hsurj
+  exact (pullbackSection_surjective i (reesModule I (n : ℤ)) le_rfl U.property hV hsurj).comp
     (reesAffineLinearEquiv I n U).symm.surjective
 
 end Rees

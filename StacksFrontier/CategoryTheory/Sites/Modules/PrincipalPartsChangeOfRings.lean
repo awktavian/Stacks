@@ -217,34 +217,34 @@ noncomputable def principalPartsOrderReduction
     moduleOfPrincipalParts.{v, u, w, m} φ F (k + 1) ⟶
       moduleOfPrincipalParts.{v, u, w, m} φ F k :=
   (differentialOperatorsFunctor.{v, u, w, m} φ F (k + 1)).corepresentableBy.homEquiv.symm
-    ⟨(differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.1,
+    ⟨(differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.val,
       fun U ↦ DiffOp.RawOp.isDiffOpOfOrder_succ_of_isDiffOpOfOrder φ k
-        ((differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.1.restrict U)
-        ((differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.2 U)⟩
+        ((differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.val.restrict U)
+        ((differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.property U)⟩
 
 /-- Reduction of order fixes each universal local generator. -/
 theorem principalPartsOrderReduction_universalOperator
     (φ : A ⟶ B) (F : _root_.SheafOfModules.{max u v w m} B) (k : ℕ)
     (X : Cᵒᵖ) (s : F.val.obj X) :
     ((principalPartsOrderReduction.{v, u, w, m} φ F k).val.app X).hom
-      ((differentialOperatorsFunctor.{v, u, w, m} φ F (k + 1)).coreprx.1 X s) =
-        (differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.1 X s := by
+      ((differentialOperatorsFunctor.{v, u, w, m} φ F (k + 1)).coreprx.val X s) =
+        (differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.val X s := by
   let D := differentialOperatorsFunctor.{v, u, w, m} φ F (k + 1)
   let E := differentialOperatorsFunctor.{v, u, w, m} φ F k
   have hmap : D.corepresentableBy.homEquiv
       (principalPartsOrderReduction.{v, u, w, m} φ F k) =
-        (⟨E.coreprx.1, fun U ↦ DiffOp.RawOp.isDiffOpOfOrder_succ_of_isDiffOpOfOrder
-          φ k (E.coreprx.1.restrict U) (E.coreprx.2 U)⟩ : D.obj E.coreprX) :=
+        (⟨E.coreprx.val, fun U ↦ DiffOp.RawOp.isDiffOpOfOrder_succ_of_isDiffOpOfOrder
+          φ k (E.coreprx.val.restrict U) (E.coreprx.property U)⟩ : D.obj E.coreprX) :=
     D.corepresentableBy.homEquiv.apply_symm_apply _
   have hcomp := D.corepresentableBy.homEquiv_comp
     (principalPartsOrderReduction.{v, u, w, m} φ F k) (𝟙 D.coreprX)
   rw [Category.id_comp, hmap] at hcomp
-  have hop : E.coreprx.1 =
-      postcomp D.coreprx.1 (principalPartsOrderReduction.{v, u, w, m} φ F k) := by
+  have hop : E.coreprx.val =
+      postcomp D.coreprx.val (principalPartsOrderReduction.{v, u, w, m} φ F k) := by
     have hh := congrArg Subtype.val hcomp
-    change E.coreprx.1 =
+    change E.coreprx.val =
       (homGlobalOp (principalPartsOrderReduction.{v, u, w, m} φ F k)).comp
-        D.coreprx.1 at hh
+        D.coreprx.val at hh
     exact hh
   have hEval := congrArg (fun q : DiffOp.GlobalOp F E.coreprX => q X s) hop.symm
   simpa [postcomp, homGlobalOp, DiffOp.GlobalOp.comp] using hEval
@@ -266,14 +266,14 @@ noncomputable def principalPartsMapOfSquare
   let T' := differentialOperatorsFunctor.{v, u, w, m} φ' F' k
   let D : DiffOp.GlobalOp F
       ((_root_.SheafOfModules.restrictScalars.{max u v w m} β).obj T'.coreprX) :=
-    fun X ↦ (T'.coreprx.1 X).comp ((uF.val.app X).hom.toAddMonoidHom)
+    fun X ↦ (T'.coreprx.val X).comp ((uF.val.app X).hom.toAddMonoidHom)
   have hD : DiffOp.IsGlobalDiffOpOfOrder φ k D := by
     intro U
     change DiffOp.IsDiffOpOfOrder φ k
-      (precompRaw.{v, u, w, m} β F F' uF (T'.coreprx.1.restrict U))
+      (precompRaw.{v, u, w, m} β F F' uF (T'.coreprx.val.restrict U))
     exact isDiffOpOfOrder_precompRaw.{v, u, w, m}
       (φ := φ) (φ' := φ') (β := β) (F := F) (F' := F') (k := k)
-      (α := α) (h := h) uF (T'.coreprx.1.restrict U) (T'.coreprx.2 U)
+      (α := α) (h := h) uF (T'.coreprx.val.restrict U) (T'.coreprx.property U)
   exact T.corepresentableBy.homEquiv.symm ⟨D, hD⟩
 
 /-- The induced map sends each universal local generator to the generator associated to its
@@ -281,21 +281,21 @@ image under the module map. -/
 @[stacks 09CX "maps"]
 theorem principalPartsMapOfSquare_universalOperator (k : ℕ) (X : Cᵒᵖ) (s : F.val.obj X) :
     ((principalPartsMapOfSquare φ φ' α β h F F' uF k).val.app X).hom
-      ((differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.1 X s) =
-      (differentialOperatorsFunctor.{v, u, w, m} φ' F' k).coreprx.1 X
+      ((differentialOperatorsFunctor.{v, u, w, m} φ F k).coreprx.val X s) =
+      (differentialOperatorsFunctor.{v, u, w, m} φ' F' k).coreprx.val X
         ((uF.val.app X).hom s) := by
   let T := differentialOperatorsFunctor.{v, u, w, m} φ F k
   let T' := differentialOperatorsFunctor.{v, u, w, m} φ' F' k
   let D : DiffOp.GlobalOp F
       ((_root_.SheafOfModules.restrictScalars.{max u v w m} β).obj T'.coreprX) :=
-    fun Y ↦ (T'.coreprx.1 Y).comp ((uF.val.app Y).hom.toAddMonoidHom)
+    fun Y ↦ (T'.coreprx.val Y).comp ((uF.val.app Y).hom.toAddMonoidHom)
   have hD : DiffOp.IsGlobalDiffOpOfOrder φ k D := by
     intro U
     change DiffOp.IsDiffOpOfOrder φ k
-      (precompRaw.{v, u, w, m} β F F' uF (T'.coreprx.1.restrict U))
+      (precompRaw.{v, u, w, m} β F F' uF (T'.coreprx.val.restrict U))
     exact isDiffOpOfOrder_precompRaw.{v, u, w, m}
       (φ := φ) (φ' := φ') (β := β) (F := F) (F' := F') (k := k)
-      (α := α) (h := h) uF (T'.coreprx.1.restrict U) (T'.coreprx.2 U)
+      (α := α) (h := h) uF (T'.coreprx.val.restrict U) (T'.coreprx.property U)
   have hmap : T.corepresentableBy.homEquiv
       (principalPartsMapOfSquare φ φ' α β h F F' uF k) =
         (⟨D, hD⟩ : T.obj
@@ -304,18 +304,18 @@ theorem principalPartsMapOfSquare_universalOperator (k : ℕ) (X : Cᵒᵖ) (s :
   have hcomp := T.corepresentableBy.homEquiv_comp
     (principalPartsMapOfSquare φ φ' α β h F F' uF k) (𝟙 T.coreprX)
   rw [Category.id_comp, hmap] at hcomp
-  have hop : D = postcomp T.coreprx.1
+  have hop : D = postcomp T.coreprx.val
       (principalPartsMapOfSquare φ φ' α β h F F' uF k) := by
     have hh := congrArg Subtype.val hcomp
     change D = (homGlobalOp
-      (principalPartsMapOfSquare φ φ' α β h F F' uF k)).comp T.coreprx.1 at hh
+      (principalPartsMapOfSquare φ φ' α β h F F' uF k)).comp T.coreprx.val at hh
     exact hh
   have hEval := congrArg
     (fun q : DiffOp.GlobalOp F
       ((_root_.SheafOfModules.restrictScalars.{max u v w m} β).obj T'.coreprX) => q X s)
     hop.symm
   change ((principalPartsMapOfSquare φ φ' α β h F F' uF k).val.app X).hom
-      (T.coreprx.1 X s) = T'.coreprx.1 X ((uF.val.app X).hom s) at hEval
+      (T.coreprx.val X s) = T'.coreprx.val X ((uF.val.app X).hom s) at hEval
   exact hEval
 
 /-- The induced maps commute with the canonical maps reducing the order from `k + 1` to `k`. -/
@@ -339,11 +339,11 @@ theorem principalPartsMapOfSquare_comp_orderReduction (k : ℕ) :
   ext s
   change ((principalPartsMapOfSquare φ φ' α β h F F' uF k).val.app X).hom
       (((principalPartsOrderReduction.{v, u, w, m} φ F k).val.app X).hom
-        (T.coreprx.1 X s)) =
+        (T.coreprx.val X s)) =
     (((_root_.SheafOfModules.restrictScalars.{max u v w m} β).map
       (principalPartsOrderReduction.{v, u, w, m} φ' F' k)).val.app X).hom
       (((principalPartsMapOfSquare φ φ' α β h F F' uF (k + 1)).val.app X).hom
-        (T.coreprx.1 X s))
+        (T.coreprx.val X s))
   rw [principalPartsOrderReduction_universalOperator φ F k X s,
     principalPartsMapOfSquare_universalOperator φ φ' α β h F F' uF k X s,
     principalPartsMapOfSquare_universalOperator φ φ' α β h F F' uF (k + 1) X s]
@@ -439,27 +439,27 @@ theorem principalPartsMapOfSquare_comp
         (by rw [← Category.assoc, h, Category.assoc, h', ← Category.assoc])
         F F''
         (uF ≫ (_root_.SheafOfModules.restrictScalars.{max u v w m} β).map uF') k).val.app X).hom
-          ((P.coreprx).1 X s) =
+          ((P.coreprx).val X s) =
         (((principalPartsMapOfSquare φ φ' α β h F F' uF k ≫
           (_root_.SheafOfModules.restrictScalars.{max u v w m} β).map
             (principalPartsMapOfSquare φ' φ'' α' β' h' F' F'' uF' k)).val.app X).hom)
-          ((P.coreprx).1 X s)
+          ((P.coreprx).val X s)
       change ((principalPartsMapOfSquare φ φ'' (α ≫ α') (β ≫ β')
         (by rw [← Category.assoc, h, Category.assoc, h', ← Category.assoc])
         F F''
         (uF ≫ (_root_.SheafOfModules.restrictScalars.{max u v w m} β).map uF') k).val.app X).hom
-          ((P.coreprx).1 X s) =
+          ((P.coreprx).val X s) =
         (((_root_.SheafOfModules.restrictScalars.{max u v w m} β).map
           (principalPartsMapOfSquare φ' φ'' α' β' h' F' F'' uF' k)).val.app X).hom
           (((principalPartsMapOfSquare φ φ' α β h F F' uF k).val.app X).hom
-            ((P.coreprx).1 X s))
+            ((P.coreprx).val X s))
       rw [principalPartsMapOfSquare_universalOperator]
       rw [principalPartsMapOfSquare_universalOperator]
-      change ((differentialOperatorsFunctor.{v, u, w, m} φ'' F'' k).coreprx.1 X)
+      change ((differentialOperatorsFunctor.{v, u, w, m} φ'' F'' k).coreprx.val X)
           (((uF ≫ (_root_.SheafOfModules.restrictScalars.{max u v w m} β).map uF').val.app X).hom
             s) =
         ((principalPartsMapOfSquare φ' φ'' α' β' h' F' F'' uF' k).val.app X).hom
-          ((differentialOperatorsFunctor.{v, u, w, m} φ' F' k).coreprx.1 X
+          ((differentialOperatorsFunctor.{v, u, w, m} φ' F' k).coreprx.val X
             ((uF.val.app X).hom s))
       exact (principalPartsMapOfSquare_universalOperator φ' φ'' α' β' h' F' F'' uF' k X
         ((uF.val.app X).hom s)).symm

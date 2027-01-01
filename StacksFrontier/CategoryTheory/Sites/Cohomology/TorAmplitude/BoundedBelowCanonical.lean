@@ -94,7 +94,7 @@ theorem exists_pullbackStable_kFlatRepresentative_of_hasTorAmplitudeGE
       (∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O) (K.X i)) ∧
       (∀ i : ℤ, i < a → IsZero (K.X i)) ∧
       Nonempty (DerivedCategory.Q.obj K ≅ E) ∧
-      ∀ X' : AlgebraicGeometry.RingedTopos.{u, u, u},
+      ∀ X' : AlgebraicGeometry.RingedSite.{u, u, u},
         letI : X'.J.WEqualsLocallyBijective AddCommGrpCat.{u} := inferInstance
         ∀ f : AlgebraicGeometry.RingedToposSiteHom X' (RingedSite.ringedTopos X),
           f.u.IsMorphismOfSites (RingedSite.ringedTopos X).J X'.J →

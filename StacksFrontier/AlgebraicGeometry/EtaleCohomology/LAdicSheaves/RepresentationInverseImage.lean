@@ -46,6 +46,8 @@ reduction `(ℤ/ℓ^{k+1})^r → (ℤ/ℓ^k)^r`, which the abelian comparison re
 * [Stacks Project, Tag 0DV6](https://stacks.math.columbia.edu/tag/0DV6)
 -/
 
+attribute [local instance] CategoryTheory.sheafPullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -117,19 +119,19 @@ universe u
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.1]
-  [ConnectedSpace Y.1] {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : Y ⟶ X) [ConnectedSpace X.obj]
+  [ConnectedSpace Y.obj] {ℓ : ℕ} [Fact ℓ.Prime] {r : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
       (SmallEtale.topology B S.obj S.property)
       (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
-  (y : GeometricPoint Y.1)
+  (y : GeometricPoint Y.obj)
   (β : (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).inverse ⋙
         finiteLocallyConstantAbelianSheafPullback B f ≅
       ContinuousGAddCommGrp.resIsFinite (etaleFundamentalGroupMap f.hom y) ⋙
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y).inverse)
-  (ρ : EtaleFundamentalGroup X.1 (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
+  (ρ : EtaleFundamentalGroup X.obj (y.map f.hom) →* GL (Fin r) ℤ_[ℓ]) (hρ : Continuous ρ)
 
 /-- The abelian adjoint `F_X → f_* F_Y` of the comparison `β` at level `k`: the unit of
 `f⁻¹ ⊣ f_*` followed by the direct image of `β`. -/
@@ -137,15 +139,16 @@ public abbrev representationLevelInverseImageAbelianAdjoint (k : ℕ) :
     representationLevelAbelian B X (y.map f.hom)
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) ρ hρ k ⟶
       (smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) |>.obj
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) |>.obj
         (representationLevelAbelian B Y y
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y)
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) k) :=
   ((smallEtaleBaseChange B f).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).unit.app _ ≫
+      (SmallEtale.topology B X.obj X.property)
+          (SmallEtale.topology B Y.obj Y.property)).unit.app _ ≫
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map
+      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).map
       (β.hom.app (levelAbelian ρ hρ k)).hom
 
 /-- **The adjoint `F_X → f_* F_Y` of the comparison at level `k`, as sheaves of
@@ -155,15 +158,15 @@ public def representationLevelInverseImageAdjoint (k : ℕ) :
     representationLevelSheaf B X (y.map f.hom)
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) ρ hρ k ⟶
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).obj
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).obj
         (representationLevelSheaf B Y y
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y)
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) k) :=
-  (scalarActionToModuleSheaf (SmallEtale.topology B X.1 X.2) (ZMod (ℓ ^ k))).map
+  (scalarActionToModuleSheaf (SmallEtale.topology B X.obj X.property) (ZMod (ℓ ^ k))).map
     (ObjectProperty.homMk (Y := (additiveWhiskerRight (ZMod (ℓ ^ k))
         ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))).obj
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))).obj
         (representationLevelScalars B Y y
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y)
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
@@ -172,7 +175,8 @@ public def representationLevelInverseImageAdjoint (k : ℕ) :
         naturality := by
           rintro ⟨⟩ ⟨⟩ a
           have hη := ((smallEtaleBaseChange B f).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-            (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).unit.naturality
+            (SmallEtale.topology B X.obj X.property)
+            (SmallEtale.topology B Y.obj Y.property)).unit.naturality
             ((representationLevelScalars B X (y.map f.hom)
               (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom))
               ρ hρ k).obj.map a)
@@ -181,17 +185,24 @@ public def representationLevelInverseImageAdjoint (k : ℕ) :
           exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hη).trans
             ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
               ((((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-                (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map_comp _
+                (SmallEtale.topology B X.obj X.property)
+                  (SmallEtale.topology B Y.obj Y.property)).map_comp _
                   _).symm.trans ((congrArg ((smallEtaleBaseChange B f).sheafPushforwardContinuous
-                    AddCommGrpCat.{u + 1} (SmallEtale.topology B X.1 X.2)
-                    (SmallEtale.topology B Y.1 Y.2)).map hβ).trans
+                    AddCommGrpCat.{u + 1} (SmallEtale.topology B X.obj X.property)
+                    (SmallEtale.topology B Y.obj Y.property)).map hβ).trans
                   (((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-                    (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map_comp _
+                    (SmallEtale.topology B X.obj X.property)
+                      (SmallEtale.topology B Y.obj Y.property)).map_comp _
                       _)))))) })
 
+omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+    ((smallEtaleBaseChange B f).sheafPushforwardContinuous
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint] in
 /-- The adjoint has the abelian adjoint as underlying map. -/
 public theorem forget₂_representationLevelInverseImageAdjoint (k : ℕ) :
-    (sheafCompose (SmallEtale.topology B X.1 X.2)
+    (sheafCompose (SmallEtale.topology B X.obj X.property)
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1})).map
         (representationLevelInverseImageAdjoint B f y β ρ hρ k) =
       representationLevelInverseImageAbelianAdjoint B f y β ρ hρ k :=
@@ -212,38 +223,40 @@ public def representationLevelInverseImageHom (n : ℕ) :
 underlying abelian sheaf of the inverse image. -/
 public theorem exists_forget₂_representationLevelInverseImageHom (n : ℕ) :
     ∃ τ : ((smallEtaleBaseChange B f).sheafPullback AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).obj
+        (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).obj
         (representationLevelAbelian B X (y.map f.hom)
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) ρ hρ (n + 1)) ≅
-      (sheafCompose (SmallEtale.topology B Y.1 Y.2)
+      (sheafCompose (SmallEtale.topology B Y.obj Y.property)
         (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).obj
         ((LAdicSheaf.levelPullback f n).obj (representationLevelSheaf B X (y.map f.hom)
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) ρ hρ (n + 1))),
-      τ.hom ≫ (sheafCompose (SmallEtale.topology B Y.1 Y.2)
+      τ.hom ≫ (sheafCompose (SmallEtale.topology B Y.obj Y.property)
         (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).map
           (representationLevelInverseImageHom B f y β ρ hρ n) =
         (β.hom.app (levelAbelian ρ hρ (n + 1))).hom := by
   obtain ⟨τ, hτ⟩ := Stacks.Sites.AbelianPullback.exists_forget₂_sheafAdjunctionContinuous_unit
-    (smallEtaleBaseChange B f) (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)
+    (smallEtaleBaseChange B f) (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj
+        Y.property)
     (ZMod (ℓ ^ (n + 1))) (representationLevelSheaf B X (y.map f.hom)
       (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) ρ hρ (n + 1))
   refine ⟨τ, ?_⟩
   apply (((smallEtaleBaseChange B f).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).homEquiv _ _).injective
-  have h := congrArg (sheafCompose (SmallEtale.topology B X.1 X.2)
+    (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).homEquiv _
+        _).injective
+  have h := congrArg (sheafCompose (SmallEtale.topology B X.obj X.property)
     (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).map
     (((LAdicSheaf.levelAdjunction f n).homEquiv_unit _ _
       (representationLevelInverseImageHom B f y β ρ hρ n)).symm.trans
       (Equiv.apply_symm_apply _ _))
   refine ((Adjunction.homEquiv_unit _ _ _ _).trans ?_).trans
     (Adjunction.homEquiv_unit _ _ _ _).symm
-  have hp : (sheafCompose (SmallEtale.topology B X.1 X.2)
+  have hp : (sheafCompose (SmallEtale.topology B X.obj X.property)
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).map
         ((LAdicSheaf.levelPushforward f n).map
           (representationLevelInverseImageHom B f y β ρ hρ n)) =
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map
-        ((sheafCompose (SmallEtale.topology B Y.1 Y.2)
+        (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).map
+        ((sheafCompose (SmallEtale.topology B Y.obj Y.property)
           (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).map
           (representationLevelInverseImageHom B f y β ρ hρ n)) := rfl
   exact (congrArg (_ ≫ ·) (Functor.map_comp _ _ _)).trans ((Category.assoc _ _ _).symm.trans
@@ -255,17 +268,17 @@ public theorem exists_forget₂_representationLevelInverseImageHom (n : ℕ) :
 public instance isIso_representationLevelInverseImageHom (n : ℕ) :
     IsIso (representationLevelInverseImageHom B f y β ρ hρ n) := by
   obtain ⟨τ, hτ⟩ := exists_forget₂_representationLevelInverseImageHom B f y β ρ hρ n
-  have : IsIso ((sheafCompose (SmallEtale.topology B Y.1 Y.2)
+  have : IsIso ((sheafCompose (SmallEtale.topology B Y.obj Y.property)
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).map
         (representationLevelInverseImageHom B f y β ρ hρ n)) := by
-    have e : (sheafCompose (SmallEtale.topology B Y.1 Y.2)
+    have e : (sheafCompose (SmallEtale.topology B Y.obj Y.property)
         (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).map
           (representationLevelInverseImageHom B f y β ρ hρ n) =
         (τ.symm ≪≫ (ObjectProperty.ι _).mapIso (β.app (levelAbelian ρ hρ (n + 1)))).hom :=
       (Iso.inv_hom_id_assoc τ _).symm.trans (congrArg (τ.inv ≫ ·) hτ)
     rw [e]
     exact Iso.isIso_hom _
-  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B Y.1 Y.2)
+  exact isIso_of_reflects_iso _ (sheafCompose (SmallEtale.topology B Y.obj Y.property)
     (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1}))
 
 /-- The abelian adjoints at two objects are compatible with a morphism `g`, by naturality of the
@@ -273,34 +286,44 @@ unit and of `β`. -/
 private theorem unit_comp_map_hom_naturality {G G' : _} (g : G ⟶ G') :
     ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).inverse.map g).hom ≫
       (((smallEtaleBaseChange B f).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).unit.app _ ≫
+        (SmallEtale.topology B X.obj X.property)
+            (SmallEtale.topology B Y.obj Y.property)).unit.app _ ≫
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map
+        (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).map
         (β.hom.app G').hom) =
     (((smallEtaleBaseChange B f).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).unit.app _ ≫
+        (SmallEtale.topology B X.obj X.property)
+            (SmallEtale.topology B Y.obj Y.property)).unit.app _ ≫
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map
+        (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).map
         (β.hom.app G).hom) ≫
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map
+        (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).map
         ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y).inverse.map
           ((ContinuousGAddCommGrp.resIsFinite (etaleFundamentalGroupMap f.hom y)).map g)).hom := by
   have hη := ((smallEtaleBaseChange B f).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).unit.naturality
+    (SmallEtale.topology B X.obj X.property)
+        (SmallEtale.topology B Y.obj Y.property)).unit.naturality
     ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).inverse.map g).hom
   have hβ := congrArg (fun g => g.hom) (β.hom.naturality g)
   exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hη).trans
     ((Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
       ((((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map_comp _
+        (SmallEtale.topology B X.obj X.property)
+            (SmallEtale.topology B Y.obj Y.property)).map_comp _
           _).symm.trans ((congrArg ((smallEtaleBaseChange B f).sheafPushforwardContinuous
-            AddCommGrpCat.{u + 1} (SmallEtale.topology B X.1 X.2)
-            (SmallEtale.topology B Y.1 Y.2)).map hβ).trans
+            AddCommGrpCat.{u + 1} (SmallEtale.topology B X.obj X.property)
+            (SmallEtale.topology B Y.obj Y.property)).map hβ).trans
           (((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-            (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map_comp _
+            (SmallEtale.topology B X.obj X.property)
+                (SmallEtale.topology B Y.obj Y.property)).map_comp _
               _))))))
 
+omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+    ((smallEtaleBaseChange B f).sheafPushforwardContinuous
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint] in
 /-- The abelian adjoints commute with reduction, by naturality of the unit and of `β`. -/
 public theorem representationLevelInverseImageAbelianAdjoint_reduction (k : ℕ) :
     ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).inverse.map
@@ -308,13 +331,13 @@ public theorem representationLevelInverseImageAbelianAdjoint_reduction (k : ℕ)
       representationLevelInverseImageAbelianAdjoint B f y β ρ hρ k =
     representationLevelInverseImageAbelianAdjoint B f y β ρ hρ (k + 1) ≫
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).map
         ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y).inverse.map
           (levelAbelianReduction (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
             (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) k)).hom := by
   exact unit_comp_map_hom_naturality B f y β (levelAbelianReduction ρ hρ k)
 
-variable [IsNoetherian X.1] [IsNoetherian Y.1]
+variable [IsNoetherian X.obj] [IsNoetherian Y.obj]
 
 /-- The instance family `∀ n T, HasWeakSheafify` that `LAdicSheaf.inverseImage` asks for, written
 so that its components are the instances found for each level. -/
@@ -323,17 +346,23 @@ local instance hasWeakSheafify_smallEtale_levels (n : ℕ) (T : B.Scheme) :
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) :=
   inferInstance
 
+omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+    ((smallEtaleBaseChange B f).sheafPushforwardContinuous
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [AlgebraicGeometry.IsNoetherian X.obj] [AlgebraicGeometry.IsNoetherian Y.obj] in
 /-- **Module adjoints lifting the abelian ones commute with the transition maps.** -/
 public theorem representationLevelInverseImage_adjoint_transition
     (θ : ∀ k : ℕ, representationLevelSheaf B X (y.map f.hom)
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) ρ hρ k ⟶
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).obj
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).obj
         (representationLevelSheaf B Y y
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y)
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) k))
-    (hθ : ∀ k, (sheafCompose (SmallEtale.topology B X.1 X.2)
+    (hθ : ∀ k, (sheafCompose (SmallEtale.topology B X.obj X.property)
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1})).map (θ k) =
         representationLevelInverseImageAbelianAdjoint B f y β ρ hρ k) (n : ℕ) :
     representationLevelTransition B X (y.map f.hom)
@@ -346,27 +375,27 @@ public theorem representationLevelInverseImage_adjoint_transition
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y)
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) (n + 1)) := by
-  apply (sheafCompose (SmallEtale.topology B X.1 X.2)
+  apply (sheafCompose (SmallEtale.topology B X.obj X.property)
     (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1 + 1)))) AddCommGrpCat.{u + 1})).map_injective
-  simp only [Functor.map_comp, LAdicSheaf.levelPushforwardRestrictIso, NatIso.ofComponents_inv_app,
-    Iso.refl_inv, Functor.map_id, Category.comp_id]
+  simp only [Functor.map_comp, LAdicSheaf.levelPushforwardRestrictIso]
   refine Eq.trans ?_ ((representationLevelInverseImageAbelianAdjoint_reduction B f y β ρ hρ
     (n + 1)).trans ?_)
   · exact congrArg₂ (· ≫ ·) rfl (hθ (n + 1))
   · exact congrArg₂ (· ≫ ·) (hθ (n + 1 + 1)).symm rfl
 
+omit [AlgebraicGeometry.IsNoetherian Y.obj] in
 /-- The level comparisons commute with the transition maps, for any family of module adjoints
 lifting the abelian ones. -/
 public theorem representationLevelInverseImage_transition_of_adjoint
     (θ : ∀ k : ℕ, representationLevelSheaf B X (y.map f.hom)
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) ρ hρ k ⟶
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} (ZMod (ℓ ^ k)))
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).obj
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).obj
         (representationLevelSheaf B Y y
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y)
           (ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous) k))
-    (hθ : ∀ k, (sheafCompose (SmallEtale.topology B X.1 X.2)
+    (hθ : ∀ k, (sheafCompose (SmallEtale.topology B X.obj X.property)
       (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ k))) AddCommGrpCat.{u + 1})).map (θ k) =
         representationLevelInverseImageAbelianAdjoint B f y β ρ hρ k) (n : ℕ) :
     ((LAdicSheaf.levelAdjunction f (n + 1)).homEquiv _ _).symm (θ (n + 1 + 1)) ≫
@@ -449,6 +478,7 @@ public theorem representationLevelInverseImage_transition_of_adjoint
     ((representationLevelInverseImage_adjoint_transition B f y β ρ hρ θ hθ n).symm.trans
       (hR.trans hM).symm)
 
+omit [AlgebraicGeometry.IsNoetherian Y.obj] in
 /-- **The level comparisons commute with the transition maps.** -/
 public theorem representationLevelInverseImageHom_transition (n : ℕ) :
     representationLevelInverseImageHom B f y β ρ hρ (n + 1) ≫
@@ -492,10 +522,16 @@ public def representationLAdicSheafInverseImageIso :
 
 section Intertwiner
 
-variable {r' : ℕ} {ρ' : EtaleFundamentalGroup X.1 (y.map f.hom) →* GL (Fin r') ℤ_[ℓ]}
+variable {r' : ℕ} {ρ' : EtaleFundamentalGroup X.obj (y.map f.hom) →* GL (Fin r') ℤ_[ℓ]}
   (hρ' : Continuous ρ') (A : Matrix (Fin r') (Fin r) ℤ_[ℓ])
   (hA : ∀ g, A * (ρ g).val = (ρ' g).val * A)
 
+omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
+    ((smallEtaleBaseChange B f).sheafPushforwardContinuous
+      (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [AlgebraicGeometry.IsNoetherian X.obj] [AlgebraicGeometry.IsNoetherian Y.obj] in
 /-- The abelian adjoints commute with the maps induced by an intertwiner. -/
 public theorem representationLevelInverseImageAbelianAdjoint_levelAbelianMap (k : ℕ) :
     ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)).inverse.map
@@ -503,15 +539,16 @@ public theorem representationLevelInverseImageAbelianAdjoint_levelAbelianMap (k 
       representationLevelInverseImageAbelianAdjoint B f y β ρ' hρ' k =
     representationLevelInverseImageAbelianAdjoint B f y β ρ hρ k ≫
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).map
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).map
         ((canonicalFiniteLocallyConstantAbelianSheafEquivalence B Y y).inverse.map
           (levelAbelianMap (ρ := ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
             (ρ' := ρ'.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
             (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous)
             (hρ'.comp (etaleFundamentalGroupMap f.hom y).continuous) A
-            (fun g => hA _) k)).hom := by
+            (fun g => hA (etaleFundamentalGroupMap f.hom y g)) k)).hom := by
   exact unit_comp_map_hom_naturality B f y β (levelAbelianMap hρ hρ' A hA k)
 
+omit [AlgebraicGeometry.IsNoetherian X.obj] [AlgebraicGeometry.IsNoetherian Y.obj] in
 /-- **The level comparisons are natural in intertwiners.** -/
 public theorem representationLevelInverseImageHom_representationLevelMap (n : ℕ) :
     representationLevelInverseImageHom B f y β ρ hρ n ≫
@@ -519,7 +556,8 @@ public theorem representationLevelInverseImageHom_representationLevelMap (n : �
           (ρ := ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (ρ' := ρ'.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous)
-          (hρ'.comp (etaleFundamentalGroupMap f.hom y).continuous) A (fun g => hA _) (n + 1) =
+          (hρ'.comp (etaleFundamentalGroupMap f.hom y).continuous) A
+          (fun g => hA (etaleFundamentalGroupMap f.hom y g)) (n + 1) =
       (LAdicSheaf.levelPullback f n).map (representationLevelMap B X (y.map f.hom)
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) hρ hρ' A hA
           (n + 1)) ≫
@@ -534,7 +572,7 @@ public theorem representationLevelInverseImageHom_representationLevelMap (n : �
       representationLevelInverseImageAdjoint B f y β ρ' hρ' (n + 1) :=
     Equiv.apply_symm_apply _ _
   rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_left, e1, e2]
-  apply (sheafCompose (SmallEtale.topology B X.1 X.2)
+  apply (sheafCompose (SmallEtale.topology B X.obj X.property)
     (forget₂ (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) AddCommGrpCat.{u + 1})).map_injective
   simp only [Functor.map_comp]
   exact (representationLevelInverseImageAbelianAdjoint_levelAbelianMap B f y β ρ hρ hρ' A hA
@@ -548,7 +586,8 @@ public theorem representationLAdicSheafInverseImageHom_naturality :
           (ρ := ρ.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (ρ' := ρ'.comp (etaleFundamentalGroupMap f.hom y).toMonoidHom)
           (hρ.comp (etaleFundamentalGroupMap f.hom y).continuous)
-          (hρ'.comp (etaleFundamentalGroupMap f.hom y).continuous) A (fun g => hA _) =
+          (hρ'.comp (etaleFundamentalGroupMap f.hom y).continuous) A
+          (fun g => hA (etaleFundamentalGroupMap f.hom y g)) =
       LAdicSheaf.inverseImageMap f (representationLAdicSheafMap B X (y.map f.hom)
           (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X (y.map f.hom)) hρ hρ' A hA) ≫
         representationLAdicSheafInverseImageHom B f y β ρ' hρ' :=

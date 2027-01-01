@@ -21,9 +21,31 @@ public import StacksFrontier.Topology.Limits.Defs
 # Sheaves of topological spaces on a site
 
 Sheaves valued in topological spaces are the coefficient category for formal algebraic spaces
-in the sense of EGA.  This file records that such sheaves have all limits, that the inclusion
-into presheaves creates them, and that sheafification exists: every presheaf of topological
-spaces admits a weak sheafification, obtained by bounding the size of the sections.
+in the sense of EGA.  This file records the content of Stacks 0AI4 for presheaves of
+topological spaces on a site `C`:
+
+* `Sh(C, Top)` has limits, computed sectionwise, and the inclusion into presheaves creates them
+  (`CategoryTheory.Sheaf.hasLimitsOfSize`, `CategoryTheory.Sheaf.createsLimits`);
+* every map from a fixed presheaf to a sheaf factors through a subsheaf of bounded size
+  (`exists_bounded_subsheaf_factorization`, with the size `sheafSize`);
+* sheafification exists, as the left adjoint given by the adjoint functor theorem
+  (`hasWeakSheafify_topCat`);
+* for a point `p` of the site given by `u : C ⥤ Sets` (Stacks 00Y5), the presheaf
+  `U ↦ Map(u(U), M)` with the product topology is a sheaf (`isSheaf_mappingPresheaf`) and
+  `F_p = (F^#)_p` (`isIso_elementColimit_map_toSheafify_topCat`), both in
+  `StacksFrontier.AlgebraicGeometry.FormalSpace.TopologicalSheafPoint`. These two are stated
+  directly for a functor `u` satisfying conditions (1) and (2) of Stacks 00Y5, not for Mathlib's
+  `GrothendieckTopology.Point`, which additionally assumes the category of neighbourhoods
+  cofiltered.
+
+## Implementation notes
+
+Stacks remarks that the same arguments work for presheaves of topological abelian groups,
+topological rings and topological modules. Those variants (limits, the size bound, existence of
+sheafification, the sheaf `U ↦ Map(u(U), M)` and `F_p = (F^#)_p`) are proved in
+`StacksFrontier.AlgebraicGeometry.FormalSpace.TopologicalAlgebraicSheaf`, for Mathlib's
+`TopModuleCat R` and `TopCommRingCat` and for `TopAddCommGrpCat` (topological `ℤ`-modules), by
+the general argument of `StacksFrontier.CategoryTheory.Sites.SheafificationOfClosedSubobjects`.
 
 ## References
 
@@ -62,13 +84,6 @@ add_to_stacks 0AI4 "limits" CategoryTheory.Sheaf.createsLimits
 add_to_sga "3 IV 4.4.1" "more general" CategoryTheory.Sheaf.createsLimits
 add_to_sga "4 II 4.1" "more general" CategoryTheory.Sheaf.createsLimits
 add_to_ega "0 3.2.6" "more general" CategoryTheory.Sheaf.createsLimits
-
-end
-
-section
-
-add_to_stacks 0AI4 "point_mapping_sheaf"
-  CategoryTheory.GrothendieckTopology.Point.isSheaf_skyscraperPresheaf
 
 end
 
@@ -150,23 +165,23 @@ private noncomputable def topologicalSubfunctor
     (P : Cᵒᵖ ⥤ TopCat.{w}) (H : Subfunctor (P ⋙ CategoryTheory.forget TopCat)) :
   Cᵒᵖ ⥤ TopCat.{w} where
   obj U := topologicalSubfunctorObj P H U
-  map {U V} f := TopCat.ofHom ⟨fun x => ⟨(P.map f).hom x.1, H.map f x.2⟩,
-    Continuous.subtype_mk ((P.map f).hom.continuous.comp continuous_subtype_val) _⟩
+  map {U V} f := TopCat.ofHom ⟨fun x => ⟨(P.map f).hom x.val, H.map f x.property⟩,
+    Continuous.subtype_mk ((P.map f).hom.continuous.comp continuous_subtypeVal) _⟩
   map_id U := by
     ext x
-    change (P.map (𝟙 U)).hom x.1 = x.1
+    change (P.map (𝟙 U)).hom x.val = x.val
     simp
   map_comp f g := by
     ext x
-    change (P.map (f ≫ g)).hom x.1 = (P.map g).hom ((P.map f).hom x.1)
+    change (P.map (f ≫ g)).hom x.val = (P.map g).hom ((P.map f).hom x.val)
     simp
 
 private noncomputable def topologicalSubfunctorInclusion
     (P : Cᵒᵖ ⥤ TopCat.{w}) (H : Subfunctor (P ⋙ CategoryTheory.forget TopCat)) :
     topologicalSubfunctor P H ⟶ P where
-  app U := TopCat.ofHom ⟨fun x : (topologicalSubfunctorObj P H U : Type w) => x.1,
-    (continuous_subtype_val : Continuous
-      (fun x : (topologicalSubfunctorObj P H U : Type w) => x.1))⟩
+  app U := TopCat.ofHom ⟨fun x : (topologicalSubfunctorObj P H U : Type w) => x.val,
+    (continuous_subtypeVal : Continuous
+      (fun x : (topologicalSubfunctorObj P H U : Type w) => x.val))⟩
   naturality {_ _} _ := rfl
 
 private theorem mono_topologicalSubfunctorInclusion_app
@@ -235,7 +250,7 @@ private theorem generatedSection_card_le_witness
   let P := G.obj ⋙ CategoryTheory.forget TopCat
   let g : ∀ Y, F.obj (op Y) → P.obj (op Y) := fun Y a => (f.app (op Y)).hom a
   choose witness hwitness using fun s : (generatedSubfunctor F G f).obj (op X) =>
-    exists_boundedWitness_eval hP g X s.2
+    exists_boundedWitness_eval hP g X s.property
   have hinj : Function.Injective witness := fun s t hst =>
     Subtype.ext (by simpa [hwitness] using congrArg (BoundedWitness.eval hP g) hst)
   have hinj' : Function.Injective
@@ -408,8 +423,8 @@ public noncomputable instance hasWeakSheafify_topCat :
     obtain ⟨κ, hκ⟩ := exists_bounded_subsheaf_factorization (J := J) F
     let ι : Type (max u v w) := Σ S : SmallPresheafCode (C := C) κ,
       {f : F ⟶ S.toPresheaf // Presheaf.IsSheaf J S.toPresheaf}
-    let B : ι → Sheaf J TopCat.{max u v w} := fun i => ⟨i.1.toPresheaf, i.2.2⟩
-    let f₀ : ∀ i, F ⟶ G.obj (B i) := fun i => i.2.1
+    let B : ι → Sheaf J TopCat.{max u v w} := fun i => ⟨i.1.toPresheaf, i.2.property⟩
+    let f₀ : ∀ i, F ⟶ G.obj (B i) := fun i => i.2.val
     refine ⟨ι, B, f₀, fun H f => ?_⟩
     obtain ⟨H', m, hm, hsize, f', hf'⟩ := hκ H f
     have hsections (U : C) : Cardinal.mk (H'.obj.obj (op U)) ≤ κ := by
@@ -435,13 +450,6 @@ public noncomputable instance hasWeakSheafify_topCat :
     change (f' ≫ e.inv) ≫ (e.hom ≫ m.hom) = f
     simp [hf']
   exact isRightAdjoint_of_preservesLimits_of_solutionSetCondition G hG
-
-end
-
-section
-
-add_to_stacks 0AI4 "stalk_preservation"
-    CategoryTheory.GrothendieckTopology.Point.W_isInvertedBy_presheafFiber
 
 end
 

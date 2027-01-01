@@ -53,7 +53,7 @@ variable {C : Type u} [SmallCategory.{u} C] {J : GrothendieckTopology C}
   [J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [∀ (K L : CochainComplex (_root_.SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K L (Stacks.SheafOfModules.Tensor.sheafTensor R)
+    HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor R)
       (ComplexShape.up ℤ)]
 
 /-- **The Koszul symmetry `Tot(K ⊗_O L) ≅ Tot(L ⊗_O K)` of the total tensor product of
@@ -62,10 +62,10 @@ lemma tensorComplexFlipIso_hom_naturality
     {K₁ L₁ K₂ L₂ : CochainComplex (_root_.SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} R)) ℤ}
     (φ₁ : K₁ ⟶ L₁) (φ₂ : K₂ ⟶ L₂) :
-    HomologicalComplex.mapBifunctorMapReg φ₁ φ₂ (Tensor.sheafTensor R) (ComplexShape.up ℤ) ≫
+    HomologicalComplex.mapBifunctorMap φ₁ φ₂ (Tensor.sheafTensor R) (ComplexShape.up ℤ) ≫
         (Tensor.tensorComplexFlipIso R L₁ L₂).hom =
       (Tensor.tensorComplexFlipIso R K₁ K₂).hom ≫
-        HomologicalComplex.mapBifunctorMapReg φ₂ φ₁ (Tensor.sheafTensor R)
+        HomologicalComplex.mapBifunctorMap φ₂ φ₁ (Tensor.sheafTensor R)
           (ComplexShape.up ℤ) := by
   have hnat : HomologicalComplex.mapBifunctorMap φ₁ φ₂ (Tensor.sheafTensor R)
           (ComplexShape.up ℤ) ≫
@@ -122,7 +122,7 @@ variable (X : RingedSite.{u, u, u})
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
   [∀ (K L : CochainComplex (Modules X.O) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K L (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 namespace DerivedTensorProduct
@@ -257,14 +257,15 @@ def kFlatTotLifting :
       (Stacks.SheafOfModules.DerivedMonoidal.kFlatComplexQuasiIso X.O)
       (kFlatTotSource X) T.tensor where
   iso := NatIso.ofComponents
-    (fun K ↦ NatIso.ofComponents (fun L ↦ T.comparison K.1 L.1 K.2 L.2)
+    (fun K ↦ NatIso.ofComponents (fun L ↦ T.comparison K.obj L.obj K.property L.property)
       (fun {L L'} g ↦ by
-        have h := T.comparison_naturality (𝟙 K.1) g.hom K.2 K.2 L.2 L'.2
+        have h := T.comparison_naturality (𝟙
+            K.obj) g.hom K.property K.property L.property L'.property
         rwa [DerivedCategory.Q.map_id, CategoryTheory.Functor.map_id, NatTrans.id_app,
           Category.id_comp] at h))
     (fun {K K'} f ↦ by
       ext L
-      have h := T.comparison_naturality f.hom (𝟙 L.1) K.2 K'.2 L.2 L.2
+      have h := T.comparison_naturality f.hom (𝟙 L.obj) K.property K'.property L.property L.property
       rwa [DerivedCategory.Q.map_id, CategoryTheory.Functor.map_id, Category.id_comp] at h)
 
 attribute [local instance] kFlatTotLifting
@@ -274,19 +275,19 @@ attribute [local instance] kFlatTotLifting
 def kFlatFlipTrans : kFlatTotSource X ⟶ (kFlatTotSource X).flip where
   app K :=
     { app := fun L ↦ DerivedCategory.Q.map
-        (Stacks.SheafOfModules.Tensor.tensorComplexFlipIso X.O K.1 L.1).hom
+        (Stacks.SheafOfModules.Tensor.tensorComplexFlipIso X.O K.obj L.obj).hom
       naturality := fun {_ _} g ↦
         ((DerivedCategory.Q.map_comp _ _).symm.trans
             (congrArg DerivedCategory.Q.map
               (Stacks.SheafOfModules.tensorComplexFlipIso_hom_naturality X.O
-                (𝟙 K.1) g.hom))).trans
+                (𝟙 K.obj) g.hom))).trans
           (DerivedCategory.Q.map_comp _ _) }
   naturality {_ _} f := by
     ext L
     exact ((DerivedCategory.Q.map_comp _ _).symm.trans
         (congrArg DerivedCategory.Q.map
           (Stacks.SheafOfModules.tensorComplexFlipIso_hom_naturality X.O
-            f.hom (𝟙 L.1)))).trans
+            f.hom (𝟙 L.obj)))).trans
       (DerivedCategory.Q.map_comp _ _)
 
 /-- **The commutativity constraint of a derived tensor product, as a transformation**

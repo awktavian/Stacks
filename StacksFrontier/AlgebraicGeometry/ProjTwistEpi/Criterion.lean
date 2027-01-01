@@ -38,7 +38,7 @@ universe u
 image of an open of the target. -/
 public theorem exists_preimage_opens_of_isInducing {X Y : Scheme.{u}} (f : X ⟶ Y)
     (hf : Topology.IsInducing f.base) (V : X.Opens) : ∃ W : Y.Opens, f ⁻¹ᵁ W = V := by
-  obtain ⟨t, ht, hts⟩ := hf.isOpen_iff.1 V.2
+  obtain ⟨t, ht, hts⟩ := hf.isOpen_iff.1 V.is_open'
   exact ⟨⟨t, ht⟩, TopologicalSpace.Opens.ext hts⟩
 
 /-- **The pushforward of sheaves of modules along an embedding is faithful.** The pushforward

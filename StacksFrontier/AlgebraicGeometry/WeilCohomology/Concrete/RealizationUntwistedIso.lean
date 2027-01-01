@@ -231,10 +231,8 @@ theorem untwistedIso_tensor (X Y : DegreeZero ℚ (CorrespondenceCategory k)) :
   refine Eq.trans ?_ (congrArg Subtype.val (WeilData.corrFunctorμIso_hom_apply hA hB hC X Y p q
     (p + q) rfl ((G.untwistedIso hA hB hC hnat).hom.app X p x)
     ((G.untwistedIso hA hB hC hnat).hom.app Y q y))).symm
-  have hmap := TwistedKaroubi.map_untwistedOfObj_μ G.functor
-    (X := (X : DegreeZero ℚ (canonicalCorrespondenceCompositionData k).Obj))
-    (Y := (Y : DegreeZero ℚ (canonicalCorrespondenceCompositionData k).Obj))
-    (kunnethMot X.as Y.as) rfl rfl (kunnethMot_val_heq X Y)
+  have hmap := TwistedKaroubi.map_untwistedOfObj_μ (C := CorrespondenceCategory k) G.functor
+    (X := X) (Y := Y) (kunnethMot X.as Y.as) rfl rfl (kunnethMot_val_heq X Y)
   rw [Functor.LaxMonoidal.comp_μ, hmap]
   refine (ExternallyGradedAlgebra.gradeEquiv_symm_apply_coe _ _ _).trans ?_
   refine Eq.trans ?_ ((of_map_kunnethMot_gradedMul G X.as Y.as p q x y).trans ?_)
@@ -251,7 +249,7 @@ theorem untwistedIso_unit :
   simp only [GradedObject.categoryOfGradedObjects_comp, ModuleCat.hom_comp, LinearMap.comp_apply]
   apply Subtype.ext
   refine Eq.trans ?_ (WeilData.corrFunctorεIso_hom_unitOne hA hB hC).symm
-  have hmap := TwistedKaroubi.map_untwistedOfObj_ε G.functor
+  have hmap := TwistedKaroubi.map_untwistedOfObj_ε (C := CorrespondenceCategory k) G.functor
     (MonObj.one (X := TwistedKaroubi.ofObj (R := ℚ)
       (𝐎 (𝟙_ ((SmoothProjectiveScheme k).FullSubcategory)))))
     rfl rfl one_motive_point_val

@@ -83,7 +83,17 @@ def quadrupleRestriction :
 /-- **The functor `F` of Stacks 084A** for Situation 0849: on a test object `T` the limit, over
 the quasi-compact test objects `W ⟶ T`, of the unions `F(W)` of the classes of quadruples
 `(d, f, ℒ, ψ)`, and on a quasi-compact `T` the union `F(T)` itself
-(`relativeProjFunctorEquivF`). -/
+(`relativeProjFunctorEquivF`).
+
+Its restriction maps are the pullback of quadruples (`relativeProjFunctorEquivF_map_mk`), its
+value on an arbitrary test object is the limit over the quasi-compact opens
+(`bijective_restrictCompactOpens`), and on a quasi-compact test object two quadruples have the
+same class exactly when they are equivalent in the sense of 084A
+(`Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.F.mk_eq_mk_iff_equivalent`). -/
+@[stacks 084A "the functor F of quadruples for Situation 0849, constructed from the restriction \
+datum f^*A of the situation: on a quasi-compact test scheme its value is the set of \
+equivalence classes of quadruples (d, f, L, psi), on an arbitrary test scheme T the limit over \
+the quasi-compact opens of T, with restriction maps the pullback of quadruples"]
 def relativeProjFunctor : (BigFppfOver s.site s.base s.containsBase)ᵒᵖ ⥤ Type u :=
   s.quadrupleRestriction.quadrupleSpace
     s.shrink.contains_relativeProj_pointAlgebra s.space.property.isSheaf
@@ -98,7 +108,7 @@ def relativeProjFunctorEquivF (T : BigFppfOver s.site s.base s.containsBase)
     s.shrink.contains_relativeProj_pointAlgebra s.space.property.isSheaf T hT
 
 /-- **The morphism `F ⟶ X` of Stacks 084A**, sending a quadruple `(d, f, ℒ, ψ)` to `f`. -/
-def relativeProjπ : s.relativeProjFunctor ⟶ s.space.1 :=
+def relativeProjπ : s.relativeProjFunctor ⟶ s.space.obj :=
   s.quadrupleRestriction.quadrupleSpaceπ
     s.shrink.contains_relativeProj_pointAlgebra s.space.property.isSheaf
 
@@ -124,7 +134,7 @@ def relativeProjPoints : RelativeProjPoints s.site s.base s.containsBase s.relat
 
 /-- The graded algebra of the second assertion at a scheme point `g` is the restriction `g^*𝒜`. -/
 @[simp] theorem relativeProjPoints_algebra (T : BigFppfOver s.site s.base s.containsBase)
-    (g : yoneda.obj T ⟶ s.space.1) :
+    (g : yoneda.obj T ⟶ s.space.obj) :
     s.relativeProjPoints.algebra T g = s.shrink.pointAlgebra T g :=
   rfl
 
@@ -137,7 +147,7 @@ the restricted algebras followed by the base-change morphism of Tag 01O3. -/
 @[stacks 084B "third assertion: the identifications Proj_Z(g^*A) = Z x_X F are compatible with \
 further base change Z' -> Z, through the canonical base-change morphism of Tag 01O3"]
 theorem isPullback_projComparison {Z Z' : BigFppfOver s.site s.base s.containsBase}
-    (g : yoneda.obj Z ⟶ s.space.1) (h : Z' ⟶ Z) :
+    (g : yoneda.obj Z ⟶ s.space.obj) (h : Z' ⟶ Z) :
     IsPullback (s.quadrupleRestriction.projComparison
       s.shrink.contains_relativeProj_pointAlgebra g h)
         (s.relativeProjPoints.fibreHom Z' (yoneda.map h ≫ g))

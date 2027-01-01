@@ -306,28 +306,30 @@ of the second relative diagonal with the neutral section. -/
 theorem relativeProperty_secondRelativeDiagonal_iff_neutralSection
     (P : MorphismProperty (AlgebraicSpaces B S hS)) (f : 𝒳 ⟶ 𝒴) :
     (∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ (secondRelativeDiagonalTarget B S hS f).val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
+            (secondRelativeDiagonalTarget B S hS f).val.obj)
         (_hy : y ⋙ (secondRelativeDiagonalTarget B S hS f).val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p
             (secondRelativeDiagonalTarget B S hS f).val.p y
             (secondRelativeDiagonal B S hS f).hom.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) ↔
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) ↔
       (∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ (relativeInertia B S hS f).val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ (relativeInertia B S hS f).val.obj)
         (_hy : y ⋙ (relativeInertia B S hS f).val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p (relativeInertia B S hS f).val.p y
             (relativeInertiaNeutralSection B S hS f).hom.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩))) := by
   have ha := isEquivalence_basedFunctorId B S hS 𝒳
   have hΘ := isEquivalence_secondRelativeDiagonalToRelativeInertia B S hS f
   have hΘinv := isEquivalence_relativeInertiaToSecondRelativeDiagonal B S hS f

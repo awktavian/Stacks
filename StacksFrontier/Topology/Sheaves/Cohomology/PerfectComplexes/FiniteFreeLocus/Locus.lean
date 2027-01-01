@@ -296,7 +296,7 @@ lemma isFiniteLocallyFree_iff_exists_local_free
           rw [Equiv.symm_apply_apply]
           infer_instance } }
     refine ⟨⟨q, ⟨fun y => ?_⟩, ⟨fun y => ?_⟩⟩⟩
-    · show IsIso ((M.over (U y)).freeHomEquiv.symm
+    · change IsIso ((M.over (U y)).freeHomEquiv.symm
         ((M.over (U y)).freeHomEquiv (e y).some.inv))
       rw [Equiv.symm_apply_apply]
       infer_instance
@@ -405,7 +405,7 @@ lemma finite_free_stalk_restrict_iff
   let (j : (OpenNhds (restrictPoint U x))ᵒᵖ) :
       Module ((G ⋙ A).obj j) ((F ⋙ N.val.presheaf).obj j) := (N.val.obj (F.obj j)).isModule
   let : Module ↑(colimit A) ↑(colimit B) := by
-    show Module (structureSheafStalk X x) (moduleSheafStalk M x)
+    change Module (structureSheafStalk X x) (moduleSheafStalk M x)
     infer_instance
   exact finite_free_colimit_whisker_iff G A B (F ⋙ N.val.presheaf)
     (NatIso.ofComponents (fun _ => Iso.refl _))
@@ -482,12 +482,6 @@ section
 
 universe w t
 variable {C : Type w} [Category.{t} C]
-/-- A retract of a projective object is projective. -/
-lemma projective_of_retract {P Q : C} (r : Retract P Q) [Projective Q] :
-    Projective P where
-  factors f e _ := by
-    obtain ⟨g, hg⟩ := Projective.factors (r.r ≫ f) e
-    exact ⟨r.i ≫ g, by simp [hg, Category.assoc]⟩
 
 variable [Abelian C]
 /-- If both the target and the cokernel of a morphism are projective, so is its image. -/
@@ -496,7 +490,7 @@ lemma projective_image_of_projective_cokernel {P Q : C} (f : P ⟶ Q)
   let S := ShortComplex.mk (kernel.ι (cokernel.π f)) (cokernel.π f) (kernel.condition _)
   have hS : S.ShortExact := { exact := S.exact_of_f_is_kernel (kernelIsKernel _) }
   let s := hS.splittingOfProjective
-  exact projective_of_retract (⟨S.f, s.r, s.f_r⟩ : Retract (Abelian.image f) Q)
+  exact (⟨S.f, s.r, s.f_r⟩ : Retract (Abelian.image f) Q).projective
 
 /-- The homology of a short complex is the kernel of the induced map from its opcycles to the
 coimage of its second map, which is an epimorphism. -/
@@ -549,15 +543,15 @@ private lemma projective_opcycles_of_boundedAbove (K : CochainComplex C ℤ)
   · intro j _ ih
     let : Projective (K.opcycles j) := ih
     have hprev : (ComplexShape.up ℤ).prev j = j - 1 :=
-      (ComplexShape.up ℤ).prev_eq' (by show j - 1 + 1 = j; omega)
+      (ComplexShape.up ℤ).prev_eq' (by change j - 1 + 1 = j; omega)
     have hnext : (ComplexShape.up ℤ).next (j - 1) = j :=
-      (ComplexShape.up ℤ).next_eq' (by show j - 1 + 1 = j; omega)
+      (ComplexShape.up ℤ).next_eq' (by change j - 1 + 1 = j; omega)
     have hp : Projective (cokernel (K.d (j - 1) j)) := by
       have he := Projective.of_iso (K.sc j).opcyclesIsoCokernel ih
       change Projective (cokernel (K.d ((ComplexShape.up ℤ).prev j) j)) at he
       rwa [hprev] at he
     let : Projective (cokernel ((K.sc (j - 1)).g)) := by
-      show Projective (cokernel (K.d (j - 1) ((ComplexShape.up ℤ).next (j - 1))))
+      change Projective (cokernel (K.d (j - 1) ((ComplexShape.up ℤ).next (j - 1))))
       rwa [hnext]
     let : Projective ((K.sc (j - 1)).X₃) := inferInstanceAs
       (Projective (K.X ((ComplexShape.up ℤ).next (j - 1))))
@@ -578,7 +572,8 @@ private lemma projective_map_opcycles_of_boundedAbove
   let : ∀ i, Projective (L.X i) := hX
   let : ∀ i, Projective (L.homology i) := fun i =>
     Projective.of_iso ((K.sc i).mapHomologyIso F).symm (hH i)
-  have hbL : BddAbove {i : ℤ | ¬ IsZero (L.X i)} := hb.mono fun _ hi h => hi (F.map_isZero h)
+  have hbL : BddAbove {i : ℤ | ¬ IsZero (L.X i)} :=
+    hb.mono (t := {i : ℤ | ¬ IsZero (K.X i)}) fun _ hi h => hi (F.map_isZero h)
   exact Projective.of_iso ((K.sc i).mapOpcyclesIso F)
     (projective_opcycles_of_boundedAbove L hbL i)
 
@@ -615,7 +610,7 @@ private lemma stalk_opcycles_finite_projective
     let r' := r.map T
     have hsurj : Function.Surjective r'.r.hom := fun m =>
       ⟨r'.i m, ConcreteCategory.congr_hom r'.retract m⟩
-    exact ⟨Module.Finite.of_surjective r'.r.hom hsurj, projective_of_retract r'⟩
+    exact ⟨Module.Finite.of_surjective r'.r.hom hsurj, r'.projective⟩
   let : Module.Finite S (T.obj (K.X i)) := (hterm i).1
   exact ⟨Module.Finite.of_surjective (T.map (K.pOpcycles i)).hom
       ((ModuleCat.epi_iff_surjective _).mp inferInstance),

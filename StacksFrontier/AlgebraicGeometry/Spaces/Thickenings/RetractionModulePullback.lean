@@ -23,8 +23,6 @@ extension of scalars along it (`AlgebraicGeometry.Space.squareZeroPullbackIso`).
 
 @[expose] public noncomputable section
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
 
@@ -36,8 +34,8 @@ variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V : SiteModule k B}
   {X X' : AlgebraicSpaces B S hS} {i : X ⟶ X'} (hi : IsThickeningHom B S hS i)
   {q : X' ⟶ X} (h : i ≫ q = 𝟙 X) {hq : yoneda.relativelyRepresentable q.hom}
-  {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
-  {p' : X'.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {p' : X'.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τ : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hip : i.hom ≫ p' = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpb : IsPullback q.hom p' p (yoneda.map τ))
@@ -49,19 +47,21 @@ projection `𝒪_X[𝒪_X ⊗_k V] ⟶ 𝒪_X`**, read through
 def squareZeroPushforwardIso :
     smallBaseChangeModulePushforward.{u, u} B S hS i hi.isClosedImmersion.rep ≅
       SheafOfModules.restrictScalars
-          ((sheafCompose (SmallEtale.topology B S hS X.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
-            (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-              (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+          ((sheafCompose (SmallEtale.topology B S hS X.obj)
+              (forget₂ CommRingCat.{u} RingCat.{u})).map
+            (sqZeroExtSheafAnySiteProj
+                ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+              (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
               (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))) ⋙
         (squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).functor :=
   letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
   SheafOfModules.pushforwardCongr (φ := smallBaseChangeSharp B S hS i hi.isClosedImmersion.rep)
-    (ψ := (sheafCompose (SmallEtale.topology B S hS X'.1)
+    (ψ := (sheafCompose (SmallEtale.topology B S hS X'.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((squareZeroStructureSheafIso (hq := hq) hi h hip hpb hβτ).hom ≫
           (thickeningRetractionEquivalence B S hS hi h hq CommRingCat.{u}).functor.map
             (sqZeroExtSheafAnySiteProj _)))
-    (congrArg (sheafCompose (SmallEtale.topology B S hS X'.1)
+    (congrArg (sheafCompose (SmallEtale.topology B S hS X'.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
         (squareZeroStructureSheafIso_hom_comp (hq := hq) hi h hip hpb hβτ).symm) ≪≫
     NatIso.ofComponents (fun _ => Iso.refl _) (fun _ => rfl)
@@ -72,7 +72,8 @@ def squareZeroPullbackIso :
     (squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).functor ⋙
         (smallEtaleRingedToposHom B S hS i).toModulesHom.pullbackModules ≅
       extensionOfScalars (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k
-          (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+          (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+              (SheafOfModules.unit _)
           (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)) :=
   ((squareZeroModuleEquivalence (hq := hq) hi h hip hpb hβτ).toAdjunction.comp
       (RingedToposHom.pullbackAdjPushforwardModules

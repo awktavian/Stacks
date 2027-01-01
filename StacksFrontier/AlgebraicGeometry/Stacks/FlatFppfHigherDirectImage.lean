@@ -72,7 +72,7 @@ sheaves on it then form a Grothendieck abelian category and in particular have e
 injectives, which is what makes the right derived functors available. -/
 @[stacks 0GR2 "flat-fppf sheafification formula"]
 public theorem rightDerived_sheafPushforward_iso_sheafify_derivedPresheaf (p : ℕ) :
-    letI : (siteFunctor B S hS f hf).1.IsCocontinuous
+    letI : (siteFunctor B S hS f hf).val.IsCocontinuous
         (topology B S hS 𝒳) (topology B S hS 𝒴) :=
       siteFunctor_isCocontinuous B S hS f hf
     letI : HasSheafify (topology B S hS 𝒳) AddCommGrpCat.{max (u + 1) a} :=
@@ -86,14 +86,14 @@ public theorem rightDerived_sheafPushforward_iso_sheafify_derivedPresheaf (p : �
     letI := IsGrothendieckAbelian.enoughInjectives
       (C := Sheaf (topology B S hS 𝒳) AddCommGrpCat.{max (u + 1) a})
     letI := Functor.sheafPushforwardCocontinuous_additive.{u + 1, u + 1, u, u, a}
-      (siteFunctor B S hS f hf).1
+      (siteFunctor B S hS f hf).val
       (topology B S hS 𝒳) (topology B S hS 𝒴)
     Nonempty
-      (((siteFunctor B S hS f hf).1.sheafPushforwardCocontinuous
+      (((siteFunctor B S hS f hf).val.sheafPushforwardCocontinuous
           AddCommGrpCat.{max (u + 1) a} (topology B S hS 𝒳)
           (topology B S hS 𝒴)).rightDerived p ≅
         Functor.derivedPresheafDirectImage.{u + 1, u + 1, u, u, a}
-            (topology B S hS 𝒳) (siteFunctor B S hS f hf).1 p ⋙
+            (topology B S hS 𝒳) (siteFunctor B S hS f hf).val p ⋙
           presheafToSheaf (topology B S hS 𝒴) AddCommGrpCat.{max (u + 1) a}) := by
   have := siteFunctor_isCocontinuous B S hS f hf
   have : EssentiallySmall.{max (u + 1) a} (FlatFppf B S hS 𝒳) :=
@@ -106,7 +106,7 @@ public theorem rightDerived_sheafPushforward_iso_sheafify_derivedPresheaf (p : �
   have := IsGrothendieckAbelian.enoughInjectives
     (C := Sheaf (topology B S hS 𝒳) AddCommGrpCat.{max (u + 1) a})
   exact ⟨Functor.rightDerivedSheafPushforwardCocontinuousIso.{u + 1, u + 1, u, u, a}
-    (siteFunctor B S hS f hf).1 (topology B S hS 𝒳) (topology B S hS 𝒴) p⟩
+    (siteFunctor B S hS f hf).val (topology B S hS 𝒳) (topology B S hS 𝒴) p⟩
 
 end AlgebraicGeometry.Stack.FlatFppf
 

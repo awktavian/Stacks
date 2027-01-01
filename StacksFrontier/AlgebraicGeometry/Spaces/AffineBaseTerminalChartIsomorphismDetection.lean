@@ -103,26 +103,26 @@ ends affine, so the base change comparison of **Descent, Proposition 03DX (2)** 
 both modules, and `AlgebraicGeometry.Space.app_sectionsBaseChange` identifies the component over
 `V` with the base change of the component over `V₀` through them. -/
 theorem bijective_val_app_of_bijective_val_app_isTerminal (Y : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.1 V₀)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffineChart B S hS Y.1 V)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.obj V₀)
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffineChart B S hS Y.obj V)
     (h : Function.Bijective (φ.val.app (op V₀)).hom) :
     Function.Bijective (φ.val.app (op V)).hom := by
   set f : V ⟶ V₀ := hV₀.from V
-  let _ := chartAlgebra (hF := Y.2) f
+  let _ := chartAlgebra (hF := Y.property) f
   have hMbc : Function.Bijective (sectionsBaseChange M f) :=
-    bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM hV₀aff hV f
+    bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS Y.obj Y.property M hM hV₀aff hV f
   have hNbc : Function.Bijective (sectionsBaseChange N f) :=
-    bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS Y.1 Y.2 N hN hV₀aff hV f
+    bijective_sectionsBaseChange_of_isQuasicoherentOnSite B S hS Y.obj Y.property N hN hV₀aff hV f
   have ht : Function.Bijective
-      (LinearMap.lTensor (chartRing B S hS Y.1 Y.2 V) (φ.val.app (op V₀)).hom) :=
+      (LinearMap.lTensor (chartRing B S hS Y.obj Y.property V) (φ.val.app (op V₀)).hom) :=
     bijective_lTensor_of_bijective _ _ h
   have hcomp : Function.Bijective
       (fun z => (φ.val.app (op V)).hom (sectionsBaseChange M f z)) := by
     have hfun : (fun z => (φ.val.app (op V)).hom (sectionsBaseChange M f z)) =
         fun z => sectionsBaseChange N f
-          (LinearMap.lTensor (chartRing B S hS Y.1 Y.2 V) (φ.val.app (op V₀)).hom z) :=
+          (LinearMap.lTensor (chartRing B S hS Y.obj Y.property V) (φ.val.app (op V₀)).hom z) :=
       funext (app_sectionsBaseChange φ f)
     rw [hfun]
     exact hNbc.comp ht
@@ -141,9 +141,9 @@ development presents one.
 It is **not** an equivalence of categories and cannot be made into one at this seating; see the
 implementation notes. -/
 theorem isIso_of_bijective_val_app_isTerminal (Y : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
-    (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) {V₀ : SmallEtale B S hS Y.1}
-    (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.1 V₀)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
+    (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) {V₀ : SmallEtale B S hS Y.obj}
+    (hV₀ : IsTerminal V₀) (hV₀aff : IsAffineChart B S hS Y.obj V₀)
     (h : Function.Bijective (φ.val.app (op V₀)).hom) :
     IsIso φ :=
   isIso_of_forall_bijective_val_app_affine_chart B S hS Y φ fun V hV =>
@@ -158,8 +158,8 @@ ones under which this development states an affine base:  `[IsIso V₀.obj.hom]`
 `[IsAffine (chartScheme V₀)]`, exactly the pair carried by
 `AlgebraicGeometry.Space.BaseChangeDiagram.isIso_affineCohomologyBaseChangeMap`. -/
 theorem isIso_of_bijective_val_app_isIso_chart (Y : AlgebraicSpaces B S hS)
-    (V₀ : SmallEtale B S hS Y.1) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+    (V₀ : SmallEtale B S hS Y.obj) [IsIso V₀.obj.hom] [IsAffine (chartScheme V₀)]
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N)
     (h : Function.Bijective (φ.val.app (op V₀)).hom) :
     IsIso φ :=

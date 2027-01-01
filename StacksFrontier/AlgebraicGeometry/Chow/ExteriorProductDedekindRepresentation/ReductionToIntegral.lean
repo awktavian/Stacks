@@ -24,7 +24,7 @@ namespace Stacks.Chow
 a cycle with the same coefficients. -/
 theorem exists_chowGroupCongr_mk (C : ChowSituation.{u}) {T : Scheme.{u}} {q q' : T ⟶ C.S}
     [LocallyOfFiniteType q] [LocallyOfFiniteType q'] (h : q = q') (k : ℤ) (b : CycleGroup C q k) :
-    ∃ b' : CycleGroup C q' k, b'.1 = b.1 ∧
+    ∃ b' : CycleGroup C q' k, b'.val = b.val ∧
       chowGroupCongr C h k (QuotientAddGroup.mk' (rationalEquivalences C q k) b) =
         QuotientAddGroup.mk' (rationalEquivalences C q' k) b' := by
   subst h
@@ -52,8 +52,8 @@ theorem cap_mk_sigma_eq_chowGroupDegreeEquiv
     {I : Type u} (Z : I → Scheme.{u}) [∀ i, IsIntegral (Z i)] (h : (∐ Z : Scheme.{u}) ⟶ C.S)
     [LocallyOfFiniteType h] [∀ i, LocallyOfFiniteType (Sigma.ι Z i ≫ h)] (k : ℤ) (e : I → ℤ)
     (γ : CycleGroup C h k)
-    (hγ : ∀ i z, γ.1 (Sigma.ι Z i z) = (e i • fundamentalCycle C (Sigma.ι Z i ≫ h) k).1 z)
-    (γ' : CycleGroup C (h ≫ 𝟙 C.S) k) (hγ' : γ'.1 = γ.1) (hdeg : n + k - 1 = k - p) :
+    (hγ : ∀ i z, γ.val (Sigma.ι Z i z) = (e i • fundamentalCycle C (Sigma.ι Z i ≫ h) k).val z)
+    (γ' : CycleGroup C (h ≫ 𝟙 C.S) k) (hγ' : γ'.val = γ.val) (hdeg : n + k - 1 = k - p) :
     c.cap h k (QuotientAddGroup.mk' _ γ') = chowGroupDegreeEquiv C _ hdeg
       (QuotientAddGroup.mk' _ (exteriorProductDedekindCycles C sX h n k a γ)) := by
   rw [← sub_eq_zero]
@@ -85,8 +85,8 @@ theorem cap_mk_sigma_eq_chowGroupDegreeEquiv
     congr 1
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
     rw [cycleGroupRestrict_apply]
-    have h1 : γ'.1 (Sigma.ι Z i z) = γ.1 (Sigma.ι Z i z) := by rw [hγ']
-    have h2 : (e i • f').1 z = e i * f'.1 z := rfl
+    have h1 : γ'.val (Sigma.ι Z i z) = γ.val (Sigma.ι Z i z) := by rw [hγ']
+    have h2 : (e i • f').val z = e i * f'.val z := rfl
     rw [h1, h2, hf', hγ i z]
     rfl
   rw [hγi', map_zsmul, hγi, map_zsmul, map_zsmul, map_zsmul]
@@ -104,11 +104,11 @@ theorem properPushforward_exteriorProductDedekindCycles_sigmaDesc {U : Scheme.{u
     [LocallyOfFiniteType u] (k : ℤ) (b : CycleGroup C u k) {I : Type u} (Z : I → Scheme.{u})
     [∀ i, IsIntegral (Z i)] (v : ∀ i, Z i ⟶ U) [∀ i, IsClosedImmersion (v i)]
     [IsProper (Sigma.desc v)] (pt : I → U) (hpt : Function.Injective pt)
-    (hb : Function.support (b.1 : U → ℤ) ⊆ Set.range pt)
+    (hb : Function.support (b.val : U → ℤ) ⊆ Set.range pt)
     (hvgen : ∀ i, (v i).base (genericPoint (Z i)) = pt i)
     (γ : CycleGroup C (Sigma.desc v ≫ u) k)
-    (hγ : ∀ i z, γ.1 (Sigma.ι Z i z) = open Classical in
-      if z = genericPoint (Z i) then b.1 (pt i) else 0) :
+    (hγ : ∀ i z, γ.val (Sigma.ι Z i z) = open Classical in
+      if z = genericPoint (Z i) then b.val (pt i) else 0) :
     properPushforward C (pullback.fst sX (Sigma.desc v ≫ u) ≫ sX)
         (pullback.fst sX u ≫ sX) (testBaseChangeMapOfEq sX u (Sigma.desc v) (Sigma.desc v ≫ u) rfl)
         (by rw [testBaseChangeMapOfEq_fst_assoc]) (n + k - 1)
@@ -123,11 +123,11 @@ theorem properPushforward_exteriorProductDedekindCycles_sigmaDesc {U : Scheme.{u
   · obtain ⟨t, rfl⟩ := hy
     rw [properPushforward_apply_image_of_isClosedImmersion, cycleGroupRestrict_apply, hγ]
     by_cases ht : t = genericPoint (Z i)
-    · rw [if_pos ht, if_pos (by rw [ht, hvgen])]
-    · rw [if_neg ht, if_neg]
+    · rw [ite_eq_left ht, ite_eq_left (by rw [ht, hvgen])]
+    · rw [ite_eq_right ht, ite_eq_right]
       intro h
       exact ht ((v i).isClosedEmbedding.injective (h.trans (hvgen i).symm))
-  · rw [properPushforward_apply_of_notMem_range C _ _ (v i) _ k _ hy, if_neg]
+  · rw [properPushforward_apply_of_notMem_range C _ _ (v i) _ k _ hy, ite_eq_right]
     rintro rfl
     exact hy ⟨_, hvgen i⟩
 
@@ -155,7 +155,7 @@ theorem cap_heq_exteriorProductDedekindCycles_of_forall_isIntegral (hnp : n = 1 
   classical
   have hdeg : n + k - 1 = k - p := by omega
   -- the presentation of `b`
-  let Z : ↥(Function.support (b.1 : U → ℤ)) → Scheme.{u} := fun i ↦
+  let Z : ↥(Function.support (b.val : U → ℤ)) → Scheme.{u} := fun i ↦
     (integralComponentAt (i : U)).subscheme
   let v : ∀ i, Z i ⟶ U := fun i ↦ (integralComponentAt (i : U)).subschemeι
   have _ : ∀ i, IsIntegral (Z i) := fun i ↦ isIntegral_integralComponentAt _
@@ -165,15 +165,15 @@ theorem cap_heq_exteriorProductDedekindCycles_of_forall_isIntegral (hnp : n = 1 
     subschemeι_genericPoint_integralComponentAt (i : U)
   have hdim : ∀ i, relativeDimension C.dimensionFunction (Sigma.ι Z i ≫ Sigma.desc v ≫ u)
       (genericPoint (Z i)) = k := fun i ↦ by
-    rw [← Category.assoc, Sigma.ι_desc, relativeDimension_comp_closedImmersion, hvgen]
-    exact (mem_cyclesOfDimension_iff_forall_point C u k b.1).1 b.2 _ i.2
+    rw [← Category.assoc, Sigma.ι_comp_desc, relativeDimension_comp_closedImmersion, hvgen]
+    exact (mem_cyclesOfDimension_iff_forall_point C u k b.val).1 b.property _ i.property
   obtain ⟨γ, hγ⟩ := exists_cycleGroup_of_sigma C Z (Sigma.desc v ≫ u)
     (fun i ↦ Sigma.ι Z i ≫ Sigma.desc v ≫ u) (fun i ↦ rfl) k
-    (fun i ↦ b.1 (i : U) • fundamentalCycle C (Sigma.ι Z i ≫ Sigma.desc v ≫ u) k)
-  have hγval : ∀ i (z : Z i), γ.1 (Sigma.ι Z i z) =
-      if z = genericPoint (Z i) then b.1 (i : U) else 0 := fun i z ↦ by
+    (fun i ↦ b.val (i : U) • fundamentalCycle C (Sigma.ι Z i ≫ Sigma.desc v ≫ u) k)
+  have hγval : ∀ i (z : Z i), γ.val (Sigma.ι Z i z) =
+      if z = genericPoint (Z i) then b.val (i : U) else 0 := fun i z ↦ by
     rw [hγ i z]
-    show b.1 (i : U) * (fundamentalCycle C (Sigma.ι Z i ≫ Sigma.desc v ≫ u) k).1 z = _
+    change b.val (i : U) * (fundamentalCycle C (Sigma.ι Z i ≫ Sigma.desc v ≫ u) k).val z = _
     rw [fundamentalCycle_eq_single C _ genericPoints_eq_singleton (hdim i) (Field.toIsField _)]
     by_cases hz : z = genericPoint (Z i) <;>
       simp [Function.locallyFinsuppWithin.single_apply, hz]
@@ -188,9 +188,9 @@ theorem cap_heq_exteriorProductDedekindCycles_of_forall_isIntegral (hnp : n = 1 
     refine properPushforward_eq_of_support_section C u (Sigma.desc v ≫ u) (Sigma.desc v) rfl k
       hres b γ (fun i ↦ Sigma.ι Z i (genericPoint (Z i))) (fun i ↦ ?_) (fun i ↦ ?_)
       (fun x hx ↦ ?_)
-    · rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]
+    · rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
       exact hvgen i
-    · rw [hγval, if_pos rfl]
+    · rw [hγval, ite_eq_left rfl]
     · obtain ⟨i, z, rfl⟩ := exists_mem_range_sigmaι Z x
       rw [hγval] at hx
       split_ifs at hx with hz
@@ -211,7 +211,7 @@ theorem cap_heq_exteriorProductDedekindCycles_of_forall_isIntegral (hnp : n = 1 
       (testBaseChangeMapOfEq sX u (Sigma.desc v) (Sigma.desc v ≫ u) rfl)
       (testBaseChangeMapOfEq_fst _ _ _ _ _) (testBaseChangeMapOfEq_snd _ _ _ _ _) k,
     cap_mk_sigma_eq_chowGroupDegreeEquiv C G sX n p c a hint Z (Sigma.desc v ≫ u) k
-      (fun i ↦ b.1 (i : U)) γ hγ γ' hγ' hdeg,
+      (fun i ↦ b.val (i : U)) γ hγ γ' hγ' hdeg,
     properChowPushforward_chowGroupDegreeEquiv C _ _ _ _ hdeg (hpp _ _ _ _ _),
     properChowPushforward_mk,
     properPushforward_exteriorProductDedekindCycles_sigmaDesc C sX n a u k b Z v Subtype.val
@@ -246,10 +246,10 @@ defining rule of Stacks section 42.63. -/
 theorem exteriorProductDedekindCycles_fundamentalCycle_apply (m : ℤ)
     (hm : relativeDimension C.dimensionFunction t (genericPoint T) = m) (a : CycleGroup C sX n)
     (z : (pullback sX t : Scheme.{u})) :
-    (exteriorProductDedekindCycles C sX t n m a (fundamentalCycle C t m)).1 z =
+    (exteriorProductDedekindCycles C sX t n m a (fundamentalCycle C t m)).val z =
       ∑ᶠ x : X, open Classical in
         if DominatesBaseComponent C sX x ∨ DominatesBaseComponent C t (genericPoint T) then
-          a.1 x * closedSubschemeCycleCoeff C (pullback.fst sX t ≫ sX)
+          a.val x * closedSubschemeCycleCoeff C (pullback.fst sX t ≫ sX)
             ((integralComponentAt x).comap (pullback.fst sX t)).subschemeι (n + m - 1) z
         else 0 := by
   classical
@@ -265,14 +265,14 @@ theorem exteriorProductDedekindCycles_fundamentalCycle_apply (m : ℤ)
     by_contra hne
     refine hq ?_
     unfold exteriorProductDedekindTerm
-    rw [hfund, Function.locallyFinsuppWithin.single_apply, if_neg (Ne.symm hne)]
+    rw [hfund, Function.locallyFinsuppWithin.single_apply, ite_eq_right (Ne.symm hne)]
     simp
   rw [← finsum_mem_univ (exteriorProductDedekindTerm C sX t n m a (fundamentalCycle C t m) z),
     finsum_mem_inter_support_eq _ Set.univ (Set.range fun x : X ↦ (x, genericPoint T))
       (by rw [Set.univ_inter, Set.inter_eq_right.mpr hsupp]), finsum_mem_range hinj]
   refine finsum_congr fun x ↦ ?_
   unfold exteriorProductDedekindTerm
-  rw [hfund, Function.locallyFinsuppWithin.single_apply, if_pos rfl, mul_one]
+  rw [hfund, Function.locallyFinsuppWithin.single_apply, ite_eq_left rfl, mul_one]
   split_ifs
   · exact congrArg _ (closedSubschemeCycleCoeff_congr C _
       (exteriorProductIdeal_genericPoint C sX t x) _ z)
@@ -286,12 +286,12 @@ theorem exteriorProductDedekindCycles_fundamentalCycle_apply_of_dominates
     [Flat (pullback.fst sX t)] (hdom : DominatesBaseComponent C t (genericPoint T)) (m : ℤ)
     (hm : relativeDimension C.dimensionFunction t (genericPoint T) = m) (a : CycleGroup C sX n)
     (z : (pullback sX t : Scheme.{u})) :
-    (exteriorProductDedekindCycles C sX t n m a (fundamentalCycle C t m)).1 z =
-      a.1 ((pullback.fst sX t).base z) * flatPullbackWeight C (pullback.fst sX t ≫ sX)
+    (exteriorProductDedekindCycles C sX t n m a (fundamentalCycle C t m)).val z =
+      a.val ((pullback.fst sX t).base z) * flatPullbackWeight C (pullback.fst sX t ≫ sX)
         (pullback.fst sX t) (n + m - 1) z := by
   classical
   rw [exteriorProductDedekindCycles_fundamentalCycle_apply C sX t n m hm a z]
-  simp_rw [if_pos (Or.inr hdom)]
+  simp_rw [ite_eq_left (Or.inr hdom)]
   rw [finsum_eq_single _ ((pullback.fst sX t).base z) fun x hx ↦ by
     rw [closedSubschemeCycleCoeff_comap_integralComponentAt_eq_zero_of_ne C
       (pullback.fst sX t ≫ sX) sX (pullback.fst sX t) x _ (Ne.symm hx), mul_zero]]
@@ -309,7 +309,7 @@ variable {C : ChowSituation.{u}} (G : GysinSystem C) {X : Scheme.{u}} (sX : X �
 /-- The classes of two cycles with the same coefficients, in two equal degrees, are
 heterogeneously equal. -/
 theorem mk_heq_mk_of_val_eq {T : Scheme.{u}} (q : T ⟶ C.S) [LocallyOfFiniteType q] {k l : ℤ}
-    (hkl : k = l) (x : CycleGroup C q k) (y : CycleGroup C q l) (hxy : x.1 = y.1) :
+    (hkl : k = l) (x : CycleGroup C q k) (y : CycleGroup C q l) (hxy : x.val = y.val) :
     QuotientAddGroup.mk' (rationalEquivalences C q k) x ≍
       QuotientAddGroup.mk' (rationalEquivalences C q l) y :=
   (chowGroupDegreeEquiv_eq_iff_heq C q hkl _ _).1
@@ -327,7 +327,7 @@ theorem IsDedekindChowBase.exists_relativeDimension_of_mem_genericPoints_of_dime
   have _ : Flat t := hS.flat_of_mem_genericPoints t hgen
   set η := genericPoint T
   have hge : 1 ≤ relativeDimension C.dimensionFunction t η := by
-    show 1 ≤ C.dimensionFunction (t.base η) + (Cardinal.toNat (residueTrdeg t η) : ℤ)
+    change 1 ≤ C.dimensionFunction (t.base η) + (Cardinal.toNat (residueTrdeg t η) : ℤ)
     omega
   refine ⟨inferInstance, (relativeDimension C.dimensionFunction t η - 1).toNat, ?_, by omega⟩
   refine relativeDimension_of_flat_of_coheight C t (𝟙 C.S) _ fun w ↦ ?_
@@ -401,9 +401,9 @@ theorem cap_fundamentalCycle_heq_of_mem_genericPoints_of_dimensionFunction_eq_on
   have _ : Flat (pullback.fst sX t) :=
     MorphismProperty.of_isPullback (IsPullback.of_hasPullback sX t).flip inferInstance
   have hcyc : (flatPullback C (pullback.fst sX t ≫ sX) (pullback.fst sX (𝟙 C.S) ≫ sX) q'
-      (by rw [hq', testBaseChangeMapOfEq_fst_assoc]) r hr' (1 - p) κ).1 =
+      (by rw [hq', testBaseChangeMapOfEq_fst_assoc]) r hr' (1 - p) κ).val =
       (exteriorProductDedekindCycles C sX t (1 - p) (1 + r) a'
-        (fundamentalCycle C t (1 + r))).1 := by
+        (fundamentalCycle C t (1 + r))).val := by
     refine Function.locallyFinsuppWithin.ext fun w ↦ ?_
     rw [flatPullback_apply, exteriorProductDedekindCycles_fundamentalCycle_apply_of_dominates C sX t
       (1 - p) hgen (1 + r) hrd a' w]
@@ -415,7 +415,7 @@ theorem cap_fundamentalCycle_heq_of_mem_genericPoints_of_dimensionFunction_eq_on
     rw [show (1 - p + (1 + (r : ℤ)) - 1) = 1 - p + r by ring]
     refine closedSubschemeCycleCoeff_congr C _ ?_ _ w
     rw [hfw]
-    show (integralComponentAt (q'.base w)).comap q' =
+    change (integralComponentAt (q'.base w)).comap q' =
       (integralComponentAt ((pullback.fst sX (𝟙 C.S)).base (q'.base w))).comap
         (pullback.fst sX t)
     rw [← testBaseChangeMapOfEq_fst sX (𝟙 C.S) t t (Category.comp_id t),

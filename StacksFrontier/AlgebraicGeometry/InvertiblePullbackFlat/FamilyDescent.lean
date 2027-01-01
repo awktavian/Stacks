@@ -288,7 +288,7 @@ theorem exists_isInvertible_pullback_iso_of_isTrivial_genericFiber_of_named_sect
   have : AlgebraicGeometry.IsIntegral X := isIntegral_of_flat_of_isIntegral_genericFiber f
   have : L.IsQuasicoherent :=
     Stacks.SheafOfModules.Scheme.isQuasicoherent_of_isInvertible X L
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   obtain ⟨m, ι, A, g, t, hm, ht, hex⟩ := hfam
     (exists_span_eq_top_stalk_genericPoint_of_isTrivial_genericFiber f hsurj L hgeneric)
   exact exists_isInvertible_pullback_iso_of_isPullMeromorphicFamily f L hL _ g t

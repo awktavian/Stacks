@@ -32,6 +32,16 @@ Stacks 08IN, `RΓ(ℙⁿ_A, Rq_*(Lp^*K ⊗^𝐋 E) ⊗^𝐋 𝒪(d)) = RΓ(X, K 
 * `AlgebraicGeometry.Space.DerivedChowDatum.isPseudoCoherent_derivedPushforward_productSnd`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_spaceQuasicoherentProp
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -44,9 +54,6 @@ attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
   SmallEtale.instHasSheafifyOver SmallEtale.instWEqualsLocallyBijectiveOver
@@ -116,16 +123,16 @@ separated and of finite presentation over `A`, when `RΓ(X, E' ⊗^𝐋 K)` is p
 theorem DerivedChowDatum.isPseudoCoherent_derivedPushforward_productSnd
     {X : AlgebraicSpaces B (Spec (CommRingCat.of A)) hA}
     (hfp : IsFinitePresentation B _ hA (toBase B _ hA X).hom)
-    (K : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2)) (hK : QcohDerived B _ hA X K)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2),
-      (smallEtaleRingedSite B _ hA X.1 X.2).IsPseudoCoherent E →
+    (K : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property)) (hK : QcohDerived B _ hA X K)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property),
+      (smallEtaleRingedSite B _ hA X.obj X.property).IsPseudoCoherent E →
         StacksDraft.PseudoCoherence.IsPseudoCoherent
           ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
             ((derivedModulePushforward B _ hA (toBase B _ hA X)).obj
               (((smallEtaleDerivedTensor B _ hA X).obj E).obj K))))
-    {x : points B _ hA X.1} (D : DerivedChowDatum X x) :
-    (smallEtaleRingedSite B _ hA (schemeSpace (projectiveSpaceSiteObj B _ hA D.n D.contains)).1
-      (schemeSpace (projectiveSpaceSiteObj B _ hA D.n D.contains)).2).IsPseudoCoherent
+    {x : points B _ hA X.obj} (D : DerivedChowDatum X x) :
+    (smallEtaleRingedSite B _ hA (schemeSpace (projectiveSpaceSiteObj B _ hA D.n D.contains)).obj
+      (schemeSpace (projectiveSpaceSiteObj B _ hA D.n D.contains)).property).IsPseudoCoherent
       ((derivedModulePushforward B _ hA (productSnd X D.n D.contains)).obj
         (((smallEtaleDerivedTensor B _ hA (product B _ hA X D.n D.contains)).obj
           ((smallEtaleDerivedModulePullback B _ hA (productFst X D.n D.contains)).obj K)).obj
@@ -155,7 +162,7 @@ theorem DerivedChowDatum.isPseudoCoherent_derivedPushforward_productSnd
     (productFst X D.n D.contains) hpfl hppr hpfp (productSnd X D.n D.contains)
     (projectiveSpaceSiteTwistModule B hA D.n D.contains d) hinv
     (isFlat_projectiveSpaceSiteTwistModule B hA D.n D.contains d) D.E D.isPseudoCoherent_E
-  have hE'' : (smallEtaleRingedSite B _ hA X.1 X.2).IsPseudoCoherent
+  have hE'' : (smallEtaleRingedSite B _ hA X.obj X.property).IsPseudoCoherent
       ((derivedModulePushforward B _ hA (productFst X D.n D.contains)).obj
         (((smallEtaleDerivedTensor B _ hA (product B _ hA X D.n D.contains)).obj D.E).obj
           ((smallEtaleDerivedModulePullback B _ hA (productSnd X D.n D.contains)).obj

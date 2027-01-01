@@ -91,9 +91,9 @@ public theorem norm_le_of_eventually_re_sum_pow_sub_sum_pow_nonneg {ι κ : Type
   have hRρ : R < ρ := hk.trans_le (hk₀ k)
   have hρ : 0 < ρ := hR.trans_lt hRρ
   let T := {k : κ // ‖b k‖ = ρ}
-  let z : T → ℂ := fun t => b t.1 / ρ
+  let z : T → ℂ := fun t => b t.val / ρ
   have hz : ∀ t, ‖z t‖ = 1 := fun t => by
-    simp only [z, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ, t.2,
+    simp only [z, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hρ, t.property,
       div_self hρ.ne']
   let c : ℕ → ℝ := fun n => Fintype.card ι * (R / ρ) ^ n +
     ∑ k, if ‖b k‖ < ρ then (‖b k‖ / ρ) ^ n else 0

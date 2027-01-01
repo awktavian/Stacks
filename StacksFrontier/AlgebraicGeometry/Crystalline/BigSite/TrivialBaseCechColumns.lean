@@ -82,6 +82,16 @@ localizes, vanishes on `V` above `max_j d_j`.
 * [Stacks Project, Tag 02O6](https://stacks.math.columbia.edu/tag/02O6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -286,8 +296,10 @@ def trivialColumnPresheafIso (N : SheafOfModules.{u} (crystallineStructureSheaf 
     (X₂ := (AffineOpens.presheafSections (sourceToBase T) (trivialColumnModule N a)).obj V)
     (g₁ := ModuleCat.isAddCommGroup _) (g₂ := ModuleCat.isAddCommGroup _)
     (m₁ := ModuleCat.isModule _) (m₂ := ModuleCat.isModule _)
-    { toFun := fun x ↦ x
-      invFun := fun x ↦ x
+    -- Both maps are the identity of `term`: the kernel then compares each carrier with `term`
+    -- instead of the two `ModuleCat` carriers with each other, whose module structures differ.
+    { toFun := @id (term N a ((openTrivialThickening T).obj V.unop.obj))
+      invFun := @id (term N a ((openTrivialThickening T).obj V.unop.obj))
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl

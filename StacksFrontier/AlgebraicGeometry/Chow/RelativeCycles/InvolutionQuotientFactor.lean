@@ -62,13 +62,13 @@ involution comes from the localization of the invariant subring. -/
 theorem mem_range_awayMap_of_awayInvolution (B : Subalgebra k R) (σ : R ≃ₐ[k] R)
     (hB : ∀ x : R, x ∈ B ↔ σ x = x) (h : B) (hh0 : algebraMap B R h ≠ 0)
     (z : Localization.Away (algebraMap B R h))
-    (hz : awayInvolution σ (algebraMap B R h) ((hB h).mp h.2) z = z) :
+    (hz : awayInvolution σ (algebraMap B R h) ((hB h).mp h.property) z = z) :
     z ∈ (Localization.awayMap (algebraMap B R) h).range := by
   obtain ⟨⟨r, ⟨_, n, rfl⟩⟩, hr⟩ := IsLocalization.surj (Submonoid.powers (algebraMap B R h)) z
   simp only at hr
   have hinj : Function.Injective (algebraMap R (Localization.Away (algebraMap B R h))) :=
     IsLocalization.injective _ (powers_le_nonZeroDivisors_of_noZeroDivisors hh0)
-  have hσh : σ (algebraMap B R h) = algebraMap B R h := (hB h).mp h.2
+  have hσh : σ (algebraMap B R h) = algebraMap B R h := (hB h).mp h.property
   have hσr : σ r = r := by
     apply hinj
     have h1 := congrArg (awayInvolution σ (algebraMap B R h) hσh) hr
@@ -130,7 +130,7 @@ theorem exists_factor_specAway_of_comp_eq (B : Subalgebra k R) (σ : R ≃ₐ[k]
   have hℓ : ℓ ≫ hV.fromSpec = Spec.map loc ≫ Φ := IsOpenImmersion.lift_fac _ _ _
   obtain ⟨θ, hθ⟩ := Spec.map_surjective ℓ
   -- the ring map is invariant
-  have hσh : σ (algebraMap B R h) = algebraMap B R h := (hB h).mp h.2
+  have hσh : σ (algebraMap B R h) = algebraMap B R h := (hB h).mp h.property
   set σh := awayInvolution σ (algebraMap B R h) hσh
   have hcomm : CommRingCat.ofHom σ.toRingHom ≫ loc = loc ≫ CommRingCat.ofHom σh := by
     ext r

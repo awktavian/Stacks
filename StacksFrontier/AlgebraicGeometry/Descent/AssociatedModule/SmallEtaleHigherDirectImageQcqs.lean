@@ -39,13 +39,13 @@ isomorphism
 * [Stacks Project, Tag 071N](https://stacks.math.columbia.edu/tag/071N)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.SmallEtale
 
@@ -220,22 +220,23 @@ theorem isQuasicoherentOnSite_rightDerived_pushforward_of_isAffine_of_qcqs
     exact isQuasicoherentOnSite_rightDerived_directImageComp_of_isSeparatedHom B a (o.obj W) M hM m
   have haff : ∀ U : X.obj.affineOpens, ∀ m, (((directImage (structureSheaf B X.obj X.property)
       (o.obj U) ⋙ π).rightDerived m).obj M).IsQuasicoherentOnSite := fun U ↦ by
-    have : AlgebraicGeometry.IsAffine (U : X.obj.Opens).toScheme := U.2
-    exact hsep U U.2.isCompact inferInstance
+    have : AlgebraicGeometry.IsAffine (U : X.obj.Opens).toScheme := U.property
+    exact hsep U U.property.isCompact inferInstance
   have hP : ∀ m, (((directImage (structureSheaf B X.obj X.property) (o.obj ⊤) ⋙ π).rightDerived
       m).obj M).IsQuasicoherentOnSite := by
     refine compact_open_induction_on (P := fun S ↦ ∀ m, (((directImage
       (structureSheaf B X.obj X.property) (o.obj S) ⋙ π).rightDerived m).obj
         M).IsQuasicoherentOnSite) ⊤ isCompact_univ (haff ⟨⊥, isAffineOpen_bot _⟩)
       fun S hS U hPS m ↦ ?_
-    have : AlgebraicGeometry.IsAffine (U : X.obj.Opens).toScheme := U.2
+    have : AlgebraicGeometry.IsAffine (U : X.obj.Opens).toScheme := U.property
     have hSU : IsSeparated ((S ⊓ (U : X.obj.Opens)).ι ≫ schemeHom B a) := by
       rw [← Scheme.homOfLE_ι X.obj (inf_le_right : S ⊓ (U : X.obj.Opens) ≤ U), Category.assoc]
       infer_instance
     exact Stacks.CechSite.SheafLevel.prop_rightDerived_directImage_comp_of_isPullback
       (structureSheaf B X.obj X.property) π (isPullback_opensSquare B S U)
       (ofTwoArrows_opensSquare_mem B S U) (qcohOnSite B Y.obj Y.property) M
-      (hsep _ (QuasiSeparatedSpace.inter_isCompact _ _ S.isOpen hS U.1.isOpen U.2.isCompact) hSU)
+      (hsep _ (QuasiSeparatedSpace.inter_isCompact _ _ S.isOpen hS U.val.isOpen
+          U.property.isCompact) hSU)
       hPS (haff U) m
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((Functor.rightDerivedIsoOfNatIso
@@ -301,7 +302,7 @@ theorem isQuasicoherentOnSite_rightDerived_pushforward_of_qcqs
   (isQuasicoherentOnSite_iff_isCartesianOnAffines B Y.obj Y.property _).2
     (isCartesianOnAffines_rightDerived_pushforward_of_forall_affineOpens B a 𝓕 n fun U ↦
       isQuasicoherentOnSite_over_rightDerived_pushforward_of_isAffine_of_qcqs
-        B a ((opensToSmallEtale B Y.obj Y.property).obj (U : Y.obj.Opens)) U.2 𝓕 h𝓕 n)
+        B a ((opensToSmallEtale B Y.obj Y.property).obj (U : Y.obj.Opens)) U.property 𝓕 h𝓕 n)
 
 end GeneralBase
 

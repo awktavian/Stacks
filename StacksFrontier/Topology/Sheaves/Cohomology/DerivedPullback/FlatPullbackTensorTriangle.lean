@@ -120,14 +120,6 @@ theorem ΨcochR_zero' {K L : CochainComplex A ℤ} {n : ℤ} :
     Limits.zero_comp]
   exact Limits.comp_zero.symm
 
-/-- The projection of a mapping cone onto the third term of a short complex kills the first
-summand. -/
-theorem inl_v_descShortComplex_f {C : Type*} [Category* C] [Abelian C]
-    (S' : ShortComplex (CochainComplex C ℤ)) (p q : ℤ) (h : p + (-1) = q) :
-    (CochainComplex.mappingCone.inl S'.f).v p q h ≫
-      (CochainComplex.mappingCone.descShortComplex S').f q = 0 := by
-  simp [CochainComplex.mappingCone.descShortComplex]
-
 /-- The functor `K ↦ Tot(F(K, 𝒢))` on cochain complexes over `A` is additive. -/
 instance totRight_additive : (totRight F G).Additive :=
   map₂HomologicalComplex_flip_obj_additive F G
@@ -168,7 +160,8 @@ theorem map_descShortComplex_eq (S : ShortComplex (CochainComplex A ℤ)) :
     rw [e1, ← CochainComplex.HomComplex.Cochain.comp_v _ _ (add_zero (-1)) (n + 1) n n
         (by omega) (by omega), ← ΨcochR_comp, hinl, ΨcochR_zero',
       CochainComplex.HomComplex.Cochain.zero_v]
-    exact (inl_v_descShortComplex_f (S.map (totRight F G)) (n + 1) n (by omega)).symm
+    exact (CochainComplex.mappingCone.inl_v_descShortComplex_f (S.map (totRight F G)) (n + 1) n
+      (by omega)).symm
   · rw [HomologicalComplex.comp_f, ← Category.assoc]
     unfold bifunctorMappingConeIsoR
     rw [CochainComplex.mappingCone.inr_f_desc_f, ← HomologicalComplex.comp_f,

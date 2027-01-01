@@ -81,9 +81,6 @@ namespace Scheme.Opens
 
 variable {S : Scheme.{u}} (T : S.Opens)
 
-/-- The inclusion of an open pulls that open back to everything. -/
-lemma preimage_ι_self : T.ι ⁻¹ᵁ T = ⊤ := top_unique fun x _ ↦ x.2
-
 /-- The inclusion of the top open is the canonical isomorphism with the scheme. -/
 lemma topIso_hom_eq_ι (X : Scheme.{u}) : (⊤ : X.Opens).ι = X.topIso.hom := by
   simp [Scheme.topIso]
@@ -280,7 +277,7 @@ private theorem exists_aux (hstep : IsOneAffineOpenStep.{u}) (S : Scheme.{u})
     have hcovV : (V.ι ⁻¹ᵁ U : (V : Scheme.{u}).Opens) ⊔ V.ι ⁻¹ᵁ A 0 = ⊤ := by
       have h : (V.ι ⁻¹ᵁ U : (V : Scheme.{u}).Opens) ⊔ V.ι ⁻¹ᵁ A 0 = V.ι ⁻¹ᵁ V := rfl
       rw [h]
-      exact Scheme.Opens.preimage_ι_self V
+      exact Scheme.Opens.ι_preimage_self V
     set σ := Scheme.Opens.isoPreimage V hUV with hσ
     set p₁ := ((Cone.mk (U : Scheme.{u}) p).extend σ.inv).π with hp₁def
     have hp₁ : IsLimit (Cone.mk
@@ -317,7 +314,7 @@ theorem exists_of_isOneAffineOpenStep (hstep : IsOneAffineOpenStep.{u})
   obtain ⟨n, A, hA⟩ := Scheme.exists_finite_affineOpens_sup_eq_top S U
   obtain ⟨Q, -⟩ := exists_aux hstep S ‹_› ‹_› n D (fun f ↦ inferInstance)
     (fun i ↦ inferInstance) (fun i ↦ inferInstance) U ‹_›
-    (fun l ↦ ((A l : S.affineOpens) : S.Opens)) (fun l ↦ (A l).2) hA p hp
+    (fun l ↦ ((A l : S.affineOpens) : S.Opens)) (fun l ↦ (A l).property) hA p hp
   exact ⟨Q⟩
 
 /-- The approximation produced by `exists_of_isOneAffineOpenStep`, as data. -/

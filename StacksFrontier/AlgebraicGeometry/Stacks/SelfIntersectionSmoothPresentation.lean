@@ -65,27 +65,28 @@ fppf site of `S`. -/
 theorem exists_equivalenceOver_canonicalMap_of_isSmooth
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (hsmooth : ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.obj)
+        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.obj)
         (_hy : y ⋙ 𝒳.val.p = Over.map T.hom)
-        (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B T.left.1 T.left.2 F),
+        (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B T.left.obj T.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map T.hom) 𝒰.val.p 𝒳.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsSmooth B S hS (algebraicSpaceMap B S hS T
-          ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)).hom)
     (hsurj : ∀ (T : BigFppfOver B S hS)
-        (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.obj)
+        (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.obj)
         (_hy : y ⋙ 𝒳.val.p = Over.map T.hom)
-        (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B T.left.1 T.left.2 F),
+        (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B T.left.obj T.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map T.hom) 𝒰.val.p 𝒳.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsSurjective B S hS (algebraicSpaceMap B S hS T
-          ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom) :
+          ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
+              ⟨F, hF⟩)).hom) :
     ∃ e : StacksRepresentableCFG.EquivalenceOver
         (Stack.quotientStack (selfIntersectionPresentation eU eR h𝒳).groupoid).p 𝒳.val.p,
       e.hom.functor = (selfIntersectionPresentation eU eR h𝒳).canonicalMap.toFunctor := by

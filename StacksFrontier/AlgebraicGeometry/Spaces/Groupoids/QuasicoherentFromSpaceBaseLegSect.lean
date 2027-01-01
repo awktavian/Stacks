@@ -90,7 +90,7 @@ variable {C D U V W : AlgebraicSpaces B S hS}
 /-- Reading a section of an étale restriction back as a section of the inverse image commutes
 with restriction along a morphism of charts. -/
 private theorem etaleSectInv_restrict (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) {Y Y' : SmallEtale B S hS D.1} (c : Y' ⟶ Y)
+    (M : Modules.{u, u} B S hS C.obj C.property) {Y Y' : SmallEtale B S hS D.obj} (c : Y' ⟶ Y)
     (s : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (.op Y)) :
     etaleSectInv B S hS g hg M Y'
         (M.val.map ((smallEtalePostcomp B S hS g hg).map c).op s) =
@@ -102,9 +102,9 @@ private theorem etaleSectInv_restrict (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 
 /-- A reindexed transition morphism, read on sections over a chart: the three factors of
 `AlgebraicGeometry.Space.transitionReindex` are applied in turn. -/
-private theorem transitionReindex_val_app (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+private theorem transitionReindex_val_app (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (f : W ⟶ V)
-    (Y : SmallEtale B S hS W.1)
+    (Y : SmallEtale B S hS W.obj)
     (x : ((modulePullback B S hS (f ≫ a)).obj F).val.obj (.op Y)) :
     (transitionReindex B S hS F ψ f).val.app (.op Y) x =
       ((modulePullbackCompIso B S hS f b).hom.app F).val.app (.op Y)
@@ -115,37 +115,37 @@ private theorem transitionReindex_val_app (F : Modules.{u, u} B S hS U.1 U.2) {a
 /-- **A morphism between two inverse images of a module along étale morphisms, read on sections
 over a chart.**  A section of the module over the chart `Y ≫ a` is read back as a section of
 `a^*ℱ` over `Y`, carried by the morphism, and read again as a section over the chart `Y ≫ b`. -/
-def transitionSect (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+def transitionSect (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
-    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
+    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     F.val.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y)) :=
   etaleSect B S hS b hb F Y (ψ.val.app (.op Y) (etaleSectInv B S hS a ha F Y m))
 
 /-- The reading of a morphism of inverse images is that morphism read through the identification
 of Stacks 03LW on either side. -/
-theorem transitionSect_eq (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionSect_eq (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
-    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
+    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     transitionSect B S hS F ψ ha hb Y m =
       etaleSect B S hS b hb F Y (ψ.val.app (.op Y) (etaleSectInv B S hS a ha F Y m)) :=
   rfl
 
 /-- The identity of an inverse image is read as the identity on sections. -/
-theorem transitionSect_id (F : Modules.{u, u} B S hS U.1 U.2) {a : V ⟶ U}
-    (ha : IsEtale B S hS a.hom) (Y : SmallEtale B S hS V.1)
+theorem transitionSect_id (F : Modules.{u, u} B S hS U.obj U.property) {a : V ⟶ U}
+    (ha : IsEtale B S hS a.hom) (Y : SmallEtale B S hS V.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     transitionSect B S hS F (𝟙 ((modulePullback B S hS a).obj F)) ha ha Y m = m :=
   etaleSect_etaleSectInv B S hS a ha F Y m
 
 /-- A composite of two morphisms of inverse images is read as the composite of the two
 readings. -/
-theorem transitionSect_comp (F : Modules.{u, u} B S hS U.1 U.2) {a b c : V ⟶ U}
+theorem transitionSect_comp (F : Modules.{u, u} B S hS U.obj U.property) {a b c : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (χ : (modulePullback B S hS b).obj F ⟶ (modulePullback B S hS c).obj F)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hc : IsEtale B S hS c.hom)
-    (Y : SmallEtale B S hS V.1)
+    (Y : SmallEtale B S hS V.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     transitionSect B S hS F χ hb hc Y (transitionSect B S hS F ψ ha hb Y m) =
       transitionSect B S hS F (ψ ≫ χ) ha hc Y m :=
@@ -155,10 +155,10 @@ theorem transitionSect_comp (F : Modules.{u, u} B S hS U.1 U.2) {a b c : V ⟶ U
 
 /-- The reading of a morphism of inverse images is natural in the chart: restricting a section
 along a morphism of charts and reading it is reading it and restricting the result. -/
-theorem transitionSect_restrict (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionSect_restrict (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
-    {Y Y' : SmallEtale B S hS V.1} (c : Y' ⟶ Y)
+    {Y Y' : SmallEtale B S hS V.obj} (c : Y' ⟶ Y)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     transitionSect B S hS F ψ ha hb Y'
         (F.val.map ((smallEtalePostcomp B S hS a ha).map c).op m) =
@@ -174,12 +174,12 @@ theorem transitionSect_restrict (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶
 reindexing along an étale morphism `q` of test spaces, read over a chart `Y`, is the morphism
 itself read over the chart that `q` induces, provided the comparisons of Stacks 03LU along `q`
 followed by `a` and by `b` are compatible with étale restriction. -/
-theorem transitionSect_transitionReindex (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionSect_transitionReindex (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (q : W ⟶ V)
     (hq : IsEtale B S hS q.hom) (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (hqa : IsEtale B S hS (q ≫ a).hom) (hqb : IsEtale B S hS (q ≫ b).hom)
     (hca : EtaleRestrictionComp B S hS q a hq ha hqa)
-    (hcb : EtaleRestrictionComp B S hS q b hq hb hqb) (Y : SmallEtale B S hS W.1)
+    (hcb : EtaleRestrictionComp B S hS q b hq hb hqb) (Y : SmallEtale B S hS W.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS (q ≫ a) hqa).obj Y))) :
     transitionSect B S hS F (transitionReindex B S hS F ψ q) hqa hqb Y m =
       transitionSect B S hS F ψ ha hb ((smallEtalePostcomp B S hS q hq).obj Y) m := by
@@ -220,7 +220,7 @@ variable {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
 is, over a chart `Y` of `P`, a morphism from the sections of the module over the chart `Y ≫ a`
 of `U` to its sections over the chart `Y ≫ b`. -/
 def legSectHom (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
-    (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.1) :
+    (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.obj) :
     Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y)) ⟶
       Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y)) :=
   ((modulePullbackIsoEtaleModulePullback B S hS a ha).inv.app Z.F.obj).val.app (.op Y) ≫
@@ -232,7 +232,7 @@ def legSectHom (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom) (hb : IsEtale
 is read back as a section of the inverse image along `a`, carried by the transition morphism,
 and read again as a section over the chart `Y ≫ b`. -/
 def legSect (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
-    (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.1)
+    (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y)) :=
   transitionSect B S hS Z.F.obj (legTransition B S hS G φ hpb Z a b hab) ha hb Y m
@@ -240,7 +240,7 @@ def legSect (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom) (hb : IsEtale B 
 /-- The reading of a section is the transition morphism read through the identification of
 Stacks 03LW on either side. -/
 theorem legSect_eq_etaleSect (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
-    (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.1)
+    (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z a b ha hb hab Y m =
       etaleSect B S hS b hb Z.F.obj Y
@@ -250,7 +250,7 @@ theorem legSect_eq_etaleSect (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
 
 /-- **A pair of equal morphisms is read as the identity on sections.** -/
 theorem legSect_self (a : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
-    (Y : SmallEtale B S hS P.1)
+    (Y : SmallEtale B S hS P.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z a a ha ha rfl Y m = m :=
   (congrArg (fun ψ => transitionSect B S hS Z.F.obj ψ ha ha Y m)
@@ -261,10 +261,10 @@ theorem legSect_self (a : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
 resulting equality of the two composite charts. -/
 theorem legSect_of_eq {a b : P ⟶ G.objects} (ha : IsEtale B S hS a.hom)
     (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (e : a = b)
-    (Y : SmallEtale B S hS P.1)
+    (Y : SmallEtale B S hS P.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z a b ha hb hab Y m =
-      eqToHom (congrArg (fun V : SmallEtale B S hS G.objects.1 =>
+      eqToHom (congrArg (fun V : SmallEtale B S hS G.objects.obj =>
           Z.F.obj.val.presheaf.obj (.op V))
         (smallEtalePostcomp_obj_congr B S hS ha hb e Y)) m := by
   subst e
@@ -274,7 +274,7 @@ theorem legSect_of_eq {a b : P ⟶ G.objects} (ha : IsEtale B S hS a.hom)
 along `b, c` is reading along `a, c`. -/
 theorem legSect_comp (a b c : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
     (hb : IsEtale B S hS b.hom) (hc : IsEtale B S hS c.hom) (hab : a ≫ φ = b ≫ φ)
-    (hbc : b ≫ φ = c ≫ φ) (hac : a ≫ φ = c ≫ φ) (Y : SmallEtale B S hS P.1)
+    (hbc : b ≫ φ = c ≫ φ) (hac : a ≫ φ = c ≫ φ) (Y : SmallEtale B S hS P.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z b c hb hc hbc Y (legSect B S hS G φ hpb Z a b ha hb hab Y m) =
       legSect B S hS G φ hpb Z a c ha hc hac Y m :=
@@ -286,7 +286,7 @@ theorem legSect_comp (a b c : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
 /-- **The reading is natural in the chart**: restricting a section along a morphism of charts and
 reading it is reading it and restricting the result. -/
 theorem legSect_restrict (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
-    (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) {Y Y' : SmallEtale B S hS P.1}
+    (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) {Y Y' : SmallEtale B S hS P.obj}
     (c : Y' ⟶ Y) (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z a b ha hb hab Y'
         (Z.F.obj.val.map ((smallEtalePostcomp B S hS a ha).map c).op m) =
@@ -304,7 +304,7 @@ theorem legSect_comp_left (q : Q ⟶ P) (hq : IsEtale B S hS q.hom) (a b : P ⟶
     (hab' : (q ≫ a) ≫ φ = (q ≫ b) ≫ φ)
     (hca : QuasiCoherentDescent.EtaleRestrictionComp B S hS q a hq ha hqa)
     (hcb : QuasiCoherentDescent.EtaleRestrictionComp B S hS q b hq hb hqb)
-    (Y : SmallEtale B S hS Q.1)
+    (Y : SmallEtale B S hS Q.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS (q ≫ a) hqa).obj Y))) :
     legSect B S hS G φ hpb Z (q ≫ a) (q ≫ b) hqa hqb hab' Y m =
       legSect B S hS G φ hpb Z a b ha hb hab ((smallEtalePostcomp B S hS q hq).obj Y) m :=

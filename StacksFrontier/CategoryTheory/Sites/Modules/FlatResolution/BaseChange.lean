@@ -346,8 +346,6 @@ local instance : HasColimitsOfShape (Discrete (ULift.{z} Bool))
     (PresheafOfModules.{z} (Stacks.SheafOfModules.Tensor.ringSheaf O).obj) :=
   PresheafOfModules.hasColimitsOfShape _ _
 
-set_option synthInstance.maxHeartbeats 400000 in
--- the `inferInstance` search for colimits of sheaves of modules over `ringSheaf O` is deep
 local instance (priority := high) : HasColimitsOfShape (Discrete (ULift.{z} Bool))
     (_root_.SheafOfModules.{z} (Stacks.SheafOfModules.Tensor.ringSheaf O)) :=
   inferInstance

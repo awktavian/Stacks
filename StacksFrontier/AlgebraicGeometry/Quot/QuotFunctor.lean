@@ -85,9 +85,9 @@ variable (D : QuotSituation B S hS)
 
 /-- The support of an `𝒪_{X_T}`-module, as a subset of the points of `X_T` (Stacks 04KA). -/
 abbrev support (T : SchemesOver D.Y)
-    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
-    Set (points B S hS (D.space T).1) :=
-  supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj G)
+    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    Set (points B S hS (D.space T).obj) :=
+  supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj G)
 
 /-- The projection `X_T ⟶ T` is locally of finite type. -/
 theorem isLocallyOfFiniteType_projection (T : SchemesOver D.Y) :
@@ -101,8 +101,8 @@ theorem isLocallyOfFiniteType_projection (T : SchemesOver D.Y) :
 /-- An `𝒪_{X_T}`-module has *support proper over the test scheme* `T` when its support is a
 closed subset of the points of `X_T` proper over `T`. -/
 abbrev IsProperlySupportedOver (T : SchemesOver D.Y)
-    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) : Prop :=
-  HasProperSupport B S hS (D.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) : Prop :=
+  HasProperSupport B S hS (D.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property
     (D.projection T).hom (D.isLocallyOfFiniteType_projection T)
     ((SheafOfModules.toSheaf _).obj G)
 
@@ -110,7 +110,7 @@ abbrev IsProperlySupportedOver (T : SchemesOver D.Y)
 quasi-coherent module along the morphism `X_U ⟶ X_T` of base changes induced by a morphism
 `U ⟶ T` of test schemes. -/
 theorem isProperlySupportedOver_modulePullback {U T : SchemesOver D.Y} (h : U ⟶ T)
-    (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     (hqc : SheafOfModules.IsQuasicoherentOnSite G)
     (hft : SheafOfModules.IsFiniteTypeOnSite G)
     (hG : D.IsProperlySupportedOver T G) :
@@ -141,7 +141,7 @@ theorem isClosed_support_of_mem {T : SchemesOver D.Y} {K : Subobject (D.baseChan
     (hK : K ∈ D.finitePresentationQuotients T) :
     IsClosed (D.support T (D.quotientModule T K)) :=
   have := hK.2
-  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS (D.space T).1 (D.space T).2
+  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS (D.space T).obj (D.space T).property
     (D.quotientModule T K)
 
 /-- For a quotient in `Quot_{F/X/B}(T)` and a morphism `U ⟶ T` of test schemes, the inverse

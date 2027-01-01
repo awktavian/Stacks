@@ -6,8 +6,6 @@ public import Mathlib.Order.Int.ConditionallyCompleteOrder
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # Right adjoints of exact functors preserve K-injective complexes
 

@@ -39,8 +39,8 @@ theorem topologicalKrullDim_le_of_etale {X Y : Scheme.{u}} (f : X ⟶ Y) [Etale 
   refine iSup_le fun x => ?_
   rw [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
   calc topologicalKrullDimAt (↥(Set.univ : Set X)) x
-      = topologicalKrullDimAt (↥(f ⁻¹' (Set.univ : Set Y))) ⟨x.1, trivial⟩ := rfl
-    _ = _ := topologicalKrullDimAt_preimage_eq_of_etale f Set.univ isClosed_univ ⟨x.1, trivial⟩
+      = topologicalKrullDimAt (↥(f ⁻¹' (Set.univ : Set Y))) ⟨x.val, trivial⟩ := rfl
+    _ = _ := topologicalKrullDimAt_preimage_eq_of_etale f Set.univ isClosed_univ ⟨x.val, trivial⟩
     _ ≤ topologicalKrullDim (↥(Set.univ : Set Y)) := topologicalKrullDimAt_le_topologicalKrullDim _
     _ = topologicalKrullDim Y :=
       IsHomeomorph.topologicalKrullDim_eq _ (Homeomorph.Set.univ Y).isHomeomorph

@@ -163,7 +163,7 @@ theorem exists_section_of_isAlgClosed (k : Type u) [Field k] [IsAlgClosed k]
     apply C.inclusion.map_injective
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id,
       CategoryTheory.Functor.map_preimage, Category.assoc]
-    show e.hom ≫ s₀ ≫ g = _
+    change e.hom ≫ s₀ ≫ g = _
     rw [hs₀, Iso.hom_inv_id]
     rfl
   refine ⟨Over.homMk σl ?_, Over.OverMorphism.ext hσl⟩
@@ -239,13 +239,13 @@ theorem exists_lift_quotientStackMap (f : GroupoidInAlgebraicSpaces.Hom G H)
       fun u hu => by
         have := hu
         exact Functor.isHomLift_map_of_comp_eq M.w (𝟙 V) u
-    exact isHomLift_id_comp_id _ _ _ hc₁ (isHomLift_id_comp_id _ _ _ (hj _ ι₁.hom.2)
-      (isHomLift_id_comp_id _ _ _ hβ (isHomLift_id_comp_id _ _ _ (hj _ ι₂.inv.2) hc₂)))
+    exact isHomLift_id_comp_id _ _ _ hc₁ (isHomLift_id_comp_id _ _ _ (hj _ ι₁.hom.property)
+      (isHomLift_id_comp_id _ _ _ hβ (isHomLift_id_comp_id _ _ _ (hj _ ι₂.inv.property) hc₂)))
   obtain ⟨arr, harr⟩ := exists_evaluationArrow H V _ _ m hm
   obtain ⟨ε, rfl⟩ := hfull.map_surjective arr
   refine ⟨Functor.Fiber.fiberInclusion.map
     (ι₁.inv ≫ (pointwiseToQuotientStackFiber G V).map ε ≫ ι₂.hom),
-    (ι₁.inv ≫ (pointwiseToQuotientStackFiber G V).map ε ≫ ι₂.hom).2, ?_⟩
+    (ι₁.inv ≫ (pointwiseToQuotientStackFiber G V).map ε ≫ ι₂.hom).property, ?_⟩
   have hnat := quotientStackMap_commutes_naturality f
     ((CoGrothendieck.ι (evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
       Grpd.forgetToCat).toPseudofunctor' V).map ε)
@@ -255,7 +255,7 @@ theorem exists_lift_quotientStackMap (f : GroupoidInAlgebraicSpaces.Hom G H)
     rw [← harr]
     exact (congrArg (fun k => (pointwiseToQuotientStack H).map k ≫ c₂)
       (quotientPointwiseMap_map_ι f V ε)).symm.trans hnat
-  show M.map (j₁.inv ≫ (pointwiseToQuotientStack G).map
+  change M.map (j₁.inv ≫ (pointwiseToQuotientStack G).map
       ((CoGrothendieck.ι (evaluationGroupoidFunctor G.toGroupoidInFunctors ⋙
         Grpd.forgetToCat).toPseudofunctor' V).map ε) ≫ j₂.hom) = β
   have hcc := NatTrans.congr_app (congrArg (fun α => BasedNatTrans.toNatTrans α)
@@ -294,7 +294,7 @@ theorem full_evaluation_trivialActionGroupoidHom (φ : G₁ ⟶ G₂) (V : BigFp
   have hsub : ∀ a b : (Space.terminalSpace C S hS).obj.obj (op V), a = b := fun _ _ =>
     @Subsingleton.elim _ (subsingleton_terminalSpace_obj (op V)) _ _
   let X := 𝟙_ (Over (Space.terminalSpace C S hS).obj)
-  let r₂ := ((trivialActionGroupoid G₂).toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ γ).1
+  let r₂ := ((trivialActionGroupoid G₂).toGroupoidInFunctors.evaluationArrowEquiv (op V) _ _ γ).val
   obtain ⟨z, hz⟩ := hV (yonedaEquiv.symm ((fst G₂.obj.X X).left.app (op V) r₂))
   let Z : Over (Space.terminalSpace C S hS).obj := Over.mk (z ≫ G₁.obj.X.hom)
   let l : Z ⟶ G₁.obj.X ⊗ X := lift (Over.homMk z) (toUnit Z)
@@ -305,7 +305,7 @@ theorem full_evaluation_trivialActionGroupoidHom (φ : G₁ ⟶ G₂) (V : BigFp
   have hmap : (trivialActionArrowsMap φ).app (op V) r₁ = r₂ := by
     refine pullback_app_ext G₂.obj.X.hom X.hom (T := V) ?_ (hsub _ _)
     refine (trivialActionArrowsMap_fst_app φ (op V) r₁).trans ?_
-    show φ.hom.hom.hom.left.app (op V) ((fst G₁.obj.X X).left.app (op V) r₁) = _
+    change φ.hom.hom.hom.left.app (op V) ((fst G₁.obj.X X).left.app (op V) r₁) = _
     rw [hfst, ← yonedaEquiv_comp, hz, Equiv.apply_symm_apply]
     rfl
   refine ⟨((trivialActionGroupoid G₁).toGroupoidInFunctors.evaluationArrowEquiv (op V) a b).symm
@@ -356,7 +356,7 @@ theorem liftsTwoArrowsAtGeometricPoints_classifyingMap (φ : G₁ ⟶ G₂)
   obtain ⟨α, hα, hαeq⟩ := exists_isHomLift_preimage e₁.inv.w
     e₁.toEquivalence.fullyFaithfulInverse α' hα'
   refine ⟨α, hα, ?_⟩
-  show e₂.hom.functor.map ((quotientStackMap (trivialActionGroupoidHom φ)).map
+  change e₂.hom.functor.map ((quotientStackMap (trivialActionGroupoidHom φ)).map
     (e₁.inv.functor.map α)) = β
   rw [hαeq, hα'eq, hβ'eq]
 

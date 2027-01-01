@@ -91,6 +91,8 @@ place where the absence of this equivalence was blocking a registration.
 * [Stacks Project, Tag 09C5](https://stacks.math.columbia.edu/tag/09C5)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProEtale.constantCoefficientRingMap_isLocallyInjective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -117,7 +119,7 @@ theorem isSheaf_modulePresheafOverConstantCoefficients
     (F : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{max (u + 1) r w} Λ)) :
     Presheaf.IsSheaf (Scheme.ProEt.topology X)
       ((modulePresheafOverConstantCoefficientsFunctor.{u, r, w} X Λ).obj F).presheaf := by
-  show Presheaf.IsSheaf (Scheme.ProEt.topology X)
+  change Presheaf.IsSheaf (Scheme.ProEt.topology X)
     (F.obj ⋙ forget₂ (ModuleCat.{max (u + 1) r w} Λ) AddCommGrpCat.{max (u + 1) r w})
   exact GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.property
 
@@ -236,19 +238,23 @@ def toCoefficientModuleSheafCompModulePresheafIso :
 `Λ`-modules is faithful: followed by the presheaf-level reading it is the forgetful functor
 followed by restriction of scalars, by
 `AlgebraicGeometry.ProEtale.toCoefficientModuleSheafCompModulePresheafIso`. -/
-instance toCoefficientModuleSheaf_faithful :
+theorem toCoefficientModuleSheaf_faithful :
     (toCoefficientModuleSheaf.{u, r, w} X Λ).Faithful :=
   Functor.Faithful.of_comp_iso
     (toCoefficientModuleSheafCompModulePresheafIso.{u, r, w} X Λ)
+
+attribute [local instance] AlgebraicGeometry.ProEtale.toCoefficientModuleSheaf_faithful
 
 /-- Reading a sheaf of modules over the constant coefficient ring sheaf as a sheaf of
 `Λ`-modules is full: followed by the faithful presheaf-level reading it is the forgetful functor
 followed by restriction of scalars, by
 `AlgebraicGeometry.ProEtale.toCoefficientModuleSheafCompModulePresheafIso`. -/
-instance toCoefficientModuleSheaf_full :
+theorem toCoefficientModuleSheaf_full :
     (toCoefficientModuleSheaf.{u, r, w} X Λ).Full :=
   Functor.Full.of_comp_faithful_iso
     (toCoefficientModuleSheafCompModulePresheafIso.{u, r, w} X Λ)
+
+attribute [local instance] AlgebraicGeometry.ProEtale.toCoefficientModuleSheaf_full
 
 /-- **The counit of the equivalence.** A sheaf of modules over the constant coefficient ring
 sheaf is recovered from the sheaf of `Λ`-modules of its sections: the comparison is the counit of
@@ -270,13 +276,6 @@ def constantCoefficientsCounitIso :
     asIso (PresheafOfModules.sheafificationAdjunction.{max (u + 1) r w}
       (constantCoefficientRingMap.{u, r, w} X Λ)).counit
 
-/-- **The change of coefficients is essentially surjective.** Every sheaf of modules over the
-constant coefficient ring sheaf comes from the sheaf of `Λ`-modules of its sections. -/
-instance moduleSheafOverConstantCoefficientsFunctor_essSurj :
-    (moduleSheafOverConstantCoefficientsFunctor.{u, r, w} X Λ).EssSurj :=
-  ⟨fun N => ⟨(toCoefficientModuleSheaf.{u, r, w} X Λ).obj N,
-    ⟨(constantCoefficientsCounitIso.{u, r, w} X Λ).app N⟩⟩⟩
-
 /-- A sheaf of `Λ`-modules is recovered from its reading over the constant coefficient ring
 sheaf. At the presheaf level the comparison is the sheafification unit, invertible because the
 presheaf of modules is already a sheaf, followed by
@@ -297,10 +296,12 @@ def coefficientModuleSheafUnitIsoApp
 
 /-- **Reading a sheaf of modules over the constant coefficient ring sheaf as a sheaf of
 `Λ`-modules is essentially surjective.** -/
-instance toCoefficientModuleSheaf_essSurj :
+theorem toCoefficientModuleSheaf_essSurj :
     (toCoefficientModuleSheaf.{u, r, w} X Λ).EssSurj :=
   ⟨fun F => ⟨(moduleSheafOverConstantCoefficientsFunctor.{u, r, w} X Λ).obj F,
     ⟨coefficientModuleSheafUnitIsoApp.{u, r, w} X Λ F⟩⟩⟩
+
+attribute [local instance] AlgebraicGeometry.ProEtale.toCoefficientModuleSheaf_essSurj
 
 /-- **Reading a sheaf of modules over the constant coefficient ring sheaf as a sheaf of
 `Λ`-modules is an equivalence of categories.** -/
@@ -344,9 +345,11 @@ binary products and the zero object. Its quasi-inverse
 `AlgebraicGeometry.ProEtale.moduleSheafOverConstantCoefficientsFunctor` is already known to be
 additive; this is what the two readings need in order to agree on complexes, and so on the
 derived categories. -/
-instance toCoefficientModuleSheaf_additive :
+theorem toCoefficientModuleSheaf_additive :
     (toCoefficientModuleSheaf.{u, r, w} X Λ).Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.ProEtale.toCoefficientModuleSheaf_additive
 
 /-- **The equivalence `SheafOfModules Λ̲ ≌ Sheaf (Scheme.ProEt.topology X) (ModuleCat Λ)`.** A
 sheaf of modules over the constant coefficient ring sheaf on the small pro-étale site of `X` is

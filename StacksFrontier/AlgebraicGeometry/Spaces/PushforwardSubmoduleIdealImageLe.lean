@@ -40,25 +40,25 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {g : Z ⟶ X} {hg : yoneda.relativelyRepresentable g.hom}
   (t : chartBaseChangeStructureModule B S hS g hg ⟶ chartBaseChangeStructureModule B S hS f hf)
   (M : ((smallBaseChangeModulePushforward.{u, u} B S hS g hg).obj
-    (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.1 Z.2))).Submodule)
-  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).Submodule)
+    (SheafOfModules.unit (smallEtaleRingSheaf B S hS Z.obj Z.property))).Submodule)
+  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).Submodule)
 
 /-- Over an affine chart, the image of a section of `g_*(ℳ · 𝒪_Z)` lies in `f_*ℐ`. -/
 private theorem mem_pushforwardSubmodule_of_mem_submoduleIdeal_of_isAffine
-    (hmul : ∀ (Q : SmallEtale B S hS X.1)
+    (hmul : ∀ (Q : SmallEtale B S hS X.obj)
       (a b : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         t.val.app (op Q) (a * b) =
           @HMul.hMul (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)) instHMul
             (t.val.app (op Q) a) (t.val.app (op Q) b))
-    (hMc : IsCartesianOnAffineCharts (hF := X.2) M.toSheafOfModules)
+    (hMc : IsCartesianOnAffineCharts (hF := X.property) M.toSheafOfModules)
     (haff : IsAffineHom B S hS g.hom)
-    (hM : ∀ (Q : SmallEtale B S hS X.1)
+    (hM : ∀ (Q : SmallEtale B S hS X.obj)
       (m : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         m ∈ M.obj (op Q) → t.val.app (op Q) m ∈ (pushforwardSubmodule B S hS f hf _ I).obj (op Q))
-    (Q : SmallEtale B S hS X.1)
-    (hQ : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj Q))
+    (Q : SmallEtale B S hS X.obj)
+    (hQ : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj Q))
     {x : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)}
     (hx : x ∈ (submoduleIdeal B S hS g hg M).obj (op ((smallBaseChange B S hS g hg).obj Q))) :
     t.val.app (op Q) x ∈ (pushforwardSubmodule B S hS f hf _ I).obj (op Q) := by
@@ -79,25 +79,25 @@ private theorem mem_pushforwardSubmodule_of_mem_submoduleIdeal_of_isAffine
 
 /-- Over any chart, the image of a section of `g_*(ℳ · 𝒪_Z)` lies in `f_*ℐ`. -/
 private theorem mem_pushforwardSubmodule_of_mem_submoduleIdeal
-    (hmul : ∀ (Q : SmallEtale B S hS X.1)
+    (hmul : ∀ (Q : SmallEtale B S hS X.obj)
       (a b : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         t.val.app (op Q) (a * b) =
           @HMul.hMul (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)) instHMul
             (t.val.app (op Q) a) (t.val.app (op Q) b))
-    (hMc : IsCartesianOnAffineCharts (hF := X.2) M.toSheafOfModules)
+    (hMc : IsCartesianOnAffineCharts (hF := X.property) M.toSheafOfModules)
     (haff : IsAffineHom B S hS g.hom)
-    (hM : ∀ (Q : SmallEtale B S hS X.1)
+    (hM : ∀ (Q : SmallEtale B S hS X.obj)
       (m : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         m ∈ M.obj (op Q) → t.val.app (op Q) m ∈ (pushforwardSubmodule B S hS f hf _ I).obj (op Q))
-    (W : SmallEtale B S hS X.1)
+    (W : SmallEtale B S hS X.obj)
     {x : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj W)}
     (hx : x ∈ (submoduleIdeal B S hS g hg M).obj (op ((smallBaseChange B S hS g hg).obj W))) :
     t.val.app (op W) x ∈ (pushforwardSubmodule B S hS f hf _ I).obj (op W) := by
-  obtain ⟨ι, Zc, c, hZaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.1 W
+  obtain ⟨ι, Zc, c, hZaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.obj W
   refine (pushforwardSubmodule B S hS f hf _ I).isSheaf (t.val.app (op W) x)
-    ((SmallEtale.topology B S hS X.1).superset_covering ?_ hcov)
+    ((SmallEtale.topology B S hS X.obj).superset_covering ?_ hcov)
   intro V h hh
   obtain ⟨j, k, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hh
   have hj : t.val.app (op (Zc j))
@@ -109,7 +109,7 @@ private theorem mem_pushforwardSubmodule_of_mem_submoduleIdeal
   have hj' : (chartBaseChangeStructureModule B S hS f hf).val.map (c j).op (t.val.app (op W) x) ∈
       (pushforwardSubmodule B S hS f hf _ I).obj (op (Zc j)) :=
     (PresheafOfModules.naturality_apply (X := op W) (Y := op (Zc j)) t.val (c j).op x) ▸ hj
-  show (chartBaseChangeStructureModule B S hS f hf).val.map ((c j).op ≫ k.op)
+  change (chartBaseChangeStructureModule B S hS f hf).val.map ((c j).op ≫ k.op)
     (t.val.app (op W) x) ∈ (pushforwardSubmodule B S hS f hf _ I).obj (op V)
   exact (congrArg (· ∈ (pushforwardSubmodule B S hS f hf _ I).obj (op V))
     (PresheafOfModules.map_comp_apply (U := op W) (V := op (Zc j)) (W := op V)
@@ -122,23 +122,23 @@ affine, `t : g_*𝒪_Z ⟶ f_*𝒪_Y` a map of `𝒪_X`-modules which is multipl
 `t` maps `ℳ` into `f_*ℐ`.  Then the image under `t` of the direct image `g_*(ℳ · 𝒪_Z)` of the
 ideal generated by `ℳ` lies in `f_*ℐ`. -/
 theorem imageSubmodule_pushforwardSubmodule_submoduleIdeal_le
-    (hmul : ∀ (Q : SmallEtale B S hS X.1)
+    (hmul : ∀ (Q : SmallEtale B S hS X.obj)
       (a b : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         t.val.app (op Q) (a * b) =
           @HMul.hMul (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q))
             (chartSectionsRing B S hS Y ((smallBaseChange B S hS f hf).obj Q)) instHMul
             (t.val.app (op Q) a) (t.val.app (op Q) b))
-    (hMc : IsCartesianOnAffineCharts (hF := X.2) M.toSheafOfModules)
+    (hMc : IsCartesianOnAffineCharts (hF := X.property) M.toSheafOfModules)
     (haff : IsAffineHom B S hS g.hom)
-    (hM : ∀ (Q : SmallEtale B S hS X.1)
+    (hM : ∀ (Q : SmallEtale B S hS X.obj)
       (m : chartSectionsRing B S hS Z ((smallBaseChange B S hS g hg).obj Q)),
         m ∈ M.obj (op Q) → t.val.app (op Q) m ∈ (pushforwardSubmodule B S hS f hf _ I).obj (op Q)) :
     imageSubmodule ((pushforwardSubmodule B S hS g hg _ (submoduleIdeal B S hS g hg M)).ι ≫ t) ≤
       pushforwardSubmodule B S hS f hf _ I := by
   rintro ⟨Q⟩ y hy
   refine (pushforwardSubmodule B S hS f hf _ I).isSheaf y
-    ((SmallEtale.topology B S hS X.1).superset_covering ?_ hy)
+    ((SmallEtale.topology B S hS X.obj).superset_covering ?_ hy)
   intro W h hh
   obtain ⟨⟨x, hx⟩, hxy⟩ := (sieveOfSection_rangeSubmodule_apply
     ((pushforwardSubmodule B S hS g hg _ (submoduleIdeal B S hS g hg M)).ι ≫ t) y h).1 hh

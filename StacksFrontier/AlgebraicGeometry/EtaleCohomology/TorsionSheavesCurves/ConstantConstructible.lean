@@ -23,6 +23,10 @@ the same lemma along the continuous and cocontinuous functor of composition with
 * `Stacks.EtaleCohomology.etaleRestrictionConstantSheafIso`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -56,6 +60,7 @@ theorem isConstructibleEtaleSheaf_constantSheaf (X : Scheme.{u}) (M : AddCommGrp
   let B := BigEtaleSite.containing X
   have hX : B.Contains X := BigEtaleSite.contains_containing X
   refine ⟨B, hX, ?_⟩
+  have := AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   have : ∀ X' : (X.Etale)ᵒᵖ, HasLimitsOfShape (StructuredArrow X'
       (SmallEtale.toEtaleSite B X hX).op) AddCommGrpCat.{u + 1} :=
     fun _ ↦ hasLimitsOfShape_of_essentiallySmall.{u} _ _

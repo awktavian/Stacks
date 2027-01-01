@@ -45,8 +45,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `U = U' ×_Q Z`. This is Stacks 05ZH together with Stacks 05ZR. -/
 def C1573.SchemeChartLiftProperty : Prop :=
   ∀ {Z Q : AlgebraicSpaces B S hS} (j : Z ⟶ Q), IsThickeningHom B S hS j →
-    ∀ (U : BigFppfOver B S hS) (m : yoneda.obj U ⟶ Z.1), IsEtale B S hS m →
-      ∃ (U' : BigFppfOver B S hS) (m' : yoneda.obj U' ⟶ Q.1) (k : U ⟶ U'),
+    ∀ (U : BigFppfOver B S hS) (m : yoneda.obj U ⟶ Z.obj), IsEtale B S hS m →
+      ∃ (U' : BigFppfOver B S hS) (m' : yoneda.obj U' ⟶ Q.obj) (k : U ⟶ U'),
         IsEtale B S hS m' ∧ IsPullback (yoneda.map k) m m' j.hom
 
 /-! ### The base change of a thickening of schemes to an algebraic space -/
@@ -54,7 +54,7 @@ def C1573.SchemeChartLiftProperty : Prop :=
 /-- A morphism of algebraic spaces cartesian over a thickening of schemes of the site is a
 thickening. -/
 theorem C1573.isThickeningHom_of_isPullback_yoneda {Z Q : AlgebraicSpaces B S hS}
-    {X X' : BigFppfOver B S hS} (j : Z ⟶ Q) (π : Z.1 ⟶ yoneda.obj X) (ρ : Q.1 ⟶ yoneda.obj X')
+    {X X' : BigFppfOver B S hS} (j : Z ⟶ Q) (π : Z.obj ⟶ yoneda.obj X) (ρ : Q.obj ⟶ yoneda.obj X')
     (i : X ⟶ X')
     (hi : Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme B S hS).map i))
     (h : IsPullback j.hom π ρ (yoneda.map i)) : IsThickeningHom B S hS j := by
@@ -110,7 +110,7 @@ theorem C1573.isThickeningHom_fst_of_isPullback {W X Z Y : AlgebraicSpaces B S h
 the conclusion of Stacks 05ZR, in the morphism form. -/
 def C1573.ThickeningRepresentableProperty : Prop :=
   ∀ {X X' : AlgebraicSpaces B S hS} (i : X ⟶ X'), IsThickeningHom B S hS i →
-    X.1.IsRepresentable → X'.1.IsRepresentable
+    X.obj.IsRepresentable → X'.obj.IsRepresentable
 
 /-- **Étale scheme charts lift along thickenings**, from Stacks 05ZH and Stacks 05ZR. -/
 theorem C1573.schemeChartLiftProperty_of_thickeningRepresentable
@@ -127,27 +127,27 @@ theorem C1573.schemeChartLiftProperty_of_thickeningRepresentable
   have hpb := (spacesBaseChange B S hS j).isPullback Wo
   set pr := (spacesBaseChange B S hS j).projection.app Wo
   have hthW : IsThickeningHom B S hS pr := isThickeningHom_fst_of_isPullback B S hS hpb hj
-  let eU : bc.1.left ≅
+  let eU : bc.obj.left ≅
       (⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩ : AlgebraicSpaces B S hS) :=
     (Over.forget Z).mapIso ((ObjectProperty.ι _).mapIso eW)
-  have hbcrep : bc.1.left.1.IsRepresentable :=
+  have hbcrep : bc.obj.left.obj.IsRepresentable :=
     Functor.IsRepresentable.mk' ((ObjectProperty.ι _).mapIso eU).symm
-  have hWrep : Wo.1.left.1.IsRepresentable := hrep pr hthW hbcrep
-  set U' := Wo.1.left.1.reprX
-  let φ : yoneda.obj U' ≅ Wo.1.left.1 := Wo.1.left.1.reprW
-  refine ⟨U', φ.hom ≫ Wo.1.hom.hom, yoneda.preimage (eU.inv.hom ≫ pr.hom ≫ φ.inv), ?_, ?_⟩
-  · exact isEtale_comp B S hS (isEtale_of_isIso B S hS φ.hom) Wo.2
+  have hWrep : Wo.obj.left.obj.IsRepresentable := hrep pr hthW hbcrep
+  set U' := Wo.obj.left.obj.reprX
+  let φ : yoneda.obj U' ≅ Wo.obj.left.obj := Wo.obj.left.obj.reprW
+  refine ⟨U', φ.hom ≫ Wo.obj.hom.hom, yoneda.preimage (eU.inv.hom ≫ pr.hom ≫ φ.inv), ?_, ?_⟩
+  · exact isEtale_comp B S hS (isEtale_of_isIso B S hS φ.hom) Wo.property
   · rw [yoneda.map_preimage]
-    have hm' : eU.hom.hom ≫ m = bc.1.hom.hom :=
-      congrArg (·.hom) (Over.w eW.hom.hom : eW.hom.hom.left ≫ Uo.1.hom = bc.1.hom)
+    have hm' : eU.hom.hom ≫ m = bc.obj.hom.hom :=
+      congrArg (·.hom) (Over.w eW.hom.hom : eW.hom.hom.left ≫ Uo.obj.hom = bc.obj.hom)
     refine IsPullback.of_iso (AlgebraicSpaces.isPullback_hom B S hS hpb)
       ((ObjectProperty.ι _).mapIso eU) φ.symm (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-    · show pr.hom ≫ φ.inv = eU.hom.hom ≫ eU.inv.hom ≫ pr.hom ≫ φ.inv
+    · change pr.hom ≫ φ.inv = eU.hom.hom ≫ eU.inv.hom ≫ pr.hom ≫ φ.inv
       rw [← Category.assoc eU.hom.hom, ← InducedCategory.comp_hom, eU.hom_inv_id]
       rfl
-    · show bc.1.hom.hom ≫ 𝟙 _ = eU.hom.hom ≫ m
+    · change bc.obj.hom.hom ≫ 𝟙 _ = eU.hom.hom ≫ m
       rw [Category.comp_id, hm']
-    · show Wo.1.hom.hom ≫ 𝟙 _ = φ.inv ≫ φ.hom ≫ Wo.1.hom.hom
+    · change Wo.obj.hom.hom ≫ 𝟙 _ = φ.inv ≫ φ.hom ≫ Wo.obj.hom.hom
       simp
     · simp
 

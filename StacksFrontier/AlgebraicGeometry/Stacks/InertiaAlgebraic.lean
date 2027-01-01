@@ -84,10 +84,7 @@ private theorem nonempty_isEquivalenceOver_toFibreProduct
     Nonempty (IsEquivalenceOver (RelativeInertia.π f.hom.toFunctor ⋙ 𝒳.val.p)
       (RelativeInertia.FibreProduct.structureFunctor 𝒳.val.p 𝒴.val.p f.hom.toFunctor f.hom.w)
       (RelativeInertia.toFibreProduct 𝒳.val.p 𝒴.val.p f.hom.toFunctor f.hom.w)) :=
-  have := 𝒳.isFiberedInGroupoids.isFibered
-  have := 𝒴.isFiberedInGroupoids.isFibered
   RelativeInertia.isEquivalenceOver_toFibreProduct 𝒳.val.p 𝒴.val.p f.hom.toFunctor f.hom.w
-    (Functor.IsFiberedInGroupoids.isFibredOneMorphism 𝒴.isFiberedInGroupoids f.hom.w)
 
 /-- The relative inertia of a 1-morphism of categories fibred in groupoids over the big fppf
 site of `S` is again fibred in groupoids. -/

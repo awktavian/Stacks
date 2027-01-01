@@ -59,23 +59,24 @@ stronger than in the full subcategory of the quasi-coherent algebras. -/
 the colimit, among all algebra sheaves, of a system of quasi-coherent algebras of finite \
 presentation indexed by a nonempty directed poset"]
 theorem exists_directed_isFinitePresentation_algebra_of_isQuasiCompactSpace
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (hA : A.IsQuasicoherent) :
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (hA : A.IsQuasicoherent) :
     ∃ (J : Type u) (_ : PartialOrder J) (_ : Nonempty J) (_ : IsDirected J (· ≤ ·))
-      (E : J ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2) (ψ : E ⟶ (Functor.const J).obj A)
+      (E : J ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property) (ψ : E ⟶ (Functor.const J).obj A)
       (_ : IsColimit (Cocone.mk A ψ)),
       ∀ j, (E.obj j).IsQuasicoherent ∧ (E.obj j).IsFinitePresentation := by
   obtain ⟨K, inst, hK, D, φ, hD, ⟨hc⟩⟩ :=
-    exists_isColimit_isFinitePresentation_quasicoherentAlgebra B S hS X.1 X.2
+    exists_isColimit_isFinitePresentation_quasicoherentAlgebra B S hS X.obj X.property
       (fun G hG => exists_small_isFilteredColimit_isFinitePresentation B S hS B.contains_terminal
-        X.2 hqc hqs G hG)
+        X.property hqc hqs G hG)
       (fun G _ => nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs B S hS
-        B.contains_terminal X.1 X.2 hqc hqs G)
+        B.contains_terminal X.obj X.property hqc hqs G)
       A hA
   have : FinallySmall.{u} K := finallySmall_of_essentiallySmall.{u, u, u} K
   exact Stacks.DirectedCokernelSystem.exists_directed_of_filtered_colimit
-    (fun C : AlgebraSheaf.{u, u} B S hS X.1 X.2 => C.IsQuasicoherent ∧ C.IsFinitePresentation)
+    (fun C : AlgebraSheaf.{u, u} B S hS X.obj X.property => C.IsQuasicoherent ∧
+        C.IsFinitePresentation)
     D A φ hc hD
 
 /-- **Stacks 082A in the category of quasi-coherent algebras.**  Let `Y` be a quasi-compact and

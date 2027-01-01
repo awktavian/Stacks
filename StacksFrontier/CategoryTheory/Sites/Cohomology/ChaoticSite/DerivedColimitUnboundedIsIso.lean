@@ -154,7 +154,6 @@ theorem isIso_unboundedComparison_of_isPointResolutions
     (hcompact : ∀ i, IsCompactObject.{u} (S i))
     (hS : (ObjectProperty.ofObj S).IsSeparating) :
     IsIso (unboundedComparison f D) := by
-  have : HasCoproducts.{u} D := fun K ↦ inferInstance
   have : EnoughProjectives D :=
     CategoryTheory.Limits.enoughProjectives_of_isSeparating_projective S hS
   exact isIso_unboundedComparison_of_isIso_app_freeYoneda f D S hcompact hS fun W i ↦

@@ -174,8 +174,8 @@ variable {A B C : Scheme.{u}} (g : A ⟶ B) (h : B ⟶ C) (k : A ⟶ C) (w : g �
 def pullCompIso : pull h ⋙ pull g ≅ pull k :=
   Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical g.toLRSHom.toShHom
       h.toLRSHom.toShHom ≪≫
-    StacksDraft.DerivedModel.derivedPullbackCongr (by
-      rw [← w, Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom])
+    StacksDraft.DerivedModel.derivedPullbackCongr (X := A.toSheafedSpace) (Z := C.toSheafedSpace)
+      (by rw [← w, Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom])
 
 /-- **The composition isomorphism of derived pullback at the two models**: `Lg^* Lh^* ≅ Lk^*` at
 the standard model, read through the comparisons of the models, is the one of the locally small

@@ -118,7 +118,7 @@ larger subfunctor is injective on points because it is a monomorphism.
 
 This is the surjectivity clause of [Stacks Project, Tag 05ZK], part (1), for the inclusion
 `G ⊆ H` rather than for `H ⊆ X`. -/
-theorem surjective_pointsMap_homOfLe (G H : Subfunctor X.1) [Mono H.ι]
+theorem surjective_pointsMap_homOfLe (G H : Subfunctor X.obj) [Mono H.ι]
     (hG : IsThickening B S hS X G) (hGH : G ≤ H) :
     Function.Surjective (pointsMap B S hS G.toFunctor (Subfunctor.homOfLe hGH)) := by
   intro y
@@ -136,11 +136,11 @@ smaller one, by the inclusion-reversal clause of [Stacks Project, Tag 03MB].
 The two closed subspaces are given as a subfunctor together with a closedness proof, rather
 than as elements of `AlgebraicGeometry.Space.ClosedSubspaces`, because that is the shape
 `AlgebraicGeometry.Space.IsNthOrderThickening` presents its order condition in. -/
-theorem definingIdealAt_pow_eq_bot_of_le {n : ℕ} (G H : Subfunctor X.1)
+theorem definingIdealAt_pow_eq_bot_of_le {n : ℕ} (G H : Subfunctor X.obj)
     (hG : IsClosedSubspace B S hS G) (hH : IsClosedSubspace B S hS H) (hGH : G ≤ H)
-    (h : ∀ U : SmallEtale B S hS X.1,
+    (h : ∀ U : SmallEtale B S hS X.obj,
       definingIdealAt B S hS X ⟨G, hG⟩ (op U) ^ (n + 1) = ⊥)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     definingIdealAt B S hS X ⟨H, hH⟩ (op U) ^ (n + 1) = ⊥ := by
   have hle := definingIdealAt_antitone B S hS X ⟨G, hG⟩ ⟨H, hH⟩ hGH U
   have hb := h U
@@ -149,7 +149,7 @@ theorem definingIdealAt_pow_eq_bot_of_le {n : ℕ} (G H : Subfunctor X.1)
   exact le_antisymm ((Submodule.pow_le_pow_of_le hle (n + 1)).trans hb.le) bot_le
 
 /-- **A closed subspace containing a thickening of order `n` is a thickening of order `n`.** -/
-theorem isNthOrderThickening_of_le {n : ℕ} (G H : Subfunctor X.1)
+theorem isNthOrderThickening_of_le {n : ℕ} (G H : Subfunctor X.obj)
     (hH : IsClosedSubspace B S hS H)
     (hG : IsNthOrderThickening B S hS n X G) (hGH : G ≤ H) :
     IsNthOrderThickening B S hS n X H :=
@@ -159,12 +159,12 @@ theorem isNthOrderThickening_of_le {n : ℕ} (G H : Subfunctor X.1)
 /-- **A quasi-coherent sheaf of ideals inside the defining ideal sheaf of a closed subspace cuts
 out a closed subspace containing it.**  The subspace is produced by the surjectivity half of
 [Stacks Project, Tag 03MB], and the containment is its injectivity half read backwards. -/
-theorem exists_closedSubspace_definingIdealSheaf_eq_of_le (Z : ClosedSubspaces B S hS X.1)
+theorem exists_closedSubspace_definingIdealSheaf_eq_of_le (Z : ClosedSubspaces B S hS X.obj)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN : N.toSheafOfModules.IsQuasicoherentOnSite)
     (hNZ : N ≤ definingIdealSheaf B S hS X Z) :
-    ∃ Z' : ClosedSubspaces B S hS X.1,
-      definingIdealSheaf B S hS X Z' = N ∧ Z.1 ≤ Z'.1 := by
+    ∃ Z' : ClosedSubspaces B S hS X.obj,
+      definingIdealSheaf B S hS X Z' = N ∧ Z.val ≤ Z'.val := by
   obtain ⟨Z', hZ'⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X N hN
   refine ⟨Z', hZ', le_of_definingIdealSheaf_le B S hS X Z Z' ?_⟩
   rw [hZ']
@@ -178,17 +178,17 @@ subspace `Z' ⊆ X` which contains `Z` and is itself a thickening of order `n`.
 This is the space-level replacement for the passage to a closed subscheme of a scheme in the
 proof of [Stacks Project, Tag 06D8]. -/
 theorem exists_isNthOrderThickening_definingIdealSheaf_eq_of_le {n : ℕ}
-    (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsNthOrderThickening B S hS n X Z.1)
+    (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsNthOrderThickening B S hS n X Z.val)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN : N.toSheafOfModules.IsQuasicoherentOnSite)
     (hNZ : N ≤ definingIdealSheaf B S hS X Z) :
-    ∃ Z' : ClosedSubspaces B S hS X.1,
-      definingIdealSheaf B S hS X Z' = N ∧ Z.1 ≤ Z'.1 ∧
-        IsNthOrderThickening B S hS n X Z'.1 := by
+    ∃ Z' : ClosedSubspaces B S hS X.obj,
+      definingIdealSheaf B S hS X Z' = N ∧ Z.val ≤ Z'.val ∧
+        IsNthOrderThickening B S hS n X Z'.val := by
   obtain ⟨Z', hN', hle⟩ :=
     exists_closedSubspace_definingIdealSheaf_eq_of_le B S hS X Z N hN hNZ
-  exact ⟨Z', hN', hle, isNthOrderThickening_of_le B S hS X Z.1 Z'.1 Z'.2 hZ hle⟩
+  exact ⟨Z', hN', hle, isNthOrderThickening_of_le B S hS X Z.val Z'.val Z'.property hZ hle⟩
 
 /-- **The subspace cut out by a quasi-coherent sub-ideal of a first-order thickening.**  The
 case `n = 1` of `AlgebraicGeometry.Space.exists_isNthOrderThickening_definingIdealSheaf_eq_of_le`,
@@ -196,14 +196,14 @@ which is the one the proof of [Stacks Project, Tag 06D8] uses: there `Z ⊆ X` i
 first-order thickening of `Z` over `X'` and `N` is the summand `𝒞_{Z/X}` of its defining ideal
 sheaf. -/
 theorem exists_isFirstOrderThickening_definingIdealSheaf_eq_of_le
-    (Z : ClosedSubspaces B S hS X.1)
-    (hZ : IsFirstOrderThickening B S hS X Z.1)
+    (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : IsFirstOrderThickening B S hS X Z.val)
     (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hN : N.toSheafOfModules.IsQuasicoherentOnSite)
     (hNZ : N ≤ definingIdealSheaf B S hS X Z) :
-    ∃ Z' : ClosedSubspaces B S hS X.1,
-      definingIdealSheaf B S hS X Z' = N ∧ Z.1 ≤ Z'.1 ∧
-        IsFirstOrderThickening B S hS X Z'.1 :=
+    ∃ Z' : ClosedSubspaces B S hS X.obj,
+      definingIdealSheaf B S hS X Z' = N ∧ Z.val ≤ Z'.val ∧
+        IsFirstOrderThickening B S hS X Z'.val :=
   exists_isNthOrderThickening_definingIdealSheaf_eq_of_le B S hS X Z hZ N hN hNZ
 
 end AlgebraicGeometry.Space

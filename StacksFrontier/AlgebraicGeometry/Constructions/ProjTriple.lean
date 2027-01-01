@@ -163,7 +163,7 @@ variable {S : Type u} {σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClas
 /-- A homogeneous element of degree exactly `d` read as an element of the Veronese subring
 `S^{(d)}`: it lies in the degree one piece `S_{1 · d}`. -/
 def veroneseOfDegree (d : ℕ) (f : 𝒮 d) : veroneseSubring 𝒮 d :=
-  ⟨(f : S), mem_veroneseSubring_of_mem 𝒮 (n := 1) (by rw [one_mul]; exact f.2)⟩
+  ⟨(f : S), mem_veroneseSubring_of_mem 𝒮 (n := 1) (by rw [one_mul]; exact f.property)⟩
 
 omit [AddSubgroupClass σ S] [GradedRing 𝒮] in
 /-- The underlying element of `S` of `veroneseOfDegree 𝒮 d f` is `f`. -/

@@ -766,12 +766,12 @@ cartesian lift of `k` is the chosen cartesian lift of `g` followed by `f`. -/
 noncomputable def pullbackFiberOfHom {x y : 𝒳} (f : x ⟶ y) {V : 𝒮} (g : V ⟶ p.obj x)
     (k : V ⟶ p.obj y) (h : g ≫ p.map f = k) :
     pullbackFiber p (fiberSelf p x) g ⟶ pullbackFiber p (fiberSelf p y) k :=
-  have : p.IsHomLift k (IsPreFibered.pullbackMap (fiberSelf p x).2 g ≫ f) := by
-    have h0 : p.IsHomLift (g ≫ p.map f) (IsPreFibered.pullbackMap (fiberSelf p x).2 g ≫ f) :=
+  have : p.IsHomLift k (IsPreFibered.pullbackMap (fiberSelf p x).property g ≫ f) := by
+    have h0 : p.IsHomLift (g ≫ p.map f) (IsPreFibered.pullbackMap (fiberSelf p x).property g ≫ f) :=
       inferInstance
     rwa [h] at h0
-  ⟨IsCartesian.map p k (IsPreFibered.pullbackMap (fiberSelf p y).2 k)
-      (IsPreFibered.pullbackMap (fiberSelf p x).2 g ≫ f),
+  ⟨IsCartesian.map p k (IsPreFibered.pullbackMap (fiberSelf p y).property k)
+      (IsPreFibered.pullbackMap (fiberSelf p x).property g ≫ f),
     IsCartesian.map_isHomLift p k _ _⟩
 
 /-- The equation that determines `CategoryTheory.Functor.pullbackFiberOfHom`. -/
@@ -779,14 +779,14 @@ noncomputable def pullbackFiberOfHom {x y : 𝒳} (f : x ⟶ y) {V : 𝒮} (g : 
 theorem pullbackFiberOfHom_fac {x y : 𝒳} (f : x ⟶ y) {V : 𝒮} (g : V ⟶ p.obj x) (k : V ⟶ p.obj y)
     (h : g ≫ p.map f = k) :
     Fiber.fiberInclusion.map (pullbackFiberOfHom f g k h) ≫
-        IsPreFibered.pullbackMap (fiberSelf p y).2 k =
-      IsPreFibered.pullbackMap (fiberSelf p x).2 g ≫ f :=
-  have : p.IsHomLift k (IsPreFibered.pullbackMap (fiberSelf p x).2 g ≫ f) := by
-    have h0 : p.IsHomLift (g ≫ p.map f) (IsPreFibered.pullbackMap (fiberSelf p x).2 g ≫ f) :=
+        IsPreFibered.pullbackMap (fiberSelf p y).property k =
+      IsPreFibered.pullbackMap (fiberSelf p x).property g ≫ f :=
+  have : p.IsHomLift k (IsPreFibered.pullbackMap (fiberSelf p x).property g ≫ f) := by
+    have h0 : p.IsHomLift (g ≫ p.map f) (IsPreFibered.pullbackMap (fiberSelf p x).property g ≫ f) :=
       inferInstance
     rwa [h] at h0
-  IsCartesian.fac p k (IsPreFibered.pullbackMap (fiberSelf p y).2 k)
-    (IsPreFibered.pullbackMap (fiberSelf p x).2 g ≫ f)
+  IsCartesian.fac p k (IsPreFibered.pullbackMap (fiberSelf p y).property k)
+    (IsPreFibered.pullbackMap (fiberSelf p x).property g ≫ f)
 
 /-- A morphism of `𝒳`, viewed as a morphism of the descent pairs of its source and target. -/
 @[implicit_reducible]
@@ -801,8 +801,8 @@ noncomputable def DescentPairData.ofHom {x y : 𝒳} (f : x ⟶ y) :
       map := fun _ g _ k _ h ↦ pullbackFiberOfHom f g k h
       map_glue := fun _ _ _ g _ g' _ k hk h k' hk' h' ε ε' heq ↦ by
         have hc : p.IsCartesian (ε' ≫ k')
-            (IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p y) k').2 ε' ≫
-              IsPreFibered.pullbackMap (fiberSelf p y).2 k') := inferInstance
+            (IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p y) k').property ε' ≫
+              IsPreFibered.pullbackMap (fiberSelf p y).property k') := inferInstance
         refine fiber_hom_ext_of_cartesian (ε' ≫ k') _ hc _ _ ?_
         simp [SieveDescentDatum.ofFiber_iso, Functor.map_comp, Category.assoc,
           pullbackFiberComparison_hom_fac, pullbackFiberComparison_hom_fac_assoc,
@@ -825,8 +825,8 @@ theorem DescentPairData.ofHom_map {x y : 𝒳} (f : x ⟶ y) {V : 𝒮} (g : V �
 with the chosen cartesian lift. -/
 private theorem pullbackFiber_hom_ext {x : 𝒳} {V : 𝒮} (g : V ⟶ p.obj x) {a : p.Fiber V}
     {m n : a ⟶ pullbackFiber p (fiberSelf p x) g}
-    (h : Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap (fiberSelf p x).2 g =
-      Fiber.fiberInclusion.map n ≫ IsPreFibered.pullbackMap (fiberSelf p x).2 g) : m = n :=
+    (h : Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap (fiberSelf p x).property g =
+      Fiber.fiberInclusion.map n ≫ IsPreFibered.pullbackMap (fiberSelf p x).property g) : m = n :=
   fiber_hom_ext_of_cartesian g _ inferInstance _ _ h
 
 /-- The morphism of fibres induced by an identity is the identity. -/
@@ -879,12 +879,13 @@ noncomputable def fiberLiftOfCartesian {x y : 𝒳} (φ : x ⟶ y) [p.IsStrongly
     {V : 𝒮} {a : p.Fiber V} (k : V ⟶ p.obj x)
     (m : a ⟶ pullbackFiber p (fiberSelf p y) (k ≫ p.map φ)) :
     a ⟶ pullbackFiber p (fiberSelf p x) k :=
-  have : p.IsCartesian (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).2 k ≫ φ) :=
+  have : p.IsCartesian (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).property k ≫ φ) :=
     inferInstance
   have : p.IsHomLift (k ≫ p.map φ) (Fiber.fiberInclusion.map m ≫
-      IsPreFibered.pullbackMap (fiberSelf p y).2 (k ≫ p.map φ)) := inferInstance
-  ⟨IsCartesian.map p (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).2 k ≫ φ)
-      (Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap (fiberSelf p y).2 (k ≫ p.map φ)),
+      IsPreFibered.pullbackMap (fiberSelf p y).property (k ≫ p.map φ)) := inferInstance
+  ⟨IsCartesian.map p (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).property k ≫ φ)
+      (Fiber.fiberInclusion.map m ≫
+          IsPreFibered.pullbackMap (fiberSelf p y).property (k ≫ p.map φ)),
     IsCartesian.map_isHomLift p (k ≫ p.map φ) _ _⟩
 
 /-- The equation that determines `CategoryTheory.Functor.fiberLiftOfCartesian`. -/
@@ -893,14 +894,14 @@ theorem fiberLiftOfCartesian_fac {x y : 𝒳} (φ : x ⟶ y) [p.IsStronglyCartes
     {V : 𝒮} {a : p.Fiber V} (k : V ⟶ p.obj x)
     (m : a ⟶ pullbackFiber p (fiberSelf p y) (k ≫ p.map φ)) :
     Fiber.fiberInclusion.map (fiberLiftOfCartesian φ k m) ≫
-        IsPreFibered.pullbackMap (fiberSelf p x).2 k ≫ φ =
+        IsPreFibered.pullbackMap (fiberSelf p x).property k ≫ φ =
       Fiber.fiberInclusion.map m ≫
-        IsPreFibered.pullbackMap (fiberSelf p y).2 (k ≫ p.map φ) :=
-  have : p.IsCartesian (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).2 k ≫ φ) :=
+        IsPreFibered.pullbackMap (fiberSelf p y).property (k ≫ p.map φ) :=
+  have : p.IsCartesian (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).property k ≫ φ) :=
     inferInstance
   have : p.IsHomLift (k ≫ p.map φ) (Fiber.fiberInclusion.map m ≫
-      IsPreFibered.pullbackMap (fiberSelf p y).2 (k ≫ p.map φ)) := inferInstance
-  IsCartesian.fac p (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).2 k ≫ φ) _
+      IsPreFibered.pullbackMap (fiberSelf p y).property (k ≫ p.map φ)) := inferInstance
+  IsCartesian.fac p (k ≫ p.map φ) (IsPreFibered.pullbackMap (fiberSelf p x).property k ≫ φ) _
 
 /-- `CategoryTheory.Functor.fiberLiftOfCartesian` is the only morphism of the fibre satisfying
 `CategoryTheory.Functor.fiberLiftOfCartesian_fac`. -/
@@ -908,12 +909,12 @@ theorem fiberLiftOfCartesian_uniq {x y : 𝒳} (φ : x ⟶ y) [p.IsStronglyCarte
     {V : 𝒮} {a : p.Fiber V} (k : V ⟶ p.obj x)
     (m : a ⟶ pullbackFiber p (fiberSelf p y) (k ≫ p.map φ))
     (n : a ⟶ pullbackFiber p (fiberSelf p x) k)
-    (hn : Fiber.fiberInclusion.map n ≫ IsPreFibered.pullbackMap (fiberSelf p x).2 k ≫ φ =
+    (hn : Fiber.fiberInclusion.map n ≫ IsPreFibered.pullbackMap (fiberSelf p x).property k ≫ φ =
       Fiber.fiberInclusion.map m ≫
-        IsPreFibered.pullbackMap (fiberSelf p y).2 (k ≫ p.map φ)) :
+        IsPreFibered.pullbackMap (fiberSelf p y).property (k ≫ p.map φ)) :
     n = fiberLiftOfCartesian φ k m := by
   have hc : p.IsCartesian (k ≫ p.map φ)
-      (IsPreFibered.pullbackMap (fiberSelf p x).2 k ≫ φ) := inferInstance
+      (IsPreFibered.pullbackMap (fiberSelf p x).property k ≫ φ) := inferInstance
   refine fiber_hom_ext_of_cartesian (k ≫ p.map φ) _ hc _ _ ?_
   rw [hn, fiberLiftOfCartesian_fac]
 
@@ -940,16 +941,16 @@ noncomputable def DescentPairHom.liftOfCartesian {x y : 𝒳} (φ : x ⟶ y)
       (congrArg (g' ≫ ·) hbase).trans
         ((assoc g' w (p.map φ)).symm.trans (congrArg (· ≫ p.map φ) h'))
     have hcart : p.IsCartesian ((ε' ≫ k') ≫ p.map φ)
-        (IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p x) k').2 ε' ≫
-          IsPreFibered.pullbackMap (fiberSelf p x).2 k' ≫ φ) := by
+        (IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p x) k').property ε' ≫
+          IsPreFibered.pullbackMap (fiberSelf p x).property k' ≫ φ) := by
       have h0 : p.IsCartesian (ε' ≫ k' ≫ p.map φ)
-          (IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p x) k').2 ε' ≫
-            IsPreFibered.pullbackMap (fiberSelf p x).2 k' ≫ φ) := inferInstance
+          (IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p x) k').property ε' ≫
+            IsPreFibered.pullbackMap (fiberSelf p x).property k' ≫ φ) := inferInstance
       rwa [← assoc] at h0
     refine fiber_hom_ext_of_cartesian ((ε' ≫ k') ≫ p.map φ) _ hcart _ _ ?_
     have hY := congrArg (fun t ↦ Fiber.fiberInclusion.map t ≫
-        IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p y) (k' ≫ p.map φ)).2 ε' ≫
-          IsPreFibered.pullbackMap (fiberSelf p y).2 (k' ≫ p.map φ))
+        IsPreFibered.pullbackMap (pullbackFiber p (fiberSelf p y) (k' ≫ p.map φ)).property ε' ≫
+          IsPreFibered.pullbackMap (fiberSelf p y).property (k' ≫ p.map φ))
       (Y.hom.map_glue g hg g' hg' (g := k ≫ p.map φ) trivial pfk (g' := k' ≫ p.map φ) trivial pfk'
         ε ε' heq)
     simp only [SieveDescentDatum.ofFiber_iso, Functor.map_comp, Category.assoc,
@@ -1024,7 +1025,7 @@ theorem isStronglyCartesian_toDescentPair_map {R S : 𝒮} (f : R ⟶ S) {x y : 
     rw [DescentPairData.comp_hom_map Z (DescentPairData.ofHom φ) g ((k₁ _ hf).1) trivial trivial
       rfl _ _] at hZ
     have hkey := congrArg (fun t ↦ Fiber.fiberInclusion.map t ≫
-      IsPreFibered.pullbackMap (fiberSelf p y).2 ((g ≫ Z.base) ≫ p.map φ)) hZ
+      IsPreFibered.pullbackMap (fiberSelf p y).property ((g ≫ Z.base) ≫ p.map φ)) hZ
     simpa using hkey
 
 /-- **The 1-morphism into the third stage is a 1-morphism of fibred categories over `𝒮`**: it is

@@ -108,10 +108,10 @@ theorem automorphismGroupHasProperty_isFiniteOverBase_of_isFinite_inertia
   intro p _
   let U := p.base
   let F := pointAutomorphismSpace B S hS 𝒳.val p
-  have hF : IsAlgebraicSpace B U.left.1 U.left.2 F :=
+  have hF : IsAlgebraicSpace B U.left.obj U.left.property F :=
     isAlgebraicSpace_pointAutomorphismSpace B S hS 𝒳.val 𝒳.property p
   have hfin : Space.IsFinite B S hS (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom :=
     prop_isomSpace_of_inertiaProjection B S hS 𝒳 U (Functor.Fiber.mk p.over)
       (fun _ _ m => Space.IsFinite B S hS m.hom) hI.2
   obtain ⟨hpr, hlqf⟩ := isProper_and_isLocallyQuasiFinite_of_isFinite' B S hS _ hfin
@@ -119,27 +119,30 @@ theorem automorphismGroupHasProperty_isFiniteOverBase_of_isFinite_inertia
     (Space.isProper_isStableUnderBaseChange B S hS).respectsIso
   have h₁ : Space.IsProper B S hS (OverShriek.relocalizeToYoneda U.hom F) :=
     (prop_algebraicSpaceMap_iff B S hS (Space.properProperty B S hS) U F hF).mp hpr
-  have h₂ := (Space.isProper_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom F hF).mp h₁
-  have h₃ : Space.IsLocallyQuasiFinite B U.left.1 U.left.2
-      ((Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from F) :=
+  have h₂ :=
+    (Space.isProper_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom F hF).mp h₁
+  have h₃ : Space.IsLocallyQuasiFinite B U.left.obj U.left.property
+      ((Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from F) :=
     isLocallyQuasiFinite_of_algebraicSpaceMap hF hlqf
-  have e : Space.toYonedaId B U.left.1 U.left.2 F =
-      (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from F :=
-    (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).hom_ext _ _
+  have e : Space.toYonedaId B U.left.obj U.left.property F =
+      (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from F :=
+    (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).hom_ext _ _
   rw [e] at h₂
-  have h₄ := Space.isFinite_of_isProper_of_isLocallyQuasiFinite B U.left.1 U.left.2 hF
-    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _) _ h₂ h₃
+  have h₄ := Space.isFinite_of_isProper_of_isLocallyQuasiFinite B U.left.obj U.left.property hF
+    (isAlgebraicSpace_yoneda B U.left.obj U.left.property _) _ h₂ h₃
   let t := (isTerminal_siteTerminalSpace B S hS U).from
-    (yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))
-  have : IsIso t := ⟨(Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from _,
-    (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).hom_ext _ _,
+    (yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))
+  have : IsIso t := ⟨(Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from _,
+    (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).hom_ext _ _,
     (isTerminal_siteTerminalSpace B S hS U).hom_ext _ _⟩
   have e' : (isTerminal_siteTerminalSpace B S hS U).from F =
-      (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from F ≫ t :=
+      (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from F ≫ t :=
     (isTerminal_siteTerminalSpace B S hS U).hom_ext _ _
-  show Space.IsFinite B U.left.1 U.left.2 ((isTerminal_siteTerminalSpace B S hS U).from F)
+  change Space.IsFinite B U.left.obj U.left.property ((isTerminal_siteTerminalSpace B S hS
+      U).from F)
   rw [e']
-  exact Space.isFinite_comp B U.left.1 U.left.2 h₄ (Space.isFinite_of_isIso B U.left.1 U.left.2 t)
+  exact Space.isFinite_comp B U.left.obj U.left.property h₄ (Space.isFinite_of_isIso B U.left.obj
+      U.left.property t)
 
 end AlgebraicGeometry.Stack
 

@@ -100,10 +100,10 @@ theorem ideal_comap_idealSheafDataOfHom (A : X.Modules) [A.IsQuasicoherent]
     (φ : A ⟶ structureModule X) (f : Y ⟶ X) (U : X.affineOpens) (V : Y.affineOpens)
     (hVU : (V : Y.Opens) ≤ f ⁻¹ᵁ (U : X.Opens)) :
     ((idealSheafDataOfHom A φ).comap f).ideal V =
-      Ideal.span (Set.range fun x : Γ(A, U.1) ↦
-        (f.appLE U.1 V.1 hVU).hom (structureAppₗ φ U.1 x)) := by
-  have hmap : ∀ (g : Γ(X, U.1) →+* Γ(Y, V.1)) (K : Ideal Γ(X, U.1)),
-      Ideal.map g K = Ideal.span (g '' (K : Set Γ(X, U.1))) := fun _ _ ↦ rfl
+      Ideal.span (Set.range fun x : Γ(A, U.val) ↦
+        (f.appLE U.val V.val hVU).hom (structureAppₗ φ U.val x)) := by
+  have hmap : ∀ (g : Γ(X, U.val) →+* Γ(Y, V.val)) (K : Ideal Γ(X, U.val)),
+      Ideal.map g K = Ideal.span (g '' (K : Set Γ(X, U.val))) := fun _ _ ↦ rfl
   rw [Stacks.IdealSheaf.ideal_comap_appLE (idealSheafDataOfHom A φ) f U V hVU,
     idealSheafDataOfHom_ideal, hmap, idealOfHom, LinearMap.coe_range, ← Set.range_comp]
   rfl
@@ -121,7 +121,7 @@ theorem comap_idealSheafDataOfHom (f : Y ⟶ X) (A : X.Modules) [A.IsQuasicohere
       idealSheafDataOfHom ((Scheme.Modules.pullback f).obj A) ψ := by
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top
     (ι := Σ U : X.affineOpens, {V : Y.affineOpens // (V : Y.Opens) ≤ f ⁻¹ᵁ (U : X.Opens)})
-    (fun i ↦ i.2.1) (top_le_iff.mp fun y _ ↦ ?_) ?_
+    (fun i ↦ i.2.val) (top_le_iff.mp fun y _ ↦ ?_) ?_
   · obtain ⟨-, ⟨U, hU, rfl⟩, hyU, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f.base y)) isOpen_univ
     obtain ⟨-, ⟨V, hV, rfl⟩, hyV, hVU⟩ :=
@@ -132,19 +132,19 @@ theorem comap_idealSheafDataOfHom (f : Y ⟶ X) (A : X.Modules) [A.IsQuasicohere
     rw [ideal_comap_idealSheafDataOfHom A φ f U V hVU, idealSheafDataOfHom_ideal, idealOfHom]
     refine le_antisymm (Ideal.span_le.mpr ?_) ?_
     · rintro _ ⟨x, rfl⟩
-      exact ⟨pullbackSectionHom f A U.1 V.1 hVU x, hψ U.1 V.1 hVU x⟩
+      exact ⟨pullbackSectionHom f A U.val V.val hVU x, hψ U.val V.val hVU x⟩
     · rintro _ ⟨t, rfl⟩
-      have hle : Submodule.span Γ(Y, V.1)
-            (Set.range fun x : Γ(A, U.1) ↦ pullbackSectionHom f A U.1 V.1 hVU x) ≤
-          Submodule.comap (structureAppₗ ψ V.1)
-            (Ideal.span (Set.range fun x : Γ(A, U.1) ↦
-              (f.appLE U.1 V.1 hVU).hom (structureAppₗ φ U.1 x))) := by
+      have hle : Submodule.span Γ(Y, V.val)
+            (Set.range fun x : Γ(A, U.val) ↦ pullbackSectionHom f A U.val V.val hVU x) ≤
+          Submodule.comap (structureAppₗ ψ V.val)
+            (Ideal.span (Set.range fun x : Γ(A, U.val) ↦
+              (f.appLE U.val V.val hVU).hom (structureAppₗ φ U.val x))) := by
         rw [Submodule.span_le]
         rintro _ ⟨x, rfl⟩
         refine Submodule.mem_comap.mpr ?_
-        rw [hψ U.1 V.1 hVU x]
+        rw [hψ U.val V.val hVU x]
         exact Ideal.subset_span ⟨x, rfl⟩
-      exact hle (by rw [span_pullbackSection_eq_top f A U.2 V.2 hVU]; trivial)
+      exact hle (by rw [span_pullbackSection_eq_top f A U.property V.property hVU]; trivial)
 
 /-! ### The canonical pullback of a morphism to the structure sheaf -/
 

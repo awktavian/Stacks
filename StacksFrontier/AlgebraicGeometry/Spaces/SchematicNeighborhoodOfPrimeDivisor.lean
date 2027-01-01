@@ -85,9 +85,9 @@ rational function of the given chart through
 needs the independence of `AlgebraicGeometry.Space.rationalFunctionsToTotalFractionRing` of the
 chart — a verification the source omits — which is
 `AlgebraicGeometry.Space.rationalFunctionsToTotalFractionRing_comp_eq`. The full statement of
-Stacks 0ENM, at the hypotheses of the source, is assembled from this lemma and that one in
-`AlgebraicGeometry.Space.PrimeDivisor.ord_eq_scheme_ord` of
-`StacksFrontier/AlgebraicGeometry/Spaces/OrderOfVanishingSchematicLocus.lean`.
+Stacks 0ENM, at the hypotheses of the source, is
+`AlgebraicGeometry.Space.PrimeDivisor.ord_eq_ord_schematicLocus` of
+`StacksFrontier/AlgebraicGeometry/Spaces/SchematicLocusOrderOfVanishing.lean`.
 
 ## References
 
@@ -113,7 +113,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (Z : PrimeDivisor B S hS X)
 
 include hX hInt hN in
-/-- **Stacks 0ENM**, the shrinking step of the proof. If a prime divisor `Z` of a locally
+/-- **The shrinking step of the proof of Stacks 0ENM.** If a prime divisor `Z` of a locally
 Noetherian integral algebraic space `X` meets the schematic locus of `X`, then the generic point
 of `Z` has an elementary étale neighbourhood whose structure morphism is an open immersion and
 whose scheme is integral, locally Noetherian and of codimension one at the marked point.
@@ -122,17 +122,13 @@ The neighbourhood is the schematic locus itself: it is an open subspace represen
 `V` by Stacks 03JH, its point set is open in `|X|` and meets `|Z|`, hence contains the generic
 point `ξ` of `Z`, and the point `v ∈ V` over `ξ` has codimension one because `|V| → |X|` is an
 open embedding. -/
-@[stacks 0ENM "the shrinking step of the proof: from the hypothesis that the prime divisor meets
-  the schematic locus, an elementary étale neighbourhood of its generic point which is an open
-  immersion and whose scheme is integral, locally Noetherian and of codimension one at the
-  marked point"]
 theorem PrimeDivisor.exists_schematic_neighborhood
     (hmeet : (Z.support B S hS X ∩
       subspacePointSet B S hS X (schematicLocus B S hS X)).Nonempty) :
     ∃ U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X),
       IsOpenImmersion B S hS U.toSpace ∧
-      AlgebraicGeometry.IsIntegral U.scheme.left.1 ∧
-      IsLocallyNoetherian U.scheme.left.1 ∧
+      AlgebraicGeometry.IsIntegral U.scheme.left.obj ∧
+      IsLocallyNoetherian U.scheme.left.obj ∧
       coheight U.point = 1 := by
   classical
   have _ : IrreducibleSpace (points B S hS X) := hInt.2.2
@@ -168,7 +164,7 @@ theorem PrimeDivisor.exists_schematic_neighborhood
       refine ⟨E (pointsMap B S hS L.toFunctor e.inv q), ?_⟩
       have hcomp := congrFun (pointsMap_comp B S hS (F := L.toFunctor) e.inv i) q
       rw [show e.inv ≫ i = L.ι by rw [hidef, Iso.inv_hom_id_assoc]] at hcomp
-      show pointsMap B S hS (yoneda.obj V) i (E.symm (E _)) = _
+      change pointsMap B S hS (yoneda.obj V) i (E.symm (E _)) = _
       rw [E.symm_apply_apply]
       exact hcomp.symm
   -- The generic point of `Z` lies in it, since it is a generic point of `|Z|`.
@@ -199,7 +195,7 @@ theorem PrimeDivisor.exists_schematic_neighborhood
   have hk := B.residueField_spec_contains V.left.property v
   have _ : Mono (residueFieldMap B S hS V v hk) := by
     apply (BigFppfOver.toScheme B S hS).mono_of_mono_map
-    show Mono (((BigFppfOver.toScheme B S hS).obj V).fromSpecResidueField v)
+    change Mono (((BigFppfOver.toScheme B S hS).obj V).fromSpecResidueField v)
     infer_instance
   refine ⟨{ scheme := V
             point := v
@@ -214,7 +210,7 @@ theorem PrimeDivisor.exists_schematic_neighborhood
     refine E.injective ?_
     rw [E.apply_symm_apply, hEdef, schemePointsHomeomorph_apply]
     exact pointsToScheme_presheafPoint B S hS V v hk
-  show pointsMap B S hS (yoneda.obj V) i (presheafPoint B S hS V v hk) = _
+  change pointsMap B S hS (yoneda.obj V) i (presheafPoint B S hS V v hk) = _
   rwa [he]
 
 end AlgebraicGeometry.Space

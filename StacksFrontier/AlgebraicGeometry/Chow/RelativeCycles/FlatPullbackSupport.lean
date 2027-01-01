@@ -77,29 +77,30 @@ theorem tsupport_flatPullback (C : ChowSituation.{u}) {T Y : Scheme.{u}} (sT : T
     [LocallyOfFiniteType sT] (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (h : T ⟶ Y)
     [LocallyOfFiniteType h] [Flat h] (hbase : h ≫ sY = sT) (e : ℕ)
     (he : AlgebraicGeometry.RelativeDimension h e) (k : ℤ) (z : CycleGroup C sY k) :
-    tsupport (flatPullback C sT sY h hbase e he k z).1 = h ⁻¹' tsupport z.1 := by
+    tsupport (flatPullback C sT sY h hbase e he k z).val = h ⁻¹' tsupport z.val := by
   apply subset_antisymm
   · refine closure_minimal ?_ ((isClosed_tsupport _).preimage h.continuous)
     intro x hx
     rw [Function.mem_support, flatPullback_apply] at hx
     exact subset_closure (Function.mem_support.mpr (mul_ne_zero_iff.mp hx).1)
   · intro x hx
-    have hlfs : LocallyFiniteSupport ⇑(z.1 : AlgebraicCycle Y ℤ) :=
-      Function.locallyFinsupp.locallyFiniteSupport z.1
+    have hlfs : LocallyFiniteSupport ⇑(z.val : AlgebraicCycle Y ℤ) :=
+      Function.locallyFinsupp.locallyFiniteSupport z.val
     rw [Set.mem_preimage, tsupport_eq_biUnion_closure_singleton hlfs] at hx
     obtain ⟨a, ha, hclos⟩ := Set.mem_iUnion₂.mp hx
-    have hza : z.1 a ≠ 0 := Function.mem_support.mp ha
+    have hza : z.val a ≠ 0 := Function.mem_support.mp ha
     obtain ⟨v, hvx, hva⟩ := Flat.generalizingMap h (specializes_iff_mem_closure.mpr hclos)
     obtain ⟨ξ, hξv, hξa⟩ := exists_comap_genericPoint_over h a v hva
     set y := (((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({a} : Set Y))).comap h).subschemeι).base ξ.1 with hy
+      (Closeds.closure ({a} : Set Y))).comap h).subschemeι).base ξ.val with hy
     have hk : relativeDimension C.dimensionFunction sY a = k :=
-      (mem_cyclesOfDimension_iff_forall_point C sY k (z.1 : AlgebraicCycle Y ℤ)).mp z.2 a hza
+      (mem_cyclesOfDimension_iff_forall_point C sY k (z.val : AlgebraicCycle Y ℤ)).mp
+          z.property a hza
     have hdim : relativeDimension C.dimensionFunction sT y = k + (e : ℤ) := by
       rw [hy, relativeDimension_comap_genericPoint_eq_add C sY sT h hbase e he a ξ, hk]
     have hweight := flatPullbackWeight_ne_zero_of_genericPoint C sT h (k + (e : ℤ)) a y ξ rfl
       hξa hdim
-    have hysupport : y ∈ Function.support ⇑(flatPullback C sT sY h hbase e he k z).1 := by
+    have hysupport : y ∈ Function.support ⇑(flatPullback C sT sY h hbase e he k z).val := by
       rw [Function.mem_support, flatPullback_apply, hξa]
       exact mul_ne_zero hza hweight
     exact closure_mono (Set.singleton_subset_iff.mpr hysupport)

@@ -144,12 +144,12 @@ def internalAbelianComparisonAdjunctionOfSize.{t} (X : S.category) :
     internalAbelianComparisonInverseImageOfSize.{u, w, t} S X ⊣
       S.comparisonDirectImage X AddCommGrpCat.{max u t} :=
   letI := S.opensToSlice_isContinuous X
-  letI : ((S.opensToSlice X).1.sheafPushforwardContinuous (Type (max u t))
+  letI : ((S.opensToSlice X).val.sheafPushforwardContinuous (Type (max u t))
       (Opens.grothendieckTopology X.obj) (S.zariskiTopology.over X)).IsRightAdjoint :=
     S.comparisonDirectImage_isRightAdjoint.{u, w, t} X
   (Stacks.Sites.AbelianPullback.abelianAdjunctionOfMorphismOfTopoi
       (comparisonTopoiOfSize.{u, w, t} S X)).ofNatIsoRight
-    (Stacks.Sites.AbelianPullback.abelianSheafPushforwardIso (S.opensToSlice X).1
+    (Stacks.Sites.AbelianPullback.abelianSheafPushforwardIso (S.opensToSlice X).val
       (Opens.grothendieckTopology X.obj) (S.zariskiTopology.over X))
 
 /-- The abelian inverse image of Stacks 04JC is left adjoint to the abelian comparison direct
@@ -159,12 +159,12 @@ def internalAbelianComparisonAdjunction (X : S.category) :
     internalAbelianComparisonInverseImage.{u, w, v} S X ⊣
       S.comparisonDirectImage X AddCommGrpCat.{max (u + 1) v} :=
   letI := S.opensToSlice_isContinuous X
-  letI : ((S.opensToSlice X).1.sheafPushforwardContinuous (Type (max (u + 1) v))
+  letI : ((S.opensToSlice X).val.sheafPushforwardContinuous (Type (max (u + 1) v))
       (Opens.grothendieckTopology X.obj) (S.zariskiTopology.over X)).IsRightAdjoint :=
     S.comparisonDirectImage_isRightAdjoint.{u, w, max (u + 1) v} X
   (Stacks.Sites.AbelianPullback.abelianAdjunctionOfMorphismOfTopoi
       (comparisonTopoi.{u, w, v} S X)).ofNatIsoRight
-    (Stacks.Sites.AbelianPullback.abelianSheafPushforwardIso (S.opensToSlice X).1
+    (Stacks.Sites.AbelianPullback.abelianSheafPushforwardIso (S.opensToSlice X).val
       (Opens.grothendieckTopology X.obj) (S.zariskiTopology.over X))
 
 /-- The chosen abelian comparison inverse image is the one built from the group operations: both
@@ -353,8 +353,10 @@ Its set-level counterpart is `isIso_properBaseChangeCounit`, and the objects at 
 counits are taken agree definitionally, because the slice direct image and the Stacks 04JC
 abelian comparison inverse image both commute with forgetting the group operations. -/
 theorem isIso_abelianProperDirectImageComparison
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
     IsIso (abelianProperDirectImageComparison.{u, w, v} S f) := by
   rw [isIso_abelianProperDirectImageComparison_iff.{u, w, v} S f]
   intro F
@@ -370,7 +372,7 @@ theorem isIso_abelianProperDirectImageComparison
           (S.zariskiTopology.over Y) (S.zariskiTopology.over X)).obj
         ((internalAbelianComparisonInverseImage.{u, w, v} S X).obj F))) := by
     refine isIso_internalAbelianCounit_of_forget.{u, w, v} S Y _ ?_
-    exact isIso_properBaseChangeCounit.{u, w, v} S f (isProperMap_site S f hf)
+    exact isIso_properBaseChangeCounit.{u, w, v} S f hf.2
       ((sheafCompose (Opens.grothendieckTopology X.obj)
         (forget AddCommGrpCat.{max (u + 1) v})).obj F)
   infer_instance
@@ -378,8 +380,10 @@ theorem isIso_abelianProperDirectImageComparison
 /-- **The hypothesis `hbc` of `isIso_properDerivedImageComparison`, discharged for a proper
 map.** -/
 theorem isIso_zariskiBaseChange_of_properMap
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
     IsIso (zariskiBaseChange.{u, w, v} S f) :=
   (isIso_zariskiBaseChange_iff.{u, w, v} S f).2
     (isIso_abelianProperDirectImageComparison.{u, w, v} S f hf)
@@ -406,8 +410,10 @@ clause still needs, and it cannot be dropped: the derived unit of `f_{Zar,*}` is
 a general `π_X^{-1}F`, since `R^i f_{Zar,*}(π_X^{-1}F) = π_Y^{-1}(R^i g_*F)` is nonzero for
 `i > 0`. -/
 theorem isIso_properDerivedImageComparison_of_properMap
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hac : ∀ K : HomotopyCategory.Plus (InjectiveObject
         (Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v})),
       IsIso (((Over.pullback f).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}

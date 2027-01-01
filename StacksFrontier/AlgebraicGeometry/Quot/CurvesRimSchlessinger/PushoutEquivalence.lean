@@ -436,10 +436,10 @@ private theorem curveBaseChange_comparison_total
 private theorem curveFiberToProper_map_total
     {U : B.Schemes} {X Y : (curvesProjection B hZ).Fiber U}
     (a : X ⟶ Y) :
-    a.1.totalMap = ((curveFiberToProper B hZ U).map a).hom.left := by
+    a.val.totalMap = ((curveFiberToProper B hZ U).map a).hom.left := by
   have ha : ((curveFiberToProper B hZ U).map a).hom.left ≫
       (curveFiberAsProperOver_iso B hZ Y).hom.left =
-    (curveFiberAsProperOver_iso B hZ X).hom.left ≫ a.1.totalMap :=
+    (curveFiberAsProperOver_iso B hZ X).hom.left ≫ a.val.totalMap :=
     congrArg Over.Hom.left (curveFiberAsProperOver_iso_naturality B hZ U a)
   exact ha.symm
 
@@ -470,18 +470,18 @@ private theorem curveOverlap_canonical
   let RR := (curvesBaseChangeOfProper B hZ i d.toOverlapFromT').functor.obj R
   let a : LL ⟶ RR := (curveOverlapIso B hZ d).hom.app X
   apply CurveFamily.Hom.ext
-  · change a.1.baseMap ≫
+  · change a.val.baseMap ≫
         ((fiberBaseIso B hZ RR).hom ≫ siteLiftMap B hZ i ≫ (fiberBaseIso B hZ R).inv) ≫
         ((fiberBaseIso B hZ R).hom ≫ siteLiftMap B hZ g ≫ (fiberBaseIso B hZ X).inv) =
       ((fiberBaseIso B hZ LL).hom ≫ siteLiftMap B hZ f ≫ (fiberBaseIso B hZ L).inv) ≫
         ((fiberBaseIso B hZ L).hom ≫ siteLiftMap B hZ h ≫ (fiberBaseIso B hZ X).inv)
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    have hb : a.1.baseMap ≫ (fiberBaseIso B hZ RR).hom =
+    have hb : a.val.baseMap ≫ (fiberBaseIso B hZ RR).hom =
         (fiberBaseIso B hZ LL).hom := fiberBaseIso_naturality B hZ a
-    rw [← Category.assoc a.1.baseMap (fiberBaseIso B hZ RR).hom, hb]
+    rw [← Category.assoc a.val.baseMap (fiberBaseIso B hZ RR).hom, hb]
     simpa only [Category.assoc] using congrArg
       (fun k => (fiberBaseIso B hZ LL).hom ≫ k ≫ (fiberBaseIso B hZ X).inv) hw
-  · change a.1.totalMap ≫
+  · change a.val.totalMap ≫
         ((curvesBaseChangeOfProper B hZ i d.toOverlapFromT').comparison.app R).totalMap ≫
         ((curvesBaseChangeOfProper B hZ g d.fromPushoutToT').comparison.app X).totalMap =
       ((curvesBaseChangeOfProper B hZ f d.toOverlapFromS).comparison.app L).totalMap ≫

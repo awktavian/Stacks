@@ -105,7 +105,7 @@ prime is the fraction `z / 1`. -/
 theorem toSpecZero_appTop_val (z : 𝒜 0) (x : ProjectiveSpectrum.top 𝒜) :
     HomogeneousLocalization.val
         (((Proj.toSpecZero 𝒜).appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv z)).1 ⟨x, trivial⟩) =
+          ((Scheme.ΓSpecIso (CommRingCat.of (𝒜 0))).inv z)).val ⟨x, trivial⟩) =
       algebraMap A (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (z : A) := by
   have h := Scheme.Hom.congr_app (ι_basicOpen_one_comp_toSpecZero 𝒜) ⊤
   simp only [Scheme.Hom.comp_app, Scheme.Hom.preimage_top, Proj.basicOpenToSpec_app_top,
@@ -132,7 +132,6 @@ section Polynomial
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ)
 
@@ -175,7 +174,7 @@ theorem projToSpecCoeff_appTop_val (r : R)
     (x : ProjectiveSpectrum.top (ProjPolyChart.polyGrading R n)) :
     HomogeneousLocalization.val
         (((ProjPolyChart.projToSpecCoeff R n).appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)).1 ⟨x, trivial⟩) =
+          ((Scheme.ΓSpecIso (CommRingCat.of R)).inv r)).val ⟨x, trivial⟩) =
       algebraMap (MvPolynomial (Fin (n + 1)) R)
         (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (MvPolynomial.C r) := by
   have h := DFunLike.congr_fun (CommRingCat.hom_ext_iff.mp
@@ -183,12 +182,11 @@ theorem projToSpecCoeff_appTop_val (r : R)
   rw [← coe_projZeroRingHom'_algebraMap R n r]
   refine Eq.trans (congrArg
     (fun s : Γ(AlgebraicGeometry.Proj (ProjPolyChart.polyGrading R n), ⊤) =>
-      HomogeneousLocalization.val (s.1 ⟨x, trivial⟩)) h) ?_
+      HomogeneousLocalization.val (s.val ⟨x, trivial⟩)) h) ?_
   exact toSpecZero_appTop_val (ProjPolyChart.polyGrading R n) _ x
 
 section Assembly
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- Evaluating a section of the structure sheaf of `Proj R[T]` at a point of its domain is a ring
 homomorphism to the degree-zero homogeneous localization there: the sections form a subring of
@@ -199,7 +197,7 @@ def sectionEval (U : Opens (ProjectiveSpectrum.top (ProjPolyChart.polyGrading R 
         (ProjPolyChart.polyGrading R n)).obj.obj (op U) →+*
       HomogeneousLocalization.AtPrime (ProjPolyChart.polyGrading R n)
         x.asHomogeneousIdeal.toIdeal where
-  toFun a := a.1 ⟨x, hx⟩
+  toFun a := a.val ⟨x, hx⟩
   map_one' := Proj.one_apply _ ⟨x, hx⟩
   map_mul' a b := Proj.mul_apply _ a b ⟨x, hx⟩
   map_zero' := Proj.zero_apply _ ⟨x, hx⟩
@@ -213,7 +211,7 @@ theorem projToSpecCoeff_app_algebraMap_val (V : (Spec (CommRingCat.of R)).Opens)
     (hx : x ∈ ProjPolyChart.projToSpecCoeff R n ⁻¹ᵁ V) :
     HomogeneousLocalization.val
         ((((ProjPolyChart.projToSpecCoeff R n).app V).hom
-          (algebraMap R ((Spec.structureSheaf R).presheaf.obj (op V)) r)).1 ⟨x, hx⟩) =
+          (algebraMap R ((Spec.structureSheaf R).presheaf.obj (op V)) r)).val ⟨x, hx⟩) =
       algebraMap (MvPolynomial (Fin (n + 1)) R)
         (Localization x.asHomogeneousIdeal.toIdeal.primeCompl) (MvPolynomial.C r) := by
   have hconst : (algebraMap R ((Spec.structureSheaf R).presheaf.obj (op V)) r) =
@@ -235,20 +233,20 @@ theorem pderivApp_app_eq_zero (j : Fin (n + 1)) (W : (Spec (CommRingCat.of R)).O
       (((ProjPolyChart.projToSpecCoeff R n).app W).hom b) = 0 := by
   refine (pderivApp_eq_zero_iff R n j _ _).mpr fun x => ?_
   obtain ⟨V, ⟨t, rfl⟩, hpV, hVW⟩ :=
-    Opens.isBasis_iff_nbhd.mp PrimeSpectrum.isBasis_basic_opens x.2
-  have hxV : x.1 ∈ ProjPolyChart.projToSpecCoeff R n ⁻¹ᵁ PrimeSpectrum.basicOpen t := hpV
-  have hval : (((ProjPolyChart.projToSpecCoeff R n).app W).hom b).1 x =
+    Opens.isBasis_iff_nbhd.mp PrimeSpectrum.isBasis_basic_opens x.property
+  have hxV : x.val ∈ ProjPolyChart.projToSpecCoeff R n ⁻¹ᵁ PrimeSpectrum.basicOpen t := hpV
+  have hval : (((ProjPolyChart.projToSpecCoeff R n).app W).hom b).val x =
       (((ProjPolyChart.projToSpecCoeff R n).app (PrimeSpectrum.basicOpen t)).hom
-        (((Spec (CommRingCat.of R)).presheaf.map (homOfLE hVW).op).hom b)).1 ⟨x.1, hxV⟩ :=
+        (((Spec (CommRingCat.of R)).presheaf.map (homOfLE hVW).op).hom b)).val ⟨x.val, hxV⟩ :=
     (congrFun (congrArg Subtype.val (NatTrans.naturality_apply
-      (ProjPolyChart.projToSpecCoeff R n).c (homOfLE hVW).op b)) ⟨x.1, hxV⟩).symm
+      (ProjPolyChart.projToSpecCoeff R n).c (homOfLE hVW).op b)) ⟨x.val, hxV⟩).symm
   rw [hval]
-  exact pderivFiber_val_eq_zero_of_isLocalization R n j x.1
+  exact pderivFiber_val_eq_zero_of_isLocalization R n j x.val
     (A := ((Spec.structureSheaf R).presheaf.obj (op (PrimeSpectrum.basicOpen t))))
     (Submonoid.powers t)
-    ((sectionEval R n _ x.1 hxV).comp
+    ((sectionEval R n _ x.val hxV).comp
       ((ProjPolyChart.projToSpecCoeff R n).app (PrimeSpectrum.basicOpen t)).hom)
-    (fun r => projToSpecCoeff_app_algebraMap_val R n (PrimeSpectrum.basicOpen t) r x.1 hxV)
+    (fun r => projToSpecCoeff_app_algebraMap_val R n (PrimeSpectrum.basicOpen t) r x.val hxV)
     (((Spec (CommRingCat.of R)).presheaf.map (homOfLE hVW).op).hom b)
 
 /-- **`∂/∂Tⱼ` as a derivation of `𝒪_X` relative to the inverse image of `𝒪_{Spec R}`.** The

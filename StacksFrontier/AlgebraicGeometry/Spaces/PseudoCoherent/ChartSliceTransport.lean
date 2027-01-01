@@ -46,6 +46,15 @@ the small étale site of `h_U` give the same property of the restriction of `E` 
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_over_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_over_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -58,62 +67,63 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 /-- The first coherence identity of the two structure maps of Stacks 04M0 at a chart, in the
 spelling of the ringed sites. -/
-theorem chartSliceRingMap_counit (U : SmallEtale B S hS X.1) :
-    Functor.whiskerRight (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).counit)
+theorem chartSliceRingMap_counit (U : SmallEtale B S hS X.obj) :
+    Functor.whiskerRight (NatTrans.op
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).counit)
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleRingedSite B S hS X.1 X.2).over U).O).obj =
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O).obj =
       (chartSliceRingMapInverse B S hS X U).hom ≫
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.op.whiskerLeft
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.op.whiskerLeft
           (chartSliceRingMap B S hS X U).hom := by
   apply NatTrans.ext
   funext V
-  show ((structureRingSheaf B S hS X).over U).obj.map
-      ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).counit.app V.unop).op =
+  change ((structureRingSheaf B S hS X).over U).obj.map
+      ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).counit.app V.unop).op =
     ((structureRingSheaf B S hS X).over U).obj.map
-        ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).counit.app V.unop).op ≫ 𝟙 _
+        ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).counit.app V.unop).op ≫ 𝟙 _
   exact (Category.comp_id _).symm
 
 /-- The second coherence identity of the two structure maps of Stacks 04M0 at a chart, in the
 spelling of the ringed sites. -/
-theorem chartSliceRingMap_unit (U : SmallEtale B S hS X.1) :
+theorem chartSliceRingMap_unit (U : SmallEtale B S hS X.obj) :
     (chartSliceRingMap B S hS X U).hom ≫
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.op.whiskerLeft
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.op.whiskerLeft
           (chartSliceRingMapInverse B S hS X U).hom ≫
         Functor.whiskerRight
-          (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).unit)
+          (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).unit)
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1
-              (chartSpace B S hS X U).2).O).obj =
+            (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+              (chartSpace B S hS X U).property).O).obj =
       𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1
-          (chartSpace B S hS X U).2).O).obj := by
+        (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+          (chartSpace B S hS X U).property).O).obj := by
   apply NatTrans.ext
   funext V
-  show ((structureRingSheaf B S hS X).over U).obj.map
-        ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).counit.app
-          ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.obj V.unop)).op ≫
+  change ((structureRingSheaf B S hS X).over U).obj.map
+        ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).counit.app
+          ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.obj V.unop)).op ≫
       ((structureRingSheaf B S hS X).over U).obj.map
-        ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.map
-          ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).unit.app V.unop)).op =
+        ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.map
+          ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).unit.app V.unop)).op =
     𝟙 _
   rw [← ((structureRingSheaf B S hS X).over U).obj.map_comp, ← op_comp]
-  simp only [(SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor_unit_comp V.unop]
+  simp only [(SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor_unit_comp V.unop]
   exact ((structureRingSheaf B S hS X).over U).obj.map_id _
 
 /-- The inverse structure map of Stacks 04M0 at a chart is invertible: it is the counit of the
 equivalence on regular functions. -/
-theorem isIso_chartSliceRingMapInverse (U : SmallEtale B S hS X.1) :
+theorem isIso_chartSliceRingMapInverse (U : SmallEtale B S hS X.obj) :
     IsIso (chartSliceRingMapInverse B S hS X U) := by
   rw [← ObjectProperty.isIso_hom_iff]
-  show IsIso (Functor.whiskerRight
-    (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).counit)
+  change IsIso (Functor.whiskerRight
+    (NatTrans.op (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).counit)
     ((structureRingSheaf B S hS X).over U).obj)
   infer_instance
 
 /-- The restriction of an `𝒪_X`-module to the slice at a chart, read on the small étale site of
 the chart through the comparison of Stacks 04M0, is its étale restriction along the structure
 morphism of the chart.  Both have the sections of the module over the composite chart. -/
-def chartSliceReindexOverIso (U : SmallEtale B S hS X.1) :
+def chartSliceReindexOverIso (U : SmallEtale B S hS X.obj) :
     SheafOfModules.overFunctor (structureRingSheaf B S hS X) U ⋙
         chartModuleSliceReindex B S hS X U ≅
       etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
@@ -125,7 +135,7 @@ def chartSliceReindexOverIso (U : SmallEtale B S hS X.1) :
 
 /-- Restriction to the slice at a chart is the étale restriction to the chart, transported back
 along the comparison of Stacks 04M0. -/
-def chartSliceOverIso (U : SmallEtale B S hS X.1) :
+def chartSliceOverIso (U : SmallEtale B S hS X.obj) :
     SheafOfModules.overFunctor (structureRingSheaf B S hS X) U ≅
       etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U) ⋙
@@ -134,8 +144,6 @@ def chartSliceOverIso (U : SmallEtale B S hS X.1) :
     Functor.isoWhiskerLeft _ (chartModuleSliceEquiv B S hS X U).unitIso ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (chartSliceReindexOverIso B S hS X U) _
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -148,74 +156,95 @@ attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLo
 
 /-- The transport of modules from the small étale site of a chart back to the slice is
 additive. -/
-instance chartModuleSliceEquiv_inverse_additive (U : SmallEtale B S hS X.1) :
+theorem chartModuleSliceEquiv_inverse_additive (U : SmallEtale B S hS X.obj) :
     (chartModuleSliceEquiv B S hS X U).inverse.Additive where
   map_add := by intros; ext; rfl
 
+attribute [local instance] AlgebraicGeometry.Space.chartModuleSliceEquiv_inverse_additive
+
 /-- Étale restriction to a chart is additive. -/
-instance etaleModulePullback_chartToSpace_additive (U : SmallEtale B S hS X.1) :
+theorem etaleModulePullback_chartToSpace_additive (U : SmallEtale B S hS X.obj) :
     (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)).Additive :=
   etaleModulePullback_additive B S hS (chartToSpace B S hS X U) (isEtale_chartToSpace B S hS X U)
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
+
 /-- Étale restriction to a chart is left exact. -/
-instance preservesFiniteLimits_etaleModulePullback_chartToSpace (U : SmallEtale B S hS X.1) :
+theorem preservesFiniteLimits_etaleModulePullback_chartToSpace (U : SmallEtale B S hS X.obj) :
     PreservesFiniteLimits (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)) :=
   preservesFiniteLimits_etaleModulePullback B S hS (chartToSpace B S hS X U)
     (isEtale_chartToSpace B S hS X U)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
+
 /-- Étale restriction to a chart is right exact. -/
-instance preservesFiniteColimits_etaleModulePullback_chartToSpace (U : SmallEtale B S hS X.1) :
+theorem preservesFiniteColimits_etaleModulePullback_chartToSpace (U : SmallEtale B S hS X.obj) :
     PreservesFiniteColimits (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)) :=
   preservesFiniteColimits_etaleModulePullback B S hS (chartToSpace B S hS X U)
     (isEtale_chartToSpace B S hS X U)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
 
 /-- Étale restriction to a chart is additive, for a chart spelled as an object of the ringed
 site. -/
-instance etaleModulePullback_chartToSpace_additive' (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem etaleModulePullback_chartToSpace_additive' (U : (smallEtaleRingedSite B S hS X.obj
+    X.property).C) :
     (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)).Additive :=
   etaleModulePullback_additive B S hS (chartToSpace B S hS X U) (isEtale_chartToSpace B S hS X U)
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive'
+
 /-- Étale restriction to a chart is left exact, for a chart spelled as an object of the ringed
 site. -/
-instance preservesFiniteLimits_etaleModulePullback_chartToSpace'
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem preservesFiniteLimits_etaleModulePullback_chartToSpace'
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     PreservesFiniteLimits (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)) :=
   preservesFiniteLimits_etaleModulePullback B S hS (chartToSpace B S hS X U)
     (isEtale_chartToSpace B S hS X U)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace'
+
 /-- Étale restriction to a chart is right exact, for a chart spelled as an object of the ringed
 site. -/
-instance preservesFiniteColimits_etaleModulePullback_chartToSpace'
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+theorem preservesFiniteColimits_etaleModulePullback_chartToSpace'
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     PreservesFiniteColimits (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
       (isEtale_chartToSpace B S hS X U)) :=
   preservesFiniteColimits_etaleModulePullback B S hS (chartToSpace B S hS X U)
     (isEtale_chartToSpace B S hS X U)
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace'
+
 /-- The `𝒪_X`-modules on a slice of the small étale site form an abelian category. -/
 local instance (priority := high) modules_over_abelian'
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     Abelian (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over U)) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over U)) :=
   SheafOfModules.instAbelian _
 
 /-- The `𝒪_X`-modules on a slice of the small étale site, in the spelling of the localized ringed
 site, form an abelian category. -/
 local instance (priority := high) modules_ringedSiteOver_abelian
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     Abelian (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)) :=
   SheafOfModules.instAbelian _
 
 /-- The derived restriction of `E` to the slice at a chart is the transport of its derived étale
 restriction to the chart. -/
-def chartSliceDerivedOverIso (U : SmallEtale B S hS X.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+def chartSliceDerivedOverIso (U : SmallEtale B S hS X.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     (SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) U).mapDerivedCategory.obj E ≅
       (chartModuleSliceEquiv B S hS X U).inverse.mapDerivedCategory.obj
         ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
@@ -247,95 +276,106 @@ def chartSliceDerivedOverIso (U : SmallEtale B S hS X.1)
 
 /-- If `E|_U` is perfect on the small étale site of the algebraic space represented by the chart
 `U`, then the restriction of `E` to the slice `X_étale/U` is perfect. -/
-theorem isPerfect_over_of_chart (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1
-        (chartSpace B S hS X U).2).IsPerfect
+theorem isPerfect_over_of_chart (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+        (chartSpace B S hS X U).property).IsPerfect
         ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).mapDerivedCategory.obj E)) :
-    RingedSite.IsPerfect.{u + 1, u, u, u, u + 1} ((smallEtaleRingedSite B S hS X.1 X.2).over U)
+    RingedSite.IsPerfect.{u + 1, u, u, u, u + 1} ((smallEtaleRingedSite B S hS X.obj
+        X.property).over U)
       ((SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           U).mapDerivedCategory.obj E) := by
-  let eqv : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2).C ≌
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).C :=
-    SmallEtale.chartLocalizationEquivalence B S hS X.1 U
+  let eqv : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+      (chartSpace B S hS X U).property).C ≌
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).C :=
+    SmallEtale.chartLocalizationEquivalence B S hS X.obj U
   have : eqv.functor.IsContinuous
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2).J
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).J :=
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property).J
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).J :=
     isContinuous_chartLocalization_chartSpace B S hS X U
-  have : eqv.inverse.IsContinuous ((smallEtaleRingedSite B S hS X.1 X.2).over U).J
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2).J :=
+  have : eqv.inverse.IsContinuous ((smallEtaleRingedSite B S hS X.obj X.property).over U).J
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+          (chartSpace B S hS X U).property).J :=
     isContinuous_chartLocalizationEquivalence_inverse_chartSpace B S hS X U
-  have : ∀ W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C,
-      HasSheafify (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W) AddCommGrpCat.{u} :=
-    RingedSite.iterHasSheafifyAll (smallEtaleRingedSite B S hS X.1 X.2) U
-  have : ∀ W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C,
-      (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W).WEqualsLocallyBijective
+  have : ∀ W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C,
+      HasSheafify (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over
+          W) AddCommGrpCat.{u} :=
+    RingedSite.iterHasSheafifyAll (smallEtaleRingedSite B S hS X.obj X.property) U
+  have : ∀ W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C,
+      (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over W).WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
-    RingedSite.iterWEqAll (smallEtaleRingedSite B S hS X.1 X.2) U
+    RingedSite.iterWEqAll (smallEtaleRingedSite B S hS X.obj X.property) U
   obtain ⟨K, hK, ⟨e⟩⟩ :=
     RingedSite.isPerfect_pushforward_of_siteEquivalence.{u + 1, u, u, u + 1, u + 1}
-    (X := (smallEtaleRingedSite B S hS X.1 X.2).over U)
-    (Y := smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2)
+    (X := (smallEtaleRingedSite B S hS X.obj X.property).over U)
+    (Y := smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property)
     eqv (chartSliceRingMap B S hS X U) (chartSliceRingMapInverse B S hS X U)
     (chartSliceRingMap_counit B S hS X U) (chartSliceRingMap_unit B S hS X U)
     (hψ := isIso_chartSliceRingMapInverse B S hS X U) _ hE
   exact ⟨K, hK, ⟨Iso.trans (C := DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)))
     e (chartSliceDerivedOverIso B S hS X U E).symm⟩⟩
 
 /-- If `E|_U` is `m`-pseudo-coherent on the small étale site of the algebraic space represented by
 the chart `U`, then the restriction of `E` to the slice `X_étale/U` is `m`-pseudo-coherent. -/
-theorem isPseudoCoherentFrom_over_of_chart (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m : ℤ)
-    (hE : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1
-        (chartSpace B S hS X U).2).IsPseudoCoherentFrom
+theorem isPseudoCoherentFrom_over_of_chart (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m : ℤ)
+    (hE : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+        (chartSpace B S hS X U).property).IsPseudoCoherentFrom
         ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X U)
           (isEtale_chartToSpace B S hS X U)).mapDerivedCategory.obj E) m) :
     RingedSite.IsPseudoCoherentFrom.{u + 1, u, u, u, u + 1}
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U)
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U)
       ((SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           U).mapDerivedCategory.obj E) m := by
-  let eqv : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2).C ≌
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).C :=
-    SmallEtale.chartLocalizationEquivalence B S hS X.1 U
+  let eqv : (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+      (chartSpace B S hS X U).property).C ≌
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).C :=
+    SmallEtale.chartLocalizationEquivalence B S hS X.obj U
   have : eqv.functor.IsContinuous
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2).J
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).J :=
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property).J
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).J :=
     isContinuous_chartLocalization_chartSpace B S hS X U
-  have : eqv.inverse.IsContinuous ((smallEtaleRingedSite B S hS X.1 X.2).over U).J
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2).J :=
+  have : eqv.inverse.IsContinuous ((smallEtaleRingedSite B S hS X.obj X.property).over U).J
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj
+          (chartSpace B S hS X U).property).J :=
     isContinuous_chartLocalizationEquivalence_inverse_chartSpace B S hS X U
-  have : ∀ W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C,
-      HasSheafify (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W) AddCommGrpCat.{u} :=
-    RingedSite.iterHasSheafifyAll (smallEtaleRingedSite B S hS X.1 X.2) U
-  have : ∀ W : ((smallEtaleRingedSite B S hS X.1 X.2).over U).C,
-      (((smallEtaleRingedSite B S hS X.1 X.2).over U).J.over W).WEqualsLocallyBijective
+  have : ∀ W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C,
+      HasSheafify (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over
+          W) AddCommGrpCat.{u} :=
+    RingedSite.iterHasSheafifyAll (smallEtaleRingedSite B S hS X.obj X.property) U
+  have : ∀ W : ((smallEtaleRingedSite B S hS X.obj X.property).over U).C,
+      (((smallEtaleRingedSite B S hS X.obj X.property).over U).J.over W).WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
-    RingedSite.iterWEqAll (smallEtaleRingedSite B S hS X.1 X.2) U
+    RingedSite.iterWEqAll (smallEtaleRingedSite B S hS X.obj X.property) U
   obtain ⟨K, hK, ⟨e⟩⟩ :=
     RingedSite.isPseudoCoherentFrom_pushforward_of_siteEquivalence.{u + 1, u, u, u + 1, u + 1}
-    (X := (smallEtaleRingedSite B S hS X.1 X.2).over U)
-    (Y := smallEtaleRingedSite B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2)
+    (X := (smallEtaleRingedSite B S hS X.obj X.property).over U)
+    (Y := smallEtaleRingedSite B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property)
     eqv (chartSliceRingMap B S hS X U) (chartSliceRingMapInverse B S hS X U)
     (chartSliceRingMap_counit B S hS X U) (chartSliceRingMap_unit B S hS X U)
     (hψ := isIso_chartSliceRingMapInverse B S hS X U) _ m hE
   exact ⟨K, hK, ⟨Iso.trans (C := DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)))
     e (chartSliceDerivedOverIso B S hS X U E).symm⟩⟩
 
 /-- If the étale restriction of `E ∈ D(𝒪_X)` to every affine étale chart `V` of `X` is perfect on
 the small étale site of the algebraic space represented by `V`, then `E` is perfect. -/
-theorem isPerfect_of_forall_affineChart (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (h : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2).IsPerfect
+theorem isPerfect_of_forall_affineChart (E : DerivedCategory
+    (Modules.{u, u} B S hS X.obj X.property))
+    (h : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
+          (chartSpace B S hS X V).property).IsPerfect
         ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E := by
-  refine isPerfect_of_locally B S hS X.1 X.2 E fun U => ?_
-  refine ⟨fun W (_ : W ⟶ U) => IsAffineChart B S hS X.1 W,
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E := by
+  refine isPerfect_of_locally B S hS X.obj X.property E fun U => ?_
+  refine ⟨fun W (_ : W ⟶ U) => IsAffineChart B S hS X.obj W,
     generate_isAffineChart_mem_topology B S hS X U, fun V _ hV => ?_⟩
   exact isPerfect_over_of_chart B S hS X V E (h V hV)
 
@@ -343,16 +383,17 @@ theorem isPerfect_of_forall_affineChart (E : DerivedCategory (Modules.{u, u} B S
 `m`-pseudo-coherent on the small étale site of the algebraic space represented by `V`, then `E` is
 `m`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_of_forall_affineChart_etaleModulePullback
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m : ℤ)
-    (h : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1
-        (chartSpace B S hS X V).2).IsPseudoCoherentFrom
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m : ℤ)
+    (h : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
+        (chartSpace B S hS X V).property).IsPseudoCoherentFrom
         ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).mapDerivedCategory.obj E) m) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m := by
-  refine RingedSite.isPseudoCoherentFrom_of_locally_general (smallEtaleRingedSite B S hS X.1 X.2)
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m := by
+  refine RingedSite.isPseudoCoherentFrom_of_locally_general (smallEtaleRingedSite B S hS X.obj
+      X.property)
     E m fun U => ?_
-  refine ⟨fun W (_ : W ⟶ U) => IsAffineChart B S hS X.1 W,
+  refine ⟨fun W (_ : W ⟶ U) => IsAffineChart B S hS X.obj W,
     generate_isAffineChart_mem_topology B S hS X U, fun V _ hV => ?_⟩
   exact isPseudoCoherentFrom_over_of_chart B S hS X V E m (h V hV)
 

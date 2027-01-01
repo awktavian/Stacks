@@ -79,8 +79,8 @@ namespace Stacks.Chow
 /-- Cycle groups of equal delta-dimension are the same group. -/
 def cycleGroupCongr (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] {j k : ℤ} (h : j = k) : CycleGroup C f j ≃+ CycleGroup C f k where
-  toFun z := ⟨z.1, h ▸ z.2⟩
-  invFun z := ⟨z.1, h ▸ z.2⟩
+  toFun z := ⟨z.val, h ▸ z.property⟩
+  invFun z := ⟨z.val, h ▸ z.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -89,7 +89,7 @@ def cycleGroupCongr (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
 @[simp]
 theorem cycleGroupCongr_apply_coe (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] {j k : ℤ} (h : j = k) (z : CycleGroup C f j) :
-    (cycleGroupCongr C f h z).1 = z.1 :=
+    (cycleGroupCongr C f h z).val = z.val :=
   rfl
 
 /-! ### Base change along an arbitrary cartesian square -/
@@ -120,8 +120,8 @@ theorem baseChangeCyclePullbackOfIsPullback_apply (B : FlatBaseChangeSituation.{
     (hc : B.c = 0) {X Y : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f] {p : Y ⟶ X}
     {q : Y ⟶ B.baseChange.S} [LocallyOfFiniteType q] (sq : IsPullback p q f B.g) (k : ℤ)
     (z : CycleGroup B.base f k) (y : Y) :
-    (baseChangeCyclePullbackOfIsPullback B hc f sq k z).1 y =
-      (baseChangeCyclePullback B f k z).1 (sq.isoPullback.hom.base y) := by
+    (baseChangeCyclePullbackOfIsPullback B hc f sq k z).val y =
+      (baseChangeCyclePullback B f k z).val (sq.isoPullback.hom.base y) := by
   have hy : sq.isoPullback.inv.base (sq.isoPullback.hom.base y) = y :=
     congrArg (fun m : Y ⟶ Y ↦ m.base y) sq.isoPullback.hom_inv_id
   have hmain := properPushforward_apply_of_isIso B.baseChange (pullback.snd f B.g) q
@@ -138,8 +138,8 @@ theorem baseChangeCyclePullbackOfIsPullback_apply' (B : FlatBaseChangeSituation.
     (hc : B.c = 0) {X Y : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f] {p : Y ⟶ X}
     {q : Y ⟶ B.baseChange.S} [LocallyOfFiniteType q] (sq : IsPullback p q f B.g) (k : ℤ)
     (z : CycleGroup B.base f k) (y : Y) :
-    (baseChangeCyclePullbackOfIsPullback B hc f sq k z).1 y =
-      z.1 (p.base y) * flatPullbackWeight B.baseChange q p k y := by
+    (baseChangeCyclePullbackOfIsPullback B hc f sq k z).val y =
+      z.val (p.base y) * flatPullbackWeight B.baseChange q p k y := by
   have hpt : (pullback.fst f B.g).base (sq.isoPullback.hom.base y) = p.base y := by
     simpa only [Scheme.Hom.comp_apply] using
       congrArg (fun m : Y ⟶ X ↦ m.base y) sq.isoPullback_hom_fst
@@ -161,7 +161,7 @@ private theorem baseChangeCyclePullback_eq_zero_of_isPullback (B : FlatBaseChang
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro x
-  have heval := congrArg (fun c ↦ c.1 (sq.isoPullback.inv.base x)) hz
+  have heval := congrArg (fun c ↦ c.val (sq.isoPullback.inv.base x)) hz
   rwa [baseChangeCyclePullbackOfIsPullback_apply B hc f sq k z,
     Scheme.inv_hom_apply sq.isoPullback x] at heval
 
@@ -192,7 +192,7 @@ theorem baseChangeCyclePullbackOfIsPullback_cycleAssociatedToClosedSubscheme
   apply Function.locallyFinsuppWithin.ext
   intro y
   rw [baseChangeCyclePullbackOfIsPullback_apply B hc f sq k _ y, h0, hc, add_zero]
-  show closedSubschemeCycleCoeff B.baseChange (pullback.snd f B.g)
+  change closedSubschemeCycleCoeff B.baseChange (pullback.snd f B.g)
       (pullback.snd ι (pullback.fst f B.g)) k (sq.isoPullback.hom.base y) =
     closedSubschemeCycleCoeff B.baseChange q (pullback.snd ι p) k y
   rw [closedSubschemeCycleCoeff_of_isIso_ambient B.baseChange q (pullback.snd f B.g)
@@ -245,11 +245,11 @@ structure morphisms to `S`. -/
   c := 0
   dimensionFunction_eq_add := by
     intro t t'
-    have h3 : s.stageToBase i t'.1.1 = s.stageToBase j t := by
+    have h3 : s.stageToBase i t'.val.val = s.stageToBase j t := by
       rw [← s.stageToBase_naturality f]
-      simpa using congrArg (s.stageToBase j) t'.1.2
-    change s.stageDimension i t'.1.1 = s.stageDimension j t + 0
-    rw [add_zero, s.stageDimension_eq i t'.1.1, s.stageDimension_eq j t, h3]
+      simpa using congrArg (s.stageToBase j) t'.val.property
+    change s.stageDimension i t'.val.val = s.stageDimension j t + 0
+    rw [add_zero, s.stageDimension_eq i t'.val.val, s.stageDimension_eq j t, h3]
 
 /-- The base of `transitionBaseChange f` is the Chow situation of the target stage. -/
 @[simp]
@@ -379,26 +379,26 @@ theorem exists_stageCyclePullback_eq (k : ℤ)
   let _ : Fintype (cycleSupportIndex z) := (finite_support_of_compactSpace
     s.limitBaseChange.baseChange (pullback.snd s.X.hom s.limitBaseChange.g) k z).fintype
   choose idx hidx using fun x : cycleSupportIndex z ↦
-    s.exists_stage_cycleAssociatedToClosedSubscheme k x.1
+    s.exists_stage_cycleAssociatedToClosedSubscheme k x.val
       (schemeDeltaDimension_cycleSupportIndex z x)
   obtain ⟨i, hi⟩ := IsCofiltered.inf_objs_exists (Finset.image idx Finset.univ)
   choose W ι hci hbound heq using fun x : cycleSupportIndex z ↦
     hidx x i (hi (Finset.mem_image_of_mem idx (Finset.mem_univ x))).some
-  refine ⟨i, ∑ x : cycleSupportIndex z, (z.1 x.1) •
+  refine ⟨i, ∑ x : cycleSupportIndex z, (z.val x.val) •
     cycleAssociatedToClosedSubscheme (s.stageSituation i)
       (pullback.snd s.X.hom (s.stageToBase i)) (ι x) k, ?_⟩
   simp only [map_sum, map_zsmul, heq]
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro y
-  have hsum : (∑ x : cycleSupportIndex z, (z.1 x.1) •
+  have hsum : (∑ x : cycleSupportIndex z, (z.val x.val) •
       cycleAssociatedToClosedSubscheme s.limitBaseChange.baseChange
         (pullback.snd s.X.hom s.limitBaseChange.g)
-        (integralComponentAt x.1).subschemeι k).1 y =
-      ∑ x : cycleSupportIndex z, (z.1 x.1) *
+        (integralComponentAt x.val).subschemeι k).val y =
+      ∑ x : cycleSupportIndex z, (z.val x.val) *
         (cycleAssociatedToClosedSubscheme s.limitBaseChange.baseChange
           (pullback.snd s.X.hom s.limitBaseChange.g)
-          (integralComponentAt x.1).subschemeι k).1 y := by
+          (integralComponentAt x.val).subschemeι k).val y := by
     simp [zsmul_eq_mul]
   rw [hsum, ← finsum_eq_sum_of_fintype]
   exact (cycle_eq_finsum_primeCycles z y).symm
@@ -458,7 +458,7 @@ theorem exists_transitionCyclePullback_eq_zero (j : I) (k : ℤ)
     baseChangeCyclePullback_eq_zero_of_isPullback (s.stageToLimitBaseChange j) rfl
       (pullback.snd s.X.hom (s.stageToBase j)) (s.isPullback_stageProjection j) k z hz
   have hsupp : ∀ x ∈ Function.support
-      (z.1 : (pullback s.X.hom (s.stageToBase j) : Scheme.{u}) → ℤ),
+      (z.val : (pullback s.X.hom (s.stageToBase j) : Scheme.{u}) → ℤ),
       (s.stageSchemeObjectIso j).inv.base x ∉ Set.range (s.stageSchemeCone.π.app j).base := by
     rintro x hx ⟨y, hy⟩
     refine Function.mem_support.mp hx ?_
@@ -489,7 +489,7 @@ theorem exists_transitionCyclePullback_eq_zero (j : I) (k : ℤ)
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro y
-  have hy : z.1 ((s.stageTransition g).base y) = 0 := by
+  have hy : z.val ((s.stageTransition g).base y) = 0 := by
     by_contra hne
     refine hg ((s.stageSchemeObjectIso j).inv.base ((s.stageTransition g).base y))
       (Set.mem_image_of_mem _ (Function.mem_support.mpr hne))

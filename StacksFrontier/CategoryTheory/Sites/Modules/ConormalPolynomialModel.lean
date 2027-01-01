@@ -190,7 +190,7 @@ theorem conormalToTensorApp_toCotangent_eq_zero_iff (X : Cᵒᵖ)
     Conormal.conormalToTensorApp (polynomialEvaluation J A B E a e)
           (polynomialCoefficientMap J A E) X
         ((Conormal.kernelIdeal (polynomialEvaluation J A B E a e) X).toCotangent f) = 0 ↔
-      ∀ i : E.obj X, MvPolynomial.pderiv i f.1 ∈
+      ∀ i : E.obj X, MvPolynomial.pderiv i f.val ∈
         Conormal.kernelIdeal (polynomialEvaluation J A B E a e) X := by
   rw [Conormal.conormalToTensorApp_toCotangent]
   exact KaehlerDifferential.one_tmul_D_eq_zero_iff_pderiv_mem

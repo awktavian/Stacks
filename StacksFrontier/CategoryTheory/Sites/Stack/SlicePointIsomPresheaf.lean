@@ -100,7 +100,7 @@ abbrev sliceValue (hW : W ⋙ p = Over.map U.hom) : p.Fiber U :=
 `structHom U a`. -/
 lemma isHomLift_map_toMkId (hW : W ⋙ p = Over.map U.hom) (a : Over U.left) :
     p.IsHomLift (structHom U a) (W.map (toMkId U a)) := by
-  refine IsHomLift.of_fac' p _ _ (Functor.congr_obj hW a) (sliceValue p U W hW).2 ?_
+  refine IsHomLift.of_fac' p _ _ (Functor.congr_obj hW a) (sliceValue p U W hW).property ?_
   have e := Functor.congr_hom hW (toMkId U a)
   simp only [Functor.comp_map] at e
   rw [e, overMap_map_toMkId]
@@ -120,7 +120,7 @@ cartesian. -/
 private lemma isStronglyCartesian_pullbackMap_structHom (hp : p.IsFiberedInGroupoids)
     (hW : W ⋙ p = Over.map U.hom) (a : Over U.left) :
     p.IsStronglyCartesian (structHom U a)
-      (IsPreFibered.pullbackMap (sliceValue p U W hW).2 (structHom U a)) :=
+      (IsPreFibered.pullbackMap (sliceValue p U W hW).property (structHom U a)) :=
   hp.isStronglyCartesian_homLift _ _
 
 /-- The comparison isomorphism between the chosen pullback of the value at the terminal object
@@ -134,12 +134,12 @@ noncomputable def sliceValueIso (hp : p.IsFiberedInGroupoids)
   have h1 : p.IsStronglyCartesian (structHom U a) (W.map (toMkId U a)) :=
     hp.isStronglyCartesian_homLift _ _
   have h2 : p.IsStronglyCartesian (structHom U a)
-      (IsPreFibered.pullbackMap (sliceValue p U W hW).2 (structHom U a)) :=
+      (IsPreFibered.pullbackMap (sliceValue p U W hW).property (structHom U a)) :=
     hp.isStronglyCartesian_homLift _ _
   have E := IsStronglyCartesian.domainIsoOfBaseIso p
     (g := Iso.refl ((Over.map U.hom).obj a))
     (Category.id_comp (structHom U a)).symm (W.map (toMkId U a))
-    (IsPreFibered.pullbackMap (sliceValue p U W hW).2 (structHom U a))
+    (IsPreFibered.pullbackMap (sliceValue p U W hW).property (structHom U a))
   exact E
 
 /-- The comparison isomorphism `sliceValueIso` followed by the image under `W` of `toMkId U a` is
@@ -147,12 +147,12 @@ the chosen cartesian lift of `structHom U a`. -/
 lemma sliceValueIso_fac (hp : p.IsFiberedInGroupoids)
     (hW : W ⋙ p = Over.map U.hom) (a : Over U.left) :
     (sliceValueIso p U W hp hW a).hom ≫ W.map (toMkId U a) =
-      IsPreFibered.pullbackMap (sliceValue p U W hW).2 (structHom U a) := by
+      IsPreFibered.pullbackMap (sliceValue p U W hW).property (structHom U a) := by
   have h1 := isStronglyCartesian_map_toMkId p U W hp hW a
   have h2 := isStronglyCartesian_pullbackMap_structHom p U W hp hW a
   exact IsStronglyCartesian.fac p (structHom U a) (W.map (toMkId U a))
     (Category.id_comp (structHom U a)).symm
-    (IsPreFibered.pullbackMap (sliceValue p U W hW).2 (structHom U a))
+    (IsPreFibered.pullbackMap (sliceValue p U W hW).property (structHom U a))
 
 /-- The comparison isomorphism `sliceValueIso` is vertical: it lies over the identity. -/
 lemma isHomLift_sliceValueIso (hp : p.IsFiberedInGroupoids)
@@ -162,7 +162,7 @@ lemma isHomLift_sliceValueIso (hp : p.IsFiberedInGroupoids)
   have h2 := isStronglyCartesian_pullbackMap_structHom p U W hp hW a
   exact IsStronglyCartesian.domainUniqueUpToIso_inv_isHomLift p
     (g := Iso.refl ((Over.map U.hom).obj a)) (Category.id_comp (structHom U a)).symm
-    (W.map (toMkId U a)) (IsPreFibered.pullbackMap (sliceValue p U W hW).2 (structHom U a))
+    (W.map (toMkId U a)) (IsPreFibered.pullbackMap (sliceValue p U W hW).property (structHom U a))
 
 /-- Any morphism `a' ⟶ a` followed by the morphism `toMkId U a` to the terminal object is
 `toMkId U a'`. -/
@@ -237,19 +237,19 @@ noncomputable def presheafIsoOfIso (hp : p.IsFiberedInGroupoids)
     presheaf hp h₁ h₂ ≅ presheaf hp h₁' h₂' :=
   NatIso.ofComponents
     (fun a => Equiv.toIso
-      { toFun := fun φ => ⟨θ₁.hom.app a.unop ≫ φ.1 ≫ θ₂.hom.app a.unop, by
+      { toFun := fun φ => ⟨θ₁.hom.app a.unop ≫ φ.val ≫ θ₂.hom.app a.unop, by
           have := hθ₁ a.unop
-          have := φ.2
+          have := φ.property
           have := hθ₂ a.unop
           have hc : p.IsHomLift (𝟙 (p𝒯.obj a.unop) ≫ 𝟙 (p𝒯.obj a.unop) ≫ 𝟙 (p𝒯.obj a.unop))
-              (θ₁.hom.app a.unop ≫ φ.1 ≫ θ₂.hom.app a.unop) := inferInstance
+              (θ₁.hom.app a.unop ≫ φ.val ≫ θ₂.hom.app a.unop) := inferInstance
           rwa [Category.comp_id, Category.comp_id] at hc⟩
-        invFun := fun ψ => ⟨θ₁.inv.app a.unop ≫ ψ.1 ≫ θ₂.inv.app a.unop, by
+        invFun := fun ψ => ⟨θ₁.inv.app a.unop ≫ ψ.val ≫ θ₂.inv.app a.unop, by
           have := hθ₁' a.unop
-          have := ψ.2
+          have := ψ.property
           have := hθ₂' a.unop
           have hc : p.IsHomLift (𝟙 (p𝒯.obj a.unop) ≫ 𝟙 (p𝒯.obj a.unop) ≫ 𝟙 (p𝒯.obj a.unop))
-              (θ₁.inv.app a.unop ≫ ψ.1 ≫ θ₂.inv.app a.unop) := inferInstance
+              (θ₁.inv.app a.unop ≫ ψ.val ≫ θ₂.inv.app a.unop) := inferInstance
           rwa [Category.comp_id, Category.comp_id] at hc⟩
         left_inv := fun _ => by
           apply Subtype.ext
@@ -264,11 +264,11 @@ noncomputable def presheafIsoOfIso (hp : p.IsFiberedInGroupoids)
       have hfac := restrict_fac hp h₁ h₂ h.unop φ
       have hn₂ := θ₂.hom.naturality h.unop
       have hn₁ := θ₁.hom.naturality h.unop
-      change (θ₁.hom.app a'.unop ≫ (restrict hp h₁ h₂ h.unop φ).1 ≫ θ₂.hom.app a'.unop) ≫
+      change (θ₁.hom.app a'.unop ≫ (restrict hp h₁ h₂ h.unop φ).val ≫ θ₂.hom.app a'.unop) ≫
           Z₂'.map h.unop
-        = Z₁'.map h.unop ≫ θ₁.hom.app a.unop ≫ φ.1 ≫ θ₂.hom.app a.unop
+        = Z₁'.map h.unop ≫ θ₁.hom.app a.unop ≫ φ.val ≫ θ₂.hom.app a.unop
       rw [Category.assoc, Category.assoc, ← hn₂,
-        ← Category.assoc (restrict hp h₁ h₂ h.unop φ).1, hfac]
+        ← Category.assoc (restrict hp h₁ h₂ h.unop φ).val, hfac]
       simp only [← Category.assoc]
       rw [hn₁])
 

@@ -78,11 +78,11 @@ private theorem mem_topology_of_forall_geometricPointFiber_lift
   refine SmallEtale.mem_topology_of_jointlySurjective fun t => ?_
   obtain ⟨Y, g, hg, q', hq'⟩ := hR (geometricPointOfEtalePoint B S hS X t)
     (geometricPointOfEtalePointLift B S hS X t)
-  refine ⟨Y, g, hg, q'.1.base default, ?_⟩
-  have h1 : q'.1 ≫ (SmallEtale.toScheme B S hS).map g =
-      (geometricPointOfEtalePointLift B S hS X t).1 := congrArg Subtype.val hq'
-  have h2 : ((SmallEtale.toScheme B S hS).map g).base (q'.1.base default) =
-      (geometricPointOfEtalePointLift B S hS X t).1.base default :=
+  refine ⟨Y, g, hg, q'.val.base default, ?_⟩
+  have h1 : q'.val ≫ (SmallEtale.toScheme B S hS).map g =
+      (geometricPointOfEtalePointLift B S hS X t).val := congrArg Subtype.val hq'
+  have h2 : ((SmallEtale.toScheme B S hS).map g).base (q'.val.base default) =
+      (geometricPointOfEtalePointLift B S hS X t).val.base default :=
     congrArg (fun m : (geometricPointOfEtalePoint B S hS X t).source ⟶ _ =>
       m.base (default : ↥(geometricPointOfEtalePoint B S hS X t).source)) h1
   exact h2.trans (geometricPointOfEtalePointLift_base B S hS X t)
@@ -108,21 +108,21 @@ public theorem jointlyFaithful_etaleStalkSheafFiber :
   funext U
   apply AddCommGrpCat.hom_ext
   ext a
-  have hcov : Presheaf.equalizerSieve (φ.1.app U a) (ψ.1.app U a) ∈
+  have hcov : Presheaf.equalizerSieve (φ.hom.app U a) (ψ.hom.app U a) ∈
       SmallEtale.topology B S hS U.unop := by
     refine mem_topology_of_forall_geometricPointFiber_lift B S hS _ fun s q => ?_
     have heq : (geometricPointSitePoint B S hS s).toPresheafFiber U.unop q G.obj
-          (φ.1.app U a) =
-        (geometricPointSitePoint B S hS s).toPresheafFiber U.unop q G.obj (ψ.1.app U a) := by
+          (φ.hom.app U a) =
+        (geometricPointSitePoint B S hS s).toPresheafFiber U.unop q G.obj (ψ.hom.app U a) := by
       have hh := ConcreteCategory.congr_hom (h s)
         ((geometricPointSitePoint B S hS s).toPresheafFiber U.unop q F.obj a)
-      change (geometricPointSitePoint B S hS s).presheafFiber.map φ.1
+      change (geometricPointSitePoint B S hS s).presheafFiber.map φ.hom
           ((geometricPointSitePoint B S hS s).toPresheafFiber U.unop q F.obj a) =
-        (geometricPointSitePoint B S hS s).presheafFiber.map ψ.1
+        (geometricPointSitePoint B S hS s).presheafFiber.map ψ.hom
           ((geometricPointSitePoint B S hS s).toPresheafFiber U.unop q F.obj a) at hh
       exact (((geometricPointSitePoint B S hS s).toPresheafFiber_naturality_apply
-          φ.1 U.unop q a).symm.trans hh).trans
-        ((geometricPointSitePoint B S hS s).toPresheafFiber_naturality_apply ψ.1 U.unop q a)
+          φ.hom U.unop q a).symm.trans hh).trans
+        ((geometricPointSitePoint B S hS s).toPresheafFiber_naturality_apply ψ.hom U.unop q a)
     obtain ⟨V, g, y, hfiber, hsection⟩ :=
       ((geometricPointSitePoint B S hS s).toPresheafFiber_eq_iff' U.unop q _ _).mp heq
     exact ⟨V, g, hsection, y, hfiber⟩
@@ -137,11 +137,14 @@ vanish vanishes, applied to the homology of the complex. -/
 @[stacks 03PU "exactness of abelian étale sheaves is checked on geometric stalks"]
 public theorem exact_iff_etaleStalk_exact
     (T : ShortComplex (Sheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max (u + 1) v})) :
+    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
     T.Exact ↔ ∀ s : GeometricPoint S,
       let Φ := sheafToPresheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max (u + 1) v} ⋙
         etaleStalkPresheafFunctor B S hS s AddCommGrpCat.{max (u + 1) v}
       ∀ b : Φ.obj T.X₂,
-        ((Φ.map T.g).hom b = 0 ↔ ∃ a : Φ.obj T.X₁, (Φ.map T.f).hom a = b) := by
+        ((Φ.map T.g).hom b = 0 ↔ ∃ a : Φ.obj T.X₁, (Φ.map T.f).hom a = b) :=
+  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S hS
+  by
   have : AB5OfSize.{u, u} AddCommGrpCat.{max (u + 1) v} :=
     AB5OfSize_of_univLE.{u, u, max (u + 1) v, max (u + 1) v} _
   let Ψ := fun s : GeometricPoint S =>

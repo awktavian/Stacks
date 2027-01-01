@@ -185,7 +185,7 @@ theorem ker_stalk_map_zero (hF : IsCoherentAdicSystem I F) (x : X) (k : ℕ) :
 /-- **The factorization identity at a stalk.** The stalk of `ι_n` applied to the image of `b`
 under the stalk of the transition map is `T b`, where `T` is the germ of `t`. -/
 theorem stalk_principalRaise_stalk_mapFamily (hF : IsCoherentAdicSystem I F) (t : Γ(X, ⊤))
-    (ht : ∀ V : X.affineOpens, restrictTop t V.1 ∈ I.ideal V) (n : ℕ) (x : X)
+    (ht : ∀ V : X.affineOpens, restrictTop t V.val ∈ I.ideal V) (n : ℕ) (x : X)
     (b : (modulesStalkFunctor X x).obj (F.obj (op (n + 1)))) :
     ((modulesStalkFunctor X x).map (C := X.Modules) (principalRaise hF t ht n)).hom
         (((modulesStalkFunctor X x).map (C := X.Modules) (mapFamily F n)).hom b) =
@@ -203,7 +203,7 @@ theorem stalk_principalRaise_stalk_mapFamily (hF : IsCoherentAdicSystem I F) (t 
 `T b = 0`; finite local freeness over `𝒪_{X,x} / ℐ_x ⁿ⁺²` and the regularity of `T` put `b` in
 `ℐ_x ⁿ⁺¹ F_{n+1,x}`, which is the kernel of the transition map. -/
 theorem injective_stalk_principalRaise (hF : IsCoherentAdicSystem I F) (t : Γ(X, ⊤))
-    (ht : ∀ V : X.affineOpens, restrictTop t V.1 ∈ I.ideal V) (n : ℕ) (x : X)
+    (ht : ∀ V : X.affineOpens, restrictTop t V.val ∈ I.ideal V) (n : ℕ) (x : X)
     (hgen : IdealSheafData.stalk I x = Ideal.span {(X.presheaf.Γgerm x).hom t})
     (hreg : (X.presheaf.Γgerm x).hom t ∈ nonZeroDivisors (X.presheaf.stalk x))
     (hfree : ∃ r : ℕ, Nonempty ((modulesStalkFunctor X x).obj (F.obj (op (n + 1)))
@@ -240,7 +240,7 @@ theorem injective_stalk_principalRaise (hF : IsCoherentAdicSystem I F) (t : Γ(X
 `F_{n+1,x} ⟶ F_{1,x}` is `ℐ_x F_{n+1,x} = T F_{n+1,x}`, and every `T b` is the image under
 `ι_n` of the class of `b`. -/
 theorem ker_stalk_proj_le_range_stalk_principalRaise (hF : IsCoherentAdicSystem I F)
-    (t : Γ(X, ⊤)) (ht : ∀ V : X.affineOpens, restrictTop t V.1 ∈ I.ideal V) (n : ℕ) (x : X)
+    (t : Γ(X, ⊤)) (ht : ∀ V : X.affineOpens, restrictTop t V.val ∈ I.ideal V) (n : ℕ) (x : X)
     (hgen : IdealSheafData.stalk I x = Ideal.span {(X.presheaf.Γgerm x).hom t}) :
     LinearMap.ker ((modulesStalkFunctor X x).map (C := X.Modules)
         (proj (objFamily F) (mapFamily F) (n + 1))).hom ≤
@@ -268,7 +268,7 @@ This is the step left open by the reduction of
 `Stacks.Coherent.IsCoherentAdicSystem.condition1_of_shortExact`, and it is the place where the
 two hypotheses of [Stacks, Tag 0DXW] on `t` and on `F_m` are used. -/
 theorem shortExact_principalShortComplex (hF : IsCoherentAdicSystem I F) (t : Γ(X, ⊤))
-    (ht : ∀ V : X.affineOpens, restrictTop t V.1 ∈ I.ideal V)
+    (ht : ∀ V : X.affineOpens, restrictTop t V.val ∈ I.ideal V)
     (hgen : ∀ x : X, IdealSheafData.stalk I x = Ideal.span {(X.presheaf.Γgerm x).hom t})
     (hreg : ∀ x : X, (X.presheaf.Γgerm x).hom t ∈ nonZeroDivisors (X.presheaf.stalk x))
     (hfree : ∀ (m : ℕ) (x : X), ∃ r : ℕ,

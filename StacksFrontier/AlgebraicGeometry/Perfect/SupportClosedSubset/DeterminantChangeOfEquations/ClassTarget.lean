@@ -22,6 +22,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opp
 open Stacks.AlgebraicGeometry.ModuleLimits (homOfSections homOfSections_app)
 open Stacks.Perfect.ExtendedAlternatingCech
 open scoped AlgebraicGeometry
+open ComplexShape (embeddingUpNat_f)
 
 universe u
 
@@ -47,9 +48,6 @@ open Stacks.Perfect.CechDerivedSupport
 open Stacks.Perfect.ExtendedAlternatingCech.Augmentation
 open Stacks.Perfect.SupportedQuasicoherent (derivedSupportedPushforward
   derivedSupportedPushforwardUnit)
-
-/-- The embedding of `ℕ` into `ℤ` underlying the extension of a complex is the coercion. -/
-public theorem embeddingUpNat_f (p : ℕ) : ComplexShape.embeddingUpNat.f p = (p : ℤ) := rfl
 
 /-- The cohomology of a complex read in the derived category is its cohomology, with both ends
 spelled in `X.Modules`. -/

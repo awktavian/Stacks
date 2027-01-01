@@ -209,7 +209,7 @@ theorem exists_fg_restriction_eq_zero
     (pullback.snd _ f) (pullback.snd _ f)
     (levelProj_transition (Spec (CommRingCat.of k)) (Over.mk f) (specDiagram _ B) g.op) (𝟙 _) _
     x).mp hg
-  refine ⟨j.1, j.2, ?_⟩
+  refine ⟨j.val, j.property, ?_⟩
   exact (restrictionMap_fst_eq_zero_iff f _ x).mpr hj
 
 /-- The eight assertions of Situation 0A52 for every torsion sheaf on a separated scheme of

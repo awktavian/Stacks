@@ -66,8 +66,8 @@ The remaining two inputs of the Tag 0CD1 statements,
 * `∀ W ∈ irreducibleComponents Z, topologicalKrullDim W = 1`,
 
 are proved for this curve in
-`StacksFrontier/AlgebraicGeometry/Curves/InseparableGenusChangeCurveDimension.lean`, by computing the
-dimension on the two charts `Z ∩ D₊(T₀)` and `Z ∩ D₊(T₁)` and deducing the absence of embedded
+`StacksFrontier/AlgebraicGeometry/Curves/InseparableGenusChangeCurveDimension.lean`, by computing
+the dimension on the two charts `Z ∩ D₊(T₀)` and `Z ∩ D₊(T₁)` and deducing the absence of embedded
 points from the Cohen–Macaulayness of a regular scheme.
 
 ## References
@@ -142,10 +142,10 @@ theorem mem_idealOfClosedSubscheme_projQuotientHom
     (z : S) ∈ idealOfClosedSubscheme 𝒮 (projQuotientHom 𝒮 I) := by
   have hz1 : (z : S) ∈ 𝒮 (m • 1) := by simp
   refine mem_idealOfClosedSubscheme_of_forall_chartFraction_mem_ker 𝒮 Nat.one_pos
-    (fun g : 𝒮 1 => (g : S)) (fun g => g.2)
+    (fun g : 𝒮 1 => (g : S)) (fun g => g.property)
     (Stacks.AlgebraicGeometry.ProjDegreeOne.iSup_basicOpen_degreeOne_eq_top 𝒮 hgen)
     (projQuotientHom 𝒮 I) (m := m) ⟨(z : S), hz1⟩ fun g => ?_
-  exact (awayToSection_mem_ker_app_projQuotientHom_iff 𝒮 I g.2 Nat.one_pos m (z : S) hz1).mpr
+  exact (awayToSection_mem_ker_app_projQuotientHom_iff 𝒮 I g.property Nat.one_pos m (z : S) hz1).mpr
     ⟨0, by simpa using hz⟩
 
 /-- **The equations of `Proj (𝒮 ⧸ I)` are the elements of `I` up to a power of a coordinate.**
@@ -185,7 +185,7 @@ theorem dvd_of_dvd_X_zero_pow_mul_of_dvd_X_one_pow_mul (k : Type u) [Field k]
   let _ := UniqueFactorizationMonoid.toGCDMonoid (MvPolynomial (Fin 3) k)
   have h : IsRelPrime (MvPolynomial.X (0 : Fin 3) : MvPolynomial (Fin 3) k)
       (MvPolynomial.X 1) :=
-    MvPolynomial.X_prime.irreducible.isRelPrime_iff_not_dvd.mpr (by simp [MvPolynomial.X_dvd_X])
+    MvPolynomial.prime_X.irreducible.isRelPrime_iff_not_dvd.mpr (by simp [MvPolynomial.X_dvd_X])
   exact ((h.pow (m := n) (n := m)) (gcd_dvd_left _ _) (gcd_dvd_right _ _)).dvd_mul_left.mp
     ((gcd_mul_right' b (MvPolynomial.X (0 : Fin 3) ^ n) (MvPolynomial.X 1 ^ m)).dvd_iff_dvd_right.mp
       (dvd_gcd h0 h1))
@@ -219,7 +219,7 @@ theorem planeCubic_notDvd_X (k : Type u) [Field k] (a : k) {j : Fin 3} (hj : j =
     ¬ planeCubic k a ∣ MvPolynomial.X j := by
   intro hdvd
   obtain ⟨q, hq⟩ := ((planeCubic_irreducible k a).associated_of_dvd
-    (MvPolynomial.X_prime (R := k) (i := j)).irreducible hdvd).symm.dvd
+    (MvPolynomial.prime_X (R := k) (i := j)).irreducible hdvd).symm.dvd
   have hev := congrArg
     (MvPolynomial.eval (fun i : Fin 3 => if i = 2 then (1 : k) else 0)) hq
   rcases hj with rfl | rfl <;> simp [planeCubic] at hev

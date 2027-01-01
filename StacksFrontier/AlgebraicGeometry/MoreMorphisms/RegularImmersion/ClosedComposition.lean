@@ -100,14 +100,14 @@ there is an affine open over which the kernel of the map on sections is generate
 regular sequence. -/
 theorem exists_affine_isWeaklyRegular_generators [IsClosedImmersion j]
     (hj : IsRegularIdealSheaf X.toRingedSpace (definingIdealOfHom j)) (z : Z) :
-    ∃ (U : X.affineOpens) (_hz : j z ∈ U.1) (r : ℕ) (f : Fin r → Γ(X, U.1)),
-      IsWeaklyRegular Γ(X, U.1) (List.ofFn f) ∧
-        RingHom.ker (j.app U.1).hom = Ideal.span (Set.range f) := by
+    ∃ (U : X.affineOpens) (_hz : j z ∈ U.val) (r : ℕ) (f : Fin r → Γ(X, U.val)),
+      IsWeaklyRegular Γ(X, U.val) (List.ofFn f) ∧
+        RingHom.ker (j.app U.val).hom = Ideal.span (Set.range f) := by
   have hz : j z ∈ idealQuotientSupport X.toRingedSpace (definingIdealOfHom j) :=
     definingIdealQuotient_support_eq_range j ▸ ⟨z, rfl⟩
   obtain ⟨U, hzU, r, f, hgen, hwr⟩ :=
     (isRegularIdealSheaf_iff_exists_affine_generators X _).mp hj (j z) hz
-  exact ⟨U, hzU, r, f, hwr, ker_app_eq_span_range j U.2 f hgen⟩
+  exact ⟨U, hzU, r, f, hwr, ker_app_eq_span_range j U.property f hgen⟩
 
 /-- The image of a weakly regular sequence of sections over an affine open `U` under restriction
 to an affine open `V ≤ U` is weakly regular. -/
@@ -118,7 +118,7 @@ theorem isWeaklyRegular_map_res {X : Scheme.{u}} {U V : X.Opens} (hU : IsAffineO
   let _ : Algebra Γ(X, U) Γ(X, V) := q.toAlgebra
   have hflat : q.Flat := by
     convert (𝟙 X : X ⟶ X).flat_appLE hU hV (by simpa using hVU) using 1
-    show q = (CategoryStruct.id Γ(X, U) ≫ X.presheaf.map (homOfLE hVU).op).hom
+    change q = (CategoryStruct.id Γ(X, U) ≫ X.presheaf.map (homOfLE hVU).op).hom
     rw [Category.id_comp]
   have : Module.Flat Γ(X, U) Γ(X, V) := hflat
   exact hl.of_flat
@@ -148,9 +148,9 @@ target containing `j y`, there is an affine open of the target inside `W` contai
 preimage lies in `V`. -/
 theorem exists_affineOpen_preimage_le_and_le [IsClosedImmersion j] (V : Z.Opens) (W : X.Opens)
     {y : Z} (hy : y ∈ V) (hyW : j y ∈ W) :
-    ∃ U : X.affineOpens, j y ∈ U.1 ∧ j ⁻¹ᵁ U.1 ≤ V ∧ U.1 ≤ W := by
+    ∃ U : X.affineOpens, j y ∈ U.val ∧ j ⁻¹ᵁ U.val ≤ V ∧ U.val ≤ W := by
   have hclosed : IsClosed (j '' (Vᶜ : Set Z)) :=
-    (IsClosedImmersion.isClosedEmbedding j).isClosedMap _ (isClosed_compl_iff.mpr V.2)
+    (IsClosedImmersion.isClosedEmbedding j).isClosedMap _ (isClosed_compl_iff.mpr V.is_open')
   let T : X.Opens := W ⊓ ⟨(j '' (Vᶜ : Set Z))ᶜ, hclosed.isOpen_compl⟩
   have hyT : j y ∈ T :=
     ⟨hyW, fun ⟨_, hy', heq⟩ => hy' ((IsClosedImmersion.isClosedEmbedding j).injective heq ▸ hy)⟩
@@ -171,28 +171,29 @@ a weakly regular sequence. -/
 theorem exists_affine_isWeaklyRegular_generators_comp [IsClosedImmersion i] [IsClosedImmersion j]
     (hi : IsRegularIdealSheaf Y.toRingedSpace (definingIdealOfHom i))
     (hj : IsRegularIdealSheaf X.toRingedSpace (definingIdealOfHom j)) (z : Z) :
-    ∃ (U : X.affineOpens) (_hz : (i ≫ j) z ∈ U.1) (l : List Γ(X, U.1)),
-      IsWeaklyRegular Γ(X, U.1) l ∧
-        RingHom.ker ((i ≫ j).app U.1).hom = Ideal.ofList l := by
+    ∃ (U : X.affineOpens) (_hz : (i ≫ j) z ∈ U.val) (l : List Γ(X, U.val)),
+      IsWeaklyRegular Γ(X, U.val) l ∧
+        RingHom.ker ((i ≫ j).app U.val).hom = Ideal.ofList l := by
   obtain ⟨U₀, hU₀mem, r, f₀, hf₀, hker₀⟩ :=
     exists_affine_isWeaklyRegular_generators j hj (i z)
   obtain ⟨V₀, hV₀mem, s, g₀, hg₀, hkerg₀⟩ :=
     exists_affine_isWeaklyRegular_generators i hi z
   obtain ⟨U, hUmem, hUV, hUU₀⟩ :=
-    exists_affineOpen_preimage_le_and_le j V₀.1 U₀.1 hV₀mem hU₀mem
-  have hV : IsAffineOpen (j ⁻¹ᵁ U.1) := U.2.preimage j
-  obtain ⟨f, hfwr, hkerf⟩ := exists_isWeaklyRegular_ker_restrict j U₀.2 U.2 hUU₀ hf₀ hker₀
-  obtain ⟨g, hgwr, hkerg⟩ := exists_isWeaklyRegular_ker_restrict i V₀.2 hV hUV hg₀ hkerg₀
-  let q : Γ(X, U.1) →+* Γ(Y, j ⁻¹ᵁ U.1) := (j.app U.1).hom
-  have hq : Function.Surjective q := j.app_surjective U.1 U.2
+    exists_affineOpen_preimage_le_and_le j V₀.val U₀.val hV₀mem hU₀mem
+  have hV : IsAffineOpen (j ⁻¹ᵁ U.val) := U.property.preimage j
+  obtain ⟨f, hfwr, hkerf⟩ :=
+    exists_isWeaklyRegular_ker_restrict j U₀.property U.property hUU₀ hf₀ hker₀
+  obtain ⟨g, hgwr, hkerg⟩ := exists_isWeaklyRegular_ker_restrict i V₀.property hV hUV hg₀ hkerg₀
+  let q : Γ(X, U.val) →+* Γ(Y, j ⁻¹ᵁ U.val) := (j.app U.val).hom
+  have hq : Function.Surjective q := j.app_surjective U.val U.property
   obtain ⟨g', hg'⟩ := List.map_surjective_iff.mpr hq g
   refine ⟨U, hUmem, f ++ g', ?_, ?_⟩
   · exact isWeaklyRegular_append_of_ker_eq q hq hfwr hkerf (hg' ▸ hgwr)
-  · have hcomp : ((i ≫ j).app U.1).hom = (i.app (j ⁻¹ᵁ U.1)).hom.comp q :=
-      (congrArg CommRingCat.Hom.hom (Scheme.Hom.comp_app i j U.1)).trans
+  · have hcomp : ((i ≫ j).app U.val).hom = (i.app (j ⁻¹ᵁ U.val)).hom.comp q :=
+      (congrArg CommRingCat.Hom.hom (Scheme.Hom.comp_app i j U.val)).trans
         (CommRingCat.hom_comp _ _)
     rw [hcomp]
-    refine (RingHom.comap_ker (i.app (j ⁻¹ᵁ U.1)).hom q).symm.trans ?_
+    refine (RingHom.comap_ker (i.app (j ⁻¹ᵁ U.val)).hom q).symm.trans ?_
     rw [hkerg, ← hg']
     exact comap_ofList_map q hq hkerf g'
 
@@ -208,7 +209,7 @@ theorem isRegularIdealSheaf_comp_of_isClosedImmersion [IsClosedImmersion i] [IsC
   obtain ⟨U, hzU, l, hl, hker⟩ :=
     exists_affine_isWeaklyRegular_generators_comp i j hi hj z
   exact ⟨U, hzU, l.length, l.get, isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span (i ≫ j)
-    U.2 l.get (hker.trans (ofList_eq_span_range_get l)), by simpa using hl⟩
+    U.property l.get (hker.trans (ofList_eq_span_range_get l)), by simpa using hl⟩
 
 end Composition
 

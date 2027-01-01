@@ -45,7 +45,7 @@ namespace Stacks.RelativeSpec
 presheaves of rings.** -/
 theorem AlgebraSheaf.hom_comp_right_hom {S : Scheme.{u}} {A B : AlgebraSheaf S} (f : A ⟶ B) :
     A.hom.hom ≫ f.right.hom = B.hom.hom := by
-  show (A.hom ≫ f.right).hom = B.hom.hom
+  change (A.hom ≫ f.right).hom = B.hom.hom
   exact congrArg (fun t => t.hom) f.w
 
 /-- On the underlying presheaves of rings, the `right` component of a composite of morphisms of
@@ -97,36 +97,36 @@ theorem retractionSection_comp_relativeSpectrumMapOfAlgebraHom :
         (retractionSection_comp_toBase (s.withAlgebra B hB) ρ hρ))
   · intro U _
     have e₁ : relativeSpectrumMapOfAlgebraHom s B hB ψ ⁻¹ᵁ
-          ((gluedSpectrum s).toBase ⁻¹ᵁ U.1) =
-        (gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1 := by
+          ((gluedSpectrum s).toBase ⁻¹ᵁ U.val) =
+        (gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val := by
       rw [← Scheme.Hom.comp_preimage, relativeSpectrumMapOfAlgebraHom_toBase]
     have e₂ : retractionSection (s.withAlgebra B hB) ρ hρ ⁻¹ᵁ
-          ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1) =
-        (𝟙 s.base) ⁻¹ᵁ U.1 := by
+          ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val) =
+        (𝟙 s.base) ⁻¹ᵁ U.val := by
       rw [← Scheme.Hom.comp_preimage, retractionSection_comp_toBase]
-    have key : (universalAlgebraMap s).right.app (op U.1) ≫
+    have key : (universalAlgebraMap s).right.app (op U.val) ≫
           ((relativeSpectrumMapOfAlgebraHom s B hB ψ).appLE
-              ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)
-              ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1) e₁.ge ≫
+              ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)
+              ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val) e₁.ge ≫
             (retractionSection (s.withAlgebra B hB) ρ hρ).appLE
-              ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1)
-              ((𝟙 s.base) ⁻¹ᵁ U.1) e₂.ge) =
+              ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val)
+              ((𝟙 s.base) ⁻¹ᵁ U.val) e₂.ge) =
         (retractionPair s (ψ.right.hom ≫ ρ)
-          (comp_retraction_structureMap s B ψ ρ hρ)).2.right.app (op U.1) :=
+          (comp_retraction_structureMap s B ψ ρ hρ)).2.right.app (op U.val) :=
       (Category.assoc _ _ _).symm.trans
         ((congrArg (fun k => k ≫ (retractionSection (s.withAlgebra B hB) ρ hρ).appLE
-              ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1)
-              ((𝟙 s.base) ⁻¹ᵁ U.1) e₂.ge)
+              ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val)
+              ((𝟙 s.base) ⁻¹ᵁ U.val) e₂.ge)
             (relativeSpectrumMapOfAlgebraHom_appLE s B hB ψ U e₁.ge)).trans
           ((Category.assoc _ _ _).trans
-            (congrArg (fun k => ψ.right.hom.app (op U.1) ≫ k)
+            (congrArg (fun k => ψ.right.hom.app (op U.val) ≫ k)
               (pairToHom_appLE (retractionPair (s.withAlgebra B hB) ρ hρ) U e₂.ge))))
-    exact (congrArg (fun k => (universalAlgebraMap s).right.app (op U.1) ≫ k)
+    exact (congrArg (fun k => (universalAlgebraMap s).right.app (op U.val) ≫ k)
         ((retractionSection (s.withAlgebra B hB) ρ hρ).appLE_comp_appLE
           (relativeSpectrumMapOfAlgebraHom s B hB ψ)
-          ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)
-          ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.1)
-          ((𝟙 s.base) ⁻¹ᵁ U.1) e₁.ge e₂.ge).symm).trans key
+          ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)
+          ((gluedSpectrum (s.withAlgebra B hB)).toBase ⁻¹ᵁ U.val)
+          ((𝟙 s.base) ⁻¹ᵁ U.val) e₁.ge e₂.ge).symm).trans key
 
 end Stacks.RelativeSpec
 

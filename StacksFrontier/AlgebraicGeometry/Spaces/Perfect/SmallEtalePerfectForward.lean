@@ -102,6 +102,10 @@ pinned to `RingedSite.{0, 0, 0}`.
 * [Stacks Project, Tag 08HG](https://stacks.math.columbia.edu/tag/08HG)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace

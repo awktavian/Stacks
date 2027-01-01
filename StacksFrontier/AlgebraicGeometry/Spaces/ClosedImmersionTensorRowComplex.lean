@@ -45,6 +45,13 @@ The degreewise pullback in the statements is that of
 * [Stacks Project, Tag 08F5](https://stacks.math.columbia.edu/tag/08F5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -52,8 +59,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {Z X : AlgebraicSpaces B S hS}
 
@@ -84,10 +89,11 @@ def smallEtaleToModulesHomPushforwardIso (i : Z ⟶ X) :
 algebraic spaces, a complex `P` of `𝒪_X`-modules and an `𝒪_Z`-module `G`, the termwise complex
 `p ↦ Pᵖ ⊗ i_*G` is `i_*` of the termwise complex `p ↦ i^*Pᵖ ⊗ G`. -/
 def rowComplexModulePushforwardIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (P : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (P : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (G : Modules.{u, u} B S hS Z.obj
+        Z.property) :
     CochainComplex.KFlatBifunctor.rowComplex
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS X.1 X.2).O) P ((modulePushforward B S hS i).obj G) ≅
+          (smallEtaleRingedSite B S hS X.obj X.property).O) P ((modulePushforward B S hS i).obj G) ≅
       ((modulePushforward B S hS i).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         (@CochainComplex.KFlatBifunctor.rowComplex _ _ _ _ _ _ _ _
           (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
@@ -101,14 +107,14 @@ def rowComplexModulePushforwardIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS 
     Stacks.Sheaves.RingedToposModules.additive_pushforwardModules
       (X := smallEtaleRingedTopos B S hS Z) (Y := smallEtaleRingedTopos B S hS X) _
   haveI : ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).O).flip.obj
+      (smallEtaleRingedSite B S hS X.obj X.property).O).flip.obj
         ((Stacks.Sheaves.RingedToposModules.pushforwardModules
           (X := smallEtaleRingedTopos B S hS Z) (Y := smallEtaleRingedTopos B S hS X)
           (smallEtaleRingedToposHom B S hS i).toModulesHom).obj G)).PreservesZeroMorphisms :=
     HomologicalComplex.preservesZeroMorphisms_flip_obj _ _
   (NatIso.mapHomologicalComplex
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS X.1 X.2).O).flip.mapIso
+        (smallEtaleRingedSite B S hS X.obj X.property).O).flip.mapIso
           ((smallEtaleToModulesHomPushforwardIso B S hS i).app G).symm)
       (ComplexShape.up ℤ)).app P ≪≫
     Stacks.SheafOfModules.rowComplexPushforwardIso
@@ -124,19 +130,19 @@ cohomology sheaves, and `G` a quasi-coherent `𝒪_Z`-module. Then the termwise 
 `p ↦ Pᵖ ⊗ i_*G` has quasi-coherent cohomology sheaves. -/
 theorem isQuasicoherentOnSite_homology_rowComplex_modulePushforward (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (P : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (hP : Stacks.SheafOfModules.IsKFlat (smallEtaleRingedSite B S hS Z.1 Z.2).O
+    (P : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (hP : Stacks.SheafOfModules.IsKFlat (smallEtaleRingedSite B S hS Z.obj Z.property).O
       (((smallEtaleRingedToposHom B S hS i).toModulesHom.pullbackModules.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P))
     (hq : ∀ n : ℤ,
       ((((smallEtaleRingedToposHom B S hS i).toModulesHom.pullbackModules.mapHomologicalComplex
         (ComplexShape.up ℤ)).obj P).homology n).IsQuasicoherentOnSite)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : G.IsQuasicoherentOnSite) (n : ℤ) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : G.IsQuasicoherentOnSite) (n : ℤ) :
     ((CochainComplex.KFlatBifunctor.rowComplex
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS X.1 X.2).O) P
+          (smallEtaleRingedSite B S hS X.obj X.property).O) P
         ((modulePushforward B S hS i).obj G)).homology n).IsQuasicoherentOnSite := by
-  have hL : ∀ m : ℤ, (((HomologicalComplex.single (Modules.{u, u} B S hS Z.1 Z.2)
+  have hL : ∀ m : ℤ, (((HomologicalComplex.single (Modules.{u, u} B S hS Z.obj Z.property)
       (ComplexShape.up ℤ) 0).obj G).homology m).IsQuasicoherentOnSite := by
     intro m
     by_cases hm : m = 0
@@ -149,7 +155,7 @@ theorem isQuasicoherentOnSite_homology_rowComplex_modulePushforward (i : Z ⟶ X
     ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
       (CochainComplex.KFlatBifunctor.totalSingleIso
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Z.1 Z.2).O) _ G))
+          (smallEtaleRingedSite B S hS Z.obj Z.property).O) _ G))
     (isQuasicoherentOnSite_homology_tensorComplex B S hS Z _ _ hP hq hL n)
   obtain ⟨_, _⟩ := (exactFunctor_iff _).1
     (exactFunctor_modulePushforward_of_isClosedImmersion_viaAlmostCocontinuity B S hS i hi)

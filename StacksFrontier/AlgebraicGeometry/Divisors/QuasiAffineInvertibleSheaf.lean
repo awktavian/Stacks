@@ -120,24 +120,24 @@ theorem exists_effectiveCartierDivisor_of_nonvanishing
     obtain ⟨V, hV, hxV, hVO⟩ := (Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens) hxO
     let U : X.affineOpens := ⟨V, hV⟩
     have hxU : x ∈ (U : X.Opens) := hxV
-    let _ : Module Γ(X, U.1) (N.val.obj (op U.1)) := (N.val.obj (op U.1)).isModule
+    let _ : Module Γ(X, U.val) (N.val.obj (op U.val)) := (N.val.obj (op U.val)).isModule
     let f := (N.unitHomEquiv.symm s).over O
     let _ : IsIso f := Stacks.NonvanishingTrivialize.isIso_over_nonvanishingOpen s
     -- `s` is a basis of `𝒩` over `V`, so it is represented by the unit function there
-    let fΓ : Γ(X, U.1) ≃ₗ[Γ(X, U.1)] Γ(N, U.1) :=
+    let fΓ : Γ(X, U.val) ≃ₗ[Γ(X, U.val)] Γ(N, U.val) :=
       ((SheafOfModules.evaluation (X.ringCatSheaf.over O)
         (op (Over.mk (homOfLE hVO)))).mapIso (asIso f)).toLinearEquiv
     have hsection :
-        fΓ.symm (N.presheaf.map (homOfLE le_top).op (s.eval (op ⊤))) = (1 : Γ(X, U.1)) := by
+        fΓ.symm (N.presheaf.map (homOfLE le_top).op (s.eval (op ⊤))) = (1 : Γ(X, U.val)) := by
       have hfsection :
-          fΓ (1 : Γ(X, U.1)) = N.presheaf.map (homOfLE le_top).op (s.eval (op ⊤)) := by
-        show ((N.unitHomEquiv.symm s).val.app (op U.1)).hom (1 : Γ(X, U.1)) = _
+          fΓ (1 : Γ(X, U.val)) = N.presheaf.map (homOfLE le_top).op (s.eval (op ⊤)) := by
+        change ((N.unitHomEquiv.symm s).val.app (op U.val)).hom (1 : Γ(X, U.val)) = _
         rw [Scheme.Modules.unitHomEquiv_symm_app_apply, one_smul]
       rw [← hfsection, fΓ.symm_apply_apply]
     have hideal : D.ideal U = ⊤ := by
       rw [hDdef, zeroScheme_ideal_of_trivialization X N (s.eval (op ⊤)) U fΓ.symm 1 hsection]
       simp
-    have hxzero : x ∈ X.zeroLocus (U := U.1) (↑(D.ideal U)) :=
+    have hxzero : x ∈ X.zeroLocus (U := U.val) (↑(D.ideal U)) :=
       (Scheme.IdealSheafData.mem_supportSet_iff_of_mem (I := D) (U := U) hxU).mp hxD
     rw [hideal] at hxzero
     exact (by simpa using hxzero : x ∉ (U : Set X)) hxU

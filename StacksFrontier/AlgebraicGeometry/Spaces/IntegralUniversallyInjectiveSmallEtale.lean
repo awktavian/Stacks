@@ -111,8 +111,8 @@ def fullyFaithfulSmallEtaleRestrictionOfIntegralUniversallyInjective (A : Type w
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).toIsContinuous
     ((smallBaseChange B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1)).FullyFaithful :=
+        (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj)).FullyFaithful :=
   fullyFaithfulSmallEtaleRestriction B S hS A f
     (relativelyRepresentable_of_isIntegralHom B S hS f hf)
     (smallBaseChange_isCoverDense_of_isIntegralHom_of_universallyInjective B S hS f
@@ -133,8 +133,8 @@ def fullyFaithfulSmallEtaleSetPushforwardOfIntegralUniversallyInjective (f : Y �
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).toIsContinuous
     ((smallBaseChange B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafPushforwardContinuous
-        (Type w) (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1)).FullyFaithful :=
+        (Type w) (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj)).FullyFaithful :=
   fullyFaithfulSmallEtaleRestrictionOfIntegralUniversallyInjective B S hS (Type w) f hf hui
 
 /-- **Stacks 0AEH, part (1), full faithfulness, through the morphism of small étale topoi.**
@@ -165,13 +165,13 @@ faithful. -/
 @[stacks 0AEH "trailing clause for sheaves of sets: the inverse image is a left inverse"]
 theorem smallEtaleAdjunctionCounitIsIsoOfIntegralUniversallyInjective (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (max (u + 1) v))) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (max (u + 1) v))) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).toIsContinuous
     IsIso (((smallBaseChange B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafAdjunctionContinuous
-        (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1)).counit.app G) := by
+        (Type (max (u + 1) v)) (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj)).counit.app G) := by
   have h := fullyFaithfulSmallEtaleSetPushforwardOfIntegralUniversallyInjective.{max (u + 1) v}
     B S hS f hf hui
   exact (smallEtalePushforward_counit_isIso_iff_fullyFaithful.{v} B S hS f
@@ -186,7 +186,7 @@ def smallEtalePullbackPushforwardCounitIsoOfIntegralUniversallyInjective (f : Y 
     (hf : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom) :
     (smallToposMorphismTypeU B S hS f).pushforward ⋙
         (smallToposMorphismTypeU B S hS f).inverseImage ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) :=
+      𝟭 (Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) :=
   have := (fullyFaithfulSmallEtalePushforwardOfIntegralUniversallyInjective
     B S hS f hf hui).full
   have := (fullyFaithfulSmallEtalePushforwardOfIntegralUniversallyInjective
@@ -210,8 +210,8 @@ def fullyFaithfulSmallEtaleAbelianPushforwardOfIntegralUniversallyInjective (f :
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).toIsContinuous
     ((smallBaseChange B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafPushforwardContinuous
-        AddCommGrpCat.{w} (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1)).FullyFaithful :=
+        AddCommGrpCat.{w} (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj)).FullyFaithful :=
   fullyFaithfulSmallEtaleRestrictionOfIntegralUniversallyInjective B S hS
     AddCommGrpCat.{w} f hf hui
 
@@ -227,8 +227,8 @@ theorem smallEtalePushforwardAbIsRightAdjointOfIntegralUniversallyInjective (f :
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).toIsContinuous
     Nonempty (((smallBaseChange B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafPushforwardContinuous
-        AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1)).IsRightAdjoint) :=
+        AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj)).IsRightAdjoint) :=
   smallEtalePushforwardAb_isRightAdjoint.{v} B S hS f
     (relativelyRepresentable_of_isIntegralHom B S hS f hf)
 
@@ -243,15 +243,15 @@ as in the source, where part (2) presupposes it. -/
 @[stacks 0AEH "trailing clause for abelian sheaves: the inverse image is a left inverse"]
 theorem smallEtaleAdjunctionCounitIsIsoAbelianOfIntegralUniversallyInjective (f : Y ⟶ X)
     (hf : IsIntegralHom B S hS f.hom) (hui : UniversallyInjective B S hS f.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{max (u + 1) v}) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{max (u + 1) v}) :
     letI := (smallBaseChange_isMorphismOfSites B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).toIsContinuous
     letI := Classical.choice (smallEtalePushforwardAb_isRightAdjoint.{v} B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf))
     IsIso (((smallBaseChange B S hS f
       (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafAdjunctionContinuous
-        AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1)).counit.app G) := by
+        AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj)).counit.app G) := by
   have h := fullyFaithfulSmallEtaleAbelianPushforwardOfIntegralUniversallyInjective.{max (u + 1) v}
     B S hS f hf hui
   exact (smallEtalePushforwardAb_counit_isIso_iff_fullyFaithful.{v} B S hS f
@@ -270,25 +270,25 @@ def smallEtaleAbelianPullbackPushforwardCounitIsoOfIntegralUniversallyInjective 
       (relativelyRepresentable_of_isIntegralHom B S hS f hf))
     (smallBaseChange B S hS f
         (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafPushforwardContinuous
-          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1) ⋙
+          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj) ⋙
       (smallBaseChange B S hS f
         (relativelyRepresentable_of_isIntegralHom B S hS f hf)).sheafPullback
-          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1) ≅
-      𝟭 (Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{max (u + 1) v}) := by
+          AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj) ≅
+      𝟭 (Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{max (u + 1) v}) := by
   let hr := relativelyRepresentable_of_isIntegralHom B S hS f hf
   letI := (smallBaseChange_isMorphismOfSites B S hS f hr).toIsContinuous
   letI := Classical.choice (smallEtalePushforwardAb_isRightAdjoint.{v} B S hS f hr)
   have hiso := smallEtaleAdjunctionCounitIsIsoAbelianOfIntegralUniversallyInjective.{v}
     B S hS f hf hui
   have : IsIso ((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).counit :=
+      AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).counit :=
     NatIso.isIso_of_isIso_app _
   exact asIso ((smallBaseChange B S hS f hr).sheafAdjunctionContinuous
-    AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS Y.1)).counit
+    AddCommGrpCat.{max (u + 1) v} (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS Y.obj)).counit
 
 end AlgebraicGeometry.Space
 

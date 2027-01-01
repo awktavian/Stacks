@@ -55,17 +55,17 @@ theorem isFiniteType_finset_sup {X : Scheme.{u}} {α : Type*} (s : Finset α)
 /-- A section over the image of an affine open of `U` lies in the pushforward of a sheaf of
 ideals `D` on `U` as soon as its transport to `U` lies in `D`. -/
 theorem appIso_inv_mem_ideal_map (U : Y.Opens) [QuasiCompact U.ι]
-    (D : U.toScheme.IdealSheafData) (A : U.toScheme.affineOpens) (g : Γ(U.toScheme, A.1))
+    (D : U.toScheme.IdealSheafData) (A : U.toScheme.affineOpens) (g : Γ(U.toScheme, A.val))
     (hg : g ∈ D.ideal A) :
-    (U.ι.appIso A.1).inv.hom g ∈
-      (D.map U.ι).ideal ⟨U.ι ''ᵁ A.1, A.2.image_of_isOpenImmersion U.ι⟩ := by
-  have hA : IsAffineOpen (U.ι ⁻¹ᵁ (U.ι ''ᵁ A.1)) := by
+    (U.ι.appIso A.val).inv.hom g ∈
+      (D.map U.ι).ideal ⟨U.ι ''ᵁ A.val, A.property.image_of_isOpenImmersion U.ι⟩ := by
+  have hA : IsAffineOpen (U.ι ⁻¹ᵁ (U.ι ''ᵁ A.val)) := by
     rw [Scheme.Hom.preimage_image_eq]
-    exact A.2
+    exact A.property
   rw [Scheme.IdealSheafData.ideal_map D U.ι _ hA, Ideal.mem_comap,
     ← CommRingCat.comp_apply, Scheme.Hom.appIso_inv_app]
-  have hle : (⟨U.ι ⁻¹ᵁ (U.ι ''ᵁ A.1), hA⟩ : U.toScheme.affineOpens) ≤ A := by
-    show U.ι ⁻¹ᵁ (U.ι ''ᵁ A.1) ≤ A.1
+  have hle : (⟨U.ι ⁻¹ᵁ (U.ι ''ᵁ A.val), hA⟩ : U.toScheme.affineOpens) ≤ A := by
+    change U.ι ⁻¹ᵁ (U.ι ''ᵁ A.val) ≤ A.val
     rw [Scheme.Hom.preimage_image_eq]
   convert Ideal.mem_comap.mp (D.ideal_le_comap_ideal hle hg) using 3
   exact congrArg (fun h => U.toScheme.presheaf.map (Quiver.Hom.op h)) (Subsingleton.elim _ _)
@@ -77,9 +77,9 @@ private theorem exists_finset_le_comap_sup {X Z : Scheme.{u}} [CompactSpace X] (
     (h : ∀ A, I.ideal A ≤ ((F A).comap φ).ideal A) :
     ∃ σ : Finset X.affineOpens, I ≤ (σ.sup F).comap φ := by
   obtain ⟨σ, hσ⟩ := (IsOpenCover.mk (iSup_affineOpens_eq_top X)).exists_finite_of_compactSpace
-  refine ⟨σ, Scheme.IdealSheafData.le_of_iSup_eq_top (fun A : σ => (A.1 : X.affineOpens))
-    hσ.iSup_eq_top fun A => (h A.1).trans ?_⟩
-  exact Scheme.IdealSheafData.comap_mono φ (Finset.le_sup (f := F) A.2) _
+  refine ⟨σ, Scheme.IdealSheafData.le_of_iSup_eq_top (fun A : σ => (A.val : X.affineOpens))
+    hσ.iSup_eq_top fun A => (h A.val).trans ?_⟩
+  exact Scheme.IdealSheafData.comap_mono φ (Finset.le_sup (f := F) A.property) _
 
 /-- **Extension of a finite type sheaf of ideals from a quasi-compact open, below a given
 sheaf of ideals.**  On a quasi-compact quasi-separated scheme `Y`, let `K` be a sheaf of ideals,
@@ -94,12 +94,12 @@ theorem exists_isFiniteType_le_comap_eq [CompactSpace Y] [QuasiSeparatedSpace Y]
   have : QuasiCompact U.ι := (quasiCompact_iff_compactSpace U.ι).mpr inferInstance
   set L := K ⊓ D.map U.ι
   let W : U.toScheme.affineOpens → Y.affineOpens := fun A =>
-    ⟨U.ι ''ᵁ A.1, A.2.image_of_isOpenImmersion U.ι⟩
+    ⟨U.ι ''ᵁ A.val, A.property.image_of_isOpenImmersion U.ι⟩
   have key : ∀ A : U.toScheme.affineOpens, ∃ J : Y.IdealSheafData, J.IsFiniteType ∧ J ≤ L ∧
-      ∀ g ∈ (hD A).choose, (U.ι.appIso A.1).inv.hom g ∈ J.ideal (W A) := by
+      ∀ g ∈ (hD A).choose, (U.ι.appIso A.val).inv.hom g ∈ J.ideal (W A) := by
     intro A
     obtain ⟨J, hJ, hJL, hJs⟩ := exists_isFiniteType_le_forall_mem L (W A)
-      ((hD A).choose.image (U.ι.appIso A.1).inv.hom) (by
+      ((hD A).choose.image (U.ι.appIso A.val).inv.hom) (by
         intro x hx
         obtain ⟨g, hg, rfl⟩ := Finset.mem_image.mp hx
         have hgD : g ∈ D.ideal A := (hD A).choose_spec ▸ Ideal.subset_span hg
@@ -134,24 +134,24 @@ theorem exists_isFiniteType_le_of_le_comap {T : Scheme.{u}} [CompactSpace T] [Co
     ∃ J₀ : Y.IdealSheafData, J₀.IsFiniteType ∧ J₀ ≤ K ∧ J ≤ J₀.comap φ := by
   classical
   let ι := {J' : Y.IdealSheafData // J'.IsFiniteType ∧ J' ≤ K}
-  have hc : K.comap φ = ⨆ s : ι, s.1.comap φ := by
+  have hc : K.comap φ = ⨆ s : ι, s.val.comap φ := by
     conv_lhs => rw [← iSup_isFiniteType_eq K]
     exact (Scheme.IdealSheafData.map_gc φ).l_iSup
-  have hsup : ∀ t : Finset ι, (t.sup (fun s : ι => s.1)).IsFiniteType ∧
-      t.sup (fun s : ι => s.1) ≤ K := fun t =>
-    ⟨isFiniteType_finset_sup t _ fun s _ => s.2.1, Finset.sup_le fun s _ => s.2.2⟩
+  have hsup : ∀ t : Finset ι, (t.sup (fun s : ι => s.val)).IsFiniteType ∧
+      t.sup (fun s : ι => s.val) ≤ K := fun t =>
+    ⟨isFiniteType_finset_sup t _ fun s _ => s.property.1, Finset.sup_le fun s _ => s.property.2⟩
   have key : ∀ U : T.affineOpens, ∃ t : Finset ι,
-      J.ideal U ≤ ((t.sup fun s : ι => s.1).comap φ).ideal U := by
+      J.ideal U ≤ ((t.sup fun s : ι => s.val).comap φ).ideal U := by
     intro U
-    have h1 : J.ideal U ≤ ⨆ s : ι, (s.1.comap φ).ideal U := by
+    have h1 : J.ideal U ≤ ⨆ s : ι, (s.val.comap φ).ideal U := by
       simpa only [hc, Scheme.IdealSheafData.ideal_iSup, iSup_apply] using hJK U
-    obtain ⟨t, ht⟩ := CompleteLattice.IsCompactElement.exists_finset_of_le_iSup _
+    obtain ⟨t, ht⟩ := IsCompactElement.exists_finset_of_le_iSup
       ((Submodule.fg_iff_compact _).mp (hJ U)) _ h1
     refine ⟨t, ht.trans (iSup₂_le fun s hs => ?_)⟩
-    exact Scheme.IdealSheafData.comap_mono φ (Finset.le_sup (f := fun s : ι => s.1) hs) U
+    exact Scheme.IdealSheafData.comap_mono φ (Finset.le_sup (f := fun s : ι => s.val) hs) U
   choose t ht using key
-  obtain ⟨σ, hσ⟩ := exists_finset_le_comap_sup φ J (fun U => (t U).sup fun s : ι => s.1) ht
-  exact ⟨σ.sup fun U => (t U).sup fun s : ι => s.1,
+  obtain ⟨σ, hσ⟩ := exists_finset_le_comap_sup φ J (fun U => (t U).sup fun s : ι => s.val) ht
+  exact ⟨σ.sup fun U => (t U).sup fun s : ι => s.val,
     isFiniteType_finset_sup σ _ fun U _ => (hsup (t U)).1,
     Finset.sup_le fun U _ => (hsup (t U)).2, hσ⟩
 

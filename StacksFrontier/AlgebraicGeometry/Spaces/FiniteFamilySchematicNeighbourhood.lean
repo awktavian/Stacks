@@ -272,9 +272,9 @@ theorem exists_isOpenSubspace_isAffineSpace_of_isRepresentable_of_fibre
     exists_isAffineOpen_containing_of_stalk_krullDimLE_one_of_finite_components
       ((BigFppfOver.toScheme B S hS).obj T)
       (finite_irreducibleComponents_of_isCompact ((BigFppfOver.toScheme B S hS).obj T))
-      (fun y : F => pointsToScheme B S hS T y.1) (fun _ => inferInstance)
+      (fun y : F => pointsToScheme B S hS T y.val) (fun _ => inferInstance)
       (fun y => krullDimLE_one_stalk_of_isLocallyQuasiFinite B S hS hX T (α ≫ g) hγlqf x
-        hdim y.1 y.2)
+        hdim y.val y.property)
   obtain ⟨A, hA, hAaff, hArange⟩ :=
     exists_isOpenSubspace_isAffineSpace_of_isAffineOpen B S hS α hα A₀ hA₀
   refine ⟨A, hA, hAaff, fun p hp => ?_⟩
@@ -403,7 +403,13 @@ theorem exists_isOpenSubspace_isAffineSpace_preimage_basicOpen
     ((pointsEquivScheme B S hS T).symm t) with hδdef
   have hδinj : Function.Injective δ := by
     intro t₁ t₂ h
-    have hm : Mono (eD.hom ≫ D₀.ι ≫ Zs.ι) := inferInstance
+    have hm₁ : Mono D₀.ι := inferInstance
+    have hm₂ : Mono Zs.ι := inferInstance
+    have hm₃ : Mono (D₀.ι ≫ Zs.ι) := @mono_comp _ _ _ _ _ _ hm₁ _ hm₂
+    have hm₀ : Mono eD.hom := ⟨fun u v w => by
+      simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using
+        congrArg (· ≫ eD.inv) w⟩
+    have hm : Mono (eD.hom ≫ D₀.ι ≫ Zs.ι) := @mono_comp _ _ _ _ _ _ hm₀ _ hm₃
     exact (pointsEquivScheme B S hS T).symm.injective (pointsMap_injective_of_mono B S hS _ h)
   have hδφ : ∀ q, δ ((BigFppfOver.toScheme B S hS).map φ (pointsToScheme B S hS C q)) =
       pointsMap B S hS _ Zs.ι (pointsMap B S hS _ a' q) := by
@@ -488,14 +494,14 @@ theorem isAffineSpace_of_forall_isAffineSpace_preimage {X : (BigFppfOver B S hS)
     Subfunctor.isPullback_preimage (g k) W
   have hf : ∀ k, IsFinite B S hS (f k).hom := fun k =>
     isFinite_of_isPullback B S hS (hsq k).flip (hg k)
-  have hsurj : ∀ w : points B S hS Xw.1, ∃ k, ∃ y : points B S hS (Y k).1,
-      pointsMap B S hS (Y k).1 (f k).hom y = w := by
+  have hsurj : ∀ w : points B S hS Xw.obj, ∃ k, ∃ y : points B S hS (Y k).obj,
+      pointsMap B S hS (Y k).obj (f k).hom y = w := by
     intro w
     obtain ⟨k, a, ha⟩ := hcover (pointsMap B S hS _ W.ι w)
     obtain ⟨y, hy, -⟩ := exists_point_of_isPullback_presheaf B S hS (hsq k) w a ha.symm
     exact ⟨k, y, hy⟩
   have hqc : IsQuasiCompactSpace B S hS W.toFunctor := by
-    refine isQuasiCompactSpace_of_finite_jointly_surjective B S hS (fun k => (Y k).2) hW.1
+    refine isQuasiCompactSpace_of_finite_jointly_surjective B S hS (fun k => (Y k).property) hW.1
       (fun k => (f k).hom) ?_ fun k => ?_
     · refine Set.eq_univ_of_forall fun w => ?_
       obtain ⟨k, y, hy⟩ := hsurj w

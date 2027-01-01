@@ -48,11 +48,13 @@ immersion `X' ⟶ ℙⁿ_W` by Stacks 0DP4), and `Quot^{P}_{F/U/W}` is an open s
 * [Stacks Project, Tag 0DPB](https://stacks.math.columbia.edu/tag/0DPB)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModuleBase
+attribute [local instance] AlgebraicGeometry.Space.QuotSituation.isInvertible_projectiveTwist
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -157,7 +159,7 @@ theorem isRepresentedSeparatedFinitePresentation_hilbertPolynomialQuot_of_isNoet
     (hi : _root_.AlgebraicGeometry.IsImmersion ((𝒯).map i))
     (hiq : i ≫ projectiveSiteStructure B n W = q)
     (hq : IsFinitePresentation B integerBase ℤS (schemeSpaceMap q).hom)
-    (F : Modules.{u, u} B integerBase ℤS (schemeSpace U).1 (schemeSpace U).2)
+    (F : Modules.{u, u} B integerBase ℤS (schemeSpace U).obj (schemeSpace U).property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F)
     (P : ℤ → ℤ) (p : Polynomial ℚ) (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) :
     (schemeQuotSituation q hq F hF).IsRepresentedSeparatedFinitePresentation W (𝟙 _)
@@ -227,7 +229,7 @@ theorem isRepresentedSeparatedFinitePresentation_hilbertPolynomialQuot_of_isNoet
       ((presheaf_yoneda_map_iff B integerBase ℤS inferInstance c).2 hcc)
       (isClosedImmersion_of_isIso B integerBase ℤS κ.hom.hom)
   have hcompπ : π' ≫ productSnd n (schemeSpace W) = schemeSpaceMap (c ≫ πW) := by
-    show (schemeSpaceMap c ≫ κ.hom) ≫ productSnd n (schemeSpace W) = schemeSpaceMap (c ≫ πW)
+    change (schemeSpaceMap c ≫ κ.hom) ≫ productSnd n (schemeSpace W) = schemeSpaceMap (c ≫ πW)
     rw [Category.assoc, projectiveSiteProductIso_hom_productSnd,
       AlgebraicGeometry.schemeSpaceMap_comp]
   let PS : QuotPushforwardSituation B integerBase ℤS :=
@@ -241,8 +243,8 @@ theorem isRepresentedSeparatedFinitePresentation_hilbertPolynomialQuot_of_isNoet
       F := G
       quasicoherent := hGqc
       affine := isAffineHom_of_isClosedImmersion B integerBase ℤS π'.hom hπ'
-      quasiFinite := isQuasiFinite_of_isFinite B integerBase ℤS π'.hom (schemeSpace X').2
-        (productSpace n (schemeSpace W)).2
+      quasiFinite := isQuasiFinite_of_isFinite B integerBase ℤS π'.hom (schemeSpace X').property
+        (productSpace n (schemeSpace W)).property
         (isFinite_of_isClosedImmersion B integerBase ℤS π'.hom hπ')
       separatedX := hsep c
       separatedY := (isProper_productSnd n (schemeSpace W)).isSeparated
@@ -255,9 +257,10 @@ theorem isRepresentedSeparatedFinitePresentation_hilbertPolynomialQuot_of_isNoet
   let M := (modulePullback B integerBase ℤS (productFst n (schemeSpace W))).obj
     (twistingModuleBase B n)
   have hM : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase ℤS (productSpace n (schemeSpace W)).1)
+      (structurePresheaf B integerBase ℤS (productSpace n (schemeSpace W)).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B integerBase ℤS
-        (productSpace n (schemeSpace W)).1 (productSpace n (schemeSpace W)).2).O)).property M :=
+        (productSpace n (schemeSpace W)).obj
+            (productSpace n (schemeSpace W)).property).O)).property M :=
     stacksIsInvertible_modulePullback_obj B integerBase ℤS
       (productFst n (schemeSpace W)) (twistingModuleBase B n)
   have hB := isRepresentedProper_hilbertPolynomialQuot_twistingModule_of_affine
@@ -293,15 +296,15 @@ theorem isRepresentedSeparatedFinitePresentation_hilbertPolynomialQuot_of_isNoet
   -- transport to `F` (along `j^*G ≅ F`) and to `i^*𝒪(1)` (along `j^*π'^*M ≅ i^*M`)
   let D := schemeQuotSituation (i ≫ πW) hq F hF
   have hjπ : schemeSpaceMap j ≫ π' = schemeSpaceMap i ≫ κ.hom := by
-    show schemeSpaceMap j ≫ schemeSpaceMap c ≫ κ.hom = schemeSpaceMap i ≫ κ.hom
+    change schemeSpaceMap j ≫ schemeSpaceMap c ≫ κ.hom = schemeSpaceMap i ≫ κ.hom
     rw [← Category.assoc, ← AlgebraicGeometry.schemeSpaceMap_comp, hjc]
   have hL₁ := isInvertible_modulePullback B integerBase ℤS π' M
   let L := (modulePullback B integerBase ℤS (schemeSpaceMap j)).obj
     ((modulePullback B integerBase ℤS π').obj M)
   have hL : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase ℤS (schemeSpace U).1)
+      (structurePresheaf B integerBase ℤS (schemeSpace U).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B integerBase ℤS
-        (schemeSpace U).1 (schemeSpace U).2).O)).property L :=
+        (schemeSpace U).obj (schemeSpace U).property).O)).property L :=
     isInvertible_modulePullback B integerBase ℤS (schemeSpaceMap j) _
   let eL : L ≅ projectiveTwist i :=
     (modulePullbackCompIso B integerBase ℤS (schemeSpaceMap j) π').app M ≪≫

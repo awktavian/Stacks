@@ -12,6 +12,7 @@ public import Mathlib.CategoryTheory.Sites.LeftExact
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Modules.InverseImage.AbelianSheaf
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.TotalAugmentationMorphism
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The resolution of the inverse image of an abelian sheaf along an augmentation

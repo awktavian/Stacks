@@ -77,15 +77,15 @@ theorem isAffineHom_ι_of_isRetrocompact (X : Scheme.{u}) (U : X.Opens)
   refine isAffineHom_of_forall_exists_isAffineOpen _ fun x => ?_
   obtain ⟨V, hV, hxV, -⟩ :=
     exists_isAffineOpen_mem_and_subset (X := X) (x := x) (Opens.mem_top x)
-  have hcpt : IsCompact ((U : Set X) ∩ (V : Set X)) := hU hV.isCompact V.2
+  have hcpt : IsCompact ((U : Set X) ∩ (V : Set X)) := hU hV.isCompact V.is_open'
   have hcover : ((U : Set X) ∩ (V : Set X)) ⊆
-      ⋃ a : {a : Γ(X, V) // X.basicOpen a ≤ U}, (X.basicOpen a.1 : Set X) := by
+      ⋃ a : {a : Γ(X, V) // X.basicOpen a ≤ U}, (X.basicOpen a.val : Set X) := by
     rintro y ⟨hyU, hyV⟩
     obtain ⟨a, ha₁, ha₂⟩ := hV.exists_basicOpen_le (⟨y, hyU⟩ : U) hyV
     exact Set.mem_iUnion.2 ⟨⟨a, ha₁⟩, ha₂⟩
   obtain ⟨t, ht⟩ := hcpt.elim_finite_subcover
-    (fun a : {a : Γ(X, V) // X.basicOpen a ≤ U} => (X.basicOpen a.1 : Set X))
-    (fun a => (X.basicOpen a.1).2) hcover
+    (fun a : {a : Γ(X, V) // X.basicOpen a ≤ U} => (X.basicOpen a.val : Set X))
+    (fun a => (X.basicOpen a.val).is_open') hcover
   have : IsNoetherianRing (X.presheaf.stalk x) := hnoeth x
   have : Ring.KrullDimLE 1 (X.presheaf.stalk x) := hdim x
   let : Algebra Γ(X, V) (X.presheaf.stalk x) :=
@@ -94,13 +94,14 @@ theorem isAffineHom_ι_of_isRetrocompact (X : Scheme.{u}) (U : X.Opens)
       (hV.primeIdealOf (⟨x, hxV⟩ : V)).asIdeal := hV.isLocalization_stalk ⟨x, hxV⟩
   obtain ⟨f, hfmem, hf⟩ := exists_mem_isPrime_mem_iff_le
     (Ideal.map (algebraMap Γ(X, V) (X.presheaf.stalk x))
-      (Ideal.span ((fun a : {a : Γ(X, V) // X.basicOpen a ≤ U} => a.1) '' (t : Set _))))
+      (Ideal.span ((fun a : {a : Γ(X, V) // X.basicOpen a ≤ U} => a.val) '' (t : Set _))))
   obtain ⟨⟨⟨a₀, ha₀⟩, s₀⟩, hs₀⟩ := (IsLocalization.mem_map_algebraMap_iff
     (hV.primeIdealOf (⟨x, hxV⟩ : V)).asIdeal.primeCompl (X.presheaf.stalk x)).mp hfmem
   have ha₀le : X.basicOpen a₀ ≤ U :=
-    (basicOpen_le_iSup_of_mem_span _ ha₀).trans (iSup₂_le <| by rintro _ ⟨a, -, rfl⟩; exact a.2)
+    (basicOpen_le_iSup_of_mem_span _ ha₀).trans (iSup₂_le <|
+        by rintro _ ⟨a, -, rfl⟩; exact a.property)
   have hrad : Ideal.map (algebraMap Γ(X, V) (X.presheaf.stalk x))
-        (Ideal.span ((fun a : {a : Γ(X, V) // X.basicOpen a ≤ U} => a.1) '' (t : Set _))) ≤
+        (Ideal.span ((fun a : {a : Γ(X, V) // X.basicOpen a ≤ U} => a.val) '' (t : Set _))) ≤
       (Ideal.span {algebraMap Γ(X, V) (X.presheaf.stalk x) a₀}).radical := by
     rw [Ideal.radical_eq_sInf]
     refine le_sInf ?_
@@ -113,25 +114,25 @@ theorem isAffineHom_ι_of_isRetrocompact (X : Scheme.{u}) (U : X.Opens)
       hp₂.ne_top (p.eq_top_of_isUnit_mem h (IsLocalization.map_units _ s₀))
   have key : ∀ a : {a : Γ(X, V) // X.basicOpen a ≤ U}, ∃ (n : ℕ) (w c : Γ(X, V)),
       w ∈ (hV.primeIdealOf (⟨x, hxV⟩ : V)).asIdeal.primeCompl ∧
-        (a ∈ t → a.1 ^ (n + 1) * w = a₀ * c) := by
+        (a ∈ t → a.val ^ (n + 1) * w = a₀ * c) := by
     intro a
     by_cases ha : a ∈ t
-    · have hmem : algebraMap Γ(X, V) (X.presheaf.stalk x) a.1 ∈
+    · have hmem : algebraMap Γ(X, V) (X.presheaf.stalk x) a.val ∈
           Ideal.map (algebraMap Γ(X, V) (X.presheaf.stalk x))
-            (Ideal.span ((fun b : {b : Γ(X, V) // X.basicOpen b ≤ U} => b.1) '' (t : Set _))) :=
+            (Ideal.span ((fun b : {b : Γ(X, V) // X.basicOpen b ≤ U} => b.val) '' (t : Set _))) :=
         Ideal.mem_map_of_mem _ (Ideal.subset_span ⟨a, ha, rfl⟩)
       obtain ⟨n, hn⟩ := hrad hmem
       obtain ⟨d, hd⟩ := Ideal.mem_span_singleton'.mp hn
       obtain ⟨⟨b, s⟩, hbs⟩ := IsLocalization.surj
         (M := (hV.primeIdealOf (⟨x, hxV⟩ : V)).asIdeal.primeCompl) d
-      have hdown : algebraMap Γ(X, V) (X.presheaf.stalk x) (a.1 ^ n * (s : Γ(X, V))) =
+      have hdown : algebraMap Γ(X, V) (X.presheaf.stalk x) (a.val ^ n * (s : Γ(X, V))) =
           algebraMap Γ(X, V) (X.presheaf.stalk x) (b * a₀) := by
         rw [map_mul, map_mul, map_pow, ← hd, ← hbs]
         ring
       obtain ⟨u, hu⟩ := (IsLocalization.eq_iff_exists
         (hV.primeIdealOf (⟨x, hxV⟩ : V)).asIdeal.primeCompl (X.presheaf.stalk x)).mp hdown
-      exact ⟨n, (u : Γ(X, V)) * (s : Γ(X, V)), a.1 * ((u : Γ(X, V)) * b),
-        Submonoid.mul_mem _ u.2 s.2, fun _ => by linear_combination a.1 * hu⟩
+      exact ⟨n, (u : Γ(X, V)) * (s : Γ(X, V)), a.val * ((u : Γ(X, V)) * b),
+        Submonoid.mul_mem _ u.property s.property, fun _ => by linear_combination a.val * hu⟩
     · exact ⟨0, 1, 0, Submonoid.one_mem _, fun h => absurd h ha⟩
   choose n w c hw heq using key
   have hgmem : (∏ a ∈ t, w a) ∈ (hV.primeIdealOf (⟨x, hxV⟩ : V)).asIdeal.primeCompl :=
@@ -140,7 +141,7 @@ theorem isAffineHom_ι_of_isRetrocompact (X : Scheme.{u}) (U : X.Opens)
     rw [Scheme.mem_basicOpen X _ x hxV]
     exact (IsLocalization.map_units _ ⟨_, hgmem⟩ :
       IsUnit (algebraMap Γ(X, V) (X.presheaf.stalk x) (∏ a ∈ t, w a)))
-  have hbound : ∀ a ∈ t, X.basicOpen (a.1 * ∏ b ∈ t, w b) ≤ X.basicOpen a₀ := by
+  have hbound : ∀ a ∈ t, X.basicOpen (a.val * ∏ b ∈ t, w b) ≤ X.basicOpen a₀ := by
     intro a ha
     obtain ⟨Q, hQ⟩ : ∃ Q, (∏ b ∈ t, w b) = w a * Q :=
       ⟨∏ b ∈ t.erase a, w b, (Finset.mul_prod_erase t w ha).symm⟩
@@ -166,7 +167,7 @@ theorem isAffineOpen_of_isCompact (X : Scheme.{u}) [IsAffine X]
     (h_dim : ∀ x : X, Ring.KrullDimLE 1 (X.presheaf.stalk x))
     (U : X.Opens) (hU : IsCompact (U : Set X)) : IsAffineOpen U := by
   have hretro : IsRetrocompact (U : Set X) := fun _ hK hKopen =>
-    QuasiSeparatedSpace.inter_isCompact (U : Set X) _ U.2 hU hKopen hK
+    QuasiSeparatedSpace.inter_isCompact (U : Set X) _ U.is_open' hU hKopen hK
   have := isAffineHom_ι_of_isRetrocompact X U hretro h_noetherian h_dim
   exact isAffine_of_isAffineHom U.ι
 

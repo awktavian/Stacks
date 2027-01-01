@@ -117,6 +117,17 @@ Stacks 0798 development at this situation.
 * [Stacks Project, Tag 0798](https://stacks.math.columbia.edu/tag/0798)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImageTopos_isRightAdjoint
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifySourceTopos
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifyTotalTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.modulePushforward_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveSourceTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveTotalTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -152,8 +163,8 @@ abbreviation does not elaborate. The same reason forces the explicit form in
 abbrev moduleLowerShriekForgetComparison :=
   @Stacks.SheafOfModules.lowerShriekForgetComparison.{max w u₀ u₁ u₂ v₀ v₁ v₂,
       max w u₀ u₁ u₂ v₀ v₁ v₂, u₂, u₁, v₂, v₁}
-    (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedTopos.category (S.sourceTopos S.pi'))
-    (S.totalTopos S.pi).C (AlgebraicGeometry.RingedTopos.category (S.totalTopos S.pi))
+    (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedSite.category (S.sourceTopos S.pi'))
+    (S.totalTopos S.pi).C (AlgebraicGeometry.RingedSite.category (S.totalTopos S.pi))
     (S.sourceTopos S.pi').J (S.totalTopos S.pi).J S.u S.uContinuousTopos
     (Stacks.SheafOfModules.Tensor.ringSheaf (S.sourceTopos S.pi').O)
     (Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos S.pi).O)
@@ -183,8 +194,8 @@ theorem isIso_moduleLowerShriekForgetComparison_iff :
             (Stacks.SheafOfModules.Tensor.ringSheaf (S.sourceTopos S.pi').O) U')) :=
   @Stacks.SheafOfModules.isIso_lowerShriekForgetComparison_iff.{
       max w u₀ u₁ u₂ v₀ v₁ v₂, 0, u₂, u₁, v₂, v₁}
-    (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedTopos.category (S.sourceTopos S.pi'))
-    (S.totalTopos S.pi).C (AlgebraicGeometry.RingedTopos.category (S.totalTopos S.pi))
+    (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedSite.category (S.sourceTopos S.pi'))
+    (S.totalTopos S.pi).C (AlgebraicGeometry.RingedSite.category (S.totalTopos S.pi))
     (S.sourceTopos S.pi').J (S.totalTopos S.pi).J S.u S.uContinuousTopos
     (Stacks.SheafOfModules.Tensor.ringSheaf (S.sourceTopos S.pi').O)
     (Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos S.pi).O)
@@ -225,8 +236,8 @@ is the same universe level as `l`. -/
 abbrev moduleExtensionByZeroUnitIso (U' : (S.sourceTopos S.pi').C) :=
   @Stacks.Cohomology.DerivedLowerShriek.pullbackExtensionByZeroUnitIso.{
       max w u₀ u₁ u₂ v₀ v₁ v₂, v₂, u₂, v₁, u₁, 0}
-    (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedTopos.category (S.sourceTopos S.pi'))
-    (S.totalTopos S.pi).C (AlgebraicGeometry.RingedTopos.category (S.totalTopos S.pi))
+    (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedSite.category (S.sourceTopos S.pi'))
+    (S.totalTopos S.pi).C (AlgebraicGeometry.RingedSite.category (S.totalTopos S.pi))
     (S.sourceTopos S.pi').J (S.totalTopos S.pi).J S.u S.uContinuousTopos
     (Stacks.SheafOfModules.Tensor.ringSheaf (S.totalTopos S.pi).O)
     (Stacks.SheafOfModules.Tensor.ringSheaf (S.sourceTopos S.pi').O)

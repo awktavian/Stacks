@@ -277,9 +277,9 @@ theorem conormalSequenceKernel_exact_of_isImmersion (i : Z ⟶ X)
     (ShortComplex.mk _ _
       (kernelConormalFirstMap_comp_pullbackDifferentialsMap_eq_zero B S hS i b)).Exact :=
   conormalSequenceKernel_exact_of_isClosedImmersion_etaleAmbient B S hS i
-    (immersionClosedFactorization B S hS X.2 Z.2 i.hom hi)
+    (immersionClosedFactorization B S hS X.property Z.property i.hom hi)
     (immersionAmbientInclusion B S hS i hi)
-    (isClosedImmersion_boundaryComplementLift B S hS X.2 Z.2 i.hom hi)
+    (isClosedImmersion_boundaryComplementLift B S hS X.property Z.property i.hom hi)
     (isEtale_immersionAmbientInclusion B S hS i hi)
     (isPullback_closedFactorization_ambientInclusion B S hS i hi)
     (immersionClosedFactorization_comp_immersionAmbientInclusion B S hS i hi) b

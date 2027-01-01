@@ -146,7 +146,7 @@ def sectionsDiagram : D.LaterIndex ⥤ CommRingCat.{u} :=
 
 /-- The transition morphism `Xⱼ ⟶ Xᵢ` is a morphism over `Sᵢ` up to the transition morphism
 `Sⱼ ⟶ Sᵢ` of the inverse system. -/
-theorem transition_comp_snd {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem transition_comp_snd {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.transition h ≫ pullback.snd D.X₀.hom (D.baseMap i) =
       pullback.snd D.X₀.hom (D.baseMap j) ≫ D.descent.system.map (homOfLE h).op :=
   pullback.lift_snd _ _ _
@@ -156,7 +156,7 @@ theorem transition_comp_snd {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
 theorem projection_comp_snd (i : D.LaterIndex) :
     D.projection i ≫ pullback.snd D.X₀.hom (D.baseMap i) =
       pullback.snd D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)) ≫
-        D.descent.limitCone.π.app (op i.1) :=
+        D.descent.limitCone.π.app (op i.val) :=
   pullback.lift_snd _ _ _
 
 /-- The projections `X ⟶ Xᵢ` exhibit the limit `X` as a cocone on the diagram of stages read in
@@ -174,7 +174,7 @@ def sectionsCocone : Cocone D.sectionsDiagram :=
 
 /-- The transition morphisms of the inverse system compose to the transition morphism to the
 fixed stage. -/
-theorem baseMap_comp_eq {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem baseMap_comp_eq {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.descent.system.map (homOfLE h).op ≫ D.baseMap i = D.baseMap j := by
   rw [← Functor.map_comp]
   exact congrArg _ (Subsingleton.elim _ _)
@@ -185,7 +185,7 @@ theorem baseMap_comp_eq {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
 category over the fixed index: a stage `i` becomes the object `op i ⟶ op i₀` of the slice given
 by `i₀ ≤ i`. -/
 def laterIndexToOver : D.LaterIndex ⥤ (Over (op D.descent.base))ᵒᵖ where
-  obj i := op (Over.mk (homOfLE i.2).op)
+  obj i := op (Over.mk (homOfLE i.property).op)
   map h := op (Over.homMk (homOfLE (leOfHom h)).op (Subsingleton.elim _ _))
   map_id _ := Quiver.Hom.unop_inj (Over.OverMorphism.ext (Subsingleton.elim _ _))
   map_comp _ _ := Quiver.Hom.unop_inj (Over.OverMorphism.ext (Subsingleton.elim _ _))
@@ -242,27 +242,28 @@ theorem isAffineOpen_preimage_baseProjection (hW₀ : IsAffineOpen W₀) :
 
 /-- The transition morphism `g_j^{-1}(W₀) ⟶ g_i^{-1}(W₀)` between the preimages of `W₀`, the
 restriction of the transition morphism `Sⱼ ⟶ Sᵢ` of the inverse system. -/
-def basePreimageTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+def basePreimageTransition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     (D.baseMap j ⁻¹ᵁ W₀ : _).toScheme ⟶ (D.baseMap i ⁻¹ᵁ W₀ : _).toScheme :=
   (D.descent.system.map (homOfLE h).op).resLE (D.baseMap i ⁻¹ᵁ W₀) (D.baseMap j ⁻¹ᵁ W₀)
     (le_of_eq (by rw [← Scheme.Hom.comp_preimage, D.baseMap_comp_eq h]))
 
 /-- The transition morphism `g_j^{-1}(W₀) ⟶ g_i^{-1}(W₀)` is the restriction of `Sⱼ ⟶ Sᵢ`. -/
-theorem basePreimageTransition_comp_ι {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem basePreimageTransition_comp_ι {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.basePreimageTransition W₀ h ≫ (D.baseMap i ⁻¹ᵁ W₀).ι =
       (D.baseMap j ⁻¹ᵁ W₀).ι ≫ D.descent.system.map (homOfLE h).op :=
   Scheme.Hom.resLE_comp_ι _ _
 
 /-- The transition morphism of the preimages from a stage to itself is the identity. -/
 theorem basePreimageTransition_refl (i : D.LaterIndex) :
-    D.basePreimageTransition W₀ (le_refl i.1) = 𝟙 _ :=
+    D.basePreimageTransition W₀ (le_refl i.val) = 𝟙 _ :=
   (cancel_mono (D.baseMap i ⁻¹ᵁ W₀).ι).mp <| by
-    rw [D.basePreimageTransition_comp_ι W₀ (le_refl i.1),
-      Subsingleton.elim (homOfLE (le_refl i.1)).op (𝟙 (op i.1)), D.descent.system.map_id,
+    rw [D.basePreimageTransition_comp_ι W₀ (le_refl i.val),
+      Subsingleton.elim (homOfLE (le_refl i.val)).op (𝟙 (op i.val)), D.descent.system.map_id,
       Category.comp_id, Category.id_comp]
 
 /-- The transition morphisms of the preimages compose. -/
-theorem basePreimageTransition_comp {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1) :
+theorem basePreimageTransition_comp {i j k : D.LaterIndex} (hij : i.val ≤
+    j.val) (hjk : j.val ≤ k.val) :
     D.basePreimageTransition W₀ hjk ≫ D.basePreimageTransition W₀ hij =
       D.basePreimageTransition W₀ (hij.trans hjk) :=
   (cancel_mono (D.baseMap i ⁻¹ᵁ W₀).ι).mp <| by
@@ -281,7 +282,7 @@ private theorem comp_morphismRestrict_of_comp_ι {X Y Z : Scheme.{u}} {W : Z.Ope
       morphismRestrict_ι]
 
 /-- The transition morphisms of the preimages of `W₀` lie over `W₀`. -/
-theorem basePreimageTransition_comp_morphismRestrict {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem basePreimageTransition_comp_morphismRestrict {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.basePreimageTransition W₀ h ≫ (D.baseMap i ∣_ W₀) = D.baseMap j ∣_ W₀ :=
   comp_morphismRestrict_of_comp_ι _ _ _ (D.baseMap_comp_eq h) _
     (D.basePreimageTransition_comp_ι W₀ h)
@@ -321,22 +322,22 @@ the projection `S ⟶ Sᵢ` from the limit. -/
 def baseProjectionPreimage (i : D.LaterIndex) :
     (D.descent.limitCone.π.app (op D.descent.base) ⁻¹ᵁ W₀ : _).toScheme ⟶
       (D.baseMap i ⁻¹ᵁ W₀ : _).toScheme :=
-  (D.descent.limitCone.π.app (op i.1)).resLE (D.baseMap i ⁻¹ᵁ W₀)
+  (D.descent.limitCone.π.app (op i.val)).resLE (D.baseMap i ⁻¹ᵁ W₀)
     (D.descent.limitCone.π.app (op D.descent.base) ⁻¹ᵁ W₀)
-    (le_of_eq (by rw [← Scheme.Hom.comp_preimage, D.descent.limitCone.w (homOfLE i.2).op]))
+    (le_of_eq (by rw [← Scheme.Hom.comp_preimage, D.descent.limitCone.w (homOfLE i.property).op]))
 
 /-- The projection `g^{-1}(W₀) ⟶ g_i^{-1}(W₀)` is the restriction of `S ⟶ Sᵢ`. -/
 theorem baseProjectionPreimage_comp_ι (i : D.LaterIndex) :
     D.baseProjectionPreimage W₀ i ≫ (D.baseMap i ⁻¹ᵁ W₀).ι =
       (D.descent.limitCone.π.app (op D.descent.base) ⁻¹ᵁ W₀).ι ≫
-        D.descent.limitCone.π.app (op i.1) :=
+        D.descent.limitCone.π.app (op i.val) :=
   Scheme.Hom.resLE_comp_ι _ _
 
 /-- The projections `g^{-1}(W₀) ⟶ g_i^{-1}(W₀)` lie over `W₀`. -/
 theorem baseProjectionPreimage_comp_morphismRestrict (i : D.LaterIndex) :
     D.baseProjectionPreimage W₀ i ≫ (D.baseMap i ∣_ W₀) =
       D.descent.limitCone.π.app (op D.descent.base) ∣_ W₀ :=
-  comp_morphismRestrict_of_comp_ι _ _ _ (D.descent.limitCone.w (homOfLE i.2).op) _
+  comp_morphismRestrict_of_comp_ι _ _ _ (D.descent.limitCone.w (homOfLE i.property).op) _
     (D.baseProjectionPreimage_comp_ι W₀ i)
 
 /-- The cocone on `i ↦ Rᵢ` with vertex `R = Γ(g^{-1}(W₀))`. -/
@@ -490,7 +491,7 @@ theorem isPushout_appTop_restrictToBasePreimage (hW₀ : IsAffineOpen W₀) (i :
 /-- **The morphisms `Vᵢ ⟶ g_i^{-1}(W₀)` are compatible with the transition morphisms** of the
 stages `Vᵢ` and of the preimages `g_i^{-1}(W₀)`: both composites `Vⱼ ⟶ g_i^{-1}(W₀)` are the
 projection `Vⱼ ⟶ Sⱼ ⟶ Sᵢ` read inside `g_i^{-1}(W₀)`. -/
-theorem restrictToBasePreimage_naturality {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem restrictToBasePreimage_naturality {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.restrictToBasePreimage W₀ V₀ hV₀ hVW j ≫ D.basePreimageTransition W₀ h =
       (D.restrict V₀ hV₀.isCompact).transition h ≫ D.restrictToBasePreimage W₀ V₀ hV₀ hVW i :=
   (cancel_mono (D.baseMap i ⁻¹ᵁ W₀).ι).mp <| by

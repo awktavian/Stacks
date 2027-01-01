@@ -41,20 +41,20 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ}
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 attribute [local instance] underlyingLevelFunctor_additive
   underlyingLevelFunctor_preservesMonomorphisms underlyingLevelFunctor_isLeftAdjoint
   underlyingLevelFunctor_preservesKernels underlyingLevelFunctor_full
 
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 namespace LAdicSheaf
 

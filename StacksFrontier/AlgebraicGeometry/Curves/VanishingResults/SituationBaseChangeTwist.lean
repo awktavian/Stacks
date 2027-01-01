@@ -54,7 +54,8 @@ inverse image of `ω_X` with the dualizing sheaf of the base change ([Stacks, Ta
   the module documentation of `DualizingTwistGenerationGeneralField.lean` for the full chain and
   for the hypotheses of [Stacks, Tag 0AA8], which this situation does meet.
 
-**Descent of global generation.** Concluding global generation of `ω_X ⊗ ℒ` on `X` from the same statement on `X_{k̄}` needs
+**Descent of global generation.** Concluding global generation of `ω_X ⊗ ℒ` on `X` from the same
+statement on `X_{k̄}` needs
 `Γ(X, ℱ) ⊗_k k̄ = Γ(X_{k̄}, ℱ_{k̄})` together with descent of surjectivity along the faithfully
 flat `X_{k̄} ⟶ X`. Both are available for
 `AlgebraicGeometry.SheafOfModules.GeneratingSections`: [Stacks, Tag 0B57] is proved for
@@ -113,8 +114,8 @@ abbrev baseChangeProj : (S.baseChange K).X ⟶ S.X :=
 /-- **[Stacks, Tag 0B8L] on the base-changed situation**: the inverse image of an invertible
 `𝒪_X`-module along `X_K ⟶ X` is an invertible `𝒪_{X_K}`-module. -/
 theorem isInvertible_pullback_baseChangeProj (L : S.X.Modules)
-    [hL : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
-    SheafOfModules.IsInvertible (S.baseChange K).X.presheaf (S.baseChange K).X.ringCatSheaf.2
+    [hL : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
+    SheafOfModules.IsInvertible (S.baseChange K).X.presheaf (S.baseChange K).X.ringCatSheaf.property
       ((Scheme.Modules.pullback (S.baseChangeProj K)).obj L) :=
   Stacks.RingedSpace.modulePullback_isInvertible_algebraicGeometry
     (S.baseChangeProj K).toLRSHom.toShHom L hL
@@ -125,7 +126,7 @@ very ample invertible `𝒪_X`-module is very ample relative to `X_K ⟶ Spec K`
 The two bases are spectra of fields, hence affine, and `S.f` is proper, hence of finite type, so
 `AlgebraicGeometry.isRelativelyVeryAmple_baseChange` applies with nothing to supply. -/
 theorem isRelativelyVeryAmple_baseChange (L : S.X.Modules)
-    [hL : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hva : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L) :
     @Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple (Spec (.of K)) (S.baseChange K).X
       (S.baseChange K).f ((Scheme.Modules.pullback (S.baseChangeProj K)).obj L)
@@ -137,7 +138,7 @@ theorem isRelativelyVeryAmple_baseChange (L : S.X.Modules)
 /-- **[Stacks, Tag 0B59] on the base-changed situation**: the degree of an invertible
 `𝒪_X`-module is unchanged by the extension of the ground field. -/
 theorem invertibleCurveDegree_baseChange (L : S.X.Modules)
-    [hL : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [hL : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     @invertibleCurveDegree K _ (S.baseChange K).X (S.baseChange K).f
         (S.baseChange K).proper (le_of_eq (S.baseChange K).dimension_one)
         ((Scheme.Modules.pullback (S.baseChangeProj K)).obj L)

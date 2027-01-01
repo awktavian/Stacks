@@ -108,6 +108,10 @@ geometric fibre `RΓ_c(X_ȳ, -)` is computed through the base change of `j`.
 * [Stacks Project, Tag 0F7L](https://stacks.math.columbia.edu/tag/0F7L)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

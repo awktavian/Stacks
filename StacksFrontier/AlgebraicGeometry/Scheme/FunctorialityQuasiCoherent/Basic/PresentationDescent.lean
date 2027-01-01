@@ -1,9 +1,12 @@
 module
 
-import StacksFrontier.AlgebraicGeometry.FlatBaseChange.Sections
+public import StacksFrontier.AlgebraicGeometry.FlatBaseChange.Sections
 public import StacksFrontier.AlgebraicGeometry.Scheme.FunctorialityQuasiCoherent.Basic.SliceRestriction
 import all StacksFrontier.AlgebraicGeometry.Scheme.FunctorialityQuasiCoherent.Basic.SliceRestriction
 public import StacksFrontier.Topology.OpensMapFinal
+-- Imported for the two shortcuts to Mathlib's plus construction that this file installs as
+-- local instances.
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Pushforward of quasi-coherent modules: basic-open presentation descent
@@ -19,6 +22,10 @@ pullback along an open immersion transport `IsLocalizedModule` across ring isomo
 
 * [Stacks Project, Tag 01LC](https://stacks.math.columbia.edu/tag/01LC)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public section
 
@@ -69,14 +76,23 @@ namespace Scheme.Modules
 
 variable {X : Scheme.{u}}
 
-/-! The three sheafification facts below are found by instance search in a clean context in
-well under the default budget, but the goals that need them sit inside large elaborations where
-the search no longer fits. Naming each one puts it in the discrimination tree, so the use sites
-resolve immediately and need no `synthInstance` budget. -/
+/-! The sheafification facts below are found by instance search in a clean context in well under
+the default budget, but the goals that need them sit inside large elaborations where the search
+no longer fits. The two `IsRightAdjoint` facts are instances, which puts them in the
+discrimination tree, so the use sites resolve immediately. The `HasSheafify` and
+`WEqualsLocallyBijective` facts are theorems: instance search closes those goals in one step
+through `CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal` and
+`CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal`, which this
+file installs as local instances. -/
 
 /-- Sheafification of abelian-group-valued presheaves exists on every slice of the opens site
-of a scheme. -/
-private instance hasSheafify_opensOver {Y : Scheme.{u}} (W : Y.Opens) :
+of a scheme.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+private theorem hasSheafify_opensOver {Y : Scheme.{u}} (W : Y.Opens) :
     HasSheafify ((Opens.grothendieckTopology ↥Y).over W) AddCommGrpCat.{u} :=
   inferInstance
 
@@ -94,13 +110,23 @@ private instance isRightAdjoint_sheafToPresheaf_opensOverOver {Y : Scheme.{u}} (
   inferInstance
 
 /-- On a slice of the opens site of a scheme, the weak-equivalence class of the abelian
-sheafification is exactly the locally bijective maps. -/
-private instance wEqualsLocallyBijective_opensOver {Y : Scheme.{u}} (W : Y.Opens) :
+sheafification is exactly the locally bijective maps.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+private theorem wEqualsLocallyBijective_opensOver {Y : Scheme.{u}} (W : Y.Opens) :
     ((Opens.grothendieckTopology ↥Y).over W).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstance
 
-/-- The same, on a doubly-sliced opens site of a scheme. -/
-private instance wEqualsLocallyBijective_opensOverOver {Y : Scheme.{u}} (W : Y.Opens)
+/-- The same, on a doubly-sliced opens site of a scheme.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+private theorem wEqualsLocallyBijective_opensOverOver {Y : Scheme.{u}} (W : Y.Opens)
     (T : CategoryTheory.Over W) :
     (((Opens.grothendieckTopology ↥Y).over W).over T).WEqualsLocallyBijective
       AddCommGrpCat.{u} :=
@@ -168,7 +194,7 @@ private instance final_opensMap_of_schemeIso {Y Z : Scheme.{u}} (φ : Y ≅ Z) :
 `Scheme.Modules` is a structure copy of `SheafOfModules` with its own `Category` instance, so an
 instance proved about `Scheme.Modules.pullback k` at its own type is not the instance
 `Presentation.map` asks for. Naming the functor here fixes the spelling for both. -/
-private noncomputable def pullbackFunctor {A B : Scheme.{u}} (k : A ⟶ B) :
+noncomputable def pullbackFunctor {A B : Scheme.{u}} (k : A ⟶ B) :
     SheafOfModules.{u} B.ringCatSheaf ⥤ SheafOfModules.{u} A.ringCatSheaf :=
   Scheme.Modules.pullback k
 
@@ -186,7 +212,7 @@ cannot apply it here: it has to unify `pullbackObjUnitToUnit ?φ` against the go
 metavariable, so unification must synthesize it before `?φ` is known and then compare the result at
 reducible transparency. Restating the conclusion here, with the arguments the goal has, moves that
 comparison into a term elaboration, where it is done at default transparency. -/
-private instance isIso_pullbackObjUnitToUnit_schemeIso {Y Z : Scheme.{u}} (φ : Y ≅ Z) :
+instance isIso_pullbackObjUnitToUnit_schemeIso {Y Z : Scheme.{u}} (φ : Y ≅ Z) :
     IsIso (SheafOfModules.pullbackObjUnitToUnit (φ.inv.toRingCatSheafHom)) :=
   SheafOfModules.instIsIsoPullbackObjUnitToUnitOfFinal _
 
@@ -265,7 +291,7 @@ of
 `IsAffineOpen.Spec_basicOpen` (`D(r)` is affine in `Spec R`) and
 `IsAffineOpen.preimage_of_isOpenImmersion` (its preimage under the open immersion `(q.X i).ι` is
 affine, using `D(r) ≤ q.X i = (q.X i).ι.opensRange`). -/
-private theorem isIso_fromTildeΓ_restrict_basicOpen {R : CommRingCat.{u}}
+theorem isIso_fromTildeΓ_restrict_basicOpen {R : CommRingCat.{u}}
     (M : (Spec R).Modules) (q : M.QuasicoherentData) (r : R) (i : q.I)
     (hr : (PrimeSpectrum.basicOpen r : (Spec R).Opens) ≤ q.X i) :
     IsIso (@Scheme.Modules.fromTildeΓ
@@ -357,7 +383,7 @@ private lemma descent_smul_eq_zero {R : CommRingCat.{u}} (M : (Spec R).Modules) 
               ≤ PrimeSpectrum.basicOpen f)).op).hom) hx).trans
         (map_zero _)))
     obtain ⟨c, hc⟩ := (Hfr r hr).exists_of_eq (hzero.trans (map_zero _).symm)
-    obtain ⟨k, hk⟩ := c.2
+    obtain ⟨k, hk⟩ := c.property
     have hk' : f ^ k = (c : R) := hk
     refine ⟨k, ?_⟩
     have h2 : c • (((modulesSpecToSheaf.obj M).presheaf.map
@@ -378,7 +404,7 @@ private lemma descent_smul_eq_zero {R : CommRingCat.{u}} (M : (Spec R).Modules) 
   have hzero : g (f ^ Finset.univ.sup k • x) = 0 :=
     hms.trans ((pow_smul_eq_pow_sub_smul_pow_smul f hle _).trans
       ((congrArg (fun y => f ^ (Finset.univ.sup k - k r) • y) (hk r)).trans (smul_zero _)))
-  show g (f ^ Finset.univ.sup k • x) = g 0
+  change g (f ^ Finset.univ.sup k • x) = g 0
   rw [hzero, map_zero]
 
 /-- **Overlap agreement for the surjectivity field.**  If a section `br` on `D(r)` satisfies the
@@ -457,7 +483,7 @@ private lemma descent_surj {R : CommRingCat.{u}} (M : (Spec R).Modules) (f : R)
     obtain ⟨⟨a, s⟩, hs⟩ := hloc.surj (((modulesSpecToSheaf.obj M).presheaf.map
           (homOfLE (inf_le_left : PrimeSpectrum.basicOpen f ⊓ PrimeSpectrum.basicOpen r
             ≤ PrimeSpectrum.basicOpen f)).op).hom y)
-    obtain ⟨m, hm⟩ := s.2
+    obtain ⟨m, hm⟩ := s.property
     refine ⟨a, m, ?_⟩
     have hsR : (s : R) • (((modulesSpecToSheaf.obj M).presheaf.map
           (homOfLE (inf_le_left : PrimeSpectrum.basicOpen f ⊓ PrimeSpectrum.basicOpen r
@@ -497,9 +523,9 @@ private lemma descent_surj {R : CommRingCat.{u}} (M : (Spec R).Modules) (f : R)
     have aj := descent_overlap_agree M f j N
       (PrimeSpectrum.basicOpen (i:R) ⊓ PrimeSpectrum.basicOpen (j:R)) inf_le_right y _ (hb j)
     have hloc := Hfr (PrimeSpectrum.basicOpen (i:R) ⊓ PrimeSpectrum.basicOpen (j:R))
-      ⟨(i:R) * (j:R), (PrimeSpectrum.basicOpen_mul (i:R) (j:R)).symm⟩ ⟨i, i.2, inf_le_left⟩
+      ⟨(i:R) * (j:R), (PrimeSpectrum.basicOpen_mul (i:R) (j:R)).symm⟩ ⟨i, i.property, inf_le_left⟩
     obtain ⟨c, hc⟩ := hloc.exists_of_eq (ai.trans aj.symm)
-    obtain ⟨p, hp⟩ := c.2
+    obtain ⟨p, hp⟩ := c.property
     have hp' : f ^ p = (c : R) := hp
     exact ⟨p, by rwa [hp']⟩
   choose p hp using hover
@@ -512,7 +538,7 @@ private lemma descent_surj {R : CommRingCat.{u}} (M : (Spec R).Modules) (f : R)
       (fun r : {x // x ∈ t} => (PrimeSpectrum.basicOpen (r:R) : (Spec R).Opens))
       (fun r => f ^ P • (f ^ (N - m r) • a r)) := by
     intro i j
-    show ((modulesSpecToSheaf.obj M).presheaf.map
+    change ((modulesSpecToSheaf.obj M).presheaf.map
         (homOfLE (inf_le_left : PrimeSpectrum.basicOpen (i:R) ⊓ PrimeSpectrum.basicOpen (j:R)
           ≤ PrimeSpectrum.basicOpen (i:R))).op).hom (f ^ P • (f ^ (N - m i) • a i))
       = ((modulesSpecToSheaf.obj M).presheaf.map
@@ -550,7 +576,7 @@ private lemma descent_surj {R : CommRingCat.{u}} (M : (Spec R).Modules) (f : R)
       (homOfLE (le_top : PrimeSpectrum.basicOpen f ≤ ⊤)).op).hom x) ?_
   intro r
   -- LHS = f^(N+P) • (y|_{D(f) ⊓ D(r)})
-  show ((modulesSpecToSheaf.obj M).presheaf.map
+  change ((modulesSpecToSheaf.obj M).presheaf.map
       (homOfLE (inf_le_left : PrimeSpectrum.basicOpen f ⊓ PrimeSpectrum.basicOpen (r:R)
         ≤ PrimeSpectrum.basicOpen f)).op).hom (f ^ (P + N) • y)
     = ((modulesSpecToSheaf.obj M).presheaf.map
@@ -654,7 +680,7 @@ substituted), and `exists_of_eq` is `descent_smul_eq_zero` fed `Hfr` at each `D(
 the named keystone `isLocalizedModule_basicOpen_descent` for quasi-coherent `M` is this lemma
 instantiated at the cover `exists_finite_basicOpen_cover_le_quasicoherentData`, with the basic-open
 `Hfr` produced from the affine transport `isIso_fromTildeΓ_restrict_basicOpen`. -/
-private theorem isLocalizedModule_basicOpen_descent_of_basicOpen_cover {R : CommRingCat.{u}}
+theorem isLocalizedModule_basicOpen_descent_of_basicOpen_cover {R : CommRingCat.{u}}
     (M : (Spec R).Modules) (f : R) (t : Finset R) (hspan : Ideal.span (t : Set R) = ⊤)
     (Hfr : ∀ s : R, (∃ r ∈ t, (PrimeSpectrum.basicOpen s : (Spec R).Opens)
         ≤ PrimeSpectrum.basicOpen r) →
@@ -705,7 +731,7 @@ private theorem isLocalizedModule_of_ringEquiv_semilinear
     (hh : ∀ x, h (e₁ x) = e₂ (g x)) :
     IsLocalizedModule (S.map (σ : R →+* R')) h where
   map_units x := by
-    obtain ⟨s, hs, hsx⟩ := x.2
+    obtain ⟨s, hs, hsx⟩ := x.property
     rw [Module.End.isUnit_iff]
     have hsrc := IsLocalizedModule.map_units g ⟨s, hs⟩
     rw [Module.End.isUnit_iff] at hsrc
@@ -720,7 +746,7 @@ private theorem isLocalizedModule_of_ringEquiv_semilinear
     exact e₂.bijective.comp (hsrc.comp e₂.symm.bijective)
   surj y := by
     obtain ⟨⟨x, s⟩, hx⟩ := IsLocalizedModule.surj S g (e₂.symm y)
-    refine ⟨⟨e₁ x, ⟨σ ↑s, ↑s, s.2, rfl⟩⟩, ?_⟩
+    refine ⟨⟨e₁ x, ⟨σ ↑s, ↑s, s.property, rfl⟩⟩, ?_⟩
     have he : e₂ ((↑s : R) • e₂.symm y) = e₂ (g x) := congrArg e₂ hx
     rw [he₂, e₂.apply_symm_apply, ← hh] at he
     exact he
@@ -728,7 +754,7 @@ private theorem isLocalizedModule_of_ringEquiv_semilinear
     have h1 : e₂ (g (e₁.symm y₁)) = e₂ (g (e₁.symm y₂)) := by
       rwa [← hh, ← hh, e₁.apply_symm_apply, e₁.apply_symm_apply]
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := S) (f := g) (e₂.injective h1)
-    refine ⟨⟨σ ↑c, ↑c, c.2, rfl⟩, ?_⟩
+    refine ⟨⟨σ ↑c, ↑c, c.property, rfl⟩, ?_⟩
     have hc' : (↑c : R) • e₁.symm y₁ = (↑c : R) • e₁.symm y₂ := hc
     have hcc := congrArg e₁ hc'
     rw [he₁, he₁, e₁.apply_symm_apply, e₁.apply_symm_apply] at hcc
@@ -757,7 +783,7 @@ private theorem isLocalizedModule_restrictScalars_powers_algebraMap
     [IsLocalizedModule (Submonoid.powers (algebraMap R Rr f)) g] :
     IsLocalizedModule (Submonoid.powers f) (g.restrictScalars R) where
   map_units x := by
-    obtain ⟨n, hn⟩ := x.2
+    obtain ⟨n, hn⟩ := x.property
     have hn' : f ^ n = ↑x := hn
     rw [Module.End.isUnit_iff]
     have hmem : (algebraMap R Rr f) ^ n ∈ Submonoid.powers (algebraMap R Rr f) := ⟨n, rfl⟩
@@ -771,18 +797,18 @@ private theorem isLocalizedModule_restrictScalars_powers_algebraMap
     rwa [hfun]
   surj y := by
     obtain ⟨⟨x, s⟩, hx⟩ := IsLocalizedModule.surj (Submonoid.powers (algebraMap R Rr f)) g y
-    obtain ⟨n, hn⟩ := s.2
+    obtain ⟨n, hn⟩ := s.property
     have hn' : (algebraMap R Rr f) ^ n = ↑s := hn
     refine ⟨⟨x, ⟨f ^ n, n, rfl⟩⟩, ?_⟩
-    show (f ^ n : R) • y = (g.restrictScalars R) x
+    change (f ^ n : R) • y = (g.restrictScalars R) x
     rwa [pow_smul_eq_of_algebraMap_pow_eq hn' y, LinearMap.coe_restrictScalars]
   exists_of_eq {x₁ x₂} heq := by
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := Submonoid.powers (algebraMap R Rr f))
       (f := g) heq
-    obtain ⟨n, hn⟩ := c.2
+    obtain ⟨n, hn⟩ := c.property
     have hn' : (algebraMap R Rr f) ^ n = ↑c := hn
     refine ⟨⟨f ^ n, n, rfl⟩, ?_⟩
-    show (f ^ n : R) • x₁ = (f ^ n : R) • x₂
+    change (f ^ n : R) • x₁ = (f ^ n : R) • x₂
     rwa [pow_smul_eq_of_algebraMap_pow_eq hn', pow_smul_eq_of_algebraMap_pow_eq hn']
 
 /-! ## Supplementary results — Hfr: pullback-section transport
@@ -808,7 +834,7 @@ of modules
 `Γ((pullback f).obj M, U) ≅ Γ(M, f ''ᵁ U)`. This is `Γ(-, U)` of `(restrictFunctorIsoPullback f)⁻¹`
 at `M`; the codomain is `Γ((restrictFunctor f).obj M, U) = Γ(M, f ''ᵁ U)` definitionally.
 Naturality in `U` is `gammaPullbackImageIso_hom_naturality`. -/
-private noncomputable def gammaPullbackImageIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
+noncomputable def gammaPullbackImageIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsOpenImmersion f]
     (M : Y.Modules) (U : X.Opens) :
     Γ((Scheme.Modules.pullback f).obj M, U) ≅ Γ(M, f ''ᵁ U) :=
   (Scheme.Modules.toPresheaf X ⋙ (CategoryTheory.evaluation _ _).obj (Opposite.op U)).mapIso
@@ -819,7 +845,7 @@ naturality).
 For opens `V ≤ U` of `X`, `gammaPullbackImageIso` commutes with the presheaf restriction maps of
 `(pullback f).obj M` and of `M` (along the image inclusion `f ''ᵁ V ≤ f ''ᵁ U`). This is the
 naturality of the underlying morphism of abelian presheaves. -/
-private theorem gammaPullbackImageIso_hom_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
+theorem gammaPullbackImageIso_hom_naturality {X Y : Scheme.{u}} (f : X ⟶ Y)
     [IsOpenImmersion f]
     (M : Y.Modules) {U V : X.Opens} (i : V ⟶ U) :
     ((Scheme.Modules.pullback f).obj M).presheaf.map i.op ≫ (gammaPullbackImageIso f M V).hom
@@ -840,7 +866,7 @@ image `j ''ᵁ V`, so pulling structure-sheaf sections back gives a ring isomorp
 
 The direction is source `→` image (so `σ_V a` lands in `Γ(Y, j ''ᵁ V)` for `a : Γ(X, V)`, the
 section ring acting on the pullback module's sections). -/
-private noncomputable def gammaImageRingEquiv {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j]
+noncomputable def gammaImageRingEquiv {X Y : Scheme.{u}} (j : X ⟶ Y) [IsOpenImmersion j]
     (V : X.Opens) : Γ(X, V) ≃+* Γ(Y, j ''ᵁ V) :=
   (j.appIso V).commRingCatIsoToRingEquiv.symm
 
@@ -849,7 +875,7 @@ of `gammaPullbackImageIso` is `σ_V`-semilinear (`σ_V = gammaImageRingEquiv`): 
 section of the structure sheaf and `x` a section of the pullback module,
 `hom (a • x) = σ_V a • hom x`. The pullback-side action is the structure-sheaf action through
 the pullback's `mapPresheaf`; the action on the `M` side is `M`'s action through `σ_V`. -/
-private theorem gammaPullbackImageIso_hom_semilinear {X Y : Scheme.{u}} (j : X ⟶ Y)
+theorem gammaPullbackImageIso_hom_semilinear {X Y : Scheme.{u}} (j : X ⟶ Y)
     [IsOpenImmersion j]
     (M : Y.Modules) (V : X.Opens) (a : Γ(X, V))
     (x : Γ((Scheme.Modules.pullback j).obj M, V)) :

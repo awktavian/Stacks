@@ -101,7 +101,7 @@ theorem isPushout_of_isFlat_of_isPushout_schemeSpace
       (schemeSpaceMap b) :=
     isPushout_algebraicSpaces_of_isThickening_of_isAffineHom' B S hS i f a b hi hpush
   let e : E ≅ schemeSpace Y' := hEpush.isoIsPushout _ _ hY'push
-  let eP : E.1 ≅ (schemeSpace Y').1 :=
+  let eP : E.obj ≅ (schemeSpace Y').obj :=
     { hom := e.hom.hom
       inv := e.inv.hom
       hom_inv_id := congrArg (fun φ => φ.hom) e.hom_inv_id
@@ -120,9 +120,9 @@ theorem isPushout_of_isFlat_of_isPushout_schemeSpace
     (MorphismProperty.RespectsIso.postcomp _ eP.hom qm hqmS)
     (MorphismProperty.RespectsIso.postcomp _ eP.hom qm hqmE)
     (haX'.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP (by simp) (by simp) (by simp)
-      (by simpa using hinl))
+      (hinl.trans (Category.id_comp _).symm))
     (hbY.of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _) eP (by simp) (by simp) (by simp)
-      (by simpa using hinr))
+      (hinr.trans (Category.id_comp _).symm))
     hback hπ (AlgebraicSpaces.isPullback_hom B S hS hm) (AlgebraicSpaces.isPullback_hom B S hS hn)
     (AlgebraicSpaces.isPullback_hom B S hS hl) (congrArg (fun φ => φ.hom) hk)
     (congrArg (fun φ => φ.hom) hlk)

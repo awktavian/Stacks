@@ -186,7 +186,7 @@ instance : Presheaf.IsLocallyInjective (Opens.grothendieckTopology S) (compariso
   equalizerSieve_mem {U} x y h := by
     intro p hp
     obtain ⟨_, ⟨V, hV, rfl⟩, hpV, hVU⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open hp U.unop.2
+      S.isBasis_affineOpens.exists_subset_of_mem_open hp U.unop.is_open'
     refine ⟨V, homOfLE hVU, ?_, hpV⟩
     apply (comparisonApp_bijective S σ hV).injective
     have hn := (comparison S σ).naturality (homOfLE hVU).op
@@ -195,7 +195,8 @@ instance : Presheaf.IsLocallyInjective (Opens.grothendieckTopology S) (compariso
 /-- The comparison map is locally surjective: over an affine open it is surjective. -/
 instance : Presheaf.IsLocallySurjective (Opens.grothendieckTopology S) (comparison S σ) := by
   refine (TopCat.Presheaf.isLocallySurjective_iff _).2 fun U t p hp => ?_
-  obtain ⟨_, ⟨V, hV, rfl⟩, hpV, hVU⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open hp U.2
+  obtain ⟨_, ⟨V, hV, rfl⟩, hpV, hVU⟩ :=
+      S.isBasis_affineOpens.exists_subset_of_mem_open hp U.is_open'
   obtain ⟨s, hs⟩ := (comparisonApp_bijective S σ hV).surjective
     ((𝔸(σ; S).presheaf.map (homOfLE ((𝔸(σ; S) ↘ S).preimage_mono hVU)).op).hom t)
   exact ⟨V, hVU, ⟨s, hs⟩, hpV⟩

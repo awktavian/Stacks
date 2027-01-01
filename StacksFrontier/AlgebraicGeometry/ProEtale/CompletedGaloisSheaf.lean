@@ -63,15 +63,9 @@ group is a `ℤ`-module, so both cases are instances of the same construction ov
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
 
-universe s t t' u r r' w
+universe t t' u r w
 
 namespace AlgebraicGeometry.GaloisSheaf
-
-/-- Module categories have limits of every shape small enough for their carrier universe
-(`ModuleCat.hasLimitsOfShape`). -/
-local instance moduleCatHasLimitsOfShape {R : Type r'} [Ring R] {J : Type t} [Category.{t'} J]
-    [Small.{s} J] : HasLimitsOfShape J (ModuleCat.{s} R) :=
-  ModuleCat.hasLimitsOfShape
 
 variable (K : Type u) [Field K]
 
@@ -113,21 +107,21 @@ def presheafFunctor : Rep.{w} Λ (galoisGroup K) ⥤
   obj M :=
     { obj U := ModuleCat.of Λ (ULift.{max (u + 1) r} (sections K Λ M U.unop))
       map {U V} f := ModuleCat.ofHom
-        { toFun a := ⟨⟨fun q ↦ a.down.1 (q ≫ (Scheme.Etale.forget (base K)).map f.unop), by
+        { toFun a := ⟨⟨fun q ↦ a.down.val (q ≫ (Scheme.Etale.forget (base K)).map f.unop), by
             intro g q
             simpa only [Category.assoc] using
-              a.down.2 g (q ≫ (Scheme.Etale.forget (base K)).map f.unop)⟩⟩
+              a.down.property g (q ≫ (Scheme.Etale.forget (base K)).map f.unop)⟩⟩
           map_add' _ _ := rfl
           map_smul' _ _ := rfl }
       map_id U := by ext a q; simp
       map_comp f g := by ext a q; simp }
   map f :=
     { app U := ModuleCat.ofHom
-        { toFun a := ⟨⟨fun q ↦ f.hom (a.down.1 q), by
+        { toFun a := ⟨⟨fun q ↦ f.hom (a.down.val q), by
             intro g q
             dsimp only
-            rw [a.down.2 g q]
-            exact Rep.hom_comm_apply f g (a.down.1 q)⟩⟩
+            rw [a.down.property g q]
+            exact Rep.hom_comm_apply f g (a.down.val q)⟩⟩
           map_add' := by intros; ext; simp
           map_smul' := by intros; ext; simp }
       naturality := by intros; rfl }
@@ -171,6 +165,7 @@ abbrev quotientSheafDiagram {J : Type t} [Category.{t'} J] (D : J ⥤ Subreprese
 discrete quotients `M/Nⱼ`. -/
 abbrev completionCone {J : Type t} [Category.{t'} J] [Small.{max (u + 1) r w} J]
     (D : J ⥤ Subrepresentation ρ) : Cone (quotientSheafDiagram.{t, t', u, r, w} ρ D) :=
+  haveI : HasLimitsOfShape J (ModuleCat.{max (u + 1) r w} Λ) := ModuleCat.hasLimitsOfShape
   limit.cone (quotientSheafDiagram.{t, t', u, r, w} ρ D)
 
 /-- The completed sheaf `limⱼ ε⁻¹(M/Nⱼ)` on the pro-étale site of the field, attached to a
@@ -184,6 +179,7 @@ abbrev completion {J : Type t} [Category.{t'} J] [Small.{max (u + 1) r w} J]
 quotients, hence is determined by the quotient system up to unique isomorphism. -/
 def completionIsLimit {J : Type t} [Category.{t'} J] [Small.{max (u + 1) r w} J]
     (D : J ⥤ Subrepresentation ρ) : IsLimit (completionCone.{t, t', u, r, w} ρ D) :=
+  haveI : HasLimitsOfShape J (ModuleCat.{max (u + 1) r w} Λ) := ModuleCat.hasLimitsOfShape
   limit.isLimit _
 
 /-! ### Case (1): profinite abelian coefficients -/

@@ -33,10 +33,12 @@ graded modules commute with the action `M ⊗^𝐋 Ω^• ⟶ Tot(M ⊗ Ω^•) 
 * [Stacks Project, Section 0FU3](https://stacks.math.columbia.edu/tag/0FU3)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 open CategoryTheory CategoryTheory.MonoidalCategory Opposite TopologicalSpace
 open Stacks.Cohomology.GlobalKunneth Stacks.Cohomology.DerivedGlobalCupProduct

@@ -61,7 +61,7 @@ theorem not_isProjective_of_eulerSum_add_eq_two {V Y : Scheme.{u}} (f : V ⟶ Y)
     (he₁ : e₁.hom ≫ projToSpecCoeff k 1 = j₁ ≫ g₁)
     (e₂ : M ≅ AlgebraicGeometry.Proj (polyGrading k 1))
     (he₂ : e₂.hom ≫ projToSpecCoeff k 1 = j₂ ≫ g₂)
-    (hrel : ∀ (H : V.Modules) [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.2 H],
+    (hrel : ∀ (H : V.Modules) [SheafOfModules.IsInvertible V.presheaf V.ringCatSheaf.property H],
       eulerSum k (j₁ ≫ g₁) ((Scheme.Modules.pullback j₁).obj ((Scheme.Modules.pullback q₁).obj H)) +
         eulerSum k (j₂ ≫ g₂)
           ((Scheme.Modules.pullback j₂).obj ((Scheme.Modules.pullback q₂).obj H)) = 2) :

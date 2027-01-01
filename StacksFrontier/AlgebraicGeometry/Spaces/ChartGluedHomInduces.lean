@@ -47,26 +47,26 @@ inducing `ψ` after that chart, and let `b : h_A ⟶ X` be a surjective étale s
 Then there is a morphism `l` of the underlying sheaves of `X` and `Y` which induces `ψ` over
 every selected chart of `X` factoring through `b`. -/
 theorem exists_hom_induces_chartwise_of_chartHoms {I : Type w'}
-    (W : I → SmallEtale B S hS Y.1)
-    (hWcov : (SmallEtale.topology B S hS Y.1).CoversTop W)
-    (m : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.1),
-      HasSomeChartSection B S hS X.1
+    (W : I → SmallEtale B S hS Y.obj)
+    (hWcov : (SmallEtale.topology B S hS Y.obj).CoversTop W)
+    (m : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.obj),
+      HasSomeChartSection B S hS X.obj
         (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (W i))) R c →
       (schemeSpace R ⟶ Y))
-    (hm : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.1)
-      (hP : HasSomeChartSection B S hS X.1
+    (hm : ∀ (R : BigFppfOver B S hS) (c : yoneda.obj R ⟶ X.obj)
+      (hP : HasSomeChartSection B S hS X.obj
         (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (W i))) R c),
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS (m R c hP))
         (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u} ψ
           (smallEtaleRingedToposHom B S hS (etaleChartToSpace B S hS c)))))
-    (A : BigFppfOver B S hS) (b : yoneda.obj A ⟶ X.1) (hb : IsEtale B S hS b)
+    (A : BigFppfOver B S hS) (b : yoneda.obj A ⟶ X.obj) (hb : IsEtale B S hS b)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    ∃ l : X.1 ⟶ Y.1, ∀ (T : BigFppfOver B S hS) (_ : IsAffineOver B S hS T) (r : T ⟶ A)
+    ∃ l : X.obj ⟶ Y.obj, ∀ (T : BigFppfOver B S hS) (_ : IsAffineOver B S hS T) (r : T ⟶ A)
       (_ : IsEtale B S hS (yoneda.map r ≫ b))
-      (_ : HasSomeChartSection B S hS X.1
+      (_ : HasSomeChartSection B S hS X.obj
         (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (W i))) T
         (yoneda.map r ≫ b)),
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
@@ -97,16 +97,16 @@ theorem exists_hom_induces_chartwise {I : Type w'} (hψ : ψ.IsLocallyRinged)
       (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS Y)) ψ)
       (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS X)))
-    (W : I → SmallEtale B S hS Y.1)
-    (hWcov : (SmallEtale.topology B S hS Y.1).CoversTop W)
+    (W : I → SmallEtale B S hS Y.obj)
+    (hWcov : (SmallEtale.topology B S hS Y.obj).CoversTop W)
     (hWaff : ∀ i, IsAffineOver B S hS (chartFppfObject B S hS Y (W i)))
-    (A : BigFppfOver B S hS) (b : yoneda.obj A ⟶ X.1) (hb : IsEtale B S hS b)
+    (A : BigFppfOver B S hS) (b : yoneda.obj A ⟶ X.obj) (hb : IsEtale B S hS b)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    ∃ l : X.1 ⟶ Y.1, ∀ (T : BigFppfOver B S hS) (_ : IsAffineOver B S hS T) (r : T ⟶ A)
+    ∃ l : X.obj ⟶ Y.obj, ∀ (T : BigFppfOver B S hS) (_ : IsAffineOver B S hS T) (r : T ⟶ A)
       (_ : IsEtale B S hS (yoneda.map r ≫ b))
-      (_ : HasSomeChartSection B S hS X.1
+      (_ : HasSomeChartSection B S hS X.obj
         (fun i => ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y (W i))) T
         (yoneda.map r ≫ b)),
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
@@ -132,17 +132,17 @@ theorem exists_hom_induces_chartwise_affineCharts (hψ : ψ.IsLocallyRinged)
       (RingedToposHom.comp.{u, u + 1, u, u, u + 1, u, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS Y)) ψ)
       (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS X)))
-    (A : BigFppfOver B S hS) (b : yoneda.obj A ⟶ X.1) (hb : IsEtale B S hS b)
+    (A : BigFppfOver B S hS) (b : yoneda.obj A ⟶ X.obj) (hb : IsEtale B S hS b)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    ∃ l : X.1 ⟶ Y.1, ∀ (T : BigFppfOver B S hS) (_ : IsAffineOver B S hS T) (r : T ⟶ A)
+    ∃ l : X.obj ⟶ Y.obj, ∀ (T : BigFppfOver B S hS) (_ : IsAffineOver B S hS T) (r : T ⟶ A)
       (_ : IsEtale B S hS (yoneda.map r ≫ b))
-      (_ : HasSomeChartSection B S hS X.1
-        (fun W : {W : SmallEtale B S hS Y.1 //
+      (_ : HasSomeChartSection B S hS X.obj
+        (fun W : {W : SmallEtale B S hS Y.obj //
             IsAffine ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS Y.1).obj W))} =>
-          ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y W.1)) T
+              ((SmallEtale.toOver B S hS Y.obj).obj W))} =>
+          ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y W.val)) T
         (yoneda.map r ≫ b)),
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS (ObjectProperty.homMk (yoneda.map r ≫ b ≫ l) :
@@ -151,7 +151,7 @@ theorem exists_hom_induces_chartwise_affineCharts (hψ : ψ.IsLocallyRinged)
           (smallEtaleRingedToposHom B S hS
             (etaleChartToSpace B S hS (yoneda.map r ≫ b))))) :=
   exists_hom_induces_chartwise B S hS X Y ψ hψ hbase _
-    (SmallEtale.coversTop_affineCharts B S hS Y.1) (fun W => W.2) A b hb hsurj
+    (SmallEtale.coversTop_affineCharts B S hS Y.obj) (fun W => W.property) A b hb hsurj
 
 end AlgebraicGeometry.Space
 

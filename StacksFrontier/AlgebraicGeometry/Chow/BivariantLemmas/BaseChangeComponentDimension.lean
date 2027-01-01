@@ -57,7 +57,7 @@ private theorem mem_genericPoints_fiber_of_mem_genericPoints {X S : Scheme.{u}} 
 private theorem coe_irreducibleComponents_eq_univ {T : Type*} [TopologicalSpace T]
     [IrreducibleSpace T] (W : irreducibleComponents T) : (W : Set T) = Set.univ :=
   Set.eq_univ_of_forall fun y ↦
-    W.2.2 (IrreducibleSpace.isIrreducible_univ T) (Set.subset_univ _) (Set.mem_univ y)
+    W.property.2 (IrreducibleSpace.isIrreducible_univ T) (Set.subset_univ _) (Set.mem_univ y)
 
 /-- A point of the fibre product `X ×_S S'` has the same image in `S` through both projections. -/
 private theorem apply_fst_eq_apply_snd (B : FlatBaseChangeSituation.{u}) {X : Scheme.{u}}
@@ -91,7 +91,7 @@ private theorem mem_genericPoints_fiber_of_mem_genericPoints_pullback
   have hrflat : Flat r := by
     have : Flat (Spec.map (f.residueFieldMap x)) :=
       Flat.SpecMap_iff.mpr (RingHom.Flat.of_isField (Field.toIsField _) _)
-    show Flat (pullback.fst (B.g.fiberToSpecResidueField (f x))
+    change Flat (pullback.fst (B.g.fiberToSpecResidueField (f x))
       (Spec.map (f.residueFieldMap x)))
     infer_instance
   let xFiber : p.fiber x := p.asFiber x'
@@ -112,7 +112,7 @@ private theorem mem_genericPoints_fiber_of_mem_genericPoints_pullback
           (B.base.S.fromSpecResidueField (f x)) q (Spec.map (f.residueFieldMap x)) f
           pullback.condition (by simp) :=
       fiberSquare.isoPullback_hom_fst
-    show (fiberSquare.isoPullback.hom ≫ r) ≫
+    change (fiberSquare.isoPullback.hom ≫ r) ≫
         pullback.fst B.g (B.base.S.fromSpecResidueField (f x)) =
       pullback.fst p (X.fromSpecResidueField x) ≫ q
     rw [hmap, pullback.map, pullback.lift_fst]
@@ -150,15 +150,15 @@ theorem deltaDimension_component_baseChange (B : FlatBaseChangeSituation.{u})
     (k : ℤ) (hk : schemeDeltaDimension B.base f = (k : EInt))
     (Z : irreducibleComponents (pullback f B.g : Scheme.{u})) :
     deltaDimension B.baseChange (pullback.snd f B.g)
-        ⟨Z, Z.2.1,
+        ⟨Z, Z.property.1,
           isClosed_of_mem_irreducibleComponents
-            (Z : Set (pullback f B.g : Scheme.{u})) Z.2⟩ =
+            (Z : Set (pullback f B.g : Scheme.{u})) Z.property⟩ =
       k + B.c := by
   let P : Scheme.{u} := pullback f B.g
   let p : P ⟶ X := pullback.fst f B.g
   let q : P ⟶ B.baseChange.S := pullback.snd f B.g
-  let x' : P := (genericPoints.ofComponent Z).1
-  have hx' : x' ∈ genericPoints P := (genericPoints.ofComponent Z).2
+  let x' : P := (genericPoints.ofComponent Z).val
+  have hx' : x' ∈ genericPoints P := (genericPoints.ofComponent Z).property
   have hxZ : IsGenericPoint x' (Z : Set P) := genericPoints.isGenericPoint_ofComponent Z
   have hx : p x' ∈ genericPoints X :=
     mem_genericPoints_of_generalizingMap (Flat.generalizingMap p) hx'
@@ -182,7 +182,7 @@ theorem deltaDimension_component_baseChange (B : FlatBaseChangeSituation.{u})
     rw [schemeDeltaDimension_eq_iSup]
     refine le_antisymm (iSup_le fun W ↦ ?_) (le_iSup_of_le W₀ le_rfl)
     have hWZ : IsGenericPoint x
-        ((⟨W, W.2.1, isClosed_of_mem_irreducibleComponents W.1 W.2⟩ :
+        ((⟨W, W.property.1, isClosed_of_mem_irreducibleComponents W.val W.property⟩ :
           IrreducibleCloseds X) : Set X) := by
       simpa [coe_irreducibleComponents_eq_univ W] using hxGeneric
     rw [deltaDimension_eq_of_isGenericPoint B.base f _ x hWZ,

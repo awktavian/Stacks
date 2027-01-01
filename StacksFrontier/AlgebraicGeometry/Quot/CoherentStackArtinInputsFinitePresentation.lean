@@ -56,23 +56,27 @@ theorem isAlgebraicStack_of_finitePresentationHom_existence.{w} {B : BigFppfSite
     (h08K6 : ∀ (s' : HomSituation B (⊤_ Scheme.{u}) B.contains_terminal)
       (hfp' : IsFinitePresentation B _ B.contains_terminal s'.f.hom),
       s'.F.IsFinitePresentationOnSite → s'.G.IsFinitePresentationOnSite →
-      IsFlatOver B _ B.contains_terminal s'.X.2 s'.f.hom s'.G →
-      HasProperSupport B _ B.contains_terminal s'.X.2 s'.base.2 s'.f.hom
+      IsFlatOver B _ B.contains_terminal s'.X.property s'.f.hom s'.G →
+      HasProperSupport B _ B.contains_terminal s'.X.property s'.base.property s'.f.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B _ B.contains_terminal hfp'.1)
         ((SheafOfModules.toSheaf _).obj s'.G) →
       s'.IsAffineFinitePresentationAlgebraicSpaceOverBase
         (modulePushforwardCoherence B _ B.contains_terminal))
     (h0CXB : ∀ s : InverseSystemExistenceSituation.{u},
-      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.1 s.X.left.2,
+      ∃ F : Modules.{u, u} s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
+          s.X.left.property,
           F.IsFinitePresentationOnSite ∧
-            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2 s.X.hom.hom F ∧
-            ∃ hcl : IsClosed (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+            IsFlatOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
+                s.X.hom.hom F ∧
+            ∃ hcl : IsClosed
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
                 ((SheafOfModules.toSheaf _).obj F)),
-              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.2
-                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).2 s.X.hom.hom
+              IsProperOver s.B (limitBase s.system) s.containsLimitBase s.X.left.property
+                (schemeSpace (limitBaseObject s.system s.B s.containsLimitBase)).property
+                    s.X.hom.hom
                 (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation s.B (limitBase s.system)
                   s.containsLimitBase s.finitePresentation.1)
-                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.1
+                (supportOfSheaf s.B (limitBase s.system) s.containsLimitBase s.X.left.obj
                   ((SheafOfModules.toSheaf _).obj F)) hcl ∧
               ∃ α : ∀ n : ℕ, (modulePullback s.B (limitBase s.system) s.containsLimitBase
                   (spaceProjection s.system s.B s.containsLimitBase s.containsBaseAt s.X n)).obj F ≅
@@ -95,9 +99,9 @@ theorem isAlgebraicStack_of_finitePresentationHom_existence.{w} {B : BigFppfSite
   D.isAlgebraicStack_of_diagonal_tangent_existence hsep
     (fun D₀ => D₀.coherentCFG_hasRepresentableDiagonal_of_finitePresentationHom h08K6)
     (fun V₀ hV₀ _ D₀ hY _ => by
-      let eY : D₀.Y.1 ≅ yoneda.obj V₀ :=
-        eqToIso (congrArg (fun Y : AlgebraicSpaces B _ B.contains_terminal => Y.1) hY)
-      have h : terminal.from D₀.Y.1 = eY.hom ≫ terminal.from (yoneda.obj V₀) :=
+      let eY : D₀.Y.obj ≅ yoneda.obj V₀ :=
+        eqToIso (congrArg (fun Y : AlgebraicSpaces B _ B.contains_terminal => Y.obj) hY)
+      have h : terminal.from D₀.Y.obj = eY.hom ≫ terminal.from (yoneda.obj V₀) :=
         terminal.hom_ext _ _
       refine D₀.hasFiniteDimensionalTangentSpaces ?_
       rw [h]

@@ -122,7 +122,7 @@ structure IdealRestriction where
     app X (r • g) = presentationScalar φ X r • app X g
   /-- The maps on sections commute with the restriction maps. -/
   app_map {X Y : Cᵒᵖ} (f : X ⟶ Y) (g : ↥(kernelIdeal φ.hom X)) :
-    app Y ⟨(A.obj.map f).hom (g : ↥(A.obj.obj X)), map_kernel φ.hom f g.2⟩ =
+    app Y ⟨(A.obj.map f).hom (g : ↥(A.obj.obj X)), map_kernel φ.hom f g.property⟩ =
       G.val.map f (app X g)
 
 namespace IdealRestriction
@@ -134,7 +134,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 is `g` acting on `h`, so `ρ (g · h) = φ(g) · ρ h`, and `φ(g) = 0`. -/
 theorem app_mul (ρ : IdealRestriction φ G) (X : Cᵒᵖ)
     (g h : ↥(kernelIdeal φ.hom X)) : ρ.app X (g * h) = 0 := by
-  have hz : presentationScalar φ X (g : ↥(A.obj.obj X)) = 0 := g.2
+  have hz : presentationScalar φ X (g : ↥(A.obj.obj X)) = 0 := g.property
   have hgh : (g * h : ↥(kernelIdeal φ.hom X)) = (g : ↥(A.obj.obj X)) • h := rfl
   rw [hgh, ρ.app_smul, hz, zero_smul]
 

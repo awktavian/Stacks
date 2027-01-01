@@ -129,7 +129,7 @@ theorem squarePullbackCompIso_hom (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') 
 
 /-- `AlgebraicGeometry.Space.squarePullbackCompIso_hom` read at one module. -/
 theorem squarePullbackCompIso_hom_app (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z') (g : X ⟶ X')
-    (hsq : i ≫ g = f ≫ i') (M : Modules.{u, u} B S hS X'.1 X'.2) :
+    (hsq : i ≫ g = f ≫ i') (M : Modules.{u, u} B S hS X'.obj X'.property) :
     (squarePullbackCompIso B S hS i i' f g hsq).hom.app M =
       (modulePullbackCompIso B S hS f i').hom.app M ≫
         (eqToHom (congrArg (fun h : Z ⟶ X' => modulePullback B S hS h) hsq.symm)).app M ≫
@@ -168,7 +168,7 @@ documentation of
 that assembly needed — namely that no morphism named in two spellings may be shared between two
 of its hypotheses. -/
 theorem squarePullbackCompIso_hom_app_eqToHom (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z')
-    (g : X ⟶ X') (hsq : i ≫ g = f ≫ i') (M : Modules.{u, u} B S hS X'.1 X'.2)
+    (g : X ⟶ X') (hsq : i ≫ g = f ≫ i') (M : Modules.{u, u} B S hS X'.obj X'.property)
     (hΦ : (modulePullback B S hS (f ≫ i')).obj M = (modulePullback B S hS (i ≫ g)).obj M) :
     (squarePullbackCompIso B S hS i i' f g hsq).hom.app M =
       (modulePullbackCompIso B S hS f i').hom.app M ≫

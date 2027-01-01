@@ -62,21 +62,7 @@ attribute [local instance] AlgebraicGeometry.hasSheafCompose_forget_ringCat
   Stacks.hasSheafCompose_forget₂_commRingCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
-
-/-- **The identification of the inverse image of `𝒪_X` along the localization with the
-localized structure sheaf is the identity on underlying sheaves of sets.**
-
-The structure sheaf of `AlgebraicGeometry.RingedTopos.localizedRingedTopos` *is* the restriction
-of `𝒪_X` to the site of elements, so
-`AlgebraicGeometry.RingedTopos.localizationInverseImageCommRingIso` is
-`Stacks.Sheaves.ToposCommRingImageAdjunction.restrictionCommRingIso`, whose two directions are
-both the identity on underlying sheaves of sets. -/
-theorem forget_map_localizationInverseImageCommRingIso_inv :
-    (sheafCompose ((smallEtaleRingedTopos B S hS X).localizedRingedTopos
-          (smallEtaleChartSheaf B S hS X U)).J (forget CommRingCat.{u})).map
-        (RingedTopos.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
-          (smallEtaleChartSheaf B S hS X U)).inv = 𝟙 _ := rfl
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- **Read through the identification of the two localized topoi it is still the identity.**
 The inverse image of an identity is an identity. -/
@@ -84,9 +70,9 @@ theorem inverseImage_map_forget_localizationInverseImageCommRingIso_inv :
     (chartLocalizationToposHom' B S hS X U).inverseImage.map
         ((sheafCompose ((smallEtaleRingedTopos B S hS X).localizedRingedTopos
             (smallEtaleChartSheaf B S hS X U)).J (forget CommRingCat.{u})).map
-          (RingedTopos.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
+          (RingedSite.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
             (smallEtaleChartSheaf B S hS X U)).inv) = 𝟙 _ := by
-  rw [forget_map_localizationInverseImageCommRingIso_inv]
+  rw [AlgebraicGeometry.RingedSite.localizationInverseImageCommRingIso_inv_forget]
   exact CategoryTheory.Functor.map_id _ _
 
 /-- **The first two factors of the comparison of structure sheaves drop out of any composite, on
@@ -102,26 +88,26 @@ of sets, so that no later step has to decide the type of the inverse image of sh
 commutative rings along the composite morphism of topoi: deciding it is what exhausts the
 elaborator's budget here. -/
 theorem forget_map_chartLocalizationStructureSheafIso_prefix_comp
-    {Bsh : Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).1) CommRingCat.{u}}
+    {Bsh : Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) CommRingCat.{u}}
     (b : (inverseImageCommRingFunctor
-        ((RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+        ((RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
             (smallEtaleChartSheaf B S hS X U)).toToposHom.comp
           (chartLocalizationToposHom' B S hS X U))).obj
         (smallEtaleRingedTopos B S hS X).O ⟶ Bsh) :
     (sheafCompose (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).J
           (forget CommRingCat.{u})).map
         ((inverseImageCommRingFunctor (chartLocalizationToposHom' B S hS X U)).map
-            (RingedTopos.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
+            (RingedSite.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
               (smallEtaleChartSheaf B S hS X U)).inv ≫
           (MorphismOfTopoi.inverseImageCommRingCompIso (chartLocalizationToposHom' B S hS X U)
-                (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+                (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
                   (smallEtaleChartSheaf B S hS X U)).toToposHom).inv.app
               (smallEtaleRingedTopos B S hS X).O ≫
             b) =
       (sheafCompose (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).J
         (forget CommRingCat.{u})).map b := by
   refine (forget_map_inverseImageCommRing_map_comp (chartLocalizationToposHom' B S hS X U)
-    (RingedTopos.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
+    (RingedSite.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
       (smallEtaleChartSheaf B S hS X U)).inv _).trans ?_
   rw [inverseImage_map_forget_localizationInverseImageCommRingIso_inv]
   refine (Category.id_comp _).trans ?_
@@ -133,12 +119,12 @@ sets.  `AlgebraicGeometry.Space.chartLocalizationCommRingInverseImageIso` is the
 `Stacks.Sheaves.ToposPullback.pullbackCommRingSheafFunctorIsoOfNatIso`, and that lift is the
 original natural isomorphism on underlying sheaves of sets on the nose. -/
 theorem forget_map_chartLocalizationCommRingInverseImageIso_app_hom :
-    (sheafCompose (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+    (sheafCompose (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
           (forget CommRingCat.{u})).map
         ((chartLocalizationCommRingInverseImageIso B S hS X U).app
           (smallEtaleRingedTopos B S hS X).O).hom =
       (chartLocalizationInverseImageIso' B S hS X U).hom.app
-        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).obj
+        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).obj
           (smallEtaleRingedTopos B S hS X).O) := rfl
 
 /-- **The comparison of the two structure sheaves at a chart induces the canonical comparison of
@@ -163,17 +149,17 @@ theorem forget_map_chartLocalizationStructureSheafIso_hom :
   have key : (sheafCompose (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).J
         (forget CommRingCat.{u})).map
       ((inverseImageCommRingFunctor (chartLocalizationToposHom' B S hS X U)).map
-          (RingedTopos.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
+          (RingedSite.localizationInverseImageCommRingIso (smallEtaleRingedTopos B S hS X)
             (smallEtaleChartSheaf B S hS X U)).inv ≫
         (MorphismOfTopoi.inverseImageCommRingCompIso (chartLocalizationToposHom' B S hS X U)
-              (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+              (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
                 (smallEtaleChartSheaf B S hS X U)).toToposHom).inv.app
             (smallEtaleRingedTopos B S hS X).O ≫
           ((chartLocalizationCommRingInverseImageIso B S hS X U).app
                 (smallEtaleRingedTopos B S hS X).O).hom ≫
             (chartRestrictionStructureSheafIso B S hS X U).hom) =
       (chartLocalizationInverseImageIso' B S hS X U).hom.app
-        ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).obj
+        ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).obj
           (smallEtaleRingedTopos B S hS X).O) := by
     refine (forget_map_chartLocalizationStructureSheafIso_prefix_comp B S hS X U _).trans ?_
     rw [CategoryTheory.Functor.map_comp,
@@ -189,26 +175,26 @@ The structure map of a composite is the inverse image of the second factor's fol
 first factor's, and the localization morphism's is the identity on underlying sheaves of sets,
 so only the identification's survives — and that one is the comparison of structure sheaves by
 `AlgebraicGeometry.Space.chartLocalizationRingedToposHom_fSharpInverseImage`. -/
-theorem forgetRing_map_comp_localizationMorphism_chartLocalization_fSharpInverseImage :
+theorem forgetRing_map_comp_sheafLocalizationMorphism_chartLocalization_fSharpInverseImage :
     (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).forgetRing.map
         (RingedToposHom.comp
           (X := smallEtaleRingedTopos B S hS (chartSpace B S hS X U))
           (Y := (smallEtaleRingedTopos B S hS X).localizedRingedTopos
             (smallEtaleChartSheaf B S hS X U))
           (Z := smallEtaleRingedTopos B S hS X)
-          (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+          (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
             (smallEtaleChartSheaf B S hS X U))
           (chartLocalizationRingedToposHom B S hS X U)).fSharpInverseImage =
       (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).forgetRing.map
         (chartLocalizationStructureSheafIso B S hS X U).hom := by
   refine (RingedToposHom.comp_fSharpInverseImage_forget
-    (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+    (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
       (smallEtaleChartSheaf B S hS X U))
     (chartLocalizationRingedToposHom B S hS X U)).trans ?_
   refine Eq.trans (congrArg (fun z ↦ (chartLocalizationToposHom' B S hS X U).inverseImage.map z ≫
       (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).forgetRing.map
         (chartLocalizationRingedToposHom B S hS X U).fSharpInverseImage)
-    (RingedToposHom.forgetRing_localizationMorphism_fSharpInverseImage
+    (RingedToposHom.forgetRing_sheafLocalizationMorphism_fSharpInverseImage
       (smallEtaleRingedTopos B S hS X) (smallEtaleChartSheaf B S hS X U))) ?_
   refine Eq.trans (congrArg (fun z ↦ z ≫
       (smallEtaleRingedTopos B S hS (chartSpace B S hS X U)).forgetRing.map
@@ -242,7 +228,7 @@ noncomputable def chartLocalizationRestrictionTwoIso :
         (Y := (smallEtaleRingedTopos B S hS X).localizedRingedTopos
           (smallEtaleChartSheaf B S hS X U))
         (Z := smallEtaleRingedTopos B S hS X)
-        (RingedTopos.localizationMorphism (smallEtaleRingedTopos B S hS X)
+        (RingedSite.sheafLocalizationMorphism (smallEtaleRingedTopos B S hS X)
           (smallEtaleChartSheaf B S hS X U))
         (chartLocalizationRingedToposHom B S hS X U)) :=
   RingedToposHom.TwoIso.ofInverseImageIso
@@ -256,7 +242,7 @@ noncomputable def chartLocalizationRestrictionTwoIso :
           (chartToSpace B S hS X U) (isEtale_chartToSpace B S hS X U))).trans
       ((Category.comp_id _).trans
         ((forget_map_chartLocalizationStructureSheafIso_hom B S hS X U).symm.trans
-          (forgetRing_map_comp_localizationMorphism_chartLocalization_fSharpInverseImage
+          (forgetRing_map_comp_sheafLocalizationMorphism_chartLocalization_fSharpInverseImage
             B S hS X U).symm)))
 
 end AlgebraicGeometry.Space

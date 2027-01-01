@@ -102,7 +102,7 @@ holds as a `B`-submodule, as a module over the polynomial algebra `𝒪(U)`. -/
 def submoduleModuleOfSMulMem {R S M : Type*} [Semiring R] [Semiring S] [AddCommMonoid M]
     [Module R M] [Module S M] (p : Submodule S M)
     (hp : ∀ (r : R) (x : M), x ∈ p → r • x ∈ p) : Module R ↥p where
-  smul r x := ⟨r • (x : M), hp r x x.2⟩
+  smul r x := ⟨r • (x : M), hp r x x.property⟩
   one_smul x := Subtype.ext (one_smul R (x : M))
   mul_smul r s x := Subtype.ext (mul_smul r s (x : M))
   smul_zero r := Subtype.ext (smul_zero r)
@@ -180,7 +180,7 @@ lemma smallPolynomialQuotientModule_map_smul
     ((smallPolynomialQuotientAlgebra A B κ).map f).hom (r • m) =
       (smallPolynomialStructurePresheaf A B κ).map f r •
         ((smallPolynomialQuotientAlgebra A B κ).map f).hom m := by
-  show ((smallPolynomialQuotientAlgebra A B κ).map f).hom
+  change ((smallPolynomialQuotientAlgebra A B κ).map f).hom
       (smallSiteStructureToQuotient A B κ X r * m) =
     smallSiteStructureToQuotient A B κ Y ((smallPolynomialStructurePresheaf A B κ).map f r) *
       ((smallPolynomialQuotientAlgebra A B κ).map f).hom m
@@ -249,7 +249,7 @@ lemma smallPolynomialAugmentationIdealPow_map_smul (n : ℕ)
         (smallPolynomialAugmentationIdealPow A B κ n ⋙
           forget₂ (ModuleCat.{u} (B : Type u)) AddCommGrpCat.{u}).map f m := by
   exact Subtype.ext <| smallPolynomialQuotientModule_map_smul A B κ f r
-    (show ↥(smallPolynomialAugmentationIdealPowSubmodule A B κ n X) from m).1
+    (show ↥(smallPolynomialAugmentationIdealPowSubmodule A B κ n X) from m).val
 
 /-- **`𝒦ⁿ`, the `n`-th power of the augmentation ideal of `Ō`, as a presheaf of `𝒪`-modules.**
 Its underlying abelian presheaf is, on the nose, the one underlying

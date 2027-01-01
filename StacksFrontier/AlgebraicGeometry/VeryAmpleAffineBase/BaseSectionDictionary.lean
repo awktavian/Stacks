@@ -138,7 +138,7 @@ theorem toSpecZero_appLE_basicOpen (hq : q ∈ 𝒜 m) (hm : 0 < m)
       Category.assoc, Iso.hom_inv_id_assoc]
   have etop : (⊤ : (AlgebraicGeometry.Proj.basicOpen 𝒜 q).toScheme.Opens) ≤
       (AlgebraicGeometry.Proj.basicOpen 𝒜 q).ι ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 q :=
-    fun x _ => x.2
+    fun x _ => x.property
   have hL : (AlgebraicGeometry.Proj.toSpecZero 𝒜).appLE ⊤
         (AlgebraicGeometry.Proj.basicOpen 𝒜 q) e ≫
         (AlgebraicGeometry.Proj.basicOpen 𝒜 q).topIso.inv =

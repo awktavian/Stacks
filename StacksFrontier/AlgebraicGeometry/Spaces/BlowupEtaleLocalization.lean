@@ -159,7 +159,7 @@ second is the base change of an étale morphism along `b`.  For the third,
 étale"]
 theorem isEtale_baseChange_blowup_of_isEtale
     {𝔅 X 𝒱 U B' V' W W' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS 𝔅.1} {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS 𝔅.obj} {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ 𝔅} {v : 𝒱 ⟶ 𝔅} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ 𝒱} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ 𝒱} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v')
@@ -195,21 +195,21 @@ inverse image of a subspace is the inverse image of its points, Stacks 03H4 in t
 The two exceptional divisors are spelled by `CategoryTheory.Subfunctor.preimage`, which is what
 `AlgebraicGeometry.Space.preimageClosedSubspace` is on underlying subfunctors. -/
 theorem range_pointsMap_preimage_exceptional {𝔅 𝒱 B' V' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS 𝔅.1} {b : B' ⟶ 𝔅} {v : 𝒱 ⟶ 𝔅} {v' : V' ⟶ 𝒱} {m : V' ⟶ B'}
+    {Z : ClosedSubspaces B S hS 𝔅.obj} {b : B' ⟶ 𝔅} {v : 𝒱 ⟶ 𝔅} {v' : V' ⟶ 𝒱} {m : V' ⟶ B'}
     (sqm : IsPullback v' m v b) :
-    Set.range (pointsMap B S hS ((Z.1.preimage v.hom).preimage v'.hom).toFunctor
-        ((Z.1.preimage v.hom).preimage v'.hom).ι) =
-      pointsMap B S hS V'.1 m.hom ⁻¹'
-        Set.range (pointsMap B S hS (Z.1.preimage b.hom).toFunctor
-          (Z.1.preimage b.hom).ι) := by
-  rw [range_pointsMap_preimage_ι B S hS v'.hom (Z.1.preimage v.hom),
-    range_pointsMap_preimage_ι B S hS v.hom Z.1,
-    range_pointsMap_preimage_ι B S hS b.hom Z.1,
+    Set.range (pointsMap B S hS ((Z.val.preimage v.hom).preimage v'.hom).toFunctor
+        ((Z.val.preimage v.hom).preimage v'.hom).ι) =
+      pointsMap B S hS V'.obj m.hom ⁻¹'
+        Set.range (pointsMap B S hS (Z.val.preimage b.hom).toFunctor
+          (Z.val.preimage b.hom).ι) := by
+  rw [range_pointsMap_preimage_ι B S hS v'.hom (Z.val.preimage v.hom),
+    range_pointsMap_preimage_ι B S hS v.hom Z.val,
+    range_pointsMap_preimage_ι B S hS b.hom Z.val,
     ← Set.preimage_comp, ← Set.preimage_comp,
-    ← pointsMap_comp B S hS V'.1 v'.hom v.hom,
-    ← pointsMap_comp B S hS V'.1 m.hom b.hom]
-  exact congrArg (fun g => pointsMap B S hS V'.1 g ⁻¹'
-      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))
+    ← pointsMap_comp B S hS V'.obj v'.hom v.hom,
+    ← pointsMap_comp B S hS V'.obj m.hom b.hom]
+  exact congrArg (fun g => pointsMap B S hS V'.obj g ⁻¹'
+      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι))
     (congrArg (fun g : V' ⟶ 𝔅 => g.hom) sqm.w)
 
 /-- **Stacks 0863, part (3).** In the situation of part (1), let `F` be an `𝒪_X`-module.  Then
@@ -240,11 +240,11 @@ applied in, and neither the construction of the strict transform nor this compar
 its restriction; stated for an arbitrary module, the source's quasi-coherence being unused"]
 theorem exists_isEtale_strictTransformSheaf_restriction
     {𝔅 X 𝒱 U B' V' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS 𝔅.1} {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS 𝔅.obj} {b : B' ⟶ 𝔅} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ 𝔅} {v : 𝒱 ⟶ 𝔅} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ 𝒱} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ 𝒱} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v')
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ∃ (m : V' ⟶ B') (can : strictTransformPullback B S hS w v' ⟶
         strictTransformPullback B S hS f b),
       IsPullback v' m v b ∧ IsEtale B S hS can.hom ∧
@@ -253,9 +253,9 @@ theorem exists_isEtale_strictTransformSheaf_restriction
         can ≫ strictTransformPullbackToBlowUp B S hS f b =
           strictTransformPullbackToBlowUp B S hS w v' ≫ m ∧
         Nonempty ((modulePullback B S hS can).obj
-            (strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).1 F) ≅
+            (strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).val F) ≅
           strictTransformSheaf B S hS w v'
-            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1
+            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val
             ((modulePullback B S hS u).obj F)) := by
   obtain ⟨m, sqm, -, can, hcanS, hcanB, hcan⟩ :=
     isEtale_baseChange_blowup_of_isEtale hb hv hu hcomm hv'

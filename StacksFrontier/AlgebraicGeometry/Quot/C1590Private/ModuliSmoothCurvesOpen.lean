@@ -120,9 +120,9 @@ theorem moduliSmoothCurves_isOpenSubstack_and_factors_iff_of
         (moduliSmoothCurvesInclusion B hZ).hom ∧
       Stack.IsOpenImmersion B integerBase hZ (moduliSmoothCurvesInclusion B hZ)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSmoothH0Family B hZ),
           z ⋙ ObjectProperty.ι (IsSmoothH0Family B hZ) = y) ↔
         IsSmoothH0Family B hZ (y.obj (Over.mk (𝟙 U.left)))) :=
@@ -223,9 +223,9 @@ theorem moduliSmoothCurvesOfGenus_isOpenSubstack_and_factors_iff_of
         (moduliSmoothCurvesOfGenusInclusion B hZ g).hom ∧
       Stack.IsOpenImmersion B integerBase hZ (moduliSmoothCurvesOfGenusInclusion B hZ g)) ∧
     ∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSmoothH0FamilyOfFibreGenus B hZ g),
           z ⋙ ObjectProperty.ι (IsSmoothH0FamilyOfFibreGenus B hZ g) = y) ↔
         IsSmoothH0Family B hZ (y.obj (Over.mk (𝟙 U.left))) ∧

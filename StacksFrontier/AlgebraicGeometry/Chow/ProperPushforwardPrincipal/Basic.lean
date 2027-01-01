@@ -49,7 +49,6 @@ Stacks 02RQ.
 
 * `Stacks.Chow.relativeDimension_id` — the relative dimension function of the identity morphism
   is the dimension function of the base.
-* `AlgebraicGeometry.Scheme.ord_one` — the order of vanishing of `1` is zero.
 * `Stacks.Chow.properPushforward_principalDivisorCycle_apply` — over a one-point base with
   `δ = 0`, the unique coefficient of `c_*div(f)` is `principalDivisorDegree c f`.
 * `Stacks.Chow.properPushforward_principalDivisorCycle_eq_zero_iff` — the two forms of Stacks
@@ -105,19 +104,6 @@ open AlgebraicGeometry CategoryTheory Order TopologicalSpace
 
 universe u
 
-namespace AlgebraicGeometry.Scheme
-
-/-- The order of vanishing of the constant rational function `1` is zero at every point, the
-companion of `AlgebraicGeometry.Scheme.ord_zero`. -/
-@[simp]
-theorem ord_one {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X] (x : X) :
-    X.ord (1 : X.functionField) x = 0 := by
-  have h := X.ord_mul (x := x) (f := 1) (g := 1) one_ne_zero one_ne_zero
-  rw [one_mul] at h
-  omega
-
-end AlgebraicGeometry.Scheme
-
 namespace Stacks.Chow
 
 /-! ### The relative dimension function of the identity -/
@@ -161,7 +147,7 @@ theorem properPushforward_principalDivisorCycle_apply [Subsingleton C.S]
       principalDivisorDegree c f := by
   show AlgebraicCycle.map c (relativeDimension C.dimensionFunction c)
       (relativeDimension C.dimensionFunction (𝟙 C.S))
-      (principalDivisorCycle C c hdim f).1 y = _
+      (principalDivisorCycle C c hdim f).val y = _
   rw [AlgebraicCycle.map_apply_of_subsingleton, principalDivisorDegree]
   refine finsum_congr fun x ↦ ?_
   rw [principalDivisorCycle_apply]

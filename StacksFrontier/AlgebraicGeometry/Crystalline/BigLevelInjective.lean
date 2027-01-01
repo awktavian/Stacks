@@ -42,6 +42,16 @@ module structure is faithful and preserves monomorphisms.
   acyclic for `Γ(CRIS(X/S_e), -)`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -67,13 +77,6 @@ general lower shriek of modules. -/
 abbrev levelStructureMap : S.levelChangeBaseRing he ⟶ S.levelChangeBaseRing he :=
   Stacks.SheafOfModules.structureMap (topology (S.levelSituation he)) (topology S)
     (S.levelChangeBase he) (crystallineStructureSheaf S)
-
-/-- The modules over `u_e^{-1}𝒪_{X/S}` are the modules over `𝒪_{X/S_e}`, which form an abelian
-category; registered locally so that instance search does not try the general instance at an
-undetermined universe. -/
-local instance instAbelianLevelRingModules :
-    Abelian (SheafOfModules.{u + 1} (S.levelChangeBaseRing he)) :=
-  instAbelianBigModuleSheaf (S.levelSituation he)
 
 /-- **The comparison of [Stacks, Tag 0798] is an isomorphism for `u_e`**: the slice functors of
 `u_e` are equivalences and the structure morphism of rings is the identity. -/
@@ -120,7 +123,10 @@ instance preservesMonomorphisms_levelLowerShriek :
               (topology (S.levelSituation he)) (topology S)).map m ≫ c.app B) := by
       rw [← e, IsIso.inv_hom_id_assoc]
     rw [hg]
-    infer_instance
+    have hA : IsIso (c.app A) := NatIso.isIso_app_of_isIso c A
+    have hB : IsIso (c.app B) := NatIso.isIso_app_of_isIso c B
+    exact @mono_comp _ _ _ _ _ _ (IsIso.mono_of_iso _) _
+      (@mono_comp _ _ _ _ _ _ h₁ _ (IsIso.mono_of_iso _))
   exact (SheafOfModules.toSheaf.{u + 1} _).mono_of_mono_map h₂
 
 /-- **Restriction to a finite level carries injective modules to injective modules**: the first

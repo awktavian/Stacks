@@ -55,15 +55,15 @@ the left hand side the intersection number of Stacks 0EDF, `[Z]_d` the `d`-cycle
 Stacks 0ESG, in Situation 0EDT over `Spec k` with the zero dimension function. -/
 @[stacks 0ESI]
 theorem intersectionNumber_eq_chowGroupZeroDegree_iteratedFirstChernCapCycle
-    (X : AlgebraicSpaces B (Spec (.of k)) hk) (f : X.1 ⟶ yoneda.obj (baseObject k B hk))
-    (hf : IsProper B (Spec (.of k)) hk f) (Z : ClosedSubspaces B (Spec (.of k)) hk X.1) (d : ℕ)
-    (hd : dimension B (Spec (.of k)) hk Z.1.toFunctor Z.2.1 = d)
-    (L : Fin d → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [hL : ∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (X : AlgebraicSpaces B (Spec (.of k)) hk) (f : X.obj ⟶ yoneda.obj (baseObject k B hk))
+    (hf : IsProper B (Spec (.of k)) hk f) (Z : ClosedSubspaces B (Spec (.of k)) hk X.obj) (d : ℕ)
+    (hd : dimension B (Spec (.of k)) hk Z.val.toFunctor Z.property.1 = d)
+    (L : Fin d → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [hL : ∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O).property (L j)] :
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O).property (L j)] :
     intersectionNumber.{u, w} k B hk X (closedSubspaceToSpace B (Spec (.of k)) hk X Z) d f hf
-        (closedSubspaceInclusion B (Spec (.of k)) hk X Z) Z.2.2 hd L =
+        (closedSubspaceInclusion B (Spec (.of k)) hk X Z) Z.property.2 hd L =
       chowGroupZeroDegree.{v} (fieldSpaceSituation k B hk) f
         (isGood_fieldSpaceSituation_of_isProper k B hk X hf) (𝟙 _)
         (isGood_fieldSpaceSituation_id k B hk) (Category.comp_id f) hf inferInstance
@@ -74,7 +74,7 @@ theorem intersectionNumber_eq_chowGroupZeroDegree_iteratedFirstChernCapCycle
             (isGood_fieldSpaceSituation_of_isProper k B hk X hf) d L hL 0
             (cycleGroupCast (fieldSpaceSituation k B hk) f (zero_add _).symm
               (closedSubspaceCycle (fieldSpaceSituation k B hk) f
-                (isGood_fieldSpaceSituation_of_isProper k B hk X hf) Z.1 Z.2 d
+                (isGood_fieldSpaceSituation_of_isProper k B hk X hf) Z.val Z.property d
                 (deltaDimensionSubspace_le_of_dimension_eq k B hk X hf Z hd))))) := by
   rw [chowGroupZeroDegree_chowClass]
   exact (intersectionNumber_eq_iteratedFirstChernCapDegree_closedSubspaceCycle.{u, w} k B hk X f hf

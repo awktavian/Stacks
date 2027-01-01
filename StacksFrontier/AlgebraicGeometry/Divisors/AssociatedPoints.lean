@@ -73,7 +73,7 @@ theorem mem_associatedPoints_iff (F : X.Modules) (x : X) :
 /-- The associated points `Ass(X)` of a scheme `X` are the associated points of its structure
 sheaf. -/
 @[stacks 02OJ "part (3)"]
-abbrev schemeAssociatedPoints (X : Scheme.{u}) : Set X :=
+noncomputable abbrev schemeAssociatedPoints (X : Scheme.{u}) : Set X :=
   associatedPoints (SheafOfModules.unit X.ringCatSheaf)
 
 /-- A point is associated to a scheme exactly when it is associated to the structure

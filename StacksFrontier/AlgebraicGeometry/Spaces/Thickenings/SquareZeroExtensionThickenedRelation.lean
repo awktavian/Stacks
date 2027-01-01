@@ -90,11 +90,11 @@ theorem jointlyMono₂_thick : JointlyMono₂ (thickTarget E C) (thickSource E C
 
 section SiteEquations
 
-variable (P : Presentation B S hS X.1 X.2)
+variable (P : Presentation B S hS X.obj X.property)
 
 /-- Morphisms in the small étale site of `X.1` are equal if their images over `X.1` are equal. -/
-theorem smallEtale_hom_ext {A A' : SmallEtale B S hS X.1} {a b : A ⟶ A'}
-    (h : (SmallEtale.toOver B S hS X.1).map a = (SmallEtale.toOver B S hS X.1).map b) : a = b :=
+theorem smallEtale_hom_ext {A A' : SmallEtale B S hS X.obj} {a b : A ⟶ A'}
+    (h : (SmallEtale.toOver B S hS X.obj).map a = (SmallEtale.toOver B S hS X.obj).map b) : a = b :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h)
 
 /-- The diagonal of the relation chart composed with the source leg is the identity. -/
@@ -144,7 +144,7 @@ end SiteEquations
 
 /-- If `a ≫ b = c` in the small étale site, then the thickenings of `a` and `b` compose to the
 thickening of `c`. -/
-theorem thick_map_comp_eq {A A' A'' : SmallEtale B S hS X.1} {a : A ⟶ A'} {b : A' ⟶ A''}
+theorem thick_map_comp_eq {A A' A'' : SmallEtale B S hS X.obj} {a : A ⟶ A'} {b : A' ⟶ A''}
     {c : A ⟶ A''} (h : a ≫ b = c) :
     chartThickeningMap B S hS E a ≫ chartThickeningMap B S hS E b =
       chartThickeningMap B S hS E c := by

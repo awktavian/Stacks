@@ -67,17 +67,18 @@ instance isIso_pairLift (l m : L) : IsIso (Δ.pairLift g hg l m) := by
   rw [he]
   infer_instance
 
-variable (M : Modules.{u, u} B S hS (D.space (baseObject g)).1 (D.space (baseObject g)).2)
+variable (M : Modules.{u, u} B S hS (D.space (baseObject g)).obj (D.space (baseObject g)).property)
   (hM : M.IsQuasicoherentOnSite)
   (E : Δ.moduleDatum g hg ≅ canonicalDescentDatum B S hS Δ.member (Δ.memberMap g hg) M hM)
 
 /-- **The descended object `(U, g, M)` of `Coh_{X/Y}`.** -/
 abbrev descended (hfp : M.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space (baseObject g)).2 (D.projection (baseObject g)).hom M)
+    (hflat : IsFlatOver B S hS (D.space (baseObject g)).property
+        (D.projection (baseObject g)).hom M)
     (hprop : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection (baseObject g)).hom)
       (hU : IsClosed (D.support (baseObject g) M)),
-      IsProperOver B S hS (D.space (baseObject g)).2
-        ((schemeSpaceFunctor B S hS).obj (baseObject g).left).2
+      IsProperOver B S hS (D.space (baseObject g)).property
+        ((schemeSpaceFunctor B S hS).obj (baseObject g).left).property
         (D.projection (baseObject g)).hom hp (D.support (baseObject g) M) hU) :
     CoherentObject D where
   T := baseObject g
@@ -88,11 +89,11 @@ abbrev descended (hfp : M.IsFinitePresentationOnSite)
   properSupport := hprop
 
 variable (hfp : M.IsFinitePresentationOnSite)
-  (hflat : IsFlatOver B S hS (D.space (baseObject g)).2 (D.projection (baseObject g)).hom M)
+  (hflat : IsFlatOver B S hS (D.space (baseObject g)).property (D.projection (baseObject g)).hom M)
   (hprop : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection (baseObject g)).hom)
       (hU : IsClosed (D.support (baseObject g) M)),
-      IsProperOver B S hS (D.space (baseObject g)).2
-        ((schemeSpaceFunctor B S hS).obj (baseObject g).left).2
+      IsProperOver B S hS (D.space (baseObject g)).property
+        ((schemeSpaceFunctor B S hS).obj (baseObject g).left).property
         (D.projection (baseObject g)).hom hp (D.support (baseObject g) M) hU)
 
 /-- **The morphisms of the cocone**: `P l ⟶ (U, g, M)`, over `fP l`, with the inverse of the

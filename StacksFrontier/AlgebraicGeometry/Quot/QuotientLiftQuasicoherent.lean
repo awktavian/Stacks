@@ -28,6 +28,8 @@ quasi-coherent modules on an algebraic space are closed under extensions (Stacks
 * [Stacks Project, Tag 07U8](https://stacks.math.columbia.edu/tag/07U8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,7 +44,7 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S₀ : Scheme.{u}} {hS₀ : B.Contains S₀}
   {XT XT' : AlgebraicSpaces B S₀ hS₀} (g : XT ⟶ XT')
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [S.J.HasSheafCompose (forget₂ CommRingCat.{wS} RingCat.{wS})]
   [S'.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
@@ -58,7 +60,7 @@ include comm in
 /-- **A lift of a quasi-coherent quotient across a thickening of algebraic spaces is
 quasi-coherent**, provided `𝒬 ⊗ f^*𝒥` is quasi-coherent and `X_T ⟶ X_{T'}` is affine. -/
 theorem isQuasicoherentOnSite_cokernel_of_isQuotientLift (hg : IsAffineHom B S₀ hS₀ g.hom)
-    (F' : Modules.{u, u} B S₀ hS₀ XT'.1 XT'.2)
+    (F' : Modules.{u, u} B S₀ hS₀ XT'.obj XT'.property)
     (hstrict : (MorphismOfThickenings.ofFirstOrderThickenings (smallEtaleRingedToposHom B S₀ hS₀ g)
       t f f' hi ht comm).IsStrict)
     (hflat : AlgebraicGeometry.SheafOfModules.IsFlat
@@ -68,17 +70,18 @@ theorem isQuasicoherentOnSite_cokernel_of_isQuotientLift (hg : IsAffineHom B S�
     (K : Subobject ((modulePullback B S₀ hS₀ g).obj F'))
     (hQ : (cokernel K.arrow).IsQuasicoherentOnSite)
     (hJ : ((baseIdealTensor t f ht).obj (cokernel K.arrow)).IsQuasicoherentOnSite)
-    {K' : Subobject F'} (hK' : IsQuotientLift (smallEtaleRingedToposHom B S₀ hS₀ g) f' F' K K') :
+    {K' : Subobject F'} (hK' : IsQuotientLift (X := smallEtaleRingedTopos B S₀ hS₀ XT)
+      (smallEtaleRingedToposHom B S₀ hS₀ g) f' F' K K') :
     (cokernel K'.arrow).IsQuasicoherentOnSite := by
   obtain ⟨ι, p, w, hSES⟩ := exists_shortExact_cokernel_of_isQuotientLift
     (smallEtaleRingedToposHom B S₀ hS₀ g) t f f' hi ht comm F' K hstrict hflat hK'
-  have hpush : ∀ G : Modules.{u, u} B S₀ hS₀ XT.1 XT.2, G.IsQuasicoherentOnSite →
+  have hpush : ∀ G : Modules.{u, u} B S₀ hS₀ XT.obj XT.property, G.IsQuasicoherentOnSite →
       ((smallEtaleRingedToposHom B S₀ hS₀ g).pushforwardModules.obj G).IsQuasicoherentOnSite := by
     intro G hG
     rw [pushforwardModules_eq_modulePushforward]
     exact isQuasicoherentOnSite_modulePushforward_isAffineHom B S₀ hS₀ g hg G hG
-  exact (isClosedUnderExtensions_quasicoherentSheaves_schemeUniverse B S₀ hS₀ XT'.1
-    XT'.2).prop_X₂_of_shortExact hSES (hpush _ hJ) (hpush _ hQ)
+  exact (isClosedUnderExtensions_quasicoherentSheaves_schemeUniverse B S₀ hS₀ XT'.obj
+    XT'.property).prop_X₂_of_shortExact hSES (hpush _ hJ) (hpush _ hQ)
 
 end AlgebraicGeometry.Space
 

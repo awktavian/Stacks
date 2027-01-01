@@ -79,7 +79,7 @@ namespace Stacks.ToposBridge
 
 /-- The ringed topos presented by a ringed space: the small Zariski site of its underlying
 topological space, together with its structure sheaf. -/
-def ringedTopos (X : RingedSpace.{u, u}) : RingedTopos.{u, u, u} where
+def ringedTopos (X : RingedSpace.{u, u}) : RingedSite.{u, u, u} where
   C := Opens X.carrier
   J := Opens.grothendieckTopology X.carrier
   O := X.sheaf

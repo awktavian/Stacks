@@ -165,14 +165,14 @@ discharges over an affine chart from a bound on the sections of `ℐ`, and `g` i
 morphism to `S`, which the datum of a square-zero extension does not determine — see the
 implementation notes of this file.  Over a terminal base scheme `g` is free, and
 `AlgebraicGeometry.Space.SquareZeroExtension.chartSiteDiagram` is the resulting diagram. -/
-def chartSiteObject (U : SmallEtale B S hS X.1)
+def chartSiteObject (U : SmallEtale B S hS X.obj)
     (hcon : B.Contains ((chartSpec B S hS E).obj U))
     (g : (chartSpec B S hS E).obj U ⟶ S) :
     BigFppfOver B S hS :=
   BigFppfOver.mk B S hS hcon g
 
 /-- The scheme underlying the chart of the extension as an object of the site is `Spec(𝒜(U))`. -/
-theorem toScheme_obj_chartSiteObject (U : SmallEtale B S hS X.1)
+theorem toScheme_obj_chartSiteObject (U : SmallEtale B S hS X.obj)
     (hcon : B.Contains ((chartSpec B S hS E).obj U))
     (g : (chartSpec B S hS E).obj U ⟶ S) :
     (BigFppfOver.toScheme B S hS).obj (chartSiteObject B S hS E U hcon g) =
@@ -183,7 +183,7 @@ theorem toScheme_obj_chartSiteObject (U : SmallEtale B S hS X.1)
 the big fppf site of `S`.**  The hypothesis `w` is that `Spec` of the restriction map of `𝒜`
 lies over `S`; it is what makes the two chosen structure morphisms compatible, and over a
 terminal base scheme it holds by terminality. -/
-def chartSiteObjectHom {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
+def chartSiteObjectHom {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
     (hconU : B.Contains ((chartSpec B S hS E).obj U))
     (hconV : B.Contains ((chartSpec B S hS E).obj V))
     (gU : (chartSpec B S hS E).obj U ⟶ S) (gV : (chartSpec B S hS E).obj V ⟶ S)
@@ -193,7 +193,7 @@ def chartSiteObjectHom {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
 
 /-- The morphism of schemes underlying `…chartSiteObjectHom` is the arrow of the chart diagram,
 which is `Spec` of the restriction map of `𝒜`. -/
-theorem toScheme_map_chartSiteObjectHom {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
+theorem toScheme_map_chartSiteObjectHom {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
     (hconU : B.Contains ((chartSpec B S hS E).obj U))
     (hconV : B.Contains ((chartSpec B S hS E).obj V))
     (gU : (chartSpec B S hS E).obj U ⟶ S) (gV : (chartSpec B S hS E).obj V ⟶ S)
@@ -207,13 +207,13 @@ theorem toScheme_map_chartSiteObjectHom {U V : SmallEtale B S hS X.1} (h : U ⟶
 étale**, with no hypothesis beyond the affineness of the two charts.  The underlying morphism of
 schemes is the arrow of the chart diagram, so this is
 `AlgebraicGeometry.Space.SquareZeroExtension.etale_chartSpec_map_of_isAffine`. -/
-theorem etale_toScheme_map_chartSiteObjectHom {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
+theorem etale_toScheme_map_chartSiteObjectHom {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
     (hconU : B.Contains ((chartSpec B S hS E).obj U))
     (hconV : B.Contains ((chartSpec B S hS E).obj V))
     (gU : (chartSpec B S hS E).obj U ⟶ S) (gV : (chartSpec B S hS E).obj V ⟶ S)
     (w : (chartSpec B S hS E).map h ≫ gV = gU)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V))) :
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)))
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V))) :
     Etale ((BigFppfOver.toScheme B S hS).map
       (chartSiteObjectHom B S hS E h hconU hconV gU gV w)) :=
   etale_chartSpec_map_of_isAffine B S hS E h hU hV
@@ -229,8 +229,8 @@ at which the source of [Stacks Project, Tag 05ZT] builds its ambient space.  The
 `hcon` is the site's size cutoff at every chart at once; see the implementation notes of this
 file for what discharges it and why it is not a hypothesis of the source. -/
 def chartSiteDiagram (hterm : IsTerminal S)
-    (hcon : ∀ U : SmallEtale B S hS X.1, B.Contains ((chartSpec B S hS E).obj U)) :
-    SmallEtale B S hS X.1 ⥤ BigFppfOver B S hS where
+    (hcon : ∀ U : SmallEtale B S hS X.obj, B.Contains ((chartSpec B S hS E).obj U)) :
+    SmallEtale B S hS X.obj ⥤ BigFppfOver B S hS where
   obj U := chartSiteObject B S hS E U (hcon U) (hterm.from _)
   map h := chartSiteObjectHom B S hS E h (hcon _) (hcon _) _ _ (hterm.hom_ext _ _)
   map_id U := BigFppfOver.map_toScheme_injective B S hS (by
@@ -243,8 +243,8 @@ def chartSiteDiagram (hterm : IsTerminal S)
 
 /-- The scheme underlying the chart diagram in the site over a chart is `Spec(𝒜(U))`. -/
 theorem chartSiteDiagram_obj (hterm : IsTerminal S)
-    (hcon : ∀ U : SmallEtale B S hS X.1, B.Contains ((chartSpec B S hS E).obj U))
-    (U : SmallEtale B S hS X.1) :
+    (hcon : ∀ U : SmallEtale B S hS X.obj, B.Contains ((chartSpec B S hS E).obj U))
+    (U : SmallEtale B S hS X.obj) :
     (BigFppfOver.toScheme B S hS).obj ((chartSiteDiagram B S hS E hterm hcon).obj U) =
       (chartSpec B S hS E).obj U :=
   rfl
@@ -252,8 +252,8 @@ theorem chartSiteDiagram_obj (hterm : IsTerminal S)
 /-- The morphism of schemes underlying the chart diagram in the site on an arrow is `Spec` of the
 restriction map of `𝒜`. -/
 theorem chartSiteDiagram_map (hterm : IsTerminal S)
-    (hcon : ∀ U : SmallEtale B S hS X.1, B.Contains ((chartSpec B S hS E).obj U))
-    {U V : SmallEtale B S hS X.1} (h : U ⟶ V) :
+    (hcon : ∀ U : SmallEtale B S hS X.obj, B.Contains ((chartSpec B S hS E).obj U))
+    {U V : SmallEtale B S hS X.obj} (h : U ⟶ V) :
     (BigFppfOver.toScheme B S hS).map ((chartSiteDiagram B S hS E hterm hcon).map h) =
       (chartSpec B S hS E).map h :=
   rfl
@@ -263,10 +263,10 @@ hypothesis beyond the affineness of the two charts.  These are the two étalenes
 `Stacks.Groupoids.IsEtaleEquivalenceRelation` for a pair of arrows of the small étale site; what
 the remaining field still asks for is set out in the implementation notes of this file. -/
 theorem etale_toScheme_map_chartSiteDiagram_map (hterm : IsTerminal S)
-    (hcon : ∀ U : SmallEtale B S hS X.1, B.Contains ((chartSpec B S hS E).obj U))
-    {U V : SmallEtale B S hS X.1} (h : U ⟶ V)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U)))
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V))) :
+    (hcon : ∀ U : SmallEtale B S hS X.obj, B.Contains ((chartSpec B S hS E).obj U))
+    {U V : SmallEtale B S hS X.obj} (h : U ⟶ V)
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U)))
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V))) :
     Etale ((BigFppfOver.toScheme B S hS).map ((chartSiteDiagram B S hS E hterm hcon).map h)) :=
   etale_chartSpec_map_of_isAffine B S hS E h hU hV
 

@@ -60,6 +60,12 @@ fix the spelling once, and every later statement is phrased through them.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -74,8 +80,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The diagram of identity charts over a morphism of represented algebraic spaces. -/
 abbrev reprIdChartDiagram {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
-    ChartDiagram B S hS (representedAlgebraicSpace B S hS T').1
-      (representedAlgebraicSpace B S hS T).1 (reprSpaceMap B S hS g).hom where
+    ChartDiagram B S hS (representedAlgebraicSpace B S hS T').obj
+      (representedAlgebraicSpace B S hS T).obj (reprSpaceMap B S hS g).hom where
   U := idEtaleChart B S hS T'
   V := idEtaleChart B S hS T
   g := g
@@ -89,16 +95,16 @@ theorem reprSpaceMap_comp {T'' T' T : BigFppfOver B S hS} (k : T'' ⟶ T') (g : 
 /-- A section of a module over the identity chart of a represented algebraic space, as a global
 section. -/
 abbrev reprGlobalSection {T : BigFppfOver B S hS}
-    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2)
+    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property)
     (s : N.val.obj (op (idEtaleChart B S hS T))) : N.sections :=
   (Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N
     (isTerminalIdEtaleChart B S hS T)).symm s
 
 /-- The global section attached to a section over the identity chart has that value there. -/
 theorem reprGlobalSection_val {T : BigFppfOver B S hS}
-    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2)
+    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property)
     (s : N.val.obj (op (idEtaleChart B S hS T))) :
     (reprGlobalSection B S hS N s).val (op (idEtaleChart B S hS T)) = s :=
   (Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N
@@ -108,8 +114,8 @@ theorem reprGlobalSection_val {T : BigFppfOver B S hS}
 composition comparison of Stacks 03LU. -/
 theorem modulePullbackChartSection_reprIdChartDiagram_comp {T'' T' T : BigFppfOver B S hS}
     (k : T'' ⟶ T') (g : T' ⟶ T)
-    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2)
+    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property)
     (s : N.val.obj (op (idEtaleChart B S hS T))) :
     modulePullbackChartSection B S hS (reprSpaceMap B S hS k) _ (reprIdChartDiagram B S hS k)
         (modulePullbackChartSection B S hS (reprSpaceMap B S hS g) N
@@ -157,8 +163,8 @@ theorem reprSpaceMap_comp_eq {T'' T' T : BigFppfOver B S hS} (k : T'' ⟶ T') (g
 an equation. -/
 theorem modulePullbackChartSection_reprIdChartDiagram_triangle {T'' T' T : BigFppfOver B S hS}
     (k : T'' ⟶ T') (g : T' ⟶ T) {l : T'' ⟶ T} (hl : k ≫ g = l)
-    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2)
+    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property)
     (s : N.val.obj (op (idEtaleChart B S hS T))) :
     modulePullbackChartSection B S hS (reprSpaceMap B S hS k) _ (reprIdChartDiagram B S hS k)
         (modulePullbackChartSection B S hS (reprSpaceMap B S hS g) N
@@ -173,13 +179,13 @@ theorem modulePullbackChartSection_reprIdChartDiagram_triangle {T'' T' T : BigFp
 /-- Pullback of regular functions along identity-chart diagrams composes. -/
 theorem chartDiagramRestrict_reprIdChartDiagram_comp {T'' T' T : BigFppfOver B S hS}
     (k : T'' ⟶ T') (g : T' ⟶ T) {l : T'' ⟶ T} (hl : k ≫ g = l)
-    (a : chartRing B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2 (idEtaleChart B S hS T)) :
+    (a : chartRing B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property (idEtaleChart B S hS T)) :
     chartDiagramRestrict B S hS (reprSpaceMap B S hS k) (reprIdChartDiagram B S hS k)
         (chartDiagramRestrict B S hS (reprSpaceMap B S hS g) (reprIdChartDiagram B S hS g) a) =
       chartDiagramRestrict B S hS (reprSpaceMap B S hS l) (reprIdChartDiagram B S hS l) a := by
   subst hl
-  show ((forget₂ CommRingCat RingCat).map (Scheme.Γ.map
+  change ((forget₂ CommRingCat RingCat).map (Scheme.Γ.map
       ((BigFppfOver.toScheme B S hS).map g).op) ≫ (forget₂ CommRingCat RingCat).map (Scheme.Γ.map
       ((BigFppfOver.toScheme B S hS).map k).op)).hom a = ((forget₂ CommRingCat RingCat).map
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (k ≫ g)).op)).hom a
@@ -187,27 +193,28 @@ theorem chartDiagramRestrict_reprIdChartDiagram_comp {T'' T' T : BigFppfOver B S
 
 /-- The ring of regular functions on the identity chart of a represented algebraic space. -/
 abbrev reprRing (T : BigFppfOver B S hS) : Type u :=
-  chartRing B S hS (representedAlgebraicSpace B S hS T).1 (representedAlgebraicSpace B S hS T).2
+  chartRing B S hS (representedAlgebraicSpace B S hS T).obj (representedAlgebraicSpace B S hS
+      T).property
     (idEtaleChart B S hS T)
 
 /-- The sections of a module on a represented algebraic space over the identity chart. -/
 abbrev reprSec {T : BigFppfOver B S hS}
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) : Type u :=
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) : Type u :=
   M.val.obj (op (idEtaleChart B S hS T))
 
 /-- The chart section of an inverse image along a represented morphism, over identity charts. -/
 def reprChartSection {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (s : reprSec B S hS M) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (s : reprSec B S hS M) :
     reprSec B S hS ((modulePullback B S hS (reprSpaceMap B S hS g)).obj M) :=
   (modulePullbackSections B S hS (reprSpaceMap B S hS g) M (reprGlobalSection B S hS M s)).val
     (op (idEtaleChart B S hS T'))
 
 /-- The chart section over identity charts is the chart section of the unit of Stacks 03D7. -/
 theorem reprChartSection_eq {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (s : reprSec B S hS M) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (s : reprSec B S hS M) :
     reprChartSection B S hS g M s =
       modulePullbackChartSection B S hS (reprSpaceMap B S hS g) M (reprIdChartDiagram B S hS g) s :=
   (modulePullbackSections_val B S hS (reprSpaceMap B S hS g) M
@@ -222,8 +229,9 @@ abbrev reprRestrict {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
 
 /-- The chart section over identity charts is semilinear over pullback of regular functions. -/
 theorem reprChartSection_smul {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (r : reprRing B S hS T) (s : reprSec B S hS M) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (r : reprRing B S hS T) (s : reprSec B
+          S hS M) :
     reprChartSection B S hS g M (r • s) = reprRestrict B S hS g r • reprChartSection B S hS g M s :=
   (reprChartSection_eq B S hS g M _).trans ((modulePullbackChartSection_smul B S hS _ M
     (reprIdChartDiagram B S hS g) r s).trans
@@ -231,8 +239,8 @@ theorem reprChartSection_smul {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
 /-- The chart section over identity charts is additive. -/
 theorem reprChartSection_add {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (s t : reprSec B S hS M) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (s t : reprSec B S hS M) :
     reprChartSection B S hS g M (s + t) =
       reprChartSection B S hS g M s + reprChartSection B S hS g M t :=
   (reprChartSection_eq B S hS g M _).trans ((modulePullbackChartSection_add B S hS _ M
@@ -240,8 +248,8 @@ theorem reprChartSection_add {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
 /-- The chart section over identity charts carries zero to zero. -/
 theorem reprChartSection_zero {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) :
     reprChartSection B S hS g M 0 = 0 := by
   have h := reprChartSection_add B S hS g M 0 0
   rw [add_zero] at h
@@ -249,8 +257,8 @@ theorem reprChartSection_zero {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
 /-- The chart section over identity charts is natural in the module. -/
 theorem reprChartSection_map {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    {M M' : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (a : M ⟶ M') (s : reprSec B S hS M) :
+    {M M' : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (a : M ⟶ M') (s : reprSec B S hS M) :
     ((modulePullback B S hS (reprSpaceMap B S hS g)).map a).val.app
         (op (idEtaleChart B S hS T')) (reprChartSection B S hS g M s) =
       reprChartSection B S hS g M' (a.val.app (op (idEtaleChart B S hS T)) s) :=
@@ -261,8 +269,8 @@ theorem reprChartSection_map {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 morphisms, with its target written as an iterated inverse image. -/
 def reprTriangle {T'' T' T : BigFppfOver B S hS}
     (k : T'' ⟶ T') (g : T' ⟶ T) {l : T'' ⟶ T} (hl : k ≫ g = l)
-    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) :
+    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) :
     (modulePullback B S hS (reprSpaceMap B S hS l)).obj N ≅
       (modulePullback B S hS (reprSpaceMap B S hS k)).obj
         ((modulePullback B S hS (reprSpaceMap B S hS g)).obj N) :=
@@ -272,8 +280,8 @@ def reprTriangle {T'' T' T : BigFppfOver B S hS}
 comparison of Stacks 03LU. -/
 theorem reprChartSection_triangle {T'' T' T : BigFppfOver B S hS}
     (k : T'' ⟶ T') (g : T' ⟶ T) {l : T'' ⟶ T} (hl : k ≫ g = l)
-    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (s : reprSec B S hS N) :
+    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (s : reprSec B S hS N) :
     reprChartSection B S hS k _ (reprChartSection B S hS g N s) =
       (reprTriangle B S hS k g hl N).hom.val.app
         (op (idEtaleChart B S hS T'')) (reprChartSection B S hS l N s) := by
@@ -293,8 +301,8 @@ abbrev reprAlgebra {T' T : BigFppfOver B S hS} (g : T' ⟶ T) :
 
 /-- The base-change comparison over identity charts. -/
 def reprBaseChange {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) :
     letI := reprAlgebra B S hS g
     TensorProduct (reprRing B S hS T) (reprRing B S hS T') (reprSec B S hS M) →ₗ[reprRing B S hS T']
       reprSec B S hS ((modulePullback B S hS (reprSpaceMap B S hS g)).obj M) :=
@@ -312,24 +320,24 @@ def reprBaseChange {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
 
 /-- The base-change comparison carries `b ⊗ s` to `b` times the chart section of `s`. -/
 theorem reprBaseChange_tmul {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (b : reprRing B S hS T') (s : reprSec B S hS M) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (b : reprRing B S hS T') (s : reprSec B
+          S hS M) :
     letI := reprAlgebra B S hS g
     reprBaseChange B S hS g M (b ⊗ₜ s) = b • reprChartSection B S hS g M s := rfl
 
 /-- The base-change comparison over identity charts is the base-change comparison of the chart
 diagram. -/
 theorem reprBaseChange_eq {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) :
     letI := reprAlgebra B S hS g
     ∀ z, reprBaseChange B S hS g M z =
       modulePullbackChartBaseChange B S hS (reprSpaceMap B S hS g) M
         (reprIdChartDiagram B S hS g) z := by
   let := reprAlgebra B S hS g
   intro z
-  induction z using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero]
+  induction z using TensorProduct.inductionOn with
   | tmul b x =>
     rw [reprBaseChange_tmul, modulePullbackChartBaseChange_tmul, reprChartSection_eq]
   | add x y hx hy => rw [map_add, map_add, hx, hy]
@@ -339,8 +347,8 @@ represented algebraic spaces is bijective.** -/
 theorem bijective_reprBaseChange {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
     (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T'))
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (hM : M.IsQuasicoherentOnSite) :
     Function.Bijective (reprBaseChange B S hS g M) := by
   have h := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS _ M hM
     (reprIdChartDiagram B S hS g) hT' hT
@@ -380,15 +388,14 @@ section KF
 
 variable {T'' T' T : BigFppfOver B S hS}
     (k : T'' ⟶ T') (g : T' ⟶ T) {l : T'' ⟶ T} (hl : k ≫ g = l)
-    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2)
+    (N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property)
     (τ : (modulePullback B S hS (reprSpaceMap B S hS l)).obj N ⟶
       (modulePullback B S hS (reprSpaceMap B S hS k)).obj
         ((modulePullback B S hS (reprSpaceMap B S hS g)).obj N))
     (hτ : ∀ x, reprChartSection B S hS k _ (reprChartSection B S hS g N x) =
       τ.val.app (op (idEtaleChart B S hS T'')) (reprChartSection B S hS l N x))
 
-include hτ in
 /-- The base-change formula along a further represented morphism, at zero. -/
 theorem reprChartSection_reprBaseChange_zero :
     letI := reprAlgebra B S hS g; letI := reprAlgebra B S hS l
@@ -448,8 +455,7 @@ theorem reprChartSection_reprBaseChange
         (reprBaseChange B S hS l N (LinearMap.rTensor (reprSec B S hS N)
           (reprRestrictLinear B S hS k g hl) ζ)) :=
   let := reprAlgebra B S hS g; let := reprAlgebra B S hS l
-  TensorProduct.induction_on ζ (reprChartSection_reprBaseChange_zero B S hS k g hl N τ hτ)
-    (reprChartSection_reprBaseChange_tmul B S hS k g hl N τ hτ)
+  TensorProduct.inductionOn ζ (reprChartSection_reprBaseChange_tmul B S hS k g hl N τ hτ)
     (reprChartSection_reprBaseChange_add B S hS k g hl N τ)
 
 end KF
@@ -459,8 +465,8 @@ morphism**, for comparisons `τM`, `τN` intertwining the chart sections. -/
 theorem reprBaseChange_rTensor_restrict {P U T : BigFppfOver B S hS} (p : P ⟶ U) (g : U ⟶ T)
     {r : P ⟶ T}
     (hr : p ≫ g = r)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
     (α : (modulePullback B S hS (reprSpaceMap B S hS g)).obj M ⟶
       (modulePullback B S hS (reprSpaceMap B S hS g)).obj N)
     (τM : (modulePullback B S hS (reprSpaceMap B S hS r)).obj M ⟶
@@ -510,10 +516,11 @@ abbrev reprFamilyAlgebra {U : BigFppfOver B S hS} {K : Type*} {T : K → BigFppf
 /-- **A linear map of the sections over an affine terminal chart of a quasi-coherent module is
 the value of a morphism of modules.** -/
 theorem exists_hom_of_linearMap_of_isTerminal {X : AlgebraicSpaces B S hS}
-    {t : SmallEtale B S hS X.1} (ht : IsTerminal t)
-    (haff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj t))
-    {M N : Modules.{u, u} B S hS X.1 X.2} (hM : M.IsQuasicoherentOnSite) (P : M.Presentation)
-    (φ : M.val.obj (op t) →ₗ[chartRing B S hS X.1 X.2 t] N.val.obj (op t)) :
+    {t : SmallEtale B S hS X.obj} (ht : IsTerminal t)
+    (haff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj t))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (hM : M.IsQuasicoherentOnSite)
+    (P : M.Presentation)
+    (φ : M.val.obj (op t) →ₗ[chartRing B S hS X.obj X.property t] N.val.obj (op t)) :
     ∃ u : M ⟶ N, ∀ x, u.val.app (op t) x = φ x := by
   let gs : N.sections ≃ N.val.obj (op t) :=
     Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N ht
@@ -526,23 +533,23 @@ theorem exists_hom_of_linearMap_of_isTerminal {X : AlgebraicSpaces B S hS}
         (Stacks.Sites.freeSectionsMap (R := structureRingSheaf B S hS X) P.generators.I
           (op t)).hom := by
     refine Finsupp.lhom_ext fun i x => ?_
-    show (v.val.app (op t)).hom ((Stacks.Sites.freeSectionsMap
+    change (v.val.app (op t)).hom ((Stacks.Sites.freeSectionsMap
         (R := structureRingSheaf B S hS X) P.generators.I (op t)).hom (Finsupp.single i x)) =
       φ ((P.generators.π.val.app (op t)).hom ((Stacks.Sites.freeSectionsMap
         (R := structureRingSheaf B S hS X) P.generators.I (op t)).hom (Finsupp.single i x)))
     rw [Stacks.Sites.freeSectionsMap_single]
     have hx : ((SheafOfModules.ιFree (R := structureRingSheaf B S hS X) i).val.app (op t)).hom x =
         x • ((SheafOfModules.ιFree (R := structureRingSheaf B S hS X) i).val.app (op t)).hom
-          (1 : chartRing B S hS X.1 X.2 t) := by
+          (1 : chartRing B S hS X.obj X.property t) := by
       refine Eq.trans ?_ (((SheafOfModules.ιFree (R := structureRingSheaf B S hS X) i).val.app
         (op t)).hom.map_smul x _)
       exact congrArg _ (mul_one x).symm
     have e1 : (v.val.app (op t)).hom
         (((SheafOfModules.ιFree (R := structureRingSheaf B S hS X) i).val.app (op t)).hom
-          (1 : chartRing B S hS X.1 X.2 t)) = (N.freeHomEquiv v i).val (op t) := rfl
+          (1 : chartRing B S hS X.obj X.property t)) = (N.freeHomEquiv v i).val (op t) := rfl
     have e2 : (P.generators.π.val.app (op t)).hom
         (((SheafOfModules.ιFree (R := structureRingSheaf B S hS X) i).val.app (op t)).hom
-          (1 : chartRing B S hS X.1 X.2 t)) =
+          (1 : chartRing B S hS X.obj X.property t)) =
         (M.freeHomEquiv P.generators.π i).val (op t) := rfl
     rw [hx]
     refine ((v.val.app (op t)).hom.map_smul x _).trans ?_
@@ -553,7 +560,7 @@ theorem exists_hom_of_linearMap_of_isTerminal {X : AlgebraicSpaces B S hS}
     exact gs.apply_symm_apply _
   have hv : ∀ y, (v.val.app (op t)).hom y = φ ((P.generators.π.val.app (op t)).hom y) := by
     intro y
-    obtain ⟨z, rfl⟩ := (bijective_freeSectionsMap_of_isAffine B S hS X.1 X.2
+    obtain ⟨z, rfl⟩ := (bijective_freeSectionsMap_of_isAffine B S hS X.obj X.property
       P.generators.I t haff).2 y
     exact congrArg (fun L => L z) hL
   have hk : ((SheafOfModules.freeHomEquiv _).symm P.relations.s ≫
@@ -589,21 +596,21 @@ theorem exists_hom_of_linearMap_of_isTerminal {X : AlgebraicSpaces B S hS}
     ⟨hcok.desc (CokernelCofork.ofπ v hk), hcok.fac (CokernelCofork.ofπ v hk)
       WalkingParallelPair.one⟩
   refine ⟨w, fun x => ?_⟩
-  obtain ⟨y, rfl⟩ := surjective_generators_app_of_isAffine B S hS X.1 X.2 hM P t haff x
+  obtain ⟨y, rfl⟩ := surjective_generators_app_of_isAffine B S hS X.obj X.property hM P t haff x
   refine Eq.trans ?_ (hv y)
   exact congrArg (fun m : SheafOfModules.free _ ⟶ N => (m.val.app (op t)).hom y) hu
 
 /-- An isomorphism of modules, read on sections: its inverse undoes it. -/
 theorem iso_inv_val_app_hom_val_app {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N) (t : SmallEtale B S hS X.1)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (e : M ≅ N) (t : SmallEtale B S hS X.obj)
     (y : M.val.obj (op t)) : e.inv.val.app (op t) (e.hom.val.app (op t) y) = y :=
   congrArg (fun φ : M ⟶ M => φ.val.app (op t) y) e.hom_inv_id
 
 /-- Conjugation by the composition comparison along a triangle of represented morphisms. -/
 theorem conjHom_eq_reprTriangle {T'' T' T : BigFppfOver B S hS}
     (k : T'' ⟶ T') (g : T' ⟶ T) {l : T'' ⟶ T} (hl : k ≫ g = l)
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
     (α : (modulePullback B S hS (reprSpaceMap B S hS g)).obj M ⟶
       (modulePullback B S hS (reprSpaceMap B S hS g)).obj N) :
     Functor.conjHom (modulePullbackTriangle B S hS (reprSpaceMap_comp_eq B S hS k g hl)) α =
@@ -617,8 +624,8 @@ variable {T : BigFppfOver B S hS}
 /-- **A quasi-coherent module on an affine represented algebraic space has a global
 presentation.** -/
 theorem nonempty_presentation_of_isAffine (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property) (hM : M.IsQuasicoherentOnSite) :
     Nonempty M.Presentation := by
   obtain ⟨P⟩ := nonempty_presentation_modulePullback_chartToSpace_of_isAffine B S hS
     (representedAlgebraicSpace B S hS T) M hM (idEtaleChart B S hS T) hT
@@ -628,8 +635,8 @@ theorem nonempty_presentation_of_isAffine (hT : IsAffine ((BigFppfOver.toScheme 
 
 /-- A section of a module on a represented algebraic space is determined by its value over the
 identity chart. -/
-theorem reprSections_ext {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} {σ τ : N.sections}
+theorem reprSections_ext {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} {σ τ : N.sections}
     (h : σ.val (op (idEtaleChart B S hS T)) = τ.val (op (idEtaleChart B S hS T))) : σ = τ :=
   (Stacks.SheafOfModules.FiniteTypeKernel.sectionsEquivOfTerminal N
     (isTerminalIdEtaleChart B S hS T)).injective h
@@ -637,8 +644,8 @@ theorem reprSections_ext {N : Modules.{u, u} B S hS (representedAlgebraicSpace B
 /-- Two morphisms out of a free module on a represented algebraic space agreeing on the values
 of the tautological sections over the identity chart are equal. -/
 theorem reprFree_hom_ext {I : Type u}
-    {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
+    {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
     {f g : SheafOfModules.free
       (R := structureRingSheaf B S hS (representedAlgebraicSpace B S hS T)) I ⟶ N}
     (h : ∀ i, f.val.app (op (idEtaleChart B S hS T))
@@ -652,8 +659,8 @@ theorem reprFree_hom_ext {I : Type u}
 /-- **A morphism of modules out of a quasi-coherent module on an affine represented algebraic
 space is determined by its value over the identity chart.** -/
 theorem reprHom_ext_of_isAffine (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (hM : M.IsQuasicoherentOnSite) {u v : M ⟶ N}
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (hM : M.IsQuasicoherentOnSite) {u v : M ⟶ N}
     (h : ∀ x, u.val.app (op (idEtaleChart B S hS T)) x = v.val.app (op (idEtaleChart B S hS T)) x) :
     u = v := by
   obtain ⟨P⟩ := nonempty_presentation_of_isAffine B S hS hT M hM
@@ -665,10 +672,10 @@ affine represented algebraic spaces is determined by its values on the chart sec
 theorem reprPullback_hom_ext {T' : BigFppfOver B S hS} (g : T' ⟶ T)
     (hT' : IsAffine ((BigFppfOver.toScheme B S hS).obj T'))
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    {M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2} (hM : M.IsQuasicoherentOnSite)
-    {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T').1
-      (representedAlgebraicSpace B S hS T').2}
+    {M : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property} (hM : M.IsQuasicoherentOnSite)
+    {N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T').obj
+      (representedAlgebraicSpace B S hS T').property}
     {v w : (modulePullback B S hS (reprSpaceMap B S hS g)).obj M ⟶ N}
     (h : ∀ m, v.val.app (op (idEtaleChart B S hS T')) (reprChartSection B S hS g M m) =
       w.val.app (op (idEtaleChart B S hS T')) (reprChartSection B S hS g M m)) : v = w := by
@@ -676,8 +683,7 @@ theorem reprPullback_hom_ext {T' : BigFppfOver B S hS} (g : T' ⟶ T)
   refine reprHom_ext_of_isAffine B S hS hT'
     (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS _ M hM) fun x => ?_
   obtain ⟨ζ, rfl⟩ := (bijective_reprBaseChange B S hS g hT' hT M hM).2 x
-  induction ζ using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction ζ using TensorProduct.inductionOn with
   | tmul b m => rw [reprBaseChange_tmul, map_smul, map_smul, h m]
   | add x y hx hy => simp only [map_add, hx, hy]
 
@@ -698,8 +704,8 @@ theorem exists_hom_of_reprFamily (hT : IsAffine ((BigFppfOver.toScheme B S hS).o
       Function.Bijective (Algebra.TensorProduct.productMap
         (reprRestrictAlgHom B S hS (p j k) (g j) rfl)
         (reprRestrictAlgHom B S hS (q j k) (g k) (hpq j k))))
-    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-      (representedAlgebraicSpace B S hS T).2}
+    {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+      (representedAlgebraicSpace B S hS T).property}
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (α : ∀ j, (modulePullback B S hS (reprSpaceMap B S hS (g j))).obj M ⟶
       (modulePullback B S hS (reprSpaceMap B S hS (g j))).obj N)

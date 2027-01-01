@@ -71,7 +71,7 @@ functor `single : M ⥤ D` into an abstract pretriangulated category, with no ri
 anywhere, so they are imported here rather than duplicated for topoi; only the solution type is
 instantiated, at `CompatibleFirstOrderThickening`.
 
-**Universes.** The source ringed topos is `AlgebraicGeometry.RingedTopos.{u, u, u}`, inherited
+**Universes.** The source ringed topos is `AlgebraicGeometry.RingedSite.{u, u, u}`, inherited
 from `StacksFrontier/Deformation/ToposThickening/TrivialSquareZeroSolution.lean`, where the trivial
 square-zero extension needs a small site whose sheaves of rings have sections in the universe of
 the site. The base ringed topos and the ambient triangulated category are unconstrained.
@@ -88,7 +88,7 @@ the site. The base ringed topos and the ambient triangulated category are uncons
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.RingedSpaceThickening
 open Stacks.Sheaves.Differentials (underlyingRingSheaf)
 
@@ -96,7 +96,7 @@ universe u v' u' w' v₃ u₃
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

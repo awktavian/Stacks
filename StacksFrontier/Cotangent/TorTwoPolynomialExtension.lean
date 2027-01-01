@@ -277,7 +277,7 @@ theorem linearPart_smul (s : MvPolynomial T R) (a : RingHom.ker (polyAug ε T)) 
     linearPart (s • a) = polyAug ε T s • linearPart a := by
   rw [linearPart_apply, linearPart_apply, Submodule.coe_smul, smul_eq_mul, Derivation.leibniz,
     map_add, reduceVec_smul, reduceVec_smul,
-    show polyAug ε T (a : MvPolynomial T R) = 0 from a.2, zero_smul, add_zero]
+    show polyAug ε T (a : MvPolynomial T R) = 0 from a.property, zero_smul, add_zero]
 
 omit [Fact (Function.Surjective ε)] in
 /-- `linearPart x_t = e_t`. -/
@@ -853,9 +853,9 @@ theorem polyDecompositionMap_surjective :
     Function.Surjective (polyDecompositionMap (ε := ε) (T := T)) := by
   intro x
   obtain ⟨u, v, m, hy⟩ := exists_normalForm (x : RingHom.ker (polyAug ε T) ⊗[_] _)
-  have hmul := (mem_mulKernel_iff _).mp x.2
+  have hmul := (mem_mulKernel_iff _).mp x.property
   rw [hy, map_add, map_add, mulMap_tensorMap, mulMap_varTensor,
-    (mem_mulKernel_iff _).mp (polyMixed m).2, add_zero] at hmul
+    (mem_mulKernel_iff _).mp (polyMixed m).property, add_zero] at hmul
   have hu : Submodule.mulMap (RingHom.ker ε) (RingHom.ker ε) u = 0 := by
     have := congrArg constantCoeff hmul
     rwa [map_add, constantCoeff_C, constantCoeff_variableKoszulDual, add_zero, map_zero] at this
@@ -1011,7 +1011,7 @@ theorem range_polyFace (hspan : Ideal.span (Set.range f) = RingHom.ker ε) :
     rw [← ha, ← hb]
     have hbmem : (b : R) ∈ Submodule.span R (Set.range f) := by
       rw [← Ideal.span, hspan]
-      exact b.2
+      exact b.property
     obtain ⟨c, hc⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hbmem
     have hbc : b = Finsupp.linearCombination R (relationIdeal hf) c := by
       apply Subtype.ext

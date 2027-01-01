@@ -95,6 +95,9 @@ transport to a second presentation of the same morphism, so a tag would double-c
 * [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasWeakSheafify_ringedTopos_J
+attribute [local instance] AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_ringedTopos_J
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -146,32 +149,42 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The comparison of sites is continuous for the two topologies read through the ringed
 topoi. -/
-public instance isContinuous_smallModelEquiv_functor_ringedTopos :
+public theorem isContinuous_smallModelEquiv_functor_ringedTopos :
     (smallModelEquiv B S hS).functor.IsContinuous
       (ringedTopos B S hS).J (smallModelRingedTopos B S hS).J :=
   inferInstanceAs ((smallModelEquiv B S hS).functor.IsContinuous
     (topology B S hS) (smallModelTopology B S hS))
 
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.isContinuous_smallModelEquiv_functor_ringedTopos
+
 /-- The comparison of sites, read backwards, is continuous for the two topologies read through
 the ringed topoi. -/
-public instance isContinuous_smallModelEquiv_inverse_ringedTopos :
+public theorem isContinuous_smallModelEquiv_inverse_ringedTopos :
     (smallModelEquiv B S hS).inverse.IsContinuous
       (smallModelRingedTopos B S hS).J (ringedTopos B S hS).J :=
   inferInstanceAs ((smallModelEquiv B S hS).inverse.IsContinuous
     (smallModelTopology B S hS) (topology B S hS))
 
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.isContinuous_smallModelEquiv_inverse_ringedTopos
+
 /-- Continuity of the comparison at the `symm` spelling, which
 `Stacks.SheafOfModules.SiteEquivalence.restrictEquivalence` demands. -/
-public instance isContinuous_smallModelEquiv_symm_functor :
+public theorem isContinuous_smallModelEquiv_symm_functor :
     (smallModelEquiv B S hS).symm.functor.IsContinuous
       (smallModelRingedTopos B S hS).J (ringedTopos B S hS).J :=
   isContinuous_smallModelEquiv_inverse_ringedTopos B S hS
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.isContinuous_smallModelEquiv_symm_functor
+
 /-- Continuity of the comparison, read backwards, at the `symm` spelling. -/
-public instance isContinuous_smallModelEquiv_symm_inverse :
+public theorem isContinuous_smallModelEquiv_symm_inverse :
     (smallModelEquiv B S hS).symm.inverse.IsContinuous
       (ringedTopos B S hS).J (smallModelRingedTopos B S hS).J :=
   isContinuous_smallModelEquiv_functor_ringedTopos B S hS
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.isContinuous_smallModelEquiv_symm_inverse
 
 /-- **Transport of sheaves of modules to the model is an equivalence** `Mod(𝒪) ≌ Mod(𝒪_model)`.
 Its functor is the pushforward along `AlgebraicGeometry.SmallEtale.fromEtaleHom` — restriction of
@@ -264,7 +277,7 @@ public instance preservesFiniteLimits_pullbackTopos_toZariskiSmallModelHom :
     (pullbackToposIsoAssociatedModel B S hS).symm hcomp
 
 /-- Right exactness of `ε_model^*`, which needs no input: it is a left adjoint. -/
-public instance preservesFiniteColimits_pullbackTopos_toZariskiSmallModelHom :
+public theorem preservesFiniteColimits_pullbackTopos_toZariskiSmallModelHom :
     PreservesFiniteColimits (toZariskiSmallModelHom B S hS).pullbackTopos :=
   have : PreservesColimitsOfSize.{0, 0} (toZariskiSmallModelHom B S hS).pullbackTopos :=
     Adjunction.leftAdjoint_preservesColimits

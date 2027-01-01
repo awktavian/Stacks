@@ -52,46 +52,50 @@ matched with the monoidal product by `AlgebraicGeometry.Space.modulesTensorObjIs
 image of the ringed topoi with `AlgebraicGeometry.Space.modulePushforward` by
 `AlgebraicGeometry.Space.modulePushforwardIso`. -/
 noncomputable def tensorModulePushforwardIsoOfIsFinite {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsFinite B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hf : IsFinite B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) :
     F ⊗ (modulePushforward B S hS f).obj G ≅
       (modulePushforward B S hS f).obj ((modulePullback B S hS f).obj F ⊗ G) := by
   haveI : IsIso (Stacks.SheafOfModules.pushforwardTensorMap
       (smallEtaleRingedToposModulesHom B S hS f) F G) :=
     Stacks.SheafOfModules.isIso_pushforwardTensorMap_of_isConservativeFamilyOfPoints
       (smallEtaleRingedToposModulesHom B S hS f)
-      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1 X.2)
+      (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj X.property)
       (exists_bijective_pushforwardFiberMap_of_isFinite B S hS f hf) F G
-  let P : Modules.{u, u} B S hS X.1 X.2 :=
+  let P : Modules.{u, u} B S hS X.obj X.property :=
     (Stacks.Sheaves.RingedToposModules.pushforwardModules
       (smallEtaleRingedToposModulesHom B S hS f)).obj G
   let e1 : F ⊗ (modulePushforward B S hS f).obj G ≅ F ⊗ P :=
     whiskerLeftIso F ((modulePushforwardIso B S hS f).app G).symm
-  let e2 := modulesTensorObjIso B S hS X.1 X.2 F P
+  let e2 := modulesTensorObjIso B S hS X.obj X.property F P
   let e3 := asIso (Stacks.SheafOfModules.pushforwardTensorMap
       (smallEtaleRingedToposModulesHom B S hS f) F G)
   let e5 := (modulePushforward B S hS f).mapIso
-    (modulesTensorObjIso B S hS Y.1 Y.2 ((modulePullback B S hS f).obj F) G).symm
+    (modulesTensorObjIso B S hS Y.obj Y.property ((modulePullback B S hS f).obj F) G).symm
   exact e1 ≪≫ e2 ≪≫ e3 ≪≫ (modulePushforwardIso B S hS f).app _ ≪≫ e5
 
 /-- **The inverse image of an invertible module is invertible**, in the spelling of
 `AlgebraicGeometry.Space.twistStep`. -/
-instance isInvertible_modulePullback_obj_structurePresheaf {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.1 X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L] :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O).property
+theorem isInvertible_modulePullback_obj_structurePresheaf {X Y : AlgebraicSpaces B S hS}
+    (f : Y ⟶ X) (L : Modules.{u, u} B S hS X.obj X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L] :
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).property
       ((modulePullback B S hS f).obj L) :=
   Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
     (isInvertible_modulePullback_obj B S hS f L
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL))
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_modulePullback_obj_structurePresheaf
+
 /-- **The inverse image of a positive tensor power is the tensor power of the inverse image**,
 `f^*(𝓛^{⊗ (d + 1)}) ≅ (f^*𝓛)^{⊗ (d + 1)}`, by Stacks 03EL
 (`AlgebraicGeometry.Space.modulePullbackTensorIso`). -/
 noncomputable def modulePullbackTensorPowSuccIso {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (L : Modules.{u, u} B S hS X.1 X.2) :
+    (L : Modules.{u, u} B S hS X.obj X.property) :
     (d : ℕ) → ((modulePullback B S hS f).obj (tensorPow B S hS L (d + 1)) ≅
       tensorPow B S hS ((modulePullback B S hS f).obj L) (d + 1))
   | 0 => Iso.refl _
@@ -104,13 +108,14 @@ invertible, by the projection formula
 (`AlgebraicGeometry.Space.tensorModulePushforwardIsoOfIsFinite`, Stacks 0DK4) and the
 compatibility of the inverse image with tensor powers. -/
 noncomputable def twistStepModulePushforwardIsoOfIsFinite {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (hf : IsFinite B S hS f.hom) (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (d : ℕ) (G : Modules.{u, u} B S hS Y.1 Y.2) :
-    twistStep B S hS X.1 X.2 L ((d + 1 : ℕ) : ℤ) ((modulePushforward B S hS f).obj G) ≅
+    (f : Y ⟶ X) (hf : IsFinite B S hS f.hom) (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (d : ℕ) (G : Modules.{u, u} B S hS Y.obj Y.property) :
+    twistStep B S hS X.obj X.property L ((d + 1 : ℕ) : ℤ) ((modulePushforward B S hS f).obj G) ≅
       (modulePushforward B S hS f).obj
-        (twistStep B S hS Y.1 Y.2 ((modulePullback B S hS f).obj L) ((d + 1 : ℕ) : ℤ) G) :=
+        (twistStep B S hS Y.obj Y.property ((modulePullback B S hS f).obj L) ((d + 1 : ℕ) : ℤ) G) :=
   twistStepSuccIsoTensorPow X L d _ ≪≫ (β_ _ _) ≪≫
     tensorModulePushforwardIsoOfIsFinite f hf _ G ≪≫
     (modulePushforward B S hS f).mapIso ((β_ _ _) ≪≫

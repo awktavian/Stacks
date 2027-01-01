@@ -23,15 +23,12 @@ For an affine scheme `U = Spec A` and the big site `(Sch/U)_τ` with structure s
 * [Stacks Project, Tag 0709](https://stacks.math.columbia.edu/tag/0709)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
-
--- As in `PureExtCanonicalArrow`: these instances would replace the abelian structure of the
--- sheaves of modules used by every statement below.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 universe u
 

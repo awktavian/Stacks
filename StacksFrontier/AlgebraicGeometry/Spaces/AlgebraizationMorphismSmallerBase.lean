@@ -65,7 +65,7 @@ variable {hS hR g}
 section of `X` over `T` viewed over `S`, and it lies in the subfunctor when that section does. -/
 def overSpecSubfunctor {X : Over (yoneda.obj (Over.mk g) : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)}
     (Z : Subfunctor X.left) : Subfunctor (overSpecInverse B hS hR g X) where
-  obj T := {y | y.1 ∈ Z.obj (op ((Over.map g).obj T.unop))}
+  obj T := {y | y.val ∈ Z.obj (op ((Over.map g).obj T.unop))}
   map i _ hy := Z.map ((Over.map g).map i.unop).op hy
 
 /-- A section `y` of `X_V` over `T` lies in `overSpecSubfunctor B Z` exactly when the underlying
@@ -74,7 +74,7 @@ theorem mem_overSpecSubfunctor_iff
     {X : Over (yoneda.obj (Over.mk g) : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)}
     (Z : Subfunctor X.left) {T : BigFppfOver B (Spec (.of R)) hR}
     (y : (overSpecInverse B hS hR g X).obj (op T)) :
-    y ∈ (overSpecSubfunctor B Z).obj (op T) ↔ y.1 ∈ Z.obj (op ((Over.map g).obj T)) :=
+    y ∈ (overSpecSubfunctor B Z).obj (op T) ↔ y.val ∈ Z.obj (op ((Over.map g).obj T)) :=
   Iff.rfl
 
 /-- `overSpecSubfunctor` preserves intersections of subfunctors. -/
@@ -109,8 +109,8 @@ theorem map_smallerBaseFactorHom_overSpecSection
     {X : Over (yoneda.obj (Over.mk g) : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)}
     {T : BigFppfOver B S hS} (x : X.left.obj (op T)) :
     X.left.map (smallerBaseFactorHom B (Spec (.of R)) S hR hS g
-      (Over.w (X.hom.app (op T) x))).op (overSpecSection B x).1 = x := by
-  refine (FunctorToTypes.map_comp_apply X.left _ _ x).symm.trans ?_
+      (Over.w (X.hom.app (op T) x))).op (overSpecSection B x).val = x := by
+  refine (X.left.map_comp_apply _ _ x).symm.trans ?_
   have : smallerBaseFactorHom B (Spec (.of R)) S hR hS g (Over.w (X.hom.app (op T) x)) ≫
       smallerBaseFactorHomInv B (Spec (.of R)) S hR hS g (Over.w (X.hom.app (op T) x)) = 𝟙 _ :=
     Over.OverMorphism.ext (by simp [smallerBaseFactorHom, smallerBaseFactorHomInv])
@@ -118,7 +118,7 @@ theorem map_smallerBaseFactorHom_overSpecSection
       (Over.w (X.hom.app (op T) x))).op ≫ (smallerBaseFactorHom B (Spec (.of R)) S hR hS g
         (Over.w (X.hom.app (op T) x))).op = 𝟙 _ := by
     rw [← op_comp, this, op_id]
-  exact (congrArg (fun k => X.left.map k x) hop).trans (FunctorToTypes.map_id_apply _ _)
+  exact (congrArg (fun k => X.left.map k x) hop).trans (X.left.map_id_apply _ x)
 
 /-- A section `x` of `X` lies in `Z` exactly when `overSpecSection B x` lies in
 `overSpecSubfunctor B Z`. -/
@@ -128,7 +128,7 @@ theorem mem_iff_overSpecSection_mem
     x ∈ Z.obj (op T) ↔ overSpecSection B x ∈ (overSpecSubfunctor B Z).obj (op _) := by
   refine ⟨fun hx => Z.map _ hx, fun hy => ?_⟩
   have h2 : X.left.map (smallerBaseFactorHom B (Spec (.of R)) S hR hS g
-      (Over.w (X.hom.app (op T) x))).op (overSpecSection B x).1 ∈ Z.obj (op T) :=
+      (Over.w (X.hom.app (op T) x))).op (overSpecSection B x).val ∈ Z.obj (op T) :=
     Z.map (smallerBaseFactorHom B (Spec (.of R)) S hR hS g (Over.w (X.hom.app (op T) x))).op hy
   rwa [map_smallerBaseFactorHom_overSpecSection] at h2
 
@@ -155,9 +155,9 @@ theorem overSpecSubfunctor_eq_range
       ((smallerBasePresheafEquivalence B (Spec (.of R)) S hR hS g).inverse.map
         (Over.homMk Z.ι : Over.mk (Z.ι ≫ X.hom) ⟶ X)) := by
   ext T y
-  refine ⟨fun hy => ⟨⟨⟨y.1, hy⟩, y.2⟩, rfl⟩, ?_⟩
+  refine ⟨fun hy => ⟨⟨⟨y.val, hy⟩, y.property⟩, rfl⟩, ?_⟩
   rintro ⟨z, rfl⟩
-  exact z.1.2
+  exact z.val.property
 
 /-- **Closed subspaces of `X` give closed subspaces of `X_V`.** -/
 theorem isClosedSubspace_overSpecSubfunctor
@@ -189,18 +189,18 @@ theorem overSpecSubfunctor_overSpecImage
     (Z : Subfunctor (overSpecInverse B hS hR g X)) :
     overSpecSubfunctor B (overSpecImage B Z) = Z := by
   ext T y
-  change y.1 ∈ (overSpecImage B Z).obj _ ↔ y ∈ Z.obj T
+  change y.val ∈ (overSpecImage B Z).obj _ ↔ y ∈ Z.obj T
   constructor
   · rintro ⟨⟨⟨ψ, ⟨s, hs⟩⟩, h⟩, hz⟩
-    have hz' : X.left.map (smallerBaseFactorHom B (Spec (.of R)) S hR hS g h).op s.1 = y.1 := hz
+    have hz' : X.left.map (smallerBaseFactorHom B (Spec (.of R)) S hR hS g h).op s.val = y.val := hz
     have hψ : ψ = T.unop.hom := by
-      have e1 : (X.hom.app _ y.1).left = T.unop.hom := congrArg Over.Hom.left y.2
+      have e1 : (X.hom.app _ y.val).left = T.unop.hom := congrArg Over.Hom.left y.property
       have e2 := NatTrans.naturality_apply X.hom
-        (smallerBaseFactorHom B (Spec (.of R)) S hR hS g h).op s.1
+        (smallerBaseFactorHom B (Spec (.of R)) S hR hS g h).op s.val
       rw [hz'] at e2
-      have e3 : (X.hom.app _ s.1).left = ψ := congrArg Over.Hom.left s.2
+      have e3 : (X.hom.app _ s.val).left = ψ := congrArg Over.Hom.left s.property
       rw [← e1, e2]
-      change ψ = 𝟙 _ ≫ (X.hom.app _ s.1).left
+      change ψ = 𝟙 _ ≫ (X.hom.app _ s.val).left
       rw [e3]
       exact (Category.id_comp ψ).symm
     subst hψ
@@ -208,17 +208,17 @@ theorem overSpecSubfunctor_overSpecImage
       refine Subtype.ext (hz'.symm.trans ?_)
       have hid : smallerBaseFactorHom B (Spec (.of R)) S hR hS g h = 𝟙 _ :=
         smallerBaseFactorHom_eq_id B
-      exact (congrArg (fun k => X.left.map (Quiver.Hom.op k) s.1) hid).trans
-        (FunctorToTypes.map_id_apply X.left s.1)
+      exact (congrArg (fun k => X.left.map (Quiver.Hom.op k) s.val) hid).trans
+        (X.left.map_id_apply _ s.val)
     rw [hys]
     exact hs
   · intro hy
     refine ⟨OverShriek.relocalizeMk g Z.toFunctor (W := op ((Over.map g).obj T.unop)) T.unop.hom
       ⟨y, hy⟩ rfl, ?_⟩
     change X.left.map (smallerBaseFactorHom B (Spec (.of R)) S hR hS g
-      (T := (Over.map g).obj T.unop) (ψ := T.unop.hom) rfl).op y.1 = y.1
+      (T := (Over.map g).obj T.unop) (ψ := T.unop.hom) rfl).op y.val = y.val
     rw [smallerBaseFactorHom_eq_id, op_id]
-    exact FunctorToTypes.map_id_apply X.left y.1
+    exact X.left.map_id_apply _ y.val
 
 /-- The map defining `overSpecImage B Z` is a closed immersion when `Z` is a closed subspace. -/
 private theorem isClosedImmersion_relocalizeMap_comp_inverseIso
@@ -302,8 +302,8 @@ variable {X : Over (yoneda.obj (Over.mk g) : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
 def overSpecSubfunctorIso (Z : Subfunctor X.left) :
     overSpecInverse B hS hR g (Over.mk (Z.ι ≫ X.hom)) ≅ (overSpecSubfunctor B Z).toFunctor :=
   NatIso.ofComponents (fun _ => Equiv.toIso
-    { toFun := fun z => ⟨⟨z.1.1, z.2⟩, z.1.2⟩
-      invFun := fun y => ⟨⟨y.1.1, y.2⟩, y.1.2⟩
+    { toFun := fun z => ⟨⟨z.val.val, z.property⟩, z.val.property⟩
+      invFun := fun y => ⟨⟨y.val.val, y.property⟩, y.val.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl })
     (fun _ => rfl)
@@ -378,7 +378,7 @@ theorem exists_adicCompletionQuotientObj_iff (T : BigFppfOver B (Spec (.of R)) h
 abbrev overSpecSpace {W : AlgebraicSpaces B S hS} (f : W ⟶ schemeSpace (Over.mk g)) :
     AlgebraicSpaces B (Spec (.of R)) hR :=
   ⟨overSpecInverse B hS hR g (Over.mk f.hom),
-    isAlgebraicSpace_smallerBasePresheafEquivalence_inverse B (Spec (.of R)) S hR hS g _ W.2⟩
+    isAlgebraicSpace_smallerBasePresheafEquivalence_inverse B (Spec (.of R)) S hR hS g _ W.property⟩
 
 /-- Its structure morphism to `Spec R`. -/
 abbrev overSpecStructure {W : AlgebraicSpaces B S hS} (f : W ⟶ schemeSpace (Over.mk g)) :
@@ -388,13 +388,13 @@ abbrev overSpecStructure {W : AlgebraicSpaces B S hS} (f : W ⟶ schemeSpace (Ov
 /-- **The infinitesimal fibres over `S` and over `Spec R` correspond.** -/
 theorem overSpecSubfunctor_fibreThickening {W : AlgebraicSpaces B S hS}
     (f : W ⟶ schemeSpace (Over.mk g)) (n : ℕ) :
-    overSpecSubfunctor B (X := Over.mk f.hom) (fibreThickening (Over.mk g) J f n).1 =
-      (fibreThickening (baseObject R B hR) J (overSpecStructure B f) n).1 := by
+    overSpecSubfunctor B (X := Over.mk f.hom) (fibreThickening (Over.mk g) J f n).val =
+      (fibreThickening (baseObject R B hR) J (overSpecStructure B f) n).val := by
   ext T y
-  change (∃ v, v ≫ adicCompletionQuotientObjHom B S hS (Over.mk g) J n = f.hom.app _ y.1) ↔
+  change (∃ v, v ≫ adicCompletionQuotientObjHom B S hS (Over.mk g) J n = f.hom.app _ y.val) ↔
     ∃ w, w ≫ adicCompletionQuotientObjHom B (Spec (.of R)) hR (baseObject R B hR) J n =
       Over.homMk T.unop.hom (by simp)
-  rw [show f.hom.app _ y.1 = OverShriek.overMapTautHom g T.unop from y.2]
+  rw [show f.hom.app _ y.val = OverShriek.overMapTautHom g T.unop from y.property]
   exact exists_adicCompletionQuotientObj_iff B J T.unop n
 
 /-- For `R` Noetherian, the scheme underlying `V = (Spec R ⟶ S)` is locally Noetherian. -/
@@ -425,22 +425,22 @@ theorem closedSubspaceTowerAlgebraizes_overMk [IsNoetherianRing R]
     {W : AlgebraicSpaces B S hS} (f : W ⟶ schemeSpace (Over.mk g)) :
     ClosedSubspaceTowerAlgebraizes (Over.mk g) J f := by
   intro hcomp hsep hft Z hZle hZcart hZ1
-  let Z' : ℕ → ClosedSubspaces B (Spec (.of R)) hR (overSpecSpace B f).1 := fun n =>
-    ⟨overSpecSubfunctor B (X := Over.mk f.hom) (Z n).1,
-      isClosedSubspace_overSpecSubfunctor B (Z n).2⟩
+  let Z' : ℕ → ClosedSubspaces B (Spec (.of R)) hR (overSpecSpace B f).obj := fun n =>
+    ⟨overSpecSubfunctor B (X := Over.mk f.hom) (Z n).val,
+      isClosedSubspace_overSpecSubfunctor B (Z n).property⟩
   obtain ⟨Z'', hZ''p, hZ''⟩ := h (overSpecSpace B f) (overSpecStructure B f) hcomp
-    (isSeparated_toYonedaId_overSpecInverse B (Over.mk f.hom) W.2 hsep)
+    (isSeparated_toYonedaId_overSpecInverse B (Over.mk f.hom) W.property hsep)
     (isFiniteType_toYonedaId_overSpecInverse B (Over.mk f.hom) hft) Z'
     (fun n hn => by
       rw [← overSpecSubfunctor_fibreThickening]
       exact overSpecSubfunctor_mono B (hZle n hn))
     (fun n hn => by
-      change overSpecSubfunctor B (X := Over.mk f.hom) (Z n).1 = _
+      change overSpecSubfunctor B (X := Over.mk f.hom) (Z n).val = _
       rw [← overSpecSubfunctor_fibreThickening, hZcart n hn]
       rfl)
-    (isProper_overSpecSubfunctor_ι_comp B (Z 1).2.1 hZ1)
-  refine ⟨⟨overSpecImage B Z''.1, isClosedSubspace_overSpecImage B Z''.2⟩,
-    isProper_overSpecImage_ι_comp B Z''.2 hZ''p, fun n hn => ?_⟩
+    (isProper_overSpecSubfunctor_ι_comp B (Z 1).property.1 hZ1)
+  refine ⟨⟨overSpecImage B Z''.val, isClosedSubspace_overSpecImage B Z''.property⟩,
+    isProper_overSpecImage_ι_comp B Z''.property hZ''p, fun n hn => ?_⟩
   refine overSpecSubfunctor_injective B (X := Over.mk f.hom) ?_
   rw [overSpecSubfunctor_inf, overSpecSubfunctor_overSpecImage, overSpecSubfunctor_fibreThickening]
   exact hZ'' n hn

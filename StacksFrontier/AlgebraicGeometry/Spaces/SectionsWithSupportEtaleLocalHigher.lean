@@ -205,13 +205,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `ψ` be a chart of `X` whose composite with `f` is an étale chart of `Y`. Then `ψ` is an étale
 chart of `X`: a morphism between two presheaves étale over a third is étale. -/
 theorem isEtaleChart_of_comp_etale (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    {L : BigFppfOver B S hS} (ψ : yoneda.obj L ⟶ X.1)
-    (h : IsEtaleChart B S hS Y.1 (CostructuredArrow.mk (ψ ≫ f.hom))) :
-    IsEtaleChart B S hS X.1 (CostructuredArrow.mk ψ) := by
+    {L : BigFppfOver B S hS} (ψ : yoneda.obj L ⟶ X.obj)
+    (h : IsEtaleChart B S hS Y.obj (CostructuredArrow.mk (ψ ≫ f.hom))) :
+    IsEtaleChart B S hS X.obj (CostructuredArrow.mk ψ) := by
   have hcomp : IsEtale B S hS (ψ ≫ f.hom) :=
     (isEtale_iff_presheaf_of_yoneda B S hS (ψ ≫ f.hom)).2 h
   exact (isEtale_iff_presheaf_of_yoneda B S hS ψ).1
-    (isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS L) X.2 Y.2
+    (isEtale_of_isEtale_over B S hS (isAlgebraicSpace_yoneda B S hS L) X.property Y.property
       ψ (ψ ≫ f.hom) f.hom hcomp hf rfl)
 
 /-! ### The fibre of postcomposition over a chart of `Y` -/
@@ -223,30 +223,30 @@ variable (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
 /-- The fibre of postcomposition over a chart `W` of `Y`: the `Y`-morphisms from `W` to `X`.
 These index the connected components of the comma category computing the left Kan extension
 along `j.op` at `W`. -/
-def Fib (W : (SmallEtale B S hS Y.1)ᵒᵖ) :=
-  {ψ : yoneda.obj W.unop.obj.left ⟶ X.1 // ψ ≫ f.hom = W.unop.obj.hom}
+def Fib (W : (SmallEtale B S hS Y.obj)ᵒᵖ) :=
+  {ψ : yoneda.obj W.unop.obj.left ⟶ X.obj // ψ ≫ f.hom = W.unop.obj.hom}
 
 /-- The étale chart of `X` attached to an element of the fibre: the same scheme, with the
 `Y`-morphism to `X` as its structure map. It is an étale chart by Stacks 03FV. -/
-def fibObj {W : (SmallEtale B S hS Y.1)ᵒᵖ} (ψ : Fib B S hS f W) : SmallEtale B S hS X.1 :=
-  ⟨CostructuredArrow.mk ψ.1,
-    isEtaleChart_of_comp_etale B S hS f hf ψ.1 (by
-      show IsEtaleChart B S hS Y.1 (CostructuredArrow.mk (ψ.1 ≫ f.hom))
-      rw [show ψ.1 ≫ f.hom = W.unop.obj.hom from ψ.2]
+def fibObj {W : (SmallEtale B S hS Y.obj)ᵒᵖ} (ψ : Fib B S hS f W) : SmallEtale B S hS X.obj :=
+  ⟨CostructuredArrow.mk ψ.val,
+    isEtaleChart_of_comp_etale B S hS f hf ψ.val (by
+      show IsEtaleChart B S hS Y.obj (CostructuredArrow.mk (ψ.val ≫ f.hom))
+      rw [show ψ.val ≫ f.hom = W.unop.obj.hom from ψ.property]
       exact W.unop.property)⟩
 
 attribute [local implicit_reducible] Fib fibObj smallEtalePostcomp
 
 /-- The structure morphism of the fibre object: the identity of the underlying scheme, seen as
 a morphism from `W` to the postcomposite of the fibre object. -/
-def fibStruct {W : (SmallEtale B S hS Y.1)ᵒᵖ} (ψ : Fib B S hS f W) :
+def fibStruct {W : (SmallEtale B S hS Y.obj)ᵒᵖ} (ψ : Fib B S hS f W) :
     W.unop ⟶ (smallEtalePostcomp B S hS f hf).obj (fibObj B S hS f hf ψ) :=
   InducedCategory.homMk (CostructuredArrow.homMk (𝟙 W.unop.obj.left)
-    (by rw [CategoryTheory.Functor.map_id, Category.id_comp]; exact ψ.2))
+    (by rw [CategoryTheory.Functor.map_id, Category.id_comp]; exact ψ.property))
 
 /-- The discrete category on the fibre, sitting in the comma category of costructured arrows
 of `j.op` over `W`. -/
-def fibFunctor (W : (SmallEtale B S hS Y.1)ᵒᵖ) :
+def fibFunctor (W : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     Discrete (Fib B S hS f W) ⥤
       CostructuredArrow (smallEtalePostcomp B S hS f hf).op W :=
   Discrete.functor fun ψ =>
@@ -254,14 +254,14 @@ def fibFunctor (W : (SmallEtale B S hS Y.1)ᵒᵖ) :
       (Quiver.Hom.op (fibStruct B S hS f hf ψ))
 
 /-- The element of the fibre cut out by an object of the comma category. -/
-def idx {W : (SmallEtale B S hS Y.1)ᵒᵖ}
+def idx {W : (SmallEtale B S hS Y.obj)ᵒᵖ}
     (d : CostructuredArrow (smallEtalePostcomp B S hS f hf).op W) : Fib B S hS f W :=
   ⟨yoneda.map d.hom.unop.hom.left ≫ d.left.unop.obj.hom, by
     rw [Category.assoc]
     exact CostructuredArrow.w d.hom.unop.hom⟩
 
 /-- The underlying chart map of an object of the comma category over `d` is that of `d`. -/
-theorem hom_left_eq {W : (SmallEtale B S hS Y.1)ᵒᵖ}
+theorem hom_left_eq {W : (SmallEtale B S hS Y.obj)ᵒᵖ}
     {d : CostructuredArrow (smallEtalePostcomp B S hS f hf).op W}
     (Z : StructuredArrow d (fibFunctor B S hS f hf W)) :
     Z.hom.left.unop.hom.left = d.hom.unop.hom.left := by
@@ -270,13 +270,13 @@ theorem hom_left_eq {W : (SmallEtale B S hS Y.1)ᵒᵖ}
   simpa [fibFunctor, fibStruct, smallEtalePostcomp_map_left] using h
 
 /-- Every object of the comma category over `d` lies at the index cut out by `d`. -/
-theorem idx_eq {W : (SmallEtale B S hS Y.1)ᵒᵖ}
+theorem idx_eq {W : (SmallEtale B S hS Y.obj)ᵒᵖ}
     {d : CostructuredArrow (smallEtalePostcomp B S hS f hf).op W}
     (Z : StructuredArrow d (fibFunctor B S hS f hf W)) :
     Z.right.as = idx B S hS f hf d := by
   refine Subtype.ext ?_
   have hw : yoneda.map Z.hom.left.unop.hom.left ≫ (unop d.left).obj.hom =
-      (Z.right.as).1 :=
+      (Z.right.as).val :=
     CostructuredArrow.w Z.hom.left.unop.hom
   rw [← hw, hom_left_eq]
   rfl
@@ -284,7 +284,7 @@ theorem idx_eq {W : (SmallEtale B S hS Y.1)ᵒᵖ}
 attribute [local implicit_reducible] fibFunctor
 
 /-- The object of the comma category of `d` sitting at the index cut out by `d`. -/
-def initObj {W : (SmallEtale B S hS Y.1)ᵒᵖ}
+def initObj {W : (SmallEtale B S hS Y.obj)ᵒᵖ}
     (d : CostructuredArrow (smallEtalePostcomp B S hS f hf).op W) :
     StructuredArrow d (fibFunctor B S hS f hf W) :=
   StructuredArrow.mk (Y := Discrete.mk (idx B S hS f hf d))
@@ -298,7 +298,7 @@ attribute [local implicit_reducible] initObj
 
 /-- The unique morphism out of `initObj d`: an object of the comma category whose structure map
 is an identity receives at most one morphism, determined by the structure map of its source. -/
-def initHom {W : (SmallEtale B S hS Y.1)ᵒᵖ}
+def initHom {W : (SmallEtale B S hS Y.obj)ᵒᵖ}
     (d : CostructuredArrow (smallEtalePostcomp B S hS f hf).op W)
     (Z : StructuredArrow d (fibFunctor B S hS f hf W)) :
     initObj B S hS f hf d ⟶ Z := by
@@ -312,7 +312,7 @@ def initHom {W : (SmallEtale B S hS Y.1)ᵒᵖ}
   exact (Category.comp_id _).trans hEq
 
 /-- `initObj d` is an initial object of the comma category of `d`. -/
-def isInitialInitObj {W : (SmallEtale B S hS Y.1)ᵒᵖ}
+def isInitialInitObj {W : (SmallEtale B S hS Y.obj)ᵒᵖ}
     (d : CostructuredArrow (smallEtalePostcomp B S hS f hf).op W) :
     IsInitial (initObj B S hS f hf d) :=
   IsInitial.ofUniqueHom (initHom B S hS f hf d) fun _ _ => by
@@ -321,13 +321,13 @@ def isInitialInitObj {W : (SmallEtale B S hS Y.1)ᵒᵖ}
 
 /-- The discrete fibre is final in the comma category of costructured arrows of `j.op` over a
 chart of `Y`: each comma category has an initial object, hence is connected. -/
-theorem fibFunctor_final (W : (SmallEtale B S hS Y.1)ᵒᵖ) :
+theorem fibFunctor_final (W : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     (fibFunctor B S hS f hf W).Final :=
   Functor.Final.mk fun d => isConnected_of_isInitial _ (isInitialInitObj B S hS f hf d)
 
 /-- Colimits over that comma category exist in abelian groups: the diagrams are final over the
 discrete fibre. -/
-theorem hasColimitsOfShape_costructuredArrow (W : (SmallEtale B S hS Y.1)ᵒᵖ) :
+theorem hasColimitsOfShape_costructuredArrow (W : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     HasColimitsOfShape (CostructuredArrow (smallEtalePostcomp B S hS f hf).op W)
       AddCommGrpCat.{u + 1} :=
   have := fibFunctor_final B S hS f hf W
@@ -335,7 +335,7 @@ theorem hasColimitsOfShape_costructuredArrow (W : (SmallEtale B S hS Y.1)ᵒᵖ)
 
 /-- Colimits of that shape in abelian groups are exact: they are coproducts over the fibre, and
 coproducts of abelian groups are exact (Grothendieck's axiom AB4). -/
-theorem hasExactColimitsOfShape_costructuredArrow (W : (SmallEtale B S hS Y.1)ᵒᵖ) :
+theorem hasExactColimitsOfShape_costructuredArrow (W : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     HasExactColimitsOfShape (CostructuredArrow (smallEtalePostcomp B S hS f hf).op W)
       AddCommGrpCat.{u + 1} :=
   have := fibFunctor_final B S hS f hf W
@@ -367,13 +367,13 @@ theorem preservesInjectiveObjects_etaleAbelianRestriction
   have hcol : ∀ W, HasColimitsOfShape
       (CostructuredArrow (smallEtalePostcomp B S hS f hf).op W) AddCommGrpCat.{u + 1} :=
     fun W => EtaleShriek.hasColimitsOfShape_costructuredArrow B S hS f hf W
-  have hpk : ∀ P : (SmallEtale B S hS X.1)ᵒᵖ ⥤ AddCommGrpCat.{u + 1},
+  have hpk : ∀ P : (SmallEtale B S hS X.obj)ᵒᵖ ⥤ AddCommGrpCat.{u + 1},
       (smallEtalePostcomp B S hS f hf).op.HasPointwiseLeftKanExtension P :=
     fun _ _ => inferInstance
-  have : HasSheafify (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1} := inferInstance
+  have : HasSheafify (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1} := inferInstance
   have hlan : PreservesFiniteLimits ((smallEtalePostcomp B S hS f hf).op.lan :
-      ((SmallEtale B S hS X.1)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) ⥤
-        ((SmallEtale B S hS Y.1)ᵒᵖ ⥤ AddCommGrpCat.{u + 1})) := by
+      ((SmallEtale B S hS X.obj)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) ⥤
+        ((SmallEtale B S hS Y.obj)ᵒᵖ ⥤ AddCommGrpCat.{u + 1})) := by
     apply preservesFiniteLimits_of_evaluation
     intro W
     have := EtaleShriek.hasExactColimitsOfShape_costructuredArrow B S hS f hf W
@@ -385,26 +385,26 @@ theorem preservesInjectiveObjects_etaleAbelianRestriction
         (smallEtalePostcomp B S hS f hf).op W).symm
   have hpull : PreservesFiniteLimits (Functor.sheafPullbackConstruction.sheafPullback
       (smallEtalePostcomp B S hS f hf) AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)) := by
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)) := by
     have : PreservesFiniteLimits
         ((smallEtalePostcomp B S hS f hf).op.lan ⋙
-          presheafToSheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) :=
+          presheafToSheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) :=
       comp_preservesFiniteLimits _ _
     exact comp_preservesFiniteLimits _ _
   have : (Functor.sheafPullbackConstruction.sheafPullback
       (smallEtalePostcomp B S hS f hf) AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1)
-      (SmallEtale.topology B S hS Y.1)).PreservesMonomorphisms :=
+      (SmallEtale.topology B S hS X.obj)
+      (SmallEtale.topology B S hS Y.obj)).PreservesMonomorphisms :=
     preservesMonomorphisms_of_preservesLimitsOfShape _
   exact Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
     (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (smallEtalePostcomp B S hS f hf) AddCommGrpCat.{u + 1}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1))
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj))
 
 /-- The inverse image of an injective abelian sheaf along an étale morphism of algebraic spaces
 is an injective abelian sheaf. -/
 theorem injective_etaleAbelianRestriction_obj (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (I : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) [Injective I] :
+    (I : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) [Injective I] :
     Injective ((etaleAbelianRestriction.{u + 1} B S hS f hf).obj I) :=
   have := preservesInjectiveObjects_etaleAbelianRestriction B S hS f hf
   Functor.injective_obj _ _
@@ -418,7 +418,7 @@ theorem preservesFiniteColimits_etaleAbelianRestriction
   have : PreservesColimitsOfSize.{u + 1, u + 1}
       (etaleAbelianRestriction.{u + 1} B S hS f hf) :=
     Stacks.SheafOfModules.sheafPushforward_preservesColimits.{u + 1, u, u + 1, u + 1, u}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
       (smallEtalePostcomp B S hS f hf)
   PreservesColimitsOfSize.preservesFiniteColimits _
 
@@ -434,22 +434,22 @@ The three steps are the ones of the source: `f⁻¹` is exact, so it comes out o
 functor; the degree-zero comparison identifies the two functors being derived; and `f⁻¹`
 preserves injectives, so it goes back in. -/
 def higherSectionsWithSupportEtaleRestrictionIso
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.1)) (q : ℕ) :
-    (sectionsWithSupport.{u + 1} B S hS Y.1 T).rightDerived q ⋙
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (T : Set (points B S hS Y.obj)) (q : ℕ) :
+    (sectionsWithSupport.{u + 1} B S hS Y.obj T).rightDerived q ⋙
         etaleAbelianRestriction.{u + 1} B S hS f hf ≅
       etaleAbelianRestriction.{u + 1} B S hS f hf ⋙
-        (sectionsWithSupport.{u + 1} B S hS X.1
-          (pointsMap B S hS X.1 f.hom ⁻¹' T)).rightDerived q :=
+        (sectionsWithSupport.{u + 1} B S hS X.obj
+          (pointsMap B S hS X.obj f.hom ⁻¹' T)).rightDerived q :=
   haveI := preservesFiniteColimits_etaleAbelianRestriction B S hS f hf
   haveI := preservesInjectiveObjects_etaleAbelianRestriction B S hS f hf
   haveI : (etaleAbelianRestriction.{u + 1} B S hS f hf).PreservesHomology := inferInstance
-  (Functor.rightDerivedCompIso (sectionsWithSupport.{u + 1} B S hS Y.1 T)
+  (Functor.rightDerivedCompIso (sectionsWithSupport.{u + 1} B S hS Y.obj T)
       (etaleAbelianRestriction.{u + 1} B S hS f hf) q).symm ≪≫
     Functor.rightDerivedIsoOfNatIso
       (sectionsWithSupportEtaleRestrictionIso.{u + 1} B S hS f hf T) q ≪≫
     Stacks.Cohomology.CompositeRightDerived.compRightDerivedNatIso
       (etaleAbelianRestriction.{u + 1} B S hS f hf)
-      (sectionsWithSupport.{u + 1} B S hS X.1 (pointsMap B S hS X.1 f.hom ⁻¹' T)) q
+      (sectionsWithSupport.{u + 1} B S hS X.obj (pointsMap B S hS X.obj f.hom ⁻¹' T)) q
 
 /-- **Stacks 0A4P, the sheaf-level conclusion in every degree, for a subspace.** Let
 `f : X ⟶ Y` be an étale morphism of algebraic spaces over `S`, let `iY : Z ⟶ Y` be a subspace
@@ -469,14 +469,14 @@ def closedHigherSectionsWithSupportEtaleRestrictionIso {W Z : AlgebraicSpaces B 
         etaleAbelianRestriction.{u + 1} B S hS f hf ≅
       etaleAbelianRestriction.{u + 1} B S hS f hf ⋙
         (closedSectionsWithSupport.{u + 1} B S hS iX).rightDerived q :=
-  haveI hrange : Set.range (pointsMap B S hS W.1 iX.hom) =
-      pointsMap B S hS X.1 f.hom ⁻¹' Set.range (pointsMap B S hS Z.1 iY.hom) := by
+  haveI hrange : Set.range (pointsMap B S hS W.obj iX.hom) =
+      pointsMap B S hS X.obj f.hom ⁻¹' Set.range (pointsMap B S hS Z.obj iY.hom) := by
     have h := preimage_image_pointsMap_of_isPullback B S hS hk Set.univ
     simpa [Set.image_univ] using h.symm
   (higherSectionsWithSupportEtaleRestrictionIso B S hS f hf
-      (Set.range (pointsMap B S hS Z.1 iY.hom)) q).trans
+      (Set.range (pointsMap B S hS Z.obj iY.hom)) q).trans
     (Functor.isoWhiskerLeft (etaleAbelianRestriction.{u + 1} B S hS f hf)
-      (eqToIso (congrArg (fun T => (sectionsWithSupport.{u + 1} B S hS X.1 T).rightDerived q)
+      (eqToIso (congrArg (fun T => (sectionsWithSupport.{u + 1} B S hS X.obj T).rightDerived q)
         hrange.symm)))
 
 end AlgebraicGeometry.Space

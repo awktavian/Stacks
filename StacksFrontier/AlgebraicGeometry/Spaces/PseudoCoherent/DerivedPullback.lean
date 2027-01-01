@@ -37,6 +37,14 @@ complex degreewise and keeps the cone of the approximation bounded above.
 * [Stacks Project, Tag 08FT](https://stacks.math.columbia.edu/tag/08FT)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -103,7 +111,7 @@ theorem HasStrictlyPerfectApproximation.smallEtaleDerivedModulePullback_obj (f :
 /-- **Restriction of a strictly perfect approximation along a morphism of charts.** -/
 theorem HasStrictlyPerfectApproximation.chartRestriction
     {E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
-    {m : ℤ} {V V' : SmallEtale B S hS X.1} (k : V' ⟶ V)
+    {m : ℤ} {V V' : SmallEtale B S hS X.obj} (k : V' ⟶ V)
     (hV : HasStrictlyPerfectApproximation B S hS
       ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) m) :
     HasStrictlyPerfectApproximation B S hS
@@ -117,7 +125,7 @@ theorem HasStrictlyPerfectApproximation.chartRestriction
 /-- A direct summand of a finite free module over a chart slice is a retract of a finite
 biproduct of copies of the structure sheaf. -/
 private theorem isRetractOfFiniteFree_unit_over_of_isDirectSummandOfFiniteFree
-    {V : SmallEtale B S hS X.1} {M : SheafOfModules.{u} ((structureRingSheaf B S hS X).over V)}
+    {V : SmallEtale B S hS X.obj} {M : SheafOfModules.{u} ((structureRingSheaf B S hS X).over V)}
     (hM : IsDirectSummandOfFiniteFree ((structureRingSheaf B S hS X).over V) M) :
     IsRetractOfFiniteFree (SheafOfModules.unit ((structureRingSheaf B S hS X).over V)) M := by
   obtain ⟨n, i, r, hir⟩ := (isDirectSummandOfFiniteFree_iff_free _ _).1 hM
@@ -132,10 +140,10 @@ private theorem isRetractOfFiniteFree_unit_over_of_isDirectSummandOfFiniteFree
 every chart.** -/
 theorem exists_hasStrictlyPerfectApproximation_chart_of_isPseudoCoherentFrom
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (m : ℤ)
-    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.1 X.2) E m)
-    (U : SmallEtale B S hS X.1) :
-    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.1 U ∧
-      ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), R g →
+    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.obj X.property) E m)
+    (U : SmallEtale B S hS X.obj) :
+    ∃ R : Presieve U, Sieve.generate R ∈ SmallEtale.topology B S hS X.obj U ∧
+      ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), R g →
         HasStrictlyPerfectApproximation B S hS
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) m := by
   obtain ⟨E', hE', ⟨eE⟩⟩ := hE
@@ -192,24 +200,24 @@ theorem exists_hasStrictlyPerfectApproximation_chart_of_isPseudoCoherentFrom
 `m`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_smallEtaleDerivedModulePullback_general (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (m : ℤ)
-    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS Y.1 Y.2) E m) :
-    RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.1 X.2)
+    (hE : RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS Y.obj Y.property) E m) :
+    RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.obj X.property)
       ((smallEtaleDerivedModulePullback B S hS f).obj E) m := by
   refine isPseudoCoherentFrom_of_chart_approximation _ m fun U => ?_
-  let R : Presieve U := fun V _ => ∃ (W : SmallEtale B S hS Y.1) (q : V.1.left ⟶ W.1.left),
-    yoneda.map q ≫ W.1.hom = V.1.hom ≫ f.hom ∧
+  let R : Presieve U := fun V _ => ∃ (W : SmallEtale B S hS Y.obj) (q : V.obj.left ⟶ W.obj.left),
+    yoneda.map q ≫ W.obj.hom = V.obj.hom ≫ f.hom ∧
       HasStrictlyPerfectApproximation B S hS
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj E) m
   refine ⟨R, ?_, fun V g ⟨W, q, hq, hW⟩ => ?_⟩
   · rw [SmallEtale.mem_topology_iff_exists_mem_range]
     intro z
-    obtain ⟨A₀, a₀, ha₀S, ha₀E⟩ := Y.2.exists_atlas
-    let W₀ : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk a₀, ha₀E⟩
+    obtain ⟨A₀, a₀, ha₀S, ha₀E⟩ := Y.property.exists_atlas
+    let W₀ : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk a₀, ha₀E⟩
     obtain ⟨V₁, π₁, q₁, hq₁, z₁, hz₁⟩ := exists_chart_over B S hS f U W₀ ha₀S z
     obtain ⟨R₀, hR₀, hR₀mod⟩ := exists_hasStrictlyPerfectApproximation_chart_of_isPseudoCoherentFrom
       E m hE W₀
     obtain ⟨W', m₀, ⟨W'', m', m'', hm'', rfl⟩, w, hw⟩ :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.1 _).1 hR₀
+      (SmallEtale.mem_topology_iff_exists_mem_range B S hS Y.obj _).1 hR₀
         (((BigFppfOver.toScheme B S hS).map q₁) z₁)
     obtain ⟨T', π, p', hp', -, w', hw'₁, -⟩ :=
       exists_chart_pullback B S hS f V₁ q₁ hq₁ (m' ≫ m'') z₁ w hw.symm
@@ -227,11 +235,11 @@ theorem isPseudoCoherentFrom_smallEtaleDerivedModulePullback_general (f : X ⟶ 
 `D(𝒪_Y)` along a morphism `f : X ⟶ Y` of algebraic spaces is pseudo-coherent. -/
 theorem isPseudoCoherent_smallEtaleDerivedModulePullback (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS Y.1 Y.2) E) :
-    RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.1 X.2)
+    (hE : RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS Y.obj Y.property) E) :
+    RingedSite.IsPseudoCoherent (smallEtaleRingedSite B S hS X.obj X.property)
       ((smallEtaleDerivedModulePullback B S hS f).obj E) := by
   obtain ⟨K, hK, ⟨e⟩⟩ := hE
-  have h : ∀ m, RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.1 X.2)
+  have h : ∀ m, RingedSite.IsPseudoCoherentFrom (smallEtaleRingedSite B S hS X.obj X.property)
       ((smallEtaleDerivedModulePullback B S hS f).obj E) m := fun m =>
     isPseudoCoherentFrom_smallEtaleDerivedModulePullback_general f E m ⟨K, hK m, ⟨e⟩⟩
   obtain ⟨P, _, ⟨e'⟩⟩ := h 0

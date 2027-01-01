@@ -83,8 +83,8 @@ theorem exists_notMem_smul_eq_zero {R : Type u} [CommRing R] {q : Ideal R} [q.Is
       exact Submodule.smul_mem_smul
         ((IsLocalization.AtPrime.to_map_mem_maximal_iff _ q s).mpr hs) trivial
   have htop : (⊤ : Submodule (Localization.AtPrime q) (LocalizedModule q.primeCompl N)) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot _ _ (Module.finite_def.mp inferInstance) hle
-      (by rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top])
+    Submodule.eq_bot_of_le_smul_of_le_jacobson _ _ (Module.finite_def.mp inferInstance) hle
+      (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge
   have h0 : LocalizedModule.mk w (1 : q.primeCompl) = 0 := by
     have hmem : LocalizedModule.mk w (1 : q.primeCompl) ∈
         (⊤ : Submodule (Localization.AtPrime q) (LocalizedModule q.primeCompl N)) := trivial
@@ -93,7 +93,7 @@ theorem exists_notMem_smul_eq_zero {R : Type u} [CommRing R] {q : Ideal R} [q.Is
   rw [show (0 : LocalizedModule q.primeCompl N) = LocalizedModule.mk 0 1 from
     (LocalizedModule.zero_mk 1).symm, LocalizedModule.mk_eq] at h0
   obtain ⟨u, hu⟩ := h0
-  exact ⟨u, u.2, by simpa [Submonoid.smul_def] using hu⟩
+  exact ⟨u, u.property, by simpa [Submonoid.smul_def] using hu⟩
 
 /-- **Nakayama at a prime, for a submodule.** The form of
 `Stacks.AlgebraicGeometry.CodimensionOneObstruction.exists_notMem_smul_eq_zero` used by the
@@ -109,7 +109,7 @@ theorem exists_notMem_smul_eq_zero_of_mem {R : Type u} [CommRing R] [IsNoetheria
   have : Module.Finite R P := Module.Finite.iff_fg.mpr (IsNoetherian.noetherian P)
   have hdiv' : ∀ w : P, ∃ w' : P, ∃ g : R, g ∉ q ∧ s • w' = g • w := by
     intro w
-    obtain ⟨w', hw', g, hg, he⟩ := hdiv w.1 w.2
+    obtain ⟨w', hw', g, hg, he⟩ := hdiv w.val w.property
     exact ⟨⟨w', hw'⟩, g, hg, Subtype.ext he⟩
   obtain ⟨g, hg, he⟩ := exists_notMem_smul_eq_zero hs hdiv' ⟨m, hm⟩
   exact ⟨g, hg, by simpa using congrArg Subtype.val he⟩

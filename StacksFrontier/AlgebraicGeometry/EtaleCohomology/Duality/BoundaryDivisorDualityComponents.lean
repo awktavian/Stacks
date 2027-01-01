@@ -193,13 +193,13 @@ theorem boundaryDivisorDualityInput : BoundaryDivisorDualityInput ℓ k := by
   have : Finite ιc := TopologicalSpace.NoetherianSpace.finite_irreducibleComponents
   have : Fintype ιc := Fintype.ofFinite _
   let O : ιc → Z.Opens := fun C =>
-    ⟨C.1, isOpen_of_mem_irreducibleComponents_of_forall_exists_isIrreducible hloc C.2⟩
+    ⟨C.val, isOpen_of_mem_irreducibleComponents_of_forall_exists_isIrreducible hloc C.property⟩
   -- duality on each irreducible component
   have hcomp : ∀ C : ιc, IsBijectiveAt F t (P.obj (Pi.obj (localUnit (N := ℓ) (O C)))) := by
     intro C
     have : IsClosedImmersion (O C).ι :=
-      isClosedImmersion_ι_of_isClosed _ (isClosed_of_mem_irreducibleComponents _ C.2)
-    have : IrreducibleSpace (O C) := Subtype.irreducibleSpace C.2.1
+      isClosedImmersion_ι_of_isClosed _ (isClosed_of_mem_irreducibleComponents _ C.property)
+    have : IrreducibleSpace (O C) := Subtype.irreducibleSpace C.property.1
     have : IsFinite (((O C).ι ≫ i) ≫ fbar) := by rw [Category.assoc]; infer_instance
     have : Etale (((O C).ι ≫ i) ≫ fbar) := by rw [Category.assoc]; infer_instance
     obtain ⟨γ, hγ⟩ := boundaryDivisorPurityInput ℓ k hℓ S Xbar (O C) q e fbar ((O C).ι ≫ i) hproj
@@ -246,7 +246,8 @@ theorem boundaryDivisorDualityInput : BoundaryDivisorDualityInput ℓ k := by
       obtain ⟨C', hx₂⟩ := TopologicalSpace.Opens.mem_iSup.1 hx₂
       obtain ⟨hC's, hx₂⟩ := TopologicalSpace.Opens.mem_iSup.1 hx₂
       have hCC' : C = C' := Subtype.ext
-        (eq_of_mem_irreducibleComponents_of_forall_exists_isIrreducible hloc C.2 C'.2 hx₁ hx₂)
+        (eq_of_mem_irreducibleComponents_of_forall_exists_isIrreducible hloc C.property
+            C'.property hx₁ hx₂)
       exact hC (hCC' ▸ hC's)
   -- all of `Z`
   have htop : ∀ x : Z, x ∈ (Finset.univ : Finset ιc).sup O := by

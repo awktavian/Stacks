@@ -42,8 +42,8 @@ Tag 095T in the proof of [Stacks, Tag 0GKV].
   `g⁻¹ R^q f_* ℱ ≅ R^q f'_* g'⁻¹ ℱ` for a torsion sheaf `ℱ`.
 * `Stacks.EtaleCohomology.etaleModuleInverseImageHomologyDerivedDirectImageConstantIso`: the
   isomorphism `g⁻¹ R^q f_* M̲ ≅ R^q f'_* M̲`.
-* `Stacks.EtaleCohomology.isConstructibleEtaleModule_homology_derivedDirectImage_constant_of_isPullback`:
-  constructibility of `R^q f_* M̲` passes to the base change.
+* `isConstructibleEtaleModule_homology_derivedDirectImage_constant_of_isPullback` (in the
+  namespace `Stacks.EtaleCohomology`): constructibility of `R^q f_* M̲` passes to the base change.
 
 ## References
 
@@ -77,12 +77,15 @@ The cohomology sheaves of the underlying complex of abelian sheaves of an object
 are all killed by `n`. -/
 theorem torsionCohomologyProperty_etaleModuleForgetDerived_of_natCast_eq_zero
     (K : DerivedCategory (EtaleModules.{u, r} Λ X)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     Stacks.Torsion.torsionCohomologyProperty.{max (u + 1) r} X.smallEtaleTopology
-      ((etaleModuleForgetDerived.{u, r} Λ X).obj K) := fun q ↦
+      ((etaleModuleForgetDerived.{u, r} Λ X).obj K) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  fun q ↦
   Stacks.Torsion.torsionSheafProperty_of_iso X.smallEtaleTopology
     (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapDerivedCategoryHomologyIso
       q).app K).symm
-    (fun U x ↦ ⟨⊤, (X.smallEtaleTopology).top_mem U, fun V v _ ↦
+    (fun U _ ↦ ⟨⊤, (X.smallEtaleTopology).top_mem U, fun V _ _ ↦
       ⟨n, hn0, nsmul_etaleModuleForget_eq_zero Λ hn X _ (Opposite.op V) _⟩⟩)
 
 end Torsion
@@ -126,6 +129,7 @@ def etaleModuleInverseImageHomologyDerivedDirectImageIso
         ((etaleModuleDerivedDirectImageUnbounded.{u, r} Λ f').obj
           ((DerivedCategory.singleFunctor (EtaleModules.{u, r} Λ X') 0).obj
             ((etaleModuleInverseImage.{u, r} Λ g').obj F))) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
   have := isIso_etaleModuleDerivedBaseChange_of_cohomologyCommutesWithBaseChange.{u, r} Λ hf sq
     ((DerivedCategory.singleFunctor (EtaleModules.{u, r} Λ X) 0).obj F) 0
     (fun q ↦ Stacks.Torsion.torsionSheafProperty_of_iso _

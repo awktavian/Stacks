@@ -178,7 +178,7 @@ theorem exists_pointwiseFunctor_cover (y : 𝒳.val.val.obj) :
         Discrete.as (P.sourcePresentation.hom.functor.obj x).fiber⟩ ≅
       (CatFiberedInGroupoids.homFunctor f).obj x :=
     eqToIso (congrArg P.canonicalMap.toFunctor.obj (P.sourcePresentation_pointwise x)) ≪≫
-      P.extends_f.1.app x
+      P.extends_f.val.app x
   refine ⟨PUnit, fun _ => _, fun _ => e.hom ≫ a, ?_⟩
   refine GrothendieckTopology.superset_covering _ ?_ ha
   rintro Z h ⟨Z', k, -, ⟨⟩, rfl⟩

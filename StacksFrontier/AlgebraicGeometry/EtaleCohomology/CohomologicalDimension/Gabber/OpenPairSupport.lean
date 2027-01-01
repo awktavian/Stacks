@@ -99,8 +99,8 @@ def opensSupport {V W : X.Opens} (h : W ≤ V) :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1} ⥤ AddCommGrpCat.{u + 1} where
   obj F := AddCommGrpCat.of (opensRestrictMap F h).hom.ker
   map {F G} φ := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨φ.hom.app _ s.1, by
-        rw [AddMonoidHom.mem_ker, opensRestrictMap_naturality, s.2, map_zero]⟩
+    { toFun := fun s => ⟨φ.hom.app _ s.val, by
+        rw [AddMonoidHom.mem_ker, opensRestrictMap_naturality, s.property, map_zero]⟩
       map_zero' := by ext; simp
       map_add' := fun s t => by ext; simp }
   map_id F := by ext; rfl
@@ -111,7 +111,7 @@ underlying section. -/
 @[simp]
 theorem opensSupport_map_apply_coe {V W : X.Opens} (h : W ≤ V)
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}} (φ : F ⟶ G)
-    (s : (opensSupport h).obj F) : ((opensSupport h).map φ s).1 = φ.hom.app _ s.1 :=
+    (s : (opensSupport h).obj F) : ((opensSupport h).map φ s).val = φ.hom.app _ s.val :=
   rfl
 
 /-- The functor `Γ_{V,W}` is additive. -/
@@ -123,23 +123,23 @@ instance opensSupport_additive {V W : X.Opens} (h : W ≤ V) : (opensSupport h).
 def opensSupportRestrict {V W V' W' : X.Opens} (h : W ≤ V) (h' : W' ≤ V') (hV : V' ≤ V)
     (hW : W' ≤ W) : opensSupport h ⟶ opensSupport h' where
   app F := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨opensRestrictMap F hV s.1, by
-        have h1 := opensRestrictMap_apply_apply F h hW s.1
-        have h2 := opensRestrictMap_apply_apply F hV h' s.1
-        rw [AddMonoidHom.mem_ker.1 s.2, map_zero] at h1
+    { toFun := fun s => ⟨opensRestrictMap F hV s.val, by
+        have h1 := opensRestrictMap_apply_apply F h hW s.val
+        have h2 := opensRestrictMap_apply_apply F hV h' s.val
+        rw [AddMonoidHom.mem_ker.1 s.property, map_zero] at h1
         exact AddMonoidHom.mem_ker.2 (h2.trans h1.symm)⟩
       map_zero' := by ext; simp
       map_add' := fun s t => by ext; simp }
   naturality F G φ := by
     ext s
-    exact Subtype.ext (opensRestrictMap_naturality φ hV s.1)
+    exact Subtype.ext (opensRestrictMap_naturality φ hV s.val)
 
 /-- The underlying section of the restriction of a section with support is its restriction. -/
 @[simp]
 theorem opensSupportRestrict_app_apply_coe {V W V' W' : X.Opens} (h : W ≤ V) (h' : W' ≤ V')
     (hV : V' ≤ V) (hW : W' ≤ W) (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})
     (s : (opensSupport h).obj F) :
-    ((opensSupportRestrict h h' hV hW).app F s).1 = opensRestrictMap F hV s.1 :=
+    ((opensSupportRestrict h h' hV hW).app F s).val = opensRestrictMap F hV s.val :=
   rfl
 
 /-- Restrictions of sections with support compose. -/
@@ -148,13 +148,13 @@ theorem opensSupportRestrict_comp {V W V' W' V'' W'' : X.Opens} (h : W ≤ V) (h
     opensSupportRestrict h h' hV hW ≫ opensSupportRestrict h' h'' hV' hW' =
       opensSupportRestrict h h'' (hV'.trans hV) (hW'.trans hW) := by
   ext F s
-  exact Subtype.ext (opensRestrictMap_apply_apply F hV hV' s.1)
+  exact Subtype.ext (opensRestrictMap_apply_apply F hV hV' s.val)
 
 /-- A section with support restricts to zero. -/
 private theorem opensRestrictMap_coe_eq_zero {V W : X.Opens} {h : W ≤ V}
     {F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}} (s : (opensSupport h).obj F) :
-    opensRestrictMap F h s.1 = 0 :=
-  AddMonoidHom.mem_ker.1 s.2
+    opensRestrictMap F h s.val = 0 :=
+  AddMonoidHom.mem_ker.1 s.property
 
 /-! ### The excision sequence -/
 
@@ -169,7 +169,7 @@ theorem opensSupportRestrict_comp_eq_zero :
   ext F s
   apply Subtype.ext
   rw [NatTrans.app_zero, AddCommGrpCat.hom_zero, AddMonoidHom.zero_apply]
-  change opensRestrictMap F hW'V (opensRestrictMap F le_rfl s.1) = 0
+  change opensRestrictMap F hW'V (opensRestrictMap F le_rfl s.val) = 0
   rw [opensRestrictMap_self_apply]
   exact opensRestrictMap_coe_eq_zero s
 
@@ -191,16 +191,16 @@ theorem shortExact_opensSupport_of_injective
     intro t
     have : Mono ((opensToEtale X).map (homOfLE hW'V)) := mono_opensToEtale_map _
     obtain ⟨s, hs⟩ := Stacks.EtaleCohomology.RelativeMayerVietoris.injective_sections_map_surjective
-      X.smallEtaleTopology I ((opensToEtale X).map (homOfLE hW'V)) t.1
+      X.smallEtaleTopology I ((opensToEtale X).map (homOfLE hW'V)) t.val
     refine ⟨⟨s, ?_⟩, Subtype.ext hs⟩
     have h1 : opensRestrictMap I hWW' (opensRestrictMap I hW'V s) = 0 := by
-      rw [show opensRestrictMap I hW'V s = t.1 from hs]
-      exact t.2
+      rw [show opensRestrictMap I hW'V s = t.val from hs]
+      exact t.property
     rwa [opensRestrictMap_apply_apply] at h1
   refine ShortComplex.ShortExact.mk' ?_ hmono hepi
   rw [ShortComplex.ab_exact_iff]
   intro x hx
-  exact ⟨⟨x.1, congrArg Subtype.val hx⟩, Subtype.ext (opensRestrictMap_self_apply I le_rfl x.1)⟩
+  exact ⟨⟨x.val, congrArg Subtype.val hx⟩, Subtype.ext (opensRestrictMap_self_apply I le_rfl x.val)⟩
 
 /-- **Exactness in the middle of the derived excision sequence**: a class of
 `R^iΓ_{V,W}(𝓕)` which restricts to zero in `R^iΓ_{W',W}(𝓕)` comes from `R^iΓ_{V,W'}(𝓕)`. -/
@@ -242,26 +242,26 @@ theorem bijective_opensSupportRestrict_sup (U V : X.Opens)
   · rw [injective_iff_map_eq_zero]
     intro s hs
     exact Subtype.ext <| G.eq_of_locally_eq₂ (homOfLE (le_sup_left : U ≤ U ⊔ V))
-      (homOfLE (le_sup_right : V ≤ U ⊔ V)) le_rfl s.1 0
+      (homOfLE (le_sup_right : V ≤ U ⊔ V)) le_rfl s.val 0
       ((opensRestrictMap_coe_eq_zero s).trans (map_zero _).symm)
       ((congrArg Subtype.val hs).trans (map_zero _).symm)
   · intro t
     have ht := opensRestrictMap_coe_eq_zero t
     let Uf : Bool → X.Opens := fun b => Bool.rec V U b
-    let sf : ∀ b : Bool, ToType (G.1.obj (op (Uf b))) := fun b =>
-      Bool.rec (motive := fun b => ToType (G.1.obj (op (Uf b)))) t.1 0 b
-    have hcompat : TopCat.Presheaf.IsCompatible G.1 Uf sf := by
+    let sf : ∀ b : Bool, ToType (G.obj.obj (op (Uf b))) := fun b =>
+      Bool.rec (motive := fun b => ToType (G.obj.obj (op (Uf b)))) t.val 0 b
+    have hcompat : TopCat.Presheaf.IsCompatible G.obj Uf sf := by
       intro i j
       cases i <;> cases j
       · rfl
-      · change opensRestrictMap F (inf_le_left : V ⊓ U ≤ V) t.1 =
+      · change opensRestrictMap F (inf_le_left : V ⊓ U ≤ V) t.val =
           opensRestrictMap F (inf_le_right : V ⊓ U ≤ U) 0
         rw [ht, map_zero]
       · change opensRestrictMap F (inf_le_left : U ⊓ V ≤ U) 0 =
-          opensRestrictMap F (inf_le_right : U ⊓ V ≤ V) t.1
+          opensRestrictMap F (inf_le_right : U ⊓ V ≤ V) t.val
         rw [map_zero]
         exact ((opensRestrictMap_apply_apply F (inf_le_left : V ⊓ U ≤ V)
-          (le_of_eq (inf_comm U V)) t.1).symm.trans (by rw [ht, map_zero])).symm
+          (le_of_eq (inf_comm U V)) t.val).symm.trans (by rw [ht, map_zero])).symm
       · rfl
     obtain ⟨g, hg, -⟩ := G.existsUnique_gluing' Uf (U ⊔ V)
       (fun b => Bool.rec (motive := fun b => Uf b ⟶ U ⊔ V) (homOfLE le_sup_right)

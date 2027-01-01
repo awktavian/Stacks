@@ -80,8 +80,8 @@ private lemma size_lt_of_shrink {S : Scheme.{u}} (E : PreZeroHypercover.{v} S)
     {κ : Cardinal.{u}} (hsize : ∀ i, (E.X i).size < κ) :
     ∀ i, (E.shrink.X i).size < κ := by
   intro i
-  obtain ⟨j, hX, _⟩ := Presieve.ofArrows_surj E.f _ i.2
-  change (i.1.1).size < κ
+  obtain ⟨j, hX, _⟩ := Presieve.ofArrows_surj E.f _ i.property
+  change (i.val.1).size < κ
   rw [← hX]
   exact hsize j
 
@@ -92,9 +92,9 @@ private lemma tautologicallyEquivalent_shrink {S : Scheme.{u}}
   · refine ⟨E.toShrink.s₀, fun i => ⟨Iso.refl _, ?_⟩⟩
     simpa [PreZeroHypercover.toShrink] using E.toShrink.w₀ i
   · refine ⟨E.fromShrink.s₀, fun i => ?_⟩
-    let h := Presieve.ofArrows_surj E.f _ i.2
+    let h := Presieve.ofArrows_surj E.f _ i.property
     refine ⟨eqToIso (show E.shrink.X i = E.X (E.fromShrink.s₀ i) from ?_), ?_⟩
-    · change (i.1.1) = E.X h.choose
+    · change (i.val.1) = E.X h.choose
       exact h.choose_spec.1.symm
     convert E.fromShrink.w₀ i using 1
     rfl
@@ -107,8 +107,8 @@ private lemma size_lt_of_smooth_affine_source {X Y : Scheme.{u}} (f : X ⟶ Y)
 the site's cutoff is tautologically equivalent to a chosen covering family. -/
 private theorem exists_site_cover_tautologicallyEquivalent
     (B : BigSmoothSite.{u}) {T : B.category}
-    (E : PreZeroHypercover.{u + 1} T.1)
-    (hE : E.presieve₀ ∈ Scheme.precoverage (@Smooth.{u}) T.1)
+    (E : PreZeroHypercover.{u + 1} T.obj)
+    (hE : E.presieve₀ ∈ Scheme.precoverage (@Smooth.{u}) T.obj)
     (hsize : ∀ i, (E.X i).size < B.cutoff) :
     ∃ V : PreZeroHypercover.{u + 1} T,
       B.IsCovering ⟨T, V⟩ ∧
@@ -119,7 +119,7 @@ private theorem exists_site_cover_tautologicallyEquivalent
       f := fun i => ⟨E.f i⟩ }
   have hW : SmoothCovering B.cutoff ⟨T, W⟩ := by
     change (W.map (ObjectProperty.ι _)).presieve₀ ∈
-      Scheme.precoverage (@Smooth.{u}) T.1
+      Scheme.precoverage (@Smooth.{u}) T.obj
     simpa [W, PreZeroHypercover.map] using hE
   obtain ⟨W', hW', ht, hcomb⟩ := B.has_coveringRepresentative ⟨T, W⟩ hW
   cases ht
@@ -136,8 +136,8 @@ private theorem exists_site_cover_tautologicallyEquivalent
 cutoff is tautologically equivalent to a chosen covering family, whatever its index universe. -/
 private theorem exists_site_cover_tautologicallyEquivalent_of_small
     (B : BigSmoothSite.{u}) {T : B.category}
-    (E : PreZeroHypercover.{v} T.1)
-    (hE : E.presieve₀ ∈ Scheme.precoverage (@Smooth.{u}) T.1)
+    (E : PreZeroHypercover.{v} T.obj)
+    (hE : E.presieve₀ ∈ Scheme.precoverage (@Smooth.{u}) T.obj)
     (hsize : ∀ i, (E.X i).size < B.cutoff) :
     ∃ V : PreZeroHypercover.{u + 1} T,
       B.IsCovering ⟨T, V⟩ ∧
@@ -181,7 +181,7 @@ public theorem exists_covering_refining_smooth_cover
     have : Smooth (E.f x) := by
       dsimp [E]
       infer_instance
-    exact size_lt_of_smooth_affine_source (E.f x) T.2
+    exact size_lt_of_smooth_affine_source (E.f x) T.property
   obtain ⟨V, hV, htaut⟩ := exists_site_cover_tautologicallyEquivalent B E hE hsize
   obtain ⟨β, hβ⟩ := htaut.2
   exact ⟨V, hV, ⟨PreZeroHypercover.Hom.mk (fun j => i (β j).down)
@@ -209,7 +209,7 @@ public theorem exists_covering_tautologicallyEquivalent_standardSmoothCover
     have hx : x ∈ ⋃ i, Set.range (U.f i) := hU.2.symm ▸ Set.mem_univ x
     exact Set.mem_iUnion.mp hx
   exact exists_site_cover_tautologicallyEquivalent_of_small B U hUmem fun i =>
-    have := hsm i; size_lt_of_smooth_affine_source (U.f i) T.2
+    have := hsm i; size_lt_of_smooth_affine_source (U.f i) T.property
 
 /-- **Stacks Project, Tag 03WZ, part (3).** A Zariski covering of an object of a big smooth
 site is tautologically equivalent to a covering family belonging to the site. -/
@@ -223,7 +223,7 @@ public theorem exists_covering_tautologicallyEquivalent_openCover
           (V.map (ObjectProperty.ι _)) := by
   classical
   refine exists_site_cover_tautologicallyEquivalent_of_small B U.toPreZeroHypercover ?_
-    fun i => Scheme.size_lt_of_isOpenImmersion (U.f i) T.2
+    fun i => Scheme.size_lt_of_isOpenImmersion (U.f i) T.property
   exact Scheme.precoverage_mono (P := @IsOpenImmersion) (Q := @Smooth)
     (fun _ _ _ _ => inferInstance) _ U.mem₀
 

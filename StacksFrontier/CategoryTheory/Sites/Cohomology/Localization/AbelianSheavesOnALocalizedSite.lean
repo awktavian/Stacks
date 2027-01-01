@@ -14,6 +14,7 @@ public import Mathlib.CategoryTheory.Functor.Derived.PointwiseRightDerived
 public import Mathlib.CategoryTheory.Functor.Derived.RightDerived
 public import Mathlib.CategoryTheory.Sites.Abelian
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Abelian sheaves on a localized site: inverse image, direct image, and K-injectives
@@ -281,6 +282,30 @@ noncomputable def derivedCompositeUnit
     Functor.whiskerRight αF RG ≫
     (Functor.associator DerivedCategory.Qh RF RG).hom
 
+/-- The component of `derivedCompositeUnit F G RF RG αF αG` at an object `K` of the homotopy
+category: the comparison of `(F ⋙ G)` on the homotopy category with the composite, followed by
+`αG` at the image of `K` and by `RG` applied to `αF` at `K`. -/
+lemma derivedCompositeUnit_app
+    {A : Type uA} {B : Type uB} {C : Type uC}
+    [Category.{vA} A] [Abelian A] [Category.{vB} B] [Abelian B]
+    [Category.{vC} C] [Abelian C]
+    [HasDerivedCategory.{wDA} A] [HasDerivedCategory.{wDB} B]
+    [HasDerivedCategory.{wDC} C]
+    (F : A ⥤ B) (G : B ⥤ C) [F.Additive] [G.Additive]
+    (RF : DerivedCategory A ⥤ DerivedCategory B)
+    (RG : DerivedCategory B ⥤ DerivedCategory C)
+    (αF : (F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⟶
+      DerivedCategory.Qh ⋙ RF)
+    (αG : (G.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh) ⟶
+      DerivedCategory.Qh ⋙ RG)
+    (K : HomotopyCategory A (ComplexShape.up ℤ)) :
+    (derivedCompositeUnit F G RF RG αF αG).app K =
+      DerivedCategory.Qh.map ((Functor.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ G))
+          (ComplexShape.up ℤ)).inv.app K) ≫
+        αG.app ((F.mapHomotopyCategory (ComplexShape.up ℤ)).obj K) ≫
+          RG.map (αF.app K) := by
+  simp [derivedCompositeUnit]
+
 /-- If the composite unit `derivedCompositeUnit F G RF RG αF αG` is an isomorphism at every
 K-injective complex, then `RF ⋙ RG` is the right derived functor of `F ⋙ G` along
 quasi-isomorphisms. -/
@@ -352,17 +377,17 @@ private abbrev overMapCostructured (X Y : C) (f : X ⟶ Y) (V : Over Y) :=
 
 private noncomputable def overMapLiftObject {X Y : C} (f : X ⟶ Y) (V : Over Y)
     (g : overMapLiftIndex X Y f V) : overMapCostructured X Y f V :=
-  CostructuredArrow.mk (Y := op (Over.mk g.1)) <|
-    (Over.homMk (U := V) (V := (Over.map f).obj (Over.mk g.1)) (𝟙 V.left)
-      (by simpa [Over.map_obj_hom] using g.2)).op
+  CostructuredArrow.mk (Y := op (Over.mk g.val)) <|
+    (Over.homMk (U := V) (V := (Over.map f).obj (Over.mk g.val)) (𝟙 V.left)
+      (by simpa [Over.map_obj_hom] using g.property)).op
 
 private noncomputable def overMapLiftInclusion {X Y : C} (f : X ⟶ Y) (V : Over Y) :
     Discrete (overMapLiftIndex X Y f V) ⥤ overMapCostructured X Y f V where
   obj g := overMapLiftObject f V g.as
   map := by
     intro g g' h
-    have hg : g.as.1 = g'.as.1 := congrArg Subtype.val (Discrete.eq_of_hom h)
-    let α : Over.mk g'.as.1 ⟶ Over.mk g.as.1 := Over.homMk (𝟙 V.left) (by
+    have hg : g.as.val = g'.as.val := congrArg Subtype.val (Discrete.eq_of_hom h)
+    let α : Over.mk g'.as.val ⟶ Over.mk g.as.val := Over.homMk (𝟙 V.left) (by
       simpa using hg)
     let β : overMapLiftObject f V g.as ⟶ overMapLiftObject f V g'.as :=
       CostructuredArrow.homMk α.op (by
@@ -417,7 +442,7 @@ private noncomputable def overMapLiftProjection {X Y : C} (f : X ⟶ Y) (V : Ove
 private lemma overMapLiftInclusion_map_left {X Y : C} (f : X ⟶ Y) (V : Over Y)
     (g g' : Discrete (overMapLiftIndex X Y f V)) (h : g ⟶ g') :
     ((overMapLiftInclusion f V).map h).left =
-      (Over.homMk (U := Over.mk g'.as.1) (V := Over.mk g.as.1) (𝟙 V.left)
+      (Over.homMk (U := Over.mk g'.as.val) (V := Over.mk g.as.val) (𝟙 V.left)
         (by simpa using congrArg Subtype.val (Discrete.eq_of_hom h))).op :=
   rfl
 
@@ -428,7 +453,7 @@ private lemma overMapLiftInclusion_obj_hom_left {X Y : C} (f : X ⟶ Y) (V : Ove
 
 private lemma overMapLiftInclusion_obj_left {X Y : C} (f : X ⟶ Y) (V : Over Y)
     (g : Discrete (overMapLiftIndex X Y f V)) :
-    ((overMapLiftInclusion f V).obj g).left = op (Over.mk g.as.1) :=
+    ((overMapLiftInclusion f V).obj g).left = op (Over.mk g.as.val) :=
   rfl
 
 private noncomputable def overMapLiftUnitApp {X Y : C} (f : X ⟶ Y) (V : Over Y)
@@ -437,7 +462,7 @@ private noncomputable def overMapLiftUnitApp {X Y : C} (f : X ⟶ Y) (V : Over Y
   let g : overMapLiftIndex X Y f V :=
     ⟨c.hom.unop.left ≫ c.left.unop.hom, by
       simpa [Over.map_obj_hom] using (Over.w c.hom.unop)⟩
-  let α : Over.mk g.1 ⟶ c.left.unop := Over.homMk c.hom.unop.left (by
+  let α : Over.mk g.val ⟶ c.left.unop := Over.homMk c.hom.unop.left (by
     dsimp [g])
   let β : c ⟶ (overMapLiftInclusion f V).obj ((overMapLiftProjection f V).obj c) :=
     CostructuredArrow.homMk α.op (by
@@ -726,7 +751,7 @@ noncomputable def derivedOverPushforwardBaseChangeIso
         (Fc.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
         Rc αc I hI
     let : IsIso αd := exactRightDerivedUnit_isIso Gd Rd αd
-    dsimp [derivedCompositeUnit]
+    rw [derivedCompositeUnit_app]
     infer_instance
   let αright := derivedCompositeUnit Ga Fb Ra Rb αa αb
   have hαright : (Ra ⋙ Rb).IsRightDerivedFunctor αright
@@ -741,7 +766,7 @@ noncomputable def derivedOverPushforwardBaseChangeIso
     have hαb' := rightDerivedUnit_isIso_app_of_isKInjective
       (Fb.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
       Rb αb I' (by infer_instance)
-    dsimp [derivedCompositeUnit]
+    rw [derivedCompositeUnit_app]
     have hαb : IsIso (αb.app
         ((Ga.mapHomotopyCategory (ComplexShape.up ℤ)).obj
           ((HomotopyCategory.quotient (AbelianSheaves J X)

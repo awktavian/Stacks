@@ -365,10 +365,12 @@ public theorem isGeometricallyUnibranch_iff_isGeometricallyUnibranchRing
   constructor
   · rintro ⟨⟨hred, hlocal⟩, h⟩
     refine ⟨hred, hlocal, ?_⟩
-    exact (ringHom_isPurelyInseparable_iff _ _ fun _ ↦ rfl).mp (h hred hlocal)
+    refine (ringHom_isPurelyInseparable_iff _ _ ?_).mp (h hred hlocal)
+    exact fun _ ↦ rfl
   · rintro ⟨hred, hlocal, h⟩
     refine ⟨⟨hred, hlocal⟩, fun _ _ ↦ ?_⟩
-    exact (ringHom_isPurelyInseparable_iff _ _ fun _ ↦ rfl).mpr h
+    refine (ringHom_isPurelyInseparable_iff _ _ ?_).mpr h
+    exact fun _ ↦ rfl
 
 -- Shared helpers, hoisted here from
 -- `StacksFrontier/AlgebraicGeometry/Morphisms/EtaleNeighbourhood/Branches.lean` and
@@ -384,87 +386,87 @@ public noncomputable def irreducibleComponentsThrough_equiv_of_isOpenEmbedding
   let toFun :
       {Z : irreducibleComponents X // f y ∈ (Z : Set X)} →
         {W : irreducibleComponents Y // y ∈ (W : Set Y)} := fun Z =>
-    ⟨⟨f ⁻¹' (Z : Set X), preimage_mem_irreducibleComponents Z.1.property hf
-        ⟨f y, Z.2, y, rfl⟩⟩, Z.2⟩
+    ⟨⟨f ⁻¹' (Z : Set X), preimage_mem_irreducibleComponents Z.val.property hf
+        ⟨f y, Z.property, y, rfl⟩⟩, Z.property⟩
   have hinj : Function.Injective toFun := by
     intro Z Z' h
     apply Subtype.ext
     apply Subtype.ext
-    have hpre : f ⁻¹' (Z.1 : Set X) = f ⁻¹' (Z'.1 : Set X) :=
+    have hpre : f ⁻¹' (Z.val : Set X) = f ⁻¹' (Z'.val : Set X) :=
       congrArg (fun W : {W : irreducibleComponents Y // y ∈ (W : Set Y)} =>
-        (W.1 : Set Y)) h
-    have hZ := isClosed_of_mem_irreducibleComponents _ Z.1.property
-    have hZ' := isClosed_of_mem_irreducibleComponents _ Z'.1.property
-    have hdense : closure (f '' f ⁻¹' (Z.1 : Set X)) = (Z.1 : Set X) :=
-      closure_image_preimage_of_isPreirreducible f hf.isOpenMap _ ⟨y, Z.2⟩
-        Z.1.property.1.isPreirreducible hZ
-    have hdense' : closure (f '' f ⁻¹' (Z'.1 : Set X)) = (Z'.1 : Set X) :=
-      closure_image_preimage_of_isPreirreducible f hf.isOpenMap _ ⟨y, Z'.2⟩
-        Z'.1.property.1.isPreirreducible hZ'
+        (W.val : Set Y)) h
+    have hZ := isClosed_of_mem_irreducibleComponents _ Z.val.property
+    have hZ' := isClosed_of_mem_irreducibleComponents _ Z'.val.property
+    have hdense : closure (f '' f ⁻¹' (Z.val : Set X)) = (Z.val : Set X) :=
+      closure_image_preimage_of_isPreirreducible f hf.isOpenMap _ ⟨y, Z.property⟩
+        Z.val.property.1.isPreirreducible hZ
+    have hdense' : closure (f '' f ⁻¹' (Z'.val : Set X)) = (Z'.val : Set X) :=
+      closure_image_preimage_of_isPreirreducible f hf.isOpenMap _ ⟨y, Z'.property⟩
+        Z'.val.property.1.isPreirreducible hZ'
     rw [← hdense, ← hdense', hpre]
   let chooseComp :
       (W : {W : irreducibleComponents Y // y ∈ (W : Set Y)}) → Set X := fun W =>
     Classical.choose (exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (f '' (W.1 : Set Y)) (W.1.property.1.image f hf.continuous.continuousOn))
+      (f '' (W.val : Set Y)) (W.val.property.1.image f hf.continuous.continuousOn))
   have chooseComp_spec (W : {W : irreducibleComponents Y // y ∈ (W : Set Y)}) :
-      chooseComp W ∈ irreducibleComponents X ∧ f '' (W.1 : Set Y) ⊆ chooseComp W :=
+      chooseComp W ∈ irreducibleComponents X ∧ f '' (W.val : Set Y) ⊆ chooseComp W :=
     Classical.choose_spec (exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (f '' (W.1 : Set Y)) (W.1.property.1.image f hf.continuous.continuousOn))
+      (f '' (W.val : Set Y)) (W.val.property.1.image f hf.continuous.continuousOn))
   let invFun :
       {W : irreducibleComponents Y // y ∈ (W : Set Y)} →
         {Z : irreducibleComponents X // f y ∈ (Z : Set X)} := fun W =>
     ⟨⟨chooseComp W, (chooseComp_spec W).1⟩,
-      (chooseComp_spec W).2 ⟨y, W.2, rfl⟩⟩
+      (chooseComp_spec W).2 ⟨y, W.property, rfl⟩⟩
   have hright : ∀ W, toFun (invFun W) = W := by
     intro W
     apply Subtype.ext
     apply Subtype.ext
     have hpre : f ⁻¹' chooseComp W ∈ irreducibleComponents Y :=
       preimage_mem_irreducibleComponents (chooseComp_spec W).1 hf
-        ⟨f y, (chooseComp_spec W).2 ⟨y, W.2, rfl⟩, y, rfl⟩
-    have hWle : (W.1 : Set Y) ⊆ f ⁻¹' chooseComp W := fun w hw =>
+        ⟨f y, (chooseComp_spec W).2 ⟨y, W.property, rfl⟩, y, rfl⟩
+    have hWle : (W.val : Set Y) ⊆ f ⁻¹' chooseComp W := fun w hw =>
       (chooseComp_spec W).2 ⟨w, hw, rfl⟩
-    exact (hWle.antisymm (W.1.property.2 hpre.1 hWle)).symm
+    exact (hWle.antisymm (W.val.property.2 hpre.1 hWle)).symm
   exact ⟨toFun, invFun, fun Z => hinj (hright (toFun Z)), hright⟩
 
 /-- A ring isomorphism carries minimal primes to minimal primes, bijectively. -/
 public noncomputable def minimalPrimes_equiv_of_ringEquiv
     {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S) :
     minimalPrimes R ≃ minimalPrimes S where
-  toFun p := ⟨p.1.map e, by
-    have hp : Minimal Ideal.IsPrime p.1 := (IsMinimalPrime.iff_minimal p.1).mp p.2
+  toFun p := ⟨p.val.map e, by
+    have hp : Minimal Ideal.IsPrime p.val := (IsMinimalPrime.iff_minimal p.val).mp p.property
     apply (IsMinimalPrime.iff_minimal _).mpr
     rw [minimal_iff] at hp ⊢
-    have : p.1.IsPrime := hp.1
+    have : p.val.IsPrime := hp.1
     refine ⟨Ideal.map_isPrime_of_equiv e, ?_⟩
     intro q hq hqle
     have : q.IsPrime := hq
     have hq' : (q.comap e).IsPrime := Ideal.IsPrime.comap e
-    have hq'le : q.comap e ≤ p.1 := calc
-      q.comap e ≤ (p.1.map e).comap e := e.idealComapOrderIso.monotone hqle
-      _ = p.1 := Ideal.comap_map_of_bijective e e.bijective
+    have hq'le : q.comap e ≤ p.val := calc
+      q.comap e ≤ (p.val.map e).comap e := e.idealComapOrderIso.monotone hqle
+      _ = p.val := Ideal.comap_map_of_bijective e e.bijective
     calc
-      p.1.map e = (q.comap e).map e := congrArg (fun I : Ideal R => I.map e) (hp.2 hq' hq'le)
+      p.val.map e = (q.comap e).map e := congrArg (fun I : Ideal R => I.map e) (hp.2 hq' hq'le)
       _ = q := Ideal.map_comap_of_surjective e e.surjective q
     ⟩
-  invFun q := ⟨q.1.comap e, by
-    have hq : Minimal Ideal.IsPrime q.1 := (IsMinimalPrime.iff_minimal q.1).mp q.2
+  invFun q := ⟨q.val.comap e, by
+    have hq : Minimal Ideal.IsPrime q.val := (IsMinimalPrime.iff_minimal q.val).mp q.property
     apply (IsMinimalPrime.iff_minimal _).mpr
     rw [minimal_iff] at hq ⊢
-    have : q.1.IsPrime := hq.1
+    have : q.val.IsPrime := hq.1
     refine ⟨Ideal.IsPrime.comap e, ?_⟩
     intro p hp hple
     have : p.IsPrime := hp
     have hp' : (p.map e).IsPrime := Ideal.map_isPrime_of_equiv e
-    have hple' : p.map e ≤ q.1 := calc
-      p.map e ≤ (q.1.comap e).map e := e.idealComapOrderIso.symm.monotone hple
-      _ = q.1 := Ideal.map_comap_of_surjective e e.surjective q.1
+    have hple' : p.map e ≤ q.val := calc
+      p.map e ≤ (q.val.comap e).map e := e.idealComapOrderIso.symm.monotone hple
+      _ = q.val := Ideal.map_comap_of_surjective e e.surjective q.val
     calc
-      q.1.comap e = (p.map e).comap e := congrArg (fun I : Ideal S => I.comap e) (hq.2 hp' hple')
+      q.val.comap e = (p.map e).comap e := congrArg (fun I : Ideal S => I.comap e) (hq.2 hp' hple')
       _ = p := Ideal.comap_map_of_bijective e e.bijective
     ⟩
   left_inv p := Subtype.ext (Ideal.comap_map_of_bijective e e.bijective)
-  right_inv q := Subtype.ext (Ideal.map_comap_of_surjective e e.surjective q.1)
+  right_inv q := Subtype.ext (Ideal.map_comap_of_surjective e e.surjective q.val)
 
 /-- The irreducible components containing a point, as a subtype of `irreducibleComponents`
 rather than as a subtype of `Set`. -/
@@ -472,8 +474,8 @@ public noncomputable def componentThrough_equiv_subtype
     {X : Type*} [TopologicalSpace X] (x : X) :
     {Z : Set X // Z ∈ irreducibleComponents X ∧ x ∈ Z} ≃
       {Z : irreducibleComponents X // x ∈ (Z : Set X)} where
-  toFun Z := ⟨⟨Z.1, Z.2.1⟩, Z.2.2⟩
-  invFun Z := ⟨Z.1, Z.1.property, Z.2⟩
+  toFun Z := ⟨⟨Z.val, Z.property.1⟩, Z.property.2⟩
+  invFun Z := ⟨Z.val, Z.val.property, Z.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -483,7 +485,7 @@ end AlgebraicGeometry
 public theorem numberOfBranchesOfLocalRing_eq_one_iff (R : Type u) [CommRing R]
     [IsLocalRing R] :
     numberOfBranchesOfLocalRing R = 1 ↔ IsUnibranchRing R := by
-  show _root_.numberOfBranches R (henselizationData R).carrier = 1 ↔ _
+  change _root_.numberOfBranches R (henselizationData R).carrier = 1 ↔ _
   rw [(numberOfBranches_characterizations R (henselizationData R).carrier
     (strictHenselizationData R).carrier
     (SeparableClosure (IsLocalRing.ResidueField R))).2.1]
@@ -494,7 +496,7 @@ unibranch. -/
 public theorem numberOfGeometricBranchesOfLocalRing_eq_one_iff (R : Type u) [CommRing R]
     [IsLocalRing R] :
     numberOfGeometricBranchesOfLocalRing R = 1 ↔ IsGeometricallyUnibranchRing R := by
-  show _root_.numberOfGeometricBranches R (SeparableClosure (IsLocalRing.ResidueField R))
+  change _root_.numberOfGeometricBranches R (SeparableClosure (IsLocalRing.ResidueField R))
     (strictHenselizationData R).carrier = 1 ↔ _
   rw [(numberOfBranches_characterizations R (henselizationData R).carrier
     (strictHenselizationData R).carrier
@@ -537,7 +539,7 @@ private theorem isGeometricallyUnibranchRing_of_normal
   let C := integralClosure (R ⧸ nilradical R) (FractionRing (R ⧸ nilradical R))
   have hCsurj : Function.Surjective (algebraMap (R ⧸ nilradical R) C) := by
     intro z
-    obtain ⟨r, hr⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral z.2
+    obtain ⟨r, hr⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral z.property
     exact ⟨r, Subtype.ext hr⟩
   have : IsLocalRing C :=
     IsLocalRing.of_surjective' (algebraMap (R ⧸ nilradical R) C) hCsurj

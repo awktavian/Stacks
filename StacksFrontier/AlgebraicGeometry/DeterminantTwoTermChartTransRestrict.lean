@@ -319,12 +319,13 @@ theorem chartDetRestrictIso_eq (L : PerfectTwoTermAmplitude X) {V W : X.affineOp
         ((Scheme.Modules.restrictFunctorIsoPullback
           (X.homOfLE (AffineOpensGlue.coe_le_coe h))).app (chartDet L W)).symm :=
   isoFiveChase
-    ((Scheme.Modules.pullback V.2.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h).symm)
-    ((Scheme.Modules.pullbackComp V.2.isoSpec.hom (Spec.map (affineRestriction X h))).app
+    ((Scheme.Modules.pullback V.property.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h).symm)
+    ((Scheme.Modules.pullbackComp V.property.isoSpec.hom (Spec.map (affineRestriction X h))).app
       (chartDetSpec L W))
     ((Scheme.Modules.pullbackCongr (isoSpec_hom_specMap_chartRestriction h)).app
       (chartDetSpec L W))
-    (((Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h)) W.2.isoSpec.hom).app
+    (((Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h))
+        W.property.isoSpec.hom).app
       (chartDetSpec L W)).symm)
     (((Scheme.Modules.restrictFunctorIsoPullback (X.homOfLE (AffineOpensGlue.coe_le_coe h))).app
       (chartDet L W)).symm)
@@ -372,12 +373,12 @@ private theorem chartDetPullbackIso_eq (L : PerfectTwoTermAmplitude X) {V W : X.
     (h : V ≤ W) :
     chartDetPullbackIso L h =
       (Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h))
-            W.2.isoSpec.hom).app (chartDetSpec L W) ≪≫
+            W.property.isoSpec.hom).app (chartDetSpec L W) ≪≫
         (Scheme.Modules.pullbackCongr (isoSpec_hom_specMap_chartRestriction h).symm).app
           (chartDetSpec L W) ≪≫
-        ((Scheme.Modules.pullbackComp V.2.isoSpec.hom (Spec.map (affineRestriction X h))).app
+        ((Scheme.Modules.pullbackComp V.property.isoSpec.hom (Spec.map (affineRestriction X h))).app
           (chartDetSpec L W)).symm ≪≫
-        (Scheme.Modules.pullback V.2.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h) :=
+        (Scheme.Modules.pullback V.property.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h) :=
   rfl
 
 /-- The definition of
@@ -387,7 +388,7 @@ that the one proof-irrelevance step it needs is checked here and not inside a la
 private theorem chartSpecPullbackCompIso_eq {V V' W : X.affineOpens} (h : V ≤ V') (h' : V' ≤ W)
     (hrs : Spec.map (affineRestriction X h) ≫ Spec.map (affineRestriction X h') =
       Spec.map (affineRestriction X (h.trans h')))
-    (M : (Spec Γ(X, (W.1 : X.Opens))).Modules) :
+    (M : (Spec Γ(X, (W.val : X.Opens))).Modules) :
     chartSpecPullbackCompIso h h' M =
       (Scheme.Modules.pullbackComp (Spec.map (affineRestriction X h))
           (Spec.map (affineRestriction X h'))).app M ≪≫
@@ -431,7 +432,7 @@ theorem chartDetPullbackIso_trans (L : PerfectTwoTermAmplitude X)
     (X.homOfLE (AffineOpensGlue.coe_le_coe (h.trans h')))
     (Spec.map (affineRestriction X h)) (Spec.map (affineRestriction X h'))
     (Spec.map (affineRestriction X (h.trans h')))
-    V.2.isoSpec.hom V'.2.isoSpec.hom W.2.isoSpec.hom hfg hrs
+    V.property.isoSpec.hom V'.property.isoSpec.hom W.property.isoSpec.hom hfg hrs
     (isoSpec_hom_specMap_chartRestriction h) (isoSpec_hom_specMap_chartRestriction h')
     (isoSpec_hom_specMap_chartRestriction (h.trans h'))
     (chartDetSpecPullbackIso L h') (chartDetSpecPullbackIso L h)

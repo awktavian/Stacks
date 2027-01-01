@@ -92,7 +92,7 @@ public theorem exists_open_with_preimage_maximal_quasiFiniteLocus
       have h : {x | quasiFiniteAt f x} = (quasiFiniteLocus f : Set _) :=
         (Set.ext fun x => mem_quasiFiniteLocus_iff f x).symm
       rw [h]
-      exact (quasiFiniteLocus f).2)
+      exact (quasiFiniteLocus f).is_open')
     (fun _ _ f hf x => by
       have : LocallyOfFiniteType f := hf
       exact exists_mem_locallyQuasiFinite_comp_ι_iff f x)
@@ -106,7 +106,7 @@ public theorem exists_open_with_preimage_maximal_quasiFiniteLocus
     D.groupoid D.g inferInstance inferInstance inferInstance
   refine ⟨W, ?_⟩
   have hft : LocallyOfFiniteType D.h := by
-    show LocallyOfFiniteType
+    change LocallyOfFiniteType
       (pullback.snd D.g D.groupoid.target.left ≫ D.groupoid.source.left)
     infer_instance
   have hset : {V : D.fiberProduct.Opens |

@@ -147,13 +147,13 @@ lemma mem_idealSheaf_iff (U : Cᵒᵖ) (a : A.obj.obj U) :
 /-- A local section of the kernel ideal, read as a local section of the kernel sheaf. -/
 def idealSection (U : Cᵒᵖ) (g : ↥(kernelIdeal φ.hom U)) :
     ↥((idealSheaf.{t, v, u} J (presentationRingHom.{t, v, u} J φ)).val.obj U) :=
-  ⟨g.1, (mem_idealSheaf_iff.{t, v, u} J φ U g.1).mpr g.2⟩
+  ⟨g.val, (mem_idealSheaf_iff.{t, v, u} J φ U g.val).mpr g.property⟩
 
 /-- A local section of the kernel sheaf, read as a local section of the kernel ideal. -/
 def sectionOfIdealSheaf (U : Cᵒᵖ)
     (g : ↥((idealSheaf.{t, v, u} J (presentationRingHom.{t, v, u} J φ)).val.obj U)) :
     ↥(kernelIdeal φ.hom U) :=
-  ⟨g.1, (mem_idealSheaf_iff.{t, v, u} J φ U g.1).mp g.2⟩
+  ⟨g.val, (mem_idealSheaf_iff.{t, v, u} J φ U g.val).mp g.property⟩
 
 variable [Presheaf.IsLocallySurjective J φ.hom]
   (G : SheafOfModules.{max u v t}
@@ -317,9 +317,9 @@ include hα in
 /-- A local section of the kernel sheaf of an arbitrary spelling of the ring map underlying
 the presentation lies in the kernel ideal of the presentation. -/
 lemma coe_mem_kernelIdeal (U : Cᵒᵖ) (g : ↥((idealSheaf.{t, v, u} J α).val.obj U)) :
-    (g.1 : A.obj.obj U) ∈ kernelIdeal φ.hom U := by
+    (g.val : A.obj.obj U) ∈ kernelIdeal φ.hom U := by
   subst hα
-  exact g.2
+  exact g.property
 
 /-- **The universal property of the conormal sheaf, read on sections, at an arbitrary spelling
 of the ring map underlying the presentation.** The restriction to the kernel sheaf of a
@@ -332,7 +332,7 @@ lemma conormalModuleHomEquivOf_app_conormalClass
     (G : SheafOfModules.{max u v t} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v t} B))
     (x : conormalModule.{t, v, u} J φ ⟶ G) (U : Cᵒᵖ)
     (g : ↥((idealSheaf.{t, v, u} J α).val.obj U)) (y : ↥(kernelIdeal φ.hom U))
-    (hgy : g.1 = y.1) :
+    (hgy : g.val = y.val) :
     (conormalModuleHomEquivOf.{t, v, u} J φ α hα G x).val.app U g =
       x.val.app U (conormalClass.{v, u, max u v t, t} J R A B c φ U y) := by
   subst hα
@@ -623,7 +623,7 @@ noncomputable def inverseImageIdealInv :
       (inverseImageCommModules.{w, w', v, u, v', u'} f A).obj
         (idealSheaf.{w', v', u'} K (presentationRingHom.{w', v', u'} K φ)) :=
   (KernelFork.IsLimit.lift' (isLimitInverseImageKernelFork.{w, w', v, u, v', u'} f φ) _
-    (kerIota_comp_inverseImageCommModules_map.{w, w', v, u, v', u'} f φ)).1
+    (kerIota_comp_inverseImageCommModules_map.{w, w', v, u, v', u'} f φ)).val
 
 /-- The comparison `ℐ' ⟶ f⁻¹ℐ` factors the kernel inclusion of the presentation of the inverse
 image. -/
@@ -636,7 +636,7 @@ lemma inverseImageIdealInv_comp :
           (inverseImagePresentationRingHom.{w, w', v, u, v', u'} f φ)) ≫
         (inverseImageUnitIso.{w, w', v, u, v', u'} f A).inv :=
   (KernelFork.IsLimit.lift' (isLimitInverseImageKernelFork.{w, w', v, u, v', u'} f φ) _
-    (kerIota_comp_inverseImageCommModules_map.{w, w', v, u, v', u'} f φ)).2
+    (kerIota_comp_inverseImageCommModules_map.{w, w', v, u, v', u'} f φ)).property
 
 /-- **The inverse image of the kernel ideal is the kernel ideal of the inverse image**:
 `f⁻¹ℐ ≅ ℐ'`, where `ℐ = Ker(𝒜 ⟶ ℬ)` and `ℐ' = Ker(f⁻¹𝒜 ⟶ f⁻¹ℬ)`. This is left exactness of
@@ -1036,7 +1036,6 @@ universe w w' v u v' u'
 open CategoryTheory.Functor CategoryTheory.Sheaf
 open Stacks.Sites.Conormal
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}

@@ -22,6 +22,13 @@ presentation, if and only if each restriction `L(j i)^* K` is.
 * `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_iff_forall_smallEtaleDerivedModulePullback`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -29,9 +36,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] modules_abelian Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -50,9 +54,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 include hc in
 /-- **Perfectness on a disjoint union is checked on the summands.** -/
 theorem isPerfect_iff_forall_smallEtaleDerivedModulePullback
-    (K : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :
-    (smallEtaleRingedSite B S hS Z.1 Z.2).IsPerfect K ↔
-      ∀ i : ι, (smallEtaleRingedSite B S hS (X i).1 (X i).2).IsPerfect
+    (K : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :
+    (smallEtaleRingedSite B S hS Z.obj Z.property).IsPerfect K ↔
+      ∀ i : ι, (smallEtaleRingedSite B S hS (X i).obj (X i).property).IsPerfect
         ((smallEtaleDerivedModulePullback B S hS (j i)).obj K) :=
   ⟨fun h i => isPerfect_smallEtaleDerivedModulePullback (j i) K h, fun h =>
     isPerfect_of_forall_isPerfect_etaleRestrict B S hS X j (isEtale_cofanInj_of_isColimit hc)
@@ -63,16 +67,16 @@ theorem isPerfect_iff_forall_smallEtaleDerivedModulePullback
 include hc in
 /-- **Pseudo-coherence on a disjoint union is checked on the summands.** -/
 theorem isPseudoCoherent_iff_forall_smallEtaleDerivedModulePullback
-    (K : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :
-    (smallEtaleRingedSite B S hS Z.1 Z.2).IsPseudoCoherent K ↔
-      ∀ i : ι, (smallEtaleRingedSite B S hS (X i).1 (X i).2).IsPseudoCoherent
+    (K : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :
+    (smallEtaleRingedSite B S hS Z.obj Z.property).IsPseudoCoherent K ↔
+      ∀ i : ι, (smallEtaleRingedSite B S hS (X i).obj (X i).property).IsPseudoCoherent
         ((smallEtaleDerivedModulePullback B S hS (j i)).obj K) :=
   ⟨fun h i => isPseudoCoherent_smallEtaleDerivedModulePullback (j i) K h, fun h =>
     (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ K).2 fun m =>
       isPseudoCoherentFrom_of_forall_etale X j (isEtale_cofanInj_of_isColimit hc)
         (exists_pointsMap_cofanInj_eq_of_isColimit hc) K m fun i =>
           (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom
-            (smallEtaleRingedSite B S hS (X i).1 (X i).2) _).1 (h i) m⟩
+            (smallEtaleRingedSite B S hS (X i).obj (X i).property) _).1 (h i) m⟩
 
 include hc in
 /-- **Relative perfectness on a disjoint union is checked on the summands.** Let `f : Z ⟶ Y` be
@@ -86,7 +90,7 @@ theorem isPerfectRelativeToCanonical_iff_forall_smallEtaleDerivedModulePullback
     (fi : ∀ i, X i ⟶ Yi i) (bi : ∀ i, Yi i ⟶ Y) (hfli : ∀ i, IsFlat B S hS (fi i).hom)
     (hlfpi : ∀ i, IsLocallyOfFinitePresentation B S hS (fi i).hom)
     (hb : ∀ i, IsEtale B S hS (bi i).hom) (w : ∀ i, j i ≫ f = fi i ≫ bi i)
-    (K : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)) :
+    (K : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp K ↔
       ∀ i : ι, IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS (fi i) (hfli i) (hlfpi i)
         ((smallEtaleDerivedModulePullback B S hS (j i)).obj K) :=

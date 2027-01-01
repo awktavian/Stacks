@@ -61,9 +61,9 @@ section CompConjugation
 
 universe vP uP wP vQ uQ wQ vR uR wR vR' uR' wR' vT uT wT vT' uT' wT'
 
-variable {P : RingedTopos.{vP, uP, wP}} {Q : RingedTopos.{vQ, uQ, wQ}}
-  {R : RingedTopos.{vR, uR, wR}} {R' : RingedTopos.{vR', uR', wR'}}
-  {T : RingedTopos.{vT, uT, wT}} {T' : RingedTopos.{vT', uT', wT'}}
+variable {P : RingedSite.{uP, vP, wP}} {Q : RingedSite.{uQ, vQ, wQ}}
+  {R : RingedSite.{uR, vR, wR}} {R' : RingedSite.{uR', vR', wR'}}
+  {T : RingedSite.{uT, vT, wT}} {T' : RingedSite.{uT', vT', wT'}}
   [P.J.HasSheafCompose (forget RingCat.{wP})]
   [Q.J.HasSheafCompose (forget RingCat.{wQ})]
   [R.J.HasSheafCompose (forget RingCat.{wR})]

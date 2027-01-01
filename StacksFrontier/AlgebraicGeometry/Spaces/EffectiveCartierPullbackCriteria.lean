@@ -77,7 +77,7 @@ theorem isPullbackDefined_of_notMem_support_of_weaklyAssociated {X Y : Scheme.{u
     (D : Y.IdealSheafData) (hD : IsEffectiveCartierDivisor D)
     (hf : ∀ x ∈ schemeWeaklyAssociatedPoints X, f x ∉ D.supportSet) :
     IsPullbackDefined f D := by
-  show IsEffectiveCartierDivisor (D.comap f)
+  change IsEffectiveCartierDivisor (D.comap f)
   refine (isEffectiveCartierDivisor_iff_affineLocal (D.comap f)).2 fun x hx => ?_
   have hxSupport : x ∈ (D.comap f).support :=
     Scheme.IdealSheafData.mem_supportSet_iff_mem_support.mp hx
@@ -121,7 +121,7 @@ theorem isPullbackDefined_of_notMem_support_of_weaklyAssociated {X Y : Scheme.{u
     have hfx₀V : f x₀ ∈ V := hUV hx₀U
     have htp : t ∈ (hV.primeIdealOf ⟨f x₀, hfx₀V⟩).asIdeal := by
       rw [← IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hx₀U]
-      show (f.appLE Va Ua hUV).hom t ∈ (hU.primeIdealOf ⟨x₀, hx₀U⟩).asIdeal
+      change (f.appLE Va Ua hUV).hom t ∈ (hU.primeIdealOf ⟨x₀, hx₀U⟩).asIdeal
       rw [← hqx₀]
       exact htq
     refine hf x₀ hx₀wa ?_
@@ -159,12 +159,12 @@ the scheme case Stacks 02OO also on `U`; and the inverse image of `D` on `U` thr
 inverse image of `f⁻¹(D)` through `p`, so Stacks 083C applies again, on `X`. -/
 @[stacks 083Z "part (2): a flat morphism"]
 theorem isPullbackDefined_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (D : ClosedSubspaces B S hS Y.1) (hD : IsEffectiveCartierDivisor B S hS Y D)
+    (D : ClosedSubspaces B S hS Y.obj) (hD : IsEffectiveCartierDivisor B S hS Y D)
     (hf : IsFlat B S hS f.hom) :
     IsPullbackDefined B S hS f D := by
-  obtain ⟨V, q, hqSurj, hqEtale⟩ := Y.2.exists_atlas
+  obtain ⟨V, q, hqSurj, hqEtale⟩ := Y.property.exists_atlas
   obtain ⟨U, p, α, hcomm, hpSurj, hpEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V q hqSurj hqEtale
+    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V q hqSurj hqEtale
   have : Flat ((BigFppfOver.toScheme B S hS).map α) :=
     hf U V p q α hpEtale hqEtale hcomm.symm
   obtain ⟨I, R, j, e, hI, hmap, hran⟩ :=
@@ -173,10 +173,10 @@ theorem isPullbackDefined_of_isFlat {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
         (isEtale_of_presheaf_etale B S hS hqEtale))
   refine isEffectiveCartierDivisor_of_hasEffectiveCartierEtaleCover B S hS X _
     ⟨U, p, isEtale_of_presheaf_etale B S hS hpEtale,
-      (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U p).1 hpSurj,
+      (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U p).1 hpSurj,
       I, R, j, e, hI, hmap, ?_⟩
   rw [← hran]
-  show (D.1.preimage f.hom).preimage p = _
+  change (D.val.preimage f.hom).preimage p = _
   rw [← Subfunctor.preimage_comp, hcomm]
 
 /-! ### Weakly associated points read on an étale scheme chart -/
@@ -210,24 +210,24 @@ private theorem isWeaklyAssociatedPrime_maximalIdeal_of_ringEquiv
 to itself is a weakly associated point of the space: the geometric stalk of the structure sheaf
 at a geometric point is that étale local ring. -/
 private theorem mem_weaklyAssociatedPointsOfSpace_of_etaleLocalRing
-    (X : AlgebraicSpaces B S hS) (xbar : GeometricPoint B S hS X.1) :
-    letI : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-      isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-    IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.1 xbar)
-        (etaleLocalRing B S hS X.1 xbar) (IsLocalRing.maximalIdeal _) →
+    (X : AlgebraicSpaces B S hS) (xbar : GeometricPoint B S hS X.obj) :
+    letI : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+      isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+    IsWeaklyAssociatedPrime (etaleLocalRing B S hS X.obj xbar)
+        (etaleLocalRing B S hS X.obj xbar) (IsLocalRing.maximalIdeal _) →
       xbar.image ∈ weaklyAssociatedPointsOfSpace B S hS X := by
-  let _ : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let _ : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
   intro h3
   rw [mem_weaklyAssociatedPointsOfSpace_iff]
   refine (isWeaklyAssociatedPoint_iff_moduleStalkLarge B S hS X _ xbar.image).mpr
     ⟨xbar, rfl, ?_⟩
   let _ : IsLocalRing
-      (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj) :=
     (pointStalkRingEquiv B S hS X xbar).symm.isLocalRing
   exact (LinearEquiv.isWeaklyAssociatedPrime_iff
-    (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 xbar X.2)
+    (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj xbar X.property)
       (smallEtaleRingedTopos B S hS X).O).symm _).mp
     (isWeaklyAssociatedPrime_maximalIdeal_of_ringEquiv (pointStalkRingEquiv B S hS X xbar).symm h3)
 
@@ -237,7 +237,7 @@ that local ring, then the image of the geometric point is a weakly associated po
 algebraic space: the étale local ring is the strict henselization of that local ring, which is
 flat over it with maximal ideal generated by the one below. -/
 private theorem mem_weaklyAssociatedPointsOfSpace_of_chartStalk
-    (X : AlgebraicSpaces B S hS) (xbar : GeometricPoint B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (xbar : GeometricPoint B S hS X.obj)
     (V : SmallEtaleNeighborhood xbar)
     (hA : IsWeaklyAssociatedPrime
         ((neighborhoodChartScheme V).presheaf.stalk ((chartGeometricPoint V).hom
@@ -259,49 +259,49 @@ private theorem mem_weaklyAssociatedPointsOfSpace_of_chartStalk
       (IsLocalRing.maximalIdeal T.strictHenselization) :=
     isWeaklyAssociatedPrime_maximalIdeal_of_flat
       (IsLocalRing.IsHenselization.map_maximalIdeal (L := κ)) hA
-  let _ : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let _ : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
   exact mem_weaklyAssociatedPointsOfSpace_of_etaleLocalRing B S hS X xbar
     (isWeaklyAssociatedPrime_maximalIdeal_of_ringEquiv
-      (strictHenselizationEquivEtaleLocalRing X.2 V (bigEtaleSiteOfFppfSite B) hE T) h2)
+      (strictHenselizationEquivEtaleLocalRing X.property V (bigEtaleSiteOfFppfSite B) hE T) h2)
 
 /-- The point of an algebraic space under the chart point of a field-valued point of an étale
 scheme chart is the class of that field-valued point. -/
 private theorem chartSchemeToPoints_schemePoint (X : AlgebraicSpaces B S hS)
-    (U : SmallEtale B S hS X.1)
-    (pq : FieldValuedPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))) :
-    chartSchemeToPoints B S hS X.1 U
-        (schemePoint B S hS ((SmallEtale.toOver B S hS X.1).obj U) pq) =
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom
-        (pq.class B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))) := by
+    (U : SmallEtale B S hS X.obj)
+    (pq : FieldValuedPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))) :
+    chartSchemeToPoints B S hS X.obj U
+        (schemePoint B S hS ((SmallEtale.toOver B S hS X.obj).obj U) pq) =
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom
+        (pq.class B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))) := by
   rw [chartSchemeToPoints_eq_pointsMap, canonicalSiteFieldPoint_class_eq B S hS _ pq
-    (schemePoint B S hS ((SmallEtale.toOver B S hS X.1).obj U) pq) rfl]
+    (schemePoint B S hS ((SmallEtale.toOver B S hS X.obj).obj U) pq) rfl]
 
 /-- **A weakly associated point of an étale scheme chart is a weakly associated point of the
 algebraic space.** The point of the chart carries a geometric point of the space above it, and
 the étale local ring there is the strict henselization of the local ring of the chart. -/
 theorem mem_weaklyAssociatedPointsOfSpace_chartSchemeToPoints (X : AlgebraicSpaces B S hS)
-    (U : SmallEtale B S hS X.1) (u : chartScheme U)
+    (U : SmallEtale B S hS X.obj) (u : chartScheme U)
     (hu : u ∈ Stacks.Divisors.schemeWeaklyAssociatedPoints (chartScheme U)) :
-    chartSchemeToPoints B S hS X.1 U u ∈ weaklyAssociatedPointsOfSpace B S hS X := by
-  obtain ⟨xbar, q, hq, hqu⟩ := exists_geometricPoint_chartLift B S hS X.2 U u
-  have hupq : u = schemePoint B S hS ((SmallEtale.toOver B S hS X.1).obj U)
+    chartSchemeToPoints B S hS X.obj U u ∈ weaklyAssociatedPointsOfSpace B S hS X := by
+  obtain ⟨xbar, q, hq, hqu⟩ := exists_geometricPoint_chartLift B S hS X.property U u
+  have hupq : u = schemePoint B S hS ((SmallEtale.toOver B S hS X.obj).obj U)
       ⟨xbar.val.carrier, xbar.val.contained, xbar.val.toBase, q⟩ := hqu.symm
   subst hupq
   rw [chartSchemeToPoints_schemePoint]
-  have hcl : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.obj.hom
+  have hcl : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom
       ((FieldValuedPoint.mk xbar.val.carrier xbar.val.contained xbar.val.toBase
-        q).class B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))) = xbar.image :=
-    (FieldValuedPoint.class_eq_class_iff B S hS X.1 _ _).mpr
+        q).class B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))) = xbar.image :=
+    (FieldValuedPoint.class_eq_class_iff B S hS X.obj _ _).mpr
       ⟨xbar.val, ⟨𝟙 _, by
-        show X.1.map (𝟙 _).op (U.obj.hom.app (Opposite.op xbar.val.siteObject) q) =
+        change X.obj.map (𝟙 _).op (U.obj.hom.app (Opposite.op xbar.val.siteObject) q) =
           xbar.val.value
-        simpa using hq⟩, FieldValuedPoint.dominates_refl B S hS X.1 xbar.val⟩
+        simpa using hq⟩, FieldValuedPoint.dominates_refl B S hS X.obj xbar.val⟩
   rw [hcl]
   refine mem_weaklyAssociatedPointsOfSpace_of_chartStalk B S hS X xbar ⟨U, q, hq⟩ ?_
   exact (LinearEquiv.isWeaklyAssociatedPrime_iff
     (AlgebraicGeometry.structureSheafStalkLinearEquiv (chartScheme U)
-      (schemePoint B S hS ((SmallEtale.toOver B S hS X.1).obj U)
+      (schemePoint B S hS ((SmallEtale.toOver B S hS X.obj).obj U)
         ⟨xbar.val.carrier, xbar.val.contained, xbar.val.toBase, q⟩))
     (IsLocalRing.maximalIdeal _)).mp hu
 
@@ -319,36 +319,36 @@ of `U` lying over `|D ×_Y V|` would be a weakly associated point of `X` carried
 Stacks 083C then returns the conclusion on `X`. -/
 @[stacks 083Z "part (1): no weakly associated point of the source is carried into the divisor"]
 theorem isPullbackDefined_of_notMem_weaklyAssociatedPoints {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (D : ClosedSubspaces B S hS Y.1)
+    (f : X ⟶ Y) (D : ClosedSubspaces B S hS Y.obj)
     (hD : IsEffectiveCartierDivisor B S hS Y D)
     (hf : ∀ x ∈ weaklyAssociatedPointsOfSpace B S hS X,
-      pointsMap B S hS X.1 f.hom x ∉
-        Set.range (pointsMap B S hS D.1.toFunctor D.1.ι)) :
+      pointsMap B S hS X.obj f.hom x ∉
+        Set.range (pointsMap B S hS D.val.toFunctor D.val.ι)) :
     IsPullbackDefined B S hS f D := by
-  obtain ⟨V, q, hqSurj, hqEtale⟩ := Y.2.exists_atlas
+  obtain ⟨V, q, hqSurj, hqEtale⟩ := Y.property.exists_atlas
   obtain ⟨U, p, α, hcomm, hpSurj, hpEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X.2 Y.2 f.hom V q hqSurj hqEtale
-  set D' : ClosedSubspaces B S hS X.1 :=
-    ⟨D.1.preimage f.hom,
-      isClosedSubspace_preimage B S hS f.hom D.1 Y.2 X.2 D.2⟩ with hD'def
-  have hD'1 : D'.1 = D.1.preimage f.hom := by rw [hD'def]
-  have hpre : D'.1.preimage p = D.1.preimage (yoneda.map α ≫ q) := by
+    exists_surjective_etale_presentation_lift B S hS X.property Y.property f.hom V q hqSurj hqEtale
+  set D' : ClosedSubspaces B S hS X.obj :=
+    ⟨D.val.preimage f.hom,
+      isClosedSubspace_preimage B S hS f.hom D.val Y.property X.property D.property⟩ with hD'def
+  have hD'1 : D'.val = D.val.preimage f.hom := by rw [hD'def]
+  have hpre : D'.val.preimage p = D.val.preimage (yoneda.map α ≫ q) := by
     rw [hD'1, ← Subfunctor.preimage_comp, hcomm]
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd (yoneda.map α ≫ q))) :=
-    D.2.2.property_snd (yoneda.map α ≫ q)
-  have hker : ((BigFppfOver.toScheme B S hS).map (D'.2.2.rep.snd p)).ker =
-      (((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd q)).ker).comap
+      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd (yoneda.map α ≫ q))) :=
+    D.property.2.property_snd (yoneda.map α ≫ q)
+  have hker : ((BigFppfOver.toScheme B S hS).map (D'.property.2.rep.snd p)).ker =
+      (((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd q)).ker).comap
         ((BigFppfOver.toScheme B S hS).map α) := by
     rw [← schemeKer_snd_comp B S hS D q α]
     refine ker_rep_snd_eq_ker_of_range_eq B S hS X D' U _ p
-      (D.2.2.rep.snd (yoneda.map α ≫ q)) ?_
+      (D.property.2.rep.snd (yoneda.map α ≫ q)) ?_
     rw [hpre]
     exact preimage_eq_range_rep_snd B S hS Y D U (yoneda.map α ≫ q)
   have hci' : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (D'.2.2.rep.snd p)) := D'.2.2.property_snd p
+      ((BigFppfOver.toScheme B S hS).map (D'.property.2.rep.snd p)) := D'.property.2.property_snd p
   have hUchart : Stacks.Divisors.IsEffectiveCartierDivisor
-      ((BigFppfOver.toScheme B S hS).map (D'.2.2.rep.snd p)).ker := by
+      ((BigFppfOver.toScheme B S hS).map (D'.property.2.rep.snd p)).ker := by
     rw [hker]
     refine Stacks.Divisors.isPullbackDefined_of_notMem_support_of_weaklyAssociated
       ((BigFppfOver.toScheme B S hS).map α) _
@@ -357,36 +357,36 @@ theorem isPullbackDefined_of_notMem_weaklyAssociatedPoints {X Y : AlgebraicSpace
           (isEtale_of_presheaf_etale B S hS hqEtale))) ?_
     intro w hw hmem
     have hmem' : w ∈ ((((BigFppfOver.toScheme B S hS).map
-        (D'.2.2.rep.snd p)).ker).support : Set ((BigFppfOver.toScheme B S hS).obj U)) := by
+        (D'.property.2.rep.snd p)).ker).support : Set ((BigFppfOver.toScheme B S hS).obj U)) := by
       rw [hker, Scheme.IdealSheafData.support_comap]
       exact hmem
     rw [Scheme.Hom.support_ker] at hmem'
     rw [((BigFppfOver.toScheme B S hS).map
-      (D'.2.2.rep.snd p)).isClosedEmbedding.isClosed_range.closure_eq] at hmem'
+      (D'.property.2.rep.snd p)).isClosedEmbedding.isClosed_range.closure_eq] at hmem'
     obtain ⟨w₀, hw₀⟩ := hmem'
-    set Û : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk p, hpEtale⟩ with hÛdef
+    set Û : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk p, hpEtale⟩ with hÛdef
     refine hf _ (mem_weaklyAssociatedPointsOfSpace_chartSchemeToPoints B S hS X Û w hw) ?_
-    set y : points B S hS (yoneda.obj (D'.2.2.rep.pullback p)) :=
-      (pointsEquivScheme B S hS (D'.2.2.rep.pullback p)).symm w₀ with hydef
-    have hc : chartSchemeToPoints B S hS X.1 Û w =
+    set y : points B S hS (yoneda.obj (D'.property.2.rep.pullback p)) :=
+      (pointsEquivScheme B S hS (D'.property.2.rep.pullback p)).symm w₀ with hydef
+    have hc : chartSchemeToPoints B S hS X.obj Û w =
         pointsMap B S hS (yoneda.obj U) p
-          (pointsMap B S hS _ (yoneda.map (D'.2.2.rep.snd p)) y) := by
+          (pointsMap B S hS _ (yoneda.map (D'.property.2.rep.snd p)) y) := by
       rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm]
       congr 1
       refine (pointsEquivScheme B S hS U).symm_apply_eq.mpr ?_
-      show w = pointsToScheme B S hS U _
+      change w = pointsToScheme B S hS U _
       rw [pointsToScheme_pointsMap_yoneda, hydef]
-      show w = (BigFppfOver.toScheme B S hS).map (D'.2.2.rep.snd p)
-        ((pointsEquivScheme B S hS (D'.2.2.rep.pullback p))
-          ((pointsEquivScheme B S hS (D'.2.2.rep.pullback p)).symm w₀))
+      change w = (BigFppfOver.toScheme B S hS).map (D'.property.2.rep.snd p)
+        ((pointsEquivScheme B S hS (D'.property.2.rep.pullback p))
+          ((pointsEquivScheme B S hS (D'.property.2.rep.pullback p)).symm w₀))
       rw [Equiv.apply_symm_apply]
       exact hw₀.symm
-    have hwsq : D'.2.2.rep.fst p ≫ (D.1.preimage f.hom).ι =
-        yoneda.map (D'.2.2.rep.snd p) ≫ p := D'.2.2.rep.w p
-    have key : pointsMap B S hS X.1 f.hom (chartSchemeToPoints B S hS X.1 Û w) =
-        pointsMap B S hS D.1.toFunctor D.1.ι
-          (pointsMap B S hS _ (D.1.fromPreimage f.hom)
-            (pointsMap B S hS _ (D'.2.2.rep.fst p) y)) := by
+    have hwsq : D'.property.2.rep.fst p ≫ (D.val.preimage f.hom).ι =
+        yoneda.map (D'.property.2.rep.snd p) ≫ p := D'.property.2.rep.w p
+    have key : pointsMap B S hS X.obj f.hom (chartSchemeToPoints B S hS X.obj Û w) =
+        pointsMap B S hS D.val.toFunctor D.val.ι
+          (pointsMap B S hS _ (D.val.fromPreimage f.hom)
+            (pointsMap B S hS _ (D'.property.2.rep.fst p) y)) := by
       rw [hc, ← pointsMap_comp_apply, ← pointsMap_comp_apply, ← pointsMap_comp_apply,
         ← pointsMap_comp_apply]
       congr 1
@@ -395,7 +395,7 @@ theorem isPullbackDefined_of_notMem_weaklyAssociatedPoints {X Y : AlgebraicSpace
     exact Set.mem_range_self _
   refine isEffectiveCartierDivisor_of_hasEffectiveCartierEtaleCover B S hS X D'
     ⟨U, p, isEtale_of_presheaf_etale B S hS hpEtale,
-      (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U p).1 hpSurj, ?_⟩
+      (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U p).1 hpSurj, ?_⟩
   exact (isSchemeEffectiveCartierPullback_iff B S hS X D' U p).2 hUchart
 
 end AlgebraicGeometry.Space

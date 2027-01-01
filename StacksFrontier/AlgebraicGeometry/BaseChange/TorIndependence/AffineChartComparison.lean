@@ -134,7 +134,7 @@ private lemma chart_sections_square {X S : Scheme.{u}} {A R : CommRingCat.{u}}
     Scheme.Hom.appIso_hom', Scheme.Hom.appIso_hom',
     Scheme.Hom.appLE_comp_appLE, ← Category.assoc,
     appLE_top_comp_appTop, appLE_congr_hom w]
-  all_goals simp
+  simp
 
 namespace BaseChangeChart
 
@@ -206,7 +206,7 @@ public theorem isIso_derivedBaseChangeComparison (hTor : TorIndependent f g)
     [L_h.IsLeftDerivedFunctor alpha_h
       (HomologicalComplex.quasiIso (ModuleCat.{u} ch.A) (ComplexShape.up ℤ))] :
     IsIso (RingTheory.TorIndependence.derivedBaseChangeComparison.{u, u, u, u, u}
-      ch.a.hom ch.b.hom ch.c.hom ch.d.hom ch.isPushout_hom L_g L_h alpha_g alpha_h).2.1 := by
+      ch.a.hom ch.b.hom ch.c.hom ch.d.hom ch.isPushout_hom L_g L_h alpha_g alpha_h).2.val := by
   let _ := ch.a.hom.toAlgebra
   let _ := ch.b.hom.toAlgebra
   let _ := ch.c.hom.toAlgebra

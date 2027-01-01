@@ -167,7 +167,7 @@ public theorem exists_stratification_top_of_constructible_immersion_cover
       (compactSpace_constructibleTopology X.obj))
     (fun i => Set.range (B.inclusion.map (j i)).base)
     (fun i => (hc i).isOpen_constructibleTopology) (by rw [← hcover])
-  set σ : Fin tf.card → I := fun k => (tf.equivFin.symm k).1 with hσ
+  set σ : Fin tf.card → I := fun k => (tf.equivFin.symm k).val with hσ
   -- Each chosen member of the cover carries one stratification of itself.
   have hex : ∀ k : Fin tf.card, ∃ s : ConstructibleStratification B (T (σ k)) ⊤,
       ∀ l, P (s.piece l)
@@ -232,9 +232,9 @@ public theorem exists_stratification_top_of_constructible_immersion_cover
   -- Every nonempty stratum of the refinement lies inside one of the strata it refines.
   set J := {i : 𝒮.ι // (𝒮.S i).Nonempty} with hJ
   have : Fintype J := Fintype.ofFinite J
-  have hchoose : ∀ i : J, ∃ q : Sig, 𝒮.S i.1 ⊆ L q := by
+  have hchoose : ∀ i : J, ∃ q : Sig, 𝒮.S i.val ⊆ L q := by
     intro i
-    obtain ⟨x, hx⟩ := i.2
+    obtain ⟨x, hx⟩ := i.property
     obtain ⟨q, hq⟩ := Set.mem_iUnion.mp (hLcover ▸ Set.mem_univ x :
       x ∈ ⋃ q : Sig, L q)
     obtain ⟨Ip, hIp⟩ := h𝒮union (eSig q)
@@ -242,7 +242,7 @@ public theorem exists_stratification_top_of_constructible_immersion_cover
     refine ⟨q, ?_⟩
     rw [hIp] at hq ⊢
     obtain ⟨i', hi', hxi'⟩ := Set.mem_iUnion₂.mp hq
-    have : i.1 = i' := by
+    have : i.val = i' := by
       by_contra hne
       exact Set.disjoint_left.mp (𝒮.disjoint hne) hx hxi'
     subst this
@@ -250,14 +250,14 @@ public theorem exists_stratification_top_of_constructible_immersion_cover
   choose q hq using hchoose
   let eJ := Fintype.equivFin J
   have hrange : ∀ i : J, Set.range (B.inclusion.map
-      (B.strataCutHom X (inc (q i)) (h𝒮lc i.1) ≫ inc (q i))).base = 𝒮.S i.1 := by
+      (B.strataCutHom X (inc (q i)) (h𝒮lc i.val) ≫ inc (q i))).base = 𝒮.S i.val := by
     intro i
-    rw [B.range_strataCutHom_comp X (inc (q i)) (h𝒮lc i.1)]
+    rw [B.range_strataCutHom_comp X (inc (q i)) (h𝒮lc i.val)]
     exact Set.inter_eq_right.mpr (hq i)
   refine ⟨{ n := Fintype.card J
-            piece := fun m => B.strataCutObj X (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).1)
+            piece := fun m => B.strataCutObj X (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).val)
             inclusion := fun m =>
-              B.strataCutHom X (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).1) ≫ inc (q (eJ.symm m))
+              B.strataCutHom X (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).val) ≫ inc (q (eJ.symm m))
             isImmersion := fun m =>
               B.isImmersion_strataCutHom_comp X _ (himm _) _
             contained := fun m => by
@@ -272,11 +272,11 @@ public theorem exists_stratification_top_of_constructible_immersion_cover
               exact 𝒮.disjoint fun h => hmm' (eJ.symm.injective (Subtype.ext h))
             covers := ?_ }, ?_⟩
   · have h1 : (⋃ m : Fin (Fintype.card J), Set.range (B.inclusion.map
-        (B.strataCutHom X (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).1)
-          ≫ inc (q (eJ.symm m)))).base) = ⋃ i : J, 𝒮.S i.1 := by
-      rw [← eJ.symm.surjective.iUnion_comp fun i : J => 𝒮.S i.1]
+        (B.strataCutHom X (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).val)
+          ≫ inc (q (eJ.symm m)))).base) = ⋃ i : J, 𝒮.S i.val := by
+      rw [← eJ.symm.surjective.iUnion_comp fun i : J => 𝒮.S i.val]
       exact Set.iUnion_congr fun m => hrange _
-    have h2 : (⋃ i : J, 𝒮.S i.1) = Set.univ := by
+    have h2 : (⋃ i : J, 𝒮.S i.val) = Set.univ := by
       refine Set.Subset.antisymm (Set.subset_univ _) (fun x _ => ?_)
       obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (𝒮.iUnion_eq_univ ▸ Set.mem_univ x :
         x ∈ ⋃ i, 𝒮.S i)
@@ -284,7 +284,7 @@ public theorem exists_stratification_top_of_constructible_immersion_cover
     rw [h1, h2]
     simp
   · exact fun m => strataCondition_strataCutHom B X P hPIso hPPull
-      (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).1) F (hPcomp _)
+      (inc (q (eJ.symm m))) (h𝒮lc (eJ.symm m).val) F (hPcomp _)
 
 end AlgebraicGeometry
 

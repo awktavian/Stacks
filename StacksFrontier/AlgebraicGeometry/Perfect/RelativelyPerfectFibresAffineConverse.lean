@@ -6,7 +6,6 @@ public import StacksFrontier.AlgebraicGeometry.Perfect.BoundedBelowCompact
 public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.OpenImmersionRestriction
 public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeDescentDerivedHom
 public import StacksFrontier.Homology.RelativelyPerfect.Criterion
-import all StacksFrontier.Homology.RelativelyPerfect.Criterion
 
 /-!
 # The fibrewise criterion on an affine scheme: the converse
@@ -341,7 +340,9 @@ theorem isPerfectRelativeTo_of_isLocallyBoundedBelow_and_fibres [Module.Flat R A
         ((Spec (CommRingCat.of R)).fromSpecResidueField s)).toLRSHom.toShHom).obj
           (tildeObj A M))) :
     (specMap R A).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (tildeObj A M) := by
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
+      (tildeObj A M) := by
   refine (isPerfectRelativeTo_tildeObj_iff R A M).2 ?_
   refine (PseudoCoherence.isRelativelyPerfect_iff_isBoundedBelow_and_fibres_isBoundedBelow
     (PseudoCoherence.canonicalDerivedTensoringDatum R).tensor

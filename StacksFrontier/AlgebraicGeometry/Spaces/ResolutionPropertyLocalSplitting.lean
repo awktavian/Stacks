@@ -59,10 +59,10 @@ theorem exists_split_section_factorsThrough_idealSheafPow_of_clopen
     (a : W ⟶ V) (a' : W' ⟶ V)
     (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
     (hca : IsClosedImmersion B S hS a.hom) (hca' : IsClosedImmersion B S hS a'.hom)
-    (hcov : Set.range (pointsMap B S hS W.1 a.hom) ∪
-      Set.range (pointsMap B S hS W'.1 a'.hom) = Set.univ)
-    (hdisj : Disjoint (Set.range (pointsMap B S hS W.1 a.hom))
-      (Set.range (pointsMap B S hS W'.1 a'.hom)))
+    (hcov : Set.range (pointsMap B S hS W.obj a.hom) ∪
+      Set.range (pointsMap B S hS W'.obj a'.hom) = Set.univ)
+    (hdisj : Disjoint (Set.range (pointsMap B S hS W.obj a.hom))
+      (Set.range (pointsMap B S hS W'.obj a'.hom)))
     [IsIso (a ≫ pV)]
     (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule)
     (hI : ∀ m : ℕ, IsIso ((modulePullback B S hS a).map ((etaleModulePullback B S hS iV
@@ -88,8 +88,8 @@ theorem exists_split_section_factorsThrough_idealSheafPow_of_clopen
     hca hca' hcov hdisj inferInstance (SheafOfModules.idealSheafPow I m) (hI m)
   exact ⟨_, comp_four_assoc_eq _ _ _ _ _ hfac⟩
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- **Near every point of `V` there is an étale neighbourhood `g : U ⟶ X` and a split section
@@ -99,8 +99,8 @@ geometric input of the per-neighbourhood step of [Stacks, Tag 0GUZ],
 theorem exists_etale_split_section_factorsThrough_idealSheafPow (m : ℕ)
     (v : points B S hS (yoneda.obj D.V)) :
     ∃ (U : AlgebraicSpaces B S hS) (g : U ⟶ X) (hg : IsEtale B S hS g.hom)
-      (u : points B S hS U.1),
-      pointsMap B S hS U.1 g.hom u = pointsMap B S hS (yoneda.obj D.V) D.φ v ∧
+      (u : points B S hS U.obj),
+      pointsMap B S hS U.obj g.hom u = pointsMap B S hS (yoneda.obj D.V) D.φ v ∧
       ∃ (εK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
           (etaleModulePullback B S hS g hg).obj
             ((modulePushforward B S hS (D.piHom B S hS hZ X hqc hqs)).obj
@@ -131,14 +131,14 @@ theorem exists_etale_split_section_factorsThrough_idealSheafPow (m : ℕ)
   let WVsp : AlgebraicSpaces B S hS := ⟨WV.toFunctor, hWVo.1⟩
   let a : WVsp ⟶ P := ObjectProperty.homMk WV.ι
   let a' : Wsp ⟶ P := ObjectProperty.homMk W.ι
-  have hcov : Set.range (pointsMap B S hS WVsp.1 a.hom) ∪
-      Set.range (pointsMap B S hS Wsp.1 a'.hom) = Set.univ := by
+  have hcov : Set.range (pointsMap B S hS WVsp.obj a.hom) ∪
+      Set.range (pointsMap B S hS Wsp.obj a'.hom) = Set.univ := by
     refine Set.eq_univ_of_forall fun z => ?_
     rcases mem_range_pointsMap_ι_or_of_sheafify_sup_eq_top B S hS W WV hsup z with hz | hz
     · exact Or.inr hz
     · exact Or.inl hz
-  have hdisj : Disjoint (Set.range (pointsMap B S hS WVsp.1 a.hom))
-      (Set.range (pointsMap B S hS Wsp.1 a'.hom)) :=
+  have hdisj : Disjoint (Set.range (pointsMap B S hS WVsp.obj a.hom))
+      (Set.range (pointsMap B S hS Wsp.obj a'.hom)) :=
     disjoint_range_pointsMap_ι_of_inf_eq_sheafify_bot B S hS WV W (by rw [inf_comm]; exact hinf)
   have haE : IsEtale B S hS a.hom := isEtale_of_isOpenImmersion B S hS hWVo.2
   have ha'E : IsEtale B S hS a'.hom := isEtale_of_isOpenImmersion B S hS hWo.2

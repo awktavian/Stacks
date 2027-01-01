@@ -4,6 +4,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.Quotient.ProjectionTwoArrow
 public import StacksFrontier.CategoryTheory.Sites.Stack.StackBridge.ReverseEffective
 public import StacksFrontier.CategoryTheory.Sites.Stackification.UniversalPropertyGroupoid
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The quotient stack is a two-coequalizer of its presentation (Stacks 044U)
@@ -126,9 +127,9 @@ condition, and together they upgrade it to an equality of objects. -/
 private theorem associatedMap_obj_eq
     {F H : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
     (a : F ⟶ H) (x : (fibredCategory C S hS F).val.obj) :
-    ((associatedMap C S hS a).1.hom).obj x =
+    ((associatedMap C S hS a).val.hom).obj x =
       ⟨x.base, Discrete.mk (a.app (Opposite.op x.base) (Discrete.as x.fiber))⟩ := by
-  let K := (associatedMap C S hS a).1.hom
+  let K := (associatedMap C S hS a).val.hom
   cases x with
   | mk base fiber =>
     generalize hy : K.obj ⟨base, fiber⟩ = y
@@ -158,19 +159,19 @@ public def IsCocycle
     (X : BasedCategory (BigFppfOver C S hS))
     (f : BasedFunctor (fibredCategory C S hS G.objects.obj).val X)
     (β : BasedFunctor.comp
-      (associatedMap C S hS G.source.hom).1.hom f ⟶
+      (associatedMap C S hS G.source.hom).val.hom f ⟶
       BasedFunctor.comp
-        (associatedMap C S hS G.target.hom).1.hom f) : Prop :=
+        (associatedMap C S hS G.target.hom).val.hom f) : Prop :=
   let P := AlgebraicSpaces.fiberProduct C S hS G.source G.target
   let a₀ := (associatedMap C S hS
-    (pullback.fst G.source.hom G.target.hom)).1.hom
+    (pullback.fst G.source.hom G.target.hom)).val.hom
   let a₁ := (associatedMap C S hS
-    (pullback.snd G.source.hom G.target.hom)).1.hom
-  let ac := (associatedMap C S hS G.comp.hom).1.hom
+    (pullback.snd G.source.hom G.target.hom)).val.hom
+  let ac := (associatedMap C S hS G.comp.hom).val.hom
   let Fs := BasedFunctor.comp
-    (associatedMap C S hS G.source.hom).1.hom f
+    (associatedMap C S hS G.source.hom).val.hom f
   let Ft := BasedFunctor.comp
-    (associatedMap C S hS G.target.hom).1.hom f
+    (associatedMap C S hS G.target.hom).val.hom f
   ∀ x : (fibredCategory C S hS P.obj).val.obj,
     ∃ (h₁ : (BasedFunctor.comp ac Fs).obj x =
         (BasedFunctor.comp a₁ Fs).obj x)
@@ -215,7 +216,7 @@ of the map there. -/
 private lemma associatedMap_point
     {F H : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
     (a : F ⟶ H) (T : BigFppfOver C S hS) (x : F.obj (Opposite.op T)) :
-    (associatedMap C S hS a).1.hom.obj (point F T x) =
+    (associatedMap C S hS a).val.hom.obj (point F T x) =
       point H T (a.app (Opposite.op T) x) := associatedMap_obj_eq a _
 
 /-- The 1-morphism attached to a map of presheaves takes a point to the point named by any value
@@ -224,7 +225,7 @@ private lemma associatedMap_point_eq
     {F H : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u}
     (a : F ⟶ H) (T : BigFppfOver C S hS) {x : F.obj (Opposite.op T)}
     {y : H.obj (Opposite.op T)} (h : a.app (Opposite.op T) x = y) :
-    (associatedMap C S hS a).1.hom.obj (point F T x) = point H T y :=
+    (associatedMap C S hS a).val.hom.obj (point F T x) = point H T y :=
   (associatedMap_point a T x).trans (congrArg (point H T) h)
 
 /-- The arrow of points of a presheaf lying over a given arrow of the site, between a point and a
@@ -294,8 +295,8 @@ variable (G : GroupoidInAlgebraicSpaces C S hS B)
   (X : BasedCategory (BigFppfOver C S hS))
   (f : BasedFunctor (fibredCategory C S hS G.objects.obj).val X)
   (β : BasedFunctor.comp
-    (associatedMap C S hS G.source.hom).1.hom f ⟶
-    BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom f)
+    (associatedMap C S hS G.source.hom).val.hom f ⟶
+    BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom f)
 
 /-- The action of an arrow of the arrow space on the fibres of `f`: the component of the
 2-morphism `β` there, with its source and target transported to the fibres of `f` at the two
@@ -349,29 +350,29 @@ private lemma arrowImage_comp (hβ : IsCocycle G X f β)
     {x y z : G.toGroupoidInFunctors.Evaluation (Opposite.op T)}
     (a : x ⟶ y) (b : y ⟶ z) :
     let e := G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T)
-    arrowImage G X f β T (e x z (a ≫ b)).1 (e x z (a ≫ b)).2.1
-        (e x z (a ≫ b)).2.2 =
-      arrowImage G X f β T (e x y a).1 (e x y a).2.1 (e x y a).2.2 ≫
-        arrowImage G X f β T (e y z b).1 (e y z b).2.1 (e y z b).2.2 := by
+    arrowImage G X f β T (e x z (a ≫ b)).val (e x z (a ≫ b)).property.1
+        (e x z (a ≫ b)).property.2 =
+      arrowImage G X f β T (e x y a).val (e x y a).property.1 (e x y a).property.2 ≫
+        arrowImage G X f β T (e y z b).val (e y z b).property.1 (e y z b).property.2 := by
   let e := G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T)
   let p : (Deformation.composableArrows G.objects.obj G.arrows.obj
       G.source.hom G.target.hom).obj (Opposite.op T) :=
-    ⟨((e y z b).1, (e x y a).1), (e y z b).2.1.trans (e x y a).2.2.symm⟩
+    ⟨((e y z b).val, (e x y a).val), (e y z b).property.1.trans (e x y a).property.2.symm⟩
   let q := (composableToPullback
     G.source.hom G.target.hom).app (Opposite.op T) p
   have hq₀ : (pullback.fst G.source.hom G.target.hom).app (Opposite.op T) q =
-      (e y z b).1 := by
-    show ((composableToPullback
+      (e y z b).val := by
+    change ((composableToPullback
       G.source.hom G.target.hom ≫ pullback.fst _ _).app (Opposite.op T)) p = _
     simp only [composableToPullback, pullback.lift_fst]
     rfl
   have hq₁ : (pullback.snd G.source.hom G.target.hom).app (Opposite.op T) q =
-      (e x y a).1 := by
-    show ((composableToPullback
+      (e x y a).val := by
+    change ((composableToPullback
       G.source.hom G.target.hom ≫ pullback.snd _ _).app (Opposite.op T)) p = _
     simp only [composableToPullback, pullback.lift_snd]
     rfl
-  have hqc : G.comp.hom.app (Opposite.op T) q = (e x z (a ≫ b)).1 :=
+  have hqc : G.comp.hom.app (Opposite.op T) q = (e x z (a ≫ b)).val :=
     (G.toGroupoidInFunctors.evaluationArrowEquiv_comp _ a b).symm
   obtain ⟨h₁, h₂, h₃, h⟩ := hβ (point _ T q)
   dsimp only [BasedFunctor.comp, Functor.comp_obj, BasedCategory.whiskerLeft,
@@ -380,13 +381,13 @@ private lemma arrowImage_comp (hβ : IsCocycle G X f β)
   have e₀ := associatedMap_point_eq (pullback.fst G.source.hom G.target.hom) T hq₀
   have e₁ := associatedMap_point_eq (pullback.snd G.source.hom G.target.hom) T hq₁
   let Fs := (BasedFunctor.comp
-    (associatedMap C S hS G.source.hom).1.hom f).toFunctor
+    (associatedMap C S hS G.source.hom).val.hom f).toFunctor
   let Ft := (BasedFunctor.comp
-    (associatedMap C S hS G.target.hom).1.hom f).toFunctor
+    (associatedMap C S hS G.target.hom).val.hom f).toFunctor
   have es := (congrArg Fs.obj ec).trans (congrArg f.obj
-    (associatedMap_point_eq G.source.hom T (e x z (a ≫ b)).2.1))
+    (associatedMap_point_eq G.source.hom T (e x z (a ≫ b)).property.1))
   have et := (congrArg Ft.obj ec).trans (congrArg f.obj
-    (associatedMap_point_eq G.target.hom T (e x z (a ≫ b)).2.2))
+    (associatedMap_point_eq G.target.hom T (e x z (a ≫ b)).property.2))
   have hh := congrArg (fun k => eqToHom es.symm ≫ k ≫ eqToHom et) h
   rw [β.toNatTrans.congr ec, β.toNatTrans.congr e₁, β.toNatTrans.congr e₀] at hh
   simpa only [arrowImage, eqToHom_map, Category.assoc,
@@ -413,19 +414,19 @@ private lemma arrowImage_id (hX : X.p.IsFiberedInGroupoids) (hβ : IsCocycle G X
     (T : BigFppfOver C S hS)
     (x : G.toGroupoidInFunctors.Evaluation (Opposite.op T)) :
     let e := G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T)
-    arrowImage G X f β T (e x x (𝟙 x)).1 (e x x (𝟙 x)).2.1
-      (e x x (𝟙 x)).2.2 = 𝟙 _ := by
+    arrowImage G X f β T (e x x (𝟙 x)).val (e x x (𝟙 x)).property.1
+      (e x x (𝟙 x)).property.2 = 𝟙 _ := by
   dsimp only
   have := arrowImage_isIso G X f β hX T _
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).2.1
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).2.2
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).property.1
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).property.2
   have hh := arrowImage_comp G X f β hβ T (𝟙 x) (𝟙 x)
   dsimp only at hh
   simp only [Category.id_comp] at hh
   simpa [Category.assoc] using (congrArg (fun k => k ≫ inv (arrowImage G X f β T
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).1
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).2.1
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).2.2)) hh).symm
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).val
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).property.1
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x x (𝟙 x)).property.2)) hh).symm
 
 /-- The action of the arrows, read as a functor out of the evaluated groupoid at a test object of
 the site. -/
@@ -434,9 +435,9 @@ private noncomputable def fibreCocycleFunctor (hX : X.p.IsFiberedInGroupoids)
     G.toGroupoidInFunctors.Evaluation (Opposite.op T) ⥤ X.obj where
   obj x := f.obj (point G.objects.obj T x)
   map {x y} a := arrowImage G X f β T
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).1
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).2.1
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).2.2
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).val
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).property.1
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).property.2
   map_id := arrowImage_id G X f β hX hβ T
   map_comp := arrowImage_comp G X f β hβ T
 
@@ -453,9 +454,9 @@ private lemma fibreCocycleFunctor_baseChange (hX : X.p.IsFiberedInGroupoids)
   simpa only [fibreCocycleFunctor, Deformation.evaluationMap, Equiv.apply_symm_apply,
     GroupoidInAlgebraicSpaces.toGroupoidInFunctors] using
     arrowImage_naturality G X f β k
-      (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).1
-      (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).2.1
-      (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).2.2
+      (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).val
+      (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).property.1
+      (G.toGroupoidInFunctors.evaluationArrowEquiv _ x y a).property.2
 
 /-- The pointwise groupoid fibration of `G`, the presentation the quotient stack stackifies. -/
 private noncomputable abbrev presentation :=
@@ -503,7 +504,7 @@ private lemma cocycleMap_id (hX : X.p.IsFiberedInGroupoids)
     cocycleMap G X f β hX hβ (𝟙 x) = 𝟙 _ := by
   simp only [cocycleMap, presentation_id_base, presentation_id_fiber]
   rw [eqToHom_map]
-  show eqToHom (congrArg f.obj (congrArg (point G.objects.obj x.base)
+  change eqToHom (congrArg f.obj (congrArg (point G.objects.obj x.base)
     (G.objects.obj.map_id_apply (Opposite.op x.base) x.fiber).symm)) ≫ f.map _ = _
   rw [← eqToHom_map f.toFunctor (congrArg (point G.objects.obj x.base)
     (G.objects.obj.map_id_apply (Opposite.op x.base) x.fiber).symm), ← Functor.map_comp]
@@ -532,12 +533,12 @@ private lemma cocycleMap_comp (hX : X.p.IsFiberedInGroupoids)
     congrArg _ (presentation_comp_fiber G a b)
   rw [hfib, Functor.map_comp (fibreCocycleFunctor G X f β hX hβ x.base),
     Functor.map_comp (fibreCocycleFunctor G X f β hX hβ x.base)]
-  show _ ≫ f.map (pointHom G.objects.obj (a.base ≫ b.base) (y := z.fiber) rfl) = _
+  change _ ≫ f.map (pointHom G.objects.obj (a.base ≫ b.base) (y := z.fiber) rfl) = _
   rw [eqToHom_map]
   refine (Category.assoc _ _ _).trans ?_
   refine (congrArg (fun m => (fibreCocycleFunctor G X f β hX hβ x.base).map a.fiber ≫ m)
     (Category.assoc _ _ _)).trans ?_
-  show _ ≫ _ ≫ eqToHom (congrArg f.obj (congrArg (point G.objects.obj x.base)
+  change _ ≫ _ ≫ eqToHom (congrArg f.obj (congrArg (point G.objects.obj x.base)
     (G.objects.obj.map_comp_apply b.base.op a.base.op z.fiber).symm)) ≫ f.map _ = _
   rw [← eqToHom_map f.toFunctor (congrArg (point G.objects.obj x.base)
     (G.objects.obj.map_comp_apply b.base.op a.base.op z.fiber).symm), ← Functor.map_comp]
@@ -589,9 +590,9 @@ private lemma cocycleMap_lift (hX : X.p.IsFiberedInGroupoids)
     X.p.IsHomLift a.base (cocycleMap G X f β hX hβ a) := by
   have := pointHom_lift G.objects.obj a.base (y := y.fiber) rfl
   have := arrowImage_lift G X f β x.base
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a.fiber).1
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a.fiber).2.1
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a.fiber).2.2
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a.fiber).val
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a.fiber).property.1
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a.fiber).property.2
   dsimp only [cocycleMap, fibreCocycleFunctor]
   infer_instance
 
@@ -623,7 +624,7 @@ private lemma cocycleFunctor_map_projectionArrow (hX : X.p.IsFiberedInGroupoids)
     (b : (⟨x.base, Discrete.as x.fiber⟩ : (presentation G).obj) ⟶
       ⟨y.base, Discrete.as y.fiber⟩)
     (hb : b.base = a.base)
-    (hb' : (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ b.fiber).1 =
+    (hb' : (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ b.fiber).val =
       G.toGroupoidInFunctors.identity (Opposite.op x.base) (Discrete.as x.fiber)) :
     (cocycleFunctor G X f β hX hβ).map b = f.map a := by
   rcases b with ⟨k, b⟩
@@ -633,10 +634,10 @@ private lemma cocycleFunctor_map_projectionArrow (hX : X.p.IsFiberedInGroupoids)
     Discrete.eq_of_hom a.fiber
   obtain ⟨_, hb''⟩ := evaluationArrow_eqToHom_of_identity G.toGroupoidInFunctors
     (Opposite.op x.base) b hb'
-  show (fibreCocycleFunctor G X f β hX hβ x.base).map b ≫
+  change (fibreCocycleFunctor G X f β hX hβ x.base).map b ≫
     f.map (pointHom G.objects.obj a.base (y := Discrete.as y.fiber) rfl) = _
   rw [hb'', eqToHom_map]
-  show eqToHom (congrArg f.obj (congrArg (point G.objects.obj x.base) ha)) ≫ _ = _
+  change eqToHom (congrArg f.obj (congrArg (point G.objects.obj x.base) ha)) ≫ _ = _
   rw [← eqToHom_map f.toFunctor (congrArg (point G.objects.obj x.base) ha),
     ← Functor.map_comp]
   apply congrArg f.map
@@ -651,8 +652,8 @@ private lemma evaluation_hom_ext_transport
     (T : BigFppfOver C S hS)
     {x y y' : G.toGroupoidInFunctors.Evaluation (Opposite.op T)}
     (h : y = y') (a : x ⟶ y) (b : x ⟶ y')
-    (hab : (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a).1 =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ b).1) :
+    (hab : (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ a).val =
+      (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ b).val) :
     a ≫ eqToHom h = b := by
   subst y'
   simp only [eqToHom_refl, Category.comp_id]
@@ -666,7 +667,7 @@ private lemma cocycleFunctor_map_verticalArrow (hX : X.p.IsFiberedInGroupoids)
     (b : (⟨T, G.source.hom.app (Opposite.op T) a⟩ : (presentation G).obj) ⟶
       ⟨T, G.target.hom.app (Opposite.op T) a⟩)
     (hb : b.base = 𝟙 T)
-    (hb' : (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ b.fiber).1 = a) :
+    (hb' : (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ b.fiber).val = a) :
     (cocycleFunctor G X f β hX hβ).map b = arrowImage G X f β T a rfl rfl := by
   rcases b with ⟨k, b⟩
   dsimp only at hb
@@ -684,10 +685,10 @@ private lemma cocycleFunctor_map_verticalArrow (hX : X.p.IsFiberedInGroupoids)
     apply evaluation_hom_ext_transport G T
     change (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T)
       (G.source.hom.app (Opposite.op T) a)
-      (G.objects.obj.map (𝟙 (Opposite.op T)) (G.target.hom.app (Opposite.op T) a)) b).1 = a
+      (G.objects.obj.map (𝟙 (Opposite.op T)) (G.target.hom.app (Opposite.op T) a)) b).val = a
       at hb'
     simpa only [q, Equiv.apply_symm_apply] using hb'.symm
-  show (fibreCocycleFunctor G X f β hX hβ T).map b ≫
+  change (fibreCocycleFunctor G X f β hX hβ T).map b ≫
     f.map (pointHom G.objects.obj (𝟙 T)
       (y := G.target.hom.app (Opposite.op T) a) rfl) = _
   rw [hq]
@@ -793,11 +794,11 @@ private lemma projectionBasedComparison_twoArrow (hX : X.p.IsFiberedInGroupoids)
       cocycleFunctor G X f β hX hβ)
     (hη : ∀ x : (presentation G).obj, X.p.IsHomLift (𝟙 x.base) (η.hom.app x)) :
     BasedCategory.whiskerLeft
-        (associatedMap C S hS G.source.hom).1.hom
+        (associatedMap C S hS G.source.hom).val.hom
         (projectionBasedComparison G X f β hX hβ g η hη).hom ≫ β =
       BasedCategory.whiskerRight (quotientStackTwoArrow G) g ≫
         BasedCategory.whiskerLeft
-          (associatedMap C S hS G.target.hom).1.hom
+          (associatedMap C S hS G.target.hom).val.hom
           (projectionBasedComparison G X f β hX hβ g η hη).hom := by
   ext x
   rcases x with ⟨T, a⟩
@@ -805,12 +806,12 @@ private lemma projectionBasedComparison_twoArrow (hX : X.p.IsFiberedInGroupoids)
   rcases a with ⟨a⟩
   let x := point G.arrows.obj T a
   obtain ⟨b, hb, hb', hq⟩ := quotientStackTwoArrow_app G x
-  let sx := (associatedMap C S hS G.source.hom).1.hom.obj x
-  let tx := (associatedMap C S hS G.target.hom).1.hom.obj x
+  let sx := (associatedMap C S hS G.source.hom).val.hom.obj x
+  let tx := (associatedMap C S hS G.target.hom).val.hom.obj x
   have hs := associatedMap_obj_eq G.source.hom x
   have ht := associatedMap_obj_eq G.target.hom x
   have hp : ∀ m : G.arrows.obj ⟶ G.objects.obj,
-      (quotientStackProjection G).obj ((associatedMap C S hS m).1.hom.obj x) =
+      (quotientStackProjection G).obj ((associatedMap C S hS m).val.hom.obj x) =
         (pointwiseToQuotientStack G).obj
           ⟨x.base, m.app (Opposite.op x.base) (Discrete.as x.fiber)⟩ := fun m => by
     rw [associatedMap_obj_eq m x]
@@ -819,12 +820,12 @@ private lemma projectionBasedComparison_twoArrow (hX : X.p.IsFiberedInGroupoids)
     (cocycleFunctor G X f β hX hβ) η.hom (hp G.source.hom) (hp G.target.hom)
     ((quotientStackTwoArrow G).app x) b hq
   rw [cocycleFunctor_map_verticalArrow G X f β hX hβ _ _ b hb hb'] at hn
-  show (projectionBasedComparison G X f β hX hβ g η hη).hom.app sx ≫ β.app x =
+  change (projectionBasedComparison G X f β hX hβ g η hη).hom.app sx ≫ β.app x =
     g.map ((quotientStackTwoArrow G).app x) ≫
       (projectionBasedComparison G X f β hX hβ g η hη).hom.app tx
   have hα : ∀ m : G.arrows.obj ⟶ G.objects.obj,
       (projectionBasedComparison G X f β hX hβ g η hη).hom.app
-        ((associatedMap C S hS m).1.hom.obj x) = _ := fun m =>
+        ((associatedMap C S hS m).val.hom.obj x) = _ := fun m =>
     natTrans_app_transport (projectionComparison G X f β hX hβ g η).hom
       (associatedMap_obj_eq m x)
   rw [hα G.source.hom, hα G.target.hom]
@@ -891,10 +892,10 @@ public theorem quotientStack_desc_of_extendsAlongStackification
     ∃ (g : BasedFunctor (quotientStack G) X)
       (α : BasedFunctor.comp (quotientStackProjection G) g ≅ f),
       BasedCategory.whiskerLeft
-          (associatedMap C S hS G.source.hom).1.hom α.hom ≫ β =
+          (associatedMap C S hS G.source.hom).val.hom α.hom ≫ β =
         BasedCategory.whiskerRight (quotientStackTwoArrow G) g ≫
           BasedCategory.whiskerLeft
-            (associatedMap C S hS G.target.hom).1.hom α.hom := by
+            (associatedMap C S hS G.target.hom).val.hom α.hom := by
   obtain ⟨g, η₀, hη₀⟩ := hext (quotientPrestackCocycleFunctor G X f β hX hβ)
   refine ⟨g, projectionBasedComparison G X f β hX hβ g
       (Functor.isoWhiskerLeft (quotientPrestackEquivalence G).functor η₀)
@@ -920,16 +921,16 @@ public theorem quotientStack_desc
     (hX : X.p.IsStackInGroupoids.{u + 1} (BigFppfOver.topology C S hS))
     (f : BasedFunctor (fibredCategory C S hS G.objects.obj).val X)
     (β : BasedFunctor.comp
-      (associatedMap C S hS G.source.hom).1.hom f ⟶
-      BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom f)
+      (associatedMap C S hS G.source.hom).val.hom f ⟶
+      BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom f)
     (hβ : IsCocycle G X f β) :
     ∃ (g : BasedFunctor (quotientStack G) X)
       (α : BasedFunctor.comp (quotientStackProjection G) g ≅ f),
       BasedCategory.whiskerLeft
-          (associatedMap C S hS G.source.hom).1.hom α.hom ≫ β =
+          (associatedMap C S hS G.source.hom).val.hom α.hom ≫ β =
         BasedCategory.whiskerRight (quotientStackTwoArrow G) g ≫
           BasedCategory.whiskerLeft
-            (associatedMap C S hS G.target.hom).1.hom α.hom :=
+            (associatedMap C S hS G.target.hom).val.hom α.hom :=
   quotientStack_desc_of_extendsAlongStackification G X f β hX.isFiberedInGroupoids hβ
     (exists_extension_along_toQuotientStack G X hX)
 

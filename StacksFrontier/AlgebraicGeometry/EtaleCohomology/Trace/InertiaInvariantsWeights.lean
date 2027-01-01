@@ -70,7 +70,7 @@ public theorem exists_restrict_basisMatrix (M : Matrix (Fin n) (Fin n) K)
     have h1 : (M * C) i j = (M *ᵥ (bZ j : Fin n → K)) i := by
       simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct, C, Matrix.of_apply]
     have h2 : M *ᵥ (bZ j : Fin n → K) = ((f (bZ j) : Z) : Fin n → K) := by
-      rw [hf, LinearMap.restrict_coe_apply, Matrix.toLin'_apply]
+      rw [hf, LinearMap.coe_restrict_apply, Matrix.toLin'_apply]
     have h3 : (C * B) i j = (C *ᵥ fun l => B l j) i := by
       simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct]
     have h4 : (fun l => B l j) = bZ.equivFun (f (bZ j)) := by
@@ -94,7 +94,7 @@ public theorem exists_restrict_basisMatrix (M : Matrix (Fin n) (Fin n) K)
     rw [hDx, hCcol, hgx ⟨x, hx⟩, LinearEquiv.symm_apply_apply]
   · intro u
     rw [hCcol]
-    exact (bZ.equivFun.symm u).2
+    exact (bZ.equivFun.symm u).property
   · rw [hB, LinearMap.charpoly_toMatrix]
 
 /-- A scalar matrix acts by scalar multiplication. -/
@@ -281,7 +281,7 @@ public theorem toLin'_mem_invariants_of_mem_normalizer (ρ : G →* GL (Fin r) E
       Matrix.toLin' ((ρ F : GL (Fin r) E) : Matrix (Fin r) (Fin r) E) v ∈
         Representation.invariants ((matrixRepresentation ρ).comp H.subtype) := by
   intro v hv h
-  have hFh : F⁻¹ * (h : G) * F ∈ H := (Subgroup.mem_normalizer_iff''.1 hF h).1 h.2
+  have hFh : F⁻¹ * (h : G) * F ∈ H := (Subgroup.mem_normalizer_iff''.1 hF h).1 h.property
   have := hv ⟨_, hFh⟩
   simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, matrixRepresentation_apply] at this ⊢
   rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Units.val_mul, ← map_mul,
@@ -345,6 +345,8 @@ public theorem isCharpolyNormMixedOfWeightLE_invariants_of_weakInertiaBound
     ring
   exact (pow_left_inj₀ (norm_nonneg _) (Real.rpow_nonneg hq.le _) two_ne_zero).1 (e1.trans e2.symm)
 
+omit [P.IsMaximal] [Finite (IsLocalRing.ResidueField A)] [IsTopologicalGroup G]
+  [CompactSpace G] in
 /-- **The weak estimate from its `E`-linear form**: it suffices to bound, along `ι'`, the roots of
 the characteristic polynomial of `τ(φ Fr⁻¹)` restricted to the `E`-subspace of `φ(I)`-invariants,
 for every `τ` mixed of weights `≤ w'`, by `q ^ ((w' + 2) / 2)`. -/
@@ -365,10 +367,10 @@ public theorem weakInertiaBound_of_forall_isRoot_charpoly_restrict (φ : Gal(L/K
   intro N τ hτ w' hmix Y hY hYfix μ hμ
   refine h N τ hτ w' hmix μ (isRoot_charpoly_restrict_of_mulVec_map_eq_smul ι' _
     (fun σ : (P.inertia Gal(L/K)) => ((τ (φ σ) : GL (Fin N) E) : Matrix (Fin N) (Fin N) E)) _
-    (fun x => ?_) _ hY (fun σ => hYfix σ σ.2) hμ)
+    (fun x => ?_) _ hY (fun σ => hYfix σ σ.property) hμ)
   constructor
   · intro hx σ
-    exact hx ⟨φ σ, σ, σ.2, rfl⟩
+    exact hx ⟨φ σ, σ, σ.property, rfl⟩
   · rintro hx ⟨_, σ, hσ, rfl⟩
     exact hx ⟨σ, hσ⟩
 

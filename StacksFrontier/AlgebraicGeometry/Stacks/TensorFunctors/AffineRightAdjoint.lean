@@ -64,12 +64,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 is the presheaf represented by `P` there. -/
 noncomputable def fiberYonedaMapIso (T : BigFppfOver B S hS) {Y : BigFppfOver B S hS}
     (P : Y ⟶ Over.mk T.hom) :
-    (smallerBasePresheafEquivalence B T.left.1 S T.left.2 hS T.hom).inverse.obj
+    (smallerBasePresheafEquivalence B T.left.obj S T.left.property hS T.hom).inverse.obj
         (Over.mk (yoneda.map P)) ≅
       yoneda.obj ((Over.iteratedSliceForward (Over.mk T.hom)).obj (Over.mk P)) := by
   refine NatIso.ofComponents (fun V => Equiv.toIso ?_) ?_
   · exact
-      { toFun := fun s => Over.homMk s.1.left (congrArg CommaMorphism.left s.2)
+      { toFun := fun s => Over.homMk s.val.left (congrArg CommaMorphism.left s.property)
         invFun := fun φ => ⟨Over.homMk φ.left (by
             have h := Over.w φ
             have hP := Over.w P
@@ -92,15 +92,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the big fppf site of `T`**, by an object whose structure morphism is an affine morphism of
 schemes. -/
 theorem exists_iso_yoneda_of_isAffineHom_algebraicSpaceMap (T : BigFppfOver B S hS)
-    (A : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u) (hA : IsAlgebraicSpace B T.left.1 T.left.2 A)
+    (A : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u) (hA : IsAlgebraicSpace B T.left.obj
+        T.left.property A)
     (haff : Space.IsAffineHom B S hS (algebraicSpaceMap B S hS T
-      ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨A, hA⟩)).hom) :
+      ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨A, hA⟩)).hom) :
     ∃ (Y : BigFppfOver B S hS) (P : Y ⟶ Over.mk T.hom),
       Nonempty (A ≅ yoneda.obj ((Over.iteratedSliceForward (Over.mk T.hom)).obj (Over.mk P))) ∧
         _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map P) := by
   obtain ⟨Y, eY, P, hP, hPaff⟩ := Space.exists_representing_over_of_isAffineHom B S hS
-    ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨A, hA⟩).property _ haff
-  let E := smallerBasePresheafEquivalence B T.left.1 S T.left.2 hS T.hom
+    ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
+        ⟨A, hA⟩).property _ haff
+  let E := smallerBasePresheafEquivalence B T.left.obj S T.left.property hS T.hom
   let i2 : E.functor.obj A ≅ Over.mk (yoneda.map P) := Over.isoMk eY (by
     rw [← hP]; exact eY.hom_inv_id_assoc _)
   exact ⟨Y, P, ⟨E.unitIso.app A ≪≫ E.inverse.mapIso i2 ≪≫ fiberYonedaMapIso B S hS T P⟩, hPaff⟩
@@ -165,7 +167,7 @@ theorem exists_isTerminal_costructuredArrow_of_isAffineHom
   refine ⟨CostructuredArrow.mk (pairMorphism Q ≫ ξ.hom), ⟨?_⟩, ?_⟩
   · refine IsTerminal.ofUniqueHom (fun c => CostructuredArrow.homMk
       (hQ.from (pairOfMorphism hF hG h𝒳 c.left (c.hom ≫ ξ.inv))).b ?_) ?_
-    · show g.hom.hom.toFunctor.map _ ≫ pairMorphism Q ≫ ξ.hom = c.hom
+    · change g.hom.hom.toFunctor.map _ ≫ pairMorphism Q ≫ ξ.hom = c.hom
       rw [← Category.assoc, pairMorphism_naturality, pairMorphism_pairOfMorphism, Category.assoc,
         Iso.inv_hom_id, Category.comp_id]
     · intro c m
@@ -179,7 +181,7 @@ theorem exists_isTerminal_costructuredArrow_of_isAffineHom
         (hQ.hom_ext (homOfPairMorphism hF hG h𝒳
           (P := pairOfMorphism hF hG h𝒳 c.left (c.hom ≫ ξ.inv)) (Q := Q) m.left hm) _)
   · have hmap := map_over hG (toTerminal Q.x)
-    show _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map
+    change _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map
       (𝒳.val.val.p.map ((Q.iso.inv ≫ G.map (toTerminal Q.x)) ≫ ξ.hom)))
     have : _root_.AlgebraicGeometry.IsAffineHom
         ((BigFppfOver.toScheme B S hS).map (toTerminal Q.x).left) := hQaff

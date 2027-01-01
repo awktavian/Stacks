@@ -70,10 +70,10 @@ theorem chartSchemeToPoints_fromSpecStalk_mem_genericPoints
     (U : SmallEtale D.site D.base D.base_mem X) (u : chartScheme U)
     (p : minimalPrimes ((chartScheme U).presheaf.stalk u)) :
     chartSchemeToPoints D.site D.base D.base_mem X U
-        ((chartScheme U).fromSpecStalk u ⟨p, p.2.1.1⟩) ∈
+        ((chartScheme U).fromSpecStalk u ⟨p, p.property.1.1⟩) ∈
       genericPoints (points D.site D.base D.base_mem X) :=
   (mem_genericPoints_chartScheme_iff D.site D.base D.base_mem hX.1
-    (D.isDecentSpace_of_isGood sX hX) U _).mp (fromSpecStalk_mem_genericPoints u _ p.2)
+    (D.isDecentSpace_of_isGood sX hX) U _).mp (fromSpecStalk_mem_genericPoints u _ p.property)
 
 /-- The image in `|X|` of the point of a prime of the local ring of an étale chart at `u`
 generizes the image of `u`. -/
@@ -146,7 +146,7 @@ theorem integralClosedSubspacePushforward_componentDivisor_apply
     [Ring.KrullDimLE 1 ((chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1
       W.subspace W.isClosedSubspace d.U)).presheaf.stalk q)] :
     (integralClosedSubspacePushforward D sX hX W (n + r - 1)
-        (m • componentDivisor D sX hX sY hY f r hflat hintY L hL s hs W hW hWd)).1
+        (m • componentDivisor D sX hX sY hY f r hflat hintY L hL s hs W hW hWd)).val
         (IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 W.isClosedSubspace.1
           (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 Zw) =
       m * Ring.ordTotalFracInt ((chartScheme (closedSubspaceBaseChangeChart D.site D.base
@@ -163,7 +163,7 @@ theorem integralClosedSubspacePushforward_componentDivisor_apply
           u)).map _) := by
   refine (cycleClosedPushforward_apply_pushforward D hX.1 W.isClosedSubspace.1
     (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2
-    (m • componentDivisor D sX hX sY hY f r hflat hintY L hL s hs W hW hWd).1 Zw).trans ?_
+    (m • componentDivisor D sX hX sY hY f r hflat hintY L hL s hs W hW hWd).val Zw).trans ?_
   rw [AddSubgroup.coe_zsmul, Pi.smul_apply, smul_eq_mul,
     componentDivisor_apply_eq_ordTotalFracInt D sX hX sY hY f r hflat hintY L hL s hs W hW hWd
       Zw hZwd d hU hV e hecompat hebij u q hq hqZ]
@@ -189,7 +189,7 @@ theorem componentDivisorSum_apply_eq_ordTotalFracInt
     [IsNoetherianRing ((chartScheme d.U).presheaf.stalk u)]
     [Ring.KrullDimLE 1 ((chartScheme d.U).presheaf.stalk u)]
     (hdimA : ringKrullDim ((chartScheme d.U).presheaf.stalk u) = 1) :
-    (componentDivisorSum D sX hX sY hY f r hflat hintY (n := n) L hL s hs).1 Z =
+    (componentDivisorSum D sX hX sY hY f r hflat hintY (n := n) L hL s hs).val Z =
       Ring.ordTotalFracInt ((chartScheme d.U).presheaf.stalk u)
         (flatChartReading D sY hY f hflat hintY L s d hV e hecompat hebij u)
         (isUnit_flatChartReading D sY hY f hflat hintY L hL s hs d hV e hecompat hebij u) := by
@@ -198,104 +198,115 @@ theorem componentDivisorSum_apply_eq_ordTotalFracInt
   have hXdec := D.isDecentSpace_of_isGood sX hX
   have hXN := hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX
   set term : topDimensionalComponents D sX (n + r) → ℤ := fun j =>
-    (integralClosedSubspacePushforward D sX hX j.1 (n + r - 1)
-      (spaceMultiplicity D X hX.1 j.1 •
-        componentDivisor D sX hX sY hY f r hflat hintY L hL s hs j.1 j.2.1 j.2.2)).1 Z
+    (integralClosedSubspacePushforward D sX hX j.val (n + r - 1)
+      (spaceMultiplicity D X hX.1 j.val •
+        componentDivisor D sX hX sY hY f r hflat hintY L hL s hs j.val j.property.1
+            j.property.2)).val Z
     with hterm_def
-  have hsum : (componentDivisorSum D sX hX sY hY f r hflat hintY (n := n) L hL s hs).1 Z =
+  have hsum : (componentDivisorSum D sX hX sY hY f r hflat hintY (n := n) L hL s hs).val Z =
       ∑ᶠ j, term j := rfl
   -- only the components through `ξ` contribute
   set SZ : Set (topDimensionalComponents D sX (n + r)) :=
-    {j | ξ ∈ subspacePointSet D.site D.base D.base_mem X j.1.subspace} with hSZ
+    {j | ξ ∈ subspacePointSet D.site D.base D.base_mem X j.val.subspace} with hSZ
   have hξZ : ξ ∈ subspacePointSet D.site D.base D.base_mem X Z.subspace := ⟨_, rfl⟩
   have hzero : ∀ j, term j ≠ 0 → j ∈ SZ := fun j hj =>
-    subspacePointSet_subset_of_pushforward_ne_zero D sX hX j.1 _ _ Z hj hξZ
+    subspacePointSet_subset_of_pushforward_ne_zero D sX hX j.val _ _ Z hj hξZ
   have hSZfin : SZ.Finite := by
     obtain ⟨t, ht, hfin⟩ := locallyFinite_topDimensionalComponents D sX hX (n + r) ξ
     exact hfin.subset fun j hj => ⟨ξ, hj, mem_of_mem_nhds ht⟩
   have : Finite SZ := hSZfin.to_subtype
-  have hsplit : ∑ᶠ j, term j = ∑ᶠ j : SZ, term j.1 := by
+  have hsplit : ∑ᶠ j, term j = ∑ᶠ j : SZ, term j.val := by
     rw [finsum_set_coe_eq_finsum_mem, ← finsum_mem_univ]
     exact finsum_mem_inter_support_eq' _ _ _ fun j hj => ⟨fun _ => hzero j hj, fun _ => trivial⟩
   rw [hsum, hsplit]
   -- the data at each component through `ξ`
   have hsubZ : ∀ j : SZ, subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
-      Set.range (pointsMap D.site D.base D.base_mem _ j.1.1.subspace.ι) := by
+      Set.range (pointsMap D.site D.base D.base_mem _ j.val.val.subspace.ι) := by
     intro j
     exact ((Z.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1).mem_closed_set_iff
-      (isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hX.1 j.1.1)).mp j.2
+      (isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hX.1
+          j.val.val)).mp j.property
   choose Zj hZj using fun j : SZ => IntegralClosedSubspace.exists_pushforward_eq D.site D.base
-    D.base_mem hX.1 j.1.1.isClosedSubspace.1 hXdec j.1.1.isIntegralSpace.isDecentSpace
-    j.1.1.isClosedSubspace.2 Z (hsubZ j)
+    D.base_mem hX.1 j.val.val.isClosedSubspace.1 hXdec j.val.val.isIntegralSpace.isDecentSpace
+    j.val.val.isClosedSubspace.2 Z (hsubZ j)
   choose q hq using fun j : SZ => exists_closedSubspaceBaseChangeChartProj_eq D.site D.base
-    D.base_mem hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U u (by rw [hu]; exact j.2)
-  have hqZ : ∀ j : SZ, chartSchemeToPoints D.site D.base D.base_mem j.1.1.subspace.toFunctor
-      (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.1.1.subspace
-        j.1.1.isClosedSubspace d.U) (q j) =
+    D.base_mem hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U u
+    (by rw [hu]; exact j.property)
+  have hqZ : ∀ j : SZ, chartSchemeToPoints D.site D.base D.base_mem j.val.val.subspace.toFunctor
+      (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.val.val.subspace
+        j.val.val.isClosedSubspace d.U) (q j) =
         (Zj j).ambientGenericPoint D.site D.base D.base_mem := by
     intro j
-    refine pointsMap_ι_injective D hX.1 j.1.1.subspace j.1.1.isClosedSubspace ?_
+    refine pointsMap_ι_injective D hX.1 j.val.val.subspace j.val.val.isClosedSubspace ?_
     rw [← chartSchemeToPoints_closedSubspaceBaseChangeChartProj, hq j, hu, hξ, ← hZj j,
       IntegralClosedSubspace.ambientGenericPoint_pushforward]
-  have hZjd : ∀ j : SZ, deltaDimension D (j.1.1.subspace.ι ≫ sX) (Zj j) = n + r - 1 := by
+  have hZjd : ∀ j : SZ, deltaDimension D (j.val.val.subspace.ι ≫ sX) (Zj j) = n + r - 1 := by
     intro j
     rwa [← IntegralClosedSubspace.deltaDimension_pushforward D sX hX.2.2 hX.1
-      j.1.1.isClosedSubspace.1 hXdec j.1.1.isClosedSubspace.2, hZj j]
+      j.val.val.isClosedSubspace.1 hXdec j.val.val.isClosedSubspace.2, hZj j]
   -- the prime divisors of the components and the local rings of their charts
   choose P hP using fun j : SZ => exists_primeDivisor_of_deltaDimension_component D sX hX r
-    j.1.1 j.1.2.2 (Zj j) (hZjd j)
-  have hqP : ∀ j : SZ, chartSchemeToPoints D.site D.base D.base_mem j.1.1.subspace.toFunctor
-      (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.1.1.subspace
-        j.1.1.isClosedSubspace d.U) (q j) =
-      (P j).genericPoint D.site D.base D.base_mem j.1.1.subspace.toFunctor := by
+    j.val.val j.val.property.2 (Zj j) (hZjd j)
+  have hqP : ∀ j : SZ, chartSchemeToPoints D.site D.base D.base_mem j.val.val.subspace.toFunctor
+      (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.val.val.subspace
+        j.val.val.isClosedSubspace d.U) (q j) =
+      (P j).genericPoint D.site D.base D.base_mem j.val.val.subspace.toFunctor := by
     intro j
-    rw [PrimeDivisor.genericPoint_eq_ambientGenericPoint D j.1.1.isClosedSubspace.1, hP j]
+    rw [PrimeDivisor.genericPoint_eq_ambientGenericPoint D j.val.val.isClosedSubspace.1, hP j]
     exact hqZ j
   have hdim' : ∀ j : SZ, ringKrullDim ((chartScheme (closedSubspaceBaseChangeChart D.site D.base
-      D.base_mem hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j)) = 1 :=
-    fun j => (P j).ringKrullDim_chartStalk D.site D.base D.base_mem j.1.1.isClosedSubspace.1
-      j.1.1.isIntegralSpace.isDecentSpace (closedSubspaceBaseChangeChart D.site D.base D.base_mem
-        hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U) (q j) (hqP j)
+      D.base_mem hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U)).presheaf.stalk
+          (q j)) = 1 :=
+    fun j => (P j).ringKrullDim_chartStalk D.site D.base D.base_mem j.val.val.isClosedSubspace.1
+      j.val.val.isIntegralSpace.isDecentSpace (closedSubspaceBaseChangeChart D.site D.base
+          D.base_mem
+        hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U) (q j) (hqP j)
   have hNj : ∀ j : SZ, IsNoetherianRing ((chartScheme (closedSubspaceBaseChangeChart D.site
-      D.base D.base_mem hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j)) := by
+      D.base D.base_mem hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U)).presheaf.stalk
+          (q j)) := by
     intro j
     have := isLocallyNoetherian_chartScheme D.site D.base D.base_mem
-      (⟨j.1.1.subspace.toFunctor, j.1.1.isClosedSubspace.1⟩ : AlgebraicSpaces D.site D.base
+      (⟨j.val.val.subspace.toFunctor, j.val.val.isClosedSubspace.1⟩ : AlgebraicSpaces D.site D.base
         D.base_mem)
-      (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (j.1.1.subspace.ι ≫ sX)
-        (isGood_integralClosedSubspace D sX hX j.1.1))
-      (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.1.1.subspace
-        j.1.1.isClosedSubspace d.U)
+      (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D (j.val.val.subspace.ι ≫ sX)
+        (isGood_integralClosedSubspace D sX hX j.val.val))
+      (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.val.val.subspace
+        j.val.val.isClosedSubspace d.U)
     infer_instance
   have hKj : ∀ j : SZ, Ring.KrullDimLE 1 ((chartScheme (closedSubspaceBaseChangeChart D.site
-      D.base D.base_mem hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j)) :=
+      D.base D.base_mem hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U)).presheaf.stalk
+          (q j)) :=
     fun j => Ring.krullDimLE_iff.mpr (by rw [hdim' j]; exact_mod_cast le_rfl)
   have hRj : ∀ j : SZ, _root_.IsReduced ((chartScheme (closedSubspaceBaseChangeChart D.site D.base
-      D.base_mem hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j)) := by
+      D.base_mem hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U)).presheaf.stalk
+          (q j)) := by
     intro j
     have : IsReduced (chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1
-        j.1.1.subspace j.1.1.isClosedSubspace d.U)) :=
-      (exists_atlas_iff_forall_etale D.site D.base D.base_mem j.1.1.subspace.toFunctor
-        (fun Y : Scheme.{u} => IsReduced Y) j.1.1.isClosedSubspace.1).mp
-        j.1.1.isIntegralSpace.1 _ _
-        (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.1.1.subspace
-          j.1.1.isClosedSubspace d.U).property
+        j.val.val.subspace j.val.val.isClosedSubspace d.U)) :=
+      (exists_atlas_iff_forall_etale D.site D.base D.base_mem j.val.val.subspace.toFunctor
+        (fun Y : Scheme.{u} => IsReduced Y) j.val.val.isClosedSubspace.1).mp
+        j.val.val.isIntegralSpace.1 _ _
+        (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1 j.val.val.subspace
+          j.val.val.isClosedSubspace d.U).property
     infer_instance
-  have hterm : ∀ j : SZ, term j.1 = spaceMultiplicity D X hX.1 j.1.1 *
+  have hterm : ∀ j : SZ, term j.val = spaceMultiplicity D X hX.1 j.val.val *
       Ring.ordTotalFracInt ((chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem
-          hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j))
+          hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U)).presheaf.stalk (q j))
         (IsLocalization.map (T := ((chartScheme (closedSubspaceBaseChangeChart D.site D.base
-            D.base_mem hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j))⁰)
+            D.base_mem hX.1 j.val.val.subspace j.val.val.isClosedSubspace
+                d.U)).presheaf.stalk (q j))⁰)
           (FractionRing ((chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem
-            hX.1 j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j)))
-          (closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem hX.1 j.1.1 d.U u (q j) (hq j))
+            hX.1 j.val.val.subspace j.val.val.isClosedSubspace d.U)).presheaf.stalk (q j)))
+          (closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem hX.1 j.val.val d.U u
+              (q j) (hq j))
           (nonZeroDivisors_le_comap_closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem
-            hX.1 hXdec j.1.1 j.1.2.1 d.U u (q j) (hq j))
+            hX.1 hXdec j.val.val j.val.property.1 d.U u (q j) (hq j))
           (flatChartReading D sY hY f hflat hintY L s d hV e hecompat hebij u))
         (((isUnit_flatChartReading D sY hY f hflat hintY L hL s hs d hV e hecompat hebij
           u)).map _) := fun j => by
     have h := integralClosedSubspacePushforward_componentDivisor_apply D sX hX sY hY f r hflat
-      hintY L hL s hs j.1.1 j.1.2.1 j.1.2.2 (spaceMultiplicity D X hX.1 j.1.1) (Zj j) (hZjd j) d hU
+      hintY L hL s hs j.val.val j.val.property.1 j.val.property.2 (spaceMultiplicity D X hX.1
+          j.val.val) (Zj j) (hZjd j) d hU
       hV e hecompat hebij u (q j) (hq j) (hqZ j)
     rwa [hZj j] at h
   rw [finsum_congr hterm]
@@ -303,27 +314,28 @@ theorem componentDivisorSum_apply_eq_ordTotalFracInt
       ∃ W : IntegralClosedSubspace D.site D.base D.base_mem X,
         subspacePointSet D.site D.base D.base_mem X W.subspace =
             closure ({chartSchemeToPoints D.site D.base D.base_mem X d.U
-              ((chartScheme d.U).fromSpecStalk u ⟨p, p.2.1.1⟩)} :
+                        ((chartScheme d.U).fromSpecStalk u ⟨p, p.property.1.1⟩)} :
                 Set (points D.site D.base D.base_mem X)) ∧
           ∀ W' : IntegralClosedSubspace D.site D.base D.base_mem X,
             chartSchemeToPoints D.site D.base D.base_mem X d.U
-                ((chartScheme d.U).fromSpecStalk u ⟨p, p.2.1.1⟩) ∈
+                ((chartScheme d.U).fromSpecStalk u ⟨p, p.property.1.1⟩) ∈
               subspacePointSet D.site D.base D.base_mem X W'.subspace → W' = W :=
     fun p => existsUnique_component_of_mem_genericPoints D sX hX _
       (chartSchemeToPoints_fromSpecStalk_mem_genericPoints D sX hX d.U u p)
   refine (Ring.ordTotalFracInt_eq_finsum_mul_ordTotalFracInt_of_surjective hdimA
     (fun j : SZ => (chartScheme (closedSubspaceBaseChangeChart D.site D.base D.base_mem hX.1
-      j.1.1.subspace j.1.1.isClosedSubspace d.U)).presheaf.stalk (q j))
+      j.val.val.subspace j.val.val.isClosedSubspace d.U)).presheaf.stalk (q j))
     hdim'
-    (fun j => closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem hX.1 j.1.1 d.U u (q j)
+    (fun j => closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem hX.1 j.val.val d.U u (q j)
       (hq j))
-    (fun j => surjective_closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem hX.1 j.1.1 d.U
+    (fun j =>
+        surjective_closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem hX.1 j.val.val d.U
       u (q j) (hq j))
     (fun j => nonZeroDivisors_le_comap_closedSubspaceBaseChangeStalkMap D.site D.base D.base_mem
-      hX.1 hXdec j.1.1 j.1.2.1 d.U u (q j) (hq j))
+      hX.1 hXdec j.val.val j.val.property.1 d.U u (q j) (hq j))
     (fun j => comap_closedSubspaceBaseChangeStalkMap_mem_minimalPrimes D.site D.base D.base_mem
-      hX.1 hXdec j.1.1 j.1.2.1 d.U u (q j) (hq j))
-    (fun j => spaceMultiplicity D X hX.1 j.1.1) ?_ ?_ _ _).symm
+      hX.1 hXdec j.val.val j.val.property.1 d.U u (q j) (hq j))
+    (fun j => spaceMultiplicity D X hX.1 j.val.val) ?_ ?_ _ _).symm
   · -- every branch lies on exactly one component through `ξ`
     intro p
     obtain ⟨Wp, hWp, huniq⟩ := hcomp p
@@ -336,31 +348,32 @@ theorem componentDivisorSum_apply_eq_ordTotalFracInt
     have hξWp : ξ ∈ subspacePointSet D.site D.base D.base_mem X Wp.subspace := by
       rw [hWp, ← hu]
       exact specializes_iff_mem_closure.mp
-        (chartSchemeToPoints_fromSpecStalk_specializes D d.U u ⟨p, p.2.1.1⟩)
+        (chartSchemeToPoints_fromSpecStalk_specializes D d.U u ⟨p, p.property.1.1⟩)
     refine ⟨⟨⟨Wp, hWpcomp, hWpd⟩, hξWp⟩, ?_, fun j hj => ?_⟩
     · refine (ker_closedSubspaceBaseChangeStalkMap_le_iff D.site D.base D.base_mem hX.1 Wp d.U u
-        _ _ ⟨p, p.2.1.1⟩).mpr ?_
+        _ _ ⟨p, p.property.1.1⟩).mpr ?_
       rw [hWp]
       exact subset_closure rfl
-    · have hj' := (ker_closedSubspaceBaseChangeStalkMap_le_iff D.site D.base D.base_mem hX.1 j.1.1
-        d.U u _ _ ⟨p, p.2.1.1⟩).mp hj
-      exact Subtype.ext (Subtype.ext (huniq j.1.1 hj'))
+    · have hj' := (ker_closedSubspaceBaseChangeStalkMap_le_iff D.site D.base D.base_mem hX.1
+        j.val.val
+        d.U u _ _ ⟨p, p.property.1.1⟩).mp hj
+      exact Subtype.ext (Subtype.ext (huniq j.val.val hj'))
   · -- a branch on a component has the multiplicity of that component
     intro p j hj
-    have hj' := (ker_closedSubspaceBaseChangeStalkMap_le_iff D.site D.base D.base_mem hX.1 j.1.1
-      d.U u _ _ ⟨p, p.2.1.1⟩).mp hj
+    have hj' := (ker_closedSubspaceBaseChangeStalkMap_le_iff D.site D.base D.base_mem hX.1 j.val.val
+      d.U u _ _ ⟨p, p.property.1.1⟩).mp hj
     obtain ⟨Wp, hWp, huniq⟩ := hcomp p
-    have hjW := huniq j.1.1 hj'
+    have hjW := huniq j.val.val hj'
     have := t0Space_points_of_isDecentSpace D.site D.base D.base_mem hX.1 hXdec
-    have hgen : j.1.1.ambientGenericPoint D.site D.base D.base_mem =
+    have hgen : j.val.val.ambientGenericPoint D.site D.base D.base_mem =
         chartSchemeToPoints D.site D.base D.base_mem X d.U
-          ((chartScheme d.U).fromSpecStalk u ⟨p, p.2.1.1⟩) := by
-      refine (j.1.1.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1).eq ?_
-      show closure _ = _
+          ((chartScheme d.U).fromSpecStalk u ⟨p, p.property.1.1⟩) := by
+      refine (j.val.val.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1).eq ?_
+      change closure _ = _
       rw [hjW, hWp]
     rw [minimalPrimeLength_eq_toNat_geometricLength D.site D.base D.base_mem hX.1 d.U u p
       (canonicalGeometricPoint D.site D.base D.base_mem X
-        (j.1.1.ambientGenericPoint D.site D.base D.base_mem))
+        (j.val.val.ambientGenericPoint D.site D.base D.base_mem))
       (by rw [canonicalGeometricPoint_image, hgen])]
     rfl
 
@@ -384,7 +397,7 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : deltaDimension D sX Z = n + r - 1)
     (d : ChartDiagram D.site D.base D.base_mem X Y f)
-    (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V))
+    (hV : IsAffine (chartScheme d.V))
     (e : (W : SmallEtale D.site D.base D.base_mem Y) → (W ⟶ d.V) → L.val.obj (op W))
     (hecompat : ∀ (W W' : SmallEtale D.site D.base D.base_mem Y) (k : W ⟶ d.V) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
@@ -396,7 +409,7 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
     [IsNoetherianRing ((chartScheme d.U).presheaf.stalk u)]
     [Ring.KrullDimLE 1 ((chartScheme d.U).presheaf.stalk u)] :
     (flatPullbackMap D sX hX sY hY f hbase r hflat hr (n - 1) (n + r - 1) (by ring)
-        (sectionWeilDivisor D sY hY hintY L hL hn s hs)).1 Z =
+        (sectionWeilDivisor D sY hY hintY L hL hn s hs)).val Z =
       Ring.ordTotalFracInt ((chartScheme d.U).presheaf.stalk u)
         (flatChartReading D sY hY f hflat hintY L s d hV e hecompat hebij u)
         (isUnit_flatChartReading D sY hY f hflat hintY L hL s hs d hV e hecompat hebij u) := by
@@ -431,12 +444,12 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
     deltaDimension_eq_of_isGenericPoint D sY hY.1 Zy y hZygen
   -- only `Zy` contributes to the coefficient
   have hsingle : ∀ W', W' ≠ Zy →
-      α.1 W' * flatPullbackMult D sX hX sY hY f hbase r hflat hr W' Z = 0 := by
+      α.val W' * flatPullbackMult D sX hX sY hY f hbase r hflat hr W' Z = 0 := by
     intro W' hW'
     by_contra hne
-    have hαW : α.1 W' ≠ 0 := left_ne_zero_of_mul hne
+    have hαW : α.val W' ≠ 0 := left_ne_zero_of_mul hne
     have hm := right_ne_zero_of_mul hne
-    have hWd : deltaDimension D sY W' = n - 1 := α.2.2 W' hαW
+    have hWd : deltaDimension D sY W' = n - 1 := α.property.2 W' hαW
     have hyW : y ∈ subspacePointSet D.site D.base D.base_mem Y W'.subspace :=
       mem_subspacePointSet_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r hflat hr W' Z hm
     have hspec : W'.ambientGenericPoint D.site D.base D.base_mem ⤳ y :=
@@ -450,7 +463,7 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
     apply hW'
     refine injective_integralClosedSubspaceSupport D.site D.base D.base_mem hY.1
       (IrreducibleCloseds.ext ?_)
-    show subspacePointSet D.site D.base D.base_mem Y W'.subspace =
+    change subspacePointSet D.site D.base D.base_mem Y W'.subspace =
       subspacePointSet D.site D.base D.base_mem Y Zy.subspace
     rw [hZypts, ← hgen, (W'.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hY.1).def]
   rw [finsum_eq_single _ Zy hsingle]
@@ -462,9 +475,9 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
     have hyn : D.deltaValue sY y = n := by
       rw [hy]
       exact deltaValue_genericPoint_eq_of_deltaDimensionClosed D sY hY hintY hn
-    have hα0 : α.1 Zy = 0 := by
+    have hα0 : α.val Zy = 0 := by
       by_contra h
-      have := α.2.2 Zy h
+      have := α.property.2 Zy h
       omega
     rw [hα0, zero_mul]
     obtain ⟨r0, hr0, hr0eq⟩ := exists_isUnit_chartPointMeromorphicMap_chartRatio_of_eq_genericPoint
@@ -521,7 +534,7 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
       (hasLocallyFiniteIrreducibleComponents_of_isGood D sY hY) L
       (Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hL) s hreg d.V hV e
       hecompat hebij _ hvP hcV
-    have hαZy : α.1 Zy = Ring.ordTotalFracInt ((chartScheme d.V).presheaf.stalk
+    have hαZy : α.val Zy = Ring.ordTotalFracInt ((chartScheme d.V).presheaf.stalk
         (((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g).base u)) _ hcV := by
       rw [← hPZ]
       exact h1.trans h2
@@ -529,13 +542,13 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
     have hpre := isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f Zy
     have hsubZ : subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
         Set.range (pointsMap D.site D.base D.base_mem _ (Zy.subspace.preimage f).ι) := by
-      show _ ⊆ subspacePointSet D.site D.base D.base_mem X (Zy.subspace.preimage f)
+      change _ ⊆ subspacePointSet D.site D.base D.base_mem X (Zy.subspace.preimage f)
       rw [subspacePointSet_preimage]
       refine ((Z.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem
         hX.1).mem_closed_set_iff
         ((isClosed_range_pointsMap_integralClosedSubspace D.site D.base D.base_mem hY.1
           Zy).preimage (continuous_pointsMap D.site D.base D.base_mem f))).mp ?_
-      show y ∈ subspacePointSet D.site D.base D.base_mem Y Zy.subspace
+      change y ∈ subspacePointSet D.site D.base D.base_mem Y Zy.subspace
       rw [hZypts]
       exact subset_closure rfl
     obtain ⟨Vs, hVs⟩ := IntegralClosedSubspace.exists_pushforward_eq D.site D.base D.base_mem
@@ -548,7 +561,7 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
         hpre.1 (D.isDecentSpace_of_isGood sX hX) hpre.2 Vs, hVs]
     have hmult := flatPullbackMult_eq_toNat_length_chartStalk D sX hX sY hY f hbase r hflat hr Zy
       Vs (by
-        show deltaDimension D sX (IntegralClosedSubspace.pushforward D.site D.base D.base_mem
+        change deltaDimension D sX (IntegralClosedSubspace.pushforward D.site D.base D.base_mem
           hX.1 hpre.1 (D.isDecentSpace_of_isGood sX hX) hpre.2 Vs) = _
         rw [hVs, hZ, hZyd, hyd]
         ring)
@@ -560,7 +573,8 @@ theorem flatPullbackMap_sectionWeilDivisor_apply_eq_ordTotalFracInt
     rw [hVsZ] at hmult
     rw [hαZy, hmult]
     have : Flat ((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g) :=
-      hflat d.U.1.left d.V.1.left d.U.1.hom d.V.1.hom d.g d.U.2 d.V.2 d.comm.symm
+      hflat d.U.obj.left d.V.obj.left d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property
+        d.comm.symm
     have key := Ring.ordTotalFracInt_map_of_flatHom_toNat
       (Q' := FractionRing ((chartScheme d.U).presheaf.stalk u)) inferInstance
       (AlgebraicGeometry.Flat.stalkMap ((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g) u)

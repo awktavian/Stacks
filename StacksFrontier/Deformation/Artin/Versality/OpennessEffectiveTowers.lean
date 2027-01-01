@@ -63,8 +63,8 @@ theorem isOpenVersality_of_hasWeaklyEffectiveThickeningTowers [IsLocallyNoetheri
       ∀ (x : 𝒳.val.obj) (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left),
         IsFiniteTypePoint u₀ →
         IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧
-          ∀ u ∈ W.1, IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧
+          ∀ u ∈ W.carrier, IsFiniteTypePoint u →
             IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u x hx :=
   isOpenVersality_of_hasLocalRetractions B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids h2
     (hasLocalRetractions_of_hasRepresentableDiagonal B S hS 𝒳 h1
@@ -88,8 +88,8 @@ theorem isOpenVersality_of_hasEffectiveThickeningTowers [IsLocallyNoetherian S]
       ∀ (x : 𝒳.val.obj) (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left),
         IsFiniteTypePoint u₀ →
         IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧
-          ∀ u ∈ W.1, IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧
+          ∀ u ∈ W.carrier, IsFiniteTypePoint u →
             IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u x hx :=
   isOpenVersality_of_hasWeaklyEffectiveThickeningTowers B S hS 𝒳 h1 h2 h3
     (HasEffectiveThickeningTowers.weaklyEffective B S hS 𝒳.val.p h4)

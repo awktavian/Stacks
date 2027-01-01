@@ -43,8 +43,10 @@ whose subject is `SheafOfModules R` for a variable `R : Sheaf J RingCat` cannot 
 search does not do; this is why `structureSheafRing`, whose declared type is
 already `Sheaf (Opens.grothendieckTopology X.carrier) RingCat`, exists alongside
 `ringCatSheaf`. The instances in the `Instances` section below close that gap by restating the
-abelian, Grothendieck-abelian and enough-injectives structures with the `TopCat.Sheaf`-typed
-sheaf of rings as their subject.
+Grothendieck-abelian and enough-injectives structures with these sheaves of rings as their
+subject. The abelian structure is not restated: instance search finds Mathlib's
+`SheafOfModules.instAbelian` at every spelling, so that the four categories carry one abelian
+structure.
 
 For the same reason `rw` and `simp` do not act across the equalities below even though they are
 `rfl`: their two sides have types that are definitionally but not syntactically equal, and the
@@ -209,13 +211,6 @@ section Instances
 
 variable (X : RingedSpace.{u, u})
 
-/-- Sheaves of modules on a ringed space, spelled through `ringCatSheaf`, form an abelian
-category. -/
-instance abelian_sheafOfModules_ringCatSheaf :
-    Abelian (SheafOfModules.{u} (ringCatSheaf X)) :=
-  AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules
-    (structureSheafRing X)
-
 /-- Sheaves of modules on a ringed space, spelled through `ringCatSheaf`, form a Grothendieck
 abelian category. -/
 instance isGrothendieckAbelian_sheafOfModules_ringCatSheaf :
@@ -230,13 +225,6 @@ instance enoughInjectives_sheafOfModules_ringCatSheaf :
   IsGrothendieckAbelian.enoughInjectives.{u}
 
 /-- Sheaves of modules on a ringed space, spelled through
-`structureSheafRing`, form an abelian category. -/
-instance abelian_sheafOfModules_ringSheaf :
-    Abelian (SheafOfModules.{u} (structureSheafRing X)) :=
-  AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules
-    (structureSheafRing X)
-
-/-- Sheaves of modules on a ringed space, spelled through
 `structureSheafRing`, form a Grothendieck abelian category. -/
 instance isGrothendieckAbelian_sheafOfModules_ringSheaf :
     IsGrothendieckAbelian.{u} (SheafOfModules.{u} (structureSheafRing X)) :=
@@ -248,13 +236,6 @@ instance isGrothendieckAbelian_sheafOfModules_ringSheaf :
 instance enoughInjectives_sheafOfModules_ringSheaf :
     EnoughInjectives (SheafOfModules.{u} (structureSheafRing X)) :=
   IsGrothendieckAbelian.enoughInjectives.{u}
-
-/-- Sheaves of modules on a ringed space, spelled through
-`Stacks.SheafOfModules.Tensor.ringSheaf`, form an abelian category. -/
-instance abelian_sheafOfModules_tensorRingSheaf :
-    Abelian (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf)) :=
-  AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules
-    (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} X.sheaf)
 
 /-- Sheaves of modules on a ringed space, spelled through
 `Stacks.SheafOfModules.Tensor.ringSheaf`, form a Grothendieck abelian category. -/

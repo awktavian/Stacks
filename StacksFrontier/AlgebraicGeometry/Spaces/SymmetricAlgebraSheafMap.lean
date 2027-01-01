@@ -254,7 +254,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 pair of integer degrees. -/
 abbrev GradedMulComm (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS W)) :
     Prop :=
-  ∀ (i j : ℤ) (V : (SmallEtale B S hS W.1)ᵒᵖ) (a : (A.piece i).val.obj V)
+  ∀ (i j : ℤ) (V : (SmallEtale B S hS W.obj)ᵒᵖ) (a : (A.piece i).val.obj V)
     (b : (A.piece j).val.obj V), HEq ((A.mul i j).app V a b) ((A.mul j i).app V b a)
 
 variable {A A' A'' : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS W)}
@@ -382,7 +382,8 @@ theorem symmetricAlgebraSheafMap_comp (φ : F ⟶ G) (ψ : G ⟶ H) :
 of commutative `𝒪_W`-algebras on it.**  Quasi-coherence is not asserted of any value; see the
 implementation notes. -/
 def symmetricAlgebraSheafFunctor :
-    SheafOfModules.{u} (structureRingSheaf B S hS W) ⥤ AlgebraSheaf.{u, u} B S hS W.1 W.2 where
+    SheafOfModules.{u} (structureRingSheaf B S hS
+        W) ⥤ AlgebraSheaf.{u, u} B S hS W.obj W.property where
   obj F := symmetricAlgebraSheaf B S hS W F
   map φ := symmetricAlgebraSheafMap B S hS W φ
   map_id _ := symmetricAlgebraSheafMap_id B S hS W
@@ -411,7 +412,7 @@ theorem ringSheaf_symmetricAlgebraSheaf (F : SheafOfModules.{u} (structureRingSh
 
 /-- On underlying sheaves of rings the induced morphism is the morphism of ungraded
 realizations. -/
-theorem right_symmetricAlgebraSheafMap (φ : F ⟶ G) (V : (SmallEtale B S hS W.1)ᵒᵖ)
+theorem right_symmetricAlgebraSheafMap (φ : F ⟶ G) (V : (SmallEtale B S hS W.obj)ᵒᵖ)
     (x : (symmetricAlgebra B S hS W F).ungradedSheaf.obj.obj V) :
     (((symmetricAlgebraSheafMap B S hS W φ).right.hom.app V).hom x) =
       ((ungradedSheafHom (symmetricAlgebraUnitalHom B S hS W φ)).hom.app V).hom x :=

@@ -38,17 +38,17 @@ public theorem charPowerSeries_frobeniusStalkEnd_of_iso
     (x : closedPoints X.obj) (d : ℕ) :
     charPowerSeries (frobeniusStalkEnd B X Λ F f x) d =
       charPowerSeries (frobeniusStalkEnd B X Λ G f x) d := by
-  have := finite_residueField f x.1 x.2
-  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.1) F (hfin _)
-  have := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.1) (hproj _)
+  have := finite_residueField f x.val x.property
+  have := finite_sheafFiber_sheafEquiv B X Λ (geometricPointAt X.obj x.val) F (hfin _)
+  have := projective_sheafFiber_sheafEquiv B X Λ F (geometricPointAt X.obj x.val) (hproj _)
   let L := (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{w} Λ)).functor
-  let Φ := (Scheme.pointSmallEtale (geometricPointAt X.obj x.1).hom).sheafFiber
+  let Φ := (Scheme.pointSmallEtale (geometricPointAt X.obj x.val).hom).sheafFiber
     (A := ModuleCat.{w} Λ)
   let E := Φ.mapIso (L.mapIso e)
-  have hG : frobeniusStalk (ModuleCat.{w} Λ) X.obj x.1 (L.obj G) =
-      E.inv ≫ frobeniusStalk (ModuleCat.{w} Λ) X.obj x.1 (L.obj F) ≫ E.hom := by
+  have hG : frobeniusStalk (ModuleCat.{w} Λ) X.obj x.val (L.obj G) =
+      E.inv ≫ frobeniusStalk (ModuleCat.{w} Λ) X.obj x.val (L.obj F) ≫ E.hom := by
     rw [← cancel_epi E.hom, Iso.hom_inv_id_assoc]
-    exact frobeniusStalk_naturality (ModuleCat.{w} Λ) X.obj x.1 (L.map e.hom)
+    exact frobeniusStalk_naturality (ModuleCat.{w} Λ) X.obj x.val (L.map e.hom)
   have h : frobeniusStalkEnd B X Λ G f x =
       E.toLinearEquiv.conj (frobeniusStalkEnd B X Λ F f x) :=
     LinearMap.ext fun y => congrArg (fun g => g.hom y) hG

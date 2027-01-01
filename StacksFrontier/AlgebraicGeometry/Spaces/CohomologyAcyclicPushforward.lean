@@ -32,11 +32,13 @@ identity chart of `V`.
 * [Stacks Project, Tag 08AS](https://stacks.math.columbia.edu/tag/08AS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -53,16 +55,16 @@ scalars and the universe lift are exact, so they pass through the right derived 
 def cohomologyRestrictScalarsIsoPushforwardEvaluation {X : AlgebraicSpaces B (Spec (.of A)) hA}
     (g : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B (Spec (.of A)) hA V⟩ :
       AlgebraicSpaces B (Spec (.of A)) hA))
-    (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) (i : ℕ) :
+    (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) (i : ℕ) :
     haveI := modulePushforward_additive B (Spec (.of A)) hA g
     haveI : (SheafOfModules.evaluation.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B (Spec (.of A)) hA (yoneda.obj V)
           (isAlgebraicSpace_yoneda B (Spec (.of A)) hA V)).O)
         (op (idEtaleChart B (Spec (.of A)) hA V))).Additive := ⟨fun {_ _ _ _} => rfl⟩
-    (ModuleCat.restrictScalars (baseRingHom A B hA X.1 X.2)).obj
+    (ModuleCat.restrictScalars (baseRingHom A B hA X.obj X.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)).rightDerived i).obj F) ≅
+            (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)).rightDerived i).obj F) ≅
       (ModuleCat.restrictScalars.{u} (idEtaleChartBaseRingHom V) ⋙
           ModuleCat.uliftFunctor.{u + 1} A).obj
         (((modulePushforward B (Spec (.of A)) hA g ⋙
@@ -75,12 +77,14 @@ def cohomologyRestrictScalarsIsoPushforwardEvaluation {X : AlgebraicSpaces B (Sp
     (yoneda.obj V) (isAlgebraicSpace_yoneda B (Spec (.of A)) hA V)).O)
   have : (SheafOfModules.evaluation.{u} O (op (idEtaleChart B (Spec (.of A)) hA V))).Additive :=
     ⟨fun {_ _ _ _} => rfl⟩
-  have : PreservesFiniteLimits (ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.1 X.2)) :=
+  have : PreservesFiniteLimits (ModuleCat.restrictScalars.{u + 1}
+      (baseRingHom A B hA X.obj X.property)) :=
     ⟨fun _ _ _ => ⟨fun {_} => inferInstance⟩⟩
   have : PreservesFiniteColimits
-      (ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.1 X.2)) :=
+      (ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.obj X.property)) :=
     ⟨fun _ _ _ => ⟨fun {_} => inferInstance⟩⟩
-  have : (ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.1 X.2)).PreservesHomology :=
+  have : (ModuleCat.restrictScalars.{u + 1}
+      (baseRingHom A B hA X.obj X.property)).PreservesHomology :=
     Functor.preservesHomologyOfExact _
   let E := ModuleCat.restrictScalars.{u} (idEtaleChartBaseRingHom V) ⋙
     ModuleCat.uliftFunctor.{u + 1} A
@@ -94,11 +98,13 @@ def cohomologyRestrictScalarsIsoPushforwardEvaluation {X : AlgebraicSpaces B (Sp
   let Q := modulePushforward B (Spec (.of A)) hA g ⋙
     SheafOfModules.evaluation.{u} O (op (idEtaleChart B (Spec (.of A)) hA V))
   let Γ := globalSectionsFunctor.{u + 1, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)
   exact ((Functor.rightDerivedCompIso Γ
-      (ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.1 X.2)) i).app F).symm ≪≫
+      (ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.obj X.property)) i).app F).symm ≪≫
     (Functor.rightDerivedIsoOfNatIso
-      (F := Γ ⋙ ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.1 X.2)) (G := Q ⋙ E)
+      (F := Γ ⋙ ModuleCat.restrictScalars.{u + 1} (baseRingHom A B hA X.obj X.property))
+          (G := Q ⋙ E)
       (globalSectionsOverBaseIso V g) i).app F ≪≫
     (Functor.rightDerivedCompIso Q E i).app F
 
@@ -112,18 +118,19 @@ identified by the degeneration of the Leray spectral sequence of `h`,
 def cohomologyRestrictScalarsIsoOfAcyclic {X Y : AlgebraicSpaces B (Spec (.of A)) hA}
     (g : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B (Spec (.of A)) hA V⟩ :
       AlgebraicSpaces B (Spec (.of A)) hA)) (h : Y ⟶ X)
-    (N : Modules.{u, u} B (Spec (.of A)) hA Y.1 Y.2)
+    (N : Modules.{u, u} B (Spec (.of A)) hA Y.obj Y.property)
     (hN : ∀ q, 0 < q → IsZero (((modulePushforward B (Spec (.of A)) hA h).rightDerived q).obj N))
     (i : ℕ) :
-    (ModuleCat.restrictScalars (baseRingHom A B hA X.1 X.2)).obj
+    (ModuleCat.restrictScalars (baseRingHom A B hA X.obj X.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of A)) hA X.1 X.2).O)).rightDerived i).obj
+            (smallEtaleRingedSite B (Spec (.of A)) hA X.obj X.property).O)).rightDerived i).obj
           ((modulePushforward B (Spec (.of A)) hA h).obj N)) ≅
-      (ModuleCat.restrictScalars (baseRingHom A B hA Y.1 Y.2)).obj
+      (ModuleCat.restrictScalars (baseRingHom A B hA Y.obj Y.property)).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B (Spec (.of A)) hA Y.1 Y.2).O)).rightDerived i).obj N) :=
+            (smallEtaleRingedSite B (Spec (.of A)) hA Y.obj Y.property).O)).rightDerived
+                i).obj N) :=
   cohomologyRestrictScalarsIsoPushforwardEvaluation V g _ i ≪≫
     (ModuleCat.restrictScalars.{u} (idEtaleChartBaseRingHom V) ⋙
       ModuleCat.uliftFunctor.{u + 1} A).mapIso

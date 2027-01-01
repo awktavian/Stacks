@@ -156,7 +156,7 @@ public lemma baseSpan_le_idealPowerMultiple (A : Type u) [CommRing A] (J : Ideal
   rw [mem_idealPowerMultiple_iff]
   intro x hx
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWsub⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   refine ⟨⟨W, hW⟩, hWsub, hxW, ?_⟩
   rw [baseIdealSheaf_ideal_pow_eq_map]
   exact map_mem_baseSpan A fX (J ^ k) F (show (W : X.Opens) ≤ V from hWsub) hs
@@ -171,7 +171,7 @@ public lemma loc_idealPowerMultiple (A : Type u) [CommRing A] (J : Ideal A) {X :
   rw [mem_idealPowerMultiple_iff] at hs
   obtain ⟨W, h, hxW, hspan⟩ := hs x hx
   rw [baseIdealSheaf_ideal_pow_eq_map] at hspan
-  exact ⟨W.1, h, hxW, hspan⟩
+  exact ⟨W.val, h, hxW, hspan⟩
 
 /-- The exponent of the sheaf side and the exponent of the algebra side agree. -/
 public lemma pow_pow_eq_pow_mul {A : Type u} [CommRing A] (J : Ideal A) (d n : ℕ) :
@@ -256,10 +256,10 @@ public lemma gradedComponentLift_map
         have hmem2 : baseSectionHom A fX W (p.1 : A) •
             F.presheaf.map (homOfLE h).op p.2 ∈
             baseSpan A fX ((J ^ d : Ideal A) ^ n) F W :=
-          mem_baseSpan A fX F W p.1.2 _
+          mem_baseSpan A fX F W p.1.property _
         rw [gradedComponentLift_congr hkill n σ W hzW hmem2 hr,
-          gradedComponentLift_apply hkill n σ W (p.1 : A) p.1.2 _ hmem2,
-          gradedComponentLift_apply hkill n σ V (p.1 : A) p.1.2 p.2 hz,
+          gradedComponentLift_apply hkill n σ W (p.1 : A) p.1.property _ hmem2,
+          gradedComponentLift_apply hkill n σ V (p.1 : A) p.1.property p.2 hz,
           map_baseSectionHom_smul A fX F h]
     | zero =>
         intro hzW hz
@@ -346,26 +346,26 @@ public theorem exists_gradedSplitting_of_killsRelationsHom (A : Type u) [CommRin
   refine (gradedComponentLift_apply hkill (Finsupp.degree σ) σ U g hgK m hs).trans ?_
   refine congrArg (fun a => baseSectionHom A fX U a • m) ?_
   exact extendCoeff_apply J d (Finsupp.degree σ) ψ σ g hgK
-    (reesMonomial J d (Finsupp.degree σ) ⟨g, hg⟩).2
+    (reesMonomial J d (Finsupp.degree σ) ⟨g, hg⟩).property
 
 /-! ### From the affine opens to every open -/
 
 /-- The affine opens inside an open cover it. -/
 public lemma le_iSup_affineOpens_le {X : Scheme.{u}} (V : X.Opens) :
-    V ≤ ⨆ W : { W : X.affineOpens // W.1 ≤ V }, W.1.1 := by
+    V ≤ ⨆ W : { W : X.affineOpens // W.val ≤ V }, W.val.val := by
   intro x hx
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWsub⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   exact Opens.mem_iSup.2 ⟨⟨⟨W, hW⟩, hWsub⟩, hxW⟩
 
 /-- A section of a sheaf of modules vanishing on every affine open inside its domain is zero. -/
 public lemma eq_zero_of_map_affineOpens_eq_zero {X : Scheme.{u}} (F : X.Modules) (V : X.Opens)
-    (s : Γ(F, V)) (h : ∀ W : { W : X.affineOpens // W.1 ≤ V },
-      F.presheaf.map (homOfLE W.2).op s = 0) : s = 0 := by
+    (s : Γ(F, V)) (h : ∀ W : { W : X.affineOpens // W.val ≤ V },
+      F.presheaf.map (homOfLE W.property).op s = 0) : s = 0 := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf F.isSheaf
-    (fun W : { W : X.affineOpens // W.1 ≤ V } => W.1.1) (fun W => W.2)
+    (fun W : { W : X.affineOpens // W.val ≤ V } => W.val.val) (fun W => W.property)
     (le_iSup_affineOpens_le V) fun W => ?_
-  have h2 : F.presheaf.map (homOfLE W.2).op (0 : Γ(F, V)) = 0 := map_zero _
+  have h2 : F.presheaf.map (homOfLE W.property).op (0 : Γ(F, V)) = 0 := map_zero _
   exact (h W).trans h2.symm
 
 /-- **Relation-killing over the affine opens gives it over every open.**
@@ -377,14 +377,14 @@ applies. -/
 public theorem killsRelationsHom_sections_of_affineOpens (A : Type u) [CommRing A] (J : Ideal A)
     {X : Scheme.{u}} (fX : X ⟶ Spec (.of A)) (F : X.Modules) {r d : ℕ}
     (ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A)
-    (haff : ∀ W : X.affineOpens, KillsRelationsHom (baseSectionHom A fX W.1) Γ(F, W.1) J d ψ)
+    (haff : ∀ W : X.affineOpens, KillsRelationsHom (baseSectionHom A fX W.val) Γ(F, W.val) J d ψ)
     (V : X.Opens) : KillsRelationsHom (baseSectionHom A fX V) Γ(F, V) J d ψ := by
   refine killsRelationsHom_of_compat (baseSectionHom A fX V)
-    (ι := { W : X.affineOpens // W.1 ≤ V })
-    (fun W => baseSectionHom A fX W.1.1)
-    (fun W => (F.presheaf.map (homOfLE W.2).op).hom) ?_ ?_ fun W => haff W.1
+    (ι := { W : X.affineOpens // W.val ≤ V })
+    (fun W => baseSectionHom A fX W.val.val)
+    (fun W => (F.presheaf.map (homOfLE W.property).op).hom) ?_ ?_ fun W => haff W.val
   · intro W a x
-    exact map_baseSectionHom_smul A fX F W.2 a x
+    exact map_baseSectionHom_smul A fX F W.property a x
   · intro s hs
     exact eq_zero_of_map_affineOpens_eq_zero F V s hs
 
@@ -396,7 +396,7 @@ theorem. -/
 public theorem exists_gradedSplitting_of_killsRelationsHom_affineOpens (A : Type u) [CommRing A]
     (J : Ideal A) {X : Scheme.{u}} (fX : X ⟶ Spec (.of A)) (F : X.Modules) {r d : ℕ}
     (ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A)
-    (haff : ∀ W : X.affineOpens, KillsRelationsHom (baseSectionHom A fX W.1) Γ(F, W.1) J d ψ) :
+    (haff : ∀ W : X.affineOpens, KillsRelationsHom (baseSectionHom A fX W.val) Γ(F, W.val) J d ψ) :
     ∃ Ψ : GradedSplittingComponents A J fX F r d, IsGradedSplitting A J fX F d ψ Ψ :=
   exists_gradedSplitting_of_killsRelationsHom A J fX F ψ
     (killsRelationsHom_sections_of_affineOpens A J fX F ψ haff)

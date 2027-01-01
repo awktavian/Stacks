@@ -134,7 +134,7 @@ private abbrev ofObjectsPresheaf {I : Type*} (Y : I → D) : Dᵒᵖ ⥤ Type v 
 admits a morphism to some `Y i`; this is the whole content of that presheaf. -/
 private lemma exists_nonempty_hom_of_ofObjectsPresheaf {I : Type*} {Y : I → D} {V : D}
     (x : (ofObjectsPresheaf Y).obj (op V)) : ∃ i, Nonempty (V ⟶ Y i) :=
-  x.2
+  x.property
 
 /-- **The step that carries Stacks 08H2.** Let `f : P ⟶ G` be a locally surjective morphism of
 presheaves of sets on `D`, and suppose that `P` has a section over an object only if that object

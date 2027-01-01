@@ -60,7 +60,7 @@ theorem IsFiniteLocallyFreeOfRank.finite_and_finrank_eq_mul {k B A : Type u} [Fi
   have hflat : Module.Flat B A := Module.Flat.of_projective
   have hart : IsArtinianRing B := IsArtinianRing.of_finite k B
   obtain ⟨b⟩ := Module.nonempty_basis_of_flat_of_finrank_eq B A r fun P ↦ by
-    have : P.asIdeal.IsMaximal := P.2
+    have : P.asIdeal.IsMaximal := P.isMaximal
     let : Field (B ⧸ P.asIdeal) := Ideal.Quotient.field _
     exact Module.IsFiniteLocallyFreeOfRank.finrank_eq (K := B ⧸ P.asIdeal) (h.baseChange _)
   have : Module.Free B A := Module.Free.of_basis b
@@ -87,7 +87,7 @@ theorem isFiniteLocallyFreeOfRank_comp_of_specTarget {K : Type u} [Field K] {W T
   have : IsScalarTower K ↑Γ(T, ⊤) ↑Γ(W, ⊤) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
     ext x
-    show (p ≫ p₀).appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom x) =
+    change (p ≫ p₀).appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom x) =
       p.appTop.hom (p₀.appTop.hom ((Scheme.ΓSpecIso (.of K)).inv.hom x))
     rw [show (p ≫ p₀).appTop = p₀.appTop ≫ p.appTop from Scheme.Hom.comp_appTop p p₀]
     rfl

@@ -72,8 +72,8 @@ theorem IsPrincipalDivisorCycleOfGood.add {c c' : CycleGroup D sY k}
   refine ⟨((hf.unit * hg.unit : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ) :
     rationalFunctions D.site D.base D.base_mem hY.1), (hf.unit * hg.unit).isUnit, ?_⟩
   funext W
-  show c.1 W + c'.1 W = _
-  rw [show c.1 W = _ from congrFun hc W, show c'.1 W = _ from congrFun hc' W]
+  change c.val W + c'.val W = _
+  rw [show c.val W = _ from congrFun hc W, show c'.val W = _ from congrFun hc' W]
   simp only [principalDivisorCycleCoefficients]
   split_ifs with hcod
   · exact (E.ord_mul_apply hf.unit hg.unit
@@ -90,7 +90,7 @@ theorem isPrincipalDivisorCycleOfGood_zero :
   let := E.krullDimLE
   refine ⟨1, isUnit_one, ?_⟩
   funext W
-  show (0 : ℤ) = _
+  change (0 : ℤ) = _
   simp only [principalDivisorCycleCoefficients]
   split_ifs with hcod
   · exact (congrFun E.ord_one (W.toPrimeDivisor D.site D.base D.base_mem hY.1 hcod)).symm
@@ -137,7 +137,7 @@ theorem IsRationallyEquivalentToZeroWithinCanonical.neg
     fun j => isPrincipalDivisorCycleOfGood_neg D _ _ _ k (hprin j), ?_⟩
   rw [hsum]
   refine Subtype.ext (funext fun Z => ?_)
-  show -((cycleFamilySum D sX hX W hWfin k c).1 Z) = _
+  change -((cycleFamilySum D sX hX W hWfin k c).val Z) = _
   rw [cycleFamilySum_apply, cycleFamilySum_apply, ← finsum_neg_distrib]
   refine finsum_congr fun j => ?_
   rw [map_neg]
@@ -180,28 +180,32 @@ theorem isRationallyEquivalentToZeroWithinCanonical_firstChernCapCycleMap_sub
     (R₁ R₂ : FirstChernComponentCycleRule D sY k) (β : CycleGroup D sY (k + 1))
     (S : Set (points D.site D.base D.base_mem Y))
     (h : ∀ (T : IntegralClosedSubspace D.site D.base D.base_mem Y)
-      (hT : deltaDimension D sY T = k + 1), β.1 T ≠ 0 → R₁ T hT ≠ R₂ T hT →
+      (hT : deltaDimension D sY T = k + 1), β.val T ≠ 0 → R₁ T hT ≠ R₂ T hT →
         IsPrincipalDivisorCycleOfGood D (T.subspace.ι ≫ sY)
             (isGood_integralClosedSubspace D sY hY T) T.isIntegralSpace k (R₁ T hT - R₂ T hT) ∧
           subspacePointSet D.site D.base D.base_mem Y T.subspace ⊆ S) :
     IsRationallyEquivalentToZeroWithinCanonical.{u + 1} D sY hY k
       (firstChernCapCycleMap D sY hY k R₁ β - firstChernCapCycleMap D sY hY k R₂ β) S := by
   classical
-  have hcov : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y, β.1 W ≠ 0 →
-      ∃ i : {W : IntegralClosedSubspace D.site D.base D.base_mem Y // β.1 W ≠ 0}, i.1 = W :=
+  have hcov : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y, β.val W ≠ 0 →
+      ∃ i : {W : IntegralClosedSubspace D.site D.base D.base_mem Y // β.val W ≠ 0}, i.val = W :=
     fun W hW => ⟨⟨W, hW⟩, rfl⟩
   have hcap := fun R => firstChernCapCycleMap_eq_cycleFamilySum D sY hY k R β Subtype.val
-    Subtype.val_injective (locallyFinite_cycleSupport β) (fun i => β.2.2 i.1 i.2) hcov
+    Subtype.val_injective (locallyFinite_cycleSupport β) (fun i =>
+        β.property.2 i.val i.property) hcov
   rw [hcap R₁, hcap R₂, ← cycleFamilySum_sub,
     cycleFamilySum_eq_cycleFamilySum_subtype D sY hY _ _ k _
-      (fun i => R₁ i.1 (β.2.2 i.1 i.2) ≠ R₂ i.1 (β.2.2 i.1 i.2))
+      (fun i => R₁ i.val (β.property.2 i.val i.property) ≠ R₂ i.val (β.property.2 i.val i.property))
       (fun i hi => by rw [not_not.1 hi, sub_self])]
-  refine ⟨{i : {W : IntegralClosedSubspace D.site D.base D.base_mem Y // β.1 W ≠ 0} //
-      R₁ i.1 (β.2.2 i.1 i.2) ≠ R₂ i.1 (β.2.2 i.1 i.2)}, fun j => j.1.1,
+  refine ⟨{i : {W : IntegralClosedSubspace D.site D.base D.base_mem Y // β.val W ≠ 0} //
+      R₁ i.val (β.property.2 i.val i.property) ≠ R₂ i.val (β.property.2 i.val i.property)},
+          fun j => j.val.val,
     ((locallyFinite_cycleSupport β).comp_injective Subtype.val_injective),
-    fun j => β.1 j.1.1 • R₁ j.1.1 (β.2.2 j.1.1 j.1.2) - β.1 j.1.1 • R₂ j.1.1 (β.2.2 j.1.1 j.1.2),
-    fun j => (h j.1.1 _ j.1.2 j.2).2, fun j => β.2.2 j.1.1 j.1.2, fun j => ?_, rfl⟩
-  have hj := ((h j.1.1 _ j.1.2 j.2).1.zsmul (β.1 j.1.1))
+    fun j => β.val j.val.val • R₁ j.val.val (β.property.2 j.val.val j.val.property) -
+        β.val j.val.val • R₂ j.val.val (β.property.2 j.val.val j.val.property),
+    fun j => (h j.val.val _ j.val.property j.property).2,
+        fun j => β.property.2 j.val.val j.val.property, fun j => ?_, rfl⟩
+  have hj := ((h j.val.val _ j.val.property j.property).1.zsmul (β.val j.val.val))
   rwa [smul_sub] at hj
 
 end RuleDifference

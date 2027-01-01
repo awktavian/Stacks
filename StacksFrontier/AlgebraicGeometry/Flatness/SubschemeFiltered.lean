@@ -94,8 +94,8 @@ theorem finitePresentationSubscheme_isFiltered {X : Scheme.{u}} (K : X.IdealShea
   have : Nonempty (FinitePresentationSubscheme K) :=
     ⟨⟨⊥, finitePresentation_subschemeι_bot, bot_le⟩⟩
   have : IsDirectedOrder (FinitePresentationSubscheme K) :=
-    ⟨fun J H ↦ ⟨⟨J.1 ⊔ H.1, finitePresentation_subschemeι_sup J.2.1 H.2.1,
-      sup_le J.2.2 H.2.2⟩, Subtype.coe_le_coe.mp le_sup_left,
+    ⟨fun J H ↦ ⟨⟨J.val ⊔ H.val, finitePresentation_subschemeι_sup J.property.1 H.property.1,
+      sup_le J.property.2 H.property.2⟩, Subtype.coe_le_coe.mp le_sup_left,
       Subtype.coe_le_coe.mp le_sup_right⟩⟩
   infer_instance
 

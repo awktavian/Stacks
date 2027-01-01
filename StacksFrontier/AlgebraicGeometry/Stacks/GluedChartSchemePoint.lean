@@ -245,22 +245,22 @@ theorem isAlgebraicStack_of_jointlySurjective_glued_schemePoints
       (fun i => CatFiberedInGroupoids.homFunctor (f i)))
     (hrest : ∀ g : schemeFibredCategory B S hS
           (BigFppfOver.sigmaOver B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) ⟶ 𝒴,
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) ⟶ 𝒴,
         (∀ i, Nonempty (schemeFibredCategoryMap B S hS
           (BigFppfOver.sigmaOverInj B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2) i) ≫ g ≅ f i)) →
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property) i) ≫ g ≅ f i)) →
         BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS
             (schemeFibredCategory B S hS
               (BigFppfOver.sigmaOver B S hS Z
-                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2))) 𝒴 g ∧
+                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property))) 𝒴 g ∧
           IsFormallySmoothOnObjects B S hS
             (schemeFibredCategory B S hS
               (BigFppfOver.sigmaOver B S hS Z
-                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2))) 𝒴 g) :
+                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property))) 𝒴 g) :
     IsAlgebraicStack.{u, w} B S hS 𝒴.val := by
   obtain ⟨g, hg⟩ := exists_stackMap_comp_iso_of_isColimit B S hS h𝒴 Z _ _
     (BigFppfOver.isColimit_toScheme_sigmaOver B S hS Z
-      (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) f
+      (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) f
   obtain ⟨hlim, hsm⟩ := hrest g hg
   exact isAlgebraicStack_of_onObjects_schemePoint.{u, w} B S hS h𝒴 hdiag _ g hlim hsm
     (isSurjectiveOnObjects_of_forall_comp_iso B S hS _ g f (fun i => (hg i).some) hsurj)
@@ -296,18 +296,18 @@ theorem isAlgebraicStack_of_onObjects_glued_schemePoints
       (CatFiberedInGroupoids.homFunctor (f i₀)))
     (hrest : ∀ g : schemeFibredCategory B S hS
           (BigFppfOver.sigmaOver B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) ⟶ 𝒴,
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) ⟶ 𝒴,
         (∀ i, Nonempty (schemeFibredCategoryMap B S hS
           (BigFppfOver.sigmaOverInj B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2) i) ≫ g ≅ f i)) →
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property) i) ≫ g ≅ f i)) →
         BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS
             (schemeFibredCategory B S hS
               (BigFppfOver.sigmaOver B S hS Z
-                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2))) 𝒴 g ∧
+                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property))) 𝒴 g ∧
           IsFormallySmoothOnObjects B S hS
             (schemeFibredCategory B S hS
               (BigFppfOver.sigmaOver B S hS Z
-                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2))) 𝒴 g) :
+                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property))) 𝒴 g) :
     IsAlgebraicStack.{u, w} B S hS 𝒴.val :=
   isAlgebraicStack_of_jointlySurjective_glued_schemePoints.{u, w} B S hS h𝒴 hdiag
     hI Z f (isJointlySurjectiveOnObjects_of_member B S hS _ _ _ i₀ hsurj) hrest
@@ -339,20 +339,20 @@ theorem isAlgebraicStack_of_jointlySurjective_forall_formallySmoothOnObjects
       (schemeFibredCategory B S hS (Z i)) 𝒴 (f i))
     (hlim : ∀ g : schemeFibredCategory B S hS
           (BigFppfOver.sigmaOver B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) ⟶ 𝒴,
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) ⟶ 𝒴,
         (∀ i, Nonempty (schemeFibredCategoryMap B S hS
           (BigFppfOver.sigmaOverInj B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2) i) ≫ g ≅ f i)) →
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property) i) ≫ g ≅ f i)) →
         BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS
             (schemeFibredCategory B S hS
               (BigFppfOver.sigmaOver B S hS Z
-                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2))) 𝒴 g) :
+                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property))) 𝒴 g) :
     IsAlgebraicStack.{u, w} B S hS 𝒴.val :=
   isAlgebraicStack_of_jointlySurjective_glued_schemePoints.{u, w} B S hS h𝒴 hdiag
     hI Z f hsurj fun g hg => ⟨hlim g hg,
       isFormallySmoothOnObjects_of_isColimit_of_forall B S hS h𝒴 Z _ _
         (BigFppfOver.isColimit_toScheme_sigmaOver B S hS Z
-          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) g f hg hsm⟩
+          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) g f hg hsm⟩
 
 /-- **Algebraicity of a stack in groupoids from a family of scheme-valued points, with formal
 smoothness read on the members.** Let `𝒴` be a category fibred in groupoids over the big fppf site
@@ -384,14 +384,14 @@ theorem isAlgebraicStack_of_glued_schemePoints_of_forall_formallySmoothOnObjects
       (schemeFibredCategory B S hS (Z i)) 𝒴 (f i))
     (hlim : ∀ g : schemeFibredCategory B S hS
           (BigFppfOver.sigmaOver B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) ⟶ 𝒴,
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) ⟶ 𝒴,
         (∀ i, Nonempty (schemeFibredCategoryMap B S hS
           (BigFppfOver.sigmaOverInj B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2) i) ≫ g ≅ f i)) →
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property) i) ≫ g ≅ f i)) →
         BigFppfOver.IsLimitPreservingOnObjects.{u, u, u} B S hS
             (schemeFibredCategory B S hS
               (BigFppfOver.sigmaOver B S hS Z
-                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2))) 𝒴 g) :
+                (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property))) 𝒴 g) :
     IsAlgebraicStack.{u, w} B S hS 𝒴.val :=
   isAlgebraicStack_of_jointlySurjective_forall_formallySmoothOnObjects.{u, w}
     B S hS h𝒴 hdiag hI Z f (isJointlySurjectiveOnObjects_of_member B S hS _ _ _ i₀ hsurj) hsm hlim
@@ -432,15 +432,15 @@ theorem isAlgebraicStack_of_jointlySurjective_forall_onObjects
     B S hS h𝒴 hdiag hI Z f hsurj hsm fun g hg =>
       isLimitPreservingOnObjects_of_isColimit_of_forall B S hS Z
         (BigFppfOver.sigmaOver B S hS Z
-          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2))
+          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property))
         (fun i => BigFppfOver.sigmaOverInj B S hS Z
-          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2) i)
+          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property) i)
         (BigFppfOver.isColimit_toScheme_sigmaOver B S hS Z
-          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) g
+          (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) g
         ((isAlgebraicSpaceIsomPresheaf_iff_isRepresentableFromSchemes B S hS 𝒴).mp
           ((hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒴).mp hdiag)
           (BigFppfOver.sigmaOver B S hS Z
-            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.2)) g.hom)
+            (B.contains_sigma_of_lt_cof hI _ fun i => (Z i).left.property)) g.hom)
         f hg hlim
 
 /-- **Algebraicity of a stack in groupoids from a family of scheme-valued points, with all three

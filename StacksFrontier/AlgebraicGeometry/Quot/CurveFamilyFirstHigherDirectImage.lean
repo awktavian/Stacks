@@ -32,8 +32,9 @@ point `s` of the base scheme `S`. Stacks 0E1J asserts:
   **Stacks 0E1J, part (1).**
 * `AlgebraicGeometry.CurveFamily.isFiniteLocallyFreeOnSite_firstDirectImage_of_residueField`:
   **Stacks 0E1J, part (2).**
-* `AlgebraicGeometry.CurveFamily.nonempty_modulePullback_firstDirectImage_iso_of_residueField`:
-  **Stacks 0E1J, part (3).**
+* `AlgebraicGeometry.CurveFamily.isIso_firstDirectImageBaseChangeMap_of_residueField`:
+  **Stacks 0E1J, part (3)**: the base change map `h^*(R¹f_*𝒪_X) ⟶ R¹f'_*𝒪_{X'}` is an
+  isomorphism.
 
 ## Implementation notes
 
@@ -46,7 +47,8 @@ isomorphism of sheaves of rings on the small étale site of `S`, and "universall
 holds for the base change of `f` along every morphism `Y ⟶ S` from an algebraic space. "Finite
 locally free" is Stacks 03DL (2) on the small étale site of `S`. In part (3), the morphisms
 `h : S' → S` with their base changes are the morphisms of families of curves (Stacks 0D4Z),
-whose squares are cartesian.
+whose squares are cartesian, and "`h^*(R¹f_*𝒪_X) = R¹f'_*𝒪_{X'}`" is that the base change map
+`AlgebraicGeometry.CurveFamily.firstDirectImageBaseChangeMap` is an isomorphism.
 
 ## References
 
@@ -101,7 +103,7 @@ theorem nonempty_restrictedFibre_iso_of_eq (f : X ⟶ Y) {T : Scheme.{u}} (hT : 
     Nonempty (restrictedFibre B S hS f hT g v ≅
       restrictedFibre B S hS f hT g' (Y.map (eqToHom (congrArg Over.mk hg.symm)).op v)) := by
   subst hg
-  simp only [eqToHom_refl, op_id, FunctorToTypes.map_id_apply]
+  simp only [eqToHom_refl, op_id, Functor.map_id_apply]
   exact ⟨Iso.refl _⟩
 
 end Space
@@ -114,71 +116,72 @@ namespace CurveFamily
 field point: `κ(s) → H⁰(X_s, 𝒪_{X_s})` is bijective, with `X_s` the fibre of `f` over
 `Spec κ(s) → S` formed over `κ(s)`. -/
 theorem bijective_algebraMap_globalFunctions_residueFieldValuedPoint (X : CurveFamily B hZ)
-    (h : X.HasResidueFieldGlobalFunctions) (s : X.base.left.1) :
+    (h : X.HasResidueFieldGlobalFunctions) (s : X.base.left.obj) :
     Function.Bijective (algebraMap (residueFieldValuedPoint B hZ X.base s).carrier
       (Space.globalFunctions B (Spec (.of (residueFieldValuedPoint B hZ X.base s).carrier))
         (residueFieldValuedPoint B hZ X.base s).contained
         (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom
           (residueFieldValuedPoint B hZ X.base s)))) :=
   (Space.bijective_algebraMap_fibreOverFieldValuedPoint_iff B integerBase hZ X.toBase.hom
-    (residueFieldValuedPoint B hZ X.base s) X.total.2 (schemeSpace X.base).2).2 (h s)
+    (residueFieldValuedPoint B hZ X.base s) X.total.property (schemeSpace X.base).property).2 (h s)
 
 /-- **From the residue fields to all fields.** If `κ(s) = H⁰(X_s, 𝒪_{X_s})` for every point `s` of
 the base of a family of curves, then `k = H⁰(X_k, 𝒪_{X_k})` for every morphism `Spec k → S` from
 the spectrum of a field. -/
 theorem bijective_algebraMap_globalFunctions_fibre_of_residueField (X : CurveFamily B hZ)
     (h : X.HasResidueFieldGlobalFunctions)
-    (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).1) :
+    (p : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj) :
     Function.Bijective (algebraMap p.carrier
       (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
         (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom p))) := by
   obtain ⟨K, hK, t, v⟩ := p
-  show Function.Bijective (algebraMap K (Space.globalFunctions B (Spec (.of K)) hK
+  change Function.Bijective (algebraMap K (Space.globalFunctions B (Spec (.of K)) hK
     (Space.restrictedFibre B integerBase hZ X.toBase.hom hK ⟨t⟩ v)))
-  let φ : Spec (.of K) ⟶ X.base.left.1 := v.left.1
-  let s : X.base.left.1 := φ (IsLocalRing.closedPoint K)
-  let ι : X.base.left.1.residueField s ⟶ CommRingCat.of K :=
-    X.base.left.1.descResidueField (Scheme.stalkClosedPointTo φ)
-  let : Algebra (X.base.left.1.residueField s) K := ι.hom.toAlgebra
+  let φ : Spec (.of K) ⟶ X.base.left.obj := v.left.hom
+  let s : X.base.left.obj := φ (IsLocalRing.closedPoint K)
+  let ι : X.base.left.obj.residueField s ⟶ CommRingCat.of K :=
+    X.base.left.obj.descResidueField (Scheme.stalkClosedPointTo φ)
+  let : Algebra (X.base.left.obj.residueField s) K := ι.hom.toAlgebra
   let q := residueFieldValuedPoint B hZ X.base s
   let m : B.obj hK ⟶ B.obj q.contained := ⟨Spec.map ι⟩
-  have hφ : Spec.map ι ≫ X.base.left.1.fromSpecResidueField s = φ :=
+  have hφ : Spec.map ι ≫ X.base.left.obj.fromSpecResidueField s = φ :=
     Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField K _ φ
   have hg : (⟨t⟩ : B.obj hK ⟶ B.obj hZ) = m ≫ (⟨q.toBase⟩ : B.obj q.contained ⟶ B.obj hZ) := by
     refine (Over.w v).symm.trans ?_
     apply ObjectProperty.hom_ext
-    show φ ≫ X.base.hom.1 = Spec.map ι ≫ (X.base.left.1.fromSpecResidueField s ≫ X.base.hom.1)
+    change φ ≫ X.base.hom.hom = Spec.map ι ≫ (X.base.left.obj.fromSpecResidueField s ≫
+        X.base.hom.hom)
     rw [← Category.assoc, hφ]
-  have hv : (schemeSpace X.base).1.map (eqToHom (congrArg Over.mk hg.symm)).op v =
-      (schemeSpace X.base).1.map (Over.homMk m rfl).op q.value := by
+  have hv : (schemeSpace X.base).obj.map (eqToHom (congrArg Over.mk hg.symm)).op v =
+      (schemeSpace X.base).obj.map (Over.homMk m rfl).op q.value := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    show (eqToHom (congrArg Over.mk hg.symm)).left.1 ≫ φ =
-      Spec.map ι ≫ X.base.left.1.fromSpecResidueField s
+    change (eqToHom (congrArg Over.mk hg.symm)).left.hom ≫ φ =
+      Spec.map ι ≫ X.base.left.obj.fromSpecResidueField s
     rw [hφ, Over.eqToHom_left, eqToHom_refl]
     rfl
   obtain ⟨e₁⟩ := Space.nonempty_restrictedFibre_iso_of_eq X.toBase.hom hK hg v
   obtain ⟨e₂⟩ := Space.nonempty_restrictedFibre_iso_relocalizeRestrict B integerBase hZ
     X.toBase.hom q.contained hK ⟨q.toBase⟩ m q.value
-  have hfib := Space.isAlgebraicSpace_restrictedFibre B integerBase hZ X.toBase.hom X.total.2
-    (schemeSpace X.base).2 q.contained ⟨q.toBase⟩ q.value
+  have hfib := Space.isAlgebraicSpace_restrictedFibre B integerBase hZ X.toBase.hom X.total.property
+    (schemeSpace X.base).property q.contained ⟨q.toBase⟩ q.value
   refine (Space.bijective_algebraMap_globalFunctions_congr B
-    (Space.isAlgebraicSpace_restrictedFibre B integerBase hZ X.toBase.hom X.total.2
-      (schemeSpace X.base).2 hK ⟨t⟩ v)
+    (Space.isAlgebraicSpace_restrictedFibre B integerBase hZ X.toBase.hom X.total.property
+      (schemeSpace X.base).property hK ⟨t⟩ v)
     (isAlgebraicSpace_relocalizeRestrict B _ _ hK q.contained m _ hfib)
     (e₁ ≪≫ eqToIso (congrArg (Space.restrictedFibre B integerBase hZ X.toBase.hom hK _) hv) ≪≫
       e₂)).mpr ?_
   have hs := X.bijective_algebraMap_globalFunctions_residueFieldValuedPoint h s
   have hsep := (Space.isProper_restrictedFibre B integerBase hZ X.toBase.hom q.contained
-    ⟨q.toBase⟩ q.value X.total.2 (schemeSpace X.base).2 X.proper).1
+    ⟨q.toBase⟩ q.value X.total.property (schemeSpace X.base).property X.proper).1
   have hfl := Space.isFlat_restrictedFibre B integerBase hZ X.toBase.hom q.contained ⟨q.toBase⟩
-    q.value X.total.2 (schemeSpace X.base).2 X.flat
+    q.value X.total.property (schemeSpace X.base).property X.flat
   have hfp := Space.isFinitePresentation_restrictedFibre B integerBase hZ X.toBase.hom q.contained
-    ⟨q.toBase⟩ q.value X.total.2 (schemeSpace X.base).2 X.finitePresentation
+    ⟨q.toBase⟩ q.value X.total.property (schemeSpace X.base).property X.finitePresentation
   have hm : B.inclusion.map m = Spec.map (CommRingCat.ofHom
-      (algebraMap (X.base.left.1.residueField s) K)) := rfl
+      (algebraMap (X.base.left.obj.residueField s) K)) := rfl
   exact Space.bijective_algebraMap_globalFunctions_relocalizeRestrict_of_field B
-    (k := X.base.left.1.residueField s) (hk := q.contained)
+    (k := X.base.left.obj.residueField s) (hk := q.contained)
     (X := Space.restrictedFibre B integerBase hZ X.toBase.hom q.contained ⟨q.toBase⟩ q.value)
     hfib ((Space.isTerminal_yoneda_obj_base B _ q.contained).from _) hsep hfl hfp hs K hK m hm
 
@@ -209,14 +212,26 @@ theorem isFiniteLocallyFreeOnSite_firstDirectImage_of_residueField (X : CurveFam
 /-- Let `f : X → S` be a family of curves with `κ(s) = H⁰(X_s, 𝒪_{X_s})` for every point `s ∈ S`.
 For every morphism `h : S' → S`, with `f' : X' → S'` the base change — that is, for every
 morphism of families of curves `a : X' ⟶ X`, whose square is cartesian, over `h = a.baseMap` —
-we have `h^*(R¹f_*𝒪_X) ≅ R¹f'_*𝒪_{X'}`. -/
+the base change map `h^*(R¹f_*𝒪_X) ⟶ R¹f'_*𝒪_{X'}`
+(`AlgebraicGeometry.CurveFamily.firstDirectImageBaseChangeMap`) is an isomorphism. -/
 @[stacks 0E1J "(3)"]
+theorem isIso_firstDirectImageBaseChangeMap_of_residueField (X : CurveFamily B hZ)
+    (h : X.HasResidueFieldGlobalFunctions) (F : CurveFamily B hZ) (a : F ⟶ X) :
+    IsIso (firstDirectImageBaseChangeMap a) :=
+  X.isIso_firstDirectImageBaseChangeMap_of_bijective_algebraMap_fibre
+    (X.bijective_algebraMap_globalFunctions_fibre_of_residueField h) F a
+
+/-- Let `f : X → S` be a family of curves with `κ(s) = H⁰(X_s, 𝒪_{X_s})` for every point `s ∈ S`.
+For every morphism of families of curves `a : X' ⟶ X` over `h = a.baseMap`, there is an
+isomorphism `h^*(R¹f_*𝒪_X) ≅ R¹f'_*𝒪_{X'}`: the base change map, which is invertible by
+`AlgebraicGeometry.CurveFamily.isIso_firstDirectImageBaseChangeMap_of_residueField`
+(Stacks 0E1J (3)). -/
 theorem nonempty_modulePullback_firstDirectImage_iso_of_residueField (X : CurveFamily B hZ)
     (h : X.HasResidueFieldGlobalFunctions) (F : CurveFamily B hZ) (a : F ⟶ X) :
     Nonempty ((Space.modulePullback B integerBase hZ (schemeSpaceMap a.baseMap)).obj
         (X.firstDirectImage B hZ) ≅ F.firstDirectImage B hZ) :=
-  X.nonempty_modulePullback_firstDirectImage_iso_of_bijective_algebraMap_fibre
-    (X.bijective_algebraMap_globalFunctions_fibre_of_residueField h) F a
+  have := X.isIso_firstDirectImageBaseChangeMap_of_residueField h F a
+  ⟨asIso (firstDirectImageBaseChangeMap a)⟩
 
 end CurveFamily
 

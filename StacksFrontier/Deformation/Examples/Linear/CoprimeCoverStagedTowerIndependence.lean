@@ -105,31 +105,31 @@ abbrev Stage (k : ℕ) : Type :=
 
 /-- Reduction to the previous stage: zero the top coordinate. -/
 def red {k : ℕ} (v : Stage (k + 1)) : Stage k :=
-  ⟨fun i => if i = k then 0 else v.1 i, by
+  ⟨fun i => if i = k then 0 else v.val i, by
     refine ⟨fun i hi => ?_, fun hk => ?_⟩
-    · change (if i = k then (0 : ℤ) else v.1 i) = 0
+    · change (if i = k then (0 : ℤ) else v.val i) = 0
       by_cases h : i = k
-      · rw [if_pos h]
-      · rw [if_neg h]
-        exact v.2.1 i (by omega)
-    · change (if (0 : ℕ) = k then (0 : ℤ) else v.1 0) = 0
-      rw [if_neg (show ¬((0 : ℕ) = k) by omega)]
-      exact v.2.2 (by omega)⟩
+      · rw [ite_eq_left h]
+      · rw [ite_eq_right h]
+        exact v.property.1 i (by omega)
+    · change (if (0 : ℕ) = k then (0 : ℤ) else v.val 0) = 0
+      rw [ite_eq_right (show ¬((0 : ℕ) = k) by omega)]
+      exact v.property.2 (by omega)⟩
 
 /-- The translation action on a fibre of `red`: add `c` to the top coordinate. -/
 def trans {k : ℕ} (c : ℤ) (v : Stage (k + 1)) : Stage (k + 1) :=
-  ⟨fun i => if i = k then v.1 i + c else v.1 i, by
+  ⟨fun i => if i = k then v.val i + c else v.val i, by
     refine ⟨fun i hi => ?_, fun hk => ?_⟩
-    · change (if i = k then v.1 i + c else v.1 i) = 0
-      rw [if_neg (show ¬(i = k) by omega)]
-      exact v.2.1 i hi
-    · change (if (0 : ℕ) = k then v.1 0 + c else v.1 0) = 0
-      rw [if_neg (show ¬((0 : ℕ) = k) by omega)]
-      exact v.2.2 hk⟩
+    · change (if i = k then v.val i + c else v.val i) = 0
+      rw [ite_eq_right (show ¬(i = k) by omega)]
+      exact v.property.1 i hi
+    · change (if (0 : ℕ) = k then v.val 0 + c else v.val 0) = 0
+      rw [ite_eq_right (show ¬((0 : ℕ) = k) by omega)]
+      exact v.property.2 hk⟩
 
 /-- The obstruction: non-zero exactly at stage two with non-zero coordinate `0`. -/
 def obs {k : ℕ} (v : Stage k) : ZMod 2 :=
-  if k = 2 ∧ v.1 0 ≠ 0 then 1 else 0
+  if k = 2 ∧ v.val 0 ≠ 0 then 1 else 0
 
 /-- The all-zero carrier. -/
 def zeroStage (k : ℕ) : Stage k := ⟨fun _ => 0, ⟨fun _ _ => rfl, fun _ => rfl⟩⟩
@@ -138,25 +138,25 @@ def zeroStage (k : ℕ) : Stage k := ⟨fun _ => 0, ⟨fun _ _ => rfl, fun _ => 
 
 /-- The coordinates of a reduction. -/
 theorem red_val {k : ℕ} (v : Stage (k + 1)) (i : ℕ) :
-    (red v).1 i = if i = k then 0 else v.1 i := rfl
+    (red v).val i = if i = k then 0 else v.val i := rfl
 
 /-- The coordinates of a translate. -/
 theorem trans_val {k : ℕ} (c : ℤ) (v : Stage (k + 1)) (i : ℕ) :
-    (trans c v).1 i = if i = k then v.1 i + c else v.1 i := rfl
+    (trans c v).val i = if i = k then v.val i + c else v.val i := rfl
 
 /-- The coordinates of the zero carrier. -/
-theorem zeroStage_val (k i : ℕ) : (zeroStage k).1 i = 0 := rfl
+theorem zeroStage_val (k i : ℕ) : (zeroStage k).val i = 0 := rfl
 
 /-- The obstruction, unfolded. -/
-theorem obs_eq {k : ℕ} (v : Stage k) : obs v = if k = 2 ∧ v.1 0 ≠ 0 then 1 else 0 := rfl
+theorem obs_eq {k : ℕ} (v : Stage k) : obs v = if k = 2 ∧ v.val 0 ≠ 0 then 1 else 0 := rfl
 
 /-- Two carriers with the same coordinates are equal. -/
-theorem stage_ext {k : ℕ} {v w : Stage k} (h : ∀ i, v.1 i = w.1 i) : v = w :=
+theorem stage_ext {k : ℕ} {v w : Stage k} (h : ∀ i, v.val i = w.val i) : v = w :=
   Subtype.ext (funext h)
 
 /-- A stage-zero carrier is the zero one. -/
 theorem stage_zero_eq (v : Stage 0) : v = zeroStage 0 :=
-  stage_ext fun i => v.2.1 i (Nat.zero_le i)
+  stage_ext fun i => v.property.1 i (Nat.zero_le i)
 
 /-- Reduction kills the zero carrier. -/
 theorem red_zeroStage (k : ℕ) : red (zeroStage (k + 1)) = zeroStage k :=
@@ -164,9 +164,9 @@ theorem red_zeroStage (k : ℕ) : red (zeroStage (k + 1)) = zeroStage k :=
     simp only [red_val, zeroStage_val, ite_self]
 
 /-- The reduction of a stage-three carrier has coordinate `0` zero. -/
-theorem red_three_val_zero (w : Stage 3) : (red w).1 0 = 0 := by
-  rw [red_val, if_neg (show ¬((0 : ℕ) = 2) by omega)]
-  exact w.2.2 (by omega)
+theorem red_three_val_zero (w : Stage 3) : (red w).val 0 = 0 := by
+  rw [red_val, ite_eq_right (show ¬((0 : ℕ) = 2) by omega)]
+  exact w.property.2 (by omega)
 
 /-- Multiplication by two is the scalar action of `f ^ n` for `f = 2` and `n = 1`. -/
 theorem two_pow_one_smul (b : ℤ) : (2 : ℤ) ^ 1 • b = 2 * b := by
@@ -178,54 +178,54 @@ theorem two_pow_one_smul (b : ℤ) : (2 : ℤ) ^ 1 • b = 2 * b := by
 theorem red_trans {k : ℕ} (c : ℤ) (v : Stage (k + 1)) : red (trans c v) = red v :=
   stage_ext fun i => by
     by_cases h : i = k
-    · simp only [red_val, if_pos h]
-    · simp only [red_val, trans_val, if_neg h]
+    · simp only [red_val, ite_eq_left h]
+    · simp only [red_val, trans_val, ite_eq_right h]
 
 /-- Translating by zero does nothing. -/
 theorem trans_zero {k : ℕ} (v : Stage (k + 1)) : trans (0 : ℤ) v = v :=
   stage_ext fun i => by
     by_cases h : i = k
-    · simp only [trans_val, if_pos h, add_zero]
-    · simp only [trans_val, if_neg h]
+    · simp only [trans_val, ite_eq_left h, add_zero]
+    · simp only [trans_val, ite_eq_right h]
 
 /-- Translation is an action of `ℤ`. -/
 theorem trans_add {k : ℕ} (c d : ℤ) (v : Stage (k + 1)) :
     trans (c + d) v = trans c (trans d v) :=
   stage_ext fun i => by
     by_cases h : i = k
-    · simp only [trans_val, if_pos h]
+    · simp only [trans_val, ite_eq_left h]
       omega
-    · simp only [trans_val, if_neg h]
+    · simp only [trans_val, ite_eq_right h]
 
 /-- The action is free. -/
 theorem trans_eq_self {k : ℕ} (c : ℤ) (v : Stage (k + 1)) (h : trans c v = v) : c = 0 := by
-  have h0 : (trans c v).1 k = v.1 k := by rw [h]
-  rw [trans_val, if_pos rfl] at h0
+  have h0 : (trans c v).val k = v.val k := by rw [h]
+  rw [trans_val, ite_eq_left rfl] at h0
   omega
 
 /-- The action is transitive on each fibre of `red`. -/
 theorem exists_trans {k : ℕ} (v w : Stage (k + 1)) (h : red v = red w) :
     ∃ c : ℤ, trans c v = w := by
-  refine ⟨w.1 k - v.1 k, stage_ext fun i => ?_⟩
+  refine ⟨w.val k - v.val k, stage_ext fun i => ?_⟩
   by_cases hi : i = k
   · subst hi
-    rw [trans_val, if_pos rfl]
+    rw [trans_val, ite_eq_left rfl]
     omega
-  · have h' : (red v).1 i = (red w).1 i := congrFun (congrArg Subtype.val h) i
-    rw [red_val, red_val, if_neg hi, if_neg hi] at h'
-    rw [trans_val, if_neg hi]
+  · have h' : (red v).val i = (red w).val i := congrFun (congrArg Subtype.val h) i
+    rw [red_val, red_val, ite_eq_right hi, ite_eq_right hi] at h'
+    rw [trans_val, ite_eq_right hi]
     exact h'
 
 /-! ### The obstruction detects liftability by one stage -/
 
 /-- A carrier whose coordinate `0` vanishes as far as the next stage demands is a reduction. -/
-theorem exists_red_eq (k : ℕ) (v : Stage k) (h3 : 2 < k + 1 → v.1 0 = 0) :
+theorem exists_red_eq (k : ℕ) (v : Stage k) (h3 : 2 < k + 1 → v.val 0 = 0) :
     ∃ z : Stage (k + 1), red z = v := by
-  refine ⟨⟨v.1, fun i hi => v.2.1 i (by omega), h3⟩, stage_ext fun i => ?_⟩
+  refine ⟨⟨v.val, fun i hi => v.property.1 i (by omega), h3⟩, stage_ext fun i => ?_⟩
   by_cases hi : i = k
-  · have hv : v.1 k = 0 := v.2.1 k le_rfl
-    rw [red_val, if_pos hi, hi, hv]
-  · simp only [red_val, if_neg hi]
+  · have hv : v.val k = 0 := v.property.1 k le_rfl
+    rw [red_val, ite_eq_left hi, hi, hv]
+  · simp only [red_val, ite_eq_right hi]
 
 /-- **The obstruction vanishes exactly when the carrier rises one stage.** -/
 theorem obs_eq_zero_iff {k : ℕ} (v : Stage k) :
@@ -233,11 +233,11 @@ theorem obs_eq_zero_iff {k : ℕ} (v : Stage k) :
   refine ⟨fun h => exists_red_eq k v fun hk₃ => ?_, ?_⟩
   · by_cases hk : k = 2
     · by_contra h0
-      rw [obs_eq, if_pos ⟨hk, h0⟩] at h
+      rw [obs_eq, ite_eq_left ⟨hk, h0⟩] at h
       exact absurd h (by decide)
-    · exact v.2.2 (by omega)
+    · exact v.property.2 (by omega)
   · rintro ⟨z, hz⟩
-    rw [obs_eq, if_neg]
+    rw [obs_eq, ite_eq_right]
     rintro ⟨rfl, h0⟩
     exact h0 (hz ▸ red_three_val_zero z)
 
@@ -247,10 +247,10 @@ is zero. -/
 theorem obs_trans {k : ℕ} (c : ℤ) (v : Stage (k + 1)) : obs (trans c v) = obs v := by
   by_cases hk : k + 1 = 2
   · have hk0 : ¬((0 : ℕ) = k) := by omega
-    rw [obs_eq, obs_eq, trans_val, if_neg hk0]
-  · have h1 : ¬(k + 1 = 2 ∧ (trans c v).1 0 ≠ 0) := fun hc => hk hc.1
-    have h2 : ¬(k + 1 = 2 ∧ v.1 0 ≠ 0) := fun hc => hk hc.1
-    rw [obs_eq, obs_eq, if_neg h1, if_neg h2]
+    rw [obs_eq, obs_eq, trans_val, ite_eq_right hk0]
+  · have h1 : ¬(k + 1 = 2 ∧ (trans c v).val 0 ≠ 0) := fun hc => hk hc.1
+    have h2 : ¬(k + 1 = 2 ∧ v.val 0 ≠ 0) := fun hc => hk hc.1
+    rw [obs_eq, obs_eq, ite_eq_right h1, ite_eq_right h2]
 
 /-- `2` annihilates the obstruction module. -/
 theorem two_pow_one_smul_eq_zero (t : ZMod 2) : (2 : ℤ) ^ 1 • t = 0 := by
@@ -263,63 +263,63 @@ theorem two_pow_one_smul_eq_zero (t : ZMod 2) : (2 : ℤ) ^ 1 • t = 0 := by
 /-- The condition cutting the global tower out of the carriers: coordinate `0` equal to `1` or to
 `2`, and nothing past stage two. -/
 def Adm (k : ℕ) (v : Stage k) : Prop :=
-  k ≤ 2 ∧ (0 < k → v.1 0 = 1 ∨ v.1 0 = 2)
+  k ≤ 2 ∧ (0 < k → v.val 0 = 1 ∨ v.val 0 = 2)
 
 /-- **The global stage-`k` carriers.** -/
 abbrev Glob (k : ℕ) : Type := {v : Stage k // Adm k v}
 
 /-- Reduction of a global carrier. -/
 def redGlob {k : ℕ} (x : Glob (k + 1)) : Glob k :=
-  ⟨red x.1, by
-    refine ⟨by have := x.2.1; omega, fun hk => ?_⟩
-    have hx := x.2.2 (by omega)
-    rw [red_val, if_neg (show ¬((0 : ℕ) = k) by omega)]
+  ⟨red x.val, by
+    refine ⟨by have := x.property.1; omega, fun hk => ?_⟩
+    have hx := x.property.2 (by omega)
+    rw [red_val, ite_eq_right (show ¬((0 : ℕ) = k) by omega)]
     exact hx⟩
 
 /-- A global stage-zero carrier is unique. -/
 theorem glob_zero_eq (x y : Glob 0) : x = y :=
-  Subtype.ext ((stage_zero_eq x.1).trans (stage_zero_eq y.1).symm)
+  Subtype.ext ((stage_zero_eq x.val).trans (stage_zero_eq y.val).symm)
 
 /-- **The gluing step at stage zero is comaximality**: an even translation carries any stage-one
 carrier onto one whose coordinate `0` is `1` or `2`, because those two meet both classes modulo
 `2`. -/
-theorem glue_zero (x : Glob 0) (z : Stage 1) (_h : red z = x.1) :
-    ∃ (b : ℤ) (y : Glob 1), redGlob y = x ∧ y.1 = trans (2 * b) z := by
-  obtain ⟨m, hm⟩ | ⟨m, hm⟩ := Int.even_or_odd (z.1 0)
+theorem glue_zero (x : Glob 0) (z : Stage 1) (_h : red z = x.val) :
+    ∃ (b : ℤ) (y : Glob 1), redGlob y = x ∧ y.val = trans (2 * b) z := by
+  obtain ⟨m, hm⟩ | ⟨m, hm⟩ := Int.even_or_odd (z.val 0)
   · refine ⟨1 - m, ⟨trans (2 * (1 - m)) z, ⟨by omega, fun _ => Or.inr ?_⟩⟩,
       glob_zero_eq _ _, rfl⟩
-    rw [trans_val, if_pos rfl, hm]
+    rw [trans_val, ite_eq_left rfl, hm]
     omega
   · refine ⟨-m, ⟨trans (2 * -m) z, ⟨by omega, fun _ => Or.inl ?_⟩⟩, glob_zero_eq _ _, rfl⟩
-    rw [trans_val, if_pos rfl, hm]
+    rw [trans_val, ite_eq_left rfl, hm]
     omega
 
 /-- **The gluing step at stage one is the identity**: a stage-two carrier above a global one is
 already global, its coordinate `0` being untouched by the reduction. -/
-theorem glue_one (x : Glob 1) (z : Stage 2) (h : red z = x.1) :
-    ∃ (b : ℤ) (y : Glob 2), redGlob y = x ∧ y.1 = trans (2 * b) z := by
-  have hz0 : z.1 0 = 1 ∨ z.1 0 = 2 := by
-    have hx := x.2.2 (by omega)
+theorem glue_one (x : Glob 1) (z : Stage 2) (h : red z = x.val) :
+    ∃ (b : ℤ) (y : Glob 2), redGlob y = x ∧ y.val = trans (2 * b) z := by
+  have hz0 : z.val 0 = 1 ∨ z.val 0 = 2 := by
+    have hx := x.property.2 (by omega)
     rw [← h] at hx
-    simpa only [red_val, if_neg (show ¬((0 : ℕ) = 1) by omega)] using hx
+    simpa only [red_val, ite_eq_right (show ¬((0 : ℕ) = 1) by omega)] using hx
   refine ⟨0, ⟨z, ⟨by omega, fun _ => hz0⟩⟩, Subtype.ext h, ?_⟩
   rw [mul_zero, trans_zero]
 
 /-- **The gluing step at stage two is vacuous**: a global carrier has coordinate `0` equal to `1`
 or to `2`, and a stage-three carrier has it zero, so nothing lies above a global stage-two carrier.
 This is what lets the top stage of the global tower be empty. -/
-theorem glue_two (x : Glob 2) (z : Stage 3) (h : red z = x.1) : False := by
-  have hx := x.2.2 (by omega)
+theorem glue_two (x : Glob 2) (z : Stage 3) (h : red z = x.val) : False := by
+  have hx := x.property.2 (by omega)
   rw [← h, red_three_val_zero] at hx
   omega
 
 /-- **The gluing step of the tower.** -/
-theorem glue_stage : ∀ (k : ℕ) (x : Glob k) (z : Stage (k + 1)), red z = x.1 →
-    ∃ (b : ℤ) (y : Glob (k + 1)), redGlob y = x ∧ y.1 = trans (2 * b) z
+theorem glue_stage : ∀ (k : ℕ) (x : Glob k) (z : Stage (k + 1)), red z = x.val →
+    ∃ (b : ℤ) (y : Glob (k + 1)), redGlob y = x ∧ y.val = trans (2 * b) z
   | 0, x, z, h => glue_zero x z h
   | 1, x, z, h => glue_one x z h
   | 2, x, z, h => (glue_two x z h).elim
-  | (_ + 3), x, _, _ => absurd x.2.1 (by omega)
+  | (_ + 3), x, _, _ => absurd x.property.1 (by omega)
 
 /-! ### The tower, and the failure of the weak link -/
 
@@ -328,7 +328,7 @@ module `ℤ` and obstruction module `ZMod 2`. Every field of `CoverLiftTower` ho
 def badTower : CoverLiftTower ℤ (2 : ℤ) 1 3 ℤ (ZMod 2) where
   Gl := Glob
   Gg := Stage
-  res x := x.1
+  res x := x.val
   redGl := redGlob
   redGg := red
   res_redGl _ := rfl
@@ -373,14 +373,14 @@ theorem liftsTo_two_zeroStage : badTower.liftsTo 2 1 (zeroStage 1) :=
 /-- **A stage-one carrier with coordinate `0` equal to `2` does not rise two stages.** A carrier
 above it at stage two has the same coordinate `0`, and a stage-three carrier has coordinate `0`
 zero. -/
-theorem not_exists_red_chain (y : Stage 1) (hy : y.1 0 = 2) :
+theorem not_exists_red_chain (y : Stage 1) (hy : y.val 0 = 2) :
     ¬ ∃ z : Stage 2, red z = y ∧ ∃ w : Stage 3, red w = z ∧ True := by
   rintro ⟨z, hz, w, hw, -⟩
-  have hz0 : z.1 0 = 0 := by
+  have hz0 : z.val 0 = 0 := by
     rw [← hw]
     exact red_three_val_zero w
-  have h' : (red z).1 0 = y.1 0 := congrFun (congrArg Subtype.val hz) 0
-  rw [red_val, if_neg (show ¬((0 : ℕ) = 1) by omega), hy] at h'
+  have h' : (red z).val 0 = y.val 0 := congrFun (congrArg Subtype.val hz) 0
+  rw [red_val, ite_eq_right (show ¬((0 : ℕ) = 1) by omega), hy] at h'
   omega
 
 /-- **The `2`-divisible translate of the zero carrier does not rise two stages**, although it
@@ -388,7 +388,7 @@ rises one: its coordinate `0` is `2`. -/
 theorem not_liftsTo_two_trans_zeroStage :
     ¬ badTower.liftsTo 2 1 (badTower.tr ((2 : ℤ) ^ 1 • (1 : ℤ)) (zeroStage 1)) :=
   not_exists_red_chain (trans ((2 : ℤ) ^ 1 • (1 : ℤ)) (zeroStage 1)) (by
-    rw [trans_val, if_pos rfl, zeroStage_val, two_pow_one_smul]
+    rw [trans_val, ite_eq_left rfl, zeroStage_val, two_pow_one_smul]
     omega)
 
 /-- **The weak link fails in this tower.** Every field of `CoverLiftTower` holds for `badTower`, so
@@ -401,7 +401,7 @@ theorem not_weakLink : ¬ badTower.WeakLink := fun h =>
 `Deformation.Examples.CoprimeCover.CoverLiftTower.exists_gl_of_weakLink` fails for `badTower`, and
 the weak link is not merely unproved from the lifting data but indispensable to that conclusion. -/
 theorem isEmpty_gl_top : IsEmpty (badTower.Gl 3) :=
-  ⟨fun x => absurd x.2.1 (by omega)⟩
+  ⟨fun x => absurd x.property.1 (by omega)⟩
 
 /-- **The staged lifting data of a two-element cover does not entail the weak link, and does not
 reach the top stage without it.** A tower with four stages, the base datum of the induction, no

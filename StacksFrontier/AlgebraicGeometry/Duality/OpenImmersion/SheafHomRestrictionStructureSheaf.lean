@@ -35,6 +35,11 @@ only at `CategoryTheory.HasDerivedCategory.standard`.
 * [Stacks Project, Tag 08DL](https://stacks.math.columbia.edu/tag/08DL)
 -/
 
+attribute [local instance] Stacks.SheafOfModules.isIso_schemeOpenPhi
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsContinuous
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsDenseSubsite
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmInverseIsDenseSubsite
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
@@ -46,15 +51,6 @@ universe u
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {S : Scheme.{u}} (U : S.Opens)
-
-/-- Presheaves of commutative rings on the ringed site of `S` admit sheafification. -/
-instance : HasWeakSheafify (ringedSite S.sheaf).J CommRingCat.{u} :=
-  inferInstanceAs (HasWeakSheafify (Opens.grothendieckTopology S) CommRingCat.{u})
-
-/-- Presheaves of commutative rings on the slice of the ringed site of `S` over `U` admit
-sheafification. -/
-instance : HasWeakSheafify ((ringedSite S.sheaf).over U).J CommRingCat.{u} :=
-  inferInstanceAs (HasWeakSheafify ((Opens.grothendieckTopology S).over U) CommRingCat.{u})
 
 /-- **The canonical morphism `𝒪_U ⟶ 𝒪_S|_U`** in `D(𝒪_U)`. -/
 def derivedUnitRestrictHom :

@@ -37,11 +37,16 @@ This file defines the map and names the invertibility as a proposition.
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -117,7 +122,8 @@ perfect `P` and every `M` in `D(𝒪_Y)`, the canonical map
 isomorphism. -/
 def PullSheafHomComparisonIsIso : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) (P M : derivedModules B S hS Y),
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect P → IsIso (pullSheafHomComparison g P M)
+    (smallEtaleRingedSite B S hS Y.obj
+        Y.property).IsPerfect P → IsIso (pullSheafHomComparison g P M)
 
 end AlgebraicGeometry.Space
 

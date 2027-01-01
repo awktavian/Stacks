@@ -90,7 +90,7 @@ theorem exists_family_data (N : ℕ) (hV : Module.finrank k V = N + 1)
         topologicalKrullDim (projectiveSpaceOfModule k V) ≤
       topologicalKrullDim ↥(C : Set (projectiveSpaceOfModule k V)) + topologicalKrullDim ↥X)
     {ι : Type*} [Finite ι] (T : ι → Set (projectiveSpaceOfModule k V))
-    (hTX : ∀ i, T i ⊆ X) (hTc : ∀ i, IsClosed {x : X | x.1 ∈ T i})
+    (hTX : ∀ i, T i ⊆ X) (hTc : ∀ i, IsClosed {x : X | x.val ∈ T i})
     (hTirr : ∀ i, IsIrreducible (T i)) (r : ℕ)
     (hTd : ∀ i, topologicalKrullDim ↥(T i) = (r : WithBot ℕ∞)) :
     ∃ Cfam : IrreducibleCloseds

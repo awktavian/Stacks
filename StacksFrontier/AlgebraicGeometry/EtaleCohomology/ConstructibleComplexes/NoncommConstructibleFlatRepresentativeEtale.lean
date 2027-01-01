@@ -75,7 +75,6 @@ theorem isRepresentedByConstructibleFlatEtaleComplex_of_projective_cokernel
   let ε := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)
   let ρ := etaleModulesToSmallEtale B X Λ
   let σ := ε.functor
-  have : σ.Additive := Functor.additive_of_preserves_binary_products _
   let K₂ := ρ.mapDerivedCategory.obj K
   let eH : ∀ i : ℤ, (DerivedCategory.homologyFunctor _ i).obj K₂ ≅
       ρ.obj ((DerivedCategory.homologyFunctor _ i).obj K) := fun i =>

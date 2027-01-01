@@ -256,12 +256,15 @@ def freeEvaluationIso (F : s.Cᵒᵖ ⥤ Type (max w uD vD uC vC)) (V : s.base.C
     exact ConcreteCategory.congr_hom (pointRingMap_comp_map s hA O θ.unop (op V)) b)
 
 /-- `X ↦ O(V)[X]` preserves coproducts. -/
-instance preservesColimitsOfShape_freeModuleAb (V : s.base.C) (K : Type (max w uD vD uC vC)) :
+theorem preservesColimitsOfShape_freeModuleAb (V : s.base.C) (K : Type (max w uD vD uC vC)) :
     PreservesColimitsOfShape (Discrete K) (freeModuleAb O V) :=
   have : PreservesColimitsOfSize.{max w uD vD uC vC, max w uD vD uC vC}
       (ModuleCat.free (O.obj (op V))) :=
     (ModuleCat.adj (O.obj (op V))).leftAdjoint_preservesColimits
   inferInstance
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.preservesColimitsOfShape_freeModuleAb
 
 variable (hres : ∀ (V : s.base.C) (W : s.p.Fiber V),
   ∃ f : (Functor.Fiber.inducedFunctor (Functor.congr_obj hA V)).op ⋙ yoneda.obj W ⟶

@@ -131,9 +131,9 @@ def gradedSplitOfDegreewiseSplit :
     dsimp at h
     rw [Cochain.add_v,
       dgCategory_comp_v (B := B) (show (0 : ℤ) + 0 = 0 from rfl)
-        (cocycleOfSplitF S).1 (gradedRetractionOfSplit S σ) p p p (add_zero p) (add_zero p),
+        (cocycleOfSplitF S).val (gradedRetractionOfSplit S σ) p p p (add_zero p) (add_zero p),
       dgCategory_comp_v (B := B) (show (0 : ℤ) + 0 = 0 from rfl)
-        (gradedSectionOfSplit S σ) (cocycleOfSplitG S).1 p p p (add_zero p) (add_zero p),
+        (gradedSectionOfSplit S σ) (cocycleOfSplitG S).val p p p (add_zero p) (add_zero p),
       dgCategory_id_v]
     simp only [cocycleOfSplitF, cocycleOfSplitG, gradedRetractionOfSplit, gradedSectionOfSplit,
       Cochain.ofHoms_v, Cochain.ofHom_v]
@@ -162,7 +162,7 @@ commutator `s ≫ d - d ≫ s`, and its second term dies against `π` because `�
 @[stacks 09P6 "the connecting morphism of a degreewise split sequence of complexes"]
 theorem connectingHom_gradedSplitOfDegreewiseSplit :
     DGCategory.GradedSplitShortExact.connectingHom (gradedSplitOfDegreewiseSplit S σ) =
-      (cocycleOfDegreewiseSplit S σ).1 := by
+      (cocycleOfDegreewiseSplit S σ).val := by
   ext p q hpq
   obtain rfl : q = p + 1 := by omega
   have hsr : (σ (p + 1)).s ≫ (σ (p + 1)).r = 0 := (σ (p + 1)).s_r

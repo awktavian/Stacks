@@ -52,8 +52,8 @@ public theorem overLiftClassEquiv_liftClassOfOneMorphism_overMap (M : SiteModule
     (overLiftClassEquiv X₀ (oneMorphism_obj_eq A B S hS toS hA _ _ (Over.map g)
         (overMap_comp_forget g) x hx) (squareZeroArrow A B S hS toS hA M)
         (liftClassOfOneMorphism A B S hS toS hA (Over.forget X₁) (Over.forget X₀) (Over.map g)
-          (overMap_comp_forget g) x hx M c)).1 =
-      (overLiftClassEquiv X₁ hx (squareZeroArrow A B S hS toS hA M) c).1 ≫ g := by
+          (overMap_comp_forget g) x hx M c)).val =
+      (overLiftClassEquiv X₁ hx (squareZeroArrow A B S hS toS hA M) c).val ≫ g := by
   induction c using Quotient.ind with
   | _ t =>
     rw [liftClassOfOneMorphism_mk, overLiftClassEquiv_mk, overLiftClassEquiv_mk]
@@ -88,14 +88,14 @@ public theorem bijective_liftClassOfOneMorphism_overMap
   · apply (overLiftClassEquiv X₁ hx aa).injective
     apply Subtype.ext
     apply huniq
-    · rw [((overLiftClassEquiv X₁ hx aa) c₁).2, ((overLiftClassEquiv X₁ hx aa) c₂).2]
+    · rw [((overLiftClassEquiv X₁ hx aa) c₁).property, ((overLiftClassEquiv X₁ hx aa) c₂).property]
     · rw [← overLiftClassEquiv_liftClassOfOneMorphism_overMap A toS hA g hx M c₁,
         ← overLiftClassEquiv_liftClassOfOneMorphism_overMap A toS hA g hx M c₂, hc]
   · set k := ((overLiftClassEquiv X₀ (oneMorphism_obj_eq A B S hS toS hA _ _ (Over.map g)
-      (overMap_comp_forget g) x hx) aa) c).1
+      (overMap_comp_forget g) x hx) aa) c).val
     have hk : aa ≫ k = eqToHom _ ≫ ((Over.map g).obj x).hom :=
       ((overLiftClassEquiv X₀ (oneMorphism_obj_eq A B S hS toS hA _ _ (Over.map g)
-        (overMap_comp_forget g) x hx) aa) c).2
+        (overMap_comp_forget g) x hx) aa) c).property
     set x₀ : algebraOver A B S hS toS hA ⟶ X₁ := eqToHom hx.symm ≫ x.hom
     have hk' : aa ≫ k = x₀ ≫ g := by
       rw [hk]

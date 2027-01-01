@@ -80,8 +80,6 @@ universe u
 
 namespace Stacks.ProjTwistSection
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
     (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -117,7 +115,7 @@ theorem mem_basicOpen_of_mem_nonvanishingOpen_homogeneousSection
   obtain ⟨r, hr⟩ := (Stacks.SheafOfModules.bijective_smul_of_subset_nonvanishingLocus
     L s V (fun y hy => hy.1)).2 (trivializingSection 𝒮 hg 1 hVg)
   have key := congrArg Subtype.val hr
-  have key2 : HomogeneousLocalization.val (r.1 ⟨x, hxV⟩) *
+  have key2 : HomogeneousLocalization.val (r.val ⟨x, hxV⟩) *
       Localization.mk f (1 : x.asHomogeneousIdeal.toIdeal.primeCompl)
       = trivializingFun 𝒮 1 hVg ⟨x, hxV⟩ := congrFun key ⟨x, hxV⟩
   have hunit : IsUnit (trivializingFun 𝒮 1 hVg ⟨x, hxV⟩) := isUnit_trivializingFun 𝒮 1 hVg _

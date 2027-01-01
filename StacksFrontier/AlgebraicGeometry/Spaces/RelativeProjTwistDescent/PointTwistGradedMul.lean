@@ -70,7 +70,8 @@ theorem modulePullback_map_representedTensorChartMul_comp_of_heq
         quasicoherentPullbackMap B S hS g m ≫ ΘK =
       quasicoherentTensorHom B S hS V ΘM ΘN ≫ m')
     {X Y : AlgebraicSpaces B S hS} (a : X ⟶ Y)
-    {Gi Gj Gk : Modules.{u, u} B S hS Y.1 Y.2} {Li Lj Lk : Modules.{u, u} B S hS X.1 X.2}
+    {Gi Gj Gk : Modules.{u, u} B S hS Y.obj Y.property}
+    {Li Lj Lk : Modules.{u, u} B S hS X.obj X.property}
     (ρi : (modulePullback B S hS a).obj Gi ⟶ Li) (ρj : (modulePullback B S hS a).obj Gj ⟶ Lj)
     (ρk : (modulePullback B S hS a).obj Gk ⟶ Lk) (μG : Gi ⊗ Gj ⟶ Gk) (μL : Li ⊗ Lj ⟶ Lk)
     (hX : X = ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩)
@@ -109,7 +110,7 @@ theorem modulePullback_map_representedUnitChartHom_comp_of_heq
     (hν : (quasicoherentPullbackUnitIso B S hS g).inv ≫ quasicoherentPullbackMap B S hS g ν ≫ ΘK =
       ν')
     {X Y : AlgebraicSpaces B S hS} (a : X ⟶ Y)
-    {G : Modules.{u, u} B S hS Y.1 Y.2} {L : Modules.{u, u} B S hS X.1 X.2}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} {L : Modules.{u, u} B S hS X.obj X.property}
     (ρ : (modulePullback B S hS a).obj G ⟶ L)
     (νG : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ G)
     (νL : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ L)
@@ -136,14 +137,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A unit square `h^*𝒪 ≅ 𝒪`, `h^*ν`, `e` transported along equations of the two spaces, the
 morphism `h` and the data; used to pass between two spellings of the spaces of `h`. -/
 theorem modulePullbackUnitIso_inv_comp_map_comp_eq_of_heq {Z Z₂ X X₂ : AlgebraicSpaces B S hS}
-    {h₂ : Z₂ ⟶ X₂} {T₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
+    {h₂ : Z₂ ⟶ X₂} {T₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
     {ν₂ : SheafOfModules.unit (structureRingSheaf B S hS X₂) ⟶ T₂}
-    {G₂ : Modules.{u, u} B S hS Z₂.1 Z₂.2} {e₂ : (modulePullback B S hS h₂).obj T₂ ⟶ G₂}
+    {G₂ : Modules.{u, u} B S hS Z₂.obj Z₂.property} {e₂ : (modulePullback B S hS h₂).obj T₂ ⟶ G₂}
     {νG₂ : SheafOfModules.unit (structureRingSheaf B S hS Z₂) ⟶ G₂}
     (H : (modulePullbackUnitIso B S hS h₂).inv ≫ (modulePullback B S hS h₂).map ν₂ ≫ e₂ = νG₂)
-    (h : Z ⟶ X) {T : Modules.{u, u} B S hS X.1 X.2}
+    (h : Z ⟶ X) {T : Modules.{u, u} B S hS X.obj X.property}
     (ν : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶ T)
-    {G : Modules.{u, u} B S hS Z.1 Z.2} (e : (modulePullback B S hS h).obj T ⟶ G)
+    {G : Modules.{u, u} B S hS Z.obj Z.property} (e : (modulePullback B S hS h).obj T ⟶ G)
     (νG : SheafOfModules.unit (structureRingSheaf B S hS Z) ⟶ G)
     (hZ : Z₂ = Z) (hX : X₂ = X) (hh : HEq h₂ h) (hT : HEq T₂ T) (hν : HEq ν₂ ν) (hG : HEq G₂ G)
     (he : HEq e₂ e) (hνG : HEq νG₂ νG) :
@@ -154,15 +155,15 @@ theorem modulePullbackUnitIso_inv_comp_map_comp_eq_of_heq {Z Z₂ X X₂ : Algeb
 /-- A multiplication square through Stacks 03EL transported along equations of the two spaces,
 the morphism `h` and the data; used to pass between two spellings of the spaces of `h`. -/
 theorem modulePullbackTensorIso_inv_comp_map_comp_eq_of_heq {Z Z₂ X X₂ : AlgebraicSpaces B S hS}
-    {h₂ : Z₂ ⟶ X₂} {T₁' T₂' T₃' : Modules.{u, u} B S hS X₂.1 X₂.2} {μ' : T₁' ⊗ T₂' ⟶ T₃'}
-    {G₁' G₂' G₃' : Modules.{u, u} B S hS Z₂.1 Z₂.2}
+    {h₂ : Z₂ ⟶ X₂} {T₁' T₂' T₃' : Modules.{u, u} B S hS X₂.obj X₂.property} {μ' : T₁' ⊗ T₂' ⟶ T₃'}
+    {G₁' G₂' G₃' : Modules.{u, u} B S hS Z₂.obj Z₂.property}
     {e₁' : (modulePullback B S hS h₂).obj T₁' ⟶ G₁'} {e₂' : (modulePullback B S hS h₂).obj T₂' ⟶
         G₂'}
     {e₃' : (modulePullback B S hS h₂).obj T₃' ⟶ G₃'} {μG' : G₁' ⊗ G₂' ⟶ G₃'}
     (H : (modulePullbackTensorIso B S hS h₂ T₁' T₂').inv ≫ (modulePullback B S hS h₂).map μ' ≫ e₃' =
       (e₁' ⊗ₘ e₂') ≫ μG')
-    (h : Z ⟶ X) {T₁ T₂ T₃ : Modules.{u, u} B S hS X.1 X.2} (μ : T₁ ⊗ T₂ ⟶ T₃)
-    {G₁ G₂ G₃ : Modules.{u, u} B S hS Z.1 Z.2}
+    (h : Z ⟶ X) {T₁ T₂ T₃ : Modules.{u, u} B S hS X.obj X.property} (μ : T₁ ⊗ T₂ ⟶ T₃)
+    {G₁ G₂ G₃ : Modules.{u, u} B S hS Z.obj Z.property}
     (e₁ : (modulePullback B S hS h).obj T₁ ⟶ G₁) (e₂ : (modulePullback B S hS h).obj T₂ ⟶ G₂)
     (e₃ : (modulePullback B S hS h).obj T₃ ⟶ G₃) (μG : G₁ ⊗ G₂ ⟶ G₃)
     (hZ : Z₂ = Z) (hX : X₂ = X) (hh : HEq h₂ h) (hT₁ : HEq T₁' T₁) (hT₂ : HEq T₂' T₂)
@@ -176,13 +177,13 @@ theorem modulePullbackTensorIso_inv_comp_map_comp_eq_of_heq {Z Z₂ X X₂ : Alg
 /-- An equation `c''^*e ≫ ρ = χ` transported along equations of the spaces, the morphisms and the
 data; used to pass a chart description between two spellings of the spaces of `h`. -/
 theorem modulePullback_map_comp_eq_of_heq {Z Z₂ X X₂ U'' : AlgebraicSpaces B S hS}
-    {c''₁ : U'' ⟶ Z} {h : Z ⟶ X} {T : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Z.1 Z.2} {L₁ : Modules.{u, u} B S hS U''.1 U''.2}
+    {c''₁ : U'' ⟶ Z} {h : Z ⟶ X} {T : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Z.obj Z.property} {L₁ : Modules.{u, u} B S hS U''.obj U''.property}
     {e : (modulePullback B S hS h).obj T ⟶ G} {ρ₁ : (modulePullback B S hS c''₁).obj G ⟶ L₁}
     {χ₁ : (modulePullback B S hS c''₁).obj ((modulePullback B S hS h).obj T) ⟶ L₁}
     (H : (modulePullback B S hS c''₁).map e ≫ ρ₁ = χ₁)
-    (c'' : U'' ⟶ Z₂) (h₂ : Z₂ ⟶ X₂) {T₂ : Modules.{u, u} B S hS X₂.1 X₂.2}
-    {G₂ : Modules.{u, u} B S hS Z₂.1 Z₂.2} {L : Modules.{u, u} B S hS U''.1 U''.2}
+    (c'' : U'' ⟶ Z₂) (h₂ : Z₂ ⟶ X₂) {T₂ : Modules.{u, u} B S hS X₂.obj X₂.property}
+    {G₂ : Modules.{u, u} B S hS Z₂.obj Z₂.property} {L : Modules.{u, u} B S hS U''.obj U''.property}
     (e₂ : (modulePullback B S hS h₂).obj T₂ ⟶ G₂)
     (ρ : (modulePullback B S hS c'').obj G₂ ⟶ L)
     (χ : (modulePullback B S hS c'').obj ((modulePullback B S hS h₂).obj T₂) ⟶ L)
@@ -197,10 +198,10 @@ product of two inverse images of quasi-coherent modules into a quasi-coherent mo
 theorem presentationAtlas_map_injective_of_tensorObj {X Y : AlgebraicSpaces B S hS}
     (P : Presentation B S hS X.obj X.property)
     (h : (⟨X.obj, X.property⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-    {T₁ T₂ : Modules.{u, u} B S hS Y.1 Y.2} (hT₁ : T₁.IsQuasicoherentOnSite)
+    {T₁ T₂ : Modules.{u, u} B S hS Y.obj Y.property} (hT₁ : T₁.IsQuasicoherentOnSite)
     (hT₂ : T₂.IsQuasicoherentOnSite)
-    {G : Modules.{u, u} B S hS (⟨X.obj, X.property⟩ : AlgebraicSpaces B S hS).1
-      (⟨X.obj, X.property⟩ : AlgebraicSpaces B S hS).2}
+    {G : Modules.{u, u} B S hS (⟨X.obj, X.property⟩ : AlgebraicSpaces B S hS).obj
+      (⟨X.obj, X.property⟩ : AlgebraicSpaces B S hS).property}
     (hG : G.IsQuasicoherentOnSite) :
     ∀ φ ψ : (modulePullback B S hS h).obj T₁ ⊗ (modulePullback B S hS h).obj T₂ ⟶ G,
       (modulePullback B S hS (presentationAtlas P)).map φ =
@@ -731,7 +732,7 @@ variable (s : RelativeProjSituation.{u, m})
 section Point
 
 variable (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- **The base change identification of Stacks 084D is unital**: for a scheme point `f : T ⟶ X`,
 the identification `(T ×_X P ⟶ P)^*𝒪_P(0) ≅ 𝒪(0)^a` carries the inverse image of the unit

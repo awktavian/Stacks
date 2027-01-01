@@ -44,7 +44,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hE : E.IsQuasicoherentOnSite) (hb : SymmetricAlgebraBounded X E)
   {X' : AlgebraicSpaces B S hS} (g : X' ⟶ X)
   (hb' : SymmetricAlgebraBounded X' ((modulePullback B S hS g).obj E))
-  {T T' : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.1) (v : yoneda.obj T' ⟶ X'.1) (h : T' ⟶ T)
+  {T T' : BigFppfOver B S hS} (u : yoneda.obj T ⟶ X.obj) (v : yoneda.obj T' ⟶ X'.obj) (h : T' ⟶ T)
   (hvh : v ≫ g.hom = yoneda.map h ≫ u)
 
 /-! ### The comparison of fibres -/
@@ -225,14 +225,14 @@ theorem sectionFibreLift_baseChange_outer_w :
 piece, followed by the map of conormal algebras through `κ`, is the map of conormal algebras. -/
 theorem modulePullback_map_comp_inv_conormalAlgebraPieceSquareMapOfIso
     {U₀ X₀ Z₀ ZU₀ : AlgebraicSpaces B S hS} (p : ZU₀ ⟶ Z₀) (iU : ZU₀ ⟶ U₀) (i : Z₀ ⟶ X₀)
-    (φ : U₀ ⟶ X₀) (hsq : iU ≫ φ = p ≫ i) (n : ℤ) {M N : Modules.{u, u} B S hS Z₀.1 Z₀.2}
+    (φ : U₀ ⟶ X₀) (hsq : iU ≫ φ = p ≫ i) (n : ℤ) {M N : Modules.{u, u} B S hS Z₀.obj Z₀.property}
     (κ : M ≅ (conormalAlgebra B S hS i).piece n) (a : N ⟶ (conormalAlgebra B S hS i).piece n) :
     (modulePullback B S hS p).map (a ≫ κ.inv) ≫
         conormalAlgebraPieceSquareMapOfIso B S hS p iU i φ hsq n κ =
       (modulePullback B S hS p).map a ≫ conormalAlgebraPieceSquareMap B S hS p iU i φ hsq n :=
   (congrArg (· ≫ conormalAlgebraPieceSquareMapOfIso B S hS p iU i φ hsq n κ)
     ((modulePullback B S hS p).map_comp a κ.inv)).trans ((Category.assoc _ _ _).trans
-      (congrArg (_ ≫ ·) (Iso.map_inv_hom_id_assoc κ (modulePullback B S hS p) _)))
+      (congrArg (_ ≫ ·) (Iso.inv_hom_id_map_assoc κ (modulePullback B S hS p) _)))
 
 /-- **Two stacked squares through identifications of the pieces**: `p₂^*` of the map of conormal
 algebras of the first square read through `κ` and `κ'`, followed by the map of the second square
@@ -242,8 +242,9 @@ theorem modulePullback_map_conormalAlgebraPieceSquareMapOfIsos_comp
     (iU₁ : Z₁ ⟶ U₁) (φ₁ : U₁ ⟶ X₀) (p₂ : Z₂ ⟶ Z₁) (iU₂ : Z₂ ⟶ U₂) (φ₂ : U₂ ⟶ U₁)
     (h₁ : iU₁ ≫ φ₁ = p₁ ≫ i) (h₂ : iU₂ ≫ φ₂ = p₂ ≫ iU₁)
     (h₁₂ : iU₂ ≫ (φ₂ ≫ φ₁) = (p₂ ≫ p₁) ≫ i) (n : ℤ)
-    {M : Modules.{u, u} B S hS Z₀.1 Z₀.2} (κ : M ≅ (conormalAlgebra B S hS i).piece n)
-    {M' : Modules.{u, u} B S hS Z₁.1 Z₁.2} (κ' : M' ≅ (conormalAlgebra B S hS iU₁).piece n) :
+    {M : Modules.{u, u} B S hS Z₀.obj Z₀.property} (κ : M ≅ (conormalAlgebra B S hS i).piece n)
+    {M' : Modules.{u, u} B S hS Z₁.obj Z₁.property} (κ' : M' ≅
+        (conormalAlgebra B S hS iU₁).piece n) :
     (modulePullback B S hS p₂).map
         (conormalAlgebraPieceSquareMapOfIsos B S hS p₁ iU₁ i φ₁ h₁ n κ κ') ≫
       conormalAlgebraPieceSquareMapOfIso B S hS p₂ iU₂ iU₁ φ₂ h₂ n κ' =
@@ -268,11 +269,13 @@ along `h` and `u` followed by the map of conormal algebras of the outer square i
 chart isomorphism at `u` followed by the map of the square of sections `k'_v`, `k_u`. -/
 theorem sectionConormalTargetBaseChangeHom_paste_right (hu : IsEtale B S hS u) :
     (modulePullbackCompIso B S hS (yonedaSpaceMap h) (pointHom u)).hom.app
-      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≫
       eqToHom (congrArg (fun k : yonedaSpace B S hS T' ⟶ X => (modulePullback B S hS k).obj
-        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))))
         (ObjectProperty.hom_ext _ hvh : pointHom v ≫ g = yonedaSpaceMap h ≫ pointHom u).symm) ≫
@@ -332,7 +335,9 @@ theorem sectionConormalTargetPointHom_baseChange_eq :
 theorem sectionConormalTargetBaseChangeHom_eq :
     sectionConormalTargetBaseChangeHom X E hE hb σ hσ g hb' σ' hσ' comm =
       conormalAlgebraPieceSquareMapOfIsos B S hS g σ' σ (projectiveBundleBaseChange X E hE hb g hb')
-      comm 1 (M := (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2
+      comm 1 (M :=
+          (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property
       σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))))
@@ -352,7 +357,8 @@ theorem sectionConormalTargetBaseChangeHom_comp_pointHom_eq :
     (modulePullback B S hS (pointHom v)).map
       (conormalAlgebraPieceSquareMapOfIsos B S hS g σ' σ
       (projectiveBundleBaseChange X E hE hb g hb') comm 1
-      (M := (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+      (M := (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))))
             (sectionConormalTargetPieceIso X E hE hb σ hσ)
@@ -383,7 +389,8 @@ theorem conormalAlgebraPieceSquareMapOfIsos_baseChange_paste_left :
     (modulePullback B S hS (pointHom v)).map
       (conormalAlgebraPieceSquareMapOfIsos B S hS g σ' σ
       (projectiveBundleBaseChange X E hE hb g hb') comm 1
-      (M := (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+      (M := (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))))
             (sectionConormalTargetPieceIso X E hE hb σ hσ)
@@ -406,7 +413,8 @@ theorem conormalAlgebraPieceSquareMapOfIsos_baseChange_paste_left :
             (sectionConormalTargetPieceIso X' ((modulePullback B S hS g).obj E)
             (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ') =
     (modulePullbackCompIso B S hS (pointHom v) g).hom.app
-      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≫
             (conormalAlgebraPieceSquareMapOfIso B S hS (pointHom v ≫ g)
@@ -431,7 +439,8 @@ theorem sectionConormalTargetBaseChangeHom_paste_left :
       sectionConormalTargetPointHom X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v =
     (modulePullbackCompIso B S hS (pointHom v) g).hom.app
-      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≫
             (conormalAlgebraPieceSquareMapOfIso B S hS (pointHom v ≫ g)
@@ -459,16 +468,19 @@ theorem sectionConormalTargetBaseChangeHom_paste (hu : IsEtale B S hS u) :
       sectionConormalTargetPointHom X' ((modulePullback B S hS g).obj E)
         (isQuasicoherentOnSite_modulePullback_projectiveBundle X E hE g) hb' σ' hσ' T' v =
     (modulePullbackCompIso B S hS (pointHom v) g).hom.app
-      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+      (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≫
       eqToHom (congrArg (fun k : yonedaSpace B S hS T' ⟶ X => (modulePullback B S hS k).obj
-        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+          X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))))
         (ObjectProperty.hom_ext _ hvh : pointHom v ≫ g = yonedaSpaceMap h ≫ pointHom u)) ≫
       (modulePullbackCompIso B S hS (yonedaSpaceMap h) (pointHom u)).inv.app
-        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+            X.property σ.hom
         (isImmersion_of_isClosedImmersion B S hS
           (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≫
       (modulePullback B S hS (yonedaSpaceMap h)).map

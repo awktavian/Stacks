@@ -59,9 +59,11 @@ lemma structureFunctor_fiber_isThin [pT.Faithful] (c : 𝒞) :
   refine fun P Q => ⟨fun f g => Functor.Fiber.hom_ext ?_⟩
   refine hom_ext_of_faithful ?_
   have hf : (structureFunctor pT p (structureFunctor p p (𝟭 𝒞) p p) y
-      (diagonal (Functor.comp_id p))).IsHomLift (𝟙 c) (Functor.Fiber.fiberInclusion.map f) := f.2
+      (diagonal (Functor.comp_id p))).IsHomLift (𝟙 c) (Functor.Fiber.fiberInclusion.map
+          f) := f.property
   have hg : (structureFunctor pT p (structureFunctor p p (𝟭 𝒞) p p) y
-      (diagonal (Functor.comp_id p))).IsHomLift (𝟙 c) (Functor.Fiber.fiberInclusion.map g) := g.2
+      (diagonal (Functor.comp_id p))).IsHomLift (𝟙 c) (Functor.Fiber.fiberInclusion.map
+          g) := g.property
   have ha := isHomLift_a_of_isHomLift (𝟙 c) (Functor.Fiber.fiberInclusion.map f)
   have hb := isHomLift_a_of_isHomLift (𝟙 c) (Functor.Fiber.fiberInclusion.map g)
   apply pT.map_injective
@@ -73,8 +75,8 @@ lemma structureFunctor_fiber_isThin [pT.Faithful] (c : 𝒞) :
 def structureTwist {c : 𝒞}
     (P : (structureFunctor pT p (structureFunctor p p (𝟭 𝒞) p p) y
       (diagonal (Functor.comp_id p))).Fiber c) :
-    Σ t : {t : 𝒯 // pT.obj t = c}, ((y.obj t.1).x ⟶ (y.obj t.1).y) :=
-  ⟨⟨P.1.x, P.1.hx.trans P.2⟩, twist P.1⟩
+    Σ t : {t : 𝒯 // pT.obj t = c}, ((y.obj t.val).x ⟶ (y.obj t.val).y) :=
+  ⟨⟨P.val.x, P.val.hx.trans P.property⟩, twist P.val⟩
 
 /-- Two objects of a fibre of the structure functor of `𝒯 ×_{y, 𝒮 × 𝒮, Δ} 𝒮` with the same
 `𝒯`-component and the same twist are isomorphic. -/
@@ -144,7 +146,7 @@ of the size of the morphisms of the ambient category. -/
 lemma small_overMap_fiber {C : Type*} [Category.{u} C] {X Y : C} (f : X ⟶ Y) (c : Over Y) :
     Small.{u} {t : Over X // (Over.map f).obj t = c} := by
   refine small_of_injective
-    (f := fun t => eqToHom (congrArg Comma.left t.2).symm ≫ t.1.hom) ?_
+    (f := fun t => eqToHom (congrArg Comma.left t.property).symm ≫ t.val.hom) ?_
   rintro ⟨⟨tl, ⟨⟩, th⟩, ht⟩ ⟨⟨tl', ⟨⟩, th'⟩, ht'⟩ h
   obtain rfl : tl = c.left := congrArg Comma.left ht
   obtain rfl : tl' = c.left := congrArg Comma.left ht'
@@ -155,7 +157,7 @@ lemma small_overMap_fiber {C : Type*} [Category.{u} C] {X Y : C} (f : X ⟶ Y) (
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
   (V : BigFppfOver B S hS)
-  (y : BigFppfOver B V.left.1 V.left.2 ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
+  (y : BigFppfOver B V.left.obj V.left.property ⥤ (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj)
 
 /-- The 2-fibre product `𝒴 = (Sch/V)_{fppf} ×_{y, 𝒳 × 𝒳, Δ} 𝒳` of the proof of Stacks 07Y5, as a
 category over `(Sch/S)_{fppf}` through its structure functor. -/

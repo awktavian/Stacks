@@ -70,40 +70,40 @@ sections of `f_*O` over an étale scheme chart `V` of `Y` carry the ring structu
 along the direct image, and this is the projection to the sections of `O` over an étale scheme
 chart of `X` above `X ×_Y V`. -/
 noncomputable def directImageRingSectionsHom (f : X ⟶ Y)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (V : SmallEtale B S hS Y.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
-    (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
+    (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
         (smallEtaleDirectImage B S hS f) O).obj.obj (op V) ⟶ O.obj.obj j.right :=
-  pullbackRingSectionsHom (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
+  pullbackRingSectionsHom (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
     (smallEtaleDirectImage B S hS f) O (op V) j.right
     (directImageChartProjection B S hS f V j)
 
 /-- On sections the ring homomorphism is the chart projection. -/
 @[simp]
 theorem directImageRingSectionsHom_apply (f : X ⟶ Y)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (V : SmallEtale B S hS Y.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (a : ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS Y.1) (smallEtaleDirectImage B S hS f) O).obj.obj (op V))) :
+      (SmallEtale.topology B S hS Y.obj) (smallEtaleDirectImage B S hS f) O).obj.obj (op V))) :
     (directImageRingSectionsHom B S hS f O V j).hom a =
       (directImageChartProjection B S hS f V j).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj O) a := rfl
 
 /-- At the structure sheaf of `X`, `AlgebraicGeometry.Space.directImageRingSectionsHom` is
 `AlgebraicGeometry.Space.directImageChartProjectionRingHom`. -/
 theorem directImageRingSectionsHom_structureRingSheaf (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     directImageRingSectionsHom B S hS f (structureRingSheaf B S hS X) V j =
       directImageChartProjectionRingHom B S hS f V j := rfl
 
 /-- The ring homomorphism commutes with the direct image of a morphism of sheaves of rings. -/
 theorem directImageRingSectionsHom_pullbackRingSheafMap (f : X ⟶ Y)
-    {O O' : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}} (φ : O ⟶ O')
-    (V : SmallEtale B S hS Y.1)
+    {O O' : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}} (φ : O ⟶ O')
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
-    (pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+    (pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleDirectImage B S hS f) φ).hom.app (op V) ≫
         directImageRingSectionsHom B S hS f O' V j =
       directImageRingSectionsHom B S hS f O V j ≫ φ.hom.app j.right :=
@@ -115,9 +115,9 @@ theorem directImageRingSectionsHom_pullbackRingSheafMap (f : X ⟶ Y)
 /-- The chart projection of a direct image is bijective at an index whose structure morphism is
 invertible. -/
 theorem bijective_directImageChartProjection_of_isIso_hom (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (hj : IsIso j.hom.unop) (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (hj : IsIso j.hom.unop) (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     Function.Bijective ((directImageChartProjection B S hS f V j).app F) := by
   have hπ : Function.Bijective
       ((ranChartCone B S hS X F.obj (chartBaseChange B S hS f V)).π.app j) :=
@@ -147,12 +147,12 @@ theorem bijective_directImageChartProjection_of_isIso_hom (f : X ⟶ Y)
 /-- At an index whose structure morphism is invertible, the chart projection from the sections of
 `f_*O` over `V` to the sections of `O` over the chart naming `X ×_Y V` is bijective. -/
 theorem bijective_directImageRingSectionsHom_of_isIso_hom (f : X ⟶ Y)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (V : SmallEtale B S hS Y.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj : IsIso j.hom.unop) :
     Function.Bijective (directImageRingSectionsHom B S hS f O V j).hom := by
   have h := bijective_directImageChartProjection_of_isIso_hom B S hS f V j hj
-    ((sheafCompose (SmallEtale.topology B S hS X.1)
+    ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (CategoryTheory.forget RingCat.{u})).obj O)
   refine ⟨fun a b hab ↦ h.1 ?_, fun y ↦ ?_⟩
   · exact (directImageRingSectionsHom_apply B S hS f O V j a).symm.trans
@@ -162,7 +162,7 @@ theorem bijective_directImageRingSectionsHom_of_isIso_hom (f : X ⟶ Y)
 
 /-- The same as an isomorphism of `RingCat`. -/
 theorem isIso_directImageRingSectionsHom_of_isIso_hom (f : X ⟶ Y)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (V : SmallEtale B S hS Y.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj : IsIso j.hom.unop) :
     IsIso (directImageRingSectionsHom B S hS f O V j) :=
@@ -176,8 +176,8 @@ of `Y` are the sections of `O` over the base-changed chart `V ×_Y X`, as an iso
 rings. -/
 noncomputable def directImageRingSectionsRingEquiv (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (V : SmallEtale B S hS Y.1) :
-    ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (V : SmallEtale B S hS Y.obj) :
+    ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS Y.obj)
         (smallEtaleDirectImage B S hS f) O).obj.obj (op V)) ≃+*
       ToType (O.obj.obj (op ((smallBaseChange B S hS f hf).obj V))) :=
   RingEquiv.ofBijective
@@ -190,13 +190,13 @@ noncomputable def directImageRingSectionsRingEquiv (f : X ⟶ Y)
 @[simp]
 theorem directImageRingSectionsRingEquiv_apply (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (V : SmallEtale B S hS Y.1)
+    (O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (V : SmallEtale B S hS Y.obj)
     (a : ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS Y.1) (smallEtaleDirectImage B S hS f) O).obj.obj (op V))) :
+      (SmallEtale.topology B S hS Y.obj) (smallEtaleDirectImage B S hS f) O).obj.obj (op V))) :
     directImageRingSectionsRingEquiv B S hS f hf O V a =
       (directImageChartProjection B S hS f V
           (smallBaseChangeIndex B S hS f hf V)).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj O) a := rfl
 
 end AlgebraicGeometry.Space

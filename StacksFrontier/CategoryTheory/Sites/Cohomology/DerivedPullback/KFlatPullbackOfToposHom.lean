@@ -64,16 +64,16 @@ terms, so its cycles are flat by Stacks 0G7C and `f^*M` is K-flat through the ca
 truncations; `f^*Λ` is K-flat because `f^*` commutes with the colimit degreewise; and pulling the
 kernel sequence back keeps it short exact by Stacks 0G6R, whence `f^*K` is K-flat by Stacks 0G7B.
 
-*Universes.*  Both ringed topoi are at `AlgebraicGeometry.RingedTopos.{u, u, u}`.  The narrowing
+*Universes.*  Both ringed topoi are at `AlgebraicGeometry.RingedSite.{u, u, u}`.  The narrowing
 is inherited, but **not** from Stacks 06YS: that is
 `Stacks.SheafOfModules.KFlatResolution.exists_kFlatResolution_ofSize`, whose three universes are
 independent, and the class it resolves,
 `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.IsKFlat`, is stated at independent
-universes too, so both reach an `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`.  What narrows this
-file is the pair of inputs named above.  Writing `RingedTopos.{v₁, u₁, w₁}` for morphisms,
-objects and sections, `Stacks.Sheaves.RingedToposModules.isFlat_pullbackModules` (05VD) and
+universes too, so both reach an `AlgebraicGeometry.RingedSite.{u + 1, u, u}`.  What narrows this
+file is the pair of inputs named above.  Writing `RingedSite.{u₁, v₁, w₁}` for objects,
+morphisms and sections, `Stacks.Sheaves.RingedToposModules.isFlat_pullbackModules` (05VD) and
 `Stacks.Sheaves.RingedToposModules.shortExact_map_pullbackModules` (0G6R) are stated for
-`Y : RingedTopos.{v', u', max u' v'}` and `X : RingedTopos.{v, max u v, max u v}`, so the section
+`Y : RingedSite.{u', v', max u' v'}` and `X : RingedSite.{max u v, v, max u v}`, so the section
 universe of each must dominate its site universes; a site whose objects lie *above* the sections
 is not an instance of either, and no instantiation exists, `max (u + 1) u` being `u + 1` and not
 `u`.  Their own narrowing is recorded in
@@ -112,7 +112,7 @@ open AlgebraicGeometry.RingedToposHom
 open Stacks.SheafOfModules.KFlatOfSize (isFlat_truncLE_X_ofSize
   kernelSequence_resolution_facts_ofSize)
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]

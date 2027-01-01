@@ -218,8 +218,8 @@ def veroneseOfRingHom (Φ : A →+* sectionRing L)
           DirectSum.add_apply]
         exact map_add (Stacks.SectionRingGeometric.schemeGlobalSectionsAddEquiv Y _) _ _
   map_mul n m a b ab hab := by
-    have ha : (a : A) ∈ 𝒜 n := by simpa using a.2
-    have hb : (b : A) ∈ 𝒜 m := by simpa using b.2
+    have ha : (a : A) ∈ 𝒜 n := by simpa using a.property
+    have hb : (b : A) ∈ 𝒜 m := by simpa using b.property
     have h1 : Φ (ab : A) = DirectSum.of (powSections L) (n + m)
         (mul ((Φ (a : A)) n) ((Φ (b : A)) m)) := by
       rw [← Stacks.SectionProduct.of_mul_of L n m, hΦ n _ ha, hΦ m _ hb, hab, map_mul]

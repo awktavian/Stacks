@@ -26,11 +26,10 @@ a morphism of Quot functors `Quot_{F/X/B} ⟶ Quot_{G/Y/B}`.
   `Quot_{F/X/B}(T)` lies in `Quot_{G/Y/B}(T)`.
 -/
 
-@[expose] public noncomputable section
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -94,7 +93,8 @@ structure AffinePushforwardQuotInputs' (D : QuotPushforwardSituation B S hS) whe
   four conditions of Stacks 09TR over `T` again satisfies them.  This is the content of the
   morphism of stacks `Coh_{X/B} ⟶ Coh_{Y/B}` on objects. -/
   pushforwardMem : ∀ (T : SchemesOver D.base)
-      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).1 (D.sourceSituation.space T).2),
+      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).obj
+          (D.sourceSituation.space T).property),
     D.sourceSituation.IsQuotModule T Q →
       D.targetSituation'.IsQuotModule T
         ((modulePushforward B S hS (D.baseChangeOfMap T)).obj Q)
@@ -132,10 +132,10 @@ schemes, part (b) of the proof of Stacks 0DN9. -/
 def quotFunctorMap' (I : AffinePushforwardQuotInputs' D) :
     D.sourceSituation.quotFunctor ⟶ D.targetSituation'.quotFunctor where
   app T := ↾fun K ↦
-    ⟨D.pushforwardQuotient' I.comparison T.unop K.1,
-      D.pushforwardQuotient_mem' I T.unop K.1 K.2⟩
+    ⟨D.pushforwardQuotient' I.comparison T.unop K.val,
+      D.pushforwardQuotient_mem' I T.unop K.val K.property⟩
   naturality _ _ m := ConcreteCategory.hom_ext _ _ fun K ↦
-    Subtype.ext (I.pushforwardQuotient_quotientPullback m.unop K.1)
+    Subtype.ext (I.pushforwardQuotient_quotientPullback m.unop K.val)
 
 end QuotPushforwardSituation
 

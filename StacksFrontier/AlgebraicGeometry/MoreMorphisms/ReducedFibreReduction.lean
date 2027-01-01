@@ -331,10 +331,11 @@ theorem finite_setOf_notMem_smoothLocus_mem_genericPoints_fiber {A : Type u} [Co
   have hdense := dense_preimage_smoothLocus_fiber_of_dense_open_smooth g
     (genericPoint (Spec (.of A))) U hU hsmooth
   refine finite_setOf_mem_genericPoints_fiber g (Z := ((g.smoothLocus : Set Y)ᶜ))
-    g.smoothLocus.2.isClosed_compl ?_
+    g.smoothLocus.is_open'.isClosed_compl ?_
   rw [Set.preimage_compl]
   exact (isNowhereDense_compl_iff
-    (g.smoothLocus.2.preimage (g.fiberι (genericPoint (Spec (.of A)))).continuous)).mpr hdense
+    (g.smoothLocus.is_open'.preimage
+        (g.fiberι (genericPoint (Spec (.of A)))).continuous)).mpr hdense
 
 end AlgebraicGeometry
 

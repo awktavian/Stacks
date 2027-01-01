@@ -104,6 +104,9 @@ sections share one universe, which is the size at which Stacks 0D7W is available
 * [Stacks Project, Tag 0754](https://stacks.math.columbia.edu/tag/0754)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_pullbackTopos_coarseningHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -131,9 +134,9 @@ members of `B` — possible by the hypothesis on `K` — and the resulting compo
 `J`-covering of `V` by members of `B` refining the given one.  That it is a covering is the
 transitivity axiom of a Grothendieck topology. -/
 def cofinalCoveringSystemOfSet {K J : GrothendieckTopology C} (hKJ : K ≤ J) (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ K U ∧ ∀ i, B (𝒰.X i))
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ K U ∧ ∀ i, 𝒰.X i ∈ B)
     (V : C) : Stacks.Cohomology.CofinalCoveringSystem J V where
-  cov 𝒰 := 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)
+  cov := {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, 𝒰.X i ∈ B}
   isCover _ h := h.1
   cofinal 𝒰 h𝒰 := by
     choose 𝒱 h𝒱 hB𝒱 using fun i : 𝒰.I₀ ↦ hB (𝒰.X i)
@@ -160,8 +163,8 @@ variable (S : RingedSite.{u, u, u}) {J' : GrothendieckTopology S.C} (h : J' ≤ 
   (A : ObjectProperty (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O)))
   [A.IsWeakSerreClass]
   (B : Set S.C)
-  (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-  (hvan : ∀ U : S.C, B U → ∀ p : ℕ, 0 < p →
+  (hB : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+  (hvan : ∀ U : S.C, U ∈ B → ∀ p : ℕ, 0 < p →
     ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.O), A F →
     IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf S.O) U p F))
 
@@ -195,7 +198,7 @@ def derivedEquivalenceImageOfLE :
     isWeakSerreClass_imageOfLE_of_univLE h (Stacks.SheafOfModules.Tensor.ringSheaf S.O) A
       (WeakSerre.isWeakSerre_of_isWeakSerreClass A) B hB hvan
   have hcov : ∀ U : S.C, ∃ 𝒰 : PreZeroHypercover.{u} U,
-      𝒰.sieve₀ ∈ S.J U ∧ ∀ i, B (𝒰.X i) := by
+      𝒰.sieve₀ ∈ S.J U ∧ ∀ i, 𝒰.X i ∈ B := by
     intro U
     obtain ⟨𝒰, h₁, h₂⟩ := hB U
     exact ⟨𝒰, h _ h₁, h₂⟩

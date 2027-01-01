@@ -48,6 +48,11 @@ of quasi-compact and quasi-separated algebraic spaces. Write `a : D_QCoh(𝒪_Y)
 * [Stacks Project, Tag 07A7](https://stacks.math.columbia.edu/tag/07A7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -57,7 +62,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (hZ : B.Contains (⊤_ Scheme.{u}))
@@ -66,19 +70,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section RightAdjoint
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.1)
-  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+  (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
 
 /-- **The right adjoint `a` of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`** for a morphism of
 quasi-compact and quasi-separated algebraic spaces (Stacks 0E55). -/
 def quasicoherentDerivedRightAdjoint :
-    QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2 ⥤
-      QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+    QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property ⥤
+      QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
   haveI := isLeftAdjoint_quasicoherentDerivedPushforward hZ f hXqc hXqs hYqs
   (quasicoherentDerivedPushforward B S hS f
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)).rightAdjoint
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs
+        f.hom)).rightAdjoint
 
 /-- The adjunction `Rf_* ⊣ a`. Its counit is the trace map `Tr_f : Rf_* ∘ a ⟶ 1` and its unit
 `η_f : 1 ⟶ a ∘ Rf_*` (Stacks 0E5K). -/
@@ -115,7 +120,7 @@ def quasicoherentDerivedBaseChange :
 Stacks 07A7 at the underlying object of `D(𝒪_X)`. -/
 @[simp]
 theorem quasicoherentDerivedBaseChange_app_hom
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     ((quasicoherentDerivedBaseChange f g f' g' w hfqc hfqs hf'qc hf'qs).app K).hom =
       smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w K.obj :=
   rfl
@@ -123,7 +128,7 @@ theorem quasicoherentDerivedBaseChange_app_hom
 /-- The base change map on `D_QCoh` is invertible at `K` exactly when the base change map of
 Stacks 07A7 is invertible at the underlying object of `D(𝒪_X)`. -/
 theorem isIso_quasicoherentDerivedBaseChange_app_iff
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     IsIso ((quasicoherentDerivedBaseChange f g f' g' w hfqc hfqs hf'qc hf'qs).app K) ↔
       IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w K.obj) := by
   exact (isIso_iff_of_reflects_iso
@@ -133,7 +138,7 @@ theorem isIso_quasicoherentDerivedBaseChange_app_iff
 /-- The base change map on `D_QCoh` is invertible as soon as the base change map of Stacks 07A7
 is invertible at every object with quasi-coherent cohomology. -/
 theorem isIso_quasicoherentDerivedBaseChange
-    (h : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2,
+    (h : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property,
       IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w K.obj)) :
     IsIso (quasicoherentDerivedBaseChange f g f' g' w hfqc hfqs hf'qc hf'qs) :=
   have : ∀ K, IsIso ((quasicoherentDerivedBaseChange f g f' g' w hfqc hfqs hf'qc hf'qs).app K) :=
@@ -149,26 +154,26 @@ section RightAdjointBaseChange
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
   {g' : X' ⟶ X} (sq : IsPullback g' f' f g)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-  (hY'qc : IsQuasiCompactSpace B S hS Y'.1) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.1)
+  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+  (hY'qc : IsQuasiCompactSpace B S hS Y'.obj) (hY'qs : IsAbsolutelyQuasiSeparated B S hS hZ Y'.obj)
 
 include sq hXqc hYqs hY'qc in
 /-- In a cartesian square with `X` and `Y'` quasi-compact and `Y` quasi-separated, the fibre
 product `X'` is quasi-compact. -/
-theorem isQuasiCompactSpace_of_isPullback : IsQuasiCompactSpace B S hS X'.1 :=
-  isQuasiCompactSpace_of_isQuasiCompact B S hS Y'.2 hY'qc f'.hom
+theorem isQuasiCompactSpace_of_isPullback : IsQuasiCompactSpace B S hS X'.obj :=
+  isQuasiCompactSpace_of_isQuasiCompact B S hS Y'.property hY'qc f'.hom
     (IsQuasiCompact.of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq)
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom))
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom))
 
 include sq hXqs hY'qs in
 /-- In a cartesian square with `X` and `Y'` quasi-separated, the fibre product `X'` is
 quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated_of_isPullback :
-    IsAbsolutelyQuasiSeparated B S hS hZ X'.1 :=
-  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X'.2 hY'qs
+    IsAbsolutelyQuasiSeparated B S hS hZ X'.obj :=
+  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ X'.property hY'qs
     (isQuasiSeparated_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom))
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom))
 
 /-- For a cartesian square of algebraic spaces with `X` and `Y'` quasi-compact and
 quasi-separated and `Y` quasi-separated, the transformation `Rg'_* ∘ a' ⟶ a ∘ Rg_*` between the
@@ -180,39 +185,40 @@ def quasicoherentDerivedRightAdjointBaseChange :
           (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc)
           (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) hY'qs ⋙
         quasicoherentDerivedPushforward B S hS g'
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hXqs
             (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc) g'.hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.2
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.property
             (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) g'.hom) ⟶
       quasicoherentDerivedPushforward B S hS g
-          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hY'qc g.hom)
-          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y'.2 hY'qs g.hom) ⋙
+          (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hY'qc g.hom)
+          (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y'.property
+              hY'qs g.hom) ⋙
         quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs :=
   RightAdjointBaseChange.rightAdjointMate
     (quasicoherentDerivedRightAdjointAdjunction hZ f hXqc hXqs hYqs
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom))
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom))
     (quasicoherentDerivedRightAdjointAdjunction hZ f'
       (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc)
       (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) hY'qs
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y'.2 hY'qs
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y'.property hY'qs
         (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc) f'.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.2
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.property
         (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) f'.hom))
     (quasicoherentDerivedModuleAdjunction B S hS g
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hY'qc g.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y'.2 hY'qs g.hom))
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hY'qc g.hom)
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ Y'.property hY'qs g.hom))
     (quasicoherentDerivedModuleAdjunction B S hS g'
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hXqs
         (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc) g'.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.2
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.property
         (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) g'.hom))
     (quasicoherentDerivedBaseChange f g f' g' sq.w
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom)
-      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y'.2 hY'qs
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom)
+      (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y'.property hY'qs
         (isQuasiCompactSpace_of_isPullback hZ sq hXqc hYqs hY'qc) f'.hom)
-      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.2
+      (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X'.property
         (isAbsolutelyQuasiSeparated_of_isPullback hZ sq hXqs hY'qs) f'.hom))
 
 end RightAdjointBaseChange

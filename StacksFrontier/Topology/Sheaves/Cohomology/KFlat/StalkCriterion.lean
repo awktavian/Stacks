@@ -310,11 +310,10 @@ theorem stalkTensorRingEquiv_map (M M' N N' : PresheafOfModules.{u}
       ToType (Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk Y N x)) :
     stalkTensorRingEquiv Y x M' N' (TensorProduct.map a b w) =
       TensorProduct.map a' b' (stalkTensorRingEquiv Y x M N w) := by
-  induction w using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction w using TensorProduct.inductionOn with
   | tmul m n =>
       rw [TensorProduct.map_tmul]
-      show a m ⊗ₜ b n = TensorProduct.map a' b' (m ⊗ₜ n)
+      change a m ⊗ₜ b n = TensorProduct.map a' b' (m ⊗ₜ n)
       rw [TensorProduct.map_tmul, ha, hb]
   | add p q hp hq => rw [map_add, map_add, map_add, map_add, hp, hq]
 
@@ -323,29 +322,26 @@ section Bridge
 variable {F F' G G' : SheafOfModules.{u}
   (structureSheafRing Y)}
 
-/-- Tag 01CB's induced map on the tensor product, in the sheafification spelling of Tag 06YM. -/
+/-- Tag 01CB's induced map on the tensor product, in the sheafification spelling of Tag 06YM:
+the sealed `Stacks.SheafOfModules.Tensor.sheafification` of the tensor product of the underlying
+maps of presheaves. -/
 theorem tensorSheafMap_eq (f : F ⟶ F') (g : G ⟶ G') :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩).map f).app G ≫
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨Y.presheaf, Y.IsSheaf⟩).obj F').map g =
-      (PresheafOfModules.sheafification
-          (R₀ := (Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩).obj)
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩).obj)).map
+      (Stacks.SheafOfModules.Tensor.sheafification ⟨Y.presheaf, Y.IsSheaf⟩).map
         (PresheafOfModules.tensorHom f.val g.val) :=
   Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map ⟨Y.presheaf, Y.IsSheaf⟩ f g
 
-/-- The map `f ⊗ 𝟙 G` on sheaf tensor products is the sheafification of the right whiskering
-`f.val ▷ G.val` of presheaves of modules. -/
+/-- The map `f ⊗ 𝟙 G` on sheaf tensor products is the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification` of the right whiskering `f.val ▷ G.val` of
+presheaves of modules. -/
 theorem sheafTensor_map_app_eq (f : F ⟶ F')
     (G : SheafOfModules.{u} (structureSheafRing Y)) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩).map f).app G =
-      (PresheafOfModules.sheafification
-          (R₀ := (Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩).obj)
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩).obj)).map
+      (Stacks.SheafOfModules.Tensor.sheafification ⟨Y.presheaf, Y.IsSheaf⟩).map
         (MonoidalCategory.whiskerRight f.val G.val) := rfl
 
 /-- The sheafification of the right whiskering `f.val ▷ G.val` equals the sheafification of the
@@ -364,16 +360,14 @@ theorem whiskerRight_eq (f : F ⟶ F')
         (PresheafOfModules.tensorHom f.val
           (CategoryTheory.CategoryStruct.id G).val) := rfl
 
-/-- The map `𝟙 F ⊗ g` on sheaf tensor products is the sheafification of the left whiskering
-`F.val ◁ g.val` of presheaves of modules. -/
+/-- The map `𝟙 F ⊗ g` on sheaf tensor products is the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification` of the left whiskering `F.val ◁ g.val` of
+presheaves of modules. -/
 theorem sheafTensor_obj_map_eq (g : G ⟶ G')
     (F : SheafOfModules.{u} (structureSheafRing Y)) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨Y.presheaf, Y.IsSheaf⟩).obj F).map g =
-      (PresheafOfModules.sheafification
-          (R₀ := (Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩).obj)
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ⟨Y.presheaf, Y.IsSheaf⟩).obj)).map
+      (Stacks.SheafOfModules.Tensor.sheafification ⟨Y.presheaf, Y.IsSheaf⟩).map
         (MonoidalCategory.whiskerLeft F.val g.val) := rfl
 
 /-- The sheafification of the left whiskering `F.val ◁ g.val` equals the sheafification of the
@@ -398,7 +392,7 @@ theorem stalkMapL_id (G : SheafOfModules.{u}
     (n : ToType (Stacks.SheafOfModules.TensorStalkRingedSpace.grpStalk Y G.val x)) :
     Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMapL Y G.val G.val
       (CategoryTheory.CategoryStruct.id G).val x n = n := by
-  show ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
+  change ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
     ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.TensorStalkRingedSpace.O Y)).map (𝟙
       G.val))).hom n = n
   simp
@@ -450,9 +444,12 @@ theorem stalkTensorIso_naturality_left (f : F ⟶ F')
             (structureSheafRing Y) x).map f)).app
           ((AlgebraicGeometry.SheafOfModules.stalkFunctor
             (structureSheafRing Y) x).obj G) := by
-  rw [sheafTensor_map_app_eq, whiskerRight_eq, ← tensorSheafMap_eq]
-  exact stalkTensorIso_naturality_aux Y x f (CategoryTheory.CategoryStruct.id G) _ LinearMap.id
-    (fun _ => rfl) (stalkMapL_id Y x G)
+  rw [← Category.comp_id (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩).map f).app G),
+    ← CategoryTheory.Functor.map_id ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩).obj F') G]
+  exact stalkTensorIso_naturality_aux Y x f (𝟙 G) _ LinearMap.id (fun _ => rfl)
+    (stalkMapL_id Y x G)
 
 /-- `ε` is natural in the right variable. -/
 theorem stalkTensorIso_naturality_right
@@ -471,9 +468,14 @@ theorem stalkTensorIso_naturality_right
             (structureSheafRing Y) x).obj F)).map
           ((AlgebraicGeometry.SheafOfModules.stalkFunctor
             (structureSheafRing Y) x).map g) := by
-  rw [sheafTensor_obj_map_eq, whiskerLeft_eq, ← tensorSheafMap_eq]
-  exact stalkTensorIso_naturality_aux Y x (CategoryTheory.CategoryStruct.id F) g LinearMap.id _
-    (stalkMapL_id Y x F) (fun _ => rfl)
+  rw [← Category.id_comp (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩).obj F).map g),
+    ← NatTrans.id_app ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩).obj F) G,
+    ← CategoryTheory.Functor.map_id (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      ⟨Y.presheaf, Y.IsSheaf⟩) F]
+  exact stalkTensorIso_naturality_aux Y x (𝟙 F) g LinearMap.id _ (stalkMapL_id Y x F)
+    (fun _ => rfl)
 
 end Bridge
 
@@ -574,7 +576,7 @@ theorem kFlat_iff_stalkwise
         HomologicalComplex.HasMapBifunctor left right
           (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} R) (ComplexShape.up ℤ) :=
       fun left right => Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor R left right
-    Stacks.SheafOfModules.KFlat.KFlat.{u, u, u} R K ↔ KFlatStalkwise R K := by
+    Stacks.SheafOfModules.KFlat.{u, u, u} R K ↔ KFlatStalkwise R K := by
   let := fun (left : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R)) =>
     Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive.{u, u, u, u, u} R left
   let : ∀ (left right : CochainComplex

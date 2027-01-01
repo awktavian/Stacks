@@ -29,15 +29,16 @@ These are the inputs of the gluing in the proof of Stacks 0E61.
   isomorphism on `U_1` and its cocycle condition on `U_2`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- No global `HasDerivedCategory` instance applies to modules on small étale sites, which are not
 -- `SmallCategory`; at low priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -132,7 +133,7 @@ theorem baseChange_baseChangeTrace_compIso
   (baseChange_baseChangeTrace sq sq₂ D).trans (whisker_eq _
     (comp_inv_comp_inv_comp_aux _ _
       ((smallEtaleDerivedModulePullbackCompIso B S hS h g).app
-        (derivedStructureSheaf B S hS Y.1 Y.2).obj) _
+        (derivedStructureSheaf B S hS Y.obj Y.property).obj) _
       (smallEtaleDerivedModulePullbackCompIso_hom_app_unit_comp h g)))
 
 /-- **The compositor of derived pullbacks is a morphism of pairs**: for a third cartesian square
@@ -189,7 +190,7 @@ theorem nonempty_relativeDualizingComplex_cechOverPullbackFst_zero
     {j : ∀ i, Yi i ⟶ V₀}
     (hc : IsColimit (Cofan.mk ((algebraicSpacesToSheaf T.schemeSite S T.scheme_mem).obj V₀)
       fun i => (algebraicSpacesToSheaf T.schemeSite S T.scheme_mem).map (j i)))
-    (hYi : ∀ i, IsAffineSpace T.schemeSite S T.scheme_mem (Yi i).1)
+    (hYi : ∀ i, IsAffineSpace T.schemeSite S T.scheme_mem (Yi i).obj)
     (hf : Space.IsProper T.schemeSite S T.scheme_mem f.hom)
     (hfl : Space.IsFlat T.schemeSite S T.scheme_mem f.hom)
     (hfp : Space.IsFinitePresentation T.schemeSite S T.scheme_mem f.hom) :

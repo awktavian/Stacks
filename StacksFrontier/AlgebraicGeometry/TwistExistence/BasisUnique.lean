@@ -44,8 +44,6 @@ namespace Stacks.AlgebraicGeometry.TwistExistenceBasis
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S} {𝔅 : Set S.Opens}
   (D E : BasisTwistData A 𝔅) (f : D.algebra ⟶ E.algebra)
@@ -123,7 +121,7 @@ theorem fixesDegreeSections_chartEndo
       (f.app (n : ℤ)) = E.ψ n) :
     TwistRigidity.FixesDegreeSections (chartEndo D E f U hU hB) := by
   intro k c
-  obtain ⟨y, hy⟩ := c.2
+  obtain ⟨y, hy⟩ := c.property
   have hc : c = ⟨DirectSum.of (A.sectionPieces U) k y, A.of_mem_grading U y⟩ :=
     Subtype.ext hy.symm
   subst hc
@@ -210,24 +208,24 @@ theorem app_eq_glueIso_hom
     ModuleCat.hom_ext (LinearMap.ext fun x => ?_))
   obtain ⟨V⟩ := V
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (E.algebra.piece n).isSheaf
-    (fun m : {m : S.Opens // m ∈ 𝔅} => V ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1)
+    (fun m : {m : S.Opens // m ∈ 𝔅} => V ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val)
     (fun m => inf_le_left) ?_ fun m => ?_
   · intro p hp
     obtain ⟨m, hm⟩ := Opens.mem_iSup.mp
       ((iSup_preimage_eq_top h𝔅).ge (show p ∈ (⊤ : (relativeProj A).scheme.Opens) from trivial))
     exact Opens.mem_iSup.mpr ⟨m, hp, hm⟩
-  have hle : V ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 ≤ (relativeProj A).toBase ⁻¹ᵁ m.1 :=
+  have hle : V ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val ≤ (relativeProj A).toBase ⁻¹ᵁ m.val :=
     inf_le_right
-  have hm := h𝔅a m.1 m.2
+  have hm := h𝔅a m.val m.property
   change (E.algebra.piece n).val.map (homOfLE inf_le_left).op ((f.app n).val.app (op V) x) =
     (E.algebra.piece n).val.map (homOfLE inf_le_left).op
       ((glueIso h𝔅 h𝔅a D E n).hom.val.app (op V) x)
   refine (PresheafOfModules.naturality_apply (f.app n).val (homOfLE inf_le_left).op x).symm.trans ?_
   refine Eq.trans ?_ (PresheafOfModules.naturality_apply (glueIso h𝔅 h𝔅a D E n).hom.val
     (homOfLE inf_le_left).op x)
-  refine Eq.trans ?_ (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.1 hm m.2 n _ hle _).symm
-  exact (cmp_eq_of_chartLoc_eq D E m.1 hm m.2 n _ hle
-    (chartLoc_app m.1 hm m.2 hf n _ hle _)).symm
+  refine Eq.trans ?_ (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.val hm m.property n _ hle _).symm
+  exact (cmp_eq_of_chartLoc_eq D E m.val hm m.property n _ hle
+    (chartLoc_app m.val hm m.property hf n _ hle _)).symm
 
 include h𝔅 in
 /-- **The glued isomorphism is the only homomorphism of graded algebras carrying the first

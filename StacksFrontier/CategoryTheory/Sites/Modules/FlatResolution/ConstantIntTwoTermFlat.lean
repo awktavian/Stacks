@@ -53,12 +53,20 @@ abbrev constantIntToSheaf :
   Functor.whiskerRight (toSheafify J (constantIntPresheaf (C := C))) (forget₂ CommRingCat RingCat)
 
 /-- The map from the constant presheaf of rings `ℤ` to `ℤ̲` is locally injective. -/
-instance : Presheaf.IsLocallyInjective J (constantIntToSheaf J) :=
+theorem isLocallyInjective_presheaf_constantIntToSheaf :
+    Presheaf.IsLocallyInjective J (constantIntToSheaf J) :=
   ⟨fun x y h => Presheaf.equalizerSieve_mem J (toSheafify J (constantIntPresheaf (C := C))) x y h⟩
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isLocallyInjective_presheaf_constantIntToSheaf
+
 /-- The map from the constant presheaf of rings `ℤ` to `ℤ̲` is locally surjective. -/
-instance : Presheaf.IsLocallySurjective J (constantIntToSheaf J) :=
+theorem isLocallySurjective_presheaf_constantIntToSheaf :
+    Presheaf.IsLocallySurjective J (constantIntToSheaf J) :=
   ⟨fun s => Presheaf.imageSieve_mem J (toSheafify J (constantIntPresheaf (C := C))) s⟩
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.isLocallySurjective_presheaf_constantIntToSheaf
 
 /-- The sections of the constant presheaf of rings `ℤ` form a principal ideal domain. -/
 theorem isPrincipalIdealRing_constantIntPresheaf_obj (U : Cᵒᵖ) :

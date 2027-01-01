@@ -36,9 +36,10 @@ namespace AlgebraicGeometry.Space
 equal.** -/
 theorem modulePullback_hom_ext_of_chartSection (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X Y : AlgebraicSpaces B S hS}
-    (g : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) (N : Modules.{u, u} B S hS X.1 X.2)
+    (g : X ⟶
+        Y) (M : Modules.{u, u} B S hS Y.obj Y.property) (N : Modules.{u, u} B S hS X.obj X.property)
     (u v : (modulePullback B S hS g).obj M ⟶ N)
-    (h : ∀ (e : ChartDiagram B S hS X.1 Y.1 g.hom) (s : M.val.obj (op e.V)),
+    (h : ∀ (e : ChartDiagram B S hS X.obj Y.obj g.hom) (s : M.val.obj (op e.V)),
       u.val.app (op e.U) (modulePullbackChartSection B S hS g M e s) =
         v.val.app (op e.U) (modulePullbackChartSection B S hS g M e s)) :
     u = v := by
@@ -60,35 +61,35 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
   (a a' : 𝒰 ⥤ 𝒱) (f : 𝒰 ⥤ 𝒳) (g : 𝒱 ⥤ 𝒳)
   (hf : p.IsFibredOneMorphism r f) (hg : q.IsFibredOneMorphism r g)
   (φ : a ⋙ g ≅ f) (φ' : a' ⋙ g ≅ f) (aSpace aSpace' : U ⟶ V)
-  (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
-  (ha' : schemeChartFunctor B S hS U.1 p eU ⋙ a' ≅
-    CostructuredArrow.map aSpace'.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+  (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+  (ha' : schemeChartFunctor B S hS U.obj p eU ⋙ a' ≅
+    CostructuredArrow.map aSpace'.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
   (hr : r.IsFiberedInGroupoids)
   (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
   (hφ' : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ'.inv.app X))
-  (hab : ∀ Z : CostructuredArrow yoneda U.1,
-    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+  (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
       (ha.hom.app Z))
-  (hab' : ∀ Z : CostructuredArrow yoneda U.1,
-    q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+  (hab' : ∀ Z : CostructuredArrow yoneda U.obj,
+    q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
       (ha'.hom.app Z))
 
 omit ha' hab' in
 /-- **Comparison maps with equal comparison morphisms are equal.** -/
 theorem comparisonAlgebraicSpacesModules_eq_of_comparisonMorphism_eq
-    (ha₂ : schemeChartFunctor B S hS U.1 p eU ⋙ a' ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
-    (hab₂ : ∀ Z : CostructuredArrow yoneda U.1,
-      q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+    (ha₂ : schemeChartFunctor B S hS U.obj p eU ⋙ a' ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+    (hab₂ : ∀ Z : CostructuredArrow yoneda U.obj,
+      q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
         (ha₂.hom.app Z))
-    (hcm : ∀ d : ChartDiagram B S hS U.1 V.1 aSpace.hom,
+    (hcm : ∀ d : ChartDiagram B S hS U.obj V.obj aSpace.hom,
       comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d =
         comparisonMorphism B S hS p q eU eV a' f g φ' aSpace ha₂ d)
     (ℱ : inheritedEtaleModules.{u, v'', w'', u} B S hS r hr) :
@@ -104,7 +105,8 @@ theorem comparisonAlgebraicSpacesModules_eq_of_comparisonMorphism_eq
   rw [e1, e2, hcm d]
 
 /-- Transport along `rfl` is the identity. -/
-theorem pullbackTransport_rfl {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
+theorem pullbackTransport_rfl {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj
+    X.property)
     (f : T ⟶ X) : pullbackTransport M (rfl : f = f) = 𝟙 _ :=
   rfl
 
@@ -113,7 +115,7 @@ comparison morphisms of the two triangles agree on every chart diagram (read ove
 then the transport `aSpace^*𝒢 ⟶ aSpace'^*𝒢` followed by the second comparison map of
 equation 076R is the first. -/
 theorem pullbackTransport_comp_comparisonAlgebraicSpacesModules (h : aSpace = aSpace')
-    (hcm : ∀ d : ChartDiagram B S hS U.1 V.1 aSpace.hom,
+    (hcm : ∀ d : ChartDiagram B S hS U.obj V.obj aSpace.hom,
       comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d =
         comparisonMorphism B S hS p q eU eV a' f g φ' aSpace' ha' (d.transport B S hS h))
     (ℱ : inheritedEtaleModules.{u, v'', w'', u} B S hS r hr) :

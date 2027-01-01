@@ -97,8 +97,8 @@ chart's graded module with the restriction of `ℐᵈℱ` to `f⁻¹(V)` is an i
 `Stacks.Algebraization.restrictToCompare`, which `isIso_restrictToCompare` inverts. -/
 public theorem isIso_chartPieceRestrict [F.IsQuasicoherent] (V : Y.affineOpens) (d : ℤ) :
     IsIso (chartPieceRestrict f I F V d) := by
-  have : IsOpenImmersion (show (affineBaseChart f V).left ⟶ X from (f ⁻¹ᵁ V.1).ι) :=
-    inferInstanceAs (IsOpenImmersion (f ⁻¹ᵁ V.1).ι)
+  have : IsOpenImmersion (show (affineBaseChart f V).left ⟶ X from (f ⁻¹ᵁ V.val).ι) :=
+    inferInstanceAs (IsOpenImmersion (f ⁻¹ᵁ V.val).ι)
   simp only [chartPieceRestrict]
   apply isIso_restrictToCompare
 
@@ -107,8 +107,8 @@ variable (p : ℕ)
 /-- The restriction to `f⁻¹(V)` of `ℐⁿℱ`, which is both the target of
 `Stacks.Algebraization.chartPieceRestrict` and the module the comparison of the sibling file
 `PushforwardAffineSectionsComparison` is applied to. -/
-public abbrev chartRees (V : Y.affineOpens) (n : ℤ) : (f ⁻¹ᵁ V.1).toScheme.Modules :=
-  (Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V.1).ι).obj (Stacks.Blowup.reesComapMod f I F n)
+public abbrev chartRees (V : Y.affineOpens) (n : ℤ) : (f ⁻¹ᵁ V.val).toScheme.Modules :=
+  (Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V.val).ι).obj (Stacks.Blowup.reesComapMod f I F n)
 
 /-- The restriction of `ℐⁿℱ` to `f⁻¹(V)` is quasi-coherent when `ℱ` is. -/
 public instance isQuasicoherent_chartRees [F.IsQuasicoherent] (V : Y.affineOpens) (n : ℤ) :
@@ -126,10 +126,10 @@ public def chartSections [F.IsQuasicoherent] (V : Y.affineOpens) (n : ℤ)
       ((reesFiltrationModule (I.ideal V) (affineBaseChart f V)
         (affineBaseChartModule f F V)).piece n)) :
     Γ(((Scheme.Modules.pushforward f).rightDerived p).obj
-      (Stacks.Blowup.reesComapMod f I F n), V.1) :=
-  haveI : IsAffine V.1.toScheme := V.2
-  inv ((Stacks.Blowup.unitDerived f I F p n V.1).app V.1)
-    (cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)
+      (Stacks.Blowup.reesComapMod f I F n), V.val) :=
+  haveI : IsAffine V.val.toScheme := V.property
+  inv ((Stacks.Blowup.unitDerived f I F p n V.val).app V.val)
+    (cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)
       (((cohomologyFunctor (affineBaseChart f V) p).map
         (chartPieceRestrict f I F V n)).hom z))
 
@@ -140,52 +140,52 @@ public theorem chartSections_add [F.IsQuasicoherent] (V : Y.affineOpens) (n : �
         (affineBaseChartModule f F V)).piece n)) :
     chartSections f I F p V n (z + z') =
       chartSections f I F p V n z + chartSections f I F p V n z' := by
-  have : IsAffine V.1.toScheme := V.2
+  have : IsAffine V.val.toScheme := V.property
   simp only [chartSections]
   refine Eq.trans (congrArg
-    (fun y : Γ(extendDerived f V.1 p (chartRees f I F V n), V.1) =>
-      inv ((Stacks.Blowup.unitDerived f I F p n V.1).app V.1) y)
-    (Eq.trans (congrArg (cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n))
+    (fun y : Γ(extendDerived f V.val p (chartRees f I F V n), V.val) =>
+      inv ((Stacks.Blowup.unitDerived f I F p n V.val).app V.val) y)
+    (Eq.trans (congrArg (cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n))
         (map_add ((cohomologyFunctor (affineBaseChart f V) p).map
           (chartPieceRestrict f I F V n)).hom z z'))
-      (map_add (cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)) _ _))) ?_
+      (map_add (cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)) _ _))) ?_
   exact map_add _ _ _
 
 /-- The comparison is onto: each of its three factors is invertible. -/
 public theorem chartSections_surjective [F.IsQuasicoherent] (V : Y.affineOpens) (n : ℤ) :
     Function.Surjective (chartSections f I F p V n) := by
-  have : IsAffine V.1.toScheme := V.2
+  have : IsAffine V.val.toScheme := V.property
   intro w
   refine ⟨((cohomologyFunctor (affineBaseChart f V) p).map
       (@inv _ _ _ _ (chartPieceRestrict f I F V n)
         (isIso_chartPieceRestrict f I F V n))).hom
-    ((cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)).symm
-      ((Stacks.Blowup.unitDerived f I F p n V.1).app V.1 w)), ?_⟩
+    ((cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)).symm
+      ((Stacks.Blowup.unitDerived f I F p n V.val).app V.val w)), ?_⟩
   have hiso : ((cohomologyFunctor (affineBaseChart f V) p).map
         (chartPieceRestrict f I F V n)).hom
       (((cohomologyFunctor (affineBaseChart f V) p).map
         (@inv _ _ _ _ (chartPieceRestrict f I F V n)
           (isIso_chartPieceRestrict f I F V n))).hom
-        ((cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)).symm
-          ((Stacks.Blowup.unitDerived f I F p n V.1).app V.1 w))) =
-      (cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)).symm
-        ((Stacks.Blowup.unitDerived f I F p n V.1).app V.1 w) := by
+        ((cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)).symm
+          ((Stacks.Blowup.unitDerived f I F p n V.val).app V.val w))) =
+      (cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)).symm
+        ((Stacks.Blowup.unitDerived f I F p n V.val).app V.val w) := by
     refine Eq.trans (cohomologyFunctor_map_comp_apply (affineBaseChart f V) p _ _ _) ?_
     refine Eq.trans (congrArg
       (fun φ : chartRees f I F V n ⟶ chartRees f I F V n =>
         ((cohomologyFunctor (affineBaseChart f V) p).map φ).hom
-          ((cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)).symm
-            ((Stacks.Blowup.unitDerived f I F p n V.1).app V.1 w)))
+          ((cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)).symm
+            ((Stacks.Blowup.unitDerived f I F p n V.val).app V.val w)))
       (@IsIso.inv_hom_id _ _ _ _ (chartPieceRestrict f I F V n)
         (isIso_chartPieceRestrict f I F V n))) ?_
     exact cohomologyFunctor_map_id_apply (affineBaseChart f V) p _
   simp only [chartSections]
   refine Eq.trans (congrArg
-    (fun y : Γ(extendDerived f V.1 p (chartRees f I F V n), V.1) =>
-      inv ((Stacks.Blowup.unitDerived f I F p n V.1).app V.1) y)
-    (Eq.trans (congrArg (cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)) hiso)
-      ((cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)).apply_symm_apply _))) ?_
-  exact Stacks.Blowup.unitDerived_inv_hom_app f I F p n V.1 w
+    (fun y : Γ(extendDerived f V.val p (chartRees f I F V n), V.val) =>
+      inv ((Stacks.Blowup.unitDerived f I F p n V.val).app V.val) y)
+    (Eq.trans (congrArg (cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)) hiso)
+      ((cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)).apply_symm_apply _))) ?_
+  exact Stacks.Blowup.unitDerived_inv_hom_app f I F p n V.val w
 
 /-- **The semilinearity of the comparison.** Acting on the cohomology of the chart by a
 homogeneous element `b` of degree `k` of the ring Rees algebra `⨁ₙ ℐ(V)ⁿ` and then comparing is
@@ -204,9 +204,9 @@ public theorem chartSections_actHom [F.IsQuasicoherent] (V : Y.affineOpens) {k :
           (actHom (I.ideal V) (affineBaseChart f V)
             (reesFiltrationModule (I.ideal V) (affineBaseChart f V)
               (affineBaseChartModule f F V)) b n rfl)).hom z) =
-      Stacks.Blowup.smulPlus f I F p n (k : ℤ) (op V.1)
+      Stacks.Blowup.smulPlus f I F p n (k : ℤ) (op V.val)
         (chartSections f I F p V n z) (chartReesSection I V b rfl) := by
-  have : IsAffine V.1.toScheme := V.2
+  have : IsAffine V.val.toScheme := V.property
   -- the left-hand side, through the factored action square
   have hleft : ((cohomologyFunctor (affineBaseChart f V) p).map
         (chartPieceRestrict f I F V (n + (k : ℤ)))).hom
@@ -215,8 +215,8 @@ public theorem chartSections_actHom [F.IsQuasicoherent] (V : Y.affineOpens) {k :
           (reesFiltrationModule (I.ideal V) (affineBaseChart f V)
             (affineBaseChartModule f F V)) b n rfl)).hom z) =
       ((cohomologyFunctor (affineBaseChart f V) p).map
-        (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.1
-          (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.1)
+        (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.val
+          (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.val)
             (chartReesSection I V b rfl)))).hom
         (((cohomologyFunctor (affineBaseChart f V) p).map
           (chartPieceRestrict f I F V n)).hom z) := by
@@ -228,57 +228,57 @@ public theorem chartSections_actHom [F.IsQuasicoherent] (V : Y.affineOpens) {k :
       (actHom_comp_chartPieceRestrict f I F V b n)
   -- the splitting of `R ᵖ f_*(mulHom)` used by `Stacks.Blowup.smulSectionHom_comp`
   have hsplit : ((Scheme.Modules.pushforward f).rightDerived p).map
-        (Stacks.Blowup.mulHom f I F n (k : ℤ) V.1
-          (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.1)
+        (Stacks.Blowup.mulHom f I F n (k : ℤ) V.val
+          (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.val)
             (chartReesSection I V b rfl))) =
-      Stacks.Blowup.unitDerived f I F p n V.1 ≫
+      Stacks.Blowup.unitDerived f I F p n V.val ≫
         ((Scheme.Modules.pushforward f).rightDerived p).map
-          ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.1).ι).map
-            (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.1
-              (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.1)
+          ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.val).ι).map
+            (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.val
+              (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.val)
                 (chartReesSection I V b rfl)))) :=
     Functor.map_comp _ _ _
-  have hunit : (Stacks.Blowup.unitDerived f I F p n V.1).app V.1
+  have hunit : (Stacks.Blowup.unitDerived f I F p n V.val).app V.val
         (chartSections f I F p V n z) =
-      cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)
+      cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)
         (((cohomologyFunctor (affineBaseChart f V) p).map
           (chartPieceRestrict f I F V n)).hom z) := by
     simp only [chartSections]
-    exact Stacks.Blowup.unitDerived_hom_inv_app f I F p n V.1 _
-  have hrhs : Stacks.Blowup.smulPlus f I F p n (k : ℤ) (op V.1)
+    exact Stacks.Blowup.unitDerived_hom_inv_app f I F p n V.val _
+  have hrhs : Stacks.Blowup.smulPlus f I F p n (k : ℤ) (op V.val)
         (chartSections f I F p V n z) (chartReesSection I V b rfl) =
-      inv ((Stacks.Blowup.unitDerived f I F p (n + (k : ℤ)) V.1).app V.1)
+      inv ((Stacks.Blowup.unitDerived f I F p (n + (k : ℤ)) V.val).app V.val)
         ((((Scheme.Modules.pushforward f).rightDerived p).map
-          ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.1).ι).map
-            (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.1
-              (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.1)
-                (chartReesSection I V b rfl))))).app V.1
-          (cohomologyExtendSectionsEquiv f V.1 p (chartRees f I F V n)
+          ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.val).ι).map
+            (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.val
+              (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.val)
+                (chartReesSection I V b rfl))))).app V.val
+          (cohomologyExtendSectionsEquiv f V.val p (chartRees f I F V n)
             (((cohomologyFunctor (affineBaseChart f V) p).map
               (chartPieceRestrict f I F V n)).hom z))) := by
-    refine Eq.trans (Stacks.Blowup.smulSectionHom_apply f I F p n (k : ℤ) V.1 _
+    refine Eq.trans (Stacks.Blowup.smulSectionHom_apply f I F p n (k : ℤ) V.val _
       (chartSections f I F p V n z)) ?_
     refine congrArg (fun y => inv
-      ((Stacks.Blowup.unitDerived f I F p (n + (k : ℤ)) V.1).app V.1) y) ?_
+      ((Stacks.Blowup.unitDerived f I F p (n + (k : ℤ)) V.val).app V.val) y) ?_
     refine Eq.trans (congrArg (fun ψ : ((Scheme.Modules.pushforward f).rightDerived p).obj
         (Stacks.Blowup.reesComapMod f I F n) ⟶
         ((Scheme.Modules.pushforward f).rightDerived p).obj
-          ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.1).ι).obj
+          ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.val).ι).obj
             (chartRees f I F V (n + (k : ℤ)))) =>
-      ψ.app V.1 (chartSections f I F p V n z)) hsplit) ?_
+      ψ.app V.val (chartSections f I F p V n z)) hsplit) ?_
     exact congrArg (fun y => (((Scheme.Modules.pushforward f).rightDerived p).map
-      ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.1).ι).map
-        (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.1
-          (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.1)
-            (chartReesSection I V b rfl))))).app V.1 y) hunit
+      ((Scheme.Modules.pushforward (f ⁻¹ᵁ V.val).ι).map
+        (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.val
+          (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.val)
+            (chartReesSection I V b rfl))))).app V.val y) hunit
   rw [hrhs]
   simp only [chartSections, hleft]
   exact congrArg (fun y => inv
-      ((Stacks.Blowup.unitDerived f I F p (n + (k : ℤ)) V.1).app V.1) y)
-    (cohomologyExtendSectionsEquiv_naturality f V.1 p (chartRees f I F V n)
+      ((Stacks.Blowup.unitDerived f I F p (n + (k : ℤ)) V.val).app V.val) y)
+    (cohomologyExtendSectionsEquiv_naturality f V.val p (chartRees f I F V n)
       (chartRees f I F V (n + (k : ℤ)))
-      (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.1
-        (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.1)
+      (Stacks.Blowup.mulRestrict f I F n (k : ℤ) V.val
+        (Stacks.Blowup.reesPieceComapSection f I (k : ℤ) (op V.val)
           (chartReesSection I V b rfl)))
       (((cohomologyFunctor (affineBaseChart f V) p).map
         (chartPieceRestrict f I F V n)).hom z))

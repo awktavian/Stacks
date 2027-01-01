@@ -101,7 +101,7 @@ end Symbols
 def milnorKMulSymbol (k : Type u) [Field k] (n : ℕ) (u : kˣ) :
     MilnorKTheory k n →+ MilnorKTheory k (n + 1) where
   toFun β := ⟨(β : MilnorKRing k) * milnorKSymbol k u,
-    SetLike.mul_mem_graded β.2 (milnorKSymbol_mem_milnorKGrading u)⟩
+    SetLike.mul_mem_graded β.property (milnorKSymbol_mem_milnorKGrading u)⟩
   map_zero' := Subtype.ext (zero_mul _)
   map_add' _ _ := Subtype.ext (add_mul _ _ _)
 
@@ -172,7 +172,7 @@ theorem residueOfConstants_bijective : Function.Bijective (residueOfConstants k)
   obtain ⟨⟨f, g⟩, rfl⟩ :=
     IsLocalization.mk'_surjective (Ideal.span {(X : Polynomial k)}).primeCompl a
   have hg0 : (g : Polynomial k).coeff 0 ≠ 0 := fun h ↦
-    g.2 (Ideal.mem_span_singleton.mpr (X_dvd_iff.mpr h))
+    g.property (Ideal.mem_span_singleton.mpr (X_dvd_iff.mpr h))
   have hne : residueOfConstants k ((g : Polynomial k).coeff 0) ≠ 0 := fun h ↦
     hg0 ((residueOfConstants k).injective (by rw [h, map_zero]))
   refine ⟨f.coeff 0 / (g : Polynomial k).coeff 0, ?_⟩

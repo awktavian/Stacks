@@ -253,7 +253,7 @@ the value one at `y`. -/
 private theorem cycleAssociatedToIntegralComponentAt_self (C : ChowSituation.{u})
     {W : Scheme.{u}} (sW : W ⟶ C.S) [LocallyOfFiniteType sW] (k : ℤ) (y : W)
     (hy : relativeDimension C.dimensionFunction sW y = k) :
-    (cycleAssociatedToClosedSubscheme C sW (integralComponentAt y).subschemeι k).1 y = 1 := by
+    (cycleAssociatedToClosedSubscheme C sW (integralComponentAt y).subschemeι k).val y = 1 := by
   have hdim : schemeDeltaDimension C ((integralComponentAt y).subschemeι ≫ sW) = (k : EInt) := by
     rw [schemeDeltaDimension_integralComponentAt C sW y, hy]
   have h := cycleAssociatedToClosedSubscheme_integral_apply C sW (integralComponentAt y)
@@ -265,7 +265,7 @@ integral scheme has exactly one generic point. -/
 private theorem cycleAssociatedToIntegralComponentAt_of_ne (C : ChowSituation.{u})
     {W : Scheme.{u}} (sW : W ⟶ C.S) [LocallyOfFiniteType sW] (k : ℤ) (y : W) {w : W}
     (hw : w ≠ y) :
-    (cycleAssociatedToClosedSubscheme C sW (integralComponentAt y).subschemeι k).1 w = 0 :=
+    (cycleAssociatedToClosedSubscheme C sW (integralComponentAt y).subschemeι k).val w = 0 :=
   cycleAssociatedToClosedSubscheme_integral_apply_of_ne C sW (integralComponentAt y)
     (isIntegral_integralComponentAt y) k (by rwa [genericPointOf_integralComponentAt])
 
@@ -323,41 +323,42 @@ theorem properPushforward_baseChangeCyclePullback
     (k + B.c)
   let L := (baseChangeCyclePullback B sX k).comp P
   let R := P'.comp (baseChangeCyclePullback B (f ≫ sX) k)
-  show R z = L z
+  change R z = L z
   refine Eq.symm (Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_))
   -- the part of the support of `z` lying over the image of `x`
-  set J : Set Y := f.base ⁻¹' {(pullback.fst sX B.g).base x} ∩ z.1.support with hJ
+  set J : Set Y := f.base ⁻¹' {(pullback.fst sX B.g).base x} ∩ z.val.support with hJ
   have hJfin : J.Finite := by
     simpa [hJ, Set.inter_comm] using
-      (z.1.locallyFiniteSupport.finite_inter_support_of_isCompact
+      (z.val.locallyFiniteSupport.finite_inter_support_of_isCompact
         (f.isProperMap.isCompact_preimage isCompact_singleton))
   let _ : Fintype J := hJfin.fintype
   set pointTerm : J → CycleGroup B.base (f ≫ sX) k := fun a =>
-    cycleAssociatedToClosedSubscheme B.base (f ≫ sX) (integralComponentAt a.1).subschemeι k
+    cycleAssociatedToClosedSubscheme B.base (f ≫ sX) (integralComponentAt a.val).subschemeι k
     with hpointTerm
-  set β : CycleGroup B.base (f ≫ sX) k := ∑ a ∈ Finset.univ, (z.1 a.1) • pointTerm a with hβdef
-  have hrel : ∀ a : J, relativeDimension B.base.dimensionFunction (f ≫ sX) a.1 = k := fun a =>
-    (mem_cyclesOfDimension_iff_forall_point B.base (f ≫ sX) k z.1).mp z.2 a.1 a.2.2
-  have hself : ∀ a : J, (pointTerm a).1 a.1 = 1 := fun a =>
-    cycleAssociatedToIntegralComponentAt_self B.base (f ≫ sX) k a.1 (hrel a)
-  have hne : ∀ (a : J) (w : Y), w ≠ a.1 → (pointTerm a).1 w = 0 := fun a w hw =>
-    cycleAssociatedToIntegralComponentAt_of_ne B.base (f ≫ sX) k a.1 hw
+  set β : CycleGroup B.base (f ≫ sX) k := ∑ a ∈ Finset.univ, (z.val a.val) • pointTerm a with hβdef
+  have hrel : ∀ a : J, relativeDimension B.base.dimensionFunction (f ≫ sX) a.val = k := fun a =>
+    (mem_cyclesOfDimension_iff_forall_point B.base (f ≫ sX) k z.val).mp z.property a.val
+        a.property.2
+  have hself : ∀ a : J, (pointTerm a).val a.val = 1 := fun a =>
+    cycleAssociatedToIntegralComponentAt_self B.base (f ≫ sX) k a.val (hrel a)
+  have hne : ∀ (a : J) (w : Y), w ≠ a.val → (pointTerm a).val w = 0 := fun a w hw =>
+    cycleAssociatedToIntegralComponentAt_of_ne B.base (f ≫ sX) k a.val hw
   -- `β` agrees with `z` over the image of `x`
-  have hβeval : ∀ w : Y, f.base w = (pullback.fst sX B.g).base x → β.1 w = z.1 w := by
+  have hβeval : ∀ w : Y, f.base w = (pullback.fst sX B.g).base x → β.val w = z.val w := by
     intro w hw
     let evalAt : CycleGroup B.base (f ≫ sX) k →+ ℤ :=
-      { toFun := fun c => c.1 w
+      { toFun := fun c => c.val w
         map_zero' := rfl
         map_add' := fun _ _ => rfl }
-    have hsum : evalAt β = ∑ a ∈ Finset.univ, z.1 a.1 * (pointTerm a).1 w := by
+    have hsum : evalAt β = ∑ a ∈ Finset.univ, z.val a.val * (pointTerm a).val w := by
       rw [hβdef, map_sum]
       exact Finset.sum_congr rfl fun a _ => by rw [map_zsmul]; rfl
-    show evalAt β = z.1 w
+    change evalAt β = z.val w
     rw [hsum]
-    by_cases hz : z.1 w = 0
+    by_cases hz : z.val w = 0
     · refine (Finset.sum_eq_zero fun a _ => ?_).trans hz.symm
-      rcases eq_or_ne w (a.1 : Y) with rfl | hwa
-      · exact absurd hz a.2.2
+      rcases eq_or_ne w (a.val : Y) with rfl | hwa
+      · exact absurd hz a.property.2
       · rw [hne a w hwa, mul_zero]
     · refine (Finset.sum_eq_single (⟨w, hw, hz⟩ : J) (fun a _ hane => ?_) (fun h => ?_)).trans ?_
       · rw [hne a w (fun hwa => hane (Subtype.ext hwa.symm)), mul_zero]
@@ -368,18 +369,18 @@ theorem properPushforward_baseChangeCyclePullback
     rw [hβdef, map_sum, map_sum]
     refine Finset.sum_congr rfl fun a _ => ?_
     rw [map_zsmul, map_zsmul]
-    exact congrArg (fun c => (z.1 a.1) • c)
-      (properPushforward_baseChangeCyclePullback_point B sX f k a.1 (hrel a)
+    exact congrArg (fun c => (z.val a.val) • c)
+      (properPushforward_baseChangeCyclePullback_point B sX f k a.val (hrel a)
         forall_properDirectImageIsCoherent).symm
   -- both routes read the coefficient at `x` only off the part of the support over its image
-  have hL : (L z).1 x = (L β).1 x := by
+  have hL : (L z).val x = (L β).val x := by
     simp only [L, P, AddMonoidHom.comp_apply, properPushforwardHom_apply]
     rw [baseChangeCyclePullback_apply, baseChangeCyclePullback_apply]
     refine congrArg (fun m : ℤ => m * _) ?_
     rw [properPushforward_apply, properPushforward_apply]
     refine finsum_congr fun w => finsum_congr fun hw => ?_
     rw [hβeval w (by simpa using hw)]
-  have hR : (R z).1 x = (R β).1 x := by
+  have hR : (R z).val x = (R β).val x := by
     simp only [R, P', AddMonoidHom.comp_apply, properPushforwardHom_apply]
     rw [properPushforward_apply, properPushforward_apply]
     refine finsum_congr fun w => finsum_congr fun hw => ?_

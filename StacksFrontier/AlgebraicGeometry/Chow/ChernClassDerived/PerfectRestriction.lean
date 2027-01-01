@@ -160,7 +160,7 @@ theorem res_perfectChernClass_derivedPullback (h : Z ⟶ X) [LocallyOfFiniteType
   have hs' : pullback.fst H.f h ≫ H.f ≫ sX = pullback.snd H.f h ≫ h ≫ sX := by
     rw [← Category.assoc, pullback.condition, Category.assoc]
   refine eq_perfectChernClass C (h ≫ sX) hE' (H.basePullback h) ?_
-  show TotalChowClass.res (pullback.snd H.f h) rfl
+  change TotalChowClass.res (pullback.snd H.f h) rfl
       (TotalChowClass.res h rfl (perfectChernClass C sX hE)) =
     complexChern C (pullback.snd H.f h ≫ h ≫ sX)
       (Stacks.BlowUpComplexes.isLocallyBoundedFiniteLocallyFree_pullback _ H.P H.locallyBounded)
@@ -199,7 +199,7 @@ theorem fiberRank_lt_of_isFiniteLocallyFreeOfRankLT (M : Z.Modules) {p : ℕ}
 private theorem isFiniteLocallyFree_of_isZero {M : Z.Modules} (h : IsZero M) :
     SheafOfModules.IsFiniteLocallyFree (R := StrictlyPerfect.structureSheafOfRings
         Z.toRingedSpace) M :=
-  SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree (r := 0)
+  SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} (r := 0)
     (hM := isFiniteLocallyFreeOfRank_zero_of_isZero h) _
 
 /-- The complex `M[0]` of a finite locally free module is a locally bounded complex of finite

@@ -17,9 +17,11 @@ motive, and the morphisms are `q ∘ Corr^{n-m}(X, Y) ∘ p`.
 ## Main definitions
 
 * `CategoryTheory.GradedCategory.TwistedKaroubi`: the triples `(X, p, m)`.
-* `CategoryTheory.GradedCategory.TwistedKaroubi.homSubmodule`: the morphisms
-  `(X, p, m) ⟶ (Y, q, n)`, as the submodule of the morphisms `X ⟶ Y` of degree `n - m` fixed
-  by `p` and `q`.
+* `CategoryTheory.GradedCategory.TwistedKaroubi.homSubmodule`: the submodule of the morphisms
+  `X ⟶ Y` of degree `n - m` fixed by `p` and `q`.
+* `CategoryTheory.GradedCategory.TwistedKaroubi.Hom`: the morphisms `(X, p, m) ⟶ (Y, q, n)`,
+  the morphisms `X ⟶ Y` lying in `homSubmodule`; `TwistedKaroubi.homLinearEquiv` identifies
+  them with `homSubmodule` as `R`-modules.
 * `CategoryTheory.GradedCategory.TwistedKaroubi.functorOfGrade`: the functor
   `X ↦ (G X, 𝟙, 0)`, `f ↦ G f` induced by a functor `G` into `C` landing in degree zero.
 
@@ -33,10 +35,15 @@ motive, and the morphisms are `q ∘ Corr^{n-m}(X, Y) ∘ p`.
 
 ## Implementation notes
 
-The morphisms are a subtype of the ambient morphism module, so composition, addition and scalar
-multiplication are those of `C` and every law is inherited by `Subtype.ext`. Only one degree of
-the ambient morphisms is used between two given triples, the one fixed by the twists, so no
-dependent casts between homogeneous pieces arise.
+A morphism is a structure `CategoryTheory.GradedCategory.TwistedKaroubi.Hom` with two fields,
+the underlying morphism of `C` and the proof that it lies in `homSubmodule`; composition,
+addition and scalar multiplication are those of `C` and every law is inherited by
+`TwistedKaroubi.hom_ext`. As for `CategoryTheory.Idempotents.Karoubi.Hom`, the morphism type is
+an inductive type, not a subtype of `homSubmodule`: two spellings of the same triples then give
+morphism types that are compared argument by argument, where a subtype would make the kernel and
+the elaborator unfold the membership in `homSubmodule` down to its defining conjunction. Only one
+degree of the ambient morphisms is used between two given triples, the one fixed by the twists,
+so no dependent casts between homogeneous pieces arise.
 
 ## References
 
@@ -121,40 +128,41 @@ theorem comp_mem_homSubmodule {M N P : TwistedKaroubi R C} {a : M.X ⟶ N.X} {b 
   have e : P.twist - N.twist + (N.twist - M.twist) = P.twist - M.twist := by omega
   rwa [e] at h
 
+/-- A morphism `(X, p, m) ⟶ (Y, q, n)` of the twisted Karoubi envelope: a morphism `X ⟶ Y` of
+`C` lying in the morphism submodule `homSubmodule`, that is, homogeneous of degree `n - m` and
+fixed by `p` and `q`. -/
+@[ext]
+structure Hom (M N : TwistedKaroubi R C) where
+  /-- The underlying morphism of `C`. -/
+  val : M.X ⟶ N.X
+  /-- The underlying morphism lies in the morphism submodule. -/
+  property : val ∈ homSubmodule M N
+
 /-- The twisted Karoubi envelope is a category: composition is the composition of `C`, and the
 identity of `(X, p, m)` is `p`. -/
 instance instCategory : Category.{v} (TwistedKaroubi R C) where
-  Hom M N := homSubmodule M N
+  Hom := Hom
   id M := ⟨M.p, p_mem_homSubmodule M⟩
-  comp f g := ⟨f.1 ≫ g.1, comp_mem_homSubmodule f.2 g.2⟩
-  id_comp f := Subtype.ext f.2.2.1
-  comp_id f := Subtype.ext f.2.2.2
-  assoc _ _ _ := Subtype.ext (Category.assoc _ _ _)
-
-/-- The underlying morphism of `C` of a morphism of the twisted Karoubi envelope. -/
-abbrev Hom.val {M N : TwistedKaroubi R C} (f : M ⟶ N) : M.X ⟶ N.X :=
-  Subtype.val (p := fun a => a ∈ homSubmodule M N) f
+  comp f g := ⟨f.val ≫ g.val, comp_mem_homSubmodule f.property g.property⟩
+  id_comp f := Hom.ext f.property.2.1
+  comp_id f := Hom.ext f.property.2.2
+  assoc _ _ _ := Hom.ext (Category.assoc _ _ _)
 
 /-- Two morphisms of the twisted Karoubi envelope are equal if their underlying morphisms of `C`
 are equal. -/
 @[ext]
 theorem hom_ext {M N : TwistedKaroubi R C} {f g : M ⟶ N} (h : f.val = g.val) : f = g :=
-  Subtype.ext h
+  Hom.ext h
 
 /-- The underlying morphism of a morphism `M ⟶ N` lies in the morphism submodule of `M` and
 `N`. -/
 theorem val_mem {M N : TwistedKaroubi R C} (f : M ⟶ N) : f.val ∈ homSubmodule M N :=
-  f.2
-
-/-- A morphism of `C` lying in the morphism submodule, as a morphism of the twisted Karoubi
-envelope. -/
-abbrev Hom.mk {M N : TwistedKaroubi R C} (a : M.X ⟶ N.X) (ha : a ∈ homSubmodule M N) : M ⟶ N :=
-  ⟨a, ha⟩
+  f.property
 
 /-- The underlying morphism of `Hom.mk a ha` is `a`. -/
 @[simp]
 theorem Hom.mk_val {M N : TwistedKaroubi R C} (a : M.X ⟶ N.X) (ha : a ∈ homSubmodule M N) :
-    (Hom.mk a ha).val = a :=
+    (Hom.mk a ha : M ⟶ N).val = a :=
   rfl
 
 /-- The underlying morphism of the identity of `(X, p, m)` is `p`. -/
@@ -168,11 +176,50 @@ theorem comp_val {M N P : TwistedKaroubi R C} (f : M ⟶ N) (g : N ⟶ P) :
     (f ≫ g).val = f.val ≫ g.val :=
   rfl
 
+/-! ### The `R`-module of morphisms -/
+
+section HomModule
+
+variable (M N : TwistedKaroubi R C)
+
+instance : Zero (Hom M N) :=
+  ⟨⟨0, Submodule.zero_mem _⟩⟩
+
+instance : Add (Hom M N) :=
+  ⟨fun f g => ⟨f.val + g.val, Submodule.add_mem _ f.property g.property⟩⟩
+
+instance : Neg (Hom M N) :=
+  ⟨fun f => ⟨-f.val, Submodule.neg_mem _ f.property⟩⟩
+
+instance : Sub (Hom M N) :=
+  ⟨fun f g => ⟨f.val - g.val, Submodule.sub_mem _ f.property g.property⟩⟩
+
+instance : SMul ℕ (Hom M N) :=
+  ⟨fun n f => ⟨n • f.val, nsmul_mem f.property n⟩⟩
+
+instance : SMul ℤ (Hom M N) :=
+  ⟨fun n f => ⟨n • f.val, zsmul_mem f.property n⟩⟩
+
+instance : SMul R (Hom M N) :=
+  ⟨fun r f => ⟨r • f.val, Submodule.smul_mem _ r f.property⟩⟩
+
+/-- The morphisms `M ⟶ N` form an abelian group under the addition of `C`. -/
+instance : AddCommGroup (Hom M N) :=
+  Function.Injective.addCommGroup Hom.val (fun _ _ => Hom.ext) rfl (fun _ _ => rfl)
+    (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+
+/-- The morphisms `M ⟶ N` form an `R`-module under the scalar multiplication of `C`. -/
+instance : Module R (Hom M N) :=
+  Function.Injective.module R ⟨⟨Hom.val, rfl⟩, fun _ _ => rfl⟩ (fun _ _ => Hom.ext)
+    (fun _ _ => rfl)
+
+end HomModule
+
 /-- The twisted Karoubi envelope is preadditive, with the addition of `C`. -/
 instance instPreadditive : Preadditive (TwistedKaroubi R C) where
-  homGroup M N := inferInstanceAs (AddCommGroup (homSubmodule M N))
-  add_comp _ _ _ _ _ _ := Subtype.ext (Preadditive.add_comp _ _ _ _ _ _)
-  comp_add _ _ _ _ _ _ := Subtype.ext (Preadditive.comp_add _ _ _ _ _ _)
+  homGroup M N := inferInstanceAs (AddCommGroup (Hom M N))
+  add_comp _ _ _ _ _ _ := Hom.ext (Preadditive.add_comp _ _ _ _ _ _)
+  comp_add _ _ _ _ _ _ := Hom.ext (Preadditive.comp_add _ _ _ _ _ _)
 
 /-- The underlying morphism of a sum is the sum of the underlying morphisms. -/
 @[simp]
@@ -196,9 +243,9 @@ theorem sub_val {M N : TwistedKaroubi R C} (f g : M ⟶ N) : (f - g).val = f.val
 
 /-- The twisted Karoubi envelope is `R`-linear, with the scalar multiplication of `C`. -/
 instance instLinear : Linear R (TwistedKaroubi R C) where
-  homModule M N := inferInstanceAs (Module R (homSubmodule M N))
-  smul_comp _ _ _ _ _ _ := Subtype.ext (Linear.smul_comp _ _ _ _ _ _)
-  comp_smul _ _ _ _ _ _ := Subtype.ext (Linear.comp_smul _ _ _ _ _ _)
+  homModule M N := inferInstanceAs (Module R (Hom M N))
+  smul_comp _ _ _ _ _ _ := Hom.ext (Linear.smul_comp _ _ _ _ _ _)
+  comp_smul _ _ _ _ _ _ := Hom.ext (Linear.comp_smul _ _ _ _ _ _)
 
 /-- The underlying morphism of `r • f` is `r` times the underlying morphism of `f`. -/
 @[simp]
@@ -207,8 +254,26 @@ theorem smul_val {M N : TwistedKaroubi R C} (r : R) (f : M ⟶ N) : (r • f).va
 
 /-- The morphisms `(X, p, m) ⟶ (Y, q, n)` of the twisted Karoubi envelope are, as an `R`-module,
 the submodule `p ≫ (-) ≫ q` of the degree-`(n - m)` morphisms `X ⟶ Y`. -/
-def homLinearEquiv (M N : TwistedKaroubi R C) : (M ⟶ N) ≃ₗ[R] homSubmodule M N :=
-  LinearEquiv.refl R _
+def homLinearEquiv (M N : TwistedKaroubi R C) : (M ⟶ N) ≃ₗ[R] homSubmodule M N where
+  toFun f := ⟨f.val, f.property⟩
+  invFun a := ⟨a.val, a.property⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+/-- The element of `homSubmodule` attached to a morphism `f` is its underlying morphism. -/
+@[simp]
+theorem homLinearEquiv_apply_coe {M N : TwistedKaroubi R C} (f : M ⟶ N) :
+    (homLinearEquiv M N f : M.X ⟶ N.X) = f.val :=
+  rfl
+
+/-- The underlying morphism of the morphism attached to an element `a` of `homSubmodule` is
+`a`. -/
+@[simp]
+theorem homLinearEquiv_symm_apply_val {M N : TwistedKaroubi R C} (a : homSubmodule M N) :
+    ((homLinearEquiv M N).symm a).val = a :=
+  rfl
 
 /-! ### The functor induced by a functor landing in degree zero -/
 

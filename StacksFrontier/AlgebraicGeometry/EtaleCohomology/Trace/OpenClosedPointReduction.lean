@@ -150,7 +150,7 @@ variable {k : Type u} [Field k] {Z U X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (i
 `k`. -/
 def rationalPointsMap {W : Scheme.{u}} (g : W ⟶ X) {fW : W ⟶ Spec (.of k)} (h : fW = g ≫ f)
     (x : rationalPoints fW) : rationalPoints f :=
-  ⟨x.1 ≫ g, by rw [Category.assoc, ← h]; exact x.2⟩
+  ⟨x.val ≫ g, by rw [Category.assoc, ← h]; exact x.property⟩
 
 omit [IsClosedImmersion i] [IsOpenImmersion j] in
 include hij in
@@ -173,17 +173,17 @@ def rationalPointsEquivSum {fU : U ⟶ Spec (.of k)} {fZ : Z ⟶ Spec (.of k)} (
     refine ⟨?_, fun x => ?_⟩
     · rintro (a | a) (b | b) h <;> simp only [Sum.elim_inl, Sum.elim_inr, rationalPointsMap] at h
       · exact congrArg Sum.inl (Subtype.ext ((cancel_mono j).1 (congrArg Subtype.val h)))
-      · exact (ne_of_rationalPoints i j hij a.1 b.1 (congrArg Subtype.val h)).elim
-      · exact (ne_of_rationalPoints i j hij b.1 a.1 (congrArg Subtype.val h).symm).elim
+      · exact (ne_of_rationalPoints i j hij a.val b.val (congrArg Subtype.val h)).elim
+      · exact (ne_of_rationalPoints i j hij b.val a.val (congrArg Subtype.val h).symm).elim
       · exact congrArg Sum.inr (Subtype.ext ((cancel_mono i).1 (congrArg Subtype.val h)))
-    · by_cases hx : x.1 default ∈ Set.range j.base
+    · by_cases hx : x.val default ∈ Set.range j.base
       · obtain ⟨t, ht⟩ := hx
-        obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion j x.1 t ht
-        exact ⟨Sum.inl ⟨g, by rw [hU, ← Category.assoc, hg]; exact x.2⟩, Subtype.ext hg⟩
+        obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion j x.val t ht
+        exact ⟨Sum.inl ⟨g, by rw [hU, ← Category.assoc, hg]; exact x.property⟩, Subtype.ext hg⟩
       · rw [hij, Set.notMem_compl_iff] at hx
         obtain ⟨t, ht⟩ := hx
-        obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion i x.1 t ht
-        exact ⟨Sum.inr ⟨g, by rw [hZ, ← Category.assoc, hg]; exact x.2⟩, Subtype.ext hg⟩)
+        obtain ⟨g, hg⟩ := exists_lift_of_isPreimmersion i x.val t ht
+        exact ⟨Sum.inr ⟨g, by rw [hZ, ← Category.assoc, hg]; exact x.property⟩, Subtype.ext hg⟩)
 
 include hij in
 /-- **A sum over the rational points of `X` splits** into the sums over the rational points of an
@@ -192,8 +192,8 @@ theorem sum_rationalPoints_eq_add {M : Type*} [AddCommMonoid M] {fU : U ⟶ Spec
     {fZ : Z ⟶ Spec (.of k)} (hU : fU = j ≫ f) (hZ : fZ = i ≫ f) [Fintype (rationalPoints f)]
     [Fintype (rationalPoints fU)] [Fintype (rationalPoints fZ)]
     (F : (Spec (.of k) ⟶ X) → M) :
-    ∑ x : rationalPoints f, F x.1 =
-      ∑ x : rationalPoints fU, F (x.1 ≫ j) + ∑ x : rationalPoints fZ, F (x.1 ≫ i) := by
+    ∑ x : rationalPoints f, F x.val =
+      ∑ x : rationalPoints fU, F (x.val ≫ j) + ∑ x : rationalPoints fZ, F (x.val ≫ i) := by
   rw [← Equiv.sum_comp (rationalPointsEquivSum f i j hij hU hZ), Fintype.sum_sum_type]
   rfl
 
@@ -256,8 +256,8 @@ theorem perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_add_sum [Etale
             ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj
               ((etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C)))) +
         ∑ z : rationalPoints Z.hom, perfectDerivedTrace Λ
-          ⟨_, hstalk (rationalGeometricPoint kbar z.1)⟩
-          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard z.1
+          ⟨_, hstalk (rationalGeometricPoint kbar z.val)⟩
+          (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard z.val
             ((etaleModuleInverseImage.{u, r} Λ i.left).mapCochainComplexPlus.obj C))) := by
   have hZ := isPerfect_frobeniusRestriction_of_etale Λ Z kbar _ hstalk
   have hp₃ := (isPerfect_frobeniusRestriction_directImage_iff Λ i kbar _).2 hZ
@@ -331,15 +331,15 @@ theorem sum_perfectDerivedTrace_rationalPointStalkFrobenius_eq_add
         (A := ModuleCat.{max (u + 1) r} Λ)).mapHomologicalComplex (ComplexShape.up ℤ) |>.obj
           ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj
             ((etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C)).obj))) :
-    ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC (rationalGeometricPoint kbar y.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.1 C)) =
-      ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC' (rationalGeometricPoint kbar y.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.1
+    ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC (rationalGeometricPoint kbar y.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.val C)) =
+      ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC' (rationalGeometricPoint kbar y.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.val
           ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj
             ((etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C)))) +
       ∑ z : rationalPoints Z.hom, perfectDerivedTrace Λ
-        ⟨_, isPerfect_stalk_inverseImage Λ i.left C hC (rationalGeometricPoint kbar z.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard z.1
+        ⟨_, isPerfect_stalk_inverseImage Λ i.left C hC (rationalGeometricPoint kbar z.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard z.val
           ((etaleModuleInverseImage.{u, r} Λ i.left).mapCochainComplexPlus.obj C))) := by
   have := Fintype.ofFinite (rationalPoints (j ≫ Y.hom))
   have hZ : Z.hom = i.left ≫ Y.hom := (Over.w i).symm
@@ -353,31 +353,31 @@ theorem sum_perfectDerivedTrace_rationalPointStalkFrobenius_eq_add
           ((etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C)))))
   refine e₁.trans (Eq.trans ?_ (congrArg (· + _) e₂.symm))
   rw [Fintype.sum_eq_zero (fun z : rationalPoints Z.hom => perfectDerivedTrace Λ
-      ⟨_, hC' (rationalGeometricPoint kbar (z.1 ≫ i.left))⟩
-      (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard (z.1 ≫ i.left)
+      ⟨_, hC' (rationalGeometricPoint kbar (z.val ≫ i.left))⟩
+      (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard (z.val ≫ i.left)
         ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj
           ((etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C))))) (fun z => ?_),
     add_zero]
   · congr 1
     · refine Fintype.sum_congr _ _ fun v => ?_
-      have hv := isPerfect_stalk_inverseImage Λ j C hC (rationalGeometricPoint kbar v.1)
+      have hv := isPerfect_stalk_inverseImage Λ j C hC (rationalGeometricPoint kbar v.val)
       have hv' := StacksDraft.Perfect.isPerfect_of_iso (DerivedCategory.Q.mapIso
-        (rationalPointStalkComplexMapIso Λ kbar v.1
+        (rationalPointStalkComplexMapIso Λ kbar v.val
           (M := (etaleModuleInverseImage.{u, r} Λ j).mapCochainComplexPlus.obj C)
           (M' := (etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C) _
           (inverseImageRestrictionIso_comm Λ j C))).symm hv
-      exact ((perfectDerivedTrace_rationalPointStalkFrobenius_inverseImage Λ j kbar v.1 _ rfl
+      exact ((perfectDerivedTrace_rationalPointStalkFrobenius_inverseImage Λ j kbar v.val _ rfl
         p q hcard C hv _).symm.trans (perfectDerivedTrace_rationalPointStalkFrobenius_congr Λ kbar
-          p q hcard v.1 (M := (etaleModuleInverseImage.{u, r} Λ j).mapCochainComplexPlus.obj C)
+          p q hcard v.val (M := (etaleModuleInverseImage.{u, r} Λ j).mapCochainComplexPlus.obj C)
           (M' := (etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C) _
           (inverseImageRestrictionIso_comm Λ j C) hv hv')).trans
-        (perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero Λ j kbar v.1 _ rfl
+        (perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero Λ j kbar v.val _ rfl
           p q hcard _ _ hv').symm
     · refine Fintype.sum_congr _ _ fun z => ?_
-      exact (perfectDerivedTrace_rationalPointStalkFrobenius_inverseImage Λ i.left kbar z.1 _ rfl
+      exact (perfectDerivedTrace_rationalPointStalkFrobenius_inverseImage Λ i.left kbar z.val _ rfl
         p q hcard C _ _).symm
   · exact perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero_eq_zero_of_forall_ne Λ j
-      kbar p q hcard _ (fun g hg => ne_of_rationalPoints i.left j hij g z.1 hg) _ _
+      kbar p q hcard _ (fun g hg => ne_of_rationalPoints i.left j hij g z.val hg) _ _
 
 include hij in
 open scoped Classical in
@@ -409,14 +409,14 @@ theorem perfectDerivedTrace_eq_sum_of_extensionByZero [Etale Z.hom] [IsFinite Z.
           (frobeniusRestrictionCohomologyEndo.{u, r} Λ Y kbar p q hcard
             ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj
               ((etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C)))) =
-      ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC' (rationalGeometricPoint kbar y.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.1
+      ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC' (rationalGeometricPoint kbar y.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.val
           ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj
             ((etaleModuleRestriction.{u, r} Λ j).mapCochainComplexPlus.obj C))))) :
     perfectDerivedTrace Λ ⟨_, hp₂⟩ (DerivedCategory.Plus.ι.map
         (frobeniusRestrictionCohomologyEndo.{u, r} Λ Y kbar p q hcard C)) =
-      ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC (rationalGeometricPoint kbar y.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.1 C)) := by
+      ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hC (rationalGeometricPoint kbar y.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.val C)) := by
   have := Fintype.ofFinite (rationalPoints Z.hom)
   rw [perfectDerivedTrace_frobeniusRestrictionCohomologyEndo_eq_add_sum Λ i j hij kbar p q hcard C
     hp₁ hp₂ (isPerfect_stalk_inverseImage Λ i.left C hC),
@@ -433,13 +433,13 @@ theorem sum_perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero_eq_z
       (((Scheme.pointSmallEtale s.hom).sheafFiber
         (A := ModuleCat.{max (u + 1) r} Λ)).mapHomologicalComplex (ComplexShape.up ℤ) |>.obj
           ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj F).obj))) :
-    ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hF (rationalGeometricPoint kbar y.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.1
+    ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hF (rationalGeometricPoint kbar y.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.val
           ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj F))) = 0 := by
   refine Fintype.sum_eq_zero _ fun y =>
     perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero_eq_zero_of_forall_ne Λ j kbar
-      p q hcard y.1 (fun g hg => IsEmpty.false (α := rationalPoints (j ≫ Y.hom))
-        ⟨g, by rw [← Category.assoc, hg]; exact y.2⟩) F _
+      p q hcard y.val (fun g hg => IsEmpty.false (α := rationalPoints (j ≫ Y.hom))
+        ⟨g, by rw [← Category.assoc, hg]; exact y.property⟩) F _
 
 end Reduction
 
@@ -465,19 +465,20 @@ theorem sum_perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero
       (((Scheme.pointSmallEtale s.hom).sheafFiber
         (A := ModuleCat.{max (u + 1) r} Λ)).mapHomologicalComplex (ComplexShape.up ℤ) |>.obj
           ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj K).obj))) :
-    ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hK' (rationalGeometricPoint kbar y.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.1
+    ∑ y : rationalPoints Y.hom, perfectDerivedTrace Λ ⟨_, hK' (rationalGeometricPoint kbar y.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard y.val
           ((etaleModuleExtensionByZero.{u, r} Λ j).mapCochainComplexPlus.obj K))) =
-      ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hK (rationalGeometricPoint kbar x.1)⟩
-        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.1 K)) := by
+      ∑ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hK (rationalGeometricPoint kbar x.val)⟩
+        (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, r} Λ kbar p q hcard x.val K)) := by
   refine (Fintype.sum_of_injective (rationalPointsMap Y.hom j hj.symm)
     (fun a b h => Subtype.ext ((cancel_mono j).1 (congrArg Subtype.val h))) _ _ ?_ ?_).symm
   · intro y hy
     exact perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero_eq_zero_of_forall_ne Λ j
-      kbar p q hcard y.1 (fun g hg => hy ⟨⟨g, by rw [← hj, ← Category.assoc, hg]; exact y.2⟩,
+      kbar p q hcard y.val (fun g hg =>
+          hy ⟨⟨g, by rw [← hj, ← Category.assoc, hg]; exact y.property⟩,
         Subtype.ext hg⟩) K _
   · intro x
-    exact (perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero Λ j kbar x.1 _ rfl
+    exact (perfectDerivedTrace_rationalPointStalkFrobenius_extensionByZero Λ j kbar x.val _ rfl
       p q hcard K _ _).symm
 
 end Compactification

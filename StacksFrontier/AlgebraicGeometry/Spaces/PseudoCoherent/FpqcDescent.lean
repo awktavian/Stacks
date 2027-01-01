@@ -69,6 +69,18 @@ along a morphism `h_r` of represented spaces commutes with `ε^*` on such `K`
 * [Stacks Project, Tag 03M0](https://stacks.math.columbia.edu/tag/03M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -76,8 +88,6 @@ open CategoryTheory CategoryTheory.Limits
 universe d u v
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -88,36 +98,45 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Restriction to a chart is left exact on the small étale ringed site of an algebraic space. -/
 local instance overFunctorPreservesFiniteLimits (X : AlgebraicSpaces B S hS)
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     PreservesFiniteLimits (SheafOfModules.overFunctor.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O) U) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits U
 
 /-- Restriction to a chart is right exact on the small étale ringed site of an algebraic
 space. -/
 local instance overFunctorPreservesFiniteColimits (X : AlgebraicSpaces B S hS)
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     PreservesFiniteColimits (SheafOfModules.overFunctor.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O) U) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits U
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_FpqcDescent
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- An object of `D(𝒪_X)` is `m`-pseudo-coherent exactly when a complex representing it is. -/
 private theorem isPseudoCoherentFrom_iff_of_iso {X : AlgebraicSpaces B S hS}
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
-    {K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ}
-    {E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (e : DerivedCategory.Q.obj K ≅ E)
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
+    {K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ}
+    {E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (e : DerivedCategory.Q.obj K ≅ E)
     (m : ℤ) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m ↔
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m ↔
       RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
-        (smallEtaleRingedSite B S hS X.1 X.2) K m :=
+        (smallEtaleRingedSite B S hS X.obj X.property) K m :=
   RingedSite.isPseudoCoherentFrom_iff_isPseudoCoherentComplexFrom _ e m
 
 /-- `m`-pseudo-coherence of an object of `D(𝒪_X)` is invariant under isomorphism. -/
 private theorem isPseudoCoherentFrom_of_iso {X : AlgebraicSpaces B S hS}
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
-    {E E' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} {m : ℤ}
-    (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m) (e : E ≅ E') :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E' m :=
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
+    {E E' : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} {m : ℤ}
+    (h : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m) (e : E ≅ E') :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E' m :=
   RingedSite.isPseudoCoherentFrom_of_iso _ m h e.symm
 
 /-- **Pseudo-coherence of `ε^*K` on a represented algebraic space is pseudo-coherence of `K` on
@@ -148,7 +167,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- Derived pullbacks along equal morphisms agree. -/
 private theorem nonempty_smallEtaleDerivedModulePullback_iso_of_eq {X Y : AlgebraicSpaces B S hS}
-    {a b : X ⟶ Y} (h : a = b) (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
+    {a b : X ⟶ Y} (h : a = b) (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :
     Nonempty ((smallEtaleDerivedModulePullback B S hS a).obj E ≅
       (smallEtaleDerivedModulePullback B S hS b).obj E) := by
   subst h
@@ -159,9 +178,9 @@ private theorem nonempty_smallEtaleDerivedModulePullback_iso_of_eq {X Y : Algebr
 /-- **Derived pullback along an étale morphism preserves `m`-pseudo-coherence.** -/
 theorem isPseudoCoherentFrom_smallEtaleDerivedModulePullback_of_isEtale
     {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m : ℤ)
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherentFrom
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m : ℤ)
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m) :
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherentFrom
       ((smallEtaleDerivedModulePullback B S hS f).obj E) m := by
   obtain ⟨K, hK, ⟨eK⟩⟩ := hE
   obtain ⟨e⟩ := nonempty_smallEtaleDerivedModulePullback_iso_etaleModulePullback B S hS f hf K
@@ -173,14 +192,14 @@ theorem isPseudoCoherentFrom_smallEtaleDerivedModulePullback_of_isEtale
 `U` of `X` admits a covering `{V ⟶ U}` such that the derived pullback of `E` to each algebraic
 space `V` is `m`-pseudo-coherent, then `E` is `m`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_of_charts {X : AlgebraicSpaces B S hS}
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (m : ℤ)
-    (h : ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C, ∃ T : Presieve U,
-      Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U ∧
-        ∀ ⦃V : (smallEtaleRingedSite B S hS X.1 X.2).C⦄ (f : V ⟶ U), T f →
-          (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1
-              (chartSpace B S hS X V).2).IsPseudoCoherentFrom
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (m : ℤ)
+    (h : ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C, ∃ T : Presieve U,
+      Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.obj X.property).J U ∧
+        ∀ ⦃V : (smallEtaleRingedSite B S hS X.obj X.property).C⦄ (f : V ⟶ U), T f →
+          (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
+              (chartSpace B S hS X V).property).IsPseudoCoherentFrom
             ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) m) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m := by
   let K := DerivedCategory.Q.objPreimage E
   let eK : DerivedCategory.Q.obj K ≅ E := DerivedCategory.Q.objObjPreimageIso E
   refine (isPseudoCoherentFrom_iff_of_iso B S hS eK m).2
@@ -197,11 +216,11 @@ theorem isPseudoCoherentFrom_of_charts {X : AlgebraicSpaces B S hS}
 same way. -/
 private theorem isPseudoCoherentFrom_derivedPullback_of_comp_eq {X Y Z W : AlgebraicSpaces B S hS}
     {a : W ⟶ Y} {f : Y ⟶ X} {b : W ⟶ Z} {g : Z ⟶ X} (h : a ≫ f = b ≫ g)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) {m : ℤ}
-    (h₁ : (smallEtaleRingedSite B S hS W.1 W.2).IsPseudoCoherentFrom
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) {m : ℤ}
+    (h₁ : (smallEtaleRingedSite B S hS W.obj W.property).IsPseudoCoherentFrom
       ((smallEtaleDerivedModulePullback B S hS b).obj
         ((smallEtaleDerivedModulePullback B S hS g).obj E)) m) :
-    (smallEtaleRingedSite B S hS W.1 W.2).IsPseudoCoherentFrom
+    (smallEtaleRingedSite B S hS W.obj W.property).IsPseudoCoherentFrom
       ((smallEtaleDerivedModulePullback B S hS a).obj
         ((smallEtaleDerivedModulePullback B S hS f).obj E)) m := by
   obtain ⟨e⟩ := nonempty_smallEtaleDerivedModulePullback_iso_of_eq B S hS h.symm E
@@ -286,16 +305,18 @@ the derived pullback along a morphism of algebraic spaces). Let `f : Y ⟶ X` be
 algebraic spaces and let `E` be an object of `D(𝒪_X)` with quasi-coherent cohomology which is
 `m`-pseudo-coherent. Then `Lf^*E` is `m`-pseudo-coherent. -/
 theorem isPseudoCoherentFrom_smallEtaleDerivedModulePullback {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (f : Y ⟶ X) (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E)
-    (m : ℤ) (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherentFrom
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) E)
+    (m : ℤ) (h : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m) :
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherentFrom
       ((smallEtaleDerivedModulePullback B S hS f).obj E) m := by
-  have key : ∀ W : (smallEtaleRingedSite B S hS Y.1 Y.2).C, HasAffineChartDiagram B S hS f W →
-      (smallEtaleRingedSite B S hS (chartSpace B S hS Y W).1
-        (chartSpace B S hS Y W).2).IsPseudoCoherentFrom
+  have key : ∀ W : (smallEtaleRingedSite B S hS Y.obj
+      Y.property).C, HasAffineChartDiagram B S hS f W →
+      (smallEtaleRingedSite B S hS (chartSpace B S hS Y W).obj
+        (chartSpace B S hS Y W).property).IsPseudoCoherentFrom
           ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y W)).obj
             ((smallEtaleDerivedModulePullback B S hS f).obj E)) m := by
     intro W hW
@@ -314,7 +335,7 @@ theorem isPseudoCoherentFrom_smallEtaleDerivedModulePullback {X Y : AlgebraicSpa
     exact isPseudoCoherentFrom_derivedPullback_of_comp_eq B S hS hfac E h₁
   refine isPseudoCoherentFrom_of_charts B S hS _ m fun U =>
     ⟨fun Z _ => ∃ i, Nonempty (Z ⟶ affineChartDiagramCharts B S hS f i), ?_, ?_⟩
-  · exact (smallEtaleRingedSite B S hS Y.1 Y.2).J.superset_covering
+  · exact (smallEtaleRingedSite B S hS Y.obj Y.property).J.superset_covering
       (fun _ g hg => ⟨_, 𝟙 _, g, hg, Category.id_comp g⟩)
       (coversTop_affineChartDiagramCharts B S hS f U)
   · rintro V a ⟨⟨W, hW⟩, ⟨b⟩⟩
@@ -381,27 +402,28 @@ theorem isPseudoCoherentFrom_of_isFpqcCovering_representable {I : Type v}
     (g : ∀ i, (⟨yoneda.obj (Z i), isAlgebraicSpace_yoneda B S hS (Z i)⟩ : AlgebraicSpaces B S hS) ⟶
       X)
     (hg : IsFpqcCovering B S hS fun i => (g i).hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E)
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) E)
     (m : ℤ)
     (h : ∀ i,
       haveI := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS (g i)
       (smallEtaleRingedSite B S hS (yoneda.obj (Z i))
         (isAlgebraicSpace_yoneda B S hS (Z i))).IsPseudoCoherentFrom
           ((smallEtaleDerivedModulePullback B S hS (g i)).obj E) m) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m := by
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m := by
   refine isPseudoCoherentFrom_of_charts B S hS E m fun U => ⟨⊤, ?_, fun V _ _ => ?_⟩
   · rw [Sieve.generate_top]
-    exact (smallEtaleRingedSite B S hS X.1 X.2).J.top_mem U
+    exact (smallEtaleRingedSite B S hS X.obj X.property).J.top_mem U
   let φ := chartToSpace B S hS X V
   have hGq := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS φ E hE
   have hrep : ∀ i, yoneda.relativelyRepresentable (g i).hom := fun i =>
     (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X.obj)).mp
       X.property.diagonal_representable (g i).hom
   let W : I → BigFppfOver B S hS := fun i => (hrep i).pullback φ.hom
-  let r : ∀ i, W i ⟶ (SmallEtale.toOver B S hS X.1).obj V := fun i => (hrep i).snd φ.hom
+  let r : ∀ i, W i ⟶ (SmallEtale.toOver B S hS X.obj).obj V := fun i => (hrep i).snd φ.hom
   let s : ∀ i, (⟨yoneda.obj (W i), isAlgebraicSpace_yoneda B S hS (W i)⟩ :
       AlgebraicSpaces B S hS) ⟶ ⟨yoneda.obj (Z i), isAlgebraicSpace_yoneda B S hS (Z i)⟩ :=
     fun i => ObjectProperty.homMk ((hrep i).fst φ.hom)
@@ -410,7 +432,7 @@ theorem isPseudoCoherentFrom_of_isFpqcCovering_representable {I : Type v}
   have hcov : Presieve.ofArrows (fun i => (BigFppfOver.toScheme B S hS).obj (W i))
       (fun i => (BigFppfOver.toScheme B S hS).map (r i)) ∈
         Scheme.fpqcPrecoverage
-          ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)) := by
+          ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)) := by
     have h₁ := isFpqcCovering_pullback B S hS g φ hg
     have h₂ := isFpqcCovering_isoComp B S hS
       (fun i => ((hrep i).isPullback φ.hom).isoPullback.hom)
@@ -450,20 +472,21 @@ Stacks 0419 refines the covering by morphisms `e_i : T_i ⟶ X_i` out of schemes
 `m`-pseudo-coherent by the forward implication, as `Lf_i^*E` has quasi-coherent cohomology
 (Stacks 08F4), and
 `AlgebraicGeometry.Space.isPseudoCoherentFrom_of_isFpqcCovering_representable` applies. -/
-@[stacks 0DL1]
+@[stacks 0DL1 "the full statement, for an arbitrary fpqc covering of algebraic spaces"]
 theorem isPseudoCoherentFrom_iff_forall_derivedPullback_of_isFpqcCovering {I : Type v}
     {X : AlgebraicSpaces B S hS} {Xi : I → AlgebraicSpaces B S hS}
     (f : ∀ i, Xi i ⟶ X) (hf : IsFpqcCovering B S hS fun i => (f i).hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hE : ∀ n : ℤ, ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS X.1 X.2) n).obj E).IsQuasicoherentOnSite)
+      (Modules.{u, u} B S hS X.obj X.property) n).obj E).IsQuasicoherentOnSite)
     (m : ℤ) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom E m ↔
-      ∀ i, (smallEtaleRingedSite B S hS (Xi i).1 (Xi i).2).IsPseudoCoherentFrom
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom E m ↔
+      ∀ i, (smallEtaleRingedSite B S hS (Xi i).obj (Xi i).property).IsPseudoCoherentFrom
         ((smallEtaleDerivedModulePullback B S hS (f i)).obj E) m := by
   refine ⟨fun h i => isPseudoCoherentFrom_smallEtaleDerivedModulePullback B S hS (f i) E hE m h,
     fun h => ?_⟩
-  obtain ⟨Z, e, -, hcov⟩ := exists_fpqc_scheme_refinement B S hS X.2 (fun i => (Xi i).2)
+  obtain ⟨Z, e, -, hcov⟩ := exists_fpqc_scheme_refinement B S hS X.property (fun i =>
+      (Xi i).property)
     (fun i => (f i).hom) hf
   let ι : ∀ i, (⟨yoneda.obj (Z i), isAlgebraicSpace_yoneda B S hS (Z i)⟩ :
       AlgebraicSpaces B S hS) ⟶ Xi i := fun i => ObjectProperty.homMk (e i)

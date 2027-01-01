@@ -115,11 +115,11 @@ theorem isInvertibleModule_zariskiReading
   let U' : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
   obtain ⟨N₀, ⟨e⟩⟩ := (Stacks.SheafOfModules.Invertible.isInvertible_iff_exists_tensor_iso_unit
     _ _ _).1 hN
-  let N' : Modules.{u, u} B S hS U'.1 U'.2 := N₀
+  let N' : Modules.{u, u} B S hS U'.obj U'.property := N₀
   have hN' := Stacks.SheafOfModules.Invertible.isInvertible_of_tensor_iso_unit _
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS U').O).property (N := N)
     ((modulesTensorObjIso B S hS _ _ N' N).symm ≪≫
-      (modulesBraidedCategory B S hS U'.1 U'.2).braiding N' N ≪≫
+      (modulesBraidedCategory B S hS U'.obj U'.property).braiding N' N ≪≫
       modulesTensorObjIso B S hS _ _ N N' ≪≫ e)
   have qN : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_of_isInvertible B S hS U' N (hN.toAlgebraicGeometry _ _ _)
@@ -179,7 +179,7 @@ theorem isIso_mulSheaf_zariskiReading_laurentAlgebra (i j : ℤ) :
 
 /-- The degree-`n` piece of the Zariski reading of the Laurent algebra of an invertible
 `𝒪`-module is an invertible `𝒪_T`-module. -/
-instance isInvertible_zariskiReading_laurentAlgebra_piece (n : ℤ) :
+theorem isInvertible_zariskiReading_laurentAlgebra_piece (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible (chartScheme (idEtaleChart B S hS U)).toRingedSpace.presheaf
       (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.isSheafStruct
         (chartScheme (idEtaleChart B S hS U)))
@@ -194,6 +194,8 @@ instance isInvertible_zariskiReading_laurentAlgebra_piece (n : ℤ) :
       ((Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedSite B S hS (yoneda.obj U)
           (isAlgebraicSpace_yoneda B S hS U)).O)).property _ _ N hN n)
+
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_zariskiReading_laurentAlgebra_piece
 
 /-- **Stacks 0D2Z, piece (1)(a2): the Zariski reading of the Laurent algebra of an invertible
 module is the Laurent algebra of the reading.** For an invertible `𝒪`-module `𝒩` on the small
@@ -224,6 +226,8 @@ def zariskiReadingLaurentIso :
 
 end Invertible
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_zariskiReading_laurentAlgebra_piece
+
 section Point
 
 variable {X : AlgebraicSpaces B S hS}
@@ -231,7 +235,7 @@ variable {X : AlgebraicSpaces B S hS}
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O))
   [hL : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedTopos B S hS X).O.obj
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).property L]
-  (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1)
+  (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj)
 
 /-- The degree-`n` component of an isomorphism of sheaves of graded algebras is an isomorphism. -/
 private theorem isIso_hom_app {C : Type*} [Category C] {J : GrothendieckTopology C}
@@ -248,7 +252,7 @@ theorem isIso_hom_app_zero {C : Type*} [Category C] {J : GrothendieckTopology C}
   isIso_hom_app e 0
 
 /-- The pullback of `ℒ` to the small étale site of a scheme point is invertible. -/
-instance isInvertible_pointPullback :
+theorem isInvertible_pointPullback :
     Stacks.SheafOfModules.IsInvertible (J := SmallEtale.topology B S hS (yoneda.obj T))
       (structurePresheaf B S hS (yoneda.obj T))
       ((Stacks.SheafOfModules.Tensor.ringSheaf
@@ -256,6 +260,8 @@ instance isInvertible_pointPullback :
       ((smallEtaleRingedToposModulesHom B S hS (pointHom x)).pullbackModules.obj L) :=
   Stacks.SheafOfModules.isInvertible_pullbackModules_obj
     (smallEtaleRingedToposModulesHom B S hS (pointHom x)) L
+
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_pointPullback
 
 /-- **The restriction `x^*ℒ` of `ℒ` to a scheme point `x : T ⟶ X`**: the Zariski reading on `T`
 of the degree-one piece of the Laurent algebra of the pullback of `ℒ` along the morphism of small

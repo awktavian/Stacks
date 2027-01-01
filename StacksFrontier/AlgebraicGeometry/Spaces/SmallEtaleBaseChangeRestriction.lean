@@ -168,23 +168,23 @@ reflects limits; after composing with both, the comparison functor becomes
 theorem preservesPullbacks_comparisonFunctor (X : AlgebraicSpaces B S hS) :
     PreservesLimitsOfShape WalkingCospan (comparisonFunctor B S hS X) := by
   have h₀ : PreservesLimitsOfShape WalkingCospan
-      ((SmallEtale.inclusion B S hS X.1 ⋙ chartFunctor B S hS X) ⋙
+      ((SmallEtale.inclusion B S hS X.obj ⋙ chartFunctor B S hS X) ⋙
         (Over.forget X ⋙ ObjectProperty.ι
           (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F))) := by
-    rw [show (SmallEtale.inclusion B S hS X.1 ⋙ chartFunctor B S hS X) ⋙
+    rw [show (SmallEtale.inclusion B S hS X.obj ⋙ chartFunctor B S hS X) ⋙
         (Over.forget X ⋙ ObjectProperty.ι
           (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)) =
-        SmallEtale.toOver B S hS X.1 ⋙ yoneda from rfl]
+        SmallEtale.toOver B S hS X.obj ⋙ yoneda from rfl]
     infer_instance
   have h₁ : PreservesLimitsOfShape WalkingCospan
-      (SmallEtale.inclusion B S hS X.1 ⋙ chartFunctor B S hS X) :=
+      (SmallEtale.inclusion B S hS X.obj ⋙ chartFunctor B S hS X) :=
     preservesLimitsOfShape_of_reflects_of_preserves _ (Over.forget X ⋙ ObjectProperty.ι _)
   have h₂ : PreservesLimitsOfShape WalkingCospan
       (comparisonFunctor B S hS X ⋙ SpacesEtale.inclusion B S hS X) :=
     preservesLimitsOfShape_of_natIso (J := WalkingCospan)
       (ObjectProperty.liftCompιIso (IsEtaleOver B S hS X)
-        (SmallEtale.inclusion B S hS X.1 ⋙ chartFunctor B S hS X)
-        (fun U => isEtale_of_presheaf_etale B S hS U.2)).symm
+        (SmallEtale.inclusion B S hS X.obj ⋙ chartFunctor B S hS X)
+        (fun U => isEtale_of_presheaf_etale B S hS U.property)).symm
   exact preservesLimitsOfShape_of_reflects_of_preserves _ (SpacesEtale.inclusion B S hS X)
 
 variable {X Y : AlgebraicSpaces B S hS}
@@ -214,10 +214,10 @@ This is the input that the proof of Stacks 03CF asserts without argument; here i
 `AlgebraicGeometry.Space.preservesPullbacks_smallBaseChange` and the fact that the small étale
 site has fibre products. -/
 theorem isContinuous_overPost_smallBaseChange (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     (Over.post (X := V) (smallBaseChange B S hS f hf)).IsContinuous
-      ((SmallEtale.topology B S hS Y.1).over V)
-      ((SmallEtale.topology B S hS X.1).over ((smallBaseChange B S hS f hf).obj V)) :=
+      ((SmallEtale.topology B S hS Y.obj).over V)
+      ((SmallEtale.topology B S hS X.obj).over ((smallBaseChange B S hS f hf).obj V)) :=
   have := preservesPullbacks_smallBaseChange B S hS f hf
   Functor.isContinuous_overPost_of_preservesPullbacks _ _ _ V
 
@@ -228,9 +228,9 @@ fppf site underlying the charts, as a natural transformation.  Its naturality is
 `AlgebraicGeometry.Space.smallBaseChange_map_snd`. -/
 noncomputable def smallBaseChangeProjection (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    smallBaseChange B S hS f hf ⋙ SmallEtale.toOver B S hS X.1 ⟶
-      SmallEtale.toOver B S hS Y.1 where
-  app V := hf.snd V.1.hom
+    smallBaseChange B S hS f hf ⋙ SmallEtale.toOver B S hS X.obj ⟶
+      SmallEtale.toOver B S hS Y.obj where
+  app V := hf.snd V.obj.hom
   naturality _ _ k := smallBaseChange_map_snd B S hS f hf k
 
 /-- The structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of the morphism of small étale ringed *sites*
@@ -243,10 +243,10 @@ regular functions, because the structure presheaf of the small étale site is gl
 functions on the underlying scheme of a chart. -/
 noncomputable def smallBaseChangeSharpCommRingCat (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    structureSheaf B S hS Y.1 Y.2 ⟶
+    structureSheaf B S hS Y.obj Y.property ⟶
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-        (structureSheaf B S hS X.1 X.2) where
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+        (structureSheaf B S hS X.obj X.property) where
   hom := Functor.whiskerRight (NatTrans.op (smallBaseChangeProjection B S hS f hf))
     ((BigFppfOver.toScheme B S hS).op ⋙ Scheme.Γ)
 
@@ -254,11 +254,11 @@ noncomputable def smallBaseChangeSharpCommRingCat (f : X ⟶ Y)
 of (not necessarily commutative) rings, the form in which sheaves of modules consume it. -/
 noncomputable def smallBaseChangeSharp (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    smallEtaleRingSheaf B S hS Y.1 Y.2 ⟶
+    smallEtaleRingSheaf B S hS Y.obj Y.property ⟶
       ((smallBaseChange B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
-        (smallEtaleRingSheaf B S hS X.1 X.2) :=
-  (sheafCompose (SmallEtale.topology B S hS Y.1)
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
+        (smallEtaleRingSheaf B S hS X.obj X.property) :=
+  (sheafCompose (SmallEtale.topology B S hS Y.obj)
     (forget₂ CommRingCat.{u} RingCat.{u})).map (smallBaseChangeSharpCommRingCat B S hS f hf)
 
 /-- The direct image of `𝒪_X`-modules along a representable morphism of algebraic spaces, taken
@@ -270,8 +270,8 @@ an abstract finite-product-preserving functor of sheaves of sets, this is restri
 scalars along a restriction of sites, so its module universe is free. -/
 noncomputable def smallBaseChangeModulePushforward (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2) ⥤
-      SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.1 Y.2) :=
+    SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property) ⥤
+      SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.obj Y.property) :=
   SheafOfModules.pushforward (smallBaseChangeSharp B S hS f hf)
 
 /-! ### The direct image of sheaves of sets along a representable morphism -/
@@ -288,7 +288,7 @@ noncomputable def smallEtaleDirectImageIsoSheafPushforward (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     smallEtaleDirectImage B S hS f ≅
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   Functor.isoWhiskerLeft (smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse
       (smallBaseChange_pushforward_comparisonTypeU B S hS f hf).symm ≪≫
     (smallEtaleComparisonRestriction B S hS X).asEquivalence.invFunIdAssoc _
@@ -312,22 +312,22 @@ statement is that its hypotheses hold there, namely
 `AlgebraicGeometry.Space.isContinuous_overPost_smallBaseChange` and the structure map
 `AlgebraicGeometry.Space.smallBaseChangeSharp`. -/
 theorem overFunctor_comp_smallBaseChangeModulePushforward (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     letI := isContinuous_overPost_smallBaseChange B S hS f hf V
-    (SheafOfModules.overFunctor (smallEtaleRingSheaf B S hS X.1 X.2)
+    (SheafOfModules.overFunctor (smallEtaleRingSheaf B S hS X.obj X.property)
           ((smallBaseChange B S hS f hf).obj V) :
-        SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.1 X.2) ⥤ _) ⋙
+        SheafOfModules.{m} (smallEtaleRingSheaf B S hS X.obj X.property) ⥤ _) ⋙
         SheafOfModules.pushforward (RingedSite.MorphismLocalization.localizedStructureMap
-          (smallBaseChange B S hS f hf) (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1) V (smallEtaleRingSheaf B S hS X.1 X.2)
-          (smallEtaleRingSheaf B S hS Y.1 Y.2) (smallBaseChangeSharp B S hS f hf)) =
+          (smallBaseChange B S hS f hf) (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj) V (smallEtaleRingSheaf B S hS X.obj X.property)
+          (smallEtaleRingSheaf B S hS Y.obj Y.property) (smallBaseChangeSharp B S hS f hf)) =
       smallBaseChangeModulePushforward B S hS f hf ⋙
-        SheafOfModules.overFunctor (smallEtaleRingSheaf B S hS Y.1 Y.2) V :=
+        SheafOfModules.overFunctor (smallEtaleRingSheaf B S hS Y.obj Y.property) V :=
   let := isContinuous_overPost_smallBaseChange B S hS f hf V
   RingedSite.MorphismLocalization.pushforward_overPullback_comm_modules
     (smallBaseChange B S hS f hf)
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) V
-    (smallEtaleRingSheaf B S hS X.1 X.2) (smallEtaleRingSheaf B S hS Y.1 Y.2)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) V
+    (smallEtaleRingSheaf B S hS X.obj X.property) (smallEtaleRingSheaf B S hS Y.obj Y.property)
     (smallBaseChangeSharp B S hS f hf)
 
 end AlgebraicGeometry.Space

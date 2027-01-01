@@ -55,8 +55,8 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 
 /-- The arrow of the site of the charts of the members carried by a morphism of the induced
 charts of `X`. -/
-def memberArrow {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+def memberArrow {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     memberPair B S hS Yi f hf j V' ⟶ memberPair B S hS Yi f hf i V :=
@@ -65,7 +65,7 @@ def memberArrow {i j : I} (V : SmallEtale B S hS (Yi i).1)
 /-- The arrow of the site of the charts of the members carried by the connecting morphism
 `AlgebraicGeometry.Space.QuasiCoherentDescent.pairChartConnect` of a chart of a pairwise fibre
 product. -/
-def pairConnectHom {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+def pairConnectHom {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     memberPair B S hS Yi f hf j
         ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
           (isEtale_pairSnd B S hS Yi f hf i j)).obj Z) ⟶
@@ -79,7 +79,7 @@ def pairConnectHom {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
 /-- The chart of the first member that the connecting arrow of a chart of a pairwise fibre product
 induces is the chart that the first projection of that chart induces. -/
 theorem memberTransitionChart_pairChartConnect {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     memberTransitionChart B S hS Yi f hf
         ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
           (isEtale_pairFst B S hS Yi f hf i j)).obj Z)
@@ -98,7 +98,7 @@ theorem memberTransitionChart_pairChartConnect {i j : I}
 /-- The morphism of charts that the connecting arrow of a chart of a pairwise fibre product
 induces is, heterogeneously, the identity. -/
 theorem heq_memberTransitionHom_pairChartConnect {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     HEq (memberTransitionHom B S hS Yi f hf
         ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
           (isEtale_pairFst B S hS Yi f hf i j)).obj Z)
@@ -115,7 +115,7 @@ theorem heq_memberTransitionHom_pairChartConnect {i j : I}
 /-- Restriction of a section along the morphism of charts that the connecting arrow induces
 leaves that section unchanged, heterogeneously. -/
 theorem heq_val_map_memberTransitionHom_pairChartConnect (D : DescentDatum B S hS Yi f)
-    {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    {i j : I} (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (z : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS
       (pairFst B S hS Yi f i j) (isEtale_pairFst B S hS Yi f hf i j)).obj Z))) :
     HEq (ModuleCat.Hom.hom ((D.F i).val.map
@@ -150,7 +150,7 @@ theorem transitionHom_val_app_congr_test (D : DescentDatum B S hS Yi f) {i j : I
     (vi : T ⟶ Yi i) (vj : T ⟶ Yi j)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
     (hi' : w ≫ pairFst B S hS Yi f i j = vi) (hj' : w ≫ pairSnd B S hS Yi f i j = vj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (x : ((modulePullback B S hS vi).obj (D.F i)).val.obj (Opposite.op U)) :
     (transitionHom B S hS Yi f D i j v vi vj hi hj).val.app (Opposite.op U) x =
       (transitionHom B S hS Yi f D i j w vi vj hi' hj').val.app (Opposite.op U) x :=
@@ -165,7 +165,7 @@ theorem heq_testChartSectFst (D : DescentDatum B S hS Yi f) {i j : I}
     (ha : IsEtale B S hS (pairFst B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
     (vi : T ⟶ Yi i) (hvi : IsEtale B S hS vi.hom)
-    (hi : w ≫ pairFst B S hS Yi f i j = vi) (U : SmallEtale B S hS T.1)
+    (hi : w ≫ pairFst B S hS Yi f i j = vi) (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj U))) :
     HEq (testChartSectFst B S hS Yi f D ha w hw vi hvi hi U s) s := by
   subst hi
@@ -177,7 +177,7 @@ theorem heq_testChartSectSnd (D : DescentDatum B S hS Yi f) {i j : I}
     (hb : IsEtale B S hS (pairSnd B S hS Yi f i j).hom)
     {T : AlgebraicSpaces B S hS} (w : T ⟶ pair B S hS Yi f i j) (hw : IsEtale B S hS w.hom)
     (vj : T ⟶ Yi j) (hvj : IsEtale B S hS vj.hom)
-    (hj : w ≫ pairSnd B S hS Yi f i j = vj) (U : SmallEtale B S hS T.1)
+    (hj : w ≫ pairSnd B S hS Yi f i j = vj) (U : SmallEtale B S hS T.obj)
     (t : (D.F j).val.obj (Opposite.op ((smallEtalePostcomp B S hS
       (pairSnd B S hS Yi f i j) hb).obj ((smallEtalePostcomp B S hS w hw).obj U)))) :
     HEq (testChartSectSnd B S hS Yi f D hb w hw vj hvj hj U t) t := by
@@ -197,7 +197,7 @@ theorem transitionHom_reading_of_test_congr (D : DescentDatum B S hS Yi f) {i j 
     (hvi : IsEtale B S hS vi.hom) (hvj : IsEtale B S hS vj.hom)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
     (hi' : w ≫ pairFst B S hS Yi f i j = vi) (hj' : w ≫ pairSnd B S hS Yi f i j = vj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (Opposite.op ((smallEtalePostcomp B S hS vi hvi).obj U))) :
     etaleSect B S hS vj hvj (D.F j) U
         ((transitionHom B S hS Yi f D i j v vi vj hi hj).val.app (Opposite.op U)
@@ -220,7 +220,7 @@ theorem transitionHom_reading_of_test_congr (D : DescentDatum B S hS Yi f) {i j 
 projection, with the self leg spelled as the one of an identity arrow of the site of the charts of
 the members. -/
 theorem chartToSpace_comp_pairSnd' {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1) :
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj) :
     chartToSpace B S hS (pair B S hS Yi f i j) Z ≫ pairSnd B S hS Yi f i j =
       memberChartMap B S hS Yi f hf
         ((smallEtalePostcomp B S hS (pairSnd B S hS Yi f i j)
@@ -234,7 +234,7 @@ theorem chartToSpace_comp_pairSnd' {i j : I}
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 variable (D : DescentDatum B S hS Yi f)
   (hL : MemberAbLaws B S hS Yi f hf (fun p => ↥(memberDatumObj B S hS Yi f hf D p))
@@ -248,7 +248,7 @@ variable (D : DescentDatum B S hS Yi f)
         (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
   (hsh : Presheaf.IsSheaf (memberTopology B S hS Yi f hf)
       (memberFunctorOfLawsV B S hS Yi f hf hL))
-  (M : Modules.{u, u} B S hS X.1 X.2)
+  (M : Modules.{u, u} B S hS X.obj X.property)
   (β : (memberRestriction B S hS Yi f hf).obj M ≅
     memberSheafOfLaws B S hS Yi f hf hL hM hsh)
 
@@ -256,7 +256,7 @@ variable (D : DescentDatum B S hS Yi f)
 connecting arrow is its restriction in the module along the connecting morphism of charts
 of `X`. -/
 theorem memberRestriction_val_map_pairConnectHom {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (σ : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
       ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))) :
@@ -285,6 +285,7 @@ theorem memberSheafOfLaws_val_map_apply (p q : (MemberSite B S hS Yi f hf)ᵒᵖ
   (memberSheafOfLaws_val_map_eq_memberFunctorOfLawsV B S hS Yi f hf D hL hM hsh p q g m).trans
     (memberDatumAbFunctor_map_apply B S hS Yi f hf D hL p q g m)
 
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- The transition factor of the restriction map, read on a section, is the reading of the
 transition at the test space of the arrow. -/
 theorem memberDatumAbTransHom_val_app_reading (p q : (MemberSite B S hS Yi f hf)ᵒᵖ) (g : p ⟶ q)
@@ -374,7 +375,7 @@ theorem memberSheafOfLaws_val_map_reading (p q : (MemberSite B S hS Yi f hf)ᵒ�
 /-- The restriction factor of the restriction map, at the connecting arrow of a chart of a
 pairwise fibre product, leaves a section unchanged, heterogeneously. -/
 theorem heq_memberDatumAbRestrFn_pairConnectHom {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (τ : ↥(memberDatumObj B S hS Yi f hf D (Opposite.op (memberPair B S hS Yi f hf i
       ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj Z))))) :
@@ -483,7 +484,7 @@ theorem heq_memberSheafOfLaws_val_map_of_test (p q : (MemberSite B S hS Yi f hf)
 /-- The retyping of the source section at the test space of the connecting arrow is the
 identity. -/
 theorem testChartSectFst_pairConnectHom {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (τ : ↥(memberDatumObj B S hS Yi f hf D (Opposite.op (memberPair B S hS Yi f hf i
       ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj Z))))) :
@@ -509,11 +510,11 @@ theorem testChartSectFst_pairConnectHom {i j : I}
         (chartToSpace_comp_pairFst B S hS Yi f hf Z) _ _).trans
     (heq_memberDatumAbRestrFn_pairConnectHom B S hS Yi f hf D Z τ))
 
-omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)] in
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- The reading of the pairwise isomorphism over a chart of the fibre product is unchanged when
 the member and the chart are read off the object of the site. -/
 theorem etaleSect_transition_congr_memberPair {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (x : ((etaleModulePullback.{u, u} B S hS (pairFst B S hS Yi f
       (Opposite.op (memberPair B S hS Yi f hf i
         ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
@@ -592,7 +593,7 @@ theorem etaleSect_transition_congr_memberPair {i j : I}
 /-- The retyping of the source section at the test space is unchanged when the members and the
 charts are read off the two objects of the site. -/
 theorem testChartSectFst_congr_memberPair {i j : I}
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (σ : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
       ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))) :
@@ -671,7 +672,7 @@ theorem memberNaturality_of_eq (p q : (MemberSite B S hS Yi f hf)ᵒᵖ) (g : p 
 /-- The naturality of the comparison at the connecting arrow of a chart of a pairwise fibre
 product, read as the pairwise isomorphism of the datum over that chart, heterogeneously. -/
 theorem heq_memberNaturality_on_pairChart (i j : I)
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (σ : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
       ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))) :
@@ -733,7 +734,7 @@ charts of the members is natural across a chart `Z` of `Y i ×_X Y j`: restricti
 section of `D.F j` is the same as comparing it to a section of `D.F i` and applying the pairwise
 isomorphism `D.transition i j` of the datum over `Z`. -/
 theorem memberNaturality_on_pairChart (i j : I)
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (σ : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
       ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))) :

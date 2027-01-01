@@ -118,7 +118,7 @@ theorem exists_affine_local_rep (F : Sheaf (Scheme.smallEtaleTopology X) (Type (
     rw [map_smallEtaleSectionPullback, hk]
     exact hx.symm
   refine ⟨smallEtaleRestrict Y B, ι ≫ p, W, ι ≫ k, s₀, hB, ⟨⟨v, hvB⟩, hv⟩, ?_⟩
-  rw [op_comp, FunctorToTypes.map_comp_apply, op_comp, FunctorToTypes.map_comp_apply, hrel]
+  rw [op_comp, Functor.map_comp_apply, op_comp, Functor.map_comp_apply, hrel]
 
 end LanWitness
 
@@ -152,12 +152,12 @@ private abbrev AgreeingMap {X : Scheme.{u}}
 private def agreementLocus {X : Scheme.{u}}
     (F : Sheaf (Scheme.smallEtaleTopology X) (Type (max (u + 1) v))) {Q : X.Etale}
     (s s' : F.obj.obj (op Q)) : Set Q.left :=
-  ⋃ b : AgreeingMap F s s', Set.range b.1.2.left.base
+  ⋃ b : AgreeingMap F s s', Set.range b.val.2.left.base
 
 private theorem isOpen_agreementLocus {X : Scheme.{u}}
     (F : Sheaf (Scheme.smallEtaleTopology X) (Type (max (u + 1) v))) {Q : X.Etale}
     (s s' : F.obj.obj (op Q)) : IsOpen (agreementLocus F s s') :=
-  isOpen_iUnion fun b => b.1.2.left.isOpenMap.isOpen_range
+  isOpen_iUnion fun b => b.val.2.left.isOpenMap.isOpen_range
 
 /-- If two sections of `F` over `Q` have the same pullback after restriction along a morphism
 `lam` to the base change of `Q`, every point of the image of `lam` in `Q` lies in the agreement
@@ -203,22 +203,22 @@ private theorem map_eq_of_range_subset_agreementLocus {X : Scheme.{u}}
     (g : Q' ⟶ Q) (s s' : F.obj.obj (op Q))
     (h : Set.range g.left.base ⊆ agreementLocus F s s') :
     F.obj.map g.op s = F.obj.map g.op s' := by
-  have hcov : Sieve.ofArrows (fun b : AgreeingMap F s s' => pullback b.1.2 g)
-      (fun b => pullback.snd b.1.2 g) ∈ Scheme.smallEtaleTopology X Q' := by
+  have hcov : Sieve.ofArrows (fun b : AgreeingMap F s s' => pullback b.val.2 g)
+      (fun b => pullback.snd b.val.2 g) ∈ Scheme.smallEtaleTopology X Q' := by
     rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
     refine Set.eq_univ_of_forall fun x => ?_
     obtain ⟨b, w, hw⟩ := Set.mem_iUnion.mp (h ⟨x, rfl⟩)
-    obtain ⟨y, hy⟩ := exists_preimage_snd_of_isPullback ((IsPullback.of_hasPullback b.1.2
+    obtain ⟨y, hy⟩ := exists_preimage_snd_of_isPullback ((IsPullback.of_hasPullback b.val.2
       g).map (Scheme.Etale.forget X ⋙ Over.forget X)) w x hw
     exact Set.mem_iUnion.mpr ⟨b, y, hy⟩
   refine (((isSheaf_iff_isSheaf_of_type _ _).1 F.property) _ hcov).isSeparatedFor.ext ?_
   rintro T f ⟨T', k, _, ⟨b⟩, rfl⟩
-  have key : ∀ t, F.obj.map (pullback.snd b.1.2 g).op (F.obj.map g.op t) =
-      F.obj.map (pullback.fst b.1.2 g).op (F.obj.map b.1.2.op t) := by
+  have key : ∀ t, F.obj.map (pullback.snd b.val.2 g).op (F.obj.map g.op t) =
+      F.obj.map (pullback.fst b.val.2 g).op (F.obj.map b.val.2.op t) := by
     intro t
     rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
       pullback.condition]
-  simp only [op_comp, Functor.map_comp_apply, key, b.2]
+  simp only [op_comp, Functor.map_comp_apply, key, b.property]
 
 /-- Two morphisms into a base change with the same first projection agree, so a square of
 morphisms to base changes commutes as soon as its first projections do. -/
@@ -451,9 +451,9 @@ theorem IsLimitChartRep.map {t : ((smallEtaleInverseImage.{u, v} π).obj F).obj.
     {b : F.obj.obj (op Q₂)} (hb : IsLimitChartRep D c π hπ F t j₂ ρ₂ b) :
     IsLimitChartRep D c π hπ F t j₁ ρ₁ (F.obj.map r.op b) := by
   unfold IsLimitChartRep at hb ⊢
-  rw [← smallEtaleSectionPullback_map, ← FunctorToTypes.map_comp_apply, ← op_comp,
-    limitBaseChangeLift_stage_naturality D c π hπ h r hr, op_comp, FunctorToTypes.map_comp_apply,
-    hb, ← FunctorToTypes.map_comp_apply, ← op_comp]
+  rw [← smallEtaleSectionPullback_map, ← Functor.map_comp_apply, ← op_comp,
+    limitBaseChangeLift_stage_naturality D c π hπ h r hr, op_comp, Functor.map_comp_apply,
+    hb, ← Functor.map_comp_apply, ← op_comp]
   exact congrArg (fun m => ((smallEtaleInverseImage.{u, v} π).obj F).obj.map (Quiver.Hom.op m) t)
     ((isTerminalEtaleMkId c.pt).hom_ext _ _)
 
@@ -626,10 +626,10 @@ theorem exists_isLimitChartRep [IsCofiltered I] (hc : IsLimit c)
   · have : IsIso ((Scheme.Etale.forget c.pt ⋙ Over.forget c.pt).map θ) := hθ
     have : IsIso θ := isIso_of_reflects_iso θ (Scheme.Etale.forget c.pt ⋙ Over.forget c.pt)
     unfold IsLimitChartRep
-    rw [← smallEtaleSectionPullback_map, ← FunctorToTypes.map_comp_apply, ← op_comp]
+    rw [← smallEtaleSectionPullback_map, ← Functor.map_comp_apply, ← op_comp]
     have hk' : limitBaseChangeLift D c π hπ j ρ ≫ (smallEtaleBaseChange π).map ψ = inv θ ≫ k := by
       rw [← hk, IsIso.inv_hom_id_assoc]
-    rw [hk', op_comp, FunctorToTypes.map_comp_apply, ← hrel, ← FunctorToTypes.map_comp_apply,
+    rw [hk', op_comp, Functor.map_comp_apply, ← hrel, ← Functor.map_comp_apply,
       ← op_comp]
     exact congrArg (fun m => ((smallEtaleInverseImage.{u, v} π).obj F).obj.map (Quiver.Hom.op m) t)
       ((isTerminalEtaleMkId c.pt).hom_ext _ _)
@@ -742,15 +742,15 @@ theorem exists_limitStagePullback_eq [IsCofiltered I] (hc : IsLimit c)
   let M := ↥Z₀
   -- a first common stage
   obtain ⟨b₀, hb₀⟩ := IsCofiltered.inf_objs_exists (Z₀.image j)
-  have hg : ∀ m : M, Nonempty (b₀ ⟶ j m.1) := fun m => hb₀ (Finset.mem_image_of_mem j m.2)
-  let g : ∀ m : M, b₀ ⟶ j m.1 := fun m => (hg m).some
-  let ρ₀ : ∀ m : M, pullback (ρ m.1) (D.map (g m)) ⟶ D.obj b₀ :=
-    fun m => pullback.snd (ρ m.1) (D.map (g m))
+  have hg : ∀ m : M, Nonempty (b₀ ⟶ j m.val) := fun m => hb₀ (Finset.mem_image_of_mem j m.property)
+  let g : ∀ m : M, b₀ ⟶ j m.val := fun m => (hg m).some
+  let ρ₀ : ∀ m : M, pullback (ρ m.val) (D.map (g m)) ⟶ D.obj b₀ :=
+    fun m => pullback.snd (ρ m.val) (D.map (g m))
   have hrep₀ : ∀ m : M, IsLimitChartRep D c π hπ F t b₀ (ρ₀ m)
-      (F.obj.map (pullback.fst (ρ m.1) (D.map (g m))).op (b m.1)) :=
-    fun m => (hrep m.1).stage D c π hπ F (g m)
-  have hQ₀ : ∀ m : M, CompactSpace (pullback (ρ m.1) (D.map (g m))).left := fun m => by
-    have := hQ m.1
+      (F.obj.map (pullback.fst (ρ m.val) (D.map (g m))).op (b m.val)) :=
+    fun m => (hrep m.val).stage D c π hπ F (g m)
+  have hQ₀ : ∀ m : M, CompactSpace (pullback (ρ m.val) (D.map (g m))).left := fun m => by
+    have := hQ m.val
     exact compactSpace_etalePullback _ _
   have hcov₀ : ∀ z : c.pt, ∃ m : M,
       z ∈ Set.range (limitBaseChangeObj D c b₀ (ρ₀ m)).hom.base := by
@@ -762,14 +762,14 @@ theorem exists_limitStagePullback_eq [IsCofiltered I] (hc : IsLimit c)
     exact ⟨⟨i, hi⟩, mem_range_limitBaseChangeObj_stage D c (g ⟨i, hi⟩) (ρ i) hzi⟩
   -- a stage covered by the charts
   obtain ⟨b₁, e₁, hcov₁'⟩ := exists_stage_jointlySurjective D' c hc b₀
-    (fun m : M => (pullback (ρ m.1) (D.map (g m))).left) (fun m => (ρ₀ m).left)
+    (fun m : M => (pullback (ρ m.val) (D.map (g m))).left) (fun m => (ρ₀ m).left)
     (fun m => (ρ₀ m).left.isOpenMap) (fun z => by
       obtain ⟨m, y, hy⟩ := hcov₀ z
       exact ⟨m, y, hy⟩)
   let ρ₁ : ∀ m : M, pullback (ρ₀ m) (D.map e₁) ⟶ D.obj b₁ := fun m => pullback.snd (ρ₀ m) (D.map e₁)
   let x₁ : ∀ m : M, F.obj.obj (op (pullback (ρ₀ m) (D.map e₁))) := fun m =>
     F.obj.map (pullback.fst (ρ₀ m) (D.map e₁)).op
-      (F.obj.map (pullback.fst (ρ m.1) (D.map (g m))).op (b m.1))
+      (F.obj.map (pullback.fst (ρ m.val) (D.map (g m))).op (b m.val))
   have hrep₁ : ∀ m : M, IsLimitChartRep D c π hπ F t b₁ (ρ₁ m) (x₁ m) :=
     fun m => (hrep₀ m).stage D c π hπ F e₁
   have hQ₁ : ∀ m : M, CompactSpace (pullback (ρ₀ m) (D.map e₁)).left :=
@@ -835,18 +835,18 @@ theorem exists_limitStagePullback_eq [IsCofiltered I] (hc : IsLimit c)
       rw [pullback.lift_fst_assoc, pullback.lift_snd]
     calc F.obj.map gi.op (x₂ m)
         = F.obj.map (gi ≫ pullback.fst (ρ₁ m) (D.map gb)).op (x₁ m) := by
-          rw [op_comp, FunctorToTypes.map_comp_apply]
+          rw [op_comp, Functor.map_comp_apply]
       _ = F.obj.map (ℓ ≫ pullback.fst _ (D.map (gk mm)) ≫ pullback.fst (ρ₁ m) (ρ₁ m')).op
             (x₁ m) := by rw [e1]
       _ = F.obj.map ℓ.op (F.obj.map (pullback.fst _ (D.map (gk mm))).op
             (F.obj.map (pullback.fst (ρ₁ m) (ρ₁ m')).op (x₁ m))) := by
-          simp only [op_comp, FunctorToTypes.map_comp_apply]
+          simp only [op_comp, Functor.map_comp_apply]
       _ = F.obj.map ℓ.op (F.obj.map (pullback.fst _ (D.map (gk mm))).op
             (F.obj.map (pullback.snd (ρ₁ m) (ρ₁ m')).op (x₁ m'))) := by rw [hk mm]
       _ = F.obj.map (ℓ ≫ pullback.fst _ (D.map (gk mm)) ≫ pullback.snd (ρ₁ m) (ρ₁ m')).op
-            (x₁ m') := by simp only [op_comp, FunctorToTypes.map_comp_apply]
+            (x₁ m') := by simp only [op_comp, Functor.map_comp_apply]
       _ = F.obj.map gj.op (x₂ m') := by
-          rw [← e2, op_comp, FunctorToTypes.map_comp_apply]
+          rw [← e2, op_comp, Functor.map_comp_apply]
   obtain ⟨t₀, ht₀, -⟩ := (Presieve.isSheafFor_arrows_iff F.obj ρ₂).mp hsheaf x₂ hcompat
   refine ⟨b₂, t₀, ?_⟩
   -- the glued section pulls back to `t`
@@ -868,10 +868,10 @@ theorem exists_limitStagePullback_eq [IsCofiltered I] (hc : IsLimit c)
   refine ((((isSheaf_iff_isSheaf_of_type _ _).1
     ((smallEtaleInverseImage.{u, v} π).obj F).property) _ hYcov).isSeparatedFor).ext ?_
   rintro T f ⟨T', r, _, ⟨m⟩, rfl⟩
-  rw [op_comp, FunctorToTypes.map_comp_apply, FunctorToTypes.map_comp_apply]
+  rw [op_comp, Functor.map_comp_apply, Functor.map_comp_apply]
   congr 1
-  rw [limitStagePullback, ← FunctorToTypes.map_comp_apply, ← op_comp,
-    terminal_from_comp_limitStageLift, op_comp, FunctorToTypes.map_comp_apply,
+  rw [limitStagePullback, ← Functor.map_comp_apply, ← op_comp,
+    terminal_from_comp_limitStageLift, op_comp, Functor.map_comp_apply,
     smallEtaleSectionPullback_map, ht₀ m]
   exact hrep₂ m
 

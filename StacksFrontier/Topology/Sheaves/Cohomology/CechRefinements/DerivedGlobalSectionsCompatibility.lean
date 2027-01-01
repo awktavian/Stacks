@@ -59,16 +59,12 @@ open Stacks.Cohomology.CechDerived (cechComplexNatFunctor cechComplexIntFunctor
   cechDegreeZeroRestriction cechDegreeZeroRestriction_comp_π cechAugmentationInt)
 open RingedSpaceModuleAdjunction (modulePushforward modulePullback homEquiv)
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local implicit_reducible] structureSheafRing
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.sectionsPresheaf
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.cechComplexFunctorOfCover
 attribute [local implicit_reducible] Stacks.Cohomology.CechDerived.cechComplexNatFunctor
 attribute [local implicit_reducible] Stacks.Cohomology.CechDerived.cechComplexIntFunctor
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.sectionsTerminalFunctor
-attribute [local implicit_reducible] ComplexShape.Embedding.extendFunctor
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 universe vA vB vC uA uB uC uI u
 
@@ -237,19 +233,8 @@ theorem cechAugmentationInt_pushforwardCounit :
   dsimp only [cechAugmentationInt, cechComplexRefinementMapInt]
   rw [HomologicalComplex.comp_f,
     HomologicalComplex.extendMap_f _ ComplexShape.embeddingUpNat (i := 0) (i' := 0) rfl,
-    Category.assoc, Category.assoc]
-  refine (Category.assoc _ _ _).trans ?_
-  refine (congrArg (cechDegreeZeroRestriction (ringCatSheaf Y) ⊤ V hV
-    ((modulePushforward f).obj F) ≫ ·) (Iso.inv_hom_id_assoc _ _)).trans ?_
-  refine (congrArg (cechDegreeZeroRestriction (ringCatSheaf Y) ⊤ V hV
-    ((modulePushforward f).obj F) ≫ (cechComplexRefinementMap f F
-      ((modulePushforward f).obj F) (pushforwardCounit f F) U V hU hV c hc).f 0 ≫ ·)
-    hmap).trans ?_
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine (congrArg (· ≫ (restrictGlobalScalars f).map
-    (((cechComplexNatFunctor (ringCatSheaf X) ⊤ U hU).obj F).extendXIso
-      ComplexShape.embeddingUpNat (i := 0) (i' := 0) rfl).inv)
-    (cechDegreeZeroRestriction_pushforwardCounit f F U V hU hV c hc)).trans ?_
+    Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, Category.assoc, hmap,
+    ← Category.assoc, cechDegreeZeroRestriction_pushforwardCounit f F U V hU hV c hc]
   exact ((restrictGlobalScalars f).map_comp _ _).symm
 
 end

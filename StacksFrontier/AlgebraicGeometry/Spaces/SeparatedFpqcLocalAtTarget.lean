@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ClosedImmersionFpqcLocalAt
 public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.Fpqc.QuasiSeparated
 public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparationMorphismProperties
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Separatedness of morphisms of algebraic spaces is fpqc local on the base

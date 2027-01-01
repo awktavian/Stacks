@@ -69,6 +69,26 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on `BigFppfOver B U hU`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_SectionSpaceEtale
+    (B : BigFppfSite.{u}) (U : Scheme.{u}) (hU : B.Contains U) :
+    HasPullbacks ((BigFppfOver B U hU)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_SectionSpaceEtale
+    {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U}
+    {X Y Z : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_SectionSpaceEtale B U hU).has_limit _
+
+/-- Discrete limits of presheaves on `BigFppfOver B U hU`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_SectionSpaceEtale
+    {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U} (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B U hU)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
 variable {B : BigFppfSite.{u}} {U : Scheme.{u}} {hU : B.Contains U}
 
 /-! ### The space of sections is a sheaf -/
@@ -98,7 +118,7 @@ theorem isSheaf_sectionAmbient (hW : Presheaf.IsSheaf (BigFppfOver.topology B U 
 noncomputable def sectionSubfunctor : Subfunctor (sectionAmbient Z W) where
   obj T := {s | w.app (op (Z ⨯ T.unop)) s = (prod.fst : Z ⨯ T.unop ⟶ Z)}
   map {T T'} f s hs := by
-    simp only [Set.mem_setOf_eq] at hs ⊢
+    simp only [Set.mem_ofPred_eq] at hs ⊢
     have h := NatTrans.naturality_apply w (prod.map (𝟙 Z) f.unop).op s
     refine h.trans ?_
     rw [hs]
@@ -146,12 +166,13 @@ variable {Z W w} in
 /-- A section of `W_T → Z_T`, read as an element of `W(Z × T)` lying over the first projection. -/
 noncomputable def sectionsOverEquiv (T : BigFppfOver B U hU) :
     SectionsOver B U hU Z T W w ≃ (sectionSubfunctor Z W w).obj (op T) where
-  toFun σ := ⟨yonedaEquiv (X := Z ⨯ T) (F := W) ((prodYonedaIso T).hom ≫ σ.1), by
-    change w.app (op (Z ⨯ T)) (yonedaEquiv ((prodYonedaIso T).hom ≫ σ.1)) = prod.fst
-    rw [← yonedaEquiv_comp, Category.assoc, σ.2, prodYonedaIso_hom_snd, yonedaEquiv_yoneda_map]⟩
-  invFun s := ⟨(prodYonedaIso T).inv ≫ (yonedaEquiv (X := Z ⨯ T) (F := W)).symm s.1, by
-    have hs : w.app (op (Z ⨯ T)) s.1 = (prod.fst : Z ⨯ T ⟶ Z) := s.2
-    have h := yonedaEquiv_symm_naturality_right (Z ⨯ T) w s.1
+  toFun σ := ⟨yonedaEquiv (X := Z ⨯ T) (F := W) ((prodYonedaIso T).hom ≫ σ.val), by
+    change w.app (op (Z ⨯ T)) (yonedaEquiv ((prodYonedaIso T).hom ≫ σ.val)) = prod.fst
+    rw [← yonedaEquiv_comp, Category.assoc, σ.property, prodYonedaIso_hom_snd,
+      yonedaEquiv_yoneda_map]⟩
+  invFun s := ⟨(prodYonedaIso T).inv ≫ (yonedaEquiv (X := Z ⨯ T) (F := W)).symm s.val, by
+    have hs : w.app (op (Z ⨯ T)) s.val = (prod.fst : Z ⨯ T ⟶ Z) := s.property
+    have h := yonedaEquiv_symm_naturality_right (Z ⨯ T) w s.val
     rw [Category.assoc, h, hs, Iso.inv_comp_eq, prodYonedaIso_hom_snd]
     rfl⟩
   left_inv σ := by
@@ -167,10 +188,10 @@ variable {Z W w} in
 restriction maps of `T ↦ W(Z × T)`. -/
 theorem sectionsOverEquiv_restrict {T T' : BigFppfOver B U hU} (f : T' ⟶ T)
     (σ : SectionsOver B U hU Z T W w) :
-    (sectionsOverEquiv T' (SectionsOver.restrict f σ)).1 =
-      (sectionAmbient Z W).map f.op (sectionsOverEquiv T σ).1 := by
-  show yonedaEquiv ((prodYonedaIso T').hom ≫ prod.map (yoneda.map f) (𝟙 _) ≫ σ.1) =
-    W.map (prod.map (𝟙 Z) f).op (yonedaEquiv ((prodYonedaIso T).hom ≫ σ.1))
+    (sectionsOverEquiv T' (SectionsOver.restrict f σ)).val =
+      (sectionAmbient Z W).map f.op (sectionsOverEquiv T σ).val := by
+  change yonedaEquiv ((prodYonedaIso T').hom ≫ prod.map (yoneda.map f) (𝟙 _) ≫ σ.val) =
+    W.map (prod.map (𝟙 Z) f).op (yonedaEquiv ((prodYonedaIso T).hom ≫ σ.val))
   rw [yonedaEquiv_naturality, ← Category.assoc, ← prodYonedaIso_naturality, Category.assoc]
 
 /-- The space of sections of `w : W ⟶ h_Z` is the subfunctor of `T ↦ W(Z × T)` of the elements
@@ -181,7 +202,7 @@ noncomputable def sectionSpaceIsoSubfunctor :
     ((sectionSpaceEquiv B U hU Z T.unop W w).trans (sectionsOverEquiv T.unop))) (by
     intro T T' f
     ext s
-    exact Subtype.ext <| (congrArg (fun σ => (sectionsOverEquiv T'.unop σ).1)
+    exact Subtype.ext <| (congrArg (fun σ => (sectionsOverEquiv T'.unop σ).val)
       (sectionSpaceEquiv_restrict w f.unop s)).trans (sectionsOverEquiv_restrict f.unop _))
 
 /-- **The space of sections of a morphism to a representable presheaf is a sheaf** as soon as the
@@ -198,7 +219,7 @@ theorem isSheaf_sectionSpace_of_isSheaf (hW : Presheaf.IsSheaf (BigFppfOver.topo
   have h := NatTrans.naturality_apply w (prod.map (𝟙 Z) g).op s
   change w.app (op (Z ⨯ Y)) ((sectionAmbient Z W).map g.op s) = _ at h
   refine h.symm.trans (hg'.trans ?_)
-  show (prod.fst : Z ⨯ Y ⟶ Z) = prod.map (𝟙 Z) g ≫ prod.fst
+  change (prod.fst : Z ⨯ Y ⟶ Z) = prod.map (𝟙 Z) g ≫ prod.fst
   rw [prod.map_fst, Category.comp_id]
 
 end Sheaf
@@ -212,7 +233,7 @@ variable {Z : BigFppfOver B U hU} {W : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} {w
 /-- Two sections of `W_T ⟶ Z_T`, as one morphism to the fibre square of `w`. -/
 noncomputable def sectionPairLift {T : BigFppfOver B U hU} (σ τ : SectionsOver B U hU Z T W w) :
     yoneda.obj T ⨯ yoneda.obj Z ⟶ pullback w w :=
-  pullback.lift σ.1 τ.1 (by rw [σ.2, τ.2])
+  pullback.lift σ.val τ.val (by rw [σ.property, τ.property])
 
 /-- **The locus in `T` over which two sections of `W_T ⟶ Z_T` agree**: the locus over which
 `Z_T ⟶ W ×_Z W` lands in the diagonal. -/
@@ -277,7 +298,8 @@ theorem mem_sectionEqualizer_iff (hW : IsAlgebraicSpace B U hU W) (hw : IsEtale 
   · intro h
     rw [← hefst, Category.assoc, Category.assoc, h]
   · intro h
-    rw [← cancel_epi e.hom, ← Category.assoc, ← Category.assoc, hefst, h]
+    refine (cancel_epi e.hom).1 ?_
+    rw [← Category.assoc, ← Category.assoc, hefst, h]
 
 end Equalizer
 
@@ -328,8 +350,8 @@ theorem mem_sectionSpaceChart_iff (hW : IsAlgebraicSpace B U hU W) (hw : IsEtale
     x ∈ (sectionSpaceChart ξ ξ').obj (op T) ↔
       ξ.app (op T) (x ≫ prod.fst) = ξ'.app (op T) (x ≫ prod.snd) := by
   rw [sectionSpaceChart, mem_sectionSpaceEqualizer_iff hW hw hZfin, app_eq_map_yonedaEquiv,
-    app_eq_map_yonedaEquiv, op_comp, op_comp, FunctorToTypes.map_comp_apply,
-    FunctorToTypes.map_comp_apply]
+    app_eq_map_yonedaEquiv, op_comp, op_comp, Functor.map_comp_apply,
+    Functor.map_comp_apply]
 
 /-- **The chart of the fibre product of two points of the space of sections is that fibre
 product.** -/
@@ -465,7 +487,7 @@ theorem exists_lift_sectionsOver
           SectionsOver.pushforward (g := p) rfl σ' = SectionsOver.restrict g σ := by
   let G := BigFppfOver.toScheme B U hU
   let e := PreservesLimitPair.iso yoneda T Z
-  let χ : yoneda.obj (T ⨯ Z) ⟶ W := e.hom ≫ σ.1
+  let χ : yoneda.obj (T ⨯ Z) ⟶ W := e.hom ≫ σ.val
   let hrep := hpE.rep
   have hsq : IsPullback (hrep.fst χ) (yoneda.map (hrep.snd χ)) p χ := hrep.isPullback χ
   have hS : _root_.AlgebraicGeometry.Surjective (G.map (hrep.snd χ)) := hpS.property _ _ _ hsq
@@ -481,16 +503,16 @@ theorem exists_lift_sectionsOver
   let τ : yoneda.obj T' ⨯ yoneda.obj Z ⟶ yoneda.obj V := e'.inv ≫ yoneda.map (k ≫ t) ≫ hrep.fst χ
   have hkt : k ≫ t ≫ hrep.snd χ = prod.map g (𝟙 Z) := by
     rw [ht, pullback.lift_fst]
-  have hτp : τ ≫ p = prod.map (yoneda.map g) (𝟙 _) ≫ σ.1 := by
+  have hτp : τ ≫ p = prod.map (yoneda.map g) (𝟙 _) ≫ σ.val := by
     calc τ ≫ p = e'.inv ≫ yoneda.map (k ≫ t) ≫ yoneda.map (hrep.snd χ) ≫ χ := by
           simp only [τ, Category.assoc, hsq.w]
-      _ = e'.inv ≫ yoneda.map (prod.map g (𝟙 Z)) ≫ e.hom ≫ σ.1 := by
+      _ = e'.inv ≫ yoneda.map (prod.map g (𝟙 Z)) ≫ e.hom ≫ σ.val := by
           rw [← yoneda.map_comp_assoc, Category.assoc, hkt]
-      _ = prod.map (yoneda.map g) (𝟙 _) ≫ σ.1 := by
+      _ = prod.map (yoneda.map g) (𝟙 _) ≫ σ.val := by
           rw [← preservesLimitPair_iso_inv_comp_map_comp_hom g]
           simp only [Category.assoc, e, e']
   refine ⟨T', g, ⟨τ, ?_⟩, hgS, hgE, Subtype.ext hτp⟩
-  rw [← Category.assoc, hτp, Category.assoc, σ.2, prod.map_snd, Category.comp_id]
+  rw [← Category.assoc, hτp, Category.assoc, σ.property, prod.map_snd, Category.comp_id]
 
 end Lift
 
@@ -584,7 +606,7 @@ theorem exists_atlas_sectionSpace (hW : IsAlgebraicSpace B U hU W) (hw : IsEtale
     refine ⟨c, yoneda.map (m ≫ prod.fst), m ≫ prod.snd, hsq, ?_⟩
     have : _root_.AlgebraicGeometry.Etale (G.map (prod.snd : V₀ ⨯ T ⟶ T)) :=
       prop_toScheme_prod_snd (P := @_root_.AlgebraicGeometry.Etale) hV₀
-    show _root_.AlgebraicGeometry.Etale (G.map (m ≫ prod.snd))
+    change _root_.AlgebraicGeometry.Etale (G.map (m ≫ prod.snd))
     rw [G.map_comp]
     infer_instance
 

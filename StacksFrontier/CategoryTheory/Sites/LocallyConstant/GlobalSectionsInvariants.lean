@@ -85,7 +85,7 @@ def homTerminalOfSection (hT : IsTerminal T) (H : Sheaf J (Type w)) (s : H.obj.o
      naturality := fun U V f ↦ by
        ext x
        change H.obj.map (hT.from V.unop).op s = H.obj.map f (H.obj.map (hT.from U.unop).op s)
-       rw [← FunctorToTypes.map_comp_apply,
+       rw [← Functor.map_comp_apply,
          show (hT.from U.unop).op ≫ f = (hT.from V.unop).op from
            Quiver.Hom.unop_inj (hT.hom_ext _ _)] }⟩
 
@@ -105,7 +105,7 @@ def sheafSectionsEquivHomTerminal (hT : IsTerminal T) (H : Sheaf J (Type w)) :
   left_inv s := by
     change (homTerminalOfSection J hT H s).hom.app (op T) (pointSheafPt J (op T)) = s
     rw [homTerminalOfSection_app, hT.hom_ext (hT.from T) (𝟙 T), op_id,
-      FunctorToTypes.map_id_apply]
+      Functor.map_id_apply]
   right_inv φ := by
     ext U x
     change (homTerminalOfSection J hT H (φ.hom.app (op T) (pointSheafPt J (op T)))).hom.app U x =
@@ -119,7 +119,7 @@ theorem sheafSectionsEquivHomTerminal_naturality (hT : IsTerminal T) {H H' : She
     sheafSectionsEquivHomTerminal J hT H' (f.hom.app (op T) s) =
       sheafSectionsEquivHomTerminal J hT H s ≫ f := by
   ext U x
-  show (homTerminalOfSection J hT H' (f.hom.app (op T) s)).hom.app U x =
+  change (homTerminalOfSection J hT H' (f.hom.app (op T) s)).hom.app U x =
     f.hom.app U ((homTerminalOfSection J hT H s).hom.app U x)
   rw [homTerminalOfSection_app, homTerminalOfSection_app]
   exact (NatTrans.naturality_apply f.hom (hT.from U.unop).op s).symm
@@ -140,10 +140,7 @@ attribute [local instance] discreteForget₂Type
 def ContinuousGSet.point : ContinuousGSet.{u', w} G := by
   let A : Action (Type w) G :=
     { V := PUnit.{w + 1}
-      ρ :=
-        { toFun := fun _ ↦ 𝟙 _
-          map_one' := rfl
-          map_mul' := fun _ _ ↦ rfl } }
+      ρ := 1 }
   refine ⟨⟨A, ?_⟩, ⟨rfl⟩⟩
   have : DiscreteTopology ((forget₂ (Action (Type w) G) TopCat).obj A) := ⟨rfl⟩
   exact (Action.isContinuous_def A).2 <|
@@ -184,10 +181,10 @@ def ContinuousGSet.homFinitePointEquiv (M : (ContinuousGSet.isFinite.{u', w} G).
   toFun f := ⟨f.hom.hom.hom.hom (ContinuousGSet.finitePointPt G), fun g ↦
     (ConcreteCategory.congr_hom (f.hom.hom.hom.comm g) (ContinuousGSet.finitePointPt G)).symm⟩
   invFun x := ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
-    { hom := TypeCat.ofHom fun _ ↦ x.1
+    { hom := TypeCat.ofHom fun _ ↦ x.val
       comm := fun g ↦ by
         ext
-        exact (x.2 g).symm }))
+        exact (x.property g).symm }))
   left_inv f := by
     apply ObjectProperty.hom_ext
     apply ObjectProperty.hom_ext
@@ -201,8 +198,8 @@ def ContinuousGSet.homFinitePointEquiv (M : (ContinuousGSet.isFinite.{u', w} G).
 theorem ContinuousGSet.homFinitePointEquiv_naturality
     {M M' : (ContinuousGSet.isFinite.{u', w} G).FullSubcategory}
     (f : ContinuousGSet.finitePoint.{w, u'} G ⟶ M) (h : M ⟶ M') :
-    (ContinuousGSet.homFinitePointEquiv M' (f ≫ h)).1 =
-      h.hom.hom.hom.hom (ContinuousGSet.homFinitePointEquiv M f).1 :=
+    (ContinuousGSet.homFinitePointEquiv M' (f ≫ h)).val =
+      h.hom.hom.hom.hom (ContinuousGSet.homFinitePointEquiv M f).val :=
   rfl
 
 end PointGSet
@@ -218,9 +215,9 @@ def ContinuousGAddCommGrp.finiteInvariants :
     (ContinuousGAddCommGrp.isFinite.{u', w} G).FullSubcategory ⥤ AddCommGrpCat.{w} where
   obj M := AddCommGrpCat.of M.obj.obj.obj.addInvariants
   map f := AddCommGrpCat.ofHom
-    { toFun := fun x ↦ ⟨f.hom.hom.hom.hom x.1, fun g ↦
-        (ConcreteCategory.congr_hom (f.hom.hom.hom.comm g) x.1).symm.trans
-          (congrArg _ (x.2 g))⟩
+    { toFun := fun x ↦ ⟨f.hom.hom.hom.hom x.val, fun g ↦
+        (ConcreteCategory.congr_hom (f.hom.hom.hom.comm g) x.val).symm.trans
+          (congrArg _ (x.property g))⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun _ _ ↦ Subtype.ext (map_add _ _ _) }
 
@@ -275,16 +272,16 @@ def sectionsEquivFixedPoints
 theorem sectionsEquivFixedPoints_naturality
     {F F' : (isFiniteLocallyConstantAbelianSheaf.{v, u, u} J).FullSubcategory} (f : F ⟶ F')
     (s : F.obj.obj.obj (op T)) :
-    (sectionsEquivFixedPoints J hT G e F' (f.hom.hom.app (op T) s)).1 =
+    (sectionsEquivFixedPoints J hT G e F' (f.hom.hom.app (op T) s)).val =
       (e.functor.map ((forgetFiniteLocallyConstantAbelianSheaf J).map f)).hom.hom.hom.hom
-        (sectionsEquivFixedPoints J hT G e F s).1 := by
+        (sectionsEquivFixedPoints J hT G e F s).val := by
   have h := sheafSectionsEquivHomTerminal_naturality J hT
     ((forgetFiniteLocallyConstantAbelianSheaf J).map f).hom s
-  show (AlgebraicGeometry.ContinuousGSet.homFinitePointEquiv _
+  change (AlgebraicGeometry.ContinuousGSet.homFinitePointEquiv _
       ((equivalencePointSheafIso J G e).inv ≫ e.functor.map (ObjectProperty.homMk
         (sheafSectionsEquivHomTerminal J hT _
           (((forgetFiniteLocallyConstantAbelianSheaf J).map f).hom.hom.app (op T) s))) ≫
-        𝟙 _)).1 = _
+        𝟙 _)).val = _
   rw [h]
   have key : (equivalencePointSheafIso J G e).inv ≫
       e.functor.map (ObjectProperty.homMk (X := finiteLocallyConstantPointSheaf J)
@@ -296,7 +293,7 @@ theorem sectionsEquivFixedPoints_naturality
         e.functor.map ((forgetFiniteLocallyConstantAbelianSheaf J).map f) := by
     simp only [Category.comp_id, Category.assoc, ← e.functor.map_comp]
     rfl
-  exact (congrArg (fun φ ↦ (AlgebraicGeometry.ContinuousGSet.homFinitePointEquiv _ φ).1)
+  exact (congrArg (fun φ ↦ (AlgebraicGeometry.ContinuousGSet.homFinitePointEquiv _ φ).val)
     key).trans (AlgebraicGeometry.ContinuousGSet.homFinitePointEquiv_naturality _ _)
 
 /-- The abelian group of sections over the terminal object, as a functor on the finite locally

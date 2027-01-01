@@ -141,6 +141,13 @@ namespace AlgebraicGeometry.Space.QuasiCoherentDescent
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullback_presheaf_RefinementFullyFaithful
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Pairwise
 
 variable {I : Type v} {X : AlgebraicSpaces B S hS}
@@ -183,7 +190,7 @@ projection `(pullbackDatum Φ D).F`, because a composite mentioning both that pr
 comparison of inverse images asks the kernel for a delta-iota step underneath `≫`, which at
 these types does not finish. -/
 theorem transitionOn_naturality_of_pairwise (Y : I → AlgebraicSpaces B S hS) (f : ∀ i, Y i ⟶ X)
-    (F G : ∀ i, Modules.{u, u} B S hS (Y i).1 (Y i).2)
+    (F G : ∀ i, Modules.{u, u} B S hS (Y i).obj (Y i).property)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Y f i j)).obj (F j))
     (χ : ∀ i j, (modulePullback B S hS (pairFst B S hS Y f i j)).obj (G i) ≅
@@ -219,7 +226,7 @@ theorem naturality_of_transitionOn_of_isEtaleCovering (Y : I → AlgebraicSpaces
     (f : ∀ i, Y i ⟶ X) {D E : DescentDatum B S hS Y f} (app : ∀ t, D.F t ⟶ E.F t) (i j : I)
     {Z : AlgebraicSpaces B S hS} (c : Z ⟶ pair B S hS Y f i j) (ci : Z ⟶ Y i) (cj : Z ⟶ Y j)
     (hi : c ≫ pairFst B S hS Y f i j = ci) (hj : c ≫ pairSnd B S hS Y f i j = cj)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Z.1) (fun _ => c.hom))
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Z.obj) (fun _ => c.hom))
     (hnat : (modulePullback B S hS ci).map (app i) ≫
           (transitionOn B S hS Y f E.F E.transition i j c ci cj hi hj).hom =
         (transitionOn B S hS Y f D.F D.transition i j c ci cj hi hj).hom ≫
@@ -285,10 +292,10 @@ the base change of `{Φ.h₀ j}` along the second leg of the result covers it in
 composite is the covering asked for, and it factors through `U i ×_X U j` because its two legs
 do. -/
 theorem exists_isEtaleCovering_familyPairMap (Φ : 𝒰.HomOver 𝒱 (𝟙 X))
-    (hcov : ∀ t, IsEtaleCovering B S hS (fun _ : Unit => (𝒰.X t).1) (fun _ => (Φ.h₀ t).hom))
+    (hcov : ∀ t, IsEtaleCovering B S hS (fun _ : Unit => (𝒰.X t).obj) (fun _ => (Φ.h₀ t).hom))
     (i j : 𝒰.I₀) :
     ∃ (Z : AlgebraicSpaces B S hS) (w : Z ⟶ pair B S hS 𝒰.X 𝒰.f i j),
-      IsEtaleCovering B S hS (fun _ : Unit => Z.1)
+      IsEtaleCovering B S hS (fun _ : Unit => Z.obj)
         (fun _ => (w ≫ familyPairMap B S hS Φ Φ i j).hom) := by
   have hleg₁ := refinementLeg B S hS Φ i
   have hleg₂ := refinementLeg B S hS Φ j
@@ -318,23 +325,23 @@ theorem exists_isEtaleCovering_familyPairMap (Φ : 𝒰.HomOver 𝒱 (𝟙 X))
       (𝒱.f (Φ.s₀ j))).hom_ext ?_ ?_ <;>
       simp only [Category.assoc, familyPairMap_fst, familyPairMap_snd,
         reassoc_of% hpair.lift_fst, reassoc_of% hpair.lift_snd, sq₁.w, sq₂.w]
-  have cov₁ : IsEtaleCovering B S hS (fun _ : Unit => Z₁.1) (fun _ => a₁.hom) :=
+  have cov₁ : IsEtaleCovering B S hS (fun _ : Unit => Z₁.obj) (fun _ => a₁.hom) :=
     isEtaleCovering_pullback B S hS (pairFst B S hS 𝒱.X 𝒱.f (Φ.s₀ i) (Φ.s₀ j)).hom
       (pair B S hS 𝒱.X 𝒱.f (Φ.s₀ i) (Φ.s₀ j)).property
-      (fun _ : Unit => (𝒰.X i).1) (fun _ => (Φ.h₀ i).hom) (hcov i)
-  have cov₂ : IsEtaleCovering B S hS (fun _ : Unit => Z₂.1) (fun _ => a₂.hom) :=
+      (fun _ : Unit => (𝒰.X i).obj) (fun _ => (Φ.h₀ i).hom) (hcov i)
+  have cov₂ : IsEtaleCovering B S hS (fun _ : Unit => Z₂.obj) (fun _ => a₂.hom) :=
     isEtaleCovering_pullback B S hS
       (a₁ ≫ pairSnd B S hS 𝒱.X 𝒱.f (Φ.s₀ i) (Φ.s₀ j)).hom Z₁.property
-      (fun _ : Unit => (𝒰.X j).1) (fun _ => (Φ.h₀ j).hom) (hcov j)
+      (fun _ : Unit => (𝒰.X j).obj) (fun _ => (Φ.h₀ j).hom) (hcov j)
   rw [hc]
   refine ⟨(pair B S hS 𝒱.X 𝒱.f (Φ.s₀ i) (Φ.s₀ j)).property, fun _ => Z₂.property,
     fun _ => isEtale_comp B S hS (cov₂.etale ()) (cov₁.etale ()), ?_⟩
-  have h₁ : Set.range (pointsMap B S hS Z₁.1 a₁.hom) = Set.univ := by
+  have h₁ : Set.range (pointsMap B S hS Z₁.obj a₁.hom) = Set.univ := by
     simpa only [Set.iUnion_const] using cov₁.jointly_surjective
-  have h₂ : Set.range (pointsMap B S hS Z₂.1 a₂.hom) = Set.univ := by
+  have h₂ : Set.range (pointsMap B S hS Z₂.obj a₂.hom) = Set.univ := by
     simpa only [Set.iUnion_const] using cov₂.jointly_surjective
   rw [Set.iUnion_const]
-  show Set.range (pointsMap B S hS Z₂.1 (a₂.hom ≫ a₁.hom)) = Set.univ
+  change Set.range (pointsMap B S hS Z₂.obj (a₂.hom ≫ a₁.hom)) = Set.univ
   rw [pointsMap_comp, Set.range_comp, h₂, Set.image_univ, h₁]
 
 /-- **The dictionary between the pairwise condition over `X` and the canonical comparison over a
@@ -367,7 +374,7 @@ family is determined by its components, and each component is determined by its 
 along the member of the refining family above it, by the sheaf condition on the small étale site
 of that member. -/
 theorem faithful_pullbackFunctor (Φ : 𝒰.HomOver 𝒱 (𝟙 X))
-    (hcov : ∀ t, IsEtaleCovering B S hS (fun _ : Unit => (𝒰.X t).1) (fun _ => (Φ.h₀ t).hom))
+    (hcov : ∀ t, IsEtaleCovering B S hS (fun _ : Unit => (𝒰.X t).obj) (fun _ => (Φ.h₀ t).hom))
     (hsurj : ∀ j, ∃ i, Φ.s₀ i = j) :
     (pullbackFunctor B S hS Φ).Faithful where
   map_injective {D E} a b h := by
@@ -393,7 +400,7 @@ the pairwise condition of the given morphism read on a test space, through the c
 The two legs and the two leg conditions of the pairwise isomorphism are left to be inferred in
 the closing step: written out and matched, they are a kernel deterministic timeout. -/
 theorem full_pullbackFunctor_of_exists_app (Φ : 𝒰.HomOver 𝒱 (𝟙 X))
-    (hcov : ∀ t, IsEtaleCovering B S hS (fun _ : Unit => (𝒰.X t).1) (fun _ => (Φ.h₀ t).hom))
+    (hcov : ∀ t, IsEtaleCovering B S hS (fun _ : Unit => (𝒰.X t).obj) (fun _ => (Φ.h₀ t).hom))
     (hsurj : ∀ j, ∃ i, Φ.s₀ i = j)
     (happ : ∀ (D E : DescentDatum B S hS 𝒱.X 𝒱.f)
       (ψ : pullbackDatum B S hS Φ D ⟶ pullbackDatum B S hS Φ E),
@@ -482,7 +489,7 @@ the component modules of the given data by descent of morphisms along a one-memb
 `AlgebraicGeometry.Space.QuasiCoherentDescent.exists_modulePullback_map_eq_of_dominated`. -/
 theorem exists_app_refineFamilyHom
     (hrep : ∀ i, yoneda.relativelyRepresentable (u i).hom)
-    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).1) (fun _ => (u i).hom))
+    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).obj) (fun _ => (u i).hom))
     (D E : DescentDatum B S hS 𝒱.X 𝒱.f)
     (ψ : pullbackDatum B S hS (refineFamilyHom B S hS 𝒱 W u) D ⟶
       pullbackDatum B S hS (refineFamilyHom B S hS 𝒱 W u) E) :
@@ -505,7 +512,7 @@ covering of `V i` and is relatively representable.  Both hold for the refinement
 Stacks 0419; see `…fullyFaithful_pullbackFunctor_refineFamilyHom_of_represented`. -/
 def fullyFaithful_pullbackFunctor_refineFamilyHom
     (hrep : ∀ i, yoneda.relativelyRepresentable (u i).hom)
-    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).1) (fun _ => (u i).hom)) :
+    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).obj) (fun _ => (u i).hom)) :
     (pullbackFunctor B S hS (refineFamilyHom B S hS 𝒱 W u)).FullyFaithful :=
   have := faithful_pullbackFunctor B S hS (refineFamilyHom B S hS 𝒱 W u) hcov
     fun j => ⟨j, rfl⟩
@@ -534,7 +541,7 @@ hypothesis.**  This is
 input — full faithfulness of pullback along the refinement — supplied. -/
 theorem isEffective_pullbackDatum_iff_refineFamilyHom
     (hrep : ∀ i, yoneda.relativelyRepresentable (u i).hom)
-    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).1) (fun _ => (u i).hom))
+    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).obj) (fun _ => (u i).hom))
     {D : DescentDatum B S hS 𝒱.X 𝒱.f} :
     IsEffective B S hS (refineFamily B S hS 𝒱 W u).X (refineFamily B S hS 𝒱 W u).f
         (pullbackDatum B S hS (refineFamilyHom B S hS 𝒱 W u) D) ↔
@@ -549,7 +556,7 @@ schemes (Stacks 0419, `AlgebraicGeometry.Space.exists_fpqc_scheme_refinement`), 
 proved for the refinement, and this carries it back. -/
 theorem isEffective_of_forall_isEffective_refineFamilyHom
     (hrep : ∀ i, yoneda.relativelyRepresentable (u i).hom)
-    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).1) (fun _ => (u i).hom))
+    (hcov : ∀ i, IsEtaleCovering B S hS (fun _ : Unit => (W i).obj) (fun _ => (u i).hom))
     (h : ∀ E : DescentDatum B S hS (refineFamily B S hS 𝒱 W u).X (refineFamily B S hS 𝒱 W u).f,
       IsEffective B S hS (refineFamily B S hS 𝒱 W u).X (refineFamily B S hS 𝒱 W u).f E)
     (D : DescentDatum B S hS 𝒱.X 𝒱.f) : IsEffective B S hS 𝒱.X 𝒱.f D :=

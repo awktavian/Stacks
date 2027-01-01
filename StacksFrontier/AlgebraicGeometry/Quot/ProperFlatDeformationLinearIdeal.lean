@@ -85,12 +85,12 @@ def squareZeroKerRingEquivIso :
     have := congrArg (fun f => f (α.symm x)) h
     simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe,
       RingEquiv.apply_symm_apply] at this
-    rw [← β.injective.eq_iff, ← this, x.2, map_zero]
+    rw [← β.injective.eq_iff, ← this, x.property, map_zero]
   have hmem' : ∀ x : RingHom.ker ψ', α x ∈ RingHom.ker ψ := fun x => by
     rw [RingHom.mem_ker]
     have := congrArg (fun f => f (x : A')) h
     simp only [RingHom.comp_apply, RingEquiv.toRingHom_eq_coe, RingHom.coe_coe] at this
-    rw [this, x.2, map_zero]
+    rw [this, x.property, map_zero]
   have hsmul : ∀ (c : B') (x : RingHom.ker ψ),
       (α.symm ((β c • x : RingHom.ker ψ) : A) : A') = ((c • ⟨α.symm x, hmem x⟩ :
         RingHom.ker ψ') : A') := fun c x => by
@@ -105,11 +105,11 @@ def squareZeroKerRingEquivIso :
     (m₁ := ((ModuleCat.restrictScalars.{u} β.toRingHom).obj (squareZeroKer ψ hψ hsq)).isModule)
     (m₂ := (squareZeroKer ψ' hψ' hsq').isModule)
     { toFun := fun x => ⟨α.symm (show RingHom.ker ψ from x), hmem x⟩
-      map_add' := fun x y => Subtype.ext (map_add α.symm x.1 y.1)
+      map_add' := fun x y => Subtype.ext (map_add α.symm x.val y.val)
       map_smul' := fun c x => Subtype.ext (hsmul c x)
-      invFun := fun x => (show RingHom.ker ψ from ⟨α (show RingHom.ker ψ' from x).1, hmem' x⟩)
-      left_inv := fun x => Subtype.ext (α.apply_symm_apply (show RingHom.ker ψ from x).1)
-      right_inv := fun x => Subtype.ext (α.symm_apply_apply (show RingHom.ker ψ' from x).1) }
+      invFun := fun x => (show RingHom.ker ψ from ⟨α (show RingHom.ker ψ' from x).val, hmem' x⟩)
+      left_inv := fun x => Subtype.ext (α.apply_symm_apply (show RingHom.ker ψ from x).val)
+      right_inv := fun x => Subtype.ext (α.symm_apply_apply (show RingHom.ker ψ' from x).val) }
 
 end RingHom
 
@@ -138,14 +138,14 @@ def squareZeroKerArtinianSquareZeroIso (V : FGModuleCat.{u} k) :
     (residueMap_surjective' _)
     (ker_residueMap_sq_artinianSquareZero Λ k V)
   have hfst : ∀ x : RingHom.ker (residueMap ((artinianSquareZeroExtensionFunctor Λ k).obj V)),
-      TrivSqZeroExt.fst (R := k) (M := V.obj) x.1 = 0 := fun x => x.2
+      TrivSqZeroExt.fst (R := k) (M := V.obj) x.val = 0 := fun x => x.property
   LinearEquiv.toModuleIso
     (m₁ := (RingHom.squareZeroKer (residueMap ((artinianSquareZeroExtensionFunctor Λ k).obj V))
         (residueMap_surjective' _)
         (ker_residueMap_sq_artinianSquareZero Λ k V)).isModule)
     (m₂ := ((forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V).isModule)
     { toFun := fun x => TrivSqZeroExt.snd (R := k) (M := V.obj)
-        (show RingHom.ker (residueMap ((artinianSquareZeroExtensionFunctor Λ k).obj V)) from x).1
+        (show RingHom.ker (residueMap ((artinianSquareZeroExtensionFunctor Λ k).obj V)) from x).val
       map_add' := fun _ _ => rfl
       map_smul' := fun c x => by
         have h := RingHom.squareZeroKerModule_smul

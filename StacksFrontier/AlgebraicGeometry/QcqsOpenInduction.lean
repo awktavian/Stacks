@@ -88,7 +88,7 @@ theorem mayerVietoris_induction_of_le_affine {V W : X.Opens} (hV : IsAffineOpen 
       exact ⟨_, ⟨y, hy, rfl⟩, hxy⟩
     · simp only [iSup_le_iff, Finset.mem_image]
       rintro _ ⟨y, -, rfl⟩
-      exact hgW y y.2
+      exact hgW y y.property
   rw [heq]
   exact mayerVietoris_induction_basicOpen P haff hmv hV _ _ le_rfl
 
@@ -109,10 +109,10 @@ theorem mayerVietoris_induction [QuasiSeparatedSpace X] {W : X.Opens}
       rw [Finset.coe_insert, iSup_insert, sup_comm]
     have htc : IsCompact ((⨆ i ∈ (↑t : Set X.affineOpens), (i : X.Opens) : X.Opens) : Set X) := by
       simp only [Opens.iSup_def, Opens.coe_mk]
-      exact t.finite_toSet.isCompact_biUnion fun i _ => i.2.isCompact
+      exact t.finite_toSet.isCompact_biUnion fun i _ => i.property.isCompact
     rw [hunion]
-    refine hmv _ _ (ih htc) (haff _ V.2) ?_
-    exact mayerVietoris_induction_of_le_affine P haff hmv V.2 inf_le_right
-      (htc.inter_of_isOpen V.2.isCompact (Opens.isOpen _) (Opens.isOpen _))
+    refine hmv _ _ (ih htc) (haff _ V.property) ?_
+    exact mayerVietoris_induction_of_le_affine P haff hmv V.property inf_le_right
+      (htc.inter_of_isOpen V.property.isCompact (Opens.isOpen _) (Opens.isOpen _))
 
 end AlgebraicGeometry.Scheme.Opens

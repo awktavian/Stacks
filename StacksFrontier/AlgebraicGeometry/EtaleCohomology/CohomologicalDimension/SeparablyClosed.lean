@@ -58,19 +58,19 @@ public theorem ind_etale_of_isSeparable (F E : Type u) [Field F] [Field E] [Alge
   let ι := {K : IntermediateField F E // FiniteDimensional F K}
   have : Nonempty ι := ⟨⟨⊥, inferInstance⟩⟩
   refine StacksDraft.indEtale_of_directed_etale_subalgebras (ι := ι)
-    (fun K => K.1.toSubalgebra) ?_ (fun K => ?_) ?_
+    (fun K => K.val.toSubalgebra) ?_ (fun K => ?_) ?_
   · intro K L
-    have := K.2
-    have := L.2
-    exact ⟨⟨K.1 ⊔ L.1, inferInstance⟩, toSubalgebra_le_toSubalgebra.mpr le_sup_left,
+    have := K.property
+    have := L.property
+    exact ⟨⟨K.val ⊔ L.val, inferInstance⟩, toSubalgebra_le_toSubalgebra.mpr le_sup_left,
       toSubalgebra_le_toSubalgebra.mpr le_sup_right⟩
-  · have := K.2
-    have : Algebra.IsSeparable F K.1 := Algebra.isSeparable_tower_bot_of_isSeparable F K.1 E
-    have : Algebra.FormallyEtale F K.1 := Algebra.FormallyEtale.of_isSeparable F K.1
-    have : Algebra.FinitePresentation F K.1 :=
+  · have := K.property
+    have : Algebra.IsSeparable F K.val := Algebra.isSeparable_tower_bot_of_isSeparable F K.val E
+    have : Algebra.FormallyEtale F K.val := Algebra.FormallyEtale.of_isSeparable F K.val
+    have : Algebra.FinitePresentation F K.val :=
       Algebra.FinitePresentation.of_finiteType.mp inferInstance
-    exact ({} : Algebra.Etale F K.1)
-  · exact eq_top_iff.mpr fun x _ => Algebra.mem_iSup_of_mem (S := fun K : ι => K.1.toSubalgebra)
+    exact ({} : Algebra.Etale F K.val)
+  · exact eq_top_iff.mpr fun x _ => Algebra.mem_iSup_of_mem (S := fun K : ι => K.val.toSubalgebra)
       (⟨F⟮x⟯, adjoin.finiteDimensional (Algebra.IsSeparable.isSeparable F x).isIntegral⟩ : ι)
       (IntermediateField.mem_adjoin_simple_self F x)
 
@@ -90,7 +90,7 @@ public theorem exists_algHom_separableClosure_of_henselianLocalRing (F O : Type 
   have hφres : φres.comp ((residue E).comp (algebraMap F E)) =
       (residue O).comp (algebraMap F O) := by
     ext z
-    show g (eE.symm (eE (algebraMap F E z))) = _
+    change g (eE.symm (eE (algebraMap F E z))) = _
     rw [eE.symm_apply_apply, g.commutes]
     rfl
   obtain ⟨e, -, -⟩ := StacksDraft.existsUnique_isLocalHom_comp_residue_of_indEtale

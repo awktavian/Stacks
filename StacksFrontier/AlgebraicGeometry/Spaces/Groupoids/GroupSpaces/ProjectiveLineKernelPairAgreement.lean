@@ -205,7 +205,7 @@ theorem le_coordinateAgreementSubfunctor_iff (α : Type v) [Small.{u} α] (a b :
         V.ι ≫ Pi.π (fun _ : α => projectiveLineFunctor K B hK) b := by
   rw [coordinateAgreementSubfunctor, le_eqSubfunctor_iff]
   simp only [← Category.assoc]
-  exact cancel_mono (projectiveLineRestrictedYonedaIso K B hK).hom
+  exact Iso.cancel_iso_hom_right _ _ (projectiveLineRestrictedYonedaIso K B hK)
 
 omit [IsAlgClosed K] in
 /-- A morphism into a power of the projective line whose two prescribed coordinates agree has
@@ -269,10 +269,10 @@ theorem range_pointsMap_coordinateAgreementSubfunctor_ne_univ (α : Type v) [Sma
   have htop : (⊤ : Subfunctor (projectiveLinePower K B hK α)) ≤
       coordinateAgreementSubfunctor K B hK α a b := by
     intro V v _
-    have hval : (l.app V v).1 = v :=
+    have hval : (l.app V v).val = v :=
       congrArg (fun j : projectiveLinePower K B hK α ⟶ projectiveLinePower K B hK α =>
         j.app V v) hl
-    exact hval ▸ (l.app V v).2
+    exact hval ▸ (l.app V v).property
   have heq : Pi.π (fun _ : α => projectiveLineFunctor K B hK) a ≫
       (projectiveLineRestrictedYonedaIso K B hK).hom =
     Pi.π (fun _ : α => projectiveLineFunctor K B hK) b ≫
@@ -280,7 +280,7 @@ theorem range_pointsMap_coordinateAgreementSubfunctor_ne_univ (α : Type v) [Sma
     (eqSubfunctor_eq_top_iff B (Spec (CommRingCat.of K)) hK _ _ _ _).1
       (le_antisymm le_top htop)
   exact hξ (congrArg (fun t => ξ ≫ t)
-    ((cancel_mono (projectiveLineRestrictedYonedaIso K B hK).hom).1 heq))
+    ((Iso.cancel_iso_hom_right _ _ (projectiveLineRestrictedYonedaIso K B hK)).1 heq))
 
 /-! ### The two legs of the kernel pair agree -/
 
@@ -354,22 +354,22 @@ theorem comp_subsetKernelPair_eq_of_comp_matrixAut_eq (m : ℕ)
           x ≫ Pi.π (fun _ : Fin m => projectiveLineFunctor K B hK) j)
         (fun _ : ↥(Finset.univ : Finset (Fin m)) =>
           y ≫ Pi.π (fun _ : Fin m => projectiveLineFunctor K B hK) j) b),
-      fun c => Pi.lift_π _ (Sum.inl c), fun i => Pi.lift_π _ (Sum.inr i)⟩
+      fun c => Pi.lift_comp_π _ (Sum.inl c), fun i => Pi.lift_comp_π _ (Sum.inr i)⟩
   -- the point set of the coincidence locus of the paired coordinates at `c`
   let bad := fun c : subsetComplIndex (Finset.univ : Finset (Fin m)) S =>
     Set.range (pointsMap B (Spec (CommRingCat.of K)) hK
       (coordinateAgreementSubfunctor K B hK
         (subsetComplIndex (Finset.univ : Finset (Fin m)) S ⊕
-          ↥(Finset.univ : Finset (Fin m))) (Sum.inl c) (Sum.inr c.1)).toFunctor
+          ↥(Finset.univ : Finset (Fin m))) (Sum.inl c) (Sum.inr c.val)).toFunctor
       (coordinateAgreementSubfunctor K B hK
         (subsetComplIndex (Finset.univ : Finset (Fin m)) S ⊕
-          ↥(Finset.univ : Finset (Fin m))) (Sum.inl c) (Sum.inr c.1)).ι)
+          ↥(Finset.univ : Finset (Fin m))) (Sum.inl c) (Sum.inr c.val)).ι)
   have hclosed : ∀ c, IsClosed (bad c) := fun c =>
     isClosed_range_pointsMap_coordinateAgreementSubfunctor K B hK _ _ _
   have hne : ∀ c, bad c ≠ Set.univ := by
     intro c
     refine range_pointsMap_coordinateAgreementSubfunctor_ne_univ K B hK _ _ _ ξ₀ ?_
-    rw [hξ₀l c, hξ₀r c.1]
+    rw [hξ₀l c, hξ₀r c.val]
     exact hj
   -- the bad locus is closed and proper
   have hbadne : ∃ p, p ∉ ⋃ c, bad c := by
@@ -393,11 +393,11 @@ theorem comp_subsetKernelPair_eq_of_comp_matrixAut_eq (m : ℕ)
       ξ ≫ Pi.π (fun _ : subsetComplIndex (Finset.univ : Finset (Fin m)) S ⊕
           ↥(Finset.univ : Finset (Fin m)) => projectiveLineFunctor K B hK) (Sum.inl c) ≠
         ξ ≫ Pi.π (fun _ : subsetComplIndex (Finset.univ : Finset (Fin m)) S ⊕
-          ↥(Finset.univ : Finset (Fin m)) => projectiveLineFunctor K B hK) (Sum.inr c.1) := by
+          ↥(Finset.univ : Finset (Fin m)) => projectiveLineFunctor K B hK) (Sum.inr c.val) := by
     intro c heq
     refine hξbad (Set.mem_iUnion.2 ⟨c, ?_⟩)
     exact mem_range_pointsMap_ι_of_range_le B (Spec (CommRingCat.of K)) hK ξ _
-      (range_le_coordinateAgreementSubfunctor K B hK _ (Sum.inl c) (Sum.inr c.1) ξ heq) hξmem
+      (range_le_coordinateAgreementSubfunctor K B hK _ (Sum.inl c) (Sum.inr c.val) ξ heq) hξmem
   -- `ξ` has the coincidence pattern of `(x, y)`, so it lies in the orbit
   have hpat : ∀ i : Fin m,
       (x ≫ Pi.π (fun _ : Fin m => projectiveLineFunctor K B hK) i =

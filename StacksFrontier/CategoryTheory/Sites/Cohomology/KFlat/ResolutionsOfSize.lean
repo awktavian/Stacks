@@ -57,7 +57,7 @@ and the module universe, so colimits of every shape that universe admits are not
 the module universe is smaller. `hasColimits_ofSize` provides them whenever the object universe
 is at most the module universe.
 
-In particular the results here apply to a `RingedTopos.{u, u + 1, u}`, such as the small étale
+In particular the results here apply to a `RingedSite.{u + 1, u, u}`, such as the small étale
 site of an algebraic space, with no transport to a small model of the site. The small étale site
 of a scheme over a big étale site, ringed by the constant coefficient sheaf of Stacks 03TR, has
 object universe `u + 1`, morphism universe `u` and module universe `max (u + 1) w r`.
@@ -293,7 +293,7 @@ terms are flat: the colimit of the ladder of Stacks 077J, resolved by flat modul
 
 The object universe `u`, the morphism universe `v` and the module universe `w` are
 independent, so the statement applies at a site whose objects lie above the module universe,
-such as the small étale site of an algebraic space, a `RingedTopos.{u, u + 1, u}`. -/
+such as the small étale site of an algebraic space, a `RingedSite.{u + 1, u, u}`. -/
 @[stacks 06YS "with the object and morphism universes of the site independent of the module
   universe, so that it applies at a site whose objects lie above the module universe"]
 theorem exists_kFlatResolution_ofSize (G : CochainComplex (ModOfSize.{v, u, w} R) ℤ) :

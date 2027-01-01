@@ -173,10 +173,10 @@ theorem exists_isAffineOpen_fiber_subset (hF : IsAlgebraicSpace B S hS F)
   obtain ⟨W, hWaff, hWmem⟩ :=
     exists_affine_open_containing_generic_points
       (X := (BigFppfOver.toScheme B S hS).obj U)
-      (fun y : ↥T => closure ({y.1} : Set ((BigFppfOver.toScheme B S hS).obj U)))
-      (fun y => hTgen y.1 y.2)
+      (fun y : ↥T => closure ({y.val} : Set ((BigFppfOver.toScheme B S hS).obj U)))
+      (fun y => hTgen y.val y.property)
       (fun y z h => Subtype.ext (inseparable_iff_closure_eq.mpr h).eq)
-      (fun y => y.1) (fun _ => rfl)
+      (fun y => y.val) (fun _ => rfl)
   exact ⟨W, hWaff, fun a ha => hWmem ⟨pointsToScheme B S hS U a, ⟨a, ha, rfl⟩⟩⟩
 
 /-- The two legs of the relation of a chart induce the same map on points after composing with

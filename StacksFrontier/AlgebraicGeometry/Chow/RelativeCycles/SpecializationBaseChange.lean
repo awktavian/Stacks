@@ -197,7 +197,7 @@ theorem exists_coeff_baseChangeFiberCycleOfEq {X S S' : Scheme.{u}} (f : X ⟶ S
     [LocallyOfFiniteType f] (g : S' ⟶ S) {t : S'} {s : S} (hst : g t = s) (r : ℕ) :
     ∃ q : (pullback.snd f g).fiber t → f.fiber s, ∃ m : (pullback.snd f g).fiber t → ℤ,
       ∀ (z : FiberCycleGroup f s r) (x : (pullback.snd f g).fiber t),
-        (baseChangeFiberCycleOfEq f g hst r z).1 x = z.1 (q x) * m x := by
+        (baseChangeFiberCycleOfEq f g hst r z).val x = z.val (q x) * m x := by
   subst hst
   refine ⟨fun x ↦ restrictedFiberMap f (pullback.snd f g) (pullback.fst f g) g
       pullback.condition t x,
@@ -216,7 +216,7 @@ theorem integralGenericCycle_apply_self {R : Type u} [CommRing R] [IsDomain R] {
     (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] (r : ℕ)
     (ξ : f.fiber (genericPoint (Spec (.of R))))
     (hξ : fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)) :
-    (integralGenericCycle f r ξ).1 ξ = 1 :=
+    (integralGenericCycle f r ξ).val ξ = 1 :=
   fiberSubschemeCycle_integralComponentAt_self f _ r ξ hξ
 
 /-- Every other coefficient of the fundamental cycle `[Z]` of the integral closed subscheme of
@@ -226,7 +226,7 @@ theorem integralGenericCycle_apply_eq_zero {R : Type u} [CommRing R] [IsDomain R
     {X : Scheme.{u}} (f : X ⟶ Spec (.of R)) [LocallyOfFiniteType f] (r : ℕ)
     (ξ ζ : f.fiber (genericPoint (Spec (.of R))))
     (h : ζ ≠ ξ ∨ fiberPointDimension f (genericPoint (Spec (.of R))) ξ ≠ (r : ℤ)) :
-    (integralGenericCycle f r ξ).1 ζ = 0 := by
+    (integralGenericCycle f r ξ).val ζ = 0 := by
   by_cases hζ : ζ = ξ
   · subst hζ
     refine fiberSubschemeCycle_apply_eq_zero f _ r _ ζ ?_
@@ -237,12 +237,12 @@ theorem integralGenericCycle_apply_eq_zero {R : Type u} [CommRing R] [IsDomain R
 /-- A point of a fibre at which an `r`-cycle has a nonzero coefficient has dimension `r`. -/
 theorem fiberPointDimension_of_coeff_ne_zero {X S : Scheme.{u}} (f : X ⟶ S)
     [LocallyOfFiniteType f] (s : S) (r : ℕ) (c : FiberCycleGroup f s r) (y : f.fiber s)
-    (hy : c.1 y ≠ 0) : fiberPointDimension f s y = (r : ℤ) := by
+    (hy : c.val y ≠ 0) : fiberPointDimension f s y = (r : ℤ) := by
   have : LocallyOfFiniteType (f.fiberToSpecResidueField s) := by
     change LocallyOfFiniteType (pullback.snd f (S.fromSpecResidueField s))
     infer_instance
   exact (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation (S.residueField s))
-    (f.fiberToSpecResidueField s) (r : ℤ) c.1).mp c.2 y hy
+    (f.fiberToSpecResidueField s) (r : ℤ) c.val).mp c.property y hy
 
 /-- The locally finite sum defining the specialization map, taken over *all* points of the
 generic fibre rather than over the points of dimension `r`: a point of another dimension carries
@@ -252,8 +252,8 @@ theorem hasSum_specializationCycle_of_forall {R : Type u} [CommRing R] [IsDomain
     (r : ℕ) (c : FiberCycleGroup f (genericPoint (Spec (.of R))) r)
     (x : f.fiber (IsLocalRing.closedPoint R)) :
     HasSum (fun ξ : f.fiber (genericPoint (Spec (.of R))) ↦
-        c.1 ξ * (specializationCycle f r (integralGenericCycle f r ξ)).1 x)
-      ((specializationCycle f r c).1 x) := by
+        c.val ξ * (specializationCycle f r (integralGenericCycle f r ξ)).val x)
+      ((specializationCycle f r c).val x) := by
   refine (hasSum_subtype_iff_of_support_subset (s := {ξ |
     fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)}) ?_).1
       (hasSum_specializationCycle f r c x)
@@ -567,26 +567,26 @@ theorem baseChangeFiberCycleOfEq_comp_specializationCycleHom_of_generator
     (specMapAlgebraMap_closedPoint R R') r
   have hm' : ∀ (z : FiberCycleGroup f (genericPoint (Spec (.of R))) r)
       (y : (pullback.snd f (specMapAlgebraMap R R')).fiber (genericPoint (Spec (.of R')))),
-      (baseChangeGenericFibreCycle R' f r z).1 y = z.1 (q y) * m y := hm
+      (baseChangeGenericFibreCycle R' f r z).val y = z.val (q y) * m y := hm
   have hm₀' : ∀ (z : FiberCycleGroup f (IsLocalRing.closedPoint R) r)
       (y : (pullback.snd f (specMapAlgebraMap R R')).fiber (IsLocalRing.closedPoint R')),
-      (baseChangeSpecialFibreCycle R' f r z).1 y = z.1 (q₀ y) * m₀ y := hm₀
+      (baseChangeSpecialFibreCycle R' f r z).val y = z.val (q₀ y) * m₀ y := hm₀
   have hgroup : ∀ ξ : f.fiber (genericPoint (Spec (.of R))),
-      (∑' z : q ⁻¹' {ξ}, (baseChangeGenericFibreCycle R' f r c).1 z.1 *
+      (∑' z : q ⁻¹' {ξ}, (baseChangeGenericFibreCycle R' f r c).val z.val *
           (specializationCycle (pullback.snd f (specMapAlgebraMap R R')) r
-            (integralGenericCycle (pullback.snd f (specMapAlgebraMap R R')) r z.1)).1 x) =
-        c.1 ξ * (baseChangeSpecialFibreCycle R' f r
-          (specializationCycle f r (integralGenericCycle f r ξ))).1 x := by
+            (integralGenericCycle (pullback.snd f (specMapAlgebraMap R R')) r z.val)).val x) =
+        c.val ξ * (baseChangeSpecialFibreCycle R' f r
+          (specializationCycle f r (integralGenericCycle f r ξ))).val x := by
     intro ξ
     by_cases hd : fiberPointDimension f (genericPoint (Spec (.of R))) ξ = (r : ℤ)
     · have hsupp : Function.support (fun z ↦
-          (baseChangeGenericFibreCycle R' f r (integralGenericCycle f r ξ)).1 z *
+          (baseChangeGenericFibreCycle R' f r (integralGenericCycle f r ξ)).val z *
             (specializationCycle (pullback.snd f (specMapAlgebraMap R R')) r
-              (integralGenericCycle (pullback.snd f (specMapAlgebraMap R R')) r z)).1 x) ⊆
+              (integralGenericCycle (pullback.snd f (specMapAlgebraMap R R')) r z)).val x) ⊆
           q ⁻¹' {ξ} := by
         intro z hz
         by_contra hne
-        have h0 : (baseChangeGenericFibreCycle R' f r (integralGenericCycle f r ξ)).1 z = 0 := by
+        have h0 : (baseChangeGenericFibreCycle R' f r (integralGenericCycle f r ξ)).val z = 0 := by
           rw [hm' (integralGenericCycle f r ξ) z,
             integralGenericCycle_apply_eq_zero f r ξ (q z) (Or.inl hne), zero_mul]
         exact hz (by simp only [h0, zero_mul])
@@ -594,37 +594,37 @@ theorem baseChangeFiberCycleOfEq_comp_specializationCycleHom_of_generator
         (hasSum_specializationCycle_of_forall (pullback.snd f (specMapAlgebraMap R R')) r
           (baseChangeGenericFibreCycle R' f r (integralGenericCycle f r ξ)) x)
       have hB : HasSum (fun z : q ⁻¹' {ξ} ↦
-          (baseChangeGenericFibreCycle R' f r c).1 z.1 *
+          (baseChangeGenericFibreCycle R' f r c).val z.val *
             (specializationCycle (pullback.snd f (specMapAlgebraMap R R')) r
-              (integralGenericCycle (pullback.snd f (specMapAlgebraMap R R')) r z.1)).1 x)
-          (c.1 ξ * (specializationCycle (pullback.snd f (specMapAlgebraMap R R')) r
-            (baseChangeGenericFibreCycle R' f r (integralGenericCycle f r ξ))).1 x) := by
-        refine (hA.mul_left (c.1 ξ)).congr_fun ?_
+              (integralGenericCycle (pullback.snd f (specMapAlgebraMap R R')) r z.val)).val x)
+          (c.val ξ * (specializationCycle (pullback.snd f (specMapAlgebraMap R R')) r
+            (baseChangeGenericFibreCycle R' f r (integralGenericCycle f r ξ))).val x) := by
+        refine (hA.mul_left (c.val ξ)).congr_fun ?_
         intro z
-        have hz : q z.1 = ξ := z.2
+        have hz : q z.val = ξ := z.property
         simp only [Function.comp_apply]
-        rw [hm' c z.1, hm' (integralGenericCycle f r ξ) z.1, hz,
+        rw [hm' c z.val, hm' (integralGenericCycle f r ξ) z.val, hz,
           integralGenericCycle_apply_self f r ξ hd, one_mul, mul_assoc]
       rw [hB.tsum_eq, hgen ξ hd]
-    · have hc : c.1 ξ = 0 := by
+    · have hc : c.val ξ = 0 := by
         by_contra hne
         exact hd (fiberPointDimension_of_coeff_ne_zero f _ r c ξ hne)
       rw [hc, zero_mul, ← tsum_zero]
       refine tsum_congr fun z ↦ ?_
-      have hz : q z.1 = ξ := z.2
-      rw [hm' c z.1, hz, hc, zero_mul, zero_mul]
+      have hz : q z.val = ξ := z.property
+      rw [hm' c z.val, hz, hc, zero_mul, zero_mul]
   have hleft : HasSum (fun ξ : f.fiber (genericPoint (Spec (.of R))) ↦
-      c.1 ξ * (baseChangeSpecialFibreCycle R' f r
-        (specializationCycle f r (integralGenericCycle f r ξ))).1 x)
+      c.val ξ * (baseChangeSpecialFibreCycle R' f r
+        (specializationCycle f r (integralGenericCycle f r ξ))).val x)
       ((specializationCycle (pullback.snd f (specMapAlgebraMap R R')) r
-        (baseChangeGenericFibreCycle R' f r c)).1 x) :=
+        (baseChangeGenericFibreCycle R' f r c)).val x) :=
     ((hasSum_specializationCycle_of_forall (pullback.snd f (specMapAlgebraMap R R')) r
       (baseChangeGenericFibreCycle R' f r c) x).tsum_fiberwise q).congr_fun
       fun ξ ↦ (hgroup ξ).symm
   have hright : HasSum (fun ξ : f.fiber (genericPoint (Spec (.of R))) ↦
-      c.1 ξ * (baseChangeSpecialFibreCycle R' f r
-        (specializationCycle f r (integralGenericCycle f r ξ))).1 x)
-      ((baseChangeSpecialFibreCycle R' f r (specializationCycle f r c)).1 x) := by
+      c.val ξ * (baseChangeSpecialFibreCycle R' f r
+        (specializationCycle f r (integralGenericCycle f r ξ))).val x)
+      ((baseChangeSpecialFibreCycle R' f r (specializationCycle f r c)).val x) := by
     rw [hm₀' (specializationCycle f r c) x]
     refine ((hasSum_specializationCycle_of_forall f r c (q₀ x)).mul_right (m₀ x)).congr_fun ?_
     intro ξ

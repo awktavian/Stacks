@@ -105,8 +105,7 @@ theorem orderOfVanishingMeromorphic_eq_zero_of_isStalkBasis [IsIntegral X]
   rw [orderOfVanishingMeromorphic_eq_ord_of_isCoordinateAt L _ hs Z _ rfl 1
     ⟨L.presheaf.germ U Z.genericPoint hZ t, ht _ hZ, by
       rw [Stacks.Divisors.toGenericStalk_germ hZ hηU, one_smul]⟩]
-  rw [Scheme.ord_eq_iff Z.coheight_genericPoint one_ne_zero, map_one]
-  simp
+  rw [Scheme.ord_one, Pi.zero_apply]
 
 /-- The section of an invertible module determined on an open `U` by a germ which is a basis of
 the stalk at the generic point is a regular meromorphic section. -/
@@ -151,7 +150,7 @@ theorem eq_zsmul_toWeilDivisor_of_forall_eq_zero {Z : PrimeDivisor X} (D : WeilD
   · subst hW
     simp
   · rw [hD W hW]
-    show (0 : ℤ) = D.val Z * Z.toWeilDivisor.val W
+    change (0 : ℤ) = D.val Z * Z.toWeilDivisor.val W
     rw [PrimeDivisor.toWeilDivisor_val_of_ne hW, mul_zero]
 
 /-! ### The only prime divisor supported on an integral divisor is that divisor -/
@@ -231,9 +230,7 @@ theorem ord_eq_toWeilDivisor_val_of_stalk_eq_span {E : X.IdealSheafData}
       rw [← hc]
       exact (IdealSheafData.stalk_eq_top_iff_notMem_support E Z.genericPoint).2 hmem
     have hunit : IsUnit c := Ideal.span_singleton_eq_top.mp htop
-    rw [PrimeDivisor.toWeilDivisor_val_of_ne hZne,
-      Stacks.AlgebraicGeometry.MeromorphicConstant.ord_algebraMap_of_isUnit X
-        Z.coheight_genericPoint hunit]
+    rw [PrimeDivisor.toWeilDivisor_val_of_ne hZne, Scheme.ord_algebraMap_eq_zero_of_isUnit hunit]
 
 /-- **The Weil divisor class of `𝒪_X(E)` is the class of `E`,** for an effective Cartier divisor
 whose closed subscheme is integral: the coefficient of the Weil divisor of `E` is `1` at `E`

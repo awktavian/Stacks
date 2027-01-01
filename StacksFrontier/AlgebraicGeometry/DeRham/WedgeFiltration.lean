@@ -68,9 +68,6 @@ The ambient complex is the `ℤ`-indexed extension by zero of the `ℕ`-indexed 
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 open RingedSpaceModuleAdjunction
 
@@ -113,10 +110,8 @@ instance hasMapBifunctorNat {space : TopCat.{u}}
       (_root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf coefficients)) :=
     _root_.SheafOfModules.instAbelian _
   exact HomologicalComplex₂.hasTotal_of_finite _ _
-    (fun degree => Set.Finite.subset
-      (Set.Finite.ofFinset (Finset.antidiagonal degree)
-        (fun _ => Finset.mem_antidiagonal))
-      (fun _ member => member.1))
+    (fun degree => (Finset.antidiagonal degree).finite_toSet.subset
+      (fun _ member => Finset.mem_antidiagonal.2 member.1))
 
 /-- **The system of wedge maps out of the brutal truncations of `P`**, as a
 `CochainComplex.ImageSystem` over `Ω^•`: the `k`-th member is `Tot(σ^{≥k}P ⊗_A Ω^•)` extended by

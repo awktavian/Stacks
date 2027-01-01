@@ -60,8 +60,8 @@ on `𝒢` in terms of the identifications of the kernels. -/
 theorem ideal_app_of_incl (N : P.sheaf ⟶ Q.sheaf) (hred : N ≫ Q.reduction = P.reduction)
     (hN : ∀ (U : (Opens X.carrier)ᵒᵖ) (g : G.val.obj U), N.hom.app U (P.incl U g) = Q.incl U g)
     (U : (Opens X.carrier)ᵒᵖ) (y : Stacks.Sites.Conormal.kernelIdeal P.reduction.hom U) :
-    Q.ideal.app U ⟨(N.hom.app U).hom y.1, map_mem_kernelIdeal N hred U y⟩ = P.ideal.app U y := by
-  have hy : (N.hom.app U).hom y.1 = Q.incl U (P.ideal.app U y) := by
+    Q.ideal.app U ⟨(N.hom.app U).hom y.val, map_mem_kernelIdeal N hred U y⟩ = P.ideal.app U y := by
+  have hy : (N.hom.app U).hom y.val = Q.incl U (P.ideal.app U y) := by
     rw [← hN, P.incl_ideal]
   exact (congrArg (Q.ideal.app U) (Subtype.ext hy)).trans (Q.ideal_incl U _)
 

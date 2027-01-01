@@ -35,6 +35,9 @@ presented module over the chart ring.  Then the `r`-th Fitting ideal sheaf
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -81,7 +84,7 @@ theorem surjective_sectionsBaseChange_fittingIdeal (G : Modules.{u, u} B S hS F 
   let _ := chartAlgebra (hF := hF) f
   let I := fittingIdeal B S hS F hF G r
   let Q : Ideal (chartRing B S hS F hF V) :=
-    { carrier := {b | ∃ z, ((sectionsBaseChange I.toSheafOfModules f z).1 :
+    { carrier := {b | ∃ z, ((sectionsBaseChange I.toSheafOfModules f z).val :
         chartRing B S hS F hF V) = b}
       zero_mem' := ⟨0, by rw [map_zero]; rfl⟩
       add_mem' := fun ⟨zx, hzx⟩ ⟨zy, hzy⟩ =>
@@ -97,10 +100,10 @@ theorem surjective_sectionsBaseChange_fittingIdeal (G : Modules.{u, u} B S hS F 
     exact ⟨TensorProduct.tmul _ (1 : chartRing B S hS F hF V)
       (⟨a, (mem_fittingIdeal_affine_iff G hG hfin r hU a).mpr ha⟩ :
         I.toSheafOfModules.val.obj (op U)),
-      congrArg (fun w : I.toSheafOfModules.val.obj (op V) => (w.1 : chartRing B S hS F hF V))
+      congrArg (fun w : I.toSheafOfModules.val.obj (op V) => (w.val : chartRing B S hS F hF V))
         (chartBaseChange_one_tmul I.toSheafOfModules f _)⟩
   intro y
-  obtain ⟨z, hz⟩ := hgen (y.1 : chartRing B S hS F hF V) y.2
+  obtain ⟨z, hz⟩ := hgen (y.val : chartRing B S hS F hF V) y.property
   exact ⟨z, Subtype.ext hz⟩
 
 /-- The `r`-th Fitting ideal sheaf of a module cartesian on affine charts, with finite sections
@@ -196,21 +199,21 @@ theorem generates_fittingIdeal (G : Modules.{u, u} B S hS F hF)
     exact (congrArg (fun w => chartRestrict (hF := hF) w (g i)) hmor).trans
       (DFunLike.congr_fun (chartRestrict_comp (hF := hF) hh (gg ≫ f)) (g i))
   have hlhs : chartRestrict (hF := hF) hh'
-        (chartRestrict (hF := hF) (af j) t.1) =
-      chartRestrict (hF := hF) gg t.1 :=
-    (DFunLike.congr_fun (chartRestrict_comp (hF := hF) (af j) hh') t.1).symm.trans
-      (congrArg (fun w => chartRestrict (hF := hF) w t.1) hggc)
-  have hYj : chartRestrict (hF := hF) (af j) t.1 ∈
+        (chartRestrict (hF := hF) (af j) t.val) =
+      chartRestrict (hF := hF) gg t.val :=
+    (DFunLike.congr_fun (chartRestrict_comp (hF := hF) (af j) hh') t.val).symm.trans
+      (congrArg (fun w => chartRestrict (hF := hF) w t.val) hggc)
+  have hYj : chartRestrict (hF := hF) (af j) t.val ∈
       Ideal.span (Set.range fun i =>
         chartRestrict (hF := hF) (af j ≫ f ≫ hh) (g i)) := by
     rw [span_range_chartRestrict_eq_fittingIdealOnChart G hG hfin r hb (hYaff j) _ g hg]
     exact (mem_fittingIdeal_affine_iff G hG hfin r (hYaff j) _).mp
-      ((fittingIdeal B S hS F hF G r).toSubmodule.map_mem (af j).op t.2)
+      ((fittingIdeal B S hS F hF G r).toSubmodule.map_mem (af j).op t.property)
   obtain ⟨c₀, hc₀⟩ := (Submodule.mem_span_range_iff_exists_fun _).mp hYj
   refine ⟨fun i => chartRestrict (hF := hF) hh' (c₀ i), Subtype.ext ?_⟩
   have hfinal : ∑ i, chartRestrict (hF := hF) hh' (c₀ i) *
         chartRestrict (hF := hF) (gg ≫ f) (chartRestrict (hF := hF) hh (g i)) =
-      chartRestrict (hF := hF) gg t.1 := by
+      chartRestrict (hF := hF) gg t.val := by
     calc ∑ i, chartRestrict (hF := hF) hh' (c₀ i) *
           chartRestrict (hF := hF) (gg ≫ f) (chartRestrict (hF := hF) hh (g i))
         = ∑ i, chartRestrict (hF := hF) hh' (c₀ i *
@@ -222,9 +225,9 @@ theorem generates_fittingIdeal (G : Modules.{u, u} B S hS F hF)
       _ = chartRestrict (hF := hF) hh' (∑ i, c₀ i *
             chartRestrict (hF := hF) (af j ≫ f ≫ hh) (g i)) :=
           (map_sum (chartRestrict (hF := hF) hh') _ Finset.univ).symm
-      _ = chartRestrict (hF := hF) hh' (chartRestrict (hF := hF) (af j) t.1) :=
+      _ = chartRestrict (hF := hF) hh' (chartRestrict (hF := hF) (af j) t.val) :=
           congrArg _ hc₀
-      _ = chartRestrict (hF := hF) gg t.1 := hlhs
+      _ = chartRestrict (hF := hF) gg t.val := hlhs
   exact Eq.trans (AddSubmonoidClass.coe_finsetSum _ _) hfinal
 
 /-- Finitely presented sections over the affine étale charts are finite sections. -/
@@ -268,14 +271,14 @@ theorem isFiniteTypeOnSite_fittingIdeal (G : Modules.{u, u} B S hS F hF)
 étale chart form a finitely presented module over the chart ring, the `r`-th Fitting ideal `Fit_r`
 is a quasi-coherent ideal of finite type. -/
 theorem isFiniteTypeQuasicoherentIdeal_fittingIdeal (X : AlgebraicSpaces B S hS)
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : G.IsQuasicoherentOnSite)
-    (hfp : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.FinitePresentation (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : G.IsQuasicoherentOnSite)
+    (hfp : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.FinitePresentation (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
     (r : ℕ) :
-    IsFiniteTypeQuasicoherentIdeal B S hS X (fittingIdeal B S hS X.1 X.2 G r) := by
+    IsFiniteTypeQuasicoherentIdeal B S hS X (fittingIdeal B S hS X.obj X.property G r) := by
   have hcart : IsCartesianOnAffineCharts G :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 G hG
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property G hG
   have hfin := finite_sections_of_finitePresentation_sections G hfp
   exact ⟨isQuasicoherentOnSite_fittingIdeal G hcart hfin r,
     isFiniteTypeOnSite_fittingIdeal G hcart hfp r⟩
@@ -284,9 +287,9 @@ theorem isFiniteTypeQuasicoherentIdeal_fittingIdeal (X : AlgebraicSpaces B S hS)
 Fitting ideal `Fit_r(ℱ)` is a quasi-coherent ideal of finite type. -/
 @[stacks 0CZ5]
 theorem isFiniteTypeQuasicoherentIdeal_fittingIdeal_of_isFinitePresentationOnSite
-    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (G : Modules.{u, u} B S hS X.obj X.property)
     (hG : G.IsQuasicoherentOnSite) (hfp : SheafOfModules.IsFinitePresentationOnSite G) (r : ℕ) :
-    IsFiniteTypeQuasicoherentIdeal B S hS X (fittingIdeal B S hS X.1 X.2 G r) :=
+    IsFiniteTypeQuasicoherentIdeal B S hS X (fittingIdeal B S hS X.obj X.property G r) :=
   isFiniteTypeQuasicoherentIdeal_fittingIdeal X G hG
     (module_finitePresentation_sections_of_isFinitePresentationOnSite G hG hfp) r
 

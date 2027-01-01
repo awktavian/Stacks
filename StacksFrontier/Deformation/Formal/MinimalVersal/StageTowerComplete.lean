@@ -72,13 +72,13 @@ theorem stageBaseTowerProjection_zero_isLocal
     | succ n ih =>
         refine isUnit_of_map_unit (f n).hom.toRingHom _ ?_
         change IsUnit ((f n).hom (π (n + 1) x))
-        rwa [show (f n).hom (π (n + 1) x) = π n x from x.2 n]
+        rwa [show (f n).hom (π (n + 1) x) = π n x from x.property n]
   refine isUnit_iff_exists_inv.mpr ⟨⟨fun n => ↑((hunit n).unit⁻¹), fun n => ?_⟩,
     Subtype.ext (funext fun n => (hunit n).unit.mul_inv)⟩
   change (f n).hom (↑((hunit (n + 1)).unit⁻¹)) = ↑((hunit n).unit⁻¹)
   apply Units.eq_inv_of_mul_eq_one_left
   change π n x * (f n).hom (↑((hunit (n + 1)).unit⁻¹)) = 1
-  rw [show π n x = (f n).hom (π (n + 1) x) from (x.2 n).symm, ← map_mul,
+  rw [show π n x = (f n).hom (π (n + 1) x) from (x.property n).symm, ← map_mul,
     (hunit (n + 1)).mul_val_inv, map_one]
 
 /-- The identification of the residue field of the inverse limit of `stageBaseTower` with the
@@ -111,7 +111,7 @@ noncomputable def stageBaseTowerResidueMapEquiv
   obtain ⟨a, rfl⟩ := residue_surjective z
   obtain ⟨x, hx⟩ := invLimit.proj_surjective (M := fun n => A n) (t := t)
     (stageBaseTowerTransition_surjective hp hS1 ξ) 0 a
-  exact ⟨residue S ⟨x.1, x.2⟩, (ResidueField.mapAlgHom_residue _ _).trans
+  exact ⟨residue S ⟨x.val, x.property⟩, (ResidueField.mapAlgHom_residue _ _).trans
     (congrArg (residue (A 0)) hx)⟩
 
 /-- The identification of the residue field of the inverse limit of `stageBaseTower` with `k`. -/
@@ -208,7 +208,7 @@ theorem stageBaseTowerProjection_residue
             (A n).residueEquiv (residue (A n) ((f n).hom (π (n + 1) x))) :=
               ((f n).residue_comm (π (n + 1) x)).symm
         _ = (A n).residueEquiv (residue (A n) (π n x)) := by
-              rw [show (f n).hom (π (n + 1) x) = π n x from x.2 n]
+              rw [show (f n).hom (π (n + 1) x) = π n x from x.property n]
         _ = (stageBaseTowerCompleteLocal hp hS1 ξ hbound).residueEquiv (residue _ x) := ih
 
 /-- The morphism of complete local algebras from `stageBaseTowerCompleteLocal` to the base of the

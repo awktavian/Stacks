@@ -32,7 +32,7 @@ equivalence `MilnorPatching.relativelyFlatModulesEquivalenceOverFibreProduct` ap
   the tag — the restriction of `Stacks.Pushout.tripleGluingFunctor`, which lands in the
   subcategory by `Stacks.Pushout.flatQuasicoherent_tripleGluingFunctor_obj`.
 * `Stacks.Pushout.flatBaseChangeTripleAdjunction` is the adjunction
-  `flatBaseChangeTripleFunctor i f g hi ⊣ flatTripleGluingFunctor i f g hi`, the restriction of
+  `flatBaseChangeTripleFunctor i f g ⊣ flatTripleGluingFunctor i f g hi`, the restriction of
   `Stacks.Pushout.baseChangeTripleAdjunction` along the two fully faithful inclusions.
 * `Stacks.Pushout.chartIndex` and `Stacks.Pushout.chartOpen` are the affine opens of `V'` lying
   above an affine open of `Y'` — the charts over which everything below is checked; they cover
@@ -101,9 +101,9 @@ variable.
 and `Stacks.Pushout.flatBaseChangeTripleFunctor` and `Stacks.Pushout.flatTripleGluingFunctor` are
 equal — not merely isomorphic — to the restrictions of the two unrestricted functors, so the two
 comparison isomorphisms `CategoryTheory.Adjunction.restrictFullyFaithful` asks for are
-`Stacks.Pushout.flatComm1` and `Stacks.Pushout.flatComm2`, both `CategoryTheory.Iso.refl`.  The
-unit and counit of the restricted adjunction are then invertible because their images under the
-fully faithful inclusions are, by
+`Stacks.Pushout.flatComm1` (`CategoryTheory.ObjectProperty.liftCompιIso`) and
+`Stacks.Pushout.flatComm2`, both identities.  The unit and counit of the restricted adjunction
+are then invertible because their images under the fully faithful inclusions are, by
 `CategoryTheory.Adjunction.map_restrictFullyFaithful_unit_app` and its counit companion, and a
 fully faithful functor reflects isomorphisms.
 
@@ -249,8 +249,8 @@ theorem exists_relativeFlatAdjunction
       (adj : ModuleGlueing.extensionOfScalarsToPullback.{u} s.toD s.toC' s.DtoC s.C'toC
         s.relativeSquare_comm ⊣ F),
       (∀ (L : ModuleCat.{u} D') (X) (h : L ⟶ F.obj X) (l : L),
-          (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst ((1 : s.D) ⊗ₜ[D',s.toD] l) ∧
-            (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd ((1 : s.C') ⊗ₜ[D',s.toC'] l)) ∧
+          (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst ((1 : s.D) ⊗ₜ[D',s.toD] l) ∧
+            (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd ((1 : s.C') ⊗ₜ[D',s.toC'] l)) ∧
         (∀ L : ModuleCat.{u} D',
           Module.Flat base.fibreProduct ((ModuleCat.restrictScalars.{u, u, u} s.toD').obj L) →
             IsIso (adj.unit.app L)) ∧
@@ -272,14 +272,14 @@ theorem isIso_transpose_of_components
       MilnorPatching.compatiblePairsModule.{u} toD toC' DtoC C'toC comm X)
     (adj : ModuleGlueing.extensionOfScalarsToPullback.{u} toD toC' DtoC C'toC comm ⊣ F)
     (form : ∀ (L : ModuleCat.{u} D') (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
-        (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
+        (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
     (L : ModuleCat.{u} D') (X) (h : L ⟶ F.obj X)
     (α : (ModuleCat.extendScalars toD).obj L ⟶ X.fst)
     (α' : (ModuleCat.extendScalars toC').obj L ⟶ X.snd)
     (hα : Function.Bijective α) (hα' : Function.Bijective α')
-    (h1 : ∀ l : L, (e X (h l)).1.1 = α ((1 : Dr) ⊗ₜ[D',toD] l))
-    (h2 : ∀ l : L, (e X (h l)).1.2 = α' ((1 : Cr') ⊗ₜ[D',toC'] l)) :
+    (h1 : ∀ l : L, (e X (h l)).val.1 = α ((1 : Dr) ⊗ₜ[D',toD] l))
+    (h2 : ∀ l : L, (e X (h l)).val.2 = α' ((1 : Cr') ⊗ₜ[D',toC'] l)) :
     IsIso ((adj.homEquiv L X).symm h) := by
   refine (CategoricalPullback.isIso_iff (ModuleCat.extendScalars DtoC)
     (ModuleCat.extendScalars C'toC) _).2 ⟨?_, ?_⟩
@@ -316,8 +316,8 @@ theorem bijective_of_components
       MilnorPatching.compatiblePairsModule.{u} toD toC' DtoC C'toC comm X)
     (adj : ModuleGlueing.extensionOfScalarsToPullback.{u} toD toC' DtoC C'toC comm ⊣ F)
     (form : ∀ (L : ModuleCat.{u} D') (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
-        (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
+        (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
     (L : ModuleCat.{u} D') (X) (hL : IsIso (adj.unit.app L))
     {G : Type u} [AddCommGroup G] [Module D' G]
     (E : G ≃ₗ[D'] MilnorPatching.compatiblePairsModule.{u} toD toC' DtoC C'toC comm X)
@@ -325,16 +325,16 @@ theorem bijective_of_components
     (α : (ModuleCat.extendScalars toD).obj L ⟶ X.fst)
     (α' : (ModuleCat.extendScalars toC').obj L ⟶ X.snd)
     (hα : Function.Bijective α) (hα' : Function.Bijective α')
-    (h1 : ∀ l : L, (E (u l)).1.1 = α ((1 : Dr) ⊗ₜ[D',toD] l))
-    (h2 : ∀ l : L, (E (u l)).1.2 = α' ((1 : Cr') ⊗ₜ[D',toC'] l)) :
+    (h1 : ∀ l : L, (E (u l)).val.1 = α ((1 : Dr) ⊗ₜ[D',toD] l))
+    (h2 : ∀ l : L, (E (u l)).val.2 = α' ((1 : Cr') ⊗ₜ[D',toC'] l)) :
     Function.Bijective u := by
   let h : L ⟶ F.obj X := ModuleCat.ofHom (X := L) (Y := F.obj X)
     (((e X).symm.toLinearMap).comp (E.toLinearMap.comp u))
   have hh : ∀ l : L, e X (h l) = E (u l) := fun l => (e X).apply_symm_apply _
   have : IsIso ((adj.homEquiv L X).symm h) :=
     isIso_transpose_of_components toD toC' DtoC C'toC comm e adj form L X h α α' hα hα'
-      (fun l => (congrArg (fun z => z.1.1) (hh l)).trans (h1 l))
-      (fun l => (congrArg (fun z => z.1.2) (hh l)).trans (h2 l))
+      (fun l => (congrArg (fun z => z.val.1) (hh l)).trans (h1 l))
+      (fun l => (congrArg (fun z => z.val.2) (hh l)).trans (h2 l))
   have : IsIso h := isIso_of_isIso_transpose adj h
   have hu : ⇑u = ⇑E.symm ∘ ⇑(e X) ∘ ⇑h :=
     funext fun l => (E.symm_apply_apply (u l)).symm.trans (congrArg E.symm (hh l)).symm
@@ -355,18 +355,14 @@ private theorem app_comp_eq_pullbackSection {A B : Scheme.{u}} (p : A ⟶ B) (M 
     (pullbackSection_preimage p M U a).symm
 
 /-- The quasi-coherence of the target of the comparison functor's value. -/
-private theorem isQuasicoherent_baseChange_target
-    (hi : Stacks.Thickenings.IsThickening i) [IsAffineHom f]
-    (M : V'.Modules) [M.IsQuasicoherent] :
-    ((baseChangeTripleFunctor i f hi g).obj M).target.IsQuasicoherent :=
+private theorem isQuasicoherent_baseChange_target (M : V'.Modules) [M.IsQuasicoherent] :
+    ((baseChangeTripleFunctor i f g).obj M).target.IsQuasicoherent :=
   @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
     (targetRestriction i f g).toLRSHom.toShHom M ‹_›
 
 /-- The quasi-coherence of the ambient of the comparison functor's value. -/
-private theorem isQuasicoherent_baseChange_ambient
-    (hi : Stacks.Thickenings.IsThickening i) [IsAffineHom f]
-    (M : V'.Modules) [M.IsQuasicoherent] :
-    ((baseChangeTripleFunctor i f hi g).obj M).ambient.IsQuasicoherent :=
+private theorem isQuasicoherent_baseChange_ambient (M : V'.Modules) [M.IsQuasicoherent] :
+    ((baseChangeTripleFunctor i f g).obj M).ambient.IsQuasicoherent :=
   @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
     (ambientRestriction i f g).toLRSHom.toShHom M ‹_›
 
@@ -377,28 +373,24 @@ private theorem eq_app_of_eq_appLE {A B : Scheme.{u}} (p : A ⟶ B) {U : B.Opens
     x = (p.app U).hom d := by
   rw [h, Scheme.Hom.appLE_eq_app]
 
-open Stacks.Thickenings in
 /-- The first projection of the glued module, on the sections of
 `Stacks.Pushout.gluingUnitApp`, is the pullback of the section. -/
-theorem gluingUnitApp_app_fst_app (hi : IsThickening i) [IsAffineHom f] (M : V'.Modules)
-    (U : V'.Opens) (a : Γ(M, U)) :
-    (pullback.fst ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M))
-        ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M))).app U
-        ((gluingUnitApp i f g hi M).app U a) =
+theorem gluingUnitApp_app_fst_app (M : V'.Modules) (U : V'.Opens) (a : Γ(M, U)) :
+    (pullback.fst ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f g).obj M))
+        ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f g).obj M))).app U
+        ((gluingUnitApp i f g M).app U a) =
       Scheme.Modules.pullbackSection (targetRestriction i f g) M U
         (targetRestriction i f g ⁻¹ᵁ U) le_rfl a :=
-  app_comp_eq_pullbackSection _ M _ _ (gluingUnitApp_fst i f g hi M) U a
+  app_comp_eq_pullbackSection _ M _ _ (gluingUnitApp_fst i f g M) U a
 
-open Stacks.Thickenings in
 /-- The companion of `Stacks.Pushout.gluingUnitApp_app_fst_app` on `U'`. -/
-theorem gluingUnitApp_app_snd_app (hi : IsThickening i) [IsAffineHom f] (M : V'.Modules)
-    (U : V'.Opens) (a : Γ(M, U)) :
-    (pullback.snd ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M))
-        ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f hi g).obj M))).app U
-        ((gluingUnitApp i f g hi M).app U a) =
+theorem gluingUnitApp_app_snd_app (M : V'.Modules) (U : V'.Opens) (a : Γ(M, U)) :
+    (pullback.snd ((glueTargetNat i f g).app ((baseChangeTripleFunctor i f g).obj M))
+        ((glueAmbientNat i f g).app ((baseChangeTripleFunctor i f g).obj M))).app U
+        ((gluingUnitApp i f g M).app U a) =
       Scheme.Modules.pullbackSection (ambientRestriction i f g) M U
         (ambientRestriction i f g ⁻¹ᵁ U) le_rfl a :=
-  app_comp_eq_pullbackSection _ M _ _ (gluingUnitApp_snd i f g hi M) U a
+  app_comp_eq_pullbackSection _ M _ _ (gluingUnitApp_snd i f g M) U a
 
 open Stacks.Thickenings in
 /-- **The sections of a module flat over `Y'` over an affine chart are flat over the chart's
@@ -448,23 +440,23 @@ theorem exists_chartUnitComponents (hi : IsThickening i) [IsAffineHom f]
       ((commonToAmbient i f g).appLE (ambientRestriction i f g ⁻¹ᵁ U)
         (commonRestriction i f g ⁻¹ᵁ U) (commonChart_le_ambientChart i f g U)).hom (kC' z)) :
     ∃ (Xc : MilnorPatching.RelativeModuleFibreProductSituation.CompatibleModules.{u, u, u, u, u} s)
-      (E : Γ((tripleGluingFunctor i f g).obj ((baseChangeTripleFunctor i f hi g).obj M), U)
+      (E : Γ((tripleGluingFunctor i f g).obj ((baseChangeTripleFunctor i f g).obj M), U)
           ≃ₗ[Γ(V', U)]
         MilnorPatching.compatiblePairsModule.{u} s.toD s.toC' s.DtoC s.C'toC
           s.relativeSquare_comm Xc)
       (β : (ModuleCat.extendScalars s.toD).obj (ModuleCat.of Γ(V', U) Γ(M, U)) ⟶ Xc.fst)
       (γ : (ModuleCat.extendScalars s.toC').obj (ModuleCat.of Γ(V', U) Γ(M, U)) ⟶ Xc.snd),
       Function.Bijective β ∧ Function.Bijective γ ∧
-        (∀ a : Γ(M, U), (E ((gluingUnitApp i f g hi M).app U a)).1.1 =
+        (∀ a : Γ(M, U), (E ((gluingUnitApp i f g M).app U a)).val.1 =
           β ((1 : s.D) ⊗ₜ[Γ(V', U),s.toD] a)) ∧
-          (∀ a : Γ(M, U), (E ((gluingUnitApp i f g hi M).app U a)).1.2 =
+          (∀ a : Γ(M, U), (E ((gluingUnitApp i f g M).app U a)).val.2 =
             γ ((1 : s.C') ⊗ₜ[Γ(V', U),s.toC'] a)) := by
-  have := isQuasicoherent_baseChange_target i f g hi M
-  have := isQuasicoherent_baseChange_ambient i f g hi M
+  have := isQuasicoherent_baseChange_target i f g M
+  have := isQuasicoherent_baseChange_ambient i f g M
   have hkDapp := fun d => eq_app_of_eq_appLE _ (hkD1 d)
   have hkC'app := fun d => eq_app_of_eq_appLE _ (hkC'1 d)
   refine Exists.elim (exists_chartGluingSectionsCompatiblePairsLinearEquiv i f g hi
-      ((baseChangeTripleFunctor i f hi g).obj M) hU s kD kC' kC hDC hC'C hkDapp hkC'app)
+      ((baseChangeTripleFunctor i f g).obj M) hU s kD kC' kC hDC hC'C hkDapp hkC'app)
     fun Xc h7 => Exists.elim h7 fun E h8 => Exists.elim h8 fun eD h9 =>
     Exists.elim h9 fun eA h10 => ?_
   obtain ⟨hDadd, hDsmul, hAadd, hAsmul, hfst, hsnd⟩ := h10
@@ -475,9 +467,9 @@ theorem exists_chartUnitComponents (hi : IsThickening i) [IsAffineHom f]
     fun γ hγ => ?_
   refine ⟨Xc, E, β, γ, hβ.1, hγ.1, fun a => ?_, fun a => ?_⟩
   · exact eD.injective ((hfst _).trans
-      ((gluingUnitApp_app_fst_app i f g hi M U a).trans (hβ.2 a).symm))
+      ((gluingUnitApp_app_fst_app i f g M U a).trans (hβ.2 a).symm))
   · exact eA.injective ((hsnd _).trans
-      ((gluingUnitApp_app_snd_app i f g hi M U a).trans (hγ.2 a).symm))
+      ((gluingUnitApp_app_snd_app i f g M U a).trans (hγ.2 a).symm))
 
 open Stacks.Thickenings in
 /-- **The unit of the comparison is bijective on the sections over an affine chart.**  Over the
@@ -507,7 +499,7 @@ theorem bijective_gluingUnitApp_of_chartData (hi : IsThickening i) [IsAffineHom 
     (hC'C : ∀ z : s.C', kC (s.C'toC z) =
       ((commonToAmbient i f g).appLE (ambientRestriction i f g ⁻¹ᵁ U)
         (commonRestriction i f g ⁻¹ᵁ U) (commonChart_le_ambientChart i f g U)).hom (kC' z)) :
-    Function.Bijective ((gluingUnitApp i f g hi M).app U) := by
+    Function.Bijective ((gluingUnitApp i f g M).app U) := by
   refine Exists.elim (exists_chartUnitComponents i f g hi M hU s kD kC' kC hkD1 hkC'1 hDC hC'C)
     fun Xc h1 => Exists.elim h1 fun E h2 => Exists.elim h2 fun β h3 =>
     Exists.elim h3 fun γ h4 => ?_
@@ -517,7 +509,7 @@ theorem bijective_gluingUnitApp_of_chartData (hi : IsThickening i) [IsAffineHom 
     (ModuleCat.of Γ(V', U) Γ(M, U)) Xc
     (hunit07 (ModuleCat.of Γ(V', U) Γ(M, U))
       (flat_chartSections_of_isFlatOver i f g hi M hM hW hU hUW s eB hD'))
-    E (Scheme.Modules.sectionsLinearMap (gluingUnitApp i f g hi M) U) β γ hβbij hγbij
+    E (Scheme.Modules.sectionsLinearMap (gluingUnitApp i f g M) U) β γ hβbij hγbij
     hβval hγval
 
 /-! ### The charts cover `V'`, and the two detection criteria -/
@@ -528,7 +520,7 @@ abbrev chartIndex : Type u :=
     {U : V'.affineOpens // (U : V'.Opens) ≤ g ⁻¹ᵁ (W : (pushout i f).Opens)}
 
 /-- The open of `V'` an index names. -/
-abbrev chartOpen (p : chartIndex i f g) : V'.Opens := (p.2.1 : V'.Opens)
+abbrev chartOpen (p : chartIndex i f g) : V'.Opens := (p.2.val : V'.Opens)
 
 /-- **The charts cover `V'`.**  Every point of `V'` lies in an affine open contained in the
 preimage of an affine open of `Y'` containing its image, the affine opens of a scheme being a
@@ -614,14 +606,14 @@ theorem exists_counitComponents
       MilnorPatching.compatiblePairsModule.{u} toD toC' DtoC C'toC comm X)
     (adj : ModuleGlueing.extensionOfScalarsToPullback.{u} toD toC' DtoC C'toC comm ⊣ F)
     (form : ∀ (L : ModuleCat.{u} D') (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
-        (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
+        (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
     (hcounit : IsIso adj.counit) (X) :
     ∃ (δ : (ModuleCat.extendScalars toD).obj (F.obj X) ⟶ X.fst)
       (δ' : (ModuleCat.extendScalars toC').obj (F.obj X) ⟶ X.snd),
       Function.Bijective δ ∧ Function.Bijective δ' ∧
-        (∀ y : F.obj X, δ ((1 : Dr) ⊗ₜ[D',toD] y) = (e X y).1.1) ∧
-        (∀ y : F.obj X, δ' ((1 : Cr') ⊗ₜ[D',toC'] y) = (e X y).1.2) := by
+        (∀ y : F.obj X, δ ((1 : Dr) ⊗ₜ[D',toD] y) = (e X y).val.1) ∧
+        (∀ y : F.obj X, δ' ((1 : Cr') ⊗ₜ[D',toC'] y) = (e X y).val.2) := by
   have := hcounit
   have : IsIso (adj.counit.app X) := NatIso.isIso_app_of_isIso adj.counit X
   obtain ⟨hfst, hsnd⟩ := (CategoricalPullback.isIso_iff (ModuleCat.extendScalars DtoC)
@@ -655,16 +647,16 @@ theorem exists_counitChartHom
       MilnorPatching.compatiblePairsModule.{u} toD toC' DtoC C'toC comm X)
     (adj : ModuleGlueing.extensionOfScalarsToPullback.{u} toD toC' DtoC C'toC comm ⊣ F)
     (form : ∀ (L : ModuleCat.{u} D') (X) (h : L ⟶ F.obj X) (l : L),
-      (e X (h l)).1.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
-        (e X (h l)).1.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
+      (e X (h l)).val.1 = ((adj.homEquiv L X).symm h).fst ((1 : Dr) ⊗ₜ[D',toD] l) ∧
+        (e X (h l)).val.2 = ((adj.homEquiv L X).symm h).snd ((1 : Cr') ⊗ₜ[D',toC'] l))
     (hcounit : IsIso adj.counit) (X)
     {G : Type u} [AddCommGroup G] [Module D' G]
     (E : G ≃ₗ[D'] MilnorPatching.compatiblePairsModule.{u} toD toC' DtoC C'toC comm X) :
     ∃ (δ : (ModuleCat.extendScalars toD).obj (ModuleCat.of D' G) ⟶ X.fst)
       (δ' : (ModuleCat.extendScalars toC').obj (ModuleCat.of D' G) ⟶ X.snd),
       Function.Bijective δ ∧ Function.Bijective δ' ∧
-        (∀ z : G, δ ((1 : Dr) ⊗ₜ[D',toD] z) = (E z).1.1) ∧
-        (∀ z : G, δ' ((1 : Cr') ⊗ₜ[D',toC'] z) = (E z).1.2) := by
+        (∀ z : G, δ ((1 : Dr) ⊗ₜ[D',toD] z) = (E z).val.1) ∧
+        (∀ z : G, δ' ((1 : Cr') ⊗ₜ[D',toC'] z) = (E z).val.2) := by
   obtain ⟨δ₀, δ₀', hδ₀, hδ₀', hδ₀val, hδ₀'val⟩ :=
     exists_counitComponents toD toC' DtoC C'toC comm e adj form hcounit X
   let θ : ModuleCat.of D' G ⟶ F.obj X :=
@@ -678,9 +670,9 @@ theorem exists_counitChartHom
   refine ⟨(ModuleCat.extendScalars toD).map θ ≫ δ₀, (ModuleCat.extendScalars toC').map θ ≫ δ₀',
     hδ₀.comp hmapD, hδ₀'.comp hmapC', fun z => ?_, fun z => ?_⟩
   · exact (congrArg (fun y => δ₀ y) (ModuleCat.ExtendScalars.map_tmul toD θ (1 : Dr) z)).trans
-      ((hδ₀val (θ z)).trans (congrArg (fun w => w.1.1) (hθ z)))
+      ((hδ₀val (θ z)).trans (congrArg (fun w => w.val.1) (hθ z)))
   · exact (congrArg (fun y => δ₀' y) (ModuleCat.ExtendScalars.map_tmul toC' θ (1 : Cr') z)).trans
-      ((hδ₀'val (θ z)).trans (congrArg (fun w => w.1.2) (hθ z)))
+      ((hδ₀'val (θ z)).trans (congrArg (fun w => w.val.2) (hθ z)))
 
 open Stacks.Thickenings in
 /-- **The counit of the comparison is bijective on the sections over an affine chart.**  Over the
@@ -708,10 +700,10 @@ theorem bijective_counit_app_of_chartData (hi : IsThickening i) [IsAffineHom f]
       ((commonToAmbient i f g).appLE (ambientRestriction i f g ⁻¹ᵁ U)
         (commonRestriction i f g ⁻¹ᵁ U) (commonChart_le_ambientChart i f g U)).hom (kC' z)) :
     Function.Bijective ((GluingTripleHom.target
-        ((baseChangeTripleAdjunction i f g hi).counit.app T)).app
+        ((baseChangeTripleAdjunction i f g).counit.app T)).app
       (targetRestriction i f g ⁻¹ᵁ U)) ∧
       Function.Bijective ((GluingTripleHom.ambient
-        ((baseChangeTripleAdjunction i f g hi).counit.app T)).app
+        ((baseChangeTripleAdjunction i f g).counit.app T)).app
       (ambientRestriction i f g ⁻¹ᵁ U)) := by
   have : ((tripleGluingFunctor i f g).obj T).IsQuasicoherent :=
     isQuasicoherent_tripleGluingFunctor_obj i f g hi T ‹_› ‹_›
@@ -725,14 +717,14 @@ theorem bijective_counit_app_of_chartData (hi : IsThickening i) [IsAffineHom f]
     exists_counitChartHom s.toD s.toC' s.DtoC s.C'toC s.relativeSquare_comm e07 adj form
       hcounit Xc E
   constructor
-  · rw [baseChangeTripleAdjunction_counit_app_target i f g hi T]
+  · rw [baseChangeTripleAdjunction_counit_app_target i f g T]
     refine bijective_chartPullbackSectionsOut (targetRestriction i f g)
       ((tripleGluingFunctor i f g).obj T) hU (isAffineOpen_targetChart i f g hi hU) s.toD kD hkD1
       T.target _ Xc.fst eD hDadd hDsmul δ hδ fun z =>
         ((congrArg eD (hδval z)).trans (hfst z)).trans
           (transpose_app_pullbackSection (targetRestriction i f g)
             ((tripleGluingFunctor i f g).obj T) T.target (pullback.fst _ _) U z).symm
-  · rw [baseChangeTripleAdjunction_counit_app_ambient i f g hi T]
+  · rw [baseChangeTripleAdjunction_counit_app_ambient i f g T]
     refine bijective_chartPullbackSectionsOut (ambientRestriction i f g)
       ((tripleGluingFunctor i f g).obj T) hU (isAffineOpen_ambientChart i f g hi hU) s.toC' kC'
       hkC'1 T.ambient _ Xc.snd eA hAadd hAsmul δ' hδ' fun z =>
@@ -749,18 +741,19 @@ Bijectivity on the sections over each chart of the cover is
 open cover. -/
 theorem isIso_gluingUnitApp (hi : IsThickening i) [IsAffineHom f] (M : V'.Modules)
     [M.IsQuasicoherent] (hM : AlgebraicGeometry.IsFlatOver g.toLRSHom.toShHom M) :
-    IsIso (gluingUnitApp i f g hi M) := by
-  have hqt := isQuasicoherent_baseChange_target i f g hi M
-  have hqa := isQuasicoherent_baseChange_ambient i f g hi M
+    IsIso (gluingUnitApp i f g M) := by
+  have hqt := isQuasicoherent_baseChange_target i f g M
+  have hqa := isQuasicoherent_baseChange_ambient i f g M
   have : ((tripleGluingFunctor i f g).obj
-      ((baseChangeTripleFunctor i f hi g).obj M)).IsQuasicoherent :=
+      ((baseChangeTripleFunctor i f g).obj M)).IsQuasicoherent :=
     isQuasicoherent_tripleGluingFunctor_obj i f g hi _ hqt hqa
   refine isIso_of_bijective_app_of_isOpenCover' ‹M.IsQuasicoherent› ‹_›
-    (gluingUnitApp i f g hi M) (chartOpen i f g) (isOpenCover_chartOpen i f g)
-    (fun q => q.2.1.2) fun q => ?_
+    (gluingUnitApp i f g M) (chartOpen i f g) (isOpenCover_chartOpen i f g)
+    (fun q => q.2.val.property) fun q => ?_
   obtain ⟨I, base, s, eB, kD, kC', kC, hD', hkD1, -, hkC'1, -, hDC, hC'C⟩ :=
-    exists_chartData i f g hi q.1.2 q.2.1.2 q.2.2
-  exact bijective_gluingUnitApp_of_chartData i f g hi M hM q.1.2 q.2.1.2 q.2.2 s eB kD kC' kC
+    exists_chartData i f g hi q.1.property q.2.val.property q.2.property
+  exact bijective_gluingUnitApp_of_chartData i f g hi M hM q.1.property q.2.val.property
+    q.2.property s eB kD kC' kC
     hD' hkD1 hkC'1 hDC hC'C
 
 /-- **A morphism of triples with both components invertible is invertible.** -/
@@ -783,31 +776,31 @@ cover by `Stacks.Pushout.bijective_counit_app_of_chartData`, and those charts co
 -/
 theorem isIso_baseChangeTripleAdjunction_counit_app (hi : IsThickening i) [IsAffineHom f]
     (T : GluingTriple i f g) (hT : IsFlatQuasicoherentTriple i f g T) :
-    IsIso ((baseChangeTripleAdjunction i f g hi).counit.app T) := by
+    IsIso ((baseChangeTripleAdjunction i f g).counit.app T) := by
   have := hT.1.1
   have := hT.2.1
   have : ((tripleGluingFunctor i f g).obj T).IsQuasicoherent :=
     isQuasicoherent_tripleGluingFunctor_obj i f g hi T hT.1.1 hT.2.1
-  have hqt := isQuasicoherent_baseChange_target i f g hi ((tripleGluingFunctor i f g).obj T)
-  have hqa := isQuasicoherent_baseChange_ambient i f g hi ((tripleGluingFunctor i f g).obj T)
+  have hqt := isQuasicoherent_baseChange_target i f g ((tripleGluingFunctor i f g).obj T)
+  have hqa := isQuasicoherent_baseChange_ambient i f g ((tripleGluingFunctor i f g).obj T)
   refine isIso_gluingTripleHom i f g _ ?_ ?_
   · refine isIso_of_bijective_app_of_isOpenCover' hqt hT.1.1
-      (GluingTripleHom.target ((baseChangeTripleAdjunction i f g hi).counit.app T))
+      (GluingTripleHom.target ((baseChangeTripleAdjunction i f g).counit.app T))
       (fun q : chartIndex i f g => targetRestriction i f g ⁻¹ᵁ chartOpen i f g q)
       (isOpenCover_preimage_chartOpen i f g (targetRestriction i f g))
-      (fun q => isAffineOpen_targetChart i f g hi q.2.1.2) fun q => ?_
+      (fun q => isAffineOpen_targetChart i f g hi q.2.val.property) fun q => ?_
     obtain ⟨I, base, s, eB, kD, kC', kC, hD', hkD1, -, hkC'1, -, hDC, hC'C⟩ :=
-      exists_chartData i f g hi q.1.2 q.2.1.2 q.2.2
-    exact (bijective_counit_app_of_chartData i f g hi T q.2.1.2 s kD kC' kC
+      exists_chartData i f g hi q.1.property q.2.val.property q.2.property
+    exact (bijective_counit_app_of_chartData i f g hi T q.2.val.property s kD kC' kC
       hkD1 hkC'1 hDC hC'C).1
   · refine isIso_of_bijective_app_of_isOpenCover' hqa hT.2.1
-      (GluingTripleHom.ambient ((baseChangeTripleAdjunction i f g hi).counit.app T))
+      (GluingTripleHom.ambient ((baseChangeTripleAdjunction i f g).counit.app T))
       (fun q : chartIndex i f g => ambientRestriction i f g ⁻¹ᵁ chartOpen i f g q)
       (isOpenCover_preimage_chartOpen i f g (ambientRestriction i f g))
-      (fun q => isAffineOpen_ambientChart i f g hi q.2.1.2) fun q => ?_
+      (fun q => isAffineOpen_ambientChart i f g hi q.2.val.property) fun q => ?_
     obtain ⟨I, base, s, eB, kD, kC', kC, hD', hkD1, -, hkC'1, -, hDC, hC'C⟩ :=
-      exists_chartData i f g hi q.1.2 q.2.1.2 q.2.2
-    exact (bijective_counit_app_of_chartData i f g hi T q.2.1.2 s kD kC' kC
+      exists_chartData i f g hi q.1.property q.2.val.property q.2.property
+    exact (bijective_counit_app_of_chartData i f g hi T q.2.val.property s kD kC' kC
       hkD1 hkC'1 hDC hC'C).2
 
 /-! ### The equivalence -/
@@ -821,12 +814,11 @@ noncomputable def flatTripleGluingFunctor (hi : IsThickening i) [IsAffineHom f] 
   (FlatQuasicoherent g).lift ((IsFlatQuasicoherentTriple i f g).ι ⋙ tripleGluingFunctor i f g)
     fun T => flatQuasicoherent_tripleGluingFunctor_obj i f g hi T.obj T.property
 
-open Stacks.Thickenings in
 /-- The restricted comparison functor is the comparison functor. -/
-noncomputable def flatComm1 (hi : IsThickening i) [IsAffineHom f] :
-    (FlatQuasicoherent g).ι ⋙ baseChangeTripleFunctor i f hi g ≅
-      flatBaseChangeTripleFunctor i f g hi ⋙ (IsFlatQuasicoherentTriple i f g).ι :=
-  Iso.refl _
+noncomputable def flatComm1 :
+    (FlatQuasicoherent g).ι ⋙ baseChangeTripleFunctor i f g ≅
+      flatBaseChangeTripleFunctor i f g ⋙ (IsFlatQuasicoherentTriple i f g).ι :=
+  (ObjectProperty.liftCompιIso _ _ _).symm
 
 open Stacks.Thickenings in
 /-- The restricted gluing functor is the gluing functor. -/
@@ -838,28 +830,30 @@ noncomputable def flatComm2 (hi : IsThickening i) [IsAffineHom f] :
 open Stacks.Thickenings in
 /-- **The adjunction of Tag 08KU between the two categories the tag names.** -/
 noncomputable def flatBaseChangeTripleAdjunction (hi : IsThickening i) [IsAffineHom f] :
-    flatBaseChangeTripleFunctor i f g hi ⊣ flatTripleGluingFunctor i f g hi :=
-  (baseChangeTripleAdjunction i f g hi).restrictFullyFaithful
+    flatBaseChangeTripleFunctor i f g ⊣ flatTripleGluingFunctor i f g hi :=
+  (baseChangeTripleAdjunction i f g).restrictFullyFaithful
     (FlatQuasicoherent g).fullyFaithfulι (IsFlatQuasicoherentTriple i f g).fullyFaithfulι
-    (flatComm1 i f g hi) (flatComm2 i f g hi)
+    (flatComm1 i f g) (flatComm2 i f g hi)
 
 open Stacks.Thickenings in
 /-- The unit of the restricted adjunction, read through the inclusion of the subcategory. -/
 theorem flatUnit_map (hi : IsThickening i) [IsAffineHom f] (X : FlatQuasicoherentModule g) :
     (FlatQuasicoherent g).ι.map ((flatBaseChangeTripleAdjunction i f g hi).unit.app X) =
-      (baseChangeTripleAdjunction i f g hi).unit.app X.obj ≫
-        (tripleGluingFunctor i f g).map ((flatComm1 i f g hi).hom.app X) ≫
-        (flatComm2 i f g hi).hom.app ((flatBaseChangeTripleFunctor i f g hi).obj X) :=
-  CategoryTheory.Adjunction.map_restrictFullyFaithful_unit_app _ _ _ _ _ X
+      (baseChangeTripleAdjunction i f g).unit.app ((FlatQuasicoherent g).ι.obj X) ≫
+        (tripleGluingFunctor i f g).map ((flatComm1 i f g).hom.app X) ≫
+        (flatComm2 i f g hi).hom.app ((flatBaseChangeTripleFunctor i f g).obj X) :=
+  CategoryTheory.Adjunction.map_restrictFullyFaithful_unit_app
+    (baseChangeTripleAdjunction i f g) (FlatQuasicoherent g).fullyFaithfulι
+    (IsFlatQuasicoherentTriple i f g).fullyFaithfulι (flatComm1 i f g) (flatComm2 i f g hi) X
 
 open Stacks.Thickenings in
 /-- The counit of the restricted adjunction, read through the inclusion of the subcategory. -/
 theorem flatCounit_map (hi : IsThickening i) [IsAffineHom f] (T : FlatGluingTriple i f g) :
     (IsFlatQuasicoherentTriple i f g).ι.map
         ((flatBaseChangeTripleAdjunction i f g hi).counit.app T) =
-      (flatComm1 i f g hi).inv.app ((flatTripleGluingFunctor i f g hi).obj T) ≫
-        (baseChangeTripleFunctor i f hi g).map ((flatComm2 i f g hi).inv.app T) ≫
-        (baseChangeTripleAdjunction i f g hi).counit.app T.obj :=
+      (flatComm1 i f g).inv.app ((flatTripleGluingFunctor i f g hi).obj T) ≫
+        (baseChangeTripleFunctor i f g).map ((flatComm2 i f g hi).inv.app T) ≫
+        (baseChangeTripleAdjunction i f g).counit.app T.obj :=
   CategoryTheory.Adjunction.map_restrictFullyFaithful_counit_app _ _ _ _ _ T
 
 open Stacks.Thickenings in
@@ -871,14 +865,14 @@ over `X'` and an isomorphism of their restrictions to `U`.
 `Stacks.Pushout.isEquivalence_flatBaseChangeTripleFunctor` is this statement with the pushout
 produced from the thickening rather than assumed; that is the form registered for the tag. -/
 theorem isEquivalence_flatBaseChangeTripleFunctor_of_hasPushout (hi : IsThickening i)
-    [IsAffineHom f] : (flatBaseChangeTripleFunctor i f g hi).IsEquivalence := by
+    [IsAffineHom f] : (flatBaseChangeTripleFunctor i f g).IsEquivalence := by
   have hunit : ∀ X : FlatQuasicoherentModule g,
       IsIso ((flatBaseChangeTripleAdjunction i f g hi).unit.app X) := by
     intro X
-    have := X.property.1
-    have : IsIso ((baseChangeTripleAdjunction i f g hi).unit.app X.obj) := by
+    have : ((FlatQuasicoherent g).ι.obj X).IsQuasicoherent := X.property.1
+    have : IsIso ((baseChangeTripleAdjunction i f g).unit.app ((FlatQuasicoherent g).ι.obj X)) := by
       rw [baseChangeTripleAdjunction_unit_app]
-      exact isIso_gluingUnitApp i f g hi X.obj X.property.2
+      exact isIso_gluingUnitApp i f g hi ((FlatQuasicoherent g).ι.obj X) X.property.2
     have : IsIso ((FlatQuasicoherent g).ι.map
         ((flatBaseChangeTripleAdjunction i f g hi).unit.app X)) := by
       rw [flatUnit_map]
@@ -887,7 +881,7 @@ theorem isEquivalence_flatBaseChangeTripleFunctor_of_hasPushout (hi : IsThickeni
   have hcounit : ∀ T : FlatGluingTriple i f g,
       IsIso ((flatBaseChangeTripleAdjunction i f g hi).counit.app T) := by
     intro T
-    have : IsIso ((baseChangeTripleAdjunction i f g hi).counit.app T.obj) :=
+    have : IsIso ((baseChangeTripleAdjunction i f g).counit.app T.obj) :=
       isIso_baseChangeTripleAdjunction_counit_app i f g hi T.obj T.property
     have : IsIso ((IsFlatQuasicoherentTriple i f g).ι.map
         ((flatBaseChangeTripleAdjunction i f g hi).counit.app T)) := by
@@ -915,7 +909,7 @@ instance the statement binds for itself. -/
 @[stacks 08KU "the equivalence of the first clause"]
 theorem isEquivalence_flatBaseChangeTripleFunctor (hi : IsThickening i) [IsAffineHom f] :
     letI := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
-    ∀ g : V' ⟶ pushout i f, (flatBaseChangeTripleFunctor i f g hi).IsEquivalence :=
+    ∀ g : V' ⟶ pushout i f, (flatBaseChangeTripleFunctor i f g).IsEquivalence :=
   let := hasPushout_of_isThickening_of_isAffineHom forall_isAffine_of_isThickening i f hi
   fun g => isEquivalence_flatBaseChangeTripleFunctor_of_hasPushout i f g hi
 

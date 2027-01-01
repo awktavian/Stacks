@@ -122,7 +122,8 @@ private theorem homEquiv_ofNatIsoRight_trans_symm {C D : Type*} [Category C] [Ca
 /-- The two forms of the adjunction of Stacks 03D7 for the small étale ringed topoi differ by the
 comparison of the two direct images of modules. -/
 theorem modulePullbackAdjunction_homEquiv_viaComparison_symm
-    {M : Modules.{u, u} B S hS X'.1 X'.2} {N : Modules.{u, u} B S hS X.1 X.2} (g : X ⟶ X')
+    {M : Modules.{u, u} B S hS X'.obj X'.property} {N : Modules.{u, u} B S hS X.obj X.property}
+    (g : X ⟶ X')
     (x : M ⟶ (smallEtaleRingedToposHom B S hS g).pushforwardModules.obj N) :
     (modulePullbackAdjunction B S hS g).homEquiv M N
         (((smallEtaleRingedToposHom B S hS g).pullbackAdjPushforwardModulesViaComparison.homEquiv
@@ -158,11 +159,11 @@ theorem modulePullbackHomFMap_kernelIdealGradedPullbackHom_app (i : Z ⟶ X) (g 
 section is pullback of regular functions.** -/
 theorem kernelIdealGradedPullbackHom_app_modulePullbackUnitSection_coe (i : Z ⟶ X)
     (g : X ⟶ X') (j : Z ⟶ X') (hj : i ≫ g = j) (n : ℤ)
-    (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+    (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (t : (kernelIdealSheafZPow B S hS j n).toSheafOfModules.val.obj (op d.V)) :
     (((kernelIdealGradedPullbackHom B S hS i g j hj).app n).val.app (op d.U)
-        (modulePullbackUnitSection B S hS g _ d t)).1 =
-      (chartDiagramPullback B S hS g d).hom t.1 := by
+        (modulePullbackUnitSection B S hS g _ d t)).val =
+      (chartDiagramPullback B S hS g d).hom t.val := by
   have h := (modulePullbackHomFMap_app B S hS g _ _
     ((kernelIdealGradedPullbackHom B S hS i g j hj).app n) d t).symm.trans
     (congrArg (fun ξ : ModuleFMap B S hS g (kernelIdealSheafZPow B S hS i n).toSheafOfModules
@@ -187,10 +188,10 @@ theorem isInducedByPullback_conormalAlgebraSquareAmbientComparison_app (i : Z �
     (kernelIdealSheaf B S hS (f ≫ i')) (structureRingSheaf_mul_comm B S hS X')
     (kernelIdealSheaf_le_comp B S hS f i' f i' rfl) n (op d.V) s
   rw [conormalAlgebraSquareAmbientComparison_app]
-  show ((((kernelIdealGradedPullbackHom B S hS i g (f ≫ i') hsq).app n).val.app (op d.U)
+  change ((((kernelIdealGradedPullbackHom B S hS i g (f ≫ i') hsq).app n).val.app (op d.U)
       (((modulePullback B S hS g).map
         ((kernelIdealGradedAlgebraCompHom B S hS f i' f i' rfl).app n)).val.app (op d.U)
-          (modulePullbackUnitSection B S hS g _ d s)))).1 = _
+          (modulePullbackUnitSection B S hS g _ d s)))).val = _
   rw [← hnat]
   exact hval.trans (congrArg (chartDiagramPullback B S hS g d).hom hcoe)
 
@@ -204,13 +205,13 @@ theorem isZero_kernelIdealSheafZPow_of_neg {Y : AlgebraicSpaces B S hS} (p : X �
   refine (IsZero.iff_id_eq_zero _).2 ?_
   ext U x
   refine Subtype.ext ?_
-  exact (SheafOfModules.eq_zero_of_mem_bot ((hbot U) ▸ x.2)).trans
+  exact (SheafOfModules.eq_zero_of_mem_bot ((hbot U) ▸ x.property)).trans
     (SheafOfModules.eq_zero_of_mem_bot ((hbot U) ▸ (0 : (kernelIdealSheafZPow B S hS p n
-      ).toSheafOfModules.val.obj U).2)).symm
+      ).toSheafOfModules.val.obj U).property)).symm
 
 /-- The inverse image of modules preserves zero objects, being a left adjoint. -/
 theorem isZero_modulePullback_obj {W V : AlgebraicSpaces B S hS} (a : W ⟶ V)
-    {M : Modules.{u, u} B S hS V.1 V.2} (hM : IsZero M) :
+    {M : Modules.{u, u} B S hS V.obj V.property} (hM : IsZero M) :
     IsZero ((modulePullback B S hS a).obj M) :=
   have : (modulePullback B S hS a).IsLeftAdjoint :=
     (modulePullbackAdjunction B S hS a).isLeftAdjoint

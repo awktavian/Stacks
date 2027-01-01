@@ -125,7 +125,7 @@ variable {X X' X'' Y Y' Y'' : AlgebraicSpaces B S hS} (f : X ⟶ Y) (f' : X' ⟶
 vertical edge, the degree-zero base change map of the pasted rectangle is the composite of the
 base change maps of the two squares, read through the comparisons of Stacks 03LU. -/
 theorem moduleBaseChangeMap_horizontal (comm : g' ≫ f = f' ≫ g)
-    (comm' : g'' ≫ f' = f'' ≫ h) (K : Modules.{u, u} B S hS X.1 X.2) :
+    (comm' : g'' ≫ f' = f'' ≫ h) (K : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackCompIso B S hS h g).inv.app ((modulePushforward B S hS f).obj K) ≫
         (modulePullback B S hS h).map ((moduleBaseChangeMap f g f' g' comm).app K) ≫
         (moduleBaseChangeMap f' h f'' g'' comm').app ((modulePullback B S hS g').obj K) ≫

@@ -112,9 +112,6 @@ generation transports one degree at a time.
 
 @[expose] public noncomputable section
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf
-
 open CategoryTheory MonoidalCategory
 open AlgebraicGeometry
 open AlgebraicGeometry.ProjectiveSpectrum.Proj (twistingSheaf twistSheafOfModules)
@@ -350,13 +347,13 @@ public theorem pushforwardUnitTensorIso_pullbackTwistIso_square {S B' σ τ : Ty
           (Stacks.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistIso
             ψ hψ hsurj hgen d)).hom ≫
         (Scheme.Modules.pushforward (AlgebraicGeometry.Proj.map ψ hψ)).map
-          (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩) :=
+          (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩) :=
   pushforwardUnitTensorIso_hom_naturality (AlgebraicGeometry.Proj.map ψ hψ)
     (Stacks.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistIso ψ hψ hsurj hgen d)
     (Stacks.AlgebraicGeometry.ProjMapTwistDegreeSection.pullbackTwistIso ψ hψ hsurj hgen
       ((i : ℤ) + d))
     (twistScalarSheafMap 𝒮 i d ((i : ℤ) + d) rfl a)
-    (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.2⟩)
+    (twistScalarSheafMap ℬ i d ((i : ℤ) + d) rfl ⟨ψ a, ψ.map_mem a.property⟩)
     (Stacks.AlgebraicGeometry.ThetaMultiplicative.pullbackTwistIso_twistScalarSheafMap
       𝒮 ℬ ψ hψ hsurj hgen i d a)
 

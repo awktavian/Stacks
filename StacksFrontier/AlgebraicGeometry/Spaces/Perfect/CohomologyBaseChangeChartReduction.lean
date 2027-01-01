@@ -37,6 +37,13 @@ Stacks 0A1P on `f`, `E` and `𝒢^•` pass to `f_V`. This is the step "the ques
 * `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_derivedTensor_of_chartBaseChange`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -45,8 +52,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -55,23 +60,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 affine étale chart of `Y` is perfect, then `E` is perfect. -/
 theorem isPerfect_of_forall_isAffineChart_smallEtaleDerivedModulePullback
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (h : ∀ V : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 V →
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
-        (chartSpace B S hS Y V).2)
+    (h : ∀ V : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj V →
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
+        (chartSpace B S hS Y V).property)
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y V)).obj E)) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E := by
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) E := by
   refine isPerfect_of_forall_isPerfect_etaleRestrict B S hS
-    (fun V : {V : SmallEtale B S hS Y.1 // IsAffineChart B S hS Y.1 V} => chartSpace B S hS Y V.1)
-    (fun V => chartToSpace B S hS Y V.1) (fun V => isEtale_chartToSpace B S hS Y V.1)
-    (fun x => ?_) E fun V => isPerfect_of_iso B S hS (h V.1 V.2)
+    (fun V : {V : SmallEtale B S hS Y.obj // IsAffineChart B S hS Y.obj V} =>
+        chartSpace B S hS Y V.val)
+    (fun V => chartToSpace B S hS Y V.val) (fun V => isEtale_chartToSpace B S hS Y V.val)
+    (fun x => ?_) E fun V => isPerfect_of_iso B S hS (h V.val V.property)
       ((smallEtaleDerivedModulePullbackIsoEtale B S hS _ _).app E)
-  obtain ⟨i, y, hy⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS Y.2
-    (SmallEtale.coversTop_affineCharts B S hS Y.1) x
+  obtain ⟨i, y, hy⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS Y.property
+    (SmallEtale.coversTop_affineCharts B S hS Y.obj) x
   exact ⟨i, y, hy⟩
 
 section ChartBaseChange
 
-variable (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+variable (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
 
 /-- **`Rf_*(E ⊗^L 𝒢^•)` restricted to an étale chart.** For an étale chart `j : V ⟶ Y` with
 base change `f_V : X_V ⟶ V` and `j' : X_V ⟶ X`,
@@ -113,9 +119,9 @@ with `E` and `𝒢^•` restricted to `X_V`. -/
 theorem isPerfect_derivedModulePushforward_derivedTensor_of_chartBaseChange
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
-    (h : ∀ V : SmallEtale B S hS Y.1, IsAffineChart B S hS Y.1 V →
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
-        (chartSpace B S hS Y V).2)
+    (h : ∀ V : SmallEtale B S hS Y.obj, IsAffineChart B S hS Y.obj V →
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
+        (chartSpace B S hS Y V).property)
         ((derivedModulePushforward B S hS (chartBaseChangeProjection B S hS f V)).obj
           (((smallEtaleDerivedTensor B S hS (chartBaseChangeSpace B S hS f V)).obj
             ((smallEtaleDerivedModulePullback B S hS
@@ -123,7 +129,7 @@ theorem isPerfect_derivedModulePushforward_derivedTensor_of_chartBaseChange
             (DerivedCategory.Q.obj (((modulePullback B S hS
               (chartBaseChangeInclusion B S hS f V)).mapHomologicalComplex
                 (ComplexShape.up ℤ)).obj G))))) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) :=
   isPerfect_of_forall_isAffineChart_smallEtaleDerivedModulePullback _ fun V hV =>
@@ -153,7 +159,7 @@ variable {X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : 
   {g : Y' ⟶ Y}
 
 /-- A module of finite presentation on an algebraic space is quasi-coherent. -/
-theorem isQuasicoherentOnSite_of_isFinitePresentation (F : Modules.{u, u} B S hS X.1 X.2)
+theorem isQuasicoherentOnSite_of_isFinitePresentation (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsFinitePresentation) : F.IsQuasicoherentOnSite :=
   have := hF
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_quasicoherentData
@@ -161,7 +167,7 @@ theorem isQuasicoherentOnSite_of_isFinitePresentation (F : Modules.{u, u} B S hS
 
 /-- A module of finite presentation, viewed as a module over the tensor ring sheaf of the small
 étale ringed topos, is of finite presentation. -/
-private theorem isFinitePresentation_tensorRingSheaf (F : Modules.{u, u} B S hS X.1 X.2)
+private theorem isFinitePresentation_tensorRingSheaf (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsFinitePresentation) :
     SheafOfModules.IsFinitePresentation
       (show SheafOfModules.{u}
@@ -169,7 +175,7 @@ private theorem isFinitePresentation_tensorRingSheaf (F : Modules.{u, u} B S hS 
   hF
 
 /-- A module of finite presentation on an algebraic space is of finite type on the site. -/
-theorem isFiniteTypeOnSite_of_isFinitePresentation (F : Modules.{u, u} B S hS X.1 X.2)
+theorem isFiniteTypeOnSite_of_isFinitePresentation (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsFinitePresentation) : SheafOfModules.IsFiniteTypeOnSite F :=
   have h := @Stacks.Sheaves.FinitePresentation.isFinitePresentationOnSite_of_isFinitePresentation
     (smallEtaleRingedTopos B S hS X) _ _ _ _ _ _ _ _ (isFinitePresentation_tensorRingSheaf F hF)
@@ -179,12 +185,13 @@ theorem isFiniteTypeOnSite_of_isFinitePresentation (F : Modules.{u, u} B S hS X.
 square, the pullback of a module of finite presentation, flat over `Y` and with support proper
 over `Y`, is of finite presentation, flat over `Y'` and with support proper over `Y'`. -/
 theorem modulePullback_coefficient_conditions (sq : IsPullback g' f' f g)
-    (hft : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hFflat : IsFlatOver B S hS X.2 f.hom F)
-    (hFsupp : HasProperSupport B S hS X.2 Y.2 f.hom hft ((SheafOfModules.toSheaf _).obj F)) :
+    (hft : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hFflat : IsFlatOver B S hS X.property f.hom F)
+    (hFsupp : HasProperSupport B S hS X.property Y.property f.hom hft
+        ((SheafOfModules.toSheaf _).obj F)) :
     ((modulePullback B S hS g').obj F).IsFinitePresentation ∧
-      IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) ∧
-      HasProperSupport B S hS X'.2 Y'.2 f'.hom
+      IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) ∧
+      HasProperSupport B S hS X'.property Y'.property f'.hom
         ((isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback sq hft)
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g').obj F)) := by
   have hqc := isQuasicoherentOnSite_of_isFinitePresentation F hFfp

@@ -140,49 +140,49 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (U : Y.affineOpens)
 
 /-- The structure morphism of the preimage of an affine open `U` over the spectrum of the ring
 of functions on `U`. -/
-public def preimageToSpec : (f ⁻¹ᵁ U.1).toScheme ⟶ Spec (.of (Γ(Y, U.1) : Type u)) :=
-  (f ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (f.app U.1)
+public def preimageToSpec : (f ⁻¹ᵁ U.val).toScheme ⟶ Spec (.of (Γ(Y, U.val) : Type u)) :=
+  (f ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (f.app U.val)
 
 /-- The structure morphism is the restriction of `f` over `U` followed by the identification of
 `U` with the spectrum of its functions. -/
 public lemma preimageToSpec_eq :
-    preimageToSpec f U = (f ∣_ U.1) ≫ U.2.isoSpec.hom :=
-  (Scheme.Opens.toSpecΓ_naturality f U.1).trans
-    (congrArg ((f ∣_ U.1) ≫ ·) U.2.isoSpec_hom.symm)
+    preimageToSpec f U = (f ∣_ U.val) ≫ U.property.isoSpec.hom :=
+  (Scheme.Opens.toSpecΓ_naturality f U.val).trans
+    (congrArg ((f ∣_ U.val) ≫ ·) U.property.isoSpec_hom.symm)
 
 /-- The preimage of an affine open under a proper morphism is proper over the spectrum of the
 ring of functions on that open. -/
 public instance isProper_preimageToSpec [IsProper f] : IsProper (preimageToSpec f U) := by
   rw [preimageToSpec_eq]
-  exact MorphismProperty.RespectsIso.postcomp (P := @IsProper) U.2.isoSpec.hom (f ∣_ U.1)
+  exact MorphismProperty.RespectsIso.postcomp (P := @IsProper) U.property.isoSpec.hom (f ∣_ U.val)
     inferInstance
 
 /-- **The ring map through which the functions on `U` act on the preimage of `U`**: the map on
 sections of `f` over `U`, followed by the identification of the functions on `f ⁻¹ᵁ U` with the
 functions on the open subscheme it defines. -/
 public lemma baseRingHom_preimageToSpec :
-    (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫ (preimageToSpec f U).appTop =
-      f.app U.1 ≫ (f ⁻¹ᵁ U.1).topIso.inv := by
+    (Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫ (preimageToSpec f U).appTop =
+      f.app U.val ≫ (f ⁻¹ᵁ U.val).topIso.inv := by
   rw [preimageToSpec, Scheme.Hom.comp_appTop, Scheme.Opens.toSpecΓ_appTop,
     Scheme.ΓSpecIso_naturality_assoc]
-  show (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫ (Scheme.ΓSpecIso Γ(Y, U.1)).hom ≫
-      f.app U.1 ≫ (f ⁻¹ᵁ U.1).topIso.inv = _
+  change (Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫ (Scheme.ΓSpecIso Γ(Y, U.val)).hom ≫
+      f.app U.val ≫ (f ⁻¹ᵁ U.val).topIso.inv = _
   rw [Iso.inv_hom_id_assoc]
 
 /-- The structure map, through the restriction of `f` over `U`. -/
 public lemma appTop_preimageToSpec :
-    (Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫ (preimageToSpec f U).appTop =
-      U.1.topIso.inv ≫ (f ∣_ U.1).appTop := by
-  rw [preimageToSpec_eq, Scheme.Hom.comp_appTop, U.2.isoSpec_hom_appTop, ← Category.assoc,
+    (Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫ (preimageToSpec f U).appTop =
+      U.val.topIso.inv ≫ (f ∣_ U.val).appTop := by
+  rw [preimageToSpec_eq, Scheme.Hom.comp_appTop, U.property.isoSpec_hom_appTop, ← Category.assoc,
     ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
 
 /-- The ring map of the structure morphism, read through the identification of the functions on
 the open subscheme `f ⁻¹ᵁ U` with the sections of `𝒪_X` over `f ⁻¹ᵁ U`. -/
-public lemma topIso_hom_baseRingHom_preimageToSpec (a : Γ(Y, U.1)) :
-    (f ⁻¹ᵁ U.1).topIso.hom (Stacks.Cohomology.FormalFunctions.baseRingHom
-        (Γ(Y, U.1) : Type u) (preimageToSpec f U) a) = f.app U.1 a := by
-  show (f ⁻¹ᵁ U.1).topIso.hom
-      (((Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫ (preimageToSpec f U).appTop).hom a) = _
+public lemma topIso_hom_baseRingHom_preimageToSpec (a : Γ(Y, U.val)) :
+    (f ⁻¹ᵁ U.val).topIso.hom (Stacks.Cohomology.FormalFunctions.baseRingHom
+        (Γ(Y, U.val) : Type u) (preimageToSpec f U) a) = f.app U.val a := by
+  change (f ⁻¹ᵁ U.val).topIso.hom
+      (((Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫ (preimageToSpec f U).appTop).hom a) = _
   rw [baseRingHom_preimageToSpec]
   simp only [CommRingCat.comp_apply, Iso.inv_hom_id_apply]
 
@@ -197,38 +197,38 @@ public lemma map_eqToHom_op_map_eqToHom_op (N : X.Modules) {W W' : X.Opens} (h :
 sections over the image of that open, the two rings of functions being identified by
 `AlgebraicGeometry.Scheme.Opens.ι_appIso`. -/
 public lemma restrictAppIso_hom_smul (N : X.Modules)
-    (r : Γ((f ⁻¹ᵁ U.1).toScheme, (⊤ : (f ⁻¹ᵁ U.1).toScheme.Opens)))
-    (y : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N,
-      (⊤ : (f ⁻¹ᵁ U.1).toScheme.Opens))) :
-    (N.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom (r • y) =
-      ((f ⁻¹ᵁ U.1).ι.appIso ⊤).inv r • (N.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom y :=
-  Scheme.Modules.smul_restrictAppIso_hom_apply (f ⁻¹ᵁ U.1).ι N ⊤ r y
+    (r : Γ((f ⁻¹ᵁ U.val).toScheme, (⊤ : (f ⁻¹ᵁ U.val).toScheme.Opens)))
+    (y : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N,
+      (⊤ : (f ⁻¹ᵁ U.val).toScheme.Opens))) :
+    (N.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom (r • y) =
+      ((f ⁻¹ᵁ U.val).ι.appIso ⊤).inv r • (N.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom y :=
+  Scheme.Modules.smul_restrictAppIso_hom_apply (f ⁻¹ᵁ U.val).ι N ⊤ r y
 
 /-- The identification of the functions on the open subscheme with the sections of `𝒪_X` over
 the open is the identity on elements. -/
-public lemma appIso_inv_apply (r : Γ((f ⁻¹ᵁ U.1).toScheme, (⊤ : (f ⁻¹ᵁ U.1).toScheme.Opens))) :
-    ((f ⁻¹ᵁ U.1).ι.appIso ⊤).inv r = r := by
+public lemma appIso_inv_apply (r : Γ((f ⁻¹ᵁ U.val).toScheme, (⊤ : (f ⁻¹ᵁ U.val).toScheme.Opens))) :
+    ((f ⁻¹ᵁ U.val).ι.appIso ⊤).inv r = r := by
   rw [Scheme.Opens.ι_appIso, Iso.refl_inv]
   exact CategoryTheory.id_apply r
 
 /-- The ring map of the structure morphism, read through both identifications of the functions
 on the open subscheme `f ⁻¹ᵁ U` with the sections of `𝒪_X` over `f ⁻¹ᵁ U`. -/
-public lemma map_appIso_inv_baseRingHom (a : Γ(Y, U.1)) :
-    X.presheaf.map (eqToHom ((f ⁻¹ᵁ U.1).ι_image_top).symm).op
-        (((f ⁻¹ᵁ U.1).ι.appIso ⊤).inv (Stacks.Cohomology.FormalFunctions.baseRingHom
-          (Γ(Y, U.1) : Type u) (preimageToSpec f U) a)) = f.app U.1 a :=
-  (congrArg (X.presheaf.map (eqToHom ((f ⁻¹ᵁ U.1).ι_image_top).symm).op)
+public lemma map_appIso_inv_baseRingHom (a : Γ(Y, U.val)) :
+    X.presheaf.map (eqToHom ((f ⁻¹ᵁ U.val).ι_image_top).symm).op
+        (((f ⁻¹ᵁ U.val).ι.appIso ⊤).inv (Stacks.Cohomology.FormalFunctions.baseRingHom
+          (Γ(Y, U.val) : Type u) (preimageToSpec f U) a)) = f.app U.val a :=
+  (congrArg (X.presheaf.map (eqToHom ((f ⁻¹ᵁ U.val).ι_image_top).symm).op)
       (appIso_inv_apply f U _)).trans (topIso_hom_baseRingHom_preimageToSpec f U a)
 
 /-- **The sections of a restriction to the preimage of `U`, as the sections of the direct image
 over `U`.** -/
 public def preimageSectionsAddEquiv (N : X.Modules) :
-    Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N,
-        (⊤ : (f ⁻¹ᵁ U.1).toScheme.Opens)) ≃+ Γ(N, f ⁻¹ᵁ U.1) where
-  toFun z := N.presheaf.map (eqToHom ((f ⁻¹ᵁ U.1).ι_image_top).symm).op
-    ((N.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom z)
-  invFun w := (N.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).inv
-    (N.presheaf.map (eqToHom ((f ⁻¹ᵁ U.1).ι_image_top)).op w)
+    Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N,
+        (⊤ : (f ⁻¹ᵁ U.val).toScheme.Opens)) ≃+ Γ(N, f ⁻¹ᵁ U.val) where
+  toFun z := N.presheaf.map (eqToHom ((f ⁻¹ᵁ U.val).ι_image_top).symm).op
+    ((N.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom z)
+  invFun w := (N.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).inv
+    (N.presheaf.map (eqToHom ((f ⁻¹ᵁ U.val).ι_image_top)).op w)
   map_add' z w := by
     dsimp only
     rw [map_add, map_add]
@@ -240,27 +240,27 @@ public def preimageSectionsAddEquiv (N : X.Modules) :
     rw [Iso.inv_hom_id_apply, map_eqToHom_op_map_eqToHom_op]
 
 /-- The computation of `Stacks.Coherent.preimageSectionsAddEquiv` on a scalar multiple. -/
-public lemma preimageSectionsAddEquiv_smul (N : X.Modules) (a : Γ(Y, U.1))
-    (z : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N,
-      (⊤ : (f ⁻¹ᵁ U.1).toScheme.Opens))) :
+public lemma preimageSectionsAddEquiv_smul (N : X.Modules) (a : Γ(Y, U.val))
+    (z : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N,
+      (⊤ : (f ⁻¹ᵁ U.val).toScheme.Opens))) :
     preimageSectionsAddEquiv f U N (Stacks.Cohomology.FormalFunctions.baseRingHom
-        (Γ(Y, U.1) : Type u) (preimageToSpec f U) a • z) =
-      f.app U.1 a • preimageSectionsAddEquiv f U N z := by
-  show N.presheaf.map (eqToHom ((f ⁻¹ᵁ U.1).ι_image_top).symm).op
-      ((N.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom (_ • z)) = _
+        (Γ(Y, U.val) : Type u) (preimageToSpec f U) a • z) =
+      f.app U.val a • preimageSectionsAddEquiv f U N z := by
+  change N.presheaf.map (eqToHom ((f ⁻¹ᵁ U.val).ι_image_top).symm).op
+      ((N.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom (_ • z)) = _
   rw [restrictAppIso_hom_smul, Scheme.Modules.map_smul, map_appIso_inv_baseRingHom]
   rfl
 
 /-- **Degree-zero cohomology over the base of the preimage of an affine open is the module of
 sections of the direct image over that open.** -/
 public def preimageSectionsEquiv (N : X.Modules) :
-    Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.1) : Type u)
+    Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.val) : Type u)
         (preimageToSpec f U) 0
-        ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N) ≃ₗ[Γ(Y, U.1)]
+        ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N) ≃ₗ[Γ(Y, U.val)]
       (Stacks.Algebraization.affineSectionFunctor U).obj ((Scheme.Modules.pushforward f).obj N) :=
   letI e := ((Stacks.Cohomology.FormalFunctions.moduleGlobalSectionsRightDerivedZeroIso
-    (f ⁻¹ᵁ U.1).toScheme).app
-      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N)).toLinearEquiv
+    (f ⁻¹ᵁ U.val).toScheme).app
+      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N)).toLinearEquiv
   letI φ := e.toAddEquiv.trans (preimageSectionsAddEquiv f U N)
   { toFun := φ
     map_add' := φ.map_add
@@ -270,86 +270,86 @@ public def preimageSectionsEquiv (N : X.Modules) :
     map_smul' := fun a x => by
       refine Eq.trans (congrArg (preimageSectionsAddEquiv f U N)
         (e.map_smul (Stacks.Cohomology.FormalFunctions.baseRingHom
-          (Γ(Y, U.1) : Type u) (preimageToSpec f U) a) x)) ?_
+          (Γ(Y, U.val) : Type u) (preimageToSpec f U) a) x)) ?_
       exact preimageSectionsAddEquiv_smul f U N a (e x) }
 
 /-- The restriction to an open subscheme acts on sections as the morphism itself. -/
 public lemma restrictAppIso_hom_app {N M : X.Modules} (φ : N ⟶ M)
-    (z : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N,
-      (⊤ : (f ⁻¹ᵁ U.1).toScheme.Opens))) :
-    (M.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom
-        (((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).map φ).app ⊤ z) =
-      φ.app ((f ⁻¹ᵁ U.1).ι ''ᵁ ⊤) ((N.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom z) :=
+    (z : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N,
+      (⊤ : (f ⁻¹ᵁ U.val).toScheme.Opens))) :
+    (M.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom
+        (((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).map φ).app ⊤ z) =
+      φ.app ((f ⁻¹ᵁ U.val).ι ''ᵁ ⊤) ((N.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom z) :=
   rfl
 
 /-- `Stacks.Coherent.preimageSectionsAddEquiv` is natural in the module. -/
 public lemma preimageSectionsAddEquiv_app {N M : X.Modules} (φ : N ⟶ M)
-    (z : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N,
-      (⊤ : (f ⁻¹ᵁ U.1).toScheme.Opens))) :
+    (z : Γ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N,
+      (⊤ : (f ⁻¹ᵁ U.val).toScheme.Opens))) :
     preimageSectionsAddEquiv f U M
-        (((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).map φ).app ⊤ z) =
-      ((Scheme.Modules.pushforward f).map φ).app U.1
+        (((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).map φ).app ⊤ z) =
+      ((Scheme.Modules.pushforward f).map φ).app U.val
         (preimageSectionsAddEquiv f U N z) := by
-  show M.presheaf.map (eqToHom ((f ⁻¹ᵁ U.1).ι_image_top).symm).op
-      ((M.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom _) = _
+  change M.presheaf.map (eqToHom ((f ⁻¹ᵁ U.val).ι_image_top).symm).op
+      ((M.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom _) = _
   rw [restrictAppIso_hom_app]
   have h := congr($(φ.mapPresheaf.naturality
-    (eqToHom ((f ⁻¹ᵁ U.1).ι_image_top).symm).op) ((N.restrictAppIso (f ⁻¹ᵁ U.1).ι ⊤).hom z))
+    (eqToHom ((f ⁻¹ᵁ U.val).ι_image_top).symm).op) ((N.restrictAppIso (f ⁻¹ᵁ U.val).ι ⊤).hom z))
   simp only [Scheme.Modules.mapPresheaf_app, ConcreteCategory.comp_apply] at h
   exact h.symm
 
 /-- **`Stacks.Coherent.preimageSectionsEquiv` is natural in the module.** -/
 public lemma preimageSectionsEquiv_naturality {N M : X.Modules} (φ : N ⟶ M)
-    (x : Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.1) : Type u)
-      (preimageToSpec f U) 0 ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj N)) :
+    (x : Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.val) : Type u)
+      (preimageToSpec f U) 0 ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj N)) :
     preimageSectionsEquiv f U M
-        ((Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.1) : Type u)
+        ((Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.val) : Type u)
           (preimageToSpec f U) 0
-          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).map φ)).hom x) =
+          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).map φ)).hom x) =
       ((Stacks.Algebraization.affineSectionFunctor U).map
         ((Scheme.Modules.pushforward f).map φ)).hom (preimageSectionsEquiv f U N x) := by
   have h := congr($((Stacks.Cohomology.FormalFunctions.moduleGlobalSectionsRightDerivedZeroIso
-    (f ⁻¹ᵁ U.1).toScheme).hom.naturality
-      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).map φ)) x)
+    (f ⁻¹ᵁ U.val).toScheme).hom.naturality
+      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).map φ)) x)
   simp only at h
   refine Eq.trans (congrArg (preimageSectionsAddEquiv f U M) h) ?_
   exact preimageSectionsAddEquiv_app f U φ _
 
 /-- The map on sections of the composite `f ⁻¹ᵁ U ⟶ X ⟶ Y` over an open of the preimage. -/
-public lemma appLE_ι_comp (W : (f ⁻¹ᵁ U.1).toScheme.Opens) :
-    ((f ⁻¹ᵁ U.1).ι ≫ f).appLE U.1 W (by simp) =
-      f.appLE U.1 ((f ⁻¹ᵁ U.1).ι ''ᵁ W) ((f ⁻¹ᵁ U.1).ι_image_le W) := by
-  rw [← Scheme.Hom.appLE_comp_appLE (f ⁻¹ᵁ U.1).ι f U.1 (f ⁻¹ᵁ U.1) W le_rfl (by simp),
+public lemma appLE_ι_comp (W : (f ⁻¹ᵁ U.val).toScheme.Opens) :
+    ((f ⁻¹ᵁ U.val).ι ≫ f).appLE U.val W (by simp) =
+      f.appLE U.val ((f ⁻¹ᵁ U.val).ι ''ᵁ W) ((f ⁻¹ᵁ U.val).ι_image_le W) := by
+  rw [← Scheme.Hom.appLE_comp_appLE (f ⁻¹ᵁ U.val).ι f U.val (f ⁻¹ᵁ U.val) W le_rfl (by simp),
     Scheme.Opens.ι_appLE]
   exact Scheme.Hom.appLE_map f _ _
 
 /-- The structure map followed by restriction to an open of the preimage is the map on sections
 of `f` over `U`. -/
-public lemma baseRingHom_comp_map (W : (f ⁻¹ᵁ U.1).toScheme.Opens) :
-    ((Scheme.ΓSpecIso Γ(Y, U.1)).inv ≫ (preimageToSpec f U).appTop) ≫
-        (f ⁻¹ᵁ U.1).toScheme.presheaf.map (homOfLE (le_top (a := W))).op =
-      ((f ⁻¹ᵁ U.1).ι ≫ f).appLE U.1 W (by simp) := by
-  have h1 : (f ∣_ U.1).appTop ≫
-        (f ⁻¹ᵁ U.1).toScheme.presheaf.map (homOfLE (le_top (a := W))).op =
-      (f ∣_ U.1).appLE ⊤ W
-        (le_top.trans (le_of_eq ((f ∣_ U.1).preimage_top).symm)) := rfl
-  have h2 := morphismRestrict_appLE f U.1 ⊤ W
-    (le_top.trans (le_of_eq ((f ∣_ U.1).preimage_top).symm))
+public lemma baseRingHom_comp_map (W : (f ⁻¹ᵁ U.val).toScheme.Opens) :
+    ((Scheme.ΓSpecIso Γ(Y, U.val)).inv ≫ (preimageToSpec f U).appTop) ≫
+        (f ⁻¹ᵁ U.val).toScheme.presheaf.map (homOfLE (le_top (a := W))).op =
+      ((f ⁻¹ᵁ U.val).ι ≫ f).appLE U.val W (by simp) := by
+  have h1 : (f ∣_ U.val).appTop ≫
+        (f ⁻¹ᵁ U.val).toScheme.presheaf.map (homOfLE (le_top (a := W))).op =
+      (f ∣_ U.val).appLE ⊤ W
+        (le_top.trans (le_of_eq ((f ∣_ U.val).preimage_top).symm)) := rfl
+  have h2 := morphismRestrict_appLE f U.val ⊤ W
+    (le_top.trans (le_of_eq ((f ∣_ U.val).preimage_top).symm))
   rw [appTop_preimageToSpec, Category.assoc, h1, h2, Scheme.Opens.topIso_inv, appLE_ι_comp]
   exact Scheme.Hom.map_appLE f _ _
 
 /-- **The ideal sheaf that the theorem on formal functions attaches to the ideal of `𝒥` on `U`
 is the inverse-image ideal sheaf on the preimage of `U`.** -/
 public lemma baseIdealSheaf_preimageToSpec (J : Y.IdealSheafData) :
-    Stacks.Cohomology.FormalFunctions.baseIdealSheaf (Γ(Y, U.1) : Type u) (J.ideal U)
-        (preimageToSpec f U) = (J.comap f).comap (f ⁻¹ᵁ U.1).ι := by
+    Stacks.Cohomology.FormalFunctions.baseIdealSheaf (Γ(Y, U.val) : Type u) (J.ideal U)
+        (preimageToSpec f U) = (J.comap f).comap (f ⁻¹ᵁ U.val).ι := by
   refine Scheme.IdealSheafData.ext (funext fun W => ?_)
   rw [Stacks.Cohomology.FormalFunctions.baseIdealSheaf_ideal,
     Stacks.Cohomology.FormalFunctions.baseIdeal, Ideal.map_map,
     ← Scheme.IdealSheafData.comap_comp,
-    Stacks.IdealSheaf.ideal_comap_appLE J ((f ⁻¹ᵁ U.1).ι ≫ f) U W (by simp)]
-  exact congrArg (fun φ : Γ(Y, U.1) ⟶ Γ((f ⁻¹ᵁ U.1).toScheme, W.1) =>
-    Ideal.map φ.hom (J.ideal U)) (baseRingHom_comp_map f U W.1)
+    Stacks.IdealSheaf.ideal_comap_appLE J ((f ⁻¹ᵁ U.val).ι ≫ f) U W (by simp)]
+  exact congrArg (fun φ : Γ(Y, U.val) ⟶ Γ((f ⁻¹ᵁ U.val).toScheme, W.val) =>
+    Ideal.map φ.hom (J.ideal U)) (baseRingHom_comp_map f U W.val)
 
 end Preimage
 
@@ -394,41 +394,41 @@ public lemma exists_cohomologyTowerEquiv_affineOpen {X Y : Scheme.{u}} [IsNoethe
     [F.IsCoherent] :
     letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
     ∃ e : AdicCompletion (J.ideal U)
-          (Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.1) : Type u)
+          (Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.val) : Type u)
             (preimageToSpec f U) 0
-            ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)) ≃ₗ[Γ(Y, U.1)]
+            ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)) ≃ₗ[Γ(Y, U.val)]
           Stacks.IntertwinedFiltration.towerLimit
             (fun n => Stacks.Cohomology.FormalFunctions.cohomologyOverBase
-              (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
+              (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
               (Stacks.Algebraization.idealPowerQuotient
-                ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) n
-                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)))
+                ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) n
+                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)))
             (fun _ _ h => (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap
-              (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
+              (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
               (Stacks.Algebraization.idealPowerQuotientDrop
-                ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) h
-                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F))).hom),
+                ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) h
+                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F))).hom),
       ∀ (n : ℕ) (x : Stacks.Cohomology.FormalFunctions.cohomologyOverBase
-          (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
-          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)),
+          (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
+          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)),
         Stacks.IntertwinedFiltration.towerLimit.proj n (e (AdicCompletion.of _ _ x)) =
-          (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.1) : Type u)
+          (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.val) : Type u)
             (preimageToSpec f U) 0
-            (cokernel.π (C := (f ⁻¹ᵁ U.1).toScheme.Modules)
+            (cokernel.π (C := (f ⁻¹ᵁ U.val).toScheme.Modules)
               (Stacks.Algebraization.idealPowerMultiple
-                ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) n
-                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)).ι)).hom x := by
+                ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) n
+                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)).ι)).hom x := by
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  let : IsNoetherianRing (Γ(Y, U.1) : Type u) :=
+  let : IsNoetherianRing (Γ(Y, U.val) : Type u) :=
     IsLocallyNoetherian.component_noetherian U
-  have : ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F).IsCoherent :=
+  have : ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F).IsCoherent :=
     Stacks.Algebraization.isCoherent_restrict_of_isOpenImmersion _ F
-  rw [show (J.comap f).comap (f ⁻¹ᵁ U.1).ι =
-      Stacks.Cohomology.FormalFunctions.baseIdealSheaf (Γ(Y, U.1) : Type u) (J.ideal U)
+  rw [show (J.comap f).comap (f ⁻¹ᵁ U.val).ι =
+      Stacks.Cohomology.FormalFunctions.baseIdealSheaf (Γ(Y, U.val) : Type u) (J.ideal U)
         (preimageToSpec f U) from (baseIdealSheaf_preimageToSpec f U J).symm]
-  obtain ⟨c, e, he⟩ := Stacks.Cohomology.FormalFunctions.exists_formalFunctionsEquiv_of_02O8
-    (Γ(Y, U.1) : Type u) (preimageToSpec f U) (isProper_preimageToSpec f U) (J.ideal U)
-    ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)
+  obtain ⟨e, he⟩ := Stacks.Cohomology.FormalFunctions.exists_formalFunctionsEquiv_of_02O8
+    (Γ(Y, U.val) : Type u) (preimageToSpec f U) (isProper_preimageToSpec f U) (J.ideal U)
+    ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)
     (AlgebraicGeometry.CoherentAbelian.stacksIsCoherent_of_isCoherent ‹_›) 0
     Stacks.FormalFunctions.isReesFinite_cohomologyIdealPowerSystem
   exact ⟨e, he⟩
@@ -490,10 +490,10 @@ public lemma exists_pushforwardCompletionSectionsEquiv_affineOpen
     letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
     ∃ e : AdicCompletion (J.ideal U)
             ((Stacks.Algebraization.affineSectionFunctor U).obj
-              ((Scheme.Modules.pushforward f).obj F)) ≃ₗ[Γ(Y, U.1)]
+              ((Scheme.Modules.pushforward f).obj F)) ≃ₗ[Γ(Y, U.val)]
           (limit (((Stacks.Algebraization.completionFunctor X (J.comap f)).obj
               ⟨F, inferInstance⟩).obj ⋙ Scheme.Modules.pushforward f ⋙
-              Stacks.Algebraization.affineSectionFunctor U) : ModuleCat Γ(Y, U.1)),
+              Stacks.Algebraization.affineSectionFunctor U) : ModuleCat Γ(Y, U.val)),
       ∀ (n : ℕ) (x : (Stacks.Algebraization.affineSectionFunctor U).obj
           ((Scheme.Modules.pushforward f).obj F)),
         (limit.π (((Stacks.Algebraization.completionFunctor X (J.comap f)).obj
@@ -506,26 +506,26 @@ public lemma exists_pushforwardCompletionSectionsEquiv_affineOpen
                 ⟨F, inferInstance⟩ n))).hom x := by
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have : F.IsQuasicoherent := isQuasicoherent_of_isCoherent F
-  have : ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F).IsCoherent :=
+  have : ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F).IsCoherent :=
     Stacks.Algebraization.isCoherent_restrict_of_isOpenImmersion _ F
   obtain ⟨e₀, he₀⟩ := exists_cohomologyTowerEquiv_affineOpen f J U F
   -- the comparison of the `(k + 1)`-st tower term with the `k`-th term of the completion
   have h1 : ∀ (k l : ℕ) (hkl : k ≤ l)
-      (y : Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.1) : Type u)
+      (y : Stacks.Cohomology.FormalFunctions.cohomologyOverBase (Γ(Y, U.val) : Type u)
         (preimageToSpec f U) 0 (Stacks.Algebraization.idealPowerQuotient
-          ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) l
-          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F))),
-      cohomologyOverBaseEquivOfIso (Γ(Y, U.1) : Type u) (preimageToSpec f U)
-          (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.1).ι (J.comap f) k F)
-          ((Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.1) : Type u)
+          ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) l
+          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F))),
+      cohomologyOverBaseEquivOfIso (Γ(Y, U.val) : Type u) (preimageToSpec f U)
+          (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.val).ι (J.comap f) k F)
+          ((Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.val) : Type u)
             (preimageToSpec f U) 0 (Stacks.Algebraization.idealPowerQuotientDrop
-              ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) hkl
-              ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F))).hom y) =
-        (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.1) : Type u)
-          (preimageToSpec f U) 0 ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).map
+              ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) hkl
+              ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F))).hom y) =
+        (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.val) : Type u)
+          (preimageToSpec f U) 0 ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).map
             (Stacks.Algebraization.idealPowerQuotientDrop (J.comap f) hkl F))).hom
-          (cohomologyOverBaseEquivOfIso (Γ(Y, U.1) : Type u) (preimageToSpec f U)
-            (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.1).ι
+          (cohomologyOverBaseEquivOfIso (Γ(Y, U.val) : Type u) (preimageToSpec f U)
+            (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.val).ι
               (J.comap f) l F) y) := by
     intro k l hkl y
     rw [cohomologyOverBaseEquivOfIso_apply, cohomologyOverBaseEquivOfIso_apply,
@@ -533,49 +533,49 @@ public lemma exists_pushforwardCompletionSectionsEquiv_affineOpen
       restrictIdealPowerQuotientIso_drop]
   -- the comparison of the `(k + 1)`-st tower term with the quotient projection
   have h2 : ∀ (k : ℕ) (y : Stacks.Cohomology.FormalFunctions.cohomologyOverBase
-      (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
-      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)),
-      cohomologyOverBaseEquivOfIso (Γ(Y, U.1) : Type u) (preimageToSpec f U)
-          (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.1).ι (J.comap f) k F)
-          ((Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.1) : Type u)
-            (preimageToSpec f U) 0 (cokernel.π (C := (f ⁻¹ᵁ U.1).toScheme.Modules)
-              (Stacks.Algebraization.idealPowerMultiple ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) k
-                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)).ι)).hom y) =
-        (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.1) : Type u)
-          (preimageToSpec f U) 0 ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).map
+      (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
+      ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)),
+      cohomologyOverBaseEquivOfIso (Γ(Y, U.val) : Type u) (preimageToSpec f U)
+          (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.val).ι (J.comap f) k F)
+          ((Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.val) : Type u)
+            (preimageToSpec f U) 0 (cokernel.π (C := (f ⁻¹ᵁ U.val).toScheme.Modules)
+              (Stacks.Algebraization.idealPowerMultiple ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) k
+                ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)).ι)).hom y) =
+        (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap (Γ(Y, U.val) : Type u)
+          (preimageToSpec f U) 0 ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).map
             (cokernel.π (C := X.Modules)
               (Stacks.Algebraization.idealPowerMultiple (J.comap f) k F).ι))).hom y := by
     intro k y
     rw [cohomologyOverBaseEquivOfIso_apply, cohomologyOverBaseMap_comp_apply]
     exact congrArg (fun t => (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap
-      (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0 t).hom y)
+      (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0 t).hom y)
       (Stacks.Algebraization.cokernel_π_comp_restrictIdealPowerQuotientIso _ _ k F)
-  have hT : IsTowerTransitive (A := (Γ(Y, U.1) : Type u))
+  have hT : IsTowerTransitive (A := (Γ(Y, U.val) : Type u))
       (P := fun n => Stacks.Cohomology.FormalFunctions.cohomologyOverBase
-        (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
-        (Stacks.Algebraization.idealPowerQuotient ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) n
-          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)))
+        (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
+        (Stacks.Algebraization.idealPowerQuotient ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) n
+          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)))
       (fun _ _ h => (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap
-        (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
-        (Stacks.Algebraization.idealPowerQuotientDrop ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) h
-          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F))).hom) := by
+        (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
+        (Stacks.Algebraization.idealPowerQuotientDrop ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) h
+          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F))).hom) := by
     intro m n k h h' x
     dsimp only
     rw [cohomologyOverBaseMap_comp_apply, idealPowerQuotientDrop_comp]
-  have hθ : IsShiftCompatible (A := (Γ(Y, U.1) : Type u))
+  have hθ : IsShiftCompatible (A := (Γ(Y, U.val) : Type u))
       (P := fun n => Stacks.Cohomology.FormalFunctions.cohomologyOverBase
-        (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
-        (Stacks.Algebraization.idealPowerQuotient ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) n
-          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F)))
+        (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
+        (Stacks.Algebraization.idealPowerQuotient ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) n
+          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F)))
       (fun _ _ h => (Stacks.Cohomology.FormalFunctions.cohomologyOverBaseMap
-        (Γ(Y, U.1) : Type u) (preimageToSpec f U) 0
-        (Stacks.Algebraization.idealPowerQuotientDrop ((J.comap f).comap (f ⁻¹ᵁ U.1).ι) h
-          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.1).ι).obj F))).hom)
+        (Γ(Y, U.val) : Type u) (preimageToSpec f U) 0
+        (Stacks.Algebraization.idealPowerQuotientDrop ((J.comap f).comap (f ⁻¹ᵁ U.val).ι) h
+          ((Scheme.Modules.restrictFunctor (f ⁻¹ᵁ U.val).ι).obj F))).hom)
       ((((Stacks.Algebraization.completionFunctor X (J.comap f)).obj
           ⟨F, inferInstance⟩).obj ⋙ Scheme.Modules.pushforward f ⋙
         Stacks.Algebraization.affineSectionFunctor U))
-      (fun n => ((cohomologyOverBaseEquivOfIso (Γ(Y, U.1) : Type u) (preimageToSpec f U)
-            (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.1).ι
+      (fun n => ((cohomologyOverBaseEquivOfIso (Γ(Y, U.val) : Type u) (preimageToSpec f U)
+            (Stacks.Algebraization.restrictIdealPowerQuotientIso (f ⁻¹ᵁ U.val).ι
               (J.comap f) (n + 1) F)).trans
           (preimageSectionsEquiv f U
             (Stacks.Algebraization.idealPowerQuotient (J.comap f) (n + 1) F))).trans
@@ -592,11 +592,11 @@ public lemma exists_pushforwardCompletionSectionsEquiv_affineOpen
   have hofx : ∀ x : (Stacks.Algebraization.affineSectionFunctor U).obj
         ((Scheme.Modules.pushforward f).obj F),
       (((AdicCompletion.congr (J.ideal U) (preimageSectionsEquiv f U F)).restrictScalars
-          (Γ(Y, U.1) : Type u)).symm) (AdicCompletion.of _ _ x) =
+          (Γ(Y, U.val) : Type u)).symm) (AdicCompletion.of _ _ x) =
         AdicCompletion.of _ _ ((preimageSectionsEquiv f U F).symm x) := fun _ => rfl
   refine ⟨(((AdicCompletion.congr (J.ideal U)
       (preimageSectionsEquiv f U F)).restrictScalars
-      (Γ(Y, U.1) : Type u)).symm.trans e₀).trans (towerEquivLimitShift hT hθ), fun n x => ?_⟩
+      (Γ(Y, U.val) : Type u)).symm.trans e₀).trans (towerEquivLimitShift hT hθ), fun n x => ?_⟩
   rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply, hofx x,
     limit_π_towerEquivLimitShift hT hθ n, he₀ (n + 1)]
   simp only [LinearEquiv.trans_apply]
@@ -622,7 +622,7 @@ public theorem isIso_limMap_affineSections_pushforwardCompletionComparison_affin
   let : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   let : ((Scheme.Modules.pushforward f).obj F).IsCoherent :=
     AlgebraicGeometry.ProperCoherenceWitness.isCoherent_pushforward f F
-  let : IsNoetherianRing (Γ(Y, U.1) : Type u) :=
+  let : IsNoetherianRing (Γ(Y, U.val) : Type u) :=
     IsLocallyNoetherian.component_noetherian U
   have : PreservesLimit (((Stacks.Algebraization.completionFunctor Y J).obj
       ⟨(Scheme.Modules.pushforward f).obj F, inferInstance⟩).obj)
@@ -631,10 +631,10 @@ public theorem isIso_limMap_affineSections_pushforwardCompletionComparison_affin
   obtain ⟨eQ, heQ⟩ := exists_pushforwardCompletionSectionsEquiv_affineOpen f J U F
   obtain ⟨eP, hePπ⟩ : ∃ eP : AdicCompletion (J.ideal U)
         ((Stacks.Algebraization.affineSectionFunctor U).obj
-          ((Scheme.Modules.pushforward f).obj F)) ≃ₗ[Γ(Y, U.1)]
+          ((Scheme.Modules.pushforward f).obj F)) ≃ₗ[Γ(Y, U.val)]
       (limit (((Stacks.Algebraization.completionFunctor Y J).obj
           ⟨(Scheme.Modules.pushforward f).obj F, inferInstance⟩).obj ⋙
-        Stacks.Algebraization.affineSectionFunctor U) : ModuleCat Γ(Y, U.1)),
+        Stacks.Algebraization.affineSectionFunctor U) : ModuleCat Γ(Y, U.val)),
       ∀ (k : ℕᵒᵖ) (s : (Stacks.Algebraization.affineSectionFunctor U).obj
         ((Scheme.Modules.pushforward f).obj F)),
         (limit.π (((Stacks.Algebraization.completionFunctor Y J).obj

@@ -34,6 +34,14 @@ where the coefficient universe `u + 1` differs from the universe `u` of the spac
 * [Stacks Project, Tag 094L](https://stacks.math.columbia.edu/tag/094L)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry TopologicalSpace
@@ -77,7 +85,9 @@ theorem spectralSpace_of_subsingleton_closedFiber
 
 /-- Abelian sheaves on the small Zariski site of `X` have `Ext`-groups in the universe `u + 1`. -/
 instance instHasExtOpens :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     HasExt.{u + 1} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   hasExt_of_enoughInjectives.{u + 1} _
 
 /-- Let `X` be the scheme of a global crystalline situation, quasi-compact and quasi-separated as a
@@ -88,7 +98,9 @@ theorem subsingleton_zariskiSheafH_of_topologicalKrullDim_le
     [CompactSpace ↥S.X] [QuasiSeparatedSpace ↥S.X]
     (G : Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) (d q : ℕ)
     (hdim : topologicalKrullDim ↥S.X ≤ (d : WithBot ℕ∞)) (hq : d < q) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     Subsingleton (Sheaf.H.{u + 1, u + 1, u, u} G q) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   have : SpectralSpace ↥S.X := spectralSpace_of_compactSpace_of_quasiSeparatedSpace S.X
   Stacks.CohomologyVanishing.subsingleton_sheafH_of_topologicalKrullDim_le_succ
     d ↥S.X G q hdim hq
@@ -100,7 +112,9 @@ theorem isZero_rightDerivedZariskiGlobalSections_of_topologicalKrullDim_le
     [CompactSpace ↥S.X] [QuasiSeparatedSpace ↥S.X]
     (G : Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) (d q : ℕ)
     (hdim : topologicalKrullDim ↥S.X ≤ (d : WithBot ℕ∞)) (hq : d < q) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     IsZero (((zariskiGlobalSections S).rightDerived q).obj G) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (Stacks.Cohomology.GlobalSections.subsingleton_sheafH_iff_isZero_rightDerivedΓ.{u + 1, u, u}
     (opensTopology S) G q).1
       (subsingleton_zariskiSheafH_of_topologicalKrullDim_le S G d q hdim hq)

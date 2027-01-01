@@ -99,8 +99,8 @@ theorem minimalPrimeOrd_map_of_surjective [IsLocalRing O]
     (hpq : (p : Ideal O) = Ideal.comap π (q : Ideal O')) (f : K) (hf : IsUnit f) :
     minimalPrimeOrd q (IsLocalization.map (S := K) K' π hnzd f) (hf.map _) =
       minimalPrimeOrd p f hf := by
-  have hqp : (q : Ideal O').IsPrime := q.2.1.1
-  have hpp : (p : Ideal O).IsPrime := p.2.1.1
+  have hqp : (q : Ideal O').IsPrime := q.property.1.1
+  have hpp : (p : Ideal O).IsPrime := p.property.1.1
   have : Nontrivial O' := ⟨⟨0, 1, fun h => hqp.ne_top (Ideal.eq_top_of_isUnit_mem _
     (h ▸ (q : Ideal O').zero_mem) isUnit_one)⟩⟩
   have : IsLocalRing O' := IsLocalRing.of_surjective' π hsurj
@@ -115,7 +115,7 @@ theorem minimalPrimeOrd_map_of_surjective [IsLocalRing O]
   have hemk : ∀ x : O, e (Ideal.Quotient.mk (p : Ideal O) x) =
       Ideal.Quotient.mk (q : Ideal O') (π x) := fun x => by
     rw [hedef]
-    simpa using quotientComapEquivOfComap_mk π hsurj (q : Ideal O') x
+    simp
   have hcomm : (minimalPrimeFractionMap (K := K') q).comp
         (IsLocalization.map (S := K) K' π hnzd) =
       (IsFractionRing.ringEquivOfRingEquiv
@@ -149,23 +149,23 @@ def comapMinimalPrimesEquiv (π : O →+* O') (hsurj : Function.Surjective π)
     (hmin : ∀ J ∈ minimalPrimes O', Ideal.comap π J ∈ minimalPrimes O) :
     minimalPrimes O' ≃ {p : minimalPrimes O // RingHom.ker π ≤ (p : Ideal O)} := by
   refine Equiv.ofBijective
-    (fun q => ⟨⟨Ideal.comap π (q : Ideal O'), hmin _ q.2⟩, fun x hx =>
+    (fun q => ⟨⟨Ideal.comap π (q : Ideal O'), hmin _ q.property⟩, fun x hx =>
       Ideal.mem_comap.2 (RingHom.mem_ker.1 hx ▸ (q : Ideal O').zero_mem)⟩) ⟨?_, ?_⟩
   · intro q₁ q₂ h
     exact Subtype.ext (Ideal.comap_injective_of_surjective π hsurj
       (congrArg (fun r : {p : minimalPrimes O // RingHom.ker π ≤ (p : Ideal O)} =>
-        ((r.1 : minimalPrimes O) : Ideal O)) h))
+        ((r.val : minimalPrimes O) : Ideal O)) h))
   · intro p
-    set p' : Ideal O := ((p.1 : minimalPrimes O) : Ideal O) with hp'
-    have hpp : p'.IsPrime := p.1.2.1.1
-    have hJ : (Ideal.map π p').IsPrime := Ideal.map_isPrime_of_surjective hsurj p.2
+    set p' : Ideal O := ((p.val : minimalPrimes O) : Ideal O) with hp'
+    have hpp : p'.IsPrime := p.val.property.1.1
+    have hJ : (Ideal.map π p').IsPrime := Ideal.map_isPrime_of_surjective hsurj p.property
     have hcomap : Ideal.comap π (Ideal.map π p') = p' := by
-      rw [Ideal.comap_map_of_surjective' π hsurj, sup_eq_left.2 p.2]
+      rw [Ideal.comap_map_of_surjective' π hsurj, sup_eq_left.2 p.property]
     refine ⟨⟨Ideal.map π p', ⟨hJ, bot_le⟩, fun J hJ' hle => ?_⟩,
       Subtype.ext (Subtype.ext hcomap)⟩
     have hJp : J.IsPrime := hJ'.1
     have h1 : Ideal.comap π J ≤ p' := hcomap ▸ Ideal.comap_mono hle
-    have h2 : p' ≤ Ideal.comap π J := p.1.2.2 ⟨inferInstance, bot_le⟩ h1
+    have h2 : p' ≤ Ideal.comap π J := p.val.property.2 ⟨inferInstance, bot_le⟩ h1
     exact le_of_eq (Ideal.comap_injective_of_surjective π hsurj
       ((le_antisymm h1 h2).trans hcomap.symm)).symm
 
@@ -173,7 +173,7 @@ def comapMinimalPrimesEquiv (π : O →+* O') (hsurj : Function.Surjective π)
 @[simp]
 theorem coe_comapMinimalPrimesEquiv (π : O →+* O') (hsurj : Function.Surjective π)
     (hmin : ∀ J ∈ minimalPrimes O', Ideal.comap π J ∈ minimalPrimes O) (q : minimalPrimes O') :
-    (((comapMinimalPrimesEquiv π hsurj hmin q).1 : minimalPrimes O) : Ideal O) =
+    (((comapMinimalPrimesEquiv π hsurj hmin q).val : minimalPrimes O) : Ideal O) =
       Ideal.comap π (q : Ideal O') :=
   rfl
 
@@ -204,7 +204,7 @@ theorem finsum_minimalPrimeOrd_map_of_surjective [IsLocalRing O]
     ∑ᶠ q : minimalPrimes O',
         minimalPrimeOrd q (IsLocalization.map (S := K) K' π hnzd f) (hf.map _) =
       ∑ᶠ p : {p : minimalPrimes O // RingHom.ker π ≤ (p : Ideal O)},
-        minimalPrimeOrd p.1 f hf :=
+        minimalPrimeOrd p.val f hf :=
   finsum_eq_of_bijective (comapMinimalPrimesEquiv π hsurj hmin)
     (comapMinimalPrimesEquiv π hsurj hmin).bijective fun q =>
       minimalPrimeOrd_map_of_surjective (K := K) (K' := K') π hsurj hnzd q _

@@ -101,7 +101,7 @@ theorem hasPropertyOnSomeEtaleSmoothDiagram_snd_of_etaleCover
     (e : algebraicSpaceStack.{u, w} B S hS T hT ⟶
       (twoFibreProductSquareAlgebraicStacks B S hS f g).pt)
     (h : T ⟶ W) (heSurj : IsSurjective B S hS e) (heEt : IsRelativelyEtale B S hS e.hom)
-    (ι : (associatedMap B S hS h).1 ≅
+    (ι : (associatedMap B S hS h).val ≅
       e.hom ≫ (twoFibreProductSquareAlgebraicStacks B S hS f g).snd.hom)
     (hh : Space.IsEtale B S hS h) :
     HasPropertyOnSomeEtaleSmoothDiagram B S hS
@@ -148,13 +148,13 @@ theorem isEtale_of_hasEtaleAlgebraicSpaceCoverAfterFppfBaseChange
 1-morphism of algebraic stacks is Deligne–Mumford and every étale algebraic-space chart of every
 algebraic-space base change of it is étale over the base. -/
 theorem etaleOnEveryAlgebraicSpaceDiagram_of_isEtale_of_forward
-    (hForward : ExistsEtalePresentationOfIsAbsolutelyDM.{u, w} B S hS B.contains_terminal)
+    (_hForward : ExistsEtalePresentationOfIsAbsolutelyDM.{u, w} B S hS B.contains_terminal)
     {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} {f : 𝒳 ⟶ 𝒴} (hf : IsEtale B S hS f) :
     EtaleOnEveryAlgebraicSpaceDiagram B S hS f := by
   classical
   refine ⟨hf.1, fun U V hU hV a b h η hk => ?_⟩
   have hbc := hasEtaleSmoothLocalProperty_baseChange B S hS (Space.etaleMorphisms B S hS)
-    (Space.isEtale_isEtaleSmoothLocalOnSourceAndTarget B S hS) B.contains_terminal hForward f b hf
+    (Space.isEtale_isEtaleSmoothLocalOnSourceAndTarget B S hS) f b hf
   have hQ₀ : Bicategory.IsTwoFibreProduct
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom).swap :=
     Bicategory.isTwoFibreProduct_swap
@@ -232,7 +232,7 @@ theorem hasEtaleAlgebraicSpaceCoverAfterFppfBaseChange_of_forward
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (representingMap_associatedMap B S hS (yoneda.obj W) V hTop)
-  set e : (associatedMap B S hS hTop).1 ≅ cc ≫ Jf₀.snd :=
+  set e : (associatedMap B S hS hTop).val ≅ cc ≫ Jf₀.snd :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e₀ he₀)
   have hTopEt : Space.IsEtale B S hS hTop :=
     hf.2 (yoneda.obj W) V hU hV

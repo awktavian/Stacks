@@ -62,7 +62,7 @@ public theorem idealSheafNearVanishing_inf_eq {A : Type u} [CommRing A] (I a : I
       (complementZeroLocus A a).ι = ⊤ := by
     rw [← Scheme.IdealSheafData.support_eq_bot_iff, eq_bot_iff]
     intro x hx
-    exact x.2 ((PrimeSpectrum.mem_zeroLocus _ _).2 (support_baseIdealSheaf_le a _ hx))
+    exact x.property ((PrimeSpectrum.mem_zeroLocus _ _).2 (support_baseIdealSheaf_le a _ hx))
   refine le_antisymm (Stacks.Cohomology.FormalFunctions.baseIdealSheaf_mono _ _ _ _
     inf_le_left) ?_
   calc idealSheafNearVanishing A I a

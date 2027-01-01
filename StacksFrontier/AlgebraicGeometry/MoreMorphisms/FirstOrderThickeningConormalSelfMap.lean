@@ -294,8 +294,8 @@ for every section `g` of the defining ideal over `A`, `σ^♯ g` is the restrict
 -/
 theorem appLE_eq_mul_of_affineOpens_ker_eq_span (hsq : i.ker ^ 2 = ⊥) (hσ : i ≫ σ = i)
     {A B : X'.Opens} (hBσ : B ≤ σ ⁻¹ᵁ A) (hBA : B ≤ A) {e c g : Γ(X', A)}
-    (hgen : ∀ (W : X'.affineOpens) (hW : W.1 ≤ B),
-      RingHom.ker (i.app W.1).hom
+    (hgen : ∀ (W : X'.affineOpens) (hW : W.val ≤ B),
+      RingHom.ker (i.app W.val).hom
         = Ideal.span {(X'.presheaf.map (homOfLE (hW.trans hBA)).op).hom e})
     (hscal : (σ.appLE A B hBσ).hom e = (X'.presheaf.map (homOfLE hBA).op).hom (c * e))
     (hg : (i.app A).hom g = 0) :
@@ -316,13 +316,13 @@ theorem appLE_eq_mul_of_affineOpens_ker_eq_span (hsq : i.ker ^ 2 = ⊥) (hσ : i
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
     rfl
   refine AlgebraicGeometry.section_ext_of_affineOpens fun W hW => ?_
-  rw [hres W.1 hW, ← ConcreteCategory.comp_apply, hfac W.1 hW, ConcreteCategory.comp_apply,
+  rw [hres W.val hW, ← ConcreteCategory.comp_apply, hfac W.val hW, ConcreteCategory.comp_apply,
     map_mul]
   refine appLE_self_eq_mul_of_ker_eq_span hsq hσ _ (hgen W hW) ?_ ?_
   · have h := congrArg (X'.presheaf.map (homOfLE hW).op).hom hscal
-    rwa [← ConcreteCategory.comp_apply, hfac W.1 hW, ConcreteCategory.comp_apply,
-      hres W.1 hW, map_mul] at h
-  · have h := congrArg (fun z : Γ(X', A) ⟶ Γ(X, i ⁻¹ᵁ W.1) => z.hom g)
+    rwa [← ConcreteCategory.comp_apply, hfac W.val hW, ConcreteCategory.comp_apply,
+      hres W.val hW, map_mul] at h
+  · have h := congrArg (fun z : Γ(X', A) ⟶ Γ(X, i ⁻¹ᵁ W.val) => z.hom g)
       (Scheme.Hom.naturality i (homOfLE (hW.trans hBA)).op)
     simp only [ConcreteCategory.comp_apply] at h
     rw [h, hg, map_zero]

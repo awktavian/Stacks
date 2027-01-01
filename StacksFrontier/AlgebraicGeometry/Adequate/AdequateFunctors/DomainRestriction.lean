@@ -160,7 +160,8 @@ theorem IsLinearlyAdequate.restrictDomain (j : C' ⥤ C) (ι : C ⥤ CommAlgCat.
 adequate module-valued functor on all algebras, namely of the kernel that presents it. -/
 theorem IsAdequate.exists_extension (ι : C ⥤ CommAlgCat.{max u v} A)
     (F : ModuleValuedFunctorOn.{w} ι) (hF : IsAdequate.{w, v} ι F) :
-    ∃ G : ModuleValuedFunctor.{max u v w, v} A, IsAdequate.{max u v w, v} (𝟭 _) G ∧
+    ∃ G : PresheafOfModules.{max u v w} (algebraRingDiagram.{v}
+        A), IsAdequate.{max u v w, v} (𝟭 _) G ∧
       Nonempty ((presheafOfModulesUliftFunctor.{max u v} (algebraRingDiagramOn.{v} ι)).obj F ≅
         (AdequateFunctor.restrictDomain.{max u v w, v} ι (𝟭 _)).obj G) := by
   obtain ⟨M, N, g, ⟨e⟩⟩ := hF

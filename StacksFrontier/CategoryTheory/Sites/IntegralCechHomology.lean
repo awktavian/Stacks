@@ -90,13 +90,13 @@ noncomputable def freeCompUliftFunctorIso :
     AddCommGrpCat.free.{m} ⋙ AddCommGrpCat.uliftFunctor.{w, m} ≅
       CategoryTheory.uliftFunctor.{w, m} ⋙ AddCommGrpCat.free.{max w m} :=
   NatIso.ofComponents
-    (fun α ↦ ((AddEquiv.ulift (α := FreeAbelianGroup α)).trans
-      (FreeAbelianGroup.equivOfEquiv (Equiv.ulift.{w, m}).symm)).toAddCommGrpIso)
+    (fun α ↦ ((AddEquiv.ulift (α := FreeAddCommGroup α)).trans
+      (FreeAddCommGroup.equivOfEquiv (Equiv.ulift.{w, m}).symm)).toAddCommGrpIso)
     (fun {α _} f ↦ by
       ext x
-      exact (FreeAbelianGroup.map_comp_apply (f := (ConcreteCategory.hom f))
+      exact (FreeAddCommGroup.map_comp_apply (f := (ConcreteCategory.hom f))
           (g := ULift.up.{w, m}) x.down).symm.trans
-        (FreeAbelianGroup.map_comp_apply (f := ULift.up.{w, m})
+        (FreeAddCommGroup.map_comp_apply (f := ULift.up.{w, m})
           (g := fun y : ULift.{w, m} α ↦ ULift.up ((ConcreteCategory.hom f) y.down)) x.down))
 
 end AddCommGrpCat

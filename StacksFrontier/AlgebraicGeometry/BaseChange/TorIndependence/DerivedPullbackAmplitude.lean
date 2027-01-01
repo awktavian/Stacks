@@ -11,7 +11,6 @@ public import StacksFrontier.Homology.TorAmplitude.FaithfullyFlat
 public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackAmplitude
 public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPullback.UnitComparison
 public import StacksFrontier.AlgebraicGeometry.Perfect.PerfectApproximation.KoszulLiftSheaf
-import all StacksFrontier.Homology.RelativelyPerfect.Criterion
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!

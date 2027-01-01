@@ -11,7 +11,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.KFlat.TensorProduct
 /-!
 # The K-flat complexes with flat terms as a localization, at any universes
 
-For a ringed topos `Y : RingedTopos.{v, u, w}` with arbitrary universes, the K-flat complexes of
+For a ringed topos `Y : RingedSite.{u, v, w}` with arbitrary universes, the K-flat complexes of
 `O_Y`-modules with flat terms, as a full subcategory of the homotopy category, localize to
 `D(O_Y)`, and so do pairs of them to `D(O_Y) × D(O_Y)`: the statements of the section
 `Localization` of `DerivedPullbackTensorComparison.lean` without its single-universe
@@ -38,7 +38,7 @@ universe v₂ u₂ w₂
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (Y : RingedTopos.{v₂, u₂, w₂})
+variable (Y : RingedSite.{u₂, v₂, w₂})
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
   [HasSheafify Y.J AddCommGrpCat.{w₂}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{w₂}]
 

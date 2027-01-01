@@ -93,7 +93,7 @@ theorem opensMap_closedSubsetInclusion_eq_bot {X : Scheme.{u}} (T : Set X) (V : 
     (opensMap (closedSubsetInclusion X.toRingedSpace T)).obj V = ⊥ := by
   ext x
   refine ⟨fun hx => ?_, fun hx => hx.elim⟩
-  exact (hV.subset ⟨hx, x.2⟩).elim
+  exact (hV.subset ⟨hx, x.property⟩).elim
 
 end Stacks.Cohomology.SupportedComplexes
 

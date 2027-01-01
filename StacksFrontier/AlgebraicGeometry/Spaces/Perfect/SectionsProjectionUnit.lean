@@ -26,6 +26,9 @@ with quasi-coherent cohomology, by [Stacks, Tag 08IN]. This is the map through w
 * `AlgebraicGeometry.Space.isIso_sectionsProjectionUnitNatTrans_app`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -34,9 +37,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -75,7 +75,8 @@ theorem isIso_sectionsProjectionUnitNatTrans_app (hfqc : IsQuasiCompact B S hS f
     (structureDerived U) (smallEtaleDerivedTensorLeftUnitor U)
   have hρ : IsIso (ρ.app G) := IsIso.comp_isIso'
     (isIso_smallEtaleProjectionFormulaMap B S hS f hfqc hfqs _
-      (qcohDerived_singleFunctor_structureModule (X := U.1) (hX := U.2)) _ hG) inferInstance
+      (qcohDerived_singleFunctor_structureModule (X := U.obj) (hX := U.property)) _
+          hG) inferInstance
   exact IsIso.comp_isIso'
     ((derivedModulePushforward B S hS p ⋙ representedAffineDerivedSections B S hS T).mapIso
       (@asIso _ _ _ _ (ρ.app G) hρ)).isIso_hom

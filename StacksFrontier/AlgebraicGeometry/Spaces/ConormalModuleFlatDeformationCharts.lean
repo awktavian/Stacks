@@ -148,13 +148,13 @@ theorem RingHom.flat_of_injective_lTensor_of_flat_reduction
   let : IsScalarTower (R ⧸ J) A B := .of_algebraMap_eq' (by
     refine Ideal.Quotient.ringHom_ext ?_
     ext x
-    show algebraMap R B x = algebraMap A B (algebraMap R A x)
+    change algebraMap R B x = algebraMap A B (algebraMap R A x)
     exact IsScalarTower.algebraMap_apply R A B x)
   have : Module.Flat (R ⧸ J) A := by
     have e : (R ⧸ J) ≃ₗ[R ⧸ J] A :=
       { RingHom.quotientKerEquivOfSurjective hR with
         map_smul' := fun q p => by
-          show RingHom.quotientKerEquivOfSurjective hR (q * p) =
+          change RingHom.quotientKerEquivOfSurjective hR (q * p) =
             algebraMap (R ⧸ J) A q * RingHom.quotientKerEquivOfSurjective hR p
           rw [map_mul]
           rfl }
@@ -176,10 +176,10 @@ theorem RingHom.flat_of_injective_lTensor_of_flat_reduction
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (Y : ClosedSubspaces B S hS Y'.1)
+    {X' Y' : AlgebraicSpaces B S hS} (g : X' ⟶ Y') (Y : ClosedSubspaces B S hS Y'.obj)
 
 private theorem mul_eq_zero_of_mem_definingIdealAt_of_thickening
-    (hY : IsFirstOrderThickening B S hS Y' Y.1) {U : (SmallEtale B S hS Y'.1)ᵒᵖ}
+    (hY : IsFirstOrderThickening B S hS Y' Y.val) {U : (SmallEtale B S hS Y'.obj)ᵒᵖ}
     {u v : (structureRingSheaf B S hS Y').obj.obj U} (hu : u ∈ definingIdealAt B S hS Y' Y U)
     (hv : v ∈ definingIdealAt B S hS Y' Y U) : u * v = 0 := by
   have h := hY.2 U.unop
@@ -189,18 +189,21 @@ private theorem mul_eq_zero_of_mem_definingIdealAt_of_thickening
 /-- Over an affine étale chart `V` of `W`, the base change of a closed subspace `Z` is affine, its
 chart restriction is surjective, and its kernel is the defining ideal of `Z`. -/
 private theorem isAffine_surjective_mem_ker_iff_definingIdealAt
-    {W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS W.1) (V : SmallEtale B S hS W.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)) :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback V.1.hom)) ∧
+    {W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS W.obj) (V : SmallEtale B S hS W.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)) :
+    IsAffine ((BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback V.obj.hom)) ∧
       Function.Surjective (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd V.1.hom)).op).hom ∧
-      ∀ x, (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom)).op).hom x = 0 ↔
+        (Z.property.2.rep.snd V.obj.hom)).op).hom ∧
+      ∀ x, (Scheme.Γ.map
+          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom)).op).hom x = 0 ↔
         x ∈ definingIdealAt B S hS W Z (op V) := by
   have hci : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom)) := Z.2.2.property_snd _
-  refine ⟨isAffine_representablePullback B S hS (subspaceInclusion B S hS W Z) Z.2.2.rep V hci hV,
+      ((BigFppfOver.toScheme B S hS).map
+          (Z.property.2.rep.snd V.obj.hom)) := Z.property.2.property_snd _
+  refine ⟨isAffine_representablePullback B S hS (subspaceInclusion B S hS W Z) Z.property.2.rep
+      V hci hV,
     (_root_.AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine
-      ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd V.1.hom))).2, fun x => ?_⟩
+      ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd V.obj.hom))).2, fun x => ?_⟩
   rw [definingIdealAt_eq_ker B S hS W Z V]
   rfl
 
@@ -212,10 +215,10 @@ annihilates the sections of `g^*𝓘_Y` over `d.U`.
 Those sections are `Γ(d.U) ⊗_{Γ(d.V)} J` by the chart bijectivity of Stacks 083K, and
 `g^♯(j) · (b ⊗ s) = b ⊗ j s = 0` because `J² = 0`. -/
 theorem smul_modulePullback_definingIdealSheaf_eq_zero_of_chartDiagram
-    (hY : IsFirstOrderThickening B S hS Y' Y.1) (d : ChartDiagram B S hS X'.1 Y'.1 g.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
-    (a : chartRing B S hS X'.1 X'.2 d.U)
+    (hY : IsFirstOrderThickening B S hS Y' Y.val) (d : ChartDiagram B S hS X'.obj Y'.obj g.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (a : chartRing B S hS X'.obj X'.property d.U)
     (ha : a ∈ Ideal.map (chartDiagramRestrict B S hS g d) (definingIdealAt B S hS Y' Y (op d.V)))
     (m : ((modulePullback B S hS g).obj (definingIdealSheaf B S hS Y' Y).toSheafOfModules).val.obj
       (op d.U)) :
@@ -225,16 +228,16 @@ theorem smul_modulePullback_definingIdealSheaf_eq_zero_of_chartDiagram
   have hb := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g M
     (isQuasicoherentOnSite_definingIdealSheaf B S hS Y' Y) d hU hV
   obtain ⟨z, rfl⟩ := hb.2 m
-  have key : ∀ j : chartRing B S hS Y'.1 Y'.2 d.V, j ∈ definingIdealAt B S hS Y' Y (op d.V) →
+  have key : ∀ j : chartRing B S hS Y'.obj Y'.property d.V,
+      j ∈ definingIdealAt B S hS Y' Y (op d.V) →
       chartDiagramRestrict B S hS g d j • z = 0 := by
     intro j hj
-    induction z using TensorProduct.induction_on with
-    | zero => exact smul_zero _
+    induction z using TensorProduct.inductionOn with
     | tmul b s =>
       have hjb : chartDiagramRestrict B S hS g d j • b = j • b := rfl
       rw [TensorProduct.smul_tmul', hjb, TensorProduct.smul_tmul]
       have hs : j • s = 0 :=
-        Subtype.ext (mul_eq_zero_of_mem_definingIdealAt_of_thickening B S hS Y hY hj s.2)
+        Subtype.ext (mul_eq_zero_of_mem_definingIdealAt_of_thickening B S hS Y hY hj s.property)
       rw [hs, TensorProduct.tmul_zero]
     | add x y hx hy => rw [smul_add, hx, hy, add_zero]
   rw [← LinearMap.map_smul]
@@ -256,7 +259,7 @@ ideal of `g⁻¹(Y)` is generated by the image of `𝓘_Y`
 `AlgebraicGeometry.Space.smul_modulePullback_definingIdealSheaf_eq_zero_of_chartDiagram` applies;
 `g^*𝓘_Y` is a sheaf, hence separated. -/
 theorem annihilatedByKerIdeal_modulePullback_definingIdealSheaf
-    (hY : IsFirstOrderThickening B S hS Y' Y.1) :
+    (hY : IsFirstOrderThickening B S hS Y' Y.val) :
     AnnihilatedByKerIdeal B S hS (subspaceInclusion B S hS X' (preimageSubspace B S hS g Y))
       ((modulePullback B S hS g).obj (definingIdealSheaf B S hS Y' Y).toSheafOfModules) := by
   intro U a ha m
@@ -264,15 +267,15 @@ theorem annihilatedByKerIdeal_modulePullback_definingIdealSheaf
     (SheafOfModules.mem_kerIdeal _ U a).1 ha
   let N := (modulePullback B S hS g).obj (definingIdealSheaf B S hS Y' Y).toSheafOfModules
   let R : Presieve U.unop := fun W _ => HasAffineChartDiagram B S hS g W
-  have hmem : Sieve.generate R ∈ SmallEtale.topology B S hS X'.1 U.unop :=
+  have hmem : Sieve.generate R ∈ SmallEtale.topology B S hS X'.obj U.unop :=
     mem_topology_of_hasAffineChartDiagram B S hS g U.unop (Sieve.generate R)
       (fun W k hW => Sieve.le_generate R W k hW)
   refine N.isSheaf.isSeparated U.unop (Sieve.generate R) hmem _ 0 ?_
   rintro W' k ⟨W, h, k', hk', rfl⟩
   obtain ⟨hWaff, V, q, hq, hVaff⟩ := hk'
-  let d : ChartDiagram B S hS X'.1 Y'.1 g.hom := ⟨W, V, q, hq.symm⟩
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.1.left) := hVaff
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.1.left) := hWaff
+  let d : ChartDiagram B S hS X'.obj Y'.obj g.hom := ⟨W, V, q, hq.symm⟩
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.obj.left) := hVaff
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.obj.left) := hWaff
   have hres : (structureRingSheaf B S hS X').obj.map k'.op a ∈
       Ideal.map (chartDiagramRestrict B S hS g d) (definingIdealAt B S hS Y' Y (op d.V)) := by
     have h1 : (structureRingSheaf B S hS X').obj.map k'.op a ∈
@@ -282,7 +285,7 @@ theorem annihilatedByKerIdeal_modulePullback_definingIdealSheaf
   have hz := smul_modulePullback_definingIdealSheaf_eq_zero_of_chartDiagram B S hS g Y hY d
     hWaff hVaff _ hres (N.val.map k'.op m)
   have e' := (PresheafOfModules.map_smul N.val k'.op a m).trans hz
-  show N.val.map (h ≫ k').op _ = N.val.map (h ≫ k').op 0
+  change N.val.map (h ≫ k').op _ = N.val.map (h ≫ k').op 0
   rw [map_zero]
   have hc : ∀ x, N.val.map (h ≫ k').op x = N.val.map h.op (N.val.map k'.op x) :=
     fun x => PresheafOfModules.map_comp_apply N.val k'.op h.op x
@@ -299,13 +302,13 @@ The chart comparison of Stacks 083K is natural in the module
 (`AlgebraicGeometry.Space.bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite`), and
 `g^*a` is injective on sections. -/
 theorem injective_lTensor_of_mono_modulePullback_map
-    {M M' : Modules.{u, u} B S hS Y'.1 Y'.2} (a : M ⟶ M') (hM : M.IsQuasicoherentOnSite)
+    {M M' : Modules.{u, u} B S hS Y'.obj Y'.property} (a : M ⟶ M') (hM : M.IsQuasicoherentOnSite)
     (hmono : Mono ((modulePullback B S hS g).map a))
-    (d : ChartDiagram B S hS X'.1 Y'.1 g.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS X'.obj Y'.obj g.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS g d
-    Function.Injective (LinearMap.lTensor (chartRing B S hS X'.1 X'.2 d.U)
+    Function.Injective (LinearMap.lTensor (chartRing B S hS X'.obj X'.property d.U)
       (a.val.app (op d.V)).hom) := by
   let := chartDiagramAlgebra B S hS g d
   have hc := bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g M hM d hU hV
@@ -322,79 +325,83 @@ theorem injective_lTensor_of_mono_modulePullback_map
 of regular functions is flat along every diagram of étale scheme charts over `g` whose two charts
 are affine, then `g` is flat. -/
 theorem isFlat_of_flat_chartDiagramRestrict
-    (h : ∀ d : ChartDiagram B S hS X'.1 Y'.1 g.hom,
-      IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-      IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+    (h : ∀ d : ChartDiagram B S hS X'.obj Y'.obj g.hom,
+      IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+      IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
         RingHom.Flat (chartDiagramRestrict B S hS g d)) :
     IsFlat B S hS g.hom := by
   intro U V a b k ha hb hcomm
-  let d0 : ChartDiagram B S hS X'.1 Y'.1 g.hom :=
+  let d0 : ChartDiagram B S hS X'.obj Y'.obj g.hom :=
     ⟨⟨CostructuredArrow.mk a, ha⟩, ⟨CostructuredArrow.mk b, hb⟩, k, hcomm.symm⟩
   rw [HasRingHomProperty.iff_appLE (P := @_root_.AlgebraicGeometry.Flat.{u})]
   intro P O e
-  let d1 := d0.restrictOpens O.1 P.1 e
-  have h1 := h d1 O.2 P.2
+  let d1 := d0.restrictOpens O.val P.val e
+  have h1 := h d1 O.property P.property
   rw [chartDiagramRestrict_eq_appTop] at h1
-  change RingHom.Flat ((BigFppfOver.toScheme B S hS).map (openSubMap k O.1 P.1 e)).appTop.hom at h1
+  change RingHom.Flat ((BigFppfOver.toScheme B S hS).map
+      (openSubMap k O.val P.val e)).appTop.hom at h1
   rw [toScheme_map_openSubMap] at h1
   exact (RingHom.Flat.respectsIso.arrow_mk_iso_iff
-    (arrowResLEAppIso ((BigFppfOver.toScheme B S hS).map k) P.1 O.1 e)).mp h1
+    (arrowResLEAppIso ((BigFppfOver.toScheme B S hS).map k) P.val O.val e)).mp h1
 
 /-- **Flatness of `g` on an affine chart diagram.**  Let `Y ⊆ Y'` be a first-order thickening,
 let the projection `g⁻¹(Y) ⟶ Y` be flat and let the inverse image along `g` of the inclusion
 `𝓘_Y ⟶ 𝒪_{Y'}` be a monomorphism.  Then pullback of regular functions is flat along every
 diagram of affine étale scheme charts over `g`. -/
 theorem flat_chartDiagramRestrict_of_mono
-    (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hY : IsFirstOrderThickening B S hS Y' Y.val)
     (hf : IsFlat B S hS (preimageProjection B S hS g Y).hom)
     (hmono : Mono ((modulePullback B S hS g).map (definingIdealSheaf B S hS Y' Y).ι))
-    (d : ChartDiagram B S hS X'.1 Y'.1 g.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS X'.obj Y'.obj g.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     RingHom.Flat (chartDiagramRestrict B S hS g d) := by
   let T := BigFppfOver.toScheme B S hS
   let P := preimageSubspace B S hS g Y
   let iY := subspaceInclusion B S hS Y' Y
   let iP := subspaceInclusion B S hS X' P
-  let hrY : yoneda.relativelyRepresentable iY.hom := Y.2.2.rep
-  let hrP : yoneda.relativelyRepresentable iP.hom := P.2.2.rep
+  let hrY : yoneda.relativelyRepresentable iY.hom := Y.property.2.rep
+  let hrP : yoneda.relativelyRepresentable iP.hom := P.property.2.rep
   let VY := (smallBaseChange B S hS iY hrY).obj d.V
   let UP := (smallBaseChange B S hS iP hrP).obj d.U
-  let dY : ChartDiagram B S hS (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1 Y'.1 iY.hom :=
-    ⟨VY, d.V, hrY.snd d.V.1.hom, hrY.w d.V.1.hom⟩
-  let dP : ChartDiagram B S hS (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces B S hS).1 X'.1 iP.hom :=
-    ⟨UP, d.U, hrP.snd d.U.1.hom, hrP.w d.U.1.hom⟩
-  have hw : (hrP.fst d.U.1.hom ≫ (preimageProjection B S hS g Y).hom) ≫ iY.hom =
-      yoneda.map (hrP.snd d.U.1.hom ≫ d.g) ≫ d.V.1.hom := by
+  let dY : ChartDiagram B S hS (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S
+      hS).obj Y'.obj iY.hom :=
+    ⟨VY, d.V, hrY.snd d.V.obj.hom, hrY.w d.V.obj.hom⟩
+  let dP : ChartDiagram B S hS (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces B S
+      hS).obj X'.obj iP.hom :=
+    ⟨UP, d.U, hrP.snd d.U.obj.hom, hrP.w d.U.obj.hom⟩
+  have hw : (hrP.fst d.U.obj.hom ≫ (preimageProjection B S hS g Y).hom) ≫ iY.hom =
+      yoneda.map (hrP.snd d.U.obj.hom ≫ d.g) ≫ d.V.obj.hom := by
     have e1 : iP.hom ≫ g.hom = (preimageProjection B S hS g Y).hom ≫ iY.hom :=
       congrArg (fun m => m.hom) (conormalEtaleRestrictionSquare B S hS g Y)
-    rw [Category.assoc, ← e1, ← Category.assoc, hrP.w d.U.1.hom, Category.assoc,
+    rw [Category.assoc, ← e1, ← Category.assoc, hrP.w d.U.obj.hom, Category.assoc,
       d.comm, Functor.map_comp, Category.assoc]
-  let q := hrY.lift (hrP.fst d.U.1.hom ≫ (preimageProjection B S hS g Y).hom)
-    (hrP.snd d.U.1.hom ≫ d.g) hw
-  let df : ChartDiagram B S hS (⟨P.1.toFunctor, P.2.1⟩ : AlgebraicSpaces B S hS).1
-      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS).1 (preimageProjection B S hS g Y).hom :=
+  let q := hrY.lift (hrP.fst d.U.obj.hom ≫ (preimageProjection B S hS g Y).hom)
+    (hrP.snd d.U.obj.hom ≫ d.g) hw
+  let df : ChartDiagram B S hS (⟨P.val.toFunctor, P.property.1⟩ : AlgebraicSpaces B S hS).obj
+      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS).obj (preimageProjection B S hS g
+          Y).hom :=
     ⟨UP, VY, q, (hrY.lift_fst _ _ hw).symm⟩
-  have : IsAffine (T.obj d.V.1.left) := hV
-  have : IsAffine (T.obj d.U.1.left) := hU
+  have : IsAffine (T.obj d.V.obj.left) := hV
+  have : IsAffine (T.obj d.U.obj.left) := hU
   let α := chartDiagramRestrict B S hS g d
   let qR := chartDiagramRestrict B S hS iY dY
   let qT := chartDiagramRestrict B S hS iP dP
   let dd := chartDiagramRestrict B S hS (preimageProjection B S hS g Y) df
   obtain ⟨hVY, hR, hmemY⟩ := isAffine_surjective_mem_ker_iff_definingIdealAt B S hS Y d.V hV
   obtain ⟨hUP, hT, hmemP⟩ := isAffine_surjective_mem_ker_iff_definingIdealAt B S hS P d.U hU
-  have hmemP' : ∀ t : chartRing B S hS X'.1 X'.2 d.U,
+  have hmemP' : ∀ t : chartRing B S hS X'.obj X'.property d.U,
       qT t = 0 ↔ t ∈ definingIdealAt B S hS X' P (op d.U) := hmemP
-  have key : hrP.snd d.U.1.hom ≫ d.g = q ≫ hrY.snd d.V.1.hom := (hrY.lift_snd _ _ hw).symm
+  have key : hrP.snd d.U.obj.hom ≫ d.g = q ≫ hrY.snd d.V.obj.hom := (hrY.lift_snd _ _ hw).symm
   have hsq : qT.comp α = dd.comp qR := by
     ext x
-    have hc : Scheme.Γ.map (T.map d.g).op ≫ Scheme.Γ.map (T.map (hrP.snd d.U.1.hom)).op =
-        Scheme.Γ.map (T.map (hrY.snd d.V.1.hom)).op ≫ Scheme.Γ.map (T.map q).op := by
+    have hc : Scheme.Γ.map (T.map d.g).op ≫ Scheme.Γ.map (T.map (hrP.snd d.U.obj.hom)).op =
+        Scheme.Γ.map (T.map (hrY.snd d.V.obj.hom)).op ≫ Scheme.Γ.map (T.map q).op := by
       rw [← Scheme.Γ.map_comp, ← Scheme.Γ.map_comp, ← op_comp, ← op_comp, ← T.map_comp,
         ← T.map_comp, key]
     exact ConcreteCategory.congr_hom hc x
   have hflat : dd.Flat := flat_chartDiagramRestrict_of_isFlat B S hS hf df hUP hVY
-  have hJ2 : ∀ x y : chartRing B S hS Y'.1 Y'.2 d.V, qR x = 0 → qR y = 0 → x * y = 0 :=
+  have hJ2 : ∀ x y : chartRing B S hS Y'.obj Y'.property d.V, qR x = 0 → qR y = 0 → x * y = 0 :=
     fun x y hx hy => mul_eq_zero_of_mem_definingIdealAt_of_thickening B S hS Y hY
       ((hmemY x).1 hx) ((hmemY y).1 hy)
   have hker : ∀ t, qT t = 0 → t ∈ Ideal.map α (RingHom.ker qR) := by
@@ -402,18 +409,19 @@ theorem flat_chartDiagramRestrict_of_mono
     have h1 := (hmemP' t).1 ht
     rw [definingIdealAt_preimage_eq_map_chartDiagram B S hS g Y d] at h1
     exact Ideal.map_mono (fun j hj => RingHom.mem_ker.2 ((hmemY j).2 hj)) h1
-  let ιM : ((definingIdealSheaf B S hS Y' Y).toSheafOfModules : Modules.{u, u} B S hS Y'.1 Y'.2) ⟶
+  let ιM : ((definingIdealSheaf B S hS Y' Y).toSheafOfModules : Modules.{u, u} B S hS Y'.obj
+      Y'.property) ⟶
       SheafOfModules.unit (structureRingSheaf B S hS Y') := (definingIdealSheaf B S hS Y' Y).ι
   have hinj := injective_lTensor_of_mono_modulePullback_map B S hS g ιM
     (isQuasicoherentOnSite_definingIdealSheaf B S hS Y' Y) hmono d hU hV
-  let : Module (chartRing B S hS Y'.1 Y'.2 d.V)
+  let : Module (chartRing B S hS Y'.obj Y'.property d.V)
       ((definingIdealSheaf B S hS Y' Y).toSheafOfModules.val.obj (op d.V)) :=
     ((definingIdealSheaf B S hS Y' Y).toSheafOfModules.val.obj (op d.V)).isModule
   exact RingHom.flat_of_injective_lTensor_of_flat_reduction α qR qT dd hsq hR hT hflat hJ2 hker
     (ιM.val.app (op d.V)).hom
     (@injective_val_app_of_mono B S hS _ _ _ _ ιM
       (inferInstanceAs (Mono (definingIdealSheaf B S hS Y' Y).ι)) (op d.V))
-    (fun p => (hmemY _).2 p.2) (fun x hx => ⟨⟨x, (hmemY x).1 hx⟩, rfl⟩) hinj
+    (fun p => (hmemY _).2 p.property) (fun x hx => ⟨⟨x, (hmemY x).1 hx⟩, rfl⟩) hinj
 
 end AlgebraicGeometry.Space
 

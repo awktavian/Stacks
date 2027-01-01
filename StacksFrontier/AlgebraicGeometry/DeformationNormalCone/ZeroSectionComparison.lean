@@ -118,19 +118,19 @@ theorem eq_comp_normalConeZeroSection_of_basis {T : Scheme.{u}}
 
 /-- **The zero section kills the degree-one functions.** -/
 theorem normalConeZeroSection_app_coneIncl (U : DY.subscheme.affineOpens)
-    (x : (conormalSheafDegreeOne DY.subschemeι).val.obj (op U.1)) :
-    ((normalConeZeroSection DY).app (normalConeToBase DY.subschemeι ⁻¹ᵁ U.1)).hom
-      (coneIncl DY.subschemeι 1 U.1 x) = 0 := by
+    (x : (conormalSheafDegreeOne DY.subschemeι).val.obj (op U.val)) :
+    ((normalConeZeroSection DY).app (normalConeToBase DY.subschemeι ⁻¹ᵁ U.val)).hom
+      (coneIncl DY.subschemeι 1 U.val x) = 0 := by
   have h := (eq_comp_normalConeZeroSection_iff_affineOpens DY (normalConeZeroSection DY) (𝟙 _)
     (normalConeZeroSection_comp_normalConeToBase DY)).mp (Category.id_comp _).symm U x
-  exact (pullback_vectorBundlePair_eq_zero_iff DY _ U.1 x).mp h
+  exact (pullback_vectorBundlePair_eq_zero_iff DY _ U.val x).mp h
 
 /-! ### The comparison -/
 
 /-- **The charts of `ℐ` give a basis of opens of `Y`.** -/
 theorem isBasis_chart_preimage :
     Opens.IsBasis (Set.range fun c : Chart (coborderIdeal DY.subschemeι) =>
-      DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1) := by
+      DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val) := by
   refine Opens.isBasis_iff_nbhd.2 fun {O y} hy => ?_
   obtain ⟨O', hO'⟩ := exists_opens_preimage_eq DY.subschemeι.liftCoborder O
   have hy' : DY.subschemeι.liftCoborder y ∈ O' :=
@@ -153,18 +153,18 @@ theorem isBasis_chart_preimage :
 
 /-- On a chart, every homogeneous section of degree one is a multiple of `g t`. -/
 theorem chartIncl_mem_strictDivisor (c : Chart (coborderIdeal DY.subschemeι))
-    (y : ((extReesGradedAlgebra (coborderIdeal DY.subschemeι)).piece 1).val.obj (op c.W.1)) :
-    chartIncl (coborderIdeal DY.subschemeι) 1 c.W.1 y ∈ (divisorStrict DY).ideal c.toAffine := by
+    (y : ((extReesGradedAlgebra (coborderIdeal DY.subschemeι)).piece 1).val.obj (op c.W.val)) :
+    chartIncl (coborderIdeal DY.subschemeι) 1 c.W.val y ∈ (divisorStrict DY).ideal c.toAffine := by
   rw [strictDivisor_ideal]
   have hmem := reesPieceAmbient_mem_affine (coborderIdeal DY.subschemeι) (1 : ℤ) zero_le_one c.W y
   rw [show Int.toNat 1 = 1 from rfl, pow_one, c.span] at hmem
   obtain ⟨r, hr⟩ := Ideal.mem_span_singleton'.1 hmem
-  have : chartIncl (coborderIdeal DY.subschemeι) 1 c.W.1 y =
-      chartIncl (coborderIdeal DY.subschemeι) 0 c.W.1
+  have : chartIncl (coborderIdeal DY.subschemeι) 1 c.W.val y =
+      chartIncl (coborderIdeal DY.subschemeι) 0 c.W.val
         (extReesOfMem (coborderIdeal DY.subschemeι) c.W 0 r (by simp)) * c.strictGen := by
-    refine Eq.trans ?_ (chartIncl_mul _ c.W.1 0 ((1 : ℕ) : ℤ) _ _).symm
-    refine chartIncl_congr _ (by norm_num) c.W.1 _ _ ?_
-    refine Eq.trans ?_ (extReesAmbient_extReesMul _ 0 ((1 : ℕ) : ℤ) c.W.1 _ _).symm
+    refine Eq.trans ?_ (chartIncl_mul _ c.W.val 0 ((1 : ℕ) : ℤ) _ _).symm
+    refine chartIncl_congr _ (by norm_num) c.W.val _ _ ?_
+    refine Eq.trans ?_ (extReesAmbient_extReesMul _ 0 ((1 : ℕ) : ℤ) c.W.val _ _).symm
     refine hr.symm.trans ?_
     exact congrArg₂ (· * ·) (extReesAmbient_extReesOfMem _ c.W 0 r _).symm
       (extReesAmbient_extReesOfMem _ c.W 1 c.g _).symm
@@ -174,15 +174,15 @@ theorem chartIncl_mem_strictDivisor (c : Chart (coborderIdeal DY.subschemeι))
 omit hDY in
 /-- `κ` sends `x t` to the degree-one function of `x`. -/
 theorem normalConeToDeformation_appLE_chartIncl_one (c : Chart (coborderIdeal DY.subschemeι))
-    (y : ((extReesGradedAlgebra (coborderIdeal DY.subschemeι)).piece 1).val.obj (op c.W.1))
+    (y : ((extReesGradedAlgebra (coborderIdeal DY.subschemeι)).piece 1).val.obj (op c.W.val))
     (hle) :
     ((normalConeToDeformation DY.subschemeι).appLE _
-        ((normalConeToBase DY.subschemeι ≫ DY.subschemeι.liftCoborder) ⁻¹ᵁ c.W.1) hle).hom
-        (chartIncl (coborderIdeal DY.subschemeι) 1 c.W.1 y) =
-      coneIncl DY.subschemeι 1 (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1)
+        ((normalConeToBase DY.subschemeι ≫ DY.subschemeι.liftCoborder) ⁻¹ᵁ c.W.val) hle).hom
+        (chartIncl (coborderIdeal DY.subschemeι) 1 c.W.val y) =
+      coneIncl DY.subschemeι 1 (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val)
         (Scheme.Modules.pullbackSection DY.subschemeι.liftCoborder
-          (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) c.W.1
-          (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1) le_rfl y) := by
+          (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) c.W.val
+          (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val) le_rfl y) := by
   refine (normalConeToDeformation_appLE_chartIncl DY.subschemeι c.W 1 y hle).trans ?_
   rw [toConormalExtAdd_of_nonneg _ zero_le_one]
   rfl
@@ -190,14 +190,14 @@ theorem normalConeToDeformation_appLE_chartIncl_one (c : Chart (coborderIdeal DY
 /-- The affine open `π⁻¹ g⁻¹ W` of the normal cone over a chart. -/
 abbrev Chart.coneAffine (c : Chart (coborderIdeal DY.subschemeι)) :
     (normalCone DY.subschemeι).affineOpens :=
-  ⟨(normalConeToBase DY.subschemeι ≫ DY.subschemeι.liftCoborder) ⁻¹ᵁ c.W.1,
+  ⟨(normalConeToBase DY.subschemeι ≫ DY.subschemeι.liftCoborder) ⁻¹ᵁ c.W.val,
     Stacks.RelativeSpec.isAffineOpen_toBase_preimage (normalConeSituation DY.subschemeι)
-      ⟨DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1, c.W.2.preimage _⟩⟩
+      ⟨DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val, c.W.property.preimage _⟩⟩
 
 omit hDY in
 /-- The affine open `c.coneAffine` lies in the preimage under `κ` of the chart `c.toAffine`. -/
 theorem coneAffine_le (c : Chart (coborderIdeal DY.subschemeι)) :
-    (c.coneAffine DY).1 ≤ normalConeToDeformation DY.subschemeι ⁻¹ᵁ c.toAffine.1 := by
+    (c.coneAffine DY).val ≤ normalConeToDeformation DY.subschemeι ⁻¹ᵁ c.toAffine.val := by
   rw [← Scheme.Hom.comp_preimage (normalConeToDeformation DY.subschemeι),
     normalConeToDeformation_toBase]
 
@@ -207,11 +207,11 @@ theorem comap_divisorStrict_eq_ker :
       (normalConeZeroSection DY).ker := by
   set A := (divisorStrict DY).comap (normalConeToDeformation DY.subschemeι)
   have hmemA : ∀ (c : Chart (coborderIdeal DY.subschemeι))
-      (y : ((extReesGradedAlgebra (coborderIdeal DY.subschemeι)).piece 1).val.obj (op c.W.1)),
-      coneIncl DY.subschemeι 1 (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1)
+      (y : ((extReesGradedAlgebra (coborderIdeal DY.subschemeι)).piece 1).val.obj (op c.W.val)),
+      coneIncl DY.subschemeι 1 (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val)
         (Scheme.Modules.pullbackSection DY.subschemeι.liftCoborder
-          (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) c.W.1
-          (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1) le_rfl y) ∈ A.ideal (c.coneAffine DY) := by
+          (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) c.W.val
+          (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val) le_rfl y) ∈ A.ideal (c.coneAffine DY) := by
     intro c y
     rw [Stacks.IdealSheaf.ideal_comap_appLE _ _ c.toAffine (c.coneAffine DY) (coneAffine_le DY c),
       ← normalConeToDeformation_appLE_chartIncl_one DY c y (coneAffine_le DY c)]
@@ -220,29 +220,30 @@ theorem comap_divisorStrict_eq_ker :
   · -- `A` lies in the ideal of `o(Y)`
     rw [← Scheme.IdealSheafData.map_bot, Scheme.IdealSheafData.le_map_iff_comap_le]
     have hcover : ⨆ c : Chart (coborderIdeal DY.subschemeι),
-        (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1) = ⊤ := by
+        (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val) = ⊤ := by
       refine eq_top_iff.2 fun y _ => ?_
       obtain ⟨_, ⟨c, rfl⟩, hy, -⟩ := Opens.isBasis_iff_nbhd.1 (isBasis_chart_preimage DY)
         (show y ∈ (⊤ : DY.subscheme.Opens) from trivial)
       exact Opens.mem_iSup.2 ⟨c, hy⟩
     refine Scheme.IdealSheafData.le_of_iSup_eq_top
       (fun c : Chart (coborderIdeal DY.subschemeι) =>
-        (⟨DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1, c.W.2.preimage _⟩ : DY.subscheme.affineOpens))
+        (⟨DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val,
+            c.W.property.preimage _⟩ : DY.subscheme.affineOpens))
       hcover fun c => ?_
-    have hle : DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1 ≤
-        normalConeZeroSection DY ⁻¹ᵁ (c.coneAffine DY).1 := by
+    have hle : DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val ≤
+        normalConeZeroSection DY ⁻¹ᵁ (c.coneAffine DY).val := by
       change _ ≤ (normalConeZeroSection DY ≫ normalConeToBase DY.subschemeι ≫
-        DY.subschemeι.liftCoborder) ⁻¹ᵁ c.W.1
+        DY.subschemeι.liftCoborder) ⁻¹ᵁ c.W.val
       rw [← Category.assoc, normalConeZeroSection_comp_normalConeToBase, Category.id_comp]
     rw [Stacks.IdealSheaf.ideal_comap_appLE _ _ (c.coneAffine DY) _ hle,
       Stacks.IdealSheaf.ideal_comap_appLE _ _ c.toAffine (c.coneAffine DY) (coneAffine_le DY c),
       strictDivisor_ideal, Ideal.map_span, Set.image_singleton, Ideal.map_span,
       Set.image_singleton, normalConeToDeformation_appLE_chartIncl_one]
     have h0 := normalConeZeroSection_app_coneIncl DY
-      ⟨DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1, c.W.2.preimage _⟩
+      ⟨DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val, c.W.property.preimage _⟩
       (Scheme.Modules.pullbackSection DY.subschemeι.liftCoborder
-        (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) c.W.1
-        (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1) le_rfl
+        (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) c.W.val
+        (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val) le_rfl
         (extReesOfMem (coborderIdeal DY.subschemeι) c.W 1 c.g
           (by rw [pow_one, c.span]; exact Ideal.mem_span_singleton_self _)))
     refine Ideal.span_le.2 ?_
@@ -252,17 +253,17 @@ theorem comap_divisorStrict_eq_ker :
   · -- the ideal of `o(Y)` lies in `A`
     have hfac := eq_comp_normalConeZeroSection_of_basis DY A.subschemeι
       (A.subschemeι ≫ normalConeToBase DY.subschemeι) rfl
-      (fun c : Chart (coborderIdeal DY.subschemeι) => DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1)
+      (fun c : Chart (coborderIdeal DY.subschemeι) => DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val)
       (isBasis_chart_preimage DY) fun c x => by
-        have hsurj : Function.Surjective (DY.subschemeι.liftCoborder.appLE c.W.1
-            (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.1) le_rfl).hom := by
+        have hsurj : Function.Surjective (DY.subschemeι.liftCoborder.appLE c.W.val
+            (DY.subschemeι.liftCoborder ⁻¹ᵁ c.W.val) le_rfl).hom := by
           rw [Scheme.Hom.appLE_preimage_self]
-          exact DY.subschemeι.liftCoborder.app_surjective c.W.1 c.W.2
+          exact DY.subschemeι.liftCoborder.app_surjective c.W.val c.W.property
         have : (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)).IsQuasicoherent :=
           reesPiece_isQuasicoherent _ _
         obtain ⟨y, rfl⟩ := Stacks.Conormal.pullbackSection_surjective DY.subschemeι.liftCoborder
-          (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) le_rfl c.W.2
-          (c.W.2.preimage _) hsurj x
+          (reesPiece (coborderIdeal DY.subschemeι) ((1 : ℕ) : ℤ)) le_rfl c.W.property
+          (c.W.property.preimage _) hsurj x
         have hmem := hmemA c y
         exact (RingHom.mem_ker).1
           ((Scheme.IdealSheafData.ker_subschemeι_app A (c.coneAffine DY)).ge hmem)

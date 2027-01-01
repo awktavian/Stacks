@@ -338,8 +338,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Two transports compose to a transport, followed by a morphism. -/
 theorem pullbackTransport_comp_pullbackTransport_assoc {T X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) {f g k : T ⟶ X} (h₁ : f = g) (h₂ : g = k)
-    {Z : Modules.{u, u} B S hS T.1 T.2} (q : (modulePullback B S hS k).obj M ⟶ Z) :
+    (M : Modules.{u, u} B S hS X.obj X.property) {f g k : T ⟶ X} (h₁ : f = g) (h₂ : g = k)
+    {Z : Modules.{u, u} B S hS T.obj T.property} (q : (modulePullback B S hS k).obj M ⟶ Z) :
     pullbackTransport M h₁ ≫ pullbackTransport M h₂ ≫ q =
       pullbackTransport M (h₁.trans h₂) ≫ q := by
   subst h₁ h₂
@@ -347,12 +347,14 @@ theorem pullbackTransport_comp_pullbackTransport_assoc {T X : AlgebraicSpaces B 
 
 /-- Transport along `rfl` is the identity. -/
 private theorem pullbackTransport_rfl {T X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) (f : T ⟶ X) : pullbackTransport M (rfl : f = f) = 𝟙 _ :=
+    (M : Modules.{u, u} B S hS X.obj X.property) (f : T ⟶ X) : pullbackTransport M (rfl : f =
+        f) = 𝟙 _ :=
   rfl
 
 /-- A transport, the inverse comparison, the comparison and the inverse transport cancel. -/
 theorem pullbackTransport_symm_comp_compInv_comp_compHom_comp_pullbackTransport
-    {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
+    {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶
+        Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
     {q : X ⟶ Z} (hq : f ≫ g = q) :
     pullbackTransport M hq.symm ≫ modulePullbackCompInv B S hS f g M ≫
         modulePullbackCompHom B S hS f g M ≫ pullbackTransport M hq = 𝟙 _ := by
@@ -363,7 +365,7 @@ theorem pullbackTransport_symm_comp_compInv_comp_compHom_comp_pullbackTransport
 /-- **The comparison `f^*g^*M ⟶ (f ≫ g)^*M` of Stacks 03LU is natural in `M`.** -/
 @[reassoc]
 theorem modulePullbackCompHom_naturality {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
+    (g : Y ⟶ Z) {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
     (modulePullback B S hS f).map ((modulePullback B S hS g).map φ) ≫
         modulePullbackCompHom B S hS f g N =
       modulePullbackCompHom B S hS f g M ≫ (modulePullback B S hS (f ≫ g)).map φ :=
@@ -372,7 +374,7 @@ theorem modulePullbackCompHom_naturality {X Y Z : AlgebraicSpaces B S hS} (f : X
 /-- The inverse comparison `(f ≫ g)^*M ⟶ f^*g^*M` of Stacks 03LU is natural in `M`. -/
 @[reassoc]
 theorem modulePullbackCompInv_naturality {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
+    (g : Y ⟶ Z) {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
     (modulePullback B S hS (f ≫ g)).map φ ≫ modulePullbackCompInv B S hS f g N =
       modulePullbackCompInv B S hS f g M ≫
         (modulePullback B S hS f).map ((modulePullback B S hS g).map φ) :=
@@ -380,15 +382,16 @@ theorem modulePullbackCompInv_naturality {X Y Z : AlgebraicSpaces B S hS} (f : X
 
 /-- The inverse comparison followed by the comparison, followed by a morphism. -/
 theorem modulePullbackCompInv_comp_compHom_assoc {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) {K : Modules.{u, u} B S hS X.1 X.2}
+    (g : Y ⟶
+        Z) (M : Modules.{u, u} B S hS Z.obj Z.property) {K : Modules.{u, u} B S hS X.obj X.property}
     (q : (modulePullback B S hS (f ≫ g)).obj M ⟶ K) :
     modulePullbackCompInv B S hS f g M ≫ modulePullbackCompHom B S hS f g M ≫ q = q := by
   rw [← Category.assoc, modulePullbackCompInv_comp_compHom, Category.id_comp]
 
 /-- The inverse image of the inverse comparison followed by that of the comparison. -/
 theorem modulePullback_map_compInv_comp_map_compHom_assoc {W X Y Z : AlgebraicSpaces B S hS}
-    (e : W ⟶ X) (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
-    {K : Modules.{u, u} B S hS W.1 W.2}
+    (e : W ⟶ X) (f : X ⟶ Y) (g : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
+    {K : Modules.{u, u} B S hS W.obj W.property}
     (q : (modulePullback B S hS e).obj ((modulePullback B S hS (f ≫ g)).obj M) ⟶ K) :
     (modulePullback B S hS e).map (modulePullbackCompInv B S hS f g M) ≫
         (modulePullback B S hS e).map (modulePullbackCompHom B S hS f g M) ≫ q = q := by
@@ -398,7 +401,7 @@ theorem modulePullback_map_compInv_comp_map_compHom_assoc {W X Y Z : AlgebraicSp
 /-- The associativity of Stacks 03LU, with the transport to the other bracketing. -/
 @[reassoc]
 theorem modulePullbackCompHom_comp_compHom {V W W' X : AlgebraicSpaces B S hS} (f : V ⟶ W)
-    (g : W ⟶ W') (k : W' ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (g : W ⟶ W') (k : W' ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property) :
     modulePullbackCompHom B S hS f g ((modulePullback B S hS k).obj M) ≫
         modulePullbackCompHom B S hS (f ≫ g) k M =
       (modulePullback B S hS f).map (modulePullbackCompHom B S hS g k M) ≫
@@ -410,7 +413,7 @@ theorem modulePullbackCompHom_comp_compHom {V W W' X : AlgebraicSpaces B S hS} (
 /-- The associativity of Stacks 03LU, read from the other bracketing. -/
 @[reassoc]
 theorem modulePullback_map_compHom_comp_compHom {V W W' X : AlgebraicSpaces B S hS} (f : V ⟶ W)
-    (g : W ⟶ W') (k : W' ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (g : W ⟶ W') (k : W' ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS f).map (modulePullbackCompHom B S hS g k M) ≫
         modulePullbackCompHom B S hS f (g ≫ k) M =
       modulePullbackCompHom B S hS f g ((modulePullback B S hS k).obj M) ≫
@@ -427,7 +430,8 @@ the transport along `A' ≫ ry ≫ hW = q ≫ ab`. -/
 theorem modulePullbackCompInv_chain_eq {V'' W'' W₀ V₀ U₀ X : AlgebraicSpaces B S hS}
     (A' : V'' ⟶ W'') (ry : W'' ⟶ W₀) (hW : W₀ ⟶ X) (A : V₀ ⟶ W₀) (rw : V'' ⟶ V₀)
     (ryU : V₀ ⟶ U₀) (ab : U₀ ⟶ X) {q₁ q₂ : V'' ⟶ W₀} (q : V'' ⟶ U₀)
-    (T : Modules.{u, u} B S hS X.1 X.2) (p₁ : A' ≫ ry = q₁) (p₂ : q₁ = q₂) (p₃ : q₂ = rw ≫ A)
+    (T : Modules.{u, u} B S hS X.obj X.property) (p₁ : A' ≫ ry = q₁) (p₂ : q₁ =
+        q₂) (p₃ : q₂ = rw ≫ A)
     (hY : A ≫ hW = ryU ≫ ab) (pq : rw ≫ ryU = q) (hY' : A' ≫ ry ≫ hW = q ≫ ab) :
     (modulePullback B S hS A').map (modulePullbackCompInv B S hS ry hW T) ≫
         modulePullbackCompHom B S hS A' ry ((modulePullback B S hS hW).obj T) ≫
@@ -692,7 +696,7 @@ theorem modulePullback_map_modulePullbackRepresentedQuasicoherentIso_hom_comp
       (quasicoherentPullbackCompIso B S hS h g N)))
     (compHom_comp_modulePullbackRepresentedQuasicoherentIso_hom B S hS h g N)
 
-variable {X : AlgebraicSpaces B S hS} (T : Modules.{u, u} B S hS X.1 X.2)
+variable {X : AlgebraicSpaces B S hS} (T : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The reading of a morphism `h^*𝒯 ⟶ N^a` along a composite** `h ≫ g` of morphisms of
 schemes: its inverse image along `g`, read through `g^*(N^a) ≅ (g^*N)^a`, then pulled back along
@@ -877,7 +881,7 @@ theorem comp_eq_comp_map_comp_inv {C D : Type*} [Category C] [Category D]
   rw [h1, reassoc_of% H, functor_map_hom_comp_map_hom]
 
 variable {W' W : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
-  (T : Modules.{u, u} B S hS X.1 X.2)
+  (T : Modules.{u, u} B S hS X.obj X.property)
   (hW : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ X)
   (y : W' ⟶ W)
   {N : (SheafOfModules.isQuasicoherent
@@ -891,7 +895,7 @@ variable {W' W : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
 /-- The comparison `(f ≫ g)^*M ≅ f^*g^*M` of Stacks 03LU at a module, with
 `AlgebraicGeometry.Space.modulePullbackCompInv` as its underlying morphism. -/
 def modulePullbackCompInvIso {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullback B S hS (f ≫ g)).obj M ≅
       (modulePullback B S hS f).obj ((modulePullback B S hS g).obj M) where
   hom := modulePullbackCompInv B S hS f g M
@@ -1097,7 +1101,7 @@ indexes them by the site of the space the module is given on.  The two agree, bu
 `XA` only after a projection of a constructor is reduced, and the kernel reduces
 `AlgebraicGeometry.Space.modulePullbackCompIso` -- the uniqueness of a left adjoint -- to decide
 it. -/
-theorem attachedModuleIsoPullback_hom (Tmo : Modules.{u, u} B S hS XA.1 XA.2)
+theorem attachedModuleIsoPullback_hom (Tmo : Modules.{u, u} B S hS XA.obj XA.property)
     (hWc : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ XA)
     (E₀ : (modulePullback B S hS hWc).obj Tmo ≅
       ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj N).obj) :
@@ -1359,7 +1363,7 @@ attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqual
 
 variable (s : RelativeProjSituation.{u, m})
   (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.1)
+  {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- The two morphisms `T'_U ⟶ X` into the chart, through `T'` and through `U`, agree with the
 morphism through `T`. -/
@@ -1448,7 +1452,7 @@ abbrev pointPresentationMap :
       rw [← Functor.map_comp, ← Functor.map_comp, s.alongPointChartMap_comp_toPoint])
 
 /-- The point `T_U ⟶ X` of the chart through `T`. -/
-abbrev chartPoint : yoneda.obj (Px.alongPoint f).U ⟶ s.space.1 := (Px.alongPoint f).toSpace ≫ f
+abbrev chartPoint : yoneda.obj (Px.alongPoint f).U ⟶ s.space.obj := (Px.alongPoint f).toSpace ≫ f
 
 /-- The point of the chart `T_U` through `T`, along the identity. -/
 theorem map_id_comp_chartPoint :
@@ -1496,7 +1500,7 @@ morphism of quasi-coherent modules:
 theorem baseChangeTwistPieceComparison_comp_liesOver_hom
     {X' : AlgebraicSpaces s.site s.base s.containsBase} (g : X' ⟶ s.space)
     {U V W : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {w : yoneda.obj W ⟶ s.space.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {w : yoneda.obj W ⟶ s.space.obj}
     (k : V ⟶ U) (k₀ : U ⟶ W) (hv : yoneda.map k ≫ u = v ≫ g.hom) (hu : yoneda.map k₀ ≫ w = u)
     (hv' : yoneda.map (k ≫ k₀) ≫ w = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
@@ -1524,7 +1528,7 @@ twists of `P` along `x` pulled back along `y₀`, and the comparison along `y₀
 theorem baseChangeTwistPieceComparison_hom_eq_of_eq_comp
     {X' : AlgebraicSpaces s.site s.base s.containsBase} (g : X' ⟶ s.space)
     {U V W : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {w : yoneda.obj W ⟶ s.space.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {w : yoneda.obj W ⟶ s.space.obj}
     (k : V ⟶ U) (k₀ : U ⟶ W) (k₁ : V ⟶ W) (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (hu : yoneda.map k₀ ≫ w = u) (hv₁ : yoneda.map k₁ ≫ w = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)

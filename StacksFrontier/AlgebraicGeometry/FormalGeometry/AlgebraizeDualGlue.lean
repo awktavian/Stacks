@@ -87,8 +87,9 @@ public theorem localAppOpen_map {X : Scheme.{u}} (U : X.Opens) {M N : X.Modules}
 
 /-- Every point of an open of a scheme has an affine open neighbourhood inside it. -/
 public theorem exists_affineOpen_mem_and_le {X : Scheme.{u}} (V : X.Opens) (x : X) (hx : x ∈ V) :
-    ∃ k : X.affineOpens, x ∈ k.1 ∧ k.1 ≤ V := by
-  obtain ⟨t, ⟨W, hW, rfl⟩, hxt, htV⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+    ∃ k : X.affineOpens, x ∈ k.val ∧ k.val ≤ V := by
+  obtain ⟨t, ⟨W, hW, rfl⟩, hxt, htV⟩ :=
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   exact ⟨⟨W, hW⟩, hxt, htV⟩
 
 /-- `Stacks.Algebraization.localAppOpenEquiv` acts on sections as the action of the forward
@@ -159,44 +160,44 @@ public theorem exists_glued_of_localAlgebraizations {X : Scheme.{u}} [IsLocallyN
     (Fsys : Stacks.Coherent.CoherentAdicSystems I)
     (α : ((completionFunctor X I).obj G).obj ⟶ Fsys.obj)
     (F : ∀ i : X.affineOpens,
-      AlgebraicGeometry.SheafOfModules.CoherentModules i.1.toScheme.ringCatSheaf)
-    (b : ∀ i : X.affineOpens, restrictCoherentModules i.1.ι G ⟶ F i)
+      AlgebraicGeometry.SheafOfModules.CoherentModules i.val.toScheme.ringCatSheaf)
+    (b : ∀ i : X.affineOpens, restrictCoherentModules i.val.ι G ⟶ F i)
     (β : ∀ i : X.affineOpens,
-      ((completionFunctor i.1.toScheme (I.comap i.1.ι)).obj (F i)).obj ≅
-        ((Stacks.Coherent.restrictFunctor I i.1.ι).obj Fsys).obj)
-    (hβ : ∀ i : X.affineOpens, restrictedSystemMapDual i.1.ι I G Fsys α =
-      ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map (b i)).hom ≫ (β i).hom)
-    (hK : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.1.ι)
-      (kernel (C := i.1.toScheme.Modules) (b i).hom))
-    (hC : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.1.ι)
-      (cokernel (C := i.1.toScheme.Modules) (b i).hom)) :
+      ((completionFunctor i.val.toScheme (I.comap i.val.ι)).obj (F i)).obj ≅
+        ((Stacks.Coherent.restrictFunctor I i.val.ι).obj Fsys).obj)
+    (hβ : ∀ i : X.affineOpens, restrictedSystemMapDual i.val.ι I G Fsys α =
+      ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map (b i)).hom ≫ (β i).hom)
+    (hK : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.val.ι)
+      (kernel (C := i.val.toScheme.Modules) (b i).hom))
+    (hC : ∀ i : X.affineOpens, IsPowerAnnihilated (I.comap i.val.ι)
+      (cokernel (C := i.val.toScheme.Modules) (b i).hom)) :
     ∃ (M : X.Modules)
-      (d : ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      (d : ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
         restrictCoherentModules (X.homOfLE hki) (F i) ≅
           restrictCoherentModules (X.homOfLE hkj) (F j))
-      (c : ∀ (i : X.affineOpens) (V : X.Opens), V ≤ i.1 →
-        (Γ(M, V) ≃ₗ[Γ(X, V)] Γ(coherentModulesPushforward i.1.ι (F i), V))),
+      (c : ∀ (i : X.affineOpens) (V : X.Opens), V ≤ i.val →
+        (Γ(M, V) ≃ₗ[Γ(X, V)] Γ(coherentModulesPushforward i.val.ι (F i), V))),
       (M.IsQuasicoherent ∧ _root_.SheafOfModules.IsCoherent M) ∧
-      (∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+      (∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
           restrictedAlgebraizationMapOfLE hki (b i) ≫ (d k i j hki hkj).hom =
             restrictedAlgebraizationMapOfLE hkj (b j)) ∧
-      (∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
-          ((completionFunctor k.1.toScheme (I.comap k.1.ι)).map (d k i j hki hkj).hom).hom ≫
+      (∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
+          ((completionFunctor k.val.toScheme (I.comap k.val.ι)).map (d k i j hki hkj).hom).hom ≫
               (restrictedAlgebraizationIsoOfLE I Fsys hkj (β j)).hom =
             (restrictedAlgebraizationIsoOfLE I Fsys hki (β i)).hom) ∧
-      (∀ (i : X.affineOpens) (V V' : X.Opens) (hV : V ≤ i.1) (h : V' ≤ V) (s : Γ(M, V)),
+      (∀ (i : X.affineOpens) (V V' : X.Opens) (hV : V ≤ i.val) (h : V' ≤ V) (s : Γ(M, V)),
           c i V' (h.trans hV) ((Scheme.Modules.presheaf M).map (homOfLE h).op s) =
-            (Scheme.Modules.presheaf (coherentModulesPushforward i.1.ι (F i))).map (homOfLE h).op
+            (Scheme.Modules.presheaf (coherentModulesPushforward i.val.ι (F i))).map (homOfLE h).op
               (c i V hV s)) ∧
-      ∀ (k i j : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1) (s : Γ(M, k.1)),
-          c j k.1 hkj s = Stacks.Coherent.localAppOpen k.1
-            (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl (c i k.1 hki s) := by
+      ∀ (k i j : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val) (s : Γ(M, k.val)),
+          c j k.val hkj s = Stacks.Coherent.localAppOpen k.val
+            (overlapRestrictIso hki hkj (d k i j hki hkj)).hom le_rfl (c i k.val hki s) := by
   obtain ⟨d, hd₁, hd₂, hdcoc⟩ :=
     exists_overlapComparison_of_localAlgebraizations I G Fsys α F b β hβ hK hC
-  set good : X.Opens → X.affineOpens → Prop := fun V i => IsAffineOpen V ∧ V ≤ i.1 with hgoodDef
-  have hgood : ∀ (V : X.Opens) (i : X.affineOpens), good V i → V ≤ i.1 := fun _ _ h => h.2
+  set good : X.Opens → X.affineOpens → Prop := fun V i => IsAffineOpen V ∧ V ≤ i.val with hgoodDef
+  have hgood : ∀ (V : X.Opens) (i : X.affineOpens), good V i → V ≤ i.val := fun _ _ h => h.2
   obtain ⟨e, hcoc, hres, hform⟩ := exists_sectionComparison_restrictionCompatible
-    (fun i : X.affineOpens => i.1) F good hgood
+    (fun i : X.affineOpens => i.val) F good hgood
     (fun V i j hi hj => d ⟨V, hi.1⟩ i j hi.2 hj.2)
     (fun V i j m hi hj hm => hdcoc ⟨V, hi.1⟩ i j m hi.2 hj.2 hm.2)
     (fun V V' i j hi hj hi' hj' h =>
@@ -206,26 +207,27 @@ public theorem exists_glued_of_localAlgebraizations {X : Scheme.{u}} [IsLocallyN
         (hd₁ ⟨V', hi'.1⟩ i j hi'.2 hj'.2) (hd₂ ⟨V', hi'.1⟩ i j hi'.2 hj'.2))
   obtain ⟨M, c, hq', hcoh, hcres, hchart⟩ :=
     Stacks.Modules.exists_coherent_glued_of_basisComparison
-      (fun i : X.affineOpens => i.1) (iSup_affineOpens_eq_top X)
-      (fun i => coherentModulesPushforward i.1.ι (F i))
-      (fun i => isQuasicoherent_restrict_coherentModulesPushforward i.1.ι (F i))
-      (fun i => isFiniteType_restrict_coherentModulesPushforward i.1.ι (F i))
-      (fun k : X.affineOpens => k.1) (fun k i => good k.1 i) (fun k i h => h.2)
+      (fun i : X.affineOpens => i.val) (iSup_affineOpens_eq_top X)
+      (fun i => coherentModulesPushforward i.val.ι (F i))
+      (fun i => isQuasicoherent_restrict_coherentModulesPushforward i.val.ι (F i))
+      (fun i => isFiniteType_restrict_coherentModulesPushforward i.val.ι (F i))
+      (fun k : X.affineOpens => k.val) (fun k i => good k.val i) (fun k i h => h.2)
       (fun i j V hV x hx => by
         obtain ⟨k, hxk, hkV⟩ := exists_affineOpen_mem_and_le V x hx
-        exact ⟨k, ⟨k.2, (hkV.trans hV).trans inf_le_left⟩,
-          ⟨k.2, (hkV.trans hV).trans inf_le_right⟩, hxk, hkV⟩)
+        exact ⟨k, ⟨k.property, (hkV.trans hV).trans inf_le_left⟩,
+          ⟨k.property, (hkV.trans hV).trans inf_le_right⟩, hxk, hkV⟩)
       (fun i j m V hV x hx => by
         obtain ⟨k, hxk, hkV⟩ := exists_affineOpen_mem_and_le V x hx
-        exact ⟨k, ⟨k.2, (hkV.trans hV).trans (inf_le_left.trans inf_le_left)⟩,
-          ⟨k.2, (hkV.trans hV).trans (inf_le_left.trans inf_le_right)⟩,
-          ⟨k.2, (hkV.trans hV).trans inf_le_right⟩, hxk, hkV⟩)
-      (fun k i j hki hkj => e k.1 i j hki hkj)
-      (fun k l i j hki hkj hli hlj h s => hres k.1 l.1 i j hki hkj hli hlj h s)
-      (fun k i j m hi hj hm s => hcoc k.1 i j m hi hj hm s)
+        exact ⟨k, ⟨k.property, (hkV.trans hV).trans (inf_le_left.trans inf_le_left)⟩,
+          ⟨k.property, (hkV.trans hV).trans (inf_le_left.trans inf_le_right)⟩,
+          ⟨k.property, (hkV.trans hV).trans inf_le_right⟩, hxk, hkV⟩)
+      (fun k i j hki hkj => e k.val i j hki hkj)
+      (fun k l i j hki hkj hli hlj h s => hres k.val l.val i j hki hkj hli hlj h s)
+      (fun k i j m hi hj hm s => hcoc k.val i j m hi hj hm s)
   refine ⟨M, d, fun i V hV => c i V hV, ⟨hq', hcoh⟩, hd₁, hd₂,
     fun i V V' hV h s => hcres i V V' hV h s, fun k i j hki hkj s => ?_⟩
-  exact (hchart k i j ⟨k.2, hki⟩ ⟨k.2, hkj⟩ s).trans (hform k.1 i j ⟨k.2, hki⟩ ⟨k.2, hkj⟩ _)
+  exact (hchart k i j ⟨k.property, hki⟩ ⟨k.property, hkj⟩ s).trans (hform k.val i j
+      ⟨k.property, hki⟩ ⟨k.property, hkj⟩ _)
 
 /-! ### An isomorphism of the restrictions from a family of linear equivalences -/
 
@@ -406,7 +408,7 @@ public theorem localApp_restrictDownIso {X : Scheme.{u}} {U W : X.Opens} (hWU : 
         Scheme.Modules.Hom.app ψ (X.homOfLE hWU ''ᵁ A) ≫
           (Scheme.Modules.presheaf N).map i₂.op := by
   subst hA
-  show Scheme.Modules.Hom.app ((restrictDownIso hWU M).hom ≫
+  change Scheme.Modules.Hom.app ((restrictDownIso hWU M).hom ≫
       (Scheme.Modules.restrictFunctor (X.homOfLE hWU)).map ψ ≫
         (restrictDownIso hWU N).inv) A = _
   rw [app_comp₃, restrictDownIso_hom_app hWU M A i₁, restrictDownIso_inv_app hWU N A i₂,

@@ -168,7 +168,7 @@ theorem not_forall_exists_discreteValuationSpecialization_residueField :
             (_ : IsFractionRing A K.carrier) (A_contained : B.Contains (Spec (.of A)))
             (s : Spec (.of A) ⟶ S) (j : K.siteObject ⟶ valuationObject B S hS A A_contained s)
             (g : yoneda.obj (valuationObject B S hS A A_contained s) ⟶ Y),
-            j.left.1 = Scheme.Spec.map (CommRingCat.ofHom (algebraMap A K.carrier)).op ∧
+            j.left.hom = Scheme.Spec.map (CommRingCat.ofHom (algebraMap A K.carrier)).op ∧
             yoneda.map j ≫ g = yonedaEquiv.symm K.value ≫ f ∧
             pointsMap B S hS (yoneda.obj (valuationObject B S hS A A_contained s)) g
                 ((schemePointRepresentative B S hS (valuationObject B S hS A A_contained s)
@@ -180,7 +180,7 @@ theorem not_forall_exists_discreteValuationSpecialization_residueField :
               (e : K.carrier ≃+* ((BigFppfOver.toScheme B S hS).obj U).residueField u)
               (t : K.siteObject ⟶ U),
               IsEtale B S hS a ∧
-                t.left.1 = Scheme.Spec.map (CommRingCat.ofHom e.symm.toRingHom).op ≫
+                t.left.hom = Scheme.Spec.map (CommRingCat.ofHom e.symm.toRingHom).op ≫
                     ((BigFppfOver.toScheme B S hS).obj U).fromSpecResidueField u ∧
                   a.app (Opposite.op K.siteObject) t = K.value := by
   intro h

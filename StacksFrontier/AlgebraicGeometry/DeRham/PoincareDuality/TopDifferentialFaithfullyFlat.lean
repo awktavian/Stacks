@@ -74,9 +74,9 @@ theorem rightDerived_map_deRham_d_eq_zero_of_faithfullyFlat {A A' : Type u} [Com
   obtain ⟨s, hs⟩ :=
     Stacks.AlgebraicGeometry.Tag01PFAffineExtend.exists_finset_affineOpens_iSup_eq_top (X := X)
   let : LinearOrder s := linearOrderOfSTO WellOrderingRel
-  let U : s → X.Opens := fun i => i.1.1
+  let U : s → X.Opens := fun i => i.val.val
   have hU : (⊤ : X.Opens) = ⨆ i, U i := hs.symm.trans iSup_subtype'
-  have hUaff : ∀ i, IsAffineOpen (U i) := fun i => i.1.2
+  have hUaff : ∀ i, IsAffineOpen (U i) := fun i => i.val.property
   have : IsSeparated f' := MorphismProperty.of_isPullback hsq inferInstance
   have : IsAffineHom g := MorphismProperty.of_isPullback hsq.flip inferInstance
   have hU' : (⊤ : X'.Opens) = ⨆ i, g ⁻¹ᵁ U i := by

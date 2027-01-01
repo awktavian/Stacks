@@ -75,7 +75,7 @@ public theorem exists_comap_eq_iff_comap_algebraMap_eq (𝔮 : PrimeSpectrum B) 
       comap (algebraMap A B) 𝔮 = p := by
   refine ⟨?_, fun h => ⟨preimageHomeomorphFiber A B p ⟨𝔮, h⟩, ?_⟩⟩
   · rintro ⟨q, rfl⟩
-    exact ((preimageHomeomorphFiber A B p).symm q).2
+    exact ((preimageHomeomorphFiber A B p).symm q).property
   · rw [← preimageHomeomorphFiber_symm_apply_coe, Homeomorph.symm_apply_apply]
 
 end PrimeSpectrum

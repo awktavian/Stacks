@@ -66,7 +66,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-  {x : GeometricPoint B S hS Y.1}
+  {x : GeometricPoint B S hS Y.obj}
 
 /-- The small étale neighbourhoods of the image under `f` of the geometric point attached to a
 lift `t` of `x̄` are the small étale neighbourhoods of `x̄`: the chart and the lift are the same
@@ -75,12 +75,12 @@ def liftImageNeighborhoodEquiv (t : GeometricPointLift B S hS f.hom x) :
     SmallEtaleNeighborhood (geometricPointMap f.hom (liftGeometricPoint B S hS f t)) ≌
       SmallEtaleNeighborhood x where
   functor :=
-    { obj A := ⟨A.chart, A.point, A.point_comp.trans t.2⟩
+    { obj A := ⟨A.chart, A.point, A.point_comp.trans t.property⟩
       map g := ⟨g.hom, g.point_comp⟩
       map_id _ := rfl
       map_comp _ _ := rfl }
   inverse :=
-    { obj A := ⟨A.chart, A.point, A.point_comp.trans t.2.symm⟩
+    { obj A := ⟨A.chart, A.point, A.point_comp.trans t.property.symm⟩
       map g := ⟨g.hom, g.point_comp⟩
       map_id _ := rfl
       map_comp _ _ := rfl }
@@ -107,39 +107,41 @@ lift of the geometric point attached to `t` into an étale chart `W` of `X` goes
 lift of `x̄` into `W` viewed as an étale chart of `Y`. -/
 def liftFiberPostcomp (t : GeometricPointLift B S hS f.hom x) :
     (liftSitePoint B S hS f t).fiber.Elements ⥤
-      (etaleSitePoint B S hS Y.1 x Y.2).fiber.Elements :=
-  (neighborhoodFiberElementsEquiv B S hS X.1 (liftGeometricPoint B S hS f t)).inverse ⋙
+      (etaleSitePoint B S hS Y.obj x Y.property).fiber.Elements :=
+  (neighborhoodFiberElementsEquiv B S hS X.obj (liftGeometricPoint B S hS f t)).inverse ⋙
     liftNeighborhoodPostcomp B S hS f hf t ⋙
-      (neighborhoodFiberElementsEquiv B S hS Y.1 x).functor
+      (neighborhoodFiberElementsEquiv B S hS Y.obj x).functor
 
 /-- The reindexing of elements is initial, postcomposition being initial on neighbourhoods. -/
 instance initial_liftFiberPostcomp (t : GeometricPointLift B S hS f.hom x) :
     (liftFiberPostcomp B S hS f hf t).Initial := by
   have : (liftNeighborhoodPostcomp B S hS f hf t ⋙
-      (neighborhoodFiberElementsEquiv B S hS Y.1 x).functor).Initial :=
+      (neighborhoodFiberElementsEquiv B S hS Y.obj x).functor).Initial :=
     Functor.initial_comp_equivalence _ _
-  have : (neighborhoodFiberElementsEquiv B S hS X.1
+  have : (neighborhoodFiberElementsEquiv B S hS X.obj
       (liftGeometricPoint B S hS f t)).inverse.IsEquivalence :=
-    (neighborhoodFiberElementsEquiv B S hS X.1
+    (neighborhoodFiberElementsEquiv B S hS X.obj
       (liftGeometricPoint B S hS f t)).symm.isEquivalence_functor
   exact Functor.initial_equivalence_comp
-    (neighborhoodFiberElementsEquiv B S hS X.1
+    (neighborhoodFiberElementsEquiv B S hS X.obj
       (liftGeometricPoint B S hS f t)).inverse
     (liftNeighborhoodPostcomp B S hS f hf t ⋙
-      (neighborhoodFiberElementsEquiv B S hS Y.1 x).functor)
+      (neighborhoodFiberElementsEquiv B S hS Y.obj x).functor)
 
 /-- On objects the reindexing is `AlgebraicGeometry.Space.pushLift`. -/
 theorem liftFiberPostcomp_obj (t : GeometricPointLift B S hS f.hom x)
-    (W : SmallEtale B S hS X.1) (w : (liftSitePoint B S hS f t).fiber.obj W) :
-    (liftFiberPostcomp B S hS f hf t).obj ⟨W, w⟩ =
-      ⟨(smallEtalePostcomp B S hS f hf).obj W, pushLift B S hS f hf W t w⟩ :=
+    (W : SmallEtale B S hS X.obj) (w : (liftSitePoint B S hS f t).fiber.obj W) :
+    (liftFiberPostcomp B S hS f hf t).obj ((liftSitePoint B S hS f t).fiber.elementsMk W w) =
+      (etaleSitePoint B S hS Y.obj x
+          Y.property).fiber.elementsMk ((smallEtalePostcomp B S hS f hf).obj W)
+        (pushLift B S hS f hf W t w) :=
   rfl
 
 /-- The reindexing of elements covers postcomposition of charts, on the nose. -/
 theorem liftFiberPostcomp_comp_π (t : GeometricPointLift B S hS f.hom x) :
     liftFiberPostcomp B S hS f hf t ⋙
-        CategoryOfElements.π (etaleSitePoint B S hS Y.1 x Y.2).fiber =
-      CategoryOfElements.π (liftSitePoint B S hS f t).fiber ⋙
+        Functor.Elements.π (etaleSitePoint B S hS Y.obj x Y.property).fiber =
+      Functor.Elements.π (liftSitePoint B S hS f t).fiber ⋙
         smallEtalePostcomp B S hS f hf :=
   rfl
 
@@ -152,12 +154,12 @@ a lift `t` of `x̄` of the restriction along `f` of a presheaf on the small éta
 the fibre of that presheaf at `x̄`, naturally in the presheaf. -/
 @[stacks 08GT "the fibre of a restriction at a lift"]
 def restrictionPresheafFiberIso (t : GeometricPointLift B S hS f.hom x) :
-    (Functor.whiskeringLeft (SmallEtale B S hS X.1)ᵒᵖ (SmallEtale B S hS Y.1)ᵒᵖ A).obj
+    (Functor.whiskeringLeft (SmallEtale B S hS X.obj)ᵒᵖ (SmallEtale B S hS Y.obj)ᵒᵖ A).obj
           (smallEtalePostcomp B S hS f hf).op ⋙
         (liftSitePoint B S hS f t).presheafFiber ≅
-      (etaleSitePoint B S hS Y.1 x Y.2).presheafFiber :=
+      (etaleSitePoint B S hS Y.obj x Y.property).presheafFiber :=
   colimIsoOfFinalPrecomp
-    (CategoryOfElements.π (etaleSitePoint B S hS Y.1 x Y.2).fiber).op
+    (Functor.Elements.π (etaleSitePoint B S hS Y.obj x Y.property).fiber).op
     (liftFiberPostcomp B S hS f hf t).op
 
 /-- On germs, `AlgebraicGeometry.Space.restrictionPresheafFiberIso` carries the germ at the lift
@@ -165,15 +167,16 @@ def restrictionPresheafFiberIso (t : GeometricPointLift B S hS f.hom x) :
 the chart `W` of `Y` and at the induced lift. -/
 @[stacks 08GT "the comparison on germs"]
 theorem restrictionPresheafFiberIso_toPresheafFiber (t : GeometricPointLift B S hS f.hom x)
-    (P : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ A) (W : SmallEtale B S hS X.1)
+    (P : (SmallEtale B S hS Y.obj)ᵒᵖ ⥤ A) (W : SmallEtale B S hS X.obj)
     (w : (liftSitePoint B S hS f t).fiber.obj W) :
     (liftSitePoint B S hS f t).toPresheafFiber W w
           ((smallEtalePostcomp B S hS f hf).op ⋙ P) ≫
         (restrictionPresheafFiberIso B S hS f hf t).hom.app P =
-      (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+      (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
         ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w) P :=
   Functor.Final.ι_colimitIso_hom (liftFiberPostcomp B S hS f hf t).op
-    ((CategoryOfElements.π (etaleSitePoint B S hS Y.1 x Y.2).fiber).op ⋙ P) (op ⟨W, w⟩)
+    ((Functor.Elements.π (etaleSitePoint B S hS Y.obj x Y.property).fiber).op ⋙ P)
+    (op ((liftSitePoint B S hS f t).fiber.elementsMk W w))
 
 end Fiber
 
@@ -183,7 +186,7 @@ its fibre at `x̄`, naturally in the sheaf. -/
 @[stacks 08GT "the fibre of a restriction of abelian sheaves at a lift"]
 def restrictionSheafFiberIso (t : GeometricPointLift B S hS f.hom x) :
     abelianEtaleRestriction B S hS f hf ⋙ (liftSitePoint B S hS f t).sheafFiber ≅
-      (etaleSitePoint B S hS Y.1 x Y.2).sheafFiber (A := AddCommGrpCat.{u}) :=
+      (etaleSitePoint B S hS Y.obj x Y.property).sheafFiber (A := AddCommGrpCat.{u}) :=
   NatIso.ofComponents
     (fun G => (restrictionPresheafFiberIso B S hS f hf t).app G.obj)
     (fun α => (restrictionPresheafFiberIso B S hS f hf t).hom.naturality α.hom)
@@ -193,12 +196,12 @@ the lift `t` of a section over an étale chart `W` of `X` to the germ at `x̄` o
 over `W` read as a chart of `Y`, at the induced lift. -/
 @[stacks 08GT "the comparison of abelian sheaf fibres on germs"]
 theorem restrictionSheafFiberIso_toPresheafFiber (t : GeometricPointLift B S hS f.hom x)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u})
-    (W : SmallEtale B S hS X.1) (w : (liftSitePoint B S hS f t).fiber.obj W) :
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u})
+    (W : SmallEtale B S hS X.obj) (w : (liftSitePoint B S hS f t).fiber.obj W) :
     (liftSitePoint B S hS f t).toPresheafFiber W w
           ((abelianEtaleRestriction B S hS f hf).obj G).obj ≫
         (restrictionSheafFiberIso B S hS f hf t).hom.app G =
-      (etaleSitePoint B S hS Y.1 x Y.2).toPresheafFiber
+      (etaleSitePoint B S hS Y.obj x Y.property).toPresheafFiber
         ((smallEtalePostcomp B S hS f hf).obj W) (pushLift B S hS f hf W t w) G.obj :=
   restrictionPresheafFiberIso_toPresheafFiber B S hS f hf t G.obj W w
 

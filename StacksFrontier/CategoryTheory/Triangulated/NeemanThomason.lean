@@ -204,6 +204,8 @@ theorem localizingClosure_inf_isCompactObject_eq_triangEnvelope [Nonempty ι] :
     have : ∀ (i : ι) (α : Type v),
         PreservesColimitsOfShape (Discrete α) (preadditiveCoyoneda.obj (op (G i))) :=
       fun i α ↦ preservesColimitsOfShape_discrete_of_isCompactObject (G i) α
+    have : HasCoproducts.{v} (ofObj G).localizingClosure.{v}.FullSubcategory :=
+      ⟨fun α ↦ inferInstance⟩
     refine triangEnvelope_obj_of_triangEnvelope_localizingClosureGen G (X := ⟨X, hX.1⟩) ?_
     -- [Stacks, Tag 09SR] inside `N`.
     rw [triangEnvelope_eq_isCompactObject_of_isWeakTriangulatedGenerator_ofObj

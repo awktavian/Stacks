@@ -73,6 +73,13 @@ The cohomology instances are discharged exactly as for `Cris(X/S)`: the objects 
 * [Stacks Project, Tag 07JJ](https://stacks.math.columbia.edu/tag/07JJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -153,8 +160,13 @@ The objects of `𝒞` form a `Type (u + 1)` and its morphisms a `Type u`, so the
 universe is `u + 1`, as for `Cris(X/S)`. -/
 
 /-- Abelian sheaves on `𝒞` admit sheafification, with the coefficients in the universe of the
-objects of `𝒞`. -/
-instance instHasSheafifyChaotic :
+objects of `𝒞`.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem instHasSheafifyChaotic :
     HasSheafify (chaoticTopology S) AddCommGrpCat.{u + 1} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat.{u + 1, u, u + 1} _
 

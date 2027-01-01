@@ -67,7 +67,7 @@ theorem openSubspacesOrderIso_and_isZariskiCover_iff
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F) :
     (∃! e : {G : Subfunctor F // IsOpenSubspace B S hS G} ≃o
         TopologicalSpace.Opens (points B S hS F),
-        ∀ G, (e G).1 = Set.range (pointsMap B S hS G.1.toFunctor G.1.ι)) ∧
+        ∀ G, (e G).carrier = Set.range (pointsMap B S hS G.val.toFunctor G.val.ι)) ∧
       ∀ (I : Type u) (X : I → Subfunctor F), (∀ i, IsOpenSubspace B S hS (X i)) →
         (IsZariskiCover B S hS I X ↔
           (⋃ i, Set.range (pointsMap B S hS (X i).toFunctor (X i).ι)) = Set.univ) :=

@@ -90,10 +90,10 @@ public theorem ideal_comap_of_isOpenImmersion [QuasiCompact (exceptionalCompleme
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion, ideal_eq, ideal_eq]
   refine Ideal.ext fun s ↦ Ideal.mem_comap.trans ?_
   exact (mem_supportedSectionsSubmodule_restrict_iff' j (exceptionalPreimage f b E)
-      (exceptionalPreimage f₂ b₂ E₂) hZ (SheafOfModules.unit (baseChange f b).ringCatSheaf) U.1
-      ((restrictUnitIso j).inv.app U.1 s)).symm.trans
+      (exceptionalPreimage f₂ b₂ E₂) hZ (SheafOfModules.unit (baseChange f b).ringCatSheaf) U.val
+      ((restrictUnitIso j).inv.app U.val s)).symm.trans
     (mem_supportedSectionsSubmodule_iso_iff (exceptionalPreimage f₂ b₂ E₂)
-      (restrictUnitIso j).symm U.1 s)
+      (restrictUnitIso j).symm U.val s)
 
 /-- **The strict transform of `Y` is the base change along `j` of the strict transform of
 `X`.** -/

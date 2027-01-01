@@ -123,11 +123,11 @@ variable {X : Scheme.{u}}
 This is Mathlib's `AlgebraicGeometry.Scheme.IdealSheafData.ker_subschemeι_app` read as a statement
 about the range of a morphism of sheaves of modules. -/
 theorem idealOfHom_kernelIdealSheafι (I : X.IdealSheafData) (V : X.affineOpens) :
-    idealOfHom (kernelIdealSheaf I : X.Modules) (kernelIdealSheafι I) V.1 = I.ideal V := by
+    idealOfHom (kernelIdealSheaf I : X.Modules) (kernelIdealSheafι I) V.val = I.ideal V := by
   apply le_antisymm
   · rintro y ⟨z, rfl⟩
     rw [← I.ker_subschemeι_app V]
-    exact z.2
+    exact z.property
   · intro y hy
     rw [← I.ker_subschemeι_app V] at hy
     exact ⟨Stacks.Divisors.mkKernelSection I y hy, rfl⟩

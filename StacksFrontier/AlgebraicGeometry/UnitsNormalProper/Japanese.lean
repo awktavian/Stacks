@@ -60,7 +60,7 @@ noncomputable def structMapLE {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶
 /-- For a morphism `f : X ⟶ Spec k` locally of finite type and an affine open `U` of `X`, the
 structural ring map `k →+* Γ(X, U)` is of finite type. -/
 theorem finiteType_structMapLE {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
-    [LocallyOfFiniteType f] (U : X.affineOpens) : (structMapLE f U.1).FiniteType := by
+    [LocallyOfFiniteType f] (U : X.affineOpens) : (structMapLE f U.val).FiniteType := by
   refine RingHom.FiniteType.comp ?_ (RingHom.FiniteType.of_surjective _ ?_)
   · exact HasRingHomProperty.appLE (P := @LocallyOfFiniteType) (Q := @RingHom.FiniteType)
       f ‹LocallyOfFiniteType f› ⟨⊤, isAffineOpen_top _⟩ U _

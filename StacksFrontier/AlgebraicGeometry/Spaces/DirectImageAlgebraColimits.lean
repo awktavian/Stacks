@@ -76,7 +76,7 @@ map of Stacks 03G8 and by nothing else
 preserves colimits and reflects isomorphisms, hence reflects the colimits it preserves. -/
 theorem preservesColimit_moduleDirectImage_of_schemeTarget (V : BigFppfOver B S hS)
     {Y : AlgebraicSpaces B S hS} (f : Y ⟶ schemeSpace V) (hf : IsAffineHom B S hS f.hom)
-    {D : K ⥤ Modules.{u, u} B S hS Y.1 Y.2} (hD : ∀ k, (D.obj k).IsQuasicoherentOnSite)
+    {D : K ⥤ Modules.{u, u} B S hS Y.obj Y.property} (hD : ∀ k, (D.obj k).IsQuasicoherentOnSite)
     [HasColimitsOfShape K
       (SheafOfModules.{u} (structureRingSheafDirectImage B S hS f))]
     [PreservesColimitsOfShape K

@@ -86,7 +86,7 @@ theorem nonempty_iso_algebraicSpaceStackMap_of_cover {Z Y : (BigFppfOver B S hS)
   have h1 := representingMap_comp B S hS _ _ _ (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (associatedMap B S hS (U i).ι).1 a.hom
+    (associatedMap B S hS (U i).ι).val a.hom
   rw [representingMap_associatedMap] at h1
   rw [← h1]
   refine (representingMap_congr_twoIso B S hS _ _ _ _

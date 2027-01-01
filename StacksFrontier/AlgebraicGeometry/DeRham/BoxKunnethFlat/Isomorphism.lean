@@ -59,8 +59,7 @@ namespace Stacks.Cohomology.BoxKunnethFlat
 
 attribute [local instance 2000] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y S : Scheme.{u}} (a : X ⟶ S) (b : Y ⟶ S)
 

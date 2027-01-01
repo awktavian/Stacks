@@ -55,7 +55,7 @@ public lemma flat_relation_decomposition
     (Ideal.quotientMap I' φ (Ideal.map_le_iff_le_comap.mp hI)).toAlgebra
   have : Module.Flat (B ⧸ I) (B' ⧸ I') := hflat
   let S := r.support
-  let x : S → (B' ⧸ I') := fun t => Ideal.Quotient.mk I' (r t.1)
+  let x : S → (B' ⧸ I') := fun t => Ideal.Quotient.mk I' (r t.val)
   have hscalar (b : B) (z : B') :
       Ideal.Quotient.mk I b • Ideal.Quotient.mk I' z =
       Ideal.Quotient.mk I' (φ b * z) := by
@@ -63,15 +63,15 @@ public lemma flat_relation_decomposition
       (Ideal.Quotient.mk I b) * Ideal.Quotient.mk I' z = _
     rw [Ideal.quotientMap_mk]
     exact (map_mul (Ideal.Quotient.mk I') (φ b) z).symm
-  have hrel : ∑ t : S, (Ideal.Quotient.mk I (f t.1)) • x t = 0 := by
+  have hrel : ∑ t : S, (Ideal.Quotient.mk I (f t.val)) • x t = 0 := by
     calc
-      ∑ t : S, (Ideal.Quotient.mk I (f t.1)) • x t =
+      ∑ t : S, (Ideal.Quotient.mk I (f t.val)) • x t =
           Ideal.Quotient.mk I' (r.sum (fun t a => a * φ (f t))) := by
         rw [Finsupp.sum, map_sum]
         calc
-          ∑ t : S, (Ideal.Quotient.mk I (f t.1)) • x t =
-              ∑ t : S, Ideal.Quotient.mk I' (φ (f t.1) * r t.1) :=
-            Finset.sum_congr rfl fun t _ => hscalar (f t.1) (r t.1)
+          ∑ t : S, (Ideal.Quotient.mk I (f t.val)) • x t =
+              ∑ t : S, Ideal.Quotient.mk I' (φ (f t.val) * r t.val) :=
+            Finset.sum_congr rfl fun t _ => hscalar (f t.val) (r t.val)
           _ = ∑ t ∈ S, Ideal.Quotient.mk I' (φ (f t) * r t) :=
             Finset.sum_coe_sort S fun t => Ideal.Quotient.mk I' (φ (f t) * r t)
           _ = ∑ t ∈ S, Ideal.Quotient.mk I' (r t * φ (f t)) :=
@@ -89,9 +89,9 @@ public lemma flat_relation_decomposition
   have hs_eval (j : Fin k) (t : S) : s j t = aLift t j := by simp [s, aLiftT]
   refine ⟨k, c, s, fun j => ?_, fun _ => Finsupp.support_onFinset_subset, fun t => ?_⟩
   · have hs : (s j).sum (fun t a => a * f t) =
-        ∑ t : S, aLift t j * f t.1 := by
+        ∑ t : S, aLift t j * f t.val := by
       rw [Finsupp.onFinset_sum _ fun _ => zero_mul _, ← Finset.sum_coe_sort]
-      exact Finset.sum_congr rfl fun t _ => congrArg (· * f t.1) (hs_eval j t)
+      exact Finset.sum_congr rfl fun t _ => congrArg (· * f t.val) (hs_eval j t)
     refine Ideal.Quotient.eq_zero_iff_mem.mp ?_
     rw [hs, map_sum]
     simpa only [map_sum, map_mul, ← haLift, mul_comm] using hb j

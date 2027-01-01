@@ -163,9 +163,9 @@ variable {hc : Space.ModulePushforwardCoherence B integerBase B.contains_integer
 
 /-- The base change of a relatively ample object is representable. -/
 theorem isRepresentable_baseChange_of_picardAmple {A : Space.PicardObject s₀}
-    (hA : Space.picardAmple hc s₀ A) : ((s₀).baseChange A.T).1.IsRepresentable :=
+    (hA : Space.picardAmple hc s₀ A) : ((s₀).baseChange A.T).obj.IsRepresentable :=
   have : ((schemeSpaceFunctor B integerBase B.contains_integerBase).obj
-      A.T.left).1.IsRepresentable :=
+      A.T.left).obj.IsRepresentable :=
     inferInstanceAs (yoneda.obj A.T.left).IsRepresentable
   hA.isRepresentable
 
@@ -174,13 +174,13 @@ to the form `AlgebraicGeometry.schemeOverIntegers` produces. -/
 def ampleModel {A : Space.PicardObject s₀} (hA : Space.picardAmple hc s₀ A) :
     BigFppfOver B integerBase B.contains_integerBase :=
   haveI := isRepresentable_baseChange_of_picardAmple hA
-  (schemeOverIntegers B).obj ((s₀).baseChange A.T).1.reprX.left
+  (schemeOverIntegers B).obj ((s₀).baseChange A.T).obj.reprX.left
 
 /-- The scheme model represents `X_T`. -/
 def ampleModelIso {A : Space.PicardObject s₀} (hA : Space.picardAmple hc s₀ A) :
-    yoneda.obj (ampleModel hA) ≅ ((s₀).baseChange A.T).1 :=
+    yoneda.obj (ampleModel hA) ≅ ((s₀).baseChange A.T).obj :=
   haveI := isRepresentable_baseChange_of_picardAmple hA
-  yoneda.mapIso (integerNormIso _) ≪≫ ((s₀).baseChange A.T).1.reprW
+  yoneda.mapIso (integerNormIso _) ≪≫ ((s₀).baseChange A.T).obj.reprW
 
 /-- The scheme model represents `X_T`, as an isomorphism of algebraic spaces. -/
 def ampleModelSpaceIso {A : Space.PicardObject s₀} (hA : Space.picardAmple hc s₀ A) :

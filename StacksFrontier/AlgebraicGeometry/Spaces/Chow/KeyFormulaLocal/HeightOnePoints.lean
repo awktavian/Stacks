@@ -138,7 +138,7 @@ theorem exists_primeDivisor_of_heightOnePrime (W : SmallEtale B S hS X) (u : cha
         chartSchemeToPoints B S hS X W u ∈ Z.support B S hS X := by
   refine exists_primeDivisor_of_coheight_eq_one_of_specializes B S hS hX hdec W
     (Stacks.Chow.specializes_intermediatePointOfHeightOnePrime u 𝔮) ?_
-  exact (Stacks.Chow.coheight_fromSpecStalk_eq_height u ⟨𝔮.1, 𝔮.2.1⟩).trans 𝔮.2.2
+  exact (Stacks.Chow.coheight_fromSpecStalk_eq_height u ⟨𝔮.val, 𝔮.property.1⟩).trans 𝔮.property.2
 
 include hX hdec in
 /-- **Every prime divisor through the image of a chart point is reached by a height-one prime of

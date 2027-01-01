@@ -182,26 +182,26 @@ private theorem exists_specializes_of_baseChange_field (k K : Type u) [Field k] 
   let comp : irreducibleComponents ↑(pullback (C := Scheme.{u}) qc α) :=
     ⟨irreducibleComponent pc, irreducibleComponent_mem_irreducibleComponents pc⟩
   let r := genericPoints.ofComponent comp
-  have hr : IsGenericPoint r.1 (comp : Set ↑(pullback (C := Scheme.{u}) qc α)) :=
+  have hr : IsGenericPoint r.val (comp : Set ↑(pullback (C := Scheme.{u}) qc α)) :=
     genericPoints.isGenericPoint_ofComponent comp
   have : IrreducibleSpace I.subscheme := irreducibleSpace_subscheme_closure (π p)
   have hcomp : πc '' (comp : Set ↑(pullback (C := Scheme.{u}) qc α)) = Set.univ := by
     simpa only [irreducibleComponents_eq_singleton, Set.mem_singleton_iff] using
-      mapsTo_irreducibleComponents_baseChange k K I.subscheme qc comp.2
-  have hmr : m r.1 ⤳ p := by
+      mapsTo_irreducibleComponents_baseChange k K I.subscheme qc comp.property
+  have hmr : m r.val ⤳ p := by
     rw [← hpc]
     exact (hr.specializes mem_irreducibleComponent).map m.continuous
-  have hrbase : π (m r.1) = π p := by
+  have hrbase : π (m r.val) = π p := by
     refine ((hmr.map π.continuous).antisymm (specializes_iff_mem_closure.mpr ?_)).eq
     rw [← hj]
-    exact ⟨πc r.1, (hom_congr_apply hm r.1).symm⟩
+    exact ⟨πc r.val, (hom_congr_apply hm r.val).symm⟩
   obtain ⟨yc, hyc⟩ : y ∈ Set.range j := by
     rw [hj]
     exact hpy.mem_closure
   obtain ⟨rc, hrc, hrcy⟩ : yc ∈ πc '' (comp : Set ↑(pullback (C := Scheme.{u}) qc α)) := by
     rw [hcomp]
     trivial
-  refine ⟨m rc, (hmin (m r.1) hmr hrbase).trans ((hr.specializes hrc).map m.continuous), ?_⟩
+  refine ⟨m rc, (hmin (m r.val) hmr hrbase).trans ((hr.specializes hrc).map m.continuous), ?_⟩
   calc
     π (m rc) = j (πc rc) := hom_congr_apply hm rc
     _ = y := by rw [hrcy, hyc]
@@ -394,7 +394,7 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
   have hxiGeneric :
       IsGenericPoint (⟨D.xi, subset_closure rfl⟩ : closure ({D.xi} : Set D.X_T)) Set.univ := by
     refine isGenericPoint_iff_specializes.mpr fun y => ⟨fun _ => by simp, fun _ => ?_⟩
-    exact (subtype_specializes_iff _ _).2 (isGenericPoint_closure.specializes y.2)
+    exact (subtype_specializes_iff _ _).2 (isGenericPoint_closure.specializes y.property)
   have hxiV : (⟨D.xi, subset_closure rfl⟩ : closure ({D.xi} : Set D.X_T)) ∈ V := by
     exact (hxiGeneric.mem_open_set_iff hVopen).2 (by simpa using hVnonempty)
   let φ : I_X.subscheme → closure ({D.xi} : Set D.X_T) := fun z ↦
@@ -404,7 +404,7 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
   obtain ⟨z, hzi⟩ : D.xi ∈ Set.range I_X.subschemeι := by
     rw [hXrange]
     exact subset_closure rfl
-  have hzV₀ : z ∈ V₀.1 := by
+  have hzV₀ : z ∈ V₀.carrier := by
     have hφz : φ z = ⟨D.xi, subset_closure rfl⟩ := Subtype.ext hzi
     change φ z ∈ V
     rwa [hφz]
@@ -465,8 +465,8 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
         rw [hk, htFib, Scheme.Hom.fiberι_asFiber, ht₀]
     rw [← hkpre]
     exact htClosed.preimage hkcont
-  have ht₀'W : t₀' ∈ W.1 :=
-    mem_of_isGenericPoint_univ hgenT₀ W.2 hWnonempty
+  have ht₀'W : t₀' ∈ W.carrier :=
+    mem_of_isGenericPoint_univ hgenT₀ W.is_open' hWnonempty
   have hgenericNotS : g₀ t₀' ≠ P.s := by
     change D.g (j t₀') ≠ P.s
     rw [ht₀']
@@ -484,7 +484,7 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
     rw [hb] at h
     simpa using h
   let xD : D.X_T := I_X.subschemeι (V₀.ι vZ)
-  have hxV : xD ∈ (Subtype.val '' V : Set D.X_T) := ⟨φ vZ.1, vZ.2, rfl⟩
+  have hxV : xD ∈ (Subtype.val '' V : Set D.X_T) := ⟨φ vZ.val, vZ.property, rfl⟩
   have hxbase : D.toT xD = j wZ := by
     have hcomp : j (fV vZ) = D.toT xD := hom_congr_apply hfVcomp vZ
     rw [hfvZ] at hcomp
@@ -503,10 +503,10 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
     rw [D.toT.fiberι_fiberHomeo_symm]
     exact hxV
   obtain ⟨etaE⟩ := nonempty_genericPoints_of_isLocallyClosed hEloc ⟨xF, hxFE⟩
-  let eta : D.toT.fiber sZ := etaE.1.1
+  let eta : D.toT.fiber sZ := etaE.val.val
   let etaX : D.X_T := D.toT.fiberι sZ eta
   have hetaBase : D.toT etaX = sZ := D.toT.apply_fiberι sZ eta
-  have hetaXV : etaX ∈ (Subtype.val '' V : Set D.X_T) := etaE.1.2
+  have hetaXV : etaX ∈ (Subtype.val '' V : Set D.X_T) := etaE.val.property
   have hetaAss : etaX ∈ Stacks.Divisors.relativeAssassin D.toT F :=
     hVass sZ ⟨etaX, hetaXV, hetaBase⟩ etaE
   let kT := i ≫ j
@@ -520,11 +520,11 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
   let p := genericPoints.ofComponent comp
   let r := pullback.fst D.toT kT
   let q := pullback.snd D.toT kT
-  let xi₁ : ↑(pullback (C := Scheme.{u}) D.toT kT) := Tr.SpecTensorTo p.1
+  let xi₁ : ↑(pullback (C := Scheme.{u}) D.toT kT) := Tr.SpecTensorTo p.val
   have hrxi : r xi₁ = etaX :=
-    (Tr.fst_SpecTensorTo_apply p.1).trans (by simpa [Tr] using hb₀)
+    (Tr.fst_SpecTensorTo_apply p.val).trans (by simpa [Tr] using hb₀)
   have hqxi : q xi₁ = zZ :=
-    (Tr.snd_SpecTensorTo_apply p.1).trans (by simpa [Tr] using hc₀)
+    (Tr.snd_SpecTensorTo_apply p.val).trans (by simpa [Tr] using hc₀)
   let D₁ : ImpurityDiagram P := by
     refine
       { T := Z
@@ -547,13 +547,13 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
     rw [mem_relativeAssassin_pullback_iff]
     refine ⟨by rw [show r xi₁ = etaX from hrxi]; exact hetaAss, ?_⟩
     have he : (⟨Scheme.Pullback.Triplet.ofPoint xi₁, Scheme.Pullback.SpecOfPoint xi₁⟩ :
-        Σ T : Scheme.Pullback.Triplet D.toT kT, Spec T.tensor) = ⟨Tr, p.1⟩ :=
-      (Scheme.Pullback.carrierEquiv (f := D.toT) (g := kT)).apply_symm_apply ⟨Tr, p.1⟩
+        Σ T : Scheme.Pullback.Triplet D.toT kT, Spec T.tensor) = ⟨Tr, p.val⟩ :=
+      (Scheme.Pullback.carrierEquiv (f := D.toT) (g := kT)).apply_symm_apply ⟨Tr, p.val⟩
     let Good : (Σ T : Scheme.Pullback.Triplet D.toT kT, Spec T.tensor) → Prop := fun w =>
       ∃ C ∈ irreducibleComponents (Spec w.1.tensor), IsGenericPoint w.2 C
     change Good ⟨Scheme.Pullback.Triplet.ofPoint xi₁, Scheme.Pullback.SpecOfPoint xi₁⟩
-    exact he.symm ▸ (show Good ⟨Tr, p.1⟩ from
-      ⟨comp, comp.2, genericPoints.isGenericPoint_ofComponent comp⟩)
+    exact he.symm ▸ (show Good ⟨Tr, p.val⟩ from
+      ⟨comp, comp.property, genericPoints.isGenericPoint_ofComponent comp⟩)
   let eQ : D₁.pulledBack P ≅ (Scheme.Modules.pullback r).obj F :=
     (Scheme.Modules.pullbackComp r D.toX).symm.app P.F
   have hxiAss₁ : xi₁ ∈ Stacks.Divisors.relativeAssassin q (D₁.pulledBack P) := by
@@ -562,7 +562,7 @@ theorem exists_isImpurity_quasiFiniteAt (P : PrePureSituation.{u}) [IsLocallyNoe
   have hxiEta : D.xi ⤳ etaX := by
     obtain ⟨v, hv, hvEta⟩ := hetaXV
     rw [← hvEta]
-    exact specializes_iff_mem_closure.mpr v.2
+    exact specializes_iff_mem_closure.mpr v.property
   have hdisj : closure ({xi₁} : Set ↑(pullback (C := Scheme.{u}) D.toT kT)) ∩
       Set.range (q.fiberι xZ) = ∅ := by
     refine Set.eq_empty_iff_forall_notMem.mpr fun y hy => ?_

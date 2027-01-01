@@ -467,25 +467,25 @@ noncomputable def stalkExtensionByZeroBackwardComponent
       p.presheafFiber.obj (extensionByZeroPresheaf X U G).presheaf := by
   let q := p.over x
   refine q.presheafFiberDesc (fun W w => extensionByZeroSectionEmbedding X U G W.left W.hom ≫
-    p.toPresheafFiber W.left w.1 (extensionByZeroPresheaf X U G).presheaf) ?_
+    p.toPresheafFiber W.left w.val (extensionByZeroPresheaf X U G).presheaf) ?_
   intro W W' g w
   change (FunctorToTypes.fromOverSubfunctor p.fiber x).toFunctor.obj W at w
   let f := g.left
   calc
     _ = (G.val.presheaf.map g.op ≫
         extensionByZeroSectionEmbedding X U G W.left W.hom) ≫
-          p.toPresheafFiber W.left w.1 (extensionByZeroPresheaf X U G).presheaf := by
+          p.toPresheafFiber W.left w.val (extensionByZeroPresheaf X U G).presheaf := by
       simp only [Category.assoc]
     _ = (extensionByZeroSectionEmbedding X U G W'.left W'.hom ≫
         (extensionByZeroPresheaf X U G).presheaf.map f.op) ≫
-          p.toPresheafFiber W.left w.1 (extensionByZeroPresheaf X U G).presheaf :=
+          p.toPresheafFiber W.left w.val (extensionByZeroPresheaf X U G).presheaf :=
       congrArg (fun k => k ≫
-        p.toPresheafFiber W.left w.1 (extensionByZeroPresheaf X U G).presheaf)
+        p.toPresheafFiber W.left w.val (extensionByZeroPresheaf X U G).presheaf)
         (extensionByZeroSectionEmbedding_over_naturality X U G g).symm
     _ = extensionByZeroSectionEmbedding X U G W'.left W'.hom ≫
-        p.toPresheafFiber W'.left (p.fiber.map f w.1)
+        p.toPresheafFiber W'.left (p.fiber.map f w.val)
           (extensionByZeroPresheaf X U G).presheaf := by
-      rw [Category.assoc, p.toPresheafFiber_w f w.1 (extensionByZeroPresheaf X U G).presheaf]
+      rw [Category.assoc, p.toPresheafFiber_w f w.val (extensionByZeroPresheaf X U G).presheaf]
     _ = _ := rfl
 
 /-- The map from the direct sum of the stalks of `G` above `p` to the stalk of
@@ -509,7 +509,7 @@ lemma stalkExtensionByZeroBackwardComponent_toPresheafFiber
     (p.over x).toPresheafFiber W w G.val.presheaf ≫
         stalkExtensionByZeroBackwardComponent X p U G x =
       extensionByZeroSectionEmbedding X U G W.left W.hom ≫
-        p.toPresheafFiber W.left w.1 (extensionByZeroPresheaf X U G).presheaf := by
+        p.toPresheafFiber W.left w.val (extensionByZeroPresheaf X U G).presheaf := by
   unfold stalkExtensionByZeroBackwardComponent
   exact (p.over x).toPresheafFiber_presheafFiberDesc _ _ W w
 
@@ -566,18 +566,18 @@ lemma stalkExtensionByZeroBackward_hom (X : RingedSite.{c, u, u})
           stalkExtensionByZeroForward X p U G) := by
             rw [stalkExtensionByZeroBackward, Sigma.ι_comp_desc]
     _ = (extensionByZeroSectionEmbedding X U G V φ ≫
-        p.toPresheafFiber V w.1 (extensionByZeroPresheaf X U G).presheaf) ≫
+        p.toPresheafFiber V w.val (extensionByZeroPresheaf X U G).presheaf) ≫
           stalkExtensionByZeroForward X p U G := by
             rw [← Category.assoc, stalkExtensionByZeroBackwardComponent_toPresheafFiber]
             rfl
     _ = extensionByZeroSectionEmbedding X U G V φ ≫
-        extensionByZeroStageToStalks X p U G V w.1 := by
+        extensionByZeroStageToStalks X p U G V w.val := by
             rw [Category.assoc, stalkExtensionByZeroForward_toPresheafFiber]
     _ = (p.over x).toPresheafFiber (Over.mk φ) wq G.val.presheaf ≫
         Sigma.ι (fun z : p.fiber.obj U => (p.over z).presheafFiber.obj G.val.presheaf) x := by
-            rw [extensionByZeroStageToStalks_comp_embedding_of_eq X p U G V w.1 φ x]
+            rw [extensionByZeroStageToStalks_comp_embedding_of_eq X p U G V w.val φ x]
             · rfl
-            · exact (FunctorToTypes.mem_fromOverSubfunctor_iff _ _ _).1 w.2
+            · exact (FunctorToTypes.mem_fromOverSubfunctor_iff _ _ _).1 w.property
 
 /-- The two maps compose to the identity of the stalk of `extensionByZeroPresheaf`. -/
 lemma stalkExtensionByZeroForward_hom (X : RingedSite.{c, u, u})

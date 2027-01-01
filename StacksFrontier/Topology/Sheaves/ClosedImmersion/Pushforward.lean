@@ -229,7 +229,7 @@ namespace Stacks
 consumers below `Z` is the closed subset of Stacks 00AH, but nothing in the definition uses
 closedness. -/
 def subsetInclusion (X : TopCat.{u}) (Z : Set X) : TopCat.of Z ⟶ X :=
-  TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩
+  TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩
 
 /-- The inclusion of a subset is an inducing map: `Z` carries the subspace topology. -/
 lemma subsetInclusion_isInducing (X : TopCat.{u}) (Z : Set X) :

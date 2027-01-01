@@ -42,10 +42,10 @@ local instance hasLimitsOfSize_moduleCat_lisseRestrictScalars (Λ : Type) [Ring 
     HasLimitsOfSize.{u, u} (ModuleCat.{u + 1} Λ) :=
   ModuleCat.hasLimitsOfSize.{u, u, u + 1, 0}
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {R S : Type} [CommRing R] [CommRing S] [Finite R] [Finite S] (ρ : R →+* S)
-  {P : FiniteTypeContinuousModule.{0, u + 1, u + 1} S (EtaleFundamentalGroup X.1 x)}
-  {P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.1 x)}
+  {P : FiniteTypeContinuousModule.{0, u + 1, u + 1} S (EtaleFundamentalGroup X.obj x)}
+  {P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} R (EtaleFundamentalGroup X.obj x)}
 
 /-- The forgetful functor from finite continuous modules to finite discrete modules. -/
 local notation "φ" => finiteTypeContinuousModuleForgetAbelian
@@ -55,11 +55,12 @@ local notation "𝔈" => canonicalFiniteLocallyConstantAbelianSheafEquivalence B
 
 /-- **A scalar-compatible map of the underlying discrete modules gives a map of lisse sheaves of
 `R`-modules** `res_ρ ℱ_P ⟶ ℱ_{P'}`: it is `E⁻¹(θ)` on sections. -/
-def lisseSheafRestrictScalarsHom (θ : (φ S (EtaleFundamentalGroup X.1 x)).obj P ⟶
-      (φ R (EtaleFundamentalGroup X.1 x)).obj P')
+def lisseSheafRestrictScalarsHom (θ : (φ S (EtaleFundamentalGroup X.obj x)).obj P ⟶
+      (φ R (EtaleFundamentalGroup X.obj x)).obj P')
     (hθ : ∀ c : R, (φ S _).map (finiteTypeContinuousModuleSMul S P (ρ c)) ≫ θ =
       θ ≫ (φ R _).map (finiteTypeContinuousModuleSMul R P' c)) :
-    (sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.restrictScalars.{u + 1} ρ)).obj
+    (sheafCompose (SmallEtale.topology B X.obj X.property)
+        (ModuleCat.restrictScalars.{u + 1} ρ)).obj
         ((lisseSheaf B X x S).obj P) ⟶ (lisseSheaf B X x R).obj P' :=
   ObjectProperty.homMk
     { app := fun U => ConcreteCategory.ofHom (C := ModuleCat.{u + 1} R) (show
@@ -84,12 +85,13 @@ def lisseSheafRestrictScalarsHom (θ : (φ S (EtaleFundamentalGroup X.1 x)).obj 
 
 /-- **A scalar-compatible map of the underlying discrete modules gives a map of lisse sheaves of
 `R`-modules** `ℱ_{P'} ⟶ res_ρ ℱ_P`. -/
-def lisseSheafRestrictScalarsInvHom (θ : (φ R (EtaleFundamentalGroup X.1 x)).obj P' ⟶
-      (φ S (EtaleFundamentalGroup X.1 x)).obj P)
+def lisseSheafRestrictScalarsInvHom (θ : (φ R (EtaleFundamentalGroup X.obj x)).obj P' ⟶
+      (φ S (EtaleFundamentalGroup X.obj x)).obj P)
     (hθ : ∀ c : R, (φ R _).map (finiteTypeContinuousModuleSMul R P' c) ≫ θ =
       θ ≫ (φ S _).map (finiteTypeContinuousModuleSMul S P (ρ c))) :
     (lisseSheaf B X x R).obj P' ⟶
-      (sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.restrictScalars.{u + 1} ρ)).obj
+      (sheafCompose (SmallEtale.topology B X.obj X.property)
+          (ModuleCat.restrictScalars.{u + 1} ρ)).obj
         ((lisseSheaf B X x S).obj P) :=
   ObjectProperty.homMk
     { app := fun U => ConcreteCategory.ofHom (C := ModuleCat.{u + 1} R) (show
@@ -114,11 +116,12 @@ def lisseSheafRestrictScalarsInvHom (θ : (φ R (EtaleFundamentalGroup X.1 x)).o
 
 /-- **`res_ρ ℱ_P ≅ ℱ_{P'}`** for an identification `θ` of the underlying finite discrete
 `π₁`-modules compatible with the scalars, on the small étale site of Stacks 021B. -/
-def lisseSheafRestrictScalarsIso (θ : (φ S (EtaleFundamentalGroup X.1 x)).obj P ≅
-      (φ R (EtaleFundamentalGroup X.1 x)).obj P')
+def lisseSheafRestrictScalarsIso (θ : (φ S (EtaleFundamentalGroup X.obj x)).obj P ≅
+      (φ R (EtaleFundamentalGroup X.obj x)).obj P')
     (hθ : ∀ c : R, (φ S _).map (finiteTypeContinuousModuleSMul S P (ρ c)) ≫ θ.hom =
       θ.hom ≫ (φ R _).map (finiteTypeContinuousModuleSMul R P' c)) :
-    (sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.restrictScalars.{u + 1} ρ)).obj
+    (sheafCompose (SmallEtale.topology B X.obj X.property)
+        (ModuleCat.restrictScalars.{u + 1} ρ)).obj
         ((lisseSheaf B X x S).obj P) ≅ (lisseSheaf B X x R).obj P' where
   hom := lisseSheafRestrictScalarsHom B X x ρ θ.hom hθ
   inv := lisseSheafRestrictScalarsInvHom B X x ρ θ.inv fun c => by
@@ -144,15 +147,16 @@ def lisseSheafRestrictScalarsIso (θ : (φ S (EtaleFundamentalGroup X.1 x)).obj 
 /-- **`res_ρ ℱ_P ≅ ℱ_{P'}` on Mathlib's small étale site**, for an identification `θ` of the
 underlying finite discrete `π₁`-modules compatible with the scalars. Restriction of scalars
 commutes on the nose with the restriction along the dense subsite. -/
-def lisseEtaleSheafRestrictScalarsIso (θ : (φ S (EtaleFundamentalGroup X.1 x)).obj P ≅
-      (φ R (EtaleFundamentalGroup X.1 x)).obj P')
+def lisseEtaleSheafRestrictScalarsIso (θ : (φ S (EtaleFundamentalGroup X.obj x)).obj P ≅
+      (φ R (EtaleFundamentalGroup X.obj x)).obj P')
     (hθ : ∀ c : R, (φ S _).map (finiteTypeContinuousModuleSMul S P (ρ c)) ≫ θ.hom =
       θ.hom ≫ (φ R _).map (finiteTypeContinuousModuleSMul R P' c)) :
-    (etaleModuleRestrictScalars ρ X.1).obj ((lisseEtaleSheaf B X x S).obj P) ≅
+    (etaleModuleRestrictScalars ρ X.obj).obj ((lisseEtaleSheaf B X x S).obj P) ≅
       (lisseEtaleSheaf B X x R).obj P' :=
-  let ΦS := SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} S)
-  let ΦR := SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} R)
-  let resB := sheafCompose (SmallEtale.topology B X.1 X.2) (ModuleCat.restrictScalars.{u + 1} ρ)
+  let ΦS := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} S)
+  let ΦR := SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} R)
+  let resB := sheafCompose (SmallEtale.topology B X.obj X.property)
+    (ModuleCat.restrictScalars.{u + 1} ρ)
   (ΦR.counitIso.app _).symm ≪≫
     ΦR.functor.mapIso (Iso.refl (resB.obj (ΦS.inverse.obj (ΦS.functor.obj
         ((lisseSheaf B X x S).obj P)))) ≪≫

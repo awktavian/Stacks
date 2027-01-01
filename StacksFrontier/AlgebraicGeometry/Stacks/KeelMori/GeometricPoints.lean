@@ -78,9 +78,9 @@ theorem exists_obj_of_universalHomeomorphism (hF : UniversalHomeomorphism B S hS
   obtain ⟨x, ⟨e⟩⟩ := exists_fiber_lift_of_universallyInjective B S hS F
     (universallyInjective_of_universalHomeomorphism B S hS hF) y
     ((bijective_pointsMap_of_universalHomeomorphism B S hS hF).2 _)
-  refine ⟨x.1, x.2, ?_⟩
+  refine ⟨x.val, x.property, ?_⟩
   exact fibredCategory_obj_eq_of_isHomLift_id B S hS
-    ((Functor.congr_obj F.hom.hom.w x.1).trans x.2) rfl e.hom.1 e.hom.2
+    ((Functor.congr_obj F.hom.hom.w x.val).trans x.property) rfl e.hom.val e.hom.property
 
 end UniversalHomeomorphism
 
@@ -88,7 +88,7 @@ end UniversalHomeomorphism
 identity have the same isomorphism class.** -/
 theorem _root_.CategoryTheory.Functor.isoClassMk_eq_of_isHomLift_id {𝒞 𝒮 : Type*} [Category 𝒞]
     [Category 𝒮] (p : 𝒮 ⥤ 𝒞) (hp : p.IsFiberedInGroupoids) {U : 𝒞} (a b : p.Fiber U)
-    (α : a.1 ⟶ b.1) (hα : p.IsHomLift (𝟙 U) α) :
+    (α : a.val ⟶ b.val) (hα : p.IsHomLift (𝟙 U) α) :
     Functor.isoClassMk p a = Functor.isoClassMk p b := by
   have hg : IsGroupoid (p.Fiber U) := hp.fiber_isGroupoid U
   have := hα
@@ -104,7 +104,7 @@ variable {𝒳 : AlgebraicStacks.{u, w} B S hS} (C : KeelMoriCover B S hS 𝒳)
 noncomputable abbrev sStack (i j : C.ι) :
     algebraicSpaceStack.{u, w} B S hS (yoneda.obj (C.N i j)) (isAlgebraicSpace_yoneda B S hS _) ⟶
       algebraicSpaceStack.{u, w} B S hS (yoneda.obj (C.M i)) (isAlgebraicSpace_yoneda B S hS _) :=
-  Bicategory.InducedBicategory.mkHom (associatedMap B S hS (yoneda.map (C.s i j))).1
+  Bicategory.InducedBicategory.mkHom (associatedMap B S hS (yoneda.map (C.s i j))).val
 
 /-- The moduli square of a pair, as a square of algebraic stacks. -/
 noncomputable abbrev squareStack (i j : C.ι) : Bicategory.TwoCommSq (C.sStack i j) (C.f i) :=
@@ -132,7 +132,7 @@ theorem obj_f_pr₁ {i j : C.ι} {V : BigFppfOver B S hS} (x : (C.X i j).val.val
       (⟨V, Discrete.mk (n ≫ C.s i j)⟩ : (fibredCategory B S hS (yoneda.obj (C.M i))).val.obj) := by
   have c := congrArg (fun G => G.hom.obj x) (C.φ_comp_s i j)
   refine c.symm.trans ?_
-  show (associatedMap B S hS (yoneda.map (C.s i j))).1.hom.obj ((C.φ i j).hom.hom.obj x) = _
+  change (associatedMap B S hS (yoneda.map (C.s i j))).val.hom.obj ((C.φ i j).hom.hom.obj x) = _
   rw [hx]
   exact associatedMap_obj B S hS _ _
 
@@ -146,7 +146,7 @@ theorem obj_f_pr₂ {i j : C.ι} {V : BigFppfOver B S hS} (x : (C.X i j).val.val
       (⟨V, Discrete.mk (n ≫ C.t i j)⟩ : (fibredCategory B S hS (yoneda.obj (C.M j))).val.obj) := by
   have c := congrArg (fun G => G.hom.obj x) (C.φ_comp_t i j)
   refine c.symm.trans ?_
-  show (associatedMap B S hS (yoneda.map (C.t i j))).1.hom.obj ((C.φ i j).hom.hom.obj x) = _
+  change (associatedMap B S hS (yoneda.map (C.t i j))).val.hom.obj ((C.φ i j).hom.hom.obj x) = _
   rw [hx]
   exact associatedMap_obj B S hS _ _
 
@@ -178,11 +178,11 @@ theorem eq_of_comp_s_eq_of_comp_t_eq {a b : C.ι} (k : Type u) [Field k] [IsAlgC
     (Functor.isoClassMk_eq_of_isHomLift_id _ (C.obj a).val.isFiberedInGroupoids _ _ α₁ hα₁)
     (Functor.isoClassMk_eq_of_isHomLift_id _ (C.obj b).val.isFiberedInGroupoids _ _ α₂ hα₂)
   obtain ⟨γ⟩ := Functor.exists_iso_of_isoClassMk_eq hcl
-  have hγ : (C.X a b).val.val.p.IsHomLift (𝟙 V) γ.hom.1 := γ.hom.2
+  have hγ : (C.X a b).val.val.p.IsHomLift (𝟙 V) γ.hom.val := γ.hom.property
   have key := fibredCategory_obj_eq_of_isHomLift_id B S hS
     ((Functor.congr_obj (C.φ a b).hom.hom.w x₁).trans hx₁)
     ((Functor.congr_obj (C.φ a b).hom.hom.w x₂).trans hx₂)
-    ((C.φ a b).hom.hom.map γ.hom.1) inferInstance
+    ((C.φ a b).hom.hom.map γ.hom.val) inferInstance
   rw [e₁, e₂] at key
   injection key with _ h₂
   exact congrArg Discrete.as h₂

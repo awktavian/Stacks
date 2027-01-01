@@ -75,8 +75,8 @@ theorem isAlgebraicStack_polarized_of_artinInputs
         Deformation.Artin.IsVersalAt U
           ((polarizedStackUnconditional B hZ (isTerminal_obj_specULiftZ B hZ)).val.p ⋙
             Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U
               ((polarizedStackUnconditional B hZ (isTerminal_obj_specULiftZ B hZ)).val.p ⋙
@@ -111,8 +111,8 @@ theorem isAlgebraicStack_polarized_of_isOpenVersality
         Deformation.Artin.IsVersalAt U
           ((polarizedStackUnconditional B hZ (isTerminal_obj_specULiftZ B hZ)).val.p ⋙
             Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U
               ((polarizedStackUnconditional B hZ (isTerminal_obj_specULiftZ B hZ)).val.p ⋙
@@ -140,8 +140,8 @@ theorem isQuasiSeparated_and_isLocallyOfFinitePresentation_polarized_of_isOpenVe
         Deformation.Artin.IsVersalAt U
           ((polarizedStackUnconditional B hZ (isTerminal_obj_specULiftZ B hZ)).val.p ⋙
             Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U
               ((polarizedStackUnconditional B hZ (isTerminal_obj_specULiftZ B hZ)).val.p ⋙

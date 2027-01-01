@@ -218,7 +218,7 @@ theorem presheaf_isFiniteType_of_coversTop {P : PresheafOfModules.{m} R} {ι : T
     (h : ∀ i, ∃ (n : ℕ) (x : Fin n → P.obj (op (U i))), Generates J P x) :
     PresheafOfModules.IsFiniteType J P := by
   refine ⟨{ Y : C // ∃ (n : ℕ) (x : Fin n → P.obj (op Y)), Generates J P x },
-    Subtype.val, fun Y => ?_, fun Y => Y.2⟩
+    Subtype.val, fun Y => ?_, fun Y => Y.property⟩
   refine J.superset_covering (fun Z f hf => ?_) (hU Y)
   obtain ⟨i, ⟨hi⟩⟩ := (Sieve.mem_ofObjects_iff _ f).1 hf
   exact (Sieve.mem_ofObjects_iff _ f).2 ⟨⟨U i, h i⟩, ⟨hi⟩⟩
@@ -298,7 +298,7 @@ theorem generates_kerSectionOfRelation (hs : Generates J M.val s)
       hom_app_sum_smul_map φ.val (g ≫ f ≫ Z.hom).op a s
     have hR : Hom.app φ.val (op W) (M.val.map g.op τ.val) = 0 :=
       (naturality_apply φ.val g.op τ.val).trans
-        (by rw [show Hom.app φ.val (op V) τ.val = 0 from τ.2]; exact map_zero _)
+        (by rw [show Hom.app φ.val (op V) τ.val = 0 from τ.property]; exact map_zero _)
     exact hL.symm.trans ((congrArg (fun z => Hom.app φ.val (op W) z) ha).trans hR)
   let W' : Over A := Over.mk (g ≫ f ≫ Z.hom)
   let ρ : (relations N.val (imageSections φ s)).obj (op W') := ⟨a, hrel⟩
@@ -328,7 +328,7 @@ theorem generates_kerSectionOfRelation (hs : Generates J M.val s)
         = ∑ i, R.obj.map h.op (ρ'.val i) • M.val.map h'.op (s i) := by
     intro Y h h' hh ρ'
     subst hh
-    show M.val.map h.op (∑ i, ρ'.val i • M.val.map Z.hom.op (s i)) = _
+    change M.val.map h.op (∑ i, ρ'.val i • M.val.map Z.hom.op (s i)) = _
     refine (map_sum_smul h.op (fun i => ρ'.val i)
       (fun i => M.val.map Z.hom.op (s i))).trans ?_
     exact Finset.sum_congr rfl (fun i (_ : i ∈ Finset.univ) =>

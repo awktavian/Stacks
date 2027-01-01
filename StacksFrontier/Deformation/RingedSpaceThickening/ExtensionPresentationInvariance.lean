@@ -100,7 +100,6 @@ universe v u w z
 namespace Stacks.Sites.Conormal
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
-  [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   {A₁ A₂ B : Sheaf J CommRingCat.{w}} (φ₁ : A₁ ⟶ B) (φ₂ : A₂ ⟶ B) (ψ : A₁ ⟶ A₂)
   (hψ : ψ ≫ φ₂ = φ₁)
   (G : SheafOfModules.{max w u v z} (ringSheaf B))
@@ -115,7 +114,7 @@ theorem conormalSheafMapOfFac_comp_conormalDesc (ρ₁ : IdealRestriction φ₁ 
     (ρ₂ : IdealRestriction φ₂ G)
     (hρ : ∀ (X : Cᵒᵖ) (x : ↥(kernelIdeal φ₁.hom X)),
       ρ₂.app X ⟨ψ.hom.app X x, kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom
-        (hom_of_comp_eq hψ) X x.2⟩ = ρ₁.app X x) :
+        (hom_of_comp_eq hψ) X x.property⟩ = ρ₁.app X x) :
     conormalSheafMapOfFac.{v, u, w, z} J B A₁ A₂ φ₁ φ₂ ψ hψ ≫
         conormalDesc.{v, u, w, z} φ₂ G ρ₂ =
       conormalDesc.{v, u, w, z} φ₁ G ρ₁ := by
@@ -194,7 +193,7 @@ theorem idealRestriction_pullback (hu : u ≫ α₂ = α₁)
       E₁ E₂ u ≫ P₂.lift = P₁.lift ≫ θ)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
       P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y)
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y)
     (V : (Opens X.carrier)ᵒᵖ) (h : ↥(kernelIdeal (generatorsPresentation f E₁ α₁).hom V)) :
     P₂.idealRestriction.app V
         ⟨(freeAlgebraMap (Opens.grothendieckTopology X.carrier) (inverseImageBaseRing f)
@@ -205,13 +204,13 @@ theorem idealRestriction_pullback (hu : u ≫ α₂ = α₁)
               E₁ E₂ u).hom
             (hom_of_comp_eq (freeAlgebraMap_comp_presentation
               (Opens.grothendieckTopology X.carrier) (inverseImageBaseRing f) E₁ E₂ u X.sheaf
-              (structureRingMap f) α₁ α₂ hu)) V h.2⟩ =
+              (structureRingMap f) α₁ α₂ hu)) V h.property⟩ =
       P₁.idealRestriction.app V h := by
   refine Eq.trans (P₂.idealRestriction_app V _) ?_
   refine Eq.trans (congrArg (P₂.ideal.app V) (Subtype.ext ?_))
-    (hideal V ⟨(P₁.lift.hom.app V).hom h.1, P₁.lift_mem_kernelIdeal V h⟩)
+    (hideal V ⟨(P₁.lift.hom.app V).hom h.val, P₁.lift_mem_kernelIdeal V h⟩)
   exact congrArg (fun t : freeAlgebraSheaf (Opens.grothendieckTopology X.carrier)
-      (inverseImageBaseRing f) E₁ ⟶ P₂.sheaf ↦ (t.hom.app V).hom h.1) hlift
+      (inverseImageBaseRing f) E₁ ⟶ P₂.sheaf ↦ (t.hom.app V).hom h.val) hlift
 
 end Conormal
 
@@ -233,7 +232,7 @@ theorem presentedExtClass_eq (hu : u ≫ α₂ = α₁)
       E₁ E₂ u ≫ P₂.lift = P₁.lift ≫ θ)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
       P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y) :
     P₁.presentedExtClass =
       DerivedCategory.Q.map (presentationNaiveCotangentComplexMap.{u, u, u, u}
           (Opens.grothendieckTopology X.carrier) (inverseImageBaseRing f) E₁ E₂ u X.sheaf
@@ -266,7 +265,7 @@ theorem extClass_eq_extClass (hu : u ≫ α₂ = α₁)
       E₁ E₂ u ≫ P₂.lift = P₁.lift ≫ θ)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
       P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = P₁.ideal.app V y) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = P₁.ideal.app V y) :
     P₁.extClass = P₂.extClass := by
   have hcomp : DerivedCategory.Q.map (presentationNaiveCotangentComplexMap.{u, u, u, u}
           (Opens.grothendieckTopology X.carrier) (inverseImageBaseRing f) E₁ E₂ u X.sheaf

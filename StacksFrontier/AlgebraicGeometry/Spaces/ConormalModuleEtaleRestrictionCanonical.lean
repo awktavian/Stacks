@@ -157,11 +157,11 @@ This is the flat clause of Stacks 04CQ,
 `AlgebraicGeometry.Space.isIso_conormalMap_of_isPullback_of_isFlat`, at the flatness supplied by
 `AlgebraicGeometry.Space.isFlat_smallEtaleRingedToposHom_of_isEtale`. -/
 theorem isIso_conormalMap_of_isPullback_of_isEtale
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι)
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι)
     (hg : IsEtale B S hS g.hom) :
     IsIso (conormalMap B S hS Z Z' g f hsq) :=
   isIso_conormalMap_of_isPullback_of_isFlat B S hS Z Z' g f hsq hcart
@@ -187,11 +187,11 @@ construction, and functorial in the étale source by
 `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionCanonicalIso_comp`. -/
 @[stacks 04CO "the identification, as the canonical map of 04CP, for an etale source"]
 noncomputable def conormalModuleEtaleRestrictionCanonicalIso
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι)
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι)
     (hg : IsEtale B S hS g.hom) :
     (modulePullback B S hS f).obj (conormalModule B S hS X' Z') ≅
       conormalModule B S hS X Z :=
@@ -200,11 +200,11 @@ noncomputable def conormalModuleEtaleRestrictionCanonicalIso
 
 /-- The identification of Stacks 04CO is the canonical map of Stacks 04CP on the nose. -/
 theorem conormalModuleEtaleRestrictionCanonicalIso_hom
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι)
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι)
     (hg : IsEtale B S hS g.hom) :
     (conormalModuleEtaleRestrictionCanonicalIso B S hS Z Z' g f hsq hcart hg).hom =
       conormalMap B S hS Z Z' g f hsq :=
@@ -237,16 +237,16 @@ what blocks the functoriality of the separately built isomorphism of
 `StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleEtaleRestriction.lean`. -/
 @[stacks 04CO "functoriality in the etale source U"]
 theorem conormalModuleEtaleRestrictionCanonicalIso_comp
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1) (g : X ⟶ X') (g' : X' ⟶ X'')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj) (g : X ⟶ X') (g' : X' ⟶ X'')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
-    (hcart : IsPullback Z.1.ι f.hom g.hom Z'.1.ι)
-    (hcart' : IsPullback Z'.1.ι f'.hom g'.hom Z''.1.ι)
+    (hcart : IsPullback Z.val.ι f.hom g.hom Z'.val.ι)
+    (hcart' : IsPullback Z'.val.ι f'.hom g'.hom Z''.val.ι)
     (hg : IsEtale B S hS g.hom) (hg' : IsEtale B S hS g'.hom) :
     (conormalModuleEtaleRestrictionCanonicalIso B S hS Z Z'' (g ≫ g') (f ≫ f')
           (by rw [← Category.assoc, hsq, Category.assoc, hsq', Category.assoc])

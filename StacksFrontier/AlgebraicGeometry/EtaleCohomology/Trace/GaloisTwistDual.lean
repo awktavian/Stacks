@@ -94,7 +94,7 @@ def actHom : G →* Module.End k₀ (TwistDual k₀ G Λ E ρ) where
   toFun := act
   map_one' := LinearMap.ext fun ξ => TwistDual.ext fun e => by simp
   map_mul' g h := LinearMap.ext fun ξ => TwistDual.ext fun e => by
-    simp [mul_inv_rev, Module.End.mul_apply]
+    simp [mul_inv_rev, mul_apply_eq_comp]
 
 /-- `E^∨` is a `k₀[G]`-module through the contragredient action `actHom`. -/
 instance : Module (MonoidAlgebra k₀ G) (TwistDual k₀ G Λ E ρ) :=

@@ -299,10 +299,10 @@ theorem isClosedImmersion_modelMap {𝒳 𝒳' : AlgebraicStacks.{u, w} B S hS}
     (modelSquare φ e e') (isTwoFibreProduct_modelSquare φ e e' hφ) G'.objects.obj
     G'.objects.property (StacksRepresentableCFG.EquivalenceOver.refl _)).2
     ⟨G.objects.obj, G.objects.property, StacksRepresentableCFG.EquivalenceOver.refl _, ?_⟩
-  show Space.IsClosedImmersion B S hS (representingMap B S hS
+  change Space.IsClosedImmersion B S hS (representingMap B S hS
     (fibredCategory B S hS G.objects.obj) (fibredCategory B S hS G'.objects.obj) _ _
     (StacksRepresentableCFG.EquivalenceOver.refl _) (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (associatedMap B S hS φ.toGroupoidHom.mapObjects).1)
+    (associatedMap B S hS φ.toGroupoidHom.mapObjects).val)
   exact (congrArg (Space.IsClosedImmersion B S hS) (representingMap_associatedMap B S hS
     G.objects.obj G'.objects.obj φ.toGroupoidHom.mapObjects)).mpr hU
 
@@ -366,20 +366,20 @@ theorem exists_closedImmersion_stageModel_of_isFiniteType
         AlgebraicStacks.IsFinitePresentation B S hS
           (twoFibreProductSquareAlgebraicStacks.{u, w} B S hS M.structureMorphism
             (Bicategory.InducedBicategory.mkHom
-              (associatedMap B S hS (D.limitProjection i).hom).1 :
+              (associatedMap B S hS (D.limitProjection i).hom).val :
               algebraicSpaceStack.{u, w} B S hS D.limitSpace.obj D.limitSpace.property ⟶
                 algebraicSpaceStack.{u, w} B S hS (D.stageSpace i).obj
                   (D.stageSpace i).property)).snd ∧
         ∃ ι : 𝒳 ⟶ (twoFibreProductSquareAlgebraicStacks.{u, w} B S hS M.structureMorphism
             (Bicategory.InducedBicategory.mkHom
-              (associatedMap B S hS (D.limitProjection i).hom).1 :
+              (associatedMap B S hS (D.limitProjection i).hom).val :
               algebraicSpaceStack.{u, w} B S hS D.limitSpace.obj D.limitSpace.property ⟶
                 algebraicSpaceStack.{u, w} B S hS (D.stageSpace i).obj
                   (D.stageSpace i).property)).pt,
           AlgebraicStacks.IsClosedImmersion B S hS ι ∧
           Nonempty (ι ≫ (twoFibreProductSquareAlgebraicStacks.{u, w} B S hS M.structureMorphism
             (Bicategory.InducedBicategory.mkHom
-              (associatedMap B S hS (D.limitProjection i).hom).1 :
+              (associatedMap B S hS (D.limitProjection i).hom).val :
               algebraicSpaceStack.{u, w} B S hS D.limitSpace.obj D.limitSpace.property ⟶
                 algebraicSpaceStack.{u, w} B S hS (D.stageSpace i).obj
                   (D.stageSpace i).property)).snd ≅ f) := by

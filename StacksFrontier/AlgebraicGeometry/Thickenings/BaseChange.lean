@@ -88,7 +88,7 @@ an ideal sheaf `I` on `Y`, then `(I.comap f) ^ n = ⊥` for every morphism `f : 
 theorem comap_pow_eq_bot (I : Y.IdealSheafData) (f : X ⟶ Y) {n : ℕ} (hI : I ^ n = ⊥) :
     (I.comap f) ^ n = ⊥ := by
   have hbasis : ∀ x : X, ∃ (U : X.affineOpens) (V : Y.Opens),
-      IsAffineOpen V ∧ x ∈ U.1 ∧ U.1 ≤ f ⁻¹ᵁ V := by
+      IsAffineOpen V ∧ x ∈ U.val ∧ U.val ≤ f ⁻¹ᵁ V := by
     intro x
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f.base x)) isOpen_univ
@@ -101,7 +101,7 @@ theorem comap_pow_eq_bot (I : Y.IdealSheafData) (f : X ⟶ Y) {n : ℕ} (hI : I 
   · refine top_le_iff.mp fun x _ => ?_
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨x, hmem x⟩
   · simpa [Scheme.IdealSheafData.ideal_pow] using
-      ideal_comap_pow_eq_bot_of_isAffineOpen I f n hI (U x).2 (hV x) (hle x)
+      ideal_comap_pow_eq_bot_of_isAffineOpen I f n hI (U x).property (hV x) (hle x)
 
 end Stacks.IdealSheaf
 
@@ -134,7 +134,7 @@ is a thickening. -/
 theorem isThickening_of_isPullback {f' : P ⟶ X} {g' : P ⟶ Z} {f : X ⟶ Y} {i : Z ⟶ Y}
     (h : IsPullback f' g' f i) (hi : IsThickening i) : IsThickening f' := by
   exact ⟨MorphismProperty.of_isPullback h.flip hi.1,
-    (MorphismProperty.of_isPullback (P := @Surjective.{u}) h.flip ⟨hi.2⟩).1⟩
+    (MorphismProperty.of_isPullback (P := @Surjective.{u}) h.flip ⟨hi.2⟩).surj⟩
 
 /-- **A base change of an `n`th-order thickening is an `n`th-order thickening.** If `i` is an
 `n`th-order thickening and the square with sides `f'`, `g'`, `f` and `i` is a pullback square, then

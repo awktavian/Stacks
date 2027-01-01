@@ -83,7 +83,7 @@ theorem not_dvd_finrank_of_le_fixedField (hℓ : ℓ.Prime) (hH : IsMaximalProPS
   have : Fact ℓ.Prime := ⟨hℓ⟩
   rw [IntermediateField.finrank_eq_fixingSubgroup_index]
   exact hH.not_dvd_index ((InfiniteGalois.isOpen_iff_finite K').2 inferInstance)
-    ((IntermediateField.le_iff_le H K').1 hK')
+    ((IntermediateField.le_fixedField_iff_le_fixingSubgroup H K').1 hK')
 
 omit [StrictlyHenselianLocalRing B] in
 /-- **The uniformizer is not an `ℓ`-th power in a finite subextension of the fixed field.** -/
@@ -125,7 +125,7 @@ private theorem exists_finite_le_fixedField_inclusion_eq (x : fixedField H) :
     ∃ (K' : IntermediateField K Ksep) (_ : FiniteDimensional K K') (h : K' ≤ fixedField H)
       (x' : K'), inclusion h x' = x :=
   ⟨K⟮(x : Ksep)⟯, adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral _),
-    adjoin_simple_le_iff.2 x.2, ⟨x, mem_adjoin_simple_self K _⟩, rfl⟩
+    adjoin_simple_le_iff.2 x.property, ⟨x, mem_adjoin_simple_self K _⟩, rfl⟩
 
 /-- **Every nonzero element of the fixed field of a maximal pro-`ℓ` subgroup is a power of the
 uniformizer times an `ℓ`-th power.** -/

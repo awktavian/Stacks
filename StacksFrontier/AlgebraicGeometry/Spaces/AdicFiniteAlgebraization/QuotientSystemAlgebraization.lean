@@ -28,6 +28,9 @@ lowest term has proper support is the restriction of a surjection `M₀ ⟶ ℱ`
 * [Stacks Project, Tag 08B9](https://stacks.math.columbia.edu/tag/08B9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.instIsCoherentCoherentModulesObj
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -37,11 +40,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
-
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` competes with the abelian
-structure of `AlgebraicGeometry.Space.Modules`; the cokernels below are those of the latter. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (A : Type u) [CommRing A] [IsNoetherianRing A] (I : Ideal A) (B : BigFppfSite.{u})
   (hA : B.Contains (Spec (.of A)))

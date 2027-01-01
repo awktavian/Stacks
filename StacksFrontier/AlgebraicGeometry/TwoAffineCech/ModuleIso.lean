@@ -35,20 +35,20 @@ def alternatingCechModuleObjLinearMap (φ : F ⟶ F') (p : ℕ) :
     alternatingCechModuleObj f U F p →ₗ[A] alternatingCechModuleObj f U F' p :=
   letI := cochainModule f U F p
   letI := cochainModule f U F' p
-  { toFun := fun s => ⟨cochainMap U φ.mapPresheaf p s.1,
-      cochainMap_isAlternating U φ.mapPresheaf p s.2⟩
-    map_add' := fun s t => Subtype.ext (map_add (cochainMap U φ.mapPresheaf p) s.1 t.1)
+  { toFun := fun s => ⟨cochainMap U φ.mapPresheaf p s.val,
+      cochainMap_isAlternating U φ.mapPresheaf p s.property⟩
+    map_add' := fun s t => Subtype.ext (map_add (cochainMap U φ.mapPresheaf p) s.val t.val)
     map_smul' := fun a s => Subtype.ext (by
       funext i
-      change φ.app _ ((baseRingHom f (CechCochains.inter U i)).hom a • s.1 i) =
-        (baseRingHom f (CechCochains.inter U i)).hom a • φ.app _ (s.1 i)
+      change φ.app _ ((baseRingHom f (CechCochains.inter U i)).hom a • s.val i) =
+        (baseRingHom f (CechCochains.inter U i)).hom a • φ.app _ (s.val i)
       exact Scheme.Modules.Hom.app_smul φ _ _) }
 
 /-- The cochain `alternatingCechModuleObjLinearMap f U φ p s` has component `φ.app _ (s.1 i)` at
 `i`. -/
 theorem alternatingCechModuleObjLinearMap_apply (φ : F ⟶ F') (p : ℕ)
     (s : alternatingCechModuleObj f U F p) (i : Fin (p + 1) → I) :
-    (alternatingCechModuleObjLinearMap f U φ p s).1 i = φ.app _ (s.1 i) :=
+    (alternatingCechModuleObjLinearMap f U φ p s).val i = φ.app _ (s.val i) :=
   rfl
 
 /-- The action of `φ ≫ ψ` on alternating Čech cochains is the action of `φ` followed by that of
@@ -86,7 +86,7 @@ theorem alternatingCechModuleObjLinearMap_d (φ : F ⟶ F') (p : ℕ)
     (s : alternatingCechModuleObj f U F p) :
     alternatingCechModuleObjLinearMap f U φ (p + 1) (alternatingCechModuleD f U F p s) =
       alternatingCechModuleD f U F' p (alternatingCechModuleObjLinearMap f U φ p s) :=
-  Subtype.ext (cochainMap_cechD U φ.mapPresheaf p s.1)
+  Subtype.ext (cochainMap_cechD U φ.mapPresheaf p s.val)
 
 end Stacks.Cech
 

@@ -144,7 +144,7 @@ def conormalPushoutData :
   smul_eq_zero U g m := by
     have h0 : presentationScalar (generatorsPresentation f E α) U
         (g : ↥((freeAlgebraSheaf (Opens.grothendieckTopology X.carrier)
-          (inverseImageBaseRing f) E).obj.obj U)) = 0 := g.2
+          (inverseImageBaseRing f) E).obj.obj U)) = 0 := g.property
     have key : ∀ n : ↥(G.val.obj U),
         presentationScalar (generatorsPresentation f E α) U
           (g : ↥((freeAlgebraSheaf (Opens.grothendieckTopology X.carrier)

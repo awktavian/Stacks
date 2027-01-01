@@ -37,11 +37,13 @@ results of other tags carried as hypotheses.
 * [Stacks Project, Tag 0720](https://stacks.math.columbia.edu/tag/0720)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -61,15 +63,16 @@ module because a zero module is injective, so its derived functors vanish in pos
 and in degree zero the derived functor is the direct image itself. -/
 theorem isCoherent_rightDerived_modulePushforward_of_isNoetherian_source
     (hZtop : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hX : IsNoetherian B S hS hZtop X.1)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (hX : IsNoetherian B S hS hZtop X.obj)
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (h0720 : QuasicoherentHigherDirectImages B S hS f)
     (hwitness :
       HasCoherentWitnessOnIntegralSubspaces B S hS X (HasCoherentHigherDirectImages B S hS f))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived i).obj F) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (i : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived i).obj F) := by
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   refine property_of_coherent_of_isNoetherian B S hS hZtop X hX
     (HasCoherentHigherDirectImages B S hS f) ?_
     (hasCoherentHigherDirectImages_twoOutOfThree B S hS f hY h0720) ?_ hwitness F hF i

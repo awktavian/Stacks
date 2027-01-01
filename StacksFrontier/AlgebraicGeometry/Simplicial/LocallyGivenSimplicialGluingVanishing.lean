@@ -49,6 +49,12 @@ such restriction.
 * [Stacks Project, Tag 0DCA](https://stacks.math.columbia.edu/tag/0DCA)
 -/
 
+attribute [local instance] CategoryTheory.SimplicialSemiRepresentable.summandRestriction_additive
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteColimits
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.summandRestriction_preservesFiniteLimits
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

@@ -621,18 +621,19 @@ variable {f} in
 /-- **`(d¹₁, pr₁ ∘ π₁) : Y₁ ⟶ V ×_S X` is an isomorphism.** -/
 @[stacks 024B "the isomorphism V ×_S X ← Y_1 given by (d¹_1, pr_1 ∘ π_1)"]
 lemma isPullback_cartesianLeft (Y : Stacks.Simplicial.Descent.Cartesian (simplicialScheme f)) :
-    IsPullback (Y.1.left.δ (1 : Fin 2)) (Y.1.hom.app (op ⦋1⦌) ≫ proj f 1 1)
+    IsPullback (Y.obj.left.δ (1 : Fin 2)) (Y.obj.hom.app (op ⦋1⦌) ≫ proj f 1 1)
       ((descentObj (cartesianDatum Y)).hom ≫ f) f := by
-  have H := (Y.2 (SimplexCategory.δ (1 : Fin 2)).op).paste_vert (isPullback_delta_one f)
+  have H := (Y.property (SimplexCategory.δ (1 : Fin 2)).op).paste_vert (isPullback_delta_one f)
   rwa [← Category.assoc] at H
 
 variable {f} in
 /-- **`(pr₀ ∘ π₁, d¹₀) : Y₁ ⟶ X ×_S V` is an isomorphism.** -/
 @[stacks 024B "the isomorphism Y_1 → X ×_S V given by (pr_0 ∘ π_1, d¹_0)"]
 lemma isPullback_cartesianRight (Y : Stacks.Simplicial.Descent.Cartesian (simplicialScheme f)) :
-    IsPullback (Y.1.hom.app (op ⦋1⦌) ≫ proj f 1 0) (Y.1.left.δ (0 : Fin 2)) f
+    IsPullback (Y.obj.hom.app (op ⦋1⦌) ≫ proj f 1 0) (Y.obj.left.δ (0 : Fin 2)) f
       ((descentObj (cartesianDatum Y)).hom ≫ f) := by
-  have H := ((Y.2 (SimplexCategory.δ (0 : Fin 2)).op).paste_vert (isPullback_delta_zero f)).flip
+  have H := ((Y.property (SimplexCategory.δ (0 : Fin 2)).op).paste_vert
+      (isPullback_delta_zero f)).flip
   rwa [← Category.assoc] at H
 
 variable {f} in
@@ -641,20 +642,20 @@ variable {f} in
 @[stacks 024B "φ is the isomorphism resulting from d¹_0 and π_1"]
 lemma cartesian_actMap (Y : Stacks.Simplicial.Descent.Cartesian (simplicialScheme f)) {W : Over S}
     (q : W ⟶ (Over.map f).obj (descentObj (cartesianDatum Y)) ⨯ Over.mk f)
-    (y : W.left ⟶ Y.1.left.obj (op ⦋1⦌))
-    (h₁ : y ≫ Y.1.left.δ (1 : Fin 2) = (q ≫ prod.fst).left)
-    (h₂ : y ≫ Y.1.hom.app (op ⦋1⦌) ≫ proj f 1 1 = (q ≫ prod.snd).left) :
-    (q ≫ actMap (cartesianDatum Y)).left = y ≫ Y.1.left.δ (0 : Fin 2) := by
-  have hnat : Y.1.left.δ (1 : Fin 2) ≫ Y.1.hom.app (op ⦋0⦌) =
-      Y.1.hom.app (op ⦋1⦌) ≫ (simplicialScheme f).δ (1 : Fin 2) :=
-    Y.1.hom.naturality (SimplexCategory.δ (1 : Fin 2)).op
+    (y : W.left ⟶ Y.obj.left.obj (op ⦋1⦌))
+    (h₁ : y ≫ Y.obj.left.δ (1 : Fin 2) = (q ≫ prod.fst).left)
+    (h₂ : y ≫ Y.obj.hom.app (op ⦋1⦌) ≫ proj f 1 1 = (q ≫ prod.snd).left) :
+    (q ≫ actMap (cartesianDatum Y)).left = y ≫ Y.obj.left.δ (0 : Fin 2) := by
+  have hnat : Y.obj.left.δ (1 : Fin 2) ≫ Y.obj.hom.app (op ⦋0⦌) =
+      Y.obj.hom.app (op ⦋1⦌) ≫ (simplicialScheme f).δ (1 : Fin 2) :=
+    Y.obj.hom.naturality (SimplexCategory.δ (1 : Fin 2)).op
   have ht : edgeSimplex f ((q ≫ prod.fst).left ≫ (descentObj (cartesianDatum Y)).hom)
         ((q ≫ prod.snd).left) (actMap_cond (cartesianDatum Y) q) =
-      y ≫ Y.1.hom.app (op ⦋1⦌) := by
+      y ≫ Y.obj.hom.app (op ⦋1⦌) := by
     refine one_hom_ext f ?_ ?_
     · rw [edgeSimplex_proj_zero, ← h₁]
-      change y ≫ Y.1.left.δ (1 : Fin 2) ≫ Y.1.hom.app (op ⦋0⦌) ≫ proj f 0 0 = _
-      rw [← Category.assoc (Y.1.left.δ (1 : Fin 2)), hnat, Category.assoc,
+      change y ≫ Y.obj.left.δ (1 : Fin 2) ≫ Y.obj.hom.app (op ⦋0⦌) ≫ proj f 0 0 = _
+      rw [← Category.assoc (Y.obj.left.δ (1 : Fin 2)), hnat, Category.assoc,
         Category.assoc, delta_one_proj]
     · rw [edgeSimplex_proj_one, ← h₂, Category.assoc]
   rw [actMap_comp]
@@ -691,13 +692,13 @@ variable {f} in
 variable {f} in
 /-- `(d¹₁, pr₁ ∘ π₁) : Y₁ ≅ V ×_S X`. -/
 def cartesianIsoLeft (Y : Stacks.Simplicial.Descent.Cartesian (simplicialScheme f)) :
-    Y.1.left.obj (op ⦋1⦌) ≅ pullback ((descentObj (cartesianDatum Y)).hom ≫ f) f :=
+    Y.obj.left.obj (op ⦋1⦌) ≅ pullback ((descentObj (cartesianDatum Y)).hom ≫ f) f :=
   (isPullback_cartesianLeft Y).isoPullback
 
 variable {f} in
 /-- `(pr₀ ∘ π₁, d¹₀) : Y₁ ≅ X ×_S V`. -/
 def cartesianIsoRight (Y : Stacks.Simplicial.Descent.Cartesian (simplicialScheme f)) :
-    Y.1.left.obj (op ⦋1⦌) ≅ pullback f ((descentObj (cartesianDatum Y)).hom ≫ f) :=
+    Y.obj.left.obj (op ⦋1⦌) ≅ pullback f ((descentObj (cartesianDatum Y)).hom ≫ f) :=
   (isPullback_cartesianRight Y).isoPullback
 
 end SimplicialScheme

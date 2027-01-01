@@ -102,7 +102,7 @@ section Constants
 variable {C₁ : Type u₁} [Category.{w} C₁] {C₂ : Type u₂} [Category.{w'} C₂] {F : C₁ ⥤ C₂}
   {O₁ : C₁ᵒᵖ ⥤ CommRingCat.{v}} {O₂ : C₂ᵒᵖ ⥤ CommRingCat.{v}} {φ : O₁ ⟶ F.op ⋙ O₂}
   {M : PresheafOfModules.{v} (O₂ ⋙ forget₂ CommRingCat.{v} RingCat.{v})}
-  (D : M.Derivation φ)
+  (D : PresheafOfModulesOfCommRing.Derivation M φ)
 
 /-- The subring of sections annihilated by a derivation. It is a subring because a derivation
 sends `1` to `0` and satisfies the Leibniz rule. -/
@@ -130,9 +130,9 @@ subpresheaf of rings of the ambient presheaf because a derivation commutes with 
 def constants : C₂ᵒᵖ ⥤ CommRingCat.{v} where
   obj U := CommRingCat.of (constantsSubring D U)
   map {U V} i := CommRingCat.ofHom
-    { toFun a := ⟨(O₂.map i) a.1, by
-        have h := D.d_map i a.1
-        rwa [show D.d a.1 = 0 from a.2, map_zero] at h⟩
+    { toFun a := ⟨(O₂.map i) a.val, by
+        have h := D.d_map i a.val
+        rwa [show D.d a.val = 0 from a.property, map_zero] at h⟩
       map_one' := Subtype.ext (by simp)
       map_mul' a b := Subtype.ext (by simp)
       map_zero' := Subtype.ext (by simp)
@@ -140,11 +140,11 @@ def constants : C₂ᵒᵖ ⥤ CommRingCat.{v} where
   map_id U := by
     apply CommRingCat.hom_ext
     ext a
-    exact congrArg (fun g => (ConcreteCategory.hom g) a.1) (O₂.map_id U)
+    exact congrArg (fun g => (ConcreteCategory.hom g) a.val) (O₂.map_id U)
   map_comp {U V W} i j := by
     apply CommRingCat.hom_ext
     ext a
-    exact congrArg (fun g => (ConcreteCategory.hom g) a.1) (O₂.map_comp i j)
+    exact congrArg (fun g => (ConcreteCategory.hom g) a.val) (O₂.map_comp i j)
 
 /-- The inclusion of the presheaf of sections annihilated by a derivation. -/
 @[simps]
@@ -163,7 +163,7 @@ variable {Z : TopCat.{u}} {C₁ : Type u₁} [Category.{w} C₁] {F : C₁ ⥤ O
   {φ : O₁ ⟶ F.op ⋙ O₂}
   {M : PresheafOfModules.{u} (O₂ ⋙ forget₂ CommRingCat.{u} RingCat.{u})}
   (hO : TopCat.Presheaf.IsSheaf O₂) (hM : TopCat.Presheaf.IsSheaf M.presheaf)
-  (D : M.Derivation φ)
+  (D : PresheafOfModulesOfCommRing.Derivation M φ)
 
 include hO hM in
 /-- The sections annihilated by a derivation with values in a *sheaf* of modules form a sheaf
@@ -172,20 +172,20 @@ target is separated. -/
 theorem constants_isSheaf : TopCat.Presheaf.IsSheaf (constants D) := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing]
   intro ι W sf hsf
-  have hsf' : TopCat.Presheaf.IsCompatible O₂ W (fun i => (sf i).1) := fun i j =>
+  have hsf' : TopCat.Presheaf.IsCompatible O₂ W (fun i => (sf i).val) := fun i j =>
     congrArg Subtype.val (hsf i j)
-  obtain ⟨s, hs, huniq⟩ := hO.isSheafUniqueGluing W (fun i => (sf i).1) hsf'
+  obtain ⟨s, hs, huniq⟩ := hO.isSheafUniqueGluing W (fun i => (sf i).val) hsf'
   have hD : D.d s = 0 := by
     refine TopCat.Presheaf.IsSheaf.section_ext hM ?_
     intro x hx
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hx
     refine ⟨W i, le_iSup W i, hi, ?_⟩
     have h1 := D.d_map (homOfLE (le_iSup W i)).op s
-    have h2 : (O₂.map (homOfLE (le_iSup W i)).op) s = (sf i).1 := hs i
+    have h2 : (O₂.map (homOfLE (le_iSup W i)).op) s = (sf i).val := hs i
     refine Eq.trans ?_ (map_zero _).symm
-    exact h1.symm.trans ((congrArg D.d h2).trans (sf i).2)
+    exact h1.symm.trans ((congrArg D.d h2).trans (sf i).property)
   exact ⟨⟨s, hD⟩, fun i => Subtype.ext (hs i),
-    fun t ht => Subtype.ext (huniq t.1 fun i => congrArg Subtype.val (ht i))⟩
+    fun t ht => Subtype.ext (huniq t.val fun i => congrArg Subtype.val (ht i))⟩
 
 end Sheaf
 
@@ -193,7 +193,8 @@ end Sheaf
 
 section Crux
 
-variable {X S : Scheme.{u}} (f : X ⟶ S) (M : X.Modules) (D : M.val.Derivation f.c)
+variable {X S : Scheme.{u}} (f : X ⟶ S) (M : X.Modules)
+  (D : PresheafOfModulesOfCommRing.Derivation M.val f.c)
 
 /- A subsheaf of rings of `𝒪_X`, cut out inside the structure sheaf by `D`: the input is
 exactly `f`, `M` and `D`.  The library's other sheaves of commutative rings of this form pair a
@@ -247,7 +248,7 @@ theorem d_inverseImageStructureMap_eq_zero (W : (Opens X)ᵒᵖ)
   have h3 := congrArg
     (fun (g : (TopCat.Sheaf.pullback CommRingCat.{u} f.base).obj S.sheaf ⟶ X.sheaf) =>
       (g.hom.app W).hom a) hσ
-  exact (congrArg D.d h3.symm).trans ((σ.hom.app W).hom a).2
+  exact (congrArg D.d h3.symm).trans ((σ.hom.app W).hom a).property
 
 /-- A derivation of the structure sheaf of `X` along the comorphism of `f`, with values in a
 sheaf of modules, read as a derivation relative to the structural map `f⁻¹ 𝒪_S ⟶ 𝒪_X`. The

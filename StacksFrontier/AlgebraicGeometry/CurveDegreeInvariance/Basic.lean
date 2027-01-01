@@ -118,7 +118,7 @@ theorem eulerCharacteristic_tensorSheaf_sub_eq_curveDegree_of_shortExact_pair [I
   -- flatness of `E`, used to tensor both sequences
   have hfl :=
     @Stacks.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank
-      _ _ _ X.presheaf X.ringCatSheaf.2 _ _ E n (by assumption)
+      _ _ _ X.presheaf X.ringCatSheaf.property _ _ E n (by assumption)
   have hflat : Stacks.SheafOfModules.IsFlat
       (C := TopologicalSpace.Opens X.toTopCat)
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) E :=

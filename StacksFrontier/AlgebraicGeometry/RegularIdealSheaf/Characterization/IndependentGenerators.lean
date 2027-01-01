@@ -40,7 +40,6 @@ open Stacks.RingTheory.QuasiRegular
 open scoped BigOperators
 universe u v
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 attribute [local implicit_reducible] SheafOfModules.toSheaf PresheafOfModules.presheaf
 open Stacks.AlgebraicGeometry.RegularIdealSheaf.Conormal in
 attribute [local implicit_reducible] quotientPresheaf quotientSheaf gradedPresheaf
@@ -770,10 +769,11 @@ public theorem isQuasiRegularIdealSheaf_iff (X : LocallyRingedSpace.{u})
     apply (quasiRegularMap_isIso_iff _ _).mpr
     intro y
     obtain ⟨L, hsq, hL⟩ := exists_coords_of_conormal_independent _
-      (conormal_independent_germSequence X.toRingedSpace U y.1 y.2 f (hind y.1 y.2))
+      (conormal_independent_germSequence X.toRingedSpace U y.val y.property f
+          (hind y.val y.property))
     exact polynomialQuasiRegularCanonicalMap_bijective_of_coords _ L hsq hL
       (fun n => canonicalMap_injective_of_local_kernel X.toRingedSpace J hkernel U f hgen
-        n y.1 y.2)
+        n y.val y.property)
 
 end Stacks.AlgebraicGeometry.RegularIdealSheaf.Conormal
 

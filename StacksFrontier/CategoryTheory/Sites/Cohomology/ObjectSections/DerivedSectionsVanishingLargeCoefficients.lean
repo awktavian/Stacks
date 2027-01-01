@@ -77,7 +77,7 @@ theorem isZero_rightDerived_sheafSections_toSheaf_of_injective
       (((Stacks.Cohomology.FreeYonedaUnivLE.freeYoneda.{max u t} J).obj U).obj.obj V) := by
     intro V
     refine ModuleSheafCohomology.isTorsionFree_sheafify J _ (fun Y => ?_) V
-    change Module.IsTorsionFree ℤ (FreeAbelianGroup (ULift.{max u t} (Y.unop ⟶ U)))
+    change Module.IsTorsionFree ℤ (FreeAddCommGroup (ULift.{max u t} (Y.unop ⟶ U)))
     exact Module.Flat.isTorsionFree
   exact (ext_eq_zero_of_isTorsionFree J R I _ htf k a).trans
     (ext_eq_zero_of_isTorsionFree J R I _ htf k b).symm

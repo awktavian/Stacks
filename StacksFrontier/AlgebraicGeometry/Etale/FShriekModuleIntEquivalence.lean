@@ -160,6 +160,7 @@ public def modPullbackForget_natIso :
     modPullback.{u, v, max (u + 1) v} B (AddCommGrpCat.ULiftInt.{max (u + 1) v}) f ⋙
         (abelianSheafUliftIntEquivalence.{u, v} B X).functor ≅
       (abelianSheafUliftIntEquivalence.{u, v} B Y).functor ⋙ abPullback.{u, v} B f :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X.obj X.property
   Sheaf.sheafPullbackCoefficientIso (smallEtaleBaseChange B f)
     (SmallEtale.topology B Y.obj Y.property) (SmallEtale.topology B X.obj X.property)
     AddCommGrpCat.uliftIntForgetEquivalence.{max (u + 1) v}
@@ -169,11 +170,13 @@ public def modPullbackForget_natIso :
 Both composites are left adjoint to evaluation at the final object of the small étale site
 followed by the inverse change of coefficients. -/
 public def constantSheafForget_natIso :
+    haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S.obj S.property
     constantSheaf (SmallEtale.topology B S.obj S.property)
           (ModuleCat.{max (u + 1) v} AddCommGrpCat.ULiftInt.{max (u + 1) v}) ⋙
         (abelianSheafUliftIntEquivalence.{u, v} B S).functor ≅
       AddCommGrpCat.uliftIntForgetEquivalence.{max (u + 1) v}.functor ⋙
         constantSheaf (SmallEtale.topology B S.obj S.property) AddCommGrpCat.{max (u + 1) v} :=
+  haveI := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B S.obj S.property
   Sheaf.constantSheafCoefficientIso (SmallEtale.topology B S.obj S.property)
     AddCommGrpCat.uliftIntForgetEquivalence.{max (u + 1) v}
 

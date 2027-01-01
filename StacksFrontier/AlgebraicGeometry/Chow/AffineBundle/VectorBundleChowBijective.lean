@@ -181,7 +181,7 @@ private theorem isFiniteLocallyFree_and_dualSheaf_isQuasicoherent {Y : Scheme.{u
   have := isFiniteLocallyFreeOfRank_dualSheaf M n hM
   have := SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree (dualSheaf M) n
   ⟨hM.isFiniteLocallyFree M n, this,
-    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree _⟩
+    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree.{u} _⟩
 
 /-- **The inductive step.** Let `ℰ` be finite locally free of rank `m + 2` on `Y`, and let `D` be a
 layer `π : P ⟶ Y` of the splitting tower for the dual `ℰ^∨`: a flat proper morphism with
@@ -251,7 +251,7 @@ theorem flatPullbackChow_injective_vectorBundleToBase_of_bundleStep (m : ℕ)
   let e₂ : (Scheme.Modules.pullback D.π).obj (dualSheaf (dualSheaf E)) ≅ dualSheaf G :=
     @asIso _ _ _ _ (pullbackDualMap D.π (dualSheaf E))
       (pullbackDualMap_isIso D.π (dualSheaf E)
-        (SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ (m + 1 + 1)))
+        (SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ (m + 1 + 1)))
   let eN : N ≅ dualSheaf G :=
     (Scheme.Modules.pullback D.π).mapIso (asIso (toDoubleDual E)) ≪≫ e₂
   have hinjN : ∀ j : ℤ,

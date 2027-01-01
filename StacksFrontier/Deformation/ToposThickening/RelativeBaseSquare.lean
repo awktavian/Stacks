@@ -47,7 +47,7 @@ along `θ`. The resulting square commutes on the nose.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor inverseImageCommRingFunctor
   commRingImageAdjunction pushforwardCommRingCompIso)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafFunctorId)
@@ -68,8 +68,8 @@ theorem Sheaf.commRingIso_hom_inv_app_apply {C : Type*} [Category C] {J : Grothe
 
 section RelativeBase
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, w}} {S' : RingedTopos.{vS', uS', w}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, w}} {S' : RingedSite.{uS', vS', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{w})] [S'.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -82,11 +82,11 @@ variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
   (p : RingedToposHom X S)
 
 /-- **The thickened base, read on the thickened topos**: `(Sh(D), f'⁻¹O_{ℬ'})`. -/
-noncomputable abbrev relBaseTop : RingedTopos.{v', u', w} :=
+noncomputable abbrev relBaseTop : RingedSite.{u', v', w} :=
   ringedToposOn X'.J (inverseImageBaseRing f')
 
 /-- **The base, read on the thickened topos**: `(Sh(D), f'⁻¹t_*O_ℬ)`. -/
-noncomputable abbrev relBaseBottom : RingedTopos.{v', u', w} :=
+noncomputable abbrev relBaseBottom : RingedSite.{u', v', w} :=
   ringedToposOn X'.J (inverseImageReducedBaseRing t f')
 
 /-- **The morphism `f̃' = (id, f'^♯) : (Sh(D), O') ⟶ (Sh(D), f'⁻¹O_{ℬ'})`**, whose structure map is
@@ -162,7 +162,6 @@ theorem relBase_comm
       ((congrArg (· ≫ _) key).trans (Category.assoc _ _ _)))
 
 variable [HasSheafify X'.J AddCommGrpCat.{w}] [X'.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
-  [HasWeakSheafify X'.J AddCommGrpCat.{w}]
 
 /-- **The thickening `t̃ = (id, f'⁻¹t^♯)` is a first order thickening** (Stacks 08M7): its
 underlying morphism of topoi is the identity, the reduction `f'⁻¹O_{ℬ'} ⟶ f'⁻¹t_*O_ℬ` is locally

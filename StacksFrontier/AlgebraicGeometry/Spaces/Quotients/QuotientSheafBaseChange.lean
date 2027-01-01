@@ -153,15 +153,15 @@ private theorem isPullback_coequalizer_baseChange_type
     (hinv : ∀ r, ψ (s r) = ψ (t r)) :
     let A' := {p : T' × A // g p.1 = ψ p.2}
     let P' := {p : T' × P // g p.1 = ψ (s p.2)}
-    let s' : P' → A' := fun r => ⟨⟨r.1.1, s r.1.2⟩, r.2⟩
-    let t' : P' → A' := fun r => ⟨⟨r.1.1, t r.1.2⟩, r.2.trans (hinv r.1.2)⟩
+    let s' : P' → A' := fun r => ⟨⟨r.val.1, s r.val.2⟩, r.property⟩
+    let t' : P' → A' := fun r => ⟨⟨r.val.1, t r.val.2⟩, r.property.trans (hinv r.val.2)⟩
     let uMap : Quot (Function.Coequalizer.Rel s' t') → T' :=
-      Quot.lift (fun a' => a'.1.1) (by intro a b h; cases h; rfl)
+      Quot.lift (fun a' => a'.val.1) (by intro a b h; cases h; rfl)
     let qMap : Quot (Function.Coequalizer.Rel s' t') →
         Quot (Function.Coequalizer.Rel s t) :=
-      Quot.lift (fun a' => Quot.mk _ a'.1.2) (by
+      Quot.lift (fun a' => Quot.mk _ a'.val.2) (by
         rintro a b ⟨r⟩
-        exact Quot.sound (.intro r.1.2))
+        exact Quot.sound (.intro r.val.2))
     let ψMap : Quot (Function.Coequalizer.Rel s t) → T :=
       Quot.lift ψ (by rintro a b ⟨r⟩; exact hinv r)
     IsPullback (↾uMap) (↾qMap) (↾g) (↾ψMap) := by
@@ -169,14 +169,14 @@ private theorem isPullback_coequalizer_baseChange_type
   dsimp
   let A' := {p : T' × A // g p.1 = ψ p.2}
   let P' := {p : T' × P // g p.1 = ψ (s p.2)}
-  let s' : P' → A' := fun r => ⟨⟨r.1.1, s r.1.2⟩, r.2⟩
-  let t' : P' → A' := fun r => ⟨⟨r.1.1, t r.1.2⟩, r.2.trans (hinv r.1.2)⟩
+  let s' : P' → A' := fun r => ⟨⟨r.val.1, s r.val.2⟩, r.property⟩
+  let t' : P' → A' := fun r => ⟨⟨r.val.1, t r.val.2⟩, r.property.trans (hinv r.val.2)⟩
   refine (Types.isPullback_iff _ _ _ _).2 ⟨?_, ?_, ?_⟩
   · ext z
     induction z using Quot.inductionOn with
     | h a =>
-      show g a.1.1 = ψ a.1.2
-      exact a.2
+      change g a.val.1 = ψ a.val.2
+      exact a.property
   · rintro z w ⟨hz, hw⟩
     induction z using Quot.inductionOn with
     | h a =>
@@ -290,9 +290,9 @@ theorem quotientSheaf_isPullback_baseChange (j : PreRelation R U)
     let AGen : Type u := {p : X'.obj T × U.left.obj T // f.app T p.1 = φ.app T p.2}
     let PGen : Type u :=
       {p : X'.obj T × R.left.obj T // f.app T p.1 = φ.app T (j.target.left.app T p.2)}
-    let sGen : PGen → AGen := fun r ↦ ⟨⟨r.1.1, j.target.left.app T r.1.2⟩, r.2⟩
+    let sGen : PGen → AGen := fun r ↦ ⟨⟨r.val.1, j.target.left.app T r.val.2⟩, r.property⟩
     let tGen : PGen → AGen :=
-      fun r ↦ ⟨⟨r.1.1, j.source.left.app T r.1.2⟩, r.2.trans (hinvT r.1.2)⟩
+      fun r ↦ ⟨⟨r.val.1, j.source.left.app T r.val.2⟩, r.property.trans (hinvT r.val.2)⟩
     have hApp : IsPullback ((pullback.fst f φ).app T) ((pullback.snd f φ).app T)
         (f.app T) (φ.app T) := (IsPullback.of_hasPullback f φ).app T
     have hAppR : IsPullback ((pullback.fst f (j.target.left ≫ φ)).app T)
@@ -300,31 +300,31 @@ theorem quotientSheaf_isPullback_baseChange (j : PreRelation R U)
         ((j.target.left ≫ φ).app T) := (IsPullback.of_hasPullback f _).app T
     let eA := PullbackCone.IsLimit.equivPullbackObj hApp.isLimit
     let eR := PullbackCone.IsLimit.equivPullbackObj hAppR.isLimit
-    have eA_fst (a) : (eA a).1.1 = (pullback.fst f φ).app T a :=
+    have eA_fst (a) : (eA a).val.1 = (pullback.fst f φ).app T a :=
       PullbackCone.IsLimit.equivPullbackObj_apply_fst hApp.isLimit a
-    have eA_snd (a) : (eA a).1.2 = (pullback.snd f φ).app T a :=
+    have eA_snd (a) : (eA a).val.2 = (pullback.snd f φ).app T a :=
       PullbackCone.IsLimit.equivPullbackObj_apply_snd hApp.isLimit a
-    have eR_fst (a) : (eR a).1.1 = (pullback.fst f (j.target.left ≫ φ)).app T a :=
+    have eR_fst (a) : (eR a).val.1 = (pullback.fst f (j.target.left ≫ φ)).app T a :=
       PullbackCone.IsLimit.equivPullbackObj_apply_fst hAppR.isLimit a
-    have eR_snd (a) : (eR a).1.2 = (pullback.snd f (j.target.left ≫ φ)).app T a :=
+    have eR_snd (a) : (eR a).val.2 = (pullback.snd f (j.target.left ≫ φ)).app T a :=
       PullbackCone.IsLimit.equivPullbackObj_apply_snd hAppR.isLimit a
     have hPair : ∀ (m' : (baseChangedArrows j φ f).left ⟶ pullback f φ) (m : R.left ⟶ U.left)
         (r : (baseChangedArrows j φ f).left.obj T),
         m' ≫ pullback.fst f φ = pullback.fst f (j.target.left ≫ φ) →
         m' ≫ pullback.snd f φ = pullback.snd f (j.target.left ≫ φ) ≫ m →
-        (eA (m'.app T r)).1 = ((eR r).1.1, m.app T (eR r).1.2) := by
+        (eA (m'.app T r)).val = ((eR r).val.1, m.app T (eR r).val.2) := by
       intro m' m r h₁ h₂
       refine Prod.ext ?_ ?_
-      · calc (eA (m'.app T r)).1.1
+      · calc (eA (m'.app T r)).val.1
             = (pullback.fst f φ).app T (m'.app T r) := eA_fst _
           _ = (pullback.fst f (j.target.left ≫ φ)).app T r :=
             congrArg (fun k : pullback f (j.target.left ≫ φ) ⟶ X' ↦ k.app T r) h₁
-          _ = (eR r).1.1 := (eR_fst _).symm
-      · calc (eA (m'.app T r)).1.2
+          _ = (eR r).val.1 := (eR_fst _).symm
+      · calc (eA (m'.app T r)).val.2
             = (pullback.snd f φ).app T (m'.app T r) := eA_snd _
           _ = m.app T ((pullback.snd f (j.target.left ≫ φ)).app T r) :=
             congrArg (fun k : pullback f (j.target.left ≫ φ) ⟶ U.left ↦ k.app T r) h₂
-          _ = m.app T (eR r).1.2 := congrArg _ (eR_snd r).symm
+          _ = m.app T (eR r).val.2 := congrArg _ (eR_snd r).symm
     have hTargetPair : ∀ r, eA (j'.target.left.app T r) = sGen (eR r) :=
       fun r ↦ Subtype.ext (hPair _ _ r hj'.1.1 hj'.1.2)
     have hSourcePair : ∀ r, eA (j'.source.left.app T r) = tGen (eR r) :=
@@ -340,12 +340,12 @@ theorem quotientSheaf_isPullback_baseChange (j : PreRelation R U)
     have hsurj' := surjective_of_equiv_quot e' _ he'
     have heQ (a) : eqQ (πj.app T a) =
         Quot.mk (Function.Coequalizer.Rel (j.target.left.app T) (j.source.left.app T)) a := by
-      show quotEndpointRelEquiv _ _ (e (πj.app T a)) = _
+      change quotEndpointRelEquiv _ _ (e (πj.app T a)) = _
       rw [he]
       rfl
     have heQ' (a) : eqQ' (πj'.app T a) =
         Quot.mk (Function.Coequalizer.Rel sGen tGen) (eA a) := by
-      show quotEndpointRelEquivCoequalizer _ _ sGen tGen eA eR hTargetPair hSourcePair
+      change quotEndpointRelEquivCoequalizer _ _ sGen tGen eA eR hTargetPair hSourcePair
         (e' (πj'.app T a)) = _
       rw [he']
       exact Quot.congr_mk _ _ _
@@ -358,17 +358,17 @@ theorem quotientSheaf_isPullback_baseChange (j : PreRelation R U)
     refine hType.of_iso' eqQ'.toIso (Iso.refl _) eqQ.toIso (Iso.refl _) ?_ ?_ rfl ?_
     · ext z
       obtain ⟨a, rfl⟩ := hsurj' z
-      show Quot.lift _ _ (eqQ' (πj'.app T a)) = dToX'.app T (πj'.app T a)
+      change Quot.lift _ _ (eqQ' (πj'.app T a)) = dToX'.app T (πj'.app T a)
       rw [heQ', hdX']
       exact eA_fst a
     · ext z
       obtain ⟨a, rfl⟩ := hsurj' z
-      show Quot.lift _ _ (eqQ' (πj'.app T a)) = eqQ (dToQ.app T (πj'.app T a))
+      change Quot.lift _ _ (eqQ' (πj'.app T a)) = eqQ (dToQ.app T (πj'.app T a))
       rw [heQ', hdQ, heQ]
       exact congrArg (Quot.mk _) (eA_snd a)
     · ext z
       obtain ⟨a, rfl⟩ := hsurj z
-      show Quot.lift _ _ (eqQ (πj.app T a)) = dToX.app T (πj.app T a)
+      change Quot.lift _ _ (eqQ (πj.app T a)) = dToX.app T (πj.app T a)
       rw [heQ, hdX]
   -- sheafifying it gives the square of quotient sheaves
   let L := presheafToSheaf (BigFppfOver.topology site S hS) (Type u)

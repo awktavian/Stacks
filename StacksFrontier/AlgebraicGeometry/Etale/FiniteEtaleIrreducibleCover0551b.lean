@@ -280,9 +280,9 @@ theorem irreducibleSpace_primeSpectrum_of_flat_of_field_fiber
   obtain ⟨q₀⟩ : Nonempty (PrimeSpectrum.comap (algebraMap A B) ⁻¹' {P}) :=
     ⟨(PrimeSpectrum.preimageEquivFiber A B P).symm
       (Nonempty.some (inferInstance : Nonempty (PrimeSpectrum (p.Fiber B))))⟩
-  have hprime : (q₀.1.asIdeal).IsPrime := q₀.1.2
-  have hover : q₀.1.asIdeal.under A = p := congrArg PrimeSpectrum.asIdeal q₀.2
-  exact irreducibleSpace_primeSpectrum_of_flat_of_unique_prime_over p hp q₀.1.asIdeal
+  have hprime : (q₀.val.asIdeal).IsPrime := q₀.val.isPrime
+  have hover : q₀.val.asIdeal.under A = p := congrArg PrimeSpectrum.asIdeal q₀.property
+  exact irreducibleSpace_primeSpectrum_of_flat_of_unique_prime_over p hp q₀.val.asIdeal
     fun q hq hqp => eq_of_under_eq_of_field_fiber p e q _ hq hprime hqp hover
 
 /-- **`Spec R[x]/(f)` is irreducible.** Combination of the two previous results with

@@ -504,7 +504,6 @@ private theorem symm_hom_apply_eq_of_apply_eq {C : Type*} [Category C] {FC : C �
   rw [hnat]
   exact e'.hom_inv_id_apply _
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- Element-level naturality of `pbAbIso` against the restriction map: pushing the germ
 of `(pbMmod U).presheaf` at index `j` through `pbAbIso U` and then restricting equals
 pushing the same section through `pbAbIso V` at the reindexed germ. -/
@@ -515,7 +514,6 @@ theorem pbAbIso_naturality (O : TopCat.Presheaf RingCat.{u} Y) (G : PresheafOfMo
   apply_trans_symm_hom_of_comp_eq _ _ _ _ _ _
     (leftKanExtensionObjIsoColimit_naturality (Opens.map f).op G.presheaf i) x
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- The ring analogue of `pbAbIso_naturality`. -/
 theorem pbRingIso_naturality (O : TopCat.Presheaf RingCat.{u} Y)
     {U V : (Opens X)ᵒᵖ} (i : U ⟶ V) (x : ↑(colimit (pbRdiag f O U))) :
@@ -524,7 +522,6 @@ theorem pbRingIso_naturality (O : TopCat.Presheaf RingCat.{u} Y)
   apply_trans_symm_hom_of_comp_eq _ _ _ _ _ _
     (leftKanExtensionObjIsoColimit_naturality (Opens.map f).op O i) x
 
-set_option backward.isDefEq.respectTransparency.types false in
 /-- **Morphism-level naturality of `pbAbIso`.** For a morphism `φ : G ⟶ G'` of
 `O`-modules, the underlying Ab-presheaf morphism `f_p φ̲` at `U`, conjugated through the
 `pbAbIso` comparison isos, equals the levelwise colimit map of `φ̲`. -/

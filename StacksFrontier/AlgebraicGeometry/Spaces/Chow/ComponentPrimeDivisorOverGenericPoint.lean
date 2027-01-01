@@ -192,7 +192,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_of_isGood
           ((Ring.ord ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec)
             b).toNat : ℤ) =
         ∑ᶠ i : Z.genericComponentIndex D Y hY hYdec,
-          irreducibleComponentMultiplicity D Y hY hYdec i.1 *
+          irreducibleComponentMultiplicity D Y hY hYdec i.val *
             (((Ring.ord
                 (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec) ⧸ I i)
                 (Ideal.Quotient.mk (I i) a)).toNat : ℤ) -
@@ -201,14 +201,14 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_of_isGood
                 (Ideal.Quotient.mk (I i) b)).toNat : ℤ)) := by
   have hmem : ∀ i : Z.genericComponentIndex D Y hY hYdec,
       Z.genericPoint D.site D.base D.base_mem Y ∈
-        (i.1 : Set (points D.site D.base D.base_mem Y)) := by
+        (i.val : Set (points D.site D.base D.base_mem Y)) := by
     intro i
     exact (Z.chartSchemeToPoints_genericEtaleChart_point D.site D.base D.base_mem hY
       hYdec).subst
-      (motive := fun p => p ∈ (i.1 : Set (points D.site D.base D.base_mem Y))) i.2
+      (motive := fun p => p ∈ (i.val : Set (points D.site D.base D.base_mem Y))) i.property
   choose Zc hZc using fun i : Z.genericComponentIndex D Y hY hYdec =>
-    exists_primeDivisor_pointsMap_genericPoint_eq_of_deltaDimension D sY hYg hYdec Z i.1
-      (hmem i) (hdim i.1 (hmem i))
+    exists_primeDivisor_pointsMap_genericPoint_eq_of_deltaDimension D sY hYg hYdec Z i.val
+      (hmem i) (hdim i.val (hmem i))
   exact ⟨Zc, hZc, exists_natCast_ord_sub_eq_finsum_components_mul D Y hY hYdec
     (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sY hYg) Z
     (fun i => hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D

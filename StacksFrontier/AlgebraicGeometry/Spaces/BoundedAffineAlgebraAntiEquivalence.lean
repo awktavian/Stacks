@@ -96,8 +96,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the ring `𝒜(V)` has fewer than `B.cutoff` elements, `B.cutoff` being the single cardinal that
 defines membership of the ambient big fppf site (`AlgebraicGeometry.BigFppfSite.Contains`). -/
 abbrev AlgebraSheaf.SectionsBelowCutoff {X : AlgebraicSpaces B S hS}
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) : Prop :=
-  ∀ V : SmallEtale B S hS X.1, #(A.right.obj.obj (op V)) < B.cutoff
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) : Prop :=
+  ∀ V : SmallEtale B S hS X.obj, #(A.right.obj.obj (op V)) < B.cutoff
 
 /-- The category of quasi-coherent sheaves of commutative `𝒪_X`-algebras whose sections at every
 étale chart of `X` are fewer than the cutoff of the ambient big fppf site. -/
@@ -120,11 +120,11 @@ abbrev boundedQuasicoherentAlgebraInclusion (X : AlgebraicSpaces B S hS) :
 isomorphism is read through the forgetful functors to the underlying sheaf of rings, to its
 presheaf, to the ring of sections at the chart, and to types. -/
 theorem mk_sections_eq_of_iso {X : AlgebraicSpaces B S hS}
-    {A C : QuasicoherentAlgebra B S hS X} (i : A ≅ C) (V : SmallEtale B S hS X.1) :
+    {A C : QuasicoherentAlgebra B S hS X} (i : A ≅ C) (V : SmallEtale B S hS X.obj) :
     #(A.obj.right.obj.obj (op V)) = #(C.obj.right.obj.obj (op V)) :=
   mk_congr ((forget CommRingCat.{u}).mapIso
     ((quasicoherentAlgebraInclusion B S hS X ⋙
-        AlgebraSheaf.forget (B := B) (S := S) (hS := hS) (F := X.1) (hF := X.2) ⋙
+        AlgebraSheaf.forget (B := B) (S := S) (hS := hS) (F := X.obj) (hF := X.property) ⋙
         sheafToPresheaf _ _ ⋙ (evaluation _ _).obj (op V)).mapIso i)).toEquiv
 
 /-- Every quasi-coherent `𝒪_X`-algebra in the essential image of the direct-image functor — that
@@ -142,7 +142,7 @@ theorem sectionsBelowCutoff_of_mem_essImage {X : AlgebraicSpaces B S hS}
 /-- A quasi-coherent `𝒪_X`-algebra with at least `B.cutoff` sections over a single étale chart of
 `X` is not isomorphic to `f_* 𝒪_Y` for any algebraic space `Y` affine over `X`. -/
 theorem not_mem_essImage_affinePushforwardAlgebraFunctor_of_cutoff_le_mk_sections
-    {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.1)
+    {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.obj)
     (A : QuasicoherentAlgebra B S hS X)
     (hA : B.cutoff ≤ #(A.obj.right.obj.obj (op V))) :
     ¬ (quasicoherentPushforwardAlgebraFunctor B S hS X).essImage A :=
@@ -151,7 +151,7 @@ theorem not_mem_essImage_affinePushforwardAlgebraFunctor_of_cutoff_le_mk_section
 /-- The unrestricted direct-image functor is not essentially surjective as soon as one
 quasi-coherent `𝒪_X`-algebra has at least `B.cutoff` sections over one étale chart of `X`. -/
 theorem not_essSurj_affinePushforwardAlgebraFunctor_of_cutoff_le_mk_sections
-    {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.1)
+    {X : AlgebraicSpaces B S hS} (V : SmallEtale B S hS X.obj)
     (A : QuasicoherentAlgebra B S hS X)
     (hA : B.cutoff ≤ #(A.obj.right.obj.obj (op V))) :
     ¬ (quasicoherentPushforwardAlgebraFunctor B S hS X).EssSurj :=
@@ -347,7 +347,7 @@ theorem isEquivalence_boundedPushforwardAlgebraFunctor_iff_bijective
 /-- The inclusion of the bounded quasi-coherent algebras on `X` into all sheaves of commutative
 `𝒪_X`-algebras. -/
 abbrev boundedAlgebraSheafInclusion (X : AlgebraicSpaces B S hS) :
-    BoundedQuasicoherentAlgebra B S hS X ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2 :=
+    BoundedQuasicoherentAlgebra B S hS X ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property :=
   boundedQuasicoherentAlgebraInclusion B S hS X ⋙ quasicoherentAlgebraInclusion B S hS X
 
 /-- The data of an anti-equivalence between the algebraic spaces affine over `X` and the

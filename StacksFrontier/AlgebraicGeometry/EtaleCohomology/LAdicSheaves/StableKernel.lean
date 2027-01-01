@@ -64,13 +64,13 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 namespace FiniteLevelSheaf
@@ -84,10 +84,10 @@ public def iteratedReduction (n : ℕ) :
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- Iterated scalar reduction is a left adjoint. -/
 public theorem iteratedReduction_isLeftAdjoint (n k : ℕ) :
@@ -97,12 +97,12 @@ public theorem iteratedReduction_isLeftAdjoint (n k : ℕ) :
   | succ k hk =>
     have : (scalarReductionFunctor B X ℓ (n + k)).IsLeftAdjoint :=
       (scalarAdjunction B X ℓ (n + k)).isLeftAdjoint
-    show (scalarReductionFunctor B X ℓ (n + k) ⋙ iteratedReduction B X ℓ n k).IsLeftAdjoint
+    change (scalarReductionFunctor B X ℓ (n + k) ⋙ iteratedReduction B X ℓ n k).IsLeftAdjoint
     infer_instance
 
 end FiniteLevelSheaf
 
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 namespace LAdicSheaf
 
@@ -140,7 +140,7 @@ public theorem iteratedKernelReduction_epi {F G : LAdicSheaf.{u, u + 1} B X ℓ}
     have := h k
     have : (FiniteLevelSheaf.iteratedReduction B X ℓ n k).IsLeftAdjoint :=
       FiniteLevelSheaf.iteratedReduction_isLeftAdjoint B X ℓ n k
-    show Epi ((FiniteLevelSheaf.iteratedReduction B X ℓ n k).map (rawKernelReduction f (n + k))
+    change Epi ((FiniteLevelSheaf.iteratedReduction B X ℓ n k).map (rawKernelReduction f (n + k))
       ≫ iteratedKernelReduction f n k)
     infer_instance
 
@@ -240,7 +240,7 @@ public theorem stableKernelι_isIso_of_epi {F G : LAdicSheaf.{u, u + 1} B X ℓ}
     have : Epi (image.ι (iteratedKernelReduction f n k)) :=
       epi_of_epi_fac (image.fac (iteratedKernelReduction f n k))
     have : IsIso (image.ι (iteratedKernelReduction f n k)) := isIso_of_mono_of_epi _
-    show IsIso (imageSubobject (iteratedKernelReduction f n k)).arrow
+    change IsIso (imageSubobject (iteratedKernelReduction f n k)).arrow
     rw [← imageSubobject_arrow (iteratedKernelReduction f n k)]
     infer_instance
   let r := stableKernelLift f n (𝟙 _) (fun k => inv (rawKernelImage f n k).arrow)

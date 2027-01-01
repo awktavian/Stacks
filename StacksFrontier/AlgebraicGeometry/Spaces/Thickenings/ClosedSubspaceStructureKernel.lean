@@ -30,23 +30,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {Y : Algebra
 
 /-- Vanishing of a section under a map of sheaves of commutative rings is vanishing under the
 map of sheaves of rings underlying it. -/
-theorem app_eq_zero_iff_of_map_eq {O O' : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}}
+theorem app_eq_zero_iff_of_map_eq {O O' : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}}
     (f : O ⟶ O')
-    {g : (sheafCompose (SmallEtale.topology B S hS Y.1) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+    {g : (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
         O ⟶
-      (sheafCompose (SmallEtale.topology B S hS Y.1) (forget₂ CommRingCat.{u} RingCat.{u})).obj O'}
-    (h : (sheafCompose (SmallEtale.topology B S hS Y.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).map f = g) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+      (sheafCompose (SmallEtale.topology B S hS Y.obj)
+          (forget₂ CommRingCat.{u} RingCat.{u})).obj O'}
+    (h : (sheafCompose (SmallEtale.topology B S hS Y.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).map f = g) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : O.obj.obj U) :
     f.hom.app U a = 0 ↔ g.hom.app U a = 0 := by
   subst h
   rfl
 
-variable (B S hS) {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+variable (B S hS) {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- A section of `𝒪_X` is killed by the structure map of the inclusion of a closed subspace
 exactly when it lies in the defining ideal. -/
-theorem fSharp_app_eq_zero_iff (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem fSharp_app_eq_zero_iff (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : (smallEtaleRingedTopos B S hS X).O.obj.obj U) :
     (smallEtaleRingedToposHom B S hS (subspaceInclusion B S hS X Z)).fSharp.hom.app U a = 0 ↔
       a ∈ definingIdealAt B S hS X Z U :=

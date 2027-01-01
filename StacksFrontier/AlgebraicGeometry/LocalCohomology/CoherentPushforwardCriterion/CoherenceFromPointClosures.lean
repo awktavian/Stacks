@@ -155,7 +155,7 @@ theorem length_stalk_pointClosureStructureSheaf {U : Scheme.{u}} (x : U) :
 of `F` to an open `V` is the stalk of `F` at `y`, semilinearly over the identification of the two
 local rings, so one is a simple module as soon as the other is. -/
 theorem isSimpleModule_stalk_restrict {X : Scheme.{u}} (V : X.Opens) (F : X.Modules)
-    (y : V.toScheme) (h : IsSimpleModule (X.presheaf.stalk y.1) (F.presheaf.stalk y.1)) :
+    (y : V.toScheme) (h : IsSimpleModule (X.presheaf.stalk y.val) (F.presheaf.stalk y.val)) :
     IsSimpleModule (V.toScheme.presheaf.stalk y) ((F.restrict V.ι).presheaf.stalk y) := by
   have := RingHomInvPair.of_ringEquiv (V.stalkIso y).commRingCatIsoToRingEquiv
   have := RingHomInvPair.of_ringEquiv_symm (V.stalkIso y).commRingCatIsoToRingEquiv
@@ -304,14 +304,14 @@ theorem exists_minimal_mem_supp {U : Scheme.{u}} [AlgebraicGeometry.IsNoetherian
     ({⟨z, hz⟩} : Set (_root_.SheafOfModules.supp F : Set U)) isIrreducible_singleton
   have hCcl : IsClosed C := isClosed_of_mem_irreducibleComponents C hC
   have hirr : IsIrreducible (Subtype.val '' C) :=
-    hC.1.image Subtype.val continuous_subtype_val.continuousOn
+    hC.1.image Subtype.val continuous_subtypeVal.continuousOn
   have hclim : IsClosed (Subtype.val '' C) :=
     hcl.isClosedEmbedding_subtypeVal.isClosedMap C hCcl
   obtain ⟨ξ, hξ⟩ := QuasiSober.sober hirr hclim
   have hξim : ξ ∈ Subtype.val '' C := hξ ▸ subset_closure (Set.mem_singleton ξ)
   have hξsupp : ξ ∈ _root_.SheafOfModules.supp F := by
     obtain ⟨w, _, hw⟩ := hξim
-    exact hw ▸ w.2
+    exact hw ▸ w.property
   refine ⟨ξ, hξsupp, fun y hy hyξ =>
     Stacks.Chow.eq_of_specializes_of_isGenericPoint_component hC hξ hy hyξ, ?_⟩
   exact Module.length_ne_top_iff.mpr
@@ -363,7 +363,7 @@ open CategoryTheory.Limits in
 private theorem supp_nonempty_of_not_isZero {U : Scheme.{u}} [IsLocallyNoetherian U] (M : U.Modules)
     [M.IsCoherent] (hz : ¬IsZero M) : (_root_.SheafOfModules.supp M).Nonempty := by
   have := (CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent M).1
-  obtain ⟨a, ha⟩ := Set.nonempty_iff_ne_empty.mpr fun h =>
+  obtain ⟨a, ha⟩ := Set.ne_empty_iff_nonempty.mp fun h =>
     hz ((AlgebraicGeometry.isZero_iff_associatedPoints_eq_empty U M).mpr h)
   exact ⟨a, AlgebraicGeometry.associatedPoints_subset_support M ha⟩
 
@@ -544,15 +544,15 @@ private theorem isCoherent_pushforward_restrict_of_forall_isAssociatedPoint {U X
   have : (F.restrict (j ⁻¹ᵁ V).ι).IsCoherent :=
     AlgebraicGeometry.Modules.isCoherent_restrict F (j ⁻¹ᵁ V)
   refine isCoherent_pushforward_of_family (j ∣_ V) (F.restrict (j ⁻¹ᵁ V).ι)
-    (fun y => (pointClosureStructureSheaf y.1).restrict (j ⁻¹ᵁ V).ι)
-    (fun y _ => have := isCoherent_pointClosureStructureSheaf (y.1 : U)
+    (fun y => (pointClosureStructureSheaf y.val).restrict (j ⁻¹ᵁ V).ι)
+    (fun y _ => have := isCoherent_pointClosureStructureSheaf (y.val : U)
       AlgebraicGeometry.Modules.isCoherent_restrict _ (j ⁻¹ᵁ V))
     (fun y _ => isSimpleModule_stalk_restrict (j ⁻¹ᵁ V) _ y
-      (isSimpleModule_stalk_pointClosureStructureSheaf (y.1 : U)))
+      (isSimpleModule_stalk_pointClosureStructureSheaf (y.val : U)))
     fun y hy => ?_
-  have := h (y.1 : U) ((isAssociatedPoint_restrict_iff (j ⁻¹ᵁ V).ι F y).mp hy)
+  have := h (y.val : U) ((isAssociatedPoint_restrict_iff (j ⁻¹ᵁ V).ι F y).mp hy)
   have : (((Scheme.Modules.pushforward j).obj
-      (pointClosureStructureSheaf (y.1 : U))).restrict V.ι).IsCoherent :=
+      (pointClosureStructureSheaf (y.val : U))).restrict V.ι).IsCoherent :=
     AlgebraicGeometry.Modules.isCoherent_restrict _ V
   exact (isCoherent_restrict_pushforward_iff j V _).mp this
 
@@ -564,8 +564,8 @@ Coherence of a direct image is local on the target, and over an affine open of `
 subscheme becomes Noetherian and quasi-affine, which is what the induction needs.
 
 This is one direction of [Stacks, Tag 0BJZ]; the tag sits on the full equivalence
-`isCoherent_pushforward_iff_forall_isAssociatedPoint`, in
-`StacksFrontier.AlgebraicGeometry.LocalCohomology.CoherentPushforwardCriterion.CoherenceEquivalence`.
+`isCoherent_pushforward_iff_forall_isAssociatedPoint`, in the module `CoherenceEquivalence` of
+`StacksFrontier.AlgebraicGeometry.LocalCohomology.CoherentPushforwardCriterion`.
 -/
 @[stacks 0BJZ "(1) implies (2)"]
 theorem isCoherent_pushforward_of_forall_isAssociatedPoint' {U X : Scheme.{u}}
@@ -574,7 +574,7 @@ theorem isCoherent_pushforward_of_forall_isAssociatedPoint' {U X : Scheme.{u}}
       ((Scheme.Modules.pushforward j).obj (pointClosureStructureSheaf x)).IsCoherent) :
     ((Scheme.Modules.pushforward j).obj F).IsCoherent :=
   isCoherent_pushforward_of_forall_affineOpens j F fun V =>
-    have : IsAffine (V : X.Opens).toScheme := V.2
+    have : IsAffine (V : X.Opens).toScheme := V.property
     isCoherent_pushforward_restrict_of_forall_isAssociatedPoint j F (V : X.Opens) h
 
 end Stacks.AlgebraicGeometry.CoherenceFromPointClosures

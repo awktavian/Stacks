@@ -113,7 +113,7 @@ theorem comparisonDirectImage_comp_sheafSections
     (A : Type a) [Category.{b} A] :
     S.comparisonDirectImage X A ⋙
         (sheafSections (Opens.grothendieckTopology X.obj) A).obj (op ⊤) =
-      (sheafSections (S.zariskiTopology.over X) A).obj (op ((S.opensToSlice X).1.obj ⊤)) :=
+      (sheafSections (S.zariskiTopology.over X) A).obj (op ((S.opensToSlice X).val.obj ⊤)) :=
   rfl
 
 variable (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category)
@@ -134,7 +134,7 @@ def constantSheafCompComparisonInverseImageIso :
     (show constantSheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v} ⋙
           S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X ⊣
         (sheafSections (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v}).obj
-          (op ((S.opensToSlice X).1.obj ⊤)) from
+          (op ((S.opensToSlice X).val.obj ⊤)) from
       (constantSheafAdj (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v}
           isTerminalTop).comp (S.abelianComparisonAdjunction.{u, w, max (u + 1) v} X))
     (constantSheafAdj (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v}

@@ -106,7 +106,7 @@ theorem principalDivisorCycle_eq_sub_imageCycles [QuasiCompact U.ι] (n : ℤ)
       ((graphZeroFiber sX U ↑g).subschemeι ≫ graphProjection sX U ↑g) := h₀
     letI : IsClosedImmersion
       ((graphInfinityFiber sX U ↑g).subschemeι ≫ graphProjection sX U ↑g) := hInf
-    principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).1 ↑f) =
+    principalDivisorCycle C sX hn ((rationalFunctionsEquivFunctionField X).val ↑f) =
       cycleAssociatedToClosedSubscheme C sX
           ((graphZeroFiber sX U ↑g).subschemeι ≫ graphProjection sX U ↑g) (n - 1) -
         cycleAssociatedToClosedSubscheme C sX

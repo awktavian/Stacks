@@ -201,20 +201,20 @@ public def Condition4 : Prop :=
 /-- Condition (5) of the source: there are affine open neighbourhoods of `x` and of its image on
 which `f` restricts to a standard smooth morphism. -/
 public def Condition5 : Prop :=
-  ∃ (U : X.affineOpens) (V : S.affineOpens) (_ : x ∈ U.1)
-      (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
-    AlgebraicGeometry.IsStandardSmooth (f.resLE V.1 U.1 hUV)
+  ∃ (U : X.affineOpens) (V : S.affineOpens) (_ : x ∈ U.val)
+      (hUV : U.val ≤ f ⁻¹ᵁ V.val),
+    AlgebraicGeometry.IsStandardSmooth (f.resLE V.val U.val hUV)
 
 /-- Condition (6) of the source: there are affine open neighbourhoods of `x` and of its image,
 and a presentation of the sections over the former as an algebra over the sections over the
 latter, whose chosen Jacobian minor does not vanish at `x`. -/
 public def Condition6 : Prop :=
-  ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1)
-      (hUV : U.1 ≤ f ⁻¹ᵁ V.1),
-    letI : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V U hUV).hom.toAlgebra
+  ∃ (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val)
+      (hUV : U.val ≤ f ⁻¹ᵁ V.val),
+    letI : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V U hUV).hom.toAlgebra
     ∃ (n c : ℕ) (P : Algebra.PreSubmersivePresentation
-        Γ(S, V.1) Γ(X, U.1) (Fin n) (Fin c)),
-      P.jacobian ∉ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
+        Γ(S, V.val) Γ(X, U.val) (Fin n) (Fin c)),
+      P.jacobian ∉ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
 
 /-- The six conditions of the source, in its order.  Tag 01V9 is the assertion that this list is
 `List.TFAE` whenever `f` is locally of finite presentation. -/

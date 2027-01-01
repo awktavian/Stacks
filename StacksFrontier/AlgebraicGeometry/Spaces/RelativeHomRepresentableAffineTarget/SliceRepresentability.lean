@@ -436,7 +436,7 @@ private lemma exists_affineOpen_of_isCompact_in_coproduct
   obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hE hx)
   obtain ⟨hi, y, hy⟩ := Set.mem_iUnion.mp hi
   refine ⟨Sigma.ι (fun i : E => X i) ⟨i, hi⟩ y, ?_⟩
-  rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]
+  rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]
   exact hy
 
 private lemma relativeHom_isRepresentable_coproduct
@@ -480,24 +480,24 @@ private lemma relativeHom_size_le_of_affine_charts
     (hcharts : ∀ U : X.left.affineOpens, ∃ V : Over S,
       V.left.size ≤ max S.size X.left.size ∧ Nonempty
         (((prod.functor.obj Z).op ⋙
-          yoneda.obj (Over.mk (U.1.ι ≫ X.hom))).RepresentableBy V))
+          yoneda.obj (Over.mk (U.val.ι ≫ X.hom))).RepresentableBy V))
     (hfactor : ∀ (T : Over S), IsAffine T.left → ∀ b : Z ⨯ T ⟶ X,
-      ∃ (U : X.left.affineOpens) (c : Z ⨯ T ⟶ Over.mk (U.1.ι ≫ X.hom)),
-        c ≫ (Over.homMk U.1.ι rfl : Over.mk (U.1.ι ≫ X.hom) ⟶ X) = b) :
+      ∃ (U : X.left.affineOpens) (c : Z ⨯ T ⟶ Over.mk (U.val.ι ≫ X.hom)),
+        c ≫ (Over.homMk U.val.ι rfl : Over.mk (U.val.ι ≫ X.hom) ⟶ X) = b) :
     W.left.size ≤ max S.size X.left.size := by
   classical
   choose V hsize rV using hcharts
   let j (U : X.left.affineOpens) : V U ⟶ W := representedHomMap (rV U).some r
     (Functor.whiskerLeft (prod.functor.obj Z).op
-      (yoneda.map (Over.homMk U.1.ι rfl : Over.mk (U.1.ι ≫ X.hom) ⟶ X)))
+      (yoneda.map (Over.homMk U.val.ι rfl : Over.mk (U.val.ι ≫ X.hom) ⟶ X)))
   have hj (U : X.left.affineOpens) : IsOpenImmersion (j U).left :=
     by
-    let jU : Over.mk (U.1.ι ≫ X.hom) ⟶ X := Over.homMk U.1.ι rfl
-    have : IsOpenImmersion jU.left := inferInstanceAs (IsOpenImmersion U.1.ι)
+    let jU : Over.mk (U.val.ι ≫ X.hom) ⟶ X := Over.homMk U.val.ι rfl
+    have : IsOpenImmersion jU.left := inferInstanceAs (IsOpenImmersion U.val.ι)
     exact representedHomMap_property (rV U).some r _
       (MorphismProperty.inverseImage (@IsOpenImmersion.{u}) (Over.forget S))
       (presheaf_isOpenImmersion_relativeHomPostcomp Z
-        (Over.mk (U.1.ι ≫ X.hom)) X (Over.homMk U.1.ι rfl))
+        (Over.mk (U.val.ι ≫ X.hom)) X (Over.homMk U.val.ι rfl))
   have hcov : ⨆ U, (j U).left.opensRange = ⊤ := by
     apply top_unique
     intro w hw
@@ -511,7 +511,7 @@ private lemma relativeHom_size_le_of_affine_charts
       apply r.homEquiv.injective
       rw [representedHomMap_homEquiv]
       change (rV U).some.homEquiv l ≫
-        (Over.homMk U.1.ι rfl : Over.mk (U.1.ι ≫ X.hom) ⟶ X) = r.homEquiv t
+        (Over.homMk U.val.ι rfl : Over.mk (U.val.ι ≫ X.hom) ⟶ X) = r.homEquiv t
       rw [show (rV U).some.homEquiv l = c from Equiv.apply_symm_apply _ _]
       exact hc
     have hw' : w ∈ Set.range (j U).left :=
@@ -530,8 +530,8 @@ private lemma relativeHom_exists_factor_affineOpen_coproduct
     (x : (∐ X) ⟶ S) (T : Over S) [IsAffine T.left]
     (b : Z ⨯ T ⟶ Over.mk x) :
     ∃ (U : (∐ X).affineOpens)
-      (c : Z ⨯ T ⟶ Over.mk (U.1.ι ≫ x)),
-      c ≫ (Over.homMk U.1.ι rfl : Over.mk (U.1.ι ≫ x) ⟶ Over.mk x) = b := by
+      (c : Z ⨯ T ⟶ Over.mk (U.val.ι ≫ x)),
+      c ≫ (Over.homMk U.val.ι rfl : Over.mk (U.val.ι ≫ x) ⟶ Over.mk x) = b := by
   have : QuasiCompact (prod.snd : Z ⨯ T ⟶ T).left :=
     prod_snd_left_of_hom @QuasiCompact Z T inferInstance
   have : CompactSpace (Z ⨯ T).left :=
@@ -566,9 +566,9 @@ private noncomputable def finiteFreeSectionsIso
 private lemma exists_affine_free_sections
     {S : Scheme.{u}} (M : S.Modules)
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M]
-    (s : S) : ∃ U : S.affineOpens, s ∈ U.1 ∧
-      Module.Free Γ(S, U.1) Γ(M, U.1) ∧
-      Module.Finite Γ(S, U.1) Γ(M, U.1) := by
+    (s : S) : ∃ U : S.affineOpens, s ∈ U.val ∧
+      Module.Free Γ(S, U.val) Γ(M, U.val) ∧
+      Module.Finite Γ(S, U.val) Γ(M, U.val) := by
   classical
   have hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} M := inferInstance
   obtain ⟨q, hq, hqfin⟩ := hM.exists_isFiniteLocallyFreeData
@@ -601,23 +601,23 @@ private lemma finiteFree_comp_ringEquiv
 
 private lemma exists_affine_finiteFree_restrict
     {Z S : Scheme.{u}} (z : Z ⟶ S) [Stacks.Morphisms.IsFiniteLocallyFree z]
-    (s : S) : ∃ U : S.affineOpens, s ∈ U.1 ∧
-      (letI := (z ∣_ U.1).appTop.hom.toAlgebra
-       Module.Free Γ(U.1.toScheme, ⊤) Γ((z ⁻¹ᵁ U.1).toScheme, ⊤) ∧
-       Module.Finite Γ(U.1.toScheme, ⊤) Γ((z ⁻¹ᵁ U.1).toScheme, ⊤)) := by
+    (s : S) : ∃ U : S.affineOpens, s ∈ U.val ∧
+      (letI := (z ∣_ U.val).appTop.hom.toAlgebra
+       Module.Free Γ(U.val.toScheme, ⊤) Γ((z ⁻¹ᵁ U.val).toScheme, ⊤) ∧
+       Module.Finite Γ(U.val.toScheme, ⊤) Γ((z ⁻¹ᵁ U.val).toScheme, ⊤)) := by
   obtain ⟨U, hs, hfree, hfinite⟩ := exists_affine_free_sections
     (Stacks.Morphisms.pushforwardStructureSheaf z) s
   refine ⟨U, hs, ?_⟩
   rw [morphismRestrict_appTop]
   apply finiteFree_comp_ringEquiv _
     (Iso.commRingCatIsoToRingEquiv (asIso (Z.presheaf.map
-      (eqToHom (image_morphismRestrict_preimage z U.1 ⊤)).op)))
-  · change let := (z.app (U.1.ι ''ᵁ ⊤)).hom.toAlgebra
-           Module.Free Γ(S, U.1.ι ''ᵁ ⊤) Γ(Z, z ⁻¹ᵁ (U.1.ι ''ᵁ ⊤))
+      (eqToHom (image_morphismRestrict_preimage z U.val ⊤)).op)))
+  · change let := (z.app (U.val.ι ''ᵁ ⊤)).hom.toAlgebra
+           Module.Free Γ(S, U.val.ι ''ᵁ ⊤) Γ(Z, z ⁻¹ᵁ (U.val.ι ''ᵁ ⊤))
     rw [Scheme.Opens.ι_image_top]
     exact hfree
-  · change let := (z.app (U.1.ι ''ᵁ ⊤)).hom.toAlgebra
-           Module.Finite Γ(S, U.1.ι ''ᵁ ⊤) Γ(Z, z ⁻¹ᵁ (U.1.ι ''ᵁ ⊤))
+  · change let := (z.app (U.val.ι ''ᵁ ⊤)).hom.toAlgebra
+           Module.Finite Γ(S, U.val.ι ''ᵁ ⊤) Γ(Z, z ⁻¹ᵁ (U.val.ι ''ᵁ ⊤))
     rw [Scheme.Opens.ι_image_top]
     exact hfinite
 
@@ -674,7 +674,6 @@ private lemma overMapProdPullbackIso_natural
     rw [← Functor.map_comp, prod.map_snd, Functor.map_comp,
       ← Category.assoc, overMapProdPullbackIso_hom_snd]
 
-attribute [local implicit_reducible] CategoryTheory.Limits.prod.functor in
 private noncomputable def relativeHomRepresentableBy_baseChange
     {C : Type v} [Category.{u} C] [HasPullbacks C]
     {S U : C} [HasBinaryProducts (Over S)] [HasBinaryProducts (Over U)]
@@ -724,17 +723,17 @@ private lemma relativeHom_size_le_of_isAffineHom {S : Scheme.{u}}
     W.left.size ≤ max S.size X.left.size := by
   classical
   let P (U : S.affineOpens) : Prop :=
-    let := (Z.hom ∣_ U.1).appTop.hom.toAlgebra
-    Module.Free Γ(U.1.toScheme, ⊤) Γ((Z.hom ⁻¹ᵁ U.1).toScheme, ⊤) ∧
-    Module.Finite Γ(U.1.toScheme, ⊤) Γ((Z.hom ⁻¹ᵁ U.1).toScheme, ⊤)
-  let V (U : S.affineOpens) : W.left.Opens := if P U then W.hom ⁻¹ᵁ U.1 else ⊥
+    let := (Z.hom ∣_ U.val).appTop.hom.toAlgebra
+    Module.Free Γ(U.val.toScheme, ⊤) Γ((Z.hom ⁻¹ᵁ U.val).toScheme, ⊤) ∧
+    Module.Finite Γ(U.val.toScheme, ⊤) Γ((Z.hom ⁻¹ᵁ U.val).toScheme, ⊤)
+  let V (U : S.affineOpens) : W.left.Opens := if P U then W.hom ⁻¹ᵁ U.val else ⊥
   have hcover : ⨆ U, V U = ⊤ := by
     apply top_unique
     intro w _
     obtain ⟨U, hw, hU⟩ := exists_affine_finiteFree_restrict Z.hom (W.hom w)
     have hUP : P U := hU
     refine Opens.mem_iSup.mpr ⟨U, ?_⟩
-    rw [show V U = W.hom ⁻¹ᵁ U.1 by simp only [V, ite_eq_left hUP]]
+    rw [show V U = W.hom ⁻¹ᵁ U.val by simp only [V, ite_eq_left hUP]]
     exact hw
   have : Nonempty S.affineOpens := ⟨⟨⊥, isAffineOpen_bot S⟩⟩
   refine (Scheme.size_le_of_iSup_eq_top V hcover).trans
@@ -743,21 +742,21 @@ private lemma relativeHom_size_le_of_isAffineHom {S : Scheme.{u}}
   by_cases hU : P U
   · dsimp [V]
     rw [ite_eq_left hU]
-    have : IsAffine U.1.toScheme := U.2
-    have : IsAffine (Z.hom ⁻¹ᵁ U.1).toScheme :=
-      IsAffineHom.isAffine_preimage (f := Z.hom) U.1 U.2
-    have : IsAffine (X.hom ⁻¹ᵁ U.1).toScheme :=
-      IsAffineHom.isAffine_preimage (f := X.hom) U.1 U.2
+    have : IsAffine U.val.toScheme := U.property
+    have : IsAffine (Z.hom ⁻¹ᵁ U.val).toScheme :=
+      IsAffineHom.isAffine_preimage (f := Z.hom) U.val U.property
+    have : IsAffine (X.hom ⁻¹ᵁ U.val).toScheme :=
+      IsAffineHom.isAffine_preimage (f := X.hom) U.val U.property
     obtain ⟨A, hA, hsize, ⟨rA⟩⟩ := relativeHom_representableBy_affine_size_le
-      U.1.toScheme (Z.hom ⁻¹ᵁ U.1).toScheme (X.hom ⁻¹ᵁ U.1).toScheme
-      (Z.hom ∣_ U.1) (X.hom ∣_ U.1) hU.2 hU.1
-    let e := (relativeHomRepresentableBy_restrictOpen Z X W U.1 r).uniqueUpToIso rA
-    exact (Scheme.size_congr ((Over.forget U.1.toScheme).mapIso e)).le.trans
-      (hsize.trans (max_le_max (Scheme.size_coe_opens_le S U.1)
-      (Scheme.size_coe_opens_le X.left (X.hom ⁻¹ᵁ U.1))))
+      U.val.toScheme (Z.hom ⁻¹ᵁ U.val).toScheme (X.hom ⁻¹ᵁ U.val).toScheme
+      (Z.hom ∣_ U.val) (X.hom ∣_ U.val) hU.2 hU.1
+    let e := (relativeHomRepresentableBy_restrictOpen Z X W U.val r).uniqueUpToIso rA
+    exact (Scheme.size_congr ((Over.forget U.val.toScheme).mapIso e)).le.trans
+      (hsize.trans (max_le_max (Scheme.size_coe_opens_le S U.val)
+      (Scheme.size_coe_opens_le X.left (X.hom ⁻¹ᵁ U.val))))
   · dsimp [V]
     rw [ite_eq_right hU]
-    have : IsEmpty (⊥ : W.left.Opens).toScheme := ⟨fun x => x.2.elim⟩
+    have : IsEmpty (⊥ : W.left.Opens).toScheme := ⟨fun x => x.property.elim⟩
     exact (size_le_aleph0_of_isEmpty _ inferInstance).trans ((Scheme.aleph0_le_size S).trans
       (le_max_left _ _))
 
@@ -778,8 +777,8 @@ lemma relativeHom_representableBy_coproduct_size_le
   apply relativeHom_size_le_of_affine_charts (Over.mk z) (Over.mk x) H.reprX
     H.representableBy
   · intro U
-    have : IsAffine U.1.toScheme := U.2
-    let xU := U.1.ι ≫ x
+    have : IsAffine U.val.toScheme := U.property
+    let xU := U.val.ι ≫ x
     have : IsAffineHom (xU ≫ terminal.from S) := inferInstance
     have : IsAffineHom xU := IsAffineHom.of_comp xU (terminal.from S)
     let HU := (prod.functor.obj (Over.mk z)).op ⋙ yoneda.obj (Over.mk xU)

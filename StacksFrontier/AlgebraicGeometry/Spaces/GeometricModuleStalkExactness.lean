@@ -68,6 +68,8 @@ and exceed the heartbeat limit there.
 * [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -83,10 +85,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Functoriality
 
-variable (x : GeometricPoint B S hS X.1)
+variable (x : GeometricPoint B S hS X.obj)
 
 /-- The identity map of an `𝒪_X`-module induces the identity on each geometric stalk. -/
-theorem geometricModuleStalkMap_id (F : Modules.{u, m} B S hS X.1 X.2)
+theorem geometricModuleStalkMap_id (F : Modules.{u, m} B S hS X.obj X.property)
     (z : geometricModuleStalk B S hS X x F) :
     geometricModuleStalkMap B S hS X x (𝟙 F) z = z := by
   obtain ⟨N, s, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x F z
@@ -95,7 +97,7 @@ theorem geometricModuleStalkMap_id (F : Modules.{u, m} B S hS X.1 X.2)
 
 /-- The map of geometric stalks induced by a composite of maps of `𝒪_X`-modules is the composite
 of the induced maps. -/
-theorem geometricModuleStalkMap_comp {F G H : Modules.{u, m} B S hS X.1 X.2} (φ : F ⟶ G)
+theorem geometricModuleStalkMap_comp {F G H : Modules.{u, m} B S hS X.obj X.property} (φ : F ⟶ G)
     (ψ : G ⟶ H) (z : geometricModuleStalk B S hS X x F) :
     geometricModuleStalkMap B S hS X x (φ ≫ ψ) z =
       geometricModuleStalkMap B S hS X x ψ (geometricModuleStalkMap B S hS X x φ z) := by
@@ -104,7 +106,7 @@ theorem geometricModuleStalkMap_comp {F G H : Modules.{u, m} B S hS X.1 X.2} (φ
   rfl
 
 /-- The zero map of `𝒪_X`-modules induces the zero map on each geometric stalk. -/
-theorem geometricModuleStalkMap_zero {F G : Modules.{u, m} B S hS X.1 X.2}
+theorem geometricModuleStalkMap_zero {F G : Modules.{u, m} B S hS X.obj X.property}
     (z : geometricModuleStalk B S hS X x F) :
     geometricModuleStalkMap B S hS X x (0 : F ⟶ G) z = 0 := by
   obtain ⟨N, s, rfl⟩ := geometricModuleStalkGerm_jointly_surjective B S hS X x F z
@@ -113,7 +115,8 @@ theorem geometricModuleStalkMap_zero {F G : Modules.{u, m} B S hS X.1 X.2}
 
 /-- The composite of the geometric stalk maps of two composable maps with zero composite
 vanishes. -/
-private theorem geometricModuleStalkMap_comp_apply_eq_zero {F G H : Modules.{u, m} B S hS X.1 X.2}
+private theorem geometricModuleStalkMap_comp_apply_eq_zero
+    {F G H : Modules.{u, m} B S hS X.obj X.property}
     (φ : F ⟶ G) (ψ : G ⟶ H) (h : φ ≫ ψ = 0) (z : geometricModuleStalk B S hS X x F) :
     geometricModuleStalkMap B S hS X x ψ (geometricModuleStalkMap B S hS X x φ z) = 0 := by
   rw [← geometricModuleStalkMap_comp, h, geometricModuleStalkMap_zero]
@@ -125,9 +128,9 @@ end Functoriality
 /-- **Stacks 04KA.** An `𝒪_X`-module is zero exactly when its geometric stalk at every geometric
 point of `X` vanishes: the support of the underlying abelian sheaf is the set of points carrying a
 nonzero geometric stalk, and a module with empty support is zero. -/
-theorem isZero_iff_subsingleton_geometricModuleStalk (F : Modules.{u, m} B S hS X.1 X.2) :
+theorem isZero_iff_subsingleton_geometricModuleStalk (F : Modules.{u, m} B S hS X.obj X.property) :
     IsZero F ↔
-      ∀ x : GeometricPoint B S hS X.1, Subsingleton (geometricModuleStalk B S hS X x F) := by
+      ∀ x : GeometricPoint B S hS X.obj, Subsingleton (geometricModuleStalk B S hS X x F) := by
   rw [← supportOfSheaf_eq_empty_iff_isZero B S hS X F]
   constructor
   · intro h x
@@ -150,10 +153,10 @@ attribute [local instance 10000] smallEtaleModulesAbelian
 
 /-- A monomorphism of `𝒪_X`-modules is injective on every geometric stalk: it is the first map of
 the short exact sequence it forms with its cokernel. -/
-theorem injective_geometricModuleStalkMap_of_mono (x : GeometricPoint B S hS X.1)
-    {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G) [Mono φ] :
+theorem injective_geometricModuleStalkMap_of_mono (x : GeometricPoint B S hS X.obj)
+    {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G) [Mono φ] :
     Function.Injective (geometricModuleStalkMap B S hS X x φ) := by
-  let σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+  let σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
     ShortComplex.mk φ (cokernel.π φ) (cokernel.condition φ)
   have hσ : σ.ShortExact :=
     { exact := ShortComplex.exact_of_f_is_kernel σ
@@ -165,8 +168,8 @@ theorem injective_geometricModuleStalkMap_of_mono (x : GeometricPoint B S hS X.1
 /-- **Stacks 04K5**, injectivity clause for `𝒪_X`-modules. A map of `𝒪_X`-modules which is
 injective on every geometric stalk is a monomorphism: its kernel has vanishing geometric stalks,
 hence is zero. -/
-theorem mono_of_injective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.1 X.2}
-    (φ : F ⟶ G) (h : ∀ x : GeometricPoint B S hS X.1,
+theorem mono_of_injective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.obj X.property}
+    (φ : F ⟶ G) (h : ∀ x : GeometricPoint B S hS X.obj,
       Function.Injective (geometricModuleStalkMap B S hS X x φ)) :
     Mono φ := by
   refine (Preadditive.mono_iff_isZero_kernel φ).mpr ?_
@@ -180,9 +183,9 @@ theorem mono_of_injective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X
 
 /-- **Stacks 04K5**, injectivity clause for `𝒪_X`-modules. A map of `𝒪_X`-modules is a
 monomorphism exactly when it is injective on every geometric stalk. -/
-theorem mono_iff_injective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.1 X.2}
+theorem mono_iff_injective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.obj X.property}
     (φ : F ⟶ G) :
-    Mono φ ↔ ∀ x : GeometricPoint B S hS X.1,
+    Mono φ ↔ ∀ x : GeometricPoint B S hS X.obj,
       Function.Injective (geometricModuleStalkMap B S hS X x φ) :=
   ⟨fun _ x => injective_geometricModuleStalkMap_of_mono B S hS X x φ,
     mono_of_injective_geometricModuleStalkMap B S hS X φ⟩
@@ -190,8 +193,8 @@ theorem mono_iff_injective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS 
 /-- **Stacks 04K5**, surjectivity clause for `𝒪_X`-modules. A map of `𝒪_X`-modules which is
 surjective on every geometric stalk is an epimorphism: its cokernel has vanishing geometric
 stalks, hence is zero. -/
-theorem epi_of_surjective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.1 X.2}
-    (φ : F ⟶ G) (h : ∀ x : GeometricPoint B S hS X.1,
+theorem epi_of_surjective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.obj X.property}
+    (φ : F ⟶ G) (h : ∀ x : GeometricPoint B S hS X.obj,
       Function.Surjective (geometricModuleStalkMap B S hS X x φ)) :
     Epi φ := by
   refine (Preadditive.epi_iff_isZero_cokernel φ).mpr ?_
@@ -203,9 +206,9 @@ theorem epi_of_surjective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X
 
 /-- **Stacks 04K5**, surjectivity clause for `𝒪_X`-modules. A map of `𝒪_X`-modules is an
 epimorphism exactly when it is surjective on every geometric stalk. -/
-theorem epi_iff_surjective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.1 X.2}
+theorem epi_iff_surjective_geometricModuleStalkMap {F G : Modules.{u, u} B S hS X.obj X.property}
     (φ : F ⟶ G) :
-    Epi φ ↔ ∀ x : GeometricPoint B S hS X.1,
+    Epi φ ↔ ∀ x : GeometricPoint B S hS X.obj,
       Function.Surjective (geometricModuleStalkMap B S hS X x φ) :=
   ⟨fun _ x => surjective_geometricModuleStalkMap_of_epi B S hS X x φ,
     epi_of_surjective_geometricModuleStalkMap B S hS X φ⟩
@@ -215,8 +218,8 @@ sequence of geometric stalks is exact at every geometric point is exact: the map
 term to the kernel of its second map is surjective on every geometric stalk, hence an
 epimorphism. -/
 theorem exact_of_exact_geometricModuleStalkMap
-    (σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
-    (h : ∀ x : GeometricPoint B S hS X.1,
+    (σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
+    (h : ∀ x : GeometricPoint B S hS X.obj,
       Function.Exact (geometricModuleStalkMap B S hS X x σ.f)
         (geometricModuleStalkMap B S hS X x σ.g)) :
     σ.Exact := by
@@ -236,8 +239,8 @@ theorem exact_of_exact_geometricModuleStalkMap
 /-- **Stacks 04K5** for `𝒪_X`-modules. A short complex of `𝒪_X`-modules is short exact exactly
 when, at every geometric point of `X`, its sequence of geometric stalks is short exact. -/
 theorem shortExact_iff_geometricModuleStalk
-    (σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2)) :
-    σ.ShortExact ↔ ∀ x : GeometricPoint B S hS X.1,
+    (σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property)) :
+    σ.ShortExact ↔ ∀ x : GeometricPoint B S hS X.obj,
       Function.Injective (geometricModuleStalkMap B S hS X x σ.f) ∧
         Function.Exact (geometricModuleStalkMap B S hS X x σ.f)
           (geometricModuleStalkMap B S hS X x σ.g) ∧

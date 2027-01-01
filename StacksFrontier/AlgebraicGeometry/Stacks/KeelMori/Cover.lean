@@ -199,7 +199,7 @@ theorem exists_square (i j : C.ι) :
       (f' : C.X i j ⟶
         algebraicSpaceStack.{u, w} B S hS (yoneda.obj M') (isAlgebraicSpace_yoneda B S hS M'))
       (g : M' ⟶ C.M i)
-      (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).1 = (C.pr₁ i j).hom ≫ (C.f i).hom),
+      (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).val = (C.pr₁ i j).hom ≫ (C.f i).hom),
       Etale ((BigFppfOver.toScheme B S hS).map g) ∧
       _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g) ∧
       Nonempty (Bicategory.IsTwoFibreProduct
@@ -227,7 +227,7 @@ noncomputable def s (i j : C.ι) : C.N i j ⟶ C.M i :=
 
 /-- The moduli square of a pair commutes: `φ i j ≫ s i j = pr₁ i j ≫ f i`. -/
 theorem φ_comp_s (i j : C.ι) :
-    (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map (C.s i j))).1 =
+    (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map (C.s i j))).val =
       (C.pr₁ i j).hom ≫ (C.f i).hom :=
   (C.exists_square i j).choose_spec.choose_spec.choose_spec.choose
 
@@ -273,7 +273,8 @@ theorem isCategoricalModuliSpace_φ (i j : C.ι) :
 /-- There is a morphism `t : N i j ⟶ M j` with `φ i j ≫ t = pr₂ i j ≫ f j`. -/
 theorem exists_t (i j : C.ι) :
     ∃ t : C.N i j ⟶ C.M j,
-      (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map t)).1 = (C.pr₂ i j).hom ≫ (C.f j).hom := by
+      (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map t)).val = (C.pr₂ i j).hom ≫ (C.f
+          j).hom := by
   obtain ⟨h, ⟨η⟩, -⟩ := C.isCategoricalModuliSpace_φ i j (C.Msp j) ((C.pr₂ i j).hom ≫ (C.f j).hom)
   exact ⟨Yoneda.fullyFaithful.preimage h.hom, by
     rw [Yoneda.fullyFaithful.map_preimage]; exact hom_eq_of_hom₂ B S hS η.hom⟩
@@ -284,7 +285,7 @@ noncomputable def t (i j : C.ι) : C.N i j ⟶ C.M j := (C.exists_t i j).choose
 
 /-- The morphism `t i j` satisfies `φ i j ≫ t i j = pr₂ i j ≫ f j`. -/
 theorem φ_comp_t (i j : C.ι) :
-    (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map (C.t i j))).1 =
+    (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map (C.t i j))).val =
       (C.pr₂ i j).hom ≫ (C.f j).hom :=
   (C.exists_t i j).choose_spec
 
@@ -295,10 +296,10 @@ private theorem hom_ext_of_isCategoricalModuliSpace {𝒴 : AlgebraicStacks.{u, 
     (F : 𝒴 ⟶ algebraicSpaceStack.{u, w} B S hS (yoneda.obj P) (isAlgebraicSpace_yoneda B S hS P))
     (hF : IsCategoricalModuliSpace B S hS ⟨yoneda.obj P, isAlgebraicSpace_yoneda B S hS P⟩ F.hom)
     (a b : P ⟶ Y)
-    (h : F.hom ≫ (associatedMap B S hS (yoneda.map a)).1 =
-      F.hom ≫ (associatedMap B S hS (yoneda.map b)).1) : a = b := by
+    (h : F.hom ≫ (associatedMap B S hS (yoneda.map a)).val =
+      F.hom ≫ (associatedMap B S hS (yoneda.map b)).val) : a = b := by
   have := eq_of_isCategoricalModuliSpace B S hS hF
-    (F.hom ≫ (associatedMap B S hS (yoneda.map b)).1)
+    (F.hom ≫ (associatedMap B S hS (yoneda.map b)).val)
     (ObjectProperty.homMk (yoneda.map a) :
       (⟨yoneda.obj P, isAlgebraicSpace_yoneda B S hS P⟩ : AlgebraicSpaces B S hS) ⟶
         ⟨yoneda.obj Y, isAlgebraicSpace_yoneda B S hS Y⟩)
@@ -307,14 +308,14 @@ private theorem hom_ext_of_isCategoricalModuliSpace {𝒴 : AlgebraicStacks.{u, 
 
 /-- **Two morphisms out of `N i j` factoring the same 1-morphism are equal.** -/
 theorem hom_ext_N {i j : C.ι} {Y : BigFppfOver B S hS} (a b : C.N i j ⟶ Y)
-    (h : (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map a)).1 =
-      (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map b)).1) : a = b :=
+    (h : (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map a)).val =
+      (C.φ i j).hom ≫ (associatedMap B S hS (yoneda.map b)).val) : a = b :=
   hom_ext_of_isCategoricalModuliSpace (C.φ i j) (C.isCategoricalModuliSpace_φ i j) a b h
 
 /-- **Two morphisms out of `M i` factoring the same 1-morphism are equal.** -/
 theorem hom_ext_M {i : C.ι} {Y : BigFppfOver B S hS} (a b : C.M i ⟶ Y)
-    (h : (C.f i).hom ≫ (associatedMap B S hS (yoneda.map a)).1 =
-      (C.f i).hom ≫ (associatedMap B S hS (yoneda.map b)).1) : a = b :=
+    (h : (C.f i).hom ≫ (associatedMap B S hS (yoneda.map a)).val =
+      (C.f i).hom ≫ (associatedMap B S hS (yoneda.map b)).val) : a = b :=
   hom_ext_of_isCategoricalModuliSpace (C.f i) (C.isCategoricalModuliSpace_f i) a b h
 
 end KeelMoriCover

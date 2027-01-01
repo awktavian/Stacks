@@ -67,8 +67,8 @@ theorem range_prodPieceMap (c : Components X) (d : Components Y) :
 /-- `X_c ×_k Y_d` is irreducible over the algebraically closed field `k`. -/
 instance irreducibleSpace_pullback_comp (c : Components X) (d : Components Y) :
     IrreducibleSpace (Limits.pullback (comp X c).obj.hom (comp Y d).obj.hom : Scheme.{u}) := by
-  have : IsIntegral (comp X c).obj.left := (comp X c).2.1.toIsVariety.toIsIntegral
-  have : IsIntegral (comp Y d).obj.left := (comp Y d).2.1.toIsVariety.toIsIntegral
+  have : IsIntegral (comp X c).obj.left := (comp X c).property.1.toIsVariety.toIsIntegral
+  have : IsIntegral (comp Y d).obj.left := (comp Y d).property.1.toIsVariety.toIsIntegral
   have : GeometricallyIrreducible (comp X c).obj.hom :=
     geometricallyIrreducible_of_irreducibleSpace_of_isSepClosed k _ _
   have : GeometricallyIrreducible (comp Y d).obj.hom :=

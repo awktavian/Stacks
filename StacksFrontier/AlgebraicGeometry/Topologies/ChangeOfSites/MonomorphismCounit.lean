@@ -89,7 +89,7 @@ a monomorphism on the big Zariski site. -/
 @[stacks 04C7 "Zariski case"]
 public theorem bigZariskiMorphism_counit_isIso
     (B : BigZariskiSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigZariskiOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigZariskiOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((bigZariskiMorphism B X Y f).adj.counit.app F) :=
   pullbackCounit_isIso_of_full_faithful f _ _ F
 
@@ -98,7 +98,7 @@ monomorphism on the big étale site. -/
 @[stacks 04C7 "étale case"]
 public theorem bigEtaleMorphism_counit_isIso
     (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigEtaleOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigEtaleOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((bigEtaleMorphism B X Y f).adj.counit.app F) :=
   pullbackCounit_isIso_of_full_faithful f _ _ F
 
@@ -107,7 +107,7 @@ monomorphism on the big smooth site. -/
 @[stacks 04C7 "smooth case"]
 public theorem bigSmoothMorphism_counit_isIso
     (B : BigSmoothSite.{u}) {X Y : B.category} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigSmoothOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigSmoothOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((bigSmoothMorphismOfTopoi B f).adj.counit.app F) :=
   pullbackCounit_isIso_of_full_faithful f _ _ F
 
@@ -116,7 +116,7 @@ a monomorphism on the big syntomic site. -/
 @[stacks 04C7 "syntomic case"]
 public theorem bigSyntomicMorphism_counit_isIso
     (B : BigSyntomicSite.{u}) {X Y : B.category} (f : X ⟶ Y) [Mono f]
-    (F : Sheaf (BigSyntomicOver.topology B X.1 X.2) (Type (u + 1))) :
+    (F : Sheaf (BigSyntomicOver.topology B X.obj X.property) (Type (u + 1))) :
     IsIso ((bigSyntomicMorphismOfTopoi B f).adj.counit.app F) :=
   pullbackCounit_isIso_of_full_faithful f _ _ F
 

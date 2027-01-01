@@ -86,13 +86,14 @@ lemma homOpComplexDComponent_app_apply (m : ℤ) (x : HomOpIndex (m + 1))
     (s : (homOpComplexX X.smallEtaleTopology L (zmodForgetComplex K) m).obj.obj (op W)) :
     ((homOpComplexDComponent X.smallEtaleTopology L (zmodForgetComplex K) m x).hom.app
         (op W)).hom s =
-      ((homOpMap X.smallEtaleTopology (L.X x.1.1)
-          ((zmodForgetComplex K).d (x.1.2 - 1) x.1.2)).hom.app (op W)).hom
-          (homOpComplexStageπ W L K (⟨(x.1.1, x.1.2 - 1), by have := x.2; lia⟩ : HomOpIndex m) s) +
-        ((m + 1).negOnePow : ℤ) • ((homOpMapLeft X.smallEtaleTopology (L.d x.1.1 (x.1.1 + 1))
-          ((zmodForgetComplex K).X x.1.2)).hom.app (op W)).hom
+      ((homOpMap X.smallEtaleTopology (L.X x.val.1)
+          ((zmodForgetComplex K).d (x.val.2 - 1) x.val.2)).hom.app (op W)).hom
           (homOpComplexStageπ W L K
-            (⟨(x.1.1 + 1, x.1.2), by have := x.2; lia⟩ : HomOpIndex m) s) := by
+              (⟨(x.val.1, x.val.2 - 1), by have := x.property; lia⟩ : HomOpIndex m) s) +
+        ((m + 1).negOnePow : ℤ) • ((homOpMapLeft X.smallEtaleTopology (L.d x.val.1 (x.val.1 + 1))
+          ((zmodForgetComplex K).X x.val.2)).hom.app (op W)).hom
+          (homOpComplexStageπ W L K
+            (⟨(x.val.1 + 1, x.val.2), by have := x.property; lia⟩ : HomOpIndex m) s) := by
   unfold homOpComplexDComponent
   rw [sheafHom_add_app_apply, sheafHom_units_smul_app_apply, sheafHom_comp_app_apply,
     sheafHom_comp_app_apply]
@@ -100,27 +101,33 @@ lemma homOpComplexDComponent_app_apply (m : ℤ) (x : HomOpIndex (m + 1))
 /-- The first summand of the differential, as a cochain component. -/
 lemma stageSectionHomPQ_homOpMap_stageπ (m : ℤ) (x : HomOpIndex (m + 1))
     (s : (homOpComplexX X.smallEtaleTopology L (zmodForgetComplex K) m).obj.obj (op W)) :
-    stageSectionHomPQ W ψ L K x.1.1 x.1.2 (((homOpMap X.smallEtaleTopology (L.X x.1.1)
-        ((zmodForgetComplex K).d (x.1.2 - 1) x.1.2)).hom.app (op W)).hom
-          (homOpComplexStageπ W L K (⟨(x.1.1, x.1.2 - 1), by have := x.2; lia⟩ : HomOpIndex m) s)) =
-      stageSectionHomPQ W ψ L K (⟨(x.1.1, x.1.2 - 1), by have := x.2; lia⟩ : HomOpIndex m).1.1
-          (⟨(x.1.1, x.1.2 - 1), by have := x.2; lia⟩ : HomOpIndex m).1.2
-          (homOpComplexStageπ W L K (⟨(x.1.1, x.1.2 - 1), by have := x.2; lia⟩ : HomOpIndex m) s) ≫
-        (stageZModComplex W K).d (x.1.2 - 1) x.1.2 :=
-  stageSectionHomPQ_homOpMap W ψ L K x.1.1 _
+    stageSectionHomPQ W ψ L K x.val.1 x.val.2 (((homOpMap X.smallEtaleTopology (L.X x.val.1)
+        ((zmodForgetComplex K).d (x.val.2 - 1) x.val.2)).hom.app (op W)).hom
+          (homOpComplexStageπ W L K
+              (⟨(x.val.1, x.val.2 - 1), by have := x.property; lia⟩ : HomOpIndex m) s)) =
+      stageSectionHomPQ W ψ L K (⟨(x.val.1, x.val.2 - 1),
+          by have := x.property; lia⟩ : HomOpIndex m).val.1
+          (⟨(x.val.1, x.val.2 - 1), by have := x.property; lia⟩ : HomOpIndex m).val.2
+          (homOpComplexStageπ W L K
+              (⟨(x.val.1, x.val.2 - 1), by have := x.property; lia⟩ : HomOpIndex m) s) ≫
+        (stageZModComplex W K).d (x.val.2 - 1) x.val.2 :=
+  stageSectionHomPQ_homOpMap W ψ L K x.val.1 _
 
 /-- The second summand of the differential, as a cochain component. -/
 lemma stageSectionHomPQ_homOpMapLeft_stageπ (m : ℤ) (x : HomOpIndex (m + 1))
     (s : (homOpComplexX X.smallEtaleTopology L (zmodForgetComplex K) m).obj.obj (op W)) :
-    stageSectionHomPQ W ψ L K x.1.1 x.1.2
-      (((homOpMapLeft X.smallEtaleTopology (L.d x.1.1 (x.1.1 + 1))
-        ((zmodForgetComplex K).X x.1.2)).hom.app (op W)).hom
-          (homOpComplexStageπ W L K (⟨(x.1.1 + 1, x.1.2), by have := x.2; lia⟩ : HomOpIndex m) s)) =
-      (stageComplex W ψ L).d x.1.1 (x.1.1 + 1) ≫
-        stageSectionHomPQ W ψ L K (⟨(x.1.1 + 1, x.1.2), by have := x.2; lia⟩ : HomOpIndex m).1.1
-          (⟨(x.1.1 + 1, x.1.2), by have := x.2; lia⟩ : HomOpIndex m).1.2
-          (homOpComplexStageπ W L K (⟨(x.1.1 + 1, x.1.2), by have := x.2; lia⟩ : HomOpIndex m) s) :=
-  stageSectionHomPQ_homOpMapLeft_d W ψ L K x.1.2 _
+    stageSectionHomPQ W ψ L K x.val.1 x.val.2
+      (((homOpMapLeft X.smallEtaleTopology (L.d x.val.1 (x.val.1 + 1))
+        ((zmodForgetComplex K).X x.val.2)).hom.app (op W)).hom
+          (homOpComplexStageπ W L K
+              (⟨(x.val.1 + 1, x.val.2), by have := x.property; lia⟩ : HomOpIndex m) s)) =
+      (stageComplex W ψ L).d x.val.1 (x.val.1 + 1) ≫
+        stageSectionHomPQ W ψ L K (⟨(x.val.1 + 1, x.val.2),
+            by have := x.property; lia⟩ : HomOpIndex m).val.1
+          (⟨(x.val.1 + 1, x.val.2), by have := x.property; lia⟩ : HomOpIndex m).val.2
+          (homOpComplexStageπ W L K
+              (⟨(x.val.1 + 1, x.val.2), by have := x.property; lia⟩ : HomOpIndex m) s) :=
+  stageSectionHomPQ_homOpMapLeft_d W ψ L K x.val.2 _
 
 /-- The components of `stageCochain` of a differential. -/
 lemma stageCochain_d_v (m : ℤ)
@@ -159,10 +166,10 @@ lemma stageCochain_precomp
   rw [cochainMap_v, stageCochain_v, stageCochain_v, HomologicalComplex.id_f, Category.comp_id]
   have e : homOpComplexStageπ W L' K ⟨(p, q), hpq⟩
       (((homOpComplexPrecompX (M := zmodForgetComplex K) f m).hom.app (op W)).hom s) =
-      ((homOpMapLeft X.smallEtaleTopology (f.f (⟨(p, q), hpq⟩ : HomOpIndex m).1.1)
-        ((zmodForgetComplex K).X (⟨(p, q), hpq⟩ : HomOpIndex m).1.2)).hom.app (op W)).hom
+      ((homOpMapLeft X.smallEtaleTopology (f.f (⟨(p, q), hpq⟩ : HomOpIndex m).val.1)
+        ((zmodForgetComplex K).X (⟨(p, q), hpq⟩ : HomOpIndex m).val.2)).hom.app (op W)).hom
         (homOpComplexStageπ W L K ⟨(p, q), hpq⟩ s) := by
-    show ((homOpComplexPrecompX (M := zmodForgetComplex K) f m ≫
+    change ((homOpComplexPrecompX (M := zmodForgetComplex K) f m ≫
       homOpComplexπ X.smallEtaleTopology L' (zmodForgetComplex K) m ⟨(p, q), hpq⟩).hom.app
         (op W)).hom s = _
     rw [homOpComplexPrecompX_π]
@@ -241,26 +248,26 @@ theorem exists_homOpComplexPrecomp_stage_eq_add_d (m : ℤ)
     exact sub_self _
   rw [CohomologyClass.mk_eq_zero_iff] at h1
   obtain ⟨β, hβ⟩ := (mem_coboundaries_iff _ m rfl).1 h1
-  obtain ⟨x, hx⟩ := (bijective_stageCochain W ψ L K (m + 1)).2 z.1
+  obtain ⟨x, hx⟩ := (bijective_stageCochain W ψ L K (m + 1)).2 z.val
   obtain ⟨w, hw⟩ := (bijective_stageCochain W ψ L' K m).2 β
   refine ⟨x, ?_, w, ?_⟩
   · rw [homOpComplex_d]
     apply (bijective_stageCochain W ψ L K (m + 1 + 1)).1
     exact (stageCochain_d W ψ L K (m + 1) x).trans ((congrArg (δ (m + 1) (m + 1 + 1)) hx).trans
-      (((Cocycle.mem_iff (m + 1) (m + 1 + 1) rfl z.1).1 z.2).trans (map_zero _).symm))
+      (((Cocycle.mem_iff (m + 1) (m + 1 + 1) rfl z.val).1 z.property).trans (map_zero _).symm))
   · rw [homOpComplex_d]
     apply (bijective_stageCochain W ψ L' K (m + 1)).1
     have hpx : stageCochain W ψ L' K (m + 1)
         (((homOpComplexPrecompX (M := zmodForgetComplex K) f (m + 1)).hom.app (op W)).hom x) =
-          cochainMap g (𝟙 _) (m + 1) z.1 :=
+          cochainMap g (𝟙 _) (m + 1) z.val :=
       (stageCochain_precomp W ψ L K f (m + 1) x).trans (congrArg _ hx)
     have hdw : stageCochain W ψ L' K (m + 1)
         (((homOpComplexD X.smallEtaleTopology L' (zmodForgetComplex K) m).hom.app (op W)).hom w) =
-          (z' : Cochain _ _ (m + 1)) - cochainMap g (𝟙 _) (m + 1) z.1 :=
+          (z' : Cochain _ _ (m + 1)) - cochainMap g (𝟙 _) (m + 1) z.val :=
       (stageCochain_d W ψ L' K m w).trans ((congrArg (δ m (m + 1)) hw).trans hβ)
     calc stageCochain W ψ L' K (m + 1) y
-        = cochainMap g (𝟙 _) (m + 1) z.1 +
-            ((z' : Cochain _ _ (m + 1)) - cochainMap g (𝟙 _) (m + 1) z.1) :=
+        = cochainMap g (𝟙 _) (m + 1) z.val +
+            ((z' : Cochain _ _ (m + 1)) - cochainMap g (𝟙 _) (m + 1) z.val) :=
           (add_sub_cancel _ _).symm
       _ = _ := (congrArg₂ (· + ·) hpx.symm hdw.symm).trans (map_add _ _ _).symm
 
@@ -292,7 +299,7 @@ theorem exists_homOpComplex_stage_eq_d (m : ℤ)
     Cocycle.mk _ (m + 1 + 1) rfl hc
   let g := ((stageRestrict W ψ).mapHomologicalComplex (ComplexShape.up ℤ)).map f
   have h1 : cohomologyClassMap g (𝟙 _) (m + 1) (CohomologyClass.mk zc) = 0 := by
-    show CohomologyClass.mk (cocycleMap g (𝟙 _) (m + 1) zc) = 0
+    change CohomologyClass.mk (cocycleMap g (𝟙 _) (m + 1) zc) = 0
     rw [CohomologyClass.mk_eq_zero_iff, mem_coboundaries_iff _ m rfl]
     exact ⟨stageCochain W ψ L' K m z, ((stageCochain_d W ψ L' K m z).symm.trans
       (congrArg (stageCochain W ψ L' K (m + 1)) hz'.symm)).trans

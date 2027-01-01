@@ -95,7 +95,7 @@ through `Γ(U₀, 𝒪) = H⁰(U₀, 𝒪)`. -/
 theorem globalFunctionsMap_eq_terminalChartPullback {Z : AlgebraicSpaces B S hS}
     (U₀ : BigFppfOver B S hS) (f : Z ⟶ (schemeSpaceFunctor B S hS).obj U₀)
     (hV : IsIso ((comparisonFunctor B S hS ((schemeSpaceFunctor B S hS).obj U₀)).obj
-      (idEtaleChart B S hS U₀)).1.hom)
+      (idEtaleChart B S hS U₀)).obj.hom)
     (s : globalFunctions' B S hS (yoneda.obj U₀)) :
     globalFunctionsMap B S hS f s =
       terminalChartPullback B S hS f (idEtaleChart B S hS U₀) hV
@@ -109,8 +109,8 @@ theorem globalFunctionsMap_eq_terminalChartPullback {Z : AlgebraicSpaces B S hS}
       (idEtaleChart B S hS U₀)).hom) (yoneda_map_chartBaseChangeMap B S hS f _ j)).trans ?_
     let cV := (comparisonFunctor B S hS ((schemeSpaceFunctor B S hS).obj U₀)).obj
       (idEtaleChart B S hS U₀)
-    show ((j.hom.unop.hom.left ≫ (spacesBaseChange B S hS f).projection.app cV) ≫
-      cV.1.hom).hom = _
+    change ((j.hom.unop.hom.left ≫ (spacesBaseChange B S hS f).projection.app cV) ≫
+      cV.obj.hom).hom = _
     rw [Category.assoc, ((spacesBaseChange B S hS f).isPullback cV).w, ← Category.assoc,
       Over.w j.hom.unop.hom]
     rfl
@@ -124,8 +124,8 @@ theorem bijective_globalFunctionsMap_of_isIso_structureSharp {Z : AlgebraicSpace
     (hf : IsIso (structureSharp B S hS f)) :
     Function.Bijective (globalFunctionsMap B S hS f) := by
   have hV : IsIso ((comparisonFunctor B S hS ((schemeSpaceFunctor B S hS).obj U₀)).obj
-      (idEtaleChart B S hS U₀)).1.hom := by
-    show IsIso (𝟙 ((schemeSpaceFunctor B S hS).obj U₀))
+      (idEtaleChart B S hS U₀)).obj.hom := by
+    change IsIso (𝟙 ((schemeSpaceFunctor B S hS).obj U₀))
     infer_instance
   have heq : ⇑(globalFunctionsMap B S hS f) =
       ⇑(terminalChartPullback B S hS f (idEtaleChart B S hS U₀) hV) ∘
@@ -179,12 +179,12 @@ theorem bijective_chartFunctionsMap_of_forall {Z Y : (BigFppfOver B S hS)ᵒᵖ 
       have hkf : k ≫ pullback.fst π t = pullback.fst π (yoneda.map ml ≫ t) :=
         pullback.lift_fst _ _ _
       rw [hr]
-      show chartFunctionsMap B S hS (pullback.snd π (yoneda.map ml ≫ t) ≫ yoneda.map ml)
+      change chartFunctionsMap B S hS (pullback.snd π (yoneda.map ml ≫ t) ≫ yoneda.map ml)
         (r T t) = _
       rw [hks]
-      show chartFunctionsMap B S hS k (chartFunctionsMap B S hS (pullback.snd π t) (r T t)) = _
+      change chartFunctionsMap B S hS k (chartFunctionsMap B S hS (pullback.snd π t) (r T t)) = _
       rw [hr]
-      show chartFunctionsMap B S hS (k ≫ pullback.fst π t) σ = _
+      change chartFunctionsMap B S hS (k ≫ pullback.fst π t) σ = _
       rw [hkf]
     let s : chartFunctions B S hS Y := ⟨fun j =>
       (r j.unop.left j.unop.hom).val (op (CostructuredArrow.mk (𝟙 (yoneda.obj j.unop.left)))),
@@ -205,7 +205,7 @@ theorem bijective_chartFunctionsMap_of_forall {Z Y : (BigFppfOver B S hS)ᵒᵖ 
     let σw : yoneda.obj W ⟶ pullback π (w ≫ π) := pullback.lift w (𝟙 _) (by simp)
     have h1 : chartFunctionsMap B S hS σw
         (chartFunctionsMap B S hS (pullback.snd π (w ≫ π)) (r W (w ≫ π))) = r W (w ≫ π) := by
-      show chartFunctionsMap B S hS (σw ≫ pullback.snd π (w ≫ π)) (r W (w ≫ π)) = _
+      change chartFunctionsMap B S hS (σw ≫ pullback.snd π (w ≫ π)) (r W (w ≫ π)) = _
       rw [pullback.lift_snd]
       rfl
     rw [hr] at h1
@@ -286,7 +286,7 @@ theorem isPullback_fibreOfSection :
   rw [Limits.Types.isPullback_iff]
   refine ⟨?_, ?_, ?_⟩
   · ext x
-    exact x.2.trans rfl
+    exact x.property.trans rfl
   · rintro x x' ⟨h1, -⟩
     exact Subtype.ext h1
   · intro x t hxt
@@ -369,7 +369,7 @@ theorem bijective_algebraMap_fibreOverFieldValuedPoint_iff :
         ⇑(globalFunctionsRelocalizeEquiv B (Spec (.of p.carrier)) S p.contained hS a fib) ∘
           ⇑(globalFunctionsMapEquiv B S hS I3) ∘ ⇑(globalFunctionsMap B S hS snd) ∘ ι := by
     funext c
-    show _ = globalFunctionsMap B _ p.contained I1.hom
+    change _ = globalFunctionsMap B _ p.contained I1.hom
       (globalFunctionsRelocalizeEquiv B (Spec (.of p.carrier)) S p.contained hS a fib
         (globalFunctionsMap B S hS I3.hom (globalFunctionsMap B S hS snd (ι c))))
     have h3 : globalFunctionsMap B S hS I3.hom (globalFunctionsMap B S hS snd (ι c)) =
@@ -426,7 +426,7 @@ theorem bijective_of_toENat_rank_le_one {k A : Type*} [Field k] [CommRing A] [No
   have h0 : Cardinal.toENat (Module.rank k A) ≠ 0 := fun h0 =>
     (rank_pos (R := k) (M := A)).ne' (Cardinal.toENat_eq_zero.1 h0)
   have h1 : Cardinal.toENat (Module.rank k A) = 1 :=
-    le_antisymm h (ENat.one_le_iff_ne_zero.2 h0)
+    le_antisymm h (Order.one_le_iff_ne_zero.2 h0)
   have hr : Module.rank k A = 1 := by
     simpa using Cardinal.toENat_eq_natCast.1 (h1.trans (Nat.cast_one (R := ℕ∞)).symm)
   have hf : Module.finrank k A = 1 := Module.finrank_eq_of_rank_eq (by simpa using hr)
@@ -443,7 +443,7 @@ theorem toENat_rank_comp_ringEquiv {k : Type*} {A A' : Type*} [Field k] [CommRin
   let L : A ≃ₗ[k] A' :=
     { σ.toAddEquiv with
       map_smul' := fun c x => by
-        show σ (φ c * x) = σ (φ c) * σ x
+        change σ (φ c * x) = σ (φ c) * σ x
         exact map_mul σ _ _ }
   have h := congrArg Cardinal.toENat L.lift_rank_eq
   rw [Cardinal.toENat_lift, Cardinal.toENat_lift] at h
@@ -544,7 +544,7 @@ theorem hasUniversallyBijectiveGlobalFunctions_of_hasBijectiveGlobalFunctionsOnF
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -555,7 +555,7 @@ theorem hasUniversallyBijectiveGlobalFunctions_of_hasBijectiveGlobalFunctionsOnF
   hasUniversallyBijectiveGlobalFunctions_of_isIso_structureSharp fun Y' g =>
     (hstruct X.toBase X.proper X.flat X.finitePresentation fun p =>
       Space.bijective_algebraMap_fibreOverFieldValuedPoint_of_bijective B integerBase hZ
-        X.toBase.hom p X.total.2 (schemeSpace X.base).2 (hX p)).2 Y' g
+        X.toBase.hom p X.total.property (schemeSpace X.base).property (hX p)).2 Y' g
 
 end CurveFamily
 
@@ -591,7 +591,7 @@ theorem h0FibreRank_toBase_of_hom {F G : CurveFamily B hZ} (a : F ⟶ G)
       (Space.globalFunctionsMapEquiv B integerBase hZ e).toRingHom.comp
         (Space.h0FibreAlgebraMap B integerBase hZ G.toBase p') := by
     refine RingHom.ext fun c => ?_
-    show Space.globalFunctionsMap B integerBase hZ (Space.h0FibreProj B integerBase hZ F.toBase p)
+    change Space.globalFunctionsMap B integerBase hZ (Space.h0FibreProj B integerBase hZ F.toBase p)
       _ = Space.globalFunctionsMap B integerBase hZ e.hom
         (Space.globalFunctionsMap B integerBase hZ
           (Space.h0FibreProj B integerBase hZ G.toBase p') _)
@@ -635,7 +635,7 @@ theorem isOpenCurvesLocus_hasH0RankLeOneOnFieldFibres
   · rw [Set.range_subset_iff]
     refine ⟨fun hR s => ?_, fun hΩ q => ?_⟩
     · obtain ⟨q, rfl⟩ := Quot.exists_rep s
-      show b (Space.schemePoint B integerBase hZ G.base
+      change b (Space.schemePoint B integerBase hZ G.base
         (q.map B integerBase hZ _ (yoneda.map a.baseMap))) ≤ 1
       rw [← hbp, ← h0FibreRank_toBase_of_hom a q]
       exact hR q
@@ -650,7 +650,7 @@ theorem isH01CurveFamily_iff_of
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -692,7 +692,7 @@ theorem isOpenCurvesLocus_isH01CurveFamily_of_h0FibreRank
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -727,7 +727,7 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_and_over_field_iff_of_statement
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -743,9 +743,9 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_and_over_field_iff_of_statement
           (CurveFamily.isOpenCurvesLocus_isH01CurveFamily_of_h0FibreRank hbetti
             hstruct).prop_of_hom)) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsH01CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsH01CurveFamily B hZ) = y) ↔
         IsH01CurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -759,11 +759,11 @@ theorem curvesH01_isOpenSubstack_and_factors_iff_and_over_field_iff_of_statement
       (hqsep : Space.IsQuasiSeparated B integerBase hZ (schemeSpaceMap g).hom)
       (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅
         curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim) →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsH01CurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsH01CurveFamily B hZ) = y) ↔
         Function.Bijective ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW).appTop ∧

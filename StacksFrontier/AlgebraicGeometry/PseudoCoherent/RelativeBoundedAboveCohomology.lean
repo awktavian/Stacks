@@ -65,9 +65,9 @@ public theorem isPseudoCoherentFrom_of_homology_of_locally_boundedAbove [Locally
   have := hi
   refine ⟨n, i, hi, hio, (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff i _ _).2 ?_⟩
   obtain ⟨B, hB⟩ := exists_isZero_restrict_of_isCompact
-    (fun j => (DerivedCategory.homologyFunctor X.Modules j).obj E) U.1 U.2.isCompact
+    (fun j => (DerivedCategory.homologyFunctor X.Modules j).obj E) U.val U.property.isCompact
     fun x _ => hbdd x
-  set R := Scheme.Modules.restrictFunctor U.1.ι with hR
+  set R := Scheme.Modules.restrictFunctor U.val.ι with hR
   set P := Scheme.Modules.pushforward i with hP
   have ehom : ∀ j : ℤ, (DerivedCategory.homologyFunctor _ j).obj
       (P.mapDerivedCategory.obj (R.mapDerivedCategory.obj E)) ≅

@@ -43,12 +43,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 invertible and ample module (Stacks 01PS). -/
 theorem isRelativelyAmple_iff_exists_isAmple_of_isAffine (V : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
-    (f : X ⟶ schemeSpace V) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    (f : X ⟶ schemeSpace V) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
     IsRelativelyAmple B S hS f L ↔
-      ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.1)
+      ∃ (U : BigFppfOver B S hS) (eX : yoneda.obj U ≅ X.obj)
         (_ : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
           (baseChangeModule B S hS L U eX.hom)),
         Stacks.Ample.IsAmple ((BigFppfOver.toScheme B S hS).obj U)

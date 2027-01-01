@@ -119,7 +119,7 @@ theorem topologicalKrullDim_le_of_isInducing_of_range_subset
   have hcont : Continuous fun y : Y => (⟨g y, hS ⟨y, rfl⟩⟩ : S) :=
     Continuous.subtype_mk hg.continuous _
   have hk : Topology.IsInducing fun y : Y => (⟨g y, hS ⟨y, rfl⟩⟩ : S) :=
-    Topology.IsInducing.of_comp hcont continuous_subtype_val hg
+    Topology.IsInducing.of_comp hcont continuous_subtypeVal hg
   exact hk.topologicalKrullDim_le
 
 open Stacks.Cohomology.FormalFunctions in

@@ -951,7 +951,7 @@ degree-zero sheaf. -/
 noncomputable def abelianPairZeroIso (A : CartesianAbPair S) :
     S.abelianPairSheaf A ⦋0⦌ ≅ A.sheaf :=
   eqToIso (congrArg (fun k => (abelianTransition S k).obj A.sheaf)
-      SimplexCategory.vertexMap_zero_zero) ≪≫ (abelianIdIso S ⦋0⦌).app A.sheaf
+      SimplexCategory.const_eq_id) ≪≫ (abelianIdIso S ⦋0⦌).app A.sheaf
 
 /-- On underlying sheaves of sets that identification is the degree-zero identification of the
 underlying pair. -/
@@ -960,7 +960,7 @@ theorem abelianForget_map_abelianPairZeroIso (A : CartesianAbPair S) :
       (S.pairZeroIso (S.abelianPairUnderlying A)).hom := by
   change (S.abelianForget ⦋0⦌).map (eqToHom (congrArg
       (fun k => (abelianTransition S k).obj A.sheaf)
-      SimplexCategory.vertexMap_zero_zero) ≫ (abelianIdIso S ⦋0⦌).hom.app A.sheaf) = _
+      SimplexCategory.const_eq_id) ≫ (abelianIdIso S ⦋0⦌).hom.app A.sheaf) = _
   rw [CategoryTheory.Functor.map_comp, eqToHom_map, S.forget_map_abelianIdIso_app]
   rfl
 

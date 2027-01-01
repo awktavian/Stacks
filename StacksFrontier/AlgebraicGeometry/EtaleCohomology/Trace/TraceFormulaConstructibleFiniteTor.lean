@@ -98,9 +98,10 @@ theorem isPerfect_compactSupport_and_sum_stalkTrace_eq_compactSupportLefschetzNu
         ∃ (hX : StacksDraft.Perfect.IsPerfect (DerivedCategory.Plus.ι.obj
             (compactSupportFrobeniusCohomology.{u, 0} Λ f j kbar K)))
           (hs : ∀ x : rationalPoints f, StacksDraft.Perfect.IsPerfect
-            (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.1 K))),
+            (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, 0} Λ kbar x.val K))),
           ∑ᶠ x : rationalPoints f, perfectDerivedTrace Λ ⟨_, hs x⟩
-              (DerivedCategory.Q.map (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.1 K)) =
+              (DerivedCategory.Q.map
+                  (rationalPointStalkFrobenius.{u, 0} Λ kbar p q hcard x.val K)) =
             canonicalCompactSupportLefschetzNumber.{u, 0} Λ f j kbar p q hcard K hX := by
   refine ⟨?_, fun j => ?_⟩
   · obtain ⟨j, -⟩ := hasCompactification_of_compactSpace_quasiSeparatedSpace f

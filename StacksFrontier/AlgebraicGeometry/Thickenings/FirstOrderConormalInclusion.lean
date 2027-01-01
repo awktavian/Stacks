@@ -185,7 +185,8 @@ theorem ker_app_sq_eq_bot [AlgebraicGeometry.IsClosedImmersion i] (hsq : i.ker ^
   refine TopCat.Presheaf.IsSheaf.section_ext (F := X'.presheaf) X'.sheaf.property
     (U := op U) (s := a * b) (t := 0) ?_
   intro x hx
-  obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+  obtain ⟨_, ⟨V, hV, rfl⟩, hxV,
+      hVU⟩ := X'.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   refine ⟨V, hVU, hxV, ?_⟩
   have hres : ∀ c : Γ(X', U), c ∈ RingHom.ker (i.app U).hom →
       (X'.presheaf.map (homOfLE hVU).op).hom c ∈ RingHom.ker (i.app V).hom := by

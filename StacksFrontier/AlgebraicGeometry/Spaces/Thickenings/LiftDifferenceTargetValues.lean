@@ -50,6 +50,9 @@ are stated for an arbitrary pair of morphisms of sheaves of rings into the ambie
 * [Stacks Project, Tag 0CKE](https://stacks.math.columbia.edu/tag/0CKE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.faithful_thickeningToposHom_pushforward
+attribute [local instance] AlgebraicGeometry.Space.full_thickeningToposHom_pushforward
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -60,33 +63,37 @@ universe u uu vv
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
   (T : AlgebraicSpaces B S hS)
-  (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ T)
+  (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ T)
 
 /-- **The ambient sheaf of rings `(e)_*(i^{-1}𝒪_X)`** on the small étale site of `T`, in which
 the comorphisms of morphisms restricting to `e` on the thickening are compared.  This is
 `AlgebraicGeometry.Space.restrictedThickeningLiftRingSheaf` with the closed subspace `W₀`
 replaced by an arbitrary algebraic space. -/
 noncomputable abbrev thickeningLiftRingSheafAt :=
-  pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.1)
+  pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.obj)
     (smallToposMorphismTypeU B S hS e).pushforward
     (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
 
 /-- The sections of the ambient sheaf of rings commute. -/
-theorem thickeningLiftRingSheafAt_mul_comm {V : (SmallEtale B S hS T.1)ᵒᵖ}
+theorem thickeningLiftRingSheafAt_mul_comm {V : (SmallEtale B S hS T.obj)ᵒᵖ}
     (s t : (thickeningLiftRingSheafAt B S hS Z T e).obj.obj V) :
     s * t = t * s :=
+  haveI : PreservesFiniteProducts
+      (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).inverseImage :=
+    haveI := (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).preservesFiniteLimits
+    ⟨fun _ => inferInstance⟩
   pullback_sections_mul_comm
     (R := structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
-    (SmallEtale.topology B S hS T.1)
+    (SmallEtale.topology B S hS T.obj)
     (smallToposMorphismTypeU B S hS e).pushforward
     (pullback_sections_mul_comm (R := structureRingSheaf B S hS X)
-      (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+      (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).inverseImage
       (ringSheaf_mul_comm_smallEtaleRingedSite B S hS X)) V s t
 
-variable (hZ : IsFirstOrderThickening B S hS X Z.1)
+variable (hZ : IsFirstOrderThickening B S hS X Z.val)
 
 /-- **The ideal of values at an arbitrary target space**: the direct image along `e` of the
 conormal module of the first order thickening `Z ⊂ X`, included into the direct image along `e`
@@ -99,33 +106,33 @@ def squareZeroValuesAt :
   haveI := preservesFiniteLimits_smallToposMorphismTypeU_pushforward B S hS e
   { ambient := thickeningLiftRingSheafAt B S hS Z T e
     ambient_mul_comm := thickeningLiftRingSheafAt_mul_comm B S hS Z T e
-    ι := fun {V} => ((pullbackModuleMap (SmallEtale.topology B S hS T.1)
+    ι := fun {V} => ((pullbackModuleMap (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
         (conormalInverseImageι B S hS Z hZ)).val.app V).hom.toAddMonoidHom
     ι_injective := fun {V} =>
-      injective_app_pullbackModuleMap (SmallEtale.topology B S hS T.1)
+      injective_app_pullbackModuleMap (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (conormalInverseImageι B S hS Z hZ) V
         (conormalInverseImageι_injective B S hS Z hZ)
     ι_map := fun {_ _} h m =>
       PresheafOfModules.naturality_apply
-        (pullbackModuleMap (SmallEtale.topology B S hS T.1)
+        (pullbackModuleMap (SmallEtale.topology B S hS T.obj)
           (smallToposMorphismTypeU B S hS e).pushforward
           (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
           (conormalInverseImageι B S hS Z hZ)).val h m
     mul_ι_eq_zero := fun {V} m m' =>
-      mul_app_pullbackModuleMap_eq_zero (SmallEtale.topology B S hS T.1)
+      mul_app_pullbackModuleMap_eq_zero (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (conormalInverseImageι B S hS Z hZ) V
         (mul_app_conormalInverseImageι_eq_zero B S hS Z hZ) m m' }
 
 /-- **The inclusion of the ideal of values on sections**: the direct image along `e` of the
 inclusion of the conormal module into `i^{-1}𝒪_X`. -/
-theorem squareZeroValuesAt_ι {V : (SmallEtale B S hS T.1)ᵒᵖ}
+theorem squareZeroValuesAt_ι {V : (SmallEtale B S hS T.obj)ᵒᵖ}
     (m : ((modulePushforward B S hS e).obj (conormalModule B S hS X Z)).val.obj V) :
     (squareZeroValuesAt B S hS Z T e hZ).ι m =
-      ((pullbackModuleMap (SmallEtale.topology B S hS T.1)
+      ((pullbackModuleMap (SmallEtale.topology B S hS T.obj)
           (smallToposMorphismTypeU B S hS e).pushforward
           (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))
           (conormalInverseImageι B S hS Z hZ)).val.app V).hom m :=
@@ -133,16 +140,16 @@ theorem squareZeroValuesAt_ι {V : (SmallEtale B S hS T.1)ᵒᵖ}
 
 section Pair
 
-variable {A : Sheaf (SmallEtale.topology B S hS T.1) RingCat.{u}}
+variable {A : Sheaf (SmallEtale.topology B S hS T.obj) RingCat.{u}}
 
 /-- The reduction `i^{-1}𝒪_X ⟶ 𝒪_Z` pushed forward along `e`, which the two morphisms into the
 ambient sheaf of rings are required to agree after. -/
 noncomputable abbrev thickeningLiftReductionAt :
     thickeningLiftRingSheafAt B S hS Z T e ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
-        (structureRingSheaf B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :=
-  pullbackRingSheafMap (SmallEtale.topology B S hS T.1)
+        (structureRingSheaf B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :=
+  pullbackRingSheafMap (SmallEtale.topology B S hS T.obj)
     (smallToposMorphismTypeU B S hS e).pushforward
     (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))
 
@@ -154,11 +161,11 @@ theorem exists_squareZeroValuesAt_ι_sub
     (F G : A ⟶ thickeningLiftRingSheafAt B S hS Z T e)
     (hFG : F ≫ thickeningLiftReductionAt B S hS Z T e =
       G ≫ thickeningLiftReductionAt B S hS Z T e)
-    (V : (SmallEtale B S hS T.1)ᵒᵖ) (x : A.obj.obj V) :
+    (V : (SmallEtale B S hS T.obj)ᵒᵖ) (x : A.obj.obj V) :
     ∃ m : ((modulePushforward B S hS e).obj (conormalModule B S hS X Z)).val.obj V,
       (squareZeroValuesAt B S hS Z T e hZ).ι m = F.hom.app V x - G.hom.app V x :=
   haveI := preservesFiniteLimits_smallToposMorphismTypeU_pushforward B S hS e
-  exists_app_pullbackModuleMap_eq (SmallEtale.topology B S hS T.1)
+  exists_app_pullbackModuleMap_eq (SmallEtale.topology B S hS T.obj)
     (smallToposMorphismTypeU B S hS e).pushforward
     (conormalInverseImageι B S hS Z hZ)
     (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) V
@@ -174,7 +181,7 @@ of the ideal of values is linear for the multiplication of the ambient sheaf of 
 theorem squareZeroValuesAt_ι_smul (q : A ⟶ structureRingSheaf B S hS T)
     (F : A ⟶ thickeningLiftRingSheafAt B S hS Z T e)
     (hF : F ≫ thickeningLiftReductionAt B S hS Z T e = q ≫ structureSharp B S hS e)
-    {V : (SmallEtale B S hS T.1)ᵒᵖ} (x : A.obj.obj V)
+    {V : (SmallEtale B S hS T.obj)ᵒᵖ} (x : A.obj.obj V)
     (m : ((modulePushforward B S hS e).obj (conormalModule B S hS X Z)).val.obj V) :
     letI : Module ((structureRingSheaf B S hS T).obj.obj V)
         (((modulePushforward B S hS e).obj (conormalModule B S hS X Z)).val.obj V) :=
@@ -184,12 +191,12 @@ theorem squareZeroValuesAt_ι_smul (q : A ⟶ structureRingSheaf B S hS T)
           F.hom.app V x) *
         (squareZeroValuesAt B S hS Z T e hZ).ι m :=
   (congrArg (squareZeroValuesAt B S hS Z T e hZ).ι
-      (smul_restrictScalars_pullbackModuleObj (SmallEtale.topology B S hS T.1)
+      (smul_restrictScalars_pullbackModuleObj (SmallEtale.topology B S hS T.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))
         (conormalModule B S hS X Z) (structureSharp B S hS e) V _ _
         (ConcreteCategory.congr_hom (congrArg (fun n => n.hom.app V) hF) x) m)).trans
-    (mul_app_pullbackModuleMap (SmallEtale.topology B S hS T.1)
+    (mul_app_pullbackModuleMap (SmallEtale.topology B S hS T.obj)
       (smallToposMorphismTypeU B S hS e).pushforward
       (conormalInverseImageι B S hS Z hZ) V _ m)
 
@@ -201,7 +208,7 @@ of the ideal of values being injective on sections. -/
 def sharpDiffAt (F G : A ⟶ thickeningLiftRingSheafAt B S hS Z T e)
     (hFG : F ≫ thickeningLiftReductionAt B S hS Z T e =
       G ≫ thickeningLiftReductionAt B S hS Z T e)
-    {V : (SmallEtale B S hS T.1)ᵒᵖ} (x : A.obj.obj V) :
+    {V : (SmallEtale B S hS T.obj)ᵒᵖ} (x : A.obj.obj V) :
     ((modulePushforward B S hS e).obj (conormalModule B S hS X Z)).val.obj V :=
   (exists_squareZeroValuesAt_ι_sub B S hS Z T e hZ F G hFG V x).choose
 
@@ -210,7 +217,7 @@ theorem squareZeroValuesAt_ι_sharpDiffAt
     (F G : A ⟶ thickeningLiftRingSheafAt B S hS Z T e)
     (hFG : F ≫ thickeningLiftReductionAt B S hS Z T e =
       G ≫ thickeningLiftReductionAt B S hS Z T e)
-    {V : (SmallEtale B S hS T.1)ᵒᵖ} (x : A.obj.obj V) :
+    {V : (SmallEtale B S hS T.obj)ᵒᵖ} (x : A.obj.obj V) :
     (squareZeroValuesAt B S hS Z T e hZ).ι
         (sharpDiffAt B S hS Z T e hZ F G hFG x) =
       F.hom.app V x - G.hom.app V x :=
@@ -247,7 +254,7 @@ acts by zero.
 This is `AlgebraicGeometry.Space.annihilatedByKerIdeal_modulePushforward` — part (3) of
 [Stacks Project, Tag 04CJ] — read at a composite. -/
 theorem structureSharp_comp_app_eq_zero {Z' : AlgebraicSpaces B S hS} (f : Z' ⟶ T')
-    (g : T' ⟶ Yy) (V : (SmallEtale B S hS Yy.1)ᵒᵖ)
+    (g : T' ⟶ Yy) (V : (SmallEtale B S hS Yy.obj)ᵒᵖ)
     (z : ToType ((structureRingSheaf B S hS Yy).obj.obj V))
     (hz : (structureSharp B S hS g).hom.app V z = 0) :
     (structureSharp B S hS (f ≫ g)).hom.app V z = 0 :=
@@ -257,8 +264,8 @@ theorem structureSharp_comp_app_eq_zero {Z' : AlgebraicSpaces B S hS} (f : Z' �
 /-- A section `z` of `𝒪_Y` killed by the comorphism of `g : T' ⟶ Y` acts by zero on every section
 of the direct image `(f ≫ g)_* N` of an `𝒪_{Z'}`-module `N`. -/
 theorem smul_modulePushforward_comp_eq_zero {Z' : AlgebraicSpaces B S hS} (f : Z' ⟶ T')
-    (g : T' ⟶ Yy) (N : Modules B S hS Z'.1 Z'.2)
-    (V : (SmallEtale B S hS Yy.1)ᵒᵖ)
+    (g : T' ⟶ Yy) (N : Modules B S hS Z'.obj Z'.property)
+    (V : (SmallEtale B S hS Yy.obj)ᵒᵖ)
     (z : ToType ((structureRingSheaf B S hS Yy).obj.obj V))
     (hz : (structureSharp B S hS g).hom.app V z = 0)
     (m : ((modulePushforward B S hS (f ≫ g)).obj N).val.obj V) :
@@ -276,13 +283,13 @@ end Annihilation
 
 section Descent
 
-variable (hZfo : IsFirstOrderThickening B S hS X Z.1)
+variable (hZfo : IsFirstOrderThickening B S hS X Z.val)
 
 /-- **The transport of the conormal inclusion is the unit at a section of `𝒪_X` vanishing on
 `Z`.**  This is `Stacks.SheafOfModules.IdealTransport.map_idealι` read on sections: the
 transport of `𝒞_{Z/X} ⟶ i^{-1}𝒪_X` is the inclusion of the kernel ideal of
 `i^♯ : 𝒪_X ⟶ i_*𝒪_Z` read through the unit `𝒪_X ≅ i_*i^{-1}𝒪_X`. -/
-theorem exists_app_thickeningRingUnit_eq (V : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem exists_app_thickeningRingUnit_eq (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (m : ((thickeningTransport B S hS Z).obj
       ((SheafOfModules.restrictScalars (structureSharpRingInverseImage B S hS
         (subspaceInclusion B S hS X Z))).obj (conormalModule B S hS X Z))).val.obj V) :
@@ -294,14 +301,14 @@ theorem exists_app_thickeningRingUnit_eq (V : (SmallEtale B S hS X.1)ᵒᵖ)
                 (subspaceInclusion B S hS X Z))).map
               (conormalInverseImageι B S hS Z hZfo))).hom.app V m =
           (thickeningRingUnit B S hS Z).hom.app V a :=
-  ⟨((conormalDirectImageIso B S hS Z hZfo).inv.val.app V m).1,
+  ⟨((conormalDirectImageIso B S hS Z hZfo).inv.val.app V m).val,
     RingHom.mem_ker.1 ((SheafOfModules.mem_kerIdeal
         (structureSharp B S hS (subspaceInclusion B S hS X Z)) V _).1
-      ((conormalDirectImageIso B S hS Z hZfo).inv.val.app V m).2),
+      ((conormalDirectImageIso B S hS Z hZfo).inv.val.app V m).property),
     SheafOfModules.hom_congr_app_apply
       (Stacks.SheafOfModules.IdealTransport.map_idealι
         (hηiso := isIso_thickeningRingUnit B S hS Z hZfo.1)
-        (SmallEtale.topology B S hS X.1) (thickeningToposHom B S hS Z).pushforward
+        (SmallEtale.topology B S hS X.obj) (thickeningToposHom B S hS Z).pushforward
         (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))
         (thickeningRingUnit B S hS Z)
         (structureSharp B S hS (subspaceInclusion B S hS X Z))
@@ -311,21 +318,21 @@ theorem exists_app_thickeningRingUnit_eq (V : (SmallEtale B S hS X.1)ᵒᵖ)
 underlying morphism of sheaves of sets. -/
 private theorem app_pushforwardRingFunctor_map
     {Aa : Sheaf (SmallEtale.topology B S hS
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) RingCat.{u}}
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) RingCat.{u}}
     (ψ : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z) ⟶ Aa)
-    (V' : (SmallEtale B S hS X.1)ᵒᵖ)
+    (V' : (SmallEtale B S hS X.obj)ᵒᵖ)
     (w : ToType ((pullbackRingSheaf.{u, u, u, u + 1, u, u + 1}
-      (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS X.obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z))).obj.obj V')) :
     ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).map ψ).hom.app V' w =
       ((smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.map
         ((sheafCompose (SmallEtale.topology B S hS
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (CategoryTheory.forget RingCat.{u})).map ψ)).hom.app V' w :=
   setSheafHom_congr_app_apply
-    (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+    (ringSheafMap_pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward ψ) V' w
 
 include hZfo in
@@ -336,9 +343,9 @@ conormal inclusion is the unit at a section of `𝒪_X` vanishing on `Z`, by
 morphisms agree there. -/
 theorem pushforward_map_conormalInverseImageι_comp_eq
     {Aa : Sheaf (SmallEtale.topology B S hS
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) RingCat.{u}}
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) RingCat.{u}}
     (f g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z) ⟶ Aa)
-    (hfg : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hfg : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
       (a : ToType ((structureRingSheaf B S hS X).obj.obj V)),
       (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app V a = 0 →
       (thickeningRingUnit B S hS Z ≫
@@ -354,7 +361,7 @@ theorem pushforward_map_conormalInverseImageι_comp_eq
             (conormalInverseImageι B S hS Z hZfo)) ≫
         (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.map
           ((sheafCompose (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
             (CategoryTheory.forget RingCat.{u})).map f) =
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.map
           ((CategoryTheory.Sheaf.moduleSheafFunctor
@@ -363,14 +370,14 @@ theorem pushforward_map_conormalInverseImageι_comp_eq
             (conormalInverseImageι B S hS Z hZfo)) ≫
         (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.map
           ((sheafCompose (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
             (CategoryTheory.forget RingCat.{u})).map g) :=
   CategoryTheory.Sheaf.hom_ext_sections fun V' m' => by
     obtain ⟨a, ha, hau⟩ := exists_app_thickeningRingUnit_eq B S hS Z hZfo V' m'
     have key (h : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z) ⟶ Aa) :
         ((smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward.map
           ((sheafCompose (SmallEtale.topology B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
             (CategoryTheory.forget RingCat.{u})).map h)).hom.app V' _ =
         (thickeningRingUnit B S hS Z ≫ (pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).map h).hom.app V' a :=
@@ -388,9 +395,9 @@ sets along the inclusion of a closed subspace is faithful, so the agreement of t
 of `AlgebraicGeometry.Space.pushforward_map_conormalInverseImageι_comp_eq` descends. -/
 theorem app_eq_of_app_eq_zero_of_app_thickeningRingUnit_eq
     {Aa : Sheaf (SmallEtale.topology B S hS
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) RingCat.{u}}
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) RingCat.{u}}
     (f g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z) ⟶ Aa)
-    (hfg : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hfg : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
       (a : ToType ((structureRingSheaf B S hS X).obj.obj V)),
       (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app V a = 0 →
       (thickeningRingUnit B S hS Z ≫
@@ -400,7 +407,7 @@ theorem app_eq_of_app_eq_zero_of_app_thickeningRingUnit_eq
           (pushforwardRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS X Z))).map g).hom.app V a)
     (V : (SmallEtale B S hS
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : ToType ((structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS X Z)).obj.obj V))
     (hx : (structureSharpRingInverseImage B S hS
@@ -408,7 +415,7 @@ theorem app_eq_of_app_eq_zero_of_app_thickeningRingUnit_eq
     f.hom.app V x = g.hom.app V x := by
   obtain ⟨m, hm⟩ := exists_conormalInverseImageι_eq B S hS Z hZfo V x hx
   have := (fullyFaithfulSmallEtalePushforwardOfIsClosedImmersion B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2).faithful
+    (subspaceInclusion B S hS X Z) Z.property.2).faithful
   rw [← hm]
   exact setSheafHom_congr_app_apply
     (((smallToposMorphismTypeU B S hS
@@ -425,16 +432,16 @@ end Descent
 
 section Restricted
 
-variable {W : AlgebraicSpaces B S hS} (W₀ : ClosedSubspaces B S hS W.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+variable {W : AlgebraicSpaces B S hS} (W₀ : ClosedSubspaces B S hS W.obj)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The ideal of values `AlgebraicGeometry.Space.restrictedSquareZeroValues` on a closed
 subspace `W₀` is `AlgebraicGeometry.Space.squareZeroValuesAt` at `T = W₀`.** -/
 theorem restrictedSquareZeroValues_eq :
     restrictedSquareZeroValues B S hS Z W₀ e₀ hZ =
       squareZeroValuesAt B S hS Z
-        (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) e₀ hZ :=
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) e₀ hZ :=
   rfl
 
 end Restricted

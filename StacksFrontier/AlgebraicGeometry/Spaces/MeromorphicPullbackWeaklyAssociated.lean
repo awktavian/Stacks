@@ -68,9 +68,9 @@ of `X`, which is carried to a point of codimension `0` of `Y`, and such a point 
 point of an irreducible component on the chart of `Y` above it. -/
 @[stacks 0EN9 "part (1): weakly associated points of X mapped to codimension-zero points of Y"]
 theorem pullbacksMeromorphicSections_of_mapsTo_codimensionZero
-    {X Y : AlgebraicSpaces B S hS} (f : X.1 ⟶ Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X.obj ⟶ Y.obj)
     (hf : ∀ x ∈ weaklyAssociatedPointsOfSpace B S hS X,
-      localRingDimension B S hS (pointsMap B S hS X.1 f x) = 0) :
+      localRingDimension B S hS (pointsMap B S hS X.obj f x) = 0) :
     PullbacksMeromorphicSections B S hS f := by
   intro d s hs
   have hmaps : Set.MapsTo ((BigFppfOver.toScheme B S hS).map d.g)
@@ -81,11 +81,11 @@ theorem pullbacksMeromorphicSections_of_mapsTo_codimensionZero
       (isEtale_iff_presheaf_of_yoneda B S hS d.V.obj.hom).mpr d.V.property
     have hcp : ChartPoint B S hS d.V.obj.left d.V.obj.hom
         ((BigFppfOver.toScheme B S hS).map d.g u)
-        (pointsMap B S hS X.1 f (chartSchemeToPoints B S hS X.1 d.U u)) := by
+        (pointsMap B S hS X.obj f (chartSchemeToPoints B S hS X.obj d.U u)) := by
       rw [← chartSchemeToPoints_map_chartDiagram B S hS d u]
       exact ⟨canonicalSiteFieldPoint B S hS d.V.obj.left _,
         canonicalSiteFieldPoint_point B S hS d.V.obj.left _, rfl⟩
-    exact (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS Y.2 _).mp
+    exact (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS Y.property _).mp
       (hf _ (mem_weaklyAssociatedPointsOfSpace_chartSchemeToPoints B S hS X d.U u hu))
       d.V.obj.left d.V.obj.hom _ hEt hcp
   have hvalue : pullbackSection ((BigFppfOver.toScheme B S hS).map d.g).toLRSHom ⊤ ⊤ (by simp) s =

@@ -163,7 +163,7 @@ theorem inverseImageIdealMap_val_app_unit (W : Y.C)
     (inverseImageIdealMap f I).val.app (op (f.u.obj W))
         (((SheafOfModules.pullbackPushforwardAdjunction.{u}
           f.toRingedToposSiteHom.fSharpRing).unit.app I.toSheafOfModules).val.app (op W) s) =
-      fSharpSection f W s.1 := by
+      fSharpSection f W s.val := by
   have h := homEquiv_inverseImageIdealMap f I
   rw [Adjunction.homEquiv_unit] at h
   exact congr(($h).val.app (op W) s)
@@ -234,7 +234,7 @@ theorem inverseImageIdealSheaf_le (hQ : PushforwardIdealCompatible f I Q) :
   set g := I.ι ≫ SheafOfModules.unitToPushforwardObjUnit.{u} f.toRingedToposSiteHom.fSharpRing
   have hmem : ∀ (W : Y.Cᵒᵖ) (x : I.toSheafOfModules.val.obj W),
       g.val.app W x ∈ (pushforwardPresheafSubmodule f Q).obj W :=
-    fun W x => hQ W.unop x.1 x.2
+    fun W x => hQ W.unop x.val x.property
   let φ : I.toSheafOfModules ⟶ (SheafOfModules.pushforward.{u}
       f.toRingedToposSiteHom.fSharpRing).obj Q.toSheafOfModules :=
     ⟨(pushforwardPresheafSubmodule f Q).factorThru g.val hmem⟩

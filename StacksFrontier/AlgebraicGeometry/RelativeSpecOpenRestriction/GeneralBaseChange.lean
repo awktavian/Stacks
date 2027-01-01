@@ -106,7 +106,7 @@ public abbrev AffineFactorization {T S : Scheme.{u}} (g : T ⟶ S) : Type u :=
 
 /-- The affine opens of `T` whose image under `g` lies in an affine open of `S` cover `T`. -/
 public theorem isOpenCover_affineFactorization {T S : Scheme.{u}} (g : T ⟶ S) :
-    IsOpenCover fun p : AffineFactorization g ↦ p.1.1 := by
+    IsOpenCover fun p : AffineFactorization g ↦ p.val.1 := by
   refine IsOpenCover.mk (eq_top_iff.mpr fun x _ ↦ ?_)
   obtain ⟨W, V, hW, hV, hxW, hWV⟩ := exists_affineOpen_factorization g x
   exact Opens.mem_iSup.mpr ⟨⟨(W, V), hW, hV, hWV⟩, hxW⟩
@@ -159,7 +159,7 @@ public instance isQuasicoherent_algebraPullback_obj
     Stacks.RelativeSpec.AlgebraSheaf.IsQuasicoherent ((algebraPullback g).obj A) := by
   refine Stacks.AlgebraicGeometry.AffinePushforward.isQuasicoherent_of_presentations
     (underlyingModule ((algebraPullback g).obj A))
-    (fun p : AffineFactorization g ↦ p.1.1) (isOpenCover_affineFactorization g) fun p ↦ ?_
+    (fun p : AffineFactorization g ↦ p.val.1) (isOpenCover_affineFactorization g) fun p ↦ ?_
   obtain ⟨⟨W, V⟩, hW, hV, h⟩ := p
   haveI : ((Scheme.Modules.restrictFunctor W.ι).obj
       (underlyingModule ((algebraPullback g).obj A))).IsQuasicoherent :=

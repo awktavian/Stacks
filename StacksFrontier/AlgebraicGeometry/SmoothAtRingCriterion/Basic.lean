@@ -57,62 +57,63 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
 `Γ(X, U)` at the prime of `x` is formally smooth over `Γ(S, V)`, for any affine open `U ∋ x` lying
 over an affine open `V`. -/
 public theorem condition1_iff_isSmoothAt_appLE [LocallyOfFinitePresentation f]
-    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    letI := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    letI := (f.appLE V.val U.val hUV).hom.toAlgebra
     Condition1 f x ↔
-      Algebra.IsSmoothAt Γ(S, V.1) (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := by
-  let _ := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+      Algebra.IsSmoothAt Γ(S, V.val) (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal := by
+  let _ := (f.appLE V.val U.val hUV).hom.toAlgebra
   rw [condition1_iff_mem_smoothLocus f x, Scheme.Hom.mem_smoothLocus,
-    AlgebraicGeometry.formallySmooth_stalkMap_iff V.1 V.2 U.1 U.2 hUV hxU]
+    AlgebraicGeometry.formallySmooth_stalkMap_iff V.val V.property U.val U.property hUV hxU]
   exact Iff.rfl
 
 /-- If the induced map of local rings `𝒪_{S,f x} → 𝒪_{X,x}` is flat, then the localization of
 `Γ(X, U)` at the prime of `x` is flat over `Γ(S, V)`, for affine opens `U ∋ x` and `V` with
 `U ≤ f ⁻¹ᵁ V`. -/
 public theorem flat_localizationAtPrime_of_flat_stalkMap
-    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
+    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
     (hflat : (f.stalkMap x).hom.Flat) :
-    letI := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-    Module.Flat Γ(S, V.1)
-      (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
-  let _ := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  let _ : Algebra Γ(X, U.1) ↥(X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk (U := U.1) ⟨x, hxU⟩
-  have _ : IsLocalization (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-      ↥(X.presheaf.stalk x) := U.2.isLocalization_stalk ⟨x, hxU⟩
-  let _ : Algebra Γ(S, V.1) ↥(S.presheaf.stalk (f x)) :=
-    S.presheaf.algebra_section_stalk (U := V.1) ⟨f x, hUV hxU⟩
-  have _ : IsLocalization (V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.primeCompl
-      ↥(S.presheaf.stalk (f x)) := V.2.isLocalization_stalk ⟨f x, hUV hxU⟩
+    letI := (f.appLE V.val U.val hUV).hom.toAlgebra
+    Module.Flat Γ(S, V.val)
+      (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) := by
+  let _ := (f.appLE V.val U.val hUV).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) ↥(X.presheaf.stalk x) :=
+    X.presheaf.algebra_section_stalk (U := U.val) ⟨x, hxU⟩
+  have _ : IsLocalization (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+      ↥(X.presheaf.stalk x) := U.property.isLocalization_stalk ⟨x, hxU⟩
+  let _ : Algebra Γ(S, V.val) ↥(S.presheaf.stalk (f x)) :=
+    S.presheaf.algebra_section_stalk (U := V.val) ⟨f x, hUV hxU⟩
+  have _ : IsLocalization (V.property.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.primeCompl
+      ↥(S.presheaf.stalk (f x)) := V.property.isLocalization_stalk ⟨f x, hUV hxU⟩
   let _ : Algebra ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) :=
     (f.stalkMap x).hom.toAlgebra
-  let _ : Algebra Γ(S, V.1) ↥(X.presheaf.stalk x) :=
-    (f.appLE V.1 U.1 hUV ≫ X.presheaf.germ U.1 x hxU).hom.toAlgebra
-  have _ : IsScalarTower Γ(S, V.1) Γ(X, U.1) ↥(X.presheaf.stalk x) :=
+  let _ : Algebra Γ(S, V.val) ↥(X.presheaf.stalk x) :=
+    (f.appLE V.val U.val hUV ≫ X.presheaf.germ U.val x hxU).hom.toAlgebra
+  have _ : IsScalarTower Γ(S, V.val) Γ(X, U.val) ↥(X.presheaf.stalk x) :=
     .of_algebraMap_eq' (CommRingCat.hom_comp _ _)
-  have _ : IsScalarTower Γ(S, V.1) ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) :=
+  have _ : IsScalarTower Γ(S, V.val) ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) :=
     .of_algebraMap_eq' <| (congrArg CommRingCat.Hom.hom
-      (Stacks.RelativeDifferentialStalkMap.appLE_germ_eq_germ_stalkMap f x U.1 V.1 hxU hUV)).trans
+      (Stacks.RelativeDifferentialStalkMap.appLE_germ_eq_germ_stalkMap f x U.val V.val hxU
+          hUV)).trans
       (CommRingCat.hom_comp _ _)
-  have hstalk : Module.Flat Γ(S, V.1) ↥(X.presheaf.stalk x) :=
+  have hstalk : Module.Flat Γ(S, V.val) ↥(X.presheaf.stalk x) :=
     (Module.flat_iff_of_isLocalization ↥(S.presheaf.stalk (f x))
-      (V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.primeCompl ↥(X.presheaf.stalk x)).mp hflat
+      (V.property.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.primeCompl ↥(X.presheaf.stalk x)).mp hflat
   exact Module.Flat.of_linearEquiv
-    (((IsLocalization.algEquiv (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-      (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal)
-      ↥(X.presheaf.stalk x)).restrictScalars Γ(S, V.1)).toLinearEquiv)
+    (((IsLocalization.algEquiv (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+      (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal)
+      ↥(X.presheaf.stalk x)).restrictScalars Γ(S, V.val)).toLinearEquiv)
 
 /-- If the ring map on affine neighbourhoods of `x` and `f x` becomes smooth after inverting some
 section not vanishing at `x`, then `f` is smooth at `x`. -/
 public theorem condition1_of_exists_notMem_smooth [LocallyOfFinitePresentation f]
-    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
-    (h : letI := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-      ∃ g ∉ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal,
-        Algebra.Smooth Γ(S, V.1) (Localization.Away g)) :
+    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
+    (h : letI := (f.appLE V.val U.val hUV).hom.toAlgebra
+      ∃ g ∉ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal,
+        Algebra.Smooth Γ(S, V.val) (Localization.Away g)) :
     Condition1 f x := by
-  let _ := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  have _ : Algebra.FinitePresentation Γ(S, V.1) Γ(X, U.1) :=
-    f.finitePresentation_appLE V.2 U.2 hUV
+  let _ := (f.appLE V.val U.val hUV).hom.toAlgebra
+  have _ : Algebra.FinitePresentation Γ(S, V.val) Γ(X, U.val) :=
+    f.finitePresentation_appLE V.property U.property hUV
   exact (condition1_iff_isSmoothAt_appLE f x U V hxU hUV).mpr
     (isSmoothAt_of_exists_notMem_smooth _ h)
 
@@ -121,26 +122,27 @@ the fibre ring `Ideal.Fiber p Γ(X, U)` over the prime `p` of `f x` is smooth at
 the prime of `x`, then `f` is smooth at `x`. -/
 @[ega "IV 17.5.1" "b ⇒ a", sga "1 II 2.1" "sufficiency"]
 public theorem condition1_of_isSmoothAt_fiber [LocallyOfFinitePresentation f]
-    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1)
+    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val)
     (hflat : (f.stalkMap x).hom.Flat)
-    (hfib : letI := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-      ∃ (Q : Ideal ((V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.Fiber Γ(X, U.1)))
+    (hfib : letI := (f.appLE V.val U.val hUV).hom.toAlgebra
+      ∃ (Q : Ideal ((V.property.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.Fiber Γ(X, U.val)))
         (_ : Q.IsPrime),
         Ideal.comap Algebra.TensorProduct.includeRight Q
-            = (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal ∧
+            = (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal ∧
           Algebra.IsSmoothAt
-            (V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.ResidueField Q) :
+            (V.property.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.ResidueField Q) :
     Condition1 f x := by
-  let _ := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  have _ : Algebra.FinitePresentation Γ(S, V.1) Γ(X, U.1) :=
-    f.finitePresentation_appLE V.2 U.2 hUV
+  let _ := (f.appLE V.val U.val hUV).hom.toAlgebra
+  have _ : Algebra.FinitePresentation Γ(S, V.val) Γ(X, U.val) :=
+    f.finitePresentation_appLE V.property U.property hUV
   obtain ⟨Q, _, hcomap, _⟩ := hfib
-  have _ : Module.Flat Γ(S, V.1)
-      (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) :=
+  have _ : Module.Flat Γ(S, V.val)
+      (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) :=
     flat_localizationAtPrime_of_flat_stalkMap f x U V hxU hUV hflat
   exact condition1_of_exists_notMem_smooth f x U V hxU hUV <|
-    Algebra.exists_notMem_smooth_of_isSmoothAt_fiber (V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal Q
-      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal hcomap ⟨1, Ideal.one_notMem _, inferInstance⟩
+    Algebra.exists_notMem_smooth_of_isSmoothAt_fiber (V.property.primeIdealOf
+        ⟨f x, hUV hxU⟩).asIdeal Q
+      (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal hcomap ⟨1, Ideal.one_notMem _, inferInstance⟩
 
 end Stacks.SmoothAtRingCriterion
 

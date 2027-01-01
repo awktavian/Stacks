@@ -184,23 +184,23 @@ public theorem five_comp_leg_nested_tail {Xs C BV BZ V₁ V₂ : Scheme.{u}}
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra.{u} S} {T : Scheme.{u}} {f : T ⟶ S}
   (P : GradedPowerMap A f)
 
-variable {Z V : S.affineOpens} (h : (Z.1 : S.Opens) ≤ (V.1 : S.Opens))
+variable {Z V : S.affineOpens} (h : (Z.val : S.Opens) ≤ (V.val : S.Opens))
 
 /-- The identification of the inverse image along `f^{-1}(Z) ↪ f^{-1}(V)` of `ℒ|_{f^{-1}(V)}` with
 `ℒ|_{f^{-1}(Z)}`: the contraction of the iterated inverse image followed by the congruence of the
 two readings of the composite inclusion. -/
 public def targetModuleIso :
     (Scheme.Modules.pullback (T.homOfLE (f.preimage_mono h))).obj
-        ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.1 : S.Opens)).ι).obj P.L) ≅
-      (Scheme.Modules.pullback (f ⁻¹ᵁ (Z.1 : S.Opens)).ι).obj P.L :=
-  compPullIso (f ⁻¹ᵁ (V.1 : S.Opens)).ι (T.homOfLE (f.preimage_mono h)) P.L ≪≫
+        ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.val : S.Opens)).ι).obj P.L) ≅
+      (Scheme.Modules.pullback (f ⁻¹ᵁ (Z.val : S.Opens)).ι).obj P.L :=
+  compPullIso (f ⁻¹ᵁ (V.val : S.Opens)).ι (T.homOfLE (f.preimage_mono h)) P.L ≪≫
     (Scheme.Modules.pullbackCongr (T.homOfLE_ι (f.preimage_mono h))).app P.L
 
 /-- `GradedPowerMap.targetModuleIso` is the composite of the contraction of the iterated inverse
 image and the congruence of the two readings of the composite inclusion. -/
 public theorem targetModuleIso_eq :
     P.targetModuleIso h =
-      compPullIso (f ⁻¹ᵁ (V.1 : S.Opens)).ι (T.homOfLE (f.preimage_mono h)) P.L ≪≫
+      compPullIso (f ⁻¹ᵁ (V.val : S.Opens)).ι (T.homOfLE (f.preimage_mono h)) P.L ≪≫
         (Scheme.Modules.pullbackCongr (T.homOfLE_ι (f.preimage_mono h))).app P.L :=
   rfl
 
@@ -212,20 +212,20 @@ piece of the comparison of the integer tensor powers along `f^{-1}(Z) ↪ f^{-1}
 01CU], taken at `GradedPowerMap.targetModuleIso`. -/
 public def chartTargetLegTail (n : ℤ) :
     (Scheme.Modules.pullback (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h) ≫
-          P.pieceTargetLeg (V.1 : S.Opens) V.2)).obj
-        (tensorPowerModule (f ⁻¹ᵁ (V.1 : S.Opens)).toScheme
-          ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.1 : S.Opens)).ι).obj P.L) n) ⟶
-      (Scheme.Modules.pullback (P.pieceTargetLeg (Z.1 : S.Opens) Z.2)).obj
-        (tensorPowerModule (f ⁻¹ᵁ (Z.1 : S.Opens)).toScheme
-          ((Scheme.Modules.pullback (f ⁻¹ᵁ (Z.1 : S.Opens)).ι).obj P.L) n) :=
+          P.pieceTargetLeg (V.val : S.Opens) V.property)).obj
+        (tensorPowerModule (f ⁻¹ᵁ (V.val : S.Opens)).toScheme
+          ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.val : S.Opens)).ι).obj P.L) n) ⟶
+      (Scheme.Modules.pullback (P.pieceTargetLeg (Z.val : S.Opens) Z.property)).obj
+        (tensorPowerModule (f ⁻¹ᵁ (Z.val : S.Opens)).toScheme
+          ((Scheme.Modules.pullback (f ⁻¹ᵁ (Z.val : S.Opens)).ι).obj P.L) n) :=
   (Scheme.Modules.pullbackCongr (P.pieceTargetLeg_comp_homOfLE h)).inv.app
-      (tensorPowerModule (f ⁻¹ᵁ (V.1 : S.Opens)).toScheme
-        ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.1 : S.Opens)).ι).obj P.L) n) ≫
-    (Scheme.Modules.pullbackComp (P.pieceTargetLeg (Z.1 : S.Opens) Z.2)
+      (tensorPowerModule (f ⁻¹ᵁ (V.val : S.Opens)).toScheme
+        ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.val : S.Opens)).ι).obj P.L) n) ≫
+    (Scheme.Modules.pullbackComp (P.pieceTargetLeg (Z.val : S.Opens) Z.property)
           (T.homOfLE (f.preimage_mono h))).inv.app
-        (tensorPowerModule (f ⁻¹ᵁ (V.1 : S.Opens)).toScheme
-          ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.1 : S.Opens)).ι).obj P.L) n) ≫
-      (Scheme.Modules.pullback (P.pieceTargetLeg (Z.1 : S.Opens) Z.2)).map
+        (tensorPowerModule (f ⁻¹ᵁ (V.val : S.Opens)).toScheme
+          ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.val : S.Opens)).ι).obj P.L) n) ≫
+      (Scheme.Modules.pullback (P.pieceTargetLeg (Z.val : S.Opens) Z.property)).map
         (intPullIsoAt (T.homOfLE (f.preimage_mono h)) (P.targetModuleIso h) n)
 
 /-- The target identifications of the relative `θ` of [Stacks, Tag 01O9] are compatible along an
@@ -234,52 +234,52 @@ over `V`, pulled back along the inclusion of the piece over `Z` into the piece o
 prefixed by the two pseudofunctoriality factors of that inclusion, followed by the contraction of
 the iterated inverse image and the three factors of `GradedPowerMap.chartTargetLegTail`. -/
 public theorem chartTargetLegIso_hom_nested (n : ℤ) :
-    (P.chartTargetLegIso (Z.1 : S.Opens) Z.2 n).hom =
+    (P.chartTargetLegIso (Z.val : S.Opens) Z.property n).hom =
       (Scheme.Modules.pullbackCongr
             (P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h))).inv.app
           ((tensorPowerModule T P.L n).restrict P.coveringOpen.ι) ≫
         (Scheme.Modules.pullbackComp
               (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
-              (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).inv.app
+              (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).inv.app
             ((tensorPowerModule T P.L n).restrict P.coveringOpen.ι) ≫
           (Scheme.Modules.pullback
                 (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))).map
-              ((P.chartTargetLegIso (V.1 : S.Opens) V.2 n).hom) ≫
+              ((P.chartTargetLegIso (V.val : S.Opens) V.property n).hom) ≫
             (Scheme.Modules.pullbackComp
                   (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
-                  (P.pieceTargetLeg (V.1 : S.Opens) V.2)).hom.app
-                (tensorPowerModule (f ⁻¹ᵁ (V.1 : S.Opens)).toScheme
-                  ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.1 : S.Opens)).ι).obj P.L) n) ≫
+                  (P.pieceTargetLeg (V.val : S.Opens) V.property)).hom.app
+                (tensorPowerModule (f ⁻¹ᵁ (V.val : S.Opens)).toScheme
+                  ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.val : S.Opens)).ι).obj P.L) n) ≫
       (Scheme.Modules.pullbackCongr (P.pieceTargetLeg_comp_homOfLE h)).inv.app
-          (tensorPowerModule (f ⁻¹ᵁ (V.1 : S.Opens)).toScheme
-            ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.1 : S.Opens)).ι).obj P.L) n) ≫
-        (Scheme.Modules.pullbackComp (P.pieceTargetLeg (Z.1 : S.Opens) Z.2)
+          (tensorPowerModule (f ⁻¹ᵁ (V.val : S.Opens)).toScheme
+            ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.val : S.Opens)).ι).obj P.L) n) ≫
+        (Scheme.Modules.pullbackComp (P.pieceTargetLeg (Z.val : S.Opens) Z.property)
               (T.homOfLE (f.preimage_mono h))).inv.app
-            (tensorPowerModule (f ⁻¹ᵁ (V.1 : S.Opens)).toScheme
-              ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.1 : S.Opens)).ι).obj P.L) n) ≫
-          (Scheme.Modules.pullback (P.pieceTargetLeg (Z.1 : S.Opens) Z.2)).map
+            (tensorPowerModule (f ⁻¹ᵁ (V.val : S.Opens)).toScheme
+              ((Scheme.Modules.pullback (f ⁻¹ᵁ (V.val : S.Opens)).ι).obj P.L) n) ≫
+          (Scheme.Modules.pullback (P.pieceTargetLeg (Z.val : S.Opens) Z.property)).map
             (intPullIsoAt (T.homOfLE (f.preimage_mono h)) (P.targetModuleIso h) n) :=
-  five_comp_leg_nested_tail P.coveringOpen.ι (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι
+  five_comp_leg_nested_tail P.coveringOpen.ι (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι
     (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
     (P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h))
-    (f ⁻¹ᵁ (Z.1 : S.Opens)).ι (f ⁻¹ᵁ (V.1 : S.Opens)).ι
+    (f ⁻¹ᵁ (Z.val : S.Opens)).ι (f ⁻¹ᵁ (V.val : S.Opens)).ι
     (T.homOfLE (f.preimage_mono h)) (T.homOfLE_ι (f.preimage_mono h))
     ((Scheme.Modules.restrictFunctorIsoPullback P.coveringOpen.ι).hom.app
       (tensorPowerModule T P.L n))
-    (intPullIso (f ⁻¹ᵁ (Z.1 : S.Opens)).ι P.L n).hom
-    (intPullIso (f ⁻¹ᵁ (V.1 : S.Opens)).ι P.L n).hom
+    (intPullIso (f ⁻¹ᵁ (Z.val : S.Opens)).ι P.L n).hom
+    (intPullIso (f ⁻¹ᵁ (V.val : S.Opens)).ι P.L n).hom
     (intPullIsoAt (T.homOfLE (f.preimage_mono h)) (P.targetModuleIso h) n)
-    (P.pieceTargetLeg_comp_ι (V.1 : S.Opens) V.2)
-    (P.pieceTargetLeg_comp_ι (Z.1 : S.Opens) Z.2)
+    (P.pieceTargetLeg_comp_ι (V.val : S.Opens) V.property)
+    (P.pieceTargetLeg_comp_ι (Z.val : S.Opens) Z.property)
     (P.pieceTargetLeg_comp_homOfLE h)
     _ rfl
-    (intPullIso_nested (f ⁻¹ᵁ (V.1 : S.Opens)).ι (T.homOfLE (f.preimage_mono h)) P.L
+    (intPullIso_nested (f ⁻¹ᵁ (V.val : S.Opens)).ι (T.homOfLE (f.preimage_mono h)) P.L
       (T.homOfLE_ι (f.preimage_mono h)) (P.targetModuleIso h)
       (P.targetModuleIso_eq h) n).symm
-    ((P.chartTargetLegIso (V.1 : S.Opens) V.2 n).hom)
-    (P.chartTargetLegIso_hom (V.1 : S.Opens) V.2 n)
-    ((P.chartTargetLegIso (Z.1 : S.Opens) Z.2 n).hom)
-    (P.chartTargetLegIso_hom (Z.1 : S.Opens) Z.2 n)
+    ((P.chartTargetLegIso (V.val : S.Opens) V.property n).hom)
+    (P.chartTargetLegIso_hom (V.val : S.Opens) V.property n)
+    ((P.chartTargetLegIso (Z.val : S.Opens) Z.property n).hom)
+    (P.chartTargetLegIso_hom (Z.val : S.Opens) Z.property n)
 
 end GradedPowerMap
 

@@ -85,7 +85,8 @@ Affineness of the morphism in
 `isAffineHom_diagonal_of_isAffineHom_of_isNoetherian_of_hasResolutionProperty` is load-bearing and
 not merely convenient: dropping it would make every scheme admitting a morphism to a Noetherian
 scheme with the resolution property have affine diagonal, hence be quasi-separated, which the
-doubled spectrum of `StacksFrontier/Examples/QuasiCoherentPushforward/NotQuasiSeparated.lean` is not.
+doubled spectrum of `StacksFrontier/Examples/QuasiCoherentPushforward/NotQuasiSeparated.lean` is
+not.
 
 ## References
 
@@ -126,10 +127,10 @@ private theorem isQuasicoherent_cycles {X : Scheme.{u}}
   let : (K.X i).IsQuasicoherent := hK i
   let : (K.X (i + 1)).IsQuasicoherent := hK (i + 1)
   let : (K.sc i).X₂.IsQuasicoherent := by
-    show (K.X i).IsQuasicoherent
+    change (K.X i).IsQuasicoherent
     infer_instance
   let : (K.sc i).X₃.IsQuasicoherent := by
-    show (K.X ((ComplexShape.up ℤ).next i)).IsQuasicoherent
+    change (K.X ((ComplexShape.up ℤ).next i)).IsQuasicoherent
     rw [CochainComplex.next]
     exact hK (i + 1)
   exact (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso
@@ -204,7 +205,7 @@ private theorem eq_zero_of_comp_finiteLocallyFree_eq_zero (X : Scheme.{u})
   obtain ⟨E, hE, p, hp⟩ :=
     HasResolutionProperty.exists_finiteLocallyFree_quotient (G.obj : X.Modules)
   let : Epi p := hp
-  show G.obj.arrow ≫ q = G.obj.arrow ≫ 0
+  change G.obj.arrow ≫ q = G.obj.arrow ≫ 0
   apply (cancel_epi p).mp
   simpa only [Category.assoc, comp_zero] using h E hE (p ≫ G.obj.arrow)
 
@@ -262,7 +263,7 @@ private theorem projective_of_isFiniteLocallyFree_of_isAffine {R : CommRingCat.{
   let : Module.Projective R (moduleSpecΓFunctor.obj E.obj) :=
     (finite_and_projective_moduleSpecΓ_of_isFiniteLocallyFree E.obj hE).2
   have : Projective (e.inverse.obj E) := by
-    show Projective (moduleSpecΓFunctor.obj E.obj)
+    change Projective (moduleSpecΓFunctor.obj E.obj)
     infer_instance
   exact Projective.of_iso (e.counitIso.app E) (e.functor.projective_obj (e.inverse.obj E))
 
@@ -369,7 +370,7 @@ private theorem derived_single_hom_subsingleton_of_projective
   have : K.IsKProjective := CochainComplex.isKProjective_of_projective K i
   have : Subsingleton (K ⟶ L) := by
     refine ⟨fun a b => ?_⟩
-    ext n
+    refine HomologicalComplex.hom_ext _ _ fun n => ?_
     by_cases hn : n = i
     · subst n
       exact (HomologicalComplex.isZero_single_obj_X (.up ℤ) j F i hij).eq_of_tgt _ _
@@ -485,7 +486,7 @@ private def mappedInjectiveResolutionHomologyIso
       ((HomotopyCategory.quotient_map_mem_quasiIso_iff s).2 (by change QuasiIso s; infer_instance))
   have : IsIso (DerivedCategory.Plus.Qh.map sp') := by simpa [sp', hP] using hq
   have : ∀ i, Injective (hp.obj.as.X i) := fun i => inferInstanceAs (Injective (L.X i))
-  have : IsIso (G.rightDerivedFunctorPlusUnit.app hp) := by infer_instance
+  have : IsIso (G.rightDerivedFunctorPlusUnith.app hp) := by infer_instance
   refine ((DerivedCategory.homologyFunctorFactors D n).app
     ((G.mapHomologicalComplex _).obj L)).symm ≪≫ ?_
   refine (DerivedCategory.homologyFunctor D n).mapIso
@@ -496,7 +497,7 @@ private def mappedInjectiveResolutionHomologyIso
         ((G.mapHomotopyCategoryFactors (ComplexShape.up ℤ)).app L) ≪≫
       (DerivedCategory.quotientCompQhIso D).app ((G.mapHomologicalComplex _).obj L)).symm) ≪≫ ?_
   exact (DerivedCategory.Plus.homologyFunctor D n).mapIso
-    ((asIso (G.rightDerivedFunctorPlusUnit.app hp)) ≪≫
+    ((asIso (G.rightDerivedFunctorPlusUnith.app hp)) ≪≫
       (G.rightDerivedFunctorPlus.mapIso
         ((Functor.singleFunctorPlusIsoCompQh (A := C) 0).app A ≪≫
           asIso (DerivedCategory.Plus.Qh.map sp'))).symm)

@@ -34,6 +34,9 @@ In the namespace `AlgebraicGeometry.RingedSite`:
 * [Stacks Project, Tag 09J1](https://stacks.math.columbia.edu/tag/09J1)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -148,7 +151,7 @@ theorem tensorWithComplexDerived_lift_isEquivalence_of_isCompactGeneratorOver
   let : HasCoproducts.{max u v w t s} (DerivedCategory (TensorModO.{u, v, w, t, s} X)) :=
     Stacks.SmallDerivedCategory.hasCoproducts_derivedCategory (TensorModO.{u, v, w, t, s} X)
   have := fun ι => isClosedUnderColimitsOfShape_discrete_of_sigma.{u, v, w, t, s} X P hsum ι
-  have : HasCoproducts.{max u v w t s} P.FullSubcategory := fun _ => inferInstance
+  have : HasCoproducts.{max u v w t s} P.FullSubcategory := ⟨fun _ => inferInstance⟩
   have hgenE :=
     Stacks.AlgebraicGeometry.ProjectiveGenerator.isWeakTriangulatedGenerator_q_regularModule.{o,
       max u v w t s} (Rep.{u, v, w, t, s, o} X R K).algebra

@@ -405,7 +405,7 @@ theorem quotientBaseUnderlyingCone_comp_toBase (i : ιᵒᵖ) :
         (quotientBaseToBase A B hA K hK).app i =
       (quotientBase A B hA (⨆ i, K i)).hom := by
   apply B.inclusion.map_injective
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_iSup K i.unop))) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (le_iSup K i.unop))) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (K i.unop))) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (⨆ i, K i)))
   rw [← Spec.map_comp]
@@ -499,7 +499,7 @@ theorem isPullback_quotientSpaceDiagram_map {i j : ιᵒᵖ} (f : i ⟶ j) :
   set m : pullback (t.app i) φ ⟶ pullback (t.app j) φ :=
     pullback.map (t.app i) φ (t.app j) φ a (𝟙 X)
       (𝟙 (yoneda.obj (affineBaseObject A B hA)))
-      (by simpa using hcomp.symm) (by simp) with hm
+      ((Category.comp_id _).trans hcomp.symm) (by simp) with hm
   have hfirst : m ≫ pullback.fst (t.app j) φ = pullback.fst (t.app i) φ ≫ a :=
     pullback.lift_fst _ _ _
   have hsecond' : m ≫ pullback.snd (t.app j) φ = pullback.snd (t.app i) φ ≫ 𝟙 X :=
@@ -518,7 +518,7 @@ theorem isClosedImmersion_toScheme_map_quotientBaseDiagram_map {i j : ιᵒᵖ} 
     _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B (Spec (.of A)) hA).map
         ((quotientBaseDiagram A B hA K hK).map f)) := by
-  show _root_.AlgebraicGeometry.IsClosedImmersion
+  change _root_.AlgebraicGeometry.IsClosedImmersion
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (hK (leOfHom f.unop)))))
   exact _root_.AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
     (Ideal.Quotient.factor_surjective (hK (leOfHom f.unop)))
@@ -819,19 +819,19 @@ theorem exists_maximal_not_isRepresentable_quotientSpace
   have _ : Nonempty ↥c := ⟨⟨J₀, hJ₀⟩⟩
   have _ : IsDirected ↥c (· ≤ ·) := by
     refine ⟨fun i j => ?_⟩
-    rcases eq_or_ne i.1 j.1 with h | h
+    rcases eq_or_ne i.val j.val with h | h
     · exact ⟨j, h.le, le_rfl⟩
-    · rcases hchain i.2 j.2 h with h' | h'
+    · rcases hchain i.property j.property h with h' | h'
       · exact ⟨j, h', le_rfl⟩
       · exact ⟨i, le_rfl, h'⟩
   exact not_isRepresentable_quotientSpace_sSup_of_subfamily A B hA φ hX hXqc hXqs hc
-    (fun i : ↥c => i.1) (fun _ _ h => h) ⟨J₀, hJ₀⟩ (fun i => i.2) (sSup_eq_iSup' c).symm
+    (fun i : ↥c => i.val) (fun _ _ h => h) ⟨J₀, hJ₀⟩ (fun i => i.property) (sSup_eq_iSup' c).symm
     (DescentSituation.exists_isRepresentable_system_obj_of_isSiteSmall
-      (quotientDescentSituation A B hA φ (fun i : ↥c => i.1) (fun _ _ h => h)
+      (quotientDescentSituation A B hA φ (fun i : ↥c => i.val) (fun _ _ h => h)
         hX hXqc hXqs ⟨J₀, hJ₀⟩)
       (.of_mono fun {_ _} f => mono_of_isClosedImmersion B (Spec (.of A)) hA _
         (isClosedImmersion_quotientSpaceDiagram_map A B hA
-          (fun i : ↥c => i.1) (fun _ _ h => h) φ f)))
+          (fun i : ↥c => i.val) (fun _ _ h => h) φ f)))
 
 /-- The base change `X_{A/I}`, which is a fibre product over the terminal object `Spec A`, is
 the product of `X` with `Spec (A/I)`. -/

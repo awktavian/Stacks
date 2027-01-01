@@ -99,7 +99,7 @@ theorem modulePushforward_section_eq_zero_of_suppSection_subset (X : RingedSpace
         ((modulePushforward (X.ofRestrict U.isOpenEmbedding)).obj G)).suppSection W s ⊆
       Z ∩ (W : Set X.carrier)) :
     s = 0 := by
-  set W' : Opens X.carrier := ⟨(W : Set X.carrier) \ Z, W.2.sdiff hZ⟩ with hW'
+  set W' : Opens X.carrier := ⟨(W : Set X.carrier) \ Z, W.is_open'.sdiff hZ⟩ with hW'
   set i : W' ⟶ W := homOfLE fun _ hx => hx.1 with hi
   have hzero : ((modulePushforward (X.ofRestrict U.isOpenEmbedding)).obj G).val.presheaf.map
       i.op s = 0 :=
@@ -113,7 +113,7 @@ theorem modulePushforward_section_eq_zero_of_suppSection_subset (X : RingedSpace
     ext x
     refine ⟨fun hxW => ⟨hxW, fun hxZ => ?_⟩, fun hx => hx.1⟩
     have hmem : (X.ofRestrict U.isOpenEmbedding).hom.base x ∈ (U : Set X.carrier) ∩ Z :=
-      ⟨x.2, hxZ⟩
+      ⟨x.property, hxZ⟩
     rw [hUZ] at hmem
     exact hmem
   have hiso : IsIso ((opensMap (X.ofRestrict U.isOpenEmbedding)).map i) :=
@@ -138,8 +138,8 @@ theorem isZero_supportedSectionsSheaf_modulePushforward (X : RingedSpace.{u, u})
   intro W
   ext s
   refine Subtype.ext ?_
-  exact modulePushforward_section_eq_zero_of_suppSection_subset X Z hZ U hUZ G (unop W) s.1
-    ((mem_supportedSectionsSheafι_range_iff Z _ W s.1).mp ⟨s, rfl⟩)
+  exact modulePushforward_section_eq_zero_of_suppSection_subset X Z hZ U hUZ G (unop W) s.val
+    ((mem_supportedSectionsSheafι_range_iff Z _ W s.val).mp ⟨s, rfl⟩)
 
 /-- For the inclusion `j` of an open subset disjoint from the closed subset `Z`, the sheaf
 `H_Z(j_* 𝒢)` of `𝒪_X|_Z`-modules on `Z` is zero. -/

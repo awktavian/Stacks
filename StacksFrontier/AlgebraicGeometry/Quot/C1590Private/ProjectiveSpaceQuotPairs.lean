@@ -25,8 +25,6 @@ exactly when the quotient has Hilbert polynomial `P` on every fibre
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.C1590Private
 
 open ProjectiveQuot ProjectiveQuotOverSpace
@@ -40,15 +38,16 @@ variable (n r : ℕ)
 `AlgebraicGeometry.ProjectiveQuot.baseChange`. -/
 def familiesFunctor : Scheme.{u}ᵒᵖ ⥤ Type (u + 1) where
   obj T := families n r T.unop
-  map g := TypeCat.ofHom fun K => ⟨baseChange g.unop K.1, baseChange_mem_families g.unop K.2⟩
+  map g := TypeCat.ofHom fun K => ⟨baseChange g.unop K.val,
+      baseChange_mem_families g.unop K.property⟩
   map_id T := by
     apply ConcreteCategory.hom_ext
     intro K
-    exact Subtype.ext (baseChange_id T.unop K.1)
+    exact Subtype.ext (baseChange_id T.unop K.val)
   map_comp g h := by
     apply ConcreteCategory.hom_ext
     intro K
-    exact Subtype.ext (baseChange_comp h.unop g.unop K.1)
+    exact Subtype.ext (baseChange_comp h.unop g.unop K.val)
 
 variable {B : BigFppfSite.{u}} (U : BigFppfOver B integerBase B.contains_integerBase)
 
@@ -91,7 +90,7 @@ def quotFamilyOverEquivSigma (D : Space.QuotSituation B integerBase B.contains_i
       Σ b : (schemeSpaceFunctor B integerBase B.contains_integerBase).obj T ⟶ D.Y,
         D.properlySupportedQuotients (CostructuredArrow.mk b) where
   toFun x := ⟨x.toBase, x.subobject, x.mem⟩
-  invFun p := ⟨p.1, p.2.1, p.2.2⟩
+  invFun p := ⟨p.1, p.2.val, p.2.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -113,7 +112,7 @@ theorem quotPairsEquiv_fst (T : BigFppfOver B integerBase B.contains_integerBase
 
 theorem quotPairsEquiv_snd (T : BigFppfOver B integerBase B.contains_integerBase)
     (x : Space.QuotFamilyOver (projectiveSpaceQuotSituation n U) T) :
-    (quotPairsEquiv T x).2.1 =
+    (quotPairsEquiv T x).2.val =
       quotKernel (hasUnitReading_projectiveSpaceFrame n U) (CostructuredArrow.mk x.toBase)
         x.subobject :=
   rfl
@@ -134,7 +133,7 @@ def quotPairsIso :
 
 theorem quotPairsIso_hom_app_snd (T : (BigFppfOver B integerBase B.contains_integerBase)ᵒᵖ)
     (x : (projectiveSpaceQuotSituation n U).quotSitePresheaf.obj T) :
-    ((quotPairsIso (n := n) (U := U)).hom.app T x).2.1 =
+    ((quotPairsIso (n := n) (U := U)).hom.app T x).2.val =
       quotKernel (hasUnitReading_projectiveSpaceFrame n U) (CostructuredArrow.mk x.toBase)
         x.subobject :=
   rfl
@@ -145,7 +144,7 @@ theorem mem_hilbertSubfunctor_iff_quotPairsIso (P : Polynomial ℚ)
     (T : (BigFppfOver B integerBase B.contains_integerBase)ᵒᵖ)
     (x : (projectiveSpaceQuotSituation n U).quotSitePresheaf.obj T) :
     x ∈ (hilbertSubfunctor (projectiveSpaceFrame n U) P).obj T ↔
-      ((quotPairsIso (n := n) (U := U)).hom.app T x).2.1 ∈
+      ((quotPairsIso (n := n) (U := U)).hom.app T x).2.val ∈
         hilbertFamilies n 1 P ((𝒯).obj T.unop) :=
   mem_hilbertQuotients_iff_quotKernel_mem _ P _ x.subobject x.mem.1.1.1
 

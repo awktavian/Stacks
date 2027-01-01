@@ -137,14 +137,14 @@ theorem irreducibleConstantModel_isSheaf (X : TopCat.{u}) [PreirreducibleSpace X
       by_cases hW : ∃ z : X, z ∈ W
       · let T : Opens X := V ⊓ W
         let hTpl : PLift (∃ z : X, z ∈ T) :=
-          ⟨nonempty_preirreducible_inter (X := X) V.2 W.2 ⟨xU, hxV⟩ hW⟩
+          ⟨nonempty_preirreducible_inter (X := X) V.is_open' W.is_open' ⟨xU, hxV⟩ hW⟩
         let iV : T ⟶ V := homOfLE (show T ≤ V by dsimp [T]; exact inf_le_left)
         let iW : T ⟶ W := homOfLE (show T ≤ W by dsimp [T]; exact inf_le_right)
         have hcomm := @hx V W T iV iW f g hf hg (Subsingleton.elim _ _)
         apply AddCommGrpCat.hom_ext
         apply AddMonoidHom.ext
         intro e
-        show (fun q : PLift (∃ z : X, z ∈ W) =>
+        change (fun q : PLift (∃ z : X, z ∈ W) =>
           gl.hom e ⟨⟨q.down.choose, g.le q.down.choose_spec⟩⟩) = (x g hg).hom e
         funext qW
         have hpoint := congrArg
@@ -156,11 +156,12 @@ theorem irreducibleConstantModel_isSheaf (X : TopCat.{u}) [PreirreducibleSpace X
       apply AddCommGrpCat.hom_ext
       apply AddMonoidHom.ext
       intro e
-      show (y.hom e) = (gl.hom e)
+      change (y.hom e) = (gl.hom e)
       funext qU
       have h := congrArg
         (fun q : E ⟶ (irreducibleConstantModel X A).obj (op V) => q.hom e hV) (hy f hf)
-      convert h using 1 <;> congr 1
+      convert h using 1
+      congr 1
   · have hs := subsingleton_irreducibleConstantModel_obj X A hU
     refine ⟨(0 : E ⟶ (irreducibleConstantModel X A).obj (op U)), ?_, fun y _ =>
       AddCommGrpCat.hom_ext <| AddMonoidHom.ext fun _ => @Subsingleton.elim _ hs _ _⟩
@@ -314,14 +315,15 @@ private abbrev NonemptyOpens (X : Type u) [TopologicalSpace X] :=
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{v}]
   [HasExt.{w} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v})] in
 private lemma nonemptyOpens_isCofiltered : IsCofiltered (NonemptyOpens X) where
-  cone_objs U V := ⟨⟨U.1 ⊓ V.1, nonempty_preirreducible_inter U.1.2 V.1.2 U.2 V.2⟩,
-    homOfLE (show U.1 ⊓ V.1 ≤ U.1 from inf_le_left),
-    homOfLE (show U.1 ⊓ V.1 ≤ V.1 from inf_le_right), trivial⟩
+  cone_objs U V := ⟨⟨U.val ⊓ V.val,
+      nonempty_preirreducible_inter U.val.is_open' V.val.is_open' U.property V.property⟩,
+    homOfLE (show U.val ⊓ V.val ≤ U.val from inf_le_left),
+    homOfLE (show U.val ⊓ V.val ≤ V.val from inf_le_right), trivial⟩
   cone_maps _ _ _ _ := ⟨_, 𝟙 _, Subsingleton.elim _ _⟩
   nonempty := ⟨⟨⊤, Set.univ_nonempty⟩⟩
 
 private def nonemptyOpensInclusion : NonemptyOpens X ⥤ Opens X :=
-  (show Monotone (fun U : NonemptyOpens X => U.1) from fun _ _ h => h).functor
+  (show Monotone (fun U : NonemptyOpens X => U.val) from fun _ _ h => h).functor
 
 omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{v}]
   [HasExt.{w} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{v})] in
@@ -368,18 +370,18 @@ private lemma irreducibleConstantModel_injective (A : AddCommGrpCat.{v})
   constructor
   intro F G g f hf
   let g' : e ⋙ F ⋙ L ⟶ (Functor.const _).obj (L.obj A) := {
-    app U := L.map (g.app (op U.unop.1) ≫
-      irreducibleConstantModelEval (TopCat.of X) A U.unop.1 U.unop.2)
+    app U := L.map (g.app (op U.unop.val) ≫
+      irreducibleConstantModelEval (TopCat.of X) A U.unop.val U.unop.property)
     naturality := by
       intro U V i
       ext x
       apply ULift.ext
-      exact congrFun (NatTrans.naturality_apply g (e.map i) x.down) ⟨V.unop.2⟩ }
+      exact congrFun (NatTrans.naturality_apply g (e.map i) x.down) ⟨V.unop.property⟩ }
   let f' := Functor.whiskerLeft e (Functor.whiskerRight f L)
   have : Mono f' := by
     apply (NatTrans.mono_iff_mono_app _).2
     intro U
-    show Mono (L.map (f.app (e.obj U)))
+    change Mono (L.map (f.app (e.obj U)))
     dsimp [L]
     infer_instance
   obtain ⟨b, hb⟩ := Injective.factors g' f'
@@ -409,8 +411,8 @@ private noncomputable def divisibleBy_of_injective (A : AddCommGrpCat.{v}) [Inje
   intro n hn a
   let f : AddCommGrpCat.of (ULift.{v} ℤ) ⟶ AddCommGrpCat.of (ULift.{v} ℤ) := AddCommGrpCat.ofHom {
       toFun := fun z => ULift.up (z.down * n)
-      map_zero' := ULift.ext _ _ (by simp)
-      map_add' x y := ULift.ext _ _ (by simp [add_mul]) }
+      map_zero' := ULift.ext (by simp)
+      map_add' x y := ULift.ext (by simp [add_mul]) }
   let g : AddCommGrpCat.of (ULift.{v} ℤ) ⟶ A := AddCommGrpCat.ofHom {
       toFun := fun z => z.down • a
       map_zero' := by simp
@@ -514,7 +516,7 @@ theorem subsingleton_sheafH_constantSheaf_of_irreducibleSpace (A : AddCommGrpCat
       rw [← Sheaf.H.equiv₀_naturality]
       simpa [z] using hb
     rw [← hy, ← hz]
-    show (z.comp (Abelian.Ext.mk₀ (S.map K).g) (add_zero 0)).comp
+    change (z.comp (Abelian.Ext.mk₀ (S.map K).g) (add_zero 0)).comp
       hKS.extClass (zero_add 1) = 0
     rw [Abelian.Ext.comp_assoc_of_second_deg_zero, hKS.comp_extClass,
       Abelian.Ext.comp_zero]

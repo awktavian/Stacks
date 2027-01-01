@@ -53,7 +53,7 @@ a class
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe e v u w v' u' w' vv uu ww
@@ -100,7 +100,7 @@ end Stacks.SheafOfModules
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -123,7 +123,7 @@ theorem splittingRingHom_comp (i : RingedToposHom X Y) (hi : FirstOrderThickenin
         (sheafCompose Y.J (forget₂ CommRingCat RingCat)).map i.fSharp = 𝟙 _ := by
   let ρ := splittingFromTrivialization i hi π
   have hσ : Sheaf.homEquiv.symm ρ.1 ≫ i.fSharp = 𝟙 _ :=
-    Sheaf.homEquiv.injective ((congrArg (ρ.1 ≫ ·) ρ.2.2.2).symm.trans ρ.2.1.id)
+    Sheaf.homEquiv.injective ((congrArg (ρ.1 ≫ ·) ρ.2.2.property).symm.trans ρ.2.1.id)
   exact (Functor.map_comp _ _ _).symm.trans
     ((congrArg _ hσ).trans (CategoryTheory.Functor.map_id _ _))
 

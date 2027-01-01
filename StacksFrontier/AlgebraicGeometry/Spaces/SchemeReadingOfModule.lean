@@ -63,7 +63,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2)
+  (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- The reading `ℰ_T = (ψ^*ℰ)|_{T_Zar}` of a module on `X` on the scheme underlying an object `T`
 of the big fppf site, along a morphism `ψ : T ⟶ X`. -/
@@ -129,8 +129,8 @@ restriction at the identity chart of the étale pullback to the chart space
 identity chart is the Zariski reading
 (`AlgebraicGeometry.Space.restrictToChartSchemeIdEtaleChartIso`), and the étale pullback is the
 inverse image (Stacks 03LW). -/
-def schemeReadingChartIso (V : SmallEtale B S hS X.1) :
-    schemeReading E (chartToSpace B S hS X V) ≅ restrictToChartScheme B S hS X.1 X.2 E V :=
+def schemeReadingChartIso (V : SmallEtale B S hS X.obj) :
+    schemeReading E (chartToSpace B S hS X V) ≅ restrictToChartScheme B S hS X.obj X.property E V :=
   (SmallEtale.restrictModule (associatedBigEtaleSite B)
       ((BigFppfOver.toScheme B S hS).obj (chartFppfObject B S hS X V))
       (chartFppfObject B S hS X V).left.property).mapIso

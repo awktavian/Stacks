@@ -62,7 +62,7 @@ theorem chartedFunctor_exists_lift (T' : BigFppfOver B S hS)
     ∃ ξ : (chartedFunctor T' X p).obj (baseAlg T'),
       (chartedFunctor T' X p).map (Stacks.ChartedFunctor.quotMk (baseAlg T') J) ξ = x := by
   obtain ⟨P₁, φ, c, hE, hS', hEq, hSq, ⟨ρ₀, hρ₀⟩⟩ := exists_isChartPoint_of_etale X p hX hp J hJ x
-  have hR : #(sectionsRing T') < B.cutoff := (baseAlg T').2
+  have hR : #(sectionsRing T') < B.cutoff := (baseAlg T').property
   have hφ : φ = BaseSection.toP hR P₁ :=
     BoundedAlg.hom_ext <| AlgHom.ext fun r => (BoundedAlg.toAlgHom φ).commutes r
   subst hφ

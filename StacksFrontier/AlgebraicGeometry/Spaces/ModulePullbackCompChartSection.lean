@@ -52,11 +52,11 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2)
+    (M : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- The first transpose of the identity of an inverse image is the unit of the adjunction. -/
 theorem moduleFMapHom_modulePullbackHomFMap_id {X' Y' : AlgebraicSpaces B S hS} (h : X' ⟶ Y')
-    (N : Modules.{u, u} B S hS Y'.1 Y'.2) :
+    (N : Modules.{u, u} B S hS Y'.obj Y'.property) :
     moduleFMapHom B S hS h ((modulePullback B S hS h).obj N) N
         (modulePullbackHomFMap B S hS h N _ (𝟙 _)) =
       (modulePullbackAdjunction B S hS h).unit.app N :=
@@ -101,11 +101,11 @@ theorem modulePullbackHomFMap_modulePullbackCompIso_inv :
         ((modulePullback B S hS g ⋙ modulePullback B S hS f).obj M))
     (moduleFMapHom_modulePullbackHomFMap_id B S hS f ((modulePullback B S hS g).obj M)).symm
 
-variable {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
+variable {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
 
 /-- **The chart formula of the comparison of Stacks 03LU, inverse direction.**  Over a chart
 diagram over `f ≫ g` which factors through an étale chart `V` of `Y`, the inverse comparison

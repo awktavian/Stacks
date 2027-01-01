@@ -90,25 +90,28 @@ twisting sheaf across the chart morphism `Proj 𝒜'(W') ⟶ Proj 𝒜(W)` induc
 the twist assertion of Tag 01O3; no hypothesis beyond the situation and the datum `Φ` is
 carried. -/
 public theorem isIso_twistMap_gradedBaseChange (W : s.base.affineOpens)
-    (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1) (n : ℤ) :
-    IsIso (Stacks.ProjTwistComparison.twistMap (gradedBaseChange g Φ W.1 W'.1 h)
+    (W' : s'.base.affineOpens) (h : W'.val ≤ g ⁻¹ᵁ W.val) (n : ℤ) :
+    IsIso (Stacks.ProjTwistComparison.twistMap (gradedBaseChange g Φ W.val W'.val h)
       (irrelevant_le_gradedBaseChange g Φ W W' h hΦ) n) := by
-  let aCD : Algebra ↥(s.sectionRingGrading W.1 0) ↥(s'.sectionRingGrading W'.1 0) :=
-    ((gradedBaseChange g Φ W.1 W'.1 h).gradedZeroRingHom).toAlgebra
-  have halgCD : ∀ a : ↥(s.sectionRingGrading W.1 0),
-      algebraMap ↥(s.sectionRingGrading W.1 0) ↥(s'.sectionRingGrading W'.1 0) a
-        = (gradedBaseChange g Φ W.1 W'.1 h).gradedZeroRingHom a := fun _ => rfl
-  have halgAB : ∀ r : ↥(s.sectionRingGrading W.1 0),
-      ((algebraMap ↥(s.sectionRingGrading W.1 0) ↥(s'.sectionRingGrading W'.1 0) r :
-          s'.sectionRing W'.1))
-        = gradedBaseChange g Φ W.1 W'.1 h (r : s.sectionRing W.1) := fun _ => rfl
+  let aCD : Algebra ↥(s.sectionRingGrading W.val 0) ↥(s'.sectionRingGrading W'.val 0) :=
+    ((gradedBaseChange g Φ W.val W'.val h).gradedZeroRingHom).toAlgebra
+  have halgCD : ∀ a : ↥(s.sectionRingGrading W.val 0),
+      algebraMap ↥(s.sectionRingGrading W.val 0) ↥(s'.sectionRingGrading W'.val 0) a
+        = (gradedBaseChange g Φ W.val W'.val h).gradedZeroRingHom a := fun _ => rfl
+  have halgAB : ∀ r : ↥(s.sectionRingGrading W.val 0),
+      ((algebraMap ↥(s.sectionRingGrading W.val 0) ↥(s'.sectionRingGrading W'.val 0) r :
+          s'.sectionRing W'.val))
+        = gradedBaseChange g Φ W.val W'.val h (r : s.sectionRing W.val) := fun _ => rfl
   have hle := irrelevant_le_gradedBaseChange g Φ W W' h hΦ
   exact isIso_projTwistComparison_of_forall_pullback_awayι_of_mapDomain_eq_top
-    (s.sectionRingGrading W.1) (s'.sectionRingGrading W'.1) (gradedBaseChange g Φ W.1 W'.1 h)
+    (s.sectionRingGrading W.val) (s'.sectionRingGrading W'.val) (gradedBaseChange g Φ W.val
+        W'.val h)
     hle (mapDomain_eq_top_of_irrelevant_le_map _ _ _ hle) n fun d hd f hf =>
       isIso_pullback_awayι_map_twistMap_of_isIso_chartExtension _ _ _ hle hd hf n
         (isIso_twistDegreeZeroExtension_of_isBaseChange _ n halgAB hf
-          fun k => isBaseChange_pieceMap_gradedBaseChange g Φ k W.2 W'.2 h hΦ halgCD halgAB)
+          fun k =>
+              isBaseChange_pieceMap_gradedBaseChange g Φ k W.property W'.property h hΦ
+              halgCD halgAB)
 
 end Stacks.RelativeProj.Situation
 

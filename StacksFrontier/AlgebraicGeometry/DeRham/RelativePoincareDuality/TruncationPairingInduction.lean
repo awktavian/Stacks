@@ -135,9 +135,7 @@ theorem Q_map_comp_πStupidTrunc (p q : ℤ) (hpq : p + q = n) :
 
 end Derived
 
-attribute [local implicit_reducible] structureSheafRing
-  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
 
 variable (Z : RingedSpace.{u, u})
   [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]
@@ -233,7 +231,7 @@ theorem allPerf_truncMul_of_graded {D' : Type*} [Category* D'] [Preadditive D']
       DerivedCategory.Q.map (truncMul (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         Z.sheaf) g hM p q hpq)) := by
   let := (canonicalDerivedTensorProduct Z.sheaf).commShift₂
-  induction p, hp using Int.le_induction generalizing q with
+  induction p, hp using Int.leInduction generalizing q with
   | base =>
     refine P₀.allPerf_of_isZero τ _ (Functor.map_isZero _ ?_) (Functor.map_isZero _ ?_)
     · refine (IsZero.iff_id_eq_zero _).2 (HomologicalComplex.hom_ext _ _ fun i => ?_)

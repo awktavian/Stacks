@@ -81,8 +81,6 @@ open Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] ProjectiveSpectrum.isPrime
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
@@ -107,13 +105,13 @@ public theorem degreeZeroToGlobalSections_pullbackDegreeZero (a : 𝒮 0) (m am 
   refine (associatedModuleSheafSectionsEquiv 𝒮 𝒨 ⊤).injective ?_
   refine Subtype.ext (funext fun x => ?_)
   have hscalar : HomogeneousLocalization.val
-      ((Stacks.AlgebraicGeometry.ProjShiftedSections.pullbackDegreeZero 𝒮 a).1 x) =
-      algebraMap S (Localization x.1.asHomogeneousIdeal.toIdeal.primeCompl) (a : S) :=
-    Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val 𝒮 a x.1
-  show LocalizedModule.mk (am : M) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) =
+      ((Stacks.AlgebraicGeometry.ProjShiftedSections.pullbackDegreeZero 𝒮 a).val x) =
+      algebraMap S (Localization x.val.asHomogeneousIdeal.toIdeal.primeCompl) (a : S) :=
+    Stacks.AlgebraicGeometry.ProjEulerSequence.toSpecZero_appTop_val 𝒮 a x.val
+  change LocalizedModule.mk (am : M) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) =
     HomogeneousLocalization.val
-      ((Stacks.AlgebraicGeometry.ProjShiftedSections.pullbackDegreeZero 𝒮 a).1 x) •
-      LocalizedModule.mk (m : M) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl)
+      ((Stacks.AlgebraicGeometry.ProjShiftedSections.pullbackDegreeZero 𝒮 a).val x) •
+      LocalizedModule.mk (m : M) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl)
   rw [ham, hscalar, algebraMap_smul, LocalizedModule.smul'_mk]
 
 end Stacks.AlgebraicGeometry.ProjStalkGlobalSections
@@ -157,11 +155,11 @@ variable (s : Situation.{u})
 `Proj 𝒜(W)` over `Spec 𝒜(W)_0`, followed by `Spec 𝒜(W)_0 ⟶ Spec Γ(W, 𝒪) ≅ W ⊆ S`. -/
 public theorem relativeProjChart_comp_relativeProjToBase (W : s.base.affineOpens) :
     relativeProjChart s W ≫ relativeProjToBase s =
-      Proj.toSpecZero (s.sectionRingGrading W.1) ≫ Spec.map (sectionRingZeroMap s W.1) ≫
-        W.2.fromSpec := by
+      Proj.toSpecZero (s.sectionRingGrading W.val) ≫ Spec.map (sectionRingZeroMap s W.val) ≫
+        W.property.fromSpec := by
   refine (relativeProjChart_isPullback s W).w.trans ?_
-  show (Proj.toSpecZero (s.sectionRingGrading W.1) ≫ Spec.map (sectionRingZeroMap s W.1) ≫
-    W.2.isoSpec.inv) ≫ W.1.ι = _
+  change (Proj.toSpecZero (s.sectionRingGrading W.val) ≫ Spec.map (sectionRingZeroMap s W.val) ≫
+    W.property.isoSpec.inv) ≫ W.val.ι = _
   rw [Category.assoc, Category.assoc]
   rfl
 
@@ -171,20 +169,20 @@ projective spectrum followed by the chart over `W` acts on the functions on `W` 
 identification `Γ(W, 𝒪) ⟶ 𝒜(W)_0` followed by the structure morphism of `Proj 𝒜(W)` over
 `Spec 𝒜(W)_0`. -/
 public theorem relativeProjToBase_app_relativeProjChart_app (W : s.base.affineOpens) :
-    (relativeProjToBase s).app W.1 ≫
-        (relativeProjChart s W).app (relativeProjToBase s ⁻¹ᵁ W.1) =
-      sectionRingZeroMap s W.1 ≫
+    (relativeProjToBase s).app W.val ≫
+        (relativeProjChart s W).app (relativeProjToBase s ⁻¹ᵁ W.val) =
+      sectionRingZeroMap s W.val ≫
         Stacks.AlgebraicGeometry.ProjShiftedSections.degreeZeroPullbackHom
-          (s.sectionRingGrading W.1) ≫
-        (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).presheaf.map
+          (s.sectionRingGrading W.val) ≫
+        (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).presheaf.map
           (homOfLE le_top).op := by
-  have h₁ : (relativeProjToBase s).app W.1 ≫
-        (relativeProjChart s W).app (relativeProjToBase s ⁻¹ᵁ W.1) =
-      (relativeProjChart s W ≫ relativeProjToBase s).appLE W.1 _ le_rfl :=
+  have h₁ : (relativeProjToBase s).app W.val ≫
+        (relativeProjChart s W).app (relativeProjToBase s ⁻¹ᵁ W.val) =
+      (relativeProjChart s W ≫ relativeProjToBase s).appLE W.val _ le_rfl :=
     (Scheme.Hom.comp_appLE _ _ _ _ _).symm
   refine h₁.trans ((appLE_eq_of_eq ((relativeProjChart_comp_relativeProjToBase s W).trans
     (Category.assoc _ _ _).symm) _ _ _).trans
-      ((appLE_comp_spec_map_fromSpec W.2 _ _ _ _).trans ?_))
+      ((appLE_comp_spec_map_fromSpec W.property _ _ _ _).trans ?_))
   rw [Stacks.AlgebraicGeometry.ProjShiftedSections.degreeZeroPullbackHom, Category.assoc]
   rfl
 
@@ -193,7 +191,7 @@ variable {s} (ℳ : SheafOfModules.LeftGradedModule.{u, u, u, u, u} s.algebra)
 /-- The part of the relative projective spectrum lying over an affine open `W` of the base lies in
 the chart over `W`. -/
 public theorem preimage_le_opensRange_relativeProjChart (W : s.base.affineOpens) :
-    relativeProjToBase s ⁻¹ᵁ W.1 ≤ (relativeProjChart s W).opensRange :=
+    relativeProjToBase s ⁻¹ᵁ W.val ≤ (relativeProjChart s W).opensRange :=
   (opensRange_relativeProjChart s W).ge
 
 /-- A section of the degree-zero piece of `ℳ` over an open `U` of the base, read as a degree-zero
@@ -221,51 +219,51 @@ variable [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent]
 
 /-- **The section `m / 1` of the chart sheaf over `W`**, attached to a section `m` of `ℳ_0` over an
 affine open `W` of the base, on the part of the relative projective spectrum lying over `W`. -/
-public def degreeZeroChartSection (W : s.base.affineOpens) (m : (ℳ.piece 0).val.obj (op W.1)) :
+public def degreeZeroChartSection (W : s.base.affineOpens) (m : (ℳ.piece 0).val.obj (op W.val)) :
     ToType ((moduleChart ℳ W).val.obj
-      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.1)))) :=
+      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.val)))) :=
   (moduleChart ℳ W).val.map (homOfLE le_top).op
-    (degreeZeroToGlobalSections (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
-      (degreeZeroSectionElem ℳ W.1 m))
+    (degreeZeroToGlobalSections (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val)
+      (degreeZeroSectionElem ℳ W.val m))
 
 /-- **The section `m / 1` of `ℳ̃`** over the part of the relative projective spectrum lying over an
 affine open `W` of the base, attached to a section `m` of `ℳ_0` over `W`: the section
 `Stacks.RelativeProj.Situation.degreeZeroChartSection` of the chart sheaf, read in `ℳ̃` through
 the identification of the sections of `ℳ̃` over an open lying in the chart over `W`. -/
-public def degreeZeroSection (W : s.base.affineOpens) (m : (ℳ.piece 0).val.obj (op W.1)) :
-    ToType ((moduleSheaf ℳ).val.obj (op (relativeProjToBase s ⁻¹ᵁ W.1))) :=
+public def degreeZeroSection (W : s.base.affineOpens) (m : (ℳ.piece 0).val.obj (op W.val)) :
+    ToType ((moduleSheaf ℳ).val.obj (op (relativeProjToBase s ⁻¹ᵁ W.val))) :=
   ((modulesDirectedGlueData ℳ).chartSectionsIso W
     (preimage_le_opensRange_relativeProjChart W)).inv.hom (degreeZeroChartSection ℳ W m)
 
 /-- A function on an affine open `W` of the base, pulled back to the part of the relative
 projective spectrum lying over `W`, named at the type the scalars of the sections of a sheaf of
 modules there take. -/
-public def baseFunction (W : s.base.affineOpens) (r : s.base.ringCatSheaf.obj.obj (op W.1)) :
-    ToType ((relativeProj s).ringCatSheaf.obj.obj (op (relativeProjToBase s ⁻¹ᵁ W.1))) :=
-  (relativeProjToBase s).app W.1 r
+public def baseFunction (W : s.base.affineOpens) (r : s.base.ringCatSheaf.obj.obj (op W.val)) :
+    ToType ((relativeProj s).ringCatSheaf.obj.obj (op (relativeProjToBase s ⁻¹ᵁ W.val))) :=
+  (relativeProjToBase s).app W.val r
 
 /-- A function on an affine open `W` of the base, pulled back to the chart over `W`, named at the
 type the scalars of the sections of a sheaf of modules on the chart take. -/
-public def chartBaseFunction (W : s.base.affineOpens) (r : s.base.ringCatSheaf.obj.obj (op W.1)) :
-    ToType ((AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).ringCatSheaf.obj.obj
-      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.1)))) :=
-  (relativeProjChart s W).app (relativeProjToBase s ⁻¹ᵁ W.1) (baseFunction W r)
+public def chartBaseFunction (W : s.base.affineOpens) (r : s.base.ringCatSheaf.obj.obj (op W.val)) :
+    ToType ((AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).ringCatSheaf.obj.obj
+      (op (relativeProjChart s W ⁻¹ᵁ (relativeProjToBase s ⁻¹ᵁ W.val)))) :=
+  (relativeProjChart s W).app (relativeProjToBase s ⁻¹ᵁ W.val) (baseFunction W r)
 
 omit [∀ (n : ℤ), (ℳ.piece n).IsQuasicoherent] in
 /-- **The section `m / 1` of the chart sheaf is linear over the functions on the base**, which act
 on the chart through the structure morphism followed by the chart. -/
 public theorem degreeZeroChartSection_smul (W : s.base.affineOpens)
-    (r : s.base.ringCatSheaf.obj.obj (op W.1)) (m : (ℳ.piece 0).val.obj (op W.1)) :
+    (r : s.base.ringCatSheaf.obj.obj (op W.val)) (m : (ℳ.piece 0).val.obj (op W.val)) :
     degreeZeroChartSection ℳ W (r • m) =
       chartBaseFunction W r • degreeZeroChartSection ℳ W m := by
   have hfun : chartBaseFunction W r =
-      (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).presheaf.map (homOfLE le_top).op
+      (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).presheaf.map (homOfLE le_top).op
         (Stacks.AlgebraicGeometry.ProjShiftedSections.degreeZeroPullbackHom
-          (s.sectionRingGrading W.1) (sectionRingZeroMap s W.1 r)) :=
+          (s.sectionRingGrading W.val) (sectionRingZeroMap s W.val r)) :=
     congrArg (fun k => k r) (relativeProjToBase_app_relativeProjChart_app s W)
-  have hsec := degreeZeroToGlobalSections_pullbackDegreeZero (s.sectionRingGrading W.1)
-    (sectionModuleGrading ℳ W.1) (sectionRingZeroMap s W.1 r) (degreeZeroSectionElem ℳ W.1 m)
-    (degreeZeroSectionElem ℳ W.1 (r • m)) (degreeZeroSectionElem_smul ℳ W.1 r m)
+  have hsec := degreeZeroToGlobalSections_pullbackDegreeZero (s.sectionRingGrading W.val)
+    (sectionModuleGrading ℳ W.val) (sectionRingZeroMap s W.val r) (degreeZeroSectionElem ℳ W.val m)
+    (degreeZeroSectionElem ℳ W.val (r • m)) (degreeZeroSectionElem_smul ℳ W.val r m)
   refine (congrArg (fun z => (moduleChart ℳ W).val.map (homOfLE le_top).op z) hsec).trans ?_
   refine (PresheafOfModules.map_smul (moduleChart ℳ W).val (homOfLE le_top).op _ _).trans ?_
   exact congrArg (fun t => t • degreeZeroChartSection ℳ W m) hfun.symm
@@ -273,24 +271,24 @@ public theorem degreeZeroChartSection_smul (W : s.base.affineOpens)
 omit [∀ (n : ℤ), (ℳ.piece n).IsQuasicoherent] in
 /-- The section `m / 1` of the chart sheaf is additive in `m`. -/
 public theorem degreeZeroChartSection_add (W : s.base.affineOpens)
-    (m m' : (ℳ.piece 0).val.obj (op W.1)) :
+    (m m' : (ℳ.piece 0).val.obj (op W.val)) :
     degreeZeroChartSection ℳ W (m + m') =
       degreeZeroChartSection ℳ W m + degreeZeroChartSection ℳ W m' := by
-  have helem : degreeZeroSectionElem ℳ W.1 (m + m') =
-      degreeZeroSectionElem ℳ W.1 m + degreeZeroSectionElem ℳ W.1 m' :=
-    Subtype.ext (map_add (DirectSum.of (sectionModulePieces ℳ W.1) 0) m m')
+  have helem : degreeZeroSectionElem ℳ W.val (m + m') =
+      degreeZeroSectionElem ℳ W.val m + degreeZeroSectionElem ℳ W.val m' :=
+    Subtype.ext (map_add (DirectSum.of (sectionModulePieces ℳ W.val) 0) m m')
   refine (congrArg (fun z => (moduleChart ℳ W).val.map (homOfLE le_top).op
-    (degreeZeroToGlobalSections (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1) z))
+    (degreeZeroToGlobalSections (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val) z))
       helem).trans ?_
   refine (congrArg (fun z => (moduleChart ℳ W).val.map (homOfLE le_top).op z)
-    (map_add (degreeZeroToGlobalSections (s.sectionRingGrading W.1)
-      (sectionModuleGrading ℳ W.1)) _ _)).trans ?_
+    (map_add (degreeZeroToGlobalSections (s.sectionRingGrading W.val)
+      (sectionModuleGrading ℳ W.val)) _ _)).trans ?_
   exact map_add ((moduleChart ℳ W).val.map (homOfLE le_top).op).hom _ _
 
 /-- **The section `m / 1` of `ℳ̃` is linear over the functions on the base**, which act on `ℳ̃`
 through the structure morphism. -/
 public theorem degreeZeroSection_smul (W : s.base.affineOpens)
-    (r : s.base.ringCatSheaf.obj.obj (op W.1)) (m : (ℳ.piece 0).val.obj (op W.1)) :
+    (r : s.base.ringCatSheaf.obj.obj (op W.val)) (m : (ℳ.piece 0).val.obj (op W.val)) :
     degreeZeroSection ℳ W (r • m) = baseFunction W r • degreeZeroSection ℳ W m := by
   unfold degreeZeroSection
   rw [degreeZeroChartSection_smul]
@@ -300,7 +298,7 @@ public theorem degreeZeroSection_smul (W : s.base.affineOpens)
 
 /-- The section `m / 1` of `ℳ̃` is additive in `m`. -/
 public theorem degreeZeroSection_add (W : s.base.affineOpens)
-    (m m' : (ℳ.piece 0).val.obj (op W.1)) :
+    (m m' : (ℳ.piece 0).val.obj (op W.val)) :
     degreeZeroSection ℳ W (m + m') = degreeZeroSection ℳ W m + degreeZeroSection ℳ W m' := by
   unfold degreeZeroSection
   rw [degreeZeroChartSection_add]
@@ -310,12 +308,12 @@ public theorem degreeZeroSection_add (W : s.base.affineOpens)
 on `W`: a named object, so that instance search sees the module structure of the pushforward
 rather than that of `ℳ̃` underneath. -/
 public def pushforwardSections (W : s.base.affineOpens) :
-    ModuleCat (s.base.ringCatSheaf.obj.obj (op W.1)) :=
-  ((Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ)).val.obj (op W.1)
+    ModuleCat (s.base.ringCatSheaf.obj.obj (op W.val)) :=
+  ((Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ)).val.obj (op W.val)
 
 /-- **The map `ℳ_0(W) ⟶ (π_* ℳ̃)(W)`, `m ↦ m / 1`**, as a linear map over the functions on `W`. -/
 public def degreeZeroSectionLinearMap (W : s.base.affineOpens) :
-    (ℳ.piece 0).val.obj (op W.1) →ₗ[s.base.ringCatSheaf.obj.obj (op W.1)]
+    (ℳ.piece 0).val.obj (op W.val) →ₗ[s.base.ringCatSheaf.obj.obj (op W.val)]
       pushforwardSections ℳ W where
   toFun := degreeZeroSection ℳ W
   map_add' := degreeZeroSection_add ℳ W
@@ -323,13 +321,13 @@ public def degreeZeroSectionLinearMap (W : s.base.affineOpens) :
 
 /-- `Stacks.RelativeProj.Situation.degreeZeroSectionLinearMap` as a morphism of modules. -/
 public def degreeZeroSectionHom (W : s.base.affineOpens) :
-    (ℳ.piece 0).val.obj (op W.1) ⟶ pushforwardSections ℳ W :=
-  ModuleCat.ofHom (X := (ℳ.piece 0).val.obj (op W.1)) (Y := pushforwardSections ℳ W)
+    (ℳ.piece 0).val.obj (op W.val) ⟶ pushforwardSections ℳ W :=
+  ModuleCat.ofHom (X := (ℳ.piece 0).val.obj (op W.val)) (Y := pushforwardSections ℳ W)
     (degreeZeroSectionLinearMap ℳ W)
 
 /-- `Stacks.RelativeProj.Situation.degreeZeroSectionHom` is `m ↦ m / 1`. -/
 public theorem degreeZeroSectionHom_apply (W : s.base.affineOpens)
-    (m : (ℳ.piece 0).val.obj (op W.1)) :
+    (m : (ℳ.piece 0).val.obj (op W.val)) :
     (degreeZeroSectionHom ℳ W).hom m = degreeZeroSection ℳ W m := rfl
 
 /-- An isomorphism of modules cancels its inverse on elements. -/
@@ -354,14 +352,14 @@ private theorem map_map_le {X : Scheme.{u}} (M : X.Modules) {A B C : X.Opens} (h
 base, the section attached to the restriction of `m` to `W'` is the restriction of the section
 attached to `m`. This is the compatibility of the family `degreeZeroSectionHom` with the
 restriction maps between the affine opens of the base. -/
-public theorem degreeZeroSection_restrict {W W' : s.base.affineOpens} (h : W'.1 ≤ W.1)
-    (m : (ℳ.piece 0).val.obj (op W.1)) :
+public theorem degreeZeroSection_restrict {W W' : s.base.affineOpens} (h : W'.val ≤ W.val)
+    (m : (ℳ.piece 0).val.obj (op W.val)) :
     degreeZeroSection ℳ W' ((ℳ.piece 0).val.map (homOfLE h).op m) =
       ((Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ)).val.map
         (homOfLE h).op (degreeZeroSection ℳ W m) := by
   have hV' := preimage_le_opensRange_relativeProjChart W'
   have hV := preimage_le_opensRange_relativeProjChart W
-  have hle : relativeProjToBase s ⁻¹ᵁ W'.1 ≤ relativeProjToBase s ⁻¹ᵁ W.1 :=
+  have hle : relativeProjToBase s ⁻¹ᵁ W'.val ≤ relativeProjToBase s ⁻¹ᵁ W.val :=
     (relativeProjToBase s).preimage_mono h
   set z := ((Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ)).val.map
     (homOfLE h).op (degreeZeroSection ℳ W m)
@@ -373,19 +371,19 @@ public theorem degreeZeroSection_restrict {W W' : s.base.affineOpens} (h : W'.1 
     have hstep : ((Scheme.Modules.pushforward (relativeProjChart s W)).obj
         (moduleChart ℳ W)).val.restrictₛₗ (homOfLE hle).op (degreeZeroChartSection ℳ W m) =
         (moduleChart ℳ W).val.map (homOfLE le_top).op
-          (degreeZeroToGlobalSections (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
-            (degreeZeroSectionElem ℳ W.1 m)) :=
+          (degreeZeroToGlobalSections (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val)
+            (degreeZeroSectionElem ℳ W.val m)) :=
       map_map_le (moduleChart ℳ W) ((relativeProjChart s W).preimage_mono hle) le_top _
     refine (congrArg (fun t => ((modulePushforwardMap ℳ (W := W') (W' := W) h).val.app
-      (op (relativeProjToBase s ⁻¹ᵁ W'.1))).hom t) (hres.trans
+      (op (relativeProjToBase s ⁻¹ᵁ W'.val))).hom t) (hres.trans
         ((congrArg (((Scheme.Modules.pushforward (relativeProjChart s W)).obj
           (moduleChart ℳ W)).val.restrictₛₗ (homOfLE hle).op)
           (iso_hom_inv_apply ((modulesDirectedGlueData ℳ).chartSectionsIso W hV)
             (degreeZeroChartSection ℳ W m))).trans hstep))).trans ?_
     refine (modulePushforwardMap_degreeZeroToGlobalSections (ℳ := ℳ) (W := W') (W' := W) h
-      (V := relativeProjToBase s ⁻¹ᵁ W'.1) (degreeZeroSectionElem ℳ W.1 m)).trans ?_
+      (V := relativeProjToBase s ⁻¹ᵁ W'.val) (degreeZeroSectionElem ℳ W.val m)).trans ?_
     refine congrArg (fun e => (moduleChart ℳ W').val.map (homOfLE le_top).op
-      (degreeZeroToGlobalSections (s.sectionRingGrading W'.1) (sectionModuleGrading ℳ W'.1) e))
+      (degreeZeroToGlobalSections (s.sectionRingGrading W'.val) (sectionModuleGrading ℳ W'.val) e))
         (Subtype.ext ?_)
     exact sectionModuleRestrict_of ℳ h m
   exact (congrArg (fun y => ((modulesDirectedGlueData ℳ).chartSectionsIso W' hV').inv.hom y)
@@ -394,7 +392,7 @@ public theorem degreeZeroSection_restrict {W W' : s.base.affineOpens} (h : W'.1 
 /-- **Read on the chart over `W`, the section `m / 1` of `ℳ̃` is the global section `m / 1`** of
 the sheaf attached to the graded module of sections of `ℳ` over `W`. -/
 public theorem chartSectionsIso_hom_degreeZeroSection (W : s.base.affineOpens)
-    (m : (ℳ.piece 0).val.obj (op W.1)) :
+    (m : (ℳ.piece 0).val.obj (op W.val)) :
     ((modulesDirectedGlueData ℳ).chartSectionsIso W
         (preimage_le_opensRange_relativeProjChart W)).hom.hom (degreeZeroSection ℳ W m) =
       degreeZeroChartSection ℳ W m :=
@@ -402,7 +400,7 @@ public theorem chartSectionsIso_hom_degreeZeroSection (W : s.base.affineOpens)
 
 /-- The affine opens of the base, as a family of opens, form a basis of its topology. -/
 public theorem isBasis_range_affineOpens :
-    Opens.IsBasis (Set.range (fun W : s.base.affineOpens => W.1)) := by
+    Opens.IsBasis (Set.range (fun W : s.base.affineOpens => W.val)) := by
   rw [Subtype.range_coe]
   exact s.base.isBasis_affineOpens
 
@@ -411,7 +409,7 @@ opens of the base. -/
 public theorem isCompatibleOnBasis_degreeZeroSectionHom :
     Stacks.BasisRestriction.IsCompatibleOnBasis (ℳ.piece 0)
       ((Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ))
-      (fun W : s.base.affineOpens => W.1) (fun W => degreeZeroSectionHom ℳ W) :=
+      (fun W : s.base.affineOpens => W.val) (fun W => degreeZeroSectionHom ℳ W) :=
   fun _ _ h m => degreeZeroSection_restrict ℳ h m
 
 /-- **The adjoint form of the canonical map of property (3) of Tag 01O7**: the morphism
@@ -421,17 +419,17 @@ public def degreeZeroPushforwardHom :
     ℳ.piece 0 ⟶ (Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ) :=
   Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis (ℳ.piece 0)
     ((Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ))
-    (fun W : s.base.affineOpens => W.1) (fun W => degreeZeroSectionHom ℳ W)
+    (fun W : s.base.affineOpens => W.val) (fun W => degreeZeroSectionHom ℳ W)
     (isBasis_range_affineOpens (s := s)) (isCompatibleOnBasis_degreeZeroSectionHom ℳ)
 
 /-- On the sections over an affine open `W` of the base, `ℳ_0 ⟶ π_* ℳ̃` is `m ↦ m / 1`. -/
 public theorem degreeZeroPushforwardHom_app_apply (W : s.base.affineOpens)
-    (m : (ℳ.piece 0).val.obj (op W.1)) :
-    ((degreeZeroPushforwardHom ℳ).val.app (op W.1)).hom m = degreeZeroSection ℳ W m :=
+    (m : (ℳ.piece 0).val.obj (op W.val)) :
+    ((degreeZeroPushforwardHom ℳ).val.app (op W.val)).hom m = degreeZeroSection ℳ W m :=
   congrArg (fun k => k.hom m)
     (Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis_app (ℳ.piece 0)
       ((Scheme.Modules.pushforward (relativeProjToBase s)).obj (moduleSheaf ℳ))
-      (fun W : s.base.affineOpens => W.1) (fun W => degreeZeroSectionHom ℳ W)
+      (fun W : s.base.affineOpens => W.val) (fun W => degreeZeroSectionHom ℳ W)
       (isBasis_range_affineOpens (s := s)) (isCompatibleOnBasis_degreeZeroSectionHom ℳ) W)
 
 /-- **Stacks Project, Tag 01O7, property (3).** The canonical map
@@ -463,9 +461,9 @@ affine opens of the base**: it is the only morphism whose transpose `ℳ_0 ⟶ �
 section `m` of `ℳ_0` over an affine open `W` to the section `m / 1` of `ℳ̃` over `π⁻¹(W)`. -/
 public theorem existsUnique_degreeZeroSheafMap :
     ∃! φ : (Scheme.Modules.pullback (relativeProjToBase s)).obj (ℳ.piece 0) ⟶ moduleSheaf ℳ,
-      ∀ (W : s.base.affineOpens) (m : (ℳ.piece 0).val.obj (op W.1)),
+      ∀ (W : s.base.affineOpens) (m : (ℳ.piece 0).val.obj (op W.val)),
         ((((Scheme.Modules.pullbackPushforwardAdjunction (relativeProjToBase s)).homEquiv _ _
-          φ).val.app (op W.1)).hom m) = degreeZeroSection ℳ W m := by
+          φ).val.app (op W.val)).hom m) = degreeZeroSection ℳ W m := by
   refine ⟨degreeZeroSheafMap ℳ, fun W m => ?_, fun φ hφ => ?_⟩
   · rw [homEquiv_degreeZeroSheafMap]
     exact degreeZeroPushforwardHom_app_apply ℳ W m
@@ -473,7 +471,7 @@ public theorem existsUnique_degreeZeroSheafMap :
       _ _).injective ?_
     rw [homEquiv_degreeZeroSheafMap]
     refine Stacks.BasisRestriction.moduleSheafHom_ext_onBasis _ _
-      (fun W : s.base.affineOpens => W.1) (isBasis_range_affineOpens (s := s)) _ _ fun W => ?_
+      (fun W : s.base.affineOpens => W.val) (isBasis_range_affineOpens (s := s)) _ _ fun W => ?_
     exact ModuleCat.hom_ext (LinearMap.ext fun m =>
       (hφ W m).trans (degreeZeroPushforwardHom_app_apply ℳ W m).symm)
 

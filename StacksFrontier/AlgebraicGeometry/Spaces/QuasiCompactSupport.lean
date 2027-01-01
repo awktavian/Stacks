@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.QuasiSeparatedAtlas
 public import StacksFrontier.AlgebraicGeometry.Spaces.SeparatedTfae
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fppf.FibreProducts
 public import StacksFrontier.CategoryTheory.Sites.Localization.RelocalizeRepresentable
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Quasi-compactness of an open subspace of a quasi-compact quasi-separated space
@@ -204,13 +205,13 @@ quasi-compactness of its source. -/
 @[stacks 0855 "parts (1) and (2)"]
 theorem isQuasiCompact_iff_isQuasiCompactSpace_openSubspace
     (X : AlgebraicSpaces B S hS)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U : {U : Subfunctor X.1 // IsOpenSubspace B S hS U}) :
-    IsQuasiCompact B S hS U.1.ι ↔ IsQuasiCompactSpace B S hS U.1.toFunctor := by
-  refine ⟨fun h => ?_, fun h => isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.2 hXqs h _⟩
-  exact (h X.1 X.2 hXqc (𝟙 X.1)).of_iso B S hS
-    (IsPullback.of_vert_isIso (f := 𝟙 X.1) (fst := U.1.ι) (snd := 𝟙 U.1.toFunctor)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U : {U : Subfunctor X.obj // IsOpenSubspace B S hS U}) :
+    IsQuasiCompact B S hS U.val.ι ↔ IsQuasiCompactSpace B S hS U.val.toFunctor := by
+  refine ⟨fun h => ?_, fun h => isQuasiCompact_of_isQuasiCompactSpace B S hS hZ X.property hXqs h _⟩
+  exact (h X.obj X.property hXqc (𝟙 X.obj)).of_iso B S hS
+    (IsPullback.of_vert_isIso (f := 𝟙 X.obj) (fst := U.val.ι) (snd := 𝟙 U.val.toFunctor)
       ⟨by simp⟩).isoPullback.symm
 
 end AlgebraicGeometry.Space

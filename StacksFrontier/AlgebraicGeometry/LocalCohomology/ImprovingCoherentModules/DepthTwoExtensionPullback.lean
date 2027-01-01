@@ -44,7 +44,6 @@ is a depth-two extension along the inverse image of the subset.
 The hypothesis `hfib`, that the fibres of `f` are locally Noetherian, is the one under which
 `AlgebraicGeometry.Scheme.Hom.IsCohenMacaulay` is stated; it follows from `[IsNoetherian Y]` by
 `AlgebraicGeometry.isLocallyNoetherian_fiber`. -/
-@[stacks 0EI3 "the Cohen-Macaulay pullback clause, unconditionally"]
 public theorem depthTwoExtension_pullback
     {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
     (T : Set X) (F G : X.Modules) (φ : F ⟶ G)
@@ -88,7 +87,7 @@ public theorem depthTwoExtension_pullback
     have hdepthEq : Module.depth S (IsLocalRing.maximalIdeal S) N =
         Module.depth S (IsLocalRing.maximalIdeal S) (TensorProduct R S M) :=
       Module.depth_eq_depth_of_linearEquiv (IsLocalRing.maximalIdeal S) E
-    show 2 ≤ Module.depth S (IsLocalRing.maximalIdeal S) N
+    change 2 ≤ Module.depth S (IsLocalRing.maximalIdeal S) N
     rw [hdepthEq, Module.depth_tensorProduct_of_flat (R := R) (S := S) (M := M) (N := S)]
     exact le_trans hdepth (le_add_of_nonneg_right (by positivity))
 

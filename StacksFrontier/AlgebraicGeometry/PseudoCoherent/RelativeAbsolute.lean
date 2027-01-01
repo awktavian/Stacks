@@ -174,28 +174,28 @@ public theorem isPseudoCoherentFrom_iff_of_pseudoCoherent {P S : Scheme.{u}} (p 
   · rintro ⟨ι, V, hVcov, hV⟩
     refine RingedSpace.isPseudoCoherentFrom_of_local_restrict
       (X := P.toRingedSpace) F m fun x => ?_
-    have hxS : p.base x ∈ (⨆ a, ((V a).1 : S.Opens)) := hVcov ▸ Opens.mem_top _
+    have hxS : p.base x ∈ (⨆ a, ((V a).val : S.Opens)) := hVcov ▸ Opens.mem_top _
     obtain ⟨a, ha⟩ := Opens.mem_iSup.mp hxS
     obtain ⟨κ, U, hUcov, hU⟩ := hV a
-    have hxP : x ∈ (⨆ b, ((U b).1 : P.Opens)) := hUcov ▸ ha
+    have hxP : x ∈ (⨆ b, ((U b).val : P.Opens)) := hUcov ▸ ha
     obtain ⟨b, hb⟩ := Opens.mem_iSup.mp hxP
     obtain ⟨hle, n, j, _, hjo, hpc⟩ := hU b
-    refine ⟨(U b).1, hb, ?_⟩
+    refine ⟨(U b).val, hb, ?_⟩
     have hside := Scheme.Modules.isPseudoCoherent_pushforward_unit_of_pseudoCoherent
-      p (U b).2 (V a).2 hle j hjo
+      p (U b).property (V a).property hle j hjo
     have hres := Scheme.Modules.isPseudoCoherentFrom_of_pushforward_mapDerivedCategory j hside m _
       ((Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff j _ m).mp hpc)
     exact hres.of_iso
-      (((RingedSpace.derivedRestrictModulesIsoRestrictFunctor P (U b).1).app F).symm)
+      (((RingedSpace.derivedRestrictModulesIsoRestrictFunctor P (U b).val).app F).symm)
   · intro hF
     refine isPseudoCoherentFrom_of_forall_affinePair p F m fun U V hUV => ?_
     obtain ⟨n, j, hcj, hjo⟩ := exists_isClosedImmersion_affineSpace_resLE p V U hUV
     refine ⟨n, j, hcj, hjo, ?_⟩
     have hside := Scheme.Modules.isPseudoCoherent_pushforward_unit_of_pseudoCoherent
-      p U.2 V.2 hUV j hjo
+      p U.property V.property hUV j hjo
     have hres := (RingedSpace.isPseudoCoherentFrom_derivedRestrictModules
-        (X := P.toRingedSpace) F m hF U.1).of_iso
-      ((RingedSpace.derivedRestrictModulesIsoRestrictFunctor P U.1).app F)
+        (X := P.toRingedSpace) F m hF U.val).of_iso
+      ((RingedSpace.derivedRestrictModulesIsoRestrictFunctor P U.val).app F)
     exact (Scheme.Modules.isPseudoCoherentFromAfterPushforward_iff j _ m).mpr
       (Scheme.Modules.isPseudoCoherentFrom_pushforward_mapDerivedCategory j hside m _ hres)
 

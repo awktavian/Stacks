@@ -86,7 +86,7 @@ theorem exists_basicOpen_nonvanishing (H : IsPullback r q fX fY)
     (σ : Spec (.of A) ⟶ X) (τ : Spec (.of A) ⟶ Y) (hσ : σ ≫ fX = 𝟙 _) (hτ : τ ≫ fY = 𝟙 _)
     (j₁ : Y ⟶ P) (hj₁r : j₁ ≫ r = fY ≫ σ) (hj₁q : j₁ ≫ q = 𝟙 Y)
     (j₂ : X ⟶ P) (hj₂r : j₂ ≫ r = 𝟙 X) (hj₂q : j₂ ≫ q = fX ≫ τ)
-    (L : P.Modules) [Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L]
+    (L : P.Modules) [Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L]
     (e₁ : (Scheme.Modules.pullback j₁).obj L ≅ Scheme.unitModule Y)
     (e₂ : (Scheme.Modules.pullback j₂).obj L ≅ Scheme.unitModule X)
     (U₀ : X.Opens) (hU₀ : IsAffineOpen U₀) (hσU₀ : σ ⁻¹ᵁ U₀ = ⊤)
@@ -199,7 +199,7 @@ theorem exists_basicOpen_nonvanishing (H : IsPullback r q fX fY)
   obtain ⟨_, ⟨t, rfl⟩, hst, htZ⟩ :=
     PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hs₀ hZc.isOpen_compl
   refine ⟨t, fun htp => hst ?_, s, fun x hx => ?_⟩
-  · show t ∈ Ideal.comap χ ξ.asIdeal
+  · change t ∈ Ideal.comap χ ξ.asIdeal
     rw [Ideal.mem_comap, Ideal.algebraMap_residueField_eq_zero.mpr htp]
     exact Ideal.zero_mem _
   · by_contra hxN

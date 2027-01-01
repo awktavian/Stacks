@@ -136,8 +136,8 @@ private theorem toAdd_unzero_eq {a b : WithZero (Multiplicative ℤ)} (ha : a �
 the generic point is the identification with the function field followed by the residue map. -/
 theorem rationalFunctionsEquivResidueField_eq (W : Scheme.{u}) [IsIntegral W]
     (g : rationalFunctions W) :
-    (rationalFunctionsEquivResidueField W).1 g =
-      W.residue (genericPoint W) ((rationalFunctionsEquivFunctionField W).1 g) := rfl
+    (rationalFunctionsEquivResidueField W).val g =
+      W.residue (genericPoint W) ((rationalFunctionsEquivFunctionField W).val g) := rfl
 
 /-- **Stacks 01RV, computed.** The identification of the function field of `closure {x}` with
 `κ(x)` takes the residue at the generic point of `closure {x}`, undoes the isomorphism of residue
@@ -159,9 +159,9 @@ theorem pointClosureFunctionFieldEquiv_eq_residue (x : X)
             ((integralComponentAt x).subschemeι.residueFieldMap
               (genericPoint (integralComponentAt x).subscheme)).hom
             (bijective_residueFieldMap_of_isClosedImmersion _ _)).symm
-          ((rationalFunctionsEquivResidueField (integralComponentAt x).subscheme).1
+          ((rationalFunctionsEquivResidueField (integralComponentAt x).subscheme).val
             ((rationalFunctionsEquivFunctionField
-              (integralComponentAt x).subscheme).1.symm f))) := rfl
+              (integralComponentAt x).subscheme).val.symm f))) := rfl
   rw [h1, rationalFunctionsEquivResidueField_eq, RingEquiv.apply_symm_apply]
 
 
@@ -177,17 +177,17 @@ This is one of the two compatibilities that
 theorem residueField_mapEquiv_stalkLocalizationAtPrimeEquiv (x'' : Z)
     (q : {q : Ideal ↥(Z.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1})
     (r : ↥(Z.presheaf.stalk x'')) :
-    letI : q.1.IsPrime := q.2.1
+    letI : q.val.IsPrime := q.property.1
     IsLocalRing.ResidueField.mapEquiv (stalkLocalizationAtPrimeEquiv x'' q)
-        (algebraMap (↥(Z.presheaf.stalk x'') ⧸ q.1) q.1.ResidueField
-          (Ideal.Quotient.mk q.1 r)) =
+        (algebraMap (↥(Z.presheaf.stalk x'') ⧸ q.val) q.val.ResidueField
+          (Ideal.Quotient.mk q.val r)) =
       IsLocalRing.residue ↥(Z.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q))
         ((Z.presheaf.stalkSpecializes
           (specializes_intermediatePointOfHeightOnePrime x'' q)).hom r) := by
-  let _ : q.1.IsPrime := q.2.1
+  let _ : q.val.IsPrime := q.property.1
   rw [Ideal.algebraMap_quotient_residueField_mk,
-    IsScalarTower.algebraMap_apply ↥(Z.presheaf.stalk x'') (Localization.AtPrime q.1)
-      q.1.ResidueField r, IsLocalRing.ResidueField.algebraMap_eq]
+    IsScalarTower.algebraMap_apply ↥(Z.presheaf.stalk x'') (Localization.AtPrime q.val)
+      q.val.ResidueField r, IsLocalRing.ResidueField.algebraMap_eq]
   rw [IsLocalRing.ResidueField.mapEquiv_apply, IsLocalRing.ResidueField.map_residue]
   exact congrArg (IsLocalRing.residue _) (stalkLocalizationAtPrimeEquiv_algebraMap x'' q r)
 
@@ -314,7 +314,7 @@ by `Stacks.Chow.pointClosureResidueFieldEquiv_residue`, and the right-hand side 
 `Stacks.Chow.pointClosureFunctionFieldEquiv_algebraMap_stalkMap`. -/
 theorem pointClosure_compat_square (x : X) (x'' : (integralComponentAt x).subscheme)
     (q : {q : Ideal ↥((integralComponentAt x).subscheme.presheaf.stalk x'') //
-      q.IsPrime ∧ q.height = 1}) [q.1.IsPrime]
+      q.IsPrime ∧ q.height = 1}) [q.val.IsPrime]
     (hmem : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ∈
       closure ({x} : Set X))
     (hsp : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ⤳
@@ -324,7 +324,7 @@ theorem pointClosure_compat_square (x : X) (x'' : (integralComponentAt x).subsch
           (intermediatePointOfHeightOnePrime x'' q))).symm
         (pointClosureResidueFieldEquiv x hmem
           (IsLocalRing.ResidueField.mapEquiv (stalkLocalizationAtPrimeEquiv x'' q)
-            (algebraMap _ q.1.ResidueField (Ideal.Quotient.mk q.1
+            (algebraMap _ q.val.ResidueField (Ideal.Quotient.mk q.val
               (((integralComponentAt x).subschemeι.stalkMap x'').hom r₀))))) =
       algebraMap
         ↥((integralComponentAt ((integralComponentAt x).subschemeι
@@ -336,7 +336,7 @@ theorem pointClosure_compat_square (x : X) (x'' : (integralComponentAt x).subsch
           (intermediatePointOfHeightOnePrime x'' q))).subscheme.functionField)
         (integralComponentStalkEquiv (integralComponentAt x).subschemeι
           (intermediatePointOfHeightOnePrime x'' q) (intermediatePointClosurePoint x'' q)
-          (quotStalkEquivIntermediatePointStalk x'' q (Ideal.Quotient.mk q.1
+          (quotStalkEquivIntermediatePointStalk x'' q (Ideal.Quotient.mk q.val
             (((integralComponentAt x).subschemeι.stalkMap x'').hom r₀)))) := by
   rw [RingEquiv.symm_apply_eq]
   have hA := residueField_mapEquiv_stalkLocalizationAtPrimeEquiv x'' q
@@ -350,7 +350,7 @@ theorem pointClosure_compat_square (x : X) (x'' : (integralComponentAt x).subsch
       (specializes_intermediatePointOfHeightOnePrime x'' q))).hom r₀)
   have hLHS : pointClosureResidueFieldEquiv x hmem
       (IsLocalRing.ResidueField.mapEquiv (stalkLocalizationAtPrimeEquiv x'' q)
-        (algebraMap _ q.1.ResidueField (Ideal.Quotient.mk q.1
+        (algebraMap _ q.val.ResidueField (Ideal.Quotient.mk q.val
           (((integralComponentAt x).subschemeι.stalkMap x'').hom r₀)))) =
       X.residue ((integralComponentAt x).subschemeι
           (intermediatePointOfHeightOnePrime x'' q))
@@ -361,12 +361,12 @@ theorem pointClosure_compat_square (x : X) (x'' : (integralComponentAt x).subsch
       (hA.trans (congrArg (IsLocalRing.residue
         ↥((integralComponentAt x).subscheme.presheaf.stalk
           (intermediatePointOfHeightOnePrime x'' q))) hB))).trans hC
-  have hD : quotStalkEquivIntermediatePointStalk x'' q (Ideal.Quotient.mk q.1
+  have hD : quotStalkEquivIntermediatePointStalk x'' q (Ideal.Quotient.mk q.val
         (((integralComponentAt x).subschemeι.stalkMap x'').hom r₀)) =
       ((integralComponentAt (intermediatePointOfHeightOnePrime x'' q)).subschemeι.stalkMap
         (intermediatePointClosurePoint x'' q)).hom
         (((integralComponentAt x).subschemeι.stalkMap x'').hom r₀) :=
-    quotStalkEquivClosureStalk_mk x'' ⟨q.1, q.2.1⟩ _
+    quotStalkEquivClosureStalk_mk x'' ⟨q.val, q.property.1⟩ _
   have hE : ((integralComponentAt (intermediatePointOfHeightOnePrime x'' q)).subschemeι.stalkMap
         (intermediatePointClosurePoint x'' q)).hom
         (((integralComponentAt x).subschemeι.stalkMap x'').hom r₀) =
@@ -448,7 +448,7 @@ theorem ord_eq_residueUnitOrder (x : X)
     [IsLocallyNoetherian (integralComponentAt x).subscheme]
     (x'' : (integralComponentAt x).subscheme)
     (q : {q : Ideal ↥((integralComponentAt x).subscheme.presheaf.stalk x'') //
-      q.IsPrime ∧ q.height = 1}) [q.1.IsPrime]
+      q.IsPrime ∧ q.height = 1}) [q.val.IsPrime]
     (hmem : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ∈
       closure ({x} : Set X))
     (hsp : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ⤳
@@ -459,13 +459,13 @@ theorem ord_eq_residueUnitOrder (x : X)
       (intermediatePointOfHeightOnePrime x'' q)).hom.base
         (intermediatePointClosurePoint x'' q)) = 1)
     (hquot : Ring.KrullDimLE 1
-      (↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.1))
-    {d : q.1.ResidueFieldˣ}
+      (↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.val))
+    {d : q.val.ResidueFieldˣ}
     {dB : (IsLocalRing.ResidueField ↥((integralComponentAt x).subscheme.presheaf.stalk
       (intermediatePointOfHeightOnePrime x'' q)))ˣ}
     (hdB : Units.map (IsLocalRing.ResidueField.mapEquiv
         (stalkLocalizationAtPrimeEquiv x'' q) :
-          q.1.ResidueField →+* IsLocalRing.ResidueField
+          q.val.ResidueField →+* IsLocalRing.ResidueField
             ↥((integralComponentAt x).subscheme.presheaf.stalk
               (intermediatePointOfHeightOnePrime x'' q))).toMonoidHom d = dB) :
     (integralComponentAt ((integralComponentAt x).subschemeι
@@ -489,12 +489,12 @@ theorem ord_eq_residueUnitOrder (x : X)
         ((integralComponentIso (integralComponentAt x).subschemeι
           (intermediatePointOfHeightOnePrime x'' q)).hom.base
             (intermediatePointClosurePoint x'' q))) := krullDimLE_of_coheight_le hdimV.le
-  have hE : ∀ r : ↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.1,
+  have hE : ∀ r : ↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.val,
       ((IsLocalRing.ResidueField.mapEquiv (stalkLocalizationAtPrimeEquiv x'' q)).trans
           ((pointClosureResidueFieldEquiv x hmem).trans
             (pointClosureFunctionFieldEquiv ((integralComponentAt x).subschemeι
               (intermediatePointOfHeightOnePrime x'' q))).symm))
-          (algebraMap _ q.1.ResidueField r) =
+          (algebraMap _ q.val.ResidueField r) =
         algebraMap _ _ (((quotStalkEquivIntermediatePointStalk x'' q).trans
           (integralComponentStalkEquiv (integralComponentAt x).subschemeι
             (intermediatePointOfHeightOnePrime x'' q)
@@ -510,11 +510,11 @@ theorem ord_eq_residueUnitOrder (x : X)
     ((IsLocalRing.ResidueField.mapEquiv (stalkLocalizationAtPrimeEquiv x'' q)).trans
       ((pointClosureResidueFieldEquiv x hmem).trans
         (pointClosureFunctionFieldEquiv ((integralComponentAt x).subschemeι
-          (intermediatePointOfHeightOnePrime x'' q))).symm)) hE (d : q.1.ResidueField)
-  have hne : Ring.ordFrac (↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.1)
-      (d : q.1.ResidueField) ≠ 0 :=
+          (intermediatePointOfHeightOnePrime x'' q))).symm)) hE (d : q.val.ResidueField)
+  have hne : Ring.ordFrac (↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.val)
+      (d : q.val.ResidueField) ≠ 0 :=
     ((Units.isUnit d).map (Ring.ordFrac
-      (↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.1))).ne_zero
+      (↥((integralComponentAt x).subscheme.presheaf.stalk x'') ⧸ q.val))).ne_zero
   have hne' : Ring.ordFrac ↥((integralComponentAt ((integralComponentAt x).subschemeι
         (intermediatePointOfHeightOnePrime x'' q))).subscheme.presheaf.stalk
           ((integralComponentIso (integralComponentAt x).subschemeι
@@ -523,7 +523,7 @@ theorem ord_eq_residueUnitOrder (x : X)
         (((IsLocalRing.ResidueField.mapEquiv (stalkLocalizationAtPrimeEquiv x'' q)).trans
           ((pointClosureResidueFieldEquiv x hmem).trans
             (pointClosureFunctionFieldEquiv ((integralComponentAt x).subschemeι
-              (intermediatePointOfHeightOnePrime x'' q))).symm)) (d : q.1.ResidueField)) ≠ 0 := by
+              (intermediatePointOfHeightOnePrime x'' q))).symm)) (d : q.val.ResidueField)) ≠ 0 := by
     rw [hord]
     exact hne
   exact (ord_eq_toAdd_unzero_ordFrac hdimV hne').trans (toAdd_unzero_eq hne' hne hord)
@@ -545,10 +545,10 @@ theorem pointClosureFractionRingEquiv_stalkLocalizationAtPrimeEquiv (x : X)
     [IsLocallyNoetherian (integralComponentAt x).subscheme]
     (x'' : (integralComponentAt x).subscheme)
     (q : {q : Ideal ↥((integralComponentAt x).subscheme.presheaf.stalk x'') //
-      q.IsPrime ∧ q.height = 1}) [q.1.IsPrime]
-    (a : Localization.AtPrime q.1) :
+      q.IsPrime ∧ q.height = 1}) [q.val.IsPrime]
+    (a : Localization.AtPrime q.val) :
     pointClosureFractionRingEquiv x x''
-        (algebraMap (Localization.AtPrime q.1)
+        (algebraMap (Localization.AtPrime q.val)
           (FractionRing ↥((integralComponentAt x).subscheme.presheaf.stalk x'')) a) =
       pointClosureFunctionFieldEquiv x (algebraMap
         ↥((integralComponentAt x).subscheme.presheaf.stalk
@@ -557,14 +557,15 @@ theorem pointClosureFractionRingEquiv_stalkLocalizationAtPrimeEquiv (x : X)
         (stalkLocalizationAtPrimeEquiv x'' q a)) := by
   have key : ∀ a₀ : ↥((integralComponentAt x).subscheme.presheaf.stalk x''),
       pointClosureFractionRingEquiv x x''
-          (algebraMap (Localization.AtPrime q.1)
+          (algebraMap (Localization.AtPrime q.val)
             (FractionRing ↥((integralComponentAt x).subscheme.presheaf.stalk x''))
-            (algebraMap _ (Localization.AtPrime q.1) a₀)) =
+            (algebraMap _ (Localization.AtPrime q.val) a₀)) =
         pointClosureFunctionFieldEquiv x (algebraMap
           ↥((integralComponentAt x).subscheme.presheaf.stalk
             (intermediatePointOfHeightOnePrime x'' q))
           ↥((integralComponentAt x).subscheme.functionField)
-          (stalkLocalizationAtPrimeEquiv x'' q (algebraMap _ (Localization.AtPrime q.1) a₀))) := by
+          (stalkLocalizationAtPrimeEquiv x'' q
+              (algebraMap _ (Localization.AtPrime q.val) a₀))) := by
     intro a₀
     rw [← IsScalarTower.algebraMap_apply, pointClosureFractionRingEquiv_algebraMap,
       stalkLocalizationAtPrimeEquiv_algebraMap]
@@ -574,14 +575,14 @@ theorem pointClosureFractionRingEquiv_stalkLocalizationAtPrimeEquiv (x : X)
       ((genericPoint_spec (integralComponentAt x).subscheme).specializes trivial)
       (specializes_intermediatePointOfHeightOnePrime x'' q) a₀).symm
   have hhom : ((pointClosureFractionRingEquiv x x'').toRingHom.comp
-        (algebraMap (Localization.AtPrime q.1)
+        (algebraMap (Localization.AtPrime q.val)
           (FractionRing ↥((integralComponentAt x).subscheme.presheaf.stalk x'')))) =
       ((pointClosureFunctionFieldEquiv x).toRingHom.comp (algebraMap
           ↥((integralComponentAt x).subscheme.presheaf.stalk
             (intermediatePointOfHeightOnePrime x'' q))
           ↥((integralComponentAt x).subscheme.functionField))).comp
         (stalkLocalizationAtPrimeEquiv x'' q).toRingHom :=
-    IsLocalization.ringHom_ext q.1.primeCompl (RingHom.ext key)
+    IsLocalization.ringHom_ext q.val.primeCompl (RingHom.ext key)
   exact DFunLike.congr_fun hhom a
 
 
@@ -598,7 +599,7 @@ theorem localMilnorBoundary_transport (x : X)
     [IsLocallyNoetherian (integralComponentAt x).subscheme]
     (x'' : (integralComponentAt x).subscheme)
     (q : {q : Ideal ↥((integralComponentAt x).subscheme.presheaf.stalk x'') //
-      q.IsPrime ∧ q.height = 1}) [q.1.IsPrime]
+      q.IsPrime ∧ q.height = 1}) [q.val.IsPrime]
     (hB : ringKrullDim ↥((integralComponentAt x).subscheme.presheaf.stalk
       (intermediatePointOfHeightOnePrime x'' q)) = 1)
     (α : MilnorKTheory ↥(X.residueField x) 2) :
@@ -674,7 +675,7 @@ theorem pointClosureOrd_pointClosureMilnorBoundary_eq (x : X)
     [IsLocallyNoetherian (integralComponentAt x).subscheme]
     (x'' : (integralComponentAt x).subscheme)
     (q : {q : Ideal ↥((integralComponentAt x).subscheme.presheaf.stalk x'') //
-      q.IsPrime ∧ q.height = 1}) [q.1.IsPrime]
+      q.IsPrime ∧ q.height = 1}) [q.val.IsPrime]
     (hmem : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ∈
       closure ({x} : Set X))
     (hsp : (integralComponentAt x).subschemeι (intermediatePointOfHeightOnePrime x'' q) ⤳
@@ -728,73 +729,74 @@ This is the identification that the proof of Stacks 0GU9 performs when it reads 
 as the sum of that reciprocity. -/
 theorem pointClosureOrdBoundaryTerm_eq_localMilnorBoundaryOrder (k : ℤ)
     (ξ : PointwiseKTwoGroup C p k) (x : pointsOfDimension C p (k + 2))
-    (y : pointsOfDimension C p k) (hxy : (x.1 : X) ⤳ (y.1 : X))
-    [IsLocallyNoetherian (integralComponentAt (x.1 : X)).subscheme]
-    (hdim2 : ringKrullDim ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy))) = 2)
-    (q : {q : Ideal ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy))) //
+    (y : pointsOfDimension C p k) (hxy : (x.val : X) ⤳ (y.val : X))
+    [IsLocallyNoetherian (integralComponentAt (x.val : X)).subscheme]
+    (hdim2 : ringKrullDim ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy))) = 2)
+    (q : {q : Ideal ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy))) //
         q.IsPrime ∧ q.height = 1}) :
-    pointClosureOrdBoundaryTerm C p k ξ y.1 x
-        (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.2)
+    pointClosureOrdBoundaryTerm C p k ξ y.val x
+        (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.property)
           (specializes_iff_mem_closure.mp hxy)
           (heightOnePrimeEquivIntermediatePoint hdim2 q)) =
       localMilnorBoundaryOrder hdim2 q
-        ((milnorKTwoRingEquiv (pointClosureFractionRingEquiv (x.1 : X)
-          (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)))).symm (ξ.1 x)) := by
-  let _ : q.1.IsPrime := q.2.1
-  have hmem := subschemeι_mem_closure (x.1 : X)
+        ((milnorKTwoRingEquiv (pointClosureFractionRingEquiv (x.val : X)
+          (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)))).symm
+              (ξ.val x)) := by
+  let _ : q.val.IsPrime := q.property.1
+  have hmem := subschemeι_mem_closure (x.val : X)
     (intermediatePointOfHeightOnePrime
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)
-  have hsp : (integralComponentAt (x.1 : X)).subschemeι
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)
+  have hsp : (integralComponentAt (x.val : X)).subschemeι
       (intermediatePointOfHeightOnePrime
-        (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q) ⤳ (y.1 : X) :=
+        (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q) ⤳ (y.val : X) :=
     (specializes_intermediatePointOfHeightOnePrime _ q).map
-      (integralComponentAt (x.1 : X)).subschemeι.continuous
-  have hB : ringKrullDim ↥((integralComponentAt (x.1 : X)).subscheme.presheaf.stalk
+      (integralComponentAt (x.val : X)).subschemeι.continuous
+  have hB : ringKrullDim ↥((integralComponentAt (x.val : X)).subscheme.presheaf.stalk
       (intermediatePointOfHeightOnePrime
-        (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)) = 1 :=
+        (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)) = 1 :=
     ringKrullDim_stalk_intermediatePoint_eq_one
       (isImmediateSpecialization_genericPoint_intermediatePointOfHeightOnePrime _ q)
-  let _ : IsLocallyNoetherian (integralComponentAt ((integralComponentAt (x.1 : X)).subschemeι
+  let _ : IsLocallyNoetherian (integralComponentAt ((integralComponentAt (x.val : X)).subschemeι
       (intermediatePointOfHeightOnePrime
-        (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q))).subscheme :=
+        (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q))).subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian
-      ((integralComponentAt ((integralComponentAt (x.1 : X)).subschemeι
+      ((integralComponentAt ((integralComponentAt (x.val : X)).subschemeι
         (intermediatePointOfHeightOnePrime
-          (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q))).subschemeι ≫ p)
-  have hw := pointClosureInnerIso_pointClosurePoint (x.1 : X)
+          (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q))).subschemeι ≫ p)
+  have hw := pointClosureInnerIso_pointClosurePoint (x.val : X)
     (intermediatePointOfHeightOnePrime
-      (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)
+      (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)
     (specializes_intermediatePointOfHeightOnePrime _ q).mem_closure
     (specializes_iff_mem_closure.mp hsp)
-  have hrel := relativeDimension_intermediatePoint C p ((mem_pointsOfDimension C p).mp x.2)
+  have hrel := relativeDimension_intermediatePoint C p ((mem_pointsOfDimension C p).mp x.property)
     (specializes_iff_mem_closure.mp hxy) (heightOnePrimeEquivIntermediatePoint hdim2 q)
-  have hdimV : Order.coheight ((pointClosureInnerIso (x.1 : X)
+  have hdimV : Order.coheight ((pointClosureInnerIso (x.val : X)
       (intermediatePointOfHeightOnePrime
-        (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)).hom.base
+        (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)).hom.base
           (pointClosurePoint (intermediatePointOfHeightOnePrime
-            (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)
+            (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)
               (specializes_intermediatePointOfHeightOnePrime _ q).mem_closure)) = 1 := by
     rw [hw]
     refine coheight_pointClosurePoint_eq_one_of_relativeDimension_sub_eq_one C p hsp ?_
     have hrel' : relativeDimension C.dimensionFunction p
-        ((integralComponentAt (x.1 : X)).subschemeι (intermediatePointOfHeightOnePrime
-          (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q)) = k + 1 := hrel
-    rw [hrel', (mem_pointsOfDimension C p).mp y.2]
+        ((integralComponentAt (x.val : X)).subschemeι (intermediatePointOfHeightOnePrime
+          (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q)) = k + 1 := hrel
+    rw [hrel', (mem_pointsOfDimension C p).mp y.property]
     ring
-  have hxx' : (x.1 : X) ⤳ (integralComponentAt (x.1 : X)).subschemeι
+  have hxx' : (x.val : X) ⤳ (integralComponentAt (x.val : X)).subschemeι
       (intermediatePointOfHeightOnePrime
-        (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q) :=
+        (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q) :=
     specializes_iff_mem_closure.mpr hmem
   rw [pointClosureOrdBoundaryTerm, pointClosureOrdHom_apply,
     pointwiseMilnorBoundaryTerm_of_specializes C p k ξ x
-      (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.2)
+      (intermediatePointOfDimension C p ((mem_pointsOfDimension C p).mp x.property)
         (specializes_iff_mem_closure.mp hxy) (heightOnePrimeEquivIntermediatePoint hdim2 q))
       hxx' hB]
-  exact pointClosureOrd_pointClosureMilnorBoundary_eq C p (x.1 : X)
-    (pointClosurePoint (x.1 : X) (specializes_iff_mem_closure.mp hxy)) q hmem hsp hdimV hw
-    hdim2 hB (ξ.1 x)
+  exact pointClosureOrd_pointClosureMilnorBoundary_eq C p (x.val : X)
+    (pointClosurePoint (x.val : X) (specializes_iff_mem_closure.mp hxy)) q hmem hsp hdimV hw
+    hdim2 hB (ξ.val x)
 
 end Stacks.Chow
 

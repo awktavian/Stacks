@@ -142,15 +142,15 @@ section Generic
 variable {X Y : Scheme.{u}}
 
 /-- **A point of a smaller open, read as a point of a bigger one.** -/
-public def inclPt {U V : X.Opens} (h : U ≤ V) (w : U.toScheme) : V.toScheme := ⟨w.1, h w.2⟩
+public def inclPt {U V : X.Opens} (h : U ≤ V) (w : U.toScheme) : V.toScheme := ⟨w.val, h w.property⟩
 
 /-- `inclPt` does not move the underlying point of the ambient scheme. -/
 public theorem inclPt_val {U V : X.Opens} (h : U ≤ V) (w : U.toScheme) :
-    ((inclPt h w).1 : X) = w.1 := rfl
+    ((inclPt h w).val : X) = w.val := rfl
 
 /-- The underlying point of a point of an open written as a structure literal. -/
 public theorem mk_val {V : X.Opens} (p : X) (h : p ∈ V) :
-    (((⟨p, h⟩ : V.toScheme)).1 : X) = p := rfl
+    (((⟨p, h⟩ : V.toScheme)).val : X) = p := rfl
 
 /-- Membership in an inverse image, read as membership of the image point. -/
 public theorem base_mem_of_mem_preimage (f : X ⟶ Y) (U : Y.Opens) (x : X) (h : x ∈ f ⁻¹ᵁ U) :
@@ -159,7 +159,7 @@ public theorem base_mem_of_mem_preimage (f : X ⟶ Y) (U : Y.Opens) (x : X) (h :
 /-- Membership in the inverse image along the inclusion of an open, read on the underlying
 point. -/
 public theorem mem_preimage_ι {U : X.Opens} (W : X.Opens) (w : U.toScheme)
-    (h : (w.1 : X) ∈ W) : w ∈ U.ι ⁻¹ᵁ W := h
+    (h : (w.val : X) ∈ W) : w ∈ U.ι ⁻¹ᵁ W := h
 
 /-- **Two morphisms out of an inverse image agree as soon as they agree on pulled-back
 sections.**
@@ -231,25 +231,23 @@ and the opens variables. -/
 section GenericProj
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {R : Type u} {ρ : Type w} [CommRing R] [SetLike ρ R] [AddSubgroupClass ρ R]
   (ℛ : ℕ → ρ) [GradedRing ℛ]
 
 /-- `inclPt_val` read at a projective spectrum. -/
 public theorem projInclPt_val {U V : (AlgebraicGeometry.Proj ℛ).Opens} (h : U ≤ V)
-    (w : U.toScheme) : ((inclPt h w).1 : ProjectiveSpectrum ℛ) = w.1 := rfl
+    (w : U.toScheme) : ((inclPt h w).val : ProjectiveSpectrum ℛ) = w.val := rfl
 
 /-- `mk_val` read at a projective spectrum. -/
 public theorem projMk_val {V : (AlgebraicGeometry.Proj ℛ).Opens} (p : ProjectiveSpectrum ℛ)
-    (h : p ∈ V) : (((⟨p, h⟩ : V.toScheme)).1 : ProjectiveSpectrum ℛ) = p := rfl
+    (h : p ∈ V) : (((⟨p, h⟩ : V.toScheme)).val : ProjectiveSpectrum ℛ) = p := rfl
 
 end GenericProj
 
 section AmbientPoint
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A B : Type u} {σ : Type w} {τ : Type w'}
   [CommRing A] [CommRing B] [SetLike σ A] [AddSubgroupClass σ A]
@@ -259,7 +257,7 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
 omit [AddSubgroupClass σ A] [GradedRing 𝒜] in
 /-- `Stacks.AlgebraicGeometry.ProjTwistCompare.ambientPoint` is the underlying point. -/
 public theorem ambientPoint_val (ψ : 𝒜 →+*ᵍ ℬ) (y : (mapDomain 𝒜 ℬ ψ).toScheme) :
-    ambientPoint 𝒜 ℬ ψ y = (y.1 : ProjectiveSpectrum ℬ) := rfl
+    ambientPoint 𝒜 ℬ ψ y = (y.val : ProjectiveSpectrum ℬ) := rfl
 
 /-- **The value of a section of a twisting sheaf read at two equal points, compared through the
 fibre comparison.** The fibre a section takes its value in depends on the point, so reading one
@@ -279,7 +277,7 @@ public theorem fibreMap_apply_congr (ξ : 𝒜 →+*ᵍ ℬ) (n : ℤ)
     (y : ProjectiveSpectrum ℬ)
     (e : x.asHomogeneousIdeal = y.asHomogeneousIdeal.comap ξ)
     (e' : x'.asHomogeneousIdeal = y.asHomogeneousIdeal.comap ξ) :
-    fibreMap 𝒜 ℬ ξ x y e (a.1 ⟨x, hx⟩) = fibreMap 𝒜 ℬ ξ x' y e' (a.1 ⟨x', hx'⟩) := by
+    fibreMap 𝒜 ℬ ξ x y e (a.val ⟨x, hx⟩) = fibreMap 𝒜 ℬ ξ x' y e' (a.val ⟨x', hx'⟩) := by
   subst h
   rfl
 
@@ -290,7 +288,6 @@ end AmbientPoint
 section Comp
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A B C : Type u} {σ : Type w} {τ : Type w'} {υ : Type w''}
   [CommRing A] [CommRing B] [CommRing C]
@@ -308,7 +305,7 @@ public def outerPt (w : (mapDomain 𝒜 𝒞 (ψ.comp φ)).toScheme) : (mapDomai
 omit [AddSubgroupClass σ A] [AddSubgroupClass τ B] [GradedRing 𝒜] [GradedRing ℬ] in
 /-- `outerPt` does not move the underlying point of the ambient projective spectrum. -/
 public theorem outerPt_val (w : (mapDomain 𝒜 𝒞 (ψ.comp φ)).toScheme) :
-    ((outerPt 𝒜 ℬ 𝒞 φ ψ w).1 : AlgebraicGeometry.Proj 𝒞) = w.1 :=
+    ((outerPt 𝒜 ℬ 𝒞 φ ψ w).val : AlgebraicGeometry.Proj 𝒞) = w.val :=
   inclPt_val (mapDomain_comp_le 𝒜 ℬ 𝒞 φ ψ) w
 
 omit [AddSubgroupClass σ A] [AddSubgroupClass τ B] [GradedRing 𝒜] [GradedRing ℬ] in
@@ -329,7 +326,7 @@ public theorem basePoint_outerPt_mem (w : (mapDomain 𝒜 𝒞 (ψ.comp φ)).toS
   rw [mapHom_preimage_mapDomain 𝒜 ℬ 𝒞 φ ψ]
   refine mem_preimage_ι (mapDomain 𝒜 𝒞 (ψ.comp φ)) (outerPt 𝒜 ℬ 𝒞 φ ψ w) ?_
   rw [outerPt_val 𝒜 ℬ 𝒞 φ ψ w]
-  exact w.2
+  exact w.property
 
 /-- **The point of the domain of definition of the inner homomorphism through which the
 composite factors at `w`.** -/

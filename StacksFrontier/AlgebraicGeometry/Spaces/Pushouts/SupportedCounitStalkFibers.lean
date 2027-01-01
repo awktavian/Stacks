@@ -52,18 +52,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The fibre of a module at a geometric point outside its support vanishes.** -/
 theorem isZero_sheafModuleFiberOfCommRing_obj_of_not_mem (X : AlgebraicSpaces B S hS)
-    (x : GeometricPoint B S hS X.1) (M : Modules.{u, u} B S hS X.1 X.2)
-    (h : x.image ∉ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)) :
-    IsZero ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+    (x : GeometricPoint B S hS X.obj) (M : Modules.{u, u} B S hS X.obj X.property)
+    (h : x.image ∉ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)) :
+    IsZero ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O).obj M) := by
   have hs : Subsingleton (geometricModuleStalk B S hS X x M) := by
     rw [← not_nontrivial_iff_subsingleton]
     exact fun hnt ↦ h ((mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X M _).2
       ⟨x, rfl, hnt⟩)
-  let e₁ := (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.1 x X.2)
+  let e₁ := (Stacks.moduleStalkLargeLinearEquiv (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O M).symm
   let e₂ := geometricModuleStalkAddEquiv B S hS X x M
-  have : Subsingleton (Stacks.moduleStalk (etaleSitePoint B S hS X.1 x X.2)
+  have : Subsingleton (Stacks.moduleStalk (etaleSitePoint B S hS X.obj x X.property)
       (smallEtaleRingedTopos B S hS X).O M) :=
     ⟨fun a b ↦ e₁.injective (e₂.injective (Subsingleton.elim _ _))⟩
   exact ModuleCat.isZero_of_subsingleton _
@@ -74,30 +74,31 @@ variable {B S hS}
 
 /-- The stalk ring equivalences intertwine `ρ` with `etaleLocalRingMap`. -/
 private theorem pointStalkRingEquiv_smallEtaleStalkPullbackRingMap_apply
-    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1) (a) :
+    {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj) (a) :
     pointStalkRingEquiv B S hS Y y (smallEtaleStalkPullbackRingMap B S hS f y a) =
-      etaleLocalRingMap Y.2 f.hom y (pointStalkRingEquiv B S hS X (geometricPointMap f.hom y) a) :=
+      etaleLocalRingMap Y.property f.hom y (pointStalkRingEquiv B S hS X
+          (geometricPointMap f.hom y) a) :=
   RingHom.congr_fun (pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS f y) a
 
 /-- **The stalk ring map of the pullback of modules is flat at a point where `f` is flat.** -/
 theorem flat_smallEtaleStalkPullbackRingMap_of_isFlatAt {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1) (hf : IsFlatAt B S hS f.hom y.image) :
+    (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj) (hf : IsFlatAt B S hS f.hom y.image) :
     (smallEtaleStalkPullbackRingMap B S hS f y).Flat :=
   IPowerTorsion.flat_of_ringEquiv (pointStalkRingEquiv B S hS X (geometricPointMap f.hom y))
-    (pointStalkRingEquiv B S hS Y y) _ (etaleLocalRingMap Y.2 f.hom y)
+    (pointStalkRingEquiv B S hS Y y) _ (etaleLocalRingMap Y.property f.hom y)
     (fun a ↦ (pointStalkRingEquiv_smallEtaleStalkPullbackRingMap_apply f y a).symm)
-    ((isFlatAt_iff_etaleLocalRingMap_flat Y.2 X.2 f.hom y).mp hf)
+    ((isFlatAt_iff_etaleLocalRingMap_flat Y.property X.property f.hom y).mp hf)
 
 /-- **The stalk ring map of the pullback of modules is bijective modulo the ideal of `Z` at a
 point of `f^{-1}Z`**, the ideal being the stalk `I_x̄` of the ideal of `Z` read on the stalk ring
 of the point of the site. -/
 theorem bijective_quotientMap_smallEtaleStalkPullbackRingMap {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (Z : Subfunctor X.1) (hZ : IsClosedSubspace B S hS Z)
+    (f : Y ⟶ X) (Z : Subfunctor X.obj) (hZ : IsClosedSubspace B S hS Z)
     (hfZ : IsIso (Z.fromPreimage f.hom))
     (hflat : ∀ p : points B S hS (Z.preimage f.hom).toFunctor,
       IsFlatAt B S hS f.hom
         (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι p))
-    (y : GeometricPoint B S hS Y.1)
+    (y : GeometricPoint B S hS Y.obj)
     (hy : y.image ∈
       Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) :
     Function.Bijective
@@ -108,14 +109,14 @@ theorem bijective_quotientMap_smallEtaleStalkPullbackRingMap {X Y : AlgebraicSpa
         (smallEtaleStalkPullbackRingMap B S hS f y) Ideal.le_comap_map) :=
   IPowerTorsion.bijective_quotientMap_of_ringEquiv
     (pointStalkRingEquiv B S hS X (geometricPointMap f.hom y)) (pointStalkRingEquiv B S hS Y y)
-    _ (etaleLocalRingMap Y.2 f.hom y)
+    _ (etaleLocalRingMap Y.property f.hom y)
     (fun a ↦ (pointStalkRingEquiv_smallEtaleStalkPullbackRingMap_apply f y a).symm) _
-    (bijective_quotientMap_closedSubspaceStalkIdeal X.2 Y.2 f.hom Z hZ hfZ hflat y hy)
+    (bijective_quotientMap_closedSubspaceStalkIdeal X.property Y.property f.hom Z hZ hfZ hflat y hy)
 
 /-- **The stalk of the ideal of `Z` generates an ideal inside the stalk of the ideal of
 `f^{-1}Z`**, read on the stalk rings of the points of the small étale sites. -/
 theorem map_comap_closedSubspaceStalkIdeal_le {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) (y : GeometricPoint B S hS Y.1) :
+    (Z : ClosedSubspaces B S hS X.obj) (y : GeometricPoint B S hS Y.obj) :
     ((closedSubspaceStalkIdeal B S hS X Z (geometricPointMap f.hom y)).comap
         (pointStalkRingEquiv B S hS X (geometricPointMap f.hom y)).toRingHom).map
         (smallEtaleStalkPullbackRingMap B S hS f y) ≤
@@ -128,7 +129,7 @@ theorem map_comap_closedSubspaceStalkIdeal_le {X Y : AlgebraicSpaces B S hS} (f 
     closedSubspaceStalkIdeal B S hS Y (preimageSubspace B S hS f Z) y
   rw [pointStalkRingEquiv_smallEtaleStalkPullbackRingMap_apply]
   exact map_closedSubspaceStalkIdeal_le B S hS f Z y
-    (Ideal.mem_map_of_mem (etaleLocalRingMap Y.2 f.hom y) (Ideal.mem_comap.1 ha))
+    (Ideal.mem_map_of_mem (etaleLocalRingMap Y.property f.hom y) (Ideal.mem_comap.1 ha))
 
 /-! ### The transpose of `θ` -/
 
@@ -137,7 +138,7 @@ variable (B S hS) in
 by the action map** `𝒪_{Y,ȳ} ⊗ M_ȳ ⟶ M_ȳ`, the counit of extension and restriction of scalars
 along `ρ`. -/
 theorem extendScalars_map_directImageFiberMap_comp_counit {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1) (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj) (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f y)).map
         ((directImageFiberMap B S hS f y).app M) ≫
       (ModuleCat.extendRestrictScalarsAdj.{u}

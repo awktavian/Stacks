@@ -95,9 +95,9 @@ theorem exists_affine_cover_hasImmersionTwistOver_of_isRelativelyVeryAmple (f : 
     ∃ (ι : Type u) (V : ι → S.Opens), (∀ j, IsAffineOpen (V j)) ∧ (⨆ j, V j) = ⊤ ∧
       ∀ j : ι, HasImmersionTwistOver (f ∣_ V j)
         ((modulePullback (f ⁻¹ᵁ V j).ι.toLRSHom.toShHom).obj L) := by
-  refine ⟨↥S.affineOpens, fun j => (j : S.Opens), fun j => j.2,
+  refine ⟨↥S.affineOpens, fun j => (j : S.Opens), fun j => j.property,
     iSup_affineOpens_eq_top S, fun j => ?_⟩
-  have : IsAffine (j : S.Opens).toScheme := j.2
+  have : IsAffine (j : S.Opens).toScheme := j.property
   exact CoordinateImmersion.hasImmersionTwistOver_of_isRelativelyVeryAmple (f ∣_ (j : S.Opens)) _
     (Tag01VMVeryAmple.isRelativelyVeryAmple_morphismRestrict f L hL (j : S.Opens))
 
@@ -197,15 +197,15 @@ theorem isRelativelyVeryAmple_of_hasProjectiveImmersionCover (f : X ⟶ S) (L : 
   have : QuasiCompact f := hqc
   obtain ⟨ι, V, hcov, hj⟩ := h
   let T := {W : S.affineOpens // ∃ j, (W : S.Opens) ≤ V j}
-  have hcovT : (⨆ W : T, (W.1 : S.Opens)) = ⊤ := by
+  have hcovT : (⨆ W : T, (W.val : S.Opens)) = ⊤ := by
     refine eq_top_iff.mpr fun x _ => ?_
     obtain ⟨j, hxj⟩ := Opens.mem_iSup.mp (hcov.ge (Set.mem_univ x))
     obtain ⟨W, hWaff, hxW, hWV⟩ :=
       Opens.isBasis_iff_nbhd.mp (Scheme.isBasis_affineOpens S) hxj
     exact Opens.mem_iSup.mpr ⟨⟨⟨W, hWaff⟩, j, hWV⟩, hxW⟩
   exact VeryAmpleGlue.isRelativelyVeryAmple_of_affine_cover_hasImmersionTwistOver f L
-    (fun W : T => (W.1 : S.Opens)) (fun W => W.1.2) hcovT fun W =>
-      hasImmersionTwistOver_morphismRestrict_of_le f L W.2.choose_spec (hj W.2.choose)
+    (fun W : T => (W.val : S.Opens)) (fun W => W.val.property) hcovT fun W =>
+      hasImmersionTwistOver_morphismRestrict_of_le f L W.property.choose_spec (hj W.property.choose)
 
 /-! ### The equivalence -/
 

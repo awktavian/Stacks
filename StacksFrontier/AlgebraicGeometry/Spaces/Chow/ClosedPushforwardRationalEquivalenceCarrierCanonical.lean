@@ -142,30 +142,30 @@ theorem exists_cycleFamilySum_subset_of_isRationallyEquivalentToZeroCanonical_cl
       (asIso (m n)) (hcomp n) k (hprin n)
   · have hcc : ∀ (n : J) (V : IntegralClosedSubspace D.site D.base D.base_mem
         (W n).subspace.toFunctor),
-        (e n).1
+        (e n).val
           (IntegralClosedSubspace.closureImage D.site D.base D.base_mem
             (closureSubspace D sX hX Y.ι (W n)).isClosedSubspace.1
-            (closureSubspace D sX hX Y.ι (W n)).isIntegralSpace.2.1 (m n) V) = (c n).1 V := by
+            (closureSubspace D sX hX Y.ι (W n)).isIntegralSpace.2.1 (m n) V) = (c n).val V := by
       intro n V
       rw [IntegralClosedSubspace.closureImage_eq_pushforward D.site D.base D.base_mem
         (closureSubspace D sX hX Y.ι (W n)).isClosedSubspace.1 (W n).isClosedSubspace.1
         (closureSubspace D sX hX Y.ι (W n)).isIntegralSpace.2.1
         (isClosedImmersion_of_isIso D.site D.base D.base_mem (m n)) V]
-      exact cycleClosedPushforward_apply_pushforward D _ _ _ _ (c n).1 V
+      exact cycleClosedPushforward_apply_pushforward D _ _ _ _ (c n).val V
     refine Subtype.ext (funext fun T => ?_)
     rw [cycleFamilySum_apply]
-    have hterm := fun n => congrArg (fun e : CycleGroup D sX k => e.1 T)
+    have hterm := fun n => congrArg (fun e : CycleGroup D sX k => e.val T)
       (cycleGroupClosedPushforward_integralClosedSubspacePushforward D sX hX Y hY k (W n) (hm n)
         (c n) _ (hcc n))
     rw [← finsum_congr hterm]
-    show cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
-        (cycleFamilySum D (Y.ι ≫ sX) hYgood W hWfin k c).1 T = _
+    change cycleClosedPushforward D hX.1 hY.1 (D.isDecentSpace_of_isGood sX hX) hY.2
+        (cycleFamilySum D (Y.ι ≫ sX) hYgood W hWfin k c).val T = _
     by_cases hT : ∃ T0, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
         (D.isDecentSpace_of_isGood sX hX) hY.2 T0 = T
     · obtain ⟨T0, rfl⟩ := hT
       rw [cycleClosedPushforward_apply_pushforward, cycleFamilySum_apply]
       refine finsum_congr fun n => ?_
-      show _ = cycleClosedPushforward D hX.1 hY.1 _ hY.2 _ _
+      change _ = cycleClosedPushforward D hX.1 hY.1 _ hY.2 _ _
       rw [cycleClosedPushforward_apply_pushforward]
     · have hne := fun γ => cycleClosedPushforward_apply_of_forall_ne D hX.1 hY.1 _ hY.2 γ T
         fun T0 hT0 => hT ⟨T0, hT0⟩

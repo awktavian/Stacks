@@ -96,14 +96,14 @@ noncomputable def dgAddIso (n m : ℤ) (x : CochainComplex B ℤ) :
 /-- The underlying cochain of `CochainComplex.dgZeroIso B x` is that of
 `CategoryTheory.shiftFunctorZero`. -/
 theorem dgZeroIso_hom_val (x : CochainComplex B ℤ) :
-    (dgZeroIso B x).hom.1 =
+    (dgZeroIso B x).hom.val =
       Cochain.ofHom ((CategoryTheory.shiftFunctorZero (CochainComplex B ℤ) ℤ).hom.app x) :=
   rfl
 
 /-- The underlying cochain of `CochainComplex.dgAddIso B n m x` is that of
 `CategoryTheory.shiftFunctorAdd`. -/
 theorem dgAddIso_hom_val (n m : ℤ) (x : CochainComplex B ℤ) :
-    (dgAddIso B n m x).hom.1 =
+    (dgAddIso B n m x).hom.val =
       Cochain.ofHom ((CategoryTheory.shiftFunctorAdd (CochainComplex B ℤ) n m).hom.app x) :=
   rfl
 
@@ -183,18 +183,18 @@ private theorem toShift_comp_left_aux (n : ℤ) {x y z : CochainComplex B ℤ} {
 
 /-- The comparison `X[0] ≅ X` is natural for homogeneous morphisms of every degree. -/
 theorem dgZeroIso_natural {x y : CochainComplex B ℤ} {k : ℤ} (f : (dgCategory B).Hom x y k) :
-    (dgCategory B).comp (zero_add k) (dgZeroIso B y).hom.1 ((dgShiftFunctor B 0).map f) =
-      (dgCategory B).comp (add_zero k) f (dgZeroIso B x).hom.1 :=
+    (dgCategory B).comp (zero_add k) (dgZeroIso B y).hom.val ((dgShiftFunctor B 0).map f) =
+      (dgCategory B).comp (add_zero k) f (dgZeroIso B x).hom.val :=
   dgZeroIso_natural_aux f
 
 /-- The comparison `X[n + m] ≅ X[n][m]` is natural for homogeneous morphisms of every
 degree. -/
 theorem dgAddIso_natural (n m : ℤ) {x y : CochainComplex B ℤ} {k : ℤ}
     (f : (dgCategory B).Hom x y k) :
-    (dgCategory B).comp (zero_add k) (dgAddIso B n m y).hom.1
+    (dgCategory B).comp (zero_add k) (dgAddIso B n m y).hom.val
         ((dgShiftFunctor B (n + m)).map f) =
       (dgCategory B).comp (add_zero k)
-        ((dgShiftFunctor B m).map ((dgShiftFunctor B n).map f)) (dgAddIso B n m x).hom.1 :=
+        ((dgShiftFunctor B m).map ((dgShiftFunctor B n).map f)) (dgAddIso B n m x).hom.val :=
   dgAddIso_natural_aux n m f
 
 /-- Axiom (B) for the differential graded category of complexes, with the shift additive on

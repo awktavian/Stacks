@@ -55,38 +55,38 @@ the support of the cycle being capped of the pushforwards along `closure {x} ⟶
 component cycles. -/
 theorem firstChernCapRule_extendCycleGroup_apply_support
     (chern : FirstChernComponentCycleRule C p k) (α : CycleGroup C p (k + 1))
-    (hW : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
+    (hW : ∀ i : ↥(Function.support (α.val : X → ℤ)),
       IsIntegral (integralComponentAt (i : X)).subscheme)
-    (hDim : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
+    (hDim : ∀ i : ↥(Function.support (α.val : X → ℤ)),
       schemeDeltaDimension C ((integralComponentAt (i : X)).subschemeι ≫ p) =
         ((k + 1 : ℤ) : EInt))
     (x : X) :
-    ((firstChernCapRule C p k chern).extendCycleGroup α).1 x =
-      ∑ᶠ i : ↥(Function.support (α.1 : X → ℤ)),
+    ((firstChernCapRule C p k chern).extendCycleGroup α).val x =
+      ∑ᶠ i : ↥(Function.support (α.val : X → ℤ)),
         (properPushforward C ((integralComponentAt (i : X)).subschemeι ≫ p) p
           (integralComponentAt (i : X)).subschemeι rfl k
-          (α.1 (i : X) • chern _ (hW i) (hDim i))).1 x := by
+          (α.val (i : X) • chern _ (hW i) (hDim i))).val x := by
   classical
-  have hterm : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
+  have hterm : ∀ i : ↥(Function.support (α.val : X → ℤ)),
       (properPushforward C ((integralComponentAt (i : X)).subschemeι ≫ p) p
           (integralComponentAt (i : X)).subschemeι rfl k
-          (α.1 (i : X) • chern _ (hW i) (hDim i))).1 x =
-        α.1 (i : X) * (firstChernCapRule C p k chern).totalize
+          (α.val (i : X) • chern _ (hW i) (hDim i))).val x =
+        α.val (i : X) * (firstChernCapRule C p k chern).totalize
           (integralComponentAt (i : X)) x := by
     intro i
     rw [show properPushforward C ((integralComponentAt (i : X)).subschemeι ≫ p) p
           (integralComponentAt (i : X)).subschemeι rfl k
-          (α.1 (i : X) • chern _ (hW i) (hDim i)) =
-        α.1 (i : X) • properPushforward C ((integralComponentAt (i : X)).subschemeι ≫ p) p
+          (α.val (i : X) • chern _ (hW i) (hDim i)) =
+        α.val (i : X) • properPushforward C ((integralComponentAt (i : X)).subschemeι ≫ p) p
           (integralComponentAt (i : X)).subschemeι rfl k (chern _ (hW i) (hDim i)) from
       map_zsmul (properPushforwardHom C ((integralComponentAt (i : X)).subschemeι ≫ p) p
         (integralComponentAt (i : X)).subschemeι rfl k) _ _,
       (firstChernCapRule C p k chern).totalize_eq _ (hW i) (hDim i)]
     rfl
-  calc ((firstChernCapRule C p k chern).extendCycleGroup α).1 x
-      = ∑ᶠ z : X, α.1 z * (firstChernCapRule C p k chern).totalize (integralComponentAt z) x :=
+  calc ((firstChernCapRule C p k chern).extendCycleGroup α).val x
+      = ∑ᶠ z : X, α.val z * (firstChernCapRule C p k chern).totalize (integralComponentAt z) x :=
         rfl
-    _ = _ := (finsum_subtype_support_eq (α.1 : X → ℤ) _ fun z hz ↦ by rw [hz, zero_mul]).symm
+    _ = _ := (finsum_subtype_support_eq (α.val : X → ℤ) _ fun z hz ↦ by rw [hz, zero_mul]).symm
     _ = _ := finsum_congr fun i ↦ (hterm i).symm
 
 /-- **The cap product cycle of a component rule is determined up to rational equivalence by the
@@ -103,27 +103,27 @@ theorem firstChernCapRule_extendCycleGroup_rationallyEquivalent
       ((firstChernCapRule C p k chern).extendCycleGroup α)
       ((firstChernCapRule C p k chern').extendCycleGroup α) := by
   classical
-  have hdim : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
+  have hdim : ∀ i : ↥(Function.support (α.val : X → ℤ)),
       relativeDimension C.dimensionFunction p (i : X) = k + 1 := fun i ↦
-    (mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.1).1 α.2 i i.2
-  have hW : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
+    (mem_cyclesOfDimension_iff_forall_point C p (k + 1) α.val).1 α.property i i.property
+  have hW : ∀ i : ↥(Function.support (α.val : X → ℤ)),
       IsIntegral (integralComponentAt (i : X)).subscheme := fun i ↦
     isIntegral_integralComponentAt _
-  have hDim : ∀ i : ↥(Function.support (α.1 : X → ℤ)),
+  have hDim : ∀ i : ↥(Function.support (α.val : X → ℤ)),
       schemeDeltaDimension C ((integralComponentAt (i : X)).subschemeι ≫ p) =
         ((k + 1 : ℤ) : EInt) := fun i ↦ by
     rw [schemeDeltaDimension_integralComponentAt C p (i : X), hdim i]
   refine rationallyEquivalent_finsum_of_closedSupports C p k
-    (fun i : ↥(Function.support (α.1 : X → ℤ)) ↦ integralComponentAt (i : X)) ?_
-    (fun i ↦ α.1 (i : X) • chern _ (hW i) (hDim i))
-    (fun i ↦ α.1 (i : X) • chern' _ (hW i) (hDim i)) (fun i ↦ ?_)
+    (fun i : ↥(Function.support (α.val : X → ℤ)) ↦ integralComponentAt (i : X)) ?_
+    (fun i ↦ α.val (i : X) • chern _ (hW i) (hDim i))
+    (fun i ↦ α.val (i : X) • chern' _ (hW i) (hDim i)) (fun i ↦ ?_)
     (firstChernCapRule_extendCycleGroup_apply_support C p k chern α hW hDim)
     (firstChernCapRule_extendCycleGroup_apply_support C p k chern' α hW hDim)
-  · refine (locallyFinite_closure_support α.1.locallyFiniteSupport).subset fun i ↦ ?_
+  · refine (locallyFinite_closure_support α.val.locallyFiniteSupport).subset fun i ↦ ?_
     rw [coe_support_integralComponentAt]
   · simpa only [smul_sub] using (rationalEquivalences C
       ((integralComponentAt (i : X)).subschemeι ≫ p) k).zsmul_mem
-      (h _ (hW i) (hDim i)) (α.1 (i : X))
+      (h _ (hW i) (hDim i)) (α.val (i : X))
 
 /-- **The cap product is determined by the classes of its component rule.** Two component rules
 taking rationally equivalent values on every integral closed subscheme of delta-dimension

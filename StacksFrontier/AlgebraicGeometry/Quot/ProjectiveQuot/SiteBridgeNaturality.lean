@@ -37,8 +37,6 @@ category, costs a few seconds.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 namespace AlgebraicGeometry.ProjectiveQuot
@@ -226,7 +224,7 @@ with the reading of `ρ^* M` on `W'` by
 `AlgebraicGeometry.Space.representedZariskiModulePullbackIso` followed by the reading of the square
 of inverse images, naturally in `M`. -/
 theorem readingPullback_naturality
-    {M M' : Space.Modules.{u, u} B integerBase B.contains_integerBase X.1 X.2}
+    {M M' : Space.Modules.{u, u} B integerBase B.contains_integerBase X.obj X.property}
     (hM : M.IsQuasicoherentOnSite) (hM' : M'.IsQuasicoherentOnSite) (f : M ⟶ M') :
     (Scheme.Modules.pullback
       (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) pg.left)).map

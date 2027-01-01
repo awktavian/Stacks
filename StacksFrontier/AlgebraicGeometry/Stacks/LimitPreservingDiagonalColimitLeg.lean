@@ -49,15 +49,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The universe lift of the cospan of split fibres at a stage, read on 2-fibre products.** -/
 noncomputable abbrev splitFiberCospanUp (E : I ⥤ BigFppfOver B S hS) (j : Iᵒᵖ) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     CategoricalPullback (splitFiberMap B S hS f (E.obj j.unop))
         (splitFiberMap B S hS f (E.obj j.unop)) ⥤
       CategoricalPullback
         ((fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS f E).app j).toFunctor
         ((fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS f E).app j).toFunctor :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   CategoricalPullback.map (splitFiberMap B S hS f (E.obj j.unop))
     (splitFiberMap B S hS f (E.obj j.unop)) AsSmall.up AsSmall.up AsSmall.up
     ((fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS f E).app j).toFunctor
@@ -69,13 +69,13 @@ noncomputable abbrev splitFiberCospanUp (E : I ⥤ BigFppfOver B S hS) (j : Iᵒ
 split fibres.** -/
 noncomputable abbrev splitFiberCospanRestrict (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
     (j : Iᵒᵖ) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     CategoricalPullback (splitFiberMap B S hS f (E.obj j.unop))
         (splitFiberMap B S hS f (E.obj j.unop)) ⥤
       CategoricalPullback (splitFiberMap B S hS f d.pt) (splitFiberMap B S hS f d.pt) :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   CategoricalPullback.map (splitFiberMap B S hS f (E.obj j.unop))
     (splitFiberMap B S hS f (E.obj j.unop))
     (Functor.SplitFiber.restrict 𝒳.val.p (d.π.app j.unop))
@@ -89,14 +89,14 @@ noncomputable abbrev splitFiberCospanRestrict (E : I ⥤ BigFppfOver B S hS) (d 
 cospan from `splitFiberMap B S hS f V` against itself to the fibre functor of `f` at `V` against
 itself, filled by `AlgebraicGeometry.Stack.splitEvaluationIso`. -/
 noncomputable abbrev splitFiberCospanEval (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     CategoricalPullback (splitFiberMap B S hS f V) (splitFiberMap B S hS f V) ⥤
       CategoricalPullback
         (Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) V)
         (Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) V) :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   CategoricalPullback.map (splitFiberMap B S hS f V) (splitFiberMap B S hS f V)
     (Deformation.Artin.evaluateSplitFiber 𝒳.val.p V)
     (Deformation.Artin.evaluateSplitFiber 𝒳.val.p V)

@@ -185,6 +185,9 @@ step for an arbitrary site, `SheafOfModules.val_app_factorThruImage` and
 * [Stacks Project, Tag 04JS](https://stacks.math.columbia.edu/tag/04JS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -228,8 +231,8 @@ theorem IsQuasicoherentOnSite.of_hasGlobalPresentation_pair_of_coverDense
       obtain ⟨j₂, a₂, -⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg.2
       exact ⟨Stacks.SheafOfModules.hasGlobalPresentation_overMap M a₁ (hM' j₁),
         Stacks.SheafOfModules.hasGlobalPresentation_overMap N a₂ (hN' j₂)⟩
-    refine ⟨Σ W : D, {g : G.obj W ⟶ U // S.arrows g}, fun i => G.obj i.1, fun i => i.2.1,
-      ?_, fun i => h i.1 (hpres i.2.1 i.2.2).1 (hpres i.2.1 i.2.2).2⟩
+    refine ⟨Σ W : D, {g : G.obj W ⟶ U // S.arrows g}, fun i => G.obj i.1, fun i => i.2.val,
+      ?_, fun i => h i.1 (hpres i.2.val i.2.property).1 (hpres i.2.val i.2.property).2⟩
     refine J.transitive hS _ fun {Z} {g} hg => J.superset_covering ?_ (hG Z)
     rintro Y k ⟨⟨W, l, n, hfac⟩⟩
     rw [Sieve.pullback_apply, Sieve.mem_ofArrows_iff]
@@ -314,8 +317,10 @@ Stacks 03M1; see the implementation notes for why the form with the module unive
 does not hold.  The content is that the small étale site has sheafification of
 `AddCommGrpCat.{u}`-valued presheaves, which is
 `AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify`. -/
-instance hasCokernel_modules {M N : Modules.{u, u} B S hS F hF} (f : M ⟶ N) : HasCokernel f :=
+theorem hasCokernel_modules {M N : Modules.{u, u} B S hS F hF} (f : M ⟶ N) : HasCokernel f :=
   inferInstance
+
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
 
 /-- **The `𝒪_F`-modules with sections in the universe of the schemes have cokernels.**
 

@@ -170,13 +170,13 @@ noncomputable def structureProjectionOfHom (f : X ⟶ Y) :
     SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶
       (modulePushforward B S hS f).obj
         (SheafOfModules.unit (structureRingSheaf B S hS X)) :=
-  unitToPullbackModuleObjUnit (SmallEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS X.1) (structureRingSheaf B S hS X) (structureSharp B S hS f)
+  unitToPullbackModuleObjUnit (SmallEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS X.obj) (structureRingSheaf B S hS X) (structureSharp B S hS f)
 
 /-- The structure projection `𝒪_X ⟶ i_*𝒪_Z` of a closed subspace is the canonical morphism of
 modules of the inclusion. -/
 theorem structureProjection_eq_structureProjectionOfHom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     structureProjection B S hS X Z =
       structureProjectionOfHom B S hS (subspaceInclusion B S hS X Z) :=
   rfl
@@ -197,8 +197,8 @@ theorem structureProjectionOfHom_comp_modulePushforwardChartIso (f : X ⟶ Y)
         (modulePushforwardChartIso B S hS f hf).hom.app
           (SheafOfModules.unit (structureRingSheaf B S hS X)) =
       SheafOfModules.unitToPushforwardObjUnit (smallBaseChangeSharp B S hS f hf) :=
-  unitToPullbackModuleObjUnit_comp_chartIso (SmallEtale.topology B S hS Y.1)
-    (SmallEtale.topology B S hS X.1) (structureRingSheaf B S hS X)
+  unitToPullbackModuleObjUnit_comp_chartIso (SmallEtale.topology B S hS Y.obj)
+    (SmallEtale.topology B S hS X.obj) (structureRingSheaf B S hS X)
     (smallBaseChange B S hS f hf)
     (smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf)
     (structureSharp B S hS f) (smallBaseChangeSharp B S hS f hf)

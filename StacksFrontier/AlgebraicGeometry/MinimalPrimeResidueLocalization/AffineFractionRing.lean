@@ -53,7 +53,7 @@ them. -/
 public theorem finite_genericPointsInOpen {X : Scheme.{u}}
     (hX : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     (U : X.Opens) (hU : IsAffineOpen U) :
-    Finite {η : genericPoints X // η.1 ∈ U} := by
+    Finite {η : genericPoints X // η.val ∈ U} := by
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
   exact Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
@@ -75,13 +75,13 @@ public noncomputable def normalizationSectionsAlgEquivIntegralClosureFractionRin
   letI : Algebra Γ(X, U)
       Γ(Scheme.normalizationScheme X hX, Scheme.normalization X hX ⁻¹ᵁ U) :=
     ((Scheme.normalization X hX).app U).hom.toAlgebra
-  letI (η : {η : genericPoints X // η.1 ∈ U}) : Algebra Γ(X, U) (X.residueField η.1.1) :=
-    (X.evaluation U η.1.1 η.2).hom.toAlgebra
+  letI (η : {η : genericPoints X // η.val ∈ U}) : Algebra Γ(X, U) (X.residueField η.val.val) :=
+    (X.evaluation U η.val.val η.property).hom.toAlgebra
   letI : Algebra Γ(X, U) Γ(Scheme.genericPointResidueSpectrum X,
       Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) :=
     (Scheme.fromGenericPointResidueFields X).app U |>.hom.toAlgebra
-  letI : Finite {η : genericPoints X // η.1 ∈ U} := finite_genericPointsInOpen hX U hU
-  letI eAmbient : (∀ η : {η : genericPoints X // η.1 ∈ U}, X.residueField η.1.1) ≃ₐ[Γ(X, U)]
+  letI : Finite {η : genericPoints X // η.val ∈ U} := finite_genericPointsInOpen hX U hU
+  letI eAmbient : (∀ η : {η : genericPoints X // η.val ∈ U}, X.residueField η.val.val) ≃ₐ[Γ(X, U)]
       FractionRing Γ(X, U) :=
     (genericPreimageSectionsAlgEquivPiResidueField U).symm.trans
       (genericPreimageSectionsAlgEquivFractionRing U hU)

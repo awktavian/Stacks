@@ -113,7 +113,7 @@ theorem mul_hodgeClass_eq_zero_of_pull_eq_zero (i : Y ⟶ X)
     (a : hodgeAlgebraOf X) (ha : hodgePullbackOf i a = 0) :
     a * DirectSum.of (hodgePiece (formsAlgebras X.obj.hom)) 2
       (DirectSum.of (fun j : HodgeBidegreeInt 2 =>
-        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.1.1 (j.1.2 : ℤ) : Type u))
+        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.val.1 (j.val.2 : ℤ) : Type u))
         bidegreeOneOne c) = 0 := by
   classical
   have hlog := hasLogPolesDeRhamComplex_of_divisor i D hD e he
@@ -121,31 +121,31 @@ theorem mul_hodgeClass_eq_zero_of_pull_eq_zero (i : Y ⟶ X)
       hodgePiecePullback i.hom.left Y.obj.hom X.obj.hom (𝟙 _) (hodgeSquare_w i) n x = 0 →
       hodgePieceMul (formsAlgebras X.obj.hom) n 2 x
         (DirectSum.of (fun j : HodgeBidegreeInt 2 =>
-          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.1.1 (j.1.2 : ℤ) : Type u))
+          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) j.val.1 (j.val.2 : ℤ) : Type u))
           bidegreeOneOne c) = 0 := by
     intro n x hx
-    rw [← DirectSum.sum_support_of x, map_sum, AddMonoidHom.finset_sum_apply]
+    rw [← DirectSum.sum_support_of x, map_sum, AddMonoidHom.finsetSum_apply]
     refine Finset.sum_eq_zero fun j _ => ?_
-    have hxj : hodgePullback i.hom.left Y.obj.hom X.obj.hom (𝟙 _) (hodgeSquare_w i) j.1.1
-        (j.1.2 : ℤ) (x j) = 0 := by
+    have hxj : hodgePullback i.hom.left Y.obj.hom X.obj.hom (𝟙 _) (hodgeSquare_w i) j.val.1
+        (j.val.2 : ℤ) (x j) = 0 := by
       have := congrArg (fun z => z j) hx
       simpa [hodgePiecePullback, DirectSum.map_apply] using this
     refine (hodgePieceMul_of (formsAlgebras X.obj.hom) j bidegreeOneOne (x j) c).trans ?_
-    have h0 := hodgeComponentCup_eq_zero_of_logPoles X.obj.hom D hD hlog j.1.1 (j.1.2 : ℤ) (x j)
-      (hodgePullback_subschemeι_eq_zero i D e he j.1.1 (j.1.2 : ℤ) (x j) hxj) c hc
+    have h0 := hodgeComponentCup_eq_zero_of_logPoles X.obj.hom D hD hlog j.val.1 (j.val.2 : ℤ) (x j)
+      (hodgePullback_subschemeι_eq_zero i D e he j.val.1 (j.val.2 : ℤ) (x j) hxj) c hc
     have h2 : AlgebraicGeometry.SheafOfModules.hodgeCohomologyCup (formsAlgebras X.obj.hom)
-        j.1.1 bidegreeOneOne.1.1 (j.1.2 : ℤ) (bidegreeOneOne.1.2 : ℤ) (x j) c = 0 := by
-      show ((((j.1.2 : ℤ) * ((1 : ℕ) : ℤ)).negOnePow : ℤ)) •
+        j.val.1 bidegreeOneOne.val.1 (j.val.2 : ℤ) (bidegreeOneOne.val.2 : ℤ) (x j) c = 0 := by
+      change ((((j.val.2 : ℤ) * ((1 : ℕ) : ℤ)).negOnePow : ℤ)) •
         AlgebraicGeometry.SheafOfModules.hodgeComponentCup (formsAlgebras X.obj.hom)
           (AlgebraicGeometry.SheafOfModules.exteriorProductComponent (formsAlgebras X.obj.hom)
-            j.1.1 1) (j.1.2 : ℤ) 1 (x j) c = 0
+            j.val.1 1) (j.val.2 : ℤ) 1 (x j) c = 0
       rw [h0, smul_zero]
     refine (congrArg (fun z => DirectSum.of (fun k : HodgeBidegreeInt (n + 2) =>
-        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) k.1.1 (k.1.2 : ℤ) : Type u))
-        ⟨(j.1.1 + bidegreeOneOne.1.1, j.1.2 + bidegreeOneOne.1.2),
+        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) k.val.1 (k.val.2 : ℤ) : Type u))
+        ⟨(j.val.1 + bidegreeOneOne.val.1, j.val.2 + bidegreeOneOne.val.2),
           hodgeBidegreeInt_add j bidegreeOneOne⟩
         (AlgebraicGeometry.SheafOfModules.reindexHodgeDeg (formsAlgebras X.obj.hom)
-          (Nat.cast_add j.1.2 bidegreeOneOne.1.2).symm z)) h2).trans ?_
+          (Nat.cast_add j.val.2 bidegreeOneOne.val.2).symm z)) h2).trans ?_
     rw [reindexHodgeDeg_zero, map_zero]
   rw [← DirectSum.sum_support_of a, Finset.sum_mul]
   refine Finset.sum_eq_zero fun n _ => ?_

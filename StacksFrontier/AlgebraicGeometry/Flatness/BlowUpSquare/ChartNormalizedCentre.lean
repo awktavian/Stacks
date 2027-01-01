@@ -155,7 +155,7 @@ theorem normalizedCentreIdealSheaf_eq_mul_pow (C : AffineChart S) {s : Finset �
     C.normalizedCentreIdealSheaf s q
       = C.blowupCentreIdealSheaf *
         S.D.comap (C.U : S.X.Opens).ι ^ (∑ i ∈ s, C.complex.normalizedExponent q i) := by
-  let : IsAffine (C.U : S.X.Opens).toScheme := C.U.2
+  let : IsAffine (C.U : S.X.Opens).toScheme := C.U.property
   have hofTop : ∀ J : Ideal Γ((C.U : S.X.Opens).toScheme, ⊤),
       (Scheme.IdealSheafData.ofIdealTop J).ideal
         ⟨⊤, isAffineOpen_top (C.U : S.X.Opens).toScheme⟩ = J := by

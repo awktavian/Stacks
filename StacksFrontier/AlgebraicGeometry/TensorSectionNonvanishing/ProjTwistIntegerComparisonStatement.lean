@@ -44,9 +44,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistIntegerComparisonStatement
 
 universe u w
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 attribute [local instance] Stacks.SheafOfModules.monoidalCategoryPresheafOfModules
 

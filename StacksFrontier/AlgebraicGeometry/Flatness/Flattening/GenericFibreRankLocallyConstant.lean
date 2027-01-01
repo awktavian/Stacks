@@ -123,10 +123,10 @@ theorem exists_opens_forall_fiberRank_eq_of_isFlatOverAt_fibre_dense {X S : Sche
   have _ : LocallyOfFinitePresentation g := hg.locallyOfFinitePresentation
   have hgopen : IsOpenMap g.base :=
     isOpenMap_of_generalizingMap g (Flat.generalizingMap g)
-  refine ⟨⟨g.base '' (W : Set X), hgopen _ W.2⟩, ⟨b, hbW, rfl⟩, fun b' hb' hmem => ?_⟩
+  refine ⟨⟨g.base '' (W : Set X), hgopen _ W.is_open'⟩, ⟨b, hbW, rfl⟩, fun b' hb' hmem => ?_⟩
   obtain ⟨w, hwW, hwb'⟩ := hmem
   have hwcl : w ∈ closure ({b'} : Set X) := hb' hwb'
-  obtain ⟨y, hyW, hy⟩ := mem_closure_iff.mp hwcl (W : Set X) W.2 hwW
+  obtain ⟨y, hyW, hy⟩ := mem_closure_iff.mp hwcl (W : Set X) W.is_open' hwW
   rw [Set.mem_singleton_iff] at hy
   rw [Scheme.Modules.fiberRank_eq_of_iso_free_over F W n e (hy ▸ hyW),
     Scheme.Modules.fiberRank_eq_of_iso_free_over F W n e hbW]

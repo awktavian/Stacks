@@ -87,7 +87,7 @@ instance isIso_toMapIso (e : F ≅ F') (G : Subfunctor F) : IsIso (G.toMapIso e)
   intro i
   rw [isIso_iff_bijective]
   refine ⟨fun x y hxy => ?_, ?_⟩
-  · have h : e.hom.app i x.1 = e.hom.app i y.1 := congrArg Subtype.val hxy
+  · have h : e.hom.app i x.val = e.hom.app i y.val := congrArg Subtype.val hxy
     have hinj : Function.Injective (e.hom.app i) := by
       rw [← mono_iff_injective]; infer_instance
     exact Subtype.ext (hinj h)

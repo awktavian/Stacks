@@ -344,7 +344,7 @@ theorem ι_comp_cokernelπ_sectionsHom_eq_zero (hgen : IsGeneratedByOn X K ⊤ f
   refine _root_.SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun Y => ModuleCat.hom_ext
     (LinearMap.ext fun z => ?_))
   obtain ⟨V⟩ := Y
-  exact cokernelπ_sectionsHom_val_app_eq_zero K f hgen V z.1 z.2
+  exact cokernelπ_sectionsHom_val_app_eq_zero K f hgen V z.val z.property
 
 /-! ### The identification of the two quotients -/
 

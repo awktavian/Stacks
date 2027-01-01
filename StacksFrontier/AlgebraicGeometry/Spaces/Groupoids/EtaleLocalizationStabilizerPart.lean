@@ -96,7 +96,7 @@ point of that fibre. -/
 theorem isClopen_singleton_fiber_of_quasiFiniteAt (f : X ⟶ Y) [LocallyOfFiniteType f] (y : Y)
     (x : f.fiber y) (hx : f.QuasiFiniteAt (f.fiberι y x)) :
     IsClopen ({x} : Set (f.fiber y)) := by
-  have hfx : f (f.fiberι y x) = y := (f.fiberHomeo y x).2
+  have hfx : f (f.fiberι y x) = y := (f.fiberHomeo y x).property
   have h₁ : IsClopen ({(⟨f.fiberι y x, rfl⟩ : f ⁻¹' {f (f.fiberι y x)})} :
       Set (f ⁻¹' {f (f.fiberι y x)})) := by
     have himage : (f.fiberHomeo (f (f.fiberι y x))) '' {f.asFiber (f.fiberι y x)} =
@@ -141,16 +141,16 @@ theorem exists_fiberOpens_of_finite_of_quasiFiniteAt (f : X ⟶ Y) [LocallyOfFin
   refine ⟨W, rfl, hAclosed, ?_⟩
   have : Finite W.toScheme := hA.to_subtype
   have : LocallyOfFiniteType (f.fiberToSpecResidueField y) := by
-    show LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
+    change LocallyOfFiniteType (pullback.snd f (Y.fromSpecResidueField y))
     infer_instance
   have : QuasiCompact (W.ι ≫ f.fiberToSpecResidueField y) :=
     ⟨fun _ _ _ => (Set.toFinite _).isCompact⟩
   have : DiscreteTopology W.toScheme := by
     refine discreteTopology_iff_isOpen_singleton.2 fun z => ?_
-    have hz : IsOpen ((Subtype.val : W.toScheme → f.fiber y) ⁻¹' {z.1}) :=
-      (hsingle z.1 z.2).2.preimage continuous_subtype_val
+    have hz : IsOpen ((Subtype.val : W.toScheme → f.fiber y) ⁻¹' {z.val}) :=
+      (hsingle z.val z.property).2.preimage continuous_subtypeVal
     have heq : ({z} : Set W.toScheme) =
-        (Subtype.val : W.toScheme → f.fiber y) ⁻¹' {z.1} :=
+        (Subtype.val : W.toScheme → f.fiber y) ⁻¹' {z.val} :=
       Set.ext fun _ => Subtype.ext_iff
     exact heq ▸ hz
   have : LocallyQuasiFinite (W.ι ≫ f.fiberToSpecResidueField y) :=
@@ -226,7 +226,7 @@ theorem StrongSplittingSituation.exists_fiberOpens_stabilizer
     (fun x hx => (D.source_quasiFiniteAt _ hx).2)
   refine ⟨W, fun x => ?_, hW ▸ hclosed, hfin⟩
   rw [← SetLike.mem_coe, hW]
-  exact ⟨fun h => h.2, fun h => ⟨(D.groupoid.source.left.fiberHomeo D.u x).2, h⟩⟩
+  exact ⟨fun h => h.2, fun h => ⟨(D.groupoid.source.left.fiberHomeo D.u x).property, h⟩⟩
 
 /-- The strong splitting situation of Stacks 04RL is in particular a splitting situation in the
 sense of Stacks 0DTB: the stabilizer scheme is a subscheme of the arrow scheme, so its points

@@ -43,6 +43,10 @@ field `Ω`, the base change of `X` to an algebraic closure of `Ω` is a universa
 * [Stacks Project, Tag 095U](https://stacks.math.columbia.edu/tag/095U)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -160,8 +164,9 @@ theorem subsingleton_sheafH_of_isSepClosed_of_isAlgClosed
     Spec.map (CommRingCat.ofHom (algebraMap Ω (AlgebraicClosure Ω)))
   have hg : UniversalHomeomorphism (pullback.fst π g) :=
     ⟨MorphismProperty.of_isPullback (IsPullback.of_hasPullback π g).flip
-      (inferInstance : UniversalHomeomorphism g).1⟩
-  have hhomeo : IsHomeomorph (pullback.fst π g).base := MorphismProperty.universally_le _ _ hg.1
+      (inferInstance : UniversalHomeomorphism g).universally_isHomeomorph⟩
+  have hhomeo : IsHomeomorph (pullback.fst π
+      g).base := MorphismProperty.universally_le _ _ hg.universally_isHomeomorph
   have hsub := hac (AlgebraicClosure Ω) (pullback π g) (pullback.snd π g)
     (hhomeo.topologicalKrullDim_eq.trans_le hX)
     ((etaleAbelianInverseImage.{u, v} (pullback.fst π g)).obj G)

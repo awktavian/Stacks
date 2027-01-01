@@ -61,9 +61,9 @@ theorem genericPoint_mem_genericPoints : genericPoint X ∈ genericPoints X := b
 nonzerodivisors is a unit. -/
 theorem isUnit_germ_genericPoint {U : X.Opens} (hU : genericPoint X ∈ U)
     (y : (GenericPointProduct.nzdSubmonoidPresheaf X).obj (op U)) :
-    IsUnit (X.presheaf.germ U (genericPoint X) hU y.1) :=
+    IsUnit (X.presheaf.germ U (genericPoint X) hU y.val) :=
   GenericPointSheaf.isUnit_of_mem_nonZeroDivisors_stalk (genericPoint_mem_genericPoints X)
-    (Submonoid.mem_iInf.mp y.2 ⟨genericPoint X, hU⟩)
+    (Submonoid.mem_iInf.mp y.property ⟨genericPoint X, hU⟩)
 
 /-- Over an open set containing the generic point, the ring map from the total quotient ring to
 the function field extending the germ at the generic point. -/
@@ -98,9 +98,10 @@ total quotient presheaf at the generic point. -/
 noncomputable def functionFieldCocone :
     Cocone ((OpenNhds.inclusion (genericPoint X)).op ⋙ X.presheaf.totalQuotientPresheaf) :=
   Cocone.mk X.functionField
-    { app := fun V ↦ toFunctionFieldApp X V.unop.2
+    { app := fun V ↦ toFunctionFieldApp X V.unop.property
       naturality := fun V W i ↦ by
-        simpa using toFunctionFieldApp_restrict X ((OpenNhds.inclusion _).map i.unop) W.unop.2 }
+        simpa using toFunctionFieldApp_restrict X ((OpenNhds.inclusion _).map i.unop)
+          W.unop.property }
 
 /-- The canonical map from the stalk of the total quotient presheaf at the generic point to the
 function field. -/
@@ -124,7 +125,7 @@ theorem genericPoint_mem_of_nonempty {U : X.Opens} (hne : Nonempty U) :
 /-- The nonempty affine opens of a scheme form a basis of its topology. -/
 theorem isBasis_nonemptyAffineOpens (Y : Scheme.{u}) :
     Opens.IsBasis (Set.range
-      (fun U : {U : Y.Opens // IsAffineOpen U ∧ Nonempty U} ↦ U.1)) := by
+      (fun U : {U : Y.Opens // IsAffineOpen U ∧ Nonempty U} ↦ U.val)) := by
   rw [Opens.isBasis_iff_nbhd]
   intro U x hx
   obtain ⟨V, hV, hxV, hVU⟩ := Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens hx
@@ -185,7 +186,7 @@ theorem isIso_toFunctionFieldApp {U : X.Opens} (hU : IsAffineOpen U) (hne : None
   have key : (toFunctionFieldApp X (genericPoint_mem_of_nonempty X hne)).hom =
       e.toAlgHom.toRingHom := by
     refine IsLocalization.ringHom_ext (nonZeroDivisors Γ(X, U)) (RingHom.ext fun r ↦ ?_)
-    show toFunctionFieldApp X (genericPoint_mem_of_nonempty X hne)
+    change toFunctionFieldApp X (genericPoint_mem_of_nonempty X hne)
         (X.presheaf.toTotalQuotientPresheaf.app (op U) r) = e (algebraMap _ _ r)
     rw [toFunctionFieldApp_apply, e.commutes]
     simp [RingHom.algebraMap_toAlgebra]
@@ -267,7 +268,7 @@ theorem isSheaf_skyscraper : CategoryTheory.Presheaf.IsSheaf (Opens.grothendieck
 every nonempty affine open induces an isomorphism from the sheafification. -/
 private theorem isIso_sheafifyLift_skyscraper {F : TopCat.Presheaf CommRingCat.{u} X}
     (ψ : F ⟶ skyscraperPresheaf (genericPoint X) X.functionField)
-    (hψ : ∀ V : {U : X.Opens // IsAffineOpen U ∧ Nonempty U}, IsIso (ψ.app (op V.1))) :
+    (hψ : ∀ V : {U : X.Opens // IsAffineOpen U ∧ Nonempty U}, IsIso (ψ.app (op V.val))) :
     IsIso (sheafifyLift (Opens.grothendieckTopology X) ψ (isSheaf_skyscraper X)) :=
   GenericPointProduct.isIso_sheafifyLift_of_isIso_basis
     (G := skyscraperSheaf (genericPoint X) X.functionField)
@@ -278,7 +279,7 @@ skyscraper sheaf at the generic point induced by `toSkyscraper` is an isomorphis
 theorem isIso_sheafifyLift_toSkyscraper :
     IsIso (sheafifyLift (Opens.grothendieckTopology X) (toSkyscraper X)
       (isSheaf_skyscraper X)) :=
-  isIso_sheafifyLift_skyscraper X _ fun V ↦ isIso_toSkyscraper_app X V.2.1 V.2.2
+  isIso_sheafifyLift_skyscraper X _ fun V ↦ isIso_toSkyscraper_app X V.property.1 V.property.2
 
 /-- The morphism from the sheafification of the constant presheaf to the skyscraper sheaf at the
 generic point induced by `constantToSkyscraper` is an isomorphism. -/
@@ -286,7 +287,7 @@ theorem isIso_sheafifyLift_constantToSkyscraper :
     IsIso (sheafifyLift (Opens.grothendieckTopology X) (constantToSkyscraper X)
       (isSheaf_skyscraper X)) :=
   isIso_sheafifyLift_skyscraper X _ fun V ↦
-    isIso_constantToSkyscraper_app X (genericPoint_mem_of_nonempty X V.2.2)
+    isIso_constantToSkyscraper_app X (genericPoint_mem_of_nonempty X V.property.2)
 
 /-- The sheafification of the presheaf of total quotient rings is the skyscraper sheaf at the
 generic point. -/

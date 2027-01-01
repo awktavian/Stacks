@@ -82,19 +82,20 @@ theorem coveringOpen_ι_toProj_classifyingHom (ψ : GradedSections 𝒜 M) {k : 
     ψ.coveringOpen.ι ≫ toProj 𝒜 (classifyingHom 𝒜 hk χ hgen) = ψ.glued := by
   -- the nonvanishing opens of `ψ` and `χ` at a homogeneous element of degree `k` agree
   have hT : ∀ g : 𝒜 k, nonvanishingOpen Y (natTensorPow M k) (ψ.toFun k g)
-      = nonvanishingOpen Y (natTensorPow N 1) (χ.pow g.2 1) := by
+      = nonvanishingOpen Y (natTensorPow N 1) (χ.pow g.property 1) := by
     intro g
     have h1 := Stacks.Ample.nonvanishingLocus_congr (Φ 1)
-      (ψ.toFun (1 * k) ⟨(g : A) ^ 1, HomogeneousRatios.pow_mem g.2 1⟩)
+      (ψ.toFun (1 * k) ⟨(g : A) ^ 1, HomogeneousRatios.pow_mem g.property 1⟩)
     rw [hΦ] at h1
-    refine (ψ.nonvanishingOpen_congr g.2 (HomogeneousRatios.pow_mem g.2 1) (one_mul k).symm
+    refine (ψ.nonvanishingOpen_congr g.property (HomogeneousRatios.pow_mem g.property 1)
+        (one_mul k).symm
       (pow_one _).symm).trans (Opens.ext h1.symm)
   have hT' : ∀ g : 𝒜 k, nonvanishingOpen Y (natTensorPow M k) (ψ.toFun k g)
       = nonvanishingOpen Y N (psiSection 𝒜 χ g) := fun g =>
     (hT g).trans (Stacks.AlgebraicGeometry.MorphismToProjUniversal.nonvanishingOpen_psiSection
       𝒜 χ g).symm
   have hle : ∀ g : 𝒜 k, nonvanishingOpen Y (natTensorPow M k) (ψ.toFun k g) ≤ ψ.coveringOpen :=
-    fun g => ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.2 hk
+    fun g => ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.property hk
   refine Stacks.Thickenings.hom_ext_of_opens
     (fun g : 𝒜 k => nonvanishingOpen Y (natTensorPow M k) (ψ.toFun k g)) hle ?_ _ _ fun g => ?_
   · intro x _
@@ -106,21 +107,21 @@ theorem coveringOpen_ι_toProj_classifyingHom (ψ : GradedSections 𝒜 M) {k : 
   · have hVW := (hT' g).le
     have hV := (hT g).le
     have e1 : Y.homOfLE (hle g) ≫ ψ.coveringOpen.ι ≫ toProj 𝒜 (classifyingHom 𝒜 hk χ hgen)
-        = (χ.homogeneousRatios g.2 hV).chartToProj hk := by
+        = (χ.homogeneousRatios g.property hV).chartToProj hk := by
       rw [← Category.assoc, Scheme.homOfLE_ι]
       exact Stacks.AlgebraicGeometry.ProjChartGradedClassifying.homOfLE_toProj_classifyingHom
         𝒜 hk χ hgen g hVW hV
     have e2 : Y.homOfLE (hle g) ≫ ψ.glued
-        = (ψ.homogeneousRatios g.2 le_rfl).chartToProj hk :=
-      ψ.homOfLE_glued_of_pos g.2 hk
+        = (ψ.homogeneousRatios g.property le_rfl).chartToProj hk :=
+      ψ.homOfLE_glued_of_pos g.property hk
     rw [e1, e2]
     congr 1
     refine homogeneousRatios_ext fun n a => ?_
-    show ratioOf N (χ.pow g.2 n) (χ.le_nonvanishingOpen g.2 hV n) (χ.toFun n a)
-      = ratioOf M (ψ.toFun (n * k) ⟨(g : A) ^ n, HomogeneousRatios.pow_mem g.2 n⟩)
-          (ψ.le_nonvanishingOpen_pow g.2 le_rfl n) (ψ.toFun (n * k) a)
-    have hpow : χ.pow g.2 n
-        = (Φ n).hom.app ⊤ (ψ.toFun (n * k) ⟨(g : A) ^ n, HomogeneousRatios.pow_mem g.2 n⟩) :=
+    change ratioOf N (χ.pow g.property n) (χ.le_nonvanishingOpen g.property hV n) (χ.toFun n a)
+      = ratioOf M (ψ.toFun (n * k) ⟨(g : A) ^ n, HomogeneousRatios.pow_mem g.property n⟩)
+          (ψ.le_nonvanishingOpen_pow g.property le_rfl n) (ψ.toFun (n * k) a)
+    have hpow : χ.pow g.property n
+        = (Φ n).hom.app ⊤ (ψ.toFun (n * k) ⟨(g : A) ^ n, HomogeneousRatios.pow_mem g.property n⟩) :=
       (hΦ n _).symm
     have hval : χ.toFun n a = (Φ n).hom.app ⊤ (ψ.toFun (n * k) a) := (hΦ n a).symm
     simp only [hval, hpow]

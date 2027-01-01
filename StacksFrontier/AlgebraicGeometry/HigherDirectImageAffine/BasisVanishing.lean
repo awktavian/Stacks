@@ -83,11 +83,11 @@ theorem eq_zero_of_isZero_on_basis {P Q : (Opens X)ᵒᵖ ⥤ AddCommGrpCat.{u}}
   funext W
   refine ConcreteCategory.hom_ext _ _ fun x => ?_
   obtain ⟨Us, hUs, hW⟩ := Opens.isBasis_iff_cover.mp hB W.unop
-  have hle : ∀ i : Us, (i : Opens X) ≤ W.unop := fun i => hW ▸ le_sSup i.2
+  have hle : ∀ i : Us, (i : Opens X) ≤ W.unop := fun i => hW ▸ le_sSup i.property
   refine TopCat.Sheaf.eq_of_locally_eq' (F := ⟨Q, hQ⟩)
       (fun i : Us => (i : Opens X)) W.unop (fun i => homOfLE (hle i))
       (by rw [hW, sSup_eq_iSup']) _ _ fun i => ?_
-  have h0 : P.map (homOfLE (hle i)).op = 0 := (hP _ (hUs i.2)).eq_zero_of_tgt _
+  have h0 : P.map (homOfLE (hle i)).op = 0 := (hP _ (hUs i.property)).eq_zero_of_tgt _
   rw [← NatTrans.naturality_apply (F := P) φ (homOfLE (hle i)).op x, h0]
   simp
 
@@ -113,7 +113,7 @@ theorem isZero_sheafification_of_isZero_on_basis (P : PresheafOfModules.{u} R.ob
   rw [PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app, Functor.map_zero]
   exact eq_zero_of_isZero_on_basis
     ((CategoryTheory.presheafToSheaf (Opens.grothendieckTopology X)
-      AddCommGrpCat.{u}).obj P.presheaf).2 _ hB hP
+      AddCommGrpCat.{u}).obj P.presheaf).property _ hB hP
 
 end Stacks.Topology.BasisVanishing
 

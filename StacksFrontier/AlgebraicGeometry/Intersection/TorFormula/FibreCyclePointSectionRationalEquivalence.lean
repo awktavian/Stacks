@@ -322,7 +322,7 @@ of Tag 02S4 applies to it verbatim: when the projection `W ⟶ X` keeps the delt
 Stacks 02RT, and when it drops it the pushforward of every principal divisor is zero. -/
 theorem pointFiberCycle_rationallyEquivalent_infinityFiberCycle [IsIntegral W.subscheme]
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f)) :
     RationallyEquivalent C f k
@@ -362,7 +362,7 @@ If `W` meets the infinity section properly the two differences `[W_a]_k - [W_∞
 cycles vanish because the section at a point of the affine chart misses the infinity section. -/
 theorem pointFiberCycles_rationallyEquivalent [IsIntegral W.subscheme] (t' : Γ(C.S, ⊤))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t))
     (hT' : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t')) :
     RationallyEquivalent C f k
@@ -402,7 +402,7 @@ theorem sub_properPushforward_intersectionProductCycle_pointSection_mem_rational
     (_hne : t ≠ t') (hY : IsRegular (projectiveLineProduct p))
     (hd : topologicalKrullDim (projectiveLineProduct p) ≤ (d : WithBot ℕ∞))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t))
     (hT' : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t'))
     (hWD : schemeDeltaDimension C ((W ⊔ (pointSection p t).ker).subschemeι ≫
@@ -451,7 +451,7 @@ theorem sub_properPushforward_intersectionProductCycle_pointInfinity_mem_rationa
     (hY : IsRegular (projectiveLineProduct p))
     (hd : topologicalKrullDim (projectiveLineProduct p) ≤ (d : WithBot ℕ∞))
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p))
     (hWD : schemeDeltaDimension C ((W ⊔ (pointSection p t).ker).subschemeι ≫
@@ -516,7 +516,7 @@ theorem
   sub_properPushforward_intersectionProductCycle_pointSection_mem_rationalEquivalences_of_isRegular
     (hne : t ≠ t')
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t))
     (hT' : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t'))
     (hWD : schemeDeltaDimension C ((W ⊔ (pointSection p t).ker).subschemeι ≫
@@ -566,7 +566,7 @@ infinity, for a nonsingular variety.** Nothing is assumed about the ambient fami
 theorem
   sub_properPushforward_intersectionProductCycle_pointInfinity_mem_rationalEquivalences_of_isRegular
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p))
     (hWD : schemeDeltaDimension C ((W ⊔ (pointSection p t).ker).subschemeι ≫

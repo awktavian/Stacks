@@ -158,9 +158,9 @@ theorem imageSieve_iSup_mem_comp {ι : Type*} {A B' : ι → Cᵒᵖ ⥤ Type w}
   rintro V'' d ⟨y, hy⟩
   simp only [Sieve.pullback_apply, iSup, Sieve.sSup_apply, Set.mem_range]
   refine ⟨_, ⟨i, rfl⟩, y, ?_⟩
-  show (ψ i ≫ φ i).app (Opposite.op V'') y = F.map (d ≫ c).op s
+  change (ψ i ≫ φ i).app (Opposite.op V'') y = F.map (d ≫ c).op s
   rw [NatTrans.comp_app, types_comp_apply, hy, (φ i).naturality_apply d.op z, hz,
-    ← FunctorToTypes.map_comp_apply]
+    ← Functor.map_comp_apply]
   rfl
 
 end Sieves
@@ -257,7 +257,7 @@ theorem exists_chart_of_etaleChartFamily {E : FppfSheaf B S hS}
     { comp_mem := fun f₁ f₂ h₁ h₂ => by
         have _ : Etale ((BigFppfOver.toScheme B S hS).map f₁) := h₁
         have _ : Etale ((BigFppfOver.toScheme B S hS).map f₂) := h₂
-        show Etale ((BigFppfOver.toScheme B S hS).map (f₁ ≫ f₂))
+        change Etale ((BigFppfOver.toScheme B S hS).map (f₁ ≫ f₂))
         rw [Functor.map_comp]
         infer_instance }
   -- the base changes of the members along `t`, and the points of `W'` they meet
@@ -300,9 +300,9 @@ theorem exists_chart_of_etaleChartFamily {E : FppfSheaf B S hS}
   -- an affine open of the chosen member around a chosen preimage of the point
   have hchoice : ∀ x : (BigFppfOver.toScheme B S hS).obj W',
       ∃ (A : ((BigFppfOver.toScheme B S hS).obj (Zt (idx x))).affineOpens)
-        (z : (BigFppfOver.toScheme B S hS).obj ((hge (idx x)).rep.pullback t)) (a : A.1),
+        (z : (BigFppfOver.toScheme B S hS).obj ((hge (idx x)).rep.pullback t)) (a : A.val),
         (BigFppfOver.toScheme B S hS).map ((hge (idx x)).rep.snd t) z = x ∧
-        A.1.ι a = (BigFppfOver.toScheme B S hS).map ((hge (idx x)).rep.fst' t) z := by
+        A.val.ι a = (BigFppfOver.toScheme B S hS).map ((hge (idx x)).rep.fst' t) z := by
     intro x
     obtain ⟨z, hz⟩ := hidx x
     obtain ⟨A, hA, hzA, -⟩ := exists_isAffineOpen_mem_and_subset
@@ -311,13 +311,13 @@ theorem exists_chart_of_etaleChartFamily {E : FppfSheaf B S hS}
     exact ⟨⟨A, hA⟩, z, ⟨_, hzA⟩, hz, by simp⟩
   choose Aff pz pt hpzq hpt using hchoice
   have hoiAff : ∀ x : (BigFppfOver.toScheme B S hS).obj W',
-      AlgebraicGeometry.IsOpenImmersion (Aff x).1.ι := fun _ => inferInstance
+      AlgebraicGeometry.IsOpenImmersion (Aff x).val.ι := fun _ => inferInstance
   let V := fun x : (BigFppfOver.toScheme B S hS).obj W' =>
-    Space.openSubobject B S hS (Zt (idx x)) (Aff x).1.ι (hoiAff x)
+    Space.openSubobject B S hS (Zt (idx x)) (Aff x).val.ι (hoiAff x)
   let k : ∀ x, V x ⟶ Zt (idx x) := fun x =>
-    Space.openSubobjectHom B S hS (Zt (idx x)) (Aff x).1.ι (hoiAff x)
-  have hkxmap : ∀ x, (BigFppfOver.toScheme B S hS).map (k x) = (Aff x).1.ι := fun x =>
-    Space.toScheme_map_openSubobjectHom B S hS (Zt (idx x)) (Aff x).1.ι (hoiAff x)
+    Space.openSubobjectHom B S hS (Zt (idx x)) (Aff x).val.ι (hoiAff x)
+  have hkxmap : ∀ x, (BigFppfOver.toScheme B S hS).map (k x) = (Aff x).val.ι := fun x =>
+    Space.toScheme_map_openSubobjectHom B S hS (Zt (idx x)) (Aff x).val.ι (hoiAff x)
   have hkxoi : ∀ x, AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map (k x)) :=
     fun x => by rw [hkxmap x]; exact hoiAff x
   have hfxe : ∀ x, (Space.etaleOnSite B S hS).relative uliftYoneda.{u + 1}
@@ -327,7 +327,7 @@ theorem exists_chart_of_etaleChartFamily {E : FppfSheaf B S hS}
       (Space.relative_uliftYoneda_map B S hS _ _ inferInstance) (hge (idx x))
   have hsizeV : ∀ x, ((BigFppfOver.toScheme B S hS).obj (V x)).size ≤
       ((BigFppfOver.toScheme B S hS).obj W').size := fun x => by
-    have : IsAffine (V x).left.obj := (Aff x).2
+    have : IsAffine (V x).left.obj := (Aff x).property
     exact affineChart_size_le' B S hS W' (V x) t ht _
       (MorphismProperty.relative_monotone
         (inverseImage_etale_le_locallyOfFiniteType B S hS) _ (hfxe x))
@@ -384,7 +384,7 @@ theorem exists_chart_of_etaleChartFamily {E : FppfSheaf B S hS}
   have hcomp : (Sigma.desc fun x => uliftYoneda.{u + 1}.map (kk x)) ≫ qc =
       Sigma.desc fun x => uliftYoneda.{u + 1}.map (k x) ≫ g (idx x) := by
     refine Sigma.hom_ext _ _ fun x => ?_
-    rw [← Category.assoc, Sigma.ι_desc, Sigma.ι_desc, hkq x]
+    rw [← Category.assoc, Sigma.ι_comp_desc, Sigma.ι_comp_desc, hkq x]
   have : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS)
       ((Sigma.desc fun x => uliftYoneda.{u + 1}.map (kk x)) ≫ qc) := by
     rw [hcomp]; exact hfxls
@@ -409,10 +409,10 @@ theorem exists_chart_of_etaleChartFamily {E : FppfSheaf B S hS}
       mem₀ := by
         rw [Scheme.presieve₀_mem_precoverage_iff]
         exact ⟨hcovk, hopenk⟩ } fun x => ?_
-  show P ((BigFppfOver.toScheme B S hS).map (kk x) ≫
+  change P ((BigFppfOver.toScheme B S hS).map (kk x) ≫
     (BigFppfOver.toScheme B S hS).map (uliftYoneda.{u + 1}.preimage (qc ≫ π)))
   rw [← Functor.map_comp, hkkwc x, Functor.map_comp, hkxmap x]
-  exact IsZariskiLocalAtSource.comp (hwP (idx x)) (Aff x).1.ι
+  exact IsZariskiLocalAtSource.comp (hwP (idx x)) (Aff x).val.ι
 
 /-- **A chart of every base change, from a jointly surjective étale family which is locally of
 finite type over the target.** Let `f : X ⟶ Y` be a morphism of fppf sheaves on the big fppf
@@ -452,7 +452,7 @@ theorem exists_schemeChart_pullback_of_etaleFamily {X Y : FppfSheaf B S hS} (f :
   let : HasColimitsOfSize.{u + 1, u + 1} (FppfSheaf B S hS) := Sheaf.instHasColimitsOfSize
   have hEsheaf : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (pullback ξ f.hom) :=
     Presheaf.isSheaf_pullback _ ξ f.hom
-      (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS T).isSheaf X.cond Y.cond
+      (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS T).isSheaf X.property Y.property
   choose Zt β hβS hβE hge using fun i =>
     exists_memberChart_pullback B S hS f (p i) (hp i) (hlft i).1 T ξ
   -- each member chart is locally of finite type over `T`
@@ -525,10 +525,10 @@ theorem IsLocallyOfFiniteType.of_etaleFamily {X Y : FppfSheaf B S hS} (f : X ⟶
     obtain ⟨Z, -, q, -, hqs, hqe, -⟩ := hchart T ξ
     exact Space.isAlgebraicSpaceULift_of_relative_surjective_etale B S hS
       (Presheaf.isSheaf_pullback _ ξ f.hom
-        (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS T).isSheaf X.cond Y.cond)
+        (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS T).isSheaf X.property Y.property)
       (Space.isAlgebraicSpaceULift_uliftYoneda.{u + 1} B S hS Z) q hqs hqe
   refine ⟨hrepf, fun T ξ => ?_⟩
-  show Space.IsLocallyOfFiniteTypeULift.{u + 1} B S hS (pullback.fst ξ f.hom)
+  change Space.IsLocallyOfFiniteTypeULift.{u + 1} B S hS (pullback.fst ξ f.hom)
   obtain ⟨Z, w, q, hfac, hqs, hqe, hwlft⟩ := hchart T ξ
   refine Space.holdsOnEveryEtaleChartULift_of_surjectiveChart B S hS
     (@AlgebraicGeometry.LocallyOfFiniteType.{u})

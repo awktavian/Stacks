@@ -76,7 +76,7 @@ variable {X Y : Scheme.{u}} {f : X ⟶ Y}
 /-- The orbit of a point `v` of the underlying scheme of a descent datum relative to the
 one-element family `{f}`: the points of that scheme obtained by applying the gluing isomorphism
 to the points of `V ×_Y X` lying over `v` and taking the second projection. -/
-def orbit (D : DescentData (S := Y) (X := fun _ : Unit ↦ X) (fun _ ↦ f))
+noncomputable def orbit (D : DescentData (S := Y) (X := fun _ : Unit ↦ X) (fun _ ↦ f))
     (v : (D.obj ()).left) : Set (D.obj ()).left :=
   (fun z ↦ pullback.snd f ((D.obj ()).hom ≫ f) ((D.gluingPullbackIso () ()).hom z)) ''
     (pullback.fst ((D.obj ()).hom ≫ f) f ⁻¹' {v})
@@ -126,7 +126,7 @@ theorem exists_isAffineOpen_insert_orbit [IsFinite f]
   obtain ⟨n, hn⟩ : ∃ n, S.card = n + 1 := ⟨S.card - 1, by omega⟩
   set g : Fin (n + 1) → (D.obj ()).left :=
     fun i ↦ ((S.equivFin.symm (Fin.cast hn.symm i) : {x // x ∈ S}) : (D.obj ()).left) with hg
-  have hgmem : ∀ i, g i ∈ S := fun i ↦ (S.equivFin.symm (Fin.cast hn.symm i)).2
+  have hgmem : ∀ i, g i ∈ S := fun i ↦ (S.equivFin.symm (Fin.cast hn.symm i)).property
   have hsurj : ∀ x ∈ S, ∃ i, g i = x := by
     intro x hx
     refine ⟨Fin.cast hn (S.equivFin ⟨x, hx⟩), ?_⟩

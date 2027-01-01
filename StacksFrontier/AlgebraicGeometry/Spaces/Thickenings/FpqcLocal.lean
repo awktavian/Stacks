@@ -71,7 +71,7 @@ theorem isThickeningHom_iff_isClosedImmersion_and_isSurjective
   have : Mono f.hom := mono_of_isClosedImmersion B S hS f.hom hci
   have hsurjRange : Function.Surjective
       (pointsMap B S hS (Subfunctor.range f.hom).toFunctor (Subfunctor.range f.hom).ι) :=
-    Function.Surjective.of_comp (g := pointsMap B S hS X.1 (Subfunctor.toRange f.hom))
+    Function.Surjective.of_comp (g := pointsMap B S hS X.obj (Subfunctor.toRange f.hom))
       (by rwa [← pointsMap_comp, Subfunctor.toRange_ι])
   refine (isThickeningHom_iff_of_mono f).mpr
     ⟨⟨isAlgebraicSpace_of_iso B S hS (asIso (Subfunctor.toRange f.hom)) X.property, ?_⟩,
@@ -97,11 +97,11 @@ theorem isThickeningHom_id (X : AlgebraicSpaces B S hS) :
       (@_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)) :=
     MorphismProperty.RespectsIso.inverseImage _ _
-  have hci : IsClosedImmersion B S hS (𝟙 X.1) :=
+  have hci : IsClosedImmersion B S hS (𝟙 X.obj) :=
     MorphismProperty.relative.of_exists fun a g =>
       ⟨a, g, 𝟙 a, by simpa using IsPullback.of_id_snd, hid a⟩
   refine (isThickeningHom_iff_isClosedImmersion_and_isSurjective B S hS (𝟙 X)).mpr ⟨hci, ?_⟩
-  show Function.Surjective (pointsMap B S hS X.1 (𝟙 X.1))
+  change Function.Surjective (pointsMap B S hS X.obj (𝟙 X.obj))
   simpa only [pointsMap_id] using Function.surjective_id
 
 /-- Being a thickening is fpqc local on the base for morphisms of algebraic spaces over `S`: a

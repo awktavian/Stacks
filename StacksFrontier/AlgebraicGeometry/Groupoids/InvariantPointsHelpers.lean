@@ -47,7 +47,7 @@ theorem exists_ringHom_comp_eq_of_isIntegral {C A k : Type u} [CommRing C] [Comm
     (c : C →+* k) : ∃ h : A →+* k, h.comp f = c := by
   let _ : Algebra C A := f.toAlgebra
   have hp : (RingHom.ker c).IsPrime := RingHom.ker_isPrime c
-  obtain ⟨q, hq⟩ := integral_overring_surjective f hf hinj ⟨RingHom.ker c, hp⟩
+  obtain ⟨q, hq⟩ := RingHom.IsIntegral.comap_surjective (f := f) hf hinj ⟨RingHom.ker c, hp⟩
   have hcomap : q.asIdeal.comap f = RingHom.ker c := by
     simpa [PrimeSpectrum.comap_asIdeal] using congrArg PrimeSpectrum.asIdeal hq
   let cbar : (C ⧸ q.asIdeal.comap f) →+* k :=
@@ -55,7 +55,7 @@ theorem exists_ringHom_comp_eq_of_isIntegral {C A k : Type u} [CommRing C] [Comm
   let _ : Algebra (C ⧸ q.asIdeal.comap f) (A ⧸ q.asIdeal) :=
     (Ideal.quotientMap q.asIdeal f le_rfl).toAlgebra
   let _ : Algebra (C ⧸ q.asIdeal.comap f) k := cbar.toAlgebra
-  have _ : q.asIdeal.IsPrime := q.2
+  have _ : q.asIdeal.IsPrime := q.isPrime
   let _ : IsDomain (A ⧸ q.asIdeal) := Ideal.Quotient.isDomain q.asIdeal
   let _ : IsDomain (C ⧸ q.asIdeal.comap f) := Ideal.Quotient.isDomain (q.asIdeal.comap f)
   let _ : Algebra.IsIntegral (C ⧸ q.asIdeal.comap f) (A ⧸ q.asIdeal) :=
@@ -75,7 +75,7 @@ theorem exists_ringHom_comp_eq_of_isIntegral {C A k : Type u} [CommRing C] [Comm
     Module.isTorsionFree_iff_algebraMap_injective.2 hcbar
   let φ : (A ⧸ q.asIdeal) →ₐ[C ⧸ q.asIdeal.comap f] k := IsAlgClosed.lift
   refine ⟨φ.toRingHom.comp (Ideal.Quotient.mk q.asIdeal), RingHom.ext fun x ↦ ?_⟩
-  show φ (algebraMap (C ⧸ q.asIdeal.comap f) (A ⧸ q.asIdeal)
+  change φ (algebraMap (C ⧸ q.asIdeal.comap f) (A ⧸ q.asIdeal)
     (Ideal.Quotient.mk (q.asIdeal.comap f) x)) = c x
   rw [AlgHom.commutes]
   exact congrArg (fun z ↦ z) (Ideal.Quotient.lift_mk _ _ _)
@@ -92,7 +92,7 @@ theorem exists_ringHom_to_algClosed_of_maximal {k D : Type u} [Field k] [IsAlgCl
     (RingHom.injective _) (RingHom.id k)
   refine ⟨g.comp (Ideal.Quotient.mk m.asIdeal), RingHom.ext fun x ↦ ?_, fun x hx ↦ ?_⟩
   · simpa using RingHom.congr_fun hg x
-  · show g (Ideal.Quotient.mk m.asIdeal x) = 0
+  · change g (Ideal.Quotient.mk m.asIdeal x) = 0
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx, map_zero]
 
 /-- An element of a ring over an algebraically closed field whose linear polynomial has a

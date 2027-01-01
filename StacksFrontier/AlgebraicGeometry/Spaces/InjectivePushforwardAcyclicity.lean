@@ -57,12 +57,13 @@ here.
 * [Stacks Project, Tag 0731](https://stacks.math.columbia.edu/tag/0731)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Topos.AbelianPushforward
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -86,25 +87,25 @@ sets on the nose, and `Stacks.Cohomology.abelianSheafNatIsoOfUnderlying` lifts t
 the underlying sheaves of sets to the abelian sheaves. -/
 def modulePushforwardToSheafIso (f : X ⟶ Y) :
     modulePushforward B S hS f ⋙ SheafOfModules.toSheaf _ ≅
-      SheafOfModules.toSheaf _ ⋙ abelianPushforward (smallEtaleRingedSite B S hS X.1 X.2).J
+      SheafOfModules.toSheaf _ ⋙ abelianPushforward (smallEtaleRingedSite B S hS X.obj X.property).J
         (smallToposMorphismTypeU B S hS f) := by
   have := modulePushforward_additive B S hS f
-  have : HasZeroObject (Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u}) :=
+  have : HasZeroObject (Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u}) :=
     hasZeroObject_of_hasTerminal_object
-  have : HasZeroObject (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u}) :=
+  have : HasZeroObject (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u}) :=
     hasZeroObject_of_hasTerminal_object
   have : (Sites.abelianInverseImage (smallToposMorphismTypeU B S hS f)).PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_preserves_terminal_object
   have : (Sites.abelianInverseImage (smallToposMorphismTypeU B S hS f)).Additive :=
     Functor.additive_of_preserves_binary_products _
-  have h : (abelianPushforward (SmallEtale.topology B S hS X.1)
+  have h : (abelianPushforward (SmallEtale.topology B S hS X.obj)
       (smallToposMorphismTypeU B S hS f)).Additive :=
     (abelianInverseImageAdjPushforward _ (smallToposMorphismTypeU B S hS f)).right_adjoint_additive
-  have : (abelianPushforward (smallEtaleRingedSite B S hS X.1 X.2).J
-      (K := (smallEtaleRingedSite B S hS Y.1 Y.2).J)
+  have : (abelianPushforward (smallEtaleRingedSite B S hS X.obj X.property).J
+      (K := (smallEtaleRingedSite B S hS Y.obj Y.property).J)
       (smallToposMorphismTypeU B S hS f)).Additive := h
   exact Stacks.Cohomology.abelianSheafNatIsoOfUnderlying
-    (smallEtaleRingedSite B S hS Y.1 Y.2).J _ _ (Iso.refl _)
+    (smallEtaleRingedSite B S hS Y.obj Y.property).J _ _ (Iso.refl _)
 
 /-- **Stacks 072Z for algebraic spaces.**  For a morphism `f : X ⟶ Y` of algebraic spaces and an
 injective `𝒪_X`-module `𝓘`, the abelian sheaf underlying `f_*𝓘` is totally acyclic: its
@@ -113,15 +114,16 @@ cohomology over every sheaf of sets on the small étale site of `Y` vanishes in 
 This is `Stacks.Cohomology.isTotallyAcyclic_abelianPushforward_of_injective` for the morphism of
 small étale topoi of `f`, read through `AlgebraicGeometry.Space.modulePushforwardToSheafIso`. -/
 theorem isTotallyAcyclic_modulePushforward_of_injective (f : X ⟶ Y)
-    (Z : Modules.{u, u} B S hS X.1 X.2) [hZ : Injective Z] :
-    Stacks.Cohomology.IsTotallyAcyclic (smallEtaleRingedSite B S hS Y.1 Y.2).J
+    (Z : Modules.{u, u} B S hS X.obj X.property) [hZ : Injective Z] :
+    Stacks.Cohomology.IsTotallyAcyclic (smallEtaleRingedSite B S hS Y.obj Y.property).J
       ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS f).obj Z)) := by
   intro K p hp
   refine subsingleton_ext_of_iso_right ((modulePushforwardToSheafIso B S hS f).app Z) p ?_
   exact Stacks.Cohomology.isTotallyAcyclic_abelianPushforward_of_injective
-    (J := (smallEtaleRingedSite B S hS X.1 X.2).J) (K := (smallEtaleRingedSite B S hS Y.1 Y.2).J)
+    (J := (smallEtaleRingedSite B S hS X.obj X.property).J) (K :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).J)
     (smallToposMorphismTypeU B S hS f) (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite
-        B S hS X.1 X.2).O)
+        B S hS X.obj X.property).O)
     Z K p hp
 
 /-- **The direct image of an injective module is acyclic for global sections.**  For a morphism
@@ -132,14 +134,15 @@ totally acyclic module is acyclic for global sections by
 `Stacks.Cohomology.isZero_rightDerived_globalSectionsFunctor_of_isTotallyAcyclic`
 (Stacks 0731, part (3)). -/
 theorem acyclic_globalSectionsFunctor_modulePushforward_of_injective (f : X ⟶ Y)
-    (Z : Modules.{u, u} B S hS X.1 X.2) [Injective Z] :
-    have := enoughInjectives_modules B S hS Y.1 Y.2
+    (Z : Modules.{u, u} B S hS X.obj X.property) [Injective Z] :
+    have := enoughInjectives_modules B S hS Y.obj Y.property
     Stacks.RightDerivedComp.acyclic (Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1,
-      u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      u, u, u}
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
       ((modulePushforward B S hS f).obj Z) := by
   intro _ n hn
   exact Stacks.Cohomology.isZero_rightDerived_globalSectionsFunctor_of_isTotallyAcyclic
-    (smallEtaleRingedSite B S hS Y.1 Y.2).J _ _
+    (smallEtaleRingedSite B S hS Y.obj Y.property).J _ _
     (isTotallyAcyclic_modulePushforward_of_injective B S hS f Z) n hn
 
 end AlgebraicGeometry.Space

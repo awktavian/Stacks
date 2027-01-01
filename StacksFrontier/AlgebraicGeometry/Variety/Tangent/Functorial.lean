@@ -127,7 +127,7 @@ noncomputable def tangentDerivationMap (h : f ≫ q = p) [IsIso (f.residueFieldM
         intro r a v
         change r * ((Y.residue (f x) a) * v) = (Y.residue (f x) a) * (r * v)
         ring⟩
-  refine ⟨{ toFun := fun a ↦ (inv (f.residueFieldMap x)).hom (D.1 (f.stalkMap x a))
+  refine ⟨{ toFun := fun a ↦ (inv (f.residueFieldMap x)).hom (D.val (f.stalkMap x a))
             map_add' := by intro a b; simp
             map_smul' := by
               intro r a
@@ -135,31 +135,31 @@ noncomputable def tangentDerivationMap (h : f ≫ q = p) [IsIso (f.residueFieldM
             map_one_eq_zero' := by simp
             leibniz' := ?_ }, ?_⟩
   · intro a b
-    change (inv (f.residueFieldMap x)).hom (D.1 (f.stalkMap x (a * b))) =
+    change (inv (f.residueFieldMap x)).hom (D.val (f.stalkMap x (a * b))) =
       (Y.residue (f x) a) * _ + (Y.residue (f x) b) * _
     rw [map_mul]
-    have hl := D.1.leibniz (f.stalkMap x a) (f.stalkMap x b)
-    change D.1 (f.stalkMap x a * f.stalkMap x b) =
-      (X.residue x (f.stalkMap x a)) * D.1 (f.stalkMap x b) +
-        (X.residue x (f.stalkMap x b)) * D.1 (f.stalkMap x a) at hl
+    have hl := D.val.leibniz (f.stalkMap x a) (f.stalkMap x b)
+    change D.val (f.stalkMap x a * f.stalkMap x b) =
+      (X.residue x (f.stalkMap x a)) * D.val (f.stalkMap x b) +
+        (X.residue x (f.stalkMap x b)) * D.val (f.stalkMap x a) at hl
     rw [hl, map_add, map_mul, map_mul, inv_residueFieldMap_residue f x a,
       inv_residueFieldMap_residue f x b]
     rfl
   · subst h
     intro s
     change (inv (f.residueFieldMap x)).hom
-      (D.1 (f.stalkMap x (q.stalkMap (f x) s))) = 0
+      (D.val (f.stalkMap x (q.stalkMap (f x) s))) = 0
     have hc : (f ≫ q).stalkMap x s = f.stalkMap x (q.stalkMap (f x) s) := by
       rw [Scheme.Hom.stalkMap_comp]; rfl
-    have he : D.1 (f.stalkMap x (q.stalkMap (f x) s)) = 0 := hc ▸ D.property s
+    have he : D.val (f.stalkMap x (q.stalkMap (f x) s)) = 0 := hc ▸ D.property s
     rw [he, map_zero]
 
 /-- The derivation `tangentDerivationMap f p q x h D` sends `a` to the image of
 `D (f.stalkMap x a)` under the inverse of the residue-field extension. -/
 lemma tangentDerivationMap_val_apply (h : f ≫ q = p) [IsIso (f.residueFieldMap x)]
     (D : tangentDerivations p x) (a : Y.presheaf.stalk (f x)) :
-    (tangentDerivationMap f p q x h D).1 a =
-      (inv (f.residueFieldMap x)).hom (D.1 (f.stalkMap x a)) := rfl
+    (tangentDerivationMap f p q x h D).val a =
+      (inv (f.residueFieldMap x)).hom (D.val (f.stalkMap x a)) := rfl
 
 /-- The map on tangent derivations is additive. -/
 lemma tangentDerivationMap_add (h : f ≫ q = p) [IsIso (f.residueFieldMap x)]
@@ -172,9 +172,9 @@ lemma tangentDerivationMap_add (h : f ≫ q = p) [IsIso (f.residueFieldMap x)]
     Module.compHom _ (Y.residue (f x)).hom
   refine Subtype.ext (Derivation.ext fun a ↦ ?_)
   rw [tangentDerivationMap_val_apply]
-  show (inv (f.residueFieldMap x)).hom (D.1 (f.stalkMap x a) + E.1 (f.stalkMap x a)) =
-    (inv (f.residueFieldMap x)).hom (D.1 (f.stalkMap x a)) +
-      (inv (f.residueFieldMap x)).hom (E.1 (f.stalkMap x a))
+  change (inv (f.residueFieldMap x)).hom (D.val (f.stalkMap x a) + E.val (f.stalkMap x a)) =
+    (inv (f.residueFieldMap x)).hom (D.val (f.stalkMap x a)) +
+      (inv (f.residueFieldMap x)).hom (E.val (f.stalkMap x a))
   exact map_add _ _ _
 
 /-- The map on tangent derivations is semilinear over the inverse of the residue-field
@@ -189,9 +189,9 @@ lemma tangentDerivationMap_smul (h : f ≫ q = p) [IsIso (f.residueFieldMap x)]
     Module.compHom _ (Y.residue (f x)).hom
   refine Subtype.ext (Derivation.ext fun a ↦ ?_)
   rw [tangentDerivationMap_val_apply]
-  show (inv (f.residueFieldMap x)).hom (r * D.1 (f.stalkMap x a)) =
+  change (inv (f.residueFieldMap x)).hom (r * D.val (f.stalkMap x a)) =
     (inv (f.residueFieldMap x)).hom r *
-      (inv (f.residueFieldMap x)).hom (D.1 (f.stalkMap x a))
+      (inv (f.residueFieldMap x)).hom (D.val (f.stalkMap x a))
   exact map_mul _ _ _
 
 /-- The tangent map of a morphism over `S`, with the scalar fields identified by the canonical
@@ -226,18 +226,18 @@ theorem tangentMap_apply (h : f ≫ q = p) (x : X) [IsIso (f.residueFieldMap x)]
       (tangentDerivationMap f p q x h (dottedToDerivation p x θ)) =
       f.stalkMap x ≫ dottedStalkHom p x θ ≫ CommRingCat.ofHom α := by
     ext a
-    · show Y.residue (f x) a =
+    · change Y.residue (f x) a =
         TrivSqZeroExt.fst (α (dottedStalkHom p x θ (f.stalkMap x a)))
       rw [hα₀, show TrivSqZeroExt.fst (dottedStalkHom p x θ (f.stalkMap x a)) =
         X.residue x (f.stalkMap x a) from congrArg
           (fun g : X.presheaf.stalk x ⟶ X.residueField x ↦ g (f.stalkMap x a))
           (dottedStalkHom_fst p x θ), inv_residueFieldMap_residue f x a]
-    · show (inv (f.residueFieldMap x)).hom
-          ((dottedToDerivation p x θ).1 (f.stalkMap x a)) =
+    · change (inv (f.residueFieldMap x)).hom
+          ((dottedToDerivation p x θ).val (f.stalkMap x a)) =
         TrivSqZeroExt.snd (α (dottedStalkHom p x θ (f.stalkMap x a)))
       rw [hα₁]
       rfl
-  show Spec.map (derivationStalkHom q (f x)
+  change Spec.map (derivationStalkHom q (f x)
     (tangentDerivationMap f p q x h (dottedToDerivation p x θ))) ≫
       Y.fromSpecStalk (f x) = Spec.map (CommRingCat.ofHom α) ≫ θ.val ≫ f
   rw [hstalk, ← dottedStalkHom_spec p x θ, Category.assoc,

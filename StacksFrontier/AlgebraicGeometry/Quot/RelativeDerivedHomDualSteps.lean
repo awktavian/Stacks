@@ -70,11 +70,18 @@ the propositions.
 * [Stacks Project, Tag 0BCD](https://stacks.math.columbia.edu/tag/0BCD)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -107,9 +114,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `AlgebraicGeometry.Space.RelativeDerivedHomDualNaturality` mention need. -/
 theorem hasColimitsOfShape_discrete_nat_derivedModules (X : AlgebraicSpaces B S hS) :
     HasColimitsOfShape (Discrete ℕ) (derivedModules B S hS X) :=
-  have := isGrothendieckAbelian_modules B S hS X.1 X.2
+  have := isGrothendieckAbelian_modules B S hS X.obj X.property
   have := Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
-    (Modules.{u, u} B S hS X.1 X.2) (ULift.{u} ℕ)
+    (Modules.{u, u} B S hS X.obj X.property) (ULift.{u} ℕ)
   hasColimitsOfShape_of_equivalence (Discrete.equivalence Equiv.ulift)
 
 /-! ### Inputs not yet proved here -/
@@ -121,12 +128,12 @@ an object `K` of `D(𝒪_X)` is pseudo-coherent if and only if `K = hocolim Kₙ
 perfect objects `Kₙ` whose coprojections `cₙ : Kₙ ⟶ K` are isomorphisms on `τ_{≥ -(n+1)}`. -/
 def PseudoCoherentHomotopyColimitApproximation : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) (X : AlgebraicSpaces B S hS),
-    IsQuasiCompactSpace B S hS X.1 → IsAbsolutelyQuasiSeparated B S hS hZ X.1 →
+    IsQuasiCompactSpace B S hS X.obj → IsAbsolutelyQuasiSeparated B S hS hZ X.obj →
     ∀ K : derivedModules B S hS X,
       haveI := hasColimitsOfShape_discrete_nat_derivedModules B S hS X
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K ↔
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K ↔
         ∃ (F : ℕ ⥤ derivedModules B S hS X) (c : ∀ n, F.obj n ⟶ K),
-          (∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (F.obj n)) ∧
+          (∀ n, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (F.obj n)) ∧
             (∀ n : ℕ,
               IsIso ((DerivedCategory.TStructure.t.truncGE (-((n : ℤ) + 1))).map (c n))) ∧
               IsHomotopyColimitWith F K c
@@ -142,7 +149,8 @@ def RelativelyPerfectPushforwardBaseChange : Prop :=
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (E : derivedModules B S hS X),
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+      (smallEtaleRingedSite B S hS Y.obj
+          Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
         ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
           (hpb : IsPullback g' f' f g),
           IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E)
@@ -153,7 +161,7 @@ morphism `f : X ⟶ Y` of algebraic spaces locally of finite presentation, `K �
 def TensorPerfectRelativelyPerfect : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom) (K M : derivedModules B S hS X),
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K →
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K →
     IsPerfectRelativeToCanonical B S hS f hflat hlfp M →
     IsPerfectRelativeToCanonical B S hS f hflat hlfp
       (((smallEtaleDerivedTensor B S hS X).obj K).obj M)
@@ -178,7 +186,7 @@ pullback, and `R𝓗om` out of it into `L(g')^*E` lives in degrees `≥ a₀ - k
 preserves. -/
 def RelativelyPerfectHomWindow : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
-    IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
+    IsQuasiCompactSpace B S hS Y.obj → IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
     IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (E : derivedModules B S hS X),
@@ -186,12 +194,14 @@ def RelativelyPerfectHomWindow : Prop :=
       ∃ a : ℤ, ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y),
         IsPullback g' f' f g →
         ∀ {A A' : derivedModules B S hS X} (φ : A ⟶ A'),
-          (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect A →
-          (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect A' →
+          (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect A →
+          (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect A' →
           ∀ k : ℤ, (∀ i : ℤ, k ≤ i →
-              IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).map φ)) →
+              IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property)
+                  i).map φ)) →
             ∀ i : ℤ, i ≤ a - k →
-              IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).map
+              IsIso ((DerivedCategory.homologyFunctor
+                  (Modules.{u, u} B S hS Y'.obj Y'.property) i).map
                 ((spaceDerivedPushforward B S hS f').map
                   (((smallEtaleDerivedSheafHom B S hS X').map
                     (((smallEtaleDerivedPullbackData B S hS).pull g').map φ).op).app
@@ -209,16 +219,16 @@ for some `m`; its dual then lives in degrees `≤ -j`, and `M^∨ ⟶ M'^∨` si
 triangle with it. -/
 def PerfectDualIsoOfFieldFibres : Prop :=
   ∀ (Y : AlgebraicSpaces B S hS) {M M' : derivedModules B S hS Y} (ψ : M' ⟶ M),
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect M →
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect M' →
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect M →
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect M' →
     ∀ j : ℤ,
       (∀ T₀ : SchemesOver Y, Stack.IsFieldObject B S hS T₀.left → ∀ i : ℤ, i ≤ j →
         IsIso ((DerivedCategory.homologyFunctor
-          (Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj T₀.left).1
-            ((schemeSpaceFunctor B S hS).obj T₀.left).2) i).map
+          (Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj T₀.left).obj
+            ((schemeSpaceFunctor B S hS).obj T₀.left).property) i).map
           (((smallEtaleDerivedPullbackData B S hS).pull T₀.hom).map ψ))) →
       ∀ i : ℤ, -j < i →
-        IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).map
+        IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).map
           (((smallEtaleDerivedSheafHom B S hS Y).map ψ.op).app (structureObject B S hS Y)))
 
 /-- **Derived pullback commutes with derived internal Hom out of perfect objects, along an inverse
@@ -232,7 +242,7 @@ which is natural in `A` and an isomorphism for `A` perfect (locally `A` is a fin
 finite free modules). -/
 def PullSheafHomPerfectSystemIso : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) (F : ℕ ⥤ derivedModules B S hS Y),
-    (∀ n, (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect (F.obj n)) →
+    (∀ n, (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect (F.obj n)) →
     ∀ E : derivedModules B S hS Y,
       Nonempty (F.op ⋙ (smallEtaleDerivedSheafHom B S hS Y).flip.obj E ⋙
           (smallEtaleDerivedPullbackData B S hS).pull g ≅
@@ -261,25 +271,25 @@ scheme `T`, both sides are the limit of `Hom(K_{n,T}, E_T) = H⁰(T, Lg^*Mₙ) =
 these identifications are natural in `T` because the base change maps are the canonical ones. -/
 def RelativeDerivedHomDualNaturality : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
-    IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
+    IsQuasiCompactSpace B S hS Y.obj → IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
     IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
       haveI := hasColimitsOfShape_discrete_nat_derivedModules B S hS X
       haveI := hasColimitsOfShape_discrete_nat_derivedModules B S hS Y
       ∀ (F : ℕ ⥤ derivedModules B S hS X) (c : ∀ n, F.obj n ⟶ K),
-        (∀ n, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect (F.obj n)) →
+        (∀ n, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect (F.obj n)) →
         (∀ (n : ℕ) (i : ℤ), -((n : ℤ) + 1) ≤ i →
-          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).map
+          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).map
             (c n))) →
         IsHomotopyColimitWith F K c →
       ∀ (G : ℕ ⥤ derivedModules B S hS Y) (L : derivedModules B S hS Y)
         (c' : ∀ n, G.obj n ⟶ L),
-        (∀ n, (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect (G.obj n)) →
+        (∀ n, (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect (G.obj n)) →
         (∃ b : ℤ, ∀ (n : ℕ) (i : ℤ), b - (n : ℤ) < i →
-          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).map
+          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).map
             (c' n))) →
         IsHomotopyColimitWith G L c' →
         (G.op ⋙ (smallEtaleDerivedSheafHom B S hS Y).flip.obj (structureObject B S hS Y) ≅
@@ -291,7 +301,7 @@ def RelativeDerivedHomDualNaturality : Prop :=
             (((smallEtaleDerivedSheafHom B S hS X).obj (Opposite.op (F.obj n))).obj E))) →
         (∃ a : ℤ, ∀ (n : ℕ) {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y')
           (g : Y' ⟶ Y), IsPullback g' f' f g → ∀ i : ℤ, i ≤ a + n →
-          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) i).map
+          IsIso ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) i).map
             ((spaceDerivedPushforward B S hS f').map
               (((smallEtaleDerivedSheafHom B S hS X').map
                 (((smallEtaleDerivedPullbackData B S hS).pull g').map

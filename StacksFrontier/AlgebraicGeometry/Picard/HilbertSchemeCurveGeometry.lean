@@ -172,7 +172,7 @@ def rationalPointsEquiv {k' : Type u} [Field k'] [Algebra k k'] [IsCurve k f]
   have : IsProper f' := inferInstanceAs (IsProper (pullback.snd f T.hom))
   refine (hH.family (T := T)).trans
     { toFun := fun F ↦ ⟨F.ideal, ?_, F.isFiniteLocallyFreeOfRank⟩
-      invFun := fun I ↦ ⟨I.1, I.2.2⟩
+      invFun := fun I ↦ ⟨I.val, I.property.2⟩
       left_inv := fun F ↦ rfl
       right_inv := fun I ↦ rfl }
   have : Stacks.Morphisms.IsFiniteLocallyFreeOfRank (F.ideal.subschemeι ≫ f') d :=

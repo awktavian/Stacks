@@ -26,6 +26,8 @@ local form of Stacks 0E6B (a) and of Stacks 0E0R at `i = 0`.
 * [Stacks Project, Tag 0E0R](https://stacks.math.columbia.edu/tag/0E0R)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial

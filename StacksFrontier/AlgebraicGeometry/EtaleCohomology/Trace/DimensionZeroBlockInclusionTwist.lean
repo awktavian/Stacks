@@ -58,10 +58,10 @@ omit [Etale Y.hom] [IsFinite Y.hom] in
 factor it is the identity. -/
 lemma etaleSections_eq_of_comp_geometricFrobeniusBaseChange_eq
     {y y' : EtaleSections (pullback.snd Y.hom (specAlgebraMap k kbar))}
-    (h : y.1 ≫ geometricFrobeniusBaseChange Y kbar p q hcard =
-      y'.1 ≫ geometricFrobeniusBaseChange Y kbar p q hcard) : y = y' := by
+    (h : y.val ≫ geometricFrobeniusBaseChange Y kbar p q hcard =
+      y'.val ≫ geometricFrobeniusBaseChange Y kbar p q hcard) : y = y' := by
   have := epi_specMap_arithmeticFrobenius kbar p q hcard
-  refine Subtype.ext (pullback.hom_ext ?_ (y.2.trans y'.2.symm))
+  refine Subtype.ext (pullback.hom_ext ?_ (y.property.trans y'.property.symm))
   have h₁ := congrArg (· ≫ pullback.fst Y.hom (specAlgebraMap k kbar)) h
   simp only [Category.assoc, geometricFrobeniusBaseChange_comp_fst] at h₁
   rw [← Category.assoc, ← Category.assoc, comp_geometricFrobenius_left,
@@ -82,7 +82,7 @@ variable (Λ : Type r) [Ring Λ] {k : Type u} [Field k] [Fintype k] (Y : Over (S
 `ȳ' = ȳ`. -/
 lemma blockInclusion_comp_sectionsTwistEndo_of_eq
     (y : EtaleSections (pullback.snd Y.hom (specAlgebraMap k kbar)))
-    (hy : y.1 = y.1 ≫ geometricFrobeniusBaseChange Y kbar p q hcard) :
+    (hy : y.val = y.val ≫ geometricFrobeniusBaseChange Y kbar p q hcard) :
     blockInclusion Λ Y kbar y ≫ sectionsTwistEndo Λ Y kbar p q hcard =
       pointTwist Λ Y kbar p q hcard hy ≫ blockInclusion Λ Y kbar y := by
   classical

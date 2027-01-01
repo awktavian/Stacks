@@ -120,7 +120,7 @@ public theorem isRegularLocalRing_stalk_spec_iff (R : Type u) [CommRing R]
     (p : PrimeSpectrum R) :
     IsRegularLocalRing ((Spec (.of R)).presheaf.stalk p) ↔
       IsRegularLocalRing (Localization.AtPrime p.asIdeal) := by
-  let : p.asIdeal.IsPrime := p.2
+  let : p.asIdeal.IsPrime := p.isPrime
   let e := (Spec.stalkIso (.of R) p).commRingCatIsoToRingEquiv
   exact ⟨fun _ => .of_ringEquiv e, fun _ => .of_ringEquiv e.symm⟩
 

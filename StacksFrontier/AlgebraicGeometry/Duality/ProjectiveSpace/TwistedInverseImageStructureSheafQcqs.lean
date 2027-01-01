@@ -347,7 +347,7 @@ instance isIso_qcqsDualizingTwistComparison : IsIso (qcqsDualizingTwistCompariso
       rwa [Scheme.Pullback.range_fst, Scheme.Opens.range_ι]
     refine ⟨⟨V, hV⟩, sq.isoPullback.inv w, ?_⟩
     rw [← sq.isoPullback_inv_fst, Scheme.Hom.comp_apply]
-  · have : IsAffine (V : Y.Opens) := V.2
+  · have : IsAffine (V : Y.Opens) := V.property
     have := isIso_restrict_qcqsDualizingTwistComparison n (V : Y.Opens).ι (Y := Y)
     exact Functor.map_isIso (ObjectProperty.ι _)
       ((OpenImmersion.restrictedDerivedRestrict _).map (qcqsDualizingTwistComparison n Y))

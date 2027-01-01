@@ -34,7 +34,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Modification
 
-variable {T X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.1} {H : Subfunctor Y'.1}
+variable {T X' Y' : AlgebraicSpaces B S hS} {G : Subfunctor X'.obj} {H : Subfunctor Y'.obj}
   (hG : IsThickening B S hS X' G) (hH : IsThickening B S hS Y' H)
   (pX' : X' ⟶ T) (pY' : Y' ⟶ T)
   (a : IsThickening.space B S hS hG ⟶ IsThickening.space B S hS hH)
@@ -114,7 +114,8 @@ bijection between the `𝒪_X`-linear maps `θ : a^*Ω_{Y/T} ⟶ 𝒞_{X/X'}` an
 `(a')^{-1}𝒪_{Y'}` there.
 
 Carrying a derivation across that change of site and of source is
-`AlgebraicGeometry.Space.ambientConormalDerivation`, and `AlgebraicGeometry.Space.thickeningDerivationFamilyOfHom` builds the structure.
+`AlgebraicGeometry.Space.ambientConormalDerivation`, and
+`AlgebraicGeometry.Space.thickeningDerivationFamilyOfHom` builds the structure.
 What the transport does *not* do is go through the site of the closed subspace `Y` at all —
 Equation (0619) is read at the composite `X ⟶ X' ⟶ Y'` instead, and only the map `θ` itself is
 carried from `Ω_{Y/T}` to `Ω_{Y'/T}`, by the comparison of [Stacks Project, Tag 04CX].
@@ -130,19 +131,19 @@ structure ThickeningDerivationFamily (a' : X' ⟶ Y') where
   firstOrderTarget : IsFirstOrderThickening B S hS Y' H
   /-- The derivation `D = d_{Y/T} ∘ θ` attached to `θ` by Equation [Stacks Project, Tag 0619]. -/
   d : ∀ (_θ : ThickeningDerivationMap B S hS hG hH pY' a)
-      (V : (SmallEtale B S hS X'.1)ᵒᵖ),
+      (V : (SmallEtale B S hS X'.obj)ᵒᵖ),
     (inverseImageStructureRingSheaf B S hS
         (smallEtaleRingedToposHom B S hS a')).obj.obj V →+
       (ambientConormalDerivationValues B S hS hG a').val.obj V
   /-- Each member of the family satisfies the Leibniz rule. -/
   d_mul : ∀ (θ : ThickeningDerivationMap B S hS hG hH pY' a)
-      (V : (SmallEtale B S hS X'.1)ᵒᵖ)
+      (V : (SmallEtale B S hS X'.obj)ᵒᵖ)
       (s t : (inverseImageStructureRingSheaf B S hS
         (smallEtaleRingedToposHom B S hS a')).obj.obj V),
     d θ V (s * t) = s • d θ V t + t • d θ V s
   /-- Each member of the family commutes with restriction. -/
   d_map : ∀ (θ : ThickeningDerivationMap B S hS hG hH pY' a)
-      (V W : (SmallEtale B S hS X'.1)ᵒᵖ) (h : V ⟶ W)
+      (V W : (SmallEtale B S hS X'.obj)ᵒᵖ) (h : V ⟶ W)
       (s : (inverseImageStructureRingSheaf B S hS
         (smallEtaleRingedToposHom B S hS a')).obj.obj V),
     d θ W ((inverseImageStructureRingSheaf B S hS
@@ -151,7 +152,7 @@ structure ThickeningDerivationFamily (a' : X' ⟶ Y') where
   /-- The map `θ` which is to leave `(a')^♯` unmoved. -/
   base : ThickeningDerivationMap B S hS hG hH pY' a
   /-- Equation (0619) sends `base` to the zero derivation. -/
-  d_base : ∀ (V : (SmallEtale B S hS X'.1)ᵒᵖ)
+  d_base : ∀ (V : (SmallEtale B S hS X'.obj)ᵒᵖ)
       (x : (inverseImageStructureRingSheaf B S hS
         (smallEtaleRingedToposHom B S hS a')).obj.obj V),
     d base V x = 0
@@ -180,8 +181,8 @@ correction term is a section of a square-zero ideal of `𝒪_{X\'}`. -/
 theorem isLocallyRinged_derivationFamilyHom
     (hpb : ∀ ψ : RingedToposHom (smallEtaleRingedTopos B S hS X')
         (smallEtaleRingedTopos B S hS Y'),
-      Limits.HasPullback (RingedTopos.unitsιOf (smallEtaleRingedTopos B S hS X').O)
-        (RingedTopos.forgetRingMap ψ.fSharpInverseImage))
+      Limits.HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X').O)
+        (RingedSite.forgetRingMap ψ.fSharpInverseImage))
     (θ : ThickeningDerivationMap B S hS hG hH pY' a) :
     (derivationFamilyHom B S hS hG hH pY' a F θ).IsLocallyRinged :=
   have := hpb (derivationFamilyHom B S hS hG hH pY' a F θ)
@@ -192,7 +193,7 @@ theorem isLocallyRinged_derivationFamilyHom
     fun x => RingedToposHom.reflectsUnitsObj_of_isLocallyRinged
       (smallEtaleRingedToposHom B S hS a')
       (smallEtaleRingedToposHom_isLocallyRinged B S hS a')
-      ((etaleSitePoint B S hS X'.1 x X'.2).sheafFiber (A := Type u))
+      ((etaleSitePoint B S hS X'.obj x X'.property).sheafFiber (A := Type u))
 
 /-- **Modifying by the derivation of `base` returns `a'` itself**, as an equality of morphisms of
 ringed topoi and not merely up to 2-isomorphism.  The field `hom_base` of
@@ -263,7 +264,7 @@ second file and does exactly this once Equation (0619) is read at the composite 
 noncomputable def ambientConormalDerivation
     (θ : (modulePullback B S hS (IsThickening.inclusion B S hS hG ≫ a')).obj
         (sheafOfDifferentials B S hS pY') ⟶ conormalModule B S hS X' ⟨G, hG.1⟩) :
-    (ambientConormalDerivationValues B S hS hG a').val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation' (ambientConormalDerivationValues B S hS hG a').val
       (((smallEtaleRingedToposHom B S hS a').toToposHom.inverseImageRing).map
         (structureSharpInverseImage B S hS pY')).hom :=
   (inverseImageDerivationEquiv (smallEtaleRingedToposHom B S hS a').toToposHom
@@ -285,7 +286,7 @@ site of the closed subspace. -/
 noncomputable def ambientConormalDerivationFamily
     (θ : (modulePullback B S hS (IsThickening.inclusion B S hS hG ≫ a')).obj
         (sheafOfDifferentials B S hS pY') ⟶ conormalModule B S hS X' ⟨G, hG.1⟩)
-    (V : (SmallEtale B S hS X'.1)ᵒᵖ) :
+    (V : (SmallEtale B S hS X'.obj)ᵒᵖ) :
     (inverseImageStructureRingSheaf B S hS
         (smallEtaleRingedToposHom B S hS a')).obj.obj V →+
       (ambientConormalDerivationValues B S hS hG a').val.obj V :=
@@ -296,7 +297,7 @@ noncomputable def ambientConormalDerivationFamily
 theorem ambientConormalDerivationFamily_mul
     (θ : (modulePullback B S hS (IsThickening.inclusion B S hS hG ≫ a')).obj
         (sheafOfDifferentials B S hS pY') ⟶ conormalModule B S hS X' ⟨G, hG.1⟩)
-    (V : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (V : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (s t : (inverseImageStructureRingSheaf B S hS
       (smallEtaleRingedToposHom B S hS a')).obj.obj V) :
     ambientConormalDerivationFamily B S hS hG pY' θ V (s * t) =
@@ -309,7 +310,7 @@ field `d_map` of `AlgebraicGeometry.Space.ThickeningDerivationFamily`. -/
 theorem ambientConormalDerivationFamily_map
     (θ : (modulePullback B S hS (IsThickening.inclusion B S hS hG ≫ a')).obj
         (sheafOfDifferentials B S hS pY') ⟶ conormalModule B S hS X' ⟨G, hG.1⟩)
-    (V W : (SmallEtale B S hS X'.1)ᵒᵖ) (h : V ⟶ W)
+    (V W : (SmallEtale B S hS X'.obj)ᵒᵖ) (h : V ⟶ W)
     (s : (inverseImageStructureRingSheaf B S hS
       (smallEtaleRingedToposHom B S hS a')).obj.obj V) :
     ambientConormalDerivationFamily B S hS hG pY' θ W
@@ -370,7 +371,7 @@ noncomputable def thickeningDerivationFamilyOfHom
     (hfirstH : IsFirstOrderThickening B S hS Y' H)
     (hcomm : IsThickening.inclusion B S hS hG ≫ a' = a ≫ IsThickening.inclusion B S hS hH)
     (base : ThickeningDerivationMap B S hS hG hH pY' a)
-    (hbase : ∀ (V : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (hbase : ∀ (V : (SmallEtale B S hS X'.obj)ᵒᵖ)
         (x : (inverseImageStructureRingSheaf B S hS
           (smallEtaleRingedToposHom B S hS a')).obj.obj V),
       ambientConormalDerivationFamily B S hS hG pY'
@@ -423,8 +424,8 @@ noncomputable def derivationModificationOfFamily
     (F : ThickeningDerivationFamily B S hS hG hH pY' a a')
     (hpb : ∀ ψ : RingedToposHom (smallEtaleRingedTopos B S hS X')
         (smallEtaleRingedTopos B S hS Y'),
-      Limits.HasPullback (RingedTopos.unitsιOf (smallEtaleRingedTopos B S hS X').O)
-        (RingedTopos.forgetRingMap ψ.fSharpInverseImage))
+      Limits.HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X').O)
+        (RingedSite.forgetRingMap ψ.fSharpInverseImage))
     (hsquare : ∀ θ, Nonempty (SmallEtaleTwoIso B S hS
       (smallEtaleComp B S hS (derivationFamilyHom B S hS hG hH pY' a F θ)
         (smallEtaleRingedToposHom B S hS (IsThickening.inclusion B S hS hG)))

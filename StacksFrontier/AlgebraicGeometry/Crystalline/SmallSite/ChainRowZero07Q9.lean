@@ -27,6 +27,16 @@ killed by `p ^ n`.
 * [Stacks Project, Lemma 60.25.3, Tag 07N1](https://stacks.math.columbia.edu/tag/07N1)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Simplicial DividedPowers Crystalline.CompletedDeRham Crystalline.PrimeTower07Q9
@@ -106,15 +116,15 @@ theorem coneKilledNat07Q9_pairPullbackHom_of_tower
     (hp' : IsNilpotent (Ideal.Quotient.mk (E'.ideal 0) (p : E'.carrier 0)))
     (B : DividedPowerRing.{u}) [Algebra A (B : Type u)] {n : ℕ} (T : PrimeTower07Q9 p B n)
     (θ₀ : E.completedRing p 0 ≃ₐ[A] (B : Type u))
-    (hθ₀ : IsDPMorphism (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).1
+    (hθ₀ : IsDPMorphism (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).val
       B.dividedPowers θ₀.toAlgHom.toRingHom)
     (hθ₀' : IsDPMorphism B.dividedPowers
-      (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).1 θ₀.symm.toAlgHom.toRingHom)
+      (completedDividedPowers (E.ideal 0) (E.dividedPowers 0) p hp).val θ₀.symm.toAlgHom.toRingHom)
     (Θ : E'.completedRing p 0 ≃+* (T.top : Type u))
-    (hΘ : IsDPMorphism (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').1
+    (hΘ : IsDPMorphism (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').val
       T.top.dividedPowers Θ.toRingHom)
     (hΘ' : IsDPMorphism T.top.dividedPowers
-      (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').1 Θ.symm.toRingHom)
+      (completedDividedPowers (E'.ideal 0) (E'.dividedPowers 0) p hp').val Θ.symm.toRingHom)
     (hcomm : ∀ x, Θ (g.completedRingMap p 0 x) = T.toTop (θ₀ x))
     (hstep : ∀ (B : DividedPowerRing.{u}) [Algebra A (B : Type u)] (hp : p ≠ 0)
       (hB : IsNilpotent (Ideal.Quotient.mk B.ideal ((p : ℕ) : (B : Type u))))

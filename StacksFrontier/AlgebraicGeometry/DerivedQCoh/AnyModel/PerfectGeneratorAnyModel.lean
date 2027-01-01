@@ -49,8 +49,8 @@ spelling; in the first one the instance is not found at a model other than the g
 additivity of the shift functors — are all found by instance search from a *seated*
 `HasDerivedCategory`. An explicitly given model is not seated, and the statement then fails to
 elaborate. This is the opposite of the discipline urged by
-`StacksFrontier/Homology/DerivedCategory/ModelComparisonTransport.lean`, and it is why the two models
-appearing inside the proof are named explicitly even though the one in the statement is not.
+`StacksFrontier/Homology/DerivedCategory/ModelComparisonTransport.lean`, and it is why the two
+models appearing inside the proof are named explicitly even though the one in the statement is not.
 
 *No `@[stacks]` attribute.* The tag is carried where the theorem is proved, by
 `Stacks.DerivedQCoh.AnyModel.hasPerfectGenerator_of_qcqs` and
@@ -117,7 +117,7 @@ private theorem exists_isPerfect_detecting_isZero_anyModel (X : Scheme.{u}) [Com
     DerivedCategoryB.derivedCategoryB_isClosedUnderIsomorphisms _ hB
   refine ⟨e.functor.obj E.obj,
     (derivedCategoryB_modelEquiv_functor_obj_iff
-      (SheafOfModules.isQuasicoherent X.ringCatSheaf) _ h E.obj).2 E.2,
+      (SheafOfModules.isQuasicoherent X.ringCatSheaf) _ h E.obj).2 E.property,
     (isPerfect_modelEquiv_iff (X := X.toRingedSpace) _ h E.obj).1 hEperf,
     fun N hN => ⟨fun hz n g => hz.eq_of_tgt _ _, fun hzero => ?_⟩⟩
   refine (Functor.map_isZero e.functor ?_).of_iso (e.counitIso.app N).symm

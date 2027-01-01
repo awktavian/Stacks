@@ -122,10 +122,11 @@ private theorem exists_lift_equiv_of_isPullback
       Category.assoc, hP.w, ← Category.assoc, ← yoneda.map_comp, hs, CategoryTheory.Functor.map_id,
       Category.id_comp]
   have hright (s : {s : T' ⟶ P // (s ≫ p = 𝟙 T') ∧ (i ≫ s = t)}) :
-      sec (hsnd s.1 s.2.1) = s.1 := huniq ((hsp _).trans s.2.1.symm) (hleft _)
-  exact ⟨t, htp, hqx, { toFun z := ⟨sec z.2.2, hsp z.2.2, hit z.2⟩
-                        invFun s := ⟨q.app (op T') s.1, by rw [← hnat, s.2.2, hqx], hsnd s.1 s.2.1⟩
-                        left_inv z := Subtype.ext (hleft z.2.2)
+      sec (hsnd s.val s.property.1) = s.val := huniq ((hsp _).trans s.property.1.symm) (hleft _)
+  exact ⟨t, htp, hqx, { toFun z := ⟨sec z.property.2, hsp z.property.2, hit z.property⟩
+                        invFun s := ⟨q.app (op T') s.val,
+                            by rw [← hnat, s.property.2, hqx], hsnd s.val s.property.1⟩
+                        left_inv z := Subtype.ext (hleft z.property.2)
                         right_inv s := Subtype.ext (hright s) }, fun _ => rfl⟩
 
 /-- The base change of a representable transformation by a point of its target is a scheme,

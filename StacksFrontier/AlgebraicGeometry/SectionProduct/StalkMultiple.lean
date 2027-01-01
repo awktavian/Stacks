@@ -223,11 +223,7 @@ theorem PStalkMulLE.whiskerLeft (A : PresheafOfModulesOfCommRing.{u} X.presheaf)
     PStalkMulLE (PresheafOfModules.tensorHom (𝟙 A) φ) x r := by
   intro w
   obtain ⟨U, hxU, t, rfl⟩ := exists_pgerm_eq (PresheafOfModules.tensorObj A P) w
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    exact ⟨0, ((congrArg (pstalkHom (PresheafOfModules.tensorHom (𝟙 A) φ) x)
-      (map_zero (pgerm (PresheafOfModules.tensorObj A P) U x hxU))).trans
-        (map_zero _)).trans (smul_zero r).symm⟩
+  induction t using TensorProduct.inductionOn with
   | tmul a p =>
     obtain ⟨z, hz⟩ := exists_pgerm_tmul_eq_smul A Q hxU r a (φ.app (op U) p)
       (by
@@ -257,12 +253,7 @@ theorem PStalkMulGE.whiskerLeft (A : PresheafOfModulesOfCommRing.{u} X.presheaf)
     exact ⟨w, hw⟩
   intro z
   obtain ⟨U, hxU, t, rfl⟩ := exists_pgerm_eq (PresheafOfModules.tensorObj A Q) z
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    have e : r • pgerm (PresheafOfModules.tensorObj A Q) U x hxU 0 = 0 :=
-      (congrArg (r • ·) (map_zero (pgerm (PresheafOfModules.tensorObj A Q) U x hxU))).trans
-        (smul_zero r)
-    exact e ▸ zero_mem _
+  induction t using TensorProduct.inductionOn with
   | tmul a q => exact smul_pgerm_tmul_mem_range A φ x hxU r a q h'
   | add t t' ht ht' =>
     have e : r • pgerm (PresheafOfModules.tensorObj A Q) U x hxU (t + t') =
@@ -494,6 +485,41 @@ theorem stalkMulGE_sheafify_map {P Q : PresheafOfModulesOfCommRing.{u} X.preshea
       ((sheafify X.presheaf (hStruct X)).map φ) x r :=
   (stalkMulGE_iff_pStalkMulGE _).2 h.sheafify_map
 
+/-- The sheaf of rings `𝒪_X` in the form taken by `Stacks.SheafOfModules.Tensor.sheafTensor`. -/
+private abbrev commRingSheaf (X : Scheme.{u}) :
+    Sheaf (Opens.grothendieckTopology X) CommRingCat.{u} :=
+  ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf (forget₂ CommRingCat RingCat)
+    (hStruct X)⟩
+
+open Stacks.SheafOfModules.Tensor in
+/-- **The sealed sheafification preserves "every value is an `r`-multiple"**, the sealed
+`Stacks.SheafOfModules.Tensor.sheafification` that ends `sheafTensor` being `sheafify` up to
+the isomorphism `Stacks.SheafOfModules.Tensor.sheafificationIso`. -/
+private theorem stalkMulLE_sheafification_map {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf}
+    (φ : P ⟶ Q) (h : PStalkMulLE φ x r) :
+    StalkMulLE (M := (sheafification (commRingSheaf X)).obj P)
+      (N := (sheafification (commRingSheaf X)).obj Q)
+      ((sheafification (commRingSheaf X)).map φ) x r :=
+  (stalkMulLE_iso_comp_iff ((SheafOfModules.Tensor.sheafificationIso (commRingSheaf X)).app P)).1
+    (stalkMulLE_congr ((SheafOfModules.Tensor.sheafificationIso (commRingSheaf X)).hom.naturality φ)
+      ((stalkMulLE_comp_iso_iff
+          ((SheafOfModules.Tensor.sheafificationIso (commRingSheaf X)).app Q)).2
+        (stalkMulLE_sheafify_map φ h)))
+
+open Stacks.SheafOfModules.Tensor in
+/-- **The sealed sheafification preserves "every `r`-multiple is a value"**, as
+`Stacks.SectionProduct.stalkMulLE_sheafification_map`. -/
+private theorem stalkMulGE_sheafification_map {P Q : PresheafOfModulesOfCommRing.{u} X.presheaf}
+    (φ : P ⟶ Q) (h : PStalkMulGE φ x r) :
+    StalkMulGE (M := (sheafification (commRingSheaf X)).obj P)
+      (N := (sheafification (commRingSheaf X)).obj Q)
+      ((sheafification (commRingSheaf X)).map φ) x r :=
+  (stalkMulGE_iso_comp_iff ((SheafOfModules.Tensor.sheafificationIso (commRingSheaf X)).app P)).1
+    (stalkMulGE_congr ((SheafOfModules.Tensor.sheafificationIso (commRingSheaf X)).hom.naturality φ)
+      ((stalkMulGE_comp_iso_iff
+          ((SheafOfModules.Tensor.sheafificationIso (commRingSheaf X)).app Q)).2
+        (stalkMulGE_sheafify_map φ h)))
+
 /-- **Tensoring on the left preserves "every value is an `r`-multiple".** The monoidal
 `tensorLeft` is the sheafified sectionwise tensor product, by
 `Stacks.SheafInternalHom.tensorLeftIso`. -/
@@ -503,7 +529,7 @@ theorem StalkMulLE.whiskerLeft (A : X.Modules) {M N : X.Modules} (f : M ⟶ N) {
   refine StalkMulLE.of_comp_right
     (bijStalk_of_hom_inv (e.hom_inv_id_app N) (e.inv_hom_id_app N) x) ?_
   refine stalkMulLE_congr (e.hom.naturality f).symm ?_
-  exact StalkMulLE.comp_left _ (stalkMulLE_sheafify_map _
+  exact StalkMulLE.comp_left _ (stalkMulLE_sheafification_map _
     (PStalkMulLE.whiskerLeft _ ((stalkMulLE_iff_pStalkMulLE f).1 h)))
 
 /-- **Tensoring on the left preserves "every `r`-multiple is a value".** -/
@@ -514,7 +540,8 @@ theorem StalkMulGE.whiskerLeft (A : X.Modules) {M N : X.Modules} (f : M ⟶ N) {
     (bijStalk_of_hom_inv (e.hom_inv_id_app N) (e.inv_hom_id_app N) x) ?_
   refine stalkMulGE_congr (e.hom.naturality f).symm ?_
   exact StalkMulGE.comp_left (surjStalk_of_inv (e.inv_hom_id_app M) x)
-    (stalkMulGE_sheafify_map _ (PStalkMulGE.whiskerLeft _ ((stalkMulGE_iff_pStalkMulGE f).1 h)))
+    (stalkMulGE_sheafification_map _
+      (PStalkMulGE.whiskerLeft _ ((stalkMulGE_iff_pStalkMulGE f).1 h)))
 
 /-- Whiskering on the left is whiskering on the right conjugated by the braidings. -/
 private theorem whiskerLeft_eq_braiding_comp {M N : X.Modules} (A : X.Modules) (f : M ⟶ N) :
@@ -592,7 +619,7 @@ theorem exists_smul_Γgerm_unitOne (x : X)
   refine ⟨(X.presheaf.germ U x hx).hom (show Γ(X, U) from t), ?_⟩
   have ht : t = (show Γ(X, U) from t) •
       (unitModule X).presheaf.map (homOfLE (le_top : U ≤ ⊤)).op (unitOne X) := by
-    show t = (show Γ(X, U) from t) * X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op 1
+    change t = (show Γ(X, U) from t) * X.presheaf.map (homOfLE (le_top : U ≤ ⊤)).op 1
     rw [map_one, mul_one]
   rw [← TopCat.Presheaf.Γgerm_res_apply (i := homOfLE (le_top : U ≤ ⊤)) _ x hx,
     ← Stacks.ModuleStalk.germ_smul, ← ht]
@@ -612,7 +639,7 @@ theorem exists_smul_Γgerm_globalSection_id (x : X)
         (((unitModule X).presheaf.Γgerm x).hom (unitOne X)) := by
     have hg0 : globalSection X (𝟙_ X.Modules) (𝟙 (𝟙_ X.Modules)) =
         (unitComparison X).inv.app ⊤ (unitOne X) := by
-      show schemeGlobalSectionsAddEquiv X _ _ = _
+      change schemeGlobalSectionsAddEquiv X _ _ = _
       rw [schemeGlobalSectionsAddEquiv_apply, Category.comp_id]
     rw [mapFun_Γgerm, hg0]
   refine ⟨c, ?_⟩

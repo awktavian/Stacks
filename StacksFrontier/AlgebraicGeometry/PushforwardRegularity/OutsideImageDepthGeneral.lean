@@ -183,7 +183,7 @@ private theorem exists_nbhd_mem_basicOpen_aux {s : S} (hrange : s ∉ Set.range 
   have hWle : W ≤ f ⁻¹ᵁ V₀ := hWsub
   obtain ⟨t, htp, htmem⟩ := exists_notMem_map_primeIdealOf f hrange hV₀ hsV₀ hW hWle
   obtain ⟨n, c, g, hsum⟩ := Submodule.mem_span_set'.mp htmem
-  choose a hap hga using fun i : Fin n => (g i).2
+  choose a hap hga using fun i : Fin n => (g i).property
   -- the pullback of `t` is the combination of the pullbacks of the `a i`
   have hsum' : ∑ i, c i * (f.appLE V₀ W hWle (a i)) = f.appLE V₀ W hWle t := by
     rw [← hsum]
@@ -230,12 +230,12 @@ public theorem exists_nbhd_mem_basicOpen [QuasiCompact f] {s : S}
         ∀ z ∈ f ⁻¹ᵁ V, ∃ a ∈ bs, z ∈ X.basicOpen (f.app V₀ a) := by
   classical
   choose W hyW hWle V' hsV' bs hbsp hcov using fun y : (f ⁻¹ᵁ V₀ : X.Opens) =>
-    exists_nbhd_mem_basicOpen_aux f hrange hV₀ hsV₀ y.2
+    exists_nbhd_mem_basicOpen_aux f hrange hV₀ hsV₀ y.property
   obtain ⟨T, hT⟩ := (f.isCompact_preimage hV₀.isCompact).elim_finite_subcover
     (fun y : (f ⁻¹ᵁ V₀ : X.Opens) => (W y : Set X)) (fun y => (W y).isOpen)
     fun z hz => Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hyW ⟨z, hz⟩⟩
   obtain ⟨V₁, hsV₁, hV₁V₀, hV₁⟩ := exists_le_forall_le_of_finite hsV₀
-    (fun i : {x : (f ⁻¹ᵁ V₀ : X.Opens) // x ∈ T} => V' i.1) fun i => hsV' i.1
+    (fun i : {x : (f ⁻¹ᵁ V₀ : X.Opens) // x ∈ T} => V' i.val) fun i => hsV' i.val
   refine ⟨V₁, hsV₁, hV₁V₀, T.biUnion bs, ?_, ?_⟩
   · intro b hb
     obtain ⟨i, -, hbi⟩ := Finset.mem_biUnion.mp hb
@@ -288,9 +288,9 @@ private theorem eq_zero_of_germ_smul_eq_zero {s : S} {V₀ : S.Opens} (hsV₀ : 
   have hpre₁ : f ⁻¹ᵁ V₁ ≤ f ⁻¹ᵁ V₀ := fun _ hz => hV₁V₀ hz
   -- the annihilation statements, as germs of sections over `f⁻¹V₁`
   obtain ⟨V₂, hV₂V₁, hsV₂, hpre₂, hzero⟩ := exists_nbhd_resF_eq_zero f F hsV₁
-    (fun a : {a : Γ(S, V₀) // a ∈ bs} => (f.appLE V₀ (f ⁻¹ᵁ V₁) hpre₁ a.1) • ξ) (by
+    (fun a : {a : Γ(S, V₀) // a ∈ bs} => (f.appLE V₀ (f ⁻¹ᵁ V₁) hpre₁ a.val) • ξ) (by
       intro a
-      rw [pushforwardGerm_smul_appLE f F hV₁V₀ hsV₁ hpre₁ a.1 ξ, hξ', hm a.1 a.2])
+      rw [pushforwardGerm_smul_appLE f F hV₁V₀ hsV₁ hpre₁ a.val ξ, hξ', hm a.val a.property])
   have hV₂V₀ : V₂ ≤ V₀ := hV₂V₁.trans hV₁V₀
   have hpre₂₀ : f ⁻¹ᵁ V₂ ≤ f ⁻¹ᵁ V₀ := fun _ hz => hV₂V₀ hz
   have hV₂V : V₂ ≤ V := hV₂V₁.trans hV₁V
@@ -330,73 +330,73 @@ private theorem exists_nbhd_smul_comm_sections {s : S} {V₀ : S.Opens} (hsV₀ 
       S.presheaf.germ V₀ s hsV₀ a • μ b) :
     ∃ (V₂ : S.Opens) (hsV₂ : s ∈ V₂) (_ : V₂ ≤ V) (hpre₂₀ : f ⁻¹ᵁ V₂ ≤ f ⁻¹ᵁ V₀)
       (η : {a : Γ(S, V₀) // a ∈ bs} → Γ(F, f ⁻¹ᵁ V₂)),
-      (∀ i j, (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ j.1) • η i =
-        (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ i.1) • η j) ∧
-      ∀ i, pushforwardGerm f F s V₂ hsV₂ (η i) = μ i.1 := by
+      (∀ i j, (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ j.val) • η i =
+        (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ i.val) • η j) ∧
+      ∀ i, pushforwardGerm f F s V₂ hsV₂ (η i) = μ i.val := by
   classical
   -- represent the prescribed values by sections over one neighbourhood of `s`
   choose V' hV'V hsV' ξ' hξ' using fun i : {a : Γ(S, V₀) // a ∈ bs} =>
     TopCat.Presheaf.exists_le_germ_eq
-      ((Scheme.Modules.pushforward f).obj F).val.presheaf (μ i.1) hsV
+      ((Scheme.Modules.pushforward f).obj F).val.presheaf (μ i.val) hsV
   obtain ⟨V₁, hsV₁, hV₁V, hV₁V'⟩ := exists_le_forall_le_of_finite hsV V' hsV'
   have hV₁V₀ : V₁ ≤ V₀ := hV₁V.trans hVV₀
   have hpre₁ : f ⁻¹ᵁ V₁ ≤ f ⁻¹ᵁ V₀ := fun _ hz => hV₁V₀ hz
   obtain ⟨ξ, hξg⟩ : ∃ ξ : {a : Γ(S, V₀) // a ∈ bs} → Γ(F, f ⁻¹ᵁ V₁),
-      ∀ i, pushforwardGerm f F s V₁ hsV₁ (ξ i) = μ i.1 :=
+      ∀ i, pushforwardGerm f F s V₁ hsV₁ (ξ i) = μ i.val :=
     ⟨fun i => resF F (fun _ hz => hV₁V' i hz) (ξ' i),
       fun i => (pushforwardGerm_res f F s (hV₁V' i) hsV₁ _ (ξ' i)).trans (hξ' i)⟩
   -- the compatibilities hold as equations of sections after shrinking once more
   obtain ⟨V₂, hV₂V₁, hsV₂, hpre₂, hrel⟩ := exists_nbhd_resF_eq_zero f F hsV₁
     (fun q : {a : Γ(S, V₀) // a ∈ bs} × {a : Γ(S, V₀) // a ∈ bs} =>
-      (f.appLE V₀ (f ⁻¹ᵁ V₁) hpre₁ q.2.1) • ξ q.1 -
-        (f.appLE V₀ (f ⁻¹ᵁ V₁) hpre₁ q.1.1) • ξ q.2) (by
+      (f.appLE V₀ (f ⁻¹ᵁ V₁) hpre₁ q.2.val) • ξ q.1 -
+        (f.appLE V₀ (f ⁻¹ᵁ V₁) hpre₁ q.1.val) • ξ q.2) (by
       intro q
       rw [pushforwardGerm_sub f F hsV₁,
-        pushforwardGerm_smul_appLE f F hV₁V₀ hsV₁ hpre₁ q.2.1 (ξ q.1),
-        pushforwardGerm_smul_appLE f F hV₁V₀ hsV₁ hpre₁ q.1.1 (ξ q.2), hξg q.1, hξg q.2,
-        hμ q.1.1 q.1.2 q.2.1 q.2.2, sub_self])
+        pushforwardGerm_smul_appLE f F hV₁V₀ hsV₁ hpre₁ q.2.val (ξ q.1),
+        pushforwardGerm_smul_appLE f F hV₁V₀ hsV₁ hpre₁ q.1.val (ξ q.2), hξg q.1, hξg q.2,
+        hμ q.1.val q.1.property q.2.val q.2.property, sub_self])
   refine ⟨V₂, hsV₂, hV₂V₁.trans hV₁V, fun _ hz => (hV₂V₁.trans hV₁V₀) hz,
     fun i => resF F hpre₂ (ξ i), fun i j => ?_, fun i =>
       (pushforwardGerm_res f F s hV₂V₁ hsV₂ hpre₂ (ξ i)).trans (hξg i)⟩
   have h := hrel (i, j)
-  rwa [resF_sub F hpre₂, resF_smul_appLE f F hpre₁ hpre₂ j.1 (ξ i),
-    resF_smul_appLE f F hpre₁ hpre₂ i.1 (ξ j), sub_eq_zero] at h
+  rwa [resF_sub F hpre₂, resF_smul_appLE f F hpre₁ hpre₂ j.val (ξ i),
+    resF_smul_appLE f F hpre₁ hpre₂ i.val (ξ j), sub_eq_zero] at h
 
 /-- Sections of `F` over the pieces of a cover of `f⁻¹V₂` lying in the pullbacks of basic opens,
 obtained by dividing compatible sections by the pullbacks, agree on overlaps. -/
 private lemma resF_inf_eq_of_appLE_smul_eq {V₀ V₂ : S.Opens} (hpre₂₀ : f ⁻¹ᵁ V₂ ≤ f ⁻¹ᵁ V₀)
     {bs : Finset Γ(S, V₀)} (η : {a : Γ(S, V₀) // a ∈ bs} → Γ(F, f ⁻¹ᵁ V₂))
-    (hrel₂ : ∀ i j, (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ j.1) • η i =
-      (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ i.1) • η j)
+    (hrel₂ : ∀ i j, (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ j.val) • η i =
+      (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ i.val) • η j)
     (U : {a : Γ(S, V₀) // a ∈ bs} → X.Opens) (hUle : ∀ i, U i ≤ f ⁻¹ᵁ V₂)
-    (hUb : ∀ i, U i ≤ X.basicOpen (f.app V₀ i.1)) (hUV₀ : ∀ i, U i ≤ f ⁻¹ᵁ V₀)
+    (hUb : ∀ i, U i ≤ X.basicOpen (f.app V₀ i.val)) (hUV₀ : ∀ i, U i ≤ f ⁻¹ᵁ V₀)
     (ζ : ∀ i, Γ(F, U i))
-    (hζ : ∀ i, (f.appLE V₀ (U i) (hUV₀ i) i.1) • ζ i = resF F (hUle i) (η i))
+    (hζ : ∀ i, (f.appLE V₀ (U i) (hUV₀ i) i.val) • ζ i = resF F (hUle i) (η i))
     (i j : {a : Γ(S, V₀) // a ∈ bs}) :
     resF F (inf_le_left : U i ⊓ U j ≤ U i) (ζ i) =
       resF F (inf_le_right : U i ⊓ U j ≤ U j) (ζ j) := by
   have hij : U i ⊓ U j ≤ f ⁻¹ᵁ V₀ := inf_le_left.trans (hUV₀ i)
   have key : ∀ (k : {a : Γ(S, V₀) // a ∈ bs}) (h : U i ⊓ U j ≤ U k),
-      IsUnit (f.appLE V₀ (U i ⊓ U j) hij k.1) ∧
-        (f.appLE V₀ (U i ⊓ U j) hij k.1) • resF F h (ζ k) =
+      IsUnit (f.appLE V₀ (U i ⊓ U j) hij k.val) ∧
+        (f.appLE V₀ (U i ⊓ U j) hij k.val) • resF F h (ζ k) =
           resF F (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂) (η k) := fun k h =>
-    ⟨isUnit_appLE_of_le_basicOpen f k.1 (h.trans (hUb k)) hij, by
-      rw [← resF_smul_appLE f F (hUV₀ k) h k.1 (ζ k), hζ k, resF_resF F (hUle k) h (η k)]⟩
+    ⟨isUnit_appLE_of_le_basicOpen f k.val (h.trans (hUb k)) hij, by
+      rw [← resF_smul_appLE f F (hUV₀ k) h k.val (ζ k), hζ k, resF_resF F (hUle k) h (η k)]⟩
   obtain ⟨hiu, hi⟩ := key i inf_le_left
   obtain ⟨hju, hj⟩ := key j inf_le_right
   have hr := congrArg (resF F (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂)) (hrel₂ i j)
-  rw [resF_smul_appLE f F hpre₂₀ (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂) j.1 (η i),
-    resF_smul_appLE f F hpre₂₀ (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂) i.1 (η j)]
+  rw [resF_smul_appLE f F hpre₂₀ (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂) j.val (η i),
+    resF_smul_appLE f F hpre₂₀ (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂) i.val (η j)]
     at hr
   refine (hiu.mul hju).smul_left_cancel.mp ?_
-  calc ((f.appLE V₀ (U i ⊓ U j) hij i.1) * (f.appLE V₀ (U i ⊓ U j) hij j.1)) •
+  calc ((f.appLE V₀ (U i ⊓ U j) hij i.val) * (f.appLE V₀ (U i ⊓ U j) hij j.val)) •
         resF F (inf_le_left : U i ⊓ U j ≤ U i) (ζ i)
-      = (f.appLE V₀ (U i ⊓ U j) hij j.1) •
+      = (f.appLE V₀ (U i ⊓ U j) hij j.val) •
           resF F (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂) (η i) := by
         rw [mul_comm, mul_smul, hi]
-    _ = (f.appLE V₀ (U i ⊓ U j) hij i.1) •
+    _ = (f.appLE V₀ (U i ⊓ U j) hij i.val) •
           resF F (inf_le_left.trans (hUle i) : U i ⊓ U j ≤ f ⁻¹ᵁ V₂) (η j) := hr
-    _ = ((f.appLE V₀ (U i ⊓ U j) hij i.1) * (f.appLE V₀ (U i ⊓ U j) hij j.1)) •
+    _ = ((f.appLE V₀ (U i ⊓ U j) hij i.val) * (f.appLE V₀ (U i ⊓ U j) hij j.val)) •
           resF F (inf_le_right : U i ⊓ U j ≤ U j) (ζ j) := by
         rw [mul_smul, hj]
 
@@ -404,40 +404,40 @@ private lemma resF_inf_eq_of_appLE_smul_eq {V₀ V₂ : S.Opens} (hpre₂₀ : f
 them on multiplying back. -/
 private lemma appLE_smul_glue_eq {V₀ V₂ : S.Opens} (hpre₂₀ : f ⁻¹ᵁ V₂ ≤ f ⁻¹ᵁ V₀)
     {bs : Finset Γ(S, V₀)} (η : {a : Γ(S, V₀) // a ∈ bs} → Γ(F, f ⁻¹ᵁ V₂))
-    (hrel₂ : ∀ i j, (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ j.1) • η i =
-      (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ i.1) • η j)
+    (hrel₂ : ∀ i j, (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ j.val) • η i =
+      (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ i.val) • η j)
     (U : {a : Γ(S, V₀) // a ∈ bs} → X.Opens) (hUle : ∀ i, U i ≤ f ⁻¹ᵁ V₂)
-    (hUb : ∀ i, U i ≤ X.basicOpen (f.app V₀ i.1)) (hUV₀ : ∀ i, U i ≤ f ⁻¹ᵁ V₀)
+    (hUb : ∀ i, U i ≤ X.basicOpen (f.app V₀ i.val)) (hUV₀ : ∀ i, U i ≤ f ⁻¹ᵁ V₀)
     (hcover : f ⁻¹ᵁ V₂ ≤ ⨆ i, U i) (ζ : ∀ i, Γ(F, U i))
-    (hζ : ∀ i, (f.appLE V₀ (U i) (hUV₀ i) i.1) • ζ i = resF F (hUle i) (η i))
+    (hζ : ∀ i, (f.appLE V₀ (U i) (hUV₀ i) i.val) • ζ i = resF F (hUle i) (η i))
     (η₀ : Γ(F, f ⁻¹ᵁ V₂)) (hη₀ : ∀ i, resF F (hUle i) η₀ = ζ i) {a : Γ(S, V₀)} (ha : a ∈ bs) :
     (f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ a) • η₀ = η ⟨a, ha⟩ := by
   refine section_ext_F F _ _ fun z hz => ?_
   obtain ⟨j, hzj⟩ := Opens.mem_iSup.mp (hcover hz)
-  have hju : IsUnit (stalkPullback f V₀ z (hpre₂₀ hz) j.1) :=
-    (X.mem_basicOpen (f.app V₀ j.1) z (hpre₂₀ hz)).mp (hUb j hzj)
+  have hju : IsUnit (stalkPullback f V₀ z (hpre₂₀ hz) j.val) :=
+    (X.mem_basicOpen (f.app V₀ j.val) z (hpre₂₀ hz)).mp (hUb j hzj)
   refine hju.smul_left_cancel.mp ?_
   have hη₀g : TopCat.Presheaf.germ F.val.presheaf (f ⁻¹ᵁ V₂) z hz η₀ =
       TopCat.Presheaf.germ F.val.presheaf (U j) z hzj (ζ j) := by
     rw [← hη₀ j, germ_resF F (hUle j) η₀ z hzj]
-  have hζj : stalkPullback f V₀ z (hpre₂₀ hz) j.1 •
+  have hζj : stalkPullback f V₀ z (hpre₂₀ hz) j.val •
       TopCat.Presheaf.germ F.val.presheaf (U j) z hzj (ζ j) =
         TopCat.Presheaf.germ F.val.presheaf (f ⁻¹ᵁ V₂) z hz (η j) := by
-    rw [← germ_smul_appLE f F (hUV₀ j) j.1 (ζ j) z hzj, hζ j,
+    rw [← germ_smul_appLE f F (hUV₀ j) j.val (ζ j) z hzj, hζ j,
       germ_resF F (hUle j) (η j) z hzj]
-  have hL : stalkPullback f V₀ z (hpre₂₀ hz) j.1 •
+  have hL : stalkPullback f V₀ z (hpre₂₀ hz) j.val •
       TopCat.Presheaf.germ F.val.presheaf (f ⁻¹ᵁ V₂) z hz
         ((f.appLE V₀ (f ⁻¹ᵁ V₂) hpre₂₀ a) • η₀) =
       stalkPullback f V₀ z (hpre₂₀ hz) a •
         TopCat.Presheaf.germ F.val.presheaf (f ⁻¹ᵁ V₂) z hz (η j) := by
     rw [germ_smul_appLE f F hpre₂₀ a η₀ z hz, smul_smul, mul_comm, ← smul_smul, hη₀g, hζj]
-  have hR : stalkPullback f V₀ z (hpre₂₀ hz) j.1 •
+  have hR : stalkPullback f V₀ z (hpre₂₀ hz) j.val •
       TopCat.Presheaf.germ F.val.presheaf (f ⁻¹ᵁ V₂) z hz (η ⟨a, ha⟩) =
       stalkPullback f V₀ z (hpre₂₀ hz) a •
         TopCat.Presheaf.germ F.val.presheaf (f ⁻¹ᵁ V₂) z hz (η j) := by
     have h := congrArg (TopCat.Presheaf.germ F.val.presheaf (f ⁻¹ᵁ V₂) z hz)
       (hrel₂ ⟨a, ha⟩ j)
-    rwa [germ_smul_appLE f F hpre₂₀ j.1 (η ⟨a, ha⟩) z hz,
+    rwa [germ_smul_appLE f F hpre₂₀ j.val (η ⟨a, ha⟩) z hz,
       germ_smul_appLE f F hpre₂₀ a (η j) z hz] at h
   rw [hL, hR]
 
@@ -461,17 +461,18 @@ private theorem exists_germ_smul_eq {s : S} {V₀ : S.Opens} (hsV₀ : s ∈ V�
   have hpre₂V : f ⁻¹ᵁ V₂ ≤ f ⁻¹ᵁ V := fun _ hz => hV₂V hz
   -- the cover of `f⁻¹V₂` by the pullbacks of the basic opens
   obtain ⟨U, hUle, hUb, hcover⟩ : ∃ U : {a : Γ(S, V₀) // a ∈ bs} → X.Opens,
-      (∀ i, U i ≤ f ⁻¹ᵁ V₂) ∧ (∀ i, U i ≤ X.basicOpen (f.app V₀ i.1)) ∧
+      (∀ i, U i ≤ f ⁻¹ᵁ V₂) ∧ (∀ i, U i ≤ X.basicOpen (f.app V₀ i.val)) ∧
         f ⁻¹ᵁ V₂ ≤ ⨆ i, U i := by
-    refine ⟨fun i => (f ⁻¹ᵁ V₂) ⊓ X.basicOpen (f.app V₀ i.1), fun _ => inf_le_left,
+    refine ⟨fun i => (f ⁻¹ᵁ V₂) ⊓ X.basicOpen (f.app V₀ i.val), fun _ => inf_le_left,
       fun _ => inf_le_right, fun z hz => ?_⟩
     obtain ⟨a, ha, hza⟩ := hcov z (hpre₂V hz)
     exact Opens.mem_iSup.mpr ⟨⟨a, ha⟩, ⟨hz, hza⟩⟩
   have hUV₀ : ∀ i, U i ≤ f ⁻¹ᵁ V₀ := fun i => (hUle i).trans hpre₂₀
   -- divide the representative by the pullback on each piece of the cover
   obtain ⟨ζ, hζ⟩ : ∃ ζ : ∀ i, Γ(F, U i),
-      ∀ i, (f.appLE V₀ (U i) (hUV₀ i) i.1) • ζ i = resF F (hUle i) (η i) := by
-    choose ζ hζ using fun i => (isUnit_appLE_of_le_basicOpen f i.1 (hUb i) (hUV₀ i)).exists_left_inv
+      ∀ i, (f.appLE V₀ (U i) (hUV₀ i) i.val) • ζ i = resF F (hUle i) (η i) := by
+    choose ζ hζ using fun i => (isUnit_appLE_of_le_basicOpen f i.val (hUb i)
+        (hUV₀ i)).exists_left_inv
     exact ⟨fun i => ζ i • resF F (hUle i) (η i),
       fun i => by rw [smul_smul, mul_comm, hζ i, one_smul]⟩
   -- glue the quotients, which agree on overlaps

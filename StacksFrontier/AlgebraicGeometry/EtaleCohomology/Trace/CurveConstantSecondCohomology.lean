@@ -202,7 +202,7 @@ theorem shortExact_etaleConstantSheaf {A B D : Type} [AddCommGroup A] [AddCommGr
       exact ⟨ULift.up a, congrArg ULift.up ha⟩
     · rw [AddCommGrpCat.mono_iff_injective]
       intro x y h
-      exact ULift.ext _ _ (hf (congrArg ULift.down h))
+      exact ULift.ext (hf (congrArg ULift.down h))
     · rw [AddCommGrpCat.epi_iff_surjective]
       intro y
       obtain ⟨b, hb⟩ := hg y.down
@@ -243,7 +243,7 @@ lemma surjective_zmodPresentation [Finite A] [NeZero n] :
     Function.Surjective (zmodPresentation hA) := by
   intro a
   refine ⟨Pi.single (Finite.equivFin A a) 1, ?_⟩
-  rw [zmodPresentation, AddMonoidHom.finset_sum_apply,
+  rw [zmodPresentation, AddMonoidHom.finsetSum_apply,
     Finset.sum_eq_single (Finite.equivFin A a)]
   · simp [zmodHomOfTorsion_one hA]
   · intro i _ hi
@@ -262,7 +262,7 @@ theorem surjective_curveConstantClass [Finite A] :
   have : Finite Kr := Subtype.finite
   have hS := shortExact_etaleConstantSheaf (C := C) Kr.subtype g Subtype.val_injective
     (surjective_zmodPresentation hA) (fun b => ⟨fun hb => ⟨⟨b, hb⟩, rfl⟩,
-      fun ⟨a, ha⟩ => ha ▸ a.2⟩)
+      fun ⟨a, ha⟩ => ha ▸ a.property⟩)
   intro y
   have := subsingleton_sheafH_three_etaleConstantSheaf q Kr
   obtain ⟨x₂, hx₂⟩ := Abelian.Ext.covariant_sequence_exact₃ _ hS y (show 2 + 1 = 3 from rfl)
@@ -284,7 +284,7 @@ theorem bijective_curveConstantClass [Finite A] :
   have : Finite Kr := Subtype.finite
   have hS := shortExact_etaleConstantSheaf (C := C) Kr.subtype g Subtype.val_injective
     (surjective_zmodPresentation hA) (fun b => ⟨fun hb => ⟨⟨b, hb⟩, rfl⟩,
-      fun ⟨a, ha⟩ => ha ▸ a.2⟩)
+      fun ⟨a, ha⟩ => ha ▸ a.property⟩)
   have hF : ∀ b : Fin (Nat.card A) → ZMod n, n • b = 0 := fun _ => funext fun _ => by simp
   obtain ⟨b, hb⟩ := surjective_zmodPresentation hA (χ 1)
   let χt := zmodHomOfTorsion hF b
@@ -294,7 +294,7 @@ theorem bijective_curveConstantClass [Finite A] :
       (Ext.mk₀ (etaleConstantSheafMap C g)) (add_zero 2) = 0 := by
     rwa [← Sheaf.H.map_apply, ← curveConstantClass_naturality, hχ]
   obtain ⟨x₁, hx₁⟩ := Abelian.Ext.covariant_sequence_exact₂ _ hS _ h0
-  have hKr : ∀ k : Kr, n • k = 0 := fun k => Subtype.ext (hF k.1)
+  have hKr : ∀ k : Kr, n • k = 0 := fun k => Subtype.ext (hF k.val)
   obtain ⟨ψt, hψt⟩ := surjective_curveConstantClass q hn hζ hKr x₁
   have hlift : χt = Kr.subtype.comp ψt := by
     apply (bijective_curveConstantClass_pi q hn hζ (Nat.card A)).1
@@ -302,7 +302,7 @@ theorem bijective_curveConstantClass [Finite A] :
     exact hx₁.symm
   rw [← hχ, hlift]
   ext x
-  exact (ψt x).2
+  exact (ψt x).property
 
 end Presentation
 

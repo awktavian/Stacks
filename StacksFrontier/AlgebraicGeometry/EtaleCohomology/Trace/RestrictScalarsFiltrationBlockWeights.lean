@@ -29,24 +29,25 @@ namespace Stacks.EtaleCohomology
 
 variable {ℓ : ℕ} [Fact ℓ.Prime]
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [IsNoetherian X.1]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [IsNoetherian X.obj]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n)
 
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **Weights of `Res_b Y` by dévissage along the grading, block by block.**  Let `Pb` be a
 property of families of square matrices over `E` which holds for the families of `0 × 0`
 matrices. Suppose the bound `q, ι, w` holds on `Hⁱ_c(X_k̄, ℱ_{Res_b Y'} ⊗ ℚ_ℓ)` for every `Y'`
@@ -56,15 +57,15 @@ blocks (in any enumeration of its coordinates) has `Pb`. -/
 public theorem isCharpolyNormMixedOfWeightLE_restrictScalarsRep_of_isGradedUpper_blocks
     {E : Type} [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ} (b : Module.Basis (Fin d) ℚ_[ℓ] E) (i : ℤ)
     {q : ℕ} {ι : ℚ_[ℓ] →+* ℂ} {w : ℤ}
-    (Pb : (a : ℕ) → (EtaleFundamentalGroup X.1 x → Matrix (Fin a) (Fin a) E) → Prop)
-    (hPb : ∀ Z : EtaleFundamentalGroup X.1 x → Matrix (Fin 0) (Fin 0) E, Pb 0 Z)
-    (hFD : ∀ {N : ℕ} (τ : EtaleFundamentalGroup X.1 x →* GL (Fin N) ℚ_[ℓ]) (hτ : Continuous τ),
+    (Pb : (a : ℕ) → (EtaleFundamentalGroup X.obj x → Matrix (Fin a) (Fin a) E) → Prop)
+    (hPb : ∀ Z : EtaleFundamentalGroup X.obj x → Matrix (Fin 0) (Fin 0) E, Pb 0 Z)
+    (hFD : ∀ {N : ℕ} (τ : EtaleFundamentalGroup X.obj x →* GL (Fin N) ℚ_[ℓ]) (hτ : Continuous τ),
       FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j
         kbar (LAdicSheaf.representationSheaf B X x τ hτ) i))
-    (hfin : ∀ {N : ℕ} (τ : EtaleFundamentalGroup X.1 x →* GL (Fin N) ℚ_[ℓ]) (hτ : Continuous τ)
+    (hfin : ∀ {N : ℕ} (τ : EtaleFundamentalGroup X.obj x →* GL (Fin N) ℚ_[ℓ]) (hτ : Continuous τ)
       (m : ℕ), Finite ((geometricCompactSupportPadicCohomology B X ℓ f j kbar i).obj
         (LAdicSheaf.padicLevel B X ℓ (LAdicSheaf.representationSheaf B X x τ hτ) m)))
-    (hbase : ∀ {m : ℕ} (Y' : EtaleFundamentalGroup X.1 x →* GL (Fin m) E)
+    (hbase : ∀ {m : ℕ} (Y' : EtaleFundamentalGroup X.obj x →* GL (Fin m) E)
       (hY' : Continuous (restrictScalarsRep b Y'))
       [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ f j
         kbar (LAdicSheaf.representationSheaf B X x (restrictScalarsRep b Y') hY') i)],
@@ -72,8 +73,8 @@ public theorem isCharpolyNormMixedOfWeightLE_restrictScalarsRep_of_isGradedUpper
       IsCharpolyNormMixedOfWeightLE q ι w
         (LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B X ℓ f j kbar p n hcard
           (LAdicSheaf.representationSheaf B X x (restrictScalarsRep b Y') hY') i).hom) :
-    ∀ (m : ℕ) (Y : EtaleFundamentalGroup X.1 x →* GL (Fin m) E) (δ : Fin m → ℤ)
-      (hup : ∀ g, IsGradedUpper δ (Y g).val) (hY : Continuous (restrictScalarsRep b Y))
+    ∀ (m : ℕ) (Y : EtaleFundamentalGroup X.obj x →* GL (Fin m) E) (δ : Fin m → ℤ),
+      (∀ g, IsGradedUpper δ (Y g).val) → ∀ (hY : Continuous (restrictScalarsRep b Y))
       (_ : ∀ (t : ℤ) (a : ℕ) (e : Fin a → Fin m), Function.Injective e →
         (∀ i, δ i = t ↔ ∃ j, e j = i) → Pb a fun g => (Y g).val.submatrix e e),
       ∃ _ : FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X ℓ
@@ -139,7 +140,7 @@ public theorem isCharpolyNormMixedOfWeightLE_restrictScalarsRep_of_isGradedUpper
       have := transpose_coordMatrix_mul_mul_coordMatrix (R := E) (e₁ := e₂) (e₂ := e₂) (Y g).val
       exact this
     have hYc : Continuous fun g => (restrictScalarsRep b Y g).val := Units.continuous_val.comp hY
-    have hcont : ∀ {a : ℕ} (e : Fin a → Fin m) (Z : EtaleFundamentalGroup X.1 x →* GL (Fin a) E),
+    have hcont : ∀ {a : ℕ} (e : Fin a → Fin m) (Z : EtaleFundamentalGroup X.obj x →* GL (Fin a) E),
         (∀ g, (Z g).val = (Y g).val.submatrix e e) →
         Continuous (restrictScalarsRep b Z) := fun e Z h =>
       continuous_restrictScalarsRep b Z (by

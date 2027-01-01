@@ -69,10 +69,12 @@ namespace Stacks.Topology.Simplicial.ProperHypercovering
 
 open Stacks.Topology Stacks.Topology.Simplicial
 
-/-- A proper surjection of Hausdorff locally quasi-compact spaces. -/
+/-- A proper surjection of Hausdorff locally quasi-compact spaces. A morphism of
+`LocallyQuasiCompactHausdorff` is separated, its source being Hausdorff, so properness in the
+sense of Stacks 005O (5), separatedness together with universal closedness, is Mathlib's
+`IsProperMap` here. -/
 def properSurjective : MorphismProperty LocallyQuasiCompactHausdorff.{u} :=
-  fun _ _ f => StacksDraft.Topology.IsProperMap.{u, u, u} (f : _ → _) ∧
-    Function.Surjective (f : _ → _)
+  fun _ _ f => _root_.IsProperMap (f : _ → _) ∧ Function.Surjective (f : _ → _)
 
 variable (Y : SimplicialObject LocallyQuasiCompactHausdorff.{u})
   (X : LocallyQuasiCompactHausdorff.{u})

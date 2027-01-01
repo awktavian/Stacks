@@ -72,29 +72,29 @@ abbrev SmoothSubalgebra : Type u := {A : Subalgebra K L // Algebra.Smooth K A}
 
 /-- For a separable extension the smooth `K`-subalgebras of `L` form a directed family, by
 [Stacks, Tag 07BV]. -/
-instance [Algebra.IsSeparableExtension K L] : IsDirected (SmoothSubalgebra K L) (· ≤ ·) where
+instance [Algebra.IsTranscendentalSeparable K L] : IsDirected (SmoothSubalgebra K L) (· ≤ ·) where
   directed A B := by
     obtain ⟨C, hC, hAC, hBC⟩ :=
-      (Subalgebra.directedOn_smooth_and_exists_mem K L).1 A.1 A.2 B.1 B.2
+      (Subalgebra.directedOn_smooth_and_exists_mem K L).1 A.val A.property B.val B.property
     exact ⟨⟨C, hC⟩, hAC, hBC⟩
 
 /-- For a separable extension there is a smooth `K`-subalgebra of `L`, by [Stacks, Tag 07BV]. -/
-instance [Algebra.IsSeparableExtension K L] : Nonempty (SmoothSubalgebra K L) :=
+instance [Algebra.IsTranscendentalSeparable K L] : Nonempty (SmoothSubalgebra K L) :=
   let ⟨A, hA, _⟩ := (Subalgebra.directedOn_smooth_and_exists_mem K L).2 0
   ⟨⟨A, hA⟩⟩
 
 /-- The diagram of smooth `K`-subalgebras of `L` and their inclusions, in `CommRingCat`. -/
 def ringDiagram : SmoothSubalgebra K L ⥤ CommRingCat.{u} where
-  obj A := CommRingCat.of A.1
+  obj A := CommRingCat.of A.val
   map h := CommRingCat.ofHom (Subalgebra.inclusion (leOfHom h)).toRingHom
 
 /-- The structure map `K ⟶ A` of a smooth `K`-subalgebra. -/
 def fromBase (A : SmoothSubalgebra K L) : CommRingCat.of K ⟶ (ringDiagram K L).obj A :=
-  CommRingCat.ofHom (algebraMap K A.1)
+  CommRingCat.ofHom (algebraMap K A.val)
 
 /-- The inclusion `A ⟶ L` of a smooth `K`-subalgebra. -/
 def toTop (A : SmoothSubalgebra K L) : (ringDiagram K L).obj A ⟶ CommRingCat.of L :=
-  CommRingCat.ofHom A.1.val.toRingHom
+  CommRingCat.ofHom A.val.val.toRingHom
 
 /-- The structure maps `K ⟶ A` commute with the inclusions of smooth `K`-subalgebras. -/
 @[reassoc]
@@ -122,7 +122,7 @@ def ringCocone : Cocone (ringDiagram K L) where
 
 /-- **`L` is the colimit of its smooth `K`-subalgebras**, for `L/K` separable: their union is
 `L` by [Stacks, Tag 07BV], and a directed union is a filtered colimit. -/
-def isColimitRingCocone [Algebra.IsSeparableExtension K L] : IsColimit (ringCocone K L) :=
+def isColimitRingCocone [Algebra.IsTranscendentalSeparable K L] : IsColimit (ringCocone K L) :=
   have : ReflectsColimitsOfShape (SmoothSubalgebra K L) (forget CommRingCat.{u}) :=
     reflectsColimitsOfShape_of_reflectsIsomorphisms
   isColimitOfReflects (forget CommRingCat)
@@ -153,7 +153,7 @@ def specOverCone : Cone (specOver K L) where
 
 /-- **`Spec L` is the limit of the `Spec A`**, over `Spec K`, for `L/K` separable and `A` running
 over the smooth `K`-subalgebras of `L`. -/
-def isLimitSpecOverCone [Algebra.IsSeparableExtension K L] : IsLimit (specOverCone K L) :=
+def isLimitSpecOverCone [Algebra.IsTranscendentalSeparable K L] : IsLimit (specOverCone K L) :=
   have : IsConnected (SmoothSubalgebra K L)ᵒᵖ := IsCofiltered.isConnected _
   isLimitOfReflects (Over.forget _) (isLimitOfPreserves Scheme.Spec (isColimitRingCocone K L).op)
 
@@ -191,7 +191,7 @@ theorem baseChangeCone_π_app_comp (A : (SmoothSubalgebra K L)ᵒᵖ) :
 
 /-- **`Spec L ×_K S` is the limit of the `Spec A ×_K S`**, for `L/K` separable and `A` running
 over the smooth `K`-subalgebras of `L`. -/
-def isLimitBaseChangeCone [Algebra.IsSeparableExtension K L] :
+def isLimitBaseChangeCone [Algebra.IsTranscendentalSeparable K L] :
     IsLimit (baseChangeCone (L := L) sS) :=
   have : IsConnected (SmoothSubalgebra K L)ᵒᵖ := IsCofiltered.isConnected _
   isLimitOfPreserves (Over.pullback sS ⋙ Over.forget S) (isLimitSpecOverCone K L)
@@ -200,7 +200,7 @@ def isLimitBaseChangeCone [Algebra.IsSeparableExtension K L] :
 morphism `Spec A ⟶ Spec K`. -/
 theorem smooth_baseChangeDiagramToBase_app (A : (SmoothSubalgebra K L)ᵒᵖ) :
     Smooth ((baseChangeDiagramToBase (L := L) sS).app A) := by
-  have : Algebra.Smooth K A.unop.1 := A.unop.2
+  have : Algebra.Smooth K A.unop.val := A.unop.property
   have h₁ : Smooth (Spec.map (fromBase K L A.unop)) :=
     HasRingHomProperty.Spec_iff.mpr (RingHom.smooth_algebraMap.mpr this)
   have : Smooth ((specOver K L).obj A).hom := h₁

@@ -143,11 +143,6 @@ theorem moduleLowerShriekAcyclic (a : ℤ)
 
 section Derived
 
--- the abelian structure of the library on sheaves of modules whose sections contain the site
--- would be met first by instance search here, with a universe constraint it cannot solve
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable [HasDerivedCategory.{t} (fppfModules B S hS 𝒳)]
   [HasDerivedCategory.{t'} (flatFppfModules B S hS 𝒳)]
 
@@ -285,10 +280,6 @@ degreewise computation read at the standard models `HasDerivedCategory.standard`
 statement. -/
 
 section StandardModels
-
--- see the section `Derived`
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- Mathlib's abelian structure on `Mod(𝒪_𝒳)`, at the spelling of the general theory, as a
 definition that a consumer may install as a local instance. -/

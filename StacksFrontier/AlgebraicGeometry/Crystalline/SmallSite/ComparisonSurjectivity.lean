@@ -243,7 +243,8 @@ theorem range_homEquivSymm_app_le_generatedSubmodule (Y : Dᵒᵖ) :
   simp only [comp_app] at h
   rw [← h]
   exact (((((pullbackPushforwardAdjunction.{v} φ).homEquiv P
-    (generatedSubmodule φ ψ).toPresheafOfModules).symm (toGeneratedSubmodule φ ψ)).app Y) x).2
+    (generatedSubmodule φ ψ).toPresheafOfModules).symm (toGeneratedSubmodule φ ψ)).app Y)
+        x).property
 
 /-- **The sections in the image of `ψ` are values of the transpose of `ψ`**, the transpose being
 recovered from `ψ` by the unit of the adjunction. -/

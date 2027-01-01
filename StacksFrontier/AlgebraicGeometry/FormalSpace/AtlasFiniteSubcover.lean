@@ -225,9 +225,9 @@ theorem exists_finite_atlas_pullback_cover_of_compactSpace {X : FppfSheaf B S hS
   obtain ⟨-, I, Xi, f, hXi, hf, hcover⟩ := hX
   obtain ⟨s, V, q, ξ, hsq, hq, hcov⟩ :=
     exists_finset_pullback_cover_of_compactSpace B S hS Xi f hXi hf hcover c
-  refine ⟨{i : I // i ∈ s}, fun k ↦ Xi k.1, fun k ↦ f k.1, fun k ↦ V k.1, fun k ↦ q k.1,
-    fun k ↦ ξ k.1, inferInstance, fun k ↦ hXi k.1, fun k ↦ hf k.1, fun k ↦ hsq k.1,
-    fun k ↦ hq k.1, fun x ↦ ?_⟩
+  refine ⟨{i : I // i ∈ s}, fun k ↦ Xi k.val, fun k ↦ f k.val, fun k ↦ V k.val, fun k ↦ q k.val,
+    fun k ↦ ξ k.val, inferInstance, fun k ↦ hXi k.val, fun k ↦ hf k.val, fun k ↦ hsq k.val,
+    fun k ↦ hq k.val, fun x ↦ ?_⟩
   obtain ⟨i, hi, hx⟩ := hcov x
   exact ⟨⟨i, hi⟩, hx⟩
 

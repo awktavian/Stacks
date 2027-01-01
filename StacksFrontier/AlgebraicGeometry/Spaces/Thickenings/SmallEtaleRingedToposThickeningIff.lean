@@ -80,13 +80,13 @@ theorem isThickeningHom_pullback_snd_of_isThickening {Z Z' : AlgebraicSpaces B S
     {i : Z ⟶ Z'} (hi : Deformation.ToposThickening.IsThickening.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS i))
     {W : BigFppfOver B S hS} [hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
-    (b : yoneda.obj W ⟶ Z'.1) (hb : IsEtale B S hS b) :
+    (b : yoneda.obj W ⟶ Z'.obj) (hb : IsEtale B S hS b) :
     IsThickeningHom B S hS (pullback.snd i (ObjectProperty.homMk b : schemeSpace W ⟶ Z')) := by
   rw [isThickeningHom_iff_isClosedImmersion_and_isSurjective]
   have hc := isIso_spaceReductionMap_of_isThickening hi
-  have hpre := presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS Z.2 Z'.2
+  have hpre := presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS Z.property Z'.property
     (isAffineHom_of_isIso_spaceReductionMap i hc)
-  have haff : ∀ V : SmallEtale B S hS Z'.1,
+  have haff : ∀ V : SmallEtale B S hS Z'.obj,
       IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) →
         IsAffine ((BigFppfOver.toScheme B S hS).obj (hpre.1.pullback V.obj.hom)) := by
     intro V hV
@@ -94,7 +94,7 @@ theorem isThickeningHom_pullback_snd_of_isThickening {Z Z' : AlgebraicSpaces B S
     have : AlgebraicGeometry.IsAffineHom
         ((BigFppfOver.toScheme B S hS).map (hpre.1.snd V.obj.hom)) := hpre.2.property_snd _
     exact isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map (hpre.1.snd V.obj.hom))
-  let V : SmallEtale B S hS Z'.1 :=
+  let V : SmallEtale B S hS Z'.obj :=
     ⟨CostructuredArrow.mk b, (isEtale_iff_presheaf_of_yoneda B S hS b).1 hb⟩
   have hsurjV := surjective_appTop_snd_of_isLocallySurjective_fSharp i hpre.1 hi.2.1 haff V hW
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hpre.1.pullback b)) := haff V hW
@@ -124,7 +124,7 @@ theorem isThickeningHom_of_isThickening_smallEtaleRingedToposHom {Z Z' : Algebra
     {i : Z ⟶ Z'} (hi : Deformation.ToposThickening.IsThickening.{u, u + 1, u, u, u + 1, u}
       (smallEtaleRingedToposHom B S hS i)) :
     IsThickeningHom B S hS i := by
-  obtain ⟨W, b, hWaff, hbEt, -, hcov⟩ := exists_isEtaleCovering_affine B S hS Z'.1 Z'.2
+  obtain ⟨W, b, hWaff, hbEt, -, hcov⟩ := exists_isEtaleCovering_affine B S hS Z'.obj Z'.property
   rw [isThickeningHom_iff_of_isFpqcCovering B S hS i (fun x => schemeSpace (W x))
     (fun x => (ObjectProperty.homMk (b x) : schemeSpace (W x) ⟶ Z'))
     (isFpqcCovering_of_isEtaleCovering B S hS _ _ hcov)]

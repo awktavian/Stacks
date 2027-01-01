@@ -30,14 +30,15 @@ public theorem isUniversallyCatenary_sections_of_affineOpen {S : Scheme.{u}}
   have hφ : LocallyOfFiniteType
       (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, (U : S.Opens)) C))) :=
     HasRingHomProperty.Spec_iff.mpr (RingHom.finiteType_algebraMap.mpr inferInstance)
-  have hι : LocallyOfFiniteType U.2.fromSpec :=
-    @locallyOfFiniteType_of_isOpenImmersion _ _ U.2.fromSpec U.2.isOpenImmersion_fromSpec
+  have hι : LocallyOfFiniteType U.property.fromSpec :=
+    @locallyOfFiniteType_of_isOpenImmersion _ _ U.property.fromSpec
+      U.property.isOpenImmersion_fromSpec
   have hcomp : LocallyOfFiniteType
-      (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, (U : S.Opens)) C)) ≫ U.2.fromSpec) :=
+      (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, (U : S.Opens)) C)) ≫ U.property.fromSpec) :=
     @locallyOfFiniteType_comp _ _ _
-      (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, (U : S.Opens)) C))) U.2.fromSpec hφ hι
+      (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, (U : S.Opens)) C))) U.property.fromSpec hφ hι
   exact @Scheme.IsUniversallyCatenary.isCatenarySpace S _ _ hS
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, (U : S.Opens)) C)) ≫ U.2.fromSpec) hcomp
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, (U : S.Opens)) C)) ≫ U.property.fromSpec) hcomp
 
 end AlgebraicGeometry
 

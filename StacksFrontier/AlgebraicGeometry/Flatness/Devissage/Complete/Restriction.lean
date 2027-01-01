@@ -84,7 +84,7 @@ lemma geometricallyIrreducible_resLE [GeometricallyIrreducible f] (V : S.Opens) 
     MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (isPullback_morphismRestrict f V).flip inferInstance
   have : Surjective (X.homOfLE hUV ≫ f ∣_ V) := ‹Surjective (f.resLE V U hUV)›
-  show GeometricallyIrreducible (X.homOfLE hUV ≫ f ∣_ V)
+  change GeometricallyIrreducible (X.homOfLE hUV ≫ f ∣_ V)
   infer_instance
 
 end ResLE
@@ -146,9 +146,9 @@ def fiberSupportHomeo {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) [F.IsFini
     simpa using p.property.2⟩
   left_inv p := Subtype.ext ((f.fiberHomeo s).symm_apply_apply p.val)
   right_inv p := Subtype.ext (f.fiberι_fiberHomeo_symm s _)
-  continuous_toFun := ((f.fiberι s).continuous.comp continuous_subtype_val).subtype_mk _
+  continuous_toFun := ((f.fiberι s).continuous.comp continuous_subtypeVal).subtype_mk _
   continuous_invFun :=
-    ((f.fiberHomeo s).symm.continuous.comp (continuous_subtype_val.subtype_mk _)).subtype_mk _
+    ((f.fiberHomeo s).symm.continuous.comp (continuous_subtypeVal.subtype_mk _)).subtype_mk _
 
 /-- If a point of an open embedding's source has maximal local dimension in the target, then
 the two spaces have the same dimension and the point has maximal local dimension in the
@@ -172,14 +172,11 @@ def restrictedSupportHomeo {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules) [F.I
     {p : U.toScheme // f.resLE V U hUV p = s ∧
         p ∈ SheafOfModules.supp (F.restrict U.ι)} ≃ₜ
       {p : U.toScheme // f p.val = s.val ∧ p.val ∈ SheafOfModules.supp F} :=
-  Homeomorph.setCongr (by
-    ext p
-    change ((f.resLE V U hUV) p = s ∧ p ∈ SheafOfModules.supp (F.restrict U.ι)) ↔
-      (f p.val = s.val ∧ p.val ∈ SheafOfModules.supp F)
+  (Homeomorph.refl _).subtype fun p ↦ by
     rw [supp_restrict F U]
     exact ⟨fun h ↦
         ⟨(Scheme.Hom.coe_resLE_apply f hUV p).symm.trans (congrArg Subtype.val h.1), h.2⟩,
-      fun h ↦ ⟨Subtype.ext ((Scheme.Hom.coe_resLE_apply f hUV p).trans h.1), h.2⟩⟩)
+      fun h ↦ ⟨Subtype.ext ((Scheme.Hom.coe_resLE_apply f hUV p).trans h.1), h.2⟩⟩
 
 /-- Restricting to an open containing a point of maximal local dimension in the support on
 its fibre keeps both the dimension of that support and the maximality at the point. -/
@@ -216,11 +213,10 @@ lemma restrictedSupportDimension {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules
       (restrictedSupportHomeo f F V U hUV ((f.resLE V U hUV) ⟨x, hx⟩)) with he'
   set e'' : {p : U.toScheme // f p.val = ((f.resLE V U hUV) ⟨x, hx⟩).val ∧
       p.val ∈ SheafOfModules.supp F} ≃ₜ (U.ι ⁻¹' P) :=
-    Homeomorph.setCongr (by
-      ext p
-      show (f p.val = ((f.resLE V U hUV) ⟨x, hx⟩).val ∧ _) ↔ (f p.val = f x ∧ _)
+    (Homeomorph.refl _).subtype fun p ↦ by
+      change (f p.val = ((f.resLE V U hUV) ⟨x, hx⟩).val ∧ _) ↔ (f p.val = f x ∧ _)
       rw [hs]
-      rfl) with he''
+      rfl with he''
   have hj : Topology.IsOpenEmbedding (e.symm ∘ P.restrictPreimage U.ι ∘ e'' ∘ e') :=
     e.symm.isOpenEmbedding.comp
       ((U.ι.isOpenEmbedding.restrictPreimage P).comp
@@ -230,9 +226,9 @@ lemma restrictedSupportDimension {X S : Scheme.{u}} (f : X ⟶ S) (F : X.Modules
       ⟨(f.resLE V U hUV).asFiber ⟨x, hx⟩, hm'⟩ = ⟨f.asFiber x, hm⟩ := by
     apply Subtype.ext
     apply (f.fiberι (f x)).isEmbedding.injective
-    show f.fiberι (f x) ((f.fiberHomeo (f x)).symm _) = _
+    change f.fiberι (f x) ((f.fiberHomeo (f x)).symm _) = _
     rw [Scheme.Hom.fiberι_fiberHomeo_symm]
-    show U.ι ((f.resLE V U hUV).fiberι ((f.resLE V U hUV) ⟨x, hx⟩)
+    change U.ι ((f.resLE V U hUV).fiberι ((f.resLE V U hUV) ⟨x, hx⟩)
       ((f.resLE V U hUV).asFiber ⟨x, hx⟩)) = _
     refine Eq.trans (congrArg (fun p : U.toScheme ↦ U.ι p)
       ((f.resLE V U hUV).fiberι_asFiber ⟨x, hx⟩)) ?_
@@ -250,7 +246,7 @@ def restrictedFiberHomeo {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) (U : X.O
       exact (Scheme.Hom.coe_resLE_apply f hUV ((f.resLE V U hUV).fiberι s p)).symm.trans
         (congrArg Subtype.val ((f.resLE V U hUV).fiberHomeo s p).property)⟩, by
     simpa only [Scheme.Hom.fiberι_fiberHomeo_symm] using
-      ((f.resLE V U hUV).fiberι s p).2⟩
+      ((f.resLE V U hUV).fiberι s p).property⟩
   invFun p := ((f.resLE V U hUV).fiberHomeo s).symm
     ⟨⟨f.fiberι s.val p, p.property⟩, by
       apply Subtype.ext
@@ -265,9 +261,9 @@ def restrictedFiberHomeo {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) (U : X.O
     apply (f.fiberι s.val).isEmbedding.injective
     simp only [Scheme.Hom.fiberι_fiberHomeo_symm]
   continuous_toFun := Continuous.subtype_mk ((f.fiberHomeo s.val).symm.continuous.comp
-    ((continuous_subtype_val.comp ((f.resLE V U hUV).fiberι s).continuous).subtype_mk _)) _
+    ((continuous_subtypeVal.comp ((f.resLE V U hUV).fiberι s).continuous).subtype_mk _)) _
   continuous_invFun := ((f.resLE V U hUV).fiberHomeo s).symm.continuous.comp
-    ((((f.fiberι s.val).continuous.comp continuous_subtype_val).subtype_mk _).subtype_mk _)
+    ((((f.fiberι s.val).continuous.comp continuous_subtypeVal).subtype_mk _).subtype_mk _)
 
 /-- A nonempty open part of a fibre of a morphism locally of finite type with geometrically
 irreducible fibres has the dimension of the whole fibre. -/
@@ -306,7 +302,7 @@ lemma purelyTranscendental_of_ringEquiv {k K k' K' : Type*} [Field k] [Field K] 
         E.toRingHom := by
     refine IntermediateField.adjoin_le_subfield _ _ ?_ ?_
     · rintro _ ⟨a, rfl⟩
-      show E (algebraMap k K a) ∈
+      change E (algebraMap k K a) ∈
         IntermediateField.adjoin k' (Set.range (E ∘ (Subtype.val : s → K)))
       have hc' : algebraMap k' K' (e a) = E (algebraMap k K a) := RingHom.congr_fun hc a
       rw [← hc']
@@ -338,7 +334,7 @@ lemma purelyTranscendental_resLE' {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
     (f.residueFieldMap x.val).hom.toAlgebra
   let := ((f.resLE V U hUV).residueFieldMap x).hom.toAlgebra
   have hH : PurelyTranscendental (S.residueField (f x.val)) (X.residueField (U.ι x)) := H
-  show PurelyTranscendental (V.toScheme.residueField ((f.resLE V U hUV) x))
+  change PurelyTranscendental (V.toScheme.residueField ((f.resLE V U hUV) x))
     (U.toScheme.residueField x)
   refine purelyTranscendental_of_ringEquiv
     ((S.residueFieldCongr (Scheme.Hom.coe_resLE_apply f hUV x)).symm ≪≫
@@ -349,7 +345,7 @@ lemma purelyTranscendental_resLE' {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens)
   have hcomm := Scheme.Hom.residueFieldMap_congr (Scheme.Hom.resLE_comp_ι f hUV) x
   rw [Scheme.residueFieldMap_comp, Scheme.residueFieldMap_comp] at hcomm
   refine congrArg CommRingCat.Hom.hom ?_
-  show ((S.residueFieldCongr (Scheme.Hom.coe_resLE_apply f hUV x)).inv ≫
+  change ((S.residueFieldCongr (Scheme.Hom.coe_resLE_apply f hUV x)).inv ≫
       V.ι.residueFieldMap ((f.resLE V U hUV) x)) ≫ (f.resLE V U hUV).residueFieldMap x =
     f.residueFieldMap (U.ι x) ≫ U.ι.residueFieldMap x
   exact (Category.assoc _ _ _).trans

@@ -182,15 +182,15 @@ noncomputable def isLimitForkOfMap {C : Type u} {D : Type u₂} [Category.{v} C]
   have hs' : γ.inv ≫ P.map s₀ ≫ δ.hom = s := by rw [← hs, Iso.inv_hom_id_assoc]
   have key : ∀ c : Fork t s, (c.ι ≫ γ.inv) ≫ P.map t₀ = (c.ι ≫ γ.inv) ≫ P.map s₀ := fun c =>
     (cancel_mono δ.hom).mp (by simpa only [Category.assoc, ht', hs'] using c.condition)
-  refine Fork.IsLimit.mk _ (fun c => (Fork.IsLimit.lift' hmap (c.ι ≫ γ.inv) (key c)).1) ?_ ?_
+  refine Fork.IsLimit.mk _ (fun c => (Fork.IsLimit.lift' hmap (c.ι ≫ γ.inv) (key c)).val) ?_ ?_
   · intro c
-    have h1 := (Fork.IsLimit.lift' hmap (c.ι ≫ γ.inv) (key c)).2
+    have h1 := (Fork.IsLimit.lift' hmap (c.ι ≫ γ.inv) (key c)).property
     simp only [Fork.ι_ofι] at h1 ⊢
     rw [← Category.assoc, h1]
     simp
   · intro c m hm
     refine Fork.IsLimit.hom_ext hmap ?_
-    rw [(Fork.IsLimit.lift' hmap (c.ι ≫ γ.inv) (key c)).2]
+    rw [(Fork.IsLimit.lift' hmap (c.ι ≫ γ.inv) (key c)).property]
     simp only [Fork.ι_ofι] at hm ⊢
     rw [← hm]
     simp

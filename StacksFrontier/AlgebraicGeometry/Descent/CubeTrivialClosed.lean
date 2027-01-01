@@ -118,7 +118,7 @@ theorem tensorPairing_ne_zero_of_isIntegral {Y : Scheme.{u}} [IsIntegral Y]
       (grpGerm Y.toRingedSpace L.val η ⊤ trivial m ⊗ₜ[ringStalk Y.toRingedSpace η]
         grpGerm Y.toRingedSpace N.val η ⊤ trivial n) = 0 := by
     rw [hpair, h0]
-    try exact map_zero _
+    exact map_zero _
   exact Stacks.SheafOfModules.tmul_ne_zero_of_ne_zero (K := ringStalk Y.toRingedSpace η) hgm hgn
     ((LinearEquiv.map_eq_zero_iff _).1 h1)
 
@@ -129,17 +129,18 @@ nonzero constant, hence a unit, and a section pairing to a unit trivializes `g^*
 theorem nonempty_iso_unit_of_ne_zero_of_ne_zero {K : Type u} [Field K] {X Y : Scheme.{u}}
     [IsIntegral Y] [IsLocallyNoetherian Y] {π : Y ⟶ Spec (.of K)}
     (hΓ : Function.Bijective (Stacks.Cech.globalRingHom π).hom) (g : Y ⟶ X) (L : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     {m : Γ((Scheme.Modules.pullback g).obj L, ⊤)}
     {n : Γ((Scheme.Modules.pullback g).obj
       (Stacks.SheafOfModules.Invertible.tensorPowerModule L (-1)), ⊤)}
     (hm : m ≠ 0) (hn : n ≠ 0) :
     Nonempty ((Scheme.Modules.pullback g).obj L ≅ _root_.SheafOfModules.unit Y.ringCatSheaf) := by
-  have hLag : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  have hLag : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ inferInstance
-  have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.SheafOfModules.Invertible.tensorPowerModule L (-1)) :=
-    Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower X.presheaf X.ringCatSheaf.2 L (-1)
+    Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower X.presheaf
+      X.ringCatSheaf.property L (-1)
   have : Stacks.Ample.IsInvertibleModule Y ((Scheme.Modules.pullback g).obj L) :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ inferInstance
   have : Stacks.Ample.IsInvertibleModule Y ((Scheme.Modules.pullback g).obj
@@ -192,7 +193,8 @@ is trivial there, `L^{⊗ -1}` because a section of it pairs with one of `L` to 
 integral fibre over `p` this makes `L` trivial (`nonempty_iso_unit_of_ne_zero_of_ne_zero`). -/
 theorem nonempty_iso_unit_fibre_of_forall_away [IsProper h] [Flat h]
     [LocallyOfFinitePresentation h] [GeometricallyIntegral h] (L : P.Modules)
-    [Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L] (p : Ideal A) [p.IsPrime]
+    [Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L] (p : Ideal
+        A) [p.IsPrime]
     (hcl : ∀ a : A, a ∉ p → ∃ (q : Ideal A) (_ : q.IsPrime), a ∉ q ∧
       Nonempty ((Scheme.Modules.pullback
         (pullback.fst h (Spec.map (CommRingCat.ofHom (algebraMap A q.ResidueField))))).obj L ≅
@@ -205,11 +207,12 @@ theorem nonempty_iso_unit_fibre_of_forall_away [IsProper h] [Flat h]
           (pullback h
             (Spec.map (CommRingCat.ofHom (algebraMap A p.ResidueField)))).ringCatSheaf) := by
   classical
-  have hLag : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L :=
+  have hLag : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L :=
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ inferInstance
   set N := Stacks.SheafOfModules.Invertible.tensorPowerModule L (-1)
-  have : Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 N :=
-    Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower P.presheaf P.ringCatSheaf.2 L (-1)
+  have : Stacks.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property N :=
+    Stacks.SheafOfModules.TensorPower.isInvertible_tensorPower P.presheaf
+      P.ringCatSheaf.property L (-1)
   have : L.IsFinitePresentation :=
     Stacks.SheafOfModules.isFinitePresentation_of_isInvertible_ringedSpace P.toRingedSpace L
       inferInstance

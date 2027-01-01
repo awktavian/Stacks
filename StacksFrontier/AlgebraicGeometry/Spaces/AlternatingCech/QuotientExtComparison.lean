@@ -83,7 +83,7 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X)
-    (hsep : IsSeparated B S hS U.1.hom.hom) (p : ℕ)
+    (hsep : IsSeparated B S hS U.obj.hom.hom) (p : ℕ)
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
 
 /-! ### `Hom(K^p, ℱ)` is `Hom(ℤ(χ_p), ℱ|_{U_p})` -/
@@ -133,11 +133,11 @@ theorem koszulHomOfTwistHom_comp
       koszulHomOfTwistHom B S hS X U hsep p F u ≫ k := by
   refine (koszulHomSignSectionsEquiv B S hS X U p hsep F').injective (Subtype.ext ?_)
   have h₁ : ((koszulHomSignSectionsEquiv B S hS X U p hsep F'
-        (koszulHomOfTwistHom B S hS X U hsep p F u ≫ k)).1 :
+        (koszulHomOfTwistHom B S hS X U hsep p F u ≫ k)).val :
       F'.obj.obj (op (diagonalComplement B S hS X U (p + 1) hsep))) =
       k.hom.app (op (diagonalComplement B S hS X U (p + 1) hsep))
         ((koszulHomSignSectionsEquiv B S hS X U p hsep F
-          (koszulHomOfTwistHom B S hS X U hsep p F u)).1) :=
+          (koszulHomOfTwistHom B S hS X U hsep p F u)).val) :=
     koszulHomToSignSections_naturality B S hS X U p hsep k _
   rw [h₁, koszulHomSignSectionsEquiv_koszulHomOfTwistHom,
     koszulHomSignSectionsEquiv_koszulHomOfTwistHom]

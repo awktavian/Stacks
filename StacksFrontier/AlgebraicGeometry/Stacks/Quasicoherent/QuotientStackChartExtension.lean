@@ -74,12 +74,12 @@ variable (G)
 /-- The point of `R` underlying an arrow of the pointwise groupoid fibration. -/
 noncomputable abbrev pointwiseArrow {X Y : PointwiseFibration G} (f : X ⟶ Y) :
     G.arrows.obj.obj (op X.base) :=
-  (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ f.fiber).1
+  (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ f.fiber).val
 
 /-- The arrow underlying a commutative square of charts is an identity. -/
-theorem pointwiseArrow_chartDiagramPoint {X : AlgebraicSpaces C S hS} (a : X.1 ⟶ G.objects.obj)
-    (V : Space.SmallEtale C S hS X.1) (W : Space.SmallEtale C S hS G.objects.obj)
-    (g : (Space.SmallEtale.toOver C S hS X.1).obj V ⟶
+theorem pointwiseArrow_chartDiagramPoint {X : AlgebraicSpaces C S hS} (a : X.obj ⟶ G.objects.obj)
+    (V : Space.SmallEtale C S hS X.obj) (W : Space.SmallEtale C S hS G.objects.obj)
+    (g : (Space.SmallEtale.toOver C S hS X.obj).obj V ⟶
       (Space.SmallEtale.toOver C S hS G.objects.obj).obj W)
     (hg : V.obj.hom ≫ a = yoneda.map g ≫ W.obj.hom) :
     pointwiseArrow G (chartDiagramPoint G a V W g hg) =
@@ -194,7 +194,7 @@ theorem map_chartedExtension (c : ChartedPoint G) {T' : BigFppfOver C S hS}
       (congrArg (pointwiseToQuotientStack G).map (ChartedPoint.special_restrict c k hT'))
   refine FibredSite.map_extendAlong' F hF c.chartMap c.hW c.hT H _ _ hn hT' _ _
     (fun x => ?_) σ
-  show H.val.map (c.restrict k hT').chartMap.op (chartSectionValue φ c.W x) =
+  change H.val.map (c.restrict k hT').chartMap.op (chartSectionValue φ c.W x) =
     H.val.map ((pointwiseToQuotientStack G).map (pointwiseSpecial G k c.pt)).op
       (H.val.map c.chartMap.op (chartSectionValue φ c.W x))
   rw [← hn]
@@ -393,10 +393,10 @@ theorem chartedExtension_naturality
       H.val.map ((pointwiseToQuotientStack G).map q).op (chartSectionValue φ W' x) := by
   let ρ := pointwiseArrow G q
   have hρs : G.source.hom.app _ ρ = c.pt :=
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ q.fiber).2.1
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ q.fiber).property.1
   refine pointwiseSections_ext G H c.toPoint (Space.generate_twoChartPresieve_mem C S hS
     G.source G.target ρ c.W W' c.g q.base (hρs.trans c.hpt)
-    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ q.fiber).2.2) (fun T' k hk => ?_)
+    (G.toGroupoidInFunctors.evaluationArrowEquiv _ _ _ q.fiber).property.2) (fun T' k hk => ?_)
   obtain ⟨hT', V, hV, kV, ds, dt, hcs, hct, hρk, hg₁, hg₂⟩ := hk
   let dS : Space.ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom := ⟨V, c.W, ds, hcs⟩
   let dT : Space.ChartDiagram C S hS G.arrows.obj G.objects.obj G.target.hom := ⟨V, W', dt, hct⟩
@@ -419,7 +419,7 @@ theorem chartedExtension_naturality
   have h₂ : mK ≫ g₀ ≫ chartDiagramPoint G G.target.hom dT.U dT.V dT.g dT.comm =
       pointwiseSpecial G k c.pt ≫ q := by
     apply pointwiseHom_ext G.toGroupoidInFunctors
-    · show kV ≫ g₀.base ≫ dt = k ≫ q.base
+    · change kV ≫ g₀.base ≫ dt = k ≫ q.base
       rw [hg₀b, Category.id_comp, hg₂]
     · refine (pointwiseArrow_comp_of_left G _ _ hmK).trans ?_
       refine Eq.trans ?_ (pointwiseArrow_comp_of_left G _ _ rfl).symm
@@ -451,7 +451,7 @@ theorem chartedExtension_naturality
     (pointwiseSpecial G k c.pt ≫ q)) hW' hT') hx).trans ?_
   refine (FibredSite.extendAlong_map F hF
     ((pointwiseToQuotientStack G).map (pointwiseSpecial G k c.pt ≫ q)) hW' hT' H _ x).trans ?_
-  show H.val.map ((pointwiseToQuotientStack G).map (pointwiseSpecial G k c.pt ≫ q)).op
+  change H.val.map ((pointwiseToQuotientStack G).map (pointwiseSpecial G k c.pt ≫ q)).op
     (chartSectionValue φ W' x) = _
   rw [h0', op_comp]
   exact H.val.map_comp_apply _ _ _

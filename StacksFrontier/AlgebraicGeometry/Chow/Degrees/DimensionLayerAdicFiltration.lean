@@ -90,19 +90,19 @@ sections lies in the zero locus of `J(U)` and `J(U)` is finitely generated. -/
 theorem exists_forall_notMem_supp_idealPowSmul [IsLocallyNoetherian X] (F : X.Modules)
     [F.IsQuasicoherent] [F.IsCoherent] (Z : Closeds X)
     (hZ : SheafOfModules.supp F ⊆ (Z : Set X)) (U : X.affineOpens) :
-    ∃ t : ℕ, ∀ p, t ≤ p → ∀ x ∈ U.1,
+    ∃ t : ℕ, ∀ p, t ≤ p → ∀ x ∈ U.val,
       x ∉ SheafOfModules.supp (idealPowSmul (closedIdeal Z) p F).toSheafOfModules := by
   obtain ⟨t, ht⟩ := exists_pow_mul_le_annihilator_of_isLocallyNoetherian F Z Z (by simpa using hZ) U
   refine ⟨t + t, fun p hp x hx hmem ↦ ?_⟩
-  have hann : (closedIdeal Z).ideal U ^ p ≤ Module.annihilator Γ(X, U.1) Γ(F, U.1) := by
+  have hann : (closedIdeal Z).ideal U ^ p ≤ Module.annihilator Γ(X, U.val) Γ(F, U.val) := by
     refine le_trans (Ideal.pow_le_pow_right hp) (le_trans (le_of_eq ?_) ht)
     rw [mul_pow, ← pow_add]
-  have hbot : (closedIdeal Z).ideal U ^ p • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1)) = ⊥ := by
+  have hbot : (closedIdeal Z).ideal U ^ p • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val)) = ⊥ := by
     rw [← Submodule.le_annihilator_iff]
     rwa [Submodule.annihilator_top]
   refine notMem_supp_of_smul_eq_zero F (idealPowSmul (closedIdeal Z) p F)
     (isQuasicoherent_idealPowSmul _ p F) U x hx 1 ?_ ?_ hmem
-  · exact fun h ↦ (U.2.primeIdealOf ⟨x, hx⟩).2.ne_top ((Ideal.eq_top_iff_one _).2 h)
+  · exact fun h ↦ (U.property.primeIdealOf ⟨x, hx⟩).isPrime.ne_top ((Ideal.eq_top_iff_one _).2 h)
   · intro m hm
     rw [obj_idealPowSmul (closedIdeal Z) p F U, hbot] at hm
     rw [Submodule.mem_bot] at hm
@@ -120,8 +120,8 @@ theorem locallyFinite_supp_idealPowSmul [IsLocallyNoetherian X] (F : X.Modules)
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   obtain ⟨t, ht⟩ := exists_forall_notMem_supp_idealPowSmul F Z hZ ⟨V, hV⟩
-  refine ⟨(V : Set X), V.2.mem_nhds hxV, ?_⟩
-  refine Set.Finite.subset (Set.Finite.preimage (Set.injOn_of_injective fun _ _ h ↦ ULift.ext _ _ h)
+  refine ⟨(V : Set X), V.is_open'.mem_nhds hxV, ?_⟩
+  refine Set.Finite.subset (Set.Finite.preimage (Set.injOn_of_injective fun _ _ h ↦ ULift.ext h)
     (Set.finite_Iio t)) ?_
   rintro p ⟨y, hy, hyU⟩
   by_contra hlt

@@ -109,6 +109,10 @@ seconds per declaration that relies on it.
 * [Stacks Project, Tag 07YH](https://stacks.math.columbia.edu/tag/07YH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -390,7 +394,7 @@ def abelianZeroIso :
     ((H'deltaFunctor (⊤ : TopologicalSpace.Opens X)).precomp
       (SheafOfModules.toSheaf X.ringCatSheaf)).functor 0 ≅ secF X.ringCatSheaf ⊤ :=
   Functor.isoWhiskerLeft (SheafOfModules.toSheaf X.ringCatSheaf)
-    (Functor.leftUnitor _ ≪≫ ModuleSheafCohomology.extZeroIsoCoyoneda (freeOfOpen ⊤) ≪≫
+    (Functor.leftUnitor _ ≪≫ ModuleSheafCohomology.extZeroIsoCoyoneda (freeOfOpen.{u} ⊤) ≪≫
       (ModuleSheafCohomology.evaluationRepresentation (Opens.grothendieckTopology X) ⊤).symm)
 
 /-- `abelianZeroIso` is `Stacks.Cohomology.ModuleSpacePullback.H'functorZeroIso`, on elements. -/
@@ -398,7 +402,7 @@ theorem abelianZeroIso_hom_app_apply (G : SheafOfModules.{u} X.ringCatSheaf)
     (x : ((((H'deltaFunctor (⊤ : TopologicalSpace.Opens X)).precomp
       (SheafOfModules.toSheaf X.ringCatSheaf)).functor 0).obj G : Type u)) :
     (abelianZeroIso X).hom.app G x =
-      (Stacks.Cohomology.ModuleSpacePullback.H'functorZeroIso ⊤).hom.app
+      (Stacks.Cohomology.ModuleSpacePullback.H'functorZeroIso.{u} ⊤).hom.app
         ((SheafOfModules.toSheaf X.ringCatSheaf).obj G) x :=
   rfl
 
@@ -407,7 +411,7 @@ theorem abelianZeroIso_hom_app_apply (G : SheafOfModules.{u} X.ringCatSheaf)
 theorem abelianZeroIso_inv_app_apply (G : SheafOfModules.{u} X.ringCatSheaf)
     (s : ((secF X.ringCatSheaf ⊤).obj G : Type u)) :
     (abelianZeroIso X).inv.app G s =
-      (Stacks.Cohomology.ModuleSpacePullback.H'functorZeroIso ⊤).inv.app
+      (Stacks.Cohomology.ModuleSpacePullback.H'functorZeroIso.{u} ⊤).inv.app
         ((SheafOfModules.toSheaf X.ringCatSheaf).obj G) s :=
   rfl
 

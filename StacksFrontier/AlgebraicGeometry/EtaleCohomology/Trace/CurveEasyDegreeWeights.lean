@@ -41,28 +41,28 @@ variable (B : BigEtaleSite.{u}) (U : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian U.1] [Fact ℓ.Prime] [ConnectedSpace U.1] [CompactSpace U.1]
-  {k : Type u} [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
-  [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+  [IsNoetherian U.obj] [Fact ℓ.Prime] [ConnectedSpace U.obj] [CompactSpace U.obj]
+  {k : Type u} [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
+  [LocallyOfFiniteType f] [QuasiCompact f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
 
-omit [CompactSpace U.1] in
+omit [CompactSpace U.obj] in
 /-- **The weights of `Hⁱ_c` of `ℱ_ρ` on a curve in the degrees `i ≠ 1` are `≤ w + i`** for `ρ`
 pointwise `ι`-mixed of weights `≤ w`, given that `H⁰_c` vanishes and the identification of `H²_c`
 with the geometric coinvariants of `ρ`, twisted by `(-1)`. -/
 public theorem exists_weight_le_of_isRoot_rationalGeometricCompactlySupportedFrobenius_of_ne_one
     [SmoothOfRelativeDimension 1 f] [IsAlgClosure k kbar]
-    (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (x : GeometricPoint U.1)
-    {r : ℕ} (ρ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+    (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (x : GeometricPoint U.obj)
+    {r : ℕ} (ρ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
     (ι : ℚ_[ℓ] →+* ℂ) {w : ℤ} (hmix : IsPointwiseMixedOfWeightLE f x (p ^ n) ι w ρ)
-    (φ : EtaleFundamentalGroup U.1 x)
+    (φ : EtaleFundamentalGroup U.obj x)
     (hφ : etaleFundamentalGroupMap f x φ = (finiteFieldFrobenius p n hcard (x.map f))⁻¹)
     (h0 : Subsingleton (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j kbar
       (LAdicSheaf.representationSheaf B U x ρ hρ) 0))

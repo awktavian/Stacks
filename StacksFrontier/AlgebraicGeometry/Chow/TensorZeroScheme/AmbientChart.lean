@@ -254,7 +254,7 @@ theorem isTrivialAffineSpaceBundle_fst_comp {P W₁ W₂ V : Scheme.{u}} {a : P 
   let ε : ULift.{u} (Fin r₁) ⊕ ULift.{u} (Fin r₂) ≃ ULift.{u} (Fin (r₁ + r₂)) :=
     (Equiv.sumCongr Equiv.ulift Equiv.ulift).trans (finSumFinEquiv.trans Equiv.ulift.symm)
   refine ⟨pullbackAffineSpaceSumIso hsq he₁ he₂ ≪≫ affineSpaceReindexIso ε V, ?_⟩
-  show ((pullbackAffineSpaceSumIso hsq he₁ he₂).hom ≫ reindex ε.symm V) ≫ _ = _
+  change ((pullbackAffineSpaceSumIso hsq he₁ he₂).hom ≫ reindex ε.symm V) ≫ _ = _
   rw [Category.assoc, reindex_over, pullbackAffineSpaceSumIso_hom_over]
 
 /-- **A globally trivial affine-space bundle over an open subscheme of the target stays one over a
@@ -302,7 +302,7 @@ theorem affineSpaceSectionsIso_inv (n : Type u) (S : Scheme.{u}) [IsAffine S] :
     (affineSpaceSectionsIso n S).inv =
       CommRingCat.ofHom
         (MvPolynomial.eval₂Hom ((𝔸(n; S) ↘ S).appTop).hom (coord S)) := by
-  show (Scheme.ΓSpecIso _).inv ≫ (isoOfIsAffine n S).hom.appTop = _
+  change (Scheme.ΓSpecIso _).inv ≫ (isoOfIsAffine n S).hom.appTop = _
   rw [isoOfIsAffine_hom_appTop, Iso.inv_hom_id_assoc]
 
 /-- The polynomial chart of affine space carries the `i`-th variable to the `i`-th coordinate. -/
@@ -327,7 +327,7 @@ def affineSpaceChartIso {W S : Scheme.{u}} [IsAffine S] {n : Type u} (e : W ≅ 
 the `i`-th coordinate. -/
 theorem affineSpaceChartIso_inv_X {W S : Scheme.{u}} [IsAffine S] {n : Type u} (e : W ≅ 𝔸(n; S))
     (i : n) : (affineSpaceChartIso e).inv (MvPolynomial.X i) = e.hom.appTop (coord S i) := by
-  show (schemeSectionsIso e).inv ((affineSpaceSectionsIso n S).inv (MvPolynomial.X i)) = _
+  change (schemeSectionsIso e).inv ((affineSpaceSectionsIso n S).inv (MvPolynomial.X i)) = _
   rw [affineSpaceSectionsIso_inv_X]
   rfl
 
@@ -336,9 +336,9 @@ pullback of the corresponding section of the base. -/
 theorem affineSpaceChartIso_inv_C {W S : Scheme.{u}} [IsAffine S] {n : Type u} {π : W ⟶ S}
     (e : W ≅ 𝔸(n; S)) (he : e.hom ≫ (𝔸(n; S) ↘ S) = π) (s : Γ(S, ⊤)) :
     (affineSpaceChartIso e).inv (MvPolynomial.C s) = π.appTop s := by
-  show (schemeSectionsIso e).inv ((affineSpaceSectionsIso n S).inv (MvPolynomial.C s)) = _
+  change (schemeSectionsIso e).inv ((affineSpaceSectionsIso n S).inv (MvPolynomial.C s)) = _
   rw [affineSpaceSectionsIso_inv_C, ← he]
-  show e.hom.appTop ((𝔸(n; S) ↘ S).appTop s) = _
+  change e.hom.appTop ((𝔸(n; S) ↘ S).appTop s) = _
   rw [Scheme.Hom.comp_appTop, CommRingCat.comp_apply]
 
 /-! ### Affine space from a polynomial presentation of the sections -/
@@ -371,11 +371,11 @@ theorem affineSpaceHomOfSectionsIso_appTop :
     (affineSpaceHomOfSectionsIso π Φ).appTop = (affineSpaceSectionsIso n S).hom ≫ Φ.inv := by
   rw [← Iso.inv_comp_eq]
   refine CommRingCat.hom_ext (MvPolynomial.ringHom_ext (fun r => ?_) (fun i => ?_))
-  · show (affineSpaceHomOfSectionsIso π Φ).appTop
+  · change (affineSpaceHomOfSectionsIso π Φ).appTop
         ((affineSpaceSectionsIso n S).inv (MvPolynomial.C r)) = Φ.inv (MvPolynomial.C r)
     rw [affineSpaceSectionsIso_inv_C, sectionsIso_inv_C π Φ hΦ, ← CommRingCat.comp_apply,
       ← Scheme.Hom.comp_appTop, affineSpaceHomOfSectionsIso, homOfVector_over]
-  · show (affineSpaceHomOfSectionsIso π Φ).appTop
+  · change (affineSpaceHomOfSectionsIso π Φ).appTop
         ((affineSpaceSectionsIso n S).inv (MvPolynomial.X i)) = Φ.inv (MvPolynomial.X i)
     rw [affineSpaceSectionsIso_inv_X, affineSpaceHomOfSectionsIso, homOfVector_appTop_coord]
 
@@ -489,14 +489,14 @@ def mvPolynomialRingEquiv {σ τ : Type*} (e : σ ≃ τ) {A B : Type*} [CommRin
 theorem mvPolynomialRingEquiv_X {σ τ : Type*} (e : σ ≃ τ) {A B : Type*} [CommRing A] [CommRing B]
     (f : A ≃+* B) (i : σ) :
     mvPolynomialRingEquiv e f (MvPolynomial.X i) = MvPolynomial.X (e i) := by
-  show MvPolynomial.rename e (MvPolynomial.map (f : A →+* B) (MvPolynomial.X i)) = _
+  change MvPolynomial.rename e (MvPolynomial.map (f : A →+* B) (MvPolynomial.X i)) = _
   rw [MvPolynomial.map_X, MvPolynomial.rename_X]
 
 /-- `mvPolynomialRingEquiv e f` carries the constant `C a` to the constant `C (f a)`. -/
 theorem mvPolynomialRingEquiv_C {σ τ : Type*} (e : σ ≃ τ) {A B : Type*} [CommRing A] [CommRing B]
     (f : A ≃+* B) (a : A) :
     mvPolynomialRingEquiv e f (MvPolynomial.C a) = MvPolynomial.C (f a) := by
-  show MvPolynomial.rename e (MvPolynomial.map (f : A →+* B) (MvPolynomial.C a)) = _
+  change MvPolynomial.rename e (MvPolynomial.map (f : A →+* B) (MvPolynomial.C a)) = _
   rw [MvPolynomial.map_C, MvPolynomial.rename_C]
   rfl
 
@@ -554,25 +554,25 @@ an affine open of the base are the sections of the algebra over that open**, thr
 universal map of [Stacks, Tag 01LX]. -/
 def relativeSpecSectionsIso (s : Stacks.RelativeSpec.RelativeSpecSituation.{u})
     (U : s.base.affineOpens) :
-    s.algebra.sections U.1 ≅
+    s.algebra.sections U.val ≅
       Γ((Stacks.RelativeSpec.gluedSpectrum s).scheme,
-        (Stacks.RelativeSpec.gluedSpectrum s).toBase ⁻¹ᵁ U.1) :=
-  asIso ((Stacks.RelativeSpec.universalAlgebraMap s).right.app (op U.1))
+        (Stacks.RelativeSpec.gluedSpectrum s).toBase ⁻¹ᵁ U.val) :=
+  asIso ((Stacks.RelativeSpec.universalAlgebraMap s).right.app (op U.val))
 
 /-- The chart of the relative spectrum carries the structure map of the algebra to the sections
 of the structure morphism. -/
 theorem relativeSpecSectionsIso_hom_comp (s : Stacks.RelativeSpec.RelativeSpecSituation.{u})
     (U : s.base.affineOpens) :
-    s.algebra.hom.hom.app (op U.1) ≫ (relativeSpecSectionsIso s U).hom =
-      (Stacks.RelativeSpec.gluedSpectrum s).toBase.app U.1 :=
-  (Stacks.RelativeSpec.toBase_app s U.1).symm
+    s.algebra.hom.hom.app (op U.val) ≫ (relativeSpecSectionsIso s U).hom =
+      (Stacks.RelativeSpec.gluedSpectrum s).toBase.app U.val :=
+  (Stacks.RelativeSpec.toBase_app s U.val).symm
 
 /-- The chart of the relative spectrum carries the structure map of the algebra to the sections
 of the structure morphism, read on elements. -/
 theorem relativeSpecSectionsIso_hom_app (s : Stacks.RelativeSpec.RelativeSpecSituation.{u})
-    (U : s.base.affineOpens) (r : Γ(s.base, U.1)) :
-    (relativeSpecSectionsIso s U).hom ((s.algebra.hom.hom.app (op U.1)) r) =
-      ((Stacks.RelativeSpec.gluedSpectrum s).toBase.app U.1) r :=
+    (U : s.base.affineOpens) (r : Γ(s.base, U.val)) :
+    (relativeSpecSectionsIso s U).hom ((s.algebra.hom.hom.app (op U.val)) r) =
+      ((Stacks.RelativeSpec.gluedSpectrum s).toBase.app U.val) r :=
   DFunLike.congr_fun
     (congrArg CommRingCat.Hom.hom (relativeSpecSectionsIso_hom_comp s U)) r
 
@@ -609,56 +609,57 @@ followed by the polynomial presentation
 `Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv` of the latter attached to a basis of
 `Γ(M^{⊗ -1}, V)`. -/
 def lineBundleChartIso (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens))) :
-    Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) ≅
-      CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens))) :=
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens))) :
+    Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) ≅
+      CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens))) :=
   (relativeSpecSectionsIso (inverseSituation Y M).relativeSpecSituation V).symm ≪≫
     commRingCatIsoOfRingEquiv
-      (A := (inverseSituation Y M).relativeSpecSituation.algebra.sections (V.1 : Y.Opens))
-      (B := CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens))))
+      (A := (inverseSituation Y M).relativeSpecSituation.algebra.sections (V.val : Y.Opens))
+      (B := CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens))))
       (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv
-        (inverseModule Y M) V.2 b)
+        (inverseModule Y M) V.property b)
 
 include hM in
 /-- **The polynomial chart of a line bundle carries the structure morphism to the inclusion of
 constants**, so it is an isomorphism of `Γ(Y, V)`-algebras. -/
 theorem lineBundleChartIso_hom_comp (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens))) :
-    (lineBundleProj Y M).app (V.1 : Y.Opens) ≫ (lineBundleChartIso Y M V b).hom =
-      CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.1 : Y.Opens)))) :=
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens))) :
+    (lineBundleProj Y M).app (V.val : Y.Opens) ≫ (lineBundleChartIso Y M V b).hom =
+      CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.val : Y.Opens)))) :=
   have step1 : (inverseSituation Y M).relativeSpecSituation.algebra.hom.hom.app
-        (op (V.1 : Y.Opens)) ≫
+        (op (V.val : Y.Opens)) ≫
       (relativeSpecSectionsIso (inverseSituation Y M).relativeSpecSituation V).hom =
-      (lineBundleProj Y M).app (V.1 : Y.Opens) :=
+      (lineBundleProj Y M).app (V.val : Y.Opens) :=
     relativeSpecSectionsIso_hom_comp (inverseSituation Y M).relativeSpecSituation V
-  have step2 : (lineBundleProj Y M).app (V.1 : Y.Opens) ≫
+  have step2 : (lineBundleProj Y M).app (V.val : Y.Opens) ≫
       (relativeSpecSectionsIso (inverseSituation Y M).relativeSpecSituation V).inv =
-      (inverseSituation Y M).relativeSpecSituation.algebra.hom.hom.app (op (V.1 : Y.Opens)) :=
+      (inverseSituation Y M).relativeSpecSituation.algebra.hom.hom.app (op (V.val : Y.Opens)) :=
     (Iso.comp_inv_eq _).mpr step1.symm
   have step3 : (inverseSituation Y M).relativeSpecSituation.algebra.hom.hom.app
-        (op (V.1 : Y.Opens)) ≫
+        (op (V.val : Y.Opens)) ≫
       (commRingCatIsoOfRingEquiv
-        (A := (inverseSituation Y M).relativeSpecSituation.algebra.sections (V.1 : Y.Opens))
-        (B := CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens))))
+        (A := (inverseSituation Y M).relativeSpecSituation.algebra.sections (V.val : Y.Opens))
+        (B := CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens))))
         (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv
-          (inverseModule Y M) V.2 b)).hom =
-      CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.1 : Y.Opens)))) :=
+          (inverseModule Y M) V.property b)).hom =
+      CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.val : Y.Opens)))) :=
     CommRingCat.hom_ext (RingHom.ext fun r =>
-      Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv_app (inverseModule Y M) V.2 b r)
+      Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv_app (inverseModule Y M)
+          V.property b r)
   (Category.assoc _ _ _).symm.trans
     ((congrArg (fun k => k ≫ (commRingCatIsoOfRingEquiv
-        (A := (inverseSituation Y M).relativeSpecSituation.algebra.sections (V.1 : Y.Opens))
-        (B := CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens))))
+        (A := (inverseSituation Y M).relativeSpecSituation.algebra.sections (V.val : Y.Opens))
+        (B := CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens))))
         (Stacks.SymAlgSections.ungradedSymSectionsMvPolynomialEquiv
-          (inverseModule Y M) V.2 b)).hom) step2).trans step3)
+          (inverseModule Y M) V.property b)).hom) step2).trans step3)
 
 include hM in
 /-- The polynomial chart of a line bundle carries the structure morphism to the inclusion of
 constants, read on elements. -/
 theorem lineBundleChartIso_hom_app (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens)))
-    (r : Γ(Y, (V.1 : Y.Opens))) :
-    (lineBundleChartIso Y M V b).hom (((lineBundleProj Y M).app (V.1 : Y.Opens)) r) =
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens)))
+    (r : Γ(Y, (V.val : Y.Opens))) :
+    (lineBundleChartIso Y M V b).hom (((lineBundleProj Y M).app (V.val : Y.Opens)) r) =
       MvPolynomial.C r :=
   DFunLike.congr_fun
     (congrArg CommRingCat.Hom.hom (lineBundleChartIso_hom_comp Y M V b)) r
@@ -667,46 +668,46 @@ theorem lineBundleChartIso_hom_app (V : Y.affineOpens)
 over the global sections of the open subscheme `V` in `ULift (Fin 1)` variables, which is the
 index type of an affine line over `V`. -/
 def factorPolyIso (V : Y.affineOpens) :
-    CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens))) ≅
-      CommRingCat.of (MvPolynomial (ULift.{u} (Fin 1)) Γ((V.1 : Y.Opens).toScheme, ⊤)) :=
+    CommRingCat.of (MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens))) ≅
+      CommRingCat.of (MvPolynomial (ULift.{u} (Fin 1)) Γ((V.val : Y.Opens).toScheme, ⊤)) :=
   commRingCatIsoOfRingEquiv
     (mvPolynomialRingEquiv Equiv.ulift.symm
-      ((V.1 : Y.Opens).topIso.commRingCatIsoToRingEquiv).symm)
+      ((V.val : Y.Opens).topIso.commRingCatIsoToRingEquiv).symm)
 
 include hM in
 /-- **The polynomial chart of a line bundle, read on the global sections of the open subscheme
 `q^{-1}(V)` and in the index type of an affine line over `V`.** -/
 def factorSectionsIso (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens))) :
-    Γ((lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).toScheme, ⊤) ≅
-      CommRingCat.of (MvPolynomial (ULift.{u} (Fin 1)) Γ((V.1 : Y.Opens).toScheme, ⊤)) :=
-  (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).topIso ≪≫ lineBundleChartIso Y M V b ≪≫
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens))) :
+    Γ((lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).toScheme, ⊤) ≅
+      CommRingCat.of (MvPolynomial (ULift.{u} (Fin 1)) Γ((V.val : Y.Opens).toScheme, ⊤)) :=
+  (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).topIso ≪≫ lineBundleChartIso Y M V b ≪≫
     factorPolyIso Y V
 
 include hM in
 /-- The chart of a line bundle over the open subscheme `q^{-1}(V)` carries the structure morphism
 to the inclusion of constants. -/
 theorem factorSectionsIso_hom_comp (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens))) :
-    (lineBundleProj Y M ∣_ (V.1 : Y.Opens)).appTop ≫ (factorSectionsIso Y M V b).hom =
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens))) :
+    (lineBundleProj Y M ∣_ (V.val : Y.Opens)).appTop ≫ (factorSectionsIso Y M V b).hom =
       CommRingCat.ofHom (MvPolynomial.C (σ := ULift.{u} (Fin 1))
-        (R := Γ((V.1 : Y.Opens).toScheme, ⊤))) := by
-  have hC : CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.1 : Y.Opens)))) ≫
+        (R := Γ((V.val : Y.Opens).toScheme, ⊤))) := by
+  have hC : CommRingCat.ofHom (MvPolynomial.C (σ := Fin 1) (R := Γ(Y, (V.val : Y.Opens)))) ≫
       (factorPolyIso Y V).hom =
-      (V.1 : Y.Opens).topIso.inv ≫ CommRingCat.ofHom (MvPolynomial.C
-        (σ := ULift.{u} (Fin 1)) (R := Γ((V.1 : Y.Opens).toScheme, ⊤))) :=
+      (V.val : Y.Opens).topIso.inv ≫ CommRingCat.ofHom (MvPolynomial.C
+        (σ := ULift.{u} (Fin 1)) (R := Γ((V.val : Y.Opens).toScheme, ⊤))) :=
     CommRingCat.hom_ext (RingHom.ext fun r =>
       mvPolynomialRingEquiv_C Equiv.ulift.symm
-        ((V.1 : Y.Opens).topIso.commRingCatIsoToRingEquiv).symm r)
-  have hstep : (lineBundleProj Y M).app (V.1 : Y.Opens) ≫
+        ((V.val : Y.Opens).topIso.commRingCatIsoToRingEquiv).symm r)
+  have hstep : (lineBundleProj Y M).app (V.val : Y.Opens) ≫
       ((lineBundleChartIso Y M V b).hom ≫ (factorPolyIso Y V).hom) =
-      (V.1 : Y.Opens).topIso.inv ≫ CommRingCat.ofHom (MvPolynomial.C
-        (σ := ULift.{u} (Fin 1)) (R := Γ((V.1 : Y.Opens).toScheme, ⊤))) :=
+      (V.val : Y.Opens).topIso.inv ≫ CommRingCat.ofHom (MvPolynomial.C
+        (σ := ULift.{u} (Fin 1)) (R := Γ((V.val : Y.Opens).toScheme, ⊤))) :=
     (Category.assoc _ _ _).symm.trans
       ((congrArg (fun k => k ≫ (factorPolyIso Y V).hom)
         (lineBundleChartIso_hom_comp Y M V b)).trans hC)
-  show (lineBundleProj Y M ∣_ (V.1 : Y.Opens)).appTop ≫
-      (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).topIso.hom ≫
+  change (lineBundleProj Y M ∣_ (V.val : Y.Opens)).appTop ≫
+      (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).topIso.hom ≫
         ((lineBundleChartIso Y M V b).hom ≫ (factorPolyIso Y V).hom) = _
   rw [morphismRestrict_appTop', Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, hstep]
   exact Iso.hom_inv_id_assoc _ _
@@ -715,57 +716,57 @@ include hM in
 /-- The chart of a line bundle over the open subscheme `q^{-1}(V)` carries the `i`-th variable to
 the `i`-th variable of the chart over `V`. -/
 theorem factorSectionsIso_inv_X (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens)))
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens)))
     (i : Fin 1) :
     (factorSectionsIso Y M V b).inv (MvPolynomial.X (ULift.up i)) =
-      (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).topIso.inv
+      (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).topIso.inv
         ((lineBundleChartIso Y M V b).inv (MvPolynomial.X i)) := by
-  show (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).topIso.inv
+  change (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).topIso.inv
       ((lineBundleChartIso Y M V b).inv ((factorPolyIso Y V).inv
         (MvPolynomial.X (ULift.up i)))) = _
   congr 2
   exact mvPolynomialRingEquiv_symm_X Equiv.ulift.symm
-    ((V.1 : Y.Opens).topIso.commRingCatIsoToRingEquiv).symm (ULift.up i)
+    ((V.val : Y.Opens).topIso.commRingCatIsoToRingEquiv).symm (ULift.up i)
 
 include hM in
 /-- **The line bundle of an invertible module, over an affine open of the base trivializing the
 inverse module, is the affine line over that open** — with the first coordinate the variable of
 the polynomial chart. -/
 def lineBundleAffineLineIso (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens))) :
-    (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).toScheme ≅
-      𝔸(ULift.{u} (Fin 1); (V.1 : Y.Opens).toScheme) :=
-  haveI : IsAffine (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).toScheme :=
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens))) :
+    (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).toScheme ≅
+      𝔸(ULift.{u} (Fin 1); (V.val : Y.Opens).toScheme) :=
+  haveI : IsAffine (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).toScheme :=
     Stacks.LineBundle.isAffineOpen_preimage_lineBundleProj Y M V
-  haveI : IsAffine (V.1 : Y.Opens).toScheme := V.2
-  affineSpaceIsoOfSectionsIso (lineBundleProj Y M ∣_ (V.1 : Y.Opens))
+  haveI : IsAffine (V.val : Y.Opens).toScheme := V.property
+  affineSpaceIsoOfSectionsIso (lineBundleProj Y M ∣_ (V.val : Y.Opens))
     (factorSectionsIso Y M V b) (factorSectionsIso_hom_comp Y M V b)
 
 include hM in
 /-- The presentation of a line bundle as an affine line lies over the base. -/
 theorem lineBundleAffineLineIso_hom_over (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens))) :
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens))) :
     (lineBundleAffineLineIso Y M V b).hom ≫
-        (𝔸(ULift.{u} (Fin 1); (V.1 : Y.Opens).toScheme) ↘ (V.1 : Y.Opens).toScheme) =
-      lineBundleProj Y M ∣_ (V.1 : Y.Opens) :=
-  have : IsAffine (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).toScheme :=
+        (𝔸(ULift.{u} (Fin 1); (V.val : Y.Opens).toScheme) ↘ (V.val : Y.Opens).toScheme) =
+      lineBundleProj Y M ∣_ (V.val : Y.Opens) :=
+  have : IsAffine (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).toScheme :=
     Stacks.LineBundle.isAffineOpen_preimage_lineBundleProj Y M V
-  have : IsAffine (V.1 : Y.Opens).toScheme := V.2
+  have : IsAffine (V.val : Y.Opens).toScheme := V.property
   affineSpaceIsoOfSectionsIso_hom_over _ _ _
 
 include hM in
 /-- The presentation of a line bundle as an affine line pulls the coordinate back to the variable
 of the polynomial chart. -/
 theorem lineBundleAffineLineIso_hom_appTop_coord (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens)))
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens)))
     (i : Fin 1) :
     (lineBundleAffineLineIso Y M V b).hom.appTop
-        (AffineSpace.coord (V.1 : Y.Opens).toScheme (ULift.up i)) =
-      (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).topIso.inv
+        (AffineSpace.coord (V.val : Y.Opens).toScheme (ULift.up i)) =
+      (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).topIso.inv
         ((lineBundleChartIso Y M V b).inv (MvPolynomial.X i)) :=
-  have : IsAffine (lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)).toScheme :=
+  have : IsAffine (lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)).toScheme :=
     Stacks.LineBundle.isAffineOpen_preimage_lineBundleProj Y M V
-  have : IsAffine (V.1 : Y.Opens).toScheme := V.2
+  have : IsAffine (V.val : Y.Opens).toScheme := V.property
   (affineSpaceIsoOfSectionsIso_hom_appTop_coord _ _ _ (ULift.up i)).trans
     (factorSectionsIso_inv_X Y M V b i)
 
@@ -773,25 +774,25 @@ include hM in
 /-- **The polynomial chart of the line bundle of an invertible module over an affine open of the
 base trivializing the inverse module**, as a ring isomorphism. -/
 def lineBundleChart (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens))) :
-    Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
-      MvPolynomial (Fin 1) Γ(Y, (V.1 : Y.Opens)) :=
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens))) :
+    Γ(lineBundleSpace Y M, lineBundleProj Y M ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
+      MvPolynomial (Fin 1) Γ(Y, (V.val : Y.Opens)) :=
   (lineBundleChartIso Y M V b).commRingCatIsoToRingEquiv
 
 include hM in
 /-- The polynomial chart of a line bundle carries the structure morphism to the inclusion of
 constants. -/
 theorem lineBundleChart_app (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens)))
-    (r : Γ(Y, (V.1 : Y.Opens))) :
-    lineBundleChart Y M V b (((lineBundleProj Y M).app (V.1 : Y.Opens)) r) =
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens)))
+    (r : Γ(Y, (V.val : Y.Opens))) :
+    lineBundleChart Y M V b (((lineBundleProj Y M).app (V.val : Y.Opens)) r) =
       MvPolynomial.C r :=
   lineBundleChartIso_hom_app Y M V b r
 
 include hM in
 /-- The variable of the polynomial chart of a line bundle, read through the ring isomorphism. -/
 theorem lineBundleChart_symm_X (V : Y.affineOpens)
-    (b : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y M, (V.1 : Y.Opens)))
+    (b : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y M, (V.val : Y.Opens)))
     (i : Fin 1) :
     (lineBundleChart Y M V b).symm (MvPolynomial.X i) =
       (lineBundleChartIso Y M V b).inv (MvPolynomial.X i) :=
@@ -808,8 +809,8 @@ variable (Y : Scheme.{u}) (L₁ L₂ : Y.Modules)
 section Ambient
 
 variable (V : Y.affineOpens)
-  (b₁ : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y L₁, (V.1 : Y.Opens)))
-  (b₂ : Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens)) Γ(inverseModule Y L₂, (V.1 : Y.Opens)))
+  (b₁ : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y L₁, (V.val : Y.Opens)))
+  (b₂ : Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens)) Γ(inverseModule Y L₂, (V.val : Y.Opens)))
 
 /-- The index type of the fibre product of two affine lines, renamed to `Fin 2`. -/
 def sumUliftFinTwoEquiv : ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1) ≃ Fin 2 :=
@@ -824,18 +825,18 @@ theorem sumUliftFinTwoEquiv_inr : sumUliftFinTwoEquiv.{u} (Sum.inr (ULift.up 0))
 include h₁ h₂ in
 /-- **The ambient space of [Stacks, Tag 0F97] is affine two-space over an affine open of the base
 trivializing both inverse modules.** -/
-def ambientSpaceIso : (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)).toScheme ≅
-    𝔸(ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1); (V.1 : Y.Opens).toScheme) :=
+def ambientSpaceIso : (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)).toScheme ≅
+    𝔸(ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1); (V.val : Y.Opens).toScheme) :=
   pullbackAffineSpaceSumIso
-    (isPullback_restrict_pullback (lineBundleProj Y L₁) (lineBundleProj Y L₂) (V.1 : Y.Opens))
+    (isPullback_restrict_pullback (lineBundleProj Y L₁) (lineBundleProj Y L₂) (V.val : Y.Opens))
     (lineBundleAffineLineIso_hom_over Y L₁ V b₁) (lineBundleAffineLineIso_hom_over Y L₂ V b₂)
 
 include h₁ h₂ b₁ b₂ in
 /-- **The inverse image of an affine open of the base in the ambient space of [Stacks, Tag 0F97]
 is affine.** -/
 theorem isAffineOpen_totalProj_preimage :
-    IsAffineOpen (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) :=
-  have : IsAffine (V.1 : Y.Opens).toScheme := V.2
+    IsAffineOpen (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) :=
+  have : IsAffine (V.val : Y.Opens).toScheme := V.property
   IsAffine.of_isIso (ambientSpaceIso Y L₁ L₂ V b₁ b₂).hom
 
 include h₁ h₂ in
@@ -843,10 +844,10 @@ include h₁ h₂ in
 summand to the fibre coordinate of the first factor. -/
 theorem ambientSpaceIso_hom_appTop_coord_inl (i : ULift.{u} (Fin 1)) :
     (ambientSpaceIso Y L₁ L₂ V b₁ b₂).hom.appTop
-        (AffineSpace.coord (V.1 : Y.Opens).toScheme (Sum.inl i)) =
-      (firstProj Y L₁ L₂ ∣_ (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))).appTop
+        (AffineSpace.coord (V.val : Y.Opens).toScheme (Sum.inl i)) =
+      (firstProj Y L₁ L₂ ∣_ (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))).appTop
         ((lineBundleAffineLineIso Y L₁ V b₁).hom.appTop
-          (AffineSpace.coord (V.1 : Y.Opens).toScheme i)) :=
+          (AffineSpace.coord (V.val : Y.Opens).toScheme i)) :=
   pullbackAffineSpaceSumIso_hom_appTop_coord_inl _ (lineBundleAffineLineIso_hom_over Y L₁ V b₁)
     (lineBundleAffineLineIso_hom_over Y L₂ V b₂) i
 
@@ -855,13 +856,13 @@ include h₁ h₂ in
 summand to the fibre coordinate of the second factor. -/
 theorem ambientSpaceIso_hom_appTop_coord_inr (j : ULift.{u} (Fin 1)) :
     (ambientSpaceIso Y L₁ L₂ V b₁ b₂).hom.appTop
-        (AffineSpace.coord (V.1 : Y.Opens).toScheme (Sum.inr j)) =
-      ((secondProj Y L₁ L₂).resLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-          (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
+        (AffineSpace.coord (V.val : Y.Opens).toScheme (Sum.inr j)) =
+      ((secondProj Y L₁ L₂).resLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+          (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
           (preimage_pullback_fst_eq (lineBundleProj Y L₁) (lineBundleProj Y L₂)
-            (V.1 : Y.Opens)).le).appTop
+            (V.val : Y.Opens)).le).appTop
         ((lineBundleAffineLineIso Y L₂ V b₂).hom.appTop
-          (AffineSpace.coord (V.1 : Y.Opens).toScheme j)) :=
+          (AffineSpace.coord (V.val : Y.Opens).toScheme j)) :=
   pullbackAffineSpaceSumIso_hom_appTop_coord_inr _ (lineBundleAffineLineIso_hom_over Y L₁ V b₁)
     (lineBundleAffineLineIso_hom_over Y L₂ V b₂) j
 
@@ -869,56 +870,56 @@ include h₁ h₂ in
 /-- The comparison of the ambient space with affine two-space lies over the base. -/
 theorem ambientSpaceIso_hom_over :
     (ambientSpaceIso Y L₁ L₂ V b₁ b₂).hom ≫
-        (𝔸(ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1); (V.1 : Y.Opens).toScheme) ↘
-          (V.1 : Y.Opens).toScheme) =
-      totalProj Y L₁ L₂ ∣_ (V.1 : Y.Opens) :=
+        (𝔸(ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1); (V.val : Y.Opens).toScheme) ↘
+          (V.val : Y.Opens).toScheme) =
+      totalProj Y L₁ L₂ ∣_ (V.val : Y.Opens) :=
   (pullbackAffineSpaceSumIso_hom_over _ (lineBundleAffineLineIso_hom_over Y L₁ V b₁)
     (lineBundleAffineLineIso_hom_over Y L₂ V b₂)).trans
-    (morphismRestrict_comp (firstProj Y L₁ L₂) (lineBundleProj Y L₁) (V.1 : Y.Opens)).symm
+    (morphismRestrict_comp (firstProj Y L₁ L₂) (lineBundleProj Y L₁) (V.val : Y.Opens)).symm
 
 /-- The renaming of the polynomial ring in the two coordinates of the fibre product into the
 polynomial ring in `Fin 2` variables over `Γ(Y, V)`. -/
 def ambientPolyIso :
     CommRingCat.of (MvPolynomial (ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1))
-        Γ((V.1 : Y.Opens).toScheme, ⊤)) ≅
-      CommRingCat.of (MvPolynomial (Fin 2) Γ(Y, (V.1 : Y.Opens))) :=
+        Γ((V.val : Y.Opens).toScheme, ⊤)) ≅
+      CommRingCat.of (MvPolynomial (Fin 2) Γ(Y, (V.val : Y.Opens))) :=
   commRingCatIsoOfRingEquiv
     (mvPolynomialRingEquiv sumUliftFinTwoEquiv
-      (V.1 : Y.Opens).topIso.commRingCatIsoToRingEquiv)
+      (V.val : Y.Opens).topIso.commRingCatIsoToRingEquiv)
 
 include h₁ h₂ in
 /-- **The polynomial chart of the ambient space of [Stacks, Tag 0F97]**: over an affine open `V`
 of the base trivializing both inverse modules, the sections of the ambient space over
 `q^{-1}(V)` form a polynomial ring in two variables over `Γ(Y, V)`. -/
 def ambientChart :
-    Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)) ≃+*
-      MvPolynomial (Fin 2) Γ(Y, (V.1 : Y.Opens)) :=
-  haveI : IsAffine (V.1 : Y.Opens).toScheme := V.2
-  ((totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)).topIso.symm ≪≫
+    Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)) ≃+*
+      MvPolynomial (Fin 2) Γ(Y, (V.val : Y.Opens)) :=
+  haveI : IsAffine (V.val : Y.Opens).toScheme := V.property
+  ((totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)).topIso.symm ≪≫
     affineSpaceChartIso (ambientSpaceIso Y L₁ L₂ V b₁ b₂) ≪≫
       ambientPolyIso Y V).commRingCatIsoToRingEquiv
 
 /-- An element of the sections of the ambient space is the image of a polynomial under the inverse
 of the chart as soon as its inverse image under the comparison with affine space is. -/
-private theorem ambientChart_symm_eq (p : MvPolynomial (Fin 2) Γ(Y, (V.1 : Y.Opens)))
-    (q : MvPolynomial (ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1)) Γ((V.1 : Y.Opens).toScheme, ⊤))
-    (z : Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)))
+private theorem ambientChart_symm_eq (p : MvPolynomial (Fin 2) Γ(Y, (V.val : Y.Opens)))
+    (q : MvPolynomial (ULift.{u} (Fin 1) ⊕ ULift.{u} (Fin 1)) Γ((V.val : Y.Opens).toScheme, ⊤))
+    (z : Γ(totalSpace Y L₁ L₂, totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)))
     (hq : (ambientPolyIso Y V).inv p = q)
     (hz : (affineSpaceChartIso (ambientSpaceIso Y L₁ L₂ V b₁ b₂)).inv q =
-      (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)).topIso.inv z) :
+      (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)).topIso.inv z) :
     (ambientChart Y L₁ L₂ V b₁ b₂).symm p = z := by
-  have : IsAffine (V.1 : Y.Opens).toScheme := V.2
-  change (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens)).topIso.hom
+  have : IsAffine (V.val : Y.Opens).toScheme := V.property
+  change (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens)).topIso.hom
     ((affineSpaceChartIso (ambientSpaceIso Y L₁ L₂ V b₁ b₂)).inv ((ambientPolyIso Y V).inv p)) = z
   rw [hq, hz, Iso.inv_hom_id_apply]
 
 include h₁ h₂ in
 /-- **The polynomial chart of the ambient space carries the structure morphism to the inclusion
 of constants**, so it is an isomorphism of `Γ(Y, V)`-algebras. -/
-theorem ambientChart_symm_C (r : Γ(Y, (V.1 : Y.Opens))) :
+theorem ambientChart_symm_C (r : Γ(Y, (V.val : Y.Opens))) :
     (ambientChart Y L₁ L₂ V b₁ b₂).symm (MvPolynomial.C r) =
-      ((totalProj Y L₁ L₂).app (V.1 : Y.Opens)) r := by
-  have : IsAffine (V.1 : Y.Opens).toScheme := V.2
+      ((totalProj Y L₁ L₂).app (V.val : Y.Opens)) r := by
+  have : IsAffine (V.val : Y.Opens).toScheme := V.property
   exact ambientChart_symm_eq Y L₁ L₂ V b₁ b₂ _ _ _ (mvPolynomialRingEquiv_symm_C _ _ r)
     ((affineSpaceChartIso_inv_C _ (ambientSpaceIso_hom_over Y L₁ L₂ V b₁ b₂) _).trans
       (morphismRestrict_appTop_topIso_inv _ _ _))
@@ -929,15 +930,15 @@ the first factor**: it is the restriction along the first projection of the vari
 polynomial chart of the first line bundle. -/
 theorem ambientChart_symm_X_zero :
     (ambientChart Y L₁ L₂ V b₁ b₂).symm (MvPolynomial.X 0) =
-      ((firstProj Y L₁ L₂).app (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)))
+      ((firstProj Y L₁ L₂).app (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)))
         ((lineBundleChartIso Y L₁ V b₁).inv (MvPolynomial.X 0)) := by
-  have : IsAffine (V.1 : Y.Opens).toScheme := V.2
+  have : IsAffine (V.val : Y.Opens).toScheme := V.property
   exact ambientChart_symm_eq Y L₁ L₂ V b₁ b₂ _ _ _
     ((mvPolynomialRingEquiv_symm_X _ _ _).trans
       (congrArg MvPolynomial.X ((Equiv.symm_apply_eq _).mpr sumUliftFinTwoEquiv_inl.symm)))
     ((affineSpaceChartIso_inv_X _ _).trans
       ((ambientSpaceIso_hom_appTop_coord_inl Y L₁ L₂ V b₁ b₂ (ULift.up 0)).trans
-        ((congrArg (firstProj Y L₁ L₂ ∣_ (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))).appTop
+        ((congrArg (firstProj Y L₁ L₂ ∣_ (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))).appTop
           (lineBundleAffineLineIso_hom_appTop_coord Y L₁ V b₁ 0)).trans
           (morphismRestrict_appTop_topIso_inv _ _ _))))
 
@@ -947,29 +948,29 @@ the second factor**: it is the restriction along the second projection of the va
 polynomial chart of the second line bundle. -/
 theorem ambientChart_symm_X_one :
     (ambientChart Y L₁ L₂ V b₁ b₂).symm (MvPolynomial.X 1) =
-      ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-          (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
+      ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+          (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
           (preimage_pullback_fst_eq (lineBundleProj Y L₁) (lineBundleProj Y L₂)
-            (V.1 : Y.Opens)).le)
+            (V.val : Y.Opens)).le)
         ((lineBundleChartIso Y L₂ V b₂).inv (MvPolynomial.X 0)) := by
-  have : IsAffine (V.1 : Y.Opens).toScheme := V.2
+  have : IsAffine (V.val : Y.Opens).toScheme := V.property
   exact ambientChart_symm_eq Y L₁ L₂ V b₁ b₂ _ _ _
     ((mvPolynomialRingEquiv_symm_X _ _ _).trans
       (congrArg MvPolynomial.X ((Equiv.symm_apply_eq _).mpr sumUliftFinTwoEquiv_inr.symm)))
     ((affineSpaceChartIso_inv_X _ _).trans
       ((ambientSpaceIso_hom_appTop_coord_inr Y L₁ L₂ V b₁ b₂ (ULift.up 0)).trans
-        ((congrArg ((secondProj Y L₁ L₂).resLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-            (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
+        ((congrArg ((secondProj Y L₁ L₂).resLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+            (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
             (preimage_pullback_fst_eq (lineBundleProj Y L₁) (lineBundleProj Y L₂)
-              (V.1 : Y.Opens)).le).appTop
+              (V.val : Y.Opens)).le).appTop
           (lineBundleAffineLineIso_hom_appTop_coord Y L₂ V b₂ 0)).trans
           (resLE_appTop_topIso_inv _ _ _))))
 
 include h₁ h₂ in
 /-- **The polynomial chart of the ambient space carries the structure morphism to the inclusion
 of constants.** -/
-theorem ambientChart_app (r : Γ(Y, (V.1 : Y.Opens))) :
-    ambientChart Y L₁ L₂ V b₁ b₂ (((totalProj Y L₁ L₂).app (V.1 : Y.Opens)) r) =
+theorem ambientChart_app (r : Γ(Y, (V.val : Y.Opens))) :
+    ambientChart Y L₁ L₂ V b₁ b₂ (((totalProj Y L₁ L₂).app (V.val : Y.Opens)) r) =
       MvPolynomial.C r :=
   (RingEquiv.eq_symm_apply _).mp (ambientChart_symm_C Y L₁ L₂ V b₁ b₂ r).symm
 
@@ -977,15 +978,15 @@ include h₁ h₂ in
 /-- **The variable of the polynomial chart of the first line bundle becomes the first variable of
 the polynomial chart of the ambient space**, under restriction along the first projection. -/
 theorem ambientChart_app_firstProj
-    (t : Γ(lineBundleSpace Y L₁, lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens)))
+    (t : Γ(lineBundleSpace Y L₁, lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens)))
     (ht : lineBundleChart Y L₁ V b₁ t = MvPolynomial.X 0) :
     ambientChart Y L₁ L₂ V b₁ b₂
-        (((firstProj Y L₁ L₂).app (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))) t) =
+        (((firstProj Y L₁ L₂).app (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))) t) =
       MvPolynomial.X 0 :=
   have ht' : t = (lineBundleChartIso Y L₁ V b₁).inv (MvPolynomial.X 0) :=
     (RingEquiv.eq_symm_apply _).mpr ht
   (RingEquiv.eq_symm_apply _).mp
-    ((congrArg ((firstProj Y L₁ L₂).app (lineBundleProj Y L₁ ⁻¹ᵁ (V.1 : Y.Opens))) ht').trans
+    ((congrArg ((firstProj Y L₁ L₂).app (lineBundleProj Y L₁ ⁻¹ᵁ (V.val : Y.Opens))) ht').trans
       (ambientChart_symm_X_zero Y L₁ L₂ V b₁ b₂).symm)
 
 include h₁ h₂ in
@@ -993,21 +994,21 @@ include h₁ h₂ in
 of the polynomial chart of the ambient space**, under restriction along the second
 projection. -/
 theorem ambientChart_app_secondProj
-    (t : Γ(lineBundleSpace Y L₂, lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens)))
+    (t : Γ(lineBundleSpace Y L₂, lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens)))
     (ht : lineBundleChart Y L₂ V b₂ t = MvPolynomial.X 0) :
     ambientChart Y L₁ L₂ V b₁ b₂
-        (((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-            (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
+        (((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+            (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
             (preimage_pullback_fst_eq (lineBundleProj Y L₁) (lineBundleProj Y L₂)
-              (V.1 : Y.Opens)).le) t) =
+              (V.val : Y.Opens)).le) t) =
       MvPolynomial.X 1 :=
   have ht' : t = (lineBundleChartIso Y L₂ V b₂).inv (MvPolynomial.X 0) :=
     (RingEquiv.eq_symm_apply _).mpr ht
   (RingEquiv.eq_symm_apply _).mp
-    ((congrArg ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.1 : Y.Opens))
-        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.1 : Y.Opens))
+    ((congrArg ((secondProj Y L₁ L₂).appLE (lineBundleProj Y L₂ ⁻¹ᵁ (V.val : Y.Opens))
+        (totalProj Y L₁ L₂ ⁻¹ᵁ (V.val : Y.Opens))
         (preimage_pullback_fst_eq (lineBundleProj Y L₁) (lineBundleProj Y L₂)
-          (V.1 : Y.Opens)).le) ht').trans
+          (V.val : Y.Opens)).le) ht').trans
       (ambientChart_symm_X_one Y L₁ L₂ V b₁ b₂).symm)
 
 end Ambient
@@ -1016,11 +1017,11 @@ include h₁ h₂ in
 /-- **Around every point of the base there is an affine open trivializing both inverse
 modules**, which is where the polynomial chart of the ambient space lives. -/
 theorem exists_affineOpen_basis_inverseModule (y : Y) :
-    ∃ V : Y.affineOpens, y ∈ (V.1 : Y.Opens) ∧
-      Nonempty (Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens))
-        Γ(inverseModule Y L₁, (V.1 : Y.Opens))) ∧
-      Nonempty (Module.Basis (Fin 1) Γ(Y, (V.1 : Y.Opens))
-        Γ(inverseModule Y L₂, (V.1 : Y.Opens))) := by
+    ∃ V : Y.affineOpens, y ∈ (V.val : Y.Opens) ∧
+      Nonempty (Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens))
+        Γ(inverseModule Y L₁, (V.val : Y.Opens))) ∧
+      Nonempty (Module.Basis (Fin 1) Γ(Y, (V.val : Y.Opens))
+        Γ(inverseModule Y L₂, (V.val : Y.Opens))) := by
   obtain ⟨V, hV, hyV, hb₁, hb₂⟩ :=
     Stacks.Chow.exists_isAffineOpen_basis_sections₂ (inverseModule Y L₁) (inverseModule Y L₂) 1 y
   exact ⟨⟨V, hV⟩, hyV, hb₁, hb₂⟩

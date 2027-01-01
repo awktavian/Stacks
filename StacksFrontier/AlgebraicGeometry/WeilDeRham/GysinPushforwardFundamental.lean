@@ -52,9 +52,11 @@ variable (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfF
   (hf : f ≫ sY = sX) (hlci : IsLocalCompleteIntersectionMorphism f) (h : GysinMapExists f)
   {n m : ℤ}
   (hXn : ∀ W : irreducibleComponents X,
-    deltaDimension C sX ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.2⟩ = n)
+    deltaDimension C sX
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.property⟩ = n)
   (hYm : ∀ W : irreducibleComponents Y,
-    deltaDimension C sY ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.2⟩ = m)
+    deltaDimension C sY
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set Y) W.property⟩ = m)
 
 include hXn hYm in
 /-- **The Gysin map is homogeneous of degree `m - n`**: for `X`, `Y` pure of `δ`-dimensions `n`
@@ -73,10 +75,10 @@ theorem lciGysinMapComponent_eq_zero_of_ne {q : ℤ} (hq : q ≠ m - n) :
     have hξn : relativeDimension C.dimensionFunction sX ξ = n := by
       rw [← hXn ⟨_, hξ⟩, deltaDimension_eq_of_isGenericPoint C _ _ ξ isGenericPoint_closure]
     rw [← hξa, hdξ, hξn]
-  show (bivariantConnectedComponentEquiv C _ sX sY f hf q _ _ _).symm
+  change (bivariantConnectedComponentEquiv C _ sX sY f hf q _ _ _).symm
     (fun i => lciGysinMap C sX sY hf hlci h i q) = 0
   rw [show (fun i => lciGysinMap C sX sY hf hlci h i q) = 0 from funext fun w ↦ ?_, map_zero]
-  show (Classical.choice ((gysinMapExists_iff_nonempty f).1 h) :
+  change (Classical.choice ((gysinMapExists_iff_nonempty f).1 h) :
     SmoothFactorization f).gysinMap C sX sY hf hlci w q = 0
   rw [(hd w).1, hda w]
   exact DirectSum.of_eq_of_ne _ _ _ hq
@@ -84,7 +86,7 @@ theorem lciGysinMapComponent_eq_zero_of_ne {q : ℤ} (hq : q ≠ m - n) :
 variable {T : Scheme.{u}} (t : T ⟶ Y) [IsProper t] {m' : ℤ}
   (hTm' : ∀ W : irreducibleComponents T,
     deltaDimension C (t ≫ sY)
-      ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.2⟩ = m')
+      ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.property⟩ = m')
   (hdim : ∀ ξ : (pullback f t : Scheme.{u}),
     relativeDimension C.dimensionFunction (pullback.fst f t ≫ sX) ξ ≤ m' - (m - n))
   (hCM : ∀ ξ : (pullback f t : Scheme.{u}),
@@ -121,7 +123,7 @@ theorem lciGysinChow_properChowPushforward_fundamentalChowClass :
         (fundamentalChowClass C (t ≫ sY) m') :=
     properChowPushforward_chowGroupCongr C rfl _ t rfl _ m' _ _ _
   rw [lciGysinChow, BivariantClass.capTargetHom_apply, BivariantClass.capTarget, e1]
-  show chowPushforwardOfIso C _ sX (pullbackIdIso f).inv _ _ (c.cap (𝟙 Y) m' _) = _
+  change chowPushforwardOfIso C _ sX (pullbackIdIso f).inv _ _ (c.cap (𝟙 Y) m' _) = _
   rw [hcap, chowPushforwardOfIso, ← properChowPushforward_comp_apply C _ _ sX h'
     (pullbackIdIso f).inv (pullback.fst f t) (by simp [h'])]
 
@@ -158,10 +160,11 @@ theorem lciGysinRational_rationalProperChowPushforward_rationalFundamentalClass 
   have hTm := deltaDimension_irreducibleComponent_of_relativeDimension k (t ≫ sY) m' hT
   have hgen : ∀ W : irreducibleComponents (pullback f t : Scheme.{u}),
       relativeDimension (fieldChowSituation k).dimensionFunction (pullback.fst f t ≫ sX)
-        W.2.1.genericPoint = N := fun W ↦
+        W.property.1.genericPoint = N := fun W ↦
     relativeDimension_of_mem_irreducibleComponents_of_relativeDimension k _ N hP _ (by
-      rw [(W.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ W.2)).def]
-      exact W.2)
+      rw [(W.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents _ W.property)).def]
+      exact W.property)
   have hdim : ∀ ξ : (pullback f t : Scheme.{u}),
       relativeDimension (fieldChowSituation k).dimensionFunction (pullback.fst f t ≫ sX) ξ ≤
         m' - (m - n) := fun ξ ↦ hN ▸ relativeDimension_le_of_forall_genericPoint _ _ hgen ξ

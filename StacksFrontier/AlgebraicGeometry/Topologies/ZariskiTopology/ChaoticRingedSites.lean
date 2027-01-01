@@ -285,7 +285,7 @@ public lemma isSheaf_almostChaotic (O : Sheaf (topology B S hS) CommRingCat.{u +
   by_cases hU : IsEmpty ((toScheme B S hS).obj U)
   · intro x _
     refine ⟨0, fun Y f _ => ?_, fun _ _ => module_obj_eq_of_isEmpty B S hS O hU M _ _⟩
-    exact module_obj_eq_of_isEmpty B S hS O ((toScheme B S hS).map f).base.hom.1.isEmpty M _ _
+    exact module_obj_eq_of_isEmpty B S hS O ((toScheme B S hS).map f).base.hom.toFun.isEmpty M _ _
   · obtain htop | rfl := (mem_almostChaotic_iff B S hS).mp hT
     · exact absurd htop hU
     · exact Presieve.isSheafFor_top _
@@ -355,16 +355,22 @@ public noncomputable def almostChaoticTrivialEquivalence :
 
 /-- Regarding module sheaves for the trivial topology as module sheaves for the almost chaotic
 topology is an additive functor. -/
-public instance trivialModulesToAlmostChaotic_additive :
+public theorem trivialModulesToAlmostChaotic_additive :
     (trivialModulesToAlmostChaotic B S hS O).Additive where
   map_add := SheafOfModules.hom_ext rfl
 
+attribute [local instance]
+  AlgebraicGeometry.SmallAffineZariski.trivialModulesToAlmostChaotic_additive
+
 /-- Regarding module sheaves for the almost chaotic topology as module sheaves for the trivial
 topology is an additive functor. -/
-public instance almostChaoticModulesToTrivial_additive :
+public theorem almostChaoticModulesToTrivial_additive :
     (almostChaoticModulesToTrivial B S hS O).Additive :=
   Stacks.Sites.CoarserTopology.modulePushforward_additive (trivial_le_almostChaotic B S hS)
     (Stacks.SheafOfModules.Tensor.ringSheaf (almostChaoticRingedSite B S hS O).O)
+
+attribute [local instance]
+  AlgebraicGeometry.SmallAffineZariski.almostChaoticModulesToTrivial_additive
 
 /-- Regarding module sheaves for the trivial topology as module sheaves for the almost chaotic
 topology is an equivalence. -/

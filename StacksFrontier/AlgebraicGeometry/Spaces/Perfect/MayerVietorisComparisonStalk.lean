@@ -61,13 +61,13 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The map on the étale algebraic space of the square whose extension by zero is the comparison
 out of the intersection: the composition comparison of restrictions, extended by zero along the
 second projection, followed by the counit of that extension by zero. -/
-abbrev edsEtaleComparisonFactor (F : Modules.{u, u} B S hS W.1 W.2) :
+abbrev edsEtaleComparisonFactor (F : Modules.{u, u} B S hS W.obj W.property) :
     (etaleModuleLowerShriek B S hS (edsSnd B S hS hsq) (isEtale_edsSnd B S hS hsq)).obj
         ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
           (isEtale_edsInterHom B S hS hsq)).obj F) ⟶
@@ -84,7 +84,7 @@ abbrev edsEtaleComparisonFactor (F : Modules.{u, u} B S hS W.1 W.2) :
 counit of the extension by zero along the second projection is invertible on stalks**: that lift
 lifts uniquely to the intersection. -/
 theorem isIso_sheafFiber_edsSnd_counit_of_mem
-    (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
+    (F : Modules.{u, u} B S hS W.obj W.property) (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))
     (t : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) :
     IsIso ((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
@@ -108,7 +108,7 @@ theorem isIso_sheafFiber_edsSnd_counit_of_mem
 /-- **At a lift to the étale algebraic space of a geometric point of the open subspace, the map
 whose extension by zero is the comparison out of the intersection is invertible on stalks.** -/
 theorem isIso_sheafFiber_edsSnd_factor_of_mem
-    (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
+    (F : Modules.{u, u} B S hS W.obj W.property) (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι))
     (t : GeometricPointLift B S hS (edsEtaleHom B S hS hsq).hom x) :
     IsIso ((liftSitePoint B S hS (edsEtaleHom B S hS hsq) t).sheafFiber.map
@@ -176,7 +176,7 @@ theorem isIso_sheafFiber_edsSnd_factor_of_mem
 `AlgebraicGeometry.Space.edsEtaleComparisonFactor` is invertible on the stalk at a geometric
 point of the open subspace.** -/
 theorem isIso_edsModuleStalk_edsEtale_shriek_factor_of_mem
-    (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
+    (F : Modules.{u, u} B S hS W.obj W.property) (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsIso ((edsModuleStalk B S hS x).map
       ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
@@ -191,10 +191,10 @@ theorem isIso_edsModuleStalk_edsEtale_shriek_factor_of_mem
 section Comparison
 
 variable
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq))
   (adjP : shriekP ⊣ etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
@@ -205,7 +205,7 @@ canonical isomorphism of left adjoints moves the statement from the chosen one. 
 theorem isIso_edsModuleStalk_shriekV_factor_of_mem
     (adj : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq))
-    (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
+    (F : Modules.{u, u} B S hS W.obj W.property) (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsIso ((edsModuleStalk B S hS x).map
       (shriekV.map (edsEtaleComparisonFactor B S hS hsq F))) := by
@@ -275,7 +275,7 @@ theorem isIso_edsModuleStalk_shriekV_factor_of_mem
 /-- **The comparison out of the intersection of an elementary distinguished square is invertible
 on the stalk at a geometric point of the open subspace.** -/
 theorem isIso_edsModuleStalk_edsShriekEtaleComparison_of_mem
-    (F : Modules.{u, u} B S hS W.1 W.2) (x : GeometricPoint B S hS W.1)
+    (F : Modules.{u, u} B S hS W.obj W.property) (x : GeometricPoint B S hS W.obj)
     (hx : x.image ∈ Set.range (pointsMap B S hS Uo.toFunctor Uo.ι)) :
     IsIso ((edsModuleStalk B S hS x).map
       ((edsShriekEtaleComparison B S hS hsq adjV adjP).app F)) := by

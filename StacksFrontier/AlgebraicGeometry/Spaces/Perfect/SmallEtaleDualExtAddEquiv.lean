@@ -31,6 +31,12 @@ dual isomorphism `K^∨∨ ≅ K` (Stacks 08JJ).
 * [Stacks Project, Tag 08JR](https://stacks.math.columbia.edu/tag/08JR)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -39,9 +45,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
 
@@ -75,7 +78,7 @@ theorem shift_boundary_naturality_of_natTrans {C D : Type*} [Category C] [Catego
 /-- The comparison `K^∨∨ ⊗^L - ≅ K ⊗^L -` induced by the double dual isomorphism. -/
 abbrev smallEtaleDerivedTensorBidualIso
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K) :
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K) :
     (smallEtaleDerivedTensor B S hS Y).obj
         (smallEtaleDerivedDual B S hS Y (smallEtaleDerivedDual B S hS Y K)) ≅
       (smallEtaleDerivedTensor B S hS Y).obj K :=
@@ -84,7 +87,7 @@ abbrev smallEtaleDerivedTensorBidualIso
 /-- **`Ext^i(K^∨, M) ≅ Hom(𝒪_Y, (K ⊗^L M)[i])` for a perfect `K`.** -/
 def smallEtaleDualExtAddEquiv
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (i : ℤ) :
     (smallEtaleDerivedDual B S hS Y K ⟶ M⟦i⟧) ≃+
       (structureDerived Y ⟶ (((smallEtaleDerivedTensor B S hS Y).obj K).obj M)⟦i⟧) :=
@@ -105,7 +108,7 @@ def smallEtaleDualExtAddEquiv
 comparison `K^∨∨ ⊗^L M ≅ K ⊗^L M`. -/
 theorem smallEtaleDualExtAddEquiv_apply
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     (M : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))) (i : ℤ)
     (g : smallEtaleDerivedDual B S hS Y K ⟶ M⟦i⟧) :
     smallEtaleDualExtAddEquiv B S hS Y K hK M i g =
@@ -117,7 +120,7 @@ theorem smallEtaleDualExtAddEquiv_apply
 /-- The identification `smallEtaleDualExtAddEquiv` is natural in `M`. -/
 theorem smallEtaleDualExtAddEquiv_naturality
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     {M M' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (q : M ⟶ M') (i : ℤ) (g : smallEtaleDerivedDual B S hS Y K ⟶ M⟦i⟧) :
     smallEtaleDualExtAddEquiv B S hS Y K hK M' i (g ≫ q⟦i⟧') =
@@ -137,7 +140,7 @@ composing with `(K ⊗^L a)[i]`, the commutation of `K ⊗^L -` with the shift, 
 identification on `Hom(𝒪_Y, (K ⊗^L -)[•])`. -/
 theorem smallEtaleDualExtAddEquiv_shift
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) K)
     {M N : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))}
     (a : M ⟶ N⟦(1 : ℤ)⟧) (i j : ℤ) (h : 1 + i = j)
     (g : smallEtaleDerivedDual B S hS Y K ⟶ M⟦i⟧) :

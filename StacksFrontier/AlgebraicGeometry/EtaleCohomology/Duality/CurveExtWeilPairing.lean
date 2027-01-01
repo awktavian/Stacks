@@ -20,9 +20,14 @@ curve over a finite field acts on, as needed for
 
 ## Main results
 
+* `Stacks.Picard.finite_sheafH_one_rootsOfUnitySheaf`: `H¹(X, μ_N)` is finite.
 * `Stacks.Picard.finite_ext_one_unitSheaf`: `H¹(X, ℤ/ℓⁿ)` is finite.
 * `Stacks.Picard.exists_extPairing_of_comp_eq`: the pairing.
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -46,17 +51,13 @@ private theorem isUnit_natCast_pow_and_ne_zero {K : Type*} [Field K] {p : ℕ} [
   ⟨by simpa using hp.pow n, pow_ne_zero n (Fact.out : p.Prime).ne_zero⟩
 
 include f in
-/-- **`H¹(X, ℤ/ℓⁿ)` is finite** for a smooth proper curve over an algebraically closed field in
-which `ℓ` is invertible: it is `Pic(X)[ℓⁿ]` through the Kummer sequence. -/
-theorem finite_ext_one_unitSheaf (hℓ : IsUnit (ℓ : k)) (n : ℕ) :
-    Finite (Ext (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ n))
-        X.smallEtaleTopology)
-      (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ n)) X.smallEtaleTopology)
-      1) := by
-  obtain ⟨hNk, hN0⟩ := isUnit_natCast_pow_and_ne_zero hℓ n
-  set N := ℓ ^ n with hNdef
-  have : NeZero (N : k) := ⟨hNk.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot k N
+/-- **`H¹(X, μ_N)` is finite** for a smooth proper curve over an algebraically closed field in
+which `N` is invertible: it is `Pic(X)[N]` through the Kummer sequence. -/
+theorem finite_sheafH_one_rootsOfUnitySheaf {N : ℕ} (hNk : IsUnit (N : k)) :
+    Finite (Sheaf.H.{u + 1, u + 1} (Stacks.Kummer.rootsOfUnitySheaf.{u, u + 1} X N) 1) := by
+  have hN0 : N ≠ 0 := by
+    rintro rfl
+    simp at hNk
   have : IsIntegral X := IsCurve.toIsVariety.toIsIntegral (k := k) (f := f)
   have hX : IsUnit ((N : ℕ) : Γ(X, ⊤)) := Stacks.Kummer.isUnit_globalSections f hNk
   have hsurj := Stacks.Kummer.surjective_sheafH_map_powMap_zero.{u + 1, u, u + 1} X (n := N)
@@ -65,11 +66,25 @@ theorem finite_ext_one_unitSheaf (hℓ : IsUnit (ℓ : k)) (n : ℕ) :
     finite_torsionBy_ofScheme_of_isCurve f hNk
   have : Finite (AddSubgroup.torsionBy (ofScheme X) (N : ℤ)) :=
     Finite.of_injective (fun c : AddSubgroup.torsionBy (ofScheme X) (N : ℤ) =>
-      (⟨c.1, c.2⟩ : Submodule.torsionBy ℤ (ofScheme X) (N : ℤ)))
+      (⟨c.val, c.property⟩ : Submodule.torsionBy ℤ (ofScheme X) (N : ℤ)))
       fun _ _ hc => Subtype.ext (congrArg Subtype.val hc)
-  exact Finite.of_equiv _ ((extRootsOfUnityAddEquiv f hζ hN0 1).trans
+  exact Finite.of_equiv _
     (Stacks.Kummer.h1RootsOfUnityAddEquivPicardTorsion.{u + 1, u + 1, u} X N hN0 hX
-      hsurj)).symm.toEquiv
+      hsurj).symm.toEquiv
+
+include f in
+/-- **`H¹(X, ℤ/ℓⁿ)` is finite** for a smooth proper curve over an algebraically closed field in
+which `ℓ` is invertible: it is `H¹(X, μ_{ℓⁿ})` through a primitive root of unity. -/
+theorem finite_ext_one_unitSheaf (hℓ : IsUnit (ℓ : k)) (n : ℕ) :
+    Finite (Ext (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ n))
+        X.smallEtaleTopology)
+      (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod (ℓ ^ n)) X.smallEtaleTopology)
+      1) := by
+  obtain ⟨hNk, hN0⟩ := isUnit_natCast_pow_and_ne_zero hℓ n
+  have : NeZero ((ℓ ^ n : ℕ) : k) := ⟨hNk.ne_zero⟩
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot k (ℓ ^ n)
+  have := finite_sheafH_one_rootsOfUnitySheaf f hNk
+  exact Finite.of_equiv _ (extRootsOfUnityAddEquiv f hζ hN0 1).symm.toEquiv
 
 include f in
 /-- **The Weil pairing on `H¹(X, ℤ/ℓⁿ)`, equivariant under a self-map over `k`.** Let `X` be a
@@ -96,7 +111,7 @@ theorem exists_extPairing_of_comp_eq (hℓ : IsUnit (ℓ : k)) (g : X ⟶ X) (hg
   obtain ⟨hNk, hN0⟩ := isUnit_natCast_pow_and_ne_zero hℓ n
   set N := ℓ ^ n with hNdef
   have : NeZero (N : k) := ⟨hNk.ne_zero⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot k N
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot k N
   have hg' : g ≫ f = f ≫ Spec.map (CommRingCat.ofHom (RingHom.id k)) := by
     rw [hg, CommRingCat.ofHom_id, Spec.map_id, Category.comp_id]
   have htw : ∀ (y : Ext (Stacks.Cohomology.GlobalSections.constantModuleSheaf (ZMod N)
@@ -121,7 +136,7 @@ theorem exists_extPairing_of_comp_eq (hℓ : IsUnit (ℓ : k)) (g : X ⟶ X) (hg
     (fun x y => (constantExtRestriction_comp (ZMod N) g x y rfl).symm)
     (fun a => by simp)
     (fun z => by
-      show (1 : ℤ) • Stacks.Kummer.smoothProperCurveTrace f hNk
+      change (1 : ℤ) • Stacks.Kummer.smoothProperCurveTrace f hNk
           (extRootsOfUnityAddEquiv f hζ hN0 2 (constantExtRestriction (ZMod N) g 2 z)) =
         c • Stacks.Kummer.smoothProperCurveTrace f hNk (extRootsOfUnityAddEquiv f hζ hN0 2 z)
       rw [one_smul, ← htw]

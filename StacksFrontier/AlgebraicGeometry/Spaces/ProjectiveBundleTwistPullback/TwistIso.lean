@@ -19,6 +19,8 @@ bundles (Stacks 01O3), and the isomorphism
 inverse image of the tautological quotient of `𝐏(ℰ)` to that of `𝐏(g^*ℰ)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_obj_instance
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -37,7 +39,7 @@ attribute [-instance] CategoryTheory.catToReflQuiver
 section Twist
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
-  (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- **The identification `π'^*g^*ℰ ≅ θ^*π^*ℰ`** of iterated inverse images, through
@@ -84,8 +86,8 @@ theorem epi_projectiveBundlePullbackTautological :
 
 section Chart
 
-variable {V : SmallEtale B S hS X'.1} (m : V ⟶ bundleBaseChart X')
-  (n : (SmallEtale.toOver B S hS X'.1).obj V ⟶ (SmallEtale.toOver B S hS X.1).obj
+variable {V : SmallEtale B S hS X'.obj} (m : V ⟶ bundleBaseChart X')
+  (n : (SmallEtale.toOver B S hS X'.obj).obj V ⟶ (SmallEtale.toOver B S hS X.obj).obj
     (bundleBaseChart X))
   (w : representedSpaceMap B S hS n ≫ chartToSpace B S hS X (bundleBaseChart X) =
     chartToSpace B S hS X' V ≫ g)
@@ -250,7 +252,7 @@ by
         (isFiniteLocallyFreeOnSite_modulePullback_obj g E hfree)).siteToChart (bundleBaseChart X'))
       (ρ' := (projectiveBundleChartFamily ((modulePullback B S hS g).obj E)
         (isFiniteLocallyFreeOnSite_modulePullback_obj g E hfree)).siteToChart V)
-      (t := (SmallEtale.toOver B S hS X'.1).map m)
+      (t := (SmallEtale.toOver B S hS X'.obj).map m)
         (siteMap_comp_siteToChart ((modulePullback B S hS g).obj E)
         (isFiniteLocallyFreeOnSite_modulePullback_obj g E hfree) m)
       (ψY := chartToSpace B S hS X' (bundleBaseChart X')) (ψY' := chartToSpace B S hS X' V)

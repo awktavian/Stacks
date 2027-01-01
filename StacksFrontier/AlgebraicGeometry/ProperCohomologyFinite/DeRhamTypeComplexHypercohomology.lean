@@ -73,10 +73,6 @@ open Stacks.DeRhamDirectImage Stacks.Cohomology.CechSheaf Stacks.Cohomology.Cech
 
 universe u
 
--- Sheafification on the opens of a space is the instance of the small site here; the instance for
--- enlarged coefficients would make the abelian structures built from it differ by unfolding.
-attribute [-instance] Stacks.Cohomology.SpectralLimit.hasSheafifyOpensMax
-
 namespace AlgebraicGeometry.DeRhamTypeComplex
 
 attribute [local instance 2000] HasDerivedCategory.standard
@@ -163,7 +159,7 @@ theorem isIso_totalCechToDerivedSections_app [IsAffineHom (pullback.diagonal (te
     (hUaff : ∀ i, IsAffineOpen (U i))
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f)))
     (hK : ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
     IsIso ((totalCechToDerivedSections f U hU).app K) := by
   have hiso : IsIso (((Stacks.Cech.Linear.cechToDerivedSections _ (inverseImageBaseRing f)
       ⊤).map U hU).app K) := by
@@ -187,10 +183,10 @@ def totalCechIsoDerivedSections [IsAffineHom (pullback.diagonal (terminal.from X
     (hUaff : ∀ i, IsAffineOpen (U i))
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f)))
     (hK : ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
     DerivedCategory.Q.obj
         (((ModuleCat.restrictScalars.{u} (inverseImageBaseRingHom f)).mapHomologicalComplex
-          (up ℤ)).obj (totalCechComplex f U hU K.1)) ≅ (derivedSections f).obj K :=
+          (up ℤ)).obj (totalCechComplex f U hU K.obj)) ≅ (derivedSections f).obj K :=
   have := isIso_totalCechToDerivedSections_app f U hU hUaff K hK
   asIso ((totalCechToDerivedSections f U hU).app K)
 
@@ -199,14 +195,14 @@ def totalCechIsoDerivedSections [IsAffineHom (pullback.diagonal (terminal.from X
 def quasicoherentTerms :
     ObjectProperty (CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f))) :=
   fun K => ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-    Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)
+    Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)
 
 /-- A complex whose terms are coherent `𝒪_X`-modules read over `f^{-1}𝒪_S` has quasi-coherent
 terms. -/
 private theorem quasicoherentTerms_of_isCoherent
     {K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f))}
     (hK : ∀ q, ∃ M : X.Modules, M.IsCoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
     quasicoherentTerms f K := fun q => by
   obtain ⟨M, hM, he⟩ := hK q
   exact ⟨M, _root_.isQuasicoherent_of_isCoherent M, he⟩
@@ -224,7 +220,7 @@ def totalCechNatIsoDerivedSections [IsAffineHom (pullback.diagonal (terminal.fro
   have : ∀ K : (quasicoherentTerms f).FullSubcategory,
       IsIso ((Functor.whiskerLeft (quasicoherentTerms f).ι
         (totalCechToDerivedSections f U hU)).app K) :=
-    fun K => isIso_totalCechToDerivedSections_app f U hU hUaff K.1 K.2
+    fun K => isIso_totalCechToDerivedSections_app f U hU hUaff K.obj K.property
   have := NatIso.isIso_of_isIso_app
     (Functor.whiskerLeft (quasicoherentTerms f).ι (totalCechToDerivedSections f U hU))
   asIso (Functor.whiskerLeft (quasicoherentTerms f).ι (totalCechToDerivedSections f U hU))
@@ -236,16 +232,16 @@ def homologyDerivedSectionsIso [IsAffineHom (pullback.diagonal (terminal.from X)
     (hUaff : ∀ i, IsAffineOpen (U i))
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f)))
     (hK : ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)) (j : ℤ) :
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)) (j : ℤ) :
     hypercohomology f K j ≅
       (ModuleCat.restrictScalars.{u} (inverseImageBaseRingHom f)).obj
-        ((totalCechComplex f U hU K.1).homology j) :=
+        ((totalCechComplex f U hU K.obj).homology j) :=
   haveI := Stacks.Cohomology.CechAcyclic.preservesHomology_restrictScalars
     (inverseImageBaseRingHom f)
   (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(S, ⊤)) j).mapIso
       (totalCechIsoDerivedSections f U hU hUaff K hK).symm ≪≫
     (DerivedCategory.homologyFunctorFactors _ j).app _ ≪≫
-    ((totalCechComplex f U hU K.1).sc j).mapHomologyIso
+    ((totalCechComplex f U hU K.obj).sc j).mapHomologyIso
       (ModuleCat.restrictScalars.{u} (inverseImageBaseRingHom f))
 
 end Cech
@@ -259,7 +255,7 @@ theorem exists_finite_affine_cover [IsAffine S] [IsProper f] :
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   obtain ⟨s, hs, hcov⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens (X := X)
     (U := ⊤)).mp (by simpa using isCompact_univ)
-  refine ⟨s, hs.to_subtype, fun i => (i.1 : X.Opens), fun i => i.1.2, ?_⟩
+  refine ⟨s, hs.to_subtype, fun i => (i.val : X.Opens), fun i => i.val.property, ?_⟩
   rw [hcov, iSup_subtype']
 
 /-- **(1), finiteness: the hypercohomology modules `H^j(X, K^•)` are finite `A`-modules.** Let
@@ -271,12 +267,12 @@ affine cover, which is finite by `moduleFinite_homology_totalCechComplex`. -/
 theorem moduleFinite_homology_derivedSections [IsAffine S] [IsLocallyNoetherian S] [IsProper f]
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f)))
     (hK : ∀ q, ∃ M : X.Modules, M.IsCoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)) (j : ℤ) :
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)) (j : ℤ) :
     Module.Finite Γ(S, ⊤) (hypercohomology f K j) := by
   have := isAffineHom_diagonal_of_isProper f
   obtain ⟨I, _, U, hUaff, hU⟩ := exists_finite_affine_cover f
-  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.1).mp K.2
-  have hfin := moduleFinite_homology_totalCechComplex f U hU hUaff K.1 a hK j
+  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.obj).mp K.property
+  have hfin := moduleFinite_homology_totalCechComplex f U hU hUaff K.obj a hK j
   exact Module.Finite.equiv (homologyDerivedSectionsIso f U hU hUaff K
     (quasicoherentTerms_of_isCoherent f hK) j).symm.toLinearEquiv
 
@@ -288,14 +284,14 @@ theorem isZero_homology_derivedSections [IsAffineHom (pullback.diagonal (termina
     {I : Type u} [Finite I] (U : I → X.Opens) (hUaff : ∀ i, IsAffineOpen (U i))
     (hU : (⊤ : X.Opens) = ⨆ i, U i)
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f))) (b : ℤ)
-    [K.1.IsStrictlyLE b]
+    [K.obj.IsStrictlyLE b]
     (hK : ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M))
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M))
     (j : ℤ) (hj : b + Nat.card I - 1 < j) :
     IsZero (hypercohomology f K j) := by
-  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.1).mp K.2
+  obtain ⟨a, ha⟩ := (CochainComplex.plus_iff _ K.obj).mp K.property
   exact (Functor.map_isZero _
-    (isZero_homology_totalCechComplex f U hU hUaff K.1 a b hK j hj)).of_iso
+    (isZero_homology_totalCechComplex f U hU hUaff K.obj a b hK j hj)).of_iso
     (homologyDerivedSectionsIso f U hU hUaff K hK j)
 
 /-- **(1), vanishing over a proper base: `H^j(X, K^•) = 0` for `j` large.** For `f` proper with
@@ -303,9 +299,9 @@ theorem isZero_homology_derivedSections [IsAffineHom (pullback.diagonal (termina
 all `j > N`; one may take `N = b + t - 1` for any finite affine cover by `t` opens. -/
 theorem exists_isZero_homology_derivedSections [IsAffine S] [IsProper f]
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f))) (b : ℤ)
-    [K.1.IsStrictlyLE b]
+    [K.obj.IsStrictlyLE b]
     (hK : ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
     ∃ N : ℤ, ∀ j, N < j →
       IsZero (hypercohomology f K j) := by
   have := isAffineHom_diagonal_of_isProper f
@@ -318,20 +314,20 @@ theorem exists_isZero_homology_derivedSections [IsAffine S] [IsProper f]
 the total Čech complex of a finite affine cover vanishing in those degrees. -/
 theorem isZero_hypercohomology_of_lt [IsAffine S] [IsProper f]
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f))) (a : ℤ)
-    [K.1.IsStrictlyGE a]
+    [K.obj.IsStrictlyGE a]
     (hK : ∀ q, ∃ M : X.Modules, M.IsQuasicoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M))
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M))
     (j : ℤ) (hj : j < a) : IsZero (hypercohomology f K j) := by
   have := isAffineHom_diagonal_of_isProper f
   obtain ⟨I, _, U, hUaff, hU⟩ := exists_finite_affine_cover f
   refine IsZero.of_iso (Functor.map_isZero _ ?_) (homologyDerivedSectionsIso f U hU hUaff K hK j)
-  refine IsZero.of_iso ?_ (totalCechComplexHomologyIso f U hU K.1 j)
+  refine IsZero.of_iso ?_ (totalCechComplexHomologyIso f U hU K.obj j)
   exact StacksDraft.TotalComplexQuasiIso.isZero_homology_of_isZero_X j
     (StacksDraft.TotalComplexQuasiIso.isZero_total_X
-      (cechBicomplex (inverseImageBaseRing f) ⊤ U hU K.1) a
-      (fun q p hp => isZero_cechBicomplex_X_X _ ⊤ U hU K.1 q p (Or.inr hp))
+      (cechBicomplex (inverseImageBaseRing f) ⊤ U hU K.obj) a
+      (fun q p hp => isZero_cechBicomplex_X_X _ ⊤ U hU K.obj q p (Or.inr hp))
       (fun q hq => (cechComplexIntFunctor (inverseImageBaseRing f) ⊤ U hU).map_isZero
-        (K.1.isZero_of_isStrictlyGE a q hq)) j hj)
+        (K.obj.isZero_of_isStrictlyGE a q hq)) j hj)
 
 /-- **`RΓ(X, K^•)` is a pseudo-coherent object of `D(A)`**: for `f` proper with `S` affine and
 locally Noetherian and `K^•` a bounded complex of `f^{-1}𝒪_S`-modules with coherent terms, the
@@ -340,9 +336,9 @@ degrees (`exists_isZero_homology_derivedSections`), and over a Noetherian ring a
 object with finite cohomology is pseudo-coherent. -/
 theorem isPseudoCoherent_derivedSections [IsAffine S] [IsLocallyNoetherian S] [IsProper f]
     (K : CochainComplex.Plus (SheafOfModules.{u} (inverseImageBaseRing f))) (b : ℤ)
-    [K.1.IsStrictlyLE b]
+    [K.obj.IsStrictlyLE b]
     (hK : ∀ q, ∃ M : X.Modules, M.IsCoherent ∧
-      Nonempty (K.1.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
+      Nonempty (K.obj.X q ≅ (pushforward (toInverseImageBase f)).obj M)) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent ((derivedSections f).obj K) := by
   have : IsNoetherianRing Γ(S, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top S⟩

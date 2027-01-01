@@ -64,24 +64,25 @@ variable {p : 𝒳 ⥤ 𝒮} [p.IsFibered]
 /-- The chosen pullbacks along two equal morphisms of the base are canonically isomorphic. -/
 noncomputable def pullbackFiberCongr {V U : 𝒮} (x : p.Fiber U) {f f' : V ⟶ U} (h : f = f') :
     pullbackFiber p x f ≅ pullbackFiber p x f' :=
-  fiberIsoOfCartesian f' (IsPreFibered.pullbackMap x.2 f) (IsPreFibered.pullbackMap x.2 f')
-    (h ▸ IsPreFibered.pullbackMap.IsCartesian x.2 f)
-    (IsPreFibered.pullbackMap.IsCartesian x.2 f')
+  fiberIsoOfCartesian f' (IsPreFibered.pullbackMap x.property f) (IsPreFibered.pullbackMap
+      x.property f')
+    (h ▸ IsPreFibered.pullbackMap.IsCartesian x.property f)
+    (IsPreFibered.pullbackMap.IsCartesian x.property f')
 
 /-- The comparison `pullbackFiberCongr x h` followed by the chosen pullback map along `f'` is the
 chosen pullback map along `f`. -/
 @[reassoc (attr := simp)]
 theorem pullbackFiberCongr_hom_fac {V U : 𝒮} (x : p.Fiber U) {f f' : V ⟶ U} (h : f = f') :
-    Fiber.fiberInclusion.map (pullbackFiberCongr x h).hom ≫ IsPreFibered.pullbackMap x.2 f' =
-      IsPreFibered.pullbackMap x.2 f :=
+    Fiber.fiberInclusion.map (pullbackFiberCongr x h).hom ≫ IsPreFibered.pullbackMap x.property f' =
+      IsPreFibered.pullbackMap x.property f :=
   fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 /-- The inverse of `pullbackFiberCongr x h` followed by the chosen pullback map along `f` is the
 chosen pullback map along `f'`. -/
 @[reassoc (attr := simp)]
 theorem pullbackFiberCongr_inv_fac {V U : 𝒮} (x : p.Fiber U) {f f' : V ⟶ U} (h : f = f') :
-    Fiber.fiberInclusion.map (pullbackFiberCongr x h).inv ≫ IsPreFibered.pullbackMap x.2 f =
-      IsPreFibered.pullbackMap x.2 f' :=
+    Fiber.fiberInclusion.map (pullbackFiberCongr x h).inv ≫ IsPreFibered.pullbackMap x.property f =
+      IsPreFibered.pullbackMap x.property f' :=
   fiberIsoOfCartesian_inv_fac _ _ _ _ _
 
 /-- The comparison of the chosen pullback along `f` with itself is the identity. -/
@@ -113,7 +114,7 @@ theorem pullbackFiberComparison_comp_compIso {T : 𝒮} (y : p.Fiber T) {V W Z :
     {g' : W ⟶ T} (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ g = ε' ≫ g') :
     (pullbackFiberComparison y ε ε' heq).hom ≫ (pullbackFiberCompIso y g' ε').hom =
       (pullbackFiberCompIso y g ε).hom ≫ (pullbackFiberCongr y heq).hom := by
-  refine fiber_hom_ext_of_cartesian (ε' ≫ g') (IsPreFibered.pullbackMap y.2 (ε' ≫ g'))
+  refine fiber_hom_ext_of_cartesian (ε' ≫ g') (IsPreFibered.pullbackMap y.property (ε' ≫ g'))
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp
 
@@ -122,7 +123,7 @@ pullback with the chosen pullback along the composite. -/
 theorem pullbackFiberCompIso_inv_comp_idIso {T Z : 𝒮} (u : p.Fiber T) (ε : Z ⟶ T) :
     (pullbackFiberCompIso u (𝟙 T) ε).inv ≫ pullbackFiberHom (pullbackFiberIdIso u).hom ε =
       (pullbackFiberCongr u (comp_id ε)).hom := by
-  refine fiber_hom_ext_of_cartesian ε (IsPreFibered.pullbackMap u.2 ε)
+  refine fiber_hom_ext_of_cartesian ε (IsPreFibered.pullbackMap u.property ε)
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp
 
@@ -248,7 +249,7 @@ noncomputable def DescentPair.ofFiber {V : 𝒮} (x : p.Fiber V) (J : Grothendie
 /-- The descent pair of an object of a fibre is the descent pair of the underlying object of
 `𝒳`. -/
 theorem DescentPair.ofFiber_eq_ofObj {V : 𝒮} (x : p.Fiber V) (J : GrothendieckTopology 𝒮) :
-    DescentPair.ofFiber x J = DescentPair.ofObj p J x.1 := by
+    DescentPair.ofFiber x J = DescentPair.ofObj p J x.val := by
   obtain ⟨x₀, rfl⟩ := x
   rfl
 
@@ -378,8 +379,8 @@ theorem exists_isHomLift_id_iso_toDescentPair_obj (A : DescentPair p J) {V : �
     (hf : A.sieve.arrows f) :
     ∃ (x : 𝒳) (e : (toDescentPair p J).obj x ≅ A.pullback f),
       (p.descentPairProj J).IsHomLift (𝟙 V) e.hom := by
-  refine ⟨(A.datum.obj f hf).1, ?_⟩
-  have h : (toDescentPair p J).obj (A.datum.obj f hf).1 =
+  refine ⟨(A.datum.obj f hf).val, ?_⟩
+  have h : (toDescentPair p J).obj (A.datum.obj f hf).val =
       DescentPair.ofFiber (A.datum.obj f hf) J :=
     (DescentPair.ofFiber_eq_ofObj (A.datum.obj f hf) J).symm
   rw [h]
@@ -453,7 +454,7 @@ theorem essImage_pullbackFiber_toStageThree (U : 𝒞) (x' : (q.stageThreeProj J
         (Fiber.mk hx)) ≅ (Fiber.mk hV) := Fiber.isoMk e he
   have hcmp : (Fiber.mk hV : (q.stageThreeProj J).Fiber V) ≅
       pullbackFiber (q.stageThreeProj J) (Fiber.mk hA) f :=
-    (fiberIsoOfCartesian f (IsPreFibered.pullbackMap (Fiber.mk hA).2 f)
+    (fiberIsoOfCartesian f (IsPreFibered.pullbackMap (Fiber.mk hA).property f)
       (DescentMor.mk (DescentPairData.pullbackHom A f))
       (IsPreFibered.pullbackMap.IsCartesian _ _) hcart).symm
   exact ⟨Fiber.mk hx, ⟨hfib ≪≫ hcmp⟩⟩

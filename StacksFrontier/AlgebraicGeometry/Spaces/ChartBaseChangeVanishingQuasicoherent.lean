@@ -62,6 +62,10 @@ for quasi-coherent `M` over a diagram of affine charts is
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -87,16 +91,16 @@ The extension of scalars on the right is the one attached to the chart-space dia
 charts.  It is definitionally the extension of scalars `𝒪_X(d.U) ⊗_{𝒪_Y(d.V)} u(d.V)`, but that
 conversion exceeds the heartbeat limit; see the implementation notes of this file. -/
 theorem val_app_eq_zero_iff_lTensor_chartSpace (f : X ⟶ Y)
-    {F G : Modules.{u, u} B S hS Y.1 Y.2} (hF : F.IsQuasicoherentOnSite)
+    {F G : Modules.{u, u} B S hS Y.obj Y.property} (hF : F.IsQuasicoherentOnSite)
     (hG : G.IsQuasicoherentOnSite) (u : F ⟶ G)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V)) :
     letI := chartDiagramAlgebra B S hS (chartSpaceMapOver B S hS d.g)
       (chartSpaceIdChartDiagram B S hS f d)
     ((modulePullback B S hS f).map u).val.app (op d.U) = 0 ↔
       LinearMap.lTensor
-          (chartRing B S hS (chartSpace B S hS X d.U).1 (chartSpace B S hS X d.U).2
+          (chartRing B S hS (chartSpace B S hS X d.U).obj (chartSpace B S hS X d.U).property
             (chartSpaceIdChartDiagram B S hS f d).U)
           (((etaleModulePullback B S hS (chartToSpace B S hS Y d.V)
               (isEtale_chartToSpace B S hS Y d.V)).map u).val.app

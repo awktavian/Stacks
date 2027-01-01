@@ -30,6 +30,22 @@ Let `f : X ⟶ Y` be a proper morphism of Noetherian algebraic spaces, `L` in `D
 * [Stacks Project, Tag 0GG5](https://stacks.math.columbia.edu/tag/0GG5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance]
+  AlgebraicGeometry.Space.instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isWeakSerreClass_smallEtale
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
@@ -38,8 +54,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -49,16 +63,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 Noetherian algebraic space: the cohomology of `Rf_*E` in degree `i` is that of `Rf_*τ_{≥ m}E`
 for `m ≪ i` by the uniform bound of Stacks 08FA, and `τ_{≥ m}E` is in `D^b_Coh(𝒪_X)`. -/
 theorem derivedCategoryBMinus_derivedModulePushforward (hf : IsProper B S hS f.hom)
-    (hY : IsNoetherian B S hS hZ Y.1) (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.1 X.2) E) :
-    DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS Y.1 Y.2)
+    (hY : IsNoetherian B S hS hZ Y.obj) (E : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property))
+    (hE : DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.obj X.property) E) :
+    DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj E) := by
   have hft : IsLocallyOfFiniteType B S hS f.hom := hf.2.1.1
   have hEq : QcohDerived B S hS X E := fun i => (hE.2 i).toIsQuasicoherentOnSite
-  have hBX := WeakSerre.isWeakSerre_of_isWeakSerreClass (isCoherent.{u, u} B S hS X.1 X.2)
+  have hBX := WeakSerre.isWeakSerre_of_isWeakSerreClass (isCoherent.{u, u} B S hS X.obj X.property)
   have hQX := WeakSerre.isWeakSerre_of_isWeakSerreClass
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
   obtain ⟨N, hN⟩ := exists_isLE_derivedModulePushforward_obj f hf.2.1.2
     (isQuasiSeparated_of_isSeparated B S hS hf.1) hY.1
   obtain ⟨b, hb⟩ := hE.1
@@ -78,7 +93,7 @@ theorem derivedCategoryBMinus_derivedModulePushforward (hf : IsProper B S hS f.h
       hN _ hlt (m - 1) hltLE
     have hiso := DerivedCategory.isIso_homologyMap_mor₂_of_isLE₁ _ hT' i (m - 1 + N) h₁
       (by omega)
-    have hge : DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2)
+    have hge : DerivedCategoryB.derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj X.property)
         ((DerivedCategory.TStructure.t.truncGE m).obj E) := by
       refine ⟨⟨⟨m, fun j hj => DerivedCategory.isZero_of_isGE _ m j hj⟩, ⟨b, fun j hj => ?_⟩⟩,
         DerivedCategoryB.derivedCategoryB_truncGE_obj _ hBX m E hE.2⟩
@@ -92,11 +107,11 @@ theorem derivedCategoryBMinus_derivedModulePushforward (hf : IsProper B S hS f.h
         have := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X
           ((DerivedCategory.homologyFunctor _ j).obj
             ((DerivedCategory.TStructure.t.truncGE m).obj E))
-        have hF := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2
+        have hF := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property
           ((DerivedCategory.homologyFunctor _ j).obj
             ((DerivedCategory.TStructure.t.truncGE m).obj E))
-        exact ⟨hF, isProperOver_of_isProper B S hS X.2 Y.2 f.hom hft hf _ hF⟩)
-    exact (isCoherent.{u, u} B S hS Y.1 Y.2).prop_of_iso
+        exact ⟨hF, isProperOver_of_isProper B S hS X.property Y.property f.hom hft hf _ hF⟩)
+    exact (isCoherent.{u, u} B S hS Y.obj Y.property).prop_of_iso
       (asIso ((DerivedCategory.homologyFunctor _ i).map
         ((derivedModulePushforward B S hS f).mapTriangle.obj T).mor₂)).symm (hcoh.2 i)
 
@@ -105,13 +120,14 @@ theorem derivedCategoryBMinus_derivedModulePushforward (hf : IsProper B S hS f.h
 `Rf_*R𝓗om(L, a(K)) ⟶ R𝓗om(Rf_*L, K)` of Stacks 0E57 is an isomorphism. -/
 @[stacks 0GG5]
 theorem isIso_smallEtalePushforwardTrace_of_isProper (hf : IsProper B S hS f.hom)
-    (hX : IsNoetherian B S hS hZ X.1) (hY : IsNoetherian B S hS hZ Y.1)
-    (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hL : DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.1 X.2) L)
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (hX : IsNoetherian B S hS hZ X.obj) (hY : IsNoetherian B S hS hZ Y.obj)
+    (L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hL : DerivedCategoryB.derivedCategoryBMinus (isCoherent.{u, u} B S hS X.obj X.property) L)
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (hK : DerivedCategoryB.derivedCategoryBPlus
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K) :
     IsIso (smallEtalePushforwardTrace hZ f hX.1 hX.2.1 hY.2.1
       ⟨L, fun i => (hL.2 i).toIsQuasicoherentOnSite⟩ ⟨K, hK.2⟩) := by
   have hfL := derivedCategoryBMinus_derivedModulePushforward hZ f hf hY L hL

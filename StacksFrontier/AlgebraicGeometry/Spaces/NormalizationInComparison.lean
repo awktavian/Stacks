@@ -83,12 +83,11 @@ from exhibiting an algebraic space affine over `X` which is representable and wh
 algebra is `𝒪'`.  Exhibiting it is the source's computation `ν^{-1}(U) = \Spec` of the integral
 closure of `𝒪_X(U)` in `𝒪_Y(f^{-1}U)`.
 
-That computation is **not** Descent, Proposition 03DX(2).  Proposition 03DX(2) for the small
-étale site of an algebraic space is proved in
-this library, unconditionally, by
+That computation is **not** the chart criterion for quasi-coherence on the small étale site of
+an algebraic space, which is proved in this library, unconditionally, by
 `AlgebraicGeometry.Space.isCartesianOnAffineCharts_of_isQuasicoherentOnSite` and
-`AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_isCartesianOnAffineCharts`, both of which
-carry `@[stacks 03DX]`; what it says is that a quasi-coherent module is cartesian between two
+`AlgebraicGeometry.Space.isQuasicoherentOnSite_iff_isCartesianOnAffineCharts`; what it says is
+that a quasi-coherent module is cartesian between two
 affine charts, which is a statement about the restriction maps of one sheaf and not a
 computation of the sections of another.  Four separate inputs stand between it and `hcmp`, and
 none of them is available:
@@ -173,10 +172,10 @@ def integralClosureMap {A C : AlgebraSheaf.{u, m} B S hS F hF} (φ : A ⟶ C) :
         { app := fun U => CommRingCat.ofHom
             (((φ.right.hom.app U).hom.comp (A.locallyIntegralSections U).subtype).codRestrict
               (C.locallyIntegralSections U)
-              fun a => map_mem_locallyIntegralSections φ U a.2)
+              fun a => map_mem_locallyIntegralSections φ U a.property)
           naturality := fun U V i => by
             ext a
-            exact Subtype.ext (ConcreteCategory.congr_hom (φ.right.hom.naturality i) a.1) } }
+            exact Subtype.ext (ConcreteCategory.congr_hom (φ.right.hom.naturality i) a.val) } }
   comm U r := Subtype.ext (φ.comm U r)
 
 /-- The integral closure of the structure sheaf in an algebra, as a functor of the algebra. -/
@@ -203,16 +202,16 @@ variable {W X : AlgebraicSpaces B S hS}
 morphism `g : W ⟶ X`: the inverse image of sheaves of rings along `g`, whose sections over a
 chart of `W` are the sections over the same chart read as a chart of `X`. -/
 abbrev etaleRingSheafRestriction (g : W ⟶ X) (hg : IsEtale B S hS g.hom) :
-    Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{m} ⥤
-      Sheaf (SmallEtale.topology B S hS W.1) CommRingCat.{m} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{m} ⥤
+      Sheaf (SmallEtale.topology B S hS W.obj) CommRingCat.{m} :=
   (smallEtalePostcomp B S hS g hg).sheafPushforwardContinuous CommRingCat.{m}
-    (SmallEtale.topology B S hS W.1) (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS W.obj) (SmallEtale.topology B S hS X.obj)
 
 /-- Restriction of algebra sheaves along an étale morphism `g : W ⟶ X`.  The sections, the
 structure-algebra maps and the restriction maps are those of the original algebra, read on the
 charts of `W` regarded as charts of `X`. -/
 def etaleAlgebraRestriction (g : W ⟶ X) (hg : IsEtale B S hS g.hom) :
-    AlgebraSheaf.{u, m} B S hS X.1 X.2 ⥤ AlgebraSheaf.{u, m} B S hS W.1 W.2 where
+    AlgebraSheaf.{u, m} B S hS X.obj X.property ⥤ AlgebraSheaf.{u, m} B S hS W.obj W.property where
   obj A :=
     { right := (etaleRingSheafRestriction B S hS g hg).obj A.right
       algebraMap U := A.algebraMap ((smallEtalePostcomp B S hS g hg).op.obj U)
@@ -233,19 +232,19 @@ This is Stacks' remark that a covering of `jU` in the small étale site of `X` i
 as a covering of `U` in that of `W`: one direction is cover preservation and the other is cover
 lifting, i.e. the continuity and the cocontinuity of `j` in Stacks 03LP. -/
 theorem mem_topology_functorPullback_iff (g : W ⟶ X) (hg : IsEtale B S hS g.hom)
-    (U : SmallEtale B S hS W.1) (T : Sieve ((smallEtalePostcomp B S hS g hg).obj U)) :
-    T.functorPullback (smallEtalePostcomp B S hS g hg) ∈ SmallEtale.topology B S hS W.1 U ↔
-      T ∈ SmallEtale.topology B S hS X.1 ((smallEtalePostcomp B S hS g hg).obj U) := by
+    (U : SmallEtale B S hS W.obj) (T : Sieve ((smallEtalePostcomp B S hS g hg).obj U)) :
+    T.functorPullback (smallEtalePostcomp B S hS g hg) ∈ SmallEtale.topology B S hS W.obj U ↔
+      T ∈ SmallEtale.topology B S hS X.obj ((smallEtalePostcomp B S hS g hg).obj U) := by
   refine ⟨fun h => ?_, SmallEtale.smallEtalePostcomp_cover_lift B S hS g hg U T⟩
-  exact (SmallEtale.topology B S hS X.1).superset_covering
+  exact (SmallEtale.topology B S hS X.obj).superset_covering
     (Sieve.functorPullback_pushforward_le _ T)
     ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS g hg).cover_preserve h)
 
 /-- The sieve witnessing local integrality of a section of an étale restriction is the pullback
 of the sieve witnessing local integrality of the same section of the original algebra. -/
 theorem sieveOfSection_integralSubfunctor_etaleAlgebraRestriction (g : W ⟶ X)
-    (hg : IsEtale B S hS g.hom) (A : AlgebraSheaf.{u, m} B S hS X.1 X.2)
-    {U : (SmallEtale B S hS W.1)ᵒᵖ}
+    (hg : IsEtale B S hS g.hom) (A : AlgebraSheaf.{u, m} B S hS X.obj X.property)
+    {U : (SmallEtale B S hS W.obj)ᵒᵖ}
     (a : A.right.obj.obj ((smallEtalePostcomp B S hS g hg).op.obj U)) :
     ((etaleAlgebraRestriction B S hS g hg).obj A).integralSubfunctor.sieveOfSection a =
       (A.integralSubfunctor.sieveOfSection a).functorPullback
@@ -255,8 +254,8 @@ theorem sieveOfSection_integralSubfunctor_etaleAlgebraRestriction (g : W ⟶ X)
 /-- The locally integral sections of an étale restriction over a chart of `W` are the locally
 integral sections of the original algebra over the same chart read as a chart of `X`. -/
 theorem locallyIntegralSections_etaleAlgebraRestriction (g : W ⟶ X)
-    (hg : IsEtale B S hS g.hom) (A : AlgebraSheaf.{u, m} B S hS X.1 X.2)
-    (U : (SmallEtale B S hS W.1)ᵒᵖ) :
+    (hg : IsEtale B S hS g.hom) (A : AlgebraSheaf.{u, m} B S hS X.obj X.property)
+    (U : (SmallEtale B S hS W.obj)ᵒᵖ) :
     ((etaleAlgebraRestriction B S hS g hg).obj A).locallyIntegralSections U =
       A.locallyIntegralSections ((smallEtalePostcomp B S hS g hg).op.obj U) := by
   refine SetLike.ext fun a => ?_
@@ -274,7 +273,7 @@ relative spectrum of the integral closure of `𝒪_X` in `f_* 𝒪_Y`, and that 
   normalization commuting with étale base change. The geometric form, for the relative spectra,
   is `normalizationInBaseChangeIso`."]
 def etaleAlgebraRestrictionIntegralClosureIso (g : W ⟶ X) (hg : IsEtale B S hS g.hom)
-    (A : AlgebraSheaf.{u, m} B S hS X.1 X.2) :
+    (A : AlgebraSheaf.{u, m} B S hS X.obj X.property) :
     (etaleAlgebraRestriction B S hS g hg).obj (AlgebraSheaf.integralClosureSheaf A) ≅
       AlgebraSheaf.integralClosureSheaf ((etaleAlgebraRestriction B S hS g hg).obj A) where
   hom :=
@@ -321,7 +320,7 @@ def normalizationInIsoOfPushforwardAlgebraIso {Y : AlgebraicSpaces B S hS} (f : 
         ((E.pushforwardIso X).app (op Z) ≪≫
           ObjectProperty.isoMk
             (P := (AlgebraSheaf.IsQuasicoherent :
-              ObjectProperty (AlgebraSheaf.{u, u} B S hS X.1 X.2)))
+              ObjectProperty (AlgebraSheaf.{u, u} B S hS X.obj X.property)))
             (E.pushforward_obj X Z ≪≫ e)))
 
 /-- The identification of the normalization of `X` in `Y` with such an algebraic space is over
@@ -390,7 +389,7 @@ def normalizationInBaseChangeIso {Y YW : AlgebraicSpaces B S hS}
         ((relativeSpecBaseChangeIso B S hS E C g (normalizationInAlgebra B S hS f hqc')).symm ≪≫
           (ObjectProperty.isoMk
             (P := (AlgebraSheaf.IsQuasicoherent :
-              ObjectProperty (AlgebraSheaf.{u, u} B S hS W.1 W.2)))
+              ObjectProperty (AlgebraSheaf.{u, u} B S hS W.obj W.property)))
             (normalizationInAlgebraEtaleRestrictionIso B S hS E C g hg f fW halg hbc) :
               (qcAlgebraPullback B S hS E C g).obj (normalizationInAlgebra B S hS f hqc') ≅
                 normalizationInAlgebra B S hS fW hqcW'))).symm
@@ -400,7 +399,7 @@ def normalizationInBaseChangeIso {Y YW : AlgebraicSpaces B S hS}
 /-- The presheaf underlying an algebraic space affine over `X`, functorially. -/
 def affineOverPresheaf (X : AlgebraicSpaces B S hS) :
     AffineOver B S hS X ⥤ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) where
-  obj Z := Z.obj.left.1
+  obj Z := Z.obj.left.obj
   map φ := φ.hom.left.hom
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -420,16 +419,16 @@ normalization `X'` of `X` in `Y` is representable by `N₀`. -/
 def normalizationInRepresentableIso {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hqc' : (AlgebraSheaf.integralClosureSheaf
       (pushforwardAlgebra B S hS (Over.mk f))).IsQuasicoherent)
-    {X₀ Y₀ N₀ : BigFppfOver B S hS} (_eX : X.1 ≅ yoneda.obj X₀) (_eY : Y.1 ≅ yoneda.obj Y₀)
+    {X₀ Y₀ N₀ : BigFppfOver B S hS} (_eX : X.obj ≅ yoneda.obj X₀) (_eY : Y.obj ≅ yoneda.obj Y₀)
     (f₀ : Y₀ ⟶ X₀) (_hf₀ : yoneda.map f₀ = _eY.inv ≫ f.hom ≫ _eX.hom)
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map f₀)]
     [QuasiSeparated ((BigFppfOver.toScheme B S hS).map f₀)]
     (_hN : (BigFppfOver.toScheme B S hS).obj N₀ ≅
       ((BigFppfOver.toScheme B S hS).map f₀).normalization)
-    (Z : AffineOver B S hS X) (eZ : Z.obj.left.1 ≅ yoneda.obj N₀)
+    (Z : AffineOver B S hS X) (eZ : Z.obj.left.obj ≅ yoneda.obj N₀)
     (hcmp : pushforwardAlgebra B S hS Z.obj ≅
       AlgebraSheaf.integralClosureSheaf (pushforwardAlgebra B S hS (Over.mk f))) :
-    (normalizationIn B S hS E f hqc').obj.left.1 ≅ yoneda.obj N₀ :=
+    (normalizationIn B S hS E f hqc').obj.left.obj ≅ yoneda.obj N₀ :=
   (affineOverPresheaf B S hS X).mapIso
       (normalizationInIsoOfPushforwardAlgebraIso B S hS E f hqc' Z hcmp) ≪≫ eZ
 
@@ -440,16 +439,16 @@ def normalizationInRepresentableIso {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
 theorem isRepresentable_normalizationIn {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hqc' : (AlgebraSheaf.integralClosureSheaf
       (pushforwardAlgebra B S hS (Over.mk f))).IsQuasicoherent)
-    {X₀ Y₀ N₀ : BigFppfOver B S hS} (eX : X.1 ≅ yoneda.obj X₀) (eY : Y.1 ≅ yoneda.obj Y₀)
+    {X₀ Y₀ N₀ : BigFppfOver B S hS} (eX : X.obj ≅ yoneda.obj X₀) (eY : Y.obj ≅ yoneda.obj Y₀)
     (f₀ : Y₀ ⟶ X₀) (hf₀ : yoneda.map f₀ = eY.inv ≫ f.hom ≫ eX.hom)
     [QuasiCompact ((BigFppfOver.toScheme B S hS).map f₀)]
     [QuasiSeparated ((BigFppfOver.toScheme B S hS).map f₀)]
     (hN : (BigFppfOver.toScheme B S hS).obj N₀ ≅
       ((BigFppfOver.toScheme B S hS).map f₀).normalization)
-    (Z : AffineOver B S hS X) (eZ : Z.obj.left.1 ≅ yoneda.obj N₀)
+    (Z : AffineOver B S hS X) (eZ : Z.obj.left.obj ≅ yoneda.obj N₀)
     (hcmp : pushforwardAlgebra B S hS Z.obj ≅
       AlgebraSheaf.integralClosureSheaf (pushforwardAlgebra B S hS (Over.mk f))) :
-    (normalizationIn B S hS E f hqc').obj.left.1.IsRepresentable :=
+    (normalizationIn B S hS E f hqc').obj.left.obj.IsRepresentable :=
   Functor.IsRepresentable.mk'
     (normalizationInRepresentableIso B S hS E f hqc' eX eY f₀ hf₀ hN Z eZ hcmp).symm
 

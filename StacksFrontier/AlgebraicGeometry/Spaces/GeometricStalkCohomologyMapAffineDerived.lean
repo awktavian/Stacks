@@ -24,14 +24,16 @@ a geometric point of `yoneda.obj U`. Then `(Φ K)_{x̄} ≅ K ⊗ᴸ_A 𝒪_{x̄
   the degreewise comparison.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -55,7 +57,7 @@ theorem isIso_totalDerivedExtensionScalars_comparison_of_flat {R A : Type u} [Co
     (W := HomologicalComplex.quasiIso (ModuleCat.{u} R) (ComplexShape.up ℤ)) (by
       intro X Y g hg
       have : QuasiIso g := hg
-      show IsIso (DerivedCategory.Q.map
+      change IsIso (DerivedCategory.Q.map
         (((ModuleCat.extendScalars.{u, u, u} f).mapHomologicalComplex _).map g))
       infer_instance)
 
@@ -73,23 +75,34 @@ abbrev representedStalkFunctor :
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
 
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] in
 /-- The geometric stalk functor at `x̄` is additive. -/
-instance : (representedStalkFunctor B S hS U x).Additive :=
+theorem additive_representedStalkFunctor : (representedStalkFunctor B S hS U x).Additive :=
   Stacks.instAdditiveSheafModuleFiberOfCommRing
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedStalkFunctor
+
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] in
 /-- The geometric stalk functor at `x̄` preserves finite limits. -/
-instance : PreservesFiniteLimits (representedStalkFunctor B S hS U x) :=
+theorem preservesFiniteLimits_representedStalkFunctor :
+    PreservesFiniteLimits (representedStalkFunctor B S hS U x) :=
   Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedStalkFunctor
+
+omit [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] in
 /-- The geometric stalk functor at `x̄` preserves finite colimits. -/
-instance : PreservesFiniteColimits (representedStalkFunctor B S hS U x) :=
+theorem preservesFiniteColimits_representedStalkFunctor :
+    PreservesFiniteColimits (representedStalkFunctor B S hS U x) :=
   Stacks.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
     (etaleSitePoint B S hS (yoneda.obj U) x (isAlgebraicSpace_yoneda B S hS U))
     (smallEtaleRingedTopos B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩).O
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_representedStalkFunctor
 
 /-- Extension of scalars along `A ⟶ 𝒪_{x̄}` is additive. -/
 instance :
@@ -97,6 +110,7 @@ instance :
   (ModuleCat.extendRestrictScalarsAdj
     (representedAffineGlobalStalkRingHom B S hS U x)).left_adjoint_additive
 
+set_option backward.isDefEq.respectTransparency false in
 /-- The degreewise geometric stalk of the degreewise associated module is degreewise extension
 of scalars along `A ⟶ 𝒪_{x̄}`. -/
 def representedAffineComplexStalkIso :

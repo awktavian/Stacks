@@ -39,14 +39,14 @@ omit [Fintype ι] in
 /-- A set of integral matrices whose images span `M_ι(E)` contains, in its `O`-span, a nonzero
 multiple of each matrix unit. -/
 theorem exists_ne_zero_smul_single_mem_span_of_span_map_eq_top (S₀ : Set (Matrix ι ι O))
-    (h : Submodule.span E (Set.range fun a : S₀ => a.1.map (algebraMap O E)) = ⊤) (i j : ι) :
+    (h : Submodule.span E (Set.range fun a : S₀ => a.val.map (algebraMap O E)) = ⊤) (i j : ι) :
     ∃ d : O, d ≠ 0 ∧ d • Matrix.single i j (1 : O) ∈ Submodule.span O S₀ := by
   classical
   let φ : Matrix ι ι O →ₗ[O] Matrix ι ι E := (Algebra.linearMap O E).mapMatrix
   have hφ : Function.Injective φ := fun M N hMN => by
     ext a b
     exact IsFractionRing.injective O E (congrFun (congrFun hMN a) b)
-  have hset : (Set.range fun a : S₀ => a.1.map (algebraMap O E)) = φ '' S₀ := by
+  have hset : (Set.range fun a : S₀ => a.val.map (algebraMap O E)) = φ '' S₀ := by
     ext M
     simp [φ, Algebra.coe_linearMap]
   have hmem' : Matrix.single i j (1 : E) ∈ Submodule.span E (φ '' S₀) := by
@@ -58,7 +58,7 @@ theorem exists_ne_zero_smul_single_mem_span_of_span_map_eq_top (S₀ : Set (Matr
   refine ⟨b, nonZeroDivisors.ne_zero hb, ?_⟩
   choose a ha using hint
   have : φ (b • Matrix.single i j (1 : O)) =
-      φ (∑ v ∈ c.support.attach, a v.1 v.2 • v.1) := by
+      φ (∑ v ∈ c.support.attach, a v.val v.property • v.val) := by
     rw [map_smul, map_sum]
     have h1 : φ (Matrix.single i j 1) = Matrix.single i j (1 : E) := by
       ext k l
@@ -67,22 +67,23 @@ theorem exists_ne_zero_smul_single_mem_span_of_span_map_eq_top (S₀ : Set (Matr
     rw [h1, ← hsum, Finsupp.linearCombination_apply, Finsupp.sum, Finset.smul_sum,
       ← Finset.sum_attach]
     refine Finset.sum_congr rfl fun v _ => ?_
-    have hav := ha v.1 v.2
+    have hav := ha v.val v.property
     simp only [Algebra.smul_def] at hav
     ext k l
-    have hφv : φ v.1 k l = algebraMap O E (v.1 k l) := rfl
+    have hφv : φ v.val k l = algebraMap O E (v.val k l) := rfl
     rw [Matrix.smul_apply, Matrix.smul_apply, LinearMap.map_smul, Matrix.smul_apply, hφv,
       smul_eq_mul, Algebra.smul_def, Algebra.smul_def, hav]
     ring
   rw [hφ this]
-  exact Submodule.sum_mem _ fun v _ => Submodule.smul_mem _ _ (Submodule.subset_span (hc v.2))
+  exact Submodule.sum_mem _ fun v _ => Submodule.smul_mem _ _ (Submodule.subset_span
+      (hc v.property))
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- **A set of integral matrices whose images span `M_ι(E)` spans `d • M_ι(O)` over `O`** for a
 nonzero `d ∈ O`: write each matrix unit as an `E`-combination of the images and clear
 denominators. -/
 theorem exists_ne_zero_smul_mem_span_of_span_map_eq_top [Finite ι] (S₀ : Set (Matrix ι ι O))
-    (h : Submodule.span E (Set.range fun a : S₀ => a.1.map (algebraMap O E)) = ⊤) :
+    (h : Submodule.span E (Set.range fun a : S₀ => a.val.map (algebraMap O E)) = ⊤) :
     ∃ d : O, d ≠ 0 ∧ ∀ M : Matrix ι ι O, d • M ∈ Submodule.span O S₀ := by
   classical
   have := Fintype.ofFinite ι
@@ -118,9 +119,9 @@ theorem exists_levelDichotomy_of_absIrr (K : Type*) [Field K] [IsAlgClosed K] [A
       (∀ r : R, ℓ ^ N • r ≠ 0 → ∃ t : R, algebraMap O R ℓ = r * t) →
       ∀ S : Submodule R (ι → R), (∀ a ∈ S₀, ∀ v ∈ S, a.map (algebraMap O R) *ᵥ v ∈ S) →
         (∃ x ∈ S, ℓ ^ N • x ≠ 0) → ∀ w : ι → R, ℓ ^ c₀ • w ∈ S := by
-  have hspan : Submodule.span E (Set.range fun a : S₀ => a.1.map (algebraMap O E)) = ⊤ :=
-    span_range_eq_top_of_forall_mulVec_map_mem (K := K) (fun a : S₀ => a.1.map (algebraMap O E))
-      (fun a b => ⟨⟨a.1 * b.1, hmul a.1 a.2 b.1 b.2⟩, (Matrix.map_mul).symm⟩)
+  have hspan : Submodule.span E (Set.range fun a : S₀ => a.val.map (algebraMap O E)) = ⊤ :=
+    span_range_eq_top_of_forall_mulVec_map_mem (K := K) (fun a : S₀ => a.val.map (algebraMap O E))
+      (fun a b => ⟨⟨a.val * b.val, hmul a.val a.property b.val b.property⟩, (Matrix.map_mul).symm⟩)
       ⟨⟨1, hone⟩, Matrix.map_one _ (map_zero _) (map_one _)⟩
       (fun W hW => hirr W fun a ha v hv => hW ⟨a, ha⟩ v hv)
   obtain ⟨d, hd, hdS⟩ := exists_ne_zero_smul_mem_span_of_span_map_eq_top E S₀ hspan

@@ -71,22 +71,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 sections of the module: there they are the ordinary zeroth Fitting ideal of the module of
 sections, which is contained in its annihilator by Stacks 07ZA. -/
 private theorem fittingIdeal_zero_smul_eq_zero_of_isAffine
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
-    {V : SmallEtale B S hS X.1}
-    (hV : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V))
-    (a : chartRing B S hS X.1 X.2 V)
-    (ha : a ∈ (fittingIdeal B S hS X.1 X.2 G 0).obj (op V))
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
+    {V : SmallEtale B S hS X.obj}
+    (hV : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V))
+    (a : chartRing B S hS X.obj X.property V)
+    (ha : a ∈ (fittingIdeal B S hS X.obj X.property G 0).obj (op V))
     (t : G.val.obj (op V)) : a • t = 0 := by
   have hfinV := hfin V hV
-  have ha' : a ∈ @fittingIdealOnChart B S hS X.1 X.2 G 0 V hfinV := by
+  have ha' : a ∈ @fittingIdealOnChart B S hS X.obj X.property G 0 V hfinV := by
     rw [← fittingIdeal_obj_eq_fittingIdealOnChart G hG hfin 0 hV]
     exact ha
-  have hann : a ∈ Module.annihilator (chartRing B S hS X.1 X.2 V) (G.val.obj (op V)) :=
+  have hann : a ∈ Module.annihilator (chartRing B S hS X.obj X.property V) (G.val.obj (op V)) :=
     (fittingIdeal_basic_properties.{u, u, u, u}
-      (R := chartRing B S hS X.1 X.2 V) (M := G.val.obj (op V))).2.2.2.2.2.1 ha'
+      (R := chartRing B S hS X.obj X.property V) (M := G.val.obj (op V))).2.2.2.2.2.1 ha'
   exact Module.mem_annihilator.mp hann t
 
 /-- **The zeroth Fitting ideal sheaf annihilates the module.**  This is the sheaf-theoretic form
@@ -98,38 +98,38 @@ The affine étale charts cover every chart, the statement holds on them by
 `AlgebraicGeometry.Space.fittingIdeal_obj_eq_fittingIdealOnChart`, and the sheaf condition on
 `G` glues the chartwise statements. -/
 theorem fittingIdeal_zero_smul_eq_zero
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
-    (W : SmallEtale B S hS X.1) (a : chartRing B S hS X.1 X.2 W)
-    (ha : a ∈ (fittingIdeal B S hS X.1 X.2 G 0).obj (op W)) (t : G.val.obj (op W)) :
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
+    (W : SmallEtale B S hS X.obj) (a : chartRing B S hS X.obj X.property W)
+    (ha : a ∈ (fittingIdeal B S hS X.obj X.property G 0).obj (op W)) (t : G.val.obj (op W)) :
     a • t = 0 := by
-  obtain ⟨ι, V, f, hVaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.1 W
-  have hsheaf : Presieve.IsSheaf (SmallEtale.topology B S hS X.1)
+  obtain ⟨ι, V, f, hVaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.obj W
+  have hsheaf : Presieve.IsSheaf (SmallEtale.topology B S hS X.obj)
       (G.val.presheaf ⋙ forget AddCommGrpCat) := by
     rw [← isSheaf_iff_isSheaf_of_type]
     exact GrothendieckTopology.HasSheafCompose.isSheaf _ G.isSheaf
   have hsep := (Presieve.isSheafFor_iff_generate (Presieve.ofArrows V f)).mpr (hsheaf _ hcov)
   refine hsep.isSeparatedFor.ext fun Y g hg ↦ ?_
   obtain ⟨i⟩ := hg
-  show G.val.map (f i).op (a • t) = G.val.map (f i).op 0
+  change G.val.map (f i).op (a • t) = G.val.map (f i).op 0
   rw [map_zero]
   refine (G.val.map_smul (f i).op a t).trans ?_
   exact fittingIdeal_zero_smul_eq_zero_of_isAffine B S hS X G hG hfin (hVaff i) _
-    ((fittingIdeal B S hS X.1 X.2 G 0).map_mem (f i).op ha) _
+    ((fittingIdeal B S hS X.obj X.property G 0).map_mem (f i).op ha) _
 
 /-- **The zeroth Fitting ideal of the sections over an étale chart annihilates the sections of
 the module there.**  This is the chartwise form of
 `AlgebraicGeometry.Space.fittingIdeal_zero_smul_eq_zero`. -/
 theorem chartSectionIdeal_fittingIdeal_zero_smul_top_eq_bot
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
-    (W : SmallEtale B S hS X.1) :
-    chartSectionIdeal B S hS X.1 X.2 (fittingIdeal B S hS X.1 X.2 G 0) W •
-        (⊤ : Submodule (chartRing B S hS X.1 X.2 W) (G.val.obj (op W))) = ⊥ :=
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
+    (W : SmallEtale B S hS X.obj) :
+    chartSectionIdeal B S hS X.obj X.property (fittingIdeal B S hS X.obj X.property G 0) W •
+        (⊤ : Submodule (chartRing B S hS X.obj X.property W) (G.val.obj (op W))) = ⊥ :=
   le_bot_iff.1 (Submodule.smul_le.2 fun a ha z _ ↦ (Submodule.mem_bot _).2
     (fittingIdeal_zero_smul_eq_zero B S hS X G hG hfin W a ha z))
 
@@ -137,28 +137,28 @@ theorem chartSectionIdeal_fittingIdeal_zero_smul_top_eq_bot
 structure sheaf of the closed subspace cut out by `Fit_0(G)`, which is the assertion of
 Stacks 0CZ6 that parts (1) and (3) rest on. -/
 theorem idealSmul_fittingIdeal_zero_top_eq_bot
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W))) :
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W))) :
     Stacks.Sites.idealSmul (M := G)
-        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
-          (fittingIdeal B S hS X.1 X.2 G 0) 1) ⊤ = ⊥ :=
-  (idealSmul_idealPow_top_eq_bot_iff B S hS X.1 X.2 _ G 1).2 fun W ↦ by
+        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
+          (fittingIdeal B S hS X.obj X.property G 0) 1) ⊤ = ⊥ :=
+  (idealSmul_idealPow_top_eq_bot_iff B S hS X.obj X.property _ G 1).2 fun W ↦ by
     rw [pow_one]
     exact chartSectionIdeal_fittingIdeal_zero_smul_top_eq_bot B S hS X G hG hfin W
 
 /-- A chart on which the zeroth Fitting ideal sheaf is the whole structure sheaf carries only the
 zero section of the module. -/
 theorem subsingleton_of_fittingIdeal_zero_obj_eq_top
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
-    (W : SmallEtale B S hS X.1)
-    (hW : (fittingIdeal B S hS X.1 X.2 G 0).obj (op W) = ⊤) :
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
+    (W : SmallEtale B S hS X.obj)
+    (hW : (fittingIdeal B S hS X.obj X.property G 0).obj (op W) = ⊤) :
     Subsingleton (G.val.obj (op W)) :=
-  subsingleton_sections_of_chartIdeal_eq_top B S hS X.1 X.2 _ G (n := 1)
+  subsingleton_sections_of_chartIdeal_eq_top B S hS X.obj X.property _ G (n := 1)
     (by rw [pow_one]
         exact chartSectionIdeal_fittingIdeal_zero_smul_top_eq_bot B S hS X G hG hfin W) hW
 
@@ -173,12 +173,12 @@ the unit function annihilates `G`, so `G` has only the zero section there and th
 the image of that chart. -/
 @[sga "7 VI 5.1" "5.1(c)"]
 theorem supportOfSheaf_subset_idealZeroLocus_fittingIdeal_zero
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W))) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) ⊆
-      idealZeroLocus B S hS X (fittingIdeal B S hS X.1 X.2 G 0) :=
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W))) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) ⊆
+      idealZeroLocus B S hS X (fittingIdeal B S hS X.obj X.property G 0) :=
   supportOfSheaf_subset_idealZeroLocus_of_idealSmul_idealPow_top_eq_bot B S hS X G _
     (idealSmul_fittingIdeal_zero_top_eq_bot B S hS X G hG hfin)
 
@@ -194,44 +194,44 @@ ideal of the zero module there is the unit ideal, and the point lies in the imag
 chart. -/
 @[sga "7 VI 5.1" "more general"]
 theorem idealZeroLocus_fittingIdeal_zero_eq_supportOfSheaf
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
     (hGft : SheafOfModules.IsFiniteTypeOnSite G) :
-    idealZeroLocus B S hS X (fittingIdeal B S hS X.1 X.2 G 0) =
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) := by
+    idealZeroLocus B S hS X (fittingIdeal B S hS X.obj X.property G 0) =
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) := by
   have _ := hGft
   refine Set.Subset.antisymm (fun x hx ↦ ?_)
     (supportOfSheaf_subset_idealZeroLocus_fittingIdeal_zero B S hS X G hG hfin)
   by_contra hxs
-  obtain ⟨p, hpx⟩ := exists_geometricRepresentative B S hS X.1 x
+  obtain ⟨p, hpx⟩ := exists_geometricRepresentative B S hS X.obj x
   have hpzero : Subsingleton (stalkSet p
       (((SheafOfModules.toSheaf _).obj G).obj ⋙ forget AddCommGrpCat)) := by
     by_contra h
     exact hxs ⟨p, hpx, h⟩
   obtain ⟨U₀, hU₀⟩ :=
-    exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.1 X.2 (𝟙 G) p hpzero
-  obtain ⟨ι, V, f, hVaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.1 U₀.chart
+    exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.obj X.property (𝟙 G) p hpzero
+  obtain ⟨ι, V, f, hVaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS X.obj U₀.chart
   obtain ⟨W, g, hg, w, -⟩ :=
-    (etaleSitePoint B S hS X.1 p X.2).jointly_surjective _ hcov
-      (show (etaleSitePoint B S hS X.1 p X.2).fiber.obj U₀.chart from
+    (etaleSitePoint B S hS X.obj p X.property).jointly_surjective _ hcov
+      (show (etaleSitePoint B S hS X.obj p X.property).fiber.obj U₀.chart from
         ⟨U₀.point, U₀.point_comp⟩)
   obtain ⟨i, k, -⟩ := Sieve.ofArrows.exists hg
   have hsub : Subsingleton (G.val.obj (op (V i))) := hU₀ (V i) (f i)
-  have hspan : Submodule.span (chartRing B S hS X.1 X.2 (V i))
+  have hspan : Submodule.span (chartRing B S hS X.obj X.property (V i))
       (Set.range (Fin.elim0 : Fin 0 → G.val.obj (op (V i)))) = ⊤ :=
     Submodule.eq_top_iff'.2 fun y ↦ by
       rw [Subsingleton.elim y 0]
       exact Submodule.zero_mem _
-  have hTop : (fittingIdeal B S hS X.1 X.2 G 0).obj (op (V i)) = ⊤ :=
+  have hTop : (fittingIdeal B S hS X.obj X.property G 0).obj (op (V i)) = ⊤ :=
     fittingIdeal_obj_eq_top_of_span_eq_top G (V i) (hVaff i)
       (Fin.elim0 : Fin 0 → G.val.obj (op (V i))) hspan
   let N : SmallEtaleNeighborhood p :=
-    ⟨V i, ((geometricFiber B S hS X.1 p).map k w).val,
-      ((geometricFiber B S hS X.1 p).map k w).property⟩
-  exact hx ⟨V i, hTop, (neighborhoodPoint B S hS X.1 N).image,
-    (neighborhoodPoint_image B S hS X.1 N).trans hpx⟩
+    ⟨V i, ((geometricFiber B S hS X.obj p).map k w).val,
+      ((geometricFiber B S hS X.obj p).map k w).property⟩
+  exact hx ⟨V i, hTop, (neighborhoodPoint B S hS X.obj N).image,
+    (neighborhoodPoint_image B S hS X.obj N).trans hpx⟩
 
 /-! ### The ideal of the zeroth Fitting subspace annihilates the module -/
 
@@ -239,15 +239,15 @@ theorem idealZeroLocus_fittingIdeal_zero_eq_supportOfSheaf
 `AlgebraicGeometry.Space.fittingIdeal_zero_smul_eq_zero` read through the identification of the
 defining ideal of the subspace with `Fit_0(G)`. -/
 theorem annihilatedByKerIdeal_of_definingIdealSheaf_eq_fittingIdeal_zero
-    (G : Modules.{u, u} B S hS X.1 X.2) (hG : IsCartesianOnAffineCharts G)
-    (hfin : ∀ W : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) →
-        Module.Finite (chartRing B S hS X.1 X.2 W) (G.val.obj (op W)))
-    (Z₀ : ClosedSubspaces B S hS X.1)
-    (hZ₀ : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.1 X.2 G 0) :
+    (G : Modules.{u, u} B S hS X.obj X.property) (hG : IsCartesianOnAffineCharts G)
+    (hfin : ∀ W : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) →
+        Module.Finite (chartRing B S hS X.obj X.property W) (G.val.obj (op W)))
+    (Z₀ : ClosedSubspaces B S hS X.obj)
+    (hZ₀ : definingIdealSheaf B S hS X Z₀ = fittingIdeal B S hS X.obj X.property G 0) :
     AnnihilatedByKerIdeal B S hS
-      (ObjectProperty.homMk Z₀.1.ι :
-        (⟨Z₀.1.toFunctor, Z₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) G := by
+      (ObjectProperty.homMk Z₀.val.ι :
+        (⟨Z₀.val.toFunctor, Z₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) G := by
   intro U a ha t
   refine fittingIdeal_zero_smul_eq_zero B S hS X G hG hfin U.unop a ?_ t
   have hmem : a ∈ (definingIdealSheaf B S hS X Z₀).obj U := by

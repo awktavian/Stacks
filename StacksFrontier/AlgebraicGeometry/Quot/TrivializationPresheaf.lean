@@ -44,7 +44,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Pullback
 
-variable {V W X Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.1 Z.2)
+variable {V W X Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- The inverse image of a trivialisation. -/
 def trivializationPullback {a : V ⟶ Z} {b : W ⟶ Z} (q : W ⟶ V) (h : q ≫ a = b)
@@ -136,8 +136,8 @@ end Pullback
 section Presheaf
 
 variable (U : BigFppfOver B S hS)
-  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-    ((schemeSpaceFunctor B S hS).obj U).2)
+  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+    ((schemeSpaceFunctor B S hS).obj U).property)
 
 /-- **The functor of trivialisations of a module on a scheme.**  Over a scheme `h : V ⟶ U`
 over `U` its value is the set of trivialisations `𝒪_V ≅ h^*N`, and restriction is the inverse

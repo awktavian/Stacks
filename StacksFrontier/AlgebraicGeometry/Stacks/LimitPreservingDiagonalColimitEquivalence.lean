@@ -69,18 +69,18 @@ This is the input `[K.IsEquivalence]` of
 the two squares of Stacks 0CMW. -/
 lemma isEquivalence_colimitSplitFiberTwoFibreProductComparison (E : I ⥤ BigFppfOver B S hS)
     [IsFiltered Iᵒᵖ] :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (colimitSplitFiberTwoFibreProductComparison B S hS 𝒳 𝒴 𝒵 p q E).IsEquivalence := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   let := hasColimitsOfSize_sSet_fiberDiagram.{u, v, w}
   have : Functor.IsEquivalence

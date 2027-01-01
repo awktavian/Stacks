@@ -35,6 +35,12 @@ affine `Y` étale over `X` and every `E` in `𝓔_Y`, then `Rx_* E` lies in `P` 
 * [Stacks Project, Tag 08JK](https://stacks.math.columbia.edu/tag/08JK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
@@ -53,8 +59,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section RestrictPush
 
 variable {U W Z : AlgebraicSpaces B S hS} (e : U ⟶ W) (he : IsEtale B S hS e.hom) (g : U ⟶ Z)
-  (Rg : DerivedCategory (Modules.{u, u} B S hS U.1 U.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+  (Rg : DerivedCategory (Modules.{u, u} B S hS U.obj U.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
   (αg : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rg)
 
@@ -76,11 +82,11 @@ derived functor of `g_* ∘ e^*`, with comparison `AlgebraicGeometry.Space.restr
 -/
 theorem isRightDerivedFunctor_restrictPushDerivedUnit
     [Rg.IsRightDerivedFunctor αg
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS U.1 U.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS U.obj U.property) (ComplexShape.up ℤ))] :
     ((etaleModulePullback.{u, u} B S hS e he).mapDerivedCategory ⋙ Rg).IsRightDerivedFunctor
       (restrictPushDerivedUnit B S hS e he g Rg αg)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) := by
-  have := isGrothendieckAbelian_modules B S hS W.1 W.2
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) := by
+  have := isGrothendieckAbelian_modules B S hS W.obj W.property
   refine Stacks.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ fun I hI => ?_
   have hI' := isKInjective_etaleModulePullback B S hS e he
     (etaleModuleLowerShriekAdjunction B S hS e he) I hI
@@ -104,34 +110,35 @@ restrictions to `U`, `V` and `P`. If a triangulated subcategory of `D(𝒪_Z)` c
 `Ra(E|_U)`, `Rb(E|_V)` and `Rc(E|_P)`, it contains `Rw E`: the four objects sit in the
 distinguished triangle of Stacks 08JK. -/
 theorem prop_derivedPushforward_of_square {W : AlgebraicSpaces B S hS}
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) {Z : AlgebraicSpaces B S hS}
-    (w : W ⟶ Z) (P : ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)))
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV) {Z : AlgebraicSpaces B S hS}
+    (w : W ⟶ Z) (P : ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)))
     [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
-    (Rw : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (Rw : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αw : (modulePushforward B S hS w).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rw)
     [Rw.IsRightDerivedFunctor αw
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
-    (Ra : DerivedCategory (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
+    (Ra : DerivedCategory
+        (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αa : (modulePushforward B S hS (edsOpenHom B S hS hsq ≫ w)).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Ra)
     [Ra.IsRightDerivedFunctor αa (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
     (Rb : DerivedCategory
-        (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αb : (modulePushforward B S hS (edsEtaleHom B S hS hsq ≫ w)).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rb)
     [Rb.IsRightDerivedFunctor αb (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
     (Rc : DerivedCategory
-        (Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+        (Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αc : (modulePushforward B S hS (edsInterHom B S hS hsq ≫ w)).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rc)
     [Rc.IsRightDerivedFunctor αc (HomotopyCategory.quasiIso _ (ComplexShape.up ℤ))]
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hA : P (Ra.obj ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E)))
     (hB : P (Rb.obj ((etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -169,38 +176,38 @@ into `P`, then every right derived functor of `x_*` carries `𝓔_X` into `P`. T
 induction principle of Stacks 08GP run with the relative Mayer–Vietoris triangle of Stacks 08JK
 (`AlgebraicGeometry.Space.prop_derivedPushforward_of_square`). -/
 theorem prop_derivedPushforward_of_affine (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Z : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : X ⟶ Z)
-    (P : ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2)))
+    {X Z : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (x : X ⟶ Z)
+    (P : ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property)))
     [P.IsTriangulated] [P.IsClosedUnderIsomorphisms]
     (𝓔 : ∀ Y : AlgebraicSpaces B S hS,
-      ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)))
+      ObjectProperty (DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)))
     (h𝓔 : ∀ {Y Y' : AlgebraicSpaces B S hS} (e : Y' ⟶ Y) (he : IsEtale B S hS e.hom) E,
       𝓔 Y E → 𝓔 Y' ((etaleModulePullback.{u, u} B S hS e he).mapDerivedCategory.obj E))
     (haff : ∀ (Y : AlgebraicSpaces B S hS) (y : Y ⟶ X), IsEtale B S hS y.hom →
-      IsAffineSpace B S hS Y.1 → ∀ E, 𝓔 Y E →
-      ∀ (R : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-          DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+      IsAffineSpace B S hS Y.obj → ∀ E, 𝓔 Y E →
+      ∀ (R : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+          DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
         (α : (modulePushforward B S hS (y ≫ x)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R),
         R.IsRightDerivedFunctor α
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) →
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) →
         P (R.obj E))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : 𝓔 X E)
-    (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : 𝓔 X E)
+    (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (α : (modulePushforward B S hS x).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))] :
     P (R.obj E) := by
   let Φ : (Y : AlgebraicSpaces B S hS) → (Y ⟶ Z) → Prop := fun Y m =>
-    ∀ E, 𝓔 Y E → ∀ (R : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-          DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    ∀ E, 𝓔 Y E → ∀ (R : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+          DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
         (α : (modulePushforward B S hS m).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R),
         R.IsRightDerivedFunctor α
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) →
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) →
         P (R.obj E)
   have hcongr : ∀ {Y : AlgebraicSpaces B S hS} {m m' : Y ⟶ Z}, m = m' → Φ Y m → Φ Y m' :=
     fun e h => e ▸ h
@@ -208,26 +215,27 @@ theorem prop_derivedPushforward_of_affine (hZ : B.Contains (⊤_ Scheme.{u}))
     (fun Yp φ => ∀ hY : IsAlgebraicSpace B S hS Yp, IsEtale B S hS φ →
       Φ ⟨Yp, hY⟩ (ObjectProperty.homMk φ ≫ x))
     (fun V hV hY hφ E hE R α hR =>
-      haff ⟨V.1.left.1, hY⟩ (ObjectProperty.homMk V.1.hom.hom) hφ hV E hE R α hR)
+      haff ⟨V.obj.left.obj, hY⟩ (ObjectProperty.homMk V.obj.hom.hom) hφ hV E hE R α hR)
     (by
       intro W V U f hcomm hsq _ _ _ _ hU hV hInter hY hφ E hE R α hR
-      let W' : AlgebraicSpaces B S hS := ⟨W.1.left.1, hY⟩
-      have hsq' : IsElementaryDistinguishedSquare B S hS W'.2 U f := hsq
-      let w : W' ⟶ Z := ObjectProperty.homMk W.1.hom.hom ≫ x
+      let W' : AlgebraicSpaces B S hS := ⟨W.obj.left.obj, hY⟩
+      have hsq' : IsElementaryDistinguishedSquare B S hS W'.property U f := hsq
+      let w : W' ⟶ Z := ObjectProperty.homMk W.obj.hom.hom ≫ x
       have hUΦ : Φ (edsOpen B S hS hsq') (edsOpenHom B S hS hsq' ≫ w) :=
         hcongr ((congrArg (· ≫ x) (ObjectProperty.hom_ext _ rfl)).trans (Category.assoc _ _ _))
-          (hU hsq'.isOpenSubspace.1 (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq') W.2))
+          (hU hsq'.isOpenSubspace.1
+            (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq') W.property))
       have hVΦ : Φ (edsEtale B S hS hsq') (edsEtaleHom B S hS hsq' ≫ w) :=
         hcongr ((congrArg (· ≫ x) (ObjectProperty.hom_ext _ hcomm.symm)).trans
             (Category.assoc _ _ _))
-          (hV hsq'.isAlgebraicSpace V.2)
+          (hV hsq'.isAlgebraicSpace V.property)
       have hPΦ : Φ (edsInter B S hS hsq') (edsInterHom B S hS hsq' ≫ w) :=
         hcongr ((congrArg (· ≫ x) (ObjectProperty.hom_ext _ (Category.assoc _ _ _).symm)).trans
             (Category.assoc _ _ _))
-          (hInter (edsInter B S hS hsq').2 (by
+          (hInter (edsInter B S hS hsq').property (by
             simpa only [Category.assoc] using
               isEtale_comp B S hS (f := pullback.fst U.ι f ≫ U.ι)
-                (isEtale_edsInterHom B S hS hsq') W.2))
+                (isEtale_edsInterHom B S hS hsq') W.property))
       have := hasRightDerivedFunctor_mapMayerVietorisFunctor_modules B S hS
         (X := edsOpen B S hS hsq') (Z := Z) (modulePushforward B S hS (edsOpenHom B S hS hsq' ≫ w))
       have := hasRightDerivedFunctor_mapMayerVietorisFunctor_modules B S hS
@@ -259,7 +267,7 @@ theorem prop_derivedPushforward_of_affine (hZ : B.Contains (⊤_ Scheme.{u}))
         (hVΦ _ (h𝓔 _ _ E hE) Rb αb inferInstance)
         (hPΦ _ (h𝓔 _ _ E hE) Rc αc inferInstance))
   exact hcongr (ObjectProperty.hom_ext _ (Category.id_comp _))
-    (key X.2 (isEtale_id B S hS X.1)) E hE R α inferInstance
+    (key X.property (isEtale_id B S hS X.obj)) E hE R α inferInstance
 
 end Induction
 

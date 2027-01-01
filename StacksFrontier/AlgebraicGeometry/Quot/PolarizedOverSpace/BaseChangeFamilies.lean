@@ -188,7 +188,8 @@ theorem baseChange_isRelativelyAmple :
 theorem isInvertible_fibreFamily :
     SheafOfModules.IsInvertible
       ((BigFppfOver.toScheme B integerBase (hZ B)).obj (fibreFamily ξ a).base.left).presheaf
-      ((BigFppfOver.toScheme B integerBase (hZ B)).obj (fibreFamily ξ a).base.left).ringCatSheaf.2
+      ((BigFppfOver.toScheme B integerBase (hZ B)).obj
+          (fibreFamily ξ a).base.left).ringCatSheaf.property
       (zariskiPolarization B (fibreFamily ξ a)) :=
   Stacks.Picard.isInvertible_of_iso (zariskiFibreFamilyIso ξ a)
     (baseChange_isRelativelyAmple ξ a).choose

@@ -75,8 +75,7 @@ theorem bijective_liftBaseChange_of_bijective_of_injective {A A' : Type*} [CommR
     Function.Bijective (μ.liftBaseChange A') := by
   have hcomp : ∀ z, i' (μ.liftBaseChange A' z) = θP (i.baseChange A' z) := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul r n =>
       rw [liftBaseChange_tmul, baseChange_tmul, map_smul, hμ, ← map_smul, smul_tmul',
         smul_eq_mul, mul_one]
@@ -103,25 +102,25 @@ algebraic space `V ×_Y X` is an affine étale scheme chart of `X`.**  There is 
 chart `W` of `X` with affine underlying scheme and a morphism `W ⟶ V` over `f` whose cartesian
 form `W ⟶ V ×_Y X` is an isomorphism. -/
 theorem exists_affine_chart_isIso_chartLift (hf : IsAffineHom B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) (hV : IsAffine (chartScheme V)) :
-    ∃ (W : SmallEtale B S hS X.1)
-      (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-      (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom),
+    (V : SmallEtale B S hS Y.obj) (hV : IsAffine (chartScheme V)) :
+    ∃ (W : SmallEtale B S hS X.obj)
+      (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+      (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom),
       IsAffine (chartScheme W) ∧ IsIso (chartLift B S hS f ⟨W, V, b, hb⟩) := by
-  obtain ⟨W₀, p, q, hpq⟩ := hf ⟨V.1.left, hV⟩ V.1.hom
+  obtain ⟨W₀, p, q, hpq⟩ := hf ⟨V.obj.left, hV⟩ V.obj.hom
   have P1 := AlgebraicSpaces.isPullback_hom B S hS (isPullback_chartBaseChangeInclusion B S hS f V)
   let p₀ := (hpq.isoIsPullback _ _ P1).hom
-  let W : SmallEtale B S hS X.1 :=
+  let W : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk (p₀ ≫ (chartBaseChangeInclusion B S hS f V).hom),
       presheaf_etale_of_isEtale B S hS (isEtale_comp B S hS (isEtale_of_isIso B S hS p₀)
         (isEtale_chartBaseChangeInclusion B S hS f V))⟩
-  let b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V :=
-    yoneda.preimage (show yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W) ⟶
-      yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj V) from
+  let b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V :=
+    yoneda.preimage (show yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W) ⟶
+      yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj V) from
         p₀ ≫ (chartBaseChangeProjection B S hS f V).hom)
   have hyb : yoneda.map b = p₀ ≫ (chartBaseChangeProjection B S hS f V).hom :=
     yoneda.map_preimage _
-  have hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom := by
+  have hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom := by
     rw [hyb]
     exact (Category.assoc _ _ _).trans ((congrArg (p₀ ≫ ·) P1.w).trans
       (Category.assoc _ _ _).symm)
@@ -134,7 +133,7 @@ theorem exists_affine_chart_isIso_chartLift (hf : IsAffineHom B S hS f.hom)
   exact isIso_of_reflects_iso c₀ F
 
 /-- **If the cartesian lift of a chart diagram is an isomorphism, it is surjective.** -/
-private theorem isSurjective_chartLift_of_isIso (e : ChartDiagram B S hS X.1 Y.1 f.hom)
+private theorem isSurjective_chartLift_of_isIso (e : ChartDiagram B S hS X.obj Y.obj f.hom)
     [IsIso (chartLift B S hS f e)] :
     IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map (chartLift B S hS f e)).hom :=
   isSurjective_of_isIso B S hS ((SpacesEtale.toSpaces B S hS X ⋙ ObjectProperty.ι _).map
@@ -142,7 +141,7 @@ private theorem isSurjective_chartLift_of_isIso (e : ChartDiagram B S hS X.1 Y.1
 
 /-- **The sections of `f_*F` over `V` are those of `F` over a chart `U` with `U ≅ V ×_Y X`.** -/
 theorem bijective_modulePushforwardCounitApp_of_isIso_chartLift
-    (F : Modules.{u, u} B S hS X.1 X.2) (e : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (e : ChartDiagram B S hS X.obj Y.obj f.hom)
     [IsIso (chartLift B S hS f e)] :
     Function.Bijective (modulePushforwardCounitApp B S hS f F e) := by
   have hsurj := isSurjective_chartLift_of_isIso f e
@@ -166,12 +165,12 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' :
 
 /-- **Affine base change on the sections over an affine chart diagram.** -/
 theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : F.IsQuasicoherentOnSite) (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
+    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : F.IsQuasicoherentOnSite) (d : ChartDiagram B S hS Y'.obj Y.obj g.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V)) :
     Function.Bijective (((moduleBaseChangeMap f g f' g' sq.w).app F).val.app (op d.U)).hom := by
   obtain ⟨W, b, hb, hWa, hiso⟩ := exists_affine_chart_isIso_chartLift f hf d.V hV
-  let e : ChartDiagram B S hS X.1 Y.1 f.hom := ⟨W, d.V, b, hb⟩
+  let e : ChartDiagram B S hS X.obj Y.obj f.hom := ⟨W, d.V, b, hb⟩
   let e' := chartBaseChangeAlongDiagram sq d.g d.comm b hb
   let T := chartBaseChangeAlong sq d.g d.comm b hb
   let N := (modulePushforward B S hS f).obj F
@@ -179,28 +178,31 @@ theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullbac
   let M := (modulePushforward B S hS f').obj F'
   have hN : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS f
-      (isQuasiCompact_of_isAffineHom' B S hS f.hom X.2 Y.2 hf)
-      (isQuasiSeparated_of_isSeparated B S hS (isSeparated_of_isAffineHom B S hS f.hom X.2 Y.2 hf))
+      (isQuasiCompact_of_isAffineHom' B S hS f.hom X.property Y.property hf)
+      (isQuasiSeparated_of_isSeparated B S hS
+          (isSeparated_of_isAffineHom B S hS f.hom X.property Y.property hf))
       F hF
   let iAA' := chartDiagramAlgebra B S hS g d
-  let mP : Module (chartRing B S hS Y.1 Y.2 d.V) (F.val.obj (op W)) :=
+  let mP : Module (chartRing B S hS Y.obj Y.property d.V) (F.val.obj (op W)) :=
     Module.compHom _ (chartDiagramRestrict B S hS f e)
-  let mP' : Module (chartRing B S hS Y'.1 Y'.2 d.U) (F'.val.obj (op T)) :=
+  let mP' : Module (chartRing B S hS Y'.obj Y'.property d.U) (F'.val.obj (op T)) :=
     Module.compHom _ (chartDiagramRestrict B S hS f' e')
-  let mM : Module (chartRing B S hS Y.1 Y.2 d.V) (M.val.obj (op d.U)) :=
-    Module.compHom _ (algebraMap (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U))
-  have : IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS Y'.1 Y'.2 d.U)
+  let mM : Module (chartRing B S hS Y.obj Y.property d.V) (M.val.obj (op d.U)) :=
+    Module.compHom _ (algebraMap (chartRing B S hS Y.obj Y.property d.V)
+        (chartRing B S hS Y'.obj Y'.property d.U))
+  have : IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS Y'.obj
+      Y'.property d.U)
       (M.val.obj (op d.U)) := IsScalarTower.of_algebraMap_smul (fun _ _ => rfl)
   obtain ⟨θP, hθP, hθPt⟩ := exists_bijective_liftBaseChange_unitSection sq F hF d hU hV b hb hWa
-  let iL : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.1 Y.2 d.V] F.val.obj (op W) :=
+  let iL : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.obj Y.property d.V] F.val.obj (op W) :=
     ⟨⟨modulePushforwardCounitApp B S hS f F e, modulePushforwardCounitApp_add B S hS f F e⟩,
       modulePushforwardCounitApp_smul B S hS f F e⟩
-  let iL' : M.val.obj (op d.U) →ₗ[chartRing B S hS Y'.1 Y'.2 d.U] F'.val.obj (op T) :=
+  let iL' : M.val.obj (op d.U) →ₗ[chartRing B S hS Y'.obj Y'.property d.U] F'.val.obj (op T) :=
     ⟨⟨modulePushforwardCounitApp B S hS f' F' e', modulePushforwardCounitApp_add B S hS f' F' e'⟩,
       modulePushforwardCounitApp_smul B S hS f' F' e'⟩
   let β : ((modulePullback B S hS g).obj N).val.obj (op d.U) ⟶ M.val.obj (op d.U) :=
     ((moduleBaseChangeMap f g f' g' sq.w).app F).val.app (op d.U)
-  let μ : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.1 Y.2 d.V] M.val.obj (op d.U) :=
+  let μ : N.val.obj (op d.V) →ₗ[chartRing B S hS Y.obj Y.property d.V] M.val.obj (op d.U) :=
     { toFun := fun n => β.hom (modulePullbackChartSection B S hS g N d n)
       map_add' := fun x y => by rw [modulePullbackChartSection_add, map_add]
       map_smul' := fun r x => by
@@ -209,13 +211,13 @@ theorem bijective_moduleBaseChangeMap_app_val_app_of_isAffineHom (sq : IsPullbac
   have hi' : Function.Injective iL' := injective_modulePushforwardCounitApp f' F' e'
     (isSurjective_chartLift_chartBaseChangeAlongDiagram sq d.g d.comm b hb
       (isSurjective_chartLift_of_isIso f e))
-  exact LinearMap.bijective_of_comp_liftBaseChange (A' := chartRing B S hS Y'.1 Y'.2 d.U)
+  exact LinearMap.bijective_of_comp_liftBaseChange (A' := chartRing B S hS Y'.obj Y'.property d.U)
     (modulePullbackChartBaseChange B S hS g N d) β.hom μ
     (fun n => congrArg β.hom ((modulePullbackChartBaseChange_tmul B S hS g N d 1 n).trans
       (one_smul _ _)))
     (bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS g N hN d hU hV)
     (LinearMap.bijective_liftBaseChange_of_bijective_of_injective
-      (A' := chartRing B S hS Y'.1 Y'.2 d.U) iL
+      (A' := chartRing B S hS Y'.obj Y'.property d.U) iL
       (bijective_modulePushforwardCounitApp_of_isIso_chartLift f F e) iL' hi' θP hθP μ fun n =>
         (modulePushforwardCounitApp_moduleBaseChangeMap_chartSection sq F d b hb n).trans
           ((one_smul _ _).symm.trans (hθPt 1 (iL n)).symm))
@@ -227,7 +229,7 @@ isomorphism at every quasi-coherent `𝒪_X`-module `F`.  The bottom morphism `g
 arbitrary. -/
 @[stacks 07U8 "base change: g^*f_*F = f'_*(g')^*F for f affine and F quasi-coherent"]
 theorem isIso_moduleBaseChangeMap_app_of_isAffineHom (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     IsIso ((moduleBaseChangeMap f g f' g' sq.w).app F) :=
   isIso_of_bijective_affineChartDiagram B S hS g _ fun d hU hV =>
@@ -238,7 +240,7 @@ cartesian square whose right morphism `f` is affine and a quasi-coherent `𝒪_X
 `g^*f_*F ≅ f'_*(g')^*F`, by the base change map of
 `AlgebraicGeometry.Space.moduleBaseChangeMap`. -/
 theorem nonempty_modulePullbackModulePushforwardIso_of_isAffineHom (sq : IsPullback g' f' f g)
-    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsAffineHom B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) :
     Nonempty ((modulePullback B S hS g).obj ((modulePushforward B S hS f).obj F) ≅
       (modulePushforward B S hS f').obj ((modulePullback B S hS g').obj F)) :=

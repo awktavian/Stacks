@@ -95,6 +95,10 @@ the colimits is therefore that universe as well.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
+
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -143,7 +147,7 @@ def modulePullbackEqToHom {X Y : AlgebraicSpaces B S hS} {f g : X ⟶ Y} (h : f 
 /-- The canonical identification of the inverse images of a module along two equal morphisms is
 the functor-level transport, evaluated at that module. -/
 theorem pullbackTransport_eq_modulePullbackEqToHom_app {T X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) {f g : T ⟶ X} (h : f = g) :
+    (M : Modules.{u, u} B S hS X.obj X.property) {f g : T ⟶ X} (h : f = g) :
     pullbackTransport M h =
       (modulePullbackEqToHom (B := B) (S := S) (hS := hS) h).app M := by
   subst h
@@ -174,7 +178,7 @@ reindexing along the first projection of the space of composable pairs, is natur
 module: the first two of the five squares of the cocycle condition, pasted. -/
 theorem pasteTransportFirstArrow (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    {M N : Modules.{u, u} B S hS G.objects.1 G.objects.2}
+    {M N : Modules.{u, u} B S hS G.objects.obj G.objects.property}
     {α : (modulePullback B S hS G.target).obj M ⟶ (modulePullback B S hS G.source).obj M}
     {β : (modulePullback B S hS G.target).obj N ⟶ (modulePullback B S hS G.source).obj N}
     (φ : M ⟶ N)
@@ -199,7 +203,7 @@ reindexing along its second projection, is natural in the module: the third and 
 five squares of the cocycle condition, pasted. -/
 theorem pasteTransportSecondArrow (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
-    {M N : Modules.{u, u} B S hS G.objects.1 G.objects.2}
+    {M N : Modules.{u, u} B S hS G.objects.obj G.objects.property}
     {α : (modulePullback B S hS G.target).obj M ⟶ (modulePullback B S hS G.source).obj M}
     {β : (modulePullback B S hS G.target).obj N ⟶ (modulePullback B S hS G.source).obj N}
     (φ : M ⟶ N)
@@ -233,7 +237,7 @@ against a goal whose two sides spell the module differently — through the vert
 cocone on one side and through the cocone's own vertex on the other — because the comparison is
 then made argument by argument instead of by reducing the composition of the two factors. -/
 theorem pullbackTransport_naturality₂ {T X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) {f g : T ⟶ X} (h : f = g) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) {f g : T ⟶ X} (h : f = g) :
     comp₂ (pullbackTransport M h) ((modulePullback B S hS g).map φ) =
       comp₂ ((modulePullback B S hS f).map φ) (pullbackTransport N h) := by
   rw [comp₂_eq, comp₂_eq]
@@ -309,8 +313,8 @@ theorem colimitTransition_unit :
   rw [groupoidPullbackTransition_naturality B S hS G (M := (D.obj j).F.obj) (N := c.pt)
       (c.ι.app j) (colimitTransition_ι D c hc j).symm (identityArrow G),
     (D.obj j).unit,
-    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2),
-    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2)]
+    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property),
+    ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property)]
   exact pullbackTransport_naturality₂ (M := (D.obj j).F.obj) (N := c.pt) (c.ι.app j)
     ((identityArrow_comp_target G).trans (identityArrow_comp_source G).symm)
 
@@ -411,7 +415,7 @@ theorem quasicoherentModule_hasColimits_of_closure (B : BigFppfSite.{u}) (S : Sc
     HasColimitsOfSize.{u, u} (QuasicoherentModule B S hS G) :=
   ⟨fun K _ => ⟨fun D =>
     have := isClosedUnderColimitsOfShape_quasicoherentSheaves_schemeUniverse B S hS
-      G.objects.1 G.objects.2 K
+      G.objects.obj G.objects.property K
     QuasicoherentModule.hasColimit_of_forget D
       (ObjectProperty.prop_colimit _ _ fun k => (D.obj k).F.property)⟩⟩
 

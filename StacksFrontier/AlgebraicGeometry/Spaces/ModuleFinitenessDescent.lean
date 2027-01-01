@@ -100,6 +100,15 @@ The module sections live in the universe `u` of the schemes, as they do for
 * [Stacks Project, Tag 0419](https://stacks.math.columbia.edu/tag/0419)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_over_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_over_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -115,25 +124,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A finite morphism of algebraic spaces is representable. -/
 theorem relativelyRepresentable_hom_of_isFinite {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsFinite B S hS f.hom) : yoneda.relativelyRepresentable f.hom :=
-  relativelyRepresentable_of_isFinite B S hS X.2.isSheaf Y.2.isSheaf hf
+  relativelyRepresentable_of_isFinite B S hS X.property.isSheaf Y.property.isSheaf hf
 
 /-- The base change `V ×_Y X` of an étale scheme chart `V` of `Y` along a representable
 morphism `f : X ⟶ Y` of algebraic spaces, as an étale scheme chart of `X`. -/
 noncomputable abbrev baseChangeChart {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
-    (smallEtaleRingedSite B S hS X.1 X.2).C :=
+    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    (smallEtaleRingedSite B S hS X.obj X.property).C :=
   (smallBaseChange B S hS f hrep).obj V
 
 /-- The base change along a representable morphism of an étale scheme chart which is surjective
 on points is again surjective on points. -/
 theorem isSurjective_smallBaseChange_obj_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1) (hV : IsSurjective B S hS V.1.hom) :
-    IsSurjective B S hS (baseChangeChart B S hS f hrep V).1.hom := by
+    (V : SmallEtale B S hS Y.obj) (hV : IsSurjective B S hS V.obj.hom) :
+    IsSurjective B S hS (baseChangeChart B S hS f hrep V).obj.hom := by
   intro z
-  obtain ⟨x, hx⟩ := hV (pointsMap B S hS X.1 f.hom z)
+  obtain ⟨x, hx⟩ := hV (pointsMap B S hS X.obj f.hom z)
   obtain ⟨w, hw, -⟩ :=
-    exists_point_of_isPullback_presheaf B S hS (hrep.isPullback V.1.hom) z x hx.symm
+    exists_point_of_isPullback_presheaf B S hS (hrep.isPullback V.obj.hom) z x hx.symm
   exact ⟨w, hw⟩
 
 /-- A property `a` of a module on `X`, which is tested on any étale scheme chart of `X` that is
@@ -141,9 +150,10 @@ surjective on points, is equivalent to a property `b` of a module on `Y`, tested
 charts of `Y`, as soon as the two chart-level tests agree along the base change of `f`. -/
 private theorem iff_of_forall_baseChangeChart {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) {a b : Prop}
-    {PX : (smallEtaleRingedSite B S hS X.1 X.2).C → Prop} {QY : SmallEtale B S hS Y.1 → Prop}
-    (hX : ∀ U, IsSurjective B S hS U.1.hom → (a ↔ PX U))
-    (hY : ∀ V, IsSurjective B S hS V.1.hom → (b ↔ QY V))
+    {PX : (smallEtaleRingedSite B S hS X.obj
+        X.property).C → Prop} {QY : SmallEtale B S hS Y.obj → Prop}
+    (hX : ∀ U, IsSurjective B S hS U.obj.hom → (a ↔ PX U))
+    (hY : ∀ V, IsSurjective B S hS V.obj.hom → (b ↔ QY V))
     (h : ∀ V, PX (baseChangeChart B S hS f hrep V) ↔ QY V) : a ↔ b := by
   obtain ⟨V, hV⟩ := exists_isSurjective_chart B S hS Y
   exact (hX _ (isSurjective_smallBaseChange_obj_hom B S hS f hrep V hV)).trans
@@ -153,14 +163,14 @@ private theorem iff_of_forall_baseChangeChart {X Y : AlgebraicSpaces B S hS} (f 
 direct image of an `𝒪_X`-module along a representable morphism `f : X ⟶ Y` is the direct image,
 along the base change of `f` to `V`, of its restriction to `V ×_Y X`. -/
 theorem over_smallBaseChangeModulePushforward_obj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
-    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.1 X.2)) :
+    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
+    (M : SheafOfModules.{u} (smallEtaleRingSheaf B S hS X.obj X.property)) :
     letI := isContinuous_overPost_smallBaseChange B S hS f hrep V
     ((smallBaseChangeModulePushforward B S hS f hrep).obj M).over V =
       (SheafOfModules.pushforward (RingedSite.MorphismLocalization.localizedStructureMap
-        (smallBaseChange B S hS f hrep) (SmallEtale.topology B S hS X.1)
-        (SmallEtale.topology B S hS Y.1) V (smallEtaleRingSheaf B S hS X.1 X.2)
-        (smallEtaleRingSheaf B S hS Y.1 Y.2) (smallBaseChangeSharp B S hS f hrep))).obj
+        (smallBaseChange B S hS f hrep) (SmallEtale.topology B S hS X.obj)
+        (SmallEtale.topology B S hS Y.obj) V (smallEtaleRingSheaf B S hS X.obj X.property)
+        (smallEtaleRingSheaf B S hS Y.obj Y.property) (smallBaseChangeSharp B S hS f hrep))).obj
         (M.over (baseChangeChart B S hS f hrep V)) :=
   (Functor.congr_obj
     (overFunctor_comp_smallBaseChangeModulePushforward B S hS f hrep V) M).symm
@@ -173,20 +183,21 @@ to `Xᵢ i`, which the commuting square identifies with the pullback of `G|_V` a
 in the sense of Stacks' Equation 03LW. -/
 abbrev ChartFinitePresentationDescent {I : Type v} {X : AlgebraicSpaces B S hS}
     (Xᵢ : I → AlgebraicSpaces B S hS) (g : ∀ i, Xᵢ i ⟶ X) : Prop :=
-  ∀ (V : (smallEtaleRingedSite B S hS X.1 X.2).C) (G : Modules.{u, u} B S hS X.1 X.2)
-    (W : ∀ i, (smallEtaleRingedSite B S hS (Xᵢ i).1 (Xᵢ i).2).C)
-    (r : ∀ i, (W i).1.left ⟶ V.1.left),
-    Presieve.ofArrows (fun i ↦ (BigFppfOver.toScheme B S hS).obj (W i).1.left)
+  ∀ (V : (smallEtaleRingedSite B S hS X.obj X.property).C) (G : Modules.{u, u} B S hS X.obj
+      X.property)
+    (W : ∀ i, (smallEtaleRingedSite B S hS (Xᵢ i).obj (Xᵢ i).property).C)
+    (r : ∀ i, (W i).obj.left ⟶ V.obj.left),
+    Presieve.ofArrows (fun i ↦ (BigFppfOver.toScheme B S hS).obj (W i).obj.left)
         (fun i ↦ (BigFppfOver.toScheme B S hS).map (r i)) ∈
       Scheme.fpqcPrecoverage (etaleChartScheme B S hS V) →
-    (∀ i, yoneda.map (r i) ≫ V.1.hom = (W i).1.hom ≫ (g i).hom) →
+    (∀ i, yoneda.map (r i) ≫ V.obj.hom = (W i).obj.hom ≫ (g i).hom) →
     (∀ i, SheafOfModules.IsFinitePresentation
       (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((smallEtaleRingedSite B S hS (Xᵢ i).1 (Xᵢ i).2).over (W i)).O))
+        ((smallEtaleRingedSite B S hS (Xᵢ i).obj (Xᵢ i).property).over (W i)).O))
       (((modulePullback B S hS (g i)).obj G).over (W i))) →
     SheafOfModules.IsFinitePresentation
       (R := (Stacks.SheafOfModules.Tensor.ringSheaf
-        ((smallEtaleRingedSite B S hS X.1 X.2).over V).O)) (G.over V)
+        ((smallEtaleRingedSite B S hS X.obj X.property).over V).O)) (G.over V)
 
 /-- The conditional form of the descent statement for finite presentation of a module along an
 fpqc covering of an algebraic space: the case of schemes, Stacks 05B0, is the hypothesis
@@ -199,14 +210,14 @@ assumes quasi-coherence of the module as the source does and proves `hscheme` ou
 the declaration registered for the tag. -/
 theorem isFinitePresentation_of_modulePullback_fpqcCovering {I : Type v}
     {X : AlgebraicSpaces B S hS} {Xᵢ : I → AlgebraicSpaces B S hS} (g : ∀ i, Xᵢ i ⟶ X)
-    (hg : IsFpqcCovering B S hS fun i ↦ (g i).hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hg : IsFpqcCovering B S hS fun i ↦ (g i).hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hfp : ∀ i, ((modulePullback B S hS (g i)).obj F).IsFinitePresentation)
     (hscheme : ChartFinitePresentationDescent B S hS Xᵢ g) :
     F.IsFinitePresentation := by
-  refine (isFinitePresentation_iff_forall_over B S hS X.1 X.2 F).2 fun V ↦ ?_
+  refine (isFinitePresentation_iff_forall_over B S hS X.obj X.property F).2 fun V ↦ ?_
   obtain ⟨T, c, r, hc, hcov, hsq⟩ := exists_chart_fpqc_refinement B S hS Xᵢ g hg V
   exact hscheme V F (fun i ↦ ⟨CostructuredArrow.mk (c i), hc i⟩) r hcov hsq fun i ↦
-    (isFinitePresentation_iff_forall_over B S hS (Xᵢ i).1 (Xᵢ i).2 _).1 (hfp i) _
+    (isFinitePresentation_iff_forall_over B S hS (Xᵢ i).obj (Xᵢ i).property _).1 (hfp i) _
 
 /-- The conditional form of the comparison of finite type for a module on the source of a finite
 morphism of algebraic spaces with finite type of its direct image: the case of schemes,
@@ -220,8 +231,8 @@ Stacks 060Z itself is
 which assumes quasi-coherence of the module as the source does and proves `hscheme` outright;
 that is the declaration registered for the tag. -/
 theorem isFiniteType_iff_smallBaseChangePushforward {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsFinite B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hscheme : ∀ V : SmallEtale B S hS Y.1,
+    (hf : IsFinite B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hscheme : ∀ V : SmallEtale B S hS Y.obj,
       (F.over (baseChangeChart B S hS f
           (relativelyRepresentable_hom_of_isFinite B S hS f hf) V)).IsFiniteType ↔
         (((smallBaseChangeModulePushforward B S hS f
@@ -230,8 +241,8 @@ theorem isFiniteType_iff_smallBaseChangePushforward {X Y : AlgebraicSpaces B S h
       ((smallBaseChangeModulePushforward B S hS f
         (relativelyRepresentable_hom_of_isFinite B S hS f hf)).obj F).IsFiniteType :=
   iff_of_forall_baseChangeChart B S hS f (relativelyRepresentable_hom_of_isFinite B S hS f hf)
-    (isFiniteType_iff_over_of_isSurjective B S hS X.1 X.2 F)
-    (isFiniteType_iff_over_of_isSurjective B S hS Y.1 Y.2 _) hscheme
+    (isFiniteType_iff_over_of_isSurjective B S hS X.obj X.property F)
+    (isFiniteType_iff_over_of_isSurjective B S hS Y.obj Y.property _) hscheme
 
 /-- The conditional form of the comparison of finite presentation for a module on the source of a
 finite morphism of finite presentation of algebraic spaces with finite presentation of its direct
@@ -245,8 +256,8 @@ quasi-coherence of the module as the source does and proves `hscheme` outright; 
 declaration registered for the tag. -/
 theorem isFinitePresentation_iff_smallBaseChangePushforward {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsFinite B S hS f.hom) (_hfp : IsFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2)
-    (hscheme : ∀ V : SmallEtale B S hS Y.1,
+    (F : Modules.{u, u} B S hS X.obj X.property)
+    (hscheme : ∀ V : SmallEtale B S hS Y.obj,
       (F.over (baseChangeChart B S hS f
           (relativelyRepresentable_hom_of_isFinite B S hS f hf) V)).IsFinitePresentation ↔
         (((smallBaseChangeModulePushforward B S hS f
@@ -256,8 +267,8 @@ theorem isFinitePresentation_iff_smallBaseChangePushforward {X Y : AlgebraicSpac
       ((smallBaseChangeModulePushforward B S hS f
         (relativelyRepresentable_hom_of_isFinite B S hS f hf)).obj F).IsFinitePresentation :=
   iff_of_forall_baseChangeChart B S hS f (relativelyRepresentable_hom_of_isFinite B S hS f hf)
-    (isFinitePresentation_iff_over_of_isSurjective B S hS X.1 X.2 F)
-    (isFinitePresentation_iff_over_of_isSurjective B S hS Y.1 Y.2 _) hscheme
+    (isFinitePresentation_iff_over_of_isSurjective B S hS X.obj X.property F)
+    (isFinitePresentation_iff_over_of_isSurjective B S hS Y.obj Y.property _) hscheme
 
 end AlgebraicGeometry.Space
 

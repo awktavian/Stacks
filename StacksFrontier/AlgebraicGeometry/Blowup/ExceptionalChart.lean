@@ -109,7 +109,8 @@ of the ideal of the image affine open under the section isomorphism. -/
 private theorem ideal_comap_eq_map_appIso_hom {X Y : Scheme.{u}} (I : Y.IdealSheafData)
     (f : X ⟶ Y) [IsOpenImmersion f] (U : X.affineOpens) :
     (I.comap f).ideal U
-      = Ideal.map (f.appIso U).hom.hom (I.ideal ⟨f ''ᵁ U, U.2.image_of_isOpenImmersion f⟩) := by
+      = Ideal.map (f.appIso U).hom.hom
+          (I.ideal ⟨f ''ᵁ U, U.property.image_of_isOpenImmersion f⟩) := by
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion, comap_inv_eq_map_hom]
 
 variable {S : Scheme.{u}} (ℐ : S.IdealSheafData)
@@ -119,25 +120,25 @@ Read on `Spec Γ(S, U)` it is the ideal `ℐ(U)`. -/
 theorem ideal_comap_fromSpec_top (U : S.affineOpens) :
     (ℐ.comap (Stacks.RelativeProj.isAffineOpen U).fromSpec).ideal
         ⟨⊤, isAffineOpen_top _⟩
-      = Ideal.map ((Scheme.ΓSpecIso Γ(S, U.1)).inv).hom (ℐ.ideal U) := by
+      = Ideal.map ((Scheme.ΓSpecIso Γ(S, U.val)).inv).hom (ℐ.ideal U) := by
   have hV : ((Stacks.RelativeProj.isAffineOpen U).fromSpec ''ᵁ
-      (⊤ : (Spec Γ(S, U.1)).Opens)) ≤ (U : S.Opens) :=
+      (⊤ : (Spec Γ(S, U.val)).Opens)) ≤ (U : S.Opens) :=
     ((Stacks.RelativeProj.isAffineOpen U).opensRange_fromSpec ▸
       Scheme.Hom.image_top_eq_opensRange _).le
   have hρ : S.presheaf.map (homOfLE hV).op ≫
         ((Stacks.RelativeProj.isAffineOpen U).fromSpec.appIso
-          (⊤ : (Spec Γ(S, U.1)).Opens)).hom
-      = (Scheme.ΓSpecIso Γ(S, U.1)).inv := by
+          (⊤ : (Spec Γ(S, U.val)).Opens)).hom
+      = (Scheme.ΓSpecIso Γ(S, U.val)).inv := by
     rw [Scheme.Hom.appIso_hom', Scheme.Hom.map_appLE]
     simp only [Scheme.Hom.appLE, (Stacks.RelativeProj.isAffineOpen U).fromSpec_app_self,
       Category.assoc, ← Functor.map_comp, ← op_comp]
     simp
   have h1 := ideal_comap_eq_map_appIso_hom ℐ (Stacks.RelativeProj.isAffineOpen U).fromSpec
       ⟨⊤, isAffineOpen_top _⟩
-  have h2 := ℐ.map_ideal (U := ⟨_, (isAffineOpen_top (Spec Γ(S, U.1))).image_of_isOpenImmersion
+  have h2 := ℐ.map_ideal (U := ⟨_, (isAffineOpen_top (Spec Γ(S, U.val))).image_of_isOpenImmersion
       (Stacks.RelativeProj.isAffineOpen U).fromSpec⟩) (V := U) hV
   rw [h1, ← h2, Ideal.map_map]
-  exact congrArg (fun φ : Γ(S, U.1) ⟶ _ => Ideal.map φ.hom (ℐ.ideal U)) hρ
+  exact congrArg (fun φ : Γ(S, U.val) ⟶ _ => Ideal.map φ.hom (ℐ.ideal U)) hρ
 
 /-! ### The affine chart of a blowup over its base -/
 
@@ -146,7 +147,7 @@ structure morphism of the chart followed by the inclusion of `U`. -/
 theorem blowUpChart_blowUpToBase (U : S.affineOpens) :
     blowUpChart ℐ U ≫ blowUpToBase ℐ =
       Stacks.RelativeProj.chartToOpen (fun W : S.affineOpens ↦ reesGrading (ℐ.ideal W)) U
-        (reesBase ℐ U) ≫ U.1.ι :=
+        (reesBase ℐ U) ≫ U.val.ι :=
   (reesData ℐ).chartι_toBase U
 
 /-- The structure map of the chart `(Γ(S, U)[ℐ(U)t])_{(a⁽¹⁾)}` over the degree-zero part of the
@@ -156,12 +157,12 @@ structure map `Γ(S, U) ⟶ Γ(S, U)[ℐ(U)/a]`.
 This is `Stacks.Blowup.reesAwayEquivAffineBlowup_fromZeroRingHom` composed with
 `Stacks.Blowup.reesBase`, stated as an equality of morphisms of `CommRingCat`. -/
 theorem reesBase_fromZeroRingHom_reesAwayEquivAffineBlowup (U : S.affineOpens)
-    {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+    {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     reesBase ℐ U ≫ CommRingCat.ofHom
         (HomogeneousLocalization.fromZeroRingHom (reesGrading (ℐ.ideal U))
           (Submonoid.powers (reesDegOne (ℐ.ideal U) ha))) ≫
         (reesAwayEquivAffineBlowup (ℐ.ideal U) a ha).toCommRingCatIso.hom
-      = CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)) := by
+      = CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)) := by
   refine CommRingCat.hom_ext (RingHom.ext fun z => ?_)
   have h := reesAwayEquivAffineBlowup_fromZeroRingHom (ℐ.ideal U) a ha ((reesBase ℐ U).hom z)
   change (reesAwayEquivAffineBlowup (ℐ.ideal U) a ha)
@@ -179,10 +180,10 @@ followed by the identification of `Spec Γ(S, U)` with the affine open `U`.
 This is the compatibility of the chart identification of Stacks tag 0804 with the structure
 morphism of the blowup; it is what reduces the exceptional ideal on a chart to the ideal
 `ℐ(U)·Γ(S, U)[ℐ(U)/a]` of commutative algebra. -/
-theorem blowUpAffineChart_blowUpToBase (U : S.affineOpens) {a : Γ(S, U.1)}
+theorem blowUpAffineChart_blowUpToBase (U : S.affineOpens) {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) :
     blowUpAffineChart ℐ U ha ≫ blowUpToBase ℐ
-      = Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)))
+      = Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)))
           ≫ (Stacks.RelativeProj.isAffineOpen U).fromSpec := by
   rw [blowUpAffineChart, Category.assoc, blowUpChart_blowUpToBase,
     Stacks.RelativeProj.chartToOpen, specAffineBlowupι]
@@ -197,31 +198,31 @@ theorem blowUpAffineChart_blowUpToBase (U : S.affineOpens) {a : Γ(S, U.1)}
 of `a`.** This is the computation `ℐ(U)·Γ(S, U)[ℐ(U)/a] = a·Γ(S, U)[ℐ(U)/a]` of Stacks tag
 07Z3 (2), transported to the chart of the blowup through
 `Stacks.Blowup.blowUpAffineChart_blowUpToBase`. -/
-theorem ideal_comap_exceptionalIdeal_blowUpAffineChart (U : S.affineOpens) {a : Γ(S, U.1)}
+theorem ideal_comap_exceptionalIdeal_blowUpAffineChart (U : S.affineOpens) {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) :
     ((exceptionalIdeal ℐ).comap (blowUpAffineChart ℐ U ha)).ideal ⟨⊤, isAffineOpen_top _⟩
-      = Ideal.span {(Scheme.ΓSpecIso
+      = Ideal.span {((Scheme.ΓSpecIso
             (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).inv.hom
-          (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a) a)} := by
+          (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a) a))} := by
   have h0 := Scheme.IdealSheafData.comap_comp ℐ (blowUpAffineChart ℐ U ha) (blowUpToBase ℐ)
   have h1 := congrArg (fun f : Spec (CommRingCat.of (affineBlowup (ℐ.ideal U) a)) ⟶ S =>
     ℐ.comap f) (blowUpAffineChart_blowUpToBase ℐ U ha)
   have h2 := Scheme.IdealSheafData.comap_comp ℐ
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a))))
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a))))
     (Stacks.RelativeProj.isAffineOpen U).fromSpec
   have hgoal := congrArg
     (fun J : (Spec (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).IdealSheafData =>
       J.ideal ⟨⊤, isAffineOpen_top _⟩) (h0.symm.trans (h1.trans h2))
   have hA := Stacks.IdealSheaf.ideal_comap_top_of_isAffine
     (ℐ.comap (Stacks.RelativeProj.isAffineOpen U).fromSpec)
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a))))
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a))))
   have hB := congrArg
-    (fun J : Ideal Γ(Spec Γ(S, U.1), ⊤) =>
+    (fun J : Ideal Γ(Spec Γ(S, U.val), ⊤) =>
       Ideal.map ((Spec.map (CommRingCat.ofHom
-        (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)))).appTop).hom J)
+        (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)))).appTop).hom J)
     (ideal_comap_fromSpec_top ℐ U)
   have hC := map_appTop_map_ΓSpecIso_inv
-    (CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a))) (ℐ.ideal U)
+    (CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a))) (ℐ.ideal U)
   have hD := congrArg
     (fun J : Ideal (affineBlowup (ℐ.ideal U) a) =>
       Ideal.map ((Scheme.ΓSpecIso
@@ -240,12 +241,12 @@ theorem mem_nonZeroDivisors_iso {A B : CommRingCat.{u}} (e : A ≅ B) {t : A}
 /-- **The generator of the exceptional ideal on an affine chart of the blowup.** On the affine
 open of `X'` underlying the chart `Spec Γ(S, U)[ℐ(U)/a]`, this is the image of `a` in the affine
 blowup algebra, read as a section of the structure sheaf through the chart. -/
-def exceptionalChartSection (U : S.affineOpens) {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+def exceptionalChartSection (U : S.affineOpens) {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     Γ(blowUp ℐ, blowUpAffineChart ℐ U ha ''ᵁ ⊤) :=
   (((blowUpAffineChart ℐ U ha).appIso
         (⊤ : (Spec (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).Opens)).inv).hom
     ((Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))).inv.hom
-      (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a) a))
+      (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a) a))
 
 /-- **Stacks Project, Tag 02OS, second assertion, affine-local form.** On the affine open of the
 blowup underlying the chart `Spec Γ(S, U)[ℐ(U)/a]`, the exceptional ideal is generated by
@@ -257,7 +258,7 @@ second assertion of Stacks tag 0804, transported from
 of sections. -/
 @[stacks 02OS "the exceptional ideal is generated by one section on an affine chart"]
 theorem ideal_exceptionalIdeal_blowUpAffineChart (U : S.affineOpens)
-    {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+    {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     (exceptionalIdeal ℐ).ideal ⟨blowUpAffineChart ℐ U ha ''ᵁ ⊤,
         (isAffineOpen_top _).image_of_isOpenImmersion _⟩ =
       Ideal.span {exceptionalChartSection ℐ U ha} := by
@@ -278,7 +279,7 @@ exceptional ideal on an affine chart of the blowup is a nonzerodivisor.
 This is the sentence "`a` maps to a nonzerodivisor in `A'`" of the proof of Stacks tag 02OS. -/
 @[stacks 02OS "the generator on an affine chart is a nonzerodivisor"]
 theorem exceptionalChartSection_mem_nonZeroDivisors (U : S.affineOpens)
-    {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+    {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     exceptionalChartSection ℐ U ha ∈
       nonZeroDivisors Γ(blowUp ℐ, blowUpAffineChart ℐ U ha ''ᵁ ⊤) :=
   mem_nonZeroDivisors_iso
@@ -297,7 +298,7 @@ Stacks tag 02OS, for the chart supplied by the second assertion of Stacks tag 08
 is `Stacks.Blowup.exceptionalChartSection`. -/
 @[stacks 02OS "the exceptional ideal is generated by a nonzerodivisor on an affine chart"]
 theorem exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart (U : S.affineOpens)
-    {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+    {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     ∃ t ∈ nonZeroDivisors Γ(blowUp ℐ, blowUpAffineChart ℐ U ha ''ᵁ ⊤),
       (exceptionalIdeal ℐ).ideal ⟨blowUpAffineChart ℐ U ha ''ᵁ ⊤,
           (isAffineOpen_top _).image_of_isOpenImmersion _⟩ = Ideal.span {t} :=
@@ -321,8 +322,8 @@ theorem isLocallyPrincipal_exceptionalIdeal :
   have hmem : x ∈ blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens) := hU
   rw [← iSup_opensRange_blowUpAffineChart ℐ U, TopologicalSpace.Opens.mem_iSup] at hmem
   obtain ⟨r, hr⟩ := hmem
-  obtain ⟨t, -, ht⟩ := exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart ℐ U r.2
-  have hx : x ∈ (blowUpAffineChart ℐ U r.2 ''ᵁ ⊤ : (blowUp ℐ).Opens) := by
+  obtain ⟨t, -, ht⟩ := exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart ℐ U r.property
+  have hx : x ∈ (blowUpAffineChart ℐ U r.property ''ᵁ ⊤ : (blowUp ℐ).Opens) := by
     rw [Scheme.Hom.image_top_eq_opensRange]
     exact hr
   exact ⟨⟨_, (isAffineOpen_top _).image_of_isOpenImmersion _⟩, hx, ⟨t, ht⟩⟩

@@ -65,6 +65,10 @@ new mathematics enters.
 * [Stacks Project, Tag 01CD](https://stacks.math.columbia.edu/tag/01CD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -105,12 +109,13 @@ namespace Stacks.Cohomology.ClosedEmbeddingProjectionFormulaComplexes
 
 -- `structureSheafRing` is `@[instance_reducible]`, so it unfolds at `implicit`
 -- transparency already, but its reduct stops at an explicit-constructor projection while
--- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`; these two Mathlib
--- definitions, and `Tensor.ringSheaf` itself — a plain `def`, hence semireducible — are the gap
--- between them.
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+-- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`; the Mathlib
+-- definitions `sheafCompose` and `SheafedSpace.sheaf`, and `Tensor.ringSheaf` itself — a plain
+-- `def`, hence semireducible — are the gap between them.  Mathlib marks the first two
+-- `@[implicit_reducible]` itself, so of the three only `Tensor.ringSheaf` is listed.
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

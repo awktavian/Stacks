@@ -229,7 +229,7 @@ equal, instance synthesis runs at a transparency that does not unfold a plain `d
 instance stated in one spelling is then never found for a goal in the other. -/
 @[reducible]
 public noncomputable def zariskiRingedTopos (X : SimplicialObject Scheme.{u}) :
-    RingedTopos.{0, u, u} where
+    RingedSite.{u, 0, u} where
   C := ZariskiOpen X
   J := zariskiTopology X
   O := structureSheaf X
@@ -269,16 +269,26 @@ public noncomputable def zariskiSharp (f : V ⟶ U) :
           (f.naturality g.unop.base).symm _ _ }
 
 /-- Abelian sheafification exists on the total Zariski site, because the site is essentially
-small. -/
-public instance zariski_hasSheafify (X : SimplicialObject Scheme.{u}) :
+small.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem zariski_hasSheafify (X : SimplicialObject Scheme.{u}) :
     HasSheafify (zariskiTopology X) AddCommGrpCat.{u} := by
   let : CategoryTheory.Limits.PreservesLimits (forget AddCommGrpCat.{u}) :=
     AddCommGrpCat.forget_preservesLimits
   exact hasSheafifyEssentiallySmallSite (zariskiTopology X) AddCommGrpCat.{u}
 
 /-- Abelian sheafification on the total Zariski site inverts exactly the locally bijective
-morphisms. -/
-public instance zariski_wEqualsLocallyBijective (X : SimplicialObject Scheme.{u}) :
+morphisms.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem zariski_wEqualsLocallyBijective (X : SimplicialObject Scheme.{u}) :
     (zariskiTopology X).WEqualsLocallyBijective AddCommGrpCat.{u} := by
   let : CategoryTheory.Limits.PreservesLimits (forget AddCommGrpCat.{u}) :=
     AddCommGrpCat.forget_preservesLimits

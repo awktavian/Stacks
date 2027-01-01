@@ -10,27 +10,29 @@ public import StacksFrontier.CategoryTheory.Sites.Stack.MorSeparated
 public import StacksFrontier.CategoryTheory.Sites.Topos.ToposMorphismDefs
 
 /-!
-# Stackification does not change the fppf topos (Stacks 06WQ)
+# Stackification does not change the fppf topos
 
 Let `f : 𝒳 ⥤ 𝒴` be a 1-morphism of categories fibred in groupoids over the big fppf category
 of a scheme `S`. If `f` induces an equivalence of stackifications, then the morphism of topoi
 `Sh(𝒳_fppf) ⟶ Sh(𝒴_fppf)` of Stacks 06TS is an equivalence.
 
-Inducing an equivalence of stackifications is expressed by the two local criteria of
-Stacks 02ZN, which is what the stackification of a category fibred in groupoids is
-characterized by: on every fibre the induced maps of morphism presheaves are locally injective
-and locally surjective, and every object of a fibre of the target is, along a covering sieve,
-in the essential image. Phrasing the hypothesis this way means neither stackification has to be
-constructed or chosen.
+This file proves the conclusion under the two local clauses of Stacks 02ZN on `f` itself,
+gathered in `CategoryTheory.Functor.IsFibredOneMorphism.IsStackificationEquivalence`: on every
+fibre the induced maps of morphism presheaves are locally injective and locally surjective, and
+every object of a fibre of the target is, along a covering sieve, in the essential image. The
+hypothesis of the source — stackifications `𝒳 ⥤ 𝒳'` and `𝒴 ⥤ 𝒴'` and an equivalence
+`𝒳' ⥤ 𝒴'` over the site compatible with `f` — is reduced to these clauses, and Stacks 06WQ
+registered, in `StacksFrontier.AlgebraicGeometry.Stacks.Sheaves.StackificationInduced`.
 
-From those two criteria the 1-morphism is shown to be a dense subsite inclusion for the
+From those two clauses the 1-morphism is shown to be a dense subsite inclusion for the
 inherited topologies of Stacks 06TP — cover-dense, locally full and locally faithful — and the
 inverse image of the induced morphism of topoi is restriction along it, so it is an equivalence.
 
 ## Main definitions
 
-* `CategoryTheory.Functor.IsFibredOneMorphism.IsStackificationEquivalence`: the hypothesis of
-  Stacks 06WQ, in the local form of Stacks 02ZN.
+* `CategoryTheory.Functor.IsFibredOneMorphism.IsStackificationEquivalence`: the two local
+  clauses of Stacks 02ZN for a 1-morphism `f`, which a 1-morphism inducing an equivalence of
+  stackifications satisfies.
 
 ## Main results
 
@@ -39,8 +41,10 @@ inverse image of the induced morphism of topoi is restriction along it, so it is
 * `CategoryTheory.Functor.IsFibredOneMorphism.isDenseSubsite_of_isStackificationEquivalence`:
   a 1-morphism inducing an equivalence of stackifications is a dense subsite inclusion for the
   inherited topologies.
-* `AlgebraicGeometry.Stack.isEquivalence_inverseImage_of_isStackificationEquivalence`:
-  **Stacks 06WQ**, the inverse image of the induced morphism of fppf topoi is an equivalence.
+* `AlgebraicGeometry.Stack.isEquivalence_inverseImage_of_isStackificationEquivalence`: the
+  inverse image of the induced morphism of fppf topoi is an equivalence, under the two local
+  clauses. Stacks 06WQ itself, under the hypothesis of the source, is
+  `AlgebraicGeometry.Stack.isEquivalence_inverseImage_of_isEquivalenceOver_stackifications`.
 
 ## Implementation notes
 
@@ -131,12 +135,12 @@ theorem mem_inheritedTopology_functorPullback (r : X ⥤ C) [r.IsFibered]
   let I : Type (max v₁ w) :=
     Σ c : X, {h : c ⟶ a // r.IsStronglyCartesian (r.map h) h ∧ R.arrows (r.map h)}
   let Z : I → X := fun i => i.1
-  let g : ∀ i, Z i ⟶ a := fun i => i.2.1
+  let g : ∀ i, Z i ⟶ a := fun i => i.2.val
   have himg : Sieve.ofArrows (fun i => r.obj (Z i)) (fun i => r.map (g i)) = R := by
     apply le_antisymm
     · rw [Sieve.generate_le_iff]
       rintro W u ⟨i⟩
-      exact i.2.2.2
+      exact i.2.property.2
     · intro V k hk
       obtain ⟨c, h, hc⟩ := CategoryTheory.Functor.IsPreFibered.exists_isCartesian' k
       have : r.IsCartesian k h := hc
@@ -145,10 +149,10 @@ theorem mem_inheritedTopology_functorPullback (r : X ⥤ C) [r.IsFibered]
       obtain rfl : k = r.map h := IsHomLift.eq_of_isHomLift r k h
       exact Sieve.ofArrows_mk _ _ (⟨c, h, inferInstance, hk⟩ : I)
   refine (r.inheritedTopology J).superset_covering ?_
-    (generate_ofArrows_mem_inheritedTopology r J g (fun i => i.2.2.1) (himg ▸ hR))
+    (generate_ofArrows_mem_inheritedTopology r J g (fun i => i.2.property.1) (himg ▸ hR))
   rw [Sieve.generate_le_iff]
   rintro V k ⟨i⟩
-  exact i.2.2.2
+  exact i.2.property.2
 
 namespace IsFibredOneMorphism
 
@@ -166,15 +170,16 @@ private theorem exists_comp_pullbackMap_eq (hp : p.IsFiberedInGroupoids) {A B : 
     (Functor.IsPreFibered.pullbackMap (rfl : p.obj B = p.obj B) (p.map f))
   exact ⟨_, inferInstance, Functor.IsStronglyCartesian.fac p (p.map f) _ hone g⟩
 
-/-- A 1-morphism `F` of categories fibred in groupoids over a site *induces an equivalence of
-stackifications* when it satisfies the two local criteria of Stacks 02ZN: on every fibre the
-induced map of morphism presheaves is locally injective and locally surjective, and every object
-of a fibre of the target is, along a covering sieve of the base, in the essential image of `F`
-on fibres.
+/-- The two local clauses of Stacks 02ZN for a 1-morphism `F` of fibred categories over a site:
+on every fibre the induced map of morphism presheaves is locally injective and locally
+surjective, and every object of a fibre of the target is, along a covering sieve of the base, in
+the essential image of `F` on fibres.
 
-These are the conditions characterizing a stackification, so they hold for `F` exactly when the
-stackifications of source and target are equivalent over `F`; stating the hypothesis in this
-form avoids constructing either stackification. The second clause is
+This is not itself the statement that `F` induces an equivalence of stackifications, which
+speaks of stackifications of source and target; a 1-morphism into a category fibred in groupoids
+which does induce one satisfies these clauses, by
+`CategoryTheory.Functor.IsFibredOneMorphism.isStackificationEquivalence_of_isEquivalenceOver`.
+The second clause is
 `CategoryTheory.Functor.LocallyEssSurjOnFibers`, spelled with
 `CategoryTheory.Functor.fiberFunctorOfCompEq` rather than
 `CategoryTheory.Functor.Fiber.mapOfComp` because that is the spelling the criteria of
@@ -276,14 +281,14 @@ theorem equalizerSieve_mem_inheritedTopology (hp : p.IsFiberedInGroupoids)
   intro Z g hg
   change R.arrows (p.map g) at hg
   obtain ⟨v, -, hv⟩ := exists_comp_pullbackMap_eq hp g g
-  have hkey : Functor.IsPreFibered.pullbackMap x.2 (p.map g) ≫
+  have hkey : Functor.IsPreFibered.pullbackMap x.property (p.map g) ≫
         Functor.Fiber.fiberInclusion.map α =
-      Functor.IsPreFibered.pullbackMap x.2 (p.map g) ≫ Functor.Fiber.fiberInclusion.map β :=
+      Functor.IsPreFibered.pullbackMap x.property (p.map g) ≫ Functor.Fiber.fiberInclusion.map β :=
     (Functor.pullbackFiberHom_fac α (p.map g)).symm.trans
       ((congrArg (fun m => Functor.Fiber.fiberInclusion.map m ≫
-          Functor.IsPreFibered.pullbackMap y.2 (p.map g)) (hloc (p.map g) hg)).trans
+          Functor.IsPreFibered.pullbackMap y.property (p.map g)) (hloc (p.map g) hg)).trans
         (Functor.pullbackFiberHom_fac β (p.map g)))
-  show g ≫ a = g ≫ b
+  change g ≫ a = g ≫ b
   exact CategoryTheory.comp_eq_comp_of_fac v _ hv cart hkey hαfac hβfac
 
 /-- **Cover-dense.** A 1-morphism inducing an equivalence of stackifications is cover-dense for
@@ -300,39 +305,39 @@ theorem isCoverDense_of_isStackificationEquivalence (hq : q.IsFiberedInGroupoids
   refine ⟨fun y => ?_⟩
   obtain ⟨R, hR, hloc⟩ := heq.2 (q.obj y) (Functor.Fiber.mk rfl)
   let I := Σ V : C, {k : V ⟶ q.obj y // R.arrows k}
-  let xx : ∀ z : I, p.Fiber z.1 := fun z => (hloc z.2.2).choose
+  let xx : ∀ z : I, p.Fiber z.1 := fun z => (hloc z.2.property).choose
   let ee : ∀ z : I,
       (Functor.fiberFunctorOfCompEq hF.comp_eq z.1).obj (xx z) ≅
-        Functor.pullbackFiber q (Functor.Fiber.mk rfl) z.2.1 := fun z =>
-    (hloc z.2.2).choose_spec.some
-  let g : ∀ z : I, F.obj (xx z).1 ⟶ y := fun z =>
+        Functor.pullbackFiber q (Functor.Fiber.mk rfl) z.2.val := fun z =>
+    (hloc z.2.property).choose_spec.some
+  let g : ∀ z : I, F.obj (xx z).val ⟶ y := fun z =>
     Functor.Fiber.fiberInclusion.map (ee z).hom ≫
-      Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk rfl).2 z.2.1
-  have hbaseObj (z : I) : q.obj (F.obj (xx z).1) = z.1 := by
+      Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk rfl).property z.2.val
+  have hbaseObj (z : I) : q.obj (F.obj (xx z).val) = z.1 := by
     rw [← Functor.comp_obj, hF.comp_eq]
-    exact (xx z).2
+    exact (xx z).property
   have h₁lift (z : I) : q.IsHomLift (𝟙 z.1)
-      (Functor.Fiber.fiberInclusion.map (ee z).hom) := (ee z).hom.2
-  have hmap (z : I) : q.map (g z) = eqToHom (hbaseObj z) ≫ z.2.1 :=
+      (Functor.Fiber.fiberInclusion.map (ee z).hom) := (ee z).hom.property
+  have hmap (z : I) : q.map (g z) = eqToHom (hbaseObj z) ≫ z.2.val :=
     Functor.map_comp_eq_eqToHom_comp q (Functor.Fiber.fiberInclusion.map (ee z).hom)
       (Functor.IsPreFibered.pullbackMap
-        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).2 z.2.1) (h₁lift z)
-      (inferInstanceAs (q.IsHomLift z.2.1 (Functor.IsPreFibered.pullbackMap
-        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).2 z.2.1))) (hbaseObj z)
-  have hbase : Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).1))
+        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).property z.2.val) (h₁lift z)
+      (inferInstanceAs (q.IsHomLift z.2.val (Functor.IsPreFibered.pullbackMap
+        (Functor.Fiber.mk (rfl : q.obj y = q.obj y)).property z.2.val))) (hbaseObj z)
+  have hbase : Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).val))
       (fun z => q.map (g z)) = R := by
     apply le_antisymm
     · rw [Sieve.generate_le_iff]
       rintro V k ⟨z⟩
       rw [hmap z]
-      exact R.downward_closed z.2.2 (eqToHom (hbaseObj z))
+      exact R.downward_closed z.2.property (eqToHom (hbaseObj z))
     · intro V k hk
       let z : I := ⟨V, ⟨k, hk⟩⟩
-      have hz : (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).1))
+      have hz : (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).val))
           (fun z => q.map (g z))).arrows (q.map (g z)) :=
         Sieve.ofArrows_mk _ _ z
       rw [hmap z] at hz
-      simpa [z] using (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).1))
+      simpa [z] using (Sieve.ofArrows (fun z : I => q.obj (F.obj (xx z).val))
         (fun z => q.map (g z))).downward_closed hz (eqToHom (hbaseObj z).symm)
   have hgen := generate_ofArrows_mem_inheritedTopology q J g (fun z => hq.isStronglyCartesian (g z))
     (by rwa [hbase])
@@ -366,14 +371,16 @@ end CategoryTheory.Functor
 
 namespace AlgebraicGeometry.Stack
 
-/-- **Stacks 06WQ.** If a 1-morphism `F : 𝒳 ⥤ 𝒴` of categories fibred in groupoids over the big
-fppf category of `S` induces an equivalence of stackifications, then the morphism of topoi
-`Sh(𝒳_fppf) ⟶ Sh(𝒴_fppf)` of Stacks 06TS is an equivalence.
+/-- If a 1-morphism `F : 𝒳 ⥤ 𝒴` of categories fibred in groupoids over the big fppf category of
+`S` satisfies the two local clauses of Stacks 02ZN
+(`CategoryTheory.Functor.IsFibredOneMorphism.IsStackificationEquivalence`), then the morphism of
+topoi `Sh(𝒳_fppf) ⟶ Sh(𝒴_fppf)` of Stacks 06TS is an equivalence. Stacks 06WQ, whose hypothesis
+is that `F` induces an equivalence of stackifications, is derived from this as
+`AlgebraicGeometry.Stack.isEquivalence_inverseImage_of_isEquivalenceOver_stackifications`.
 
 The functor displayed is the inverse image of that morphism of topoi, which by Stacks 06TS is
 restriction along `F`; the morphism of topoi is an equivalence exactly when its inverse image
 is. -/
-@[stacks 06WQ]
 theorem isEquivalence_inverseImage_of_isStackificationEquivalence
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {𝒳 : Type v₁} [Category.{u} 𝒳] {𝒴 : Type v₂} [Category.{u} 𝒴]

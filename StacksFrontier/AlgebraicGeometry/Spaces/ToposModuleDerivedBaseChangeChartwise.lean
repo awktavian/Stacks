@@ -95,6 +95,13 @@ a reduction and not the theorem.
 * [Stacks Project, Tag 03MO](https://stacks.math.columbia.edu/tag/03MO)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -103,7 +110,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] enoughInjectives_modules
 
 -- The standard derived category of the `𝒪`-modules of an algebraic space, pinned so that it is
@@ -153,7 +159,7 @@ The hypotheses on the inverse images are the pasting engine's; for flat morphism
 `AlgebraicGeometry.Space.exactFunctor_modulePullback_of_isFlat`. -/
 theorem isIso_rightDerivedFunctorPlus_map_toposModuleDerivedBaseChangeMap_app
     (comm : g' ≫ f = f' ≫ g) (comm' : g'' ≫ f' = f'' ≫ h)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2))
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property))
     (hrect : IsIso ((toposModuleDerivedBaseChangeMap f (h ≫ g) f'' (g'' ≫ g')
       (pasteBaseComm f g f' g' h f'' g'' comm comm')).app M))
     (hchart : IsIso ((toposModuleDerivedBaseChangeMap f' h f'' g'' comm').app
@@ -215,7 +221,7 @@ derived inverse image along a chart of the square's base change map is invertibl
 `isIso_rightDerivedFunctorPlus_map_toposModuleDerivedBaseChangeMap_app` applied to the rectangle.
 It is not part (1) itself:  its hypothesis is the chart-local case of part (1)'s conclusion. -/
 theorem isIso_toposModuleDerivedBaseChangeMap_app_of_forall_chart (comm : g' ≫ f = f' ≫ g)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2))
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property))
     (hchart : ∀ V : SmallEtale B S hS Y'.obj,
       ∃ (X'' : AlgebraicSpaces B S hS) (f'' : X'' ⟶ chartSpace B S hS Y' V) (g'' : X'' ⟶ X')
         (comm' : g'' ≫ f' = f'' ≫ chartToSpace B S hS Y' V)

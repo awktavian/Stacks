@@ -95,8 +95,7 @@ namespace Stacks.SheafOfModules
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] SheafOfModules.monoidalCategorySheafTensor
   SheafOfModules.symmetricCategorySheafTensor SheafOfModules.monoidalPreadditiveSheafTensor

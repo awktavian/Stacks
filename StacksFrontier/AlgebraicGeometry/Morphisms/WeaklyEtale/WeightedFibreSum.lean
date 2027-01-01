@@ -77,9 +77,9 @@ private noncomputable def algebraExtensionsEquivAlgHom
     {F E K : Type u} [Field F] [Field E] [Field K]
     [Algebra F E] [Algebra F K] :
     {φ : E →+* K // φ.comp (algebraMap F E) = algebraMap F K} ≃ (E →ₐ[F] K) where
-  toFun φ := AlgHom.mk' φ.1 fun c x ↦ by
+  toFun φ := AlgHom.mk' φ.val fun c x ↦ by
     rw [Algebra.smul_def, Algebra.smul_def, map_mul]
-    simpa only [RingHom.comp_apply] using congrArg (· * φ.1 x) (DFunLike.congr_fun φ.2 c)
+    simpa only [RingHom.comp_apply] using congrArg (· * φ.val x) (DFunLike.congr_fun φ.property c)
   invFun φ := ⟨φ.toRingHom, φ.comp_algebraMap⟩
   left_inv _ := Subtype.ext (RingHom.ext fun _ ↦ rfl)
   right_inv _ := AlgHom.ext fun _ ↦ rfl
@@ -102,8 +102,8 @@ private noncomputable def residueField_extension_lifts_equiv
     {φ : U.residueField x ⟶ .of K // f.residueFieldMap x ≫ φ = ψ} ≃
       {φ : U.residueField x →+* K //
         φ.comp (f.residueFieldMap x).hom = ψ.hom} where
-  toFun φ := ⟨φ.1.hom, congrArg CommRingCat.Hom.hom φ.2⟩
-  invFun φ := ⟨CommRingCat.ofHom φ.1, CommRingCat.hom_ext φ.2⟩
+  toFun φ := ⟨φ.val.hom, congrArg CommRingCat.Hom.hom φ.property⟩
+  invFun φ := ⟨CommRingCat.ofHom φ.val, CommRingCat.hom_ext φ.property⟩
   left_inv _ := Subtype.ext (CommRingCat.hom_ext rfl)
   right_inv _ := Subtype.ext rfl
 
@@ -147,10 +147,10 @@ private noncomputable def pullbackArrowEquiv {A U U' V V' : Scheme.{u}}
     (sq : IsPullback h f' f g) (z : A ⟶ V') :
     {p : A ⟶ U' // p ≫ f' = z} ≃
       {p : A ⟶ U // p ≫ f = z ≫ g} where
-  toFun p := ⟨p.1 ≫ h, by rw [Category.assoc, sq.w, ← Category.assoc, p.2]⟩
-  invFun p := ⟨sq.lift p.1 z p.2, sq.lift_snd _ _ _⟩
+  toFun p := ⟨p.val ≫ h, by rw [Category.assoc, sq.w, ← Category.assoc, p.property]⟩
+  invFun p := ⟨sq.lift p.val z p.property, sq.lift_snd _ _ _⟩
   left_inv p :=
-    Subtype.ext <| sq.hom_ext (sq.lift_fst _ _ _) ((sq.lift_snd _ _ _).trans p.2.symm)
+    Subtype.ext <| sq.hom_ext (sq.lift_fst _ _ _) ((sq.lift_snd _ _ _).trans p.property.symm)
   right_inv p := Subtype.ext (sq.lift_fst _ _ _)
 
 /-- The `K`-points of `U` over a fixed `K`-point of `V`, in terms of the `Scheme.residueField`
@@ -174,8 +174,8 @@ noncomputable def specPointFiberSigmaEquiv
     (f : U ⟶ V) (a : Spec (.of K) ⟶ V) :
     {q : Spec (.of K) ⟶ U // q ≫ f = a} ≃
       Σ x : {x : U // f x = a (IsLocalRing.closedPoint K)},
-        {φ : U.residueField x.1 ⟶ .of K //
-          Spec.map φ ≫ U.fromSpecResidueField x.1 ≫ f = a} :=
+        {φ : U.residueField x.val ⟶ .of K //
+          Spec.map φ ≫ U.fromSpecResidueField x.val ≫ f = a} :=
   (specPointFiberEquiv f a).trans
     (Equiv.subtypeSigmaEquivSigma
       (α := U) (β := fun x => U.residueField x ⟶ .of K)
@@ -203,8 +203,8 @@ noncomputable def specPointFiberFieldSigmaEquiv
     (f : U ⟶ V) (v : V) (ψ : V.residueField v ⟶ .of K) :
     {q : Spec (.of K) ⟶ U // q ≫ f = Spec.map ψ ≫ V.fromSpecResidueField v} ≃
       Σ x : {x : U // f x = v},
-        {φ : U.residueField x.1 ⟶ .of K // f.residueFieldMap x.1 ≫ φ =
-          (V.residueFieldCongr x.2).hom ≫ ψ} := by
+        {φ : U.residueField x.val ⟶ .of K // f.residueFieldMap x.val ≫ φ =
+          (V.residueFieldCongr x.property).hom ≫ ψ} := by
   let a : Spec (.of K) ⟶ V := Spec.map ψ ≫ V.fromSpecResidueField v
   have haCoord : Scheme.SpecToEquivOfField K V a = ⟨v, ψ⟩ := by
     apply_fun (Scheme.SpecToEquivOfField K V).symm
@@ -218,15 +218,15 @@ noncomputable def specPointFiberFieldSigmaEquiv
   · have h' := congrArg (Scheme.SpecToEquivOfField K V) h
     rw [haCoord, specPointFiber_comp_apply, Scheme.SpecToEquivOfField_eq_iff] at h'
     exact h'.2
-  · have hfx : f x.1 = v := x.2.trans hpoint
-    have h' : f.residueFieldMap x.1 ≫ φ = (V.residueFieldCongr hfx).hom ≫ ψ := h
+  · have hfx : f x.val = v := x.property.trans hpoint
+    have h' : f.residueFieldMap x.val ≫ φ = (V.residueFieldCongr hfx).hom ≫ ψ := h
     calc
-      Spec.map φ ≫ U.fromSpecResidueField x.1 ≫ f =
-          Spec.map (f.residueFieldMap x.1 ≫ φ) ≫ V.fromSpecResidueField (f x.1) := by
+      Spec.map φ ≫ U.fromSpecResidueField x.val ≫ f =
+          Spec.map (f.residueFieldMap x.val ≫ φ) ≫ V.fromSpecResidueField (f x.val) := by
         simp only [Spec.map_comp, Category.assoc,
           Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField]
       _ = Spec.map ((V.residueFieldCongr hfx).hom ≫ ψ) ≫
-          V.fromSpecResidueField (f x.1) := by rw [h']
+          V.fromSpecResidueField (f x.val) := by rw [h']
       _ = Spec.map ψ ≫ V.fromSpecResidueField v := by
         rw [Spec.map_comp, Category.assoc,
           Scheme.residueFieldCongr_fromSpecResidueField hfx]
@@ -316,11 +316,11 @@ private lemma finite_specPointFiber_field
   classical
   let X := {x : U // f x = v}
   let L : X → Type u := fun x =>
-    {φ : U.residueField x.1 ⟶ .of K //
-      f.residueFieldMap x.1 ≫ φ = (V.residueFieldCongr x.2).hom ≫ ψ}
+    {φ : U.residueField x.val ⟶ .of K //
+      f.residueFieldMap x.val ≫ φ = (V.residueFieldCongr x.property).hom ≫ ψ}
   have : Finite X := Set.finite_coe_iff.mpr hfiber
   have : ∀ x : X, Finite (L x) := fun x =>
-    finite_residueField_extension_lifts f x.1 ((V.residueFieldCongr x.2).hom ≫ ψ)
+    finite_residueField_extension_lifts f x.val ((V.residueFieldCongr x.property).hom ≫ ψ)
   exact .of_equiv _ (specPointFiberFieldSigmaEquiv f v ψ).symm
 
 /-- The sum of an integer-valued function over a finite type. -/
@@ -343,48 +343,48 @@ private lemma weightedFiberSum_eq_geometricPointSum
        w x * (Field.finSepDegree (V.residueField (f x)) (U.residueField x) : ℤ))) =
       finiteTypeSum (fun q : {q : Spec (.of K) ⟶ U //
         q ≫ f = Spec.map ψ ≫ V.fromSpecResidueField v} =>
-        w (q.1 (IsLocalRing.closedPoint K))) := by
+        w (q.val (IsLocalRing.closedPoint K))) := by
   classical
   let X := {x : U // f x = v}
   let L : X → Type u := fun x =>
-    {φ : U.residueField x.1 ⟶ .of K //
-      f.residueFieldMap x.1 ≫ φ = (V.residueFieldCongr x.2).hom ≫ ψ}
+    {φ : U.residueField x.val ⟶ .of K //
+      f.residueFieldMap x.val ≫ φ = (V.residueFieldCongr x.property).hom ≫ ψ}
   let Q := {q : Spec (.of K) ⟶ U //
     q ≫ f = Spec.map ψ ≫ V.fromSpecResidueField v}
   have : Finite X := Set.finite_coe_iff.mpr hfiber
   have : ∀ x : X, Finite (L x) := fun x =>
-    finite_residueField_extension_lifts f x.1 ((V.residueFieldCongr x.2).hom ≫ ψ)
+    finite_residueField_extension_lifts f x.val ((V.residueFieldCongr x.property).hom ≫ ψ)
   let : ∀ x : X, Fintype (L x) := fun x => Fintype.ofFinite (L x)
   let : Fintype Q := Fintype.ofFinite Q
   let : Fintype X := Fintype.ofFinite X
-  change _ = ∑ q : Q, w (q.1 (IsLocalRing.closedPoint K))
+  change _ = ∑ q : Q, w (q.val (IsLocalRing.closedPoint K))
   have hcard (x : X) :
-      (letI := (f.residueFieldMap x.1).hom.toAlgebra
-       Field.finSepDegree (V.residueField (f x.1)) (U.residueField x.1)) =
+      (letI := (f.residueFieldMap x.val).hom.toAlgebra
+       Field.finSepDegree (V.residueField (f x.val)) (U.residueField x.val)) =
         Fintype.card (L x) := by
-    let := (f.residueFieldMap x.1).hom.toAlgebra
+    let := (f.residueFieldMap x.val).hom.toAlgebra
     simpa [L, Nat.card_eq_fintype_card] using
-      (residueField_extension_lifts_card f x.1 ((V.residueFieldCongr x.2).hom ≫ ψ))
+      (residueField_extension_lifts_card f x.val ((V.residueFieldCongr x.property).hom ≫ ψ))
   calc
-    _ = ∑ x : X, w x.1 * (Fintype.card (L x) : ℤ) := by
+    _ = ∑ x : X, w x.val * (Fintype.card (L x) : ℤ) := by
       let eX : {x : U // x ∈ hfiber.toFinset} ≃ X :=
         Equiv.subtypeEquiv (Equiv.refl _) fun x ↦ by
           simp only [hfiber.mem_toFinset, Set.mem_preimage, Set.mem_singleton_iff,
             Equiv.refl_apply]
       rw [← Finset.sum_attach, Finset.attach_eq_univ]
       exact Fintype.sum_equiv eX
-        (fun x => letI := (f.residueFieldMap x.1).hom.toAlgebra
-          w x.1 * (Field.finSepDegree (V.residueField (f x.1)) (U.residueField x.1) : ℤ))
-        (fun x => w x.1 * (Fintype.card (L x) : ℤ)) fun x ↦ by
-        let := (f.residueFieldMap x.1).hom.toAlgebra
-        have hx : (eX x).1 = x.1 := rfl
+        (fun x => letI := (f.residueFieldMap x.val).hom.toAlgebra
+          w x.val * (Field.finSepDegree (V.residueField (f x.val)) (U.residueField x.val) : ℤ))
+        (fun x => w x.val * (Fintype.card (L x) : ℤ)) fun x ↦ by
+        let := (f.residueFieldMap x.val).hom.toAlgebra
+        have hx : (eX x).val = x.val := rfl
         rw [← hx, hcard (eX x)]
-    _ = ∑ d : Σ x : X, L x, w d.1.1 := by
+    _ = ∑ d : Σ x : X, L x, w d.1.val := by
       rw [Fintype.sum_sigma]
       exact Fintype.sum_congr _ _ fun x ↦ by simp [mul_comm]
-    _ = ∑ q : Q, w (q.1 (IsLocalRing.closedPoint K)) :=
+    _ = ∑ q : Q, w (q.val (IsLocalRing.closedPoint K)) :=
       (Fintype.sum_equiv (specPointFiberFieldSigmaEquiv f v ψ)
-        (fun q => w (q.1 (IsLocalRing.closedPoint K))) (fun d => w d.1.1) fun _ ↦ rfl).symm
+        (fun q => w (q.val (IsLocalRing.closedPoint K))) (fun d => w d.1.val) fun _ ↦ rfl).symm
 
 /-- Weighted fibre sums by separable residue degrees commute with cartesian
 base change. -/
@@ -421,17 +421,17 @@ theorem separableDegreeWeightedFiberSum_comp_of_isPullback
   let : Fintype Q' := Fintype.ofFinite Q'
   let : Fintype Q := Fintype.ofFinite Q
   have hgeom :
-      (∑ q : Q', (w ∘ h) (q.1 (IsLocalRing.closedPoint K))) =
-        ∑ q : Q, w (q.1 (IsLocalRing.closedPoint K)) :=
+      (∑ q : Q', (w ∘ h) (q.val (IsLocalRing.closedPoint K))) =
+        ∑ q : Q, w (q.val (IsLocalRing.closedPoint K)) :=
     Fintype.sum_equiv ((pullbackArrowEquiv f h f' g sq z).trans
         (Equiv.subtypeEquivRight fun q ↦ by simp [hz] : _ ≃ Q))
-      (fun q => w (h (q.1 (IsLocalRing.closedPoint K))))
-      (fun q => w (q.1 (IsLocalRing.closedPoint K))) fun _ ↦ rfl
+      (fun q => w (h (q.val (IsLocalRing.closedPoint K))))
+      (fun q => w (q.val (IsLocalRing.closedPoint K))) fun _ ↦ rfl
   have hleft := weightedFiberSum_eq_geometricPointSum f' v' ψ
     (hfinite' v') (w ∘ h)
   have hright := weightedFiberSum_eq_geometricPointSum f y ψ₀ (hfinite y) w
-  change _ = ∑ q : Q', (w ∘ h) (q.1 (IsLocalRing.closedPoint K)) at hleft
-  change _ = ∑ q : Q, w (q.1 (IsLocalRing.closedPoint K)) at hright
+  change _ = ∑ q : Q', (w ∘ h) (q.val (IsLocalRing.closedPoint K)) at hleft
+  change _ = ∑ q : Q, w (q.val (IsLocalRing.closedPoint K)) at hright
   rw [separableDegreeWeightedFiberSum_apply_eq_sum f w hfinite y,
     separableDegreeWeightedFiberSum_apply_eq_sum f' (w ∘ h) hfinite' v']
   exact hright.trans (hgeom.symm.trans hleft.symm)

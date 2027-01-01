@@ -34,7 +34,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 attribute [local instance 10000]
@@ -52,8 +51,8 @@ with the first composite formed among sheaves of modules on the small étale rin
 theorem comp_pushforwardModulesIsoModulePushforward_inv_app_comp_map_comp_eq_sheafOfModules
     {X₀ X₂ X₁ : AlgebraicSpaces B S hS}
     (a : X₀ ⟶ X₂) (b : X₂ ⟶ X₁) {k : X₀ ⟶ X₁} (e : a ≫ b = k)
-    {F₁ : Modules.{u, u} B S hS X₁.1 X₁.2} {N : Modules.{u, u} B S hS X₂.1 X₂.2}
-    {F₀ : Modules.{u, u} B S hS X₀.1 X₀.2} (v : F₁ ⟶ (modulePushforward B S hS b).obj N)
+    {F₁ : Modules.{u, u} B S hS X₁.obj X₁.property} {N : Modules.{u, u} B S hS X₂.obj X₂.property}
+    {F₀ : Modules.{u, u} B S hS X₀.obj X₀.property} (v : F₁ ⟶ (modulePushforward B S hS b).obj N)
     (Y : N ⟶ (structureRestrict (smallEtaleRingedToposHom B S hS a)).obj
       ((thickenedModulesFunctor (smallEtaleRingedToposHom B S hS a)).obj F₀))
     (Y' : N ⟶ (smallEtaleRingedToposHom B S hS a).pushforwardModules.obj F₀)

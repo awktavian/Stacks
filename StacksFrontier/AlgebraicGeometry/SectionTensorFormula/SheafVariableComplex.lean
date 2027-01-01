@@ -35,13 +35,15 @@ available. This file proves that square and assembles the complex-level statemen
 
 * `Stacks.SectionTensorFormula.toTensorSection_comp_tensorHom_val`: **naturality of the
   comparison on sections** in both sheaf variables at once, from the first-variable naturality
-  `Stacks.SectionTensorFormula.toTensorSection_comp_whiskerRight_val` of `StacksFrontier/AlgebraicGeometry/SectionProduct/MulSecFormulaLeft.lean`
-  (itself resting on `Stacks.SectionTensorFormula.tensorSheafIsoTensorObj_hom_whiskerRight`
+  `Stacks.SectionTensorFormula.toTensorSection_comp_whiskerRight_val` of
+  `StacksFrontier/AlgebraicGeometry/SectionProduct/MulSecFormulaLeft.lean`
+  (itself resting on `Stacks.SectionTensorFormula.sheafifyIsoTensorObj_hom_whiskerRight`
   there) and the second-variable one.
 * `Stacks.SectionTensorFormula.tensorSection_whiskerLeft`: the same on an element, over a scheme,
   in the second variable; the first-variable form
   `(f ▷ G).app U (m ⊗ₛ n) = (f.app U m) ⊗ₛ n` is
-  `Stacks.SectionTensorFormula.tensorSection_whiskerRight` of `StacksFrontier/AlgebraicGeometry/SectionProduct/MulSecFormulaLeft.lean`.
+  `Stacks.SectionTensorFormula.tensorSection_whiskerRight` of
+  `StacksFrontier/AlgebraicGeometry/SectionProduct/MulSecFormulaLeft.lean`.
 * `Stacks.SectionTensorFormula.zero_whiskerRight`: **tensoring a zero morphism of sheaves of
   modules with a fixed sheaf gives zero**, for the localized monoidal structure, on any ringed
   site. Deduced from the first-variable naturality together with
@@ -62,7 +64,7 @@ available. This file proves that square and assembles the complex-level statemen
 `(E.d i j ≫ E.d j k) ▷ M = 0 ▷ M`, and `0 ▷ M = 0` is not available: the monoidal structure of
 `Stacks.SheafInternalHom.monoidalCategory` is a localization of the sectionwise one and carries no
 `MonoidalPreadditive` instance in this repository. The first-variable naturality proved here
-transports the question across `tensorSheafIsoTensorObj` to the sheafified sectionwise tensor
+transports the question across `sheafifyIsoTensorObj` to the sheafified sectionwise tensor
 product, where it splits into two facts that *are* reachable: `0 ▷ R = 0` for presheaves of
 modules, which is `ModuleCat`'s own `MonoidalPreadditive.zero_whiskerRight` read sectionwise, and
 `sheafify.map 0 = 0`, which the hom-equivalence of the sheafification adjunction gives since
@@ -200,7 +202,7 @@ theorem presheaf_zero_whiskerRight
     {P Q R : PresheafOfModules.{w} (structureSheaf 𝒪 h𝒪).obj} :
     (0 : P ⟶ Q) ▷ R = 0 := by
   refine PresheafOfModules.Hom.ext (funext fun X ↦ ?_)
-  show MonoidalCategory.whiskerRight (C := ModuleCat (𝒪.obj X)) 0 (R.obj X) = 0
+  change MonoidalCategory.whiskerRight (C := ModuleCat (𝒪.obj X)) 0 (R.obj X) = 0
   exact MonoidalPreadditive.zero_whiskerRight
 
 /-- **Sheafification sends a zero morphism to a zero morphism.** Both sides have the same image
@@ -221,7 +223,7 @@ theorem sheafify_map_zero {P Q : PresheafOfModules.{w} (structureSheaf 𝒪 h�
 /-- **A zero morphism of sheaves of modules stays zero after tensoring with a fixed sheaf.** This
 is `0 ▷ G = 0` for the localized monoidal structure of
 `Stacks.SheafInternalHom.monoidalCategory`, which carries no additivity of its own: the
-first-variable naturality of `tensorSheafIsoTensorObj` transports the question to the sheafified
+first-variable naturality of `sheafifyIsoTensorObj` transports the question to the sheafified
 sectionwise tensor product, where `presheaf_zero_whiskerRight` and `sheafify_map_zero` answer it.
 No affineness and no quasi-coherence. -/
 theorem zero_whiskerRight {F F' G : SheafOfModules.{w} (structureSheaf 𝒪 h𝒪)} :
@@ -229,12 +231,12 @@ theorem zero_whiskerRight {F F' G : SheafOfModules.{w} (structureSheaf 𝒪 h�
   have h0 : (sheafify 𝒪 h𝒪).map ((0 : F ⟶ F').val ▷ G.val) = 0 :=
     (congrArg (sheafify 𝒪 h𝒪).map (presheaf_zero_whiskerRight 𝒪 h𝒪)).trans
       (sheafify_map_zero 𝒪 h𝒪)
-  have key : (tensorSheafIsoTensorObj 𝒪 h𝒪 F G).hom ≫ (0 : F ⟶ F') ▷ G =
-      (tensorSheafIsoTensorObj 𝒪 h𝒪 F G).hom ≫ (0 : F ⊗ G ⟶ F' ⊗ G) :=
-    (tensorSheafIsoTensorObj_hom_whiskerRight 𝒪 h𝒪 G (0 : F ⟶ F')).trans
-      ((eq_whisker h0 (tensorSheafIsoTensorObj 𝒪 h𝒪 F' G).hom).trans
+  have key : (sheafifyIsoTensorObj 𝒪 h𝒪 F G).hom ≫ (0 : F ⟶ F') ▷ G =
+      (sheafifyIsoTensorObj 𝒪 h𝒪 F G).hom ≫ (0 : F ⊗ G ⟶ F' ⊗ G) :=
+    (sheafifyIsoTensorObj_hom_whiskerRight 𝒪 h𝒪 G (0 : F ⟶ F')).trans
+      ((eq_whisker h0 (sheafifyIsoTensorObj 𝒪 h𝒪 F' G).hom).trans
         (zero_comp.trans comp_zero.symm))
-  (cancel_epi (tensorSheafIsoTensorObj 𝒪 h𝒪 F G).hom).1 key
+  (cancel_epi (sheafifyIsoTensorObj 𝒪 h𝒪 F G).hom).1 key
 
 end Zero
 
@@ -280,7 +282,7 @@ theorem tensorSectionEquiv_whiskerRight {F F' : X.Modules} (f : F ⟶ F') (M : X
     {V : X.Opens} (hV : IsAffineOpen V) (t : TensorProduct Γ(X, V) Γ(F, V) Γ(M, V)) :
     sectionsLinearMap (f ▷ M) V (tensorSectionEquiv F M hV t) =
       tensorSectionEquiv F' M hV (LinearMap.rTensor Γ(M, V) (sectionsLinearMap f V) t) := by
-  induction t using TensorProduct.induction_on with
+  induction t using TensorProduct.inductionOn with
   | tmul m n => exact tensorSection_whiskerRight f m n
   | _ => simp_all
 
@@ -300,7 +302,7 @@ theorem tensorSectionEquiv_whiskerLeft (F : X.Modules) {G G' : X.Modules} (g : G
     {V : X.Opens} (hV : IsAffineOpen V) (t : TensorProduct Γ(X, V) Γ(F, V) Γ(G, V)) :
     sectionsLinearMap (F ◁ g) V (tensorSectionEquiv F G hV t) =
       tensorSectionEquiv F G' hV (LinearMap.lTensor Γ(F, V) (sectionsLinearMap g V) t) := by
-  induction t using TensorProduct.induction_on with
+  induction t using TensorProduct.inductionOn with
   | tmul m n => exact tensorSection_whiskerLeft F g m n
   | _ => simp_all
 

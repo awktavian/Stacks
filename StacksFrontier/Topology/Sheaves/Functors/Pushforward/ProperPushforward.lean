@@ -35,9 +35,6 @@ neighbourhood of the fibre in `X` into the preimage of an open neighbourhood of 
   sections covering a quasi-compact fibre whose distinct points are separated by disjoint opens,
   and agreeing near each of its points, glue over the preimage of a neighbourhood of the point;
   `Stacks.Topology.exists_opens_preimage_glue_of_isCompact_fibre` is its `T2Space X` corollary.
-* `Stacks.Topology.isProperMap_of_isProperMap`: a continuous map which is proper in the sense of
-  Stacks 005O (5) is proper in the sense of Mathlib's `IsProperMap`, and hence closed with
-  quasi-compact fibres.
 
 ## Implementation notes
 
@@ -50,12 +47,6 @@ coefficient categories whose morphisms live in universe `u`; the localized Zaris
 unsatisfiable. The three universes here — the objects of the coefficient category, its morphisms,
 and the space — are therefore kept independent, which is exactly the generality the two results of
 `CompactSections` are stated in.
-
-The bridge `isProperMap_of_isProperMap` base changes `g` along the second projection
-`Z × Y ⟶ Y`: the fibre product `(Z × Y) ×_Y X` is homeomorphic to `Z × X` by the graph map, under
-which the projection to `Z × Y` becomes `Prod.map id g`. That is Bourbaki's definition of
-properness, which `StacksDraft.Topology.isProperMap_iff_isBourbakiProperMap` identifies with
-Mathlib's.
 
 These declarations carry no tag: Stacks 0DCU has seven clauses and its covering set is not
 complete until all of them are in the library.
@@ -103,8 +94,8 @@ theorem exists_opens_preimage_le_of_isClosedMap (hg : IsClosedMap (g : X → Y))
     (hy : y ∈ U) :
     ∃ (U₀ : Opens Y) (_ : y ∈ U₀) (_ : U₀ ≤ U), (Opens.map g).obj U₀ ≤ W := by
   obtain ⟨V, hV, hyV, hVW⟩ :=
-    exists_isOpen_preimage_subset_of_isClosedMap hg W.2 hfib
-  refine ⟨⟨V ∩ (U : Set Y), hV.inter U.2⟩, ⟨hyV, hy⟩, fun z hz => hz.2, fun x hx => ?_⟩
+    exists_isOpen_preimage_subset_of_isClosedMap hg W.isOpen hfib
+  refine ⟨⟨V ∩ (U : Set Y), hV.inter U.isOpen⟩, ⟨hyV, hy⟩, fun z hz => hz.2, fun x hx => ?_⟩
   exact hVW (Opens.mem_map.1 hx).1
 
 /-- Sections that agree on `A` agree on any open `N ⊆ A`, whichever restriction maps are used. -/
@@ -214,36 +205,6 @@ theorem exists_opens_preimage_glue_of_isCompact_fibre [T2Space X]
       exact ⟨a, b, ha, hb, hxa, hyb, hab⟩) U hy W sec hcover hloc
 
 end Opens
-
-section Proper
-
-/-- The Stacks notion of a proper map of topological spaces (separated and universally closed,
-Stacks 005O (5)) implies Mathlib's `IsProperMap` for a continuous map: base changing along the
-second projection `Z × Y → Y` turns the universal closedness of `g` into closedness of
-`Prod.map id g`, which is Bourbaki's definition. -/
-theorem isProperMap_of_isProperMap {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
-    {g : X → Y} (hg : Continuous g) (h : StacksDraft.Topology.IsProperMap.{u, u, u} g) :
-    _root_.IsProperMap g := by
-  rw [StacksDraft.Topology.isProperMap_iff_isBourbakiProperMap]
-  refine ⟨hg, fun Z _ => ?_⟩
-  let e : Z × X ≃ₜ Function.Pullback (Prod.snd : Z × Y → Y) g :=
-    { toFun := fun p => ⟨((p.1, g p.2), p.2), rfl⟩
-      invFun := fun p => (p.val.1.1, p.val.2)
-      left_inv := fun _ => rfl
-      right_inv := by
-        rintro ⟨⟨⟨z, y⟩, x⟩, (hp : y = g x)⟩
-        exact Subtype.ext (Prod.ext (Prod.ext rfl hp.symm) rfl)
-      continuous_toFun := continuous_induced_rng.2
-        ((continuous_fst.prodMk (hg.comp continuous_snd)).prodMk continuous_snd)
-      continuous_invFun :=
-        (continuous_subtype_val.fst.fst).prodMk continuous_subtype_val.snd }
-  have key : (Prod.map (id : Z → Z) g) = Function.Pullback.fst ∘ e := by
-    funext p
-    rfl
-  rw [key]
-  exact (h.2 (Z × Y) Prod.snd continuous_snd).comp e.isClosedMap
-
-end Proper
 
 end Stacks.Topology
 

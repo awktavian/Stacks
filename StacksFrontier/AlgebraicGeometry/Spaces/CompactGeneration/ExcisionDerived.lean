@@ -26,6 +26,13 @@ Then:
 * `AlgebraicGeometry.Space.isIso_derivedShriekToPushforwardEtale`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Pretriangulated
@@ -33,8 +40,6 @@ open CategoryTheory CategoryTheory.Limits Pretriangulated
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -46,27 +51,31 @@ attribute [local instance] smallEtaleRingedSite_hasSheafify_addCommGrpCat
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- Restriction to the intersection, on the derived category of the étale space. -/
 abbrev edsDerivedRestrictSnd :
-    DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2) :=
+    DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS (edsInter B S hS hsq).obj
+          (edsInter B S hS hsq).property) :=
   (etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
     (isEtale_edsSnd B S hS hsq)).mapDerivedCategory
 
 /-- Extension by zero along the étale morphism, on derived categories. -/
 abbrev edsDerivedShriekEtale :
-    DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS W.1 W.2) :=
+    DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS W.obj W.property) :=
   (etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
     (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory
 
 /-- **`Rj_*K` restricts to zero on `U` when `K` restricts to zero on `P`**: by étale base change
 along `U ⟶ W`, `(Rj_* K)|_U` is the direct image of `K|_P`. -/
 theorem isZero_restrictOpen_derivedPushforwardEtale
-    (K : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+    (K : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
     (hK : IsZero ((edsDerivedRestrictSnd B S hS hsq).obj K)) :
     IsZero ((edsDerivedRestrictOpen B S hS hsq).obj
       ((derivedModulePushforward B S hS (edsEtaleHom B S hS hsq)).obj K)) :=
@@ -88,7 +97,8 @@ def edsDerivedRestrictInterIso :
 /-- **Derived excision for the direct image**, clause (2)(b) of [Stacks, Tag 08GG]: for `K` in
 `D(𝒪_V)` restricting to zero on `P`, the counit `(Rj_* K)|_V ⟶ K` is an isomorphism. -/
 theorem isIso_etaleDerivedModuleAdjunction_counit_edsEtale
-    (K : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+    (K : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
     (hK : IsZero ((edsDerivedRestrictSnd B S hS hsq).obj K)) :
     IsIso ((etaleDerivedModuleAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).counit.app K) := by
@@ -108,7 +118,8 @@ theorem isIso_etaleDerivedModuleAdjunction_counit_edsEtale
 on derived categories: by base change of extension by zero ([Stacks, Tag 08HA]) on each
 cohomology sheaf. -/
 theorem isZero_restrictOpen_derivedShriekEtale
-    (K : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+    (K : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
     (hK : IsZero ((edsDerivedRestrictSnd B S hS hsq).obj K)) :
     IsZero ((edsDerivedRestrictOpen B S hS hsq).obj
       ((edsDerivedShriekEtale B S hS hsq).obj K)) := by
@@ -126,7 +137,8 @@ theorem isZero_restrictOpen_derivedShriekEtale
 /-- The comparison `j_! K ⟶ Rj_* K` for `K` restricting to zero on `P`: the transpose, under
 `j_! ⊣ (-)|_V`, of the inverse of the invertible counit `(Rj_* K)|_V ⟶ K`. -/
 def derivedShriekToPushforwardEtale
-    (K : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+    (K : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
     (hK : IsZero ((edsDerivedRestrictSnd B S hS hsq).obj K)) :
     (edsDerivedShriekEtale B S hS hsq).obj K ⟶
       (derivedModulePushforward B S hS (edsEtaleHom B S hS hsq)).obj K :=
@@ -141,7 +153,8 @@ restricting to zero on `P`, the comparison `j_! K ⟶ Rj_* K` is an isomorphism.
 restrict to zero on `U`, the comparison restricts to an isomorphism on `V`, and vanishing is
 local for the square. -/
 theorem isIso_derivedShriekToPushforwardEtale
-    (K : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+    (K : DerivedCategory
+        (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
     (hK : IsZero ((edsDerivedRestrictSnd B S hS hsq).obj K)) :
     IsIso (derivedShriekToPushforwardEtale B S hS hsq K hK) := by
   let adjS := (etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)

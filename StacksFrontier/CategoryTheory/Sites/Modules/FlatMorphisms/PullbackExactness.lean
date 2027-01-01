@@ -63,7 +63,7 @@ two pushforwards that are identified only through the comparison of the transpor
 restriction direct images, which is why both have to be proved, and the proofs share the
 change-of-rings half and differ in the geometric half.
 
-**Universes.** Both ringed topoi are at `AlgebraicGeometry.RingedTopos.{u, u, u}`. The narrowing
+**Universes.** Both ringed topoi are at `AlgebraicGeometry.RingedSite.{u, u, u}`. The narrowing
 is inherited, not chosen here; its four independent forcings on this chain are recorded in the
 implementation notes of
 `StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/ChangeOfRingsReduction.lean`.
@@ -86,22 +86,23 @@ universe u
 
 namespace AlgebraicGeometry.RingedToposSiteHom
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposSiteHom X Y)
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposSiteHom X Y)
 
 /-- **The change-of-rings half.** Extension of scalars along the inverse-image form
 `f⁻¹O_Y ⟶ O_X` of the structure map of `f` is left exact when that map is flat.
 
 `StacksPullbackFactorization.pullbackTopos_auxHomH` identifies `h^*` with extension of scalars
-along that map; `Stacks.Sheaves.DerivedPullback.FlatExtendScalars.extendScalarsIsoChangeOfRings`
-identifies the abstract extension of scalars, defined as a left adjoint, with the sheafified
-sectionwise tensor product, for which left exactness under flatness is
-`Stacks.Sheaves.RingedToposModules.extendScalars_preservesFiniteLimits`. -/
+along that map; `Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor` identifies the
+abstract extension of scalars, defined as a left adjoint, with the sheafified sectionwise tensor
+product `Stacks.Sheaves.RingedToposModules.extendScalars`, for which left exactness under flatness
+is `Stacks.Sheaves.RingedToposModules.extendScalars_preservesFiniteLimits`. -/
 theorem pullbackTopos_auxHomH_preservesFiniteLimits
     (hf : SheafOfModules.IsFlatMapULift.{u, u, u} (auxHomH f).fSharp) :
     PreservesFiniteLimits (auxHomH f).pullbackTopos :=
   @preservesFiniteLimits_of_natIso _ _ _ _ _ _
-    (Stacks.Sheaves.DerivedPullback.FlatExtendScalars.extendScalarsIsoChangeOfRings
-      (auxHomH f).fSharp).symm
+    (Stacks.SheafOfModules.ChangeOfRings.extendScalarsIsoTensor (J := (auxTopos f).J)
+      (auxHomH f).fSharp.hom (Stacks.SheafOfModules.Tensor.ringSheaf (auxTopos f).O).property
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property).symm
     (Stacks.Sheaves.RingedToposModules.extendScalars_preservesFiniteLimits
       (auxTopos f).J (auxHomH f).fSharp hf)
 

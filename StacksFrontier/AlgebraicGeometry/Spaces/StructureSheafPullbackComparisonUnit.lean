@@ -87,10 +87,10 @@ theorem mono_structureModulePullbackMap (g : X ⟶ X') :
 
 /-- **The map of defining ideal sheaves is injective as soon as the inverse image of the
 inclusion `𝓘' ⊆ 𝒪_{X'}` is.** -/
-theorem mono_idealSheafMap_of_mono_modulePullback_map_ι (Z : ClosedSubspaces B S hS X.1)
-    (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+theorem mono_idealSheafMap_of_mono_modulePullback_map_ι (Z : ClosedSubspaces B S hS X.obj)
+    (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hι : Mono ((modulePullback B S hS g).map (definingIdealSheaf B S hS X' Z').ι)) :
     Mono (idealSheafMap B S hS Z Z' g f hsq) :=
@@ -132,7 +132,7 @@ theorem modulePullbackUnitIso_hom_comp_inv_comp_modulePullbackTriangle_hom_app (
           (SheafOfModules.unit (structureRingSheaf B S hS X'')))) := by
     rw [← Functor.map_comp, Iso.hom_inv_id]
     exact (modulePullback B S hS a).map_id _
-  have cancel : ∀ {W P Q R : Modules.{u, u} B S hS X.1 X.2} (t : W ⟶ P) (mh : P ⟶ Q)
+  have cancel : ∀ {W P Q R : Modules.{u, u} B S hS X.obj X.property} (t : W ⟶ P) (mh : P ⟶ Q)
       (mi : Q ⟶ P) (α : Q ≅ R), mh ≫ mi = 𝟙 P →
       (t ≫ mh ≫ α.hom) ≫ α.inv ≫ mi = t := by
     intro W P Q R t mh mi α h

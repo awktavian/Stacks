@@ -54,7 +54,7 @@ for a coproduct inclusion and which cannot be used from outside that file; the p
 Tag 04DW there should be refactored onto this one.
 
 Openness of the image of an étale morphism is used through
-`AlgebraicGeometry.universallyOpen_of_flat_of_locallyOfFinitePresentation`, Stacks 01UA.
+`AlgebraicGeometry.UniversallyOpen.of_flat`, Stacks 01UA.
 
 ## References
 
@@ -88,7 +88,7 @@ def pullbackMapOfComp : pullback f v' ⟶ pullback f v :=
 @[reassoc (attr := simp)]
 lemma pullbackMapOfComp_fst :
     pullbackMapOfComp f t ht ≫ pullback.fst f v = pullback.fst f v' := by
-  show pullback.lift (pullback.fst f v') (pullback.snd f v' ≫ t) _ ≫ _ = _
+  change pullback.lift (pullback.fst f v') (pullback.snd f v' ≫ t) _ ≫ _ = _
   exact pullback.lift_fst _ _ _
 
 /-- Composing `pullbackMapOfComp f t ht` with the projection to `V` is the projection to `V'`
@@ -96,7 +96,7 @@ followed by `t`. -/
 @[reassoc (attr := simp)]
 lemma pullbackMapOfComp_snd :
     pullbackMapOfComp f t ht ≫ pullback.snd f v = pullback.snd f v' ≫ t := by
-  show pullback.lift (pullback.fst f v') (pullback.snd f v' ≫ t) _ ≫ _ = _
+  change pullback.lift (pullback.fst f v') (pullback.snd f v' ≫ t) _ ≫ _ = _
   exact pullback.lift_snd _ _ _
 
 /-- **Base change along `f` of a morphism of schemes over `Y` is a fibre square.** The base
@@ -175,7 +175,7 @@ theorem nonempty_isColimit_cofanMk_pullback_sigma {ι : Type u} (W : ι → Sche
     simp only [TopologicalSpace.Opens.iSup_mk, TopologicalSpace.Opens.mem_mk, Set.mem_iUnion]
     exact ⟨i, mem_range_pullbackMapOfComp f _ (hw i) hx'⟩
   · intro i j hij
-    show Disjoint (pullbackMapOfComp f (Sigma.ι W i) (hw i)).opensRange
+    change Disjoint (pullbackMapOfComp f (Sigma.ι W i) (hw i)).opensRange
       (pullbackMapOfComp f (Sigma.ι W j) (hw j)).opensRange
     rw [opensRange_pullbackMapOfComp, opensRange_pullbackMapOfComp,
       ← TopologicalSpace.Opens.coe_disjoint]
@@ -189,7 +189,7 @@ theorem exists_surjective_sigmaDesc_of_forall_mem_range {U : Scheme.{u}} (g : U 
     (ha : ∀ i, a i ≫ g = pullback.fst f (wᵢ i)) (hcov : ∀ u, ∃ i, u ∈ Set.range (a i).base) :
     ∃ a' : pullback f (Sigma.desc wᵢ) ⟶ U,
       Surjective a' ∧ a' ≫ g = pullback.fst f (Sigma.desc wᵢ) := by
-  have hw : ∀ i, Sigma.ι W i ≫ Sigma.desc wᵢ = wᵢ i := fun i => Sigma.ι_desc _ _
+  have hw : ∀ i, Sigma.ι W i ≫ Sigma.desc wᵢ = wᵢ i := fun i => Sigma.ι_comp_desc _ _
   obtain ⟨hcolim⟩ := nonempty_isColimit_cofanMk_pullback_sigma f W wᵢ _ hw
   have hfac : ∀ i, pullbackMapOfComp f (Sigma.ι W i) (hw i) ≫ hcolim.desc (Cofan.mk U a) = a i :=
     fun i => hcolim.fac (Cofan.mk U a) ⟨i⟩
@@ -197,7 +197,7 @@ theorem exists_surjective_sigmaDesc_of_forall_mem_range {U : Scheme.{u}} (g : U 
   · obtain ⟨i, x, hx⟩ := hcov u
     refine ⟨(pullbackMapOfComp f (Sigma.ι W i) (hw i)).base x, ?_⟩
     rwa [← Scheme.Hom.comp_apply, hfac]
-  · show pullbackMapOfComp f (Sigma.ι W i) (hw i) ≫ hcolim.desc (Cofan.mk U a) ≫ g =
+  · change pullbackMapOfComp f (Sigma.ι W i) (hw i) ≫ hcolim.desc (Cofan.mk U a) ≫ g =
       pullbackMapOfComp f (Sigma.ι W i) (hw i) ≫ pullback.fst f (Sigma.desc wᵢ)
     rw [← Category.assoc, hfac, pullbackMapOfComp_fst, ha]
 
@@ -254,18 +254,18 @@ theorem exists_isAffine_etale_surjective_of_hasPropertyC {X Y : Scheme.{u}} (f :
       infer_instance
     exact Etale.of_comp (f := h) (g := g)
   obtain ⟨s, hs⟩ := exists_finset_affineCover_forall_mem_range f v h h.isOpenMap
-  let W : ↥(s : Finset V.affineCover.I₀) → Scheme.{u} := fun i => V.affineCover.X i.1
-  let wi : ∀ i, W i ⟶ Y := fun i => V.affineCover.f i.1 ≫ v
+  let W : ↥(s : Finset V.affineCover.I₀) → Scheme.{u} := fun i => V.affineCover.X i.val
+  let wi : ∀ i, W i ⟶ Y := fun i => V.affineCover.f i.val ≫ v
   let : IsZariskiLocalAtSource (@Etale.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := @RingHom.Etale)
   have : ∀ i, IsAffine (W i) := fun i => inferInstance
   refine ⟨∐ W, Sigma.desc wi,
     IsZariskiLocalAtSource.sigmaDesc (P := @Etale.{u}) (fun i => inferInstance), inferInstance,
     exists_surjective_sigmaDesc_of_forall_mem_range f g W wi
-      (fun i => pullbackMapOfComp f (V.affineCover.f i.1) (v := v) rfl ≫ h)
+      (fun i => pullbackMapOfComp f (V.affineCover.f i.val) (v := v) rfl ≫ h)
       (fun i => ?_) (fun u => ?_)⟩
   · rw [Category.assoc, hhcomm]
-    exact pullbackMapOfComp_fst f (V.affineCover.f i.1) rfl
+    exact pullbackMapOfComp_fst f (V.affineCover.f i.val) rfl
   · obtain ⟨i, hi, hu⟩ := hs u
     exact ⟨⟨i, hi⟩, hu⟩
 

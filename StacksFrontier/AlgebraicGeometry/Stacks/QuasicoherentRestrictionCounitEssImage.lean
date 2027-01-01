@@ -66,7 +66,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 /-! ### The restricted counit -/
 

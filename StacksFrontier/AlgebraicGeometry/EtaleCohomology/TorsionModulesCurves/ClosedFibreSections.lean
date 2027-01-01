@@ -77,7 +77,7 @@ namespace Stacks.EtaleCohomology.TorsionModules
 section Fan
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (T : Set X)
-  (e : ∀ z : T, X.residueField z.1 ≅ CommRingCat.of k)
+  (e : ∀ z : T, X.residueField z.val ≅ CommRingCat.of k)
   (Λ : Type r) [CommRing Λ]
 
 /-- The component `Spec k` of `Z = ∐_{z ∈ T} Spec k`, as an object of the small étale site of
@@ -124,8 +124,8 @@ end Fan
 section Constructible
 
 variable (B : BigEtaleSite.{u}) (𝔛 : B.Scheme) (k : Type u) [Field k] [IsAlgClosed k]
-  (T : Set 𝔛.obj) (e : ∀ z : T, 𝔛.obj.residueField z.1 ≅ CommRingCat.of k)
-  (Λ : Type r) [CommRing Λ] [IsNoetherianRing Λ]
+  (T : Set 𝔛.obj) (e : ∀ z : T, 𝔛.obj.residueField z.val ≅ CommRingCat.of k)
+  (Λ : Type r) [CommRing Λ]
   (ℱ : Sheaf 𝔛.obj.smallEtaleTopology (ModuleCat.{max (u + 1) r} Λ))
 
 /-- **The sections over one component of `Z` of the inverse image of a constructible sheaf are a
@@ -193,7 +193,7 @@ theorem finite_sections_pointEtaleObj
       (ModuleCat.{max (u + 1) r} Λ) (isTerminalEtaleMkId (Spec (CommRingCat.of k)))).app
         ((Stacks.EtaleCohomology.etaleModuleRestriction.{u, r} Λ ι).obj A)).toLinearEquiv)
 
-variable (hT : T.Finite) (hcl : ∀ z : T, IsClosed ({z.1} : Set 𝔛.obj))
+variable (hT : T.Finite) (hcl : ∀ z : T, IsClosed ({z.val} : Set 𝔛.obj))
 
 include hT hcl in
 /-- **The degree-zero étale cohomology of the direct image from the closed fibre is a finite
@@ -237,7 +237,6 @@ theorem finite_moduleEtaleCohomology_zero_pointsDirectImage
     moduleEtaleCohomology_isIntegralHom_iso.{u, r} Λ (pointsSchemeHom k T e) 0 A
   exact Module.Finite.equiv hcollapse.toLinearEquiv
 
-omit [IsNoetherianRing Λ] in
 include hT hcl in
 /-- **The positive-degree étale cohomology of a direct image from the closed fibre vanishes.**
 `Z` is finite over the algebraically closed field `k`, so the cohomology on `X` of a direct

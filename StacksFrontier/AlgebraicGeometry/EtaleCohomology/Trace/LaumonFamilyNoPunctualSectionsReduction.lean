@@ -71,7 +71,7 @@ attribute [local instance] HasDerivedCategory.standard
 /-- The structure morphism `Spec k'[t] ⟶ Spec k'` of the `t`-line. -/
 abbrev laumonLineStructure (k' : Type u) [Field k'] (B : BigEtaleSite.{u})
     (hL : schemeSizeBelow B.cutoff (Spec (.of (Polynomial k')))) :
-    (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1 ⟶ Spec (.of k') :=
+    (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj ⟶ Spec (.of k') :=
   Spec.map (CommRingCat.ofHom (algebraMap k' (Polynomial k')))
 
 /-- The structure morphism `Spec k'[t] ⟶ Spec k'` of the `t`-line is locally of finite type. -/
@@ -97,12 +97,12 @@ public def LaumonFamilyFlatLevelVanishingInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [Fact ℓ.Prime]
     (k' : Type u) [Field k'] [Fintype k']
     (hS : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (Polynomial k')))))
@@ -117,7 +117,7 @@ public def LaumonFamilyFlatLevelVanishingInput : Prop :=
       GL (Fin m) E) (hσ₁ : Continuous (restrictScalarsRep b σ₁))
     (jg : CompactificationOf (Over.mk (B.inclusion.map (laumonFamilyProjection k' B hS hL))))
     (n : ℕ),
-    haveI : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
+    haveI : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
       inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
     IsZero ((lowerShriekHomology ℤ_[ℓ]
           (B.inclusion.map (laumonFamilyProjection k' B hS hL)) jg 0).obj
@@ -162,7 +162,7 @@ public theorem laumonFamilyNoPunctualSectionsInput_of_flatLevelVanishing
       rw [hij]
       exact hc
     exact hyV this
-  have : Finite (W.1.residueField y) := finite_residueField fW y
+  have : Finite (W.obj.residueField y) := finite_residueField fW y
     (isClosed_singleton_of_notMem_range_affineLine k' jW y hyV)
   have : IsOpenImmersion (B.inclusion.map (ObjectProperty.homMk jW : V ⟶ W)) :=
     inferInstanceAs (IsOpenImmersion jW)
@@ -171,7 +171,7 @@ public theorem laumonFamilyNoPunctualSectionsInput_of_flatLevelVanishing
     (laumonFamilySheaf k' B hS b ψ' n₀ c z p₀ σ₁ hσ₁).toLAdicSheaf 1 hij y hy (fun n' => ?_) n w hw
   obtain ⟨h0, h1⟩ := h B ℓ k' hS hL b ψ' hψ' n₀ c hh z p₀ σ₁ hσ₁ jg n'
   let K : (IsLPowerTorsion ℓ
-      (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1).FullSubcategory :=
+      (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj).FullSubcategory :=
     ⟨towerObj (LAdicSheaf.padicTower B _ ℓ (LAdicSheaf.flatModel B ℓ
       (laumonFamilySheaf k' B hS b ψ' n₀ c z p₀ σ₁ hσ₁).toLAdicSheaf)) n',
       ⟨n' + 1, LAdicSheaf.padicTower_annihilated B _ ℓ _ n'⟩⟩

@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.AffineTarge
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.Field
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFreeRank.Module
 public import StacksFrontier.RingTheory.Module.LocallyFree.Field
+public import Mathlib.RingTheory.Finiteness.Descent
 
 /-!
 # Finite locally free morphisms to the spectrum of a field
@@ -129,7 +130,7 @@ theorem isFiniteLocallyFreeOfRank_of_isPullback_of_field {K L : Type u} [Field K
     IsPushout.of_vert_isIso ⟨Scheme.ΓSpecIso_inv_naturality φ⟩
   have hpush := hsqA.paste_vert (isPushout_appTop_of_isPullback sq).flip
   have : IsScalarTower K ↑Γ(Z, ⊤) ↑Γ(Z', ⊤) := .of_algebraMap_eq' rfl
-  have : IsScalarTower K L ↑Γ(Z', ⊤) := .of_algebraMap_eq' congr($(hpush.1.1).hom).symm
+  have : IsScalarTower K L ↑Γ(Z', ⊤) := .of_algebraMap_eq' congr($(hpush.toCommSq.w).hom).symm
   have hpush' : IsPushout (CommRingCat.ofHom (algebraMap K L))
       (CommRingCat.ofHom (algebraMap K ↑Γ(Z, ⊤)))
       (CommRingCat.ofHom (algebraMap L ↑Γ(Z', ⊤)))

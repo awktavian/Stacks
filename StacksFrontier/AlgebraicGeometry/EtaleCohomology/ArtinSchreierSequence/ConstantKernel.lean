@@ -3,6 +3,8 @@ module
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.LocalConstancy
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.Sequence
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.Algebra.Category.Grp.EpiMono
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # The Artin–Schreier sequence `0 ⟶ 𝐙/p𝐙 ⟶ 𝐆_a ⟶ 𝐆_a ⟶ 0`
@@ -53,6 +55,10 @@ equation is checked in `𝐆_a`, whose sections are global functions.
 * [Stacks Project, Tag 0A3J](https://stacks.math.columbia.edu/tag/0A3J): the Artin–Schreier
   sequence.
 -/
+
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
 
 @[expose] public noncomputable section
 
@@ -223,17 +229,18 @@ include hp in
 theorem zmodPresheafHom_comp_artinSchreierMap :
     zmodPresheafHom.{u, v} X hX ≫ (artinSchreierMap.{u, v} X hp hX).hom = 0 := by
   ext U m
-  show ULift.up ((constZModHom X hX U.unop m.down) ^ p - constZModHom X hX U.unop m.down) = _
+  change ULift.up ((constZModHom X hX U.unop m.down) ^ p - constZModHom X hX U.unop m.down) = _
   rw [constZModHom_pow X hp hX U.unop m.down, sub_self]
   rfl
 
 include hp in
 /-- The composite `𝐙/p𝐙 ⟶ 𝐆_a ⟶ 𝐆_a` of sheaves vanishes. -/
 theorem zmodSheafHom_comp_artinSchreierMap :
-    zmodSheafHom.{u, v} X hX ≫ artinSchreierMap.{u, v} X hp hX = 0 := by
+    zmodSheafHom.{u, v} X hX ≫ artinSchreierMap.{u, v} X hp hX = 0 :=
+  by
   refine Sheaf.hom_ext (sheafify_hom_ext X.smallEtaleTopology _ _
     (isSheaf_additivePresheaf.{u, v} X) ?_)
-  show toSheafify X.smallEtaleTopology
+  change toSheafify X.smallEtaleTopology
       ((Functor.const X.Etaleᵒᵖ).obj
         (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod p)))) ≫
       (zmodSheafHom.{u, v} X hX).hom ≫ (artinSchreierMap.{u, v} X hp hX).hom =
@@ -272,12 +279,13 @@ theorem isLocallyInjective_zmodPresheafHom :
       (X.smallEtaleTopology.top_mem U.unop)
   · exact mem_smallEtaleTopology_of_isEmpty X U.unop
       (isEmpty_of_zero_eq_one _ (zero_eq_one_of_constZModHom_eq X hp hX U.unop
-        (fun hd => hab (ULift.ext _ _ hd)) (congrArg ULift.down h))) _
+        (fun hd => hab (ULift.ext hd)) (congrArg ULift.down h))) _
 
 include hp in
 /-- The inclusion `𝐙/p𝐙 ⟶ 𝐆_a` is locally injective. -/
 theorem isLocallyInjective_zmodSheafHom_hom :
-    Presheaf.IsLocallyInjective X.smallEtaleTopology (zmodSheafHom.{u, v} X hX).hom := by
+    Presheaf.IsLocallyInjective X.smallEtaleTopology (zmodSheafHom.{u, v} X hX).hom :=
+  by
   have h := isLocallyInjective_zmodPresheafHom.{u, v} X hp hX
   rw [← toSheafify_zmodSheafHom.{u, v} X hX] at h
   exact (Presheaf.comp_isLocallyInjective_iff X.smallEtaleTopology
@@ -328,8 +336,9 @@ theorem artinSchreierKernelLift_comp_ι :
 /-- On sections, the comparison into the kernel followed by the kernel inclusion is
 `zmodSheafHom`. -/
 private theorem kernel_ι_lift_app (U : X.Etaleᵒᵖ)
-    (a : ToType (((constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj
-      (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod p)))).obj.obj U)) :
+    (a : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      ToType (((constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj
+        (AddCommGrpCat.of (ULift.{max (u + 1) v} (ZMod p)))).obj.obj U)) :
     (kernel.ι (artinSchreierMap.{u, v} X hp hX)).hom.app U
       ((artinSchreierKernelLift.{u, v} X hp hX).hom.app U a) =
         (zmodSheafHom.{u, v} X hX).hom.app U a :=
@@ -338,7 +347,8 @@ private theorem kernel_ι_lift_app (U : X.Etaleᵒᵖ)
 
 /-- **The comparison into the kernel is locally surjective.** -/
 theorem isLocallySurjective_artinSchreierKernelLift :
-    Sheaf.IsLocallySurjective (artinSchreierKernelLift.{u, v} X hp hX) := by
+    Sheaf.IsLocallySurjective (artinSchreierKernelLift.{u, v} X hp hX) :=
+  by
   refine ⟨fun {U} s => ?_⟩
   obtain ⟨x, hx⟩ := ofSection_surjective.{u, v}
     ((kernel.ι (artinSchreierMap.{u, v} X hp hX)).hom.app (op U) s)
@@ -379,7 +389,8 @@ theorem isLocallySurjective_artinSchreierKernelLift :
 
 /-- The comparison into the kernel is locally injective. -/
 theorem isLocallyInjective_artinSchreierKernelLift :
-    Sheaf.IsLocallyInjective (artinSchreierKernelLift.{u, v} X hp hX) := by
+    Sheaf.IsLocallyInjective (artinSchreierKernelLift.{u, v} X hp hX) :=
+  by
   refine ⟨fun {U} a b h => ?_⟩
   refine (isLocallyInjective_zmodSheafHom_hom.{u, v} X hp hX).equalizerSieve_mem a b ?_
   exact (kernel_ι_lift_app X hp hX U a).symm.trans
@@ -402,7 +413,8 @@ is a short exact sequence of abelian sheaves on the small étale site of `X`, th
 `x ↦ x ^ p - x`. -/
 @[stacks 0A3J, sga "1 XI 6.7", sga "4 IX 3.5"]
 theorem constantArtinSchreierSequence_shortExact :
-    (constantArtinSchreierSequence.{u, v} X hp hX).ShortExact := by
+    (constantArtinSchreierSequence.{u, v} X hp hX).ShortExact :=
+  by
   have hli := isLocallyInjective_zmodSheafHom_hom.{u, v} X hp hX
   have hsurj := isLocallySurjective_artinSchreierKernelLift.{u, v} X hp hX
   have hmono : Mono (zmodSheafHom.{u, v} X hX) :=

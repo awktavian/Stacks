@@ -40,6 +40,7 @@ attribute [local instance] etaleModuleInverseImage_preservesFiniteLimits
 
 variable (Λ : Type) [CommRing Λ] [Finite Λ]
 
+omit [Finite Λ] in
 /-- Local constancy of finite type passes to an open contained in the image of an open
 immersion along which it holds. -/
 theorem isFiniteTypeLocallyConstant_inverseImage_opensι_of_subset {T W : Scheme.{u}}
@@ -70,7 +71,7 @@ theorem exists_opens_isFiniteTypeLocallyConstant_of_isConstructibleEtaleModule {
   have hTB : B.Contains T := BigEtaleSite.contains_containing T
   have : IsReduced (B.obj T hTB).obj := ‹IsReduced T›
   obtain ⟨η, hη⟩ : (genericPoints T).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro he
     have h' := genericPoints.closure (α := T)
     rw [he, closure_empty] at h'

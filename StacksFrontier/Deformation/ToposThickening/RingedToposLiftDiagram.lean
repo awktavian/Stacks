@@ -50,7 +50,7 @@ read through `f₁⁻¹` and `f₂⁻¹`.
 
 ## Implementation notes
 
-The four ringed topoi are `AlgebraicGeometry.RingedTopos.{u, u, u}`, the universes in which the
+The four ringed topoi are `AlgebraicGeometry.RingedSite.{u, u, u}`, the universes in which the
 inverse image of sheaves of modules and its derived functors are available.
 
 The commutativity of the left square of (08UI), `ν ∘ g⁻¹c₁ = c₂ ∘ (f₁⁻¹𝒥₁ → f₂⁻¹𝒥₂)`, is the
@@ -70,7 +70,7 @@ field `nu_base`. It is stated after the injection `𝒢₂ ⊂ 𝒪'₂`, on a l
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor pushforwardCommRingFunctor
   commRingImageAdjunction)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafCompIso)
@@ -83,7 +83,7 @@ namespace Deformation.ToposThickening
 
 namespace RingedToposLiftDiagram
 
-variable {X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u}}
+variable {X₁ X₂ B₁ B₂ : RingedSite.{u, u, u}}
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -98,7 +98,7 @@ section Comparison
 /-- The comparison `b⁻¹a⁻¹R ≅ (a ∘ b)⁻¹R` of the iterated inverse image of a sheaf of commutative
 rings with its inverse image along the composite, with the target spelled through the composite
 morphism of ringed topoi. It is the identity on underlying sheaves of sets. -/
-def compIso {Z Y W : RingedTopos.{u, u, u}}
+def compIso {Z Y W : RingedSite.{u, u, u}}
     [Z.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
     [W.J.HasSheafCompose (forget RingCat.{u})]
     [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -112,7 +112,7 @@ def compIso {Z Y W : RingedTopos.{u, u, u}}
 
 section CompIso
 
-variable {Z Y W : RingedTopos.{u, u, u}}
+variable {Z Y W : RingedSite.{u, u, u}}
   [Z.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [W.J.HasSheafCompose (forget RingCat.{u})]
   [Z.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -225,7 +225,7 @@ end RingedToposLiftDiagram
 
 section Diagram
 
-variable (X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u})
+variable (X₁ X₂ B₁ B₂ : RingedSite.{u, u, u})
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -253,10 +253,20 @@ ideals**, for genuine morphisms of ringed topoi.
 * `nu` is `ν : g⁻¹𝒢₁ ⟶ 𝒢₂`, linear over `g⁻¹𝒪₁`, and `nu_base` the commutativity of the left
   square of (08UI); see the module docstring.
 
-The faces `f'ⱼ ∘ iⱼ = tⱼ ∘ fⱼ` of (08UH) are part of the solutions `Qⱼ`. -/
+The faces `f'ⱼ ∘ iⱼ = tⱼ ∘ fⱼ` of (08UH) are part of the solutions `Qⱼ`. The special case
+where everything lives on one site, with identity underlying topoi, is
+`Deformation.ToposThickening.LiftDiagram`. -/
 @[stacks 08UH "the commutative diagram of morphisms of ringed topoi, for genuine morphisms \
 f₁, f₂, g, h between four arbitrary ringed topoi, each thickening presented on the site of its \
-reduction as in the source's convention"]
+reduction as in the source's convention",
+  stacks 08UI "the commutative diagram of exact ideal rows: the front and back rows are the \
+solutions `Q₁`, `Q₂` of (08UF) (the exact sequences `0 → 𝒢ⱼ → 𝒪'ⱼ → 𝒪ⱼ → 0` over \
+`0 → fⱼ⁻¹𝒥ⱼ → fⱼ⁻¹𝒪_{ℬ'ⱼ} → fⱼ⁻¹𝒪_{ℬⱼ} → 0` with the maps `cⱼ`), the north-north-west \
+arrows are `nu` (a map of `g⁻¹𝒪₁`-modules `g⁻¹𝒢₁ → 𝒢₂`), `g^♯` and the base comparisons \
+through `h` and `hB'`, and the only condition on `nu` is the source's: the left square \
+`ν ∘ g⁻¹c₁ = c₂ ∘ (g⁻¹f₁⁻¹𝒥₁ → f₂⁻¹𝒥₂)` commutes (`nu_base`, stated after the injection \
+`𝒢₂ ⊂ 𝒪'₂` on sections of the base ideal); the remaining squares commute by `comm`, \
+`hB'_reduction` and the solutions' faces"]
 structure RingedToposLiftDiagram where
   /-- The front problem: `f₁`, the base thickening `t₁` and `f₁⁻¹𝒥₁`, and the module `𝒢₁`. -/
   S₁ : RingedToposExtensionProblem X₁ B₁
@@ -304,7 +314,7 @@ namespace RingedToposLiftDiagram
 
 open InverseImageExtension
 
-variable {X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u}}
+variable {X₁ X₂ B₁ B₂ : RingedSite.{u, u, u}}
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

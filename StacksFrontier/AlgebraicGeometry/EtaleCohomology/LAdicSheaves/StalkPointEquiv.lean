@@ -47,55 +47,56 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable (F : LAdicSheaf B X ℓ) {s t : GeometricPoint X.1} (θ : GeometricPoint.Hom s t)
+variable (F : LAdicSheaf B X ℓ) {s t : GeometricPoint X.obj} (θ : GeometricPoint.Hom s t)
 
 /-- **The ℓ-adic stalks `F_t ≅ F_s` along a morphism `θ : s ⟶ t` of geometric points.** -/
 public def LAdicSheaf.stalkPointEquiv :
     LAdicSheaf.stalk B X ℓ F t ≃ₗ[ℤ_[ℓ]] LAdicSheaf.stalk B X ℓ F s where
-  toFun v := ⟨fun n => (finiteLevelStalkPointIso B X ℓ F θ n).hom (v.1 n), fun n => by
-    have h := congrArg (fun g => g.hom (v.1 (n + 1)))
+  toFun v := ⟨fun n => (finiteLevelStalkPointIso B X ℓ F θ n).hom (v.val n), fun n => by
+    have h := congrArg (fun g => g.hom (v.val (n + 1)))
       (finiteLevelStalkPointIso_transition B ℓ X F θ n)
     change LAdicSheaf.stalkTransition B X ℓ F s n _ =
       (finiteLevelStalkPointIso B X ℓ F θ n).hom
-        (LAdicSheaf.stalkTransition B X ℓ F t n (v.1 (n + 1))) at h
-    exact h.trans (congrArg (finiteLevelStalkPointIso B X ℓ F θ n).hom (v.2 n))⟩
-  invFun v := ⟨fun n => (finiteLevelStalkPointIso B X ℓ F θ n).inv (v.1 n), fun n => by
+        (LAdicSheaf.stalkTransition B X ℓ F t n (v.val (n + 1))) at h
+    exact h.trans (congrArg (finiteLevelStalkPointIso B X ℓ F θ n).hom (v.property n))⟩
+  invFun v := ⟨fun n => (finiteLevelStalkPointIso B X ℓ F θ n).inv (v.val n), fun n => by
     apply (finiteLevelStalkPointIso B X ℓ F θ n).toLinearEquiv.injective
     change (finiteLevelStalkPointIso B X ℓ F θ n).hom (LAdicSheaf.stalkTransition B X ℓ F t n
-        ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.1 (n + 1)))) =
+        ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.val (n + 1)))) =
       (finiteLevelStalkPointIso B X ℓ F θ n).hom
-        ((finiteLevelStalkPointIso B X ℓ F θ n).inv (v.1 n))
+        ((finiteLevelStalkPointIso B X ℓ F θ n).inv (v.val n))
     have h := congrArg
-      (fun g => g.hom ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.1 (n + 1))))
+      (fun g => g.hom ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.val (n + 1))))
       (finiteLevelStalkPointIso_transition B ℓ X F θ n)
     change LAdicSheaf.stalkTransition B X ℓ F s n ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).hom
-        ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.1 (n + 1)))) =
+        ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.val (n + 1)))) =
       (finiteLevelStalkPointIso B X ℓ F θ n).hom (LAdicSheaf.stalkTransition B X ℓ F t n
-        ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.1 (n + 1)))) at h
+        ((finiteLevelStalkPointIso B X ℓ F θ (n + 1)).inv (v.val (n + 1)))) at h
     rw [← h, Iso.inv_hom_id_apply, Iso.inv_hom_id_apply]
-    exact v.2 n⟩
+    exact v.property n⟩
   left_inv v := Subtype.ext (funext fun n => Iso.hom_inv_id_apply _ _)
   right_inv v := Subtype.ext (funext fun n => Iso.inv_hom_id_apply _ _)
   map_add' v w := Subtype.ext (funext fun n => map_add _ _ _)
   map_smul' c v := Subtype.ext (funext fun n =>
-    map_smul (finiteLevelStalkPointIso B X ℓ F θ n).hom.hom (PadicInt.toZModPow (n + 1) c) (v.1 n))
+    map_smul (finiteLevelStalkPointIso B X ℓ F θ n).hom.hom (PadicInt.toZModPow (n + 1) c)
+        (v.val n))
 
 /-- **The stalk isomorphism along `θ` intertwines endomorphisms related by `θ`.** -/
 public theorem LAdicSheaf.stalkPointEquiv_stalkEnd (a : GeometricPoint.Hom s s)
     (b : GeometricPoint.Hom t t) (h : θ.comp b = a.comp θ) (v : LAdicSheaf.stalk B X ℓ F t) :
     LAdicSheaf.stalkPointEquiv B X ℓ F θ (LAdicSheaf.stalkEnd B X ℓ F b v) =
       LAdicSheaf.stalkEnd B X ℓ F a (LAdicSheaf.stalkPointEquiv B X ℓ F θ v) :=
-  Subtype.ext (funext fun n => congrArg (fun g => g.hom (v.1 n))
+  Subtype.ext (funext fun n => congrArg (fun g => g.hom (v.val n))
     (finiteLevelStalkEnd_comp_finiteLevelStalkPointIso B X ℓ F θ a b h n))
 
 variable {F} in
@@ -104,8 +105,8 @@ public theorem LAdicSheaf.stalkPointEquiv_stalkMap {G : LAdicSheaf B X ℓ} (φ 
     (v : LAdicSheaf.stalk B X ℓ F t) :
     LAdicSheaf.stalkPointEquiv B X ℓ G θ (LAdicSheaf.stalkMap φ t v) =
       LAdicSheaf.stalkMap φ s (LAdicSheaf.stalkPointEquiv B X ℓ F θ v) :=
-  Subtype.ext (funext fun n => congrArg (fun g => g.hom (v.1 n))
-    ((geometricPointStalkMap B X.1 X.property θ
+  Subtype.ext (funext fun n => congrArg (fun g => g.hom (v.val n))
+    ((geometricPointStalkMap B X.obj X.property θ
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).naturality (φ.app n).hom))
 
 /-- **Twisted traces are invariant under a change of geometric point**: if `θ : s ⟶ t` carries
@@ -123,9 +124,9 @@ public theorem LAdicSheaf.trace_rationalStalkMap_comp_rationalStalkEnd_eq_of_com
   have hcomm : e.toLinearMap ∘ₗ (LAdicSheaf.stalkMap ψ t ∘ₗ LAdicSheaf.stalkEnd B X ℓ F b ^ k) =
       (LAdicSheaf.stalkMap ψ s ∘ₗ LAdicSheaf.stalkEnd B X ℓ F a ^ k) ∘ₗ e.toLinearMap :=
     LinearMap.ext fun v => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Module.End.pow_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, pow_apply_eq_iterate]
       rw [LAdicSheaf.stalkPointEquiv_stalkMap B X ℓ θ ψ, hEk v]
-  have hbase (u : GeometricPoint X.1) (c : GeometricPoint.Hom u u) :
+  have hbase (u : GeometricPoint X.obj) (c : GeometricPoint.Hom u u) :
       LAdicSheaf.rationalStalkMap ψ u ∘ₗ LAdicSheaf.rationalStalkEnd B X ℓ F c ^ k =
       (LAdicSheaf.stalkMap ψ u ∘ₗ LAdicSheaf.stalkEnd B X ℓ F c ^ k).baseChange ℚ_[ℓ] := by
     rw [LinearMap.baseChange_comp, LinearMap.baseChange_pow]

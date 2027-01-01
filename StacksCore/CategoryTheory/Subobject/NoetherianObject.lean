@@ -42,7 +42,7 @@ lemma isNoetherianObject_of_epi [Epi f] [hX : IsNoetherianObject X] :
 
 @[stacks 0FCI "=>"]
 instance : CategoryTheory.isNoetherianObject.IsClosedUnderQuotients (C := C) where
-  prop_of_epi f _ hX := (CategoryTheory.isNoetherianObject_of_epi f (hX := ⟨hX⟩)).1
+  prop_of_epi f _ hX := (CategoryTheory.isNoetherianObject_of_epi f (hX := ⟨hX⟩)).prop
 
 /-- A simple object is Noetherian: its subobject lattice is `{⊥, ⊤}`. -/
 lemma isNoetherianObject_of_simple (X : C) [Simple X] : IsNoetherianObject X := by

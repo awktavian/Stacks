@@ -84,13 +84,13 @@ theorem compl_eq_iUnion (h : IsClopenDecomposition U) (i : I) :
     exact Set.mem_iUnion.2 ⟨⟨j, fun hji ↦ hx (hji ▸ hj)⟩, hj⟩
   · rintro hx hxi
     obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hx
-    exact j.2 (h.eq_of_mem hj hxi)
+    exact j.property (h.eq_of_mem hj hxi)
 
 /-- Each piece of the decomposition is closed as well as open. -/
 theorem isClopen (h : IsClopenDecomposition U) (i : I) : IsClopen (U i : Set X) := by
-  refine ⟨?_, (U i).2⟩
+  refine ⟨?_, (U i).is_open'⟩
   rw [← isOpen_compl_iff, h.compl_eq_iUnion i]
-  exact isOpen_iUnion fun j ↦ (U (j : I)).2
+  exact isOpen_iUnion fun j ↦ (U (j : I)).is_open'
 
 /-- An irreducible subset of the scheme meeting a piece of the decomposition is contained in it. -/
 theorem subset_of_isPreirreducible (h : IsClopenDecomposition U) {Z : Set X}
@@ -98,7 +98,7 @@ theorem subset_of_isPreirreducible (h : IsClopenDecomposition U) {Z : Set X}
     Z ⊆ (U i : Set X) := by
   by_contra hsub
   obtain ⟨y, hyZ, hyU⟩ := Set.not_subset.1 hsub
-  obtain ⟨z, _, hzi, hzc⟩ := hZ _ _ (U i).2 ((h.isClopen i).1.isOpen_compl) ⟨x, hxZ, hxU⟩
+  obtain ⟨z, _, hzi, hzc⟩ := hZ _ _ (U i).is_open' ((h.isClopen i).1.isOpen_compl) ⟨x, hxZ, hxU⟩
     ⟨y, hyZ, hyU⟩
   exact hzc hzi
 

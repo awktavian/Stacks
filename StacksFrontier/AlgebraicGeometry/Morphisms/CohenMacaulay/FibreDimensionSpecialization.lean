@@ -64,7 +64,7 @@ public theorem topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPo
   have : IsLocallyNoetherian (f.fiber (f x)) :=
     LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField (f x))
   have hopen : IsOpen ((f.fiberι (f x)) ⁻¹' (((iSup U : X.Opens) : Set X))) :=
-    (iSup U).2.preimage (f.fiberι (f x)).continuous
+    (iSup U).is_open'.preimage (f.fiberι (f x)).continuous
   have hxm : x ∈ (((iSup U : X.Opens) : Set X)) := by
     have hm := scheme_genericPoints_mem_dense_open (f.fiber (f x)) hopen (hdense (f x)) hx
     simpa only [Set.mem_preimage, f.fiberι_asFiber] using hm
@@ -72,7 +72,7 @@ public theorem topologicalKrullDimAt_fiber_eq_of_specialization_of_mem_genericPo
     change x ∈ (iSup U : X.Opens) at hxm
     exact Opens.mem_iSup.mp hxm
   exact (topologicalKrullDimAt_fiber_eq_of_relativeDimension f (U d) d (hrel d) x'
-      (hxx.mem_open (U d).2 hxd)).trans
+      (hxx.mem_open (U d).is_open' hxd)).trans
     (topologicalKrullDimAt_fiber_eq_of_relativeDimension f (U d) d (hrel d) x hxd).symm
 
 /-! ### Nowhere density in fibres is topological

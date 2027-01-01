@@ -76,7 +76,7 @@ because `ε` is flat.
 Neither the canonical map of 08JP nor its inverse is constructed here, and neither is available.
 The canonical map `Lh^* RSheafHom(K, L) ⟶ RSheafHom(Lh^* K, Lh^* L)` of Stacks 08JF is available,
 as `AlgebraicGeometry.RingedToposSiteHom.derivedPullbackSheafHomMap`, but only for a morphism of
-ringed topoi both of whose sides are a `AlgebraicGeometry.RingedTopos.{u, u, u}`, and `ε` is not
+ringed topoi both of whose sides are a `AlgebraicGeometry.RingedSite.{u, u, u}`, and `ε` is not
 of that shape: the small Zariski site of `S` is presented by the opens of its underlying space,
 so its objects form a type one universe below those of the small étale site. That is the same
 obstruction that stops `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos` from being the

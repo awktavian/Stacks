@@ -47,6 +47,11 @@ by open immersions.
 * [Stacks Project, Tag 04YL](https://stacks.math.columbia.edu/tag/04YL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,6 +63,17 @@ namespace AlgebraicGeometry.Space
 attribute [local instance] pointTopology
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullbacks_presheaf_picardStackOpenImmersion :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_picardStackOpenImmersion
+    {P Q R : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : P ⟶ R) (b : Q ⟶ R) :
+    HasLimit (cospan a b) :=
+  (hasPullbacks_presheaf_picardStackOpenImmersion (B := B) (S := S) (hS := hS)).has_limit _
 
 /-! ### The natural map as a 1-morphism of categories fibred in groupoids -/
 
@@ -103,7 +119,8 @@ theorem CoherentSituation.baseChangeCompComparison_toPicardSituation
 scheme and module the object is equal to. -/
 theorem CoherentHom.id_fibre_heq {D : CoherentSituation B S hS}
     (hc : ModulePushforwardCoherence B S hS) (A : CoherentObject D) (T : SchemesOver D.Y)
-    (L : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (hT : A.T = T) (hF : HEq A.F L) :
+    (L : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (hT : A.T =
+        T) (hF : HEq A.F L) :
     HEq (CoherentHom.id hc A).fibre ((baseChangeIdComparison hc D.f T).hom.app L) := by
   subst hT
   subst hF
@@ -126,9 +143,9 @@ modules, base maps and comparisons its constituents are equal to. -/
 theorem CoherentHom.comp_fibre_heq {D : CoherentSituation B S hS} {A C E : CoherentObject D}
     (m : CoherentHom A C) (n : CoherentHom C E) {T T' T'' : SchemesOver D.Y}
     (h : T ⟶ T') (h' : T' ⟶ T'')
-    (L : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
-    (L' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2)
-    (L'' : Modules.{u, u} B S hS (D.space T'').1 (D.space T'').2)
+    (L : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
+    (L' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property)
+    (L'' : Modules.{u, u} B S hS (D.space T'').obj (D.space T'').property)
     (a : (modulePullback B S hS (D.relativeMap h)).obj L' ⟶ L)
     (b : (modulePullback B S hS (D.relativeMap h')).obj L'' ⟶ L')
     (hA : A.T = T) (hC : C.T = T') (hE : E.T = T'') (hAF : HEq A.F L) (hCF : HEq C.F L')
@@ -235,7 +252,7 @@ def picardToCoherent (D : CoherentSituation B S hS) (hflat : IsFlat B S hS D.f.h
 
 /-- A module isomorphic to an invertible module is invertible. -/
 theorem isInvertibleModule_of_iso {Z : AlgebraicSpaces B S hS}
-    {L L' : Modules.{u, u} B S hS Z.1 Z.2} (e : L ≅ L') (hL : IsInvertibleModule Z L) :
+    {L L' : Modules.{u, u} B S hS Z.obj Z.property} (e : L ≅ L') (hL : IsInvertibleModule Z L) :
     IsInvertibleModule Z L' := by
   refine (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one L').2
     (isFiniteLocallyFreeOfRank_one_of_forall_mem_etaleRankOneFreeLocus B S hS L' fun x => ?_)
@@ -247,20 +264,22 @@ rank one there.**  Let `a : V ⟶ X` and `b : V₁ ⟶ X` be morphisms of algebr
 on points meet, with `a^* F` free on some index type `I` and `b^* F` invertible.  Then `I` has
 exactly one element, so that `a^* F ≅ 𝒪_V`. -/
 theorem nonempty_iso_unit_of_iso_free_of_isInvertibleModule {X V V₁ : AlgebraicSpaces B S hS}
-    (a : V ⟶ X) (b : V₁ ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) (I : Type u)
+    (a : V ⟶ X) (b : V₁ ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) (I : Type u)
     (e : (modulePullback B S hS a).obj F ≅ SheafOfModules.free
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O) I)
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS V.obj V.property).O) I)
     (hb : IsInvertibleModule V₁ ((modulePullback B S hS b).obj F))
-    (v : points B S hS V.1) (v₁ : points B S hS V₁.1)
-    (hv : pointsMap B S hS V.1 a.hom v = pointsMap B S hS V₁.1 b.hom v₁) :
+    (v : points B S hS V.obj) (v₁ : points B S hS V₁.obj)
+    (hv : pointsMap B S hS V.obj a.hom v = pointsMap B S hS V₁.obj b.hom v₁) :
     Nonempty ((modulePullback B S hS a).obj F ≅ SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O)) := by
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS V.obj V.property).O)) := by
   classical
   have sq := AlgebraicSpaces.isPullback_fiberProduct B S hS a b
   obtain ⟨w, -, -⟩ := exists_points_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_hom B S hS sq) v v₁ hv
   obtain ⟨wbar, -⟩ := exists_geometricRepresentative B S hS
-    (AlgebraicSpaces.fiberProduct B S hS a b).1 w
+    (AlgebraicSpaces.fiberProduct B S hS a b).obj w
   have hP := modulePullbackInvertible
     (ObjectProperty.homMk (pullback.snd a.hom b.hom) :
       AlgebraicSpaces.fiberProduct B S hS a b ⟶ V₁) _ hb
@@ -270,7 +289,7 @@ theorem nonempty_iso_unit_of_iso_free_of_isInvertibleModule {X V V₁ : Algebrai
     (AlgebraicSpaces.fiberProduct B S hS a b) wbar _ I ι hι hP
   obtain ⟨κ, ⟨hκ⟩⟩ := Stacks.SheafOfModules.exists_isColimitCofan_of_iso_free e.symm
   have hc : IsColimit (Cofan.mk (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O))
       (fun _ : I => 𝟙 _)) := by
     refine Cofan.IsColimit.mk _ (fun s => s.inj default) ?_ ?_
     · intro s j
@@ -286,12 +305,12 @@ object `F` of `Coh_{X/Y}` along `X_g : X_{T'} ⟶ X_T` is invertible, then `X_g`
 `|X_{T'}|` into the rank-one étale free locus of `F`. -/
 theorem mem_etaleRankOneFreeLocus_of_isInvertibleModule_modulePullback
     (D : CoherentSituation B S hS) {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     (hqc : F.IsQuasicoherentOnSite) (hfp : F.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F)
+    (hflat : IsFlatOver B S hS (D.space T).property (D.projection T).hom F)
     (hF : IsInvertibleModule (D.space T') ((modulePullback B S hS (D.relativeMap g)).obj F))
-    (x' : points B S hS (D.space T').1) :
-    pointsMap B S hS (D.space T').1 (D.relativeMap g).hom x' ∈
+    (x' : points B S hS (D.space T').obj) :
+    pointsMap B S hS (D.space T').obj (D.relativeMap g).hom x' ∈
       etaleRankOneFreeLocus B S hS F := by
   obtain ⟨V, a, hae, ⟨v, hv⟩, hfree⟩ :=
     range_pointsMap_relativeMap_subset_etaleFreeLocus_of_isInvertibleModule D g F hqc hfp hflat hF
@@ -302,8 +321,8 @@ theorem mem_etaleRankOneFreeLocus_of_isInvertibleModule_modulePullback
   have hb : IsInvertibleModule V₁ ((modulePullback B S hS (b ≫ D.relativeMap g)).obj F) :=
     isInvertibleModule_of_iso ((modulePullbackCompIso B S hS b (D.relativeMap g)).app F)
       (modulePullbackInvertible b _ hF)
-  have hv' : pointsMap B S hS V.1 a.hom v =
-      pointsMap B S hS V₁.1 (b ≫ D.relativeMap g).hom v₁ := by
+  have hv' : pointsMap B S hS V.obj a.hom v =
+      pointsMap B S hS V₁.obj (b ≫ D.relativeMap g).hom v₁ := by
     rw [hv, ObjectProperty.FullSubcategory.comp_hom, pointsMap_comp, Function.comp_apply, hv₁]
   obtain ⟨e'⟩ := nonempty_iso_unit_of_iso_free_of_isInvertibleModule a (b ≫ D.relativeMap g) F I
     e hb v v₁ hv'
@@ -316,11 +335,11 @@ T \\ f_T(|X_T| \\ W_1) and the source's own condition (b): if F_T' is invertible
 into U. The hypotheses on F are 0CZT's own three conditions, which an object of Coh_{X/Y} has."]
 theorem range_subset_fibrewiseEtaleRankOneFreeLocus_of_isInvertibleModule
     (D : CoherentSituation B S hS) {T' T : SchemesOver D.Y} (g : T' ⟶ T)
-    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     (hqc : F.IsQuasicoherentOnSite) (hfp : F.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F)
+    (hflat : IsFlatOver B S hS (D.space T).property (D.projection T).hom F)
     (hF : IsInvertibleModule (D.space T') ((modulePullback B S hS (D.relativeMap g)).obj F)) :
-    Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).1
+    Set.range (pointsMap B S hS ((schemeSpaceFunctor B S hS).obj T'.left).obj
         ((schemeSpaceFunctor B S hS).map g.left).hom) ⊆
       fibrewiseEtaleRankOneFreeLocus D T F := by
   rintro t ⟨t', rfl⟩
@@ -368,9 +387,9 @@ invertible. -/
 theorem exists_twoFibreProductFst_picardToCoherent_iff (D : CoherentSituation B S hS)
     (hflat : IsFlat B S hS D.f.hom) (hproper : IsProper B S hS D.f.hom)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (coherentBasedCategory D.categoryData).obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ (coherentBasedCategory D.categoryData).obj)
     (hy : y ⋙ (coherentBasedCategory D.categoryData).p = Over.map U.hom)
-    (T : BigFppfOver B U.left.1 U.left.2) :
+    (T : BigFppfOver B U.left.obj U.left.property) :
     (∃ a, (TwoFibreProductOver.fst (Over.map U.hom)
         (picardBasedCategory (modulePushforwardCoherence B S hS) D.toPicardSituation).p
         (coherentBasedCategory D.categoryData).p y
@@ -413,7 +432,7 @@ theorem hasOpenLocus_picardToCoherent (D : CoherentSituation B S hS)
     (hflat : IsFlat B S hS D.f.hom) (hproper : IsProper B S hS D.f.hom) :
     Stack.HasOpenLocus B S hS (picardToCoherentBased D hflat hproper) := by
   intro U y hy
-  let U₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
+  let U₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
   let A : CoherentObject D := y.obj U₀
   let Ω := fibrewiseEtaleRankOneFreeLocus D A.T A.F
   have hΩ : IsOpen Ω := isOpen_fibrewiseEtaleRankOneFreeLocus D hproper A.T A.F
@@ -425,8 +444,8 @@ theorem hasOpenLocus_picardToCoherent (D : CoherentSituation B S hS)
     congrArg (BigFppfOver.toScheme B S hS).obj (Functor.congr_obj hy U₀)
   let e₀ : (BigFppfOver.toScheme B S hS).obj ((Over.map U.hom).obj U₀) ⟶
       (BigFppfOver.toScheme B S hS).obj A.T.left := eqToHom hA.symm
-  let O' : U.left.1.Opens := ⟨e₀.base ⁻¹' O, hO.preimage e₀.base.hom.continuous⟩
-  refine ⟨BigFppfOver.opensObj B U.left.1 U.left.2 O', ?_, fun T => ?_⟩
+  let O' : U.left.obj.Opens := ⟨e₀.base ⁻¹' O, hO.preimage e₀.base.hom.continuous⟩
+  refine ⟨BigFppfOver.opensObj B U.left.obj U.left.property O', ?_, fun T => ?_⟩
   · rw [BigFppfOver.opensObj_hom_hom]
     infer_instance
   · rw [nonempty_hom_opensObj_iff, exists_twoFibreProductFst_picardToCoherent_iff D hflat hproper
@@ -437,14 +456,14 @@ theorem hasOpenLocus_picardToCoherent (D : CoherentSituation B S hS)
     have h₂ : IsInvertibleModule (D.space (CoherentObject.T (y.obj T)))
           ((modulePullback B S hS (D.relativeMap m.base)).obj A.F) ↔
         Set.range (pointsMap B S hS
-          ((schemeSpaceFunctor B S hS).obj (CoherentObject.T (y.obj T)).left).1
+          ((schemeSpaceFunctor B S hS).obj (CoherentObject.T (y.obj T)).left).obj
           ((schemeSpaceFunctor B S hS).map m.base.left).hom) ⊆ Ω :=
       ⟨range_subset_fibrewiseEtaleRankOneFreeLocus_of_isInvertibleModule D m.base A.F
         A.quasicoherent A.finitePresentation A.flat,
         isInvertibleModule_modulePullback_relativeMap_of_subset_fibrewiseEtaleRankOneFreeLocus D
           m.base A.F⟩
     rw [h₂]
-    show _ ↔ Set.range (pointsMap B S hS (yoneda.obj (CoherentObject.T (y.obj T)).left)
+    change _ ↔ Set.range (pointsMap B S hS (yoneda.obj (CoherentObject.T (y.obj T)).left)
       (yoneda.map m.base.left)) ⊆ Ω
     rw [range_pointsMap_yoneda_subset_iff B S hS m.base.left Ω]
     have h₃ := congrArg (fun k => (BigFppfOver.toScheme B S hS).map k) (Functor.congr_hom hy t)

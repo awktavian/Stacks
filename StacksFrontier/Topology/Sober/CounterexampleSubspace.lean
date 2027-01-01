@@ -188,7 +188,7 @@ theorem not_quasiSober_subtype_ne (Z : Type*) [Infinite Z] (z : Z) :
   -- Singletons in the subspace are closed.
   have hcl_sing : ∀ p : {x : Z // x ≠ z}, IsClosed ({p} : Set {x : Z // x ≠ z}) := fun p => by
     have h2 : IsClosed (Subtype.val ⁻¹' ({p.val} : Set Z) : Set {y : Z // y ≠ z}) :=
-      (isClosed_singleton_of_ne Z z p.property).preimage continuous_subtype_val
+      (isClosed_singleton_of_ne Z z p.property).preimage continuous_subtypeVal
     have h3 : (Subtype.val ⁻¹' ({p.val} : Set Z) : Set {y : Z // y ≠ z}) = {p} := by
       ext y
       simp [Subtype.ext_iff]

@@ -201,14 +201,14 @@ private theorem isAlgebraicStack_of_smooth_of_field_models [IsLocallyNoetherian 
     (heval : Nonempty ((Functor.twoYonedaEvaluation 𝒳.val.p W).obj g ≅ z))
     (hrep : IsRepresentableByAlgebraicSpaces B S hS g)
     (hmodels : ∀ d : finiteTypeFieldBaseData S,
-      ∀ x : 𝒳.val.p.Fiber (fieldBaseOver B S hS d.1),
-      ∃ (a : fieldBaseOver B S hS d.1 ⟶ W) (r : x.1 ⟶ z.1),
+      ∀ x : 𝒳.val.p.Fiber (fieldBaseOver B S hS d.val),
+      ∃ (a : fieldBaseOver B S hS d.val ⟶ W) (r : x.val ⟶ z.val),
         𝒳.val.p.IsHomLift a r)
     (hsmooth : ∀ (V : AlgebraicGeometry.BigFppfOver B S hS)
-      (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤ 𝒳.val.obj)
+      (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤ 𝒳.val.obj)
       (_hy : y ⋙ 𝒳.val.p = Over.map V.hom)
-      (F : (AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.1 V.left.2 F),
+      (F : (AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hF : AlgebraicGeometry.IsAlgebraicSpace B V.left.obj V.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom)
           (schemeFibredCategory B S hS W).val.p 𝒳.val.p y g.toFunctor)
@@ -216,7 +216,7 @@ private theorem isAlgebraicStack_of_smooth_of_field_models [IsLocallyNoetherian 
       AlgebraicGeometry.Space.IsSmooth B S hS
         (AlgebraicGeometry.algebraicSpaceMap B S hS V
           ((spacesOverSmallerBaseFunctor
-            B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom) :
+            B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom) :
     IsAlgebraicStack.{u, u + 1, vX, uX} B S hS 𝒳.val := by
   have hsurj :=
     hasRelativeProperty_of_affine_locallyOfFinitePresentation_univ.{u, vX, uX, u, u + 1, vI, wI}
@@ -252,16 +252,16 @@ public theorem isAlgebraicStack_of_hasSmoothFiniteTypeNeighborhoods [IsLocallyNo
   let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   obtain ⟨I, hI, ⟨eI⟩⟩ := exists_bounded_fieldFiber_index B S hS 𝒳 hsize
   let d (i : I) := (eI i).1
-  let k (i : I) := FreeCommRing S.size.out ⧸ (d i).1.2.1.1
-  let (i : I) : Field (k i) := fieldBaseField S (d i).1
-  let x₀ (i : I) := (eI i).2.out.1
+  let k (i : I) := FreeCommRing S.size.out ⧸ (d i).val.2.1.val
+  let (i : I) : Field (k i) := fieldBaseField S (d i).val
+  let x₀ (i : I) := (eI i).2.out.val
   have hx₀ (i : I) : (𝒳.val.p ⋙ Over.post B.inclusion).obj (x₀ i) =
-      Over.mk (fieldBaseMap S (d i).1) :=
-    congrArg (Over.post B.inclusion).obj (eI i).2.out.2
+      Over.mk (fieldBaseMap S (d i).val) :=
+    congrArg (Over.post B.inclusion).obj (eI i).2.out.property
   choose U x hx u₀ e r f hU using fun i : I =>
-    hnbhd (k i) (fieldBaseMap S (d i).1) (x₀ i) (hx₀ i)
-      (d i).2.1 (d i).2.2
-      ((fieldBaseMap S (d i).1) (IsLocalRing.closedPoint (k i))) rfl
+    hnbhd (k i) (fieldBaseMap S (d i).val) (x₀ i) (hx₀ i)
+      (d i).property.1 (d i).property.2
+      ((fieldBaseMap S (d i).val) (IsLocalRing.closedPoint (k i))) rfl
   have hfiniteU (i : I) : Deformation.Artin.IsFiniteTypeOver B S hS (U i) :=
     ⟨(hU i).1, (hU i).2.1⟩
   let W := finiteTypeCoproduct B S hS U hI hfiniteU
@@ -278,29 +278,29 @@ public theorem isAlgebraicStack_of_hasSmoothFiniteTypeNeighborhoods [IsLocallyNo
       Functor.pullbackFiberIso (ev.objObjPreimageIso xW) (j i) ≪≫
       (hxW i).some ≪≫ (hU i).2.2.2.2.2.1.some.symm⟩
   have hmodels₀ (q : Σ d : finiteTypeFieldBaseData S,
-      Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.1)))) :
-      ∃ (a : fieldBaseOver B S hS q.1.1 ⟶ W) (r : q.2.out.1 ⟶ xW.1),
+      Quotient (isIsomorphicSetoid (𝒳.val.p.Fiber (fieldBaseOver B S hS d.val)))) :
+      ∃ (a : fieldBaseOver B S hS q.1.val ⟶ W) (r : q.2.out.val ⟶ xW.val),
         𝒳.val.p.IsHomLift a r := by
     obtain ⟨i, rfl⟩ := eI.surjective q
-    let a := eqToHom (eI i).2.out.2.symm ≫ 𝒳.val.p.map (r i) ≫ eqToHom (hx i)
+    let a := eqToHom (eI i).2.out.property.symm ≫ 𝒳.val.p.map (r i) ≫ eqToHom (hx i)
     have ha : 𝒳.val.p.IsHomLift a (r i) :=
-      IsHomLift.of_fac 𝒳.val.p a (r i) (eI i).2.out.2 (hx i) rfl
+      IsHomLift.of_fac 𝒳.val.p a (r i) (eI i).2.out.property (hx i) rfl
     obtain ⟨s, hs⟩ := exists_hom_to_glued_object 𝒳.val.p (j i) xW
       ⟨x i, hx i⟩ (hxW i).some (eI i).2.out a (r i) ha
     exact ⟨a ≫ j i, s, hs⟩
   have hmodels' (t : Σ d : finiteTypeFieldBaseData S,
-      𝒳.val.p.Fiber (fieldBaseOver B S hS d.1)) :
-      ∃ (a : fieldBaseOver B S hS t.1.1 ⟶ W) (r : t.2.1 ⟶ xW.1),
+      𝒳.val.p.Fiber (fieldBaseOver B S hS d.val)) :
+      ∃ (a : fieldBaseOver B S hS t.1.val ⟶ W) (r : t.2.val ⟶ xW.val),
         𝒳.val.p.IsHomLift a r := by
-    let y : 𝒳.val.p.Fiber (fieldBaseOver B S hS t.1.1) :=
+    let y : 𝒳.val.p.Fiber (fieldBaseOver B S hS t.1.val) :=
       Quotient.out (Quotient.mk (isIsomorphicSetoid _) t.2)
-    obtain ⟨a, r, hr⟩ : ∃ (a : fieldBaseOver B S hS t.1.1 ⟶ W) (r : y.1 ⟶ xW.1),
+    obtain ⟨a, r, hr⟩ : ∃ (a : fieldBaseOver B S hS t.1.val ⟶ W) (r : y.val ⟶ xW.val),
         𝒳.val.p.IsHomLift a r := hmodels₀ ⟨t.1, Quotient.mk (isIsomorphicSetoid _) t.2⟩
     have hiso : IsIsomorphic y t.2 := Quotient.mk_out (s := isIsomorphicSetoid _) t.2
     let φ := hiso.some
-    let ψ : t.2.1 ⟶ y.1 := φ.inv.1
-    have hψ : 𝒳.val.p.IsHomLift (𝟙 (fieldBaseOver B S hS t.1.1)) ψ := φ.inv.2
-    exact ⟨a, ψ ≫ r, IsHomLift.comp_lift_id_left' 𝒳.val.p (fieldBaseOver B S hS t.1.1) ψ a r⟩
+    let ψ : t.2.val ⟶ y.val := φ.inv.val
+    have hψ : 𝒳.val.p.IsHomLift (𝟙 (fieldBaseOver B S hS t.1.val)) ψ := φ.inv.property
+    exact ⟨a, ψ ≫ r, IsHomLift.comp_lift_id_left' 𝒳.val.p (fieldBaseOver B S hS t.1.val) ψ a r⟩
   have hrep : IsRepresentableByAlgebraicSpaces B S hS g :=
     ((AlgebraicGeometry.Stack.isAlgebraicSpaceIsomPresheaf_iff_isRepresentableFromSchemes
         B S hS 𝒳).mp
@@ -349,8 +349,8 @@ public theorem hasSmoothFiniteTypeNeighborhoods_of_artinAxioms [IsLocallyNoether
       ∀ (y : 𝒳.val.obj) (hy : (𝒳.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u' y hy)
     (hG : ∀ s : S, AlgebraicGeometry.IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :
@@ -388,8 +388,8 @@ public theorem isAlgebraicStack_of_artinAxioms_of_isStack [IsLocallyNoetherian S
       ∀ (y : 𝒳.val.obj) (hy : (𝒳.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u' y hy)
     (hG : ∀ s : S, AlgebraicGeometry.IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :
@@ -442,8 +442,8 @@ public theorem isAlgebraicStack_of_artinAxioms [IsLocallyNoetherian S]
       ∀ (y : 𝒳.val.obj) (hy : (𝒳.val.p ⋙ Over.post B.inclusion).obj y = U) (u : U.left),
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' : U.left, u' ∈ V.1 →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' : U.left, u' ∈ V.carrier →
             AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u' y hy)
     (hG : ∀ s : S, AlgebraicGeometry.IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s)) :

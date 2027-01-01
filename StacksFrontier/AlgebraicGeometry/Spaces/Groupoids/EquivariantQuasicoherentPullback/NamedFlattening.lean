@@ -35,7 +35,7 @@ section CocycleTransfer
 
 variable {U U' V V' W : AlgebraicSpaces 𝒞 S hS} (g : U' ⟶ U) {a b : V ⟶ U} {a' b' : V' ⟶ U'}
   (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
-  (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+  (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
   (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
   (β : (modulePullback 𝒞 S hS a').obj ((modulePullback 𝒞 S hS g).obj F) ⟶
     (modulePullback 𝒞 S hS b').obj ((modulePullback 𝒞 S hS g).obj F))
@@ -98,7 +98,7 @@ section FlattenNamed
 
 /-- Two opposite canonical identifications compose to the identity. -/
 theorem pullbackTransport_comp_self {T X : AlgebraicSpaces 𝒞 S hS}
-    (F : Modules.{u, u} 𝒞 S hS X.1 X.2) {a b : T ⟶ X} (h₁ : a = b) (h₂ : b = a) :
+    (F : Modules.{u, u} 𝒞 S hS X.obj X.property) {a b : T ⟶ X} (h₁ : a = b) (h₂ : b = a) :
     pullbackTransport F h₁ ≫ pullbackTransport F h₂ = 𝟙 _ :=
   pullbackTransport_comp F h₁ h₂ rfl
 
@@ -109,7 +109,7 @@ composites along `g` given as separate morphisms `c` and `d` together with equat
 identifying them.**  The result is a morphism `c^*M ⟶ d^*M`, so no bracketing of a composite
 occurs underneath the inverse image; see the implementation notes. -/
 def modulePullbackFlatten' (g : U' ⟶ U) {a b : V' ⟶ U'} {c d : V' ⟶ U}
-    (hc : a ≫ g = c) (hd : b ≫ g = d) {M : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    (hc : a ≫ g = c) (hd : b ≫ g = d) {M : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α : (modulePullback 𝒞 S hS a).obj ((modulePullback 𝒞 S hS g).obj M) ⟶
       (modulePullback 𝒞 S hS b).obj ((modulePullback 𝒞 S hS g).obj M)) :
     (modulePullback 𝒞 S hS c).obj M ⟶ (modulePullback 𝒞 S hS d).obj M :=
@@ -117,7 +117,7 @@ def modulePullbackFlatten' (g : U' ⟶ U) {a b : V' ⟶ U'} {c d : V' ⟶ U}
 
 /-- The named flattening is the flattening between the two canonical identifications. -/
 theorem modulePullbackFlatten'_eq_comp (g : U' ⟶ U) {a b : V' ⟶ U'} {c d : V' ⟶ U}
-    (hc : a ≫ g = c) (hd : b ≫ g = d) {M : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    (hc : a ≫ g = c) (hd : b ≫ g = d) {M : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α : (modulePullback 𝒞 S hS a).obj ((modulePullback 𝒞 S hS g).obj M) ⟶
       (modulePullback 𝒞 S hS b).obj ((modulePullback 𝒞 S hS g).obj M)) :
     modulePullbackFlatten' g hc hd α =
@@ -127,7 +127,7 @@ theorem modulePullbackFlatten'_eq_comp (g : U' ⟶ U) {a b : V' ⟶ U'} {c d : V
 /-- Flattening is the named flattening read back between the two canonical identifications. -/
 theorem modulePullbackFlatten_eq_conjugate_flatten' (g : U' ⟶ U) {a b : V' ⟶ U'}
     {c d : V' ⟶ U} (hc : a ≫ g = c) (hd : b ≫ g = d)
-    {M : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    {M : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α : (modulePullback 𝒞 S hS a).obj ((modulePullback 𝒞 S hS g).obj M) ⟶
       (modulePullback 𝒞 S hS b).obj ((modulePullback 𝒞 S hS g).obj M)) :
     modulePullbackFlatten g α =
@@ -139,7 +139,7 @@ theorem modulePullbackFlatten_eq_conjugate_flatten' (g : U' ⟶ U) {a b : V' ⟶
 
 /-- **The named flattening is injective.** -/
 theorem modulePullbackFlatten'_injective (g : U' ⟶ U) {a b : V' ⟶ U'} {c d : V' ⟶ U}
-    (hc : a ≫ g = c) (hd : b ≫ g = d) {M : Modules.{u, u} 𝒞 S hS U.1 U.2} :
+    (hc : a ≫ g = c) (hd : b ≫ g = d) {M : Modules.{u, u} 𝒞 S hS U.obj U.property} :
     Function.Injective (modulePullbackFlatten' g hc hd (M := M)) := fun α α' h =>
   modulePullbackFlatten_injective g
     ((modulePullbackFlatten_eq_conjugate_flatten' g hc hd α).trans
@@ -149,7 +149,7 @@ theorem modulePullbackFlatten'_injective (g : U' ⟶ U) {a b : V' ⟶ U'} {c d :
 /-- **The named flattening is compatible with composition.** -/
 theorem modulePullbackFlatten'_comp_morphism (g : U' ⟶ U) {a b e : V' ⟶ U'}
     {c d k : V' ⟶ U} (hc : a ≫ g = c) (hd : b ≫ g = d) (hk : e ≫ g = k)
-    {M : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    {M : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α : (modulePullback 𝒞 S hS a).obj ((modulePullback 𝒞 S hS g).obj M) ⟶
       (modulePullback 𝒞 S hS b).obj ((modulePullback 𝒞 S hS g).obj M))
     (α' : (modulePullback 𝒞 S hS b).obj ((modulePullback 𝒞 S hS g).obj M) ⟶
@@ -169,7 +169,7 @@ theorem modulePullbackFlatten'_comp_morphism (g : U' ⟶ U) {a b e : V' ⟶ U'}
 theorem modulePullbackFlatten'_comp₅ (g : U' ⟶ U) {a₁ a₂ a₃ a₄ a₅ a₆ : V' ⟶ U'}
     {c₁ c₂ c₃ c₄ c₅ c₆ : V' ⟶ U} (h₁ : a₁ ≫ g = c₁) (h₂ : a₂ ≫ g = c₂)
     (h₃ : a₃ ≫ g = c₃) (h₄ : a₄ ≫ g = c₄) (h₅ : a₅ ≫ g = c₅) (h₆ : a₆ ≫ g = c₆)
-    {M : Modules.{u, u} 𝒞 S hS U.1 U.2}
+    {M : Modules.{u, u} 𝒞 S hS U.obj U.property}
     (α₁ : (modulePullback 𝒞 S hS a₁).obj ((modulePullback 𝒞 S hS g).obj M) ⟶
       (modulePullback 𝒞 S hS a₂).obj ((modulePullback 𝒞 S hS g).obj M))
     (α₂ : (modulePullback 𝒞 S hS a₂).obj ((modulePullback 𝒞 S hS g).obj M) ⟶
@@ -211,7 +211,7 @@ theorem modulePullbackFlatten'_comp₅ (g : U' ⟶ U) {a₁ a₂ a₃ a₄ a₅ 
 /-- **The named flattening of a canonical identification is a canonical identification.** -/
 theorem modulePullbackFlatten'_pullbackTransport (g : U' ⟶ U) {a b : V' ⟶ U'}
     {c d : V' ⟶ U} (hc : a ≫ g = c) (hd : b ≫ g = d) (hab : a = b)
-    (M : Modules.{u, u} 𝒞 S hS U.1 U.2) (e : c = d) :
+    (M : Modules.{u, u} 𝒞 S hS U.obj U.property) (e : c = d) :
     modulePullbackFlatten' g hc hd
         (pullbackTransport ((modulePullback 𝒞 S hS g).obj M) hab) = pullbackTransport M e :=
   have e₁ : a ≫ g = b ≫ g := congrArg (· ≫ g) hab
@@ -225,7 +225,7 @@ theorem modulePullbackFlatten'_pullbackTransport (g : U' ⟶ U) {a b : V' ⟶ U'
 theorem modulePullbackFlatten_reindex_comp₃
     (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (β : (modulePullback 𝒞 S hS a').obj ((modulePullback 𝒞 S hS g).obj F) ⟶
       (modulePullback 𝒞 S hS b').obj ((modulePullback 𝒞 S hS g).obj F))
@@ -245,7 +245,7 @@ canonical identifications whose composites are bracketed to the left. -/
 theorem modulePullbackFlatten_reindex_comp₃'
     (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (β : (modulePullback 𝒞 S hS a').obj ((modulePullback 𝒞 S hS g).obj F) ⟶
       (modulePullback 𝒞 S hS b').obj ((modulePullback 𝒞 S hS g).obj F))
@@ -263,7 +263,7 @@ composites are bracketed to the left. -/
 theorem modulePullbackFlatten_reindex_of_flatten'
     (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (β : (modulePullback 𝒞 S hS a').obj ((modulePullback 𝒞 S hS g).obj F) ⟶
       (modulePullback 𝒞 S hS b').obj ((modulePullback 𝒞 S hS g).obj F))
@@ -282,7 +282,7 @@ identity that makes the cocycle law go through. -/
 theorem modulePullbackFlatten'_reindex_of_flatten
     (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (β : (modulePullback 𝒞 S hS a').obj ((modulePullback 𝒞 S hS g).obj F) ⟶
       (modulePullback 𝒞 S hS b').obj ((modulePullback 𝒞 S hS g).obj F))
@@ -317,7 +317,7 @@ with no transports left over, and the named flattening is injective. -/
 theorem modulePullbackReindex_cocycle_of_flatten
     (hassoc : ModulePullbackCompIsoAssoc 𝒞 S hS) (g : U' ⟶ U) {a b : V ⟶ U}
     {a' b' : V' ⟶ U'} (m : V' ⟶ V) {ha : a' ≫ g = m ≫ a} {hb : m ≫ b = b' ≫ g}
-    (F : Modules.{u, u} 𝒞 S hS U.1 U.2)
+    (F : Modules.{u, u} 𝒞 S hS U.obj U.property)
     (α : (modulePullback 𝒞 S hS a).obj F ⟶ (modulePullback 𝒞 S hS b).obj F)
     (β : (modulePullback 𝒞 S hS a').obj ((modulePullback 𝒞 S hS g).obj F) ⟶
       (modulePullback 𝒞 S hS b').obj ((modulePullback 𝒞 S hS g).obj F))

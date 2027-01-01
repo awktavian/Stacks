@@ -155,16 +155,18 @@ theorem isDualizingComplex_iff_derivedPullback_of_isGorenstein_of_surjective
     fun hLd => isDualizingComplex_of_isDualizingComplex_derivedPullback f K hK hLd⟩
   obtain ⟨U, V, hVU, hx, hy, hs⟩ := exists_affineOpens_surjective_resLE f x
   refine ⟨U, V, hx, hy, fun hmodel => ?_⟩
-  have : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
-  let _ : Algebra Γ(Y, U.1) Γ(X, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-  have : Algebra.FiniteType Γ(Y, U.1) Γ(X, V.1) := f.finiteType_appLE U.2 V.2 hVU
-  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.2 V.2 hVU K hK
+  have : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+  let _ : Algebra Γ(Y, U.val) Γ(X, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+  have : Algebra.FiniteType Γ(Y, U.val) Γ(X, V.val) := f.finiteType_appLE U.property V.property hVU
+  obtain ⟨M, h1, h2⟩ := exists_model_hasDualizingModelOn_iff f U.property V.property hVU K hK
   exact h2.2
     ((Dualizing.isDualizingComplex_iff_derivedExtensionScalars_of_gorensteinFibres_unconditional
       (RingHom.FaithfullyFlat.iff_flat_and_comap_surjective.mpr
-        ⟨f.flat_appLE U.2 V.2 hVU, surjective_comap_appLE f U.2 V.2 hVU hs⟩)
-      (fun q _ => f.isGorensteinRing_fiber_appLE hGor U.2 V.2 hVU q) M).mp (h1.1 hmodel))
+        ⟨f.flat_appLE U.property V.property hVU,
+            surjective_comap_appLE f U.property V.property hVU hs⟩)
+      (fun q _ => f.isGorensteinRing_fiber_appLE hGor U.property V.property hVU q) M).mp
+          (h1.1 hmodel))
 
 end Stacks.Duality
 

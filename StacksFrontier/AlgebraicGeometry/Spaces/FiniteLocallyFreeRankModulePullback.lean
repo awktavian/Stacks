@@ -54,15 +54,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `𝒪_Y`-module cartesian on affine chart diagrams over `f`. If the sections of `G` over `V` are
 finite locally free of rank `r`, then so are the sections of `f^*G` over `U`. -/
 theorem isFiniteLocallyFreeOfRank_sections_modulePullback_chartDiagram (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (G : Modules.{u, u} B S hS Y.obj Y.property)
     (hcd : IsCartesianOnAffineChartDiagrams B S hS f G)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (haU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (haU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (r : ℕ)
-    (hr : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.1 Y.2 d.V)
+    (hr : Module.IsFiniteLocallyFreeOfRank (chartRing B S hS Y.obj Y.property d.V)
       (G.val.obj (op d.V)) r) :
-    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.1 X.2 d.U)
+    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.obj X.property d.U)
       (((modulePullback B S hS f).obj G).val.obj (op d.U)) r :=
   let := chartDiagramAlgebra B S hS f d
   have := Module.IsFiniteLocallyFreeOfRank.finite hr
@@ -76,21 +76,21 @@ over `f : X ⟶ Y`, and finite locally free of rank `r`. The affine étale chart
 the sections of `f^*G` are finite locally free of rank `r` generate a covering sieve of every
 object of the small étale site of `X`. -/
 theorem freeRankPresieve_modulePullback_mem_topology (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hGcart : IsCartesianOnAffineCharts G)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hGcart : IsCartesianOnAffineCharts G)
     (hcd : IsCartesianOnAffineChartDiagrams B S hS f G) (r : ℕ)
-    (hG : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) G r)
-    (U₀ : SmallEtale B S hS X.1) :
-    Sieve.generate (fun (V : SmallEtale B S hS X.1) (_ : V ⟶ U₀) =>
+    (hG : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) G r)
+    (U₀ : SmallEtale B S hS X.obj) :
+    Sieve.generate (fun (V : SmallEtale B S hS X.obj) (_ : V ⟶ U₀) =>
       IsAffine (chartScheme V) ∧
-        Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.1 X.2 V)
+        Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.obj X.property V)
           (((modulePullback B S hS f).obj G).val.obj (op V)) r) ∈
-      SmallEtale.topology B S hS X.1 U₀ := by
+      SmallEtale.topology B S hS X.obj U₀ := by
   classical
-  have hbasis : ∀ V : SmallEtale B S hS Y.1,
-      Sieve.generate (basisPresieve B S hS Y.1 Y.2 G r V) ∈
-        SmallEtale.topology B S hS Y.1 V :=
-    basisPresieve_mem_topology_of_freeRankPresieve B S hS Y.1 Y.2 G hGcart r
-      (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS Y.1 Y.2 G r hG)
+  have hbasis : ∀ V : SmallEtale B S hS Y.obj,
+      Sieve.generate (basisPresieve B S hS Y.obj Y.property G r V) ∈
+        SmallEtale.topology B S hS Y.obj V :=
+    basisPresieve_mem_topology_of_freeRankPresieve B S hS Y.obj Y.property G hGcart r
+      (freeRankPresieve_mem_topology_of_isFiniteLocallyFreeOfRank B S hS Y.obj Y.property G r hG)
   refine GrothendieckTopology.transitive _
     (generate_affineChartDiagram_mem_topology B S hS f (fun _ => True) (fun _ _ => trivial) U₀)
     _ ?_
@@ -115,17 +115,17 @@ theorem freeRankPresieve_modulePullback_mem_topology (f : X ⟶ Y)
 is finite locally free of rank `r` in the sense of the rank clause of Stacks 0409, the pullback
 `f^*G` of Stacks 03LU is finite locally free of rank `r` on the small étale site of `X`. -/
 theorem isFiniteLocallyFreeOfRank_modulePullback_of_isQuasicoherentOnSite (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hGqc : G.IsQuasicoherentOnSite) (r : ℕ)
-    (hG : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.1 Y.2) G r) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hGqc : G.IsQuasicoherentOnSite) (r : ℕ)
+    (hG : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Y.obj Y.property) G r) :
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
       ((modulePullback B S hS f).obj G) r :=
-  isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS X.1 X.2
+  isFiniteLocallyFreeOfRank_of_freeRankPresieve B S hS X.obj X.property
     ((modulePullback B S hS f).obj G)
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property
       ((modulePullback B S hS f).obj G)
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hGqc)) r
     (freeRankPresieve_modulePullback_mem_topology B S hS f G
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 G hGqc)
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property G hGqc)
       (isCartesianOnAffineChartDiagrams_of_isQuasicoherentOnSite B S hS f G hGqc) r hG)
 
 end AlgebraicGeometry.Space

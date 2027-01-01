@@ -153,11 +153,11 @@ private lemma sliceFunctor_map_eq (z : p.Fiber U) {a b : Over U} (h : a ⟶ b) :
 variable {p x y}
 
 /-- The isomorphism `α : z ≅ a^* x` recorded by an object of the 2-fibre product. -/
-private def isoFst (P : Tot p x y) : P.x ≅ (pullbackFiber p x P.y.hom).1 :=
+private def isoFst (P : Tot p x y) : P.x ≅ (pullbackFiber p x P.y.hom).val :=
   (CategoryTheory.Prod.fst 𝒮 𝒮).mapIso P.iso
 
 /-- The isomorphism `β : z ≅ a^* y` recorded by an object of the 2-fibre product. -/
-private def isoSnd (P : Tot p x y) : P.x ≅ (pullbackFiber p y P.y.hom).1 :=
+private def isoSnd (P : Tot p x y) : P.x ≅ (pullbackFiber p y P.y.hom).val :=
   (CategoryTheory.Prod.snd 𝒮 𝒮).mapIso P.iso
 
 private lemma isHomLift_isoFst_hom (P : Tot p x y) : p.IsHomLift (𝟙 P.y.left) (isoFst P).hom := by
@@ -184,7 +184,7 @@ private lemma isHomLift_isoSnd_inv (P : Tot p x y) : p.IsHomLift (𝟙 P.y.left)
 
 /-- The isomorphism `β ∘ α⁻¹ : a^* x ⟶ a^* y` attached to an object of the 2-fibre product. -/
 private def theta (P : Tot p x y) :
-    (pullbackFiber p x P.y.hom).1 ⟶ (pullbackFiber p y P.y.hom).1 :=
+    (pullbackFiber p x P.y.hom).val ⟶ (pullbackFiber p y P.y.hom).val :=
   (isoFst P).inv ≫ (isoSnd P).hom
 
 private lemma isHomLift_theta (P : Tot p x y) : p.IsHomLift (𝟙 P.y.left) (theta P) :=
@@ -200,11 +200,11 @@ private def sect (P : Tot p x y) : (p.isomPresheaf x y).obj (op P.y) :=
   ⟨(thetaFibIso P).hom, inferInstanceAs (IsIso (thetaFibIso P).hom)⟩
 
 @[simp] private lemma sect_val_val (P : Tot p x y) :
-    (sect P).1.1 = (isoFst P).inv ≫ (isoSnd P).hom := rfl
+    (sect P).val.val = (isoFst P).inv ≫ (isoSnd P).hom := rfl
 
 private lemma isomPresheaf_map_val {a b : Over U} (h : a ⟶ b)
     (m : (p.isomPresheaf x y).obj (op b)) :
-    ((p.isomPresheaf x y).map h.op m).1 = morRestrict p x y h m.1 := rfl
+    ((p.isomPresheaf x y).map h.op m).val = morRestrict p x y h m.val := rfl
 
 /-! #### Morphisms of the 2-fibre product -/
 
@@ -262,20 +262,20 @@ variable (p x y)
 
 /-- The isomorphism `a^* x ≅ a^* y` of `𝒮` underlying a section of `Isom(x, y)` over `a`. -/
 private def sectIso (a : Over U) (m : (p.isomPresheaf x y).obj (op a)) :
-    (pullbackFiber p x a.hom).1 ≅ (pullbackFiber p y a.hom).1 :=
-  haveI : IsIso m.1 := m.2
-  Fiber.fiberInclusion.mapIso (asIso m.1)
+    (pullbackFiber p x a.hom).val ≅ (pullbackFiber p y a.hom).val :=
+  haveI : IsIso m.val := m.property
+  Fiber.fiberInclusion.mapIso (asIso m.val)
 
 /-- The object `(a^* x, 𝟙, m)` of the 2-fibre product attached to a section `m` of `Isom(x, y)`
 over `a`. -/
 private def obj' (a : Over U) (m : (p.isomPresheaf x y).obj (op a)) : Tot p x y where
   base := ((Over.forget U).prod' (Over.forget U)).obj a
-  x := (pullbackFiber p x a.hom).1
+  x := (pullbackFiber p x a.hom).val
   y := a
-  hx := congrArg (fun t : 𝒞 => (t, t)) (pullbackFiber p x a.hom).2
+  hx := congrArg (fun t : 𝒞 => (t, t)) (pullbackFiber p x a.hom).property
   hy := rfl
   iso := Iso.prod (Iso.refl _) (sectIso p x y a m)
-  vertical := isHomLift_prod_mk p (IsHomLift.id (pullbackFiber p x a.hom).2) m.1.2
+  vertical := isHomLift_prod_mk p (IsHomLift.id (pullbackFiber p x a.hom).property) m.val.property
 
 @[simp] private lemma obj'_y (a : Over U) (m : (p.isomPresheaf x y).obj (op a)) :
     (obj' p x y a m).y = a := rfl
@@ -284,7 +284,7 @@ private def obj' (a : Over U) (m : (p.isomPresheaf x y).obj (op a)) : Tot p x y 
     isoFst (obj' p x y a m) = Iso.refl _ := rfl
 
 @[simp] private lemma isoSnd_obj'_hom (a : Over U) (m : (p.isomPresheaf x y).obj (op a)) :
-    (isoSnd (obj' p x y a m)).hom = m.1.1 := rfl
+    (isoSnd (obj' p x y a m)).hom = m.val.val := rfl
 
 private lemma sect_obj' (a : Over U) (m : (p.isomPresheaf x y).obj (op a)) :
     sect (obj' p x y a m) = m :=
@@ -294,7 +294,7 @@ private lemma sect_obj' (a : Over U) (m : (p.isomPresheaf x y).obj (op a)) :
 attached to `P`. -/
 private def liftHom (P : Tot p x y) {a : Over U} (h : a ⟶ P.y)
     (m : (p.isomPresheaf x y).obj (op a))
-    (hm : m.1.1 ≫ (p.chosenPullbacks.sliceFunctor y).map h
+    (hm : m.val.val ≫ (p.chosenPullbacks.sliceFunctor y).map h
       = (p.chosenPullbacks.sliceFunctor x).map h ≫ theta P) :
     obj' p x y a m ⟶ P :=
   homMk ((p.chosenPullbacks.sliceFunctor x).map h ≫ (isoFst P).inv) h
@@ -306,7 +306,7 @@ private def liftHom (P : Tot p x y) {a : Over U} (h : a ⟶ P.y)
 
 private lemma isHomLift_liftHom (P : Tot p x y) {a : Over U} (h : a ⟶ P.y)
     (m : (p.isomPresheaf x y).obj (op a))
-    (hm : m.1.1 ≫ (p.chosenPullbacks.sliceFunctor y).map h
+    (hm : m.val.val ≫ (p.chosenPullbacks.sliceFunctor y).map h
       = (p.chosenPullbacks.sliceFunctor x).map h ≫ theta P) :
     (proj p x y).IsHomLift h (liftHom p x y P h m hm) :=
   IsHomLift.of_fac' (proj p x y) h _ rfl rfl (by simp [liftHom])
@@ -318,7 +318,7 @@ private def restrictObj (P : Tot p x y) {a : Over U} (h : a ⟶ P.y) : Tot p x y
 /-- The cartesian morphism `restrictObj P h ⟶ P` over `h`. -/
 private def restrictHom (P : Tot p x y) {a : Over U} (h : a ⟶ P.y) : restrictObj p x y P h ⟶ P :=
   liftHom p x y P h ((p.isomPresheaf x y).map h.op (sect P))
-    (Functor.fiberInclusion_map_morRestrict_comp_pullbackFiberMap p x y h (sect P).1)
+    (Functor.fiberInclusion_map_morRestrict_comp_pullbackFiberMap p x y h (sect P).val)
 
 private lemma isHomLift_restrictHom (P : Tot p x y) {a : Over U} (h : a ⟶ P.y) :
     (proj p x y).IsHomLift h (restrictHom p x y P h) :=
@@ -382,15 +382,15 @@ private lemma w_snd_lift {P Q R : Tot p x y} (Φ : Q ⟶ P) (Ψ : R ⟶ P) (f : 
   have hright : p.IsHomLift f.left
       ((isoSnd R).hom ≫ (p.chosenPullbacks.sliceFunctor y).map f) :=
     isHomLift_comp_of_isHomLift_id p _ _ f.left hSR inferInstance
-  refine IsStronglyCartesian.ext p Q.y.hom (IsPreFibered.pullbackMap y.2 Q.y.hom) f.left ?_
+  refine IsStronglyCartesian.ext p Q.y.hom (IsPreFibered.pullbackMap y.property Q.y.hom) f.left ?_
   have hfac : (p.chosenPullbacks.sliceFunctor y).map Φ.b
-      ≫ IsPreFibered.pullbackMap y.2 P.y.hom = IsPreFibered.pullbackMap y.2 Q.y.hom :=
+      ≫ IsPreFibered.pullbackMap y.property P.y.hom = IsPreFibered.pullbackMap y.property Q.y.hom :=
     Functor.ChoiceOfPullbacks.sliceFunctor_map_fac p.chosenPullbacks y Φ.b
   rw [← hfac,
     ← Category.assoc _ ((p.chosenPullbacks.sliceFunctor y).map Φ.b)
-      (IsPreFibered.pullbackMap y.2 P.y.hom),
+      (IsPreFibered.pullbackMap y.property P.y.hom),
     ← Category.assoc _ ((p.chosenPullbacks.sliceFunctor y).map Φ.b)
-      (IsPreFibered.pullbackMap y.2 P.y.hom), key]
+      (IsPreFibered.pullbackMap y.property P.y.hom), key]
 
 private lemma proj_isFiberedInGroupoids (p : 𝒮 ⥤ 𝒞) [p.IsFibered] {U : 𝒞} (x y : p.Fiber U) :
     (proj p x y).IsFiberedInGroupoids := by
@@ -482,7 +482,7 @@ private lemma toClass_bijective (a : Over U) : Function.Bijective (toClass p x y
   constructor
   · intro m m' hmm
     obtain ⟨ι⟩ := exists_iso_of_isoClassMk_eq hmm
-    have hinst : (proj p x y).IsHomLift (𝟙 a) (Fiber.fiberInclusion.map ι.hom) := ι.hom.2
+    have hinst : (proj p x y).IsHomLift (𝟙 a) (Fiber.fiberInclusion.map ι.hom) := ι.hom.property
     have hb : (Fiber.fiberInclusion.map ι.hom).b = 𝟙 a :=
       (IsHomLift.eq_of_isHomLift (proj p x y) _ (Fiber.fiberInclusion.map ι.hom)).symm
     have hIdx : (p.chosenPullbacks.sliceFunctor x).map (𝟙 a)
@@ -498,9 +498,10 @@ private lemma toClass_bijective (a : Over U) : Function.Bijective (toClass p x y
     simp only [fiberInclusion_obj_mk, isoFst_obj', Iso.refl_hom, Category.comp_id,
       Category.id_comp] at h1
     simp only [fiberInclusion_obj_mk, isoSnd_obj'_hom, h1] at h2
-    have e1 : (m.down).1.1 ≫ 𝟙 ((p.chosenPullbacks.sliceFunctor y).obj a) = (m.down).1.1 :=
+    have e1 : (m.down).val.val ≫ 𝟙 ((p.chosenPullbacks.sliceFunctor y).obj a) = (m.down).val.val :=
       Category.comp_id _
-    have e2 : 𝟙 ((p.chosenPullbacks.sliceFunctor x).obj a) ≫ (m'.down).1.1 = (m'.down).1.1 :=
+    have e2 : 𝟙 ((p.chosenPullbacks.sliceFunctor x).obj
+        a) ≫ (m'.down).val.val = (m'.down).val.val :=
       Category.id_comp _
     refine ULift.ext (Subtype.ext (Subtype.ext ?_))
     rw [← e1, ← h2, e2]
@@ -585,7 +586,7 @@ noncomputable def isFiberedInSetoids_and_isoClassPresheaf_iso_isomPresheaf
       { e : (IsomPresheafTwoFibreProduct.proj p x y).isoClassPresheaf ≅
           p.isomPresheaf x y ⋙ uliftFunctor.{max u₁ v₁ u₂, v₂} //
         ∀ P : IsomPresheafTwoFibreProduct.Tot p x y,
-          (e.hom.app (op P.y) (isoClassMk _ ⟨P, rfl⟩)).down.1.1 = P.iso.inv.1 ≫ P.iso.hom.2 } :=
+          (e.hom.app (op P.y) (isoClassMk _ ⟨P, rfl⟩)).down.val.val = P.iso.inv.1 ≫ P.iso.hom.2 } :=
   ⟨IsomPresheafTwoFibreProduct.proj_isFiberedInSetoids p x y,
     IsomPresheafTwoFibreProduct.presheafIso p x y, fun P => by
     rw [IsomPresheafTwoFibreProduct.presheafIso_hom_app_isoClassMk p x y P]

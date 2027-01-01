@@ -70,6 +70,14 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_BirationalGenericStalk
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   (hY : IsAlgebraicSpace B S hS Y)
@@ -90,9 +98,9 @@ noncomputable def genericStalkSpec : BigFppfOver B S hS := by
   let R := T.presheaf.stalk z
   have hR : B.Contains (Spec R) := by
     have hcard : Cardinal.mk R ≤ T.size := by
-      let I : Type u := {V : T.affineOpens // z ∈ V.1}
-      let g : (i : I) × T.presheaf.obj (Opposite.op i.1.1) → R :=
-        fun i => (ConcreteCategory.hom (T.presheaf.germ i.1.1 z i.1.2)) i.2
+      let I : Type u := {V : T.affineOpens // z ∈ V.val}
+      let g : (i : I) × T.presheaf.obj (Opposite.op i.val.val) → R :=
+        fun i => (ConcreteCategory.hom (T.presheaf.germ i.1.val z i.1.property)) i.2
       have hg : Function.Surjective g := by
         intro r
         obtain ⟨V, hzV, hV, s, hs⟩ :=
@@ -100,16 +108,16 @@ noncomputable def genericStalkSpec : BigFppfOver B S hS := by
             T.isBasis_affineOpens T.presheaf z r
         exact ⟨⟨⟨⟨V, hV⟩, hzV⟩, s⟩, hs⟩
       calc
-        Cardinal.mk R ≤ Cardinal.mk ((i : I) × T.presheaf.obj (Opposite.op i.1.1)) :=
+        Cardinal.mk R ≤ Cardinal.mk ((i : I) × T.presheaf.obj (Opposite.op i.val.val)) :=
           Cardinal.mk_le_of_surjective hg
-        _ = Cardinal.sum (fun i : I => Cardinal.mk (T.presheaf.obj (Opposite.op i.1.1))) :=
+        _ = Cardinal.sum (fun i : I => Cardinal.mk (T.presheaf.obj (Opposite.op i.val.val))) :=
           Cardinal.mk_sigma _
         _ ≤ Cardinal.mk I * ⨆ i : I,
-            Cardinal.mk (T.presheaf.obj (Opposite.op i.1.1)) :=
+            Cardinal.mk (T.presheaf.obj (Opposite.op i.val.val)) :=
           Cardinal.sum_le_mk_mul_iSup _
         _ ≤ T.size * T.size :=
           mul_le_mul ((Cardinal.mk_subtype_le _).trans T.mk_affineOpens_le_size)
-            (ciSup_le' fun i => T.mk_sections_le_size i.1) (by positivity) (by positivity)
+            (ciSup_le' fun i => T.mk_sections_le_size i.val) (by positivity) (by positivity)
         _ = T.size := by rw [Cardinal.mul_eq_self T.aleph0_le_size]
     exact Scheme.size_Spec_lt_of_mk_le B.aleph0_lt_cutoff
       B.cutoff_isStrongPrelimit R U.left.property
@@ -159,7 +167,7 @@ private theorem algebraic_of_injective_ringHom
   have : Algebra.IsAlgebraic K M := halg
   exact Algebra.IsAlgebraic.of_ringHom_of_comp_eq (RingHom.id K) β
     (fun x => ⟨x, rfl⟩) hinj (by
-      show γ.comp (RingHom.id K) = β.comp α
+      change γ.comp (RingHom.id K) = β.comp α
       simpa using hcomp)
 
 private theorem algebraic_trans_of_ringHom
@@ -234,13 +242,12 @@ private theorem exists_genericPoint_specializes_of_isDecent
       η ∈ genericPoints (points B S hS X) ∧ η ⤳ x := by
   let : TopologicalSpace (points B S hS X) := pointTopology B S hS X
   have : QuasiSober (points B S hS X) :=
-    (stacksSober_iff_t0_and_quasiSober.mp
-      (stacksSober_points_of_isDecentSpace B S hS hX hdecentX)).2
+    quasiSober_points_of_isDecentSpace B S hS hX hdecentX
   obtain ⟨Z, hZ, hxZ⟩ :=
     exists_mem_irreducibleComponents_subset_of_isIrreducible (closure {x})
       isIrreducible_singleton.closure
   let η : genericPoints (points B S hS X) := genericPoints.ofComponent ⟨Z, hZ⟩
-  refine ⟨η.1, η.2, ?_⟩
+  refine ⟨η.val, η.property, ?_⟩
   rw [specializes_iff_mem_closure, (genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩).def]
   exact hxZ (subset_closure (Set.mem_singleton x))
 
@@ -265,8 +272,7 @@ private theorem exists_genericPoint_preimage_specializes
   let := pointTopology B S hS X
   let := pointTopology B S hS Y
   have : T0Space (points B S hS Y) :=
-    (stacksSober_iff_t0_and_quasiSober.mp
-      (stacksSober_points_of_isDecentSpace B S hS hY hdecentY)).1
+    t0Space_points_of_isDecentSpace B S hS hY hdecentY
   obtain ⟨η, hη, hηx⟩ :=
     exists_genericPoint_specializes_of_isDecent B S hS hX hdecentX x
   refine ⟨η, hη, ?_, hηx⟩
@@ -423,7 +429,7 @@ private theorem exists_section_fromGenericStalk_of_isBirational
         hfiniteY y hy := by
   have hdenseX := hasDenseRepresentableOpenSubspace_of_isDecentSpace B S hS hX hdecentX
   have hdenseY := hasDenseRepresentableOpenSubspace_of_isDecentSpace B S hS hY hdecentY
-  show ∃ s : yoneda.obj (genericStalkSpec B S hS hY hdenseY hfiniteY y hy) ⟶ X,
+  change ∃ s : yoneda.obj (genericStalkSpec B S hS hY hdenseY hfiniteY y hy) ⟶ X,
     s ≫ f = fromGenericStalk B S hS hY hdenseY hfiniteY y hy
   obtain ⟨x, hx, hxy, _⟩ := exists_genericPoint_preimage_of_isBirational
     B S hS hY hfiniteY y hy hX hdecentX hdecentY hfiniteX f hf
@@ -583,7 +589,7 @@ private theorem exists_etale_chart_through_chart
     MorphismProperty.relative_map (show Etale (T.map j) from inferInstance)
   have : P.IsStableUnderComposition := ⟨by
     intro A₁ A₂ A₃ f₁ f₂ hf₁ hf₂
-    show Etale (T.map (f₁ ≫ f₂))
+    change Etale (T.map (f₁ ≫ f₂))
     rw [T.map_comp]
     have : Etale (T.map f₁) := hf₁
     have : Etale (T.map f₂) := hf₂
@@ -674,7 +680,7 @@ private theorem hom_ext_of_comp_eq_of_isIso_stalkMap
   apply LocallyRingedSpace.forgetToSheafedSpace.map_injective
   apply SheafedSpace.hom_stalk_ext _ _ hbase
   intro t
-  show a.stalkMap t = (U.presheaf.stalkCongr _).hom ≫ b.stalkMap t
+  change a.stalkMap t = (U.presheaf.stalkCongr _).hom ≫ b.stalkMap t
   have := hg t
   apply (cancel_epi (g.stalkMap (a t))).mp
   rw [← Category.assoc, g.stalkMap_congr_point (a t) (b t) (hpoint t),
@@ -687,8 +693,7 @@ private theorem pointsMap_fromGenericStalk
     pointsMap B S hS _ (fromGenericStalk B S hS hY hdenseY hfiniteY y hy) p = y := by
   let := pointTopology B S hS Y
   have : T0Space (points B S hS Y) :=
-    (stacksSober_iff_t0_and_quasiSober.mp
-      (stacksSober_points_of_isDecentSpace B S hS hY hdecentY)).1
+    t0Space_points_of_isDecentSpace B S hS hY hdecentY
   let T := BigFppfOver.toScheme B S hS
   let d := schematicGenericChart B S hS hY hdenseY hfiniteY y hy
   let A := genericStalkSpec B S hS hY hdenseY hfiniteY y hy
@@ -711,7 +716,7 @@ private theorem pointsMap_fromGenericStalk
     ((pointTopologyFamily B S hS).continuous
       (isAlgebraicSpace_yoneda B S hS d.U) hY d.immersion)
   rw [d.mapsTo] at hsY
-  show pointsMap B S hS _ (yoneda.map q ≫ d.immersion) p = y
+  change pointsMap B S hS _ (yoneda.map q ≫ d.immersion) p = y
   rw [pointsMap_comp_apply]
   exact eq_of_specializes_genericPoint hy hsY
 
@@ -821,7 +826,7 @@ theorem isIso_pullback_snd_fromGenericStalk_of_isBirational
   let := pointTopology B S hS X
   have hdenseX := hasDenseRepresentableOpenSubspace_of_isDecentSpace B S hS hX hdecentX
   have hdenseY := hasDenseRepresentableOpenSubspace_of_isDecentSpace B S hS hY hdecentY
-  show IsIso (pullback.snd f (fromGenericStalk B S hS hY hdenseY hfiniteY y hy))
+  change IsIso (pullback.snd f (fromGenericStalk B S hS hY hdenseY hfiniteY y hy))
   obtain ⟨x, hx, hxy, _⟩ := exists_genericPoint_preimage_of_isBirational
     B S hS hY hfiniteY y hy hX hdecentX hdecentY hfiniteX f hf
   subst y
@@ -840,7 +845,7 @@ theorem isIso_pullback_snd_fromGenericStalk_of_isBirational
   let q := fromGenericStalk B S hS hY hdenseY hfiniteY _ hy
   let p := pullback.snd f q
   have hsplit : IsSplitEpi p := IsSplitEpi.mk' {
-    section_ := pullback.lift s (𝟙 _) (by simpa using hs)
+    section_ := pullback.lift s (𝟙 _) (by rw [Category.id_comp]; exact hs)
     id := pullback.lift_snd _ _ _ }
   have hm : Mono p := mono_pullback_snd_of_constant_points B S hS f x c d g hcomm hg q hfibre
     (pointsMap_fromGenericStalk B S hS hY hdenseY hfiniteY _ hy hdecentY)

@@ -78,7 +78,7 @@ theorem exists_family_of_forall_isLocalization_atPrime (A L : Type u) [CommRing 
         IsAtWorstNodalOfRelativeDimensionOne p ∧ ∀ s, IsStableFibreOfGenus g p s := by
   classical
   choose A' iR iAA' iA'L iT iL X p e he hP hF hLFP hN hS using
-    fun m : {m : Ideal A // m.IsMaximal} => @h m.1 m.2
+    fun m : {m : Ideal A // m.IsMaximal} => @h m.val m.property
   let jm : ∀ m, Spec (.of (A' m)) ⟶ Spec (.of A) :=
     fun m => Spec.map (CommRingCat.ofHom (algebraMap A (A' m)))
   let tm : ∀ m, Spec (.of L) ⟶ Spec (.of (A' m)) :=
@@ -88,18 +88,18 @@ theorem exists_family_of_forall_isLocalization_atPrime (A L : Type u) [CommRing 
     simp only [tm, jm, jL, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
       ← IsScalarTower.algebraMap_eq]
   have hjm : ∀ m, IsOpenImmersion (jm m) := fun m => by
-    have := m.2
-    exact isOpenImmersion_specMap_of_isLocalization_atPrime hfin m.1 (A' m)
+    have := m.property
+    exact isOpenImmersion_specMap_of_isLocalization_atPrime hfin m.val (A' m)
   have : IsOpenImmersion jL := isOpenImmersion_specMap_of_isFractionRing hfin L
   have htm : ∀ m, IsOpenImmersion (tm m) := fun m => by
     have : IsOpenImmersion (tm m ≫ jm m) := by
       rw [htj]
       infer_instance
     exact IsOpenImmersion.of_comp (tm m) (jm m)
-  have hrange : ∀ m (x : Spec (.of A)), x ∈ Set.range (jm m) ↔ x.asIdeal ≤ m.1 := by
+  have hrange : ∀ m (x : Spec (.of A)), x ∈ Set.range (jm m) ↔ x.asIdeal ≤ m.val := by
     intro m x
-    have := m.2
-    rw [range_specMap_of_isLocalization_atPrime m.1 (A' m)]
+    have := m.property
+    rw [range_specMap_of_isLocalization_atPrime m.val (A' m)]
     rfl
   let gm : ∀ m, C ⟶ X m := fun m => (e m).hom ≫ pullback.fst (p m) (tm m)
   have : ∀ m, IsOpenImmersion (gm m) := fun m => inferInstance
@@ -115,7 +115,7 @@ theorem exists_family_of_forall_isLocalization_atPrime (A L : Type u) [CommRing 
     exact ⟨⟨M, hM⟩⟩
   have hcov : ∀ x : Spec (.of A), ∃ m y, jm m y = x := by
     intro x
-    obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal x.asIdeal x.2.ne_top
+    obtain ⟨M, hM, hle⟩ := Ideal.exists_le_maximal x.asIdeal x.isPrime.ne_top
     obtain ⟨y, hy⟩ := (hrange ⟨M, hM⟩ x).mpr hle
     exact ⟨⟨M, hM⟩, y, hy⟩
   have hpre : ∀ m, q ⁻¹ᵁ (jm m).opensRange = (WideSpanGlue.ι X gm m).opensRange := fun m => by
@@ -123,11 +123,11 @@ theorem exists_family_of_forall_isLocalization_atPrime (A L : Type u) [CommRing 
       (U := Set.range (jm m)) (fun x => ⟨p m x, (Scheme.Hom.comp_apply _ _ _).symm⟩) ?_
     intro i hi x hx
     rw [Scheme.Hom.comp_apply] at hx
-    have := m.2
-    have := i.2
+    have := m.property
+    have := i.property
     obtain ⟨w, hw⟩ : jm i (p i x) ∈ Set.range jL := by
       rw [range_specMap_of_isFractionRing L]
-      exact eq_bot_of_le_of_le_of_ne (jm i (p i x)).2 ((hrange m _).mp hx)
+      exact eq_bot_of_le_of_le_of_ne (jm i (p i x)).isPrime ((hrange m _).mp hx)
         ((hrange i _).mp (Set.mem_range_self (p i x))) (fun h => hi (Subtype.ext h.symm))
     have hw' : tm i w = p i x := (jm i).isOpenEmbedding.injective (by
       rwa [← Scheme.Hom.comp_apply, htj])

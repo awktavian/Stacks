@@ -137,15 +137,15 @@ recognise it as a transpose.  `directImageDualDescent` uses no coevaluation and 
 theorem hasResolutionProperty_of_isSurjective_isFiniteLocallyFree_of_dualTwist (f : X ⟶ Y)
     (hsurj : IsSurjective B S hS f.hom) (hflf : IsFiniteLocallyFree B S hS f)
     (hdual : DirectImageDualDescent B S hS f)
-    (hX : HasResolutionProperty.{u, u} B S hS X.1 X.2) :
-    HasResolutionProperty.{u, u} B S hS Y.1 Y.2 := by
-  refine (hasResolutionProperty_iff B S hS Y.1 Y.2).mpr fun G hGft => ?_
+    (hX : HasResolutionProperty.{u, u} B S hS X.obj X.property) :
+    HasResolutionProperty.{u, u} B S hS Y.obj Y.property := by
+  refine (hasResolutionProperty_iff B S hS Y.obj Y.property).mpr fun G hGft => ?_
   have hpullQcoh := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f
     G.obj G.property
   have := isFiniteTypeOnSite_modulePullback B S hS f G.obj hGft
-  obtain ⟨E, hE, p, hp⟩ := (hasResolutionProperty_iff B S hS X.1 X.2).mp hX
+  obtain ⟨E, hE, p, hp⟩ := (hasResolutionProperty_iff B S hS X.obj X.property).mp hX
     (⟨(modulePullback B S hS f).obj G.obj, hpullQcoh⟩ :
-      QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+      QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
   have := hp
   have := SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite hE
   exact hdual hsurj hflf G.obj G.property hGft ((modulePushforward B S hS f).obj E)

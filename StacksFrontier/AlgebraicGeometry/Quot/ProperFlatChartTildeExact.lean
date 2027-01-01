@@ -45,8 +45,8 @@ theorem shortExact_map_modelTensorFunctor_of_isFlat_algebraOver {X : AlgebraicSp
     (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom)).IsLeftAdjoint := adj.isLeftAdjoint
   have := hSq.mono_f
   have := hSq.epi_g
-  have hcov : ∀ W, ∃ (I : Type u) (Vi : I → SmallModel.{u} (SmallEtale B S hS X.1))
-      (g' : ∀ i, Vi i ⟶ W), Sieve.ofArrows Vi g' ∈ smallEtaleModelTopology B S hS X.1 W ∧
+  have hcov : ∀ W, ∃ (I : Type u) (Vi : I → SmallModel.{u} (SmallEtale B S hS X.obj))
+      (g' : ∀ i, Vi i ⟶ W), Sieve.ofArrows Vi g' ∈ smallEtaleModelTopology B S hS X.obj W ∧
         ∀ i, let _ := baseRingSectionAlgebra ((baseRingHomOfMap g).comp
           (Scheme.ΓSpecIso (CommRingCat.of A)).inv.hom) (Opposite.op (Vi i))
           Module.Flat A

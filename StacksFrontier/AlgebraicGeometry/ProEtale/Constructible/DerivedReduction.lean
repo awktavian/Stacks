@@ -255,7 +255,7 @@ theorem minus_and_isConstructibleModuleSheaf'_homology_tensor_quotient_pow
     exact minus_and_isConstructibleModuleSheaf'_homology_obj₂ _ hT
       (minus_and_isConstructibleModuleSheaf'_homology_tensor_of_annihilated I K hK _
         (Stacks.ConstantSheaf.isFG_idealPowSuccQuot Λ I n)
-        (fun x a => Stacks.ConstantSheaf.smul_eq_zero_idealPowSuccQuot Λ I n a a.2 x)) ih
+        (fun x a => Stacks.ConstantSheaf.smul_eq_zero_idealPowSuccQuot Λ I n a a.property x)) ih
 
 /-- **Stacks 09BR.** Let `X` be a scheme, `Λ` a Noetherian ring, `I ⊆ Λ` an ideal and `K` an
 object of `D(X_proét, Λ)`. Set `Kₙ = K ⊗_Λ^L Λ/Iⁿ`, the derived extension of scalars of `K` along

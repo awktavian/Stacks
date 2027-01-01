@@ -183,7 +183,7 @@ theorem exists_isAdmissibleBlowup_opens_finitelyLocallyFree_surjective
       rw [← hxu]
       exact (D.mem_rankBase_iff r x (by rwa [hxu])).mpr hr
     obtain ⟨A, hAsub⟩ := hU.elim_finite_subcover (fun a : ℕ ↦ (D.rankBase a : Set S))
-      (fun a ↦ (D.rankBase a).2) hcover
+      (fun a ↦ (D.rankBase a).is_open') hcover
     refine ⟨A, fun x hx hgen r hr ↦ ?_⟩
     obtain ⟨a, haA, hxa⟩ := Set.mem_iUnion₂.mp (hAsub hx)
     exact freeAtPointOfRank_unique F hr ((D.mem_rankBase_iff a x hgen).mp hxa) ▸ haA

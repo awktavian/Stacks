@@ -102,10 +102,10 @@ public theorem lifts_henselizationFunctorData [Algebra.FiniteType k P]
       IsSmallExtension (CommRingCat.ofHom f.hom.toRingHom) →
         ∀ x : (ringDeformationBasedCategory Λ k P).p.Fiber A,
           (∃ (y' : (ringDeformationBasedCategory Λ k (henselization P J : Type w)).obj)
-              (g : y' ⟶ F.functor.obj x.1),
+              (g : y' ⟶ F.functor.obj x.val),
             (ringDeformationBasedCategory Λ k
               (henselization P J : Type w)).p.IsHomLift f g) →
-            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.1),
+            ∃ (x' : (ringDeformationBasedCategory Λ k P).obj) (h : x' ⟶ x.val),
               (ringDeformationBasedCategory Λ k P).p.IsHomLift f h := by
   intro B A f hsmall x hyp
   obtain ⟨y', g, hg⟩ := hyp

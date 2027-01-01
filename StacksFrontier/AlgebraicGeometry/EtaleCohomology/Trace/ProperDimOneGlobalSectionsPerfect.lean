@@ -51,6 +51,10 @@ degree two of a torsion sheaf; the Tor criterion
 * [Stacks Project, Tag 0A57](https://stacks.math.columbia.edu/tag/0A57)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry Abelian HomologicalComplex

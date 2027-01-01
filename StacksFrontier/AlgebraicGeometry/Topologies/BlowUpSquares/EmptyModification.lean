@@ -55,7 +55,7 @@ public theorem supportedSectionsIdeal_univ {X : Scheme.{u}} :
   rw [supportedSectionsIdeal_eq_complementKernel _ isClosed_univ]
   have : IsEmpty (Scheme.Opens.toScheme
       (⟨(Set.univ : Set X)ᶜ, isClosed_univ.isOpen_compl⟩ : X.Opens)) :=
-    ⟨fun x ↦ by simpa using x.2⟩
+    ⟨fun x ↦ by simpa using x.property⟩
   exact Scheme.ker_eq_top_of_isEmpty _
 
 /-- The unit ideal sheaf cuts out a closed subscheme of finite presentation: the unit ideal is

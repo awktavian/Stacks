@@ -109,7 +109,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-  (L : Modules.{u, u} B S hS X.1 X.2) [IsInvertibleModule X L]
+  (L : Modules.{u, u} B S hS X.obj X.property) [IsInvertibleModule X L]
 
 section Pairing
 
@@ -123,15 +123,16 @@ with the structure sheaf and of the structure sheaf with the tensor unit, which
 `AlgebraicGeometry.Space.modulesTensorUnit_eq` gives on the nose. -/
 def tensorObjIntTensorPowPairingIso (a b : ℤ) (hab : a + b = 0) :
     intTensorPowModule B S hS X L a ⊗ intTensorPowModule B S hS X L b ≅
-      𝟙_ (Modules.{u, u} B S hS X.1 X.2) :=
-  modulesTensorObjIso B S hS X.1 X.2 (intTensorPowModule B S hS X L a)
+      𝟙_ (Modules.{u, u} B S hS X.obj X.property) :=
+  modulesTensorObjIso B S hS X.obj X.property (intTensorPowModule B S hS X L a)
       (intTensorPowModule B S hS X L b) ≪≫
-    AlgebraicGeometry.SheafOfModules.tensorPowAddIsoSheaf (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L a b ≪≫
+    AlgebraicGeometry.SheafOfModules.tensorPowAddIsoSheaf (structureSheaf B S hS X.obj
+        X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L a b ≪≫
     eqToIso (congrArg (intTensorPowModule B S hS X L) hab) ≪≫
-    AlgebraicGeometry.SheafOfModules.tensorPowZeroIso (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L ≪≫
-    eqToIso (modulesTensorUnit_eq B S hS X.1 X.2).symm
+    AlgebraicGeometry.SheafOfModules.tensorPowZeroIso (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L ≪≫
+    eqToIso (modulesTensorUnit_eq B S hS X.obj X.property).symm
 
 /-- **The pairing of two tensor powers of opposite exponents**, in the
 `Stacks.SheafOfModules.Tensor.sheafTensor` spelling: `L^{⊗ a} ⊗ L^{⊗ b} ≅ 𝒪_X` when `a + b = 0`.
@@ -140,15 +141,15 @@ This is the addition law of Stacks 01CU,
 `AlgebraicGeometry.SheafOfModules.tensorPowZeroIso`. -/
 def sheafTensorIntTensorPowPairingIso (a b : ℤ) (hab : a + b = 0) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS X.1 X.2)).obj (intTensorPowModule B S hS X L a)).obj
+        (structureSheaf B S hS X.obj X.property)).obj (intTensorPowModule B S hS X L a)).obj
         (intTensorPowModule B S hS X L b) ≅
       SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
-  AlgebraicGeometry.SheafOfModules.tensorPowAddIsoSheaf (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L a b ≪≫
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
+  AlgebraicGeometry.SheafOfModules.tensorPowAddIsoSheaf (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L a b ≪≫
     eqToIso (congrArg (intTensorPowModule B S hS X L) hab) ≪≫
-    AlgebraicGeometry.SheafOfModules.tensorPowZeroIso (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L
+    AlgebraicGeometry.SheafOfModules.tensorPowZeroIso (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L
 
 /-- **`L^{⊗ n}` has a two-sided tensor inverse for the tensor product of
 `AlgebraicGeometry.Space.modulesMonoidalCategory`**, namely `L^{⊗ -n}`: the two pairings
@@ -167,7 +168,7 @@ def hasInverseIntTensorPowModule (n : ℤ) :
 arbitrary `𝒪_X`-module `ℱ`.  The associator moves the two powers together, the pairing
 `AlgebraicGeometry.Space.tensorObjIntTensorPowPairingIso` turns them into the tensor unit, and
 the right unitor removes it. -/
-def tensorObjIntTensorPowUntwistIso (F : Modules.{u, u} B S hS X.1 X.2) (n : ℤ) :
+def tensorObjIntTensorPowUntwistIso (F : Modules.{u, u} B S hS X.obj X.property) (n : ℤ) :
     (F ⊗ intTensorPowModule B S hS X L n) ⊗ intTensorPowModule B S hS X L (-n) ≅ F :=
   α_ F (intTensorPowModule B S hS X L n) (intTensorPowModule B S hS X L (-n)) ≪≫
     whiskerLeftIso F (tensorObjIntTensorPowPairingIso B S hS X L n (-n) (by ring)) ≪≫ ρ_ F
@@ -176,19 +177,19 @@ def tensorObjIntTensorPowUntwistIso (F : Modules.{u, u} B S hS X.1 X.2) (n : ℤ
 `(ℱ ⊗ L^{⊗ n}) ⊗ L^{⊗ -n} ≅ ℱ` for an arbitrary `𝒪_X`-module `ℱ`.  This is
 `AlgebraicGeometry.Space.tensorObjIntTensorPowUntwistIso` with both nestings read through the
 bridge `AlgebraicGeometry.Space.modulesTensorObjIso`. -/
-def sheafTensorIntTensorPowUntwistIso (F : Modules.{u, u} B S hS X.1 X.2) (n : ℤ) :
+def sheafTensorIntTensorPowUntwistIso (F : Modules.{u, u} B S hS X.obj X.property) (n : ℤ) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS X.1 X.2)).obj
+        (structureSheaf B S hS X.obj X.property)).obj
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).obj F).obj
+          (structureSheaf B S hS X.obj X.property)).obj F).obj
           (intTensorPowModule B S hS X L n))).obj
         (intTensorPowModule B S hS X L (-n)) ≅ F :=
-  (modulesTensorObjIso B S hS X.1 X.2
+  (modulesTensorObjIso B S hS X.obj X.property
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L n))
+        (structureSheaf B S hS X.obj X.property)).obj F).obj (intTensorPowModule B S hS X L n))
       (intTensorPowModule B S hS X L (-n))).symm ≪≫
     whiskerRightIso
-      (modulesTensorObjIso B S hS X.1 X.2 F (intTensorPowModule B S hS X L n)).symm
+      (modulesTensorObjIso B S hS X.obj X.property F (intTensorPowModule B S hS X L n)).symm
       (intTensorPowModule B S hS X L (-n)) ≪≫
     tensorObjIntTensorPowUntwistIso B S hS X L F n
 
@@ -202,14 +203,16 @@ module is invertible (`AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow`,
 and (2)), and tensoring on the right by an invertible sheaf of modules is an equivalence. -/
 instance isEquivalence_sheafTensorFlipObj_intTensorPowModule (n : ℤ) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).flip.obj
+      (structureSheaf B S hS X.obj X.property)).flip.obj
         (intTensorPowModule B S hS X L n)).IsEquivalence :=
-  haveI : AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) (intTensorPowModule B S hS X L n) :=
-    AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow (structureSheaf B S hS X.1 X.2).obj
-      (structureRingPresheaf_isSheaf B S hS X.1 X.2) L n
+  haveI : AlgebraicGeometry.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) (intTensorPowModule B S hS X L n) :=
+    AlgebraicGeometry.SheafOfModules.isInvertible_tensorPow (structureSheaf B S hS X.obj
+        X.property).obj
+      (structureRingPresheaf_isSheaf B S hS X.obj X.property) L n
   Stacks.SheafOfModules.isEquivalence_tensorRightFunctor_of_isInvertible
-    (structureSheaf B S hS X.1 X.2).obj (structureRingPresheaf_isSheaf B S hS X.1 X.2)
+    (structureSheaf B S hS X.obj X.property).obj (structureRingPresheaf_isSheaf B S hS X.obj
+        X.property)
     (intTensorPowModule B S hS X L n)
 
 /-- **`- ⊗ L^{⊗ n}` preserves epimorphisms**, in the
@@ -217,7 +220,7 @@ instance isEquivalence_sheafTensorFlipObj_intTensorPowModule (n : ℤ) :
 adjoint. -/
 instance preservesEpimorphisms_sheafTensorFlipObj_intTensorPowModule (n : ℤ) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).flip.obj
+      (structureSheaf B S hS X.obj X.property)).flip.obj
         (intTensorPowModule B S hS X L n)).PreservesEpimorphisms :=
   inferInstance
 
@@ -228,7 +231,7 @@ read off from joint surjectivity of the twisted ones — and it is not available
 `L^{⊗ n}` alone. -/
 instance reflectsEpimorphisms_sheafTensorFlipObj_intTensorPowModule (n : ℤ) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).flip.obj
+      (structureSheaf B S hS X.obj X.property)).flip.obj
         (intTensorPowModule B S hS X L n)).ReflectsEpimorphisms :=
   Functor.reflectsEpimorphisms_of_faithful _
 
@@ -236,13 +239,13 @@ instance reflectsEpimorphisms_sheafTensorFlipObj_intTensorPowModule (n : ℤ) :
 `Stacks.SheafOfModules.Tensor.sheafTensor` spelling.  Both directions of
 `CategoryTheory.Functor.epi_map_iff_epi` for an equivalence. -/
 theorem epi_sheafTensor_map_app_intTensorPowModule_iff (n : ℤ)
-    {F G : Modules.{u, u} B S hS X.1 X.2} (f : F ⟶ G) :
+    {F G : Modules.{u, u} B S hS X.obj X.property} (f : F ⟶ G) :
     Epi (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (structureSheaf B S hS X.1 X.2)).map f).app (intTensorPowModule B S hS X L n)) ↔
+        (structureSheaf B S hS X.obj X.property)).map f).app (intTensorPowModule B S hS X L n)) ↔
       Epi f :=
   Functor.epi_map_iff_epi
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).flip.obj (intTensorPowModule B S hS X L n)) f
+      (structureSheaf B S hS X.obj X.property)).flip.obj (intTensorPowModule B S hS X L n)) f
 
 section Monoidal
 
@@ -256,23 +259,19 @@ instance isEquivalence_tensorRight_intTensorPowModule (n : ℤ) :
   CategoryTheory.Equivalence.isEquivalence_functor
     (hasInverseIntTensorPowModule B S hS X L n).tensorRightEquivalence
 
-/-- **`- ⊗ L^{⊗ n}` preserves epimorphisms**, for the tensor product of
-`AlgebraicGeometry.Space.modulesMonoidalCategory`: it is an equivalence, hence a left
-adjoint. -/
-instance preservesEpimorphisms_tensorRight_intTensorPowModule (n : ℤ) :
-    (tensorRight (intTensorPowModule B S hS X L n)).PreservesEpimorphisms :=
-  inferInstance
-
 /-- **`- ⊗ L^{⊗ n}` reflects epimorphisms**, for the tensor product of
 `AlgebraicGeometry.Space.modulesMonoidalCategory`: it is an equivalence, hence faithful. -/
-instance reflectsEpimorphisms_tensorRight_intTensorPowModule (n : ℤ) :
+theorem reflectsEpimorphisms_tensorRight_intTensorPowModule (n : ℤ) :
     (tensorRight (intTensorPowModule B S hS X L n)).ReflectsEpimorphisms :=
   Functor.reflectsEpimorphisms_of_faithful _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.reflectsEpimorphisms_tensorRight_intTensorPowModule
 
 /-- **A morphism is an epimorphism exactly when its twist by `L^{⊗ n}` is**, for the tensor
 product of `AlgebraicGeometry.Space.modulesMonoidalCategory`. -/
 theorem epi_whiskerRight_intTensorPowModule_iff (n : ℤ)
-    {F G : Modules.{u, u} B S hS X.1 X.2} (f : F ⟶ G) :
+    {F G : Modules.{u, u} B S hS X.obj X.property} (f : F ⟶ G) :
     Epi (f ▷ intTensorPowModule B S hS X L n) ↔ Epi f :=
   Functor.epi_map_iff_epi (tensorRight (intTensorPowModule B S hS X L n)) f
 

@@ -37,7 +37,7 @@ which is zero or of total degree at most `dim Supp ℱ`. -/
 @[stacks 0BEM]
 theorem exists_eulerPolynomial_twistedSheaf_of_isProper (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)] [IsProper f]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)] [IsProper f]
     (F : X.Modules) (hF : _root_.SheafOfModules.IsCoherent F) :
     ∃ P : MvPolynomial (Fin r) ℚ,
       (P = 0 ∨ (P.totalDegree : WithBot ℕ∞) ≤

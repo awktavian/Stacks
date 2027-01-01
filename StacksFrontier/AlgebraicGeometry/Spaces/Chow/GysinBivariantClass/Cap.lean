@@ -42,9 +42,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] chartMeromorphicAlgebra
 attribute [local instance] pointTopology
 
@@ -65,8 +62,8 @@ of Stacks 0ER3 is, as a subfunctor, the inverse image of the vanishing locus of 
 underlying subfunctors of `AlgebraicGeometry.Space.pullbackDivisor_eq_vanishingLocus`. -/
 theorem vanishingLocus_pullbackGlobalSection :
     (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' q L)
-        (pullbackGlobalSection D p hp p' hp' q L σ)).1 =
-      (vanishingLocus D p hp L σ).1.preimage q.hom :=
+        (pullbackGlobalSection D p hp p' hp' q L σ)).val =
+      (vanishingLocus D p hp L σ).val.preimage q.hom :=
   (congrArg Subtype.val (pullbackDivisor_eq_vanishingLocus D p hp p' hp' q L σ hL)).symm
 
 end Vanishing
@@ -120,35 +117,37 @@ variable (D : BaseSpaceDimensionSituation.{u})
 include hqB in
 theorem vanishingLocusHom_comp_structure
     (g : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.toFunctor ⟶ (vanishingLocus D p hp L
-        σ).1.toFunctor) (hg : g ≫ (vanishingLocus D p hp L σ).1.ι = (vanishingLocus D p' hp'
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.toFunctor ⟶ (vanishingLocus D p hp L
+        σ).val.toFunctor) (hg : g ≫ (vanishingLocus D p hp L σ).val.ι = (vanishingLocus D p' hp'
           (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.ι ≫ q.hom) :
-    g ≫ (vanishingLocus D p hp L σ).1.ι ≫ p = (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp'
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.ι ≫ q.hom) :
+    g ≫ (vanishingLocus D p hp L σ).val.ι ≫ p = (vanishingLocus D p' hp'
+        (pullbackSheaf D p hp p' hp'
       q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.ι ≫ p' := by
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.ι ≫ p' := by
   rw [← Category.assoc, hg, Category.assoc, hqB]
 
 include hq in
 /-- The morphism `g : E' ⟶ E` of the square of Stacks 0ER3 over a proper `f` is proper. -/
 theorem isProper_vanishingLocusHom
     (g : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.toFunctor ⟶ (vanishingLocus D p hp L
-        σ).1.toFunctor) (hg : g ≫ (vanishingLocus D p hp L σ).1.ι = (vanishingLocus D p' hp'
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.toFunctor ⟶ (vanishingLocus D p hp L
+        σ).val.toFunctor) (hg : g ≫ (vanishingLocus D p hp L σ).val.ι = (vanishingLocus D p' hp'
           (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.ι ≫ q.hom) :
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.ι ≫ q.hom) :
     IsProper D.site D.base D.base_mem g := by
   have hE := isGood_vanishingLocus D p hp L σ
   have hE' := isGood_vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' q L)
     (pullbackGlobalSection D p hp p' hp' q L σ)
   refine isProper_of_comp_of_isSeparated D.site D.base D.base_mem hE'.1 hE.1 hp.1 g (vanishingLocus
-    D p hp L σ).1.ι ?_
-    (isSeparated_of_isClosedImmersion D.site D.base D.base_mem _ (vanishingLocus D p hp L σ).2.2)
+    D p hp L σ).val.ι ?_
+    (isSeparated_of_isClosedImmersion D.site D.base D.base_mem _
+        (vanishingLocus D p hp L σ).property.2)
   rw [hg]
   exact isProper_comp D.site D.base D.base_mem hE'.1 hp'.1 hp.1 _ _
     (isProper_of_isClosedImmersion D.site D.base D.base_mem hE'.1 hp'.1 _ (vanishingLocus D p' hp'
       (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).2.2) hq
+      (pullbackGlobalSection D p hp p' hp' q L σ)).property.2) hq
 
 include hL hqB hq in
 /-- **Stacks 0ER5 over the constructed Chow groups, at any map `g : E' ⟶ E` over `f`.**  In
@@ -160,21 +159,22 @@ The inclusion `i` is a monomorphism, so `g` is the projection
 `AlgebraicGeometry.Space.chowClassCanonical_sectionGysin_properPushforward_eq`. -/
 theorem chowClassCanonical_gysinCycleMap_properCyclePushforward
     (g : (vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.toFunctor ⟶ (vanishingLocus D p hp L
-        σ).1.toFunctor) (hg : g ≫ (vanishingLocus D p hp L σ).1.ι = (vanishingLocus D p' hp'
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.toFunctor ⟶ (vanishingLocus D p hp L
+        σ).val.toFunctor) (hg : g ≫ (vanishingLocus D p hp L σ).val.ι = (vanishingLocus D p' hp'
           (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.ι ≫ q.hom)
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.ι ≫ q.hom)
     (α' : CycleGroup D p' (k + 1)) :
-    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).1.ι ≫ p) (isGood_vanishingLocus D p
+    chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).val.ι ≫ p) (isGood_vanishingLocus D p
       hp L σ) k
         (gysinCycleMap D p (vanishingLocus D p hp L σ) (isGood_vanishingLocus D p hp L σ) k
           (sectionGysinRule D p hp L σ k hL)
           (properCyclePushforward D p' hp' p hp hqB hq.2.1.2 (k + 1) α')) =
-      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).1.ι ≫ p) (isGood_vanishingLocus D p
+      chowClassCanonical.{u + 1} D ((vanishingLocus D p hp L σ).val.ι ≫
+          p) (isGood_vanishingLocus D p
         hp L σ) k
         (properCyclePushforward D ((vanishingLocus D p' hp' (pullbackSheaf D p hp p' hp' q L)
-      (pullbackGlobalSection D p hp p' hp' q L σ)).1.ι ≫ p') (isGood_vanishingLocus D p' hp' _ _)
-        ((vanishingLocus D p hp L σ).1.ι ≫ p)
+      (pullbackGlobalSection D p hp p' hp' q L σ)).val.ι ≫ p') (isGood_vanishingLocus D p' hp' _ _)
+        ((vanishingLocus D p hp L σ).val.ι ≫ p)
           (isGood_vanishingLocus D p hp L σ)
           (vanishingLocusHom_comp_structure D p hp L σ p' hp' q hqB g hg)
           (isProper_vanishingLocusHom D p hp L σ p' hp' q hq g hg).2.1.2 k
@@ -183,7 +183,7 @@ theorem chowClassCanonical_gysinCycleMap_properCyclePushforward
             (sectionGysinRule D p' hp' _ (pullbackGlobalSection D p hp p' hp' q L σ) k
               (isInvertibleSheaf_pullbackSheaf D p hp p' hp' q L hL)) α')) := by
   have he : g = pullbackVanishingLocusProjection D p hp p' hp' q L σ hL :=
-    (cancel_mono (vanishingLocus D p hp L σ).1.ι).1
+    (cancel_mono (vanishingLocus D p hp L σ).val.ι).1
       (hg.trans (pullbackVanishingLocusProjection_comm D p hp p' hp' q L σ hL).symm)
   subst he
   exact chowClassCanonical_sectionGysin_properPushforward_eq D p hp p' hp' q hqB hq L σ hL k α'
@@ -225,16 +225,16 @@ pulled-back section with the fibre product, through `Z(g^*σ) = g^{-1}(E)`
 (`AlgebraicGeometry.Space.vanishingLocus_pullbackGlobalSection`) and the cartesian square of an
 inverse image (`CategoryTheory.Subfunctor.isPullback_preimage`). -/
 noncomputable def gysinTestVanishingLocusIso :
-    (ℤg).1.toFunctor ≅
-      Limits.pullback (vanishingLocus D p hp L σ).1.ι g :=
+    (ℤg).val.toFunctor ≅
+      Limits.pullback (vanishingLocus D p hp L σ).val.ι g :=
   eqToIso (congrArg Subfunctor.toFunctor (vanishingLocus_pullbackGlobalSection D p hp L σ hL
       (g ≫ p) hX' (ObjectProperty.homMk g))) ≪≫
-    (Subfunctor.isPullback_preimage g (vanishingLocus D p hp L σ).1).isoPullback
+    (Subfunctor.isPullback_preimage g (vanishingLocus D p hp L σ).val).isoPullback
 
 theorem gysinTestVanishingLocusIso_hom_snd :
     (gysinTestVanishingLocusIso D p hp L σ hL g hX').hom ≫
-        Limits.pullback.snd (vanishingLocus D p hp L σ).1.ι g =
-      (ℤg).1.ι := by
+        Limits.pullback.snd (vanishingLocus D p hp L σ).val.ι g =
+      (ℤg).val.ι := by
   rw [gysinTestVanishingLocusIso, Iso.trans_hom, Category.assoc, IsPullback.isoPullback_hom_snd,
     eqToIso.hom]
   exact eqToHom_comp_ι_of_eq D (vanishingLocus_pullbackGlobalSection D p hp L σ hL (g ≫ p) hX'
@@ -242,9 +242,9 @@ theorem gysinTestVanishingLocusIso_hom_snd :
 
 theorem gysinTestVanishingLocusIso_hom_comp_structure :
     (gysinTestVanishingLocusIso D p hp L σ hL g hX').hom ≫
-        Limits.pullback.fst (vanishingLocus D p hp L σ).1.ι g ≫
-          (vanishingLocus D p hp L σ).1.ι ≫ p =
-      (ℤg).1.ι ≫ g ≫ p := by
+        Limits.pullback.fst (vanishingLocus D p hp L σ).val.ι g ≫
+          (vanishingLocus D p hp L σ).val.ι ≫ p =
+      (ℤg).val.ι ≫ g ≫ p := by
   rw [← Category.assoc (Limits.pullback.fst _ _), Limits.pullback.condition, Category.assoc,
     ← Category.assoc, gysinTestVanishingLocusIso_hom_snd]
 
@@ -255,11 +255,11 @@ the pulled-back triple `(g^*ℒ, g^*σ, Z(g^*σ) → X')` of Stacks 0ER3
 along `AlgebraicGeometry.Space.gysinTestVanishingLocusIso` (an isomorphism is proper, so this is a
 proper pushforward of Stacks 0EQC), after the transport `k = (k - 1) + 1` of degrees. -/
 noncomputable def gysinBivariantCap
-    (hE' : D.IsGood (Limits.pullback.fst (vanishingLocus D p hp L σ).1.ι g ≫
-      (vanishingLocus D p hp L σ).1.ι ≫ p)) (k : ℤ) :
+    (hE' : D.IsGood (Limits.pullback.fst (vanishingLocus D p hp L σ).val.ι g ≫
+      (vanishingLocus D p hp L σ).val.ι ≫ p)) (k : ℤ) :
     chowGroupCanonical.{u + 1} D (g ≫ p) hX' k →+
-      chowGroupCanonical.{u + 1} D (Limits.pullback.fst (vanishingLocus D p hp L σ).1.ι g ≫
-        (vanishingLocus D p hp L σ).1.ι ≫ p) hE' (k - 1) :=
+      chowGroupCanonical.{u + 1} D (Limits.pullback.fst (vanishingLocus D p hp L σ).val.ι g ≫
+        (vanishingLocus D p hp L σ).val.ι ≫ p) hE' (k - 1) :=
   (chowGroupCanonicalProperPushforward.{u + 1} D _
       (isGood_vanishingLocus D (g ≫ p) hX' _ _) _ hE'
       (gysinTestVanishingLocusIso_hom_comp_structure D p hp L σ hL g hX')
@@ -275,8 +275,8 @@ noncomputable def gysinBivariantCap
 pushforward along `Z(g^*σ) ≅ E ×_X X'` of the Gysin cycle of Stacks 0ER1 of the pulled-back
 triple, at its own rule `AlgebraicGeometry.Space.sectionGysinRule`. -/
 theorem gysinBivariantCap_chowClassCanonical
-    (hE' : D.IsGood (Limits.pullback.fst (vanishingLocus D p hp L σ).1.ι g ≫
-      (vanishingLocus D p hp L σ).1.ι ≫ p)) (k : ℤ) (α : CycleGroup D (g ≫ p) k) :
+    (hE' : D.IsGood (Limits.pullback.fst (vanishingLocus D p hp L σ).val.ι g ≫
+      (vanishingLocus D p hp L σ).val.ι ≫ p)) (k : ℤ) (α : CycleGroup D (g ≫ p) k) :
     gysinBivariantCap D p hp L σ hL g hX' hE' k (chowClassCanonical.{u + 1} D (g ≫ p) hX' k α) =
       chowClassCanonical.{u + 1} D _ hE' (k - 1)
         (properCyclePushforward D _ (isGood_vanishingLocus D (g ≫ p) hX' _ _) _ hE'

@@ -44,15 +44,15 @@ public theorem isConstructibleFlatModuleSheaf_of_projective_etaleModuleStalk
   refine ⟨σ, fun i U' => ?_⟩
   obtain ⟨I, V, f, hcov, hloc⟩ := hσ i U'
   refine ⟨{j // Nonempty ((SmallEtale.toScheme B (σ.piece i).obj (σ.piece i).property).obj
-      (V j))}, fun j => V j.1, fun j => f j.1,
+      (V j))}, fun j => V j.val, fun j => f j.val,
     ofArrows_nonempty_mem_topology B (σ.piece i) V f hcov, fun j => ?_⟩
-  obtain ⟨E, hE, ⟨e⟩⟩ := hloc j.1
-  obtain ⟨v⟩ := j.2
+  obtain ⟨E, hE, ⟨e⟩⟩ := hloc j.val
+  obtain ⟨v⟩ := j.property
   let Y := σ.piece i
-  let t₀ := GeometricPoint.ofPoint ((SmallEtale.toScheme B Y.obj Y.property).obj (V j.1)) v
-  let t : GeometricPoint Y.obj := t₀.map (B.inclusion.map (V j.1).obj.hom)
+  let t₀ := GeometricPoint.ofPoint ((SmallEtale.toScheme B Y.obj Y.property).obj (V j.val)) v
+  let t : GeometricPoint Y.obj := t₀.map (B.inclusion.map (V j.val).obj.hom)
   let q := geometricPointSitePoint B Y.obj Y.property t
-  let y : q.fiber.obj (V j.1) := ⟨t₀.hom, rfl⟩
+  let y : q.fiber.obj (V j.val) := ⟨t₀.hom, rfl⟩
   let s := t.map (B.inclusion.map (σ.inclusion i))
   let eE : E ≅ (etaleModuleStalkFunctor.{u, max (u + 1) r, r} B X Λ s).obj F :=
     (GrothendieckTopology.Point.constantFiberIso _ _ (q.over y) E).symm ≪≫

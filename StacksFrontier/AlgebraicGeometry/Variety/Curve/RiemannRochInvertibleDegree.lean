@@ -83,7 +83,7 @@ theorem val_meromorphicDivisorCycle_eq (C : ChowSituation.{u}) {V : Scheme.{u}} 
     ((meromorphicDivisorCycle C q hq hM t).val : CycleGroup C q 0) =
       chernComponentCycle C q hq hM t := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
-  by_cases hx : ∃ Z : Stacks.Divisors.PrimeDivisor V, Z.genericPoint = x
+  by_cases hx : ∃ Z : AlgebraicGeometry.PrimeDivisor V, Z.genericPoint = x
   · obtain ⟨Z, rfl⟩ := hx
     rw [meromorphicDivisorCycle_genericPoint, chernComponentCycle_genericPoint]
   · rw [meromorphicDivisorCycle_eq_zero C q hq hM t x (not_exists.mp hx),
@@ -103,16 +103,16 @@ theorem componentDegree_eq_cycleDegree_firstChernComponentCycle
       cycleDegree (fieldChowSituation k) p (IsLocalRing.closedPoint k)
         (firstChernComponentCycle (fieldChowSituation k) p 0
           (firstChernComponentCycleRule (fieldChowSituation k) p 0 L)
-          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X)))
-          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.1)
-          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.2)) := by
+          (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X)))
+          (Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.val)
+          (schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.property)) := by
   classical
   set W : X.IdealSheafData :=
-    Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.1} : Set X))
+    Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({ξ.val} : Set X))
   have hWint : IsIntegral W.subscheme :=
-    Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.1
+    Scheme.IdealSheafData.isIntegral_subscheme_vanishingIdeal_closure ξ.val
   have hDim : schemeDeltaDimension (fieldChowSituation k) (W.subschemeι ≫ p) = ((1 : ℤ) : EInt) :=
-    schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.2
+    schemeDeltaDimension_vanishingIdeal_closure_eq_one k p ξ.property
   have hprop : IsProper (W.subschemeι ≫ p) := isProper_reducedComponentι_comp k p ξ
   have hcurve : IsCurve k (W.subschemeι ≫ p) := isCurve_reducedComponentι_comp k p ξ
   have hnoeth : IsLocallyNoetherian W.subscheme :=
@@ -123,7 +123,7 @@ theorem componentDegree_eq_cycleDegree_firstChernComponentCycle
       ((Scheme.Modules.pullback W.subschemeι).obj L) :=
     Stacks.RingedSpace.modulePullback_isInvertible_algebraicGeometry
       (Scheme.Hom.toLRSHom W.subschemeι).toShHom L ‹_›
-  have hM' : SheafOfModules.IsInvertible W.subscheme.presheaf W.subscheme.ringCatSheaf.2
+  have hM' : SheafOfModules.IsInvertible W.subscheme.presheaf W.subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback W.subschemeι).obj L) := hM
   have hrank : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback W.subschemeι).obj L) 1 :=

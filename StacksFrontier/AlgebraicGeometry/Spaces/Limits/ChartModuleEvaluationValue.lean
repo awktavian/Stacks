@@ -67,13 +67,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The value of a global section of a module on the small étale site at an object of the
 site.**  See the implementation notes of this file for why this is a definition. -/
 noncomputable def moduleSectionValue {Y : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (t : N.sections) (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (N : Modules.{u, u} B S hS Y.obj
+        Y.property) (t : N.sections) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     N.val.obj U :=
   t.val U
 
 /-- `AlgebraicGeometry.Space.moduleSectionValue` is the value of the section. -/
 theorem moduleSectionValue_eq_val {Y : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Y.1 Y.2) (t : N.sections) (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    (N : Modules.{u, u} B S hS Y.obj
+        Y.property) (t : N.sections) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     moduleSectionValue N t U = t.val U :=
   rfl
 
@@ -82,8 +84,8 @@ an inverse image along `f` followed by a comparison `ψ`, the value of `τ σ` o
 of a chart diagram `d` over `f` is the chart section map of `d` applied to the value of `σ` over
 its target chart. -/
 theorem moduleSectionValue_sectionsMap {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (N : Modules.{u, u} B S hS Y.1 Y.2)
-    (ψ : (modulePullback B S hS f).obj M ⟶ N) (d : ChartDiagram B S hS Y.1 Z.1 f.hom)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (N : Modules.{u, u} B S hS Y.obj Y.property)
+    (ψ : (modulePullback B S hS f).obj M ⟶ N) (d : ChartDiagram B S hS Y.obj Z.obj f.hom)
     (τ : M.sections → N.sections)
     (hτ : ∀ σ, τ σ = SheafOfModules.sectionsMap ψ (modulePullbackSections B S hS f M σ))
     (σ : M.sections) :
@@ -126,7 +128,7 @@ theorem moduleSectionValue_stageProjection (LC : AffineChartSystem.LimitBridge C
         (op (A.limitEtaleChart C LC hf₀)) =
       A.chartLimitInclusion C hf₀ F₀ LC hX i
         (moduleSectionValue (A.stageModule F₀ i) σ (op (A.stagesEtaleChart C hf₀ i))) :=
-  moduleSectionValue_sectionsMap (A.projection hX i.1) (A.stageModule F₀ i) (A.limitModule F₀ hX)
+  moduleSectionValue_sectionsMap (A.projection hX i.val) (A.stageModule F₀ i) (A.limitModule F₀ hX)
     (A.stageProjectionComparison F₀ hX i) (A.limitChartDiagram C hf₀ LC hX i)
     (A.stageProjection F₀ hX i) (A.stageProjection_eq F₀ hX i) σ
 
@@ -150,7 +152,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 theorem chartModuleEqualizerPresentation_apply_moduleSectionValue
     (hsurj : IsSurjective B S hS f₀) (hpb : IsPullback t (yoneda.map s) f₀ f₀) (i : A.Stages)
     (σ : A.stageSections F₀ i) :
-    (A.chartModuleEqualizerPresentation F₀ hf₀ hsurj hpb i σ).1
+    (A.chartModuleEqualizerPresentation F₀ hf₀ hsurj hpb i σ).val
       = moduleSectionValue (A.stageModule F₀ i) σ
           (op (A.stagesEtaleChart (A.chartSystem U₀ f₀) hf₀ i)) :=
   A.chartModuleEqualizerPresentation_apply_val F₀ hf₀ hsurj hpb i σ
@@ -161,7 +163,7 @@ theorem chartLimitModuleEqualizerPresentation_apply_moduleSectionValue
     (hX : IsAlgebraicSpace B S hS X) (hI : #A.I < B.cutoff.ord.cof)
     (hsurj : IsSurjective B S hS f₀) (hpb : IsPullback t (yoneda.map s) f₀ f₀)
     (σ : A.limitSections F₀ hX) :
-    (A.chartLimitModuleEqualizerPresentation F₀ hf₀ hX hI hsurj hpb σ).1
+    (A.chartLimitModuleEqualizerPresentation F₀ hf₀ hX hI hsurj hpb σ).val
       = moduleSectionValue (A.limitModule F₀ hX) σ
           (op (A.limitEtaleChart (A.chartSystem U₀ f₀) (A.chartLimitBridge U₀ f₀ hI) hf₀)) :=
   A.chartLimitModuleEqualizerPresentation_apply_val F₀ hf₀ hX hI hsurj hpb σ

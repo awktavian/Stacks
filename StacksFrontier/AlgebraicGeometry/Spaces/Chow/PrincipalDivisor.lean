@@ -669,7 +669,7 @@ theorem principalDivisorCycle_coe
     (d : DimensionFunction (points D.site D.base D.base_mem X))
     (hd : ∀ x, d x = D.deltaValue sX x) {n : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt)) :
-    (principalDivisorCycle D sX hX hdec emb f hf hfin hint d hd hn).1 =
+    (principalDivisorCycle D sX hX hdec emb f hf hfin hint d hd hn).val =
       principalDivisorCycleCoefficients D sX hX hdec emb f hf :=
   rfl
 

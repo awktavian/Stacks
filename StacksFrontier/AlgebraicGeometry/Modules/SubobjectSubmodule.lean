@@ -165,7 +165,7 @@ instance isIso_toRange (j : K ⟶ M) [Mono j] : IsIso (toRange j) := by
     rw [ConcreteCategory.isIso_iff_bijective]
     refine ⟨fun x y hxy => ?_, fun y => ?_⟩
     · exact PresheafOfModules.injective_of_mono j.val U (Subtype.ext_iff.mp hxy)
-    · obtain ⟨x, hx⟩ := y.2
+    · obtain ⟨x, hx⟩ := y.property
       exact ⟨x, Subtype.ext hx⟩
   have : IsIso ((SheafOfModules.forget R ⋙
       PresheafOfModules.toPresheaf R.obj).map (toRange j)) :=

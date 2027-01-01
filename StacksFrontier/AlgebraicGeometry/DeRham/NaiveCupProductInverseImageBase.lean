@@ -52,10 +52,8 @@ namespace Stacks.DeRhamDirectImage
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackTensor.modulePullback_preservesAntidiagonalCoproducts
 
-attribute [local implicit_reducible] structureSheafRing
-  StacksDraft.KFlat.modulePullback StacksDraft.KFlat.modulePushforward
-  Stacks.SheafOfModules.Tensor.ringSheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf TopCat.Sheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S)
 

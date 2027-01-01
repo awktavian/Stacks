@@ -45,12 +45,12 @@ comparison equivalences attach to an object `Z` of the small étale site of the 
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -83,42 +83,42 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Chart
 
-variable (U : SmallEtale B S hS X.1)
+variable (U : SmallEtale B S hS X.obj)
 
 /-- The étale chart of `X` that the two comparison equivalences attach to an object `Z` of the
 small étale site of the chart's scheme: the composite of the comparison of Stacks 04M0 with the
 comparison of a representable algebraic space and its scheme, evaluated at `Z`. -/
 abbrev chartOfComparison (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) : SmallEtale B S hS X.1 :=
-  ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.obj
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) : SmallEtale B S hS X.obj :=
+  ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.obj
     ((representedSmallEtaleEquivalence B S hS
-      ((SmallEtale.toOver B S hS X.1).obj U)).inverse.obj Z)).left
+      ((SmallEtale.toOver B S hS X.obj).obj U)).inverse.obj Z)).left
 
 /-- Sections of an `𝒪_X`-module over the chart `chartOfComparison B S hS X U Z`, with codomain
 the modules over the ring of sections at `Z` of the small étale site of the chart's scheme. -/
 abbrev chartSectionsCrossed (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⥤
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) ⥤
       ModuleCat.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U)).O).obj.obj (op Z)) :=
+        ((SmallEtale.toOver B S hS X.obj).obj U)).O).obj.obj (op Z)) :=
   SheafOfModules.evaluation.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
     (op (chartOfComparison B S hS X U Z))
 
 /-- The functor `chartSectionsCrossed B S hS X U Z` is additive. -/
 local instance additive_chartSectionsCrossed (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     (chartSectionsCrossed B S hS X U Z).Additive :=
   ⟨fun {_ _} _ _ => rfl⟩
 
 /-- The unbounded right derived functor of `AlgebraicGeometry.Space.chartSectionsCrossed` is
 derived sections of `𝒪_X` over the chart `chartOfComparison B S hS X U Z`. -/
 def derivedChartSectionsCrossedIso (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     Stacks.DerivedFunctor.totalRightDerived (chartSectionsCrossed B S hS X U Z) ≅
       Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections.{u + 1, u, u, u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
         (chartOfComparison B S hS X U Z) :=
   Iso.refl _
 
@@ -127,17 +127,18 @@ attach to the whole of the chart's scheme, followed by the restriction of scalar
 isomorphism of rings of sections. -/
 def derivedChartSectionsTopIso :
     Stacks.Cohomology.HypercohomologyEdge.derivedSections
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ≅
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) U ≅
       Stacks.Cohomology.HypercohomologyEdge.derivedSections
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           (openChartOfComparison B S hS X U ⊤) ⋙
         Stacks.Cohomology.HypercohomologyEdge.restrictScalarsDerived
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           (openChartOfComparisonTopIso B S hS X U).hom :=
-  haveI : IsIso (C := (smallEtaleRingedSite B S hS X.1 X.2).C)
+  haveI : IsIso (C := (smallEtaleRingedSite B S hS X.obj X.property).C)
       (openChartOfComparisonTopIso B S hS X U).hom := Iso.isIso_hom _
   Stacks.Cohomology.HypercohomologyEdge.derivedSectionsRestrictIso
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
     (openChartOfComparisonTopIso B S hS X U).hom
 
 end Chart
@@ -146,12 +147,12 @@ attribute [local instance] additive_chartSectionsCrossed
 
 section Slice
 
-variable (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
+variable (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
 
 /-- The functor `chartSectionsCrossed B S hS X U Z` is additive, for `U` an object of
 `(smallEtaleRingedSite B S hS X.1 X.2).C`. -/
 local instance additive_chartSectionsCrossedSlice (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     (chartSectionsCrossed B S hS X U Z).Additive :=
   additive_chartSectionsCrossed B S hS X U Z
 
@@ -159,31 +160,33 @@ local instance additive_chartSectionsCrossedSlice (Z : (representedSchemeRingedS
 reindexing of Stacks 04M0, followed by the derived reindexing along the comparison of the
 represented algebraic space with its scheme, followed by derived sections at `Z`. -/
 abbrev chartTransportDerived (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     DerivedCategory (SheafOfModules.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) ⥤
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) ⥤
       DerivedCategory (ModuleCat.{u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).O).obj.obj (op Z))) :=
+          ((SmallEtale.toOver B S hS X.obj).obj U)).O).obj.obj (op Z))) :=
   Stacks.DerivedFunctor.totalRightDerived
       (SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U) ⋙
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) U) ⋙
     ((chartSliceReindex B S hS X U).mapDerivedCategory ⋙
       ((representedSchemeReindex B S hS
-          ((SmallEtale.toOver B S hS X.1).obj U)).mapDerivedCategory ⋙
+          ((SmallEtale.toOver B S hS X.obj).obj U)).mapDerivedCategory ⋙
         Stacks.DerivedFunctor.totalRightDerived
           (SheafOfModules.evaluation.{u}
             (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-              ((SmallEtale.toOver B S hS X.1).obj U)).O) (op Z))))
+              ((SmallEtale.toOver B S hS X.obj).obj U)).O) (op Z))))
 
 /-- The unbounded right derived functor of sections through the whole chart transport is the
 unbounded right derived functor of sections of `𝒪_X` over the étale chart that the two comparison
 equivalences attach to `Z`. -/
 def derivedChartTransportChartIso (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     Stacks.DerivedFunctor.totalRightDerived
         (SheafOfModules.overFunctor.{u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⋙
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O) U ⋙
           chartTransportSections B S hS X U Z) ≅
       Stacks.DerivedFunctor.totalRightDerived (chartSectionsCrossed B S hS X U Z) :=
   Stacks.DerivedFunctor.totalRightDerivedIsoOfIso _ (chartTransportSectionsIso B S hS X U Z)
@@ -193,7 +196,7 @@ the derived restriction to the slice at `U`, followed by the derived reindexing 
 followed by the derived reindexing along the comparison of the represented algebraic space with its
 scheme, followed by derived sections at `Z`. -/
 def derivedChartTransportSectionsChartIso (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     Stacks.DerivedFunctor.totalRightDerived (chartSectionsCrossed B S hS X U Z) ≅
       chartTransportDerived B S hS X U Z :=
   (derivedChartTransportChartIso B S hS X U Z).symm ≪≫ derivedChartTransportIso B S hS X U Z

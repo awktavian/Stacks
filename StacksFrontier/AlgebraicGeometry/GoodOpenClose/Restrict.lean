@@ -65,8 +65,7 @@ namespace Stacks.AlgebraicGeometry.GoodOpenClose
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-! ### Transporting a trivialization along an open immersion -/
 
@@ -138,10 +137,10 @@ theorem isInvertible_restrictFunctor_of_trivialization {X : Scheme.{u}} (U : X.O
     (M : X.Modules) {I : Type u} (Y : I → U.toScheme.Opens) (hY : iSup Y = ⊤)
     (t : ∀ i, Stacks.SheafDescent.Trivialization U.toScheme.presheaf
       ((Scheme.Modules.restrictFunctor U.ι).obj M).val (Y i)) :
-    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
+    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.property
       ((Scheme.Modules.restrictFunctor U.ι).obj M) :=
   Stacks.SheafDescent.isInvertible_of_trivialization U.toScheme.presheaf
-    U.toScheme.ringCatSheaf.2 _ ((Opens.coversTop_iff _ Y).mpr
+    U.toScheme.ringCatSheaf.property _ ((Opens.coversTop_iff _ Y).mpr
       (TopologicalSpace.IsOpenCover.mk hY)) t
 
 /-- If a family `Y` of opens covers the open subscheme `U` and `M` is sectionwise trivial over
@@ -150,9 +149,9 @@ theorem isInvertible_pullback_of_trivializing_cover {X : Scheme.{u}} (U : X.Open
     (M : X.Modules) {I : Type u} (Y : I → U.toScheme.Opens) (hY : iSup Y = ⊤)
     (V : I → X.Opens) (hV : ∀ i, Y i ≤ U.ι ⁻¹ᵁ V i)
     (t : ∀ i, Stacks.SheafDescent.Trivialization X.presheaf M.val (V i)) :
-    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.2
+    SheafOfModules.IsInvertible U.toScheme.presheaf U.toScheme.ringCatSheaf.property
       ((Scheme.Modules.pullback U.ι).obj M) :=
-  isInvertible_of_iso U.toScheme.presheaf U.toScheme.ringCatSheaf.2
+  isInvertible_of_iso U.toScheme.presheaf U.toScheme.ringCatSheaf.property
     ((Scheme.Modules.restrictFunctorIsoPullback U.ι).app M)
     (isInvertible_restrictFunctor_of_trivialization U M Y hY
       fun i => (trivRestrict U M (t i)).comp (homOfLE (hV i)))

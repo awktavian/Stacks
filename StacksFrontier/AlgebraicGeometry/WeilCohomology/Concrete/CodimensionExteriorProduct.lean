@@ -60,7 +60,7 @@ def partProdIncl (n : ℕ) (d : Fin (n + 1)) :
       (dimPart (prodBase sX sY) n).toScheme :=
   IsOpenImmersion.lift (dimPart (prodBase sX sY) n).ι (partProdMap sX sY d (n - d)) (by
     have h := range_partProdMap_subset k sX sY d (n - d)
-    rw [Nat.add_sub_cancel' (Nat.lt_succ_iff.1 d.2)] at h
+    rw [Nat.add_sub_cancel' (Nat.lt_succ_iff.1 d.isLt)] at h
     rwa [Scheme.Opens.range_ι])
 
 /-- Composing `partProdIncl` with the inclusion `(X ×_k Y)_n ⟶ X ×_k Y` gives the product
@@ -81,7 +81,7 @@ the structure morphism of `(X ×_k Y)_n`, it is the structure morphism of `X_d �
 theorem partProdIncl_comp_partBase (n : ℕ) (d : Fin (n + 1)) :
     partProdIncl k sX sY n d ≫ partBase (prodBase sX sY) n =
       prodBase (partBase sX d) (partBase sY (n - d)) := by
-  show partProdIncl k sX sY n d ≫ (dimPart (prodBase sX sY) n).ι ≫ prodBase sX sY = _
+  change partProdIncl k sX sY n d ≫ (dimPart (prodBase sX sY) n).ι ≫ prodBase sX sY = _
   rw [partProdIncl_ι_assoc, partProdMap_comp_prodBase]
 
 /-- For `X` and `Y` proper over `k`, the morphism `partProdIncl` is proper. -/
@@ -111,7 +111,7 @@ theorem isClopenDecomposition_partProdIncl (n : ℕ) :
       Scheme.Hom.comp_apply, Scheme.Hom.comp_apply] at h1
     have := (isClopenDecomposition_dimPart sX).eq_of_mem (h1 ▸ opens_ι_apply_mem _ _)
       (opens_ι_apply_mem (dimPart sX d'.down) _)
-    exact hdd' (ULift.ext _ _ (Fin.ext this))
+    exact hdd' (ULift.ext (Fin.ext this))
   iSup_eq_top := by
     refine eq_top_iff.2 fun z _ ↦ ?_
     set z' := (dimPart (prodBase sX sY) n).ι z
@@ -144,7 +144,7 @@ def codimensionExteriorTerm (i j : ℤ) (n : ℕ) (d : Fin (n + 1)) :
       (partProdIncl k sX sY n d) (partProdIncl_comp_partBase k sX sY n d) _
       (properPushforwardDescends _ _ _ _ _ _)
       (chowGroupDegreeEquiv _ _
-        (by have := d.2; push_cast [Nat.cast_sub (Nat.lt_succ_iff.1 this)]; ring)
+        (by have := d.isLt; push_cast [Nat.cast_sub (Nat.lt_succ_iff.1 this)]; ring)
         (chowExteriorProduct (fieldChowSituation k)
             (Stacks.Chow.fieldChowSituation_dimensionFunction_of_isClosed k)
           (partBase sX d) (partBase sY (n - d)) ((d : ℕ) - i) ((n - d : ℕ) - j)

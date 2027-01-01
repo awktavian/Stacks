@@ -129,7 +129,7 @@ public theorem exists_family_lt_cutoff_not_nonempty_algebraicSheafCoproduct :
       Cardinal.preBeth (a : Ordinal.{u}) < B.cutoff := by
     intro a
     rw [hcut, singularCutoff]
-    exact Cardinal.preBeth_strictMono a.2
+    exact Cardinal.preBeth_strictMono a.property
   choose T hT using fun i : Shrink.{u} (Set.Iio (ω₁ : Ordinal.{u})) =>
     BigFppfOver.exists_size_ge B _ hS hne
       (max (Spec (CommRingCat.of (ULift.{u} ℤ))).size

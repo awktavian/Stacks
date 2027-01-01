@@ -93,14 +93,14 @@ ideal and whose residue field is finite separable over the residue field of `Spe
 theorem forall_unramifiedAt_toScheme_map_rep_snd_comp_of_eq_vanishingSubfunctor
     {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y) {r : ℕ}
     (f : Fin r → (SheafOfModules.unit (Space.structureRingSheaf B S hS Y)).sections)
-    (U : Space.SmallEtale B S hS Y.1) (W : Space.SmallEtale B S hS X.1)
-    (p : W.1.left ⟶ U.1.left) (hp : yoneda.map p ≫ U.1.hom = W.1.hom ≫ g.hom)
+    (U : Space.SmallEtale B S hS Y.obj) (W : Space.SmallEtale B S hS X.obj)
+    (p : W.obj.left ⟶ U.obj.left) (hp : yoneda.map p ≫ U.obj.hom = W.obj.hom ≫ g.hom)
     (hW : IsAffine (Space.chartScheme W))
     {k : Type u} [Field k] (hk : B.Contains (Spec (.of k))) (toBase : Spec (.of k) ⟶ S)
-    (β : W.1.left ⟶ fieldPointObject B S hS k hk toBase)
+    (β : W.obj.left ⟶ fieldPointObject B S hS k hk toBase)
     (π : Space.chartScheme W ⟶ Spec (.of k)) (hπ : (BigFppfOver.toScheme B S hS).map β = π)
-    (Z : Space.ClosedSubspaces B S hS X.1)
-    (hZ : Z.1 = Space.vanishingSubfunctor B S hS X fun i =>
+    (Z : Space.ClosedSubspaces B S hS X.obj)
+    (hZ : Z.val = Space.vanishingSubfunctor B S hS X fun i =>
       Space.globalFunctionsMap B S hS g (f i))
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map β)]
     (w : Space.chartScheme W)
@@ -112,10 +112,10 @@ theorem forall_unramifiedAt_toScheme_map_rep_snd_comp_of_eq_vanishingSubfunctor
           ((Space.chartScheme W).residueField w) ∧
         Algebra.IsSeparable ((Spec (.of k)).residueField (π w))
           ((Space.chartScheme W).residueField w)) :
-    ∀ z : (BigFppfOver.toScheme B S hS).obj (Z.2.2.rep.pullback W.1.hom),
+    ∀ z : (BigFppfOver.toScheme B S hS).obj (Z.property.2.rep.pullback W.obj.hom),
       Space.chartBaseChangeHom B S hS X Z W z = w →
         _root_.AlgebraicGeometry.UnramifiedAt
-          ((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd W.1.hom ≫ β)) z := by
+          ((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd W.obj.hom ≫ β)) z := by
   subst hπ
   have hZ' : Z = Space.vanishingSubspace B S hS X fun i =>
     Space.globalFunctionsMap B S hS g (f i) := Subtype.ext hZ
@@ -124,7 +124,7 @@ theorem forall_unramifiedAt_toScheme_map_rep_snd_comp_of_eq_vanishingSubfunctor
   subst hzw
   have : LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map
       ((Space.vanishingSubspace B S hS X fun i =>
-        Space.globalFunctionsMap B S hS g (f i)).2.2.rep.snd W.1.hom ≫ β)) := by
+        Space.globalFunctionsMap B S hS g (f i)).property.2.rep.snd W.obj.hom ≫ β)) := by
     rw [Functor.map_comp]
     infer_instance
   exact Space.unramifiedAt_of_eq_chartBaseChangeHom_globalFunctionsMap_comp B S hS g f U W p hp

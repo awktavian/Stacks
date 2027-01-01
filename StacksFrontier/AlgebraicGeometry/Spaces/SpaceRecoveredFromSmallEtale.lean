@@ -70,8 +70,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The chart of a composite chart, followed by a morphism of algebraic spaces.**  Both sides
 are the morphism of algebraic spaces on the composite of the underlying presheaf maps. -/
-theorem etaleChartToSpace_comp_homMk {A : BigFppfOver B S hS} (c : yoneda.obj A ⟶ X.1)
-    (l : X.1 ⟶ Y.1) :
+theorem etaleChartToSpace_comp_homMk {A : BigFppfOver B S hS} (c : yoneda.obj A ⟶ X.obj)
+    (l : X.obj ⟶ Y.obj) :
     etaleChartToSpace B S hS c ≫ (ObjectProperty.homMk l : X ⟶ Y) =
       (ObjectProperty.homMk (c ≫ l) : yonedaSpace B S hS A ⟶ Y) :=
   rfl
@@ -96,21 +96,21 @@ theorem exists_inducesSmallEtaleRingedToposHom (hψ : ψ.IsLocallyRinged)
         (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS Y)) ψ)
       (smallEtaleRingedToposHom B S hS (toBaseSpace B S hS X))) :
     ∃ k : X ⟶ Y, InducesSmallEtaleRingedToposHom B S hS k ψ := by
-  obtain ⟨A, b, hsurj, haet⟩ := X.2.exists_atlas
+  obtain ⟨A, b, hsurj, haet⟩ := X.property.exists_atlas
   have hb : IsEtale B S hS b := (isEtale_iff_presheaf_of_yoneda B S hS b).2 haet
   obtain ⟨l, hl⟩ :=
     exists_hom_induces_chartwise_affineCharts B S hS X Y ψ hψ hbase A b hb hsurj
   refine ⟨ObjectProperty.homMk l, inducesSmallEtaleRingedToposHom_of_cofinal B S hS ψ
     (ObjectProperty.homMk l)
-    (fun T c => HasSomeChartSection B S hS X.1
-        (fun W : {W : SmallEtale B S hS Y.1 //
+    (fun T c => HasSomeChartSection B S hS X.obj
+        (fun W : {W : SmallEtale B S hS Y.obj //
             IsAffine ((BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS Y.1).obj W))} =>
-          ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y W.1)) T c ∧
+              ((SmallEtale.toOver B S hS Y.obj).obj W))} =>
+          ψ.toToposHom.inverseImage.obj (smallEtaleChartSheaf B S hS Y W.val)) T c ∧
       ∃ r : T ⟶ A, yoneda.map r ≫ b = c)
     (IsCofinalChartFamily.and B S hS
       (isCofinalChartFamily_inverseImage_smallEtaleChartSheaf_ringedToposHom B S hS ψ _
-        (SmallEtale.coversTop_affineCharts B S hS Y.1))
+        (SmallEtale.coversTop_affineCharts B S hS Y.obj))
       (isCofinalChartFamily_factorsThrough B S hS X A b hb hsurj)
       fun T R r c h => factorsThrough_comp B S hS X b r c h)
     ?_⟩

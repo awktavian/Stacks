@@ -519,7 +519,7 @@ the comparison arrow and applies the right-Kan-extension counit. -/
 public def pushforwardCone (p : X ⥤ C) (f : U ⥤ X) (c : p.ChoiceOfPullbacks)
     {V : C} (x : p.Fiber V) (F : Uᵒᵖ ⥤ AddCommGrpCat.{max uU uX uC vU vX vC w}) :
     Cone ((TwoFibreProductOver.snd (Over.forget V) (f ⋙ p) p (c.sliceFunctor x) f).op ⋙ F) where
-  pt := (f.op.ran.obj F).obj (op x.1)
+  pt := (f.op.ran.obj F).obj (op x.val)
   π :=
     { app := fun P => (f.op.ran.obj F).map (P.unop.iso.inv ≫ c.map P.unop.x.hom x).op ≫
         (f.op.ranCounit.app F).app (op P.unop.y)
@@ -555,7 +555,7 @@ public def isLimitPushforwardCone (p : X ⥤ C) (f : U ⥤ X) (hp : p.IsFiberedI
     IsLimit (pushforwardCone p f c x F) := by
   let H := forget AddCommGrpCat.{max uU uX uC vU vX vC w}
   let α := H.rightKanExtensionCompIsoOfPreserves F f.op
-  let E := ((Iso.toEquiv (α.app (op x.1))).trans
+  let E := ((Iso.toEquiv (α.app (op x.val))).trans
     (Presheaf.pushforwardSectionsEquiv (f ⋙ p) p f hp rfl c x (F ⋙ H))).trans
       (Presheaf.globalSectionsEquivSections _)
   apply isLimitOfReflects H
@@ -566,20 +566,20 @@ public def isLimitPushforwardCone (p : X ⥤ C) (f : U ⥤ X) (hp : p.IsFiberedI
     apply Subtype.ext
     funext P
     have h := Presheaf.pushforwardSectionsEquiv_apply
-      (f ⋙ p) p f hp rfl c x (F ⋙ H) ((α.hom.app (op x.1)) s) P.unop
+      (f ⋙ p) p f hp rfl c x (F ⋙ H) ((α.hom.app (op x.val)) s) P.unop
     change _ = ((Presheaf.globalSectionsEquivSections _)
       (Presheaf.pushforwardSectionsEquiv (f ⋙ p) p f hp rfl c x (F ⋙ H)
-        ((α.hom.app (op x.1)) s))).1 P
+        ((α.hom.app (op x.val)) s))).val P
     rw [h]
     have hn := α.hom.naturality (P.unop.iso.inv ≫ c.map P.unop.x.hom x).op
     change H.map ((f.op.ran.obj F).map (P.unop.iso.inv ≫ c.map P.unop.x.hom x).op) ≫
-      α.hom.app (op (f.obj P.unop.y)) = α.hom.app (op x.1) ≫
+      α.hom.app (op (f.obj P.unop.y)) = α.hom.app (op x.val) ≫
       (f.op.ran.obj (F ⋙ H)).map (P.unop.iso.inv ≫ c.map P.unop.x.hom x).op at hn
     have hf := H.rightKanExtensionCompIsoOfPreserves_hom_fac_app F f.op (op P.unop.y)
     change α.hom.app (op (f.obj P.unop.y)) ≫
       (f.op.ranCounit.app (F ⋙ H)).app (op P.unop.y) =
       H.map ((f.op.ranCounit.app F).app (op P.unop.y)) at hf
-    change _ = ((α.hom.app (op x.1) ≫
+    change _ = ((α.hom.app (op x.val) ≫
       (f.op.ran.obj (F ⋙ H)).map (P.unop.iso.inv ≫ c.map P.unop.x.hom x).op ≫
       (f.op.ranCounit.app (F ⋙ H)).app (op P.unop.y)) s)
     rw [← Category.assoc, ← hn, Category.assoc, hf]
@@ -592,7 +592,7 @@ of the Čech complex of the base-changed covering. -/
 public def termSectionsIso (p : X ⥤ C) (f : U ⥤ X) (hp : p.IsFiberedInGroupoids)
     (c : p.ChoiceOfPullbacks) {V : C} (x : p.Fiber V)
     (F : Xᵒᵖ ⥤ AddCommGrpCat.{max uU uX uC vU vX vC w}) (n : ℕ) :
-    (term.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F n).obj (op x.1) ≅
+    (term.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F n).obj (op x.val) ≅
       Cech.term (Over.forget V)
         (TwoFibreProductOver.fst (Over.forget V) (f ⋙ p) p (c.sliceFunctor x) f)
         ((c.sliceFunctor x).op ⋙ F) n :=
@@ -641,7 +641,7 @@ public theorem termSectionsIso_π (p : X ⥤ C) (f : U ⥤ X) (hp : p.IsFiberedI
 public theorem termSectionsIso_comp_reindexMap (p : X ⥤ C) (f : U ⥤ X)
     (hp : p.IsFiberedInGroupoids) (c : p.ChoiceOfPullbacks) {V : C} (x : p.Fiber V)
     (F : Xᵒᵖ ⥤ AddCommGrpCat.{max uU uX uC vU vX vC w}) {m n : ℕ} (φ : ⦋m⦌ ⟶ ⦋n⦌) :
-    (reindexMap.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F φ).app (op x.1) ≫
+    (reindexMap.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F φ).app (op x.val) ≫
         (termSectionsIso p f hp c x F n).hom =
       (termSectionsIso p f hp c x F m).hom ≫
         Cech.reindexMap (Over.forget V)
@@ -664,7 +664,7 @@ public def complexSectionsIso (p : X ⥤ C) (f : U ⥤ X) (hp : p.IsFiberedInGro
     (c : p.ChoiceOfPullbacks) {V : C} (x : p.Fiber V)
     (F : Xᵒᵖ ⥤ AddCommGrpCat.{max uU uX uC vU vX vC w}) :
     (((evaluation Xᵒᵖ AddCommGrpCat.{max uU uX uC vU vX vC w}).obj
-          (op x.1)).mapHomologicalComplex (ComplexShape.up ℕ)).obj
+          (op x.val)).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (complex.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F) ≅
       Cech.complex (Over.forget V)
         (TwoFibreProductOver.fst (Over.forget V) (f ⋙ p) p (c.sliceFunctor x) f)
@@ -678,7 +678,7 @@ public def complexSectionsIso (p : X ⥤ C) (f : U ⥤ X) (hp : p.IsFiberedInGro
         (Cech.complex (Over.forget V)
           (TwoFibreProductOver.fst (Over.forget V) (f ⋙ p) p (c.sliceFunctor x) f)
           ((c.sliceFunctor x).op ⋙ F)).d i (i + 1) =
-      ((evaluation Xᵒᵖ AddCommGrpCat.{max uU uX uC vU vX vC w}).obj (op x.1)).map
+      ((evaluation Xᵒᵖ AddCommGrpCat.{max uU uX uC vU vX vC w}).obj (op x.val)).map
         ((complex.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F).d i (i + 1)) ≫
           (termSectionsIso p f hp c x F (i + 1)).hom
     rw [Cech.complex_d, complex_d]
@@ -697,7 +697,7 @@ public theorem complexSectionsIso_π (p : X ⥤ C) (f : U ⥤ X) (hp : p.IsFiber
     (F : Xᵒᵖ ⥤ AddCommGrpCat.{max uU uX uC vU vX vC w}) (n : ℕ)
     (a : Tuple (Over.forget V)
       (TwoFibreProductOver.fst (Over.forget V) (f ⋙ p) p (c.sliceFunctor x) f) n)
-    (s : (term.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F n).obj (op x.1)) :
+    (s : (term.{vU, vX, vC, uU, uX, uC, max uC vC vU w} p f F n).obj (op x.val)) :
     ((complexSectionsIso p f hp c x F).hom.f n ≫
         limit.π ((Tuple.projection (Over.forget V)
           (TwoFibreProductOver.fst (Over.forget V) (f ⋙ p) p (c.sliceFunctor x) f) n).op ⋙
@@ -721,14 +721,14 @@ public theorem complexSectionsIso_naturality (p : X ⥤ C) (f : U ⥤ X)
     (hp : p.IsFiberedInGroupoids) (c : p.ChoiceOfPullbacks) {V : C} (x : p.Fiber V)
     (F G : Xᵒᵖ ⥤ AddCommGrpCat.{max uU uX uC vU vX vC w}) (η : F ⟶ G) (n : ℕ) :
     ((Tuple.projection p f n).op.ran.map
-          (Functor.whiskerLeft (Tuple.projection p f n).op η)).app (op x.1) ≫
+          (Functor.whiskerLeft (Tuple.projection p f n).op η)).app (op x.val) ≫
         (complexSectionsIso p f hp c x G).hom.f n =
       (complexSectionsIso p f hp c x F).hom.f n ≫
         limMap (Functor.whiskerLeft ((Tuple.projection (Over.forget V)
           (TwoFibreProductOver.fst (Over.forget V) (f ⋙ p) p (c.sliceFunctor x) f) n) ⋙
             c.sliceFunctor x).op η) := by
-  show ((Tuple.projection p f n).op.ran.map
-      (Functor.whiskerLeft (Tuple.projection p f n).op η)).app (op x.1) ≫
+  change ((Tuple.projection p f n).op.ran.map
+      (Functor.whiskerLeft (Tuple.projection p f n).op η)).app (op x.val) ≫
       (termSectionsIso p f hp c x G n).hom =
     (termSectionsIso p f hp c x F n).hom ≫ _
   apply limit.hom_ext

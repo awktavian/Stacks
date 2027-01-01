@@ -48,7 +48,8 @@ theorem quasiCompact_tfae {X S : Scheme.{u}} (f : X ⟶ S) :
         ∀ i, IsCompact (f ⁻¹ᵁ U i : Set X)] := by
   tfae_have 1 ↔ 2 := quasiCompact_iff_forall_isAffineOpen
   tfae_have 2 → 3 := fun h ↦
-    ⟨S.affineOpens, fun U ↦ U.1, fun U ↦ U.2, iSup_affineOpens_eq_top S, fun U ↦ h _ U.2⟩
+    ⟨S.affineOpens, fun U ↦ U.val, fun U ↦ U.property, iSup_affineOpens_eq_top S,
+        fun U ↦ h _ U.property⟩
   tfae_have 3 → 1 := by
     rintro ⟨ι, U, hU, hTop, hc⟩
     exact (@HasAffineProperty.iff_of_iSup_eq_top @QuasiCompact _

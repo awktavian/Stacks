@@ -44,8 +44,8 @@ K-injective resolutions has a pointwise right derived functor.
 `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.pushforward_hasRightDerivedFunctor`,
 which is exactly this statement.  Neither of its two shape requirements is met here.  It is
 stated for
-`AlgebraicGeometry.RingedTopos.{w, w, w}`, whereas the small étale ringed topos of an algebraic
-space is `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` — objects in `Type (u + 1)`, morphisms
+`AlgebraicGeometry.RingedSite.{w, w, w}`, whereas the small étale ringed topos of an algebraic
+space is `AlgebraicGeometry.RingedSite.{u + 1, u, u}` — objects in `Type (u + 1)`, morphisms
 and structure rings in `Type u`.  And it consumes an `AlgebraicGeometry.RingedToposSiteHom`,
 whose geometric morphism is presented by a continuous functor between the underlying sites;
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom` is an `AlgebraicGeometry.RingedToposHom`,
@@ -101,6 +101,10 @@ sites.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory
@@ -123,7 +127,7 @@ theorem isGrothendieckAbelian_modules (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
     (hF : IsAlgebraicSpace B S hS F) :
     IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS F hF) := by
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS F)
+    change EssentiallySmall.{u} (SmallEtale B S hS F)
     infer_instance
   exact SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
 
@@ -150,13 +154,13 @@ variable {X Y : AlgebraicSpaces B S hS}
 image of `𝒪_X`-modules, followed by localization to `D(𝒪_Y)`, has a *pointwise* right derived
 functor on the unbounded derived category of `𝒪_X`-modules. -/
 theorem hasPointwiseRightDerivedFunctor_modulePushforward (f : X ⟶ Y)
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2)] :
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.obj Y.property)] :
     ((modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasPointwiseRightDerivedFunctor
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
   (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
       u + 1, u + 1, u + 1, u + 1, u + 1, u + 1} _
-    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2)).1
+    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property)).1
 
 /-- **The unbounded derived direct image `Rf_*` exists**, for every morphism `f : X ⟶ Y` of
 algebraic spaces and with no further hypothesis: the degreewise direct image of `𝒪_X`-modules,
@@ -165,10 +169,10 @@ followed by localization, has a right derived functor on the whole of `D(𝒪_X)
 `Rf_*` is then `Functor.totalRightDerived` of that functor, and a K-injective complex computes
 it by `AlgebraicGeometry.Space.isIso_app_of_isKInjective_modulePushforward`. -/
 theorem hasRightDerivedFunctor_modulePushforward (f : X ⟶ Y)
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2)] :
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.obj Y.property)] :
     ((modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
   have := hasPointwiseRightDerivedFunctor_modulePushforward B S hS f
   Functor.hasRightDerivedFunctor_of_hasPointwiseRightDerivedFunctor _ _
 
@@ -179,22 +183,22 @@ complex is an isomorphism.
 Taking `L := DerivedCategory.Qh`, `RF := Functor.totalRightDerived …` and `α` its unit gives the
 statement that `f_* I ⟶ Rf_* I` is invertible for `I` K-injective. -/
 theorem isIso_app_of_isKInjective_modulePushforward (f : X ⟶ Y)
-    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.1 Y.2)]
+    [HasDerivedCategory.{u + 1} (Modules.{u, u} B S hS Y.obj Y.property)]
     {D : Type (u + 1)} [Category.{u + 1} D]
-    (L : HomotopyCategory (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ) ⥤ D)
+    (L : HomotopyCategory (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ) ⥤ D)
     [L.IsLocalization
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
-    (RF : D ⥤ DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
+    (RF : D ⥤ DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (α : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ L ⋙ RF)
     [RF.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
-    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (hI : I.IsKInjective) :
-    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
+    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (hI : I.IsKInjective) :
+    IsIso (α.app ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
       (ComplexShape.up ℤ)).obj I)) :=
   (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective.{
       u + 1, u + 1, u + 1, u + 1, u + 1, u + 1} _
-    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2)).2 L RF α I hI
+    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property)).2 L RF α I hI
 
 section Standard
 
@@ -211,12 +215,12 @@ inhabitants for that statement's `HasDerivedCategory`, `Functor.IsLocalization` 
 and `Functor.totalRightDerived` with its unit.  Both instance attributes are `local`, so no
 global instance is declared. -/
 theorem isIso_totalRightDerivedUnit_app_modulePushforward_of_isKInjective (f : X ⟶ Y)
-    (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (hI : I.IsKInjective) :
+    (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (hI : I.IsKInjective) :
     IsIso ((((modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         DerivedCategory.Qh).totalRightDerivedUnit DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property)
         (ComplexShape.up ℤ))).app
-      ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.1 X.2)
+      ((HomotopyCategory.quotient (Modules.{u, u} B S hS X.obj X.property)
         (ComplexShape.up ℤ)).obj I)) :=
   isIso_app_of_isKInjective_modulePushforward B S hS f DerivedCategory.Qh _ _ I hI
 

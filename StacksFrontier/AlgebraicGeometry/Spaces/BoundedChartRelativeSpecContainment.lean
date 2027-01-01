@@ -43,8 +43,9 @@ If `V'` is an étale chart of `X` and the restriction map of `𝒜` from `V'` to
 for all of them at once, and it is below the cutoff because
 `AlgebraicGeometry.Space.AlgebraSheaf.SectionsBelowCutoff` holds at `V'`. -/
 theorem AlgebraSheaf.exists_bound_restrictToChartScheme_of_dominatingChart
-    {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A)
-    (V V' : SmallEtale B S hS X.1)
+    {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (hA : AlgebraSheaf.SectionsBelowCutoff
+        B S hS A)
+    (V V' : SmallEtale B S hS X.obj)
     (hdom : ∀ W : (chartScheme V).affineOpens,
       ∃ g : (chartOpens B S hS V).obj (W : (chartScheme V).Opens) ⟶ V',
         Function.Surjective ((CategoryTheory.forget CommRingCat.{u}).map (A.right.obj.map g.op))) :
@@ -60,7 +61,7 @@ dominating the affine opens of the chart in question. -/
 theorem contains_relativeSpec_restrictToChartScheme_of_dominatingChart
     (A : QuasicoherentAlgebra B S hS X)
     (hA : AlgebraSheaf.SectionsBelowCutoff B S hS A.obj)
-    (V V' : SmallEtale B S hS X.1)
+    (V V' : SmallEtale B S hS X.obj)
     (hdom : ∀ W : (chartScheme V).affineOpens,
       ∃ g : (chartOpens B S hS V).obj (W : (chartScheme V).Opens) ⟶ V',
         Function.Surjective

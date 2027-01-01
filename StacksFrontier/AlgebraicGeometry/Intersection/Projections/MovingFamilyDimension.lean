@@ -104,7 +104,7 @@ theorem topologicalKrullDim_add_one_le_of_ne_univ {X : Type*}
   refine IsNowhereDense.topologicalKrullDim_add_one_le ?_ hS
   rw [IsNowhereDense, hS.closure_eq]
   by_contra hint
-  have hopen : (interior S).Nonempty := Set.nonempty_iff_ne_empty.mpr hint
+  have hopen : (interior S).Nonempty := Set.ne_empty_iff_nonempty.mp hint
   have hdense : Dense (interior S) := by
     rw [dense_iff_inter_open]
     intro U hU hUne

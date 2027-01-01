@@ -75,7 +75,7 @@ on it is free by
 functions, and `V/S_{p+1}` is `U_p` by
 `AlgebraicGeometry.Space.SpacesEtale.diagonalComplementQuotientIsoActionQuotient`. -/
 theorem isAffineSpace_diagonalComplementQuotient (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
     (hU : IsAffineSpace B S hS (underlying B S hS X U).obj)
     (hX : IsAbsolutelySeparated B S hS hZ X.obj) :
     IsAffineSpace B S hS (diagonalComplementQuotient B S hS X U (p + 1) hsep).obj := by

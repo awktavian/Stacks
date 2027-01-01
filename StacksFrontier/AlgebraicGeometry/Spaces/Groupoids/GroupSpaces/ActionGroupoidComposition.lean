@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.ActionGroupoidTerminalPoints
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidSchemeRealization
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The composition of an action groupoid, read on points
@@ -151,7 +152,7 @@ private theorem app_compose_eq {Z : Over B.obj} (f : G ⊗ X ⟶ Z)
 private theorem pullback_snd_compositionDomainIso_app (T p) :
     (pullback.snd (snd G X) γ[G, X]).left.app T
         ((groupoidOfAction B G X hG hX).compositionDomainIso.hom.app T
-          ((composableToPullback (snd G X).left γ[G, X].left).app T p)) = p.1.2 :=
+          ((composableToPullback (snd G X).left γ[G, X].left).app T p)) = p.val.2 :=
   (appApplyCongr ((groupoidOfAction B G X hG hX).compositionDomainIso_snd) T _).trans
     (composableToPullback_snd_app C hS (snd G X).left γ[G, X].left T p)
 
@@ -164,7 +165,7 @@ theorem actionComposeFstPair_fst_app (T : (BigFppfOver C S hS)ᵒᵖ)
         (groupoidOfAction B G X hG hX).groupoid.toGroupoidInFunctors.source
         (groupoidOfAction B G X hG hX).groupoid.toGroupoidInFunctors.target).obj T) :
     (fst G G).left.app T ((actionComposeFstPair B G X hG hX).app T p) =
-      (fst G X).left.app T p.1.1 :=
+      (fst G X).left.app T p.val.1 :=
   (appApplyCongr (congrArg Over.Hom.left (lift_fst
       (pullback.fst (snd G X) γ[G, X] ≫ fst G X)
       (pullback.snd (snd G X) γ[G, X] ≫ fst G X))) T _).trans
@@ -181,7 +182,7 @@ theorem actionComposeFstPair_snd_app (T : (BigFppfOver C S hS)ᵒᵖ)
         (groupoidOfAction B G X hG hX).groupoid.toGroupoidInFunctors.source
         (groupoidOfAction B G X hG hX).groupoid.toGroupoidInFunctors.target).obj T) :
     (snd G G).left.app T ((actionComposeFstPair B G X hG hX).app T p) =
-      (fst G X).left.app T p.1.2 :=
+      (fst G X).left.app T p.val.2 :=
   (appApplyCongr (congrArg Over.Hom.left (lift_snd
       (pullback.fst (snd G X) γ[G, X] ≫ fst G X)
       (pullback.snd (snd G X) γ[G, X] ≫ fst G X))) T _).trans

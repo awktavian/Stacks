@@ -62,7 +62,7 @@ site with a morphism `h : T ⟶ S` landing in `W`, whenever `X'` and `Y'` are th
 `X ×_S T` and `Y ×_S T` and `c' : X' ⟶ Y'` is the morphism induced by `c`, the structure map
 `𝒪_{Y'} ⟶ c'_*𝒪_{X'}` is an isomorphism and `R¹c'_*𝒪_{X'} = 0`. -/
 def IsUniversalStructureContractionOver (X Y : CurveFamily B hZ) (hb : Y.base = X.base)
-    (c : X.total ⟶ Y.total) (W : X.base.left.1.Opens) : Prop :=
+    (c : X.total ⟶ Y.total) (W : X.base.left.obj.Opens) : Prop :=
   ∀ (T : BigFppfOver B integerBase hZ) (h : T ⟶ X.base),
     (∀ t, ((𝒯).map h).base t ∈ W) →
     ∀ (X' Y' : AlgebraicSpaces B integerBase hZ) (pX' : X' ⟶ X.total)
@@ -77,8 +77,8 @@ def IsUniversalStructureContractionOver (X Y : CurveFamily B hZ) (hb : Y.base = 
 the base over which `c` satisfies condition (1) of Stacks 0E8A
 (`AlgebraicGeometry.CurveFamily.IsUniversalStructureContractionOver`). -/
 def HasUniversalStructureContractionNear (X Y : CurveFamily B hZ) (hb : Y.base = X.base)
-    (c : X.total ⟶ Y.total) (s : X.base.left.1) : Prop :=
-  ∃ W : X.base.left.1.Opens, s ∈ W ∧ IsUniversalStructureContractionOver X Y hb c W
+    (c : X.total ⟶ Y.total) (s : X.base.left.obj) : Prop :=
+  ∃ W : X.base.left.obj.Opens, s ∈ W ∧ IsUniversalStructureContractionOver X Y hb c W
 
 /-- Over the whole base, `AlgebraicGeometry.CurveFamily.IsUniversalStructureContractionOver` is
 condition (1) of Stacks 0E8A. -/
@@ -92,7 +92,7 @@ theorem IsUniversalStructureContractionOver.isUniversalStructureContraction
 /-- Condition (1) of Stacks 0E8A gives it over every open of the base. -/
 theorem IsUniversalStructureContraction.isUniversalStructureContractionOver
     {X Y : CurveFamily B hZ} {hb : Y.base = X.base} {c : X.total ⟶ Y.total}
-    (h : IsUniversalStructureContraction B hZ X Y hb c) (W : X.base.left.1.Opens) :
+    (h : IsUniversalStructureContraction B hZ X Y hb c) (W : X.base.left.obj.Opens) :
     IsUniversalStructureContractionOver X Y hb c W :=
   fun T g _ X' Y' pX' fX' pY' fY' c' h₁ h₂ h₃ h₄ => h T g X' Y' pX' fX' pY' fY' c' h₁ h₂ h₃ h₄
 
@@ -103,7 +103,7 @@ pointwise conclusion of Stacks 0E6F). If `c_{s,*}𝒪_{X_s} = 𝒪_{Y_s}` and `R
 then `c` is a universal structure contraction over an open neighbourhood of `s`. -/
 theorem hasUniversalStructureContractionNear_of_hasEtaleSchemeChartAt
     (X Y : CurveFamily B hZ) (hb : Y.base = X.base) (c : X.total ⟶ Y.total)
-    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.1)
+    (hc : c ≫ Y.toBase ≫ eqToHom (congrArg schemeSpace hb) = X.toBase) (s : X.base.left.obj)
     (hXs : X.HasEtaleSchemeChartAt s) (hYs : Y.HasEtaleSchemeChartAt (cast (by rw [hb]; rfl) s))
     (hs : Space.IsStructureContraction B integerBase hZ
       (Space.structureContractionBaseChange B integerBase hZ c hc

@@ -125,9 +125,9 @@ variable {S X : Scheme.{u}} {A B : SheafGradedAlgebra.{u} S} {f : X ⟶ S}
 induced by `φ` is the image of its component. -/
 theorem componentEquiv_sectionHom (φ : SheafGradedAlgebraHom A B) (V : S.Opens) (n : ℕ)
     (a : A.grading V n) :
-    B.componentEquiv V n ⟨φ.sectionHom V a, map_mem (φ.sectionHom V) a.2⟩ =
+    B.componentEquiv V n ⟨φ.sectionHom V a, map_mem (φ.sectionHom V) a.property⟩ =
       (φ.app (n : ℤ)).app V (A.componentEquiv V n a) := by
-  obtain ⟨y, hy⟩ := (A.mem_grading_iff V (a : A.sectionRing V)).mp a.2
+  obtain ⟨y, hy⟩ := (A.mem_grading_iff V (a : A.sectionRing V)).mp a.property
   obtain ⟨a, ha⟩ := a
   simp only at hy
   subst hy
@@ -154,7 +154,7 @@ theorem affineDatum_precomp (P : GradedPowerMap B f) (φ : SheafGradedAlgebraHom
         (f ⁻¹ᵁ V) n (P.value n V ((φ.app (n : ℤ)).app V (A.componentEquiv V n a))) =
       Stacks.AlgebraicGeometry.ProjChartRatioPullbackLocalMul.restrictPowSection P.L
         (f ⁻¹ᵁ V) n (P.value n V (B.componentEquiv V n
-          ⟨φ.sectionHom V a, map_mem (φ.sectionHom V) a.2⟩))
+          ⟨φ.sectionHom V a, map_mem (φ.sectionHom V) a.property⟩))
     rw [componentEquiv_sectionHom]
   cases h' : (P.precomp φ).affineDatum V with
   | mk t m =>
@@ -224,7 +224,7 @@ theorem chartsAreImmersions_precomp (P : GradedPowerMap B f) (rp : RelativeProjD
       ((P.precomp φ).affineDatum V).nonvanishingOpenAt 1 g := by
     rw [GradedPowerMap.nonvanishingOpenAt_affineDatum]
     exact hx
-  refine ⟨V, hV, (g : A.sectionRing V), g.2, ⟨⟨x, hxV⟩, hx'⟩, rfl, ?_⟩
+  refine ⟨V, hV, (g : A.sectionRing V), g.property, ⟨⟨x, hxV⟩, hx'⟩, rfl, ?_⟩
   have hsurj : ∀ n : ℕ, 0 < n → ∀ y ∈ B.grading V n, ∃ z ∈ A.grading V n,
       φ.sectionHom V z = y := by
     intro n hn y hy
@@ -234,16 +234,16 @@ theorem chartsAreImmersions_precomp (P : GradedPowerMap B f) (rp : RelativeProjD
     rw [SheafGradedAlgebraHom.sectionHom_of, ← hb]
     exact congrArg (DirectSum.of (B.sectionPieces V) n) hc
   have himm := isImmersion_toSpecAway_of_isImmersion P rp hr hV
-    (map_mem (φ.sectionHom V) g.2)
+    (map_mem (φ.sectionHom V) g.property)
   have := IsClosedImmersion.spec_of_surjective
     (CommRingCat.ofHom (HomogeneousLocalization.Away.map (φ.sectionHom V) (g : A.sectionRing V)))
-    (surjective_awayMap (φ.sectionHom V) g.2 one_pos hsurj)
+    (surjective_awayMap (φ.sectionHom V) g.property one_pos hsurj)
   have key : IsImmersion
       (((Stacks.AlgebraicGeometry.ProjChartGradedRingFunctoriality.comap (φ.sectionHom V)
-        (P.affineDatum V)).homogeneousRatios g.2 le_rfl).toSpecAway one_pos) := by
-    rw [toSpecAway_comap (φ.sectionHom V) (P.affineDatum V) g.2 one_pos]
+        (P.affineDatum V)).homogeneousRatios g.property le_rfl).toSpecAway one_pos) := by
+    rw [toSpecAway_comap (φ.sectionHom V) (P.affineDatum V) g.property one_pos]
     exact @IsImmersion.comp _ _ _ _ _ himm inferInstance
-  exact (isImmersion_toSpecAway_congr (affineDatum_precomp P φ V) g.2).mpr key
+  exact (isImmersion_toSpecAway_congr (affineDatum_precomp P φ V) g.property).mpr key
 
 end Immersion
 

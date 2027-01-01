@@ -48,21 +48,21 @@ variable [∀ V : 𝒞, IsDiscrete (𝒴.p.Fiber V)] {U : 𝒞}
 /-- Every object of a fibre of `𝒴` is the image of an object of the corresponding fibre of `𝒳`. -/
 lemma fiberMap_surjective : Function.Surjective (e.fiberMap (U := U)) := by
   intro y
-  have h := e.isHomLift_counitInv y.1
-  rw [y.2] at h
+  have h := e.isHomLift_counitInv y.val
+  rw [y.property] at h
   exact ⟨e.symm.fiberMap y,
-    (obj_ext_of_isDiscrete (⟨e.counitInv y.1, h⟩ : y ⟶ e.fiberMap (e.symm.fiberMap y))).symm⟩
+    (obj_ext_of_isDiscrete (⟨e.counitInv y.val, h⟩ : y ⟶ e.fiberMap (e.symm.fiberMap y))).symm⟩
 
 /-- Two objects of a fibre of `𝒳` have the same image in the fibre of `𝒴` exactly when they are
 isomorphic. -/
 lemma fiberMap_eq_iff (hgpd : ∀ V : 𝒞, IsGroupoid (𝒳.p.Fiber V)) (x y : 𝒳.p.Fiber U) :
     e.fiberMap x = e.fiberMap y ↔ IsIsomorphic x y := by
   refine ⟨fun h ↦ ?_, fun ⟨φ⟩ ↦ obj_ext_of_isDiscrete ((e.fiberMapFunctor U).map φ.hom)⟩
-  set φ : x.1 ⟶ y.1 :=
+  set φ : x.val ⟶ y.val :=
     e.fullyFaithfulFunctor.preimage (Functor.Fiber.fiberInclusion.map (eqToHom h))
   have hφ : e.functor.map φ = Functor.Fiber.fiberInclusion.map (eqToHom h) :=
     e.fullyFaithfulFunctor.map_preimage _
-  have : 𝒴.p.IsHomLift (𝟙 U) (e.functor.map φ) := by rw [hφ]; exact (eqToHom h).2
+  have : 𝒴.p.IsHomLift (𝟙 U) (e.functor.map φ) := by rw [hφ]; exact (eqToHom h).property
   have : IsGroupoid (𝒳.p.Fiber U) := hgpd U
   have m : x ⟶ y := ⟨φ, BasedFunctor.isHomLift_map e.functor (𝟙 U) φ⟩
   have := IsGroupoid.all_isIso m

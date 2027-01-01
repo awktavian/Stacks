@@ -81,7 +81,7 @@ theorem GlobalOp.isO1Linear_of_cover (φ : O ⟶ O') (D : GlobalOp F G)
 /-- The opens contained in some member of an open cover form a basis of the topology, indexed
 by the pairs consisting of a member of the cover and an open contained in it. -/
 theorem isBasis_coverSubsets {ι : Type*} (B : ι → Opens X) (hB : ∀ p : X, ∃ i, p ∈ B i) :
-    Opens.IsBasis (Set.range (fun q : (i : ι) × {W : Opens X // W ≤ B i} ↦ q.2.1)) := by
+    Opens.IsBasis (Set.range (fun q : (i : ι) × {W : Opens X // W ≤ B i} ↦ q.2.val)) := by
   refine Opens.isBasis_iff_nbhd.2 fun {V x} hx ↦ ?_
   obtain ⟨i, hi⟩ := hB x
   exact ⟨V ⊓ B i, ⟨⟨i, ⟨V ⊓ B i, inf_le_right⟩⟩, rfl⟩, ⟨hx, hi⟩, inf_le_left⟩
@@ -102,7 +102,7 @@ theorem isGlobalDiffOpOfOrder_of_cover (φ : O ⟶ O')
   · exact AlgebraicGeometry.AffineDiffOp.rawOrder_of_basic _ (isBasis_coverSubsets B hB)
       (D.restrict U) hU fun q _ ↦
         AlgebraicGeometry.AffineDiffOp.rawOrder_section φ (D.restrict (B q.1)) (hb q.1)
-          (Over.mk (homOfLE q.2.2))
+          (Over.mk (homOfLE q.2.property))
 
 /-- The order of a natural global operator between sheaves of modules is local on an arbitrary
 open cover: it is a differential operator of order at most `k` if and only if its restriction

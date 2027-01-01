@@ -191,67 +191,6 @@ private theorem formallyUnramified_stalkMap_of_isSeparable_residueField {X Y : S
   rw [← RingHom.algebraMap_toAlgebra (f.stalkMap x).hom, RingHom.formallyUnramified_algebraMap]
   exact Algebra.FormallyUnramified.of_map_maximalIdeal hmax
 
-/-! ### Separability of field extensions -/
-
-/-- A separable algebraic field extension is separable in the sense of transcendence bases. -/
-private theorem isSeparableExtension_of_isSeparable
-    (k K : Type u) [Field k] [Field K] [Algebra k K]
-    (hsep : Algebra.IsSeparable k K) : Algebra.IsSeparableExtension k K := by
-  constructor
-  intro K' hfinite
-  have hsep' : Algebra.IsSeparable k K' := Algebra.IsSeparable.of_algHom k K K'.val
-  obtain ⟨s, hs⟩ := exists_isTranscendenceBasis k K'
-  exact ⟨s, hs, Algebra.isSeparable_tower_top_of_isSeparable k _ _⟩
-
-/-- Separable generation is carried along an isomorphism of field extensions. -/
-private theorem separablyGenerated_of_algEquiv
-    {k K L : Type u} [Field k] [Field K] [Field L] [Algebra k K] [Algebra k L]
-    (e : K ≃ₐ[k] L) [Algebra.IsSeparablyGenerated k K] :
-    Algebra.IsSeparablyGenerated k L := by
-  obtain ⟨s, hs, hsep⟩ :=
-    Algebra.IsSeparablyGenerated.exists_isTranscendenceBasis_and_isSeparable (k := k) (K := K)
-  let t : Set L := e '' s
-  let es : s ≃ t := Equiv.Set.image e.toEquiv s e.toEquiv.injective
-  have hcomp : (fun x : t => (x : L)) ∘ es = fun x : s => e x := rfl
-  have ht' : IsTranscendenceBasis k (fun x : t => (x : L)) :=
-    (isTranscendenceBasis_equiv' es hcomp).mp (e.isTranscendenceBasis hs)
-  let F : IntermediateField k K := IntermediateField.adjoin k s
-  let F' : IntermediateField k L := IntermediateField.adjoin k t
-  let eF : F ≃ₐ[k] F.map e.toAlgHom := IntermediateField.intermediateFieldMap e F
-  have hF : F.map e.toAlgHom = F' := by
-    show (IntermediateField.adjoin k s).map e.toAlgHom = IntermediateField.adjoin k (e '' s)
-    exact IntermediateField.adjoin_map k s (e : K →ₐ[k] L)
-  let e1 : F ≃ₐ[k] F' := eF.trans (IntermediateField.equivOfEq hF)
-  have he : (algebraMap F' L).comp (e1 : F →ₐ[k] F') =
-      (e : K →+* L).comp (algebraMap F K) := by
-    ext x
-    show ((e1 x : F') : L) = e (x : K)
-    rfl
-  have : Algebra.IsSeparable F K := hsep
-  exact ⟨t, ht', Algebra.IsSeparable.of_equiv_equiv e1.toRingEquiv e.toRingEquiv he⟩
-
-/-- A finite separable field extension is separable algebraic. -/
-private theorem isSeparable_of_finite_isSeparableExtension
-    (k K : Type u) [Field k] [Field K] [Algebra k K]
-    [Module.Finite k K] [Algebra.IsSeparableExtension k K] : Algebra.IsSeparable k K := by
-  have : Algebra.IsAlgebraic k K := Algebra.IsAlgebraic.of_finite k K
-  let : Algebra.EssFiniteType k (⊤ : IntermediateField k K) := by infer_instance
-  let : Algebra.IsSeparablyGenerated k (⊤ : IntermediateField k K) := inferInstance
-  have hsg : Algebra.IsSeparablyGenerated k K :=
-    separablyGenerated_of_algEquiv (IntermediateField.topEquiv :
-      (⊤ : IntermediateField k K) ≃ₐ[k] K)
-  obtain ⟨s, hs, hsep⟩ := hsg.exists_isTranscendenceBasis_and_isSeparable
-  have hsempty : IsEmpty s := hs.isEmpty_iff_isAlgebraic.mpr inferInstance
-  rw [Set.isEmpty_coe_sort.mp hsempty, IntermediateField.adjoin_empty] at hsep
-  let e₁ : k ≃+* (⊥ : IntermediateField k K) :=
-    (IntermediateField.botEquiv k K).symm.toRingEquiv
-  let e₂ : K ≃+* K := RingEquiv.refl K
-  have he : (algebraMap (⊥ : IntermediateField k K) K).comp e₁ =
-      e₂.toRingHom.comp (algebraMap k K) := by
-    ext x
-    simp [e₁, e₂, IntermediateField.botEquiv_symm]
-  exact (Algebra.IsSeparable.iff_of_equiv_equiv e₁ e₂ he).2 hsep
-
 /-! ### The generic point of the target is the image of the generic point of the source -/
 
 /-- The residue field at a closed point of a scheme locally of finite type over a field is
@@ -273,12 +212,11 @@ private theorem residueField_algebraic_of_closed_point
   change LocallyOfFiniteType (Spec.map _) at hcomp
   rw [AlgebraicGeometry.HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)] at hcomp
   have : Algebra.FiniteType k (Y.residueField y) := by
-    show RingHom.FiniteType (algebraMap k (Y.residueField y))
+    change RingHom.FiniteType (algebraMap k (Y.residueField y))
     convert hcomp using 1
-    · rfl
-    · simp only [RingHom.algebraMap_toAlgebra]
-      rw [← Scheme.Γevaluation_naturality]
-      simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
+    simp only [RingHom.algebraMap_toAlgebra]
+    rw [← Scheme.Γevaluation_naturality]
+    simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
   have : Module.Finite k (Y.residueField y) := finite_of_finite_type_of_isJacobsonRing _ _
   exact Algebra.IsAlgebraic.of_finite k (Y.residueField y)
 
@@ -323,7 +261,7 @@ private theorem genericPoint_map_of_finiteResidueExtension
           intro heq'
           exact h (congrArg TopologicalSpace.IrreducibleCloseds.carrier heq')
         have hdim' : Order.krullDim (TopologicalSpace.IrreducibleCloseds Y) ≤ 1 := by
-          show topologicalKrullDim Y ≤ 1
+          change topologicalKrullDim Y ≤ 1
           rw [hdim]
         rcases (Order.krullDim_le_one_iff.mp hdim') Z with hmin | hmax
         · have hWZ' : W = Z := le_antisymm hWZ (hmin hWZ)
@@ -395,7 +333,7 @@ private theorem eq_zero_of_stalkLinearMap_genericPoint_eq_zero {X : Scheme.{u}} 
     apply injective_generic_germ_of_isTorsionFree F hF hη
     have hgerm := stalkLinearMap_germ A F φ region.unop (genericPoint X) hη value
     rw [h, LinearMap.zero_apply] at hgerm
-    show F.presheaf.germ region.unop (genericPoint X) hη
+    change F.presheaf.germ region.unop (genericPoint X) hη
       ((φ.val.app (op region.unop)) value) =
         F.presheaf.germ region.unop (genericPoint X) hη 0
     rw [map_zero]
@@ -455,7 +393,7 @@ private abbrev GenericFiniteSeparable {X Y : Scheme.{u}} [IrreducibleSpace X] (f
   letI : Algebra (Y.residueField (f (genericPoint X))) (X.residueField (genericPoint X)) :=
     (f.residueFieldMap (genericPoint X)).hom.toAlgebra
   Module.Finite (Y.residueField (f (genericPoint X))) (X.residueField (genericPoint X)) ∧
-    Algebra.IsSeparableExtension (Y.residueField (f (genericPoint X)))
+    Algebra.IsTranscendentalSeparable (Y.residueField (f (genericPoint X)))
       (X.residueField (genericPoint X))
 
 /-- A morphism of curves over a field which is unramified at the generic point of its source is
@@ -477,7 +415,8 @@ private theorem isDominant_and_genericFiniteSeparable_of_unramifiedAt
     isSeparable_residueField_of_formallyUnramified_stalkMap f η hformal
   have hη : f η = genericPoint Y :=
     genericPoint_map_of_finiteResidueExtension pX pY f hf rfl
-  refine ⟨(isDominant_iff f).2 ?_, hfin, isSeparableExtension_of_isSeparable _ _ hsep⟩
+  refine ⟨(isDominant_iff f).2 ?_, hfin,
+    ((Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic _ _).mp hsep).1⟩
   exact dense_iff_closure_eq.mpr (Set.eq_univ_of_univ_subset
     (((genericPoint_spec Y).mem_closed_set_iff isClosed_closure).mp (subset_closure ⟨η, hη⟩)))
 
@@ -505,7 +444,7 @@ theorem genericallyEtale_tfae
           (f.residueFieldMap (genericPoint X)).hom.toAlgebra
          Module.Finite (Y.residueField (f (genericPoint X)))
             (X.residueField (genericPoint X)) ∧
-         Algebra.IsSeparableExtension (Y.residueField (f (genericPoint X)))
+         Algebra.IsTranscendentalSeparable (Y.residueField (f (genericPoint X)))
             (X.residueField (genericPoint X)))] := by
   subst pX
   let : LocallyOfFiniteType f := locallyOfFiniteType_of_comp f pY
@@ -531,11 +470,12 @@ theorem genericallyEtale_tfae
     let : Algebra (Y.residueField (f η)) (X.residueField η) :=
       (f.residueFieldMap η).hom.toAlgebra
     let : Module.Finite (Y.residueField (f η)) (X.residueField η) := hfin
-    let : Algebra.IsSeparableExtension (Y.residueField (f η)) (X.residueField η) := hsepext
+    let : Algebra.IsTranscendentalSeparable (Y.residueField (f η)) (X.residueField η) := hsepext
     have hXfield : IsField (X.presheaf.stalk η) := Field.toIsField X.functionField
     exact hopen.mp ((unramifiedAt_iff_formallyUnramified_stalkMap f η).mpr
       (formallyUnramified_stalkMap_of_isSeparable_residueField f η hXfield (hfield hdom)
-        (isSeparable_of_finite_isSeparableExtension _ _)))
+        ((Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic _ _).mpr
+          ⟨inferInstance, inferInstance⟩)))
   tfae_have 4 → 3 := by
     rintro ⟨U, hU, hEtale⟩
     exact ⟨U, hU, (unramified_iff_locallyOfFiniteType_and_formallyUnramified
@@ -596,7 +536,7 @@ theorem genericallyEtale_tfae
     have h4 : df ≠ 0 ↔ Function.Surjective (stalkLinearMap _ _ df η) := by
       constructor
       · intro hne
-        refine surjective_of_nonzero_of_finrank_eq_one (K := X.presheaf.stalk η) hrank ?_
+        refine surjective_of_ne_zero_of_finrank_eq_one (K := X.presheaf.stalk η) hrank ?_
         intro h0
         exact hne (eq_zero_of_stalkLinearMap_genericPoint_eq_zero htf df h0)
       · intro hsurj hdf

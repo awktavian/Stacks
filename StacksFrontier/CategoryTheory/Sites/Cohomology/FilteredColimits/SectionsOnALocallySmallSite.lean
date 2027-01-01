@@ -64,10 +64,10 @@ members over any third contains the vertex of a limiting wide-pullback cone over
 family of its members. -/
 theorem exists_widePullback_in {C : Type*} [Category* C] (B : Set C)
     (hpb : ∀ {U V W : C} (f : U ⟶ W) (g : V ⟶ W),
-      B U → B V → B W → ∃ t : PullbackCone f g, Nonempty (IsLimit t) ∧ B t.pt)
-    {U : C} (hU : B U) (n : ℕ) (Y : Fin n → C) (f : ∀ i, Y i ⟶ U)
-    (hY : ∀ i, B (Y i)) :
-    ∃ t : WidePullbackCone f, Nonempty (IsLimit t) ∧ B t.pt := by
+      U ∈ B → V ∈ B → W ∈ B → ∃ t : PullbackCone f g, Nonempty (IsLimit t) ∧ t.pt ∈ B)
+    {U : C} (hU : U ∈ B) (n : ℕ) (Y : Fin n → C) (f : ∀ i, Y i ⟶ U)
+    (hY : ∀ i, Y i ∈ B) :
+    ∃ t : WidePullbackCone f, Nonempty (IsLimit t) ∧ t.pt ∈ B := by
   classical
   induction n with
   | zero =>
@@ -162,22 +162,22 @@ equivalent small category `AsSmall C`. -/
 theorem hasIntersectionsIn_asSmall {C : Type u} [Category.{v} C] (B : Set C)
     {U : AsSmall.{z} C} (E : PreZeroHypercover.{t} U)
     (h : HasIntersectionsIn B (E.map AsSmall.down)) :
-    HasIntersectionsIn (fun V : AsSmall.{z} C ↦ B (ULift.down V)) E := by
+    HasIntersectionsIn {V : AsSmall.{z} C | ULift.down V ∈ B} E := by
   refine ⟨h.1, h.2.1, h.2.2.1, ?_⟩
   intro n a
   obtain ⟨c, ⟨hc⟩, hB⟩ := h.2.2.2 n a
   obtain ⟨s, hs, he⟩ := widePullback_asSmall (fun i ↦ E.f (a i)) c hc
-  exact ⟨s, hs, show B (ULift.down s.pt) from he.symm ▸ hB⟩
+  exact ⟨s, hs, show ULift.down s.pt ∈ B from he.symm ▸ hB⟩
 
 /-- Cofinality of a family of coverings among the covering sieves of the objects of a collection
 transports from a locally small category to the equivalent small category `AsSmall C`, along the
 topology induced by the equivalence. -/
 theorem exists_cover_asSmall {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
     (B : Set C) (Cov : ∀ U : C, Set (PreZeroHypercover.{t} U))
-    (hcofinal : ∀ U, B U → ∀ R ∈ J U, ∃ E, Cov U E ∧ E.sieve₀ ≤ R)
-    (U : AsSmall.{z} C) (hU : B (ULift.down U)) (R : Sieve U)
+    (hcofinal : ∀ U, U ∈ B → ∀ R ∈ J U, ∃ E, E ∈ Cov U ∧ E.sieve₀ ≤ R)
+    (U : AsSmall.{z} C) (hU : ULift.down U ∈ B) (R : Sieve U)
     (hR : R ∈ (AsSmall.down.inducedTopology J) U) :
-    ∃ E : PreZeroHypercover.{t} U, Cov (ULift.down U) (E.map AsSmall.down) ∧ E.sieve₀ ≤ R := by
+    ∃ E : PreZeroHypercover.{t} U, E.map AsSmall.down ∈ Cov (ULift.down U) ∧ E.sieve₀ ≤ R := by
   have : (AsSmall.down : AsSmall.{z} C ⥤ C).IsEquivalence :=
     (AsSmall.equiv : C ≌ AsSmall.{z} C).isEquivalence_inverse
   rw [Functor.mem_inducedTopology_iff_of_isCoverDense] at hR
@@ -250,10 +250,10 @@ is an isomorphism. -/
 theorem isIso_colimit_post_rightDerived_sheafSections_largeCoefficients
     (J : GrothendieckTopology C)
     (B : Set C) (Cov : ∀ U : C, Set (PreZeroHypercover.{t} U))
-    (hCov : ∀ U E, Cov U E → E.sieve₀ ∈ J U)
-    (hfinite : ∀ U E, Cov U E → HasIntersectionsIn B E)
-    (hcofinal : ∀ U, B U → ∀ R ∈ J U, ∃ E, Cov U E ∧ E.sieve₀ ≤ R)
-    (p : ℕ) (U : C) (hU : B U)
+    (hCov : ∀ U E, E ∈ Cov U → E.sieve₀ ∈ J U)
+    (hfinite : ∀ U E, E ∈ Cov U → HasIntersectionsIn B E)
+    (hcofinal : ∀ U, U ∈ B → ∀ R ∈ J U, ∃ E, E ∈ Cov U ∧ E.sieve₀ ≤ R)
+    (p : ℕ) (U : C) (hU : U ∈ B)
     {I : Type (max z v u)} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf J Ab.{max z v u}) :
     IsIso (colimit.post F
@@ -265,9 +265,9 @@ theorem isIso_colimit_post_rightDerived_sheafSections_largeCoefficients
   let R := e.functor.sheafPushforwardContinuous Ab.{max z v u} J K
   let eR := R.asEquivalence
   have : R.Additive := ⟨by intros; rfl⟩
-  let Q : Set (AsSmall.{z} C) := fun V ↦ B (ULift.down V)
+  let Q : Set (AsSmall.{z} C) := {V | ULift.down V ∈ B}
   let Cov' : ∀ V : AsSmall.{z} C, Set (PreZeroHypercover.{t} V) :=
-    fun V E ↦ Cov (ULift.down V) (E.map e.inverse)
+    fun V ↦ {E | E.map e.inverse ∈ Cov (ULift.down V)}
   have : IsIso (colimit.post (F ⋙ eR.symm.functor)
       (((sheafSections K Ab.{max z v u}).obj (op (e.functor.obj U))).rightDerived p)) := by
     apply isIso_colimit_post_rightDerived_sheafSections K Q Cov' ?_ ?_ ?_

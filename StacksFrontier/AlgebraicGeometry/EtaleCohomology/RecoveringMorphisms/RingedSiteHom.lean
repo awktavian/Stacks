@@ -119,7 +119,7 @@ variable {S T : B.Scheme} (f : T ⟶ S)
 universe of the structure rings. -/
 private abbrev smallModelEtaleTopology (Z : B.Scheme) :
     GrothendieckTopology (SmallModel.{u} (SmallEtale B Z.obj Z.property)) :=
-  RingedTopos.smallModelTopology (SmallEtale.topology B Z.obj Z.property)
+  GrothendieckTopology.smallModelTopology (SmallEtale.topology B Z.obj Z.property)
 
 /-- Small étale base change, transported to the small models of the two sites. -/
 private abbrev smallModelEtaleBaseChange :

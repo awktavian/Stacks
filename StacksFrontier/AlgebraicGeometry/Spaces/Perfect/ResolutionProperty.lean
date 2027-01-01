@@ -70,7 +70,7 @@ theorem hasResolutionProperty_iff (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B
       ∀ (M : QuasicoherentSheaves.{u, m} B S hS F hF) [SheafOfModules.IsFiniteTypeOnSite M.obj],
         ∃ (E : Modules.{u, m} B S hS F hF) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
           (f : E ⟶ M.obj), Epi f :=
-  ⟨fun h M => h.1 M, fun h => ⟨h⟩⟩
+  ⟨fun h M => h.exists_finiteLocallyFree_quotient M, fun h => ⟨h⟩⟩
 
 end AlgebraicGeometry.Space
 

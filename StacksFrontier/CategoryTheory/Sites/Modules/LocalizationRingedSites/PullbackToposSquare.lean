@@ -83,7 +83,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe v u w v' u' w'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -113,7 +113,7 @@ The hypotheses are written out rather than taken from the section's `variable` b
 two `AddCommGrpCat` sheaf-composition hypotheses on the source site are no longer used by the
 construction, and dropping them would change this declaration's interface and that of every
 consumer stated in the section. -/
-def pullbackModulesViaComparisonIso {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+def pullbackModulesViaComparisonIso {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
     [X.J.HasSheafCompose (forget RingCat.{w})]
     [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

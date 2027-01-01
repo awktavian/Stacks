@@ -101,7 +101,7 @@ public theorem supportedSectionsSubmodule_isQuasicoherent {X : Scheme.{u}} (Z : 
   have hzero : ι' ≫ g = 0 := by
     refine Scheme.Modules.hom_ext _ _ fun U => ?_
     ext s
-    exact (supported_iff_restrict_eq_zero Z hZ F U s.1).mp s.2
+    exact (supported_iff_restrict_eq_zero Z hZ F U s.val).mp s.property
   let k : N' ⟶ kernel g := kernel.lift g ι' hzero
   have hk : IsIso k := by
     refine Scheme.Modules.Hom.isIso_iff_isIso_app.mpr fun U =>

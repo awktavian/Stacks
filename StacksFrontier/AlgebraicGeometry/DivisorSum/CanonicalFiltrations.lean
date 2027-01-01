@@ -132,21 +132,21 @@ theorem exists_isAdmissibleBlowup_canonicalFiltrations [F.IsFinitePresentation] 
         Scheme.Modules.rangeSubmodule
             ((fittingDecr D ((Scheme.Modules.pullback b).obj F) i).ιModules ≫ e.hom) =
           fittingDecr D ((Scheme.Modules.pullback b).obj F) i) ∧
-      ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.1 : Set X') ∧
-        ∃ (N : ℕ) (e : ℕ → Γ(X', V.1)),
+      ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.val : Set X') ∧
+        ∃ (N : ℕ) (e : ℕ → Γ(X', V.val)),
           (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
           (∀ j, N ≤ j → (D j).ideal V = ⊤) ∧
-          (∀ j, e j ∈ nonZeroDivisors Γ(X', V.1)) ∧
+          (∀ j, e j ∈ nonZeroDivisors Γ(X', V.val)) ∧
           (∀ j, N < j → IsUnit (e j)) ∧
           (∀ k : ℕ, (fittingIdeal ((Scheme.Modules.pullback b).obj F) (k : ℤ)).ideal V =
             ∏ j ∈ Finset.Icc (k + 1) N, Ideal.span {e j} ^ (j - k)) ∧
-          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.1)),
-            s ∈ (fittingIncr D ((Scheme.Modules.pullback b).obj F) i).toSubmodule.obj (op V.1) ↔
-              ∃ t : Γ((Scheme.Modules.pullback b).obj F, V.1),
+          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.val)),
+            s ∈ (fittingIncr D ((Scheme.Modules.pullback b).obj F) i).toSubmodule.obj (op V.val) ↔
+              ∃ t : Γ((Scheme.Modules.pullback b).obj F, V.val),
                 (∏ j ∈ Finset.Icc (i + 1) N, e j) • t = s) ∧
-          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.1)),
+          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.val)),
             s ∈ (fittingDecr D ((Scheme.Modules.pullback b).obj F)
-                (i + 1)).toSubmodule.obj (op V.1) ↔
+                (i + 1)).toSubmodule.obj (op V.val) ↔
               (∏ j ∈ Finset.Icc (i + 1) N, e j) • s = 0) := by
   classical
   obtain ⟨X', b, hb, hqc, D, hDcart, hlf, hsum, hchart⟩ :=
@@ -157,19 +157,19 @@ theorem exists_isAdmissibleBlowup_canonicalFiltrations [F.IsFinitePresentation] 
   have : ((Scheme.Modules.pullback b).obj F).IsFiniteType :=
     SheafOfModules.instIsFiniteTypeOfIsFinitePresentation _
   -- The chart data with the Fitting-ideal product formula, as the endpoints and the ranks want it.
-  have hchart₅ : ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.1 : Set X') ∧
-      ∃ (N : ℕ) (e : ℕ → Γ(X', V.1)),
+  have hchart₅ : ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.val : Set X') ∧
+      ∃ (N : ℕ) (e : ℕ → Γ(X', V.val)),
         (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
         (∀ j, N ≤ j → (D j).ideal V = ⊤) ∧
-        (∀ j, e j ∈ nonZeroDivisors Γ(X', V.1)) ∧
+        (∀ j, e j ∈ nonZeroDivisors Γ(X', V.val)) ∧
         (∀ j, N < j → IsUnit (e j)) ∧
         (∀ k : ℕ, (fittingIdeal ((Scheme.Modules.pullback b).obj F) (k : ℤ)).ideal V =
           ∏ j ∈ Finset.Icc (k + 1) N, Ideal.span {e j} ^ (j - k)) := fun x => by
     obtain ⟨V, hxV, N, e, hlow, htop, hmem, hunit, hprod, -, -⟩ := hchart x
     exact ⟨V, hxV, N, e, hlow, htop, hmem, hunit, hprod⟩
   -- The two clauses of it that the local finiteness of the filtrations wants.
-  have hchart₂ : ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.1 : Set X') ∧
-      ∃ (N : ℕ) (e : ℕ → Γ(X', V.1)),
+  have hchart₂ : ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.val : Set X') ∧
+      ∃ (N : ℕ) (e : ℕ → Γ(X', V.val)),
         (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
         (∀ j, N ≤ j → (D j).ideal V = ⊤) := fun x => by
     obtain ⟨V, hxV, N, e, hlow, htop, -, -, -, -, -⟩ := hchart x
@@ -188,8 +188,8 @@ theorem exists_isAdmissibleBlowup_canonicalFiltrations [F.IsFinitePresentation] 
   intro x
   obtain ⟨V, hxV⟩ := exists_affineOpens_mem x
   obtain ⟨t, ht⟩ := hlf V
-  refine ⟨V.1, hxV, t.sup id + 1, fun n hn => ?_⟩
-  refine Scheme.IdealSheafData.disjoint_support_of_forall_exists_ideal_eq_top _ V.1 fun y hy => ?_
+  refine ⟨V.val, hxV, t.sup id + 1, fun n hn => ?_⟩
+  refine Scheme.IdealSheafData.disjoint_support_of_forall_exists_ideal_eq_top _ V.val fun y hy => ?_
   refine ⟨V, hy, ht n fun hnt => ?_⟩
   have : n ≤ t.sup id := Finset.le_sup (f := id) hnt
   omega

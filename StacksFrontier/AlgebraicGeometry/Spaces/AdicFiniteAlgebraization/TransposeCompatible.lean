@@ -173,7 +173,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 `g^* ⊣ g_*` is, on sections, the comparison of the square.** -/
 theorem modulePullbackAdjunction_homEquiv_cartesianTransition_val_app_heq (g : Y ⟶ X)
     (W : AffineOver B S hS Y) (W' : AffineOver B S hS X) (s : W.obj.left ⟶ W'.obj.left)
-    (h : IsPullback s W.obj.hom W'.obj.hom g) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (h : IsPullback s W.obj.hom W'.obj.hom g) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (pushforwardAlgebra B S hS W'.obj).underlyingModule.val.obj V) :
     HEq (((modulePullbackAdjunction B S hS g).homEquiv
         (pushforwardAlgebra B S hS W'.obj).underlyingModule
@@ -193,8 +193,8 @@ theorem modulePullbackAdjunction_homEquiv_cartesianTransition_val_app_heq (g : Y
 algebra is the comparison of iterated direct images of its sheaf of rings. -/
 theorem modulePushforwardCompIso_hom_app_underlyingModule_val_app_heq
     {A₂ A₃ : AlgebraicSpaces B S hS}
-    (b : A₂ ⟶ A₃) (y : A₃ ⟶ X) (C : AlgebraSheaf.{u, u} B S hS A₂.1 A₂.2)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (b : A₂ ⟶ A₃) (y : A₃ ⟶ X) (C : AlgebraSheaf.{u, u} B S hS A₂.obj A₂.property)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS y).obj
       ((modulePushforward B S hS b).obj C.underlyingModule)).val.obj V) :
     HEq (((modulePushforwardCompIso B S hS b y).hom.app C.underlyingModule).val.app V z)
@@ -218,7 +218,7 @@ theorem modulePushforwardPushforwardAlgebraIso_eq {Z : AlgebraicSpaces B S hS} (
 `W` with the direct-image algebra of `W` read over `X` is the comparison of iterated direct images
 of structure sheaves. -/
 theorem modulePushforwardPushforwardAlgebraIso_hom_val_app_heq {Z : AlgebraicSpaces B S hS}
-    (ι : Z ⟶ X) (W : Over Z) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (ι : Z ⟶ X) (W : Over Z) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS ι).obj
       (pushforwardAlgebra B S hS W).underlyingModule).val.obj V) :
     HEq ((modulePushforwardPushforwardAlgebraIso B S hS ι W).hom.val.app V z)
@@ -227,7 +227,7 @@ theorem modulePushforwardPushforwardAlgebraIso_hom_val_app_heq {Z : AlgebraicSpa
       (modulePushforward B S hS W.hom).obj
         (SheafOfModules.unit (structureRingSheaf B S hS W.left)) :=
     underlyingModule_pushforwardAlgebra B S hS W.hom
-  let z' := cast (congrArg (fun N : Modules.{u, u} B S hS Z.1 Z.2 =>
+  let z' := cast (congrArg (fun N : Modules.{u, u} B S hS Z.obj Z.property =>
     (((modulePushforward B S hS ι).obj N).val.obj V : Type u)) h1) z
   have hz : HEq z z' := (cast_heq _ _).symm
   refine (SheafOfModules.eqToIso_trans_trans_eqToIso_hom_val_app_heq
@@ -246,7 +246,7 @@ theorem modulePushforwardPushforwardAlgebraIso_hom_val_app_heq {Z : AlgebraicSpa
 /-- On underlying sheaves of sets, the direct image of modules is the direct image of sheaves of
 sets. -/
 theorem moduleSheafFunctor_map_modulePushforward_map_geometric' {Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Z) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) :
+    (f : X ⟶ Z) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Z)).map
         ((modulePushforward B S hS f).map φ) =
       (smallToposMorphismTypeU B S hS f).pushforward.map
@@ -273,7 +273,7 @@ cartesian affine square is the direct image of the comparison of the square. -/
 theorem modulePushforward_map_homEquiv_cartesianTransition_val_app_heq {Z : AlgebraicSpaces B S hS}
     (ι' : X ⟶ Z) (g : Y ⟶ X)
     (W : AffineOver B S hS Y) (W' : AffineOver B S hS X) (s : W.obj.left ⟶ W'.obj.left)
-    (h : IsPullback s W.obj.hom W'.obj.hom g) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (h : IsPullback s W.obj.hom W'.obj.hom g) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (x : ((modulePushforward B S hS ι').obj
       (pushforwardAlgebra B S hS W'.obj).underlyingModule).val.obj V) :
     HEq (((modulePushforward B S hS ι').map ((modulePullbackAdjunction B S hS g).homEquiv
@@ -297,7 +297,7 @@ theorem modulePushforward_map_homEquiv_cartesianTransition_val_app_heq {Z : Alge
             asIso (affineOverBaseChangeAlgebraHom B S hS g W') ≪≫
               pushforwardAlgebraIsoOfIso B S hS
                 (affineOverIsoBaseChangeOfIsPullback B S hS g W W' s h)).hom))
-    rfl rfl ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
+    rfl rfl ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
       (pushforwardSquareMap B S hS g W'.obj W.obj s h.w))
     (fun V' x' x'' hx =>
       (modulePullbackAdjunction_homEquiv_cartesianTransition_val_app_heq B S hS g W W' s
@@ -313,7 +313,7 @@ theorem modulePushforward_map_homEquiv_cartesianTransition_val_app_heq {Z : Alge
             asIso (affineOverBaseChangeAlgebraHom B S hS g W') ≪≫
               pushforwardAlgebraIsoOfIso B S hS
                 (affineOverIsoBaseChangeOfIsPullback B S hS g W W' s h)).hom))
-  have hring := underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS Z.1)
+  have hring := underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS Z.obj)
     (Φ := (smallEtaleRingedToposHom B S hS ι').toToposHom.pushforward)
     (pushforwardSquareMap B S hS g W'.obj W.obj s h.w)
   have hall := (heq_of_eq hgeo).trans
@@ -327,14 +327,14 @@ the transition written as an isomorphism. -/
 theorem modulePushforward_map_homEquiv_cartesianTransition_val_app_heq' {Z : AlgebraicSpaces B S hS}
     (ι' : X ⟶ Z) (g : Y ⟶ X)
     (W : AffineOver B S hS Y) (W' : AffineOver B S hS X) (s : W.obj.left ⟶ W'.obj.left)
-    (h : IsPullback s W.obj.hom W'.obj.hom g) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (h : IsPullback s W.obj.hom W'.obj.hom g) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (x : ((modulePushforward B S hS ι').obj
       (pushforwardAlgebra B S hS W'.obj).underlyingModule).val.obj V) :
     HEq (((modulePushforward B S hS ι').map ((modulePullbackAdjunction B S hS g).homEquiv
         (pushforwardAlgebra B S hS W'.obj).underlyingModule
         (pushforwardAlgebra B S hS W.obj).underlyingModule
         (underlyingModuleAlgebraPullbackModulePullbackIso B S hS g _ ≪≫
-          (AlgebraSheaf.underlyingModuleFunctor (F := Y.1) (hF := Y.2)).mapIso
+          (AlgebraSheaf.underlyingModuleFunctor (F := Y.obj) (hF := Y.property)).mapIso
             (haveI := isIso_affineOverBaseChangeAlgebraHom B S hS g W'
             asIso (affineOverBaseChangeAlgebraHom B S hS g W') ≪≫
               pushforwardAlgebraIsoOfIso B S hS
@@ -347,7 +347,7 @@ theorem modulePushforward_map_homEquiv_cartesianTransition_val_app_heq' {Z : Alg
 direct-image algebra, with the direct image of the structure sheaf spelled as such. -/
 theorem modulePushforwardCompIso_hom_app_pushforwardAlgebra_val_app_heq
     {A₂ A₃ : AlgebraicSpaces B S hS} (b : A₂ ⟶ A₃) (y : A₃ ⟶ X) (W : Over A₂)
-    (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS y).obj
       ((modulePushforward B S hS b).obj
         (pushforwardAlgebra B S hS W).underlyingModule)).val.obj V) :
@@ -427,12 +427,12 @@ theorem transpose_rhs_sheaf_heq {Z' : AlgebraicSpaces B S hS} (ι' : Z' ⟶ X)
     HEq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         ((modulePushforwardPushforwardAlgebraIso B S hS ι' W'.obj).hom ≫
           AlgebraSheaf.underlyingModuleMap (pushforwardAlgebraMap B S hS f)))
-      ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
         ((pushforwardCompIso B S hS W'.obj.hom ι').hom ≫
           pushforwardRingMap B S hS (X := X) (Y := Y) (Z := Over.mk (W'.obj.hom ≫ ι')) f)) := by
   have hc := moduleSheafFunctor_map_heq_of_app_heq (structureRingSheaf B S hS X)
     (modulePushforwardPushforwardAlgebraIso B S hS ι' W'.obj).hom rfl rfl
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
       (pushforwardCompIso B S hS W'.obj.hom ι').hom)
     (fun V y y' hy =>
       (modulePushforwardPushforwardAlgebraIso_hom_val_app_heq B S hS ι' W'.obj V y).trans
@@ -440,13 +440,13 @@ theorem transpose_rhs_sheaf_heq {Z' : AlgebraicSpaces B S hS} (ι' : Z' ⟶ X)
           (eq_of_heq hy))))
   have hg := moduleSheafFunctor_map_heq_of_app_heq (structureRingSheaf B S hS X)
     (AlgebraSheaf.underlyingModuleMap (pushforwardAlgebraMap B S hS f)) rfl rfl
-    ((sheafCompose (SmallEtale.topology B S hS X.1) (forget CommRingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget CommRingCat.{u})).map
       (pushforwardRingMap B S hS (X := X) (Y := Y) (Z := Over.mk (W'.obj.hom ≫ ι')) f))
     (fun V y y' hy => (AlgebraSheaf.right_hom_app_heq_underlyingModuleMap_val_app B S hS
       (pushforwardAlgebraMap B S hS f) V y' y hy.symm).symm)
   have hcomp := comp_heq_comp rfl rfl rfl hc hg
   refine (heq_of_eq ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map_comp _ _)).trans
-    (hcomp.trans (heq_of_eq ((sheafCompose (SmallEtale.topology B S hS X.1)
+    (hcomp.trans (heq_of_eq ((sheafCompose (SmallEtale.topology B S hS X.obj)
       (forget CommRingCat.{u})).map_comp _ _).symm))
 
 /-- The commutativity of a cartesian square, after a further morphism. -/
@@ -460,14 +460,14 @@ theorem transpose_val_app_heq_ring {Z Z' : AlgebraicSpaces B S hS}
     (t : Z ⟶ Z') (ι' : Z' ⟶ X) (W : AffineOver B S hS Z) (W' : AffineOver B S hS Z')
     (s : W.obj.left ⟶ W'.obj.left) (hs : IsPullback s W.obj.hom W'.obj.hom t)
     (f : Over.mk (W.obj.hom ≫ t ≫ ι') ⟶ Over.mk (W'.obj.hom ≫ ι')) (hf : f.left = s)
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).Cᵒᵖ)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).Cᵒᵖ)
     (x : ((modulePushforward B S hS ι').obj
       (pushforwardAlgebra B S hS W'.obj).underlyingModule).val.obj V) :
     HEq (((modulePushforward B S hS ι').map ((modulePullbackAdjunction B S hS t).homEquiv
         (pushforwardAlgebra B S hS W'.obj).underlyingModule
         (pushforwardAlgebra B S hS W.obj).underlyingModule
         (underlyingModuleAlgebraPullbackModulePullbackIso B S hS t _ ≪≫
-          (AlgebraSheaf.underlyingModuleFunctor (F := Z.1) (hF := Z.2)).mapIso
+          (AlgebraSheaf.underlyingModuleFunctor (F := Z.obj) (hF := Z.property)).mapIso
             (haveI := isIso_affineOverBaseChangeAlgebraHom B S hS t W'
             asIso (affineOverBaseChangeAlgebraHom B S hS t W') ≪≫
               pushforwardAlgebraIsoOfIso B S hS
@@ -493,7 +493,7 @@ theorem transpose_val_app_heq_ring {Z Z' : AlgebraicSpaces B S hS}
 /-- The right-hand side of the transposition identity, on sections. -/
 theorem transpose_rhs_val_app_heq {Z' : AlgebraicSpaces B S hS} (ι' : Z' ⟶ X)
     (W' : AffineOver B S hS Z') {Y : Over X} (f : Y ⟶ Over.mk (W'.obj.hom ≫ ι'))
-    (V : (smallEtaleRingedSite B S hS X.1 X.2).Cᵒᵖ)
+    (V : (smallEtaleRingedSite B S hS X.obj X.property).Cᵒᵖ)
     (x : ((modulePushforward B S hS ι').obj
       (pushforwardAlgebra B S hS W'.obj).underlyingModule).val.obj V) :
     HEq (((pushforwardCompIso B S hS W'.obj.hom ι').hom ≫
@@ -514,7 +514,7 @@ theorem isPushforwardTransposeCompatible_cartesianTransition {Z Z' : AlgebraicSp
         (pushforwardAlgebra B S hS W'.obj).underlyingModule
         (pushforwardAlgebra B S hS W.obj).underlyingModule
         (underlyingModuleAlgebraPullbackModulePullbackIso B S hS t _ ≪≫
-          (AlgebraSheaf.underlyingModuleFunctor (F := Z.1) (hF := Z.2)).mapIso
+          (AlgebraSheaf.underlyingModuleFunctor (F := Z.obj) (hF := Z.property)).mapIso
             (haveI := isIso_affineOverBaseChangeAlgebraHom B S hS t W'
             asIso (affineOverBaseChangeAlgebraHom B S hS t W') ≪≫
               pushforwardAlgebraIsoOfIso B S hS

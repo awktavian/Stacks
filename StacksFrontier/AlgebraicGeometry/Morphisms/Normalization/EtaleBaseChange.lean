@@ -108,8 +108,8 @@ private theorem mem_genericPoints_pullback_snd
 /-- Let `φ : X ⟶ Y` be an étale morphism of schemes and assume every quasi-compact open of `Y` has
 finitely many irreducible components. Then the square formed by the normalization morphisms of `X`
 and `Y`, the morphism of normalizations induced by `φ` and `φ` itself is cartesian, that is,
-`X^ν = X ×_Y Y^ν`. -/
-@[stacks 07TD "the isomorphism `X^ν = X ×_Y Y^ν`, for an étale morphism"]
+`X^ν = X ×_Y Y^ν`. This is the case of an étale morphism of [Stacks, Tag 07TD], whose full
+statement is `AlgebraicGeometry.existsUnique_normalizationScheme_iso_pullback_of_smooth`. -/
 theorem isPullback_normalizationSchemeMap_of_etale :
     IsPullback
       (normalizationSchemeMap φ (finite_irreducibleComponents_of_smooth φ hY) hY)
@@ -126,15 +126,15 @@ theorem isPullback_normalizationSchemeMap_of_etale :
     pullback.lift (normalizationSchemeMap φ hX hY) (X.normalization hX) hsq with hliftdef
   obtain ⟨u, hu, -⟩ := Scheme.existsUnique_lift_normalization hX
     (pullback.snd (Y.normalization hY) φ)
-    (fun η ↦ mem_genericPoints_pullback_snd φ hY η.2)
+    (fun η ↦ mem_genericPoints_pullback_snd φ hY η.property)
   have hunique := Scheme.existsUnique_lift_normalization hX (X.normalization hX)
-    (fun η ↦ Scheme.normalization_mem_genericPoints X hX η.2)
+    (fun η ↦ Scheme.normalization_mem_genericPoints X hX η.property)
   have hliftu : lift ≫ u = 𝟙 (X.normalizationScheme hX) :=
     hunique.unique (by rw [Category.assoc, hu, hliftdef, pullback.lift_snd])
       (Category.id_comp _)
   have huniqueY := Scheme.existsUnique_lift_normalization hY
     (pullback.fst (Y.normalization hY) φ ≫ Y.normalization hY)
-    (fun η ↦ mem_genericPoints_pullback_fst_normalization φ hY η.2)
+    (fun η ↦ mem_genericPoints_pullback_fst_normalization φ hY η.property)
   have hfst : u ≫ normalizationSchemeMap φ hX hY = pullback.fst (Y.normalization hY) φ :=
     huniqueY.unique
       (by rw [Category.assoc, hsq, ← Category.assoc, hu, pullback.condition]) rfl

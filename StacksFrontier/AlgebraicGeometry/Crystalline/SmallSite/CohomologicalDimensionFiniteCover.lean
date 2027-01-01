@@ -57,6 +57,16 @@ All in the namespace `Crystalline.GlobalCrystallineSituation.SmallSite`.
   degrees `≥ d + n`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -279,6 +289,7 @@ global sections of `X_Zar`, `X` being the terminal open, and global sections of 
 are global sections of `F` (`...SmallSite.zariskiGlobalSectionsDirectImageIso`). -/
 def zariskiDirectImageSectionsTopIso :
     zariskiDirectImageSections S ⊤ ≅ globalSections S :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Functor.isoWhiskerLeft (zariskiDirectImage S)
       (Sheaf.ΓNatIsoSheafSections (opensTopology S) AddCommGrpCat.{u + 1} isTerminalTop).symm ≪≫
     zariskiGlobalSectionsDirectImageIso S

@@ -70,7 +70,7 @@ variable (s : RelativeProjSituation.{u, m})
 
 section Point
 
-variable (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+variable (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- **The base change identification, with the twist `𝒪_P(n)` spelled as
 `…RelativeProjSituation.twistModule`**: `…RelativeProjSituation.fibreToSpaceTwistModuleIso` is the
@@ -249,12 +249,12 @@ theorem twistGradedAlgebra_psi_baseChange_of_compat
       (s.psiTwistHom Px i ⊗ₘ s.psiTwistHom Px j) ≫ s.twistAlgebraMul Px (i : ℤ) (j : ℤ)) ∧
     s.psiSourceUnit ≫ s.psiTwistHom Px 0 = s.twistAlgebraUnit Px ∧
     -- (3) the base change to every scheme point is the graded algebra and `ψ` of Stacks 01NR
-    ∃ e : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) (n : ℤ),
+    ∃ e : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ),
         (modulePullback s.site s.base s.containsBase (s.fibreToSpaceHom T f)).obj
           (s.twistModule Px n).obj ≅
           ((representedQuasicoherentSchemeEquivalence s.site s.base s.containsBase
             (s.relativeProjPoints.fibre T f)).functor.obj (s.twistPieceQcoh T f n)).obj,
-      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
         (i j : ℤ),
         (modulePullbackTensorIso s.site s.base s.containsBase (s.fibreToSpaceHom T f)
             (s.twistModule Px i).obj (s.twistModule Px j).obj).inv ≫
@@ -262,16 +262,16 @@ theorem twistGradedAlgebra_psi_baseChange_of_compat
             (s.twistAlgebraMul Px i j) ≫ (e T f (i + j)).hom =
         ((e T f i).hom ⊗ₘ (e T f j).hom) ≫
           representedTensorChartMul s.site s.base s.containsBase (s.twistPieceMul T f i j)) ∧
-      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1),
+      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj),
         (modulePullbackUnitIso s.site s.base s.containsBase (s.fibreToSpaceHom T f)).inv ≫
             (modulePullback s.site s.base s.containsBase (s.fibreToSpaceHom T f)).map
               (s.twistAlgebraUnit Px) ≫ (e T f 0).hom =
           representedUnitChartHom s.site s.base s.containsBase (s.twistPieceUnit T f)) ∧
-      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) (n : ℕ),
+      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) (n : ℕ),
         (modulePullback s.site s.base s.containsBase (s.fibreToSpaceHom T f)).map
             (s.psiTwistHom Px n) ≫ (e T f (n : ℤ)).hom = s.fibrePsiHom T f n) ∧
       ∀ {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-        (f : yoneda.obj T ⟶ s.space.1)
+        (f : yoneda.obj T ⟶ s.space.obj)
         {y : s.relativeProjPoints.fibre T' (yoneda.map τ ≫ f) ⟶ s.relativeProjPoints.fibre T f}
         (hy : s.relativeProjPoints.LiesOver y τ) (n : ℤ),
         e T' (yoneda.map τ ≫ f) n =
@@ -345,12 +345,12 @@ theorem twistGradedAlgebra_psi_baseChange :
       (s.psiTwistHom Px i ⊗ₘ s.psiTwistHom Px j) ≫ s.twistAlgebraMul Px (i : ℤ) (j : ℤ)) ∧
     s.psiSourceUnit ≫ s.psiTwistHom Px 0 = s.twistAlgebraUnit Px ∧
     -- (3) the base change to every scheme point is the graded algebra and `ψ` of Stacks 01NR
-    ∃ e : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) (n : ℤ),
+    ∃ e : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ),
         (modulePullback s.site s.base s.containsBase (s.fibreToSpaceHom T f)).obj
           (s.twistModule Px n).obj ≅
           ((representedQuasicoherentSchemeEquivalence s.site s.base s.containsBase
             (s.relativeProjPoints.fibre T f)).functor.obj (s.twistPieceQcoh T f n)).obj,
-      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
         (i j : ℤ),
         (modulePullbackTensorIso s.site s.base s.containsBase (s.fibreToSpaceHom T f)
             (s.twistModule Px i).obj (s.twistModule Px j).obj).inv ≫
@@ -358,16 +358,16 @@ theorem twistGradedAlgebra_psi_baseChange :
             (s.twistAlgebraMul Px i j) ≫ (e T f (i + j)).hom =
         ((e T f i).hom ⊗ₘ (e T f j).hom) ≫
           representedTensorChartMul s.site s.base s.containsBase (s.twistPieceMul T f i j)) ∧
-      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1),
+      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj),
         (modulePullbackUnitIso s.site s.base s.containsBase (s.fibreToSpaceHom T f)).inv ≫
             (modulePullback s.site s.base s.containsBase (s.fibreToSpaceHom T f)).map
               (s.twistAlgebraUnit Px) ≫ (e T f 0).hom =
           representedUnitChartHom s.site s.base s.containsBase (s.twistPieceUnit T f)) ∧
-      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) (n : ℕ),
+      (∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) (n : ℕ),
         (modulePullback s.site s.base s.containsBase (s.fibreToSpaceHom T f)).map
             (s.psiTwistHom Px n) ≫ (e T f (n : ℤ)).hom = s.fibrePsiHom T f n) ∧
       ∀ {T T' : BigFppfOver s.site s.base s.containsBase} (τ : T' ⟶ T)
-        (f : yoneda.obj T ⟶ s.space.1)
+        (f : yoneda.obj T ⟶ s.space.obj)
         {y : s.relativeProjPoints.fibre T' (yoneda.map τ ≫ f) ⟶ s.relativeProjPoints.fibre T f}
         (hy : s.relativeProjPoints.LiesOver y τ) (n : ℤ),
         e T' (yoneda.map τ ≫ f) n =

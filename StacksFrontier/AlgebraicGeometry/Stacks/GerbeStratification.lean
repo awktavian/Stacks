@@ -110,7 +110,7 @@ theorem isReducedStack_openSubstack (𝒳 : AlgebraicStacks.{u, w} B S hS)
       rw [hfun, Set.range_comp, Set.range_comp,
         (pointsHomeomorphScheme B S hS (Space.openSiteObject B S hS V Wo)).surjective.range_eq,
         Set.image_univ, Space.map_openSiteObjectHom]
-      show e.symm '' Set.range Wo.ι = A
+      change e.symm '' Set.range Wo.ι = A
       rw [Scheme.Opens.range_ι]
       exact e.symm.image_preimage A
     rw [AlgebraicStacks.pointsMap_comp, Set.range_comp, hι]
@@ -137,7 +137,7 @@ theorem AlgebraicStacks.isGerbe_of_equivalenceOver {𝒳 𝒳' : AlgebraicStacks
   obtain ⟨𝒴, h𝒴, g, hg⟩ := h
   let F : 𝒳'.val.val ⥤ᵇ 𝒴.val.val := BasedFunctor.comp ⟨e.hom.functor, e.hom.w⟩ g.hom.hom
   refine ⟨𝒴, h𝒴, Bicategory.InducedBicategory.mkHom (Bicategory.InducedBicategory.mkHom F), ?_⟩
-  show CategoryTheory.IsGerbeOver (BigFppfOver.topology B S hS) 𝒴.val.val.p
+  change CategoryTheory.IsGerbeOver (BigFppfOver.topology B S hS) 𝒴.val.val.p
     (e.hom.functor ⋙ CatFiberedInGroupoids.homFunctor g.hom)
   refine CategoryTheory.IsGerbeOver.comp ?_ hg
   exact (congrArg (fun q => CategoryTheory.IsGerbeOver (BigFppfOver.topology B S hS) q
@@ -190,14 +190,14 @@ private theorem isGerbe_of_forall_holdsOnEveryEtaleChart_isomSpace
     [𝒴.val.val.p.IsFibered] [∀ j, (𝒲 j).val.val.p.IsFibered]
     (key : ∀ (Q : MorphismProperty Scheme.{u})
       [∀ T : BigFppfOver B S hS, MorphismProperty.IsLocalAtTarget
-        (fun ⦃F G : AlgebraicSpaces B T.left.1 T.left.2⦄ (f : F ⟶ G) =>
-          Space.HoldsOnEveryEtaleChart B T.left.1 T.left.2 Q f.hom)
-        (Space.Topology.precoverage.{u, u + 1} .fpqc B T.left.1 T.left.2)],
+        (fun ⦃F G : AlgebraicSpaces B T.left.obj T.left.property⦄ (f : F ⟶ G) =>
+          Space.HoldsOnEveryEtaleChart B T.left.obj T.left.property Q f.hom)
+        (Space.Topology.precoverage.{u, u + 1} .fpqc B T.left.obj T.left.property)],
       (∀ j (U : BigFppfOver B S hS) (x : (𝒲 j).val.val.p.Fiber U),
-        Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q
+        Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q
           (terminal.from (isomSpace B S hS (𝒲 j).val U x x))) →
       ∀ (U : BigFppfOver B S hS) (x : 𝒴.val.val.p.Fiber U),
-        Space.HoldsOnEveryEtaleChart B U.left.1 U.left.2 Q
+        Space.HoldsOnEveryEtaleChart B U.left.obj U.left.property Q
           (terminal.from (isomSpace B S hS 𝒴.val U x x))) :
     AlgebraicStacks.IsGerbe B S hS 𝒴 := by
   have hflat := fun j =>
@@ -226,10 +226,10 @@ theorem isGerbe_openSubstack_of_le
   refine isGerbe_of_forall_holdsOnEveryEtaleChart_isomSpace B S hS (fun _ : Unit =>
     𝒰.toAlgebraicStack) (fun _ => hg) fun Q _ hQ U x => ?_
   -- The automorphism space of an object of `𝒱` is that of the same object in `𝒰`.
-  let x' : 𝒰.toAlgebraicStack.val.val.p.Fiber U := ⟨⟨x.1.obj, h _ x.1.property⟩, x.2⟩
+  let x' : 𝒰.toAlgebraicStack.val.val.p.Fiber U := ⟨⟨x.val.obj, h _ x.val.property⟩, x.property⟩
   obtain ⟨e₁⟩ := nonempty_isomSpace_iso_of_fullyFaithful B S hS 𝒱.inclusion U x
   obtain ⟨e₂⟩ := nonempty_isomSpace_iso_of_fullyFaithful B S hS 𝒰.inclusion U x'
-  exact (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.1 U.left.2 _
+  exact (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.obj U.left.property _
     (e₁ ≪≫ e₂.symm)).2 (hQ () U x')
 
 /-- **A union of open substacks which are gerbes is a gerbe**.
@@ -251,16 +251,16 @@ theorem isGerbe_iUnion
   -- The automorphism spaces of objects of `𝒳` lying in `⋃ᵢ 𝒲ᵢ` have `Q`.
   refine isGerbe_of_forall_holdsOnEveryEtaleChart_isomSpace B S hS (fun j => (𝒲 j).toAlgebraicStack)
     hg fun Q _ hQ U x => ?_
-  let x𝒳 : 𝒳.val.val.p.Fiber U := ⟨x.1.obj, x.2⟩
+  let x𝒳 : 𝒳.val.val.p.Fiber U := ⟨x.val.obj, x.property⟩
   obtain ⟨e₁⟩ := nonempty_isomSpace_iso_of_fullyFaithful B S hS 𝒰.inclusion U x
-  refine (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.1 U.left.2 Q e₁).2 ?_
-  obtain ⟨R, hR, hRmem⟩ := (OpenSubstack.isUnion_iUnion 𝒲).2 U x𝒳 x.1.property
+  refine (Space.holdsOnEveryEtaleChart_terminal_iff_of_iso B U.left.obj U.left.property Q e₁).2 ?_
+  obtain ⟨R, hR, hRmem⟩ := (OpenSubstack.isUnion_iUnion 𝒲).2 U x𝒳 x.val.property
   refine holdsOnEveryEtaleChart_isomPresheaf_of_local B S hS 𝒳.val 𝒳.property Q U x𝒳 x𝒳
     ⟨R, hR, fun V f hf => ?_⟩
   obtain ⟨j, hj⟩ := hRmem f hf
   let x' : (𝒲 j).toAlgebraicStack.val.val.p.Fiber V :=
-    ⟨⟨(Functor.pullbackFiber 𝒳.val.val.p x𝒳 f).1, hj⟩,
-      (Functor.pullbackFiber 𝒳.val.val.p x𝒳 f).2⟩
+    ⟨⟨(Functor.pullbackFiber 𝒳.val.val.p x𝒳 f).val, hj⟩,
+      (Functor.pullbackFiber 𝒳.val.val.p x𝒳 f).property⟩
   obtain ⟨e₂⟩ := nonempty_isomSpace_iso_of_fullyFaithful B S hS (𝒲 j).inclusion V x'
   exact ⟨_, hQ j V x', ⟨e₂ ≪≫ Functor.isoWhiskerLeft (Over.iteratedSliceBackward V).op
     (isomPresheafPullbackCompIso 𝒳.val.val.p x𝒳 x𝒳 f)⟩⟩
@@ -337,7 +337,7 @@ theorem exists_openSubstack_isGerbe_isQuasiCompact (𝒳' : AlgebraicStacks.{u, 
     (AlgebraicStacks.isImmersion_of_isOpenImmersion B S hS _ 𝒱.isOpenImmersion)
   refine ⟨?_⟩
   rw [hembV.isCompact_iff, Set.image_univ]
-  show IsCompact (𝒱.pointSet B S hS)
+  change IsCompact (𝒱.pointSet B S hS)
   rw [hVpts]
   exact hVc
 
@@ -351,14 +351,14 @@ theorem image_iUnion_isGerbe_eq_maximalGerbePointSet (𝒳 : AlgebraicStacks.{u,
     (hred : IsReducedStack B S hS (fullSubcategoryAlgebraicStack 𝒳 P hP)) :
     AlgebraicStacks.pointsMap B S hS (fullSubcategoryInclusion 𝒳 P hP) ''
         (OpenSubstack.iUnion fun j : {𝒲 : OpenSubstack (fullSubcategoryAlgebraicStack 𝒳 P hP) //
-          AlgebraicStacks.IsGerbe B S hS 𝒲.toAlgebraicStack} => j.1).pointSet B S hS =
+          AlgebraicStacks.IsGerbe B S hS 𝒲.toAlgebraicStack} => j.val).pointSet B S hS =
       maximalGerbePointSet B S hS 𝒳 T := by
   rw [OpenSubstack.pointSet_iUnion]
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
     obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hy
-    exact ⟨P, hP, hPc, hrange, hred, j.1, j.2, y, hj, rfl⟩
+    exact ⟨P, hP, hPc, hrange, hred, j.val, j.property, y, hj, rfl⟩
   · rintro ⟨P', hP', hP'c, hP'r, hP'red, 𝒲', hg', hx⟩
     obtain rfl : P' = P := (existsUnique_reducedClosedSubstack B S hS 𝒳 T hT).unique
       ⟨hP'c, fun _ => hP'r, fun _ => hP'red⟩ ⟨hPc, fun _ => hrange, fun _ => hred⟩
@@ -376,9 +376,9 @@ dense open gerbe of Stacks 06RC, (b) by a nonempty quasi-compact open of it (Sta
 theorem exists_gerbe_strata
     (𝒳 : AlgebraicStacks.{u, w} B S hS)
     (hqc : letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
-      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
         (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom),
-        Space.IsQuasiCompact B U.left.1 U.left.2
+        Space.IsQuasiCompact B U.left.obj U.left.property
           (terminal.from (isomSpace B S hS 𝒳.val U (Functor.sliceValue 𝒳.val.val.p U y hy)
             (Functor.sliceValue 𝒳.val.val.p U y hy))))
     (T : Set (AlgebraicStacks.points B S hS 𝒳))
@@ -430,10 +430,10 @@ theorem exists_gerbe_strata
   constructor
   · -- (a): the union of all open substacks of `𝒳'` which are gerbes.
     let 𝒲 : {𝒲 : OpenSubstack 𝒳' // AlgebraicStacks.IsGerbe B S hS 𝒲.toAlgebraicStack} →
-        OpenSubstack 𝒳' := fun j => j.1
+        OpenSubstack 𝒳' := fun j => j.val
     obtain ⟨Q, hQ, hlc, hr, hgQ, hrQ, -⟩ :=
       exists_locallyClosedSubstack_of_isGerbe_openSubstack B S hS i hi hred'
-        (OpenSubstack.iUnion 𝒲) (isGerbe_iUnion B S hS 𝒲 fun j => j.2)
+        (OpenSubstack.iUnion 𝒲) (isGerbe_iUnion B S hS 𝒲 fun j => j.property)
     obtain ⟨O, hO, hOeq⟩ := himage _ (OpenSubstack.isOpen_pointSet B S hS (OpenSubstack.iUnion 𝒲))
     have hle : 𝒰.pointSet B S hS ⊆ (OpenSubstack.iUnion 𝒲).pointSet B S hS := by
       rw [OpenSubstack.pointSet_iUnion]

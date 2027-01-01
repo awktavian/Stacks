@@ -107,27 +107,27 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The comparison of the right Kan extension form of the small étale direct image with the direct
 image itself, on the sections of `𝒪_X` over an étale chart `V` of `Y`. -/
-noncomputable abbrev directImageRanComparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
-    (pullbackRingSheaf (SmallEtale.topology B S hS Y.1)
+noncomputable abbrev directImageRanComparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
+    (pullbackRingSheaf (SmallEtale.topology B S hS Y.obj)
         (smallEtaleDirectImageRan B S hS f) (structureRingSheaf B S hS X)).obj.obj (op V) ⟶
       (structureRingSheafDirectImage B S hS f).obj.obj (op V) :=
-  (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.1)
+  (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y.obj)
     (structureRingSheaf B S hS X) (smallEtaleDirectImageRanIso B S hS f).inv).hom.app (op V)
 
 /-- The structure-algebra map of `f_*𝒪_X` on an étale chart is the structure map of the morphism of
 small étale ringed topoi of Stacks 03G8 on sections. -/
-theorem pushforwardAlgebra_algebraMap (g : Over Y) (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+theorem pushforwardAlgebra_algebraMap (g : Over Y) (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     (pushforwardAlgebra B S hS g).algebraMap U =
       ((smallEtaleRingedToposHom B S hS g.hom).fSharp.hom.app U).hom :=
   rfl
 
 /-- The structure map of the morphism of ringed topoi and the structure map of sheaves of rings
 agree on sections: they differ only by forgetting commutativity of the rings. -/
-theorem fSharp_app_apply (f : X ⟶ Y) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
-    (r : (structureSheaf B S hS Y.1 Y.2).obj.obj U) :
+theorem fSharp_app_apply (f : X ⟶ Y) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
+    (r : (structureSheaf B S hS Y.obj Y.property).obj.obj U) :
     ((smallEtaleRingedToposHom B S hS f).fSharp.hom.app U).hom r =
       ((structureSharp B S hS f).hom.app U).hom r := by
-  have h : ((sheafCompose (SmallEtale.topology B S hS Y.1)
+  have h : ((sheafCompose (SmallEtale.topology B S hS Y.obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).map
       (smallEtaleRingedToposHom B S hS f).fSharp).hom.app U =
       (structureSharp B S hS f).hom.app U := by
@@ -136,7 +136,7 @@ theorem fSharp_app_apply (f : X ⟶ Y) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
 
 /-- The structure map of sheaves of rings on an étale chart is the chartwise structure map of
 Stacks 03G8 followed by the comparison of the two forms of the direct image. -/
-theorem structureSharp_app_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem structureSharp_app_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (r : (structureRingSheaf B S hS Y).obj.obj (op V)) :
     ((structureSharp B S hS f).hom.app (op V)).hom r =
       (directImageRanComparison B S hS f V).hom (structureMapApp B S hS f V r) :=
@@ -145,15 +145,15 @@ theorem structureSharp_app_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
 /-- On an étale scheme chart `V` of `Y`, the structure-algebra map of `f_*𝒪_X` sends a regular
 function on `V` to the family of its pullbacks to the étale scheme charts of `X` above `X ×_Y V`,
 read through the comparison of the two forms of the direct image. -/
-theorem pushforwardAlgebra_algebraMap_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    (r : (structureSheaf B S hS Y.1 Y.2).obj.obj (op V)) :
+theorem pushforwardAlgebra_algebraMap_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    (r : (structureSheaf B S hS Y.obj Y.property).obj.obj (op V)) :
     (pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op V) r =
       (directImageRanComparison B S hS f V).hom (structureMapApp B S hS f V r) :=
   (fSharp_app_apply B S hS f (op V) r).trans (structureSharp_app_apply B S hS f V r)
 
 /-- The comparison of the two forms of the small étale direct image is bijective on the sections
 over an étale chart: it is a component of an isomorphism of functors. -/
-theorem bijective_directImageRanComparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+theorem bijective_directImageRanComparison (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     Function.Bijective (directImageRanComparison B S hS f V).hom := by
   exact bijective_app_of_isIso_sheaf_hom
     ((smallEtaleDirectImageRanIso B S hS f).inv.app (structureRingSheaf B S hS X).ringSheaf) (op V)
@@ -161,7 +161,7 @@ theorem bijective_directImageRanComparison (f : X ⟶ Y) (V : SmallEtale B S hS 
 /-- The two descriptions of the sections of `f_*𝒪_X` over an étale chart `V` of `Y` — as the
 sections of the direct image, and as the limit over the étale scheme charts of `X` above `X ×_Y V`
 — are identified by the comparison of the two forms of the direct image. -/
-noncomputable def directImageSectionsEquiv (f : X ⟶ Y) (V : SmallEtale B S hS Y.1) :
+noncomputable def directImageSectionsEquiv (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj) :
     ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).obj
         (op (chartBaseChange B S hS f V)) ≃
       (pushforwardAlgebra B S hS (Over.mk f)).right.obj.obj (op V) :=
@@ -173,7 +173,7 @@ noncomputable def directImageSectionsEquiv (f : X ⟶ Y) (V : SmallEtale B S hS 
 /-- If the étale scheme chart `j` of `X` above `X ×_Y V` covers `X ×_Y V` in the spaces-étale
 topology, the chart projection of Stacks 03G8 is injective on the sections of the direct image
 `f_*𝒪_X` over `V`. -/
-theorem injective_chartProjection_of_singleton_covering (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem injective_chartProjection_of_singleton_covering (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj : Sieve.generate (Presieve.singleton j.hom.unop) ∈
       SpacesEtale.topology B S hS X (chartBaseChange B S hS f V)) :
@@ -184,14 +184,14 @@ theorem injective_chartProjection_of_singleton_covering (f : X ⟶ Y) (V : Small
       ((smallEtaleComparisonRan B S hS X).obj (structureSetSheaf B S hS X)) j.hom.unop hj
   have hiso := bijective_app_of_isIso_sheaf_hom
     (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).counit.app
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).counit.app
       (structureSetSheaf B S hS X)) j.right
   exact hiso.1.comp hres
 
 /-- The sections of the direct image `f_*𝒪_X` over an étale chart `V` of `Y` inject into the
 regular functions on a single étale scheme chart of `X` covering `X ×_Y V`. -/
 theorem injective_chartProjection_directImageSectionsEquiv (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (hj : Sieve.generate (Presieve.singleton j.hom.unop) ∈
       SpacesEtale.topology B S hS X (chartBaseChange B S hS f V)) :

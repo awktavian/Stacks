@@ -90,6 +90,8 @@ conormal module, `AlgebraicGeometry.Space.conormalModuleEtaleRestrictionIso`.
 * [Stacks Project, Tag 0619](https://stacks.math.columbia.edu/tag/0619)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -102,14 +104,14 @@ namespace AlgebraicGeometry.Space
 section Additivity
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y T : AlgebraicSpaces B S hS} (a : X ⟶ Y) (b : Y ⟶ T) (C : Modules B S hS X.1 X.2)
+  {X Y T : AlgebraicSpaces B S hS} (a : X ⟶ Y) (b : Y ⟶ T) (C : Modules B S hS X.obj X.property)
 
 /-- **The derivation attached by Equation (0619) is additive in the linear map.**  For
 `a : X ⟶ Y`, `b : Y ⟶ T` and an `𝒪_X`-module `C`, the derivation `d_{Y/T} ∘ (θ₁ + θ₂)` is the sum
 of `d_{Y/T} ∘ θ₁` and `d_{Y/T} ∘ θ₂`, on every section of `𝒪_Y`. -/
 theorem derivationDirectImageEquiv_add_d
     (θ₁ θ₂ : (modulePullback B S hS a).obj (sheafOfDifferentials B S hS b) ⟶ C)
-    (V : (SmallEtale B S hS Y.1)ᵒᵖ) (y : (structureRingSheaf B S hS Y).obj.obj V) :
+    (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (y : (structureRingSheaf B S hS Y).obj.obj V) :
     (derivationDirectImageEquiv B S hS a b C (θ₁ + θ₂)).d (X := V) y =
       (derivationDirectImageEquiv B S hS a b C θ₁).d (X := V) y +
         (derivationDirectImageEquiv B S hS a b C θ₂).d (X := V) y := by
@@ -124,7 +126,7 @@ theorem derivationDirectImageEquiv_add_d
   rfl
 
 /-- **The derivation attached by Equation (0619) to the zero map is zero.** -/
-theorem derivationDirectImageEquiv_zero_d (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem derivationDirectImageEquiv_zero_d (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (y : (structureRingSheaf B S hS Y).obj.obj V) :
     (derivationDirectImageEquiv B S hS a b C 0).d (X := V) y = 0 := by
   have h := derivationDirectImageEquiv_add_d B S hS a b C 0 0 V y
@@ -134,12 +136,12 @@ theorem derivationDirectImageEquiv_zero_d (V : (SmallEtale B S hS Y.1)ᵒᵖ)
 end Additivity
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (hZ : IsFirstOrderThickening B S hS X Z.1) (W₀ : ClosedSubspaces B S hS W.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+  {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (hZ : IsFirstOrderThickening B S hS X Z.val) (W₀ : ClosedSubspaces B S hS W.obj)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   {Bas₀ : AlgebraicSpaces B S hS}
-  (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+  (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
   (r : W ⟶ Bas) (ib : Bas₀ ⟶ Bas)
   (hsq : subspaceInclusion B S hS W W₀ ≫ r = b ≫ ib) (p : X ⟶ Bas)
 
@@ -170,7 +172,7 @@ the ideal `(e₀)_*𝒞_{Z/X}` into `(e₀)_*(i^{-1}𝒪_X)`.  It is the composi
 noncomputable abbrev thickeningDerivationValue
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀)).obj.obj V) :
     (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ambient.obj.obj V :=
   (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ).ι
@@ -186,7 +188,7 @@ noncomputable def derivationTranslate
       conormalModule B S hS X Z)
     (c : ThickeningLiftOver B S hS Z W₀ e₀ r p) : ThickeningLiftOver B S hS Z W₀ e₀ r p :=
   let h := exists_hom_restrictedSharpThroughThickening_eq_restrictedLiftSolutionOfHom_of_square
-    B S hS Z hZ c.1 W₀ e₀ c.2.1 b θ r ib hsq p c.2.2
+    B S hS Z hZ c.val W₀ e₀ c.property.1 b θ r ib hsq p c.property.2
   ⟨h.choose, h.choose_spec.choose, h.choose_spec.choose_spec.1⟩
 
 /-- The comorphism of `θ · c` is the solution of the lifting problem attached to `θ`,
@@ -196,11 +198,11 @@ theorem restrictedSharpThroughThickening_derivationTranslate
       conormalModule B S hS X Z)
     (c : ThickeningLiftOver B S hS Z W₀ e₀ r p) :
     restrictedSharpThroughThickening B S hS Z W₀
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).1 e₀
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).2.1 =
-      restrictedLiftSolutionOfHom B S hS Z hZ c.1 W₀ e₀ c.2.1 b θ :=
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).val e₀
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).property.1 =
+      restrictedLiftSolutionOfHom B S hS Z hZ c.val W₀ e₀ c.property.1 b θ :=
   (exists_hom_restrictedSharpThroughThickening_eq_restrictedLiftSolutionOfHom_of_square
-    B S hS Z hZ c.1 W₀ e₀ c.2.1 b θ r ib hsq p c.2.2).choose_spec.choose_spec.2
+    B S hS Z hZ c.val W₀ e₀ c.property.1 b θ r ib hsq p c.property.2).choose_spec.choose_spec.2
 
 /-- **The comorphisms of `c` and of `θ · c` differ by the derivation related to `θ` by
 Equation (0619).**  On every section `s` of `j^{-1}𝒪_W`,
@@ -215,43 +217,47 @@ theorem thickeningLiftSharp_sub_thickeningLiftSharp_derivationTranslate
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z)
     (c : ThickeningLiftOver B S hS Z W₀ e₀ r p)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀)).obj.obj V) :
-    (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.1 c.2.1).hom.app V x -
+    (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.val c.property.1).hom.app V x -
         (thickeningLiftSharp B S hS Z hZ W₀ e₀
-          (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).1
-          (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).2.1).hom.app V x =
+          (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).val
+          (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).property.1).hom.app V x =
       thickeningDerivationValue B S hS Z hZ W₀ e₀ b θ V x := by
   have key := (liftDifferenceDataOfHom B S hS b e₀ (conormalModule B S hS X Z)
     (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
-    (restrictedSharpThroughThickening B S hS Z W₀ c.1 e₀ c.2.1)
-    (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.1 c.2.1 x m) θ).ι_diff x
+    (restrictedSharpThroughThickening B S hS Z W₀ c.val e₀ c.property.1)
+    (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.val c.property.1 x m)
+        θ).ι_diff x
   have hg : (liftDifferenceDataOfHom B S hS b e₀ (conormalModule B S hS X Z)
       (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
-      (restrictedSharpThroughThickening B S hS Z W₀ c.1 e₀ c.2.1)
-      (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.1 c.2.1 x m) θ).g =
+      (restrictedSharpThroughThickening B S hS Z W₀ c.val e₀ c.property.1)
+      (fun _ x m ↦
+          restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.val c.property.1 x m) θ).g =
       thickeningLiftSharp B S hS Z hZ W₀ e₀
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).1
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).2.1 :=
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).val
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).property.1 :=
     (restrictedSharpThroughThickening_derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).symm
   have hf : (liftDifferenceDataOfHom B S hS b e₀ (conormalModule B S hS X Z)
       (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
-      (restrictedSharpThroughThickening B S hS Z W₀ c.1 e₀ c.2.1)
-      (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.1 c.2.1 x m) θ).f =
-      thickeningLiftSharp B S hS Z hZ W₀ e₀ c.1 c.2.1 :=
+      (restrictedSharpThroughThickening B S hS Z W₀ c.val e₀ c.property.1)
+      (fun _ x m ↦
+          restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.val c.property.1 x m) θ).f =
+      thickeningLiftSharp B S hS Z hZ W₀ e₀ c.val c.property.1 :=
     liftDifferenceDataOfHom_f B S hS b e₀ (conormalModule B S hS X Z) _ _ θ
   have hd : (liftDifferenceDataOfHom B S hS b e₀ (conormalModule B S hS X Z)
       (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
-      (restrictedSharpThroughThickening B S hS Z W₀ c.1 e₀ c.2.1)
-      (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.1 c.2.1 x m) θ).diff x =
+      (restrictedSharpThroughThickening B S hS Z W₀ c.val e₀ c.property.1)
+      (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.val c.property.1 x m)
+          θ).diff x =
       (derivationDirectImageEquiv B S hS e₀ b (conormalModule B S hS X Z) θ).d (X := V)
         ((structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀)).hom.app V x) :=
     Stacks.Sites.derivationActionData_diff (restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
-      (restrictedSharpThroughThickening B S hS Z W₀ c.1 e₀ c.2.1)
+      (restrictedSharpThroughThickening B S hS Z W₀ c.val e₀ c.property.1)
       (derivationFamilyOfHom B S hS b e₀ (conormalModule B S hS X Z) θ)
       (derivationFamilyOfHom_mul B S hS b e₀ (conormalModule B S hS X Z) θ)
       (derivationFamilyOfHom_map B S hS b e₀ (conormalModule B S hS X Z) θ)
-      (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.1 c.2.1 x m) V x
+      (fun _ x m ↦ restrictedSquareZeroValues_ι_smul B S hS Z W₀ e₀ hZ c.val c.property.1 x m) V x
   rw [hf, hg] at key
   rw [← key, hd]
 
@@ -263,22 +269,23 @@ theorem eq_derivationTranslate_of_sub
       conormalModule B S hS X Z)
     (c : ThickeningLiftOver B S hS Z W₀ e₀ r p) (c' : X ⟶ W)
     (hc' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
-    (hd : ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (hd : ∀ (V : (SmallEtale B S hS
+        (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
       (x : (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀)).obj.obj V),
-      (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.1 c.2.1).hom.app V x -
+      (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.val c.property.1).hom.app V x -
           (thickeningLiftSharp B S hS Z hZ W₀ e₀ c' hc').hom.app V x =
         thickeningDerivationValue B S hS Z hZ W₀ e₀ b θ V x) :
-    c' = (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).1 := by
+    c' = (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).val := by
   have h : thickeningLiftSharp B S hS Z hZ W₀ e₀ c' hc' =
       thickeningLiftSharp B S hS Z hZ W₀ e₀
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).1
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).2.1 :=
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).val
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).property.1 :=
     Sheaf.hom_ext (NatTrans.ext (funext fun V ↦ ConcreteCategory.hom_ext _ _ fun x ↦
       sub_right_injective ((hd V x).trans
         (thickeningLiftSharp_sub_thickeningLiftSharp_derivationTranslate
           B S hS Z hZ W₀ e₀ b r ib hsq p θ c V x).symm)))
   exact eq_of_restrictedSharpThroughThickening_eq B S hS Z hZ W₀ c' _ e₀ hc'
-    (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).2.1 h
+    (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).property.1 h
 
 /-- **The notation `θ · c` means nothing else than that the comorphisms differ by the
 derivation related to `θ` by Equation (0619).**  A morphism of thickenings `c'` over `Bas`
@@ -291,14 +298,14 @@ theorem eq_derivationTranslate_iff
       conormalModule B S hS X Z)
     (c c' : ThickeningLiftOver B S hS Z W₀ e₀ r p) :
     c' = derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c ↔
-      ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      ∀ (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : (structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V),
-        (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.1 c.2.1).hom.app V x -
-            (thickeningLiftSharp B S hS Z hZ W₀ e₀ c'.1 c'.2.1).hom.app V x =
+        (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.val c.property.1).hom.app V x -
+            (thickeningLiftSharp B S hS Z hZ W₀ e₀ c'.val c'.property.1).hom.app V x =
           thickeningDerivationValue B S hS Z hZ W₀ e₀ b θ V x := by
   refine ⟨?_, fun hd ↦ Subtype.ext
-    (eq_derivationTranslate_of_sub B S hS Z hZ W₀ e₀ b r ib hsq p θ c c'.1 c'.2.1 hd)⟩
+    (eq_derivationTranslate_of_sub B S hS Z hZ W₀ e₀ b r ib hsq p θ c c'.val c'.property.1 hd)⟩
   rintro rfl
   exact thickeningLiftSharp_sub_thickeningLiftSharp_derivationTranslate
     B S hS Z hZ W₀ e₀ b r ib hsq p θ c
@@ -310,14 +317,14 @@ theorem thickeningLiftSharp_app_eq_derivationTranslate_of_app_eq_zero
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z)
     (c : ThickeningLiftOver B S hS Z W₀ e₀ r p)
-    (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀)).obj.obj V)
     (hx : (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀)).hom.app V x =
       0) :
-    (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.1 c.2.1).hom.app V x =
+    (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.val c.property.1).hom.app V x =
       (thickeningLiftSharp B S hS Z hZ W₀ e₀
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).1
-        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).2.1).hom.app V x := by
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).val
+        (derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c).property.1).hom.app V x := by
   have h := thickeningLiftSharp_sub_thickeningLiftSharp_derivationTranslate
     B S hS Z hZ W₀ e₀ b r ib hsq p θ c V x
   have h0 : (derivationDirectImageEquiv B S hS e₀ b (conormalModule B S hS X Z) θ).d (X := V)
@@ -347,18 +354,19 @@ theorem existsUnique_thickeningLiftOver_sub_eq
       conormalModule B S hS X Z)
     (c : ThickeningLiftOver B S hS Z W₀ e₀ r p) :
     ∃! c' : ThickeningLiftOver B S hS Z W₀ e₀ r p,
-      (∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (∀ (V : (SmallEtale B S hS
+          (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : (structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V),
         (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀)).hom.app V x =
             0 →
-          (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.1 c.2.1).hom.app V x =
-            (thickeningLiftSharp B S hS Z hZ W₀ e₀ c'.1 c'.2.1).hom.app V x) ∧
-      ∀ (V : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+          (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.val c.property.1).hom.app V x =
+            (thickeningLiftSharp B S hS Z hZ W₀ e₀ c'.val c'.property.1).hom.app V x) ∧
+      ∀ (V : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : (structureRingSheafInverseImage B S hS
           (subspaceInclusion B S hS W W₀)).obj.obj V),
-        (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.1 c.2.1).hom.app V x -
-            (thickeningLiftSharp B S hS Z hZ W₀ e₀ c'.1 c'.2.1).hom.app V x =
+        (thickeningLiftSharp B S hS Z hZ W₀ e₀ c.val c.property.1).hom.app V x -
+            (thickeningLiftSharp B S hS Z hZ W₀ e₀ c'.val c'.property.1).hom.app V x =
           thickeningDerivationValue B S hS Z hZ W₀ e₀ b θ V x :=
   ⟨derivationTranslate B S hS Z hZ W₀ e₀ b r ib hsq p θ c,
     ⟨thickeningLiftSharp_app_eq_derivationTranslate_of_app_eq_zero

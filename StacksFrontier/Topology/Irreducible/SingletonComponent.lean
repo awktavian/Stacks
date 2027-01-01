@@ -45,8 +45,9 @@ public theorem isOpen_singleton_of_mem_irreducibleComponents
   have hgp : IsGenericPoint x ({x} : Set X) :=
     (isClosed_of_mem_irreducibleComponents _ hx).closure_eq
   have hmem : x ∈ componentPart (componentsOfEquiv (.refl _)) ⟨{x}, hx⟩ :=
-    ⟨fun j k hjk hjk' ↦ hjk (Subtype.ext ((eq_of_isGenericPoint_mem hx j.2 hgp hjk'.1).symm.trans
-      (eq_of_isGenericPoint_mem hx k.2 hgp hjk'.2))), rfl⟩
+    ⟨fun j k hjk hjk' ↦
+      hjk (Subtype.ext ((eq_of_isGenericPoint_mem hx j.property hgp hjk'.1).symm.trans
+        (eq_of_isGenericPoint_mem hx k.property hgp hjk'.2))), rfl⟩
   have heq : componentPart (componentsOfEquiv (.refl _)) ⟨{x}, hx⟩ = {x} :=
     (componentPart_subset _ _).antisymm (singleton_subset_iff.2 hmem)
   exact heq ▸ isOpen_componentPart_componentsOfEquiv _ _

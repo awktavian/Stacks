@@ -154,9 +154,9 @@ section Bidegree
 degrees `(a, c)`, of sum `r`, and the pair of cohomological degrees `(b, d)`, of sum `s`. -/
 def hodgeBidegreeSplit (rs : ℕ × ℕ) :
     {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} ≃ Idx rs.1 × Idx rs.2 where
-  toFun x := (⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩,
-    ⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩)
-  invFun y := ⟨((y.1.1.1, y.2.1.1), (y.1.1.2, y.2.1.2)), Prod.ext y.1.2 y.2.2⟩
+  toFun x := (⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩,
+    ⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩)
+  invFun y := ⟨((y.1.val.1, y.2.val.1), (y.1.val.2, y.2.val.2)), Prod.ext y.1.property y.2.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -171,12 +171,14 @@ variable (R : Type*) [Semiring R] (N : ℕ → ℕ → ℕ → ℕ → Type u)
 `((a, b), (c, d))` of sum `(r, s)` is a family indexed first by the pairs `(a, c)` of sum `r` and
 then by the pairs `(b, d)` of sum `s`. -/
 def hodgeBidegreePiEquiv (rs : ℕ × ℕ) :
-    (∀ x : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs}, N x.1.1.1 x.1.1.2 x.1.2.1 x.1.2.2)
+    (∀ x : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs},
+        N x.val.1.1 x.val.1.2 x.val.2.1 x.val.2.2)
       ≃ₗ[R] ∀ (ac : ULift.{u} (Idx rs.1)) (bd : Idx rs.2),
-        N ac.down.1.1 bd.1.1 ac.down.1.2 bd.1.2 where
-  toFun F ac bd := F ⟨((ac.down.1.1, bd.1.1), (ac.down.1.2, bd.1.2)), Prod.ext ac.down.2 bd.2⟩
-  invFun G x := G ⟨⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩⟩
-    ⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩
+        N ac.down.val.1 bd.val.1 ac.down.val.2 bd.val.2 where
+  toFun F ac bd := F ⟨((ac.down.val.1, bd.val.1), (ac.down.val.2, bd.val.2)),
+      Prod.ext ac.down.property bd.property⟩
+  invFun G x := G ⟨⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩⟩
+    ⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
   left_inv _ := rfl
@@ -186,28 +188,28 @@ def hodgeBidegreePiEquiv (rs : ℕ × ℕ) :
 supported at `(a, c)` and then at `(b, d)`. -/
 theorem hodgeBidegreePiEquiv_single (rs : ℕ × ℕ)
     (x : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs})
-    (v : N x.1.1.1 x.1.1.2 x.1.2.1 x.1.2.2) :
+    (v : N x.val.1.1 x.val.1.2 x.val.2.1 x.val.2.2) :
     hodgeBidegreePiEquiv R N rs (Pi.single x v) =
-      Pi.single (⟨⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩⟩ : ULift.{u} (Idx rs.1))
-        (Pi.single (⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩ : Idx rs.2) v) := by
+      Pi.single (⟨⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩⟩ : ULift.{u} (Idx rs.1))
+        (Pi.single (⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩ : Idx rs.2) v) := by
   let M : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} → Type u := fun x =>
-    N x.1.1.1 x.1.1.2 x.1.2.1 x.1.2.2
+    N x.val.1.1 x.val.1.2 x.val.2.1 x.val.2.2
   funext ac bd
-  by_cases hac : ac = ⟨⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩⟩
+  by_cases hac : ac = ⟨⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩⟩
   · subst hac
-    by_cases hbd : bd = ⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩
+    by_cases hbd : bd = ⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩
     · subst hbd
       rw [Pi.single_eq_same, Pi.single_eq_same]
       exact Pi.single_eq_same (M := M) x v
     · rw [Pi.single_eq_same, Pi.single_eq_of_ne hbd]
       refine Pi.single_eq_of_ne (M := M) (fun h => hbd (Subtype.ext (Prod.ext ?_ ?_))) v
-      · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.1.1.2) h
-      · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.1.2.2) h
+      · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.val.1.2) h
+      · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.val.2.2) h
   · rw [Pi.single_eq_of_ne hac]
     refine Pi.single_eq_of_ne (M := M)
-      (fun h => hac (ULift.ext _ _ (Subtype.ext (Prod.ext ?_ ?_)))) v
-    · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.1.1.1) h
-    · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.1.2.1) h
+      (fun h => hac (ULift.ext (Subtype.ext (Prod.ext ?_ ?_)))) v
+    · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.val.1.1) h
+    · exact congrArg (fun y : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} => y.val.2.1) h
 
 end Bidegree
 
@@ -222,8 +224,8 @@ variable {k : Type u} [Field k] {X Y : Scheme.{u}} (f : X ⟶ Spec (.of k))
 `ULift (Idx r)`. -/
 abbrev hodgeKunnethSummand (r : ℕ) (ac : ULift.{u} (Idx r)) :
     (LatProd X.Opens Y.Opens)ᵒᵖ ⥤ ModuleCat.{u} k :=
-  extTensor (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1)
-    (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2)
+  extTensor (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1)
+    (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2)
 
 /-- **The presheaf `(U, V) ↦ ⨁_{a + c = r} Γ(U, Ω^a_{X/k}) ⊗_k Γ(V, Ω^c_{Y/k})`** on pairs of
 opens of `X` and `Y`, the sectionwise direct sum of the external tensor products. -/
@@ -242,15 +244,15 @@ def hodgeKunnethSumMapApp (r : ℕ) (Z : LatProd X.Opens Y.Opens) :
 /-- On the summand of index `ac`, `hodgeKunnethSumMapApp` is `kunnethSectionsMap` on the summand
 of index `ac.down`. -/
 theorem hodgeKunnethSumMapApp_lof (r : ℕ) (Z : LatProd X.Opens Y.Opens) (ac : ULift.{u} (Idx r))
-    (t : (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1).obj (op Z.fst) ⊗[k]
-      (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2).obj (op Z.snd)) :
+    (t : (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1).obj (op Z.fst) ⊗[k]
+      (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2).obj (op Z.snd)) :
     hodgeKunnethSumMapApp f g r Z (DirectSum.lof k _ _ ac t) =
       kunnethSectionsMap f g r Z.fst Z.snd (DirectSum.lof k _ _ ac.down t) :=
   congrArg (kunnethSectionsMap f g r Z.fst Z.snd)
     (DirectSum.lequivCongrLeft_lof k (e := Equiv.ulift.{u, 0} (α := Idx r))
       (M := fun ac : ULift.{u} (Idx r) =>
-        (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1).obj (op Z.fst) ⊗[k]
-          (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2).obj (op Z.snd))
+        (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1).obj (op Z.fst) ⊗[k]
+          (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2).obj (op Z.snd))
       (i := ac) (k := ac.down) rfl t t rfl)
 
 /-- `hodgeKunnethSumMapApp` commutes with restriction to smaller opens. -/
@@ -306,11 +308,11 @@ variable (CX : FiniteAffineCover X) (CY : FiniteAffineCover Y)
 `(a, c)` and then by the pair of cohomological degrees `(b, d)`. -/
 abbrev hodgeCechKunnethSourceEquiv (rs : ℕ × ℕ) :
     (∀ x : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs},
-      H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
-        H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2) ≃ₗ[k]
+      H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
+        H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2) ≃ₗ[k]
       ∀ ac : ULift.{u} (Idx rs.1), Src CX.U CY.U
-        (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1)
-        (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2) rs.2 :=
+        (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1)
+        (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2) rs.2 :=
   hodgeBidegreePiEquiv k (fun a b c d => H (hodgeSectionsK f (hodgeScalarsOverField f) a) CX.U b
     ⊗[k] H (hodgeSectionsK g (hodgeScalarsOverField g) c) CY.U d) rs
 
@@ -330,8 +332,8 @@ def hodgeKunnethSumEquiv (r s : ℕ) :
 for finite affine coverings `𝒰` of `X` and `𝒱` of `Y`. -/
 def hodgeCechKunnethMap (rs : ℕ × ℕ) :
     (DirectSum {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} fun x =>
-      H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
-        H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2) →ₗ[k]
+      H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
+        H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2) →ₗ[k]
       hodgeCohomologyComponent (formsAlgebras (pullback.fst f g ≫ f)) rs.1 (rs.2 : ℤ) :=
   hodgeCechMap (pullback.fst f g ≫ f) rs.1 ((boxOpen f g).obj ∘ prodCover CX.U CY.U)
       (Stacks.CechKunneth.iSup_boxOpen_prodCover f g CX.U CY.U CX.iSup_eq CY.iSup_eq) rs.2 ∘ₗ
@@ -341,8 +343,8 @@ def hodgeCechKunnethMap (rs : ℕ × ℕ) :
     Hmap (prodCover CX.U CY.U) (hodgeKunnethSumMap f g rs.1) rs.2 ∘ₗ
     (hodgeKunnethSumEquiv f g CX CY rs.1 rs.2).symm.toLinearMap ∘ₗ
     (LinearEquiv.piCongrRight fun ac : ULift.{u} (Idx rs.1) =>
-      kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1)
-        (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2) rs.2).toLinearMap ∘ₗ
+      kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1)
+        (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2) rs.2).toLinearMap ∘ₗ
     (hodgeCechKunnethSourceEquiv f g CX CY rs).toLinearMap ∘ₗ
     (DirectSum.linearEquivFunOnFintype k _ _).toLinearMap
 
@@ -499,8 +501,8 @@ end Cochain
 /-- `hodgeCechKunnethMap` as the composite of its factors. -/
 theorem hodgeCechKunnethMap_apply (rs : ℕ × ℕ)
     (y : DirectSum {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs} fun x =>
-      H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
-        H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2) :
+      H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
+        H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2) :
     hodgeCechKunnethMap f g CX CY rs y =
       hodgeCechMap (pullback.fst f g ≫ f) rs.1 ((boxOpen f g).obj ∘ prodCover CX.U CY.U)
         (Stacks.CechKunneth.iSup_boxOpen_prodCover f g CX.U CY.U CX.iSup_eq CY.iSup_eq) rs.2
@@ -510,8 +512,8 @@ theorem hodgeCechKunnethMap_apply (rs : ℕ × ℕ)
           (Hmap (prodCover CX.U CY.U) (hodgeKunnethSumMap f g rs.1) rs.2
             ((hodgeKunnethSumEquiv f g CX CY rs.1 rs.2).symm
               (LinearEquiv.piCongrRight (fun ac : ULift.{u} (Idx rs.1) =>
-                kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1)
-                  (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2) rs.2)
+                kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1)
+                  (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2) rs.2)
                 (hodgeCechKunnethSourceEquiv f g CX CY rs
                   (DirectSum.linearEquivFunOnFintype k _ _ y)))))) :=
   rfl
@@ -530,40 +532,41 @@ theorem hodgeKunnethSumEquiv_symm_apply (r s : ℕ)
 the summand of index `(a, c)` of `hodgeKunnethSumPresheaf`. -/
 theorem hodgeKunnethSumEquiv_symm_lof (rs : ℕ × ℕ)
     (x : {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = rs})
-    (v : H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
-      H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2) :
+    (v : H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
+      H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2) :
     (hodgeKunnethSumEquiv f g CX CY rs.1 rs.2).symm
         (LinearEquiv.piCongrRight (fun ac : ULift.{u} (Idx rs.1) =>
-          kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1)
-            (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2) rs.2)
+          kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1)
+            (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2) rs.2)
           (hodgeCechKunnethSourceEquiv f g CX CY rs
             (DirectSum.linearEquivFunOnFintype k _ _ (DirectSum.lof k _ _ x v)))) =
       Hmap (prodCover CX.U CY.U) (presheafDirectSumInc (hodgeKunnethSummand f g rs.1)
-          ⟨⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩⟩) rs.2
-        (HcupT (congrArg Prod.snd x.2 : x.1.1.2 + x.1.2.2 = rs.2) v) := by
+          ⟨⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩⟩) rs.2
+        (HcupT (congrArg Prod.snd x.property : x.val.1.2 + x.val.2.2 = rs.2) v) := by
   have h₁ : hodgeCechKunnethSourceEquiv f g CX CY rs
       (DirectSum.linearEquivFunOnFintype k _ _ (DirectSum.lof k _ _ x v)) =
-      Pi.single (⟨⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩⟩ : ULift.{u} (Idx rs.1))
-        (Pi.single (⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩ : Idx rs.2) v) :=
+      Pi.single (⟨⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩⟩ : ULift.{u} (Idx rs.1))
+        (Pi.single (⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩ : Idx rs.2) v) :=
     hodgeBidegreePiEquiv_single k (fun a b c d => H (hodgeSectionsK f (hodgeScalarsOverField f) a)
       CX.U b ⊗[k] H (hodgeSectionsK g (hodgeScalarsOverField g) c) CY.U d) rs x v
   have h₂ := (Pi.single_op (fun ac : ULift.{u} (Idx rs.1) =>
-      ⇑(kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.1.1)
-        (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.1.2) rs.2))
-    (fun _ => map_zero _) (⟨⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩⟩ : ULift.{u} (Idx rs.1))
-    (Pi.single (⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩ : Idx rs.2) v)).symm
-  have h₃ : kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1)
-      (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) rs.2
-      (Pi.single (⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩ : Idx rs.2) v) =
-      HcupT (congrArg Prod.snd x.2 : x.1.1.2 + x.1.2.2 = rs.2) v := by
+      ⇑(kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) ac.down.val.1)
+        (hodgeSectionsK g (hodgeScalarsOverField g) ac.down.val.2) rs.2))
+    (fun _ => LinearEquiv.map_zero _)
+    (⟨⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩⟩ : ULift.{u} (Idx rs.1))
+    (Pi.single (⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩ : Idx rs.2) v)).symm
+  have h₃ : kunnethEquiv CX.U CY.U (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1)
+      (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) rs.2
+      (Pi.single (⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩ : Idx rs.2) v) =
+      HcupT (congrArg Prod.snd x.property : x.val.1.2 + x.val.2.2 = rs.2) v := by
     change kunnethMap _ _ _ _ rs.2 _ = _
     rw [Stacks.CechKunneth.kunnethMap_apply, Fintype.sum_eq_single
-      (⟨(x.1.1.2, x.1.2.2), congrArg Prod.snd x.2⟩ : Idx rs.2) (fun q hq => by
+      (⟨(x.val.1.2, x.val.2.2), congrArg Prod.snd x.property⟩ : Idx rs.2) (fun q hq => by
         rw [Pi.single_eq_of_ne hq, map_zero]), Pi.single_eq_same]
   rw [h₁]
   refine (congrArg (hodgeKunnethSumEquiv f g CX CY rs.1 rs.2).symm h₂).trans ?_
   rw [hodgeKunnethSumEquiv_symm_apply, Finset.sum_eq_single
-    (⟨⟨(x.1.1.1, x.1.2.1), congrArg Prod.fst x.2⟩⟩ : ULift.{u} (Idx rs.1))
+    (⟨⟨(x.val.1.1, x.val.2.1), congrArg Prod.fst x.property⟩⟩ : ULift.{u} (Idx rs.1))
     (fun ac _ hac => by rw [Pi.single_eq_of_ne hac, map_zero])
     (fun h => absurd (Finset.mem_univ _) h), Pi.single_eq_same]
   exact congrArg _ h₃
@@ -582,8 +585,8 @@ theorem hodgeCechKunnethMap_lof_tmul_Hmk {a b c d : ℕ}
     hodgeCechKunnethMap f g CX CY (hodgeBidegreeAdd ((a, b), (c, d)))
         (DirectSum.lof k
           {x : (ℕ × ℕ) × (ℕ × ℕ) // hodgeBidegreeAdd x = hodgeBidegreeAdd ((a, b), (c, d))}
-          (fun x => H (hodgeSectionsK f (hodgeScalarsOverField f) x.1.1.1) CX.U x.1.1.2 ⊗[k]
-            H (hodgeSectionsK g (hodgeScalarsOverField g) x.1.2.1) CY.U x.1.2.2)
+          (fun x => H (hodgeSectionsK f (hodgeScalarsOverField f) x.val.1.1) CX.U x.val.1.2 ⊗[k]
+            H (hodgeSectionsK g (hodgeScalarsOverField g) x.val.2.1) CY.U x.val.2.2)
           ⟨((a, b), (c, d)), rfl⟩ (Hmk _ _ γ hγ ⊗ₜ Hmk _ _ ε hε)) =
       hodgeCechClass (pullback.fst f g ≫ f) ((boxOpen f g).obj ∘ prodCover CX.U CY.U)
         (Stacks.CechKunneth.iSup_boxOpen_prodCover f g CX.U CY.U CX.iSup_eq CY.iSup_eq) (a + c)

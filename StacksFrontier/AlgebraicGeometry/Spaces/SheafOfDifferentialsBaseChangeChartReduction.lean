@@ -38,15 +38,19 @@ Morphisms, Lemma 01V0: by Stacks 04CS, proved in this tree as
 `AlgebraicGeometry.Space.sheafOfDifferentialsSchemeComparison`, both sides are the small-étale
 modules of Stacks 03DU attached to the Zariski sheaves of relative differentials of the two
 columns, and the associated-module functor commutes with pullback by
-`AlgebraicGeometry.Space.representedAssociatedModulePullbackIso`; what is **not** in the tree is
+`AlgebraicGeometry.Space.representedAssociatedModulePullbackIso`; that route would further need
 the identification of the comparison map itself with the small-étale module of the scheme-level
 canonical map `AlgebraicGeometry.Scheme.Hom.relativeDifferentialsMap` of Stacks 01UV, which is a
-statement about the universal derivations and not about the modules alone.
+statement about the universal derivations and not about the modules alone.  The statement is
+proved by another route, through derivations:
+`AlgebraicGeometry.Space.isSchemeSquareDifferentialsIso_of_derivationRestriction` applied to
+`AlgebraicGeometry.Space.schemeSquareDerivationRestriction`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso`: the one statement Stacks 05ZC still
-  needs — invertibility of the comparison map of Stacks 04CX for a cartesian square of schemes of
+* `AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso`: the one statement this reduction of
+  Stacks 05ZC takes — invertibility of the comparison map of Stacks 04CX for a cartesian square of
+  schemes of
   the site, read as a square of represented algebraic spaces.
 
 ## Main results
@@ -84,6 +88,8 @@ any comparison between independently chosen charts.
 * [Stacks Project, Tag 02X1](https://stacks.math.columbia.edu/tag/02X1), the lifting of a chart
   along a morphism, which is what the tower is built from.
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleModules_hasBinaryBiproducts
 
 @[expose] public section
 
@@ -124,9 +130,11 @@ abbrev IsSchemeSquareDifferentialsIso : Prop :=
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS}
 
-/-- **Stacks 05ZC**, granted only
-`AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso` — the case of a cartesian square of
-schemes of the site.
+/-- **The statement of Stacks 05ZC from
+`AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso`** — the case of a cartesian square of
+schemes of the site.  That input is proved (through
+`AlgebraicGeometry.Space.schemeSquareDerivationRestriction`), and the tag is registered on the
+unconditional `AlgebraicGeometry.Space.isIso_sheafOfDifferentialsMap_of_isPullback`.
 
 The étale localization is carried out here and nothing of it is assumed: a tower of étale charts
 of the cartesian square (Stacks 02X1, twice) leaves a cartesian square of chart schemes and a
@@ -139,7 +147,7 @@ theorem isIso_of_isSheafOfDifferentialsMap_of_isPullback_of_schemeSquare
     {c : (modulePullback B S hS g').obj (sheafOfDifferentials B S hS p) ⟶
       sheafOfDifferentials B S hS p'}
     (hc : IsSheafOfDifferentialsMap B S hS g' p p' c) : IsIso c := by
-  obtain ⟨C⟩ := exists_baseChangeChartTower B S hS X.2 Y.2 Y.2 Y'.2
+  obtain ⟨C⟩ := exists_baseChangeChartTower B S hS X.property Y.property Y.property Y'.property
     (IsPullback.of_id_snd (f := g.hom)) (AlgebraicSpaces.isPullback_hom B S hS h)
   have hcomm : (ObjectProperty.homMk C.cU : schemeSpace _ ⟶ X') ≫ p' =
       schemeSpaceMap C.fU ≫ (ObjectProperty.homMk C.cV : schemeSpace _ ⟶ Y') :=
@@ -150,7 +158,7 @@ theorem isIso_of_isSheafOfDifferentialsMap_of_isPullback_of_schemeSquare
   have hk : schemeSpaceMap C.qU ≫ schemeSpaceMap C.α =
       schemeSpaceMap C.fU ≫ schemeSpaceMap C.pV :=
     ObjectProperty.hom_ext _ (by
-      show yoneda.map C.qU ≫ yoneda.map C.α = yoneda.map C.fU ≫ yoneda.map C.pV
+      change yoneda.map C.qU ≫ yoneda.map C.α = yoneda.map C.fU ≫ yoneda.map C.pV
       rw [← Functor.map_comp, ← Functor.map_comp]
       exact congrArg yoneda.map (pullback.condition (f := C.α) (g := C.pV)))
   have htop : (ObjectProperty.homMk C.cU : schemeSpace _ ⟶ X') ≫ g' =
@@ -165,8 +173,9 @@ theorem isIso_of_isSheafOfDifferentialsMap_of_isPullback_of_schemeSquare
     C.cUSurjective hcommU hcomm hk htop hc
     (hscheme _ _ _ _ C.qU C.α C.fU C.pV hk C.isPullbackX)
 
-/-- **Stacks 05ZD**, granted only
-`AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso`.
+/-- **The statement of Stacks 05ZD from
+`AlgebraicGeometry.Space.IsSchemeSquareDifferentialsIso`.**  The tag is registered on the
+unconditional `AlgebraicGeometry.Space.isIso_biprodDesc_sheafOfDifferentialsMap_of_isPullback`.
 
 `AlgebraicGeometry.Space.isIso_biprodDesc_of_isPullback` reduces the direct-sum assertion to
 Stacks 05ZC at the two orientations of the cartesian square, by the transitivity sequence of

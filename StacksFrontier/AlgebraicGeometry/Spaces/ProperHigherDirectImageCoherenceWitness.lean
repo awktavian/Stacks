@@ -9,8 +9,12 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.ReducedFactorThroughClosed
 /-!
 # Coherence of the higher direct images along a proper morphism of algebraic spaces
 
-This file proves **Stacks 08AR**: for a proper morphism `f : X ⟶ Y` of algebraic spaces over `S`
-with `Y` locally Noetherian and a coherent `𝒪_X`-module `𝓕`, every `R^i f_* 𝓕` is coherent.
+This file gives the source's proof of **Stacks 08AR**: for a proper morphism `f : X ⟶ Y` of
+algebraic spaces over `S` with `Y` locally Noetherian and a coherent `𝒪_X`-module `𝓕`, every
+`R^i f_* 𝓕` is coherent.  The registered form of Stacks 08AR is
+`AlgebraicGeometry.Space.isCoherent_higherDirectImage_of_isProper`
+(`StacksFrontier/AlgebraicGeometry/Spaces/ProperHigherDirectImageCoherent.lean`), which has the
+same statement and reaches it through finiteness of the cohomology over affine charts.
 
 The source's proof reduces to a Noetherian affine base and applies the dévissage of Stacks 08AN
 on the source to the property that all higher direct images are coherent; that reduction and
@@ -30,7 +34,8 @@ closed subspace `Z ⊆ X'` with `|Z|` irreducible, a coherent module with scheme
   support lies in `Z` because `𝒢` is a direct image from `Z` (Stacks 07U0, minimality), and
   contains `Z` because `Z` is reduced and its points lie in the support of `𝒢`
   (Stacks 07U0 part (4) and the reduced lifting criterion).
-* `AlgebraicGeometry.Space.isCoherent_rightDerived_of_isProper`: Stacks 08AR.
+* `AlgebraicGeometry.Space.isCoherent_rightDerived_of_isProper`: Stacks 08AR, by the dévissage on
+  the source.
 
 ## References
 
@@ -39,11 +44,12 @@ closed subspace `Z ⊆ X'` with `|Z|` irreducible, a coherent module with scheme
 * [Stacks Project, Tag 07U0](https://stacks.math.columbia.edu/tag/07U0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -76,7 +82,7 @@ theorem hasCoherentWitnessOnIntegralSubspaces_of_isProper_of_isAffine (T : BigFp
       closedSubfunctorSpace B S hS hZ := ObjectProperty.homMk p
   let G := (modulePushforward B S hS (pZ ≫ closedSubfunctorι B S hS hZ)).obj
     ((representedAssociatedModule B S hS Z' (isAlgebraicSpace_yoneda B S hS Z')).obj M)
-  have hcoh' : IsCoherent B S hS X'.1 X'.2 G := hcoh
+  have hcoh' : IsCoherent B S hS X'.obj X'.property G := hcoh
   refine ⟨G, hcoh', le_antisymm ?_ ?_, hdi⟩
   · exact schemeTheoreticSupport_le B S hS X' G ⟨Z, hZ⟩
       ((modulePushforward B S hS pZ).obj
@@ -87,13 +93,13 @@ theorem hasCoherentWitnessOnIntegralSubspaces_of_isProper_of_isAffine (T : BigFp
       hcoh'.toIsQuasicoherentOnSite hcoh'.toIsCoherentOnSite.isFiniteType
     have hpts := supportOfSheaf_eq_range_pointsMap_schemeTheoreticSupport B S hS X' G
       hcoh'.toIsQuasicoherentOnSite (isFiniteTypeOnSite_of_isCoherentOnSite B S hS X' G)
-    obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X'.2 hZ.1
+    obtain ⟨g, hg⟩ := (exists_lift_closedSubspace_iff_pointsMap_range_subset B S hS X'.property hZ.1
       _ hZs hZri.1 Z.ι).2 (by
         rw [← hpts]
         rintro _ ⟨z, rfl⟩
         obtain ⟨z', rfl⟩ := hps z
         refine hsupp ⟨z', ?_⟩
-        show pointsMap B S hS _ (p ≫ Z.ι) z' = _
+        change pointsMap B S hS _ (p ≫ Z.ι) z' = _
         rw [pointsMap_comp]
         rfl)
     exact Subfunctor.le_of_comp_eq_ι g hg
@@ -105,14 +111,16 @@ locally Noetherian, and let `𝓕` be a coherent `𝒪_X`-module.  Then `R^i f_*
 This is `AlgebraicGeometry.Space.isCoherent_rightDerived_of_isProper_of_witness` (the reduction to
 a Noetherian affine base and the dévissage of Stacks 08AN on the source), with the integral
 witness supplied by
-`AlgebraicGeometry.Space.hasCoherentWitnessOnIntegralSubspaces_of_isProper_of_isAffine`. -/
-@[stacks 08AR]
+`AlgebraicGeometry.Space.hasCoherentWitnessOnIntegralSubspaces_of_isProper_of_isAffine`.
+The statement is that of `AlgebraicGeometry.Space.isCoherent_higherDirectImage_of_isProper`,
+which carries the `@[stacks 08AR]` registration. -/
 theorem isCoherent_rightDerived_of_isProper {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived n).obj F) :=
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (n : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived n).obj F) :=
   isCoherent_rightDerived_of_isProper_of_witness B S hS
     (hasCoherentWitnessOnIntegralSubspaces_of_isProper_of_isAffine B S hS) f hf hY F hF n
 

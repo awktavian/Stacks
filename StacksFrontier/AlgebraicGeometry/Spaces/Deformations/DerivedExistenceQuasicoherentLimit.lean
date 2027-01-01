@@ -7,14 +7,19 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.GrothendieckExistence.Deri
 # The derived limit of Situation 0DIK in `D_QCoh(𝒪_X)` is bounded above, from the affine case
 
 In Situation [Stacks, Tag 0DIK] let `K = R lim_{D_QCoh(𝒪_X)}(Kₙ) = DQ_X(R lim_{D(𝒪_X)} Kₙ)`.
-[Stacks, Tag 0DIL] says that `K` lies in `D⁻_QCoh(𝒪_X)`.  This file proves it granted the affine
+[Stacks, Tag 0DIL] says that `K` lies in `D⁻_QCoh(𝒪_X)`.  This file proves it from the affine
 case of the coherator, `AlgebraicGeometry.Space.FlatSheafExistenceSituation.AffineCoheratorCase`,
 exactly as `…FlatSheafExistenceSituation.derivedLimit_bounded_of_affineCase` proves
-[Stacks, Tag 0CX5]: the affine case is the one input that is not yet available.
+[Stacks, Tag 0CX5]. The affine case is proved as `AlgebraicGeometry.Space.affineCoheratorCase`,
+and `…DerivedExistenceSystem.derivedLimit_isBoundedAbove` (in
+`StacksFrontier.AlgebraicGeometry.Spaces.Deformations.DerivedExistenceBoundedLimit`) is the
+statement
+with it discharged.
 
 ## Main definitions
 
-* `AlgebraicGeometry.Space.DerivedExistenceSystem.quasicoherentTower`: the tower `(Rjₙ,* Kₙ)` read
+* `AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.quasicoherentTower`: the tower `(Rjₙ,*
+  Kₙ)` read
   in `D_QCoh(𝒪_X)`.
 
 ## Main results
@@ -39,6 +44,15 @@ the Milnor sequence); and the bounded cohomological dimension of `DQ_X` ([Stacks
 * [Stacks Project, Tag 0CSS](https://stacks.math.columbia.edu/tag/0CSS)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.SeparatedDerivedExistenceSystem.hasProduct_spaceTower
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -48,22 +62,22 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-namespace DerivedExistenceSystem
+namespace SeparatedDerivedExistenceSystem
 
-variable (D : DerivedExistenceSystem.{u})
+variable (D : SeparatedDerivedExistenceSystem.{u})
 
 /-- **`X` is a separated algebraic space**: it is proper, hence separated, over the affine base
 `Spec A`. -/
 theorem isAbsolutelySeparated :
     IsAbsolutelySeparated D.B (limitBase D.system) D.containsLimitBase D.B.contains_terminal
-      D.X.left.1 :=
+      D.X.left.obj :=
   isAbsolutelySeparated_of_isSeparated_to_affine D.B (limitBase D.system) D.containsLimitBase
-    D.B.contains_terminal _ D.isAffine_limitBaseObject D.X.hom.hom D.proper.1
+    D.B.contains_terminal _ D.isAffine_limitBaseObject D.X.hom.hom D.separated
 
 /-- `X` is quasi-separated. -/
 theorem isAbsolutelyQuasiSeparated :
     IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase D.B.contains_terminal
-      D.X.left.1 :=
+      D.X.left.obj :=
   isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated D.B (limitBase D.system)
     D.containsLimitBase D.B.contains_terminal _ D.isAbsolutelySeparated
 
@@ -71,8 +85,8 @@ theorem isAbsolutelyQuasiSeparated :
 separated ([Stacks, Tag 08GB], part (4)). -/
 theorem isAffineHom_of_isAffineSpace
     (V : SpacesEtale D.B (limitBase D.system) D.containsLimitBase D.X.left)
-    (hV : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase V.1.left.1) :
-    IsAffineHom D.B (limitBase D.system) D.containsLimitBase V.1.hom.hom :=
+    (hV : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase V.obj.left.obj) :
+    IsAffineHom D.B (limitBase D.system) D.containsLimitBase V.obj.hom.hom :=
   isAffineHom_of_isAffineSpace_source_of_isAbsolutelySeparated D.B (limitBase D.system)
     D.containsLimitBase D.B.contains_terminal _ hV D.isAbsolutelySeparated
 
@@ -149,7 +163,7 @@ theorem derivedLimit_isBoundedAbove_of_affineCase
       let := spaceHasDerivedCategory D.B (limitBase D.system) D.containsLimitBase D.X.left
       let Q := spaceDerivedQ D.B (limitBase D.system) D.containsLimitBase D.X.left
       obtain ⟨I, g, hI, hg⟩ := exists_quasiIso_isKInjective_modules D.B (limitBase D.system)
-        D.containsLimitBase D.X.left.1 D.X.left.2 (Q.objPreimage L)
+        D.containsLimitBase D.X.left.obj D.X.left.property (Q.objPreimage L)
       let eI : Q.obj I ≅ L := (asIso (Q.map g)).symm ≪≫ Q.objObjPreimageIso L
       exact ⟨a + N, (hN a I hI (ha L hL I hI eI)).of_iso ((DQ ⋙ P.ι).mapIso eI)⟩
   refine ⟨hadj, hL, hmain, fun hprod K hK => ?_⟩
@@ -159,6 +173,6 @@ theorem derivedLimit_isBoundedAbove_of_affineCase
   exact ⟨c, fun i hi => (hle i hi).of_iso ((spaceDerivedHomology D.B (limitBase D.system)
       D.containsLimitBase D.X.left i).mapIso (P.ι.mapIso e)).symm⟩
 
-end DerivedExistenceSystem
+end SeparatedDerivedExistenceSystem
 
 end AlgebraicGeometry.Space

@@ -47,11 +47,17 @@ that input discharged.
 * [Stacks Project, Tag 0DLD](https://stacks.math.columbia.edu/tag/0DLD)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -112,7 +118,8 @@ theorem isPerfect_derivedPushforward_and_isIso_baseChange
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (E : derivedModules B S hS X) (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
+    (smallEtaleRingedSite B S hS Y.obj
+        Y.property).IsPerfect ((spaceDerivedPushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y)
         (hpb : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' hpb.w E) :=
@@ -152,12 +159,13 @@ expressed.) -/
 @[stacks 0DKY]
 theorem exists_isPseudoCoherent_pushforward_sheafHom_iso_dual
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hqc : IsQuasiCompactSpace B S hS Y.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hqc : IsQuasiCompactSpace B S hS Y.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
     (hproper : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K) :
-    ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L ∧
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K) :
+    ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.obj
+        Y.property).IsPseudoCoherent L ∧
       Nonempty ((spaceDerivedPushforward B S hS f).obj
           (((smallEtaleDerivedSheafHom B S hS X).obj (Opposite.op K)).obj E) ≅
         smallEtaleDerivedDual B S hS Y L) ∧
@@ -222,16 +230,17 @@ for the pullbacks to the fibre `X_y`.
 theorem exists_negativeExtLocus_and_vanishing_and_representable
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hproper : IsProper B S hS f.hom)
     (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (K E : derivedModules B S hS X) (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (K E : derivedModules B S hS
+        X) (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    (∃ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W) ∧
-      (∀ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W →
+    (∃ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W) ∧
+      (∀ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W →
         ∀ V : Over Y, (∃ g : V.left ⟶ openSubspaceAsSpace B S hS W,
             g ≫ openSubspaceImmersion B S hS W = V.hom) →
         ∀ i : ℤ, i < 0 →
           Subsingleton (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj K ⟶
             (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj E)⟦i⟧)) ∧
-      (∀ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W →
+      (∀ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W →
         IsAffineFinitePresentationAlgebraicSpaceOver (openSubspaceAsSpace B S hS W)
           (relativeDerivedHomOverOpen f K E W)) :=
   ⟨existsNegativeExtLocus_proved B S hS f hproper hflat hfp K E hK hE,

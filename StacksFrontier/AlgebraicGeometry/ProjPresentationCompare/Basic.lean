@@ -128,7 +128,7 @@ variable {S : Scheme.{u}}
 written as the projection `U.2`, because `AlgebraicGeometry.Scheme.AffineZariskiSite` is a `def`
 and so `U.2` is type-correct only at default transparency: left inside a hypothesis's type it
 makes every later `rw` report the goal as ill-typed at `instances` transparency. -/
-public theorem isAffineOpen_toOpens (U : S.AffineZariskiSite) : IsAffineOpen U.toOpens := U.2
+public theorem isAffineOpen_toOpens (U : S.AffineZariskiSite) : IsAffineOpen U.toOpens := U.property
 
 /-- An object of the small affine Zariski site, read as an affine open. Reducible, so that the
 open underlying it is the usual `AlgebraicGeometry.Scheme.AffineZariskiSite.toOpens` spelling and

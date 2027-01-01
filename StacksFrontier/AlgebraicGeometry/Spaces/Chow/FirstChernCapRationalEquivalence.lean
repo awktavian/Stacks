@@ -70,8 +70,8 @@ theorem finite_support_firstChernComponentCycle_mul_pushforward {J : Type v}
     (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) (k + 1))
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (Function.support fun s : IntegralClosedSubspace D.site D.base D.base_mem X × J =>
-      (integralClosedSubspacePushforward D sX hX (W s.2) (k + 1) (c s.2)).1 s.1 *
-        (firstChernComponentCycle D sX hX k chern s.1).1 T).Finite := by
+      (integralClosedSubspacePushforward D sX hX (W s.2) (k + 1) (c s.2)).val s.1 *
+        (firstChernComponentCycle D sX hX k chern s.1).val T).Finite := by
   classical
   set ξ : points D.site D.base D.base_mem X :=
     pointsMap D.site D.base D.base_mem T.subspace.toFunctor T.subspace.ι
@@ -83,11 +83,11 @@ theorem finite_support_firstChernComponentCycle_mul_pushforward {J : Type v}
   refine (hV₀fin.biUnion fun j _ => (hUfin j).image fun V =>
     ((V, j) : IntegralClosedSubspace D.site D.base D.base_mem X × J)).subset ?_
   rintro ⟨V, j⟩ hVj
-  have hterm : (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).1 V *
-      (firstChernComponentCycle D sX hX k chern V).1 T ≠ 0 := hVj
-  have hpj : (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).1 V ≠ 0 :=
+  have hterm : (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).val V *
+      (firstChernComponentCycle D sX hX k chern V).val T ≠ 0 := hVj
+  have hpj : (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).val V ≠ 0 :=
     left_ne_zero_of_mul hterm
-  have hmV : (firstChernComponentCycle D sX hX k chern V).1 T ≠ 0 := right_ne_zero_of_mul hterm
+  have hmV : (firstChernComponentCycle D sX hX k chern V).val T ≠ 0 := right_ne_zero_of_mul hterm
   have hξV : ξ ∈ subspacePointSet D.site D.base D.base_mem X V.subspace :=
     subspacePointSet_subset_of_firstChernComponentCycle_ne_zero D sX hX k chern V T hmV hξT
   have hξW : ξ ∈ subspacePointSet D.site D.base D.base_mem X (W j).subspace :=
@@ -109,30 +109,30 @@ theorem firstChernCapCycleMap_cycleFamilySum_apply {J : Type v}
     (c : ∀ j, CycleGroup D ((W j).subspace.ι ≫ sX) (k + 1))
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (firstChernCapCycleMap D sX hX k chern
-        (cycleFamilySum D sX hX W hWfin (k + 1) c)).1 T =
+        (cycleFamilySum D sX hX W hWfin (k + 1) c)).val T =
       ∑ᶠ j : J, (firstChernCapCycleMap D sX hX k chern
-        (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).1 T := by
+        (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).val T := by
   have hstep : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (cycleFamilySum D sX hX W hWfin (k + 1) c).1 V *
-          (firstChernComponentCycle D sX hX k chern V).1 T =
-        ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).1 V *
-          (firstChernComponentCycle D sX hX k chern V).1 T := by
+      (cycleFamilySum D sX hX W hWfin (k + 1) c).val V *
+          (firstChernComponentCycle D sX hX k chern V).val T =
+        ∑ᶠ j : J, (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).val V *
+          (firstChernComponentCycle D sX hX k chern V).val T := by
     intro V
     rw [cycleFamilySum_apply, finsum_mul]
-  calc (firstChernCapCycleMap D sX hX k chern (cycleFamilySum D sX hX W hWfin (k + 1) c)).1 T
+  calc (firstChernCapCycleMap D sX hX k chern (cycleFamilySum D sX hX W hWfin (k + 1) c)).val T
       = ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
-          (cycleFamilySum D sX hX W hWfin (k + 1) c).1 V *
-            (firstChernComponentCycle D sX hX k chern V).1 T := rfl
+          (cycleFamilySum D sX hX W hWfin (k + 1) c).val V *
+            (firstChernComponentCycle D sX hX k chern V).val T := rfl
     _ = ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X, ∑ᶠ j : J,
-          (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).1 V *
-            (firstChernComponentCycle D sX hX k chern V).1 T := finsum_congr hstep
+          (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).val V *
+            (firstChernComponentCycle D sX hX k chern V).val T := finsum_congr hstep
     _ = ∑ᶠ j : J, ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
-          (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).1 V *
-            (firstChernComponentCycle D sX hX k chern V).1 T :=
+          (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j)).val V *
+            (firstChernComponentCycle D sX hX k chern V).val T :=
         Stacks.Chow.finsum_finsum_comm_of_finite_support _
           (finite_support_firstChernComponentCycle_mul_pushforward D sX hX k chern W hWfin c T)
     _ = ∑ᶠ j : J, (firstChernCapCycleMap D sX hX k chern
-          (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).1 T := rfl
+          (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).val T := rfl
 
 /-! ### Stacks 0EQY, given the cap product of a pushed-forward principal divisor -/
 
@@ -169,15 +169,15 @@ theorem isRationallyEquivalentToZero_firstChernCapCycleMap_of_pushforwardDivisor
   refine ⟨(j : J) × K j, fun s => U s.1 s.2, hVfin, fun s => e s.1 s.2,
     fun s => hUdim s.1 s.2, fun s => hUprin s.1 s.2, Subtype.ext (funext fun T => ?_)⟩
   have hterm : ∀ j : J, (firstChernCapCycleMap D sX hX k chern
-      (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).1 T =
+      (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).val T =
         ∑ᶠ l : K j,
-          (integralClosedSubspacePushforward D sX hX (U j l) k (e j l)).1 T := fun j => by
+          (integralClosedSubspacePushforward D sX hX (U j l) k (e j l)).val T := fun j => by
     rw [heq j]
     exact cycleFamilySum_apply D sX hX (U j) (hUfin j) k (e j) T
   rw [hsum, firstChernCapCycleMap_cycleFamilySum_apply D sX hX k chern W hWfin c T,
     finsum_congr hterm]
   exact (Stacks.Chow.finsum_sigma (fun s : (j : J) × K j =>
-    (integralClosedSubspacePushforward D sX hX (U s.1 s.2) k (e s.1 s.2)).1 T)
+    (integralClosedSubspacePushforward D sX hX (U s.1 s.2) k (e s.1 s.2)).val T)
     (finite_support_cycleFamilyCoeff D sX hX (fun s : (j : J) × K j => U s.1 s.2) hVfin k
       (fun s => e s.1 s.2) T)).symm
 

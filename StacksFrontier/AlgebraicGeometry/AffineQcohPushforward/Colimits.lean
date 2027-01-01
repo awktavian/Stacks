@@ -94,7 +94,7 @@ theorem isQuasicoherent_of_restrict_affineOpens {X : Scheme.{u}} (M : X.Modules)
   AffinePushforward.isQuasicoherent_of_presentations M (fun V : X.affineOpens ↦ (V : X.Opens))
     (IsOpenCover.mk (iSup_affineOpens_eq_top X)) fun V ↦
       have := h V
-      (AffinePushforward.nonempty_presentation_of_isoSpec V.2.isoSpec _).some
+      (AffinePushforward.nonempty_presentation_of_isoSpec V.property.isoSpec _).some
 
 /-! ### A scheme isomorphic to a spectrum -/
 
@@ -139,7 +139,7 @@ theorem isQuasicoherent_of_isColimit {X : Scheme.{u}} {D : K ⥤ X.Modules}
     c.pt.IsQuasicoherent := by
   refine isQuasicoherent_of_restrict_affineOpens _ fun V ↦ ?_
   exact isQuasicoherent_restrictFunctor_obj_of_isColimit _ hD hc
-    (isQuasicoherent_of_isColimit_of_isoSpec V.2.isoSpec)
+    (isQuasicoherent_of_isColimit_of_isoSpec V.property.isoSpec)
 
 /-- Quasi-coherence is a property of objects closed under colimits of shape `K`. -/
 instance isClosedUnderColimitsOfShape (X : Scheme.{u}) :

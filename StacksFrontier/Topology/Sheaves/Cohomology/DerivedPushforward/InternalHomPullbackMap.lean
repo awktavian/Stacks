@@ -111,8 +111,7 @@ attribute [local instance] HasDerivedCategory.standard
 -- take instance search away.  Its reduct stops at an explicit-constructor projection, while
 -- `Tensor.ringSheaf X.sheaf` reduces to `(sheafCompose _ _).obj X.sheaf`, so the two Mathlib
 -- definitions bridging those are the ones that have to be unfolded.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+-- Mathlib now marks these `@[implicit_reducible]` itself, so no local attribute is needed.
 
 noncomputable section
 

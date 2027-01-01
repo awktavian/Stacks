@@ -89,14 +89,14 @@ colimit injection and does not typecheck without the colimit. -/
 public theorem etaleGerm_eq_zero_iff_mem_zeroOpen (W : SmallEtale B S hS)
     (q : (geometricPointFiber B S hS t).obj W) (a : F.obj.obj (op W)) :
     etaleGerm B S hS t F.obj W q a = 0 ↔
-      q.1.base default ∈
+      q.val.base default ∈
         (zeroOpen B S hS F W a : Set ((SmallEtale.toScheme B S hS).obj W)) := by
   refine ⟨fun h => ?_, fun h => etaleGerm_eq_zero_of_notMem_supportSection B S hS t F W q a
     (by simpa only [supportSection, Set.mem_compl_iff, not_not] using h)⟩
   obtain ⟨W', j, q', hq, hzero⟩ := (etaleGerm_eq_zero_iff B S hS t F.obj W q a).1 h
-  have hq₁ : q'.1 ≫ (SmallEtale.toScheme B S hS).map j = q.1 := congrArg Subtype.val hq
+  have hq₁ : q'.val ≫ (SmallEtale.toScheme B S hS).map j = q.val := congrArg Subtype.val hq
   exact (map_eq_zero_iff_range_subset_zeroOpen B S hS F W a W' j).1 hzero
-    ⟨q'.1.base default, congrArg (fun m => m.base (default : ↥t.source)) hq₁⟩
+    ⟨q'.val.base default, congrArg (fun m => m.base (default : ↥t.source)) hq₁⟩
 
 end Germ
 

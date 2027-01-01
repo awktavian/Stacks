@@ -90,27 +90,29 @@ theorem finite_fixedSections_componentSelfMap (he : 0 < e) (i : Fin (componentCo
     (componentPsi_comp_componentSelfMap f φ p hY e Ψ hΨ hΨ' i h)).1 1 one_pos
   have := hfin.to_subtype
   have hcl : ∀ y : fixedSections (componentι f i ≫ f) (componentSelfMap f φ i h),
-      IsClosed ({y.1.base default} : Set _) := fun y => by
-    have := isClosedImmersion_of_comp_eq_id (componentι f i ≫ f) y.1 y.2.1
-    have hr : Set.range y.1.base = {y.1.base default} := by
+      IsClosed ({y.val.base default} : Set _) := fun y => by
+    have := isClosedImmersion_of_comp_eq_id (componentι f i ≫ f) y.val y.property.1
+    have hr : Set.range y.val.base = {y.val.base default} := by
       ext z
-      exact ⟨fun ⟨s, hs⟩ => hs ▸ congrArg y.1.base (Subsingleton.elim _ _),
+      exact ⟨fun ⟨s, hs⟩ => hs ▸ congrArg y.val.base (Subsingleton.elim _ _),
         fun hz => ⟨default, hz.symm⟩⟩
     rw [← hr]
-    exact y.1.isClosedEmbedding.isClosed_range
+    exact y.val.isClosedEmbedding.isClosed_range
   refine Finite.of_injective (β := {x : (componentOpens f i).toScheme | IsClosed ({x} : Set _) ∧
     (componentPsi f φ p hY e Ψ hΨ' i h).hom.base^[1] x = x})
-    (fun y => ⟨y.1.base default, ?_, ?_⟩) ?_
+    (fun y => ⟨y.val.base default, ?_, ?_⟩) ?_
   · exact hcl y
   · rw [Function.iterate_one]
     refine componentPsi_base_of_fixed f φ p hY e Ψ hΨ' i h _ ?_
-    exact congrArg (fun g : Spec (.of Ω) ⟶ _ => g.base default) y.2.2 |>.symm.trans rfl |>.symm
+    exact congrArg (fun g : Spec (.of Ω) ⟶ _ => g.base default) y.property.2
+      |>.symm.trans rfl |>.symm
   · intro y y' hyy
-    have hpt : y.1.base default = y'.1.base default := congrArg Subtype.val hyy
+    have hpt : y.val.base default = y'.val.base default := congrArg Subtype.val hyy
     apply Subtype.ext
     refine ext_of_apply_closedPoint_eq_of_comp_eq (componentι f i ≫ f)
-      (x := y.1.base default) (hcl y) (congrArg y.1.base (Subsingleton.elim _ _))
-      ((congrArg y'.1.base (Subsingleton.elim _ _)).trans hpt.symm) (y.2.1.trans y'.2.1.symm)
+      (x := y.val.base default) (hcl y) (congrArg y.val.base (Subsingleton.elim _ _))
+      ((congrArg y'.val.base (Subsingleton.elim _ _)).trans hpt.symm) (y.property.1.trans
+          y'.property.1.symm)
 
 include w hΨ hΨ' halg in
 /-- **Weil's formula on a component sent into itself.** -/
@@ -144,15 +146,16 @@ theorem natCard_fixedSections_eq_sum (he : 0 < e) :
         Nat.card (fixedSections (componentι f i ≫ f) (componentSelfMap f φ i h)) else 0 := by
   classical
   have : ∀ i : {i // IsSelfComponent f φ i},
-      Finite (fixedSections (componentι f i.1 ≫ f) (componentSelfMap f φ i.1 i.2)) := fun i =>
-    finite_fixedSections_componentSelfMap f φ w p hY e Ψ hΨ hΨ' halg he i.1 i.2
+      Finite (fixedSections (componentι f i.val ≫ f)
+          (componentSelfMap f φ i.val i.property)) := fun i =>
+    finite_fixedSections_componentSelfMap f φ w p hY e Ψ hΨ hΨ' halg he i.val i.property
   rw [Nat.card_congr (fixedSectionsEquivSigma f φ), Nat.card_sigma]
   set D := fun i => if h : IsSelfComponent f φ i then
     Nat.card (fixedSections (componentι f i ≫ f) (componentSelfMap f φ i h)) else 0
   calc ∑ i : {i // IsSelfComponent f φ i},
-        Nat.card (fixedSections (componentι f i.1 ≫ f) (componentSelfMap f φ i.1 i.2))
-      = ∑ i : {i // IsSelfComponent f φ i}, D i.1 :=
-        Finset.sum_congr rfl fun i _ => by simp only [D, dite_eq_left i.2]
+        Nat.card (fixedSections (componentι f i.val ≫ f) (componentSelfMap f φ i.val i.property))
+      = ∑ i : {i // IsSelfComponent f φ i}, D i.val :=
+        Finset.sum_congr rfl fun i _ => by simp only [D, dite_eq_left i.property]
     _ = ∑ i ∈ Finset.univ.filter (IsSelfComponent f φ), D i :=
         (Finset.sum_subtype _ (by simp) _).symm
     _ = ∑ i, if IsSelfComponent f φ i then D i else 0 := Finset.sum_filter _ _

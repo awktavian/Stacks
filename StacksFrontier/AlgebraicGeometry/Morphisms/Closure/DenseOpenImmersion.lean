@@ -189,13 +189,13 @@ public theorem isSchemeTheoreticallyDense_opensRange_iff_mono
     (app_injective_congr_hom hfactor V).symm.trans (app_injective_iso_precomp_iff _ _ V)
   refine ⟨fun hdense => ?_, fun hmono V => ?_⟩
   · refine (mono_c_iff_app_injective j).2 (app_injective_of_app_injective_affine j fun W => ?_)
-    rw [hji, app_injective_iff_appTop_inter R W.1]
-    exact (isSchemeTheoreticallyDominant_iff_appTop_injective_of_isAffine _).mp (hdense W.1)
+    rw [hji, app_injective_iff_appTop_inter R W.val]
+    exact (isSchemeTheoreticallyDominant_iff_appTop_injective_of_isAffine _).mp (hdense W.val)
   · refine (isSchemeTheoreticallyDominant_iff _).2
       (ker_eq_bot_of_app_injective_affine _ fun W => ?_)
     obtain ⟨e, he⟩ := exists_iso_preimage_comp_ι R V
-    exact (app_injective_iso_precomp_iff e _ W.1).mp ((app_injective_congr_hom he W.1).mpr
-      ((app_injective_morphismRestrict_iff i V W.1).mpr
+    exact (app_injective_iso_precomp_iff e _ W.val).mp ((app_injective_congr_hom he W.val).mpr
+      ((app_injective_morphismRestrict_iff i V W.val).mpr
         ((hji _).mp ((mono_c_iff_app_injective j).mp hmono _))))
 
 end AlgebraicGeometry

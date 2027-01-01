@@ -67,6 +67,11 @@ model.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -122,9 +127,12 @@ instance additive_affineChartModuleEquivalence_functor :
   ⟨fun {_ _ _ _} => rfl⟩
 
 /-- The inverse of the equivalence of module categories is additive. -/
-instance additive_affineChartModuleEquivalence_symm_functor :
+theorem additive_affineChartModuleEquivalence_symm_functor :
     (affineChartModuleEquivalence B S hS F hF U e).symm.functor.Additive :=
   inferInstanceAs (affineChartModuleEquivalence B S hS F hF U e).inverse.Additive
+
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_affineChartModuleEquivalence_symm_functor
 
 /-- **The equivalence `Mod(U_étale, 𝒪) ≌ Mod(𝒪_X)` matches quasi-coherence.**  Both of its steps
 are reindexings along equivalences of ringed sites, under which quasi-coherence is invariant

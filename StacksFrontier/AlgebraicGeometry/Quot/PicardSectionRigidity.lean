@@ -103,7 +103,7 @@ theorem bijective_sectionPullback_map_end_structureModule {T : s.SchemesOver}
 isomorphism, restriction along `σ_T` is a bijection from the homomorphisms `P ⟶ Q` between two
 isomorphic invertible `𝒪_{X_T}`-modules to the homomorphisms `σ_T^*P ⟶ σ_T^*Q`. -/
 theorem bijective_sectionPullback_map {T : s.SchemesOver} (h : IsIso (s.structureSheafMap T))
-    {P Q : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2}
+    {P Q : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property}
     (hP : IsInvertibleModule (s.baseChange T) P) (e : P ≅ Q) :
     Function.Bijective (fun φ : P ⟶ Q ↦
       (modulePullback B S hS (baseChangeSection σ hσ T)).map φ) := by

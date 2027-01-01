@@ -56,8 +56,8 @@ def yonedaEtaleChart (T : BigFppfOver B S hS) : SmallEtale B S hS (yoneda.obj T)
 commutes with the morphisms of the site into `T` underlying the two charts. -/
 theorem toOver_map_comp_yoneda_preimage (T : BigFppfOver B S hS)
     {j k : SmallEtale B S hS (yoneda.obj T)} (g : k ⟶ j) :
-    (SmallEtale.toOver B S hS (yoneda.obj T)).map g ≫ yoneda.preimage j.1.hom
-      = yoneda.preimage k.1.hom := by
+    (SmallEtale.toOver B S hS (yoneda.obj T)).map g ≫ yoneda.preimage j.obj.hom
+      = yoneda.preimage k.obj.hom := by
   apply yoneda.map_injective
   rw [Functor.map_comp, Functor.map_preimage, Functor.map_preimage]
   exact CostructuredArrow.w ((SmallEtale.inclusion B S hS (yoneda.obj T)).map g)
@@ -68,12 +68,12 @@ noncomputable def yonedaGlobalFunctions (T : BigFppfOver B S hS)
     (s : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
     globalFunctions B S hS (yoneda.obj T) :=
   ⟨fun j => (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map
-      (yoneda.preimage j.unop.1.hom)))).hom s, by
+      (yoneda.preimage j.unop.obj.hom)))).hom s, by
     intro j k g
     have h := gamma_map_comp
       ((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS (yoneda.obj T)).map g.unop))
-      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage j.unop.1.hom)) s
+      ((BigFppfOver.toScheme B S hS).map (yoneda.preimage j.unop.obj.hom)) s
     rwa [← Functor.map_comp, toOver_map_comp_yoneda_preimage B S hS T g.unop] at h⟩
 
 /-- Restriction of the global function attached to a regular function on the representing object,
@@ -82,7 +82,7 @@ theorem globalFunctionsChartRestriction_yonedaGlobalFunctions (T : BigFppfOver B
     (s : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
     globalFunctionsChartRestriction B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩
         (yonedaEtaleChart B S hS T) (yonedaGlobalFunctions B S hS T s) = s := by
-  show (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map
+  change (Scheme.Γ.map (op ((BigFppfOver.toScheme B S hS).map
     (yoneda.preimage (𝟙 (yoneda.obj T)))))).hom s = s
   have h : yoneda.preimage (𝟙 (yoneda.obj T)) = 𝟙 T := by
     apply yoneda.map_injective
@@ -98,7 +98,7 @@ theorem bijective_globalFunctionsChartRestriction_yonedaEtaleChart (T : BigFppfO
   refine ⟨injective_globalFunctionsChartRestriction_of_isSurjective B S hS _ _ fun x => ⟨x, ?_⟩,
     fun s => ⟨yonedaGlobalFunctions B S hS T s,
       globalFunctionsChartRestriction_yonedaGlobalFunctions B S hS T s⟩⟩
-  show pointsMap B S hS (yoneda.obj T) (𝟙 (yoneda.obj T)) x = x
+  change pointsMap B S hS (yoneda.obj T) (𝟙 (yoneda.obj T)) x = x
   rw [pointsMap_id, id_eq]
 
 /-- The ring of global functions of `yoneda.obj T` is isomorphic, by restriction to the identity

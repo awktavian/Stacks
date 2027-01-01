@@ -57,8 +57,8 @@ theorem isCompact_finsetInf_of_isQuasiSeparated {R : X.Opens}
   | cons i s hi hs ih =>
       obtain ⟨j, hj⟩ := hs
       rw [Finset.inf_cons]
-      exact hR _ _ (hUR i) (U i).2 (hUc i) ((Finset.inf_le hj).trans (hUR j))
-        (s.inf U : X.Opens).2 ih
+      exact hR _ _ (hUR i) (U i).is_open' (hUc i) ((Finset.inf_le hj).trans (hUR j))
+        (s.inf U : X.Opens).is_open' ih
 
 /-- The `Ext`-theoretic form of [Stacks, Tag 01XI] for an open subscheme, in every degree: over a
 quasi-compact open in which the intersection of two affine opens is affine, the cohomology of a

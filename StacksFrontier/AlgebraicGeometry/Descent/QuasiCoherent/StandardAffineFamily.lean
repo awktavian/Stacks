@@ -230,14 +230,14 @@ theorem iSup_opensRange_ι_pairwisePreimageOpen (hu : ⨆ k, (u k).opensRange = 
 def pairwisePreimageFactor₁ (kl : K × K) :
     (pairwisePreimageOpen u f₁ f₂ kl).toScheme ⟶ X kl.1 :=
   IsOpenImmersion.lift (u kl.1) ((pairwisePreimageOpen u f₁ f₂ kl).ι ≫ f₁)
-    (by rw [Set.range_subset_iff]; exact fun y ↦ y.2.1)
+    (by rw [Set.range_subset_iff]; exact fun y ↦ y.property.1)
 
 /-- The factorisation of `f₂` through `u kl.2` over the open
 `Stacks.Descent.pairwisePreimageOpen u f₁ f₂ kl`. -/
 def pairwisePreimageFactor₂ (kl : K × K) :
     (pairwisePreimageOpen u f₁ f₂ kl).toScheme ⟶ X kl.2 :=
   IsOpenImmersion.lift (u kl.2) ((pairwisePreimageOpen u f₁ f₂ kl).ι ≫ f₂)
-    (by rw [Set.range_subset_iff]; exact fun y ↦ y.2.2)
+    (by rw [Set.range_subset_iff]; exact fun y ↦ y.property.2)
 
 /-- `Stacks.Descent.pairwisePreimageFactor₁` factors `f₁`. -/
 @[reassoc]
@@ -288,21 +288,21 @@ theorem iSup_opensRange_ι_triplePreimageOpen (hu : ⨆ k, (u k).opensRange = �
 def triplePreimageFactor₁ (klm : K × K × K) :
     (triplePreimageOpen u f₁ f₂ f₃ klm).toScheme ⟶ X klm.1 :=
   IsOpenImmersion.lift (u klm.1) ((triplePreimageOpen u f₁ f₂ f₃ klm).ι ≫ f₁)
-    (by rw [Set.range_subset_iff]; exact fun y ↦ y.2.1.1)
+    (by rw [Set.range_subset_iff]; exact fun y ↦ y.property.1.1)
 
 /-- The factorisation of `f₂` through `u klm.2.1` over the open
 `Stacks.Descent.triplePreimageOpen u f₁ f₂ f₃ klm`. -/
 def triplePreimageFactor₂ (klm : K × K × K) :
     (triplePreimageOpen u f₁ f₂ f₃ klm).toScheme ⟶ X klm.2.1 :=
   IsOpenImmersion.lift (u klm.2.1) ((triplePreimageOpen u f₁ f₂ f₃ klm).ι ≫ f₂)
-    (by rw [Set.range_subset_iff]; exact fun y ↦ y.2.1.2)
+    (by rw [Set.range_subset_iff]; exact fun y ↦ y.property.1.2)
 
 /-- The factorisation of `f₃` through `u klm.2.2` over the open
 `Stacks.Descent.triplePreimageOpen u f₁ f₂ f₃ klm`. -/
 def triplePreimageFactor₃ (klm : K × K × K) :
     (triplePreimageOpen u f₁ f₂ f₃ klm).toScheme ⟶ X klm.2.2 :=
   IsOpenImmersion.lift (u klm.2.2) ((triplePreimageOpen u f₁ f₂ f₃ klm).ι ≫ f₃)
-    (by rw [Set.range_subset_iff]; exact fun y ↦ y.2.2)
+    (by rw [Set.range_subset_iff]; exact fun y ↦ y.property.2)
 
 /-- `Stacks.Descent.triplePreimageFactor₁` factors `f₁`. -/
 @[reassoc]

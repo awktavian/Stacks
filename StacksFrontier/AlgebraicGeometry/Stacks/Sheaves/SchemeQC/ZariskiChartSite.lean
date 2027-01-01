@@ -105,26 +105,12 @@ noncomputable abbrev zariskiChartLiftedToScheme :
       (SmallAffineZariski B.toBigZariskiSite S (zariskiContains B S hS))).inverse ⋙
     SmallAffineZariski.toScheme B.toBigZariskiSite S (zariskiContains B S hS)
 
-/-- The lifted chart site has fibre products, the small affine Zariski site having them. -/
-instance zariskiChartLiftedSite_hasPullbacks :
-    HasPullbacks (zariskiChartLiftedSite.{u, m} B S hS).C :=
-  haveI := essentiallySmall_lift.{max (u + 1) m, u}
-    (SmallAffineZariski B.toBigZariskiSite S (zariskiContains B S hS))
-  Adjunction.hasLimitsOfShape_of_equivalence
-    (equivSmallModel.{max (u + 1) m}
-      (SmallAffineZariski B.toBigZariskiSite S (zariskiContains B S hS))).inverse
-
-/-- The scheme functor of the lifted chart site preserves fibre products. -/
-instance zariskiChartLiftedToScheme_preservesPullbacks :
-    PreservesLimitsOfShape WalkingCospan (zariskiChartLiftedToScheme.{u, m} B S hS) :=
-  haveI := essentiallySmall_lift.{max (u + 1) m, u}
-    (SmallAffineZariski B.toBigZariskiSite S (zariskiContains B S hS))
-  comp_preservesLimitsOfShape _ _
-
 /-- The schemes underlying the objects of the lifted chart site are affine. -/
-instance isAffine_zariskiChartLiftedToScheme (y : (zariskiChartLiftedSite.{u, m} B S hS).C) :
+theorem isAffine_zariskiChartLiftedToScheme (y : (zariskiChartLiftedSite.{u, m} B S hS).C) :
     IsAffine ((zariskiChartLiftedToScheme.{u, m} B S hS).obj y) :=
   SmallAffineZariski.isAffine_toScheme_obj B.toBigZariskiSite S (zariskiContains B S hS) _
+
+attribute [local instance] AlgebraicGeometry.ZariskiCharts.isAffine_zariskiChartLiftedToScheme
 
 /-- **The lifted chart site is flatly cofinal for its scheme functor**: flat cofinality of the
 small affine Zariski site, transported along its small model. -/

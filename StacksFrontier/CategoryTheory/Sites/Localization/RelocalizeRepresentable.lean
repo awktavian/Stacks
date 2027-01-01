@@ -147,7 +147,7 @@ def relocalizeYonedaHom :
   app Z :=
     { app := fun W => ↾fun p => Over.homMk p.val.snd.left
         ((Category.assoc p.val.snd.left Z.hom f).symm.trans
-          ((congrArg (fun t => t ≫ f) (Over.w p.val.snd)).trans p.2))
+          ((congrArg (fun t => t ≫ f) (Over.w p.val.snd)).trans p.property))
       naturality := fun _ _ _ => by ext p; exact Over.OverMorphism.ext rfl }
   naturality Z Z' k := by ext W p; exact Over.OverMorphism.ext rfl
 
@@ -281,8 +281,8 @@ theorem exists_eq_relocalizeYonedaFactorIso_comp {G : (Over V)ᵒᵖ ⥤ Type v}
     ∃ (ψ : W.left ⟶ V) (h : ψ ≫ f = W.hom) (σ : yoneda.obj (Over.mk ψ) ⟶ G),
       g = (relocalizeYonedaFactorIso f h).hom ≫ (relocalizePresheafFunctor f).map σ := by
   set p := yonedaEquiv g with hp
-  refine ⟨p.val.fst, p.2, yonedaEquiv.symm p.val.snd, ?_⟩
-  have main : g = relocalizeYonedaFactorHom f p.2 ≫
+  refine ⟨p.val.fst, p.property, yonedaEquiv.symm p.val.snd, ?_⟩
+  have main : g = relocalizeYonedaFactorHom f p.property ≫
       (relocalizePresheafFunctor f).map (yonedaEquiv.symm p.val.snd) := by
     refine yonedaEquiv.injective ?_
     have hsigma : (yonedaEquiv.symm p.val.snd).app (op (Over.mk p.val.fst))
@@ -292,7 +292,7 @@ theorem exists_eq_relocalizeYonedaFactorIso_comp {G : (Over V)ᵒᵖ ⥤ Type v}
     exact Subtype.ext (congrArg (Sigma.mk p.val.fst) hsigma.symm)
   exact main.trans
     (congrArg (fun t => t ≫ (relocalizePresheafFunctor f).map (yonedaEquiv.symm p.val.snd))
-      (relocalizeYonedaFactorIso_hom f p.2).symm)
+      (relocalizeYonedaFactorIso_hom f p.property).symm)
 
 /-! ### Representable morphisms and their properties
 

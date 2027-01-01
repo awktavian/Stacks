@@ -100,51 +100,51 @@ theorem prop_representingMap_twoFibreProductFst_comp_etale
     (W₂ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (_hW₂ : IsAlgebraicSpace B S hS W₂)
     (eW₂ : StacksRepresentableCFG.EquivalenceOver
       (twoFibreProductStructureFunctor B S hS 𝒮 (fibredCategory B S hS U)
-        (fibredCategory B S hS V) s (associatedMap B S hS hTop).1)
+        (fibredCategory B S hS V) s (associatedMap B S hS hTop).val)
       (presheafOfCategories (W₂ ⋙ typeToCat)).p)
     {WE : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hWE : IsAlgebraicSpace B S hS WE)
     (q : WE ⟶ W₂) (hq : Space.IsEtale B S hS q) :
     P (ObjectProperty.homMk (q ≫ representingMap B S hS
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} s
-        (associatedMap B S hS hTop).1).pt 𝒮 W₂ W₃ eW₂ eW₃
+        (associatedMap B S hS hTop).val).pt 𝒮 W₂ W₃ eW₂ eW₃
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} s
-        (associatedMap B S hS hTop).1).fst) :
+        (associatedMap B S hS hTop).val).fst) :
       (⟨WE, hWE⟩ : AlgebraicSpaces B S hS) ⟶ ⟨W₃, hW₃⟩) := by
   let β := representingMap B S hS 𝒮 (fibredCategory B S hS V) W₃ V eW₃
     (StacksRepresentableCFG.EquivalenceOver.refl _) s
   let hTopR := representingMap B S hS (fibredCategory B S hS U) (fibredCategory B S hS V) U V
     (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS hTop).1
+    (StacksRepresentableCFG.EquivalenceOver.refl _) (associatedMap B S hS hTop).val
   have hPtopR : P (ObjectProperty.homMk hTopR :
       (⟨U, hU⟩ : AlgebraicSpaces B S hS) ⟶ ⟨V, hV⟩) := by
     rwa [show hTopR = hTop from representingMap_associatedMap B S hS U V hTop]
   -- Stacks 04SD: the representing presheaf of the 2-fibre product is the fibre product
   let _hfibered : (twoFibreProductStructureFunctor B S hS 𝒮 (fibredCategory B S hS U)
-      (fibredCategory B S hS V) s (associatedMap B S hS hTop).1).IsFibered :=
+      (fibredCategory B S hS V) s (associatedMap B S hS hTop).val).IsFibered :=
     (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} s
-      (associatedMap B S hS hTop).1).pt.property.isFibered
+      (associatedMap B S hS hTop).val).pt.property.isFibered
   let hfib : Presheaf.fibreProduct β hTopR ≅ W₂ :=
     fibreProductIsoRepresenting B S hS 𝒮 (fibredCategory B S hS U) (fibredCategory B S hS V)
       W₃ U V eW₃ (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) s (associatedMap B S hS hTop).1 W₂ eW₂
+      (StacksRepresentableCFG.EquivalenceOver.refl _) s (associatedMap B S hS hTop).val W₂ eW₂
   have hfst : hfib.hom ≫ representingMap B S hS
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} s
-          (associatedMap B S hS hTop).1).pt 𝒮 W₂ W₃ eW₂ eW₃
+          (associatedMap B S hS hTop).val).pt 𝒮 W₂ W₃ eW₂ eW₃
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} s
-          (associatedMap B S hS hTop).1).fst =
+          (associatedMap B S hS hTop).val).fst =
       Presheaf.fibreProductFst β hTopR :=
     fibreProductIsoRepresenting_hom_comp_representingMap_fst B S hS 𝒮
       (fibredCategory B S hS U) (fibredCategory B S hS V) W₃ U V eW₃
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) s (associatedMap B S hS hTop).1 W₂ eW₂
+      (StacksRepresentableCFG.EquivalenceOver.refl _) s (associatedMap B S hS hTop).val W₂ eW₂
   -- and therefore the pullback of `hTop` along the smooth morphism induced by `s`
   let ι := hfib.symm ≪≫ (Presheaf.isPullback_fibreProduct β hTopR).flip.isoPullback
   have hgoal : (q ≫ ι.hom) ≫ pullback.snd hTopR β =
       q ≫ representingMap B S hS
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} s
-          (associatedMap B S hS hTop).1).pt 𝒮 W₂ W₃ eW₂ eW₃
+          (associatedMap B S hS hTop).val).pt 𝒮 W₂ W₃ eW₂ eW₃
         (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} s
-          (associatedMap B S hS hTop).1).fst := by
+          (associatedMap B S hS hTop).val).fst := by
     have hιhom : ι.hom =
         hfib.inv ≫ (Presheaf.isPullback_fibreProduct β hTopR).flip.isoPullback.hom := rfl
     rw [hιhom, Category.assoc, Category.assoc,

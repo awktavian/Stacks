@@ -69,8 +69,7 @@ open Stacks.Cohomology.CechSheaf (SectionRing)
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 namespace Stacks.AlgebraicGeometry.ProjectiveSpaceDeRham

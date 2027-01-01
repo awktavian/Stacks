@@ -114,7 +114,7 @@ theorem exists_mem_isUnit_of_map_eq_top {k A R : Type*} [Field k] [CommRing A] [
   -- Prime avoidance in the subring of `R` mapping into `B`.
   let R₀ : Subring R := Subring.comap φ B.toSubring
   let ψ : R₀ →+* B :=
-    { toFun := fun r => ⟨φ r.1, r.2⟩
+    { toFun := fun r => ⟨φ r.val, r.property⟩
       map_one' := Subtype.ext φ.map_one
       map_mul' := fun _ _ => Subtype.ext (φ.map_mul _ _)
       map_zero' := Subtype.ext φ.map_zero
@@ -189,7 +189,7 @@ theorem range_comap_includeRight {R S : Type*} [CommRing R] [CommRing S] [Algebr
       comap (algebraMap R S) ⁻¹' {p} := by
   refine Set.eq_of_subset_of_subset ?_ fun q hq => ⟨preimageEquivFiber R S p ⟨q, hq⟩, ?_⟩
   · rintro q ⟨q', rfl⟩
-    exact ((preimageEquivFiber R S p).symm q').2
+    exact ((preimageEquivFiber R S p).symm q').property
   · exact congrArg Subtype.val ((preimageEquivFiber R S p).symm_apply_apply ⟨q, hq⟩)
 
 /-- **The form used by [Stacks Project, Tag 0ECJ].**  Let `S` be integral over `R`, let `p` be a

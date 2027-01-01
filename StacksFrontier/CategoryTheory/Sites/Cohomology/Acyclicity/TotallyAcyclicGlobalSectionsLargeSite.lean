@@ -64,8 +64,6 @@ sections; the sheafification, `Ext` and injectivity inputs are instance argument
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits Opposite
 open Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u u'
 
 namespace Stacks.Cohomology.GlobalSectionsLargeSite
@@ -87,27 +85,29 @@ determined by the images of the generator, which form a compatible family of sec
 def freeHomAddEquivSections (M : SheafOfModules.{u} R) :
     (terminalPresheaf ⋙ AddCommGrpCat.free ⟶ ((SheafOfModules.toSheaf R).obj M).obj) ≃+
       M.sections where
-  toFun φ := M.val.sectionsMk (fun U => φ.app U (FreeAbelianGroup.of PUnit.unit)) (by
+  toFun φ := M.val.sectionsMk (fun U => φ.app U (FreeAddCommGroup.of PUnit.unit)) (by
     intro U V f
-    exact (ConcreteCategory.congr_hom (φ.naturality f) (FreeAbelianGroup.of PUnit.unit)).symm)
+    exact (ConcreteCategory.congr_hom (φ.naturality f) (FreeAddCommGroup.of PUnit.unit)).symm)
   invFun s :=
-    { app U := AddCommGrpCat.ofHom (FreeAbelianGroup.lift (fun _ => s.eval U))
+    { app U := AddCommGrpCat.ofHom (FreeAddCommGroup.lift (fun _ => s.eval U))
       naturality U V f := by
         apply AddCommGrpCat.hom_ext
-        apply FreeAbelianGroup.lift_ext
+        apply FreeAddCommGroup.lift_ext
         intro x
-        exact ((FreeAbelianGroup.lift_apply_of _ x).trans (M.val.sections_property s f).symm).trans
-          (congrArg (M.val.map f) (FreeAbelianGroup.lift_apply_of _ x).symm) }
+        change FreeAddCommGroup.lift (fun _ => s.eval V) (FreeAddCommGroup.of x) =
+          M.val.map f (FreeAddCommGroup.lift (fun _ => s.eval U) (FreeAddCommGroup.of x))
+        rw [FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of]
+        exact (M.val.sections_property s f).symm }
   left_inv φ := by
     ext U : 2
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro x
-    exact FreeAbelianGroup.lift_apply_of _ x
+    exact FreeAddCommGroup.lift_apply_of _ x
   right_inv s := by
     apply PresheafOfModules.sections_ext
     intro U
-    exact FreeAbelianGroup.lift_apply_of _ PUnit.unit
+    exact FreeAddCommGroup.lift_apply_of _ PUnit.unit
   map_add' φ ψ := by
     apply PresheafOfModules.sections_ext
     intro U
@@ -159,7 +159,7 @@ lemma isTorsionFree_freeAbelianSheaf_terminal (U : Cᵒᵖ) :
     Module.IsTorsionFree ℤ (((Presheaf.freeAbelianSheaf J).obj (terminalSheaf J).obj).obj.obj U) :=
   ModuleSheafCohomology.isTorsionFree_sheafify J (terminalPresheaf ⋙ AddCommGrpCat.free)
     (fun V ↦ by
-      change Module.IsTorsionFree ℤ (FreeAbelianGroup PUnit)
+      change Module.IsTorsionFree ℤ (FreeAddCommGroup PUnit)
       exact Module.Flat.isTorsionFree) U
 
 variable [J.WEqualsLocallyBijective AddCommGrpCat.{u}]

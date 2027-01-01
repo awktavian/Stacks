@@ -147,6 +147,13 @@ has no solution.
 * [Stacks Project, Tag 04KA](https://stacks.math.columbia.edu/tag/04KA)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -225,11 +232,11 @@ there as `Hⁱ(E)|_U = 0` for `i > t` — with the degreewise support condition
 `AlgebraicGeometry.Space.CohomologySupportedOnFrom` used below. -/
 theorem cohomologySupportedOnFrom_compl_range_of_isZero
     {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom) (n : ℤ)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hzero : ∀ i : ℤ, n ≤ i → IsZero ((etaleModulePullback.{u, u} B S hS g hg).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))) :
-    CohomologySupportedOnFrom B S hS X.1 X.2
-      (Set.range (pointsMap B S hS Y.1 g.hom))ᶜ n E := fun i hi ↦
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))) :
+    CohomologySupportedOnFrom B S hS X.obj X.property
+      (Set.range (pointsMap B S hS Y.obj g.hom))ᶜ n E := fun i hi ↦
   Set.subset_compl_iff_disjoint_right.2
     ((isZero_etaleModulePullback_iff_disjoint_supportOfSheaf B S hS g hg _).1 (hzero i hi))
 
@@ -348,7 +355,7 @@ structure AmplitudeInductionInputs (Tout : Set (points B S hS F)) : Prop where
   data : letI : TopologicalSpace (points B S hS F) := pointTopology B S hS F
     ∀ (T : Set (points B S hS F)) (hT : IsClosed T),
       IsQuasiCompact B S hS
-          ((openSubspacesOrderIso B S hS F hF).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι →
+          ((openSubspacesOrderIso B S hS F hF).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι →
         ∃ r r' : ℤ,
           (∀ (m : ℤ) (E : QuasicoherentDerivedCategory.{u, u} B S hS F hF),
               ApproximationInput B S hS F hF T r m E →

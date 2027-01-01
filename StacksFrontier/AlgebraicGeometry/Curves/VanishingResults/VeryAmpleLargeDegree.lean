@@ -88,7 +88,7 @@ theorem surjective_pullbackSectionTop_subschemeι (Z : S.X.IdealSheafData) (L : 
     (h : Function.Surjective ((S.subschemeRestrictionπ Z L).val.app (op ⊤))) :
     Function.Surjective (pullbackSectionTop Z.subschemeι L) := by
   let N := Stacks.SheafOfModules.Invertible.tensorLeftIsoTensorRight S.X.presheaf
-    S.X.ringCatSheaf.2 L
+    S.X.ringCatSheaf.property L
   let q := Stacks.AffineClosedUnion.unitToPushforwardStructureSheaf Z.subschemeι
   have hunit : pullbackSectionTop Z.subschemeι L =
       (Stacks.AffineClosedUnion.twistedUnit Z.subschemeι L).val.app (op ⊤) := by
@@ -178,7 +178,7 @@ theorem surjectsOnDegreeTwo_of_forall_surjective_subschemeRestrictionπ (L : S.X
 zero-dimensional closed subscheme `Z` of degree two, then `ℒ` restricts surjectively to every
 such subscheme. -/
 theorem surjectsOnDegreeTwo_of_forall_isZero_cohomology_idealTwist (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (h : ∀ Z : S.X.IdealSheafData, topologicalKrullDim Z.subscheme ≤ 0 → Nonempty Z.subscheme →
       S.subschemeDegree Z = 2 → IsZero (cohomologyOverField S.k S.f (S.idealTwist Z L) 1)) :
     SurjectsOnDegreeTwo S.f L :=
@@ -190,7 +190,7 @@ theorem surjectsOnDegreeTwo_of_forall_isZero_cohomology_idealTwist (L : S.X.Modu
 [Stacks, Tag 0B5D] with `X` integral of genus `g`, an invertible `ℒ` of degree at least `2g + 1`
 restricts surjectively to every zero-dimensional closed subscheme of degree two. -/
 theorem surjectsOnDegreeTwo_of_two_mul_genus_add_one_le [IsIntegral S.X] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : 2 * (genus S.f : ℤ) + 1 ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     SurjectsOnDegreeTwo S.f L :=
   S.surjectsOnDegreeTwo_of_forall_surjective_subschemeRestrictionπ L fun Z hZ hne hd =>
@@ -220,15 +220,16 @@ variable (h : IsPullback g' f' S.f (Spec.map (CommRingCat.ofHom (algebraMap S.k 
 
 /-- The inverse image of an invertible module on `X` is invertible on the base change. -/
 instance isInvertible_pullback_ofIsPullback (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
-    SheafOfModules.IsInvertible (S.ofIsPullback h).X.presheaf (S.ofIsPullback h).X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
+    SheafOfModules.IsInvertible (S.ofIsPullback h).X.presheaf (S.ofIsPullback
+        h).X.ringCatSheaf.property
       ((Scheme.Modules.pullback g').obj L) :=
   Stacks.InvertiblePullback.isInvertibleModule_pullback g' L
 
 /-- **The degree of an invertible module is unchanged by extension of the ground field**
 ([Stacks, Tag 0B59] for an invertible module). -/
 theorem invertibleCurveDegree_ofIsPullback (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     invertibleCurveDegree (S.ofIsPullback h).k (S.ofIsPullback h).f
         (le_of_eq (S.ofIsPullback h).dimension_one) ((Scheme.Modules.pullback g').obj L) =
       invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L := by
@@ -263,7 +264,7 @@ assume `X` geometrically integral over `k` of genus `g`, and let `ℒ` be an inv
 @[stacks 0H2V]
 theorem isRelativelyVeryAmple_of_two_mul_genus_add_one_le
     [AlgebraicGeometry.GeometricallyIntegral S.f] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : 2 * (genus S.f : ℤ) + 1 ≤
       invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L := by

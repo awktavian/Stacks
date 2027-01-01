@@ -122,11 +122,11 @@ space is the spectrum of the comparison on sections over `U`**: on the inverse i
 the canonical map to the spectrum of the sections of the Laurent algebra sheaf, followed by the
 spectrum of the comparison and the universal algebra map, and then the chart of `U`. -/
 theorem Situation.ι_laurentToTotalSpace (U : D.X.affineOpens) :
-    (D.laurentSpectrumToBase ⁻¹ᵁ U.1).ι ≫ D.laurentToTotalSpace =
-      (D.laurentSpectrumToBase ⁻¹ᵁ U.1).toSpecΓ ≫
-        Spec.map (D.algebraSheafToLaurent.right.hom.app (op U.1) ≫
+    (D.laurentSpectrumToBase ⁻¹ᵁ U.val).ι ≫ D.laurentToTotalSpace =
+      (D.laurentSpectrumToBase ⁻¹ᵁ U.val).toSpecΓ ≫
+        Spec.map (D.algebraSheafToLaurent.right.hom.app (op U.val) ≫
             (Stacks.RelativeSpec.universalAlgebraMap
-              D.laurentRelativeSpecSituation).right.app (op U.1)) ≫
+              D.laurentRelativeSpecSituation).right.app (op U.val)) ≫
           (Stacks.RelativeSpec.gluedSpectrum D.relativeSpecSituation).chart U :=
   Stacks.RelativeSpec.ι_relativeSpectrumMapOfAlgebraHom D.relativeSpecSituation
     D.laurentAlgebraSheaf D.isQuasicoherent_laurentAlgebraSheaf D.algebraSheafToLaurent U
@@ -136,15 +136,15 @@ open `U` of the base**: the universal algebra map of `Sym(L)` at `U` followed by
 the morphism is the comparison of algebra sheaves at `U` followed by the universal algebra map of
 the Laurent algebra. -/
 theorem Situation.laurentToTotalSpace_appLE (U : D.X.affineOpens) :
-    (Stacks.RelativeSpec.universalAlgebraMap D.relativeSpecSituation).right.app (op U.1) ≫
-        D.laurentToTotalSpace.appLE (D.totalSpaceToBase ⁻¹ᵁ U.1)
-          (D.laurentSpectrumToBase ⁻¹ᵁ U.1) (D.laurentToTotalSpace_preimage U.1).ge =
-      D.algebraSheafToLaurent.right.hom.app (op U.1) ≫
+    (Stacks.RelativeSpec.universalAlgebraMap D.relativeSpecSituation).right.app (op U.val) ≫
+        D.laurentToTotalSpace.appLE (D.totalSpaceToBase ⁻¹ᵁ U.val)
+          (D.laurentSpectrumToBase ⁻¹ᵁ U.val) (D.laurentToTotalSpace_preimage U.val).ge =
+      D.algebraSheafToLaurent.right.hom.app (op U.val) ≫
         (Stacks.RelativeSpec.universalAlgebraMap
-          D.laurentRelativeSpecSituation).right.app (op U.1) :=
+          D.laurentRelativeSpecSituation).right.app (op U.val) :=
   Stacks.RelativeSpec.relativeSpectrumMapOfAlgebraHom_appLE D.relativeSpecSituation
     D.laurentAlgebraSheaf D.isQuasicoherent_laurentAlgebraSheaf D.algebraSheafToLaurent U
-    (D.laurentToTotalSpace_preimage U.1).ge
+    (D.laurentToTotalSpace_preimage U.val).ge
 
 end Stacks.LineBundle
 

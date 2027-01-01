@@ -95,24 +95,24 @@ theorem isTorsionBySet_torOne (n : SimplexCategoryᵒᵖ) :
   let μ : J ⊗[(standardResolution A B).left.obj n] J →ₗ[(standardResolution A B).left.obj n] J :=
     (Submodule.inclusion Ideal.mul_le_left).comp (Submodule.mulMap' J J)
   have key : ∀ s : J ⊗[(standardResolution A B).left.obj n] J,
-      (j : (standardResolution A B).left.obj n) • s = (⟨j.1, j.2⟩ : J) ⊗ₜ μ s := by
+      (j : (standardResolution A B).left.obj n) • s = (⟨j.val, j.property⟩ : J) ⊗ₜ μ s := by
     intro s
-    induction s using TensorProduct.induction_on with
-    | zero => simp
+    induction s using TensorProduct.inductionOn with
     | tmul x y =>
       rw [TensorProduct.smul_tmul']
-      show (⟨j.1 * x.1, _⟩ : J) ⊗ₜ y = _
-      have hx : (⟨j.1 * x.1, J.mul_mem_left _ x.2⟩ : J) = x.1 • (⟨j.1, j.2⟩ : J) := by
+      change (⟨j.val * x.val, _⟩ : J) ⊗ₜ y = _
+      have hx : (⟨j.val * x.val, J.mul_mem_left _ x.property⟩ : J) = x.val • (⟨j.val,
+          j.property⟩ : J) := by
         apply Subtype.ext
-        show j.1 * x.1 = x.1 * j.1
+        change j.val * x.val = x.val * j.val
         ring
       rw [hx, TensorProduct.smul_tmul]
       congr 1
     | add s s' hs hs' => rw [smul_add, hs, hs', map_add, TensorProduct.tmul_add]
-  have hμ : μ t.1 = 0 := by
-    show Submodule.inclusion Ideal.mul_le_left (Submodule.mulMap' J J t.1) = 0
-    rw [LinearMap.mem_ker.1 t.2, map_zero]
-  show (j : (standardResolution A B).left.obj n) • t.1 = 0
+  have hμ : μ t.val = 0 := by
+    change Submodule.inclusion Ideal.mul_le_left (Submodule.mulMap' J J t.val) = 0
+    rw [LinearMap.mem_ker.1 t.property, map_zero]
+  change (j : (standardResolution A B).left.obj n) • t.val = 0
   rw [key, hμ, TensorProduct.tmul_zero]
 
 /-- A simplicial operator of `𝒥 ⊗_𝒪 𝒥` preserves the kernel of the multiplication. -/
@@ -126,7 +126,7 @@ theorem map_mem_ker_mulMap' {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m)
   have h := (idealMulHom.{u, v} A B).naturality f x
   change Submodule.mulMap' _ _ _ = _ at h
   rw [h]
-  show (augmentationIdealSqModule.{u, v} A B).map f (Submodule.mulMap' _ _ x) = 0
+  change (augmentationIdealSqModule.{u, v} A B).map f (Submodule.mulMap' _ _ x) = 0
   rw [hx, map_zero]
 
 /-- The term of `Tor₁^𝒪(𝒥, B̲)` in degree `n`, `ker(Jₙ ⊗_{Pₙ} Jₙ → Jₙ²)`, to be read as a
@@ -177,20 +177,20 @@ theorem torOneTermEquiv_smul (n : SimplexCategoryᵒᵖ) (b : (B : Type (max u v
 def torOneMapFun {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) (t : TorOneTerm.{u, v} A B n) :
     TorOneTerm.{u, v} A B m :=
   (torOneTermEquiv.{u, v} A B m).symm
-    ⟨(idealTensorIdeal.{u, v} A B).map f (torOneTermEquiv.{u, v} A B n t).1,
-      map_mem_ker_mulMap'.{u, v} A B f _ (torOneTermEquiv.{u, v} A B n t).2⟩
+    ⟨(idealTensorIdeal.{u, v} A B).map f (torOneTermEquiv.{u, v} A B n t).val,
+      map_mem_ker_mulMap'.{u, v} A B f _ (torOneTermEquiv.{u, v} A B n t).property⟩
 
 /-- The simplicial operator of `Tor₁^𝒪(𝒥, B̲)` is that of `𝒥 ⊗_𝒪 𝒥`. -/
 theorem torOneMapFun_val {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) (t : TorOneTerm.{u, v} A B n) :
-    (torOneTermEquiv.{u, v} A B m (torOneMapFun.{u, v} A B f t)).1 =
-      (idealTensorIdeal.{u, v} A B).map f (torOneTermEquiv.{u, v} A B n t).1 := rfl
+    (torOneTermEquiv.{u, v} A B m (torOneMapFun.{u, v} A B f t)).val =
+      (idealTensorIdeal.{u, v} A B).map f (torOneTermEquiv.{u, v} A B n t).val := rfl
 
 /-- The simplicial operator of `Tor₁^𝒪(𝒥, B̲)`, `B`-linearly. -/
 def torOneMapB {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m) :
     TorOneTerm.{u, v} A B n →ₗ[(B : Type (max u v))] TorOneTerm.{u, v} A B m where
   toFun := torOneMapFun.{u, v} A B f
   map_add' t t' := Subtype.ext (map_add ((idealTensorIdeal.{u, v} A B).map f)
-    (torOneTermEquiv.{u, v} A B n t).1 (torOneTermEquiv.{u, v} A B n t').1)
+    (torOneTermEquiv.{u, v} A B n t).val (torOneTermEquiv.{u, v} A B n t').val)
   map_smul' b t := by
     obtain ⟨p, hp⟩ := surjective_standardResolutionAugmentationHom.{u, v} A B n b
     have h2 := torOneTermEquiv_smul.{u, v} A B m b (((standardResolution A B).left.map f).hom p)
@@ -208,11 +208,11 @@ def torOneSimplicialB : SimplicialObject (ModuleCat.{max u v} B) where
   map f := ModuleCat.ofHom (torOneMapB.{u, v} A B f)
   map_id n := by
     ext t
-    exact Subtype.ext ((idealTensorIdeal.{u, v} A B).map_id n (torOneTermEquiv.{u, v} A B n t).1)
+    exact Subtype.ext ((idealTensorIdeal.{u, v} A B).map_id n (torOneTermEquiv.{u, v} A B n t).val)
   map_comp f g := by
     ext t
     exact Subtype.ext ((idealTensorIdeal.{u, v} A B).map_comp f g
-      (torOneTermEquiv.{u, v} A B _ t).1)
+      (torOneTermEquiv.{u, v} A B _ t).val)
 
 /-- The Moore complex of `Tor₁^𝒪(𝒥, B̲)` as a complex of `B`-modules; its homology is
 `H_*(C_{B/A}, Tor₁^𝒪(𝒥, B̲))` with its `B`-module structure. -/
@@ -244,7 +244,7 @@ instance (n : SimplexCategoryᵒᵖ) : Module (resolutionZero.{u, v} A B) (TorOn
 def torOneZeroInclusionApp (n : SimplexCategoryᵒᵖ) :
     TorOneTerm.{u, v} A B n →ₗ[resolutionZero.{u, v} A B]
       (idealTensorIdeal.{u, v} A B).ObjZero n where
-  toFun t := (torOneTermEquiv.{u, v} A B n t).1
+  toFun t := (torOneTermEquiv.{u, v} A B n t).val
   map_add' _ _ := rfl
   map_smul' r t := by
     exact congrArg Subtype.val (torOneTermEquiv_smul.{u, v} A B n (augmentationZero.{u, v} A B r)
@@ -268,7 +268,7 @@ abbrev torOneShortComplexZero :
   zero := by
     refine NatTrans.ext (funext fun n => ?_)
     ext t
-    exact LinearMap.mem_ker.1 (torOneTermEquiv.{u, v} A B n t).2
+    exact LinearMap.mem_ker.1 (torOneTermEquiv.{u, v} A B n t).property
 
 /-- `0 → Tor₁ → Jₙ ⊗ Jₙ → Jₙ² → 0` is exact in every degree. -/
 theorem torOneShortComplexZero_shortExact_app (n : SimplexCategoryᵒᵖ) :
@@ -338,7 +338,7 @@ abbrev conormalShortComplexZero :
     refine NatTrans.ext (funext fun n => ?_)
     ext x
     exact (Algebra.Extension.Cotangent.mk_eq_zero_iff (P := conormalExtension.{u, v} A B n)
-      ⟨x.1, Ideal.mul_le_left x.2⟩).2 (by rw [sq]; exact x.2)
+      ⟨x.val, Ideal.mul_le_left x.property⟩).2 (by rw [sq]; exact x.property)
 
 /-- `0 → Jₙ² → Jₙ → Jₙ/Jₙ² → 0` is exact in every degree. -/
 theorem conormalShortComplexZero_shortExact_app (n : SimplexCategoryᵒᵖ) :
@@ -350,7 +350,7 @@ theorem conormalShortComplexZero_shortExact_app (n : SimplexCategoryᵒᵖ) :
     have hy : Algebra.Extension.Cotangent.mk y = 0 := hx
     have hx' := (Algebra.Extension.Cotangent.mk_eq_zero_iff y).1 hy
     rw [sq] at hx'
-    exact ⟨(⟨y.1, hx'⟩ : ↥(augmentationIdeal A B n * augmentationIdeal A B n)), rfl⟩
+    exact ⟨(⟨y.val, hx'⟩ : ↥(augmentationIdeal A B n * augmentationIdeal A B n)), rfl⟩
   mono_f := (ModuleCat.mono_iff_injective _).2 fun x y h =>
     Subtype.ext (congrArg Subtype.val h :)
   epi_g := (ModuleCat.epi_iff_surjective _).2 Algebra.Extension.Cotangent.mk_surjective
@@ -400,22 +400,22 @@ instance isIso_sqToTorOneδZero : IsIso (sqToTorOneδZero.{u, v} A B) :=
 attribute [local instance] Functor.preservesHomologyOfExact
 
 /-- Restriction of scalars commutes with the homology of Moore complexes. -/
-def restrictScalarsMooreHomologyIso {R S : Type (max u v)} [CommRing R] [CommRing S] (f : R →+* S)
-    (X : SimplicialObject (ModuleCat.{max u v} S)) (n : ℕ) :
+def restrictScalarsMooreHomologyIso {R S : Type u} [CommRing R] [CommRing S] (f : R →+* S)
+    (X : SimplicialObject (ModuleCat.{u} S)) (n : ℕ) :
     (ModuleCat.restrictScalars f).obj
-        (((alternatingFaceMapComplex (ModuleCat.{max u v} S)).obj X).homology n) ≅
-      ((alternatingFaceMapComplex (ModuleCat.{max u v} R)).obj
+        (((alternatingFaceMapComplex (ModuleCat.{u} S)).obj X).homology n) ≅
+      ((alternatingFaceMapComplex (ModuleCat.{u} R)).obj
         (X ⋙ ModuleCat.restrictScalars f)).homology n :=
-  ((((alternatingFaceMapComplex (ModuleCat.{max u v} S)).obj X).sc n).mapHomologyIso
+  ((((alternatingFaceMapComplex (ModuleCat.{u} S)).obj X).sc n).mapHomologyIso
       (ModuleCat.restrictScalars f)).symm ≪≫
     (HomologicalComplex.homologyFunctor _ _ n).mapIso
       ((alternatingFaceMapComplexCompMapHomologicalComplexIso
-        (ModuleCat.restrictScalars.{max u v} f)).app X)
+        (ModuleCat.restrictScalars.{u} f)).app X)
 
 /-- An isomorphism of modules after restriction of scalars along a surjective ring map is an
 isomorphism of modules. -/
-def isoOfRestrictScalarsIso {R S : Type (max u v)} [Ring R] [Ring S] (f : R →+* S)
-    (hf : Function.Surjective f) {M N : ModuleCat.{max u v} S}
+def isoOfRestrictScalarsIso {R S : Type u} [Ring R] [Ring S] (f : R →+* S)
+    (hf : Function.Surjective f) {M N : ModuleCat.{u} S}
     (e : (ModuleCat.restrictScalars f).obj M ≅ (ModuleCat.restrictScalars f).obj N) : M ≅ N :=
   LinearEquiv.toModuleIso
     { toFun := e.hom.hom
@@ -433,10 +433,10 @@ composite of the two connecting maps, between the two `B`-modules with scalars r
 def conormalTorOneDifferentialZero :
     (restrictZero.{u, v} A B).obj ((conormalMooreComplex.{u, v} A B).homology 2) ⟶
       (restrictZero.{u, v} A B).obj ((torOneMooreComplexB.{u, v} A B).homology 0) :=
-  (restrictScalarsMooreHomologyIso.{u, v} (augmentationZero.{u, v} A B)
+  (restrictScalarsMooreHomologyIso.{max u v} (augmentationZero.{u, v} A B)
       (conormalSimplicialModule.{u, v} A B) 2).hom ≫ conormalToSqδZero.{u, v} A B ≫
     sqToTorOneδZero.{u, v} A B ≫
-      (restrictScalarsMooreHomologyIso.{u, v} (augmentationZero.{u, v} A B)
+      (restrictScalarsMooreHomologyIso.{max u v} (augmentationZero.{u, v} A B)
         (torOneSimplicialB.{u, v} A B) 0).inv
 
 /-- The differential over `P₀` is an isomorphism. -/
@@ -454,7 +454,7 @@ right-hand side is `H₀` of the Moore complex of the simplicial `B`-module
 @[stacks 09D5 "H₂(L_{B/A}) = H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲)), an isomorphism of B-modules"]
 def cotangentComplexHomologyTwoLinearIsoTorOne :
     (cotangentComplex A B).homology (-2) ≅ (torOneMooreComplexB.{u, v} A B).homology 0 :=
-  isoOfRestrictScalarsIso.{u, v} (augmentationZero.{u, v} A B)
+  isoOfRestrictScalarsIso.{max u v} (augmentationZero.{u, v} A B)
     (surjective_standardResolutionAugmentationHom.{u, v} A B (op ⦋0⦌))
     ((restrictZero.{u, v} A B).mapIso (cotangentComplexHomologyTwoIsoConormal.{u, v} A B) ≪≫
       asIso (conormalTorOneDifferentialZero.{u, v} A B))

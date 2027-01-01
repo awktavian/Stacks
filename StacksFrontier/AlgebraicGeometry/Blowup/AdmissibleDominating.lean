@@ -121,7 +121,7 @@ theorem isEffectiveCartierDivisor_exceptionalIdeal_reesData {S : Scheme.{u}}
   have hmem : x ∈ Stacks.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens) := hU
   rw [← iSup_opensRange_blowUpAffineChart ℐ U, TopologicalSpace.Opens.mem_iSup] at hmem
   obtain ⟨r, hr⟩ := hmem
-  obtain ⟨t, ht, hspan⟩ := exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart ℐ U r.2
+  obtain ⟨t, ht, hspan⟩ := exists_span_eq_ideal_exceptionalIdeal_blowUpAffineChart ℐ U r.property
   refine ⟨_, (isAffineOpen_top _).image_of_isOpenImmersion _, ?_, t,
     isRegular_iff_mem_nonZeroDivisors.mpr ht, hspan⟩
   rw [Scheme.Hom.image_top_eq_opensRange]
@@ -138,7 +138,7 @@ scaled by `r`. -/
 theorem reesDegOne_eq_mul {r : R} (hr : r ∈ I) (h1 : (1 : R) ∈ I) :
     reesDegOne I hr = algebraMap R (reesAlgebra I) r * reesDegOne I h1 := by
   apply Subtype.ext
-  show monomial 1 r = (algebraMap R R[X] r) * monomial 1 1
+  change monomial 1 r = (algebraMap R R[X] r) * monomial 1 1
   rw [Polynomial.algebraMap_eq, C_mul_monomial, mul_one]
 
 /-- **The chart at the unit section is the whole `Proj` of the Rees algebra.** When `1 ∈ I` every
@@ -150,7 +150,7 @@ theorem basicOpen_reesDegOne_one_eq_top (h1 : (1 : R) ∈ I) :
   refine iSup_le fun r x hx ↦ ?_
   rw [Proj.mem_basicOpen] at hx ⊢
   intro hmem
-  exact hx (by rw [reesDegOne_eq_mul I r.2 h1]; exact Ideal.mul_mem_left _ _ hmem)
+  exact hx (by rw [reesDegOne_eq_mul I r.property h1]; exact Ideal.mul_mem_left _ _ hmem)
 
 /-- **The affine blowup algebra at the unit section is the base ring.** Its generators `y/1` are
 the images of elements of `R`, and a localization away from `1` is faithful. -/
@@ -173,7 +173,7 @@ theorem bijective_algebraMap_affineBlowup_one :
     congr 1
   refine ⟨fun p q hpq ↦ hinj ?_, fun z ↦ ?_⟩
   · rw [← hval p, ← hval q, hpq]
-  · obtain ⟨r, hr⟩ := Algebra.mem_bot.mp (hle z.2)
+  · obtain ⟨r, hr⟩ := Algebra.mem_bot.mp (hle z.property)
     exact ⟨r, Subtype.ext ((hval r).trans hr)⟩
 
 end Ring
@@ -185,7 +185,7 @@ chart attached to the unit section is then the whole of the part of the blowup l
 open, and its structure morphism is `Spec` of an isomorphism. -/
 theorem isIso_blowUpToBase_restrict_affine_reesData (U : S.affineOpens) (hI : ℐ.ideal U = ⊤) :
     IsIso (Stacks.Blowup.blowUpToBase ℐ ∣_ (U : S.Opens)) := by
-  have h1 : (1 : Γ(S, U.1)) ∈ ℐ.ideal U := hI ▸ Submodule.mem_top
+  have h1 : (1 : Γ(S, U.val)) ∈ ℐ.ideal U := hI ▸ Submodule.mem_top
   have hrange : (blowUpAffineChart ℐ U h1).opensRange
       = Stacks.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens) := by
     simp only [blowUpAffineChart, Scheme.Hom.opensRange_comp, opensRange_specAffineBlowupι,
@@ -200,15 +200,15 @@ theorem isIso_blowUpToBase_restrict_affine_reesData (U : S.affineOpens) (hI : �
   have hfac : e.hom ≫ (Stacks.Blowup.blowUpToBase ℐ ⁻¹ᵁ (U : S.Opens)).ι
       = blowUpAffineChart ℐ U h1 := IsOpenImmersion.isoOfRangeEq_hom_fac _ _ hset
   have hunit : IsIso (Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.1)))))) := by
+      (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.val)))))) := by
     have : IsIso (CommRingCat.ofHom
-        (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.1))))) :=
+        (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.val))))) :=
       (ConcreteCategory.isIso_iff_bijective _).mpr
         (bijective_algebraMap_affineBlowup_one (ℐ.ideal U))
     infer_instance
   have key : e.hom ≫ (Stacks.Blowup.blowUpToBase ℐ ∣_ (U : S.Opens))
-      = Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.1)
-          (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.1)))))
+      = Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U.val)
+          (affineBlowup (ℐ.ideal U) (1 : Γ(S, U.val)))))
         ≫ (Stacks.RelativeProj.isAffineOpen U).isoSpec.inv := by
     rw [← cancel_mono (U : S.Opens).ι, Category.assoc, Category.assoc, morphismRestrict_ι,
       ← Category.assoc e.hom, hfac, blowUpAffineChart_blowUpToBase,
@@ -223,13 +223,14 @@ such an open cover it, and on each of them the centre is the unit ideal. -/
 theorem isIso_blowUpToBase_restrict_of_subset_compl_support_reesData (W : S.Opens)
     (hW : (W : Set S) ⊆ (ℐ.support : Set S)ᶜ) :
     IsIso (Stacks.Blowup.blowUpToBase ℐ ∣_ W) := by
-  refine AlgebraicGeometry.isIso_morphismRestrict_of_iSup _ W (fun V : W.toScheme.affineOpens ↦ V.1)
+  refine AlgebraicGeometry.isIso_morphismRestrict_of_iSup _ W
+      (fun V : W.toScheme.affineOpens ↦ V.val)
     (iSup_affineOpens_eq_top _) fun V ↦ ?_
-  have haff : IsAffineOpen (W.ι ''ᵁ V.1) := V.2.image_of_isOpenImmersion _
+  have haff : IsAffineOpen (W.ι ''ᵁ V.val) := V.property.image_of_isOpenImmersion _
   exact isIso_blowUpToBase_restrict_affine_reesData ℐ ⟨_, haff⟩
     (AlgebraicGeometry.Scheme.IdealSheafData.ideal_eq_top_of_disjoint_support ℐ ⟨_, haff⟩
       (Set.subset_compl_iff_disjoint_right.mp
-        fun z hz ↦ hW (Scheme.Opens.ι_image_le W V.1 hz)))
+        fun z hz ↦ hW (Scheme.Opens.ι_image_le W V.val hz)))
 
 /-- **Stacks Project, Tag 02OS, first assertion**, for `Stacks.Blowup.blowUp`. The blowup is an
 isomorphism over the open complement of the closed subscheme cut out by the centre.
@@ -396,7 +397,7 @@ theorem isFiniteType_prod {X : Scheme.{u}} {ι : Type*} (s : Finset ι)
   induction s using Finset.induction_on with
   | empty =>
     intro V
-    simpa using Ideal.fg_top Γ(X, V.1)
+    simpa using Ideal.fg_top Γ(X, V.val)
   | @insert a s ha ih =>
     rw [Finset.prod_insert ha]
     exact (hI a).mul ih
@@ -487,7 +488,7 @@ theorem exists_admissibleBlowup_dominating {X : Scheme.{u}} (U : X.Opens)
     exact asIso (Classical.choose (H i))
   have hMeq : ∀ i, M i = (J i).comap (f i) := by
     intro i
-    show ((J i).comap (AlgebraicGeometry.blowUpToBase (I i))).comap (e i).hom = _
+    change ((J i).comap (AlgebraicGeometry.blowUpToBase (I i))).comap (e i).hom = _
     rw [← Scheme.IdealSheafData.comap_comp, he i]
   have hMdisj : ∀ i,
       Disjoint ((f i ⁻¹ᵁ U : (Y i).Opens) : Set (Y i)) ((M i).support : Set (Y i)) := by

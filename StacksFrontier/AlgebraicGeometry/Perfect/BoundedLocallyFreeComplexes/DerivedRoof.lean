@@ -24,7 +24,7 @@ quasi-isomorphism.  This is [Stacks, Tag 0F8G].
 The classes of schemes on which that affine diagonal is itself discharged, so that the roof is
 available with nothing assumed beyond the scheme — separated, Noetherian, carrying an ample
 invertible module, affine, and `ℙⁿ` over an affine base — are in
-`StacksFrontier/AlgebraicGeometry/Perfect/BoundedLocallyFreeComplexes/DerivedRoofUnconditional.lean`,
+`StacksFrontier/AlgebraicGeometry/Perfect/BoundedLocallyFreeComplexes/DerivedRoofUnconditional.lean`
 together with two instances of the conclusion in which every binder is filled in.
 
 ## Implementation notes
@@ -115,7 +115,7 @@ private theorem exists_quasicoherent_roof (X : Scheme.{u}) [CompactSpace X]
   have hα₀ : J.map α₀ = eta.hom.app E₀ ≫ α ≫ eta.inv.app F₀ := J.map_preimage _
   obtain ⟨aE, haE⟩ := (CochainComplex.plus_iff X.Modules E).mp hEplus
   obtain ⟨aF, haF⟩ := (CochainComplex.plus_iff X.Modules F).mp hFplus
-  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff E).mp hEminus
+  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff _ E).mp hEminus
   let M := I.mapHomologicalComplex (ComplexShape.up ℤ)
   have hGE := fun (K₀ : CochainComplex P.FullSubcategory ℤ) n =>
     CochainComplex.isStrictlyGE_mapHomologicalComplex_obj_iff K₀ I n
@@ -136,7 +136,7 @@ private theorem exists_quasicoherent_roof (X : Scheme.{u}) [CompactSpace X]
     (DerivedCategory.isIso_Q_map_iff_quasiIso X.Modules p).2 hp
   refine ⟨H, p, hp, q, ⟨(CochainComplex.plus_iff X.Modules H).2 ⟨min aE aF,
       (hGE H₀ _).2 hH₀GE⟩,
-    (CochainComplex.minus_iff H).2 ⟨b, (hLE H₀ b).2 hH₀LE⟩⟩,
+    (CochainComplex.minus_iff _ H).2 ⟨b, (hLE H₀ b).2 hH₀LE⟩⟩,
     fun i => (H₀.X i).property, ?_⟩
   refine inv_comp_eq_of_natural_isos (hp' := hpIso) J (eta.app E₀) (eta.app F₀) (eta.app H₀)
     (DerivedCategory.Q.map p₀) (DerivedCategory.Q.map q₀) (DerivedCategory.Q.map p)

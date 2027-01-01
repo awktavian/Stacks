@@ -53,7 +53,7 @@ at all: `f_φ^*` is a left adjoint.
 spells the two module categories through
 `CategoryTheory.SimplicialSiteSituation.componentRingSheaf`, while
 `CategoryTheory.SimplicialSiteSituation.derivedTransitionPullback` spells them through
-`AlgebraicGeometry.RingedTopos.Modules`. The two spellings agree by `rfl`, but instance search
+`AlgebraicGeometry.RingedSite.Modules`. The two spellings agree by `rfl`, but instance search
 does not cross the `def`, and the `Preadditive` and `Abelian` arguments hidden inside
 `CategoryTheory.Functor.Additive` and `CategoryTheory.HasDerivedCategory` are data: a witness
 found at one spelling need not be the term demanded at the other. The proofs therefore build the
@@ -66,6 +66,9 @@ is found by plain search, and the result is accepted against the statement by th
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 * [Stacks Project, Tag 09WE](https://stacks.math.columbia.edu/tag/09WE)
 -/
+
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.isLeftDerivedFunctor_derivedTransitionPullback
 
 @[expose] public section
 

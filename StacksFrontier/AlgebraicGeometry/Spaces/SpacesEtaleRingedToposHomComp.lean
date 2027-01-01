@@ -21,6 +21,10 @@ canonical isomorphism `(V ×_Z Y) ×_Y X ≅ V ×_Z X` of iterated base changes 
   the resulting isomorphism `Lg^* ⋙ Lf^* ≅ L(f ≫ g)^*` of derived pullbacks (Stacks 0D6D).
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Limits AlgebraicGeometry.RingedToposHom
@@ -75,13 +79,16 @@ open Stacks.Cohomology.DerivedPullbackOfToposHom
 
 /-- The derived pullback along the morphism of spaces-étale ringed topoi of a morphism of
 algebraic spaces exists (Stacks 06YY), as for every morphism of ringed topoi. -/
-instance
-    hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom_spacesEtaleRingedToposHomComp
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
     {X' Y' : AlgebraicSpaces B S hS} (h : X' ⟶ Y') :
     (Stacks.Cohomology.DerivedPushforward.pullbackOnHomotopy
       (spacesEtaleRingedToposHom h)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Y')) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (spacesEtaleRingedToposHom h)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (spacesEtaleRingedToposHom h)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
 
 /-- The pullbacks of modules along `g_{étale} ∘ f_{étale}` and along `(f ≫ g)_{étale}` agree,
 through the 2-isomorphism `spacesEtaleRingedToposHomCompTwoIsoSpacesEtaleRingedToposHomComp`. -/
@@ -102,7 +109,7 @@ noncomputable def spacesEtaleDerivedPullbackCompIsoSpacesEtaleRingedToposHomComp
         (spacesEtaleRingedToposHom f) ≅
       derivedPullback (X := spacesEtaleRingedTopos B S hS X) (Y := spacesEtaleRingedTopos B S hS Z)
         (spacesEtaleRingedToposHom (f ≫ g)) :=
-  haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+  haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS X)
         (Y := spacesEtaleRingedTopos B S hS Y) (Z := spacesEtaleRingedTopos B S hS Z)
         (spacesEtaleRingedToposHom g) (spacesEtaleRingedToposHom f))

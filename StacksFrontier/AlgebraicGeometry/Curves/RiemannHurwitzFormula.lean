@@ -152,7 +152,7 @@ theorem isFinite_kaehlerDifferent_subscheme
   obtain ⟨-, -, h0⟩ := relativeDifferentials_supp_of_ne_zero pX pY f hf hdf
   set R := kaehlerDifferent f
   have hind : Topology.IsInducing (fun z : R.subscheme ↦
-      (⟨R.subschemeι z, (mem_supp_relativeDifferentials_iff f _).mpr z.2⟩ :
+      (⟨R.subschemeι z, (mem_supp_relativeDifferentials_iff f _).mpr z.property⟩ :
         _root_.SheafOfModules.supp (Scheme.Hom.relativeDifferentials f))) :=
     R.subschemeι.isClosedEmbedding.isInducing.codRestrict _
   have hdimR : topologicalKrullDim R.subscheme ≤ 0 := hind.topologicalKrullDim_le.trans h0
@@ -240,7 +240,7 @@ theorem finrank_cohomologyOverField_relativeDifferentials_eq_finrank_sections
       (kaehlerDifferent f).subscheme :=
     Equiv.subtypeEquivRight fun x ↦ mem_supp_relativeDifferentials_iff f x
   rw [← finsum_comp_equiv e]
-  exact finsum_congr fun x ↦ finrank_stalk_relativeDifferentials_eq pX pY f hf hdf x.1 x.2
+  exact finsum_congr fun x ↦ finrank_stalk_relativeDifferentials_eq pX pY f hf hdf x.val x.property
 
 omit [IsProper pX] in
 include hf in
@@ -321,12 +321,12 @@ theorem finrank_sections_kaehlerDifferent_subscheme_eq_finsum_isClosed
       ((Scheme.ΓSpecIso (.of k)).inv ≫ ((kaehlerDifferent f).subschemeι ≫ pX).appTop).hom.toAlgebra
     Module.finrank k Γ((kaehlerDifferent f).subscheme, ⊤) =
       ∑ᶠ x : {x : X // IsClosed ({x} : Set X)},
-        letI : Algebra k (X.presheaf.stalk x.1) :=
+        letI : Algebra k (X.presheaf.stalk x.val) :=
           ((Scheme.ΓSpecIso (.of k)).inv ≫ pX.appTop ≫
-            X.presheaf.germ ⊤ x.1 (by simp)).hom.toAlgebra
-        (Module.length (X.presheaf.stalk x.1)
-            (X.presheaf.stalk x.1 ⧸ IdealSheafData.stalk (kaehlerDifferent f) x.1)).toNat *
-          Module.finrank k (IsLocalRing.ResidueField (X.presheaf.stalk x.1)) := by
+            X.presheaf.germ ⊤ x.val (by simp)).hom.toAlgebra
+        (Module.length (X.presheaf.stalk x.val)
+            (X.presheaf.stalk x.val ⧸ IdealSheafData.stalk (kaehlerDifferent f) x.val)).toNat *
+          Module.finrank k (IsLocalRing.ResidueField (X.presheaf.stalk x.val)) := by
   let := locallyOfFiniteType_of_isCurve_comp k pX pY f hf
   have := isFinite_kaehlerDifferent_subscheme pX pY f hf hdf
   obtain ⟨-, hη, -⟩ := relativeDifferentials_supp_of_ne_zero pX pY f hf hdf
@@ -351,7 +351,7 @@ theorem finrank_sections_kaehlerDifferent_subscheme_eq_finsum_isClosed
       (IsCurve.topologicalKrullDim_eq_one (f := pX))
       (fun h ↦ hη (h ▸ (mem_supp_relativeDifferentials_iff f x).mpr hx))
   rw [finrank_sections_subscheme_eq_finsum pX R]
-  show ∑ᶠ z : R.subscheme, F (R.subschemeι z) = ∑ᶠ x : {x : X // IsClosed ({x} : Set X)}, F x.1
+  change ∑ᶠ z : R.subscheme, F (R.subschemeι z) = ∑ᶠ x : {x : X // IsClosed ({x} : Set X)}, F x.val
   calc ∑ᶠ z : R.subscheme, F (R.subschemeι z)
       = ∑ᶠ x ∈ Set.range R.subschemeι, F x :=
         (finsum_mem_range R.subschemeι.isClosedEmbedding.injective).symm
@@ -359,7 +359,7 @@ theorem finrank_sections_kaehlerDifferent_subscheme_eq_finsum_isClosed
         rw [R.range_subschemeι, ← finsum_mem_inter_support F,
           ← finsum_mem_inter_support F {x : X | IsClosed ({x} : Set X)},
           Set.inter_eq_right.mpr hF, Set.inter_eq_right.mpr (hF.trans hcl)]
-    _ = ∑ᶠ x : {x : X // IsClosed ({x} : Set X)}, F x.1 :=
+    _ = ∑ᶠ x : {x : X // IsClosed ({x} : Set X)}, F x.val :=
         (finsum_set_coe_eq_finsum_mem {x : X | IsClosed ({x} : Set X)}).symm
 
 include hf in
@@ -408,12 +408,12 @@ theorem two_mul_genus_sub_two_eq_degreeOver_mul_add_finsum [IsProper pY]
     2 * (genus pX : ℤ) - 2 =
       (2 * (genus pY : ℤ) - 2) * (degreeOver f : ℤ) +
         ((∑ᶠ x : {x : X // IsClosed ({x} : Set X)},
-          letI : Algebra k (X.presheaf.stalk x.1) :=
+          letI : Algebra k (X.presheaf.stalk x.val) :=
             ((Scheme.ΓSpecIso (.of k)).inv ≫ pX.appTop ≫
-              X.presheaf.germ ⊤ x.1 (by simp)).hom.toAlgebra
-          (Module.length (X.presheaf.stalk x.1)
-              (X.presheaf.stalk x.1 ⧸ IdealSheafData.stalk (kaehlerDifferent f) x.1)).toNat *
-            Module.finrank k (IsLocalRing.ResidueField (X.presheaf.stalk x.1)) : ℕ) : ℤ) := by
+              X.presheaf.germ ⊤ x.val (by simp)).hom.toAlgebra
+          (Module.length (X.presheaf.stalk x.val)
+              (X.presheaf.stalk x.val ⧸ IdealSheafData.stalk (kaehlerDifferent f) x.val)).toNat *
+            Module.finrank k (IsLocalRing.ResidueField (X.presheaf.stalk x.val)) : ℕ) : ℤ) := by
   rw [two_mul_genus_sub_two_eq_degreeOver_mul_add pX pY f hf hdf,
     finrank_sections_kaehlerDifferent_subscheme_eq_finsum_isClosed pX pY f hf hdf]
 

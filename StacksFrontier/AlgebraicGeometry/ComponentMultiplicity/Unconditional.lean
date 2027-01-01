@@ -125,19 +125,19 @@ theorem topologicalKrullDim_le_of_subset {α : Type*} [TopologicalSpace α] {s t
 with integral source, that image is the component. -/
 theorem range_eq_closure_genericPointsOne {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] [IsIntegral Z] (ξ : genericPointsOne X)
-    (hmem : ξ.1 ∈ Set.range i.base) : Set.range i.base = closure ({ξ.1} : Set X) := by
+    (hmem : ξ.val ∈ Set.range i.base) : Set.range i.base = closure ({ξ.val} : Set X) := by
   rw [← Stacks.AffineClosedUnion.support_ker_eq_range i,
     support_ker_eq_closure_genericPoint i,
-    genericPoint_eq_of_mem_range i ξ.1 (mem_genericPointsOne_iff.mp ξ.2).1 hmem]
+    genericPoint_eq_of_mem_range i ξ.val (mem_genericPointsOne_iff.mp ξ.property).1 hmem]
 
 /-- **An integral closed subscheme of dimension at most zero misses every generic point of a
 one-dimensional component**: it would otherwise be that component, which has dimension one. -/
 theorem notMem_range_of_topologicalKrullDim_le_zero {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] [IsIntegral Z] (hZ : topologicalKrullDim Z ≤ 0)
-    (ξ : genericPointsOne X) : ξ.1 ∉ Set.range i.base := by
+    (ξ : genericPointsOne X) : ξ.val ∉ Set.range i.base := by
   intro hmem
-  have hone : topologicalKrullDim (closure ({ξ.1} : Set X)) = 1 :=
-    (mem_genericPointsOne_iff.mp ξ.2).2
+  have hone : topologicalKrullDim (closure ({ξ.val} : Set X)) = 1 :=
+    (mem_genericPointsOne_iff.mp ξ.property).2
   rw [← range_eq_closure_genericPointsOne i ξ hmem, topologicalKrullDim_range_eq i] at hone
   rw [hone] at hZ
   exact absurd hZ (by decide)
@@ -229,7 +229,7 @@ theorem eulerCharacteristicTensorSheafSub_pushforward_eq_finsum_of_le_zero
     _root_.AlgebraicGeometry.eulerCharacteristicTensorSheafSub k f E hE rank
         ((Scheme.Modules.pushforward i).obj I) hpush =
       ∑ᶠ ξ : genericPointsOne X,
-        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.1).toNat : ℤ) *
+        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.val).toNat : ℤ) *
           componentDegree k f hX E rank ξ := by
   have : _root_.SheafOfModules.IsCoherent ((Scheme.Modules.pushforward i).obj I) := hpush
   have hsupp : topologicalKrullDim
@@ -263,7 +263,7 @@ theorem eulerCharacteristicTensorSheafSub_pushforward_eq_finsum_of_eq_one
     _root_.AlgebraicGeometry.eulerCharacteristicTensorSheafSub k f E hE rank
         ((Scheme.Modules.pushforward i).obj I) hpush =
       ∑ᶠ ξ : genericPointsOne X,
-        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.1).toNat : ℤ) *
+        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.val).toNat : ℤ) *
           componentDegree k f hX E rank ξ := by
   have : _root_.SheafOfModules.IsCoherent I := hI
   have : I.IsFiniteType := hI.isFiniteType
@@ -282,19 +282,20 @@ theorem eulerCharacteristicTensorSheafSub_pushforward_eq_finsum_of_eq_one
     _root_.AlgebraicGeometry.isCurve_of_topologicalKrullDim_eq_one k (i ≫ f) hZ
   set ξ₀ : genericPointsOne X :=
     ⟨i (genericPoint (Z : Type u)), genericPoint_mem_genericPointsOne i hX hZ⟩ with hξ₀
-  have hweight : stalkLength ((Scheme.Modules.pushforward i).obj I) ξ₀.1 =
+  have hweight : stalkLength ((Scheme.Modules.pushforward i).obj I) ξ₀.val =
       (Scheme.Modules.fiberRank I (genericPoint (Z : Type u)) : ℕ∞) :=
     (stalkLength_pushforward i I (genericPoint (Z : Type u))).trans
       (stalkLength_eq_fiberRank_genericPoint I)
   have hsingle : (∑ᶠ ξ : genericPointsOne X,
-        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.1).toNat : ℤ) *
+        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.val).toNat : ℤ) *
           componentDegree k f hX E rank ξ) =
-      ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ₀.1).toNat : ℤ) *
+      ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ₀.val).toNat : ℤ) *
         componentDegree k f hX E rank ξ₀ := by
     refine finsum_eq_single _ ξ₀ fun ξ hξ => ?_
     refine toNat_stalkLength_pushforward_mul_eq_zero i I (fun hmem => hξ (Subtype.ext ?_)) _
-    exact (genericPoint_eq_of_mem_range i ξ.1 (mem_genericPointsOne_iff.mp ξ.2).1 hmem).symm
-  rw [hsingle, hweight, ENat.toNat_coe,
+    exact (genericPoint_eq_of_mem_range i ξ.val (mem_genericPointsOne_iff.mp ξ.property).1
+        hmem).symm
+  rw [hsingle, hweight, ENat.toNat_natCast,
     ← curveDegree_pullback_eq_componentDegree k f hX E rank i hZ]
   obtain ⟨hT, hv⟩ :=
     exists_eulerCharacteristic_tensorSheaf_eq_fiberRank_mul_curveDegree_add_of_isCurve
@@ -336,7 +337,7 @@ theorem eulerCharacteristicTensorSheafSub_pushforward_eq_finsum
     _root_.AlgebraicGeometry.eulerCharacteristicTensorSheafSub k f E hE rank
         ((Scheme.Modules.pushforward i).obj I) hpush =
       ∑ᶠ ξ : genericPointsOne X,
-        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.1).toNat : ℤ) *
+        ((stalkLength ((Scheme.Modules.pushforward i).obj I) ξ.val).toNat : ℤ) *
           componentDegree k f hX E rank ξ := by
   rcases topologicalKrullDim_le_zero_or_eq_one i hX with h | h
   · exact eulerCharacteristicTensorSheafSub_pushforward_eq_finsum_of_le_zero
@@ -438,7 +439,7 @@ theorem sum_toNat_of_sum_eq_coe {ι : Type*} [Fintype ι] (a : ι → ℕ∞) (m
     simp at hle
   have hcast : (m : ℕ∞) = ((∑ j, (a j).toNat : ℕ) : ℕ∞) := by
     rw [h, Nat.cast_sum]
-    exact Finset.sum_congr rfl fun j _ => (ENat.coe_toNat (hne j)).symm
+    exact Finset.sum_congr rfl fun j _ => (ENat.natCast_toNat (hne j)).symm
   have hm : m = ∑ j, (a j).toNat := by exact_mod_cast hcast
   rw [hm, Nat.cast_sum]
 
@@ -492,7 +493,7 @@ theorem curveDegree_eq_finsum_componentDegree_of_isProper (k : Type u) [Field k]
       _root_.AlgebraicGeometry.eulerCharacteristicTensorSheafSub k f E hE rank
           (filtrationQuotient G hG j) (hq j) =
         ∑ᶠ ξ : genericPointsOne X,
-          ((stalkLength (filtrationQuotient G hG j) ξ.1).toNat : ℤ) *
+          ((stalkLength (filtrationQuotient G hG j) ξ.val).toNat : ℤ) *
             componentDegree k f hX E rank ξ := by
     intro j
     obtain ⟨Z, i, hi, hZint, I, hIcoh, _, ⟨e⟩⟩ := hquot j
@@ -505,7 +506,7 @@ theorem curveDegree_eq_finsum_componentDegree_of_isProper (k : Type u) [Field k]
     rw [eulerCharacteristicTensorSheafSub_eq_of_iso k f E hE rank (hq j) hpush e,
       eulerCharacteristicTensorSheafSub_pushforward_eq_finsum k f hX E hE rank i
         I.toSheafOfModules hIcoh hpush]
-    exact finsum_congr fun ξ => by rw [stalkLength_of_iso e ξ.1]
+    exact finsum_congr fun ξ => by rw [stalkLength_of_iso e ξ.val]
   have : Finite (genericPointsOne X) := (finite_genericPointsOne X).to_subtype
   let : Fintype (genericPointsOne X) := Fintype.ofFinite _
   rw [← hstep1, hstep2]

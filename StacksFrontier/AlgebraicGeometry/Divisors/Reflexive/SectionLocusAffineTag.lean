@@ -94,35 +94,35 @@ theorem isEmpty_sectionIsomorphismLocus_of_eval_eq_zero (F : X.Modules) [F.IsCoh
     (hs : s.eval (op (⊤ : X.Opens)) = 0) :
     IsEmpty (AlgebraicGeometry.sectionIsomorphismOpen X F s).toScheme := by
   refine ⟨fun z => ?_⟩
-  have hb := (mem_sectionIsomorphismLocus_iff_bijective_stalkMapL F s z.1).mp z.2
+  have hb := (mem_sectionIsomorphismLocus_iff_bijective_stalkMapL F s z.val).mp z.property
   have hcomp : ∀ a, (stalkMapL X.toRingedSpace
         (SheafOfModules.unit (structureSheafRing X.toRingedSpace)).val F.val
-        (F.unitHomEquiv.symm s).val z.1)
-        (Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.1 a) =
-      a • Stacks.SheafOfModules.globalGerm F s z.1 :=
-    fun a => Stacks.SheafOfModules.stalkMapL_unitStalkLinearEquiv F s z.1 a
-  have hzero : Stacks.SheafOfModules.globalGerm F s z.1 = 0 := by
-    refine ((Stacks.SheafOfModules.grpGerm_eval s z.1 ⊤ trivial).symm).trans ?_
+        (F.unitHomEquiv.symm s).val z.val)
+        (Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.val a) =
+      a • Stacks.SheafOfModules.globalGerm F s z.val :=
+    fun a => Stacks.SheafOfModules.stalkMapL_unitStalkLinearEquiv F s z.val a
+  have hzero : Stacks.SheafOfModules.globalGerm F s z.val = 0 := by
+    refine ((Stacks.SheafOfModules.grpGerm_eval s z.val ⊤ trivial).symm).trans ?_
     rw [hs]
     exact map_zero _
   have h1 : (stalkMapL X.toRingedSpace
       (SheafOfModules.unit (structureSheafRing X.toRingedSpace)).val F.val
-      (F.unitHomEquiv.symm s).val z.1)
-      (Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.1 1) =
+      (F.unitHomEquiv.symm s).val z.val)
+      (Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.val 1) =
       (stalkMapL X.toRingedSpace
       (SheafOfModules.unit (structureSheafRing X.toRingedSpace)).val F.val
-      (F.unitHomEquiv.symm s).val z.1)
-      (Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.1 0) := by
+      (F.unitHomEquiv.symm s).val z.val)
+      (Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.val 0) := by
     rw [hcomp, hcomp, hzero, smul_zero, smul_zero]
   exact one_ne_zero
-    ((Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.1).injective (hb.1 h1))
+    ((Stacks.SheafOfModules.unitStalkLinearEquiv X.toRingedSpace z.val).injective (hb.1 h1))
 
 omit [IsIntegral X] [IsLocallyNoetherian X] [IsNormal X] in
 /-- **A vanishing section has vanishing first power**: the transition `𝒪_X ⟶ ℱ` out of degree `0`
 is multiplication by `s`, so it kills the unit section. -/
 theorem sectionPowStalk_one_eq_zero (F : X.Modules) (s : F.sections) (x : X)
     (hs : s.eval (op (⊤ : X.Opens)) = 0) : sectionPowStalk X F s x 1 = 0 := by
-  show reflexivePowerStalkMap F s x 0 (reflexivePowerUnit F x) = 0
+  change reflexivePowerStalkMap F s x 0 (reflexivePowerUnit F x) = 0
   refine (Stacks.ModuleSkyscraper.stalkMapLinear_germ
     (reflexivePowerTransition F s 0).val x ⊤ trivial (1 : Γ(X, (⊤ : X.Opens)))).trans ?_
   rw [reflexivePowerTransition_zero]

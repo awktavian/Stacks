@@ -66,7 +66,7 @@ private lemma stalkToFiber_comp_stalkMap_toSheafify
       F.sheafify.presheaf.germ U x hxU t
   rw [show F.stalkToFiber x (F.sheafify.presheaf.germ U x hxU t) = t.val ⟨x, hxU⟩ from
         TopCat.stalkToFiber_germ (Sheafify.isLocallyGerm F) U x hxU t]
-  obtain ⟨V, hxV, i, s, hs⟩ := t.2 ⟨x, hxU⟩
+  obtain ⟨V, hxV, i, s, hs⟩ := t.property ⟨x, hxU⟩
   rw [show t.val ⟨x, hxU⟩ = F.germ V x hxV s by simpa using hs ⟨x, hxV⟩]
   have hfun : (stalkFunctor (Type u) x).map (toSheafify F) (F.germ V x hxV s) =
       F.sheafify.presheaf.germ V x hxV ((toSheafify F).app (Opposite.op V) s) :=

@@ -100,7 +100,7 @@ private theorem isDominant_puncturedAffineSpace_ι (k : Type u) [Field k] (n : �
     refine ⟨⟨⊥, by simpa using (inferInstance : (⊥ : Ideal (MvPolynomial (Fin n) k)).IsPrime)⟩, ?_⟩
     refine Opens.mem_iSup.mpr ⟨⟨0, hn⟩, ?_⟩
     exact (PrimeSpectrum.mem_basicOpen _ _).mpr (by simp)
-  simpa [DenseRange, Scheme.Opens.range_ι] using (puncturedAffineSpace k n).2.dense hne
+  simpa [DenseRange, Scheme.Opens.range_ι] using (puncturedAffineSpace k n).is_open'.dense hne
 
 /-- In positive dimension the coordinate morphism of affine space with doubled origin is not
 separated. -/

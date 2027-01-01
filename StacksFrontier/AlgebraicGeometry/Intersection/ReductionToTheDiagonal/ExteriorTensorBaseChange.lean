@@ -78,7 +78,7 @@ public noncomputable def exteriorAction : A ⊗[k] B →ₐ[k] Module.End k (M �
       apply LinearMap.ext
       intro x
       induction x with
-      | tmul m n => simp [Module.End.mul_apply, TensorProduct.liftAux_tmul]
+      | tmul m n => simp [mul_apply_eq_comp, TensorProduct.liftAux_tmul]
       | add x y hx hy => simp only [map_add, hx, hy])
 
 /-- The exterior tensor product `M ⊗[k] N` of an `A`-module and a `B`-module as a module

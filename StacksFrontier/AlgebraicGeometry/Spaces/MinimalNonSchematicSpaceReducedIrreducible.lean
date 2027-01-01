@@ -96,56 +96,57 @@ representing objects that span is a span of closed immersions of schemes, whose 
 (Stacks 0B7M) is a pushout of algebraic spaces (Stacks 0EDP). Two pushouts of isomorphic spans
 have isomorphic apexes. -/
 theorem isRepresentable_schemeTheoreticUnion (X : AlgebraicSpaces B S hS)
-    (Y Z : ClosedSubspaces B S hS X.1) (hY : Y.1.toFunctor.IsRepresentable)
-    (hZ : Z.1.toFunctor.IsRepresentable) :
-    (schemeTheoreticUnion B S hS X.1 X.2 Y Z).1.toFunctor.IsRepresentable := by
+    (Y Z : ClosedSubspaces B S hS X.obj) (hY : Y.val.toFunctor.IsRepresentable)
+    (hZ : Z.val.toFunctor.IsRepresentable) :
+    (schemeTheoreticUnion B S hS X.obj X.property Y Z).val.toFunctor.IsRepresentable := by
   classical
-  let I := schemeTheoreticIntersection B S hS X.1 X.2 Y Z
-  have hI : I.1.toFunctor.IsRepresentable :=
+  let I := schemeTheoreticIntersection B S hS X.obj X.property Y Z
+  have hI : I.val.toFunctor.IsRepresentable :=
     isRepresentable_of_isClosedImmersion B S hS _
-      (isClosedImmersion_schemeTheoreticIntersection_le_left B S hS X.2 Y Z) hY
+      (isClosedImmersion_schemeTheoreticIntersection_le_left B S hS X.property Y Z) hY
   have := hY
   have := hZ
   have := hI
-  have hle₁ : I.1 ≤ Y.1 := inf_le_left
-  have hle₂ : I.1 ≤ Z.1 := inf_le_right
-  let a₁ : I.1.toFunctor.reprX ⟶ Y.1.toFunctor.reprX := Yoneda.fullyFaithful.preimage
-    (I.1.toFunctor.reprW.hom ≫ Subfunctor.homOfLe hle₁ ≫ Y.1.toFunctor.reprW.inv)
-  let a₂ : I.1.toFunctor.reprX ⟶ Z.1.toFunctor.reprX := Yoneda.fullyFaithful.preimage
-    (I.1.toFunctor.reprW.hom ≫ Subfunctor.homOfLe hle₂ ≫ Z.1.toFunctor.reprW.inv)
+  have hle₁ : I.val ≤ Y.val := inf_le_left
+  have hle₂ : I.val ≤ Z.val := inf_le_right
+  let a₁ : I.val.toFunctor.reprX ⟶ Y.val.toFunctor.reprX := Yoneda.fullyFaithful.preimage
+    (I.val.toFunctor.reprW.hom ≫ Subfunctor.homOfLe hle₁ ≫ Y.val.toFunctor.reprW.inv)
+  let a₂ : I.val.toFunctor.reprX ⟶ Z.val.toFunctor.reprX := Yoneda.fullyFaithful.preimage
+    (I.val.toFunctor.reprW.hom ≫ Subfunctor.homOfLe hle₂ ≫ Z.val.toFunctor.reprW.inv)
   have hA₁ : _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map a₁) :=
     isClosedImmersion_toScheme_preimage B S hS _
-      (isClosedImmersion_schemeTheoreticIntersection_le_left B S hS X.2 Y Z)
+      (isClosedImmersion_schemeTheoreticIntersection_le_left B S hS X.property Y Z)
   have hA₂ : _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigFppfOver.toScheme B S hS).map a₂) :=
     isClosedImmersion_toScheme_preimage B S hS _
-      (isClosedImmersion_schemeTheoreticIntersection_le_right B S hS X.2 Y Z)
+      (isClosedImmersion_schemeTheoreticIntersection_le_right B S hS X.property Y Z)
   let s := closedImmersionSpanSituation B S hS a₁ a₂ hA₁ hA₂
   have hP : B.Contains (pushoutScheme s) :=
     lt_of_le_of_lt (pushoutScheme_size_le _)
-      (max_lt Y.1.toFunctor.reprX.left.2 Z.1.toFunctor.reprX.left.2)
-  let e₁ : (⟨yoneda.obj I.1.toFunctor.reprX, isAlgebraicSpace_yoneda B S hS _⟩ :
+      (max_lt Y.val.toFunctor.reprX.left.property Z.val.toFunctor.reprX.left.property)
+  let e₁ : (⟨yoneda.obj I.val.toFunctor.reprX, isAlgebraicSpace_yoneda B S hS _⟩ :
       AlgebraicSpaces B S hS) ≅ closedSubspaceToSpace B S hS X I :=
-    ObjectProperty.isoMk _ I.1.toFunctor.reprW
-  let e₂ : (⟨yoneda.obj Y.1.toFunctor.reprX, isAlgebraicSpace_yoneda B S hS _⟩ :
+    ObjectProperty.isoMk _ I.val.toFunctor.reprW
+  let e₂ : (⟨yoneda.obj Y.val.toFunctor.reprX, isAlgebraicSpace_yoneda B S hS _⟩ :
       AlgebraicSpaces B S hS) ≅ closedSubspaceToSpace B S hS X Y :=
-    ObjectProperty.isoMk _ Y.1.toFunctor.reprW
-  let e₃ : (⟨yoneda.obj Z.1.toFunctor.reprX, isAlgebraicSpace_yoneda B S hS _⟩ :
+    ObjectProperty.isoMk _ Y.val.toFunctor.reprW
+  let e₃ : (⟨yoneda.obj Z.val.toFunctor.reprX, isAlgebraicSpace_yoneda B S hS _⟩ :
       AlgebraicSpaces B S hS) ≅ closedSubspaceToSpace B S hS X Z :=
-    ObjectProperty.isoMk _ Z.1.toFunctor.reprW
+    ObjectProperty.isoMk _ Z.val.toFunctor.reprW
   have hpo := (isPushout_schemeTheoreticUnion B S hS X Y Z).of_iso e₁.symm e₂.symm e₃.symm
     (Iso.refl _) (f' := ObjectProperty.homMk (yoneda.map a₁))
     (g' := ObjectProperty.homMk (yoneda.map a₂))
     (inl' := e₂.hom ≫ ObjectProperty.homMk
-      (Subfunctor.homOfLe (le_schemeTheoreticUnion_left B S hS X.2 Y Z)))
+      (Subfunctor.homOfLe (le_schemeTheoreticUnion_left B S hS X.property Y Z)))
     (inr' := e₃.hom ≫ ObjectProperty.homMk
-      (Subfunctor.homOfLe (le_schemeTheoreticUnion_right B S hS X.2 Y Z)))
+      (Subfunctor.homOfLe (le_schemeTheoreticUnion_right B S hS X.property Y Z)))
     (ObjectProperty.hom_ext _ (by simp [e₁, e₂, a₁]))
     (ObjectProperty.hom_ext _ (by simp [e₁, e₃, a₂])) (by simp) (by simp)
   exact isRepresentable_of_natIso (yoneda.obj (fppfOverPushout s B hS hP))
     ((ObjectProperty.ι _).mapIso ((pushout_isPushout_algebraicSpaces s B hS
-      Y.1.toFunctor.reprX.left.2 Z.1.toFunctor.reprX.left.2 I.1.toFunctor.reprX.left.2
+      Y.val.toFunctor.reprX.left.property Z.val.toFunctor.reprX.left.property
+          I.val.toFunctor.reprX.left.property
       hP).isoIsPushout _ _ hpo))
 
 /-! ### Stacks 0B7Z -/
@@ -210,7 +211,8 @@ private theorem irreducibleSpace_of_forall_ne_top_isRepresentable
   have hZ₁ := isClosedSubspace_reducedClosedSubspace B S hS X hX T₁ hT₁
   have hZ₂ := isClosedSubspace_reducedClosedSubspace B S hS X hX T₂ hT₂
   let W := schemeTheoreticUnion B S hS X hX ⟨_, hZ₁⟩ ⟨_, hZ₂⟩
-  refine not_isRepresentable_of_surjective_pointsMap_ι B S hS hX hXnotScheme W.2 (fun x => ?_)
+  refine not_isRepresentable_of_surjective_pointsMap_ι B S hS hX hXnotScheme W.property
+    (fun x => ?_)
     (isRepresentable_schemeTheoreticUnion B S hS ⟨X, hX⟩ ⟨_, hZ₁⟩ ⟨_, hZ₂⟩ (hrep T₁ hT₁ hcon.1)
       (hrep T₂ hT₂ hcon.2))
   rcases hcov (Set.mem_univ x) with hx | hx

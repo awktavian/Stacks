@@ -32,6 +32,9 @@ statement of Stacks 07V9 are written in this tree.
 * [Stacks Project, Tag 07V9](https://stacks.math.columbia.edu/tag/07V9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -68,21 +71,21 @@ def IsLocallyFpGenerated (F : Modules.{u, u} B S hS X hX) : Prop :=
 /-- The restriction of a global section of an `𝒪_X`-module along an étale morphism `f : Y ⟶ X`:
 its value at a chart of `Y` is the value at the postcomposed chart of `X`. -/
 def restrictSections {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2} (m : M.val.sections) :
+    {M : Modules.{u, u} B S hS X.obj X.property} (m : M.val.sections) :
     ((etaleModulePullback.{u, u} B S hS f hf).obj M).val.sections :=
-  ⟨fun T => m.1 (op ((smallEtalePostcomp B S hS f hf).obj T.unop)),
-    fun g => m.2 ((smallEtalePostcomp B S hS f hf).map g.unop).op⟩
+  ⟨fun T => m.val (op ((smallEtalePostcomp B S hS f hf).obj T.unop)),
+    fun g => m.property ((smallEtalePostcomp B S hS f hf).map g.unop).op⟩
 
 /-- The value of a restricted global section at a chart. -/
 theorem restrictSections_apply {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) {M : Modules.{u, u} B S hS X.1 X.2} (m : M.val.sections)
-    (T : SmallEtale B S hS Y.1) :
-    (restrictSections B S hS f hf m).1 (op T) =
-      m.1 (op ((smallEtalePostcomp B S hS f hf).obj T)) := rfl
+    (hf : IsEtale B S hS f.hom) {M : Modules.{u, u} B S hS X.obj X.property} (m : M.val.sections)
+    (T : SmallEtale B S hS Y.obj) :
+    (restrictSections B S hS f hf m).val (op T) =
+      m.val (op ((smallEtalePostcomp B S hS f hf).obj T)) := rfl
 
 /-- Restriction of global sections commutes with morphisms of modules. -/
 theorem restrictSections_sectionsMap {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
+    (hf : IsEtale B S hS f.hom) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
     (m : M.val.sections) :
     restrictSections B S hS f hf (PresheafOfModules.sectionsMap φ.val m) =
       PresheafOfModules.sectionsMap ((etaleModulePullback.{u, u} B S hS f hf).map φ).val
@@ -98,23 +101,23 @@ structure FiniteAffineChartCover (P : AlgebraicSpaces B S hS) where
   /-- The index type is finite. -/
   finite : Finite ι
   /-- The charts of the covering. -/
-  T : ι → SmallEtale B S hS P.1
+  T : ι → SmallEtale B S hS P.obj
   /-- The charts of the covering are affine. -/
   isAffine : ∀ k, IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS P.1).obj (T k)))
+    ((SmallEtale.toOver B S hS P.obj).obj (T k)))
   /-- The charts cover `P`. -/
-  coversTop : (SmallEtale.topology B S hS P.1).CoversTop T
+  coversTop : (SmallEtale.topology B S hS P.obj).CoversTop T
   /-- The charts representing the pairwise overlaps. -/
-  T₂ : ι → ι → SmallEtale B S hS P.1
+  T₂ : ι → ι → SmallEtale B S hS P.obj
   /-- The first projection of an overlap. -/
   p₁ : ∀ k l, T₂ k l ⟶ T k
   /-- The second projection of an overlap. -/
   p₂ : ∀ k l, T₂ k l ⟶ T l
   /-- The overlaps are affine. -/
   isAffine₂ : ∀ k l, IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS P.1).obj (T₂ k l)))
+    ((SmallEtale.toOver B S hS P.obj).obj (T₂ k l)))
   /-- Every chart mapping to two members of the covering factors through their overlap. -/
-  factor : ∀ k l {Y : SmallEtale B S hS P.1} (a : Y ⟶ T k) (b : Y ⟶ T l),
+  factor : ∀ k l {Y : SmallEtale B S hS P.obj} (a : Y ⟶ T k) (b : Y ⟶ T l),
     ∃ c : Y ⟶ T₂ k l, c ≫ p₁ k l = a ∧ c ≫ p₂ k l = b
 
 end AlgebraicGeometry.Space

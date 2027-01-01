@@ -332,7 +332,8 @@ theorem finiteKernelDetected_of_isAffine {A : Type u} [CommRing A]
     rw [hs]
     refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun g hg => ?_)
     · refine le_trans (le_of_eq ?_)
-        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).1 (e.symm i).2)
+        (le_iSup₂ (f := fun g _ => (Spec (CommRingCat.of A)).basicOpen g) (e.symm i).val
+            (e.symm i).property)
       congr 1
       simp [f]
     · refine le_trans (le_of_eq ?_) (le_iSup _ (e ⟨g, hg⟩))
@@ -412,7 +413,7 @@ theorem finiteKernelDetected_of_affineCover : ∀ (m : ℕ) {X U : Scheme.{u}} [
           rw [Scheme.Opens.opensRange_ι]
           exact le_sup_of_le_right (le_iSup (fun k : Fin m => V k.castSucc) k)))
         (fun x => by
-          rcases x.2 with h | h
+          rcases x.property with h | h
           · obtain ⟨y, hy⟩ := h
             exact Or.inl ⟨y, W.ι.isOpenEmbedding.injective (by rwa [← Scheme.Hom.comp_apply, hfac])⟩
           · obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.mp h
@@ -429,8 +430,8 @@ theorem finiteKernelDetected {X U : Scheme.{u}} [CompactSpace X] [QuasiSeparated
     (U := (⊤ : X.Opens))).mp (by rw [TopologicalSpace.Opens.coe_top]; exact isCompact_univ)
   let t := hs.toFinset
   let e := t.equivFin
-  refine finiteKernelDetected_of_affineCover t.card j (fun k => ((e.symm k).1 : X.Opens))
-    (fun k => (e.symm k).1.2) fun x => Or.inr ?_
+  refine finiteKernelDetected_of_affineCover t.card j (fun k => ((e.symm k).val : X.Opens))
+    (fun k => (e.symm k).val.property) fun x => Or.inr ?_
   have hx : x ∈ (⊤ : X.Opens) := trivial
   rw [hX, TopologicalSpace.Opens.mem_iSup] at hx
   obtain ⟨W, hx⟩ := hx
@@ -542,7 +543,7 @@ theorem exists_isPerfect_generator_supported_modules (hT : IsClosed T)
           ((DerivedCategory.homologyFunctor X.Modules n).obj E.obj).presheaf) := by
     intro E
     refine ⟨fun h n x hx => ?_, fun h => isZero_fullSubcategory_of_isZero_obj
-      ((isZero_derivedRestrict_iff V.ι E.obj).2 fun n y => h n _ y.2)⟩
+      ((isZero_derivedRestrict_iff V.ι E.obj).2 fun n y => h n _ y.property)⟩
     exact (isZero_derivedRestrict_iff V.ι E.obj).1
       ((DerivedCategoryB.derivedCategoryB (A := V.toScheme.Modules)
         (SheafOfModules.isQuasicoherent V.toScheme.ringCatSheaf)).ι.map_isZero h) n ⟨x, hx⟩

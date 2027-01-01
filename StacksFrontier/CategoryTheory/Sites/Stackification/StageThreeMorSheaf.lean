@@ -89,7 +89,7 @@ theorem locallyEqual_fiberInclusion_map_of_pullbackFiberHom_eq {V : 𝒮} {a b :
     {m n : a ⟶ b} {T : Sieve V} (hT : T ∈ J V)
     (h : ∀ ⦃V' : 𝒮⦄ (e : V' ⟶ V), T.arrows e → pullbackFiberHom m e = pullbackFiberHom n e) :
     p.LocallyEqual J (Fiber.fiberInclusion.map m) (Fiber.fiberInclusion.map n) := by
-  have ha : p.obj a.1 = V := a.2
+  have ha : p.obj a.val = V := a.property
   refine ⟨?_, T.pullback (eqToHom ha), J.pullback_stable _ hT, ?_⟩
   · rw [IsHomLift.fac' p (𝟙 V) (Fiber.fiberInclusion.map m),
       IsHomLift.fac' p (𝟙 V) (Fiber.fiberInclusion.map n)]
@@ -97,7 +97,7 @@ theorem locallyEqual_fiberInclusion_map_of_pullbackFiberHom_eq {V : 𝒮} {a b :
     have hlift : p.IsHomLift (p.map φ ≫ eqToHom ha) φ :=
       IsHomLift.of_fac' p _ φ rfl ha (by simp)
     rw [← IsStronglyCartesian.fac p (p.map φ ≫ eqToHom ha)
-        (IsPreFibered.pullbackMap a.2 (p.map φ ≫ eqToHom ha)) (id_comp _).symm φ,
+        (IsPreFibered.pullbackMap a.property (p.map φ ≫ eqToHom ha)) (id_comp _).symm φ,
       assoc, assoc, ← pullbackFiberHom_fac m (p.map φ ≫ eqToHom ha),
       ← pullbackFiberHom_fac n (p.map φ ≫ eqToHom ha), h _ hφ]
 

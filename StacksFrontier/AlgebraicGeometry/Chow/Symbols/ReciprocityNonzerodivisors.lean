@@ -67,37 +67,37 @@ universe u v
 of `A / (ab)` is the symbol of the images of `a` and `b` in the localized ring. -/
 private theorem periodicDeterminant_localized_quotient_eq_moduleSymbol
     {A : Type u} [CommRing A] [IsNoetherianRing A]
-    {q : PrimeSpectrum A} [q.1.IsPrime] (a b : A)
-    (hdim : ringKrullDim (Localization.AtPrime q.1) = 1)
-    (haR : IsSMulRegular (Localization.AtPrime q.1)
-      (algebraMap A (Localization.AtPrime q.1) a))
-    (hbR : IsSMulRegular (Localization.AtPrime q.1)
-      (algebraMap A (Localization.AtPrime q.1) b))
-    (hfinite : IsFiniteLength (Localization.AtPrime q.1)
-      (LocalizedModule q.1.primeCompl (A ⧸ Ideal.span {a * b})))
+    {q : PrimeSpectrum A} [q.asIdeal.IsPrime] (a b : A)
+    (hdim : ringKrullDim (Localization.AtPrime q.asIdeal) = 1)
+    (haR : IsSMulRegular (Localization.AtPrime q.asIdeal)
+      (algebraMap A (Localization.AtPrime q.asIdeal) a))
+    (hbR : IsSMulRegular (Localization.AtPrime q.asIdeal)
+      (algebraMap A (Localization.AtPrime q.asIdeal) b))
+    (hfinite : IsFiniteLength (Localization.AtPrime q.asIdeal)
+      (LocalizedModule q.asIdeal.primeCompl (A ⧸ Ideal.span {a * b})))
     (hexactab : Function.Exact
-      (LocalizedModule.map q.1.primeCompl
+      (LocalizedModule.map q.asIdeal.primeCompl
         (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a))
-      (LocalizedModule.map q.1.primeCompl
+      (LocalizedModule.map q.asIdeal.primeCompl
         (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b)))
     (hexactba : Function.Exact
-      (LocalizedModule.map q.1.primeCompl
+      (LocalizedModule.map q.asIdeal.primeCompl
         (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b))
-      (LocalizedModule.map q.1.primeCompl
+      (LocalizedModule.map q.asIdeal.primeCompl
         (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a))) :
     periodicDeterminant
-      (LocalizedModule.map q.1.primeCompl
+      (LocalizedModule.map q.asIdeal.primeCompl
         (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a))
-      (LocalizedModule.map q.1.primeCompl
+      (LocalizedModule.map q.asIdeal.primeCompl
         (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b))
       hexactab hexactba hfinite =
-    AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.1)
-      (algebraMap A (Localization.AtPrime q.1) a)
-      (algebraMap A (Localization.AtPrime q.1) b) haR hbR
+    AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.asIdeal)
+      (algebraMap A (Localization.AtPrime q.asIdeal) a)
+      (algebraMap A (Localization.AtPrime q.asIdeal) b) haR hbR
       ((Module.supportDim_self_eq_ringKrullDim _).trans hdim) := by
-  let R := Localization.AtPrime q.1
+  let R := Localization.AtPrime q.asIdeal
   let M := A ⧸ Ideal.span {a * b}
-  let p := q.1.primeCompl
+  let p := q.asIdeal.primeCompl
   let φR : R →ₗ[R] R := LinearMap.lsmul R R (algebraMap A R a)
   let ψR : R →ₗ[R] R := LinearMap.lsmul R R (algebraMap A R b)
   let hcomm : LinearMap.range (φR.comp ψR) = LinearMap.range (ψR.comp φR) := by
@@ -132,7 +132,7 @@ private theorem periodicDeterminant_localized_quotient_eq_moduleSymbol
           ((Ideal.Quotient.mk (Ideal.span {a * b})) (1 : A))) =
       Submodule.Quotient.mk (LocalizedModule.mkLinearMap p A (1 : A)) := by
     rw [localizedQuotientEquiv]
-    show (IsLocalizedModule.linearEquiv p
+    change (IsLocalizedModule.linearEquiv p
         ((Ideal.span {a * b}).toLocalizedQuotient p)
         (LocalizedModule.mkLinearMap p M)).symm
         ((LocalizedModule.mkLinearMap p M) (Submodule.Quotient.mk (1 : A))) = _
@@ -230,7 +230,7 @@ private theorem exact_mul_quotient_ab
         sub_eq_zero.mp ((mem_nonZeroDivisors_iff.mp hb).2 _ h0)
       refine ⟨Submodule.Quotient.mk w, ?_⟩
       rw [LinearMap.lsmul_apply, hzw]
-      show (algebraMap A (A ⧸ Ideal.span {a * b}) a) *
+      change (algebraMap A (A ⧸ Ideal.span {a * b}) a) *
           (Ideal.Quotient.mk (Ideal.span {a * b}) w) = _
       rw [Ideal.Quotient.algebraMap_eq]
       exact (map_mul (Ideal.Quotient.mk (Ideal.span {a * b})) a w).symm
@@ -272,17 +272,17 @@ one-dimensional local ring `A_𝔮` from the images of two nonzerodivisors of `A
 noncomputable def heightOneSymbol {A : Type u} [CommRing A] [IsNoetherianRing A]
     (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) {a b : A}
     (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A) :
-    letI : q.1.IsPrime := q.2.1
-    q.1.ResidueFieldˣ :=
-  letI : q.1.IsPrime := q.2.1
-  AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.1)
-    (algebraMap A (Localization.AtPrime q.1) a)
-    (algebraMap A (Localization.AtPrime q.1) b)
+    letI : q.val.IsPrime := q.property.1
+    q.val.ResidueFieldˣ :=
+  letI : q.val.IsPrime := q.property.1
+  AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.val)
+    (algebraMap A (Localization.AtPrime q.val) a)
+    (algebraMap A (Localization.AtPrime q.val) b)
     (IsSMulRegular.of_flat (isRegular_iff_mem_nonZeroDivisors.mpr ha).isSMulRegular)
     (IsSMulRegular.of_flat (isRegular_iff_mem_nonZeroDivisors.mpr hb).isSMulRegular)
     ((Module.supportDim_self_eq_ringKrullDim _).trans
-      ((IsLocalization.AtPrime.ringKrullDim_eq_height q.1 (Localization.AtPrime q.1)).trans
-        (congrArg (fun x : ℕ∞ => (x : WithBot ℕ∞)) q.2.2)))
+      ((IsLocalization.AtPrime.ringKrullDim_eq_height q.val (Localization.AtPrime q.val)).trans
+        (congrArg (fun x : ℕ∞ => (x : WithBot ℕ∞)) q.property.2)))
 
 /-- The quotient of a two-dimensional Noetherian local ring by a height-one prime has Krull
 dimension at most one. -/
@@ -299,7 +299,7 @@ private theorem quotient_heightOne_krullDimLE
     exact hJ.comap (Ideal.Quotient.mk q)
   have hqp : q ≤ p := by
     intro x hx
-    show Ideal.Quotient.mk q x ∈ J
+    change Ideal.Quotient.mk q x ∈ J
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hx]
     exact J.zero_mem
   by_cases hJbot : J = ⊥
@@ -353,7 +353,7 @@ private theorem quotient_heightOne_krullDimLE
     have hJmax : J = IsLocalRing.maximalIdeal (A ⧸ q) := by
       apply Ideal.comap_injective_of_surjective (Ideal.Quotient.mk q)
         Ideal.Quotient.mk_surjective
-      show p = (IsLocalRing.maximalIdeal (A ⧸ q)).comap (Ideal.Quotient.mk q)
+      change p = (IsLocalRing.maximalIdeal (A ⧸ q)).comap (Ideal.Quotient.mk q)
       rw [hpmax, IsLocalRing.maximalIdeal_comap]
     simpa [hJmax] using (IsLocalRing.maximalIdeal.isMaximal (A ⧸ q))
 
@@ -387,19 +387,19 @@ private theorem quotient_principal_supportDim_one
 `𝔮`, as an integer. -/
 private noncomputable def localSymbolOrder
     {A : Type u} [CommRing A] [IsNoetherianRing A]
-    {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [hqp : q.1.IsPrime]
-    (hquot : Ring.KrullDimLE 1 (A ⧸ q.1))
-    (d : q.1.ResidueFieldˣ) : ℤ := by
+    {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [hqp : q.val.IsPrime]
+    (hquot : Ring.KrullDimLE 1 (A ⧸ q.val))
+    (d : q.val.ResidueFieldˣ) : ℤ := by
   letI := hquot
   exact Multiplicative.toAdd (WithZero.unzero
-    (x := Ring.ordFrac (A ⧸ q.1) (d : q.1.ResidueField))
-    ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.1))).ne_zero)
+    (x := Ring.ordFrac (A ⧸ q.val) (d : q.val.ResidueField))
+    ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.val))).ne_zero)
 
 /-- The order of the trivial residue-field unit is zero. -/
 private theorem localSymbolOrder_one
     {A : Type u} [CommRing A] [IsNoetherianRing A]
-    {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [hqp : q.1.IsPrime]
-    (hquot : Ring.KrullDimLE 1 (A ⧸ q.1)) :
+    {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [hqp : q.val.IsPrime]
+    (hquot : Ring.KrullDimLE 1 (A ⧸ q.val)) :
     localSymbolOrder (q := q) hquot 1 = 0 := by
   simp only [localSymbolOrder, Ring.ordFrac, Units.val_one, map_one]
   rfl
@@ -407,8 +407,8 @@ private theorem localSymbolOrder_one
 /-- The order of a product of residue-field units is the sum of their orders. -/
 private theorem localSymbolOrder_mul
     {A : Type u} [CommRing A] [IsNoetherianRing A]
-    {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [hqp : q.1.IsPrime]
-    (hquot : Ring.KrullDimLE 1 (A ⧸ q.1)) (x y : q.1.ResidueFieldˣ) :
+    {q : {q : Ideal A // q.IsPrime ∧ q.height = 1}} [hqp : q.val.IsPrime]
+    (hquot : Ring.KrullDimLE 1 (A ⧸ q.val)) (x y : q.val.ResidueFieldˣ) :
     localSymbolOrder (q := q) hquot (x * y) =
       localSymbolOrder (q := q) hquot x + localSymbolOrder (q := q) hquot y := by
   simp [localSymbolOrder, map_mul, Units.val_mul, WithZero.unzero_mul]
@@ -419,16 +419,16 @@ generates. -/
 private theorem heightOne_mem_minimalPrimes_span
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {a : A} (ha : a ∈ nonZeroDivisors A)
-    (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) (haq : a ∈ q.1) :
-    q.1 ∈ (Ideal.span {a}).minimalPrimes := by
-  let : q.1.IsPrime := q.2.1
+    (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) (haq : a ∈ q.val) :
+    q.val ∈ (Ideal.span {a}).minimalPrimes := by
+  let : q.val.IsPrime := q.property.1
   by_cases hau : IsUnit a
-  · exact (q.2.1.ne_top (Ideal.eq_top_of_isUnit_mem q.1 haq hau)).elim
+  · exact (q.property.1.ne_top (Ideal.eq_top_of_isUnit_mem q.val haq hau)).elim
   · let I : Ideal A := Ideal.span {a}
     have hI : I.height = 1 :=
       Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors ha hau
     obtain ⟨p, hp, hpI⟩ := Ideal.exists_minimalPrimes_le
-      (q.1.span_singleton_le_iff_mem.mpr haq)
+      (q.val.span_singleton_le_iff_mem.mpr haq)
     let : p.IsPrime := hp.isPrime
     have hple : p.height ≤ 1 :=
       Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes I p hp
@@ -436,16 +436,16 @@ private theorem heightOne_mem_minimalPrimes_span
       rw [Ideal.height_eq_inf_minimalPrimes]
       exact iInf₂_le p hp
     have hpheight : p.height = 1 := le_antisymm hple (hI ▸ hIle)
-    have hpq : p = q.1 :=
-      p.eq_of_le_of_height_le hpI (by simp [q.2.2, hpheight])
+    have hpq : p = q.val :=
+      p.eq_of_le_of_height_le hpI (by simp [q.property.2, hpheight])
     exact hpq ▸ hp
 
 /-- A nonzerodivisor lies in only finitely many height-one primes. -/
 private theorem finite_heightOne_primes_containing
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     {a : A} (ha : a ∈ nonZeroDivisors A) :
-    Set.Finite {q : {q : Ideal A // q.IsPrime ∧ q.height = 1} | a ∈ q.1} := by
-  let s : Set {q : Ideal A // q.IsPrime ∧ q.height = 1} := {q | a ∈ q.1}
+    Set.Finite {q : {q : Ideal A // q.IsPrime ∧ q.height = 1} | a ∈ q.val} := by
+  let s : Set {q : Ideal A // q.IsPrime ∧ q.height = 1} := {q | a ∈ q.val}
   have himage : Subtype.val '' s ⊆ (Ideal.span {a}).minimalPrimes := by
     rintro p ⟨q, hq, rfl⟩
     exact heightOne_mem_minimalPrimes_span ha q hq
@@ -471,7 +471,7 @@ private theorem mem_support_self
     {A : Type u} [CommRing A] (q : PrimeSpectrum A) :
     q ∈ Module.support A A := by
   rw [Module.support_eq_zeroLocus]
-  show RingHom.ker (Module.toAddMonoidEnd A A) ≤ q.asIdeal
+  change RingHom.ker (Module.toAddMonoidEnd A A) ≤ q.asIdeal
   intro x hx
   have hx0 := RingHom.mem_ker.mp hx
   have hxeq : x = 0 := by
@@ -495,16 +495,16 @@ private theorem min_support_quotient_mem_minimalPrimes
     {A : Type u} [CommRing A]
     (I : Ideal A) (q : {q : PrimeSpectrum A //
       Minimal (· ∈ Module.support A (A ⧸ I)) q}) :
-    q.1.asIdeal ∈ I.minimalPrimes := by
-  have hsupport : q.1 ∈ Module.support A (A ⧸ I) := q.2.1
+    q.val.asIdeal ∈ I.minimalPrimes := by
+  have hsupport : q.val ∈ Module.support A (A ⧸ I) := q.property.1
   have hsuppEq := quotient_support_eq (A := A) I
-  have hIq : I ≤ q.1.asIdeal := by
-    have hz := (Set.ext_iff.mp hsuppEq q.1).mp hsupport
-    have hz' : q.1 ∈ PrimeSpectrum.zeroLocus I := hz.2
+  have hIq : I ≤ q.val.asIdeal := by
+    have hz := (Set.ext_iff.mp hsuppEq q.val).mp hsupport
+    have hz' : q.val ∈ PrimeSpectrum.zeroLocus I := hz.2
     rw [PrimeSpectrum.mem_zeroLocus] at hz'
     exact SetLike.coe_subset_coe.mp hz'
-  show I.IsMinimalPrime q.1.asIdeal
-  refine ⟨⟨q.1.isPrime, hIq⟩, ?_⟩
+  change I.IsMinimalPrime q.val.asIdeal
+  refine ⟨⟨q.val.isPrime, hIq⟩, ?_⟩
   intro J hJlt hJ
   let r : PrimeSpectrum A := ⟨J, hJlt.1⟩
   have hrsupport : r ∈ Module.support A (A ⧸ I) := by
@@ -512,8 +512,8 @@ private theorem min_support_quotient_mem_minimalPrimes
     refine ⟨mem_support_self _, ?_⟩
     rw [PrimeSpectrum.mem_zeroLocus]
     exact SetLike.coe_subset_coe.mpr hJlt.2
-  have hrle : r ≤ q.1 := (PrimeSpectrum.asIdeal_le_asIdeal r q.1).mp hJ
-  exact (PrimeSpectrum.asIdeal_le_asIdeal q.1 r).mp (q.2.2 hrsupport hrle)
+  have hrle : r ≤ q.val := (PrimeSpectrum.asIdeal_le_asIdeal r q.val).mp hJ
+  exact (PrimeSpectrum.asIdeal_le_asIdeal q.val r).mp (q.property.2 hrsupport hrle)
 
 /-- For two nonunits whose product is a nonzerodivisor, every minimal point of the support of the
 quotient by the ideal generated by their product has height one. -/
@@ -522,19 +522,19 @@ private theorem min_support_quotient_height_one
     (a b : A) (hab : a * b ∈ nonZeroDivisors A) (ha : ¬ IsUnit a) (_hb : ¬ IsUnit b)
     (q : {q : PrimeSpectrum A //
       Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b})) q}) :
-    q.1.asIdeal.height = 1 := by
+    q.val.asIdeal.height = 1 := by
   have hmin := min_support_quotient_mem_minimalPrimes (Ideal.span {a * b}) q
-  let : q.1.asIdeal.IsPrime := q.1.isPrime
+  let : q.val.asIdeal.IsPrime := q.val.isPrime
   have hI : (Ideal.span {a * b}).height = 1 :=
     Ideal.height_span_singleton_eq_one_of_mem_nonZeroDivisors hab (by
       intro hu
       exact ha (IsUnit.mul_iff.mp hu).1)
-  have hqle : q.1.asIdeal.height ≤ 1 :=
+  have hqle : q.val.asIdeal.height ≤ 1 :=
     Ideal.height_le_one_of_isPrincipal_of_mem_minimalPrimes
-      (Ideal.span {a * b}) q.1.asIdeal hmin
-  have hIle : (Ideal.span {a * b}).height ≤ q.1.asIdeal.height := by
+      (Ideal.span {a * b}) q.val.asIdeal hmin
+  have hIle : (Ideal.span {a * b}).height ≤ q.val.asIdeal.height := by
     rw [Ideal.height_eq_inf_minimalPrimes]
-    exact iInf₂_le q.1.asIdeal hmin
+    exact iInf₂_le q.val.asIdeal hmin
   exact le_antisymm hqle (by simpa [hI] using hIle)
 
 /-- A height-one prime containing `a * b` is a minimal point of the support of the quotient by
@@ -542,15 +542,15 @@ the ideal generated by `a * b`. -/
 private theorem heightOne_mem_minimal_support
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     (a b : A) (hab : a * b ∈ nonZeroDivisors A)
-    (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) (habq : a * b ∈ q.1) :
+    (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) (habq : a * b ∈ q.val) :
     Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b}))
-      (⟨q.1, q.2.1⟩ : PrimeSpectrum A) := by
+      (⟨q.val, q.property.1⟩ : PrimeSpectrum A) := by
   let I : Ideal A := Ideal.span {a * b}
-  let : q.1.IsPrime := q.2.1
-  have hIq : I ≤ q.1 := q.1.span_singleton_le_iff_mem.mpr habq
-  have hqmin : q.1 ∈ I.minimalPrimes :=
+  let : q.val.IsPrime := q.property.1
+  have hIq : I ≤ q.val := q.val.span_singleton_le_iff_mem.mpr habq
+  have hqmin : q.val ∈ I.minimalPrimes :=
     heightOne_mem_minimalPrimes_span hab q habq
-  have hsupport := prime_mem_quotient_support I q.1 hIq
+  have hsupport := prime_mem_quotient_support I q.val hIq
   refine ⟨hsupport, ?_⟩
   intro p hpSupport hpq
   have hpI : I ≤ p.asIdeal := by
@@ -558,12 +558,12 @@ private theorem heightOne_mem_minimal_support
     have hpI : p ∈ PrimeSpectrum.zeroLocus I := hp'.2
     rw [PrimeSpectrum.mem_zeroLocus] at hpI
     exact SetLike.coe_subset_coe.mp hpI
-  have hqle : q.1 ≤ p.asIdeal := by
+  have hqle : q.val ≤ p.asIdeal := by
     by_contra hnot
-    have hne : q.1 ≠ p.asIdeal := by
+    have hne : q.val ≠ p.asIdeal := by
       intro heq
       exact hnot (heq ▸ le_rfl)
-    have hlt : p.asIdeal < q.1 := lt_of_le_of_ne hpq (Ne.symm hne)
+    have hlt : p.asIdeal < q.val := lt_of_le_of_ne hpq (Ne.symm hne)
     exact (not_le_of_gt hlt) (hqmin.2 ⟨p.isPrime, hpI⟩ hlt.le)
   exact (PrimeSpectrum.asIdeal_le_asIdeal _ _).mpr hqle
 
@@ -574,14 +574,14 @@ private noncomputable def minSupportEquivHeightOneContaining
     (a b : A) (hab : a * b ∈ nonZeroDivisors A) (ha : ¬ IsUnit a) (hb : ¬ IsUnit b) :
     {q : PrimeSpectrum A // Minimal (· ∈ Module.support A
       (A ⧸ Ideal.span {a * b})) q} ≃
-      {q : {q : Ideal A // q.IsPrime ∧ q.height = 1} | a * b ∈ q.1} where
-  toFun x := ⟨⟨x.1.asIdeal, x.1.isPrime,
+      {q : {q : Ideal A // q.IsPrime ∧ q.height = 1} | a * b ∈ q.val} where
+  toFun x := ⟨⟨x.val.asIdeal, x.val.isPrime,
       min_support_quotient_height_one a b hab ha hb x⟩, by
         have hmin := min_support_quotient_mem_minimalPrimes
           (Ideal.span {a * b}) x
-        exact x.1.asIdeal.span_singleton_le_iff_mem.mp hmin.le⟩
-  invFun q := ⟨⟨q.1.1, q.1.2.1⟩,
-    heightOne_mem_minimal_support a b hab q.1 q.2⟩
+        exact x.val.asIdeal.span_singleton_le_iff_mem.mp hmin.le⟩
+  invFun q := ⟨⟨q.val.val, q.val.property.1⟩,
+    heightOne_mem_minimal_support a b hab q.val q.property⟩
   left_inv x := by apply Subtype.ext; rfl
   right_inv q := by apply Subtype.ext; rfl
 
@@ -595,37 +595,37 @@ private theorem quotient_periodicDeterminant_sum_zero
     (haunit : ¬ IsUnit a) (hbunit : ¬ IsUnit b) :
     ∃ (hdim' : ∀ q : {q : PrimeSpectrum A //
         Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b})) q},
-          Ring.KrullDimLE 1 (A ⧸ q.1.asIdeal)),
+          Ring.KrullDimLE 1 (A ⧸ q.val.asIdeal)),
     ∃ (hfinite : ∀ q : {q : PrimeSpectrum A //
         Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b})) q},
-          IsFiniteLength (Localization.AtPrime q.1.asIdeal)
-            (LocalizedModule q.1.asIdeal.primeCompl (A ⧸ Ideal.span {a * b}))),
+          IsFiniteLength (Localization.AtPrime q.val.asIdeal)
+            (LocalizedModule q.val.asIdeal.primeCompl (A ⧸ Ideal.span {a * b}))),
     ∃ hexactab : ∀ q : {q : PrimeSpectrum A //
         Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b})) q},
           Function.Exact
-            (LocalizedModule.map q.1.asIdeal.primeCompl
+            (LocalizedModule.map q.val.asIdeal.primeCompl
               (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a))
-            (LocalizedModule.map q.1.asIdeal.primeCompl
+            (LocalizedModule.map q.val.asIdeal.primeCompl
               (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b)),
     ∃ hexactba : ∀ q : {q : PrimeSpectrum A //
         Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b})) q},
           Function.Exact
-            (LocalizedModule.map q.1.asIdeal.primeCompl
+            (LocalizedModule.map q.val.asIdeal.primeCompl
               (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b))
-            (LocalizedModule.map q.1.asIdeal.primeCompl
+            (LocalizedModule.map q.val.asIdeal.primeCompl
               (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a)),
       (∑ᶠ q : {q : PrimeSpectrum A //
           Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b})) q},
         letI := hdim' q
         let d := periodicDeterminant
-          (LocalizedModule.map q.1.asIdeal.primeCompl
+          (LocalizedModule.map q.val.asIdeal.primeCompl
             (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a))
-          (LocalizedModule.map q.1.asIdeal.primeCompl
+          (LocalizedModule.map q.val.asIdeal.primeCompl
             (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b))
           (hexactab q) (hexactba q) (hfinite q)
         Multiplicative.toAdd (WithZero.unzero
-          (x := Ring.ordFrac (A ⧸ q.1.asIdeal) (d : q.1.asIdeal.ResidueField))
-          ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.1.asIdeal))).ne_zero)) = 0 := by
+          (x := Ring.ordFrac (A ⧸ q.val.asIdeal) (d : q.val.asIdeal.ResidueField))
+          ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.val.asIdeal))).ne_zero)) = 0 := by
   classical
   let M := A ⧸ Ideal.span {a * b}
   let φ : Module.End A M := LinearMap.lsmul A M a
@@ -649,20 +649,20 @@ private theorem quotient_periodicDeterminant_sum_zero
 of the residue of `a` given by the order of `b`. -/
 private theorem val_heightOneSymbol_of_isUnit_left
     {A : Type u} [CommRing A] [IsNoetherianRing A]
-    (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) [q.1.IsPrime] {a b : A}
+    (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) [q.val.IsPrime] {a b : A}
     (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A)
-    (haU : IsUnit (algebraMap A (Localization.AtPrime q.1) a)) :
-    (heightOneSymbol q ha hb : q.1.ResidueField) =
-      IsLocalRing.residue (Localization.AtPrime q.1) (algebraMap A _ a) ^
-        (Ring.ord (Localization.AtPrime q.1) (algebraMap A _ b)).toNat := by
-  have hdimR := ringKrullDim_atPrime_eq_one q.1 q.2.2
-  have hbR := isSMulRegular_algebraMap_atPrime q.1 hb
+    (haU : IsUnit (algebraMap A (Localization.AtPrime q.val) a)) :
+    (heightOneSymbol q ha hb : q.val.ResidueField) =
+      IsLocalRing.residue (Localization.AtPrime q.val) (algebraMap A _ a) ^
+        (Ring.ord (Localization.AtPrime q.val) (algebraMap A _ b)).toNat := by
+  have hdimR := ringKrullDim_atPrime_eq_one q.val q.property.2
+  have hbR := isSMulRegular_algebraMap_atPrime q.val hb
   have hrewrite : heightOneSymbol q ha hb =
-      AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.1)
-        (haU.unit : Localization.AtPrime q.1) (algebraMap A _ b)
+      AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.val)
+        (haU.unit : Localization.AtPrime q.val) (algebraMap A _ b)
         (Units.isSMulRegular _ haU.unit) hbR
         ((Module.supportDim_self_eq_ringKrullDim _).trans hdimR) := by
-    change AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.1) (algebraMap A _ a)
+    change AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.val) (algebraMap A _ a)
       (algebraMap A _ b) _ _ _ = _
     congr 1
   rw [hrewrite, moduleSymbol_unit_left_ring haU.unit (algebraMap A _ b) hbR hdimR,
@@ -673,13 +673,13 @@ private theorem heightOneSymbol_eq_one_of_notMem
     {A : Type u} [CommRing A] [IsNoetherianRing A]
     (q : {q : Ideal A // q.IsPrime ∧ q.height = 1}) {a b : A}
     (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A)
-    (haq : a ∉ q.1) (hbq : b ∉ q.1) :
+    (haq : a ∉ q.val) (hbq : b ∉ q.val) :
     heightOneSymbol q ha hb = 1 := by
-  let : q.1.IsPrime := q.2.1
-  have haU : IsUnit (algebraMap A (Localization.AtPrime q.1) a) :=
-    IsLocalization.map_units _ (⟨a, haq⟩ : q.1.primeCompl)
-  have hbU : IsUnit (algebraMap A (Localization.AtPrime q.1) b) :=
-    IsLocalization.map_units _ (⟨b, hbq⟩ : q.1.primeCompl)
+  let : q.val.IsPrime := q.property.1
+  have haU : IsUnit (algebraMap A (Localization.AtPrime q.val) a) :=
+    IsLocalization.map_units _ (⟨a, haq⟩ : q.val.primeCompl)
+  have hbU : IsUnit (algebraMap A (Localization.AtPrime q.val) b) :=
+    IsLocalization.map_units _ (⟨b, hbq⟩ : q.val.primeCompl)
   apply Units.ext
   rw [val_heightOneSymbol_of_isUnit_left q ha hb haU, Ring.ord_of_isUnit hbU]
   simp
@@ -689,35 +689,35 @@ of the ring. -/
 private theorem localSymbolOrder_heightOneSymbol_zero_of_left_unit
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (q : {q : Ideal A // q.IsPrime ∧ q.height = 1})
-    (hquot : Ring.KrullDimLE 1 (A ⧸ q.1))
+    (hquot : Ring.KrullDimLE 1 (A ⧸ q.val))
     {a b : A} (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A)
     (haunit : IsUnit a) :
-    letI : q.1.IsPrime := q.2.1
+    letI : q.val.IsPrime := q.property.1
     localSymbolOrder (q := q) hquot (heightOneSymbol q ha hb) = 0 := by
-  let : q.1.IsPrime := q.2.1
-  let R := Localization.AtPrime q.1
+  let : q.val.IsPrime := q.property.1
+  let R := Localization.AtPrime q.val
   have haUnitR : IsUnit (algebraMap A R a) := haunit.map (algebraMap A R)
   have hval := val_heightOneSymbol_of_isUnit_left q ha hb haUnitR
   have hresidue : IsLocalRing.residue R (algebraMap A R a) =
-      algebraMap (A ⧸ q.1) q.1.ResidueField (Ideal.Quotient.mk q.1 a) := by
+      algebraMap (A ⧸ q.val) q.val.ResidueField (Ideal.Quotient.mk q.val a) := by
     calc
       IsLocalRing.residue R (algebraMap A R a) =
-          algebraMap R q.1.ResidueField (algebraMap A R a) := by
+          algebraMap R q.val.ResidueField (algebraMap A R a) := by
         rw [IsLocalRing.ResidueField.algebraMap_eq]
-      _ = algebraMap (A ⧸ q.1) q.1.ResidueField (Ideal.Quotient.mk q.1 a) := by
-        rw [← IsScalarTower.algebraMap_apply A R q.1.ResidueField a,
+      _ = algebraMap (A ⧸ q.val) q.val.ResidueField (Ideal.Quotient.mk q.val a) := by
+        rw [← IsScalarTower.algebraMap_apply A R q.val.ResidueField a,
           Ideal.algebraMap_quotient_residueField_mk]
-  have hunitQ : IsUnit (Ideal.Quotient.mk q.1 a) := haunit.map (Ideal.Quotient.mk q.1)
-  let : Ring.KrullDimLE 1 (A ⧸ q.1) := hquot
-  have hbase : Ring.ordFrac (A ⧸ q.1)
-      (algebraMap (A ⧸ q.1) q.1.ResidueField (Ideal.Quotient.mk q.1 a)) = 1 := by
-    rw [Ring.ordFrac_eq_ord _ hunitQ.ne_zero]
-    have hnd : Ideal.Quotient.mk q.1 a ∈ nonZeroDivisors (A ⧸ q.1) :=
+  have hunitQ : IsUnit (Ideal.Quotient.mk q.val a) := haunit.map (Ideal.Quotient.mk q.val)
+  let : Ring.KrullDimLE 1 (A ⧸ q.val) := hquot
+  have hbase : Ring.ordFrac (A ⧸ q.val)
+      (algebraMap (A ⧸ q.val) q.val.ResidueField (Ideal.Quotient.mk q.val a)) = 1 := by
+    rw [Ring.ordFrac_eq_ord _]
+    have hnd : Ideal.Quotient.mk q.val a ∈ nonZeroDivisors (A ⧸ q.val) :=
       mem_nonZeroDivisors_iff_ne_zero.mpr hunitQ.ne_zero
     rw [Ring.ordMonoidWithZeroHom_eq_ord hnd, Ring.ord_of_isUnit hunitQ]
     simp
-  have hord : Ring.ordFrac (A ⧸ q.1)
-      (heightOneSymbol q ha hb : q.1.ResidueField) = 1 := by
+  have hord : Ring.ordFrac (A ⧸ q.val)
+      (heightOneSymbol q ha hb : q.val.ResidueField) = 1 := by
     rw [hval, hresidue, map_pow, hbase, one_pow]
   simp [localSymbolOrder, hord]
   rfl
@@ -727,20 +727,20 @@ of the ring. -/
 private theorem localSymbolOrder_heightOneSymbol_zero_of_right_unit
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (q : {q : Ideal A // q.IsPrime ∧ q.height = 1})
-    (hquot : Ring.KrullDimLE 1 (A ⧸ q.1))
+    (hquot : Ring.KrullDimLE 1 (A ⧸ q.val))
     {a b : A} (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A)
     (hbunit : IsUnit b) :
-    letI : q.1.IsPrime := q.2.1
+    letI : q.val.IsPrime := q.property.1
     localSymbolOrder (q := q) hquot (heightOneSymbol q ha hb) = 0 := by
-  let : q.1.IsPrime := q.2.1
-  let R := Localization.AtPrime q.1
-  have hdimR : ringKrullDim R = 1 := ringKrullDim_atPrime_eq_one q.1 q.2.2
+  let : q.val.IsPrime := q.property.1
+  let R := Localization.AtPrime q.val
+  have hdimR : ringKrullDim R = 1 := ringKrullDim_atPrime_eq_one q.val q.property.2
   have hsd : Module.supportDim R R = 1 :=
     (Module.supportDim_self_eq_ringKrullDim R).trans hdimR
   have haR : IsSMulRegular R (algebraMap A R a) :=
-    isSMulRegular_algebraMap_atPrime q.1 ha
+    isSMulRegular_algebraMap_atPrime q.val ha
   have hbR : IsSMulRegular R (algebraMap A R b) :=
-    isSMulRegular_algebraMap_atPrime q.1 hb
+    isSMulRegular_algebraMap_atPrime q.val hb
   have hab : heightOneSymbol q ha hb =
       AlgebraicGeometry.moduleSymbol (M := R) (algebraMap A R a) (algebraMap A R b)
         haR hbR hsd := rfl
@@ -757,42 +757,44 @@ private theorem localSymbolOrder_heightOneSymbol_zero_of_right_unit
   rw [hprod, hone] at hmul
   omega
 
-/-- **Stacks Project, Tag 0EAW.** Let `A` be a two-dimensional Noetherian local ring and let
-`a, b` be nonzerodivisors of `A`. The orders of vanishing of the symbols `d_{A_𝔮}(a, b)` along
-`A / 𝔮`, summed over the height-one primes `𝔮` of `A`, give zero. -/
-@[stacks 0EAW]
+/-- **Reciprocity for the periodic determinant symbol.** Let `A` be a two-dimensional Noetherian
+local ring and let `a, b` be nonzerodivisors of `A`. The orders of vanishing of the symbols
+`d_{A_𝔮}(a, b)` of Stacks 02PZ along `A / 𝔮`, summed over the height-one primes `𝔮` of `A`, give
+zero. Stacks 0EAW states this for the tame symbol of the formula Stacks 0EAQ; that statement is
+`Stacks.Chow.finsum_tameSymbolOrderAt_formula_eq_zero`, deduced from this one through
+`Stacks.Chow.regularModuleSymbol_eq_tameSymbolValue`. -/
 theorem sum_ord_heightOneSymbol_eq_zero
     {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A]
     (hdim : ringKrullDim A = 2) {a b : A}
     (ha : a ∈ nonZeroDivisors A) (hb : b ∈ nonZeroDivisors A) :
     ∃ hquot : ∀ q : {q : Ideal A // q.IsPrime ∧ q.height = 1},
-        Ring.KrullDimLE 1 (A ⧸ q.1),
+        Ring.KrullDimLE 1 (A ⧸ q.val),
     (∑ᶠ q : {q : Ideal A // q.IsPrime ∧ q.height = 1},
-        letI : q.1.IsPrime := q.2.1
+        letI : q.val.IsPrime := q.property.1
         letI := hquot q
         let d := heightOneSymbol q ha hb
         Multiplicative.toAdd (WithZero.unzero
-          (x := Ring.ordFrac (A ⧸ q.1) (d : q.1.ResidueField))
-          ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.1))).ne_zero)) = 0 := by
+          (x := Ring.ordFrac (A ⧸ q.val) (d : q.val.ResidueField))
+          ((Units.isUnit d).map (Ring.ordFrac (A ⧸ q.val))).ne_zero)) = 0 := by
   classical
   let hquot : ∀ q : {q : Ideal A // q.IsPrime ∧ q.height = 1},
-      Ring.KrullDimLE 1 (A ⧸ q.1) := fun q => by
-    let : q.1.IsPrime := q.2.1
-    exact quotient_heightOne_krullDimLE hdim q.1 q.2.2
+      Ring.KrullDimLE 1 (A ⧸ q.val) := fun q => by
+    let : q.val.IsPrime := q.property.1
+    exact quotient_heightOne_krullDimLE hdim q.val q.property.2
   refine ⟨hquot, ?_⟩
-  show (∑ᶠ q : {q : Ideal A // q.IsPrime ∧ q.height = 1},
-      let : q.1.IsPrime := q.2.1
+  change (∑ᶠ q : {q : Ideal A // q.IsPrime ∧ q.height = 1},
+      let : q.val.IsPrime := q.property.1
       localSymbolOrder (q := q) (hquot q) (heightOneSymbol q ha hb)) = 0
   by_cases haunit : IsUnit a
   · calc
       _ = ∑ᶠ _q : {q : Ideal A // q.IsPrime ∧ q.height = 1}, (0 : ℤ) := finsum_congr fun q =>
-        let : q.1.IsPrime := q.2.1
+        let : q.val.IsPrime := q.property.1
         localSymbolOrder_heightOneSymbol_zero_of_left_unit q (hquot q) ha hb haunit
       _ = 0 := by simp
   by_cases hbunit : IsUnit b
   · calc
       _ = ∑ᶠ _q : {q : Ideal A // q.IsPrime ∧ q.height = 1}, (0 : ℤ) := finsum_congr fun q =>
-        let : q.1.IsPrime := q.2.1
+        let : q.val.IsPrime := q.property.1
         localSymbolOrder_heightOneSymbol_zero_of_right_unit q (hquot q) ha hb hbunit
       _ = 0 := by simp
   obtain ⟨hdim', hfinite, hexactab, hexactba, hdetSum⟩ :=
@@ -800,53 +802,53 @@ theorem sum_ord_heightOneSymbol_eq_zero
   let minSupp : Type u := {q : PrimeSpectrum A //
     Minimal (· ∈ Module.support A (A ⧸ Ideal.span {a * b})) q}
   let supported : Type u := {q : {q : Ideal A // q.IsPrime ∧ q.height = 1} |
-    a * b ∈ q.1}
+    a * b ∈ q.val}
   let term : {q : Ideal A // q.IsPrime ∧ q.height = 1} → ℤ := fun q =>
-    let : q.1.IsPrime := q.2.1
+    let : q.val.IsPrime := q.property.1
     localSymbolOrder (q := q) (hquot q) (heightOneSymbol q ha hb)
   have hfiniteSupport :
-      {q : {q : Ideal A // q.IsPrime ∧ q.height = 1} | a * b ∈ q.1}.Finite :=
+      {q : {q : Ideal A // q.IsPrime ∧ q.height = 1} | a * b ∈ q.val}.Finite :=
     finite_heightOne_primes_containing (mul_mem ha hb)
   let e : minSupp ≃ supported :=
     minSupportEquivHeightOneContaining a b (mul_mem ha hb) haunit hbunit
   have houtside (q : {q : Ideal A // q.IsPrime ∧ q.height = 1})
-      (hnot : a * b ∉ q.1) : term q = 0 := by
-    let : q.1.IsPrime := q.2.1
-    have haq : a ∉ q.1 := by
+      (hnot : a * b ∉ q.val) : term q = 0 := by
+    let : q.val.IsPrime := q.property.1
+    have haq : a ∉ q.val := by
       intro h
       apply hnot
-      simpa [mul_comm] using q.1.mul_mem_left b h
-    have hbq : b ∉ q.1 := by
+      simpa [mul_comm] using q.val.mul_mem_left b h
+    have hbq : b ∉ q.val := by
       intro h
       apply hnot
-      simpa [mul_comm] using q.1.mul_mem_right a h
-    show localSymbolOrder (q := q) (hquot q) (heightOneSymbol q ha hb) = 0
+      simpa [mul_comm] using q.val.mul_mem_right a h
+    change localSymbolOrder (q := q) (hquot q) (heightOneSymbol q ha hb) = 0
     rw [heightOneSymbol_eq_one_of_notMem q ha hb haq hbq]
     exact localSymbolOrder_one (q := q) (hquot q)
   have hglobal : (∑ᶠ q : {q : Ideal A // q.IsPrime ∧ q.height = 1}, term q) =
-      ∑ᶠ q : supported, term q.1 := by
+      ∑ᶠ q : supported, term q.val := by
     calc
       _ = ∑ᶠ q : {q : Ideal A // q.IsPrime ∧ q.height = 1},
-          if a * b ∈ q.1 then term q else 0 := by
+          if a * b ∈ q.val then term q else 0 := by
         apply finsum_congr
         intro q
-        by_cases hq : a * b ∈ q.1
+        by_cases hq : a * b ∈ q.val
         · simp [hq]
         · rw [ite_eq_right hq]
           exact houtside q hq
       _ = ∑ q ∈ hfiniteSupport.toFinset,
-          (if a * b ∈ q.1 then term q else 0) := by
+          (if a * b ∈ q.val then term q else 0) := by
         apply finsum_eq_sum_of_support_subset
         intro q hq
-        by_cases hmem : a * b ∈ q.1
+        by_cases hmem : a * b ∈ q.val
         · exact hfiniteSupport.mem_toFinset.mpr hmem
         · simp [hmem] at hq
       _ = ∑ q ∈ hfiniteSupport.toFinset, term q := by
         apply Finset.sum_congr rfl
         intro q hq
-        have hmem : a * b ∈ q.1 := hfiniteSupport.mem_toFinset.mp hq
+        have hmem : a * b ∈ q.val := hfiniteSupport.mem_toFinset.mp hq
         simp [hmem]
-      _ = ∑ᶠ q : supported, term q.1 := by
+      _ = ∑ᶠ q : supported, term q.val := by
         rw [finsum_subtype_eq_finsum_cond]
         symm
         apply finsum_cond_eq_sum_of_cond_iff
@@ -857,62 +859,62 @@ theorem sum_ord_heightOneSymbol_eq_zero
         · intro hmem
           by_contra hnot
           exact hq (houtside q hnot)
-  have hreindex : (∑ᶠ q : supported, term q.1) =
+  have hreindex : (∑ᶠ q : supported, term q.val) =
       ∑ᶠ x : minSupp,
         let := hdim' x
         let d := periodicDeterminant
-          (LocalizedModule.map x.1.asIdeal.primeCompl
+          (LocalizedModule.map x.val.asIdeal.primeCompl
             (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a))
-          (LocalizedModule.map x.1.asIdeal.primeCompl
+          (LocalizedModule.map x.val.asIdeal.primeCompl
             (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b))
           (hexactab x) (hexactba x) (hfinite x)
         Multiplicative.toAdd (WithZero.unzero
-          (x := Ring.ordFrac (A ⧸ x.1.asIdeal) (d : x.1.asIdeal.ResidueField))
-          ((Units.isUnit d).map (Ring.ordFrac (A ⧸ x.1.asIdeal))).ne_zero) := by
+          (x := Ring.ordFrac (A ⧸ x.val.asIdeal) (d : x.val.asIdeal.ResidueField))
+          ((Units.isUnit d).map (Ring.ordFrac (A ⧸ x.val.asIdeal))).ne_zero) := by
     rw [← finsum_comp_equiv e]
     apply finsum_congr
     intro x
     let q : {q : Ideal A // q.IsPrime ∧ q.height = 1} :=
-      ⟨x.1.asIdeal, x.1.isPrime,
+      ⟨x.val.asIdeal, x.val.isPrime,
         min_support_quotient_height_one a b (mul_mem ha hb) haunit hbunit x⟩
     have hmin := min_support_quotient_mem_minimalPrimes
       (Ideal.span {a * b}) x
-    have hmem : a * b ∈ q.1 := q.1.span_singleton_le_iff_mem.mp hmin.le
+    have hmem : a * b ∈ q.val := q.val.span_singleton_le_iff_mem.mp hmin.le
     have heq : e x = ⟨q, hmem⟩ := by
       apply Subtype.ext
       rfl
-    let : q.1.IsPrime := q.2.1
-    have hdimR : ringKrullDim (Localization.AtPrime q.1) = 1 :=
-      ringKrullDim_atPrime_eq_one q.1 q.2.2
-    have haR : IsSMulRegular (Localization.AtPrime q.1)
-        (algebraMap A (Localization.AtPrime q.1) a) :=
-      isSMulRegular_algebraMap_atPrime q.1 ha
-    have hbR : IsSMulRegular (Localization.AtPrime q.1)
-        (algebraMap A (Localization.AtPrime q.1) b) :=
-      isSMulRegular_algebraMap_atPrime q.1 hb
+    let : q.val.IsPrime := q.property.1
+    have hdimR : ringKrullDim (Localization.AtPrime q.val) = 1 :=
+      ringKrullDim_atPrime_eq_one q.val q.property.2
+    have haR : IsSMulRegular (Localization.AtPrime q.val)
+        (algebraMap A (Localization.AtPrime q.val) a) :=
+      isSMulRegular_algebraMap_atPrime q.val ha
+    have hbR : IsSMulRegular (Localization.AtPrime q.val)
+        (algebraMap A (Localization.AtPrime q.val) b) :=
+      isSMulRegular_algebraMap_atPrime q.val hb
     have hdet :
         periodicDeterminant
-          (LocalizedModule.map q.1.primeCompl
+          (LocalizedModule.map q.val.primeCompl
             (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) a))
-          (LocalizedModule.map q.1.primeCompl
+          (LocalizedModule.map q.val.primeCompl
             (LinearMap.lsmul A (A ⧸ Ideal.span {a * b}) b))
           (hexactab x) (hexactba x) (hfinite x) =
         heightOneSymbol q ha hb := by
       calc
-        _ = AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.1)
-            (algebraMap A (Localization.AtPrime q.1) a)
-            (algebraMap A (Localization.AtPrime q.1) b)
+        _ = AlgebraicGeometry.moduleSymbol (M := Localization.AtPrime q.val)
+            (algebraMap A (Localization.AtPrime q.val) a)
+            (algebraMap A (Localization.AtPrime q.val) b)
             haR hbR
             ((Module.supportDim_self_eq_ringKrullDim _).trans hdimR) :=
           periodicDeterminant_localized_quotient_eq_moduleSymbol a b
             hdimR haR hbR (hfinite x) (hexactab x) (hexactba x)
         _ = heightOneSymbol q ha hb := rfl
     rw [heq]
-    show localSymbolOrder (q := q) (hquot q) (heightOneSymbol q ha hb) = _
+    change localSymbolOrder (q := q) (hquot q) (heightOneSymbol q ha hb) = _
     rw [← hdet]
     rfl
   calc
-    _ = ∑ᶠ q : supported, term q.1 := hglobal
+    _ = ∑ᶠ q : supported, term q.val := hglobal
     _ = _ := hreindex
     _ = 0 := hdetSum
 

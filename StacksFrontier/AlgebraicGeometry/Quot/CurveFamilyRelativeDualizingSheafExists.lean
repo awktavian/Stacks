@@ -63,7 +63,7 @@ relative dimension one** (Stacks 0E6Q), glued from the relative dualizing sheave
 charts of the total space. -/
 def relativeDualizingSheafOfNodal (F : CurveFamily B hZ)
     (hF : Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ F.toBase.hom) :
-    Space.Modules.{u, u} B integerBase hZ F.total.1 F.total.2 :=
+    Space.Modules.{u, u} B integerBase hZ F.total.obj F.total.property :=
   F.gluedRelativeDualizingSheaf hF hasRelDualizingTransition_etale
 
 /-- **The formation of `ω_{X/S}` commutes with base change** (Stacks 0E6R): for a morphism of
@@ -78,9 +78,9 @@ def Hom.relativeDualizingSheafOfNodalPullbackIso {F' F : CurveFamily B hZ} (φ :
 /-- **`ω_{X/S}` is invertible** on the small étale site of the total space (Stacks 0E6R). -/
 theorem isInvertible_relativeDualizingSheafOfNodal (F : CurveFamily B hZ)
     (hF : Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ F.toBase.hom) :
-    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ F.total.1)
+    Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ F.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ F.total.1 F.total.2).O)).property
+        (Space.smallEtaleRingedSite B integerBase hZ F.total.obj F.total.property).O)).property
       (F.relativeDualizingSheafOfNodal hF) :=
   F.isInvertible_relativeDualizingSheaf hF hasRelDualizingTransition_etale
 

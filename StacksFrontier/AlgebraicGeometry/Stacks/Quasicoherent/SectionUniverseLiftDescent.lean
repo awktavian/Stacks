@@ -131,8 +131,8 @@ theorem HasGlobalPresentation.of_uliftForPresentation' {M : SheafOfModules.{m} R
   set A : Set (unitV ⟶ MV) := Set.range g with hAdef
   set fA : ↥A → SheafOfModules.{max u v r m} R := fun _ ↦ unitV with hfA
   have hmemA : ∀ i, g i ∈ A := fun i ↦ ⟨i, rfl⟩
-  set π : ∐ fA ⟶ MV := Sigma.desc (fun s ↦ s.1) with hπdef
-  have hπfac : ∀ s : ↥A, Sigma.ι fA s ≫ π = s.1 := fun s ↦ Sigma.ι_desc _ _
+  set π : ∐ fA ⟶ MV := Sigma.desc (fun s ↦ s.val) with hπdef
+  have hπfac : ∀ s : ↥A, Sigma.ι fA s ≫ π = s.val := fun s ↦ Sigma.ι_comp_desc _ _
   have hPA : IsColimit (Cofan.mk (∐ fA) (Sigma.ι fA)) := coproductIsCoproduct fA
   have hLPA : IsColimit (Cofan.mk (L.obj (∐ fA))
       (fun s ↦ γ.inv ≫ L.map (Sigma.ι fA s))) :=
@@ -150,16 +150,16 @@ theorem HasGlobalPresentation.of_uliftForPresentation' {M : SheafOfModules.{m} R
       hπfac ⟨g i, hmemA i⟩, hg i]
     simp
   set j : L.obj (∐ fA) ⟶ P :=
-    Cofan.IsColimit.desc hLPA (fun s ↦ ι (Set.mem_range.mp s.2).choose) with hjdef
+    Cofan.IsColimit.desc hLPA (fun s ↦ ι (Set.mem_range.mp s.property).choose) with hjdef
   have hjfac : ∀ s : ↥A, (γ.inv ≫ L.map (Sigma.ι fA s)) ≫ j =
-      ι (Set.mem_range.mp s.2).choose := by
+      ι (Set.mem_range.mp s.property).choose := by
     intro s
     rw [hjdef]
     exact Cofan.IsColimit.fac hLPA _ s
   have hjd : j ≫ d = 𝟙 _ := by
     refine Cofan.IsColimit.hom_ext hLPA _ _ fun s ↦ ?_
-    have hs : (⟨g (Set.mem_range.mp s.2).choose, hmemA _⟩ : ↥A) = s :=
-      Subtype.ext (Set.mem_range.mp s.2).choose_spec
+    have hs : (⟨g (Set.mem_range.mp s.property).choose, hmemA _⟩ : ↥A) = s :=
+      Subtype.ext (Set.mem_range.mp s.property).choose_spec
     rw [Limits.cofan_mk_inj, ← Category.assoc, hjfac s, hdfac, hs]
     exact (Category.comp_id _).symm
   -- The relations: the image in a hom set at `V` of the second index type.
@@ -174,12 +174,12 @@ theorem HasGlobalPresentation.of_uliftForPresentation' {M : SheafOfModules.{m} R
   set B : Set (unitV ⟶ ∐ fA) := Set.range sk with hBdef
   set fB : ↥B → SheafOfModules.{max u v r m} R := fun _ ↦ unitV with hfB
   have hmemB : ∀ k, sk k ∈ B := fun k ↦ ⟨k, rfl⟩
-  set α : ∐ fB ⟶ ∐ fA := Sigma.desc (fun s ↦ s.1) with hαdef
-  have hαfac : ∀ s : ↥B, Sigma.ι fB s ≫ α = s.1 := fun s ↦ Sigma.ι_desc _ _
+  set α : ∐ fB ⟶ ∐ fA := Sigma.desc (fun s ↦ s.val) with hαdef
+  have hαfac : ∀ s : ↥B, Sigma.ι fB s ≫ α = s.val := fun s ↦ Sigma.ι_comp_desc _ _
   have hQB : IsColimit (Cofan.mk (∐ fB) (Sigma.ι fB)) := coproductIsCoproduct fB
   have hαπ : α ≫ π = 0 := by
     refine Cofan.IsColimit.hom_ext hQB _ _ fun s ↦ ?_
-    obtain ⟨k, hk⟩ := s.2
+    obtain ⟨k, hk⟩ := s.property
     rw [Limits.cofan_mk_inj, ← Category.assoc, hαfac s, comp_zero, ← hk, hskπ k]
   set ε : Q ⟶ L.obj (∐ fB) :=
     Cofan.IsColimit.desc hQ (fun k ↦ γ.inv ≫ L.map (Sigma.ι fB ⟨sk k, hmemB k⟩)) with hεdef

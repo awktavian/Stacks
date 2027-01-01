@@ -119,6 +119,9 @@ are abelian.
 * [Stacks Project, Tag 071X](https://stacks.math.columbia.edu/tag/071X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -142,15 +145,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The inclusion `QCoh(𝒪_F) ⥤ Mod(𝒪_F)` is left exact: quasi-coherence is closed under
 kernels, so the inclusion creates them. -/
-instance preservesFiniteLimits_ι_quasicoherentSheaves :
+theorem preservesFiniteLimits_ι_quasicoherentSheaves :
     PreservesFiniteLimits
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).ι :=
   SheafOfModules.preservesFiniteLimits_ι_isQuasicoherentOnSite _
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
+
 /-- The inclusion `QCoh(𝒪_F) ⥤ Mod(𝒪_F)` is right exact: quasi-coherence is closed under
 cokernels, so the inclusion creates them. -/
-instance preservesFiniteColimits_ι_quasicoherentSheaves :
+theorem preservesFiniteColimits_ι_quasicoherentSheaves :
     PreservesFiniteColimits
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).ι :=
@@ -159,13 +164,20 @@ instance preservesFiniteColimits_ι_quasicoherentSheaves :
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
           ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).ι :=
     fun {_ _} a ↦ ObjectProperty.preservesCokernels_ι _ a
+  have : HasFiniteProducts (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS F hF).O))).FullSubcategory := inferInstance
+  have : HasFiniteBiproducts (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS F hF).O))).FullSubcategory :=
+    HasFiniteBiproducts.of_hasFiniteProducts
+  have : HasFiniteCoproducts (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS F hF).O))).FullSubcategory :=
+    hasFiniteCoproducts_of_hasFiniteBiproducts _
   Functor.preservesFiniteColimits_of_preservesCokernels _
 
-/-- The inclusion `QCoh(𝒪_F) ⥤ Mod(𝒪_F)` is additive: it preserves binary products. -/
-instance additive_ι_quasicoherentSheaves :
-    (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, m}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))).ι.Additive :=
-  Functor.additive_of_preserves_binary_products _
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
 
 /-- The derived functor of the inclusion of the quasi-coherent `𝒪_F`-modules has quasi-coherent
 cohomology in every degree: the inclusion is exact, so it commutes with cohomology. -/
@@ -239,6 +251,10 @@ instance quasicoherentSheaves_isWeakSerreClass :
 end WeakSerre
 
 end AlgebraicGeometry.Space
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_ι_quasicoherentSheaves
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_ι_quasicoherentSheaves
 
 namespace AlgebraicGeometry.Space
 

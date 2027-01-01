@@ -252,7 +252,7 @@ theorem isIso_homology_zero_completionUnit_localCohomology
   classical
   have hA := completionUnit_comp_completedLocalCohomologyZeroToModule I J hI hJ M
   choose s hs using fun x : Ideal.primaryComponent (M : Type u) J =>
-    (mem_primaryComponent_iff_exists_supportLocalCohomologyToModule J hJ M x).1 x.2
+    (mem_primaryComponent_iff_exists_supportLocalCohomologyToModule J hJ M x).1 x.property
   have hP : Ideal.primaryComponent (M : Type u) J =
       ⨆ (J' : Ideal A) (_ : J' ≤ J)
         (_ : PrimeSpectrum.zeroLocus (J' : Set A) ∩ PrimeSpectrum.zeroLocus (I : Set A) =

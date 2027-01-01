@@ -48,9 +48,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 of the chart ideal.** For any scheme point `φ : U ⟶ X` and any closed subspace `Z ⊆ X`, the
 image of a point `w` of `U` lies in `|Z|` if and only if `w` lies in the support of the ideal
 sheaf of `Z ×_X U ⊆ U`. -/
-theorem mem_subspacePointSet_iff_mem_support_chartKer (Z : ClosedSubspaces B S hS X.1)
-    {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.1) (w : points B S hS (yoneda.obj U)) :
-    pointsMap B S hS (yoneda.obj U) φ w ∈ subspacePointSet B S hS X.1 Z.1 ↔
+theorem mem_subspacePointSet_iff_mem_support_chartKer (Z : ClosedSubspaces B S hS X.obj)
+    {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.obj) (w : points B S hS (yoneda.obj U)) :
+    pointsMap B S hS (yoneda.obj U) φ w ∈ subspacePointSet B S hS X.obj Z.val ↔
       pointsToScheme B S hS U w ∈ (chartKer B S hS X Z φ).support := by
   rw [subspacePointSet, mem_range_pointsMap_ι_iff, range_rep_snd_eq_support_chartKer]
   rfl
@@ -58,13 +58,13 @@ theorem mem_subspacePointSet_iff_mem_support_chartKer (Z : ClosedSubspaces B S h
 /-- The **coincidence locus** of two closed subspaces `C` and `E` of `X`: the points of `X` which
 are the image of a point `w` of an étale scheme chart `φ : U ⟶ X` lying in an affine open `A` of
 `U` on which the chart ideals of `C` and `E` agree. -/
-def coincidenceLocus (C E : ClosedSubspaces B S hS X.1) : Set (points B S hS X.1) :=
-  {x | ∃ (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X.1)
+def coincidenceLocus (C E : ClosedSubspaces B S hS X.obj) : Set (points B S hS X.obj) :=
+  {x | ∃ (U : BigFppfOver B S hS) (φ : yoneda.obj U ⟶ X.obj)
       (_ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf φ)
       (A : ((BigFppfOver.toScheme B S hS).obj U).affineOpens),
       (chartKer B S hS X C φ).ideal A = (chartKer B S hS X E φ).ideal A ∧
-      ∃ w : points B S hS (yoneda.obj U), pointsToScheme B S hS U w ∈ A.1 ∧
+      ∃ w : points B S hS (yoneda.obj U), pointsToScheme B S hS U w ∈ A.val ∧
         pointsMap B S hS (yoneda.obj U) φ w = x}
 
 section PointTopology
@@ -73,32 +73,32 @@ attribute [local instance] pointTopology
 
 /-- **The coincidence locus of two closed subspaces is open.** It is a union of images of opens
 of étale scheme charts, and étale morphisms are open on points. -/
-theorem isOpen_coincidenceLocus (C E : ClosedSubspaces B S hS X.1) :
+theorem isOpen_coincidenceLocus (C E : ClosedSubspaces B S hS X.obj) :
     IsOpen (coincidenceLocus B S hS X C E) := by
   refine isOpen_iff_forall_mem_open.2 ?_
   rintro x ⟨U, φ, hφ, A, hA, w, hwA, rfl⟩
-  refine ⟨pointsMap B S hS (yoneda.obj U) φ '' (pointsToScheme B S hS U ⁻¹' A.1), ?_, ?_,
+  refine ⟨pointsMap B S hS (yoneda.obj U) φ '' (pointsToScheme B S hS U ⁻¹' A.val), ?_, ?_,
     ⟨w, hwA, rfl⟩⟩
   · rintro _ ⟨w', hw', rfl⟩
     exact ⟨U, φ, hφ, A, hA, w', hw', rfl⟩
   · refine isOpenMap_pointsMap_of_presheafEtale B S hS φ hφ _ ?_
-    exact (schemePointsHomeomorph B S hS U).continuous.isOpen_preimage _ A.1.2
+    exact (schemePointsHomeomorph B S hS U).continuous.isOpen_preimage _ A.val.is_open'
 
 end PointTopology
 
 /-- **A point of `|C|` in the coincidence locus of `C` and `E` lies in `|E|`.** On the affine
 open of the chart where the two chart ideals agree, the supports agree. -/
-theorem mem_subspacePointSet_of_mem_coincidenceLocus {C E : ClosedSubspaces B S hS X.1}
-    {x : points B S hS X.1} (hx : x ∈ coincidenceLocus B S hS X C E)
-    (hC : x ∈ subspacePointSet B S hS X.1 C.1) : x ∈ subspacePointSet B S hS X.1 E.1 := by
+theorem mem_subspacePointSet_of_mem_coincidenceLocus {C E : ClosedSubspaces B S hS X.obj}
+    {x : points B S hS X.obj} (hx : x ∈ coincidenceLocus B S hS X C E)
+    (hC : x ∈ subspacePointSet B S hS X.obj C.val) : x ∈ subspacePointSet B S hS X.obj E.val := by
   obtain ⟨U, φ, -, A, hA, w, hwA, rfl⟩ := hx
   rw [mem_subspacePointSet_iff_mem_support_chartKer] at hC ⊢
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem hwA] at hC ⊢
   rwa [← hA]
 
 /-- The coincidence locus of `C` and `E` avoids the points of `C` outside `E`. -/
-theorem subspacePointSet_diff_subset_compl_coincidenceLocus (C E : ClosedSubspaces B S hS X.1) :
-    subspacePointSet B S hS X.1 C.1 \ subspacePointSet B S hS X.1 E.1 ⊆
+theorem subspacePointSet_diff_subset_compl_coincidenceLocus (C E : ClosedSubspaces B S hS X.obj) :
+    subspacePointSet B S hS X.obj C.val \ subspacePointSet B S hS X.obj E.val ⊆
       (coincidenceLocus B S hS X C E)ᶜ :=
   fun _ hx hmem => hx.2 (mem_subspacePointSet_of_mem_coincidenceLocus B S hS X hmem hx.1)
 
@@ -108,8 +108,8 @@ Let `ψ : Γ(U) ⟶ A'` be a homomorphism to a local ring with `ψ t` a nonzerod
 `ψ t ∈ I_C A'`, and let `w` be a point of `U` lying in every basic open `D(r)` with `ψ r` a unit
 (the image of the closed point of `Spec A'`). Then the image of `w` lies in the coincidence locus
 of `C` and `E`. -/
-theorem mem_coincidenceLocus_of_mem_map (C E : ClosedSubspaces B S hS X.1)
-    {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.1)
+theorem mem_coincidenceLocus_of_mem_map (C E : ClosedSubspaces B S hS X.obj)
+    {U : BigFppfOver B S hS} (φ : yoneda.obj U ⟶ X.obj)
     (hφ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf φ)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]

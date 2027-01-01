@@ -163,7 +163,7 @@ public theorem irrelevant_le_map_sectionHom (hψ : SurjectiveOnAffineSections ψ
   have hae : ψ.sectionHom U (a : A.sectionRing U) = x := congrArg Subtype.val ha
   change x ∈ ((irrelevant (A.grading U)).map (ψ.sectionHom U)).toAddSubmonoid
   rw [← hae]
-  exact Ideal.mem_map_of_mem _ (mem_irrelevant_of_mem _ hi a.2)
+  exact Ideal.mem_map_of_mem _ (mem_irrelevant_of_mem _ hi a.property)
 
 /-- The morphism induced by a surjection is defined on the whole chart. -/
 public theorem mapDomain_sectionHom_eq_top (hψ : SurjectiveOnAffineSections ψ) {U : S.Opens}
@@ -259,8 +259,8 @@ small affine Zariski site. -/
 @[reassoc]
 public theorem chartMap_comp_toOpen (hψ : SurjectiveOnAffineSections ψ)
     (V : S.AffineZariskiSite) :
-    chartMap hψ V.toOpens V.2 ≫ A.toGradedAlgebra.toOpen V = B.toGradedAlgebra.toOpen V :=
-  (reassoc_of% chartMap_comp_toSpecZero hψ V.toOpens V.2 :) (h := _)
+    chartMap hψ V.toOpens V.property ≫ A.toGradedAlgebra.toOpen V = B.toGradedAlgebra.toOpen V :=
+  (reassoc_of% chartMap_comp_toSpecZero hψ V.toOpens V.property :) (h := _)
 
 /-- **The morphism of charts is a morphism over the affine open of the base.** -/
 @[reassoc]

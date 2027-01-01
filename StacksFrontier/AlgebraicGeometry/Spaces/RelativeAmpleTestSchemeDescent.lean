@@ -68,16 +68,17 @@ clause of Stacks 0D36 holds at every `Tᵢ`, then for every cartesian square pre
 change of `f` along `g` by a scheme `U`, the pullback of `L` to `U` is invertible and ample
 relative to `U ⟶ T`. -/
 theorem exists_isRelativelyAmple_of_fpqcFamily {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    {T : BigFppfOver B S hS} (g : yoneda.obj T ⟶ Y.1) {ι : Type v}
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    {T : BigFppfOver B S hS} (g : yoneda.obj T ⟶ Y.obj) {ι : Type v}
     {T' : ι → BigFppfOver B S hS} (u : ∀ i, T' i ⟶ T)
     (hu : Presieve.ofArrows (fun i => (BigFppfOver.toScheme B S hS).obj (T' i))
       (fun i => (BigFppfOver.toScheme B S hS).map (u i)) ∈
         Scheme.fpqcPrecoverage ((BigFppfOver.toScheme B S hS).obj T))
     (h : ∀ i, IsAmpleOnBaseChange B S hS f L (T' i) (yoneda.map (u i) ≫ g))
-    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ T)
+    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ T)
     (hsq : IsPullback p (yoneda.map q) f.hom g) :
     ∃ hL' : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U p),
@@ -107,13 +108,14 @@ theorem exists_isRelativelyAmple_of_fpqcFamily {X Y : AlgebraicSpaces B S hS} (f
 affine scheme of the site over `Y`: this is the equivalence of parts (1) and (3) of Stacks 0D36,
 with nothing carried. -/
 theorem isRelativelyAmple_iff_forall_affine_isAmpleOnBaseChange {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
           L) :
     IsRelativelyAmple B S hS f L ↔
       ∀ (T : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
-        ∀ g : yoneda.obj T ⟶ Y.1, IsAmpleOnBaseChange B S hS f L T g :=
+        ∀ g : yoneda.obj T ⟶ Y.obj, IsAmpleOnBaseChange B S hS f L T g :=
   ⟨fun hamp T _ g => isAmpleOnBaseChange_of_isRelativelyAmple hamp T g,
     fun h => (isRelativelyAmple_iff_forall_isAmpleOnBaseChange f L).mpr
       (isAmpleOnBaseChange_of_forall_affine hL h)⟩

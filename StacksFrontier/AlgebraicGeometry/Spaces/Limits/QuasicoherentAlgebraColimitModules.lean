@@ -45,6 +45,10 @@ inclusion of the quasi-coherent algebras into all algebra sheaves preserves the 
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -136,15 +140,15 @@ theorem nonempty_isColimit_underlyingModule_of_isColimit {X : AlgebraicSpaces B 
     Nonempty (IsColimit ((quasicoherentAlgebraInclusion B S hS X ⋙
       AlgebraSheaf.underlyingModuleFunctor.{u, u}).mapCocone c)) := by
   let ι := quasicoherentAlgebraInclusion B S hS X
-  let U := AlgebraSheaf.underlyingModuleFunctor.{u, u} (B := B) (S := S) (hS := hS) (F := X.1)
-    (hF := X.2)
+  let U := AlgebraSheaf.underlyingModuleFunctor.{u, u} (B := B) (S := S) (hS := hS) (F := X.obj)
+    (hF := X.property)
   have : IsConnected K := IsFiltered.isConnected K
-  have : HasColimitsOfShape K (AlgebraSheaf.{u, u} B S hS X.1 X.2) :=
+  have : HasColimitsOfShape K (AlgebraSheaf.{u, u} B S hS X.obj X.property) :=
     hasColimitsOfShape_algebraSheaf K
   have : PreservesColimitsOfShape K U := preservesColimitsOfShape_underlyingModuleFunctor K
   have hqc : (colimit (Φ ⋙ ι)).IsQuasicoherent :=
     SheafOfModules.IsQuasicoherentOnSite.of_iso (preservesColimitIso U (Φ ⋙ ι)).symm
-      (isQuasicoherent_colimit' B S hS X.1 X.2 ((Φ ⋙ ι) ⋙ U) fun k => (Φ.obj k).property)
+      (isQuasicoherent_colimit' B S hS X.obj X.property ((Φ ⋙ ι) ⋙ U) fun k => (Φ.obj k).property)
   have : CreatesColimit Φ ι :=
     createsColimitOfFullyFaithfulOfIso ⟨colimit (Φ ⋙ ι), hqc⟩ (Iso.refl _)
   exact ⟨isColimitOfPreserves (ι ⋙ U) hc⟩

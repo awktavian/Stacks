@@ -217,7 +217,7 @@ def qBaseToNMod : QBase →+* NMod :=
   IsLocalization.lift (M := Submonoid.powers (zRoot + 1))
     (g := (algebraMap NOne NMod).comp qOneToNOne) (by
       intro y
-      obtain ⟨k, hk⟩ := y.2
+      obtain ⟨k, hk⟩ := y.property
       have hz : qOneToNOne (zRoot + 1) = alphaRoot + 1 := by
         rw [map_add, map_one]
         change AdjoinRoot.lift pBaseToNOne alphaRoot _ (AdjoinRoot.root qPoly) + 1 = _

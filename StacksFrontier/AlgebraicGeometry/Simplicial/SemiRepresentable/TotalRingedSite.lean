@@ -33,7 +33,7 @@ semi-representable object of the slice category over `X` is bundled as
 
 ## Implementation notes
 
-A `AlgebraicGeometry.RingedTopos` takes its structure sheaf in the same universe as the sets its
+A `AlgebraicGeometry.RingedSite` takes its structure sheaf in the same universe as the sets its
 topos is made of, while the localization augmentation enlarges that universe to accommodate the
 right Kan extension defining its direct image. The augmentation is therefore built for a ringed
 site whose sections already live in a universe containing the site and the simplicial

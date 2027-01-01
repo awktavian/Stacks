@@ -48,12 +48,13 @@ def integralTransformIntegrandUnitIso
   let P := pullback X.hom Y.hom
   change (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨P.presheaf,
       Presheaf.isSheaf_of_isSheaf_comp _ (P.presheaf) (forget₂ CommRingCat RingCat)
-        (P.ringCatSheaf.2)⟩).obj (K.obj)).obj
+        (P.ringCatSheaf.property)⟩).obj (K.obj)).obj
       (((Scheme.Modules.pullback (pullback.fst X.hom Y.hom)).obj
         (SheafOfModules.unit X.left.ringCatSheaf)))) ≅ K.obj
-  exact Stacks.SheafOfModules.Invertible.tensorProductIso P.presheaf P.ringCatSheaf.2
+  exact Stacks.SheafOfModules.Invertible.tensorProductIso P.presheaf P.ringCatSheaf.property
       (Iso.refl K.obj) (Scheme.Modules.pullbackUnitIso (pullback.fst X.hom Y.hom)) ≪≫
-    Stacks.SheafOfModules.Invertible.tensorProductRightUnitor P.presheaf P.ringCatSheaf.2 K.obj
+    Stacks.SheafOfModules.Invertible.tensorProductRightUnitor P.presheaf P.ringCatSheaf.property
+      K.obj
 
 variable [LocallyOfFiniteType X.hom] [QuasiCompact X.hom] [IsSeparated X.hom]
   [LocallyOfFiniteType Y.hom] [QuasiCompact Y.hom]

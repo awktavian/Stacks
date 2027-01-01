@@ -74,9 +74,9 @@ def overIdealModule (X : Over B) : ModuleCat.{u} A :=
 def overIdealModuleMap {X Y : Over B} (f : X ⟶ Y) :
     overIdealModule X ⟶ overIdealModule Y :=
   ModuleCat.ofHom
-    { toFun := fun j => ⟨f.left j.1, map_mem_overIdeal f j.2⟩
-      map_add' := fun x y => Subtype.ext (map_add f.left.hom x.1 y.1)
-      map_smul' := fun a x => Subtype.ext (f.left.hom.toLinearMap.map_smul a x.1) }
+    { toFun := fun j => ⟨f.left j.val, map_mem_overIdeal f j.property⟩
+      map_add' := fun x y => Subtype.ext (map_add f.left.hom x.val y.val)
+      map_smul' := fun a x => Subtype.ext (f.left.hom.toLinearMap.map_smul a x.val) }
 
 /-- **The augmentation ideal as a functor of the augmented algebra**, with values in
 `A`-modules: `(P, α) ↦ ker(α)`. -/
@@ -90,7 +90,7 @@ def overIdealFunctor : Over B ⥤ ModuleCat.{u} A where
 /-- The inclusion `J ⊂ P`, as a natural map of `A`-modules. -/
 def overIdealInclusion : overIdealFunctor (B := B) ⟶ overModuleFunctor A B where
   app _ := ModuleCat.ofHom
-    { toFun := fun j => j.1
+    { toFun := fun j => j.val
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl }
   naturality _ _ _ := rfl
@@ -99,7 +99,7 @@ def overIdealInclusion : overIdealFunctor (B := B) ⟶ overModuleFunctor A B whe
 theorem overIdealInclusion_comp_augmentation (X : Over B) :
     (overIdealInclusion (B := B)).app X ≫ (overModuleAugmentation A B).app X = 0 := by
   ext j
-  exact j.2
+  exact j.property
 
 /-- The `B`-module `B ⊗_{P,α} J`: the sections over `(P, α)` of `𝒥 ⊗_𝒪 B̲ = Tor₀^𝒪(𝒥, B̲)`. -/
 def overConormal (X : Over B) : ModuleCat.{u} B :=
@@ -127,23 +127,24 @@ def overConormalPushAdjoint {X Y : Over B} (f : X ⟶ Y) :
   exact ModuleCat.ofHom
     (X := ModuleCat.of P (overIdeal X))
     (Y := (ModuleCat.restrictScalars (augmentationRingHom X)).obj (overConormal Y))
-    { toFun := fun j => overConormalMk Y ⟨f.left j.1, map_mem_overIdeal f j.2⟩
+    { toFun := fun j => overConormalMk Y ⟨f.left j.val, map_mem_overIdeal f j.property⟩
       map_add' := by
         intro x y
-        change (1 : (B : Type u)) ⊗ₜ[Q] (⟨f.left (x.1 + y.1), _⟩ : overIdeal Y) = _
-        rw [show (⟨f.left (x.1 + y.1), map_mem_overIdeal f (x + y).2⟩ : overIdeal Y) =
-          ⟨f.left x.1, map_mem_overIdeal f x.2⟩ + ⟨f.left y.1, map_mem_overIdeal f y.2⟩ from
-            Subtype.ext (map_add f.left.hom x.1 y.1), TensorProduct.tmul_add]
+        change (1 : (B : Type u)) ⊗ₜ[Q] (⟨f.left (x.val + y.val), _⟩ : overIdeal Y) = _
+        rw [show (⟨f.left (x.val + y.val), map_mem_overIdeal f (x + y).property⟩ : overIdeal Y) =
+          ⟨f.left x.val, map_mem_overIdeal f x.property⟩ +
+              ⟨f.left y.val, map_mem_overIdeal f y.property⟩ from
+            Subtype.ext (map_add f.left.hom x.val y.val), TensorProduct.tmul_add]
         rfl
       map_smul' := by
         intro p x
         change (1 : (B : Type u)) ⊗ₜ[Q]
-            (⟨f.left (p * x.1), map_mem_overIdeal f (p • x).2⟩ : overIdeal Y) =
+            (⟨f.left (p * x.val), map_mem_overIdeal f (p • x).property⟩ : overIdeal Y) =
           augmentationRingHom X p • ((1 : (B : Type u)) ⊗ₜ[Q]
-            (⟨f.left x.1, map_mem_overIdeal f x.2⟩ : overIdeal Y))
-        rw [show (⟨f.left (p * x.1), map_mem_overIdeal f (p • x).2⟩ : overIdeal Y) =
-            (f.left p : Q) • (⟨f.left x.1, map_mem_overIdeal f x.2⟩ : overIdeal Y) from
-            Subtype.ext (map_mul f.left.hom p x.1),
+            (⟨f.left x.val, map_mem_overIdeal f x.property⟩ : overIdeal Y))
+        rw [show (⟨f.left (p * x.val), map_mem_overIdeal f (p • x).property⟩ : overIdeal Y) =
+            (f.left p : Q) • (⟨f.left x.val, map_mem_overIdeal f x.property⟩ : overIdeal Y) from
+            Subtype.ext (map_mul f.left.hom p x.val),
           TensorProduct.tmul_smul, TensorProduct.smul_tmul']
         congr 1
         change augmentationRingHom Y (f.left p) * 1 = augmentationRingHom X p * 1
@@ -159,7 +160,7 @@ def overConormalPush {X Y : Over B} (f : X ⟶ Y) : overConormal X ⟶ overConor
 @[simp]
 theorem overConormalPush_mk {X Y : Over B} (f : X ⟶ Y) (j : overIdeal X) :
     overConormalPush f (overConormalMk X j) =
-      overConormalMk Y ⟨f.left j.1, map_mem_overIdeal f j.2⟩ := by
+      overConormalMk Y ⟨f.left j.val, map_mem_overIdeal f j.property⟩ := by
   have key : overConormalPush f (overConormalMk X j) =
       (1 : (B : Type u)) • (overConormalPushAdjoint f) j :=
     ModuleCat.ExtendRestrictScalarsAdj.HomEquiv.fromExtendScalars_tmul
@@ -192,21 +193,21 @@ def overConormalDifferentialAdjoint (X : Over B) :
   exact ModuleCat.ofHom
     (X := ModuleCat.of P (overIdeal X))
     (Y := (ModuleCat.restrictScalars (augmentationRingHom X)).obj (overDifferentials X))
-    { toFun := fun j => overDifferentialsMk X j.1
+    { toFun := fun j => overDifferentialsMk X j.val
       map_add' := by
         intro x y
-        change (1 : (B : Type u)) ⊗ₜ[P] KaehlerDifferential.D A P (x.1 + y.1) = _
+        change (1 : (B : Type u)) ⊗ₜ[P] KaehlerDifferential.D A P (x.val + y.val) = _
         rw [map_add, TensorProduct.tmul_add]
         rfl
       map_smul' := by
         intro p x
-        change (1 : (B : Type u)) ⊗ₜ[P] KaehlerDifferential.D A P (p * x.1) =
-          augmentationRingHom X p • ((1 : (B : Type u)) ⊗ₜ[P] KaehlerDifferential.D A P x.1)
+        change (1 : (B : Type u)) ⊗ₜ[P] KaehlerDifferential.D A P (p * x.val) =
+          augmentationRingHom X p • ((1 : (B : Type u)) ⊗ₜ[P] KaehlerDifferential.D A P x.val)
         rw [Derivation.leibniz, TensorProduct.tmul_add, TensorProduct.tmul_smul,
           TensorProduct.tmul_smul, TensorProduct.smul_tmul', TensorProduct.smul_tmul']
-        have hx : x.1 • (1 : (B : Type u)) = 0 := by
+        have hx : x.val • (1 : (B : Type u)) = 0 := by
           rw [Algebra.smul_def, mul_one]
-          exact x.2
+          exact x.property
         rw [hx, TensorProduct.zero_tmul, add_zero]
         congr 1 }
 
@@ -218,7 +219,7 @@ def overConormalDifferential (X : Over B) : overConormal X ⟶ overDifferentials
 /-- `CommAlgCat.overConormalDifferential` sends `1 ⊗ j` to `1 ⊗ dj`. -/
 @[simp]
 theorem overConormalDifferential_mk (X : Over B) (j : overIdeal X) :
-    overConormalDifferential X (overConormalMk X j) = overDifferentialsMk X j.1 := by
+    overConormalDifferential X (overConormalMk X j) = overDifferentialsMk X j.val := by
   have key : overConormalDifferential X (overConormalMk X j) =
       (1 : (B : Type u)) • (overConormalDifferentialAdjoint X) j :=
     ModuleCat.ExtendRestrictScalarsAdj.HomEquiv.fromExtendScalars_tmul
@@ -236,7 +237,7 @@ def overConormalToDifferentials : overConormalFunctor (B := B) ⟶ overDifferent
       overDifferentialsPush f.left (augmentationRingHom_comp f)
         (overConormalDifferential X (overConormalMk X j))
     rw [overConormalDifferential_mk, overConormalPush_mk, overConormalDifferential_mk]
-    exact (overDifferentialsPush_mk f.left (augmentationRingHom_comp f) j.1).symm
+    exact (overDifferentialsPush_mk f.left (augmentationRingHom_comp f) j.val).symm
 
 /-- The `A`-linear map `J → 𝒥 ⊗_𝒪 B̲ = B ⊗_P J`, `j ↦ 1 ⊗ j`. -/
 def overIdealToConormal (X : Over B) :
@@ -265,11 +266,12 @@ def overIdealToDifferentials :
     (ModuleCat.restrictScalars (algebraMap A B)).map (overConormalDifferential X)
   naturality X Y f := by
     refine ModuleCat.hom_ext (LinearMap.ext fun (j : overIdeal X) => ?_)
-    change overConormalDifferential Y (overConormalMk Y ⟨f.left j.1, map_mem_overIdeal f j.2⟩) =
+    change overConormalDifferential Y (overConormalMk Y
+        ⟨f.left j.val, map_mem_overIdeal f j.property⟩) =
       overDifferentialsPush f.left (augmentationRingHom_comp f)
         (overConormalDifferential X (overConormalMk X j))
     rw [overConormalDifferential_mk, overConormalDifferential_mk]
-    exact (overDifferentialsPush_mk f.left (augmentationRingHom_comp f) j.1).symm
+    exact (overDifferentialsPush_mk f.left (augmentationRingHom_comp f) j.val).symm
 
 end Over
 

@@ -76,18 +76,18 @@ def comparisonDirectImageRightDerivedPresheafIso (p : ℕ) :
       (sheafToPresheaf (S.zariskiTopology.over X)
             AddCommGrpCat.{max (u + 1) v}).rightDerived p ⋙
         (Functor.whiskeringLeft (Opens X.obj)ᵒᵖ (Over X)ᵒᵖ
-          AddCommGrpCat.{max (u + 1) v}).obj (S.opensToSlice X).1.op := by
+          AddCommGrpCat.{max (u + 1) v}).obj (S.opensToSlice X).val.op := by
   haveI := S.opensToSlice_isContinuous X
-  haveI : PreservesFiniteColimits ((S.opensToSlice X).1.sheafPushforwardContinuous
+  haveI : PreservesFiniteColimits ((S.opensToSlice X).val.sheafPushforwardContinuous
       AddCommGrpCat.{max (u + 1) v} (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X)) :=
     abelianComparisonDirectImage_preservesFiniteColimits.{u, w, v} S X
-  haveI : ((S.opensToSlice X).1.sheafPushforwardContinuous
+  haveI : ((S.opensToSlice X).val.sheafPushforwardContinuous
       AddCommGrpCat.{max (u + 1) v} (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X)).PreservesInjectiveObjects :=
     preservesInjectiveObjects_comparisonDirectImage.{u, w, v} S X
   exact pushforwardRightDerivedSheafToPresheafIso AddCommGrpCat.{max (u + 1) v}
-    (S.opensToSlice X).1 p
+    (S.opensToSlice X).val p
 
 /-- Zariski cohomology on the space of `X` agrees with cohomology of the inverse image on the
 localized Zariski site, as an isomorphism of functors into presheaves on `Opens X`:
@@ -99,7 +99,7 @@ def zariskiRightDerivedPresheafComparisonIso (p : ℕ) :
         (sheafToPresheaf (S.zariskiTopology.over X)
             AddCommGrpCat.{max (u + 1) v}).rightDerived p ⋙
           (Functor.whiskeringLeft (Opens X.obj)ᵒᵖ (Over X)ᵒᵖ
-            AddCommGrpCat.{max (u + 1) v}).obj (S.opensToSlice X).1.op := by
+            AddCommGrpCat.{max (u + 1) v}).obj (S.opensToSlice X).val.op := by
   haveI : IsIso (S.abelianComparisonAdjunction.{u, w, max (u + 1) v} X).unit :=
     abelianComparisonAdjunction_unit_isIso.{u, w, v} S X
   exact (Functor.leftUnitor _).symm ≪≫
@@ -118,13 +118,13 @@ def zariskiRightDerivedSectionsComparisonIso (p : ℕ) (V : Opens X.obj) :
       S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X ⋙
         (sheafToPresheaf (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v} ⋙
           (evaluation (Over X)ᵒᵖ AddCommGrpCat.{max (u + 1) v}).obj
-            (op ((S.opensToSlice X).1.obj V))).rightDerived p := by
+            (op ((S.opensToSlice X).val.obj V))).rightDerived p := by
   haveI := S.opensToSlice_isContinuous X
-  haveI : PreservesFiniteColimits ((S.opensToSlice X).1.sheafPushforwardContinuous
+  haveI : PreservesFiniteColimits ((S.opensToSlice X).val.sheafPushforwardContinuous
       AddCommGrpCat.{max (u + 1) v} (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X)) :=
     abelianComparisonDirectImage_preservesFiniteColimits.{u, w, v} S X
-  haveI : ((S.opensToSlice X).1.sheafPushforwardContinuous
+  haveI : ((S.opensToSlice X).val.sheafPushforwardContinuous
       AddCommGrpCat.{max (u + 1) v} (Opens.grothendieckTopology X.obj)
       (S.zariskiTopology.over X)).PreservesInjectiveObjects :=
     preservesInjectiveObjects_comparisonDirectImage.{u, w, v} S X
@@ -136,7 +136,7 @@ def zariskiRightDerivedSectionsComparisonIso (p : ℕ) (V : Opens X.obj) :
       Functor.associator _ _ _ ≪≫
         Functor.isoWhiskerLeft _
           (pushforwardRightDerivedSectionsIso AddCommGrpCat.{max (u + 1) v}
-            (S.opensToSlice X).1 p V)
+            (S.opensToSlice X).val p V)
 
 /-- For `J` injective on `X_Zar` and `p > 0`, the `p`-th cohomology presheaf of `π_X^{-1} J` on
 the big site vanishes at every object coming from an open subset `V` of `X`.
@@ -149,7 +149,7 @@ theorem isZero_zariskiRightDerivedPresheaf_inverseImage_opensToSlice
     IsZero ((((sheafToPresheaf (S.zariskiTopology.over X)
         AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
       ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X).obj J)).obj
-        (op ((S.opensToSlice X).1.obj V))) := by
+        (op ((S.opensToSlice X).val.obj V))) := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_one.mpr hp
   have h0 : IsZero (((sheafToPresheaf (Opens.grothendieckTopology X.obj)
       AddCommGrpCat.{max (u + 1) v} ⋙
@@ -159,7 +159,7 @@ theorem isZero_zariskiRightDerivedPresheaf_inverseImage_opensToSlice
   exact (h0.of_iso
       ((zariskiRightDerivedSectionsComparisonIso.{u, w, v} S X (n + 1) V).app J).symm).of_iso
     ((sheafToPresheafRightDerivedEvaluationIso AddCommGrpCat.{max (u + 1) v} (n + 1)
-      ((S.opensToSlice X).1.obj V)).app
+      ((S.opensToSlice X).val.obj V)).app
       ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X).obj J)).symm
 
 end Stacks.Topology.LocallyQuasiCompactZariskiSituation

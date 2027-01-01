@@ -89,7 +89,7 @@ end AlgebraicGeometry.SheafOfModules
 namespace CategoryTheory.SimplicialSiteSituation
 
 variable (S : SimplicialSiteSituation.{u}) (O : Sheaf S.totalTopology CommRingCat.{u})
-  {D : RingedTopos.{u, u, u}}
+  {D : RingedSite.{u, u, u}}
   [D.J.HasSheafCompose (forget RingCat.{u})]
   [D.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (a : RingedToposHom (totalRingedTopos S O) D)
@@ -103,7 +103,8 @@ theorem componentRingedAugmentation_isFlat_iff (n : SimplexCategory) :
       SheafOfModules.IsFlatMap
         ((inverseImageCommRingFunctor (componentMorphism S n)).map a.fSharpInverseImage) := by
   have hsheafify : HasWeakSheafify (S.componentTopology n) AddCommGrpCat.{u} :=
-    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} (S.componentTopology n)).1
+    (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u}
+        (S.componentTopology n)).isRightAdjoint
   have hbijective : (S.componentTopology n).WEqualsLocallyBijective AddCommGrpCat.{u} :=
     SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u, u, u} (S.componentTopology n)
   rw [show (componentRingedAugmentation S O a n).IsFlat ↔

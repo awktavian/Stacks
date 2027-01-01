@@ -167,34 +167,34 @@ public theorem isFlatOver_twist (D : TwistData A) (t : ℤ)
   let _ : F.IsQuasicoherent := D.isQuasicoherent t
   refine ((isFlatOver_tfae p F).out 4 1).mp ?_
   refine ⟨S.affineOpens, Subtype.val,
-    TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top S), fun U => U.2, ?_⟩
+    TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top S), fun U => U.property, ?_⟩
   intro U
-  let j := (relativeProj A).chart U.1 U.2
-  let _ : IsOpenImmersion j := isOpenImmersion_chart (relativeProj A) U.1 U.2
-  let V : (Σ m : ℕ+, A.grading U.1 (m : ℕ)) → (AlgebraicGeometry.Proj (A.grading U.1)).Opens :=
-    fun i => Proj.basicOpen (A.grading U.1) (i.2 : A.sectionRing U.1)
-  have hV : (⨆ i, V i) = ⊤ := Proj.iSup_basicOpen_homogeneous_eq_top (A.grading U.1)
-  have hcover : (⨆ i, j ''ᵁ V i) = p ⁻¹ᵁ U.1 := by
+  let j := (relativeProj A).chart U.val U.property
+  let _ : IsOpenImmersion j := isOpenImmersion_chart (relativeProj A) U.val U.property
+  let V : (Σ m : ℕ+, A.grading U.val (m : ℕ)) → (AlgebraicGeometry.Proj (A.grading U.val)).Opens :=
+    fun i => Proj.basicOpen (A.grading U.val) (i.2 : A.sectionRing U.val)
+  have hV : (⨆ i, V i) = ⊤ := Proj.iSup_basicOpen_homogeneous_eq_top (A.grading U.val)
+  have hcover : (⨆ i, j ''ᵁ V i) = p ⁻¹ᵁ U.val := by
     rw [← j.image_iSup, hV]
-    exact chart_image_top (relativeProj A) U.1 U.2
+    exact chart_image_top (relativeProj A) U.val U.property
   refine ⟨_, fun i => j ''ᵁ V i, hcover, fun i => ?_, fun i => ?_⟩
   · exact j.isAffineOpen_iff_of_isOpenImmersion.mpr
-      (Proj.isAffineOpen_basicOpen (A.grading U.1) _ i.2.2 i.1.2)
-  · let T : (AlgebraicGeometry.Proj (A.grading U.1)).Modules :=
-      twistingSheaf (A.grading U.1) t
-    let _ := A.sectionRingAlgebra U.1
-    let φ := (HomogeneousLocalization.fromZeroRingHom (A.grading U.1)
-      (Submonoid.powers (i.2 : A.sectionRing U.1))).comp
-        (GradedRing.toGradeZero (A.grading U.1) (A.strHom_mem U.1))
-    have hUV : j ''ᵁ V i ≤ p ⁻¹ᵁ U.1 := (le_iSup _ i).trans hcover.le
-    refine flat_sections_of_moduleIso j F T (D.chartData.chartIso U.1 U.2 t) (V i)
-      ((Proj.awayToSection (A.grading U.1) (i.2 : A.sectionRing U.1)).hom.comp φ)
-      (p.appLE U.1 (j ''ᵁ V i) hUV).hom ?_ ?_
-    · change (p.appLE U.1 (j ''ᵁ V i) hUV ≫ (j.appIso (V i)).hom).hom = _
+      (Proj.isAffineOpen_basicOpen (A.grading U.val) _ i.2.property i.1.property)
+  · let T : (AlgebraicGeometry.Proj (A.grading U.val)).Modules :=
+      twistingSheaf (A.grading U.val) t
+    let _ := A.sectionRingAlgebra U.val
+    let φ := (HomogeneousLocalization.fromZeroRingHom (A.grading U.val)
+      (Submonoid.powers (i.2 : A.sectionRing U.val))).comp
+        (GradedRing.toGradeZero (A.grading U.val) (A.strHom_mem U.val))
+    have hUV : j ''ᵁ V i ≤ p ⁻¹ᵁ U.val := (le_iSup _ i).trans hcover.le
+    refine flat_sections_of_moduleIso j F T (D.chartData.chartIso U.val U.property t) (V i)
+      ((Proj.awayToSection (A.grading U.val) (i.2 : A.sectionRing U.val)).hom.comp φ)
+      (p.appLE U.val (j ''ᵁ V i) hUV).hom ?_ ?_
+    · change (p.appLE U.val (j ''ᵁ V i) hUV ≫ (j.appIso (V i)).hom).hom = _
       rw [Scheme.Hom.appIso_hom', Scheme.Hom.appLE_comp_appLE]
       exact congrArg CommRingCat.Hom.hom
-        (chart_appLE A U.1 U.2 i.2.2 i.1.2 _)
-    · exact A.flat_twistSections U.1 N hN U.2 i.1.2 i.2.2 t
+        (chart_appLE A U.val U.property i.2.property i.1.property _)
+    · exact A.flat_twistSections U.val N hN U.property i.1.property i.2.property t
 
 end Stacks.AlgebraicGeometry.RelativeProjFlat
 

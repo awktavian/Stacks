@@ -50,7 +50,7 @@ section of a morphism `I ^ n • 𝒪_X ⟶ F`. -/
 theorem canonicalMapToSections_surjective_of_isQuasicoherent [IsNoetherian X]
     (I : X.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent]
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType] :
-    Function.Surjective (canonicalMapToSections I F).1 := by
+    Function.Surjective (canonicalMapToSections I F).val := by
   rw [canonicalMapToSections_surjective_iff]
   intro s
   obtain ⟨G, hGqc, hGft, t, ht⟩ := AlgebraicGeometry.exists_finiteTypeQuasicoherentSubobject_section
@@ -77,7 +77,7 @@ is a bijection. -/
 theorem canonicalMapToSections_bijective_of_isQuasicoherent [IsNoetherian X]
     (I : X.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent]
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType] :
-    Function.Bijective (canonicalMapToSections I F).1 :=
+    Function.Bijective (canonicalMapToSections I F).val :=
   ⟨canonicalMapToSections_injective I F,
     canonicalMapToSections_surjective_of_isQuasicoherent I F⟩
 

@@ -130,7 +130,7 @@ theorem exists_mem_forall_schemePullbackClass_eq_zero {Y : Scheme.{u}} :
 /-- A module whose Picard class pulls back to zero along `g` has trivial pullback along `g`. -/
 theorem nonempty_pullback_iso_unit_of_schemePullbackClass_eq_zero {Y Y' : Scheme.{u}}
     (g : Y' ⟶ Y) (M : Y.Modules)
-    (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M)
+    (hM : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M)
     (h : Stacks.Picard.schemePullbackClass g
       (Stacks.SheafOfModules.picardClass Y.presheaf
         (Stacks.RingedSpace.structureIsSheaf Y.toRingedSpace) M hM) = 0) :
@@ -143,9 +143,9 @@ theorem kernelMap_comp {T T' T'' : Over (Spec (.of k))} (g : T'' ⟶ T') (g' : T
     (c : kernelAt f σ hσ T) :
     kernelMap f σ hσ (g ≫ g') c = kernelMap f σ hσ g (kernelMap f σ hσ g' c) := by
   apply Subtype.ext
-  show Stacks.Picard.schemePullbackClass (baseChangeMap f (g ≫ g')) c.1 =
+  change Stacks.Picard.schemePullbackClass (baseChangeMap f (g ≫ g')) c.val =
     Stacks.Picard.schemePullbackClass (baseChangeMap f g)
-      (Stacks.Picard.schemePullbackClass (baseChangeMap f g') c.1)
+      (Stacks.Picard.schemePullbackClass (baseChangeMap f g') c.val)
   rw [baseChangeMap_comp, Stacks.Picard.schemePullbackClass_comp]
 
 /-- The `k`-scheme `U` attached to an open `U` of a `k`-scheme `T`. -/
@@ -175,27 +175,15 @@ theorem schemePullbackClass_baseChangeMap_eq {T T' : Over (Spec (.of k))} (g : T
 theorem eq_add_of_normalize_eq (T : Over (Spec (.of k)))
     (x : Stacks.Picard.ofScheme (pullback f T.hom)) (c : kernelAt f σ hσ T)
     (h : normalize f σ hσ T x = c) :
-    x = c.1 + Stacks.Picard.schemePullbackClass (pullback.snd f T.hom)
+    x = c.val + Stacks.Picard.schemePullbackClass (pullback.snd f T.hom)
       (Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) x) := by
   have h' := congrArg Subtype.val h
-  change x - _ = c.1 at h'
+  change x - _ = c.val at h'
   rw [← h', sub_add_cancel]
 
 include σ hσ in
-/-- **A degree-`g` divisor `E` with `𝒪(E) ≅ ℒ` is the zero scheme of any generator of `ℒ`.** It
-takes [Stacks, Tag 0A1H] as an argument (`hPerfBC`). -/
+/-- **A degree-`g` divisor `E` with `𝒪(E) ≅ ℒ` is the zero scheme of any generator of `ℒ`.** -/
 theorem eq_zeroScheme_of_isGenerator
-    (hPerfBC : ∀ {X S : Scheme.{u}} (f : X ⟶ S) (hf : FinitePresentation f)
-      (E : DerivedCategory X.Modules) (_hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E)
-      (G : CochainComplex X.Modules ℤ)
-      (_hG : letI : LocallyOfFinitePresentation f := hf.locallyOfFinitePresentation
-        FlatProperSupportFinitelyPresented f G),
-      RingedSpace.IsPerfect (X := S.toRingedSpace)
-          ((derivedPushforward f.toLRSHom.toShHom).obj
-            (((derivedTensorProductFunctor X.sheaf).obj E).obj (DerivedCategory.Q.obj G))) ∧
-        ∀ {X' S' : Scheme.{u}} (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X)
-          (hsq : IsPullback g' f' f g),
-          IsIso (tensorFlatBaseChangeMap f g f' g' (comp_toShHom_of_comm hsq.w) E G))
     [IsCurve k f] [Smooth f] [IsProper f] {T : Scheme.{u}} (q : T ⟶ Spec (.of k))
     (E : (pullback f q).IdealSheafData) [Stacks.Divisors.IsEffectiveCartierDivisor E]
     (hE : Stacks.Morphisms.IsFiniteLocallyFreeOfRank (E.subschemeι ≫ pullback.snd f q) (genus f))
@@ -221,7 +209,7 @@ theorem eq_zeroScheme_of_isGenerator
             (Stacks.Divisors.canonicalSection' E)))
     rw [h1]
     rfl
-  have := isFiniteLocallyFreeOfRank_zeroScheme_of_isGenerator f σ hσ hPerfBC q L s hs
+  have := isFiniteLocallyFreeOfRank_zeroScheme_of_isGenerator f σ hσ q L s hs
   have : Stacks.Morphisms.IsFiniteLocallyFreeOfRank
       ((zeroScheme (pullback f q) L ((L.unitHomEquiv t).eval (op ⊤))).subschemeι ≫
         pullback.snd f q) (genus f) := by
@@ -251,20 +239,8 @@ theorem schemePullbackClass_eq_picardClass_pullback {Y Y' : Scheme.{u}} (g : Y' 
 include σ hσ in
 /-- **A degree-`g` Hilbert family with the class of `ℒ` is the divisor of a generator of `ℒ`**:
 for an invertible `ℒ` on `X_T`, a family `Z` over `T` with `[𝒪(Z)] = [ℒ]` and a generator `s`
-of `ℒ` relative to `f_T`, the ideal of `Z` is the zero scheme of `s`. It takes
-[Stacks, Tag 0A1H] as an argument (`hPerfBC`). -/
+of `ℒ` relative to `f_T`, the ideal of `Z` is the zero scheme of `s`. -/
 theorem familyIdeal_eq_zeroScheme_of_isGenerator
-    (hPerfBC : ∀ {X S : Scheme.{u}} (f : X ⟶ S) (hf : FinitePresentation f)
-      (E : DerivedCategory X.Modules) (_hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E)
-      (G : CochainComplex X.Modules ℤ)
-      (_hG : letI : LocallyOfFinitePresentation f := hf.locallyOfFinitePresentation
-        FlatProperSupportFinitelyPresented f G),
-      RingedSpace.IsPerfect (X := S.toRingedSpace)
-          ((derivedPushforward f.toLRSHom.toShHom).obj
-            (((derivedTensorProductFunctor X.sheaf).obj E).obj (DerivedCategory.Q.obj G))) ∧
-        ∀ {X' S' : Scheme.{u}} (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X)
-          (hsq : IsPullback g' f' f g),
-          IsIso (tensorFlatBaseChangeMap f g f' g' (comp_toShHom_of_comm hsq.w) E G))
     [IsCurve k f] [Smooth f] [IsProper f] {T : Over (Spec (.of k))}
     (Z : Stacks.Hilbert.HilbertFamily (Over.mk f) T (genus f)) (R : (pullback f T.hom).Modules)
     [hRa : SheafOfModules.IsInvertible (pullback f T.hom).sheaf.obj
@@ -279,14 +255,14 @@ theorem familyIdeal_eq_zeroScheme_of_isGenerator
   have hZ : Stacks.Divisors.IsEffectiveCartierDivisor (X := pullback f T.hom) Z.ideal :=
     (isRelativeEffectiveCartierDivisor_hilbertFamily f Z).1
   obtain ⟨e⟩ := (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).1 hcls
-  exact eq_zeroScheme_of_isGenerator f σ hσ hPerfBC T.hom Z.ideal Z.isFiniteLocallyFreeOfRank R e
+  exact eq_zeroScheme_of_isGenerator f σ hσ T.hom Z.ideal Z.isFiniteLocallyFreeOfRank R e
     s hs
 
 /-- The Stacks and the `AlgebraicGeometry` notions of invertibility hold for a module that is
 finite locally free of rank one. -/
 private theorem isInvertible_of_isFiniteLocallyFreeOfRank_one {Y : Scheme.{u}} (M : Y.Modules)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M 1) :
-    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M ∧
+    Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M ∧
       SheafOfModules.IsInvertible Y.sheaf.obj Y.ringCatSheaf.property M := by
   have hMs := (Stacks.InvertibleRankOneScheme.stacksIsInvertible_iff_isFiniteLocallyFreeOfRank_one
     _ _).2 hM
@@ -314,7 +290,7 @@ theorem familyClass_comp_eq [IsCurve k f] [Smooth f] {d : ℕ} {H : Over (Spec (
     (hP : Stacks.Picard.schemePullbackClass g.left
       (Stacks.Picard.schemePullbackClass (sectionAt f σ hσ T) (familyClass f (hH.family m))) = 0) :
     familyClass f (hH.family (g ≫ m)) = Stacks.Picard.schemePullbackClass (baseChangeMap f g)
-      ((picardFunctor f σ hσ).map m.op (universalClass f σ hσ hH)).1 := by
+      ((picardFunctor f σ hσ).map m.op (universalClass f σ hσ hH)).val := by
   rw [familyClass_family_comp f hH m g]
   exact schemePullbackClass_baseChangeMap_eq f g _ _ _
     (eq_add_of_normalize_eq f σ hσ T _ _ (map_universalClass f σ hσ hH m).symm) hP
@@ -364,7 +340,7 @@ theorem eq_of_familyClass_eq
         ((modulePullback (baseChangeMap f q).toLRSHom.toShHom).obj
           (Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace c).obj)
         ((SheafOfModules.unitHomEquiv _ s).eval (op ⊤)) := fun n hn =>
-    familyIdeal_eq_zeroScheme_of_isGenerator f σ hσ hPerfBC (hH.family n)
+    familyIdeal_eq_zeroScheme_of_isGenerator f σ hσ (hH.family n)
       ((modulePullback (baseChangeMap f q).toLRSHom.toShHom).obj
         (Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace c).obj)
       (Stacks.RingedSpace.modulePullback_isInvertible_of _ _
@@ -417,20 +393,8 @@ theorem eq_of_map_universalClass_eq
     eu _ _ hcl₁ hcl₂)
 
 include σ hσ in
-/-- **The class of the divisor of a generator of `g^*ℒ` is `g^*[ℒ]`.** It takes
-[Stacks, Tag 0A1H] as an argument (`hPerfBC`). -/
+/-- **The class of the divisor of a generator of `g^*ℒ` is `g^*[ℒ]`.** -/
 theorem familyClass_zeroScheme_eq
-    (hPerfBC : ∀ {X S : Scheme.{u}} (f : X ⟶ S) (hf : FinitePresentation f)
-      (E : DerivedCategory X.Modules) (_hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E)
-      (G : CochainComplex X.Modules ℤ)
-      (_hG : letI : LocallyOfFinitePresentation f := hf.locallyOfFinitePresentation
-        FlatProperSupportFinitelyPresented f G),
-      RingedSpace.IsPerfect (X := S.toRingedSpace)
-          ((derivedPushforward f.toLRSHom.toShHom).obj
-            (((derivedTensorProductFunctor X.sheaf).obj E).obj (DerivedCategory.Q.obj G))) ∧
-        ∀ {X' S' : Scheme.{u}} (g : S' ⟶ S) (f' : X' ⟶ S') (g' : X' ⟶ X)
-          (hsq : IsPullback g' f' f g),
-          IsIso (tensorFlatBaseChangeMap f g f' g' (comp_toShHom_of_comm hsq.w) E G))
     [IsCurve k f] [Smooth f] [IsProper f] {T T' : Over (Spec (.of k))} (g : T' ⟶ T)
     (c : Stacks.Picard.ofScheme (pullback f T.hom))
     [SheafOfModules.IsInvertible (pullback f T'.hom).sheaf.obj
@@ -443,11 +407,11 @@ theorem familyClass_zeroScheme_eq
     (hs : PushforwardGenerator.IsGenerator (pullback.snd f T'.hom).toLRSHom.toShHom _ s) :
     familyClass f (⟨zeroScheme (pullback f T'.hom) _
           ((SheafOfModules.unitHomEquiv _ s).eval (op ⊤)),
-        isFiniteLocallyFreeOfRank_zeroScheme_of_isGenerator f σ hσ hPerfBC T'.hom _ s hs⟩ :
+        isFiniteLocallyFreeOfRank_zeroScheme_of_isGenerator f σ hσ T'.hom _ s hs⟩ :
         Stacks.Hilbert.HilbertFamily (Over.mk f) T' (genus f)) =
       Stacks.Picard.schemePullbackClass (baseChangeMap f g) c := by
   have hreg := (isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection _ _ _).1
-    (isRelativeEffectiveCartierDivisor_zeroScheme_of_isGenerator f σ hσ hPerfBC T'.hom _ s hs).1.1
+    (isRelativeEffectiveCartierDivisor_zeroScheme_of_isGenerator f σ hσ T'.hom _ s hs).1.1
   refine Eq.trans ?_ (schemePullbackClass_eq_picardClass_pullback _ _).symm
   exact (Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).2
     ⟨(invertibleSheafIsoZeroSchemeOfIsRegularSection _ _ hreg).symm⟩
@@ -493,7 +457,7 @@ theorem exists_map_universalClass_eq
       ((congrArg (Stacks.Picard.schemePullbackClass p.left) (hzero i)).trans
         (map_zero (Stacks.Picard.schemePullbackClassHom p.left))))
   set Rr := Stacks.Picard.picardRepresentative (pullback f T.hom).toRingedSpace
-    (c : kernelAt f σ hσ T).1
+    (c : kernelAt f σ hσ T).val
   have hgen : ∀ i : 𝒰.I₀, ∃ s, PushforwardGenerator.IsGenerator
       (pullback.snd f (coverObj T 𝒰 i).hom).toLRSHom.toShHom
       ((modulePullback (baseChangeMap f (coverHom T 𝒰 i)).toLRSHom.toShHom).obj Rr.obj) s := by
@@ -511,16 +475,16 @@ theorem exists_map_universalClass_eq
   obtain ⟨m, hmdef⟩ : ∃ m : ∀ i : 𝒰.I₀, coverObj T 𝒰 i ⟶ H, ∀ i, hH.family (m i) =
       ⟨zeroScheme (pullback f (coverObj T 𝒰 i).hom) _
         ((SheafOfModules.unitHomEquiv _ (s i)).eval (op ⊤)),
-        isFiniteLocallyFreeOfRank_zeroScheme_of_isGenerator f σ hσ hPerfBC _ _ (s i) (hs i)⟩ :=
+        isFiniteLocallyFreeOfRank_zeroScheme_of_isGenerator f σ hσ _ _ (s i) (hs i)⟩ :=
     ⟨fun i => hH.family.symm _, fun i => Equiv.apply_symm_apply _ _⟩
   have hmcls : ∀ i, familyClass f (hH.family (m i)) =
-      Stacks.Picard.schemePullbackClass (baseChangeMap f (coverHom T 𝒰 i)) c.1 := by
+      Stacks.Picard.schemePullbackClass (baseChangeMap f (coverHom T 𝒰 i)) c.val := by
     intro i
     rw [hmdef i]
-    exact familyClass_zeroScheme_eq f σ hσ hPerfBC (coverHom T 𝒰 i) c.1 (s i) (hs i)
+    exact familyClass_zeroScheme_eq f σ hσ (coverHom T 𝒰 i) c.val (s i) (hs i)
   have hcomp : ∀ (i : 𝒰.I₀) {W : Over (Spec (.of k))} (p : W ⟶ coverObj T 𝒰 i),
       familyClass f (hH.family (p ≫ m i)) =
-        Stacks.Picard.schemePullbackClass (baseChangeMap f (p ≫ coverHom T 𝒰 i)) c.1 := by
+        Stacks.Picard.schemePullbackClass (baseChangeMap f (p ≫ coverHom T 𝒰 i)) c.val := by
     intro i W p
     rw [baseChangeMap_comp, ← Stacks.Picard.schemePullbackClass_comp, ← hmcls i]
     exact familyClass_family_comp f hH (m i) p
@@ -531,7 +495,7 @@ theorem exists_map_universalClass_eq
     have h₂ := hcomp j (coverOverlapSnd T 𝒰 i j)
     rw [← coverOverlap_condition] at h₂
     exact congrArg CommaMorphism.left (eq_of_familyClass_eq f σ hσ hPerfBC hH
-      (coverOverlapFst T 𝒰 i j ≫ coverHom T 𝒰 i) c.1 M eM eu _ _
+      (coverOverlapFst T 𝒰 i j ≫ coverHom T 𝒰 i) c.val M eM eu _ _
       (hcomp i (coverOverlapFst T 𝒰 i j)) h₂)
   obtain ⟨mm, hmi⟩ : ∃ mm : T ⟶ H, ∀ i, coverHom T 𝒰 i ≫ mm = m i := by
     let mleft := 𝒰.glueMorphisms (fun i => (m i).left) hglue
@@ -596,7 +560,7 @@ theorem rankOneLocus_representable_by_open_of_hilbert
     ∃ W : H.left.Opens, ∀ T : Over (Spec (.of k)),
       ∃ e : {m : T ⟶ H // ∃ h : T.left ⟶ W.toScheme, h ≫ W.ι = m.left} ≃ rankOneLocus f σ hσ T,
         ∀ m, (e m : (picardFunctor f σ hσ).obj (op T)) =
-          (picardFunctor f σ hσ).map m.1.op (universalClass f σ hσ hH) := by
+          (picardFunctor f σ hσ).map m.val.op (universalClass f σ hσ hH) := by
   have : IsProper f := inferInstance
   have : Flat f := inferInstance
   have : LocallyOfFinitePresentation f := inferInstance
@@ -604,15 +568,16 @@ theorem rankOneLocus_representable_by_open_of_hilbert
   let Φ : {m : T ⟶ H // ∃ h : T.left ⟶ (rankOneOpen f σ hσ H (universalClass f σ hσ hH)).toScheme,
       h ≫ (rankOneOpen f σ hσ H (universalClass f σ hσ hH)).ι = m.left} →
       rankOneLocus f σ hσ T := fun m =>
-    ⟨_, (map_mem_rankOneLocus_iff f σ hσ hPerfBC hRankOpen H (universalClass f σ hσ hH) m.1).2 m.2⟩
+    ⟨_, (map_mem_rankOneLocus_iff f σ hσ hPerfBC hRankOpen H (universalClass f σ hσ hH) m.val).2
+        m.property⟩
   have hinj : Function.Injective Φ := fun m₁ m₂ h =>
-    Subtype.ext (eq_of_map_universalClass_eq f σ hσ hPerfBC hH m₁.1 m₂.1 (Φ m₁).2
+    Subtype.ext (eq_of_map_universalClass_eq f σ hσ hPerfBC hH m₁.val m₂.val (Φ m₁).property
       (congrArg Subtype.val h))
   have hsurj : Function.Surjective Φ := by
     intro c
-    obtain ⟨m, hm⟩ := exists_map_universalClass_eq f σ hσ hPerfBC hH c.1 c.2
+    obtain ⟨m, hm⟩ := exists_map_universalClass_eq f σ hσ hPerfBC hH c.val c.property
     refine ⟨⟨m, (map_mem_rankOneLocus_iff f σ hσ hPerfBC hRankOpen H (universalClass f σ hσ hH) m).1
-      (hm ▸ c.2)⟩, Subtype.ext hm⟩
+      (hm ▸ c.property)⟩, Subtype.ext hm⟩
   exact ⟨Equiv.ofBijective Φ ⟨hinj, hsurj⟩, fun m => rfl⟩
 
 end AlgebraicGeometry.RigidifiedPicard

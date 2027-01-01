@@ -375,9 +375,9 @@ theorem isQuasiSeparatedOver_of_isQuasiSeparatedOver_changeBase
   have hprop := (isQuasiSeparated_iff_forall B S' hS' (Stack.structureMorphism B S' hS'
     (Stack.changeBaseAlgebraicStack B S S' hS hS' g 𝒳))).1 h𝒳
     (Over.mk (U.hom ≫ g)) y' hy' F hF he'
-  exact ⟨Space.isQuasiCompact_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
+  exact ⟨Space.isQuasiCompact_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
       U.hom S' hS' g _ rfl F hF hprop.1,
-    Space.isQuasiSeparated_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
+    Space.isQuasiSeparated_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
       U.hom S' hS' g _ rfl F hF hprop.2⟩
 
 /-- **Stacks 050N, part (4): a quasi-separated algebraic stack is quasi-separated over its

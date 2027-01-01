@@ -190,9 +190,9 @@ theorem exists_factorization_of_openComplement_and_completion
       (fun V : Scheme.{u} => IsLocallyNoetherian V))
     (hgmono : Mono g) (hgft : Space.IsLocallyOfFiniteType B S hS g)
     (hopen : ∃ v : ((Space.openSubspacesOrderIso B S hS X hX).symm
-        ⟨Tᶜ, hT.isOpen_compl⟩).1.toFunctor ⟶ Z,
+        ⟨Tᶜ, hT.isOpen_compl⟩).val.toFunctor ⟶ Z,
       v ≫ g = ((Space.openSubspacesOrderIso B S hS X hX).symm
-        ⟨Tᶜ, hT.isOpen_compl⟩).1.ι ≫ f)
+        ⟨Tᶜ, hT.isOpen_compl⟩).val.ι ≫ f)
     (hcompletion : ∃ v : (Space.completionSubfunctor B S hS X T).toFunctor ⟶
         Z ⋙ uliftFunctor.{u + 1},
       v ≫ Functor.whiskerRight g uliftFunctor.{u + 1} =
@@ -203,7 +203,7 @@ theorem exists_factorization_of_openComplement_and_completion
   set Uo := (Space.openSubspacesOrderIso B S hS X hX).symm ⟨Tᶜ, hT.isOpen_compl⟩ with hUo
   obtain ⟨vCompletion, hvCompletion⟩ := hcompletion
   obtain ⟨vOpen, hvOpen⟩ := hopen
-  have hUrange : Set.range (Space.pointsMap B S hS Uo.1.toFunctor Uo.1.ι) = Tᶜ := by
+  have hUrange : Set.range (Space.pointsMap B S hS Uo.val.toFunctor Uo.val.ι) = Tᶜ := by
     rw [← Space.openSubspacesOrderIso_apply B S hS X hX Uo, hUo]
     simp
   -- The fibre product and its projection.
@@ -228,8 +228,8 @@ theorem exists_factorization_of_openComplement_and_completion
     exact ⟨pullback.lift i z hz.symm, pullback.lift_fst _ _ _⟩
   -- So does the open complement, through the other hypothesis.
   obtain ⟨ell, hell⟩ :
-      ∃ w : Uo.1.toFunctor ⟶ pullback f g, w ≫ pullback.fst f g = Uo.1.ι :=
-    ⟨pullback.lift Uo.1.ι vOpen hvOpen.symm, pullback.lift_fst _ _ _⟩
+      ∃ w : Uo.val.toFunctor ⟶ pullback f g, w ≫ pullback.fst f g = Uo.val.ι :=
+    ⟨pullback.lift Uo.val.ι vOpen hvOpen.symm, pullback.lift_fst _ _ _⟩
   -- The projection is étale at every point.
   have hUnramAt : ∀ y, Space.IsUnramifiedAt B S hS (pullback.fst f g) y :=
     ((Space.isUnramified_tfae B S hS hE hX (pullback.fst f g)).out 1 2).mp hUnram
@@ -258,7 +258,7 @@ theorem exists_factorization_of_openComplement_and_completion
       by_cases hx : Space.pointsMap B S hS (pullback f g) (pullback.fst f g) x ∈ T
       · exact key β (hβrange T hx)
       · obtain ⟨βU, hβU⟩ := (Space.factorsThrough_openSubspace_iff_points B S hS hX
-          (isAlgebraicSpace_yoneda B S hS V') Uo.1 Uo.2 β).2
+          (isAlgebraicSpace_yoneda B S hS V') Uo.val Uo.property β).2
           (by rw [hUrange]; exact hβrange Tᶜ hx)
         exact ⟨βU ≫ ell, by rw [Category.assoc, hell, hβU]⟩
     refine ⟨γ, ?_, hγ⟩

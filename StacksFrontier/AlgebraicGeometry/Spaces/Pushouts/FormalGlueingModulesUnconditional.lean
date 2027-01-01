@@ -38,6 +38,9 @@ theorems of `FormalGlueingModulesQuasicoherence.lean`. The adjunction is
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -53,7 +56,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `F` goes to `(F|_U, f^*F, can)`. -/
 @[stacks 0AEW "the functor, with no hypothesis"]
 def glueingModulesFunctor :
-    QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2 ⥤ D.moduleGlueingData :=
+    QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property ⥤ D.moduleGlueingData :=
   ObjectProperty.lift _ D.quasicoherentGlueingDiagram fun M ↦
     ⟨D.isIso_quasicoherentGlueingDiagram_obj_hom M,
       isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS D.openImmersion
@@ -65,14 +68,14 @@ def glueingModulesFunctor :
 `M`. -/
 @[simp]
 theorem glueingModulesFunctor_obj_obj
-    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+    (M : QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     (D.glueingModulesFunctor.obj M).obj = D.quasicoherentGlueingDiagram.obj M := rfl
 
 /-- The underlying morphism of `glueingModulesFunctor` at `a` is `quasicoherentGlueingDiagram`
 at `a`. -/
 @[simp]
 theorem glueingModulesFunctor_map_hom
-    {M N : QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2} (a : M ⟶ N) :
+    {M N : QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property} (a : M ⟶ N) :
     InducedCategory.Hom.hom (D.glueingModulesFunctor.map a) =
       D.quasicoherentGlueingDiagram.map a := rfl
 
@@ -95,7 +98,7 @@ theorem isQuasicoherentOnSite_glueingKernelDiagram_obj_of_quasicoherent
 `(H, G, φ) ↦ Ker(j_*H ⊕ f_*G ⟶ (f ∘ j')_*(G|_V))`. -/
 @[stacks 0AEX "the functor, with no hypothesis"]
 def glueingKernelFunctor :
-    D.moduleGlueingData ⥤ QuasicoherentSheaves.{u, u} B S hS D.spaceX.1 D.spaceX.2 :=
+    D.moduleGlueingData ⥤ QuasicoherentSheaves.{u, u} B S hS D.spaceX.obj D.spaceX.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ D.glueingKernelDiagram) fun t ↦
     D.isQuasicoherentOnSite_glueingKernelDiagram_obj_of_quasicoherent t.obj
       t.property.2.1 t.property.2.2

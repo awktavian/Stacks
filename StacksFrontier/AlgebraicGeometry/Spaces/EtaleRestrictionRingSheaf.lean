@@ -162,10 +162,10 @@ the nose.  It is why the transported ring operations are literally the ring oper
 structure sheaf of `V`, and hence why
 `Stacks.Sheaves.ToposPullback.restrictionRingIso` applies here. -/
 theorem smallEtaleSetRestriction_comp_sectionsFunctor (h : U ⟶ V) (hh : IsEtale B S hS h.hom)
-    (W : (SmallEtale B S hS U.1)ᵒᵖ) :
+    (W : (SmallEtale B S hS U.obj)ᵒᵖ) :
     smallEtaleSetRestriction B S hS h hh ⋙
-        sectionsFunctor (SmallEtale.topology B S hS U.1) W =
-      sectionsFunctor (SmallEtale.topology B S hS V.1)
+        sectionsFunctor (SmallEtale.topology B S hS U.obj) W =
+      sectionsFunctor (SmallEtale.topology B S hS V.obj)
         (Opposite.op ((smallEtalePostcomp B S hS h hh).obj W.unop)) :=
   rfl
 
@@ -177,7 +177,7 @@ Both are the restriction along small étale postcomposition of the sheaf of regu
 `rfl`.  It is what makes the isomorphism below land on `𝒪_U`. -/
 theorem ringSheaf_pullbackRingSheaf_smallEtaleSetRestriction (h : U ⟶ V)
     (hh : IsEtale B S hS h.hom) :
-    ringSheaf (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS U.1)
+    ringSheaf (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS U.obj)
         (smallEtaleSetRestriction B S hS h hh) (structureRingSheaf B S hS V)) =
       structureSetSheaf B S hS U :=
   rfl
@@ -195,16 +195,16 @@ the named form adds is the six explicit universes of
 `AlgebraicGeometry.Space.structureRingSheaf`, which holds because restricting the sheaf of
 regular functions along postcomposition leaves it unchanged. -/
 noncomputable def etaleRestrictionRingSheafIso (h : U ⟶ V) (hh : IsEtale B S hS h.hom) :
-    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS U.1)
+    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS U.obj)
         (smallEtaleSetRestriction B S hS h hh) (structureRingSheaf B S hS V) ≅
       structureRingSheaf B S hS U :=
-  restrictionRingIso (SmallEtale.topology B S hS U.1) (SmallEtale.topology B S hS V.1)
+  restrictionRingIso (SmallEtale.topology B S hS U.obj) (SmallEtale.topology B S hS V.obj)
     (smallEtalePostcomp B S hS h hh) (structureRingSheaf B S hS V)
 
 /-- The forward map of `AlgebraicGeometry.Space.etaleRestrictionRingSheafIso`: the identity on
 sections, read as a morphism of sheaves of rings. -/
 noncomputable def etaleRestrictionRingSheafHom (h : U ⟶ V) (hh : IsEtale B S hS h.hom) :
-    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS U.1)
+    pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS U.obj)
         (smallEtaleSetRestriction B S hS h hh) (structureRingSheaf B S hS V) ⟶
       structureRingSheaf B S hS U :=
   (etaleRestrictionRingSheafIso B S hS h hh).hom
@@ -225,10 +225,10 @@ underlying sheaves of sets, not merely an isomorphism.
 
 This is `Stacks.Sheaves.ToposPullback.restrictionRingIso_hom_ringSheafMap`. -/
 theorem forgetRing_etaleRestrictionRingSheafHom (h : U ⟶ V) (hh : IsEtale B S hS h.hom) :
-    (sheafCompose (SmallEtale.topology B S hS U.1) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS U.obj) (forget RingCat.{u})).map
         (etaleRestrictionRingSheafHom B S hS h hh) = 𝟙 (structureSetSheaf B S hS U) :=
-  restrictionRingIso_hom_ringSheafMap (SmallEtale.topology B S hS U.1)
-    (SmallEtale.topology B S hS V.1) (smallEtalePostcomp B S hS h hh)
+  restrictionRingIso_hom_ringSheafMap (SmallEtale.topology B S hS U.obj)
+    (SmallEtale.topology B S hS V.obj) (smallEtalePostcomp B S hS h hh)
     (structureRingSheaf B S hS V)
 
 /-- The *inverse* of `AlgebraicGeometry.Space.etaleRestrictionRingSheafIso` is also the identity
@@ -239,10 +239,10 @@ the module-level step of Equation 03LW consumes, since that step restricts scala
 inverse; an isomorphism produced from a reflection-of-isomorphisms argument instead would have an
 inverse that nothing describes. -/
 theorem forgetRing_etaleRestrictionRingSheafIso_inv (h : U ⟶ V) (hh : IsEtale B S hS h.hom) :
-    (sheafCompose (SmallEtale.topology B S hS U.1) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS U.obj) (forget RingCat.{u})).map
         (etaleRestrictionRingSheafIso B S hS h hh).inv = 𝟙 (structureSetSheaf B S hS U) :=
-  restrictionRingIso_inv_ringSheafMap (SmallEtale.topology B S hS U.1)
-    (SmallEtale.topology B S hS V.1) (smallEtalePostcomp B S hS h hh)
+  restrictionRingIso_inv_ringSheafMap (SmallEtale.topology B S hS U.obj)
+    (SmallEtale.topology B S hS V.obj) (smallEtalePostcomp B S hS h hh)
     (structureRingSheaf B S hS V)
 
 /-- The comparison `AlgebraicGeometry.Space.etaleRestrictionRingSheafHom` is an isomorphism, it

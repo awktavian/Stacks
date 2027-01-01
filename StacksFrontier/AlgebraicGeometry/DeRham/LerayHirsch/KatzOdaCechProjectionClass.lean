@@ -214,17 +214,19 @@ variable [IsAffine Y] [IsAffine S] [Smooth f] {ι : Type u} (U : ι → X.Opens)
 /-- The projection of a cochain to forms relative to `Y`, read on the slice, is `relSections`
 componentwise. -/
 theorem sliceTot_projHom (n : ℤ) (x : TotX U (f ≫ g).sectionsDeRhamComplex n)
-    (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι) :
+    (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι) :
     sliceTot f U hU n ((Stacks.KatzOda.Cech.projHom (chartData f g U haff)
         (formsDataTotal f g U haff) (formsDataRel f g U haff)).totAddHom n x) i t =
-      relSections f g i.1.2 (inter (coverObject U hU) t).left (sliceTot (f ≫ g) U hU n x i t) := by
-  change (Scheme.Hom.relativeDifferentialForms f (i.1.2 : ℤ)).presheaf.map
+      relSections f g i.val.2 (inter (coverObject U hU) t).left (sliceTot (f ≫ g) U hU n x
+          i t) := by
+  change (Scheme.Hom.relativeDifferentialForms f (i.val.2 : ℤ)).presheaf.map
       (homOfLE (le_of_eq (interOver_left_eq U (fun _ => le_top) t))).op
       (Stacks.KatzOda.Cech.projAt (chartData f g U haff) (formsDataTotal f g U haff)
-        (formsDataRel f g U haff) i.1.2 t (x i t)) = _
+        (formsDataRel f g U haff) i.val.2 t (x i t)) = _
   rw [projAt_eq_relSections]
-  exact relSections_restrict f g i.1.2 _ _
+  exact relSections_restrict f g i.val.2 _ _
 
+omit [IsAffine Y] [IsAffine S] [Smooth f] [Fintype ι] [DecidableEq ι] in
 /-- The canonical map of de Rham complexes, read in the elementwise total complexes. -/
 theorem cechNatIso_hom_cech_relPushforwardInt (n : ℤ)
     (x : TotX U (f ≫ g).sectionsDeRhamComplex n) :
@@ -257,11 +259,12 @@ theorem totMap_pushSectionsIso_relPushforwardInt (n : ℤ)
         (chartData f g U haff) (formsDataTotal f g U haff)
         (formsDataRel f g U haff)).totAddHom n x)) := by
   funext i t
-  refine (slice_relPushforwardInt_apply f g i.1.2 (inter (coverObject U hU) t)
+  refine (slice_relPushforwardInt_apply f g i.val.2 (inter (coverObject U hU) t)
     (sliceTot (f ≫ g) U hU n x i t)).trans ?_
-  exact congrArg (((sliceToNat f).f i.1.2).app (op (inter (coverObject U hU) t))).hom
+  exact congrArg (((sliceToNat f).f i.val.2).app (op (inter (coverObject U hU) t))).hom
     (sliceTot_projHom f g U hU haff n x i t).symm
 
+omit [IsAffine Y] [IsAffine S] [Smooth f] [Fintype ι] [DecidableEq ι] in
 /-- The comparison `ecl`, applied to the image of a cochain under the canonical map of de Rham
 complexes and read in the elementwise total complexes, is the image of the cochain read on the
 slice under the canonical map of de Rham complexes and the identification of the sections. -/

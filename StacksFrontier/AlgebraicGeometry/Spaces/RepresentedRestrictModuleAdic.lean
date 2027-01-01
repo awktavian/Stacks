@@ -75,13 +75,15 @@ transformations lift along a functor fully faithful on a full subcategory).
 * [Stacks Project, Tag 0GN7](https://stacks.math.columbia.edu/tag/0GN7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace Stacks.CategoryTheory
 
@@ -220,9 +222,9 @@ variable (𝓘 : (SheafOfModules.unit.{u}
     (M : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     (Ibar : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData)
     (hIbar : ∀ O : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
-      Ideal.map (selfOpensRingHom B S hS U O.1) (Ibar.ideal O) =
+      Ideal.map (selfOpensRingHom B S hS U O.val) (Ibar.ideal O) =
         chartSectionIdeal B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) 𝓘
-          ((selfOpensFunctor B S hS U).obj O.1))
+          ((selfOpensFunctor B S hS U).obj O.val))
     (k : ℕ)
 
 include hIbar in
@@ -233,24 +235,24 @@ theorem pow_smul_top_representedRestrictModule_eq_bot
     (N : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U))
     (hN : IsPowAnnihilated B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) 𝓘 k N)
     (O : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
-    Ibar.ideal O ^ k • (⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj U, O.1)
-      Γ((representedRestrictModule B S hS U).obj N, O.1)) = ⊥ := by
+    Ibar.ideal O ^ k • (⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj U, O.val)
+      Γ((representedRestrictModule B S hS U).obj N, O.val)) = ⊥ := by
   refine eq_bot_iff.mpr (Submodule.smul_le.mpr fun r hr y _ => ?_)
-  have hr' : selfOpensRingHom B S hS U O.1 r ∈
-      Ideal.map (selfOpensRingHom B S hS U O.1) (Ibar.ideal O ^ k) :=
+  have hr' : selfOpensRingHom B S hS U O.val r ∈
+      Ideal.map (selfOpensRingHom B S hS U O.val) (Ibar.ideal O ^ k) :=
     Ideal.mem_map_of_mem _ hr
   rw [Ideal.map_pow, hIbar O] at hr'
   rw [Submodule.mem_bot]
-  exact hN ((selfOpensFunctor B S hS U).obj O.1) _ hr' y
+  exact hN ((selfOpensFunctor B S hS U).obj O.val) _ hr' y
 
 include hIbar in
 /-- **The restriction of `M / 𝓘 ^ k M` is annihilated by `Ī ^ k` over every affine open.** -/
 theorem pow_smul_top_representedRestrictModule_idealPowerQuotient_eq_bot
     (O : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
-    Ibar.ideal O ^ k • (⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj U, O.1)
+    Ibar.ideal O ^ k • (⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj U, O.val)
       Γ((representedRestrictModule B S hS U).obj
         (idealPowerQuotient B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) 𝓘 k M),
-        O.1)) = ⊥ :=
+        O.val)) = ⊥ :=
   pow_smul_top_representedRestrictModule_eq_bot B S hS U 𝓘 Ibar hIbar k _
     (isPowAnnihilated_idealPowerQuotient B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
       𝓘 k M) O
@@ -310,7 +312,7 @@ theorem injective_representedRestrictModuleQuotientHom_app
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules) (hM : M.IsQuasicoherentOnSite)
     (O : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
     Function.Injective
-      ((representedRestrictModuleQuotientHom B S hS U 𝓘 M Ibar hIbar k).val.app (op O.1)) := by
+      ((representedRestrictModuleQuotientHom B S hS U 𝓘 M Ibar hIbar k).val.app (op O.val)) := by
   have hMc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U) M hM
   have : ((representedRestrictModule B S hS U).obj M).IsQuasicoherent :=
@@ -321,31 +323,31 @@ theorem injective_representedRestrictModuleQuotientHom_app
     (cokernel.π (C := ((BigFppfOver.toScheme B S hS).obj U).Modules)
       (Stacks.Algebraization.idealPowerMultiple Ibar k
         ((representedRestrictModule B S hS U).obj M)).ι) inferInstance O z
-  have h0 := congrArg (fun φ => φ.val.app (op O.1) x)
+  have h0 := congrArg (fun φ => φ.val.app (op O.val) x)
     (π_comp_representedRestrictModuleQuotientHom B S hS U 𝓘 M Ibar hIbar k)
   have h1 : (cokernel.π (idealPowerMultiple B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U) 𝓘 k M).ι).val.app
-      (op ((selfOpensFunctor B S hS U).obj O.1)) x = 0 :=
+      (op ((selfOpensFunctor B S hS U).obj O.val)) x = 0 :=
     h0.symm.trans hz
-  have h2 : (x : M.val.obj (op ((selfOpensFunctor B S hS U).obj O.1))) ∈
+  have h2 : (x : M.val.obj (op ((selfOpensFunctor B S hS U).obj O.val))) ∈
       chartSectionIdeal B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) 𝓘
-          ((selfOpensFunctor B S hS U).obj O.1) ^ k •
+          ((selfOpensFunctor B S hS U).obj O.val) ^ k •
         (⊤ : Submodule (chartRing B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
-          ((selfOpensFunctor B S hS U).obj O.1))
-          (M.val.obj (op ((selfOpensFunctor B S hS U).obj O.1)))) := by
+          ((selfOpensFunctor B S hS U).obj O.val))
+          (M.val.obj (op ((selfOpensFunctor B S hS U).obj O.val)))) := by
     rw [← ker_val_app_idealPowerQuotient_π B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U) 𝓘 hIcart M hMc k
-      (V := (selfOpensFunctor B S hS U).obj O.1) O.2]
+      (V := (selfOpensFunctor B S hS U).obj O.val) O.property]
     exact h1
-  have h3 : x ∈ Ibar.ideal O ^ k • (⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj U, O.1)
-      Γ((representedRestrictModule B S hS U).obj M, O.1)) := by
+  have h3 : x ∈ Ibar.ideal O ^ k • (⊤ : Submodule Γ((BigFppfOver.toScheme B S hS).obj U, O.val)
+      Γ((representedRestrictModule B S hS U).obj M, O.val)) := by
     refine Stacks.Submodule.mem_pow_smul_top_of_mem_map_pow_smul_top
       (R' := chartRing B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
-        ((selfOpensFunctor B S hS U).obj O.1))
-      (M := Γ((representedRestrictModule B S hS U).obj M, O.1))
-      (M' := M.val.obj (op ((selfOpensFunctor B S hS U).obj O.1)))
-      (selfOpensRingHom B S hS U O.1)
-      (bijective_selfOpensRingHom B S hS U O.1).2 (AddEquiv.refl _)
+        ((selfOpensFunctor B S hS U).obj O.val))
+      (M := Γ((representedRestrictModule B S hS U).obj M, O.val))
+      (M' := M.val.obj (op ((selfOpensFunctor B S hS U).obj O.val)))
+      (selfOpensRingHom B S hS U O.val)
+      (bijective_selfOpensRingHom B S hS U O.val).2 (AddEquiv.refl _)
       (fun r y => rfl) (Ibar.ideal O) k ?_
     exact (hIbar O).symm ▸ h2
   rw [← Stacks.Algebraization.idealPowerMultiple_toSubmodule_obj_affine] at h3
@@ -357,7 +359,7 @@ theorem surjective_representedRestrictModuleQuotientHom_app
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules) (hM : M.IsQuasicoherentOnSite)
     (O : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
     Function.Surjective
-      ((representedRestrictModuleQuotientHom B S hS U 𝓘 M Ibar hIbar k).val.app (op O.1)) := by
+      ((representedRestrictModuleQuotientHom B S hS U 𝓘 M Ibar hIbar k).val.app (op O.val)) := by
   have hMc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U) M hM
   have : ((representedRestrictModule B S hS U).obj M).IsQuasicoherent :=
@@ -365,10 +367,10 @@ theorem surjective_representedRestrictModuleQuotientHom_app
   intro y
   obtain ⟨x, hx⟩ := surjective_val_app_idealPowerQuotient_π B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U) 𝓘 hIcart M hMc k
-    (V := (selfOpensFunctor B S hS U).obj O.1) O.2 y
+    (V := (selfOpensFunctor B S hS U).obj O.val) O.property y
   refine ⟨(cokernel.π (Stacks.Algebraization.idealPowerMultiple Ibar k
-      ((representedRestrictModule B S hS U).obj M)).ι).val.app (op O.1) x, ?_⟩
-  have h := congrArg (fun φ => φ.val.app (op O.1) x)
+      ((representedRestrictModule B S hS U).obj M)).ι).val.app (op O.val) x, ?_⟩
+  have h := congrArg (fun φ => φ.val.app (op O.val) x)
     (π_comp_representedRestrictModuleQuotientHom B S hS U 𝓘 M Ibar hIbar k)
   exact h.trans hx
 
@@ -505,7 +507,7 @@ noncomputable def fullyFaithfulRepresentedRestrictCoherent
 
 /-- **Restriction to the representing scheme is essentially surjective on coherent modules**: a
 coherent `𝒪_T`-module `G` is the restriction of `G^a`. -/
-instance essSurj_representedRestrictCoherent
+theorem essSurj_representedRestrictCoherent
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)] :
     (representedRestrictCoherent B S hS U).EssSurj where
   mem_essImage G :=
@@ -515,12 +517,16 @@ instance essSurj_representedRestrictCoherent
         (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
           G.obj).1)⟩⟩
 
+attribute [local instance] AlgebraicGeometry.Space.essSurj_representedRestrictCoherent
+
 /-- Restriction to the representing scheme is an equivalence `Coh(yoneda.obj U) ≌ Coh(𝒪_T)`. -/
-instance isEquivalence_representedRestrictCoherent
+theorem isEquivalence_representedRestrictCoherent
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)] :
     (representedRestrictCoherent B S hS U).IsEquivalence where
   faithful := (fullyFaithfulRepresentedRestrictCoherent B S hS U).faithful
   full := (fullyFaithfulRepresentedRestrictCoherent B S hS U).full
+
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_representedRestrictCoherent
 
 /-! ### Coherent adic systems -/
 
@@ -532,9 +538,9 @@ variable (𝓘 : (SheafOfModules.unit.{u}
     (hI : 𝓘.toSheafOfModules.IsQuasicoherentOnSite)
     (Ibar : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData)
     (hIbar : ∀ O : ((BigFppfOver.toScheme B S hS).obj U).affineOpens,
-      Ideal.map (selfOpensRingHom B S hS U O.1) (Ibar.ideal O) =
+      Ideal.map (selfOpensRingHom B S hS U O.val) (Ibar.ideal O) =
         chartSectionIdeal B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U) 𝓘
-          ((selfOpensFunctor B S hS U).obj O.1))
+          ((selfOpensFunctor B S hS U).obj O.val))
 
 include hI hIbar in
 /-- **The restriction to the representing scheme of a coherent `𝓘`-adic system is a coherent

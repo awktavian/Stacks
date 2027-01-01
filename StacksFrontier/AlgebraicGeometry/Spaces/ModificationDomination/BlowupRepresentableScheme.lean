@@ -89,7 +89,7 @@ theorem exists_iso_schemeSpace_blowUpObj_of_finitePresentation (T : BigFppfOver 
     AlgebraicGeometry.hasSheafify_bigFppfOver B S hS
   have hpre := preimageClosedSubspace_id_closedSubspaceOfIdeal T K
   have hZfp' : IsFinitePresentation B S hS
-      (preimageClosedSubspace (𝟙 (schemeSpace T)) (closedSubspaceOfIdeal T K)).1.ι := by
+      (preimageClosedSubspace (𝟙 (schemeSpace T)) (closedSubspaceOfIdeal T K)).val.ι := by
     rw [hpre]
     exact isFinitePresentation_closedSubspaceOfIdeal T K hK
   have hcU := contains_reesChartSituation_centreIdeal _ hZfp' (selfPresentation B S hS T)

@@ -215,8 +215,8 @@ the structure sheaf is the pullback of the inclusion followed by the structure-s
 being the inverse of `AlgebraicGeometry.Space.representedAssociatedModulePullbackIso` and the
 vertical arrows `AlgebraicGeometry.Space.definingIdealSheafIsoRepresented`. -/
 theorem representedAssociatedModule_idealComparison
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS ⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ Z ≫
         representedSpaceMap B S hS g =
       f ≫ subspaceInclusion B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ Z')
@@ -316,8 +316,8 @@ sectionwise presentation of the two ideal sheaves, to
 `AlgebraicGeometry.Space.idealSheafMap` of the square of closed subspaces, the vertical arrows
 being `AlgebraicGeometry.Space.definingIdealSheafIsoRepresented`. -/
 theorem representedAssociatedModule_idealSheafMap_square
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS ⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ Z ≫
         representedSpaceMap B S hS g =
       f ≫ subspaceInclusion B S hS ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ Z')

@@ -126,7 +126,7 @@ theorem representingMap_preHom_comp_snd
       𝒳.val.p (presheafOfCategories (F ⋙ typeToCat)).p)
     {U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (a : fibredCategory B S hS U ⟶ 𝒳) (b : fibredCategory B S hS V ⟶ 𝒴) (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f)
+    (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f)
     (Q : Bicategory.TwoCommSq b f)
     (k : Bicategory.TwoCommSq.PreHom (diagramCone B S hS f a b h η) Q)
     (T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -153,7 +153,7 @@ theorem representingMap_preHom_comp_fst
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     {U V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (a : fibredCategory B S hS U ⟶ 𝒳) (b : fibredCategory B S hS V ⟶ 𝒴) (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b ≅ a ≫ f)
+    (η : (associatedMap B S hS h).val ≫ b ≅ a ≫ f)
     (Q : Bicategory.TwoCommSq b f)
     (k : Bicategory.TwoCommSq.PreHom (diagramCone B S hS f a b h η) Q)
     (T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)

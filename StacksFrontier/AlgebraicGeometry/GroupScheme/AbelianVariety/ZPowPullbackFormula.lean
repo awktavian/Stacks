@@ -303,7 +303,7 @@ theorem pullbackPicardClass_zpow_eq {B : Over (Spec (.of k))} (f : B ⟶ A) (n :
 
 where `[n] : A → A` is multiplication by `n`, the `n`th power of the identity in the group
 `A ⟶ A` of morphisms into the group object, and `[-1] = ι` is inversion. Both divisions are
-exact (`Stacks.Groupoids.two_dvd_mul_succ`). -/
+exact (`Int.two_dvd_mul_add_one`). -/
 @[stacks 0BFF]
 theorem nonempty_zpowId_pullback_iso_of_isAbelianVariety (n : ℤ) :
     Nonempty (pullbackOver ((𝟙 A : A ⟶ A) ^ n) L ≅

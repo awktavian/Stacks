@@ -3,6 +3,7 @@ module
 public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryComparisons
 public import StacksFrontier.Algebra.Homology.DerivedCategory.MapDerivedCategoryHomologyCompare
 public import StacksFrontier.Topology.Sheaves.Cohomology.ModulePushforwardComparison.HigherDirectImages
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Pushing forward and forgetting, on unbounded derived categories
@@ -52,6 +53,10 @@ The two evaluations of those comparisons at the image of a cochain complex,
 `StacksFrontier/Algebra/Homology/DerivedCategory/MapDerivedCategoryComparisons.lean`, beside the
 definitions they evaluate.
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 

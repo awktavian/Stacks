@@ -97,6 +97,13 @@ In the namespace `Crystalline.GlobalCrystallineSituation.SmallSite`:
 * [Stacks Project, Tag 070E](https://stacks.math.columbia.edu/tag/070E)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
@@ -424,7 +431,7 @@ theorem surjective_wholeSpaceSystem_level_map_of_abelian [IsAffine S.X] [IsAffin
     (hp : IsNilpotent (S.p : Γ(S.X, ⊤)))
     (G : Sheaf (smallTopology S) AddCommGrpCat.{u + 1})
     (hG : HasSurjectiveWholeSpaceTransitions G) (n e : ℕ) :
-    Function.Surjective (ConcreteCategory.hom (G.val.map
+    Function.Surjective (ConcreteCategory.hom (G.obj.map
       (((wholeSpaceSystem S hp).obj (op ⦋n⦌)).map (homOfLE (Nat.le_succ e))).op)) :=
   hG _ _ _
     (isClosedImmersion_targetHom_inverse_map hp _

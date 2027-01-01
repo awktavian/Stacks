@@ -101,7 +101,7 @@ theorem exists_supportSet_eq_compl_blowUpObj_dominating (V : BigFppfOver B S hS)
       W (TopologicalSpace.NoetherianSpace.isCompact _)
   refine ⟨K, hKfp, hKsupp, ?_⟩
   have hbl := isBlowupAlong_schemeSpaceMap_blowUpObjHom V K hKfp
-  have hZpts : subspacePointSet B S hS (yoneda.obj V) (closedSubspaceOfIdeal V K).1 =
+  have hZpts : subspacePointSet B S hS (yoneda.obj V) (closedSubspaceOfIdeal V K).val =
       (subspacePointSet B S hS (yoneda.obj V) U)ᶜ := by
     rw [hUdef, subspacePointSet_closedSubspaceOfIdeal, subspacePointSet,
       range_pointsMap_ι_openSubspaceOfPoints, ← Set.preimage_compl]
@@ -175,7 +175,7 @@ theorem exists_isProper_isIso_morphismRestrict_dominating (V : BigFppfOver B S h
       (_root_.AlgebraicGeometry.exceptionalIdeal K) inferInstance
   have hWsub : (W : Set ((BigFppfOver.toScheme B S hS).obj V)) ⊆
       (K.support : Set ((BigFppfOver.toScheme B S hS).obj V))ᶜ := by
-    show (W : Set ((BigFppfOver.toScheme B S hS).obj V)) ⊆ K.supportSetᶜ
+    change (W : Set ((BigFppfOver.toScheme B S hS).obj V)) ⊆ K.supportSetᶜ
     rw [hK, compl_compl]
   have hWiso := _root_.AlgebraicGeometry.isIso_blowUpToBase_restrict_of_subset_compl_support K W
     hWsub

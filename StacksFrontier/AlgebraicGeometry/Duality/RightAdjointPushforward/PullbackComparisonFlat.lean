@@ -144,18 +144,18 @@ theorem isIso_comparisonMap_of_flat (K L : quasiCoherentDerivedCategory Y) :
         K L) := by
   have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace f
   have : QuasiSeparatedSpace X := quasiSeparatedSpace_of_quasiSeparated f
-  refine isIso_of_forall_isIso_quasiCoherentDerivedPullback (fun V : Y.affineOpens => f ⁻¹ᵁ V.1)
-    (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top Y) f.base.1) _ fun V => ?_
-  have : IsAffine V.1.toScheme := V.2
-  have sq := (isPullback_morphismRestrict f V.1).flip
-  have : IsProper (f ∣_ V.1) := MorphismProperty.of_isPullback sq inferInstance
-  have : Flat (f ∣_ V.1) := MorphismProperty.of_isPullback sq inferInstance
-  have : LocallyOfFinitePresentation (f ∣_ V.1) := MorphismProperty.of_isPullback sq inferInstance
-  have : CompactSpace (f ⁻¹ᵁ V.1).toScheme := compactSpace_of_isPullback sq
-  have : QuasiSeparatedSpace (f ⁻¹ᵁ V.1).toScheme :=
-    (f ⁻¹ᵁ V.1).ι.isOpenEmbedding.quasiSeparatedSpace
-  exact (isIso_map_comparisonMap_baseChange_iff_of_flat (f ⁻¹ᵁ V.1).ι (f ∣_ V.1) f V.1.ι sq
-    (𝟭 _) K L).2 (isIso_comparisonMap_of_isAffine_of_flat (f ∣_ V.1) _ _)
+  refine isIso_of_forall_isIso_quasiCoherentDerivedPullback (fun V : Y.affineOpens => f ⁻¹ᵁ V.val)
+    (TopologicalSpace.IsOpenCover.comap (iSup_affineOpens_eq_top Y) f.base.hom') _ fun V => ?_
+  have : IsAffine V.val.toScheme := V.property
+  have sq := (isPullback_morphismRestrict f V.val).flip
+  have : IsProper (f ∣_ V.val) := MorphismProperty.of_isPullback sq inferInstance
+  have : Flat (f ∣_ V.val) := MorphismProperty.of_isPullback sq inferInstance
+  have : LocallyOfFinitePresentation (f ∣_ V.val) := MorphismProperty.of_isPullback sq inferInstance
+  have : CompactSpace (f ⁻¹ᵁ V.val).toScheme := compactSpace_of_isPullback sq
+  have : QuasiSeparatedSpace (f ⁻¹ᵁ V.val).toScheme :=
+    (f ⁻¹ᵁ V.val).ι.isOpenEmbedding.quasiSeparatedSpace
+  exact (isIso_map_comparisonMap_baseChange_iff_of_flat (f ⁻¹ᵁ V.val).ι (f ∣_ V.val) f V.val.ι sq
+    (𝟭 _) K L).2 (isIso_comparisonMap_of_isAffine_of_flat (f ∣_ V.val) _ _)
 
 /-- **[Stacks, Tag 0E4K].** Let `Y` be a quasi-compact and quasi-separated scheme and
 `f : X ⟶ Y` proper, flat and of finite presentation. The map `Lf^*K ⊗ᴸ a(𝒪_Y) ⟶ a(K)` of
@@ -178,7 +178,7 @@ theorem isIso_twistedInverseImageCompareWithPullback_of_flat (K : quasiCoherentD
     rw [compareWithPullbackTensor_eq_comparisonMap f hpush α (fun _ _ => rfl) adj]
     have := isIso_comparisonMap_of_flat f K (derivedStructureSheaf Y)
     infer_instance
-  show IsIso (compareWithPullbackTensor f hpush α adj K (derivedStructureSheaf Y) ≫
+  change IsIso (compareWithPullbackTensor f hpush α adj K (derivedStructureSheaf Y) ≫
     (twistedInverseImage f hpush).map (ρ.hom.app K))
   infer_instance
 

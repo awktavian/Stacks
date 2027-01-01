@@ -45,7 +45,7 @@ local instance hasSheafify_etaleModules_laumonKernelTwist (Λ : Type) [CommRing 
 
 section Twist
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   (Λ : Type) [CommRing Λ] [Finite Λ] {m : ℕ}
 
 /-- The pairing `Λ^m × Λ → Λ^m`, `(v, a) ↦ a v`, on the carriers of the matrix and character
@@ -53,33 +53,33 @@ modules. -/
 def matrixCharacterSMulBilinear :
     ULift.{u + 1} (Fin m → Λ) →ₗ[Λ] ULift.{u + 1} Λ →ₗ[Λ] ULift.{u + 1} (Fin m → Λ) :=
   LinearMap.mk₂ Λ (fun v a => ULift.up (a.down • v.down))
-    (fun v₁ v₂ a => ULift.ext _ _ (smul_add a.down v₁.down v₂.down))
-    (fun c v a => ULift.ext _ _ (smul_comm a.down c v.down))
-    (fun v a₁ a₂ => ULift.ext _ _ (add_smul a₁.down a₂.down v.down))
-    (fun c v a => ULift.ext _ _ (mul_smul c a.down v.down))
+    (fun v₁ v₂ a => ULift.ext (smul_add a.down v₁.down v₂.down))
+    (fun c v a => ULift.ext (smul_comm a.down c v.down))
+    (fun v a₁ a₂ => ULift.ext (add_smul a₁.down a₂.down v.down))
+    (fun c v a => ULift.ext (mul_smul c a.down v.down))
 
 variable {Λ} in
 omit [Finite Λ] in
 /-- The pairing `(v, a) ↦ a v` is equivariant from `Λ^m_σ × Λ_χ` to `Λ^m_{σ ⊗ χ}`. -/
 theorem matrixCharacterSMulBilinear_equivariant
-    (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) Λ)
-    (hσ : IsOpen (σ.ker : Set (EtaleFundamentalGroup X.1 x)))
-    (χ : EtaleFundamentalGroup X.1 x →* Λˣ)
-    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.1 x)))
-    (hσχ : IsOpen ((characterTwist σ χ).ker : Set (EtaleFundamentalGroup X.1 x)))
-    (g : EtaleFundamentalGroup X.1 x)
+    (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) Λ)
+    (hσ : IsOpen (σ.ker : Set (EtaleFundamentalGroup X.obj x)))
+    (χ : EtaleFundamentalGroup X.obj x →* Λˣ)
+    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.obj x)))
+    (hσχ : IsOpen ((characterTwist σ χ).ker : Set (EtaleFundamentalGroup X.obj x)))
+    (g : EtaleFundamentalGroup X.obj x)
     (a : (matrixContinuousModule.{u + 1, u + 1} Λ σ hσ).obj.obj.obj.V)
     (b : (characterContinuousModule Λ χ hχ).obj.obj.obj.V) :
     matrixCharacterSMulBilinear Λ
-        (((matrixContinuousModule.{u + 1, u + 1} Λ σ hσ).obj.obj.obj.ρ g).hom a)
-        (((characterContinuousModule Λ χ hχ).obj.obj.obj.ρ g).hom b) =
-      ((matrixContinuousModule.{u + 1, u + 1} Λ (characterTwist σ χ) hσχ).obj.obj.obj.ρ g).hom
+        (((matrixContinuousModule.{u + 1, u + 1} Λ σ hσ).obj.obj.obj.ρ g).asHom.hom a)
+        (((characterContinuousModule Λ χ hχ).obj.obj.obj.ρ g).asHom.hom b) =
+      ((matrixContinuousModule.{u + 1, u + 1} Λ (characterTwist σ χ) hσχ).obj.obj.obj.ρ g).asHom.hom
         (matrixCharacterSMulBilinear Λ a b) := by
-  refine ULift.ext _ _ ?_
+  refine ULift.ext ?_
   have hs : ∀ w : Fin m → Λ, Matrix.scalar (Fin m) (χ g : Λ) *ᵥ w = (χ g : Λ) • w := fun w => by
     ext i
     simp [Matrix.scalar_apply, Matrix.mulVec_diagonal]
-  show ((χ g : Λ) • b.down) • ((σ g).val *ᵥ a.down) =
+  change ((χ g : Λ) • b.down) • ((σ g).val *ᵥ a.down) =
     ((σ g).val * Matrix.scalar (Fin m) (χ g : Λ)) *ᵥ (b.down • a.down)
   rw [← Matrix.mulVec_mulVec, hs, Matrix.mulVec_smul, Matrix.mulVec_smul, smul_eq_mul, mul_smul]
 
@@ -87,11 +87,11 @@ theorem matrixCharacterSMulBilinear_equivariant
 representation and of a character is the lisse sheaf of the twisted representation; the pairing
 `(v, a) ↦ a v` is equivariant and onto, and `Λ^m ⊗ Λ ≅ Λ^m`. -/
 def lisseEtaleSheafMatrixTensorCharacterIso
-    (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) Λ)
-    (hσ : IsOpen (σ.ker : Set (EtaleFundamentalGroup X.1 x)))
-    (χ : EtaleFundamentalGroup X.1 x →* Λˣ)
-    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.1 x)))
-    (hσχ : IsOpen ((characterTwist σ χ).ker : Set (EtaleFundamentalGroup X.1 x))) :
+    (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) Λ)
+    (hσ : IsOpen (σ.ker : Set (EtaleFundamentalGroup X.obj x)))
+    (χ : EtaleFundamentalGroup X.obj x →* Λˣ)
+    (hχ : IsOpen (χ.ker : Set (EtaleFundamentalGroup X.obj x)))
+    (hσχ : IsOpen ((characterTwist σ χ).ker : Set (EtaleFundamentalGroup X.obj x))) :
     (lisseEtaleSheaf B X x Λ).obj (matrixContinuousModule.{u + 1, u + 1} Λ σ hσ) ⊗
         (lisseEtaleSheaf B X x Λ).obj (characterContinuousModule Λ χ hχ) ≅
       (lisseEtaleSheaf B X x Λ).obj
@@ -99,7 +99,7 @@ def lisseEtaleSheafMatrixTensorCharacterIso
   have hsurj :
       ∀ r : (matrixContinuousModule.{u + 1, u + 1} Λ (characterTwist σ χ) hσχ).obj.obj.obj.V,
         ∃ p q, matrixCharacterSMulBilinear Λ p q = r :=
-    fun r => ⟨r, ULift.up 1, ULift.ext _ _ (one_smul Λ r.down)⟩
+    fun r => ⟨r, ULift.up 1, ULift.ext (one_smul Λ r.down)⟩
   have hcard : Nat.card (TensorProduct Λ
       (matrixContinuousModule.{u + 1, u + 1} Λ σ hσ).obj.obj.obj.V
       (characterContinuousModule Λ χ hχ).obj.obj.obj.V) ≤
@@ -118,9 +118,9 @@ def lisseEtaleSheafMatrixTensorCharacterIso
 /-- The matrix module of `σ` restricted along a continuous homomorphism `φ` is the matrix module
 of `σ ∘ φ`. -/
 def finiteTypeContinuousModuleResMatrixIso {G : Type (u + 1)} [Group G] [TopologicalSpace G]
-    [IsTopologicalGroup G] (φ : EtaleFundamentalGroup X.1 x →ₜ* G)
+    [IsTopologicalGroup G] (φ : EtaleFundamentalGroup X.obj x →ₜ* G)
     (σ : G →* GL (Fin m) Λ) (hσ : IsOpen (σ.ker : Set G))
-    (hσφ : IsOpen ((σ.comp φ.toMonoidHom).ker : Set (EtaleFundamentalGroup X.1 x))) :
+    (hσφ : IsOpen ((σ.comp φ.toMonoidHom).ker : Set (EtaleFundamentalGroup X.obj x))) :
     (finiteTypeContinuousModuleRes Λ φ).obj (matrixContinuousModule.{u + 1, u + 1} Λ σ hσ) ≅
       matrixContinuousModule.{u + 1, u + 1} Λ (σ.comp φ.toMonoidHom) hσφ :=
   finiteTypeContinuousModuleIsoOfLinearEquiv Λ (LinearEquiv.refl Λ _) fun _ _ => rfl
@@ -160,12 +160,12 @@ theorem nonempty_inverseImage_lisseEtaleSheaf_tensor_artinSchreierLevelSheaf_iso
         Λ).obj (matrixContinuousModule.{u + 1, u + 1} Λ _ hσ')) := by
   let Y := Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS
   let X := Stacks.ArtinSchreier.specObject (Polynomial k') B hL
-  have : ConnectedSpace X.1 := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k'))))
-  have : ConnectedSpace Y.1 :=
+  have : ConnectedSpace X.obj := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k'))))
+  have : ConnectedSpace Y.obj :=
     inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial (Polynomial k')))))
   let f : Y ⟶ X := ObjectProperty.homMk (laumonFamilyPr₁ k')
   let φ := etaleFundamentalGroupMap (laumonFamilyPr₁ k') z
-  have hσφ : IsOpen ((σ.comp φ.toMonoidHom).ker : Set (EtaleFundamentalGroup Y.1 z)) :=
+  have hσφ : IsOpen ((σ.comp φ.toMonoidHom).ker : Set (EtaleFundamentalGroup Y.obj z)) :=
     hσ.preimage φ.continuous
   obtain ⟨a⟩ := nonempty_etaleModuleInverseImage_lisseEtaleSheaf_iso B f z Λ
     (matrixContinuousModule.{u + 1, u + 1} Λ σ hσ)

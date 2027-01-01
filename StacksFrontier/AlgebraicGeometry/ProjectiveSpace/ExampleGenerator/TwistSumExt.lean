@@ -133,7 +133,7 @@ theorem subsingleton_hom_single_twistSumModule_shift_of_pos
       Subsingleton (S.obj (twistFamily A n i) ⟶ (S.obj (twistFamily A n j))⟦(m : ℤ)⟧) :=
     fun i j => (Abelian.Ext.homEquiv (X := twistFamily A n i) (Y := twistFamily A n j)
       (n := m)).subsingleton_congr.mp
-        (subsingleton_ext_twistModule A n i j (Nat.lt_succ_iff.mp j.2) m hm)
+        (subsingleton_ext_twistModule A n i j (Nat.lt_succ_iff.mp j.isLt) m hm)
   refine ⟨fun f g => ?_⟩
   rw [← cancel_epi e₁.inv, ← cancel_mono e₂.hom]
   refine biproduct.hom_ext' _ _ fun i => biproduct.hom_ext _ _ fun j => ?_

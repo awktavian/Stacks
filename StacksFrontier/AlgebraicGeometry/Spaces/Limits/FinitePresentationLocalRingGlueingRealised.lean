@@ -59,9 +59,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (s : S)
 /-- The stages `U ∪ W`, as a diagram in the big fppf category over `S` indexed by the affine
 open neighbourhoods `W` of `s` contained in `W₀`. -/
 noncomputable def glueingStageSiteDiagram : Over W₀ ⥤ BigFppfOver B S hS where
-  obj j := BigFppfOver.opensObj B S hS (U ⊔ j.left.obj.1)
+  obj j := BigFppfOver.opensObj B S hS (U ⊔ j.left.obj.val)
   map {j k} e := BigFppfOver.opensHom B S hS
-    (sup_le_sup_left (show j.left.obj.1 ≤ k.left.obj.1 from
+    (sup_le_sup_left (show j.left.obj.val ≤ k.left.obj.val from
       leOfHom ((affineOpenNhds S s).ι.map e.left)) U)
   map_id _ := @Subsingleton.elim _ (BigFppfOver.subsingleton_hom_opensObj B S hS _ _) _ _
   map_comp _ _ := @Subsingleton.elim _ (BigFppfOver.subsingleton_hom_opensObj B S hS _ _) _ _
@@ -70,20 +70,20 @@ noncomputable def glueingStageSiteDiagram : Over W₀ ⥤ BigFppfOver B S hS whe
 @[simp]
 theorem glueingStageSiteDiagram_obj (j : Over W₀) :
     (glueingStageSiteDiagram B S hS s W₀ U).obj j =
-      BigFppfOver.opensObj B S hS (U ⊔ j.left.obj.1) :=
+      BigFppfOver.opensObj B S hS (U ⊔ j.left.obj.val) :=
   rfl
 
 /-- The open immersion of `U` into a stage, as a morphism of the big fppf category over `S`. -/
 noncomputable def glueingStageToU (j : Over W₀) :
     BigFppfOver.opensObj B S hS U ⟶ (glueingStageSiteDiagram B S hS s W₀ U).obj j :=
-  BigFppfOver.opensHom B S hS (le_sup_left : U ≤ U ⊔ j.left.obj.1)
+  BigFppfOver.opensHom B S hS (le_sup_left : U ≤ U ⊔ j.left.obj.val)
 
 /-- The open immersion of a neighbourhood into the stage it sits in, as a morphism of the big
 fppf category over `S`. -/
 noncomputable def glueingStageToW (j : Over W₀) :
     (restrictedAffineOpenNhdsSiteDiagram B S hS s W₀).obj j ⟶
       (glueingStageSiteDiagram B S hS s W₀ U).obj j :=
-  BigFppfOver.opensHom B S hS (le_sup_right : j.left.obj.1 ≤ U ⊔ j.left.obj.1)
+  BigFppfOver.opensHom B S hS (le_sup_right : j.left.obj.val ≤ U ⊔ j.left.obj.val)
 
 /-- The morphism from `Spec 𝒪_{S, s}` to a stage: the canonical morphism to the neighbourhood,
 followed by the open immersion of the neighbourhood into the stage. -/
@@ -146,14 +146,14 @@ theorem specStalkπ_comp_glueingStageToW (j : Over W₀) :
 
 /-- Every stage is an open containing `U` and the point `s`. -/
 theorem le_and_mem_glueingStageOpen (j : Over W₀) :
-    U ≤ U ⊔ j.left.obj.1 ∧ s ∈ U ⊔ j.left.obj.1 :=
-  ⟨le_sup_left, TopologicalSpace.Opens.mem_sup.2 (Or.inr j.left.obj.2)⟩
+    U ≤ U ⊔ j.left.obj.val ∧ s ∈ U ⊔ j.left.obj.val :=
+  ⟨le_sup_left, TopologicalSpace.Opens.mem_sup.2 (Or.inr j.left.obj.property)⟩
 
 /-- Every open containing `U` and the point `s` contains a stage. -/
 theorem exists_glueingStageOpen_le (U' : S.Opens) (hUU' : U ≤ U') (hsU' : s ∈ U') :
-    ∃ j : Over W₀, U ⊔ j.left.obj.1 ≤ U' := by
-  obtain ⟨W, hW⟩ := exists_affineOpenNhds_le S s ⟨U' ⊓ W₀.obj.1, ⟨hsU', W₀.obj.2⟩⟩
-  have h : W.obj.1 ≤ U' ⊓ W₀.obj.1 := hW
+    ∃ j : Over W₀, U ⊔ j.left.obj.val ≤ U' := by
+  obtain ⟨W, hW⟩ := exists_affineOpenNhds_le S s ⟨U' ⊓ W₀.obj.val, ⟨hsU', W₀.obj.property⟩⟩
+  have h : W.obj.val ≤ U' ⊓ W₀.obj.val := hW
   exact ⟨Over.mk (ObjectProperty.homMk (X := W) (Y := W₀)
       (homOfLE (show W.obj ≤ W₀.obj from h.trans inf_le_right))),
     sup_le hUU' (h.trans inf_le_left)⟩
@@ -167,13 +167,13 @@ namespace FinitePresentationSpacesOver
 theorem isEquivalence_glueingFunctor_glueingStage (j : Over W₀) :
     (glueingFunctor B S hS (isPullback_glueingStage B S hS s W₀ U j).w).IsEquivalence :=
   isEquivalence_glueingFunctor_of_mono_hom B S hS (isPullback_glueingStage B S hS s W₀ U j)
-    (inferInstanceAs (IsOpenImmersion (S.homOfLE (le_sup_left : U ≤ U ⊔ j.left.obj.1))))
+    (inferInstanceAs (IsOpenImmersion (S.homOfLE (le_sup_left : U ≤ U ⊔ j.left.obj.val))))
     (inferInstanceAs (IsOpenImmersion
-      (S.homOfLE (le_sup_right : j.left.obj.1 ≤ U ⊔ j.left.obj.1))))
+      (S.homOfLE (le_sup_right : j.left.obj.val ≤ U ⊔ j.left.obj.val))))
     (range_union_glueingStage B S hS s W₀ U j)
     (BigFppfOver.isOpenImmersion_opensObj_hom B S hS U)
     (isOpenImmersion_restrictedAffineOpenNhdsSiteDiagram_obj_hom B S hS s W₀ j)
-    (inferInstanceAs (Mono (Scheme.Opens.ι (X := S) (U ⊔ j.left.obj.1))))
+    (inferInstanceAs (Mono (Scheme.Opens.ι (X := S) (U ⊔ j.left.obj.val))))
 
 /-! ### Stacks 0E91 -/
 
@@ -186,8 +186,8 @@ isomorphism, the image of an object over some stage; a morphism between the imag
 of a stage is the image of a morphism at a later stage; and two morphisms of a stage whose images
 agree already agree at a later stage. -/
 theorem isGlueingColimitEquivalence_specStalk (hU : IsRetrocompact (U : Set S)) :
-    (∀ j : Over W₀, U ≤ U ⊔ j.left.obj.1 ∧ s ∈ U ⊔ j.left.obj.1) ∧
-      (∀ U' : S.Opens, U ≤ U' → s ∈ U' → ∃ j : Over W₀, U ⊔ j.left.obj.1 ≤ U') ∧
+    (∀ j : Over W₀, U ≤ U ⊔ j.left.obj.val ∧ s ∈ U ⊔ j.left.obj.val) ∧
+      (∀ U' : S.Opens, U ≤ U' → s ∈ U' → ∃ j : Over W₀, U ⊔ j.left.obj.val ≤ U') ∧
         IsGlueingColimitEquivalence B S hS (glueingStageSiteDiagram B S hS s W₀ U)
           (glueingStageToU B S hS s W₀ U) (glueingStageToM B S hS s W₀ U)
           (glueingSquare B S hS (isPullback_glueingStage B S hS s W₀ U)
@@ -245,7 +245,16 @@ The colimit is the category `StageColimit` over the stages `U ∪ W`, `W` runnin
 open neighbourhoods of `s` contained in `W₀`. The first two clauses say that the stages are
 cofinal among the opens `U'` of `S` with `U ⊆ U'` and `s ∈ U'`; the third and fourth identify
 the remaining vertices of the `2`-fibre product as `Spec 𝒪_{S, s}` and as `V`, the preimage of
-`U` in `Spec 𝒪_{S, s}`; the fifth is the equivalence. -/
+`U` in `Spec 𝒪_{S, s}`; the fifth is the equivalence.
+
+This is the complete statement of Stacks 0E91, under the tag's hypothesis that `U` is
+retrocompact in `S`. The category `StageColimit` is the filtered `2`-colimit of the categories
+`FP_{U ∪ W}`: an object is a stage together with an algebraic space of finite presentation over
+it, and a morphism is a germ, an equivalence class of morphisms between the base changes to a
+later stage, two of them being identified when they agree at a still later stage. Indexing by
+the stages `U ∪ W` rather than by all the opens `U'` with `U ⊆ U'` and `s ∈ U'` gives the same
+colimit, because the stages are cofinal among those opens, which is what the first two clauses
+say. -/
 @[stacks 0E91 "the equivalence of categories out of the filtered 2-colimit. The colimit of the \
 categories `FP_{U ∪ W}` is the category `StageColimit` — objects the spaces over a stage, \
 morphisms the germs — and the comparison functor `specStalkStageColimitFunctor` out of it to \
@@ -257,8 +266,8 @@ the other two vertices: `Spec O_{S,s}`, and `V` as the preimage of `U` in it. Th
 hypothesis is the tag's, that `U` is retrocompact in `S`; the tag's `s ∉ U` is unused, so the \
 statement covers it"]
 theorem isEquivalence_specStalkStageColimitFunctor (hU : IsRetrocompact (U : Set S)) :
-    (∀ j : Over W₀, U ≤ U ⊔ j.left.obj.1 ∧ s ∈ U ⊔ j.left.obj.1) ∧
-      (∀ U' : S.Opens, U ≤ U' → s ∈ U' → ∃ j : Over W₀, U ⊔ j.left.obj.1 ≤ U') ∧
+    (∀ j : Over W₀, U ≤ U ⊔ j.left.obj.val ∧ s ∈ U ⊔ j.left.obj.val) ∧
+      (∀ U' : S.Opens, U ≤ U' → s ∈ U' → ∃ j : Over W₀, U ⊔ j.left.obj.val ≤ U') ∧
         (BigFppfOver.toScheme B S hS).obj (restrictedSpecStalkSiteCone B S hS s W₀).pt =
             Spec (S.presheaf.stalk s) ∧
           (BigFppfOver.toScheme B S hS).obj (opensSpecStalkSiteObj B S hS s W₀ U) =

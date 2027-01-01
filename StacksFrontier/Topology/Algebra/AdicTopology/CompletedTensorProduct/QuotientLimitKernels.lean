@@ -93,9 +93,9 @@ public theorem projectionKernel_mono {i i' : ι} {j j' : κ}
   let e : TopologicalRing.CompletedTensorProduct (R := B) (M := A) (N := C) ≃+*
       quotientLimit (B := B) I J :=
     completedTensorProductRingEquivQuotientLimit I J bI bJ
-  have hcompat := (e x).2 (i, j) (i', j') hi hj
-  change (e x).1 (i, j) = 0 at hx
-  show (e x).1 (i', j') = 0
+  have hcompat := (e x).property (i, j) (i', j') hi hj
+  change (e x).val (i, j) = 0 at hx
+  change (e x).val (i', j') = 0
   rw [← hcompat, hx, map_zero]
 
 end

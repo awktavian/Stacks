@@ -366,18 +366,18 @@ theorem componentMultiplicity_eq_add_of_shortExact (k : Type u) [Field k]
       (Scheme.Modules.pushforward i).obj (_root_.SheafOfModules.unit W.ringCatSheaf))
     (w : α ≫ β = 0) (hS : (ShortComplex.mk α β w).ShortExact) :
     componentMultiplicity X ξ =
-      (Module.length (X.presheaf.stalk ξ.1)
-          (((Scheme.Modules.pushforward j).obj F).presheaf.stalk ξ.1)).toNat +
-        (Module.length (X.presheaf.stalk ξ.1)
+      (Module.length (X.presheaf.stalk ξ.val)
+          (((Scheme.Modules.pushforward j).obj F).presheaf.stalk ξ.val)).toNat +
+        (Module.length (X.presheaf.stalk ξ.val)
           (((Scheme.Modules.pushforward i).obj
-            (_root_.SheafOfModules.unit W.ringCatSheaf)).presheaf.stalk ξ.1)).toNat := by
-  have hunit : Module.length (X.presheaf.stalk ξ.1) (X.presheaf.stalk ξ.1) =
-      Module.length (X.presheaf.stalk ξ.1)
-        ((Stacks.UnitStalk.unitModule X).presheaf.stalk ξ.1) :=
-    (Stacks.UnitStalk.unitStalkLinearEquiv X ξ.1).length_eq
+            (_root_.SheafOfModules.unit W.ringCatSheaf)).presheaf.stalk ξ.val)).toNat := by
+  have hunit : Module.length (X.presheaf.stalk ξ.val) (X.presheaf.stalk ξ.val) =
+      Module.length (X.presheaf.stalk ξ.val)
+        ((Stacks.UnitStalk.unitModule X).presheaf.stalk ξ.val) :=
+    (Stacks.UnitStalk.unitStalkLinearEquiv X ξ.val).length_eq
   have hadd := (hunit.trans
-    (_root_.AlgebraicGeometry.length_stalk_add_of_shortExact hS ξ.1))
-  have hne : Module.length (X.presheaf.stalk ξ.1) (X.presheaf.stalk ξ.1) ≠ ⊤ :=
+    (_root_.AlgebraicGeometry.length_stalk_add_of_shortExact hS ξ.val))
+  have hne : Module.length (X.presheaf.stalk ξ.val) (X.presheaf.stalk ξ.val) ≠ ⊤ :=
     length_stalk_ne_top k f ξ
   rw [hadd] at hne
   exact (congrArg ENat.toNat hadd).trans
@@ -400,10 +400,10 @@ theorem componentMultiplicity_eq_add_length_stalk_of_shortExact (k : Type u) [Fi
     (β : _root_.SheafOfModules.unit X.ringCatSheaf ⟶
       (Scheme.Modules.pushforward i).obj (_root_.SheafOfModules.unit W.ringCatSheaf))
     (w : α ≫ β = 0) (hS : (ShortComplex.mk α β w).ShortExact)
-    (ww : W) (hww : (i ww : X) = ξ.1) :
+    (ww : W) (hww : (i ww : X) = ξ.val) :
     componentMultiplicity X ξ =
-      (Module.length (X.presheaf.stalk ξ.1)
-          (((Scheme.Modules.pushforward j).obj F).presheaf.stalk ξ.1)).toNat +
+      (Module.length (X.presheaf.stalk ξ.val)
+          (((Scheme.Modules.pushforward j).obj F).presheaf.stalk ξ.val)).toNat +
         (Module.length (W.presheaf.stalk ww) (W.presheaf.stalk ww)).toNat := by
   rw [componentMultiplicity_eq_add_of_shortExact k f ξ j i F α β w hS, ← hww,
     _root_.AlgebraicGeometry.length_stalk_pushforward_unit_of_isClosedImmersion i ww]
@@ -432,9 +432,9 @@ local ring of the *reduced* component at its generic point being a field. -/
 theorem length_stalk_pushforward_reducedComponent_eq_fiberRank {X : Scheme.{u}}
     (ξ : genericPointsOne X) (F : (reducedComponent X ξ).Modules) [F.IsFiniteType] :
     letI : IsIntegral (reducedComponent X ξ) := isIntegral_reducedComponent X ξ
-    (Module.length (X.presheaf.stalk ξ.1)
+    (Module.length (X.presheaf.stalk ξ.val)
         (((Scheme.Modules.pushforward (reducedComponentι X ξ)).obj F).presheaf.stalk
-          ξ.1)).toNat =
+          ξ.val)).toNat =
       Scheme.Modules.fiberRank F (genericPoint (reducedComponent X ξ)) := by
   let : IsIntegral (reducedComponent X ξ) := isIntegral_reducedComponent X ξ
   have h := _root_.AlgebraicGeometry.length_stalk_pushforward_of_isClosedImmersion
@@ -463,7 +463,7 @@ theorem componentMultiplicity_eq_fiberRank_add_of_shortExact (k : Type u) [Field
     (β : _root_.SheafOfModules.unit X.ringCatSheaf ⟶
       (Scheme.Modules.pushforward i).obj (_root_.SheafOfModules.unit W.ringCatSheaf))
     (w : α ≫ β = 0) (hS : (ShortComplex.mk α β w).ShortExact)
-    (ww : W) (hww : (i ww : X) = ξ.1) :
+    (ww : W) (hww : (i ww : X) = ξ.val) :
     letI : IsIntegral (reducedComponent X ξ) := isIntegral_reducedComponent X ξ
     componentMultiplicity X ξ =
       Scheme.Modules.fiberRank F (genericPoint (reducedComponent X ξ)) +
@@ -492,7 +492,7 @@ theorem curveDegree_eq_componentMultiplicity_mul_of_shortExact (k : Type u) [Fie
     (β : _root_.SheafOfModules.unit X.ringCatSheaf ⟶
       (Scheme.Modules.pushforward i).obj (_root_.SheafOfModules.unit W.ringCatSheaf))
     (w : α ≫ β = 0) (hS : (ShortComplex.mk α β w).ShortExact)
-    (ww : W) (hww : (i ww : X) = ξ.1)
+    (ww : W) (hww : (i ww : X) = ξ.val)
     (hind : @curveDegree k _ W (i ≫ f) _
           (le_trans (IsClosedImmersion.isClosedEmbedding i).isInducing.topologicalKrullDim_le hX)
           ((Scheme.Modules.pullback i).obj E) rank

@@ -69,7 +69,7 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_strictTransform {X S : Scheme.
   have _ : QuasiSeparatedSpace (blowUp J) :=
     quasiSeparatedSpace_of_quasiSeparated (blowUpToBase J)
   have hU₁ : IsCompact ((blowUpToBase J ⁻¹ᵁ U : (blowUp J).Opens) : Set (blowUp J)) :=
-    QuasiCompact.isCompact_preimage (f := blowUpToBase J) (U : Set S) U.2 hU
+    QuasiCompact.isCompact_preimage (f := blowUpToBase J) (U : Set S) U.is_open' hU
   have _ : IsSeparated (strictTransformToBlowUp f J) := isSeparated_strictTransformToBlowUp f J
   have _ : LocallyOfFiniteType (strictTransformToBlowUp f J) :=
     locallyOfFiniteType_strictTransformToBlowUp f J
@@ -121,7 +121,7 @@ theorem exists_isAdmissibleBlowup_isOpenImmersion_strictTransform {X S : Scheme.
       K hKfp hKdisj
   obtain ⟨g, -, hg⟩ := Stacks.StrictTransform.strictTransform_comp_blowUp f J M K hMsupp e
   have hiso : IsIso e.hom.left := by
-    show IsIso ((Over.forget S).map e.hom)
+    change IsIso ((Over.forget S).map e.hom)
     infer_instance
   have hg' : g.hom ≫ strictTransformToBlowUp f M =
       strictTransformToBlowUp (strictTransformToBlowUp f J) K ≫ e.hom.left := by

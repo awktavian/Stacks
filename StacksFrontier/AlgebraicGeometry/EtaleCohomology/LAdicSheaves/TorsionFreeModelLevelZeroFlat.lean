@@ -45,20 +45,20 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 attribute [local instance] moduleCat_hasLimitsOfSize underlyingLevelFunctor_additive
   underlyingLevelFunctor_preservesMonomorphisms underlyingLevelFunctor_isLeftAdjoint
   underlyingLevelFunctor_preservesKernels underlyingLevelFunctor_full
 
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 namespace LAdicSheaf
 
@@ -110,19 +110,22 @@ def torsionFreeModelLevelZeroIsoOfPowExact
       (image.isoStrongEpiMono _ _ (initialVerschiebung_scalar B X ℓ F N)).symm)
 
 variable (B X) in
+omit [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
+    (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] in
 /-- **The underlying abelian sheaves of the levels of `ℱ_ρ` are flat**, for a continuous
 `ρ : π₁(X, x̄) → GL_r(ℤ_ℓ)`: the levels are
 (`Stacks.EtaleCohomology.powExact_representationLevelSheaf`), and forgetting the module structure
 is exact. -/
-theorem powExact_underlyingLAdicLevel_representationLAdicSheaf [ConnectedSpace X.1]
-    (x : GeometricPoint X.1) {r : ℕ} (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ])
+theorem powExact_underlyingLAdicLevel_representationLAdicSheaf [ConnectedSpace X.obj]
+    (x : GeometricPoint X.obj) {r : ℕ} (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ])
     (hρ : Continuous ρ) (n : ℕ) :
     PowExact ℓ (n + 1) (underlyingLAdicLevel B X ℓ (representationLAdicSheaf B X x
       (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) ρ hρ) n) := by
   have : PreservesFiniteLimits (underlyingLevelFunctor B X ℓ n) :=
     Functor.preservesFiniteLimits_of_preservesKernels _
   exact (powExact_representationLevelSheaf B X x ρ hρ n).map (underlyingLevelFunctor B X ℓ n)
-    (zmodSheaf_nsmul_id (SmallEtale.topology B X.1 X.property) (ℓ ^ (n + 1)) _)
+    (zmodSheaf_nsmul_id (SmallEtale.topology B X.obj X.property) (ℓ ^ (n + 1)) _)
 
 end LAdicSheaf
 

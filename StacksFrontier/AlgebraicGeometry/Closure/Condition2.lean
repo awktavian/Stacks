@@ -76,7 +76,7 @@ public theorem condition2_imp_condition1 [LocallyOfFinitePresentation f]
   have _ : Algebra.FinitePresentation Γ(S, V) Γ(X, U) := f.finitePresentation_appLE hV hU hUV
   have _ : (hU.primeIdealOf ⟨x, hxU⟩).asIdeal.LiesOver
       (hV.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU).asIdeal).symm⟩
   let _ : Algebra Γ(X, U) ↥(X.presheaf.stalk x) :=
     X.presheaf.algebra_section_stalk (U := U) ⟨x, hxU⟩
   have _ : IsLocalization.AtPrime ↥(X.presheaf.stalk x) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal :=

@@ -90,8 +90,8 @@ def overTerminalModuleEquivalence {t : X.C} (ht : IsTerminal t) :
   SheafOfModules.pushforwardPushforwardEquivalence (Over.equivalenceOfIsTerminal ht)
     (S := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).over t)
     (R := Stacks.SheafOfModules.Tensor.ringSheaf X.O) (𝟙 _) (𝟙 _)
-    (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf X.O).1.map_id _)
-    (by ext : 2; exact ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over t).1.map_id _)
+    (by ext : 2; exact (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.map_id _)
+    (by ext : 2; exact ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over t).obj.map_id _)
 
 omit [∀ U : X.C, HasSheafify (X.J.over U) AddCommGrpCat.{w}]
   [∀ U : X.C, (X.J.over U).WEqualsLocallyBijective AddCommGrpCat.{w}]

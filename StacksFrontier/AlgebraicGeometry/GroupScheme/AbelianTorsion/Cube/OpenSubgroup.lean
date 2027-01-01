@@ -39,13 +39,13 @@ theorem exists_comp_mem_of_nonempty [LocallyOfFiniteType A.hom] (U : A.left.Open
     (hU : (U : Set A.left).Nonempty) :
     ∃ a : 𝟙_ (Over (Spec (.of k))) ⟶ A, a.left (IsLocalRing.closedPoint k) ∈ U := by
   have : JacobsonSpace A.left := LocallyOfFiniteType.jacobsonSpace A.hom
-  obtain ⟨x, hxU, hxc⟩ := nonempty_inter_closedPoints hU U.2.isLocallyClosed
+  obtain ⟨x, hxU, hxc⟩ := nonempty_inter_closedPoints hU U.is_open'.isLocallyClosed
   let q := (pointEquivClosedPoint A.hom).symm ⟨x, hxc⟩
-  refine ⟨Over.homMk q.1 q.2, ?_⟩
-  have hqx : q.1 (IsLocalRing.closedPoint k) = x := by
+  refine ⟨Over.homMk q.val q.property, ?_⟩
+  have hqx : q.val (IsLocalRing.closedPoint k) = x := by
     simpa [q, pointEquivClosedPoint] using
       congrArg Subtype.val ((pointEquivClosedPoint A.hom).apply_symm_apply ⟨x, hxc⟩)
-  show q.1 (IsLocalRing.closedPoint k) ∈ U
+  change q.val (IsLocalRing.closedPoint k) ∈ U
   rwa [hqx]
 
 /-- **An open subset of a scheme locally of finite type over an algebraically closed field
@@ -59,13 +59,13 @@ theorem eq_top_of_forall_comp_mem [LocallyOfFiniteType A.hom] (O : A.left.Opens)
     rw [Set.nonempty_compl]
     intro h
     exact hne (TopologicalSpace.Opens.ext (by simpa using h))
-  obtain ⟨x, hxO, hxc⟩ := nonempty_inter_closedPoints hc O.2.isClosed_compl.isLocallyClosed
+  obtain ⟨x, hxO, hxc⟩ := nonempty_inter_closedPoints hc O.is_open'.isClosed_compl.isLocallyClosed
   let q := (pointEquivClosedPoint A.hom).symm ⟨x, hxc⟩
-  have hqx : q.1 (IsLocalRing.closedPoint k) = x := by
+  have hqx : q.val (IsLocalRing.closedPoint k) = x := by
     simpa [q, pointEquivClosedPoint] using
       congrArg Subtype.val ((pointEquivClosedPoint A.hom).apply_symm_apply ⟨x, hxc⟩)
-  have h := hO (Over.homMk q.1 q.2)
-  change q.1 (IsLocalRing.closedPoint k) ∈ O at h
+  have h := hO (Over.homMk q.val q.property)
+  change q.val (IsLocalRing.closedPoint k) ∈ O at h
   rw [hqx] at h
   exact hxO h
 
@@ -91,10 +91,10 @@ theorem forall_of_mul_of_isOpen [AlgebraicGeometry.IsAbelianVariety k A]
     rw [← hs b]; rfl
   let V : A.left.Opens := s.left ⁻¹ᵁ U
   have haV : a.left (IsLocalRing.closedPoint k) ∈ V := by
-    show s.left (a.left (IsLocalRing.closedPoint k)) ∈ U
+    change s.left (a.left (IsLocalRing.closedPoint k)) ∈ U
     rw [hpt, mul_inv_cancel, Hom.one_def, Subsingleton.elim (toUnit _) (𝟙 _), Category.id_comp]
     exact he
-  obtain ⟨x, hxU, hxV⟩ := nonempty_preirreducible_inter U.2 V.2 ⟨_, he⟩ ⟨_, haV⟩
+  obtain ⟨x, hxU, hxV⟩ := nonempty_preirreducible_inter U.is_open' V.is_open' ⟨_, he⟩ ⟨_, haV⟩
   obtain ⟨b, hb⟩ := exists_comp_mem_of_nonempty (U ⊓ V) ⟨x, hxU, hxV⟩
   have hbS : S b := hU b hb.1
   have hab : S (a * b⁻¹) := hU _ (by rw [← hpt]; exact hb.2)

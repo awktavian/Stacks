@@ -222,7 +222,7 @@ theorem openU_eq_iSup_sigma :
   · obtain ⟨k, rfl⟩ : ∃ k, e = k + 1 := ⟨e - 1, by omega⟩
     exact le_iSup (fun i : (k : ℕ) × ↥(𝒜 (k + 1)) =>
       ProjAndSpec.specBasicOpen ((i.2 : A))) ⟨k, a⟩
-  · show ProjAndSpec.specBasicOpen ((i.2 : A)) ≤
+  · change ProjAndSpec.specBasicOpen ((i.2 : A)) ≤
       ⨆ (e : ℕ) (_ : 0 < e) (a : 𝒜 e), ProjAndSpec.specBasicOpen ((a : A))
     exact le_iSup_of_le (i.1 + 1) (le_iSup_of_le (Nat.succ_pos i.1)
       (le_iSup (fun a : 𝒜 (i.1 + 1) => ProjAndSpec.specBasicOpen ((a : A))) i.2))
@@ -231,7 +231,7 @@ theorem openU_eq_iSup_sigma :
 equality on the left of the diagram of [Stacks, Tag 0EKG]: being an isomorphism over an open is
 local on that open, and over each standard open of a positive-degree homogeneous element the
 morphism is an isomorphism. -/
-@[stacks 0EKG "L → X is an isomorphism over U"]
+@[stacks 0EKG "L → X is an isomorphism over U", stacks 0EKF "L → X is an isomorphism over U"]
 theorem isIso_toSpecA_restrict : IsIso (toSpecA 𝒜 ∣_ ProjAndSpec.openU 𝒜) := by
   have hle : ∀ i : (k : ℕ) × ↥(𝒜 (k + 1)),
       ProjAndSpec.specBasicOpen ((i.2 : A)) ≤ ProjAndSpec.openU 𝒜 := fun i => by
@@ -254,7 +254,7 @@ theorem isIso_toSpecA_restrict : IsIso (toSpecA 𝒜 ∣_ ProjAndSpec.openU 𝒜
     refine ((MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
       (morphismRestrictRestrict _ _ _)).mpr ?_
     rw [himage i]
-    exact isIso_toSpecA_restrict_specBasicOpen 𝒜 (i.1 + 1) i.2.2 (Nat.succ_pos i.1)
+    exact isIso_toSpecA_restrict_specBasicOpen 𝒜 (i.1 + 1) i.2.property (Nat.succ_pos i.1)
   exact hiso
 
 /-- **The punctured cone is the open `U`, over `X`**: the part of `L` lying over `U` maps to `X`

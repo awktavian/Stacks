@@ -73,7 +73,7 @@ theorem exists_away_kernelModel_of_finitePresentation {A : Type u} [CommRing A] 
           Φ (ψ.comp φ) (hg.map ψ)
             (Stacks.Cech.isPullback_comp_specMap φ ψ f f' f'' g' g'' hsq hsq')
             ⟨ψ ∘ (v : Fin r → B), by
-              have hv := v.2
+              have hv := v.property
               rw [LinearMap.mem_ker, Matrix.mulVecLin_apply] at hv ⊢
               funext i
               have h := RingHom.map_mulVec ψ (D.map φ) (v : Fin r → B) i
@@ -210,7 +210,7 @@ theorem exists_away_kernelModel_of_finitePresentation {A : Type u} [CommRing A] 
     Stacks.Cech.isPullback_comp_specMap _ ψ f f' f'' g' g'' hsq₁ hsq'
   have key := kernelModelEquiv_comp α F U hU hUaff hflat u b hP e₀ e₁ M hM
     (IsLocalization.Away.lift g hgφ) ψ hsq₁ hsq' hsq'' v'
-    (comp_mem_ker_mulVecLin_map M _ ψ _ v'.2)
+    (comp_mem_ker_mulVecLin_map M _ ψ _ v'.property)
   beta_reduce
   rw [LinearEquiv.trans_apply, LinearEquiv.trans_apply]
   convert key using 1
@@ -220,8 +220,8 @@ theorem exists_away_kernelModel_of_finitePresentation {A : Type u} [CommRing A] 
       exact Stacks.Cech.isPullback_comp_specMap φ ψ f f' f'' g' g'' hsq hsq')
     hsq''
     (LinearEquiv.ofEq _ _ (hker (ψ.comp φ) (hgφ.map ψ)) ⟨ψ ∘ (v : Fin r → B),
-      comp_mem_ker_mulVecLin_map D φ ψ _ v.2⟩)
-    ⟨ψ ∘ (v' : Fin r → B), comp_mem_ker_mulVecLin_map M _ ψ _ v'.2⟩ rfl
+      comp_mem_ker_mulVecLin_map D φ ψ _ v.property⟩)
+    ⟨ψ ∘ (v' : Fin r → B), comp_mem_ker_mulVecLin_map M _ ψ _ v'.property⟩ rfl
   convert hc using 2
 
 end AlgebraicGeometry.C1590Private

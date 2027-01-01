@@ -102,7 +102,7 @@ private theorem Module.Basis.exists_lift_quotient_map_of_isNilpotent {R A : Type
   obtain ⟨b', hb'0, hb'⟩ := Module.Basis.exists_lift_mkQ_of_isNilpotent hI (b.map e) i₀ 1
     (by rw [Module.Basis.map_apply, hb]; rfl)
   refine ⟨b', hb'0, fun i => ?_⟩
-  show e.symm ((I • (⊤ : Submodule R A)).mkQ (b' i)) = b i
+  change e.symm ((I • (⊤ : Submodule R A)).mkQ (b' i)) = b i
   rw [hb' i, Module.Basis.map_apply, LinearEquiv.symm_apply_apply]
 
 /-- **Lifting a basis through a reduction by a nilpotent ideal.** Let `R' → R` be surjective with
@@ -126,7 +126,7 @@ theorem Algebra.exists_basis_lift_of_nilpotent_ker
   let : Algebra (R' ⧸ I) A := Algebra.compHom _ eR.toRingHom
   -- the given basis, read over `R' ⧸ I`
   let b₀ : Module.Basis (Fin d) (R' ⧸ I) A := b.mapCoeffs eR.symm fun c x => by
-    show eR (eR.symm c) • x = c • x
+    change eR (eR.symm c) • x = c • x
     rw [eR.apply_symm_apply]
   have hb₀_apply : ∀ i : Fin d, b₀ i = b i := b.mapCoeffs_apply _ _
   -- the kernel of the reduction, as an ideal of `A'`
@@ -142,7 +142,7 @@ theorem Algebra.exists_basis_lift_of_nilpotent_ker
     AlgEquiv.ofRingEquiv (f := eJ.symm) fun r => by
       obtain ⟨r', rfl⟩ := Ideal.Quotient.mk_surjective r
       refine eJ.injective ?_
-      show eJ (eJ.symm (algebraMap R A (eR (Ideal.Quotient.mk I r')))) =
+      change eJ (eJ.symm (algebraMap R A (eR (Ideal.Quotient.mk I r')))) =
         eJ (Ideal.Quotient.mk J (algebraMap R' A' r'))
       rw [eJ.apply_symm_apply, heJmk, hcompat]
       exact congrArg (algebraMap R A)
@@ -327,13 +327,11 @@ private theorem Spec.map_base_surjective_of_isArtinianRing {B' B : CommRingCat.{
       (IsLocalRing.eq_maximalIdeal (inferInstance : z.asIdeal.IsMaximal)).symm)
   exact fun y => ⟨IsLocalRing.closedPoint B, hsub _ y⟩
 
-/-- **Stacks Project, Tag 0FL3,** the geometric assertion. The preimage
+/-- The smoothness assertion of Stacks Tag 0FL3 (stated in full by
+`AlgebraicGeometry.universalSyntomicPreimage_smooth_and_not_smooth_restrict`). The preimage
 `V_d = pi_d^{-1}(U_d)` of the open of Tag 0FL0 under the universal finite free family of rank `d`
 is smooth over the terminal scheme `Spec(ULift ZZ)`, which is `Spec(ZZ)` in the universe of the
 test schemes. -/
-@[stacks 0FL3 "the geometric assertion: V_d = pi_d^{-1}(U_d) is smooth over Z, for the open U_d \
-of Tag 0FL0 and the universal finite free family pi_d of Tag 0FKZ. Stated over the terminal \
-scheme Spec(ULift Z) of the universe of the test schemes."]
 public instance universalSyntomicPreimage_smooth_uLift (d : ℕ) [NeZero d] :
     Smooth (specULiftZIsTerminal.from (universalSyntomicPreimage.{u} d).toScheme) := by
   have : IsNoetherianRing (ULift.{u} ℤ) :=
@@ -359,10 +357,8 @@ public instance universalSyntomicPreimage_smooth_uLift (d : ℕ) [NeZero d] :
     exact ⟨γ, hγ, specULiftZIsTerminal.hom_ext _ _⟩
   exact hsmoothAt.formallySmooth_stalkMap f x
 
-/-- **Stacks Project, Tag 0FL3,** the geometric assertion, in the literal form of the source:
-`V_d = pi_d^{-1}(U_d)` is smooth over the spectrum of the integers themselves. -/
-@[stacks 0FL3 "the geometric assertion: V_d = pi_d^{-1}(U_d) is smooth over Z, for the open U_d \
-of Tag 0FL0 and the universal finite free family pi_d of Tag 0FKZ. Stated over Spec(Z) itself."]
+/-- The smoothness assertion of Stacks Tag 0FL3 over the spectrum of the integers themselves:
+`V_d = pi_d^{-1}(U_d)` is smooth over `Spec(ZZ)`. -/
 public instance universalSyntomicPreimage_smooth (d : ℕ) [NeZero d] :
     Smooth (specZIsTerminal.from (universalSyntomicPreimage d).toScheme) := by
   let e : Spec (.of (ULift.{0} ℤ)) ⟶ Spec (.of ℤ) := specZIsTerminal.from _

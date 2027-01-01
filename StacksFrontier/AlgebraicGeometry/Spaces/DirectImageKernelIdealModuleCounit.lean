@@ -240,19 +240,19 @@ implementation notes. -/
 noncomputable def directImageKernelIdealUnitIso (f : X ⟶ Y) :=
   (directImageModules (smallEtaleRingedToposHom B S hS f).toToposHom
       (structureRingSheaf B S hS Y)).mapIso
-    (pullbackModuleObjRestrictScalarsIso (SmallEtale.topology B S hS X.1)
+    (pullbackModuleObjRestrictScalarsIso (SmallEtale.topology B S hS X.obj)
       (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
       (structureSharp B S hS f)
       (SheafOfModules.unit (structureRingSheafDirectImage B S hS f))).symm ≪≫
   (SheafOfModules.restrictScalars
       (ringUnit (smallEtaleRingedToposHom B S hS f).toToposHom
         (structureRingSheaf B S hS Y))).mapIso
-    (pullbackModuleObjRestrictScalarsIso (SmallEtale.topology B S hS Y.1)
+    (pullbackModuleObjRestrictScalarsIso (SmallEtale.topology B S hS Y.obj)
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
-      (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+      (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
         (structureSharp B S hS f))
-      (pullbackModuleObj (SmallEtale.topology B S hS X.1)
+      (pullbackModuleObj (SmallEtale.topology B S hS X.obj)
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
         (structureRingSheafDirectImage B S hS f)
         (SheafOfModules.unit (structureRingSheafDirectImage B S hS f)))).symm
@@ -269,14 +269,14 @@ that composing the two is syntactic.  This map is named rather than inlined; see
 implementation notes. -/
 noncomputable def directImageKernelIdealCounitUnitMap (f : X ⟶ Y) :=
   SheafOfModules.pullbackPullbackUnitRestrictScalarsMap
-    (J₁ := SmallEtale.topology B S hS X.1) (J₂ := SmallEtale.topology B S hS Y.1)
+    (J₁ := SmallEtale.topology B S hS X.obj) (J₂ := SmallEtale.topology B S hS Y.obj)
     (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
     (structureRingSheafDirectImage B S hS f)
     (ringUnit (smallEtaleRingedToposHom B S hS f).toToposHom (structureRingSheaf B S hS Y))
-    (pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+    (pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
       (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
-      (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+      (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
         (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
         (structureSharp B S hS f)))
     (αB := structureSharp B S hS f)
@@ -352,14 +352,14 @@ of rings, so this is functoriality of
 theorem directImageRingCounit_comp_pullbackRingSheafMap_inv (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) :
     directImageRingCounit B S hS f ≫
-        pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+        pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
           (@inv _ _ _ _ (ringCounit (smallEtaleRingedToposHom B S hS f).toToposHom
             (structureRingSheaf B S hS X))
             (isIso_ringCounit_of_isClosedImmersion B S hS f hf)) = 𝟙 _ := by
   have := isIso_ringCounit_of_isClosedImmersion B S hS f hf
   rw [show directImageRingCounit B S hS f =
-      pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+      pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
         (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
         (ringCounit (smallEtaleRingedToposHom B S hS f).toToposHom
           (structureRingSheaf B S hS X)) from rfl,
@@ -372,7 +372,7 @@ theorem mono_directImageKernelIdealCounitUnitMap (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) :
     Mono (directImageKernelIdealCounitUnitMap B S hS f) :=
   SheafOfModules.mono_pullbackPullbackUnitRestrictScalarsMap_of_retraction
-    (J₁ := SmallEtale.topology B S hS X.1) (J₂ := SmallEtale.topology B S hS Y.1)
+    (J₁ := SmallEtale.topology B S hS X.obj) (J₂ := SmallEtale.topology B S hS Y.obj)
     (smallEtaleRingedToposHom B S hS f).toToposHom.inverseImage
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward
     (structureRingSheafDirectImage B S hS f) _ _ (αB := structureSharp B S hS f)
@@ -412,7 +412,7 @@ noncomputable def isLimitKernelFork_directImageKernelIdealProjection (f : X ⟶ 
 `AlgebraicGeometry.Space.isLimitKernelFork_directImageKernelIdealProjection`, and it is what
 the derivation of Stacks 02HP consumes. -/
 theorem mem_range_directImageKernelIdealProjection_val_app (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (hf : IsClosedImmersion B S hS f.hom) (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     {x : (directImageKernelIdealComplex B S hS f).X₂.val.obj U}
     (hx : (directImageKernelIdealProjection B S hS f).val.app U x = 0) :
     x ∈ LinearMap.range ((directImageKernelIdealComplex B S hS f).f.val.app U).hom :=

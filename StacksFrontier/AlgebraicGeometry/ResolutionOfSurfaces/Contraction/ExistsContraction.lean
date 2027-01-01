@@ -97,7 +97,7 @@ public theorem exists_isContractionOfExceptionalCurve_isSteinFactorization
     ∃ (Z : Scheme.{u}) (b : X ⟶ Z) (π : Z ⟶ Y), b ≫ π = f ∧ IsIso b.c ∧ IsIntegralHom π ∧
       IsContractionOfExceptionalCurve D b :=
   ⟨f.normalization, f.toNormalization, f.fromNormalization,
-    Stacks.SteinFactorization.toNormalization_fromNormalization f,
+    Scheme.Hom.toNormalization_fromNormalization f,
     Stacks.SteinFactorization.isIso_c_toNormalization_of_isProper f,
     Stacks.SteinFactorization.isIntegralHom_fromNormalization f,
     isContractionOfExceptionalCurve_toNormalization hE f y hmaps hqf⟩

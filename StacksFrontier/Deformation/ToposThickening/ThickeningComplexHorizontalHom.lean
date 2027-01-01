@@ -64,7 +64,7 @@ pin the source of the morphism down from.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
 universe v u w v' u' w' v'' u'' w'' v''' u''' w'''
 
@@ -72,7 +72,7 @@ namespace Deformation.ToposThickening
 
 namespace FirstOrderThickeningComplex
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -94,7 +94,7 @@ noncomputable abbrev upperHorizontalHom :
 
 section Square
 
-variable {W : RingedTopos.{v'', u'', w''}} {Z : RingedTopos.{v''', u''', w'''}}
+variable {W : RingedSite.{u'', v'', w''}} {Z : RingedSite.{u''', v''', w'''}}
   [W.J.HasSheafCompose (forget RingCat.{w''})]
   [Z.J.HasSheafCompose (forget RingCat.{w'''})]
   [W.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]

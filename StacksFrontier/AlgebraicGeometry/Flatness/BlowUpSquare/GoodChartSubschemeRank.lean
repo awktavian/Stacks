@@ -110,41 +110,41 @@ theorem free_finrank_stalk_homology_goodChartSubscheme
   let x := goodChartSubschemeIncl hS t
   let V := C.subschemeChartOpen hS
   have ht : t ∈ (V : T.subscheme.Opens) := hxU
-  let B := Γ(T.subscheme, V.1)
+  let B := Γ(T.subscheme, V.val)
   let φ : Γ(X, C.U) →+* B := C.subschemeSectionMap hS
   have hker : RingHom.ker φ = Ideal.span {C.f} :=
     C.ker_subschemeSectionMap_of_le_locallyFreeLocus hS hI hCW
   -- the model of `Li^*Lη_I M` on `T ∩ U`
-  let e := restrictDerivedPullbackTildeModelIso (goodChartSubschemeIncl hS) C.U.2 V.2
+  let e := restrictDerivedPullbackTildeModelIso (goodChartSubschemeIncl hS) C.U.property V.property
     (C.subschemeChartOpen_le hS) _ C.etaComplex
     (Stacks.Eta.GoodBaseChange.kFlat_etaObject_toCochainComplex C.complex C.f C.regular hI)
     (C.etaChartModelIso D hD M hM)
-  let eT := stalkHomologyTildeModelEquiv V.2 _ _ e n t ht
-  let eX := stalkHomologyTildeModelEquiv C.U.2 M _ C.representsDerivedIso n x hxU
-  let := (Stacks.Duality.affineGermRingHom V.2 t ht).toAlgebra
-  let := (Stacks.Duality.affineGermRingHom C.U.2 x hxU).toAlgebra
-  have := Stacks.Duality.isLocalization_affineGermRingHom V.2 t ht
-  have := Stacks.Duality.isLocalization_affineGermRingHom C.U.2 x hxU
+  let eT := stalkHomologyTildeModelEquiv V.property _ _ e n t ht
+  let eX := stalkHomologyTildeModelEquiv C.U.property M _ C.representsDerivedIso n x hxU
+  let := (Stacks.Duality.affineGermRingHom V.property t ht).toAlgebra
+  let := (Stacks.Duality.affineGermRingHom C.U.property x hxU).toAlgebra
+  have := Stacks.Duality.isLocalization_affineGermRingHom V.property t ht
+  have := Stacks.Duality.isLocalization_affineGermRingHom C.U.property x hxU
   have hfree : ∀ i, Module.Free (ToType (X.presheaf.stalk x))
       (ToType (X.presheaf.stalk x) ⊗[Γ(X, C.U)] C.complex.toCochainComplex.homology i) ∧
       Module.Finite (ToType (X.presheaf.stalk x))
         (ToType (X.presheaf.stalk x) ⊗[Γ(X, C.U)] C.complex.toCochainComplex.homology i) :=
     fun i => free_finite_of_linearEquiv _ _
-      (stalkHomologyTildeModelEquiv C.U.2 M _ C.representsDerivedIso i x hxU)
+      (stalkHomologyTildeModelEquiv C.U.property M _ C.representsDerivedIso i x hxU)
       (((standardSituation D hD M hM).mem_locallyFreeLocus_iff x).mp hx i)
   have hq := IsAffineOpen.comap_primeIdealOf_appLE (f := goodChartSubschemeIncl hS)
-    C.U.1 C.U.2 V.1 V.2 (C.subschemeChartOpen_le hS) ht
-  have hq' : (V.2.primeIdealOf ⟨t, ht⟩).asIdeal.comap φ =
-      (C.U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := congrArg PrimeSpectrum.asIdeal hq
+    C.U.val C.U.property V.val V.property (C.subschemeChartOpen_le hS) ht
+  have hq' : (V.property.primeIdealOf ⟨t, ht⟩).asIdeal.comap φ =
+      (C.U.property.primeIdealOf ⟨x, hxU⟩).asIdeal := congrArg PrimeSpectrum.asIdeal hq
   obtain ⟨h1, h2⟩ :=
     Stacks.Eta.QuotientHomology.free_finrank_tensor_homology_extendScalars_etaObject
       (R := ToType (X.presheaf.stalk x)) (L := ToType (T.subscheme.presheaf.stalk t))
-      C.f C.regular (C.U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
+      C.f C.regular (C.U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
       C.complex.toCochainComplex
       (fun i => Module.Flat.isSMulRegular_of_isRegular
         (M := Fin (C.complex.rank i) → Γ(X, C.U)) C.regular) hfree φ
       (C.surjective_subschemeSectionMap hS) hker
-      (V.2.primeIdealOf ⟨t, ht⟩).asIdeal hq' n
+      (V.property.primeIdealOf ⟨t, ht⟩).asIdeal hq' n
   exact ⟨free_of_linearEquiv _ _ eT.symm h1,
     ((finrank_eq_of_linearEquiv _ _ eT).trans h2).trans
       (finrank_eq_of_linearEquiv _ _ eX).symm⟩

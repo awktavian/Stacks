@@ -134,7 +134,7 @@ theorem exists_mem_complementaryCurve_pushoutInl_eq_bridge
 
 /-- For a point `z` of `X'` lying over the bridge `C`, the residue field of the contraction `Y` at
 the image of `z` is separable over the base field. -/
-theorem isSeparableExtension_residueField_pushoutScheme_bridge
+theorem isTranscendentalSeparable_residueField_pushoutScheme_bridge
     (hdim : topologicalKrullDim X = 1)
     (hnodal : HasAtWorstNodalSingularities k X)
     {C : X.IdealSheafData} (hC : IsRationalBridge k X C)
@@ -146,7 +146,7 @@ theorem isSeparableExtension_residueField_pushoutScheme_bridge
         (pushoutToBase (bridgePushoutSituation hdim hnodal hC)).appTop ≫
           (pushoutScheme (bridgePushoutSituation hdim hnodal hC)).Γevaluation
             (pushoutInl (bridgePushoutSituation hdim hnodal hC) z)).hom.toAlgebra
-    Algebra.IsSeparableExtension k
+    Algebra.IsTranscendentalSeparable k
       ((pushoutScheme (bridgePushoutSituation hdim hnodal hC)).residueField
         (pushoutInl (bridgePushoutSituation hdim hnodal hC) z)) := by
   let algP : Algebra k ((pushoutScheme (bridgePushoutSituation hdim hnodal hC)).residueField
@@ -159,8 +159,8 @@ theorem isSeparableExtension_residueField_pushoutScheme_bridge
     ((Scheme.ΓSpecIso (.of k)).inv ≫
       (complementaryCurveι C ≫ (X ↘ Spec (.of k))).appTop ≫
         (complementaryCurve C).Γevaluation z).hom.toAlgebra
-  have : Algebra.IsSeparableExtension k ((complementaryCurve C).residueField z) :=
-    isSeparableExtension_residueField_complementaryCurve_bridge hdim hnodal hC z hz
+  have : Algebra.IsTranscendentalSeparable k ((complementaryCurve C).residueField z) :=
+    isTranscendentalSeparable_residueField_complementaryCurve_bridge hdim hnodal hC z hz
   have h2 : (complementaryCurveι C ≫ (X ↘ Spec (.of k))).appTop =
       (pushoutToBase (bridgePushoutSituation hdim hnodal hC)).appTop ≫
       (pushoutInl (bridgePushoutSituation hdim hnodal hC)).appTop := by
@@ -175,7 +175,7 @@ theorem isSeparableExtension_residueField_pushoutScheme_bridge
           RingHom.coe_comp, Function.comp_apply]
         exact Scheme.Γevaluation_naturality_apply
           (pushoutInl (bridgePushoutSituation hdim hnodal hC)) z _ }
-  exact IsDiscreteValuationRing.isSeparableExtension_of_algHom f
+  exact IsDiscreteValuationRing.isTranscendentalSeparable_of_algHom f
 
 /-- The pushout situation of a rational bridge has a unique point `Spec k' ⟶ Y`. -/
 private theorem exists_forall_eq_bridgePushoutSituation_Y
@@ -250,7 +250,7 @@ theorem isNode_pushoutScheme_bridge
           hrank)
     · obtain ⟨e₂⟩ := hsplit hprod
       have : IsNoetherianRing (nodeAlgebra (Γ(C.subscheme, ⊤) : Type u)) :=
-        (isNagataRing_nodeAlgebra (Γ(C.subscheme, ⊤) : Type u)).1
+        (isNagataRing_nodeAlgebra (Γ(C.subscheme, ⊤) : Type u)).isNoetherianRing
       have : _root_.IsReduced (nodeAlgebra (Γ(C.subscheme, ⊤) : Type u)) :=
         isReduced_nodeAlgebra (Γ(C.subscheme, ⊤) : Type u)
       refine ⟨isReduced_of_injective e₂.toRingHom e₂.injective, ?_⟩
@@ -264,11 +264,11 @@ theorem isNode_pushoutScheme_bridge
         (pushoutInl (bridgePushoutSituation hdim hnodal hC) z) trivial).hom.toAlgebra
   refine isNode_of_isNodalAlgebra_stalk k (pushoutScheme (bridgePushoutSituation hdim hnodal hC))
     (topologicalKrullDim_pushoutScheme_bridge hdim hnodal hC) _ ?_
-  show IsNodalAlgebra k ((pushoutScheme (bridgePushoutSituation hdim hnodal hC)).presheaf.stalk
+  change IsNodalAlgebra k ((pushoutScheme (bridgePushoutSituation hdim hnodal hC)).presheaf.stalk
     (pushoutInl (bridgePushoutSituation hdim hnodal hC) z))
   refine isNodalAlgebra_of_isNodalAlgebra_adicCompletion k _ ⟨?_, hkey.1, hkey.2⟩
-  exact isSeparableExtension_of_algEquiv (residueFieldAlgEquiv_adicCompletion k _)
-    (isSeparableExtension_residueField_pushoutScheme_bridge hdim hnodal hC z hz)
+  exact isTranscendentalSeparable_of_algEquiv (residueFieldAlgEquiv_adicCompletion k _)
+    (isTranscendentalSeparable_residueField_pushoutScheme_bridge hdim hnodal hC z hz)
 
 /-- The image `y` of `Spec k' ⟶ Y` is a closed point of `Y`. -/
 theorem isClosed_singleton_pushoutInr_image_bridge
@@ -338,7 +338,7 @@ theorem smoothAt_or_isNode_pushoutScheme_bridge_of_ne
         pushoutScheme (bridgePushoutSituation hdim hnodal hC) => f.base u)
       (morphismRestrict_ι (pushoutInl (bridgePushoutSituation hdim hnodal hC)) W)
     rw [← h]
-    show W.ι.base ((pushoutInl (bridgePushoutSituation hdim hnodal hC) ∣_ W).base u) = w
+    change W.ι.base ((pushoutInl (bridgePushoutSituation hdim hnodal hC) ∣_ W).base u) = w
     rw [show (pushoutInl (bridgePushoutSituation hdim hnodal hC) ∣_ W).base u =
       (⟨w, hwW⟩ : W.toScheme) from hu]
     rfl

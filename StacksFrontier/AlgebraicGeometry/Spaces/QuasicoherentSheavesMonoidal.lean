@@ -98,17 +98,19 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `AlgebraicGeometry.Space.modulesMonoidalCategory` is `𝒪_F` viewed as a module over itself, by
 `AlgebraicGeometry.Space.modulesTensorUnit_eq`, and the structure sheaf of a ringed site is
 quasi-coherent over any sheaf of rings. -/
-instance containsUnit_isQuasicoherentOnSite :
+theorem containsUnit_isQuasicoherentOnSite :
     ObjectProperty.ContainsUnit
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)) where
   prop_unit := SheafOfModules.isQuasicoherentOnSite_unit _
 
+attribute [local instance] AlgebraicGeometry.Space.containsUnit_isQuasicoherentOnSite
+
 /-- **Quasi-coherence on the small étale site is stable under the tensor product of
 `𝒪_F`-modules.**  This is Stacks 03M1(5),
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_tensorObj`, as a clause of
 `CategoryTheory.ObjectProperty.IsMonoidal`. -/
-instance tensorLE_isQuasicoherentOnSite :
+theorem tensorLE_isQuasicoherentOnSite :
     ObjectProperty.TensorLE
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O))
@@ -120,6 +122,8 @@ instance tensorLE_isQuasicoherentOnSite :
     have := hM
     have := hN
     isQuasicoherentOnSite_tensorObj B S hS F hF M N
+
+attribute [local instance] AlgebraicGeometry.Space.tensorLE_isQuasicoherentOnSite
 
 /-- **Quasi-coherence on the small étale site is a monoidal property of `𝒪_F`-modules.**
 Together with `CategoryTheory.ObjectProperty.fullMonoidalSubcategory` this is what gives the

@@ -51,12 +51,12 @@ public theorem fromSpecResidueField_comp_eq_specMap_Γevaluation {X : Scheme.{u}
 
 variable {k' : Type u} [Field k'] {B : BigEtaleSite.{u}}
   {hL : schemeSizeBelow B.cutoff (Spec (.of (Polynomial k')))} {V' : B.Scheme}
-  (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL) (v : V'.1)
+  (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL) (v : V'.obj)
 
 /-- **Evaluation at a point of an open of the `t`-line**: `Spec κ(v) → V' → Spec k'[t]` is the
 spectrum of `k'[t] → κ(v)` (`Stacks.EtaleCohomology.laumonPointRingHom`). -/
 public theorem fromSpecResidueField_comp_map_laumonPointRingHom :
-    V'.1.fromSpecResidueField v ≫ B.inclusion.map jV' =
+    V'.obj.fromSpecResidueField v ≫ B.inclusion.map jV' =
       Spec.map (CommRingCat.ofHom (laumonPointRingHom jV' v)) := by
   rw [fromSpecResidueField_comp_eq_specMap_Γevaluation]
   rfl
@@ -64,7 +64,7 @@ public theorem fromSpecResidueField_comp_map_laumonPointRingHom :
 /-- **The ring map of the fibre over `v`**: `φ_v : k'[x][t] → κ(v)[x]`, the identity on `x` (the
 inner variable) and `t ↦ s = t(v)` (the outer variable). -/
 public def laumonFibreRingHom :
-    Polynomial (Polynomial k') →+* Polynomial (V'.1.residueField v) :=
+    Polynomial (Polynomial k') →+* Polynomial (V'.obj.residueField v) :=
   eval₂RingHom (mapRingHom ((laumonPointRingHom jV' v).comp C))
     (C (laumonPointRingHom jV' v X))
 
@@ -80,7 +80,7 @@ public theorem laumonFibreRingHom_comp_C :
 the constants `κ(v) → κ(v)[x]`. -/
 public theorem laumonFibreRingHom_comp_mapRingHom_C :
     (laumonFibreRingHom jV' v).comp (mapRingHom (C : k' →+* Polynomial k')) =
-      (C : V'.1.residueField v →+* Polynomial (V'.1.residueField v)).comp
+      (C : V'.obj.residueField v →+* Polynomial (V'.obj.residueField v)).comp
         (laumonPointRingHom jV' v) := by
   refine Polynomial.ringHom_ext (fun a => ?_) ?_
   · simp [laumonFibreRingHom]
@@ -90,7 +90,7 @@ public theorem laumonFibreRingHom_comp_mapRingHom_C :
 public theorem laumonFibreRingHom_laumonKernel (n₀ : ℕ) (c : k') :
     laumonFibreRingHom jV' v (laumonKernel k' n₀ c) =
       C (laumonPointRingHom jV' v Polynomial.X) *
-          (Polynomial.X : Polynomial (V'.1.residueField v)) ^ n₀ +
+          (Polynomial.X : Polynomial (V'.obj.residueField v)) ^ n₀ +
         C (laumonPointRingHom jV' v (C c) * laumonPointRingHom jV' v Polynomial.X) * Polynomial.X :=
   laumonKernel_eval k' ((laumonPointRingHom jV' v).comp C) n₀ c _
 
@@ -103,31 +103,31 @@ variable {hS : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (Polynomial k')))
 public theorem exists_laumonFamilyFibre_iso
     (hU : IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV'))
-    {Y : B.Scheme} (i : Y ⟶ U') (fY : Y.1 ⟶ Spec (.of (V'.1.residueField v)))
-    (hY : IsPullback (B.inclusion.map i) fY (B.inclusion.map g') (V'.1.fromSpecResidueField v)) :
-    ∃ β : Y.1 ≅ Spec (.of (Polynomial (V'.1.residueField v))),
+    {Y : B.Scheme} (i : Y ⟶ U') (fY : Y.obj ⟶ Spec (.of (V'.obj.residueField v)))
+    (hY : IsPullback (B.inclusion.map i) fY (B.inclusion.map g') (V'.obj.fromSpecResidueField v)) :
+    ∃ β : Y.obj ≅ Spec (.of (Polynomial (V'.obj.residueField v))),
       β.hom ≫ Spec.map (CommRingCat.ofHom
-        (C : V'.1.residueField v →+* Polynomial (V'.1.residueField v))) = fY ∧
+        (C : V'.obj.residueField v →+* Polynomial (V'.obj.residueField v))) = fY ∧
       B.inclusion.map i ≫ B.inclusion.map jU =
         β.hom ≫ Spec.map (CommRingCat.ofHom (laumonFibreRingHom jV' v)) := by
-  let iκ : Algebra k' (V'.1.residueField v) := ((laumonPointRingHom jV' v).comp C).toAlgebra
+  let iκ : Algebra k' (V'.obj.residueField v) := ((laumonPointRingHom jV' v).comp C).toAlgebra
   have P := isPullback_SpecMap_of_isPushout _ _ _ _ (isPushout_C_mapRingHom_C k')
   have S1 := hY.paste_horiz hU
   have S2 := S1.paste_horiz P
-  have hb : (V'.1.fromSpecResidueField v ≫ B.inclusion.map jV') ≫
+  have hb : (V'.obj.fromSpecResidueField v ≫ B.inclusion.map jV') ≫
       Spec.map (CommRingCat.ofHom (C : k' →+* Polynomial k')) =
-      Spec.map (CommRingCat.ofHom (algebraMap k' (V'.1.residueField v))) := by
+      Spec.map (CommRingCat.ofHom (algebraMap k' (V'.obj.residueField v))) := by
     rw [fromSpecResidueField_comp_map_laumonPointRingHom, ← Spec.map_comp]
     rfl
   rw [hb] at S2
   have Q := (isPullback_SpecMap_of_isPushout _ _ _ _
-    (isPushout_C_mapRingHom k' (V'.1.residueField v))).flip
+    (isPushout_C_mapRingHom k' (V'.obj.residueField v))).flip
   let β := S2.isoIsPullback _ _ Q
   have hβ₁ : β.hom ≫ Spec.map (CommRingCat.ofHom (mapRingHom (algebraMap k' _))) =
       (B.inclusion.map i ≫ B.inclusion.map jU) ≫ laumonFamilyPr₁ k' :=
     S2.isoIsPullback_hom_fst _ _ Q
   have hβ₂ : β.hom ≫ Spec.map (CommRingCat.ofHom
-      (C : V'.1.residueField v →+* Polynomial (V'.1.residueField v))) = fY :=
+      (C : V'.obj.residueField v →+* Polynomial (V'.obj.residueField v))) = fY :=
     S2.isoIsPullback_hom_snd _ _ Q
   refine ⟨β, hβ₂, P.hom_ext ?_ ?_⟩
   · rw [hβ₁.symm, Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
@@ -135,7 +135,7 @@ public theorem exists_laumonFamilyFibre_iso
   · have hw := S1.w
     rw [Category.assoc] at hw
     have h1 := fromSpecResidueField_comp_map_laumonPointRingHom jV' v
-    show (B.inclusion.map i ≫ B.inclusion.map jU) ≫
+    change (B.inclusion.map i ≫ B.inclusion.map jU) ≫
         B.inclusion.map (laumonFamilyProjection k' B hS hL) = _
     rw [Category.assoc, hw, h1, ← hβ₂, Category.assoc, ← Spec.map_comp, Category.assoc,
       ← Spec.map_comp, ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]

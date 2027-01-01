@@ -46,16 +46,16 @@ variable {X : Scheme.{u}}
 structure sheaf of the local scheme over the preimage of that open set. -/
 theorem genericPointStalkModule_sections (η : genericPoints X) (U : X.Opens) :
     (Γ(genericPointStalkModule X η, U) : Type u) =
-      (Γ(Spec (X.presheaf.stalk η.1), (X.fromSpecStalk η.1) ⁻¹ᵁ U) : Type u) :=
+      (Γ(Spec (X.presheaf.stalk η.val), (X.fromSpecStalk η.val) ⁻¹ᵁ U) : Type u) :=
   rfl
 
 /-- The generic-point contribution has no sections over an open set missing the generic
 point. -/
 theorem subsingleton_genericPointStalkModule_sections {η : genericPoints X} {U : X.Opens}
     (h : (η : X) ∉ U) : Subsingleton Γ(genericPointStalkModule X η, U) := by
-  have he : (X.fromSpecStalk η.1) ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.2 h
+  have he : (X.fromSpecStalk η.val) ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.property h
   have hsub : Subsingleton
-      (Γ(Spec (X.presheaf.stalk η.1), (X.fromSpecStalk η.1) ⁻¹ᵁ U) : Type u) := by
+      (Γ(Spec (X.presheaf.stalk η.val), (X.fromSpecStalk η.val) ⁻¹ᵁ U) : Type u) := by
     rw [he]; infer_instance
   exact hsub
 
@@ -63,12 +63,12 @@ theorem subsingleton_genericPointStalkModule_sections {η : genericPoints X} {U 
 local ring `𝒪_{X, η}` as its sections. -/
 noncomputable def genericPointStalkModuleSectionsIso {η : genericPoints X} {U : X.Opens}
     (hU : (η : X) ∈ U) :
-    (Spec (X.presheaf.stalk η.1)).presheaf.obj
-        (Opposite.op ((X.fromSpecStalk η.1) ⁻¹ᵁ U)) ≅ X.presheaf.stalk η.1 :=
+    (Spec (X.presheaf.stalk η.val)).presheaf.obj
+        (Opposite.op ((X.fromSpecStalk η.val) ⁻¹ᵁ U)) ≅ X.presheaf.stalk η.val :=
   eqToIso (congrArg
-      (fun V : (Spec (X.presheaf.stalk η.1)).Opens ↦
-        (Spec (X.presheaf.stalk η.1)).presheaf.obj (Opposite.op V))
-      (fromSpecStalk_preimage_eq_top η.2 hU)) ≪≫
-    Scheme.ΓSpecIso (X.presheaf.stalk η.1)
+      (fun V : (Spec (X.presheaf.stalk η.val)).Opens ↦
+        (Spec (X.presheaf.stalk η.val)).presheaf.obj (Opposite.op V))
+      (fromSpecStalk_preimage_eq_top η.property hU)) ≪≫
+    Scheme.ΓSpecIso (X.presheaf.stalk η.val)
 
 end Stacks.AlgebraicGeometry.GenericPointSheaf

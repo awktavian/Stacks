@@ -38,12 +38,12 @@ universe t v u w v' u' w'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sites.FreeAlgebra (underlyingPresheaf freeAlgebraSheaf baseChange)
 open Stacks.Sites.Conormal (IdealRestriction kernelIdeal conormalDesc)
 
-variable {X : RingedTopos.{v, u, max u v w}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v w}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -64,34 +64,34 @@ def tripleGenerators : X.Cᵒᵖ ⥤ Type (max u v w) where
   obj U := {x : Q₁.extension.obj.obj U × Q₂.extension.obj.obj U × Q₃.extension.obj.obj U //
     Q₁.reduction.hom.app U x.1 = Q₂.reduction.hom.app U x.2.1 ∧
       Q₂.reduction.hom.app U x.2.1 = Q₃.reduction.hom.app U x.2.2}
-  map {U V} g := TypeCat.ofHom fun x ↦ ⟨(Q₁.extension.obj.map g x.1.1,
-    Q₂.extension.obj.map g x.1.2.1, Q₃.extension.obj.map g x.1.2.2),
-      by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.2.1],
-      by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.2.2]⟩
+  map {U V} g := TypeCat.ofHom fun x ↦ ⟨(Q₁.extension.obj.map g x.val.1,
+    Q₂.extension.obj.map g x.val.2.1, Q₃.extension.obj.map g x.val.2.2),
+      by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.property.1],
+      by rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.property.2]⟩
   map_id U := by
     ext x
-    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_id U) x.1.1
-    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_id U) x.1.2.1
-    · exact CategoryTheory.congr_fun (Q₃.extension.obj.map_id U) x.1.2.2
+    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_id U) x.val.1
+    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_id U) x.val.2.1
+    · exact CategoryTheory.congr_fun (Q₃.extension.obj.map_id U) x.val.2.2
   map_comp f g := by
     ext x
-    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_comp f g) x.1.1
-    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_comp f g) x.1.2.1
-    · exact CategoryTheory.congr_fun (Q₃.extension.obj.map_comp f g) x.1.2.2
+    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_comp f g) x.val.1
+    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_comp f g) x.val.2.1
+    · exact CategoryTheory.congr_fun (Q₃.extension.obj.map_comp f g) x.val.2.2
 
 /-- The first projection `𝒪'₁ ×_𝒪 𝒪'₂ ×_𝒪 𝒪'₃ ⟶ 𝒪'₁`. -/
 def tripleFst : tripleGenerators Q₁ Q₂ Q₃ ⟶ underlyingPresheaf X.J Q₁.extension where
-  app _ := TypeCat.ofHom fun x ↦ x.1.1
+  app _ := TypeCat.ofHom fun x ↦ x.val.1
   naturality _ _ _ := rfl
 
 /-- The second projection `𝒪'₁ ×_𝒪 𝒪'₂ ×_𝒪 𝒪'₃ ⟶ 𝒪'₂`. -/
 def tripleSnd : tripleGenerators Q₁ Q₂ Q₃ ⟶ underlyingPresheaf X.J Q₂.extension where
-  app _ := TypeCat.ofHom fun x ↦ x.1.2.1
+  app _ := TypeCat.ofHom fun x ↦ x.val.2.1
   naturality _ _ _ := rfl
 
 /-- The third projection `𝒪'₁ ×_𝒪 𝒪'₂ ×_𝒪 𝒪'₃ ⟶ 𝒪'₃`. -/
 def tripleThd : tripleGenerators Q₁ Q₂ Q₃ ⟶ underlyingPresheaf X.J Q₃.extension where
-  app _ := TypeCat.ofHom fun x ↦ x.1.2.2
+  app _ := TypeCat.ofHom fun x ↦ x.val.2.2
   naturality _ _ _ := rfl
 
 /-- The map `𝒪'₁ ×_𝒪 𝒪'₂ ×_𝒪 𝒪'₃ ⟶ 𝒪`. -/
@@ -103,14 +103,14 @@ theorem tripleSnd_comp_reduction :
     tripleSnd Q₁ Q₂ Q₃ ≫ Functor.whiskerRight Q₂.reduction.hom (forget CommRingCat.{max u v w}) =
       tripleMap Q₁ Q₂ Q₃ := by
   ext U x
-  exact x.2.1.symm
+  exact x.property.1.symm
 
 /-- The third projection lies over the map to `𝒪`. -/
 theorem tripleThd_comp_reduction :
     tripleThd Q₁ Q₂ Q₃ ≫ Functor.whiskerRight Q₃.reduction.hom (forget CommRingCat.{max u v w}) =
       tripleMap Q₁ Q₂ Q₃ := by
   ext U x
-  exact (x.2.1.trans x.2.2).symm
+  exact (x.property.1.trans x.property.2).symm
 
 /-- The map `𝒪'₁ ×_𝒪 𝒪'₂ ×_𝒪 𝒪'₃ ⟶ 𝒪` is locally surjective, the three reductions being so. -/
 theorem isLocallySurjective_tripleMap :
@@ -206,7 +206,7 @@ theorem tripleDatum_descendedDifference_add {U : X.Cᵒᵖ}
     (fun _ k hk ↦ (tripleDatum₁₃ Q₁ Q₂ Q₃).difference_eq_zero_of_baseChange k hk) x _
     (Presheaf.imageSieve (baseChange X.J
       ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction)
-        (tripleGenerators Q₁ Q₂ Q₃)).hom (U := U.unop) x.1)
+        (tripleGenerators Q₁ Q₂ Q₃)).hom (U := U.unop) x.val)
     (Presheaf.imageSieve_mem X.J _ _) fun Y f hf ↦ ?_
   obtain ⟨k, hk⟩ := hf
   let K : kernelIdeal (tripleDatum₁₃ Q₁ Q₂ Q₃).restrictedPresentation.hom (op Y) :=
@@ -240,10 +240,14 @@ theorem tripleDatum_conormalMap_add :
 
 /-! ### The cocycle identity -/
 
-variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
 
 /-- `Ext¹_𝒪(NL(α), G)` for the presentation `α` of the fibre product of the three solutions. -/
 noncomputable abbrev tripleExt : Type _ :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   DerivedCategory.Ext (DerivedCategory.Q.obj
       (Stacks.SheafOfModules.presentationNaiveCotangentComplex.{v, u, max u v w, w} X.J
         ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage
@@ -252,6 +256,8 @@ noncomputable abbrev tripleExt : Type _ :=
 
 /-- `Ext¹_𝒪(NL_{𝒪/f⁻¹𝒪_B}, G)`, where the obstruction classes live. -/
 noncomputable abbrev obstructionExt : Type _ :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   DerivedCategory.Ext (DerivedCategory.Q.obj
       (Stacks.SheafOfModules.naiveCotangentComplex.{v, u, max u v w, w} X.J
         ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage))
@@ -263,6 +269,8 @@ theorem tripleDatum_extClass_add :
       (HAdd.hAdd (α := tripleExt Q₁ Q₂ Q₃) (β := tripleExt Q₁ Q₂ Q₃) (γ := tripleExt Q₁ Q₂ Q₃)
         (tripleDatum₁₂ Q₁ Q₂ Q₃).extClass (tripleDatum₂₃ Q₁ Q₂ Q₃).extClass)
       (tripleDatum₁₃ Q₁ Q₂ Q₃).extClass :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   (Stacks.SheafOfModules.presentationConormalExtClass_add.{t, w, v, u} X.J
     ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage
     (tripleGenerators Q₁ Q₂ Q₃) (tripleMap Q₁ Q₂ Q₃) (targetG S)
@@ -279,6 +287,8 @@ theorem tripleDatum_obstruction_add :
         (γ := obstructionExt (S := S))
         (tripleDatum₁₂ Q₁ Q₂ Q₃).obstruction (tripleDatum₂₃ Q₁ Q₂ Q₃).obstruction)
       (tripleDatum₁₃ Q₁ Q₂ Q₃).obstruction := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   unfold PairDatum.obstruction
   rw [← Preadditive.comp_add, tripleDatum_extClass_add]
 
@@ -290,6 +300,8 @@ theorem pairDatumObstruction_add :
         (γ := obstructionExt (S := S))
         (pairDatumObstruction Q₁ Q₂) (pairDatumObstruction Q₂ Q₃))
       (pairDatumObstruction Q₁ Q₃) := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   rw [← (tripleDatum₁₂ Q₁ Q₂ Q₃).obstruction_eq_pairDatumObstruction,
     ← (tripleDatum₂₃ Q₁ Q₂ Q₃).obstruction_eq_pairDatumObstruction,
     ← (tripleDatum₁₃ Q₁ Q₂ Q₃).obstruction_eq_pairDatumObstruction]

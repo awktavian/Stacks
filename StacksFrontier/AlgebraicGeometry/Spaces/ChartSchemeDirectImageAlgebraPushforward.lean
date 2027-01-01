@@ -101,7 +101,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z Y : AlgebraicSpaces B S hS} (p : Z ⟶ Y)
-    (hp : yoneda.relativelyRepresentable p.hom) (V : SmallEtale B S hS Y.1)
+    (hp : yoneda.relativelyRepresentable p.hom) (V : SmallEtale B S hS Y.obj)
 
 /-- **The comparison of the two readings of the sections, as presheaves of commutative rings on
 the Zariski site of the chart's scheme.**  The sections of the chart restriction of `p_*𝒪_Z` over
@@ -117,7 +117,7 @@ def chartBaseChangeAlgebraPushforwardPresheafIso :
       (Stacks.AffineAlgebraEquivalence.pushforwardAlgebra
         (smallBaseChangeSchemeProjection B S hS p hp V)).right.obj :=
   Functor.isoWhiskerRight (NatIso.op (smallBaseChangeOpenChartFunctorIso B S hS p hp V)).symm
-      (structurePresheaf B S hS Z.1) ≪≫
+      (structurePresheaf B S hS Z.obj) ≪≫
     Functor.isoWhiskerLeft
       (Opens.map (smallBaseChangeSchemeProjection B S hS p hp V).base).op
       (Scheme.restrictFunctorΓ (X := chartScheme ((smallBaseChange B S hS p hp).obj V)))
@@ -147,19 +147,19 @@ theorem hom_comp_chartBaseChangeAlgebraPushforwardRingIso :
       (Stacks.AffineAlgebraEquivalence.pushforwardAlgebra
         (smallBaseChangeSchemeProjection B S hS p hp V)).hom := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun O => ?_))
-  have h1 : (SmallEtale.toOver B S hS Z.1).map
+  have h1 : (SmallEtale.toOver B S hS Z.obj).map
         (smallBaseChangeOpenChartIso B S hS p hp V O.unop).hom =
       (smallBaseChangeOpenChartLeftIso B S hS p hp V O.unop).hom := rfl
-  have hproj : (SmallEtale.toOver B S hS Z.1).map
+  have hproj : (SmallEtale.toOver B S hS Z.obj).map
           (smallBaseChangeOpenChartIso B S hS p hp V O.unop).inv ≫
-        (smallBaseChangeProjection B S hS p hp).app (openChart B S hS Y.1 V O.unop) =
+        (smallBaseChangeProjection B S hS p hp).app (openChart B S hS Y.obj V O.unop) =
       openChartSmallBaseChangeProjection B S hS p hp V O.unop := by
     rw [← smallBaseChangeOpenChartLeftIso_hom_comp_projection, ← h1, ← Category.assoc,
       ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
       CategoryTheory.Functor.map_id, Category.id_comp]
   have hmid : (smallBaseChangeSharpCommRingCat B S hS p hp).hom.app
-          (op ((openChartFunctor B S hS Y.1 V).obj O.unop)) ≫
-        (structurePresheaf B S hS Z.1).map
+          (op ((openChartFunctor B S hS Y.obj V).obj O.unop)) ≫
+        (structurePresheaf B S hS Z.obj).map
           (smallBaseChangeOpenChartIso B S hS p hp V O.unop).inv.op =
       Scheme.Γ.map (smallBaseChangeSchemeProjection B S hS p hp V ∣_ O.unop).op := by
     refine Eq.trans ?_ (congrArg

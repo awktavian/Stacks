@@ -335,7 +335,7 @@ private theorem isFpqcCovering_baseChangeMap_pullbackLift
     IsFpqcCovering B S hS fun i =>
       (baseChangeMap s.f (Functor.pullbackLift x (f i) : PicardHom _ _).base).hom :=
   isFpqcCovering_baseChangeMap_of_base_left_eq f hf (fun i => Functor.pullbackLift x (f i))
-    (fun i => (Functor.pullbackFiber _ x (f i)).2) x.2
+    (fun i => (Functor.pullbackFiber _ x (f i)).property) x.property
     (fun i => picardHom_base_left_eq (f i) (Functor.pullbackLift x (f i)))
 
 /-- **Faithfulness of the functor to descent data.**  Two morphisms of the fibre of
@@ -374,19 +374,22 @@ theorem toDescentData_map_surjective_picard
   have hr := fun i => picardHom_base_left_eq (f i) (Functor.pullbackLift x (f i))
   have hρ := fun i => picardHom_base_left_eq (f i)
     (Functor.Fiber.fiberInclusion.map (Functor.descentDataHomF Ψ i) ≫ Functor.pullbackLift y (f i))
-  have hpt : (schemeSpaceFunctor B S hS).map (eqToHom x.2.symm) ≫ x.1.T.hom =
-      (schemeSpaceFunctor B S hS).map (eqToHom y.2.symm) ≫ y.1.T.hom :=
+  have hpt : (schemeSpaceFunctor B S hS).map (eqToHom x.property.symm) ≫ x.val.T.hom =
+      (schemeSpaceFunctor B S hS).map (eqToHom y.property.symm) ≫ y.val.T.hom :=
     schemeSpace_hom_ext_of_mem_topology f hf' _ _ fun i =>
-      schemeSpaceFunctor_map_comp_eq_of_base_left_eq _ _ (f i) (f i) _ x.2 y.2 (hr i) (hρ i)
+      schemeSpaceFunctor_map_comp_eq_of_base_left_eq _ _ (f i) (f i) _ x.property y.property (hr
+          i) (hρ i)
   obtain ⟨m, hmb, hm⟩ := PicardHom.exists_comp_eq_of_isFpqcCovering
-    (PicardObject.baseHomOfEq x.1 y.1 x.2 y.2 hpt) (fun i => Functor.pullbackLift x (f i))
+    (PicardObject.baseHomOfEq x.val y.val x.property y.property hpt) (fun i =>
+        Functor.pullbackLift x (f i))
     (fun i => Functor.Fiber.fiberInclusion.map (Functor.descentDataHomF Ψ i) ≫
       Functor.pullbackLift y (f i))
-    (fun i => PicardHom.base_eq_comp_of_base_left_eq _ _ (f i) _ x.2 y.2 (hr i) (hρ i) _
+    (fun i =>
+        PicardHom.base_eq_comp_of_base_left_eq _ _ (f i) _ x.property y.property (hr i) (hρ i) _
       (PicardObject.baseHomOfEq_left _ _ _ _ _))
     (isFpqcCovering_baseChangeMap_pullbackLift f hf x)
     (fun i j => (Functor.pullbackFiber _ (Functor.pullbackFiber _ x (f i))
-      (pullback.fst (f i) (f j))).1)
+      (pullback.fst (f i) (f j))).val)
     (fun i j => Functor.pullbackLift (Functor.pullbackFiber _ x (f i)) (pullback.fst (f i) (f j)))
     (fun i j => Functor.Fiber.fiberInclusion.map (Functor.toDescentDataHomF f x
         (pullback.fst (f i) (f j) ≫ f i) (pullback.fst (f i) (f j)) (pullback.snd (f i) (f j))
@@ -400,8 +403,10 @@ theorem toDescentData_map_surjective_picard
         pullback.condition.symm).trans (Category.assoc _ _ _).symm)
     (fun i j => isPullback_baseChangeMap_of_isPullback s.f
       (isPullback_of_eq_eqToHom (IsPullback.of_hasPullback (f i) (f j))
-        (Functor.pullbackFiber _ (Functor.pullbackFiber _ x (f i)) (pullback.fst (f i) (f j))).2
-        (Functor.pullbackFiber _ x (f i)).2 (Functor.pullbackFiber _ x (f j)).2 x.2
+        (Functor.pullbackFiber _ (Functor.pullbackFiber _ x (f i))
+            (pullback.fst (f i) (f j))).property
+        (Functor.pullbackFiber _ x (f i)).property (Functor.pullbackFiber _ x (f j)).property
+            x.property
         (picardHom_base_left_eq (pullback.fst (f i) (f j))
           (Functor.pullbackLift (Functor.pullbackFiber _ x (f i)) (pullback.fst (f i) (f j))))
         (picardHom_base_left_eq (pullback.snd (f i) (f j))
@@ -411,7 +416,8 @@ theorem toDescentData_map_surjective_picard
           Functor.pullbackLift (Functor.pullbackFiber _ x (f j)) (pullback.snd (f i) (f j))))
         (hr i) (hr j)))
   refine ⟨⟨m, ?_⟩, ?_⟩
-  · exact IsHomLift.of_fac' _ (𝟙 U) _ x.2 y.2 (PicardHom.base_left_eq_of_base_eq m x.2 y.2 hmb
+  · exact IsHomLift.of_fac' _ (𝟙 U) _ x.property y.property (PicardHom.base_left_eq_of_base_eq m
+      x.property y.property hmb
       (PicardObject.baseHomOfEq_left _ _ _ _ _))
   · exact Functor.toDescentData_map_eq_of_cartesian Ψ _ hm
 
@@ -518,9 +524,9 @@ theorem exists_tripleOverlap_picard
     exact D.homF_pullbackLift_congr _ _ h₁₃b _ _ _
   · exact isPullback_baseChangeMap_of_isPullback s.f
       (isPullback_of_eq_eqToHom hT
-        (Functor.pullbackFiber _ (D.objF i) (p₁₂ ≫ pullback.fst (f i) (f j))).2
-        (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).2
-        (Functor.pullbackFiber _ (D.objF j) (pullback.fst (f j) (f k))).2 (D.objF j).2
+        (Functor.pullbackFiber _ (D.objF i) (p₁₂ ≫ pullback.fst (f i) (f j))).property
+        (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).property
+        (Functor.pullbackFiber _ (D.objF j) (pullback.fst (f j) (f k))).property (D.objF j).property
         (picardHom_base_left_eq p₁₂
           (Functor.pullbackLiftComp (D.objF i) (pullback.fst (f i) (f j)) p₁₂))
         (picardHom_base_left_eq p₂₃
@@ -558,15 +564,16 @@ theorem exists_iso_toDescentData_picard
       (pullback.fst (f i) (f j)) (pullback.snd (f i) (f j)) rfl pullback.condition.symm) ≫
       Functor.pullbackLift (D.objF j) (pullback.snd (f i) (f j)))
   have hb : ∀ i j, (schemeSpaceFunctor B S hS).map (pullback.fst (f i) (f j)) ≫
-      ((schemeSpaceFunctor B S hS).map (eqToHom (D.objF i).2.symm) ≫ (D.objF i).1.T.hom) =
+      ((schemeSpaceFunctor B S hS).map (eqToHom (D.objF i).property.symm) ≫ (D.objF i).val.T.hom) =
       (schemeSpaceFunctor B S hS).map (pullback.snd (f i) (f j)) ≫
-      ((schemeSpaceFunctor B S hS).map (eqToHom (D.objF j).2.symm) ≫ (D.objF j).1.T.hom) :=
+      ((schemeSpaceFunctor B S hS).map (eqToHom (D.objF j).property.symm) ≫ (D.objF j).val.T.hom) :=
     fun i j => schemeSpaceFunctor_map_comp_eq_of_base_left_eq _ _ (pullback.fst (f i) (f j))
-      (pullback.snd (f i) (f j)) _ (D.objF i).2 (D.objF j).2 (hfst i j) (hsnd i j)
+      (pullback.snd (f i) (f j)) _ (D.objF i).property (D.objF j).property (hfst i j) (hsnd i j)
   obtain ⟨c, hc⟩ := exists_schemeSpace_hom_of_mem_topology f hf' _ hb
-  have hw := fun i => schemeSpaceFunctor_map_eqToHom_comp_comp_eq (D.objF i).1 (D.objF i).2
+  have hw := fun i => schemeSpaceFunctor_map_eqToHom_comp_comp_eq (D.objF i).val (D.objF i).property
     (f i) c (hc i)
-  have hgl := fun i => costructuredArrow_homMk_left_eq (D.objF i).1 (D.objF i).2 (f i) c (hw i)
+  have hgl := fun i => costructuredArrow_homMk_left_eq (D.objF i).val (D.objF i).property (f
+      i) c (hw i)
   choose R σ₁ σ₂ σ₃ ρ₁₂ ρ₂₃ ρ₁₃ h12a h12b h23a h23b h13a h13b hR using fun i j k =>
     exists_tripleOverlap_picard f D (i := i) (j := j) (k := k)
       (pullback.fst (pullback.snd (f i) (f j)) (pullback.fst (f j) (f k)))
@@ -580,29 +587,29 @@ theorem exists_iso_toDescentData_picard
       pullback.condition (pullback.lift_fst _ _ _) (pullback.lift_snd _ _ _)
       (IsPullback.of_hasPullback _ _)
   obtain ⟨L, hL, κ, hκb, hκ⟩ := PicardHom.exists_picardObject_of_isFpqcCovering
-    (A := fun i => (D.objF i).1)
-    (fun i => (CostructuredArrow.homMk (eqToHom (D.objF i).2 ≫ f i) (hw i) :
-      (D.objF i).1.T ⟶ CostructuredArrow.mk c))
-    (fun i j => (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).1)
+    (A := fun i => (D.objF i).val)
+    (fun i => (CostructuredArrow.homMk (eqToHom (D.objF i).property ≫ f i) (hw i) :
+      (D.objF i).val.T ⟶ CostructuredArrow.mk c))
+    (fun i j => (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).val)
     (fun i j => Functor.pullbackLift (D.objF i) (pullback.fst (f i) (f j)))
     (fun i j => Functor.Fiber.fiberInclusion.map (D.homF (pullback.fst (f i) (f j) ≫ f i)
         (pullback.fst (f i) (f j)) (pullback.snd (f i) (f j)) rfl pullback.condition.symm) ≫
       Functor.pullbackLift (D.objF j) (pullback.snd (f i) (f j)))
     (fun i j => isPullback_baseChangeMap_of_isPullback s.f
       (isPullback_of_eq_eqToHom (IsPullback.of_hasPullback (f i) (f j))
-        (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).2 (D.objF i).2
-        (D.objF j).2 rfl (hfst i j) (hsnd i j) (hgl i) (hgl j)))
+        (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).property (D.objF i).property
+        (D.objF j).property rfl (hfst i j) (hsnd i j) (hgl i) (hgl j)))
     R σ₁ σ₂ σ₃ ρ₁₂ ρ₂₃ ρ₁₃ h12a h12b h23a h23b h13a h13b hR
-    (isFpqcCovering_baseChangeMap_of_left_eq f hf _ (fun i => (D.objF i).2) rfl hgl)
+    (isFpqcCovering_baseChangeMap_of_left_eq f hf _ (fun i => (D.objF i).property) rfl hgl)
     (fun i j => PicardHom.base_comp_eq_of_left_eq _ _ _ _ (pullback.fst (f i) (f j))
       (pullback.snd (f i) (f j)) (f i) (f j) pullback.condition
-      (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).2 (D.objF i).2
-      (D.objF j).2 rfl (hfst i j) (hsnd i j) (hgl i) (hgl j))
+      (Functor.pullbackFiber _ (D.objF i) (pullback.fst (f i) (f j))).property (D.objF i).property
+      (D.objF j).property rfl (hfst i j) (hsnd i j) (hgl i) (hgl j))
   let x : (picardBasedCategory (modulePushforwardCoherence B S hS) s).p.Fiber U :=
     ⟨(⟨CostructuredArrow.mk c, L, hL⟩ : PicardObject s), rfl⟩
   have hκl : ∀ i, (picardBasedCategory (modulePushforwardCoherence B S hS) s).p.IsHomLift (f i)
       (κ i : Functor.Fiber.fiberInclusion.obj (D.objF i) ⟶ Functor.Fiber.fiberInclusion.obj x) :=
-    fun i => IsHomLift.of_fac' _ (f i) _ (D.objF i).2 rfl
+    fun i => IsHomLift.of_fac' _ (f i) _ (D.objF i).property rfl
       ((congrArg CommaMorphism.left (hκb i)).trans (hgl i))
   have hκc : ∀ i, (picardBasedCategory (modulePushforwardCoherence B S hS) s).p.IsCartesian (f i)
       (κ i : Functor.Fiber.fiberInclusion.obj (D.objF i) ⟶ Functor.Fiber.fiberInclusion.obj x) :=

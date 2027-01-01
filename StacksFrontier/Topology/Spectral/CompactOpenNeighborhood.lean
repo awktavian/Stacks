@@ -68,17 +68,18 @@ instance [CompactSpace X] : Nonempty (CompactOpenNeighborhood E) :=
 them is again one, using that a spectral space is quasi-separated. -/
 instance [QuasiSeparatedSpace X] : IsCodirectedOrder (CompactOpenNeighborhood E) :=
   ⟨fun U V ↦
-    ⟨⟨(U : Set X) ∩ (V : Set X), U.2.1.inter V.2.1,
-        QuasiSeparatedSpace.inter_isCompact _ _ U.2.1 U.2.2.1 V.2.1 V.2.2.1,
-        fun _ hx ↦ ⟨U.2.2.2 hx, V.2.2.2 hx⟩⟩,
+    ⟨⟨(U : Set X) ∩ (V : Set X), U.property.1.inter V.property.1,
+        QuasiSeparatedSpace.inter_isCompact _ _ U.property.1 U.property.2.1 V.property.1
+          V.property.2.1,
+        fun _ hx ↦ ⟨U.property.2.2 hx, V.property.2.2 hx⟩⟩,
       Set.inter_subset_left, Set.inter_subset_right⟩⟩
 
 /-- **Stacks 0902 for a quasi-compact open.** A quasi-compact open neighbourhood in a spectral
 space is itself a spectral space. This does not use compactness of `E`. -/
 instance instSpectralSpace [SpectralSpace X] (U : CompactOpenNeighborhood E) :
     SpectralSpace (U : Set X) :=
-  letI : CompactSpace (U : Set X) := isCompact_iff_compactSpace.mp U.2.2.1
-  Topology.IsOpenEmbedding.spectralSpace U.2.1.isOpenEmbedding_subtypeVal
+  letI : CompactSpace (U : Set X) := isCompact_iff_compactSpace.mp U.property.2.1
+  Topology.IsOpenEmbedding.spectralSpace U.property.1.isOpenEmbedding_subtypeVal
 
 end CompactOpenNeighborhood
 
@@ -91,7 +92,8 @@ theorem generalizationsOf_eq_iInter_compactOpenNeighborhood [SpectralSpace X]
   obtain ⟨S, hWS, hS⟩ :=
     isInterCompactOpen_of_isGeneralizationsOfCompact (generalizationsOf E) ⟨E, hE, rfl⟩
   ext x
-  refine ⟨fun ⟨y, hy, hxy⟩ ↦ Set.mem_iInter.mpr fun U ↦ hxy.mem_open U.2.1 (U.2.2.2 hy),
+  refine ⟨fun ⟨y, hy, hxy⟩ ↦ Set.mem_iInter.mpr fun U ↦
+      hxy.mem_open U.property.1 (U.property.2.2 hy),
     fun hx ↦ ?_⟩
   rw [hWS]
   exact Set.mem_sInter.mpr fun s hs ↦ Set.mem_iInter.mp hx ⟨s, (hS s hs).1, (hS s hs).2,
@@ -105,7 +107,7 @@ theorem exists_homeomorph_invLimit_compactOpenNeighborhood [SpectralSpace X]
     ∃ φ : generalizationsOf E ≃ₜ
         InvLimit (fun U : CompactOpenNeighborhood E ↦ (U : Set X)),
       ∀ (w : generalizationsOf E) (U : CompactOpenNeighborhood E),
-        (((φ w).1 U : X)) = (w : X) :=
+        (((φ w).val U : X)) = (w : X) :=
   exists_homeomorph_invLimit (fun U : CompactOpenNeighborhood E ↦ (U : Set X))
     (fun U V ↦ (directed_of (· ≥ ·) U V).imp
       fun _ h ↦ Set.subset_inter h.1 h.2)
@@ -115,17 +117,17 @@ theorem exists_homeomorph_invLimit_compactOpenNeighborhood [SpectralSpace X]
 subset is a spectral map. -/
 theorem isSpectralMap_inclusion [QuasiSeparatedSpace X] {U V : Set X}
     (hU : IsOpen U) (hUc : IsCompact U) (hV : IsOpen V) (hUV : U ⊆ V) :
-    IsSpectralMap (fun x : U ↦ (⟨x.1, hUV x.2⟩ : V)) := by
-  refine ⟨Continuous.subtype_mk continuous_subtype_val fun x ↦ hUV x.2, fun W hWo hWc ↦ ?_⟩
+    IsSpectralMap (fun x : U ↦ (⟨x.val, hUV x.property⟩ : V)) := by
+  refine ⟨Continuous.subtype_mk continuous_subtypeVal fun x ↦ hUV x.property, fun W hWo hWc ↦ ?_⟩
   rw [hU.isOpenEmbedding_subtypeVal.isEmbedding.isCompact_iff]
-  convert QuasiSeparatedSpace.inter_isCompact _ _ hU hUc (hV.isOpenMap_subtype_val W hWo)
-    (hWc.image continuous_subtype_val) using 1
+  convert QuasiSeparatedSpace.inter_isCompact _ _ hU hUc (hV.isOpenMap_subtypeVal W hWo)
+    (hWc.image continuous_subtypeVal) using 1
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, _, hy, rfl⟩
+    exact ⟨y.property, _, hy, rfl⟩
   · rintro ⟨hxU, w, hw, rfl⟩
-    exact ⟨⟨w.1, hxU⟩, by simpa using hw, rfl⟩
+    exact ⟨⟨w.val, hxU⟩, by simpa using hw, rfl⟩
 
 /-- The quasi-compact open neighbourhoods of a quasi-compact subset of a spectral space, as a
 cofiltered diagram of spectral spaces and spectral maps. A morphism `U ⟶ V` of the index poset
@@ -135,13 +137,13 @@ def neighborhoodDiagram [SpectralSpace X] (E : Set X) :
   F :=
     { obj := fun U ↦ TopCat.of (U : Set X)
       map := fun {U V} f ↦ TopCat.ofHom
-        ⟨fun x ↦ (⟨x.1, (leOfHom f) x.2⟩ : (V : Set X)),
-          Continuous.subtype_mk continuous_subtype_val fun x ↦ (leOfHom f) x.2⟩
+        ⟨fun x ↦ (⟨x.val, (leOfHom f) x.property⟩ : (V : Set X)),
+          Continuous.subtype_mk continuous_subtypeVal fun x ↦ (leOfHom f) x.property⟩
       map_id := fun _ ↦ by apply TopCat.hom_ext; ext x; rfl
       map_comp := fun _ _ ↦ by apply TopCat.hom_ext; ext x; rfl }
   isSpectralSpace := fun U ↦ CompactOpenNeighborhood.instSpectralSpace E U
   isSpectralMap := fun {U V} f ↦
-    isSpectralMap_inclusion U.2.1 U.2.2.1 V.2.1 (leOfHom f)
+    isSpectralMap_inclusion U.property.1 U.property.2.1 V.property.1 (leOfHom f)
 
 end SpectralSubset
 

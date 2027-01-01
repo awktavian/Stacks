@@ -43,6 +43,10 @@ Stacks 0D6D for the composite of the two morphisms of models.
 * [Stacks Project, Tag 0D6D](https://stacks.math.columbia.edu/tag/0D6D)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -237,13 +241,16 @@ attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 
 /-- The derived pullback along the morphism of models induced by a morphism of algebraic spaces
 exists: the underlying functor of sites is a morphism of sites. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) :
     (pullbackOnHomotopy (spacesEtaleModelHom B S hS f)).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
         (spacesEtaleModelRingedTopos B S hS Y).O)) (ComplexShape.up ℤ)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (spacesEtaleModelHom B S hS f)
     (isMorphismOfSites_spacesEtaleModelHom B S hS f)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
 
 /-- **Derived pullbacks along the morphisms of models compose** (Stacks 0D6D on the models):
 `Lf^* ∘ Lg^* ≅ L(f ≫ g)^*`. -/

@@ -82,7 +82,7 @@ theorem isProper_relativeDiagonal_of_isClosedImmersion (f : 𝒳 ⟶ 𝒴)
     IsProper B S hS (relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val 𝒴.val f.hom) :=
   fun U y hy F hF he =>
     Space.isProper_of_isClosedImmersion B S hS
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩).property
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩).property
       (isAlgebraicSpace_yoneda B S hS (Over.mk U.hom)) _ (h U y hy F hF he)
 
 /-- **The implication (4) ⇒ (2) of Stacks 04YS, conditional on part (2) of Stacks 04XS.** Let
@@ -94,12 +94,12 @@ closed in the relative sense of Stacks 04XB, then it is a closed immersion in th
 theorem isClosedImmersion_relativeDiagonal_of_universallyClosed (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom.hom)
     (hLFT : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p
         = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
           (twoFibreProduct B S hS 𝒴.val 𝒳.val 𝒳.val f.hom.hom f.hom.hom).val.p y
@@ -110,7 +110,8 @@ theorem isClosedImmersion_relativeDiagonal_of_universallyClosed (f : 𝒳 ⟶ �
         (@AlgebraicGeometry.LocallyOfFiniteType.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom)
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom)
     (h : UniversallyClosed B S hS
       (relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val 𝒴.val f.hom)) :
     IsClosedImmersion B S hS (relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val 𝒴.val f.hom) :=

@@ -43,6 +43,18 @@ declaration of its own with an explicit statement, and the steps that compare se
 square of direct images are elaborated with `AlgebraicGeometry.Space.smallBaseChange`,
 `AlgebraicGeometry.Space.representedSmallEtaleEquivalence` and the structure sheaves locally
 irreducible, which none of those comparisons needs to unfold.
+
+The sections of the modules involved are sealed, the inverse image of modules ending in a sealed
+sheafification, so an identification of the sections of
+`(representedSmallEtaleModuleEquivalence B S hS T).functor.obj N` with those of `N` is not left to
+unification at a concrete `N`. It is made once, for a variable module, by
+`Stacks.SheafOfModules.reindexEquivalence_inverse_hom_val_app_apply` and its spelling
+`AlgebraicGeometry.Space.representedSmallEtaleModuleEquivalence_inverse_hom_val_app_apply`, and
+`AlgebraicGeometry.Space.representedUnitTransport_top` is read off the morphism-level
+`AlgebraicGeometry.Space.representedUnitTransport_counitInv_comp` through it. The four
+restriction maps of `AlgebraicGeometry.Space.representedTopBaseChange_restrict` are given
+explicitly, and the comparison on a pulled-back global section is a single chain of equations:
+unifying the restriction maps, or rewriting, re-checked the sealed sections at every step.
 -/
 
 @[expose] public noncomputable section
@@ -74,6 +86,27 @@ theorem reindexEquivalence_counitInv_restrict (P : _root_.SheafOfModules.{w} (re
       rw [← op_comp]; simp) y).trans ?_
   rw [P.val.map_id]
   rfl
+
+/-- **A morphism out of the inverse transport, on sections.** Let `f` be a morphism out of the
+inverse transport of `P`, and let `z` be the value at `e.inverse.obj V` of its transpose
+`counitInv ≫ functor.map f` on a section `y`. Then the value of `f` over `V` on `y` is the
+restriction of `z` along the inverse counit of `e`.
+
+The section `z` is a section of the transported module; taking it as an argument lets a consumer
+pass the section in its own spelling, so that the identification of the sections of
+`(reindexEquivalence e R).functor.obj N` with those of `N` happens here, for a variable `N`. -/
+theorem reindexEquivalence_inverse_hom_val_app_apply
+    {P : _root_.SheafOfModules.{w} (reindexRing J' e R)} {N : _root_.SheafOfModules.{w} R}
+    (f : (reindexEquivalence e R).inverse.obj P ⟶ N) (V : C)
+    (y : P.val.obj (op (e.inverse.obj V)))
+    (z : ((reindexEquivalence e R).functor.obj N).val.obj (op (e.inverse.obj V)))
+    (hz : ((reindexEquivalence e R).counitInv.app P ≫
+      (reindexEquivalence e R).functor.map f).val.app (op (e.inverse.obj V)) y = z) :
+    f.val.app (op V) y = N.val.map (e.counitInv.app V).op z := by
+  refine (congrArg (f.val.app (op V)) (reindexEquivalence_counitInv_restrict e R P V y).symm).trans
+    ?_
+  exact (PresheafOfModules.naturality_apply f.val (e.counitInv.app V).op _).trans
+    (congrArg (N.val.map (e.counitInv.app V).op) hz)
 
 end Stacks.SheafOfModules
 
@@ -262,22 +295,50 @@ theorem presheafOfModules_map_comp₄_apply {C : Type*} [Category C] {R : Cᵒ�
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+section RepresentedEquivalence
+
+variable (T : BigFppfOver B S hS)
+
+/-- `Stacks.SheafOfModules.reindexEquivalence_inverse_hom_val_app_apply` for the comparison
+equivalence of the modules on the small étale sites of `yoneda.obj T` and of the scheme
+underlying `T`, stated at the spelling `representedSmallEtaleModuleEquivalence` that the
+consumers below use, so that instantiating it compares no two spellings. -/
+theorem representedSmallEtaleModuleEquivalence_inverse_hom_val_app_apply
+    {P : SheafOfModules.{u} (representedStructureRingSheaf B S hS T)}
+    {N : SheafOfModules.{u} (representedSchemeStructureSheaf B S hS T)}
+    (f : (representedSmallEtaleModuleEquivalence B S hS T).inverse.obj P ⟶ N)
+    (V : _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
+      ((BigFppfOver.toScheme B S hS).obj T) T.left.property)
+    (y : P.val.obj (op ((representedSmallEtaleEquivalence B S hS T).inverse.obj V)))
+    (z : ((representedSmallEtaleModuleEquivalence B S hS T).functor.obj N).val.obj
+      (op ((representedSmallEtaleEquivalence B S hS T).inverse.obj V)))
+    (hz : ((representedSmallEtaleModuleEquivalence B S hS T).counitInv.app P ≫
+      (representedSmallEtaleModuleEquivalence B S hS T).functor.map f).val.app
+        (op ((representedSmallEtaleEquivalence B S hS T).inverse.obj V)) y = z) :
+    f.val.app (op V) y =
+      N.val.map ((representedSmallEtaleEquivalence B S hS T).counitInv.app V).op z :=
+  Stacks.SheafOfModules.reindexEquivalence_inverse_hom_val_app_apply
+    (representedSmallEtaleEquivalence B S hS T) (representedSchemeStructureSheaf B S hS T)
+    f V y z hz
+
+end RepresentedEquivalence
+
 section ChartIso
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hrep : yoneda.relativelyRepresentable f.hom)
 
 /-- The chart diagram of the base change of a chart along a representable morphism. -/
-def chartDiagramOfSmallBaseChange (V : SmallEtale B S hS Y.1) :
-    ChartDiagram B S hS X.1 Y.1 f.hom where
+def chartDiagramOfSmallBaseChange (V : SmallEtale B S hS Y.obj) :
+    ChartDiagram B S hS X.obj Y.obj f.hom where
   U := (smallBaseChange B S hS f hrep).obj V
   V := V
-  g := hrep.snd V.1.hom
-  comm := hrep.w V.1.hom
+  g := hrep.snd V.obj.hom
+  comm := hrep.w V.obj.hom
 
 /-- **The unit of `f^* ⊣ f_*` read across the chart comparison of the direct images is the chart
 section at the base-changed chart.** -/
-theorem modulePushforwardChartIso_hom_unit_val_app (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS Y.1) (x : M.val.obj (op V)) :
+theorem modulePushforwardChartIso_hom_unit_val_app (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS Y.obj) (x : M.val.obj (op V)) :
     ((modulePushforwardChartIso B S hS f hrep).hom.app ((modulePullback B S hS f).obj M)).val.app
         (op V) (((modulePullbackAdjunction B S hS f).unit.app M).val.app (op V) x) =
       modulePullbackChartSection B S hS f M (chartDiagramOfSmallBaseChange f hrep V) x := by
@@ -348,6 +409,21 @@ theorem representedUnitTransport_eq :
   exact (whisker_eq _ (whisker_eq _ hnat)).trans
     ((Category.assoc _ _ _).symm.trans (Category.assoc _ _ _).symm)
 
+/-- **The transpose of the transported unit is the space-side unit, followed by the square of
+direct images.** This is `AlgebraicGeometry.Space.representedUnitTransport_eq` with the inverse of
+`AlgebraicGeometry.Space.representedModulePushforwardSquareIso` moved to the right. -/
+theorem representedUnitTransport_counitInv_comp :
+    (representedSmallEtaleModuleEquivalence B S hS T).counitInv.app P ≫
+        (representedSmallEtaleModuleEquivalence B S hS T).functor.map
+          (representedUnitTransport g hg P) =
+      (representedSpaceRouteAdjunction B S hS g).unit.app P ≫
+        (representedModulePushforwardSquareIso B S hS g hg).inv.app
+          ((modulePullback B S hS (representedSpaceMap B S hS g) ⋙
+            (representedSmallEtaleModuleEquivalence B S hS T').inverse).obj P) := by
+  rw [← representedUnitTransport_eq g hg P, Category.assoc, Category.assoc, Category.assoc,
+    Iso.hom_inv_id_app, Category.comp_id, representedUnitTransport, Functor.map_comp]
+  rfl
+
 /-- The étale object of the scheme of `T` cut out by the top open. -/
 abbrev topEtaleObj (T : BigFppfOver B S hS) :
     _root_.AlgebraicGeometry.SmallEtale (associatedBigEtaleSite B)
@@ -358,6 +434,19 @@ abbrev topEtaleObj (T : BigFppfOver B S hS) :
 /-- The chart of `yoneda.obj T` which the top open becomes. -/
 abbrev topRepChart (T : BigFppfOver B S hS) : SmallEtale B S hS (yoneda.obj T) :=
   (representedSmallEtaleEquivalence B S hS T).inverse.obj (topEtaleObj T)
+
+end Represented
+
+section RepresentedSections
+
+attribute [local irreducible] AlgebraicGeometry.Space.smallBaseChange
+  AlgebraicGeometry.Space.representedSmallEtaleEquivalence
+  AlgebraicGeometry.Space.structurePresheaf AlgebraicGeometry.Space.structureSheaf
+  AlgebraicGeometry.Space.structureSheaf'
+
+variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
+  (hg : yoneda.relativelyRepresentable (yoneda.map g))
+  (P : SheafOfModules.{u} (representedStructureRingSheaf B S hS T))
 
 /-- **The transported unit on the top étale object.** -/
 theorem representedUnitTransport_top (s : P.val.obj (op (topRepChart T))) :
@@ -371,25 +460,11 @@ theorem representedUnitTransport_top (s : P.val.obj (op (topRepChart T))) :
             (representedSmallEtaleModuleEquivalence B S hS T').inverse).obj P)).val.app
           (op (topRepChart T))
           (((representedSpaceRouteAdjunction B S hS g).unit.app P).val.app
-            (op (topRepChart T)) s)) := by
-  refine (congrArg (fun z => (representedUnitTransport g hg P).val.app (op (topEtaleObj T)) z)
-    (Stacks.SheafOfModules.reindexEquivalence_counitInv_restrict
-      (representedSmallEtaleEquivalence B S hS T) (representedSchemeStructureSheaf B S hS T)
-      P (topEtaleObj T) s).symm).trans ?_
-  refine (PresheafOfModules.naturality_apply (representedUnitTransport g hg P).val
-    ((representedSmallEtaleEquivalence B S hS T).counitInv.app (topEtaleObj T)).op
-    (((representedSmallEtaleModuleEquivalence B S hS T).counitInv.app P).val.app
-      (op (topRepChart T)) s)).trans ?_
-  exact congrArg _ ((sheafOfModules_iso_hom_inv_apply
-    ((representedModulePushforwardSquareIso B S hS g hg).app
-      ((modulePullback B S hS (representedSpaceMap B S hS g) ⋙
-        (representedSmallEtaleModuleEquivalence B S hS T').inverse).obj P))
-    (op (topRepChart T)) _).symm.trans
-    (congrArg (fun z => ((representedModulePushforwardSquareIso B S hS g hg).inv.app
-      ((modulePullback B S hS (representedSpaceMap B S hS g) ⋙
-        (representedSmallEtaleModuleEquivalence B S hS T').inverse).obj P)).val.app
-      (op (topRepChart T)) z)
-      (congrArg (fun m => m.val.app (op (topRepChart T)) s) (representedUnitTransport_eq g hg P))))
+            (op (topRepChart T)) s)) :=
+  representedSmallEtaleModuleEquivalence_inverse_hom_val_app_apply T
+    (representedUnitTransport g hg P) (topEtaleObj T) s _
+    (congrArg (fun m => m.val.app (op (topRepChart T)) s)
+      (representedUnitTransport_counitInv_comp g hg P))
 
 /-- **The comparison `r^*(F|_{T_Zar}) ≅ (φ^*F)|_{T'_Zar}` on a pulled-back global section**: the
 transported unit at the top étale object, restricted to the top étale object of `T'`. -/
@@ -419,19 +494,6 @@ theorem representedZariskiModulePullbackIso_hom_app_pullbackSection
       ((BigFppfOver.toScheme B S hS).obj T') T'.left.property).obj ⊤)) z) hA
   exact h1.trans (PresheafOfModules.naturality_apply
     ((representedModulePullbackIso B S hS g hg).inv.app P).val _ _)
-
-end Represented
-
-section RepresentedSections
-
-attribute [local irreducible] AlgebraicGeometry.Space.smallBaseChange
-  AlgebraicGeometry.Space.representedSmallEtaleEquivalence
-  AlgebraicGeometry.Space.structurePresheaf AlgebraicGeometry.Space.structureSheaf
-  AlgebraicGeometry.Space.structureSheaf'
-
-variable {T' T : BigFppfOver B S hS} (g : T' ⟶ T)
-  (hg : yoneda.relativelyRepresentable (yoneda.map g))
-  (P : SheafOfModules.{u} (representedStructureRingSheaf B S hS T))
 
 /-- The space-side unit, on sections. -/
 theorem representedSpaceRouteAdjunction_unit_val_app (V : SmallEtale B S hS (yoneda.obj T))
@@ -543,7 +605,22 @@ theorem representedTopBaseChange_restrict
       ((modulePullback B S hS (representedSpaceMap B S hS g)).obj P).val.map
         (representedTopBaseChangeChartHom g hg).op x :=
   presheafOfModules_map_comp₄_apply
-    ((modulePullback B S hS (representedSpaceMap B S hS g)).obj P).val _ _ _ _ x
+    ((modulePullback B S hS (representedSpaceMap B S hS g)).obj P).val
+    ((representedSmallEtaleEquivalence B S hS T').unitInv.app
+      ((smallBaseChange B S hS (representedSpaceMap B S hS g) hg).obj (topRepChart T)))
+    ((representedSmallEtaleEquivalence B S hS T').inverse.map
+      ((representedSmallEtaleBaseChangeIso B S hS g hg).inv.app (topRepChart T)))
+    ((representedSmallEtaleEquivalence B S hS T').inverse.map
+      ((_root_.AlgebraicGeometry.smallEtaleBaseChange (associatedBigEtaleSite B) g.left).map
+        ((representedSmallEtaleEquivalence B S hS T).counitInv.app (topEtaleObj T))))
+    ((representedSmallEtaleEquivalence B S hS T').inverse.map
+      ((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
+          ((BigFppfOver.toScheme B S hS).obj T') T'.left.property).map
+        (homOfLE (le_top : (⊤ : ((BigFppfOver.toScheme B S hS).obj T').Opens) ≤
+          _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) g.left ⁻¹ᵁ ⊤)) ≫
+        (_root_.AlgebraicGeometry.SmallEtale.baseChangeOpensObjIso (associatedBigEtaleSite B)
+          g.left ⊤).hom))
+    x
 
 /-- **The comparison `r^*(F|_{T_Zar}) ≅ (φ^*F)|_{T'_Zar}` on a pulled-back global section is a
 restriction of the chart section at the base-changed chart.** -/
@@ -556,11 +633,25 @@ theorem representedZariskiModulePullbackIso_hom_pullbackSection_eq_restrict
       ((modulePullback B S hS (representedSpaceMap B S hS g)).obj P).val.map
         (representedTopBaseChangeChartHom g hg).op
         (modulePullbackChartSection B S hS (representedSpaceMap B S hS g) P
-          (chartDiagramOfSmallBaseChange (representedSpaceMap B S hS g) hg (topRepChart T)) s) := by
-  rw [representedZariskiModulePullbackIso_hom_app_pullbackSection g hg P hP s,
-    representedUnitTransport_top g hg P s,
-    representedModulePushforwardSquareIso_inv_spaceUnit g hg P (topRepChart T) s]
-  exact representedTopBaseChange_restrict g hg P _
+          (chartDiagramOfSmallBaseChange (representedSpaceMap B S hS g) hg (topRepChart T)) s) :=
+  (representedZariskiModulePullbackIso_hom_app_pullbackSection g hg P hP s).trans <|
+    (congrArg (((representedSmallEtaleModuleEquivalence B S hS T').inverse.obj
+          ((modulePullback B S hS (representedSpaceMap B S hS g)).obj P)).val.map
+        ((_root_.AlgebraicGeometry.SmallEtale.baseChangeOpensObjIso (associatedBigEtaleSite B)
+            g.left ⊤).hom.op ≫
+          ((_root_.AlgebraicGeometry.SmallEtale.opensToSmallEtale (associatedBigEtaleSite B)
+              ((BigFppfOver.toScheme B S hS).obj T') T'.left.property).map
+            (homOfLE (le_top : (⊤ : ((BigFppfOver.toScheme B S hS).obj T').Opens) ≤
+              _root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B) g.left ⁻¹ᵁ
+                ⊤))).op))
+      ((representedUnitTransport_top g hg P s).trans
+        (congrArg (((SheafOfModules.pushforward.{u}
+            (representedSchemeStructureMapRing B S hS g)).obj
+          ((representedSmallEtaleModuleEquivalence B S hS T').inverse.obj
+            ((modulePullback B S hS (representedSpaceMap B S hS g)).obj P))).val.map
+          ((representedSmallEtaleEquivalence B S hS T).counitInv.app (topEtaleObj T)).op)
+          (representedModulePushforwardSquareIso_inv_spaceUnit g hg P (topRepChart T) s)))).trans
+    (representedTopBaseChange_restrict g hg P _)
 
 end RepresentedSections
 

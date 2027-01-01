@@ -296,7 +296,7 @@ theorem exteriorProductWeight_eq_cycleAssociatedToClosedSubscheme
     (z : (pullback f f : Scheme.{u})) (j : ℤ) :
     exteriorProductWeight (fieldChowSituation k) f f j a b z =
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (pullback.fst f f ≫ f)
-        (productIdealAt f a b).subschemeι j).1 z :=
+        (productIdealAt f a b).subschemeι j).val z :=
   rfl
 
 /-- **The weight of the generic point of the product of two reduced point closures is one.**

@@ -59,20 +59,21 @@ the structure morphism of `F` over `U`, read over `S` by Stacks 04SG, as soon as
 of `G`. -/
 theorem prop_algebraicSpaceMap_of_uliftIso
     (P : MorphismProperty (AlgebraicSpaces B S hS)) [P.RespectsIso] (U : BigFppfOver B S hS)
-    {G F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
-    (hG : IsAlgebraicSpace B U.left.1 U.left.2 G) (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    {G F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
+    (hG : IsAlgebraicSpace B U.left.obj U.left.property G) (hF : IsAlgebraicSpace B U.left.obj
+        U.left.property F)
     (e : G ⋙ uliftFunctor.{t, u} ≅ F ⋙ uliftFunctor.{t, u})
     (h : P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩))) :
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩))) :
     P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
   let e' : G ≅ F :=
     ((Functor.FullyFaithful.ofFullyFaithful uliftFunctor.{t, u}).whiskeringRight _).preimageIso e
-  let E := spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom
+  let E := spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom
   let i := E.mapIso (ObjectProperty.isoMk _ e' :
-    (⟨G, hG⟩ : AlgebraicSpaces B U.left.1 U.left.2) ≅ ⟨F, hF⟩)
-  let j : (⟨(E.obj ⟨G, hG⟩).1.left, (E.obj ⟨G, hG⟩).property⟩ : AlgebraicSpaces B S hS) ≅
-      ⟨(E.obj ⟨F, hF⟩).1.left, (E.obj ⟨F, hF⟩).property⟩ :=
+    (⟨G, hG⟩ : AlgebraicSpaces B U.left.obj U.left.property) ≅ ⟨F, hF⟩)
+  let j : (⟨(E.obj ⟨G, hG⟩).obj.left, (E.obj ⟨G, hG⟩).property⟩ : AlgebraicSpaces B S hS) ≅
+      ⟨(E.obj ⟨F, hF⟩).obj.left, (E.obj ⟨F, hF⟩).property⟩ :=
     { hom := ObjectProperty.homMk i.hom.hom.left
       inv := ObjectProperty.homMk i.inv.hom.left
       hom_inv_id := ObjectProperty.hom_ext _ (congrArg (fun k => k.hom.left) i.hom_inv_id)
@@ -100,41 +101,43 @@ theorem exists_isRepresentable_and_prop_relativeDiagonal_of_faithful [𝒴.val.p
     (P : MorphismProperty (AlgebraicSpaces B S hS)) [P.RespectsIso]
     (h : letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
       ∀ (U : BigFppfOver B S hS) (x x' : 𝒳.val.p.Fiber U),
-        (∃ φ : f.obj x.1 ⟶ f.obj x'.1, 𝒴.val.p.IsHomLift (𝟙 U) φ) →
-        ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-          (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+        (∃ φ : f.obj x.val ⟶ f.obj x'.val, 𝒴.val.p.IsHomLift (𝟙 U) φ) →
+        ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+          (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
           Nonempty (G ⋙ uliftFunctor.{v, u} ≅
             ((Over.iteratedSliceBackward U).op ⋙ 𝒳.val.p.isomPresheaf x x') ⋙
               uliftFunctor.{u, v}) ∧
           P (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩))) :
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨G, hG⟩))) :
     ∃ _hrep : IsRepresentableByAlgebraicSpaces B S hS
         (relativeDiagonalBasedFunctor B S hS 𝒳 𝒴 f),
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ (twoFibreProduct B S hS 𝒴 𝒳 𝒳 f f).val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ (twoFibreProduct B S hS 𝒴 𝒳 𝒳 f f).val.obj)
         (_hy : y ⋙ (twoFibreProduct B S hS 𝒴 𝒳 𝒳 f f).val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p
             (twoFibreProduct B S hS 𝒴 𝒳 𝒳 f f).val.p y
             (relativeDiagonalBasedFunctor B S hS 𝒳 𝒴 f).toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   have hp := 𝒳.isFiberedInGroupoids
   have hpf : 𝒳.val.p.IsFibered := hp.isFibered
   have hq := 𝒴.isFiberedInGroupoids
   have key : ∀ (U : BigFppfOver B S hS)
-      (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (Y : BigFppfOver B U.left.obj U.left.property ⥤
         TwoFibreProductOver 𝒳.val.p 𝒳.val.p 𝒴.val.p f.toFunctor f.toFunctor)
       (hY : Y ⋙ RelProdP 𝒳.val.p 𝒴.val.p f.toFunctor = Over.map U.hom),
-      ∃ (G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hG : IsAlgebraicSpace B U.left.1 U.left.2 G),
+      ∃ (G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hG : IsAlgebraicSpace B U.left.obj U.left.property G),
         Nonempty (relVertHomPresheaf hq hp hY f.w ⋙ uliftFunctor.{u, v} ≅
           G ⋙ uliftFunctor.{v, u}) ∧
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨G, hG⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨G, hG⟩)) := by
     intro U Y hY
     have hv := isHomLift_vertical_iso hY (Over.mk (𝟙 U.left))
     rw [Functor.overMap_obj_mkId U] at hv

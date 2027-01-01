@@ -82,7 +82,7 @@ attribute [local instance] pointTopology
 variable (D : BaseSpaceDimensionSituation.{u})
     {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
     (rule : GysinComponentRule D p E k)
 
 /-- **The factoring assertion of Stacks 0ERA follows from a vanishing on the restricted locus.**
@@ -102,25 +102,25 @@ theorem gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_restrictedRat
       ∀ d : CycleGroup D (V.subspace.ι ≫ p) (k + 1),
         IsPrincipalDivisorCycleOfGood D (V.subspace.ι ≫ p)
             (isGood_integralClosedSubspace D p hp V) V.isIntegralSpace (k + 1) d →
-          ∃ (F : ClosedSubspaces D.site D.base D.base_mem E.1.toFunctor)
-            (γ : CycleGroup D (F.1.ι ≫ (E.1.ι ≫ p)) k),
-            subspacePointSet D.site D.base D.base_mem E.1.toFunctor F.1 ⊆
-                pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ⁻¹'
+          ∃ (F : ClosedSubspaces D.site D.base D.base_mem E.val.toFunctor)
+            (γ : CycleGroup D (F.val.ι ≫ (E.val.ι ≫ p)) k),
+            subspacePointSet D.site D.base D.base_mem E.val.toFunctor F.val ⊆
+                pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ⁻¹'
                   subspacePointSet D.site D.base D.base_mem X V.subspace ∧
-              IsRationallyEquivalentToZeroCanonical.{v} D (F.1.ι ≫ (E.1.ι ≫ p))
-                  (isGood_ι_of_isClosedSubspace D (E.1.ι ≫ p) hE F.1 F.2) k γ ∧
+              IsRationallyEquivalentToZeroCanonical.{v} D (F.val.ι ≫ (E.val.ι ≫ p))
+                  (isGood_ι_of_isClosedSubspace D (E.val.ι ≫ p) hE F.val F.property) k γ ∧
                 gysinCycleMap D p E hE k rule
                     (integralClosedSubspacePushforward D p hp V (k + 1) d) =
-                  cycleGroupClosedPushforward D hE.1 F.2.1
-                    (D.isDecentSpace_of_isGood (E.1.ι ≫ p) hE) F.2.2 (E.1.ι ≫ p) hE.2.2
-                    (F.1.ι ≫ (E.1.ι ≫ p)) rfl k γ) :
+                  cycleGroupClosedPushforward D hE.1 F.property.1
+                    (D.isDecentSpace_of_isGood (E.val.ι ≫ p) hE) F.property.2 (E.val.ι ≫ p) hE.2.2
+                    (F.val.ι ≫ (E.val.ι ≫ p)) rfl k γ) :
     GysinCycleMapFactorsThroughRationalEquivalenceCanonical.{v} D p hp E hE k rule := by
   refine gysinCycleMapFactorsThroughRationalEquivalenceCanonical_of_pushforwardDivisor
     D p hp E hE k rule fun V hVdim d hd => ?_
   obtain ⟨F, γ, hFsub, hγ, hgys⟩ := hres V hVdim d hd
   obtain ⟨K, U, hUfin, e, hUsub, hUdim, hUprin, hsum⟩ :=
     exists_cycleFamilySum_subset_of_isRationallyEquivalentToZeroCanonical_closedPushforward
-      D (E.1.ι ≫ p) hE F.1 F.2 k hγ
+      D (E.val.ι ≫ p) hE F.val F.property k hγ
   exact ⟨K, U, hUfin, e, fun l => (hUsub l).trans hFsub, hUdim, hUprin, hgys.trans hsum⟩
 
 end AlgebraicGeometry.Space

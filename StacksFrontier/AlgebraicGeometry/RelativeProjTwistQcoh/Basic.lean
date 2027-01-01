@@ -106,8 +106,6 @@ namespace Stacks.AlgebraicGeometry.RelativeProjTwistQcoh
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
@@ -144,7 +142,7 @@ public theorem isQuasicoherent_piece
     {algebra : SchemeGradedAlgebra (relativeProj A).scheme}
     (D : ChartData A algebra) (n : ℤ) : (algebra.piece n).IsQuasicoherent := by
   refine Stacks.Modules.isQuasicoherent_of_restrict (algebra.piece n)
-    (fun U : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (U.1 : S.Opens))
+    (fun U : S.affineOpens => (relativeProj A).toBase ⁻¹ᵁ (U.val : S.Opens))
     (RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)) ?_
   intro i
   obtain ⟨U, hU⟩ := i

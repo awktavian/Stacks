@@ -68,8 +68,6 @@ namespace Stacks.AlgebraicGeometry.Tag07ZGTwist
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}}
 
@@ -116,9 +114,8 @@ public theorem comparison_comp_mulSheaf_pullbackGradedAlgebra (f : X ⟶ Y)
       (SheafOfModules.GradedAlgebra.mulSheaf_unit A i j (op V) a b).symm) ?_
   exact (pullbackUnit_naturality f.toLRSHom.toShHom
     (SheafOfModules.GradedAlgebra.mulSheaf A i j) (op V)
-    (Hom.app ((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.RingedSpace.structureRingSheaf (Y.toRingedSpace))
-        (𝟙 (Stacks.RingedSpace.structureRingSheaf (Y.toRingedSpace)).obj)).unit.app
+    (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+        Y.toRingedSpace.sheaf).unit.app
       (PresheafOfModules.tensorObj (O := (Y.toRingedSpace).presheaf)
         ((A.piece i)).val ((A.piece j)).val)) (op V) (a ⊗ₜ b))).symm
 
@@ -129,8 +126,8 @@ public theorem mulSheaf_pullbackGradedAlgebra_eq_pbMul (f : X ⟶ Y)
     SheafOfModules.GradedAlgebra.mulSheaf
         (Stacks.RingedSpace.pullbackGradedAlgebra f.toLRSHom.toShHom A) i j =
       TwistMulLeg.pbMul f (SheafOfModules.GradedAlgebra.mulSheaf A i j) :=
-  (cancel_epi ((Stacks.PullbackTensorIso.pullbackTensorIso f.toLRSHom.toShHom).hom.app
-      (A.piece i, A.piece j))).mp
+  (Iso.cancel_iso_hom_left ((Stacks.PullbackTensorIso.pullbackTensorIso f.toLRSHom.toShHom).app
+      (A.piece i, A.piece j)) _ _).mp
     ((comparison_comp_mulSheaf_pullbackGradedAlgebra f A i j).trans
       (TwistMulLeg.comparison_comp_pbMul f (SheafOfModules.GradedAlgebra.mulSheaf A i j)).symm)
 
@@ -178,11 +175,8 @@ public def relativeTwistAlgebraHom :
             (relativeMapHom ψ).toLRSHom.toShHom (twistAlgebra A)) i j U x y).symm).trans
       ((congrArg
           (fun φ => Hom.app (SheafOfModules.Hom.val φ) U
-            (Hom.app ((PresheafOfModules.sheafificationAdjunction
-                (R := Stacks.RingedSpace.structureRingSheaf
-                  (ψ.relativeMapDomain.toScheme.toRingedSpace))
-                (𝟙 (Stacks.RingedSpace.structureRingSheaf
-                  (ψ.relativeMapDomain.toScheme.toRingedSpace)).obj)).unit.app
+            (Hom.app ((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+                ψ.relativeMapDomain.toScheme.toRingedSpace.sheaf).unit.app
               (PresheafOfModules.tensorObj
                 (O := (ψ.relativeMapDomain.toScheme.toRingedSpace).presheaf)
                 (((Scheme.Modules.pullback (relativeMapHom ψ)).obj (relativeTwist A i))).val
@@ -245,10 +239,10 @@ public theorem relativeProjMapTriple :
       (∀ U : AffineOpen S,
         (chartPieceIso ψ U).hom ≫
             (relativeProj B).scheme.homOfLE
-                (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.1) ≤ _) ≫
+                (inf_le_left : ψ.relativeMapDomain ⊓ ((relativeProj B).toBase ⁻¹ᵁ U.val) ≤ _) ≫
               relativeMapHom ψ =
-          mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-            (relativeProj A).chart U.1 U.2) ∧
+          mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+            (relativeProj A).chart U.val U.property) ∧
       (∀ (n : ℤ) (U : S.affineOpens),
         (Scheme.Modules.pullback (pieceIncl ψ U)).map ((relativeTwistAlgebraHom ψ).app n) =
           relativeTwistChart ψ n U) ∧
@@ -259,11 +253,11 @@ public theorem relativeProjMapTriple :
           W = ψ.relativeMapDomain) ∧
       (∀ r : ψ.relativeMapDomain.toScheme ⟶ (relativeProj A).scheme,
         (∀ U : AffineOpen S,
-            (((relativeProj B).chart U.1 U.2).isoImage
-                  (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).hom ≫
+            (((relativeProj B).chart U.val U.property).isoImage
+                  (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).hom ≫
                 (relativeProj B).scheme.homOfLE (chartImage_le ψ U) ≫ r =
-              mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-                (relativeProj A).chart U.1 U.2) →
+              mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+                (relativeProj A).chart U.val U.property) →
           r = relativeMapHom ψ) ∧
       (∀ (n : ℤ)
           (θ : (Scheme.Modules.pullback (relativeMapHom ψ)).obj (relativeTwist A n) ⟶

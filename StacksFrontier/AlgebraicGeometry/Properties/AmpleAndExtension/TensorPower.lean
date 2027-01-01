@@ -138,6 +138,23 @@ noncomputable local instance stalkModuleOfSchemeModules {X : Scheme.{u}} (F : X.
 
 open Opposite TensorProduct
 
+/-- The canonical map `F(U) ⊗ G(U) → (F ⊗ G)(U)` commutes with restriction: on sections over `U`
+it is the unit of `Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, a morphism of presheaves
+of modules. -/
+theorem toTensorSheafSection_map {X : Scheme.{u}} (F G : X.Modules)
+    {U V : (Opens X)ᵒᵖ} (f : U ⟶ V) (m : F.val.obj U) (n : G.val.obj U) :
+    (Invertible.tensorProduct X.toRingedSpace.presheaf
+        (structureSheafRing X.toRingedSpace).property F G).val.map f
+      (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace F G U
+        (m ⊗ₜ[X.presheaf.obj U] n)) =
+    Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace F G V
+      (F.val.map f m ⊗ₜ[X.presheaf.obj V] G.val.map f n) :=
+  (PresheafOfModules.naturality_apply
+    ((Tensor.sheafificationAdjunction
+      (⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩ : Sheaf _ CommRingCat.{u})).unit.app
+        (PresheafOfModules.tensorObj (O := X.toRingedSpace.presheaf) F.val G.val)) f
+    (m ⊗ₜ[X.presheaf.obj U] n)).symm
+
 /-- The tensor product `s ⊗ t` of a global section `s` of `F` and a global section `t` of `G`, as
 a global section of `F ⊗ G`: over each open `U` it is the image of `s|_U ⊗ t|_U` in the
 sheafified tensor product. -/
@@ -146,32 +163,12 @@ noncomputable def tensorSections {X : Scheme.{u}} (F G : X.Modules)
     (Invertible.tensorProduct X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property F G).sections := by
   classical
-  let T := Invertible.tensorProduct X.toRingedSpace.presheaf
-    (structureSheafRing X.toRingedSpace).property F G
   refine PresheafOfModules.sectionsMk (fun U =>
     Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace F G U
       ((s.eval U) ⊗ₜ[X.presheaf.obj U] (t.eval U))) ?_
   intro U V f
-  change ((T.val.map f).hom
-    (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace F G U
-      ((s.eval U) ⊗ₜ[X.presheaf.obj U] (t.eval U)))) = _
-  have h := (Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit X.toRingedSpace
-    ((PresheafOfModules.tensorObj (O := (X.toRingedSpace).presheaf) (F.val) (G.val)))).naturality f
-  have h' := congrArg (fun q => q.hom
-    ((s.eval U) ⊗ₜ[X.presheaf.obj U] (t.eval U))) h.symm
-  change ((T.val.map f).hom
-      (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace F G U
-        ((s.eval U) ⊗ₜ[X.presheaf.obj U] (t.eval U)))) =
-    Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection X.toRingedSpace F G V
-      ((F.val.map f).hom (s.eval U)
-        ⊗ₜ[X.presheaf.obj V]
-        (G.val.map f).hom (t.eval U))
-    at h'
-  have hs := PresheafOfModules.sections_property s f
-  have ht := PresheafOfModules.sections_property t f
-  change (F.val.map f).hom (s.eval U) = _ at hs
-  change (G.val.map f).hom (t.eval U) = _ at ht
-  rwa [hs, ht] at h'
+  rw [toTensorSheafSection_map, PresheafOfModules.sections_property,
+    PresheafOfModules.sections_property]
 
 private noncomputable def tensorPowerSection {X : Scheme.{u}} {L : X.Modules}
     [SheafOfModules.IsInvertible X.toRingedSpace.presheaf
@@ -223,7 +220,7 @@ private theorem exists_residueLinearMap {R : Type*} [CommRing R] [IsLocalRing R]
   let f : M →ₗ[R] k := (g.restrictScalars R).comp
     (I • (⊤ : Submodule R M)).mkQ
   refine ⟨f, ?_⟩
-  show b.coord i v ≠ 0
+  change b.coord i v ≠ 0
   simpa [Module.Basis.coord] using hi
 
 private noncomputable def residueTensorMulMap {R : Type*} [CommRing R] [IsLocalRing R] :
@@ -256,7 +253,7 @@ private theorem tensor_not_mem_maximalIdeal_iff {R : Type*} [CommRing R] [IsLoca
       · intro a b ha hb
         simp [map_add, ha, hb]
     have hval : ψ (m ⊗ₜ[R] n) = f m * g n := by
-      show residueTensorMulMap ((TensorProduct.map f g) (m ⊗ₜ[R] n)) = _
+      change residueTensorMulMap ((TensorProduct.map f g) (m ⊗ₜ[R] n)) = _
       rw [TensorProduct.map_tmul, residueTensorMulMap, TensorProduct.lift.tmul]
       rfl
     exact mul_ne_zero hf hg (hval.symm.trans (hz _ hmem))
@@ -300,7 +297,7 @@ theorem tensorSections_nonvanishing_iff {X : Scheme.{u}}
       tensorValue ∈ IsLocalRing.maximalIdeal
         (Stacks.SheafOfModules.TensorStalkRingedSpace.ringStalk X.toRingedSpace x) • ⊤)
     hs)).symm.trans hlin
-  show Stacks.SheafOfModules.TensorStalkRingedSpace.grpGerm X.toRingedSpace
+  change Stacks.SheafOfModules.TensorStalkRingedSpace.grpGerm X.toRingedSpace
         (Invertible.tensorProduct X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property F G).val x ⊤ (by simp)
         ((tensorSections F G s t).eval (op ⊤)) ∉
@@ -379,7 +376,7 @@ theorem nonvanishingLocus_iso {X : Scheme.{u}} {L M : X.Modules}
       ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.TensorStalkRingedSpace.O
         X.toRingedSpace)).map e.hom.val)
       (s.eval (op ⊤))).symm
-  show Stacks.SheafOfModules.TensorStalkRingedSpace.grpGerm X.toRingedSpace M.val x ⊤ (by simp)
+  change Stacks.SheafOfModules.TensorStalkRingedSpace.grpGerm X.toRingedSpace M.val x ⊤ (by simp)
         ((SheafOfModules.sectionsMap e.hom s).eval (op ⊤)) ∉
       IsLocalRing.maximalIdeal (Stacks.SheafOfModules.TensorStalkRingedSpace.ringStalk
         X.toRingedSpace x) •

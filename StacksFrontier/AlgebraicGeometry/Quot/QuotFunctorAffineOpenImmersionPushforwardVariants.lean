@@ -69,7 +69,7 @@ theorem quotFamilyOverPushforward_subobject' (I : D.AffinePushforwardQuotInputs'
     (x : QuotFamilyOver D.sourceSituation T) :
     (D.quotFamilyOverPushforward' I T x).subobject =
       (((D.quotFunctorMap' I).app (Opposite.op (CostructuredArrow.mk x.toBase)))
-        ⟨x.subobject, x.mem⟩).1 :=
+        ⟨x.subobject, x.mem⟩).val :=
   rfl
 
 /-- Taking the direct image of a quotient commutes with base change along a morphism of schemes
@@ -185,7 +185,7 @@ theorem mem_range_quotModelMap_iff' (I : D.AffinePushforwardQuotInputs')
 def SupportedInSource' (T : SchemesOver D.base)
     (K : Subobject (D.targetSituation'.baseChangeModule T)) : Prop :=
   D.targetSituation'.support T (D.targetSituation'.quotientModule T K) ⊆
-    Set.range (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom)
+    Set.range (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom)
 
 /-- The support condition on a quotient over a scheme of the site, read over the test scheme the
 quotient lies over. -/
@@ -257,7 +257,7 @@ theorem isOpenImmersion_quotModelMap' (I : D.AffinePushforwardQuotInputs')
       have hnat := NatTrans.naturality_apply q (Quiver.Hom.op g) (𝟙 T)
       rw [yonedaEquiv_apply]
       simpa using hnat
-    show q.app U g ∈ Set.range ((D.quotModelMap' I MX MY).app U) ↔
+    change q.app U g ∈ Set.range ((D.quotModelMap' I MX MY).app U) ↔
       g ∈ (J.locus T y).obj U
     rw [hqg, D.mem_range_quotModelMap_iff' I MX MY, QuotSitePresheafModel.familyEquiv_map,
       D.exists_quotFamilyOverPushforward_iff' I]

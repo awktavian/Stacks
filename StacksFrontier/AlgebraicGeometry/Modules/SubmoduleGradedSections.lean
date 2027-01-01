@@ -67,9 +67,9 @@ theorem range_sectionsLinearMap_homOfLEModules {N N' : F.Submodule} (hle : N ≤
         (SheafOfModules.Submodule.homOfLEModules hle) U)
       = Submodule.comap (sectionsSubmodule N' U).subtype (sectionsSubmodule N U) :=
   Submodule.ext fun s => by
-    refine ⟨?_, fun hs => ⟨⟨s.1, hs⟩, rfl⟩⟩
+    refine ⟨?_, fun hs => ⟨⟨s.val, hs⟩, rfl⟩⟩
     rintro ⟨t, rfl⟩
-    exact t.2
+    exact t.property
 
 /-- **The sections of a subsheaf over an open are the submodule of sections.** The two are
 definitionally equal; this is the respelling that lets a statement about the subsheaf's sections
@@ -77,10 +77,10 @@ be read as a statement about a submodule of `Γ(ℱ, U)`, which is where the rin
 theory lives. -/
 def sectionsSubmoduleEquiv (N : F.Submodule) (U : X.Opens) :
     Γ(N.asModules, U) ≃ₗ[Γ(X, U)] ↥(sectionsSubmodule N U) where
-  toFun s := ⟨s.1, s.2⟩
+  toFun s := ⟨s.val, s.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
-  invFun s := ⟨s.1, s.2⟩
+  invFun s := ⟨s.val, s.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -101,10 +101,10 @@ For `V` affine and both subsheaves quasi-coherent, `Γ(𝒩'/𝒩, V)` is the ri
 `Stacks.FittingFiltration.gradedQuot (𝒩(V)) (𝒩'(V))`, which for `𝒩 ≤ 𝒩'` is `𝒩'(V)/𝒩(V)`. -/
 def submoduleGradedSectionsEquiv {N N' : F.Submodule} (hle : N ≤ N')
     [N.asModules.IsQuasicoherent] [N'.asModules.IsQuasicoherent] (V : X.affineOpens) :
-    Stacks.FittingFiltration.gradedQuot (sectionsSubmodule N V.1) (sectionsSubmodule N' V.1)
-      ≃ₗ[Γ(X, V.1)] Γ(submoduleGraded hle, V.1) :=
-  (Submodule.Quotient.equiv _ _ (sectionsSubmoduleEquiv N' V.1).symm
-      (by rw [← map_range_sectionsSubmoduleEquiv hle V.1, Submodule.map_symm_eq_iff])).trans
+    Stacks.FittingFiltration.gradedQuot (sectionsSubmodule N V.val) (sectionsSubmodule N' V.val)
+      ≃ₗ[Γ(X, V.val)] Γ(submoduleGraded hle, V.val) :=
+  (Submodule.Quotient.equiv _ _ (sectionsSubmoduleEquiv N' V.val).symm
+      (by rw [← map_range_sectionsSubmoduleEquiv hle V.val, Submodule.map_symm_eq_iff])).trans
     (sectionsCokernelEquivOfAffineOpen (SheafOfModules.Submodule.homOfLEModules hle) V)
 
 end AlgebraicGeometry

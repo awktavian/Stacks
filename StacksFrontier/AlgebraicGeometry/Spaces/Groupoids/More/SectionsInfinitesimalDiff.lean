@@ -81,7 +81,7 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.1)
+  (U₀ : ClosedSubspaces C S hS G.objects.obj)
 
 /-- An equation between morphisms of sheaves of commutative rings, read on sections.  Stated
 with both sheaves implicit, as
@@ -109,8 +109,8 @@ square `j ≫ s = s₀ ≫ i` through
 identification read on a section. -/
 theorem app_structureSharpInverseImage_square
     (V : (Space.SmallEtale C S hS
-      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)ᵒᵖ)
+      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)ᵒᵖ)
     (w : ToType (((smallEtaleInverseImageRing C S hS
         (subspaceInclusion C S hS G.arrows
           (preimageSubspace C S hS G.source U₀))).obj
@@ -145,17 +145,17 @@ identification of the two readings is the commutative square, by
 `AlgebraicGeometry.GroupoidInAlgebraicSpaces.app_structureSharpInverseImage_square`. -/
 theorem exists_app_structureSharpInverseImage_eq
     (V : (Space.SmallEtale C S hS
-      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)ᵒᵖ)
+      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)ᵒᵖ)
     (σ : ToType ((inverseImageStructureSheaf C S hS
       (preimageProjection C S hS G.source U₀)).obj.obj V)) :
     ∃ T : Sieve V.unop,
       T ∈ Space.SmallEtale.topology C S hS
-          (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-            (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1 V.unop ∧
+          (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+            (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj V.unop ∧
         ∀ ⦃W : Space.SmallEtale C S hS
-            (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-              (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1⦄
+            (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+              (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj⦄
           (p : W ⟶ V.unop), T p →
           ∃ w : ToType (((smallEtaleInverseImageRing C S hS
               (subspaceInclusion C S hS G.arrows
@@ -168,8 +168,8 @@ theorem exists_app_structureSharpInverseImage_eq
                         (preimageSubspace C S hS G.source U₀))).map
                     (structureSharpInverseImage C S hS G.source)).hom.app (op W) w) =
               (structureRingSheaf C S hS
-                  (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-                    (preimageSubspace C S hS G.source U₀).2.1⟩ :
+                  (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+                    (preimageSubspace C S hS G.source U₀).property.1⟩ :
                     AlgebraicSpaces C S hS)).obj.map p.op
                 ((structureSharpInverseImage C S hS
                   (preimageProjection C S hS G.source U₀)).hom.app V σ) := by
@@ -179,7 +179,7 @@ theorem exists_app_structureSharpInverseImage_eq
         (subspaceInclusion C S hS G.objects U₀))).hom) σ,
     (isLocallySurjective_inverseImage_structureSharpInverseImage C S hS
         (preimageProjection C S hS G.source U₀)
-        (subspaceInclusion C S hS G.objects U₀) U₀.2.2).imageSieve_mem σ,
+        (subspaceInclusion C S hS G.objects U₀) U₀.property.2).imageSieve_mem σ,
     fun {W} p hp => ?_⟩
   obtain ⟨τ, hτ⟩ := hp
   refine ⟨(smallEtaleRingedToposHom_squareInverseImageRingIso C S hS
@@ -207,11 +207,11 @@ theorem isLocallySurjective_restrictedArrowsSharp :
       (subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))) :=
   isLocallySurjective_structureSharpRingInverseImage C S hS
     (subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-    (preimageSubspace C S hS G.source U₀).2.2
+    (preimageSubspace C S hS G.source U₀).property.2
 
 /-! ### The descended difference is a derivation over `U₀` -/
 
-variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.1)
+variable (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.val)
 
 include hU₀ in
 /-- The difference of the two transported comorphisms vanishes at a function read from `U`
@@ -221,8 +221,8 @@ along `j ≫ s`, by
 theorem infinitesimalSectionLiftDifferenceData_diff_eq_zero
     (δ₁ δ₂ : InfinitesimalSections G U₀)
     (V : (Space.SmallEtale C S hS
-      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)ᵒᵖ)
+      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)ᵒᵖ)
     (w : ToType (((smallEtaleInverseImageRing C S hS
         (subspaceInclusion C S hS G.arrows
           (preimageSubspace C S hS G.source U₀))).obj
@@ -237,9 +237,10 @@ theorem infinitesimalSectionLiftDifferenceData_diff_eq_zero
     (subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀)) G.source V w]
   exact ringSheafHom_congr_app_apply
     (inverseImage_structureSharpRingInverseImage_comp_restrictedSharpThroughThickening_eq'
-      C S hS U₀ (preimageSubspace C S hS G.source U₀) δ₁.1.1 δ₂.1.1 G.source
-      (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.2)
-      (comp_eq_restrictedUnit_comp G U₀ δ₂.2) (δ₁.1.2.trans δ₂.1.2.symm)) V w
+      C S hS U₀ (preimageSubspace C S hS G.source U₀) δ₁.val.val δ₂.val.val G.source
+      (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.property)
+      (comp_eq_restrictedUnit_comp G U₀ δ₂.property)
+          (δ₁.val.property.trans δ₂.val.property.symm)) V w
 
 include hU₀ in
 /-- **The descended difference of the two transported comorphisms is a `U₀`-derivation:** it
@@ -256,8 +257,8 @@ This is the field `d_app` of the `U₀`-derivation of `𝒪_{R₀}` which Equati
 [Stacks Project, Tag 0CKE]. -/
 theorem descend_structureSharpInverseImage_eq_zero (δ₁ δ₂ : InfinitesimalSections G U₀)
     (V : (Space.SmallEtale C S hS
-      (⟨(preimageSubspace C S hS G.source U₀).1.toFunctor,
-        (preimageSubspace C S hS G.source U₀).2.1⟩ : AlgebraicSpaces C S hS).1)ᵒᵖ)
+      (⟨(preimageSubspace C S hS G.source U₀).val.toFunctor,
+        (preimageSubspace C S hS G.source U₀).property.1⟩ : AlgebraicSpaces C S hS).obj)ᵒᵖ)
     (σ : ToType ((inverseImageStructureSheaf C S hS
       (preimageProjection C S hS G.source U₀)).obj.obj V)) :
     letI := isLocallySurjective_restrictedArrowsSharp G U₀
@@ -284,14 +285,14 @@ projection is crossed once, in a statement small enough for the kernel to do it.
 theorem infinitesimalSectionLiftDifferenceData_f (δ₁ δ₂ : InfinitesimalSections G U₀) :
     (infinitesimalSectionLiftDifferenceData G U₀ hU₀ δ₁ δ₂).f =
       restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        δ₁.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.2) := rfl
+        δ₁.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₁.property) := rfl
 
 include hU₀ in
 /-- The second of the two transported comorphisms of the datum, as a `rfl` equation. -/
 theorem infinitesimalSectionLiftDifferenceData_g (δ₁ δ₂ : InfinitesimalSections G U₀) :
     (infinitesimalSectionLiftDifferenceData G U₀ hU₀ δ₁ δ₂).g =
       restrictedSharpThroughThickening C S hS U₀ (preimageSubspace C S hS G.source U₀)
-        δ₂.1.1 (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₂.2) := rfl
+        δ₂.val.val (restrictedUnit G U₀) (comp_eq_restrictedUnit_comp G U₀ δ₂.property) := rfl
 
 /-! ### The difference, as a map out of the differentials -/
 

@@ -226,7 +226,7 @@ theorem exists_ne_eqOn_of_finite_image_blockRepresentation [IsTopologicalGroup �
   set F := blockRepresentation ρ₀ c hc hcont '' N
   have : Finite F := hfin.to_subtype
   let Ψ : ℕ → F → Matrix (Fin n) (Fin n) (ZMod ℓ) := fun k X =>
-    blockCoeff k (X.1 : Matrix (Fin (n + n)) (Fin (n + n)) (PowerSeries (ZMod ℓ)))
+    blockCoeff k (X.val : Matrix (Fin (n + n)) (Fin (n + n)) (PowerSeries (ZMod ℓ)))
   obtain ⟨k₁, k₂, hne, heq⟩ := Finite.exists_ne_map_eq_of_infinite Ψ
   refine ⟨k₁, k₂, hne, fun g hg => ?_⟩
   have hk : ∀ k, c k g = Ψ k ⟨_, Set.mem_image_of_mem _ hg⟩ := fun k =>

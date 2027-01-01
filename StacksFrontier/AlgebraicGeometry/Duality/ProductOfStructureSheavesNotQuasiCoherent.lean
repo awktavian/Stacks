@@ -109,7 +109,7 @@ public theorem exists_pow_smul_eq_succ
     IsLocalizedModule.mk'_cancel' rU e ⟨t ^ n, hmem n⟩
   obtain ⟨s, hs⟩ := hsurj (fun n => IsLocalizedModule.mk' rU e ⟨t ^ n, hmem n⟩)
   obtain ⟨⟨a, c⟩, hac⟩ := IsLocalizedModule.surj (Submonoid.powers t) rP s
-  obtain ⟨k, hk⟩ := c.2
+  obtain ⟨k, hk⟩ := c.property
   have hac' : (t ^ k) • s = rP a := by
     rw [show t ^ k = (c : R) from hk]; exact hac
   have h1 : (t ^ k) • qD (k + 1) s = rU (qT (k + 1) a) := by
@@ -120,7 +120,7 @@ public theorem exists_pow_smul_eq_succ
   have h3 : rU ((t ^ k) • e) = rU ((t ^ (k + 1)) • qT (k + 1) a) := by
     rw [map_smul, map_smul, ← h1, ← hσ (k + 1), smul_smul, smul_smul, mul_comm]
   obtain ⟨c', hc'⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers t) rU).mp h3
-  obtain ⟨m, hm⟩ := c'.2
+  obtain ⟨m, hm⟩ := c'.property
   refine ⟨m + k, qT (k + 1) a, ?_⟩
   have hc'' : (t ^ m) • ((t ^ k) • e) = (t ^ m) • ((t ^ (k + 1)) • qT (k + 1) a) := by
     rw [show t ^ m = (c' : R) from hm]; exact hc'

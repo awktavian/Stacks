@@ -100,7 +100,8 @@ theorem exists_actMap_eq_of_isHomLift {W : BigFppfOver 𝒞 𝒵 (Space.contains
     (hθ : (weightedQuotientStack.{u, w} 𝒞 k p hU).val.val.p.IsHomLift (𝟙 W) θ) :
     ∃ γ : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ,
       actMap p γ h = h' :=
-  ⟨(chartVerticalEquiv.{u, w} p h h' ⟨θ, hθ⟩).1, (chartVerticalEquiv.{u, w} p h h' ⟨θ, hθ⟩).2⟩
+  ⟨(chartVerticalEquiv.{u, w} p h h' ⟨θ, hθ⟩).val,
+      (chartVerticalEquiv.{u, w} p h h' ⟨θ, hθ⟩).property⟩
 
 /-- The strata of `U` are invariant under the relation `U ×_𝒳 U`. -/
 theorem isChartInvariantSubscheme_stratumSubscheme (a : WithTop ℕ) :
@@ -267,7 +268,7 @@ theorem exists_fieldPoint_base_eq
       ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).map h).base x = z := by
   have hz := 𝒞.residueField_spec_contains (totalSiteObject 𝒞 k hU).left.property z
   exact ⟨Space.residueFieldObject 𝒞 𝒵 _ _ z hz,
-    (totalSiteObject 𝒞 k hU).left.1.residueField z, inferInstance, Iso.refl _,
+    (totalSiteObject 𝒞 k hU).left.obj.residueField z, inferInstance, Iso.refl _,
     Space.residueFieldMap 𝒞 𝒵 _ _ z hz, IsLocalRing.closedPoint _,
     Scheme.fromSpecResidueField_apply _ _⟩
 

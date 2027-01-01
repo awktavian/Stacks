@@ -120,7 +120,7 @@ effective Cartier divisor on `𝔅'`; and that is one half of the universal prop
 @[stacks 0863 "part (2): the strict transform of an étale chart U is the base change along u of \
 the strict transform of X, for an arbitrary blowup and with no assumed inputs"]
 theorem exists_strictTransform_eq_preimage
-    {Z : ClosedSubspaces B S hS Bl.1} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS Bl.obj} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ Bl} {v : Vv ⟶ Bl} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ Vv} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ Vv} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v') :
@@ -134,9 +134,9 @@ theorem exists_strictTransform_eq_preimage
         IsPullback can (strictTransformPullbackToSource B S hS w v')
           (strictTransformPullbackToSource B S hS f b) u ∧
         strictTransformSubfunctor B S hS w v'
-            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 =
+            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val =
           (strictTransformSubfunctor B S hS f b
-            (preimageClosedSubspace b Z).1).preimage can.hom :=
+            (preimageClosedSubspace b Z).val).preimage can.hom :=
   exists_strictTransform_eq_preimage_of_isEtale B S hS hb hv hu hcomm hv'
     (strictTransform_exists_of_isEffectiveCartierDivisor B S hS f b
       (preimageClosedSubspace b Z) hb.isPullbackDefined)
@@ -161,7 +161,7 @@ No hypothesis beyond the source's is carried, and no quasi-coherence of `F`; see
 @[stacks 0863 "parts (2) and (3) for one and the same comparison morphism, for an arbitrary \
 blowup and with no assumed inputs"]
 theorem exists_strictTransform_eq_preimage_strictTransformSheaf_iso
-    {Z : ClosedSubspaces B S hS Bl.1} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
+    {Z : ClosedSubspaces B S hS Bl.obj} {b : B' ⟶ Bl} (hb : IsBlowupAlong B S hS Z b)
     {f : X ⟶ Bl} {v : Vv ⟶ Bl} (hv : IsEtale B S hS v.hom)
     {u : U ⟶ X} (hu : IsEtale B S hS u.hom) {w : U ⟶ Vv} (hcomm : u ≫ f = w ≫ v)
     {v' : V' ⟶ Vv} (hv' : IsBlowupAlong B S hS (preimageClosedSubspace v Z) v') :
@@ -175,22 +175,22 @@ theorem exists_strictTransform_eq_preimage_strictTransformSheaf_iso
         IsPullback can (strictTransformPullbackToSource B S hS w v')
           (strictTransformPullbackToSource B S hS f b) u ∧
         strictTransformSubfunctor B S hS w v'
-            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 =
+            (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val =
           (strictTransformSubfunctor B S hS f b
-            (preimageClosedSubspace b Z).1).preimage can.hom ∧
-        ∀ F : Modules.{u, u} B S hS X.1 X.2,
+            (preimageClosedSubspace b Z).val).preimage can.hom ∧
+        ∀ F : Modules.{u, u} B S hS X.obj X.property,
           Nonempty ((modulePullback B S hS can).obj
-              (strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).1 F) ≅
+              (strictTransformSheaf B S hS f b (preimageClosedSubspace b Z).val F) ≅
             strictTransformSheaf B S hS w v'
-              (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1
+              (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val
               ((modulePullback B S hS u).obj F)) := by
   obtain ⟨m, sqm, -, can, hcanS, hcanB, hcan⟩ :=
     isEtale_baseChange_blowup_of_isEtale hb hv hu hcomm hv'
       (AlgebraicSpaces.isPullback_fiberProduct B S hS f b)
       (AlgebraicSpaces.isPullback_fiberProduct B S hS w v')
   have hT := exceptionalPreimageSet_eq_preimage_of_comp_eq B S hS f b
-    (preimageClosedSubspace b Z).1 w v'
-    (preimageClosedSubspace v' (preimageClosedSubspace v Z)).1 m can hcanB
+    (preimageClosedSubspace b Z).val w v'
+    (preimageClosedSubspace v' (preimageClosedSubspace v Z)).val m can hcanB
     (range_pointsMap_preimage_exceptional sqm)
   refine ⟨m, can, sqm, hcan, hcanS, hcanB,
     isPullback_canonical_of_comp_eq B S hS

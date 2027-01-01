@@ -233,7 +233,8 @@ comparisons. So `hsrc` splits into exactly three pieces, and each was located:
    of `schemePullbackCompIso`, the pulled-back pairings being the shape
    `pullbackInvertibleEvaluation` is built in.
 
-   Two apparent obstacles are **not** among them. The crossing from `tensorProductIso` to `⊗ₘ` is free, being
+   Two apparent obstacles are **not** among them. The crossing from `tensorProductIso` to `⊗ₘ` is
+   free, being
    `Stacks.PullbackSheafTensor.tensorSheafMap_eq_tensorHom`; and the two localized monoidal
    structures — `Stacks.SheafInternalHom.monoidalCategory`, over which
    `Stacks.ProjBundleInverseBaseChange.negOneMulIso` and `negOneMulIso'` are stated, and
@@ -303,8 +304,9 @@ the spelling of `Stacks.ProjectiveBundleConormal.bundleBaseChangeHom` and `symPi
 facts about that crossing govern the proof:
 
 1. **At a bare `≅` of two objects it is cheap.** That is
-   `Stacks.ProjectiveBundleConormal.symTwistBundleBaseChangeIso`, and it is the only place the
-   crossing is made.
+   `Stacks.ProjectiveBundleConormal.symTwistBundleBaseChangeIso` and its identification
+   `symTwistBundleBaseChangeIso_eq_twistPullbackIso` with the comparison at this file's spelling,
+   and they are the only places the crossing is made.
 2. **Underneath a `⊗` it does not finish.** With the twist comparison entering the monoidal
    half at its own spelling, the two spellings end up in the *implicit object arguments* of
    `MonoidalCategoryStruct.tensorHom`, and matching them against those of the evaluation
@@ -314,7 +316,7 @@ facts about that crossing govern the proof:
 3. **It cannot be combined with the unfolding of `twistQuotientPullback` and
    `twistQuotientTarget`.** Stating the restatement and the two unfoldings as one declaration
    is a `(deterministic) timeout at whnf`; split into
-   `twistQuotientPullback_comp_symTwistBundleBaseChangeIso` (the crossing, nothing else) and
+   `twistQuotientPullback_comp_symTwistBundleBaseChangeIso` (the pinning, nothing else) and
    `twistPullbackSourceIso_comp_pullbackTautologicalMap` (the two unfoldings and one
    reassociation, from the first), both pass, the second in about a second.
 
@@ -620,7 +622,7 @@ theorem pullbackTensorComparison_pullbackCongr_inv {X Y : Scheme.{u}} {f₁ f₂
         ((Scheme.Modules.pullbackCongr e).inv.app A ⊗ₘ
           (Scheme.Modules.pullbackCongr e).inv.app B) := by
   subst e
-  show 𝟙 _ ≫ pullbackTensorComparison f₁ A B =
+  change 𝟙 _ ≫ pullbackTensorComparison f₁ A B =
       pullbackTensorComparison f₁ A B ≫ (𝟙 _ ⊗ₘ 𝟙 _)
   rw [MonoidalCategory.tensorHom_id, MonoidalCategory.id_whiskerRight, Category.id_comp,
     Category.comp_id]
@@ -843,7 +845,7 @@ def kernelTwistedBaseChangeIso :
       (Scheme.Modules.pullback (bundle E').toBase).obj (kernel Q'.q) :=
   schemePullbackCompIso (bundleBaseChangeHom_comp_toBase g E E' hE).symm (kernel Q.q) ≪≫
     (Scheme.Modules.pullback (bundle E').toBase).mapIso
-      (Stacks.Divisors.quotientKernelBaseChange g E E' hE Q Q' hL hq).1
+      (Stacks.Divisors.quotientKernelBaseChange g E E' hE Q Q' hL hq).val
 
 /-! ### The pulled-back evaluation pairing and the twist factor of `Φ` -/
 
@@ -874,7 +876,7 @@ local instance isInvertible_pullback_inverseTautologicalTwist :
       ((Scheme.Modules.pullback (bundleBaseChangeHom g E E' hE)).obj
         (inverseTautologicalTwist E)) :=
   inferInstanceAs (AlgebraicGeometry.SheafOfModules.IsInvertible
-    (bundle E').scheme.presheaf (bundle E').scheme.ringCatSheaf.2 _)
+    (bundle E').scheme.presheaf (bundle E').scheme.ringCatSheaf.property _)
 
 /-- **`h^*𝒪_{𝐏(ℰ)}(-1)` has trivial self-braiding** for the re-seated monoidal structure. This is
 `SheafOfModules.hasTrivialSelfBraiding_sheafTensor`, and it is the hypothesis
@@ -906,6 +908,21 @@ def symTwistBundleBaseChangeIso :
     (Scheme.Modules.pullback (bundleBaseChangeHom g E E' hE)).obj
         (tautologicalTwist E (symPieces E)) ≅ tautologicalTwist E' (symPieces E') :=
   Stacks.RelativeProj.symTwistBaseChangeIso g E E' hE
+
+/-- **`Stacks.ProjectiveBundleConormal.symTwistBundleBaseChangeIso` is the comparison
+`Stacks.Chow.GenuineChern.twistPullbackIso` at this file's spelling of the bundles**, with
+`Stacks.ProjectiveBundle.exists_chart_baseChangeHom` as its chart hypothesis. The two sides are
+isomorphisms between the same two objects, so this is the crossing of
+`symTwistBundleBaseChangeIso` again, made at a bare `≅`; it lets the pinning of the comparison be
+read off `Stacks.Chow.GenuineChern.twistQuotientPullback_comp_twistPullbackIso` with every argument
+at this file's spelling. -/
+theorem symTwistBundleBaseChangeIso_eq_twistPullbackIso :
+    symTwistBundleBaseChangeIso g E E' hE =
+      Stacks.Chow.GenuineChern.twistPullbackIso g (symPieces E) (symPieces E') hE.inv
+        (bundleBaseChangeHom g E E' hE) (bundleBaseChangeHom_comp_toBase g E E' hE)
+        (Stacks.ProjectiveBundle.exists_chart_baseChangeHom g E (symPieces E) E'
+          (symPieces E') hE) :=
+  rfl
 
 /-- **The second factor of `Φ`**: `h^*𝒪_{𝐏(ℰ)}(-1) ≅ 𝒪_{𝐏(ℰ')}(-1)`.
 
@@ -1037,15 +1054,21 @@ theorem pullbackKernelTautologicalMapTwisted :
 /-- **The comparison of the tautological twists is pinned**, restated at this file's spelling of
 the bundles. This is `Stacks.RelativeProj.symTwistBaseChangeIso_spec` with
 `Stacks.ProjectiveBundle.baseChangeHom` and `isQuasicoherentPieces_of_isQuasicoherent` read as
-`Stacks.ProjectiveBundleConormal.bundleBaseChangeHom` and `symPieces`, and it is the *only*
-place that crossing is made inside an equation of morphisms. -/
+`Stacks.ProjectiveBundleConormal.bundleBaseChangeHom` and `symPieces`.
+
+It is read off `Stacks.Chow.GenuineChern.twistQuotientPullback_comp_twistPullbackIso` at this
+file's spelling, through `symTwistBundleBaseChangeIso_eq_twistPullbackIso`, and not off
+`symTwistBaseChangeIso_spec`: the latter's type carries the other spelling in the implicit
+objects and the proof arguments of `≫`, and the kernel compares those only by evaluating the
+two composites. -/
 theorem twistQuotientPullback_comp_symTwistBundleBaseChangeIso :
     Stacks.Chow.GenuineChern.twistQuotientPullback g (symPieces E) (symPieces E')
           (bundleBaseChangeHom g E E' hE)
           (bundleBaseChangeHom_comp_toBase g E E' hE) ≫
         (symTwistBundleBaseChangeIso g E E' hE).hom =
-      Stacks.Chow.GenuineChern.twistQuotientTarget g (symPieces E') hE.inv :=
-  Stacks.RelativeProj.symTwistBaseChangeIso_spec g E E' hE
+      Stacks.Chow.GenuineChern.twistQuotientTarget g (symPieces E') hE.inv := by
+  rw [symTwistBundleBaseChangeIso_eq_twistPullbackIso]
+  exact Stacks.Chow.GenuineChern.twistQuotientPullback_comp_twistPullbackIso g _ _ hE.inv _ _ _
 
 /-- **The pinning of the twist comparison, with both of its sides spelled out.**
 `Stacks.Chow.GenuineChern.twistQuotientPullback` and `twistQuotientTarget` are unfolded and the
@@ -1094,7 +1117,7 @@ theorem kernelTwistedBaseChangeIso_hom :
       (schemePullbackCompIso (bundleBaseChangeHom_comp_toBase g E E' hE).symm
           (kernel Q.q)).hom ≫
         (Scheme.Modules.pullback (bundle E').toBase).map
-          (Stacks.Divisors.quotientKernelBaseChange g E E' hE Q Q' hL hq).1.hom :=
+          (Stacks.Divisors.quotientKernelBaseChange g E E' hE Q Q' hL hq).val.hom :=
   Iso.trans_hom _ _
 
 /-- `Stacks.ProjectiveBundleConormal.kernelTautologicalMap` spelled out. -/
@@ -1134,7 +1157,7 @@ theorem kernelTwistedBaseChangeIso_comp_kernelTautologicalMap :
     (schemePullbackCompIso_naturality (bundleBaseChangeHom_comp_toBase g E E' hE).symm
       (kernel.ι Q.q))
     (mapEqAux (Scheme.Modules.pullback (bundle E').toBase)
-      (Stacks.Divisors.quotientKernelBaseChange g E E' hE Q Q' hL hq).2)
+      (Stacks.Divisors.quotientKernelBaseChange g E E' hE Q Q' hL hq).property)
     (schemePullbackCompIso_comp_pullbackTautologicalMap g E E' hE)
     (pullback_map_kernelTautologicalMap g E E' hE Q)
 

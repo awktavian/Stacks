@@ -22,15 +22,15 @@ See `StacksFrontier.Deformation.ToposThickening.ModulesOnThickening.FixedAction`
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}}
-  {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}}
+  {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -50,24 +50,17 @@ private lemma idealTensorHom_id (hi : FirstOrderThickening i)
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
         i.toToposHom).obj X.O))) :
     idealTensorHom hi (𝟙 F) = 𝟙 _ := by
-  let R := Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor
-    i.toToposHom).obj X.O)
-  have hval : (SheafOfModules.forget R).map (𝟙 F) = 𝟙 F.val :=
-    CategoryTheory.Functor.map_id (SheafOfModules.forget R) F
-  have h : PresheafOfModules.Monoidal.tensorHom (𝟙 hi.I.val)
-        ((SheafOfModules.forget R).map (𝟙 F)) =
-      𝟙 (PresheafOfModules.Monoidal.tensorObj hi.I.val F.val) := by
-    rw [hval]
+  have h : PresheafOfModulesOfCommRing.Monoidal.tensorHom (𝟙 hi.I.val) (𝟙 F : F ⟶ F).val =
+      𝟙 (PresheafOfModulesOfCommRing.Monoidal.tensorObj hi.I.val F.val) := by
+    rw [SheafOfModules.id_val]
     apply PresheafOfModules.hom_ext
     intro U
     apply ModuleCat.MonoidalCategory.tensor_ext
     intro a x
     rfl
-  show (PresheafOfModules.sheafification (R := R) (𝟙 R.obj)).map
-    (PresheafOfModules.Monoidal.tensorHom (𝟙 hi.I.val)
-      ((SheafOfModules.forget R).map (𝟙 F))) = 𝟙 _
-  rw [h]
-  exact CategoryTheory.Functor.map_id _ _
+  rw [idealTensorHom]
+  exact (congrArg (Stacks.SheafOfModules.Tensor.sheafification _).map h).trans
+    (CategoryTheory.Functor.map_id _ _)
 
 /-- A map of middle terms over the identity on the quotient module and a map `k` of kernel
 modules intertwines the two action maps: the action of the source extension followed by `k` is
@@ -89,7 +82,7 @@ private lemma extensionActionMap_naturality (hi : FirstOrderThickening i)
     (hf : E.f ≫ u = (SheafOfModules.restrictScalars
       (structureRingMap i)).map k ≫ E'.f)
     (hg : u ≫ E'.g = E.g) :
-    (extensionActionMap hi E).1 ≫ k = (extensionActionMap hi E').1 := by
+    (extensionActionMap hi E).val ≫ k = (extensionActionMap hi E').val := by
   let D : TwoExtensions i :=
     { thickening := hi, F := F, K := K, G := F, L := L
       firstExtension := E, secondExtension := E'
@@ -98,8 +91,8 @@ private lemma extensionActionMap_naturality (hi : FirstOrderThickening i)
       (structureRingMap i)).map (𝟙 F) := by
     rwa [CategoryTheory.Functor.map_id, Category.comp_id]
   have hn := idealActionMap_naturality D u hf hq
-  change (extensionActionMap hi E).1 ≫ k =
-    idealTensorHom hi (𝟙 F) ≫ (extensionActionMap hi E').1 at hn
+  change (extensionActionMap hi E).val ≫ k =
+    idealTensorHom hi (𝟙 F) ≫ (extensionActionMap hi E').val at hn
   rwa [idealTensorHom_id, Category.id_comp] at hn
 
 section ExistenceObstruction
@@ -127,7 +120,7 @@ bites, the lemma is applied as a term with the scalar given explicitly, which el
 default transparency, instead of being matched by `rw`. -/
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -146,7 +139,7 @@ private lemma ideal_annihilates_restrictScalars (hi : FirstOrderThickening i)
     (show (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U
       from hi.incl.val.app U a) • x = 0 := by
   have ha := (hi.kernel U (hi.incl.val.app U a)).2 ⟨a, rfl⟩
-  show (i.fSharp.hom.app U (hi.incl.val.app U a)) • (show M.val.obj U from x) = 0
+  change (i.fSharp.hom.app U (hi.incl.val.app U a)) • (show M.val.obj U from x) = 0
   rw [ha, zero_smul]
 
 /-- Multiplication by the square-zero ideal on a module `H` over the thickened structure sheaf:
@@ -157,9 +150,7 @@ private noncomputable def idealMultiplication (hi : FirstOrderThickening i)
         ((SheafOfModules.restrictScalars
           (structureRingMap i)).obj hi.I) ⟶ H //
       ∀ (U : Y.Cᵒᵖ) (a : hi.I.val.obj U) (x : H.val.obj U),
-        l.val.app U (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj)).unit.app
+        l.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
           (PresheafOfModules.tensorObj (((SheafOfModules.restrictScalars
               (structureRingMap i)).obj hi.I)).val H.val)).app U (a ⊗ₜ[Y.O.obj.obj U] x)) =
           (show (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U
@@ -178,8 +169,10 @@ private noncomputable def idealMultiplication (hi : FirstOrderThickening i)
           (H.val.obj U)).comp (hi.incl.val.app U).hom
       multiplyBySection)
   intro U V f a x
-  change (hi.incl.val.app V (hi.I.val.map f a)) • H.val.map f x =
-    H.val.map f ((hi.incl.val.app U a) • x)
+  change (show (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj V
+      from hi.incl.val.app V (hi.I.val.map f a)) • H.val.map f x =
+    H.val.map f ((show (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U
+      from hi.incl.val.app U a) • x)
   have he := PresheafOfModules.naturality_apply hi.incl.val f a
   change hi.incl.val.app V (hi.I.val.map f a) = Y.O.obj.map f (hi.incl.val.app U a) at he
   rw [H.val.map_smul, he]
@@ -190,15 +183,15 @@ omit [HasSheafify Y.J AddCommGrpCat.{w'}] in
 followed by the identification of `O ⊗_O H` with `H`. -/
 private lemma idealMultiplication_eq_tensor_inclusion (hi : FirstOrderThickening i)
     (H : SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) :
-    (idealMultiplication hi H).1 =
+    (idealMultiplication hi H).val =
       ((Stacks.SheafOfModules.Tensor.sheafTensor Y.O).flip.obj H).map hi.incl ≫
         (tensorSheafUnitIso Y.O H).hom := by
   apply tensorSheaf_hom_ext Y.O
   intro U a x
-  show (idealMultiplication hi H).1.val.app U _ =
+  change (idealMultiplication hi H).val.val.app U _ =
     (tensorSheafUnitIso Y.O H).hom.val.app U
       ((((Stacks.SheafOfModules.Tensor.sheafTensor Y.O).flip.obj H).map hi.incl).val.app U _)
-  rw [(idealMultiplication hi H).2, tensorSheaf_map_unit_tmul]
+  rw [(idealMultiplication hi H).property, tensorSheaf_map_unit_tmul]
   exact (tensorSheafUnitIso_hom_unit_tmul Y.O H U (hi.incl.val.app U a) x).symm
 
 omit [HasSheafify Y.J AddCommGrpCat.{w'}] in
@@ -207,7 +200,7 @@ ideal is injective: the ideal tensored with `H` is the submodule `I·H`. -/
 private lemma idealMultiplication_mono (hi : FirstOrderThickening i)
     (H : SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))
     (hH : AlgebraicGeometry.SheafOfModules.IsFlat H) :
-    Mono (idealMultiplication hi H).1 := by
+    Mono (idealMultiplication hi H).val := by
   have : Mono hi.incl := ⟨fun {Z} f g h => by
     ext U x
     apply hi.injective U
@@ -226,11 +219,11 @@ private lemma idealMultiplication_comp_eq_zero (hi : FirstOrderThickening i)
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))}
     (p : H ⟶ (SheafOfModules.restrictScalars
       (structureRingMap i)).obj F) :
-    (idealMultiplication hi H).1 ≫ p = 0 := by
+    (idealMultiplication hi H).val ≫ p = 0 := by
   apply tensorSheaf_hom_ext Y.O
   intro U a x
-  show p.val.app U ((idealMultiplication hi H).1.val.app U _) = 0
-  rw [(idealMultiplication hi H).2 U a x]
+  change p.val.app U ((idealMultiplication hi H).val.val.app U _) = 0
+  rw [(idealMultiplication hi H).property U a x]
   exact ((p.val.app U).hom.map_smul _ x).trans
     (ideal_annihilates_restrictScalars hi F U a (p.val.app U x))
 
@@ -238,7 +231,7 @@ private lemma idealMultiplication_comp_eq_zero (hi : FirstOrderThickening i)
 ideal annihilates `M`, section by section. -/
 private lemma ideal_annihilates_of_epi (hi : FirstOrderThickening i)
     {H M : SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)}
-    (q : H ⟶ M) [Epi q] (hq : (idealMultiplication hi H).1 ≫ q = 0)
+    (q : H ⟶ M) [Epi q] (hq : (idealMultiplication hi H).val ≫ q = 0)
     (U : Y.Cᵒᵖ) (a : hi.I.val.obj U) (x : M.val.obj U) :
     (show (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj.obj U
       from hi.incl.val.app U a) • x = 0 := by
@@ -251,15 +244,13 @@ private lemma ideal_annihilates_of_epi (hi : FirstOrderThickening i)
   change hi.incl.val.app _ (hi.I.val.map t.op a) =
     Y.O.obj.map t.op (hi.incl.val.app U a) at ha
   have h := congrArg (fun g => g.val.app (Opposite.op V)
-    (((PresheafOfModules.sheafificationAdjunction
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-      (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj)).unit.app
+    (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
       (PresheafOfModules.tensorObj (((SheafOfModules.restrictScalars
         (structureRingMap i)).obj hi.I)).val H.val)).app _
           (hi.I.val.map t.op a ⊗ₜ[Y.O.obj.obj _] y))) hq
-  change q.val.app _ ((idealMultiplication hi H).1.val.app _ _) = 0 at h
-  rw [(idealMultiplication hi H).2] at h
-  show Y.O.obj.map t.op (hi.incl.val.app U a) • q.val.app (Opposite.op V) y = 0
+  change q.val.app _ ((idealMultiplication hi H).val.val.app _ _) = 0 at h
+  rw [(idealMultiplication hi H).property] at h
+  change Y.O.obj.map t.op (hi.incl.val.app U a) • q.val.app (Opposite.op V) y = 0
   rw [← ha]
   exact ((q.val.app (Opposite.op V)).hom.map_smul
     (hi.incl.val.app (Opposite.op V) (hi.I.val.map t.op a)) y).symm.trans h
@@ -273,9 +264,9 @@ private lemma exists_idealQuotient (hi : FirstOrderThickening i)
           i.toToposHom).obj X.O)))
       (q : H ⟶ (SheafOfModules.restrictScalars
         (structureRingMap i)).obj Q)
-      (w : (idealMultiplication hi H).1 ≫ q = 0),
+      (w : (idealMultiplication hi H).val ≫ q = 0),
       Nonempty (IsColimit (CokernelCofork.ofπ q w)) := by
-  let μ := (idealMultiplication hi H).1
+  let μ := (idealMultiplication hi H).val
   have hc : (SheafOfModules.restrictScalars
       (structureRingMap i)).essImage
         (cokernel μ) := by
@@ -297,15 +288,15 @@ private lemma idealMultiplication_naturality (hi : FirstOrderThickening i)
     {N H : SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)} (j : N ⟶ H) :
     tensorSheafMapRight Y.O ((SheafOfModules.restrictScalars
           (structureRingMap i)).obj hi.I) j ≫
-        (idealMultiplication hi H).1 =
-      (idealMultiplication hi N).1 ≫ j := by
+        (idealMultiplication hi H).val =
+      (idealMultiplication hi N).val ≫ j := by
   apply tensorSheaf_hom_ext Y.O
   intro U a x
-  show (idealMultiplication hi H).1.val.app U
+  change (idealMultiplication hi H).val.val.app U
       ((tensorSheafMapRight Y.O _ j).val.app U _) =
-    j.val.app U ((idealMultiplication hi N).1.val.app U _)
-  rw [tensorSheafMapRight_unit_tmul, (idealMultiplication hi H).2,
-    (idealMultiplication hi N).2]
+    j.val.app U ((idealMultiplication hi N).val.val.app U _)
+  rw [tensorSheafMapRight_unit_tmul, (idealMultiplication hi H).property,
+    (idealMultiplication hi N).property]
   exact ((j.val.app U).hom.map_smul _ x).symm
 
 /-! ### An extension whose action map is injective -/
@@ -328,10 +319,10 @@ private lemma extensionActionMap_mono_of_flat_presentation (hi : FirstOrderThick
     (hH : AlgebraicGeometry.SheafOfModules.IsFlat H)
     (q : N ⟶ (SheafOfModules.restrictScalars
       (structureRingMap i)).obj Q)
-    (wq : (idealMultiplication hi N).1 ≫ q = 0)
+    (wq : (idealMultiplication hi N).val ≫ q = 0)
     (hq : IsColimit (CokernelCofork.ofπ q wq))
     (u : H ⟶ E.Z.left) (hu : j ≫ u = q ≫ E.f) (hp : u ≫ E.g = p) :
-    Mono (extensionActionMap hi E).1 := by
+    Mono (extensionActionMap hi E).val := by
   let α := structureRingMap i
   let R := SheafOfModules.restrictScalars α
   let T := (pushforwardCommRingFunctor i.toToposHom).obj X.O
@@ -339,59 +330,56 @@ private lemma extensionActionMap_mono_of_flat_presentation (hi : FirstOrderThick
   let b := tensorSheafRestrictMap Y.O T α hi.I F p
   have : Mono j := hS.mono_f
   have : Epi p := hS.epi_g
-  let l := hS.exact.lift (idealMultiplication hi H).1 (idealMultiplication_comp_eq_zero hi p)
-  have hl : l ≫ j = (idealMultiplication hi H).1 := hS.exact.lift_f _ _
-  have : Mono (idealMultiplication hi H).1 := idealMultiplication_mono hi H hH
+  let l := hS.exact.lift (idealMultiplication hi H).val (idealMultiplication_comp_eq_zero hi p)
+  have hl : l ≫ j = (idealMultiplication hi H).val := hS.exact.lift_f _ _
+  have : Mono (idealMultiplication hi H).val := idealMultiplication_mono hi H hH
   have : Mono l := mono_of_mono_fac hl
-  have ht : t ≫ l = (idealMultiplication hi N).1 := by
+  have ht : t ≫ l = (idealMultiplication hi N).val := by
     apply (cancel_mono j).1
     rw [Category.assoc, hl]
     exact idealMultiplication_naturality hi j
-  have hb : t ≫ b.1 = 0 := by
+  have hb : t ≫ b.val = 0 := by
     apply tensorSheaf_hom_ext Y.O
     intro U a x
-    show b.1.val.app U (t.val.app U _) = 0
-    rw [tensorSheafMapRight_unit_tmul, b.2]
+    change b.val.val.app U (t.val.app U _) = 0
+    rw [tensorSheafMapRight_unit_tmul, b.property]
     have hw := congrArg (fun f => f.val.app U x) w
     change p.val.app U (j.val.app U x) = 0 at hw
     rw [hw, TensorProduct.tmul_zero]
     exact map_zero _
-  have hd : b.1 ≫ R.map (extensionActionMap hi E).1 = l ≫ q := by
+  have hd : b.val ≫ R.map (extensionActionMap hi E).val = l ≫ q := by
     apply tensorSheaf_hom_ext Y.O
     intro U a x
     have : Mono E.f.val := (SheafOfModules.forget _).map_mono E.f
     apply PresheafOfModules.injective_of_mono E.f.val U
     have hl' := congrArg (fun f => f.val.app U
-      (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj)).unit.app
+      (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
         (PresheafOfModules.tensorObj ((R.obj hi.I)).val H.val)).app U (a ⊗ₜ[Y.O.obj.obj U] x))) hl
     have hu' := congrArg (fun f => f.val.app U
-      (l.val.app U (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj)).unit.app
+      (l.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction Y.O).unit.app
         (PresheafOfModules.tensorObj ((R.obj hi.I)).val H.val)).app U
         (a ⊗ₜ[Y.O.obj.obj U] x)))) hu
     have hp' := congrArg (fun f => f.val.app U x) hp
     change E.g.val.app U (u.val.app U x) = p.val.app U x at hp'
-    change j.val.app U (l.val.app U _) = (idealMultiplication hi H).1.val.app U _ at hl'
+    change j.val.app U (l.val.app U _) = (idealMultiplication hi H).val.val.app U _ at hl'
     change u.val.app U (j.val.app U _) = E.f.val.app U (q.val.app U _) at hu'
-    show E.f.val.app U ((extensionActionMap hi E).1.val.app U (b.1.val.app U _)) =
+    change E.f.val.app U ((extensionActionMap hi E).val.val.app U (b.val.val.app U _)) =
       E.f.val.app U (q.val.app U (l.val.app U _))
-    rw [b.2]
-    have he := (extensionActionMap hi E).2 U a (u.val.app U x)
+    rw [b.property]
+    have he := (extensionActionMap hi E).property U a (u.val.app U x)
     rw [hp'] at he
     exact he.trans (((u.val.app U).hom.map_smul _ x).symm.trans
-      ((congrArg (u.val.app U) ((hl'.trans ((idealMultiplication hi H).2 U a x)).symm)).trans
+      ((congrArg (u.val.app U) ((hl'.trans ((idealMultiplication hi H).property U a x)).symm)).trans
         hu'))
-  have : Epi b.1 := tensorSheafRestrictMap_epi Y.O T α hi.I F p
+  have : Epi b.val := tensorSheafRestrictMap_epi Y.O T α hi.I F p
   have hq' : IsColimit (CokernelCofork.ofπ (f := t ≫ l) q (by rwa [ht])) := by
     let : Epi q := Cofork.IsColimit.epi hq
     apply CokernelCofork.IsColimit.ofπ'
     intro A k hk
     exact CokernelCofork.IsColimit.desc' hq k (by rwa [← ht])
-  have hmono : Mono (R.map (extensionActionMap hi E).1) :=
-    Abelian.mono_of_cokernel_diagram t l q (by rw [← Category.assoc, ht]; exact wq) hq' b.1 hb _ hd
+  have hmono : Mono (R.map (extensionActionMap hi E).val) :=
+    Abelian.mono_of_cokernel_diagram t l q (by rw [← Category.assoc, ht]; exact wq) hq'
+      b.val hb _ hd
   have : R.Faithful := hi.restrictScalarsFullyFaithful.faithful
   exact R.mono_of_mono_map hmono
 
@@ -410,7 +398,7 @@ private lemma exists_extension_with_mono_action (hi : FirstOrderThickening i)
           (structureRingMap i)).obj F)
         ((SheafOfModules.restrictScalars
           (structureRingMap i)).obj Q) 0),
-      Mono (extensionActionMap hi E).1 := by
+      Mono (extensionActionMap hi E).val := by
   let R := SheafOfModules.restrictScalars
     (structureRingMap i)
   obtain ⟨H, p, hH, hp⟩ :=
@@ -435,7 +423,7 @@ private lemma zeroAction_extension_descend (hi : FirstOrderThickening i)
         (structureRingMap i)).obj F)
       ((SheafOfModules.restrictScalars
         (structureRingMap i)).obj K) 0)
-    (hE : (extensionActionMap hi E).1 = 0) :
+    (hE : (extensionActionMap hi E).val = 0) :
     ∃ (D : Abelian.YonedaExtension F K 0)
       (e : (SheafOfModules.restrictScalars
         (structureRingMap i)).obj D.Z.left ≅
@@ -506,7 +494,7 @@ private lemma actionOfExt_pushout
         (Abelian.Ext.mk₀ ((SheafOfModules.restrictScalars
           (structureRingMap i)).map γ))
         (add_zero 1)) =
-      (extensionActionMap hi E).1 ≫ γ := by
+      (extensionActionMap hi E).val ≫ γ := by
   let R := SheafOfModules.restrictScalars
     (structureRingMap i)
   obtain ⟨E', u, hu, hg⟩ := Abelian.shortExact_pushout (yonedaExtension_shortExact E) (R.map γ)
@@ -534,14 +522,14 @@ private noncomputable def obstructionFromMonoAction
         (structureRingMap i)).obj F)
       ((SheafOfModules.restrictScalars
         (structureRingMap i)).obj Q) 0)
-    (hdm : Mono (extensionActionMap hi E).1) :
+    (hdm : Mono (extensionActionMap hi E).val) :
     { o : Abelian.Ext F K 2 //
       o = 0 ↔ ∃ E' : Abelian.YonedaExtension
         ((SheafOfModules.restrictScalars
           (structureRingMap i)).obj F)
         ((SheafOfModules.restrictScalars
           (structureRingMap i)).obj K) 0,
-        (extensionActionMap hi E').1 = c } := by
+        (extensionActionMap hi E').val = c } := by
   classical
   let α := structureRingMap i
   let R := SheafOfModules.restrictScalars.{w'} α
@@ -551,7 +539,7 @@ private noncomputable def obstructionFromMonoAction
   let ff := hi.restrictScalarsFullyFaithful
   have : R.Full := ff.full
   have : R.Faithful := ff.faithful
-  let d := (extensionActionMap hi E).1
+  let d := (extensionActionMap hi E).val
   let q : Q ⟶ cokernel d := cokernel.π d
   have : Mono d := hdm
   have hS : (ShortComplex.mk d q (cokernel.condition d)).ShortExact :=
@@ -568,7 +556,7 @@ private noncomputable def obstructionFromMonoAction
   have hDu : E.f ≫ uD = R.map q ≫ D'.f :=
     (Classical.choose_spec (Classical.choose_spec hpush)).1
   have hDg : uD ≫ D'.g = E.g := (Classical.choose_spec (Classical.choose_spec hpush)).2
-  have hD' : (extensionActionMap hi D').1 = 0 := by
+  have hD' : (extensionActionMap hi D').val = 0 := by
     rw [← extensionActionMap_naturality hi E D' q uD hDu hDg]
     exact cokernel.condition d
   let hdesc := zeroAction_extension_descend hi D' hD'
@@ -626,7 +614,7 @@ noncomputable def existenceObstructionClass
   (obstructionFromMonoAction hi F K c
     (Classical.choose (Classical.choose_spec (exists_extension_with_mono_action hi F)))
     (Classical.choose_spec (Classical.choose_spec
-      (exists_extension_with_mono_action hi F)))).1
+      (exists_extension_with_mono_action hi F)))).val
 
 /-- **Stacks 08MF.** The obstruction class vanishes exactly when there is an extension of `F` by
 `K` over the first order thickening whose canonical action of the square-zero ideal is `c`. -/
@@ -646,11 +634,11 @@ theorem existenceObstructionClass_eq_zero_iff
           (structureRingMap i)).obj F)
         ((SheafOfModules.restrictScalars
           (structureRingMap i)).obj K) 0,
-        (extensionActionMap hi E).1 = c :=
+        (extensionActionMap hi E).val = c :=
   (obstructionFromMonoAction hi F K c
     (Classical.choose (Classical.choose_spec (exists_extension_with_mono_action hi F)))
     (Classical.choose_spec (Classical.choose_spec
-      (exists_extension_with_mono_action hi F)))).2
+      (exists_extension_with_mono_action hi F)))).property
 
 end ExistenceObstruction
 

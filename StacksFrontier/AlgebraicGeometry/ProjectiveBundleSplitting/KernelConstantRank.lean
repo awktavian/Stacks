@@ -101,7 +101,7 @@ positive; hence the name, and hence the rank-one source `m = 0`, where the kerne
 is included. The form at a source of rank `m + 2` is
 `Stacks.ProjectiveBundleSplitting.rank_restrict_kernel_eq`. -/
 theorem rank_restrict_kernel_eq_pred {P : Scheme.{u}} {M L : P.Modules} (q : M ⟶ L) (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (m r : ℕ)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M (m + 1))
     (U : P.Opens) (x : P) (hx : x ∈ U)
@@ -149,7 +149,7 @@ above its base case, is
 @[sga "6 I 1.3" "special case"]
 theorem isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible_pred {P : Scheme.{u}}
     {M L : P.Modules} (q : M ⟶ L) (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (m : ℕ)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M (m + 1)) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (kernel q) m := by
@@ -173,7 +173,7 @@ scheme with the point `x`; additivity of the rank then reads `m + 2 = r + 1`.
 This is `Stacks.ProjectiveBundleSplitting.rank_restrict_kernel_eq_pred` at a source of rank at
 least two. -/
 theorem rank_restrict_kernel_eq {P : Scheme.{u}} {M L : P.Modules} (q : M ⟶ L) (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (m r : ℕ)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M (m + 2))
     (U : P.Opens) (x : P) (hx : x ∈ U)
@@ -196,7 +196,7 @@ at a source of rank at least two. -/
 @[sga "6 I 1.3" "special case"]
 theorem isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible {P : Scheme.{u}} {M L : P.Modules}
     (q : M ⟶ L) (hq : Epi q)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (m : ℕ)
     (hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M (m + 2)) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (kernel q) (m + 1) :=

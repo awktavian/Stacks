@@ -51,7 +51,7 @@ class); they are homotopic by **Stacks 00S1 (2)**.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.SheafOfModules (underlyingRingHomOfSite)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sites.Conormal (conormalSheaf conormalDesc conormalSheafMapOfSquare conormalClass
@@ -62,11 +62,9 @@ open Stacks.SheafOfModules
 
 universe t u v' u' w'
 
-attribute [local instance 5000] _root_.SheafOfModules.instAbelian
-
 namespace Deformation.ToposThickening.RingedToposExtensionProblem.CompatibleFirstOrderThickening
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   {f : RingedToposHom X B}
@@ -115,7 +113,7 @@ theorem generatorsConormalToIdeal_eq_liftConormalMap_comp :
     (baseMap_comp_reduction_ofTrivialBase Q) α α' hα U x
   have e₂ := Stacks.Sites.Conormal.conormalDesc_toAssociatedModule Q.reduction
     (ofTrivialBase f G).G Q.kernelIdentification U
-    ⟨((Q.generatorsLift E α' Q.baseMap).hom.app U) x.1,
+    ⟨((Q.generatorsLift E α' Q.baseMap).hom.app U) x.val,
       Q.generatorsLift_mem_kernelIdeal hα (baseMap_comp_reduction_ofTrivialBase Q) U x⟩
   refine (Stacks.Sites.Conormal.conormalDesc_toAssociatedModule _ _ _ U x).trans
     (Eq.trans ?_ ((congrArg (fun t ↦ (Q.kernelConormalToModule).val.app U t) e₁).trans e₂).symm)

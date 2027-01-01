@@ -61,7 +61,7 @@ theorem topologicalKrullDim_fiber_comp_ι_le {X Y : Scheme.{u}} (f : X ⟶ Y) (V
     (y : Y) : topologicalKrullDim ((V.ι ≫ f).fiber y) ≤ topologicalKrullDim (f.fiber y) := by
   rw [((V.ι ≫ f).fiberHomeo y).isHomeomorph.topologicalKrullDim_eq,
     (f.fiberHomeo y).isHomeomorph.topologicalKrullDim_eq]
-  let r : ((V.ι ≫ f) ⁻¹' {y}) → (f ⁻¹' {y}) := fun z => ⟨V.ι z.1, by simpa using z.2⟩
+  let r : ((V.ι ≫ f) ⁻¹' {y}) → (f ⁻¹' {y}) := fun z => ⟨V.ι z.val, by simpa using z.property⟩
   have hr : Topology.IsInducing r :=
     Topology.IsInducing.subtypeVal.of_comp_iff.mp
       (V.ι.isOpenEmbedding.isInducing.comp Topology.IsInducing.subtypeVal)
@@ -117,18 +117,18 @@ theorem hasTorAmplitude_derivedScalarRestriction_newShriek [Flat f] (d : ℕ)
     fun C _ _ => HasDerivedCategory.standard C
   have := hq.source_noetherian
   let Xinv := RingedSpace.inverseImage Y.toRingedSpace f.base
-  let W : X.affineOpens → Opens Xinv.carrier := fun V => V.1
+  let W : X.affineOpens → Opens Xinv.carrier := fun V => V.val
   refine Stacks.Cohomology.TorAmplitude.hasTorAmplitude_of_iSup_eq_top (X := Xinv) _ _ _ W
     (iSup_affineOpens_eq_top X) fun V => ?_
-  have hsh := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2
-  have : Flat (ftsHomSelf hsh).left := inferInstanceAs (Flat (V.1.ι ≫ f))
+  have hsh := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property
+  have : Flat (ftsHomSelf hsh).left := inferInstanceAs (Flat (V.val.ι ≫ f))
   -- the restriction of `f_new^! 𝒪_Y` to `V`
-  let e : (pull V.1.ι).obj (newShriekStructureSheaf c f 𝒦X 𝒦Y) ≅
-      (comparison (ftsOf (V.1.ι ≫ f) hsh.separatedFiniteType).left).inverse.obj
+  let e : (pull V.val.ι).obj (newShriekStructureSheaf c f 𝒦X 𝒦Y) ≅
+      (comparison (ftsOf (V.val.ι ≫ f) hsh.separatedFiniteType).left).inverse.obj
         (relativeDualizingComplexObj (ftsHomSelf hsh) (c _ hsh)) :=
-    newShriekStructureSheafRestrictIso c 𝒦X 𝒦Y hpe hωS V.1 hsh ≪≫
-      upperShriekStdStructureIso c (hq := hq) V.1 hsh
-  let j := Scheme.Hom.inverseImageOpenMap f V.1.ι
+    newShriekStructureSheafRestrictIso c 𝒦X 𝒦Y hpe hωS V.val hsh ≪≫
+      upperShriekStdStructureIso c (hq := hq) V.val hsh
+  let j := Scheme.Hom.inverseImageOpenMap f V.val.ι
   have hrange : Set.range (Xinv.ofRestrict (W V).isOpenEmbedding).hom.base ⊆
       Set.range j.hom.base := by
     rintro _ ⟨⟨z, hz⟩, rfl⟩
@@ -140,9 +140,9 @@ theorem hasTorAmplitude_derivedScalarRestriction_newShriek [Flat f] (d : ℕ)
       (-(d : ℤ)) 0 :=
     Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso
       (hasTorAmplitude_derivedScalarRestriction_upperShriek (ftsHomSelf hsh) (c _ hsh) d
-        fun y => (topologicalKrullDim_fiber_comp_ι_le f V.1 y).trans (hd y))
-      ((Scheme.Hom.derivedScalarRestrictionOpenImmersionIso f V.1.ι _).symm ≪≫
-        (Scheme.Hom.derivedScalarRestriction (V.1.ι ≫ f)).mapIso e)
+        fun y => (topologicalKrullDim_fiber_comp_ι_le f V.val y).trans (hd y))
+      ((Scheme.Hom.derivedScalarRestrictionOpenImmersionIso f V.val.ι _).symm ≪≫
+        (Scheme.Hom.derivedScalarRestriction (V.val.ι ≫ f)).mapIso e)
   exact Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso
     (Stacks.Cohomology.TorAmplitude.Pullback.hasTorAmplitude_derivedPullback σ _ _ _ hV)
     ((RingedSpace.derivedRestrictModulesIsoDerivedPullback Xinv (W V)).app _ ≪≫

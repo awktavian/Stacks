@@ -70,11 +70,11 @@ theorem coe_decompose_smul_add_of_left_mem {e : ℕ} {a : S} (ha : a ∈ 𝒮 e)
   | zero => simp
   | homogeneous m =>
       rename_i i
-      have hm : a • (m : M) ∈ 𝒨 ((e : ℤ) + i) := SetLike.GradedSMul.smul_mem ha m.2
+      have hm : a • (m : M) ∈ 𝒨 ((e : ℤ) + i) := SetLike.GradedSMul.smul_mem ha m.property
       rcases eq_or_ne i j with rfl | hij
-      · rw [DirectSum.decompose_of_mem_same 𝒨 hm, DirectSum.decompose_of_mem_same 𝒨 m.2]
+      · rw [DirectSum.decompose_of_mem_same 𝒨 hm, DirectSum.decompose_of_mem_same 𝒨 m.property]
       · rw [DirectSum.decompose_of_mem_ne 𝒨 hm (by omega),
-          DirectSum.decompose_of_mem_ne 𝒨 m.2 hij, smul_zero]
+          DirectSum.decompose_of_mem_ne 𝒨 m.property hij, smul_zero]
   | add m m' hm hm' => simp [smul_add, hm, hm']
 
 /-- **The component of a scalar seen by a homogeneous module element.** If `x ∈ 𝒨 j` then the
@@ -87,11 +87,11 @@ theorem coe_decompose_smul_add_of_right_mem (c : S) (e : ℕ) {j : ℤ} {x : M} 
   | zero => simp
   | homogeneous b =>
       rename_i i
-      have hb : (b : S) • x ∈ 𝒨 ((i : ℤ) + j) := SetLike.GradedSMul.smul_mem b.2 hx
+      have hb : (b : S) • x ∈ 𝒨 ((i : ℤ) + j) := SetLike.GradedSMul.smul_mem b.property hx
       rcases eq_or_ne i e with rfl | hie
-      · rw [DirectSum.decompose_of_mem_same 𝒨 hb, DirectSum.decompose_of_mem_same 𝒮 b.2]
+      · rw [DirectSum.decompose_of_mem_same 𝒨 hb, DirectSum.decompose_of_mem_same 𝒮 b.property]
       · rw [DirectSum.decompose_of_mem_ne 𝒨 hb (by omega),
-          DirectSum.decompose_of_mem_ne 𝒮 b.2 hie, zero_smul]
+          DirectSum.decompose_of_mem_ne 𝒮 b.property hie, zero_smul]
   | add c c' hc hc' => simp [add_smul, hc, hc']
 
 /-- A submodule of a graded module is **homogeneous**, or graded, when every homogeneous
@@ -148,8 +148,8 @@ theorem exists_homogeneous_spanning_of_isHomogeneousSubmodule [IsNoetherianRing 
     exact ⟨SetLike.coe_mem _, hN g (hsub g hg) i⟩
   refine ⟨Fintype.card ↥U, fun j => (((Fintype.equivFin ↥U).symm j : ↥U) : ℤ × M).2,
     fun j => (((Fintype.equivFin ↥U).symm j : ↥U) : ℤ × M).1,
-    fun j => (hU _ ((Fintype.equivFin ↥U).symm j).2).1,
-    fun j => (hU _ ((Fintype.equivFin ↥U).symm j).2).2, ?_⟩
+    fun j => (hU _ ((Fintype.equivFin ↥U).symm j).property).1,
+    fun j => (hU _ ((Fintype.equivFin ↥U).symm j).property).2, ?_⟩
   rw [← ht, Submodule.span_le]
   intro g hg
   rw [SetLike.mem_coe, ← DirectSum.sum_support_decompose 𝒨 g]

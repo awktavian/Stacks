@@ -56,7 +56,7 @@ def restrictHom : U.toScheme ⟶ V.toScheme :=
   IsOpenImmersion.lift V.ι (U.ι ≫ X.hom) (by
     rintro _ ⟨x, rfl⟩
     rw [Scheme.Opens.range_ι]
-    exact hUV x.2)
+    exact hUV x.property)
 
 /-- The morphism `restrictHom` composed with the inclusion of `V` is `U ⟶ X ⟶ S`. -/
 @[reassoc (attr := simp)]
@@ -140,7 +140,7 @@ theorem extend_supportedIn (Z' : HilbertFamily (restricted X V U hUV) (Over.mk a
   change (i.ker.subschemeι ≫ pullback.fst X.hom T.hom) z ∈ U
   rw [e]
   simp only [i, Category.assoc, openIncl_fst]
-  exact (_ : U.toScheme).2
+  exact (_ : U.toScheme).property
 
 omit [IsSeparated X.hom] in
 /-- The range of `openIncl` is the preimage of `U` under the first projection `X ×_S T ⟶ X`. -/
@@ -247,8 +247,8 @@ theorem _root_.Stacks.Hilbert.OpenChart.exists_isAffineOpen_between_of_finite {X
           change X.basicOpen (r * s) ≤ V
           rw [Scheme.basicOpen_mul]
           exact inf_le_of_right_le hs }
-    let p : E → PrimeSpectrum Γ(X, U) := fun x ↦ hU.primeIdealOf ⟨x.1, hEU x.2⟩
-    have hp (x : E) (r : Γ(X, U)) : r ∉ (p x).asIdeal ↔ x.1 ∈ X.basicOpen r := by
+    let p : E → PrimeSpectrum Γ(X, U) := fun x ↦ hU.primeIdealOf ⟨x.val, hEU x.property⟩
+    have hp (x : E) (r : Γ(X, U)) : r ∉ (p x).asIdeal ↔ x.val ∈ X.basicOpen r := by
       change p x ∈ PrimeSpectrum.basicOpen r ↔ _
       rw [← hU.fromSpec_preimage_basicOpen]
       change hU.fromSpec (p x) ∈ X.basicOpen r ↔ _
@@ -259,7 +259,7 @@ theorem _root_.Stacks.Hilbert.OpenChart.exists_isAffineOpen_between_of_finite {X
       rw [Ideal.subset_union_prime_finite (Set.toFinite (Set.univ : Set E)) x₀ x₀
         (fun x _ _ _ ↦ (p x).isPrime)]
       rintro ⟨x, _, hx⟩
-      obtain ⟨r, hr, hxr⟩ := hU.exists_basicOpen_le ⟨x.1, hEV x.2⟩ (hEU x.2)
+      obtain ⟨r, hr, hxr⟩ := hU.exists_basicOpen_le ⟨x.val, hEV x.property⟩ (hEU x.property)
       exact (hp x r).2 hxr (hx hr)
     obtain ⟨r, hr, havoid⟩ := Set.not_subset.mp hn
     exact ⟨X.basicOpen r, hU.basicOpen r, fun x hx ↦ (hp ⟨x, hx⟩ r).1 fun hrp ↦
@@ -371,7 +371,7 @@ theorem chartSubfunctor_isRepresentable (d : ℕ) (i : ChartIndex X) :
     { app := fun T ↦ ↾ fun k ↦ ⟨baseChange X k Zu, fun t ↦ by
           have hw : k.left ≫ HV.hom ≫ i.V.ι = T.unop.hom := Over.w k
           rw [← hw, Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
-          exact (HV.hom (k.left t)).2, hZu.baseChange k⟩
+          exact (HV.hom (k.left t)).property, hZu.baseChange k⟩
       naturality := fun T T' g ↦ by
         ext k
         exact Subtype.ext (baseChange_comp X g.unop k Zu) }
@@ -382,7 +382,7 @@ theorem chartSubfunctor_isRepresentable (d : ℕ) (i : ChartIndex X) :
       rintro ⟨Z, hZ⟩
       obtain ⟨k, hk⟩ := hsurj Z hZ.2
       exact ⟨k, Subtype.ext hk⟩
-    · exact ⟨fun k ↦ absurd (η.app (op T) k).2.1 hT, fun Z ↦ absurd Z.2.1 hT⟩
+    · exact ⟨fun k ↦ absurd (η.app (op T) k).property.1 hT, fun Z ↦ absurd Z.property.1 hT⟩
   have : IsIso η := (NatTrans.isIso_iff_isIso_app _).2 fun T ↦
     (isIso_iff_bijective _).mpr (hbij T.unop)
   exact Functor.IsRepresentable.mk' (asIso η)

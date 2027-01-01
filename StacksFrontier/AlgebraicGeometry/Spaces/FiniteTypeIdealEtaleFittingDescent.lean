@@ -113,45 +113,47 @@ For a finite morphism `τ : Z ⟶ X` and an open subspace `U ⊆ X` whose points
 product with `Z` is empty, so the sections of `τ_* 𝒪_Z` there vanish and their zeroth Fitting
 ideal is the unit ideal. -/
 theorem disjoint_idealZeroLocus_fittingIdeal_zero {X Z : AlgebraicSpaces B S hS} (τ : Z ⟶ X)
-    (hτ : IsFinite B S hS τ.hom) (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
-    (h : Disjoint (Set.range (pointsMap B S hS Z.1 τ.hom)) (subspacePointSet B S hS X.1 U)) :
-    Disjoint (idealZeroLocus B S hS X (fittingIdeal B S hS X.1 X.2 (finiteDirectImageUnit τ hτ) 0))
-      (subspacePointSet B S hS X.1 U) := by
+    (hτ : IsFinite B S hS τ.hom) (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
+    (h : Disjoint (Set.range (pointsMap B S hS Z.obj τ.hom)) (subspacePointSet B S hS X.obj U)) :
+    Disjoint (idealZeroLocus B S hS X
+        (fittingIdeal B S hS X.obj X.property (finiteDirectImageUnit τ hτ) 0))
+      (subspacePointSet B S hS X.obj U) := by
   rw [Set.disjoint_right]
   rintro x ⟨u, rfl⟩ hx
   obtain ⟨Wc, b, hWaff, hbet, w, hw⟩ :=
     exists_affine_etale_chart_at_point B S hS U.toFunctor hU.1 u
-  let V : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk (b ≫ U.ι),
+  let V : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk (b ≫ U.ι),
     (isMultiplicative_presheaf_etale B S hS).toIsStableUnderComposition.comp_mem _ _ hbet
       (presheaf_etale_of_isOpenImmersion B S hS hU.2)⟩
-  have hVaff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) :=
+  have hVaff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) :=
     hWaff
   set hτr := relativelyRepresentable_hom_of_isFinite B S hS τ hτ
   -- The chart of `Z` over `V` is empty.
-  have hempty : IsEmpty ((BigFppfOver.toScheme B S hS).obj (hτr.pullback V.1.hom)) := by
+  have hempty : IsEmpty ((BigFppfOver.toScheme B S hS).obj (hτr.pullback V.obj.hom)) := by
     refine ⟨fun a => ?_⟩
     obtain ⟨p, -⟩ := surjective_pointsToScheme B S hS _ a
-    have hz : pointsMap B S hS Z.1 τ.hom
-        (pointsMap B S hS _ (hτr.fst V.1.hom) p) ∈ subspacePointSet B S hS X.1 U := by
+    have hz : pointsMap B S hS Z.obj τ.hom
+        (pointsMap B S hS _ (hτr.fst V.obj.hom) p) ∈ subspacePointSet B S hS X.obj U := by
       rw [← pointsMap_comp_apply, hτr.w, pointsMap_comp_apply]
-      show pointsMap B S hS _ (b ≫ U.ι) _ ∈ _
+      change pointsMap B S hS _ (b ≫ U.ι) _ ∈ _
       rw [pointsMap_comp_apply]
       exact ⟨_, rfl⟩
     exact Set.disjoint_left.1 h ⟨_, rfl⟩ hz
-  have hJ : (fittingIdeal B S hS X.1 X.2 (finiteDirectImageUnit τ hτ) 0).obj (op V) = ⊤ := by
+  have hJ : (fittingIdeal B S hS X.obj X.property (finiteDirectImageUnit τ hτ) 0).obj (op
+      V) = ⊤ := by
     rw [fittingIdeal_obj_eq_fittingIdealOnChart _
       (isCartesianOnAffineCharts_finiteDirectImageUnit τ hτ)
       (fun A hA => moduleFinite_sections_finiteDirectImageUnit τ hτ A hA) 0 hVaff]
     have := moduleFinite_sections_finiteDirectImageUnit τ hτ V hVaff
     have : Subsingleton ((finiteDirectImageUnit τ hτ).val.obj (op V)) :=
       (inferInstance : Subsingleton
-        Γ((BigFppfOver.toScheme B S hS).obj (hτr.pullback V.1.hom), ⊤))
-    show _root_.fittingIdeal (R := chartRing B S hS X.1 X.2 V)
+        Γ((BigFppfOver.toScheme B S hS).obj (hτr.pullback V.obj.hom), ⊤))
+    change _root_.fittingIdeal (R := chartRing B S hS X.obj X.property V)
       (M := (finiteDirectImageUnit τ hτ).val.obj (op V)) ((0 : ℕ) : ℤ) = ⊤
     rw [Nat.cast_zero]
     exact fittingIdeal_zero_eq_top_of_subsingleton
   refine (mem_idealZeroLocus_iff B S hS X _ _).1 hx V hJ ⟨w, ?_⟩
-  show pointsMap B S hS _ (b ≫ U.ι) w = _
+  change pointsMap B S hS _ (b ≫ U.ι) w = _
   rw [pointsMap_comp_apply, hw]
 
 /-! ### The piece of `W ×_X Z` cut out by the graph -/
@@ -224,18 +226,19 @@ end GraphPiece
 
 /-- A closed subspace is of finite presentation exactly when its ideal is of finite type. -/
 private theorem isFinitePresentation_iff_isFiniteTypeOnSite_definingIdealSheaf
-    {V : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS V.1) :
-    IsFinitePresentation B S hS Z.1.ι ↔
+    {V : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS V.obj) :
+    IsFinitePresentation B S hS Z.val.ι ↔
       SheafOfModules.IsFiniteTypeOnSite (definingIdealSheaf B S hS V Z).toSheafOfModules :=
   isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf B S hS
-    (ObjectProperty.homMk Z.1.ι : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ V) Z.2.2
+    (ObjectProperty.homMk Z.val.ι : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+        V) Z.property.2
 
 /-- A finite type quasi-coherent ideal is the ideal of a closed subspace of finite presentation. -/
 private theorem exists_isFinitePresentation_definingIdealSheaf_eq {W : AlgebraicSpaces B S hS}
     (I : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS W I) :
-    ∃ Z : ClosedSubspaces B S hS W.1,
-      IsFinitePresentation B S hS Z.1.ι ∧ definingIdealSheaf B S hS W Z = I := by
+    ∃ Z : ClosedSubspaces B S hS W.obj,
+      IsFinitePresentation B S hS Z.val.ι ∧ definingIdealSheaf B S hS W Z = I := by
   obtain ⟨Z, hZ⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS W I hI.1
   exact ⟨Z, (isFinitePresentation_iff_isFiniteTypeOnSite_definingIdealSheaf Z).2
     (hZ ▸ hI.2), hZ⟩
@@ -249,32 +252,32 @@ private theorem exists_closedSubspace_preimage_eq_of_isOpenImmersion
     (hZ : B.Contains (⊤_ Scheme.{u})) {W : AlgebraicSpaces B S hS}
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hY : IsAlgebraicSpace B S hS Y) (hYqc : IsQuasiCompactSpace B S hS Y)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y) (hWqc : IsQuasiCompactSpace B S hS W.1)
-    (j : W.1 ⟶ Y) (hj : IsOpenImmersion B S hS j) (U : Subfunctor Y)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y) (hWqc : IsQuasiCompactSpace B S hS W.obj)
+    (j : W.obj ⟶ Y) (hj : IsOpenImmersion B S hS j) (U : Subfunctor Y)
     (hU : IsOpenSubspace B S hS U) (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
-    (ZW : ClosedSubspaces B S hS W.1) (hZWfp : IsFinitePresentation B S hS ZW.1.ι)
-    (hZWU : Disjoint (subspacePointSet B S hS W.1 ZW.1)
-      (subspacePointSet B S hS W.1 (U.preimage j))) :
+    (ZW : ClosedSubspaces B S hS W.obj) (hZWfp : IsFinitePresentation B S hS ZW.val.ι)
+    (hZWU : Disjoint (subspacePointSet B S hS W.obj ZW.val)
+      (subspacePointSet B S hS W.obj (U.preimage j))) :
     ∃ Z : Subfunctor Y, IsClosedSubspace B S hS Z ∧ IsFinitePresentation B S hS Z.ι ∧
       Disjoint (subspacePointSet B S hS Y U) (subspacePointSet B S hS Y Z) ∧
-        Z.preimage j = ZW.1 := by
-  set Vj : Subfunctor Y := openSubspaceOfPoints B S hS Y (Set.range (pointsMap B S hS W.1 j))
+        Z.preimage j = ZW.val := by
+  set Vj : Subfunctor Y := openSubspaceOfPoints B S hS Y (Set.range (pointsMap B S hS W.obj j))
   have hVj : IsOpenSubspace B S hS Vj := isOpenSubspace_openSubspaceOfPoints B S hS hY _
     (isOpen_range_pointsMap_of_isOpenImmersion B S hS j hj)
   have hVjr : Subfunctor.range j = Vj :=
-    range_eq_openSubspaceOfPoints_of_isOpenImmersion_of_isAlgebraicSpace B S hS W.2 hj
-  let jV : W.1 ⟶ Vj.toFunctor := Subfunctor.lift j hVjr.le
+    range_eq_openSubspaceOfPoints_of_isOpenImmersion_of_isAlgebraicSpace B S hS W.property hj
+  let jV : W.obj ⟶ Vj.toFunctor := Subfunctor.lift j hVjr.le
   have : Mono j := mono_of_isOpenImmersion B S hS j hj
   have hjV : IsIso jV := Subfunctor.isIso_lift_of_range_eq hVjr
   have hjVι : jV ≫ Vj.ι = j := Subfunctor.lift_ι _ _
   have hVjqc : IsQuasiCompactSpace B S hS Vj.toFunctor :=
     isQuasiCompactSpace_of_iso B S hS (asIso jV) hWqc
-  set Z' : Subfunctor Vj.toFunctor := ZW.1.preimage (inv jV) with hZ'def
+  set Z' : Subfunctor Vj.toFunctor := ZW.val.preimage (inv jV) with hZ'def
   have hZ'c : IsClosedSubspace B S hS Z' :=
-    isClosedSubspace_preimage B S hS (inv jV) ZW.1 W.2 hVj.1 ZW.2
+    isClosedSubspace_preimage B S hS (inv jV) ZW.val W.property hVj.1 ZW.property
   have hZ'fp : IsFinitePresentation B S hS Z'.ι :=
-    isFinitePresentation_of_isPullback B S hS hZ'c.1 ZW.2.1 hVj.1 W.2
-      (Subfunctor.isPullback_preimage (inv jV) ZW.1) hZWfp
+    isFinitePresentation_of_isPullback B S hS hZ'c.1 ZW.property.1 hVj.1 W.property
+      (Subfunctor.isPullback_preimage (inv jV) ZW.val) hZWfp
   have hWU : Disjoint (subspacePointSet B S hS Vj.toFunctor (U.preimage Vj.ι))
       (subspacePointSet B S hS Vj.toFunctor Z') := by
     rw [Set.disjoint_left]
@@ -288,7 +291,7 @@ private theorem exists_closedSubspace_preimage_eq_of_isOpenImmersion
       rw [← pointsMap_comp_apply, IsIso.inv_hom_id, pointsMap_id]
       rfl
     refine Set.disjoint_left.1 hZWU hy₂ ?_
-    show w ∈ Set.range (pointsMap B S hS _ (U.preimage j).ι)
+    change w ∈ Set.range (pointsMap B S hS _ (U.preimage j).ι)
     rwa [range_pointsMap_preimage_ι, Set.mem_preimage, ← hjVι, pointsMap_comp_apply, hyw]
   obtain ⟨Z, hZc, hZfp, hZdisj, hZW⟩ := exists_closedSubspace_extension_disjoint hZ
     (X := ⟨Y, hY⟩) hYqc hYqs U Vj hU hVj hUqc hVjqc Z' hZ'c hZ'fp hWU
@@ -309,12 +312,12 @@ private theorem isFinite_fibrePieceHom_of_isClosed {X W Z : AlgebraicSpaces B S 
   have hpb := (IsPullback.of_hasPullback φ.hom τ.hom).flip
   exact ⟨isFinite_comp B S hS (isFinite_of_isClosedImmersion B S hS _ hc.2)
       (isFinite_of_isPullback B S hS hpb hτ),
-    isFinitePresentation_comp B S hS hc.1 hP W.2 _ _
+    isFinitePresentation_comp B S hS hc.1 hP W.property _ _
       ⟨isLocallyOfFinitePresentation_of_isOpenImmersion B S hS
         (isOpenSubspace_openSubspaceOfPoints B S hS hP T hTo).2,
         isQuasiCompact_of_isClosedImmersion' B S hS hc.2,
         isQuasiSeparated_of_mono B S hS _ inferInstance⟩
-      (isFinitePresentation_of_isPullback B S hS hP Z.2 W.2 X.2 hpb hτfp)⟩
+      (isFinitePresentation_of_isPullback B S hS hP Z.property W.property X.property hpb hτfp)⟩
 
 /-- **The Fitting ideal of a finite direct image, restricted along `φ = π ∘ j`.**  For
 `φ = π ∘ j` étale with `j` an open immersion and `π` finite, and a closed subspace `Z ⊆ Y` with
@@ -324,17 +327,17 @@ sections of `Fit_0(τ_* 𝒪_Z)` over `V ⟶ W ⟶ X` are the product of the sec
 `Z_W` and of `𝓘'` over `V`. -/
 private theorem exists_isFiniteTypeQuasicoherentIdeal_chartSectionsIdeal_fittingIdeal_eq_mul
     {X W : AlgebraicSpaces B S hS} (φ : W ⟶ X) (hφet : IsEtale B S hS φ.hom)
-    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (j : W.1 ⟶ Y)
-    (hj : IsOpenImmersion B S hS j) (π : Y ⟶ X.1) (hπ : IsFinite B S hS π)
+    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (j : W.obj ⟶ Y)
+    (hj : IsOpenImmersion B S hS j) (π : Y ⟶ X.obj) (hπ : IsFinite B S hS π)
     (hfac : j ≫ π = φ.hom) (Z : Subfunctor Y) (hZc : IsClosedSubspace B S hS Z)
-    (ZW : ClosedSubspaces B S hS W.1) (hZW : Z.preimage j = ZW.1)
+    (ZW : ClosedSubspaces B S hS W.obj) (hZW : Z.preimage j = ZW.val)
     (hτ : IsFinite B S hS (Z.ι ≫ π)) (hτfp : IsFinitePresentation B S hS (Z.ι ≫ π)) :
     ∃ I' : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule,
       IsFiniteTypeQuasicoherentIdeal B S hS W I' ∧
-        ∀ V : SmallEtale B S hS W.1,
-          IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
+        ∀ V : SmallEtale B S hS W.obj,
+          IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
             chartSectionsIdeal B S hS W (etaleIdealRestrict B S hS φ hφet
-              (fittingIdeal B S hS X.1 X.2 (finiteDirectImageUnit
+              (fittingIdeal B S hS X.obj X.property (finiteDirectImageUnit
                 (ObjectProperty.homMk (Z.ι ≫ π) :
                   (⟨Z.toFunctor, hZc.1⟩ : AlgebraicSpaces B S hS) ⟶ X) hτ) 0)) V =
               chartSectionsIdeal B S hS W (definingIdealSheaf B S hS W ZW) V *
@@ -346,14 +349,14 @@ private theorem exists_isFiniteTypeQuasicoherentIdeal_chartSectionsIdeal_fitting
   have hP : IsAlgebraicSpace B S hS (pullback φ.hom τ.hom) := isAlgebraicSpace_pullback_hom φ τ
   have hjet : IsEtale B S hS j := isEtale_of_isOpenImmersion B S hS hj
   have hT : IsClopen T :=
-    (isClopen_range_pointsMap_graph B S hS W.2 hY X.2 j π hjet (by rwa [hfac])
-      (isSeparated_of_isFinite B S hS π hY X.2 hπ)).preimage (continuous_pointsMap B S hS _)
-  have sq := isPullback_graphPiece W.2 hY X.2 j π φ.hom hfac Z hj hφet
+    (isClopen_range_pointsMap_graph B S hS W.property hY X.property j π hjet (by rwa [hfac])
+      (isSeparated_of_isFinite B S hS π hY X.property hπ)).preimage (continuous_pointsMap B S hS _)
+  have sq := isPullback_graphPiece W.property hY X.property j π φ.hom hfac Z hj hφet
   -- The piece over the graph is `Z_W`.
   have he₁ : IsClosedImmersion B S hS (fibrePieceHom φ τ T hT.isOpen).hom :=
     (isClosedImmersion_isStableUnderBaseChange B S hS).of_isPullback sq hZc.2
   let jsp : W ⟶ (⟨Y, hY⟩ : AlgebraicSpaces B S hS) := ObjectProperty.homMk j
-  have hsqA := isPullback_homMk B S hS hZc.1 W.2 hY
+  have hsqA := isPullback_homMk B S hS hZc.1 W.property hY
     (isOpenSubspace_openSubspaceOfPoints B S hS hP T hT.isOpen).1 sq
   have hker : kernelIdealSheaf B S hS (fibrePieceHom φ τ T hT.isOpen) =
       definingIdealSheaf B S hS W ZW := by
@@ -394,42 +397,43 @@ theorem exists_isFiniteTypeQuasicoherentIdeal_chartSectionsIdeal_eq_mul
         letI := s.indexPreorder
         ∀ (i j : s.indexType) (h : i ≤ j),
           IsClosedImmersion B S hS (s.diagram.map (homOfLE h).op))
-    {X W : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    {X W : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (φ : W ⟶ X) (hφqc : IsQuasiCompact B S hS φ.hom) (hφsep : IsSeparated B S hS φ.hom)
     (hφet : IsEtale B S hS φ.hom)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS W I)
     (hIU : Disjoint (idealZeroLocus B S hS W I)
-      (subspacePointSet B S hS W.1 (U.preimage φ.hom))) :
+      (subspacePointSet B S hS W.obj (U.preimage φ.hom))) :
     ∃ J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
       IsFiniteTypeQuasicoherentIdeal B S hS X J ∧
-        Disjoint (idealZeroLocus B S hS X J) (subspacePointSet B S hS X.1 U) ∧
+        Disjoint (idealZeroLocus B S hS X J) (subspacePointSet B S hS X.obj U) ∧
         ∃ I' : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule,
           IsFiniteTypeQuasicoherentIdeal B S hS W I' ∧
-            ∀ V : SmallEtale B S hS W.1,
-              IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj V) →
+            ∀ V : SmallEtale B S hS W.obj,
+              IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj V) →
                 chartSectionsIdeal B S hS W (etaleIdealRestrict B S hS φ hφet J) V =
                   chartSectionsIdeal B S hS W I V * chartSectionsIdeal B S hS W I' V := by
   classical
   have hZ : B.Contains (⊤_ Scheme.{u}) := B.contains_terminal
-  have hWqc : IsQuasiCompactSpace B S hS W.1 :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hXqc hφqc
+  have hWqc : IsQuasiCompactSpace B S hS W.obj :=
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.property hXqc hφqc
   -- Stacks 0874: `φ = π ∘ j`, `j` a quasi-compact open immersion, `π` finite of finite
   -- presentation.
   obtain ⟨Y, j, π, hY, hj, hjqc, hπ, hπfp, hfac⟩ :=
-    exists_isOpenImmersion_isFinitePresentation_of_isQuasiFinite h07VR φ.hom W.2 X.2
+    exists_isOpenImmersion_isFinitePresentation_of_isQuasiFinite h07VR φ.hom W.property X.property
       ⟨isLocallyQuasiFinite_of_isEtale' B S hS hφet, hφqc⟩ hφsep hXqc hXqs
       (isLocallyOfFinitePresentation_of_isEtale B S hS hφet)
   have hYqc : IsQuasiCompactSpace B S hS Y :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hXqc hπfp.2.1
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.property hXqc hπfp.2.1
   have hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hY hXqs hπfp.2.2
   -- The closed subspace `V(𝓘) ⊆ W`, of finite presentation by Stacks 084Q.
   obtain ⟨ZI, hZIfp, hZI⟩ := exists_isFinitePresentation_definingIdealSheaf_eq I hI
-  have hUY : IsOpenSubspace B S hS (U.preimage π) := isOpenSubspace_preimage B S hS π U X.2 hY hU
+  have hUY : IsOpenSubspace B S hS (U.preimage
+      π) := isOpenSubspace_preimage B S hS π U X.property hY hU
   have hUYqc : IsQuasiCompactSpace B S hS (U.preimage π).toFunctor :=
     isQuasiCompactSpace_of_iso B S hS (Subfunctor.isPullback_preimage π U).isoPullback.symm
       (hπfp.2.1 U.toFunctor hU.1 hUqc U.ι)
@@ -442,19 +446,19 @@ theorem exists_isFiniteTypeQuasicoherentIdeal_chartSectionsIdeal_eq_mul
   have hτ : IsFinite B S hS τ.hom :=
     isFinite_comp B S hS (isFinite_of_isClosedImmersion B S hS Z.ι hZc.2) hπ
   have hτfp : IsFinitePresentation B S hS τ.hom :=
-    isFinitePresentation_comp B S hS hZc.1 hY X.2 Z.ι π hZfp hπfp
+    isFinitePresentation_comp B S hS hZc.1 hY X.property Z.ι π hZfp hπfp
   have hτU : Disjoint (Set.range (pointsMap B S hS Z.toFunctor τ.hom))
-      (subspacePointSet B S hS X.1 U) := by
+      (subspacePointSet B S hS X.obj U) := by
     rw [Set.disjoint_left]
     rintro _ ⟨z, rfl⟩ hzU
     refine Set.disjoint_left.1 hZdisj ?_ (⟨z, rfl⟩ : pointsMap B S hS _ Z.ι z ∈ Set.range _)
-    show _ ∈ Set.range (pointsMap B S hS _ (U.preimage π).ι)
+    change _ ∈ Set.range (pointsMap B S hS _ (U.preimage π).ι)
     rwa [range_pointsMap_preimage_ι, Set.mem_preimage, ← pointsMap_comp_apply]
   obtain ⟨I', hI', hchart⟩ :=
     exists_isFiniteTypeQuasicoherentIdeal_chartSectionsIdeal_fittingIdeal_eq_mul φ hφet hY j hj π
       hπ hfac Z hZc ZI hZW hτ hτfp
   -- `𝓙 = Fit_0(τ_* 𝒪_Z)`.
-  refine ⟨fittingIdeal B S hS X.1 X.2 (finiteDirectImageUnit τ hτ) 0,
+  refine ⟨fittingIdeal B S hS X.obj X.property (finiteDirectImageUnit τ hτ) 0,
     isFiniteTypeQuasicoherentIdeal_fittingIdeal X _
       (isQuasicoherentOnSite_smallBaseChangeModulePushforward B S hS τ hτ _
         (SheafOfModules.isQuasicoherentOnSite_unit _))
@@ -488,25 +492,26 @@ theorem exists_isFiniteTypeQuasicoherentIdeal_pullbackIdealSubsheaf_eq_idealSmul
         letI := s.indexPreorder
         ∀ (i j : s.indexType) (h : i ≤ j),
           IsClosedImmersion B S hS (s.diagram.map (homOfLE h).op))
-    {X W : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
+    {X W : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
     (φ : W ⟶ X) (hφqc : IsQuasiCompact B S hS φ.hom) (hφsep : IsSeparated B S hS φ.hom)
     (hφet : IsEtale B S hS φ.hom)
-    (U : Subfunctor X.1) (hU : IsOpenSubspace B S hS U)
+    (U : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS W I)
     (hIU : Disjoint (idealZeroLocus B S hS W I)
-      (subspacePointSet B S hS W.1 (U.preimage φ.hom))) :
+      (subspacePointSet B S hS W.obj (U.preimage φ.hom))) :
     ∃ J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
       IsFiniteTypeQuasicoherentIdeal B S hS X J ∧
-        Disjoint (idealZeroLocus B S hS X J) (subspacePointSet B S hS X.1 U) ∧
+        Disjoint (idealZeroLocus B S hS X J) (subspacePointSet B S hS X.obj U) ∧
         ∃ I' : (SheafOfModules.unit (structureRingSheaf B S hS W)).Submodule,
           IsFiniteTypeQuasicoherentIdeal B S hS W I' ∧
             pullbackIdealSubsheaf B S hS φ
-                (relativelyRepresentable_of_isLocallyQuasiFinite_isSeparated B S hS φ.hom W.2 X.2
+                (relativelyRepresentable_of_isLocallyQuasiFinite_isSeparated B S hS φ.hom W.property
+                    X.property
                   (isLocallyQuasiFinite_of_isEtale' B S hS hφet) hφsep) J =
-              Stacks.Sites.idealSmul (O := structureSheaf B S hS W.1 W.2) I I' := by
+              Stacks.Sites.idealSmul (O := structureSheaf B S hS W.obj W.property) I I' := by
   obtain ⟨J, hJ, hJU, I', hI', hchart⟩ :=
     exists_isFiniteTypeQuasicoherentIdeal_chartSectionsIdeal_eq_mul h07VR hXqc hXqs φ hφqc
       hφsep hφet U hU hUqc I hI hIU
@@ -539,45 +544,45 @@ theorem exists_isFinitePresentation_preimageClosedSubspace_eq_sumClosedSubspaces
         ∀ (i j : s.indexType) (h : i ≤ j),
           IsClosedImmersion B S hS (s.diagram.map (homOfLE h).op))
     (hZ : B.Contains (⊤_ Scheme.{u})) {X W : AlgebraicSpaces B S hS} (φ : W ⟶ X)
-    (U : OpenSubspaces B S hS X.1) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (U : OpenSubspaces B S hS X.obj) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (hφqc : IsQuasiCompact B S hS φ.hom) (hφsep : IsSeparated B S hS φ.hom)
-    (hφet : IsEtale B S hS φ.hom) (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
-    (ZW : ClosedSubspaces B S hS W.1) (hZWfp : IsFinitePresentation B S hS ZW.1.ι)
-    (hZWU : Disjoint (subspacePointSet B S hS W.1 (U.1.preimage φ.hom))
-      (subspacePointSet B S hS W.1 ZW.1)) :
-    ∃ ZX : ClosedSubspaces B S hS X.1, IsFinitePresentation B S hS ZX.1.ι ∧
-      Disjoint (subspacePointSet B S hS X.1 U.1) (subspacePointSet B S hS X.1 ZX.1) ∧
-      ∃ Z' : ClosedSubspaces B S hS W.1, IsFinitePresentation B S hS Z'.1.ι ∧
+    (hφet : IsEtale B S hS φ.hom) (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
+    (ZW : ClosedSubspaces B S hS W.obj) (hZWfp : IsFinitePresentation B S hS ZW.val.ι)
+    (hZWU : Disjoint (subspacePointSet B S hS W.obj (U.val.preimage φ.hom))
+      (subspacePointSet B S hS W.obj ZW.val)) :
+    ∃ ZX : ClosedSubspaces B S hS X.obj, IsFinitePresentation B S hS ZX.val.ι ∧
+      Disjoint (subspacePointSet B S hS X.obj U.val) (subspacePointSet B S hS X.obj ZX.val) ∧
+      ∃ Z' : ClosedSubspaces B S hS W.obj, IsFinitePresentation B S hS Z'.val.ι ∧
         preimageClosedSubspace φ ZX = sumClosedSubspaces B S hS W ZW Z' := by
   have hI : IsFiniteTypeQuasicoherentIdeal B S hS W (definingIdealSheaf B S hS W ZW) :=
     ⟨isQuasicoherentOnSite_definingIdealSheaf B S hS W ZW,
       (isFinitePresentation_iff_isFiniteTypeOnSite_definingIdealSheaf ZW).1 hZWfp⟩
   have hIU : Disjoint (idealZeroLocus B S hS W (definingIdealSheaf B S hS W ZW))
-      (subspacePointSet B S hS W.1 (U.1.preimage φ.hom)) := by
+      (subspacePointSet B S hS W.obj (U.val.preimage φ.hom)) := by
     rw [← range_pointsMap_ι_eq_idealZeroLocus]
     exact hZWU.symm
   obtain ⟨J, hJ, hJU, I', hI', hchart⟩ :=
     exists_isFiniteTypeQuasicoherentIdeal_chartSectionsIdeal_eq_mul h07VR hXqc hXqs φ hφqc
-      hφsep hφet U.1 U.2 hUqc _ hI hIU
+      hφsep hφet U.val U.property hUqc _ hI hIU
   obtain ⟨ZX, hZXfp, hZX⟩ := exists_isFinitePresentation_definingIdealSheaf_eq J hJ
   obtain ⟨Z', hZ'fp, hZ'⟩ := exists_isFinitePresentation_definingIdealSheaf_eq I' hI'
   refine ⟨ZX, hZXfp, ?_, Z', hZ'fp, ?_⟩
-  · rw [show subspacePointSet B S hS X.1 ZX.1 = idealZeroLocus B S hS X J from
+  · rw [show subspacePointSet B S hS X.obj ZX.val = idealZeroLocus B S hS X J from
       (range_pointsMap_ι_eq_idealZeroLocus B S hS X ZX).trans (by rw [hZX])]
     exact hJU.symm
   · refine definingIdealSheaf_injective B S hS W ?_
     refine structureSubmodule_ext_of_forall_isAffine_hom B S hS W
       ⟨CostructuredArrow.mk (atlasHom B S hS W), atlasHom_etale B S hS W⟩
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS W.1 W.2 _ _).1
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS W.obj W.property _ _).1
         (atlasHom_surjective B S hS W)) _ _ fun A hA m => ?_
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
     have h₁ : definingIdealAt B S hS W (preimageClosedSubspace φ ZX) (op A) =
         chartSectionsIdeal B S hS W (etaleIdealRestrict B S hS φ hφet J) A := by
       refine (definingIdealAt_preimage_eq_definingIdealAt_postcomp B S hS φ hφet ZX A).trans ?_
       rw [← definingIdealSheaf_obj, hZX]
       rfl
-    show definingIdealAt B S hS W (preimageClosedSubspace φ ZX) (op A) =
+    change definingIdealAt B S hS W (preimageClosedSubspace φ ZX) (op A) =
       definingIdealAt B S hS W (sumClosedSubspaces B S hS W ZW Z') (op A)
     rw [definingIdealAt_sumClosedSubspaces_of_isAffine B S hS W ZW Z' A m, h₁, hchart A hA, ← hZ']
     rfl

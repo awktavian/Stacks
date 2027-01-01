@@ -38,8 +38,8 @@ No declaration here carries the `@[stacks 0BE6]` attribute. The covering set of 
 members: part (1), the divisor above; and the two halves of part (2), the class of `div_L(s)` in
 the Weil divisor class group `Cl(X)` and the independence of that class of the chosen section.
 Part (2) needs `Cl(X)` — [Stacks, Tag 0BE4](https://stacks.math.columbia.edu/tag/0BE4), which
-requires a `Stacks.Divisors.WeilDivisor`-shaped principal divisor and is not in this library — and
-the existence of a regular meromorphic section,
+requires an `AlgebraicGeometry.WeilDivisor`-shaped principal divisor and is not in this library
+— and the existence of a regular meromorphic section,
 [Stacks, Tag 0BE4](https://stacks.math.columbia.edu/tag/0BE4) resp.
 [Stacks, Tag 02OZ](https://stacks.math.columbia.edu/tag/02OZ) (1). Tagging part (1) alone would
 report the whole tag as formalized.

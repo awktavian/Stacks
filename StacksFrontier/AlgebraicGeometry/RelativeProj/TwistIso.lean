@@ -51,7 +51,7 @@ open Stacks.AlgebraicGeometry.RelativeProj Stacks.AlgebraicGeometry.RelativeProj
 
 namespace Stacks.AlgebraicGeometry.RelativeProj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 

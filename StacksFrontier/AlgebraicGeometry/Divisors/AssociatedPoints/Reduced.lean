@@ -56,9 +56,9 @@ private lemma mem_genericPoints_iff_isField_stalk (X : Scheme.{u}) [IsReduced X]
   let C : irreducibleComponents X :=
     ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩
   let η : genericPoints X := genericPoints.ofComponent C
-  have hηx : η.1 ⤳ x := specializes_iff_mem_closure.mpr <|
+  have hηx : η.val ⤳ x := specializes_iff_mem_closure.mpr <|
     (genericPoints.isGenericPoint_ofComponent C).symm ▸ mem_irreducibleComponent
-  simpa [hmin η.1 hηx] using η.2
+  simpa [hmin η.val hηx] using η.property
 
 /-- **Stacks Project, Tag 0EME.** The weakly associated points of a reduced scheme are exactly
 the generic points of its irreducible components. -/
@@ -78,8 +78,8 @@ theorem weaklyAssociatedPointsOfScheme_eq_genericPoints (X : Scheme.{u}) [IsRedu
     refine ⟨fun p q => PrimeSpectrum.ext ?_⟩
     have h (p : PrimeSpectrum (X.presheaf.stalk x)) :
         p.asIdeal = IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
-      le_antisymm (IsLocalRing.le_maximalIdeal p.2.ne_top)
-        (hm.2 ⟨p.2, bot_le⟩ (IsLocalRing.le_maximalIdeal p.2.ne_top))
+      le_antisymm (IsLocalRing.le_maximalIdeal p.isPrime.ne_top)
+        (hm.2 ⟨p.isPrime, bot_le⟩ (IsLocalRing.le_maximalIdeal p.isPrime.ne_top))
     exact (h p).trans (h q).symm
   · intro hf
     have hs : Subsingleton (PrimeSpectrum (X.presheaf.stalk x)) :=

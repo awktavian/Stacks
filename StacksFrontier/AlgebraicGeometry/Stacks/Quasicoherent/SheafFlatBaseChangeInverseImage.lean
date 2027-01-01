@@ -158,7 +158,7 @@ theorem isLocallyBijectiveRestrictModulePullbackComparisonUnivLE_inverseImage_if
       IsLocallyBijectiveRestrictModulePullbackComparisonUnivLE B E h S hS q hq
         (etaleTopology B) (etaleTopology_le_topology B) (f.map ψ) G := by
   exact (PresheafOfModules.isLocallyBijective_homEquiv_symm_iff_of_sections
-    (SmallEtale.topology E (q.obj (f.obj y')).left.1 (contains_base B E h S hS q (f.obj y')))
+    (SmallEtale.topology E (q.obj (f.obj y')).left.obj (contains_base B E h S hS q (f.obj y')))
     ((smallEtaleStructureComparison_eq_smallEtaleStructureMapRing B E h S hS (f ⋙ q) hp
         (etaleTopology B) (etaleTopology_le_topology B) ψ).trans
       (smallEtaleStructureComparison_eq_smallEtaleStructureMapRing B E h S hS q hq

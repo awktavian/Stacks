@@ -38,6 +38,10 @@ Cohomology Theories, Section 0FID, for the data (D0), (D1), (D2') of Hodge cohom
 * [Stacks Project, Remark 0FWE](https://stacks.math.columbia.edu/tag/0FWE)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry Stacks.WeilCohomology
@@ -60,7 +64,7 @@ def hodgeBundleClass : hodgeAlgebra (formsAlgebras (Stacks.Chow.bundleProj E ≫
   DirectSum.of (hodgePiece (formsAlgebras (Stacks.Chow.bundleProj E ≫ s))) 2
     (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
         (AlgebraicGeometry.SheafOfModules.hodgeCohomologyComponent
-          (formsAlgebras (Stacks.Chow.bundleProj E ≫ s)) i.1.1 (i.1.2 : ℤ) : Type u))
+          (formsAlgebras (Stacks.Chow.bundleProj E ≫ s)) i.val.1 (i.val.2 : ℤ) : Type u))
       bidegreeOneOne
       (hodgeFirstChernClassModule (Stacks.Chow.bundleProj E ≫ s)
         (picardClassOf (Stacks.Chow.bundle E) (Stacks.Chow.bundleTwist E)
@@ -99,7 +103,7 @@ theorem tateTwistCoordinates_hodgeFirstChernClassData_bundleClass :
         (Stacks.Chow.bundleTwist E) (Stacks.Chow.isInvertible_bundleTwist E)) =
       DirectSum.of (fun i : HodgeBidegreeInt 2 =>
         (AlgebraicGeometry.SheafOfModules.hodgeCohomologyComponent
-          (formsAlgebras (bundle X E r).obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))
+          (formsAlgebras (bundle X E r).obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))
         bidegreeOneOne (hodgeFirstChernClassModule (bundle X E r).obj.hom
           (picardClassOf (Stacks.Chow.bundle E) (Stacks.Chow.bundleTwist E)
             (Stacks.Chow.isInvertible_bundleTwist E))) :=
@@ -107,7 +111,7 @@ theorem tateTwistCoordinates_hodgeFirstChernClassData_bundleClass :
   have e₃ : DirectSum.of (hodgePiece (formsAlgebras (bundle X E r).obj.hom)) 2
       (DirectSum.of (fun i : HodgeBidegreeInt 2 =>
         (AlgebraicGeometry.SheafOfModules.hodgeCohomologyComponent
-          (formsAlgebras (bundle X E r).obj.hom) i.1.1 (i.1.2 : ℤ) : Type u))
+          (formsAlgebras (bundle X E r).obj.hom) i.val.1 (i.val.2 : ℤ) : Type u))
         bidegreeOneOne (hodgeFirstChernClassModule (bundle X E r).obj.hom
           (picardClassOf (Stacks.Chow.bundle E) (Stacks.Chow.bundleTwist E)
             (Stacks.Chow.isInvertible_bundleTwist E)))) = hodgeBundleClass X.obj.hom E := rfl

@@ -68,11 +68,15 @@ chart presentation and the two properties it yields, Stacks 084F and 084G.
   with every hypothesis discharged against that witness.
 * `AlgebraicGeometry.Space.RelativeProjPoints.homEquivF1`,
   `AlgebraicGeometry.Space.RelativeProjPoints.pointEquivF1` and
-  `AlgebraicGeometry.Space.RelativeProjPoints.pointEquivF1_natural` are **Stacks 085D,
-  part (1)**: for a graded algebra generated as an `𝒜₀`-algebra by `𝒜₁`, the relative Proj
-  represents the functor `F₁` whose value at `T` is the set of isomorphism classes of triples
-  `(f : T ⟶ X, ℒ, ψ)` with `ℒ` invertible on `T` and `ψ : f^*𝒜 ⟶ ⨁_{n ≥ 0} ℒ^{⊗ n}` a graded
-  algebra map surjective in degree one.  The bijection is natural in the test object.
+  `AlgebraicGeometry.Space.RelativeProjPoints.pointEquivF1_natural` give the shape of
+  Stacks 085D, part (1), from scheme-level representing bijections of Stacks 01O4 at each point of
+  the base: the relative Proj represents the functor `F₁` whose value at `T` is the set of
+  isomorphism classes of triples `(f : T ⟶ X, ℒ, ψ)` with `ℒ` invertible on `T` and
+  `ψ : f^*𝒜 ⟶ ⨁_{n ≥ 0} ℒ^{⊗ n}` a graded algebra map surjective in degree one.  The bijection
+  is natural in the test object.  Stacks 085D itself, on the constructed relative Proj and
+  under degree-one generation of `𝒜` alone, is
+  `AlgebraicGeometry.Space.RelativeProjSituation.relativeProjIsoF1OfGenerated` (part (1)) and
+  `StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjTwistsGenerated.lean` (parts (2) and (3)).
 
 ## Implementation notes
 
@@ -135,8 +139,8 @@ point `f` of the base and is natural in the test object above `f`, where the one
 representation at `f` governs all of them; summing over the points of the base recovers the
 bijection `Mor(T, P) = F₁(T)` as
 `AlgebraicGeometry.Space.RelativeProjPoints.homEquivF1`.  Parts (2) and (3) of Stacks 085D, on
-the twists `𝒪_P(n)`, are not stated: they are assertions about sheaves of modules on the
-relative Proj itself, which no declaration in this library produces.
+the twists `𝒪_P(n)`, are proved on the constructed relative Proj in
+`StacksFrontier/AlgebraicGeometry/Spaces/RelativeProjTwistsGenerated.lean`.
 
 ## References
 
@@ -185,7 +189,7 @@ structure RelativeProjSituation where
   algebra : SheafOfModules.GradedAlgebra.{u, m, u, u + 1}
     (structureRingSheaf site base containsBase space)
   /-- Multiplication of homogeneous sections is commutative. -/
-  mul_comm (i j : ℤ) (U : (SmallEtale site base containsBase space.1)ᵒᵖ)
+  mul_comm (i j : ℤ) (U : (SmallEtale site base containsBase space.obj)ᵒᵖ)
       (a : (algebra.piece i).val.obj U) (b : (algebra.piece j).val.obj U) :
     HEq ((algebra.mul i j).app U a b) ((algebra.mul j i).app U b a)
   /-- The homogeneous pieces of negative degree vanish. -/
@@ -201,7 +205,7 @@ structure RelativeProjSituation where
   need not be an algebraic space over the site: for `S = X = Spec k` and `𝒜 = k[x_i : i ∈ I]`
   with `I` of cardinality at least the cutoff, `Proj(𝒜)` has an affine chart that is not an
   object of the site (Stacks 000P). -/
-  sections_hasCardinalLT (n : ℤ) (U : (SmallEtale site base containsBase space.1)ᵒᵖ) :
+  sections_hasCardinalLT (n : ℤ) (U : (SmallEtale site base containsBase space.obj)ᵒᵖ) :
     HasCardinalLT ↥((algebra.piece n).val.obj U) site.cutoff
 
 attribute [instance] RelativeProjSituation.isQuasicoherent
@@ -568,17 +572,17 @@ def overEquivSchemeOver {T Z T' : BigFppfOver B S hS} (g : Z ⟶ T) (r : T' ⟶ 
     {s : T' ⟶ Z // s ≫ g = r} ≃
       {h : (BigFppfOver.toScheme B S hS).obj T' ⟶ (BigFppfOver.toScheme B S hS).obj Z //
         h ≫ (BigFppfOver.toScheme B S hS).map g = (BigFppfOver.toScheme B S hS).map r} where
-  toFun s := ⟨(BigFppfOver.toScheme B S hS).map s.1, by
-    rw [← CategoryTheory.Functor.map_comp, s.2]⟩
-  invFun h := ⟨Over.homMk (ObjectProperty.homMk h.1) (by
+  toFun s := ⟨(BigFppfOver.toScheme B S hS).map s.val, by
+    rw [← CategoryTheory.Functor.map_comp, s.property]⟩
+  invFun h := ⟨Over.homMk (ObjectProperty.homMk h.val) (by
       apply ObjectProperty.hom_ext
-      change h.1 ≫ (Over.hom Z).hom = (Over.hom T').hom
+      change h.val ≫ (Over.hom Z).hom = (Over.hom T').hom
       have hwg : (BigFppfOver.toScheme B S hS).map g ≫ (Over.hom T).hom = (Over.hom Z).hom :=
         congrArg (fun m => m.hom) (Over.w g)
       have hwr : (BigFppfOver.toScheme B S hS).map r ≫ (Over.hom T).hom = (Over.hom T').hom :=
         congrArg (fun m => m.hom) (Over.w r)
-      rw [← hwg, ← Category.assoc, h.2, hwr]),
-    Over.OverMorphism.ext (ObjectProperty.hom_ext _ h.2)⟩
+      rw [← hwg, ← Category.assoc, h.property, hwr]),
+    Over.OverMorphism.ext (ObjectProperty.hom_ext _ h.property)⟩
   left_inv s := by
     apply Subtype.ext
     apply Over.OverMorphism.ext
@@ -591,8 +595,8 @@ by an isomorphism of its source. -/
 def overEquivOfIso {C : Type*} [Category C] {W T Y Y' : C} (e : Y ≅ Y') {p : Y ⟶ T}
     {p' : Y' ⟶ T} (h : p = e.hom ≫ p') (k : W ⟶ T) :
     {g : W ⟶ Y // g ≫ p = k} ≃ {g : W ⟶ Y' // g ≫ p' = k} where
-  toFun g := ⟨g.1 ≫ e.hom, by rw [Category.assoc, ← h, g.2]⟩
-  invFun g := ⟨g.1 ≫ e.inv, by rw [Category.assoc, h, Iso.inv_hom_id_assoc, g.2]⟩
+  toFun g := ⟨g.val ≫ e.hom, by rw [Category.assoc, ← h, g.property]⟩
+  invFun g := ⟨g.val ≫ e.inv, by rw [Category.assoc, h, Iso.inv_hom_id_assoc, g.property]⟩
   left_inv g := Subtype.ext (by simp)
   right_inv g := Subtype.ext (by simp)
 
@@ -641,13 +645,13 @@ noncomputable def pointEquivOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
     {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f} ≃
       {s : T' ⟶ d.fibre T f // s ≫ d.fibreHom T f = r} where
   toFun u := ⟨Yoneda.fullyFaithful.preimage
-      ((d.isPullback T f).lift u.1 (yoneda.map r) u.2), by
+      ((d.isPullback T f).lift u.val (yoneda.map r) u.property), by
     apply Yoneda.fullyFaithful.map_injective
     rw [CategoryTheory.Functor.map_comp, Yoneda.fullyFaithful.map_preimage,
       (d.isPullback T f).lift_snd]⟩
-  invFun s := ⟨yoneda.map s.1 ≫ d.fibreToSpace T f, by
+  invFun s := ⟨yoneda.map s.val ≫ d.fibreToSpace T f, by
     rw [Category.assoc, (d.isPullback T f).w, ← Category.assoc,
-      ← CategoryTheory.Functor.map_comp, s.2]⟩
+      ← CategoryTheory.Functor.map_comp, s.property]⟩
   left_inv u := by
     apply Subtype.ext
     change yoneda.map (Yoneda.fullyFaithful.preimage _) ≫ _ = _
@@ -658,14 +662,14 @@ noncomputable def pointEquivOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
     rw [Yoneda.fullyFaithful.map_preimage]
     refine (d.isPullback T f).hom_ext ?_ ?_
     · exact (d.isPullback T f).lift_fst _ _ _
-    · rw [(d.isPullback T f).lift_snd, ← CategoryTheory.Functor.map_comp, s.2]
+    · rw [(d.isPullback T f).lift_snd, ← CategoryTheory.Functor.map_comp, s.property]
 
 /-- The section attached to a point of `P` recovers that point along the morphism from the base
 change to `P`. -/
 theorem map_pointEquivOver (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
-    yoneda.map (d.pointEquivOver T f r u).1 ≫ d.fibreToSpace T f = u.1 :=
+    yoneda.map (d.pointEquivOver T f r u).val ≫ d.fibreToSpace T f = u.val :=
   congrArg Subtype.val ((d.pointEquivOver T f r).left_inv u)
 
 /-- **The points of `P` over a point of `X` are the sections of the scheme-level relative Proj
@@ -685,8 +689,8 @@ noncomputable def pointEquivProjOver (T : BigFppfOver B S hS) (f : yoneda.obj T 
 theorem pointEquivProjOver_apply (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T)
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
-    (d.pointEquivProjOver T f r u).1 =
-      (BigFppfOver.toScheme B S hS).map (d.pointEquivOver T f r u).1 ≫ (d.fibreIso T f).hom :=
+    (d.pointEquivProjOver T f r u).val =
+      (BigFppfOver.toScheme B S hS).map (d.pointEquivOver T f r u).val ≫ (d.fibreIso T f).hom :=
   rfl
 
 /-- **The bijection is natural in the test object.** Restricting a point of `P` along
@@ -695,26 +699,26 @@ theorem pointEquivProjOver_apply (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ 
 theorem pointEquivOver_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
-    d.pointEquivOver T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
-        rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
-      = ⟨r' ≫ (d.pointEquivOver T f r u).1, by
-        rw [Category.assoc, (d.pointEquivOver T f r u).2]⟩ := by
+    d.pointEquivOver T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
+        rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
+      = ⟨r' ≫ (d.pointEquivOver T f r u).val, by
+        rw [Category.assoc, (d.pointEquivOver T f r u).property]⟩ := by
   refine (Equiv.eq_symm_apply _).1 ?_
   apply Subtype.ext
-  show yoneda.map r' ≫ u.1 =
-    yoneda.map (r' ≫ (d.pointEquivOver T f r u).1) ≫ d.fibreToSpace T f
+  change yoneda.map r' ≫ u.val =
+    yoneda.map (r' ≫ (d.pointEquivOver T f r u).val) ≫ d.fibreToSpace T f
   rw [CategoryTheory.Functor.map_comp, Category.assoc, map_pointEquivOver]
 
 /-- **The bijection with the sections of the relative Proj is natural in the test object.** -/
 theorem pointEquivProjOver_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
-    (d.pointEquivProjOver T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
-        rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩).1
-      = (BigFppfOver.toScheme B S hS).map r' ≫ (d.pointEquivProjOver T f r u).1 := by
+    (d.pointEquivProjOver T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
+        rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩).val
+      = (BigFppfOver.toScheme B S hS).map r' ≫ (d.pointEquivProjOver T f r u).val := by
   rw [pointEquivProjOver_apply, pointEquivProjOver_apply,
     congrArg Subtype.val (pointEquivOver_natural d T f r r' u)]
-  show (BigFppfOver.toScheme B S hS).map (r' ≫ _) ≫ _ = _
+  change (BigFppfOver.toScheme B S hS).map (r' ≫ _) ≫ _ = _
   rw [CategoryTheory.Functor.map_comp, Category.assoc]
 
 section Represents
@@ -727,7 +731,8 @@ variable (TA : TensorAlgebras.{u}) (i : TensorAlgebraPullbackIsos.{u} TA)
     (rep : ∀ (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X),
       F1Representation (d.algebra T f) TA i (D T f))
 
-/-- **Stacks 085D, part (1), fibred over a point of the base.**
+/-- **The relative Proj represents the functor of triples over a point of the base, given the
+scheme-level representing bijections** (the shape of Stacks 085D, part (1)).
 
 For a quasi-coherent graded `𝒪_X`-algebra `𝒜` generated as an `𝒜₀`-algebra by `𝒜₁`, and
 `P = Proj_X(𝒜)`, the `T'`-points of `P` lying over a point `f` of `X` at `T` are the
@@ -738,8 +743,6 @@ triples `(f ∘ r, ℒ, ψ)` of the functor `F₁`.
 The relative Proj enters through its base changes to schemes, as Stacks 084B presents them, and
 the scheme-level representing bijections of Stacks 01O4 are the hypothesis `rep`; the degree-one
 generation hypothesis of the source is `hgen`. -/
-@[stacks 085D "part (1): the relative Proj represents the functor of triples, over a point of \
-the base"]
 noncomputable def pointEquivF1 (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' : BigFppfOver B S hS} (r : T' ⟶ T) :
     {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f} ≃
@@ -756,16 +759,15 @@ theorem pointEquivF1_apply (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
       (rep T f).homEquiv ((BigFppfOver.toScheme B S hS).map r)
         (d.pointEquivProjOver T f r u) := rfl
 
-/-- **Stacks 085D, part (1): the representing bijection is natural in the test object.**
+/-- **The bijection of `pointEquivF1` is natural in the test object.**
 
 Restricting a `T'`-point of `P` along `r' : T'' ⟶ T'` pulls back the class of triples it
 represents. -/
-@[stacks 085D "part (1): naturality of the representing bijection in the test object"]
 theorem pointEquivF1_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
     {T' T'' : BigFppfOver B S hS} (r : T' ⟶ T) (r' : T'' ⟶ T')
     (u : {u : yoneda.obj T' ⟶ P // u ≫ π = yoneda.map r ≫ f}) :
-    d.pointEquivF1 TA i hgen rep T f (r' ≫ r) ⟨yoneda.map r' ≫ u.1, by
-        rw [Category.assoc, u.2, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
+    d.pointEquivF1 TA i hgen rep T f (r' ≫ r) ⟨yoneda.map r' ≫ u.val, by
+        rw [Category.assoc, u.property, ← Category.assoc, ← CategoryTheory.Functor.map_comp]⟩
       = (rep T f).pullbackClass ((BigFppfOver.toScheme B S hS).map r')
           (d.pointEquivF1 TA i hgen rep T f r u) := by
   rw [pointEquivF1_apply, pointEquivF1_apply,
@@ -773,14 +775,14 @@ theorem pointEquivF1_natural (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X)
       (d.pointEquivProjOver T f r u)]
   exact congrArg _ (Subtype.ext (pointEquivProjOver_natural d T f r r' u))
 
-/-- **Stacks 085D, part (1).** The `T`-points of `P = Proj_X(𝒜)` are the isomorphism classes of
+/-- **The `T`-points of `P = Proj_X(𝒜)`, given the scheme-level representing bijections** (the
+shape of Stacks 085D, part (1)).  They are the isomorphism classes of
 triples `(f, ℒ, ψ)` of the functor `F₁`: a point `f` of `X` at `T`, an invertible module `ℒ` on
 the scheme of `T`, and a graded algebra map `f^*𝒜 ⟶ ⨁_{n ≥ 0} ℒ^{⊗ n}` surjective in degree one.
 
 The decomposition of a point of `P` by its image in `X` matches the decomposition of a triple by
 its first component, and over each point of `X` the two fibres agree by
 `AlgebraicGeometry.Space.RelativeProjPoints.pointEquivF1`. -/
-@[stacks 085D "part (1): the relative Proj represents the functor of triples"]
 noncomputable def homEquivF1 (T : BigFppfOver B S hS) :
     (yoneda.obj T ⟶ P) ≃ Σ f : yoneda.obj T ⟶ X, F1 (d.algebra T f) TA (𝟙 _) :=
   (Equiv.sigmaFiberEquiv (fun u : yoneda.obj T ⟶ P => u ≫ π)).symm.trans

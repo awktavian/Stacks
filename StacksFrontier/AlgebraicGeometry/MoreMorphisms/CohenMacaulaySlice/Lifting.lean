@@ -53,12 +53,12 @@ variable {X : Scheme.{u}}
 `a : Γ(U, ⊤)`, the stalk map of `U.ι` carries the germ at `x` of the section of `X` on `U`
 corresponding to `a` to the germ of `a` at the corresponding point of `U`. -/
 theorem germ_stalkMap_topIso_hom (U : X.Opens) (y : U.toScheme) (a : Γ(U.toScheme, ⊤)) :
-    (U.ι.stalkMap y).hom (X.presheaf.germ U y.1 y.2 (U.topIso.hom a)) =
+    (U.ι.stalkMap y).hom (X.presheaf.germ U y.val y.property (U.topIso.hom a)) =
       U.toScheme.presheaf.germ ⊤ y trivial a := by
-  have h1 : X.presheaf.germ U y.1 y.2 (U.topIso.hom a) =
-      X.presheaf.germ (U.ι ''ᵁ ⊤) y.1 ⟨y, trivial, rfl⟩ a := by
+  have h1 : X.presheaf.germ U y.val y.property (U.topIso.hom a) =
+      X.presheaf.germ (U.ι ''ᵁ ⊤) y.val ⟨y, trivial, rfl⟩ a := by
     rw [Scheme.Opens.topIso_hom]
-    exact X.presheaf.germ_res_apply (i := eqToHom U.ι_image_top.symm) y.1 y.2 a
+    exact X.presheaf.germ_res_apply (i := eqToHom U.ι_image_top.symm) y.val y.property a
   have hiso : U.ι.stalkMap y = (U.stalkIso y).inv := (Scheme.Opens.stalkIso_inv U y).symm
   rw [h1, hiso]
   exact congrArg (fun k : Γ(U.toScheme, ⊤) ⟶ U.toScheme.presheaf.stalk y => k.hom a)
@@ -70,9 +70,9 @@ is an affine open `U ≤ O` containing `x` and global sections `a` of `U` whose 
 the `h i`. -/
 theorem exists_affineOpen_lifts_of_stalk (x : X) {r : ℕ} (h : Fin r → X.presheaf.stalk x)
     (O : X.Opens) (hxO : x ∈ O) :
-    ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Fin r → Γ(U.1.toScheme, ⊤)), U.1 ≤ O ∧
-      ∀ i, (U.1.ι.stalkMap ⟨x, hx⟩).hom (h i) =
-        U.1.toScheme.presheaf.germ ⊤ ⟨x, hx⟩ trivial (a i) := by
+    ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Fin r → Γ(U.val.toScheme, ⊤)), U.val ≤ O ∧
+      ∀ i, (U.val.ι.stalkMap ⟨x, hx⟩).hom (h i) =
+        U.val.toScheme.presheaf.germ ⊤ ⟨x, hx⟩ trivial (a i) := by
   classical
   choose W hxW s hs using fun i : Fin r => X.presheaf.exists_germ_eq (h i)
   have hmem (z : X) : z ∈ (⨅ i, W i : X.Opens) ↔ ∀ i, z ∈ W i := by
@@ -94,7 +94,7 @@ theorem flat_of_le_flatLocus (f : X ⟶ S) (U : X.Opens)
   refine Flat.of_stalkMap _ fun x => ?_
   rw [Scheme.Hom.stalkMap_comp U.ι f x]
   refine RingHom.Flat.comp ?_ ?_
-  · exact hU (U.ι x) x.2
+  · exact hU (U.ι x) x.property
   · exact RingHom.Flat.of_bijective
       (ConcreteCategory.bijective_of_isIso (C := CommRingCat) (U.ι.stalkMap x))
 
@@ -103,12 +103,12 @@ and flat at `x`.  Then a finite family of elements of `𝒪_{X, x}` is the famil
 of global sections of an affine open `U` containing `x` which is itself flat over `S`. -/
 theorem exists_affineOpen_lifts_of_isFlatAt (f : X ⟶ S) [LocallyOfFinitePresentation f] (x : X)
     {r : ℕ} (h : Fin r → X.presheaf.stalk x) (hflat : IsFlatAt f.toLRSHom.toShHom x) :
-    ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Fin r → Γ(U.1.toScheme, ⊤)), Flat (U.1.ι ≫ f) ∧
-      ∀ i, (U.1.ι.stalkMap ⟨x, hx⟩).hom (h i) =
-        U.1.toScheme.presheaf.germ ⊤ ⟨x, hx⟩ trivial (a i) := by
+    ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Fin r → Γ(U.val.toScheme, ⊤)), Flat (U.val.ι ≫ f) ∧
+      ∀ i, (U.val.ι.stalkMap ⟨x, hx⟩).hom (h i) =
+        U.val.toScheme.presheaf.germ ⊤ ⟨x, hx⟩ trivial (a i) := by
   obtain ⟨U, hxU, a, hUO, ha⟩ := exists_affineOpen_lifts_of_stalk x h
     ⟨{z : X | IsFlatAt f.toLRSHom.toShHom z}, isOpen_setOf_isFlatAt f⟩ hflat
-  exact ⟨U, hxU, a, flat_of_le_flatLocus f U.1 fun z hz => hUO hz, ha⟩
+  exact ⟨U, hxU, a, flat_of_le_flatLocus f U.val fun z hz => hUO hz, ha⟩
 
 end Stacks.AlgebraicGeometry
 

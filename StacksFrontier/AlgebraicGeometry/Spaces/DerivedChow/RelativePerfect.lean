@@ -49,6 +49,21 @@ affine base changes of `X`, in particular to its fibres, are locally bounded bel
 * [Stacks Project, Tag 0GFL](https://stacks.math.columbia.edu/tag/0GFL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -58,9 +73,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
 attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
@@ -110,15 +122,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 private theorem qcqs_of_isFinitePresentation_of_isAffine {T : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)] {X : AlgebraicSpaces B S hS}
     {f : X ⟶ representedSpace T} (hfp : IsFinitePresentation B S hS f.hom) :
-    IsQuasiCompactSpace B S hS X.1 ∧ IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 :=
+    IsQuasiCompactSpace B S hS X.obj ∧
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj :=
   have h := isQuasiCompactSpace_and_isAbsolutelyQuasiSeparated_yoneda_of_isAffine
     (B := B) (S := S) (hS := hS) (U := T)
-  qcqs_of_isFinitePresentation B S hS B.contains_terminal X.2 (isAlgebraicSpace_yoneda B S hS _)
+  qcqs_of_isFinitePresentation B S hS B.contains_terminal X.property (isAlgebraicSpace_yoneda
+      B S hS _)
     h.1 h.2 hfp
 
 /-- An object of `D(𝒪_X)` which is `≥ b` is locally bounded below. -/
 private theorem isLocallyBoundedBelow_of_isGE {X : AlgebraicSpaces B S hS}
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) {b : ℤ} (hb : K.IsGE b) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) {b : ℤ} (hb : K.IsGE b) :
     IsLocallyBoundedBelow X K :=
   isLocallyBoundedBelow_of_isZero_homology X K b fun i hi =>
     DerivedCategory.isZero_of_isGE K b i hi
@@ -134,9 +148,9 @@ theorem isLocallyBoundedBelow_smallEtaleDerivedModulePullback_of_isPerfect_deriv
     {f' : Y ⟶ representedSpace T'} {g : T' ⟶ T}
     (sq : IsPullback ι.hom f'.hom f.hom (yoneda.map g))
     (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hK : QcohDerived B S hS X K)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E →
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hK : QcohDerived B S hS X K)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E →
         StacksDraft.Perfect.IsPerfect
           ((representedAffineDerivedSections B S hS T).obj
             ((derivedModulePushforward B S hS f).obj
@@ -152,14 +166,15 @@ theorem isLocallyBoundedBelow_smallEtaleDerivedModulePullback_of_isPerfect_deriv
   have hιqc := isQuasiCompact_of_isAffineHom_hom ι hιaff
   have hιqs := isQuasiSeparated_of_isAffineHom_hom ι hιaff
   have hfp' : IsFinitePresentation B S hS f'.hom :=
-    isFinitePresentation_of_isPullback B S hS Y.2 X.2 (isAlgebraicSpace_yoneda B S hS T')
+    isFinitePresentation_of_isPullback B S hS Y.property X.property (isAlgebraicSpace_yoneda
+        B S hS T')
       (isAlgebraicSpace_yoneda B S hS T) sq hfp
   obtain ⟨hqc, hqs⟩ := qcqs_of_isFinitePresentation_of_isAffine hfp
   obtain ⟨hYqc, hYqs⟩ := qcqs_of_isFinitePresentation_of_isAffine hfp'
   have adj := smallEtaleDerivedModuleAdjunction B S hS ι
   obtain ⟨G, hG, hgen⟩ := exists_isPerfect_generator X hqc hqs
   have hGY := isPerfect_smallEtaleDerivedModulePullback ι G hG
-  have hgenY : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2,
+  have hgenY : ∀ E : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property,
       (∀ n : ℤ, Subsingleton (((smallEtaleDerivedModulePullback B S hS ι).obj G)⟦n⟧ ⟶ E.obj)) →
         IsZero E.obj := fun E hE =>
     isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS ι hιaff E.obj E.property
@@ -235,9 +250,9 @@ variable (B : BigFppfSite.{u}) {A : Type u} [CommRing A] (hA : B.Contains (Spec 
 theorem isLocallyBoundedBelow_of_isPerfect_derivedSections_tensor
     {X : AlgebraicSpaces B (Spec (CommRingCat.of A)) hA}
     (hfp : IsFinitePresentation B _ hA (toBase B _ hA X).hom)
-    (K : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2)) (hK : QcohDerived B _ hA X K)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2),
-      (smallEtaleRingedSite B _ hA X.1 X.2).IsPerfect E →
+    (K : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property)) (hK : QcohDerived B _ hA X K)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property),
+      (smallEtaleRingedSite B _ hA X.obj X.property).IsPerfect E →
         StacksDraft.Perfect.IsPerfect
           ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
             ((derivedModulePushforward B _ hA (toBase B _ hA X)).obj
@@ -269,9 +284,9 @@ theorem isPerfectRelativeToCanonical_of_isPerfect_derivedSections_tensor
     (hsep : IsSeparated B _ hA (toBase B _ hA X).hom)
     (hfp : IsFinitePresentation B _ hA (toBase B _ hA X).hom)
     (hfl : IsFlat B _ hA (toBase B _ hA X).hom)
-    (K : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2)) (hK : QcohDerived B _ hA X K)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2),
-      (smallEtaleRingedSite B _ hA X.1 X.2).IsPerfect E →
+    (K : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property)) (hK : QcohDerived B _ hA X K)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property),
+      (smallEtaleRingedSite B _ hA X.obj X.property).IsPerfect E →
         StacksDraft.Perfect.IsPerfect
           ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
             ((derivedModulePushforward B _ hA (toBase B _ hA X)).obj
@@ -306,9 +321,9 @@ theorem QuasicoherentDerivedCategory.isPerfectRelativeToCanonical_of_isPerfect_d
     (hsep : IsSeparated B _ hA (toBase B _ hA X).hom)
     (hfp : IsFinitePresentation B _ hA (toBase B _ hA X).hom)
     (hfl : IsFlat B _ hA (toBase B _ hA X).hom)
-    (K : QuasicoherentDerivedCategory.{u, u} B _ hA X.1 X.2)
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.1 X.2),
-      (smallEtaleRingedSite B _ hA X.1 X.2).IsPerfect E →
+    (K : QuasicoherentDerivedCategory.{u, u} B _ hA X.obj X.property)
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B _ hA X.obj X.property),
+      (smallEtaleRingedSite B _ hA X.obj X.property).IsPerfect E →
         StacksDraft.Perfect.IsPerfect
           ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
             ((derivedModulePushforward B _ hA (toBase B _ hA X)).obj

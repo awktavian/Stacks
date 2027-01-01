@@ -6,6 +6,7 @@ public import Mathlib.AlgebraicGeometry.Morphisms.Finite
 public import Mathlib.AlgebraicGeometry.RelativeGluing
 public import StacksFrontier.AlgebraicGeometry.FiniteLocallyFree.FiniteFlat
 public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.FiniteEtaleRestriction
+public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # Glueing extensions of a finite étale cover over the affine opens
@@ -108,14 +109,14 @@ private lemma exists_finiteEtale_map_of_fullyFaithful {V W T D : Scheme.{u}} (j 
   let p : D ≅ pullback (pullback.snd B.hom k) j :=
     hb.isoPullback ≪≫ (pullbackLeftPullbackSndIso B.hom k j).symm
   have hp : p.hom ≫ pullback.snd (pullback.snd B.hom k) j = s := by
-    show (hb.isoPullback.hom ≫ (pullbackLeftPullbackSndIso B.hom k j).inv) ≫ _ = s
+    change (hb.isoPullback.hom ≫ (pullbackLeftPullbackSndIso B.hom k j).inv) ≫ _ = s
     rw [Category.assoc, pullbackLeftPullbackSndIso_inv_snd_snd, hb.isoPullback_hom_snd]
   have hp' : p.hom ≫ pullback.fst (pullback.snd B.hom k) j ≫ pullback.fst B.hom k = b := by
-    show (hb.isoPullback.hom ≫ (pullbackLeftPullbackSndIso B.hom k j).inv) ≫ _ = b
+    change (hb.isoPullback.hom ≫ (pullbackLeftPullbackSndIso B.hom k j).inv) ≫ _ = b
     rw [Category.assoc, pullbackLeftPullbackSndIso_inv_fst, hb.isoPullback_hom_fst]
   let e : (finiteEtaleBaseChange j).obj A ≅ (finiteEtaleBaseChange j).obj F :=
     MorphismProperty.Over.isoMk (ha.isoPullback.symm ≪≫ p) (by
-      show (ha.isoPullback.inv ≫ p.hom) ≫ pullback.snd (pullback.snd B.hom k) j =
+      change (ha.isoPullback.inv ≫ p.hom) ≫ pullback.snd (pullback.snd B.hom k) j =
         pullback.snd A.hom j
       rw [Category.assoc, hp, ha.isoPullback_inv_snd])
   let e' := H.preimageIso e
@@ -123,7 +124,7 @@ private lemma exists_finiteEtale_map_of_fullyFaithful {V W T D : Scheme.{u}} (j 
   let f : A.left ⟶ B.left := v ≫ pullback.fst B.hom k
   have hv : v ≫ pullback.snd B.hom k = A.hom := e'.hom.w
   have hf : f ≫ B.hom = A.hom ≫ k := by
-    show (v ≫ pullback.fst B.hom k) ≫ B.hom = A.hom ≫ k
+    change (v ≫ pullback.fst B.hom k) ≫ B.hom = A.hom ≫ k
     rw [Category.assoc, pullback.condition, ← Category.assoc, hv]
   let eS : A.left ≅ pullback B.hom k :=
     (MorphismProperty.Over.forget finiteEtale ⊤ V ⋙ Over.forget V).mapIso e'
@@ -160,7 +161,7 @@ private lemma finiteEtale_toBase_of_relativeGluingData {X : Scheme.{u}} {𝒰 : 
   have key (P : MorphismProperty Scheme.{u}) [IsZariskiLocalAtTarget P]
       (hP : ∀ i, P (d.natTrans.app i)) : P d.toBase := by
     refine IsZariskiLocalAtTarget.of_openCover (P := P) 𝒰 fun i ↦ ?_
-    show P (pullback.snd d.toBase (𝒰.f i))
+    change P (pullback.snd d.toBase (𝒰.f i))
     obtain ⟨e, he⟩ := hloc i
     rw [← MorphismProperty.cancel_left_of_respectsIso P e.hom _, he]
     exact hP i
@@ -172,7 +173,7 @@ variable {X : Scheme.{u}}
 
 /-- Every point of an open `U ⊆ X` lies in `U ⊓ A` for some affine open `A` of `X`. -/
 private lemma exists_mem_inf_affineOpens (U : X.Opens) (x : X) (hx : x ∈ U) :
-    ∃ A : X.affineOpens, x ∈ U ⊓ A.1 := by
+    ∃ A : X.affineOpens, x ∈ U ⊓ A.val := by
   obtain ⟨A, hA, hxA, -⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
     (TopologicalSpace.Opens.mem_top x)
   exact ⟨⟨A, hA⟩, hx, hxA⟩
@@ -182,50 +183,50 @@ variable (U : X.Opens) {Y : Scheme.{u}} (g : Y ⟶ U.toScheme)
 /-- The open cover of `U` by its intersections `U ⊓ A` with the affine opens `A` of `X`. -/
 private abbrev infAffineCover : U.toScheme.OpenCover where
   I₀ := X.affineOpens
-  X A := (U ⊓ A.1).toScheme
-  f A := X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)
-  mem₀ := (Scheme.Cover.mkOfCovers X.affineOpens (fun A ↦ (U ⊓ A.1).toScheme)
-    (fun A ↦ X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) (fun x ↦ by
-      obtain ⟨A, hA⟩ := exists_mem_inf_affineOpens U x.1 x.2
-      exact ⟨A, ⟨x.1, hA⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩)).mem₀
+  X A := (U ⊓ A.val).toScheme
+  f A := X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)
+  mem₀ := (Scheme.Cover.mkOfCovers X.affineOpens (fun A ↦ (U ⊓ A.val).toScheme)
+    (fun A ↦ X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) (fun x ↦ by
+      obtain ⟨A, hA⟩ := exists_mem_inf_affineOpens U x.val x.property
+      exact ⟨A, ⟨x.val, hA⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩)).mem₀
 
 /-- A point of `Y` over `U` whose image lies in `U ⊓ A` comes from the restriction of `Y` to
 `U ⊓ A`. -/
-private lemma exists_preimage_infAffine (A : X.affineOpens) (x : Y) (hx : (g ≫ U.ι) x ∈ A.1) :
-    ∃ z : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U))),
-      pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) z = x := by
-  obtain ⟨w, hw⟩ : (g ≫ U.ι) x ∈ Set.range (Scheme.Opens.ι (U ⊓ A.1)) := by
+private lemma exists_preimage_infAffine (A : X.affineOpens) (x : Y) (hx : (g ≫ U.ι) x ∈ A.val) :
+    ∃ z : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U))),
+      pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) z = x := by
+  obtain ⟨w, hw⟩ : (g ≫ U.ι) x ∈ Set.range (Scheme.Opens.ι (U ⊓ A.val)) := by
     rw [Scheme.Opens.range_ι]
-    exact ⟨(g x).2, hx⟩
+    exact ⟨(g x).property, hx⟩
   obtain ⟨z, hz, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := g)
-    (g := X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) x w (by
+    (g := X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) x w (by
       apply U.ι.isOpenEmbedding.injective
       rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, Scheme.homOfLE_ι, hw])
   exact ⟨z, hz⟩
 
 /-- The restrictions of `Y` to the opens `U ⊓ A` cover `Y`. -/
 private lemma infAffine_covers (x : Y) :
-    ∃ (A : X.affineOpens) (z : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)))),
-      pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) z = x := by
-  obtain ⟨A, hA⟩ := exists_mem_inf_affineOpens U ((g ≫ U.ι) x) (g x).2
+    ∃ (A : X.affineOpens) (z : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)))),
+      pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) z = x := by
+  obtain ⟨A, hA⟩ := exists_mem_inf_affineOpens U ((g ≫ U.ι) x) (g x).property
   exact ⟨A, exists_preimage_infAffine U g A x hA.2⟩
 
 /-- The open cover of a scheme `Y` over `U` by its restrictions to the opens `U ⊓ A`, for `A` an
 affine open of `X`. -/
 private abbrev infAffineCoverPullback : Y.OpenCover where
   I₀ := X.affineOpens
-  X A := pullback g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U))
+  X A := pullback g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U))
   f A := pullback.fst _ _
   mem₀ := (Scheme.Cover.mkOfCovers X.affineOpens
-    (fun A ↦ pullback g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)))
+    (fun A ↦ pullback g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)))
     (fun A ↦ pullback.fst _ _) (infAffine_covers U g)).mem₀
 
 /-- The transition morphisms of `infAffineCoverPullback`: the restriction of `Y` to `U ⊓ A`
 includes into its restriction to `U ⊓ A'` for `A ≤ A'`. -/
 private def infAffineTrans {A A' : X.affineOpens} (h : A ≤ A') :
-    pullback g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) ⟶
-      pullback g (X.homOfLE (inf_le_left : U ⊓ A'.1 ≤ U)) :=
-  pullback.map _ _ _ _ (𝟙 _) (X.homOfLE (inf_le_inf_left U (show A.1 ≤ A'.1 from h))) (𝟙 _)
+    pullback g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) ⟶
+      pullback g (X.homOfLE (inf_le_left : U ⊓ A'.val ≤ U)) :=
+  pullback.map _ _ _ _ (𝟙 _) (X.homOfLE (inf_le_inf_left U (show A.val ≤ A'.val from h))) (𝟙 _)
     (by simp) (by simp)
 
 @[reassoc (attr := simp)]
@@ -236,7 +237,7 @@ private lemma infAffineTrans_fst {A A' : X.affineOpens} (h : A ≤ A') :
 @[reassoc (attr := simp)]
 private lemma infAffineTrans_snd {A A' : X.affineOpens} (h : A ≤ A') :
     infAffineTrans U g h ≫ pullback.snd _ _ =
-      pullback.snd _ _ ≫ X.homOfLE (inf_le_inf_left U (show A.1 ≤ A'.1 from h)) :=
+      pullback.snd _ _ ≫ X.homOfLE (inf_le_inf_left U (show A.val ≤ A'.val from h)) :=
   pullback.lift_snd _ _ _
 
 private lemma infAffineTrans_refl (A : X.affineOpens) :
@@ -249,10 +250,10 @@ private lemma infAffineTrans_trans {A A' A'' : X.affineOpens} (h : A ≤ A') (h'
 
 private lemma isPullback_infAffineTrans {A A' : X.affineOpens} (h : A ≤ A') :
     IsPullback (infAffineTrans U g h) (pullback.snd _ _) (pullback.snd _ _)
-      (X.homOfLE (inf_le_inf_left U (show A.1 ≤ A'.1 from h))) := by
+      (X.homOfLE (inf_le_inf_left U (show A.val ≤ A'.val from h))) := by
   have hOuter : IsPullback (infAffineTrans U g h ≫ pullback.fst _ _) (pullback.snd _ _) g
-      (X.homOfLE (inf_le_inf_left U (show A.1 ≤ A'.1 from h)) ≫
-        X.homOfLE (inf_le_left : U ⊓ A'.1 ≤ U)) := by
+      (X.homOfLE (inf_le_inf_left U (show A.val ≤ A'.val from h)) ≫
+        X.homOfLE (inf_le_left : U ⊓ A'.val ≤ U)) := by
     rw [infAffineTrans_fst, Scheme.homOfLE_homOfLE]
     exact IsPullback.of_hasPullback _ _
   exact hOuter.of_right (infAffineTrans_snd U g h) (IsPullback.of_hasPullback _ _)
@@ -266,29 +267,29 @@ private instance {A A' : X.affineOpens} (h : A ≤ A') : IsOpenImmersion (infAff
 /-- Any point in the overlap of the restrictions of `Y` to `U ⊓ A` and `U ⊓ A'` comes from the
 restriction of `Y` to `U ⊓ A''` for some affine open `A'' ≤ A, A'`. -/
 private lemma infAffineTrans_directed {A A' : X.affineOpens}
-    (x : ↑(pullback (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)))
-      (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.1 ≤ U))))) :
+    (x : ↑(pullback (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)))
+      (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.val ≤ U))))) :
     ∃ (A'' : X.affineOpens) (h : A'' ≤ A) (h' : A'' ≤ A')
-      (y : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ A''.1 ≤ U)))),
+      (y : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ A''.val ≤ U)))),
       pullback.lift (infAffineTrans U g h) (infAffineTrans U g h') (by simp) y = x := by
-  let p := pullback.fst (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)))
-      (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.1 ≤ U)))
-  let q := pullback.snd (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)))
-      (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.1 ≤ U)))
-  let e : Y := pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) (p x)
-  have he : e = pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.1 ≤ U)) (q x) := by
+  let p := pullback.fst (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)))
+      (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.val ≤ U)))
+  let q := pullback.snd (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)))
+      (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.val ≤ U)))
+  let e : Y := pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) (p x)
+  have he : e = pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A'.val ≤ U)) (q x) := by
     simp only [e, p, q, ← Scheme.Hom.comp_apply, pullback.condition]
   have hmem {B : X.affineOpens}
-      (z : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ B.1 ≤ U))))
-      (hz : e = pullback.fst g (X.homOfLE (inf_le_left : U ⊓ B.1 ≤ U)) z) :
-      (g ≫ U.ι) e ∈ B.1 := by
+      (z : ↑(pullback g (X.homOfLE (inf_le_left : U ⊓ B.val ≤ U))))
+      (hz : e = pullback.fst g (X.homOfLE (inf_le_left : U ⊓ B.val ≤ U)) z) :
+      (g ≫ U.ι) e ∈ B.val := by
     rw [hz, ← Scheme.Hom.comp_apply, pullback.condition_assoc, Scheme.homOfLE_ι]
-    exact (pullback.snd g (X.homOfLE (inf_le_left : U ⊓ B.1 ≤ U)) z).2.2
+    exact (pullback.snd g (X.homOfLE (inf_le_left : U ⊓ B.val ≤ U)) z).property.2
   obtain ⟨K, hK, hxK, hKle⟩ := TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
-    (show (g ≫ U.ι) e ∈ A.1 ⊓ A'.1 from ⟨hmem (p x) rfl, hmem (q x) he⟩)
+    (show (g ≫ U.ι) e ∈ A.val ⊓ A'.val from ⟨hmem (p x) rfl, hmem (q x) he⟩)
   obtain ⟨y, hy⟩ := exists_preimage_infAffine U g ⟨K, hK⟩ e hxK
   refine ⟨⟨K, hK⟩, hKle.trans inf_le_left, hKle.trans inf_le_right, y, ?_⟩
-  apply (p ≫ pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U))).isOpenEmbedding.injective
+  apply (p ≫ pullback.fst g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U))).isOpenEmbedding.injective
   rw [← Scheme.Hom.comp_apply, pullback.lift_fst_assoc, infAffineTrans_fst, hy,
     Scheme.Hom.comp_apply]
 
@@ -311,9 +312,9 @@ private lemma exists_isPullback_of_relativeGluingData {X : Scheme.{u}} (U : X.Op
     {Y : Scheme.{u}} (g : Y ⟶ U.toScheme) (d : X.directedAffineCover.RelativeGluingData)
     (hd : ∀ i, IsFinite (d.natTrans.app i) ∧ Etale (d.natTrans.app i))
     (a : ∀ A : X.affineOpens,
-      pullback g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) ⟶ d.functor.obj A)
+      pullback g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) ⟶ d.functor.obj A)
     (ha : ∀ A : X.affineOpens, IsPullback (a A) (pullback.snd _ _) (d.natTrans.app A)
-      (X.homOfLE (inf_le_right : U ⊓ A.1 ≤ A.1)))
+      (X.homOfLE (inf_le_right : U ⊓ A.val ≤ A.val)))
     (hc : ∀ (A A' : X.affineOpens) (h : A ≤ A'),
       a A ≫ d.functor.map (homOfLE h) = infAffineTrans U g h ≫ a A') :
     ∃ (Z : Scheme.{u}) (t : Z ⟶ X) (v : Y ⟶ Z), (IsFinite t ∧ Etale t) ∧
@@ -321,7 +322,7 @@ private lemma exists_isPullback_of_relativeGluingData {X : Scheme.{u}} (U : X.Op
   have hcompat {i l : (infAffineCoverPullback U g).I₀} (h : i ⟶ l) :
       (infAffineCoverPullback U g).trans h ≫ (a l ≫ d.cover.f l) =
         a i ≫ d.cover.f i := by
-    show infAffineTrans U g (leOfHom h) ≫ (a l ≫ d.cover.f l) = _
+    change infAffineTrans U g (leOfHom h) ≫ (a l ≫ d.cover.f l) = _
     calc infAffineTrans U g (leOfHom h) ≫ (a l ≫ d.cover.f l)
         = (infAffineTrans U g (leOfHom h) ≫ a l) ≫ d.cover.f l := (Category.assoc _ _ _).symm
       _ = (a i ≫ d.functor.map (homOfLE (leOfHom h))) ≫ d.cover.f l :=
@@ -331,17 +332,17 @@ private lemma exists_isPullback_of_relativeGluingData {X : Scheme.{u}} (U : X.Op
   let v : Y ⟶ d.glued := (infAffineCoverPullback U g).glueMorphismsOfLocallyDirected
     (fun i ↦ a i ≫ d.cover.f i) hcompat
   have hv (i : X.affineOpens) :
-      pullback.fst g (X.homOfLE (inf_le_left : U ⊓ i.1 ≤ U)) ≫ v =
+      pullback.fst g (X.homOfLE (inf_le_left : U ⊓ i.val ≤ U)) ≫ v =
         a i ≫ d.cover.f i :=
     (infAffineCoverPullback U g).map_glueMorphismsOfLocallyDirected _ _ i
   refine ⟨d.glued, d.toBase, v, finiteEtale_toBase_of_relativeGluingData d hd, ?_⟩
   apply Scheme.isPullback_of_openCover g v U.ι d.toBase (infAffineCover U)
   intro i
-  show IsPullback (pullback.snd g (X.homOfLE (inf_le_left : U ⊓ i.1 ≤ U)))
-    (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ i.1 ≤ U)) ≫ v)
-    (X.homOfLE (inf_le_left : U ⊓ i.1 ≤ U) ≫ U.ι) d.toBase
-  rw [hv i, show X.homOfLE (inf_le_left : U ⊓ i.1 ≤ U) ≫ U.ι =
-      X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1) ≫ i.1.ι by
+  change IsPullback (pullback.snd g (X.homOfLE (inf_le_left : U ⊓ i.val ≤ U)))
+    (pullback.fst g (X.homOfLE (inf_le_left : U ⊓ i.val ≤ U)) ≫ v)
+    (X.homOfLE (inf_le_left : U ⊓ i.val ≤ U) ≫ U.ι) d.toBase
+  rw [hv i, show X.homOfLE (inf_le_left : U ⊓ i.val ≤ U) ≫ U.ι =
+      X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val) ≫ i.val.ι by
     rw [Scheme.homOfLE_ι, Scheme.homOfLE_ι]]
   exact (ha i).flip.paste_vert (d.isPullback_natTrans_ι_toBase i)
 
@@ -350,35 +351,35 @@ opens `A` of `X` of its restrictions to `U ⊓ A`: if base change from `A` to `U
 faithful, then `Y` is the restriction to `U` of a finite étale scheme over `X`. -/
 private lemma exists_isPullback_of_affine_extensions {X : Scheme.{u}} (U : X.Opens)
     {Y : Scheme.{u}} (g : Y ⟶ U.toScheme)
-    (F : ∀ A : X.affineOpens, FiniteEtaleOver A.1.toScheme)
-    (a : ∀ A : X.affineOpens, pullback g (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U)) ⟶ (F A).left)
+    (F : ∀ A : X.affineOpens, FiniteEtaleOver A.val.toScheme)
+    (a : ∀ A : X.affineOpens, pullback g (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U)) ⟶ (F A).left)
     (ha : ∀ A : X.affineOpens, IsPullback (a A) (pullback.snd _ _) (F A).hom
-      (X.homOfLE (inf_le_right : U ⊓ A.1 ≤ A.1)))
+      (X.homOfLE (inf_le_right : U ⊓ A.val ≤ A.val)))
     (hFF : ∀ A : X.affineOpens, Nonempty
-      (finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.1 ≤ A.1))).FullyFaithful) :
+      (finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.val ≤ A.val))).FullyFaithful) :
     ∃ (Z : Scheme.{u}) (t : Z ⟶ X) (v : Y ⟶ Z), (IsFinite t ∧ Etale t) ∧
       IsPullback g v U.ι t := by
   have hfaith (i : X.affineOpens) :
-      (finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1))).Faithful :=
+      (finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val))).Faithful :=
     (Classical.choice (hFF i)).faithful
   have hex (i l : X.affineOpens) (h : i ≤ l) :
       ∃ m : (F i).left ⟶ (F l).left,
-        IsPullback m (F i).hom (F l).hom (X.homOfLE (show i.1 ≤ l.1 from h)) ∧
+        IsPullback m (F i).hom (F l).hom (X.homOfLE (show i.val ≤ l.val from h)) ∧
           a i ≫ m = infAffineTrans U g h ≫ a l := by
-    apply exists_finiteEtale_map_of_fullyFaithful (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1))
-      (Classical.choice (hFF i)) (F i) (F l) (X.homOfLE (show i.1 ≤ l.1 from h)) (a i)
+    apply exists_finiteEtale_map_of_fullyFaithful (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val))
+      (Classical.choice (hFF i)) (F i) (F l) (X.homOfLE (show i.val ≤ l.val from h)) (a i)
       (pullback.snd _ _) (infAffineTrans U g h ≫ a l) (ha i)
-    have ht : X.homOfLE (inf_le_inf_left U (show i.1 ≤ l.1 from h)) ≫
-        X.homOfLE (inf_le_right : U ⊓ l.1 ≤ l.1) =
-        X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1) ≫ X.homOfLE (show i.1 ≤ l.1 from h) := by
+    have ht : X.homOfLE (inf_le_inf_left U (show i.val ≤ l.val from h)) ≫
+        X.homOfLE (inf_le_right : U ⊓ l.val ≤ l.val) =
+        X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val) ≫ X.homOfLE (show i.val ≤ l.val from h) := by
       rw [Scheme.homOfLE_homOfLE, Scheme.homOfLE_homOfLE]
     rw [← ht]
     exact (isPullback_infAffineTrans U g h).paste_horiz (ha l)
   choose m hm hc using hex
   have hid (i : X.affineOpens) : m i i le_rfl = 𝟙 _ := by
     have := hfaith i
-    refine finiteEtale_map_ext_of_faithful (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1))
-      (F i) (F i) (X.homOfLE (le_refl i.1)) (a i) (pullback.snd _ _) (ha i) _ _
+    refine finiteEtale_map_ext_of_faithful (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val))
+      (F i) (F i) (X.homOfLE (le_refl i.val)) (a i) (pullback.snd _ _) (ha i) _ _
       (hm i i _).w ?_ ?_
     · rw [Scheme.homOfLE_rfl, Category.id_comp]
       exact (Category.comp_id (F i).hom).symm
@@ -386,8 +387,8 @@ private lemma exists_isPullback_of_affine_extensions {X : Scheme.{u}} (U : X.Ope
   have hcomp (i l n : X.affineOpens) (h : i ≤ l) (k : l ≤ n) :
       m i n (h.trans k) = m i l h ≫ m l n k := by
     have := hfaith i
-    refine finiteEtale_map_ext_of_faithful (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1))
-      (F i) (F n) (X.homOfLE (show i.1 ≤ n.1 from h.trans k)) (a i) (pullback.snd _ _) (ha i)
+    refine finiteEtale_map_ext_of_faithful (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val))
+      (F i) (F n) (X.homOfLE (show i.val ≤ n.val from h.trans k)) (a i) (pullback.snd _ _) (ha i)
       _ _ (hm i n _).w ?_ ?_
     · rw [Category.assoc, (hm l n _).w, ← Category.assoc, (hm i l _).w, Category.assoc,
         Scheme.homOfLE_homOfLE]
@@ -413,27 +414,27 @@ faithful, then `E` extends to a finite étale cover of `X`. -/
 theorem exists_finiteEtale_extension_of_affine_extensions {X : Scheme.{u}} (U : X.Opens)
     (E : FiniteEtaleOver U.toScheme)
     (hExt : ∀ A : X.affineOpens, ∃ F : FiniteEtaleOver (A : X.Opens).toScheme,
-      Nonempty ((finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.1 ≤ A.1))).obj F ≅
-        (finiteEtaleBaseChange (X.homOfLE (inf_le_left : U ⊓ A.1 ≤ U))).obj E))
+      Nonempty ((finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.val ≤ A.val))).obj F ≅
+        (finiteEtaleBaseChange (X.homOfLE (inf_le_left : U ⊓ A.val ≤ U))).obj E))
     (hFF : ∀ A : X.affineOpens, Nonempty
-      (finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.1 ≤ A.1))).FullyFaithful) :
+      (finiteEtaleBaseChange (X.homOfLE (inf_le_right : U ⊓ A.val ≤ A.val))).FullyFaithful) :
     ∃ F : FiniteEtaleOver X, Nonempty ((finiteEtaleBaseChange U.ι).obj F ≅ E) := by
   choose F hF using hExt
   let e (i : X.affineOpens) := Classical.choice (hF i)
   have ha (i : X.affineOpens) : IsPullback
-      ((e i).inv.left ≫ pullback.fst (F i).hom (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1)))
-      (pullback.snd E.hom (X.homOfLE (inf_le_left : U ⊓ i.1 ≤ U))) (F i).hom
-      (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1)) := by
-    let ei := (MorphismProperty.Over.forget finiteEtale ⊤ (U ⊓ i.1).toScheme ⋙
+      ((e i).inv.left ≫ pullback.fst (F i).hom (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val)))
+      (pullback.snd E.hom (X.homOfLE (inf_le_left : U ⊓ i.val ≤ U))) (F i).hom
+      (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val)) := by
+    let ei := (MorphismProperty.Over.forget finiteEtale ⊤ (U ⊓ i.val).toScheme ⋙
       Over.forget _).mapIso (e i).symm
-    have hei : ei.hom ≫ pullback.snd (F i).hom (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1)) =
-        pullback.snd E.hom (X.homOfLE (inf_le_left : U ⊓ i.1 ≤ U)) := (e i).inv.w
+    have hei : ei.hom ≫ pullback.snd (F i).hom (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val)) =
+        pullback.snd E.hom (X.homOfLE (inf_le_left : U ⊓ i.val ≤ U)) := (e i).inv.w
     apply IsPullback.of_iso_pullback _ ei rfl hei
     constructor
     rw [Category.assoc, pullback.condition, ← Category.assoc]
-    exact congrArg (· ≫ X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1)) hei
+    exact congrArg (· ≫ X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val)) hei
   obtain ⟨Z, t, v, ht, hpb⟩ := exists_isPullback_of_affine_extensions U E.hom F
-    (fun i ↦ (e i).inv.left ≫ pullback.fst (F i).hom (X.homOfLE (inf_le_right : U ⊓ i.1 ≤ i.1)))
+    (fun i ↦ (e i).inv.left ≫ pullback.fst (F i).hom (X.homOfLE (inf_le_right : U ⊓ i.val ≤ i.val)))
     ha hFF
   exact ⟨MorphismProperty.Over.mk _ t ht, ⟨MorphismProperty.Over.isoMk hpb.flip.isoPullback.symm
     hpb.flip.isoPullback_inv_snd⟩⟩

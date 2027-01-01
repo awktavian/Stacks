@@ -46,7 +46,7 @@ def isolatedPoints (T : Type*) [TopologicalSpace T] : Set T :=
 /-- A set of isolated points has the discrete topology. -/
 private theorem discreteTopology_of_subset_isolatedPoints {s : Set T} (hs : s ⊆ isolatedPoints T) :
     DiscreteTopology s := by
-  refine discreteTopology_iff_isOpen_singleton.mpr fun x => ⟨{x.1}, (hs x.2).isOpen, ?_⟩
+  refine discreteTopology_iff_isOpen_singleton.mpr fun x => ⟨{x.val}, (hs x.property).isOpen, ?_⟩
   ext y
   simp [Subtype.ext_iff]
 
@@ -98,13 +98,13 @@ theorem not_isClopen_singleton_of_isolatedPoints {U Z : Opens T} (hdisj : U ⊓ 
         fun hx => mem_of_notMem_of_sup_eq_top hcov hx⟩
     rw [this]
     exact Z.isOpen.isClosed_compl
-  have h1 : z.1 ∈ (Z : Set T) := by
+  have h1 : z.val ∈ (Z : Set T) := by
     rw [hZ]
-    have e : ({z.1} : Set T) = Subtype.val '' ({z} : Set U) := by simp
-    show IsClopen ({z.1} : Set T)
+    have e : ({z.val} : Set T) = Subtype.val '' ({z} : Set U) := by simp
+    change IsClopen ({z.val} : Set T)
     rw [e]
     exact isClopen_image_subtypeVal hU hz
-  exact notMem_of_inf_eq_bot hdisj z.2 h1
+  exact notMem_of_inf_eq_bot hdisj z.property h1
 
 /-- A point that is not isolated lies in the complement `U` of the isolated points. -/
 private theorem mem_of_not_isClopen_singleton {U Z : Opens T} (hcov : U ⊔ Z = ⊤)
@@ -133,10 +133,10 @@ theorem ringKrullDim_stalk_eq_one_of_forall_not_isClopen (f : Z ⟶ Spec (.of k)
   refine Stacks.CurveProjectiveCompletion.ringKrullDim_stalk_eq_one_of_notMem_genericPoints k f
     hdim (U := genericPoints Z) le_rfl fun hg => hiso z ⟨hz, ?_⟩
   have hcomp : ({z} : Set Z) ∈ irreducibleComponents Z := by
-    rwa [genericPoints, Set.mem_setOf_eq, hz.closure_eq] at hg
+    rwa [genericPoints, Set.mem_ofPred_eq, hz.closure_eq] at hg
   have heq : ({z} : Set Z)ᶜ = ⋃ C ∈ irreducibleComponents Z \ {({z} : Set Z)}, C := by
     ext y
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_iUnion, Set.mem_diff,
+    simp only [Set.mem_compl_iff, Set.mem_singleton_iff, Set.mem_iUnion, Set.mem_sdiff,
       exists_prop]
     constructor
     · intro hyz
@@ -146,7 +146,7 @@ theorem ringKrullDim_stalk_eq_one_of_forall_not_isClopen (f : Z ⟶ Spec (.of k)
     · rintro ⟨C, ⟨hC, hCz⟩, hyC⟩ rfl
       exact hCz (hcomp.eq_of_subset hC.1 (Set.singleton_subset_iff.mpr hyC)).symm
   rw [← isClosed_compl_iff, heq]
-  exact ((NoetherianSpace.finite_irreducibleComponents).subset Set.diff_subset).isClosed_biUnion
+  exact ((NoetherianSpace.finite_irreducibleComponents).subset Set.sdiff_subset).isClosed_biUnion
     fun C hC => isClosed_of_mem_irreducibleComponents C hC.1
 
 end LocalRings
@@ -245,19 +245,19 @@ theorem isClopen_singleton_image_and_preimage_eq [UniversallyClosed c]
   have hiso : IsIso c.appTop := isIso_app_of_isIso_unitToPushforwardObjUnit c hO ⊤
   let t : Γ(Y, ⊤) := inv c.appTop e
   have ht : c.appTop t = e := by
-    show (inv c.appTop ≫ c.appTop) e = e
+    change (inv c.appTop ≫ c.appTop) e = e
     rw [IsIso.inv_hom_id]
     rfl
   let T : Y.Opens := Y.basicOpen t
   have hT : (c ⁻¹ᵁ T : Set X) = {x} := by
-    show ((c ⁻¹ᵁ Y.basicOpen t : X.Opens) : Set X) = {x}
+    change ((c ⁻¹ᵁ Y.basicOpen t : X.Opens) : Set X) = {x}
     rw [Scheme.preimage_basicOpen_top, ht, he]
     rfl
   have hcl : IsClosed ({c x} : Set Y) := by
     rw [← Set.image_singleton]
     exact c.isClosedMap _ hx.isClosed
   have hxT : c x ∈ (T : Set Y) := by
-    show x ∈ (c ⁻¹ᵁ T : Set X)
+    change x ∈ (c ⁻¹ᵁ T : Set X)
     rw [hT]
     rfl
   let W : Y.Opens := T ⊓ ⟨{c x}ᶜ, hcl.isOpen_compl⟩
@@ -487,8 +487,8 @@ theorem eq_bot_of_subset_isolatedPoints [IsProper (c ≫ g)] [IsProper g]
 omit [Field k] in
 /-- A point isolated in an open and closed subset is isolated in the whole space. -/
 theorem isClopen_singleton_of_isClopen_singleton_subtype {U : Set X} (hU : IsClopen U) {z : U}
-    (hz : IsClopen ({z} : Set U)) : IsClopen ({z.1} : Set X) := by
-  have h : ({z.1} : Set X) = Subtype.val '' ({z} : Set U) := by simp
+    (hz : IsClopen ({z} : Set U)) : IsClopen ({z.val} : Set X) := by
+  have h : ({z.val} : Set X) = Subtype.val '' ({z} : Set U) := by simp
   rw [h]
   exact isClopen_image_subtypeVal hU hz
 

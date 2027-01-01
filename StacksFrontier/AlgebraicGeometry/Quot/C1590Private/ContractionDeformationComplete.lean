@@ -202,7 +202,7 @@ theorem flat_of_flat_adicBaseChange {Y : Scheme.{u}} (fY : Y ⟶ Spec (.of Λ)) 
   have himg : IsClosed (fY.base '' Wᶜ) := fY.isClosedMap _ hW.isClosed_compl
   have hempty : fY.base '' Wᶜ = ∅ := by
     by_contra hne
-    obtain ⟨_, ⟨y, hy, rfl⟩⟩ := Set.nonempty_iff_ne_empty.2 hne
+    obtain ⟨_, ⟨y, hy, rfl⟩⟩ := Set.ne_empty_iff_nonempty.1 hne
     have hcp : IsLocalRing.closedPoint Λ ∈ fY.base '' Wᶜ :=
       himg.closure_subset_iff.2 (Set.singleton_subset_iff.2 ⟨y, hy, rfl⟩)
         (IsLocalRing.specializes_closedPoint (fY y)).mem_closure

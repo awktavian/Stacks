@@ -227,10 +227,11 @@ theorem isEquivalence_smallEtalePullback (f : X ⟶ Y) (hf : IsIntegralHom B S h
   -- on points (Stacks 03MW, Stacks 03MH).
   have hint := isIntegralHom_projection_app B S hS f hf
   have hbij : ∀ V : SpacesEtale B S hS Y, Function.Bijective (pointsMap B S hS
-      ((spacesBaseChange B S hS f).functor.obj V).1.left.1
+      ((spacesBaseChange B S hS f).functor.obj V).obj.left.obj
       ((spacesBaseChange B S hS f).projection.app V).hom) := fun V ↦
-    ⟨injective_pointsMap_of_universallyInjective B S hS V.1.left.2
-        (universallyInjective_of_isPullback B S hS X.2 V.1.left.2 Y.2 f.hom V.1.hom.hom hinj
+    ⟨injective_pointsMap_of_universallyInjective B S hS V.obj.left.property
+        (universallyInjective_of_isPullback B S hS X.property V.obj.left.property Y.property f.hom
+            V.obj.hom.hom hinj
           (AlgebraicSpaces.isPullback_hom B S hS ((spacesBaseChange B S hS f).isPullback V))),
       isSurjective_of_isPullback B S hS ((spacesBaseChange B S hS f).isPullback V).flip hsurj⟩
   have := comparisonFunctor_full B S hS X
@@ -243,7 +244,7 @@ theorem isEquivalence_smallEtalePullback (f : X ⟶ Y) (hf : IsIntegralHom B S h
     (smallEtalePullbackComparisonIso B S hS f hf) fun V hV ↦
       (essImage_comparisonFunctor_iff B S hS Y V).2 <|
         isRepresentable_target_of_isIntegralHom_of_bijective B S hS
-          ((spacesBaseChange B S hS f).functor.obj V).1.left.2 V.1.left.2
+          ((spacesBaseChange B S hS f).functor.obj V).obj.left.property V.obj.left.property
           ((spacesBaseChange B S hS f).projection.app V).hom (hint V) (hbij V)
           ((essImage_comparisonFunctor_iff B S hS X _).1 hV)
 
@@ -262,23 +263,23 @@ theorem isEquivalence_affineEtalePullback (f : X ⟶ Y) (hf : IsIntegralHom B S 
     (hinj : UniversallyInjective B S hS f.hom) (hsurj : IsSurjective B S hS f.hom) :
     (affineEtalePullback B S hS f hf).IsEquivalence := by
   have := isEquivalence_smallEtalePullback B S hS f hf hinj hsurj
-  refine isEquivalence_of_restriction (AffineEtale.inclusion B S hS Y.1)
-    (AffineEtale.inclusion B S hS X.1) _ (smallEtalePullback B S hS f hf)
+  refine isEquivalence_of_restriction (AffineEtale.inclusion B S hS Y.obj)
+    (AffineEtale.inclusion B S hS X.obj) _ (smallEtalePullback B S hS f hf)
     (affineEtalePullbackInclusionIso B S hS f hf) fun U hU ↦ ?_
-  refine (essImage_affineEtaleInclusion_iff B S hS Y.1 U).2 ?_
+  refine (essImage_affineEtaleInclusion_iff B S hS Y.obj U).2 ?_
   refine (isAffineSpace_comparisonFunctor_iff B S hS Y U).1 ?_
   -- The base change is affine, read on the spaces-étale site.
   have hW : IsAffineSpace B S hS ((spacesBaseChange B S hS f).functor.obj
-      ((comparisonFunctor B S hS Y).obj U)).1.left.1 := by
+      ((comparisonFunctor B S hS Y).obj U)).obj.left.obj := by
     obtain ⟨T, hT, ⟨e⟩⟩ := (isAffineSpace_comparisonFunctor_iff B S hS X _).2
-      ((essImage_affineEtaleInclusion_iff B S hS X.1 _).1 hU)
+      ((essImage_affineEtaleInclusion_iff B S hS X.obj _).1 hU)
     exact ⟨T, hT, ⟨((SpacesEtale.toSpaces B S hS X ⋙
       ObjectProperty.ι
         (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u => IsAlgebraicSpace B S hS F)).mapIso
         ((smallEtalePullbackComparisonIso B S hS f hf).app U)).symm ≪≫ e⟩⟩
   have hP := ((spacesBaseChange B S hS f).functor.obj
-    ((comparisonFunctor B S hS Y).obj U)).1.left.2
-  have hV := ((comparisonFunctor B S hS Y).obj U).1.left.2
+    ((comparisonFunctor B S hS Y).obj U)).obj.left.property
+  have hV := ((comparisonFunctor B S hS Y).obj U).obj.left.property
   exact isAffineSpace_of_isSurjective_of_universallyClosed_of_isAffineSpace B S hS
     ((spacesBaseChange B S hS f).projection.app _).hom hP hV
     (isSurjective_of_isPullback B S hS ((spacesBaseChange B S hS f).isPullback _).flip hsurj)

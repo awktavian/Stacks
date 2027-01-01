@@ -56,6 +56,9 @@ along that composite have the same unit.
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -111,11 +114,11 @@ variable {A C D X Y : AlgebraicSpaces B S hS}
 /-- The structure map along which étale restriction of modules along an étale `f : X ⟶ Y` is
 taken: the identity of the structure sheaf of `X`. -/
 def etaleRestrictionRingMap (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) :
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⟶
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) ⟶
       ((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleRingedSite B S hS X.1 X.2).J
-          (smallEtaleRingedSite B S hS Y.1 Y.2).J).obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O) :=
+          (smallEtaleRingedSite B S hS X.obj X.property).J
+          (smallEtaleRingedSite B S hS Y.obj Y.property).J).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O) :=
   𝟙 _
 
 /-- Étale restriction of modules is the pushforward of sheaves of modules along
@@ -129,7 +132,7 @@ theorem pushforward_etaleRestrictionRingMap (f : X ⟶ Y) (hf : IsEtale B S hS f
 /-- Reading a section of an inverse image along an étale morphism is
 `modulePullbackIsoEtaleModulePullback` evaluated on that section. -/
 theorem etaleSect_eq (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj)
     (m : ((modulePullback B S hS f).obj M).val.obj (op U)) :
     QuasiCoherentDescent.etaleSect B S hS f hf M U m =
       ((modulePullbackIsoEtaleModulePullback B S hS f hf).hom.app M).val.app (op U) m :=
@@ -144,10 +147,12 @@ variable (h : D ⟶ A) (g : A ⟶ C) (hh : IsEtale B S hS h.hom) (hg : IsEtale B
 the étale topologies of the small étale sites. -/
 local instance smallEtaleRingedSite_isContinuous_smallEtalePostcomp_comp :
     (smallEtalePostcomp B S hS h hh ⋙ smallEtalePostcomp B S hS g hg).IsContinuous
-      (smallEtaleRingedSite B S hS D.1 D.2).J (smallEtaleRingedSite B S hS C.1 C.2).J :=
+      (smallEtaleRingedSite B S hS D.obj D.property).J (smallEtaleRingedSite B S hS C.obj
+          C.property).J :=
   Functor.isContinuous_comp (smallEtalePostcomp B S hS h hh)
-    (smallEtalePostcomp B S hS g hg) (smallEtaleRingedSite B S hS D.1 D.2).J
-    (smallEtaleRingedSite B S hS A.1 A.2).J (smallEtaleRingedSite B S hS C.1 C.2).J
+    (smallEtalePostcomp B S hS g hg) (smallEtaleRingedSite B S hS D.obj D.property).J
+    (smallEtaleRingedSite B S hS A.obj A.property).J (smallEtaleRingedSite B S hS C.obj
+        C.property).J
 
 /-- Postcomposition of charts composes: postcomposing along `h` and then along `g` is
 postcomposing along `h ≫ g`, as functors between the small étale sites. -/
@@ -158,20 +163,20 @@ theorem smallEtalePostcomp_comp :
 
 /-- The structure map along which étale restriction along a composite of charts is taken. -/
 def etaleRestrictionRingMapComp :
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS D.1 D.2).O) ⟶
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS D.obj D.property).O) ⟶
       ((smallEtalePostcomp B S hS h hh ⋙
             smallEtalePostcomp B S hS g hg).sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleRingedSite B S hS D.1 D.2).J
-          (smallEtaleRingedSite B S hS C.1 C.2).J).obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS C.1 C.2).O) :=
+          (smallEtaleRingedSite B S hS D.obj D.property).J
+          (smallEtaleRingedSite B S hS C.obj C.property).J).obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS C.obj C.property).O) :=
   𝟙 _
 
 /-- The two structure maps of an iterated étale restriction agree: both are the identity. -/
 theorem etaleRestrictionRingMap_comp :
     etaleRestrictionRingMap B S hS h hh ≫
         ((smallEtalePostcomp B S hS h hh).sheafPushforwardContinuous RingCat.{u}
-          (smallEtaleRingedSite B S hS D.1 D.2).J
-          (smallEtaleRingedSite B S hS A.1 A.2).J).map
+          (smallEtaleRingedSite B S hS D.obj D.property).J
+          (smallEtaleRingedSite B S hS A.obj A.property).J).map
             (etaleRestrictionRingMap B S hS g hg) =
       etaleRestrictionRingMapComp B S hS h g hh hg :=
   rfl
@@ -189,8 +194,8 @@ def etaleModulePullbackComp :
         (etaleRestrictionRingMapComp B S hS h g hh hg))
 
 /-- Iterated étale restriction is restriction along the composite, on sections. -/
-theorem etaleModulePullbackComp_hom_app_val_app (M : Modules.{u, u} B S hS C.1 C.2)
-    (U : SmallEtale B S hS D.1)
+theorem etaleModulePullbackComp_hom_app_val_app (M : Modules.{u, u} B S hS C.obj C.property)
+    (U : SmallEtale B S hS D.obj)
     (m : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj
       (op ((smallEtalePostcomp B S hS h hh).obj U))) :
     ((etaleModulePullbackComp B S hS h g hh hg hhg).hom.app M).val.app (op U) m = m :=
@@ -244,8 +249,8 @@ theorem modulePullbackCompIso_hom_comp_etaleRestriction
 
 /-- Étale restriction of a morphism of modules is that morphism read over the composite
 chart. -/
-theorem etaleModulePullback_map_val_app {M N : Modules.{u, u} B S hS A.1 A.2} (φ : M ⟶ N)
-    (U : SmallEtale B S hS D.1)
+theorem etaleModulePullback_map_val_app {M N : Modules.{u, u} B S hS A.obj A.property} (φ : M ⟶ N)
+    (U : SmallEtale B S hS D.obj)
     (m : ((etaleModulePullback.{u, u} B S hS h hh).obj M).val.obj (op U)) :
     ((etaleModulePullback.{u, u} B S hS h hh).map φ).val.app (op U) m =
       φ.val.app (op ((smallEtalePostcomp B S hS h hh).obj U)) m := rfl

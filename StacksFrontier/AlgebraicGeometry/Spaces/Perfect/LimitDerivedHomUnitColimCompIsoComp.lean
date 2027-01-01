@@ -42,6 +42,9 @@ compatibility is proved nowhere.
 * [Stacks Project, Tag 06YS](https://stacks.math.columbia.edu/tag/06YS)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -50,8 +53,6 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] RingedSite.hasSheafCompose_forget₂_ringCat
 

@@ -38,6 +38,8 @@ implicit-reducible, as in
 otherwise instance search for them exceeds its budget at these concrete ringed topoi.
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasLeftDerivedFunctor_toZariskiSmallModel
+
 @[expose] public noncomputable section
 
 attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf

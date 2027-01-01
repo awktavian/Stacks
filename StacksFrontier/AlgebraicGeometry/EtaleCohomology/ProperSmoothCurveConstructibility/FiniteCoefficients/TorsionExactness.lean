@@ -152,7 +152,7 @@ theorem prop_map_freeQuotient (h₁ : P (Φ.obj (ModuleCat.of Λ (Λ ⧸ Ideal.s
       { toFun := fun a ↦ ⟨Pi.single 0 a, by
           funext i
           simp [π, LinearMap.funLeft, (Fin.succ_ne_zero i)]⟩
-        invFun := fun x ↦ x.1 0
+        invFun := fun x ↦ x.val 0
         map_add' := fun a b ↦ by ext1; simp [Pi.single_add]
         map_smul' := fun c a ↦ by ext1; simp [Pi.single_smul']
         left_inv := fun a ↦ by simp
@@ -161,7 +161,7 @@ theorem prop_map_freeQuotient (h₁ : P (Φ.obj (ModuleCat.of Λ (Λ ⧸ Ideal.s
           funext i
           refine Fin.cases ?_ (fun j ↦ ?_) i
           · simp
-          · have : x.1 j.succ = 0 := congr_fun x.2 j
+          · have : x.val j.succ = 0 := congr_fun x.property j
             simp [Fin.succ_ne_zero, this] }
     exact P.prop_of_iso (Φ.mapIso e.toModuleIso) h₁
 
@@ -175,7 +175,7 @@ theorem prop_map_of_nsmul_eq_zero [IsNoetherianRing Λ]
   obtain ⟨k, p, hp⟩ := exists_surjective_freeQuotient (Λ := Λ) ℓ M h
   have hK : ∀ x : LinearMap.ker p, ℓ • x = 0 := fun x ↦ by
     ext1
-    exact nsmul_freeQuotient ℓ k x.1
+    exact nsmul_freeQuotient ℓ k x.val
   obtain ⟨k', q, hq⟩ := exists_surjective_freeQuotient (Λ := Λ) ℓ (LinearMap.ker p) hK
   have hS₁ := hΦ (LinearMap.shortExact_shortComplexKer hp) (nsmul_freeQuotient ℓ k)
   have hS₂ := hΦ (LinearMap.shortExact_shortComplexKer hq) (nsmul_freeQuotient ℓ k')

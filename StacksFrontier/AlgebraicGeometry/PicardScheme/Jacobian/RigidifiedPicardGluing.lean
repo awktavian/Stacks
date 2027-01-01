@@ -277,7 +277,7 @@ isomorphism and of its inverse compose to the identity. -/
 private theorem comp_eq_id_of_pullHom_section_eq
     (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
     {T : Over S} {L' M' : (bc f T).Modules}
-    (hL' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L')
+    (hL' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property L')
     (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ≅
       (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
     {U : Over S} (g : U ⟶ T)
@@ -301,8 +301,8 @@ private theorem comp_eq_id_of_pullHom_section_eq
 private theorem exists_pullHom_eq_sectionRestrict
     (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
     {T : Over S} (L' M' : (bc f T).Modules)
-    (hL' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L')
-    (hM' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M')
+    (hL' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property L')
+    (hM' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property M')
     (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ≅
       (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
     {U : Over S} (g : U ⟶ T)
@@ -357,8 +357,8 @@ private theorem pullHom_section_pullHom_bcMap {T : Over S} {L' M' : (bc f T).Mod
 private theorem pullHom_eq_of_pullHom_section_eq
     (hOiso : ∀ U : Over S, IsIso (bcProj f U).toLRSHom.toHom.c)
     {T : Over S} (L' M' : (bc f T).Modules)
-    (hL' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 L')
-    (hM' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M')
+    (hL' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property L')
+    (hM' : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property M')
     (β : (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj L' ⟶
       (modulePullbackPseudofunctor.map (bcSection f σ hσ T).op.toLoc).toFunctor.obj M')
     {ι : Type*} {U : ι → Over S} (g : ∀ i, U i ⟶ T)
@@ -389,7 +389,7 @@ private theorem pullHom_eq_of_pullHom_section_eq
     refine (Stacks.Picard.bijective_pullHom_section' (bcMap f (b₁ ≫ g i₁))
       (bcMap f (b₁ ≫ g i₁)) (bcProj f W) (bcSection f σ hσ W) hsecW (hOiso W)
       L' M' hL' hM' eW _ _ rfl rfl).injective ?_
-    show pullHom _ (bcSection f σ hσ W) _ _ rfl rfl = pullHom _ (bcSection f σ hσ W) _ _ rfl rfl
+    change pullHom _ (bcSection f σ hσ W) _ _ rfl rfl = pullHom _ (bcSection f σ hσ W) _ _ rfl rfl
     rw [pullHom_section_pullHom_bcMap f σ hσ β (g i₁) b₁ _ rfl (ψ i₁) (hψ i₁),
       pullHom_section_pullHom_bcMap f σ hσ β (g i₂) b₂ _ hb.symm (ψ i₂) (hψ i₂)]
   have hl₁ : hpbbc.lift a₁ a₂ (by rw [ha₁, ha₂]) ≫ bcMap f b₁ = a₁ := hpbbc.lift_fst _ _ _
@@ -418,10 +418,10 @@ theorem eq_zero_of_section_eq_zero
     (hloc : ∀ i, Stacks.Picard.schemePullbackClass (bcMap f (g i)) c = 0) :
     c = 0 := by
   classical
-  have hLinv : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2
+  have hLinv : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property
       (Stacks.Picard.picardRepresentative (bc f T).toRingedSpace c).obj :=
     (Stacks.Picard.picardRepresentative (bc f T).toRingedSpace c).property
-  have hOinv : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2
+  have hOinv : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.property
       (SheafOfModules.unit (bc f T).ringCatSheaf) :=
     Stacks.SheafOfModules.isInvertible_unit _ _
   obtain ⟨β⟩ := Stacks.Picard.nonempty_pullHomIso_of_schemePullbackClass_eq_zero
@@ -527,7 +527,7 @@ private theorem exists_quasicoherentDescentData
         (Stacks.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).obj) := by
   classical
   have hLinv : ∀ i, Stacks.SheafOfModules.IsInvertible (bc f (U i)).presheaf
-      (bc f (U i)).ringCatSheaf.2
+      (bc f (U i)).ringCatSheaf.property
       (Stacks.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).obj := fun i =>
     (Stacks.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).property
   refine ⟨⟨(Pseudofunctor.DescentData'.toDescentDataFunctor modulePullbackPseudofunctor
@@ -585,11 +585,13 @@ theorem exists_glue
   have h𝒰 : (bcHypercover f g).presieve₀ ∈ Scheme.fpqcPrecoverage.{u} (bc f T) := hfpqc
   obtain ⟨M, hMqc, hMiso⟩ :=
     Stacks.Picard.exists_isQuasicoherent_nonempty_iso_component (bcHypercover f g) h𝒰 D
-  have hMinv : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f T).ringCatSheaf.2 M := by
+  have hMinv : Stacks.SheafOfModules.IsInvertible (bc f T).presheaf (bc f
+      T).ringCatSheaf.property M := by
     refine Stacks.Picard.isInvertible_of_pullback_fpqcCover M hMqc ⟨bcHypercover f g, h𝒰⟩
       fun i => Stacks.Picard.isInvertible_of_iso (((hMiso i).some.trans (hD i).some).symm)
         (Stacks.Picard.picardRepresentative (bc f (U i)).toRingedSpace (x i)).property
-  refine ⟨Stacks.SheafOfModules.picardClass (bc f T).presheaf (bc f T).ringCatSheaf.2 M hMinv,
+  refine ⟨Stacks.SheafOfModules.picardClass (bc f T).presheaf
+      (bc f T).ringCatSheaf.property M hMinv,
     fun i => ?_⟩
   exact (Stacks.Picard.pullbackClass_classOf (bcMap f (g i)).toLRSHom.toShHom M hMinv).trans
     (((Stacks.SheafOfModules.picardClass_eq_iff _ _ _ _ _ _).2

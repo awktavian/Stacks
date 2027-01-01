@@ -152,7 +152,7 @@ theorem eq_id_of_whiskerRight_comp_derivedDualEvaluation
   have hc' : ((derivedTensorProductFunctor (ringedSite Rc)).map c).app K ≫
       RingedSite.derivedDualEvaluation (ringedSite Rc) K =
         RingedSite.derivedDualEvaluation (ringedSite Rc) K := hc
-  show c = 𝟙 (RingedSite.derivedDual (ringedSite Rc) K)
+  change c = 𝟙 (RingedSite.derivedDual (ringedSite Rc) K)
   refine (RingedSite.derivedCurryHomEquiv (ringedSite Rc)
       (RingedSite.derivedDual (ringedSite Rc) K) K
       (RingedSite.derivedStructureSheaf (ringedSite Rc))).injective ?_
@@ -191,15 +191,9 @@ private lemma derivedSheafHomGlobalSectionsEquiv_symm_derivedIdentitySection :
           (((RingedSite.derivedSheafHomBifunctor (ringedSite Rc)).obj (op K)).obj K)).symm
             (RingedSite.derivedIdentitySection (ringedSite Rc) K)) =
       𝟙 K := by
-  have key : ∀ L : DerivedCategory (SheafOfModules.{u} (Tensor.ringSheaf.{u, u, u} Rc)),
-      RingedSite.derivedSheafHomGlobalSectionsEquiv (ringedSite Rc) L L
-          ((RingedSite.derivedStructureSheafGlobalSectionsEquiv (ringedSite Rc)
-            (((RingedSite.derivedSheafHomBifunctor (ringedSite Rc)).obj (op L)).obj L)).symm
-              (RingedSite.derivedIdentitySection (ringedSite Rc) L)) =
-        𝟙 L := fun L => by
-    rw [RingedSite.derivedIdentitySection_eq (ringedSite Rc) L, AddEquiv.symm_apply_apply]
-    exact AddEquiv.apply_symm_apply _ _
-  exact key K
+  rw [RingedSite.derivedIdentitySection_eq (ringedSite Rc) K, AddEquiv.symm_apply_apply]
+  simp only [AddEquiv.apply_symm_apply]
+  rfl
 
 /-- **The first triangle identity, from the two equations it reduces to.** Write
 `c₈ = derivedTensorDualToSheafHom Rc K K` for the comparison of Stacks 08I1,

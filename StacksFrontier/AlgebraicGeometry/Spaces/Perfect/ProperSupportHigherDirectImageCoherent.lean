@@ -30,11 +30,13 @@ and `higherDirectImageCompOfAcyclic` (Stacks 0734).
 * [Stacks Project, Tag 08GC](https://stacks.math.columbia.edu/tag/08GC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -49,12 +51,13 @@ with `Y` locally Noetherian, and let `𝓕` be a coherent `𝒪_X`-module with s
 theorem isCoherent_rightDerived_modulePushforward_of_properSupport
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
-    (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F))
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
+    (hsupp : HasProperSupport B S hS X.property Y.property f.hom hf
+        ((SheafOfModules.toSheaf _).obj F))
     (p : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived p).obj F) :=
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived p).obj F) :=
   isCoherent_rightDerived_modulePushforward_of_hasProperSupport_of_isQuasicoherent B S hS f hf hY F
     hF hsupp (coherentHigherDirectImageOfProper_of_isLocallyNoetherian B S hS Y hY)
     (higherDirectImageCompOfAcyclic f) p

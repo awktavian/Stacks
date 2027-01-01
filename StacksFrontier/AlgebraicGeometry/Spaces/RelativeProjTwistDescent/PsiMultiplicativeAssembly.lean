@@ -295,7 +295,7 @@ pulled-back unit**: for `u : T ⟶ X`, the unit of `u^*𝒜`
 (`AlgebraicGeometry.Space.etalePointAlgebra`) is `𝒪 ≅ u^*𝒪_X ⟶ u^*𝒜_0`. -/
 theorem oneHom_etalePointAlgebra
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS Y))
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ Y.1) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ Y.obj) :
     SheafOfModules.GradedAlgebra.oneHom (etalePointAlgebra A T f) =
       (modulePullbackUnitIso B S hS (pointHom f)).inv ≫
         (modulePullback B S hS (pointHom f)).map (SheafOfModules.GradedAlgebra.oneHom A) :=
@@ -389,7 +389,7 @@ the pulled-back unit (`AlgebraicGeometry.Space.oneHom_etalePointAlgebra`). -/
 theorem zariskiReadingIsoOneCompat_modulePullbackUnitIso_inv_comp_map_oneHom
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
     (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite) (T : BigFppfOver B S hS)
-    (f : yoneda.obj T ⟶ X.1) :
+    (f : yoneda.obj T ⟶ X.obj) :
     ZariskiReadingIsoOneCompat B S hS T (etalePointAlgebra A T f)
       (isQuasicoherentOnSite_etalePointAlgebra_piece A hA f 0)
       ((modulePullbackUnitIso B S hS (pointHom f)).inv ≫
@@ -424,7 +424,7 @@ def psiSourceMul (i j : ℤ) :
   (modulePullbackTensorIso s.site s.base s.containsBase s.relativeProjSpaceHom
       (s.shrink.algebra.piece i) (s.shrink.algebra.piece j)).inv ≫
     (modulePullback s.site s.base s.containsBase s.relativeProjSpaceHom).map
-      ((modulesTensorObjIso s.site s.base s.containsBase s.space.1 s.space.2
+      ((modulesTensorObjIso s.site s.base s.containsBase s.space.obj s.space.property
           (s.shrink.algebra.piece i) (s.shrink.algebra.piece j)).hom ≫
         SheafOfModules.GradedAlgebra.mulSheaf s.shrink.algebra i j)
 

@@ -44,6 +44,9 @@ restrictions to an open covering of the base ([Stacks, Tag 06VK]).
 * [Stacks Project, Tag 06VK](https://stacks.math.columbia.edu/tag/06VK)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -144,25 +147,24 @@ def openRestrictAdjunction : openRestrict 𝒮 hS hT g ⊣ openPushforward 𝒮 
       exact h)
 
 /-- The restriction `j^*` is additive. -/
-instance additive_openRestrict : (openRestrict 𝒮 hS hT g).Additive where
+theorem additive_openRestrict : (openRestrict 𝒮 hS hT g).Additive where
   map_add := rfl
 
+attribute [local instance] Stacks.Adequate.additive_openRestrict
+
 /-- The restriction `j^*` preserves finite limits. -/
-instance preservesFiniteLimits_openRestrict : PreservesFiniteLimits (openRestrict 𝒮 hS hT g) :=
+theorem preservesFiniteLimits_openRestrict : PreservesFiniteLimits (openRestrict 𝒮 hS hT g) :=
   @SheafOfModules.preservesFiniteLimits_pushforward _ _ _ _ (Over.map (ambientHom 𝒮 hS hT g))
     (BigSite.ofAmbient 𝒮 T hT).topology (BigSite.ofAmbient 𝒮 S hS).topology
     (isContinuous_overMap_ofAmbient 𝒮 hS hT g) (BigSite.ofAmbient 𝒮 T hT).structureSheaf
     (BigSite.ofAmbient 𝒮 S hS).structureSheaf (𝟙 _)
 
+attribute [local instance] Stacks.Adequate.preservesFiniteLimits_openRestrict
+
 /-- The restriction `j^*` preserves colimits indexed by categories in `Type`. -/
 instance preservesColimits_openRestrict :
     PreservesColimitsOfSize.{0, 0} (openRestrict 𝒮 hS hT g) :=
   (openRestrictAdjunction 𝒮 hS hT g).leftAdjoint_preservesColimits
-
-/-- The restriction `j^*` preserves finite colimits. -/
-instance preservesFiniteColimits_openRestrict :
-    PreservesFiniteColimits (openRestrict 𝒮 hS hT g) :=
-  PreservesColimitsOfSize.preservesFiniteColimits _
 
 /-- **Restriction to the big site over `T` carries K-injective complexes to K-injective
 complexes** ([Stacks, Tag 08FI]): it is restriction along `Over.map` between two slices of one
@@ -176,7 +178,7 @@ theorem isKInjective_openRestrict
   have hs : EssentiallySmall.{u} (Over (base 𝒮 S hS)) :=
     (BigSite.ofAmbient 𝒮 S hS).essentiallySmall_category
   have hs' : EssentiallySmall.{u} (Over (Over.mk (ambientHom 𝒮 hS hT g))) := by
-    show EssentiallySmall.{u} (CostructuredArrow (𝟭 _) _)
+    change EssentiallySmall.{u} (CostructuredArrow (𝟭 _) _)
     infer_instance
   exact Stacks.Cohomology.Localization.isKInjective_restriction_overMap_of_essentiallySmall
     (siteTopology τ 𝒮) (ambientHom 𝒮 hS hT g) (BigSite.ofAmbient 𝒮 S hS).topology

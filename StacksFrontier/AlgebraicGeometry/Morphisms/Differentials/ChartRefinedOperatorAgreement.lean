@@ -75,7 +75,7 @@ theorem order_section_of_isDiffOpOfOrder {X Z : Scheme.{u}} (p : X ⟶ Z) {M M' 
 quasi-separated open `U`, restriction of the sections of a quasi-coherent module to an open `V`
 which is the principal open of `s : Γ(X, U)` realizes them as the localization away from `s`. -/
 theorem isLocalizedModule_restriction_of_eq_basicOpen {X : Scheme.{u}} (M : X.Modules)
-    [M.IsQuasicoherent] {U : X.Opens} (hU : IsCompact U.1) (hU' : IsQuasiSeparated U.1)
+    [M.IsQuasicoherent] {U : X.Opens} (hU : IsCompact U.carrier) (hU' : IsQuasiSeparated U.carrier)
     (s : Γ(X, U)) {V : X.Opens} (hV : X.basicOpen s = V) (i : V ⟶ U) :
     letI : Module Γ(X, U) Γ(M, V) := Module.compHom _ (X.presheaf.map i.op).hom
     IsLocalizedModule.Away s (Scheme.Modules.restrictionLinearMap M i) := by
@@ -116,9 +116,9 @@ theorem rawOp_ext_of_restriction (c e : Chart a b) (s : Γ(pullback a b, c.ι.op
     (P Q : {D : DiffOp.RawOp M M' e.ι.opensRange //
       DiffOp.IsDiffOpOfOrder (pullback.snd a b).relativeStructureSheafMap k D})
     (hres : ∀ x : Γ(M, c.ι.opensRange),
-      P.1 (Over.mk (𝟙 _)) (M.presheaf.map (homOfLE hle).op x) =
-        Q.1 (Over.mk (𝟙 _)) (M.presheaf.map (homOfLE hle).op x)) :
-    P.1 = Q.1 := by
+      P.val (Over.mk (𝟙 _)) (M.presheaf.map (homOfLE hle).op x) =
+        Q.val (Over.mk (𝟙 _)) (M.presheaf.map (homOfLE hle).op x)) :
+    P.val = Q.val := by
   let : Algebra Γ(pullback a b, c.ι.opensRange) Γ(pullback a b, e.ι.opensRange) :=
     ((pullback a b).presheaf.map (homOfLE hle).op).hom.toAlgebra
   let : Module Γ(pullback a b, c.ι.opensRange) Γ(M, e.ι.opensRange) :=
@@ -130,17 +130,17 @@ theorem rawOp_ext_of_restriction (c e : Chart a b) (s : Γ(pullback a b, c.ι.op
     isLocalizedModule_restriction_of_eq_basicOpen M
       c.isAffineOpen_opensRange_ι.isCompact c.isAffineOpen_opensRange_ι.isQuasiSeparated
       s he (homOfLE hle)
-  have key : (P.1 (Over.mk (𝟙 _))).toIntLinearMap = (Q.1 (Over.mk (𝟙 _))).toIntLinearMap :=
+  have key : (P.val (Over.mk (𝟙 _))).toIntLinearMap = (Q.val (Over.mk (𝟙 _))).toIntLinearMap :=
     AffineDiffOp.order_ext_localized (Submonoid.powers s)
       (Scheme.Modules.restrictionLinearMap M (homOfLE hle))
       (fun r ↦ injective_smul_powers_of_eq_basicOpen M' s he (homOfLE hle) r)
-      (order_section_of_isDiffOpOfOrder (pullback.snd a b) P.1 P.2 (𝟙 _) (homOfLE hle) _
+      (order_section_of_isDiffOpOfOrder (pullback.snd a b) P.val P.property (𝟙 _) (homOfLE hle) _
         fun _ ↦ rfl)
-      (order_section_of_isDiffOpOfOrder (pullback.snd a b) Q.1 Q.2 (𝟙 _) (homOfLE hle) _
+      (order_section_of_isDiffOpOfOrder (pullback.snd a b) Q.val Q.property (𝟙 _) (homOfLE hle) _
         fun _ ↦ rfl)
       hres
   have gen : ∀ (T : Over e.ι.opensRange),
-      T.left = e.ι.opensRange → ∀ x, P.1 T x = Q.1 T x := by
+      T.left = e.ι.opensRange → ∀ x, P.val T x = Q.val T x := by
     rintro ⟨W, ⟨⟩, j⟩ hW x
     subst hW
     obtain rfl : j = 𝟙 _ := Subsingleton.elim _ _

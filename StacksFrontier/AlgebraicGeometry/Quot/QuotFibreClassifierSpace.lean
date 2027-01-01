@@ -40,8 +40,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local implicit_reducible] AlgebraicGeometry.Space.QuotSituation.toCoherentSituation
 
 namespace AlgebraicGeometry.Space
@@ -94,8 +92,8 @@ variable (D : QuotSituation B S hS)
 /-- The pullback of a surjection along a morphism of test schemes and an isomorphism is a
 surjection. -/
 theorem epi_pullMapOf {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {M : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M' : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {M : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M' : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (α : (modulePullback B S hS (D.relativeMap h)).obj M ⟶ M') [IsIso α]
     (v : D.baseChangeModule T ⟶ M) (hv : Epi v) : Epi (D.pullMapOf h α v) := by
   rw [pullMapOf_def]
@@ -106,8 +104,8 @@ theorem epi_pullMapOf {T' T : SchemesOver D.Y} (h : T' ⟶ T)
 
 /-- The homomorphism of inverse images attached to a surjection is a surjection. -/
 theorem epi_homOfPullMap {T' T : SchemesOver D.Y} (h : T' ⟶ T)
-    {G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2}
-    {M : Modules.{u, u} B S hS (D.space T').1 (D.space T').2}
+    {G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property}
+    {M : Modules.{u, u} B S hS (D.space T').obj (D.space T').property}
     (ψ : (modulePullback B S hS (D.relativeMap h)).obj G ≅ M)
     (v : D.baseChangeModule T' ⟶ M) (hv : Epi v) : Epi (D.homOfPullMap h ψ v) := by
   rw [homOfPullMap_def]
@@ -149,11 +147,11 @@ def fibrePoint (P : (D.fibreProduct y).val.obj) :
 /-- The points attached to the objects of the 2-fibre product are compatible with its
 morphisms. -/
 theorem fibrePoint_map {P' P : (D.fibreProduct y).val.obj} (m : P' ⟶ P) :
-    (D.fibrePoint y p c P').1 =
-      H.1.map ((D.fibreMapHom y m.a).base.left).op (D.fibrePoint y p c P).1 := by
-  refine (congrArg (fun z => ((D.fibrePointIso y p c).hom.app (op (D.fibreTest y P')) z).down.1)
+    (D.fibrePoint y p c P').val =
+      H.obj.map ((D.fibreMapHom y m.a).base.left).op (D.fibrePoint y p c P).val := by
+  refine (congrArg (fun z => ((D.fibrePointIso y p c).hom.app (op (D.fibreTest y P')) z).down.val)
     (D.fibreClassHom_map y (modulePushforwardCoherence B S hS) m)).trans ?_
-  exact congrArg (fun z => z.down.1)
+  exact congrArg (fun z => z.down.val)
     (NatTrans.naturality_apply (D.fibrePointIso y p c).hom (D.fibreOverHom y m).op
       (D.fibreClassHom y (modulePushforwardCoherence B S hS) P))
 
@@ -174,30 +172,30 @@ theorem fibreMapHom_base_left {P' P : (D.fibreProduct y).val.obj} (m : P' ⟶ P)
   rfl
 
 /-- **The section of `H` attached to an object of the 2-fibre product**, over its base. -/
-def fibreClassValue (P : (D.fibreProduct y).val.obj) : H.1.obj (op P.base) :=
-  H.1.map (eqToHom (D.fibreBaseEq y P).symm).op (D.fibrePoint y p c P).1
+def fibreClassValue (P : (D.fibreProduct y).val.obj) : H.obj.obj (op P.base) :=
+  H.obj.map (eqToHom (D.fibreBaseEq y P).symm).op (D.fibrePoint y p c P).val
 
 /-- **The sections attached to the objects of the 2-fibre product are compatible with its
 morphisms.** -/
 theorem fibreClassValue_map {P' P : (D.fibreProduct y).val.obj} (m : P' ⟶ P) :
-    D.fibreClassValue y p c P' = H.1.map m.hbase.op (D.fibreClassValue y p c P) := by
+    D.fibreClassValue y p c P' = H.obj.map m.hbase.op (D.fibreClassValue y p c P) := by
   rw [fibreClassValue, fibreClassValue, D.fibrePoint_map y p c m]
   have hcomp : eqToHom (D.fibreBaseEq y P').symm ≫ (D.fibreMapHom y m.a).base.left =
       m.hbase ≫ eqToHom (D.fibreBaseEq y P).symm := by
     rw [D.fibreMapHom_base_left y m]
     simp only [eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  calc H.1.map (eqToHom (D.fibreBaseEq y P').symm).op
-        (H.1.map ((D.fibreMapHom y m.a).base.left).op (D.fibrePoint y p c P).1)
-      = H.1.map (((D.fibreMapHom y m.a).base.left).op ≫ (eqToHom (D.fibreBaseEq y P').symm).op)
-          (D.fibrePoint y p c P).1 :=
-        (Functor.map_comp_apply H.1 ((D.fibreMapHom y m.a).base.left).op
+  calc H.obj.map (eqToHom (D.fibreBaseEq y P').symm).op
+        (H.obj.map ((D.fibreMapHom y m.a).base.left).op (D.fibrePoint y p c P).val)
+      = H.obj.map (((D.fibreMapHom y m.a).base.left).op ≫ (eqToHom (D.fibreBaseEq y P').symm).op)
+          (D.fibrePoint y p c P).val :=
+        (Functor.map_comp_apply H.obj ((D.fibreMapHom y m.a).base.left).op
           (eqToHom (D.fibreBaseEq y P').symm).op _).symm
-    _ = H.1.map ((eqToHom (D.fibreBaseEq y P).symm).op ≫ m.hbase.op)
-          (D.fibrePoint y p c P).1 := by
+    _ = H.obj.map ((eqToHom (D.fibreBaseEq y P).symm).op ≫ m.hbase.op)
+          (D.fibrePoint y p c P).val := by
         rw [← op_comp, ← op_comp, hcomp]
-    _ = H.1.map m.hbase.op (H.1.map (eqToHom (D.fibreBaseEq y P).symm).op
-          (D.fibrePoint y p c P).1) :=
-        Functor.map_comp_apply H.1 (eqToHom (D.fibreBaseEq y P).symm).op m.hbase.op _
+    _ = H.obj.map m.hbase.op (H.obj.map (eqToHom (D.fibreBaseEq y P).symm).op
+          (D.fibrePoint y p c P).val) :=
+        Functor.map_comp_apply H.obj (eqToHom (D.fibreBaseEq y P).symm).op m.hbase.op _
 
 /-- The identification of the two relative Hom functors of `y(V)` at a test scheme over its test
 scheme is the action of the relative Hom functor over the algebraic spaces over `X_V` along the
@@ -227,7 +225,7 @@ theorem epi_fibreClassHom (P : (D.fibreProduct y).val.obj) :
 /-- **The point attached to an object of the 2-fibre product lies in the locus of
 surjections.** -/
 theorem fibrePoint_mem (P : (D.fibreProduct y).val.obj) :
-    (D.fibrePoint y p c P).1 ∈
+    (D.fibrePoint y p c P).val ∈
       ((D.fibreHomSituation (D.fibreBase y)).surjLocus (modulePushforwardCoherence B S hS) p
         c).obj (op (D.fibreTest y P).left.left) := by
   refine (D.fibreHomSituation (D.fibreBase y)).mem_surjLocus_of_epi

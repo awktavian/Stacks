@@ -39,6 +39,10 @@ exterior power with scalars restricted to `A`, which carries no `𝒪_X`-action.
 * [Stacks Project, Tag 0G8H](https://stacks.math.columbia.edu/tag/0G8H)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

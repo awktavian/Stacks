@@ -142,23 +142,28 @@ the sections over the composite chart of `X`.
 This is `AlgebraicGeometry.Space.etaleModulePullback` on presheaves. -/
 noncomputable def etalePresheafPullback
     (Q : PresheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj) :
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj) :
     PresheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj :=
   let catX : Category (PresheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj) :=
     inferInstance
   let catX' : Category (PresheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X'.1 X'.2).O)).obj) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X'.obj X'.property).O)).obj) :=
     inferInstance
   @Functor.obj _ catX _ catX'
     (PresheafOfModules.pushforward.{u} (F := smallEtalePostcomp B S hS p hp)
       (𝟙 ((smallEtalePostcomp B S hS p hp).op ⋙
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj))) Q
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj))) Q
 
 /-- Raising the universe of the sections commutes with the étale pullback: both leave the
 underlying object of the site of a chart, and hence its ring of regular functions, unchanged. -/
-theorem uliftForPresentation_etaleModulePullback_val (F : Modules.{u, u} B S hS X.1 X.2) :
+theorem uliftForPresentation_etaleModulePullback_val (F : Modules.{u, u} B S hS X.obj X.property) :
     (SheafOfModules.uliftForPresentation ((etaleModulePullback B S hS p hp).obj F)).val =
       etalePresheafPullback B S hS p hp (SheafOfModules.uliftForPresentation F).val :=
   rfl
@@ -169,7 +174,7 @@ end Etale
 
 section IdChart
 
-variable (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (V : SmallEtale B S hS X.obj)
 
 /-- **Reading a Zariski open of a chart's scheme as an étale chart of the chart space and then
 composing with the structure morphism of the chart is reading it as an étale chart of `X`.**
@@ -178,32 +183,34 @@ This is the whole content of
 `AlgebraicGeometry.Space.restrictToChartScheme_eq_atIdEtaleChart`, and it holds definitionally:
 the structure morphism of the identity chart is an identity. -/
 theorem openChartFunctor_idEtaleChart_comp_smallEtalePostcomp :
-    openChartFunctor B S hS (chartSpace B S hS X V).1
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)) ⋙
+    openChartFunctor B S hS (chartSpace B S hS X V).obj
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)) ⋙
         smallEtalePostcomp B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V) =
-      openChartFunctor B S hS X.1 V :=
+      openChartFunctor B S hS X.obj V :=
   rfl
 
 /-- The sections on the Zariski opens of the identity chart of the chart space, of the étale
 pullback of a presheaf, are its sections on the Zariski opens of the chart of `X`. -/
 theorem chartZariskiPresheafOf_etalePresheafPullback
     (Q : PresheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj) :
-    chartZariskiPresheafOf B S hS (chartSpace B S hS X V).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj) :
+    chartZariskiPresheafOf B S hS (chartSpace B S hS X V).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
         (etalePresheafPullback B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V) Q) =
-      chartZariskiPresheafOf B S hS X.2 V Q :=
+      chartZariskiPresheafOf B S hS X.property V Q :=
   Functor.congr_obj
     (pushforward_id_comp_eq.{u, u}
-      (R := ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj)
+      (R := ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).obj)
       (G := smallEtalePostcomp B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V))
-      (K := openChartFunctor B S hS (chartSpace B S hS X V).1
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)))
-      (chartSchemeRestrictionRingHom B S hS (chartSpace B S hS X V).1
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))))
+      (K := openChartFunctor B S hS (chartSpace B S hS X V).obj
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)))
+      (chartSchemeRestrictionRingHom B S hS (chartSpace B S hS X V).obj
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))))
     Q
 
 /-- **The restriction of an `𝒪_X`-module to the scheme of an étale chart `V` is the restriction,
@@ -213,24 +220,24 @@ The chart space is the Yoneda algebraic space of the chart's object definitional
 restrictions read the sections on the same Zariski opens of the same scheme; the identity is the
 agreement of the two index functors,
 `AlgebraicGeometry.Space.openChartFunctor_idEtaleChart_comp_smallEtalePostcomp`. -/
-theorem restrictToChartScheme_eq_atIdEtaleChart (F : Modules.{u, u} B S hS X.1 X.2) :
-    restrictToChartScheme B S hS X.1 X.2 F V =
-      restrictToChartScheme B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2
+theorem restrictToChartScheme_eq_atIdEtaleChart (F : Modules.{u, u} B S hS X.obj X.property) :
+    restrictToChartScheme B S hS X.obj X.property F V =
+      restrictToChartScheme B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property
         ((etaleModulePullback B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).obj F)
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)) := by
-  have hP : chartZariskiPresheafOf B S hS (chartSpace B S hS X V).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)) := by
+  have hP : chartZariskiPresheafOf B S hS (chartSpace B S hS X V).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
         (SheafOfModules.uliftForPresentation
           ((etaleModulePullback B S hS (chartToSpace B S hS X V)
             (isEtale_chartToSpace B S hS X V)).obj F)).val =
-      chartZariskiPresheafOf B S hS X.2 V (SheafOfModules.uliftForPresentation F).val := by
+      chartZariskiPresheafOf B S hS X.property V (SheafOfModules.uliftForPresentation F).val := by
     rw [uliftForPresentation_etaleModulePullback_val]
     exact chartZariskiPresheafOf_etalePresheafPullback B S hS X V _
-  exact (restrictToChartScheme_eq_zariskiSheafify B S hS X.2 V F).trans
+  exact (restrictToChartScheme_eq_zariskiSheafify B S hS X.property V F).trans
     ((congrArg (zariskiSheafify (chartScheme V)) hP.symm).trans
-      (restrictToChartScheme_eq_zariskiSheafify B S hS (chartSpace B S hS X V).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))
+      (restrictToChartScheme_eq_zariskiSheafify B S hS (chartSpace B S hS X V).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
         ((etaleModulePullback B S hS (chartToSpace B S hS X V)
           (isEtale_chartToSpace B S hS X V)).obj F)).symm)
 

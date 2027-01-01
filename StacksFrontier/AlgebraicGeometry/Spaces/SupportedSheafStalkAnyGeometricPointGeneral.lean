@@ -88,14 +88,14 @@ theorem isIso_app_smallEtaleAbelianDirectImageStalkMap_of_support_of_isPullback 
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) (i' : W ⟶ Y)
     (hi' : IsClosedImmersion B S hS i'.hom) (f' : W ⟶ Z)
     (hf'int : IsIntegralHom B S hS f'.hom) (hf'inj : UniversallyInjective B S hS f'.hom)
-    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.1)
-    (K : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
-    (hK : supportOfSheaf B S hS Y.1 K ⊆ Set.range (pointsMap B S hS W.1 i'.hom)) :
+    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.obj)
+    (K : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
+    (hK : supportOfSheaf B S hS Y.obj K ⊆ Set.range (pointsMap B S hS W.obj i'.hom)) :
     IsIso ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app K) := by
   have hf'r := relativelyRepresentable_of_isIntegralHom B S hS f' hf'int
-  by_cases hy : y.image ∈ Set.range (pointsMap B S hS W.1 i'.hom)
+  by_cases hy : y.image ∈ Set.range (pointsMap B S hS W.obj i'.hom)
   · obtain ⟨w₀, hw₀⟩ := hy
-    obtain ⟨w, hw⟩ := exists_geometricRepresentative B S hS W.1 w₀
+    obtain ⟨w, hw⟩ := exists_geometricRepresentative B S hS W.obj w₀
     have hlift : (geometricPointMap i'.hom w).image = y.image := by
       rw [geometricPointMap_image, hw, hw₀]
     have h₀ := isIso_app_smallEtaleAbelianDirectImageStalkMap_of_support B S hS f i hi i'
@@ -105,7 +105,7 @@ theorem isIso_app_smallEtaleAbelianDirectImageStalkMap_of_support_of_isPullback 
       AddCommGrpCat.{u + 1} (geometricPointMap i'.hom w) y hlift rfl
     rw [isIso_app_smallEtaleAbelianDirectImageStalkMap_iff_counit,
       ← NatIso.isIso_map_iff (Functor.isoWhiskerLeft
-        (sheafToPresheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1}) e) _]
+        (sheafToPresheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1}) e) _]
     exact h₀
   · -- Off `|W|` both the stalk of `K` and the stalk of `f_*K` vanish.
     have htgt : IsZero ((smallEtaleAbelianStalk B S hS y).obj K) := by
@@ -115,10 +115,10 @@ theorem isIso_app_smallEtaleAbelianDirectImageStalkMap_of_support_of_isPullback 
       by_contra hns
       exact hy (hK ⟨y, rfl, hns⟩)
     have hx : (geometricPointMap f.hom y).image ∉
-        Set.range (pointsMap B S hS Z.1 i.hom) := by
+        Set.range (pointsMap B S hS Z.obj i.hom) := by
       rintro ⟨z, hz⟩
       refine hy ?_
-      have heq : pointsMap B S hS Z.1 i.hom z = pointsMap B S hS Y.1 f.hom y.image := hz
+      have heq : pointsMap B S hS Z.obj i.hom z = pointsMap B S hS Y.obj f.hom y.image := hz
       obtain ⟨c, -, hc⟩ := exists_point_of_isPullback B S hS sq z y.image heq
       exact ⟨c, hc⟩
     have hunit : IsIso ((smallEtaleAbelianInverseImageAdjunction B S hS i' hi'.rep).unit.app K) :=

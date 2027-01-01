@@ -70,9 +70,9 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 invertible modules on a scheme proper of dimension at most one over a field. -/
 theorem invertibleCurveDegree_tensorSheaf_eq_add [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L M : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [hLM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [hM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [hLM : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((((Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨(X.toRingedSpace).presheaf, (X.toRingedSpace).IsSheaf⟩).obj (L)).obj (M)))] :
     invertibleCurveDegree k f hdim ((((Stacks.SheafOfModules.Tensor.sheafTensor

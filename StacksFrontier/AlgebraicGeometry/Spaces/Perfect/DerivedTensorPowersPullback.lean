@@ -30,6 +30,14 @@ and commutes with the derived dual of a perfect object (Stacks 08I3, 08JJ).
 * [Stacks Project, Tag 0DNE](https://stacks.math.columbia.edu/tag/0DNE)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -39,7 +47,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
 
@@ -66,29 +73,34 @@ def smallEtaleDerivedModulePullbackDerivedStructureSheafIso (f : X ⟶ Y) :
 `f : X ⟶ Y` and perfect `E_1, …, E_r ∈ D(𝒪_Y)`,
 `Lf^*(E_1^{⊗ n_1} ⊗ ⋯ ⊗ E_r^{⊗ n_r}) ≅ (Lf^*E_1)^{⊗ n_1} ⊗ ⋯ ⊗ (Lf^*E_r)^{⊗ n_r}`. -/
 def smallEtaleDerivedModulePullbackDerivedTensorPowerProductIso (f : X ⟶ Y) {r : ℕ}
-    (E : Fin r → DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hE : ∀ j, (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect (E j)) (n : Fin r → ℤ) :
-    (smallEtaleDerivedModulePullback B S hS f).obj (derivedTensorPowerProduct B S hS Y.1 Y.2 E n) ≅
-      derivedTensorPowerProduct B S hS X.1 X.2
+    (E : Fin r → DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hE : ∀ j, (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect (E j)) (n : Fin r → ℤ) :
+    (smallEtaleDerivedModulePullback B S hS f).obj (derivedTensorPowerProduct B S hS Y.obj
+        Y.property E n) ≅
+      derivedTensorPowerProduct B S hS X.obj X.property
         (fun j => (smallEtaleDerivedModulePullback B S hS f).obj (E j)) n :=
   Functor.multiTensorPowMapIso (smallEtaleDerivedModulePullback B S hS f)
     (fun A A' => (smallEtaleDerivedPullbackTensorIso f).app (A, A'))
     (smallEtaleDerivedModulePullbackDerivedStructureSheafIso f) E
-    (fun j => derivedDual B S hS Y.1 Y.2 (E j))
-    (fun j => derivedDual B S hS X.1 X.2 ((smallEtaleDerivedModulePullback B S hS f).obj (E j)))
+    (fun j => derivedDual B S hS Y.obj Y.property (E j))
+    (fun j =>
+        derivedDual B S hS X.obj X.property ((smallEtaleDerivedModulePullback B S hS f).obj (E j)))
     (fun j => smallEtaleDerivedModulePullbackDerivedDualIso f (E j) (hE j)) n
 
 /-- **Integer tensor powers of a perfect object commute with derived pullback**:
 `Lf^*(E^{⊗ n}) ≅ (Lf^*E)^{⊗ n}` for `E ∈ D(𝒪_Y)` perfect and `n ∈ ℤ`. -/
 def smallEtaleDerivedModulePullbackDerivedTensorPowerIso (f : X ⟶ Y)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect E) (n : ℤ) :
-    (smallEtaleDerivedModulePullback B S hS f).obj (derivedTensorPower B S hS Y.1 Y.2 E n) ≅
-      derivedTensorPower B S hS X.1 X.2 ((smallEtaleDerivedModulePullback B S hS f).obj E) n :=
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hE : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect E) (n : ℤ) :
+    (smallEtaleDerivedModulePullback B S hS f).obj (derivedTensorPower B S hS Y.obj
+        Y.property E n) ≅
+      derivedTensorPower B S hS X.obj X.property ((smallEtaleDerivedModulePullback B S hS
+          f).obj E) n :=
   Functor.intTensorPowMapIso (smallEtaleDerivedModulePullback B S hS f)
     (fun A A' => (smallEtaleDerivedPullbackTensorIso f).app (A, A'))
-    (smallEtaleDerivedModulePullbackDerivedStructureSheafIso f) E (derivedDual B S hS Y.1 Y.2 E)
-    (derivedDual B S hS X.1 X.2 ((smallEtaleDerivedModulePullback B S hS f).obj E))
+    (smallEtaleDerivedModulePullbackDerivedStructureSheafIso f) E (derivedDual B S hS Y.obj
+        Y.property E)
+    (derivedDual B S hS X.obj X.property ((smallEtaleDerivedModulePullback B S hS f).obj E))
     (smallEtaleDerivedModulePullbackDerivedDualIso f E hE) n
 
 end AlgebraicGeometry.Space

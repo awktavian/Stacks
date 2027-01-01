@@ -125,6 +125,13 @@ a preadditive category.
 * [Stacks Project, Tag 03E8](https://stacks.math.columbia.edu/tag/03E8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -139,7 +146,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
 /-- The structure sheaf of an algebraic space, read as a module over itself. -/
-noncomputable abbrev spaceStructureSheafModule : Modules.{u, u} B S hS X.1 X.2 :=
+noncomputable abbrev spaceStructureSheafModule : Modules.{u, u} B S hS X.obj X.property :=
   SheafOfModules.unit (structureRingSheaf B S hS X)
 
 /-- Composition of morphisms of sheaves of modules, read on a section. -/
@@ -157,34 +164,34 @@ private theorem comp_val_app_section_eq_zero {C : Type*} [Category* C] {JJ : Gro
   rfl
 
 /-- A morphism of modules vanishing on every section over every chart is zero. -/
-private theorem eq_zero_of_forall_val_app_section {P Q : Modules.{u, u} B S hS X.1 X.2}
+private theorem eq_zero_of_forall_val_app_section {P Q : Modules.{u, u} B S hS X.obj X.property}
     (ψ : P ⟶ Q) (h : ∀ V t, ψ.val.app V t = 0) : ψ = 0 := by
   ext V t
   exact h V t
 
 /-- Restriction of a section of the structure sheaf, read as a module over itself, along a
 morphism of charts is restriction of regular functions. -/
-private theorem unit_val_map_apply {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+private theorem unit_val_map_apply {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (x : (structureRingSheaf B S hS X).obj.obj (op U)) :
     (SheafOfModules.unit (structureRingSheaf B S hS X)).val.map f.op x =
-      chartRestrict (hF := X.2) f x := rfl
+      chartRestrict (hF := X.property) f x := rfl
 
 /-- **The key lemma.** On an étale-locally reduced algebraic space whose space of points is
 irreducible, let `J` be a sheaf of ideals whose unit locus is nonempty. A morphism
 `θ : K ⟶ 𝒪_X` of modules which vanishes on the sections over every chart carrying the unit ideal
 of `J` is zero. -/
 theorem eq_zero_of_val_app_eq_zero_on_idealUnitCharts
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
-    (hirr : IrreducibleSpace (points B S hS X.1))
+    (hred : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsReduced Y))
+    (hirr : IrreducibleSpace (points B S hS X.obj))
     (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hJ : (idealUnitLocus B S hS X J).Nonempty)
-    {K : Modules.{u, u} B S hS X.1 X.2}
+    {K : Modules.{u, u} B S hS X.obj X.property}
     (θ : K ⟶ spaceStructureSheafModule B S hS X)
-    (hθ : ∀ W : SmallEtale B S hS X.1, J.obj (op W) = ⊤ →
+    (hθ : ∀ W : SmallEtale B S hS X.obj, J.obj (op W) = ⊤ →
       ∀ x : K.val.obj (op W), θ.val.app (op W) x = 0) :
     θ = 0 := by
   by_contra hne
-  obtain ⟨V, t, hst⟩ : ∃ (V : (smallEtaleRingedSite B S hS X.1 X.2).Cᵒᵖ) (t : K.val.obj V),
+  obtain ⟨V, t, hst⟩ : ∃ (V : (smallEtaleRingedSite B S hS X.obj X.property).Cᵒᵖ) (t : K.val.obj V),
       θ.val.app V t ≠ 0 := by
     by_contra hc
     exact hne (eq_zero_of_forall_val_app_section B S hS X θ
@@ -196,16 +203,16 @@ theorem eq_zero_of_val_app_eq_zero_on_idealUnitCharts
   have hs0 : (s : Γ(chartScheme V, ⊤)) ≠ 0 := hst
   obtain ⟨c, hc⟩ := nonempty_basicOpen_of_ne_zero (chartScheme V) hs0
   set O : (chartScheme V).Opens := (chartScheme V).basicOpen s
-  set W : SmallEtale B S hS X.1 := openChart B S hS X.1 V O
-  set g : W ⟶ V := openChartInclusion B S hS X.1 V O
-  have hunit : IsUnit (chartRestrict (hF := X.2) g s) :=
+  set W : SmallEtale B S hS X.obj := openChart B S hS X.obj V O
+  set g : W ⟶ V := openChartInclusion B S hS X.obj V O
+  have hunit : IsUnit (chartRestrict (hF := X.property) g s) :=
     isUnit_chartRestrict_basicOpenChart B S hS X V s
   obtain ⟨p, -⟩ := surjective_pointsToScheme B S hS
-    ((SmallEtale.toOver B S hS X.1).obj W) (⟨c, hc⟩ : (O : Type u))
+    ((SmallEtale.toOver B S hS X.obj).obj W) (⟨c, hc⟩ : (O : Type u))
   have hWopen : IsOpen (Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.1.hom)) :=
-    (isOpenMap_pointsMap_of_presheafEtale B S hS W.1.hom W.property).isOpen_range
-  have _ : IrreducibleSpace (points B S hS X.1) := hirr
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom)) :=
+    (isOpenMap_pointsMap_of_presheafEtale B S hS W.obj.hom W.property).isOpen_range
+  have _ : IrreducibleSpace (points B S hS X.obj) := hirr
   have hdense : Dense (idealUnitLocus B S hS X J) :=
     (isOpen_idealUnitLocus B S hS X J).dense hJ
   obtain ⟨x, hxW, hxU⟩ := hdense.inter_open_nonempty _ hWopen ⟨_, ⟨p, rfl⟩⟩
@@ -214,20 +221,21 @@ theorem eq_zero_of_val_app_eq_zero_on_idealUnitCharts
   obtain ⟨W', g', hW'top, z, -⟩ :=
     (mem_idealUnitLocus_iff_exists_over B S hS X J W q).mp hxU
   refine one_ne_zero_structureRingSheaf_obj B S hS W' (pointsToScheme B S hS _ z) ?_
-  have hu2 : IsUnit (chartRestrict (hF := X.2) g' (chartRestrict (hF := X.2) g s)) :=
-    IsUnit.map (chartRestrict (hF := X.2) g') hunit
+  have hu2 : IsUnit (chartRestrict (hF := X.property) g' (chartRestrict (hF := X.property) g s)) :=
+    IsUnit.map (chartRestrict (hF := X.property) g') hunit
   obtain ⟨v, hv⟩ := hu2.exists_left_inv
-  have hzero : chartRestrict (hF := X.2) g' (chartRestrict (hF := X.2) g s) = 0 := by
+  have hzero : chartRestrict (hF := X.property) g' (chartRestrict (hF := X.property) g s) = 0 := by
     have hnat := PresheafOfModules.naturality_apply θ.val (g' ≫ g).op t
     have h0 := hθ W' hW'top (K.val.map (g' ≫ g).op t)
     have hval : (spaceStructureSheafModule B S hS X).val.map (g' ≫ g).op s = 0 :=
       hnat.symm.trans h0
-    have h3 : chartRestrict (hF := X.2) (g' ≫ g) s =
-        chartRestrict (hF := X.2) g' (chartRestrict (hF := X.2) g s) :=
+    have h3 : chartRestrict (hF := X.property) (g' ≫ g) s =
+        chartRestrict (hF := X.property) g' (chartRestrict (hF := X.property) g s) :=
       congrArg (fun r : (structureRingSheaf B S hS X).obj.obj (op V) →+*
         (structureRingSheaf B S hS X).obj.obj (op W') => r s) (chartRestrict_comp g g')
     exact h3.symm.trans ((unit_val_map_apply B S hS X (g' ≫ g) s).symm.trans hval)
-  have hprod : v * chartRestrict (hF := X.2) g' (chartRestrict (hF := X.2) g s) = 0 := by
+  have hprod : v * chartRestrict (hF :=
+      X.property) g' (chartRestrict (hF := X.property) g s) = 0 := by
     rw [hzero, mul_zero]
   exact hv.symm.trans hprod
 
@@ -251,26 +259,26 @@ irreducible, let `J` be a sheaf of ideals whose unit locus is nonempty. A map
 `φ : J^{⊕ r} ⟶ F` which is injective on the sections over every chart carrying the unit ideal of
 `J` is a monomorphism. -/
 theorem mono_of_injective_on_idealUnitCharts
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
-    (hirr : IrreducibleSpace (points B S hS X.1))
+    (hred : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsReduced Y))
+    (hirr : IrreducibleSpace (points B S hS X.obj))
     (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hJ : (idealUnitLocus B S hS X J).Nonempty) {r : ℕ}
-    {F : Modules.{u, u} B S hS X.1 X.2}
-    (φ : (∏ᶜ fun _ : Fin r => (J.toSheafOfModules : Modules.{u, u} B S hS X.1 X.2)) ⟶ F)
-    (hφ : ∀ W : SmallEtale B S hS X.1, J.obj (op W) = ⊤ →
+    {F : Modules.{u, u} B S hS X.obj X.property}
+    (φ : (∏ᶜ fun _ : Fin r => (J.toSheafOfModules : Modules.{u, u} B S hS X.obj X.property)) ⟶ F)
+    (hφ : ∀ W : SmallEtale B S hS X.obj, J.obj (op W) = ⊤ →
       ∀ y : (∏ᶜ fun _ : Fin r =>
-          (J.toSheafOfModules : Modules.{u, u} B S hS X.1 X.2)).val.obj (op W),
+          (J.toSheafOfModules : Modules.{u, u} B S hS X.obj X.property)).val.obj (op W),
         φ.val.app (op W) y = 0 → y = 0) :
     Mono φ := by
   have _ : Mono J.ι := SheafOfModules.Submodule.mono_ι_via_forget J
   refine Preadditive.mono_of_cancel_zero φ ?_
   intro L ψ hψ
-  have hker : ∀ W : SmallEtale B S hS X.1, J.obj (op W) = ⊤ →
+  have hker : ∀ W : SmallEtale B S hS X.obj, J.obj (op W) = ⊤ →
       ∀ y : L.val.obj (op W), ψ.val.app (op W) y = 0 := by
     intro W hW y
     exact hφ W hW _ (comp_val_app_section_eq_zero ψ φ hψ (op W) y)
   have hcoord : ∀ i : Fin r, ψ ≫ Pi.π (fun _ : Fin r =>
-      (J.toSheafOfModules : Modules.{u, u} B S hS X.1 X.2)) i ≫ J.ι = 0 := by
+      (J.toSheafOfModules : Modules.{u, u} B S hS X.obj X.property)) i ≫ J.ι = 0 := by
     intro i
     refine eq_zero_of_val_app_eq_zero_on_idealUnitCharts B S hS X hred hirr J hJ _ ?_
     intro W hW y
@@ -286,20 +294,22 @@ theorem mono_of_injective_on_idealUnitCharts
 /-- If `φ : P ⟶ F` is surjective on the sections over every chart mapping to `W`, then the
 cokernel of `φ` has no nonzero section over `W`. -/
 theorem subsingleton_cokernel_val_obj_of_forall_surjective
-    {P F : Modules.{u, u} B S hS X.1 X.2} (φ : P ⟶ F) (W : SmallEtale B S hS X.1)
-    (h : ∀ W' : SmallEtale B S hS X.1, (W' ⟶ W) →
+    {P F : Modules.{u, u} B S hS X.obj X.property} (φ : P ⟶ F) (W : SmallEtale B S hS X.obj)
+    (h : ∀ W' : SmallEtale B S hS X.obj, (W' ⟶ W) →
       ∀ s : F.val.obj (op W'), ∃ y : P.val.obj (op W'), φ.val.app (op W') y = s) :
-    Subsingleton ((cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ).val.obj (op W)) := by
-  have hzero : ∀ t : (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ).val.obj (op W), t = 0 := by
+    Subsingleton ((cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ).val.obj (op W)) := by
+  have hzero : ∀ t : (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ).val.obj (op
+      W), t = 0 := by
     intro t
     obtain ⟨Sv, hSv, hcov⟩ := Stacks.SheafOfModules.EpiMono.exists_covering_of_epi
-      (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) φ) t
+      (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) φ) t
     refine (Presheaf.IsSheaf.isSeparated
-      (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ).isSheaf) W Sv hSv t 0 ?_
+      (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ).isSheaf) W Sv hSv t 0 ?_
     intro Y f hf
     obtain ⟨b, hb⟩ := hcov f hf
     obtain ⟨y, hy⟩ := h Y f b
-    have hz : (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) φ).val.app (op Y) b = 0 := by
+    have hz : (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) φ).val.app (op
+        Y) b = 0 := by
       rw [← hy]
       exact comp_val_app_section_eq_zero φ _ (cokernel.condition _) (op Y) y
     rw [map_zero]
@@ -308,7 +318,7 @@ theorem subsingleton_cokernel_val_obj_of_forall_surjective
 
 /-- The unit locus of the reduced ideal sheaf of a proper closed subset is nonempty. -/
 private theorem nonempty_idealUnitLocus_reducedIdealSheaf (Z : AlgebraicSpaces B S hS)
-    (T : Set (points B S hS Z.1)) (hT : IsClosed T) (hTne : T ≠ Set.univ) :
+    (T : Set (points B S hS Z.obj)) (hT : IsClosed T) (hTne : T ≠ Set.univ) :
     (idealUnitLocus B S hS Z (reducedIdealSheaf B S hS Z T hT)).Nonempty := by
   have h1 : (idealZeroLocus B S hS Z (reducedIdealSheaf B S hS Z T hT))ᶜ =
       idealUnitLocus B S hS Z (reducedIdealSheaf B S hS Z T hT) := compl_compl _
@@ -321,11 +331,11 @@ sections over every chart carrying the unit ideal of `J`, then the support of th
 `φ` is contained in the zero locus of `J`. -/
 theorem supportOfSheaf_cokernel_subset_idealZeroLocus_of_surjective
     (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    {P F : Modules.{u, u} B S hS X.1 X.2} (φ : P ⟶ F)
-    (hsurj : ∀ W : SmallEtale B S hS X.1, J.obj (op W) = ⊤ →
+    {P F : Modules.{u, u} B S hS X.obj X.property} (φ : P ⟶ F)
+    (hsurj : ∀ W : SmallEtale B S hS X.obj, J.obj (op W) = ⊤ →
       ∀ s : F.val.obj (op W), ∃ y : P.val.obj (op W), φ.val.app (op W) y = s) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-        (cokernel (C := Modules.{u, u} B S hS X.1 X.2) φ)) ⊆
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+        (cokernel (C := Modules.{u, u} B S hS X.obj X.property) φ)) ⊆
       idealZeroLocus B S hS X J := by
   refine supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton B S hS X _ J ?_
   intro V hV W g
@@ -337,16 +347,16 @@ theorem supportOfSheaf_cokernel_subset_idealZeroLocus_of_surjective
 charts carrying the unit ideal, is a monomorphism whose cokernel is supported in `T`. -/
 private theorem mono_and_support_cokernel_subset_of_bijective_reducedIdealSheaf
     (Z : AlgebraicSpaces B S hS)
-    (hred : HasEtaleLocalProperty B S hS Z.1 (fun Y : Scheme.{u} => IsReduced Y))
-    (hirr : IrreducibleSpace (points B S hS Z.1))
-    (T : Set (points B S hS Z.1)) (hT : IsClosed T) (hTne : T ≠ Set.univ)
-    {G : Modules.{u, u} B S hS Z.1 Z.2} {r : ℕ}
+    (hred : HasEtaleLocalProperty B S hS Z.obj (fun Y : Scheme.{u} => IsReduced Y))
+    (hirr : IrreducibleSpace (points B S hS Z.obj))
+    (T : Set (points B S hS Z.obj)) (hT : IsClosed T) (hTne : T ≠ Set.univ)
+    {G : Modules.{u, u} B S hS Z.obj Z.property} {r : ℕ}
     (ψ : (∏ᶜ fun _ : Fin r => ((reducedIdealSheaf B S hS Z T hT).toSheafOfModules :
-        Modules.{u, u} B S hS Z.1 Z.2)) ⟶ G)
-    (hψ : ∀ W : SmallEtale B S hS Z.1, (reducedIdealSheaf B S hS Z T hT).obj (op W) = ⊤ →
+        Modules.{u, u} B S hS Z.obj Z.property)) ⟶ G)
+    (hψ : ∀ W : SmallEtale B S hS Z.obj, (reducedIdealSheaf B S hS Z T hT).obj (op W) = ⊤ →
       Function.Bijective (ψ.val.app (op W))) :
-    Mono ψ ∧ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj
-      (cokernel (C := Modules.{u, u} B S hS Z.1 Z.2) ψ)) ⊆ T :=
+    Mono ψ ∧ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj
+      (cokernel (C := Modules.{u, u} B S hS Z.obj Z.property) ψ)) ⊆ T :=
   ⟨mono_of_injective_on_idealUnitCharts B S hS Z hred hirr _
     (nonempty_idealUnitLocus_reducedIdealSheaf B S hS Z T hT hTne) ψ
     (fun W hW _ hy => (hψ W hW).1 (hy.trans (map_zero _).symm)),
@@ -358,20 +368,21 @@ private theorem mono_and_support_cokernel_subset_of_bijective_reducedIdealSheaf
 injective, with cokernel supported in the closed set the ideal cuts out.**  This is the last
 paragraph of the proof of [Stacks, Tag 07UQ] in the case `Z = X`. -/
 theorem exists_mono_supportOfSheaf_cokernel_subset_of_bijective_on_unitCharts
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y))
-    (hirr : IrreducibleSpace (points B S hS X.1))
-    (T : Set (points B S hS X.1)) (hT : IsClosed T) (hTne : T ≠ Set.univ)
-    (F : Modules.{u, u} B S hS X.1 X.2) (r : ℕ) (hr : 0 < r)
+    (hred : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsReduced Y))
+    (hirr : IrreducibleSpace (points B S hS X.obj))
+    (T : Set (points B S hS X.obj)) (hT : IsClosed T) (hTne : T ≠ Set.univ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (r : ℕ) (hr : 0 < r)
     (φ : (∏ᶜ fun _ : Fin r => ((reducedIdealSheaf B S hS X T hT).toSheafOfModules :
-        Modules.{u, u} B S hS X.1 X.2)) ⟶ F)
-    (hφ : ∀ W : SmallEtale B S hS X.1, (reducedIdealSheaf B S hS X T hT).obj (op W) = ⊤ →
+        Modules.{u, u} B S hS X.obj X.property)) ⟶ F)
+    (hφ : ∀ W : SmallEtale B S hS X.obj, (reducedIdealSheaf B S hS X T hT).obj (op W) = ⊤ →
       Function.Bijective (φ.val.app (op W))) :
     ∃ (n : ℕ) (J : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule),
       0 < n ∧ J.toSheafOfModules.IsQuasicoherentOnSite ∧ J ≠ ⊥ ∧
         idealZeroLocus B S hS X J = T ∧
-        ∃ ϕ : (∏ᶜ fun _ : Fin n => (J.toSheafOfModules : Modules.{u, u} B S hS X.1 X.2)) ⟶ F,
-          Mono ϕ ∧ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
-            (cokernel (C := Modules.{u, u} B S hS X.1 X.2) ϕ)) ⊆ T := by
+        ∃ ϕ : (∏ᶜ fun _ : Fin n =>
+            (J.toSheafOfModules : Modules.{u, u} B S hS X.obj X.property)) ⟶ F,
+          Mono ϕ ∧ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
+            (cokernel (C := Modules.{u, u} B S hS X.obj X.property) ϕ)) ⊆ T := by
   have hzl : idealZeroLocus B S hS X (reducedIdealSheaf B S hS X T hT) = T :=
     idealZeroLocus_reducedIdealSheaf B S hS X T hT
   have hJ := nonempty_idealUnitLocus_reducedIdealSheaf B S hS X T hT hTne
@@ -396,7 +407,7 @@ sum outside the direct image — as
 `StacksFrontier/AlgebraicGeometry/Spaces/CoherentDevissageHigherRank.lean` does — composes the
 morphism produced below with this isomorphism. -/
 noncomputable def modulePushforwardBiproductConstIso {Y : AlgebraicSpaces B S hS} (i : Y ⟶ X)
-    (n : ℕ) (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (n : ℕ) (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (⨁ fun _ : Fin n => (modulePushforward B S hS i).obj M) ≅
       (modulePushforward B S hS i).obj (∏ᶜ fun _ : Fin n => M) :=
   have _ : PreservesLimits (modulePushforward B S hS i) :=
@@ -413,30 +424,30 @@ support of the cokernel on `Z` come from the case `Z = X` above, and the direct 
 closed immersion is exact. -/
 theorem exists_mono_modulePushforward_cokernelCofork_support_subset_image
     {Y : AlgebraicSpaces B S hS} (i : Y ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (hred : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} => IsReduced V))
-    (hirr : IrreducibleSpace (points B S hS Y.1))
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (hred : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} => IsReduced V))
+    (hirr : IrreducibleSpace (points B S hS Y.obj))
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (eG : (modulePushforward B S hS i).obj G ≅ F)
-    (T : Set (points B S hS Y.1)) (hT : IsClosed T) (hTne : T ≠ Set.univ)
+    (T : Set (points B S hS Y.obj)) (hT : IsClosed T) (hTne : T ≠ Set.univ)
     (r : ℕ) (hr : 0 < r)
     (ψ : (∏ᶜ fun _ : Fin r => ((reducedIdealSheaf B S hS Y T hT).toSheafOfModules :
-        Modules.{u, u} B S hS Y.1 Y.2)) ⟶ G)
-    (hψ : ∀ W : SmallEtale B S hS Y.1, (reducedIdealSheaf B S hS Y T hT).obj (op W) = ⊤ →
+        Modules.{u, u} B S hS Y.obj Y.property)) ⟶ G)
+    (hψ : ∀ W : SmallEtale B S hS Y.obj, (reducedIdealSheaf B S hS Y T hT).obj (op W) = ⊤ →
       Function.Bijective (ψ.val.app (op W))) :
     ∃ (n : ℕ) (I : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule),
       0 < n ∧ I.toSheafOfModules.IsQuasicoherentOnSite ∧ I ≠ ⊥ ∧
       ∃ φ : (modulePushforward B S hS i).obj
-          (∏ᶜ fun _ : Fin n => (I.toSheafOfModules : Modules.{u, u} B S hS Y.1 Y.2)) ⟶ F,
-        Mono φ ∧ ∃ (Q : Modules.{u, u} B S hS X.1 X.2) (q : F ⟶ Q) (hq : φ ≫ q = 0),
+          (∏ᶜ fun _ : Fin n => (I.toSheafOfModules : Modules.{u, u} B S hS Y.obj Y.property)) ⟶ F,
+        Mono φ ∧ ∃ (Q : Modules.{u, u} B S hS X.obj X.property) (q : F ⟶ Q) (hq : φ ≫ q = 0),
           Nonempty (IsColimit (CokernelCofork.ofπ q hq)) ∧
-            ∃ T' : Set (points B S hS Y.1), IsClosed T' ∧ T' ≠ Set.univ ∧
-              supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj Q) ⊆
-                pointsMap B S hS Y.1 i.hom '' T' := by
+            ∃ T' : Set (points B S hS Y.obj), IsClosed T' ∧ T' ≠ Set.univ ∧
+              supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj Q) ⊆
+                pointsMap B S hS Y.obj i.hom '' T' := by
   have hJ := nonempty_idealUnitLocus_reducedIdealSheaf B S hS Y T hT hTne
   obtain ⟨hmψ, hsupp⟩ := mono_and_support_cokernel_subset_of_bijective_reducedIdealSheaf B S hS Y
     hred hirr T hT hTne ψ hψ
-  have hTimg : IsClosed (pointsMap B S hS Y.1 i.hom '' T) :=
-    isClosedMorphism_of_isClosedImmersion B S hS Y.2 X.2 i.hom hi T hT
+  have hTimg : IsClosed (pointsMap B S hS Y.obj i.hom '' T) :=
+    isClosedMorphism_of_isClosedImmersion B S hS Y.property X.property i.hom hi T hT
   have hmono : Mono ((modulePushforward B S hS i).map ψ ≫ eG.hom) := by
     have h1 : Mono ((modulePushforward B S hS i).map ψ) :=
       mono_modulePushforward_map B S hS i ψ hmψ
@@ -446,14 +457,14 @@ theorem exists_mono_modulePushforward_cokernelCofork_support_subset_image
     isQuasicoherentOnSite_reducedIdealSheaf B S hS Y T hT,
     ne_bot_of_idealUnitLocus_nonempty B S hS Y _ hJ,
     (modulePushforward B S hS i).map ψ ≫ eG.hom, hmono,
-    cokernel (C := Modules.{u, u} B S hS X.1 X.2)
+    cokernel (C := Modules.{u, u} B S hS X.obj X.property)
       ((modulePushforward B S hS i).map ψ ≫ eG.hom),
-    cokernel.π (C := Modules.{u, u} B S hS X.1 X.2)
+    cokernel.π (C := Modules.{u, u} B S hS X.obj X.property)
       ((modulePushforward B S hS i).map ψ ≫ eG.hom), cokernel.condition _,
-    ⟨cokernelIsCokernel (C := Modules.{u, u} B S hS X.1 X.2) _⟩, T, hT, hTne, ?_⟩
-  have e1 : cokernel (C := Modules.{u, u} B S hS X.1 X.2)
+    ⟨cokernelIsCokernel (C := Modules.{u, u} B S hS X.obj X.property) _⟩, T, hT, hTne, ?_⟩
+  have e1 : cokernel (C := Modules.{u, u} B S hS X.obj X.property)
       ((modulePushforward B S hS i).map ψ ≫ eG.hom) ≅
-      cokernel (C := Modules.{u, u} B S hS X.1 X.2)
+      cokernel (C := Modules.{u, u} B S hS X.obj X.property)
         ((modulePushforward B S hS i).map ψ) :=
     cokernelCompIsIso _ _
   rw [supportOfSheaf_eq_of_iso B S hS X (e1.trans (modulePushforwardCokernelIso B S hS i hi ψ))]

@@ -62,17 +62,17 @@ to the restriction of `F` to that fibre.
 This is what the source obtains from a generic point of `Spec(κ(y') ⊗_{κ(y)} κ(x))` by
 Stacks 05DC, for schemes. -/
 theorem exists_fieldValuedPoint_isWeaklyAssociatedOnFibre_of_pointsMap_eq (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    {x : points B S hS X.1} (hx : IsRelativeWeaklyAssociatedPoint B S hS f F x) (g : Y' ⟶ Y)
-    {y' : points B S hS Y'.1}
-    (hy' : pointsMap B S hS Y'.1 g.hom y' = pointsMap B S hS X.1 f.hom x) :
-    ∃ q : FieldValuedPoint B S hS Y'.1,
-      q.class B S hS Y'.1 = y' ∧
-        IsWeaklyAssociatedOnFibre B S hS f F (FieldValuedPoint.map B S hS Y'.1 g.hom q) x := by
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    {x : points B S hS X.obj} (hx : IsRelativeWeaklyAssociatedPoint B S hS f F x) (g : Y' ⟶ Y)
+    {y' : points B S hS Y'.obj}
+    (hy' : pointsMap B S hS Y'.obj g.hom y' = pointsMap B S hS X.obj f.hom x) :
+    ∃ q : FieldValuedPoint B S hS Y'.obj,
+      q.class B S hS Y'.obj = y' ∧
+        IsWeaklyAssociatedOnFibre B S hS f F (FieldValuedPoint.map B S hS Y'.obj g.hom q) x := by
   obtain ⟨p, hp, hfib⟩ := hx
   obtain ⟨q, κ, hq, hκ⟩ := exists_fieldValuedPoint_refining B S hS g p (hp.trans hy'.symm)
   exact ⟨q, hq, isWeaklyAssociatedOnFibre_of_refines B S hS f F hF
-    (p := p) (q := FieldValuedPoint.map B S hS Y'.1 g.hom q) κ hκ hfib⟩
+    (p := p) (q := FieldValuedPoint.map B S hS Y'.obj g.hom q) κ hκ hfib⟩
 
 end AlgebraicGeometry.Space
 

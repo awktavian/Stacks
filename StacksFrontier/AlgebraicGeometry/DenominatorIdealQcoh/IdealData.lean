@@ -73,14 +73,14 @@ variable (X : Scheme.{u})
 /-- The family of ideals cut out on the affine opens by a module equipped with a map to the
 structure sheaf: the image of its sections there. -/
 def rangeFamily (N : X.Modules) (ι : N ⟶ SheafOfModules.unit X.ringCatSheaf)
-    (U : X.affineOpens) : Ideal Γ(X, U.1) :=
-  LinearMap.range (inclₗ X N ι U.1)
+    (U : X.affineOpens) : Ideal Γ(X, U.val) :=
+  LinearMap.range (inclₗ X N ι U.val)
 
 /-- The ideal `rangeFamily X N ι U` is the range of the ring-level map on sections of `ι` over
 `U`. -/
 lemma rangeFamily_eq_hom_range (N : X.Modules) (ι : N ⟶ SheafOfModules.unit X.ringCatSheaf)
     (U : X.affineOpens) :
-    rangeFamily X N ι U = ((ι.val.app (op U.1)).hom.range : Ideal Γ(X, U.1)) := rfl
+    rangeFamily X N ι U = ((ι.val.app (op U.val)).hom.range : Ideal Γ(X, U.val)) := rfl
 
 /-- **For a quasi-coherent `N`, the family of ideals cut out on the affine opens is compatible
 with passage to a basic open.**  This is the one condition `Scheme.IdealSheafData` asks of a
@@ -88,15 +88,15 @@ family of ideals, and it is exactly the statement that the sections of `N` over 
 are the localization of its sections over the affine open away from `f`, which quasi-coherence
 supplies. -/
 theorem map_rangeFamily_basicOpen (N : X.Modules) (hqc : N.IsQuasicoherent)
-    (ι : N ⟶ SheafOfModules.unit X.ringCatSheaf) (U : X.affineOpens) (f : Γ(X, U.1)) :
+    (ι : N ⟶ SheafOfModules.unit X.ringCatSheaf) (U : X.affineOpens) (f : Γ(X, U.val)) :
     (rangeFamily X N ι U).map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
       rangeFamily X N ι (X.affineBasicOpen f) := by
   have := hqc
   let := moduleOfLE N (X.basicOpen_le f)
   have hloc : IsLocalizedModule.Away f (restrictₗ N (X.basicOpen_le f)) :=
-    isLocalizedModule_restrictₗ N U.2 f rfl (X.basicOpen_le f)
+    isLocalizedModule_restrictₗ N U.property f rfl (X.basicOpen_le f)
   have halg : (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
-      algebraMap Γ(X, U.1) Γ(X, X.basicOpen f) := rfl
+      algebraMap Γ(X, U.val) Γ(X, X.basicOpen f) := rfl
   rw [halg]
   refine le_antisymm (Ideal.map_le_iff_le_comap.mpr ?_) ?_
   · rintro y ⟨d, rfl⟩
@@ -106,22 +106,22 @@ theorem map_rangeFamily_basicOpen (N : X.Modules) (hqc : N.IsQuasicoherent)
       LinearMap.mem_range.mp hy
     obtain ⟨⟨d, c⟩, hd⟩ :=
       IsLocalizedModule.surj (Submonoid.powers f) (restrictₗ N (X.basicOpen_le f)) e
-    have hd' : (c : Γ(X, U.1)) • e = restrictₗ N (X.basicOpen_le f) d := hd
-    have h1 : inclBasicOpenₗ X N ι f ((c : Γ(X, U.1)) • e) =
-        (c : Γ(X, U.1)) • inclBasicOpenₗ X N ι f e :=
-      map_smul (inclBasicOpenₗ X N ι f) (c : Γ(X, U.1)) e
+    have hd' : (c : Γ(X, U.val)) • e = restrictₗ N (X.basicOpen_le f) d := hd
+    have h1 : inclBasicOpenₗ X N ι f ((c : Γ(X, U.val)) • e) =
+        (c : Γ(X, U.val)) • inclBasicOpenₗ X N ι f e :=
+      map_smul (inclBasicOpenₗ X N ι f) (c : Γ(X, U.val)) e
     have h2 : inclBasicOpenₗ X N ι f (restrictₗ N (X.basicOpen_le f) d) =
-        algebraMap Γ(X, U.1) Γ(X, X.basicOpen f) (inclₗ X N ι U.1 d) :=
+        algebraMap Γ(X, U.val) Γ(X, X.basicOpen f) (inclₗ X N ι U.val d) :=
       inclBasicOpenₗ_restrictₗ X N ι f d
-    have key : (c : Γ(X, U.1)) • inclBasicOpenₗ X N ι f e =
-        algebraMap Γ(X, U.1) Γ(X, X.basicOpen f) (inclₗ X N ι U.1 d) := by
+    have key : (c : Γ(X, U.val)) • inclBasicOpenₗ X N ι f e =
+        algebraMap Γ(X, U.val) Γ(X, X.basicOpen f) (inclₗ X N ι U.val d) := by
       rw [← h1, hd', h2]
-    have hu : IsUnit (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f) (c : Γ(X, U.1))) := by
-      have := U.2.isLocalization_basicOpen f
+    have hu : IsUnit (algebraMap Γ(X, U.val) Γ(X, X.basicOpen f) (c : Γ(X, U.val))) := by
+      have := U.property.isLocalization_basicOpen f
       exact IsLocalization.map_units (M := Submonoid.powers f) _ c
     obtain ⟨w, hw⟩ := hu
     have hy : inclBasicOpenₗ X N ι f e = ((w⁻¹ : Γ(X, X.basicOpen f)ˣ) : Γ(X, X.basicOpen f)) *
-        algebraMap Γ(X, U.1) Γ(X, X.basicOpen f) (inclₗ X N ι U.1 d) := by
+        algebraMap Γ(X, U.val) Γ(X, X.basicOpen f) (inclₗ X N ι U.val d) := by
       rw [← key, Algebra.smul_def, ← hw, ← mul_assoc, Units.inv_mul, one_mul]
     rw [show inclₗ X N ι (X.basicOpen f) e = inclBasicOpenₗ X N ι f e from rfl, hy]
     exact Ideal.mul_mem_left _ _ (Ideal.mem_map_of_mem _ ⟨d, rfl⟩)
@@ -162,8 +162,8 @@ theorem isNowhereDense_support_of_nhds (I : X.IdealSheafData)
   intro x hx
   obtain ⟨V, hVsub, hxV, hV, b, hbI, hb⟩ :=
     h ⟨interior (I.support : Set X), isOpen_interior⟩ x hx
-  have hsub : ((⟨V, hV⟩ : X.affineOpens).1 : Set X) ⊆
-      X.zeroLocus (U := (⟨V, hV⟩ : X.affineOpens).1) (I.ideal ⟨V, hV⟩) := fun y hy =>
+  have hsub : ((⟨V, hV⟩ : X.affineOpens).val : Set X) ⊆
+      X.zeroLocus (U := (⟨V, hV⟩ : X.affineOpens).val) (I.ideal ⟨V, hV⟩) := fun y hy =>
     I.supportSet_subset_zeroLocus ⟨V, hV⟩ (interior_subset (hVsub hy))
   have hVbot : V = ⊥ :=
     Stacks.IdealSheafSupport.eq_bot_of_subset_zeroLocus ⟨V, hV⟩ hbI hb hsub
@@ -178,7 +178,7 @@ variable (L : SheafOfModules.{u} (O X)) (s : MeromorphicSection.{u, u} X.sheaf L
 largest ideal sheaf whose ideal on each affine open is contained in the denominators there. -/
 def denominatorIdealData : X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U : X.affineOpens =>
-    ((denominatorIdealι X L s).val.app (op U.1)).hom.range
+    ((denominatorIdealι X L s).val.app (op U.val)).hom.range
 
 /-- **On each affine open the ideal-sheaf data are exactly the denominators.**
 
@@ -190,7 +190,7 @@ theorem denominatorIdealData_ideal
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf (O X).property L)
     (U : X.affineOpens) :
     (denominatorIdealData X L s).ideal U =
-      ((denominatorIdealι X L s).val.app (op U.1)).hom.range :=
+      ((denominatorIdealι X L s).val.app (op U.val)).hom.range :=
   congrFun (ideal_ofIdeals_rangeFamily X (denominatorIdeal X L s)
     (denominatorIdeal_isQuasicoherent X L s hL) (denominatorIdealι X L s)) U
 

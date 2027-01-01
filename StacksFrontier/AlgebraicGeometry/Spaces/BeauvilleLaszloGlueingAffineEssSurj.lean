@@ -215,12 +215,12 @@ theorem exists_iso_of_affineComponents {R R' : Type u} [CommRing R] [CommRing R'
       ((overU B (Spec (.of (Localization.Away ((algebraMap R R') f))))
         (Spec (.of (Localization.Away f))) (Spec (.of R')) hU' hU hX'
         (AlgebraicGeometry.Space.specSite B hU hU').hom
-        (AlgebraicGeometry.Space.specSite B hX' hU').hom).obj Z).1)
+        (AlgebraicGeometry.Space.specSite B hX' hU').hom).obj Z).obj)
     (hZX' : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R')) hX'
       ((overX' B (Spec (.of (Localization.Away ((algebraMap R R') f))))
         (Spec (.of (Localization.Away f))) (Spec (.of R')) hU' hU hX'
         (AlgebraicGeometry.Space.specSite B hU hU').hom
-        (AlgebraicGeometry.Space.specSite B hX' hU').hom).obj Z).1) :
+        (AlgebraicGeometry.Space.specSite B hX' hU').hom).obj Z).obj) :
     ∃ (A : Type u) (_ : CommRing A) (_ : Algebra R A) (hA : B.Contains (Spec (.of A))),
       _root_.BeauvilleLaszlo.IsGlueableFor (S := R') A f ∧
       Nonempty (G.functor.obj (specSpace B hX hA) ≅ Z) := by
@@ -294,7 +294,7 @@ theorem essSurj_affineGlueableRestriction {R R' : Type u} [CommRing R] [CommRing
     (affineGlueableRestriction (g := algebraMap R R') (f := f) G).EssSurj := by
   refine ⟨fun Z ↦ ?_⟩
   obtain ⟨A, _, _, hA, hglue, ⟨e⟩⟩ :=
-    exists_iso_of_affineComponents f hpair B hX hU hX' hU' hcomm G Z.1 Z.2.1 Z.2.2.2
+    exists_iso_of_affineComponents f hpair B hX hU hX' hU' hcomm G Z.obj Z.property.1 Z.property.2.2
   exact ⟨⟨specSpace B hX hA,
     schemeSpace_obj (AlgebraicGeometry.Space.specSite B hX hA) ▸
       AlgebraicGeometry.Space.isAffineSpace_yoneda B (Spec (.of R)) hX _ inferInstance,

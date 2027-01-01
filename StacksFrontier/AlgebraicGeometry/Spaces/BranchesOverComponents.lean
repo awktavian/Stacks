@@ -172,13 +172,13 @@ theorem GeneralizingMap.exists_mem_irreducibleComponents_closure_singleton_eq {�
 /-- **A finite sum is the sum over the fibres of a surjection out of its index type.** -/
 theorem finsum_eq_finsum_finsum_fiber_of_surjective {α β M : Type*} [AddCommMonoid M]
     [Finite α] {g : α → β} (hg : Function.Surjective g) (f : α → M) :
-    ∑ᶠ a, f a = ∑ᶠ b, ∑ᶠ a : {a // g a = b}, f a.1 := by
+    ∑ᶠ a, f a = ∑ᶠ b, ∑ᶠ a : {a // g a = b}, f a.val := by
   classical
   have := Finite.of_surjective g hg
   let _ : Fintype α := Fintype.ofFinite _
   let _ : Fintype β := Fintype.ofFinite _
   calc ∑ᶠ a, f a = ∑ a, f a := finsum_eq_sum_of_fintype f
-    _ = ∑ b, ∑ a : {a // g a = b}, f a.1 := (Fintype.sum_fiberwise g f).symm
+    _ = ∑ b, ∑ a : {a // g a = b}, f a.val := (Fintype.sum_fiberwise g f).symm
     _ = _ := by
         rw [finsum_eq_sum_of_fintype]
         exact Finset.sum_congr rfl fun b _ => (finsum_eq_sum_of_fintype _).symm
@@ -198,12 +198,12 @@ include hX hdec in
 étale chart is an irreducible component of `|X|`. -/
 theorem mem_irreducibleComponents_closure_singleton_chartSchemeToPoints
     (W : SmallEtale B S hS X) (C : irreducibleComponents (chartScheme W)) :
-    closure ({chartSchemeToPoints B S hS X W (genericPoints.ofComponent C).1} :
+    closure ({chartSchemeToPoints B S hS X W (genericPoints.ofComponent C).val} :
         Set (points B S hS X)) ∈ irreducibleComponents (points B S hS X) := by
   have : QuasiSober (points B S hS X) := quasiSober_points_of_isDecentSpace B S hS hX hdec
   exact GeneralizingMap.mem_irreducibleComponents_closure_singleton
     (generalizingMap_chartSchemeToPoints B S hS hX hdec W)
-    (continuous_chartSchemeToPoints B S hS W) C.2
+    (continuous_chartSchemeToPoints B S hS W) C.property
     (genericPoints.isGenericPoint_ofComponent C)
 
 /-- **The irreducible component of `|X|` on which a branch at `ξ` lies.** A branch at `ξ` visible
@@ -214,11 +214,11 @@ def componentOfChartComponent (W : SmallEtale B S hS X) (u : chartScheme W)
     (C : {C : irreducibleComponents (chartScheme W) // u ∈ (C : Set (chartScheme W))}) :
     {V : irreducibleComponents (points B S hS X) //
       chartSchemeToPoints B S hS X W u ∈ (V : Set (points B S hS X))} :=
-  ⟨⟨closure ({chartSchemeToPoints B S hS X W (genericPoints.ofComponent C.1).1} :
+  ⟨⟨closure ({chartSchemeToPoints B S hS X W (genericPoints.ofComponent C.val).val} :
         Set (points B S hS X)),
-      mem_irreducibleComponents_closure_singleton_chartSchemeToPoints B S hS hX hdec W C.1⟩,
+      mem_irreducibleComponents_closure_singleton_chartSchemeToPoints B S hS hX hdec W C.val⟩,
     Specializes.mem_closure
-      (((genericPoints.isGenericPoint_ofComponent C.1).specializes C.2).map
+      (((genericPoints.isGenericPoint_ofComponent C.val).specializes C.property).map
         (continuous_chartSchemeToPoints B S hS W))⟩
 
 /-- The component of `|X|` attached to a branch is the closure of the image of the generic point
@@ -227,7 +227,7 @@ theorem coe_componentOfChartComponent (W : SmallEtale B S hS X) (u : chartScheme
     (C : {C : irreducibleComponents (chartScheme W) // u ∈ (C : Set (chartScheme W))}) :
     ((componentOfChartComponent B S hS hX hdec W u C : irreducibleComponents
         (points B S hS X)) : Set (points B S hS X)) =
-      closure ({chartSchemeToPoints B S hS X W (genericPoints.ofComponent C.1).1} :
+      closure ({chartSchemeToPoints B S hS X W (genericPoints.ofComponent C.val).val} :
         Set (points B S hS X)) :=
   rfl
 
@@ -235,7 +235,7 @@ theorem coe_componentOfChartComponent (W : SmallEtale B S hS X) (u : chartScheme
 attached to it. -/
 theorem isGenericPoint_componentOfChartComponent (W : SmallEtale B S hS X) (u : chartScheme W)
     (C : {C : irreducibleComponents (chartScheme W) // u ∈ (C : Set (chartScheme W))}) :
-    IsGenericPoint (chartSchemeToPoints B S hS X W (genericPoints.ofComponent C.1).1)
+    IsGenericPoint (chartSchemeToPoints B S hS X W (genericPoints.ofComponent C.val).val)
       ((componentOfChartComponent B S hS hX hdec W u C : irreducibleComponents
         (points B S hS X)) : Set (points B S hS X)) :=
   rfl
@@ -251,7 +251,7 @@ theorem surjective_componentOfChartComponent (W : SmallEtale B S hS X) (u : char
   obtain ⟨C, hC, huC, hgen⟩ :=
     GeneralizingMap.exists_mem_irreducibleComponents_closure_singleton_eq
       (generalizingMap_chartSchemeToPoints B S hS hX hdec W)
-      (continuous_chartSchemeToPoints B S hS W) V.1.2 V.2
+      (continuous_chartSchemeToPoints B S hS W) V.val.property V.property
   exact ⟨⟨⟨C, hC⟩, huC⟩,
     Subtype.ext (Subtype.ext (hgen _ (genericPoints.isGenericPoint_ofComponent ⟨C, hC⟩)))⟩
 
@@ -274,7 +274,7 @@ theorem isGenericPoint_componentOfBranch (W : SmallEtale B S hS X) (u : chartSch
     (p : {p : PrimeSpectrum ((chartScheme W).presheaf.stalk u) //
       p.asIdeal ∈ minimalPrimes ((chartScheme W).presheaf.stalk u)}) :
     IsGenericPoint
-      (chartSchemeToPoints B S hS X W ((chartScheme W).fromSpecStalk u p.1))
+      (chartSchemeToPoints B S hS X W ((chartScheme W).fromSpecStalk u p.val))
       ((componentOfBranch B S hS hX hdec W u p : irreducibleComponents
         (points B S hS X)) : Set (points B S hS X)) := by
   have h := fromSpecStalk_irreducibleComponentsEquivMinimalPrimes u
@@ -311,7 +311,7 @@ theorem finsum_branch_eq_finsum_component_finsum_branch {M : Type v} [AddCommMon
     ∑ᶠ p, f p =
       ∑ᶠ V : {V : irreducibleComponents (points B S hS X) //
           chartSchemeToPoints B S hS X W u ∈ (V : Set (points B S hS X))},
-        ∑ᶠ p : {p // componentOfBranch B S hS hX hdec W u p = V}, f p.1 := by
+        ∑ᶠ p : {p // componentOfBranch B S hS hX hdec W u p = V}, f p.val := by
   have := hfin
   exact finsum_eq_finsum_finsum_fiber_of_surjective
     (surjective_componentOfBranch B S hS hX hdec W u) f
@@ -338,9 +338,9 @@ def componentOfFlatBranch (q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrim
     {V : irreducibleComponents (points B S hS X) //
       chartSchemeToPoints B S hS X W u ∈ (V : Set (points B S hS X))} :=
   componentOfBranch B S hS hX hdec W u
-    ⟨PrimeSpectrum.comap (algebraMap ((chartScheme W).presheaf.stalk u) A) q.1,
+    ⟨PrimeSpectrum.comap (algebraMap ((chartScheme W).presheaf.stalk u) A) q.val,
       StacksDraft.comap_mem_minimalPrimes_of_ringHom_flat _
-        (RingHom.flat_algebraMap_iff.2 inferInstance) q.2⟩
+        (RingHom.flat_algebraMap_iff.2 inferInstance) q.property⟩
 
 /-- The component of `|X|` attached to a branch of `A` is the one attached to the minimal prime
 of `𝒪_{W, u}` under it. -/
@@ -348,7 +348,7 @@ theorem componentOfFlatBranch_eq_componentOfBranch
     (q : {q : PrimeSpectrum A // q.asIdeal ∈ minimalPrimes A})
     (p : {p : PrimeSpectrum ((chartScheme W).presheaf.stalk u) //
       p.asIdeal ∈ minimalPrimes ((chartScheme W).presheaf.stalk u)})
-    (hp : p.1 = PrimeSpectrum.comap (algebraMap ((chartScheme W).presheaf.stalk u) A) q.1) :
+    (hp : p.val = PrimeSpectrum.comap (algebraMap ((chartScheme W).presheaf.stalk u) A) q.val) :
     componentOfFlatBranch B S hS hX hdec W u A q = componentOfBranch B S hS hX hdec W u p := by
   rw [componentOfFlatBranch]
   exact congrArg _ (Subtype.ext hp.symm)
@@ -364,15 +364,15 @@ theorem surjective_componentOfFlatBranch
   intro V
   obtain ⟨p, hp⟩ := surjective_componentOfBranch B S hS hX hdec W u V
   obtain ⟨P, hPprime, hPcomap⟩ :=
-    Ideal.exists_comap_eq_of_mem_minimalPrimes_of_injective hinj p.1.asIdeal p.2
+    Ideal.exists_comap_eq_of_mem_minimalPrimes_of_injective hinj p.val.asIdeal p.property
   obtain ⟨q, hq, hqP⟩ := Ideal.exists_minimalPrimes_le (I := (⊥ : Ideal A)) (J := P) bot_le
   have hcomap : q.comap (algebraMap ((chartScheme W).presheaf.stalk u) A) ∈
       minimalPrimes ((chartScheme W).presheaf.stalk u) :=
     StacksDraft.comap_mem_minimalPrimes_of_ringHom_flat _
       (RingHom.flat_algebraMap_iff.2 inferInstance) hq
   refine ⟨⟨⟨q, hq.1.1⟩, hq⟩, ?_⟩
-  have heq : p.1.asIdeal = Ideal.comap (algebraMap ((chartScheme W).presheaf.stalk u) A) q :=
-    (StacksDraft.eq_of_mem_minimalPrimes_of_le hcomap p.2
+  have heq : p.val.asIdeal = Ideal.comap (algebraMap ((chartScheme W).presheaf.stalk u) A) q :=
+    (StacksDraft.eq_of_mem_minimalPrimes_of_le hcomap p.property
       ((Ideal.comap_mono hqP).trans (le_of_eq hPcomap))).symm
   rw [componentOfFlatBranch_eq_componentOfBranch B S hS hX hdec W u A ⟨⟨q, hq.1.1⟩, hq⟩ p
     (PrimeSpectrum.ext heq), hp]
@@ -392,7 +392,7 @@ theorem finsum_flatBranch_eq_finsum_component_finsum_flatBranch {M : Type*} [Add
     ∑ᶠ q, f q =
       ∑ᶠ V : {V : irreducibleComponents (points B S hS X) //
           chartSchemeToPoints B S hS X W u ∈ (V : Set (points B S hS X))},
-        ∑ᶠ q : {q // componentOfFlatBranch B S hS hX hdec W u A q = V}, f q.1 := by
+        ∑ᶠ q : {q // componentOfFlatBranch B S hS hX hdec W u A q = V}, f q.val := by
   have := hfin
   exact finsum_eq_finsum_finsum_fiber_of_surjective
     (surjective_componentOfFlatBranch B S hS hX hdec W u A hinj) f

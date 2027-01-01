@@ -94,7 +94,7 @@ theorem exactAt_hypercoveringComplexAll_of_injective (f : X ⟶ S)
       ((pushforwardPresheafAll f).obj I)).ExactAt q := by
   obtain ⟨p, rfl⟩ : ∃ p, q = p + 1 := ⟨q - 1, by omega⟩
   refine (HomologicalComplex.exactAt_iff' _ p (p + 1) (p + 2) (by simp) (by simp)).2 ?_
-  refine SheafOfModules.exact_of_forall_exists_preimage _ ?_
+  refine SheafOfModules.exact_of_forall_exists_preimage (R := S.ringCatSheaf) _ ?_
   intro T x hx
   obtain ⟨y, hy⟩ := (ShortComplex.ab_exact_iff _).1
     ((HomologicalComplex.exactAt_iff' _ p (p + 1) (p + 2) (by simp) (by simp)).1

@@ -287,7 +287,7 @@ through the normalization of the target (Tag 035Q). -/
 def liftToIntegralNormalization {T U : Scheme.{u}} [IsIntegral T] [IsIntegral U] [IsNormal T]
     (g : T ⟶ U) [IsDominant g] : T ⟶ integralNormalization U :=
   (Scheme.existsUnique_lift_normalization (finite_irreducibleComponents_of_isIntegral U) g
-    (fun η ↦ mapsTo_genericPoints_of_isDominant g η.2)).choose
+    (fun η ↦ mapsTo_genericPoints_of_isDominant g η.property)).choose
 
 /-- The lift `liftToIntegralNormalization g` composed with the normalization morphism is `g`. -/
 @[reassoc (attr := simp)]
@@ -295,7 +295,7 @@ theorem liftToIntegralNormalization_fac {T U : Scheme.{u}} [IsIntegral T] [IsInt
     [IsNormal T] (g : T ⟶ U) [IsDominant g] :
     liftToIntegralNormalization g ≫ integralNormalizationMap U = g :=
   (Scheme.existsUnique_lift_normalization (finite_irreducibleComponents_of_isIntegral U) g
-    (fun η ↦ mapsTo_genericPoints_of_isDominant g η.2)).choose_spec.1
+    (fun η ↦ mapsTo_genericPoints_of_isDominant g η.property)).choose_spec.1
 
 /-- A morphism to the normalization whose composite with the normalization morphism is `g`
 equals `liftToIntegralNormalization g`. -/
@@ -303,7 +303,7 @@ theorem liftToIntegralNormalization_unique {T U : Scheme.{u}} [IsIntegral T] [Is
     [IsNormal T] (g : T ⟶ U) [IsDominant g] (h : T ⟶ integralNormalization U)
     (hh : h ≫ integralNormalizationMap U = g) : h = liftToIntegralNormalization g :=
   (Scheme.existsUnique_lift_normalization (finite_irreducibleComponents_of_isIntegral U) g
-    (fun η ↦ mapsTo_genericPoints_of_isDominant g η.2)).choose_spec.2 h hh
+    (fun η ↦ mapsTo_genericPoints_of_isDominant g η.property)).choose_spec.2 h hh
 
 /-- A morphism of irreducible schemes followed by a locally quasi-finite morphism is dominant
 only if it is dominant itself. -/

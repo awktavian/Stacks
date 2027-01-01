@@ -134,8 +134,8 @@ theorem not_conductor_le_of_residue_surjective
       ← Ideal.map_sup]
     exact Ideal.map_mono hgen
   have huC : IsLocalRing.maximalIdeal C ≤ Ideal.span {algebraMap (𝓞 L) C u} :=
-    Submodule.le_of_le_smul_of_le_jacobson_bot (IsNoetherian.noetherian _)
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥) hstep
+    Submodule.le_of_le_smul_of_le_jacobson (IsNoetherian.noetherian _)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal C).ge hstep
   -- the localisation of `𝒪_K[x]` at `q`, and the tower
   set Rq := Localization.AtPrime q with hRqdef
   have : IsScalarTower Rx (𝓞 L) C := IsScalarTower.of_algebraMap_eq fun _ ↦ rfl
@@ -169,7 +169,7 @@ theorem not_conductor_le_of_residue_surjective
       (IsLocalRing.maximalIdeal Rq) • ⊤ := by
     intro z _
     obtain ⟨⟨b, s⟩, hbs⟩ := IsLocalization.surj P.primeCompl z
-    obtain ⟨c, e, he, hce⟩ := hPmax.exists_inv s.2
+    obtain ⟨c, e, he, hce⟩ := hPmax.exists_inv s.property
     obtain ⟨r, hrR, hr⟩ := h1 (b * c)
     have hone : algebraMap (𝓞 L) C c * algebraMap (𝓞 L) C (s : 𝓞 L)
         + algebraMap (𝓞 L) C e = 1 := by
@@ -187,8 +187,8 @@ theorem not_conductor_le_of_residue_surjective
     exact Submodule.add_mem_sup (Submodule.mem_one.mpr ⟨algebraMap Rx Rq ⟨r, hrR⟩, hcast _⟩)
       (Submodule.add_mem _ (hPC _ hr 1) (hPC _ he z))
   have htop : (⊤ : Submodule Rq C) ≤ (1 : Submodule Rq C) :=
-    Submodule.le_of_le_smul_of_le_jacobson_bot (Module.finite_def.mp inferInstance)
-      (IsLocalRing.maximalIdeal_le_jacobson ⊥) hNak
+    Submodule.le_of_le_smul_of_le_jacobson (Module.finite_def.mp inferInstance)
+      (IsLocalRing.ringJacobson_eq_maximalIdeal Rq).ge hNak
   -- a denominator in `Rx \ q` for every element of `𝒪_L`
   have hinjC : Function.Injective (algebraMap (𝓞 L) C) :=
     IsLocalization.injective C (hWle.trans (Ideal.primeCompl_le_nonZeroDivisors P))
@@ -197,12 +197,12 @@ theorem not_conductor_le_of_residue_surjective
     intro b
     obtain ⟨z, hz⟩ := Submodule.mem_one.mp (htop (Submodule.mem_top (x := algebraMap (𝓞 L) C b)))
     obtain ⟨⟨r, w⟩, hrw⟩ := IsLocalization.surj q.primeCompl z
-    refine ⟨w, w.2, ?_⟩
+    refine ⟨w, w.property, ?_⟩
     have key : algebraMap (𝓞 L) C (algebraMap Rx (𝓞 L) w * b)
         = algebraMap (𝓞 L) C (algebraMap Rx (𝓞 L) r) := by
       rw [map_mul, ← hz, ← hcast, ← hcast, ← map_mul, mul_comm, hrw]
     rw [hinjC key]
-    exact r.2
+    exact r.property
   choose wf hwf1 hwf2 using hden
   obtain ⟨T, hT⟩ := Module.finite_def.mp (inferInstance : Module.Finite Rx (𝓞 L))
   set y : Rx := ∏ t ∈ T, wf t with hydef
@@ -210,7 +210,7 @@ theorem not_conductor_le_of_residue_surjective
   have hmul : ∀ t ∈ T, algebraMap Rx (𝓞 L) y * t ∈ Rx := by
     intro t ht
     rw [hydef, ← Finset.prod_erase_mul T _ ht, map_mul, mul_assoc]
-    exact Subalgebra.mul_mem _ (∏ s ∈ T.erase t, wf s).2 (hwf2 t)
+    exact Subalgebra.mul_mem _ (∏ s ∈ T.erase t, wf s).property (hwf2 t)
   have hall : ∀ b : 𝓞 L, algebraMap Rx (𝓞 L) y * b ∈ Rx := by
     intro b
     have hb : b ∈ Submodule.span Rx (T : Set (𝓞 L)) := hT ▸ Submodule.mem_top
@@ -220,7 +220,7 @@ theorem not_conductor_le_of_residue_surjective
     | add b₁ b₂ _ _ hb₁ hb₂ => rw [mul_add]; exact Subalgebra.add_mem _ hb₁ hb₂
     | smul c b _ hb =>
       rw [Algebra.smul_def, ← mul_assoc, mul_comm (algebraMap Rx (𝓞 L) y), mul_assoc]
-      exact Subalgebra.mul_mem _ c.2 hb
+      exact Subalgebra.mul_mem _ c.property hb
   intro hcon
   exact hyq (hcon (mem_conductor_iff.mpr hall))
 

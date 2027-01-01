@@ -47,14 +47,14 @@ namespace RingedSite
 /-- The units subsheaf of a localized ringed site is the restriction along the slice projection
 of the units subsheaf. -/
 theorem units_over (Z : RingedSite.{u, u, u}) (U : Z.C) :
-    RingedTopos.units (toRingedTopos (Z.over U)) =
-      (Z.J.overPullback (Type u) U).obj (RingedTopos.units (toRingedTopos Z)) := rfl
+    RingedSite.units (toRingedTopos (Z.over U)) =
+      (Z.J.overPullback (Type u) U).obj (RingedSite.units (toRingedTopos Z)) := rfl
 
 /-- The inclusion of the units subsheaf of a localized ringed site is the restriction along the
 slice projection of the inclusion. -/
 theorem unitsι_over (Z : RingedSite.{u, u, u}) (U : Z.C) :
-    RingedTopos.unitsι (toRingedTopos (Z.over U)) =
-      (Z.J.overPullback (Type u) U).map (RingedTopos.unitsι (toRingedTopos Z)) := rfl
+    RingedSite.unitsι (toRingedTopos (Z.over U)) =
+      (Z.J.overPullback (Type u) U).map (RingedSite.unitsι (toRingedTopos Z)) := rfl
 
 end RingedSite
 
@@ -75,10 +75,10 @@ theorem RingedToposHom.isLocallyRinged_of_eq
     (φ : MorphismOfTopoi (Sheaf X.J (Type u)) (Sheaf Y.J (Type u)))
     (fs : φ.inverseImage.obj ((sheafCompose Y.J (forget CommRingCat.{u})).obj Y.O) ⟶
       (sheafCompose X.J (forget CommRingCat.{u})).obj X.O)
-    (t : φ.inverseImage.obj (RingedTopos.units (RingedSite.toRingedTopos Y)) ⟶
-      RingedTopos.units (RingedSite.toRingedTopos X))
-    (h : IsPullback t (φ.inverseImage.map (RingedTopos.unitsι (RingedSite.toRingedTopos Y)))
-      (RingedTopos.unitsι (RingedSite.toRingedTopos X)) fs)
+    (t : φ.inverseImage.obj (RingedSite.units (RingedSite.toRingedTopos Y)) ⟶
+      RingedSite.units (RingedSite.toRingedTopos X))
+    (h : IsPullback t (φ.inverseImage.map (RingedSite.unitsι (RingedSite.toRingedTopos Y)))
+      (RingedSite.unitsι (RingedSite.toRingedTopos X)) fs)
     (g : RingedToposHom (RingedSite.toRingedTopos X) (RingedSite.toRingedTopos Y))
     (hg : g.toToposHom = φ) (hfs : HEq (RingedToposHom.fSharpSet g) fs) :
     RingedToposHom.IsLocallyRinged g := by
@@ -95,10 +95,10 @@ theorem RingedToposHom.exists_isPullback_of_eq
     (g : RingedToposHom (RingedSite.toRingedTopos X) (RingedSite.toRingedTopos Y))
     (hg : g.toToposHom = φ) (hfs : HEq (RingedToposHom.fSharpSet g) fs)
     (hloc : RingedToposHom.IsLocallyRinged g) :
-    ∃ t : φ.inverseImage.obj (RingedTopos.units (RingedSite.toRingedTopos Y)) ⟶
-      RingedTopos.units (RingedSite.toRingedTopos X),
-      IsPullback t (φ.inverseImage.map (RingedTopos.unitsι (RingedSite.toRingedTopos Y)))
-        (RingedTopos.unitsι (RingedSite.toRingedTopos X)) fs := by
+    ∃ t : φ.inverseImage.obj (RingedSite.units (RingedSite.toRingedTopos Y)) ⟶
+      RingedSite.units (RingedSite.toRingedTopos X),
+      IsPullback t (φ.inverseImage.map (RingedSite.unitsι (RingedSite.toRingedTopos Y)))
+        (RingedSite.unitsι (RingedSite.toRingedTopos X)) fs := by
   subst hg
   obtain ⟨t, ht⟩ := hloc
   exact ⟨t, (eq_of_heq hfs) ▸ ht⟩
@@ -112,30 +112,30 @@ theorem RingedSite.Hom.isLocallyRinged_of_isPullback (f : RingedSite.Hom X Y)
       (sheafCompose X.J (forget CommRingCat.{u})).obj X.O)
     (hfs : RingedSite.Hom.fSharpSet f = fs)
     (t : (f.u.sheafPullback (Type u) Y.J X.J).obj
-        (RingedTopos.units (RingedSite.toRingedTopos Y)) ⟶
-      RingedTopos.units (RingedSite.toRingedTopos X))
+        (RingedSite.units (RingedSite.toRingedTopos Y)) ⟶
+      RingedSite.units (RingedSite.toRingedTopos X))
     (h : IsPullback t ((f.u.sheafPullback (Type u) Y.J X.J).map
-        (RingedTopos.unitsι (RingedSite.toRingedTopos Y)))
-      (RingedTopos.unitsι (RingedSite.toRingedTopos X)) fs) :
+        (RingedSite.unitsι (RingedSite.toRingedTopos Y)))
+      (RingedSite.unitsι (RingedSite.toRingedTopos X)) fs) :
     f.IsLocallyRinged :=
   RingedToposHom.isLocallyRinged_of_eq f.isMorphismOfSites.morphismOfTopoi fs t h _
-    (RingedSite.Hom.associatedRingedToposHom f).2.1
-    ((RingedSite.Hom.associatedRingedToposHom f).2.2.trans (heq_of_eq hfs))
+    (RingedSite.Hom.associatedRingedToposHom f).property.1
+    ((RingedSite.Hom.associatedRingedToposHom f).property.2.trans (heq_of_eq hfs))
 
 /-- A locally ringed morphism of ringed sites (Stacks 04HA) has a cartesian units square, written
 with the canonical inverse image and `AlgebraicGeometry.RingedSite.Hom.fSharpSet`. -/
 theorem RingedSite.Hom.exists_isPullback_of_isLocallyRinged (f : RingedSite.Hom X Y)
     (hf : f.IsLocallyRinged) :
     ∃ t : (f.u.sheafPullback (Type u) Y.J X.J).obj
-        (RingedTopos.units (RingedSite.toRingedTopos Y)) ⟶
-      RingedTopos.units (RingedSite.toRingedTopos X),
+        (RingedSite.units (RingedSite.toRingedTopos Y)) ⟶
+      RingedSite.units (RingedSite.toRingedTopos X),
       IsPullback t ((f.u.sheafPullback (Type u) Y.J X.J).map
-          (RingedTopos.unitsι (RingedSite.toRingedTopos Y)))
-        (RingedTopos.unitsι (RingedSite.toRingedTopos X)) (RingedSite.Hom.fSharpSet f) :=
+          (RingedSite.unitsι (RingedSite.toRingedTopos Y)))
+        (RingedSite.unitsι (RingedSite.toRingedTopos X)) (RingedSite.Hom.fSharpSet f) :=
   RingedToposHom.exists_isPullback_of_eq f.isMorphismOfSites.morphismOfTopoi
     (RingedSite.Hom.fSharpSet f) _
-    (RingedSite.Hom.associatedRingedToposHom f).2.1
-    (RingedSite.Hom.associatedRingedToposHom f).2.2 hf
+    (RingedSite.Hom.associatedRingedToposHom f).property.1
+    (RingedSite.Hom.associatedRingedToposHom f).property.2 hf
 
 end Bridge
 
@@ -151,29 +151,29 @@ variable (f : RingedSite.Hom X Y) (V : Y.C)
 at `V`, with both columns written as restrictions along the slice projections. -/
 theorem isPullback_localizedUnitsSquare
     (t : (f.u.sheafPullback (Type u) Y.J X.J).obj
-        (RingedTopos.units (toRingedTopos Y)) ⟶ RingedTopos.units (toRingedTopos X))
+        (RingedSite.units (toRingedTopos Y)) ⟶ RingedSite.units (toRingedTopos X))
     (h : IsPullback t ((f.u.sheafPullback (Type u) Y.J X.J).map
-        (RingedTopos.unitsι (toRingedTopos Y)))
-      (RingedTopos.unitsι (toRingedTopos X)) (fSharpSet f)) :
+        (RingedSite.unitsι (toRingedTopos Y)))
+      (RingedSite.unitsι (toRingedTopos X)) (fSharpSet f)) :
     IsPullback
       ((SliceTopos.localizedInverseImageMate Y.J X.J f.u V).app
-          (RingedTopos.units (toRingedTopos Y)) ≫
+          (RingedSite.units (toRingedTopos Y)) ≫
         (X.J.overPullback (Type u) (f.u.obj V)).map t)
       (((Over.post (X := V) f.u).sheafPullback (Type u) (Y.J.over V)
           (X.J.over (f.u.obj V))).map
-        ((Y.J.overPullback (Type u) V).map (RingedTopos.unitsι (toRingedTopos Y))))
-      ((X.J.overPullback (Type u) (f.u.obj V)).map (RingedTopos.unitsι (toRingedTopos X)))
+        ((Y.J.overPullback (Type u) V).map (RingedSite.unitsι (toRingedTopos Y))))
+      ((X.J.overPullback (Type u) (f.u.obj V)).map (RingedSite.unitsι (toRingedTopos X)))
       ((SliceTopos.localizedInverseImageMate Y.J X.J f.u V).app
           ((sheafCompose Y.J (forget CommRingCat.{u})).obj Y.O) ≫
         (X.J.overPullback (Type u) (f.u.obj V)).map (fSharpSet f)) := by
   have : ∀ F, IsIso ((SliceTopos.localizedInverseImageMate Y.J X.J f.u V).app F) := fun F =>
     SliceTopos.isIso_localizedInverseImageMate_app Y.J X.J f.u V f.isMorphismOfSites F
   have hnat := (SliceTopos.localizedInverseImageMate Y.J X.J f.u V).naturality
-    (RingedTopos.unitsι (toRingedTopos Y))
+    (RingedSite.unitsι (toRingedTopos Y))
   simp only [Functor.comp_map] at hnat
   refine (h.map (X.J.overPullback (Type u) (f.u.obj V))).of_iso
     (asIso ((SliceTopos.localizedInverseImageMate Y.J X.J f.u V).app
-      (RingedTopos.units (toRingedTopos Y)))).symm (Iso.refl _)
+      (RingedSite.units (toRingedTopos Y)))).symm (Iso.refl _)
     (asIso ((SliceTopos.localizedInverseImageMate Y.J X.J f.u V).app
       ((sheafCompose Y.J (forget CommRingCat.{u})).obj Y.O))).symm (Iso.refl _) ?_ ?_ ?_ ?_
   · simp

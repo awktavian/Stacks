@@ -58,7 +58,7 @@ extended ideal `J·𝒪_{Y,y}` is a dualizing module of `𝒪_{Y,y}`. -/
 theorem isDualizingRingModule_map_stalk_normalizedBlowUp :
     ∀ (B : Type u) [CommRing B] [IsLocalRing B] [IsNormalDomain B] (hN : IsNagataRing B),
       ringKrullDim B = 2 → DefinesRationalSingularity B →
-      ∀ (J : Ideal B), (letI := hN.1; Stacks.Duality.IsDualizingRingModule B J) →
+      ∀ (J : Ideal B), (letI := hN.isNoetherianRing; Stacks.Duality.IsDualizingRingModule B J) →
       ∀ (hW : ∀ U : (Spec (.of B)).Opens, IsCompact (U : Set (Spec (.of B))) →
           (irreducibleComponents U).Finite)
         (hc : IsClosed ({IsLocalRing.closedPoint B} : Set (Spec (.of B))))
@@ -83,7 +83,8 @@ every local ring of `Y` is Gorenstein. -/
 theorem exists_normalizedPointBlowupChain_isGorensteinLocalRing_stalk :
     ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
       (hN : IsNagataRing A), ringKrullDim A = 2 → DefinesRationalSingularity A →
-      (letI := hN.1; ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
+      (letI := hN.isNoetherianRing;
+        ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
       ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
         Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
           {IsLocalRing.closedPoint A} Y f ∧

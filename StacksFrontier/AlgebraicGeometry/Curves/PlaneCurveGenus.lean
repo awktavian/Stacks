@@ -161,8 +161,8 @@ theorem finrank_homogeneousSubmodule (σ : Type*) [Fintype σ]
 
 /-- There is at most one exponent vector of degree zero. -/
 instance subsingletonDegreeZero (σ : Type*) : Subsingleton {m : σ →₀ ℕ | m.degree = 0} :=
-  ⟨fun a b => Subtype.ext (((Finsupp.degree_eq_zero_iff _).1 a.2).trans
-    ((Finsupp.degree_eq_zero_iff _).1 b.2).symm)⟩
+  ⟨fun a b => Subtype.ext (((Finsupp.degree_eq_zero_iff _).1 a.property).trans
+    ((Finsupp.degree_eq_zero_iff _).1 b.property).symm)⟩
 
 /-- **The degree-zero homogeneous polynomials are the constants.** The only exponent vector of
 degree zero is the zero vector, so the monomial basis of the degree-zero part has one
@@ -197,23 +197,23 @@ nonnegative because `e` is negative and of degree `d - (n + 1)` because `e` has 
 def negativeLaurentMonomialsEquivMonomials (n d : ℕ) (hd : n + 1 ≤ d) :
     negativeLaurentMonomials n (-(d : ℤ)) ≃
       {m : Fin (n + 1) →₀ ℕ | m.degree = d - (n + 1)} where
-  toFun e := ⟨Finsupp.equivFunOnFinite.symm (fun i => (-e.1 i - 1).toNat), by
-    have h := e.2
+  toFun e := ⟨Finsupp.equivFunOnFinite.symm (fun i => (-e.val i - 1).toNat), by
+    have h := e.property
     rw [mem_negativeLaurentMonomials] at h
     simp only [Set.mem_ofPred_eq, Finsupp.degree_eq_sum]
-    simpa using sum_toNat n d e.1 h.1 h.2⟩
-  invFun m := ⟨fun i => -(m.1 i : ℤ) - 1, by
-    have hm := m.2
+    simpa using sum_toNat n d e.val h.1 h.2⟩
+  invFun m := ⟨fun i => -(m.val i : ℤ) - 1, by
+    have hm := m.property
     simp only [Set.mem_ofPred_eq, Finsupp.degree_eq_sum] at hm
     rw [mem_negativeLaurentMonomials]
     refine ⟨?_, fun i => by omega⟩
-    have hz : ((∑ i, m.1 i : ℕ) : ℤ) = (d : ℤ) - (n + 1) := by rw [hm]; omega
+    have hz : ((∑ i, m.val i : ℕ) : ℤ) = (d : ℤ) - (n + 1) := by rw [hm]; omega
     push_cast at hz
     rw [Finset.sum_sub_distrib, Finset.sum_neg_distrib]
     simp
     omega⟩
   left_inv e := by
-    have h := e.2
+    have h := e.property
     rw [mem_negativeLaurentMonomials] at h
     apply Subtype.ext
     funext i

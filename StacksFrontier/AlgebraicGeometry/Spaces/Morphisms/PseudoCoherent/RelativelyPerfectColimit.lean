@@ -62,11 +62,16 @@ The derived categories are the model `CategoryTheory.HasDerivedCategory.standard
 * [Stacks Project, Tag 0DI8](https://stacks.math.columbia.edu/tag/0DI8)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u v
 
@@ -101,7 +106,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The transition `Yᵢ ⟶ Y₀` of the inverse system, as a morphism of algebraic spaces. -/
 abbrev stageTargetToInitial (i : D.LaterIndex) : D.stageTarget i ⟶ D.initialTarget :=
-  ObjectProperty.homMk (D.Y.map (homOfLE i.2).op)
+  ObjectProperty.homMk (D.Y.map (homOfLE i.property).op)
 
 /-- The projection `Y ⟶ Y₀` of the limit, as a morphism of algebraic spaces. -/
 abbrev limitTargetToInitial : D.limitTarget ⟶ D.initialTarget :=
@@ -111,7 +116,7 @@ abbrev limitTargetToInitial : D.limitTarget ⟶ D.initialTarget :=
 theorem isPullback_stageStructure (i : D.LaterIndex) :
     IsPullback (D.stageStructure i) (D.stageToInitial i) (D.stageTargetToInitial i)
       D.initialStructure :=
-  IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) (D.stage_isPullback i.1 i.2)
+  IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) (D.stage_isPullback i.val i.property)
 
 /-- The square `X = Y ×_{Y₀} X₀`, in the category of algebraic spaces. -/
 theorem isPullback_limitStructure :
@@ -176,7 +181,7 @@ abbrev IsLimitPerfect (E : derivedModules B S hS D.limitSource) : Prop :=
 
 /-- The comparison `L(fᵢ)^* ≅ L(f_{ji})^* ⋙ L(fⱼ)^*` of the derived pullbacks to the limit, for
 `i ≤ j`. -/
-abbrev projectionComparison {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+abbrev projectionComparison {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     (smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i) ≅
       (smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h) ⋙
         (smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection j) :=
@@ -197,7 +202,7 @@ objects of `D(𝒪_{Xᵢ})`:
    `Lfᵢ^*` have the same image under `Lf_{ji}^*` for some `j ≥ i`. -/
 def RelativelyPerfectColimit : Prop :=
   D.IsSchemeLimit →
-  (∀ {i j : D.LaterIndex} (h : i.1 ≤ j.1) (E : derivedModules B S hS (D.stageSource i)),
+  (∀ {i j : D.LaterIndex} (h : i.val ≤ j.val) (E : derivedModules B S hS (D.stageSource i)),
       D.IsStagePerfect i E →
         D.IsStagePerfect j (((smallEtaleDerivedPullbackData B S hS).pull
           (D.sourceTransition h)).obj E)) ∧
@@ -214,7 +219,7 @@ def RelativelyPerfectColimit : Prop :=
       D.IsStagePerfect i E → D.IsStagePerfect i E' →
       ∀ φ : ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).obj E ⟶
           ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).obj E',
-        ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1)
+        ∃ (j : D.LaterIndex) (h : i.val ≤ j.val)
           (ψ : ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).obj E ⟶
             ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).obj E'),
           φ = Functor.conjHom (D.projectionComparison h) ψ) ∧
@@ -223,7 +228,7 @@ def RelativelyPerfectColimit : Prop :=
       ∀ ψ ψ' : E ⟶ E',
         ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).map ψ =
             ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceProjection i)).map ψ' →
-          ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1),
+          ∃ (j : D.LaterIndex) (h : i.val ≤ j.val),
             ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).map ψ =
               ((smallEtaleDerivedPullbackData B S hS).pull (D.sourceTransition h)).map ψ')
 

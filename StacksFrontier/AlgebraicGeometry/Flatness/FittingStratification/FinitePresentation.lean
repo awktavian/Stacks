@@ -61,23 +61,23 @@ ideal of the sections of `F` over `U`, which is a finitely generated ideal. -/
 private theorem fittingGeneratorOpen_inter_affine_isCompact {S : Scheme.{u}} (F : S.Modules)
     [F.IsFiniteType] [F.IsQuasicoherent] [F.IsFinitePresentation] (r : ℕ)
     (U : S.affineOpens) :
-    IsCompact ((fittingGeneratorOpen F r : Set S) ∩ (U.1 : Set S)) := by
+    IsCompact ((fittingGeneratorOpen F r : Set S) ∩ (U.val : Set S)) := by
   have hfg : ((fittingIdeal F (r : ℤ)).ideal U).FG := fittingIdeal_isFiniteType F r U
   have hopen : (fittingGeneratorOpen F r : Set S) =
       ((fittingIdeal F (r : ℤ)).support : Set S)ᶜ := by
     change (Set.range (fittingClosedSubscheme F (r : ℤ)).hom.base)ᶜ = _
     rw [fittingClosedSubscheme_ofNat]
     exact congrArg _ (fittingIdeal F (r : ℤ)).range_subschemeι
-  have hset : (fittingGeneratorOpen F r : Set S) ∩ (U.1 : Set S) =
-      (S.zeroLocus (U := U.1) ((fittingIdeal F (r : ℤ)).ideal U : Set Γ(S, U.1)))ᶜ ∩
-        (U.1 : Set S) := by
+  have hset : (fittingGeneratorOpen F r : Set S) ∩ (U.val : Set S) =
+      (S.zeroLocus (U := U.val) ((fittingIdeal F (r : ℤ)).ideal U : Set Γ(S, U.val)))ᶜ ∩
+        (U.val : Set S) := by
     rw [hopen]
     refine Set.ext fun x ↦ ?_
-    by_cases hxU : x ∈ (U.1 : Set S)
+    by_cases hxU : x ∈ (U.val : Set S)
     · simp [hxU, (fittingIdeal F (r : ℤ)).mem_support_iff_of_mem hxU]
     · simp [hxU]
   rw [hset]
-  exact isCompact_compl_zeroLocus_inter_of_fg U.2 _ hfg
+  exact isCompact_compl_zeroLocus_inter_of_fg U.property _ hfg
 
 /-- **Stacks Project, Tag 05P8.** The closed subscheme of `S` cut out by the `r`-th Fitting ideal
 of a finitely presented sheaf of modules `F` is of finite presentation over `S`. -/

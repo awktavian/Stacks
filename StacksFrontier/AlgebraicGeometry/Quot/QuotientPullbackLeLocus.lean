@@ -31,15 +31,12 @@ change is the vanishing of the pullback of the composite `K ⟶ F_T ⟶ Q'`.
 * [Stacks Project, Tag 0DPF](https://stacks.math.columbia.edu/tag/0DPF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
--- The `𝒪_{X_T}`-modules here have their sections in the universe `u` of the schemes, which the
--- ambient-universe abelian structure of the cohomology of modules on a site cannot describe;
--- left in place it is selected ahead of `SheafOfModules.instAbelian` and leaves the module
--- universe of every subobject and cokernel below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -55,13 +52,13 @@ variable (D : QuotSituation B S hS)
 `Quot_{F/X/B}(T)`, as the standing datum of Stacks 083F over the test scheme `T`. -/
 def subobjectToQuotientSituation {T : SchemesOver D.Y} (K K' : Subobject (D.baseChangeModule T))
     (hK : SheafOfModules.IsQuasicoherentOnSite
-      (K : Modules.{u, u} B S hS (D.space T).1 (D.space T).2))
+      (K : Modules.{u, u} B S hS (D.space T).obj (D.space T).property))
     (hK' : K' ∈ D.properlySupportedQuotients T) :
     ModuleMapSituation.{u, u} B S hS where
   X := D.space T
   Y := (schemeSpaceFunctor B S hS).obj T.left
   f := D.projection T
-  F := (K : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+  F := (K : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
   G := D.quotientModule T K'
   quasicoherent_F := hK
   quasicoherent_G := hK'.1.1.1
@@ -69,7 +66,7 @@ def subobjectToQuotientSituation {T : SchemesOver D.Y} (K K' : Subobject (D.base
 
 variable {T : SchemesOver D.Y} {K K' : Subobject (D.baseChangeModule T)}
   (hK : SheafOfModules.IsQuasicoherentOnSite
-    (K : Modules.{u, u} B S hS (D.space T).1 (D.space T).2))
+    (K : Modules.{u, u} B S hS (D.space T).obj (D.space T).property))
   (hK' : K' ∈ D.properlySupportedQuotients T)
 
 /-- The comparison `X_{T'} ≅ X_T ×_T T'` of the base change of the situation to a morphism

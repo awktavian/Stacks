@@ -28,7 +28,7 @@ inclusion `g⁻¹ℱ ⟶ g⁻¹𝒪_{𝒞'}`, sends the class of a local section
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe u v' u' w'
@@ -57,9 +57,8 @@ open Stacks.Sheaves.RingedToposModules (inverseImageModules moduleSheaf_restrict
   conormalClassHom)
 open RingedToposExtensionProblem (ofTrivialBase)
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
-variable {Y X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {Y X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
@@ -91,10 +90,11 @@ theorem conormalClassHom_comp_kernelConormalToModule_comp_kernelInclSheafSets :
   have hy := coe_mem_kernelIdeal.{u, u, u} X.J Q.reduction
     (presentationRingHom.{u, u, u} X.J Q.reduction) rfl V t
   have h₁ := conormalModuleHomEquivOf_app_conormalClass.{u, u, u} X.J Q.reduction
-    (presentationRingHom.{u, u, u} X.J Q.reduction) rfl Q.extension (𝟙 _) _ (𝟙 _) V t ⟨t.1, hy⟩ rfl
+    (presentationRingHom.{u, u, u} X.J Q.reduction) rfl Q.extension (𝟙 _) _ (𝟙
+        _) V t ⟨t.val, hy⟩ rfl
   have h₂ := conormalDesc_toAssociatedModule.{u, u, u, u} Q.reduction (ofTrivialBase f F).G
-    Q.kernelIdentification V ⟨t.1, hy⟩
-  have h₃ := Q.incl_kernelPreimage ⟨t.1, hy⟩
+    Q.kernelIdentification V ⟨t.val, hy⟩
+  have h₃ := Q.incl_kernelPreimage ⟨t.val, hy⟩
   have hL := sectionsFunctor_map_moduleSheafFunctor_comp_comp
     (presentationRingHom.{u, u, u} X.J Q.reduction)
     ((sheafCompose X.J (forget₂ CommRingCat.{u} RingCat.{u})).map Q.reduction)
@@ -136,16 +136,16 @@ theorem invKernelIncl_inverseImageConormalSheafIso_inv (U : Y.Cᵒᵖ)
             (toAssociatedModule.{u, u, u, u} Y.J ((invImage g).obj Q.extension)
               ((invImage g).obj X.O) ((invImage g).map Q.reduction)
               (conormalPresheaf ((invImage g).map Q.reduction).hom) U
-              ((kernelIdeal ((invImage g).map Q.reduction).hom U).toCotangent x))))) = x.1 := by
+              ((kernelIdeal ((invImage g).map Q.reduction).hom U).toCotangent x))))) = x.val := by
   have := isLocallySurjective_invImage_map g Q.reduction Q.locallySurjective
   have hx : (Stacks.Sheaves.RingedToposModules.inverseImagePresentationRingHom.{u, u, u, u, u, u}
-      g.toToposHom Q.reduction).hom.app U x.1 = 0 :=
-    (congrArg (fun α ↦ α.hom.app U x.1)
+      g.toToposHom Q.reduction).hom.app U x.val = 0 :=
+    (congrArg (fun α ↦ α.hom.app U x.val)
       (Stacks.Sheaves.RingedToposModules.inverseImageRingMap_presentationRingHom.{u, u, u, u, u, u}
-        g.toToposHom Q.reduction)).trans (RingHom.mem_ker.1 x.2)
+        g.toToposHom Q.reduction)).trans (RingHom.mem_ker.1 x.property)
   let y : ↥((idealSheaf.{u, u, u} Y.J
       (Stacks.Sheaves.RingedToposModules.inverseImagePresentationRingHom.{u, u, u, u, u, u}
-        g.toToposHom Q.reduction)).val.obj U) := ⟨x.1, hx⟩
+        g.toToposHom Q.reduction)).val.obj U) := ⟨x.val, hx⟩
   have v1 := congrArg (fun m ↦ (Sheaf.sectionsFunctor Y.J U).map m y)
     (Stacks.Sheaves.RingedToposModules.inverseImageIdealIso_inv_comp_inverseImage_conormalClassHom.{
       u, u, u, u, u, u}

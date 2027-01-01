@@ -76,7 +76,7 @@ public theorem isIso_smallEtaleBaseChangeAb_of_setsLevel0EYP (B : BigEtaleSite.{
            IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
              (B.inclusion.map g) →
            [IsIntegralHom (B.inclusion.map f)] → ∀ (h : g' ≫ f = f' ≫ g)
-           (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))),
+           (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))),
            IsIso ((smallEtaleBaseChangeNatTrans B g' f' f g h).app F))
     {Z Z' W W' : B.Scheme} (a : Z ⟶ W) (b : W' ⟶ W) (b' : Z' ⟶ Z) (a' : Z' ⟶ W')
     (hcomm : b' ≫ a = a' ≫ b)
@@ -116,7 +116,7 @@ public theorem h0EYP_of_setsLevel0EYP
            IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
              (B.inclusion.map g) →
            [IsIntegralHom (B.inclusion.map f)] → ∀ (h : g' ≫ f = f' ≫ g)
-           (F : CategoryTheory.Sheaf (AlgebraicGeometry.SmallEtale.topology B X.1 X.property)
+           (F : CategoryTheory.Sheaf (AlgebraicGeometry.SmallEtale.topology B X.obj X.property)
                   (Type (u + 1))),
            IsIso ((AlgebraicGeometry.smallEtaleBaseChangeNatTrans B g' f' f g h).app F))
     {X' S' X'' S'' : Scheme.{u}} (f' : X' ⟶ S') (π : S'' ⟶ S') (π' : X'' ⟶ X')

@@ -208,7 +208,7 @@ theorem chartOpensRestrict_naturality {U V : SmallEtale B S hS F} (g : V ⟶ U)
   apply CostructuredArrow.hom_ext
   apply Over.OverMorphism.ext
   apply B.inclusion.map_injective
-  show (chartScheme V).homOfLE ((Opens.map (chartSchemeMap g).base).map i).le ≫
+  change (chartScheme V).homOfLE ((Opens.map (chartSchemeMap g).base).map i).le ≫
       (chartSchemeMap g ∣_ O') =
     (chartSchemeMap g ∣_ O) ≫ (chartScheme U).homOfLE i.le
   rw [← cancel_mono O'.ι, Category.assoc, Category.assoc, morphismRestrict_ι,
@@ -239,7 +239,7 @@ in the way: the chart restriction of a sheaf of rings is the continuous pushforw
 `AlgebraicGeometry.Space.chartOpens`, so the comparison is the map on sections induced by
 `AlgebraicGeometry.Space.chartOpensRestrictNatTrans` and nothing else, and its naturality in
 `𝒜` is the naturality of that map. -/
-def chartOpensPushforwardTransition {V W : SmallEtale B S hS X.1} (g : W ⟶ V) :
+def chartOpensPushforwardTransition {V W : SmallEtale B S hS X.obj} (g : W ⟶ V) :
     chartOpensPushforward B S hS V ⟶
       chartOpensPushforward B S hS W ⋙
         TopCat.Sheaf.pushforward CommRingCat.{u} (chartSchemeMap g).base where
@@ -255,8 +255,8 @@ functor on the right written out as the two restrictions one after the other.  T
 are definitionally equal; this one is the form the algebra-level transition is assembled over,
 where the direct image of the structure map of the algebra has to be split off. -/
 theorem chartOpensPushforward_map_comp_chartOpensPushforwardTransition_app
-    {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
-    {A C : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}} (f : A ⟶ C) :
+    {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
+    {A C : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}} (f : A ⟶ C) :
     (chartOpensPushforward B S hS V).map f ≫
         (chartOpensPushforwardTransition B S hS g).app C =
       (chartOpensPushforwardTransition B S hS g).app A ≫
@@ -278,9 +278,9 @@ Zariski open of the larger chart: by
 pullback of global functions along `chartSchemeMap g ∣_ O`, which is exactly what that lemma
 compares with the section map of the chart transition at `O`. -/
 theorem chartStructureSheafIso_inv_comp_chartOpensPushforwardTransition
-    {V W : SmallEtale B S hS X.1} (g : W ⟶ V) :
+    {V W : SmallEtale B S hS X.obj} (g : W ⟶ V) :
     (chartStructureSheafIso B S hS V).inv ≫
-        (chartOpensPushforwardTransition B S hS g).app (structureSheaf B S hS X.1 X.2) =
+        (chartOpensPushforwardTransition B S hS g).app (structureSheaf B S hS X.obj X.property) =
       Stacks.OpenImmersionAlgebraBridges.structureSheafHom (chartSchemeMap g) ≫
         (TopCat.Sheaf.pushforward CommRingCat.{u} (chartSchemeMap g).base).map
           (chartStructureSheafIso B S hS W).inv := by
@@ -307,8 +307,8 @@ The underlying map of sheaves of rings is
 maps is
 `AlgebraicGeometry.Space.chartStructureSheafIso_inv_comp_chartOpensPushforwardTransition`
 together with naturality of the comparison in the sheaf of rings. -/
-def AlgebraSheaf.restrictToChartSchemeTransition (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    {V W : SmallEtale B S hS X.1} (g : W ⟶ V) :
+def AlgebraSheaf.restrictToChartSchemeTransition (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    {V W : SmallEtale B S hS X.obj} (g : W ⟶ V) :
     A.restrictToChartScheme B S hS V ⟶
       (Stacks.AffineAlgebraEquivalence.algebraPushforward (chartSchemeMap g)).obj
         (A.restrictToChartScheme B S hS W) :=
@@ -340,7 +340,7 @@ def AlgebraSheaf.restrictToChartSchemeTransition (A : AlgebraSheaf.{u, u} B S hS
 comparison of the chart restrictions of the underlying sheaf of rings. -/
 @[simp]
 theorem AlgebraSheaf.restrictToChartSchemeTransition_right
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) {V W : SmallEtale B S hS X.1} (g : W ⟶ V) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) {V W : SmallEtale B S hS X.obj} (g : W ⟶ V) :
     (A.restrictToChartSchemeTransition B S hS g).right =
       (chartOpensPushforwardTransition B S hS g).app A.right :=
   rfl
@@ -354,7 +354,7 @@ target, the sections of `𝒜|_W` over the preimage of `O`, is by
 
 This is the concrete content of the transition compatibility, and it is an equality of terms. -/
 theorem AlgebraSheaf.restrictToChartSchemeTransition_app
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
     (O : (chartScheme V).Opens) :
     (A.restrictToChartSchemeTransition B S hS g).right.hom.app (op O) =
       A.right.obj.map (chartOpensRestrict B S hS g O).op :=
@@ -371,7 +371,7 @@ This is the form the glueing data of Stacks 081V consumes: the transition is not
 morphism attached to each algebra sheaf but one natural in it, so it may be applied to a
 morphism of algebra sheaves and to the structure map in particular. -/
 def AlgebraSheaf.restrictToChartSchemeTransitionNatTrans
-    {V W : SmallEtale B S hS X.1} (g : W ⟶ V) :
+    {V W : SmallEtale B S hS X.obj} (g : W ⟶ V) :
     AlgebraSheaf.restrictToChartSchemeFunctor B S hS V ⟶
       AlgebraSheaf.restrictToChartSchemeFunctor B S hS W ⋙
         Stacks.AffineAlgebraEquivalence.algebraPushforward (chartSchemeMap g) where

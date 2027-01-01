@@ -70,38 +70,38 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
 /-- The algebraic space represented by an étale scheme chart of `X`. -/
-abbrev chartSpace (U : SmallEtale B S hS X.1) : AlgebraicSpaces B S hS :=
+abbrev chartSpace (U : SmallEtale B S hS X.obj) : AlgebraicSpaces B S hS :=
   (chartOver B S hS X U).left
 
 /-- The structure morphism of an étale scheme chart, as a morphism of algebraic spaces. -/
-abbrev chartToSpace (U : SmallEtale B S hS X.1) : chartSpace B S hS X U ⟶ X :=
+abbrev chartToSpace (U : SmallEtale B S hS X.obj) : chartSpace B S hS X U ⟶ X :=
   (chartOver B S hS X U).hom
 
 /-- The morphism of represented algebraic spaces attached to a morphism of étale scheme
 charts. -/
-abbrev chartMap {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+abbrev chartMap {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     chartSpace B S hS X V ⟶ chartSpace B S hS X U :=
   ((comparisonFunctor B S hS X).map f).hom.left
 
 /-- Passing to represented algebraic spaces takes composition of chart morphisms to composition
 of morphisms of algebraic spaces, by functoriality of
 `AlgebraicGeometry.Space.comparisonFunctor`. -/
-theorem chartMap_comp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartMap_comp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     chartMap B S hS X g ≫ chartMap B S hS X f = chartMap B S hS X (g ≫ f) :=
   (congrArg (fun m => m.hom.left) ((comparisonFunctor B S hS X).map_comp g f)).symm
 
 /-- A morphism of étale scheme charts commutes with the structure morphisms of the two charts to
 the algebraic space: this is the triangle over `X` of the morphism of the spaces-étale site. -/
-theorem chartMap_comp_chartToSpace {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem chartMap_comp_chartToSpace {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     chartMap B S hS X f ≫ chartToSpace B S hS X U = chartToSpace B S hS X V :=
   Over.w ((comparisonFunctor B S hS X).map f).hom
 
 /-- The small étale inverse image along a morphism of étale scheme charts of `X`, that is, the
 inverse image of the morphism of small étale topoi of Stacks 03G2, part (3), for the represented
 morphism of algebraic spaces. -/
-noncomputable def chartInverseImage {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
-    Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).1) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X V).1) (Type (u + 1)) :=
+noncomputable def chartInverseImage {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
+    Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) (Type (u + 1)) ⥤
+      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X V).obj) (Type (u + 1)) :=
   (smallToposMorphism B S hS (chartMap B S hS X f)).inverseImage
 
 /-- **Stacks 03LS.** The canonical comparison of successive chartwise inverse images with the
@@ -109,7 +109,7 @@ inverse image along the composite morphism of charts: it is the adjoint-mate com
 isomorphism of Stacks 03G2, part (3), read through the equality `chartMap g ≫ chartMap f =
 chartMap (g ≫ f)`. -/
 @[stacks 03LS "canonical comparison of inverse images"]
-noncomputable def chartInverseImageComp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+noncomputable def chartInverseImageComp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     chartInverseImage B S hS X f ⋙ chartInverseImage B S hS X g ≅
       chartInverseImage B S hS X (g ≫ f) :=
@@ -120,16 +120,16 @@ noncomputable def chartInverseImageComp {W V U : SmallEtale B S hS X.1} (f : V �
 
 /-- Restriction of a sheaf on the small étale site of `X` to an étale scheme chart, by inverse
 image along the structure morphism of the chart. -/
-noncomputable def chartRestriction (U : SmallEtale B S hS X.1) :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).1) (Type (u + 1)) :=
+noncomputable def chartRestriction (U : SmallEtale B S hS X.obj) :
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⥤
+      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) (Type (u + 1)) :=
   (smallToposMorphism B S hS (chartToSpace B S hS X U)).inverseImage
 
 /-- **Stacks 03LS.** Restriction to a chart commutes canonically with further restriction along
 a morphism of charts: the composite of the structure morphism of the larger chart with the
 morphism of charts is the structure morphism of the smaller chart. -/
 @[stacks 03LS "compatibility of chart restriction with inverse image"]
-noncomputable def chartRestrictionComp {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+noncomputable def chartRestrictionComp {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     chartRestriction B S hS X U ⋙ chartInverseImage B S hS X f ≅
       chartRestriction B S hS X V :=
   (smallToposMorphism_comp_inverseImage B S hS (chartMap B S hS X f)

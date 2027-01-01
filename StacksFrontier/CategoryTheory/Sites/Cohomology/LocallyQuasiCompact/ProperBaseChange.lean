@@ -88,10 +88,10 @@ section Generalities
 /-- A sieve containing the open immersions of an open cover of `T` is a Zariski covering sieve. -/
 theorem mem_zariskiTopology_of_opens_cover {T : S.category} {ι : Type t}
     (V : ι → Opens T.obj) (hcov : ∀ x : T.obj, ∃ i, x ∈ V i)
-    (R : Sieve T) (hR : ∀ i, R.arrows ((S.opensToSlice T).1.obj (V i)).hom) :
+    (R : Sieve T) (hR : ∀ i, R.arrows ((S.opensToSlice T).val.obj (V i)).hom) :
     R ∈ S.zariskiTopology T := by
-  let P : Presieve T := Presieve.ofArrows (fun i => ((S.opensToSlice T).1.obj (V i)).left)
-    (fun i => ((S.opensToSlice T).1.obj (V i)).hom)
+  let P : Presieve T := Presieve.ofArrows (fun i => ((S.opensToSlice T).val.obj (V i)).left)
+    (fun i => ((S.opensToSlice T).val.obj (V i)).hom)
   have hP : P ∈ S.zariskiPrecoverage T := by
     change P ∈ (TopCat.precoverage.comap
       (S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop)) T
@@ -101,10 +101,10 @@ theorem mem_zariskiTopology_of_opens_cover {T : S.category} {ι : Type t}
     · rw [Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff]
       intro y
       obtain ⟨i, hi⟩ := hcov y
-      exact ⟨i, show y ∈ Set.range (((S.opensToSlice T).1.obj (V i)).hom : _ → T.obj) by
-        rwa [((S.opensToSlice T).2 (V i)).2]⟩
+      exact ⟨i, show y ∈ Set.range (((S.opensToSlice T).val.obj (V i)).hom : _ → T.obj) by
+        rwa [((S.opensToSlice T).property (V i)).2]⟩
     · rw [MorphismProperty.ofArrows_mem_precoverage]
-      exact fun i => ((S.opensToSlice T).2 (V i)).1
+      exact fun i => ((S.opensToSlice T).property (V i)).1
   refine S.zariskiTopology.superset_covering ?_
     (S.zariskiPrecoverage.generate_mem_toGrothendieck hP)
   rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
@@ -113,8 +113,8 @@ theorem mem_zariskiTopology_of_opens_cover {T : S.category} {ι : Type t}
 /-- The same statement on the localized site `LC_Zar/Y`. -/
 theorem mem_zariskiTopology_over_of_opens_cover {Y : S.category} {Z : Over Y} {ι : Type t}
     (V : ι → Opens Z.left.obj) (hcov : ∀ x : Z.left.obj, ∃ i, x ∈ V i)
-    (R : Sieve Z) (hR : ∀ i, R.arrows (Over.homMk (((S.opensToSlice Z.left).1.obj (V i)).hom) :
-      Over.mk ((((S.opensToSlice Z.left).1.obj (V i)).hom) ≫ Z.hom) ⟶ Z)) :
+    (R : Sieve Z) (hR : ∀ i, R.arrows (Over.homMk (((S.opensToSlice Z.left).val.obj (V i)).hom) :
+      Over.mk ((((S.opensToSlice Z.left).val.obj (V i)).hom) ≫ Z.hom) ⟶ Z)) :
     R ∈ (S.zariskiTopology.over Y) Z := by
   rw [GrothendieckTopology.mem_over_iff]
   exact mem_zariskiTopology_of_opens_cover S V hcov _
@@ -127,7 +127,7 @@ theorem comparisonSectionsIso_hom_naturality (X : S.category)
     (G : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
     {U U' : Opens X.obj} (h : U' ≤ U) (y : G.obj.obj (op U)) :
     ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj G).obj.map
-        ((S.opensToSlice X).1.map (homOfLE h)).op
+        ((S.opensToSlice X).val.map (homOfLE h)).op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S X G U).hom y) =
       (comparisonSectionsIso.{u, w, max (u + 1) v} S X G U').hom
         (G.obj.map (homOfLE h).op y) := by
@@ -143,7 +143,7 @@ theorem counit_app_comparisonSectionsIso (Y : S.category)
     (A : Sheaf (S.zariskiTopology.over Y) (Type (max (u + 1) v))) (U : Opens Y.obj)
     (b : ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj A).obj.obj (op U)) :
     ((S.comparisonAdjunction.{u, w, max (u + 1) v} Y).counit.app A).hom.app
-        (op ((S.opensToSlice Y).1.obj U))
+        (op ((S.opensToSlice Y).val.obj U))
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S Y
           ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj A) U).hom b) = b := by
   have h := sheafHom_congr
@@ -209,14 +209,6 @@ def properBaseChangeSectionsIso
   comparisonSectionsIso.{u, w, max (u + 1) v} S X F _ ≪≫
     (((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.mapIso
       ((zariskiOpenPullbackIso S f).app W).op).symm
-
-/-- A morphism of the site which is proper in the sense of Stacks 005O (5) is proper in
-Mathlib's sense, hence closed with quasi-compact fibres. -/
-theorem isProperMap_site (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj)) :
-    _root_.IsProperMap (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) :
-      X.obj → Y.obj) :=
-  isProperMap_of_isProperMap (by fun_prop) hf
 
 /-- `exists_opens_preimage_restrict_eq_of_locallyEqOn_fibre` for a sheaf on the small Zariski
 site of `X`, which is the same thing as a sheaf on the space `X` by definitional unfolding of
@@ -291,14 +283,14 @@ theorem over_hom_ext_of_mono {T : S.category} {P Q : Over T} (hQ : Mono Q.hom)
 
 /-- The structure morphism of an open subspace of `T`, viewed over `T`, is a monomorphism. -/
 theorem mono_opensToSlice_hom (T : S.category) (U : Opens T.obj) :
-    Mono (((S.opensToSlice T).1.obj U).hom) :=
-  ConcreteCategory.mono_of_injective _ ((S.opensToSlice T).2 U).1.injective
+    Mono (((S.opensToSlice T).val.obj U).hom) :=
+  ConcreteCategory.mono_of_injective _ ((S.opensToSlice T).property U).1.injective
 
 /-- An inclusion of opens of `Z.left`, as a morphism of the localized site over `T`. -/
 def opensToSliceRestrict {T : S.category} (Z : Over T) {V V' : Opens Z.left.obj} (h : V' ≤ V) :
-    Over.mk ((((S.opensToSlice Z.left).1.obj V').hom) ≫ Z.hom) ⟶
-      Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) :=
-  Over.homMk (((S.opensToSlice Z.left).1.map (homOfLE h)).left) (by
+    Over.mk ((((S.opensToSlice Z.left).val.obj V').hom) ≫ Z.hom) ⟶
+      Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) :=
+  Over.homMk (((S.opensToSlice Z.left).val.map (homOfLE h)).left) (by
     simp only [Over.mk_hom]
     rw [← Category.assoc, Over.w])
 
@@ -307,11 +299,11 @@ structure morphism of `V'` over `Z`. -/
 @[simp]
 theorem opensToSliceRestrict_comp {T : S.category} (Z : Over T) {V V' : Opens Z.left.obj}
     (h : V' ≤ V) :
-    opensToSliceRestrict S Z h ≫ (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-        Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z) =
-      (Over.homMk (((S.opensToSlice Z.left).1.obj V').hom) :
-        Over.mk ((((S.opensToSlice Z.left).1.obj V').hom) ≫ Z.hom) ⟶ Z) :=
-  Over.OverMorphism.ext (Over.w ((S.opensToSlice Z.left).1.map (homOfLE h)))
+    opensToSliceRestrict S Z h ≫ (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+        Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z) =
+      (Over.homMk (((S.opensToSlice Z.left).val.obj V').hom) :
+        Over.mk ((((S.opensToSlice Z.left).val.obj V').hom) ≫ Z.hom) ⟶ Z) :=
+  Over.OverMorphism.ext (Over.w ((S.opensToSlice Z.left).val.map (homOfLE h)))
 
 /-- Naturality of `properBaseChangeSectionsIso` in the open subset of `Y`. -/
 theorem properBaseChangeSectionsIso_hom_naturality
@@ -329,9 +321,9 @@ theorem properBaseChangeSectionsIso_hom_naturality
   have h' : (Opens.map ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W' ≤
       (Opens.map ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W :=
     fun x hx => h hx
-  have hkey : (Over.pullback f).map ((S.opensToSlice Y).1.map (homOfLE h)) ≫
+  have hkey : (Over.pullback f).map ((S.opensToSlice Y).val.map (homOfLE h)) ≫
         ((zariskiOpenPullbackIso S f).app W).inv =
-      ((zariskiOpenPullbackIso S f).app W').inv ≫ (S.opensToSlice X).1.map (homOfLE h') := by
+      ((zariskiOpenPullbackIso S f).app W').inv ≫ (S.opensToSlice X).val.map (homOfLE h') := by
     rw [Subsingleton.elim (homOfLE h')
       ((Opens.map ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).map
         (homOfLE h))]
@@ -339,7 +331,7 @@ theorem properBaseChangeSectionsIso_hom_naturality
   rw [Subsingleton.elim ((Opens.map ((S.qcSite.inclusion ⋙
     locallyQuasiCompactHausdorffToTop).map f)).map (homOfLE h)) (homOfLE h')]
   change ((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map
-      ((Over.pullback f).map ((S.opensToSlice Y).1.map (homOfLE h))).op
+      ((Over.pullback f).map ((S.opensToSlice Y).val.map (homOfLE h))).op
       (((S.comparisonInverseImage.{u, w, max (u + 1) v} X).obj F).obj.map
         (((zariskiOpenPullbackIso S f).app W).inv).op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S X F _).hom s)) = _
@@ -356,18 +348,18 @@ theorem properBaseChangeSectionsIso_hom_naturality
 
 /-- Any two morphisms over `T` into an open subspace of `T` agree. -/
 theorem over_hom_opensToSlice_ext {T : S.category} {P : Over T} {W : Opens T.obj}
-    (α β : P ⟶ (S.opensToSlice T).1.obj W) : α = β :=
+    (α β : P ⟶ (S.opensToSlice T).val.obj W) : α = β :=
   over_hom_ext_of_mono S (mono_opensToSlice_hom S T W) α β
 
 /-- An object over `T` whose structure morphism has image inside an open `W` maps to `W` over
 `T`. -/
 theorem nonempty_over_hom_opensToSlice {T : S.category} (P : Over T) (W : Opens T.obj)
     (hP : ∀ p : P.left.obj, (P.hom : P.left.obj → T.obj) p ∈ W) :
-    Nonempty (P ⟶ (S.opensToSlice T).1.obj W) := by
+    Nonempty (P ⟶ (S.opensToSlice T).val.obj W) := by
   obtain ⟨ψ, hψ⟩ := exists_hom_comp_eq_of_range_subset S P.hom
-    (((S.opensToSlice T).1.obj W).hom) ((S.opensToSlice T).2 W).1
+    (((S.opensToSlice T).val.obj W).hom) ((S.opensToSlice T).property W).1
     (by
-      rw [((S.opensToSlice T).2 W).2]
+      rw [((S.opensToSlice T).property W).2]
       rintro q ⟨p, rfl⟩
       exact hP p)
   exact ⟨Over.homMk ψ hψ⟩
@@ -375,12 +367,12 @@ theorem nonempty_over_hom_opensToSlice {T : S.category} (P : Over T) (W : Opens 
 /-- A point of an object over `T` admitting a morphism to an open `W` of `T` has image in `W`.
 This is the converse of `nonempty_over_hom_opensToSlice`. -/
 theorem over_hom_opensToSlice_mem {T : S.category} {P : Over T} {W : Opens T.obj}
-    (d : P ⟶ (S.opensToSlice T).1.obj W) (p : P.left.obj) :
+    (d : P ⟶ (S.opensToSlice T).val.obj W) (p : P.left.obj) :
     (P.hom : P.left.obj → T.obj) p ∈ W := by
   have hw := congrArg (fun k : P.left ⟶ T => (k : P.left.obj → T.obj) p) (Over.w d)
-  have hmem : (((S.opensToSlice T).1.obj W).hom : _ → T.obj) ((d.left : P.left.obj → _) p) ∈
-      Set.range (((S.opensToSlice T).1.obj W).hom : _ → T.obj) := Set.mem_range_self _
-  rw [((S.opensToSlice T).2 W).2] at hmem
+  have hmem : (((S.opensToSlice T).val.obj W).hom : _ → T.obj) ((d.left : P.left.obj → _) p) ∈
+      Set.range (((S.opensToSlice T).val.obj W).hom : _ → T.obj) := Set.mem_range_self _
+  rw [((S.opensToSlice T).property W).2] at hmem
   rwa [← hw]
 
 /-- `π_Y^{-1} π_{Y,*} f_{Zar,*} π_X^{-1} F`, the source of the counit. -/
@@ -410,7 +402,7 @@ theorem exists_opens_preimage_eq_of_map_eq
     {W : Opens Y.obj}
     (s₁ s₂ : F.obj.obj (op ((Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f)).obj W)))
-    {P : Over Y} (d : P ⟶ (S.opensToSlice Y).1.obj W) (p₀ : P.left.obj)
+    {P : Over Y} (d : P ⟶ (S.opensToSlice Y).val.obj W) (p₀ : P.left.obj)
     (hd : (properBaseChangeSheaf.{u, w, v} S f F).obj.map d.op
         ((properBaseChangeSectionsIso.{u, w, v} S f F W).hom s₁) =
       (properBaseChangeSheaf.{u, w, v} S f F).obj.map d.op
@@ -473,24 +465,24 @@ theorem presheaf_map_op_comp_apply {D : Type*} [Category* D] (G : Dᵒᵖ ⥤ Ty
 /-- Restricting a section over `Z` to an open `V'` of `Z` factors through any larger open. -/
 theorem map_opensToSlice_le {T : S.category} {Z : Over T} {V V' : Opens Z.left.obj} (h : V' ≤ V)
     (G : Sheaf (S.zariskiTopology.over T) (Type (max (u + 1) v))) (a : G.obj.obj (op Z)) :
-    G.obj.map (Over.homMk (((S.opensToSlice Z.left).1.obj V').hom) :
-        Over.mk ((((S.opensToSlice Z.left).1.obj V').hom) ≫ Z.hom) ⟶ Z).op a =
+    G.obj.map (Over.homMk (((S.opensToSlice Z.left).val.obj V').hom) :
+        Over.mk ((((S.opensToSlice Z.left).val.obj V').hom) ≫ Z.hom) ⟶ Z).op a =
       G.obj.map (opensToSliceRestrict S Z h).op
-        (G.obj.map (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z).op a) := by
+        (G.obj.map (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+          Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z).op a) := by
   rw [presheaf_map_op_comp_apply, opensToSliceRestrict_comp]
 
 /-- The image of a point of an open subspace of `Z.left`, as a point of `Z.left`. -/
 theorem exists_opensToSlice_preimage {T : S.category} {Z : Over T} (V : Opens Z.left.obj)
     {x : Z.left.obj} (hx : x ∈ V) :
-    ∃ p : ((S.opensToSlice Z.left).1.obj V).left.obj,
-      ((((S.opensToSlice Z.left).1.obj V).hom) : _ → Z.left.obj) p = x := by
-  rwa [← Set.mem_range, ((S.opensToSlice Z.left).2 V).2]
+    ∃ p : ((S.opensToSlice Z.left).val.obj V).left.obj,
+      ((((S.opensToSlice Z.left).val.obj V).hom) : _ → Z.left.obj) p = x := by
+  rwa [← Set.mem_range, ((S.opensToSlice Z.left).property V).2]
 
 /-- Every point of an open subspace of `T` maps into that open. -/
 theorem opensToSlice_hom_mem {T : S.category} (V : Opens T.obj)
-    (p : ((S.opensToSlice T).1.obj V).left.obj) :
-    ((((S.opensToSlice T).1.obj V).hom) : _ → T.obj) p ∈ V :=
+    (p : ((S.opensToSlice T).val.obj V).left.obj) :
+    ((((S.opensToSlice T).val.obj V).hom) : _ → T.obj) p ∈ V :=
   over_hom_opensToSlice_mem S (𝟙 _) p
 
 /-- Naturality of the counit, read on an element. -/
@@ -516,20 +508,20 @@ theorem counit_app_eq_of_eq_map_comparisonSectionsIso
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
     {Z : Over Y} (a : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.obj (op Z))
     {V : Opens Z.left.obj} {W : Opens Y.obj}
-    (d : Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶
-      (S.opensToSlice Y).1.obj W)
+    (d : Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶
+      (S.opensToSlice Y).val.obj W)
     (r : ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
       (properBaseChangeSheaf.{u, w, v} S f F)).obj.obj (op W))
     (ha : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-        (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z).op a =
+        (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+          Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z).op a =
       (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map d.op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S Y
           ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
             (properBaseChangeSheaf.{u, w, v} S f F)) W).hom r)) :
     (properBaseChangeSheaf.{u, w, v} S f F).obj.map
-        (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z).op
+        (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+          Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z).op
         ((properBaseChangeCounit.{u, w, v} S f F).hom.app (op Z) a) =
       (properBaseChangeSheaf.{u, w, v} S f F).obj.map d.op r := by
   rw [← properBaseChangeCounit_naturality_apply, ha,
@@ -542,24 +534,24 @@ theorem exists_section_of_restrict_eq
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
     {Z : Over Y} (a : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.obj (op Z))
     {Vi : Opens Z.left.obj} {Wi : Opens Y.obj}
-    (ci : Over.mk ((((S.opensToSlice Z.left).1.obj Vi).hom) ≫ Z.hom) ⟶
-      (S.opensToSlice Y).1.obj Wi)
+    (ci : Over.mk ((((S.opensToSlice Z.left).val.obj Vi).hom) ≫ Z.hom) ⟶
+      (S.opensToSlice Y).val.obj Wi)
     (bi : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.obj
-      (op ((S.opensToSlice Y).1.obj Wi)))
+      (op ((S.opensToSlice Y).val.obj Wi)))
     (hbi : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-        (Over.homMk (((S.opensToSlice Z.left).1.obj Vi).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj Vi).hom) ≫ Z.hom) ⟶ Z).op a =
+        (Over.homMk (((S.opensToSlice Z.left).val.obj Vi).hom) :
+          Over.mk ((((S.opensToSlice Z.left).val.obj Vi).hom) ≫ Z.hom) ⟶ Z).op a =
       (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map ci.op bi)
     {V' : Opens Z.left.obj} (hV' : V' ≤ Vi) {W' : Opens Y.obj} (hW' : W' ≤ Wi)
-    (d : Over.mk ((((S.opensToSlice Z.left).1.obj V').hom) ≫ Z.hom) ⟶
-      (S.opensToSlice Y).1.obj W')
-    (hd : d ≫ (S.opensToSlice Y).1.map (homOfLE hW') =
+    (d : Over.mk ((((S.opensToSlice Z.left).val.obj V').hom) ≫ Z.hom) ⟶
+      (S.opensToSlice Y).val.obj W')
+    (hd : d ≫ (S.opensToSlice Y).val.map (homOfLE hW') =
       opensToSliceRestrict S Z hV' ≫ ci) :
     ∃ r : ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
       (properBaseChangeSheaf.{u, w, v} S f F)).obj.obj (op W'),
       (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-          (Over.homMk (((S.opensToSlice Z.left).1.obj V').hom) :
-            Over.mk ((((S.opensToSlice Z.left).1.obj V').hom) ≫ Z.hom) ⟶ Z).op a =
+          (Over.homMk (((S.opensToSlice Z.left).val.obj V').hom) :
+            Over.mk ((((S.opensToSlice Z.left).val.obj V').hom) ≫ Z.hom) ⟶ Z).op a =
         (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map d.op
           ((comparisonSectionsIso.{u, w, max (u + 1) v} S Y
             ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
@@ -576,8 +568,8 @@ over the part of `V` lying over `W₀`. -/
 theorem restrict_eq_of_restrict_section_eq
     (F : Sheaf (Opens.grothendieckTopology X.obj) (Type (max (u + 1) v)))
     {Z : Over Y} {V : Opens Z.left.obj} {W W₀ : Opens Y.obj} (h₀ : W₀ ≤ W)
-    (d : Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶
-      (S.opensToSlice Y).1.obj W)
+    (d : Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶
+      (S.opensToSlice Y).val.obj W)
     (r₁ r₂ : ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
       (properBaseChangeSheaf.{u, w, v} S f F)).obj.obj (op W))
     (hr : ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
@@ -586,48 +578,48 @@ theorem restrict_eq_of_restrict_section_eq
         (properBaseChangeSheaf.{u, w, v} S f F)).obj.map (homOfLE h₀).op r₂)
     (a₁ a₂ : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.obj (op Z))
     (hr₁ : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-        (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z).op a₁ =
+        (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+          Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z).op a₁ =
       (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map d.op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S Y
           ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
             (properBaseChangeSheaf.{u, w, v} S f F)) W).hom r₁))
     (hr₂ : (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-        (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z).op a₂ =
+        (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+          Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z).op a₂ =
       (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map d.op
         ((comparisonSectionsIso.{u, w, max (u + 1) v} S Y
           ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
             (properBaseChangeSheaf.{u, w, v} S f F)) W).hom r₂)) :
     (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-        (Over.homMk (((S.opensToSlice Z.left).1.obj (V ⊓ (Opens.map
+        (Over.homMk (((S.opensToSlice Z.left).val.obj (V ⊓ (Opens.map
           ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj
             W₀)).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj (V ⊓ (Opens.map
+          Over.mk ((((S.opensToSlice Z.left).val.obj (V ⊓ (Opens.map
             ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj
               W₀)).hom) ≫ Z.hom) ⟶ Z).op a₁ =
       (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-        (Over.homMk (((S.opensToSlice Z.left).1.obj (V ⊓ (Opens.map
+        (Over.homMk (((S.opensToSlice Z.left).val.obj (V ⊓ (Opens.map
           ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj
             W₀)).hom) :
-          Over.mk ((((S.opensToSlice Z.left).1.obj (V ⊓ (Opens.map
+          Over.mk ((((S.opensToSlice Z.left).val.obj (V ⊓ (Opens.map
             ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj
               W₀)).hom) ≫ Z.hom) ⟶ Z).op a₂ := by
-  have hPW₀ : ∀ p : ((S.opensToSlice Z.left).1.obj (V ⊓ (Opens.map
+  have hPW₀ : ∀ p : ((S.opensToSlice Z.left).val.obj (V ⊓ (Opens.map
         ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj
           W₀)).left.obj,
-      ((Over.mk ((((S.opensToSlice Z.left).1.obj (V ⊓ (Opens.map
+      ((Over.mk ((((S.opensToSlice Z.left).val.obj (V ⊓ (Opens.map
         ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj
           W₀)).hom) ≫ Z.hom)).hom : _ → Y.obj) p ∈ W₀ := fun p =>
     (opensToSlice_hom_mem S (T := Z.left) (V ⊓ (Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj W₀) p).2
   obtain ⟨d₀⟩ := nonempty_over_hom_opensToSlice S
-    (Over.mk ((((S.opensToSlice Z.left).1.obj (V ⊓ (Opens.map
+    (Over.mk ((((S.opensToSlice Z.left).val.obj (V ⊓ (Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj
         W₀)).hom) ≫ Z.hom)) W₀ hPW₀
   have hdd : opensToSliceRestrict S Z (inf_le_left : V ⊓ (Opens.map
         ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj W₀ ≤ V) ≫ d =
-      d₀ ≫ (S.opensToSlice Y).1.map (homOfLE h₀) :=
+      d₀ ≫ (S.opensToSlice Y).val.map (homOfLE h₀) :=
     over_hom_opensToSlice_ext S _ _
   rw [map_opensToSlice_le S (inf_le_left : V ⊓ (Opens.map
       ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map Z.hom)).obj W₀ ≤ V) _ a₁,
@@ -651,11 +643,11 @@ theorem exists_opens_restrict_eq_of_counit_eq
     (z : Z.left.obj) :
     ∃ (V : Opens Z.left.obj) (_ : z ∈ V),
       (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-          (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-            Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z).op a₁ =
+          (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+            Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z).op a₁ =
         (properBaseChangeUnitSheaf.{u, w, v} S f F).obj.map
-          (Over.homMk (((S.opensToSlice Z.left).1.obj V).hom) :
-            Over.mk ((((S.opensToSlice Z.left).1.obj V).hom) ≫ Z.hom) ⟶ Z).op a₂ := by
+          (Over.homMk (((S.opensToSlice Z.left).val.obj V).hom) :
+            Over.mk ((((S.opensToSlice Z.left).val.obj V).hom) ≫ Z.hom) ⟶ Z).op a₂ := by
   obtain ⟨V₁, hzV₁, W₁, c₁, b₁, hb₁⟩ :=
     exists_opens_comparison_section_eq.{u, w, v} S Y
       ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
@@ -665,15 +657,15 @@ theorem exists_opens_restrict_eq_of_counit_eq
       ((S.comparisonDirectImage Y (Type (max (u + 1) v))).obj
         (properBaseChangeSheaf.{u, w, v} S f F)) a₂ z
   have hzV : z ∈ V₁ ⊓ V₂ := ⟨hzV₁, hzV₂⟩
-  have hPW : ∀ p : ((S.opensToSlice Z.left).1.obj (V₁ ⊓ V₂)).left.obj,
-      ((Over.mk ((((S.opensToSlice Z.left).1.obj (V₁ ⊓ V₂)).hom) ≫ Z.hom)).hom :
+  have hPW : ∀ p : ((S.opensToSlice Z.left).val.obj (V₁ ⊓ V₂)).left.obj,
+      ((Over.mk ((((S.opensToSlice Z.left).val.obj (V₁ ⊓ V₂)).hom) ≫ Z.hom)).hom :
         _ → Y.obj) p ∈ W₁ ⊓ W₂ := fun p =>
     ⟨over_hom_opensToSlice_mem S
         (opensToSliceRestrict S Z (inf_le_left : V₁ ⊓ V₂ ≤ V₁) ≫ c₁) p,
       over_hom_opensToSlice_mem S
         (opensToSliceRestrict S Z (inf_le_right : V₁ ⊓ V₂ ≤ V₂) ≫ c₂) p⟩
   obtain ⟨d⟩ := nonempty_over_hom_opensToSlice S
-    (Over.mk ((((S.opensToSlice Z.left).1.obj (V₁ ⊓ V₂)).hom) ≫ Z.hom)) (W₁ ⊓ W₂) hPW
+    (Over.mk ((((S.opensToSlice Z.left).val.obj (V₁ ⊓ V₂)).hom) ≫ Z.hom)) (W₁ ⊓ W₂) hPW
   obtain ⟨r₁, hr₁⟩ := exists_section_of_restrict_eq.{u, w, v} S f F a₁ c₁ b₁ hb₁
     (inf_le_left : V₁ ⊓ V₂ ≤ V₁) (inf_le_left : W₁ ⊓ W₂ ≤ W₁) d (over_hom_opensToSlice_ext S _ _)
   obtain ⟨r₂, hr₂⟩ := exists_section_of_restrict_eq.{u, w, v} S f F a₂ c₂ b₂ hb₂
@@ -688,7 +680,7 @@ theorem exists_opens_restrict_eq_of_counit_eq
       ← counit_app_eq_of_eq_map_comparisonSectionsIso.{u, w, v} S f F a₂ d r₂ hr₂, heq])
   have hzW₀ : z ∈ (Opens.map ((S.qcSite.inclusion ⋙
       locallyQuasiCompactHausdorffToTop).map Z.hom)).obj W₀ := by
-    have hw : ((Over.mk ((((S.opensToSlice Z.left).1.obj (V₁ ⊓ V₂)).hom) ≫ Z.hom)).hom :
+    have hw : ((Over.mk ((((S.opensToSlice Z.left).val.obj (V₁ ⊓ V₂)).hom) ≫ Z.hom)).hom :
         _ → Y.obj) p₀ = (Z.hom : Z.left.obj → Y.obj) z := by
       simp only [Over.mk_hom, site_hom_comp_apply, hp₀]
     rwa [hw] at hyW₀

@@ -37,15 +37,18 @@ degrees, and whose homogeneous multiplication is commutative. Those are the four
 * `Stacks.Conormal.isSeparated_projectivizedNormalConeToBase` — `P_ZX ⟶ Z` is separated, by
   [Stacks, Tag 01O2] for a relative `Proj`.
 
-## What is not proved here
+## Where the assertions of Stacks 0FBG about it are
 
-This file supplies the *scheme* `Proj_Z(𝒞_{Z/X,*})`, which is the object appearing in clause (6)
-of [Stacks, Tag 0FBG]; it does not prove that clause, which identifies `P_ZX` with the
-intersection `X' ∩ E` inside the blowup at infinity, nor clause (5), whose object is the relative
-`Proj` of `𝒞_{Z/X,*}[S]` — the conormal algebra with a degree-one variable adjoined, which the
-library does not form. The affine case of the identification, for the exceptional divisor of the
-blowup of an affine scheme, is
-`StacksFrontier/AlgebraicGeometry/Blowup/ProjectivizedNormalConeClosedImmersion.lean`.
+This file supplies the *scheme* `Proj_Z(𝒞_{Z/X,*})`, the object of clause (6) of
+[Stacks, Tag 0FBG]. That the exceptional divisor of the blowup of `X` in `Z` is this scheme is
+`Stacks.AlgebraicGeometry.exceptionalDivisorIsoProjectivizedNormalCone`
+(`StacksFrontier/AlgebraicGeometry/Blowup/ExceptionalProjectivizedNormalCone.lean`), and clause (6)
+itself, `X' ∩ E = Proj_Z(𝒞_{Z/X,*})` inside the blowup at infinity, is
+`Stacks.Chow.strictTransformOnExceptionalIsoProjectivizedNormalCone`
+(`StacksFrontier/AlgebraicGeometry/Chow/InfinityCentreProjectivizedNormalCone.lean`). Clause (5),
+whose object is the relative `Proj` of `𝒞_{Z/X,*}[S]`, is
+`Stacks.Chow.exceptionalDivisorIsoConormalPolynomialProj`
+(`StacksFrontier/AlgebraicGeometry/Chow/InfinityCentreExceptionalPolynomial.lean`).
 
 ## References
 
@@ -91,7 +94,7 @@ def projectivizedNormalConeToBase : projectivizedNormalCone i ⟶ Z :=
 /-- The chart of `P_ZX` over an affine open `W ⊆ Z`: the ordinary `Proj` of the graded ring
 `⨁_{n ≥ 0} 𝒞_{Z/X,n}(W)` of sections of the conormal algebra over `W`. -/
 def projectivizedNormalConeChart (W : Z.affineOpens) :
-    AlgebraicGeometry.Proj ((conormalProjSituation i).sectionRingGrading W.1) ⟶
+    AlgebraicGeometry.Proj ((conormalProjSituation i).sectionRingGrading W.val) ⟶
       projectivizedNormalCone i :=
   (conormalProjSituation i).relativeProjChart W
 
@@ -99,14 +102,15 @@ def projectivizedNormalConeChart (W : Z.affineOpens) :
 This is the defining property of a relative `Proj`, [Stacks, Tag 01NQ]. -/
 theorem isPullback_projectivizedNormalConeChart (W : Z.affineOpens) :
     IsPullback (projectivizedNormalConeChart i W)
-      (Stacks.RelativeProj.Situation.projInclusionToOpen (conormalProjSituation i) W.1 W.2)
-      (projectivizedNormalConeToBase i) W.1.ι :=
+      (Stacks.RelativeProj.Situation.projInclusionToOpen (conormalProjSituation i) W.val W.property)
+      (projectivizedNormalConeToBase i) W.val.ι :=
   (conormalProjSituation i).relativeProjChart_isPullback W
 
 /-- The charts of `P_ZX` are compatible with the inclusions of affine opens of `Z`. -/
 theorem projectivizedNormalConeChart_transition {W W' : Z.affineOpens} (h : W ≤ W') :
-    Stacks.RelativeProj.Situation.projInclusionMap (conormalProjSituation i) W.1 W'.1 h W.2
-          W'.2 ≫
+    Stacks.RelativeProj.Situation.projInclusionMap (conormalProjSituation
+        i) W.val W'.val h W.property
+          W'.property ≫
         projectivizedNormalConeChart i W' = projectivizedNormalConeChart i W :=
   (conormalProjSituation i).relativeProjChart_transition h
 

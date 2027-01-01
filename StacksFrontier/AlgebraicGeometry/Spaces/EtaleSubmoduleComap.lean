@@ -33,7 +33,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-  {M : Modules.{u, u} B S hS X.1 X.2}
+  {M : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **The right adjoint of restriction along an étale morphism.**  The sections of `M` over a
 chart `T` of `X` whose restriction along every chart morphism `g ∘ V ⟶ T` lies in `K`. -/
@@ -45,9 +45,9 @@ def etaleSubmoduleComap (K : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Su
 when its restriction along every chart morphism `g ∘ V ⟶ T` lies in `K`. -/
 theorem mem_etaleSubmoduleComap_obj
     (K : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule)
-    (T : (smallEtaleRingedSite B S hS X.1 X.2).C) (s : M.val.obj (op T)) :
+    (T : (smallEtaleRingedSite B S hS X.obj X.property).C) (s : M.val.obj (op T)) :
     s ∈ (etaleSubmoduleComap B S hS g hg K).obj (op T) ↔
-      ∀ (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+      ∀ (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
         (φ : (ringedSitePostcomp B S hS g hg).obj V ⟶ T),
         M.val.map φ.op s ∈ K.obj (op V) := by
   rw [etaleSubmoduleComap, mem_etaleSubmoduleGlue_obj]
@@ -92,7 +92,7 @@ theorem etaleSubmoduleRestrict_sup_eq_right (N N' : M.Submodule)
 
 /-- Germ sets are monotone in the submodule. -/
 theorem etaleGermSet_mono {N N' : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule}
-    (h : N ≤ N') {x : GeometricPoint B S hS X.1} (t : GeometricPointLift B S hS g.hom x) :
+    (h : N ≤ N') {x : GeometricPoint B S hS X.obj} (t : GeometricPointLift B S hS g.hom x) :
     etaleGermSet B S hS g hg N t ⊆ etaleGermSet B S hS g hg N' t := by
   rintro e ⟨V, w, n, hn, rfl⟩
   exact ⟨V, w, n, h (op V) hn, rfl⟩
@@ -101,7 +101,7 @@ theorem etaleGermSet_mono {N N' : ((etaleModulePullback.{u, u} B S hS g hg).obj 
 every geometric point of `X`. -/
 theorem le_of_forall_etaleGermSet_subset
     {N N' : ((etaleModulePullback.{u, u} B S hS g hg).obj M).Submodule}
-    (h : ∀ (x : GeometricPoint B S hS X.1) (t : GeometricPointLift B S hS g.hom x),
+    (h : ∀ (x : GeometricPoint B S hS X.obj) (t : GeometricPointLift B S hS g.hom x),
       etaleGermSet B S hS g hg N t ⊆ etaleGermSet B S hS g hg N' t) :
     N ≤ N' := by
   intro V s hs

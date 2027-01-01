@@ -89,6 +89,10 @@ chart ring.
 * [Stacks Project, Tag 083U](https://stacks.math.columbia.edu/tag/083U)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -96,8 +100,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -114,44 +116,44 @@ section Thickening
 variable {A X A' : AlgebraicSpaces B S hS}
 
 /-- A closed subspace of an algebraic space, read as an algebraic space over `S`. -/
-abbrev subspaceSpace (Zc : ClosedSubspaces B S hS A'.1) : AlgebraicSpaces B S hS :=
-  ⟨Zc.1.toFunctor, Zc.2.1⟩
+abbrev subspaceSpace (Zc : ClosedSubspaces B S hS A'.obj) : AlgebraicSpaces B S hS :=
+  ⟨Zc.val.toFunctor, Zc.property.1⟩
 
 /-- The inclusion of a closed subspace, read as a morphism of algebraic spaces. -/
-abbrev subspaceSpaceι (Zc : ClosedSubspaces B S hS A'.1) : subspaceSpace B S hS Zc ⟶ A' :=
-  ObjectProperty.homMk Zc.1.ι
+abbrev subspaceSpaceι (Zc : ClosedSubspaces B S hS A'.obj) : subspaceSpace B S hS Zc ⟶ A' :=
+  ObjectProperty.homMk Zc.val.ι
 
 /-- The preimage `pr_{A'}^{-1}Zc` of a closed subspace `Zc ⊆ A'` in `X ×_A A'`, read as an
 algebraic space over `S`. -/
-abbrev exceptionalThickening (f : X ⟶ A) (b : A' ⟶ A) (Zc : ClosedSubspaces B S hS A'.1) :
+abbrev exceptionalThickening (f : X ⟶ A) (b : A' ⟶ A) (Zc : ClosedSubspaces B S hS A'.obj) :
     AlgebraicSpaces B S hS :=
   subspaceSpace B S hS (preimageClosedSubspace (strictTransformPullbackToBlowUp B S hS f b) Zc)
 
 /-- The inclusion of `pr_{A'}^{-1}Zc` into `X ×_A A'`. -/
-abbrev exceptionalThickeningι (f : X ⟶ A) (b : A' ⟶ A) (Zc : ClosedSubspaces B S hS A'.1) :
+abbrev exceptionalThickeningι (f : X ⟶ A) (b : A' ⟶ A) (Zc : ClosedSubspaces B S hS A'.obj) :
     exceptionalThickening B S hS f b Zc ⟶ strictTransformPullback B S hS f b :=
   subspaceSpaceι B S hS (preimageClosedSubspace (strictTransformPullbackToBlowUp B S hS f b) Zc)
 
 /-- The projection of `pr_{A'}^{-1}Zc` onto `Zc`. -/
 abbrev exceptionalThickeningToSubspace (f : X ⟶ A) (b : A' ⟶ A)
-    (Zc : ClosedSubspaces B S hS A'.1) :
+    (Zc : ClosedSubspaces B S hS A'.obj) :
     exceptionalThickening B S hS f b Zc ⟶ subspaceSpace B S hS Zc :=
-  ObjectProperty.homMk (Zc.1.fromPreimage (strictTransformPullbackToBlowUp B S hS f b).hom)
+  ObjectProperty.homMk (Zc.val.fromPreimage (strictTransformPullbackToBlowUp B S hS f b).hom)
 
 /-- **The preimage of a closed subspace of `A'` is the fibre product.**  Stacks 083Q. -/
 theorem isPullback_exceptionalThickening (f : X ⟶ A) (b : A' ⟶ A)
-    (Zc : ClosedSubspaces B S hS A'.1) :
+    (Zc : ClosedSubspaces B S hS A'.obj) :
     IsPullback (exceptionalThickeningι B S hS f b Zc)
       (exceptionalThickeningToSubspace B S hS f b Zc)
       (strictTransformPullbackToBlowUp B S hS f b) (subspaceSpaceι B S hS Zc) :=
   isPullback_of_isPullback_hom B S hS
     (CategoryTheory.Subfunctor.isPullback_preimage
-      (strictTransformPullbackToBlowUp B S hS f b).hom Zc.1).flip
+      (strictTransformPullbackToBlowUp B S hS f b).hom Zc.val).flip
 
 /-- **The preimage of a closed subspace of `A'` is a base change of `X` over `A`.**  Pasting the
 cartesian square of the preimage with the cartesian square defining `X ×_A A'`. -/
 theorem isPullback_exceptionalThickening_comp (f : X ⟶ A) (b : A' ⟶ A)
-    (Zc : ClosedSubspaces B S hS A'.1) :
+    (Zc : ClosedSubspaces B S hS A'.obj) :
     IsPullback (exceptionalThickeningι B S hS f b Zc ≫
         strictTransformPullbackToSource B S hS f b)
       (exceptionalThickeningToSubspace B S hS f b Zc) f (subspaceSpaceι B S hS Zc ≫ b) :=
@@ -176,11 +178,11 @@ modules is injective on sections, and the comparison of a composite of inverse i
 composite of the comparisons, `AlgebraicGeometry.Space.modulePullbackCompIso`, carries that
 across to the two-step base change. -/
 theorem injective_val_app_modulePullback_map_f (f : X ⟶ A) (b : A' ⟶ A)
-    (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+    (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
     (hC : ∀ (Y P : AlgebraicSpaces B S hS) (t : Y ⟶ A) (pX : P ⟶ X) (pY : P ⟶ Y),
       IsPullback pX pY f t → (C.map (modulePullback B S hS pX)).ShortExact)
-    (Zc : ClosedSubspaces B S hS A'.1)
-    (V : (SmallEtale B S hS (exceptionalThickening B S hS f b Zc).1)ᵒᵖ) :
+    (Zc : ClosedSubspaces B S hS A'.obj)
+    (V : (SmallEtale B S hS (exceptionalThickening B S hS f b Zc).obj)ᵒᵖ) :
     Function.Injective
       (((modulePullback B S hS (exceptionalThickeningι B S hS f b Zc)).map
         ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map
@@ -229,14 +231,14 @@ private theorem ideal_map_span_singleton {R₀ R₁ : Type*} [CommRing R₀] [Co
 /-- The defining ideal of the preimage of a closed subspace on a chart of `X ×_A A'` is generated
 by the image of a generator of its defining ideal on a chart of `A'` below it. -/
 private theorem definingIdealAt_preimage_eq_span_map (f : X ⟶ A) (b : A' ⟶ A)
-    (Z : ClosedSubspaces B S hS A'.1)
-    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left))
-    (V : SmallEtale B S hS A'.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+    (Z : ClosedSubspaces B S hS A'.obj)
+    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left))
+    (V : SmallEtale B S hS A'.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
     (ha : definingIdealAt B S hS A' Z (op V) = Ideal.span {a}) :
     definingIdealAt B S hS (strictTransformPullback B S hS f b)
         (preimageClosedSubspace (strictTransformPullbackToBlowUp B S hS f b) Z) (op W) =
@@ -256,16 +258,16 @@ The inverse image of a closed subspace is cut out on a chart by the extension of
 `n`-fold sum is the `(n+1)`st power
 (`AlgebraicGeometry.Space.definingIdealAt_iterSumClosedSubspaces_eq_span_pow`). -/
 theorem definingIdealAt_preimage_iterSum_eq_span (f : X ⟶ A) (b : A' ⟶ A)
-    (E : ClosedSubspaces B S hS A'.1) (n : ℕ)
-    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left))
-    (V : SmallEtale B S hS A'.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
+    (E : ClosedSubspaces B S hS A'.obj) (n : ℕ)
+    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left))
+    (V : SmallEtale B S hS A'.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
     (m : V ⟶ (⟨CostructuredArrow.mk (atlasHom B S hS A'), atlasHom_etale B S hS A'⟩ :
-      SmallEtale B S hS A'.1))
-    (a : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+      SmallEtale B S hS A'.obj))
+    (a : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
     (ha : definingIdealAt B S hS A' E (op V) = Ideal.span {a}) :
     definingIdealAt B S hS (strictTransformPullback B S hS f b)
         (preimageClosedSubspace (strictTransformPullbackToBlowUp B S hS f b)
@@ -279,14 +281,14 @@ theorem definingIdealAt_preimage_iterSum_eq_span (f : X ⟶ A) (b : A' ⟶ A)
 `n = 0` of `AlgebraicGeometry.Space.definingIdealAt_preimage_iterSum_eq_span`, written without
 the exponent. -/
 theorem definingIdealAt_preimage_eq_span (f : X ⟶ A) (b : A' ⟶ A)
-    (E : ClosedSubspaces B S hS A'.1)
-    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left))
-    (V : SmallEtale B S hS A'.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
-    (a : Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤))
+    (E : ClosedSubspaces B S hS A'.obj)
+    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left))
+    (V : SmallEtale B S hS A'.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ (strictTransformPullbackToBlowUp B S hS f b).hom)
+    (a : Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤))
     (ha : definingIdealAt B S hS A' E (op V) = Ideal.span {a}) :
     definingIdealAt B S hS (strictTransformPullback B S hS f b)
         (preimageClosedSubspace (strictTransformPullbackToBlowUp B S hS f b) E) (op W) =
@@ -327,8 +329,8 @@ over an affine chart are exact, and surjective on the right; and the universal s
 supplies the divisibility, by base change along the `n`-fold sum of the exceptional divisor,
 whose local equation is the corresponding power of `aW`. -/
 theorem surjective_supportedSectionsMap_val_app_of_span (f : X ⟶ A) (b : A' ⟶ A)
-    (E : ClosedSubspaces B S hS A'.1)
-    (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+    (E : ClosedSubspaces B S hS A'.obj)
+    (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
     (hC : ∀ (Y P : AlgebraicSpaces B S hS) (t : Y ⟶ A) (pX : P ⟶ X) (pY : P ⟶ Y),
       IsPullback pX pY f t → (C.map (modulePullback B S hS pX)).ShortExact)
     (hq1 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
@@ -337,20 +339,20 @@ theorem surjective_supportedSectionsMap_val_app_of_span (f : X ⟶ A) (b : A' �
       C.X₂).IsQuasicoherentOnSite)
     (hq3 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
       C.X₃).IsQuasicoherentOnSite)
-    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).1)
-    (hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left))
-    (aW : chartRing B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullback B S hS f b).2 W)
-    (hzl : chartPointsMap W ⁻¹' exceptionalPreimageSet B S hS f b E.1 =
+    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).obj)
+    (hWaff : IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left))
+    (aW : chartRing B S hS (strictTransformPullback B S hS f b).obj
+      (strictTransformPullback B S hS f b).property W)
+    (hzl : chartPointsMap W ⁻¹' exceptionalPreimageSet B S hS f b E.val =
       (chartScheme W).zeroLocus (U := ⊤)
-        ((Ideal.span {aW} : Ideal (chartRing B S hS (strictTransformPullback B S hS f b).1
-            (strictTransformPullback B S hS f b).2 W)) :
-          Set (chartRing B S hS (strictTransformPullback B S hS f b).1
-            (strictTransformPullback B S hS f b).2 W)))
+        ((Ideal.span {aW} : Ideal (chartRing B S hS (strictTransformPullback B S hS f b).obj
+            (strictTransformPullback B S hS f b).property W)) :
+          Set (chartRing B S hS (strictTransformPullback B S hS f b).obj
+            (strictTransformPullback B S hS f b).property W)))
     (hthick : ∀ n : ℕ, definingIdealAt B S hS (strictTransformPullback B S hS f b)
       (preimageClosedSubspace (strictTransformPullbackToBlowUp B S hS f b)
         (iterSumClosedSubspaces B S hS A' E n)) (op W) = Ideal.span {aW ^ (n + 1)}) :
-    Function.Surjective ((supportedSectionsMap (exceptionalPreimageSet B S hS f b E.1)
+    Function.Surjective ((supportedSectionsMap (exceptionalPreimageSet B S hS f b E.val)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map C.g)).val.app
       (op W)) := by
   have hD : (C.map (modulePullback B S hS
@@ -359,14 +361,15 @@ theorem surjective_supportedSectionsMap_val_app_of_span (f : X ⟶ A) (b : A' �
       (AlgebraicSpaces.isPullback_fiberProduct B S hS f b)
   intro s
   have hsupp := (mem_supportedSectionsSubmodule_iff B S hS
-    (strictTransformPullback B S hS f b).1 (strictTransformPullback B S hS f b).2
-    (exceptionalPreimageSet B S hS f b E.1)
-    ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj C.X₃) W s.1).mp s.2
+    (strictTransformPullback B S hS f b).obj (strictTransformPullback B S hS f b).property
+    (exceptionalPreimageSet B S hS f b E.val)
+    ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj C.X₃) W
+        s.val).mp s.property
   obtain ⟨n, hn⟩ := (sectionSupportedIn_iff_exists_pow_le_annihilator B S hS
-    (strictTransformPullback B S hS f b).2
+    (strictTransformPullback B S hS f b).property
     ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj C.X₃) hq3
-    (exceptionalPreimageSet B S hS f b E.1) W hWaff
-    (Submodule.fg_span_singleton _) hzl s.1).mp hsupp
+    (exceptionalPreimageSet B S hS f b E.val) W hWaff
+    (Submodule.fg_span_singleton _) hzl s.val).mp hsupp
   have hkill := hn _ (pow_succ_mem_span_pow aW n)
   have hdvd : ∀ (x : ((modulePullback B S hS
         (strictTransformPullbackToSource B S hS f b)).obj C.X₁).val.obj (op W))
@@ -395,25 +398,25 @@ theorem surjective_supportedSectionsMap_val_app_of_span (f : X ⟶ A) (b : A' �
       C.g).val.app (op W)).hom
     (SheafOfModules.exact_val_app_of_shortExact hD (op W))
     (surjective_val_app_of_epi_of_isQuasicoherentOnSite _ hD.epi_g hq2 hq3 W hWaff)
-    (aW ^ (n + 1)) hdvd s.1 hkill
-  have hysupp : SectionSupportedIn B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullback B S hS f b).2 (exceptionalPreimageSet B S hS f b E.1)
+    (aW ^ (n + 1)) hdvd s.val hkill
+  have hysupp : SectionSupportedIn B S hS (strictTransformPullback B S hS f b).obj
+      (strictTransformPullback B S hS f b).property (exceptionalPreimageSet B S hS f b E.val)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj C.X₂) W y :=
     (sectionSupportedIn_iff_exists_pow_le_annihilator B S hS
-      (strictTransformPullback B S hS f b).2
+      (strictTransformPullback B S hS f b).property
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj C.X₂) hq2
-      (exceptionalPreimageSet B S hS f b E.1) W hWaff
+      (exceptionalPreimageSet B S hS f b E.val) W hWaff
       (Submodule.fg_span_singleton _) hzl y).mpr
       ⟨n + 1, fun c hc => smul_eq_zero_of_mem_span_pow aW n y hy0 c hc⟩
   refine ⟨⟨y, (mem_supportedSectionsSubmodule_iff B S hS _ _ _ _ W y).mpr hysupp⟩, ?_⟩
   refine Subtype.ext ?_
   have hcomp := congrArg (fun m : (supportedSectionsSubmodule B S hS
-      (strictTransformPullback B S hS f b).1 (strictTransformPullback B S hS f b).2
-      (exceptionalPreimageSet B S hS f b E.1)
+      (strictTransformPullback B S hS f b).obj (strictTransformPullback B S hS f b).property
+      (exceptionalPreimageSet B S hS f b E.val)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
         C.X₂)).toSheafOfModules ⟶ _ => m.val.app (op W)
       ⟨y, (mem_supportedSectionsSubmodule_iff B S hS _ _ _ _ W y).mpr hysupp⟩)
-    (supportedSectionsMap_comp_ι (exceptionalPreimageSet B S hS f b E.1)
+    (supportedSectionsMap_comp_ι (exceptionalPreimageSet B S hS f b E.val)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map C.g))
   exact hcomp.trans hy1
 
@@ -422,8 +425,8 @@ equation of the exceptional preimage and of each of its thickenings is read off 
 chart diagram by `AlgebraicGeometry.Space.definingIdealAt_preimage_eq_span` and
 `AlgebraicGeometry.Space.definingIdealAt_preimage_iterSum_eq_span`. -/
 theorem surjective_supportedSectionsMap_val_app (f : X ⟶ A) (b : A' ⟶ A)
-    (E : ClosedSubspaces B S hS A'.1)
-    (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+    (E : ClosedSubspaces B S hS A'.obj)
+    (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
     (hC : ∀ (Y P : AlgebraicSpaces B S hS) (t : Y ⟶ A) (pX : P ⟶ X) (pY : P ⟶ Y),
       IsPullback pX pY f t → (C.map (modulePullback B S hS pX)).ShortExact)
     (hq1 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
@@ -432,9 +435,9 @@ theorem surjective_supportedSectionsMap_val_app (f : X ⟶ A) (b : A' ⟶ A)
       C.X₂).IsQuasicoherentOnSite)
     (hq3 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
       C.X₃).IsQuasicoherentOnSite)
-    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).1)
+    (W : SmallEtale B S hS (strictTransformPullback B S hS f b).obj)
     (hW : HasPrincipalChartDiagram B S hS (strictTransformPullbackToBlowUp B S hS f b) E W) :
-    Function.Surjective ((supportedSectionsMap (exceptionalPreimageSet B S hS f b E.1)
+    Function.Surjective ((supportedSectionsMap (exceptionalPreimageSet B S hS f b E.val)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map C.g)).val.app
       (op W)) := by
   obtain ⟨hWaff, V, q, hq, hVaff, ⟨matlas⟩, a, ha⟩ := hW
@@ -460,9 +463,9 @@ variable {A X A' : AlgebraicSpaces B S hS}
 locally surjective.**  The principal chart diagrams over the projection to `A'` generate covering
 sieves, and over such a chart the induced morphism is surjective on sections. -/
 theorem isLocallySurjective_supportedSectionsMap (f : X ⟶ A) (b : A' ⟶ A)
-    (E : ClosedSubspaces B S hS A'.1)
+    (E : ClosedSubspaces B S hS A'.obj)
     (hE : HasEffectiveCartierEtalePullbacks B S hS A' E)
-    (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+    (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
     (hC : ∀ (Y P : AlgebraicSpaces B S hS) (t : Y ⟶ A) (pX : P ⟶ X) (pY : P ⟶ Y),
       IsPullback pX pY f t → (C.map (modulePullback B S hS pX)).ShortExact)
     (hq1 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
@@ -472,12 +475,12 @@ theorem isLocallySurjective_supportedSectionsMap (f : X ⟶ A) (b : A' ⟶ A)
     (hq3 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
       C.X₃).IsQuasicoherentOnSite) :
     Presheaf.IsLocallySurjective
-      (SmallEtale.topology B S hS (strictTransformPullback B S hS f b).1)
+      (SmallEtale.topology B S hS (strictTransformPullback B S hS f b).obj)
       ((PresheafOfModules.toPresheaf
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-            (strictTransformPullback B S hS f b).1
-            (strictTransformPullback B S hS f b).2).O).obj).map
-        (supportedSectionsMap (exceptionalPreimageSet B S hS f b E.1)
+            (strictTransformPullback B S hS f b).obj
+            (strictTransformPullback B S hS f b).property).O).obj).map
+        (supportedSectionsMap (exceptionalPreimageSet B S hS f b E.val)
           ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map
             C.g)).val) :=
   ⟨fun {U} _ => mem_topology_of_hasPrincipalChartDiagram B S hS
@@ -488,9 +491,9 @@ theorem isLocallySurjective_supportedSectionsMap (f : X ⟶ A) (b : A' ⟶ A)
 an epimorphism.**  Local surjectivity on the small étale site is epimorphy for sheaves of
 modules. -/
 theorem epi_supportedSectionsMap (f : X ⟶ A) (b : A' ⟶ A)
-    (E : ClosedSubspaces B S hS A'.1)
+    (E : ClosedSubspaces B S hS A'.obj)
     (hE : HasEffectiveCartierEtalePullbacks B S hS A' E)
-    (C : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
+    (C : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
     (hC : ∀ (Y P : AlgebraicSpaces B S hS) (t : Y ⟶ A) (pX : P ⟶ X) (pY : P ⟶ Y),
       IsPullback pX pY f t → (C.map (modulePullback B S hS pX)).ShortExact)
     (hq1 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
@@ -499,7 +502,7 @@ theorem epi_supportedSectionsMap (f : X ⟶ A) (b : A' ⟶ A)
       C.X₂).IsQuasicoherentOnSite)
     (hq3 : ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj
       C.X₃).IsQuasicoherentOnSite) :
-    Epi (supportedSectionsMap (exceptionalPreimageSet B S hS f b E.1)
+    Epi (supportedSectionsMap (exceptionalPreimageSet B S hS f b E.val)
       ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).map C.g)) :=
   Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _
     (isLocallySurjective_supportedSectionsMap B S hS f b E hE C hC hq1 hq2 hq3)

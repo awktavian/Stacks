@@ -143,7 +143,7 @@ public def sheafEquivSheafPullbackTypeIso :
   SmallEtale.sheafEquivPullbackBaseChangeIso B f (Type (u + 1))
     (etaleSiteSheafPullbackTypeAdjunction B f)
     (Functor.sheafAdjunctionContinuous (smallEtaleBaseChange B f) (Type (u + 1))
-      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
+      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
 
 /-- **The comparison of the two inverse images, read with the equivalences reversed, on a single
 sheaf of sets.** The restriction to the site of Stacks 021B of the inverse image of a sheaf of
@@ -173,8 +173,8 @@ public theorem isFiniteLocallyConstant_etaleSiteSheafPullbackType
       ((etaleSiteSheafPullbackType B f).obj F) := by
   refine (SmallEtale.isFiniteLocallyConstant_sheafEquiv_inverse_iff B Y _).mp ?_
   refine ObjectProperty.prop_of_iso
-    (P := fun G : Sheaf (SmallEtale.topology B Y.1 Y.2) (Type (u + 1)) ↦
-      IsFiniteLocallyConstant (SmallEtale.topology B Y.1 Y.2) G)
+    (P := fun G : Sheaf (SmallEtale.topology B Y.obj Y.property) (Type (u + 1)) ↦
+      IsFiniteLocallyConstant (SmallEtale.topology B Y.obj Y.property) G)
     (sheafEquivInverseSheafPullbackTypeIso B f F).symm ?_
   exact ((finiteLocallyConstantSheafPullback B f).obj
     ⟨_, (SmallEtale.isFiniteLocallyConstant_sheafEquiv_inverse_iff B X F).mpr hF⟩).property
@@ -189,7 +189,7 @@ public def etaleSiteFiniteLocallyConstantSheafPullback :
         (fun F : Sheaf Y.obj.smallEtaleTopology (Type (u + 1)) ↦
           IsFiniteLocallyConstant Y.obj.smallEtaleTopology F) :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ etaleSiteSheafPullbackType B f)
-    fun F ↦ isFiniteLocallyConstant_etaleSiteSheafPullbackType B f F.1 F.2
+    fun F ↦ isFiniteLocallyConstant_etaleSiteSheafPullbackType B f F.obj F.property
 
 /-- **Inverse image on the finite locally constant sheaves of sets of Mathlib's small étale site
 is the inverse image of sheaves of sets.** -/
@@ -259,7 +259,7 @@ The dictionary on Mathlib's site is the dictionary on the site of Stacks 021B re
 reversed. Only the existence of the comparison is asserted, because that is the form in which
 Tag 0DV6 is available on the site of Stacks 021B. -/
 public theorem nonempty_finiteLocallyConstantSetsEquivalenceEtaleSite_pullbackIso
-    [ConnectedSpace X.1] [ConnectedSpace Y.1] (y : GeometricPoint Y.1) :
+    [ConnectedSpace X.obj] [ConnectedSpace Y.obj] (y : GeometricPoint Y.obj) :
     Nonempty
       ((finiteLocallyConstantSetsEquivalenceEtaleSite B X (y.map f.hom)).functor ⋙
           ContAction.res FintypeCat.{u + 1} (etaleFundamentalGroupMap f.hom y) ≅
@@ -301,12 +301,12 @@ public def sheafEquivSheafPullbackModuleIso :
     (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor ⋙
         etaleSiteSheafPullbackModule B f Λ ≅
       (smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) ⋙
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) ⋙
         (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} Λ)).functor :=
   SmallEtale.sheafEquivPullbackBaseChangeIso B f (ModuleCat.{u + 1} Λ)
     (etaleSiteSheafPullbackModuleAdjunction B f Λ)
     (Functor.sheafAdjunctionContinuous (smallEtaleBaseChange B f) (ModuleCat.{u + 1} Λ)
-      (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2))
+      (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property))
 
 /-- **The comparison of the two inverse images, read with the equivalences reversed, on a single
 sheaf of `Λ`-modules.** -/
@@ -315,7 +315,7 @@ public def sheafEquivInverseSheafPullbackModuleIso
     (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} Λ)).inverse.obj
         ((etaleSiteSheafPullbackModule B f Λ).obj F) ≅
       ((smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2)).obj
+          (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property)).obj
         ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).inverse.obj F) :=
   (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} Λ)).inverse.mapIso
       ((etaleSiteSheafPullbackModule B f Λ).mapIso
@@ -324,9 +324,9 @@ public def sheafEquivInverseSheafPullbackModuleIso
         ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).inverse.obj F)) ≪≫
     ((SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} Λ)).unitIso.app _).symm
 
-variable [Finite Λ] [ConnectedSpace X.1] [ConnectedSpace Y.1]
+variable [Finite Λ] [ConnectedSpace X.obj] [ConnectedSpace Y.obj]
 
-omit [ConnectedSpace X.1] [ConnectedSpace Y.1] in
+omit [ConnectedSpace X.obj] [ConnectedSpace Y.obj] in
 /-- **Inverse image on Mathlib's small étale site preserves Tag 03RW's condition on a sheaf of
 `Λ`-modules.** The condition transports to the site of Stacks 021B by
 `AlgebraicGeometry.SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_inverse_iff`, where inverse
@@ -341,8 +341,8 @@ public theorem isFiniteTypeLocallyConstant_etaleSiteSheafPullbackModule
       ((etaleSiteSheafPullbackModule B f Λ).obj F) := by
   refine (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_inverse_iff B Y Λ _).mp ?_
   refine ObjectProperty.prop_of_iso
-    (P := fun G : Sheaf (SmallEtale.topology B Y.1 Y.2) (ModuleCat.{u + 1} Λ) ↦
-      IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B Y.1 Y.2) G)
+    (P := fun G : Sheaf (SmallEtale.topology B Y.obj Y.property) (ModuleCat.{u + 1} Λ) ↦
+      IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B Y.obj Y.property) G)
     (sheafEquivInverseSheafPullbackModuleIso B f Λ F).symm ?_
   exact ((finiteTypeLocallyConstantModuleSheafPullback B f Λ).obj
     ⟨_, (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_inverse_iff B X Λ F).mpr hF⟩).property
@@ -357,16 +357,16 @@ public def etaleSiteFiniteTypeLocallyConstantModuleSheafPullback :
         (fun F : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
           IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology F) :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ etaleSiteSheafPullbackModule B f Λ)
-    fun F ↦ isFiniteTypeLocallyConstant_etaleSiteSheafPullbackModule B f Λ F.1 F.2
+    fun F ↦ isFiniteTypeLocallyConstant_etaleSiteSheafPullbackModule B f Λ F.obj F.property
 
-omit [ConnectedSpace X.1] [ConnectedSpace Y.1] in
+omit [ConnectedSpace X.obj] [ConnectedSpace Y.obj] in
 /-- **Inverse image on the finite type locally constant module sheaves of Mathlib's small étale
 site is the inverse image of sheaves of `Λ`-modules.** -/
 public theorem etaleSiteFiniteTypeLocallyConstantModuleSheafPullback_comp_ι :
     etaleSiteFiniteTypeLocallyConstantModuleSheafPullback B f Λ ⋙ ObjectProperty.ι _ =
       ObjectProperty.ι _ ⋙ etaleSiteSheafPullbackModule B f Λ := rfl
 
-omit [ConnectedSpace X.1] [ConnectedSpace Y.1] in
+omit [ConnectedSpace X.obj] [ConnectedSpace Y.obj] in
 /-- The upper-left composite of the square of subcategories for sheaves of `Λ`-modules, read on
 the ambient sheaves. -/
 public theorem finiteTypeLocallyConstantSheafEquivEtaleSitePullback_comp_ι :
@@ -376,13 +376,13 @@ public theorem finiteTypeLocallyConstantSheafEquivEtaleSitePullback_comp_ι :
         ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} Λ)).functor ⋙
           etaleSiteSheafPullbackModule B f Λ) := rfl
 
-omit [ConnectedSpace X.1] [ConnectedSpace Y.1] in
+omit [ConnectedSpace X.obj] [ConnectedSpace Y.obj] in
 /-- The lower-right composite of the square of subcategories for sheaves of `Λ`-modules, read on
 the ambient sheaves. -/
 public theorem finiteTypeLocallyConstantModuleSheafPullbackSheafEquiv_comp_ι :
     ObjectProperty.ι _ ⋙
         ((smallEtaleBaseChange B f).sheafPullback (ModuleCat.{u + 1} Λ)
-            (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B Y.1 Y.2) ⋙
+            (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B Y.obj Y.property) ⋙
           (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} Λ)).functor) =
       (finiteTypeLocallyConstantModuleSheafPullback B f Λ ⋙
         (SmallEtale.finiteTypeLocallyConstantSheafEquiv B Y Λ).functor) ⋙
@@ -428,7 +428,7 @@ The dictionary on Mathlib's site is the dictionary on the site of Stacks 021B re
 reversed. Only the existence of the comparison is asserted, because that is the form in which
 Tag 0DV6 is available on the site of Stacks 021B. -/
 public theorem nonempty_finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite_pullbackIso
-    (y : GeometricPoint Y.1) :
+    (y : GeometricPoint Y.obj) :
     Nonempty
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X
             (y.map f.hom) Λ).functor ⋙

@@ -35,6 +35,16 @@ along an isomorphism of algebraic spaces.
   isomorphism of algebraic spaces.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_etaleModulePullbackEquivalenceOfIso_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -45,8 +55,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance] etaleModulePullback_additive
@@ -55,7 +63,9 @@ attribute [local instance] etaleModulePullback_additive
 /-- **An étale pullback of a derived object vanishes exactly when the étale pullbacks of its
 cohomology sheaves do**: étale pullback is exact and so commutes with cohomology. -/
 theorem isZero_mapDerivedCategory_etaleModulePullback_iff {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
+    (f : X ⟶
+        Y) (hf : IsEtale B S hS f.hom) (E : DerivedCategory
+        (Modules.{u, u} B S hS Y.obj Y.property)) :
     IsZero ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory.obj E) ↔
       ∀ n : ℤ, IsZero ((etaleModulePullback.{u, u} B S hS f hf).obj
         ((DerivedCategory.homologyFunctor _ n).obj E)) := by
@@ -80,7 +90,7 @@ private theorem isZero_mapDerivedCategory_etaleModulePullback_comp_of_square
     {X Y Y' Z : AlgebraicSpaces B S hS} {a : X ⟶ Y} {b : Y ⟶ Z} {c : X ⟶ Y'} {d : Y' ⟶ Z}
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hc : IsEtale B S hS c.hom)
     (hd : IsEtale B S hS d.hom) (h : a ≫ b = c ≫ d)
-    (E : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (E : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (hE : IsZero ((etaleModulePullback.{u, u} B S hS d hd).mapDerivedCategory.obj E)) :
     IsZero ((etaleModulePullback.{u, u} B S hS a ha).mapDerivedCategory.obj
       ((etaleModulePullback.{u, u} B S hS b hb).mapDerivedCategory.obj E)) := by
@@ -94,7 +104,7 @@ private theorem isZero_mapDerivedCategory_etaleModulePullback_comp_of_square
 
 /-- An étale pullback along an isomorphism of algebraic spaces reflects zero objects. -/
 theorem isZero_of_isZero_etaleModulePullback_iso {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
     (h : IsZero ((etaleModulePullback.{u, u} B S hS e.hom (isEtale_hom_of_iso B S hS e)).obj M)) :
     IsZero M :=
   IsZero.of_iso ((etaleModulePullbackEquivalenceOfIso.{u, u} B S hS e).inverse.map_isZero h)
@@ -108,16 +118,17 @@ the same three properties relative to `Y`. -/
 theorem exists_supportedGenerator_of_iso {W V Y' Y : AlgebraicSpaces B S hS} (r : W ≅ V)
     (s : Y' ≅ Y) (i' : Y' ⟶ W) (i : Y ⟶ V) (hi' : IsEtale B S hS i'.hom)
     (hi : IsEtale B S hS i.hom) (hsq : s.hom ≫ i = i' ≫ r.hom)
-    (K' : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hK'perf : (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect K')
+    (K' : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hK'perf : (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect K')
     (hK'Y : IsZero ((etaleModulePullback.{u, u} B S hS i' hi').mapDerivedCategory.obj K'))
-    (hK'gen : ∀ E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2), qcohDerivedProp B S hS W E →
+    (hK'gen : ∀ E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property),
+        qcohDerivedProp B S hS W E →
       IsZero ((etaleModulePullback.{u, u} B S hS i' hi').mapDerivedCategory.obj E) →
       (∀ (n : ℤ) (g : K'⟦n⟧ ⟶ E), g = 0) → IsZero E) :
-    ∃ K : DerivedCategory (Modules.{u, u} B S hS V.1 V.2),
-      (smallEtaleRingedSite B S hS V.1 V.2).IsPerfect K ∧
+    ∃ K : DerivedCategory (Modules.{u, u} B S hS V.obj V.property),
+      (smallEtaleRingedSite B S hS V.obj V.property).IsPerfect K ∧
       IsZero ((etaleModulePullback.{u, u} B S hS i hi).mapDerivedCategory.obj K) ∧
-      ∀ E : DerivedCategory (Modules.{u, u} B S hS V.1 V.2), qcohDerivedProp B S hS V E →
+      ∀ E : DerivedCategory (Modules.{u, u} B S hS V.obj V.property), qcohDerivedProp B S hS V E →
         IsZero ((etaleModulePullback.{u, u} B S hS i hi).mapDerivedCategory.obj E) →
         (∀ (n : ℤ) (g : K⟦n⟧ ⟶ E), g = 0) → IsZero E := by
   have hr := isEtale_hom_of_iso B S hS r
@@ -138,10 +149,10 @@ theorem exists_supportedGenerator_of_iso {W V Y' Y : AlgebraicSpaces B S hS} (r 
   let K := (etaleModulePullback.{u, u} B S hS r.inv hr').mapDerivedCategory.obj K'
   have hΦK : Φ.inverse.obj K' = K := rfl
   have : Φ.functor.PreservesZeroMorphisms := by
-    show ((etaleModulePullback.{u, u} B S hS r.hom hr).mapDerivedCategory).PreservesZeroMorphisms
+    change ((etaleModulePullback.{u, u} B S hS r.hom hr).mapDerivedCategory).PreservesZeroMorphisms
     infer_instance
   have : Φ.inverse.PreservesZeroMorphisms := by
-    show ((etaleModulePullback.{u, u} B S hS r.inv hr').mapDerivedCategory).PreservesZeroMorphisms
+    change ((etaleModulePullback.{u, u} B S hS r.inv hr').mapDerivedCategory).PreservesZeroMorphisms
     infer_instance
   have hsq' : i ≫ r.inv = s.inv ≫ i' := by
     rw [← cancel_epi s.hom, ← Category.assoc, hsq, Category.assoc, r.hom_inv_id,
@@ -163,7 +174,7 @@ theorem exists_supportedGenerator_of_iso {W V Y' Y : AlgebraicSpaces B S hS} (r 
     have hE'K : ∀ (n : ℤ) (g : K'⟦n⟧ ⟶ E'), g = 0 := by
       intro n g
       have : Φ.functor.CommShift ℤ := by
-        show ((etaleModulePullback.{u, u} B S hS r.hom hr).mapDerivedCategory).CommShift ℤ
+        change ((etaleModulePullback.{u, u} B S hS r.hom hr).mapDerivedCategory).CommShift ℤ
         infer_instance
       let α : K'⟦n⟧ ≅ Φ.functor.obj (K⟦n⟧) :=
         (shiftFunctor _ n).mapIso (eqToIso (congrArg Φ.functor.obj hΦK.symm) ≪≫
@@ -209,13 +220,13 @@ open `⋃ D(f_i)` the generator is the pullback of the Koszul complex on `f₁, 
 (`AlgebraicGeometry.Space.isZero_of_forall_hom_representedKoszulObject_eq_zero`); the general
 case is moved there along isomorphisms. -/
 theorem exists_isPerfect_isZero_restrict_generator_of_isAffineSpace {V Y : AlgebraicSpaces B S hS}
-    (hV : IsAffineSpace B S hS V.1) (i : Y ⟶ V) (hi : IsOpenImmersion B S hS i.hom)
-    (hY : IsQuasiCompactSpace B S hS Y.1) :
-    ∃ K : DerivedCategory (Modules.{u, u} B S hS V.1 V.2),
-      (smallEtaleRingedSite B S hS V.1 V.2).IsPerfect K ∧
+    (hV : IsAffineSpace B S hS V.obj) (i : Y ⟶ V) (hi : IsOpenImmersion B S hS i.hom)
+    (hY : IsQuasiCompactSpace B S hS Y.obj) :
+    ∃ K : DerivedCategory (Modules.{u, u} B S hS V.obj V.property),
+      (smallEtaleRingedSite B S hS V.obj V.property).IsPerfect K ∧
       IsZero ((etaleModulePullback.{u, u} B S hS i
         (isEtale_of_isOpenImmersion B S hS hi)).mapDerivedCategory.obj K) ∧
-      ∀ E : DerivedCategory (Modules.{u, u} B S hS V.1 V.2), qcohDerivedProp B S hS V E →
+      ∀ E : DerivedCategory (Modules.{u, u} B S hS V.obj V.property), qcohDerivedProp B S hS V E →
         IsZero ((etaleModulePullback.{u, u} B S hS i
           (isEtale_of_isOpenImmersion B S hS hi)).mapDerivedCategory.obj E) →
         (∀ (n : ℤ) (g : K⟦n⟧ ⟶ E), g = 0) → IsZero E := by
@@ -239,9 +250,9 @@ theorem exists_isPerfect_isZero_restrict_generator_of_isAffineSpace {V Y : Algeb
     apply ObjectProperty.hom_ext
     have hw := hpb.w
     simp only [Category.comp_id] at hw
-    show hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom = yoneda.map j ≫ r.hom.hom
+    change hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom = yoneda.map j ≫ r.hom.hom
     rw [← hw]
-    show hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom =
+    change hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ i.hom =
       hi₀.rep.fst (𝟙 (yoneda.obj T₀)) ≫ (i.hom ≫ r.inv.hom) ≫ r.hom.hom
     rw [Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom, r.inv_hom_id]
     rfl

@@ -190,7 +190,7 @@ theorem finiteLocallyFreeCyclePullback_mult (sX : X.obj ⟶ D.space) (hX : D.IsG
     (finiteLocallyFreeCyclePullback D sX hX sY hY f hbase d hf).mult W T =
       (flatPullbackIntegralCycle D sX hX sY hY f.hom hbase 0
         (isFlat_hom_of_isFiniteLocallyFreeOfRank D f d hf)
-        (hasRelativeDimension_zero_of_isFiniteLocallyFreeOfRank D f d hf) W).1 T :=
+        (hasRelativeDimension_zero_of_isFiniteLocallyFreeOfRank D f d hf) W).val T :=
   rfl
 
 /-- **Stacks 0EPE, third conclusion, for the flat pullback of Stacks 0EP8 itself.** In
@@ -242,8 +242,8 @@ W  --g-->   Y
 with `W` integral and `f` finite locally free of degree `d` in the sense of Stacks 03ZV. -/
 theorem geometricLength_pushforwardStructureModule_eq_of_isPullback_of_mem_genericPoints
     (sq : IsPullback g' f' f g) (d : ℕ) (hf : IsFiniteLocallyFreeOfRank B S hS f d)
-    (hint : IsIntegralSpace B S hS W.1) (wbar : GeometricPoint B S hS W.1)
-    (hgen : wbar.image ∈ genericPoints (points B S hS W.1)) :
+    (hint : IsIntegralSpace B S hS W.obj) (wbar : GeometricPoint B S hS W.obj)
+    (hgen : wbar.image ∈ genericPoints (points B S hS W.obj)) :
     geometricLength B S hS W wbar (pushforwardStructureModule B S hS f') = d :=
   (geometricLength_eq_of_iso B S hS W wbar
       (modulePullbackPushforwardUnitIso sq hf.1.1).symm).trans
@@ -403,12 +403,12 @@ theorem finsum_finiteLocallyFreeCyclePullback_mult_mul_cycleResidueDegree_eq
       = ∑ᶠ T ∈ {T : IntegralClosedSubspace D.site D.base D.base_mem X.obj |
           cycleImageSubspace D sY hY f.hom T = W},
           (closedSubspaceCycle D sX hX (W.subspace.preimage f.hom) hZ
-              (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).1 T *
+              (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).val T *
             properPushforwardWeight D sX hX sY hY f.hom T := by
         refine finsum_mem_congr rfl fun T hT => ?_
         have hco : (finiteLocallyFreeCyclePullback D sX hX sY hY f hbase d hf).mult W T =
             (closedSubspaceCycle D sX hX (W.subspace.preimage f.hom) hZ
-              (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).1 T := rfl
+              (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).val T := rfl
         rw [← hco]
         by_cases hz : (finiteLocallyFreeCyclePullback D sX hX sY hY f hbase d hf).mult W T = 0
         · rw [hz, zero_mul, zero_mul]
@@ -420,10 +420,10 @@ theorem finsum_finiteLocallyFreeCyclePullback_mult_mul_cycleResidueDegree_eq
               deltaDimension D sX T)]
     _ = properPushforwardCoeff D sX hX sY hY f.hom
           (closedSubspaceCycle D sX hX (W.subspace.preimage f.hom) hZ
-            (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).1 W := rfl
+            (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).val W := rfl
     _ = properCyclePushforwardCoeff D sX hX sY hY f.hom
           (closedSubspaceCycle D sX hX (W.subspace.preimage f.hom) hZ
-            (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).1 W :=
+            (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim).val W :=
         properPushforwardCoeff_eq_properCyclePushforwardCoeff D sX hX sY hY f.hom _ W
     _ = cycleCoeffOfModule D sY hY
           (closedSubspaceDirectImageStructureSheaf D sX hX sY hY f.hom
@@ -438,7 +438,7 @@ theorem finsum_finiteLocallyFreeCyclePullback_mult_mul_cycleResidueDegree_eq
             (IsFiniteLocallyFreeOfRank.isFiniteLocallyFree D.site D.base D.base_mem hf))
           (W.subspace.preimage f.hom) hZ (deltaDimension D sY W + ((0 : ℕ) : ℤ)) hdim _ hγY) W
     _ = (d : ℤ) := by
-        rw [cycleCoeffOfModule, if_pos (by simp), Function.update_self,
+        rw [cycleCoeffOfModule, ite_eq_left (by simp), Function.update_self,
           geometricLength_closedSubspaceDirectImageStructureSheaf_preimage_eq D sX hX sY hY f d hf
             W _ hwbarim]
         simp

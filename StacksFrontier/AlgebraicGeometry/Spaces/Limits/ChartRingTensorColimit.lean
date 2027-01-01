@@ -72,16 +72,17 @@ abbrev baseStage : A.Stages := ⟨A.base, le_rfl⟩
 
 /-- **The chart diagram of the chart `Vᵢ` over the chart `V₀` of the chosen stage.** -/
 noncomputable abbrev baseChartDiagram (i : A.Stages) :
-    ChartDiagram B S hS (A.stage i.1).obj (A.stage A.base).obj (A.transition i.2).hom :=
-  A.stagesChartDiagram E he₀ (i := A.baseStage) (j := i) i.2
+    ChartDiagram B S hS (A.stage i.val).obj (A.stage A.base).obj (A.transition i.property).hom :=
+  A.stagesChartDiagram E he₀ (i := A.baseStage) (j := i) i.property
 
 /-- **The `𝒪(V₀)`-algebra structure on `𝒪(Vᵢ)`**, by restriction along the chart diagram of `Vᵢ`
 over `V₀`.  Not an instance. -/
 noncomputable abbrev chartStageAlgebra (i : A.Stages) :
     Algebra (chartRing B S hS (A.stage A.base).obj (A.stage A.base).property
         (A.stagesEtaleChart E he₀ A.baseStage))
-      (chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i)) :=
-  chartDiagramAlgebra B S hS (A.transition i.2) (A.baseChartDiagram E he₀ i)
+      (chartRing B S hS (A.stage i.val).obj (A.stage i.val).property
+          (A.stagesEtaleChart E he₀ i)) :=
+  chartDiagramAlgebra B S hS (A.transition i.property) (A.baseChartDiagram E he₀ i)
 
 /-- **The `𝒪(V₀)`-algebra structure on `𝒪(V)`**, by restriction along the chart diagram of the
 limit chart over `V₀`.  Not an instance. -/
@@ -95,7 +96,8 @@ noncomputable abbrev chartLimitAlgebra (LE : AffineChartSystem.LimitBridge E)
 
 /-- **The restriction maps between the rings of the charts compose.** -/
 theorem chartStageRestrict_comp {i j k : A.Stages} (h : i ≤ j) (h' : j ≤ k)
-    (x : chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i)) :
+    (x : chartRing B S hS (A.stage i.val).obj (A.stage i.val).property
+        (A.stagesEtaleChart E he₀ i)) :
     chartDiagramRestrict B S hS (A.transition h') (A.stagesChartDiagram E he₀ h')
         (chartDiagramRestrict B S hS (A.transition h) (A.stagesChartDiagram E he₀ h) x)
       = chartDiagramRestrict B S hS (A.transition (h.trans h'))
@@ -106,10 +108,11 @@ theorem chartStageRestrict_comp {i j k : A.Stages} (h : i ≤ j) (h' : j ≤ k)
 the limit chart.** -/
 theorem chartLimitRestrict_comp (LE : AffineChartSystem.LimitBridge E)
     (hX : IsAlgebraicSpace B S hS X) {i j : A.Stages} (h : i ≤ j)
-    (x : chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i)) :
-    chartDiagramRestrict B S hS (A.projection hX j.1) (A.limitChartDiagram E he₀ LE hX j)
+    (x : chartRing B S hS (A.stage i.val).obj (A.stage i.val).property
+        (A.stagesEtaleChart E he₀ i)) :
+    chartDiagramRestrict B S hS (A.projection hX j.val) (A.limitChartDiagram E he₀ LE hX j)
         (chartDiagramRestrict B S hS (A.transition h) (A.stagesChartDiagram E he₀ h) x)
-      = chartDiagramRestrict B S hS (A.projection hX i.1)
+      = chartDiagramRestrict B S hS (A.projection hX i.val)
           (A.limitChartDiagram E he₀ LE hX i) x :=
   appTop_hom_comp_apply _ _ ((stagesSchemeCone A E LE).w (homOfLE h).op) x
 
@@ -117,22 +120,22 @@ theorem chartLimitRestrict_comp (LE : AffineChartSystem.LimitBridge E)
 noncomputable def chartStageRestrictLinear {i j : A.Stages} (h : i ≤ j) :
     letI := A.chartStageAlgebra E he₀ i
     letI := A.chartStageAlgebra E he₀ j
-    chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i) →ₗ[
+    chartRing B S hS (A.stage i.val).obj (A.stage i.val).property (A.stagesEtaleChart E he₀ i) →ₗ[
       chartRing B S hS (A.stage A.base).obj (A.stage A.base).property
         (A.stagesEtaleChart E he₀ A.baseStage)]
-      chartRing B S hS (A.stage j.1).obj (A.stage j.1).property (A.stagesEtaleChart E he₀ j) :=
+      chartRing B S hS (A.stage j.val).obj (A.stage j.val).property (A.stagesEtaleChart E he₀ j) :=
   letI := A.chartStageAlgebra E he₀ i
   letI := A.chartStageAlgebra E he₀ j
   AlgHom.toLinearMap
     { toRingHom := chartDiagramRestrict B S hS (A.transition h) (A.stagesChartDiagram E he₀ h)
-      commutes' := fun r => A.chartStageRestrict_comp E he₀ i.2 h r }
+      commutes' := fun r => A.chartStageRestrict_comp E he₀ i.property h r }
 
 /-- **The restriction `𝒪(Vᵢ) → 𝒪(V)` as an `𝒪(V₀)`-linear map.** -/
 noncomputable def chartLimitRestrictLinear (LE : AffineChartSystem.LimitBridge E)
     (hX : IsAlgebraicSpace B S hS X) (i : A.Stages) :
     letI := A.chartStageAlgebra E he₀ i
     letI := A.chartLimitAlgebra E he₀ LE hX
-    chartRing B S hS (A.stage i.1).obj (A.stage i.1).property (A.stagesEtaleChart E he₀ i) →ₗ[
+    chartRing B S hS (A.stage i.val).obj (A.stage i.val).property (A.stagesEtaleChart E he₀ i) →ₗ[
       chartRing B S hS (A.stage A.base).obj (A.stage A.base).property
         (A.stagesEtaleChart E he₀ A.baseStage)]
       chartRing B S hS (A.limitSpace hX).obj (A.limitSpace hX).property
@@ -140,9 +143,9 @@ noncomputable def chartLimitRestrictLinear (LE : AffineChartSystem.LimitBridge E
   letI := A.chartStageAlgebra E he₀ i
   letI := A.chartLimitAlgebra E he₀ LE hX
   AlgHom.toLinearMap
-    { toRingHom := chartDiagramRestrict B S hS (A.projection hX i.1)
+    { toRingHom := chartDiagramRestrict B S hS (A.projection hX i.val)
         (A.limitChartDiagram E he₀ LE hX i)
-      commutes' := fun r => A.chartLimitRestrict_comp E he₀ LE hX i.2 r }
+      commutes' := fun r => A.chartLimitRestrict_comp E he₀ LE hX i.property r }
 
 /-- **Extension of scalars along the rings of an affine chart system is a filtered colimit.**  For
 every `𝒪(V₀)`-module `M`, the groups `𝒪(Vᵢ) ⊗ M`, along the restriction maps tensored with `M`,

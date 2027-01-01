@@ -62,8 +62,6 @@ end Stacks.CategoryTheory
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -131,20 +129,20 @@ theorem isIso_smallEtaleProjectionFormulaMap (hfqc : IsQuasiCompact B S hS f.hom
     (hK : QcohDerived B S hS Y K) :
     IsIso (smallEtaleProjectionFormulaMap B S hS f E K) := by
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun V => ?_
-  have sq := isPullback_chartBaseChangeInclusion B S hS f V.1
-  refine (isIso_map_smallEtaleProjectionFormulaMap_iff B S hS f (chartToSpace B S hS Y V.1)
-    (chartBaseChangeProjection B S hS f V.1) (chartBaseChangeInclusion B S hS f V.1) sq
-    (isEtale_chartToSpace B S hS Y V.1) (relativelyRepresentable_chartToSpace B S hS Y V.1)
+    (SmallEtale.coversTop_affineCharts B S hS Y.obj) _ fun V => ?_
+  have sq := isPullback_chartBaseChangeInclusion B S hS f V.val
+  refine (isIso_map_smallEtaleProjectionFormulaMap_iff B S hS f (chartToSpace B S hS Y V.val)
+    (chartBaseChangeProjection B S hS f V.val) (chartBaseChangeInclusion B S hS f V.val) sq
+    (isEtale_chartToSpace B S hS Y V.val) (relativelyRepresentable_chartToSpace B S hS Y V.val)
     E K).2 ?_
   exact isIso_smallEtaleProjectionFormulaMap_of_isAffineSpace
-    (chartBaseChangeProjection B S hS f V.1)
-    (isQuasiCompact_chartBaseChangeProjection B S hS f V.1 hfqc)
-    (isQuasiSeparated_chartBaseChangeProjection B S hS f V.1 hfqs)
-    (isAffineSpace_chartSpace B S hS Y V.1 V.2) _
+    (chartBaseChangeProjection B S hS f V.val)
+    (isQuasiCompact_chartBaseChangeProjection B S hS f V.val hfqc)
+    (isQuasiSeparated_chartBaseChangeProjection B S hS f V.val hfqs)
+    (isAffineSpace_chartSpace B S hS Y V.val V.property) _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
-      (chartBaseChangeInclusion B S hS f V.1) E hE) _
-    (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS Y V.1) K hK)
+      (chartBaseChangeInclusion B S hS f V.val) E hE) _
+    (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS Y V.val) K hK)
 
 end AlgebraicGeometry.Space
 

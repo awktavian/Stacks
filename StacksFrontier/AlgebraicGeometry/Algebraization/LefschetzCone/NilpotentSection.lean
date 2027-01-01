@@ -147,7 +147,7 @@ theorem idealPowerMultiple_eq_bot_of_pow_eq_zero {k : ℕ} (hk : sectionElt L s 
   refine submodule_eq_of_isBasis (isBasis_consecutiveChart L hL) fun ch => ?_
   rw [show (Stacks.Algebraization.idealPowerMultiple (zeroScheme X L s) k M).obj (op ch.nv) =
       (Stacks.Algebraization.idealPowerMultiple (zeroScheme X L s) k M).toSubmodule.obj
-        (op (ch.affineOpen hL).1) from rfl,
+        (op (ch.affineOpen hL).val) from rfl,
     Stacks.Algebraization.idealPowerMultiple_toSubmodule_obj_affine,
     zeroScheme_ideal_consecutiveChart L hL s ch, Ideal.span_singleton_pow, ← map_pow]
   have h0 : Stacks.DegreeOneUnitAway.chartRatio ch.cR_mem ch.bR_mem ch.cR_mul_bR

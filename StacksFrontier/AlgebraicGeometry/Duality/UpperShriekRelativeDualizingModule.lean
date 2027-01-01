@@ -115,7 +115,7 @@ def chosenOpenFiniteFactorization : OpenFiniteFactorization f := by
 /-- For finite `f`, the chosen factorization is `f` itself. -/
 theorem chosenOpenFiniteFactorization_of_isFinite [IsFinite f.left] :
     chosenOpenFiniteFactorization f = OpenFiniteFactorization.ofIsFinite f := by
-  rw [chosenOpenFiniteFactorization, dif_pos (inferInstance : IsFinite f.left)]
+  rw [chosenOpenFiniteFactorization, dite_eq_left (inferInstance : IsFinite f.left)]
 
 variable {f} (F : OpenFiniteFactorization f)
 
@@ -171,7 +171,7 @@ abbrev finiteZeroTwisted : (F.space).Modules :=
 
 /-- `H⁰(a(𝒪_Y))` is quasi-coherent. -/
 instance : (finiteZeroTwisted F).IsQuasicoherent :=
-  ((FiniteTrace.twisted (F.toBase)).obj (derivedStructureSheaf Y.left)).2 0
+  ((FiniteTrace.twisted (F.toBase)).obj (derivedStructureSheaf Y.left)).property 0
 
 /-- The trace `π_*H⁰(a(𝒪_Y)) ⟶ 𝒪_Y`. -/
 def finiteTrace : (Scheme.Modules.pushforward (F.toBase)).obj (finiteZeroTwisted F) ⟶
@@ -198,38 +198,38 @@ omit [LocallyQuasiFinite f.left] in
 /-- **The affine duality of the trace**: for `U ⊆ Y` affine, `s ↦ (b ↦ Tr(b s))` identifies the
 sections of `H⁰(a(𝒪_Y))` over `π⁻¹U` with `Hom_{Γ(U)}(Γ(π⁻¹U), Γ(U))`. -/
 theorem bijective_traceDual_finiteTrace (U : Y.left.affineOpens) :
-    Function.Bijective (traceDual (F.toBase) (finiteTrace F) U.1) := by
-  let : Algebra Γ(Y.left, U.1) Γ(F.space, F.toBase ⁻¹ᵁ U.1) :=
-    ((F.toBase).appLE U.1 (F.toBase ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
+    Function.Bijective (traceDual (F.toBase) (finiteTrace F) U.val) := by
+  let : Algebra Γ(Y.left, U.val) Γ(F.space, F.toBase ⁻¹ᵁ U.val) :=
+    ((F.toBase).appLE U.val (F.toBase ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
   let c := (singleFunctorCompHomologyFunctorIso Y.left.Modules 0).app
     (SheafOfModules.unit Y.left.ringCatSheaf)
-  have happ : ∀ x, traceApp (F.toBase) (finiteTrace F) U.1 x =
-      c.hom.app U.1 ((FiniteTrace.trace (g := F.toBase)
-        (derivedStructureSheaf Y.left)).app U.1 x) := fun _ => rfl
+  have happ : ∀ x, traceApp (F.toBase) (finiteTrace F) U.val x =
+      c.hom.app U.val ((FiniteTrace.trace (g := F.toBase)
+        (derivedStructureSheaf Y.left)).app U.val x) := fun _ => rfl
   refine ⟨fun s s' h => ?_, fun l => ?_⟩
-  · refine FiniteTrace.eq_of_trace_smul_eq (F.toBase) U.1 U.2 s s' fun b =>
-      iso_hom_app_injective c U.1 ?_
+  · refine FiniteTrace.eq_of_trace_smul_eq (F.toBase) U.val U.property s s' fun b =>
+      iso_hom_app_injective c U.val ?_
     have := LinearMap.congr_fun h b
     rwa [traceDual_apply, traceDual_apply, happ, happ] at this
   · let l' : Γ((Scheme.Modules.pushforward (F.toBase)).obj
-        (SheafOfModules.unit (F.space).ringCatSheaf), U.1) →ₗ[Γ(Y.left, U.1)]
-        Γ((homologyFunctor Y.left.Modules 0).obj (derivedStructureSheaf Y.left).obj, U.1) :=
-      (FiniteTrace.appLinear c.inv U.1).comp
+        (SheafOfModules.unit (F.space).ringCatSheaf), U.val) →ₗ[Γ(Y.left, U.val)]
+        Γ((homologyFunctor Y.left.Modules 0).obj (derivedStructureSheaf Y.left).obj, U.val) :=
+      (FiniteTrace.appLinear c.inv U.val).comp
         { toFun := fun b => l b
           map_add' := fun b b' => l.map_add b b'
           map_smul' := fun a b => by
-            let b' : Γ(F.space, F.toBase ⁻¹ᵁ U.1) := b
-            have e : (show Γ(F.space, F.toBase ⁻¹ᵁ U.1) from a • b) = a • b' := by
+            let b' : Γ(F.space, F.toBase ⁻¹ᵁ U.val) := b
+            have e : (show Γ(F.space, F.toBase ⁻¹ᵁ U.val) from a • b) = a • b' := by
               rw [Algebra.smul_def]
-              show ((F.toBase).app U.1).hom a * _ = _
+              change ((F.toBase).app U.val).hom a * _ = _
               rw [← Scheme.Hom.appLE_eq_app (F.toBase)]
               rfl
             rw [RingHom.id_apply]
             exact (congrArg l e).trans (l.map_smul a b') }
-    obtain ⟨m, hm⟩ := FiniteTrace.exists_trace_smul_eq (F.toBase) U.1 U.2 l'
+    obtain ⟨m, hm⟩ := FiniteTrace.exists_trace_smul_eq (F.toBase) U.val U.property l'
     refine ⟨m, LinearMap.ext fun b => ?_⟩
     rw [traceDual_apply, happ, hm b]
-    exact iso_hom_app_inv_app c U.1 (l b)
+    exact iso_hom_app_inv_app c U.val (l b)
 
 /-- `H⁰(f^!𝒪_Y)` is the restriction of `H⁰(a(𝒪_Y))` to `X`, for every compactification `j`:
 `f^!` computed at `j` agrees on `D⁺_QCoh` with `i^* ∘ a` (Tag 0AA0), and `H⁰` commutes with
@@ -296,11 +296,11 @@ theorem existsUnique_upperShriekRelativeDualizingComparison
       (∀ (W W' : X.left.Opens) (h : W' ≤ W) (s : Γ(upperShriekStructureSheafZeroth f j, W)),
           E W' (Stacks.AlgebraicGeometry.QuasicoherentBaseChange.restrictₗ _ h s) =
             Stacks.AlgebraicGeometry.QuasicoherentBaseChange.restrictₗ ω.sheaf h (E W s)) ∧
-        ∀ (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.1 ≤ f.left ⁻¹ᵁ U.1),
-          letI : Algebra Γ(Y.left, U.1) Γ(X.left, V.1) := (f.left.appLE U V hVU).hom.toAlgebra
-          ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.1) Γ(X.left, V.1))
-            (s : Γ(upperShriekStructureSheafZeroth f j, V.1)),
-            ω.localEquiv U V hVU F (E V.1 s) =
+        ∀ (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.val ≤ f.left ⁻¹ᵁ U.val),
+          letI : Algebra Γ(Y.left, U.val) Γ(X.left, V.val) := (f.left.appLE U V hVU).hom.toAlgebra
+          ∀ (F : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.val) Γ(X.left, V.val))
+            (s : Γ(upperShriekStructureSheafZeroth f j, V.val)),
+            ω.localEquiv U V hVU F (E V.val s) =
               (upperShriekRelativeDualizingModuleData f j).localEquiv U V hVU F s :=
   existsUnique_relativeDualizingComparison (upperShriekRelativeDualizingModuleData f j) ω
 

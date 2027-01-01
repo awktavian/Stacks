@@ -75,35 +75,35 @@ private theorem fg_ideal_comap_ι_top_iff (I : X.IdealSheafData) {V : X.Opens}
 `U` lies in a standard open `D(g)`, `g : Γ(X, U)`, on which the ideal of `I` is finitely
 generated, then `I` is of finite type. -/
 theorem isFiniteType_of_forall_exists_basicOpen (I : X.IdealSheafData)
-    (H : ∀ (U : X.affineOpens) (x : X), x ∈ U.1 → ∃ g : Γ(X, U.1),
+    (H : ∀ (U : X.affineOpens) (x : X), x ∈ U.val → ∃ g : Γ(X, U.val),
       x ∈ X.basicOpen g ∧ (I.ideal (X.affineBasicOpen g)).FG) :
     I.IsFiniteType := by
   intro U
-  set s : Set Γ(X, U.1) := {g | (I.ideal (X.affineBasicOpen g)).FG}
-  have hcover : U.1 ≤ ⨆ g : s, X.basicOpen (g : Γ(X, U.1)) := by
+  set s : Set Γ(X, U.val) := {g | (I.ideal (X.affineBasicOpen g)).FG}
+  have hcover : U.val ≤ ⨆ g : s, X.basicOpen (g : Γ(X, U.val)) := by
     intro x hx
     obtain ⟨g, hxg, hfg⟩ := H U x hx
     exact Opens.mem_iSup.mpr ⟨⟨g, hfg⟩, hxg⟩
-  refine Ideal.fg_of_localizationSpan s (U.2.self_le_iSup_basicOpen_iff.mp hcover)
+  refine Ideal.fg_of_localizationSpan s (U.property.self_le_iSup_basicOpen_iff.mp hcover)
     fun g ↦ ?_
-  have hloc : IsLocalization.Away (g : Γ(X, U.1)) Γ(X, X.basicOpen (g : Γ(X, U.1))) :=
-    U.2.isLocalization_basicOpen _
-  let e : Localization.Away (g : Γ(X, U.1)) ≃ₐ[Γ(X, U.1)]
-      Γ(X, X.basicOpen (g : Γ(X, U.1))) :=
-    IsLocalization.algEquiv (Submonoid.powers (g : Γ(X, U.1))) _ _
-  have hbase : Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen (g : Γ(X, U.1)))) (I.ideal U) =
-      I.ideal (X.affineBasicOpen (g : Γ(X, U.1))) := by
-    rw [← I.map_ideal_basicOpen U (g : Γ(X, U.1))]
+  have hloc : IsLocalization.Away (g : Γ(X, U.val)) Γ(X, X.basicOpen (g : Γ(X, U.val))) :=
+    U.property.isLocalization_basicOpen _
+  let e : Localization.Away (g : Γ(X, U.val)) ≃ₐ[Γ(X, U.val)]
+      Γ(X, X.basicOpen (g : Γ(X, U.val))) :=
+    IsLocalization.algEquiv (Submonoid.powers (g : Γ(X, U.val))) _ _
+  have hbase : Ideal.map (algebraMap Γ(X, U.val) Γ(X, X.basicOpen (g : Γ(X, U.val)))) (I.ideal U) =
+      I.ideal (X.affineBasicOpen (g : Γ(X, U.val))) := by
+    rw [← I.map_ideal_basicOpen U (g : Γ(X, U.val))]
     rfl
-  have hstep : Ideal.map (algebraMap Γ(X, U.1) (Localization.Away (g : Γ(X, U.1))))
+  have hstep : Ideal.map (algebraMap Γ(X, U.val) (Localization.Away (g : Γ(X, U.val))))
       (I.ideal U) =
-      Ideal.map (e.symm : Γ(X, X.basicOpen (g : Γ(X, U.1))) →+* _)
-        (Ideal.map (algebraMap Γ(X, U.1) Γ(X, X.basicOpen (g : Γ(X, U.1)))) (I.ideal U)) := by
+      Ideal.map (e.symm : Γ(X, X.basicOpen (g : Γ(X, U.val))) →+* _)
+        (Ideal.map (algebraMap Γ(X, U.val) Γ(X, X.basicOpen (g : Γ(X, U.val)))) (I.ideal U)) := by
     rw [Ideal.map_map]
     congr 1
     exact (RingHom.ext fun x ↦ e.symm.commutes x).symm
   rw [hstep, hbase]
-  exact g.2.map _
+  exact g.property.map _
 
 /-- **The inverse image of an ideal sheaf of finite type is of finite type.** Equivalently, a
 closed subscheme defined by a finite type ideal sheaf stays defined by one after arbitrary base
@@ -116,9 +116,9 @@ theorem IsFiniteType.comap {I : Y.IdealSheafData} (hI : I.IsFiniteType) (f : X �
       Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
     exact ⟨V, hVaff, hmem⟩
   obtain ⟨g, hgle, hxg⟩ :=
-    U.2.exists_basicOpen_le (V := U.1 ⊓ f ⁻¹ᵁ V) ⟨x, hx, hfxV⟩ hx
+    U.property.exists_basicOpen_le (V := U.val ⊓ f ⁻¹ᵁ V) ⟨x, hx, hfxV⟩ hx
   refine ⟨g, hxg, ?_⟩
-  have hW : IsAffineOpen (X.basicOpen g) := U.2.basicOpen g
+  have hW : IsAffineOpen (X.basicOpen g) := U.property.basicOpen g
   have hWa : IsAffine (X.basicOpen g).toScheme := hW
   have hVa : IsAffine V.toScheme := hVaff
   have hcomap : (I.comap f).comap (X.basicOpen g).ι =

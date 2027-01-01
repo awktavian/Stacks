@@ -362,9 +362,9 @@ private lemma injective_canonicalMap_of_eventual (U : Opens X)
 covered by finitely many of these neighbourhoods. -/
 private lemma exists_finset_cover_of_isCompact (U : Opens X) (hU : IsCompact (U : Set X))
     (V : ∀ x, x ∈ U → Opens X) (hxV : ∀ x hx, x ∈ V x hx) :
-    ∃ s : Finset ↥U, U ≤ ⨆ p : ↥s, V p.1.1 p.1.2 := by
-  obtain ⟨s, hs⟩ := hU.elim_finite_subcover (fun p : ↥U ↦ (V p.1 p.2 : Set X))
-    (fun p ↦ (V p.1 p.2).isOpen) fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxV x hx⟩
+    ∃ s : Finset ↥U, U ≤ ⨆ p : ↥s, V p.val.val p.val.property := by
+  obtain ⟨s, hs⟩ := hU.elim_finite_subcover (fun p : ↥U ↦ (V p.val p.property : Set X))
+    (fun p ↦ (V p.val p.property).isOpen) fun x hx ↦ Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxV x hx⟩
   refine ⟨s, fun x hx ↦ ?_⟩
   obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp (hs hx)
   exact Opens.mem_iSup.mpr ⟨⟨p, hp⟩, hxp⟩
@@ -443,7 +443,7 @@ theorem injective_canonicalMap_of_isCompact (U : Opens X)
   choose V hxV hVU k' g heqV using fun x hx ↦
     germ_eq_implies_local_eq F U k sk tk x hx (hgerm x hx)
   obtain ⟨s, hs⟩ := exists_finset_cover_of_isCompact U hU V hxV
-  exact exists_eventual_eq_of_cover F k U sk tk (fun p : ↥s ↦ V p.1.1 p.1.2)
+  exact exists_eventual_eq_of_cover F k U sk tk (fun p : ↥s ↦ V p.val.val p.val.property)
     (fun p ↦ hVU _ _) hs fun p ↦ ⟨k' _ _, g _ _, heqV _ _⟩
 
 /-- If `U` is quasi-compact and all the transition maps are injective, then `Ψ` is
@@ -456,7 +456,8 @@ theorem bijective_canonicalMap_of_isCompact_of_hasInjectiveTransitions
   refine ⟨injective_canonicalMap_of_isCompact F U hU, fun σ ↦ ?_⟩
   choose V hxV hVU s_loc hs_loc using exists_localPreimage F U σ
   obtain ⟨s, hs⟩ := exists_finset_cover_of_isCompact U hU V hxV
-  exact exists_canonicalMap_eq_of_cover F U σ (fun p : ↥s ↦ V p.1.1 p.1.2) (fun p ↦ hVU _ _) hs
+  exact exists_canonicalMap_eq_of_cover F U σ (fun p : ↥s ↦ V p.val.val p.val.property)
+    (fun p ↦ hVU _ _) hs
     (fun _ _ ↦ injective_canonicalMap_of_hasInjectiveTransitions F hInj _)
     (fun p ↦ s_loc _ _) fun p ↦ hs_loc _ _
 
@@ -478,16 +479,16 @@ theorem bijective_canonicalMap_of_hasFiniteCompactCofinalCovers (U : Opens X)
     simp only [canonicalMap_ι_restrict, hst]
   · choose V hxV hVU s_loc hs_loc using exists_localPreimage F U σ
     obtain ⟨K, _, W, hWU, hWcover, hrefine, hWQC⟩ :=
-      hU (fun (p : U) ↦ V p.1 p.2) (fun p ↦ hVU p.1 p.2)
+      hU (fun (p : U) ↦ V p.val p.property) (fun p ↦ hVU p.val p.property)
         (fun x hx ↦ Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxV x hx⟩)
     choose ref_idx hW_le_V using hrefine
     refine exists_canonicalMap_eq_of_cover F U σ W hWU hWcover
       (fun κ κ' ↦ injective_canonicalMap_of_isCompact F _ (hWQC κ κ'))
       (fun κ ↦ (colimitPresheaf F).map (homOfLE (hW_le_V κ)).op
-        (s_loc (ref_idx κ).1 (ref_idx κ).2)) fun κ ↦ ?_
+        (s_loc (ref_idx κ).val (ref_idx κ).property)) fun κ ↦ ?_
     have nat := ConcreteCategory.congr_hom
       (NatTrans.naturality (Presheaf.toSheafify (colimitPresheaf F))
-        (homOfLE (hW_le_V κ)).op) (s_loc (ref_idx κ).1 (ref_idx κ).2)
+        (homOfLE (hW_le_V κ)).op) (s_loc (ref_idx κ).val (ref_idx κ).property)
     refine nat.trans ((congr_arg ((colimitSheaf F).obj.map (homOfLE (hW_le_V κ)).op)
       (hs_loc _ _)).trans ?_)
     rw [← Functor.map_comp_apply]

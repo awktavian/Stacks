@@ -97,10 +97,10 @@ public theorem notMem_depthTwoLocus_of_mem_range_Yι (S : AlgebraizationSituatio
     hx ⟨hxz ▸ subset_closure rfl, ⟨z, rfl⟩⟩
   have hwV : S.Zι.base w ∈ PrimeSpectrum.zeroLocus (S.a : Set S.A) := by
     intro r hr
-    show Ideal.Quotient.mk S.a r ∈ w.asIdeal
+    change Ideal.Quotient.mk S.a r ∈ w.asIdeal
     rw [Ideal.Quotient.eq_zero_iff_mem.mpr hr]
     exact Ideal.zero_mem _
-  have hxU : S.U.ι.base x ∈ (PrimeSpectrum.zeroLocus (S.a : Set S.A))ᶜ := x.2
+  have hxU : S.U.ι.base x ∈ (PrimeSpectrum.zeroLocus (S.a : Set S.A))ᶜ := x.property
   exact hxU ((hxz.trans hw.symm) ▸ hwV)
 
 /-- If the closed fibre `\overline{\{x\}} ∩ Y` of a point `x ∈ U` is not contained in `Z`, then
@@ -109,7 +109,7 @@ public theorem exists_irreducibleComponent_not_subset_Z (S : AlgebraizationSitua
     (x : S.U.toScheme) (hx : x ∉ depthTwoLocus S) :
     ∃ C : Set (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
       C ∈ irreducibleComponents (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-        ¬ C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base} := by
+        ¬ C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base} := by
   classical
   by_contra hcon
   refine hx fun y hy => ?_
@@ -117,7 +117,7 @@ public theorem exists_irreducibleComponent_not_subset_Z (S : AlgebraizationSitua
   have hzW : z ∈ S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X) := hyclosure
   have hall : ∀ C : Set (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
       C ∈ irreducibleComponents (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) →
-      C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base} := by
+      C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base} := by
     intro C hC
     by_contra hC'
     exact hcon ⟨C, hC, hC'⟩
@@ -148,7 +148,7 @@ public theorem one_le_depth_stalk_of_component_subset_Z (S : AlgebraizationSitua
     (hcomponent :
       ∃ C : Set (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)),
         C ∈ irreducibleComponents (S.Yι.base ⁻¹' closure ({S.U.ι.base x} : Set S.X)) ∧
-          C ⊆ {y | S.Yι.base y.1 ∈ Set.range S.Zι.base}) :
+          C ⊆ {y | S.Yι.base y.val ∈ Set.range S.Zι.base}) :
     1 ≤ Module.depth (S.U.toScheme.presheaf.stalk x)
       (IsLocalRing.maximalIdeal (S.U.toScheme.presheaf.stalk x))
       ((stalkModuleFunctor x).obj F.obj) :=

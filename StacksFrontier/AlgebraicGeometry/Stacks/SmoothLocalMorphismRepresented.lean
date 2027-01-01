@@ -192,12 +192,12 @@ theorem nonempty_twoIso_equivalenceOverInvMap
     (eY : StacksRepresentableCFG.EquivalenceOver
       𝒴.val.p (presheafOfCategories (G ⋙ typeToCat)).p)
     (f : 𝒳 ⟶ 𝒴) :
-    Nonempty ((associatedMap B S hS (representingMap B S hS 𝒳 𝒴 F G eX eY f)).1 ≫
+    Nonempty ((associatedMap B S hS (representingMap B S hS 𝒳 𝒴 F G eX eY f)).val ≫
       equivalenceOverInvMap B S hS G eY ≅ equivalenceOverInvMap B S hS F eX ≫ f) := by
   set h := representingMap B S hS 𝒳 𝒴 F G eX eY f with hh
   have hleft : representingMap B S hS (fibredCategory B S hS F) 𝒴 F G
       (StacksRepresentableCFG.EquivalenceOver.refl _) eY
-      ((associatedMap B S hS h).1 ≫ equivalenceOverInvMap B S hS G eY) = h := by
+      ((associatedMap B S hS h).val ≫ equivalenceOverInvMap B S hS G eY) = h := by
     rw [representingMap_comp (𝒜 := fibredCategory B S hS F) (ℬ := fibredCategory B S hS G)
       (𝒞 := 𝒴) B S hS F G G (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _) eY,

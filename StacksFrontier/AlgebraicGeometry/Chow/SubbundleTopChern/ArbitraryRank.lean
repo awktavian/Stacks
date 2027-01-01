@@ -210,7 +210,7 @@ def topChernClassCompletedComponent (p : ℤ) :
     chowCohomologyComponent C (gysinSystemOfInvertible C) sX p :=
   letI : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian sX
   completedBivariantSequenceOfInvertible C sX sX (𝟙 X) (Category.id_comp sX)
-    (topChernClassCompleted C sX E).1 p
+    (topChernClassCompleted C sX E).val p
 
 /-- The degree `p` part of the completed top Chern class `c_top(ℰ) ∈ A^*(X)^∧` is the degree `p`
 part `topChernClassComponent` of the top Chern class. -/

@@ -94,7 +94,7 @@ public abbrev baseScheme' (x : 𝒳) : Scheme.{u} := (BigFppfOver.toScheme B S h
 
 /-- The scheme an object of `𝒳` lies over is one of the big fppf site. -/
 public theorem contains_baseScheme' (x : 𝒳) : B.Contains (baseScheme' B S hS p x) :=
-  (p.obj x).left.2
+  (p.obj x).left.property
 
 /-- **Stacks 06WI, the equivalence of categories `𝒳/x ≌ (Sch/U)_fppf`.**  It is the
 localization of `p` at `x` (Stacks 0CN0) followed by the comparison of the iterated slice
@@ -117,7 +117,7 @@ public instance isDenseSubsite_localizationEquivalence_functor' (x : 𝒳) :
     have hd : (Over.iteratedSliceForward (p.obj x)).IsDenseSubsite
         ((BigFppfOver.baseOverTopology B S hS .fppf).over (p.obj x))
         (BigFppfOver.topology B ((BigFppfOver.toScheme B S hS).obj (p.obj x))
-          (p.obj x).left.2) :=
+          (p.obj x).left.property) :=
       inferInstanceAs ((Over.iteratedSliceEquiv (p.obj x)).functor.IsDenseSubsite
         ((B.topology.over (B.obj hS)).over (p.obj x)) (B.topology.over (p.obj x).left))
     have : p.IsFibered := hp.isFibered
@@ -200,7 +200,7 @@ public theorem isQuasicoherentOnSite_over_eq_inverseImage' (x : 𝒳) :
             (contains_baseScheme' B S hS p x))).inverseImage
         (localizationModulesEquivalence' B S hS p hp x).inverse := by
   ext M
-  show M.IsQuasicoherentOnSite ↔
+  change M.IsQuasicoherentOnSite ↔
     ((localizationModulesEquivalence' B S hS p hp x).inverse.obj M).IsQuasicoherentOnSite
   rw [← Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff_ofUniv
     (J' := localizedTopology' B S hS p x) (localizationEquivalence' B S hS p hp x)

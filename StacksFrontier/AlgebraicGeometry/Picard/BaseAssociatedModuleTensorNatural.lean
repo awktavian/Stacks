@@ -195,7 +195,7 @@ public theorem baseAssociatedModuleTensorIso_naturality (τ : SiteKind)
       (X := ((basePullbackModules B S hS τ).obj M, (basePullbackModules B S hS τ).obj N))
       (Y := ((baseAssociatedModule B S hS τ).obj M',
         (baseAssociatedModule B S hS τ).obj N')) z) ?_
-    show ((basePullbackModules B S hS τ).map e.hom ≫
+    change ((basePullbackModules B S hS τ).map e.hom ≫
             (pullbackModulesIsoBaseAssociatedModule B S hS τ).hom.app M',
           (basePullbackModules B S hS τ).map f.hom ≫
             (pullbackModulesIsoBaseAssociatedModule B S hS τ).hom.app N') = _
@@ -234,7 +234,7 @@ functor the comparison of Picard groups of
 public theorem baseAssociatedModuleTensorIso'_natural (τ : SiteKind) :
     Stacks.SheafOfModules.TensorPowerTransport.TensorIsoNatural S.presheaf
       (zariskiStructureIsSheaf S) (baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
       (baseAssociatedModule B S hS τ)
       (baseAssociatedModuleTensorIso' B S hS τ) :=
   fun M N M' N' e f => by
@@ -246,7 +246,7 @@ public theorem baseAssociatedModuleTensorIso'_natural (τ : SiteKind) :
           (zariskiStructureIsSheaf S)⟩ e.hom f.hom).symm
     have hb : (Stacks.SheafOfModules.Invertible.tensorProductIso
           (baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property
           ((baseAssociatedModule B S hS τ).mapIso e)
           ((baseAssociatedModule B S hS τ).mapIso f)).hom =
         (tensorSheafBifunctorBase B S hS τ).map
@@ -257,7 +257,7 @@ public theorem baseAssociatedModuleTensorIso'_natural (τ : SiteKind) :
       (Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map
         ⟨(baseRingedSite B S hS τ).O.obj, Presheaf.isSheaf_of_isSheaf_comp _
           (baseRingedSite B S hS τ).O.obj (forget₂ CommRingCat RingCat)
-          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).2⟩
+          (Stacks.SheafOfModules.Tensor.ringSheaf (baseRingedSite B S hS τ).O).property⟩
         ((baseAssociatedModule B S hS τ).map e.hom)
         ((baseAssociatedModule B S hS τ).map f.hom)).symm
     exact (congrArg (fun z => (baseAssociatedModule B S hS τ).map z ≫

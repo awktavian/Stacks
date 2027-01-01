@@ -136,7 +136,7 @@ theorem deRhamAbelianPushforwardMapPlus_comp_divisorDeRhamPlusAbelianIso :
       ((_root_.SheafOfModules.toSheaf _).mapHomologicalComplex (ComplexShape.up ℕ)).map
         (divisorRestrictionBase p Y) :=
     (Iso.comp_inv_eq _).2 (toSheaf_divisorRestrictionBase_comp_divisorDeRhamAbIso p Y).symm
-  show ((ComplexShape.embeddingUpNat.extendFunctor _).map
+  change ((ComplexShape.embeddingUpNat.extendFunctor _).map
         (deRhamAbelianPushforwardMap Y.subschemeι p (Y.subschemeι ≫ p) (𝟙 S) (by simp)) ≫
       (HomologicalComplex.mapHomologicalComplexExtendIso _ _ ComplexShape.embeddingUpNat).hom) ≫
       ((HomologicalComplex.mapHomologicalComplexExtendIso _ _ ComplexShape.embeddingUpNat).inv ≫
@@ -169,7 +169,7 @@ class `b ∈ H^m_{dR}(X/S)` restricts to zero on `Y`, then
 
 in `H^{2 + m}_{dR}(X/S)`. The restriction of `b` is its image under the pullback map
 `H^m_{dR}(X/S) ⟶ H^m_{dR}(Y/S)` of the closed immersion `Y ⟶ X`. -/
-@[stacks 0FMX]
+@[stacks 0FMX "b|_Y is the pullback along the closed immersion Y ⟶ X; 𝒪_X(Y) is the dual of ℐ_Y"]
 theorem deRhamCohomologyCup_firstChernClass_eq_zero (hlog : p.HasLogPolesDeRhamComplex Y)
     (m : ℤ)
     (b : SheafOfModules.deRhamCohomology (deRhamAlgebras p)
@@ -193,13 +193,13 @@ theorem deRhamCohomologyCup_firstChernClass_eq_zero (hlog : p.HasLogPolesDeRhamC
     (SheafOfModules.deRhamDifferential (deRhamAlgebras p)) (divisorRestrictionPlus p Y)
     (divisorDeRhamPlusAbelianIso p Y) _
     (deRhamAbelianPushforwardMapPlus_comp_divisorDeRhamPlusAbelianIso p Y) m _ hr
-  rw [← hbb] at h0
+  replace h0 := (congrArg (fun z => ModuleCat.Hom.hom _ z) hbb).trans h0
   let cupB := AddMonoidHom.mk' (fun ξ => SheafOfModules.deRhamCohomologyCup (deRhamAlgebras p)
       (SheafOfModules.deRhamDifferential (deRhamAlgebras p)) 2 m ξ b)
     (fun x y => SheafOfModules.deRhamCohomologyCup_add_left _ _ 2 m x y b)
-  show cupB _ = 0
+  change cupB _ = 0
   rw [SheafOfModules.deRhamCohomologyFirstChernClass_invertibleSheaf, map_neg, neg_eq_zero]
-  show SheafOfModules.deRhamCohomologyCup _ _ 2 m _ b = 0
+  change SheafOfModules.deRhamCohomologyCup _ _ 2 m _ b = 0
   rw [SheafOfModules.deRhamCohomologyCup_eq_deRhamClassMorphism,
     ← Stacks.LineBundle.Situation.residueShiftedSequence_boundary_eq_deRhamClassMorphism
       (Stacks.LineBundle.idealSituation p Y)]

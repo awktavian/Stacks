@@ -213,22 +213,22 @@ end ChartRelation
 section RelativeSpec
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (hA : A.IsQuasicoherent)
 
 /-- **The structure morphism of the relative spectrum over an étale chart, as a morphism of the
 big fppf site over `S`.**  Underlying it is
 `AlgebraicGeometry.Space.chartRelativeSpecToChart`. -/
-def chartRelativeSpecSiteToChart (V : SmallEtale B S hS X.1)
+def chartRelativeSpecSiteToChart (V : SmallEtale B S hS X.obj)
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V)) :
-    chartRelativeSpecSite B S hS X A hA V hV ⟶ (SmallEtale.toOver B S hS X.1).obj V :=
-  BigFppfOver.siteMapOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) hV
+    chartRelativeSpecSite B S hS X A hA V hV ⟶ (SmallEtale.toOver B S hS X.obj).obj V :=
+  BigFppfOver.siteMapOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) hV
     (chartRelativeSpecToChart B S hS X A hA V)
 
 /-- The underlying morphism of schemes of `chartRelativeSpecSiteToChart` is
 `chartRelativeSpecToChart`. -/
 @[simp]
-theorem toScheme_map_chartRelativeSpecSiteToChart (V : SmallEtale B S hS X.1)
+theorem toScheme_map_chartRelativeSpecSiteToChart (V : SmallEtale B S hS X.obj)
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V)) :
     (BigFppfOver.toScheme B S hS).map (chartRelativeSpecSiteToChart B S hS X A hA V hV) =
       chartRelativeSpecToChart B S hS X A hA V :=
@@ -238,13 +238,13 @@ theorem toScheme_map_chartRelativeSpecSiteToChart (V : SmallEtale B S hS X.1)
 read in the big fppf category over `S`.**  The forgetful functor to schemes is faithful and
 reflects fibre products, so the square of site objects is cartesian because the square of
 underlying schemes is. -/
-theorem isPullback_chartRelativeSpecSiteMap {V' V : SmallEtale B S hS X.1} (h : V' ⟶ V)
+theorem isPullback_chartRelativeSpecSiteMap {V' V : SmallEtale B S hS X.obj} (h : V' ⟶ V)
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V)) :
     IsPullback (chartRelativeSpecSiteMap B S hS X A hA h hV' hV)
       (chartRelativeSpecSiteToChart B S hS X A hA V' hV')
       (chartRelativeSpecSiteToChart B S hS X A hA V hV)
-      ((SmallEtale.toOver B S hS X.1).map h) :=
+      ((SmallEtale.toOver B S hS X.obj).map h) :=
   IsPullback.of_map_of_faithful (BigFppfOver.toScheme B S hS)
     (isPullback_chartRelativeSpecChartMap B S hS X A hA h)
 
@@ -255,10 +255,10 @@ end RelativeSpec
 section Relation
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
     (hV₂ : B.Contains (chartRelativeSpec B S hS X A hA V₂))
     (hV'' : B.Contains (chartRelativeSpec B S hS X A hA (Limits.pullback pr₁ pr₂)))
@@ -304,11 +304,11 @@ theorem isPullback_chartRelativeSpecSiteMap₂ :
   have hsnd := isPullback_chartRelativeSpecSiteMap B S hS X A hA
     (Limits.pullback.snd pr₁ pr₂) hV'' hV'
   have hbase : IsPullback
-      ((SmallEtale.toOver B S hS X.1).map (Limits.pullback.snd pr₁ pr₂))
-      ((SmallEtale.toOver B S hS X.1).map (Limits.pullback.fst pr₁ pr₂))
-      ((SmallEtale.toOver B S hS X.1).map pr₂)
-      ((SmallEtale.toOver B S hS X.1).map pr₁) :=
-    (IsPullback.of_hasPullback pr₁ pr₂).flip.map (SmallEtale.toOver B S hS X.1)
+      ((SmallEtale.toOver B S hS X.obj).map (Limits.pullback.snd pr₁ pr₂))
+      ((SmallEtale.toOver B S hS X.obj).map (Limits.pullback.fst pr₁ pr₂))
+      ((SmallEtale.toOver B S hS X.obj).map pr₂)
+      ((SmallEtale.toOver B S hS X.obj).map pr₁) :=
+    (IsPullback.of_hasPullback pr₁ pr₂).flip.map (SmallEtale.toOver B S hS X.obj)
   have houter := hsnd.paste_vert hbase
   rw [← hfst.w, ← h₂.w] at houter
   exact houter.of_bot

@@ -102,7 +102,7 @@ theorem isAffineOpen_nonvanishingOpen_of_isAmple (hL : Stacks.Ample.IsAmple X L)
       (natTensorPow L 1)).apply_symm_apply _
   have hnv : nvOpen L a = nonvanishingOpen X L s := by
     refine TopologicalSpace.Opens.ext ?_
-    show Stacks.Ample.nonvanishingLocus (natTensorPow L 1) (globalSection X _ a) = _
+    change Stacks.Ample.nonvanishingLocus (natTensorPow L 1) (globalSection X _ a) = _
     rw [hgs]
     exact Stacks.Ample.nonvanishingLocus_congr (oneIso L).symm s
   rw [← hnv, ← Stacks.SectionRingProjMorphism.projHomOfIsAmple_preimage_projBasicOpen L hL a
@@ -127,19 +127,19 @@ theorem isAffineHom_nonvanishingOpen {X S : Scheme.{u}} (f : X ⟶ S) [Universal
   have hy : y ∈ ⨆ V : S.affineOpens, (V : S.Opens) := by
     rw [iSup_affineOpens_eq_top]; trivial
   obtain ⟨V, hyV⟩ := TopologicalSpace.Opens.mem_iSup.mp hy
-  refine ⟨V.1, hyV, V.2, ?_⟩
+  refine ⟨V.val, hyV, V.property, ?_⟩
   set U : X.Opens := nonvanishingOpen X L s with hU
-  set Y : X.Opens := f ⁻¹ᵁ V.1 with hYdef
-  have hVaff : IsAffine V.1.toScheme := V.2
+  set Y : X.Opens := f ⁻¹ᵁ V.val with hYdef
+  have hVaff : IsAffine V.val.toScheme := V.property
   have huc : UniversallyClosed (Y.toScheme).toSpecΓ :=
-    Stacks.SectionRingProjMorphism.ToSpecZero.universallyClosed_toSpecΓ (f ∣_ V.1)
+    Stacks.SectionRingProjMorphism.ToSpecZero.universallyClosed_toSpecΓ (f ∣_ V.val)
   have hcore := isAffineOpen_nonvanishingOpen_of_isAmple
-    ((modulePullback Y.ι.toLRSHom.toShHom).obj L) (hL.2 V.1 V.2) huc
+    ((modulePullback Y.ι.toLRSHom.toShHom).obj L) (hL.2 V.val V.property) huc
     (Stacks.NonvanishingPullback.pullbackGlobalSection Y.ι L s)
   have hYU : nonvanishingOpen Y.toScheme ((modulePullback Y.ι.toLRSHom.toShHom).obj L)
       (Stacks.NonvanishingPullback.pullbackGlobalSection Y.ι L s) = Y.ι ⁻¹ᵁ U := by
     refine TopologicalSpace.Opens.ext ?_
-    show Stacks.Ample.nonvanishingLocus _ _ = _
+    change Stacks.Ample.nonvanishingLocus _ _ = _
     rw [← Stacks.NonvanishingPullback.preimage_nonvanishingLocus Y.ι L s]
     rfl
   rw [hYU] at hcore

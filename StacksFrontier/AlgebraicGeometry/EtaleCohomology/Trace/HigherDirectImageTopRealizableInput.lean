@@ -34,12 +34,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **Realizability of `R² g_! G` for a family of smooth affine curves** (Weil II 1.5 and 3.3,
@@ -52,23 +52,24 @@ def LAdicSheaf.HigherDirectImageTopRealizableInput (R : LAdicSheaf.HigherDirectI
     Prop :=
   ∀ (k : Type u) [Field k] [Fintype k] (p n : ℕ) [Fact p.Prime] [CharP k p],
     Fintype.card k = p ^ n → ℓ ≠ p → ∀ (ι : ℚ_[ℓ] →+* ℂ) (U W : B.Scheme)
-    [IsNoetherian U.1] [IsNoetherian W.1] [IsReduced W.1] (g : U ⟶ W)
+    [IsNoetherian U.obj] [IsNoetherian W.obj] [IsReduced W.obj] (g : U ⟶ W)
     [LocallyOfFiniteType (B.inclusion.map g)]
     [QuasiCompact (B.inclusion.map g)] [IsSeparated (B.inclusion.map g)]
     [SmoothOfRelativeDimension 1 (B.inclusion.map g)] [IsAffineHom (B.inclusion.map g)]
-    (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW]
+    (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW]
     (G : LAdicSheaf.{u, u + 1} B U ℓ), G.IsLisse →
     LAdicSheaf.IsIotaRealizable B U ℓ (B.inclusion.map g ≫ fW) G ι →
-    IrreducibleSpace W.1 → Nonempty U.1 →
+    IrreducibleSpace W.obj → Nonempty U.obj →
     ∃ (V : B.Scheme) (jV : V ⟶ W), IsOpenImmersion (B.inclusion.map jV) ∧
-      Nonempty V.1 ∧ ∀ (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1] (jV' : V' ⟶ V)
+      Nonempty V.obj ∧ ∀ (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian
+          U'.obj] (jV' : V' ⟶ V)
         (jU : U' ⟶ U) (g' : U' ⟶ V') [LocallyOfFiniteType (B.inclusion.map g')]
         [QuasiCompact (B.inclusion.map g')] [IsSeparated (B.inclusion.map g')]
         (jg' : CompactificationOf (Over.mk (B.inclusion.map g'))),
         IsOpenImmersion (B.inclusion.map jV') →
         IsPullback (B.inclusion.map jU) (B.inclusion.map g') (B.inclusion.map g)
           (B.inclusion.map (jV' ≫ jV)) →
-        ∀ (fV' : V'.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fV'],
+        ∀ (fV' : V'.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fV'],
           LAdicSheaf.IsIotaRealizable B V' ℓ fV' (R g' jg' (LAdicSheaf.inverseImage jU G) 2) ι
 
 end Stacks.EtaleCohomology

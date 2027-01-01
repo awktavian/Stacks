@@ -175,8 +175,6 @@ namespace totalMapHomotopy
 maps of complexes of rows, retyped as morphisms between the terms of `K` and `L`. -/
 def rowHom (i₂ i₂' : I₂) (i₁ : I₁) : (K.X i₁).X i₂ ⟶ (L.X i₁).X i₂' := (h₂.hom i₂ i₂').f i₁
 
-attribute [local implicit_reducible] HomologicalComplex₂.flipFunctor HomologicalComplex₂.flip
-
 lemma rowHom_zero (i₂ i₂' : I₂) (i₁ : I₁) (hi : ¬ c₂.Rel i₂' i₂) : rowHom h₂ i₂ i₂' i₁ = 0 := by
   dsimp only [rowHom]
   rw [h₂.zero _ _ hi, HomologicalComplex.zero_f]

@@ -128,12 +128,12 @@ theorem ElementaryEtaleNeighborhood.exists_affine_factors_through_openSubspace
     (hdec : IsDecentSpace B S hS X) (x : points B S hS X) (V : Subfunctor X)
     (hV : IsOpenSubspace B S hS V) (hx : x ∈ Set.range (pointsMap B S hS V.toFunctor V.ι)) :
     ∃ (E : ElementaryEtaleNeighborhood B S hS X hX x) (j : yoneda.obj E.scheme ⟶ V.toFunctor),
-      IsAffine E.scheme.left.1 ∧ j ≫ V.ι = E.toSpace := by
+      IsAffine E.scheme.left.obj ∧ j ≫ V.ι = E.toSpace := by
   obtain ⟨U₀, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS hX hdec x
   set R : Set (points B S hS X) := Set.range (pointsMap B S hS V.toFunctor V.ι)
   have hRopen : IsOpen R := isOpen_range_pointsMap_of_isOpenImmersion B S hS V.ι hV.2
   set e := schemePointsHomeomorph B S hS U₀.scheme
-  set O : Set U₀.scheme.left.1 :=
+  set O : Set U₀.scheme.left.obj :=
     e.symm ⁻¹' (pointsMap B S hS (yoneda.obj U₀.scheme) U₀.toSpace ⁻¹' R) with hOdef
   have hOopen : IsOpen O :=
     (hRopen.preimage (continuous_pointsMap B S hS U₀.toSpace)).preimage e.symm.continuous
@@ -142,20 +142,20 @@ theorem ElementaryEtaleNeighborhood.exists_affine_factors_through_openSubspace
     rw [Homeomorph.symm_apply_eq, schemePointsHomeomorph_apply,
       pointsToScheme_presheafPoint]
   have hptO : U₀.point ∈ O := by
-    show pointsMap B S hS _ U₀.toSpace (e.symm U₀.point) ∈ R
+    change pointsMap B S hS _ U₀.toSpace (e.symm U₀.point) ∈ R
     rwa [hpt, U₀.map_point]
   obtain ⟨-, ⟨W, hW, rfl⟩, hpW, hWO⟩ :=
-    U₀.scheme.left.1.isBasis_affineOpens.exists_subset_of_mem_open hptO hOopen
+    U₀.scheme.left.obj.isBasis_affineOpens.exists_subset_of_mem_open hptO hOopen
   let E := openRestrictionNeighborhood B S hS X hX x U₀ W hpW
   have hrange : Set.range (pointsMap B S hS (yoneda.obj E.scheme) E.toSpace) ⊆ R := by
     rintro _ ⟨y, rfl⟩
-    show pointsMap B S hS _
+    change pointsMap B S hS _
       (yoneda.map (openRestrictionMap B S hS X hX x U₀ W) ≫ U₀.toSpace) y ∈ R
     rw [pointsMap_comp_apply]
     set z := pointsMap B S hS _ (yoneda.map (openRestrictionMap B S hS X hX x U₀ W)) y
     have hz : e z ∈ O := by
       rw [schemePointsHomeomorph_apply, pointsToScheme_pointsMap]
-      exact hWO (pointsToScheme B S hS _ y).2
+      exact hWO (pointsToScheme B S hS _ y).property
     rwa [hOdef, Set.mem_preimage, Homeomorph.symm_apply_apply] at hz
   obtain ⟨j, hj⟩ := (factorsThrough_openSubspace_iff_points B S hS hX
     (isAlgebraicSpace_yoneda B S hS E.scheme) V hV E.toSpace).2 hrange
@@ -165,19 +165,19 @@ theorem ElementaryEtaleNeighborhood.exists_affine_factors_through_openSubspace
 representative `g`, the pullback of the rational function of `g` to `Q(Γ(U, 𝒪_U))` is the image
 of the coordinate of `g` on the chart. -/
 theorem rationalFunctionsToTotalFractionRing_toRationalMap_of_factors
-    (W : BigFppfOver B S hS) [IsAffine W.left.1] [IsReduced W.left.1]
-    [IsLocallyNoetherian W.left.1] (c : yoneda.obj W ⟶ X) (hc : IsEtale B S hS c)
+    (W : BigFppfOver B S hS) [IsAffine W.left.obj] [IsReduced W.left.obj]
+    [IsLocallyNoetherian W.left.obj] (c : yoneda.obj W ⟶ X) (hc : IsEtale B S hS c)
     (g : PartialMap B S hS hX (affineLineFunctor B S hS))
     (j : yoneda.obj W ⟶ g.domain.toFunctor) (hj : j ≫ g.domain.ι = c) :
     rationalFunctionsToTotalFractionRing B S hS hX W c hc (g.toRationalMap B S hS) =
-      algebraMap Γ(W.left.1, ⊤) (FractionRing Γ(W.left.1, ⊤))
+      algebraMap Γ(W.left.obj, ⊤) (FractionRing Γ(W.left.obj, ⊤))
         (affineLineCoordinate B S hS (Opposite.op W) (yonedaEquiv (j ≫ g.hom))) := by
   rw [rationalFunctionsToTotalFractionRing_eq_ΓSpecIso B S hS hX W c hc
       (factorsThroughDenseOpens_totalFractionObject B S hS hX W c hc),
     evalSiteRingHom_eq B S hS hX _ g (yoneda.map (totalFractionObjectMap B S hS W) ≫ j)
       (by rw [Category.assoc, hj]),
     Category.assoc, ← yonedaEquiv_naturality, affineLineCoordinate_map]
-  exact ΓSpecIso_hom_fromSpecTotalFractionRing_appTop W.left.1 _
+  exact ΓSpecIso_hom_fromSpecTotalFractionRing_appTop W.left.obj _
 
 variable (hdec : IsDecentSpace B S hS X) (hInt : IsIntegralSpace B S hS X)
     (hN : HasEtaleLocalProperty B S hS X (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
@@ -209,15 +209,13 @@ theorem PrimeDivisor.exists_isUnit_rationalFunctionsToGenericTotalFractionRing_e
   have := Z.isLocallyNoetherian_chart B S hS hX hN E
   have : IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec) :=
     henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
-  have hCof := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS X hX
-    (Z.genericPoint B S hS X) ⟨E⟩
   refine ⟨Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec E
       (affineLineCoordinate B S hS (Opposite.op E.scheme) (yonedaEquiv (j ≫ g.hom))),
     ?_, ?_⟩
   · rw [yonedaEquiv_comp]
     exact (hg (Opposite.op E.scheme) (yonedaEquiv j)).map
       (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec E)
-  · rw [← Z.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdec hInt hN E hCof,
+  · rw [← Z.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdec hInt hN E,
       rationalFunctionsToTotalFractionRing_toRationalMap_of_factors B S hS hX E.scheme E.toSpace
         E.etale_toSpace g j hj,
       PrimeDivisor.neighborhoodTotalFractionRingToGeneric, IsLocalization.map_eq]
@@ -299,9 +297,9 @@ theorem locallyFinite_primeDivisor_not_isDefinedAt_and_ordRationalFunction_ne_ze
     (f : (rationalFunctions B S hS hX)ˣ) :
     LocallyFinite (fun Z : {Z : PrimeDivisor B S hS X //
         ¬ RationalMap.IsDefinedAt B S hS (f : rationalFunctions B S hS hX)
-          (Z.genericPoint B S hS X)} ↦ Z.1.support B S hS X) ∧
+          (Z.genericPoint B S hS X)} ↦ Z.val.support B S hS X) ∧
     LocallyFinite (fun Z : {Z : PrimeDivisor B S hS X //
-        ordRationalFunction B S hS hX hInt hN f Z ≠ 0} ↦ Z.1.support B S hS X) := by
+        ordRationalFunction B S hS hX hInt hN f Z ≠ 0} ↦ Z.val.support B S hS X) := by
   classical
   refine ⟨locallyFinite_primeDivisor_not_isDefinedAt B S hS hX hN
     (IsIntegralSpace.irreducibleSpace B S hS X hInt) _, ?_⟩
@@ -310,7 +308,7 @@ theorem locallyFinite_primeDivisor_not_isDefinedAt_and_ordRationalFunction_ne_ze
     ordRationalFunction_mem_weilDivisor B S hS hX hInt hN f
   refine (h.comp_injective Subtype.val_injective).subset fun Z ↦ ?_
   simp only [Function.comp_apply]
-  rw [if_neg Z.2]
+  rw [ite_eq_right Z.property]
 
 end AlgebraicGeometry.Space
 

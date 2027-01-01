@@ -74,14 +74,14 @@ structure IsEtaleSmoothLocalOnSourceAndTarget
   iff_forall_exists_etale_smooth_neighborhood :
     ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
       P f ↔
-        ∀ x : points B S hS X.1,
+        ∀ x : points B S hS X.obj,
           ∃ (V U : AlgebraicSpaces B S hS)
             (b : V ⟶ Y)
             (e : U ⟶ AlgebraicSpaces.fiberProduct B S hS f b)
-            (u : points B S hS U.1),
+            (u : points B S hS U.obj),
             IsSmooth B S hS b.hom ∧
               IsEtale B S hS e.hom ∧
-              pointsMap B S hS U.1
+              pointsMap B S hS U.obj
                 (e ≫ (ObjectProperty.homMk (pullback.fst f.hom b.hom) :
                   AlgebraicSpaces.fiberProduct B S hS f b ⟶ X)).hom u = x ∧
               P (e ≫ (ObjectProperty.homMk (pullback.snd f.hom b.hom) :

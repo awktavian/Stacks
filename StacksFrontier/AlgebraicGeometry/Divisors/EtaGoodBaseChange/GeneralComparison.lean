@@ -47,8 +47,7 @@ sibling of `Comparison.lean` and of `StalkGoodInput.lean` and imports both.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 

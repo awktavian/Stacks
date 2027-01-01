@@ -61,7 +61,7 @@ public lemma compactSpace_quasiSeparatedSpace_of_isPullback {Y' Y S' S : Scheme.
 again locally of finite presentation, and that open is quasi-compact and quasi-separated. -/
 public lemma compactSpace_quasiSeparatedSpace_locallyOfFinitePresentation_ι_comp {Z T : Scheme.{u}}
     (q : Z ⟶ T) (hq : LocallyOfFinitePresentation q) [CompactSpace Z] [QuasiSeparatedSpace Z]
-    (V : Z.Opens) (hV : IsCompact V.1) :
+    (V : Z.Opens) (hV : IsCompact V.carrier) :
     CompactSpace V.toScheme ∧ QuasiSeparatedSpace V.toScheme ∧
       LocallyOfFinitePresentation (V.ι ≫ q) := by
   have := hq

@@ -89,8 +89,8 @@ inverse image of `α` along `f` with the composition isomorphisms of Stacks 03LU
 side. -/
 def equivariantPullbackTransition (G : GroupAlgebraicSpace 𝒞 S hS B hB) (X : Over B)
     (hX : IsAlgebraicSpace 𝒞 S hS X.left) (A : ModObj G.obj.X X)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).1
-      (underlyingSpace (hS := hS) X hX).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).obj
+      (underlyingSpace (hS := hS) X hX).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G X hX A)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G X hX)).obj F)
     {T : Over B} (hT : IsAlgebraicSpace 𝒞 S hS T.left) (f : T ⟶ G.obj.X ⊗ X) :
@@ -106,8 +106,8 @@ the three identifications of equal composites on either side.  This is
 `AlgebraicGeometry.Space.transitionComposite` at the action morphism and the projection. -/
 def equivariantTransitionComposite (G : GroupAlgebraicSpace 𝒞 S hS B hB) (X : Over B)
     (hX : IsAlgebraicSpace 𝒞 S hS X.left) (A : ModObj G.obj.X X)
-    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).1
-      (underlyingSpace (hS := hS) X hX).2)
+    (F : Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).obj
+      (underlyingSpace (hS := hS) X hX).property)
     (α : (modulePullback 𝒞 S hS (action (hB := hB) G X hX A)).obj F ⟶
       (modulePullback 𝒞 S hS (projection (hB := hB) G X hX)).obj F)
     {T : Over B} (hT : IsAlgebraicSpace 𝒞 S hS T.left) (p q r : T ⟶ G.obj.X ⊗ X)
@@ -172,10 +172,10 @@ quasi-coherent modules on `X` which intertwines the two transition morphisms. -/
 @[ext]
 structure Hom (M N : EquivariantQuasicoherentModule (hB := hB) G X hX A) where
   /-- The underlying morphism of modules on `X`. -/
-  hom : (show Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).1
-      (underlyingSpace (hS := hS) X hX).2 from M.F.obj) ⟶
-    (show Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).1
-      (underlyingSpace (hS := hS) X hX).2 from N.F.obj)
+  hom : (show Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).obj
+      (underlyingSpace (hS := hS) X hX).property from M.F.obj) ⟶
+    (show Modules.{u, u} 𝒞 S hS (underlyingSpace (hS := hS) X hX).obj
+      (underlyingSpace (hS := hS) X hX).property from N.F.obj)
   /-- Compatibility with the transition morphisms. -/
   comm : M.alpha ≫ (modulePullback 𝒞 S hS (projection (hB := hB) G X hX)).map hom =
     (modulePullback 𝒞 S hS (action (hB := hB) G X hX A)).map hom ≫ N.alpha

@@ -43,6 +43,8 @@ and computes its value on a meromorphic section over an étale chart that is an 
 * [Stacks Project, Tag 03CU](https://stacks.math.columbia.edu/tag/03CU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -82,7 +84,7 @@ def meromorphicSectionPresheafMap (φ : M ⟶ N) :
     (Functor.whiskerRight
       ((PresheafOfModules.toPresheaf _).map (meromorphicSectionModuleMap B S hS F hF φ))
       AddCommGrpCat.uliftFunctor.{u + 1})
-    fun X r m => ULift.ext _ _ <|
+    fun X r m => ULift.ext <|
       ((meromorphicSectionModuleMap B S hS F hF φ).app X).hom.map_smul r m.down
 
 /-- Extension of scalars along `𝒪_F ⟶ 𝒦_F` is compatible with composition. -/

@@ -227,10 +227,10 @@ theorem exists_affine_cover_eventually_hasImmersionTwistOver_of_isRelativelyAmpl
         HasImmersionTwistOver (f ∣_ V j)
           ((modulePullback (f ⁻¹ᵁ V j).ι.toLRSHom.toShHom).obj
             (tensorPowModule X L (d : ℤ))) := by
-  refine ⟨↥S.affineOpens, fun j => (j : S.Opens), fun j => j.2,
+  refine ⟨↥S.affineOpens, fun j => (j : S.Opens), fun j => j.property,
     iSup_affineOpens_eq_top S, fun j => ?_⟩
   exact Stacks.VeryAmplePowersUniformDegree.eventually_hasImmersionTwistOver_restrict
-    Stacks.VeryAmplePowersUniformDegree.immersionTwistGapUniform f L hL (j : S.Opens) j.2
+    Stacks.VeryAmplePowersUniformDegree.immersionTwistGapUniform f L hL (j : S.Opens) j.property
 
 /-- **Stacks Tag 02NR, (a) ⟹ (b).** Let `f : X ⟶ S` be of finite type and `L` an invertible
 `𝒪_X`-module. If `L` is `f`-relatively ample then there are an open covering `S = ⋃ V_j`, for each
@@ -350,7 +350,7 @@ theorem hasImmersionTwistOver_morphismRestrict (f : X ⟶ S) (M : X.Modules) (V 
       refine pullback.hom_ext ?_ ?_
       · simp only [liftOver, Category.assoc, pullback.lift_fst, pullback.lift_fst_assoc,
           morphismRestrict_ι, hover]
-      · simp only [liftOver, Category.assoc, pullback.lift_snd, pullback.lift_snd_assoc]
+      · simp only [liftOver, Category.assoc, pullback.lift_snd]
     have hI : IsImmersion (liftOver (f ∣_ V)
         ((f ⁻¹ᵁ V).ι ≫ i ≫ projectiveSpaceOver.toIntegralAtUniverse n S) ≫
         liftOver (pullback.fst (terminal.from V.toScheme)
@@ -390,8 +390,8 @@ theorem isRelativelyAmple_of_hasImmersionTwistOver (f : X ⟶ S) (L : X.Modules)
   refine Stacks.RelativeAmpleLocalOnBase.isRelativelyAmple_of_forall_exists_isAmple f L hf
     fun x => ?_
   obtain ⟨W, hxW⟩ := Opens.mem_iSup.mp ((iSup_affineOpens_eq_top S).ge (Set.mem_univ x))
-  exact ⟨(W : S.Opens), W.2, hxW,
-    isAmple_preimage_of_hasImmersionTwistOver f L W.2 hd
+  exact ⟨(W : S.Opens), W.property, hxW,
+    isAmple_preimage_of_hasImmersionTwistOver f L W.property hd
       (hasImmersionTwistOver_morphismRestrict f _ (W : S.Opens) h)⟩
 
 /-! ### Relative ampleness glues over an open covering of the base -/
@@ -459,7 +459,8 @@ theorem isAmple_preimage_of_isRelativelyAmple_morphismRestrict (f : X ⟶ S) (L 
 base.** Let `f : X ⟶ S` be quasi-compact and let `S = ⋃ V_j` be an open covering such that
 `L|_{f⁻¹(V_j)}` is ample relative to `f ∣_ V_j` for every `j`. Then `L` is ample relative to `f`.
 
-The library's form of Tag 01VJ is the *pointwise affine* one — relative ampleness from ampleness over
+The library's form of Tag 01VJ is the *pointwise affine* one — relative ampleness from ampleness
+over
 the preimage of one affine open around each point of the base — and this is the passage from it to
 an arbitrary covering, which is the shape the source states. The refinement step is
 `Stacks.AmplePowerImmersionCover.isAmple_preimage_of_isRelativelyAmple_morphismRestrict`: the affine

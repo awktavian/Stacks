@@ -47,8 +47,8 @@ up of `X` along `Z` of Stacks 085Q. -/
 subspace (Stacks 085U universal property) and every effective Cartier divisor D on X; no \
 construction data and no size condition on the site among the hypotheses"]
 theorem isPullbackDefined_of_exists_isBlowupAlong {X X' : AlgebraicSpaces B S hS}
-    (b : X' ⟶ X) (hb : ∃ Z : ClosedSubspaces B S hS X.1, IsBlowupAlong B S hS Z b) :
-    ∀ D : ClosedSubspaces B S hS X.1, IsEffectiveCartierDivisor B S hS X D →
+    (b : X' ⟶ X) (hb : ∃ Z : ClosedSubspaces B S hS X.obj, IsBlowupAlong B S hS Z b) :
+    ∀ D : ClosedSubspaces B S hS X.obj, IsEffectiveCartierDivisor B S hS X D →
       IsPullbackDefined B S hS b D := by
   obtain ⟨Z, hZ⟩ := hb
   exact fun D hD => hZ.isPullbackDefined_of_isEffectiveCartierDivisor D hD

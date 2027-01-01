@@ -105,19 +105,19 @@ image of `η`. -/
 noncomputable def Hom.genericPointResidueSpectrumMap (f : X ⟶ Y) [Flat f] :
     genericPointResidueSpectrum X ⟶ genericPointResidueSpectrum Y :=
   Sigma.desc fun η : genericPoints X ↦
-    Spec.map (f.residueFieldMap η.1) ≫
-      Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.1)))
-        ⟨f η.1, f.mem_genericPoints_of_flat η.2⟩
+    Spec.map (f.residueFieldMap η.val) ≫
+      Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.val)))
+        ⟨f η.val, f.mem_genericPoints_of_flat η.property⟩
 
 /-- The restriction of `AlgebraicGeometry.Scheme.Hom.genericPointResidueSpectrumMap` to the
 summand at a generic point. -/
 theorem Hom.ι_genericPointResidueSpectrumMap (f : X ⟶ Y) [Flat f] (η : genericPoints X) :
-    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.1))) η ≫
+    Sigma.ι (fun η : genericPoints X ↦ Spec (.of (X.residueField η.val))) η ≫
         f.genericPointResidueSpectrumMap =
-      Spec.map (f.residueFieldMap η.1) ≫
-        Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.1)))
-          ⟨f η.1, f.mem_genericPoints_of_flat η.2⟩ :=
-  Sigma.ι_desc _ _
+      Spec.map (f.residueFieldMap η.val) ≫
+        Sigma.ι (fun ξ : genericPoints Y ↦ Spec (.of (Y.residueField ξ.val)))
+          ⟨f η.val, f.mem_genericPoints_of_flat η.property⟩ :=
+  Sigma.ι_comp_desc _ _
 
 /-- The induced morphism of generic-point residue spectra lies over the given morphism. -/
 theorem Hom.genericPointResidueSpectrumMap_fromGenericPointResidueFields (f : X ⟶ Y) [Flat f] :
@@ -128,10 +128,10 @@ theorem Hom.genericPointResidueSpectrumMap_fromGenericPointResidueFields (f : X 
       (congrArg (· ≫ fromGenericPointResidueFields Y)
           (f.ι_genericPointResidueSpectrumMap η)).trans <|
         (Category.assoc _ _ _).trans <|
-          (congrArg (Spec.map (f.residueFieldMap η.1) ≫ ·)
+          (congrArg (Spec.map (f.residueFieldMap η.val) ≫ ·)
               (genericPointResidueSpectrum_ι_fromGenericPointResidueFields Y
-                ⟨f η.1, f.mem_genericPoints_of_flat η.2⟩)).trans <|
-            (Hom.SpecMap_residueFieldMap_fromSpecResidueField f η.1).trans <|
+                ⟨f η.val, f.mem_genericPoints_of_flat η.property⟩)).trans <|
+            (Hom.SpecMap_residueFieldMap_fromSpecResidueField f η.val).trans <|
               (congrArg (· ≫ f)
                   (genericPointResidueSpectrum_ι_fromGenericPointResidueFields X η)).symm.trans
                 (Category.assoc _ _ _)

@@ -32,6 +32,11 @@ at the point is exact and detects zero objects.
 * [Stacks Project, Tag 08F7](https://stacks.math.columbia.edu/tag/08F7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_pointAddCommGrp
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -42,10 +47,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
@@ -96,8 +99,8 @@ quasi-separated and `Rf_*` any right derived functor of the direct image to `(pt
 an integer `N` such that, for every `E` on the spaces-étale model whose image in `D(𝒪_X)` has
 quasi-coherent cohomology and lives in degrees `≤ c`, `Rf_*E` lives in degrees `≤ c + N`. -/
 theorem exists_isLE_rightDerived_spacesEtaleModelToBaseRing
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     ∃ N : ℤ, ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules,
       qcohDerivedProp B S hS X
         ((spacesEtaleModelModulesEquiv B S hS X).functor.mapDerivedCategory.obj E) →
@@ -129,11 +132,11 @@ theorem isGE_rightDerived_spacesEtaleModelToBaseRing
     (spacesEtaleModelModulesEquiv B S hS X).functor (spacesEtaleModelModulesEquiv B S hS X).inverse
     (spacesEtaleModelModulesEquiv B S hS X).unitIso
     (spacesEtaleModelModulesEquiv B S hS X).counitIso
-  have := isGrothendieckAbelian_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS X.1 X.2
-  have hres := exists_quasiIso_isKInjective_modules B S hS X.1 X.2
+  have := isGrothendieckAbelian_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS X.obj X.property
+  have hres := exists_quasiIso_isKInjective_modules B S hS X.obj X.property
   have := isRightDerivedFunctor_pointTransport B S hS X φ Rf αf
-  have hcomp : ∀ I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ, I.IsKInjective →
+  have hcomp : ∀ I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ, I.IsKInjective →
       IsIso ((pointTransportUnit B S hS X φ Rf αf).app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) := fun I hI ↦
     (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
@@ -152,8 +155,8 @@ end Transport
 /-- **`Rf_*` to the point is uniformly bounded above on `D_QCoh`**, for the chosen derived direct
 image `derivedPushforward`. -/
 theorem exists_isLE_derivedPushforward_spacesEtaleModelToBaseRing
-    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
+    (hZ : B.Contains (⊤_ Scheme.{u})) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
     ∃ N : ℤ, ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules,
       qcohDerivedProp B S hS X
         ((spacesEtaleModelModulesEquiv B S hS X).functor.mapDerivedCategory.obj E) →

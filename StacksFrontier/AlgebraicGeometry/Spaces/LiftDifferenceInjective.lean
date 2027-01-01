@@ -67,6 +67,8 @@ descended differences have equal comorphisms to begin with.
 * [Stacks Project, Tag 04D0](https://stacks.math.columbia.edu/tag/04D0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -79,12 +81,12 @@ open Stacks.Sites
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {Y T : AlgebraicSpaces B S hS} (b : Y ⟶ T)
-  {A : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}}
+  {A : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}}
   {q : A ⟶ structureRingSheaf B S hS Y} [Sheaf.IsLocallySurjective q]
-  {X : AlgebraicSpaces B S hS} (a : X ⟶ Y) (C : Modules B S hS X.1 X.2)
+  {X : AlgebraicSpaces B S hS} (a : X ⟶ Y) (C : Modules B S hS X.obj X.property)
   {E : SquareZeroValues ((modulePushforward B S hS a).obj C)}
   (L : LiftDifferenceData q E)
-  (hz : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+  (hz : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS b).obj.obj V),
     L.toQuotientDerivation.descend ((structureSharpInverseImage B S hS b).hom.app V s) = 0)
 
@@ -94,7 +96,7 @@ the zero morphism, and the characterizing equation of the descended map then rea
 difference at an arbitrary section as a value of that zero morphism. -/
 theorem diff_eq_zero_of_liftDifferenceDifferentialsHom_eq_zero
     (h : liftDifferenceDifferentialsHom B S hS b a C L hz = 0)
-    {V : (SmallEtale B S hS Y.1)ᵒᵖ} (x : A.obj.obj V) :
+    {V : (SmallEtale B S hS Y.obj)ᵒᵖ} (x : A.obj.obj V) :
     L.diff x = 0 := by
   have hspec := liftDifferenceDifferentialsHom_spec B S hS b a C L hz x
   rw [h] at hspec

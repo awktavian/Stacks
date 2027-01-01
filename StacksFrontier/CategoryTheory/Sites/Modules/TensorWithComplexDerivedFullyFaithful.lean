@@ -77,6 +77,9 @@ Tag 0FQE.
   the dévissage.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 
 @[expose] public noncomputable section
 

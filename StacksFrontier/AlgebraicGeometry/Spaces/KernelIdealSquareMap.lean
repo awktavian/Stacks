@@ -263,8 +263,8 @@ as a variable.  It is `CategoryTheory.map_comp_app_comp_of_naturality` at
 reconciling the composite functor's action with the iterated one is what costs, and the budget is
 per declaration. -/
 theorem squarePullbackCompIso_hom_app_naturality_comp (i : Z ⟶ X) (i' : Z' ⟶ X') (f : Z ⟶ Z')
-    (g : X ⟶ X') (hsq : i ≫ g = f ≫ i') {M N : Modules.{u, u} B S hS X'.1 X'.2} (c : M ⟶ N)
-    {V : Modules.{u, u} B S hS Z.1 Z.2}
+    (g : X ⟶ X') (hsq : i ≫ g = f ≫ i') {M N : Modules.{u, u} B S hS X'.obj X'.property} (c : M ⟶ N)
+    {V : Modules.{u, u} B S hS Z.obj Z.property}
     (r : (modulePullback B S hS i).obj ((modulePullback B S hS g).obj N) ⟶ V) :
     (modulePullback B S hS f).map ((modulePullback B S hS i').map c) ≫
         (squarePullbackCompIso B S hS i i' f g hsq).hom.app N ≫ r =

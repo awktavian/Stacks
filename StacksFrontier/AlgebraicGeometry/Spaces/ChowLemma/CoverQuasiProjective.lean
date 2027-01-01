@@ -159,7 +159,7 @@ theorem compactSpace_unionPreimageObj (Z : BigFppfOver B S hS) {Y : Scheme.{u}} 
       simp [unionPreimageOpens]]
     refine isCompact_iUnion fun i ↦ ?_
     have := hg i
-    exact AlgebraicGeometry.QuasiCompact.isCompact_preimage (f := g i) (W : Set Y) W.2 hW
+    exact AlgebraicGeometry.QuasiCompact.isCompact_preimage (f := g i) (W : Set Y) W.is_open' hW
   exact isCompact_iff_compactSpace.mp h
 
 /-- **The cover `X'` of Stacks 089J is a compact space.** It is the finite union of the

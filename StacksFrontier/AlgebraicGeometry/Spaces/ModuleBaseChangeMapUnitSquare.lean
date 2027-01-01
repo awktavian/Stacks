@@ -73,7 +73,7 @@ This is `CategoryTheory.unit_mateEquiv_symm` at the two adjunctions of the horiz
 and at the 2-cell whose mate the base change map is, which is
 `AlgebraicGeometry.Space.modulePushforwardSquareComparison` on the nose. -/
 theorem unit_comp_modulePushforward_map_moduleBaseChangeMap (comm : i ≫ f = f' ≫ g)
-    (K : Modules.{u, u} B S hS X.1 X.2) :
+    (K : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS f).map ((modulePullbackAdjunction B S hS i).unit.app K) ≫
         (modulePushforwardSquareComparison B S hS i f' f g comm).app
           ((modulePullback B S hS i).obj K) =

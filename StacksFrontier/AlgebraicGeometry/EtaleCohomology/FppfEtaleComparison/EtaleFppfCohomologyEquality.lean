@@ -1,8 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FppfEtaleComparison.CohomologyComparison
-public import
- StacksFrontier.AlgebraicGeometry.EtaleCohomology.FppfEtaleComparison.CohomologicalDescentUnconditional
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.FppfEtaleComparison.CohomologicalDescentUnconditional
 
 /-!
 # Étale cohomology equals fppf cohomology of the inverse image
@@ -64,7 +63,7 @@ namespace AlgebraicGeometry
 
 variable {B : BigFppfSite.{u}} (X : B.Schemes)
   [HasDerivedCategory
-    (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})]
+    (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory (Sheaf (B.topology.over X) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory AddCommGrpCat.{u + 1}]
 
@@ -84,16 +83,19 @@ isomorphism. -/
 @[stacks 0DDU]
 theorem isIso_fppfSmallEtaleCohomologyPullbacks :
     (∀ (q : ℤ)
-      (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1}),
+      (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+          AddCommGrpCat.{u + 1}),
         IsIso (fppfSmallEtaleCohomologyPullback B X q F)) ∧
     (∀ (q : ℤ) (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})),
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+          AddCommGrpCat.{u + 1})),
         IsIso (fppfSmallEtaleHypercohomologyPullback B X q K)) ∧
     ∀ (q : ℤ) (A : AddCommGrpCat.{u + 1}),
       IsIso (fppfSmallEtaleConstantCohomologyPullback B X q A) := by
   -- Part (2): `RΓ` of the map of Stacks 0DDT, then the factorization of Stacks 08J6.
   have h₂ : ∀ (q : ℤ) (K : DerivedCategory.Plus
-      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1})),
+      (Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+          AddCommGrpCat.{u + 1})),
       IsIso (fppfSmallEtaleHypercohomologyPullback B X q K) := fun q K ↦ by
     have : IsIso ((Stacks.LerayPullbackComparison.derivedUnit
         (fppfSmallEtaleAbelianAdjunction B X)).app K) :=
@@ -104,7 +106,8 @@ theorem isIso_fppfSmallEtaleCohomologyPullbacks :
     infer_instance
   -- Part (1): part (2) at `F[0]`, read through `a_X^{-1}(F[0]) = (a_X^{-1}F)[0]`.
   have h₁ : ∀ (q : ℤ)
-      (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2) AddCommGrpCat.{u + 1}),
+      (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
+          AddCommGrpCat.{u + 1}),
       IsIso (fppfSmallEtaleCohomologyPullback B X q F) := fun q F ↦ by
     have := h₂ q ((DerivedCategory.Plus.singleFunctor _ 0).obj F)
     rw [fppfSmallEtaleCohomologyPullback]
@@ -114,7 +117,7 @@ theorem isIso_fppfSmallEtaleCohomologyPullbacks :
           ((fppfSmallEtaleAbelianPullback B X).mapDerivedCategoryPlusObjSingleIso F))).isIso_hom
   -- The example: part (1) at the constant sheaf `A`, read through `a_X^{-1}A = A`.
   refine ⟨h₁, h₂, fun q A ↦ ?_⟩
-  have := h₁ q ((constantSheaf (SmallEtale.topology (associatedBigEtaleSite B) X.1 X.2)
+  have := h₁ q ((constantSheaf (SmallEtale.topology (associatedBigEtaleSite B) X.obj X.property)
     AddCommGrpCat.{u + 1}).obj A)
   rw [fppfSmallEtaleConstantCohomologyPullback]
   infer_instance

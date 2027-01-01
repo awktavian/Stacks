@@ -380,10 +380,10 @@ variable [IsImmersion i]
 theorem map_kernelSection_idealSectionOf (U : X.Opens) {V : Z.Opens} (hV : V ≤ i ⁻¹ᵁ U)
     (r : Γ(X, U)) (hr : (i.app U).hom r = 0) :
     ((invSheaf i).obj.map (homOfLE (Stacks.Conormal.le_liftCoborder_preimage i U hV)).op).hom
-        (kernelSection i (i.coborderRange.ι ⁻¹ᵁ U) (Stacks.Conormal.idealSectionOf i U r hr)).1 =
+        (kernelSection i (i.coborderRange.ι ⁻¹ᵁ U) (Stacks.Conormal.idealSectionOf i U r hr)).val =
       unitSection i U hV r := by
   have h1 : (kernelSection i (i.coborderRange.ι ⁻¹ᵁ U)
-      (Stacks.Conormal.idealSectionOf i U r hr)).1 =
+      (Stacks.Conormal.idealSectionOf i U r hr)).val =
       (coborderUnit i (i.coborderRange.ι ⁻¹ᵁ U)).hom ((i.coborderRange.ι.app U).hom r) :=
     congrArg (coborderUnit i (i.coborderRange.ι ⁻¹ᵁ U)).hom
       (Stacks.Conormal.kernelι_idealSectionOf i U r hr)
@@ -628,7 +628,7 @@ theorem towerConormalMap_conormalClassX (U : (Opens X.carrier)ᵒᵖ)
         ⟨((canonicalPresentation (Opens.grothendieckTopology X.toRingedSpace.carrier)
             (inverseImageBaseRing (ringedSpaceHom i) (ringedSpaceHom h))
             (inverseImageMiddleRing (ringedSpaceHom i))
-            (inverseImageFirstRingMap (ringedSpaceHom i) (ringedSpaceHom h))).hom.app U).hom s.1,
+            (inverseImageFirstRingMap (ringedSpaceHom i) (ringedSpaceHom h))).hom.app U).hom s.val,
           kernelIdeal_le_comap (towerPresentation i h).hom
             (ringedSpaceStructureMap (ringedSpaceHom i)).hom
             (canonicalPresentation (Opens.grothendieckTopology X.toRingedSpace.carrier)
@@ -639,7 +639,7 @@ theorem towerConormalMap_conormalClassX (U : (Opens X.carrier)ᵒᵖ)
               (inverseImageBaseRing (ringedSpaceHom i) (ringedSpaceHom h))
               (inverseImageMiddleRing (ringedSpaceHom i)) X.toRingedSpace.sheaf
               (inverseImageFirstRingMap (ringedSpaceHom i) (ringedSpaceHom h))
-              (ringedSpaceStructureMap (ringedSpaceHom i)))) U s.2⟩ := by
+              (ringedSpaceStructureMap (ringedSpaceHom i)))) U s.property⟩ := by
   have hm := towerFacComparison_f_negOne
     (inverseImageBaseRing (ringedSpaceHom i) (ringedSpaceHom h)) X.toRingedSpace.sheaf
     (freeAlgebraSheaf (Opens.grothendieckTopology X.toRingedSpace.carrier)
@@ -705,8 +705,8 @@ private theorem pulledMiddleConormalMap_map_unit_conormalClass (hip : i' ≫ p =
       (ringedSpaceStructureMap (ringedSpaceHom i)) U t)
     (s' : kernelIdeal (ringedSpaceStructureMap (ringedSpaceHom i')).hom
       ((Opens.map g'.base).op.obj U))
-    (hs : s'.1 = ((middleRingComparison i i' g' p hip).hom.app _).hom
-      (unitApp g'.base _ U.unop t.1)) :
+    (hs : s'.val = ((middleRingComparison i i' g' p hip).hom.app _).hom
+      (unitApp g'.base _ U.unop t.val)) :
     (pulledMiddleConormalMap i i' g' p hip).val.app ((Opens.map g'.base).op.obj U)
         (((twoStepPullback g'.toLRSHom.toShHom).map φ).val.app ((Opens.map g'.base).op.obj U)
           (((twoStepCompAdjunction g'.toLRSHom.toShHom).unit.app M).val.app U x)) =
@@ -736,10 +736,10 @@ theorem pulledPresentationNegOne_comp_towerConormalMap (hip : i' ≫ p = g' ≫ 
     (pulledMiddleConormalMap_map_unit_conormalClass i i' g' p hip (towerConormalMap i h) _ _ U _ _
       (towerConormalMap_conormalClassX i h U s) _ ?_).symm
   have e1 := congrArg (fun φ => (φ.hom.app ((Opens.map g'.base).op.obj U)).hom
-      (unitApp g'.base _ U.unop s.1))
+      (unitApp g'.base _ U.unop s.val))
     (presentationRingComparison_comp_canonicalPresentation i h i' h' g' p g hip w hph)
   exact e1.trans (congrArg ((middleRingComparison i i' g' p hip).hom.app _).hom
-    (Stacks.SheafifyStalk.pullback_map_unitApp g'.base _ U.unop s.1))
+    (Stacks.SheafifyStalk.pullback_map_unitApp g'.base _ U.unop s.val))
 
 end Stacks.NaiveCotangentPulledImmersion
 

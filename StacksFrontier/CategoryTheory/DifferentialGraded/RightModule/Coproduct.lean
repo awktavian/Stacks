@@ -168,7 +168,7 @@ theorem coprod_hom_ext {ψ ψ' : HomogeneousMap (coprod M) N p}
         app ψ' e (DirectSum.lof R α (fun c => (M c).obj x i) a y)) :
     ψ = ψ' := by
   refine hom_ext fun x i j e z => ?_
-  have key : ψ.1 ⟨x, i, j, e⟩ = ψ'.1 ⟨x, i, j, e⟩ :=
+  have key : ψ.val ⟨x, i, j, e⟩ = ψ'.val ⟨x, i, j, e⟩ :=
     DirectSum.linearMap_ext (R := R) fun a => LinearMap.ext fun y => h a x i j e y
   exact LinearMap.congr_fun key z
 
@@ -177,7 +177,7 @@ variable (M)
 /-- The underlying graded map of the morphism out of a direct sum assembled from a family of
 morphisms out of the summands. -/
 def coprodDescFun (φ : ∀ a, HomogeneousMap (M a) N p) : GradedMap (coprod M) N p := fun T =>
-  DirectSum.toModule R α (N.obj T.x T.j) (fun a => (φ a).1 T)
+  DirectSum.toModule R α (N.obj T.x T.j) (fun a => (φ a).val T)
 
 /-- The components of the assembled morphism on a summand. -/
 theorem coprodDescFun_apply_lof (φ : ∀ a, HomogeneousMap (M a) N p) (a : α) (x : C.Obj)

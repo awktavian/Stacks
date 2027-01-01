@@ -1,6 +1,7 @@
 module
 
 public import StacksCore.Tactic.StacksAttribute
+public import StacksFrontier.AlgebraicGeometry.Stacks.DeligneMumfordPresentationExistence
 public import StacksFrontier.AlgebraicGeometry.Stacks.DeligneMumfordSpecialPresentation
 public import StacksFrontier.AlgebraicGeometry.Stacks.EtaleSmoothLocalMorphismEvery
 public import StacksFrontier.AlgebraicGeometry.Stacks.EtaleSmoothLocalMorphismEveryConverse
@@ -24,8 +25,11 @@ induces from `P` is stable under arbitrary base change.
 
 ## Main results
 
-* `AlgebraicGeometry.Stack.hasEtaleSmoothLocalProperty_baseChange`: **Stacks 0CII**, for the
-  canonical 2-fibre product square.
+* `AlgebraicGeometry.Stack.hasEtaleSmoothLocalProperty_baseChange`: the source's argument for
+  **Stacks 0CII** at the canonical 2-fibre product square. The registered statement, for every
+  2-fibre product square, is `AlgebraicGeometry.Stack`
+  `.hasEtaleSmoothLocalProperty_snd_of_isTwoFibreProduct_of_isStableUnderBaseChange`, in
+  `StacksFrontier.AlgebraicGeometry.Stacks.EtaleSmoothLocalMorphismBaseChange`.
 
 ## Implementation notes
 
@@ -38,7 +42,10 @@ generality.
 
 The source builds that diagram from three choices: a smooth presentation `V ⟶ 𝒴` surjective on
 objects, a surjective étale presentation `U ⟶ 𝒳 ×_𝒴 V` — this is the one appeal to
-**Stacks 0CIA**, hence the hypothesis `hForward` — and a smooth presentation `V' ⟶ 𝒵 ×_𝒴 V`
+**Stacks 0CIA**, through the forward direction of **Stacks 06N3**, which is the theorem
+`AlgebraicGeometry.Stack.existsEtalePresentationOfIsAbsolutelyDM` read at the terminal scheme
+(every big fppf site contains it, `AlgebraicGeometry.BigFppfSite.contains_terminal`) — and a
+smooth presentation `V' ⟶ 𝒵 ×_𝒴 V`
 surjective on objects. Its top-left corner is the algebraic space `V' ×_V U` and its top
 horizontal morphism is the base change of `U ⟶ V` along `V' ⟶ V`, which is where stability of
 `P` under base change is used, through **Stacks 04SD** in the form
@@ -54,8 +61,10 @@ the canonical 2-fibre product of the cospan the new diagram sits over. Every com
 `isRelativelyEtale_preHom_diagramCone_of_chart`, the étale reading of
 `AlgebraicGeometry.Stack.isRelativelySmooth_preHom_diagramCone_of_chart`.
 
-The statement is for the canonical 2-fibre product square, which is the shape
-`AlgebraicGeometry.Stack.AlgebraicStacks.isDM_baseChange` is stated at.
+The statement here is for the canonical 2-fibre product square, which is the shape
+`AlgebraicGeometry.Stack.AlgebraicStacks.isDM_baseChange` is stated at; the passage to an
+arbitrary 2-fibre product square is made in
+`StacksFrontier.AlgebraicGeometry.Stacks.EtaleSmoothLocalMorphismBaseChange`.
 
 ## References
 
@@ -128,27 +137,23 @@ private theorem prop_representingMap_twoFibreProductFst
     IsPullback.of_map_of_faithful (ObjectProperty.ι _) hsq1
   exact MorphismProperty.IsStableUnderBaseChange.of_isPullback hsqA hq
 
-/-- **Stacks 0CII.** Let `P` be a property of morphisms of algebraic spaces over `S` which is
-étale-smooth local on the source-and-target and stable under base change. Then the property of
-Deligne–Mumford 1-morphisms of algebraic stacks over `S` that **Stacks 0CIG** induces from `P`
-is inherited by the base change of a 1-morphism along the canonical 2-fibre product square.
+/-- **Stacks 0CII, at the canonical 2-fibre product square.** Let `P` be a property of morphisms
+of algebraic spaces over `S` which is étale-smooth local on the source-and-target and stable under
+base change. Then the property of Deligne–Mumford 1-morphisms of algebraic stacks over `S` that
+**Stacks 0CIG** induces from `P` is inherited by the base change of a 1-morphism along the
+canonical 2-fibre product square.
 
 The Deligne–Mumford condition on the base change is **Stacks 050F**, and the diagram of
 condition (2) of **Stacks 0CIF** is the source's: its top-left corner is `V' ×_V U` for a smooth
-presentation `V ⟶ 𝒴`, a surjective étale presentation `U ⟶ 𝒳 ×_𝒴 V` and a smooth presentation
-`V' ⟶ 𝒵 ×_𝒴 V`, and its top horizontal morphism is the base change of `U ⟶ V` along
-`V' ⟶ V`. -/
-@[stacks 0CII "for the canonical 2-fibre product square of Stacks 003Q, which is the shape the
-  library version of Stacks 050F is stated at, and with the substantial direction of Stacks 06N3 as the
-  explicit hypothesis hForward (the structure theorem behind it, Stacks 06MD, 06N0, 06N2, 06G2,
-  06G3, is absent from the library); it enters only through Stacks 0CIA, which supplies the
-  surjective etale presentation the source's argument chooses"]
+presentation `V ⟶ 𝒴`, a surjective étale presentation `U ⟶ 𝒳 ×_𝒴 V` (Stacks 0CIA, from
+`existsEtalePresentationOfIsAbsolutelyDM`) and a smooth presentation `V' ⟶ 𝒵 ×_𝒴 V`, and its top
+horizontal morphism is the base change of `U ⟶ V` along `V' ⟶ V`. The statement for every
+2-fibre product square is
+`hasEtaleSmoothLocalProperty_snd_of_isTwoFibreProduct_of_isStableUnderBaseChange`. -/
 theorem hasEtaleSmoothLocalProperty_baseChange
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     (hP : Space.IsEtaleSmoothLocalOnSourceAndTarget B S hS P)
     [P.IsStableUnderBaseChange]
-    (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hForward : ExistsEtalePresentationOfIsAbsolutelyDM.{u, w} B S hS hZ)
     {𝒳 𝒴 𝒵 : AlgebraicStacks.{u, w} B S hS} (f : 𝒳 ⟶ 𝒴) (g : 𝒵 ⟶ 𝒴)
     (hf : HasEtaleSmoothLocalProperty B S hS P f) :
     HasEtaleSmoothLocalProperty B S hS P
@@ -172,7 +177,8 @@ theorem hasEtaleSmoothLocalProperty_baseChange
   obtain ⟨W, pres, hpreset, hpressu⟩ :=
     exists_etalePresentation_of_isDeligneMumfordStack.{u, w} B S hS (𝒜 := Jf₀.pt)
       (AlgebraicStacks.isDeligneMumfordStack_twoFibreProduct_algebraicSpace.{u, w}
-        B S hS hZ hForward f hf.1 V hV vS)
+        B S hS B.contains_terminal
+        (existsEtalePresentationOfIsAbsolutelyDM.{u, w} B S hS B.contains_terminal) f hf.1 V hV vS)
   have hU : IsAlgebraicSpace B S hS (yoneda.obj W) := isAlgebraicSpace_yoneda B S hS W
   set eU := PresheafOfCategories.sliceElementsEquivalenceOver W with heU
   set cc : fibredCategory B S hS (yoneda.obj W) ⟶ Jf₀.pt :=
@@ -202,7 +208,7 @@ theorem hasEtaleSmoothLocalProperty_baseChange
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (representingMap_associatedMap B S hS (yoneda.obj W) V hTop)
-  set e : (associatedMap B S hS hTop).1 ≅ cc ≫ Jf₀.snd :=
+  set e : (associatedMap B S hS hTop).val ≅ cc ≫ Jf₀.snd :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso e₀ he₀) with hedef
   -- `U ⟶ V` has `P`, by condition (1) of Stacks 0CIF for `f`
   have hPtop : P (ObjectProperty.homMk hTop :
@@ -291,33 +297,33 @@ theorem hasEtaleSmoothLocalProperty_baseChange
         ((isSurjectiveOnObjects_iff_isRelativelySurjective.{u, u, u + 1, u + 1} B S hS cc
           hccet.1).1 hccsu))
   -- the presheaf fibre product `V' ×_V U`, as the apex of two 2-fibre products of one cospan
-  set N : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).1 :=
+  set N : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).val :=
     CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} (pG ≫ Gq.fst)
-      (associatedMap B S hS hTop).1 with hN
+      (associatedMap B S hS hTop).val with hN
   have hNFP : Bicategory.IsTwoFibreProduct N :=
     CatFiberedInGroupoids.isTwoFibreProduct_twoFibreProductSquare.{u, u, u + 1, u + 1}
-      (pG ≫ Gq.fst) (associatedMap B S hS hTop).1
-  set Csq : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).1 :=
+      (pG ≫ Gq.fst) (associatedMap B S hS hTop).val
+  set Csq : Bicategory.TwoCommSq (pG ≫ Gq.fst) (associatedMap B S hS hTop).val :=
     CatFiberedInGroupoids.cancelFstSquare.{u, u, u + 1, u + 1} Jf₀.snd (pG ≫ Gq.fst) cc
-      (associatedMap B S hS hTop).1 e.symm with hCsq
+      (associatedMap B S hS hTop).val e.symm with hCsq
   have hCsqFP : Bicategory.IsTwoFibreProduct Csq :=
     CatFiberedInGroupoids.isTwoFibreProduct_cancelFstSquare.{u, u, u + 1, u + 1} Jf₀.snd
-      (pG ≫ Gq.fst) cc (associatedMap B S hS hTop).1 e.symm
+      (pG ≫ Gq.fst) cc (associatedMap B S hS hTop).val e.symm
   have dcmp : Bicategory.TwoCommSq.PreHom N Csq := Quotient.out (hCsqFP.from N)
   have hdEq : Functor.IsEquivalence dcmp.hom.hom.toFunctor :=
     Bicategory.isEquivalence_of_isTwoFibreProduct hNFP hCsqFP dcmp
   obtain ⟨W₂, hW₂, ⟨eW₂⟩⟩ := isRepresentableByAlgebraicSpace_twoFibreProduct B S hS
     (fibredCategory B S hS V) (fibredCategory B S hS V')
     (fibredCategory B S hS (yoneda.obj W)) (pG ≫ Gq.fst).hom
-    (associatedMap B S hS hTop).1.hom
+    (associatedMap B S hS hTop).val.hom
     (isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-      (associatedMap B S hS hTop).1
+      (associatedMap B S hS hTop).val
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS (yoneda.obj W) hU)
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS V hV))
     (isRepresentableByAlgebraicSpace_fibredCategory B S hS V' hV')
   have hNFib : (twoFibreProductStructureFunctor B S hS (fibredCategory B S hS V')
       (fibredCategory B S hS (yoneda.obj W)) (fibredCategory B S hS V) (pG ≫ Gq.fst)
-      (associatedMap B S hS hTop).1).IsFibered :=
+      (associatedMap B S hS hTop).val).IsFibered :=
     N.pt.isFiberedInGroupoids.isFibered
   -- the top horizontal morphism `V' ×_V U ⟶ V'` of the new diagram, which has `P`
   have hleft : representingMap B S hS (fibredCategory B S hS W₂)
@@ -341,7 +347,7 @@ theorem hasEtaleSmoothLocalProperty_baseChange
       hV' hU hV hW₂ (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _) (pG ≫ Gq.fst)
-      (associatedMap B S hS hTop).1 eW₂
+      (associatedMap B S hS hTop).val eW₂
       (by rw [representingMap_associatedMap B S hS (yoneda.obj W) V hTop]; exact hPtop)
   obtain ⟨ι₀, hι₀, -⟩ := existsUnique_twoIso_of_representingMap_eq B S hS
     (fibredCategory B S hS W₂) (fibredCategory B S hS V') W₂ V'
@@ -378,7 +384,7 @@ theorem hasEtaleSmoothLocalProperty_baseChange
             (CatFiberedInGroupoids.homFunctor T.fst)
             (CatFiberedInGroupoids.homFunctor_comp_p T.fst)
             (isSurjectiveOnObjects_of_isEquivalence B S hS mcmp.hom hmEq) hTfstSu)))
-  have eChart : (associatedMap B S hS hTopB).1 ≅ chart ≫ T.swap.fst :=
+  have eChart : (associatedMap B S hS hTopB).val ≅ chart ≫ T.swap.fst :=
     Bicategory.InducedBicategory.isoMk (BasedNatIso.mkNatIso ι₀ hι₀) ≪≫
       Bicategory.whiskerLeftIso (equivalenceOverInvMap B S hS (𝒳 := N.pt) W₂ eW₂)
         (dcmp.isoFst ≪≫ Bicategory.whiskerLeftIso dcmp.hom

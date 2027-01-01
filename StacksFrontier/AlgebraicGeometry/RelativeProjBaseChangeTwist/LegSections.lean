@@ -31,7 +31,6 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {W Z Y D Vv : Scheme.{u}} (k : W ⟶ Z) (h : Z ⟶ Y) (ρ : W ⟶ D)
   (hU : D ⟶ Vv) (c : Vv ⟶ Y) (ι : D ⟶ W) (e : k ≫ h = ρ ≫ hU ≫ c) (hρι : ρ ≫ ι = 𝟙 W)

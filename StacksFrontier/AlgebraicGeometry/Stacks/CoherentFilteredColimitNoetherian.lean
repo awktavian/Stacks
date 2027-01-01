@@ -135,9 +135,9 @@ theorem exists_flatPresentation_isNoetherian (h𝒳 : IsNoetherianStack.{u, w, w
       (_hlfp : AlgebraicStacks.IsLocallyOfFinitePresentation B S hS f)
       (_hflat : AlgebraicStacks.IsFlat B S hS f) (_ : IsSurjective B S hS f),
       Space.IsNoetherian B S hS (contains_terminal B)
-          (flatPresentationGroupoid B S hS 𝒳 F hF f).objects.1 ∧
+          (flatPresentationGroupoid B S hS 𝒳 F hF f).objects.obj ∧
         Space.IsNoetherian B S hS (contains_terminal B)
-          (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.1 ∧
+          (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.obj ∧
         Space.IsFlat B S hS (flatPresentationGroupoid B S hS 𝒳 F hF f).source.hom ∧
         Space.IsQuasiCompact B S hS (flatPresentationGroupoid B S hS 𝒳 F hF f).source.hom ∧
         Space.IsQuasiSeparated B S hS (flatPresentationGroupoid B S hS 𝒳 F hF f).source.hom ∧
@@ -251,12 +251,12 @@ theorem exists_flatPresentation_isNoetherian (h𝒳 : IsNoetherianStack.{u, w, w
       hrelqs 𝒳.property
   -- `R` is Noetherian
   have hRnoeth : Space.IsNoetherian B S hS hZ
-      (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.1 :=
+      (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.obj :=
     ⟨Space.isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS _ hUaff hsqc,
       Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ _
-        (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.2 hUaff hsqs,
+        (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.property hUaff hsqs,
       Space.hasEtaleLocalProperty_isLocallyNoetherian_of_isLocallyOfFiniteType B S hS
-        (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.2 hF _
+        (flatPresentationGroupoid B S hS 𝒳 F hF f).arrows.property hF _
         (Space.isLocallyOfFiniteType_of_isSmooth B S hS hssmooth) hFnoeth⟩
   exact ⟨F, hF, f, hlfp, hflat, hsurj, hUnoeth, hRnoeth, hsflat, hsqc, hsqs, htflat⟩
 
@@ -267,9 +267,6 @@ part of the definition of quasi-separatedness uses. -/
 theorem isNoetherianStack_univ (h𝒳 : IsNoetherianStack.{u, w, w'} B S hS 𝒳) :
     IsNoetherianStack.{u, w, w} B S hS 𝒳 :=
   h𝒳
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicStacks
 
@@ -283,11 +280,11 @@ theorem small_coherentSubobject (h𝒳 : IsNoetherianStack.{u, w, w'} B S hS �
   obtain ⟨U, a, hsm, hsurj, hu, hN⟩ := exists_noetherian_chart h𝒳
   let x := chartObject a
   let T : CoherentSubobject B S hS 𝒳 F → Set (F.obj.val.obj (Opposite.op x)) :=
-    fun P => Set.range (P.1.arrow.hom.val.app (Opposite.op x))
-  have hle : ∀ {P Q : CoherentSubobject B S hS 𝒳 F}, T P = T Q → P.1 ≤ Q.1 := by
+    fun P => Set.range (P.val.arrow.hom.val.app (Opposite.op x))
+  have hle : ∀ {P Q : CoherentSubobject B S hS 𝒳 F}, T P = T Q → P.val ≤ Q.val := by
     intro P Q h
     refine le_of_forall_exists_eq hsm hsurj hu fun y => ?_
-    have : P.1.arrow.hom.val.app (Opposite.op x) y ∈ T Q := by
+    have : P.val.arrow.hom.val.app (Opposite.op x) y ∈ T Q := by
       rw [← h]
       exact ⟨y, rfl⟩
     exact this
@@ -335,11 +332,12 @@ theorem exists_colimitPresentation_mono_coherentQuasicoherent
   refine ⟨SmallModel.{u} (CoherentSubobject B S hS 𝒳 M), inferInstance, inferInstance,
     ⟨e.inverse ⋙ coherentSubobjectDiagram B S hS 𝒳 M,
       ((coherentSubobjectCocone B S hS 𝒳 M).whisker e.inverse).ι, hc.whiskerEquivalence e.symm⟩,
-    fun i => inferInstanceAs (Mono (e.inverse.obj i).1.arrow), fun i => (e.inverse.obj i).2,
+    fun i => inferInstanceAs (Mono (e.inverse.obj i).val.arrow),
+    fun i => (e.inverse.obj i).property,
     fun N j _ hNc => ?_⟩
   let Q : CoherentSubobject B S hS 𝒳 M :=
     ⟨imageSubobject j, isCoherent_imageSubobject hsm hsurj hu h𝒳.2.2 j hNc⟩
-  have hQ : Q.1 ≤ (e.inverse.obj (e.functor.obj Q)).1 := leOfHom (e.unitIso.hom.app Q)
+  have hQ : Q.val ≤ (e.inverse.obj (e.functor.obj Q)).val := leOfHom (e.unitIso.hom.app Q)
   exact ⟨e.functor.obj Q, factorThruImageSubobject j ≫ Subobject.ofLE _ _ hQ,
     (Category.assoc _ _ _).trans ((congrArg (factorThruImageSubobject j ≫ ·)
       (Subobject.ofLE_arrow hQ)).trans (imageSubobject_arrow_comp j))⟩
@@ -358,7 +356,7 @@ theorem ind_coherentQuasicoherent (h𝒳 : IsNoetherianStack.{u, w, w'} B S hS �
   have := essentiallySmall_coherentSubobject h𝒳 M
   exact ObjectProperty.of_essentiallySmall_index
     ⟨coherentSubobjectDiagram B S hS 𝒳 M, (coherentSubobjectCocone B S hS 𝒳 M).ι, hc⟩
-    fun P => P.2
+    fun P => P.property
 
 end AlgebraicGeometry.Stack
 

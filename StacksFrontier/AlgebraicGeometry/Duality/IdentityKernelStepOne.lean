@@ -123,8 +123,8 @@ theorem isZero_homology_of_isGE_of_neg
     ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry
       (externalTensorProduct f f (dualSheaf E) (dualSheaf G))).1
       (isFiniteLocallyFree_externalTensorProduct f f (dualSheaf E) (dualSheaf G)
-        ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry _).2 hEd)
-        ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry _).2 hGd)))
+        ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry.{u, u, u} _).2 hEd)
+        ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry.{u, u, u} _).2 hGd)))
   refine eq_zero_of_forall_hom_unit_tensor_externalTensorProduct_dual_eq_zero f f E G
     ((DerivedCategory.homologyFunctor (Limits.pullback f f).Modules j).obj K)
     ((Stacks.FiniteLocallyFree.isFiniteLocallyFree_iff_algebraicGeometry E).2 hE)

@@ -120,8 +120,8 @@ def residuePointVia {U Q : BigFppfOver B integerBase hZ} (φ : U ⟶ Q)
     (u : (BigFppfOver.toScheme B integerBase hZ).obj U) :
     Space.FieldValuedPoint B integerBase hZ (schemeSpace Q).obj where
   carrier := ((BigFppfOver.toScheme B integerBase hZ).obj U).residueField u
-  contained := B.residueField_spec_contains U.left.2 u
-  toBase := ((BigFppfOver.toScheme B integerBase hZ).obj U).fromSpecResidueField u ≫ U.hom.1
+  contained := B.residueField_spec_contains U.left.property u
+  toBase := ((BigFppfOver.toScheme B integerBase hZ).obj U).fromSpecResidueField u ≫ U.hom.hom
   value := Space.residueFieldMap B integerBase hZ U u _ ≫ φ
 
 /-- Morphisms of spaces between the spaces of two objects of the site come from the site. -/
@@ -235,8 +235,8 @@ theorem exists_open_isCurveIsoOver_of_schemeCharts {X Y₁ Y₂ : CurveFamily B 
     (by rw [Functor.mapIso_hom, ← Functor.map_comp, hε])
     (by rw [Functor.mapIso_hom, ← Functor.map_comp, hεm]) hdim h0 hR
   -- the open of the site
-  have hUo : B.Contains Uo := Scheme.size_lt_of_isOpenImmersion e U.left.2
-  let U' : BigFppfOver B integerBase hZ := Over.mk (⟨e ≫ U.hom.1⟩ : B.obj hUo ⟶ B.obj hZ)
+  have hUo : B.Contains Uo := Scheme.size_lt_of_isOpenImmersion e U.left.property
+  let U' : BigFppfOver B integerBase hZ := Over.mk (⟨e ≫ U.hom.hom⟩ : B.obj hUo ⟶ B.obj hZ)
   let eB : U' ⟶ U := homOfToScheme e
   refine ⟨U', eB, he, ⟨u₀, hu₀⟩, ?_⟩
   intro A₁ A₂ A j₁ p₁ j₂ p₂ jA pA h₁ h₂ hX
@@ -277,7 +277,7 @@ theorem exists_open_isCurveIsoOver_of_schemeCharts {X Y₁ Y₂ : CurveFamily B 
   have hθBs : θB.hom ≫ pullback.snd qY₂ eB = pullback.snd qY₁ eB :=
     hom_ext_of_toScheme (by rw [Functor.map_comp]; exact hθs)
   refine ⟨κ₁ ≪≫ (schemeSpaceFunctor B integerBase hZ).mapIso θB ≪≫ κ₂.symm, ?_, ?_⟩
-  · show κ₁.hom ≫ schemeSpaceMap θB.hom ≫ κ₂.inv ≫ p₂ = p₁
+  · change κ₁.hom ≫ schemeSpaceMap θB.hom ≫ κ₂.inv ≫ p₂ = p₁
     rw [← hκ₂s, Iso.inv_hom_id_assoc, ← schemeSpaceMap_comp, hθBs, hκ₁s]
   · intro a₁ a₂ ha₁ hp₁ ha₂ hp₂
     -- the morphisms of charts induced by `a₁` and `a₂`
@@ -316,7 +316,7 @@ theorem exists_open_isCurveIsoOver_of_schemeCharts {X Y₁ Y₂ : CurveFamily B 
     have hαθ : α₁ ≫ θB.hom = α₂ := hom_ext_of_toScheme (by rw [Functor.map_comp]; exact hc)
     have := congrArg schemeSpaceMap hαθ
     rw [schemeSpaceMap_comp, hα₁, hα₂] at this
-    show a₁ ≫ κ₁.hom ≫ schemeSpaceMap θB.hom ≫ κ₂.inv = a₂
+    change a₁ ≫ κ₁.hom ≫ schemeSpaceMap θB.hom ≫ κ₂.inv = a₂
     rw [← cancel_epi κX.inv, ← cancel_mono κ₂.hom]
     simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
     exact this
@@ -372,7 +372,7 @@ theorem exists_etale_iso_of_fibre_contraction (h0E6F : HasEtaleLocalSchemeCharts
   have hUT := (IsPullback.of_hasPullback β φ₃).map T
   have : Etale (T.map π₁) := MorphismProperty.of_isPullback hUT.flip inferInstance
   have hu : T.map φ u₁ = s := by
-    show T.map (inv b₁) (T.map φ₁ u₁) = s
+    change T.map (inv b₁) (T.map φ₁ u₁) = s
     rw [hu₁, ← Scheme.Hom.comp_apply, ← Functor.map_comp, IsIso.hom_inv_id,
       CategoryTheory.Functor.map_id]
     rfl

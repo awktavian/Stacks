@@ -70,7 +70,7 @@ locus of Stacks 0GT1, with all cohomology sheaves of fibre rank `0` there: by de
 the derived stalk vanishes. -/
 theorem mem_cohomologyFiniteFreeLocus_of_isZero_fibre (x : X)
     (h : IsZero ((derivedPullback (X.fromSpecResidueField x).toLRSHom.toShHom).obj E)) :
-    x ∈ RingedSpace.cohomologyFiniteFreeLocus E ∧
+    x ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E ∧
       (∀ n : ℤ, n ≠ 0 → Scheme.Modules.fiberRank
         ((DerivedCategory.homologyFunctor X.Modules n).obj E) x = 0) ∧
       Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules 0).obj E) x < 1 := by
@@ -88,7 +88,7 @@ theorem mem_cohomologyFiniteFreeLocus_of_rankLT {X₁ : Scheme.{u}} (i₁ : X₁
     (hrank : ∃ M : X₁.Modules, IsFiniteLocallyFreeOfRankLT M p ∧
       Nonempty ((derivedPullback i₁.toLRSHom.toShHom).obj E ≅
         (DerivedCategory.singleFunctor _ 0).obj M)) (y : X₁) :
-    i₁ y ∈ RingedSpace.cohomologyFiniteFreeLocus E ∧
+    i₁ y ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E ∧
       (∀ n : ℤ, n ≠ 0 → Scheme.Modules.fiberRank
         ((DerivedCategory.homologyFunctor X.Modules n).obj E) (i₁ y) = 0) ∧
       Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules 0).obj E) (i₁ y) <
@@ -119,7 +119,7 @@ include hE in
 /-- **A perfect object is a finite locally free module of rank `< p` in degree `0` on an open all
 of whose points satisfy the pointwise conditions.** -/
 theorem exists_iso_singleFunctor_of_forall_mem (U : X.Opens) (p : ℕ)
-    (hU : ∀ x ∈ U, x ∈ RingedSpace.cohomologyFiniteFreeLocus E ∧
+    (hU : ∀ x ∈ U, x ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E ∧
       (∀ n : ℤ, n ≠ 0 → Scheme.Modules.fiberRank
         ((DerivedCategory.homologyFunctor X.Modules n).obj E) x = 0) ∧
       Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules 0).obj E) x < p) :
@@ -136,7 +136,7 @@ include hE in
 /-- **A perfect object vanishes on an open all of whose points satisfy the pointwise conditions
 for the bound `1`.** -/
 theorem isZero_of_forall_mem (U : X.Opens)
-    (hU : ∀ x ∈ U, x ∈ RingedSpace.cohomologyFiniteFreeLocus E ∧
+    (hU : ∀ x ∈ U, x ∈ RingedSpace.cohomologyFiniteFreeLocus.{u} E ∧
       (∀ n : ℤ, n ≠ 0 → Scheme.Modules.fiberRank
         ((DerivedCategory.homologyFunctor X.Modules n).obj E) x = 0) ∧
       Scheme.Modules.fiberRank ((DerivedCategory.homologyFunctor X.Modules 0).obj E) x < 1) :
@@ -192,7 +192,7 @@ theorem range_modificationChartComplement_subset :
       Set.range (S.complementOpens).ι := by
   rw [Scheme.Opens.range_ι]
   rintro _ ⟨x, rfl⟩
-  exact x.2
+  exact x.property
 
 /-- The part of the chart lying over `X ∖ Z` factors through `X ∖ Z`. -/
 theorem modificationChartComplement_fac :
@@ -342,7 +342,7 @@ theorem range_comp_subset_complementOpens (U : W.Opens)
     Set.range (U.ι ≫ modificationProjection S.a b) ⊆ Set.range (S.complementOpens).ι := by
   rw [Scheme.Opens.range_ι]
   rintro _ ⟨x, rfl⟩
-  exact hU x.1 x.2
+  exact hU x.val x.property
 
 /-- **Condition (2) of Situation 0GUJ for `π^* F`, the case of `P_p`.** If `F|_{X ∖ Z}` is zero, so
 is `(π^* F)|_U` for every open `U ⊆ W` lying over `X ∖ Z`. -/

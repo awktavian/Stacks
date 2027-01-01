@@ -53,19 +53,19 @@ private theorem HasRingHomProperty.of_comp_of
   · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := P) _
       (g.iSup_preimage_eq_top (iSup_affineOpens_eq_top S))]
     intro U
-    have hcomp := IsZariskiLocalAtTarget.restrict h U.1; rw [morphismRestrict_comp] at hcomp
-    exact this hcomp (IsZariskiLocalAtTarget.restrict hg U.1) inferInstance
+    have hcomp := IsZariskiLocalAtTarget.restrict h U.val; rw [morphismRestrict_comp] at hcomp
+    exact this hcomp (IsZariskiLocalAtTarget.restrict hg U.val) inferInstance
   wlog hY : IsAffine Y generalizing X Y
   · rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := P) _ (iSup_affineOpens_eq_top Y)]
     intro U
     exact this (by simpa only [morphismRestrict_ι_assoc] using
-      HasRingHomProperty.comp_of_isOpenImmersion P (f ⁻¹ᵁ U.1).ι (f ≫ g) h)
-      (HasRingHomProperty.comp_of_isOpenImmersion (Q := Q') P' U.1.ι g hg) inferInstance
+      HasRingHomProperty.comp_of_isOpenImmersion P (f ⁻¹ᵁ U.val).ι (f ≫ g) h)
+      (HasRingHomProperty.comp_of_isOpenImmersion (Q := Q') P' U.val.ι g hg) inferInstance
   wlog hX : IsAffine X generalizing X
   · rw [IsZariskiLocalAtSource.iff_of_iSup_eq_top (P := P) _ (iSup_affineOpens_eq_top X)]
     intro U
     exact this (by simpa only [Category.assoc] using
-      HasRingHomProperty.comp_of_isOpenImmersion P U.1.ι (f ≫ g) h) inferInstance
+      HasRingHomProperty.comp_of_isOpenImmersion P U.val.ι (f ≫ g) h) inferInstance
   rw [HasRingHomProperty.iff_of_isAffine (P := P)] at h ⊢
   rw [HasRingHomProperty.iff_of_isAffine (P := P')] at hg
   exact H _ _ h hg

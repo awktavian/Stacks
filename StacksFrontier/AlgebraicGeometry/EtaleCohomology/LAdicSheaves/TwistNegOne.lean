@@ -62,21 +62,21 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime]
-  {k : Type u} [Field k] (fX : X.1 ⟶ Spec (.of k)) [NeZero (ℓ : k)]
+  [IsNoetherian X.obj] [Fact ℓ.Prime]
+  {k : Type u} [Field k] (fX : X.obj ⟶ Spec (.of k)) [NeZero (ℓ : k)]
 
 variable (F : LAdicSheaf.{u, u + 1} B X ℓ)
 
 /-- **Level `n` of the Tate twist**: `𝓗om(μ_{ℓⁿ⁺¹}, Fₙ)` on Mathlib's small étale site. -/
-abbrev LAdicSheaf.twistNegOneLevel (n : ℕ) : EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.1 :=
-  Stacks.Kummer.twistNegOneModule.{u, 0} X.1 (ℓ ^ (n + 1)) (LAdicSheaf.etaleLevel B X ℓ F n)
+abbrev LAdicSheaf.twistNegOneLevel (n : ℕ) : EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1))) X.obj :=
+  Stacks.Kummer.twistNegOneModule.{u, 0} X.obj (ℓ ^ (n + 1)) (LAdicSheaf.etaleLevel B X ℓ F n)
 
 /-- `ℓ · ℓⁿ⁺¹ = ℓⁿ⁺²`. -/
 theorem mul_pow_succ_eq (ℓ n : ℕ) : ℓ * ℓ ^ (n + 1) = ℓ ^ (n + 1 + 1) := (pow_succ' ℓ (n + 1)).symm
@@ -84,64 +84,64 @@ theorem mul_pow_succ_eq (ℓ n : ℕ) : ℓ * ℓ ^ (n + 1) = ℓ ^ (n + 1 + 1) 
 /-- **The transition of the Tate twist** `𝓗om(μ_{ℓⁿ⁺²}, Fₙ₊₁) ⟶ 𝓗om(μ_{ℓⁿ⁺¹}, Fₙ)`. -/
 def LAdicSheaf.twistNegOneTransition (n : ℕ) :
     LAdicSheaf.twistNegOneLevel F (n + 1) ⟶
-      (etaleModuleRestrictScalars (levelCast ℓ n) X.1).obj (LAdicSheaf.twistNegOneLevel F n) :=
-  Stacks.Kummer.twistNegOneModuleTransition.{u, 0} X.1 ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1))
+      (etaleModuleRestrictScalars (levelCast ℓ n) X.obj).obj (LAdicSheaf.twistNegOneLevel F n) :=
+  Stacks.Kummer.twistNegOneModuleTransition.{u, 0} X.obj ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1))
     (mul_pow_succ_eq ℓ n) (LAdicSheaf.etaleLevel B X ℓ F n) fX
     (LAdicSheaf.etaleLevel B X ℓ F (n + 1)) (LAdicSheaf.etaleTransition B X ℓ F n)
 
 /-- **The tower `n ↦ 𝓗om(μ_{ℓⁿ⁺¹}, Fₙ)`** of sheaves of `ℤ_ℓ`-modules on Mathlib's small étale
 site, with the transitions of the Tate twist. -/
-def LAdicSheaf.twistNegOneTower : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.1 :=
+def LAdicSheaf.twistNegOneTower : ℕᵒᵖ ⥤ EtaleModules.{u, 0} ℤ_[ℓ] X.obj :=
   Functor.ofOpSequence
-    (X := fun n => (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.1).obj
+    (X := fun n => (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.obj).obj
       (LAdicSheaf.twistNegOneLevel F n))
-    (fun n => (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.1).map
+    (fun n => (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.obj).map
         (LAdicSheaf.twistNegOneTransition fX F n) ≫
       (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n)
-        (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.1).hom.app
+        (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.obj).hom.app
         (LAdicSheaf.twistNegOneLevel F n))
 
 /-- The map `n + 1 ⟶ n` of the twisted tower is the transition of the Tate twist, read over
 `ℤ_ℓ`. -/
 theorem LAdicSheaf.twistNegOneTower_map_succ (n : ℕ) :
     (LAdicSheaf.twistNegOneTower fX F).map (homOfLE (n.le_add_right 1)).op =
-      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.1).map
+      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.obj).map
           (LAdicSheaf.twistNegOneTransition fX F n) ≫
         (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n)
-          (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.1).hom.app
+          (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.obj).hom.app
           (LAdicSheaf.twistNegOneLevel F n) :=
   Functor.ofOpSequence_map_homOfLE_succ _ n
 
 /-- The levels of the twisted tower are killed by the powers of `ℓ`. -/
 theorem LAdicSheaf.twistNegOneTower_annihilated (n : ℕ) :
     ℓ ^ (n + 1) • 𝟙 (towerObj (LAdicSheaf.twistNegOneTower fX F) n) = 0 := by
-  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.1
-  show ℓ ^ (n + 1) • 𝟙 (R.obj (LAdicSheaf.twistNegOneLevel F n)) = 0
+  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.obj
+  change ℓ ^ (n + 1) • 𝟙 (R.obj (LAdicSheaf.twistNegOneLevel F n)) = 0
   rw [← R.map_id, ← R.map_nsmul,
-    zmodSheaf_nsmul_id X.1.smallEtaleTopology (ℓ ^ (n + 1)) (LAdicSheaf.twistNegOneLevel F n),
+    zmodSheaf_nsmul_id X.obj.smallEtaleTopology (ℓ ^ (n + 1)) (LAdicSheaf.twistNegOneLevel F n),
     R.map_zero]
 
 /-! ### Strictness, on stalks -/
 
 /-- The transition `Fₙ₊₁ ⟶ Fₙ` of `F` on Mathlib's site, read over `ℤ_ℓ`. -/
 abbrev LAdicSheaf.etaleLevelPadicTransition (n : ℕ) :
-    (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.1).obj
+    (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.obj).obj
         (LAdicSheaf.etaleLevel B X ℓ F (n + 1)) ⟶
-      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.1).obj
+      (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.obj).obj
         (LAdicSheaf.etaleLevel B X ℓ F n) :=
-  (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.1).map
+  (etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.obj).map
       (LAdicSheaf.etaleTransition B X ℓ F n) ≫
     (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n)
-      (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.1).hom.app
+      (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.obj).hom.app
       (LAdicSheaf.etaleLevel B X ℓ F n)
 
 /-- Multiplication by `ℓⁿ⁺¹` on `Fₙ₊₁` followed by the transition `Fₙ₊₁ ⟶ Fₙ` over `ℤ_ℓ` is
 zero. -/
 theorem LAdicSheaf.etaleLevelPadicTransition_condition (n : ℕ) :
     ((ℓ ^ (n + 1)) • 𝟙 ((etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))
-      X.1).obj (LAdicSheaf.etaleLevel B X ℓ F (n + 1)))) ≫
+      X.obj).obj (LAdicSheaf.etaleLevel B X ℓ F (n + 1)))) ≫
         LAdicSheaf.etaleLevelPadicTransition F n = 0 := by
-  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.1
+  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.obj
   rw [← R.map_id, ← R.map_nsmul, ← Category.assoc, ← R.map_comp,
     LAdicSheaf.etaleTransition_condition, R.map_zero, zero_comp]
 
@@ -149,7 +149,7 @@ theorem LAdicSheaf.etaleLevelPadicTransition_condition (n : ℕ) :
 def LAdicSheaf.etaleLevelPadicTransitionIsCokernel (n : ℕ) :
     IsColimit (CokernelCofork.ofπ (LAdicSheaf.etaleLevelPadicTransition F n)
       (LAdicSheaf.etaleLevelPadicTransition_condition F n)) := by
-  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.1
+  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.obj
   have h₁ := isColimitCoforkMapOfIsColimit' R (LAdicSheaf.etaleTransition_condition B X ℓ F n)
     (LAdicSheaf.etaleTransitionIsCokernel B X ℓ F n)
   have hf : R.map ((ℓ ^ (n + 1)) • 𝟙 (LAdicSheaf.etaleLevel B X ℓ F (n + 1))) =
@@ -157,7 +157,7 @@ def LAdicSheaf.etaleLevelPadicTransitionIsCokernel (n : ℕ) :
     rw [R.map_nsmul, R.map_id]
   exact isColimitCokernelCoforkCompIso _ (isColimitCokernelCoforkOfEq hf _ h₁)
     (e := (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1))
-      (levelCast ℓ n) (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.1).hom.app
+      (levelCast ℓ n) (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.obj).hom.app
         (LAdicSheaf.etaleLevel B X ℓ F n)) inferInstance
 
 /-- Exactness and surjectivity transfer along bijections of the terms commuting with the maps. -/
@@ -252,7 +252,7 @@ private theorem exact_map_sheafFiber_iff_nsmul {S : Scheme.{u}}
 
 section Point
 
-variable (Φ : Point.{u + 1} X.1.smallEtaleTopology) {U₀ : X.1.Etale} (u₀ : Φ.fiber.obj U₀)
+variable (Φ : Point.{u + 1} X.obj.smallEtaleTopology) {U₀ : X.obj.Etale} (u₀ : Φ.fiber.obj U₀)
 
 /-- **The transitions of `F` on stalks** are surjective with kernel `ℓⁿ⁺¹` times the stalk. -/
 private theorem LAdicSheaf.etaleLevelPadicTransition_fiber (n : ℕ) :
@@ -299,27 +299,27 @@ theorem LAdicSheaf.twistNegOneTower_fiber (n : ℕ) :
   have hζ' : IsPrimitiveRoot (ζ ^ ℓ) (ℓ ^ (n + 1)) := hζ.pow (NeZero.pos (ℓ ^ (n + 1 + 1))) hN.symm
   let G' := LAdicSheaf.etaleLevel B X ℓ F (n + 1)
   let G := LAdicSheaf.etaleLevel B X ℓ F n
-  let R' := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.1
-  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.1
-  let M' := Stacks.Kummer.rootsOfUnityModule.{u, 0} X.1 (ℓ ^ (n + 1 + 1))
-  let Mr := (sheafCompose X.1.smallEtaleTopology
-    (Stacks.Kummer.zmodRestrict.{u, 0} ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)).obj
-      (Stacks.Kummer.rootsOfUnityModule.{u, 0} X.1 (ℓ ^ (n + 1)))
-  let p := Stacks.Kummer.rootsOfUnityModulePowMap.{u, 0} X.1 ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN
-  let pair₁ : ∀ U : X.1.Etale, ToType ((R'.obj (LAdicSheaf.twistNegOneLevel F (n + 1))).obj.obj
+  let R' := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) X.obj
+  let R := etaleModuleRestrictScalars (PadicInt.toZModPow (p := ℓ) (n + 1)) X.obj
+  let M' := Stacks.Kummer.rootsOfUnityModule.{u, 0} X.obj (ℓ ^ (n + 1 + 1))
+  let Mr := (sheafCompose X.obj.smallEtaleTopology
+    (Stacks.Kummer.zmodRestrict.{u + 1} ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN)).obj
+      (Stacks.Kummer.rootsOfUnityModule.{u, 0} X.obj (ℓ ^ (n + 1)))
+  let p := Stacks.Kummer.rootsOfUnityModulePowMap.{u, 0} X.obj ℓ (ℓ ^ (n + 1)) (ℓ ^ (n + 1 + 1)) hN
+  let pair₁ : ∀ U : X.obj.Etale, ToType ((R'.obj (LAdicSheaf.twistNegOneLevel F (n + 1))).obj.obj
       (op U)) → ToType (M'.obj.obj (op U)) → ToType ((R'.obj G').obj.obj (op U)) :=
-    fun U α s => Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.1 _ G' U α s
-  have hpair₁ : ∀ {U W : X.1.Etale} (g : W ⟶ U) α s, pair₁ W
+    fun U α s => Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.obj _ G' U α s
+  have hpair₁ : ∀ {U W : X.obj.Etale} (g : W ⟶ U) α s, pair₁ W
       ((R'.obj (LAdicSheaf.twistNegOneLevel F (n + 1))).obj.map g.op α) (M'.obj.map g.op s) =
         (R'.obj G').obj.map g.op (pair₁ U α s) := fun g α s =>
-    Stacks.Kummer.twistNegOneModulePairing_naturality.{u, 0} X.1 _ G' g α s
-  let pair₀ : ∀ U : X.1.Etale, ToType ((R.obj (LAdicSheaf.twistNegOneLevel F n)).obj.obj
+    Stacks.Kummer.twistNegOneModulePairing_naturality.{u, 0} X.obj _ G' g α s
+  let pair₀ : ∀ U : X.obj.Etale, ToType ((R.obj (LAdicSheaf.twistNegOneLevel F n)).obj.obj
       (op U)) → ToType (Mr.obj.obj (op U)) → ToType ((R.obj G).obj.obj (op U)) :=
-    fun U α s => Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.1 _ G U α s
-  have hpair₀ : ∀ {U W : X.1.Etale} (g : W ⟶ U) α s, pair₀ W
+    fun U α s => Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.obj _ G U α s
+  have hpair₀ : ∀ {U W : X.obj.Etale} (g : W ⟶ U) α s, pair₀ W
       ((R.obj (LAdicSheaf.twistNegOneLevel F n)).obj.map g.op α) (Mr.obj.map g.op s) =
         (R.obj G).obj.map g.op (pair₀ U α s) := fun g α s =>
-    Stacks.Kummer.twistNegOneModulePairing_naturality.{u, 0} X.1 _ G g α s
+    Stacks.Kummer.twistNegOneModulePairing_naturality.{u, 0} X.obj _ G g α s
   let r' : ToType (M'.obj.obj (op V)) :=
     Stacks.Kummer.sliceRootSection.{u, 0} V κ hζ (Over.mk (𝟙 V)) 1
   let r : ToType (Mr.obj.obj (op V)) :=
@@ -335,14 +335,14 @@ theorem LAdicSheaf.twistNegOneTower_fiber (n : ℕ) :
   rw [LAdicSheaf.twistNegOneTower_map_succ]
   let τH := R'.map (LAdicSheaf.twistNegOneTransition fX F n) ≫
     (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (p := ℓ) (n + 1 + 1)) (levelCast ℓ n)
-      (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.1).hom.app
+      (PadicInt.toZModPow (p := ℓ) (n + 1)) (toZModPow_succ_comp ℓ n) X.obj).hom.app
       (LAdicSheaf.twistNegOneLevel F n)
-  show Function.Surjective (Φ.presheafFiber.map τH.hom) ∧
+  change Function.Surjective (Φ.presheafFiber.map τH.hom) ∧
     ∀ x, Φ.presheafFiber.map τH.hom x = 0 → ∃ z, ℓ ^ (n + 1) • z = x
   obtain ⟨hsurj, hex⟩ := LAdicSheaf.etaleLevelPadicTransition_fiber F Φ n
   exact surjective_and_exact_of_fiberPairing Φ pair₁ hpair₁ pair₀ hpair₀
-    (fun U => (Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.1 _ G' U).map_add₂)
-    (fun U => (Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.1 _ G U).map_add₂)
+    (fun U => (Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.obj _ G' U).map_add₂)
+    (fun U => (Stacks.Kummer.twistNegOneModulePairing.{u, 0} X.obj _ G U).map_add₂)
     τH.hom p.hom (LAdicSheaf.etaleLevelPadicTransition F n).hom
     (fun U α s => Stacks.Kummer.twistNegOneModulePairing_transition.{u} ℓ _ _
       hN fX G G' (LAdicSheaf.etaleTransition B X ℓ F n) U α s)
@@ -355,9 +355,9 @@ quotients by `ℓⁿ⁺¹`, as checked on the stalks at the residue geometric po
 theorem LAdicSheaf.twistNegOneTower_isStrict :
     IsStrict (LAdicSheaf.twistNegOneTower fX F) ℓ := by
   refine IsStrict.of_isCokernel (LAdicSheaf.twistNegOneTower_annihilated fX F) (fun n => ?_)
-  have hP := isConservativeFamilyOfPoints_residueGeometricPoints.{u, 0} X.1
+  have hP := isConservativeFamilyOfPoints_residueGeometricPoints.{u, 0} X.obj
   have := Stacks.Kummer.preservesFilteredColimitsOfSize_forget_moduleCat.{u + 1, u} ℤ_[ℓ]
-  have hfib : ∀ Φ : (residueGeometricPoints.{u, 0} X.1).FullSubcategory,
+  have hfib : ∀ Φ : (residueGeometricPoints.{u, 0} X.obj).FullSubcategory,
       Function.Surjective (Φ.obj.presheafFiber.map
         ((LAdicSheaf.twistNegOneTower fX F).map (homOfLE (n.le_add_right 1)).op).hom) ∧
       ∀ x, Φ.obj.presheafFiber.map
@@ -365,7 +365,7 @@ theorem LAdicSheaf.twistNegOneTower_isStrict :
         ∃ z, ℓ ^ (n + 1) • z = x := by
     rintro ⟨_, ⟨x⟩⟩
     exact LAdicSheaf.twistNegOneTower_fiber fX F _
-      (U₀ := Scheme.Etale.mk (𝟙 X.1)) (ULift.up (Over.homMk (residueGeometricPoint X.1 x))) n
+      (U₀ := Scheme.Etale.mk (𝟙 X.obj)) (ULift.up (Over.homMk (residueGeometricPoint X.obj x))) n
   let S := ShortComplex.mk _ _
     (nsmul_id_comp_eq_zero (LAdicSheaf.twistNegOneTower_annihilated fX F) n)
   have hS : S.Exact := by
@@ -379,15 +379,15 @@ theorem LAdicSheaf.twistNegOneTower_isStrict :
 /-! ### The ℓ-adic sheaf `F(-1)` -/
 
 /-- The identity of sections, from level `n` of the ℓ-adic sheaf of the twisted tower. -/
-def LAdicSheaf.strictTowerLevelTwistHomApp (n : ℕ) (U : (SmallEtale B X.1 X.property)ᵒᵖ) :
+def LAdicSheaf.strictTowerLevelTwistHomApp (n : ℕ) (U : (SmallEtale B X.obj X.property)ᵒᵖ) :
     (strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
         (LAdicSheaf.twistNegOneTower_isStrict fX F) n).obj.obj U ⟶
-      ((SmallEtale.sheafEquiv B X.1 X.property
+      ((SmallEtale.sheafEquiv B X.obj X.property
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
           (LAdicSheaf.twistNegOneLevel F n)).obj.obj U :=
   ModuleCat.ofHom (X := (strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
         (LAdicSheaf.twistNegOneTower_isStrict fX F) n).obj.obj U)
-    (Y := ((SmallEtale.sheafEquiv B X.1 X.property
+    (Y := ((SmallEtale.sheafEquiv B X.obj X.property
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
           (LAdicSheaf.twistNegOneLevel F n)).obj.obj U)
     { toFun := fun x => x
@@ -395,18 +395,18 @@ def LAdicSheaf.strictTowerLevelTwistHomApp (n : ℕ) (U : (SmallEtale B X.1 X.pr
       map_smul' := fun c x =>
         (zmod_smul_eq_val_nsmul (M := ToType ((strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
         (LAdicSheaf.twistNegOneTower_isStrict fX F) n).obj.obj U)) c x).trans
-          (zmod_smul_eq_val_nsmul (M := ToType (((SmallEtale.sheafEquiv B X.1 X.property
+          (zmod_smul_eq_val_nsmul (M := ToType (((SmallEtale.sheafEquiv B X.obj X.property
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
           (LAdicSheaf.twistNegOneLevel F n)).obj.obj U)) c x).symm }
 
 /-- The identity of sections, to level `n` of the ℓ-adic sheaf of the twisted tower. -/
-def LAdicSheaf.strictTowerLevelTwistInvApp (n : ℕ) (U : (SmallEtale B X.1 X.property)ᵒᵖ) :
-    ((SmallEtale.sheafEquiv B X.1 X.property
+def LAdicSheaf.strictTowerLevelTwistInvApp (n : ℕ) (U : (SmallEtale B X.obj X.property)ᵒᵖ) :
+    ((SmallEtale.sheafEquiv B X.obj X.property
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
           (LAdicSheaf.twistNegOneLevel F n)).obj.obj U ⟶
       (strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
         (LAdicSheaf.twistNegOneTower_isStrict fX F) n).obj.obj U :=
-  ModuleCat.ofHom (X := ((SmallEtale.sheafEquiv B X.1 X.property
+  ModuleCat.ofHom (X := ((SmallEtale.sheafEquiv B X.obj X.property
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
           (LAdicSheaf.twistNegOneLevel F n)).obj.obj U)
     (Y := (strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
@@ -414,7 +414,7 @@ def LAdicSheaf.strictTowerLevelTwistInvApp (n : ℕ) (U : (SmallEtale B X.1 X.pr
     { toFun := fun x => x
       map_add' := fun _ _ => rfl
       map_smul' := fun c x =>
-        (zmod_smul_eq_val_nsmul (M := ToType (((SmallEtale.sheafEquiv B X.1 X.property
+        (zmod_smul_eq_val_nsmul (M := ToType (((SmallEtale.sheafEquiv B X.obj X.property
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
           (LAdicSheaf.twistNegOneLevel F n)).obj.obj U)) c x).trans
           (zmod_smul_eq_val_nsmul (M := ToType ((strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
@@ -426,7 +426,8 @@ def LAdicSheaf.strictTowerLevelTwistInvApp (n : ℕ) (U : (SmallEtale B X.1 X.pr
 def LAdicSheaf.strictTowerLevelTwistIso (n : ℕ) :
     strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
         (LAdicSheaf.twistNegOneTower_isStrict fX F) n ≅
-      (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
+      (SmallEtale.sheafEquiv B X.obj X.property
+          (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))).inverse.obj
         (LAdicSheaf.twistNegOneLevel F n) where
   hom := ⟨{ app := LAdicSheaf.strictTowerLevelTwistHomApp fX F n
             naturality := fun _ _ _ => rfl }⟩
@@ -440,13 +441,13 @@ variable {F} in
 the site of Stacks 021B. -/
 theorem LAdicSheaf.isFiniteTypeLocallyConstant_strictTowerLevel_twist (hF : F.IsLisse) (n : ℕ) :
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (n + 1)))
-      (SmallEtale.topology B X.1 X.property)
+      (SmallEtale.topology B X.obj X.property)
       (strictTowerLevel (LAdicSheaf.twistNegOneTower fX F)
         (LAdicSheaf.twistNegOneTower_isStrict fX F) n) := by
-  have : ∀ U : X.1.Etale, HasWeakSheafify (X.1.smallEtaleTopology.over U)
+  have : ∀ U : X.obj.Etale, HasWeakSheafify (X.obj.smallEtaleTopology.over U)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) := fun U =>
     have := Stacks.ConstantSheaf.hasSheafify_over_moduleCat_of_univLE.{u + 1, u, 0, u + 1}
-      X.1.smallEtaleTopology (ZMod (ℓ ^ (n + 1))) U
+      X.obj.smallEtaleTopology (ZMod (ℓ ^ (n + 1))) U
     inferInstance
   have h1 := LAdicSheaf.isFiniteTypeLocallyConstant_level_of_isLisse F hF n
   have h2 := (SmallEtale.isFiniteTypeLocallyConstant_sheafEquiv_functor_iff B X

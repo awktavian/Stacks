@@ -62,13 +62,13 @@ variable {S : Scheme.{u}} (ℐ : S.IdealSheafData)
 
 /-- The restriction map `Γ(S, V) ⟶ Γ(S, U)` of the structure sheaf along an inclusion `U ≤ V` of
 affine opens. -/
-abbrev sheafRestrict {U V : S.affineOpens} (h : U ≤ V) : Γ(S, V.1) ⟶ Γ(S, U.1) :=
+abbrev sheafRestrict {U V : S.affineOpens} (h : U ≤ V) : Γ(S, V.val) ⟶ Γ(S, U.val) :=
   S.presheaf.map (homOfLE h).op
 
 /-- `Spec` of the restriction map between two affine opens is an open immersion. -/
 instance isOpenImmersion_Spec_map_sheafRestrict {U V : S.affineOpens} (h : U ≤ V) :
     IsOpenImmersion (Spec.map (sheafRestrict h)) :=
-  AlgebraicGeometry.Scheme.isOpenImmersion_Spec_map_presheaf_map U.2 V.2 h
+  AlgebraicGeometry.Scheme.isOpenImmersion_Spec_map_presheaf_map U.property V.property h
 
 /-- The homomorphism of graded Rees algebras induced by the restriction map of the structure
 sheaf. -/
@@ -79,32 +79,33 @@ def reesRestrict {U V : S.affineOpens} (h : U ≤ V) :
 /-- The restriction homomorphism of Rees algebras is coefficientwise restriction of sections. -/
 @[simp]
 theorem coe_reesRestrict {U V : S.affineOpens} (h : U ≤ V) (f : reesAlgebra (ℐ.ideal V)) :
-    ((reesRestrict ℐ h f : reesAlgebra (ℐ.ideal U)) : Γ(S, U.1)[X]) =
-      Polynomial.map (sheafRestrict h).hom (f : Γ(S, V.1)[X]) :=
+    ((reesRestrict ℐ h f : reesAlgebra (ℐ.ideal U)) : Γ(S, U.val)[X]) =
+      Polynomial.map (sheafRestrict h).hom (f : Γ(S, V.val)[X]) :=
   rfl
 
 /-- The degree-zero identification of the Rees algebra over an affine open: `Γ(S, U)` is the
 degree-zero part of `Γ(S, U)[ℐ(U)t]`. -/
-def reesBase (U : S.affineOpens) : Γ(S, U.1) ⟶ CommRingCat.of ↥(reesGrading (ℐ.ideal U) 0) :=
-  CommRingCat.ofHom (algebraMap Γ(S, U.1) ↥(reesGrading (ℐ.ideal U) 0))
+def reesBase (U : S.affineOpens) : Γ(S, U.val) ⟶ CommRingCat.of ↥(reesGrading (ℐ.ideal U) 0) :=
+  CommRingCat.ofHom (algebraMap Γ(S, U.val) ↥(reesGrading (ℐ.ideal U) 0))
 
 /-- The degree-zero identification sends a section to the corresponding constant polynomial. -/
 @[simp]
-theorem coe_reesBase_apply (U : S.affineOpens) (a : Γ(S, U.1)) :
+theorem coe_reesBase_apply (U : S.affineOpens) (a : Γ(S, U.val)) :
     ((((reesBase ℐ U).hom a : ↥(reesGrading (ℐ.ideal U) 0)) :
-        ↥(reesAlgebra (ℐ.ideal U))) : Γ(S, U.1)[X]) = Polynomial.C a := by
-  rw [show (reesBase ℐ U).hom a = algebraMap Γ(S, U.1) ↥(reesGrading (ℐ.ideal U) 0) a from rfl,
+        ↥(reesAlgebra (ℐ.ideal U))) : Γ(S, U.val)[X]) = Polynomial.C a := by
+  rw [show (reesBase ℐ U).hom a = algebraMap Γ(S, U.val) ↥(reesGrading (ℐ.ideal U) 0) a from rfl,
     SetLike.GradeZero.coe_algebraMap]
   simp
 
 /-- The restriction homomorphism of Rees algebras factors through the base change of the Rees
 algebra along `Γ(S, V) ⟶ Γ(S, U)`. -/
 private theorem reesRestrict_eq_comp_includeRight {U V : S.affineOpens} (h : U ≤ V)
-    [Algebra Γ(S, V.1) Γ(S, U.1)] (halg : algebraMap Γ(S, V.1) Γ(S, U.1) = (sheafRestrict h).hom)
-    (hK : (ℐ.ideal V).map (algebraMap Γ(S, V.1) Γ(S, U.1)) = ℐ.ideal U) :
+    [Algebra Γ(S, V.val) Γ(S, U.val)]
+        (halg : algebraMap Γ(S, V.val) Γ(S, U.val) = (sheafRestrict h).hom)
+    (hK : (ℐ.ideal V).map (algebraMap Γ(S, V.val) Γ(S, U.val)) = ℐ.ideal U) :
     reesRestrict ℐ h =
       (reesBaseChangeGradedHom (ℐ.ideal V) (ℐ.ideal U) hK).comp
-        (includeRight (reesGrading (ℐ.ideal V)) Γ(S, U.1)) := by
+        (includeRight (reesGrading (ℐ.ideal V)) Γ(S, U.val)) := by
   rw [reesRestrict, reesGradedMap_congr (sheafRestrict h).hom (ℐ.ideal V) (ℐ.ideal U) _
     halg.symm hK]
   exact GradedRingHom.ext fun y ↦ (reesBaseChange_one_tmul _ _ hK y).symm
@@ -114,8 +115,8 @@ image under `Stacks.Blowup.reesRestrict` of the irrelevant ideal of the Rees alg
 theorem reesIrrelevant_le {U V : S.affineOpens} (h : U ≤ V) :
     irrelevant (reesGrading (ℐ.ideal U)) ≤
       (irrelevant (reesGrading (ℐ.ideal V))).map (reesRestrict ℐ h) := by
-  let _ : Algebra Γ(S, V.1) Γ(S, U.1) := (sheafRestrict h).hom.toAlgebra
-  have hK : (ℐ.ideal V).map (algebraMap Γ(S, V.1) Γ(S, U.1)) = ℐ.ideal U := ℐ.map_ideal h
+  let _ : Algebra Γ(S, V.val) Γ(S, U.val) := (sheafRestrict h).hom.toAlgebra
+  have hK : (ℐ.ideal V).map (algebraMap Γ(S, V.val) Γ(S, U.val)) = ℐ.ideal U := ℐ.map_ideal h
   have hfe := reesRestrict_eq_comp_includeRight ℐ h rfl hK
   rw [hfe]
   exact irrelevant_le_map_comp (irrelevant_le_map _ _)
@@ -126,14 +127,14 @@ theorem reesIrrelevant_le {U V : S.affineOpens} (h : U ≤ V) :
 @[stacks 01NO "open immersion, for the Rees algebra of a quasi-coherent ideal sheaf"]
 theorem isOpenImmersion_proj_map_reesRestrict {U V : S.affineOpens} (h : U ≤ V) :
     IsOpenImmersion (Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)) := by
-  let _ : Algebra Γ(S, V.1) Γ(S, U.1) := (sheafRestrict h).hom.toAlgebra
-  have hK : (ℐ.ideal V).map (algebraMap Γ(S, V.1) Γ(S, U.1)) = ℐ.ideal U := ℐ.map_ideal h
-  have _ : Module.Flat Γ(S, V.1) Γ(S, U.1) :=
-    AlgebraicGeometry.Scheme.flat_presheaf_map_of_isAffineOpen U.2 V.2 h
-  have _ : IsOpenImmersion (Spec.map (ofHom (algebraMap Γ(S, V.1) Γ(S, U.1)))) :=
+  let _ : Algebra Γ(S, V.val) Γ(S, U.val) := (sheafRestrict h).hom.toAlgebra
+  have hK : (ℐ.ideal V).map (algebraMap Γ(S, V.val) Γ(S, U.val)) = ℐ.ideal U := ℐ.map_ideal h
+  have _ : Module.Flat Γ(S, V.val) Γ(S, U.val) :=
+    AlgebraicGeometry.Scheme.flat_presheaf_map_of_isAffineOpen U.property V.property h
+  have _ : IsOpenImmersion (Spec.map (ofHom (algebraMap Γ(S, V.val) Γ(S, U.val)))) :=
     isOpenImmersion_Spec_map_sheafRestrict h
   have hfe := reesRestrict_eq_comp_includeRight ℐ h rfl hK
-  exact isOpenImmersion_map_of_baseChange (reesGrading (ℐ.ideal V)) Γ(S, U.1)
+  exact isOpenImmersion_map_of_baseChange (reesGrading (ℐ.ideal V)) Γ(S, U.val)
     (reesIrrelevant_le ℐ h)
     (irrelevant_le_reesBaseChangeGradedHom (ℐ.ideal V) (ℐ.ideal U) hK)
     (irrelevant_le_reesBaseChangeGradedHomSymm (ℐ.ideal V) (ℐ.ideal U) hK)
@@ -144,24 +145,24 @@ attribute [local instance] isOpenImmersion_proj_map_reesRestrict
 
 section Aux
 
-variable {U V : S.affineOpens} (h : U ≤ V) [Algebra Γ(S, V.1) Γ(S, U.1)]
-  [Module.Flat Γ(S, V.1) Γ(S, U.1)]
-  [IsOpenImmersion (Spec.map (ofHom (algebraMap Γ(S, V.1) Γ(S, U.1))))]
-  (halg : algebraMap Γ(S, V.1) Γ(S, U.1) = (sheafRestrict h).hom)
+variable {U V : S.affineOpens} (h : U ≤ V) [Algebra Γ(S, V.val) Γ(S, U.val)]
+  [Module.Flat Γ(S, V.val) Γ(S, U.val)]
+  [IsOpenImmersion (Spec.map (ofHom (algebraMap Γ(S, V.val) Γ(S, U.val))))]
+  (halg : algebraMap Γ(S, V.val) Γ(S, U.val) = (sheafRestrict h).hom)
 
 include halg in
 /-- The image of the comparison morphism of charts, read in `Spec Γ(S, V)`: it is the preimage of
 the open subscheme `Spec Γ(S, U)` under the structure morphism of `Proj (Γ(S, V)[ℐ(V)t])`, for an
 algebra structure of `Γ(S, U)` over `Γ(S, V)` given by the restriction map. -/
 theorem opensRange_proj_map_reesRestrict_aux
-    (hK : (ℐ.ideal V).map (algebraMap Γ(S, V.1) Γ(S, U.1)) = ℐ.ideal U) :
+    (hK : (ℐ.ideal V).map (algebraMap Γ(S, V.val) Γ(S, U.val)) = ℐ.ideal U) :
     (Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).opensRange =
       (Proj.toSpecZero (reesGrading (ℐ.ideal V)) ≫ Spec.map (reesBase ℐ V)) ⁻¹ᵁ
-        (Spec.map (ofHom (algebraMap Γ(S, V.1) Γ(S, U.1)))).opensRange := by
+        (Spec.map (ofHom (algebraMap Γ(S, V.val) Γ(S, U.val)))).opensRange := by
   have hfe := reesRestrict_eq_comp_includeRight ℐ h halg hK
   exact @Proj.opensRange_eq_preimage_of_isPullback _ _ _ _ _ _ _ _ _
     (isOpenImmersion_proj_map_reesRestrict ℐ h)
-    (isPullback_map_of_baseChange (reesGrading (ℐ.ideal V)) Γ(S, U.1)
+    (isPullback_map_of_baseChange (reesGrading (ℐ.ideal V)) Γ(S, U.val)
       (reesIrrelevant_le ℐ h)
       (irrelevant_le_reesBaseChangeGradedHom (ℐ.ideal V) (ℐ.ideal U) hK)
       (irrelevant_le_reesBaseChangeGradedHomSymm (ℐ.ideal V) (ℐ.ideal U) hK)
@@ -177,14 +178,14 @@ theorem opensRange_proj_map_reesRestrict {U V : S.affineOpens} (h : U ≤ V) :
     Stacks.RelativeProj.chartToOpen (fun W : S.affineOpens ↦ reesGrading (ℐ.ideal W)) V
         (reesBase ℐ V) ⁻¹ᵁ (S.homOfLE h).opensRange =
       (Proj.map (reesRestrict ℐ h) (reesIrrelevant_le ℐ h)).opensRange := by
-  let _ : Algebra Γ(S, V.1) Γ(S, U.1) := (sheafRestrict h).hom.toAlgebra
-  have hK : (ℐ.ideal V).map (algebraMap Γ(S, V.1) Γ(S, U.1)) = ℐ.ideal U := ℐ.map_ideal h
-  have _ : Module.Flat Γ(S, V.1) Γ(S, U.1) :=
-    AlgebraicGeometry.Scheme.flat_presheaf_map_of_isAffineOpen U.2 V.2 h
-  have _ : IsOpenImmersion (Spec.map (ofHom (algebraMap Γ(S, V.1) Γ(S, U.1)))) :=
+  let _ : Algebra Γ(S, V.val) Γ(S, U.val) := (sheafRestrict h).hom.toAlgebra
+  have hK : (ℐ.ideal V).map (algebraMap Γ(S, V.val) Γ(S, U.val)) = ℐ.ideal U := ℐ.map_ideal h
+  have _ : Module.Flat Γ(S, V.val) Γ(S, U.val) :=
+    AlgebraicGeometry.Scheme.flat_presheaf_map_of_isAffineOpen U.property V.property h
+  have _ : IsOpenImmersion (Spec.map (ofHom (algebraMap Γ(S, V.val) Γ(S, U.val)))) :=
     isOpenImmersion_Spec_map_sheafRestrict h
   have hsq : (Stacks.RelativeProj.isAffineOpen U).isoSpec.inv ≫ S.homOfLE h =
-      Spec.map (ofHom (algebraMap Γ(S, V.1) Γ(S, U.1))) ≫
+      Spec.map (ofHom (algebraMap Γ(S, V.val) Γ(S, U.val))) ≫
         (Stacks.RelativeProj.isAffineOpen V).isoSpec.inv :=
     Stacks.RelativeProj.isoSpec_inv_homOfLE (Stacks.RelativeProj.isAffineOpen U)
       (Stacks.RelativeProj.isAffineOpen V) h
@@ -216,7 +217,7 @@ def reesData : Stacks.RelativeProj.Data (fun U : S.affineOpens ↦ reesGrading (
     rw [coe_reesRestrict]
     refine Eq.trans ?_ Polynomial.map_id
     congr 1
-    exact congrArg CommRingCat.Hom.hom (S.presheaf.map_id (Opposite.op (U.1 : S.Opens)))
+    exact congrArg CommRingCat.Hom.hom (S.presheaf.map_id (Opposite.op (U.val : S.Opens)))
   restrict_comp hUV hVW := by
     refine GradedRingHom.ext fun f ↦ Subtype.ext ?_
     rw [coe_reesRestrict]
@@ -255,7 +256,7 @@ instance (U : S.affineOpens) : IsOpenImmersion (blowUpChart ℐ U) :=
   stacks 0804 "the canonical identification of b⁻¹(U) with Proj of the Rees algebra"]
 theorem isPullback_blowUpChart (U : S.affineOpens) :
     IsPullback (Stacks.RelativeProj.chartToOpen (fun W : S.affineOpens ↦ reesGrading (ℐ.ideal W))
-      U (reesBase ℐ U)) (blowUpChart ℐ U) U.1.ι (blowUpToBase ℐ) :=
+      U (reesBase ℐ U)) (blowUpChart ℐ U) U.val.ι (blowUpToBase ℐ) :=
   (reesData ℐ).isPullback_chartι U
 
 /-- The charts cover the blowup. -/

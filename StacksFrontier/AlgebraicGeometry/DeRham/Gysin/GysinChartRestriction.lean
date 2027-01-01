@@ -263,8 +263,8 @@ theorem IsCutOutByEquationsOn.morphismRestrict {i : Z ⟶ X} {W : X.Opens} {I : 
     have hUW : W.ι ''ᵁ U ≤ W := W.ι_image_le U
     have ha' : (i.app (W.ι ''ᵁ U)) a = 0 :=
       eq_zero_of_map_eqToHom_eq_zero _ ((app_morphismRestrict_apply i W U a).symm.trans ha)
-    have hx' : (x.1 : X) ∈ W.ι ''ᵁ U := (Scheme.Opens.mem_ι_image_iff W).2 hx
-    obtain ⟨V₀, hV₀, hxV₀, c, hc⟩ := h.exists_eq_sum (W.ι ''ᵁ U) hUW a ha' x.1 hx'
+    have hx' : (x.val : X) ∈ W.ι ''ᵁ U := (Scheme.Opens.mem_ι_image_iff W).2 hx
+    obtain ⟨V₀, hV₀, hxV₀, c, hc⟩ := h.exists_eq_sum (W.ι ''ᵁ U) hUW a ha' x.val hx'
     have hVeq : W.ι ''ᵁ (W.ι ⁻¹ᵁ V₀) = V₀ := by
       rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι, inf_eq_right]
       exact hV₀.trans hUW

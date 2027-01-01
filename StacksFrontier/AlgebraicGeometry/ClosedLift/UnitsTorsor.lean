@@ -121,7 +121,8 @@ does not see through `AlgebraicGeometry.Scheme.ringCatSheaf`. -/
 @[ega "IV 21.13.13" "special case", sga "4½ Cycle 1.1.6"]
 def generatorTorsorOfIsInvertible (X : Scheme.{u})
     (L : SheafOfModules.{u} X.ringCatSheaf)
-    (hL : _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : _root_.AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+        X.ringCatSheaf.property L) :
     GeneratorTorsor X.toRingedSpace L := by
   have rankOne : _root_.AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank
       (R := X.ringCatSheaf) L 1 :=

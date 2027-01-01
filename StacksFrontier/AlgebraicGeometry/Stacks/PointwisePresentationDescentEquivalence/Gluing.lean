@@ -18,6 +18,10 @@ descent functor.
   `[U/_pR]` glued from it.
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.isEquivalence_spaceQuasicoherentRestriction
+attribute [local instance] AlgebraicGeometry.Stack.isIso_nestedComparison
+attribute [local instance] AlgebraicGeometry.Stack.isIso_spaceEtaleInverseImageComparison
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -198,7 +202,7 @@ end Datum
 section TransitionTransport
 
 variable {A : AlgebraicSpaces C S hS} {G : GroupoidInAlgebraicSpaces C S hS A}
-  {F' : Space.Modules.{u, u} C S hS G.objects.1 G.objects.2}
+  {F' : Space.Modules.{u, u} C S hS G.objects.obj G.objects.property}
   (Q : Space.QuasicoherentModule C S hS G) (e : F' ≅ Q.F.obj)
 
 /-- The transition of `Q` transported to `F'` along `e : F' ≅ Q.F`. -/
@@ -315,9 +319,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (p : 𝒰 ⥤ BigFppfOver B S hS) (q : 𝒱 ⥤ BigFppfOver B S hS) (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids) (hr : r.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
 
 /-- **The comparison map of the triangle `a ⋙ 𝟭 = a` whiskered by `K`** is the comparison map of
 the strictly commuting triangle `a ⋙ (K ⋙ 𝟭) = a ⋙ (K ⋙ 𝟭)`. -/
@@ -325,14 +329,14 @@ theorem comparisonAlgebraicSpacesModules_whiskerTriangleIso_rightUnitor (a : �
     (aSpace : U ⟶ V) (hf : p.IsFibredOneMorphism r (a ⋙ K))
     (hg : q.IsFibredOneMorphism r (𝟭 _ ⋙ K)) (hf' : p.IsFibredOneMorphism r (a ⋙ (K ⋙ 𝟭 _)))
     (hg' : q.IsFibredOneMorphism r (K ⋙ 𝟭 _))
-    (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+    (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
     (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj ((a ⋙ K).obj X)))
       ((whiskerTriangleIso K a a (𝟭 _) (Functor.rightUnitor a)).inv.app X))
     (hφ' : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj ((a ⋙ (K ⋙ 𝟭 _)).obj X)))
       ((Iso.refl (a ⋙ (K ⋙ 𝟭 _))).inv.app X))
-    (hab : ∀ Z : CostructuredArrow yoneda U.1,
-      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+    (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
         (ha.hom.app Z))
     (ℱ : inheritedEtaleModules B S hS r hr) :
     comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a (a ⋙ K) (𝟭 _ ⋙ K) hf hg

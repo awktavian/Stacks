@@ -74,35 +74,35 @@ theorem finiteProjectiveLocalCharSeries_eq_det_functorRep (Z : B.Scheme)
     (e : (SmallEtale.sheafEquiv B Z.obj Z.property (ModuleCat.{u + 1} Λ)).functor.obj FZ ≅
       C.descentSheaf.{u, 0, 0, 0} Λ E ρ)
     {r : ℕ} (bE : E ≃ₗ[Λ] (Fin r → Λ)) (x : closedPoints Z.obj)
-    (a : (geometricPointAt Z.obj x.1).source ⟶ C.cover.left)
-    (ha : a ≫ C.cover.hom = (geometricPointAt Z.obj x.1).hom) :
-    haveI := finite_residueField fZ x.1 x.2
+    (a : (geometricPointAt Z.obj x.val).source ⟶ C.cover.left)
+    (ha : a ≫ C.cover.hom = (geometricPointAt Z.obj x.val).hom) :
+    haveI := finite_residueField fZ x.val x.property
     finiteProjectiveLocalCharSeries B Z Λ FZ fZ hfin hproj x =
-      (1 - (PowerSeries.X : PowerSeries Λ) ^ residueDegree fZ x.1 •
+      (1 - (PowerSeries.X : PowerSeries Λ) ^ residueDegree fZ x.val •
         (functorRep (twistFunctor (ZMod (ℓ ^ M)) H Λ E ρ) (groupRingRankOneEquiv ℓ M H)
           (twistBasis ℓ M H Λ E ρ bE)
-          (MonoidAlgebra.single (C.pointElement a ha (frobeniusPointHom Z.obj x.1))⁻¹ 1)).map
+          (MonoidAlgebra.single (C.pointElement a ha (frobeniusPointHom Z.obj x.val))⁻¹ 1)).map
             (PowerSeries.C (R := Λ))).det := by
-  have := finite_residueField fZ x.1 x.2
+  have := finite_residueField fZ x.val x.property
   have : Module.Finite Λ E := Module.Finite.equiv bE.symm
   have : Module.Projective Λ E := Module.Projective.of_equiv bE.symm
-  have := finite_sheafFiber_sheafEquiv B Z Λ (geometricPointAt Z.obj x.1) FZ (hfin _)
-  have := projective_sheafFiber_sheafEquiv B Z Λ FZ (geometricPointAt Z.obj x.1) (hproj _)
+  have := finite_sheafFiber_sheafEquiv B Z Λ (geometricPointAt Z.obj x.val) FZ (hfin _)
+  have := projective_sheafFiber_sheafEquiv B Z Λ FZ (geometricPointAt Z.obj x.val) (hproj _)
   let Ψ := twistFunctor (ZMod (ℓ ^ M)) H Λ E ρ
   let Θ := twistFunctorGroupRingEquiv ℓ M H Λ E ρ
   have : Module.Finite Λ (Ψ.obj (groupRingRankOne ℓ M H)) := Module.Finite.equiv Θ.symm
   have : Module.Projective Λ (Ψ.obj (groupRingRankOne ℓ M H)) := Module.Projective.of_equiv Θ.symm
-  set g := C.pointElement a ha (frobeniusPointHom Z.obj x.1)
+  set g := C.pointElement a ha (frobeniusPointHom Z.obj x.val)
   have hconj : Θ.conj (Ψ.map (rightMulHom (groupRingRankOneEquiv ℓ M H)
       (MonoidAlgebra.single g⁻¹ 1))).hom = ρ g := by
     ext y
     rw [LinearEquiv.conj_apply_apply, twistFunctorGroupRingEquiv_map_rightMulHom,
       LinearEquiv.apply_symm_apply]
   change ProjectiveDeterminant.charSeries
-    (Stacks.Frobenius.frobeniusStalk (ModuleCat.{u + 1} Λ) Z.obj x.1
+    (Stacks.Frobenius.frobeniusStalk (ModuleCat.{u + 1} Λ) Z.obj x.val
       ((SmallEtale.sheafEquiv B Z.obj Z.property (ModuleCat.{u + 1} Λ)).functor.obj FZ)).hom
-    (residueDegree fZ x.1) = _
-  rw [C.charSeries_frobeniusStalk_eq x.1 e a ha, ← hconj, ProjectiveDeterminant.charSeries_conj,
+    (residueDegree fZ x.val) = _
+  rw [C.charSeries_frobeniusStalk_eq x.val e a ha, ← hconj, ProjectiveDeterminant.charSeries_conj,
     charSeries_functor_map_rightMulHom]
 
 end Stacks.EtaleCohomology

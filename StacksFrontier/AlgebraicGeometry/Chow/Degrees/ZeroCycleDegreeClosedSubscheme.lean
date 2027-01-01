@@ -187,7 +187,7 @@ theorem cycleDegree_cycleAssociatedToClosedSubscheme_eq_finrank_globalSections (
   -- each summand is the dimension of the stalk
   have hterm : ∀ z : I.subscheme,
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (I.subschemeι ≫ p)
-            (𝟙 I.subscheme) 0).1 z *
+            (𝟙 I.subscheme) 0).val z *
           (if relativeDimension (fieldChowSituation k).dimensionFunction (I.subschemeι ≫ p) z =
               relativeDimension (fieldChowSituation k).dimensionFunction
                 (𝟙 (fieldChowSituation k).S) ((I.subschemeι ≫ p).base z) then
@@ -205,7 +205,7 @@ theorem cycleDegree_cycleAssociatedToClosedSubscheme_eq_finrank_globalSections (
       rw [relativeDimension_id]
       rfl
     have hcoeff : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (I.subschemeι ≫ p)
-        (𝟙 I.subscheme) 0).1 z =
+        (𝟙 I.subscheme) 0).val z =
         ((Module.length (I.subscheme.presheaf.stalk z) (I.subscheme.presheaf.stalk z)).toNat :
           ℤ) := by
       have hgen : z ∈ genericPoints I.subscheme := mem_genericPoints_of_discreteTopology z
@@ -213,7 +213,7 @@ theorem cycleDegree_cycleAssociatedToClosedSubscheme_eq_finrank_globalSections (
         (I.subschemeι ≫ p) (𝟙 I.subscheme) 0 ⟨z, hgen⟩ (by simpa using hz0 z)
       rw [componentMultiplicity_eq_length_stalk (𝟙 I.subscheme) ⟨z, hgen⟩] at h
       simpa using h
-    rw [hcoeff, if_pos (by rw [hz0 z, hbase]),
+    rw [hcoeff, ite_eq_left (by rw [hz0 z, hbase]),
       residueDegree_eq_finrank_residueField k (I.subschemeι ≫ p) z,
       finrank_stalk_eq_length_mul_finrank_residueField k (I.subschemeι ≫ p) z]
     push_cast

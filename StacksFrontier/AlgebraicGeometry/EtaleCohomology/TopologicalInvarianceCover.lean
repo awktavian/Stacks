@@ -284,18 +284,18 @@ theorem exists_etale_pullback_iso_of_descendedOpens_cover [UniversalHomeomorphis
     ∃ (V : Scheme.{u}) (q : V ⟶ Y) (_ : Etale q) (e : pullback q f ≅ U),
       e.hom ≫ p = pullback.snd q f := by
   classical
-  choose Wo q hq eo heo using fun A : descendedOpens f p ↦ A.2
+  choose Wo q hq eo heo using fun A : descendedOpens f p ↦ A.property
   let 𝒰 : U.OpenCover :=
     { I₀ := descendedOpens f p
-      X := fun A ↦ (A.1 : U.Opens).toScheme
-      f := fun A ↦ (A.1 : U.Opens).ι
+      X := fun A ↦ (A.val : U.Opens).toScheme
+      f := fun A ↦ (A.val : U.Opens).ι
       mem₀ := by
         rw [Scheme.presieve₀_mem_precoverage_iff]
         refine ⟨fun x ↦ ?_, fun _ ↦ inferInstance⟩
         obtain ⟨A, hA, hxA⟩ := hcov x
         exact ⟨⟨A, hA⟩, ⟨x, hxA⟩, rfl⟩ }
   let : PartialOrder 𝒰.I₀ := inferInstanceAs (PartialOrder (descendedOpens f p))
-  have hrange : ∀ A : 𝒰.I₀, (𝒰.f A).opensRange = (A.1 : U.Opens) := fun A ↦
+  have hrange : ∀ A : 𝒰.I₀, (𝒰.f A).opensRange = (A.val : U.Opens) := fun A ↦
     Scheme.Opens.opensRange_ι _
   have hle {A B : 𝒰.I₀} : A ≤ B ↔ (𝒰.f A).opensRange ≤ (𝒰.f B).opensRange := by
     rw [hrange, hrange]
@@ -304,9 +304,9 @@ theorem exists_etale_pullback_iso_of_descendedOpens_cover [UniversalHomeomorphis
     have hset : (Set.range fun A : 𝒰.I₀ ↦ (𝒰.f A).opensRange) = descendedOpens f p := by
       refine Set.eq_of_subset_of_subset ?_ fun A hA ↦ ⟨⟨A, hA⟩, hrange ⟨A, hA⟩⟩
       rintro - ⟨A, rfl⟩
-      show (𝒰.f A).opensRange ∈ descendedOpens f p
+      change (𝒰.f A).opensRange ∈ descendedOpens f p
       rw [hrange]
-      exact A.2
+      exact A.property
     rw [hset]
     exact descendedOpens_isBasis f p hcov)
   have htrans {A B : 𝒰.I₀} (a : A ⟶ B) : 𝒰.trans a = U.homOfLE (leOfHom a) :=
@@ -318,7 +318,7 @@ theorem exists_etale_pullback_iso_of_descendedOpens_cover [UniversalHomeomorphis
     { obj := Wo
       map := fun {A B} a ↦ mo A B a
       map_id := fun A ↦ (hmuniq A A (𝟙 A) (𝟙 (Wo A)) ⟨Category.id_comp _, by
-        rw [Category.comp_id, show U.homOfLE (leOfHom (𝟙 A)) = 𝟙 (A.1 : U.Opens).toScheme from
+        rw [Category.comp_id, show U.homOfLE (leOfHom (𝟙 A)) = 𝟙 (A.val : U.Opens).toScheme from
           U.homOfLE_rfl _, Category.id_comp, Iso.hom_inv_id, Category.id_comp]⟩).symm
       map_comp := fun {A B C} a b ↦ by
         refine (hmuniq A C (a ≫ b) (mo A B a ≫ mo B C b) ⟨?_, ?_⟩).symm

@@ -115,16 +115,16 @@ public theorem idealPowerMultiple_pushforward_comp_eq_zero_of_comap
   rw [Opens.mem_grothendieckTopology]
   intro z hz
   obtain ⟨W, ⟨V, hV, rfl⟩, hzV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hz (f ⁻¹ᵁ U.1).isOpen
+    X.isBasis_affineOpens.exists_subset_of_mem_open hz (f ⁻¹ᵁ U.val).isOpen
   refine ⟨V, homOfLE hVU, ?_, hzV⟩
   -- on the affine open `V` the comorphism carries `𝒥(U) ᵐ` into `ℐ(V) ᵐ`
-  have hmap : Ideal.map (f.appLE U.1 V hVU).hom (J.ideal U ^ m) =
+  have hmap : Ideal.map (f.appLE U.val V hVU).hom (J.ideal U ^ m) =
       (J.comap f).ideal ⟨V, hV⟩ ^ m := by
     rw [Ideal.map_pow, Stacks.IdealSheaf.ideal_comap_appLE J f U ⟨V, hV⟩ hVU]
   -- the comorphism's value on `V`, spelled as the restriction of the value on `f ⁻¹ U`
-  have hrV : (X.presheaf.map (homOfLE hVU).op).hom ((f.app U.1).hom r) ∈
+  have hrV : (X.presheaf.map (homOfLE hVU).op).hom ((f.app U.val).hom r) ∈
       (J.comap f).ideal ⟨V, hV⟩ ^ m :=
-    hmap ▸ Ideal.mem_map_of_mem (f.appLE U.1 V hVU).hom hr
+    hmap ▸ Ideal.mem_map_of_mem (f.appLE U.val V hVU).hom hr
   have hmem := Submodule.smul_le.mp
     (Stacks.AlgebraicGeometry.IdealPower.le_idealPowerMultiple_obj (J.comap f) m F ⟨V, hV⟩)
     _ hrV (F.val.map (homOfLE hVU).op x) Submodule.mem_top
@@ -132,7 +132,7 @@ public theorem idealPowerMultiple_pushforward_comp_eq_zero_of_comap
   exact Eq.mpr (congrArg
     (fun y => y ∈ (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple
       (J.comap f) m F).toSubmodule.obj (op V))
-    (F.val.map_smul (homOfLE hVU).op ((f.app U.1).hom r) x)) hmem
+    (F.val.map_smul (homOfLE hVU).op ((f.app U.val).hom r) x)) hmem
 
 /-- **The comparison `δ_m : (f_*𝓕)/𝒥 ᵐ (f_*𝓕) ⟶ f_*(𝓕/ℐ ᵐ 𝓕)`**, for an arbitrary morphism of
 schemes `f : X ⟶ Y`.

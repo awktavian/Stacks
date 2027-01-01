@@ -54,20 +54,21 @@ variable (D : BaseSpaceDimensionSituation.{u})
 δ-dimension `k + 1`: the cycle `div_{ℒ|_W}(t_W)` of clause (1)(b) of Stacks 0ER1 when
 `W ⊆ Z(s)`, and the cycle `[W ×_X Z(s)]_k` of Stacks 0EE9 on `W` when `W ⊄ Z(s)`. -/
 def sectionGysinPushforwardRule : FirstChernComponentCycleRule D p k := fun W hW =>
-  if hWE : W.subspace ≤ (vanishingLocus D p hp L s).1 then
+  if hWE : W.subspace ≤ (vanishingLocus D p hp L s).val then
     restrictedDivisorCycle D p hp L k hL W hW
   else
     closedSubspaceCycle D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
-      ((vanishingLocus D p hp L s).1.preimage W.subspace.ι)
+      ((vanishingLocus D p hp L s).val.preimage W.subspace.ι)
       (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι
-        (vanishingLocus D p hp L s).1 hp.1 W.isClosedSubspace.1 (vanishingLocus D p hp L s).2)
+        (vanishingLocus D p hp L s).val hp.1 W.isClosedSubspace.1
+            (vanishingLocus D p hp L s).property)
       k (deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le D p hp
         (vanishingLocus D p hp L s) W (isGood_integralClosedSubspace D p hp W) k hW hWE)
 
 /-- For `W ⊆ Z(s)`, the rule `AlgebraicGeometry.Space.sectionGysinPushforwardRule` at `W` is the
 cycle `div_{ℒ|_W}(t_W)`. -/
 theorem sectionGysinPushforwardRule_of_le {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val) :
     sectionGysinPushforwardRule D p hp L hL s k W hW = restrictedDivisorCycle D p hp L k hL W hW :=
   dite_eq_left hWE
 
@@ -75,12 +76,13 @@ theorem sectionGysinPushforwardRule_of_le {W : IntegralClosedSubspace D.site D.b
 cycle `[W ×_X Z(s)]_k` on `W`. -/
 theorem sectionGysinPushforwardRule_of_not_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     sectionGysinPushforwardRule D p hp L hL s k W hW =
       closedSubspaceCycle D (W.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp W)
-        ((vanishingLocus D p hp L s).1.preimage W.subspace.ι)
+        ((vanishingLocus D p hp L s).val.preimage W.subspace.ι)
         (isClosedSubspace_preimage D.site D.base D.base_mem W.subspace.ι
-          (vanishingLocus D p hp L s).1 hp.1 W.isClosedSubspace.1 (vanishingLocus D p hp L s).2)
+          (vanishingLocus D p hp L s).val hp.1 W.isClosedSubspace.1
+              (vanishingLocus D p hp L s).property)
         k (deltaDimensionSubspace_preimage_integralClosedSubspace_le_of_not_le D p hp
           (vanishingLocus D p hp L s) W (isGood_integralClosedSubspace D p hp W) k hW hWE) :=
   dite_eq_right hWE
@@ -94,7 +96,7 @@ theorem closedSubspaceCyclePushforward_gysinComponentCycle_sectionGysinRule
       firstChernComponentCycle D p hp k (sectionGysinPushforwardRule D p hp L hL s k) W := by
   by_cases hW : deltaDimension D p W = k + 1
   · rw [firstChernComponentCycle_of_deltaDimension_eq D p hp k _ hW]
-    by_cases hWE : W.subspace ≤ (vanishingLocus D p hp L s).1
+    by_cases hWE : W.subspace ≤ (vanishingLocus D p hp L s).val
     · rw [gysinComponentCycle_of_le D p _ _ k _ hW hWE, sectionGysinPushforwardRule_of_le D p hp L
         hL s k hW hWE, closedSubspaceCyclePushforward_containedPushforward D p hp _ k
         (isGood_vanishingLocus D p hp L s) hWE]

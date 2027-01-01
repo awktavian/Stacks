@@ -52,7 +52,7 @@ theorem exists_comp_specMap_fractionRing_eq {T : Scheme.{u}} (t : T ⟶ Spec (.o
       rw [basicOpen_eq_of_affine (R := CommRingCat.of A) (y : A)]
       change (y : A) ∉ ((e φ).base x).asIdeal
       rw [ht x]
-      exact fun h => nonZeroDivisors.ne_zero y.2 ((Ideal.mem_bot).1 h)
+      exact fun h => nonZeroDivisors.ne_zero y.property ((Ideal.mem_bot).1 h)
     have hy : φ.unop.hom y = (e φ).appTop ((Scheme.ΓSpecIso (CommRingCat.of A)).inv (y : A)) := by
       rw [← hφ]; rfl
     rw [hy]

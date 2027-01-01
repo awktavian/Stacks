@@ -53,12 +53,6 @@ open Stacks.Sites.FibredCategory Stacks.Cohomology.DerivedLowerShriek
 
 universe u
 
-/- The abelian structure on sheaves of modules is the library's canonical
-`AlgebraicGeometry.SheafOfModules.instAbelianSheafOfModules`, the one the derived functors used
-here are built with; the alternative instance of `SiteModules` would produce a different derived
-category. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace Stacks.SimplicialModules
 
 variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)

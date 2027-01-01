@@ -58,6 +58,8 @@ equality.
 * [Stacks Project, Tag 08PC](https://stacks.math.columbia.edu/tag/08PC)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory

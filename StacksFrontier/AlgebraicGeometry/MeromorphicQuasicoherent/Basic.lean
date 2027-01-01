@@ -75,8 +75,8 @@ theorem isAffineHom_fromSpecStalk {X : Scheme.{u}} {η : X} (hη : η ∈ generi
 it is the direct image of a quasi-coherent module along an affine morphism. -/
 instance isQuasicoherent_genericPointStalkModule (X : Scheme.{u}) (η : genericPoints X) :
     (genericPointStalkModule X η).IsQuasicoherent :=
-  letI : IsAffineHom (X.fromSpecStalk η.1) := isAffineHom_fromSpecStalk η.2
-  AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom (X.fromSpecStalk η.1)
-    (SheafOfModules.unit (Spec (X.presheaf.stalk η.1)).ringCatSheaf)
+  letI : IsAffineHom (X.fromSpecStalk η.val) := isAffineHom_fromSpecStalk η.property
+  AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom (X.fromSpecStalk η.val)
+    (SheafOfModules.unit (Spec (X.presheaf.stalk η.val)).ringCatSheaf)
 
 end Stacks.AlgebraicGeometry.MeromorphicQuasicoherent

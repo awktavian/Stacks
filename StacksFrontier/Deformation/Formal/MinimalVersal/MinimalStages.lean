@@ -93,9 +93,9 @@ noncomputable def minimalStages
         identityDescent_isMinimal hp (ξ.level 0)
           (level_zero_maximalIdeal_eq_bot ξ)⟩
       (fun n prev =>
-        ⟨(minimalPreimageData hp hS1 ξ n prev.1 prev.2).1,
-          (minimalPreimageData hp hS1 ξ n prev.1 prev.2).2.1⟩)
-  exact fun n => (stage n).1
+        ⟨(minimalPreimageData hp hS1 ξ n prev.val prev.property).val,
+          (minimalPreimageData hp hS1 ξ n prev.val prev.property).property.1⟩)
+  exact fun n => (stage n).val
 
 
 /-- The chosen minimal stages are minimal, and the pushforward of the stage at level `n + 1` along
@@ -111,8 +111,8 @@ theorem minimalStages_spec
   have h : ∀ n, IsMinimalObject (minimalStages hp hS1 ξ n) := fun n => by
     induction n with
     | zero => exact identityDescent_isMinimal hp (ξ.level 0) (level_zero_maximalIdeal_eq_bot ξ)
-    | succ n ih => exact (minimalPreimageData hp hS1 ξ n _ ih).2.1
-  exact ⟨h, fun n => (minimalPreimageData hp hS1 ξ n _ (h n)).2.2⟩
+    | succ n ih => exact (minimalPreimageData hp hS1 ξ n _ ih).property.1
+  exact ⟨h, fun n => (minimalPreimageData hp hS1 ξ n _ (h n)).property.2⟩
 
 /-- The chosen isomorphism identifying the pushforward of the stage at level `n + 1` with the stage
 at level `n`. -/

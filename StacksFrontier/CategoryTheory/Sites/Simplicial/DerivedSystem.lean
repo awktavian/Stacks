@@ -6,6 +6,7 @@ public import Mathlib.CategoryTheory.Sites.Abelian
 public import StacksFrontier.Algebra.Homology.DerivedCategory.ExactFunctorsTriangle
 public import StacksFrontier.CategoryTheory.Sites.Modules.InverseImage.AbelianSheaf
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.Sheaves
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Simplicial systems in derived categories (Stacks 0D9G)

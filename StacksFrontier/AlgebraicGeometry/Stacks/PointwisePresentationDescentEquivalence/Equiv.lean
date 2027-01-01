@@ -23,6 +23,8 @@ which covers `𝒳`.
   functor of a fully faithful 1-morphism `F : [U/_pR] ⥤ 𝒳` covering `𝒳` is an equivalence.
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.isIso_spaceEtaleInverseImageComparison
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite

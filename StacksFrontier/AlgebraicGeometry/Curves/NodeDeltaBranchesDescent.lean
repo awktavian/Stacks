@@ -19,11 +19,11 @@ whose residue field is separable over the base field has a nodal local ring.
 
 * `isReduced_and_deltaInvariant_eq_one_and_numberOfGeometricBranches_eq_two_of_isNode` — the three
   conditions on the local ring at a node, over an arbitrary field.
-* `isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension` — a node with separable residue field
-  has a nodal local ring.
-* `isNode_tfae_of_isSeparableExtension` — being a node, having a nodal local ring, the geometric
-  form of the node condition and the delta-invariant form are equivalent at a point with separable
-  residue field, as soon as a nodal local ring makes the point a node.
+* `isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable` — a node with separable residue
+  field has a nodal local ring.
+* `isNode_tfae_of_isTranscendentalSeparable` — being a node, having a nodal local ring, the
+  geometric form of the node condition and the delta-invariant form are equivalent at a point with
+  separable residue field, as soon as a nodal local ring makes the point a node.
 
 ## Implementation notes
 
@@ -38,7 +38,7 @@ number of geometric branches.  Reducedness descends because the map of local rin
 flat.
 
 Separability of `κ(x)/k` is not obtained here, and appears as a hypothesis where it is needed.
-It is a theorem: `Stacks.Curves.isSeparableExtension_residueField_of_isNode`, which does not go
+It is a theorem: `Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`, which does not go
 through the source's closed subscheme cut out by the first Fitting ideal of `Ω_{X/k}` but through
 the special fibre of the map on local rings along the base change to `k^{1/p}`.
 
@@ -154,9 +154,9 @@ theorem isReduced_and_deltaInvariant_eq_one_and_numberOfGeometricBranches_eq_two
 
 This is the implication from condition (1) to condition (2) of Stacks Tag 0C4D, for a point whose
 residue field is separable over `k`.  Separability is itself a consequence of being a node
-(`Stacks.Curves.isSeparableExtension_residueField_of_isNode`), which removes the hypothesis;
+(`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`), which removes the hypothesis;
 `Stacks.Curves.isNode_iff_isNodalAlgebra_stalk` is the resulting unconditional equivalence. -/
-theorem isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension
+theorem isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable
     (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (AlgebraicGeometry.Spec (.of k))]
     [LocallyOfFiniteType (X ↘ AlgebraicGeometry.Spec (.of k))]
     (hX : topologicalKrullDim X = 1) (x : X) :
@@ -165,7 +165,7 @@ theorem isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension
         X.presheaf.germ ⊤ x (by simp)).hom
     letI : Algebra k (X.presheaf.stalk x) := kToStalk.toAlgebra
     letI : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
-    Algebra.IsSeparableExtension k (X.residueField x) → IsNode k X x →
+    Algebra.IsTranscendentalSeparable k (X.residueField x) → IsNode k X x →
       IsNodalAlgebra k (X.presheaf.stalk x) := by
   intro kToStalk hsep hnode
   obtain ⟨hred, hdelta, hbr⟩ :=
@@ -179,11 +179,11 @@ separable residue field, as soon as condition (2) implies condition (1).**
 
 The hypothesis `h₂₁` — that a nodal local ring makes the point a node — is **not proved here**.
 Everything else is supplied: condition (1) implies condition (2) by
-`Stacks.Curves.isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension`, condition (1) is
+`Stacks.Curves.isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable`, condition (1) is
 equivalent to condition (3) by `Stacks.Curves.isNode_iff_forall_isOrdinaryDoublePoint`, and
 condition (2) to condition (6) by
 `Stacks.Curves.isNodalAlgebra_stalk_iff_deltaInvariant_eq_one_and_two_geometricBranches`. -/
-theorem isNode_tfae_of_isSeparableExtension
+theorem isNode_tfae_of_isTranscendentalSeparable
     (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (AlgebraicGeometry.Spec (.of k))]
     [LocallyOfFiniteType (X ↘ AlgebraicGeometry.Spec (.of k))]
     (hX : topologicalKrullDim X = 1) (x : X) (hx : IsClosed ({x} : Set X)) :
@@ -204,14 +204,14 @@ theorem isNode_tfae_of_isSeparableExtension
        letI : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar)
     let c₆ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2
-    Algebra.IsSeparableExtension k (X.residueField x) → (c₂ → c₁) →
+    Algebra.IsTranscendentalSeparable k (X.residueField x) → (c₂ → c₁) →
       List.TFAE [c₁, c₂, c₃, c₆] := by
   intro f kToStalk c₁ c₂ c₃ c₆ hsep h₂₁
-  tfae_have 1 → 2 := isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension k X hX x hsep
+  tfae_have 1 → 2 := isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable k X hX x hsep
   tfae_have 2 → 1 := h₂₁
   tfae_have 1 ↔ 3 :=
     ⟨forall_isOrdinaryDoublePoint_of_isNode k X x, isNode_of_forall_isOrdinaryDoublePoint k X x hx⟩

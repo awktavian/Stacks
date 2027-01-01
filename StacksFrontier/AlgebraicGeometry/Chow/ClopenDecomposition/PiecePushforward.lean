@@ -79,11 +79,11 @@ theorem preimage_singleton_opensι_of_disjoint {V W : X.Opens} (hVW : Disjoint V
   ext w
   simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false]
   intro hw
-  have hwW : (w.1 : X) ∈ W := by
-    have hval : (w.1 : X) = (z.1 : X) := hw
+  have hwW : (w.val : X) ∈ W := by
+    have hval : (w.val : X) = (z.val : X) := hw
     rw [hval]
-    exact z.2
-  exact hVW.le_bot (show (w.1 : X) ∈ V ⊓ W from ⟨w.2, hwW⟩)
+    exact z.property
+  exact hVW.le_bot (show (w.val : X) ∈ V ⊓ W from ⟨w.property, hwW⟩)
 
 /-- Pushing a cycle forward along the inclusion of an open and closed subscheme and restricting it
 back to that subscheme returns the cycle: the fibre over a point of `V` is that one point, where
@@ -91,7 +91,7 @@ the residue degree is one and the delta-dimension is unchanged. -/
 theorem opensRestrictCycle_properPushforward_self (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (V : X.Opens) [IsProper V.ι] (k : ℤ)
     (β : CycleGroup C (V.ι ≫ f) k) :
-    opensRestrictCycle V (properPushforward C (V.ι ≫ f) f V.ι rfl k β).1 = β.1 := by
+    opensRestrictCycle V (properPushforward C (V.ι ≫ f) f V.ι rfl k β).val = β.val := by
   apply Function.locallyFinsuppWithin.ext
   intro z
   rw [opensRestrictCycle_apply, properPushforward_apply, preimage_singleton_opensι,
@@ -105,7 +105,7 @@ empty. -/
 theorem opensRestrictCycle_properPushforward_of_disjoint (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (V W : X.Opens) [IsProper V.ι] (hVW : Disjoint V W) (k : ℤ)
     (β : CycleGroup C (V.ι ≫ f) k) :
-    opensRestrictCycle W (properPushforward C (V.ι ≫ f) f V.ι rfl k β).1 = 0 := by
+    opensRestrictCycle W (properPushforward C (V.ι ≫ f) f V.ι rfl k β).val = 0 := by
   apply Function.locallyFinsuppWithin.ext
   intro z
   rw [opensRestrictCycle_apply, properPushforward_apply,

@@ -112,6 +112,13 @@ uses, since the one-forms it is applied to are the coordinate differentials `d x
 * [Stacks Project, Tag 07HZ](https://stacks.math.columbia.edu/tag/07HZ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open DividedPowers
@@ -309,8 +316,7 @@ public theorem differential_differential_toCompletedTensor
     differential p D Om wedge deRham M nabla hleib (i + 1)
       (differential p D Om wedge deRham M nabla hleib i
         (toCompletedTensor p D (Om i) M y)) = 0 := by
-  induction y using TensorProduct.induction_on with
-  | zero => simp
+  induction y using TensorProduct.inductionOn with
   | tmul m ω =>
     exact differential_differential_tmul p D Om wedge deRham M nabla hleib dx theta s hext hexp
       hdx hcomm i m ω
@@ -484,7 +490,7 @@ public theorem isIntegrable : IsIntegrable 2 D (Om 1) dx nabla := by
 
 /-- The module of the counterexample is `p`-adically complete: the `p`-adic ideal is zero. -/
 public theorem isPAdicallyComplete : IsPAdicallyComplete 2 D M := by
-  show IsAdicComplete (pAdicIdeal (A := D) 2) M
+  change IsAdicComplete (pAdicIdeal (A := D) 2) M
   rw [pAdicIdeal_eq_bot]
   infer_instance
 

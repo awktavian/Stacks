@@ -98,13 +98,13 @@ theorem familyImage_sieveOfSection_mem_completionSubfunctor {V : BigFppfOver B S
     (familyImage fun i => completionSubfunctorRestrict B S hS (yoneda.map (f i)) (Zi i) Z
         (hZi i).subset).sieveOfSection x ∈ BigFppfOver.topology B S hS T := by
   obtain ⟨R, hR, hlift⟩ :=
-    exists_lift_of_ofArrows_mem_topology B S hS Vi f hf (T := T) x.1.down
+    exists_lift_of_ofArrows_mem_topology B S hS Vi f hf (T := T) x.val.down
   refine (BigFppfOver.topology B S hS).superset_covering ?_ hR
   intro T' g hg
   obtain ⟨i, b, hb⟩ := hlift hg
   have hbmem : HasImageIn B S hS (yoneda.obj (Vi i)) (Zi i) T' b :=
-    hasImageIn_of_comp_eq B S hS (f i) (hZi i) (c := g ≫ x.1.down) hb
-      fun p => by simpa using x.2 (⟨p.carrier, p.contained, p.toBase, p.value ≫ g⟩ :
+    hasImageIn_of_comp_eq B S hS (f i) (hZi i) (c := g ≫ x.val.down) hb
+      fun p => by simpa using x.property (⟨p.carrier, p.contained, p.toBase, p.value ≫ g⟩ :
         FieldValuedPoint B S hS (yoneda.obj T))
   exact ⟨i, ⟨ULift.up b, hbmem⟩, Subtype.ext (congrArg ULift.up hb)⟩
 
@@ -146,11 +146,11 @@ theorem compatible_of_overlap_completionSubfunctor {V : BigFppfOver B S hS} {I :
   intro Y
   obtain ⟨T⟩ := Y
   intro i j y y' hy
-  have hcomm : y.1.down ≫ f i = y'.1.down ≫ f j :=
+  have hcomm : y.val.down ≫ f i = y'.val.down ≫ f j :=
     congrArg (fun z => ULift.down (Subtype.val z)) hy
-  obtain ⟨h, h₁, h₂⟩ := hlift i j T y.1.down y'.1.down hcomm
+  obtain ⟨h, h₁, h₂⟩ := hlift i j T y.val.down y'.val.down hcomm
   have hmem : HasImageIn B S hS (yoneda.obj (P i j)) (Zij i j) T h :=
-    hasImageIn_of_comp_eq B S hS (pr₁ i j) (hZij₁ i j) h₁ y.2
+    hasImageIn_of_comp_eq B S hS (pr₁ i j) (hZij₁ i j) h₁ y.property
   have hy₁ : (completionSubfunctorRestrict B S hS (yoneda.map (pr₁ i j)) (Zij i j) (Zi i)
       (hZij₁ i j).subset).app (Opposite.op T) ⟨ULift.up h, hmem⟩ = y :=
     Subtype.ext (congrArg ULift.up h₁)

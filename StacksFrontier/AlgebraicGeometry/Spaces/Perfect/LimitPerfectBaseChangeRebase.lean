@@ -61,31 +61,33 @@ variable {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type u} [Preorder I] [IsDirect
 abbrev withBase (i : I) : DescentSituation B S hS hZ I := { D with base := i }
 
 /-- A stage beyond `i`, for `i` a stage of Situation 09RH, read as a stage of Situation 09RH. -/
-abbrev stageOfLE (i : D.Stages) (j : (D.withBase i.1).Stages) : D.Stages := ⟨j.1, i.2.trans j.2⟩
+abbrev stageOfLE (i : D.Stages) (j : (D.withBase i.val).Stages) : D.Stages := ⟨j.val,
+    i.property.trans j.property⟩
 
 /-- The stage `D.stageOfLE i j` lies beyond `i`. -/
-theorem le_stageOfLE (i : D.Stages) (j : (D.withBase i.1).Stages) : i ≤ D.stageOfLE i j := j.2
+theorem le_stageOfLE (i : D.Stages) (j : (D.withBase
+    i.val).Stages) : i ≤ D.stageOfLE i j := j.property
 
 /-! ### The stages of Situation 09RH as a presented system -/
 
 /-- **The stages of Situation 09RH, as a system over the chosen stage.** -/
 abbrev stagesLimitSystem :
     PullbackData.LimitSystem (A := AlgebraicSpaces B S hS) (D.stage D.base) D.Stages where
-  stage j := D.stage j.1
-  toBase j := D.transition j.2
-  transition {i j} h := D.transition (show i.1 ≤ j.1 from h)
+  stage j := D.stage j.val
+  toBase j := D.transition j.property
+  transition {i j} h := D.transition (show i.val ≤ j.val from h)
   transition_toBase _ := D.transition_comp _ _ _
   transition_comp _ _ := D.transition_comp _ _ _
   limit := D.limitSpace
   limitToBase := D.projection D.base
-  proj j := D.projection j.1
+  proj j := D.projection j.val
   proj_toBase _ := D.projection_comp_transition _
   proj_transition _ := D.projection_comp_transition _
 
 /-- **Situation 09RH presents its own stages**, along the identity of the chosen stage. -/
 def stagesBaseChangeData : D.BaseChangeData (𝟙 _) D.stagesLimitSystem where
   fst _ := 𝟙 _
-  isPullback j := IsPullback.id_horiz (D.transition j.2).hom
+  isPullback j := IsPullback.id_horiz (D.transition j.property).hom
   fst_transition _ := (Category.comp_id _).trans (Category.id_comp _).symm
   limitFst := 𝟙 _
   limit_isPullback := IsPullback.id_horiz (D.projection D.base).hom
@@ -131,7 +133,7 @@ variable (D) in
 of Situation 09RH with its chosen index moved to `i`. -/
 abbrev rebaseSystem (Sys : PullbackData.LimitSystem (A := AlgebraicSpaces B S hS) W D.Stages)
     (i : D.Stages) :
-    PullbackData.LimitSystem (A := AlgebraicSpaces B S hS) (Sys.stage i) (D.withBase i.1).Stages
+    PullbackData.LimitSystem (A := AlgebraicSpaces B S hS) (Sys.stage i) (D.withBase i.val).Stages
     where
   stage j := Sys.stage (D.stageOfLE i j)
   toBase j := Sys.transition (D.le_stageOfLE i j)
@@ -150,24 +152,24 @@ variable {y : W ⟶ D.stage D.base}
 /-- **A presentation read beyond its stage `i`**: the stages `W_j` for `j ≥ i` are presented
 along `W_i ⟶ X_i`, for Situation 09RH with its chosen index moved to `i`. -/
 def BaseChangeData.rebase (β : D.BaseChangeData y Sys) (i : D.Stages) :
-    (D.withBase i.1).BaseChangeData (β.fst i) (D.rebaseSystem Sys i) where
+    (D.withBase i.val).BaseChangeData (β.fst i) (D.rebaseSystem Sys i) where
   fst j := β.fst (D.stageOfLE i j)
   isPullback j := by
     have h₁ : IsPullback (β.fst (D.stageOfLE i j)).hom
         ((Sys.transition (D.le_stageOfLE i j)).hom ≫ (Sys.toBase i).hom)
-        ((D.transition j.2).hom ≫ (D.transition i.2).hom) y.hom := by
+        ((D.transition j.property).hom ≫ (D.transition i.property).hom) y.hom := by
       have h := β.isPullback (D.stageOfLE i j)
       rwa [← Sys.transition_toBase (D.le_stageOfLE i j),
-        ← D.transition_comp i.2 j.2 (i.2.trans j.2)] at h
+        ← D.transition_comp i.property j.property (i.property.trans j.property)] at h
     exact h₁.of_bot (congrArg (fun φ => φ.hom) (β.fst_transition (D.le_stageOfLE i j))).symm
       (β.isPullback i)
   fst_transition h := β.fst_transition h
   limitFst := β.limitFst
   limit_isPullback := by
     have h₁ : IsPullback β.limitFst.hom ((Sys.proj i).hom ≫ (Sys.toBase i).hom)
-        ((D.projection i.1).hom ≫ (D.transition i.2).hom) y.hom := by
+        ((D.projection i.val).hom ≫ (D.transition i.property).hom) y.hom := by
       have h := β.limit_isPullback
-      rwa [← Sys.proj_toBase i, ← D.projection_comp_transition i.2] at h
+      rwa [← Sys.proj_toBase i, ← D.projection_comp_transition i.property] at h
     exact h₁.of_bot (congrArg (fun φ => φ.hom) (β.limitFst_proj i)).symm (β.isPullback i)
   limitFst_proj j := β.limitFst_proj (D.stageOfLE i j)
 
@@ -176,19 +178,19 @@ def BaseChangeData.rebase (β : D.BaseChangeData y Sys) (i : D.Stages) :
 /-- **The stages of a presented system over a quasi-compact quasi-separated algebraic space are
 quasi-compact.** -/
 theorem BaseChangeData.isQuasiCompactSpace_stage (β : D.BaseChangeData y Sys)
-    (hWqc : IsQuasiCompactSpace B S hS W.1) (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
-    (j : D.Stages) : IsQuasiCompactSpace B S hS (Sys.stage j).1 :=
+    (hWqc : IsQuasiCompactSpace B S hS W.obj) (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+    (j : D.Stages) : IsQuasiCompactSpace B S hS (Sys.stage j).obj :=
   isQuasiCompactSpace_of_iso B S hS ((ObjectProperty.ι _).mapIso (β.stageIso hWqc hWqs j))
-    ((D.stagesBaseChangeAlong W.2 hWqc hWqs (stagePoint D y)).quasiCompact j)
+    ((D.stagesBaseChangeAlong W.property hWqc hWqs (stagePoint D y)).quasiCompact j)
 
 /-- **The stages of a presented system over a quasi-compact quasi-separated algebraic space are
 quasi-separated.** -/
 theorem BaseChangeData.isAbsolutelyQuasiSeparated_stage (β : D.BaseChangeData y Sys)
-    (hWqc : IsQuasiCompactSpace B S hS W.1) (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
-    (j : D.Stages) : IsAbsolutelyQuasiSeparated B S hS hZ (Sys.stage j).1 :=
-  isAbsolutelyQuasiSeparated_of_iso B S hS hZ (Sys.stage j).2
+    (hWqc : IsQuasiCompactSpace B S hS W.obj) (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+    (j : D.Stages) : IsAbsolutelyQuasiSeparated B S hS hZ (Sys.stage j).obj :=
+  isAbsolutelyQuasiSeparated_of_iso B S hS hZ (Sys.stage j).property
     ((ObjectProperty.ι _).mapIso (β.stageIso hWqc hWqs j)).symm
-    ((D.stagesBaseChangeAlong W.2 hWqc hWqs (stagePoint D y)).quasiSeparated j)
+    ((D.stagesBaseChangeAlong W.property hWqc hWqs (stagePoint D y)).quasiSeparated j)
 
 end DescentSituation
 

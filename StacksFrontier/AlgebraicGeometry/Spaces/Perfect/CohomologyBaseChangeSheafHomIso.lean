@@ -27,6 +27,13 @@ over `Y`, then `Rf_*R𝓗om(E, 𝒢^•)` is perfect.
 * [Stacks Project, Tag 0DKH](https://stacks.math.columbia.edu/tag/0DKH)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -34,10 +41,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -53,10 +56,10 @@ theorem isIso_smallEtaleDerivedSheafHomBaseChangeMap_of_isPerfect
     (sq : IsPullback g' f' f g) (hfqc : IsQuasiCompact B S hS f.hom)
     (hfqs : IsQuasiSeparated B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hfl : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n)) :
+    (hfl : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n)) :
     IsIso (smallEtaleDerivedSheafHomBaseChangeMap f g f' g' sq.w E G) := by
   obtain ⟨b, hb⟩ := hGb
   have : G.IsStrictlyLE b := (CochainComplex.isStrictlyLE_iff G b).2 hb
@@ -88,14 +91,14 @@ cartesian square, `Lg^*Rf_*R𝓗om(E, 𝒢^•) ⟶ Rf'_*R𝓗om(L(g')^*E, (g')^
 theorem isPerfect_derivedModulePushforward_derivedSheafHom_and_isIso_baseChange
     (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hGfp : ∀ n, (G.X n).IsFinitePresentation)
-    (hGflat : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hGsupp : ∀ n, HasProperSupport B S hS X.2 Y.2 f.hom
+    (hGflat : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hGsupp : ∀ n, HasProperSupport B S hS X.property Y.property f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj (G.X n))) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
         ((derivedModulePushforward B S hS f).obj
           (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj (DerivedCategory.Q.obj G))) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)

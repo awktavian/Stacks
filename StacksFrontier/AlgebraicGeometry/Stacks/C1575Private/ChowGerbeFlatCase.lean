@@ -121,18 +121,18 @@ theorem exists_finite_isQuasiCompactSpace_cover_of_cover {Y' : (BigFppfOver B S 
   have hinv : ∀ j', inv (Subfunctor.toRange (ι j')) ≫ ι j' = (Subfunctor.range (ι j')).ι :=
     fun j' => by rw [IsIso.inv_comp_eq, Subfunctor.toRange_ι]
   let vs : ℕ → Space.points B S hS (W.preimage g).toFunctor := fun k =>
-    (t.equivFin.symm ⟨min k m, by omega⟩).1
+    (t.equivFin.symm ⟨min k m, by omega⟩).val
   refine ⟨m, fun k => N (vs k), fun k => hN (vs k), fun k => hNqc (vs k), fun k => j (vs k),
     fun k => Subfunctor.homOfLe (hNj (vs k)) ≫ inv (Subfunctor.toRange (ι (j (vs k)))),
     fun k => by simp only [Category.assoc, hinv, Subfunctor.homOfLe_ι], ?_⟩
   rintro _ ⟨y, rfl⟩
   obtain ⟨i, hi, hyi⟩ := hcover y
   let k := t.equivFin ⟨i, hi⟩
-  have hk1 : (k : ℕ) ≤ m := by have := k.2; omega
+  have hk1 : (k : ℕ) ≤ m := by have := k.isLt; omega
   have hk : vs k = i := by
     simp only [vs, Nat.min_eq_left hk1, Fin.eta, k, Equiv.symm_apply_apply]
   refine Set.mem_iUnion.2 ⟨⟨k, by omega⟩, ?_⟩
-  show _ ∈ Set.range (Space.pointsMap B S hS (N (vs k)).toFunctor (N (vs k)).ι)
+  change _ ∈ Set.range (Space.pointsMap B S hS (N (vs k)).toFunctor (N (vs k)).ι)
   rw [hk]
   exact hyi
 

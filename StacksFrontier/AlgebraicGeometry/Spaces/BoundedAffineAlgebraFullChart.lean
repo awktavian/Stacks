@@ -203,12 +203,12 @@ theorem cartesianProjectionAppTop_comp_algebraHom_app {X : AlgebraicSpaces B S h
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.hom.hom)
     (φ : pushforwardAlgebra B S hS Z ⟶ pushforwardAlgebra B S hS Y)
-    (V : SmallEtale B S hS X.1) :
-    ((BigFppfOver.toScheme B S hS).map (hZ.snd V.1.hom)).appTop ≫
+    (V : SmallEtale B S hS X.obj) :
+    ((BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)).appTop ≫
         (pushforwardAlgebraSectionsIso B S hS Z hZ V).inv ≫
         φ.right.hom.app (op V) ≫
         (pushforwardAlgebraSectionsIso B S hS Y hY V).hom =
-      ((BigFppfOver.toScheme B S hS).map (hY.snd V.1.hom)).appTop := by
+      ((BigFppfOver.toScheme B S hS).map (hY.snd V.obj.hom)).appTop := by
   have key : (smallEtaleRingedToposHom B S hS Z.hom).fSharp.hom.app (op V) ≫
       φ.right.hom.app (op V) =
       (smallEtaleRingedToposHom B S hS Y.hom).fSharp.hom.app (op V) :=
@@ -255,51 +255,51 @@ theorem exists_chartHom_of_algebraHom {X : AlgebraicSpaces B S hS} {Y : Over X}
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y)
-    (V : SmallEtale B S hS X.1)
-    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V)) :
-    ∃ m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom,
+    (V : SmallEtale B S hS X.obj)
+    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V)) :
+    ∃ m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom,
       ((BigFppfOver.toScheme B S hS).map m).appTop =
           (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
             φ.right.hom.app (op V) ≫
             (pushforwardAlgebraSectionsIso B S hS Y hY V).hom ∧
-        m ≫ hZ.snd V.1.hom = hY.snd V.1.hom := by
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hZ.pullback V.1.hom)) :=
+        m ≫ hZ.snd V.obj.hom = hY.snd V.obj.hom := by
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj (hZ.pullback V.obj.hom)) :=
     isAffine_smallBaseChange_obj B S hS Z.obj.hom hZ Z.property V hV
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS X.1).obj V)) := hV
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
-  obtain ⟨v, hvapp⟩ : ∃ v : (BigFppfOver.toScheme B S hS).obj (hY.pullback V.1.hom) ⟶
-      (BigFppfOver.toScheme B S hS).obj (hZ.pullback V.1.hom),
+    ((SmallEtale.toOver B S hS X.obj).obj V)) := hV
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
+  obtain ⟨v, hvapp⟩ : ∃ v : (BigFppfOver.toScheme B S hS).obj (hY.pullback V.obj.hom) ⟶
+      (BigFppfOver.toScheme B S hS).obj (hZ.pullback V.obj.hom),
       v.appTop = (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
         φ.right.hom.app (op V) ≫
         (pushforwardAlgebraSectionsIso B S hS Y hY V).hom :=
     ⟨Stacks.Smooth.homEquivOfIsAffine.symm _,
       Stacks.Smooth.homEquivOfIsAffine.apply_symm_apply _⟩
-  have htri : v ≫ (BigFppfOver.toScheme B S hS).map (hZ.snd V.1.hom) =
-      (BigFppfOver.toScheme B S hS).map (hY.snd V.1.hom) := by
+  have htri : v ≫ (BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom) =
+      (BigFppfOver.toScheme B S hS).map (hY.snd V.obj.hom) := by
     refine AlgebraicGeometry.ext_of_isAffine ?_
     refine (Scheme.Hom.comp_appTop _ _).trans ?_
     refine Eq.trans (congrArg
-      (fun k => ((BigFppfOver.toScheme B S hS).map (hZ.snd V.1.hom)).appTop ≫ k) hvapp) ?_
+      (fun k => ((BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)).appTop ≫ k) hvapp) ?_
     exact cartesianProjectionAppTop_comp_algebraHom_app B S hS hY hZ φ V
-  have hv : v ≫ B.inclusion.map (hZ.pullback V.1.hom).hom =
-      B.inclusion.map (hY.pullback V.1.hom).hom :=
-    calc v ≫ B.inclusion.map (hZ.pullback V.1.hom).hom
-        = v ≫ B.inclusion.map ((hZ.snd V.1.hom).left ≫ V.1.left.hom) := by
+  have hv : v ≫ B.inclusion.map (hZ.pullback V.obj.hom).hom =
+      B.inclusion.map (hY.pullback V.obj.hom).hom :=
+    calc v ≫ B.inclusion.map (hZ.pullback V.obj.hom).hom
+        = v ≫ B.inclusion.map ((hZ.snd V.obj.hom).left ≫ V.obj.left.hom) := by
           rw [Over.w]
-      _ = (v ≫ (BigFppfOver.toScheme B S hS).map (hZ.snd V.1.hom)) ≫
-            B.inclusion.map V.1.left.hom := by
+      _ = (v ≫ (BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)) ≫
+            B.inclusion.map V.obj.left.hom := by
           rw [CategoryTheory.Functor.map_comp, Category.assoc]; rfl
-      _ = (BigFppfOver.toScheme B S hS).map (hY.snd V.1.hom) ≫
-            B.inclusion.map V.1.left.hom := by rw [htri]
-      _ = B.inclusion.map ((hY.snd V.1.hom).left ≫ V.1.left.hom) := by
+      _ = (BigFppfOver.toScheme B S hS).map (hY.snd V.obj.hom) ≫
+            B.inclusion.map V.obj.left.hom := by rw [htri]
+      _ = B.inclusion.map ((hY.snd V.obj.hom).left ≫ V.obj.left.hom) := by
           rw [CategoryTheory.Functor.map_comp]; rfl
-      _ = B.inclusion.map (hY.pullback V.1.hom).hom := by rw [Over.w]
+      _ = B.inclusion.map (hY.pullback V.obj.hom).hom := by rw [Over.w]
   have hm := BigFppfOver.toScheme_map_homOfCompEq B S hS v hv
   refine ⟨BigFppfOver.homOfCompEq B S hS v hv, (congrArg Scheme.Hom.appTop hm).trans hvapp, ?_⟩
   refine (BigFppfOver.toScheme B S hS).map_injective ?_
   refine ((BigFppfOver.toScheme B S hS).map_comp _ _).trans ?_
-  exact (congrArg (· ≫ (BigFppfOver.toScheme B S hS).map (hZ.snd V.1.hom)) hm).trans htri
+  exact (congrArg (· ≫ (BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)) hm).trans htri
 
 /-! ### Recognising a morphism of direct-image algebras from the chart base changes -/
 
@@ -328,7 +328,7 @@ theorem pushforwardAlgebraMap_eq_of_appTop_smallBaseChangeOverMap_eq
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.hom.hom)
     (φ : pushforwardAlgebra B S hS Z ⟶ pushforwardAlgebra B S hS Y)
-    (h : ∀ V : SmallEtale B S hS X.1,
+    (h : ∀ V : SmallEtale B S hS X.obj,
       ((BigFppfOver.toScheme B S hS).map (smallBaseChangeOverMap B S hS f hY hZ V)).appTop =
         (pushforwardAlgebraSectionsIso B S hS Z hZ V).inv ≫
           φ.right.hom.app (op V) ≫

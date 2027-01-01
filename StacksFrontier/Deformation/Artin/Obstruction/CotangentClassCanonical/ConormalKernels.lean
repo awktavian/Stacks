@@ -105,8 +105,8 @@ public instance isIso_pushoutKernelHom (E : Algebra.Extension.{u} Λ A) :
   rw [ConcreteCategory.isIso_iff_bijective]
   constructor
   · intro y z h
-    have hy : (y : cotangentPushout E).fst = 0 := y.2
-    have hz : (z : cotangentPushout E).fst = 0 := z.2
+    have hy : (y : cotangentPushout E).fst = 0 := y.property
+    have hz : (z : cotangentPushout E).fst = 0 := z.property
     exact Subtype.ext (TrivSqZeroExt.ext (hy.trans hz.symm) h)
   · intro v
     exact ⟨⟨TrivSqZeroExt.inr v, TrivSqZeroExt.fst_inr A v⟩, rfl⟩
@@ -123,7 +123,7 @@ public theorem pushoutKernelHom_inv_apply (E : Algebra.Extension.{u} Λ A)
     rw [← ModuleCat.comp_apply, IsIso.inv_hom_id, ModuleCat.id_apply]
   have h2 : (((inv (pushoutKernelHom E)).hom v :
       RingHom.ker (cotangentPushoutProj E)) : cotangentPushout E).fst = 0 :=
-    ((inv (pushoutKernelHom E)).hom v).2
+    ((inv (pushoutKernelHom E)).hom v).property
   refine TrivSqZeroExt.ext ?_ ?_
   · rw [h2, TrivSqZeroExt.fst_inr]
   · rw [TrivSqZeroExt.snd_inr]
@@ -152,7 +152,7 @@ public theorem kernelMap_toDifferentialsTwisted
   let := centralScalar A (differentialsModule Λ A)
   refine kernelHom_ext B S hS toS hA
     (cotangentPushoutThickening B S hS toS hA E hC affineOpen hfact) _ fun y => ?_
-  have hy : (y : cotangentPushout E).fst = 0 := y.2
+  have hy : (y : cotangentPushout E).fst = 0 := y.property
   have hlhs : ((cotangentPushoutToDifferentialsThickeningHom B S hS toS hA E hC hft affineOpen
         hfact).kernelMap ≫
       (squareZeroExtKernelHom (differentialsModule Λ A) :
@@ -239,7 +239,7 @@ public theorem conormalComparison_apply (hE : B.Contains (Spec (.of E.Ring)))
         (infinitesimalThickening B S hS toS hA E hE affineOpen hfact).kernel) ≫
         (infinitesimalToPushoutImageHom B S hS toS hA E hE hC affineOpen hfact).kernelMap ≫
           (cotangentPushoutImageToPushoutHom B S hS toS hA E hC affineOpen
-            hfact).kernelMap).hom c).2
+            hfact).kernelMap).hom c).property
   · rw [TrivSqZeroExt.snd_inr]
     exact hsnd
 
@@ -269,8 +269,8 @@ public theorem kernelMap_comp_kernelMap_eq_zero
     (cotangentPushoutImageThickening B S hS toS hA E
       (cotangentPushoutImage_mem_site E B hC) affineOpen hfact) _ fun y => ?_
   refine Subtype.ext ?_
-  have hy : ((y : cotangentPushoutImage E) : cotangentPushout E).fst = 0 := y.2
-  obtain ⟨w, hw⟩ := RingHom.mem_range.1 (y : cotangentPushoutImage E).2
+  have hy : ((y : cotangentPushoutImage E) : cotangentPushout E).fst = 0 := y.property
+  obtain ⟨w, hw⟩ := RingHom.mem_range.1 (y : cotangentPushoutImage E).property
   obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective w
   have hgy : cotangentPushoutFun E g =
       ((y : cotangentPushoutImage E) : cotangentPushout E) := by
@@ -337,7 +337,7 @@ public theorem exists_conormalKernelComparison {ι : Type u} (P : Algebra.Genera
           (((a.hom (Algebra.Extension.Cotangent.mk x) :
                 RingHom.ker (cotangentPushoutImageProj P.toExtension)) :
               cotangentPushoutImage P.toExtension) : cotangentPushout P.toExtension) =
-            cotangentPushoutMap P.toExtension x.1)
+            cotangentPushoutMap P.toExtension x.val)
         (proj : derivedNaiveCotangentComplex Λ A ⟶
           (DerivedCategory.singleFunctor (ModuleCat.{u} A) 0).obj
             (differentialsBaseThickening B S hS toS hA hft affineOpen hfact).kernel)
@@ -500,7 +500,7 @@ public theorem exists_conormalKernelComparison {ι : Type u} (P : Algebra.Genera
   · intro x
     have hx : (infinitesimalKernelEquiv P.toExtension).symm
           (Algebra.Extension.Cotangent.mk x) =
-        ⟨Ideal.Quotient.mk (P.toExtension.ker ^ 2) x.1,
+        ⟨Ideal.Quotient.mk (P.toExtension.ker ^ 2) x.val,
           quotient_mk_mem_ker_infinitesimal P.toExtension x⟩ := by
       rw [LinearEquiv.symm_apply_eq]
       exact (infinitesimalKernelEquiv_mk P.toExtension x).symm
@@ -509,9 +509,9 @@ public theorem exists_conormalKernelComparison {ι : Type u} (P : Algebra.Genera
           (Algebra.Extension.Cotangent.mk x) :
             RingHom.ker (algebraMap P.toExtension.infinitesimal.Ring A)) :
           P.toExtension.infinitesimal.Ring) =
-      cotangentPushoutMap P.toExtension x.1
+      cotangentPushoutMap P.toExtension x.val
     rw [hx]
-    exact cotangentPushoutInfinitesimalMap_mk P.toExtension x.1
+    exact cotangentPushoutInfinitesimalMap_mk P.toExtension x.val
 
 end Kernels
 

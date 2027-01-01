@@ -479,12 +479,12 @@ theorem comparisonSqZero_app_graphSection (h : d.CompatibleHom) (X : Cᵒᵖ)
     (g : ↥(kernelIdeal d.π.hom X)) :
     (d.comparisonSqZero h).app X (graphSection d.π d.N d.c X g) = 0 := by
   refine fibreVal_injective d.p d.q X (Prod.ext ?_ ?_)
-  · show h.hom.hom.app X (sqZeroExtFst (M := modules d.N) (graphSection d.π d.N d.c X g))
+  · change h.hom.hom.app X (sqZeroExtFst (M := modules d.N) (graphSection d.π d.N d.c X g))
         + d.inr X (sqZeroExtSnd (M := modules d.N) (graphSection d.π d.N d.c X g)) = 0
     rw [graphSection_fst, graphSection_snd, h.kernel_comm X g, map_neg, add_neg_cancel]
-  · show d.π.hom.app X (sqZeroExtFst (M := modules d.N) (graphSection d.π d.N d.c X g)) = 0
+  · change d.π.hom.app X (sqZeroExtFst (M := modules d.N) (graphSection d.π d.N d.c X g)) = 0
     rw [graphSection_fst]
-    exact g.2
+    exact g.property
 
 /-- The comparison `(g^{-1}𝒪_{X'} ⋉ 𝒢)/J ⟶ 𝒪'₂` on the objectwise quotient by the graph
 ideal. -/
@@ -535,10 +535,10 @@ theorem comparisonHom_app_pushoutInr (h : d.CompatibleHom) (X : Cᵒᵖ)
       = fibreInr d.p d.q d.ι X n := by
   refine (d.comparisonHom_app_pushoutMk h X (inrSection d.N X n)).trans ?_
   refine fibreVal_injective d.p d.q X (Prod.ext ?_ ?_)
-  · show h.hom.hom.app X (sqZeroExtFst (M := modules d.N) (inrSection d.N X n))
+  · change h.hom.hom.app X (sqZeroExtFst (M := modules d.N) (inrSection d.N X n))
         + d.inr X (sqZeroExtSnd (M := modules d.N) (inrSection d.N X n)) = d.inr X n
     rw [inrSection_fst, inrSection_snd, map_zero, zero_add]
-  · show d.π.hom.app X (sqZeroExtFst (M := modules d.N) (inrSection d.N X n)) = 0
+  · change d.π.hom.app X (sqZeroExtFst (M := modules d.N) (inrSection d.N X n)) = 0
     rw [inrSection_fst, map_zero]
 
 /-- Composing `g^{-1}𝒪_{X'} ⟶ 𝒪'₁ ⟶ 𝒪'₂` with the projection onto `𝒪_{Y'}` returns `h`. -/
@@ -547,7 +547,7 @@ theorem pushoutMap_comp_comparisonHom_comp_fibreFst (h : d.CompatibleHom) :
   refine sheaf_hom_ext_app fun X a => ?_
   refine Eq.trans (congrArg ((fibreFst d.p d.q).hom.app X)
     (d.comparisonHom_app_pushoutMap h X a)) ?_
-  show h.hom.hom.app X a + d.inr X (0 : ↥((modules d.N).obj X)) = h.hom.hom.app X a
+  change h.hom.hom.app X a + d.inr X (0 : ↥((modules d.N).obj X)) = h.hom.hom.app X a
   rw [map_zero, add_zero]
 
 /-- Composing `g^{-1}𝒪_{X'} ⟶ 𝒪'₁ ⟶ 𝒪'₂` with the projection onto `g^{-1}𝒪_X` returns `π`. -/
@@ -725,12 +725,12 @@ theorem mul_trivialInrHom (X : Cᵒᵖ) (b : ↥((sqZeroExtSheaf R N).obj.obj X)
     b * trivialInrHom R N X n
       = trivialInrHom R N X (sqZeroExtFst (M := modules N) b • n) := by
   refine sqZeroExt_ext ?_ ?_
-  · show sqZeroExtFst (M := modules N) b * sqZeroExtFst (M := modules N)
+  · change sqZeroExtFst (M := modules N) b * sqZeroExtFst (M := modules N)
         (trivialInrHom R N X n)
       = sqZeroExtFst (M := modules N)
         (trivialInrHom R N X (sqZeroExtFst (M := modules N) b • n))
     rw [trivialInrHom_fst, trivialInrHom_fst, mul_zero]
-  · show sqZeroExtFst (M := modules N) b • sqZeroExtSnd (M := modules N)
+  · change sqZeroExtFst (M := modules N) b • sqZeroExtSnd (M := modules N)
           (trivialInrHom R N X n)
         + sqZeroExtFst (M := modules N) (trivialInrHom R N X n) • sqZeroExtSnd (M := modules N) b
       = sqZeroExtSnd (M := modules N)
@@ -764,7 +764,7 @@ def trivialPushoutData : PushoutData (𝟙 R : R ⟶ R) N where
   app_smul X r g := (smul_zero r).symm
   app_map f g := (map_zero ((modules N).presheaf.map f).hom).symm
   smul_eq_zero X g m := by
-    have hg : (g : ↥(R.obj.obj X)) = 0 := g.2
+    have hg : (g : ↥(R.obj.obj X)) = 0 := g.property
     rw [hg, zero_smul]
 
 /-- **The witness setup**: `g^{-1}𝒪_{X'} = g^{-1}𝒪_X = 𝒪_Y = g^{-1}f^{-1}𝒪_S = R` and
@@ -799,7 +799,7 @@ def trivialCompatibleHom : (trivialData R N).CompatibleHom where
     rw [Category.id_comp]
     exact sqZeroExtSheafInl_comp_sqZeroExtSheafProj R N
   kernel_comm X g := by
-    have hg : (g : ↥(R.obj.obj X)) = 0 := g.2
+    have hg : (g : ↥(R.obj.obj X)) = 0 := g.property
     rw [hg]
     exact (map_zero _).trans (map_zero ((trivialData R N).inr X)).symm
 

@@ -197,7 +197,7 @@ theorem range_subset_preimage_chartOpensRange {A D : BigFppfOver B S hS} (k : A 
   have := hk
   rw [Set.range_subset_iff]
   intro y
-  show gg.base (a.base y) ∈ chartOpensRange B S hS k hk
+  change gg.base (a.base y) ∈ chartOpensRange B S hS k hk
   refine ⟨b.base y, ?_⟩
   have hy := congrArg (fun f : A' ⟶ (BigFppfOver.toScheme B S hS).obj D ↦ f.base y) h
   simpa using hy.symm
@@ -214,7 +214,7 @@ theorem range_ι_comp_subset_chartOpensRange {A D : BigFppfOver B S hS} (k : A �
   rw [Set.range_subset_iff]
   intro x
   have hx : gg.base (((gg ⁻¹ᵁ chartOpensRange B S hS k hk).ι).base x) ∈
-      chartOpensRange B S hS k hk := x.2
+      chartOpensRange B S hS k hk := x.property
   exact hx
 
 variable (hj : _root_.AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map j))
@@ -373,7 +373,7 @@ theorem exists_chowCoverHom (q : X.obj ⟶ yoneda.obj (Over.mk (𝟙 (B.obj hS))
   refine ⟨ρ, hcomp, ?_⟩
   refine existsUnique_glueHom_unionPreimageObj_of_eq_on_dominant B S hS
     (chowImageObj B S hS X Wch c hc hsep Yo j n V e)
-    (chowProj B S hS X Wch c hc hsep Yo j n V e) (chartOpensRange B S hS j hj) X.2 q hq
+    (chowProj B S hS X Wch c hc hsep Yo j n V e) (chartOpensRange B S hS j hj) X.property q hq
     (toSchemeImageObj B S hS (chowToOverProd B S hS X Wch c hc hsep Yo j n V e)) hvo hvq hvdom
     (chowDenseLift B S hS X Wch c hc hsep Yo j n V e hj)
     (chowDenseLift_comp_preimageObjι B S hS X Wch c hc hsep Yo j n V e hj)

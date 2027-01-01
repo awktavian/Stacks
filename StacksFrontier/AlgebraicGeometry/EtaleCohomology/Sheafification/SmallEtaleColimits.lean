@@ -11,7 +11,8 @@ Abelian sheaves on the small étale site of a scheme `X : Scheme.{u}`, with coef
 `AddCommGrpCat.{max (u + 1) v}`, have colimits of every shape that is small in the coefficient
 universe. This is `CategoryTheory.Sheaf.instHasColimitsOfShape`, which builds the colimit by
 sheafifying a colimit of presheaves, with its two hypotheses supplied by
-`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology` and `AddCommGrpCat.hasColimitsOfShape`.
+`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology` (by name: it is not an instance) and
+`AddCommGrpCat.hasColimitsOfShape`.
 
 ## Main results
 
@@ -33,9 +34,7 @@ The two results are registered as instances in the scoped namespace
 `AlgebraicGeometry.Scheme.SmallEtaleColimits`, at a priority high enough to be tried before the
 competing instances. They are not global instances: the coefficient universe `max (u + 1) v` is
 not determined by the arguments, so a global instance makes the unifier stick on
-`max (u + 1) v =?= u` rather than backtrack. This is the same reason
-`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology` and
-`AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology` carry `priority := low`.
+`max (u + 1) v =?= u` rather than backtrack.
 Use `open scoped AlgebraicGeometry.Scheme.SmallEtaleColimits` to make them available.
 
 The smallness hypothesis is `Small.{max (u + 1) v} K` rather than
@@ -61,6 +60,7 @@ sheafification on this site at this coefficient universe. -/
 theorem hasColimitsOfShape_sheaf_smallEtaleTopology (X : Scheme.{u}) (K : Type w)
     [Category.{w'} K] [Small.{max (u + 1) v} K] :
     HasColimitsOfShape K (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   let : HasColimitsOfShape K AddCommGrpCat.{max (u + 1) v} :=
     AddCommGrpCat.hasColimitsOfShape
   Sheaf.instHasColimitsOfShape
@@ -79,7 +79,7 @@ theorem hasColimit_sheaf_smallEtaleTopology (X : Scheme.{u}) {K : Type w} [Categ
 `Type u`.** -/
 theorem hasCoproducts_sheaf_smallEtaleTopology (X : Scheme.{u}) :
     HasCoproducts.{u} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
-  fun _ => hasColimitsOfShape_sheaf_smallEtaleTopology.{u, v} X _
+  ⟨fun _ => hasColimitsOfShape_sheaf_smallEtaleTopology.{u, v} X _⟩
 
 namespace SmallEtaleColimits
 

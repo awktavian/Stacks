@@ -102,8 +102,13 @@ variable [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
 /-- `O`-modules with sections in `Type u` on an essentially `u`-small ringed site form a
-Grothendieck abelian category at the universe `u`. -/
-instance isGrothendieckAbelian_sheafOfModules_essentiallySmall :
+Grothendieck abelian category at the universe `u`.
+
+The priority is low because the instance also matches a ringed site whose objects already lie in
+`Type u`, a `AlgebraicGeometry.RingedSite.{u, u, u}`, where tried first it would search for the
+essential smallness of the site. There the instances that need no such search, such as
+`Stacks.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules`, are tried first. -/
+instance (priority := 100) isGrothendieckAbelian_sheafOfModules_essentiallySmall :
     IsGrothendieckAbelian.{u}
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _

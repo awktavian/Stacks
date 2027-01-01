@@ -104,21 +104,21 @@ Both are the presheaf `𝒪_X ⋙ forget₂ CommRingCat RingCat` together with a
 condition, the two proofs being the instance carried by the ringed site and the one found in
 the ambient context; proof irrelevance identifies them. -/
 theorem ringSheaf_smallEtaleRingedSite_eq (X : AlgebraicSpaces B S hS) :
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) =
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) =
       Stacks.commRingSheafToRingSheaf (smallEtaleRingedTopos B S hS X).O :=
   rfl
 
 /-- The structure sheaf of an algebraic space regarded as an `𝒪_X`-module: the free module of
 rank one, whose sections over an étale chart are the regular functions on it. -/
-abbrev structureSheafModule (X : AlgebraicSpaces B S hS) : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev structureSheafModule (X : AlgebraicSpaces B S hS) : Modules.{u, u} B S hS X.obj X.property :=
   SheafOfModules.unit
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-! ### The geometric stalk of the structure sheaf -/
 
 section Stalk
 
-variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.1)
+variable (X : AlgebraicSpaces B S hS) (x : GeometricPoint B S hS X.obj)
 
 /-- The étale local ring `𝒪_{X, x̄}` is the stalk of `𝒪_X` at `x̄`, as additive groups: the stalk
 of the sheaf of rings at the point of the small étale site is the stalk of `𝒪_X` viewed as a
@@ -126,19 +126,19 @@ module over itself there (`Stacks.unitModuleStalkLargeEquiv`), and the extension
 the étale local ring does not change the underlying additive group
 (`AlgebraicGeometry.Space.geometricModuleStalkAddEquiv`). -/
 def etaleLocalRingToStructureSheafStalkAddEquiv :
-    (etaleLocalRing B S hS X.1 x) ≃+
+    (etaleLocalRing B S hS X.obj x) ≃+
       (geometricModuleStalk B S hS X x (structureSheafModule B S hS X) : Type (u + 1)) :=
   ((pointStalkRingEquiv B S hS X x).symm.toAddEquiv.trans
-      (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O).toAddEquiv.symm).trans
     (geometricModuleStalkAddEquiv B S hS X x (structureSheafModule B S hS X))
 
 /-- The three steps of `AlgebraicGeometry.Space.etaleLocalRingToStructureSheafStalkAddEquiv`,
 spelled out. -/
-theorem etaleLocalRingToStructureSheafStalkAddEquiv_apply (a : etaleLocalRing B S hS X.1 x) :
+theorem etaleLocalRingToStructureSheafStalkAddEquiv_apply (a : etaleLocalRing B S hS X.obj x) :
     etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x a =
       geometricModuleStalkAddEquiv B S hS X x (structureSheafModule B S hS X)
-        ((Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O).symm
           ((pointStalkRingEquiv B S hS X x).symm a)) :=
   rfl
@@ -150,7 +150,7 @@ The middle step is linear over the stalk of the sheaf of rings at the point of t
 the outer two steps are the ring isomorphism `AlgebraicGeometry.Space.pointStalkRingEquiv` and
 its inverse, along which the extension of scalars is semilinear. -/
 theorem etaleLocalRingToStructureSheafStalkAddEquiv_smul
-    (a b : etaleLocalRing B S hS X.1 x) :
+    (a b : etaleLocalRing B S hS X.obj x) :
     etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x (a • b) =
       a • etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x b := by
   refine Eq.trans (etaleLocalRingToStructureSheafStalkAddEquiv_apply B S hS X x (a • b)) ?_
@@ -158,12 +158,12 @@ theorem etaleLocalRingToStructureSheafStalkAddEquiv_smul
     (etaleLocalRingToStructureSheafStalkAddEquiv_apply B S hS X x b)).symm
   refine Eq.trans (congrArg (fun r =>
       geometricModuleStalkAddEquiv B S hS X x (structureSheafModule B S hS X)
-        ((Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O).symm r))
       (map_mul (pointStalkRingEquiv B S hS X x).symm a b)) ?_
   refine Eq.trans
     (congrArg (geometricModuleStalkAddEquiv B S hS X x (structureSheafModule B S hS X))
-      (map_smul (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 x X.2)
+      (map_smul (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O).symm
         ((pointStalkRingEquiv B S hS X x).symm a)
         ((pointStalkRingEquiv B S hS X x).symm b))) ?_
@@ -171,7 +171,7 @@ theorem etaleLocalRingToStructureSheafStalkAddEquiv_smul
     (structureSheafModule B S hS X) ((pointStalkRingEquiv B S hS X x).symm a) _) ?_
   exact congrArg (fun c => c •
       geometricModuleStalkAddEquiv B S hS X x (structureSheafModule B S hS X)
-        ((Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj x X.property)
             (smallEtaleRingedTopos B S hS X).O).symm
           ((pointStalkRingEquiv B S hS X x).symm b)))
     ((pointStalkRingEquiv B S hS X x).apply_symm_apply a)
@@ -181,7 +181,7 @@ geometric point `x̄` of an algebraic space `X`, the stalk of `𝒪_X` at `x̄` 
 Stacks 05VQ is `𝒪_{X, x̄}` as a module over itself. -/
 def structureSheafGeometricStalkEquiv :
     (geometricModuleStalk B S hS X x (structureSheafModule B S hS X) : Type (u + 1)) ≃ₗ[
-        etaleLocalRing B S hS X.1 x] (etaleLocalRing B S hS X.1 x) :=
+        etaleLocalRing B S hS X.obj x] (etaleLocalRing B S hS X.obj x) :=
   ((etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x).toLinearEquiv
     (etaleLocalRingToStructureSheafStalkAddEquiv_smul B S hS X x)).symm
 
@@ -189,7 +189,7 @@ def structureSheafGeometricStalkEquiv :
 ring, which is a local ring by Stacks 08AH and hence nontrivial. -/
 theorem nontrivial_geometricModuleStalk_structureSheafModule :
     Nontrivial (geometricModuleStalk B S hS X x (structureSheafModule B S hS X)) := by
-  let _ := isLocalRing_etaleLocalRing B S hS X.1 X.2 x
+  let _ := isLocalRing_etaleLocalRing B S hS X.obj X.property x
   exact (etaleLocalRingToStructureSheafStalkAddEquiv B S hS X x).toEquiv.nontrivial_congr.mp
     inferInstance
 
@@ -204,10 +204,10 @@ The structure sheaf is quasi-coherent, so by Stacks 07TZ its support is read on 
 any geometric point above the given point; every point has such a geometric point, and the
 stalk there is the étale local ring, which is nonzero. -/
 theorem supportOfSheaf_structureSheafModule (X : AlgebraicSpaces B S hS) :
-    supportOfSheaf B S hS X.1
+    supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj (structureSheafModule B S hS X)) = Set.univ := by
   refine Set.eq_univ_of_forall fun pt => ?_
-  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.1 pt
+  obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.obj pt
   subst hxbar
   exact (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS X
       (structureSheafModule B S hS X) xbar _ rfl).2

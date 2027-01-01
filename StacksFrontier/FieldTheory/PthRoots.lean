@@ -97,7 +97,7 @@ private lemma finrank_adjoin_simple_of_pow_eq {F K : Type*} [Field F] [Field K] 
   have hmonic : (X ^ p - C y).Monic := monic_X_pow_sub_C y hp.ne_zero
   have hroot : Polynomial.aeval x (X ^ p - C y) = 0 := by simp [hxy]
   rw [IntermediateField.adjoin.finrank ⟨_, hmonic, hroot⟩,
-    ← minpoly.eq_of_irreducible_of_monic (X_pow_sub_C_irreducible_of_prime hp hy) hroot hmonic,
+    ← minpoly.eq_of_irreducible_of_monic (irreducible_X_pow_sub_C_of_prime hp hy) hroot hmonic,
     natDegree_X_pow_sub_C]
 
 /-- Let `k` be a field of characteristic `p > 0`, let `K/k` be an extension and let
@@ -146,7 +146,7 @@ private lemma pow_ne_algebraMap_of_D_notMem_span {k K : Type*} [Field k] [Field 
     (Submodule.span k ((fun i ↦ KaehlerDifferential.D (ZMod p) k (a i)) '' s))
     (fun x hx ↦ by
       obtain ⟨i, hi, rfl⟩ := hx
-      exact ⟨a i, hb i, Submodule.subset_span (Set.mem_image_of_mem _ hi)⟩) c.2
+      exact ⟨a i, hb i, Submodule.subset_span (Set.mem_image_of_mem _ hi)⟩) c.property
   exact hj ((algebraMap k K).injective (hy.symm.trans hcK) ▸ hy')
 
 /-- If the `d aᵢ` are linearly independent and `bᵢ ^ p = aᵢ`, then for every finite subset `s` of

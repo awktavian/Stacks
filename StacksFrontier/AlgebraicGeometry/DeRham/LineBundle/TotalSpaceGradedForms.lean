@@ -185,7 +185,7 @@ theorem Situation.algebraSheafIncl_smul (U : D.X.Opens) (n : ℤ)
   have h1 : Stacks.GradedAlgebra.structureMap D.symmetricAlgebra.toPresheafGradedAlgebra
         (op U) a * D.symmetricAlgebra.toPresheafGradedAlgebra.incl n y =
       a • D.symmetricAlgebra.toPresheafGradedAlgebra.incl n y := by
-    show a • (1 : D.symmetricAlgebra.toPresheafGradedAlgebra.Total (op U)) * _ = _
+    change a • (1 : D.symmetricAlgebra.toPresheafGradedAlgebra.Total (op U)) * _ = _
     rw [Stacks.GradedAlgebra.smul_mul_eq, one_mul]
   refine (congrArg (Stacks.RelativeSpec.ungradedCommUnit D.X D.symmetricAlgebra
     D.symmetricAlgebra_mul_comm U).hom ?_).trans (map_mul _ _ _)
@@ -198,7 +198,7 @@ theorem Situation.algebraSheaf_hom_eq_incl (U : D.X.Opens) (r : D.X.ringCatSheaf
       D.algebraSheafIncl 0 U (r • D.symmetricAlgebra.one.eval (op U)) := by
   refine congrArg (Stacks.RelativeSpec.ungradedCommUnit D.X D.symmetricAlgebra
     D.symmetricAlgebra_mul_comm U).hom ?_
-  show r • (1 : D.symmetricAlgebra.toPresheafGradedAlgebra.Total (op U)) = _
+  change r • (1 : D.symmetricAlgebra.toPresheafGradedAlgebra.Total (op U)) = _
   rw [Stacks.GradedAlgebra.one_eq_incl, ← Stacks.GradedAlgebra.incl_smul]
   rfl
 
@@ -338,7 +338,7 @@ theorem Situation.exists_chart_le {W : D.X.Opens} {x : D.X} (hx : x ∈ W) :
   obtain ⟨V, hV, hxV, -⟩ :=
     Opens.isBasis_iff_nbhd.1 D.S.isBasis_affineOpens (show D.f x ∈ (⊤ : D.S.Opens) from trivial)
   obtain ⟨U, hU, hxU, hUW⟩ := Opens.isBasis_iff_nbhd.1 D.X.isBasis_affineOpens
-    (show x ∈ W ⊓ U₀.1 ⊓ D.f ⁻¹ᵁ V from ⟨⟨hx, hxU₀⟩, hxV⟩)
+    (show x ∈ W ⊓ U₀.val ⊓ D.f ⁻¹ᵁ V from ⟨⟨hx, hxU₀⟩, hxV⟩)
   exact ⟨U, V, hxU, fun y hy => (hUW hy).1.1, hU, hV, fun y hy => (hUW hy).2,
     ⟨Stacks.SheafOfModules.isoUnitOverOfHom D.L (homOfLE fun y hy => (hUW hy).1.2) t⟩⟩
 

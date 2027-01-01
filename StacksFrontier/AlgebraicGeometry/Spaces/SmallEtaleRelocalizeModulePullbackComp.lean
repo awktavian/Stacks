@@ -195,24 +195,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 chart.**  The iterated base change `(V ×_C A) ×_A D` of an étale chart `V` of `C` is a fibre
 product of `D` and `V` over `C`; a morphism of charts of `D` into it already lies over `D`, so
 it is determined by its composite with the two cartesian projections down to `V`. -/
-theorem iteratedBaseChange_hom_ext {T : SmallEtale B S hS D.1} {V : SmallEtale B S hS C.1}
+theorem iteratedBaseChange_hom_ext {T : SmallEtale B S hS D.obj} {V : SmallEtale B S hS C.obj}
     {a b : T ⟶ (smallBaseChange B S hS f hf).obj ((smallBaseChange B S hS g hg).obj V)}
-    (hab : a.hom.left ≫ hf.snd ((smallBaseChange B S hS g hg).obj V).1.hom ≫ hg.snd V.1.hom =
-      b.hom.left ≫ hf.snd ((smallBaseChange B S hS g hg).obj V).1.hom ≫ hg.snd V.1.hom) :
+    (hab : a.hom.left ≫ hf.snd ((smallBaseChange B S hS g hg).obj V).obj.hom ≫ hg.snd V.obj.hom =
+      b.hom.left ≫ hf.snd ((smallBaseChange B S hS g hg).obj V).obj.hom ≫ hg.snd V.obj.hom) :
     a = b := by
   have wa := CostructuredArrow.w a.hom
   have wb := CostructuredArrow.w b.hom
-  have hfst : yoneda.map a.hom.left ≫ hf.fst ((smallBaseChange B S hS g hg).obj V).1.hom =
-      yoneda.map b.hom.left ≫ hf.fst ((smallBaseChange B S hS g hg).obj V).1.hom :=
+  have hfst : yoneda.map a.hom.left ≫ hf.fst ((smallBaseChange B S hS g hg).obj V).obj.hom =
+      yoneda.map b.hom.left ≫ hf.fst ((smallBaseChange B S hS g hg).obj V).obj.hom :=
     wa.trans wb.symm
-  have hcart : yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj V).1.hom) ≫
-        hg.fst V.1.hom =
-      hf.fst ((smallBaseChange B S hS g hg).obj V).1.hom ≫ f.hom :=
-    (hf.w ((smallBaseChange B S hS g hg).obj V).1.hom).symm
+  have hcart : yoneda.map (hf.snd ((smallBaseChange B S hS g hg).obj V).obj.hom) ≫
+        hg.fst V.obj.hom =
+      hf.fst ((smallBaseChange B S hS g hg).obj V).obj.hom ≫ f.hom :=
+    (hf.w ((smallBaseChange B S hS g hg).obj V).obj.hom).symm
   have key : ∀ c : T ⟶ (smallBaseChange B S hS f hf).obj ((smallBaseChange B S hS g hg).obj V),
-      yoneda.map (c.hom.left ≫ hf.snd ((smallBaseChange B S hS g hg).obj V).1.hom) ≫
-          hg.fst V.1.hom =
-        (yoneda.map c.hom.left ≫ hf.fst ((smallBaseChange B S hS g hg).obj V).1.hom) ≫ f.hom :=
+      yoneda.map (c.hom.left ≫ hf.snd ((smallBaseChange B S hS g hg).obj V).obj.hom) ≫
+          hg.fst V.obj.hom =
+        (yoneda.map c.hom.left ≫ hf.fst ((smallBaseChange B S hS g hg).obj V).obj.hom) ≫ f.hom :=
     fun c => (yoneda.map_comp_assoc _ _ _).trans
       ((congrArg (yoneda.map c.hom.left ≫ ·) hcart).trans (Category.assoc _ _ _).symm)
   refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (hf.hom_ext hfst ?_))
@@ -275,10 +275,10 @@ variable (hφ : yoneda.relativelyRepresentable φ.hom) (hψ : yoneda.relativelyR
 
 /-- The comparison of charts of `relocalizeBaseChangeIsoSE` followed by the cartesian projection
 of `Λ φ` is the image of the cartesian projection of `φ`. -/
-theorem relocalizeBaseChangeIso_inv_app_snd (V : SmallEtale B W hW Y.1) :
+theorem relocalizeBaseChangeIso_inv_app_snd (V : SmallEtale B W hW Y.obj) :
     ((relocalizeBaseChangeIsoSE B W S hW hS h φ hφ).inv.app V).hom.left ≫
         (relocalizeRepSE B W S hW hS h φ hφ).snd
-          ((SmallEtale.relocalizeEquivalence B W S hW hS h Y.1).functor.obj V).obj.hom =
+          ((SmallEtale.relocalizeEquivalence B W S hW hS h Y.obj).functor.obj V).obj.hom =
       (Over.map h).map (hφ.snd V.obj.hom) :=
   relocalizeBaseChangeOverIso_inv_sndSE B W S hW hS h φ hφ V
 
@@ -314,10 +314,10 @@ theorem relocalizeChartCompIso_comparisonComp :
           (relocalizeRepSE B W S hW hS h φ hφ)) ≫
       (Functor.sheafPushforwardContinuousNatTrans
         (relocalizeChartCompIso B W S hW hS h φ ψ hφ hψ hφψ).hom RingCat.{u}
-        (SmallEtale.topology B S hS (relocalizeSpaceSE B W S hW hS h Z).1)
-        (SmallEtale.topology B S hS (relocalizeSpaceSE B W S hW hS h X).1)).app
-        (smallEtaleRingSheaf B S hS (relocalizeSpaceSE B W S hW hS h X).1
-          (relocalizeSpaceSE B W S hW hS h X).2) =
+        (SmallEtale.topology B S hS (relocalizeSpaceSE B W S hW hS h Z).obj)
+        (SmallEtale.topology B S hS (relocalizeSpaceSE B W S hW hS h X).obj)).app
+        (smallEtaleRingSheaf B S hS (relocalizeSpaceSE B W S hW hS h X).obj
+          (relocalizeSpaceSE B W S hW hS h X).property) =
       smallBaseChangeSharp B S hS (relocalizeHomSE B W S hW hS h (φ ≫ ψ))
         (relocalizeRepSE B W S hW hS h (φ ≫ ψ) hφψ) :=
   have := isContinuous_smallBaseChange B S hS (relocalizeHomSE B W S hW hS h φ)
@@ -363,11 +363,11 @@ theorem relocalizeChartPushforwardCompIso_eq :
 
 /-- **The comparison of base changes of charts across relocalization is compatible with
 composition**, on charts. -/
-theorem relocalizeBaseChangeIso_comp_app (V : SmallEtale B W hW Z.1) :
+theorem relocalizeBaseChangeIso_comp_app (V : SmallEtale B W hW Z.obj) :
     (relocalizeBaseChangeIsoSE B W S hW hS h (φ ≫ ψ) hφψ).inv.app V ≫
         (relocalizeChartCompIso B W S hW hS h φ ψ hφ hψ hφψ).hom.app
-          ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.1).functor.obj V) =
-      (SmallEtale.relocalizeEquivalence B W S hW hS h X.1).functor.map
+          ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.obj).functor.obj V) =
+      (SmallEtale.relocalizeEquivalence B W S hW hS h X.obj).functor.map
           ((smallBaseChangeChartCompIso B W hW φ ψ hφ hψ hφψ).hom.app V) ≫
         (relocalizeBaseChangeIsoSE B W S hW hS h φ hφ).inv.app
           ((smallBaseChange B W hW ψ hψ).obj V) ≫
@@ -378,14 +378,14 @@ theorem relocalizeBaseChangeIso_comp_app (V : SmallEtale B W hW Z.1) :
   have e1 : ((smallBaseChangeChartCompIso B S hS (relocalizeHomSE B W S hW hS h φ)
         (relocalizeHomSE B W S hW hS h ψ) (relocalizeRepSE B W S hW hS h φ hφ)
         (relocalizeRepSE B W S hW hS h ψ hψ) (relocalizeRepSE B W S hW hS h (φ ≫ ψ) hφψ)).hom.app
-        ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.1).functor.obj V)).hom.left ≫
+        ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.obj).functor.obj V)).hom.left ≫
         (relocalizeRepSE B W S hW hS h φ hφ).snd _ ≫ (relocalizeRepSE B W S hW hS h ψ hψ).snd _ =
       (relocalizeRepSE B W S hW hS h (φ ≫ ψ) hφψ).snd _ :=
     toOver_map_chartBaseChangeCompComparison_comp_snd B S hS
       (relocalizeHomSE B W S hW hS h φ) (relocalizeHomSE B W S hW hS h ψ)
       (relocalizeRepSE B W S hW hS h φ hφ) (relocalizeRepSE B W S hW hS h ψ hψ)
       (relocalizeRepSE B W S hW hS h (φ ≫ ψ) hφψ)
-      ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.1).functor.obj V)
+      ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.obj).functor.obj V)
   have e2 := relocalizeBaseChangeIso_inv_app_snd B W S hW hS h (φ ≫ ψ) hφψ V
   have e3 := smallBaseChange_map_snd B S hS (relocalizeHomSE B W S hW hS h φ)
     (relocalizeRepSE B W S hW hS h φ hφ) ((relocalizeBaseChangeIsoSE B W S hW hS h ψ hψ).inv.app V)
@@ -395,7 +395,7 @@ theorem relocalizeBaseChangeIso_comp_app (V : SmallEtale B W hW Z.1) :
   have e6 : ((smallBaseChangeChartCompIso B W hW φ ψ hφ hψ hφψ).hom.app V).hom.left ≫
       hφ.snd _ ≫ hψ.snd _ = hφψ.snd _ :=
     toOver_map_chartBaseChangeCompComparison_comp_snd B W hW φ ψ hφ hψ hφψ V
-  have hE : ((SmallEtale.relocalizeEquivalence B W S hW hS h X.1).functor.map
+  have hE : ((SmallEtale.relocalizeEquivalence B W S hW hS h X.obj).functor.map
       ((smallBaseChangeChartCompIso B W hW φ ψ hφ hψ hφψ).hom.app V)).hom.left =
       (Over.map h).map ((smallBaseChangeChartCompIso B W hW φ ψ hφ hψ hφψ).hom.app V).hom.left :=
     rfl
@@ -406,16 +406,16 @@ theorem relocalizeBaseChangeIso_comp_app (V : SmallEtale B W hW Z.1) :
   exact comp_square_aux _ _ _ _ _ _ _ _ _ e4.symm e5.symm e3
 
 /-- `AlgebraicGeometry.Space.relocalizeBaseChangeIso_comp_app`, for the forward comparisons. -/
-theorem relocalizeBaseChangeIso_comp_hom_app (V : SmallEtale B W hW Z.1) :
+theorem relocalizeBaseChangeIso_comp_hom_app (V : SmallEtale B W hW Z.obj) :
     (relocalizeChartCompIso B W S hW hS h φ ψ hφ hψ hφψ).hom.app
-          ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.1).functor.obj V) ≫
+          ((SmallEtale.relocalizeEquivalence B W S hW hS h Z.obj).functor.obj V) ≫
         (smallBaseChange B S hS (relocalizeHomSE B W S hW hS h φ)
           (relocalizeRepSE B W S hW hS h φ hφ)).map
           ((relocalizeBaseChangeIsoSE B W S hW hS h ψ hψ).hom.app V) ≫
         (relocalizeBaseChangeIsoSE B W S hW hS h φ hφ).hom.app
           ((smallBaseChange B W hW ψ hψ).obj V) =
       (relocalizeBaseChangeIsoSE B W S hW hS h (φ ≫ ψ) hφψ).hom.app V ≫
-        (SmallEtale.relocalizeEquivalence B W S hW hS h X.1).functor.map
+        (SmallEtale.relocalizeEquivalence B W S hW hS h X.obj).functor.map
           ((smallBaseChangeChartCompIso B W hW φ ψ hφ hψ hφψ).hom.app V) := by
   refine (cancel_epi ((relocalizeBaseChangeIsoSE B W S hW hS h (φ ≫ ψ) hφψ).inv.app V)).1 ?_
   have hF : (smallBaseChange B S hS (relocalizeHomSE B W S hW hS h φ)
@@ -602,8 +602,8 @@ private theorem conj_factor_three :
             (modulePushforwardChartIso B S hS (relocalizeHomSE B W S hW hS h (φ ≫ ψ))
               (relocalizeRepSE B W S hW hS h (φ ≫ ψ) hφψ))))
         (Functor.whiskerLeft
-          (relocalizeModulesEquivalenceSE B W S hW hS h Z.2
-            (relocalizeSpaceSE B W S hW hS h Z).2).functor
+          (relocalizeModulesEquivalenceSE B W S hW hS h Z.property
+            (relocalizeSpaceSE B W S hW hS h Z).property).functor
           (modulePullbackCompIso B S hS (relocalizeHomSE B W S hW hS h φ)
             (relocalizeHomSE B W S hW hS h ψ)).inv) =
       Functor.whiskerRight (relocalizeChartPushforwardCompIso B W S hW hS h φ ψ hφ hψ hφψ).hom
@@ -626,8 +626,8 @@ private theorem conj_factor_four :
           (relocalizeModulePullbackSourceAdjunction B W S hW hS h φ hφ))
         (relocalizeModulePullbackSourceAdjunction B W S hW hS h (φ ≫ ψ) hφψ)
         (Functor.whiskerRight (modulePullbackCompIso B W hW φ ψ).inv
-          (relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor) =
+          (relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor) =
       Functor.whiskerLeft (relocalizeModulesRestriction B W S hW hS h X)
         (smallBaseChangeChartPushforwardCompIso B W hW φ ψ hφ hψ hφψ).hom := by
   have ha := CategoryTheory.Adjunction.comp_assoc
@@ -654,13 +654,13 @@ theorem relocalizeModulePullbackIso_comp :
         Functor.isoWhiskerRight (relocalizeModulePullbackIsoSE B W S hW hS h ψ hψ)
           (modulePullback B S hS (relocalizeHomSE B W S hW hS h φ)) ≪≫
         Functor.isoWhiskerLeft
-          (relocalizeModulesEquivalenceSE B W S hW hS h Z.2
-            (relocalizeSpaceSE B W S hW hS h Z).2).functor
+          (relocalizeModulesEquivalenceSE B W S hW hS h Z.property
+            (relocalizeSpaceSE B W S hW hS h Z).property).functor
           (modulePullbackCompIso B S hS (relocalizeHomSE B W S hW hS h φ)
             (relocalizeHomSE B W S hW hS h ψ)) =
       Functor.isoWhiskerRight (modulePullbackCompIso B W hW φ ψ)
-          (relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor ≪≫
+          (relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor ≪≫
         relocalizeModulePullbackIsoSE B W S hW hS h (φ ≫ ψ) hφψ := by
   refine Iso.ext ((Iso.inv_eq_inv _ _).mp ?_)
   simp only [Iso.trans_inv, Functor.isoWhiskerLeft_inv, Functor.isoWhiskerRight_inv, Category.assoc]
@@ -707,15 +707,15 @@ theorem relocalizeModulePullbackIso_triangle {k : X ⟶ Z} (hk : φ ≫ ψ = k)
       relocalizeHomSE B W S hW hS h k) :
     relocalizeModulePullbackIsoSE B W S hW hS h k hkrep =
       Functor.isoWhiskerRight (modulePullbackTriangle B W hW hk)
-          (relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor ≪≫
+          (relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor ≪≫
         Functor.isoWhiskerLeft (modulePullback B W hW ψ)
           (relocalizeModulePullbackIsoSE B W S hW hS h φ hφ) ≪≫
         Functor.isoWhiskerRight (relocalizeModulePullbackIsoSE B W S hW hS h ψ hψ)
           (modulePullback B S hS (relocalizeHomSE B W S hW hS h φ)) ≪≫
         Functor.isoWhiskerLeft
-          (relocalizeModulesEquivalenceSE B W S hW hS h Z.2
-            (relocalizeSpaceSE B W S hW hS h Z).2).functor
+          (relocalizeModulesEquivalenceSE B W S hW hS h Z.property
+            (relocalizeSpaceSE B W S hW hS h Z).property).functor
           (modulePullbackTriangle B S hS hΛ).symm := by
   subst hk
   rw [modulePullbackTriangle_rfl]
@@ -725,8 +725,8 @@ theorem relocalizeModulePullbackIso_triangle {k : X ⟶ Z} (hk : φ ≫ ψ = k)
     Iso.symm_hom] at hc ⊢
   rw [modulePullbackTriangle_relocalizeHom_comp B W S hW hS h φ ψ hΛ]
   exact eq_inv_comp_of_comp_eq (Functor.isoWhiskerRight (modulePullbackCompIso B W hW φ ψ)
-    (relocalizeModulesEquivalenceSE B W S hW hS h X.2
-      (relocalizeSpaceSE B W S hW hS h X).2).functor)
+    (relocalizeModulesEquivalenceSE B W S hW hS h X.property
+      (relocalizeSpaceSE B W S hW hS h X).property).functor)
     _ _ _ _ hc
 
 end PullbackComp

@@ -53,12 +53,19 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_IntegralLimitFinitePresentationFixedOnOpen
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The projections of the relative spectra of a diagram of algebras, as a natural transformation
 to the constant diagram on the base. -/
 @[simps]
 def relativeSpecPointsπNatTrans {Y : AlgebraicSpaces B S hS} {I : Type*} [Category I]
-    (E : I ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2) :
-    E.op ⋙ relativeSpecPointsFunctor B S hS Y ⟶ (Functor.const Iᵒᵖ).obj Y.1 where
+    (E : I ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property) :
+    E.op ⋙ relativeSpecPointsFunctor B S hS Y ⟶ (Functor.const Iᵒᵖ).obj Y.obj where
   app i := relativeSpecPointsπ B S hS (E.obj i.unop)
   naturality i j g := by
     change relativeSpecPointsMap B S hS (E.map g.unop) ≫ relativeSpecPointsπ B S hS _ =

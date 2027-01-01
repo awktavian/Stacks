@@ -47,7 +47,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (hV : IsAlgebraicSpace B S hS V)
   (g : algebraicSpaceStack.{u, w} B S hS W hW ⟶ 𝒳) (h : V ⟶ W)
   (a : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒳')
-  (θ : (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1 :
+  (θ : (Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val :
       algebraicSpaceStack.{u, w} B S hS V hV ⟶ algebraicSpaceStack.{u, w} B S hS W hW) ≫ g ≅
     a ≫ ν)
 
@@ -55,7 +55,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 induced by `h : V ⟶ W`, and its projection to `𝒳'` the given `a`. -/
 def smoothChartSquare : Bicategory.TwoCommSq g ν where
   pt := algebraicSpaceStack.{u, w} B S hS V hV
-  fst := Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).1
+  fst := Bicategory.InducedBicategory.mkHom (associatedMap B S hS h).val
   snd := a
   iso := θ
 

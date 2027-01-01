@@ -108,7 +108,7 @@ attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
 scheme which is of finite type on a quasi-compact open `V` has a quasi-coherent submodule of
 finite type whose inclusion restricts to an isomorphism over `V`. -/
 theorem exists_isFiniteType_submodule_isIso_restrict {Y : Scheme.{u}} [IsAffine Y]
-    (M : Y.Modules) [M.IsQuasicoherent] {V : Y.Opens} (hV : IsCompact V.1)
+    (M : Y.Modules) [M.IsQuasicoherent] {V : Y.Opens} (hV : IsCompact V.carrier)
     (hft : (M.restrict V.ι).IsFiniteType) :
     ∃ (A : Y.Modules) (ι : A ⟶ M), A.IsQuasicoherent ∧
       SheafOfModules.IsFiniteType.{u, u, u} A ∧ Mono ι ∧
@@ -119,7 +119,7 @@ theorem exists_isFiniteType_submodule_isIso_restrict {Y : Scheme.{u}} [IsAffine 
   obtain ⟨T, hT⟩ := hfg
   let I : Type u := {x : Γ(M, ⊤) // x ∈ T}
   have : Finite I := inferInstance
-  let σ : I → M.sections := fun i => sectionOfTop M i.1
+  let σ : I → M.sections := fun i => sectionOfTop M i.val
   let FI : Y.Modules := SheafOfModules.free I
   let φ : FI ⟶ M := M.freeHomEquiv.symm σ
   have hFIft : FI.IsFiniteType := Stacks.SheafOfModules.isFiniteType_free I
@@ -165,7 +165,7 @@ attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
 the submodule presented as a `CategoryTheory.Subobject`, which is the shape the global statement
 of the tag asks for. -/
 theorem exists_finiteTypeQuasicoherentSubobject_isIso_restrict {Y : Scheme.{u}} [IsAffine Y]
-    (M : Y.Modules) [M.IsQuasicoherent] {V : Y.Opens} (hV : IsCompact V.1)
+    (M : Y.Modules) [M.IsQuasicoherent] {V : Y.Opens} (hV : IsCompact V.carrier)
     (hft : (M.restrict V.ι).IsFiniteType) :
     ∃ A : Subobject M, (A : Y.Modules).IsQuasicoherent ∧
       SheafOfModules.IsFiniteType.{u, u, u} (A : Y.Modules) ∧

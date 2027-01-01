@@ -101,8 +101,6 @@ theorem higherDirectImageAdditiveIso_frobenius :
   rw [reassoc_of% n1]
   erw [reassoc_of% n2]
   rw [reassoc_of% n3', HomologicalComplex.singleObjHomologySelfIso_hom_naturality]
-  exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans
-    (congrArg (_ ≫ ·) (Category.assoc _ _ _))).symm
 
 end Stacks.ArtinSchreier
 

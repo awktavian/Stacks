@@ -60,6 +60,10 @@ for which the direction "invertible ⟹ Gorenstein" is stated as well.
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
@@ -197,7 +201,7 @@ public theorem isInvertible_dualizingComplex_of_isGorenstein [AlgebraicGeometry.
     (Opens.coversTop_iff _ _).2 (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X))
   have h := Stacks.Cohomology.SliceDerivedSheafHom.isInvertible_of_isInvertible_restriction
     (Stacks.SheafOfModules.ringedSite X.sheaf) hY K
-    (fun V => isInvertible_restrictD_of_isGorenstein K hK V V.2)
+    (fun V => isInvertible_restrictD_of_isGorenstein K hK V V.property)
   exact isInvertible_of_curriedTensor_iso
       (RingedSite.derivedTensorMonoidal (Stacks.SheafOfModules.ringedSite X.sheaf)) _
       (Scheme.Modules.derivedSymmetric X).toBraidedCategory

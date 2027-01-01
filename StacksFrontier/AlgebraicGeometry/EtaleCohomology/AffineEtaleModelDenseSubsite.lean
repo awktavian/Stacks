@@ -240,8 +240,13 @@ The site is written out as `AffineEtaleModel.topology` rather than relying on th
 because the bare name makes this statement textually identical to
 `AlgebraicGeometry.ProEtale.SmallProetale.hasSheafify_smallProetale`, which is the same sentence
 about the small *pro-étale* site of a different big site. They are distinct instances about
-distinct topologies, and a duplicate scan keyed on statement text reports them as one. -/
-public instance hasSheafify_topology :
+distinct topologies, and a duplicate scan keyed on statement text reports them as one.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem hasSheafify_topology :
     HasSheafify (AffineEtaleModel.topology B S hS) AddCommGrpCat.{u + 1} :=
   Stacks.WeakSites.ColimitSiteCohomology.hasSheafifyAb.{u + 1, u + 1} _
 

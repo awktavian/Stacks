@@ -88,6 +88,10 @@ The systems are indexed from `0`, the term at `n` being the source's term at `n 
 * [Stacks Project, Tag 07UK](https://stacks.math.columbia.edu/tag/07UK)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -166,7 +170,7 @@ theorem idealPowerMultiple_eq_bot_iff_of_surjective_affine_chart
     (Q : Modules.{u, u} B S hS F hF) (hQ : Q.IsQuasicoherentOnSite)
     {U : SmallEtale B S hS F} (hU : IsAffine (chartScheme U))
     (hUsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf U.1.hom) (t : ℕ) :
+      (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom) (t : ℕ) :
     idealPowerMultiple B S hS F hF 𝓚 t Q = ⊥ ↔
       ∀ r ∈ chartIdeal B S hS ⟨F, hF⟩ 𝓚 U ^ t, ∀ z : Q.val.obj (op U), r • z = 0 := by
   rw [idealPowerMultiple_eq_bot_iff]
@@ -212,7 +216,7 @@ theorem isKernelCokernelAnnihilatedByPower_iff_chartSections
     {E E' : CoherentAdicSystems B S hS F hF 𝓘} (α : E ⟶ E')
     {U : SmallEtale B S hS F} (hU : IsAffine (chartScheme U))
     (hUsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf U.1.hom) :
+      (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom) :
     IsKernelCokernelAnnihilatedByPower B S hS F hF 𝓚 α.hom ↔
       ∃ t : ℕ, 0 < t ∧ ∀ n : ℕ,
         (∀ r ∈ chartIdeal B S hS ⟨F, hF⟩ 𝓚 U ^ t, ∀ x : (E.obj.obj (op n)).val.obj (op U),
@@ -336,7 +340,7 @@ theorem isKernelCokernelAnnihilatedByPower_iff_isChartKernelCokernelAnnihilated
     {E E' : CoherentAdicSystems B S hS F hF 𝓘} (α : E ⟶ E')
     {U : SmallEtale B S hS F} (hU : IsAffine (chartScheme U))
     (hUsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf U.1.hom) :
+      (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom) :
     IsKernelCokernelAnnihilatedByPower B S hS F hF 𝓚 α.hom ↔
       IsChartKernelCokernelAnnihilated B S hS F hF 𝓘 𝓚 α.hom U := by
   have hLN : IsLocallyNoetherian (chartScheme U) :=
@@ -377,11 +381,11 @@ theorem isKernelCokernelAnnihilatedByPower_tfae
       [IsKernelCokernelAnnihilatedByPower B S hS F hF 𝓚 α.hom,
         ∀ U : SmallEtale B S hS F, IsAffine (chartScheme U) →
           (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-            (BigFppfOver.toScheme B S hS)).presheaf U.1.hom →
+            (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom →
           IsChartKernelCokernelAnnihilated B S hS F hF 𝓘 𝓚 α.hom U,
         ∃ U : SmallEtale B S hS F, IsAffine (chartScheme U) ∧
           (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-            (BigFppfOver.toScheme B S hS)).presheaf U.1.hom ∧
+            (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom ∧
           IsChartKernelCokernelAnnihilated B S hS F hF 𝓘 𝓚 α.hom U] := by
   tfae_have 1 → 2 := fun h U hU hUsurj =>
     (isKernelCokernelAnnihilatedByPower_iff_isChartKernelCokernelAnnihilated B S hS F hF 𝓘 𝓚

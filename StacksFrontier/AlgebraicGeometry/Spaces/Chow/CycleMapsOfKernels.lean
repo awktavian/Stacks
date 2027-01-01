@@ -70,8 +70,8 @@ given point: a neighbourhood of the point meets only finitely many of their poin
 theorem finite_setOf_ne_zero_mem_subspacePointSet {a : ℤ} (β : CycleGroup D sX a)
     (x : points D.site D.base D.base_mem X) :
     {W : IntegralClosedSubspace D.site D.base D.base_mem X |
-      β.1 W ≠ 0 ∧ x ∈ subspacePointSet D.site D.base D.base_mem X W.subspace}.Finite := by
-  obtain ⟨N, hN, hNfin⟩ := β.2.1 x
+      β.val W ≠ 0 ∧ x ∈ subspacePointSet D.site D.base D.base_mem X W.subspace}.Finite := by
+  obtain ⟨N, hN, hNfin⟩ := β.property.1 x
   refine hNfin.subset fun W hW => ⟨x, ?_, mem_of_mem_nhds hN⟩
   simpa [hW.1] using hW.2
 
@@ -85,10 +85,10 @@ structure IsCycleMapOfKernel
     (φ : IntegralClosedSubspace D.site D.base D.base_mem X → CycleGroup D sT b) : Prop where
   /-- The coefficients of `Φ(α)` are `∑ α(W) φ(W)`. -/
   apply : ∀ (α : CycleGroup D sX a) (Z : IntegralClosedSubspace D.site D.base D.base_mem T),
-    (Φ α).1 Z = ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 W * (φ W).1 Z
+    (Φ α).val Z = ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X, α.val W * (φ W).val Z
   /-- The kernel lies over the subspaces of `X`. -/
   support : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (Z : IntegralClosedSubspace D.site D.base D.base_mem T), (φ W).1 Z ≠ 0 →
+    (Z : IntegralClosedSubspace D.site D.base D.base_mem T), (φ W).val Z ≠ 0 →
       subspacePointSet D.site D.base D.base_mem T Z.subspace ⊆
         π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.subspace
 
@@ -109,10 +109,10 @@ theorem IsCycleMapOfKernel.finite_support
     (h : IsCycleMapOfKernel D sX sT π Φ φ) (α : CycleGroup D sX a)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem T) :
     (Function.support fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      α.1 W * (φ W).1 Z).Finite := by
+      α.val W * (φ W).val Z).Finite := by
   obtain ⟨z, hz⟩ := exists_mem_subspacePointSet Z
   refine (finite_setOf_ne_zero_mem_subspacePointSet D sX α (π z)).subset fun W hW => ?_
-  have hprod : α.1 W * (φ W).1 Z ≠ 0 := Function.mem_support.1 hW
+  have hprod : α.val W * (φ W).val Z ≠ 0 := Function.mem_support.1 hW
   exact ⟨left_ne_zero_of_mul hprod, h.support W Z (right_ne_zero_of_mul hprod) hz⟩
 
 /-- A nonzero coefficient of the cycle `Φ(α)` lies over a subspace occurring in `α`. -/
@@ -121,8 +121,8 @@ theorem IsCycleMapOfKernel.exists_of_ne_zero
     {Φ : CycleGroup D sX a →+ CycleGroup D sT b}
     {φ : IntegralClosedSubspace D.site D.base D.base_mem X → CycleGroup D sT b}
     (h : IsCycleMapOfKernel D sX sT π Φ φ) (α : CycleGroup D sX a)
-    (Z : IntegralClosedSubspace D.site D.base D.base_mem T) (hZ : (Φ α).1 Z ≠ 0) :
-    ∃ W, α.1 W ≠ 0 ∧ (φ W).1 Z ≠ 0 := by
+    (Z : IntegralClosedSubspace D.site D.base D.base_mem T) (hZ : (Φ α).val Z ≠ 0) :
+    ∃ W, α.val W ≠ 0 ∧ (φ W).val Z ≠ 0 := by
   by_contra hall
   refine hZ ?_
   rw [h.apply]
@@ -135,9 +135,10 @@ variable (D) in
 /-- **Stacks 0ER1(2).** The refined Gysin map is the cycle map of its component cycles, which lie
 over the subspaces of `X` along the inclusion `i : E → X`. -/
 theorem isCycleMapOfKernel_gysinCycleMap (p : X ⟶ D.space)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ)
     (rule : GysinComponentRule D p E k) :
-    IsCycleMapOfKernel D p (E.1.ι ≫ p) (pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι)
+    IsCycleMapOfKernel D p (E.val.ι ≫
+        p) (pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι)
       (gysinCycleMap D p E hE k rule) (gysinComponentCycle D p E hE k rule) where
   apply α Z := gysinCycleMap_apply D p E hE k rule α Z
   support W Z hZ := subspacePointSet_subset_of_gysinComponentCycle_ne_zero D p E hE k rule W Z hZ
@@ -164,24 +165,24 @@ theorem IsCycleMapOfKernel.comp {T₁ T₂ : (BigFppfOver D.site D.base D.base_m
     obtain ⟨z, hz⟩ := exists_mem_subspacePointSet Z
     have hfin : {WV : IntegralClosedSubspace D.site D.base D.base_mem X ×
         IntegralClosedSubspace D.site D.base D.base_mem T₁ |
-          α.1 WV.1 * (φ₁ WV.1).1 WV.2 * (φ₂ WV.2).1 Z ≠ 0}.Finite := by
+          α.val WV.1 * (φ₁ WV.1).val WV.2 * (φ₂ WV.2).val Z ≠ 0}.Finite := by
       refine ((finite_setOf_ne_zero_mem_subspacePointSet D sX α (π₁ (π₂ z))).biUnion
         fun W _ => (Set.finite_singleton W).prod
           (finite_setOf_ne_zero_mem_subspacePointSet D s₁ (φ₁ W) (π₂ z))).subset ?_
       rintro ⟨W, V⟩ hWV
-      have hWV' : α.1 W * (φ₁ W).1 V * (φ₂ V).1 Z ≠ 0 := hWV
-      have h3 : (φ₂ V).1 Z ≠ 0 := right_ne_zero_of_mul hWV'
-      have h12 : α.1 W * (φ₁ W).1 V ≠ 0 := left_ne_zero_of_mul hWV'
+      have hWV' : α.val W * (φ₁ W).val V * (φ₂ V).val Z ≠ 0 := hWV
+      have h3 : (φ₂ V).val Z ≠ 0 := right_ne_zero_of_mul hWV'
+      have h12 : α.val W * (φ₁ W).val V ≠ 0 := left_ne_zero_of_mul hWV'
       have hV : π₂ z ∈ subspacePointSet D.site D.base D.base_mem T₁ V.subspace :=
         h₂.support V Z h3 hz
       have hW : π₁ (π₂ z) ∈ subspacePointSet D.site D.base D.base_mem X W.subspace :=
         h₁.support W V (right_ne_zero_of_mul h12) hV
       exact Set.mem_biUnion (x := W) ⟨left_ne_zero_of_mul h12, hW⟩
         ⟨rfl, right_ne_zero_of_mul h12, hV⟩
-    change (Φ₂ (Φ₁ α)).1 Z = _
+    change (Φ₂ (Φ₁ α)).val Z = _
     rw [h₂.apply]
     simp_rw [h₁.apply, finsum_mul]
-    rw [finsum_comm_of_finite (fun W V => α.1 W * (φ₁ W).1 V * (φ₂ V).1 Z) hfin]
+    rw [finsum_comm_of_finite (fun W V => α.val W * (φ₁ W).val V * (φ₂ V).val Z) hfin]
     refine finsum_congr fun W => ?_
     rw [h₂.apply, mul_finsum]
     exact finsum_congr fun V => mul_assoc _ _ _
@@ -209,8 +210,8 @@ theorem IsCycleMapOfKernel.closedPushforward
       ((cycleGroupClosedPushforward D hT' hT hT'dec hi sT' hsT' sT hic b).comp Φ)
       fun W => cycleGroupClosedPushforward D hT' hT hT'dec hi sT' hsT' sT hic b (φ W) where
   apply α Z' := by
-    change cycleClosedPushforward D hT' hT hT'dec hi (Φ α).1 Z' =
-      ∑ᶠ W, α.1 W * cycleClosedPushforward D hT' hT hT'dec hi (φ W).1 Z'
+    change cycleClosedPushforward D hT' hT hT'dec hi (Φ α).val Z' =
+      ∑ᶠ W, α.val W * cycleClosedPushforward D hT' hT hT'dec hi (φ W).val Z'
     by_cases hex : ∃ Z, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hT' hT
         hT'dec hi Z = Z'
     · obtain ⟨Z, rfl⟩ := hex
@@ -223,7 +224,7 @@ theorem IsCycleMapOfKernel.closedPushforward
       refine (finsum_eq_zero_of_forall_eq_zero fun W => ?_).symm
       rw [cycleClosedPushforward_apply_of_forall_ne D hT' hT hT'dec hi _ Z' hne, mul_zero]
   support W Z' hZ' := by
-    change cycleClosedPushforward D hT' hT hT'dec hi (φ W).1 Z' ≠ 0 at hZ'
+    change cycleClosedPushforward D hT' hT hT'dec hi (φ W).val Z' ≠ 0 at hZ'
     by_cases hex : ∃ Z, IntegralClosedSubspace.pushforward D.site D.base D.base_mem hT' hT
         hT'dec hi Z = Z'
     · obtain ⟨Z, rfl⟩ := hex
@@ -261,25 +262,26 @@ theorem isCycleFamilySumWithin_sub_of_isCycleMapOfKernel (hT : D.IsGood sT) {b :
     (α : CycleGroup D sX a) :
     IsCycleFamilySumWithin.{u, max (u + 1) v} D sT hT b P (Φ α - Ψ α)
       (⋃ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        if α.1 W = 0 then ∅ else π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.subspace) := by
+        if α.val W =
+            0 then ∅ else π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.subspace) := by
   classical
   have hloc : LocallyFinite fun W : IntegralClosedSubspace D.site D.base D.base_mem X =>
-      if α.1 W = 0 then (∅ : Set (points D.site D.base D.base_mem T))
+      if α.val W = 0 then (∅ : Set (points D.site D.base D.base_mem T))
         else π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.subspace := by
-    have h0 := α.2.1.preimage_continuous hπ
+    have h0 := α.property.1.preimage_continuous hπ
     refine h0.subset fun W => ?_
     split_ifs with hW <;> simp
   refine (isCycleFamilySumWithin_finsum D sT hT b _ hloc
-    (fun W => α.1 W • (φ W - ψ W)) (fun W => ?_) fun Z => ?_)
+    (fun W => α.val W • (φ W - ψ W)) (fun W => ?_) fun Z => ?_)
   · split_ifs with hW
     · rw [hW, zero_smul]
       exact isCycleFamilySumWithin_zero D sT hT b ∅
-    · exact (h W).zsmul hP (α.1 W)
-  · change (Φ α).1 Z - (Ψ α).1 Z = _
+    · exact (h W).zsmul hP (α.val W)
+  · change (Φ α).val Z - (Ψ α).val Z = _
     rw [hΦ.apply, hΨ.apply, ← finsum_sub_distrib (hΦ.finite_support α Z)
       (hΨ.finite_support α Z)]
     refine finsum_congr fun W => ?_
-    change _ = α.1 W • ((φ W).1 Z - (ψ W).1 Z)
+    change _ = α.val W • ((φ W).val Z - (ψ W).val Z)
     rw [smul_eq_mul, mul_sub]
 
 variable (sT) in
@@ -300,7 +302,7 @@ theorem isRationallyEquivalentToZeroWithin_sub_of_isCycleMapOfKernel (hT : D.IsG
     (α : CycleGroup D sX a) :
     IsRationallyEquivalentToZeroWithin.{max (u + 1) v} D sT hT b (Φ α - Ψ α)
       (⋃ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        if α.1 W = 0 then ∅ else π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.subspace) :=
+        if α.val W = 0 then ∅ else π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.subspace) :=
   (isCycleFamilySumWithin_sub_of_isCycleMapOfKernel sT hT neg_mem_principalDivisors hπ hΦ hΨ
     (fun W => (h W).isCycleFamilySumWithin) α).isRationallyEquivalentToZeroWithin
 
@@ -326,27 +328,27 @@ theorem isRationallyEquivalentToZero_sub_of_isCycleMapOfKernel (hT : D.IsGood sT
 section GysinGysin
 
 variable (D) (p : X ⟶ D.space) (E E' : ClosedSubspaces D.site D.base D.base_mem X)
-    (hE : D.IsGood (E.1.ι ≫ p)) (hE' : D.IsGood (E'.1.ι ≫ p)) (k : ℤ)
+    (hE : D.IsGood (E.val.ι ≫ p)) (hE' : D.IsGood (E'.val.ι ≫ p)) (k : ℤ)
     (rule : GysinComponentRule D p E (k + 1)) (rule' : GysinComponentRule D p E' (k + 1))
-    (F : ClosedSubspaces D.site D.base D.base_mem E.1.toFunctor)
-    (F' : ClosedSubspaces D.site D.base D.base_mem E'.1.toFunctor)
-    (hF : D.IsGood (F.1.ι ≫ E.1.ι ≫ p)) (hF' : D.IsGood (F'.1.ι ≫ E'.1.ι ≫ p))
-    (ruleF : GysinComponentRule D (E.1.ι ≫ p) F k)
-    (ruleF' : GysinComponentRule D (E'.1.ι ≫ p) F' k)
-    {e : F.1.toFunctor ⟶ F'.1.toFunctor} (he : IsClosedImmersion D.site D.base D.base_mem e)
-    (hecomp : e ≫ F'.1.ι ≫ E'.1.ι = F.1.ι ≫ E.1.ι)
+    (F : ClosedSubspaces D.site D.base D.base_mem E.val.toFunctor)
+    (F' : ClosedSubspaces D.site D.base D.base_mem E'.val.toFunctor)
+    (hF : D.IsGood (F.val.ι ≫ E.val.ι ≫ p)) (hF' : D.IsGood (F'.val.ι ≫ E'.val.ι ≫ p))
+    (ruleF : GysinComponentRule D (E.val.ι ≫ p) F k)
+    (ruleF' : GysinComponentRule D (E'.val.ι ≫ p) F' k)
+    {e : F.val.toFunctor ⟶ F'.val.toFunctor} (he : IsClosedImmersion D.site D.base D.base_mem e)
+    (hecomp : e ≫ F'.val.ι ≫ E'.val.ι = F.val.ι ≫ E.val.ι)
 
 include hecomp in
 /-- The comparison `e` is a morphism over the base. -/
-theorem comp_structure_of_comp_eq : e ≫ F'.1.ι ≫ E'.1.ι ≫ p = F.1.ι ≫ E.1.ι ≫ p := by
-  rw [← Category.assoc F'.1.ι, ← Category.assoc, hecomp, Category.assoc]
+theorem comp_structure_of_comp_eq : e ≫ F'.val.ι ≫ E'.val.ι ≫ p = F.val.ι ≫ E.val.ι ≫ p := by
+  rw [← Category.assoc F'.val.ι, ← Category.assoc, hecomp, Category.assoc]
 
 /-- The pushforward along the comparison `e : F → F'` of `k`-cycles, `F` and `F'` being viewed
 over the base through `X`. -/
 abbrev comparisonPushforward :
-    CycleGroup D (F.1.ι ≫ E.1.ι ≫ p) k →+ CycleGroup D (F'.1.ι ≫ E'.1.ι ≫ p) k :=
+    CycleGroup D (F.val.ι ≫ E.val.ι ≫ p) k →+ CycleGroup D (F'.val.ι ≫ E'.val.ι ≫ p) k :=
   cycleGroupClosedPushforward D hF'.1 hF.1 (D.isDecentSpace_of_isGood _ hF') he
-    (F'.1.ι ≫ E'.1.ι ≫ p) hF'.2.2 (F.1.ι ≫ E.1.ι ≫ p)
+    (F'.val.ι ≫ E'.val.ι ≫ p) hF'.2.2 (F.val.ι ≫ E.val.ι ≫ p)
     (comp_structure_of_comp_eq D p E E' F F' hecomp) k
 
 /-- **The reduction of Stacks 0ERC to `α = [W]`, for any class of summands.** Let `E, E' ⊆ X`
@@ -364,47 +366,47 @@ In the proof of Stacks 0ERC, `F = F' = E ∩ E'`, the summands are principal div
 hypothesis is the comparison of the two composites on `[W]` by the key formula, whose witnesses
 lie in `W ∩ E ∩ E'`. -/
 theorem isCycleFamilySumWithin_closedPushforward_gysin_gysin_sub
-    {P : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem F'.1.toFunctor,
-      Set (CycleGroup D (V.subspace.ι ≫ F'.1.ι ≫ E'.1.ι ≫ p) k)}
+    {P : ∀ V : IntegralClosedSubspace D.site D.base D.base_mem F'.val.toFunctor,
+      Set (CycleGroup D (V.subspace.ι ≫ F'.val.ι ≫ E'.val.ι ≫ p) k)}
     (hP : ∀ {V c}, c ∈ P V → -c ∈ P V)
     (h : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1 + 1),
-      IsCycleFamilySumWithin.{u, v} D (F'.1.ι ≫ E'.1.ι ≫ p) hF' k P
+      IsCycleFamilySumWithin.{u, v} D (F'.val.ι ≫ E'.val.ι ≫ p) hF' k P
         (comparisonPushforward D p E E' k F F' hF hF' he hecomp
-            (gysinCycleMap D (E.1.ι ≫ p) F hF k ruleF
+            (gysinCycleMap D (E.val.ι ≫ p) F hF k ruleF
               (gysinCycleMap D p E hE (k + 1) rule (integralCycle D p (k + 1 + 1) W hW))) -
-          gysinCycleMap D (E'.1.ι ≫ p) F' hF' k ruleF'
+          gysinCycleMap D (E'.val.ι ≫ p) F' hF' k ruleF'
             (gysinCycleMap D p E' hE' (k + 1) rule' (integralCycle D p (k + 1 + 1) W hW)))
-        ((pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι ∘
-          pointsMap D.site D.base D.base_mem F'.1.toFunctor F'.1.ι) ⁻¹'
+        ((pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι ∘
+          pointsMap D.site D.base D.base_mem F'.val.toFunctor F'.val.ι) ⁻¹'
             subspacePointSet D.site D.base D.base_mem X W.subspace))
     (α : CycleGroup D p (k + 1 + 1)) :
-    IsCycleFamilySumWithin.{u, max (u + 1) v} D (F'.1.ι ≫ E'.1.ι ≫ p) hF' k P
+    IsCycleFamilySumWithin.{u, max (u + 1) v} D (F'.val.ι ≫ E'.val.ι ≫ p) hF' k P
       (comparisonPushforward D p E E' k F F' hF hF' he hecomp
-          (gysinCycleMap D (E.1.ι ≫ p) F hF k ruleF (gysinCycleMap D p E hE (k + 1) rule α)) -
-        gysinCycleMap D (E'.1.ι ≫ p) F' hF' k ruleF' (gysinCycleMap D p E' hE' (k + 1) rule' α))
+          (gysinCycleMap D (E.val.ι ≫ p) F hF k ruleF (gysinCycleMap D p E hE (k + 1) rule α)) -
+        gysinCycleMap D (E'.val.ι ≫ p) F' hF' k ruleF' (gysinCycleMap D p E' hE' (k + 1) rule' α))
       (⋃ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-        if α.1 W = 0 then ∅ else
-          (pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι ∘
-            pointsMap D.site D.base D.base_mem F'.1.toFunctor F'.1.ι) ⁻¹'
+        if α.val W = 0 then ∅ else
+          (pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι ∘
+            pointsMap D.site D.base D.base_mem F'.val.toFunctor F'.val.ι) ⁻¹'
               subspacePointSet D.site D.base D.base_mem X W.subspace) := by
-  have hπ : (pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι ∘
-      pointsMap D.site D.base D.base_mem F'.1.toFunctor F'.1.ι) ∘
-        pointsMap D.site D.base D.base_mem F.1.toFunctor e =
-      pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι ∘
-        pointsMap D.site D.base D.base_mem F.1.toFunctor F.1.ι := by
-    have h1 := congrArg (pointsMap D.site D.base D.base_mem F.1.toFunctor) hecomp
+  have hπ : (pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι ∘
+      pointsMap D.site D.base D.base_mem F'.val.toFunctor F'.val.ι) ∘
+        pointsMap D.site D.base D.base_mem F.val.toFunctor e =
+      pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι ∘
+        pointsMap D.site D.base D.base_mem F.val.toFunctor F.val.ι := by
+    have h1 := congrArg (pointsMap D.site D.base D.base_mem F.val.toFunctor) hecomp
     simp only [pointsMap_comp] at h1
     exact h1
   have hΦ := ((isCycleMapOfKernel_gysinCycleMap D p E hE (k + 1) rule).comp
-    (isCycleMapOfKernel_gysinCycleMap D (E.1.ι ≫ p) F hF k ruleF)).closedPushforward hF'.1 hF.1
+    (isCycleMapOfKernel_gysinCycleMap D (E.val.ι ≫ p) F hF k ruleF)).closedPushforward hF'.1 hF.1
       (D.isDecentSpace_of_isGood _ hF') he hF'.2.2
       (comp_structure_of_comp_eq D p E E' F F' hecomp) hπ
   have hΨ := (isCycleMapOfKernel_gysinCycleMap D p E' hE' (k + 1) rule').comp
-    (isCycleMapOfKernel_gysinCycleMap D (E'.1.ι ≫ p) F' hF' k ruleF')
+    (isCycleMapOfKernel_gysinCycleMap D (E'.val.ι ≫ p) F' hF' k ruleF')
   refine isCycleFamilySumWithin_sub_of_isCycleMapOfKernel _ hF' hP
-    ((continuous_pointsMap D.site D.base D.base_mem E'.1.ι).comp
-      (continuous_pointsMap D.site D.base D.base_mem F'.1.ι)) hΦ hΨ (fun W => ?_) α
+    ((continuous_pointsMap D.site D.base D.base_mem E'.val.ι).comp
+      (continuous_pointsMap D.site D.base D.base_mem F'.val.ι)) hΦ hΨ (fun W => ?_) α
   by_cases hW : deltaDimension D p W = k + 1 + 1
   · have h1 := h W hW
     rw [gysinCycleMap_integralCycle D p E hE (k + 1) rule hW,
@@ -423,20 +425,21 @@ images of every `(k+2)`-cycle on `X` differ by a cycle rationally equivalent to 
 theorem isRationallyEquivalentToZero_closedPushforward_gysin_gysin_sub
     (h : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1 + 1),
-      IsRationallyEquivalentToZeroWithin.{v} D (F'.1.ι ≫ E'.1.ι ≫ p) hF' k
+      IsRationallyEquivalentToZeroWithin.{v} D (F'.val.ι ≫ E'.val.ι ≫ p) hF' k
         (comparisonPushforward D p E E' k F F' hF hF' he hecomp
-            (gysinCycleMap D (E.1.ι ≫ p) F hF k ruleF
+            (gysinCycleMap D (E.val.ι ≫ p) F hF k ruleF
               (gysinCycleMap D p E hE (k + 1) rule (integralCycle D p (k + 1 + 1) W hW))) -
-          gysinCycleMap D (E'.1.ι ≫ p) F' hF' k ruleF'
+          gysinCycleMap D (E'.val.ι ≫ p) F' hF' k ruleF'
             (gysinCycleMap D p E' hE' (k + 1) rule' (integralCycle D p (k + 1 + 1) W hW)))
-        ((pointsMap D.site D.base D.base_mem E'.1.toFunctor E'.1.ι ∘
-          pointsMap D.site D.base D.base_mem F'.1.toFunctor F'.1.ι) ⁻¹'
+        ((pointsMap D.site D.base D.base_mem E'.val.toFunctor E'.val.ι ∘
+          pointsMap D.site D.base D.base_mem F'.val.toFunctor F'.val.ι) ⁻¹'
             subspacePointSet D.site D.base D.base_mem X W.subspace))
     (α : CycleGroup D p (k + 1 + 1)) :
-    IsRationallyEquivalentToZero.{max (u + 1) v} D (F'.1.ι ≫ E'.1.ι ≫ p) hF' k
+    IsRationallyEquivalentToZero.{max (u + 1) v} D (F'.val.ι ≫ E'.val.ι ≫ p) hF' k
       (comparisonPushforward D p E E' k F F' hF hF' he hecomp
-          (gysinCycleMap D (E.1.ι ≫ p) F hF k ruleF (gysinCycleMap D p E hE (k + 1) rule α)) -
-        gysinCycleMap D (E'.1.ι ≫ p) F' hF' k ruleF' (gysinCycleMap D p E' hE' (k + 1) rule' α)) :=
+          (gysinCycleMap D (E.val.ι ≫ p) F hF k ruleF (gysinCycleMap D p E hE (k + 1) rule α)) -
+        gysinCycleMap D (E'.val.ι ≫ p) F' hF' k ruleF'
+            (gysinCycleMap D p E' hE' (k + 1) rule' α)) :=
   (isCycleFamilySumWithin_closedPushforward_gysin_gysin_sub D p E E' hE hE' k rule rule' F F' hF
     hF' ruleF ruleF' he hecomp neg_mem_principalDivisors
     (fun W hW => (h W hW).isCycleFamilySumWithin) α).isRationallyEquivalentToZeroWithin

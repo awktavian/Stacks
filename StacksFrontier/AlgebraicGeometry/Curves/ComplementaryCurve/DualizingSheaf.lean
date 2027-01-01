@@ -108,10 +108,10 @@ of a closed subscheme `C` is the direct image of the ideal sheaf of the intersec
 restriction to the closure of the complement maps `C(U)` bijectively onto that ideal. -/
 theorem bijOn_ideal_complementaryCurve [IsReduced X] (C : X.IdealSheafData)
     (U : X.affineOpens) :
-    Set.BijOn ((complementaryCurveIdeal C).subschemeι.app U.1) (C.ideal U)
+    Set.BijOn ((complementaryCurveIdeal C).subschemeι.app U.val) (C.ideal U)
       ((Scheme.IdealSheafData.inclusion
           (le_sup_right : complementaryCurveIdeal C ≤ C ⊔ complementaryCurveIdeal C)).ker.ideal
-        ⟨(complementaryCurveIdeal C).subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩) :=
+        ⟨(complementaryCurveIdeal C).subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩) :=
   Stacks.ClosedImmersion.bijOn_subschemeι_app_ideal_ker_inclusion
     (inf_complementaryCurveIdeal_eq_bot C) le_sup_left le_sup_right le_rfl U
 
@@ -121,10 +121,10 @@ of the intersection `C ⊔ complementaryCurveIdeal C` inside `C`: over every aff
 restriction to `C` maps it bijectively onto that ideal. -/
 theorem bijOn_complementaryCurveIdeal_subscheme [IsReduced X] (C : X.IdealSheafData)
     (U : X.affineOpens) :
-    Set.BijOn (C.subschemeι.app U.1) ((complementaryCurveIdeal C).ideal U)
+    Set.BijOn (C.subschemeι.app U.val) ((complementaryCurveIdeal C).ideal U)
       ((Scheme.IdealSheafData.inclusion
           (le_sup_left : C ≤ C ⊔ complementaryCurveIdeal C)).ker.ideal
-        ⟨C.subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩) :=
+        ⟨C.subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩) :=
   Stacks.ClosedImmersion.bijOn_subschemeι_app_ideal_ker_inclusion
     ((inf_comm _ _).trans (inf_complementaryCurveIdeal_eq_bot C)) le_sup_right le_sup_left
     (sup_comm _ _).le U
@@ -198,7 +198,7 @@ not vanish only off `C`, the second only on `C`. -/
 theorem mul_eq_zero_of_app_eq_zero_of_mem_complementaryCurveIdeal [IsReduced X]
     (C : X.IdealSheafData) [QuasiCompact (Scheme.Opens.ι C.support.compl)]
     {U : X.Opens} {a : Γ(X, U)} (ha : C.subschemeι.app U a = 0) (V : X.affineOpens)
-    (hVU : V.1 ≤ U) {b : Γ(X, V.1)} (hb : b ∈ (complementaryCurveIdeal C).ideal V) :
+    (hVU : V.val ≤ U) {b : Γ(X, V.val)} (hb : b ∈ (complementaryCurveIdeal C).ideal V) :
     X.presheaf.map (homOfLE hVU).op a * b = 0 := by
   refine eq_zero_of_basicOpen_eq_bot _ ?_
   rw [Scheme.basicOpen_mul, Scheme.basicOpen_res]
@@ -221,7 +221,7 @@ theorem smul_eq_zero_of_mem_idealPowerMultiple_complementaryCurveIdeal [IsReduce
     a • m = 0 := by
   refine Scheme.Modules.eq_zero_of_locally_affine L (a • m) fun V hVU => ?_
   have hmV : L.presheaf.map (homOfLE hVU).op m ∈ (complementaryCurveIdeal C).ideal V •
-      (⊤ : Submodule Γ(X, V.1) Γ(L, V.1)) := by
+      (⊤ : Submodule Γ(X, V.val) Γ(L, V.val)) := by
     rw [← pow_one ((complementaryCurveIdeal C).ideal V),
       ← obj_idealPowerMultiple (complementaryCurveIdeal C) 1 L V]
     exact (idealPowerMultiple (complementaryCurveIdeal C) 1 L).toSubmodule.map
@@ -248,13 +248,13 @@ theorem rangeSubmodule_evaluationAtOne_eq [IsReduced X] (C : X.IdealSheafData)
     let t : Γ((Scheme.Modules.pushforward C.subschemeι).obj
       ((Stacks.ClosedImmersion.closedQuotientOfClosedImmersion
           C.subschemeι).sheafHomExactSupport.obj
-        L), W.1) := t₀
-    set s := (evaluationAtOne C.subschemeι L).app W.1 t
+        L), W.val) := t₀
+    set s := (evaluationAtOne C.subschemeι L).app W.val t
     rw [obj_idealPowerMultiple, pow_one]
     have key : trivSections eT hW s ∈ (complementaryCurveIdeal C).ideal W := by
       rw [complementaryCurveIdeal_ideal_eq_annihilator, Submodule.mem_annihilator]
       intro a ha
-      have ha' : C.subschemeι.app W.1 a = 0 := by
+      have ha' : C.subschemeι.app W.val a = 0 := by
         rwa [← RingHom.mem_ker, C.ker_subschemeι_app W]
       have h1 : a • s = 0 := by
         have h := (Scheme.Modules.Hom.app_smul (evaluationAtOne C.subschemeι L) a t).symm
@@ -264,7 +264,7 @@ theorem rangeSubmodule_evaluationAtOne_eq [IsReduced X] (C : X.IdealSheafData)
       rw [smul_eq_mul, mul_comm, ← smul_eq_mul, ← LinearEquiv.map_smul, h1, map_zero]
     exact (mem_smul_top_iff eT hW _ s).2 key
   · intro s hs
-    exact (mem_range_evaluationAtOne_iff C.subschemeι L W.1 s).2 fun W' hW' a ha =>
+    exact (mem_range_evaluationAtOne_iff C.subschemeι L W.val s).2 fun W' hW' a ha =>
         smul_eq_zero_of_mem_idealPowerMultiple_complementaryCurveIdeal C L W' a ha _
         ((idealPowerMultiple (complementaryCurveIdeal C) 1 L).toSubmodule.map
           (homOfLE hW').op hs)
@@ -319,14 +319,14 @@ variable (L : X.Modules) [L.IsQuasicoherent]
 
 /-- The affine opens contained in a trivializing open of `L`. -/
 abbrev IsTrivializingAffine (W : X.affineOpens) : Prop :=
-  ∃ (T : X.Opens) (_ : L.over T ≅ SheafOfModules.unit (X.ringCatSheaf.over T)), W.1 ≤ T
+  ∃ (T : X.Opens) (_ : L.over T ≅ SheafOfModules.unit (X.ringCatSheaf.over T)), W.val ≤ T
 
 /-- Over an affine open inside a trivializing open, a section lies in `I L` iff its trivialization
 lies in `I`. -/
 private theorem mem_idealPowerMultiple_one_iff (M : X.Modules) [M.IsQuasicoherent]
     {T : X.Opens} (eT : M.over T ≅ SheafOfModules.unit (X.ringCatSheaf.over T))
-    (I : X.IdealSheafData) (V : X.affineOpens) (hVT : V.1 ≤ T) (s : Γ(M, V.1)) :
-    s ∈ (Stacks.Algebraization.idealPowerMultiple I 1 M).obj (op V.1) ↔
+    (I : X.IdealSheafData) (V : X.affineOpens) (hVT : V.val ≤ T) (s : Γ(M, V.val)) :
+    s ∈ (Stacks.Algebraization.idealPowerMultiple I 1 M).obj (op V.val) ↔
       trivSections eT hVT s ∈ I.ideal V := by
   rw [algebraization_idealPowerMultiple_eq, obj_idealPowerMultiple, pow_one]
   exact mem_smul_top_iff eT hVT _ s
@@ -353,10 +353,10 @@ omit [SheafOfModules.OnSpace.IsInvertible L] in
 /-- Over an affine open on which `L` is trivial, a section of `(I ⊔ J) L` is a sum of a section of
 `I L` and one of `J L`. -/
 theorem mem_sup_of_mem_idealPowerMultiple_sup (I J : X.IdealSheafData) (V : X.affineOpens)
-    (hV : IsTrivializingAffine L V) (s : Γ(L, V.1))
-    (hs : s ∈ (Stacks.Algebraization.idealPowerMultiple (I ⊔ J) 1 L).obj (op V.1)) :
-    ∃ a ∈ (Stacks.Algebraization.idealPowerMultiple I 1 L).obj (op V.1),
-      ∃ b ∈ (Stacks.Algebraization.idealPowerMultiple J 1 L).obj (op V.1),
+    (hV : IsTrivializingAffine L V) (s : Γ(L, V.val))
+    (hs : s ∈ (Stacks.Algebraization.idealPowerMultiple (I ⊔ J) 1 L).obj (op V.val)) :
+    ∃ a ∈ (Stacks.Algebraization.idealPowerMultiple I 1 L).obj (op V.val),
+      ∃ b ∈ (Stacks.Algebraization.idealPowerMultiple J 1 L).obj (op V.val),
       a + b = s := by
   obtain ⟨T, eT, hVT⟩ := hV
   have hs' := (mem_idealPowerMultiple_one_iff L eT _ V hVT s).1 hs
@@ -406,22 +406,22 @@ theorem epi_desc_idealMultipleHomOfLE (I J : X.IdealSheafData) :
       (idealMultipleHomOfLE L (le_sup_right : J ≤ I ⊔ J))) := by
   refine Stacks.FundamentalGroup.epi_of_isLocallySurjective _ fun U t x hx => ?_
   obtain ⟨V, hV, hxV, hVU⟩ := exists_trivializing_affine (L := L) x U hx
-  refine ⟨V.1, hVU, hxV, ?_⟩
+  refine ⟨V.val, hVU, hxV, ?_⟩
   obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_mem_idealPowerMultiple_sup L I J V hV _
-    (mem_of_ιModules_app _ V.1
+    (mem_of_ιModules_app _ V.val
       ((Stacks.Algebraization.idealPowerMultiple (I ⊔ J) 1 L).asModules.presheaf.map
         (homOfLE hVU).op t))
   set eA := idealMultipleHomOfLE L (le_sup_left : I ≤ I ⊔ J)
   set eB := idealMultipleHomOfLE L (le_sup_right : J ≤ I ⊔ J)
   set P := (Stacks.Algebraization.idealPowerMultiple I 1 L).asModules ⊞
     (Stacks.Algebraization.idealPowerMultiple J 1 L).asModules
-  refine ⟨(biprod.inl : _ ⟶ P).app V.1 ⟨a, ha⟩ + (biprod.inr : _ ⟶ P).app V.1 ⟨b, hb⟩, ?_⟩
-  have h1 : (biprod.desc eA eB).app V.1 ((biprod.inl : _ ⟶ P).app V.1 ⟨a, ha⟩) =
-      eA.app V.1 ⟨a, ha⟩ :=
-    congrArg (fun φ => φ.app V.1 ⟨a, ha⟩) (biprod.inl_desc eA eB)
-  have h2 : (biprod.desc eA eB).app V.1 ((biprod.inr : _ ⟶ P).app V.1 ⟨b, hb⟩) =
-      eB.app V.1 ⟨b, hb⟩ :=
-    congrArg (fun φ => φ.app V.1 ⟨b, hb⟩) (biprod.inr_desc eA eB)
+  refine ⟨(biprod.inl : _ ⟶ P).app V.val ⟨a, ha⟩ + (biprod.inr : _ ⟶ P).app V.val ⟨b, hb⟩, ?_⟩
+  have h1 : (biprod.desc eA eB).app V.val ((biprod.inl : _ ⟶ P).app V.val ⟨a, ha⟩) =
+      eA.app V.val ⟨a, ha⟩ :=
+    congrArg (fun φ => φ.app V.val ⟨a, ha⟩) (biprod.inl_desc eA eB)
+  have h2 : (biprod.desc eA eB).app V.val ((biprod.inr : _ ⟶ P).app V.val ⟨b, hb⟩) =
+      eB.app V.val ⟨b, hb⟩ :=
+    congrArg (fun φ => φ.app V.val ⟨b, hb⟩) (biprod.inr_desc eA eB)
   refine (map_add _ _ _).trans ?_
   rw [h1, h2]
   exact Subtype.ext hab
@@ -806,21 +806,21 @@ theorem dualizingSheafOverField_closedSubcurve_of_isInvertible [IsReduced X]
     (C : X.IdealSheafData) [IsReduced C.subscheme]
     (hYeq : TopologicalSpace.Equidimensional C.subscheme)
     (hYdim : topologicalKrullDim C.subscheme = 1)
-    [hω : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [hω : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f)] :
     -- (1)
     (IsCohenMacaulay C.subscheme ∧ IsCohenMacaulay (complementaryCurve C)) ∧
     -- (2)
     (∀ U : X.affineOpens,
-      Set.BijOn ((complementaryCurveIdeal C).subschemeι.app U.1) (C.ideal U)
+      Set.BijOn ((complementaryCurveIdeal C).subschemeι.app U.val) (C.ideal U)
         ((Scheme.IdealSheafData.inclusion
             (le_sup_right : complementaryCurveIdeal C ≤
               intersectionWithComplementaryCurveIdeal C)).ker.ideal
-          ⟨(complementaryCurveIdeal C).subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩) ∧
-      Set.BijOn (C.subschemeι.app U.1) ((complementaryCurveIdeal C).ideal U)
+          ⟨(complementaryCurveIdeal C).subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩) ∧
+      Set.BijOn (C.subschemeι.app U.val) ((complementaryCurveIdeal C).ideal U)
         ((Scheme.IdealSheafData.inclusion
             (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C)).ker.ideal
-          ⟨C.subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩)) ∧
+          ⟨C.subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩)) ∧
     -- (3)
     (Nonempty (Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ f) ≅
         (Stacks.Algebraization.idealPowerMultiple
@@ -969,15 +969,15 @@ theorem dualizingSheafOverField_closedSubcurve [IsReduced X] [IsGorenstein X]
     (IsCohenMacaulay C.subscheme ∧ IsCohenMacaulay (complementaryCurve C)) ∧
     -- (2)
     (∀ U : X.affineOpens,
-      Set.BijOn ((complementaryCurveIdeal C).subschemeι.app U.1) (C.ideal U)
+      Set.BijOn ((complementaryCurveIdeal C).subschemeι.app U.val) (C.ideal U)
         ((Scheme.IdealSheafData.inclusion
             (le_sup_right : complementaryCurveIdeal C ≤
               intersectionWithComplementaryCurveIdeal C)).ker.ideal
-          ⟨(complementaryCurveIdeal C).subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩) ∧
-      Set.BijOn (C.subschemeι.app U.1) ((complementaryCurveIdeal C).ideal U)
+          ⟨(complementaryCurveIdeal C).subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩) ∧
+      Set.BijOn (C.subschemeι.app U.val) ((complementaryCurveIdeal C).ideal U)
         ((Scheme.IdealSheafData.inclusion
             (le_sup_left : C ≤ intersectionWithComplementaryCurveIdeal C)).ker.ideal
-          ⟨C.subschemeι ⁻¹ᵁ U.1, U.2.preimage _⟩)) ∧
+          ⟨C.subschemeι ⁻¹ᵁ U.val, U.property.preimage _⟩)) ∧
     -- (3)
     (Nonempty (Stacks.Duality.dualizingSheafOverField (C.subschemeι ≫ f) ≅
         (Stacks.Algebraization.idealPowerMultiple

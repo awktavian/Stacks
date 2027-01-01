@@ -29,13 +29,19 @@ an object `V` whose chart is isomorphic to an étale chart `c`
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.modelSite_hasPullbacks
+attribute [local instance] AlgebraicGeometry.Space.chartSliceEquivOfIso_inverse_isDenseSubsite
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.reprSite_hasPullbacks
+attribute [local instance] AlgebraicGeometry.Space.sliceModel_hasPullbacks
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 

@@ -81,6 +81,13 @@ than `μ` sections for some `μ` below the cutoff, which every `F` of finite typ
 * [Stacks Project, Tag 09TU](https://stacks.math.columbia.edu/tag/09TU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -162,7 +169,7 @@ pulled back from one over a Noetherian test scheme, on which the locus where eve
 its prescribed value is an intersection of unions of connected components, hence open. -/
 @[stacks 0DP6 "the left vertical arrow is an open and closed immersion if B is locally Noetherian"]
 theorem relative_openImmersion_closedImmersion_numericalQuotSubspace_ι_of_isLocallyNoetherian
-    (hB : IsLocallyNoetherian B S hS D.Y.1) :
+    (hB : IsLocallyNoetherian B S hS D.Y.obj) :
     (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsOpenImmersion.{u} ⊓
         @_root_.AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
@@ -190,10 +197,10 @@ theorem isAlgebraicSpace_subfunctorModel_numericalQuotSubspace
 
 section InvertibleTwists
 
-variable (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+variable (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
 
 /-- **For `I = ℤ` and `E_i = 𝓛^{⊗ i}`, `Quot^{P, 𝓛}_{F/X/B} ⟶ Quot_{F/X/B}` is an open and
 closed immersion.**  For an invertible `𝒪_X`-module `𝓛` and `P : ℤ → ℤ`, the subfunctor
@@ -210,9 +217,9 @@ theorem relative_openImmersion_closedImmersion_hilbertPolynomialQuot_ι (P : ℤ
       (BigFppfOver.toScheme B S hS)).relative uliftYoneda.{u + 1}
         (D.hilbertPolynomialQuot L P).ι := by
   let : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS D.toCoherentSituation.X.1)
+      (structurePresheaf B S hS D.toCoherentSituation.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        D.toCoherentSituation.X.1 D.toCoherentSituation.X.2).O)).property L := hL
+        D.toCoherentSituation.X.obj D.toCoherentSituation.X.property).O)).property L := hL
   exact D.relative_openImmersion_closedImmersion_quotCondition_ι_of_isOpenAndClosedCondition
     (fun {A' A} m h => CoherentObject.hasHilbertPolynomial_of_coherentHom
       (D := D.toCoherentSituation) L P (A' := A') (A := A) m h)

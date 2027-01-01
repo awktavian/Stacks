@@ -51,7 +51,7 @@ noncomputable def QuotientSystem.weakIdealColimitPresentation (D : QuotientSyste
   quotientIso _ := Iso.refl _
   quotientIso_natural {J K} f := by
     change (BigAffineFppf.toScheme B S hS).map (D.transition (leOfHom f)) ≫ 𝟙 _ =
-      𝟙 _ ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show K.1 ≤ J.1 from leOfHom f)))
+      𝟙 _ ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (show K.val ≤ J.val from leOfHom f)))
     rw [Category.comp_id, Category.id_comp]
     rfl
   colimitIso := Iso.refl _

@@ -92,16 +92,16 @@ add_to_stacks 0BUZ "the adjunction" RingedSpaceModuleAdjunction.restrictScalarsH
 /-- The module of global sections of the restriction of `F` to `Spec Γ(X, V)`, as an object of
 `ModuleCat Γ(X, V)`, is the module of sections of `F` over the affine open `V`. -/
 public noncomputable def moduleSpecSectionsIso {X : Scheme.{u}} (F : X.Modules)
-    (V : X.affineOpens) [IsOpenImmersion V.2.fromSpec] :
+    (V : X.affineOpens) [IsOpenImmersion V.property.fromSpec] :
     (AlgebraicGeometry.moduleSpecΓFunctor
-      (R := CommRingCat.of Γ(X, V.1))).obj
-        ((Scheme.Modules.restrictFunctor V.2.fromSpec).obj F) ≅
-      ModuleCat.of Γ(X, V.1) Γ(F, V.1) := by
-  have hTop : V.2.fromSpec ''ᵁ (⊤ : (Spec Γ(X, V.1)).Opens) = V.1 :=
-    (Scheme.Hom.image_top_eq_opensRange _).trans V.2.opensRange_fromSpec
-  let e : Γ(F.restrict V.2.fromSpec, ⊤) ≃ₗ[Γ(X, V.1)] Γ(F, V.1) :=
-    (restrictSectionsEquiv F V.2 ⊤).trans
-      (sectionsCongrSelf F hTop (fromSpec_image_le V.2 ⊤))
+      (R := CommRingCat.of Γ(X, V.val))).obj
+        ((Scheme.Modules.restrictFunctor V.property.fromSpec).obj F) ≅
+      ModuleCat.of Γ(X, V.val) Γ(F, V.val) := by
+  have hTop : V.property.fromSpec ''ᵁ (⊤ : (Spec Γ(X, V.val)).Opens) = V.val :=
+    (Scheme.Hom.image_top_eq_opensRange _).trans V.property.opensRange_fromSpec
+  let e : Γ(F.restrict V.property.fromSpec, ⊤) ≃ₗ[Γ(X, V.val)] Γ(F, V.val) :=
+    (restrictSectionsEquiv F V.property ⊤).trans
+      (sectionsCongrSelf F hTop (fromSpec_image_le V.property ⊤))
   exact e.toModuleIso
 
 /-- The explicit coextension-of-scalars sections over `U` are the morphisms, over `U`, from the
@@ -190,7 +190,7 @@ public noncomputable def sections_rightAdjoint_restrictionToStructureSheaf
   let isoN : N' ≅ (Scheme.Modules.restrictFunctor hU.fromSpec).obj F :=
     (c.app F).symm ≪≫ d.app F
   let V : X.affineOpens := ⟨U, hU⟩
-  letI : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
+  letI : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
   let isoMΓ : (AlgebraicGeometry.moduleSpecΓFunctor (R := R)).obj M' ≅
       ModuleCat.of Γ(X, U) Γ(Y, f ⁻¹ᵁ U) :=
     (AlgebraicGeometry.moduleSpecΓFunctor (R := R)).mapIso isoM ≪≫

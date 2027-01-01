@@ -115,6 +115,16 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_nodalOpenSubspace :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_nodalOpenSubspace
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The locus and its two formal properties -/
 
 /-- An open subspace of the source of a morphism of algebraic spaces over `S` on which the
@@ -124,22 +134,23 @@ def IsNodalOpen {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) (W :
 
 /-- The set of points of the source covered by the open subspaces on which the morphism is
 at-worst-nodal of relative dimension one. -/
-def nodalPointSet {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
+noncomputable def nodalPointSet {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
     Set (points B S hS X) :=
   ⋃ W : {W : Subfunctor X // IsNodalOpen B S hS f W},
-    Set.range (pointsMap B S hS W.1.toFunctor W.1.ι)
+    Set.range (pointsMap B S hS W.val.toFunctor W.val.ι)
 
 /-- The union of the point sets of the open subspaces on which the morphism is at-worst-nodal
 of relative dimension one is open, each of them being open. -/
 theorem isOpen_nodalPointSet {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
     IsOpen (nodalPointSet B S hS f) :=
   isOpen_iUnion fun W =>
-    isOpen_range_pointsMap_of_isOpenImmersion B S hS W.1.ι W.2.1.2
+    isOpen_range_pointsMap_of_isOpenImmersion B S hS W.val.ι W.property.1.2
 
 /-- **The candidate largest at-worst-nodal open subspace**: the open subspace of Stacks 03BZ
 cut out by the union of the point sets of the open subspaces on which the morphism is
 at-worst-nodal of relative dimension one. -/
-def nodalOpenSubspace {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) : Subfunctor X :=
+noncomputable def nodalOpenSubspace {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y) :
+    Subfunctor X :=
   openSubspaceOfPoints B S hS X (nodalPointSet B S hS f)
 
 /-- The point set of the locus is the union it is cut out by. -/
@@ -164,7 +175,7 @@ theorem le_nodalOpenSubspace {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     rw [range_pointsMap_nodalOpenSubspace]
     exact Set.subset_iUnion
       (fun W : {W : Subfunctor X // IsNodalOpen B S hS f W} =>
-        Set.range (pointsMap B S hS W.1.toFunctor W.1.ι)) ⟨W, hW⟩
+        Set.range (pointsMap B S hS W.val.toFunctor W.val.ι)) ⟨W, hW⟩
 
 /-- Precomposing an at-worst-nodal morphism of relative dimension one with an étale morphism
 of schemes leaves it at-worst-nodal of relative dimension one: this is the left-respecting
@@ -239,17 +250,17 @@ private theorem mem_chart_nodalLocus_of_mem_nodalPointSet
       AlgebraicGeometry.nodalLocus ((BigFppfOver.toScheme B S hS).map α) := by
   obtain ⟨W, hzW⟩ := Set.mem_iUnion.mp hz
   have hRopen : IsOpen (pointsMap B S hS (yoneda.obj U₀) a ⁻¹'
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι)) :=
-    (isOpen_range_pointsMap_of_isOpenImmersion B S hS W.1.ι W.2.1.2).preimage
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι)) :=
+    (isOpen_range_pointsMap_of_isOpenImmersion B S hS W.val.ι W.property.1.2).preimage
       (continuous_pointsMap B S hS a)
   set T : ((BigFppfOver.toScheme B S hS).obj U₀).Opens :=
     ⟨pointsToScheme B S hS U₀ '' (pointsMap B S hS (yoneda.obj U₀) a ⁻¹'
-        Set.range (pointsMap B S hS W.1.toFunctor W.1.ι)),
+        Set.range (pointsMap B S hS W.val.toFunctor W.val.ι)),
       (isOpen_pointTopology_yoneda_iff_isOpen_image B S hS U₀ _).mp hRopen⟩
   obtain ⟨UW, i, hi, hirange, -⟩ := AlgebraicGeometry.exists_restrict_bigFppfOver U₀ T
   have hi' : AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map i) := hi
   have hsub : Set.range (pointsMap B S hS (yoneda.obj UW) (yoneda.map i ≫ a)) ⊆
-      Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) := by
+      Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) := by
     rintro - ⟨w, rfl⟩
     rw [pointsMap_comp_apply]
     have hmem : pointsToScheme B S hS U₀
@@ -259,12 +270,13 @@ private theorem mem_chart_nodalLocus_of_mem_nodalPointSet
     obtain ⟨r, hrR, hr⟩ := hmem
     exact (injective_pointsToScheme B S hS U₀ hr) ▸ hrR
   obtain ⟨k, hk⟩ := (factorsThrough_openSubspace_iff_points B S hS hX
-    (isAlgebraicSpace_yoneda B S hS UW) W.1 W.2.1 (yoneda.map i ≫ a)).mpr hsub
-  obtain ⟨hkE, hsq'⟩ := etale_and_square_of_factors_open B S hS hX f a b α ha hsq W.1 W.2.1 i k hk
+    (isAlgebraicSpace_yoneda B S hS UW) W.val W.property.1 (yoneda.map i ≫ a)).mpr hsub
+  obtain ⟨hkE, hsq'⟩ :=
+    etale_and_square_of_factors_open B S hS hX f a b α ha hsq W.val W.property.1 i k hk
   have hP : AlgebraicGeometry.IsAtWorstNodalOfRelativeDimensionOne
       ((BigFppfOver.toScheme B S hS).map i ≫ (BigFppfOver.toScheme B S hS).map α) := by
     rw [← Functor.map_comp]
-    exact W.2.2 UW V₀ k b (i ≫ α) hkE hb hsq'
+    exact W.property.2 UW V₀ k b (i ≫ α) hkE hb hsq'
   have hrange : Set.range T.ι = Set.range ((BigFppfOver.toScheme B S hS).map i) := by
     rw [hirange, Scheme.Opens.range_ι]
   have hTle : T ≤ AlgebraicGeometry.nodalLocus ((BigFppfOver.toScheme B S hS).map α) :=

@@ -298,16 +298,16 @@ lemma isZero_homology_of_affine_model (hU : IsAffineOpen U)
   rw [← baseChangeLE_id_iff]
   refine BaseChangeLE.of_forall_maximal _ fun P _ => ?_
   obtain ⟨y, rfl⟩ := exists_primeIdealOf_eq hU P
-  let := (S.presheaf.germ U y.1 y.2).hom.toAlgebra
+  let := (S.presheaf.germ U y.val y.property).hom.toAlgebra
   have := hU.isLocalization_stalk y
   let e := IsLocalization.algEquiv (hU.primeIdealOf y).asIdeal.primeCompl
-    (Localization.AtPrime (hU.primeIdealOf y).asIdeal) (S.presheaf.stalk y.1)
+    (Localization.AtPrime (hU.primeIdealOf y).asIdeal) (S.presheaf.stalk y.val)
   refine BaseChangeLE.of_comp_ringEquiv e.toRingEquiv ?_
-  refine (show BaseChangeLE ω (S.presheaf.germ U y.1 y.2).hom from fun i hi => ?_).of_eq ?_
-  · obtain ⟨e₁⟩ := hω y.1 y.2
-    exact (Functor.map_isZero (Stacks.ModuleSkyscraper.modulesStalkFunctor S y.1)
+  refine (show BaseChangeLE ω (S.presheaf.germ U y.val y.property).hom from fun i hi => ?_).of_eq ?_
+  · obtain ⟨e₁⟩ := hω y.val y.property
+    exact (Functor.map_isZero (Stacks.ModuleSkyscraper.modulesStalkFunctor S y.val)
       (hM i hi)).of_iso
-      ((DerivedCategory.homologyFunctor _ i).mapIso e₁.symm ≪≫ homologyDerivedStalkIso M y.1 i)
+      ((DerivedCategory.homologyFunctor _ i).mapIso e₁.symm ≪≫ homologyDerivedStalkIso M y.val i)
   · ext r
     exact (e.commutes r).symm
 
@@ -336,25 +336,25 @@ lemma baseChangeFlat_appLE {U : S.Opens}
     BaseChangeFlat ω (f.appLE U V hle).hom := by
   refine BaseChangeFlat.of_forall_maximal _ fun Q _ => ?_
   obtain ⟨x, rfl⟩ := exists_primeIdealOf_eq hV Q
-  let := (X.presheaf.germ V x.1 x.2).hom.toAlgebra
+  let := (X.presheaf.germ V x.val x.property).hom.toAlgebra
   have := hV.isLocalization_stalk x
   let e := IsLocalization.algEquiv (hV.primeIdealOf x).asIdeal.primeCompl
-    (Localization.AtPrime (hV.primeIdealOf x).asIdeal) (X.presheaf.stalk x.1)
+    (Localization.AtPrime (hV.primeIdealOf x).asIdeal) (X.presheaf.stalk x.val)
   refine BaseChangeFlat.of_comp_ringEquiv e.toRingEquiv ?_
-  have hfx : f x.1 ∈ U := hle x.2
-  refine (show BaseChangeFlat ω ((f.stalkMap x.1).hom.comp
-      (S.presheaf.germ U (f x.1) hfx).hom) from ?_).of_eq ?_
-  · obtain ⟨e₁⟩ := hω (f x.1) hfx
-    exact (isFlatInDegreeZero_derivedStalk _ h₂ x.1).of_iso
-      ((derivedPullbackStalkIso f x.1).app M ≪≫
+  have hfx : f x.val ∈ U := hle x.property
+  refine (show BaseChangeFlat ω ((f.stalkMap x.val).hom.comp
+      (S.presheaf.germ U (f x.val) hfx).hom) from ?_).of_eq ?_
+  · obtain ⟨e₁⟩ := hω (f x.val) hfx
+    exact (isFlatInDegreeZero_derivedStalk _ h₂ x.val).of_iso
+      ((derivedPullbackStalkIso f x.val).app M ≪≫
         (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-          (f.stalkMap x.1).hom).functor.mapIso e₁ ≪≫
+          (f.stalkMap x.val).hom).functor.mapIso e₁ ≪≫
         (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalarsComp.{u, u}
           _ _).app ω)
   · ext r
     refine Eq.trans ?_ (e.commutes ((f.appLE U V hle).hom r)).symm
-    change f.stalkMap x.1 (S.presheaf.germ U (f x.1) hfx r) =
-      X.presheaf.germ V x.1 x.2 (f.appLE U V hle r)
+    change f.stalkMap x.val (S.presheaf.germ U (f x.val) hfx r) =
+      X.presheaf.germ V x.val x.property (f.appLE U V hle r)
     rw [Scheme.Hom.germ_stalkMap_apply, Scheme.Hom.appLE, CommRingCat.comp_apply,
       TopCat.Presheaf.germ_res_apply]
 
@@ -387,24 +387,25 @@ theorem exists_isFlat_of_exists_isFlat_derivedPullback [Surjective f]
   obtain ⟨t, htfin, htU⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
     (U := f ⁻¹ᵁ U)).1 (f.isCompact_preimage hU.isCompact)
   have : Finite t := htfin.to_subtype
-  have hVle : ∀ V : t, (V : X.affineOpens).1 ≤ f ⁻¹ᵁ U := fun V => by
+  have hVle : ∀ V : t, (V : X.affineOpens).val ≤ f ⁻¹ᵁ U := fun V => by
     rw [htU]
-    exact le_iSup₂ (f := fun (i : X.affineOpens) (_ : i ∈ t) => (i : X.Opens)) V.1 V.2
-  let B : t → Type u := fun V => Γ(X, (V : X.affineOpens).1)
-  let : ∀ V : t, Algebra Γ(S, U) (B V) := fun V => (f.appLE U V.1.1 (hVle V)).hom.toAlgebra
+    exact le_iSup₂ (f := fun (i : X.affineOpens) (_ : i ∈ t) => (i : X.Opens)) V.val V.property
+  let B : t → Type u := fun V => Γ(X, (V : X.affineOpens).val)
+  let : ∀ V : t, Algebra Γ(S, U) (B V) := fun V => (f.appLE U V.val.val (hVle V)).hom.toAlgebra
   have : ∀ V : t, Algebra.FinitePresentation Γ(S, U) (B V) := fun V =>
-    HasRingHomProperty.appLE @LocallyOfFinitePresentation f hlfp ⟨U, hU⟩ V.1 (hVle V)
+    HasRingHomProperty.appLE @LocallyOfFinitePresentation f hlfp ⟨U, hU⟩ V.val (hVle V)
   have hωflat : IsFlatInDegreeZero ω := by
     refine isFlatInDegreeZero_of_finitePresentation_family B
       (isZero_homology_of_affine_model hU M hM ω hω) (fun P => ?_)
-      fun V => baseChangeFlat_appLE f M h₂ ω hω V.1.2 (hVle V)
+      fun V => baseChangeFlat_appLE f M h₂ ω hω V.val.property (hVle V)
     let y : U := hU.isoSpec.inv P
-    obtain ⟨x, hx⟩ := f.surjective y.1
-    have hxU : x ∈ f ⁻¹ᵁ U := show f x ∈ U from hx ▸ y.2
+    obtain ⟨x, hx⟩ := f.surjective y.val
+    have hxU : x ∈ f ⁻¹ᵁ U := show f x ∈ U from hx ▸ y.property
     rw [htU] at hxU
     obtain ⟨V, hVt, hxV⟩ : ∃ V ∈ t, x ∈ (V : X.Opens) := by simpa using hxU
-    refine ⟨⟨V, hVt⟩, V.2.primeIdealOf ⟨x, hxV⟩, ?_⟩
-    refine (IsAffineOpen.comap_primeIdealOf_appLE U hU V.1 V.2 (hVle ⟨V, hVt⟩) hxV).trans ?_
+    refine ⟨⟨V, hVt⟩, V.property.primeIdealOf ⟨x, hxV⟩, ?_⟩
+    refine (IsAffineOpen.comap_primeIdealOf_appLE U hU V.val V.property (hVle ⟨V, hVt⟩)
+        hxV).trans ?_
     rw [show (⟨f x, hVle ⟨V, hVt⟩ hxV⟩ : U) = y from Subtype.ext hx]
     exact (Scheme.homeoOfIso hU.isoSpec).apply_symm_apply P
   exact (hωflat.baseChange (S.presheaf.germ U s hsU).hom).of_iso (hω s hsU).some.symm

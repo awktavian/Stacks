@@ -266,7 +266,6 @@ private theorem chartMul_assoc_of_tensorIso
     whiskerLeft_comp, Category.assoc, reassoc_of% nL,
     map_eqToHom_hom_of_eq A (add_assoc i j k).symm]
 
-include hT in
 /-- **Commutativity passes through a monoidal identification**, the companion of
 `chartMul_assoc_of_tensorIso` for an identification compatible with the braidings. -/
 private theorem chartMul_comm_of_tensorIso [bD : BraidedCategory D]
@@ -510,9 +509,8 @@ theorem representedTensorChartMul_comm
     (bD := modulesBraidedCategory B S hS (yoneda.obj U)
       (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS U))
     (representedQuasicoherentSchemeEquivalence B S hS U).functor (quasicoherentTensorObj B S hS U)
-    (fun {_ _ _ _} a b => quasicoherentTensorHom B S hS U a b)
     (representedQuasicoherentSchemeTensorIso B S hS U)
-    (fun {_ _ _ _} a b => representedQuasicoherentSchemeTensorIso_hom_naturality B S hS U a b) m
+    m
     (quasicoherentBraiding B S hS U) (representedQuasicoherentSchemeTensorIso_braiding B S hS U)
     hm i j
 
@@ -714,7 +712,8 @@ section AtlasReduction
 attribute [local instance] modulesMonoidalCategory modulesBraidedCategory
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
-  (f : Y ⟶ X) {G : ℤ → Modules.{u, u} B S hS X.1 X.2} {H : ℤ → Modules.{u, u} B S hS Y.1 Y.2}
+  (f : Y ⟶ X) {G : ℤ → Modules.{u, u} B S hS X.obj X.property}
+  {H : ℤ → Modules.{u, u} B S hS Y.obj Y.property}
   (c : ∀ n, (modulePullback B S hS f).obj (G n) ≅ H n)
   (μ : ∀ i j, G i ⊗ G j ⟶ G (i + j)) (ν : ∀ i j, H i ⊗ H j ⟶ H (i + j))
   (hμ : ∀ i j, (modulePullback B S hS f).map (μ i j) ≫ (c (i + j)).hom =
@@ -1070,7 +1069,7 @@ variable (s : RelativeProjSituation.{u, m})
 /-- **The multiplication of the twists on the scheme of a base change is associative**, as an
 equation of morphisms of quasi-coherent modules out of `(𝒪(i) ⊗ 𝒪(j)) ⊗ 𝒪(k)`. -/
 theorem twistPieceMul_assoc (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (i j k : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (i j k : ℤ) :
     quasicoherentTensorHom s.site s.base s.containsBase (s.relativeProjPoints.fibre V v)
         (s.twistPieceMul V v i j) (𝟙 (s.twistPieceQcoh V v k)) ≫ s.twistPieceMul V v (i + j) k =
       (quasicoherentAssociator s.site s.base s.containsBase (s.relativeProjPoints.fibre V v)
@@ -1087,7 +1086,7 @@ theorem twistPieceMul_assoc (V : BigFppfOver s.site s.base s.containsBase)
 /-- **The multiplication of the twists on the scheme of a base change is commutative**, as an
 equation of morphisms of quasi-coherent modules out of `𝒪(i) ⊗ 𝒪(j)`. -/
 theorem twistPieceMul_comm (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (i j : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (i j : ℤ) :
     (quasicoherentBraiding s.site s.base s.containsBase (s.relativeProjPoints.fibre V v)
         (s.twistPieceQcoh V v i) (s.twistPieceQcoh V v j)).hom ≫ s.twistPieceMul V v j i =
       s.twistPieceMul V v i j ≫ eqToHom (congrArg (s.twistPieceQcoh V v) (add_comm i j)) :=
@@ -1105,7 +1104,7 @@ theorem twistPieceMul_comm (V : BigFppfOver s.site s.base s.containsBase)
 /-- **The unit of the twists on the scheme of a base change is a left unit for their
 multiplication**, as an equation of morphisms of quasi-coherent modules out of `𝒪 ⊗ 𝒪(n)`. -/
 theorem twistPieceUnit_mul (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (n : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (n : ℤ) :
     quasicoherentTensorHom s.site s.base s.containsBase (s.relativeProjPoints.fibre V v)
         (s.twistPieceUnit V v) (𝟙 (s.twistPieceQcoh V v n)) ≫ s.twistPieceMul V v 0 n =
       (quasicoherentLeftUnitor s.site s.base s.containsBase (s.relativeProjPoints.fibre V v)

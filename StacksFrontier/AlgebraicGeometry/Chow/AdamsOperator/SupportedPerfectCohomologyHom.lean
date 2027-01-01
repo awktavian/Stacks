@@ -66,6 +66,10 @@ degrees `n` gives six relations in `K_0(Coh_Z(X))`. After reindexing the kernels
 * [Stacks Project, Tag 08CS](https://stacks.math.columbia.edu/tag/08CS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -427,12 +431,12 @@ and Z ⊂ X a closed subscheme; its defining property is `supportedPerfectCohomo
 def supportedPerfectCohomologyHom :
     Pretriangulated.K0 (supportedPerfectDerivedCategory.{u, d} i) →+
       KZero (SupportedCoherentModules i) :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift (supportedPerfectParityClass i)) fun x hx => by
+  QuotientAddGroup.lift _ (FreeAddCommGroup.lift (supportedPerfectParityClass i)) fun x hx => by
     refine (AddSubgroup.closure_le
-      (K := (FreeAbelianGroup.lift (supportedPerfectParityClass i)).ker)).2 ?_ hx
+      (K := (FreeAddCommGroup.lift (supportedPerfectParityClass i)).ker)).2 ?_ hx
     rintro _ ⟨T, hT, rfl⟩
-    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of,
+    rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
       supportedPerfectParityClass_distinguished i T hT]
     abel
 
@@ -445,7 +449,7 @@ direct sums taken in Mod(O_X)"]
 theorem supportedPerfectCohomologyHom_cls (E : supportedPerfectDerivedCategory.{u, d} i) :
     supportedPerfectCohomologyHom i (Pretriangulated.K0.cls E) =
       KZero.mk _ (evenHomologySupported i E) - KZero.mk _ (oddHomologySupported i E) :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- **The homomorphism of [Stacks, Tag 0FEP] with target `K'_0(Z) = K_0(Coh(𝒪_Z))`**, through
 the identification `K_0(Coh(𝒪_Z)) ≅ K_0(Coh_Z(X))` of [Stacks, Tag 0FDT]. -/

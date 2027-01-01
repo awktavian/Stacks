@@ -63,7 +63,7 @@ theorem isGenusCurveFamily_iff_of_h01Statements
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -101,7 +101,7 @@ theorem isOpenCurvesLocus_isGenusCurveFamily_of_h01Statements
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -135,7 +135,7 @@ theorem curvesGenus_decomposition_of_h01Statements
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -165,7 +165,7 @@ theorem curvesGenus_decomposition_of_h01Statements
     fun g => isGenusCurveFamily_iff_of_h01Statements hbetti hstruct h3 g hG hR⟩
   have hcompl : (Ω g)ᶜ = ⋃ g' ∈ {g' | g' ≠ g}, Ω g' := by
     ext s
-    simp only [Set.mem_compl_iff, Set.mem_iUnion, Set.mem_setOf_eq, exists_prop]
+    simp only [Set.mem_compl_iff, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
     refine ⟨fun hs => ?_, fun ⟨g', hne, hs'⟩ hs =>
       hne (Space.eq_of_mem_rankLocus_of_mem_rankLocus hs' hs)⟩
     obtain ⟨g', hg'⟩ := Set.mem_iUnion.mp (hcov.symm ▸ Set.mem_univ s : s ∈ ⋃ g, Ω g)
@@ -191,7 +191,7 @@ theorem curvesGenus_isOpenSubstack_and_factors_iff_and_decomposition_of_h01State
     (hstruct : ∀ {X Y : AlgebraicSpaces B integerBase hZ} (f : X ⟶ Y),
       Space.IsProper B integerBase hZ f.hom → Space.IsFlat B integerBase hZ f.hom →
       Space.IsFinitePresentation B integerBase hZ f.hom →
-      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.1, Function.Bijective
+      (∀ p : Space.FieldValuedPoint B integerBase hZ Y.obj, Function.Bijective
         (algebraMap p.carrier (Space.globalFunctions B (Spec (.of p.carrier)) p.contained
           (Space.fibreOverFieldValuedPoint B integerBase hZ f.hom p)))) →
       IsIso (Space.structureSharp B integerBase hZ f) ∧
@@ -214,9 +214,9 @@ theorem curvesGenus_isOpenSubstack_and_factors_iff_and_decomposition_of_h01State
               g).prop_of_hom)) ∧
       (∀ X : CurveFamily B hZ, IsGenusCurveFamily B hZ g X → IsH01CurveFamily B hZ X) ∧
       ∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
         y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-        ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+        ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
             ObjectProperty.FullSubcategory (IsGenusCurveFamily B hZ g),
             z ⋙ ObjectProperty.ι (IsGenusCurveFamily B hZ g) = y) ↔
           IsGenusCurveFamily B hZ g (y.obj (Over.mk (𝟙 U.left))))) ∧

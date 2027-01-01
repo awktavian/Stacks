@@ -43,9 +43,9 @@ variable (p : 𝒳 ⥤ 𝒮) [p.IsFibered] {U : 𝒮}
 cartesian lift of `f₂` at `x`, for `h : f₁ ⟶ f₂` in `𝒮/U`. This is the restriction map of the
 pullbacks of a single object. -/
 noncomputable def pullbackFiberMap (x : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂) :
-    (pullbackFiber p x g₁.hom).1 ⟶ (pullbackFiber p x g₂.hom).1 :=
-  IsStronglyCartesian.map p g₂.hom (IsPreFibered.pullbackMap x.2 g₂.hom)
-    (g := h.left) (Over.w h).symm (IsPreFibered.pullbackMap x.2 g₁.hom)
+    (pullbackFiber p x g₁.hom).val ⟶ (pullbackFiber p x g₂.hom).val :=
+  IsStronglyCartesian.map p g₂.hom (IsPreFibered.pullbackMap x.property g₂.hom)
+    (g := h.left) (Over.w h).symm (IsPreFibered.pullbackMap x.property g₁.hom)
 
 /-- `pullbackFiberMap p x h` lies over `h.left`. -/
 instance pullbackFiberMap_isHomLift (x : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂) :
@@ -56,16 +56,16 @@ instance pullbackFiberMap_isHomLift (x : p.Fiber U) {g₁ g₂ : Over U} (h : g�
 of `f₂` at `x` it is the chosen cartesian lift of `f₁` at `x`. -/
 @[reassoc (attr := simp)]
 lemma pullbackFiberMap_fac (x : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂) :
-    pullbackFiberMap p x h ≫ IsPreFibered.pullbackMap x.2 g₂.hom =
-      IsPreFibered.pullbackMap x.2 g₁.hom :=
+    pullbackFiberMap p x h ≫ IsPreFibered.pullbackMap x.property g₂.hom =
+      IsPreFibered.pullbackMap x.property g₁.hom :=
   IsStronglyCartesian.fac p g₂.hom _ _ _
 
 /-- The restriction map of the chosen pullbacks of `x` along an identity of `𝒮/U` is the
 identity. -/
 lemma pullbackFiberMap_id (x : p.Fiber U) (g : Over U) :
     pullbackFiberMap p x (𝟙 g) = 𝟙 _ := by
-  have : p.IsHomLift (Over.Hom.left (𝟙 g)) (𝟙 (pullbackFiber p x g.hom).1) :=
-    IsHomLift.id (pullbackFiber p x g.hom).2
+  have : p.IsHomLift (Over.Hom.left (𝟙 g)) (𝟙 (pullbackFiber p x g.hom).val) :=
+    IsHomLift.id (pullbackFiber p x g.hom).property
   exact (IsStronglyCartesian.map_uniq p g.hom _ _ _ _ (by simp)).symm
 
 /-- The restriction maps of the chosen pullbacks of `x` compose. -/
@@ -78,17 +78,17 @@ lemma pullbackFiberMap_comp (x : p.Fiber U) {g₁ g₂ g₃ : Over U} (h₁ : g�
 lemma isHomLift_pullbackFiberMap_comp (x y : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂)
     (m : pullbackFiber p x g₂.hom ⟶ pullbackFiber p y g₂.hom) :
     p.IsHomLift g₁.hom (pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map m ≫
-      IsPreFibered.pullbackMap y.2 g₂.hom) := by
+      IsPreFibered.pullbackMap y.property g₂.hom) := by
   have h1 : p.IsHomLift (h.left ≫ 𝟙 g₂.left ≫ g₂.hom)
       (pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map m ≫
-        IsPreFibered.pullbackMap y.2 g₂.hom) := inferInstance
+        IsPreFibered.pullbackMap y.property g₂.hom) := inferInstance
   rwa [Category.id_comp, Over.w h] at h1
 
 /-- Makes `isHomLift_pullbackFiberMap_comp` available to instance search. -/
 private instance isHomLift_pullbackFiberMap_comp_aux (x y : p.Fiber U) {g₁ g₂ : Over U}
     (h : g₁ ⟶ g₂) (m : pullbackFiber p x g₂.hom ⟶ pullbackFiber p y g₂.hom) :
     p.IsHomLift g₁.hom (pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map m ≫
-      IsPreFibered.pullbackMap y.2 g₂.hom) :=
+      IsPreFibered.pullbackMap y.property g₂.hom) :=
   isHomLift_pullbackFiberMap_comp p x y h m
 
 /-- The restriction along `h : f₁ ⟶ f₂` of a section `m : f₂^* x ⟶ f₂^* y` of `Mor(x, y)`: the
@@ -98,9 +98,9 @@ noncomputable def morRestrict (x y : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ �
     (m : pullbackFiber p x g₂.hom ⟶ pullbackFiber p y g₂.hom) :
     pullbackFiber p x g₁.hom ⟶ pullbackFiber p y g₁.hom :=
   have := isHomLift_pullbackFiberMap_comp p x y h m
-  ⟨IsCartesian.map p g₁.hom (IsPreFibered.pullbackMap y.2 g₁.hom)
+  ⟨IsCartesian.map p g₁.hom (IsPreFibered.pullbackMap y.property g₁.hom)
       (pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map m ≫
-        IsPreFibered.pullbackMap y.2 g₂.hom),
+        IsPreFibered.pullbackMap y.property g₂.hom),
     IsCartesian.map_isHomLift p g₁.hom _ _⟩
 
 /-- The equation that determines `morRestrict p x y h m`: composed with the chosen cartesian lift
@@ -109,22 +109,22 @@ of `f₁` at `y` it is `f₁^* x ⟶ f₂^* x ⟶ f₂^* y ⟶ y`. -/
 lemma morRestrict_fac (x y : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂)
     (m : pullbackFiber p x g₂.hom ⟶ pullbackFiber p y g₂.hom) :
     Fiber.fiberInclusion.map (morRestrict p x y h m) ≫
-        IsPreFibered.pullbackMap y.2 g₁.hom =
+        IsPreFibered.pullbackMap y.property g₁.hom =
       pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map m ≫
-        IsPreFibered.pullbackMap y.2 g₂.hom :=
-  IsCartesian.fac p g₁.hom (IsPreFibered.pullbackMap y.2 g₁.hom) _
+        IsPreFibered.pullbackMap y.property g₂.hom :=
+  IsCartesian.fac p g₁.hom (IsPreFibered.pullbackMap y.property g₁.hom) _
 
 /-- `morRestrict p x y h m` is the only morphism of the fibre over `f₁.left` satisfying
 `morRestrict_fac`. -/
 lemma morRestrict_uniq (x y : p.Fiber U) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂)
     (m : pullbackFiber p x g₂.hom ⟶ pullbackFiber p y g₂.hom)
     (n : pullbackFiber p x g₁.hom ⟶ pullbackFiber p y g₁.hom)
-    (hn : Fiber.fiberInclusion.map n ≫ IsPreFibered.pullbackMap y.2 g₁.hom =
+    (hn : Fiber.fiberInclusion.map n ≫ IsPreFibered.pullbackMap y.property g₁.hom =
       pullbackFiberMap p x h ≫ Fiber.fiberInclusion.map m ≫
-        IsPreFibered.pullbackMap y.2 g₂.hom) :
+        IsPreFibered.pullbackMap y.property g₂.hom) :
     n = morRestrict p x y h m := by
   exact Fiber.hom_ext
-    (IsCartesian.map_uniq p g₁.hom (IsPreFibered.pullbackMap y.2 g₁.hom) _ _ hn)
+    (IsCartesian.map_uniq p g₁.hom (IsPreFibered.pullbackMap y.property g₁.hom) _ _ hn)
 
 /-- Restricting a section of `Mor(x, y)` along an identity of `𝒮/U` leaves it unchanged. -/
 @[stacks 026A "restriction along the identity"]

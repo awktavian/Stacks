@@ -135,20 +135,15 @@ ascription is made at the `AlgebraicGeometry.Space.SmallEtale` spelling
 * [Stacks Project, Tag 0D6G](https://stacks.math.columbia.edu/tag/0D6G)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_ringSheaf_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
--- `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and
--- `Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck` are removed as instances for this
--- file, for the reason recorded in the implementation notes of
--- `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleSliceKInjective.lean`: they answer
--- `Abelian (SheafOfModules …)` and `IsGrothendieckAbelian (SheafOfModules …)` with the module
--- universe fixed to the join of the universes of the site and the rings, and a search reaching
--- one of them first ends in a universe constraint with no solution rather than in a recoverable
--- failure.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -173,7 +168,7 @@ attribute [local instance] hasDerivedCategory_modules hasDerivedCategory_modules
   hasDerivedCategoryStandard_representedSchemeSections
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
+    (X : AlgebraicSpaces B S hS) (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
 
 /-- **The reindexing of Stacks 04M0 out of the slice at a chart**, which is
 `AlgebraicGeometry.Space.chartLocalizationReindex`, with its domain written at the
@@ -187,7 +182,7 @@ derived composite needs.  See "The spellings, which are not cosmetic" in the mod
 documentation. -/
 abbrev chartSliceReindex :
     SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over U) ⥤
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over U) ⥤
       SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O) :=
   chartLocalizationReindex B S hS X U
 
@@ -222,14 +217,14 @@ The domain is written at the `AlgebraicGeometry.Space.chartRingedSite` spelling,
 codomain spelling of `AlgebraicGeometry.Space.chartSliceReindex`; the two sites are equal by
 `AlgebraicGeometry.Space.chartRingedSite_eq_representedRingedSite`, an `rfl`. -/
 abbrev chartSchemeSections (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O) ⥤
       ModuleCat.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U)).O).obj.obj (op Z)) :=
-  representedSchemeReindex B S hS ((SmallEtale.toOver B S hS X.1).obj U) ⋙
+        ((SmallEtale.toOver B S hS X.obj).obj U)).O).obj.obj (op Z)) :=
+  representedSchemeReindex B S hS ((SmallEtale.toOver B S hS X.obj).obj U) ⋙
     SheafOfModules.evaluation.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U)).O) (op Z)
+        ((SmallEtale.toOver B S hS X.obj).obj U)).O) (op Z)
 
 /-- `AlgebraicGeometry.Space.chartSchemeSections` is additive.  It is not synthesized: the
 generic instance for a composite would need the additivity of the reindexing at the ascribed
@@ -238,10 +233,10 @@ domain, which is a second spelling of the site.  Instead
 `SheafOfModules.evaluation`, whose additivity is the `rfl` that evaluation of a sheaf of modules
 is evaluation of the underlying presheaf. -/
 local instance additive_chartSchemeSections (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     (chartSchemeSections B S hS X U Z).Additive := by
   change Functor.Additive (representedSchemeReindex B S hS _ ⋙ _)
-  rw [sections_representedSchemeReindex_eq B S hS ((SmallEtale.toOver B S hS X.1).obj U) Z]
+  rw [sections_representedSchemeReindex_eq B S hS ((SmallEtale.toOver B S hS X.obj).obj U) Z]
   exact ⟨fun {_ _} _ _ => rfl⟩
 
 /-- **The sections functor of the chart transport.**  An `𝒪_X|_U`-module on the slice at an étale
@@ -252,17 +247,17 @@ site of that scheme.
 It is the functor that `AlgebraicGeometry.Space.chartTransportSectionsIso` computes, with its
 domain written at the `SheafOfModules.overFunctor` spelling of the localized sheaf of rings. -/
 abbrev chartTransportSections (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).over U) ⥤
+        (smallEtaleRingedSite B S hS X.obj X.property).O).over U) ⥤
       ModuleCat.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U)).O).obj.obj (op Z)) :=
+        ((SmallEtale.toOver B S hS X.obj).obj U)).O).obj.obj (op Z)) :=
   chartSliceReindex B S hS X U ⋙ chartSchemeSections B S hS X U Z
 
 /-- The sections functor of the chart transport is additive, both of its factors being additive
 at the one spelling of the site of the chart. -/
 local instance additive_chartTransportSections (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     (chartTransportSections B S hS X U Z).Additive :=
   inferInstanceAs ((chartSliceReindex B S hS X U ⋙ chartSchemeSections B S hS X U Z).Additive)
 
@@ -284,17 +279,19 @@ The whole transport is derived in one application, with `e = Iso.refl`; the modu
 records why composing the three one-step derived crossings of
 `StacksFrontier/AlgebraicGeometry/Spaces/ChartDerivedSectionsTransport.lean` is not the route. -/
 def derivedChartTransportSectionsIso (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     Stacks.DerivedFunctor.totalRightDerived
         (SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U) ⋙
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) U) ⋙
       Stacks.DerivedFunctor.totalRightDerived (chartTransportSections B S hS X U Z) ≅
       Stacks.DerivedFunctor.totalRightDerived
         (SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⋙
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) U ⋙
           chartTransportSections B S hS X U Z) :=
   Stacks.Cohomology.LerayUnbounded.derivedCompIsoOfComputes _ _ _ (Iso.refl _)
-    (computesSecond_overFunctor B S hS X.1 X.2 U _)
+    (computesSecond_overFunctor B S hS X.obj X.property U _)
 
 /-- **The derived sections functor of the chart transport splits off the derived reindexing of
 Stacks 04M0.**  The unbounded right derived functor of the sections functor of the transport is
@@ -305,7 +302,7 @@ This is `Stacks.Injectives.derivedPrecompIso` at the equivalence of module categ
 Stacks 04M0; the remaining derived reindexing is split off by
 `AlgebraicGeometry.Space.derivedSectionsRepresentedSchemeReindexIso`. -/
 def derivedChartTransportSectionsSplitIso (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     Stacks.DerivedFunctor.totalRightDerived (chartTransportSections B S hS X U Z) ≅
       (chartSliceReindex B S hS X U).mapDerivedCategory ⋙
         Stacks.DerivedFunctor.totalRightDerived (chartSchemeSections B S hS X U Z) :=
@@ -326,25 +323,27 @@ derived-functor layer of comparison (i) of
 does not do is name the left-hand side as derived sections of `𝒪_X` at the chart the transport
 produces, and the implementation notes of this file record the measurement that blocks that. -/
 def derivedChartTransportIso (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     Stacks.DerivedFunctor.totalRightDerived
         (SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⋙
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) U ⋙
           chartTransportSections B S hS X U Z) ≅
       Stacks.DerivedFunctor.totalRightDerived
           (SheafOfModules.overFunctor.{u}
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U) ⋙
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O) U) ⋙
         ((chartSliceReindex B S hS X U).mapDerivedCategory ⋙
           ((representedSchemeReindex B S hS
-              ((SmallEtale.toOver B S hS X.1).obj U)).mapDerivedCategory ⋙
+              ((SmallEtale.toOver B S hS X.obj).obj U)).mapDerivedCategory ⋙
             Stacks.DerivedFunctor.totalRightDerived
               (SheafOfModules.evaluation.{u}
                 (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-                  ((SmallEtale.toOver B S hS X.1).obj U)).O) (op Z)))) :=
+                  ((SmallEtale.toOver B S hS X.obj).obj U)).O) (op Z)))) :=
   (derivedChartTransportSectionsIso B S hS X U Z).symm ≪≫
     Functor.isoWhiskerLeft _ (derivedChartTransportSectionsSplitIso B S hS X U Z ≪≫
       Functor.isoWhiskerLeft _ (derivedSectionsRepresentedSchemeReindexIso B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U) Z))
+        ((SmallEtale.toOver B S hS X.obj).obj U) Z))
 
 end ChartTransport
 

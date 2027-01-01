@@ -78,7 +78,7 @@ theorem exists_index_pointsMapULift_eq {I : Type (u + 1)} {Xi : I → FppfSheaf 
   obtain ⟨V, g, hg, z, -⟩ := BigFppfOver.exists_mem_range_of_mem_topology B S hS hR
     (IsLocalRing.closedPoint pt.carrier)
   obtain ⟨i, a, ha⟩ := hmem g hg
-  obtain ⟨K, instK, hK, ρ, -⟩ := Space.exists_fieldSpec_at_point B V.left.2 z
+  obtain ⟨K, instK, hK, ρ, -⟩ := Space.exists_fieldSpec_at_point B V.left.property z
   let r : B.obj hK ⟶ V.left := B.inclusion.preimage (X := B.obj hK) (Y := V.left) ρ
   let m : (Over.mk (r ≫ V.hom) : BigFppfOver B S hS) ⟶ V := Over.homMk r
   refine ⟨i, Quot.mk _ ⟨K, hK, B.inclusion.map (r ≫ V.hom), (Xi i).obj.map m.op a⟩, ?_⟩

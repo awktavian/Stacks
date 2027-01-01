@@ -72,13 +72,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hdec : IsDecentSpace B S hS X)
     (RR : PrimeDivisor B S hS X → Type u) [∀ Z, CommRing (RR Z)] [∀ Z, IsLocalRing (RR Z)]
     [∀ Z : PrimeDivisor B S hS X,
-      Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point) (RR Z)]
     [∀ Z : PrimeDivisor B S hS X, IsLocalRing.IsHenselization
-      ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)
       (IsLocalRing.ResidueField
-        ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+        ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
           (Z.genericChart B S hS hX hdec).point)) (RR Z)]
     (hRR : ∀ Z : PrimeDivisor B S hS X, B.Contains (Spec (.of (RR Z))))
 

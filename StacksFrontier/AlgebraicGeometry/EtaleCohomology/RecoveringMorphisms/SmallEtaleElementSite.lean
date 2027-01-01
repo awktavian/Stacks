@@ -81,11 +81,11 @@ instance search runs while they are metavariables and the `UnivLE` side conditio
   `inverseImageCommRingFunctor.{u, u, u, u + 1, u, max (u + 1) u}` and
   `restrictionCommRingIso.{u, u, u + 1, u, max (u + 1) u}`;
 * the second site's object universe must be written `max (u + 1) u`, not `u + 1`;
-* the localization must be pinned `RingedTopos.localizedRingedTopos.{u, u + 1}` throughout, or
+* the localization must be pinned `RingedSite.localizedRingedTopos.{u, u + 1}` throughout, or
   its sections universe comes back as the `?u` above;
 * the topology handed to `restrictionCommRingIso` must be spelled
-  `(RingedTopos.localizedRingedTopos.{u, u + 1} _ _).J` and not the definitionally equal
-  `RingedTopos.elementTopology.{u, u + 1} _ _`, since the `HasSheafCompose` instances exist only
+  `(RingedSite.localizedRingedTopos.{u, u + 1} _ _).J` and not the definitionally equal
+  `RingedSite.elementTopology.{u, u + 1} _ _`, since the `HasSheafCompose` instances exist only
   at the localization's spelling — and the continuity instance at that spelling must be *passed
   explicitly*, because `restrictionCommRingIso` asks for it while its functor argument is still a
   metavariable, so a global instance, a `haveI` and a `letI` are all too late.
@@ -93,9 +93,10 @@ instance search runs while they are metavariables and the `UnivLE` side conditio
 `CategoryTheory.Functor.IsContinuous` has **four** universe parameters and none of them is the
 sheaf-value universe: `IsContinuous.{vC, vD, uC, uD}`, the morphisms and then the objects of the
 two sites.  Both spellings of the topology carry the same four here,
-`IsContinuous.{u, u, u + 1, u + 1}`, which is what makes
-`AlgebraicGeometry.SmallEtale.isContinuous_toElementSite_localized` a transfer between
-discrimination-tree keys and nothing more.
+`IsContinuous.{u, u, u + 1, u + 1}`, and the topology of the localization, an abbreviation,
+reduces to `RingedSite.elementTopology _ _`, so instance search finds the continuity at the
+localization's spelling from `AlgebraicGeometry.SmallEtale.toElementSite_isDenseSubsite`; it is
+passed explicitly, as `inferInstance`, only for the reason above.
 
 **What is left before input (1) of the Stacks 04I7 gluing closes.** One step. The three
 topos-level forms of Stacks 04IE in
@@ -104,7 +105,7 @@ stated at the *sheafification* spelling of the represented sheaf, which is the s
 04IF's half of that input localizes at, whereas the ringed identification above is at the
 representable spelling `⟨yoneda.obj U, _⟩`.  Carrying it across needs the **ring-level** transport
 of a localization along an isomorphism of sheaves, where
-`AlgebraicGeometry.RingedTopos.localizedToposEquivalenceOfIso` gives only the topos-level one.
+`AlgebraicGeometry.RingedSite.localizedToposEquivalenceOfIso` gives only the topos-level one.
 That transport is of the same shape as the construction here — post-composition with an
 isomorphism of the target does not change the projection from the site of elements, so
 `CategoryTheory.CostructuredArrow.mapIso` is again a functor of sites over `S_étale`, its two
@@ -144,7 +145,7 @@ object of the site of elements is a pair `(T, s)` with `s` a section of `h_U` ov
 subcanonicality is a morphism `T ⟶ U`, i.e. an object of the slice; this is that identification,
 as a functor. -/
 def overToElementSite : Over U ⥤
-    RingedTopos.elementSite.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
+    RingedSite.elementSite.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U) where
   obj T := CostructuredArrow.mk (yoneda.map T.hom)
   map {T T'} g := CostructuredArrow.homMk g.left (by
@@ -155,31 +156,37 @@ def overToElementSite : Over U ⥤
 the projection from the site of elements of `h_U` is the forgetful functor of the slice. -/
 theorem overToElementSite_comp_elementProjection :
     overToElementSite B S hS U ⋙
-        RingedTopos.elementProjection.{u, u + 1}
+        RingedSite.elementProjection.{u, u + 1}
           (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
           (representableSheaf B S hS U) =
       Over.forget U :=
   rfl
 
 /-- The functor `overToElementSite` is faithful. -/
-instance : (overToElementSite B S hS U).Faithful where
+theorem faithful_overToElementSite : (overToElementSite B S hS U).Faithful where
   map_injective {T T'} g g' h := by
     apply Over.OverMorphism.ext
     exact congrArg (fun k => k.left) h
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.faithful_overToElementSite
+
 /-- The functor `overToElementSite` is full. -/
-instance : (overToElementSite B S hS U).Full where
-  map_surjective {T T'} φ :=
+theorem full_overToElementSite : (overToElementSite B S hS U).Full where
+  map_surjective φ :=
     ⟨Over.homMk φ.left
       (yoneda.map_injective ((yoneda.map_comp _ _).trans (CostructuredArrow.w φ))),
       CostructuredArrow.hom_ext _ _ rfl⟩
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.full_overToElementSite
+
 /-- The functor `overToElementSite` is essentially surjective. -/
-instance : (overToElementSite B S hS U).EssSurj where
+theorem essSurj_overToElementSite : (overToElementSite B S hS U).EssSurj where
   mem_essImage Z := by
     refine ⟨Over.mk (yoneda.preimage Z.hom), ⟨CostructuredArrow.isoMk (Iso.refl _) ?_⟩⟩
-    show yoneda.map (𝟙 _) ≫ Z.hom = yoneda.map (yoneda.preimage Z.hom)
+    change yoneda.map (𝟙 _) ≫ Z.hom = yoneda.map (yoneda.preimage Z.hom)
     simp
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.essSurj_overToElementSite
 
 /-- The functor `overToElementSite` is an equivalence between the slice `(S_étale)/U` and the site
 of elements of `h_U`. -/
@@ -196,29 +203,31 @@ first assertion, and the two projections agree by
 `AlgebraicGeometry.SmallEtale.overToElementSite_comp_elementProjection`. -/
 theorem functorPushforward_mem_elementTopology_iff (Y : Over U) (T : Sieve Y) :
     Sieve.functorPushforward (overToElementSite B S hS U) T ∈
-        RingedTopos.elementTopology.{u, u + 1}
+        RingedSite.elementTopology.{u, u + 1}
           (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
           (representableSheaf B S hS U) ((overToElementSite B S hS U).obj Y) ↔
       T ∈ (SmallEtale.topology B S hS).over U Y := by
   rw [GrothendieckTopology.mem_over_iff]
-  simp only [RingedTopos.elementTopology, RingedTopos.elementProjection]
+  simp only [RingedSite.elementTopology, RingedSite.elementProjection]
   rw [Stacks.Topos.Localized.restrictedTopology_eq_topology,
     Stacks.Topos.Localized.mem_topology_iff, ← Sieve.functorPushforward_comp]
   rfl
 
 /-- The slice of the small étale site of `S` at `U` is a **dense subsite** of the site of
 elements of `h_U`, being equivalent to it compatibly with the topologies. -/
-instance overToElementSite_isDenseSubsite : (overToElementSite B S hS U).IsDenseSubsite
+theorem overToElementSite_isDenseSubsite : (overToElementSite B S hS U).IsDenseSubsite
     ((SmallEtale.topology B S hS).over U)
-    (RingedTopos.elementTopology.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
+    (RingedSite.elementTopology.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U)) where
   functorPushforward_mem_iff := functorPushforward_mem_elementTopology_iff B S hS U _ _
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.overToElementSite_isDenseSubsite
 
 /-- **The small étale site of the scheme of `U` is the site of elements of `h_U`**: the
 equivalence `AlgebraicGeometry.SmallEtale.localizationEquivalence` with the slice, followed by
 the identification of the slice with the site of elements. -/
 abbrev toElementSite : SmallEtale B U.obj.left.obj U.obj.left.property ⥤
-    RingedTopos.elementSite.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
+    RingedSite.elementSite.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U) :=
   (SmallEtale.localizationEquivalence B S hS U).functor ⋙ overToElementSite B S hS U
 
@@ -227,7 +236,7 @@ with the structure morphism of `U`.** This is the identity that makes the compar
 structure sheaves an equality: both are the restriction of `𝒪_S` along this functor. -/
 theorem toElementSite_comp_elementProjection :
     toElementSite B S hS U ⋙
-        RingedTopos.elementProjection.{u, u + 1}
+        RingedSite.elementProjection.{u, u + 1}
           (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
           (representableSheaf B S hS U) =
       SmallEtale.postcompose B S hS U :=
@@ -237,7 +246,7 @@ theorem toElementSite_comp_elementProjection :
 `h_U`: both halves of the composite are. -/
 instance toElementSite_isDenseSubsite : (toElementSite B S hS U).IsDenseSubsite
     (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    (RingedTopos.elementTopology.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
+    (RingedSite.elementTopology.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U)) where
   functorPushforward_mem_iff := by
     intro Y T
@@ -253,7 +262,7 @@ The functor of sites is an equivalence, so each structured-arrow category over i
 object, and a category with an initial object has all limits in any category — in particular in
 `Type u`, at the sections universe of the small étale ringed topos and not above it. -/
 theorem hasLimitsOfShape_structuredArrow_toElementSite (A : Type*) [Category A]
-    (T : (RingedTopos.elementSite.{u, u + 1}
+    (T : (RingedSite.elementSite.{u, u + 1}
       (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U))ᵒᵖ) :
     HasLimitsOfShape (StructuredArrow T (toElementSite B S hS U).op) A :=
@@ -282,13 +291,13 @@ sheaves; this one does, and the comparison is
   `AlgebraicGeometry.SmallEtale.functorPushforward_mem_elementTopology_iff`"]
 def elementSiteSheafEquivalence :
     Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) (Type u) ≌
-      (RingedTopos.localizedRingedTopos.{u, u + 1}
+      (RingedSite.localizedRingedTopos.{u, u + 1}
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         (representableSheaf B S hS U)).Topos :=
   have := hasLimitsOfShape_structuredArrow_toElementSite B S hS U (Type u)
   Functor.IsDenseSubsite.sheafEquiv
     (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    (RingedTopos.elementTopology.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
+    (RingedSite.elementTopology.{u, u + 1} (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U))
     (toElementSite B S hS U) (Type u)
 
@@ -312,10 +321,10 @@ this route was taken. -/
 theorem sheafPushforward_localizedRingedTopos_O :
     ((toElementSite B S hS U).sheafPushforwardContinuous CommRingCat.{u}
         (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-        (RingedTopos.elementTopology.{u, u + 1}
+        (RingedSite.elementTopology.{u, u + 1}
           (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
           (representableSheaf B S hS U))).obj
-      (RingedTopos.localizedRingedTopos.{u, u + 1}
+      (RingedSite.localizedRingedTopos.{u, u + 1}
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         (representableSheaf B S hS U)).O =
     SmallEtale.commRingStructureSheaf B U.obj.left.obj U.obj.left.property :=
@@ -324,34 +333,13 @@ theorem sheafPushforward_localizedRingedTopos_O :
 
 /-! ### Stacks 04IE for the small étale site, as a morphism of ringed topoi -/
 
-/-- **Continuity of the functor of sites at the spelling `(localizedRingedTopos _ _).J`.**
-`AlgebraicGeometry.SmallEtale.toElementSite_isDenseSubsite` gives continuity for
-`RingedTopos.elementTopology _ _`, and the inverse-image form of the structure-sheaf comparison
-asks for it at `(RingedTopos.localizedRingedTopos _ _).J` instead: the morphism of topoi whose
-inverse image that form is taken along has the topos of the localization as its target.  The two
-topologies are definitionally equal and carry the *same* universes
-(`Functor.IsContinuous.{u, u, u + 1, u + 1}` on both sides), but they have different
-discrimination-tree keys — the same duplication recorded for the `HasSheafCompose` pair
-of the topos localization, and resolved the same way, by stating the instance at both spellings. -/
-instance isContinuous_toElementSite_localized :
-    Functor.IsContinuous.{u, u, u + 1, u + 1} (toElementSite B S hS U)
-      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-      (RingedTopos.localizedRingedTopos.{u, u + 1}
-        (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
-        (representableSheaf B S hS U)).J :=
-  inferInstanceAs (Functor.IsContinuous.{u, u, u + 1, u + 1} (toElementSite B S hS U)
-    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    (RingedTopos.elementTopology.{u, u + 1}
-      (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
-      (representableSheaf B S hS U)))
-
 /-- **The identification of the two topoi, read as a morphism of topoi.** Its inverse image is
 restriction along `AlgebraicGeometry.SmallEtale.toElementSite`, i.e. the inverse of
 `AlgebraicGeometry.SmallEtale.elementSiteSheafEquivalence`, which is left exact because an
 equivalence is. -/
 def localizedToposMorphism :
     MorphismOfTopoi (Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property) (Type u))
-      (RingedTopos.localizedRingedTopos.{u, u + 1}
+      (RingedSite.localizedRingedTopos.{u, u + 1}
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         (representableSheaf B S hS U)).Topos where
   inverseImage := (elementSiteSheafEquivalence B S hS U).inverse
@@ -384,20 +372,20 @@ metavariable. -/
 def localizedStructureSheafIso :
     (inverseImageCommRingFunctor.{u, u, u, u + 1, u, max (u + 1) u}
           (localizedToposMorphism B S hS U)).obj
-        (RingedTopos.localizedRingedTopos.{u, u + 1}
+        (RingedSite.localizedRingedTopos.{u, u + 1}
           (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
           (representableSheaf B S hS U)).O ≅
       (RingedSite.toRingedTopos
         (smallEtaleRingedSite B U.obj.left.obj U.obj.left.property)).O :=
   @restrictionCommRingIso.{u, u, u + 1, u, max (u + 1) u} _ _ _ _
     (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
-    (RingedTopos.localizedRingedTopos.{u, u + 1}
+    (RingedSite.localizedRingedTopos.{u, u + 1}
       (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U)).J
-    _ _
+    _
     (toElementSite B S hS U)
-    (isContinuous_toElementSite_localized B S hS U)
-    (RingedTopos.localizedRingedTopos.{u, u + 1}
+    inferInstance
+    (RingedSite.localizedRingedTopos.{u, u + 1}
       (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
       (representableSheaf B S hS U)).O
 
@@ -419,7 +407,7 @@ isomorphism, and the two ringed topoi are identified and not merely compared. -/
 def localizedRingedToposHom :
     RingedToposHom (RingedSite.toRingedTopos
         (smallEtaleRingedSite B U.obj.left.obj U.obj.left.property))
-      (RingedTopos.localizedRingedTopos.{u, u + 1}
+      (RingedSite.localizedRingedTopos.{u, u + 1}
         (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS))
         (representableSheaf B S hS U)) where
   toToposHom := localizedToposMorphism B S hS U

@@ -66,7 +66,7 @@ private theorem stalksNontrivial (S : Scheme.{u}) :
     LocallyFreeRank.StalksNontrivial S.toTopCat S.sheaf := by
   intro x
   have : IsLocalRing (S.presheaf.stalk x) := S.isLocalRing x
-  show Nontrivial (S.presheaf.stalk x)
+  change Nontrivial (S.presheaf.stalk x)
   infer_instance
 
 /-- Reindexing a free sheaf of modules along an equivalence of index sets. -/
@@ -113,13 +113,13 @@ the union of all opens carrying a free presentation of rank `d`. -/
 @[sga "5 VII 3.2"]
 private def freeOfRankLocus {S : Scheme.{u}} (M : S.Modules) (d : ℕ) : S.Opens :=
   ⨆ W : {W : S.Opens //
-    Nonempty (M.restrict W.ι ≅ SheafOfModules.free.{u} (ULift.{u, 0} (Fin d)))}, W.1
+    Nonempty (M.restrict W.ι ≅ SheafOfModules.free.{u} (ULift.{u, 0} (Fin d)))}, W.val
 
 private theorem mem_freeOfRankLocus_iff {S : Scheme.{u}} (M : S.Modules) (d : ℕ) (x : S) :
     x ∈ freeOfRankLocus M d ↔ ∃ W : S.Opens, x ∈ W ∧
       Nonempty (M.restrict W.ι ≅ SheafOfModules.free.{u} (ULift.{u, 0} (Fin d))) := by
   rw [freeOfRankLocus, Opens.mem_iSup]
-  exact ⟨fun ⟨W, hW⟩ ↦ ⟨W.1, hW, W.2⟩, fun ⟨W, hW, hfree⟩ ↦ ⟨⟨W, hfree⟩, hW⟩⟩
+  exact ⟨fun ⟨W, hW⟩ ↦ ⟨W.val, hW, W.property⟩, fun ⟨W, hW, hfree⟩ ↦ ⟨⟨W, hfree⟩, hW⟩⟩
 
 /-- On the locus where a pointwise finite locally free sheaf of modules is free of rank `d`,
 its restriction is finite locally free of rank `d`. -/
@@ -127,7 +127,7 @@ private theorem isFiniteLocallyFreeOfRank_restrict_freeOfRankLocus {S : Scheme.{
     (M : S.Modules) (d : ℕ) :
     Scheme.Modules.IsFiniteLocallyFreeOfRank (M.restrict (freeOfRankLocus M d).ι) d := by
   intro x
-  obtain ⟨W, hW, ⟨ε⟩⟩ := (mem_freeOfRankLocus_iff M d x.1).mp x.2
+  obtain ⟨W, hW, ⟨ε⟩⟩ := (mem_freeOfRankLocus_iff M d x.val).mp x.property
   refine ⟨(freeOfRankLocus M d).ι ⁻¹ᵁ W, hW, ⟨?_⟩⟩
   exact ((Scheme.Modules.restrictFunctorComp
       ((freeOfRankLocus M d).ι ⁻¹ᵁ W).ι (freeOfRankLocus M d).ι).app M).symm ≪≫

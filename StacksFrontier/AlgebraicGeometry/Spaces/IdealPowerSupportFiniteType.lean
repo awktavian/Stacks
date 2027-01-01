@@ -85,7 +85,7 @@ theorem exists_pow_smul_eq_zero_of_subsingleton_sections_basicOpen_of_finite
       (TensorProduct.mk (chartRing B S hS F hF U)
         (chartRing B S hS F hF (openChart B S hS F U ((chartScheme U).basicOpen f)))
         (M.val.obj (op U)) 1)).1 (hsubT.allEq _ _)
-    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 s.2
+    obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1 s.property
     exact ⟨k, by rw [hk]; exact hs⟩
   classical
   obtain ⟨r, x, hx⟩ := Module.Finite.exists_fin (R := chartRing B S hS F hF U)
@@ -165,40 +165,42 @@ theorem exists_pow_sectionIdeal_smul_top_eq_bot_of_isFiniteTypeOnSite
 /-- **A quasi-compact algebraic space has a surjective affine étale chart**, surjective both as a
 relatively representable morphism and on points. -/
 theorem exists_surjective_affineChart_of_isQuasiCompactSpace
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1) :
-    ∃ U : SmallEtale B S hS X.1,
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj) :
+    ∃ U : SmallEtale B S hS X.obj,
       IsAffine (chartScheme U) ∧
         (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-            (BigFppfOver.toScheme B S hS)).presheaf U.1.hom ∧
+            (BigFppfOver.toScheme B S hS)).presheaf U.obj.hom ∧
           Function.Surjective (pointsMap B S hS
-            (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)) U.1.hom) := by
+            (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)) U.obj.hom) := by
   obtain ⟨U₀, f, hAff, hSurj, hEt⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hqc
   have hEt' : (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf f :=
     presheaf_etale_of_isEtale B S hS hEt
   exact ⟨⟨CostructuredArrow.mk f, hEt'⟩, hAff, hSurj,
-    (surjective_iff_surjective_pointsMap B S hS X.1 X.2 U₀ f).1 hSurj⟩
+    (surjective_iff_surjective_pointsMap B S hS X.obj X.property U₀ f).1 hSurj⟩
 
 /-- **The substantial half of Stacks 07UK for a finite type module and a finite type ideal on a
 quasi-compact algebraic space.**  If a quasi-coherent module `M` of finite type has no sections
 over the charts on which the quasi-coherent sheaf of ideals `ℐ` of finite type is the unit ideal,
 then `ℐⁿ M = 0` for some `n`.  No Noetherian hypothesis is needed. -/
 theorem exists_idealPowSmul_eq_bot_of_isFiniteTypeOnSite (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hMq : M.IsQuasicoherentOnSite)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hMq : M.IsQuasicoherentOnSite)
     (hMft : SheafOfModules.IsFiniteTypeOnSite M)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS X I)
-    (h : ∀ V : SmallEtale B S hS X.1, I.obj (op V) = ⊤ → Subsingleton (M.val.obj (op V))) :
+    (h : ∀ V : SmallEtale B S hS X.obj, I.obj (op V) = ⊤ → Subsingleton (M.val.obj (op V))) :
     ∃ n : ℕ, Stacks.Sites.idealSmul (M := M)
-        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O) I n) ⊤ = ⊥ := by
+        (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O) I
+            n) ⊤ = ⊥ := by
   obtain ⟨U, hU, -, hUsurj⟩ := exists_surjective_affineChart_of_isQuasiCompactSpace B S hS X hqc
-  obtain ⟨n, hn⟩ := exists_pow_sectionIdeal_smul_top_eq_bot_of_isFiniteTypeOnSite B S hS X.1 X.2
+  obtain ⟨n, hn⟩ := exists_pow_sectionIdeal_smul_top_eq_bot_of_isFiniteTypeOnSite B S hS X.obj
+    X.property
     M hMq hMft I hI.1 hI.2 U hU h
-  exact ⟨n, (idealSmul_idealPow_top_eq_bot_iff B S hS X.1 X.2 I M n).2
-    (sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart B S hS X.1 X.2 M
+  exact ⟨n, (idealSmul_idealPow_top_eq_bot_iff B S hS X.obj X.property I M n).2
+    (sectionIdeal_pow_smul_top_eq_bot_of_surjective_affine_chart B S hS X.obj X.property M
       hMq I hI.1 U hU hUsurj n hn)⟩
 
 /-- **A finite type quasi-coherent module on an algebraic space with a terminal affine étale chart
@@ -207,13 +209,14 @@ is jointly hit by finitely many maps out of the structure sheaf.**  This is
 sections over the affine chart are finite by
 `module_finite_sections_of_isCartesianOnAffineCharts_of_isFiniteTypeOnSite`. -/
 theorem exists_unit_homs_of_isTerminal_of_isFiniteTypeOnSite (U : AlgebraicSpaces B S hS)
-    {T : SmallEtale B S hS U.1} (hT : IsTerminal T) (hTa : IsAffine (chartScheme T))
-    (M : Modules.{u, u} B S hS U.1 U.2) (hMq : M.IsQuasicoherentOnSite)
+    {T : SmallEtale B S hS U.obj} (hT : IsTerminal T) (hTa : IsAffine (chartScheme T))
+    (M : Modules.{u, u} B S hS U.obj U.property) (hMq : M.IsQuasicoherentOnSite)
     (hMft : SheafOfModules.IsFiniteTypeOnSite M) :
     ∃ (n : ℕ) (θ : Fin n → (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O) ⟶ M)),
-      ∀ ⦃Z : Modules.{u, u} B S hS U.1 U.2⦄ (d : M ⟶ Z), (∀ i, θ i ≫ d = 0) → d = 0 := by
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS U.1 U.2 M hMq
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS U.obj U.property).O) ⟶ M)),
+      ∀ ⦃Z : Modules.{u, u} B S hS U.obj U.property⦄ (d : M ⟶ Z), (∀ i, θ i ≫ d = 0) → d = 0 := by
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS U.obj U.property M hMq
   obtain ⟨n, s, hs⟩ := generates_of_module_finite_sections M hcart hTa
     (module_finite_sections_of_isCartesianOnAffineCharts_of_isFiniteTypeOnSite M hcart hMft T hTa)
   obtain ⟨θ, hθ⟩ := Stacks.SheafOfModules.exists_unit_homs_of_generates hT s hs
@@ -228,19 +231,19 @@ vanishes, so it has no sections over a chart on which `ℐ` is the unit ideal
 (`AlgebraicGeometry.Space.subsingleton_sections_of_supportOfSheaf_subset_idealZeroLocus`), and
 `AlgebraicGeometry.Space.exists_idealPowSmul_eq_bot_of_isFiniteTypeOnSite` applies. -/
 theorem exists_smul_eq_zero_of_isZero_restrictToIdealComplement (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS X I)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hMq : M.IsQuasicoherentOnSite)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hMq : M.IsQuasicoherentOnSite)
     (hMft : SheafOfModules.IsFiniteTypeOnSite M)
     (hz : IsZero ((restrictToIdealComplement B S hS X I).obj M)) :
-    ∃ n : ℕ, ∀ (W : (smallEtaleRingedSite B S hS X.1 X.2).Cᵒᵖ)
+    ∃ n : ℕ, ∀ (W : (smallEtaleRingedSite B S hS X.obj X.property).Cᵒᵖ)
       (a : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj W),
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj W),
       a ∈ (SheafOfModules.idealSheafPow I n).obj W → ∀ q : M.val.obj W, a • q = 0 := by
   have hι := isEtale_idealComplementι B S hS X I
   have hz' : IsZero ((etaleModulePullback B S hS (idealComplementι B S hS X I) hι).obj M) := hz
-  have hsupp : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ⊆
+  have hsupp : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ⊆
       idealZeroLocus B S hS X I := by
     intro y hy hyU
     rw [← range_pointsMap_idealComplementι B S hS X I] at hyU

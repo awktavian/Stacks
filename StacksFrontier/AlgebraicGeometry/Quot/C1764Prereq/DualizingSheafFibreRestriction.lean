@@ -33,6 +33,8 @@ cohomology of `Lq^*ω^•_{X/S}` is `q^*ω_{X/S}`, and reading it on the scheme 
 * [Stacks Project, Tag 0BS2](https://stacks.math.columbia.edu/tag/0BS2)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -44,9 +46,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.C1764Prereq
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
@@ -55,7 +54,7 @@ attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
 attribute [local instance 5000] Space.SmallEtale.instHasSheafify
-  Space.SmallEtale.instWEqualsLocallyBijective SheafOfModules.instAbelian
+  Space.SmallEtale.instWEqualsLocallyBijective
 
 /-- **The relative dualizing sheaf restricts to the dualizing sheaf on the fibres.** For a
 prestable family of curves, a relative dualizing complex `ω^•_{X/S}` and a presentation

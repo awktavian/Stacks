@@ -92,7 +92,7 @@ def topSupportPoints : Type u :=
 /-- The integral closed subscheme of `X` attached to a point of the index: the reduced structure
 on the closure of it. -/
 def topSupportSubscheme (j : topSupportPoints C f F k) : X.IdealSheafData :=
-  integralComponentAt j.1
+  integralComponentAt j.val
 
 omit [LocallyOfFiniteType f] [SheafOfModules.IsCoherent F] in
 /-- The member subschemes are integral. -/
@@ -103,20 +103,20 @@ theorem isIntegral_topSupportSubscheme (j : topSupportPoints C f F k) :
 omit [LocallyOfFiniteType f] [SheafOfModules.IsCoherent F] in
 /-- The member subschemes are supported on the closure of the point. -/
 theorem coe_support_topSupportSubscheme (j : topSupportPoints C f F k) :
-    ((topSupportSubscheme C f F k j).support : Set X) = closure {j.1} :=
+    ((topSupportSubscheme C f F k j).support : Set X) = closure {j.val} :=
   coe_support_integralComponentAt _
 
 omit [SheafOfModules.IsCoherent F] in
 /-- The member subschemes have delta-dimension `k` over the base. -/
 theorem schemeDeltaDimension_topSupportSubscheme (j : topSupportPoints C f F k) :
     schemeDeltaDimension C ((topSupportSubscheme C f F k j).subschemeι ≫ f) = (k : EInt) :=
-  schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f j.1 j.2.2
+  schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f j.val j.property.2
 
 omit [LocallyOfFiniteType f] [SheafOfModules.IsCoherent F] in
 /-- The generic point of a member subscheme is the point it came from. -/
 theorem genericPointOf_topSupportSubscheme (j : topSupportPoints C f F k) :
     genericPointOf (topSupportSubscheme C f F k j) (isIntegral_topSupportSubscheme C f F k j) =
-      j.1 :=
+      j.val :=
   genericPointOf_integralComponentAt _
 
 /-- **The family of member subschemes is locally finite.** Each closure is an irreducible
@@ -129,7 +129,8 @@ theorem locallyFinite_topSupportSubscheme
       ((topSupportSubscheme C f F k j).support : Set X) := by
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   choose Z hZ using fun j : topSupportPoints C f F k =>
-    isGenericPoint_component_supp_of_relativeDimension_eq C f F k j.1 hFk j.2.1 j.2.2
+    isGenericPoint_component_supp_of_relativeDimension_eq C f F k j.val hFk j.property.1
+        j.property.2
   have hinj : Function.Injective Z := by
     intro j₁ j₂ h
     refine Subtype.ext ?_
@@ -145,16 +146,16 @@ fundamental cycles of integral closed subschemes.** This is the `hα` that
 `Stacks.Chow.firstChernClassCapOfInvertible_finsum` consumes, at each point. -/
 theorem cycleAssociatedToCoherentSheaf_apply_eq_finsum
     (hFk : schemeDeltaDimension C ((reducedSupport F).subschemeι ≫ f) ≤ (k : EInt)) (x : X) :
-    (cycleAssociatedToCoherentSheaf C f F k hFk).1 x =
-      ∑ᶠ j : topSupportPoints C f F k, sheafMultiplicity F j.1 *
+    (cycleAssociatedToCoherentSheaf C f F k hFk).val x =
+      ∑ᶠ j : topSupportPoints C f F k, sheafMultiplicity F j.val *
         (cycleAssociatedToClosedSubscheme C f
-          (topSupportSubscheme C f F k j).subschemeι k).1 x := by
+          (topSupportSubscheme C f F k j).subschemeι k).val x := by
   classical
   rw [cycleAssociatedToCoherentSheaf_apply]
-  have hzero : ∀ j : topSupportPoints C f F k, x ≠ j.1 →
-      sheafMultiplicity F j.1 *
+  have hzero : ∀ j : topSupportPoints C f F k, x ≠ j.val →
+      sheafMultiplicity F j.val *
         (cycleAssociatedToClosedSubscheme C f
-          (topSupportSubscheme C f F k j).subschemeι k).1 x = 0 := by
+          (topSupportSubscheme C f F k j).subschemeι k).val x = 0 := by
     intro j hne
     refine mul_eq_zero_of_right _ (cycleAssociatedToClosedSubscheme_integral_apply_of_ne C f
       (topSupportSubscheme C f F k j) (isIntegral_topSupportSubscheme C f F k j) k ?_)
@@ -170,7 +171,7 @@ theorem cycleAssociatedToCoherentSheaf_apply_eq_finsum
     exact congrArg _ (genericPointOf_topSupportSubscheme C f F k ⟨x, hx⟩)
   · refine (finsum_eq_zero_of_forall_eq_zero fun j => hzero j fun h => hx ?_).symm
     rw [h]
-    exact j.2
+    exact j.property
 
 end Stacks.Chow
 

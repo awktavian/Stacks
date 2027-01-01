@@ -48,87 +48,87 @@ private theorem connectingHom_change_splitting {x y z : A.Obj}
         (A.comp (by omega : (0 : ℤ) + 0 = 0) E.π E'.s) := by
   let h0 : (0 : ℤ) + 0 = 0 := by lia
   let h01 : (0 : ℤ) + 1 = 1 := by lia
-  have hpa : A.comp h0 E'.π E.a.1 = A.id x := by
+  have hpa : A.comp h0 E'.π E.a.val = A.id x := by
     simpa [ha] using E'.π_a
-  have hbs : A.comp h0 E.b.1 E'.s = A.id z := by
+  have hbs : A.comp h0 E.b.val E'.s = A.id z := by
     simpa [hb] using E'.b_s
-  have hs : E'.s = E.s + A.comp h0 E.a.1 (A.comp h0 E.π E'.s) := by
+  have hs : E'.s = E.s + A.comp h0 E.a.val (A.comp h0 E.π E'.s) := by
     calc
       E'.s = A.comp h0 (A.id y) E'.s := (A.id_comp E'.s).symm
-      _ = A.comp h0 (A.comp h0 E.a.1 E.π + A.comp h0 E.s E.b.1) E'.s := by
+      _ = A.comp h0 (A.comp h0 E.a.val E.π + A.comp h0 E.s E.b.val) E'.s := by
         rw [← E.a_π_add_s_b]
-      _ = A.comp h0 (A.comp h0 E.a.1 E.π) E'.s +
-          A.comp h0 (A.comp h0 E.s E.b.1) E'.s := A.comp_add_left h0 _ _ _
-      _ = A.comp h0 E.a.1 (A.comp h0 E.π E'.s) +
-          A.comp h0 E.s (A.comp h0 E.b.1 E'.s) := by
+      _ = A.comp h0 (A.comp h0 E.a.val E.π) E'.s +
+          A.comp h0 (A.comp h0 E.s E.b.val) E'.s := A.comp_add_left h0 _ _ _
+      _ = A.comp h0 E.a.val (A.comp h0 E.π E'.s) +
+          A.comp h0 E.s (A.comp h0 E.b.val E'.s) := by
         rw [A.assoc, A.assoc]
-      _ = E.s + A.comp h0 E.a.1 (A.comp h0 E.π E'.s) := by
+      _ = E.s + A.comp h0 E.a.val (A.comp h0 E.π E'.s) := by
         rw [hbs, A.comp_id]
         abel
-  have hbd : A.comp (by lia : (0 : ℤ) + 1 = 1) E.b.1 (A.d E'.s) = 0 := by
-    have hlib := A.leibniz h0 E.b.1 E'.s
-    rw [hbs, A.d_id, E.b.2, A.comp_zero_left,
+  have hbd : A.comp (by lia : (0 : ℤ) + 1 = 1) E.b.val (A.d E'.s) = 0 := by
+    have hlib := A.leibniz h0 E.b.val E'.s
+    rw [hbs, A.d_id, E.b.property, A.comp_zero_left,
       show ((-1 : R) ^ (Int.natAbs 0)) = 1 by norm_num, one_smul] at hlib
     simpa using hlib.symm
   have hds : A.d' (by lia : (0 : ℤ) + 1 = 1) E'.s =
       A.d' (by lia : (0 : ℤ) + 1 = 1) E.s +
-      A.comp (by lia : (0 : ℤ) + 1 = 1) E.a.1
+      A.comp (by lia : (0 : ℤ) + 1 = 1) E.a.val
         (A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s)) := by
-    have hlib := A.leibniz h0 E.a.1 (A.comp h0 E.π E'.s)
-    rw [E.a.2, A.comp_zero_left,
+    have hlib := A.leibniz h0 E.a.val (A.comp h0 E.π E'.s)
+    rw [E.a.property, A.comp_zero_left,
       show ((-1 : R) ^ (Int.natAbs 0)) = 1 by norm_num, one_smul] at hlib
     have hlib' : A.d' (by lia : (0 : ℤ) + 1 = 1)
-          (A.comp h0 E.a.1 (A.comp h0 E.π E'.s)) =
-        A.comp (by lia : (0 : ℤ) + 1 = 1) E.a.1
+          (A.comp h0 E.a.val (A.comp h0 E.π E'.s)) =
+        A.comp (by lia : (0 : ℤ) + 1 = 1) E.a.val
           (A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s)) := by
       simpa [DGCategory.d', zero_add] using hlib
     calc
       A.d' (by lia : (0 : ℤ) + 1 = 1) E'.s =
           A.d' (by lia : (0 : ℤ) + 1 = 1)
-            (E.s + A.comp h0 E.a.1 (A.comp h0 E.π E'.s)) := by
+            (E.s + A.comp h0 E.a.val (A.comp h0 E.π E'.s)) := by
         conv_lhs => rw [hs]
       _ = A.d' (by lia : (0 : ℤ) + 1 = 1) E.s +
             A.d' (by lia : (0 : ℤ) + 1 = 1)
-              (A.comp h0 E.a.1 (A.comp h0 E.π E'.s)) := by
+              (A.comp h0 E.a.val (A.comp h0 E.π E'.s)) := by
         simp only [DGCategory.d']
         rw [A.d_add]
       _ = A.d' (by lia : (0 : ℤ) + 1 = 1) E.s +
-            A.comp h01 E.a.1
+            A.comp h01 E.a.val
               (A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s)) := by
         rw [hlib']
   calc
     GradedSplitShortExact.connectingHom E' = A.comp h01 E'.π (A.d E'.s) := rfl
-    _ = A.comp h01 (E.π + A.comp h0 E'.π (A.comp h0 E.s E.b.1)) (A.d E'.s) := by
+    _ = A.comp h01 (E.π + A.comp h0 E'.π (A.comp h0 E.s E.b.val)) (A.d E'.s) := by
       congr 1
       calc
         E'.π = A.comp h0 E'.π (A.id y) := (A.comp_id E'.π).symm
-        _ = A.comp h0 E'.π (A.comp h0 E.a.1 E.π + A.comp h0 E.s E.b.1) := by
+        _ = A.comp h0 E'.π (A.comp h0 E.a.val E.π + A.comp h0 E.s E.b.val) := by
           rw [← E.a_π_add_s_b]
-        _ = A.comp h0 E'.π (A.comp h0 E.a.1 E.π) +
-              A.comp h0 E'.π (A.comp h0 E.s E.b.1) := A.comp_add_right h0 _ _ _
-        _ = E.π + A.comp h0 E'.π (A.comp h0 E.s E.b.1) := by
-          rw [A.assoc h0 h0 h0 h0 E'.π E.a.1 E.π, hpa, A.id_comp]
+        _ = A.comp h0 E'.π (A.comp h0 E.a.val E.π) +
+              A.comp h0 E'.π (A.comp h0 E.s E.b.val) := A.comp_add_right h0 _ _ _
+        _ = E.π + A.comp h0 E'.π (A.comp h0 E.s E.b.val) := by
+          rw [A.assoc h0 h0 h0 h0 E'.π E.a.val E.π, hpa, A.id_comp]
     _ = A.comp h01 E.π (A.d E'.s) := by
       rw [A.comp_add_left]
-      have hkill : A.comp h01 (A.comp h0 E'.π (A.comp h0 E.s E.b.1)) (A.d E'.s) = 0 := by
-        rw [A.assoc h0 h0 h0 h0 E'.π E.s E.b.1,
-          ← A.assoc h01 h01 h0 h01 (A.comp h0 E'.π E.s) E.b.1 (A.d E'.s), hbd, A.comp_zero_right]
+      have hkill : A.comp h01 (A.comp h0 E'.π (A.comp h0 E.s E.b.val)) (A.d E'.s) = 0 := by
+        rw [A.assoc h0 h0 h0 h0 E'.π E.s E.b.val,
+          ← A.assoc h01 h01 h0 h01 (A.comp h0 E'.π E.s) E.b.val (A.d E'.s), hbd, A.comp_zero_right]
       rw [hkill, add_zero]
     _ = A.comp h01 E.π (A.d' (by lia : (0 : ℤ) + 1 = 1) E'.s) := rfl
     _ = A.comp h01 E.π
           (A.d' (by lia : (0 : ℤ) + 1 = 1) E.s +
-            A.comp (by lia : (0 : ℤ) + 1 = 1) E.a.1
+            A.comp (by lia : (0 : ℤ) + 1 = 1) E.a.val
               (A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s))) := by
       rw [hds]
     _ = A.comp h01 E.π (A.d E.s) +
           A.comp h01 E.π
-            (A.comp h01 E.a.1
+            (A.comp h01 E.a.val
               (A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s))) := by
       rw [A.comp_add_right]
       simp [DGCategory.d']
     _ = A.comp h01 E.π (A.d E.s) +
           A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s) := by
-      rw [A.assoc h01 h01 h0 h01 E.π E.a.1
+      rw [A.assoc h01 h01 h0 h01 E.π E.a.val
         (A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s)), E.π_a, A.id_comp]
     _ = GradedSplitShortExact.connectingHom E +
           A.d' (by lia : (0 : ℤ) + 1 = 1) (A.comp h0 E.π E'.s) := rfl

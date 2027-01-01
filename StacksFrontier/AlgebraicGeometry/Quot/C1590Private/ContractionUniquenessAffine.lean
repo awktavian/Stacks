@@ -120,7 +120,7 @@ theorem exists_open_iso_of_fieldFibre_of_isAffine {S : Scheme.{u}} [IsAffine S] 
       (_ : gZ ≫ fZ₀ = fZ ≫ π) (z : (fZ ⁻¹ᵁ U).toScheme), fZ₀ (((fZ ⁻¹ᵁ U).ι ≫ gZ) z) ∈ U₀ :=
     fun fZ fZ₀ gZ hg z => by
       rw [← Scheme.Hom.comp_apply, Category.assoc, hg, ← Category.assoc, Scheme.Hom.comp_apply]
-      exact z.2
+      exact z.property
   set r₁ := toPreimage fY₁₀ U₀ ((fY₁ ⁻¹ᵁ U).ι ≫ gY₁) (hmem fY₁ fY₁₀ gY₁ sqY₁.w)
   set r₂ := toPreimage fY₂₀ U₀ ((fY₂ ⁻¹ᵁ U).ι ≫ gY₂) (hmem fY₂ fY₂₀ gY₂ sqY₂.w)
   set rX := toPreimage fX₀ U₀ ((fX ⁻¹ᵁ U).ι ≫ gX) (hmem fX fX₀ gX sqX.w)
@@ -157,7 +157,7 @@ theorem exists_open_iso_of_fieldFibre_of_isAffine {S : Scheme.{u}} [IsAffine S] 
   · intro a ha
     set r' := toPreimage fY₁₀ U₀ ((fX₀ ⁻¹ᵁ U₀).ι ≫ c₁₀) (fun x => by
       rw [← Scheme.Hom.comp_apply, Category.assoc, hc₁₀]
-      exact x.2)
+      exact x.property)
     have har : a ≫ r₁ = rX ≫ r' := by
       rw [← cancel_mono (fY₁₀ ⁻¹ᵁ U₀).ι, Category.assoc, toPreimage_ι, reassoc_of% ha,
         Category.assoc, toPreimage_ι, toPreimage_ι_assoc, Category.assoc, hcc₁]

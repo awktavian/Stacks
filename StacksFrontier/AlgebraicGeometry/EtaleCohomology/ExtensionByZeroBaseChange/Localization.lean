@@ -83,16 +83,16 @@ variable (B : AlgebraicGeometry.BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Conta
 étale scheme over `X`. This is the site functor whose direct image is restriction of étale
 sheaves from `X` to `U`. -/
 public noncomputable def smallEtalePostcompose :
-    SmallEtale B U.obj.left.1 U.obj.left.property ⥤ SmallEtale B X hX :=
+    SmallEtale B U.obj.left.obj U.obj.left.property ⥤ SmallEtale B X hX :=
   (BigEtaleOver.IsEtaleOver B X hX).lift
-    (SmallEtale.inclusion B U.obj.left.1 U.obj.left.property ⋙ Over.map U.obj.hom)
+    (SmallEtale.inclusion B U.obj.left.obj U.obj.left.property ⋙ Over.map U.obj.hom)
     (fun V => B.etale_map_comp V.obj.hom U.obj.hom V.property U.property)
 
 /-- Forgetting the étale condition identifies composition with `U ⟶ X` with the slice
 functor `Over.map`, on both objects and morphisms. -/
 public theorem smallEtalePostcompose_comp_inclusion :
     smallEtalePostcompose B X hX U ⋙ SmallEtale.inclusion B X hX =
-      SmallEtale.inclusion B U.obj.left.1 U.obj.left.property ⋙ Over.map U.obj.hom :=
+      SmallEtale.inclusion B U.obj.left.obj U.obj.left.property ⋙ Over.map U.obj.hom :=
   rfl
 
 /-- Composition with `U ⟶ X` is faithful: a morphism of the small étale site of `U` is
@@ -133,15 +133,15 @@ public instance preservesPullbacks_smallEtalePostcompose :
 covering sieves of the small étale site of `X`: a covering family is unchanged as a family
 of schemes and arrows. -/
 public lemma smallEtalePostcompose_coverPreserving :
-    CoverPreserving (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    CoverPreserving (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (SmallEtale.topology B X hX) (smallEtalePostcompose B X hX U) := by
   apply coverPreserving_of_generators
     (smallEtalePostcompose B X hX U)
-    (SmallEtale.precoverage B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.precoverage B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
   intro Z R hR
   obtain ⟨E, rfl, hE⟩ :=
-    (SmallEtale.mem_precoverage_iff B U.obj.left.1 U.obj.left.property).1 hR
+    (SmallEtale.mem_precoverage_iff B U.obj.left.obj U.obj.left.property).1 hR
   rw [← PreZeroHypercover.sieve₀_map]
   apply Precoverage.generate_mem_toGrothendieck
   apply (SmallEtale.mem_precoverage_iff B X hX).2
@@ -167,18 +167,18 @@ public lemma smallEtalePostcompose_compatiblePreserving :
     B.etale_map_comp _ _
       (B.etale_map_of_postcomp a₁ (Y₁.obj.hom ≫ U.obj.hom) W.obj.hom W.property
         (B.etale_map_comp _ _ Y₁.property U.property) hw₁) Y₁.property
-  let W' : SmallEtale B U.obj.left.1 U.obj.left.property :=
+  let W' : SmallEtale B U.obj.left.obj U.obj.left.property :=
     ⟨Over.mk (a₁ ≫ Y₁.obj.hom), hW₁⟩
   let g₁' : W' ⟶ Y₁ := ObjectProperty.homMk (Over.homMk a₁ rfl)
   let g₂' : W' ⟶ Y₂ := ObjectProperty.homMk (Over.homMk a₂ (by
-    show a₂ ≫ Y₂.obj.hom = a₁ ≫ Y₁.obj.hom
+    change a₂ ≫ Y₂.obj.hom = a₁ ≫ Y₁.obj.hom
     rw [← hb₁, ← hb₂, ← Category.assoc, ← Category.assoc, hleft]))
   have hcompat : g₁' ≫ g₁ = g₂' ≫ g₂ :=
     ObjectProperty.hom_ext _ (Over.OverMorphism.ext hleft)
   let e : (smallEtalePostcompose B X hX U).obj W' ≅ W :=
     (BigEtaleOver.IsEtaleOver B X hX).fullyFaithfulι.preimageIso
       (Over.isoMk (Iso.refl _) (by
-        show 𝟙 _ ≫ W.obj.hom = (a₁ ≫ Y₁.obj.hom) ≫ U.obj.hom
+        change 𝟙 _ ≫ W.obj.hom = (a₁ ≫ Y₁.obj.hom) ≫ U.obj.hom
         rw [Category.id_comp, Category.assoc]
         exact hw₁.symm))
   have h : ∀ {Y} (g' : W' ⟶ Y) (f : W ⟶ (smallEtalePostcompose B X hX U).obj Y),
@@ -194,7 +194,7 @@ the small étale site of `U` to the small étale site of `X`. Its direct image o
 restriction from `X` to `U`. -/
 public instance smallEtalePostcompose_isContinuous :
     Functor.IsContinuous (smallEtalePostcompose B X hX U)
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (SmallEtale.topology B X hX) :=
   Functor.isContinuous_of_coverPreserving
     (smallEtalePostcompose_compatiblePreserving B X hX U)

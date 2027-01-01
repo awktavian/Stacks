@@ -82,20 +82,20 @@ theorem finitePresentationHasAffineChartFlatteningCentre_of_genericFibreFreeBlow
     (H : FinitePresentationHasGenericFibreFreeBlowup.{u}) :
     FinitePresentationHasAffineChartFlatteningCentre.{u} := by
   intro X S f U _ _ _ _ hU hflat V W hVW
-  have _ : IsAffine V.1.toScheme := V.2
-  have _ : IsAffine W.1.toScheme := W.2
-  have _ : CompactSpace V.1.toScheme := isCompact_iff_compactSpace.mp V.2.isCompact
-  have _ : QuasiSeparatedSpace V.1.toScheme := quasiSeparatedSpace_of_quasiSeparated V.1.ι
-  have _ : CompactSpace W.1.toScheme := isCompact_iff_compactSpace.mp W.2.isCompact
-  have _ : ((Scheme.Modules.pullback W.1.ι).obj X.unitModule).IsFinitePresentation :=
-    isFinitePresentation_of_iso_unitModule (Scheme.Modules.pullbackUnitIso W.1.ι)
+  have _ : IsAffine V.val.toScheme := V.property
+  have _ : IsAffine W.val.toScheme := W.property
+  have _ : CompactSpace V.val.toScheme := isCompact_iff_compactSpace.mp V.property.isCompact
+  have _ : QuasiSeparatedSpace V.val.toScheme := quasiSeparatedSpace_of_quasiSeparated V.val.ι
+  have _ : CompactSpace W.val.toScheme := isCompact_iff_compactSpace.mp W.property.isCompact
+  have _ : ((Scheme.Modules.pullback W.val.ι).obj X.unitModule).IsFinitePresentation :=
+    isFinitePresentation_of_iso_unitModule (Scheme.Modules.pullbackUnitIso W.val.ι)
   have _ : X.unitModule.IsFiniteType :=
     SheafOfModules.instIsFiniteTypeOfIsFinitePresentation (Scheme.unitModule X)
-  have _ : ((Scheme.Modules.pullback W.1.ι).obj X.unitModule).IsFiniteType :=
-    SheafOfModules.pullback_isFiniteType W.1.ι.toLRSHom.toShHom X.unitModule
-  have _ : ((Scheme.Modules.pullback W.1.ι).obj X.unitModule).IsQuasicoherent :=
+  have _ : ((Scheme.Modules.pullback W.val.ι).obj X.unitModule).IsFiniteType :=
+    SheafOfModules.pullback_isFiniteType W.val.ι.toLRSHom.toShHom X.unitModule
+  have _ : ((Scheme.Modules.pullback W.val.ι).obj X.unitModule).IsQuasicoherent :=
     @AlgebraicGeometry.SheafOfModules.modulePullback_isQuasicoherent _ _
-      W.1.ι.toLRSHom.toShHom X.unitModule
+      W.val.ι.toLRSHom.toShHom X.unitModule
       (inferInstanceAs (SheafOfModules.IsQuasicoherent (R := X.ringCatSheaf) X.unitModule))
   have hres : Flat (f ∣_ U) := by rwa [← Scheme.Hom.resLE_eq_morphismRestrict]
   have hflatU : IsFlatOver (f ∣_ U).toLRSHom.toShHom
@@ -104,24 +104,24 @@ theorem finitePresentationHasAffineChartFlatteningCentre_of_genericFibreFreeBlow
         (Scheme.Modules.pullbackUnitIso (f ⁻¹ᵁ U).ι) z).mpr
       ((isFlatOverAt_unit_iff_isFlatAt (f ∣_ U) z).mpr
         ((Flat.iff_flat_stalkMap (f ∣_ U)).mp hres z))
-  have hcomm : W.1.ι ≫ f = f.resLE V.1 W.1 hVW ≫ V.1.ι :=
+  have hcomm : W.val.ι ≫ f = f.resLE V.val W.val hVW ≫ V.val.ι :=
     (Scheme.Hom.resLE_comp_ι f hVW).symm
-  have hGflat : IsFlatOver ((f.resLE V.1 W.1 hVW) ∣_ (V.1.ι ⁻¹ᵁ U)).toLRSHom.toShHom
+  have hGflat : IsFlatOver ((f.resLE V.val W.val hVW) ∣_ (V.val.ι ⁻¹ᵁ U)).toLRSHom.toShHom
       ((Scheme.Modules.pullback
-          ((f.resLE V.1 W.1 hVW) ⁻¹ᵁ (V.1.ι ⁻¹ᵁ U)).ι).obj
-        ((Scheme.Modules.pullback W.1.ι).obj X.unitModule)) := by
-    apply isFlatOver_restrict_of_flatOnPreimage (f.resLE V.1 W.1 hVW) _ (V.1.ι ⁻¹ᵁ U)
+          ((f.resLE V.val W.val hVW) ⁻¹ᵁ (V.val.ι ⁻¹ᵁ U)).ι).obj
+        ((Scheme.Modules.pullback W.val.ι).obj X.unitModule)) := by
+    apply isFlatOver_restrict_of_flatOnPreimage (f.resLE V.val W.val hVW) _ (V.val.ι ⁻¹ᵁ U)
     intro y hy
-    refine isFlatOverAt_pullback_of_etale_square f (f.resLE V.1 W.1 hVW) W.1.ι V.1.ι
+    refine isFlatOverAt_pullback_of_etale_square f (f.resLE V.val W.val hVW) W.val.ι V.val.ι
       X.unitModule hcomm y ?_
-    refine isFlatOverAt_of_open_restriction f X.unitModule U (W.1.ι y) ?_ hflatU
-    have hy' : V.1.ι ((f.resLE V.1 W.1 hVW) y) ∈ U := hy
+    refine isFlatOverAt_of_open_restriction f X.unitModule U (W.val.ι y) ?_ hflatU
+    have hy' : V.val.ι ((f.resLE V.val W.val hVW) y) ∈ U := hy
     rwa [← Scheme.Hom.comp_apply, ← hcomm, Scheme.Hom.comp_apply] at hy'
-  exact hasFlatteningCentre_of_genericFibreFreeBlowup H (f.resLE V.1 W.1 hVW)
-    ((Scheme.Modules.pullback W.1.ι).obj X.unitModule) (V.1.ι ⁻¹ᵁ U)
-    (isCompact_preimage_ι_of_quasiSeparatedSpace U V.1 hU V.2.isCompact)
+  exact hasFlatteningCentre_of_genericFibreFreeBlowup H (f.resLE V.val W.val hVW)
+    ((Scheme.Modules.pullback W.val.ι).obj X.unitModule) (V.val.ι ⁻¹ᵁ U)
+    (isCompact_preimage_ι_of_quasiSeparatedSpace U V.val hU V.property.isCompact)
     (isFinitePresentation_of_iso_unitModule
-      (pullbackPullbackUnitIso W.1.ι ((f.resLE V.1 W.1 hVW) ⁻¹ᵁ (V.1.ι ⁻¹ᵁ U)).ι)) hGflat
+      (pullbackPullbackUnitIso W.val.ι ((f.resLE V.val W.val hVW) ⁻¹ᵁ (V.val.ι ⁻¹ᵁ U)).ι)) hGflat
 
 /-- **The affine case of the flatness assertion of [Stacks, Tag 0815] for an arbitrary
 quasi-coherent module**, from the conclusion of [Stacks, Tag 0811] in the form the induction

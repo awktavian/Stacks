@@ -124,7 +124,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {𝒳 : Type v} [Category.{w} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids)
   (e : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (X.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (X.obj ⋙ typeToCat)).p)
 
 /-! ### The counit at a chart object -/
 
@@ -143,11 +143,11 @@ theorem isIso_val_app_projectionPullbackCounit_chart
     (hunit : IsIso (projectionModulePullbackAdjunction.{u, v, w, m} B S hS X p hp e).unit)
     (ℱ : SheafOfModules.{max u m}
       (FibredSite.ringStructureSheafCore B S hS p hp SiteKind.etale))
-    (W : SmallEtale B S hS X.1) :
+    (W : SmallEtale B S hS X.obj) :
     IsIso (((projectionModulePullbackAdjunction.{u, v, w, m}
       B S hS X p hp e).counit.app
-      ℱ).val.app (op ((restrictionFunctor B S hS X.1 p e).obj W))) := by
-  let := restrictionFunctor_isContinuous B S hS X.1 p hp e
+      ℱ).val.app (op ((restrictionFunctor B S hS X.obj p e).obj W))) := by
+  let := restrictionFunctor_isContinuous B S hS X.obj p hp e
   have h : IsIso ((SheafOfModules.pushforward.{max u m}
       (restrictionStructureHom B S hS X p hp e)).map
       ((projectionModulePullbackAdjunction.{u, v, w, m}
@@ -173,11 +173,11 @@ together with the identification of the slice objects over the opens of the sche
 objects; see the module docstring. -/
 abbrev ChartSliceCounitIsIso : Prop :=
   ∀ (M : FibredSite.quasicoherentModules.{u, v, w, max u m} B S hS p hp)
-      (W : SmallEtale B S hS X.1),
+      (W : SmallEtale B S hS X.obj),
     IsIso (((projectionModulePullbackAdjunction.{u, v, w, m}
       B S hS X p hp e).counit.app
       ((FibredSite.toSiteModules B S hS p hp SiteKind.etale).obj M)).over
-      ((restrictionFunctor B S hS X.1 p e).obj W))
+      ((restrictionFunctor B S hS X.obj p e).obj W))
 
 /-! ### The globalization -/
 
@@ -197,7 +197,7 @@ theorem projectionPullbackCounitIsIso_of_chartSlice
     (h : ChartSliceCounitIsIso.{u, v, w, m} B S hS X p hp e) :
     ProjectionPullbackCounitIsIso.{u, v, w, m} B S hS X p hp e := fun M =>
   Stacks.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over
-    (restrictionFunctor_coversTop B S hS X.1 p X.2 hp e) _ (h M)
+    (restrictionFunctor_coversTop B S hS X.obj p X.property hp e) _ (h M)
 
 /-- **The globalization, read on objects**: if the counit of `π_X^* ⊣ i_X^*` is invertible over
 the slice of `𝒳` at every chart object, then every quasi-coherent `𝒪_𝒳`-module is `π_X^*` of an
@@ -220,7 +220,7 @@ theorem chartSliceCounitIsIso_of_projectionPullbackCounitIsIso
     ChartSliceCounitIsIso.{u, v, w, m} B S hS X p hp e := fun M W =>
   let := h M
   (SheafOfModules.overFunctor (FibredSite.ringStructureSheafCore B S hS p hp SiteKind.etale)
-    ((restrictionFunctor B S hS X.1 p e).obj W)).map_isIso _
+    ((restrictionFunctor B S hS X.obj p e).obj W)).map_isIso _
 
 /-- **The glueing hypothesis and Stacks 0GQD's second input are equivalent.**  So nothing is
 lost by reformulating that input over the chart slices, and nothing is smuggled in either: the

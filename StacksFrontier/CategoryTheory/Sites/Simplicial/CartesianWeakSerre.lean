@@ -8,6 +8,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.InverseImage.AbelianSh
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.Cartesian
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.ComponentInclusion
 public import StacksFrontier.CategoryTheory.Sites.Topos.AbelianPushforwardExact
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cartesian abelian sheaves form a weak Serre subcategory

@@ -38,6 +38,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ThickeningDiagonalAffine :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ThickeningDiagonalAffine
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Affineness cancels against a surjective closed immersion.** Let `a : A → C` be a closed
 immersion of algebraic spaces over `S` which is surjective, and `b : C → D` a morphism of
 algebraic spaces. If `a ≫ b` is affine, so is `b`. -/
@@ -102,7 +112,6 @@ variable {𝒳 𝒳' 𝒴 𝒴' : AlgebraicStacks.{u, w} B S hS}
 `(f, f') : (𝒳 ⊂ 𝒳') → (𝒴 ⊂ 𝒴')` of algebraic stacks over `S`, the relative diagonal
 `Δ : 𝒳 ⟶ 𝒳 ×_𝒴 𝒳` is affine in the sense of Stacks 04XB (**Stacks 03WF**) if and only if
 `Δ' : 𝒳' ⟶ 𝒳' ×_{𝒴'} 𝒳'` is. -/
-@[stacks 0BPV "property (b) of seventeen: affine"]
 theorem isAffineHom_relativeDiagonal_inner_iff_outer :
     Stack.IsAffineHom B S hS (AlgebraicStacks.relativeDiagonal B S hS m.inner).hom ↔
       Stack.IsAffineHom B S hS (AlgebraicStacks.relativeDiagonal B S hS m.outer).hom := by
@@ -116,7 +125,7 @@ theorem isAffineHom_relativeDiagonal_inner_iff_outer :
     .of_le (Space.fppfPrecoverage_le_fpqcPrecoverage B S hS)
   exact hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.affineMorphismProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
-      Space.isAffineHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS C.2 D.2
+      Space.isAffineHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS C.property D.property
         a.hom b.hom hci hsurj hab)
     (isAffineHom_of_isThickening B S hS (isThickening_selfProductDiagonalMap B S hS m))
 
@@ -124,7 +133,6 @@ theorem isAffineHom_relativeDiagonal_inner_iff_outer :
 `(f, f') : (𝒳 ⊂ 𝒳') → (𝒴 ⊂ 𝒴')` of algebraic stacks over `S`, the relative diagonal
 `Δ : 𝒳 ⟶ 𝒳 ×_𝒴 𝒳` is integral in the sense of Stacks 04XB (**Stacks 03ZP**) if and only if
 `Δ' : 𝒳' ⟶ 𝒳' ×_{𝒴'} 𝒳'` is. -/
-@[stacks 0BPV "property (f) of seventeen: integral"]
 theorem isIntegralHom_relativeDiagonal_inner_iff_outer :
     HasRelativeProperty.{u, u, u + 1, u} B S hS (Space.integralMorphismProperty B S hS)
         (AlgebraicStacks.relativeDiagonal B S hS m.inner).hom
@@ -134,7 +142,8 @@ theorem isIntegralHom_relativeDiagonal_inner_iff_outer :
         (isRepresentableByAlgebraicSpaces_relativeDiagonal_algebraicStacks B S hS m.outer) :=
   hasRelativeProperty_relativeDiagonal_iff B S hS m (Space.integralMorphismProperty B S hS)
     (fun {A C D} a b hab hci hsurj =>
-      Space.isIntegralHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS A.2 C.2 D.2
+      Space.isIntegralHom_of_comp_of_isClosedImmersion_of_isSurjective B S hS A.property C.property
+          D.property
         a.hom b.hom hci hsurj hab)
     (hasRelativeProperty_integral_of_isThickening B S hS
       (isThickening_selfProductDiagonalMap B S hS m))

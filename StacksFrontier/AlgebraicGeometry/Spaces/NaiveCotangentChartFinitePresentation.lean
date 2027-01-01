@@ -52,11 +52,7 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.GrothendieckTopology Op
 
 universe u
 
-attribute [local instance 1]
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 namespace Stacks.NaiveCotangent
 
@@ -106,7 +102,7 @@ theorem cotangentSpaceMapOfSquare_tmul_D_X (s : S) (t : S) :
     (selfHomOfSquare (R := R) (S := S) (R' := R') (S' := S')).toExtensionHom s _).trans ?_
   congr 1
   refine congrArg (KaehlerDifferential.D R' (Generators.self R' S').toExtension.Ring) ?_
-  exact (selfHomOfSquare_toAlgHom fR fS h (MvPolynomial.X t)).trans
+  exact (selfHomOfSquare_toAlgHom fR fS (MvPolynomial.X t)).trans
     (selfRingHomOfSquare_X fR fS t)
 
 end Stacks.NaiveCotangent
@@ -114,7 +110,7 @@ end Stacks.NaiveCotangent
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
 
 /-! ### Modules over the chart ring, read over the global functions of the slice -/
 
@@ -128,9 +124,11 @@ def chartModuleLift :
   ModuleCat.restrictScalars (chartEvalTop B S hS f d) ⋙ ModuleCat.uliftFunctor.{u + 1, u} _
 
 /-- The functor `chartModuleLift` is additive. -/
-instance : (chartModuleLift B S hS f d).Additive := by
+theorem additive_chartModuleLift : (chartModuleLift B S hS f d).Additive := by
   dsimp only [chartModuleLift]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.additive_chartModuleLift
 
 /-- The functor `N ↦ N ⊗_A 𝒪` on the slice at `V`: an `A`-module, read over `Γ`, tensored with
 the structure sheaf. -/
@@ -141,10 +139,12 @@ abbrev chartTensorFunctor :
     sectionTensorSheafFunctor.{u + 1, u, u, u} (chartSliceRing B S hS f d)
 
 /-- The functor `N ↦ N ⊗_A 𝒪` is additive. -/
-instance : (chartTensorFunctor B S hS f d).Additive :=
+theorem additive_chartTensorFunctor : (chartTensorFunctor B S hS f d).Additive :=
   have := (sectionTensorSheafAdjunction.{u + 1, u, u, u}
     (chartSliceRing B S hS f d)).left_adjoint_additive
   inferInstance
+
+attribute [local instance] AlgebraicGeometry.Space.additive_chartTensorFunctor
 
 /-! ### Sections over `V` as global sections of the slice -/
 
@@ -194,7 +194,7 @@ def chartSectionsTheta :
         change (chartSliceModule B S hS f d G).val.map
               ((chartTopIsTerminal B S hS f d).from U.unop).op
             (s (chartEvalTop B S hS f d γ • ULift.down m)) =
-          γ.1 U • ((chartSliceModule B S hS f d G).val.map
+          γ.val U • ((chartSliceModule B S hS f d G).val.map
               ((chartTopIsTerminal B S hS f d).from U.unop).op
             (s (ULift.down m)) : (chartSliceModule B S hS f d G).val.obj U)
         refine (congrArg ((chartSliceModule B S hS f d G).val.map
@@ -397,7 +397,7 @@ theorem chartTensorHom_comm :
     (chartSectionsTensorHom_homEquiv B S hS f d _ (chartConormalSection B S hS f d)
       (chartConormalSection_smul B S hS f d))).symm
   refine ModuleCat.hom_ext (LinearMap.ext fun m => PresheafOfModules.sections_ext _ _ fun U => ?_)
-  show (chartCS B S hS f).X₂.val.map U.unop.hom.op
+  change (chartCS B S hS f).X₂.val.map U.unop.hom.op
       (chartTensorSection B S hS f d ((nlModD (chartCanonicalGenerators B S hS f d)).hom
         (ULift.down m))) =
     (chartCS B S hS f).f.val.app (op U.unop.left)

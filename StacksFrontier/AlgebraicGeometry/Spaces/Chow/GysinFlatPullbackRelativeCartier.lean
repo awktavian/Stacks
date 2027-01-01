@@ -74,7 +74,7 @@ theorem hasRelativeDimension_ι_comp (hr : HasRelativeDimension (r + 1) D.site D
     (hE : IsRelativeEffectiveCartierDivisor D.site D.base D.base_mem
       (ObjectProperty.homMk p : (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶
         ⟨Y, hY.1⟩) E) :
-    HasRelativeDimension r D.site D.base D.base_mem (E.1.ι ≫ p) :=
+    HasRelativeDimension r D.site D.base D.base_mem (E.val.ι ≫ p) :=
   hasRelativeDimension_comp_of_isRelativeEffectiveCartierDivisor D.site D.base D.base_mem
     (ObjectProperty.homMk p : (⟨X, hX.1⟩ : AlgebraicSpaces D.site D.base D.base_mem) ⟶
       ⟨Y, hY.1⟩)
@@ -98,34 +98,35 @@ theorem not_le_of_flatPullbackMult_ne_zero
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hW' : flatPullbackMult D sX hX sY hY p hbase (r + 1) hflat hr W W' ≠ 0) :
-    ¬ W'.subspace ≤ E.1 := by
+    ¬ W'.subspace ≤ E.val := by
   intro hle
-  have hEg : D.IsGood (E.1.ι ≫ sX) := isGood_closedSubspace D sX hX E
+  have hEg : D.IsGood (E.val.ι ≫ sX) := isGood_closedSubspace D sX hX E
   have hEr := hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr E hE
   -- the generic point of `W'` lies on `E`
   set ξ := W'.ambientGenericPoint D.site D.base D.base_mem
-  have hξE : ξ ∈ subspacePointSet D.site D.base D.base_mem X E.1 :=
+  have hξE : ξ ∈ subspacePointSet D.site D.base D.base_mem X E.val :=
     subspacePointSet_mono_of_le D hle ⟨_, rfl⟩
   obtain ⟨e, he⟩ := hξE
   -- and over a point of `W`
   have hpξ := mem_subspacePointSet_of_flatPullbackMult_ne_zero D sX hX sY hY p hbase (r + 1)
     hflat hr W W' hW'
-  have heW : e ∈ subspacePointSet D.site D.base D.base_mem E.1.toFunctor
-      (W.subspace.preimage (E.1.ι ≫ p)) := by
+  have heW : e ∈ subspacePointSet D.site D.base D.base_mem E.val.toFunctor
+      (W.subspace.preimage (E.val.ι ≫ p)) := by
     rw [subspacePointSet_preimage, Set.mem_preimage, pointsMap_comp, Function.comp_apply, he]
     exact hpξ
   -- the δ-dimension bound on `(p|_E)^{-1}(W)`
-  have hbound := deltaDimensionSubspace_preimage_integralClosedSubspace_le D (E.1.ι ≫ sX) hEg sY
-    hY (E.1.ι ≫ p) (comp_structureMorphism_eq D (E.1.ι ≫ sX) sX sY E.1.ι p rfl hbase) r hE.2 hEr W
+  have hbound := deltaDimensionSubspace_preimage_integralClosedSubspace_le D (E.val.ι ≫ sX) hEg sY
+    hY (E.val.ι ≫
+        p) (comp_structureMorphism_eq D (E.val.ι ≫ sX) sX sY E.val.ι p rfl hbase) r hE.2 hEr W
   rw [deltaDimensionSubspace_eq_deltaDimensionClosed, deltaDimensionClosed_le_coe_iff] at hbound
   have he' := hbound e heW
-  have hlqf : IsLocallyQuasiFinite D.site D.base D.base_mem E.1.ι :=
-    isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem E.1.ι
-      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem E.2.2)
-  have hcomp : inducedDimensionValue D.site D.base D.base_mem D.delta (E.1.ι ≫ sX) e =
+  have hlqf : IsLocallyQuasiFinite D.site D.base D.base_mem E.val.ι :=
+    isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem E.val.ι
+      (isImmersion_of_isClosedImmersion D.site D.base D.base_mem E.property.2)
+  have hcomp : inducedDimensionValue D.site D.base D.base_mem D.delta (E.val.ι ≫ sX) e =
       inducedDimensionValue D.site D.base D.base_mem D.delta sX ξ := by
     rw [← he]
-    exact D.deltaValue_comp_of_isLocallyQuasiFinite E.2.1 hX.1 E.1.ι sX hlqf hX.2.2 e
+    exact D.deltaValue_comp_of_isLocallyQuasiFinite E.property.1 hX.1 E.val.ι sX hlqf hX.2.2 e
   have hdimW' := deltaDimension_eq_of_flatPullbackMult_ne_zero D sX hX sY hY p hbase (r + 1)
     hflat hr W W' hW'
   have hξval : deltaDimension D sX W' =
@@ -158,35 +159,35 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_forall_integral
     (rule : GysinComponentRule D sX E (k + r + 1))
     (hW : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
       deltaDimension D sY W = k + 1 →
-      ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
+      ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
         ∑ᶠ W' : IntegralClosedSubspace D.site D.base D.base_mem X,
             flatPullbackMult D sX hX sY hY p hbase (r + 1) hflat hr W W' *
               (gysinComponentCycle D sX E (isGood_closedSubspace D sX hX E) (k + r + 1) rule
-                W').1 T =
-          flatPullbackMult D (E.1.ι ≫ sX) (isGood_closedSubspace D sX hX E) sY hY (E.1.ι ≫ p)
-            (comp_structureMorphism_eq D (E.1.ι ≫ sX) sX sY E.1.ι p rfl hbase) r hE.2
+                W').val T =
+          flatPullbackMult D (E.val.ι ≫ sX) (isGood_closedSubspace D sX hX E) sY hY (E.val.ι ≫ p)
+            (comp_structureMorphism_eq D (E.val.ι ≫ sX) sX sY E.val.ι p rfl hbase) r hE.2
             (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr E hE) W T)
     (α : CycleGroup D sY (k + 1)) :
     gysinCycleMap D sX E (isGood_closedSubspace D sX hX E) (k + r + 1) rule
         (flatPullbackMap D sX hX sY hY p hbase (r + 1) hflat hr (k + 1) (k + r + 1 + 1)
           (by push_cast; ring) α) =
-      flatPullbackMap D (E.1.ι ≫ sX) (isGood_closedSubspace D sX hX E) sY hY (E.1.ι ≫ p)
-        (comp_structureMorphism_eq D (E.1.ι ≫ sX) sX sY E.1.ι p rfl hbase) r hE.2
+      flatPullbackMap D (E.val.ι ≫ sX) (isGood_closedSubspace D sX hX E) sY hY (E.val.ι ≫ p)
+        (comp_structureMorphism_eq D (E.val.ι ≫ sX) sX sY E.val.ι p rfl hbase) r hE.2
         (hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr E hE) (k + 1) (k + r + 1)
         (by ring) α := by
   classical
   set hEg := isGood_closedSubspace D sX hX E
-  set hEb := comp_structureMorphism_eq D (E.1.ι ≫ sX) sX sY E.1.ι p rfl hbase
+  set hEb := comp_structureMorphism_eq D (E.val.ι ≫ sX) sX sY E.val.ι p rfl hbase
   set hEr := hasRelativeDimension_ι_comp D sX hX sY hY p hbase r hr E hE
   refine Subtype.ext (funext fun T => ?_)
   rw [gysinCycleMap_apply, flatPullbackMap_apply]
   simp only [flatPullbackMap_apply]
   set m := flatPullbackMult D sX hX sY hY p hbase (r + 1) hflat hr
-  set mE := flatPullbackMult D (E.1.ι ≫ sX) hEg sY hY (E.1.ι ≫ p) hEb r hE.2 hEr
+  set mE := flatPullbackMult D (E.val.ι ≫ sX) hEg sY hY (E.val.ι ≫ p) hEb r hE.2 hEr
   set c := fun W' : IntegralClosedSubspace D.site D.base D.base_mem X =>
-    (gysinComponentCycle D sX E hEg (k + r + 1) rule W').1 T
+    (gysinComponentCycle D sX E hEg (k + r + 1) rule W').val T
   -- the point of `X` below the generic point of `T`, and its image in `Y`
-  set t := pointsMap D.site D.base D.base_mem E.1.toFunctor E.1.ι
+  set t := pointsMap D.site D.base D.base_mem E.val.toFunctor E.val.ι
     (T.ambientGenericPoint D.site D.base D.base_mem)
   set y := pointsMap D.site D.base D.base_mem X p t
   have hct : ∀ W', c W' ≠ 0 → t ∈ subspacePointSet D.site D.base D.base_mem X W'.subspace :=
@@ -198,13 +199,13 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_forall_integral
       (r + 1) hflat hr W W' hm ht
   have hmEy : ∀ W, mE W T ≠ 0 → y ∈ subspacePointSet D.site D.base D.base_mem Y W.subspace := by
     intro W hm
-    have h := subspacePointSet_subset_of_flatPullbackMult_ne_zero D (E.1.ι ≫ sX) hEg sY hY
-      (E.1.ι ≫ p) hEb r hE.2 hEr W T hm ⟨T.genericPoint D.site D.base D.base_mem, rfl⟩
+    have h := subspacePointSet_subset_of_flatPullbackMult_ne_zero D (E.val.ι ≫ sX) hEg sY hY
+      (E.val.ι ≫ p) hEb r hE.2 hEr W T hm ⟨T.genericPoint D.site D.base D.base_mem, rfl⟩
     rwa [Set.mem_preimage, pointsMap_comp, Function.comp_apply] at h
   -- the finitely many `W` that can contribute
-  obtain ⟨V, hV, hVfin⟩ := α.2.1 y
+  obtain ⟨V, hV, hVfin⟩ := α.property.1 y
   set SW : Set (IntegralClosedSubspace D.site D.base D.base_mem Y) :=
-    {W | α.1 W ≠ 0 ∧ y ∈ subspacePointSet D.site D.base D.base_mem Y W.subspace}
+    {W | α.val W ≠ 0 ∧ y ∈ subspacePointSet D.site D.base D.base_mem Y W.subspace}
   have hSW : SW.Finite := by
     refine hVfin.subset fun W hW => ⟨y, ?_, mem_of_mem_nhds hV⟩
     simpa [hW.1] using hW.2
@@ -213,9 +214,9 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_forall_integral
       m W W' ≠ 0 ∧ t ∈ subspacePointSet D.site D.base D.base_mem X W'.subspace}.Finite := by
     intro W
     obtain ⟨V', hV', hV'fin⟩ :=
-      (flatPullbackIntegralCycle D sX hX sY hY p hbase (r + 1) hflat hr W).2.1 t
+      (flatPullbackIntegralCycle D sX hX sY hY p hbase (r + 1) hflat hr W).property.1 t
     refine hV'fin.subset fun W' hW' => ⟨t, ?_, mem_of_mem_nhds hV'⟩
-    have hne : (flatPullbackIntegralCycle D sX hX sY hY p hbase (r + 1) hflat hr W).1 W' ≠ 0 :=
+    have hne : (flatPullbackIntegralCycle D sX hX sY hY p hbase (r + 1) hflat hr W).val W' ≠ 0 :=
       hW'.1
     simpa [hne] using hW'.2
   set FW := hSW.toFinset
@@ -225,22 +226,22 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_forall_integral
     intro W W' hW hm ht
     exact Finset.mem_biUnion.2 ⟨W, hSW.mem_toFinset.2 hW, (hSW' W).mem_toFinset.2 ⟨hm, ht⟩⟩
   -- the left-hand side as a finite double sum
-  have hL : ∑ᶠ W', (∑ᶠ W, α.1 W * m W W') * c W' =
-      ∑ W' ∈ FW', ∑ W ∈ FW, α.1 W * m W W' * c W' := by
+  have hL : ∑ᶠ W', (∑ᶠ W, α.val W * m W W') * c W' =
+      ∑ W' ∈ FW', ∑ W ∈ FW, α.val W * m W W' * c W' := by
     rw [finsum_eq_sum_of_support_subset (s := FW')]
     · refine Finset.sum_congr rfl fun W' _ => ?_
       by_cases hc : c W' = 0
       · simp [hc]
       rw [finsum_eq_sum_of_support_subset (s := FW), Finset.sum_mul]
       intro W hW
-      have hW' : α.1 W * m W W' ≠ 0 := hW
+      have hW' : α.val W * m W W' ≠ 0 := hW
       exact hSW.mem_toFinset.2 ⟨left_ne_zero_of_mul hW',
         hmy W W' (right_ne_zero_of_mul hW') (hct W' hc)⟩
     · intro W' hW'
-      have h1 : (∑ᶠ W, α.1 W * m W W') * c W' ≠ 0 := hW'
+      have h1 : (∑ᶠ W, α.val W * m W W') * c W' ≠ 0 := hW'
       have hc : c W' ≠ 0 := right_ne_zero_of_mul h1
-      have h2 : ∑ᶠ W, α.1 W * m W W' ≠ 0 := left_ne_zero_of_mul h1
-      obtain ⟨W, hW⟩ : ∃ W, α.1 W * m W W' ≠ 0 := by
+      have h2 : ∑ᶠ W, α.val W * m W W' ≠ 0 := left_ne_zero_of_mul h1
+      obtain ⟨W, hW⟩ : ∃ W, α.val W * m W W' ≠ 0 := by
         by_contra hall
         push Not at hall
         exact h2 (finsum_eq_zero_of_forall_eq_zero hall)
@@ -248,11 +249,11 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_forall_integral
       exact Finset.mem_coe.2 (hmemFW' W W' ⟨left_ne_zero_of_mul hW,
         hmy W W' (right_ne_zero_of_mul hW) ht⟩ (right_ne_zero_of_mul hW) ht)
   -- the right-hand side as a finite double sum
-  have hR : ∑ᶠ W, α.1 W * mE W T = ∑ W ∈ FW, ∑ W' ∈ FW', α.1 W * m W W' * c W' := by
+  have hR : ∑ᶠ W, α.val W * mE W T = ∑ W ∈ FW, ∑ W' ∈ FW', α.val W * m W W' * c W' := by
     rw [finsum_eq_sum_of_support_subset (s := FW)]
     · refine Finset.sum_congr rfl fun W hWF => ?_
       have hWS : W ∈ SW := hSW.mem_toFinset.1 hWF
-      have hdim : deltaDimension D sY W = k + 1 := α.2.2 W hWS.1
+      have hdim : deltaDimension D sY W = k + 1 := α.property.2 W hWS.1
       rw [← hW W hdim T, finsum_eq_sum_of_support_subset (s := FW'), Finset.mul_sum]
       · exact Finset.sum_congr rfl fun W' _ => by ring
       · intro W' hW'
@@ -260,10 +261,10 @@ theorem gysinCycleMap_flatPullbackMap_eq_of_forall_integral
         exact Finset.mem_coe.2 (hmemFW' W W' hWS (left_ne_zero_of_mul h1)
           (hct W' (right_ne_zero_of_mul h1)))
     · intro W hW
-      have h1 : α.1 W * mE W T ≠ 0 := hW
+      have h1 : α.val W * mE W T ≠ 0 := hW
       exact Finset.mem_coe.2 (hSW.mem_toFinset.2 ⟨left_ne_zero_of_mul h1,
         hmEy W (right_ne_zero_of_mul h1)⟩)
-  show ∑ᶠ W', (∑ᶠ W, α.1 W * m W W') * c W' = ∑ᶠ W, α.1 W * mE W T
+  change ∑ᶠ W', (∑ᶠ W, α.val W * m W W') * c W' = ∑ᶠ W, α.val W * mE W T
   rw [hL, hR, Finset.sum_comm]
 
 end AlgebraicGeometry.Space

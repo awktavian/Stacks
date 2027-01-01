@@ -54,9 +54,9 @@ noncomputable section
 
 namespace AlgebraicGeometry.RingedToposHom.TwoIso
 
-variable {E : RingedTopos.{vE, uE, wE}} {E' : RingedTopos.{vE', uE', wE'}}
-  {C : RingedTopos.{vC, uC, wC}} {C' : RingedTopos.{vC', uC', wC'}}
-  {T : RingedTopos.{vT, uT, wT}} {R : RingedTopos.{vR, uR, wR}} {W : RingedTopos.{vW, uW, wW}}
+variable {E : RingedSite.{uE, vE, wE}} {E' : RingedSite.{uE', vE', wE'}}
+  {C : RingedSite.{uC, vC, wC}} {C' : RingedSite.{uC', vC', wC'}}
+  {T : RingedSite.{uT, vT, wT}} {R : RingedSite.{uR, vR, wR}} {W : RingedSite.{uW, vW, wW}}
   [E.J.HasSheafCompose (forget RingCat.{wE})] [E'.J.HasSheafCompose (forget RingCat.{wE'})]
   [C.J.HasSheafCompose (forget RingCat.{wC})] [C'.J.HasSheafCompose (forget RingCat.{wC'})]
   [T.J.HasSheafCompose (forget RingCat.{wT})] [R.J.HasSheafCompose (forget RingCat.{wR})]
@@ -126,9 +126,9 @@ namespace Stacks.Cohomology.DerivedBaseChangeOfToposHom
 
 open AlgebraicGeometry.RingedToposHom
 
-variable {E : RingedTopos.{vE, uE, wE}} {E' : RingedTopos.{vE', uE', wE'}}
-  {C : RingedTopos.{vC, uC, wC}} {C' : RingedTopos.{vC', uC', wC'}}
-  {T : RingedTopos.{vT, uT, wT}} {R : RingedTopos.{vR, uR, wR}} {W : RingedTopos.{vW, uW, wW}}
+variable {E : RingedSite.{uE, vE, wE}} {E' : RingedSite.{uE', vE', wE'}}
+  {C : RingedSite.{uC, vC, wC}} {C' : RingedSite.{uC', vC', wC'}}
+  {T : RingedSite.{uT, vT, wT}} {R : RingedSite.{uR, vR, wR}} {W : RingedSite.{uW, vW, wW}}
   [E.J.HasSheafCompose (forget RingCat.{wE})] [E'.J.HasSheafCompose (forget RingCat.{wE'})]
   [C.J.HasSheafCompose (forget RingCat.{wC})] [C'.J.HasSheafCompose (forget RingCat.{wC'})]
   [T.J.HasSheafCompose (forget RingCat.{wT})] [R.J.HasSheafCompose (forget RingCat.{wR})]

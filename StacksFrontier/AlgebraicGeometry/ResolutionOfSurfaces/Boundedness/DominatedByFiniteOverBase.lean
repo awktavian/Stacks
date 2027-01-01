@@ -92,7 +92,7 @@ theorem preimage_puncturedSpectrum_eq [Algebra.IsIntegral A B] [IsLocalHom (alge
     exact IsLocalRing.maximalIdeal.isMaximal A
   have : x.asIdeal.IsPrime := x.isPrime
   exact PrimeSpectrum.ext (IsLocalRing.eq_maximalIdeal
-    (Ideal.isMaximal_of_isIntegral_of_isMaximal_comap x.asIdeal hmax))
+    (Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := A) x.asIdeal hmax))
 
 omit [IsLocalRing A] [IsLocalRing B] in
 /-- The generic point of the spectrum of a domain maps to the generic point under an injective
@@ -131,7 +131,7 @@ theorem flat_specMap_morphismRestrict_puncturedSpectrum [IsDomain A] [IsDomain B
   intro x
   have := RingHom.toMorphismProperty_respectsIso_iff.mp RingHom.Flat.respectsIso
   exact ((RingHom.toMorphismProperty RingHom.Flat).arrow_mk_iso_iff
-    (morphismRestrictStalkMap φ _ x)).mpr (hφ x.1 x.2)
+    (morphismRestrictStalkMap φ _ x)).mpr (hφ x.val x.property)
 
 /-- A morphism-property holds for the base change along `U.ι` iff it holds for the restriction
 over `U`, when the property respects isomorphisms. -/
@@ -372,7 +372,7 @@ theorem isModification_strictTransform_specMap {Y : Scheme.{u}} [IsIntegral Y]
     obtain ⟨w, -⟩ := (ConcreteCategory.bijective_of_isIso (ι ∣_ V').base).2
       ((asIso (pullback.fst h b ∣_ (h ⁻¹ᵁ W))).inv ⟨genericPoint Y, hgenY⟩)
     exact show genericPoint (Stacks.StrictTransform.scheme h b E) ∈ ι ⁻¹ᵁ V' from
-      ((genericPoint_spec _).mem_open_set_iff (ι ⁻¹ᵁ V').isOpen).mpr ⟨w.1, trivial, w.2⟩
+      ((genericPoint_spec _).mem_open_set_iff (ι ⁻¹ᵁ V').isOpen).mpr ⟨w.val, trivial, w.property⟩
   have hgenY' : ∀ y ∈ genericPoints Y, y ∈ h ⁻¹ᵁ W := fun y hy => by
     rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hy
     exact hy ▸ hgenY
@@ -415,7 +415,7 @@ theorem ne_bot_of_nonempty_blowUp {X : Scheme.{u}} (J : X.IdealSheafData) [Nonem
   rintro rfl
   obtain ⟨x⟩ := ‹Nonempty (blowUp (⊥ : X.IdealSheafData))›
   obtain ⟨W, a, ha, -⟩ := exists_ne_zero_mem_range_blowUpAffineChart (⊥ : X.IdealSheafData) x
-  exact ha a.2
+  exact ha a.property
 
 end StrictTransform
 
@@ -446,7 +446,7 @@ theorem exists_isFinite_isDominant_lift_normalization {T X : Scheme.{u}} [IsInte
   let νX := X.normalization hX
   let νT := T.normalization hT
   have : IsNormal (T.normalizationScheme hT) := Scheme.isNormal_normalizationScheme T hT
-  have hgen : ∀ η : genericPoints (T.normalizationScheme hT), (νT ≫ t) η.1 ∈ genericPoints X := by
+  have hgen : ∀ η : genericPoints (T.normalizationScheme hT), (νT ≫ t) η.val ∈ genericPoints X := by
     rintro ⟨η, hη⟩
     rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hη
     subst hη

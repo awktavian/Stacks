@@ -116,8 +116,8 @@ exterior-algebra package on `Ω` and an arbitrary
 `AlgebraicGeometry.SheafOfModules.DeRhamDifferential`, hence available for `Ω^•_{X/S}` through
 `AlgebraicGeometry.Scheme.Hom.deRhamAlgebras`. The anticommutation `d (dc ∧ ω) = − dc ∧ dω` is
 `AlgebraicGeometry.SheafOfModules.d_formProduct_exactOne_left`
-(`StacksFrontier/AlgebraicGeometry/DeRham/Gysin/WedgeDifferentialLeft.lean`), the sheaf-level form of
-the ring-level `KaehlerDifferential.deRhamDifferential_wedgeLeft_D`; it comes from the graded
+(`StacksFrontier/AlgebraicGeometry/DeRham/Gysin/WedgeDifferentialLeft.lean`), the sheaf-level form
+of the ring-level `KaehlerDifferential.deRhamDifferential_wedgeLeft_D`; it comes from the graded
 Leibniz rule `AlgebraicGeometry.SheafOfModules.d_formProduct` with a closed left factor together
 with the closedness `AlgebraicGeometry.SheafOfModules.d_exactOne_eq_zero` of an exact one-form.
 
@@ -218,13 +218,13 @@ theorem exists_germ_span_eq_ker_stalkMap {X : Scheme.{u}} {I : X.IdealSheafData}
         Ideal.span {(X.presheaf.germ U (I.subschemeι y) hy).hom t} := by
   obtain ⟨V, hxV, g, _, hgen⟩ :=
     Stacks.CartierAffineLocal.exists_affineOpen_nonZeroDivisor I hI (I.subschemeι y)
-  have hW : IsAffineOpen (I.subschemeι ⁻¹ᵁ (V : X.Opens)) := V.2.preimage I.subschemeι
+  have hW : IsAffineOpen (I.subschemeι ⁻¹ᵁ (V : X.Opens)) := V.property.preimage I.subschemeι
   have hsurj : Function.Surjective
       (I.subschemeι.appLE (V : X.Opens) (I.subschemeι ⁻¹ᵁ (V : X.Opens)) le_rfl).hom := by
     rw [Scheme.Hom.appLE_eq_app]
-    exact Scheme.Hom.app_surjective _ (V : X.Opens) V.2
+    exact Scheme.Hom.app_surjective _ (V : X.Opens) V.property
   refine ⟨(V : X.Opens), hxV, g, ?_⟩
-  rw [Stacks.Flatness.ker_stalkMap_eq_map_germ I.subschemeι V.2 hW le_rfl hxV hxV hsurj,
+  rw [Stacks.Flatness.ker_stalkMap_eq_map_germ I.subschemeι V.property hW le_rfl hxV hxV hsurj,
     Scheme.Hom.appLE_eq_app, I.ker_subschemeι_app V, hgen, Ideal.map_span, Set.image_singleton]
 
 namespace Scheme.Hom

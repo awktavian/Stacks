@@ -46,8 +46,8 @@ variable {p P}
 @[reassoc]
 lemma pullbackFiberιIso_inv_fac {U : 𝒮} (x : (restrict p P).Fiber U) {V : 𝒮} (f : V ⟶ U) :
     haveI := isFibered_restrict_of_closed p P h1
-    (pullbackFiberιIso p P h1 x f).inv ≫ P.ι.map (IsPreFibered.pullbackMap x.2 f) =
-      IsPreFibered.pullbackMap (fiberι p P x).2 f := by
+    (pullbackFiberιIso p P h1 x f).inv ≫ P.ι.map (IsPreFibered.pullbackMap x.property f) =
+      IsPreFibered.pullbackMap (fiberι p P x).property f := by
   have := isFibered_restrict_of_closed p P h1
   rw [Iso.inv_comp_eq, pullbackFiberιIso_hom_fac]
 
@@ -90,7 +90,7 @@ lemma pullbackFiberιFiberIso_naturality {U : 𝒮} {x y : (restrict p P).Fiber 
       (pullbackFiberιFiberIso h1 x f).hom ≫
         pullbackFiberHom ((fiberιFunctor p P U).map φ) f := by
   have := isFibered_restrict_of_closed p P h1
-  refine fiber_hom_ext_of_cartesian f (IsPreFibered.pullbackMap (fiberι p P y).2 f)
+  refine fiber_hom_ext_of_cartesian f (IsPreFibered.pullbackMap (fiberι p P y).property f)
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp only [Functor.map_comp, Category.assoc, fiberInclusion_map_fiberιFunctor_map,
     fiberInclusion_map_pullbackFiberιFiberIso_hom, pullbackFiberιIso_hom_fac,
@@ -110,7 +110,8 @@ lemma pullbackFiberιFiberIso_comp {U : 𝒮} (x : (restrict p P).Fiber U) {V Z 
         pullbackFiberHom (pullbackFiberιFiberIso h1 x f).hom γ ≫
         (pullbackFiberCompIso (fiberι p P x) f γ).hom := by
   have := isFibered_restrict_of_closed p P h1
-  refine fiber_hom_ext_of_cartesian (γ ≫ f) (IsPreFibered.pullbackMap (fiberι p P x).2 (γ ≫ f))
+  refine fiber_hom_ext_of_cartesian (γ ≫
+      f) (IsPreFibered.pullbackMap (fiberι p P x).property (γ ≫ f))
     (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
   simp only [Functor.map_comp, Category.assoc, fiberInclusion_map_fiberιFunctor_map,
     fiberInclusion_map_pullbackFiberιFiberIso_hom, pullbackFiberιIso_hom_fac,

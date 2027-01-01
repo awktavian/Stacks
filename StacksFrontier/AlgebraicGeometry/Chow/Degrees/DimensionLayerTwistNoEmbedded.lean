@@ -216,9 +216,10 @@ theorem coherentDimensionKZeroMk_layerMkTensor_sub_mem_of_descends (C : ChowSitu
         coherentDimensionKZeroMk C f (k - 1) (k + 1) (layerMk C f (k + 1) F hdim) ∈
       coherentDimensionLayerImage C f k := by
   have hZN : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian (i ≫ f)
-  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+      X.ringCatSheaf.property L := hL
   have _ : G.IsCoherent := hGcoh
-  have hNinv : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2
+  have hNinv : AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property
       ((Scheme.Modules.pullback i).obj L) :=
     AlgebraicGeometry.SheafOfModules.isInvertible_pullback i L
   have hNinv' : AlgebraicGeometry.SheafOfModules.IsInvertible Z.sheaf.obj Z.ringCatSheaf.property

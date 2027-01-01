@@ -193,7 +193,7 @@ theorem existsUnique_hom_of_representable {X Y : BigFppfOver B S hS} (φ : X ⟶
     (DX : NormalizationData B S hS (yoneda.obj X))
     (DY : NormalizationData B S hS (yoneda.obj Y))
     (hφ : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj X),
-      (BigFppfOver.toScheme B S hS).map φ η.1 ∈
+      (BigFppfOver.toScheme B S hS).map φ η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj Y)) :
     ∃! h : DX.space ⟶ DY.space, h ≫ DY.hom = DX.hom ≫ yoneda.map φ := by
   obtain ⟨hX, Xν, pX, gX, eX, hpX, hpbX⟩ := DX.chart_self
@@ -209,10 +209,10 @@ theorem existsUnique_hom_of_representable {X Y : BigFppfOver B S hS} (φ : X ⟶
   have hgen : ∀ η : genericPoints
       (Scheme.normalizationScheme ((BigFppfOver.toScheme B S hS).obj X) hX),
       (((BigFppfOver.toScheme B S hS).obj X).normalization hX ≫
-          (BigFppfOver.toScheme B S hS).map φ) η.1 ∈
+          (BigFppfOver.toScheme B S hS).map φ) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj Y) :=
     fun η => hφ ⟨_, Scheme.normalization_mem_genericPoints
-      ((BigFppfOver.toScheme B S hS).obj X) hX η.2⟩
+      ((BigFppfOver.toScheme B S hS).obj X) hX η.property⟩
   obtain ⟨σ, hσ, hσu⟩ := Scheme.existsUnique_lift_normalization hY
     (((BigFppfOver.toScheme B S hS).obj X).normalization hX ≫
       (BigFppfOver.toScheme B S hS).map φ) hgen

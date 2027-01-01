@@ -56,9 +56,9 @@ namespace Stacks.Cohomology.DerivedGlobalCupProduct
 attribute [local instance] HasDerivedCategory.standard
 
 -- `TopCat.Sheaf` and the ring-sheaf spellings are crossed by the tensor product sheaf and its
--- additivity instances.
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+-- additivity instances.  Mathlib makes `TopCat.Sheaf` an abbreviation and marks `sheafCompose`
+-- `@[implicit_reducible]` itself, so only `Tensor.ringSheaf` is listed.
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable (S : RingedSpace.{u, u})
 
@@ -111,7 +111,6 @@ theorem unitLeftAction_f (M : CochainComplex (SheafOfModules.{u} (ringSheaf.{u, 
         (sheafTensorUnitLeft S).app (M.X i) := by
   simp [unitLeftAction, HomologicalComplex.mapBifunctorSingleLeftIso,
     HomologicalComplex.singleLeftIsoMapBifunctor, HomologicalComplex.Hom.isoOfComponents]
-  exact congrArg (fun t => _ ≫ t) (Category.comp_id _)
 
 /-- **The action of `𝒪_S[0]` is natural** in the complex acted on. -/
 theorem unitLeftAction_naturality

@@ -41,6 +41,14 @@ jointly surjective family of such squares are.
 * [Stacks Project, Tag 05V5](https://stacks.math.columbia.edu/tag/05V5)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 attribute [local instance] AlgebraicGeometry.Space.sheafTensor_additive_inverseImageRingedSite_over
@@ -51,8 +59,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 open StacksDraft.TorAmplitude
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -66,20 +72,20 @@ section Rings
 
 /-- The canonical homomorphism of étale local rings along an étale morphism is bijective. -/
 theorem bijective_etaleLocalRingMap_of_isEtale {Y X : AlgebraicSpaces B S hS} (φ : Y ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.1) :
-    Function.Bijective (etaleLocalRingMap Y.2 φ.hom y) := by
-  rw [← eq_etaleLocalRingMap Y.2 φ.hom y
+    (hφ : IsEtale B S hS φ.hom) (y : GeometricPoint B S hS Y.obj) :
+    Function.Bijective (etaleLocalRingMap Y.property φ.hom y) := by
+  rw [← eq_etaleLocalRingMap Y.property φ.hom y
     (isEtaleLocalRingMap_etaleLocalRingIsoOfIsEtale_inv B S hS φ hφ y)]
   exact (etaleLocalRingIsoOfIsEtale B S hS φ hφ y).symm.commRingCatIsoToRingEquiv.bijective
 
 /-- The homomorphism of stalk rings along which the pullback of modules extends scalars is
 bijective at every geometric point when the morphism is étale. -/
 theorem bijective_smallEtaleStalkPullbackRingMap_of_isEtale {X' X : AlgebraicSpaces B S hS}
-    (a : X' ⟶ X) (ha : IsEtale B S hS a.hom) (x' : GeometricPoint B S hS X'.1) :
+    (a : X' ⟶ X) (ha : IsEtale B S hS a.hom) (x' : GeometricPoint B S hS X'.obj) :
     Function.Bijective (smallEtaleStalkPullbackRingMap B S hS a x') := by
   have heq : smallEtaleStalkPullbackRingMap B S hS a x' =
       (pointStalkRingEquiv B S hS X' x').symm.toRingHom.comp
-        ((etaleLocalRingMap X'.2 a.hom x').comp
+        ((etaleLocalRingMap X'.property a.hom x').comp
           (pointStalkRingEquiv B S hS X (geometricPointMap a.hom x')).toRingHom) := by
     rw [← pointStalkRingEquiv_comp_smallEtaleStalkPullbackRingMap B S hS a x']
     exact RingHom.ext fun z => ((pointStalkRingEquiv B S hS X' x').symm_apply_apply _).symm
@@ -89,7 +95,7 @@ theorem bijective_smallEtaleStalkPullbackRingMap_of_isEtale {X' X : AlgebraicSpa
       (pointStalkRingEquiv B S hS X (geometricPointMap a.hom x')).bijective)
 
 variable {X' X Y' Y : AlgebraicSpaces B S hS} (a : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y)
-  (b : Y' ⟶ Y) (x' : GeometricPoint B S hS X'.1)
+  (b : Y' ⟶ Y) (x' : GeometricPoint B S hS X'.obj)
 
 /-- The bottom homomorphism of the square of stalk rings of a commutative square with étale
 right-hand side is bijective. -/
@@ -98,7 +104,7 @@ theorem bijective_relativeBaseStalkMap_of_isEtale (hb : IsEtale B S hS b.hom)
   (relativeStalkRingEquiv f' x').symm.bijective.comp
     (((bijective_etaleLocalRingMap_of_isEtale b hb (geometricPointMap f'.hom x')).comp
       (RingEquiv.bijective (Iso.commRingCatIsoToRingEquiv (eqToIso
-        (congrArg (etaleLocalRing B S hS Y.1)
+        (congrArg (etaleLocalRing B S hS Y.obj)
           (congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') w)))))).comp
       (relativeStalkRingEquiv f (geometricPointMap a.hom x')).bijective)
 
@@ -118,9 +124,10 @@ theorem smallEtaleStalkPullbackRingMap_comp_relativeStalkMap (w : a ≫ f = f' �
     RingHom.coe_coe] at h1 ⊢
   rw [h1, pointStalkRingEquiv_relativeStalkMap, pointStalkRingEquiv_relativeStalkMap,
     relativeStalkRingEquiv_relativeBaseStalkMap]
-  refine (RingHom.congr_fun (etaleLocalRingMap_comp X'.2 X.2 a.hom f.hom x') _).trans ?_
-  refine (RingHom.congr_fun (etaleLocalRingMap_eq_of_hom_eq B S hS X'.2 hw x') _).trans ?_
-  exact (RingHom.congr_fun (etaleLocalRingMap_comp X'.2 Y'.2 f'.hom b.hom x') _).symm
+  refine (RingHom.congr_fun (etaleLocalRingMap_comp X'.property X.property a.hom f.hom x')
+      _).trans ?_
+  refine (RingHom.congr_fun (etaleLocalRingMap_eq_of_hom_eq B S hS X'.property hw x') _).trans ?_
+  exact (RingHom.congr_fun (etaleLocalRingMap_comp X'.property Y'.property f'.hom b.hom x') _).symm
 
 /-- The ring isomorphism `(f⁻¹𝒪_Y)_{a(x̄')} ≅ (f'⁻¹𝒪_{Y'})_{x̄'}` of a commutative square with
 étale right-hand side. -/
@@ -186,14 +193,15 @@ isomorphisms of étale local rings (Stacks 04NG), and the stalk of the pullback 
 of scalars of the stalk (Stacks 05V5). -/
 theorem hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (w : a ≫ f = f' ≫ b)
-    (x' : GeometricPoint B S hS X'.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (lo hi : ℤ) :
+    (x' : GeometricPoint B S hS X'.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (lo hi : ℤ) :
     HasTorAmplitudeCanonical (relativeStalkRing f' x')
-      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
+      ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.obj x' X'.property)
         (inverseImageRingedSite B S hS f').O).obj ((derivedScalarRestriction B S hS f').obj
           ((smallEtaleDerivedModulePullback B S hS a).obj E))) lo hi ↔
       HasTorAmplitudeCanonical (relativeStalkRing f (geometricPointMap a.hom x'))
-        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 (geometricPointMap a.hom x') X.2)
+        ((Stacks.derivedModuleFiber
+            (etaleSitePoint B S hS X.obj (geometricPointMap a.hom x') X.property)
           (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj E))
         lo hi := by
   let x := geometricPointMap a.hom x'
@@ -214,7 +222,7 @@ theorem hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_i
         ((HomotopyCategory.quotient _ _).obj P)) ≪≫
       (DerivedCategory.quotientCompQhIso _).app _
   let M := stalkComplex x P
-  let e₁ := (Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.1 x' X'.2)
+  let e₁ := (Stacks.derivedModuleFiber (etaleSitePoint B S hS X'.obj x' X'.property)
         (inverseImageRingedSite B S hS f').O).mapIso
         ((derivedScalarRestriction B S hS f').mapIso
           ((smallEtaleDerivedModulePullback B S hS a).mapIso eP.symm ≪≫ eL)) ≪≫
@@ -222,7 +230,7 @@ theorem hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_i
       DerivedCategory.Q.mapIso
         (((ModuleCat.restrictScalars (relativeStalkMap f' x')).mapHomologicalComplex
           (ComplexShape.up ℤ)).mapIso (pullbackStalkComplexIso a x' P))
-  let e₂ := (Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+  let e₂ := (Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
         (inverseImageRingedSite B S hS f).O).mapIso
         ((derivedScalarRestriction B S hS f).mapIso eP.symm) ≪≫
       derivedRelativeStalkIso f x P
@@ -256,23 +264,26 @@ variable {X' X Y' Y : AlgebraicSpaces B S hS} (a : X' ⟶ X) (f' : X' ⟶ Y') (f
 /-- A lift of a geometric point of `X` into the image `a ∘ V` of an étale chart `V` of `X'`
 comes from a lift into `V` of a geometric point of `X'` lying over it. -/
 theorem exists_geometricPoint_of_smallEtalePostcomp (ha : IsEtale B S hS a.hom)
-    (V : SmallEtale B S hS X'.1) (x : GeometricPoint B S hS X.1)
-    (q : (etaleSitePoint B S hS X.1 x X.2).fiber.obj ((smallEtalePostcomp B S hS a ha).obj V)) :
-    ∃ (x' : GeometricPoint B S hS X'.1) (_ : (etaleSitePoint B S hS X'.1 x' X'.2).fiber.obj V),
+    (V : SmallEtale B S hS X'.obj) (x : GeometricPoint B S hS X.obj)
+    (q : (etaleSitePoint B S hS X.obj x X.property).fiber.obj
+        ((smallEtalePostcomp B S hS a ha).obj V)) :
+    ∃ (x' : GeometricPoint B S hS
+        X'.obj) (_ : (etaleSitePoint B S hS X'.obj x' X'.property).fiber.obj V),
       geometricPointMap a.hom x' = x := by
   obtain ⟨⟨c, cont, tb, v⟩, hx⟩ := x
   obtain ⟨q, hq⟩ := q
   refine ⟨⟨⟨c, cont, tb, V.obj.hom.app _ q⟩, hx⟩, ⟨q, rfl⟩, Subtype.ext ?_⟩
-  exact congrArg (fun t => (⟨c, cont, tb, t⟩ : FieldValuedPoint B S hS X.1)) hq
+  exact congrArg (fun t => (⟨c, cont, tb, t⟩ : FieldValuedPoint B S hS X.obj)) hq
 
 /-- An object has Tor amplitude on a slice as soon as its derived stalks over the stalk rings
 have it at every geometric point lying in the slice object. -/
 private theorem hasTorAmplitude_slice_of_forall_geometricPoint {A C : AlgebraicSpaces B S hS}
-    (g : A ⟶ C) (E : DerivedCategory (Modules.{u, u} B S hS A.1 A.2))
+    (g : A ⟶ C) (E : DerivedCategory (Modules.{u, u} B S hS A.obj A.property))
     (V : (inverseImageRingedSite B S hS g).C) (lo hi : ℤ)
-    (h : ∀ (x : GeometricPoint B S hS A.1) (_ : (etaleSitePoint B S hS A.1 x A.2).fiber.obj V),
+    (h : ∀ (x : GeometricPoint B S hS A.obj)
+        (_ : (etaleSitePoint B S hS A.obj x A.property).fiber.obj V),
       HasTorAmplitudeCanonical (relativeStalkRing g x)
-        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.1 x A.2)
+        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS A.obj x A.property)
           (inverseImageRingedSite B S hS g).O).obj ((derivedScalarRestriction B S hS g).obj E))
         lo hi) :
     (canonicalSliceDerivedTensorProduct B S hS g V).HasTorAmplitude
@@ -281,11 +292,12 @@ private theorem hasTorAmplitude_slice_of_forall_geometricPoint {A C : AlgebraicS
   refine
     Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_of_forall_derivedModuleFiber_family
     _ _ lo hi
-    (fun ψ : Σ x : GeometricPoint B S hS A.1, (etaleSitePoint B S hS A.1 x A.2).fiber.obj V =>
-      (etaleSitePoint B S hS A.1 ψ.1 A.2).over ψ.2)
-    (isConservativeFamilyOfPoints_etaleSitePointOver B S hS A.2 V) fun ψ => ?_
+    (fun ψ : Σ x : GeometricPoint B S hS A.obj,
+        (etaleSitePoint B S hS A.obj x A.property).fiber.obj V =>
+      (etaleSitePoint B S hS A.obj ψ.1 A.property).over ψ.2)
+    (isConservativeFamilyOfPoints_etaleSitePointOver B S hS A.property V) fun ψ => ?_
   exact (RingedSite.hasTorAmplitudeCanonical_derivedModuleFiber_derivedRestriction_iff
-    (inverseImageRingedSite B S hS g) (etaleSitePoint B S hS A.1 ψ.1 A.2) ψ.2 _ lo hi).2
+    (inverseImageRingedSite B S hS g) (etaleSitePoint B S hS A.obj ψ.1 A.property) ψ.2 _ lo hi).2
     (h ψ.1 ψ.2)
 
 variable (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
@@ -296,31 +308,32 @@ variable (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S h
 finite presentation, if `K ∈ D(𝒪_X)` is `Y`-perfect then `L(a)^*K` is `Y'`-perfect. -/
 theorem isPerfectRelativeToCanonical_smallEtaleDerivedModulePullback_of_isEtale
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (w : a ≫ f = f' ≫ b)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hK : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp K) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f' hfl' hlfp'
       ((smallEtaleDerivedModulePullback B S hS a).obj K) := by
   refine ⟨isPseudoCoherent_smallEtaleDerivedModulePullback a K hK.1, fun U' => ?_⟩
-  let P : SmallEtale B S hS X.1 → Prop := fun W => ∃ lo hi : ℤ,
-    ∀ (x : GeometricPoint B S hS X.1) (_ : (etaleSitePoint B S hS X.1 x X.2).fiber.obj W),
+  let P : SmallEtale B S hS X.obj → Prop := fun W => ∃ lo hi : ℤ,
+    ∀ (x : GeometricPoint B S hS
+        X.obj) (_ : (etaleSitePoint B S hS X.obj x X.property).fiber.obj W),
       HasTorAmplitudeCanonical (relativeStalkRing f x)
-        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
           (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj K))
         lo hi
-  let R : Presieve U' := fun V' _ => ∃ (W : SmallEtale B S hS X.1) (q : V'.1.left ⟶ W.1.left),
-    yoneda.map q ≫ W.1.hom = V'.1.hom ≫ a.hom ∧ P W
+  let R : Presieve U' := fun V' _ => ∃ (W : SmallEtale B S hS X.obj) (q : V'.obj.left ⟶ W.obj.left),
+    yoneda.map q ≫ W.obj.hom = V'.obj.hom ≫ a.hom ∧ P W
   refine ⟨R, ?_, fun V' k ⟨W, q, hq, lo, hi, hW⟩ => ⟨lo, hi, ?_⟩⟩
   · exact generate_mem_topology_chartsOver_of_cover a P
       (fun W => (exists_cover_hasTorAmplitudeCanonical_relativeStalk f hfl hlfp K hK W).imp
         fun R hR => ⟨hR.1, fun V k hk => hR.2 k hk⟩)
       (fun m ⟨lo, hi, hab⟩ =>
-        ⟨lo, hi, fun x p => hab x ((etaleSitePoint B S hS X.1 x X.2).fiber.map m p)⟩)
+        ⟨lo, hi, fun x p => hab x ((etaleSitePoint B S hS X.obj x X.property).fiber.map m p)⟩)
       U'
   · refine hasTorAmplitude_slice_of_forall_geometricPoint f' _ V' lo hi fun x' p => ?_
     refine (hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff a f' f b
-      ha hb w x' K lo hi).2 (hW _ ⟨p.1 ≫ q, ?_⟩)
-    exact (congrArg (fun α => α.app (op x'.val.siteObject) p.1) hq).trans
-      (congrArg (a.hom.app (op x'.val.siteObject)) p.2)
+      ha hb w x' K lo hi).2 (hW _ ⟨p.val ≫ q, ?_⟩)
+    exact (congrArg (fun α => α.app (op x'.val.siteObject) p.val) hq).trans
+      (congrArg (a.hom.app (op x'.val.siteObject)) p.property)
 
 /-- **Relative perfectness descends along a jointly surjective family of étale squares.** For
 commutative squares `aᵢ ≫ f = f'ᵢ ≫ bᵢ` of algebraic spaces with `aᵢ`, `bᵢ` étale, the images of
@@ -331,10 +344,10 @@ theorem isPerfectRelativeToCanonical_of_forall_isEtale {ι : Type*}
     (bi : ∀ i, Yi i ⟶ Y) (hfli : ∀ i, IsFlat B S hS (fi i).hom)
     (hlfpi : ∀ i, IsLocallyOfFinitePresentation B S hS (fi i).hom)
     (ha : ∀ i, IsEtale B S hS (ai i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i, ∃ y : points B S hS (Xi i).1,
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i, ∃ y : points B S hS (Xi i).obj,
       pointsMap B S hS _ (ai i).hom y = x)
     (hb : ∀ i, IsEtale B S hS (bi i).hom)
-    (w : ∀ i, ai i ≫ f = fi i ≫ bi i) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (w : ∀ i, ai i ≫ f = fi i ≫ bi i) (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hK : ∀ i, IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS (fi i) (hfli i) (hlfpi i)
       ((smallEtaleDerivedModulePullback B S hS (ai i)).obj K)) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp K := by
@@ -342,31 +355,33 @@ theorem isPerfectRelativeToCanonical_of_forall_isEtale {ι : Type*}
     isPseudoCoherentFrom_of_forall_etale Xi ai ha hsurj K m
       (fun i => (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).1 (hK i).1 m),
     fun U => ?_⟩
-  let P : SmallEtale B S hS X.1 → Prop := fun W => ∃ lo hi : ℤ,
-    ∀ (x : GeometricPoint B S hS X.1) (_ : (etaleSitePoint B S hS X.1 x X.2).fiber.obj W),
+  let P : SmallEtale B S hS X.obj → Prop := fun W => ∃ lo hi : ℤ,
+    ∀ (x : GeometricPoint B S hS
+        X.obj) (_ : (etaleSitePoint B S hS X.obj x X.property).fiber.obj W),
       HasTorAmplitudeCanonical (relativeStalkRing f x)
-        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+        ((Stacks.derivedModuleFiber (etaleSitePoint B S hS X.obj x X.property)
           (inverseImageRingedSite B S hS f).O).obj ((derivedScalarRestriction B S hS f).obj K))
         lo hi
-  let U₀ : SmallEtale B S hS X.1 := U
+  let U₀ : SmallEtale B S hS X.obj := U
   refine ⟨fun V _ => P V, ?_, fun V k ⟨lo, hi, hV⟩ => ⟨lo, hi, ?_⟩⟩
-  · change Sieve.generate (fun (V : SmallEtale B S hS X.1) (_ : V ⟶ U₀) => P V) ∈
-      SmallEtale.topology B S hS X.1 U₀
+  · change Sieve.generate (fun (V : SmallEtale B S hS X.obj) (_ : V ⟶ U₀) => P V) ∈
+      SmallEtale.topology B S hS X.obj U₀
     rw [SmallEtale.mem_topology_iff_exists_mem_range]
     intro z
-    obtain ⟨u, rfl⟩ := surjective_pointsToScheme B S hS U₀.1.left z
-    obtain ⟨i, y, hy⟩ := hsurj (pointsMap B S hS _ U₀.1.hom u)
+    obtain ⟨u, rfl⟩ := surjective_pointsToScheme B S hS U₀.obj.left z
+    obtain ⟨i, y, hy⟩ := hsurj (pointsMap B S hS _ U₀.obj.hom u)
     obtain ⟨V, p, hp, w', hw⟩ := exists_chart_lift_of_isEtale B S hS (ai i) (ha i) U₀ u y hy.symm
     obtain ⟨R₀, hR₀, hR₀P⟩ :=
       exists_cover_hasTorAmplitudeCanonical_relativeStalk (fi i) (hfli i) (hlfpi i) _ (hK i) V
     obtain ⟨W', m₁, ⟨W'', m', m'', hm'', rfl⟩, w'', hw''⟩ :=
-      (SmallEtale.mem_topology_iff_exists_mem_range B S hS (Xi i).1 _).1 hR₀ w'
-    let Wx : SmallEtale B S hS X.1 := (smallEtalePostcomp B S hS (ai i) (ha i)).obj W''
-    have hm''w : yoneda.map ((SmallEtale.toOver B S hS (Xi i).1).map m'') ≫ V.1.hom = W''.1.hom :=
+      (SmallEtale.mem_topology_iff_exists_mem_range B S hS (Xi i).obj _).1 hR₀ w'
+    let Wx : SmallEtale B S hS X.obj := (smallEtalePostcomp B S hS (ai i) (ha i)).obj W''
+    have hm''w : yoneda.map ((SmallEtale.toOver B S hS (Xi i).obj).map
+        m'') ≫ V.obj.hom = W''.obj.hom :=
       CostructuredArrow.w m''.hom
     let gx : Wx ⟶ U₀ := ObjectProperty.homMk (CostructuredArrow.homMk
-      ((SmallEtale.toOver B S hS (Xi i).1).map m'' ≫ p) (by
-        change yoneda.map (_ ≫ p) ≫ U₀.1.hom = W''.1.hom ≫ (ai i).hom
+      ((SmallEtale.toOver B S hS (Xi i).obj).map m'' ≫ p) (by
+        change yoneda.map (_ ≫ p) ≫ U₀.obj.hom = W''.obj.hom ≫ (ai i).hom
         rw [Functor.map_comp, Category.assoc, hp, ← Category.assoc, hm''w]))
     refine ⟨Wx, gx, Sieve.le_generate _ _ _ ?_, ?_⟩
     · obtain ⟨lo, hi, hab⟩ := hR₀P m'' hm''
@@ -374,10 +389,10 @@ theorem isPerfectRelativeToCanonical_of_forall_isEtale {ι : Type*}
       obtain ⟨x', q', rfl⟩ := exists_geometricPoint_of_smallEtalePostcomp (ai i) (ha i) W'' x q
       exact (hasTorAmplitudeCanonical_relativeStalk_smallEtaleDerivedModulePullback_iff (ai i)
         (fi i) f (bi i) (ha i) (hb i) (w i) x' K lo hi).1 (hab x' q')
-    · refine ⟨(BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS (Xi i).1).map m') w'',
+    · refine ⟨(BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS (Xi i).obj).map m') w'',
         ?_⟩
       change (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS (Xi i).1).map m'' ≫ p) _ = _
+        ((SmallEtale.toOver B S hS (Xi i).obj).map m'' ≫ p) _ = _
       rw [← hw, ← hw'']
       simp only [Functor.map_comp, Scheme.Hom.comp_apply]
       refine congrArg ((BigFppfOver.toScheme B S hS).map p) ?_
@@ -391,7 +406,7 @@ and locally of finite presentation, if `L(a)^*K` is `Y'`-perfect then `K ∈ D(�
 `Y`-perfect. -/
 theorem isPerfectRelativeToCanonical_of_isEtale_of_isSurjective
     (ha : IsEtale B S hS a.hom) (hsurj : IsSurjective B S hS a.hom) (hb : IsEtale B S hS b.hom)
-    (w : a ≫ f = f' ≫ b) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (w : a ≫ f = f' ≫ b) (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hK : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f' hfl' hlfp'
       ((smallEtaleDerivedModulePullback B S hS a).obj K)) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp K :=

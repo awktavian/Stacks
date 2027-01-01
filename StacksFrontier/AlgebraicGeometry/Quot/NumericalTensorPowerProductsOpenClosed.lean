@@ -40,6 +40,14 @@ characteristics of `K_n = Rf_{T,*}((E_n)_T ⊗^𝐋 𝓕)`, which is perfect (St
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -62,10 +70,10 @@ open CoherentSituation
 @[stacks 0DNE]
 theorem isOpenAndClosedCondition_ofDerivedTensorPowerProducts (hf : IsSeparated B S hS D.f.hom)
     {r : ℕ}
-    (E : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.1 D.X.2) _ _
+    (E : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.obj D.X.property) _ _
       (HasDerivedCategory.standard _))
-    (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E j))
+    (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E j))
     (P : (Fin r → ℤ) → ℤ) :
     IsOpenAndClosedCondition D (ofDerivedTensorPowerProducts hf E hE P).HasNumericalInvariants := by
   let hZ := B.contains_terminal

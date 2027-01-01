@@ -50,7 +50,7 @@ morphisms it is `AlgebraicGeometry.Space.relocalizeSpace` and
 `AlgebraicGeometry.Space.relocalizeHom`. -/
 abbrev relocalizeSpacesFunctor : AlgebraicSpaces B T hT ⥤ AlgebraicSpaces B S hS :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ OverShriek.relocalizePresheafFunctor g)
-    (fun Y => isAlgebraicSpace_relocalize' B hT hS g Y.1 Y.2)
+    (fun Y => isAlgebraicSpace_relocalize' B hT hS g Y.obj Y.property)
 
 /-- The lower-shriek extension of algebraic spaces preserves fibre products: they are computed
 in presheaves, where `Λ` preserves connected limits. -/
@@ -68,10 +68,10 @@ morphism is**: both are the every-étale-chart condition of Stacks 03XT, which `
 change. -/
 theorem isEtale_relocalizeHom_iff {Y Z : AlgebraicSpaces B T hT} (φ : Y ⟶ Z) :
     IsEtale B S hS (relocalizeHom B hT hS g φ).hom ↔ IsEtale B T hT φ.hom :=
-  (isEtale_iff_holdsOnEveryEtaleChart B S hS (relocalizeSpace B hT hS g Y).2
-      (relocalizeSpace B hT hS g Z).2 _).trans
+  (isEtale_iff_holdsOnEveryEtaleChart B S hS (relocalizeSpace B hT hS g Y).property
+      (relocalizeSpace B hT hS g Z).property _).trans
     ((Space.holdsOnEveryEtaleChart_relocalizeMap_iff B T S hT hS g _ φ.hom).trans
-      (isEtale_iff_holdsOnEveryEtaleChart B T hT Y.2 Z.2 φ.hom).symm)
+      (isEtale_iff_holdsOnEveryEtaleChart B T hT Y.property Z.property φ.hom).symm)
 
 variable (X : AlgebraicSpaces B T hT)
 
@@ -81,7 +81,7 @@ def relocalizeSpacesEtale :
     SpacesEtale B T hT X ⥤ SpacesEtale B S hS (relocalizeSpace B hT hS g X) :=
   ObjectProperty.lift _
     (SpacesEtale.inclusion B T hT X ⋙ Over.post (relocalizeSpacesFunctor B hT hS g))
-    (fun W => (isEtale_relocalizeHom_iff B hT hS g W.1.hom).2 W.2)
+    (fun W => (isEtale_relocalizeHom_iff B hT hS g W.obj.hom).2 W.property)
 
 /-- The functor `relocalizeSpacesEtale` followed by the inclusion into the slice is `Λ` on the
 slice. -/
@@ -94,13 +94,13 @@ def relocalizeSpacesEtaleCompInclusionIso :
 /-- On scheme charts, `Λ` of the chart of `X` attached to `A` is the chart of `Λ X` attached to
 the relocalized chart: `Λ h_A ≅ h_{Λ A}` over `Λ X`. -/
 def relocalizeChartFunctorIso :
-    OverShriek.relocalizeChart g X.1 ⋙ chartFunctor B S hS (relocalizeSpace B hT hS g X) ≅
+    OverShriek.relocalizeChart g X.obj ⋙ chartFunctor B S hS (relocalizeSpace B hT hS g X) ≅
       chartFunctor B T hT X ⋙ Over.post (relocalizeSpacesFunctor B hT hS g) :=
   NatIso.ofComponents
     (fun A => Over.isoMk
       ((ObjectProperty.fullyFaithfulι _).preimageIso
         ((OverShriek.relocalizeYonedaIso g).app A.left).symm)
-      (ObjectProperty.hom_ext _ (relocalizeChart_hom_eq B hT hS g X.1 A).symm))
+      (ObjectProperty.hom_ext _ (relocalizeChart_hom_eq B hT hS g X.obj A).symm))
     (fun {_ _} k => Over.OverMorphism.ext (ObjectProperty.hom_ext _
       ((OverShriek.relocalizeYonedaIso g).inv.naturality k.left)))
 
@@ -108,13 +108,13 @@ def relocalizeChartFunctorIso :
 an algebraic space étale over `X` and then relocalized, is the relocalized chart viewed as an
 algebraic space étale over `Λ X`. -/
 def relocalizeComparisonIso :
-    (SmallEtale.relocalize B hT hS g X.1 X.2).functor ⋙
+    (SmallEtale.relocalize B hT hS g X.obj X.property).functor ⋙
         comparisonFunctor B S hS (relocalizeSpace B hT hS g X) ≅
       comparisonFunctor B T hT X ⋙ relocalizeSpacesEtale B hT hS g X :=
   ((ObjectProperty.fullyFaithfulι
       (IsEtaleOver B S hS (relocalizeSpace B hT hS g X))).whiskeringRight
-    (SmallEtale B T hT X.1)).preimageIso
-    (Functor.isoWhiskerLeft (SmallEtale.inclusion B T hT X.1)
+    (SmallEtale B T hT X.obj)).preimageIso
+    (Functor.isoWhiskerLeft (SmallEtale.inclusion B T hT X.obj)
       (relocalizeChartFunctorIso B hT hS g X))
 
 variable {X} in
@@ -143,13 +143,16 @@ def relocalizePresheafPostFullyFaithful (F : (BigFppfOver B T hT)ᵒᵖ ⥤ Type
     (X := (Over.map (yoneda.map g)).obj
       ((OverShriek.presheafEquivalence (U := B.obj hT)).functor.obj F))
     (OverShriek.presheafEquivalence (U := B.obj hS)).inverse).IsEquivalence)
-  have := Stacks.SheafOfModules.isEquivalence_overPost_overMap (yoneda.map g)
+  have hE := Stacks.SheafOfModules.isEquivalence_overPost_overMap (yoneda.map g)
     ((OverShriek.presheafEquivalence (U := B.obj hT)).functor.obj F)
-  ((Functor.FullyFaithful.ofFullyFaithful (Over.post (X := F)
-      (OverShriek.presheafEquivalence (U := B.obj hT)).functor)).comp
-    ((Functor.FullyFaithful.ofFullyFaithful (Over.post (Over.map (yoneda.map g)))).comp
-      (Functor.FullyFaithful.ofFullyFaithful (Over.post (OverShriek.presheafEquivalence
-        (U := B.obj hS)).inverse))))
+  have h₁ := Functor.FullyFaithful.ofFullyFaithful (Over.post (X := F)
+      (OverShriek.presheafEquivalence (U := B.obj hT)).functor)
+  have h₂ := (@Functor.asEquivalence _ _ _ _ _ hE).fullyFaithfulFunctor
+  have h₃ := Functor.FullyFaithful.ofFullyFaithful (Over.post
+    (X := (Over.map (yoneda.map g)).obj
+      ((OverShriek.presheafEquivalence (U := B.obj hT)).functor.obj F))
+    (OverShriek.presheafEquivalence (U := B.obj hS)).inverse)
+  h₁.comp (h₂.comp h₃)
 
 /-- `Λ` is fully faithful on algebraic spaces over a fixed algebraic space. -/
 def relocalizeSpacesPostFullyFaithful :
@@ -160,7 +163,7 @@ def relocalizeSpacesPostFullyFaithful :
     ((Functor.FullyFaithful.ofFullyFaithful (Over.post (X := X)
       (ObjectProperty.ι fun F : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u =>
         IsAlgebraicSpace B T hT F))).comp
-      (relocalizePresheafPostFullyFaithful B hT hS g X.1))
+      (relocalizePresheafPostFullyFaithful B hT hS g X.obj))
 
 /-- **The relocalization of spaces-étale sites is fully faithful.** -/
 def relocalizeSpacesEtaleFullyFaithful : (relocalizeSpacesEtale B hT hS g X).FullyFaithful :=

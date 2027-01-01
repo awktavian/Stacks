@@ -60,10 +60,10 @@ proof of Stacks 0D03. -/
 private theorem targetHypotheses_of_isInvertibleModule
     (hflat : IsFlat B S hS s.f.hom) (hfp : IsFinitePresentation B S hS s.f.hom)
     (hproper : IsProper B S hS s.f.hom) (T : s.SchemesOver)
-    (M : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (M : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hM : IsInvertibleModule (s.baseChange T) M) :
     M.IsFinitePresentationOnSite ∧
-      IsFlatOver B S hS (s.baseChange T).2 (baseChangeInclusion s.f T).hom M ∧
+      IsFlatOver B S hS (s.baseChange T).property (baseChangeInclusion s.f T).hom M ∧
       CoherentSituation.HasProperSupportOver (baseChangeInclusion s.f T) M := by
   have hp : IsLocallyOfFiniteType B S hS (baseChangeInclusion s.f T).hom :=
     isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
@@ -84,7 +84,7 @@ first part of the proof of Stacks 0D03.
 theorem isAffineFinitePresentationAlgebraicSpaceOver_isomHomSituation_isomFunctor
     (hflat : IsFlat B S hS s.f.hom) (hfp : IsFinitePresentation B S hS s.f.hom)
     (hproper : IsProper B S hS s.f.hom) (T : s.SchemesOver)
-    (L N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (L N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (hL : IsInvertibleModule (s.baseChange T) L) (hN : IsInvertibleModule (s.baseChange T) N) :
     IsAffineFinitePresentationAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj T.left)
       (s.isomHomSituation T L N hL hN).isomFunctor := by

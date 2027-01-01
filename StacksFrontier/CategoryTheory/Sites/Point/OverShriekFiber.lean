@@ -74,22 +74,22 @@ Well-definedness is the compatibility of these assignments with restriction, whi
 noncomputable def sigmaToPresheafFiber (x : Φ.fiber.obj U) :
     (Φ.over x).presheafFiber.obj G ⟶ Φ.presheafFiber.obj (presheaf G) :=
   (Φ.over x).presheafFiberDesc
-    (fun W w => ↾fun s => Φ.toPresheafFiber W.left w.1 (presheaf G) ⟨W.hom, s⟩)
+    (fun W w => ↾fun s => Φ.toPresheafFiber W.left w.val (presheaf G) ⟨W.hom, s⟩)
     (by
       intro W W' g w
       obtain ⟨V, ψ, rfl⟩ := Over.mk_surjective W
       obtain ⟨V', ψ', rfl⟩ := Over.mk_surjective W'
       ext s
       change
-        Φ.toPresheafFiber V w.1 (presheaf G) ⟨ψ, G.map g.op s⟩ =
-          Φ.toPresheafFiber V' (Φ.fiber.map g.left w.1) (presheaf G) ⟨ψ', s⟩
+        Φ.toPresheafFiber V w.val (presheaf G) ⟨ψ, G.map g.op s⟩ =
+          Φ.toPresheafFiber V' (Φ.fiber.map g.left w.val) (presheaf G) ⟨ψ', s⟩
       have key :
         (⟨g.left ≫ ψ', G.map (Over.homMk g.left rfl : Over.mk (g.left ≫ ψ') ⟶ Over.mk ψ').op s⟩ :
             Σ φ : V ⟶ U, G.obj (op (Over.mk φ))) =
           ⟨ψ, G.map g.op s⟩ :=
         sigmaMk_eq G s (Over.homMk g.left rfl : Over.mk (g.left ≫ ψ') ⟶ Over.mk ψ') g rfl
       rw [← key]
-      exact Φ.toPresheafFiber_w_apply g.left w.1 (presheaf G) ⟨ψ', s⟩)
+      exact Φ.toPresheafFiber_w_apply g.left w.val (presheaf G) ⟨ψ', s⟩)
 
 /-- The index map `(∐_{φ : V ⟶ U} G(V →φ U))_p ⟶ u(U)` of Stacks 04H4: "to each element
 `(V, y, φ, s)` of this colimit, we can assign `x = u(φ)(y) ∈ u(U)`".  It is well defined because
@@ -106,7 +106,7 @@ noncomputable def presheafFiberIndex : Φ.presheafFiber.obj (presheaf G) ⟶ Φ.
 lemma sigmaToPresheafFiber_apply (x : Φ.fiber.obj U) (W : Over U) (w : (Φ.over x).fiber.obj W)
     (s : G.obj (op W)) :
     sigmaToPresheafFiber Φ G x ((Φ.over x).toPresheafFiber W w G s) =
-      Φ.toPresheafFiber W.left w.1 (presheaf G) ⟨W.hom, s⟩ := by
+      Φ.toPresheafFiber W.left w.val (presheaf G) ⟨W.hom, s⟩ := by
   unfold sigmaToPresheafFiber
   exact
     ConcreteCategory.congr_hom ((Φ.over x).toPresheafFiber_presheafFiberDesc (P := G) _ _ W w) s
@@ -127,8 +127,8 @@ lemma presheafFiberIndex_sigmaToPresheafFiber (x : Φ.fiber.obj U)
   obtain ⟨W, w, s, rfl⟩ := (Φ.over x).toPresheafFiber_jointly_surjective (P := G) t
   rw [sigmaToPresheafFiber_apply]
   exact
-    (presheafFiberIndex_apply Φ G W.left w.1 ⟨W.hom, s⟩).trans
-      ((FunctorToTypes.mem_fromOverSubfunctor_iff _ _ _).1 w.2)
+    (presheafFiberIndex_apply Φ G W.left w.val ⟨W.hom, s⟩).trans
+      ((FunctorToTypes.mem_fromOverSubfunctor_iff _ _ _).1 w.property)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Each piece `G_{q_x} ⟶ (∐-presheaf)_p` is injective.  Both sides are filtered colimits of
@@ -149,7 +149,7 @@ lemma sigmaToPresheafFiber_injective (x : Φ.fiber.obj U) :
   · refine (FunctorToTypes.mem_fromOverSubfunctor_iff _ _ _).2 ?_
     dsimp only [Over.mk_hom, Over.mk_left] at hy' ⊢
     rw [Functor.map_comp_apply, hy']
-    exact (FunctorToTypes.mem_fromOverSubfunctor_iff _ _ _).1 w.2
+    exact (FunctorToTypes.mem_fromOverSubfunctor_iff _ _ _).1 w.property
   · exact Subtype.ext hy'
 
 /-- **Stacks 04H4 at the level of presheaves.**  The stalk at `p` of the coproduct presheaf

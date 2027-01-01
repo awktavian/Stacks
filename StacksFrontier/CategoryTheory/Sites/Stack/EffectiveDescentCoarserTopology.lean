@@ -166,16 +166,16 @@ lemma glueIso_pullback {V W Z Z' : 𝒮} {f : V ⟶ U} (hf : D.effectiveSieve f)
     have h₂ := ((D.effAlong hg).pullback (γ ≫ ε')
       (by rw [Category.assoc, Category.assoc, heq])).isHomLift f'' b hfb hb
     refine IsStronglyCartesian.ext p (γ ≫ ε')
-      (IsPreFibered.pullbackMap (D.effObj hg).2 (γ ≫ ε')) f'' ?_
+      (IsPreFibered.pullbackMap (D.effObj hg).property (γ ≫ ε')) f'' ?_
     -- the factorization through the threefold pullback
     have hmid : ((D.effAlong hf).pullback (γ ≫ ε) rfl).ζ f'' b hfb hb ≫
         Fiber.fiberInclusion.map (pullbackFiberCompIso' (D.effObj hf) ε γ (γ ≫ ε) rfl).inv ≫
-          IsPreFibered.pullbackMap (pullbackFiber p (D.effObj hf) ε).2 γ =
+          IsPreFibered.pullbackMap (pullbackFiber p (D.effObj hf) ε).property γ =
         ((D.effAlong hf).pullback ε rfl).ζ (f'' ≫ γ) b
           (by simpa [Category.assoc] using hfb) hb := by
       have h₃ := ((D.effAlong hf).pullback ε rfl).isHomLift (f'' ≫ γ) b
         (by simpa [Category.assoc] using hfb) hb
-      refine IsStronglyCartesian.ext p ε (IsPreFibered.pullbackMap (D.effObj hf).2 ε)
+      refine IsStronglyCartesian.ext p ε (IsPreFibered.pullbackMap (D.effObj hf).property ε)
         (f'' ≫ γ) ?_
       simp only [Category.assoc, pullbackFiberCompIso'_inv_fac, EffectiveAlong.pullback_ζ_fac]
     simp only [L, Iso.trans_hom, Iso.symm_hom, Functor.map_comp, Category.assoc,
@@ -206,19 +206,19 @@ effective. -/
 theorem isEffective_of_effectiveSieve_mem {J : GrothendieckTopology 𝒮} (hJK : J ≤ K)
     (hJ : HasEffectiveDescent p J) (hE : D.effectiveSieve ∈ J U) : D.IsEffective := by
   obtain ⟨x, ξ₀, hξcart₀, hξcompat₀⟩ := hJ _ hE (D.coarseGlueDatum hp hmor hR)
-  let ξ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : D.effectiveSieve f), (D.effObj hf).1 ⟶ x.1 := ξ₀
+  let ξ : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : D.effectiveSieve f), (D.effObj hf).val ⟶ x.val := ξ₀
   have hξcart : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : D.effectiveSieve f), p.IsHomLift f (ξ f hf) :=
     fun V f hf => (hξcart₀ f hf).toIsHomLift
   have hξcompat : ∀ ⦃V W Z : 𝒮⦄ ⦃f : V ⟶ U⦄ (hf : D.effectiveSieve f) ⦃g : W ⟶ U⦄
       (hg : D.effectiveSieve g) (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g),
       Fiber.fiberInclusion.map (D.glueIso hp hmor hR hf hg ε ε' heq).hom ≫
-          IsPreFibered.pullbackMap (D.effObj hg).2 ε' ≫ ξ g hg =
-        IsPreFibered.pullbackMap (D.effObj hf).2 ε ≫ ξ f hf :=
+          IsPreFibered.pullbackMap (D.effObj hg).property ε' ≫ ξ g hg =
+        IsPreFibered.pullbackMap (D.effObj hf).property ε ≫ ξ f hf :=
     fun _ _ _ _ hf _ hg ε ε' heq => hξcompat₀ hf hg ε ε' heq
   refine D.isEffective_of_restrict hmor (T := R ⊓ D.effectiveSieve) inf_le_left
     (K.intersection_covering hR (hJK _ hE)) ?_
   let ζx : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : (R ⊓ D.effectiveSieve).arrows f),
-      ((D.restrict (inf_le_left : R ⊓ D.effectiveSieve ≤ R)).obj f hf).1 ⟶ x.1 :=
+      ((D.restrict (inf_le_left : R ⊓ D.effectiveSieve ≤ R)).obj f hf).val ⟶ x.val :=
     fun V f hf => (D.effAlong ((Sieve.inter_apply f).mp hf).2).ζ (𝟙 V) f (Category.id_comp f)
       ((Sieve.inter_apply f).mp hf).1 ≫ ξ f ((Sieve.inter_apply f).mp hf).2
   have hlift : ∀ ⦃V : 𝒮⦄ (f : V ⟶ U) (hf : (R ⊓ D.effectiveSieve).arrows f),
@@ -245,15 +245,15 @@ theorem isEffective_of_effectiveSieve_mem {J : GrothendieckTopology 𝒮} (hJK :
         (D.effAlong hg₂).ζ (𝟙 Z ≫ ε') (ε ≫ f) e₂ hc ≫ ξ g hg₂ := by
       calc (D.effAlong hf₂).ζ (𝟙 Z ≫ ε) (ε ≫ f) e₁ hc ≫ ξ f hf₂
           = (((D.effAlong hf₂).pullback ε rfl).ζ (𝟙 Z) (ε ≫ f) (Category.id_comp _) hc ≫
-              IsPreFibered.pullbackMap (D.effObj hf₂).2 ε) ≫ ξ f hf₂ := by
+              IsPreFibered.pullbackMap (D.effObj hf₂).property ε) ≫ ξ f hf₂ := by
             rw [EffectiveAlong.pullback_ζ_fac]
         _ = ((D.effAlong hf₂).pullback ε rfl).ζ (𝟙 Z) (ε ≫ f) (Category.id_comp _) hc ≫
               Fiber.fiberInclusion.map (D.glueIso hp hmor hR hf₂ hg₂ ε ε' heq).hom ≫
-              IsPreFibered.pullbackMap (D.effObj hg₂).2 ε' ≫ ξ g hg₂ := by
+              IsPreFibered.pullbackMap (D.effObj hg₂).property ε' ≫ ξ g hg₂ := by
             rw [Category.assoc]
             exact congrArg (_ ≫ ·) hξc.symm
         _ = ((D.effAlong hg₂).pullback ε' heq.symm).ζ (𝟙 Z) (ε ≫ f) (Category.id_comp _) hc ≫
-              IsPreFibered.pullbackMap (D.effObj hg₂).2 ε' ≫ ξ g hg₂ := by
+              IsPreFibered.pullbackMap (D.effObj hg₂).property ε' ≫ ξ g hg₂ := by
             rw [← Category.assoc, hspec]
         _ = (D.effAlong hg₂).ζ (𝟙 Z ≫ ε') (ε ≫ f) e₂ hc ≫ ξ g hg₂ := by
             rw [← Category.assoc, EffectiveAlong.pullback_ζ_fac]
@@ -266,12 +266,12 @@ theorem isEffective_of_effectiveSieve_mem {J : GrothendieckTopology 𝒮} (hJK :
     have hcoc' := congrArg (Fiber.fiberInclusion.map ·) hcoc
     simp only [Functor.map_comp] at hcoc'
     change Fiber.fiberInclusion.map (D.iso hf₁ hg₁ ε ε' heq).hom ≫
-        IsPreFibered.pullbackMap (D.obj g hg₁).2 ε' ≫
+        IsPreFibered.pullbackMap (D.obj g hg₁).property ε' ≫
           ((D.effAlong hg₂).ζ (𝟙 W) g (Category.id_comp g) hg₁ ≫ ξ g hg₂) =
-      IsPreFibered.pullbackMap (D.obj f hf₁).2 ε ≫
+      IsPreFibered.pullbackMap (D.obj f hf₁).property ε ≫
         ((D.effAlong hf₂).ζ (𝟙 V) f (Category.id_comp f) hf₁ ≫ ξ f hf₂)
-    rw [← Category.assoc (IsPreFibered.pullbackMap (D.obj g hg₁).2 ε'), ← Eg,
-      ← Category.assoc (IsPreFibered.pullbackMap (D.obj f hf₁).2 ε), ← Ef]
+    rw [← Category.assoc (IsPreFibered.pullbackMap (D.obj g hg₁).property ε'), ← Eg,
+      ← Category.assoc (IsPreFibered.pullbackMap (D.obj f hf₁).property ε), ← Ef]
     simp only [Category.assoc]
     rw [hstar, ← Category.assoc (Fiber.fiberInclusion.map (D.iso hf₁ hg₁ ε ε' heq).hom),
       hcoc']
@@ -284,14 +284,14 @@ theorem nonempty_effectiveAlong_of_coarseGlueDatum (hRE : R ≤ D.effectiveSieve
     {c : V ⟶ U} {x : p.Fiber V} (A : (D.coarseGlueDatum hp hmor hR).EffectiveAlong c x) :
     Nonempty (D.EffectiveAlong c x) := by
   let ξ : ∀ ⦃Y : 𝒮⦄ (f : Y ⟶ V) (b : Y ⟶ U) (hfb : f ≫ c = b) (hb : D.effectiveSieve b),
-      (D.effObj hb).1 ⟶ x.1 := fun Y f b hfb hb => A.ζ f b hfb hb
+      (D.effObj hb).val ⟶ x.val := fun Y f b hfb hb => A.ζ f b hfb hb
   have hξcompat : ∀ ⦃Y Y' Z : 𝒮⦄ (f : Y ⟶ V) (b : Y ⟶ U) (hfb : f ≫ c = b)
       (hb : D.effectiveSieve b) (f' : Y' ⟶ V) (b' : Y' ⟶ U) (hfb' : f' ≫ c = b')
       (hb' : D.effectiveSieve b') (ε : Z ⟶ Y) (ε' : Z ⟶ Y') (heq : ε ≫ f = ε' ≫ f'),
       Fiber.fiberInclusion.map (D.glueIso hp hmor hR hb hb' ε ε'
           (by rw [← hfb, ← hfb', ← assoc, ← assoc, heq])).hom ≫
-        IsPreFibered.pullbackMap (D.effObj hb').2 ε' ≫ ξ f' b' hfb' hb' =
-      IsPreFibered.pullbackMap (D.effObj hb).2 ε ≫ ξ f b hfb hb :=
+        IsPreFibered.pullbackMap (D.effObj hb').property ε' ≫ ξ f' b' hfb' hb' =
+      IsPreFibered.pullbackMap (D.effObj hb).property ε ≫ ξ f b hfb hb :=
     fun _ _ _ f b hfb hb f' b' hfb' hb' ε ε' heq => A.compat f b hfb hb f' b' hfb' hb' ε ε' heq
   refine ⟨{
     ζ := fun Y f b hfb hb => (D.effAlong (hRE _ hb)).ζ (𝟙 Y) b (Category.id_comp b) hb ≫
@@ -316,15 +316,15 @@ theorem nonempty_effectiveAlong_of_coarseGlueDatum (hRE : R ≤ D.effectiveSieve
       (D.effAlong hg₂).ζ (𝟙 Z ≫ ε') (ε ≫ b) e₂ hc ≫ ξ f' b' hfb' hg₂ := by
     calc (D.effAlong hf₂).ζ (𝟙 Z ≫ ε) (ε ≫ b) e₁ hc ≫ ξ f b hfb hf₂
         = (((D.effAlong hf₂).pullback ε rfl).ζ (𝟙 Z) (ε ≫ b) (Category.id_comp _) hc ≫
-            IsPreFibered.pullbackMap (D.effObj hf₂).2 ε) ≫ ξ f b hfb hf₂ := by
+            IsPreFibered.pullbackMap (D.effObj hf₂).property ε) ≫ ξ f b hfb hf₂ := by
           rw [EffectiveAlong.pullback_ζ_fac]
       _ = ((D.effAlong hf₂).pullback ε rfl).ζ (𝟙 Z) (ε ≫ b) (Category.id_comp _) hc ≫
             Fiber.fiberInclusion.map (D.glueIso hp hmor hR hf₂ hg₂ ε ε' heqb).hom ≫
-            IsPreFibered.pullbackMap (D.effObj hg₂).2 ε' ≫ ξ f' b' hfb' hg₂ := by
+            IsPreFibered.pullbackMap (D.effObj hg₂).property ε' ≫ ξ f' b' hfb' hg₂ := by
           rw [Category.assoc]
           exact congrArg (_ ≫ ·) hξc.symm
       _ = ((D.effAlong hg₂).pullback ε' heqb.symm).ζ (𝟙 Z) (ε ≫ b) (Category.id_comp _) hc ≫
-            IsPreFibered.pullbackMap (D.effObj hg₂).2 ε' ≫ ξ f' b' hfb' hg₂ := by
+            IsPreFibered.pullbackMap (D.effObj hg₂).property ε' ≫ ξ f' b' hfb' hg₂ := by
           rw [← Category.assoc, hspec]
       _ = (D.effAlong hg₂).ζ (𝟙 Z ≫ ε') (ε ≫ b) e₂ hc ≫ ξ f' b' hfb' hg₂ := by
           rw [← Category.assoc, EffectiveAlong.pullback_ζ_fac]
@@ -337,12 +337,12 @@ theorem nonempty_effectiveAlong_of_coarseGlueDatum (hRE : R ≤ D.effectiveSieve
   have hcoc' := congrArg (Fiber.fiberInclusion.map ·) hcoc
   simp only [Functor.map_comp] at hcoc'
   change Fiber.fiberInclusion.map (D.iso hb hb' ε ε' heqb).hom ≫
-      IsPreFibered.pullbackMap (D.obj b' hb').2 ε' ≫
+      IsPreFibered.pullbackMap (D.obj b' hb').property ε' ≫
         ((D.effAlong hg₂).ζ (𝟙 Y') b' (Category.id_comp b') hb' ≫ ξ f' b' hfb' hg₂) =
-    IsPreFibered.pullbackMap (D.obj b hb).2 ε ≫
+    IsPreFibered.pullbackMap (D.obj b hb).property ε ≫
       ((D.effAlong hf₂).ζ (𝟙 Y) b (Category.id_comp b) hb ≫ ξ f b hfb hf₂)
-  rw [← Category.assoc (IsPreFibered.pullbackMap (D.obj b' hb').2 ε'), ← Eg,
-    ← Category.assoc (IsPreFibered.pullbackMap (D.obj b hb).2 ε), ← Ef]
+  rw [← Category.assoc (IsPreFibered.pullbackMap (D.obj b' hb').property ε'), ← Eg,
+    ← Category.assoc (IsPreFibered.pullbackMap (D.obj b hb).property ε), ← Ef]
   simp only [Category.assoc]
   rw [hstar, ← Category.assoc (Fiber.fiberInclusion.map (D.iso hb hb' ε ε' heqb).hom), hcoc']
 

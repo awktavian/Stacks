@@ -40,6 +40,9 @@ it:
 * [Stacks Project, Tag 0CZW](https://stacks.math.columbia.edu/tag/0CZW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -87,12 +90,12 @@ theorem tensorLeft_map_presheafSmul {O : Cᵒᵖ ⥤ CommRingCat.{w}}
     (f : (ringPresheaf O ⋙ forget RingCat).sections)
     (P : PresheafOfModules.{w} (ringPresheaf O)) :
     PresheafOfModules.tensorHom (O := O) (𝟙 F)
-        ((presheafSectionToEnd (ringPresheaf O) f).app P) =
-      (presheafSectionToEnd (ringPresheaf O) f).app
+        ((presheafSectionToEnd (ringPresheaf O) f).asHom.app P) =
+      (presheafSectionToEnd (ringPresheaf O) f).asHom.app
         (PresheafOfModules.tensorObj (O := O) F P) := by
   refine PresheafOfModules.tensorObj_hom_ext fun U x y ↦ ?_
   let r : ((ringPresheaf O).obj U) := f.val U
-  show x ⊗ₜ[(ringPresheaf O).obj U] (r • y) = r • (x ⊗ₜ[(ringPresheaf O).obj U] y)
+  change x ⊗ₜ[(ringPresheaf O).obj U] (r • y) = r • (x ⊗ₜ[(ringPresheaf O).obj U] y)
   rw [TensorProduct.tmul_smul]
 
 end Presheaf
@@ -112,16 +115,12 @@ theorem sheafTensorObj_map_globalSectionToEnd
     (f : ((commRingSheafToRingSheaf O).obj ⋙ forget RingCat).sections)
     (G : _root_.SheafOfModules.{w} (commRingSheafToRingSheaf O)) :
     ((SheafOfModules.Tensor.sheafTensor O).obj F).map
-        ((SheafOfModules.globalSectionToEnd (commRingSheafToRingSheaf O) f).app G) =
-      (SheafOfModules.globalSectionToEnd (commRingSheafToRingSheaf O) f).app
-        (((SheafOfModules.Tensor.sheafTensor O).obj F).obj G) := by
-  have h1 : PresheafOfModules.tensorHom (O := O.obj) (𝟙 F.val)
-        (((SheafOfModules.globalSectionToEnd (commRingSheafToRingSheaf O) f).app G).val) =
-      (presheafSectionToEnd (commRingSheafToRingSheaf O).obj f).app
-        (PresheafOfModules.tensorObj (O := O.obj) F.val G.val) :=
-    tensorLeft_map_presheafSmul (O := O.obj) F.val f G.val
-  exact (congrArg (PresheafOfModules.sheafification (𝟙 (commRingSheafToRingSheaf O).obj)).map
-    h1).trans (sheafification_map_presheafSmul (commRingSheafToRingSheaf O) f _)
+        ((SheafOfModules.globalSectionToEnd (commRingSheafToRingSheaf O) f).asHom.app G) =
+      (SheafOfModules.globalSectionToEnd (commRingSheafToRingSheaf O) f).asHom.app
+        (((SheafOfModules.Tensor.sheafTensor O).obj F).obj G) :=
+  (congrArg (SheafOfModules.Tensor.sheafification O).map
+    (tensorLeft_map_presheafSmul (O := O.obj) F.val f G.val)).trans
+      (SheafOfModules.Tensor.sheafification_map_presheafSmul f _)
 
 end Sheaf
 
@@ -139,20 +138,22 @@ function `x` on `T`, the map `𝒢 ⊗ f^*(h^♯ x)` is multiplication by `(f �
 `𝒢 ⊗ f^*M`. -/
 theorem tensorPullbackBifunctor_obj_map_globalSmul {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     {T : BigFppfOver B S hS} (h : Y ⟶ schemeSpace T)
-    (G : Modules.{u, u} B S hS X.1 X.2) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (G : Modules.{u, u} B S hS X.obj X.property) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
     ((tensorPullbackBifunctor f).obj G).map
         (globalSmul
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           (objectRingHom T h x) M) =
-      globalSmul ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      globalSmul ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))
         (objectRingHom T (f ≫ h) x)
         (((tensorPullbackBifunctor f).obj G).obj M) := by
   have hP : (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules =
       modulePullback B S hS f :=
     RingedToposHom.pullbackModules_eq_pullbackModules_toRingedToposModulesHom
       (smallEtaleRingedToposHom B S hS f)
-  show ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
+  change ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       (smallEtaleRingedTopos B S hS X).O).obj G).map
         ((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.map
           (globalSmul _ (pullbackToGlobalFunctions B S hS Y T h x) M)) =
@@ -177,14 +178,14 @@ theorem exists_representedAffineAssociated_map_smul_eq_globalSmul (U : BigFppfOv
           (r • 𝟙 (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
             Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) =
         globalSmul ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS (schemeSpace U).1 (schemeSpace U).2).O))
+            (smallEtaleRingedSite B S hS (schemeSpace U).obj (schemeSpace U).property).O))
           (objectRingHom U (𝟙 (schemeSpace U)) d)
           ((representedAffineAssociated B S hS U).obj
             (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
               Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) := by
   let hF := representedAffineAssociatedFullyFaithful B S hS U
   let e := hF.preimage (globalSmul ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS (schemeSpace U).1 (schemeSpace U).2).O))
+      (smallEtaleRingedSite B S hS (schemeSpace U).obj (schemeSpace U).property).O))
     (objectRingHom U (𝟙 (schemeSpace U)) d)
     ((representedAffineAssociated B S hS U).obj
       (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
@@ -193,7 +194,7 @@ theorem exists_representedAffineAssociated_map_smul_eq_globalSmul (U : BigFppfOv
   have he : e.hom 1 • 𝟙 (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) = e := by
     ext
-    show e.hom 1 • (1 : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) = e.hom 1
+    change e.hom 1 • (1 : Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) = e.hom 1
     rw [smul_eq_mul, mul_one]
   rw [he]
   exact hF.map_preimage _
@@ -203,7 +204,7 @@ sheaf, its inverse image is the structure sheaf, and tensoring with the structur
 identity. -/
 def tensorPullbackRepresentedAffineUnitIso (U : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U)] {X : AlgebraicSpaces B S hS}
-    (f : X ⟶ schemeSpace U) (G : Modules.{u, u} B S hS X.1 X.2) :
+    (f : X ⟶ schemeSpace U) (G : Modules.{u, u} B S hS X.obj X.property) :
     ((tensorPullbackBifunctor f).obj G).obj ((representedAffineAssociated B S hS U).obj
       (ModuleCat.of Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
         Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))) ≅ G :=

@@ -83,12 +83,12 @@ private instance : Nonempty (FGSubalgebra k A) := ⟨⟨⊥, Subalgebra.fg_bot�
 
 /-- Two finitely generated subalgebras are contained in a third, namely their join. -/
 private instance : IsDirected (FGSubalgebra k A) (· ≤ ·) :=
-  ⟨fun i j => ⟨⟨i.1 ⊔ j.1, i.2.sup j.2⟩,
+  ⟨fun i j => ⟨⟨i.val ⊔ j.val, i.property.sup j.property⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
 
 /-- The diagram of finitely generated `k`-subalgebras of `A` and the inclusions between them. -/
 private def subalgebraDiagram : FGSubalgebra k A ⥤ CommAlgCat.{u} k where
-  obj i := CommAlgCat.of k i.1
+  obj i := CommAlgCat.of k i.val
   map {i j} h := CommAlgCat.ofHom (Subalgebra.inclusion h.le)
   map_id i := by apply CommAlgCat.hom_ext; ext x; rfl
   map_comp {i j l} h g := by apply CommAlgCat.hom_ext; ext x; rfl
@@ -98,7 +98,7 @@ legs the inclusions into `A`. -/
 private def subalgebraCocone : Cocone (subalgebraDiagram k A) where
   pt := CommAlgCat.of k A
   ι :=
-    { app := fun i => CommAlgCat.ofHom (Subalgebra.val i.1)
+    { app := fun i => CommAlgCat.ofHom (Subalgebra.val i.val)
       naturality := by intro i j h; apply CommAlgCat.hom_ext; ext x; rfl }
 
 /-- The finitely generated `k`-subalgebras of `A` form a directed family. -/
@@ -232,10 +232,10 @@ public theorem exists_fg_subalgebra_descending_isCompact_open
     {k A : Type u} [CommRing k] [CommRing A] [Algebra k A]
     (X : Scheme.{u}) (f : X ⟶ Spec (CommRingCat.of k))
     (V : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A))) f).Opens)
-    (hV : IsCompact V.1) :
+    (hV : IsCompact V.carrier) :
     ∃ (A' : Subalgebra k A) (_ : A'.FG)
       (V' : (pullback (Spec.map (CommRingCat.ofHom (algebraMap k A'))) f).Opens),
-      IsCompact V'.1 ∧
+      IsCompact V'.carrier ∧
         ∃ p : pullback (Spec.map (CommRingCat.ofHom (algebraMap k A))) f ⟶
               pullback (Spec.map (CommRingCat.ofHom (algebraMap k A'))) f,
           p ≫ pullback.fst (Spec.map (CommRingCat.ofHom (algebraMap k A'))) f =
@@ -247,7 +247,7 @@ public theorem exists_fg_subalgebra_descending_isCompact_open
   obtain ⟨i, V', hV', hVeq⟩ := AlgebraicGeometry.exists_preimage_eq
     (baseChangeDiagram k A f) (baseChangeLimitCone k A f).cone
     (baseChangeLimitCone k A f).isLimit V hV
-  exact ⟨(i.unop : Subalgebra k A), i.unop.2, V', hV',
+  exact ⟨(i.unop : Subalgebra k A), i.unop.property, V', hV',
     (baseChangeLimitCone k A f).cone.π.app i, baseChangeLimitCone_π_comp_fst k A f i,
     baseChangeLimitCone_π_comp_snd k A f i, hVeq.symm⟩
 

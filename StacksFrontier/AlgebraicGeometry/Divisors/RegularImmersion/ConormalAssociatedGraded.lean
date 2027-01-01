@@ -73,7 +73,7 @@ lemma openGrPullback_negative_isZero (n : ℤ) (hn : n < 0) :
 section Closed
 
 variable (hcl : IsClosed (Set.range (openLift i U hsub).base))
-  (V : X.affineOpens) (hVU : V.1 ≤ U)
+  (V : X.affineOpens) (hVU : V.val ≤ U)
 
 include hcl hVU
 
@@ -82,7 +82,7 @@ include hcl hVU
 associated graded algebra over `i⁻¹V`. -/
 def openGrChartMap (n : ℕ) :
     ↥(chartIdeal i V ^ n) →+
-      ((openGrPullback i U hsub).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.1)) :=
+      ((openGrPullback i U hsub).piece (n : ℤ)).val.obj (op (i ⁻¹ᵁ V.val)) :=
   (AddEquiv.cast (M := fun W : Z.Opens =>
       ((openGrPullback i U hsub).piece (n : ℤ)).val.obj (op W))
     (openChart_preimage i U hsub V hVU)).toAddMonoidHom.comp
@@ -128,18 +128,18 @@ theorem openGrChartMap_surjective (n : ℕ) :
 theorem openGrChartMap_smul (n : ℕ) (r : Γ(X, V)) (a b : ↥(chartIdeal i V ^ n))
     (hb : (b : Γ(X, V)) = r * (a : Γ(X, V))) :
     openGrChartMap i U hsub hcl V hVU n b =
-      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.1)) from (i.app V).hom r) •
+      (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ V.val)) from (i.app V).hom r) •
         openGrChartMap i U hsub hcl V hVU n a := by
   have hba : b = r • a := by
     apply Subtype.ext
     rw [SetLike.val_smul, smul_eq_mul, hb]
   subst hba
   have hp : openPowerEquiv i U hsub hcl V hVU n (r • a) =
-      (show (U.toScheme).presheaf.obj (op (openChart U V hVU).1) from
+      (show (U.toScheme).presheaf.obj (op (openChart U V hVU).val) from
           openSectionEquiv U V hVU r) •
         openPowerEquiv i U hsub hcl V hVU n a := by
     refine Subtype.ext ?_
-    show openSectionEquiv U V hVU ((r • a : ↥(chartIdeal i V ^ n)) : Γ(X, V)) =
+    change openSectionEquiv U V hVU ((r • a : ↥(chartIdeal i V ^ n)) : Γ(X, V)) =
       openSectionEquiv U V hVU r * openSectionEquiv U V hVU (a : Γ(X, V))
     rw [SetLike.val_smul, smul_eq_mul, map_mul]
   rw [openGrChartMap_apply, openGrChartMap_apply, hp,
@@ -147,14 +147,14 @@ theorem openGrChartMap_smul (n : ℕ) (r : Γ(X, V)) (a b : ↥(chartIdeal i V ^
       (openSectionEquiv U V hVU r) (openPowerEquiv i U hsub hcl V hVU n a),
     sectionSmul_cast ((openGrPullback i U hsub).piece (n : ℤ))
       (openChart_preimage i U hsub V hVU)
-      (((openLift i U hsub).app (openChart U V hVU).1).hom (openSectionEquiv U V hVU r)),
+      (((openLift i U hsub).app (openChart U V hVU).val).hom (openSectionEquiv U V hVU r)),
     openChart_scalar_eq]
 
 /-- **The local presentation is multiplicative.** -/
 theorem openGrChartMap_mul (n m : ℕ) (a : ↥(chartIdeal i V ^ n)) (b : ↥(chartIdeal i V ^ m))
     (c : ↥(chartIdeal i V ^ (n + m))) (hc : (c : Γ(X, V)) = a * b) :
     openGrChartMap i U hsub hcl V hVU (n + m) c =
-      ((openGrPullback i U hsub).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.1))
+      ((openGrPullback i U hsub).mul (n : ℤ) (m : ℤ)).app (op (i ⁻¹ᵁ V.val))
         (openGrChartMap i U hsub hcl V hVU n a) (openGrChartMap i U hsub hcl V hVU m b) := by
   rw [openGrChartMap_apply, openGrChartMap_apply, openGrChartMap_apply,
     grPullbackMap_mul (openIdeal i U hsub) (openLift i U hsub) n m (openChart U V hVU)
@@ -167,7 +167,7 @@ theorem openGrChartMap_mul (n m : ℕ) (a : ↥(chartIdeal i V ^ n)) (b : ↥(ch
 /-- **The class of `1` is the graded unit.** -/
 theorem openGrChartMap_one (a : ↥(chartIdeal i V ^ 0)) (ha : (a : Γ(X, V)) = 1) :
     openGrChartMap i U hsub hcl V hVU 0 a =
-      (openGrPullback i U hsub).one.eval (op (i ⁻¹ᵁ V.1)) := by
+      (openGrPullback i U hsub).one.eval (op (i ⁻¹ᵁ V.val)) := by
   rw [openGrChartMap_apply,
     grPullbackMap_one (openIdeal i U hsub) (openLift i U hsub) (openChart U V hVU)
       (openPowerEquiv i U hsub hcl V hVU 0 a)
@@ -175,15 +175,15 @@ theorem openGrChartMap_one (a : ↥(chartIdeal i V ^ 0)) (ha : (a : Γ(X, V)) = 
   exact gradedOne_cast (openGrPullback i U hsub) (openChart_preimage i U hsub V hVU)
 
 /-- **The local presentations commute with restriction between charts.** -/
-theorem openGrChartMap_naturality (W : X.affineOpens) (hWU : W.1 ≤ U) (hWV : W.1 ≤ V.1)
-    (hZ : i ⁻¹ᵁ W.1 ≤ i ⁻¹ᵁ V.1) (n : ℕ)
+theorem openGrChartMap_naturality (W : X.affineOpens) (hWU : W.val ≤ U) (hWV : W.val ≤ V.val)
+    (hZ : i ⁻¹ᵁ W.val ≤ i ⁻¹ᵁ V.val) (n : ℕ)
     (a : ↥(chartIdeal i V ^ n)) (b : ↥(chartIdeal i W ^ n))
     (hb : (b : Γ(X, W)) = X.presheaf.map (homOfLE hWV).op (a : Γ(X, V))) :
     ((openGrPullback i U hsub).piece (n : ℤ)).val.map (homOfLE hZ).op
         (openGrChartMap i U hsub hcl V hVU n a) =
       openGrChartMap i U hsub hcl W hWU n b := by
-  have hZW : openLift i U hsub ⁻¹ᵁ (openChart U W hWU).1 ≤
-      openLift i U hsub ⁻¹ᵁ (openChart U V hVU).1 :=
+  have hZW : openLift i U hsub ⁻¹ᵁ (openChart U W hWU).val ≤
+      openLift i U hsub ⁻¹ᵁ (openChart U V hVU).val :=
     fun x hx => openChart_mono U V hVU W hWU hWV hx
   rw [openGrChartMap_apply, openGrChartMap_apply,
     ← moduleSectionMap_cast ((openGrPullback i U hsub).piece (n : ℤ))
@@ -245,9 +245,9 @@ theorem conormalIsoGrPullback_one (W : Z.Opens) :
 /-- The degree-`n` component of the identification over the preimage of a chart is the
 chartwise comparison. -/
 theorem conormalIsoGrPullback_hom_app_app (n : ℤ) (V : InnerChart U) :
-    ((conormalIsoGrPullback i U hsub hcl).hom.app n).val.app (op (i ⁻¹ᵁ V.1.1)) =
-      (chartCompareIsoInt i U hsub (conormalChartPresentation i U hsub hcl)
-        (openGrChartPresentation i U hsub hcl) V.1 V.2 n).hom :=
+    ((conormalIsoGrPullback i U hsub hcl).hom.app n).val.app (op (i ⁻¹ᵁ V.val.val)) =
+      (chartCompareIsoInt i U (conormalChartPresentation i U hsub hcl)
+        (openGrChartPresentation i U hsub hcl) V.val V.property n).hom :=
   gradedAlgebraIsoOfChartPresentations_hom_app_app i U hsub _ _ n V
 
 /-- **The two right-hand sides of Tag 0633 (1) agree**: the pullback of the Rees algebra and the

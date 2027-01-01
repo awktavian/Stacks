@@ -48,8 +48,8 @@ restriction map.**  The comparison `τ^*(f^*𝒜) ⟶ (f ∘ τ)^*𝒜` is the t
 map `f^*𝒜 ⟶ τ_*((f ∘ τ)^*𝒜)`, and the pullback of a global section is the unit applied to it. -/
 theorem pointComparison_app_val_app_pullbackSectionsHom
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1)
-    (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj)
+    (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') (n : ℤ)
     (a : ((zariskiReading T (etalePointAlgebra A T f)).piece n).val.obj (op ⊤)) :
     ((pointComparison A τ f f' hf).app n).val.app (op ⊤)
         (pullbackSectionsHom ((BigFppfOver.toScheme B S hS).map τ)
@@ -70,24 +70,25 @@ variable (t : RelativeProjSituation.{u, u})
 restriction map `(v'^*𝒜)_n ⟶ τ^*(v^*𝒜)_n` of the restriction datum sends the reading of `a|_{V'}`
 over `T'` to the pullback along `τ` of the reading of `a` over `T`. -/
 theorem pointRestrict_app_val_app_chartOpenReading
-    {V V' : SmallEtale t.site t.base t.containsBase t.space.1} (k : V' ⟶ V) (n : ℤ)
+    {V V' : SmallEtale t.site t.base t.containsBase t.space.obj} (k : V' ⟶ V) (n : ℤ)
     (a : (t.algebra.piece n).val.obj (op V)) :
-    ((pointRestrict k.hom.left V.1.hom V'.1.hom (CostructuredArrow.w k.hom)).app n).val.app
+    ((pointRestrict k.hom.left V.obj.hom V'.obj.hom (CostructuredArrow.w k.hom)).app n).val.app
         (op ⊤) (chartOpenReading t.algebra V' ⊤ n ((t.algebra.piece n).val.map k.op a)) =
       pullbackSectionsHom ((BigFppfOver.toScheme t.site t.base t.containsBase).map k.hom.left)
-        ((zariskiReading V.1.left (etalePointAlgebra t.algebra V.1.left V.1.hom)).piece n) ⊤ ⊤
+        ((zariskiReading V.obj.left (etalePointAlgebra t.algebra V.obj.left V.obj.hom)).piece n) ⊤ ⊤
         (le_preimage_top _ ⊤) (chartOpenReading t.algebra V ⊤ n a) := by
   have e1 := pointRestriction_chartOpenReading t.algebra n k ⊤ a
-  have e2 := pointComparison_app_val_app_pullbackSectionsHom t.algebra k.hom.left V.1.hom
-    V'.1.hom (CostructuredArrow.w k.hom) n (chartOpenReading t.algebra V ⊤ n a)
+  have e2 := pointComparison_app_val_app_pullbackSectionsHom t.algebra k.hom.left V.obj.hom
+    V'.obj.hom (CostructuredArrow.w k.hom) n (chartOpenReading t.algebra V ⊤ n a)
   have e3 := congrArg (fun m => m.val.app (op ⊤)
       (pullbackSectionsHom ((BigFppfOver.toScheme t.site t.base t.containsBase).map k.hom.left)
-        ((zariskiReading V.1.left (etalePointAlgebra t.algebra V.1.left V.1.hom)).piece n) ⊤ ⊤
+        ((zariskiReading V.obj.left (etalePointAlgebra t.algebra V.obj.left V.obj.hom)).piece n) ⊤ ⊤
         (le_preimage_top _ ⊤) (chartOpenReading t.algebra V ⊤ n a)))
     (@IsIso.hom_inv_id _ _ _ _ _
-      (isIso_pointComparisonUnital_app k.hom.left V.1.hom V'.1.hom (CostructuredArrow.w k.hom) n))
+      (isIso_pointComparisonUnital_app k.hom.left V.obj.hom V'.obj.hom
+          (CostructuredArrow.w k.hom) n))
   refine Eq.trans ?_ e3
-  refine congrArg (fun z => ((pointRestrict k.hom.left V.1.hom V'.1.hom
+  refine congrArg (fun z => ((pointRestrict k.hom.left V.obj.hom V'.obj.hom
     (CostructuredArrow.w k.hom)).app n).val.app (op ⊤) z) ?_
   exact (e1.symm.trans e2.symm)
 

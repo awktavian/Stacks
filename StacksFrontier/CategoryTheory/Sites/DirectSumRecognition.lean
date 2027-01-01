@@ -292,10 +292,10 @@ private lemma val_leg (h : Setup e) (q : Cocone D) (j : ι) (X : Cᵒᵖ)
 finite sums. -/
 private noncomputable def toVal (h : Setup e) (q : Cocone D) :
     (sumSubfunctor h).toFunctor ⟶ q.pt.obj ⋙ forget AddCommGrpCat.{v} where
-  app X := ↾fun s => val h q X s.1
+  app X := ↾fun s => val h q X s.val
   naturality {X Y} g := by
     ext s
-    exact val_map h q g s.2
+    exact val_map h q g s.property
 
 /-! ### The induced morphism -/
 
@@ -506,8 +506,8 @@ private lemma exists_cover_factoring {W : C} (hW : J.IsQuasiCompactObject W) {R 
     rw [PreZeroHypercover.sieve₀, Sieve.ofArrows, ← PreZeroHypercover.presieve₀,
       Presieve.presieve₀_preZeroHypercover, Sieve.generate_sieve]
     exact hR)
-  exact ⟨R.arrows.preZeroHypercover.restrictIndex (fun r : Set.range φ.s₀ => r.1),
-    hfin.to_subtype, fun r => r.1.2, 𝒱,
+  exact ⟨R.arrows.preZeroHypercover.restrictIndex (fun r : Set.range φ.s₀ => r.val),
+    hfin.to_subtype, fun r => r.val.property, 𝒱,
     { s₀ := fun b => ⟨φ.s₀ b, b, rfl⟩, h₀ := φ.h₀, w₀ := φ.w₀ }, h𝒱⟩
 
 end QcGeneralities
@@ -608,18 +608,18 @@ private def localSumSubgroup (X : Cᵒᵖ) : AddSubgroup (c.pt.obj.obj X) where
 private def localSumPresheaf : Cᵒᵖ ⥤ AddCommGrpCat.{v} where
   obj X := AddCommGrpCat.of (localSumSubgroup D c X)
   map {X Y} g := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨c.pt.obj.map g s.1,
-        ((finiteSumSubfunctor D c).sheafify J).map g s.2⟩
+    { toFun := fun s => ⟨c.pt.obj.map g s.val,
+        ((finiteSumSubfunctor D c).sheafify J).map g s.property⟩
       map_zero' := by ext; exact map_zero _
       map_add' := fun s s' => by ext; exact map_add _ _ _ }
   map_id X := by
     ext s
-    change c.pt.obj.map (𝟙 X) s.1 = s.1
-    exact congrArg (fun k => k s.1) (c.pt.obj.map_id X)
+    change c.pt.obj.map (𝟙 X) s.val = s.val
+    exact congrArg (fun k => k s.val) (c.pt.obj.map_id X)
   map_comp {X Y Z} g h := by
     ext s
-    change c.pt.obj.map (g ≫ h) s.1 = c.pt.obj.map h (c.pt.obj.map g s.1)
-    exact congrArg (fun k => k s.1) (c.pt.obj.map_comp g h)
+    change c.pt.obj.map (g ≫ h) s.val = c.pt.obj.map h (c.pt.obj.map g s.val)
+    exact congrArg (fun k => k s.val) (c.pt.obj.map_comp g h)
 
 /-- The underlying presheaf of sets of `localSumPresheaf` is the sheafification of the subpresheaf
 of finite subsums. -/
@@ -628,8 +628,8 @@ private def localSumUnderlyingIso :
       ((finiteSumSubfunctor D c).sheafify J).toFunctor :=
   NatIso.ofComponents
     (fun _ => Equiv.toIso
-      { toFun := fun s => ⟨s.1, s.2⟩
-        invFun := fun s => ⟨s.1, s.2⟩
+      { toFun := fun s => ⟨s.val, s.property⟩
+        invFun := fun s => ⟨s.val, s.property⟩
         left_inv := fun _ => Subtype.ext rfl
         right_inv := fun _ => Subtype.ext rfl })
     fun _ => by ext s; rfl
@@ -683,8 +683,8 @@ private lemma mem_localSumSubgroup (hc : IsColimit c) (X : Cᵒᵖ) (x : c.pt.ob
     exact legLift_comp D c k.as
   have h1 : (localSumInclusion D c).hom.app X (r.hom.app X x) = x := by
     simpa using hom_app_comp_eq hr X x
-  have h2 : (r.hom.app X x).1 ∈ localSumSubgroup D c X := (r.hom.app X x).2
-  rwa [show (r.hom.app X x).1 = x from h1] at h2
+  have h2 : (r.hom.app X x).val ∈ localSumSubgroup D c X := (r.hom.app X x).property
+  rwa [show (r.hom.app X x).val = x from h1] at h2
 
 end Subsheaf
 

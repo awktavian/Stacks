@@ -24,6 +24,8 @@ restriction to `W` of every homogeneous element over `U`, in every degree.
   `Stacks.AlgebraicGeometry.ChartCocycleRigidity.legEndo_val_app_top` with the three restricted
   sections given as sections of the three restricted modules, their relation to one section
   upstairs being two separate equations.
+* `Stacks.AlgebraicGeometry.ChartCocycleRigidity.legEndo_val_app_top_of_res_of_eq`: the same, with
+  the restricted sections along `p₂` and `p₃` given as restrictions of one section upstairs.
 * `Stacks.AlgebraicGeometry.ChartCocycleRigidity.restrictTwistIso_resDegreeSection`: one leg of the
   chain, with both sections encapsulated.
 * `Stacks.AlgebraicGeometry.ChartCocycleRigidity.legEndoChart_val_app_top`: the endomorphism of
@@ -38,10 +40,16 @@ forgetful functor, while `AlgebraicGeometry.Scheme.Modules.restrictFunctor` is i
 scheme's own `ringCatSheaf`. The two are definitionally equal, but identifying them underneath
 Tag 01NO's comparison applied to a written-out restricted global section is expensive for the
 elaborator. The identification is therefore made only in `resDegreeSection`, whose declared type
-is the comparison's domain, and in `legPairIso_resDegreeSection`, and the three legs of the
-assembly are instances of the one theorem `restrictTwistIso_resDegreeSection`. For the same reason
-`legEndo_val_app_top_of_res` takes the restricted sections as explicit arguments, and
-`legEndoChart_val_app_top` is stated with `legEndo` written out rather than with `cocycleEndo`.
+is the comparison's domain, and the three legs of the assembly are instances of the one theorem
+`restrictTwistIso_resDegreeSection`. For the same reason `legEndo_val_app_top_of_res` takes the
+restricted sections as explicit arguments, and `legEndoChart_val_app_top` is stated with `legEndo`
+written out rather than with `cocycleEndo`.
+
+The comparison of the two readings of the restriction along the composite,
+`legPairIso_hom_val_app_top`, equates a section of an iterated restriction with a section of a
+restriction of scalars. At concrete charts the kernel identifies those two types only by
+evaluating both restriction functors, so the assembly never states that comparison there: it
+enters through `legEndo_val_app_top_of_res_of_eq`, which applies it at the level of variables.
 
 ## References
 
@@ -65,8 +73,7 @@ open Stacks.AlgebraicGeometry.RelativeProjTwists
 
 namespace Stacks.AlgebraicGeometry.ChartCocycleRigidity
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -137,6 +144,33 @@ public theorem legEndo_val_app_top_of_res (hp : p₁ ≫ p₂ = p₃)
     (eqToHom (image_eq_image_image p₁ p₂ p₃ hp ⊤)) t) ?_
   exact Eq.trans (congrArg (e₁.hom.val.app (op ⊤)) (hstep.trans hmid.symm)) h₁
 
+/-- **The same, with the restricted sections along `p₂` and `p₃` given as restrictions of one
+global section upstairs**, so that their comparison by
+`Stacks.AlgebraicGeometry.ChartCocycleRigidity.legPairIso` is
+`Stacks.AlgebraicGeometry.ChartCocycleRigidity.legPairIso_hom_val_app_top` at the level of
+variables. At concrete charts that comparison is an equation between a section of an iterated
+restriction and a section of a restriction of scalars, whose types the kernel identifies only by
+evaluating both restriction functors. -/
+public theorem legEndo_val_app_top_of_res_of_eq (hp : p₁ ≫ p₂ = p₃)
+    {M : X.Modules} {N : Z.Modules} {L : Y.Modules}
+    (e₂ : (Scheme.Modules.restrictFunctor p₂).obj M ≅ N)
+    (e₁ : (Scheme.Modules.restrictFunctor p₁).obj N ≅ L)
+    (e₃ : (Scheme.Modules.restrictFunctor p₃).obj M ≅ L)
+    (j₁ : p₁ ''ᵁ (⊤ : Y.Opens) ⟶ ⊤) (j₂ : p₂ ''ᵁ (⊤ : Z.Opens) ⟶ ⊤)
+    (j₃ : p₃ ''ᵁ (⊤ : Y.Opens) ⟶ ⊤) {s : M.val.obj (op ⊤)}
+    (r₂ : ((Scheme.Modules.restrictFunctor p₂).obj M).val.obj (op ⊤))
+    (r₁ : ((Scheme.Modules.restrictFunctor p₁).obj N).val.obj (op ⊤))
+    (r₃ : ((Scheme.Modules.restrictFunctor p₃).obj M).val.obj (op ⊤))
+    (t' : N.val.obj (op ⊤)) (t : L.val.obj (op ⊤))
+    (h₂ : e₂.hom.val.app (op ⊤) r₂ = t')
+    (h₁ : e₁.hom.val.app (op ⊤) r₁ = t)
+    (h₃ : e₃.hom.val.app (op ⊤) r₃ = t)
+    (hr₂ : r₂ = M.val.map j₂.op s) (hr₃ : r₃ = M.val.map j₃.op s)
+    (hmid : r₁ = N.val.map j₁.op t') :
+    (legEndo p₁ p₂ p₃ hp e₂ e₁ e₃).val.app (op ⊤) t = t :=
+  legEndo_val_app_top_of_res p₁ p₂ p₃ hp e₂ e₁ e₃ j₁ r₂ r₁ r₃ t' t h₂ h₁ h₃
+    (legPairIso_hom_val_app_top p₁ p₂ p₃ hp j₁ j₂ j₃ hr₂ hr₃) hmid
+
 end Generic
 
 /-! ### The encapsulated restricted section of one inclusion of affine opens -/
@@ -165,14 +199,33 @@ public theorem resDegreeSection_eq (k : ℕ) (c : (A.grading U) k) :
         (degreeSection (A.grading U) k c) :=
   rfl
 
+/-- The defining equation of `resDegreeSection`, with the inclusion of opens a free argument: the
+form in which `Stacks.AlgebraicGeometry.ChartCocycleRigidity.restrictTwistIso_degreeSection` reads
+the restricted section. -/
+public theorem resDegreeSection_eq_map (k : ℕ) (c : (A.grading U) k)
+    (j : projInclusionMap A W U h hW hU ''ᵁ
+      (⊤ : (AlgebraicGeometry.Proj (A.grading W)).Opens) ⟶ ⊤) :
+    resDegreeSection A W U h hW hU k c =
+      (twistingSheaf (A.grading U) (k : ℤ) :
+          (AlgebraicGeometry.Proj (A.grading U)).Modules).val.map j.op
+        (degreeSection (A.grading U) k c) :=
+  rfl
+
 /-- **One leg of the chain.** Tag 01NO's chart-level comparison for an inclusion `W ⊆ U` of affine
 opens carries the encapsulated restricted homogeneous global section of a degree-`k` element to the
-homogeneous global section of its restriction. -/
+homogeneous global section of its restriction.
+
+The restricted section is unfolded by `resDegreeSection_eq_map` underneath the comparison, with
+the inclusion of opens and the comparison spelled as in
+`Stacks.AlgebraicGeometry.ChartCocycleRigidity.restrictTwistIso_degreeSection`, so that the kernel
+never compares two spellings of the section underneath the comparison. -/
 public theorem restrictTwistIso_resDegreeSection (k : ℕ) (c : (A.grading U) k) :
     (restrictTwistIso A W U h hW hU (k : ℤ)).hom.val.app (op ⊤)
         (resDegreeSection A W U h hW hU k c) =
-      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.2⟩ :=
-  restrictTwistIso_degreeSection A W U h hW hU k c (homOfLE le_top)
+      degreeSection (A.grading W) k ⟨A.res h c, (A.res h).map_mem c.property⟩ :=
+  (congrArg (fun x ↦ (restrictTwistIso A W U h hW hU (k : ℤ)).hom.val.app (op ⊤) x)
+    (resDegreeSection_eq_map A W U h hW hU k c (homOfLE le_top))).trans
+    (restrictTwistIso_degreeSection A W U h hW hU k c (homOfLE le_top))
 
 end Legs
 
@@ -188,29 +241,11 @@ variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (W W' U : S.Opens) (hWW' : 
 homogeneous global sections it determines. -/
 public theorem degreeSection_res_res (k : ℕ) (c : (A.grading U) k) :
     degreeSection (A.grading W) k
-        ⟨A.res hWW' (A.res hW'U c), (A.res hWW').map_mem ((A.res hW'U).map_mem c.2)⟩ =
-      degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.2⟩ :=
+        ⟨A.res hWW' (A.res hW'U c), (A.res hWW').map_mem ((A.res hW'U).map_mem c.property)⟩ =
+      degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.property⟩ :=
   congrArg (degreeSection (A.grading W) k) (res_res_subtype A W W' U hWW' hW'U hWU k c)
 
 include hWW' hW'U hWU hW hW' hU
-
-/-- **The two readings of the restriction from the chart of `U` to the chart of `W` agree on the
-encapsulated homogeneous global section** — directly, and through the chart of `W'`. -/
-public theorem legPairIso_resDegreeSection (k : ℕ) (c : (A.grading U) k) :
-    (legPairIso (projInclusionMap A W W' hWW' hW hW')
-          (projInclusionMap A W' U hW'U hW' hU) (projInclusionMap A W U hWU hW hU)
-          (RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU)
-          (twistingSheaf (A.grading U) (k : ℤ))).hom.val.app (op ⊤)
-        (resDegreeSection A W U hWU hW hU k c) =
-      ((Scheme.Modules.restrictFunctor (projInclusionMap A W' U hW'U hW' hU)).obj
-          (twistingSheaf (A.grading U) (k : ℤ))).val.map
-        (homOfLE (le_top (a := projInclusionMap A W W' hWW' hW hW' ''ᵁ ⊤))).op
-        (resDegreeSection A W' U hW'U hW' hU k c) :=
-  legPairIso_hom_val_app_top (projInclusionMap A W W' hWW' hW hW')
-    (projInclusionMap A W' U hW'U hW' hU) (projInclusionMap A W U hWU hW hU)
-    (RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU)
-    (homOfLE le_top) (homOfLE le_top) (homOfLE le_top)
-    (resDegreeSection_eq A W' U hW'U hW' hU k c) (resDegreeSection_eq A W U hWU hW hU k c)
 
 /-- **The assembly: Tag 01NO's comparison for the outer pair, cancelled against the two
 comparisons through the middle chart, fixes the homogeneous global section of a restricted
@@ -222,27 +257,27 @@ public theorem legEndoChart_val_app_top (k : ℕ) (c : (A.grading U) k) :
           (restrictTwistIso A W' U hW'U hW' hU (k : ℤ))
           (restrictTwistIso A W W' hWW' hW hW' (k : ℤ))
           (restrictTwistIso A W U hWU hW hU (k : ℤ))).val.app (op ⊤)
-        (degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.2⟩) =
-      degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.2⟩ :=
-  legEndo_val_app_top_of_res (projInclusionMap A W W' hWW' hW hW')
+        (degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.property⟩) =
+      degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.property⟩ :=
+  legEndo_val_app_top_of_res_of_eq (projInclusionMap A W W' hWW' hW hW')
     (projInclusionMap A W' U hW'U hW' hU) (projInclusionMap A W U hWU hW hU)
     (RelativeProjTwistGlue.projInclusionMap_comp A W W' U hWW' hW'U hW hW' hU)
     (restrictTwistIso A W' U hW'U hW' hU (k : ℤ))
     (restrictTwistIso A W W' hWW' hW hW' (k : ℤ))
     (restrictTwistIso A W U hWU hW hU (k : ℤ))
-    (homOfLE le_top)
+    (homOfLE le_top) (homOfLE le_top) (homOfLE le_top)
     (resDegreeSection A W' U hW'U hW' hU k c)
-    (resDegreeSection A W W' hWW' hW hW' k ⟨A.res hW'U c, (A.res hW'U).map_mem c.2⟩)
+    (resDegreeSection A W W' hWW' hW hW' k ⟨A.res hW'U c, (A.res hW'U).map_mem c.property⟩)
     (resDegreeSection A W U hWU hW hU k c)
-    (degreeSection (A.grading W') k ⟨A.res hW'U c, (A.res hW'U).map_mem c.2⟩)
-    (degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.2⟩)
+    (degreeSection (A.grading W') k ⟨A.res hW'U c, (A.res hW'U).map_mem c.property⟩)
+    (degreeSection (A.grading W) k ⟨A.res hWU c, (A.res hWU).map_mem c.property⟩)
     (restrictTwistIso_resDegreeSection A W' U hW'U hW' hU k c)
     ((restrictTwistIso_resDegreeSection A W W' hWW' hW hW' k
-        ⟨A.res hW'U c, (A.res hW'U).map_mem c.2⟩).trans
+        ⟨A.res hW'U c, (A.res hW'U).map_mem c.property⟩).trans
       (degreeSection_res_res A W W' U hWW' hW'U hWU k c))
     (restrictTwistIso_resDegreeSection A W U hWU hW hU k c)
-    (legPairIso_resDegreeSection A W W' U hWW' hW'U hWU hW hW' hU k c)
-    (resDegreeSection_eq A W W' hWW' hW hW' k ⟨A.res hW'U c, (A.res hW'U).map_mem c.2⟩)
+    (resDegreeSection_eq A W' U hW'U hW' hU k c) (resDegreeSection_eq A W U hWU hW hU k c)
+    (resDegreeSection_eq A W W' hWW' hW hW' k ⟨A.res hW'U c, (A.res hW'U).map_mem c.property⟩)
 
 end Chain
 

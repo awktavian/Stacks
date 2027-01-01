@@ -21,6 +21,9 @@ here the rank may vary, the sections over small enough affine charts being free 
 * `AlgebraicGeometry.Space.DescentStratum.isFlatOver_of_isFiniteLocallyFree`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -56,31 +59,31 @@ theorem flatPresieve_mem_topology {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 /-- **A finite locally free module has a flat chart stalk at every geometric point.** -/
 theorem exists_flat_chartZariskiModuleStalk_of_isFiniteLocallyFreeOnSite
-    {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.1 X.2)
+    {X : AlgebraicSpaces B S hS} (F : Modules.{u, u} B S hS X.obj X.property)
     (hqc : F.IsQuasicoherentOnSite) (hF : SheafOfModules.IsFiniteLocallyFreeOnSite F)
-    (x : GeometricPoint B S hS X.1) :
+    (x : GeometricPoint B S hS X.obj) :
     ∃ N : SmallEtaleNeighborhood x,
-      Module.Flat ↥(chartLocalRing B S hS X.1 N)
-        ↥(chartZariskiModuleStalk B S hS X.1 X.2 N F) := by
-  obtain ⟨N₀⟩ := (isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 x).nonempty
-  obtain ⟨V, f, hf, q, -⟩ := (etaleSitePoint B S hS X.1 x X.2).jointly_surjective
-    (Sieve.generate (fun (W : SmallEtale B S hS X.1) (_ : W ⟶ N₀.chart) =>
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) ∧
-        Module.Flat (chartRing B S hS X.1 X.2 W) (F.val.obj (op W))))
-    (flatPresieve_mem_topology X.2 F hF N₀.chart)
-    (show GeometricFiber B S hS X.1 x N₀.chart from ⟨N₀.point, N₀.point_comp⟩)
+      Module.Flat ↥(chartLocalRing B S hS X.obj N)
+        ↥(chartZariskiModuleStalk B S hS X.obj X.property N F) := by
+  obtain ⟨N₀⟩ := (isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property x).nonempty
+  obtain ⟨V, f, hf, q, -⟩ := (etaleSitePoint B S hS X.obj x X.property).jointly_surjective
+    (Sieve.generate (fun (W : SmallEtale B S hS X.obj) (_ : W ⟶ N₀.chart) =>
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) ∧
+        Module.Flat (chartRing B S hS X.obj X.property W) (F.val.obj (op W))))
+    (flatPresieve_mem_topology X.property F hF N₀.chart)
+    (show GeometricFiber B S hS X.obj x N₀.chart from ⟨N₀.point, N₀.point_comp⟩)
   obtain ⟨Z, g, -, ⟨haff, hflat⟩, -⟩ := hf
-  refine ⟨⟨Z, ((geometricFiber B S hS X.1 x).map g q).1,
-    ((geometricFiber B S hS X.1 x).map g q).2⟩, ?_⟩
+  refine ⟨⟨Z, ((geometricFiber B S hS X.obj x).map g q).val,
+    ((geometricFiber B S hS X.obj x).map g q).property⟩, ?_⟩
   exact flat_chartZariskiModuleStalk_of_flat_sections B S hS X F hqc _ haff hflat
 
 /-- **A finite locally free module is flat over the base of a flat morphism.** -/
 theorem isFlatOver_of_isFiniteLocallyFree {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsFlat B S hS f.hom) (E : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsFlat B S hS f.hom) (E : Modules.{u, u} B S hS X.obj X.property)
     (hE : SheafOfModules.IsFiniteLocallyFree E) :
-    IsFlatOver B S hS X.2 f.hom E := by
+    IsFlatOver B S hS X.property f.hom E := by
   have := isQuasicoherentOnSite_of_isFiniteLocallyFree E hE
-  have h₁ : IsFlatOver B S hS X.2 (𝟙 X : X ⟶ X).hom E :=
+  have h₁ : IsFlatOver B S hS X.property (𝟙 X : X ⟶ X).hom E :=
     isFlatOver_id_of_forall_exists_flat_chartZariskiModuleStalk B S hS E
       (exists_flat_chartZariskiModuleStalk_of_isFiniteLocallyFreeOnSite E inferInstance
         (Stacks.SheafOfModules.isFiniteLocallyFreeOnSite_of_isFiniteLocallyFree E hE))

@@ -68,6 +68,10 @@ along that equality.
 * [Stacks Project, Tag 08PA](https://stacks.math.columbia.edu/tag/08PA)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.pContinuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuous
+
 @[expose] public section
 
 open CategoryTheory
@@ -109,8 +113,8 @@ theorem sheaf_obj_mp_topology_eq {D : Type uD} [Category.{vD} D] {A : Type uA}
 /-- Transporting a morphism of ringed topoi along equalities of its source and target does not
 change its inverse image. Stated with `HEq` because the inverse image lives in a type that
 depends on the two ringed topoi. -/
-theorem heq_inverseImage_cast {X X' : AlgebraicGeometry.RingedTopos.{vD, uD, wA}}
-    {Y Y' : AlgebraicGeometry.RingedTopos.{vA, uA, wA}}
+theorem heq_inverseImage_cast {X X' : AlgebraicGeometry.RingedSite.{uD, vD, wA}}
+    {Y Y' : AlgebraicGeometry.RingedSite.{uA, vA, wA}}
     [X.J.HasSheafCompose (forget RingCat.{wA})] [Y.J.HasSheafCompose (forget RingCat.{wA})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]
@@ -124,8 +128,8 @@ theorem heq_inverseImage_cast {X X' : AlgebraicGeometry.RingedTopos.{vD, uD, wA}
 /-- Transporting a morphism of ringed topoi along equalities of its source and target keeps its
 inverse-image structure map a transport. -/
 theorem isTransport_fSharpInverseImageForget_cast
-    {X X' : AlgebraicGeometry.RingedTopos.{vD, uD, wA}}
-    {Y Y' : AlgebraicGeometry.RingedTopos.{vA, uA, wA}}
+    {X X' : AlgebraicGeometry.RingedSite.{uD, vD, wA}}
+    {Y Y' : AlgebraicGeometry.RingedSite.{uA, vA, wA}}
     [X.J.HasSheafCompose (forget RingCat.{wA})] [Y.J.HasSheafCompose (forget RingCat.{wA})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]
@@ -278,15 +282,15 @@ theorem isTransport_forget_sourceConstantRingSheafIso :
   exact ((Stacks.IsTransport.id _).app _).comp ((Stacks.IsTransport.eqToHom _).map _)
 
 /-- The ringed topos `(Sh(C), B̲)` in the inherited presentation. -/
-noncomputable def constantTotalRingedTopos : AlgebraicGeometry.RingedTopos.{v, u,
-    max w u u' v v'} where
+noncomputable def constantTotalRingedTopos :
+    AlgebraicGeometry.RingedSite.{u, v, max w u u' v v'} where
   C := C
   J := (functorSituation.{w} C C' f B).totalTopology
   O := constantTotalRingSheaf.{w} C C' f B
 
 /-- The ringed topos `(Sh(C'), B̲)` in the inherited presentation. -/
-noncomputable def constantSourceRingedTopos : AlgebraicGeometry.RingedTopos.{v', u',
-    max w u u' v v'} where
+noncomputable def constantSourceRingedTopos :
+    AlgebraicGeometry.RingedSite.{u', v', max w u u' v v'} where
   C := C'
   J := (functorSituation.{w} C C' f B).sourceTopology
   O := constantSourceRingSheaf.{w} C C' f B

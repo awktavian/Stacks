@@ -86,7 +86,7 @@ structure PolarizedFamily where
   /-- The polarization, a module on the total space. -/
   lineBundle : total.Modules
   /-- The polarization is invertible (Stacks 01CS). -/
-  invertible : SheafOfModules.IsInvertible total.presheaf total.ringCatSheaf.2 lineBundle
+  invertible : SheafOfModules.IsInvertible total.presheaf total.ringCatSheaf.property lineBundle
   /-- The polarization is relatively ample for the structure morphism (Stacks 01VH). -/
   relativelyAmple :
     letI := invertible

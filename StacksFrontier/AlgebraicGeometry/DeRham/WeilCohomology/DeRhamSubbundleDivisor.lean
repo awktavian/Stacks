@@ -58,7 +58,7 @@ namespace Stacks.DeRhamBaseChange
 /-- **On the class of an invertible module, `c₁^{dR}` is the de Rham first Chern class of the
 module.** -/
 theorem deRhamFirstChernClassPicard_picardClassOf {X S : Scheme.{u}} (p : X ⟶ S) (L : X.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     deRhamFirstChernClassPicard p (picardClassOf X L hL) =
       AlgebraicGeometry.SheafOfModules.deRhamCohomologyFirstChernClass (X := X.toRingedSpace)
         (Scheme.Hom.deRhamAlgebras p)
@@ -93,7 +93,7 @@ theorem evenDeRham_mul_of_eq_zero (a : evenDeRhamRing B D) (c : evenDeRhamCohomo
   refine Finset.sum_eq_zero fun n _ => ?_
   rw [DirectSum.of_mul_of]
   refine (congrArg (DirectSum.of (evenDeRhamCohomology B D) (n + 1)) ?_).trans (map_zero _)
-  show reindexDeRhamCohomology B D (two_mul_add_cast n 1)
+  change reindexDeRhamCohomology B D (two_mul_add_cast n 1)
     (deRhamCohomologyCup B D _ _ (a n) c) = 0
   rw [deRhamCohomologyCup_comm, h n]
   simp only [reindexDeRhamCohomology_zero, smul_zero]
@@ -107,7 +107,7 @@ global section of an invertible module `ℒ` on `P` whose zero scheme `D` is an 
 divisor for which the de Rham complex of log poles is defined over `S`. If every component of
 `a ∈ ⨁_n H^{2n}_{dR}(P/S)` restricts to zero on `D`, then `a · c₁^{dR}(ℒ) = 0`. -/
 theorem evenDeRham_mul_zeroScheme_eq_zero {P S : Scheme.{u}} (q : P ⟶ S) (L : P.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L)
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L)
     (s : L.sections)
     (hD : Stacks.Divisors.IsEffectiveCartierDivisor
       (@Stacks.Divisors.zeroScheme _ L hL (s.eval (.op ⊤))))
@@ -159,7 +159,7 @@ theorem evenDeRham_mul_subbundleDivisor_eq_zero {X B : Scheme.{u}} (p : X ⟶ B)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂ (r + 1 + 1))
     (L : (Stacks.Chow.bundle T.X₂).Modules)
     (hLinv : AlgebraicGeometry.SheafOfModules.IsInvertible (Stacks.Chow.bundle T.X₂).presheaf
-      (Stacks.Chow.bundle T.X₂).ringCatSheaf.2 L)
+      (Stacks.Chow.bundle T.X₂).ringCatSheaf.property L)
     (hdiv : IsSubbundleDivisorModule T hT hE2 hE3 L hLinv) (f' : Stacks.Chow.bundle T.X₃ ⟶ B)
     (w : @Stacks.Chow.GenuineChern.bundleEmbedding X T.X₂ T.X₃ hE2 hE3 T.g hT.epi_g ≫
       (Stacks.Chow.bundleProj T.X₂ ≫ p) = f' ≫ 𝟙 B)
@@ -219,7 +219,7 @@ theorem exists_isBundleEmbedding_deRhamDivisor (X : (QCQSScheme B).FullSubcatego
             (@Stacks.Chow.bundle ((toScheme B).obj X) T.X₂
               (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).presheaf
             (@Stacks.Chow.bundle ((toScheme B).obj X) T.X₂
-              (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).ringCatSheaf.2 L),
+              (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree).ringCatSheaf.property L),
           IsSubbundleDivisorModule T hT
               (bundleObject X T.X₂ (r + 1) hE).isFiniteLocallyFree
               (bundleObject X T.X₃ r hF).isFiniteLocallyFree L hLinv →
@@ -234,9 +234,9 @@ theorem exists_isBundleEmbedding_deRhamDivisor (X : (QCQSScheme B).FullSubcatego
                   (isInvertible_pullback_obj _ L hLinv))) = 0 := by
   refine ⟨bundleEmbeddingHom T hT r hF hE, isBundleEmbedding_bundleEmbeddingHom T hT r hF hE,
     fun L hLinv hdiv a ha => ?_⟩
-  let := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree T.X₂
+  let i₂ := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree T.X₂
     (r + 1 + 1) (hM := hE)
-  let := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree T.X₃
+  let i₃ := AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree T.X₃
     (r + 1) (hM := hF)
   have hid : (bundleObject X T.X₂ (r + 1) hE).iso.hom = 𝟙 _ := by
     simp only [BundleObject.iso, bundleObject, Iso.refl_hom]
@@ -248,8 +248,25 @@ theorem exists_isBundleEmbedding_deRhamDivisor (X : (QCQSScheme B).FullSubcatego
     picardClassOf_eq_of_iso _ _ _ _ _
       ((Scheme.Modules.pullbackCongr hid).app L ≪≫ (Scheme.Modules.pullbackId _).app L)
   rw [hc]
-  exact Stacks.DeRhamClopen.evenDeRham_mul_subbundleDivisor_eq_zero X.obj.hom T hT r hF hE L
-    hLinv hdiv _ _ a ha
+  -- Read the pullback and the first Chern class as
+  -- `Stacks.DeRhamClopen.evenDeRham_mul_subbundleDivisor_eq_zero` states them, over
+  -- `(toScheme B).obj X` and with the instances `i₂` and `i₃`, so that the closing `exact` meets
+  -- the same maps on both sides: unifying a map applied in one spelling with the map applied in
+  -- the other unfolds both through the realizations of de Rham cohomology.
+  have hpull : evenDeRhamPullback ((toScheme B).map (bundleEmbeddingHom T hT r hF hE))
+      (bundleObject X T.X₃ r hF).bundle.obj.hom (bundleObject X T.X₂ (r + 1) hE).bundle.obj.hom
+      (𝟙 B) (by rw [w (bundleEmbeddingHom T hT r hF hE), Category.comp_id]) =
+      evenDeRhamPullback (@Stacks.Chow.GenuineChern.bundleEmbedding _ T.X₂ T.X₃ _ _ T.g hT.epi_g)
+        (bundleObject X T.X₃ r hF).bundle.obj.hom (Stacks.Chow.bundleProj T.X₂ ≫ X.obj.hom) (𝟙 B)
+        ((w (bundleEmbeddingHom T hT r hF hE)).trans (Category.comp_id _).symm) :=
+    rfl
+  have hc₁ : deRhamFirstChernClassPicard (bundleObject X T.X₂ (r + 1) hE).bundle.obj.hom =
+      deRhamFirstChernClassPicard (Stacks.Chow.bundleProj T.X₂ ≫ X.obj.hom) :=
+    rfl
+  rw [hpull] at ha
+  rw [hc₁]
+  exact Stacks.DeRhamClopen.evenDeRham_mul_subbundleDivisor_eq_zero (X := (toScheme B).obj X)
+    (hE2 := i₂) (hE3 := i₃) X.obj.hom T hT r hF hE L hLinv hdiv _ _ a ha
 
 end Stacks.WeilCohomology.QCQSScheme
 

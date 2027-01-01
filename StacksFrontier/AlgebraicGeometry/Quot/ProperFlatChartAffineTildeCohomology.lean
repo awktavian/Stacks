@@ -32,15 +32,12 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- One standard-model line, scoped to this file: the base declarations
 -- `Deformation.Artin.derivedCohomology`, `Deformation.Artin.boundaryMap` and
 -- `AlgebraicGeometry.Space.smallEtaleTensorCohomology` are stated in the model
 -- `HasDerivedCategory.standard`.
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (A : Type u) [CommRing A] (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (toS : Spec (.of A) ⟶ S) (hA : B.Contains (Spec (.of A)))

@@ -84,7 +84,7 @@ private theorem isRationallyEquivalentToZero_imp (C D : ChowSituation.{u}) {X : 
     (h : ∀ (W : Scheme.{u}) (j : W ⟶ X) [IsClosedImmersion j],
       relativeDimension C.dimensionFunction (j ≫ p) =
         relativeDimension D.dimensionFunction (j ≫ q))
-    (k : ℤ) (a : CycleGroup C p k) (b : CycleGroup D q k) (hab : a.1 = b.1)
+    (k : ℤ) (a : CycleGroup C p k) (b : CycleGroup D q k) (hab : a.val = b.val)
     (ha : IsRationallyEquivalentToZero C p k a) :
     IsRationallyEquivalentToZero D q k b := by
   have hbase : relativeDimension C.dimensionFunction p =
@@ -110,7 +110,7 @@ theorem isRationallyEquivalentToZero_congr (C D : ChowSituation.{u}) {X : Scheme
     (h : ∀ (W : Scheme.{u}) (j : W ⟶ X) [IsClosedImmersion j],
       relativeDimension C.dimensionFunction (j ≫ p) =
         relativeDimension D.dimensionFunction (j ≫ q))
-    (k : ℤ) (a : CycleGroup C p k) (b : CycleGroup D q k) (hab : a.1 = b.1) :
+    (k : ℤ) (a : CycleGroup C p k) (b : CycleGroup D q k) (hab : a.val = b.val) :
     IsRationallyEquivalentToZero C p k a ↔ IsRationallyEquivalentToZero D q k b :=
   ⟨isRationallyEquivalentToZero_imp C D p q h k a b hab,
     isRationallyEquivalentToZero_imp D C q p (fun W j _ ↦ (h W j).symm) k b a hab.symm⟩

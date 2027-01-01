@@ -101,7 +101,7 @@ private lemma range_isOpenSubspace
   let Q := MorphismProperty.inverseImage (@AlgebraicGeometry.IsOpenImmersion.{u} :
     MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)
   have : Mono f.hom := mono_of_presheaf_isOpenImmersion hf
-  let U : Subfunctor Y.1 := Subfunctor.range f.hom
+  let U : Subfunctor Y.obj := Subfunctor.range f.hom
   have hUOpen : IsOpenImmersion B S hS U.ι := by
     let Q' := MorphismProperty.presheaf Q
     exact inv_asIso_toRange_comp f.hom ▸ MorphismProperty.RespectsIso.precomp Q'
@@ -186,30 +186,30 @@ private lemma isOpenImmersion_of_fpqcCovering
     IsOpenImmersion B S hS f.hom := by
   let f' (i : I) : AlgebraicSpaces.fiberProduct B S hS f (g i) ⟶ Yᵢ i :=
     ObjectProperty.homMk (Limits.pullback.snd f.hom (g i).hom)
-  let W' (i : I) : {W : Subfunctor (Yᵢ i).1 // IsOpenSubspace B S hS W} :=
+  let W' (i : I) : {W : Subfunctor (Yᵢ i).obj // IsOpenSubspace B S hS W} :=
     ⟨Subfunctor.range (f' i).hom, range_isOpenSubspace B S hS (f' i) (hbase i)⟩
-  have hW' (i : I) : (W' i).1 = (Subfunctor.range f.hom).preimage (g i).hom :=
+  have hW' (i : I) : (W' i).val = (Subfunctor.range f.hom).preimage (g i).hom :=
     range_pullbackSnd f.hom (g i).hom
   have hcompatible : ∀ i j,
-      (W' i).1.preimage (Limits.pullback.fst (g i).hom (g j).hom) =
-        (W' j).1.preimage (Limits.pullback.snd (g i).hom (g j).hom) := by
+      (W' i).val.preimage (Limits.pullback.fst (g i).hom (g j).hom) =
+        (W' j).val.preimage (Limits.pullback.snd (g i).hom (g j).hom) := by
     intro i j
     rw [hW', hW', ← Subfunctor.preimage_comp, ← Subfunctor.preimage_comp,
       Limits.pullback.condition]
   obtain ⟨W, hW, _⟩ :=
     existsUnique_openSubspace_of_fpqcCovering B S hS g hcover W' hcompatible
-  let Wsp : AlgebraicSpaces B S hS := ⟨W.1.toFunctor, W.2.1⟩
-  let wι : Wsp ⟶ Y := ObjectProperty.homMk W.1.ι
+  let Wsp : AlgebraicSpaces B S hS := ⟨W.val.toFunctor, W.property.1⟩
+  let wι : Wsp ⟶ Y := ObjectProperty.homMk W.val.ι
   let P₀ (i : I) := AlgebraicSpaces.fiberProduct B S hS (g i) wι
   let pW (i : I) : P₀ i ⟶ Wsp := ObjectProperty.homMk
     (Limits.pullback.snd (g i).hom wι.hom)
   have hpWcover : IsFpqcCovering B S hS (fun i => (pW i).hom) :=
     isFpqcCovering_pullback B S hS g wι hcover
   let W'sp (i : I) : AlgebraicSpaces B S hS :=
-    ⟨(W' i).1.toFunctor, (W' i).2.1⟩
-  let sqW (i : I) := isPullback_subfunctor_preimage W.1 (g i).hom
-  let ePre (i : I) : (W.1.preimage (g i).hom).toFunctor ≅ (P₀ i).obj :=
-    (sqW i).flip.isoIsPullback _ _ (IsPullback.of_hasPullback (g i).hom W.1.ι)
+    ⟨(W' i).val.toFunctor, (W' i).property.1⟩
+  let sqW (i : I) := isPullback_subfunctor_preimage W.val (g i).hom
+  let ePre (i : I) : (W.val.preimage (g i).hom).toFunctor ≅ (P₀ i).obj :=
+    (sqW i).flip.isoIsPullback _ _ (IsPullback.of_hasPullback (g i).hom W.val.ι)
   let eWP (i : I) : W'sp i ≅ P₀ i := ObjectProperty.isoMk _
     ((eqToIso (congrArg Subfunctor.toFunctor (hW i).symm)) ≪≫ ePre i)
   have (i : I) : Mono (f' i).hom := mono_of_presheaf_isOpenImmersion (hbase i)
@@ -221,18 +221,18 @@ private lemma isOpenImmersion_of_fpqcCovering
   have hlocal (i : I) : localMap i ≫ f = pW i ≫ wι := by
     have htoRangeInv := inv_asIso_toRange_comp (f' i).hom
     have hcast :
-        (eqToIso (congrArg Subfunctor.toFunctor (hW i).symm)).inv ≫ (W' i).1.ι =
-          (W.1.preimage (g i).hom).ι := by
+        (eqToIso (congrArg Subfunctor.toFunctor (hW i).symm)).inv ≫ (W' i).val.ι =
+          (W.val.preimage (g i).hom).ι := by
       simpa using (subfunctor_eqToHom_ι (hW i))
-    have heWPfst : (eWP i).inv.hom ≫ (W' i).1.ι =
-        Limits.pullback.fst (g i).hom W.1.ι := by
+    have heWPfst : (eWP i).inv.hom ≫ (W' i).val.ι =
+        Limits.pullback.fst (g i).hom W.val.ι := by
       change (ePre i).inv ≫
-          (eqToIso (congrArg Subfunctor.toFunctor (hW i).symm)).inv ≫ (W' i).1.ι =
-        Limits.pullback.fst (g i).hom W.1.ι
+          (eqToIso (congrArg Subfunctor.toFunctor (hW i).symm)).inv ≫ (W' i).val.ι =
+        Limits.pullback.fst (g i).hom W.val.ι
       rw [hcast]
       exact (sqW i).flip.isoIsPullback_inv_fst _ _
-        (IsPullback.of_hasPullback (g i).hom W.1.ι)
-    have hInvBase : (localInverse i).hom ≫ f.hom = (W' i).1.ι ≫ (g i).hom := by
+        (IsPullback.of_hasPullback (g i).hom W.val.ι)
+    have hInvBase : (localInverse i).hom ≫ f.hom = (W' i).val.ι ≫ (g i).hom := by
       change ((asIso (Subfunctor.toRange (f' i).hom)).inv ≫
         Limits.pullback.fst f.hom (g i).hom) ≫ f.hom = _
       calc
@@ -244,10 +244,10 @@ private lemma isOpenImmersion_of_fpqcCovering
         _ = ((asIso (Subfunctor.toRange (f' i).hom)).inv ≫
             Limits.pullback.snd f.hom (g i).hom) ≫ (g i).hom :=
           (Category.assoc _ _ _).symm
-        _ = (W' i).1.ι ≫ (g i).hom := congrArg (fun k => k ≫ (g i).hom) htoRangeInv
+        _ = (W' i).val.ι ≫ (g i).hom := congrArg (fun k => k ≫ (g i).hom) htoRangeInv
     apply ObjectProperty.hom_ext
     change ((eWP i).inv.hom ≫ (localInverse i).hom) ≫ f.hom =
-      Limits.pullback.snd (g i).hom W.1.ι ≫ W.1.ι
+      Limits.pullback.snd (g i).hom W.val.ι ≫ W.val.ι
     rw [Category.assoc, hInvBase, ← Category.assoc, heWPfst]
     exact Limits.pullback.condition
   let pT (i : I) : P₀ i ⟶ Yᵢ i := ObjectProperty.homMk
@@ -315,7 +315,7 @@ private lemma isOpenImmersion_of_fpqcCovering
         rw [hdescentLocal]
       _ = (swapIso i).hom ≫ qX' i := by rw [hcancel]
       _ = qX i := ObjectProperty.hom_ext _ (Limits.pullbackSymmetry_hom_comp_fst (g i).hom f.hom)
-  have : Mono wι := (ObjectProperty.ι _).mono_of_mono_map (inferInstanceAs (Mono W.1.ι))
+  have : Mono wι := (ObjectProperty.ι _).mono_of_mono_map (inferInstanceAs (Mono W.val.ι))
   have hxLocalBase (i : I) : xLocal i ≫ wι = qX i ≫ f := by
     rw [← hdescentBase, ← Category.assoc, hxLocal]
   have hxCompatible : ∀ i j,
@@ -360,7 +360,7 @@ private lemma isOpenImmersion_of_fpqcCovering
       (BigFppfOver.toScheme B S hS))
   have : Q.RespectsIso := inferInstance
   have hopen : Q (inverseMap.hom ≫ wι.hom) :=
-    MorphismProperty.RespectsIso.precomp Q inverseMap.hom wι.hom W.2.2
+    MorphismProperty.RespectsIso.precomp Q inverseMap.hom wι.hom W.property.2
   change Q f.hom
   rw [← hinverseBase]
   exact hopen

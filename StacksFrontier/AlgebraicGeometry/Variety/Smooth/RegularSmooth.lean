@@ -81,14 +81,14 @@ theorem smooth_of_isRegular_over_perfectField {k : Type u} [Field k] [PerfectFie
       ((Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.isField (Field.toIsField k)).toField
     have : PerfectField Γ(Spec (.of k), ⊤) :=
       PerfectField.of_ringEquiv (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.symm
-    let _ : Algebra Γ(Spec (.of k), ⊤) Γ(X, (U x).1) :=
-      (f.appLE ⊤ (U x).1 le_top).hom.toAlgebra
-    have : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, (U x).1) :=
-      f.finiteType_appLE (isAffineOpen_top _) (U x).2 le_top
-    have : Algebra.FinitePresentation Γ(Spec (.of k), ⊤) Γ(X, (U x).1) :=
+    let _ : Algebra Γ(Spec (.of k), ⊤) Γ(X, (U x).val) :=
+      (f.appLE ⊤ (U x).val le_top).hom.toAlgebra
+    have : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, (U x).val) :=
+      f.finiteType_appLE (isAffineOpen_top _) (U x).property le_top
+    have : Algebra.FinitePresentation Γ(Spec (.of k), ⊤) Γ(X, (U x).val) :=
       Algebra.FinitePresentation.of_finiteType.mp ‹_›
-    have : IsRegularRing Γ(X, (U x).1) := hreg x
-    exact smooth_of_isRegularRing Γ(Spec (.of k), ⊤) Γ(X, (U x).1)
+    have : IsRegularRing Γ(X, (U x).val) := hreg x
+    exact smooth_of_isRegularRing Γ(Spec (.of k), ⊤) Γ(X, (U x).val)
 
 /-- Over a perfect field, a scheme locally of finite type is regular exactly when its structure
 morphism is smooth. -/

@@ -151,7 +151,7 @@ theorem exists_isSeparated_stage_of_siteContainsBaseChangeLimits
   have hV₀qs : IsAbsolutelyQuasiSeparated B S hS hZ V₀ :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hV₀
       (isAbsolutelyQuasiSeparated_pullback B S hS hZ _ _ hyU hyU hY₀ hyUqs hyUqs)
-      (isQuasiSeparated_of_mono B S hS hpb₁.isoPullback.hom inferInstance)
+      (isQuasiSeparated_of_mono B S hS hpb₁.isoPullback.hom (IsIso.mono_of_iso _))
   -- the base change of the relative diagonal of `f₀` along the cover
   let Δ₀ := relativeDiagonal.{u, u, u + 1} B S hS 𝒳₀.val
     (algebraicSpaceStack.{u, w} B S hS Y₀ hY₀).val f₀.hom
@@ -249,7 +249,7 @@ theorem exists_isSeparated_stage_of_siteContainsBaseChangeLimits
   refine (key (D.algebraicSpace i) qi).2 ?_
   let t : D.system.obj (op i) ⟶ D.system.obj (op j₀) := D.system.map (homOfLE hi).op
   have hq : t ≫ D'.baseAtToInitial j₀ h₀ = qi := by
-    show D.system.map _ ≫ D.system.map _ = D.system.map _
+    change D.system.map _ ≫ D.system.map _ = D.system.map _
     rw [← D.system.map_comp]
     exact congrArg D.system.map (Subsingleton.elim _ _)
   exact isProper_of_baseChange_of_comp hT₀ hV₀ hY₀ (D.algebraicSpace j₀)

@@ -121,10 +121,10 @@ theorem exists_punctures [IsAffine X] (hj : j ≫ fbar = f) (r : ℕ)
   have : Nonempty ↥(Set.range j.base)ᶜ := (nonempty_compl_range k f fbar j hj).to_subtype
   obtain ⟨r', rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (hr ▸ Nat.card_pos.ne')
   let e : ↥(Set.range j.base)ᶜ ≃ Fin (r' + 1) := (Finite.equivFin _).trans (finCongr hr)
-  refine ⟨r', rfl, fun i => (e.symm i).1, Subtype.val_injective.comp e.symm.injective,
-    fun y => ⟨fun hy => ⟨e ⟨y, hy⟩, by simp⟩, ?_⟩, fun i => hgen _ (e.symm i).2⟩
+  refine ⟨r', rfl, fun i => (e.symm i).val, Subtype.val_injective.comp e.symm.injective,
+    fun y => ⟨fun hy => ⟨e ⟨y, hy⟩, by simp⟩, ?_⟩, fun i => hgen _ (e.symm i).property⟩
   rintro ⟨i, rfl⟩
-  exact (e.symm i).2
+  exact (e.symm i).property
 
 include f in
 /-- **`Pic(X)` is `n`-divisible** when `Pic⁰(X̄)` is: `Pic(X)` is a quotient of `Pic(X̄)` in
@@ -192,13 +192,13 @@ theorem nonempty_ker_etaleH1RootsOfUnityToPicardNTorsion_addEquiv (hn : IsUnit (
 def torsionEquivCurvePicardDegreeZeroTorsion {Xbar : Scheme.{u}} (fbar : Xbar ⟶ Spec (.of k))
     [IsCurve k fbar] [IsProjectiveVariety k fbar] (hn : n ≠ 0) :
     ↥(torsion n (schemePicard Xbar)) ≃+ ↥(curvePicardDegreeZeroTorsion k Xbar fbar n) where
-  toFun t := ⟨⟨t.1, by
-      have h := congrArg (curvePicardDegree k Xbar fbar) (AddMonoidHom.mem_ker.1 t.2)
+  toFun t := ⟨⟨t.val, by
+      have h := congrArg (curvePicardDegree k Xbar fbar) (AddMonoidHom.mem_ker.1 t.property)
       simp only [AddMonoidHom.smul_apply, AddMonoidHom.id_apply, map_nsmul, map_zero,
         smul_eq_zero, hn, false_or] at h
       exact h⟩,
-      Subtype.ext (AddMonoidHom.mem_ker.1 t.2)⟩
-  invFun s := ⟨s.1.1, AddMonoidHom.mem_ker.2 (congrArg Subtype.val s.2)⟩
+      Subtype.ext (AddMonoidHom.mem_ker.1 t.property)⟩
+  invFun s := ⟨s.val.val, AddMonoidHom.mem_ker.2 (congrArg Subtype.val s.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -215,7 +215,7 @@ theorem nonempty_etaleH1RootsOfUnity_affineCurve_of_jacobian (hn : IsUnit (n : k
       (Fin (2 * genus fbar) → ZMod n))) :
     Nonempty (Sheaf.H (kummerSmallEtale B X hX n).X₁ 1 ≃+
       (Fin (2 * genus fbar + r - 1) → ZMod n)) := by
-  have hn0 : n ≠ 0 := ne_zero_of_isUnit_natCast k X f n hn
+  have hn0 : n ≠ 0 := ne_zero_of_isUnit_natCast k n hn
   have : NeZero n := ⟨hn0⟩
   have : IsNoetherian X := AffineCurveRankData.isNoetherian k f
   have : IsNoetherian Xbar := AffineCurveRankData.isNoetherian k fbar

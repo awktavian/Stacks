@@ -30,11 +30,11 @@ cover `Q ×_X U`. The neighbourhood is the one supplied by the sheet data of the
 morphism `V ×_X U ⟶ V`, and the morphisms `Q ⟶ U` are its sheets read as `Q`-points of `U`.
 When `U ⟶ X` is finite locally free of rank `d` there are exactly `d` of them. -/
 public theorem exists_smallEtaleArrows_cover_natCard
-    (V : SmallEtale B X hX) (x : V.obj.left.1) :
+    (V : SmallEtale B X hX) (x : V.obj.left.obj) :
     ∃ (Q : SmallEtale B X hX) (q : Q ⟶ V),
       x ∈ Set.range (B.inclusion.map q.hom.left) ∧
       ∃ (ι : Type u) (_ : Finite ι) (φ : ι → (Q ⟶ U)),
-        (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.1,
+        (∀ z : ((smallEtaleBaseChange B U.obj.hom).obj Q).obj.left.obj,
             ∃ i, z ∈ Set.range (B.inclusion.map
               (smallEtaleLiftGraph B X hX U Q (φ i)).hom.left)) ∧
         Pairwise (fun i j => smallEtaleArrowsDisjoint B X hX U Q (φ i) (φ j)) ∧
@@ -56,7 +56,7 @@ public theorem exists_smallEtaleArrows_cover_natCard
   let q₀ : B.obj N hN ⟶ V.obj.left := ObjectProperty.homMk g
   let Q : SmallEtale B X hX :=
     ⟨Over.mk (q₀ ≫ V.obj.hom), by
-      show Etale (g ≫ B.inclusion.map V.obj.hom)
+      change Etale (g ≫ B.inclusion.map V.obj.hom)
       infer_instance⟩
   let q : Q ⟶ V := ObjectProperty.homMk (Over.homMk q₀ rfl)
   let α : pullback Q.obj.hom U.obj.hom ⟶ pullback V.obj.hom U.obj.hom :=

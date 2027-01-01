@@ -120,6 +120,16 @@ universe u w
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_PointedFlatDiagram :
+    Limits.HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_PointedFlatDiagram
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    Limits.HasLimit (Limits.cospan f g) :=
+  Limits.HasLimitsOfShape.has_limit _
+
 /-- Cancelling the inverse of an isomorphism at the end of a threefold composite. This is a
 general fact about categories, recorded because the hom-categories of the 2-category of
 categories fibred in groupoids over the big fppf site of `S` are reached through an induced
@@ -183,7 +193,7 @@ private theorem isFlatAt_of_comp {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   let _ : Algebra A M := α.toAlgebra
   let _ : Algebra C M := γ.toAlgebra
   let _ : IsScalarTower C A M := IsScalarTower.of_algebraMap_smul fun c n => by
-    show α (β c) • n = γ c • n
+    change α (β c) • n = γ c • n
     rw [RingHom.congr_fun hαγ c]
     rfl
   have : IsLocalRing A := Space.isLocalRing_etaleLocalRing B S hS Y hY ybar
@@ -206,7 +216,7 @@ private theorem schemeIsFlatAt_comp_of_isIso {P Q A : Scheme.{u}} (e : P ⟶ Q) 
     rw [CommRingCat.hom_comp]
     exact (RingHom.Flat.comp_iff_of_bijective_left hbij).mpr hflat
   have heq := congrArg CommRingCat.Hom.hom (Scheme.Hom.stalkMap_comp e q t)
-  show ((e ≫ q).stalkMap t).hom.Flat
+  change ((e ≫ q).stalkMap t).hom.Flat
   exact heq ▸ hcomp
 
 /-- **Base change of flatness at a point, for morphisms of schemes.** In a cartesian square the
@@ -246,8 +256,8 @@ is not formalized in this development, and this is only the unexported ingredien
 equivalence of **Stacks 0CIC** needs. -/
 private theorem isFlatAt_of_isPullback
     {X₁ X₀ Y₁ Y₀ : AlgebraicSpaces B S hS} {g' : X₁ ⟶ X₀} {f' : X₁ ⟶ Y₁} {f : X₀ ⟶ Y₀}
-    {g : Y₁ ⟶ Y₀} (sq : IsPullback g' f' f g) (x' : Space.points B S hS X₁.1)
-    (hf : Space.IsFlatAt B S hS f.hom (Space.pointsMap B S hS X₁.1 g'.hom x')) :
+    {g : Y₁ ⟶ Y₀} (sq : IsPullback g' f' f g) (x' : Space.points B S hS X₁.obj)
+    (hf : Space.IsFlatAt B S hS f.hom (Space.pointsMap B S hS X₁.obj g'.hom x')) :
     Space.IsFlatAt B S hS f'.hom x' := by
   classical
   have _ : (MorphismProperty.inverseImage
@@ -263,7 +273,7 @@ private theorem isFlatAt_of_isPullback
     Space.exists_compatible_etale_charts B S hS f g
   let eAs : X₁ ≅ AlgebraicSpaces.fiberProduct B S hS f g :=
     sq.isoIsPullback _ _ (AlgebraicSpaces.isPullback_fiberProduct B S hS f g)
-  let e : X₁.1 ≅ Limits.pullback f.hom g.hom :=
+  let e : X₁.obj ≅ Limits.pullback f.hom g.hom :=
     { hom := eAs.hom.hom
       inv := eAs.inv.hom
       hom_inv_id := congrArg (fun k => k.hom) eAs.hom_inv_id
@@ -293,12 +303,12 @@ private theorem isFlatAt_of_isPullback
   obtain ⟨z, hz⟩ :=
     (Space.surjective_iff_surjective_pointsMap B S hS (Limits.pullback f.hom g.hom)
       (isAlgebraicSpace_pullback B S hS f.hom g.hom X₀.property Y₁.property Y₀.property)
-      U' c).mp hcSurj (Space.pointsMap B S hS X₁.1 e.hom x')
+      U' c).mp hcSurj (Space.pointsMap B S hS X₁.obj e.hom x')
   obtain ⟨r, rfl⟩ := Quot.exists_rep z
   have hz' : Space.pointsMap B S hS (yoneda.obj U') c (r.class B S hS (yoneda.obj U')) =
-      Space.pointsMap B S hS X₁.1 e.hom x' := hz
+      Space.pointsMap B S hS X₁.obj e.hom x' := hz
   let chartF : Space.EtaleChartAtPoint B S hS f.hom
-      (Space.pointsMap B S hS X₁.1 g'.hom x') :=
+      (Space.pointsMap B S hS X₁.obj g'.hom x') :=
     { U := U
       V := V
       a := a ≫ Limits.pullback.snd v f.hom
@@ -324,9 +334,9 @@ private theorem isFlatAt_of_isPullback
               (Space.pointsMap B S hS (yoneda.obj U') c
                 (r.class B S hS (yoneda.obj U'))) := rfl
         have h₃ : Space.pointsMap B S hS (Limits.pullback f.hom g.hom)
-            (Limits.pullback.fst f.hom g.hom) (Space.pointsMap B S hS X₁.1 e.hom x') =
-            Space.pointsMap B S hS X₁.1 (e.hom ≫ Limits.pullback.fst f.hom g.hom) x' :=
-          (congrFun (Space.pointsMap_comp B S hS X₁.1 e.hom
+            (Limits.pullback.fst f.hom g.hom) (Space.pointsMap B S hS X₁.obj e.hom x') =
+            Space.pointsMap B S hS X₁.obj (e.hom ≫ Limits.pullback.fst f.hom g.hom) x' :=
+          (congrFun (Space.pointsMap_comp B S hS X₁.obj e.hom
             (Limits.pullback.fst f.hom g.hom)) x').symm
         rw [h₁, ← hcX, h₂, hz', h₃, heFst] }
   let chartF' : Space.EtaleChartAtPoint B S hS f'.hom x' :=
@@ -348,13 +358,13 @@ private theorem isFlatAt_of_isPullback
               (Space.pointsMap B S hS (yoneda.obj U') c
                 (r.class B S hS (yoneda.obj U'))) := rfl
         have h₂ : Space.pointsMap B S hS (Limits.pullback f.hom g.hom) e.inv
-            (Space.pointsMap B S hS X₁.1 e.hom x') =
-            Space.pointsMap B S hS X₁.1 (e.hom ≫ e.inv) x' :=
-          (congrFun (Space.pointsMap_comp B S hS X₁.1 e.hom e.inv) x').symm
+            (Space.pointsMap B S hS X₁.obj e.hom x') =
+            Space.pointsMap B S hS X₁.obj (e.hom ≫ e.inv) x' :=
+          (congrFun (Space.pointsMap_comp B S hS X₁.obj e.hom e.inv) x').symm
         rw [h₁, hz', h₂, e.hom_inv_id, Space.pointsMap_id, id_eq] }
   have hsource : chartF.sourcePoint B S hS =
       (BigFppfOver.toScheme B S hS).map pU (chartF'.sourcePoint B S hS) := by
-    show ((BigFppfOver.toScheme B S hS).map (r.value ≫ pU))
+    change ((BigFppfOver.toScheme B S hS).map (r.value ≫ pU))
         (IsLocalRing.closedPoint r.carrier) =
       (BigFppfOver.toScheme B S hS).map pU
         (((BigFppfOver.toScheme B S hS).map r.value) (IsLocalRing.closedPoint r.carrier))
@@ -407,7 +417,7 @@ private theorem hasPropertyOnSomeSmoothDiagram_associatedMap_iff
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G) (f : F ⟶ G) :
     Stack.HasPropertyOnSomeSmoothDiagram B S hS (fun _ _ g => Space.IsFlat B S hS g)
-        (Stack.associatedMap B S hS f).1 ↔
+        (Stack.associatedMap B S hS f).val ↔
       Space.IsFlat B S hS f := by
   refine Iff.trans (Stack.hasPropertyOnSomeSmoothDiagram_iff_represented.{u, u} B S hS _
     (Space.isSmoothLocalOnSourceAndTarget_flat B S hS)
@@ -438,7 +448,7 @@ structure PointedFlatDiagram {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} B S hS} (
   /-- the top horizontal morphism of algebraic spaces -/
   h : U ⟶ V
   /-- the invertible 2-cell filling the square -/
-  iso : (Stack.associatedMap B S hS h).1 ≫ b ≅ a ≫ f.hom
+  iso : (Stack.associatedMap B S hS h).val ≫ b ≅ a ≫ f.hom
   /-- the marked point of `|U|` -/
   u : Space.points B S hS U
   /-- the marked point lies over `x` -/
@@ -515,7 +525,7 @@ private theorem nonempty_twoIso_associatedMap_representingMap
     (g : 𝒬 ⟶ Stack.fibredCategory B S hS U) :
     Nonempty ((Stack.associatedMap B S hS (Stack.representingMap B S hS 𝒬
           (Stack.fibredCategory B S hS U) W U e
-          (StacksRepresentableCFG.EquivalenceOver.refl _) g)).1 ≅
+          (StacksRepresentableCFG.EquivalenceOver.refl _) g)).val ≅
       Stack.equivalenceOverInvMap B S hS W e ≫ g) := by
   refine (Stack.nonempty_unique_twoIso_of_representingMap_eq B S hS
     (Stack.fibredCategory B S hS W) (Stack.fibredCategory B S hS U) W U
@@ -551,7 +561,7 @@ private theorem flat_representingMap_pointsMap_eq
         (StacksRepresentableCFG.EquivalenceOver.refl _) c.hom) zW = y ∧
       Nonempty ((Stack.associatedMap B S hS (Stack.representingMap B S hS 𝒬.val
         (Stack.fibredCategory B S hS Y) W Y e (StacksRepresentableCFG.EquivalenceOver.refl _)
-        c.hom)).1 ≅ Stack.equivalenceOverInvMap B S hS W e ≫ c.hom) := by
+        c.hom)).val ≅ Stack.equivalenceOverInvMap B S hS W e ≫ c.hom) := by
   have nat := Stack.spacePointMap_representing_naturality B S hS W Y 𝒬.val
     (Stack.algebraicSpaceStack.{u, w} B S hS Y hY).val e
     (StacksRepresentableCFG.EquivalenceOver.refl _) c.hom zW
@@ -589,8 +599,8 @@ private theorem exists_flat_space_common_refinement_of_square
       (p : W ⟶ U) (q : W ⟶ V) (w : Space.points B S hS W),
       Space.IsFlat B S hS p ∧ Space.IsFlat B S hS q ∧
       Space.pointsMap B S hS W p w = u ∧ Space.pointsMap B S hS W q w = v ∧
-      Nonempty ((Stack.associatedMap B S hS p).1 ≫ ast.hom ≅
-        (Stack.associatedMap B S hS q).1 ≫ bst.hom) := by
+      Nonempty ((Stack.associatedMap B S hS p).val ≫ ast.hom ≅
+        (Stack.associatedMap B S hS q).val ≫ bst.hom) := by
   classical
   have hPfst := isFlat_baseChange B S hS bst ast P hP hb
   have hPsnd := isFlat_baseChange B S hS ast bst P.swap (Bicategory.isTwoFibreProduct_swap hP) ha
@@ -639,7 +649,7 @@ private theorem hasPropertyOnSomeSmoothDiagram_preHom_of_preHom
   refine ⟨U, V, hU, hV, a, b ≫ d.hom, h₀, ⟨?_⟩, ha, hasurj,
     Stack.isRelativelySmooth_comp_of_isEquivalence B S hS b d.hom
       (Bicategory.isEquivalence_of_isTwoFibreProduct hQ₁ hQ₂ d) hb, hPh⟩
-  exact (Bicategory.associator (Stack.associatedMap B S hS h₀).1 b d.hom).symm ≪≫
+  exact (Bicategory.associator (Stack.associatedMap B S hS h₀).val b d.hom).symm ≪≫
     Bicategory.whiskerRightIso η d.hom ≪≫ Bicategory.associator a k₁.hom d.hom ≪≫
     Bicategory.whiskerLeftIso a θ
 
@@ -653,7 +663,7 @@ private theorem nonempty_twoIso_associatedMap_representingMap_self
     Nonempty ((Stack.associatedMap B S hS (Stack.representingMap B S hS
           (Stack.fibredCategory B S hS U) (Stack.fibredCategory B S hS V) U V
           (StacksRepresentableCFG.EquivalenceOver.refl _)
-          (StacksRepresentableCFG.EquivalenceOver.refl _) g)).1 ≅ g) :=
+          (StacksRepresentableCFG.EquivalenceOver.refl _) g)).val ≅ g) :=
   (Stack.nonempty_unique_twoIso_of_representingMap_eq B S hS
     (Stack.fibredCategory B S hS U) (Stack.fibredCategory B S hS V) U V
     (StacksRepresentableCFG.EquivalenceOver.refl _)
@@ -724,7 +734,7 @@ private theorem nonempty_pointedFlatDiagram
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _) (i ≫ R.fst)
   let a₀ : Stack.fibredCategory B S hS U ⟶ 𝒳.val := i ≫ R.snd
-  let η : (Stack.associatedMap B S hS h₀).1 ≫ b ≅ a₀ ≫ f.hom :=
+  let η : (Stack.associatedMap B S hS h₀).val ≫ b ≅ a₀ ≫ f.hom :=
     Bicategory.whiskerRightIso eh b ≪≫ Bicategory.associator i R.fst b ≪≫
       Bicategory.whiskerLeftIso i R.iso ≪≫
       (Bicategory.associator i R.snd f.hom).symm
@@ -734,7 +744,7 @@ private theorem nonempty_pointedFlatDiagram
       isoFst := eh
       isoSnd := Iso.refl a₀
       compat := by
-        show η.hom ≫ Bicategory.whiskerRight (𝟙 a₀) f.hom ≫
+        change η.hom ≫ Bicategory.whiskerRight (𝟙 a₀) f.hom ≫
             (Bicategory.associator i R.snd f.hom).hom =
           Bicategory.whiskerRight eh.hom b ≫ (Bicategory.associator i R.fst b).hom ≫
             Bicategory.whiskerLeft i R.iso.hom

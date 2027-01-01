@@ -109,63 +109,63 @@ theorem mem_genericPointsOne_iff {X : Scheme.{u}} {x : X} :
 /-- A one-dimensional irreducible component with its reduced induced scheme structure. -/
 noncomputable abbrev reducedComponent (X : Scheme.{u}) (ξ : genericPointsOne X) : Scheme.{u} :=
   (Scheme.IdealSheafData.vanishingIdeal
-    ⟨closure ({ξ.1} : Set X), isClosed_closure⟩).subscheme
+    ⟨closure ({ξ.val} : Set X), isClosed_closure⟩).subscheme
 
 /-- The canonical closed immersion of a reduced one-dimensional component. -/
 noncomputable abbrev reducedComponentι (X : Scheme.{u}) (ξ : genericPointsOne X) :
     reducedComponent X ξ ⟶ X :=
   (Scheme.IdealSheafData.vanishingIdeal
-    ⟨closure ({ξ.1} : Set X), isClosed_closure⟩).subschemeι
+    ⟨closure ({ξ.val} : Set X), isClosed_closure⟩).subschemeι
 
 /-- The multiplicity of an irreducible component is the length of the local ring at its
 generic point. -/
 @[sga "4 XVIII 1.1.3"]
 noncomputable abbrev componentMultiplicity (X : Scheme.{u}) (ξ : genericPointsOne X) : ℕ :=
-  (Module.length (X.presheaf.stalk ξ.1) (X.presheaf.stalk ξ.1)).toNat
+  (Module.length (X.presheaf.stalk ξ.val) (X.presheaf.stalk ξ.val)).toNat
 
 /-- A one-dimensional component with its reduced induced structure is an integral scheme. -/
 theorem isIntegral_reducedComponent (X : Scheme.{u}) (ξ : genericPointsOne X) :
     IsIntegral (reducedComponent X ξ) := by
-  let Z : Closeds X := ⟨closure ({ξ.1} : Set X), isClosed_closure⟩
+  let Z : Closeds X := ⟨closure ({ξ.val} : Set X), isClosed_closure⟩
   let I : X.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal Z
-  have hsupport : (I.support : Set X) = closure ({ξ.1} : Set X) := rfl
+  have hsupport : (I.support : Set X) = closure ({ξ.val} : Set X) := rfl
   have : IsReduced I.subscheme :=
     Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal Z
   have : IrreducibleSpace I.subscheme :=
     Scheme.IdealSheafData.irreducibleSpace_subscheme X I (by
       rw [I.range_subschemeι, hsupport]
-      exact (genericPoints.component ⟨ξ.1, ξ.2.1⟩).2.1)
+      exact (genericPoints.component ⟨ξ.val, ξ.property.1⟩).property.1)
   exact isIntegral_of_irreducibleSpace_of_isReduced I.subscheme
 
 /-- The generic point of a reduced component maps to the generic point indexing it. -/
 theorem reducedComponentι_genericPoint (X : Scheme.{u}) (ξ : genericPointsOne X) :
     (letI : IsIntegral (reducedComponent X ξ) := isIntegral_reducedComponent X ξ
-     reducedComponentι X ξ (genericPoint (reducedComponent X ξ)) = ξ.1) := by
-  let Z : Closeds X := ⟨closure ({ξ.1} : Set X), isClosed_closure⟩
+     reducedComponentι X ξ (genericPoint (reducedComponent X ξ)) = ξ.val) := by
+  let Z : Closeds X := ⟨closure ({ξ.val} : Set X), isClosed_closure⟩
   let I : X.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal Z
   have : IsIntegral I.subscheme := isIntegral_reducedComponent X ξ
-  have hsupport : (I.support : Set X) = closure ({ξ.1} : Set X) := rfl
+  have hsupport : (I.support : Set X) = closure ({ξ.val} : Set X) := rfl
   have hclosure : closure ({I.subschemeι (genericPoint I.subscheme)} : Set X) =
-      closure ({ξ.1} : Set X) := by
+      closure ({ξ.val} : Set X) := by
     rw [← Set.image_singleton, I.subschemeι.isClosedEmbedding.closure_image_eq,
       genericPoint_closure, Set.image_univ, I.range_subschemeι, hsupport]
-  show I.subschemeι (genericPoint I.subscheme) = ξ.1
+  change I.subschemeι (genericPoint I.subscheme) = ξ.val
   exact isGenericPoint_closure.eq (hclosure ▸ isGenericPoint_closure)
 
 /-- A reduced one-dimensional component has dimension exactly one. -/
 theorem topologicalKrullDim_reducedComponent (X : Scheme.{u}) (ξ : genericPointsOne X) :
     topologicalKrullDim (reducedComponent X ξ) = 1 := by
-  let Z : Closeds X := ⟨closure ({ξ.1} : Set X), isClosed_closure⟩
+  let Z : Closeds X := ⟨closure ({ξ.val} : Set X), isClosed_closure⟩
   let I : X.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal Z
-  have hsupport : (I.support : Set X) = closure ({ξ.1} : Set X) := rfl
+  have hsupport : (I.support : Set X) = closure ({ξ.val} : Set X) := rfl
   calc
     topologicalKrullDim I.subscheme = topologicalKrullDim (Set.range I.subschemeι.base) :=
       IsHomeomorph.topologicalKrullDim_eq _
         (IsPreimmersion.isEmbedding I.subschemeι).toHomeomorph.isHomeomorph
-    _ = topologicalKrullDim (closure ({ξ.1} : Set X)) :=
+    _ = topologicalKrullDim (closure ({ξ.val} : Set X)) :=
       IsHomeomorph.topologicalKrullDim_eq _
         (Homeomorph.setCongr (by rw [I.range_subschemeι, hsupport])).isHomeomorph
-    _ = 1 := ξ.2.2
+    _ = 1 := ξ.property.2
 
 /-- A reduced component of a scheme of dimension at most one again has dimension at most one.
 This is the second data obligation carried by the conclusion of Stacks Tag 0AYW. -/
@@ -239,13 +239,13 @@ theorem isMax_of_mem_genericPoints {X : Scheme.{u}} (x : X) (hx : x ∈ genericP
 Noetherian of Krull dimension zero, hence Artinian. -/
 theorem length_stalk_ne_top (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (ξ : genericPointsOne X) :
-    Module.length (X.presheaf.stalk ξ.1) (X.presheaf.stalk ξ.1) ≠ ⊤ := by
+    Module.length (X.presheaf.stalk ξ.val) (X.presheaf.stalk ξ.val) ≠ ⊤ := by
   have : IsNoetherian X := isNoetherian_of_isProper_over_field k f
-  let R := X.presheaf.stalk ξ.1
+  let R := X.presheaf.stalk ξ.val
   have hdim : ringKrullDim R = 0 := by
     rw [AlgebraicGeometry.ringKrullDim_stalk_eq_coheight]
-    have hcoheight : Order.coheight ξ.1 = 0 :=
-      Order.coheight_eq_zero.mpr (isMax_of_mem_genericPoints ξ.1 ξ.2.1)
+    have hcoheight : Order.coheight ξ.val = 0 :=
+      Order.coheight_eq_zero.mpr (isMax_of_mem_genericPoints ξ.val ξ.property.1)
     simpa only [WithBot.coe_zero] using congrArg (fun d : ℕ∞ => (d : WithBot ℕ∞)) hcoheight
   have : Ring.KrullDimLE 0 R := Ring.krullDimLE_iff.mpr (by rw [hdim]; exact le_rfl)
   have : IsArtinianRing R := isArtinianRing_iff_krullDimLE_zero.mpr inferInstance
@@ -256,21 +256,21 @@ generic point. -/
 theorem componentMultiplicity_cast (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] (ξ : genericPointsOne X) :
     (componentMultiplicity X ξ : ℕ∞) =
-      Module.length (X.presheaf.stalk ξ.1) (X.presheaf.stalk ξ.1) :=
+      Module.length (X.presheaf.stalk ξ.val) (X.presheaf.stalk ξ.val) :=
   ENat.natCast_toNat (length_stalk_ne_top k f ξ)
 
 /-- An integral closed subscheme of `X` whose generic point is `ξ` is isomorphic over `X` to the
 reduced component indexed by `ξ`. -/
 theorem exists_isIso_hom_to_reducedComponent {X Z : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] [IsIntegral Z] (ξ : genericPointsOne X)
-    (hξ : i (genericPoint Z) = ξ.1) :
+    (hξ : i (genericPoint Z) = ξ.val) :
     ∃ ψ : Z ⟶ reducedComponent X ξ, IsIso ψ ∧ ψ ≫ reducedComponentι X ξ = i := by
   let ι := reducedComponentι X ξ
-  let V : Closeds X := ⟨closure ({ξ.1} : Set X), isClosed_closure⟩
+  let V : Closeds X := ⟨closure ({ξ.val} : Set X), isClosed_closure⟩
   let J : X.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal V
   have hsupport : i.ker.support = V := by
     apply SetLike.coe_injective
-    show (i.ker.support : Set X) = closure ({ξ.1} : Set X)
+    change (i.ker.support : Set X) = closure ({ξ.val} : Set X)
     rw [support_ker_eq_closure_genericPoint, hξ]
   have : IsReduced i.ker.subscheme :=
     ObjectProperty.IsClosedUnderIsomorphisms.of_iso (asIso i.toImage)
@@ -278,7 +278,7 @@ theorem exists_isIso_hom_to_reducedComponent {X Z : Scheme.{u}} (i : Z ⟶ X)
   have hker : i.ker = J :=
     Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme i.ker V hsupport
   have hkerJ : ι.ker = J := by
-    show (Scheme.IdealSheafData.vanishingIdeal V).subschemeι.ker = J
+    change (Scheme.IdealSheafData.vanishingIdeal V).subschemeι.ker = J
     rw [Scheme.IdealSheafData.ker_subschemeι]
   let ψ : Z ⟶ reducedComponent X ξ := IsClosedImmersion.lift ι i (by rw [hkerJ, hker])
   have hfac : ψ ≫ ι = i := IsClosedImmersion.lift_fac _ _ _
@@ -298,15 +298,15 @@ private theorem closure_singleton_mem_irreducibleComponents_of_topologicalKrullD
     have hchain : 1 ≤ Order.krullDim (IrreducibleCloseds (closure ({x} : Set X))) := hx.ge
     obtain ⟨A, B, hAB⟩ := Order.one_le_krullDim_iff.mp hchain
     let m := IrreducibleCloseds.map (Subtype.val : closure ({x} : Set X) → X)
-      continuous_subtype_val
+      continuous_subtypeVal
     have hm : StrictMono m :=
       IrreducibleCloseds.map_strictMono_of_isInducing Topology.IsInducing.subtypeVal
     have hB : m B ≤ C := by
       apply SetLike.coe_subset_coe.mp
-      show closure ((Subtype.val : closure ({x} : Set X) → X) '' B) ⊆ closure {x}
+      change closure ((Subtype.val : closure ({x} : Set X) → X) '' B) ⊆ closure {x}
       exact (closure_mono (by
         rintro y ⟨z, hz, rfl⟩
-        exact z.2)).trans_eq closure_closure
+        exact z.property)).trans_eq closure_closure
     exact hmin.not_lt ((hm hAB).trans_le hB)
   have hmax : IsMax C := ((Order.krullDim_le_one_iff.mp hX') C).resolve_left hnotMin
   rw [irreducibleComponents_eq_maximals_closed]

@@ -262,7 +262,7 @@ theorem infinityCap_eq_onChow {k : ℤ} {α : chowGroup C (g ≫ f) k}
             (gysinTripleModule L (pullback.fst π g)) (gysinTripleSection L s (pullback.fst π g))
             k β)) := by
   rw [infinityCap_eq_of_isLift C f π j hU L s hcompl htriv hβ, divisorMiddleCap, middleCap_apply,
-    (gysinBivariantClass C (π ≫ f) L s).2, gysinBivariantCap_apply]
+    (gysinBivariantClass C (π ≫ f) L s).property, gysinBivariantCap_apply]
   apply eq_of_heq
   refine HEq.trans (chowGroupDegreeEquiv_heq C _ _ _) ?_
   refine HEq.trans ?_ (chowGroupDegreeEquiv_heq C _ _ _).symm

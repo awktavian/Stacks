@@ -172,7 +172,7 @@ theorem towerMap_injective (hsurj : Function.Surjective (algebraMap R S)) (hn : 
       map_update_add' m i x y := (ιMulti R n).map_update_add m i x y
       map_update_smul' m i s x := by
         obtain ⟨r, rfl⟩ := hsurj s
-        rw [algebraMap_smul, algebraMap_smul, AlternatingMap.map_update_smul]
+        rw [RingHom.id_apply, algebraMap_smul, algebraMap_smul, AlternatingMap.map_update_smul]
       map_eq_zero_of_eq' v _ _ h hij := (ιMulti R n).map_eq_zero_of_eq v h hij }
   have key : (alternatingMapLinearEquiv alt).restrictScalars R ∘ₗ towerMap R S M n =
       LinearMap.id := by

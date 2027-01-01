@@ -177,7 +177,7 @@ lemma section_ext (M : SheafOfModulesOnRingedSpace X)
     (fun i => i.prop.2) ?_ s t fun i => h i.val i.prop.1 i.prop.2
   intro x hx
   rw [Opens.mem_iSup]
-  obtain ⟨_, ⟨U, hU_B, rfl⟩, hx_U, hU_W⟩ := hB.mem_nhds_iff.mp (W.2.mem_nhds hx)
+  obtain ⟨_, ⟨U, hU_B, rfl⟩, hx_U, hU_W⟩ := hB.mem_nhds_iff.mp (W.is_open'.mem_nhds hx)
   exact ⟨⟨U, hU_B, hU_W⟩, hx_U⟩
 
 /-- Two sections of a sheaf of modules over an open `W` agree as soon as they agree after
@@ -270,10 +270,10 @@ lemma cover_iSup_eq {X Y : RingedSpace.{v, u}} (f : X ⟶ Y)
   intro x hx
   rw [Opens.mem_iSup]
   rw [Opens.mem_map] at hx
-  obtain ⟨_, ⟨V, hV_BY, rfl⟩, hfx_V, hV_W⟩ := hBY.mem_nhds_iff.mp (W.2.mem_nhds hx)
+  obtain ⟨_, ⟨V, hV_BY, rfl⟩, hfx_V, hV_W⟩ := hBY.mem_nhds_iff.mp (W.is_open'.mem_nhds hx)
   have hx_fV : x ∈ ((Opens.map f.hom.base).obj V : Set X.carrier) := hfx_V
   obtain ⟨_, ⟨U, hU_BX, rfl⟩, hx_U, hU_fV⟩ :=
-    hBX.mem_nhds_iff.mp (((Opens.map f.hom.base).obj V).2.mem_nhds hx_fV)
+    hBX.mem_nhds_iff.mp (((Opens.map f.hom.base).obj V).is_open'.mem_nhds hx_fV)
   exact ⟨⟨(V, U), hV_BY, hV_W, hU_BX, hU_fV⟩, hx_U⟩
 
 /-- Each member of the basis cover of `f⁻¹ W` lies in `f⁻¹ W`. -/
@@ -333,12 +333,12 @@ lemma cover_sections_compatible {X Y : RingedSpace.{v, u}} (f : X ⟶ Y)
     have hfx_inf : f.hom.base x ∈ (V₁ ⊓ V₂ : Opens Y.carrier) :=
       ⟨i.prop.2.2.2 hxU₁, j.prop.2.2.2 hxU₂⟩
     obtain ⟨_, ⟨V', hV'BY, rfl⟩, hfxV', hV'le⟩ :=
-      hBY.mem_nhds_iff.mp ((V₁ ⊓ V₂).2.mem_nhds hfx_inf)
+      hBY.mem_nhds_iff.mp ((V₁ ⊓ V₂).is_open'.mem_nhds hfx_inf)
     have hx_fV' : x ∈ ((Opens.map f.hom.base).obj V' : Set X.carrier) := hfxV'
     have hx_inter : x ∈ ((Opens.map f.hom.base).obj V' ⊓ (U₁ ⊓ U₂) : Opens X.carrier) :=
       ⟨hx_fV', hx⟩
     obtain ⟨_, ⟨U', hU'BX, rfl⟩, hxU', hU'le2⟩ :=
-      hBX.mem_nhds_iff.mp (((Opens.map f.hom.base).obj V' ⊓ (U₁ ⊓ U₂)).2.mem_nhds hx_inter)
+      hBX.mem_nhds_iff.mp (((Opens.map f.hom.base).obj V' ⊓ (U₁ ⊓ U₂)).is_open'.mem_nhds hx_inter)
     exact ⟨⟨(V', U'), hV'BY, le_trans hV'le inf_le_left, le_trans hV'le inf_le_right,
       hU'BX, le_trans hU'le2 inf_le_right, le_trans hU'le2 inf_le_left⟩, hxU'⟩
   apply F.section_ext_cover U_cover hle hcover

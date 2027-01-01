@@ -31,6 +31,11 @@ followed by the comparison of the exact restriction of scalars with cohomology.
 * [Stacks Project, Tag 0732](https://stacks.math.columbia.edu/tag/0732)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -51,7 +56,7 @@ attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modu
 /-- **The pullback map on cohomology, on injective resolutions.** -/
 theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
     (haff : IsAffineHom B S hS f.hom) (hflat : IsFlat B S hS f.hom)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite)
     (γ : (injectiveResolution G).cocomplex ⟶
       ((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℕ)).obj
         (injectiveResolution ((modulePullback B S hS f).obj G)).cocomplex)
@@ -60,11 +65,11 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
         (modulePushforward B S hS f).map
           ((injectiveResolution ((modulePullback B S hS f).obj G)).ι.f 0)) (n : ℕ) :
     ((injectiveResolution G).isoRightDerivedObj (globalSectionsFunctor.{u + 1, u, u, u}
-        (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) n).inv ≫
+        (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) n).inv ≫
         cohomologyPullbackMap B S hS f haff hflat G hG n =
       (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℕ) n).map
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).mapHomologicalComplex
+            (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).mapHomologicalComplex
               (ComplexShape.up ℕ)).map γ) ≫
         (HomologicalComplex.homologyFunctor _ (ComplexShape.up ℕ) n).map
           ((NatTrans.mapHomologicalComplex (globalSectionsPushforwardIsoSite B S hS f).hom
@@ -72,15 +77,15 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
               (injectiveResolution ((modulePullback B S hS f).obj G)).cocomplex) ≫
         (Stacks.DerivedIndexing.mapExactHomologyIso (globalSectionsRestrictScalars B S hS f)
           (((globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).mapHomologicalComplex
+            (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).mapHomologicalComplex
               (ComplexShape.up ℕ)).obj
                 (injectiveResolution ((modulePullback B S hS f).obj G)).cocomplex) n).hom ≫
         (globalSectionsRestrictScalars B S hS f).map
           ((injectiveResolution ((modulePullback B S hS f).obj G)).isoRightDerivedObj
             (globalSectionsFunctor.{u + 1, u, u, u}
-              (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) n).inv := by
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.1 Y.2
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.1 X.2
+              (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)) n).inv := by
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.obj Y.property
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.obj X.property
   have hZ := fun n hn => isZero_rightDerived_modulePushforward_of_chartwise B S hS f
     (relativelyRepresentable_of_isAffineHom B S hS f haff) ((modulePullback B S hS f).obj G) n
     (chartwiseIsZeroHigherDirectImage_of_isAffineHom B S hS f haff
@@ -88,32 +93,33 @@ theorem isoRightDerivedObj_inv_comp_cohomologyPullbackMap (f : X ⟶ Y)
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f G hG) n hn)
   have hA := Stacks.RightDerivedComp.isoRightDerivedObj_inv_comp_map_comp_objIsoOfAcyclicImage_inv
     (modulePushforward B S hS f) (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
     hZ (acyclicPushforwardOfInjective_of_isFlat B S hS f hflat) (injectiveResolution G)
     ((modulePullbackAdjunction B S hS f).unit.app G) γ hγ n
   have hB := InjectiveResolution.rightDerived_app_eq (globalSectionsPushforwardIsoSite B S hS f).hom
     (injectiveResolution ((modulePullback B S hS f).obj G)) n
   have hC := Stacks.RightDerivedComp.isoRightDerivedObj_inv_comp_rightDerivedCompIso_hom_app
-    (globalSectionsFunctor.{u + 1, u, u, u} (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (globalSectionsFunctor.{u + 1, u, u, u}
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
     (globalSectionsRestrictScalars B S hS f) n ((modulePullback B S hS f).obj G)
   have e1 : cohomologyPullbackMap B S hS f haff hflat G hG n =
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).rightDerived n).map
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).rightDerived n).map
           ((modulePullbackAdjunction B S hS f).unit.app G) ≫
         (Stacks.RightDerivedComp.objIsoOfAcyclicImage (modulePushforward B S hS f)
           (globalSectionsFunctor.{u + 1, u, u, u}
-            (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+            (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           hZ (acyclicPushforwardOfInjective_of_isFlat B S hS f hflat) n).inv ≫
         (NatTrans.rightDerived (globalSectionsPushforwardIsoSite B S hS f).hom n).app
           ((modulePullback B S hS f).obj G) ≫
         ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerivedCompIso
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerivedCompIso
             (globalSectionsRestrictScalars B S hS f) n).hom.app
           ((modulePullback B S hS f).obj G) :=
     rfl
   refine (congrArg (((injectiveResolution G).isoRightDerivedObj
     (globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) n).inv ≫ ·) e1).trans ?_
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)) n).inv ≫ ·) e1).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (· ≫ _) ((Category.assoc _ _ _).trans hA)).trans ?_

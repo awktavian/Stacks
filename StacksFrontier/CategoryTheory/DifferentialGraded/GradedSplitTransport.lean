@@ -64,12 +64,12 @@ private lemma comp_comp_degree_one {v w x y : A.Obj} (f : A.Hom x y 0) (g : A.Ho
 
 /-- The identity `π a = 1` in the degree-zero notation. -/
 private lemma pi_a_comp0 (E : GradedSplitShortExact (A := A) x y z) :
-    E.a.1 ≫₀ E.π = A.id x :=
+    E.a.val ≫₀ E.π = A.id x :=
   E.π_a
 
 /-- The identity `b s = 1` in the degree-zero notation. -/
 private lemma b_s_comp0 (E : GradedSplitShortExact (A := A) x y z) :
-    E.s ≫₀ E.b.1 = A.id z :=
+    E.s ≫₀ E.b.val = A.id z :=
   E.b_s
 
 /-- The identity `π s = 0` in the degree-zero notation. -/
@@ -79,7 +79,7 @@ private lemma pi_s_comp0 (E : GradedSplitShortExact (A := A) x y z) :
 
 /-- The identity `a π + s b = 1` in the degree-zero notation. -/
 private lemma split_comp0 (E : GradedSplitShortExact (A := A) x y z) :
-    E.π ≫₀ E.a.1 + E.b.1 ≫₀ E.s = A.id y :=
+    E.π ≫₀ E.a.val + E.b.val ≫₀ E.s = A.id y :=
   E.a_π_add_s_b
 
 /-! ### Transport along an isomorphism of the quotient -/
@@ -93,19 +93,19 @@ public def transportQuotient {z' : A.Obj} (E : GradedSplitShortExact (A := A) x 
   a := E.a
   b := A.compCocycle e.hom E.b
   π := E.π
-  s := A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.1
+  s := A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.val
   π_a := E.π_a
   b_s := by
-    change (e.inv.1 ≫₀ E.s) ≫₀ (E.b.1 ≫₀ e.hom.1) = A.id z'
-    rw [comp0_assoc e.inv.1 E.s (E.b.1 ≫₀ e.hom.1),
-      ← comp0_assoc E.s E.b.1 e.hom.1, b_s_comp0 E, id_comp0, inv_hom_comp0]
+    change (e.inv.val ≫₀ E.s) ≫₀ (E.b.val ≫₀ e.hom.val) = A.id z'
+    rw [comp0_assoc e.inv.val E.s (E.b.val ≫₀ e.hom.val),
+      ← comp0_assoc E.s E.b.val e.hom.val, b_s_comp0 E, id_comp0, inv_hom_comp0]
   π_s := by
-    change (e.inv.1 ≫₀ E.s) ≫₀ E.π = 0
-    rw [comp0_assoc e.inv.1 E.s E.π, pi_s_comp0 E, comp0_zero]
+    change (e.inv.val ≫₀ E.s) ≫₀ E.π = 0
+    rw [comp0_assoc e.inv.val E.s E.π, pi_s_comp0 E, comp0_zero]
   a_π_add_s_b := by
-    change E.π ≫₀ E.a.1 + (E.b.1 ≫₀ e.hom.1) ≫₀ (e.inv.1 ≫₀ E.s) = A.id y
-    rw [comp0_assoc E.b.1 e.hom.1 (e.inv.1 ≫₀ E.s),
-      ← comp0_assoc e.hom.1 e.inv.1 E.s, hom_inv_comp0, id_comp0, split_comp0 E]
+    change E.π ≫₀ E.a.val + (E.b.val ≫₀ e.hom.val) ≫₀ (e.inv.val ≫₀ E.s) = A.id y
+    rw [comp0_assoc E.b.val e.hom.val (e.inv.val ≫₀ E.s),
+      ← comp0_assoc e.hom.val e.inv.val E.s, hom_inv_comp0, id_comp0, split_comp0 E]
 
 /-- The inclusion of `E.transportQuotient e` is that of `E`. -/
 @[simp] theorem transportQuotient_a {z' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
@@ -125,7 +125,7 @@ public def transportQuotient {z' : A.Obj} (E : GradedSplitShortExact (A := A) x 
 /-- The splitting of `E.transportQuotient e` is `e.inv` followed by that of `E`. -/
 @[simp] theorem transportQuotient_s {z' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
     (e : (show A.Comp from z) ≅ (show A.Comp from z')) :
-    (E.transportQuotient e).s = A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.1 := rfl
+    (E.transportQuotient e).s = A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.val := rfl
 
 /-- The connecting morphism of a sequence transported along an isomorphism `e` of its quotient
 is the connecting morphism of the original precomposed with `e.inv`. -/
@@ -133,15 +133,15 @@ public theorem connectingHom_transportQuotient {z' : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z)
     (e : (show A.Comp from z) ≅ (show A.Comp from z')) :
     connectingHom (E.transportQuotient e) =
-      A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) e.inv.1 := by
-  have hd : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.1) =
-      A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.s) e.inv.1 := by
-    rw [A.leibniz, e.inv.2, A.comp_zero_right, smul_zero, add_zero]
+      A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom E) e.inv.val := by
+  have hd : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.val) =
+      A.comp (by omega : (1 : ℤ) + 0 = 1) (A.d E.s) e.inv.val := by
+    rw [A.leibniz, e.inv.property, A.comp_zero_right, smul_zero, add_zero]
   change A.comp (by omega : (0 : ℤ) + (0 + 1) = 1) E.π
-      (A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.1)) = _
+      (A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) E.s e.inv.val)) = _
   rw [hd]
   exact A.assoc (show (1 : ℤ) + 0 = 1 by omega) (show (0 : ℤ) + 1 = 1 by omega)
-    (show (0 : ℤ) + 1 = 1 by omega) (show (1 : ℤ) + 0 = 1 by omega) E.π (A.d E.s) e.inv.1
+    (show (0 : ℤ) + 1 = 1 by omega) (show (1 : ℤ) + 0 = 1 by omega) E.π (A.d E.s) e.inv.val
 
 /-! ### Transport along an isomorphism of the subobject -/
 
@@ -153,20 +153,20 @@ public def transportSub {x' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
     GradedSplitShortExact (A := A) x' y z where
   a := A.compCocycle E.a e.inv
   b := E.b
-  π := A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.1 E.π
+  π := A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.val E.π
   s := E.s
   π_a := by
-    change (e.inv.1 ≫₀ E.a.1) ≫₀ (E.π ≫₀ e.hom.1) = A.id x'
-    rw [comp0_assoc e.inv.1 E.a.1 (E.π ≫₀ e.hom.1),
-      ← comp0_assoc E.a.1 E.π e.hom.1, pi_a_comp0 E, id_comp0, inv_hom_comp0]
+    change (e.inv.val ≫₀ E.a.val) ≫₀ (E.π ≫₀ e.hom.val) = A.id x'
+    rw [comp0_assoc e.inv.val E.a.val (E.π ≫₀ e.hom.val),
+      ← comp0_assoc E.a.val E.π e.hom.val, pi_a_comp0 E, id_comp0, inv_hom_comp0]
   b_s := E.b_s
   π_s := by
-    change E.s ≫₀ (E.π ≫₀ e.hom.1) = 0
-    rw [← comp0_assoc E.s E.π e.hom.1, pi_s_comp0 E, zero_comp0]
+    change E.s ≫₀ (E.π ≫₀ e.hom.val) = 0
+    rw [← comp0_assoc E.s E.π e.hom.val, pi_s_comp0 E, zero_comp0]
   a_π_add_s_b := by
-    change (E.π ≫₀ e.hom.1) ≫₀ (e.inv.1 ≫₀ E.a.1) + E.b.1 ≫₀ E.s = A.id y
-    rw [comp0_assoc E.π e.hom.1 (e.inv.1 ≫₀ E.a.1),
-      ← comp0_assoc e.hom.1 e.inv.1 E.a.1, hom_inv_comp0, id_comp0, split_comp0 E]
+    change (E.π ≫₀ e.hom.val) ≫₀ (e.inv.val ≫₀ E.a.val) + E.b.val ≫₀ E.s = A.id y
+    rw [comp0_assoc E.π e.hom.val (e.inv.val ≫₀ E.a.val),
+      ← comp0_assoc e.hom.val e.inv.val E.a.val, hom_inv_comp0, id_comp0, split_comp0 E]
 
 /-- The inclusion of `E.transportSub e` is `e.inv` followed by that of `E`. -/
 @[simp] theorem transportSub_a {x' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
@@ -181,7 +181,7 @@ public def transportSub {x' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
 /-- The projection of `E.transportSub e` is that of `E` followed by `e.hom`. -/
 @[simp] theorem transportSub_π {x' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
     (e : (show A.Comp from x) ≅ (show A.Comp from x')) :
-    (E.transportSub e).π = A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.1 E.π := rfl
+    (E.transportSub e).π = A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.val E.π := rfl
 
 /-- The splitting of `E.transportSub e` is that of `E`. -/
 @[simp] theorem transportSub_s {x' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
@@ -194,10 +194,10 @@ public theorem connectingHom_transportSub {x' : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z)
     (e : (show A.Comp from x) ≅ (show A.Comp from x')) :
     connectingHom (E.transportSub e) =
-      A.comp (by omega : (0 : ℤ) + 1 = 1) e.hom.1 (connectingHom E) := by
+      A.comp (by omega : (0 : ℤ) + 1 = 1) e.hom.val (connectingHom E) := by
   change A.comp (by omega : (0 : ℤ) + (0 + 1) = 1)
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.1 E.π) (A.d E.s) = _
-  exact (comp_comp_degree_one e.hom.1 E.π (A.d E.s)).symm
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.val E.π) (A.d E.s) = _
+  exact (comp_comp_degree_one e.hom.val E.π (A.d E.s)).symm
 
 /-! ### Transport along an isomorphism of the middle term -/
 
@@ -209,29 +209,29 @@ public def transportMiddle {y' : A.Obj} (E : GradedSplitShortExact (A := A) x y 
     GradedSplitShortExact (A := A) x y' z where
   a := A.compCocycle e.hom E.a
   b := A.compCocycle E.b e.inv
-  π := A.comp (by omega : (0 : ℤ) + 0 = 0) E.π e.inv.1
-  s := A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.1 E.s
+  π := A.comp (by omega : (0 : ℤ) + 0 = 0) E.π e.inv.val
+  s := A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.val E.s
   π_a := by
-    change (E.a.1 ≫₀ e.hom.1) ≫₀ (e.inv.1 ≫₀ E.π) = A.id x
-    rw [comp0_assoc E.a.1 e.hom.1 (e.inv.1 ≫₀ E.π),
-      ← comp0_assoc e.hom.1 e.inv.1 E.π, hom_inv_comp0, id_comp0, pi_a_comp0 E]
+    change (E.a.val ≫₀ e.hom.val) ≫₀ (e.inv.val ≫₀ E.π) = A.id x
+    rw [comp0_assoc E.a.val e.hom.val (e.inv.val ≫₀ E.π),
+      ← comp0_assoc e.hom.val e.inv.val E.π, hom_inv_comp0, id_comp0, pi_a_comp0 E]
   b_s := by
-    change (E.s ≫₀ e.hom.1) ≫₀ (e.inv.1 ≫₀ E.b.1) = A.id z
-    rw [comp0_assoc E.s e.hom.1 (e.inv.1 ≫₀ E.b.1),
-      ← comp0_assoc e.hom.1 e.inv.1 E.b.1, hom_inv_comp0, id_comp0, b_s_comp0 E]
+    change (E.s ≫₀ e.hom.val) ≫₀ (e.inv.val ≫₀ E.b.val) = A.id z
+    rw [comp0_assoc E.s e.hom.val (e.inv.val ≫₀ E.b.val),
+      ← comp0_assoc e.hom.val e.inv.val E.b.val, hom_inv_comp0, id_comp0, b_s_comp0 E]
   π_s := by
-    change (E.s ≫₀ e.hom.1) ≫₀ (e.inv.1 ≫₀ E.π) = 0
-    rw [comp0_assoc E.s e.hom.1 (e.inv.1 ≫₀ E.π),
-      ← comp0_assoc e.hom.1 e.inv.1 E.π, hom_inv_comp0, id_comp0, pi_s_comp0 E]
+    change (E.s ≫₀ e.hom.val) ≫₀ (e.inv.val ≫₀ E.π) = 0
+    rw [comp0_assoc E.s e.hom.val (e.inv.val ≫₀ E.π),
+      ← comp0_assoc e.hom.val e.inv.val E.π, hom_inv_comp0, id_comp0, pi_s_comp0 E]
   a_π_add_s_b := by
-    change (e.inv.1 ≫₀ E.π) ≫₀ (E.a.1 ≫₀ e.hom.1)
-        + (e.inv.1 ≫₀ E.b.1) ≫₀ (E.s ≫₀ e.hom.1) = A.id y'
-    have h₁ : (e.inv.1 ≫₀ E.π) ≫₀ (E.a.1 ≫₀ e.hom.1) =
-        e.inv.1 ≫₀ ((E.π ≫₀ E.a.1) ≫₀ e.hom.1) := by
-      rw [comp0_assoc e.inv.1 E.π (E.a.1 ≫₀ e.hom.1), ← comp0_assoc E.π E.a.1 e.hom.1]
-    have h₂ : (e.inv.1 ≫₀ E.b.1) ≫₀ (E.s ≫₀ e.hom.1) =
-        e.inv.1 ≫₀ ((E.b.1 ≫₀ E.s) ≫₀ e.hom.1) := by
-      rw [comp0_assoc e.inv.1 E.b.1 (E.s ≫₀ e.hom.1), ← comp0_assoc E.b.1 E.s e.hom.1]
+    change (e.inv.val ≫₀ E.π) ≫₀ (E.a.val ≫₀ e.hom.val)
+        + (e.inv.val ≫₀ E.b.val) ≫₀ (E.s ≫₀ e.hom.val) = A.id y'
+    have h₁ : (e.inv.val ≫₀ E.π) ≫₀ (E.a.val ≫₀ e.hom.val) =
+        e.inv.val ≫₀ ((E.π ≫₀ E.a.val) ≫₀ e.hom.val) := by
+      rw [comp0_assoc e.inv.val E.π (E.a.val ≫₀ e.hom.val), ← comp0_assoc E.π E.a.val e.hom.val]
+    have h₂ : (e.inv.val ≫₀ E.b.val) ≫₀ (E.s ≫₀ e.hom.val) =
+        e.inv.val ≫₀ ((E.b.val ≫₀ E.s) ≫₀ e.hom.val) := by
+      rw [comp0_assoc e.inv.val E.b.val (E.s ≫₀ e.hom.val), ← comp0_assoc E.b.val E.s e.hom.val]
     rw [h₁, h₂, ← comp0_add, ← add_comp0, split_comp0 E, id_comp0, inv_hom_comp0]
 
 /-- The inclusion of `E.transportMiddle e` is that of `E` followed by `e.hom`. -/
@@ -247,12 +247,12 @@ public def transportMiddle {y' : A.Obj} (E : GradedSplitShortExact (A := A) x y 
 /-- The projection of `E.transportMiddle e` is `e.inv` followed by that of `E`. -/
 @[simp] theorem transportMiddle_π {y' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
     (e : (show A.Comp from y) ≅ (show A.Comp from y')) :
-    (E.transportMiddle e).π = A.comp (by omega : (0 : ℤ) + 0 = 0) E.π e.inv.1 := rfl
+    (E.transportMiddle e).π = A.comp (by omega : (0 : ℤ) + 0 = 0) E.π e.inv.val := rfl
 
 /-- The splitting of `E.transportMiddle e` is that of `E` followed by `e.hom`. -/
 @[simp] theorem transportMiddle_s {y' : A.Obj} (E : GradedSplitShortExact (A := A) x y z)
     (e : (show A.Comp from y) ≅ (show A.Comp from y')) :
-    (E.transportMiddle e).s = A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.1 E.s := rfl
+    (E.transportMiddle e).s = A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.val E.s := rfl
 
 /-- The connecting morphism is unchanged by transport along an isomorphism of the middle
 term. -/
@@ -260,17 +260,17 @@ public theorem connectingHom_transportMiddle {y' : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z)
     (e : (show A.Comp from y) ≅ (show A.Comp from y')) :
     connectingHom (E.transportMiddle e) = connectingHom E := by
-  have hd : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.1 E.s) =
-      A.comp (by omega : (0 : ℤ) + 1 = 1) e.hom.1 (A.d E.s) := by
-    simp [A.leibniz, e.hom.2, A.comp_zero_left]
-  have step : A.comp (show (0 : ℤ) + 1 = 1 by omega) e.inv.1
-      (A.comp (show (0 : ℤ) + 1 = 1 by omega) e.hom.1 (A.d E.s)) = A.d E.s := by
-    rw [comp_comp_degree_one, show A.comp (show (0 : ℤ) + 0 = 0 by omega) e.inv.1 e.hom.1 =
+  have hd : A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.val E.s) =
+      A.comp (by omega : (0 : ℤ) + 1 = 1) e.hom.val (A.d E.s) := by
+    simp [A.leibniz, e.hom.property, A.comp_zero_left]
+  have step : A.comp (show (0 : ℤ) + 1 = 1 by omega) e.inv.val
+      (A.comp (show (0 : ℤ) + 1 = 1 by omega) e.hom.val (A.d E.s)) = A.d E.s := by
+    rw [comp_comp_degree_one, show A.comp (show (0 : ℤ) + 0 = 0 by omega) e.inv.val e.hom.val =
       A.id y from hom_inv_comp0 e]
     exact A.id_comp (A.d E.s)
   change A.comp (by omega : (0 : ℤ) + (0 + 1) = 1)
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.π e.inv.1)
-      (A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.1 E.s)) = _
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) E.π e.inv.val)
+      (A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) e.hom.val E.s)) = _
   rw [hd, ← comp_comp_degree_one, step]
   exact rfl
 

@@ -97,7 +97,7 @@ lemma mem_of_comp {Y : Scheme.{u}} (O : Y.Opens) (f : Y ⟶ S) (V : S.Opens)
 /-- Every point of `Zᵢ` lies over `Uᵢ`. -/
 lemma proj_mem (i : ι) (x : (Z i).left) : proj U Z i x ∈ U i := by
   rw [Scheme.Hom.comp_apply]
-  exact ((Z i).hom x).2
+  exact ((Z i).hom x).property
 
 include hZ in
 /-- The structure morphism `Zᵢ ⟶ S` satisfies `P`. -/
@@ -315,7 +315,7 @@ theorem exists_isImmersion_represents_of_local_of_le {S : Scheme.{u}}
       simp
   have hU' : (⨆ i, U' i) = ⊤ := by
     rw [← Scheme.Hom.preimage_iSup, hU]
-    exact top_unique fun x _ ↦ x.2
+    exact top_unique fun x _ ↦ x.property
   obtain ⟨Z₀, himm, hfp, hrep⟩ := exists_isImmersion_represents_of_local
     (fun g ↦ P (g ≫ G.ι)) (fun h g hg ↦ by rw [Category.assoc]; exact hP_comp h _ hg)
     (fun g κ V hV hk ↦ hP_local (g ≫ G.ι) V hV fun k ↦ by rw [← Category.assoc]; exact hk k)

@@ -8,7 +8,7 @@ public import StacksFrontier.CategoryTheory.Sites.Modules.LocalizationRingedSite
 # The equi-universe model of the small étale ringed topos of an algebraic space
 
 `AlgebraicGeometry.Space.smallEtaleRingedTopos` is an
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`: the objects of the small étale site of an
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`: the objects of the small étale site of an
 algebraic space are its étale scheme charts, which live one universe above its morphisms and
 above the sections of its structure sheaf.  That is the one universe shape in which the
 ringed-topos machinery of this development — Stacks 06YY, 05VD, 07A4, and the localization of
@@ -17,7 +17,7 @@ Stacks 04IF — is unavailable.
 The small étale site of an algebraic space is nevertheless essentially small at `u`
 (`AlgebraicGeometry.Space.SmallEtale.instEssentiallySmall`), so the generic construction of
 `StacksFrontier.CategoryTheory.Sites.Modules.RingedToposSmallModel` applies to it verbatim and
-produces a `RingedTopos.{u, u, u}` model with a comparison whose structure map is an
+produces a `RingedSite.{u, u, u}` model with a comparison whose structure map is an
 isomorphism.  **Nothing about the construction is special to a scheme, and nothing new has to be
 proved for an algebraic space**: this file only names the two comparison morphisms and records
 that the model is, on the nose, the ringed topos of the ringed site
@@ -74,7 +74,7 @@ model of the small étale ringed topos rather than two. -/
 theorem ringedTopos_smallEtaleModelRingedSite
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F) :
     (smallEtaleModelRingedSite B S hS F hF).ringedTopos =
-      RingedTopos.smallModel (SmallEtale.topology B S hS F) (structureSheaf B S hS F hF) :=
+      GrothendieckTopology.smallModel (SmallEtale.topology B S hS F) (structureSheaf B S hS F hF) :=
   rfl
 
 variable (X : AlgebraicSpaces B S hS)
@@ -86,19 +86,20 @@ an isomorphism by `AlgebraicGeometry.Space.isIso_toSmallEtaleModelHom_fSharp`, s
 equivalence of ringed topoi and not merely a morphism.
 
 Both source and target of the generic statements of the Stacks 06YY, 05VD and 07A4 chain are
-`RingedTopos.{u, u, u}`, which the model is and `AlgebraicGeometry.Space.smallEtaleRingedTopos`
+`RingedSite.{u, u, u}`, which the model is and `AlgebraicGeometry.Space.smallEtaleRingedTopos`
 is not. -/
 noncomputable def toSmallEtaleModelHom :
     RingedToposSiteHom
-      (RingedTopos.smallModel (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2))
+      (GrothendieckTopology.smallModel (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property))
       (smallEtaleRingedTopos B S hS X) :=
-  RingedTopos.toSmallModelHom (smallEtaleRingedTopos B S hS X)
+  RingedSite.toSmallModelHom (smallEtaleRingedTopos B S hS X)
 
 /-- **The comparison is an equivalence of ringed topoi, not merely a morphism**: its structure
 map is an isomorphism, being the component of the unit isomorphism of an equivalence of sheaf
 categories. -/
 theorem isIso_toSmallEtaleModelHom_fSharp : IsIso (toSmallEtaleModelHom B S hS X).fSharp :=
-  RingedTopos.isIso_toSmallModelHom_fSharp (smallEtaleRingedTopos B S hS X)
+  RingedSite.isIso_toSmallModelHom_fSharp (smallEtaleRingedTopos B S hS X)
 
 /-- **The comparison in the other direction, as a morphism of ringed topoi
 `(X_étale, 𝒪_X) ⟶ (model)`.**  Its structure map is the *identity*: the structure sheaf of the
@@ -108,9 +109,9 @@ comparison, so the two sides of the structure map are the same sheaf.
 This is the morphism whose pushforward of sheaves of modules is restriction to the model. -/
 noncomputable def fromSmallEtaleModelHom :
     RingedToposSiteHom (smallEtaleRingedTopos B S hS X)
-      (RingedTopos.smallModel (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2)) :=
-  RingedTopos.fromSmallModelHom (smallEtaleRingedTopos B S hS X)
+      (GrothendieckTopology.smallModel (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property)) :=
+  RingedSite.fromSmallModelHom (smallEtaleRingedTopos B S hS X)
 
 end AlgebraicGeometry.Space
 

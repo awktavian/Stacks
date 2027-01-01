@@ -85,8 +85,8 @@ variable (C : ChowSituation.{u}) {X Y : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfF
   [IsLocallyNoetherian Y] (f : X ⟶ Y) [LocallyOfFiniteType f] [Flat f] (hbase : f ≫ sY = sX)
   (r : ℕ) (hf : AlgebraicGeometry.RelativeDimension f r) {n : ℤ}
   (hY : schemeDeltaDimension C sY = (n : EInt)) (L : Y.Modules)
-  [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L]
-  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L]
+  [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
     ((Scheme.Modules.pullback f).obj L)]
   (s : L.presheaf.stalk (genericPoint Y))
 
@@ -105,26 +105,26 @@ The two sides are compared as algebraic cycles because they are built in two gra
 equal integers and distinct terms; see the module documentation. -/
 theorem flatPullback_meromorphicDivisorCycle (hs : s ≠ 0) :
     (flatPullback C sX sY f hbase r hf (n - 1)
-        (meromorphicDivisorCycleOfInvertible C sY hY L s).val).1 =
+        (meromorphicDivisorCycleOfInvertible C sY hY L s).val).val =
       (meromorphicDivisorCycleOfInvertible C sX
         (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
-        ((Scheme.Modules.pullback f).obj L) (genericStalkPullback f L s)).val.1 := by
+        ((Scheme.Modules.pullback f).obj L) (genericStalkPullback f L s)).val.val := by
   apply Function.locallyFinsuppWithin.ext
   intro x
   -- a coordinate of `s` at the image of `x`, in the sense of Stacks 02SF
   obtain ⟨a, ha⟩ := exists_isCoordinateAt (isTrivializedNear_of_isInvertible L (f.base x)) s
   calc (flatPullback C sX sY f hbase r hf (n - 1)
-          (meromorphicDivisorCycleOfInvertible C sY hY L s).val).1 x
-      = (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY a)).1 x := by
+          (meromorphicDivisorCycleOfInvertible C sY hY L s).val).val x
+      = (flatPullback C sX sY f hbase r hf (n - 1) (principalDivisorCycle C sY hY a)).val x := by
         rw [flatPullback_apply, flatPullback_apply,
           meromorphicDivisorCycle_apply_eq_principalDivisorCycle_apply C sY hY L s ha]
     _ = (principalDivisorCycle C sX
           (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
-          (dominantFunctionFieldMap f a)).1 x := by
+          (dominantFunctionFieldMap f a)).val x := by
         rw [flatPullback_principalDivisorCycle C sX sY f hbase r hf hY a (ha.ne_zero hs)]
     _ = (meromorphicDivisorCycleOfInvertible C sX
           (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
-          ((Scheme.Modules.pullback f).obj L) (genericStalkPullback f L s)).val.1 x :=
+          ((Scheme.Modules.pullback f).obj L) (genericStalkPullback f L s)).val.val x :=
         (meromorphicDivisorCycle_apply_eq_principalDivisorCycle_apply C sX
           (schemeDeltaDimension_eq_add_of_flat C sX sY f hbase r hf hY)
           ((Scheme.Modules.pullback f).obj L) (genericStalkPullback f L s) ha.pullback).symm
@@ -138,7 +138,10 @@ relative dimension `r`. For an invertible module `L` on `Y`,
   `f^*(c₁(L) ∩ [Y]) = c₁(f^*L) ∩ [X]`
 
 in `A_{n + r - 1}(X)`, where either side is the class of the divisor of a nonzero meromorphic
-section, read on `Y` and pulled back on the left and read on `X` on the right. -/
+section, read on `Y` and pulled back on the left and read on `X` on the right.
+
+The integrality of `X` is a hypothesis of the source, which assumes both `X` and `Y` integral;
+the case of a general `X` is subsumed by Stacks 02SS. -/
 @[stacks 02SM "the flat pullback read on the divisor of a nonzero meromorphic section"]
 theorem mk_flatPullback_meromorphicDivisorCycle (hs : s ≠ 0) :
     (QuotientAddGroup.mk ((show (n : ℤ) - 1 + (r : ℤ) = n + (r : ℤ) - 1 by ring) ▸

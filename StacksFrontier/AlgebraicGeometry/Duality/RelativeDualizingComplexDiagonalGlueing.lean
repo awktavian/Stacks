@@ -107,7 +107,7 @@ theorem isIso_diagonalAction_of_cover (K : DerivedCategory X.Modules)
     · exact ⟨none, ⟨⟨y, hy⟩, rfl⟩⟩
   · match o with
     | none =>
-      have hC : ∀ z : C.toScheme, C.ι.base z ∉ Set.range D.diag.base := fun z => z.2
+      have hC : ∀ z : C.toScheme, C.ι.base z ∉ Set.range D.diag.base := fun z => z.property
       have h₁ := D.isZero_derivedPullback_pushforward C.ι hC (structureSingle X)
       have h₂ := D.isZero_derivedPullback_pushforward C.ι hC
         (D.diagQuotient.derivedSheafHomExactSupport.obj (D.derivedPullbackProj K))

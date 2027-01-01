@@ -195,7 +195,7 @@ theorem isConstructibleEtaleComplex_derivedDirectImage_of_nsmul_eq_zero_of_pos
       Module.IsNoetherian.finite Λ (LinearMap.ker K.mkQ)
     refine isConstructibleEtaleComplex_derivedDirectImage_of_nsmul_eq_zero f ℓ (h ℓ)
       (ModuleCat.of Λ (LinearMap.ker K.mkQ)) fun x ↦ Subtype.ext ?_
-    have := x.2
+    have := x.property
     rwa [LinearMap.mem_ker, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero] at this
   · refine ih m' hm'lt hm'0 (ModuleCat.of Λ (M ⧸ K)) fun x ↦ ?_
     obtain ⟨y, rfl⟩ := K.mkQ_surjective x

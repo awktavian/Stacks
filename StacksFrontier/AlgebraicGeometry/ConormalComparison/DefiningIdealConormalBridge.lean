@@ -106,7 +106,7 @@ theorem idealSection_idealSheafBridge_hom (V : i.coborderRange.toScheme.Opens)
     (s : (Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdeal
       i).toSheafOfModules.val.obj (op V)) :
     Stacks.Conormal.idealSection i.liftCoborder V
-        ((idealSheafBridge i).hom.val.app (op V) s) = s.1 :=
+        ((idealSheafBridge i).hom.val.app (op V) s) = s.val :=
   congrArg (fun g => (g.val.app (op V)).hom s) (idealSheafBridge_hom_comp_idealIota i)
 
 /-- **The two conormal sheaves of an immersion agree.** Both are the module pullback along

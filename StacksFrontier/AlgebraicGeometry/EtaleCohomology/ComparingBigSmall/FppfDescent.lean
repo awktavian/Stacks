@@ -85,10 +85,10 @@ variable (B : BigFppfSite.{u})
 /-- The unit of `a_X⁻¹ ⊣ a_{X,*}` is an isomorphism, so `a_X⁻¹` is fully faithful (Stacks 0DDL). -/
 public theorem isIso_fppfToSmallEtaleMorphism_unit (X : B.Schemes) :
     IsIso (fppfToSmallEtaleMorphism B X).adj.unit := by
-  have := isIso_bigEtaleToSmallEtaleMorphism_unit (associatedBigEtaleSite B) X.1 X.2
+  have := isIso_bigEtaleToSmallEtaleMorphism_unit (associatedBigEtaleSite B) X.obj X.property
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ fun F ↦ ?_
   have := isIso_fppfToBigEtale_unit_app B X F
-  show IsIso (((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) X.1 X.2).adj.comp
+  change IsIso (((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) X.obj X.property).adj.comp
     (fppfToBigEtaleMorphism B X).adj).unit.app F)
   rw [Adjunction.comp_unit_app]
   infer_instance
@@ -190,7 +190,7 @@ public theorem isIso_of_forall_isIso_bigFppfRestriction {Y : B.Schemes} {I : Typ
         (B.inclusion.map (pullback.fst U.hom (j i))) (B.inclusion.map (j i))
         (B.inclusion.map U.hom) := fun i ↦
       (IsPullback.of_hasPullback U.hom (j i)).flip.map B.inclusion
-    refine mem_topology_of_family B Y.1 Y.2 (U := U) (fun i ↦ pullback U.hom (j i))
+    refine mem_topology_of_family B Y.obj Y.property (U := U) (fun i ↦ pullback U.hom (j i))
       (fun i ↦ pullback.fst U.hom (j i))
       (fun i ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback (hsq i) (hflat i))
       (fun i ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback (hsq i) (hlfp i)) ?_
@@ -338,7 +338,7 @@ public theorem fppfToSmallEtale_essImage_of_forall_restriction_of_etale {Y : B.S
   refine isIso_of_isIso_fppfToSmallEtale_pushforward_map B (ρ.map (a.adj.counit.app H))
     (fppfToSmallEtale_essImage_restriction B (j i) ⟨_, ⟨Iso.refl _⟩⟩) (hH i) ?_
   let aV := fppfToSmallEtaleMorphism B (V i)
-  have key : ∀ U : (SmallEtale (associatedBigEtaleSite B) (V i).1 (V i).2)ᵒᵖ,
+  have key : ∀ U : (SmallEtale (associatedBigEtaleSite B) (V i).obj (V i).property)ᵒᵖ,
       IsIso ((aV.pushforward.map (ρ.map (a.adj.counit.app H))).hom.app U) := by
     intro U
     have := het i
@@ -347,7 +347,8 @@ public theorem fppfToSmallEtale_essImage_of_forall_restriction_of_etale {Y : B.S
       have := U.unop.property
       exact inferInstanceAs (Etale ((associatedBigEtaleSite B).inclusion.map U.unop.obj.hom ≫
         B.inclusion.map (j i)))
-    let W : SmallEtale (associatedBigEtaleSite B) Y.1 Y.2 := ⟨(Over.map (j i)).obj U.unop.obj, hU⟩
+    let W : SmallEtale (associatedBigEtaleSite B) Y.obj Y.property := ⟨(Over.map (j i)).obj
+        U.unop.obj, hU⟩
     exact (inferInstance : IsIso ((a.pushforward.map (a.adj.counit.app H)).hom.app (op W)))
   have : IsIso ((sheafToPresheaf _ (Type (u + 1))).map
       (aV.pushforward.map (ρ.map (a.adj.counit.app H)))) :=
@@ -373,8 +374,8 @@ public theorem fppfToSmallEtale_essImage_of_restriction {X Y : B.Schemes} (f : X
   obtain ⟨𝒱, 𝒲, ⟨r⟩, e, g, hcomm, hgsurj, hgflf⟩ :=
     Stacks.Topologies.Fppf.etaleFiniteLocallyFreeDominates 𝒮
   let I : Type (u + 1) := ULift.{u + 1} (Σ a : 𝒲.I₀, (𝒱.X (e a)).affineOpens)
-  let A : ∀ i : I, (𝒱.X (e i.down.1)).Opens := fun i ↦ i.down.2.1
-  have hAaff : ∀ i : I, IsAffine (A i) := fun i ↦ i.down.2.2
+  let A : ∀ i : I, (𝒱.X (e i.down.1)).Opens := fun i ↦ i.down.2.val
+  have hAaff : ∀ i : I, IsAffine (A i) := fun i ↦ i.down.2.property
   let jA : ∀ i : I, (A i : Scheme.{u}) ⟶ B.inclusion.obj Y := fun i ↦
     (A i).ι ≫ 𝒱.f (e i.down.1)
   have hjAet : ∀ i : I, Etale (jA i) := fun i ↦ by
@@ -391,13 +392,13 @@ public theorem fppfToSmallEtale_essImage_of_restriction {X Y : B.Schemes} (f : X
   have hAsize : ∀ i : I, (A i : Scheme.{u}).size < B.cutoff := fun i ↦ by
     have := hAaff i
     have := hjAet i
-    exact (Scheme.size_le_of_locallyOfFiniteType (jA i)).trans_lt Y.2
+    exact (Scheme.size_le_of_locallyOfFiniteType (jA i)).trans_lt Y.property
   have hTsize : ∀ i : I, (pullback (g i.down.1) (A i).ι).size < B.cutoff := fun i ↦ by
     have := hAaff i
     have := hjAet i
     have := hpfin i
     have : IsAffine (pullback (g i.down.1) (A i).ι) := isAffine_of_isAffineHom (pA i)
-    exact (Scheme.size_le_of_locallyOfFiniteType (pA i ≫ jA i)).trans_lt Y.2
+    exact (Scheme.size_le_of_locallyOfFiniteType (pA i ≫ jA i)).trans_lt Y.property
   let V' : I → B.Schemes := fun i ↦ ⟨A i, hAsize i⟩
   let T' : I → B.Schemes := fun i ↦ ⟨pullback (g i.down.1) (A i).ι, hTsize i⟩
   let j' : ∀ i, V' i ⟶ Y := fun i ↦ B.inclusion.preimage (jA i)
@@ -411,7 +412,7 @@ public theorem fppfToSmallEtale_essImage_of_restriction {X Y : B.Schemes} (f : X
     rw [Functor.map_comp, Functor.map_comp, Functor.map_preimage, hp', hj']
     have hw := r.w₀ i.down.1
     have hc := hcomm i.down.1
-    show pullback.fst (g i.down.1) (A i).ι ≫ r.h₀ i.down.1 ≫ 𝒮.f (r.s₀ i.down.1) =
+    change pullback.fst (g i.down.1) (A i).ι ≫ r.h₀ i.down.1 ≫ 𝒮.f (r.s₀ i.down.1) =
       pullback.snd (g i.down.1) (A i).ι ≫ (A i).ι ≫ 𝒱.f (e i.down.1)
     rw [hw, ← hc, ← Category.assoc, pullback.condition, Category.assoc]
   have hV : ∀ i, (fppfToSmallEtaleMorphism B (V' i)).inverseImage.essImage
@@ -448,7 +449,7 @@ public theorem fppfToSmallEtale_essImage_of_restriction {X Y : B.Schemes} (f : X
     (U := (⊤ : (𝒱.X (e a)).Opens)) trivial
   refine ⟨ULift.up ⟨a, ⟨W, hW⟩⟩, ⟨v', hvW⟩, ?_⟩
   rw [hj']
-  show 𝒱.f (e a) (W.ι ⟨v', hvW⟩) = y
+  change 𝒱.f (e a) (W.ι ⟨v', hvW⟩) = y
   simpa using hv'
 
 /-- Let `f : X ⟶ Y` be a morphism of the big fppf site which is flat, locally of finite

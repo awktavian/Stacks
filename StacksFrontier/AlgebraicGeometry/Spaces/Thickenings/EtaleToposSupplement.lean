@@ -34,7 +34,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+variable {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 section Morphism
 
@@ -64,38 +64,38 @@ theorem smallBaseChange_faithful_of_surjective
   map_injective {V W} k₁ k₂ e := by
     have hW := W.property.rep
     have hetale : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map
-        (hW.snd V.1.hom)) := W.property.property_snd V.1.hom
-    have hcond : ∀ k : V ⟶ W, yoneda.map k.hom.left ≫ W.1.hom =
-        yoneda.map (𝟙 V.1.left) ≫ V.1.hom := fun k ↦ by simp
+        (hW.snd V.obj.hom)) := W.property.property_snd V.obj.hom
+    have hcond : ∀ k : V ⟶ W, yoneda.map k.hom.left ≫ W.obj.hom =
+        yoneda.map (𝟙 V.obj.left) ≫ V.obj.hom := fun k ↦ by simp
     have hfst : ∀ k : V ⟶ W,
-        hW.lift' k.hom.left (𝟙 V.1.left) (hcond k) ≫ hW.fst' V.1.hom = k.hom.left :=
+        hW.lift' k.hom.left (𝟙 V.obj.left) (hcond k) ≫ hW.fst' V.obj.hom = k.hom.left :=
       fun k ↦ hW.lift'_fst _ _ _
     have hsnd : ∀ k : V ⟶ W,
-        hW.lift' k.hom.left (𝟙 V.1.left) (hcond k) ≫ hW.snd V.1.hom = 𝟙 V.1.left :=
+        hW.lift' k.hom.left (𝟙 V.obj.left) (hcond k) ≫ hW.snd V.obj.hom = 𝟙 V.obj.left :=
       fun k ↦ hW.lift'_snd _ _ _
-    have he : hci.rep.snd V.1.hom ≫ k₁.hom.left = hci.rep.snd V.1.hom ≫ k₂.hom.left := by
+    have he : hci.rep.snd V.obj.hom ≫ k₁.hom.left = hci.rep.snd V.obj.hom ≫ k₂.hom.left := by
       rw [← smallBaseChange_map_snd B S hS i hci.rep k₁,
         ← smallBaseChange_map_snd B S hS i hci.rep k₂, e]
-    have hcomm : hci.rep.snd V.1.hom ≫ hW.lift' k₁.hom.left (𝟙 V.1.left) (hcond k₁) =
-        hci.rep.snd V.1.hom ≫ hW.lift' k₂.hom.left (𝟙 V.1.left) (hcond k₂) := by
+    have hcomm : hci.rep.snd V.obj.hom ≫ hW.lift' k₁.hom.left (𝟙 V.obj.left) (hcond k₁) =
+        hci.rep.snd V.obj.hom ≫ hW.lift' k₂.hom.left (𝟙 V.obj.left) (hcond k₂) := by
       refine hW.hom_ext' ?_ ?_
       · rwa [Category.assoc, Category.assoc, hfst k₁, hfst k₂]
       · rw [Category.assoc, Category.assoc, hsnd k₁, hsnd k₂]
-    have hsection : hW.lift' k₁.hom.left (𝟙 V.1.left) (hcond k₁) =
-        hW.lift' k₂.hom.left (𝟙 V.1.left) (hcond k₂) := by
+    have hsection : hW.lift' k₁.hom.left (𝟙 V.obj.left) (hcond k₁) =
+        hW.lift' k₂.hom.left (𝟙 V.obj.left) (hcond k₂) := by
       refine (BigFppfOver.toScheme B S hS).map_injective ?_
       refine Stacks.Etale.hom_ext_of_surjective
         ((BigFppfOver.toScheme B S hS).map
-          (hci.rep.snd V.1.hom))
-        (hsurj.property_snd V.1.hom).surj
-        ((BigFppfOver.toScheme B S hS).map (hW.snd V.1.hom)) _ _ ?_ ?_
+          (hci.rep.snd V.obj.hom))
+        (hsurj.property_snd V.obj.hom).surj
+        ((BigFppfOver.toScheme B S hS).map (hW.snd V.obj.hom)) _ _ ?_ ?_
       · rw [← (BigFppfOver.toScheme B S hS).map_comp,
           ← (BigFppfOver.toScheme B S hS).map_comp, hsnd k₁, hsnd k₂]
       · rw [← (BigFppfOver.toScheme B S hS).map_comp,
           ← (BigFppfOver.toScheme B S hS).map_comp, hcomm]
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
     rw [← hfst k₁, ← hfst k₂]
-    exact congrArg (· ≫ hW.fst' V.1.hom) hsection
+    exact congrArg (· ≫ hW.fst' V.obj.hom) hsection
 
 /-- **Base change along a surjective closed immersion neither creates nor destroys
 coverings.** A sieve of an étale scheme chart `U` of `Z'` is covering for the small étale
@@ -118,11 +118,11 @@ theorem functorPushforward_mem_smallEtaleTopology_iff_of_surjective
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf i.hom)
-    (U : SmallEtale B S hS Z'.1) (R : Sieve U) :
+    (U : SmallEtale B S hS Z'.obj) (R : Sieve U) :
     R.functorPushforward (smallBaseChange B S hS i hci.rep) ∈
-        SmallEtale.topology B S hS Z.1
+        SmallEtale.topology B S hS Z.obj
           ((smallBaseChange B S hS i hci.rep).obj U) ↔
-      R ∈ SmallEtale.topology B S hS Z'.1 U := by
+      R ∈ SmallEtale.topology B S hS Z'.obj U := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range,
     SmallEtale.mem_topology_iff_exists_mem_range]
   have hcomp : ∀ {A₁ A₂ A₃ : BigFppfOver B S hS} (p : A₁ ⟶ A₂) (q : A₂ ⟶ A₃)
@@ -133,31 +133,31 @@ theorem functorPushforward_mem_smallEtaleTopology_iff_of_surjective
     rw [(BigFppfOver.toScheme B S hS).map_comp, Scheme.Hom.comp_apply]
   constructor
   · intro h u
-    obtain ⟨z, hz⟩ := (hsurj.property_snd U.1.hom).surj u
+    obtain ⟨z, hz⟩ := (hsurj.property_snd U.obj.hom).surj u
     obtain ⟨W', m, ⟨V, g, k, hgR, hm⟩, w, hw⟩ := h z
     refine ⟨V, g, hgR,
-      (BigFppfOver.toScheme B S hS).map (k.hom.left ≫ hci.rep.snd V.1.hom) w, ?_⟩
+      (BigFppfOver.toScheme B S hS).map (k.hom.left ≫ hci.rep.snd V.obj.hom) w, ?_⟩
     have hmleft : m.hom.left =
         k.hom.left ≫ ((smallBaseChange B S hS i hci.rep).map g).hom.left :=
       congrArg (fun t : W' ⟶ (smallBaseChange B S hS i hci.rep).obj U ↦ t.hom.left) hm
-    have hmor : (k.hom.left ≫ hci.rep.snd V.1.hom) ≫ g.hom.left =
-        m.hom.left ≫ hci.rep.snd U.1.hom :=
-      calc (k.hom.left ≫ hci.rep.snd V.1.hom) ≫ g.hom.left
-          = k.hom.left ≫ (hci.rep.snd V.1.hom ≫ g.hom.left) := Category.assoc _ _ _
+    have hmor : (k.hom.left ≫ hci.rep.snd V.obj.hom) ≫ g.hom.left =
+        m.hom.left ≫ hci.rep.snd U.obj.hom :=
+      calc (k.hom.left ≫ hci.rep.snd V.obj.hom) ≫ g.hom.left
+          = k.hom.left ≫ (hci.rep.snd V.obj.hom ≫ g.hom.left) := Category.assoc _ _ _
         _ = k.hom.left ≫ (((smallBaseChange B S hS i hci.rep).map g).hom.left ≫
-              hci.rep.snd U.1.hom) :=
+              hci.rep.snd U.obj.hom) :=
             congrArg (k.hom.left ≫ ·) (smallBaseChange_map_snd B S hS i hci.rep g).symm
-        _ = m.hom.left ≫ hci.rep.snd U.1.hom :=
-            (Category.assoc _ _ _).symm.trans (congrArg (· ≫ hci.rep.snd U.1.hom) hmleft.symm)
+        _ = m.hom.left ≫ hci.rep.snd U.obj.hom :=
+            (Category.assoc _ _ _).symm.trans (congrArg (· ≫ hci.rep.snd U.obj.hom) hmleft.symm)
     calc (BigFppfOver.toScheme B S hS).map g.hom.left
-          ((BigFppfOver.toScheme B S hS).map (k.hom.left ≫ hci.rep.snd V.1.hom) w)
-        = (BigFppfOver.toScheme B S hS).map (m.hom.left ≫ hci.rep.snd U.1.hom) w :=
+          ((BigFppfOver.toScheme B S hS).map (k.hom.left ≫ hci.rep.snd V.obj.hom) w)
+        = (BigFppfOver.toScheme B S hS).map (m.hom.left ≫ hci.rep.snd U.obj.hom) w :=
           (hcomp _ _ w).symm.trans (congrArg (fun t ↦ (BigFppfOver.toScheme B S hS).map t w) hmor)
       _ = u := (hcomp _ _ w).trans ((congrArg (fun t ↦
-          (BigFppfOver.toScheme B S hS).map (hci.rep.snd U.1.hom) t) hw).trans hz)
+          (BigFppfOver.toScheme B S hS).map (hci.rep.snd U.obj.hom) t) hw).trans hz)
   · intro h z
     obtain ⟨V, g, hgR, v, hvz⟩ := h ((BigFppfOver.toScheme B S hS).map
-      (hci.rep.snd U.1.hom) z)
+      (hci.rep.snd U.obj.hom) z)
     obtain ⟨w, hw, -⟩ := Scheme.exists_preimage_of_isPullback
       (representablePullbackMap_isPullback_scheme B S hS i
         hci.rep g) z v hvz.symm
@@ -182,7 +182,7 @@ theorem smallBaseChange_isDenseSubsite_of_surjective
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf i.hom) :
     (smallBaseChange B S hS i hci.rep).IsDenseSubsite
-      (SmallEtale.topology B S hS Z'.1) (SmallEtale.topology B S hS Z.1) :=
+      (SmallEtale.topology B S hS Z'.obj) (SmallEtale.topology B S hS Z.obj) :=
   have := smallBaseChange_isCoverDense_of_isClosedImmersion B S hS i hci
   have := smallBaseChange_isLocallyFull_of_isClosedImmersion B S hS i hci
   have := smallBaseChange_faithful_of_surjective B S hS i hci hsurj

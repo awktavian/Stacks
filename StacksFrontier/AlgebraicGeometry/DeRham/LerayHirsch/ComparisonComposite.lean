@@ -203,7 +203,7 @@ theorem deRhamComparisonQ_comp (hc : a ≫ b = c) (ht : g₂ ≫ g₁ = t) :
         (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforwardCompIso
           (inverseImageBaseMap a s'' s' g₂ h₂) (inverseImageBaseMap b s' s g₁ h₁)).hom.app
           (DerivedCategory.Q.obj (deRhamComplexModules s'')) ≫
-        eqToHom (congrArg (fun k =>
+        eqToHom (congrArg (fun k : inverseImageBase s'' ⟶ inverseImageBase s =>
           (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward k).obj
             (DerivedCategory.Q.obj (deRhamComplexModules s'')))
           (inverseImageBaseMap_comp b s s' g₁ h₁ a s'' g₂ h₂ c t h₃ hc ht)) =

@@ -76,6 +76,8 @@ invertibility of `ℒ` enters only to have a Picard class to speak of.
 * [Stacks Project, Tag 0EPX](https://stacks.math.columbia.edu/tag/0EPX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct
@@ -270,8 +272,8 @@ theorem exists_sections_of_generatesOnChart_coversTop
   obtain ⟨m, hm, -⟩ := hcomp.existsUnique_section hY hLsheaf
   refine ⟨m, fun i W k ↦ ?_⟩
   have hmW : PresheafOfModules.sections.eval m (op W) = e i W k := by
-    have hsec : (L.val.map k.op).hom (m.1 (op (Y i))) = m.1 (op W) := m.2 k.op
-    show m.1 (op W) = e i W k
+    have hsec : (L.val.map k.op).hom (m.val (op (Y i))) = m.val (op W) := m.property k.op
+    change m.val (op W) = e i W k
     rw [← hsec, hm i, hc i (Y i) W (𝟙 (Y i)) k, Category.comp_id]
   rw [hmW]
   exact ⟨hb i W k, eval_eq_toMeromorphicSectionSheaf_one_tmul_of_hom B S hS hX L t (Y i)

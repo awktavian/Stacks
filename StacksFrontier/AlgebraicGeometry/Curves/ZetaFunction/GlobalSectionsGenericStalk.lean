@@ -81,13 +81,12 @@ theorem mem_range_stalkSpecializes_iff (Z : PrimeDivisor X)
     a • genericValue X L s ∈ Set.range (L.presheaf.stalkSpecializes
         ((genericPoint_spec X).specializes (Set.mem_univ Z.genericPoint))) ↔
       0 ≤ X.ord a Z.genericPoint + orderOfVanishingMeromorphic X L s hs Z := by
-  have hZ1 := PrimeDivisor.coheight_genericPoint Z
-  obtain ⟨m, hm, b, hb⟩ := (orderOfVanishingMeromorphicData X L s hs Z).2.1
+  obtain ⟨m, hm, b, hb⟩ := (orderOfVanishingMeromorphicData X L s hs Z).property.1
   have hval : genericValue X L s = b • L.presheaf.stalkSpecializes
       ((genericPoint_spec X).specializes (Set.mem_univ Z.genericPoint)) m :=
     meromorphicGenericValue_eq X L s _ hb
   have hord : orderOfVanishingMeromorphic X L s hs Z = X.ord b Z.genericPoint :=
-    (orderOfVanishingMeromorphicData X L s hs Z).2.2 m hm b hb
+    (orderOfVanishingMeromorphicData X L s hs Z).property.2 m hm b hb
   obtain ⟨hb0, hm0⟩ : b ≠ 0 ∧ L.presheaf.stalkSpecializes
       ((genericPoint_spec X).specializes (Set.mem_univ Z.genericPoint)) m ≠ 0 := by
     have := genericValue_ne_zero X L s hs
@@ -106,9 +105,9 @@ theorem mem_range_stalkSpecializes_iff (Z : PrimeDivisor X)
       rw [map_zero] at hr
       exact mul_ne_zero ha hb0 hr.symm
     rw [← hr, ← algebraMap_functionField_eq_stalkSpecializes]
-    exact Stacks.BombieriStepanov.ord_algebraMap_nonneg hZ1 hr0
+    exact Scheme.ord_algebraMap_nonneg hr0
   · intro h
-    obtain ⟨r, hr⟩ := Stacks.BombieriStepanov.exists_algebraMap_eq_of_ord_nonneg hZ1 h
+    obtain ⟨r, hr⟩ := (Scheme.exists_algebraMap_eq_iff_ord_nonneg _).mpr h
     refine ⟨r • m, ?_⟩
     rw [Stacks.ModuleStalkSpecialization.stalkSpecializes_smul L _ r m,
       ← algebraMap_functionField_eq_stalkSpecializes, hr]
@@ -172,7 +171,8 @@ theorem exists_genericCoord_eq [IsNormal X]
     (ha : ∀ Z : PrimeDivisor X, a = 0 ∨
       0 ≤ X.ord a Z.genericPoint + orderOfVanishingMeromorphic X L s hs Z) :
     ∃ t : Γ(L, ⊤), genericCoord X L s hs t = a := by
-  have hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := ‹_›
+  have hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
+    ‹_›
   have hLcoh : L.IsCoherent :=
     Stacks.AlgebraicGeometry.CoherentKernel.isCoherent_of_isInvertible X L
   have hOcoh : (Stacks.Divisors.structureModule X).IsCoherent :=
@@ -215,7 +215,7 @@ theorem exists_genericCoord_eq [IsNormal X]
     rw [map_one] at this
     exact this
   have hT1 : T g = a • genericValue X L s := by
-    show genericStructStalkEquiv X _ • (a • genericValue X L s) = _
+    change genericStructStalkEquiv X _ • (a • genericValue X L s) = _
     rw [h1, one_smul]
   rw [hT1] at hgerm
   have hfinal : (genericBasisEquiv X L s hs).symm (a • genericValue X L s) = a :=

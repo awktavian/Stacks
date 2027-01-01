@@ -34,6 +34,10 @@ trace is perfect. The statements are phrased for pairings `Tot(A ⊗ B) ⟶ Ω^n
   `Rf_*` of the shift of `h` followed by `e`, and the trace, is perfect.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -46,9 +50,7 @@ universe u
 
 namespace AlgebraicGeometry.RelativeDualitySituation
 
-attribute [local implicit_reducible] structureSheafRing
-  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
 
 variable (D : RelativeDualitySituation.{u})
 

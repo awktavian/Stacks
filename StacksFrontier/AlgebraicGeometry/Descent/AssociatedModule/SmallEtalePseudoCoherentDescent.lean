@@ -71,6 +71,10 @@ the implication from the étale side to the Zariski side and assembles the equiv
 * [Stacks Project, Tag 09VA](https://stacks.math.columbia.edu/tag/09VA)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -94,30 +98,40 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Abelian presheaves on a localization of the small étale ringed site have a left exact
 sheafification. -/
-public instance hasSheafify_smallEtaleRingedSiteOver (T : SmallEtale B S hS) :
+public theorem hasSheafify_smallEtaleRingedSiteOver (T : SmallEtale B S hS) :
     HasSheafify ((smallEtaleRingedSite B S hS).over T).J AddCommGrpCat.{u} :=
   hasSheafify_smallEtaleOver B S hS T
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasSheafify_smallEtaleRingedSiteOver
+
 /-- Weak equivalences of abelian presheaves on a localization of the small étale ringed site are
 the locally bijective maps. -/
-public instance wEqualsLocallyBijective_smallEtaleRingedSiteOver (T : SmallEtale B S hS) :
+public theorem wEqualsLocallyBijective_smallEtaleRingedSiteOver (T : SmallEtale B S hS) :
     ((smallEtaleRingedSite B S hS).over T).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   inferInstanceAs (((topology B S hS).over T).WEqualsLocallyBijective AddCommGrpCat.{u})
 
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_smallEtaleRingedSiteOver
+
 /-- Abelian presheaves on a slice of a localization of the small étale ringed site have a left
 exact sheafification. -/
-public instance hasSheafify_smallEtaleRingedSiteOverOver (T : SmallEtale B S hS) :
+public theorem hasSheafify_smallEtaleRingedSiteOverOver (T : SmallEtale B S hS) :
     ∀ U : ((smallEtaleRingedSite B S hS).over T).C,
       HasSheafify (((smallEtaleRingedSite B S hS).over T).J.over U) AddCommGrpCat.{u} :=
   fun U => hasSheafify_smallEtaleOverOver B S hS T U
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasSheafify_smallEtaleRingedSiteOverOver
+
 /-- Weak equivalences of abelian presheaves on a slice of a localization of the small étale
 ringed site are the locally bijective maps. -/
-public instance wEqualsLocallyBijective_smallEtaleRingedSiteOverOver (T : SmallEtale B S hS) :
+public theorem wEqualsLocallyBijective_smallEtaleRingedSiteOverOver (T : SmallEtale B S hS) :
     ∀ U : ((smallEtaleRingedSite B S hS).over T).C,
       (((smallEtaleRingedSite B S hS).over T).J.over U).WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
   fun U => wEqualsLocallyBijective_smallEtaleOverOver B S hS T U
+
+attribute [local instance]
+  AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_smallEtaleRingedSiteOverOver
 
 /-! ### The associated-module functor of the small étale site of an open -/
 
@@ -150,6 +164,14 @@ public noncomputable def sliceAssociatedModuleUnitIso (V : S.Opens) :
     (sliceAssociatedModule B S hS V).obj (SheafOfModules.unit (S.ringCatSheaf.over V)) ≅
       SheafOfModules.unit ((structureSheaf B S hS).over ((opensToSmallEtale B S hS).obj V)) :=
   asIso (SheafOfModules.pullbackObjUnitToUnit.{u} (sliceStructureMap B S hS V))
+
+section DiagonalShortcuts
+
+-- The diagonal shortcut lines are installed for this section only: on the declarations of the
+-- sections below they fix the module universe of the étale slices to `u + 1`.
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-- `ε_V^*` carries a strictly perfect complex to a strictly perfect complex. -/
 public theorem isStrictlyPerfect_sliceAssociatedModule (V : S.Opens)
@@ -234,6 +256,8 @@ private noncomputable def mapDerivedCategoryIso {C₁ : Type*} [Category C₁] [
       F.mapDerivedCategory.obj E :=
   (F.mapDerivedCategoryFactors.app K).symm ≪≫ F.mapDerivedCategory.mapIso e
 
+end DiagonalShortcuts
+
 /-! ### Étale pseudo-coherence at an open of `S` -/
 
 section Descent
@@ -312,7 +336,8 @@ public theorem isFiniteType_homology_over_of_sliceEtaleClause (V : S.Opens)
       F.mapIso (restrictComplexHomologyIso S V 𝒦 j)
   have hLb : ((smallEtaleRingedSite B S hS).over
       ((opensToSmallEtale B S hS).obj V)).IsPseudoCoherentFrom (DerivedCategory.Q.obj L) b :=
-    RingedSite.isPseudoCoherentFrom_mono_general _ _ hét hmb
+    RingedSite.isPseudoCoherentFrom_mono_general
+      ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj V)) _ hét hmb
   have hvan : ∀ i : ℤ, b < i →
       IsZero ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -342,6 +367,11 @@ public theorem isPseudoCoherentFrom_over_of_gap (k : ℕ) :
       (∀ j : ℤ, m + (k : ℤ) < j → IsZero ((𝒦.homology j).over V)) →
       (S.zariskiRingedSite.over V).IsPseudoCoherentFrom
         (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 V)) m := by
+  have : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      HasSheafify J AddCommGrpCat.{u} := fun J => J.hasSheafify_addCommGrpCat_diagonal
+  have : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      J.WEqualsLocallyBijective AddCommGrpCat.{u} := fun J =>
+    J.wEqualsLocallyBijective_addCommGrpCat_diagonal
   have hpc : ∀ (V : S.Opens) (𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ) (m b : ℤ),
       m ≤ b → SliceEtaleClause B S hS V (S.zariskiRingedSite.restrictComplex 𝒦 V) m →
       (∀ j : ℤ, b < j → IsZero ((𝒦.homology j).over V)) →
@@ -409,7 +439,8 @@ public theorem isPseudoCoherentFrom_over_of_gap (k : ℕ) :
           ((opensToSmallEtale B S hS).obj W')).IsPseudoCoherentFrom
           (G.mapDerivedCategory.obj (R.mapDerivedCategory.obj (DerivedCategory.Q.obj P)))
           (m + 1) := by
-        refine RingedSite.isPseudoCoherentFrom_of_iso _ (m + 1) ?_
+        refine RingedSite.isPseudoCoherentFrom_of_iso
+          ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj W')) (m + 1) ?_
           (mapDerivedCategoryIso G (mapDerivedCategoryIso R (Iso.refl _))).symm
         refine RingedSite.isPseudoCoherentFrom_Q_of_isStrictlyPerfect_general
           ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj W')) _ ?_ (m + 1)
@@ -419,14 +450,17 @@ public theorem isPseudoCoherentFrom_over_of_gap (k : ℕ) :
           ((opensToSmallEtale B S hS).obj W')).IsPseudoCoherentFrom
           (G.mapDerivedCategory.obj (R.mapDerivedCategory.obj
             (DerivedCategory.Q.obj (S.zariskiRingedSite.restrictComplex 𝒦 W)))) m := by
-        refine RingedSite.isPseudoCoherentFrom_of_iso _ m
+        refine RingedSite.isPseudoCoherentFrom_of_iso
+          ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj W')) m
           (hét W' (hW'.trans (leOfHom g))) ?_
         refine (mapDerivedCategoryIso G (mapDerivedCategoryIso R (Iso.refl _))).symm ≪≫ ?_
         exact DerivedCategory.Q.mapIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
           ((Stacks.SheafOfModules.overFunctorMapComplexIso.{u} S.ringCatSheaf h).app 𝒦))
-      refine RingedSite.isPseudoCoherentFrom_of_iso _ m
+      refine RingedSite.isPseudoCoherentFrom_of_iso
+        ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj W')) m
         (RingedSite.isPseudoCoherentFrom_of_distinguished_one_general
-          _ m _ hT₂ h₁ h₂) ?_
+          ((smallEtaleRingedSite B S hS).over ((opensToSmallEtale B S hS).obj W')) m _ hT₂ h₁ h₂)
+        ?_
       exact DerivedCategory.Q.mapIso ((G.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso
           (((Stacks.SheafOfModules.overFunctorMapComplexIso.{u} S.ringCatSheaf h).app 𝒞).symm ≪≫
             (R.mapHomologicalComplex (ComplexShape.up ℤ)).mapIso e𝒞)) ≪≫
@@ -483,6 +517,11 @@ public theorem associatedModuleToPseudoCoherent_of_slices
     @RingedSite.IsPseudoCoherentFrom.{_, _, _, u, d} S.zariskiRingedSite
       inferInstance inferInstance inferInstance inferInstance inferInstance inferInstance
       (inferInstance : HasDerivedCategory.{d} (SheafOfModules.{u} S.ringCatSheaf)) E m := by
+  have : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      HasSheafify J AddCommGrpCat.{u} := fun J => J.hasSheafify_addCommGrpCat_diagonal
+  have : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      J.WEqualsLocallyBijective AddCommGrpCat.{u} := fun J =>
+    J.wEqualsLocallyBijective_addCommGrpCat_diagonal
   classical
   obtain ⟨𝒦, eK⟩ : Σ' 𝒦 : CochainComplex (SheafOfModules.{u} S.ringCatSheaf) ℤ,
       DerivedCategory.Q.obj 𝒦 ≅ E :=
@@ -549,6 +588,11 @@ functor. -/
 public theorem associatedModuleToPseudoCoherent
     (E : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) (m : ℤ) :
     AssociatedModuleToPseudoCoherent B S hS E m := by
+  have : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      HasSheafify J AddCommGrpCat.{u} := fun J => J.hasSheafify_addCommGrpCat_diagonal
+  have : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      J.WEqualsLocallyBijective AddCommGrpCat.{u} := fun J =>
+    J.wEqualsLocallyBijective_addCommGrpCat_diagonal
   intro hE
   have hZar : ∀ W : S.Opens, HasDerivedCategory (SheafOfModules.{u} (S.ringCatSheaf.over W)) :=
     fun _ => HasDerivedCategory.standard _
@@ -565,6 +609,11 @@ ringed sites. -/
 public theorem pseudoCoherentIffAssociatedModule
     (E : DerivedCategory (SheafOfModules.{u} S.ringCatSheaf)) (m : ℤ) :
     PseudoCoherentIffAssociatedModule B S hS E m :=
+  haveI : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      HasSheafify J AddCommGrpCat.{u} := fun J => J.hasSheafify_addCommGrpCat_diagonal
+  haveI : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      J.WEqualsLocallyBijective AddCommGrpCat.{u} := fun J =>
+    J.wEqualsLocallyBijective_addCommGrpCat_diagonal
   pseudoCoherentIff_of_imp B S hS E m
     (pseudoCoherentToAssociatedModule_of_slice_exact B S hS E m)
     (associatedModuleToPseudoCoherent B S hS E m)
@@ -577,6 +626,11 @@ public theorem pseudoCoherentIffAssociatedModule_allDegrees
     S.zariskiRingedSite.IsPseudoCoherent E ↔
       (smallEtaleRingedSite B S hS).IsPseudoCoherent
         ((associatedModuleOfSheaf B S hS).mapDerivedCategory.obj E) :=
+  haveI : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      HasSheafify J AddCommGrpCat.{u} := fun J => J.hasSheafify_addCommGrpCat_diagonal
+  haveI : ∀ {C : Type u} [Category.{u} C] (J : GrothendieckTopology C),
+      J.WEqualsLocallyBijective AddCommGrpCat.{u} := fun J =>
+    J.wEqualsLocallyBijective_addCommGrpCat_diagonal
   (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom S.zariskiRingedSite E).trans
     ((forall_congr' fun m => pseudoCoherentIffAssociatedModule B S hS E m).trans
       (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom

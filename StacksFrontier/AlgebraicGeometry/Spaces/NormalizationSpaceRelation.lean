@@ -72,10 +72,10 @@ does `g`. -/
 lemma mem_genericPoints_of_comp_etale {A C D : BigFppfOver B S hS} (g : A ⟶ C) (p : C ⟶ D)
     [Etale ((BigFppfOver.toScheme B S hS).map p)]
     (h : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj A),
-      (BigFppfOver.toScheme B S hS).map (g ≫ p) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (g ≫ p) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj D)) :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj A),
-      (BigFppfOver.toScheme B S hS).map g η.1 ∈
+      (BigFppfOver.toScheme B S hS).map g η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj C) := by
   intro η
   refine mem_genericPoints_of_etale ((BigFppfOver.toScheme B S hS).map p) ?_
@@ -85,13 +85,13 @@ lemma mem_genericPoints_of_comp_etale {A C D : BigFppfOver B S hS} (g : A ⟶ C)
 /-- Morphisms of the site which carry generic points to generic points compose. -/
 private lemma mem_genericPoints_comp {A C D : BigFppfOver B S hS} (f : A ⟶ C) (g : C ⟶ D)
     (hf : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj A),
-      (BigFppfOver.toScheme B S hS).map f η.1 ∈
+      (BigFppfOver.toScheme B S hS).map f η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj C))
     (hg : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj C),
-      (BigFppfOver.toScheme B S hS).map g η.1 ∈
+      (BigFppfOver.toScheme B S hS).map g η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj D)) :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj A),
-      (BigFppfOver.toScheme B S hS).map (f ≫ g) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (f ≫ g) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj D) := fun η => by
   rw [Functor.map_comp, Scheme.Hom.comp_apply]
   exact hg ⟨_, hf η⟩
@@ -118,7 +118,7 @@ include hsq hwet in
 /-- The first projection `pr₁ : R ⟶ U` carries generic points to generic points. -/
 lemma mem_genericPoints_pr₁ :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj R),
-      (BigFppfOver.toScheme B S hS).map pr₁ η.1 ∈
+      (BigFppfOver.toScheme B S hS).map pr₁ η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U) :=
   have _ := NormalizationGluing.etale_toScheme_map_pr₁ B S hS w pr₁ pr₂ hsq hwet
   mem_genericPoints_toScheme_map_of_flat B S hS pr₁
@@ -127,7 +127,7 @@ include hsq hwet in
 /-- The second projection `pr₂ : R ⟶ U` carries generic points to generic points. -/
 lemma mem_genericPoints_pr₂ :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj R),
-      (BigFppfOver.toScheme B S hS).map pr₂ η.1 ∈
+      (BigFppfOver.toScheme B S hS).map pr₂ η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj U) :=
   have _ := NormalizationGluing.etale_toScheme_map_pr₂ B S hS w pr₁ pr₂ hsq hwet
   mem_genericPoints_toScheme_map_of_flat B S hS pr₂
@@ -136,7 +136,7 @@ include hsq hwet in
 /-- The first projection `R ×_U R ⟶ R` carries generic points to generic points. -/
 lemma mem_genericPoints_rel₂Fst :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback pr₂ pr₁)),
-      (BigFppfOver.toScheme B S hS).map (Limits.pullback.fst pr₂ pr₁) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (Limits.pullback.fst pr₂ pr₁) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj R) :=
   have _ := NormalizationGluing.etale_toScheme_map_rel₂Fst B S hS w pr₁ pr₂ hsq hwet
   mem_genericPoints_toScheme_map_of_flat B S hS (Limits.pullback.fst pr₂ pr₁)
@@ -145,7 +145,7 @@ include hsq hwet in
 /-- The second projection `R ×_U R ⟶ R` carries generic points to generic points. -/
 lemma mem_genericPoints_rel₂Snd :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback pr₂ pr₁)),
-      (BigFppfOver.toScheme B S hS).map (Limits.pullback.snd pr₂ pr₁) η.1 ∈
+      (BigFppfOver.toScheme B S hS).map (Limits.pullback.snd pr₂ pr₁) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj R) :=
   have _ := NormalizationGluing.etale_toScheme_map_rel₂Snd B S hS w pr₁ pr₂ hsq hwet
   mem_genericPoints_toScheme_map_of_flat B S hS (Limits.pullback.snd pr₂ pr₁)
@@ -155,20 +155,20 @@ include hsq hwet in
 lemma mem_genericPoints_relDiag :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U),
       (BigFppfOver.toScheme B S hS).map
-          (NormalizationGluing.relDiag B S hS w pr₁ pr₂ hsq) η.1 ∈
+          (NormalizationGluing.relDiag B S hS w pr₁ pr₂ hsq) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj R) := by
   have _ := NormalizationGluing.etale_toScheme_map_pr₁ B S hS w pr₁ pr₂ hsq hwet
   refine mem_genericPoints_of_comp_etale B S hS _ pr₁ ?_
   intro η
   rw [NormalizationGluing.relDiag_comp_pr₁, CategoryTheory.Functor.map_id]
-  exact η.2
+  exact η.property
 
 include hsq hwet in
 /-- The swap `R ⟶ R` of the relation carries generic points to generic points. -/
 lemma mem_genericPoints_relSwap :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj R),
       (BigFppfOver.toScheme B S hS).map
-          (NormalizationGluing.relSwap B S hS w pr₁ pr₂ hsq) η.1 ∈
+          (NormalizationGluing.relSwap B S hS w pr₁ pr₂ hsq) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj R) := by
   have _ := NormalizationGluing.etale_toScheme_map_pr₁ B S hS w pr₁ pr₂ hsq hwet
   refine mem_genericPoints_of_comp_etale B S hS _ pr₁ ?_
@@ -181,7 +181,7 @@ include hsq hwet in
 lemma mem_genericPoints_rel₂Outer :
     ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj (Limits.pullback pr₂ pr₁)),
       (BigFppfOver.toScheme B S hS).map
-          (NormalizationGluing.rel₂Outer B S hS w pr₁ pr₂ hsq) η.1 ∈
+          (NormalizationGluing.rel₂Outer B S hS w pr₁ pr₂ hsq) η.val ∈
         genericPoints ((BigFppfOver.toScheme B S hS).obj R) := by
   have _ := NormalizationGluing.etale_toScheme_map_pr₁ B S hS w pr₁ pr₂ hsq hwet
   refine mem_genericPoints_of_comp_etale B S hS _ pr₁ ?_
@@ -282,7 +282,7 @@ lemma normRelDiag_comp_normRelFst :
     normRelDiag B S hS w pr₁ pr₂ hsq hwet hU hR ≫ normRelFst B S hS w pr₁ pr₂ hsq hwet hU hR =
       𝟙 (normSpace B S hS U hU) := by
   refine normSpace_hom_ext B S hS hU hU (𝟙 U)
-    (fun η => by rw [CategoryTheory.Functor.map_id]; exact η.2) ?_ ?_
+    (fun η => by rw [CategoryTheory.Functor.map_id]; exact η.property) ?_ ?_
   · rw [Category.assoc, normRelFst_comp_normSpaceProj, normRelDiag_comp_normSpaceProj_assoc,
       NormalizationGluing.relDiag_comp_pr₁]
   · rw [Category.id_comp, Category.comp_id]
@@ -293,7 +293,7 @@ lemma normRelDiag_comp_normRelSnd :
     normRelDiag B S hS w pr₁ pr₂ hsq hwet hU hR ≫ normRelSnd B S hS w pr₁ pr₂ hsq hwet hU hR =
       𝟙 (normSpace B S hS U hU) := by
   refine normSpace_hom_ext B S hS hU hU (𝟙 U)
-    (fun η => by rw [CategoryTheory.Functor.map_id]; exact η.2) ?_ ?_
+    (fun η => by rw [CategoryTheory.Functor.map_id]; exact η.property) ?_ ?_
   · rw [Category.assoc, normRelSnd_comp_normSpaceProj, normRelDiag_comp_normSpaceProj_assoc,
       NormalizationGluing.relDiag_comp_pr₂]
   · rw [Category.id_comp, Category.comp_id]

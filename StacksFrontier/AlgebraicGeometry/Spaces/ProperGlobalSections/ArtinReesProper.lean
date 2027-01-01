@@ -21,16 +21,16 @@ cover, whose global sections are finite, and Artin-Rees holds there by
 `AlgebraicGeometry.Space.hasSectionsArtinRees_unit_yoneda`. -/
 theorem hasSectionsArtinRees_unit_of_isReduced [IsNoetherianRing A]
     (Z : AlgebraicSpaces B (Spec (.of A)) hA)
-    (hZp : IsProper B (Spec (.of A)) hA ((isTerminal_yoneda_obj_base B _ hA).from Z.1))
-    (hred : HasEtaleLocalProperty B (Spec (.of A)) hA Z.1 (fun T : Scheme.{u} => IsReduced T))
+    (hZp : IsProper B (Spec (.of A)) hA ((isTerminal_yoneda_obj_base B _ hA).from Z.obj))
+    (hred : HasEtaleLocalProperty B (Spec (.of A)) hA Z.obj (fun T : Scheme.{u} => IsReduced T))
     (I : Ideal A) :
     HasSectionsArtinRees A Z (baseIdealSheaf A Z I) I (SheafOfModules.unit _) := by
   obtain ⟨V, ρ, hρS, hVP⟩ := exists_isProper_chowChart B A hA Z _ hZp
   let ρ' : yonedaSpace B (Spec (.of A)) hA V ⟶ Z := ObjectProperty.homMk ρ
   have hρ : yoneda.relativelyRepresentable ρ'.hom :=
-    relativelyRepresentable_of_isAlgebraicSpace B (Spec (.of A)) hA Z.2 ρ
+    relativelyRepresentable_of_isAlgebraicSpace B (Spec (.of A)) hA Z.property ρ
   let := isContinuous_smallBaseChange B (Spec (.of A)) hA ρ' hρ
-  let φ₀ : (SheafOfModules.unit _ : Modules.{u, u} B (Spec (.of A)) hA Z.1 Z.2) ⟶
+  let φ₀ : (SheafOfModules.unit _ : Modules.{u, u} B (Spec (.of A)) hA Z.obj Z.property) ⟶
       (smallBaseChangeModulePushforward.{u, u} B (Spec (.of A)) hA ρ' hρ).obj
         (SheafOfModules.unit _) :=
     SheafOfModules.unitToPushforwardObjUnit (smallBaseChangeSharp B (Spec (.of A)) hA ρ' hρ)
@@ -46,7 +46,7 @@ theorem hasSectionsArtinRees_unit_of_isReduced [IsNoetherianRing A]
       simpa only [Category.assoc, Iso.inv_hom_id, Category.comp_id] using this⟩
   have : Mono φ := @mono_comp _ _ _ _ _ φ₀ hmono' _ hinv
   let := siteObjSectionsAlgebra A V
-  have hfin : Module.Finite A ((sectionsOverBase A B hA Z.1 Z.2).obj
+  have hfin : Module.Finite A ((sectionsOverBase A B hA Z.obj Z.property).obj
       ((modulePushforward B (Spec (.of A)) hA ρ').obj (SheafOfModules.unit _))) := by
     have := module_finite_siteObjFunctions B A hA V hVP
     exact Module.Finite.equiv ((sectionsOverBasePushforwardIso A ρ' _).toLinearEquiv.trans
@@ -68,9 +68,9 @@ for finite modules), and for `i_* 𝓙`, with `𝓙` a sheaf of ideals on a redu
 `AlgebraicGeometry.Space.hasSectionsArtinRees_unit_of_isReduced` applies. -/
 theorem hasSectionsArtinRees_of_isProper [IsNoetherianRing A]
     (X : AlgebraicSpaces B (Spec (.of A)) hA)
-    (hX : IsProper B (Spec (.of A)) hA ((isTerminal_yoneda_obj_base B _ hA).from X.1))
-    (I : Ideal A) (M : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2)
-    (hM : IsCoherent B (Spec (.of A)) hA X.1 X.2 M) :
+    (hX : IsProper B (Spec (.of A)) hA ((isTerminal_yoneda_obj_base B _ hA).from X.obj))
+    (I : Ideal A) (M : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property)
+    (hM : IsCoherent B (Spec (.of A)) hA X.obj X.property M) :
     HasSectionsArtinRees A X (baseIdealSheaf A X I) I M := by
   have hN := isNoetherian_of_isProper_toBase A X hX
   refine property_of_ideal_pushforward_and_extensions B _ hA X hN
@@ -78,8 +78,8 @@ theorem hasSectionsArtinRees_of_isProper [IsNoetherianRing A]
     (fun E hE h₁ h₂ h₃ R₁ R₃ => ?_) (fun Z hZ hred J => ?_) M hM
   · intro m
     refine ⟨0, fun s _ => ?_⟩
-    have : Subsingleton ((sectionsOverBase A B hA X.1 X.2).obj N) :=
-      ModuleCat.subsingleton_of_isZero ((sectionsOverBase A B hA X.1 X.2).map_isZero hN0)
+    have : Subsingleton ((sectionsOverBase A B hA X.obj X.property).obj N) :=
+      ModuleCat.subsingleton_of_isZero ((sectionsOverBase A B hA X.obj X.property).map_isZero hN0)
     rw [Subsingleton.elim s 0]
     exact Submodule.zero_mem _
   · exact HasSectionsArtinRees.of_shortExact A X _ hN (isQuasicoherentOnSite_baseIdealSheaf A X I)
@@ -89,8 +89,8 @@ theorem hasSectionsArtinRees_of_isProper [IsNoetherianRing A]
     let i := closedSubfunctorι B _ hA hZ
     have hZp := isProper_toBase_closedSubfunctorSpace A hX hZ
     refine HasSectionsArtinRees.modulePushforward A i hZ.2.1 I _ ?_
-    exact @HasSectionsArtinRees.of_mono A _ B hA Zs (baseIdealSheaf A Zs I) _ I _ _ J.1.ι
-      (inferInstanceAs (Mono J.1.ι))
+    exact @HasSectionsArtinRees.of_mono A _ B hA Zs (baseIdealSheaf A Zs I) _ I _ _ J.val.ι
+      (inferInstanceAs (Mono J.val.ι))
       (moduleFinite_sectionsOverBase_unit_of_isReduced A Zs hZp hred.1)
       (hasSectionsArtinRees_unit_of_isReduced A Zs hZp hred.1 I)
 

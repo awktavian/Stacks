@@ -74,7 +74,7 @@ variable {U} {P : CochainComplex (Cᵒᵖ ⥤ ModuleCat.{w} R) ℕ} (F : InterFi
 /-- The `k`-th step of the filtration of `Tot(Č(U, P))` in degree `n`: the cochains all of whose
 components lie in the `k`-th step. -/
 def totStep (k : ℕ) (n : ℤ) : Submodule R (TotX U P n) where
-  carrier := {x | ∀ (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι), x i t ∈ F.step k i.1.2 t}
+  carrier := {x | ∀ (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι), x i t ∈ F.step k i.val.2 t}
   add_mem' hx hy i t := add_mem (hx i t) (hy i t)
   zero_mem' _ _ := zero_mem _
   smul_mem' c _ hx i t := Submodule.smul_mem _ c (hx i t)
@@ -82,8 +82,8 @@ def totStep (k : ℕ) (n : ℤ) : Submodule R (TotX U P n) where
 /-- A cochain lies in the `k`-th step of the filtration of `Tot(Č(U, P))` if and only if each of
 its components lies in the `k`-th step of the filtration of the coefficients. -/
 theorem mem_totStep {k : ℕ} {n : ℤ} (x : TotX U P n) :
-    x ∈ F.totStep k n ↔ ∀ (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι),
-      x i t ∈ F.step k i.1.2 t :=
+    x ∈ F.totStep k n ↔ ∀ (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι),
+      x i t ∈ F.step k i.val.2 t :=
   Iff.rfl
 
 /-- Restriction along a face map carries the `k`-th step of the filtration over
@@ -142,7 +142,7 @@ def totFiltration : CochainComplex.SubmoduleFiltration (cechTot U P) where
   step_eq_bot k n hn := eq_bot_iff.2 fun x hx => by
     refine (Submodule.mem_bot R).2 (funext fun i => funext fun t => ?_)
     have h := hx i t
-    rw [F.step_eq_bot k i.1.2 t (by have := i.2; omega)] at h
+    rw [F.step_eq_bot k i.val.2 t (by have := i.property; omega)] at h
     exact h
 
 /-- The graded piece `F^k / F^{k+1}` of the coefficients in degree `a`, over the intersection
@@ -153,9 +153,9 @@ abbrev GradedValue (k a : ℕ) {m : ℕ} (t : Fin (m + 1) → ι) : Type w :=
 /-- The componentwise projection of the `k`-th step of `Tot(Č(U, P))` onto the graded pieces of
 the coefficients. -/
 def totStepToGraded (k : ℕ) (n : ℤ) :
-    F.totStep (U := U) k n →ₗ[R] ∀ (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι),
-      F.GradedValue (U := U) k i.1.2 t where
-  toFun x i t := Submodule.Quotient.mk ⟨(x : TotX U P n) i t, x.2 i t⟩
+    F.totStep (U := U) k n →ₗ[R] ∀ (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι),
+      F.GradedValue (U := U) k i.val.2 t where
+  toFun x i t := Submodule.Quotient.mk ⟨(x : TotX U P n) i t, x.property i t⟩
   map_add' _ _ := by funext i t; rfl
   map_smul' _ _ := by funext i t; rfl
 
@@ -163,9 +163,9 @@ def totStepToGraded (k : ℕ) (n : ℤ) :
 theorem totStepToGraded_surjective (k : ℕ) (n : ℤ) :
     Function.Surjective (F.totStepToGraded (U := U) k n) := by
   intro z
-  choose y hy using fun (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι) =>
+  choose y hy using fun (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι) =>
     Submodule.Quotient.mk_surjective _ (z i t)
-  exact ⟨⟨fun i t => (y i t : (P.X i.1.2).obj (op (inter U t))), fun i t => (y i t).2⟩,
+  exact ⟨⟨fun i t => (y i t : (P.X i.val.2).obj (op (inter U t))), fun i t => (y i t).property⟩,
     funext fun i => funext fun t => hy i t⟩
 
 /-- The kernel of the componentwise projection of the `k`-th step onto the graded pieces of the
@@ -180,8 +180,8 @@ theorem ker_totStepToGraded (k : ℕ) (n : ℤ) :
 /-- **The graded pieces of the induced filtration, componentwise**: in degree `n`,
 `gr^k Tot(Č(U, P)) ≅ ∏_{p + a = n} ∏_t gr^k P^a(U_t)`. -/
 noncomputable def gradedXEquiv (k : ℕ) (n : ℤ) :
-    ((F.totFiltration (U := U)).graded k).X n ≃ₗ[R] ∀ (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι),
-      F.GradedValue (U := U) k i.1.2 t :=
+    ((F.totFiltration (U := U)).graded k).X n ≃ₗ[R] ∀ (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι),
+      F.GradedValue (U := U) k i.val.2 t :=
   (Submodule.quotEquivOfEq _ _ (F.ker_totStepToGraded (U := U) k n).symm).trans
     ((F.totStepToGraded (U := U) k n).quotKerEquivOfSurjective
       (F.totStepToGraded_surjective (U := U) k n))
@@ -221,13 +221,13 @@ variable {U} {P : CochainComplex (Cᵒᵖ ⥤ ModuleCat.{w} R) ℕ}
 
 /-- The degreewise map of total Čech complexes induced by an intersection-wise map. -/
 def totAddHom (n : ℤ) : TotX U P n →+ TotX U Q n where
-  toFun x i t := g.app i.1.2 t (x i t)
+  toFun x i t := g.app i.val.2 t (x i t)
   map_zero' := by funext i t; exact map_zero _
   map_add' x y := by funext i t; exact map_add _ _ _
 
 /-- The induced degreewise map applies the intersection-wise map to each component. -/
-theorem totAddHom_apply (n : ℤ) (x : TotX U P n) (i : TotIndex n) (t : Fin (i.1.1 + 1) → ι) :
-    g.totAddHom n x i t = g.app i.1.2 t (x i t) :=
+theorem totAddHom_apply (n : ℤ) (x : TotX U P n) (i : TotIndex n) (t : Fin (i.val.1 + 1) → ι) :
+    g.totAddHom n x i t = g.app i.val.2 t (x i t) :=
   rfl
 
 /-- An intersection-wise map commutes with the Čech differentials. -/

@@ -35,6 +35,8 @@ on the slices involved have two spellings each, which a rewrite does not identif
 * [Stacks Project, Tag 0A0F](https://stacks.math.columbia.edu/tag/0A0F)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_sliceTransport
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

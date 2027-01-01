@@ -80,7 +80,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Along an étale morphism of algebraic spaces, the pullback of a module is quasi-coherent
 exactly when its étale restriction is, the two being isomorphic by Stacks 03LW. -/
 private theorem isQuasicoherentOnSite_modulePullback_iff {Y Z : AlgebraicSpaces B S hS}
-    {f : Y ⟶ Z} (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    {f : Y ⟶ Z} (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     ((modulePullback B S hS f).obj M).IsQuasicoherentOnSite ↔
       ((etaleModulePullback B S hS f hf).obj M).IsQuasicoherentOnSite :=
   have e := (modulePullbackIsoEtaleModulePullback B S hS f hf).app M
@@ -90,8 +90,8 @@ private theorem isQuasicoherentOnSite_modulePullback_iff {Y Z : AlgebraicSpaces 
 étale scheme charts of `X` represents an étale morphism of algebraic spaces, along which the
 pullback of Stacks 03LU is restriction of sections. -/
 @[stacks 03LZ "the chartwise pullback preserves quasi-coherence"]
-theorem isQuasicoherentOnSite_chartModuleInverseImage {V U : SmallEtale B S hS X.1} (f : V ⟶ U)
-    (F : Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2)
+theorem isQuasicoherentOnSite_chartModuleInverseImage {V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
+    (F : Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property)
     (hF : F.IsQuasicoherentOnSite) :
     ((chartModuleInverseImage B S hS X f).obj F).IsQuasicoherentOnSite :=
   (isQuasicoherentOnSite_modulePullback_iff B S hS (isEtale_chartMap B S hS X f) F).2
@@ -99,8 +99,8 @@ theorem isQuasicoherentOnSite_chartModuleInverseImage {V U : SmallEtale B S hS X
 
 /-- The restriction of a quasi-coherent `𝒪_X`-module to an étale scheme chart of `X` is
 quasi-coherent. -/
-theorem isQuasicoherentOnSite_chartModuleRestriction (M : Modules.{u, u} B S hS X.1 X.2)
-    (hM : M.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1) :
+theorem isQuasicoherentOnSite_chartModuleRestriction (M : Modules.{u, u} B S hS X.obj X.property)
+    (hM : M.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.obj) :
     ((chartModuleRestriction B S hS X U).obj M).IsQuasicoherentOnSite :=
   (isQuasicoherentOnSite_modulePullback_iff B S hS (isEtale_chartToSpace B S hS X U) M).2
     (isQuasicoherentOnSite_etaleModulePullback B S hS _ (isEtale_chartToSpace B S hS X U) M hM)
@@ -110,9 +110,9 @@ theorem isQuasicoherentOnSite_chartModuleRestriction (M : Modules.{u, u} B S hS 
 satisfies datum (1) of Stacks 03LZ precisely for the quasi-coherent modules. -/
 @[stacks 03LZ "quasi-coherence of a module is quasi-coherence of its chartwise restrictions"]
 theorem isQuasicoherentOnSite_iff_forall_chartModuleRestriction
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     M.IsQuasicoherentOnSite ↔
-      ∀ U : SmallEtale B S hS X.1,
+      ∀ U : SmallEtale B S hS X.obj,
         ((chartModuleRestriction B S hS X U).obj M).IsQuasicoherentOnSite := by
   refine ⟨fun hM U ↦ isQuasicoherentOnSite_chartModuleRestriction B S hS X M hM U, fun h ↦ ?_⟩
   exact isQuasicoherentOnSite_of_forall_affine_chart B S hS M fun A _ ↦
@@ -158,7 +158,8 @@ equivalence is Stacks 03LZ, proved as
 `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleChartQuasicoherentGlueingEquivalence.lean`. -/
 @[stacks 03LZ "the canonical chartwise description of quasi-coherent modules"]
 noncomputable def quasicoherentChartModuleGlueingFunctor :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentChartModuleGlueingData B S hS X :=
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤
+      QuasicoherentChartModuleGlueingData B S hS X :=
   ObjectProperty.lift (isChartwiseQuasicoherent B S hS X)
     (ObjectProperty.ι _ ⋙ chartModuleGlueingFunctor B S hS X)
     fun M U ↦ isQuasicoherentOnSite_chartModuleRestriction B S hS X M.obj M.property U

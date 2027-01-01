@@ -151,7 +151,7 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_acyclic
     IsIso c := by
   classical
   refine isIso_to_isDerivedLimit_truncationGETower
-    O E B (exists_preZeroHypercover_of_hasEnoughObjects hB) (fun _ _ _ => 0)
+    O E {V | B V} (exists_preZeroHypercover_of_hasEnoughObjects hB) (fun _ _ _ => 0)
     (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)})
     (fun _ _ _ h𝒰 => h𝒰.1) ?_
     (by

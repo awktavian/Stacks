@@ -69,15 +69,15 @@ private theorem trans_eqToIso_hom_ι {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 the space.**  The closed subspace `Z` may be given through a subfunctor `T` equal to it, as when
 `T = V(ℐ') ×_{Y'} Y` is the inverse image of a closed subspace of another stage. -/
 theorem isOpenImmersion_of_iso_openComplement {Y : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS Y.1) {T : Subfunctor Y.1} (hZT : Z.1 = T)
-    {V : BigFppfOver B S hS} (j : yoneda.obj V ⟶ Y.1)
+    (Z : ClosedSubspaces B S hS Y.obj) {T : Subfunctor Y.obj} (hZT : Z.val = T)
+    {V : BigFppfOver B S hS} (j : yoneda.obj V ⟶ Y.obj)
     (e : yoneda.obj V ≅ (openComplement B S hS T).toFunctor)
     (he : e.hom ≫ (openComplement B S hS T).ι = j) :
     IsOpenImmersion B S hS j := by
   subst hZT
   rw [← he]
   exact MorphismProperty.RespectsIso.precomp _ e.hom _
-    (isOpenSubspace_openComplement B S hS Y.2 Z.1 Z.2).2
+    (isOpenSubspace_openComplement B S hS Y.property Z.val Z.property).2
 
 /-- **The zero locus equation of Stacks 0GUY from an open complement.**  If `j : V ⟶ Y`
 identifies the scheme `V` with the open complement of a closed subspace `Z ⊆ Y` (given through a
@@ -85,8 +85,8 @@ subfunctor `T` equal to it), then the zero
 locus of the defining ideal sheaf of `Z` is the complement of the image of `j`: this is the field
 `AlgebraicGeometry.Space.ResolutionPropertyDescentSituation.idealZeroLocus_I`. -/
 theorem idealZeroLocus_eq_compl_range_of_iso_openComplement {Y : AlgebraicSpaces B S hS}
-    (Z : ClosedSubspaces B S hS Y.1) {T : Subfunctor Y.1} (hZT : Z.1 = T)
-    {V : BigFppfOver B S hS} (j : yoneda.obj V ⟶ Y.1)
+    (Z : ClosedSubspaces B S hS Y.obj) {T : Subfunctor Y.obj} (hZT : Z.val = T)
+    {V : BigFppfOver B S hS} (j : yoneda.obj V ⟶ Y.obj)
     (e : yoneda.obj V ≅ (openComplement B S hS T).toFunctor)
     (he : e.hom ≫ (openComplement B S hS T).ι = j) :
     idealZeroLocus B S hS Y (definingIdealSheaf B S hS Y Z) =

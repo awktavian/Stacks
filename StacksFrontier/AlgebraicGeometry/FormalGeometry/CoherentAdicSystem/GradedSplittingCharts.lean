@@ -156,14 +156,14 @@ public theorem killsRelationsHom_sectionsLimit_of_restrictSystem (A : Type u) [C
     (J : Ideal A) [IsNoetherian X] (fX : X ⟶ Spec (.of A)) (I : X.IdealSheafData)
     (F : CoherentAdicSystems I) (U : X.affineOpens) {r d : ℕ}
     (ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A)
-    (h : KillsRelationsHom (baseSectionHom A (U.1.ι ≫ fX) ⊤)
-      (limit (globalSectionsSystem (restrictSystem I F U.1)) :
-        ModuleCat.{u} Γ(U.1.toScheme, ⊤)) J d ψ) :
-    KillsRelationsHom (baseSectionHom A fX U.1)
-      (sectionsLimit F U.1 : ModuleCat.{u} Γ(X, U.1)) J d ψ :=
-  killsRelationsHom_of_semilinearEquiv U.1.topIso.commRingCatIsoToRingEquiv
-    (baseSectionHom A (U.1.ι ≫ fX) ⊤) (baseSectionHom A fX U.1)
-    (topIso_hom_baseSectionHom A fX U.1) (affineOpenLimitSemilinearEquiv I F U) ψ h
+    (h : KillsRelationsHom (baseSectionHom A (U.val.ι ≫ fX) ⊤)
+      (limit (globalSectionsSystem (restrictSystem I F U.val)) :
+        ModuleCat.{u} Γ(U.val.toScheme, ⊤)) J d ψ) :
+    KillsRelationsHom (baseSectionHom A fX U.val)
+      (sectionsLimit F U.val : ModuleCat.{u} Γ(X, U.val)) J d ψ :=
+  killsRelationsHom_of_semilinearEquiv U.val.topIso.commRingCatIsoToRingEquiv
+    (baseSectionHom A (U.val.ι ≫ fX) ⊤) (baseSectionHom A fX U.val)
+    (topIso_hom_baseSectionHom A fX U.val) (affineOpenLimitSemilinearEquiv I F U) ψ h
 
 /-- **One exponent for one affine chart.** The system restricts to a coherent adic system on the
 chart, where [Stacks, Tag 0EIC] applies to the finite module over the completion that
@@ -178,14 +178,14 @@ public theorem exists_killsRelationsHom_sectionsLimit (A : Type u) [CommRing A] 
     ∃ d : ℕ, ∃ hcd : c ≤ d, ∃ ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A,
       RestrictsSplitting J hcd φ ψ ∧
       (∀ x : (J ^ d : Ideal A), (∑ j, gen j * ψ j x) = (x : A)) ∧
-      KillsRelationsHom (baseSectionHom A fX U.1)
-        (sectionsLimit F U.1 : ModuleCat.{u} Γ(X, U.1)) J d ψ := by
-  have : IsAffine U.1.toScheme := U.2
-  have : IsNoetherianRing Γ(U.1.toScheme, ⊤) :=
+      KillsRelationsHom (baseSectionHom A fX U.val)
+        (sectionsLimit F U.val : ModuleCat.{u} Γ(X, U.val)) J d ψ := by
+  have : IsAffine U.val.toScheme := U.property
+  have : IsNoetherianRing Γ(U.val.toScheme, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
   obtain ⟨d, hcd, ψ, hres, hsplit, hkill⟩ :=
     exists_killsRelationsHom_globalSections_of_idealSheafData A J gen hgen c hc φ hφ
-      (U.1.ι ≫ fX) (I.comap U.1.ι) (restrictSystem I F U.1)
+      (U.val.ι ≫ fX) (I.comap U.val.ι) (restrictSystem I F U.val)
   exact ⟨d, hcd, ψ, hres, hsplit,
     killsRelationsHom_sectionsLimit_of_restrictSystem A J fX I F U ψ hkill⟩
 
@@ -203,8 +203,8 @@ public theorem exists_killsRelationsHom_sectionsLimit_finset (A : Type u) [CommR
     ∃ d : ℕ, ∃ hcd : c ≤ d, ∃ ψ : Fin r → (J ^ d : Ideal A) →ₗ[A] A,
       RestrictsSplitting J hcd φ ψ ∧
       (∀ x : (J ^ d : Ideal A), (∑ j, gen j * ψ j x) = (x : A)) ∧
-      ∀ U ∈ s, KillsRelationsHom (baseSectionHom A fX U.1)
-        (sectionsLimit F U.1 : ModuleCat.{u} Γ(X, U.1)) J d ψ := by
+      ∀ U ∈ s, KillsRelationsHom (baseSectionHom A fX U.val)
+        (sectionsLimit F U.val : ModuleCat.{u} Γ(X, U.val)) J d ψ := by
   classical
   induction s using Finset.induction_on with
   | empty => exact ⟨c, le_rfl, φ, fun _ _ _ => rfl, hφ, by simp⟩
@@ -241,12 +241,12 @@ public theorem exists_gradedSplitting (A : Type u) [CommRing A] (J : Ideal A) {r
   obtain ⟨d, hcd, ψ, hres, hsplit, hkill⟩ :=
     exists_killsRelationsHom_sectionsLimit_finset A J gen hgen c hc φ hφ fX
       (baseIdealSheaf A J fX) F s
-  have hcov : (⨆ V : { V : X.affineOpens // V ∈ s }, (V.1.1 : X.Opens)) = ⊤ := by
+  have hcov : (⨆ V : { V : X.affineOpens // V ∈ s }, (V.val.val : X.Opens)) = ⊤ := by
     rw [iSup_subtype]
     exact hs
   exact ⟨d, hcd, ψ, hres, hsplit,
     exists_gradedSplitting_of_killsRelationsHom_charts A J fX F ψ
-      (fun V : { V : X.affineOpens // V ∈ s } => V.1) hcov fun V => hkill V.1 V.2⟩
+      (fun V : { V : X.affineOpens // V ∈ s } => V.val) hcov fun V => hkill V.val V.property⟩
 
 /-- **Stacks Project, Tag 0EH6.** Let `I = (f₁, …, f_r)` be an ideal of a Noetherian ring `A`
 with `cd(A, I) = 1`, let `φ_j : I ^ c ⟶ A` split the inclusion against the generators, let `X`

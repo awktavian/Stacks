@@ -76,18 +76,18 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X' Y' : AlgebraicSpaces B S hS} (X : ClosedSubspaces B S hS X'.1)
-    (Y : ClosedSubspaces B S hS Y'.1) (g : X' ⟶ Y')
-    (f : (⟨X.1.toFunctor, X.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+    {X' Y' : AlgebraicSpaces B S hS} (X : ClosedSubspaces B S hS X'.obj)
+    (Y : ClosedSubspaces B S hS Y'.obj) (g : X' ⟶ Y')
+    (f : (⟨X.val.toFunctor, X.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- A chart pullback square of a closed subspace, read in the category of algebraic spaces. -/
 private theorem isPullback_homMk_subspaceInclusion {U' U₀ : BigFppfOver B S hS}
-    (j : U₀ ⟶ U') (a' : yoneda.obj U' ⟶ X'.1) (p : yoneda.obj U₀ ⟶ X.1.toFunctor)
-    (hp : IsPullback p (yoneda.map j) X.1.ι a') :
+    (j : U₀ ⟶ U') (a' : yoneda.obj U' ⟶ X'.obj) (p : yoneda.obj U₀ ⟶ X.val.toFunctor)
+    (hp : IsPullback p (yoneda.map j) X.val.ι a') :
     IsPullback
       (ObjectProperty.homMk p : (⟨yoneda.obj U₀, isAlgebraicSpace_yoneda B S hS U₀⟩ :
-        AlgebraicSpaces B S hS) ⟶ ⟨X.1.toFunctor, X.2.1⟩) (representedSpaceMap B S hS j)
+        AlgebraicSpaces B S hS) ⟶ ⟨X.val.toFunctor, X.property.1⟩) (representedSpaceMap B S hS j)
       (subspaceInclusion B S hS X' X)
       (ObjectProperty.homMk a' : (⟨yoneda.obj U', isAlgebraicSpace_yoneda B S hS U'⟩ :
         AlgebraicSpaces B S hS) ⟶ X') :=
@@ -102,14 +102,14 @@ closed subschemes `j : U₀ → U'` and `k : V₀ → V'` cut out by `X` and `Y`
 cartesian.  This is the scheme case [Stacks Project, Tag 063Y] applied on charts. -/
 theorem exists_charts_of_isIso_conormalMapOfImmersions
     (hsq : subspaceInclusion B S hS X' X ≫ g = f ≫ subspaceInclusion B S hS Y' Y)
-    (hX : IsFirstOrderThickening B S hS X' X.1) (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hX : IsFirstOrderThickening B S hS X' X.val) (hY : IsFirstOrderThickening B S hS Y' Y.val)
     (hf : IsFlat B S hS f.hom)
     (h : IsIso (conormalMapOfImmersions B S hS (subspaceInclusion B S hS X' X)
         (subspaceInclusion B S hS Y' Y) f g (isImmersion_subspaceInclusion B S hS X' X)
         (isImmersion_subspaceInclusion B S hS Y' Y) hsq)) :
-    ∃ (U' V' U₀ V₀ : BigFppfOver B S hS) (a' : yoneda.obj U' ⟶ X'.1)
-      (b' : yoneda.obj V' ⟶ Y'.1) (α : U' ⟶ V') (j : U₀ ⟶ U') (k : V₀ ⟶ V') (f₀ : U₀ ⟶ V₀)
-      (p : yoneda.obj U₀ ⟶ X.1.toFunctor) (q : yoneda.obj V₀ ⟶ Y.1.toFunctor),
+    ∃ (U' V' U₀ V₀ : BigFppfOver B S hS) (a' : yoneda.obj U' ⟶ X'.obj)
+      (b' : yoneda.obj V' ⟶ Y'.obj) (α : U' ⟶ V') (j : U₀ ⟶ U') (k : V₀ ⟶ V') (f₀ : U₀ ⟶ V₀)
+      (p : yoneda.obj U₀ ⟶ X.val.toFunctor) (q : yoneda.obj V₀ ⟶ Y.val.toFunctor),
       (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf a' ∧
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
@@ -117,7 +117,7 @@ theorem exists_charts_of_isIso_conormalMapOfImmersions
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf b' ∧
       a' ≫ g.hom = yoneda.map α ≫ b' ∧
-      IsPullback p (yoneda.map j) X.1.ι a' ∧ IsPullback q (yoneda.map k) Y.1.ι b' ∧
+      IsPullback p (yoneda.map j) X.val.ι a' ∧ IsPullback q (yoneda.map k) Y.val.ι b' ∧
       f₀ ≫ k = j ≫ α ∧ yoneda.map f₀ ≫ q = p ≫ f.hom ∧
       Flat ((BigFppfOver.toScheme B S hS).map α) ∧
       IsPullback ((BigFppfOver.toScheme B S hS).map j) ((BigFppfOver.toScheme B S hS).map f₀)
@@ -126,13 +126,13 @@ theorem exists_charts_of_isIso_conormalMapOfImmersions
   have : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) T)).IsStableUnderBaseChange :=
     MorphismProperty.relative_isStableUnderBaseChange _
-  obtain ⟨V', b', hb'S, hb'E⟩ := Y'.2.exists_atlas
+  obtain ⟨V', b', hb'S, hb'E⟩ := Y'.property.exists_atlas
   obtain ⟨U', a', α, hα, ha'S, ha'E⟩ :=
-    exists_surjective_etale_presentation_lift B S hS X'.2 Y'.2 g.hom V' b' hb'S hb'E
+    exists_surjective_etale_presentation_lift B S hS X'.property Y'.property g.hom V' b' hb'S hb'E
   obtain ⟨U₀, j, p, hpU, hjc, hj2⟩ := exists_nthOrderThickening_chart_pullback B S hS hX U' a' ha'E
   obtain ⟨V₀, k, q, hpV, hkc, hk2⟩ := exists_nthOrderThickening_chart_pullback B S hS hY V' b' hb'E
-  have h1 : X.1.ι ≫ g.hom = f.hom ≫ Y.1.ι := congrArg (fun m => m.hom) hsq
-  have hw : (p ≫ f.hom) ≫ Y.1.ι = yoneda.map (j ≫ α) ≫ b' := by
+  have h1 : X.val.ι ≫ g.hom = f.hom ≫ Y.val.ι := congrArg (fun m => m.hom) hsq
+  have hw : (p ≫ f.hom) ≫ Y.val.ι = yoneda.map (j ≫ α) ≫ b' := by
     rw [Category.assoc, ← h1, ← Category.assoc, hpU.w, Category.assoc, hα, Functor.map_comp,
       Category.assoc]
   let f₀ : U₀ ⟶ V₀ := yoneda.preimage (hpV.lift (p ≫ f.hom) (yoneda.map (j ≫ α)) hw)
@@ -148,7 +148,7 @@ theorem exists_charts_of_isIso_conormalMapOfImmersions
   have hsqU : representedSpaceMap B S hS j ≫ representedSpaceMap B S hS α =
       representedSpaceMap B S hS f₀ ≫ representedSpaceMap B S hS k :=
     ObjectProperty.hom_ext _ (by
-      show yoneda.map j ≫ yoneda.map α = yoneda.map f₀ ≫ yoneda.map k
+      change yoneda.map j ≫ yoneda.map α = yoneda.map f₀ ≫ yoneda.map k
       rw [← Functor.map_comp, ← Functor.map_comp, hf₀k])
   have hc := isIso_conormalMapOfImmersions_chart_of_isIso B S hS
     (subspaceInclusion B S hS X' X) (subspaceInclusion B S hS Y' Y) f g
@@ -177,7 +177,7 @@ morphism of first-order thickenings of algebraic spaces with `f` flat.  If the c
 the square is cartesian, `X = Y ×_{Y'} X'`. -/
 theorem isFlat_and_isPullback_of_isIso_conormalMapOfImmersions
     (hsq : subspaceInclusion B S hS X' X ≫ g = f ≫ subspaceInclusion B S hS Y' Y)
-    (hX : IsFirstOrderThickening B S hS X' X.1) (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hX : IsFirstOrderThickening B S hS X' X.val) (hY : IsFirstOrderThickening B S hS Y' Y.val)
     (hf : IsFlat B S hS f.hom)
     (h : IsIso (conormalMapOfImmersions B S hS (subspaceInclusion B S hS X' X)
         (subspaceInclusion B S hS Y' Y) f g (isImmersion_subspaceInclusion B S hS X' X)
@@ -187,63 +187,65 @@ theorem isFlat_and_isPullback_of_isIso_conormalMapOfImmersions
   obtain ⟨U', V', U₀, V₀, a', b', α, j, k, f₀, p, q, ha'S, ha'E, hb'E, hα, hpU, hpV, hf₀k, hf₀q,
     hflatα, hpb⟩ := exists_charts_of_isIso_conormalMapOfImmersions B S hS X Y g f hsq hX hY hf h
   refine ⟨(holdsOnEveryEtaleChart_iff_surjectiveChart B S hS _
-    isEtaleLocalOnSourceAndTarget_flat X'.2 Y'.2 g.hom).2
+    isEtaleLocalOnSourceAndTarget_flat X'.property Y'.property g.hom).2
       ⟨U', V', a', b', α, ha'E, hb'E, ha'S, hα.symm, hflatα⟩, ?_⟩
   -- The square of charts, read in the big fppf category.
   have hpbB : IsPullback j f₀ α k := by
     have _ : ReflectsLimitsOfShape WalkingCospan (BigFppfOver.toScheme B S hS) :=
       reflectsLimitsOfShape_of_reflectsIsomorphisms
     exact IsPullback.of_map_of_faithful (BigFppfOver.toScheme B S hS) hpb
-  have h1 : X.1.ι ≫ g.hom = f.hom ≫ Y.1.ι := congrArg (fun m => m.hom) hsq
+  have h1 : X.val.ι ≫ g.hom = f.hom ≫ Y.val.ι := congrArg (fun m => m.hom) hsq
   -- `X` lies in the inverse image of `Y`.
-  have hle : X.1 ≤ Y.1.preimage g.hom := by
+  have hle : X.val ≤ Y.val.preimage g.hom := by
     intro T x hx
     have := congrFun (congrArg (fun m => m.app T) h1) ⟨x, hx⟩
-    change g.hom.app T x = (f.hom.app T ⟨x, hx⟩).1 at this
-    show g.hom.app T x ∈ Y.1.obj T
-    exact this ▸ (f.hom.app T ⟨x, hx⟩).2
+    change g.hom.app T x = (f.hom.app T ⟨x, hx⟩).val at this
+    change g.hom.app T x ∈ Y.val.obj T
+    exact this ▸ (f.hom.app T ⟨x, hx⟩).property
   -- The inclusion `X ⊆ g⁻¹(Y)` is locally surjective, by lifting along the atlas of `X'`.
   let φ := Subfunctor.homOfLe hle
   have hloc : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) φ := by
     have ha'loc := isLocallySurjective_of_surjective_etale B S hS a' ha'S ha'E
     refine ⟨fun {T} s => (BigFppfOver.topology B S hS).superset_covering ?_
-      (ha'loc.imageSieve_mem s.1)⟩
+      (ha'loc.imageSieve_mem s.val)⟩
     rintro T' e ⟨u, hu⟩
-    have hgu : (b'.app (Opposite.op T') (u ≫ α)) ∈ Y.1.obj (Opposite.op T') := by
+    have hgu : (b'.app (Opposite.op T') (u ≫ α)) ∈ Y.val.obj (Opposite.op T') := by
       have h2 := congrFun (congrArg (fun m => m.app (Opposite.op T')) hα) u
       change g.hom.app _ (a'.app _ u) = b'.app _ (u ≫ α) at h2
       rw [← h2, hu]
-      exact ((Y.1.preimage g.hom).toFunctor.map e.op s).2
+      exact ((Y.val.preimage g.hom).toFunctor.map e.op s).property
     obtain ⟨v, -, hv⟩ := Types.exists_of_isPullback
       (hpV.map ((evaluation _ _).obj (Opposite.op T')))
-      (⟨b'.app (Opposite.op T') (u ≫ α), hgu⟩ : Y.1.toFunctor.obj (Opposite.op T'))
+      (⟨b'.app (Opposite.op T') (u ≫ α), hgu⟩ : Y.val.toFunctor.obj (Opposite.op T'))
       (u ≫ α) rfl
     change v ≫ k = u ≫ α at hv
     let w : T' ⟶ U₀ := hpbB.lift u v hv.symm
     refine ⟨p.app (Opposite.op T') w, Subtype.ext ?_⟩
     have h3 := congrFun (congrArg (fun m => m.app (Opposite.op T')) hpU.w) w
-    change (p.app (Opposite.op T') w).1 = a'.app (Opposite.op T') (w ≫ j) at h3
-    show (p.app (Opposite.op T') w).1 = X'.1.map e.op s.1
+    change (p.app (Opposite.op T') w).val = a'.app (Opposite.op T') (w ≫ j) at h3
+    change (p.app (Opposite.op T') w).val = X'.obj.map e.op s.val
     rwa [h3, hpbB.lift_fst]
   have hiso : IsIso φ := by
     let J := BigFppfOver.topology B S hS
-    have hF : Presheaf.IsSheaf J X.1.toFunctor := X.2.1.isSheaf
-    have hG : Presheaf.IsSheaf J (Y.1.preimage g.hom).toFunctor :=
-      (isClosedSubspace_preimage B S hS g.hom Y.1 Y'.2 X'.2 Y.2).1.isSheaf
+    have hF : Presheaf.IsSheaf J X.val.toFunctor := X.property.1.isSheaf
+    have hG : Presheaf.IsSheaf J (Y.val.preimage g.hom).toFunctor :=
+      (isClosedSubspace_preimage B S hS g.hom Y.val Y'.property X'.property Y.property).1.isSheaf
     let ψ : (⟨_, hF⟩ : Sheaf J (Type u)) ⟶ ⟨_, hG⟩ := ObjectProperty.homMk φ
     have hi : Sheaf.IsLocallyInjective ψ :=
       Presheaf.isLocallyInjective_of_injective J φ fun T x y hxy =>
-        Subtype.ext (congrArg (fun z : (Y.1.preimage g.hom).toFunctor.obj T => z.1) hxy)
+        Subtype.ext (congrArg (fun z : (Y.val.preimage g.hom).toFunctor.obj T => z.val) hxy)
     have _ : IsIso ψ := (Sheaf.isLocallyBijective_iff_isIso ψ).1 ⟨hi, hloc⟩
     exact (sheafToPresheaf J (Type u)).map_isIso ψ
   -- Hence `X` is the fibre product.
-  have hcart : IsPullback X.1.ι f.hom g.hom Y.1.ι := by
-    refine (Subfunctor.isPullback_preimage g.hom Y.1).flip.of_iso (asIso φ).symm (Iso.refl _)
+  have hcart : IsPullback X.val.ι f.hom g.hom Y.val.ι := by
+    refine (Subfunctor.isPullback_preimage g.hom Y.val).flip.of_iso (asIso φ).symm (Iso.refl _)
       (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
-    · simp [φ]
     · simp only [Iso.refl_hom, Category.comp_id, Iso.symm_hom, asIso_inv]
-      rw [IsIso.eq_inv_comp, ← cancel_mono Y.1.ι, Category.assoc,
-        (Subfunctor.isPullback_preimage g.hom Y.1).w, ← Category.assoc]
+      rw [IsIso.eq_inv_comp]
+      exact Subfunctor.homOfLe_ι hle
+    · simp only [Iso.refl_hom, Category.comp_id, Iso.symm_hom, asIso_inv]
+      rw [IsIso.eq_inv_comp, ← cancel_mono Y.val.ι, Category.assoc,
+        (Subfunctor.isPullback_preimage g.hom Y.val).w, ← Category.assoc]
       simpa only [φ, Subfunctor.homOfLe_ι] using h1
     · simp
     · simp
@@ -262,7 +264,7 @@ being cartesian, and the canonical map is that of the two inclusions read as imm
 @[stacks 06BH]
 theorem isFlat_and_isPullback_iff_isIso_conormalMapOfImmersions
     (hsq : subspaceInclusion B S hS X' X ≫ g = f ≫ subspaceInclusion B S hS Y' Y)
-    (hX : IsFirstOrderThickening B S hS X' X.1) (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hX : IsFirstOrderThickening B S hS X' X.val) (hY : IsFirstOrderThickening B S hS Y' Y.val)
     (hf : IsFlat B S hS f.hom) :
     (IsFlat B S hS g.hom ∧
         IsPullback (subspaceInclusion B S hS X' X) f g (subspaceInclusion B S hS Y' Y)) ↔

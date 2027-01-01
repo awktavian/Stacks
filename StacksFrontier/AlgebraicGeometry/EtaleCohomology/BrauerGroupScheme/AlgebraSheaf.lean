@@ -678,9 +678,9 @@ def Azumaya (S : Scheme.{u}) : Type (u + 1) := {A : AlgebraSheaf S // IsAzumaya 
 
 /-- Similarity of Azumaya `𝒪_S`-algebras, as a setoid. -/
 def azumayaSetoid (S : Scheme.{u}) : Setoid (Azumaya S) where
-  r A B := IsSimilar A.1 B.1
+  r A B := IsSimilar A.val B.val
   iseqv :=
-    ⟨fun A => IsSimilar.refl A.1, fun h => IsSimilar.symm h, fun h₁ h₂ => IsSimilar.trans h₁ h₂⟩
+    ⟨fun A => IsSimilar.refl A.val, fun h => IsSimilar.symm h, fun h₁ h₂ => IsSimilar.trans h₁ h₂⟩
 
 /-- **The Brauer group of a scheme**, Tag 0A2J: the set of equivalence classes of Azumaya
 `𝒪_S`-algebras for the equivalence of `IsSimilar`. The operation induced by the tensor product
@@ -728,7 +728,7 @@ theorem IsAzumaya.tensor {S : Scheme.{u}} {A B : AlgebraSheaf S}
 
 /-- The tensor product of Azumaya `𝒪_S`-algebras, as Azumaya algebras. -/
 def Azumaya.tensor {S : Scheme.{u}} (A B : Azumaya S) : Azumaya S :=
-  ⟨A.1 ⊗ B.1, A.2.tensor B.2⟩
+  ⟨A.val ⊗ B.val, A.property.tensor B.property⟩
 
 /-- **The operation of the Brauer group of Tag 0A2J**: the one induced by the tensor product of
 sheaves of algebras. It is well defined because a tensor product of Azumaya algebra sheaves is

@@ -55,7 +55,7 @@ def segreInverseSeq (t : ℕ → R) : ℕ → R
   | 0 => 1
   | n + 1 => -∑ j : Fin (n + 1), t (n + 1 - j) * segreInverseSeq t j
 termination_by n => n
-decreasing_by exact j.2
+decreasing_by exact j.isLt
 
 /-- The constant term of the inverse series is `s₀ = 1`. -/
 @[simp]
@@ -111,7 +111,7 @@ private theorem segreInverseSeq_succ_eq_aux (t t' : ℕ → R) (x : R) (ht0 : t 
           ∑ j : Fin (n + 1), t (n - j) * (x * segreInverseSeq t' j) := by
       rw [← Finset.sum_add_distrib]
       refine Finset.sum_congr rfl fun j _ => ?_
-      have hjn : (j : ℕ) ≤ n := Nat.lt_succ_iff.mp j.2
+      have hjn : (j : ℕ) ≤ n := Nat.lt_succ_iff.mp j.isLt
       rw [show n + 1 - (j : ℕ) = (n - j) + 1 by omega, h, add_mul, mul_assoc]
     have h2 : ∑ j : Fin (n + 1), t (n + 1 - j) *
           (x * (if (j : ℕ) = 0 then 0 else segreInverseSeq t' ((j : ℕ) - 1))) =

@@ -44,11 +44,11 @@ theorem exists_mem_nhds_topologicalKrullDim_fiber_le {X Y : Scheme.{u}} (f : X �
   rw [IsHomeomorph.topologicalKrullDim_eq _ (f.fiberHomeo y').isHomeomorph,
     IsHomeomorph.topologicalKrullDim_eq _ ((f ∣_ V).fiberHomeo y'').isHomeomorph]
   let φ : f ⁻¹' {y'} → (f ∣_ V) ⁻¹' {y''} := fun x =>
-    ⟨⟨x.1, show f x.1 ∈ V by rw [show f x.1 = y' from x.2]; exact hy'⟩,
-      Subtype.ext ((morphismRestrict_base_coe f V _).trans x.2)⟩
+    ⟨⟨x.val, show f x.val ∈ V by rw [show f x.val = y' from x.property]; exact hy'⟩,
+      Subtype.ext ((morphismRestrict_base_coe f V _).trans x.property)⟩
   have hind : IsInducing φ :=
-    .of_comp (Continuous.subtype_mk (Continuous.subtype_mk continuous_subtype_val _) _)
-      (continuous_subtype_val.comp continuous_subtype_val) .subtypeVal
+    .of_comp (Continuous.subtype_mk (Continuous.subtype_mk continuous_subtypeVal _) _)
+      (continuous_subtypeVal.comp continuous_subtypeVal) .subtypeVal
   exact hind.topologicalKrullDim_le
 
 end AlgebraicGeometry

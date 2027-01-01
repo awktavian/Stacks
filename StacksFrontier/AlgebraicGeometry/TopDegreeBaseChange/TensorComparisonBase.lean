@@ -270,7 +270,7 @@ theorem isIso_higherDirectImageTensorMap (G : S.Y'.Modules) [G.IsQuasicoherent] 
     (fun W : S.Y'.affineOpens => (W : S.Y'.Opens))
     (IsOpenCover.mk (iSup_affineOpens_eq_top S.Y'))
     fun W =>
-      have : IsAffine ((W : S.Y'.Opens) : Scheme) := W.2
+      have : IsAffine ((W : S.Y'.Opens) : Scheme) := W.property
       isIso_restrictFunctor_map_higherDirectImageTensorMap S F' (W : S.Y'.Opens) G
 
 /-- **Conclusion (b) of [Stacks, Tag 0EX3], as the isomorphism the tag asserts.**  For a

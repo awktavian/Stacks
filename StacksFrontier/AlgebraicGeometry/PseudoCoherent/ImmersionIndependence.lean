@@ -171,7 +171,7 @@ Reindexing (`AlgebraicGeometry.RingedSpace.restrictOverHom`) is not the action o
 functor, so the retract is transported by hand; it is compatible with composition and takes the
 restriction of a global morphism to its restriction, which is all that is needed. -/
 public def retractRestrictModulesOfLE {U W : Opens X.carrier} (hWU : W ≤ U)
-    (V : Opens (X.restrict U.isOpenEmbedding).carrier) (hWV : ∀ p : U, p.1 ∈ W → p ∈ V)
+    (V : Opens (X.restrict U.isOpenEmbedding).carrier) (hWV : ∀ p : U, p.val ∈ W → p ∈ V)
     {A B : OXMod.{u, u} (X.restrict U.isOpenEmbedding)}
     (ρ : Retract ((SheafOfModules.overFunctor
         (structureSheafOfRings (X.restrict U.isOpenEmbedding)) V).obj A)
@@ -203,7 +203,7 @@ public theorem exists_isDirectSummandOfFiniteFree_restrict_cycles
   have hWU : (U.overEquivalence.inverse.obj V).left ≤ U :=
     leOfHom (U.overEquivalence.inverse.obj V).hom
   have hxW : x ∈ (U.overEquivalence.inverse.obj V).left := ⟨⟨x, hxU⟩, hyV, rfl⟩
-  have hWV : ∀ p : U, p.1 ∈ (U.overEquivalence.inverse.obj V).left → p ∈ V := by
+  have hWV : ∀ p : U, p.val ∈ (U.overEquivalence.inverse.obj V).left → p ∈ V := by
     intro p hp
     obtain ⟨q, hq, hpq⟩ := hp
     have : q = p := Subtype.ext hpq
@@ -247,7 +247,7 @@ public theorem isFiniteType_homology_of_isPseudoCoherentFrom
   refine isFiniteType_of_exists_local_free_epi _ fun x => ?_
   obtain ⟨U, hxU, P, hP, α, hα, hα₀⟩ := hE x
   have hPzero : ∀ i : ℤ, m < i → IsZero (P.homology i) := fun i hi =>
-    IsZero.of_iso ((restrictModules X U).isZero_obj (hvanishE i hi))
+    IsZero.of_iso ((restrictModules X U).map_isZero (hvanishE i hi))
       (@asIso _ _ _ _ _ (hα i hi) ≪≫ restrictComplexHomologyIso E U i)
   obtain ⟨W, hWU, hxW, hAsummand⟩ :=
     exists_isDirectSummandOfFiniteFree_restrict_cycles hP m hPzero hxU

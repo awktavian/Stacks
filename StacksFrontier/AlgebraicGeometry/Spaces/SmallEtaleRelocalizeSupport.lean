@@ -62,14 +62,14 @@ variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Co
 `S`: the factorization `g ≫ U.hom` together with the section `b(g)`. -/
 theorem relocalizeChart_app_fst {U : BigFppfOver B W hW} (b : yoneda.obj U ⟶ F)
     {Y : BigFppfOver B S hS} (g : Y ⟶ (Over.map h).obj U) :
-    ((relocalizeChart B W S hW hS h b).app (op Y) g).1 =
+    ((relocalizeChart B W S hW hS h b).app (op Y) g).val =
       ⟨g.left ≫ U.hom, b.app (op (Over.mk (g.left ≫ U.hom))) (Over.homMk g.left rfl)⟩ :=
   rfl
 
 /-- The factorization carried by the value of an extended chart. -/
 theorem relocalizeChart_app_fst_fst {U : BigFppfOver B W hW} (b : yoneda.obj U ⟶ F)
     {Y : BigFppfOver B S hS} (g : Y ⟶ (Over.map h).obj U) :
-    ((relocalizeChart B W S hW hS h b).app (op Y) g).1.1 = g.left ≫ U.hom :=
+    ((relocalizeChart B W S hW hS h b).app (op Y) g).val.1 = g.left ≫ U.hom :=
   rfl
 
 /-- The value of the extension of a chart on the image of a morphism of the site of `W` is the
@@ -157,8 +157,8 @@ theorem SmallEtaleNeighborhood.point_left_comp_relocalizeChartBase
     (M : SmallEtaleNeighborhood (p.relocalizeSE B W S hW hS h)) :
     M.point.left ≫ relocalizeChartBase B W S hW hS h M.chart.obj = p.val.siteObject.hom := by
   have hspec := congrArg (fun a => (a.app (op (p.relocalizeSE B W S hW hS h).val.siteObject)
-    M.point).1.1) (relocalizeChartDescent_spec B W S hW hS h M.chart.obj)
-  have hv := congrArg (fun z => z.1.1) M.point_comp
+    M.point).val.1) (relocalizeChartDescent_spec B W S hW hS h M.chart.obj)
+  have hv := congrArg (fun z => z.val.1) M.point_comp
   simp only at hspec hv
   rw [hv] at hspec
   refine (Eq.trans ?_ hspec.symm)
@@ -202,7 +202,7 @@ def SmallEtaleNeighborhood.derelocalizeSE {p : GeometricPoint B W hW F}
         (relocalizeChartDescent B W S hW hS h M.chart.obj).app (op p.val.siteObject)
           (Over.homMk M.point.left (M.point_left_comp_relocalizeChartBase B W S hW hS))⟩ :
         Σ χ : p.val.siteObject.left ⟶ B.obj hW, F.obj (op (Over.mk χ))) =
-        ⟨p.val.siteObject.hom, p.val.value⟩ := congrArg (fun z => z.1) e
+        ⟨p.val.siteObject.hom, p.val.value⟩ := congrArg (fun z => z.val) e
     change (relocalizeChartDescent B W S hW hS h M.chart.obj).app (op p.val.siteObject)
       (Over.homMk M.point.left (M.point_left_comp_relocalizeChartBase B W S hW hS)) = p.val.value
     exact eq_of_heq (Sigma.mk.inj_iff.mp e2).2

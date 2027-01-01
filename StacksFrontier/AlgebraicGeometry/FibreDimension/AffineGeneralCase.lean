@@ -96,11 +96,11 @@ public theorem Set.eq_sUnion_irreducibleComponents_of_genericPoints {Y : Type*}
   · let Z : irreducibleComponents W :=
       ⟨irreducibleComponent (⟨y, hy⟩ : W), irreducibleComponent_mem_irreducibleComponents _⟩
     let η := genericPoints.ofComponent Z
-    refine Set.mem_sUnion_of_mem ?_ ⟨hgeneric η.1 η.2, ?_⟩
+    refine Set.mem_sUnion_of_mem ?_ ⟨hgeneric η.val η.property, ?_⟩
     · exact specializes_iff_mem_closure.mp
         (((genericPoints.isGenericPoint_ofComponent Z).specializes
-          mem_irreducibleComponent).map continuous_subtype_val)
-    · exact hW.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr η.1.2)
+          mem_irreducibleComponent).map continuous_subtypeVal)
+    · exact hW.closure_subset_iff.mpr (Set.singleton_subset_iff.mpr η.val.property)
   · rintro y ⟨Z, ⟨-, hZW⟩, hyZ⟩
     exact hZW hyZ
 
@@ -121,7 +121,7 @@ public theorem Set.eq_sUnion_irreducibleComponents_preimage_of_generalizingMap
   have himage := AlgebraicGeometry.mem_genericPoints_of_generalizingMap
     (f := W.restrictPreimage f) (hf.restrictPreimage W) hx
   have hambient : f (x : α) ∈ genericPoints β := by
-    obtain ⟨Z, ⟨hZ, hZW⟩, hxZ⟩ := (Set.ext_iff.mp hcomponents (f (x : α))).mp x.2
+    obtain ⟨Z, ⟨hZ, hZW⟩, hxZ⟩ := (Set.ext_iff.mp hcomponents (f (x : α))).mp x.property
     let η := genericPoints.ofComponent (⟨Z, hZ⟩ : irreducibleComponents β)
     have hηW : (η : β) ∈ W := hZW (genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩).mem
     have hηeq : (η : β) = f (x : α) :=
@@ -129,13 +129,13 @@ public theorem Set.eq_sUnion_irreducibleComponents_preimage_of_generalizingMap
         (TopologicalSpace.forall_specializes_eq_of_mem_genericPoints himage
           (⟨(η : β), hηW⟩ : W) (hW.isClosedEmbedding_subtypeVal.isInducing.specializes_iff.mp
             ((genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩).specializes hxZ)))
-    exact hηeq ▸ η.2
+    exact hηeq ▸ η.property
   refine TopologicalSpace.mem_genericPoints_of_forall_specializes_eq fun z hz => ?_
   have hfz : f z = f (x : α) :=
     TopologicalSpace.forall_specializes_eq_of_mem_genericPoints hambient _ (hz.map hcont)
   have hzmem : z ∈ f ⁻¹' W := by
     rw [Set.mem_preimage, hfz]
-    exact x.2
+    exact x.property
   exact congrArg Subtype.val (TopologicalSpace.forall_specializes_eq_of_mem_genericPoints hx
     (⟨z, hzmem⟩ : f ⁻¹' W)
     (hpre.isClosedEmbedding_subtypeVal.isInducing.specializes_iff.mp hz))
@@ -288,8 +288,7 @@ public theorem zeroLocus_fiber_eq_sUnion_irreducibleComponents
   have : IsNoetherianRing A₀ := Algebra.FiniteType.isNoetherianRing ℤ A₀
   have : IsNoetherianRing restriction.range :=
     Algebra.FiniteType.isNoetherianRing A₀ restriction.range
-  have : FaithfulSMul A₀ restriction.range :=
-    (faithfulSMul_iff_algebraMap_injective _ _).mpr fun x y hxy =>
+  have := (faithfulSMul_iff_algebraMap_injective A₀ restriction.range).mpr fun x y hxy =>
       Subtype.ext (FaithfulSMul.algebraMap_injective A B (congrArg Subtype.val hxy))
   let p₀ : PrimeSpectrum A₀ := PrimeSpectrum.comap (algebraMap A₀ A) p
   have : p.asIdeal.LiesOver p₀.asIdeal := ⟨rfl⟩

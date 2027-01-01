@@ -156,7 +156,8 @@ lemma X_sub_C_ne_zero [Nontrivial B] (i : σ) :
   intro h
   have h3 : (Finsupp.single i 1 : σ →₀ ℕ) ≠ 0 := by simp [Finsupp.single_eq_zero]
   have h1 : (X i - C (g i) : MvPolynomial σ B).coeff (Finsupp.single i 1) = 1 := by
-    rw [coeff_sub, coeff_X_same, coeff_C, ite_eq_right (fun hh => h3 hh.symm), sub_zero]
+    rw [AddMonoidAlgebra.coeff_sub_apply, coeff_X_same, coeff_C,
+      ite_eq_right (fun hh => h3 hh.symm), sub_zero]
   rw [h, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at h1
   exact zero_ne_one h1
 
@@ -196,7 +197,7 @@ def augmentationPderiv (i : σ) :
     change Ideal.Quotient.mk _ (pderiv i (t * (a : MvPolynomial σ B))) = _
     rw [pderiv_mul, map_add,
       show (Ideal.Quotient.mk (augmentationIdeal g)) (pderiv i t * (a : MvPolynomial σ B)) = 0 from
-        (Ideal.Quotient.eq_zero_iff_mem).2 (Ideal.mul_mem_left _ _ a.2),
+        (Ideal.Quotient.eq_zero_iff_mem).2 (Ideal.mul_mem_left _ _ a.property),
       zero_add]
     rfl
 

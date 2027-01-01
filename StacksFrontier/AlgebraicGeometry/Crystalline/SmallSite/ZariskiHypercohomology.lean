@@ -54,6 +54,14 @@ In the namespace `Crystalline.GlobalCrystallineSituation.SmallSite`:
 * [Stacks Project, Tag 0A64](https://stacks.math.columbia.edu/tag/0A64)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -196,59 +204,73 @@ variable (S : GlobalCrystallineSituation.{u})
 /-- The constant sheaf `ℤ_X` on the small Zariski site of `X`, at the coefficient universe
 `u + 1`. -/
 abbrev zariskiIntegerSheaf : Sheaf (opensTopology S) AddCommGrpCat.{u + 1} :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (constantSheaf (opensTopology S) AddCommGrpCat.{u + 1}).obj
     (AddCommGrpCat.of (ULift.{u + 1} ℤ))
 
 /-- `Γ(X_Zar, -)` is corepresented by the constant sheaf `ℤ_X`. -/
 def zariskiGlobalSectionsCorepresentation :
     preadditiveCoyoneda.obj (op (zariskiIntegerSheaf S)) ≅ zariskiGlobalSections S :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (Stacks.Cohomology.GlobalSections.globalSectionsCorepresentation.{u + 1, u, u}
     (opensTopology S)).symm
 
 section Derived
 
-variable [HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+variable [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{u + 1}]
 
 /-- The object `ℤ_X[0]⟦-i⟧` of `D(Ab(X_Zar))`. -/
 abbrev zariskiUnitShift (i : ℤ) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     DerivedCategory (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   ((DerivedCategory.singleFunctor (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) 0).obj
     (zariskiIntegerSheaf S))⟦-i⟧
 
 /-- `H^i(RΓ(X_Zar, K)) ≃+ Hom_{D(Ab(X_Zar))}(ℤ_X[0], K⟦i⟧)` for `K` an object of the bounded
 below derived category of abelian sheaves on the small Zariski site. -/
 def derivedZariskiGlobalSectionsHomologyAddEquiv
-    (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})) (i : ℤ) :
+    (K : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})) (i : ℤ) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} i).obj
         ((derivedZariskiGlobalSectionsFunctor S).obj K)) ≃+
       ((DerivedCategory.singleFunctor (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) 0).obj
           (zariskiIntegerSheaf S) ⟶ (DerivedCategory.Plus.ι.obj K)⟦i⟧) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.Cohomology.Corepresented.rightDerivedHomologyAddEquiv (zariskiGlobalSections S)
     (zariskiIntegerSheaf S) (zariskiGlobalSectionsCorepresentation S) K i
 
 /-- `H^i(RΓ(X_Zar, K)) ≃+ Hom_{D(Ab(X_Zar))}(ℤ_X[0]⟦-i⟧, K)` for `K` an object of the bounded
 below derived category of abelian sheaves on the small Zariski site. -/
 def derivedZariskiGlobalSectionsHomologyShiftAddEquiv
-    (K : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})) (i : ℤ) :
+    (K : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})) (i : ℤ) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} i).obj
         ((derivedZariskiGlobalSectionsFunctor S).obj K)) ≃+
       (zariskiUnitShift S i ⟶ DerivedCategory.Plus.ι.obj K) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.Cohomology.Corepresented.rightDerivedHomologyShiftAddEquiv (zariskiGlobalSections S)
     (zariskiIntegerSheaf S) (zariskiGlobalSectionsCorepresentation S) K i
 
 /-- The identification `H^i(RΓ(X_Zar, K)) ≃+ Hom_{D(Ab(X_Zar))}(ℤ_X[0], K⟦i⟧)` is natural in
 `K`: it carries `H^i(RΓ(X_Zar, φ))` to postcomposition with `φ⟦i⟧`. -/
 theorem derivedZariskiGlobalSectionsHomologyAddEquiv_naturality
-    {K K' : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (φ : K ⟶ K')
+    {K K' : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (φ : K ⟶ K')
     (i : ℤ) (x : (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} i).obj
       ((derivedZariskiGlobalSectionsFunctor S).obj K)) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     derivedZariskiGlobalSectionsHomologyAddEquiv S K' i
         ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} i).map
           ((derivedZariskiGlobalSectionsFunctor S).map φ) x) =
       derivedZariskiGlobalSectionsHomologyAddEquiv S K i x ≫
         (shiftFunctor (DerivedCategory (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})) i).map
           (DerivedCategory.Plus.ι.map φ) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.Cohomology.Corepresented.rightDerivedHomologyAddEquiv_naturality
     (zariskiGlobalSections S) (zariskiIntegerSheaf S)
     (zariskiGlobalSectionsCorepresentation S) φ i x
@@ -256,14 +278,17 @@ theorem derivedZariskiGlobalSectionsHomologyAddEquiv_naturality
 /-- The identification `H^i(RΓ(X_Zar, K)) ≃+ Hom_{D(Ab(X_Zar))}(ℤ_X[0]⟦-i⟧, K)` is natural in
 `K`: it carries `H^i(RΓ(X_Zar, φ))` to postcomposition with `φ` itself. -/
 theorem derivedZariskiGlobalSectionsHomologyShiftAddEquiv_naturality
-    {K K' : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (φ : K ⟶ K')
+    {K K' : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})} (φ : K ⟶ K')
     (i : ℤ) (x : (DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} i).obj
       ((derivedZariskiGlobalSectionsFunctor S).obj K)) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
     derivedZariskiGlobalSectionsHomologyShiftAddEquiv S K' i
         ((DerivedCategory.Plus.homologyFunctor AddCommGrpCat.{u + 1} i).map
           ((derivedZariskiGlobalSectionsFunctor S).map φ) x) =
       derivedZariskiGlobalSectionsHomologyShiftAddEquiv S K i x ≫
         DerivedCategory.Plus.ι.map φ :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Stacks.Cohomology.Corepresented.rightDerivedHomologyShiftAddEquiv_naturality
     (zariskiGlobalSections S) (zariskiIntegerSheaf S)
     (zariskiGlobalSectionsCorepresentation S) φ i x

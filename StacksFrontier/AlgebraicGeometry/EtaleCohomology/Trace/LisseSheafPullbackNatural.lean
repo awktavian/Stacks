@@ -34,8 +34,8 @@ attribute [local instance] discreteForget₂AddCommGrpCat
 
 namespace Stacks.EtaleCohomology
 
-variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} [ConnectedSpace X.1] [ConnectedSpace Y.1]
-  (f : Y ⟶ X) (y : GeometricPoint Y.1) (Λ : Type) [CommRing Λ] [Finite Λ]
+variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} [ConnectedSpace X.obj] [ConnectedSpace Y.obj]
+  (f : Y ⟶ X) (y : GeometricPoint Y.obj) (Λ : Type) [CommRing Λ] [Finite Λ]
   (α : (finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X (y.map f.hom) Λ).functor ⋙
       finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap f.hom y) ≅
     etaleSiteFiniteTypeLocallyConstantModuleSheafPullback B f Λ ⋙
@@ -53,7 +53,8 @@ theorem iso_comp_map_chase {𝒞 𝒟 : Type*} [Category 𝒞] [Category 𝒟] (
 /-- **`f⁻¹ ℱ_P ≅ ℱ_{P|_{π₁(Y, ȳ)}}`** (Tag 0DV6 for lisse sheaves), for a given natural
 isomorphism `α` of Tag 0DV6 on the finite type locally constant sheaves of `Λ`-modules. -/
 def etaleModuleInverseImageLisseEtaleSheafIso
-    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 (y.map f.hom))) :
+    (P : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
+        (EtaleFundamentalGroup X.obj (y.map f.hom))) :
     (etaleModuleInverseImage.{u, 0} Λ f.hom).obj ((lisseEtaleSheaf B X (y.map f.hom) Λ).obj P) ≅
       (lisseEtaleSheaf B Y y Λ).obj
         ((finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap f.hom y)).obj P) :=
@@ -69,21 +70,22 @@ def etaleModuleInverseImageLisseEtaleSheafIso
             ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X (y.map f.hom)
               Λ).counitIso.app P)))
 
+omit [ConnectedSpace Y.obj] in
 variable {Λ} in
 /-- The first square of the naturality of
 `Stacks.EtaleCohomology.etaleModuleInverseImageLisseEtaleSheafIso`: `f⁻¹` and the inverse image of
 Mathlib's small étale site agree naturally. -/
 theorem etaleModuleInverseImageLisseEtaleSheafIso_naturality_aux₁
     {P P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map f.hom))}
+      (EtaleFundamentalGroup X.obj (y.map f.hom))}
     (s : P ⟶ P') :
     (etaleModuleInverseImage.{u, 0} Λ f.hom).map ((lisseEtaleSheaf B X (y.map f.hom) Λ).map s) ≫
         (etaleSiteSheafPullbackModuleIso B f Λ).inv.app
           ((lisseEtaleSheaf B X (y.map f.hom) Λ).obj P') =
       (etaleSiteSheafPullbackModuleIso B f Λ).inv.app
           ((lisseEtaleSheaf B X (y.map f.hom) Λ).obj P) ≫
-        (ObjectProperty.ι (fun F : Sheaf Y.1.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ Y.1.smallEtaleTopology F)).map
+        (ObjectProperty.ι (fun F : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
+          IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology F)).map
           ((etaleSiteFiniteTypeLocallyConstantModuleSheafPullback B f Λ).map
             ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X (y.map f.hom)
               Λ).inverse.map s)) :=
@@ -95,7 +97,7 @@ variable {Λ} in
 sheaves of `Y`. -/
 theorem etaleModuleInverseImageLisseEtaleSheafIso_naturality_aux₂
     {P P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map f.hom))}
+      (EtaleFundamentalGroup X.obj (y.map f.hom))}
     (s : P ⟶ P') :
     (etaleSiteFiniteTypeLocallyConstantModuleSheafPullback B f Λ).map
         ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X (y.map f.hom)
@@ -141,13 +143,13 @@ variable {Λ} in
 with the isomorphism unfolded. -/
 theorem etaleModuleInverseImageLisseEtaleSheafIso_naturality_aux
     {P P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map f.hom))}
+      (EtaleFundamentalGroup X.obj (y.map f.hom))}
     (s : P ⟶ P') :
     (etaleModuleInverseImage.{u, 0} Λ f.hom).map ((lisseEtaleSheaf B X (y.map f.hom) Λ).map s) ≫
         (etaleSiteSheafPullbackModuleIso B f Λ).inv.app
           ((lisseEtaleSheaf B X (y.map f.hom) Λ).obj P') ≫
-        (ObjectProperty.ι (fun F : Sheaf Y.1.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ Y.1.smallEtaleTopology F)).map
+        (ObjectProperty.ι (fun F : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
+          IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology F)).map
           ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B Y y Λ).unitIso.hom.app
               ((etaleSiteFiniteTypeLocallyConstantModuleSheafPullback B f Λ).obj
                 ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X (y.map f.hom)
@@ -160,8 +162,8 @@ theorem etaleModuleInverseImageLisseEtaleSheafIso_naturality_aux
                     Λ).counitIso.hom.app P'))) =
       ((etaleSiteSheafPullbackModuleIso B f Λ).inv.app
           ((lisseEtaleSheaf B X (y.map f.hom) Λ).obj P) ≫
-        (ObjectProperty.ι (fun F : Sheaf Y.1.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ Y.1.smallEtaleTopology F)).map
+        (ObjectProperty.ι (fun F : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
+          IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology F)).map
           ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B Y y Λ).unitIso.hom.app
               ((etaleSiteFiniteTypeLocallyConstantModuleSheafPullback B f Λ).obj
                 ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X (y.map f.hom)
@@ -172,20 +174,20 @@ theorem etaleModuleInverseImageLisseEtaleSheafIso_naturality_aux
                 (finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap f.hom y)).map
                   ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X (y.map f.hom)
                     Λ).counitIso.hom.app P)))) ≫
-        (ObjectProperty.ι (fun F : Sheaf Y.1.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ Y.1.smallEtaleTopology F)).map
+        (ObjectProperty.ι (fun F : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
+          IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology F)).map
           ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B Y y Λ).inverse.map
             ((finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap f.hom y)).map s)) :=
   iso_comp_map_chase
-    (ObjectProperty.ι (fun F : Sheaf Y.1.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
-      IsFiniteTypeLocallyConstant Λ Y.1.smallEtaleTopology F)) _ _ _ _ _ _ _
+    (ObjectProperty.ι (fun F : Sheaf Y.obj.smallEtaleTopology (ModuleCat.{u + 1} Λ) ↦
+      IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology F)) _ _ _ _ _ _ _
     (etaleModuleInverseImageLisseEtaleSheafIso_naturality_aux₁ B f y s)
     (etaleModuleInverseImageLisseEtaleSheafIso_naturality_aux₂ B f y α s)
 
 /-- **`f⁻¹ ℱ_P ≅ ℱ_{P|_{π₁(Y, ȳ)}}` is natural in `P`.** -/
 theorem etaleModuleInverseImageLisseEtaleSheafIso_hom_naturality
     {P P' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map f.hom))}
+      (EtaleFundamentalGroup X.obj (y.map f.hom))}
     (s : P ⟶ P') :
     (etaleModuleInverseImage.{u, 0} Λ f.hom).map ((lisseEtaleSheaf B X (y.map f.hom) Λ).map s) ≫
         (etaleModuleInverseImageLisseEtaleSheafIso B f y Λ α P').hom =

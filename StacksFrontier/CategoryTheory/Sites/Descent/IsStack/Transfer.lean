@@ -98,7 +98,7 @@ theorem isStronglyCartesian_of_isStronglyCartesian_map_ι (p : 𝒳 ⥤ 𝒮) (P
 /-- An object of the fibre of `P.ι ⋙ p` over `U`, viewed in the fibre of `p` over `U`. -/
 @[implicit_reducible]
 def fiberι (p : 𝒳 ⥤ 𝒮) (P : ObjectProperty 𝒳) {U : 𝒮}
-    (x : (restrict p P).Fiber U) : p.Fiber U := ⟨P.ι.obj x.1, x.2⟩
+    (x : (restrict p P).Fiber U) : p.Fiber U := ⟨P.ι.obj x.val, x.property⟩
 
 /-- The inclusion of the fibre of `P.ι ⋙ p` over `U` into the fibre of `p` over `U`, given by
 `P.ι`; on objects it is `CategoryTheory.Functor.fiberι`. -/
@@ -107,7 +107,7 @@ def fiberιFunctor (p : 𝒳 ⥤ 𝒮) (P : ObjectProperty 𝒳) (U : 𝒮) :
     (restrict p P).Fiber U ⥤ p.Fiber U where
   obj x := fiberι p P x
   map φ := ⟨P.ι.map (Fiber.fiberInclusion.map φ),
-    (isHomLift_restrict_iff p P (𝟙 U) _).1 φ.2⟩
+    (isHomLift_restrict_iff p P (𝟙 U) _).1 φ.property⟩
   map_id _ := Fiber.hom_ext (P.ι.map_id _)
   map_comp _ _ := Fiber.hom_ext (P.ι.map_comp _ _)
 
@@ -136,7 +136,7 @@ theorem exists_isCartesian_restrict (p : 𝒳 ⥤ 𝒮) (P : ObjectProperty 𝒳
     ∃ (a₀ : P.FullSubcategory) (θ' : a₀ ⟶ b),
       (restrict p P).IsCartesian f θ' ∧ p.IsCartesian f (P.ι.map θ') := by
   obtain ⟨w, ψ, hψ⟩ := IsPreFibered.exists_isCartesian p hb f
-  obtain ⟨y', hy', e, he⟩ := h1 f ψ inferInstance b.2
+  obtain ⟨y', hy', e, he⟩ := h1 f ψ inferInstance b.property
   obtain rfl : p.obj w = V := IsHomLift.domain_eq p f ψ
   obtain ⟨θ', hθ'⟩ := P.ι.map_surjective (X := ⟨y', hy'⟩) (Y := b) (e.symm.hom ≫ ψ)
   have : p.IsHomLift (𝟙 (p.obj w)) e.symm.hom := IsHomLift.lift_id_inv p _ e

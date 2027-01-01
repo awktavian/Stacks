@@ -57,13 +57,13 @@ realization of the evaluation ideal by a closed subspace, through
 @[stacks 0846 "part (1): maximality of the zero scheme among the closed subspaces on which the \
 section vanishes, read chartwise, with no assumed inputs"]
 theorem isGreatest_zeroScheme_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections) :
-    IsGreatest {W : ClosedSubspaces B S hS X.1 |
-      ∀ U : SmallEtale B S hS X.1,
-        IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1 →
+    IsGreatest {W : ClosedSubspaces B S hS X.obj |
+      ∀ U : SmallEtale B S hS X.obj,
+        IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj →
         sectionEvaluationIdealAt B S hS X L s U ≤ definingIdealAt B S hS X W (op U)}
       (zeroScheme B S hS X L s) :=
   isGreatest_zeroScheme_of_exists_definingIdealAt_eq B S hS X L s
@@ -81,17 +81,17 @@ realization of the evaluation ideal by a closed subspace, through
 @[stacks 0846 "part (2): a morphism factors through the zero scheme exactly when the \
 pulled-back section vanishes, read chartwise, with no assumed inputs"]
 theorem exists_comp_eq_zeroScheme_iff_of_isInvertible (X Y : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections) (f : Y ⟶ X) :
-    (∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).1.toFunctor,
-        (zeroScheme B S hS X L s).2.1⟩ : AlgebraicSpaces B S hS),
-      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).1.ι = f) ↔
-      ∀ U : SmallEtale B S hS X.1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
-        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.1.left) (y : yoneda.obj a ⟶ Y.1),
-          yoneda.map k ≫ U.1.hom = y ≫ f.hom →
+    (∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).val.toFunctor,
+        (zeroScheme B S hS X L s).property.1⟩ : AlgebraicSpaces B S hS),
+      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).val.ι = f) ↔
+      ∀ U : SmallEtale B S hS X.obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
+        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.obj.left) (y : yoneda.obj a ⟶ Y.obj),
+          yoneda.map k ≫ U.obj.hom = y ≫ f.hom →
             sectionEvaluationIdealAt B S hS X L s U ≤
               RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom :=
   exists_comp_eq_zeroScheme_iff_of_exists_definingIdealAt_eq B S hS X Y L s
@@ -115,15 +115,16 @@ regular function, with L carried as free of rank one on that chart by a generato
 coordinate functional l₀; the chart U and the functional l₀ occur in the conclusion, which \
 names the function as l₀ of the section over U"]
 theorem definingIdealAt_zeroScheme_eq_span_generator_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hinv : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
     (s : L.sections)
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj U).1)
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj U).obj)
     (t : ToType (L.val.obj (op U)))
     (l₀ : Module.Dual
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
         (op U))
       (L.val.obj (op U)))
     (hb : ∀ x, l₀ x • t = x) :

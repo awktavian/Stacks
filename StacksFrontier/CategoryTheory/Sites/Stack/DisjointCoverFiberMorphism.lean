@@ -124,39 +124,39 @@ factors. -/
 lemma eq_of_comp_pullbackMap_locally_eq {J : GrothendieckTopology 𝒮} {U' : 𝒮}
     {x : p.Fiber U} {y : p.Fiber U'} (f : U ⟶ U')
     (hmor : p.IsMorSheaf J U x (pullbackFiber p y f))
-    {R : Sieve U} (hR : R ∈ J U) {φ ψ : x.1 ⟶ y.1}
+    {R : Sieve U} (hR : R ∈ J U) {φ ψ : x.val ⟶ y.val}
     (hφ : p.IsHomLift f φ) (hψ : p.IsHomLift f ψ)
     (h : ∀ ⦃V : 𝒮⦄ (g : V ⟶ U), R g →
-      IsPreFibered.pullbackMap x.2 g ≫ φ = IsPreFibered.pullbackMap x.2 g ≫ ψ) :
+      IsPreFibered.pullbackMap x.property g ≫ φ = IsPreFibered.pullbackMap x.property g ≫ ψ) :
     φ = ψ := by
-  have hκ : p.IsCartesian f (IsPreFibered.pullbackMap y.2 f) :=
-    IsPreFibered.pullbackMap.IsCartesian y.2 f
-  have key : ∀ θ : x.1 ⟶ y.1, p.IsHomLift f θ → ∃ m : x ⟶ pullbackFiber p y f,
-      Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.2 f = θ := fun θ hθ =>
-    ⟨⟨IsCartesian.map p f (IsPreFibered.pullbackMap y.2 f) θ, inferInstance⟩,
-      IsCartesian.fac p f (IsPreFibered.pullbackMap y.2 f) θ⟩
+  have hκ : p.IsCartesian f (IsPreFibered.pullbackMap y.property f) :=
+    IsPreFibered.pullbackMap.IsCartesian y.property f
+  have key : ∀ θ : x.val ⟶ y.val, p.IsHomLift f θ → ∃ m : x ⟶ pullbackFiber p y f,
+      Fiber.fiberInclusion.map m ≫ IsPreFibered.pullbackMap y.property f = θ := fun θ hθ =>
+    ⟨⟨IsCartesian.map p f (IsPreFibered.pullbackMap y.property f) θ, inferInstance⟩,
+      IsCartesian.fac p f (IsPreFibered.pullbackMap y.property f) θ⟩
   obtain ⟨m, hmfac⟩ := key φ hφ
   obtain ⟨n, hnfac⟩ := key ψ hψ
   have hmn : m = n := by
     refine eq_of_pullbackFiberHom_locally_eq p hmor hR ?_
     intro V g hg
     have hcomp : p.IsCartesian (g ≫ f)
-        (IsPreFibered.pullbackMap (pullbackFiber p y f).2 g ≫
-          IsPreFibered.pullbackMap y.2 f) := by
+        (IsPreFibered.pullbackMap (pullbackFiber p y f).property g ≫
+          IsPreFibered.pullbackMap y.property f) := by
       have h₁ : p.IsStronglyCartesian g
-          (IsPreFibered.pullbackMap (pullbackFiber p y f).2 g) := by
-        have : p.IsCartesian g (IsPreFibered.pullbackMap (pullbackFiber p y f).2 g) :=
-          IsPreFibered.pullbackMap.IsCartesian (pullbackFiber p y f).2 g
+          (IsPreFibered.pullbackMap (pullbackFiber p y f).property g) := by
+        have : p.IsCartesian g (IsPreFibered.pullbackMap (pullbackFiber p y f).property g) :=
+          IsPreFibered.pullbackMap.IsCartesian (pullbackFiber p y f).property g
         infer_instance
-      have h₂ : p.IsStronglyCartesian f (IsPreFibered.pullbackMap y.2 f) := by
+      have h₂ : p.IsStronglyCartesian f (IsPreFibered.pullbackMap y.property f) := by
         have := hκ
         infer_instance
       have := h₁
       have := h₂
       infer_instance
     refine fiber_hom_ext_of_cartesian (g ≫ f)
-      (IsPreFibered.pullbackMap (pullbackFiber p y f).2 g ≫
-        IsPreFibered.pullbackMap y.2 f) hcomp _ _ ?_
+      (IsPreFibered.pullbackMap (pullbackFiber p y f).property g ≫
+        IsPreFibered.pullbackMap y.property f) hcomp _ _ ?_
     rw [← Category.assoc, ← Category.assoc, pullbackFiberHom_fac, pullbackFiberHom_fac,
       Category.assoc, Category.assoc, hmfac, hnfac]
     exact h g hg
@@ -175,19 +175,19 @@ lemma eq_of_comp_isStronglyCartesian_ofArrows_eq {J : GrothendieckTopology 𝒮}
     {x : p.Fiber U} {y : p.Fiber U'} (f : U ⟶ U')
     (hmor : p.IsMorSheaf J U x (pullbackFiber p y f))
     {K : Type*} (X : K → 𝒮) (jj : ∀ i, X i ⟶ U) (hj : Sieve.ofArrows X jj ∈ J U)
-    {z : K → 𝒳} (ζ : ∀ i, z i ⟶ x.1) (hζ : ∀ i, p.IsStronglyCartesian (jj i) (ζ i))
-    {φ ψ : x.1 ⟶ y.1} (hφ : p.IsHomLift f φ) (hψ : p.IsHomLift f ψ)
+    {z : K → 𝒳} (ζ : ∀ i, z i ⟶ x.val) (hζ : ∀ i, p.IsStronglyCartesian (jj i) (ζ i))
+    {φ ψ : x.val ⟶ y.val} (hφ : p.IsHomLift f φ) (hψ : p.IsHomLift f ψ)
     (h : ∀ i, ζ i ≫ φ = ζ i ≫ ψ) : φ = ψ := by
   refine eq_of_comp_pullbackMap_locally_eq p f hmor hj hφ hψ ?_
   intro V u hu
   obtain ⟨Y, v, r, hr, hfac⟩ := hu
   obtain ⟨i⟩ := hr
-  have hlift : p.IsHomLift u (IsPreFibered.pullbackMap x.2 u) :=
-    (IsPreFibered.pullbackMap.IsCartesian x.2 u).toIsHomLift
+  have hlift : p.IsHomLift u (IsPreFibered.pullbackMap x.property u) :=
+    (IsPreFibered.pullbackMap.IsCartesian x.property u).toIsHomLift
   have hcart := hζ i
   have hξ : IsStronglyCartesian.map p (jj i) (ζ i) (f' := u) hfac.symm
-      (IsPreFibered.pullbackMap x.2 u) ≫ ζ i = IsPreFibered.pullbackMap x.2 u :=
-    IsStronglyCartesian.fac p (jj i) (ζ i) hfac.symm (IsPreFibered.pullbackMap x.2 u)
+      (IsPreFibered.pullbackMap x.property u) ≫ ζ i = IsPreFibered.pullbackMap x.property u :=
+    IsStronglyCartesian.fac p (jj i) (ζ i) hfac.symm (IsPreFibered.pullbackMap x.property u)
   rw [← hξ, Category.assoc, Category.assoc, h i]
 
 end Functor

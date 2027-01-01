@@ -238,7 +238,7 @@ variable (s : RelativeProjSituation.{u, m})
 /-- The multiplication of the twists on the scheme of a base change is associative, as the named
 proposition `AlgebraicGeometry.Space.QuasicoherentMulAssoc`. -/
 theorem quasicoherentMulAssoc_twistPieceMul (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) :
+    (v : yoneda.obj V ⟶ s.space.obj) :
     QuasicoherentMulAssoc (s.relativeProjPoints.fibre V v) (Mn := s.twistPieceQcoh V v)
       (s.twistPieceMul V v) :=
   s.twistPieceMul_assoc V v
@@ -246,7 +246,7 @@ theorem quasicoherentMulAssoc_twistPieceMul (V : BigFppfOver s.site s.base s.con
 /-- The unit of the twists on the scheme of a base change is a left unit, as the named
 proposition `AlgebraicGeometry.Space.QuasicoherentOneMul`. -/
 theorem quasicoherentOneMul_twistPieceUnit (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) :
+    (v : yoneda.obj V ⟶ s.space.obj) :
     QuasicoherentOneMul (s.relativeProjPoints.fibre V v) (Mn := s.twistPieceQcoh V v)
       (s.twistPieceMul V v) (s.twistPieceUnit V v) :=
   s.twistPieceUnit_mul V v
@@ -254,7 +254,7 @@ theorem quasicoherentOneMul_twistPieceUnit (V : BigFppfOver s.site s.base s.cont
 /-- The multiplication of the twists on the scheme of a base change is commutative, as the named
 proposition `AlgebraicGeometry.Space.QuasicoherentMulComm`. -/
 theorem quasicoherentMulComm_twistPieceMul (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) :
+    (v : yoneda.obj V ⟶ s.space.obj) :
     QuasicoherentMulComm (s.relativeProjPoints.fibre V v) (Mn := s.twistPieceQcoh V v)
       (s.twistPieceMul V v) :=
   s.twistPieceMul_comm V v

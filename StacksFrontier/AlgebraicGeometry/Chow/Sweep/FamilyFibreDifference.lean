@@ -44,8 +44,8 @@ def familyFibreDifferenceCoefficient (C : ChowSituation.{u}) {X : Scheme.{u}}
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
     {J : Type u} (W : J → (projectiveLineProduct f).IdealSheafData) (x : X) : ℤ :=
   ∑ᶠ j : J,
-    ((cycleAssociatedToClosedSubscheme C f (zeroFiber f (W j)).subschemeι k).1 x -
-      (cycleAssociatedToClosedSubscheme C f (infinityFiber f (W j)).subschemeι k).1 x)
+    ((cycleAssociatedToClosedSubscheme C f (zeroFiber f (W j)).subschemeι k).val x -
+      (cycleAssociatedToClosedSubscheme C f (infinityFiber f (W j)).subschemeι k).val x)
 
 end Stacks.Chow
 

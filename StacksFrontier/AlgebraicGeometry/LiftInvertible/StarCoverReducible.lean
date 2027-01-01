@@ -125,7 +125,7 @@ theorem nonempty_chartData_isAffineOpen_inf_of_topologicalKrullDim_le_one (i : Z
   choose W hWmem hWtriv using Stacks.Divisors.hasTrivializingTargetCover_of_isFinite i L
   obtain ⟨A, jc, hAo, hAW, hAcl, hAdisj, hTfin0, hTpt0⟩ :=
     Stacks.Topology.Dimension.exists_disjoint_subordinate_opens_of_topologicalKrullDim_le_one
-      (X := (X : Type u)) hdim (W := fun y : X => (W y : Set X)) (fun y => (W y).2)
+      (X := (X : Type u)) hdim (W := fun y : X => (W y : Set X)) (fun y => (W y).is_open')
       (fun x => ⟨x, hWmem x⟩)
   -- the pieces of the centre, as opens, and the centre itself
   set AO : irreducibleComponents (X : Type u) → X.Opens := fun C => ⟨A C, hAo C⟩ with hAO
@@ -147,8 +147,8 @@ theorem nonempty_chartData_isAffineOpen_inf_of_topologicalKrullDim_le_one (i : Z
     intro x hx
     set C : irreducibleComponents (X : Type u) :=
       ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩ with hC
-    obtain ⟨η, hη⟩ := QuasiSober.sober (C.2.1)
-      (isClosed_of_mem_irreducibleComponents (C : Set X) C.2)
+    obtain ⟨η, hη⟩ := QuasiSober.sober (C.property.1)
+      (isClosed_of_mem_irreducibleComponents (C : Set X) C.property)
     have hηA : η ∈ A C :=
       mem_of_isOpen_of_closure_eq (hAo C) (hAcl C) hη ⟨x, hC ▸ mem_irreducibleComponent⟩
     refine ⟨η, ?_, ?_⟩
@@ -169,7 +169,7 @@ theorem nonempty_chartData_isAffineOpen_inf_of_topologicalKrullDim_le_one (i : Z
     have hyG : y ∈ G := notMem_compl_iff.1 hy
     obtain ⟨_, ⟨B, hB, rfl⟩, hyB, hBle⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open
-        (show y ∈ G ⊓ W y from ⟨hyG, hWmem y⟩) (G ⊓ W y).2
+        (show y ∈ G ⊓ W y from ⟨hyG, hWmem y⟩) (G ⊓ W y).is_open'
     exact ⟨B, hB, hyB, hBle⟩
   choose B hBaff hBmem hBle using hAex
   -- the chart of a point

@@ -167,20 +167,20 @@ chart functions with values in `R'`. -/
 def liftEquiv (R' : Type w) [CommRing R'] [Algebra R R'] :
     (chartRing R w →ₐ[R] R') ≃ {t : Fin d → A → R' // IsChartFunction R w t} where
   toFun φ := ⟨fun l a => φ (tUniv R w l a), isChartFunction_comp φ⟩
-  invFun t := lift t.2
+  invFun t := lift t.property
   left_inv φ := algHom_ext fun l a => lift_tUniv _ l a
   right_inv t := by
     ext l a
-    exact lift_tUniv t.2 l a
+    exact lift_tUniv t.property l a
 
 @[simp]
 theorem liftEquiv_apply_coe (R' : Type w) [CommRing R'] [Algebra R R']
     (φ : chartRing R w →ₐ[R] R') (l : Fin d) (a : A) :
-    (liftEquiv R' φ).1 l a = φ (tUniv R w l a) := rfl
+    (liftEquiv R' φ).val l a = φ (tUniv R w l a) := rfl
 
 @[simp]
 theorem liftEquiv_symm_apply (R' : Type w) [CommRing R'] [Algebra R R']
-    (t : {t : Fin d → A → R' // IsChartFunction R w t}) : (liftEquiv R').symm t = lift t.2 :=
+    (t : {t : Fin d → A → R' // IsChartFunction R w t}) : (liftEquiv R').symm t = lift t.property :=
   rfl
 
 /-! ### The ideal of a chart function -/

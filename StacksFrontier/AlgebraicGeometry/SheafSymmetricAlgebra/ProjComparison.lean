@@ -156,7 +156,7 @@ theorem gradedZeroRingHom_gradedGlobalSectionsHom_apply_algebraMap (r : R) :
   have hmem : ((algebraMap R ↥(SymPow.symmetricPower 0 R M) r :
       ↥(SymPow.symmetricPower 0 R M)) : SymmetricAlgebra R M) ∈
       SymPow.symmetricPower 0 R M :=
-    (algebraMap R ↥(SymPow.symmetricPower 0 R M) r).2
+    (algebraMap R ↥(SymPow.symmetricPower 0 R M) r).property
   change globalSectionsRingEquiv M _ = _
   rw [globalSectionsRingEquiv_apply,
     DirectSum.decompose_of_mem (fun n : ℕ => SymPow.symmetricPower n R M) hmem,

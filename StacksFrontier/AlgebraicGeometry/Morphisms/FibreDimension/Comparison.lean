@@ -84,23 +84,24 @@ theorem fiberDimensionAt_comp_embedding {X V S : Scheme.{u}}
 dimension of the induced map of coordinate rings. -/
 theorem fiberDimensionAt_eq_relativeDimensionAt_chart {X S : Scheme.{u}}
     (f : X ⟶ S) (U : S.affineOpens) (V : X.affineOpens)
-    (e : V.1 ≤ f ⁻¹ᵁ U.1) (x : X) (hx : x ∈ V.1) :
+    (e : V.val ≤ f ⁻¹ᵁ U.val) (x : X) (hx : x ∈ V.val) :
     topologicalKrullDimAt (f.fiber (f x)) (f.asFiber x) =
       letI := (f.appLE U V e).hom.toAlgebra
-      Algebra.relativeDimensionAt Γ(S, U.1) (V.2.primeIdealOf ⟨x, hx⟩).asIdeal := by
-  have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
-  have : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+      Algebra.relativeDimensionAt Γ(S, U.val) (V.property.primeIdealOf ⟨x, hx⟩).asIdeal := by
+  have : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
+  have : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   let _ := (f.appLE U V e).hom.toAlgebra
-  let q := V.2.primeIdealOf ⟨x, hx⟩
-  have hq : V.2.fromSpec q = x := V.2.fromSpec_primeIdealOf ⟨x, hx⟩
-  have hcomp : Spec.map (f.appLE U.1 V.1 e) ≫ U.2.fromSpec = V.2.fromSpec ≫ f :=
-    IsAffineOpen.SpecMap_appLE_fromSpec f U.2 V.2 e
-  let D (m : Spec Γ(X, V.1) ⟶ S) : WithBot ℕ∞ :=
+  let q := V.property.primeIdealOf ⟨x, hx⟩
+  have hq : V.property.fromSpec q = x := V.property.fromSpec_primeIdealOf ⟨x, hx⟩
+  have hcomp : Spec.map (f.appLE U.val V.val e) ≫ U.property.fromSpec = V.property.fromSpec ≫ f :=
+    IsAffineOpen.SpecMap_appLE_fromSpec f U.property V.property e
+  let D (m : Spec Γ(X, V.val) ⟶ S) : WithBot ℕ∞ :=
     topologicalKrullDimAt (m.fiber (m q)) (m.asFiber q)
-  have h1 := (fiberDimensionAt_comp_openImmersion V.2.fromSpec f q).symm
+  have h1 := (fiberDimensionAt_comp_openImmersion V.property.fromSpec f q).symm
   have h3 := fiberDimensionAt_comp_embedding
-    (Spec.map (f.appLE U.1 V.1 e)) U.2.fromSpec U.2.fromSpec.isOpenEmbedding.injective q
-  have h4 := fiberDimensionAt_specMap (R := Γ(S, U.1)) (B := Γ(X, V.1)) q
+    (Spec.map
+        (f.appLE U.val V.val e)) U.property.fromSpec U.property.fromSpec.isOpenEmbedding.injective q
+  have h4 := fiberDimensionAt_specMap (R := Γ(S, U.val)) (B := Γ(X, V.val)) q
   rw [hq] at h1
   exact h1.trans ((congrArg D hcomp.symm).trans (h3.trans h4))
 

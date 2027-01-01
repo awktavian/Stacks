@@ -204,7 +204,7 @@ theorem solutionIsoU_comp_ι :
   have hsq := (Space.isPullback_openComplementRestriction B S hS A.h (contractedLocus c α)).w
   simp only [solutionIsoU, Iso.trans_hom, asIso_hom, Category.assoc]
   rw [← hsq]
-  show modificationOpenInv c α A ≫ (Space.openSubspaceOfPointsRestrict B S hS (𝟙 _) _ _
+  change modificationOpenInv c α A ≫ (Space.openSubspaceOfPointsRestrict B S hS (𝟙 _) _ _
     (modificationOpen_subset c α A) ≫ (modificationOpenH c α A).ι) ≫ A.h = _
   rw [Space.openSubspaceOfPointsRestrict_comp_ι, Category.comp_id]
   have h1 : modificationOpenInv c α A ≫ (modificationOpen c α A).ι ≫ modificationHom c α A =

@@ -281,7 +281,7 @@ namespace Stacks.Divisors
 tensor powers can be formed without a `letI`. -/
 instance InvertibleQuotient.isInvertible_L {X : Scheme.{u}} {E : X.Modules}
     (Q : InvertibleQuotient X E) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 Q.L :=
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property Q.L :=
   Q.invertible
 
 end Stacks.Divisors
@@ -295,7 +295,7 @@ variable {X : Scheme.{u}} {F : X.Modules} [F.IsQuasicoherent]
 integer tensor powers of the twist can be formed without a `letI`. -/
 instance TautologicalDatum.isInvertible_twist (D : TautologicalDatum X F) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveBundle X F).presheaf
-      (projectiveBundle X F).ringCatSheaf.2 D.twist :=
+      (projectiveBundle X F).ringCatSheaf.property D.twist :=
   D.invertible
 
 /-- The natural identification of an `𝒪_X`-module with its pullback along a section of the
@@ -334,7 +334,8 @@ theorem TautologicalDatum.pullback_kernelTwistMap_eq_zero (D : TautologicalDatum
   have hpb : D.pullbackQuotientMap σ hσ = Q.q ≫ α.inv := by
     rw [← hα, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have hnat := (sectionPullbackNatIso σ hσ).hom.naturality (kernel.ι Q.q)
-  rw [← cancel_epi ((sectionPullbackNatIso σ hσ).hom.app (kernel Q.q)), comp_zero,
+  rw [← Iso.cancel_iso_hom_left ((sectionPullbackNatIso σ hσ).app (kernel Q.q)), Iso.app_hom,
+    comp_zero,
     kernelTwistMap, Functor.map_comp, ← Category.assoc]
   rw [show (sectionPullbackNatIso σ hσ).hom.app (kernel Q.q) ≫
       (Scheme.Modules.pullback σ).map
@@ -345,7 +346,8 @@ theorem TautologicalDatum.pullback_kernelTwistMap_eq_zero (D : TautologicalDatum
 
 /-- The inverse twist `𝒪(-1)` of a tautological datum. -/
 abbrev TautologicalDatum.twistInv (D : TautologicalDatum X F) : (projectiveBundle X F).Modules :=
-  tensorPower (projectiveBundle X F).presheaf (projectiveBundle X F).ringCatSheaf.2 D.twist (-1)
+  tensorPower (projectiveBundle X F).presheaf (projectiveBundle X
+      F).ringCatSheaf.property D.twist (-1)
 
 /-- The module `π^*(ker q) ⊗ 𝒪(-1)` on the projective bundle. -/
 abbrev TautologicalDatum.kernelTwist (D : TautologicalDatum X F)
@@ -353,7 +355,7 @@ abbrev TautologicalDatum.kernelTwist (D : TautologicalDatum X F)
     SheafOfModules.{u} (structureSheafRing (projectiveBundle X F).toRingedSpace) :=
   ((sheafTensor ⟨(projectiveBundle X F).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (projectiveBundle X F).presheaf
-          (forget₂ CommRingCat RingCat) (projectiveBundle X F).ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat) (projectiveBundle X F).ringCatSheaf.property⟩).obj
       ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj (kernel Q.q))).obj D.twistInv
 
 /-- The map `π^*(ker q) ⊗ 𝒪(-1) ⟶ 𝒪_{𝐏(F)}` obtained from
@@ -366,20 +368,21 @@ def TautologicalDatum.kernelTwistUnitMap (D : TautologicalDatum X F)
   ((sheafTensor ⟨(projectiveBundle X F).presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (projectiveBundle X F).presheaf
           (forget₂ CommRingCat RingCat)
-          (projectiveBundle X F).ringCatSheaf.2⟩).flip.obj
+          (projectiveBundle X F).ringCatSheaf.property⟩).flip.obj
       D.twistInv).map (D.kernelTwistMap Q) ≫
     (tensorProductBraiding (projectiveBundle X F).presheaf
-      (projectiveBundle X F).ringCatSheaf.2 D.twist D.twistInv).hom ≫
+      (projectiveBundle X F).ringCatSheaf.property D.twist D.twistInv).hom ≫
     (tensorPowerSuccIso (projectiveBundle X F).presheaf
-      (projectiveBundle X F).ringCatSheaf.2 D.twist (-1)).hom
+      (projectiveBundle X F).ringCatSheaf.property D.twist (-1)).hom
 
 /-- Tensoring on the right by a fixed module is the uncurried tensor bifunctor at `(f, 𝟙)`. -/
 private theorem sheafTensor_flip_map_eq_uncurry_map {Y : Scheme.{u}} {A A' : Y.Modules}
     (f : A ⟶ A') (B : Y.Modules) :
     (((sheafTensor ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩).flip.obj B).map f) =
+        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩).flip.obj B).map f) =
       (Functor.uncurry.obj (sheafTensor ⟨Y.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ Y.presheaf
-        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.2⟩)).map ((f, 𝟙 B) : (A, B) ⟶ (A', B)) :=
+        (forget₂ CommRingCat RingCat) Y.ringCatSheaf.property⟩)).map ((f, 𝟙 B) : (A, B) ⟶
+            (A', B)) :=
   (Stacks.SheafOfModules.Tensor.sheafTensor_uncurry_map _ _ _).symm
 
 /-- **The restriction of `Stacks.RelativeProj.TautologicalDatum.kernelTwistUnitMap` along the
@@ -393,14 +396,14 @@ theorem TautologicalDatum.pullback_kernelTwistUnitMap_eq_zero (D : TautologicalD
     (hα : D.pullbackQuotientMap σ hσ ≫ α.hom = Q.q) :
     (Scheme.Modules.pullback σ).map (D.kernelTwistUnitMap Q) = 0 := by
   have := tensorPower_isInvertible (projectiveBundle X F).presheaf
-    (projectiveBundle X F).ringCatSheaf.2 D.twist (-1)
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    (projectiveBundle X F).ringCatSheaf.property D.twist (-1)
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((Scheme.Modules.pullback σ).obj D.twistInv) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback σ.toLRSHom.toShHom D.twistInv
-  have := tensorRightFunctor_isEquivalence X.presheaf X.ringCatSheaf.2
+  have := tensorRightFunctor_isEquivalence X.presheaf X.ringCatSheaf.property
     ((Scheme.Modules.pullback σ).obj D.twistInv)
   have : ((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-        (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).flip.obj
+        (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).flip.obj
       ((Scheme.Modules.pullback σ).obj D.twistInv)).PreservesZeroMorphisms := inferInstance
   have hnat := (Stacks.RingedSpace.comparisonNatTrans σ.toLRSHom.toShHom).naturality
     ((D.kernelTwistMap Q, 𝟙 D.twistInv) :
@@ -413,14 +416,14 @@ theorem TautologicalDatum.pullback_kernelTwistUnitMap_eq_zero (D : TautologicalD
         (((sheafTensor ⟨(projectiveBundle X F).presheaf,
             Presheaf.isSheaf_of_isSheaf_comp _ (projectiveBundle X F).presheaf
               (forget₂ CommRingCat RingCat)
-              (projectiveBundle X F).ringCatSheaf.2⟩).flip.obj
+              (projectiveBundle X F).ringCatSheaf.property⟩).flip.obj
           D.twistInv).map (D.kernelTwistMap Q)) ≫
       (Stacks.RingedSpace.pullbackTensorIsoApp σ.toLRSHom.toShHom D.twist D.twistInv).hom =
     (Stacks.RingedSpace.pullbackTensorIsoApp σ.toLRSHom.toShHom
         ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj (kernel Q.q))
         D.twistInv).hom ≫
       ((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).flip.obj
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).flip.obj
         ((Scheme.Modules.pullback σ).obj D.twistInv)).map
           ((Scheme.Modules.pullback σ).map (D.kernelTwistMap Q)) := by
     rw [sheafTensor_flip_map_eq_uncurry_map]
@@ -428,7 +431,7 @@ theorem TautologicalDatum.pullback_kernelTwistUnitMap_eq_zero (D : TautologicalD
     rw [← (Scheme.Modules.pullback σ).map_id D.twistInv]
     exact hnat
   have hmz : ((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-        (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).flip.obj
+        (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).flip.obj
       ((Scheme.Modules.pullback σ).obj D.twistInv)).map
         ((Scheme.Modules.pullback σ).map (D.kernelTwistMap Q)) = 0 := by
     rw [D.pullback_kernelTwistMap_eq_zero σ hσ Q α hα]
@@ -437,7 +440,7 @@ theorem TautologicalDatum.pullback_kernelTwistUnitMap_eq_zero (D : TautologicalD
       (((sheafTensor ⟨(projectiveBundle X F).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ (projectiveBundle X F).presheaf
             (forget₂ CommRingCat RingCat)
-            (projectiveBundle X F).ringCatSheaf.2⟩).flip.obj
+            (projectiveBundle X F).ringCatSheaf.property⟩).flip.obj
         D.twistInv).map (D.kernelTwistMap Q)) = 0 :=
     Stacks.eq_zero_of_isIso_sq _ hsq hmz
   exact Stacks.functor_map_comp_eq_zero _ _ _ hz
@@ -493,12 +496,12 @@ def TautologicalDatum.conormalMap (D : TautologicalDatum X F)
     (Q : InvertibleQuotient X F) (α : (Scheme.Modules.pullback σ).obj D.twist ≅ Q.L)
     (hα : D.pullbackQuotientMap σ hσ ≫ α.hom = Q.q) :
     ((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj (kernel Q.q)).obj
-        (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) ⟶
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj (kernel Q.q)).obj
+        (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)) ⟶
       letI := Stacks.ConormalSequenceSplit.isImmersion_of_section (projectiveBundleToBase X F) σ hσ
       Stacks.Conormal.conormalSheaf σ :=
   letI := Stacks.ConormalSequenceSplit.isImmersion_of_section (projectiveBundleToBase X F) σ hσ
-  (tensorProductIso X.presheaf X.ringCatSheaf.2
+  (tensorProductIso X.presheaf X.ringCatSheaf.property
       ((sectionPullbackNatIso σ hσ).app (kernel Q.q))
       (Stacks.Divisors.inverseQuotientBaseChange σ
         ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F) F
@@ -522,9 +525,9 @@ blocked on. -/
 def conormalMapOfSection (σ : X ⟶ projectiveBundle X F)
     (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X) :
     ((sheafTensor ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj
         (kernel ((tautologicalDatum F).pullbackQuotient σ hσ).q)).obj
-        (tensorPower X.presheaf X.ringCatSheaf.2
+        (tensorPower X.presheaf X.ringCatSheaf.property
           ((tautologicalDatum F).pullbackQuotient σ hσ).L (-1)) ⟶
       letI := Stacks.ConormalSequenceSplit.isImmersion_of_section (projectiveBundleToBase X F) σ hσ
       Stacks.Conormal.conormalSheaf σ :=

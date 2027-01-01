@@ -127,13 +127,13 @@ theorem firstChernClassCapOfInvertible_finsum {J : Type u} (W : J → X.IdealShe
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
     ∃ β : CycleGroup C p k,
       firstChernClassCapOfInvertible C p k L α = QuotientAddGroup.mk β ∧
-      ∀ x : X, β.1 x = ∑ᶠ j : J, n j *
+      ∀ x : X, β.val x = ∑ᶠ j : J, n j *
         (firstChernComponentCycle C p k (firstChernComponentCycleRule C p k L)
-          (W j) (hW j) (hDim j)).1 x :=
+          (W j) (hW j) (hDim j)).val x :=
   firstChernClassCap_finsum C p k (firstChernComponentCycleRule C p k L) W hW hDim hLocal n α hα
 
 /-! ### The Gysin homomorphism of an invertible module -/
@@ -170,14 +170,14 @@ theorem gysinHomomorphismOfInvertible_finsum {J : Type u} (W : J → X.IdealShea
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite fun j ↦ ((W j).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
     ∃ β : CycleGroup C ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) k,
       gysinHomomorphismOfInvertible C p k L s α = QuotientAddGroup.mk β ∧
       ∀ x : (Stacks.Divisors.zeroScheme X L s).subscheme,
-        β.1 x = ∑ᶠ j : J, n j *
+        β.val x = ∑ᶠ j : J, n j *
           (gysinComponentCycle C p k L s (firstChernComponentClass C p k L)
-            (W j) (hW j) (hDim j)).1 x :=
+            (W j) (hW j) (hDim j)).val x :=
   gysinHomomorphism_finsum C p k L s (firstChernComponentClass C p k L) W hW hDim hLocal n α hα
 
 /-- Intersection with the zero scheme of `s`, when that zero scheme is an effective Cartier

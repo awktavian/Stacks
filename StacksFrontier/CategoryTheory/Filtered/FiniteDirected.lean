@@ -141,7 +141,7 @@ For the source's index category — one object with one non-trivial morphism `e`
 `e = e ∘ e` — take `M = WithZero Unit` and `e = 0`. -/
 @[stacks 09P8 "second half: the colimit over the one-object category on an idempotent"]
 def isColimitRangeCocone (he : ∀ x : M, e * x = e) : IsColimit (rangeCocone F e he) where
-  desc s := ↾fun y => s.ι.app (star M) y.1
+  desc s := ↾fun y => s.ι.app (star M) y.val
   fac s _ := by
     ext x
     exact ConcreteCategory.congr_hom (s.w (j := star M) (j' := star M) e) x

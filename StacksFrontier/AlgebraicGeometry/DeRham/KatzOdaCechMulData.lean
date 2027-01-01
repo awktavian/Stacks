@@ -82,6 +82,7 @@ theorem formsEquiv_sectionsEquiv_mul {V : X.Opens} (hV : IsAffineOpen V) (a b : 
       exteriorPower.wedgeMul a b (formsEquiv q hV a (sectionsEquiv q a V y))
         (formsEquiv q hV b (sectionsEquiv q b V y')) := by
   rw [LinearEquiv.apply_symm_apply]
+  simp only [formsEquiv_apply]
   have hs : sectionsMul q a b V (sectionsEquiv q a V y) (sectionsEquiv q b V y') =
       (eqToHom (congrArg (Stacks.AffineExteriorPower.pieceModules
         (Scheme.Modules.exteriorAlgebra (Scheme.Hom.relativeDifferentials q)))

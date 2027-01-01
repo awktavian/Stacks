@@ -68,8 +68,9 @@ include hcart in
 /-- On a chart of `Xₙ₊₁` the `(n+1)`-st power of the ideal of `X₀` is the kernel of
 `Γ(Xₙ₊₁, V) ⟶ Γ(Xₙ, V)`. -/
 lemma chartIdeal_pow_eq_ker (n : ℕ) (V : (Xn (n + 1)).affineOpens) :
-    Stacks.Conormal.chartIdeal (incl t (n + 1)) V ^ (n + 1) = RingHom.ker ((t n).app V.1).hom := by
-  have h1 : RingHom.ker ((t n).app V.1).hom =
+    Stacks.Conormal.chartIdeal (incl t (n + 1)) V ^ (n +
+        1) = RingHom.ker ((t n).app V.val).hom := by
+  have h1 : RingHom.ker ((t n).app V.val).hom =
       (towerIdealPow q (n + 1) (n + 1) (by omega)).ideal V := by
     rw [towerIdealPow_self q t hcart n, Scheme.Hom.ker_apply]
   rw [h1, chartIdeal_eq_towerIdealPow_one q t hcart n V]
@@ -91,7 +92,7 @@ omit hct in
 conormal algebra of `X₀ ⟶ Xₙ₊₁` in degree `n + 1` is bijective. -/
 lemma bijective_localMap_top (n : ℕ) (V : (Xn (n + 1)).affineOpens) :
     Function.Bijective ((Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap V
-      (isClosedImmersion_resLE_incl t (n + 1) V.1) (n + 1)) := by
+      (isClosedImmersion_resLE_incl t (n + 1) V.val) (n + 1)) := by
   refine ⟨fun a b hab => ?_, (Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap_surjective
     V _ (n + 1)⟩
   rw [← sub_eq_zero, ← map_sub,
@@ -112,26 +113,26 @@ include hcart in
 /-- On a chart `V` of `Xₙ₊₁`, a section of `I^{n+1}𝒪_{Xₙ₊₁}` over `V` is a function in the
 `(n+1)`-st power of the ideal of `X₀`. -/
 lemma kernelι_mem (n : ℕ) (V : (Xn (n + 1)).affineOpens)
-    (x : (transitionIdeal t n).val.obj (op V.1)) :
-    (show Γ(Xn (n + 1), V.1) from
+    (x : (transitionIdeal t n).val.obj (op V.val)) :
+    (show Γ(Xn (n + 1), V.val) from
       (kernel.ι (SheafOfModules.unitToPushforwardObjUnit (t n).toRingCatSheafHom)).val.app
-        (op V.1) x) ∈ Stacks.Conormal.chartIdeal (incl t (n + 1)) V ^ (n + 1) := by
+        (op V.val) x) ∈ Stacks.Conormal.chartIdeal (incl t (n + 1)) V ^ (n + 1) := by
   rw [chartIdeal_pow_eq_ker q t hcart n V, RingHom.mem_ker]
-  exact (Stacks.Thickenings.exact_app_idealSheafModule (t n) V.1).apply_apply_eq_zero x
+  exact (Stacks.Thickenings.exact_app_idealSheafModule (t n) V.val).apply_apply_eq_zero x
 
 /-- The comparison on the sections over an affine open of `Xₙ₊₁`, as a linear map: a function in
 `I^{n+1}𝒪_{Xₙ₊₁}(V)` goes to its class in `𝒥^{n+1}/𝒥^{n+2}`. -/
 def idealConormalLin (n : ℕ) (V : (Xn (n + 1)).affineOpens) :
-    (transitionIdeal t n).val.obj (op V.1) →ₗ[(Xn (n + 1)).ringCatSheaf.obj.obj (op V.1)]
+    (transitionIdeal t n).val.obj (op V.val) →ₗ[(Xn (n + 1)).ringCatSheaf.obj.obj (op V.val)]
       ((Scheme.Modules.pushforward (incl t (n + 1))).obj
-        ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ))).val.obj (op V.1) where
+        ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ))).val.obj (op V.val) where
   toFun x := (Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap V
-    (isClosedImmersion_resLE_incl t (n + 1) V.1) (n + 1) ⟨_, kernelι_mem q t hcart n V x⟩
+    (isClosedImmersion_resLE_incl t (n + 1) V.val) (n + 1) ⟨_, kernelι_mem q t hcart n V x⟩
   map_add' x y :=
     (congrArg ((Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap V
-      (isClosedImmersion_resLE_incl t (n + 1) V.1) (n + 1))
+      (isClosedImmersion_resLE_incl t (n + 1) V.val) (n + 1))
         (Subtype.ext (((kernel.ι (SheafOfModules.unitToPushforwardObjUnit
-          (t n).toRingCatSheafHom)).val.app (op V.1)).hom.map_add x y) :
+          (t n).toRingCatSheafHom)).val.app (op V.val)).hom.map_add x y) :
         (⟨_, kernelι_mem q t hcart n V (x + y)⟩ :
           ↥(Stacks.Conormal.chartIdeal (incl t (n + 1)) V ^ (n + 1))) =
           ⟨_, kernelι_mem q t hcart n V x⟩ + ⟨_, kernelι_mem q t hcart n V y⟩)).trans
@@ -140,16 +141,16 @@ def idealConormalLin (n : ℕ) (V : (Xn (n + 1)).affineOpens) :
     (Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap_smul V _ (n + 1) r
       ⟨_, kernelι_mem q t hcart n V x⟩ ⟨_, kernelι_mem q t hcart n V (r • x)⟩
       (((kernel.ι (SheafOfModules.unitToPushforwardObjUnit (t n).toRingCatSheafHom)).val.app
-        (op V.1)).hom.map_smul r x)
+        (op V.val)).hom.map_smul r x)
 
 /-- The comparison on the sections over an affine open of `Xₙ₊₁`. -/
 def idealConormalSec (n : ℕ) (V : (Xn (n + 1)).affineOpens) :
-    (transitionIdeal t n).val.obj (op V.1) ⟶
+    (transitionIdeal t n).val.obj (op V.val) ⟶
       ((Scheme.Modules.pushforward (incl t (n + 1))).obj
-        ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ))).val.obj (op V.1) :=
-  ModuleCat.ofHom (X := ↑((transitionIdeal t n).val.obj (op V.1)))
+        ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ))).val.obj (op V.val) :=
+  ModuleCat.ofHom (X := ↑((transitionIdeal t n).val.obj (op V.val)))
     (Y := ↑(((Scheme.Modules.pushforward (incl t (n + 1))).obj
-        ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ))).val.obj (op V.1)))
+        ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ))).val.obj (op V.val)))
     (idealConormalLin q t hcart n V)
 
 /-- The comparisons `idealConormalSec` on affine opens of `Xₙ₊₁` commute with restriction. -/
@@ -157,11 +158,11 @@ lemma idealConormalSec_compatible (n : ℕ) :
     Stacks.BasisRestriction.IsCompatibleOnBasis (transitionIdeal t n)
       ((Scheme.Modules.pushforward (incl t (n + 1))).obj
         ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ)))
-      (fun V : (Xn (n + 1)).affineOpens => V.1) (idealConormalSec q t hcart n) := by
+      (fun V : (Xn (n + 1)).affineOpens => V.val) (idealConormalSec q t hcart n) := by
   intro V W h x
   exact ((Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap_naturality V W h
-    ((incl t (n + 1)).preimage_mono h) (isClosedImmersion_resLE_incl t (n + 1) V.1)
-    (isClosedImmersion_resLE_incl t (n + 1) W.1) (n + 1) ⟨_, kernelι_mem q t hcart n V x⟩
+    ((incl t (n + 1)).preimage_mono h) (isClosedImmersion_resLE_incl t (n + 1) V.val)
+    (isClosedImmersion_resLE_incl t (n + 1) W.val) (n + 1) ⟨_, kernelι_mem q t hcart n V x⟩
     ⟨_, kernelι_mem q t hcart n W ((transitionIdeal t n).val.map (homOfLE h).op x)⟩
     (PresheafOfModules.naturality_apply
       (kernel.ι (SheafOfModules.unitToPushforwardObjUnit (t n).toRingCatSheafHom)).val
@@ -172,30 +173,30 @@ def idealConormalHom (n : ℕ) :
     transitionIdeal t n ⟶ (Scheme.Modules.pushforward (incl t (n + 1))).obj
       ((conormalAlg t (n + 1)).piece ((n + 1 : ℕ) : ℤ)) :=
   Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis _ _
-    (fun V : (Xn (n + 1)).affineOpens => V.1) (idealConormalSec q t hcart n)
+    (fun V : (Xn (n + 1)).affineOpens => V.val) (idealConormalSec q t hcart n)
     (by simpa using (Xn (n + 1)).isBasis_affineOpens) (idealConormalSec_compatible q t hcart n)
 
 /-- The comparison morphism `idealConormalHom` is an isomorphism. -/
 lemma isIso_idealConormalHom (n : ℕ) : IsIso (idealConormalHom q t hcart n) := by
   refine Stacks.AlgebraicGeometry.GenericStalkBaseChange.isIso_of_isIso_val_app_basis
-    (B := fun V : (Xn (n + 1)).affineOpens => V.1)
+    (B := fun V : (Xn (n + 1)).affineOpens => V.val)
     (by simpa using (Xn (n + 1)).isBasis_affineOpens) _ (fun V => ?_)
-  have happ : (idealConormalHom q t hcart n).val.app (op V.1) = idealConormalSec q t hcart n V :=
+  have happ : (idealConormalHom q t hcart n).val.app (op V.val) = idealConormalSec q t hcart n V :=
     Stacks.BasisRestriction.moduleSheafHomOfSectionHomOnBasis_app _ _ _ _ _ _ V
   rw [happ, ConcreteCategory.isIso_iff_bijective]
   refine ⟨fun x y hxy => ?_, fun y => ?_⟩
-  · exact Stacks.Thickenings.injective_app_idealSheafModule (t n) V.1
+  · exact Stacks.Thickenings.injective_app_idealSheafModule (t n) V.val
       (congrArg Subtype.val ((bijective_localMap_top q t hcart n V).1 hxy))
   · obtain ⟨a, rfl⟩ := (bijective_localMap_top q t hcart n V).2 y
-    have ha : (a : Γ(Xn (n + 1), V.1)) ∈ RingHom.ker ((t n).app V.1).hom := by
+    have ha : (a : Γ(Xn (n + 1), V.val)) ∈ RingHom.ker ((t n).app V.val).hom := by
       rw [← chartIdeal_pow_eq_ker q t hcart n V]
-      exact a.2
-    obtain ⟨x, hx⟩ := (Stacks.Thickenings.exact_app_idealSheafModule (t n) V.1 a.1).1 ha
+      exact a.property
+    obtain ⟨x, hx⟩ := (Stacks.Thickenings.exact_app_idealSheafModule (t n) V.val a.val).1 ha
     refine ⟨x, ?_⟩
-    show (Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap V
-      (isClosedImmersion_resLE_incl t (n + 1) V.1) (n + 1) ⟨_, kernelι_mem q t hcart n V x⟩ = _
+    change (Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap V
+      (isClosedImmersion_resLE_incl t (n + 1) V.val) (n + 1) ⟨_, kernelι_mem q t hcart n V x⟩ = _
     exact congrArg ((Stacks.Conormal.conormalAlgebra (incl t (n + 1))).localMap V
-      (isClosedImmersion_resLE_incl t (n + 1) V.1) (n + 1)) (Subtype.ext hx)
+      (isClosedImmersion_resLE_incl t (n + 1) V.val) (n + 1)) (Subtype.ext hx)
 
 /-- **The transition ideal is the direct image of a conormal piece.** -/
 def conormalTransitionIdealIso (n : ℕ) :

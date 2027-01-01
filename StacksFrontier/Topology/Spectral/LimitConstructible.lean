@@ -2,6 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Filtered.Basic
 public import Mathlib.Topology.Category.TopCat.Limits.Basic
+public import Mathlib.Topology.Spectral.Basic
 public import StacksFrontier.Topology.Limits.Defs
 public import StacksFrontier.Topology.Spectral.ConstructibleTopology
 
@@ -86,9 +87,9 @@ theorem exists_compatible_point_of_finite_constraints
     Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image_of_mem _ hσ))
   let mor : (j : J) → (j ∈ objs) → (w ⟶ j) := fun j hj => (hw hj).some
   let ι : Type u := { σ : (Σ (p : J × J), p.1 ⟶ p.2) // σ ∈ S }
-  let tgts : ι → J := fun σ => σ.1.1.2
-  let f_fun : (a : ι) → (w ⟶ tgts a) := fun σ => mor σ.1.1.1 (hσ1_mem σ.1 σ.2) ≫ σ.1.2
-  let g_fun : (a : ι) → (w ⟶ tgts a) := fun σ => mor σ.1.1.2 (hσ2_mem σ.1 σ.2)
+  let tgts : ι → J := fun σ => σ.val.1.2
+  let f_fun : (a : ι) → (w ⟶ tgts a) := fun σ => mor σ.val.1.1 (hσ1_mem σ.val σ.property) ≫ σ.val.2
+  let g_fun : (a : ι) → (w ⟶ tgts a) := fun σ => mor σ.val.1.2 (hσ2_mem σ.val σ.property)
   obtain ⟨w', e, heq⟩ := IsCofiltered.exists_equalizer_finset w tgts f_fun g_fun Finset.univ
   obtain ⟨z, hz⟩ := hC_nonempty w' (e ≫ mor i hi_mem)
   have hFobj_nonempty : ∀ j : J, Nonempty (F.obj j) := by

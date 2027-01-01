@@ -142,13 +142,13 @@ proved here"]
 def Fd.overFunctor : (Over S)ᵒᵖ ⥤ Type (u + 1) where
   obj X := Fd.over A d X.unop
   map {X Y} φ := TypeCat.ofHom fun ξ =>
-    (⟨Fd.pullback φ.unop.left ξ.1, by
-      rw [Fd.pullback_fst, ξ.2]
+    (⟨Fd.pullback φ.unop.left ξ.val, by
+      rw [Fd.pullback_fst, ξ.property]
       exact Over.w φ.unop⟩ : Fd.over A d Y.unop)
   map_id _ := TypeCat.homEquiv.injective (funext fun ξ =>
-    Subtype.ext (Fd.pullback_id ξ.1))
+    Subtype.ext (Fd.pullback_id ξ.val))
   map_comp φ χ := TypeCat.homEquiv.injective (funext fun ξ =>
-    Subtype.ext (Fd.pullback_comp φ.unop.left χ.unop.left ξ.1))
+    Subtype.ext (Fd.pullback_comp φ.unop.left χ.unop.left ξ.val))
 
 /-- The value of `Fd.overFunctor` on an object `f : T ⟶ S` of `Sch/S` is the fibre of `F_d(T)`
 over `f`. -/
@@ -168,20 +168,20 @@ equivalence classes of quadruples over `f`: the fibre of a dependent sum over a 
 the index is the summand at that index. -/
 def Fd.overFunctorObjEquiv (X : Over S) :
     Fd.over A d X ≃ Quotient (Quadruple.setoid X.hom A d) where
-  toFun ξ := ξ.2 ▸ ξ.1.2
+  toFun ξ := ξ.property ▸ ξ.val.2
   invFun q := ⟨⟨X.hom, q⟩, rfl⟩
-  left_inv ξ := Subtype.ext (sigma_mk_eq_of_fst_eq ξ.1 ξ.2)
+  left_inv ξ := Subtype.ext (sigma_mk_eq_of_fst_eq ξ.val ξ.property)
   right_inv _ := rfl
 
 /-- The inverse of `Fd.overFunctorObjEquiv` sends a class `q` of quadruples over `f : T ⟶ S` to
 the point of `F_d(T)` given by the pair `(f, q)`. -/
 @[simp] theorem Fd.overFunctorObjEquiv_symm_apply (X : Over S)
     (q : Quotient (Quadruple.setoid X.hom A d)) :
-    ((Fd.overFunctorObjEquiv A d X).symm q).1 = ⟨X.hom, q⟩ := rfl
+    ((Fd.overFunctorObjEquiv A d X).symm q).val = ⟨X.hom, q⟩ := rfl
 
 /-- The class of a quadruple over the structure morphism, as a point of the fibre. -/
 theorem Fd.overFunctorObjEquiv_symm_mk (X : Over S) (P : Quadruple X.hom A d) :
-    ((Fd.overFunctorObjEquiv A d X).symm (Quotient.mk _ P)).1 = Fd.mk X.hom P := rfl
+    ((Fd.overFunctorObjEquiv A d X).symm (Quotient.mk _ P)).val = Fd.mk X.hom P := rfl
 
 /-- **The action of `Fd.overFunctor` on a morphism of `Sch/S` is the pullback of a quadruple.**
 Read through the identification of the fibres with the sets of classes, the image of the class of
@@ -189,7 +189,7 @@ a quadruple `P` over `f : T ⟶ S` along a morphism `φ` of `Sch/S` with underly
 `g : T' ⟶ T` is the class of `P.pullback g`, a quadruple over `g ≫ f = f'`. -/
 theorem Fd.overFunctorObjEquiv_map {X Y : Over S} (φ : op X ⟶ op Y) (P : Quadruple X.hom A d) :
     ((Fd.overFunctor A d).map φ ((Fd.overFunctorObjEquiv A d X).symm (Quotient.mk _ P))
-        : Fd.over A d Y).1 =
+        : Fd.over A d Y).val =
       Fd.mk (φ.unop.left ≫ X.hom) (P.pullback φ.unop.left) :=
   rfl
 

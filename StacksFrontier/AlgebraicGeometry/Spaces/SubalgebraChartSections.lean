@@ -97,9 +97,12 @@ namespace AlgebraSheaf
 /-- The sections of an algebra sheaf over an étale chart, as a module over the chart ring: the
 scalar action is multiplication through the structure-algebra map, so this is the module of
 sections of the underlying `𝒪_F`-module. -/
-instance sectionsModule (A : AlgebraSheaf.{u, u} B S hS F hF) (V : SmallEtale B S hS F) :
+@[instance_reducible]
+def sectionsModule (A : AlgebraSheaf.{u, u} B S hS F hF) (V : SmallEtale B S hS F) :
     Module (chartRing B S hS F hF V) (A.right.obj.obj (op V)) :=
   inferInstanceAs (Module (chartRing B S hS F hF V) (A.underlyingModule.val.obj (op V)))
+
+attribute [local instance] AlgebraicGeometry.Space.AlgebraSheaf.sectionsModule
 
 /-- Scalars act on the sections of an algebra sheaf by multiplication through the
 structure-algebra map. -/
@@ -275,7 +278,7 @@ theorem exists_finite_productSet_of_forall_restrict
       (productSet_restrict_subset_span c d hC hD hW (hz i) (φ i)) (ha i)
   choose T hTsub hTmem using fun i => Submodule.mem_span_finite_of_mem_span (ha' i)
   have hpre : ∀ (i : Fin n) (l : {y // y ∈ T i}), ∃ v ∈ productSet c d W,
-      A.right.obj.map (φ i).op v = (l : A.right.obj.obj (op (z i))) := fun i l => hTsub i l.2
+      A.right.obj.map (φ i).op v = (l : A.right.obj.obj (op (z i))) := fun i l => hTsub i l.property
   choose v hv hvl using hpre
   refine ⟨Σ j : Fin n, {y // y ∈ T j}, inferInstance, fun l => v l.1 l.2,
     fun l => hv l.1 l.2, fun i => ?_⟩

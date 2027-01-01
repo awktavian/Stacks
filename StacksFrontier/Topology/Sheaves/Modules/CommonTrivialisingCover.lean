@@ -185,7 +185,7 @@ theorem exists_cover_commonFree_of_isBasis (M N : _root_.SheafOfModules.{u} R)
             (∃ K : Type u, Finite K ∧ Nonempty
               (M.over (β k) ≅ _root_.SheafOfModules.free K)) ∧
             (∃ L : Type u, Finite L ∧ Nonempty
-              (N.over (β k) ≅ _root_.SheafOfModules.free L))} => β k.1 := by
+              (N.over (β k) ≅ _root_.SheafOfModules.free L))} => β k.val := by
     ext V
     constructor
     · rintro ⟨⟨k, rfl⟩, hP⟩
@@ -194,9 +194,9 @@ theorem exists_cover_commonFree_of_isBasis (M N : _root_.SheafOfModules.{u} R)
       exact ⟨⟨k, rfl⟩, hk⟩
   rw [hrange] at hbas
   obtain ⟨σ, a, heq⟩ := hbas.exists_iSup_eq ⊤
-  choose K hKfin hMfree using fun s : σ => (a s).2.1
-  choose L hLfin hNfree using fun s : σ => (a s).2.2
-  exact ⟨σ, fun s => (a s).1, K, L, heq.symm, hKfin, hLfin, hMfree, hNfree⟩
+  choose K hKfin hMfree using fun s : σ => (a s).property.1
+  choose L hLfin hNfree using fun s : σ => (a s).property.2
+  exact ⟨σ, fun s => (a s).val, K, L, heq.symm, hKfin, hLfin, hMfree, hNfree⟩
 
 end Stacks.SheafOfModules
 

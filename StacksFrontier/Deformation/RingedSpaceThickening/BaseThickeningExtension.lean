@@ -165,18 +165,18 @@ variable (t) in
 /-- A section of the kernel of `t⁻¹𝒪_{S'} ⟶ 𝒪_S` lies in the kernel module. -/
 theorem mem_baseKernel (U : (Opens S.carrier)ᵒᵖ)
     (a : Stacks.Sites.Conormal.kernelIdeal (structureRingMap t).hom U) :
-    (show (inverseImageBaseRing t).obj.obj U from a.1) ∈
+    (show (inverseImageBaseRing t).obj.obj U from a.val) ∈
       (SheafOfModules.kerSubmodule
         (Deformation.ComplexLift.structureModuleMap (structureRingMap t))).obj U :=
   (SheafOfModules.mem_kerSubmodule _ U _).2
-    ((Deformation.ComplexLift.structureModuleMap_val_app (structureRingMap t) U _).trans a.2)
+    ((Deformation.ComplexLift.structureModuleMap_val_app (structureRingMap t) U _).trans a.property)
 
 variable (t) in
 /-- A section of the kernel of `t⁻¹𝒪_{S'} ⟶ 𝒪_S`, as a section of the kernel module. -/
 def baseKernelSection (U : (Opens S.carrier)ᵒᵖ) :
     Stacks.Sites.Conormal.kernelIdeal (structureRingMap t).hom U →+
       (Deformation.ComplexLift.kernelModule (structureRingMap t)).val.obj U where
-  toFun a := ⟨a.1, mem_baseKernel t U a⟩
+  toFun a := ⟨a.val, mem_baseKernel t U a⟩
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -201,10 +201,10 @@ theorem baseIdealRestriction_bijective (U : (Opens S.carrier)ᵒᵖ) :
     have h'' := congrArg Subtype.val h'
     exact Subtype.ext h''
   · set k := (baseIdealIso ht).hom.val.app U m
-    have hk : (structureRingMap t).hom.app U k.1 = 0 :=
+    have hk : (structureRingMap t).hom.app U k.val = 0 :=
       (Deformation.ComplexLift.structureModuleMap_val_app (structureRingMap t) U _).symm.trans
-        ((SheafOfModules.mem_kerSubmodule _ U _).1 k.2)
-    exact ⟨⟨k.1, hk⟩, ConcreteCategory.congr_hom h1 m⟩
+        ((SheafOfModules.mem_kerSubmodule _ U _).1 k.property)
+    exact ⟨⟨k.val, hk⟩, ConcreteCategory.congr_hom h1 m⟩
 
 /-- **The sections of `𝒥` are the kernel of `t^♯`**: over the open `t⁻¹V` of `S`, the sections
 of `𝒥` are the sections of `𝒪_{S'}` over `V` killed by `t^♯ : 𝒪_{S'}(V) ⟶ 𝒪_S(t⁻¹V)`. -/
@@ -213,15 +213,16 @@ def baseIdealSectionsEquiv (V : Opens S'.carrier) :
       (baseIdealModule ht).val.obj (op ((Opens.map t.hom.base).obj V)) := by
   haveI : IsIso t.hom.base := ht.1.1
   refine Equiv.ofBijective (fun x => (baseIdealRestriction ht).app _
-    ⟨(inverseImageUnit t).hom.app (op V) x.1,
-      (structureRingMap_app_inverseImageUnit t V x.1).trans x.2⟩) ⟨fun x y h => ?_, fun m => ?_⟩
+    ⟨(inverseImageUnit t).hom.app (op V) x.val,
+      (structureRingMap_app_inverseImageUnit t V x.val).trans x.property⟩)
+    ⟨fun x y h => ?_, fun m => ?_⟩
   · exact Subtype.ext ((bijective_inverseImageUnit_app t V).1
       (congrArg Subtype.val ((baseIdealRestriction_bijective ht _).1 h)))
   · obtain ⟨a, rfl⟩ := (baseIdealRestriction_bijective ht _).2 m
-    obtain ⟨x, hx⟩ := (bijective_inverseImageUnit_app t V).2 a.1
+    obtain ⟨x, hx⟩ := (bijective_inverseImageUnit_app t V).2 a.val
     refine ⟨⟨x, (structureRingMap_app_inverseImageUnit t V x).symm.trans ?_⟩, ?_⟩
     · rw [hx]
-      exact a.2
+      exact a.property
     · exact congrArg ((baseIdealRestriction ht).app _) (Subtype.ext hx)
 
 /-- `baseIdealSectionsEquiv` sends a section `x` of `Ker(t^♯)` to the image under
@@ -229,8 +230,8 @@ def baseIdealSectionsEquiv (V : Opens S'.carrier) :
 theorem baseIdealSectionsEquiv_apply (V : Opens S'.carrier)
     (x : RingHom.ker (t.hom.c.app (op V)).hom) :
     baseIdealSectionsEquiv ht V x = (baseIdealRestriction ht).app _
-      ⟨(inverseImageUnit t).hom.app (op V) x.1,
-        (structureRingMap_app_inverseImageUnit t V x.1).trans x.2⟩ :=
+      ⟨(inverseImageUnit t).hom.app (op V) x.val,
+        (structureRingMap_app_inverseImageUnit t V x.val).trans x.property⟩ :=
   rfl
 
 /-- `baseIdealSectionsEquiv` is linear over `𝒪_{S'}(V)`, acting on `𝒥` through `t^♯`. -/
@@ -243,8 +244,8 @@ theorem baseIdealSectionsEquiv_mul (V : Opens S'.carrier) (r : S'.presheaf.obj (
         baseIdealSectionsEquiv ht V x := by
   rw [baseIdealSectionsEquiv_apply, baseIdealSectionsEquiv_apply]
   have h := (baseIdealRestriction ht).app_smul _ ((inverseImageUnit t).hom.app (op V) r)
-    ⟨(inverseImageUnit t).hom.app (op V) x.1,
-        (structureRingMap_app_inverseImageUnit t V x.1).trans x.2⟩
+    ⟨(inverseImageUnit t).hom.app (op V) x.val,
+        (structureRingMap_app_inverseImageUnit t V x.val).trans x.property⟩
   refine Eq.trans ?_ (h.trans ?_)
   · congr 1
     exact Subtype.ext (map_mul _ _ _)
@@ -254,16 +255,16 @@ theorem baseIdealSectionsEquiv_mul (V : Opens S'.carrier) (r : S'.presheaf.obj (
 /-- `baseIdealSectionsEquiv` commutes with restriction. -/
 theorem baseIdealSectionsEquiv_map {V W : Opens S'.carrier} (h : W ≤ V)
     (x : RingHom.ker (t.hom.c.app (op V)).hom) :
-    baseIdealSectionsEquiv ht W ⟨S'.presheaf.map (homOfLE h).op x.1, by
+    baseIdealSectionsEquiv ht W ⟨S'.presheaf.map (homOfLE h).op x.val, by
       rw [RingHom.mem_ker, ← ConcreteCategory.comp_apply, t.hom.c.naturality,
-        ConcreteCategory.comp_apply, RingHom.mem_ker.1 x.2, map_zero]⟩ =
+        ConcreteCategory.comp_apply, RingHom.mem_ker.1 x.property, map_zero]⟩ =
       (baseIdealModule ht).val.map ((Opens.map t.hom.base).map (homOfLE h)).op
         (baseIdealSectionsEquiv ht V x) := by
   rw [baseIdealSectionsEquiv_apply, baseIdealSectionsEquiv_apply]
   refine Eq.trans ?_
     ((baseIdealRestriction ht).app_map ((Opens.map t.hom.base).map (homOfLE h)).op _)
   congr 1
-  exact Subtype.ext (NatTrans.naturality_apply (inverseImageUnit t).hom (homOfLE h).op x.1)
+  exact Subtype.ext (NatTrans.naturality_apply (inverseImageUnit t).hom (homOfLE h).op x.val)
 
 /-- **The extension `0 ⟶ 𝒥 ⟶ 𝒪_{S'} ⟶ 𝒪_S ⟶ 0` of `t⁻¹𝒪_{S'}`-algebras**: the structure sheaf
 of `S'`, read on `S` as `t⁻¹𝒪_{S'}` with its identity algebra structure, reducing to `𝒪_S`
@@ -281,7 +282,7 @@ def baseExtension : SquareZeroAlgebraExtension t (baseIdealModule ht) where
 by `t^♯`, read in `t⁻¹𝒪_{S'}`. -/
 theorem baseExtension_incl (V : Opens S'.carrier) (x : RingHom.ker (t.hom.c.app (op V)).hom) :
     (baseExtension ht).incl (op ((Opens.map t.hom.base).obj V)) (baseIdealSectionsEquiv ht V x) =
-      (inverseImageUnit t).hom.app (op V) x.1 :=
+      (inverseImageUnit t).hom.app (op V) x.val :=
   (baseExtension ht).incl_ideal _ ⟨_, _⟩
 
 attribute [local instance] HasDerivedCategory.standard in

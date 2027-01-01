@@ -49,7 +49,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section TransLeft
 
-variable {V W Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.1 Z.2)
+variable {V W Z : AlgebraicSpaces B S hS} (N : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- The inverse image of a trivialisation twisted by an automorphism of `𝒪` is the inverse image
 of the trivialisation twisted by the conjugated automorphism. -/
@@ -80,7 +80,7 @@ theorem conj_structureModuleAutEquiv_symm {V V' : BigFppfOver B S hS} (g : V' �
 /-- The inverse image of a trivialisation twisted by the unit `a` is the inverse image of the
 trivialisation twisted by the inverse image of `a`. -/
 theorem trivializationPullback_autEquiv {V V' : BigFppfOver B S hS} {Z : AlgebraicSpaces B S hS}
-    (N : Modules.{u, u} B S hS Z.1 Z.2) {a : (schemeSpaceFunctor B S hS).obj V ⟶ Z}
+    (N : Modules.{u, u} B S hS Z.obj Z.property) {a : (schemeSpaceFunctor B S hS).obj V ⟶ Z}
     {b : (schemeSpaceFunctor B S hS).obj V' ⟶ Z} (g : V' ⟶ V)
     (h : (schemeSpaceFunctor B S hS).map g ≫ a = b)
     (x : (Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))ˣ)
@@ -95,20 +95,20 @@ theorem trivializationPullback_autEquiv {V V' : BigFppfOver B S hS} {Z : Algebra
 /-- The scheme morphism underlying the image of a morphism of the site of `U` in the site of
 `S` is the scheme morphism underlying the original. -/
 theorem toScheme_map_iteratedSliceBackward_map_left (U : BigFppfOver B S hS)
-    {V V' : BigFppfOver B U.left.1 U.left.2} (k : V ⟶ V') :
+    {V V' : BigFppfOver B U.left.obj U.left.property} (k : V ⟶ V') :
     (BigFppfOver.toScheme B S hS).map (U.iteratedSliceBackward.map k).left =
-      (BigFppfOver.toScheme B U.left.1 U.left.2).map k :=
+      (BigFppfOver.toScheme B U.left.obj U.left.property).map k :=
   rfl
 
 section Slice
 
 variable (U : BigFppfOver B S hS)
-  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-    ((schemeSpaceFunctor B S hS).obj U).2)
+  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+    ((schemeSpaceFunctor B S hS).obj U).property)
 
 /-- The trivialisations of `N`, as a presheaf on the big fppf site of `U`: over `V ⟶ U` the
 trivialisations `𝒪_V ≅ (V ⟶ U)^*N`. -/
-def trivializationsSliceFunctor : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type (u + 1) where
+def trivializationsSliceFunctor : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type (u + 1) where
   obj V := structureModule
       ((schemeSpaceFunctor B S hS).obj (U.iteratedSliceBackward.obj V.unop).left) ≅
     (modulePullback B S hS ((schemeSpaceFunctor B S hS).map
@@ -135,13 +135,13 @@ def trivializationsSliceFunctor : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Ty
       (trivializationPullback_comp N _ _ _ _ _ α)
 
 /-- The trivialisations of `N` over a scheme over `U` form a `u`-small type. -/
-instance (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
+instance (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
     Small.{u} ((trivializationsSliceFunctor U N).obj T) :=
   small_structureModule_iso _ _
 
 /-- The trivialisations of `N`, as a presheaf on the big fppf site of `U` with values in the
 universe of the site. -/
-def trivializationsSitePresheaf : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u :=
+def trivializationsSitePresheaf : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u :=
   shrinkSitePresheaf (trivializationsSliceFunctor U N)
 
 end Slice
@@ -149,12 +149,12 @@ end Slice
 section Chart
 
 variable (U : BigFppfOver B S hS)
-  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-    ((schemeSpaceFunctor B S hS).obj U).2)
+  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+    ((schemeSpaceFunctor B S hS).obj U).property)
   {c₀ : BigFppfOver B S hS} (q₀ : c₀ ⟶ U)
 
 /-- A scheme `c₀` over `U`, read as an object of the big fppf site of `U`. -/
-abbrev sliceChart : BigFppfOver B U.left.1 U.left.2 := Over.mk q₀.left
+abbrev sliceChart : BigFppfOver B U.left.obj U.left.property := Over.mk q₀.left
 
 /-- The scheme over `U` attached to `sliceChart U q₀` is `c₀`. -/
 def sliceChartComparison : (U.iteratedSliceBackward.obj (sliceChart U q₀)).left ⟶ c₀ :=
@@ -168,7 +168,7 @@ def sliceChartComparison : (U.iteratedSliceBackward.obj (sliceChart U q₀)).lef
 theorem sliceChartComparison_comp :
     sliceChartComparison U q₀ ≫ q₀ = (U.iteratedSliceBackward.obj (sliceChart U q₀)).hom := by
   apply Over.OverMorphism.ext
-  show 𝟙 c₀.left ≫ q₀.left = q₀.left
+  change 𝟙 c₀.left ≫ q₀.left = q₀.left
   exact Category.id_comp _
 
 /-- A trivialisation of `q₀^*N`, read at `sliceChart U q₀`. -/
@@ -180,7 +180,7 @@ def sliceChartTrivialization
     (by rw [← Functor.map_comp, sliceChartComparison_comp]) τ₀
 
 /-- The `𝐆_m`-torsor chart over `sliceChart U q₀`. -/
-abbrev torsorChart : BigFppfOver B U.left.1 U.left.2 :=
+abbrev torsorChart : BigFppfOver B U.left.obj U.left.property :=
   multiplicativeGroupChart (sliceChart U q₀)
 
 /-- **The universal trivialisation over `𝐆_m × c`**: the pulled-back trivialisation twisted by
@@ -198,7 +198,7 @@ variable (τ₀ : structureModule ((schemeSpaceFunctor B S hS).obj c₀) ≅
       (modulePullback B S hS ((schemeSpaceFunctor B S hS).map q₀)).obj N)
 
 /-- Restriction in the presheaf of trivialisations is the inverse image of trivialisations. -/
-theorem trivializationsSliceFunctor_map_apply {V V' : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ}
+theorem trivializationsSliceFunctor_map_apply {V V' : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ}
     (k : V ⟶ V') (x : (trivializationsSliceFunctor U N).obj V) :
     (trivializationsSliceFunctor U N).map k x =
       trivializationPullback N
@@ -210,7 +210,7 @@ theorem trivializationsSliceFunctor_map_apply {V V' : (BigFppfOver B U.left.1 U.
 
 /-- The restriction of the universal trivialisation along `k : V ⟶ 𝐆_m × c` is the restriction
 of the chart trivialisation along `k ≫ π`, twisted by the unit `k^*t`. -/
-theorem map_universalTrivialization {V : BigFppfOver B U.left.1 U.left.2}
+theorem map_universalTrivialization {V : BigFppfOver B U.left.obj U.left.property}
     (k : V ⟶ torsorChart U q₀) :
     (trivializationsSliceFunctor U N).map k.op (universalTrivialization U N q₀ τ₀) =
       (structureModuleAutEquiv (U.iteratedSliceBackward.obj V).left).symm
@@ -233,7 +233,7 @@ theorem map_universalTrivialization {V : BigFppfOver B U.left.1 U.left.2}
 /-- **The universal property of the universal trivialisation.**  Every trivialisation over a
 scheme `V` with a morphism `g : V ⟶ c` is the restriction of the universal trivialisation along a
 unique lift of `g` to `𝐆_m × c`. -/
-theorem existsUnique_lift_universalTrivialization {V : BigFppfOver B U.left.1 U.left.2}
+theorem existsUnique_lift_universalTrivialization {V : BigFppfOver B U.left.obj U.left.property}
     (g : V ⟶ sliceChart U q₀) (α : (trivializationsSliceFunctor U N).obj (op V)) :
     ∃! k : V ⟶ torsorChart U q₀, k ≫ multiplicativeGroupChartHom (sliceChart U q₀) = g ∧
       (trivializationsSliceFunctor U N).map k.op (universalTrivialization U N q₀ τ₀) = α := by
@@ -243,7 +243,7 @@ theorem existsUnique_lift_universalTrivialization {V : BigFppfOver B U.left.1 U.
     ⟨_, rfl⟩
   have key : ∀ k : V ⟶ torsorChart U q₀, k ≫ multiplicativeGroupChartHom _ = g →
       ((trivializationsSliceFunctor U N).map k.op (universalTrivialization U N q₀ τ₀) = α ↔
-        ((BigFppfOver.toScheme B U.left.1 U.left.2).map k).appTop
+        ((BigFppfOver.toScheme B U.left.obj U.left.property).map k).appTop
           (multiplicativeGroupChartCoordinate (sliceChart U q₀)).val = a.val) := by
     intro k hk
     rw [map_universalTrivialization, hk]
@@ -259,25 +259,27 @@ end Chart
 section Square
 
 variable (U : BigFppfOver B S hS)
-  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-    ((schemeSpaceFunctor B S hS).obj U).2)
+  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+    ((schemeSpaceFunctor B S hS).obj U).property)
 
 /-- Restriction in the small presheaf of trivialisations, on a shrunk trivialisation. -/
-theorem trivializationsSitePresheaf_map_equivShrink {V V' : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ}
+theorem trivializationsSitePresheaf_map_equivShrink {V V' : (BigFppfOver B U.left.obj
+    U.left.property)ᵒᵖ}
     (k : V ⟶ V') (x : (trivializationsSliceFunctor U N).obj V) :
     (trivializationsSitePresheaf U N).map k (equivShrink _ x) =
       equivShrink _ ((trivializationsSliceFunctor U N).map k x) := by
-  show equivShrink _ ((trivializationsSliceFunctor U N).map k
+  change equivShrink _ ((trivializationsSliceFunctor U N).map k
     ((equivShrink _).symm (equivShrink _ x))) = _
   rw [Equiv.symm_apply_apply]
 
 /-- The sections of the small presheaf of trivialisations are the trivialisations. -/
-def trivializationsSiteEquiv (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
+def trivializationsSiteEquiv (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
     (trivializationsSitePresheaf U N).obj V ≃ (trivializationsSliceFunctor U N).obj V :=
   (equivShrink ((trivializationsSliceFunctor U N).obj V)).symm
 
 /-- `AlgebraicGeometry.Space.trivializationsSiteEquiv` is compatible with restriction. -/
-theorem trivializationsSiteEquiv_map {V V' : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ} (k : V ⟶ V')
+theorem trivializationsSiteEquiv_map {V V' : (BigFppfOver B U.left.obj
+    U.left.property)ᵒᵖ} (k : V ⟶ V')
     (x : (trivializationsSitePresheaf U N).obj V) :
     trivializationsSiteEquiv U N V' ((trivializationsSitePresheaf U N).map k x) =
       (trivializationsSliceFunctor U N).map k (trivializationsSiteEquiv U N V x) := by
@@ -287,7 +289,7 @@ theorem trivializationsSiteEquiv_map {V V' : (BigFppfOver B U.left.1 U.left.2)�
       (congrArg _ (Equiv.symm_apply_apply _ _).symm))
 
 /-- The final object `𝟙 : U ⟶ U` of the big fppf site of `U`. -/
-abbrev sliceTerminal : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
+abbrev sliceTerminal : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
 
 /-- The map from the presheaf of trivialisations to the final presheaf. -/
 def trivializationsToTerminal :
@@ -306,7 +308,7 @@ def torsorChartToTrivializations :
     equivShrink _ (universalTrivialization U N q₀ τ₀))
 
 /-- The components of `AlgebraicGeometry.Space.torsorChartToTrivializations`. -/
-theorem torsorChartToTrivializations_app {V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ}
+theorem torsorChartToTrivializations_app {V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ}
     (k : V.unop ⟶ torsorChart U q₀) :
     (torsorChartToTrivializations U N q₀ τ₀).app V k =
       equivShrink _ ((trivializationsSliceFunctor U N).map k.op
@@ -346,38 +348,42 @@ end Square
 section Representability
 
 variable (U : BigFppfOver B S hS)
-  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).1
-    ((schemeSpaceFunctor B S hS).obj U).2)
+  (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj U).obj
+    ((schemeSpaceFunctor B S hS).obj U).property)
 
 /-- **The trivialisations of an invertible module are represented by a scheme smooth, surjective
 and affine over the base**, granted that they form an fppf sheaf. -/
 theorem exists_iso_yoneda_trivializationsSitePresheaf_of_isSheaf
     (hN : IsInvertibleModule ((schemeSpaceFunctor B S hS).obj U) N)
-    (hX : Presheaf.IsSheaf (BigFppfOver.topology B U.left.1 U.left.2)
+    (hX : Presheaf.IsSheaf (BigFppfOver.topology B U.left.obj U.left.property)
       (trivializationsSitePresheaf U N)) :
-    ∃ (W : BigFppfOver B U.left.1 U.left.2) (_ : trivializationsSitePresheaf U N ≅ yoneda.obj W),
-      Smooth ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) ∧
-      Surjective ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) ∧
+    ∃ (W : BigFppfOver B U.left.obj U.left.property) (_ : trivializationsSitePresheaf U N ≅
+        yoneda.obj W),
+      Smooth ((BigFppfOver.toScheme B U.left.obj U.left.property).map (Over.mkIdTerminal.from W)) ∧
+      Surjective ((BigFppfOver.toScheme B U.left.obj U.left.property).map
+          (Over.mkIdTerminal.from W)) ∧
       _root_.AlgebraicGeometry.IsAffineHom
-        ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) := by
+        ((BigFppfOver.toScheme B U.left.obj U.left.property).map (Over.mkIdTerminal.from W)) := by
   obtain ⟨c₀, q₀, hsurj, het, ⟨τ₀⟩⟩ :=
     exists_surjective_etale_modulePullback_iso_structureModule U N hN
   set T₀ := sliceTerminal U
   set c := sliceChart U q₀
   set q : c ⟶ T₀ := Over.homMk q₀.left (by simp [c, T₀])
   set π := multiplicativeGroupChartHom c
-  have hqs : Surjective ((BigFppfOver.toScheme B U.left.1 U.left.2).map q) := hsurj
-  have hqe : Etale ((BigFppfOver.toScheme B U.left.1 U.left.2).map q) := het
+  have hqs : Surjective ((BigFppfOver.toScheme B U.left.obj U.left.property).map q) := hsurj
+  have hqe : Etale ((BigFppfOver.toScheme B U.left.obj U.left.property).map q) := het
   have hq : Over.mkIdTerminal.from c = q := Over.mkIdTerminal.hom_ext _ _
   have hpb := isPullback_torsorChartToTrivializations U N q₀ τ₀
   rw [hq] at hpb
   have hr : (MorphismProperty.inverseImage (@_root_.AlgebraicGeometry.IsAffineHom.{u})
-      (BigFppfOver.toScheme B U.left.1 U.left.2)).presheaf (yoneda.map π) :=
-    presheaf_yoneda_map_of_inverseImage B U.left.1 U.left.2
+      (BigFppfOver.toScheme B U.left.obj U.left.property)).presheaf (yoneda.map π) :=
+    presheaf_yoneda_map_of_inverseImage B U.left.obj U.left.property
       _root_.AlgebraicGeometry.isAffineHom_isStableUnderBaseChange π
       (isAffineHom_multiplicativeGroupChartHom c)
-  obtain ⟨hrep, hP⟩ := isEffectiveDescentAlongSurjectiveEtale_isAffineHom B U.left.1 U.left.2
-    (trivializationsToTerminal U N) hX (BigFppfOver.isSheaf_yoneda_obj B U.left.1 U.left.2 T₀)
+  obtain ⟨hrep, hP⟩ := isEffectiveDescentAlongSurjectiveEtale_isAffineHom B U.left.obj
+    U.left.property
+    (trivializationsToTerminal U N) hX (BigFppfOver.isSheaf_yoneda_obj B U.left.obj
+        U.left.property T₀)
     (𝟙 _) q hqs hqe _ _ hpb hr
   obtain ⟨W, snd, fst, hW⟩ := hrep (𝟙 (yoneda.obj T₀))
   have hsnd : snd = Over.mkIdTerminal.from W := Over.mkIdTerminal.hom_ext _ _
@@ -400,12 +406,12 @@ theorem exists_iso_yoneda_trivializationsSitePresheaf_of_isSheaf
   rw [← hj] at hpb'
   have hsite : IsPullback j π (Over.mkIdTerminal.from W) q :=
     IsPullback.of_map_of_faithful yoneda hpb'
-  have : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B U.left.1 U.left.2) :=
+  have : PreservesLimitsOfShape WalkingCospan (BigFppfOver.toScheme B U.left.obj U.left.property) :=
     comp_preservesLimitsOfShape _ _
-  have hsch := hsite.map (BigFppfOver.toScheme B U.left.1 U.left.2)
-  have hjs : Surjective ((BigFppfOver.toScheme B U.left.1 U.left.2).map j) :=
+  have hsch := hsite.map (BigFppfOver.toScheme B U.left.obj U.left.property)
+  have hjs : Surjective ((BigFppfOver.toScheme B U.left.obj U.left.property).map j) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @Surjective) hsch.flip hqs
-  have hje : Etale ((BigFppfOver.toScheme B U.left.1 U.left.2).map j) :=
+  have hje : Etale ((BigFppfOver.toScheme B U.left.obj U.left.property).map j) :=
     MorphismProperty.IsStableUnderBaseChange.of_isPullback (P := @Etale) hsch.flip hqe
   have hw := hsch.w
   refine ⟨?_, ?_, hP (𝟙 _) fst _ hW⟩
@@ -413,11 +419,11 @@ theorem exists_iso_yoneda_trivializationsSitePresheaf_of_isSheaf
     intro x
     obtain ⟨y, hy⟩ := hjs.surj x
     exact ⟨_, _, _, _, _, y, hje, hqe, hy, hw.symm, smooth_multiplicativeGroupChartHom c⟩
-  · have : Surjective ((BigFppfOver.toScheme B U.left.1 U.left.2).map j ≫
-        (BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) := by
+  · have : Surjective ((BigFppfOver.toScheme B U.left.obj U.left.property).map j ≫
+        (BigFppfOver.toScheme B U.left.obj U.left.property).map (Over.mkIdTerminal.from W)) := by
       rw [hw]
       infer_instance
-    exact Surjective.of_comp ((BigFppfOver.toScheme B U.left.1 U.left.2).map j) _
+    exact Surjective.of_comp ((BigFppfOver.toScheme B U.left.obj U.left.property).map j) _
 
 end Representability
 

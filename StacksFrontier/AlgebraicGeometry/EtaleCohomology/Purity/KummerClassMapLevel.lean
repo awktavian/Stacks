@@ -126,7 +126,7 @@ theorem kummerClassMapAb_eq_precompPow_comp :
       (sheafCompose (smallEtaleTopology U) (forget₂ (ModuleCat.{u + 1} (ZMod N'))
           AddCommGrpCat.{u + 1})).map (twistNegOnePrecompPow.{u, 0} U ℓ N N' hN G) ≫
         kummerClassMapAb j N' hN'₀ hN'U i hj hcov
-          ((sheafCompose (smallEtaleTopology U) (zmodRestrict.{u, 0} ℓ N N' hN)).obj G) := by
+          ((sheafCompose (smallEtaleTopology U) (zmodRestrict.{u + 1} ℓ N N' hN)).obj G) := by
   apply Sheaf.hom_ext
   ext V : 2
   refine AddCommGrpCat.ext (fun α => ?_)
@@ -137,7 +137,7 @@ theorem kummerClassMapAb_eq_precompPow_comp :
       (show ((smallEtaleTopology U).overPullback (ModuleCat.{u + 1} (ZMod N')) V.unop).obj
           (rootsOfUnityModule.{u, 0} U N') ⟶
         ((smallEtaleTopology U).overPullback (ModuleCat.{u + 1} (ZMod N')) V.unop).obj
-          ((sheafCompose (smallEtaleTopology U) (zmodRestrict.{u, 0} ℓ N N' hN)).obj G) from
+          ((sheafCompose (smallEtaleTopology U) (zmodRestrict.{u + 1} ℓ N N' hN)).obj G) from
         (twistNegOnePrecompPow.{u, 0} U ℓ N N' hN G).hom.app V α) =
       ((smallEtaleTopology U).overPullback Ab.{u + 1} V.unop).map
           (rootsOfUnityPowMapForget U ℓ N N' hN) ≫
@@ -175,7 +175,7 @@ level `N'` followed by `R¹ j_*(j⁻¹ t)`. -/
 theorem twistNegOneModuleTransition_comp_kummerClassMapAb {k : Type u} [Field k]
     (f : U ⟶ Spec (.of k)) [NeZero ((N' : ℕ) : k)]
     (G' : Sheaf (smallEtaleTopology U) (ModuleCat.{u + 1} (ZMod N')))
-    (t : G' ⟶ (sheafCompose (smallEtaleTopology U) (zmodRestrict.{u, 0} ℓ N N' hN)).obj G) :
+    (t : G' ⟶ (sheafCompose (smallEtaleTopology U) (zmodRestrict.{u + 1} ℓ N N' hN)).obj G) :
     (sheafCompose (smallEtaleTopology U) (forget₂ (ModuleCat.{u + 1} (ZMod N'))
           AddCommGrpCat.{u + 1})).map (twistNegOneModuleTransition.{u, 0} U ℓ N N' hN G f G' t) ≫
         kummerClassMapAb j N hN₀ hNU i hj hcov G =
@@ -191,7 +191,7 @@ theorem twistNegOneModuleTransition_comp_kummerClassMapAb {k : Type u} [Field k]
     hj hcov G)).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
   refine (congrArg (· ≫ kummerClassMapAb j N' hN'₀ hN'U i hj hcov
-    ((sheafCompose (smallEtaleTopology U) (zmodRestrict.{u, 0} ℓ N N' hN)).obj G)) e1).trans ?_
+    ((sheafCompose (smallEtaleTopology U) (zmodRestrict.{u + 1} ℓ N N' hN)).obj G)) e1).trans ?_
   exact moduleSheafHomMap_comp_higherDirectImageClassMap j 1 (isTerminal_opensToEtale_top U)
     (kummerDivisorPullbackSection j N' hN'₀ hN'U i hj hcov) t
 

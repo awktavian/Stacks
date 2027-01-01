@@ -41,7 +41,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
 
 namespace AlgebraicGeometry
 

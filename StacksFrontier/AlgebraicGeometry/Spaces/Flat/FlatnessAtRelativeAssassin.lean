@@ -159,15 +159,15 @@ More on Flatness Theorem 05UA (2) => (1), proved in this library as \
 AlgebraicGeometry.isFlatOverAt_of_forall_mem_relativeAssassin_specializes, and the reduction \
 to a commuting square of etale scheme charts is proved here"]
 theorem isFlatOverAtPoint_of_forall_isRelativeWeaklyAssociatedPoint (f : X ⟶ Y)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F)
-    (x : points B S hS X.1)
-    (h2 : ∀ x' : points B S hS X.1,
-      pointsMap B S hS X.1 f.hom x' = pointsMap B S hS X.1 f.hom x →
+    (x : points B S hS X.obj)
+    (h2 : ∀ x' : points B S hS X.obj,
+      pointsMap B S hS X.obj f.hom x' = pointsMap B S hS X.obj f.hom x →
       IsRelativeWeaklyAssociatedPoint B S hS f F x' → x' ⤳ x →
-        IsFlatOverAtPoint B S hS X.2 f.hom F x') :
-    IsFlatOverAtPoint B S hS X.2 f.hom F x := by
-  obtain ⟨d, u, hu⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.2 Y.2 f.hom x
+        IsFlatOverAtPoint B S hS X.property f.hom F x') :
+    IsFlatOverAtPoint B S hS X.property f.hom F x := by
+  obtain ⟨d, u, hu⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.property Y.property f.hom x
   subst hu
   have hq : LocallyOfFiniteType (chartDiagramSchemeMap B S hS f d) :=
     locallyOfFiniteType_chartDiagramSchemeMap B S hS f hf d
@@ -180,12 +180,12 @@ theorem isFlatOverAtPoint_of_forall_isRelativeWeaklyAssociatedPoint (f : X ⟶ Y
     refine isFlatOverAt_of_forall_mem_relativeAssassin_specializes
       (chartDiagramSchemeMap B S hS f d) (chartDiagramRestrictSource B S hS f F d) u ?_
     intro u' hbase hass hspec
-    have hpt : IsFlatOverAtPoint B S hS X.2 f.hom F (pointOfEtaleChart B S hS d.U u') := by
+    have hpt : IsFlatOverAtPoint B S hS X.property f.hom F (pointOfEtaleChart B S hS d.U u') := by
       refine h2 _ ?_ ?_ ?_
       · rw [← pointOfEtaleChart_map_g, ← pointOfEtaleChart_map_g]
         exact congrArg (pointOfEtaleChart B S hS d.V) hbase
-      · have hpe : pointOfEtaleChart B S hS d.U u' = chartSchemeToPoints B S hS X.1 d.U u' :=
-          (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.1 d.U u').symm
+      · have hpe : pointOfEtaleChart B S hS d.U u' = chartSchemeToPoints B S hS X.obj d.U u' :=
+          (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.obj d.U u').symm
         rw [hpe]
         exact isRelativeWeaklyAssociatedPoint_of_mem_relativeAssassin_chartDiagram
           B S hS f F hF d u' hass
@@ -215,15 +215,16 @@ lie in Ass_{X/Y}(F), it is not required to lie in the set-theoretic fibre throug
 of Y is not needed, and f locally of finite type and F of finite type are not needed and are \
 not hypotheses; quasi-coherence of F and decency of X are"]
 theorem isFlatOverAtPoint_of_specializes_of_isDecentSpace (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (hXdec : IsDecentSpace B S hS X.1)
-    {x x' : points B S hS X.1} (hflat : IsFlatOverAtPoint B S hS X.2 f.hom F x)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (hXdec : IsDecentSpace B S hS X.obj)
+    {x x' : points B S hS X.obj} (hflat : IsFlatOverAtPoint B S hS X.property f.hom F x)
     (hspec : x' ⤳ x) :
-    IsFlatOverAtPoint B S hS X.2 f.hom F x' := by
-  obtain ⟨d, u, hu⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.2 Y.2 f.hom x
+    IsFlatOverAtPoint B S hS X.property f.hom F x' := by
+  obtain ⟨d, u, hu⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.property Y.property f.hom x
   have hNqc : SheafOfModules.IsQuasicoherent (chartDiagramRestrictSource B S hS f F d) :=
     isQuasicoherent_restrictToChart B S hS X F hF d.U
-  obtain ⟨p', hp'spec, hp'img⟩ := exists_specialization_lift_of_isDecentSpace B S hS X.1 X.2
+  obtain ⟨p', hp'spec, hp'img⟩ := exists_specialization_lift_of_isDecentSpace B S hS X.obj
+    X.property
     hXdec x x' hspec d.U.obj.left d.U.obj.hom d.U.property
     ((pointsEquivScheme B S hS d.U.obj.left).symm u) hu
   have hu'pt : pointOfEtaleChart B S hS d.U (schemePointsHomeomorph B S hS d.U.obj.left p') =

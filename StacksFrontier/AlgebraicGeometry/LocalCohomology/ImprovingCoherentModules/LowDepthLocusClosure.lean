@@ -128,7 +128,7 @@ public theorem closure_lowDepth_subset_of_isDualizingComplex
       obtain ⟨n, hn, hn1⟩ := exists_eq_le_one_of_not_two_le hqB.2
       refine ⟨n, hn, ?_⟩
       have hpr : p ⤳ (q : PrimeSpectrum A) :=
-        (PrimeSpectrum.le_iff_specializes p (q : PrimeSpectrum A)).mp q.2
+        (PrimeSpectrum.le_iff_specializes p (q : PrimeSpectrum A)).mp q.property
       have hne : p ≠ (q : PrimeSpectrum A) := fun he => hpB (he ▸ hqB)
       obtain ⟨s, hps, hsr, hsp, hsr'⟩ :
           ∃ s : PrimeSpectrum A, p ⤳ s ∧ s ⤳ (q : PrimeSpectrum A) ∧ s ≠ p ∧
@@ -208,11 +208,11 @@ public theorem depth_stalk_eq_depth_localizedModule (F : X.Modules) [F.IsQuasico
       Module.depth (Localization.AtPrime (hU.primeIdealOf y).asIdeal)
         (maximalIdeal (Localization.AtPrime (hU.primeIdealOf y).asIdeal))
         (LocalizedModule (hU.primeIdealOf y).asIdeal.primeCompl Γ(F, U)) := by
-  let := (X.presheaf.germ U (y : X) y.2).hom.toAlgebra
+  let := (X.presheaf.germ U (y : X) y.property).hom.toAlgebra
   let := stalkModule F (y : X)
-  let := sectionsStalkModule F y.2
-  exact Module.depth_maximalIdeal_eq_of_semilinearEquiv (stalkRingEquiv hU y.2)
-    (stalkLinearEquiv F hU y.2).toAddEquiv (stalkLinearEquiv_smul F hU y.2)
+  let := sectionsStalkModule F y.property
+  exact Module.depth_maximalIdeal_eq_of_semilinearEquiv (stalkRingEquiv hU y.property)
+    (stalkLinearEquiv F hU y.property).toAddEquiv (stalkLinearEquiv_smul F hU y.property)
 
 end Stacks.ModuleStalkSpecialization
 

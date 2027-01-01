@@ -54,15 +54,16 @@ variable (B S hS) in
 and `κ'` of the degree-`n` pieces on both sides. -/
 def conormalAlgebraPieceSquareMapOfIsos {X₀ Z₀ U₀ ZU₀ : AlgebraicSpaces B S hS} (p : ZU₀ ⟶ Z₀)
     (iU : ZU₀ ⟶ U₀) (i : Z₀ ⟶ X₀) (φ : U₀ ⟶ X₀) (hsq : iU ≫ φ = p ≫ i) (n : ℤ)
-    {M : Modules.{u, u} B S hS Z₀.1 Z₀.2} (κ : M ≅ (conormalAlgebra B S hS i).piece n)
-    {M' : Modules.{u, u} B S hS ZU₀.1 ZU₀.2} (κ' : M' ≅ (conormalAlgebra B S hS iU).piece n) :
+    {M : Modules.{u, u} B S hS Z₀.obj Z₀.property} (κ : M ≅ (conormalAlgebra B S hS i).piece n)
+    {M' : Modules.{u, u} B S hS ZU₀.obj ZU₀.property} (κ' : M' ≅
+        (conormalAlgebra B S hS iU).piece n) :
     (modulePullback B S hS p).obj M ⟶ M' :=
   conormalAlgebraPieceSquareMapOfIso B S hS p iU i φ hsq n κ ≫ κ'.inv
 
 /-- **The conormal module of a section, pulled back to an arbitrary scheme point `x`, maps to the
 conormal module of the section `k_x` of the fibre**: the degree-one map of conormal algebras of
 the cartesian square of `k_x`, `x`, `σ` and the projection of the fibre. -/
-def sectionConormalTargetPointHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+def sectionConormalTargetPointHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     (modulePullback B S hS (pointHom x)).obj (sectionConormalTarget X E hE hb σ hσ) ⟶
       (conormalAlgebra B S hS (yonedaSpaceMap (sectionFibreLift X E hE hb σ hσ T x))).piece 1 :=
   conormalAlgebraPieceSquareMapOfIso B S hS (pointHom x)
@@ -72,7 +73,7 @@ def sectionConormalTargetPointHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶
 
 /-- **At an étale scheme point the map is the chart isomorphism** of Stacks 09RR. -/
 theorem sectionConormalTargetPointHom_eq_chartIso (T : BigFppfOver B S hS)
-    (x : yoneda.obj T ⟶ X.1) (hx : IsEtale B S hS x) :
+    (x : yoneda.obj T ⟶ X.obj) (hx : IsEtale B S hS x) :
     sectionConormalTargetPointHom X E hE hb σ hσ T x =
       (sectionConormalChartIso X E hE hb σ hσ T x hx).hom := by
   unfold sectionConormalTargetPointHom sectionConormalChartIso
@@ -84,7 +85,7 @@ theorem sectionConormalTargetPointHom_eq_chartIso (T : BigFppfOver B S hS)
 reading of `𝒞_{k_x}` with the conormal sheaf of the closed immersion `k_x` of schemes
 (`AlgebraicGeometry.Space.sectionPointConormalFibreIso` identifies the latter with the conormal
 sheaf of the section `s_x` of `𝐏((x^*ℰ)_Zar) ⟶ T`). -/
-def sectionConormalTargetPointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) :
+def sectionConormalTargetPointReadingHom (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) :
     haveI := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T x
     (zariskiReadingFunctor T).obj
         ((modulePullback B S hS (pointHom x)).obj (sectionConormalTarget X E hE hb σ hσ)) ⟶
@@ -112,7 +113,8 @@ modules of the two closed immersions. -/
 def sectionConormalTargetBaseChangeHom
     (comm : σ' ≫ projectiveBundleBaseChange X E hE hb g hb' = g ≫ σ) :
     (modulePullback B S hS g).obj
-        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+        (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+            X.property σ.hom
           (isImmersion_of_isClosedImmersion B S hS
             (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ⟶
       sectionConormalTarget X' ((modulePullback B S hS g).obj E)

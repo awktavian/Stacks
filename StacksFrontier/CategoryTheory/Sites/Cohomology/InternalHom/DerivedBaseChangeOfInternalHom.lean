@@ -76,15 +76,14 @@ is required by the derived adjunction of Stacks 07A6 that the construction trans
 They are carried in the same shape by Stacks 07A7 and by Stacks 08JF in this development; they
 are not an extra hypothesis on the square.
 
-*Two presentations of one structure sheaf.*  A ringed topos and a ringed site carry the same
-data.  The derived internal hom of Stacks 0A97 is stated for a ringed site, and is read off the
-presenting sites `AlgebraicGeometry.RingedTopos.toRingedSite` of the two topoi on the top row;
-the derived pullback and pushforward of Stacks 07A5 and 06YY are stated for the ringed topoi
-themselves.  Nothing is transported: the structure sheaf is the same, hence so are the sheaf of
-rings and the category of modules.
+*Two presentations of one structure sheaf.*  A ringed topos is the ringed site presenting
+it.  The derived internal hom of Stacks 0A97 is stated for a ringed site, and is applied to the
+two topoi on the top row as they stand; the derived pullback and pushforward of Stacks 07A5 and
+06YY are stated for the ringed topoi.  Nothing is transported: the structure sheaf is the same,
+hence so are the sheaf of rings and the category of modules.
 
 *The universes.*  The source statement has four independent pairs of site universes.  Both rows
-are taken at `RingedTopos.{u, u, u}`, so that the object, morphism and section universes agree
+are taken at `RingedSite.{u, u, u}`, so that the object, morphism and section universes agree
 and the sites are small.  The narrowing is not chosen here: it is the one carried by Stacks 07A7
 and by Stacks 08JF in this development, which inherit it in turn from the K-injective
 resolutions behind `Rf_*` and the K-flat resolutions of Stacks 06YS behind the derived tensor
@@ -112,7 +111,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {C' C D' D : RingedTopos.{u, u, u}}
+variable {C' C D' D : RingedSite.{u, u, u}}
   [C'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [C.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [D'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -176,12 +175,12 @@ def derivedBaseChangeSheafHomMap :
     (derivedPullback g).obj
         ((derivedPushforward f).obj
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ⟶
+            C).obj (op K)).obj L)) ⟶
       (derivedPushforward f').obj
-        (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite C')).obj
+        (((RingedSite.derivedSheafHomBifunctor C').obj
             (op ((derivedPullback h).obj K))).obj ((derivedPullback h).obj L)) :=
   derivedBaseChangeMap f h f' g hmosf hmosh hmosf' hmosg sq
-      (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite C)).obj (op K)).obj L) ≫
+      (((RingedSite.derivedSheafHomBifunctor C).obj (op K)).obj L) ≫
     (derivedPushforward f').map
       (RingedToposSiteHom.derivedPullbackSheafHomMap h hmosh K L)
 
@@ -202,21 +201,21 @@ theorem derivedBaseChangeSheafHomMap_adjoint :
     ((derivedAdjunction f' hmosf').homEquiv
         ((derivedPullback g).obj ((derivedPushforward f).obj
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite C)).obj (op K)).obj L)))
-        (((RingedSite.derivedSheafHomBifunctor (RingedTopos.toRingedSite C')).obj
+            C).obj (op K)).obj L)))
+        (((RingedSite.derivedSheafHomBifunctor C').obj
             (op ((derivedPullback h).obj K))).obj ((derivedPullback h).obj L))).symm
         (derivedBaseChangeSheafHomMap f h f' g hmosf hmosh hmosf' hmosg sq K L) =
       (derivedPullbackCompIsoLeft f' g hmosf' hmosg).hom.app
           ((derivedPushforward f).obj
             (((RingedSite.derivedSheafHomBifunctor
-              (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ≫
+              C).obj (op K)).obj L)) ≫
         (derivedPullbackCompIsoRight f h f' g hmosf hmosh sq).inv.app
           ((derivedPushforward f).obj
             (((RingedSite.derivedSheafHomBifunctor
-              (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ≫
+              C).obj (op K)).obj L)) ≫
         (derivedPullback h).map ((derivedAdjunction f hmosf).counit.app
           (((RingedSite.derivedSheafHomBifunctor
-            (RingedTopos.toRingedSite C)).obj (op K)).obj L)) ≫
+            C).obj (op K)).obj L)) ≫
         RingedToposSiteHom.derivedPullbackSheafHomMap h hmosh K L := by
   refine (Adjunction.homEquiv_naturality_right_symm _ _ _).trans
     ((congrArg (· ≫ RingedToposSiteHom.derivedPullbackSheafHomMap h hmosh K L)
@@ -225,7 +224,7 @@ theorem derivedBaseChangeSheafHomMap_adjoint :
         (derivedPullbackCompIsoLeft f' g hmosf' hmosg)
         (derivedPullbackCompIsoRight f h f' g hmosf hmosh sq)
         (((RingedSite.derivedSheafHomBifunctor
-          (RingedTopos.toRingedSite C)).obj (op K)).obj L))).trans ?_)
+          C).obj (op K)).obj L))).trans ?_)
   simp only [Category.assoc]
 
 end Stacks.Cohomology.DerivedInternalHomBaseChangeOnTopoi

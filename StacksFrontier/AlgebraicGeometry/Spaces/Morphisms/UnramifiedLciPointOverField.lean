@@ -102,7 +102,7 @@ theorem exists_isUnramified_isLocalCompleteIntersection_of_field {k : Type u} [F
   let g : τ.obj W ⟶ Spec (.of k) := τ.map hW ≫ eT.hom
   obtain ⟨Z, i, hi, hreg, d, hd, hfl⟩ :=
     exists_regularImmersion_isFiniteLocallyFreeOfRank_of_field g
-  have hZ : B.Contains Z := BigFppfSite.contains_of_mono B i W.left.2
+  have hZ : B.Contains Z := BigFppfSite.contains_of_mono B i W.left.property
   let Zo : BigFppfOver B T hT := Over.mk (⟨i ≫ τ.map hW⟩ : B.obj hZ ⟶ B.obj hT)
   let ι : Zo ⟶ W := Over.homMk (⟨i⟩ : B.obj hZ ⟶ W.left) rfl
   have hι : τ.map ι = i := rfl

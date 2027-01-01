@@ -109,12 +109,12 @@ public theorem idealPowerMultiple_eq_bot_of_epi (I : X.IdealSheafData) (n : ℕ)
     (hM : idealPowerMultiple I n M = ⊥) :
     idealPowerMultiple I n N = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun U a ha x => ?_
-  obtain ⟨y, hy⟩ : ∃ y, f.app U.1 y = x :=
-    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X f U.1 U.2 x
+  obtain ⟨y, hy⟩ : ∃ y, f.app U.val y = x :=
+    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen X f U.val U.property x
   calc a • x
-      = a • f.app U.1 y := by rw [hy]
-    _ = f.app U.1 (a • y) := (Scheme.Modules.Hom.app_smul f a y).symm
-    _ = f.app U.1 0 := by
+      = a • f.app U.val y := by rw [hy]
+    _ = f.app U.val (a • y) := (Scheme.Modules.Hom.app_smul f a y).symm
+    _ = f.app U.val 0 := by
         rw [affine_sections_annihilated_of_idealPowerMultiple_eq_bot hM U ha y]
     _ = 0 := map_zero _
 

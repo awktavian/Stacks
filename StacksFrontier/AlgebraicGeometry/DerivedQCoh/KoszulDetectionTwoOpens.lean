@@ -155,7 +155,7 @@ theorem isZero_restrict_koszulObjectOn :
     IsZero ((Scheme.Modules.restrictFunctor (V.ι ⁻¹ᵁ U).ι).mapDerivedCategory.obj
       (koszulObjectOn V e f)) := by
   refine isZero_derivedRestrict_derivedRestrict_of_mem (V.ι ⁻¹ᵁ U).ι e.hom (openComplement f)
-    (fun x => (SetLike.ext_iff.1 hf x.1).2 x.2)
+    (fun x => (SetLike.ext_iff.1 hf x.val).2 x.property)
     (Stacks.Koszul.OpenComplement.isZero_derivedRestrict_koszulObject f)
 
 /-- **The cohomology of the Koszul object on `V` is supported on `X ∖ U`.** It restricts to zero
@@ -192,7 +192,7 @@ This is the hypothesis `hKzero` of
 theorem isZero_derivedRestrict_derivedPushforward_koszulObjectOn :
     IsZero ((Scheme.Modules.restrictFunctor U.ι).mapDerivedCategory.obj
       ((Stacks.Duality.derivedPushforward V.ι).obj (koszulObjectOn V e f))) := by
-  have hT : IsClosed ((U : Set X)ᶜ) := U.2.isClosed_compl
+  have hT : IsClosed ((U : Set X)ᶜ) := U.is_open'.isClosed_compl
   have hsupp := Stacks.DerivedQCoh.cohomologySupportedOn_derivedPushforward_scheme X V
     ((U : Set X)ᶜ) hT (koszulObjectOn V e f) (cohomologySupportedOn_koszulObjectOn U V e f hf)
   have hL : PreservesFiniteLimits (Scheme.Modules.restrictFunctor U.ι) := inferInstance
@@ -202,7 +202,7 @@ theorem isZero_derivedRestrict_derivedPushforward_koszulObjectOn :
     (Stacks.Duality.OpenImmersion.jStar_eq_restrictFunctor X U).symm
     (Scheme.Modules.restrictFunctor_additive U.ι) hL hC _ hsupp
   exact Stacks.DerivedQCoh.isZero_of_cohomologySupportedOn_empty _ _
-    fun i y _ => hpre i y fun h => h y.2
+    fun i y _ => hpre i y fun h => h y.property
 
 /-- **[Stacks, Tag 09IR] on the affine open `V`.** An object `M` of `D(𝒪_V)` with quasi-coherent
 cohomology sheaves which restricts to zero on `U ∩ V` and receives no nonzero morphism from a
@@ -234,8 +234,8 @@ theorem isZero_of_forall_hom_koszulObjectOn_eq_zero
       ((Scheme.Modules.restrictFunctor e.inv).mapDerivedCategory.obj M)) := by
     refine isZero_derivedRestrict_derivedRestrict_of_mem (openComplement f).ι e.inv (V.ι ⁻¹ᵁ U)
       (fun x => hmem _ (by
-        change e.hom.base (e.inv.base x.1) ∈ _
-        simpa using x.2)) hres
+        change e.hom.base (e.inv.base x.val) ∈ _
+        simpa using x.property)) hres
   let := faithful_derivedRestrict_of_compEqId e.inv e.hom e.inv_hom_id
   have hNortho := forall_hom_shift_eq_zero_of_faithful
     (Scheme.Modules.restrictFunctor e.hom).mapDerivedCategory
@@ -273,14 +273,14 @@ theorem isZero_of_rightOrthogonal_derivedPushforward_koszulObjectOn (hUV : U ⊔
     have hx : x ∈ (⊤ : X.Opens) := trivial
     rw [← hUV] at hx
     exact hx
-  have hT : IsClosed ((U : Set X)ᶜ) := U.2.isClosed_compl
+  have hT : IsClosed ((U : Set X)ᶜ) := U.is_open'.isClosed_compl
   have hTV : ((U : Set X)ᶜ) ⊆ (V : Set X) := fun x hx => (hcover x).resolve_left hx
   have hMV := (rightOrthogonal_shiftClosure_singleton_derivedPushforward_iff V
     ((U : Set X)ᶜ) hT hTV (koszulObjectOn V e f)
     (cohomologySupportedOn_koszulObjectOn U V e f hf) M).1 hortho
   have hMVres : IsZero ((Scheme.Modules.restrictFunctor (V.ι ⁻¹ᵁ U).ι).mapDerivedCategory.obj
       ((Scheme.Modules.restrictFunctor V.ι).mapDerivedCategory.obj M)) :=
-    isZero_derivedRestrict_derivedRestrict_of_mem (V.ι ⁻¹ᵁ U).ι V.ι U (fun x => x.2) hMU
+    isZero_derivedRestrict_derivedRestrict_of_mem (V.ι ⁻¹ᵁ U).ι V.ι U (fun x => x.property) hMU
   refine isZero_of_isZero_derivedRestrict_of_cover U V hcover hMU ?_
   exact isZero_of_forall_hom_koszulObjectOn_eq_zero U V e f hf _
     (Stacks.Duality.OpenImmersion.derivedCategoryB_derivedRestrict V.ι M hM) hMVres

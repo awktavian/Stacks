@@ -74,9 +74,10 @@ theorem isQuasiSeparated_toNormalizationInQcqs :
 normalization of `Y'` in `X` along `f'`. -/
 theorem isRelativeNormalization_id_toNormalizationInQcqs :
     IsRelativeNormalization B S hS (toNormalizationInQcqs f hfqc hfqs).hom
-      (𝟙 (normalizationInQcqs B S hS f hfqc hfqs).1) (toNormalizationInQcqs f hfqc hfqs).hom :=
-  (isRelativeNormalization_normalizationInQcqs f hfqc hfqs).comparison Y.2
-    (normalizationInQcqs B S hS f hfqc hfqs).2 (isIntegralHom_normalizationInQcqsHom f hfqc hfqs)
+      (𝟙 (normalizationInQcqs B S hS f hfqc hfqs).obj) (toNormalizationInQcqs f hfqc hfqs).hom :=
+  (isRelativeNormalization_normalizationInQcqs f hfqc hfqs).comparison Y.property
+    (normalizationInQcqs B S hS f hfqc hfqs).property (isIntegralHom_normalizationInQcqsHom f
+        hfqc hfqs)
     (Category.comp_id _) (Category.id_comp _)
 
 /-- The map `𝟙_* 𝒪_{Y'} ⟶ f'_* 𝒪_X` of `𝒪_{Y'}`-algebras induced by `f'` is invertible when `f`
@@ -89,7 +90,7 @@ theorem isIso_pushforwardAlgebraMap_overHomToId_toNormalizationInQcqs
   have hqc' := isQuasiCompact_toNormalizationInQcqs B S hS f hfqc hfqs
   have hqs' := isQuasiSeparated_toNormalizationInQcqs f hfqc hfqs
   obtain ⟨φ, ⟨hφ1, hφ2⟩, -⟩ := existsUnique_iso_normalizationInQcqs_of_isRelativeNormalization
-    (toNormalizationInQcqs f hfqc hfqs) hqc' hqs' (normalizationInQcqs B S hS f hfqc hfqs).2
+    (toNormalizationInQcqs f hfqc hfqs) hqc' hqs' (normalizationInQcqs B S hS f hfqc hfqs).property
     (isRelativeNormalization_id_toNormalizationInQcqs f hfqc hfqs)
   let N := normalizationInQcqsAffineOver B S hS (toNormalizationInQcqs f hfqc hfqs) hqc' hqs'
   let I := idAffineOver B S hS (normalizationInQcqs B S hS f hfqc hfqs)
@@ -120,7 +121,7 @@ theorem isIso_fSharp_toNormalizationInQcqs (huc : UniversallyClosed B S hS f.hom
   have := isIso_pushforwardAlgebraMap_overHomToId_toNormalizationInQcqs f hfqc hfqs huc
   let e := asIso (pushforwardAlgebraMap B S hS
     (overHomToId B S hS (toNormalizationInQcqs f hfqc hfqs)))
-  have hbij : ∀ U : (SmallEtale B S hS (normalizationInQcqs B S hS f hfqc hfqs).1)ᵒᵖ,
+  have hbij : ∀ U : (SmallEtale B S hS (normalizationInQcqs B S hS f hfqc hfqs).obj)ᵒᵖ,
       Function.Bijective ((smallEtaleRingedToposHom B S hS
         (toNormalizationInQcqs f hfqc hfqs)).fSharp.hom.app U) := by
     intro U

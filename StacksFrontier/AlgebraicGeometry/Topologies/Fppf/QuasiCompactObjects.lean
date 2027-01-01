@@ -104,7 +104,7 @@ public theorem BigFppfSite.isQuasiCompactObject_of_compactSpace (B : BigFppfSite
       show Scheme.fppfPrecoverage =
         Scheme.precoverage (@Flat ⊓ @LocallyOfFinitePresentation) from rfl,
       Scheme.ofArrows_mem_precoverage_iff]
-    refine ⟨fun x => ?_, fun (i : ↥T) => hjfl.2 i.1⟩
+    refine ⟨fun x => ?_, fun (i : ↥T) => hjfl.2 i.val⟩
     obtain ⟨i, hi, hx⟩ := Set.mem_iUnion₂.mp (hT (Set.mem_univ x))
     exact ⟨⟨i, hi⟩, hx⟩
   obtain ⟨F, hF, hXX, hcomb⟩ := B.fppf_has_representative _ hfppf

@@ -136,7 +136,7 @@ include hu hbu hres hbres in
 /-- Substituting lifts through `ψ` of the images of the variables of `s` is a factorisation
 through `ψ` of the presentation truncated to `s`. -/
 theorem ofHom_eval₂Hom_comp_eq_of_lift {s : Finset κ} (c : {j // j ∈ s} → P)
-    (hc : ∀ j, ψ.hom (c j) = ρ.hom (φ₂.hom (MvPolynomial.X j.1))) :
+    (hc : ∀ j, ψ.hom (c j) = ρ.hom (φ₂.hom (MvPolynomial.X j.val))) :
     CommRingCat.ofHom (MvPolynomial.eval₂Hom bP.hom c) ≫ ψ =
       CommRingCat.ofHom (MvPolynomial.rename (Subtype.val : {j // j ∈ s} → κ)).toRingHom ≫
         φ₂ ≫ ρ := by
@@ -224,11 +224,11 @@ theorem mem_ker_sq_of_rename_lift
   classical
   obtain ⟨p₀, hp₀, hpd₀⟩ :=
     exists_finset_rename_forall_rename_pderiv_mem (RingHom.ker φ₁.hom) q hpd
-  choose c hc using fun j : {j // j ∈ s} ↦ hlift j.1 j.2
+  choose c hc using fun j : {j // j ∈ s} ↦ hlift j.val j.property
   choose g hg using fun x : {x // x ∈ q.vars} ↦
-    MvPolynomial.exists_rename_eq_of_vars_subset_range (u.hom (MvPolynomial.X x.1))
+    MvPolynomial.exists_rename_eq_of_vars_subset_range (u.hom (MvPolynomial.X x.val))
       (Subtype.val : {j // j ∈ s} → κ) Subtype.val_injective
-      (fun i hi ↦ ⟨⟨i, hvars x.1 x.2 (Finset.mem_coe.mp hi)⟩, rfl⟩)
+      (fun i hi ↦ ⟨⟨i, hvars x.val x.property (Finset.mem_coe.mp hi)⟩, rfl⟩)
   set σ : CommRingCat.of (MvPolynomial {j // j ∈ s} R₀) ⟶ P :=
     CommRingCat.ofHom (MvPolynomial.eval₂Hom bP.hom c)
   set j₀ : CommRingCat.of (MvPolynomial {x // x ∈ q.vars} R₀) ⟶

@@ -107,7 +107,7 @@ points of `F` lying in `U ∖ V(I)`. Their number is the measure of the inductio
 proof of Stacks 0EG2. -/
 public def associatedPointsOffVanishing (F : (complementZeroLocus A a : Scheme).Modules) :
     Set (complementZeroLocus A a : Scheme) :=
-  Stacks.Divisors.associatedPoints F ∩ {x | ¬ I ≤ x.1.asIdeal}
+  Stacks.Divisors.associatedPoints F ∩ {x | ¬ I ≤ x.val.asIdeal}
 
 /-- A point lies in `associatedPointsOffVanishing A I a F` if and only if it is an associated
 point of `F` whose prime does not contain `I`. -/
@@ -115,7 +115,7 @@ point of `F` whose prime does not contain `I`. -/
 public theorem mem_associatedPointsOffVanishing
     (F : (complementZeroLocus A a : Scheme).Modules) (x : (complementZeroLocus A a : Scheme)) :
     x ∈ associatedPointsOffVanishing A I a F ↔
-      x ∈ Stacks.Divisors.associatedPoints F ∧ ¬ I ≤ x.1.asIdeal :=
+      x ∈ Stacks.Divisors.associatedPoints F ∧ ¬ I ≤ x.val.asIdeal :=
   Iff.rfl
 
 /-- **The associated points off `V(I)` are finitely many.** Over a Noetherian ring the open

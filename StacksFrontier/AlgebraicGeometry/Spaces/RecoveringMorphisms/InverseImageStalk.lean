@@ -45,19 +45,20 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
   (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-  (x : GeometricPoint B S hS X.1)
+  (x : GeometricPoint B S hS X.obj)
 
 attribute [local instance] smallEtaleTopology_subcanonical
 
 /-- The small étale site of an algebraic space is locally `u`-small. -/
-instance (Z : AlgebraicSpaces B S hS) : LocallySmall.{u} (SmallEtale B S hS Z.1) :=
+instance (Z : AlgebraicSpaces B S hS) : LocallySmall.{u} (SmallEtale B S hS Z.obj) :=
   inferInstance
 
 /-- The point of the small étale site of `X` determined by the geometric point `x̄`. -/
-abbrev sitePt : (SmallEtale.topology B S hS X.1).Point.{u} := etaleSitePoint B S hS X.1 x X.2
+abbrev sitePt : (SmallEtale.topology B S hS
+    X.obj).Point.{u} := etaleSitePoint B S hS X.obj x X.property
 
 /-- **The stalk of an inverse image**, `F ↦ (g⁻¹F)_x̄`. -/
-abbrev invStalk : Sheaf (SmallEtale.topology B S hS Y.1) (Type u) ⥤ Type u :=
+abbrev invStalk : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u) ⥤ Type u :=
   g.toToposHom.inverseImage ⋙ (sitePt x).sheafFiber
 
 /-- The functor `F ↦ (g⁻¹F)_x̄` preserves finite limits. -/
@@ -76,7 +77,7 @@ instance : PreservesColimitsOfSize.{u, u} (invStalk g x) := by
 abbrev invStalkRing : Type u := (invStalk g x).obj (Sheaf.ringSheaf (ringO Y))
 
 /-- The sections of the sheaf of rings underlying the structure sheaf commute. -/
-theorem ringO_mul_comm (Z : AlgebraicSpaces B S hS) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
+theorem ringO_mul_comm (Z : AlgebraicSpaces B S hS) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (a b : (Sheaf.sectionsFunctor _ W).obj (Sheaf.ringSheaf (ringO Z))) : a * b = b * a :=
   mul_comm (G := ToType ((smallEtaleRingedTopos B S hS Z).O.obj.obj W)) a b
 
@@ -98,13 +99,21 @@ section Internal
 
 open Sheaf
 
+/-- Binary products of sheaves of sets on a small étale site, supplied directly: under Lean
+v4.35.0 instance search for them times out in this file. -/
+local instance (priority := high) hasBinaryProduct_sheaf_inverseImageStalk
+    {Z : AlgebraicSpaces B S hS} (A A' : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) :
+    HasBinaryProduct A A' :=
+  (inferInstance : HasBinaryProducts
+      (Sheaf (SmallEtale.topology B S hS Z.obj) (Type u))).has_limit _
+
 /-- The functor `g⁻¹` followed by sections over `W`. -/
-abbrev invSections (W : SmallEtale B S hS X.1) :
-    Sheaf (SmallEtale.topology B S hS Y.1) (Type u) ⥤ Type u :=
-  g.toToposHom.inverseImage ⋙ sectionsFunctor (SmallEtale.topology B S hS X.1) (op W)
+abbrev invSections (W : SmallEtale B S hS X.obj) :
+    Sheaf (SmallEtale.topology B S hS Y.obj) (Type u) ⥤ Type u :=
+  g.toToposHom.inverseImage ⋙ sectionsFunctor (SmallEtale.topology B S hS X.obj) (op W)
 
 /-- The functor `g⁻¹` followed by sections over `W` preserves finite products. -/
-instance (W : SmallEtale B S hS X.1) : PreservesFiniteProducts (invSections g W) := by
+instance (W : SmallEtale B S hS X.obj) : PreservesFiniteProducts (invSections g W) := by
   have := g.toToposHom.preservesFiniteLimits
   exact comp_preservesFiniteProducts _ _
 
@@ -116,17 +125,17 @@ abbrev fSharpRing :
 
 /-- On sections, `fSharpRing` is the component of the inverse-image structure map of sheaves of
 commutative rings. -/
-theorem sectionsFunctor_map_fSharpRing (W : SmallEtale B S hS X.1)
+theorem sectionsFunctor_map_fSharpRing (W : SmallEtale B S hS X.obj)
     (a : (invSections g W).obj (ringSheaf (ringO Y))) :
     (sectionsFunctor _ (op W)).map (fSharpRing g) a =
       (g.fSharpInverseImage.hom.app (op W)).hom a := by
-  show g.fSharpSet.hom.app (op W) a = _
+  change g.fSharpSet.hom.app (op W) a = _
   rw [← g.forgetRing_map_fSharpInverseImage_eq_fSharpSet]
   rfl
 
 /-- On sections, `fSharpRing` is additive for the ring structure of the sections of `g⁻¹𝒪_Y`,
 which is the one transported along `g⁻¹` followed by sections. -/
-theorem fSharpRing_add (W : SmallEtale B S hS X.1)
+theorem fSharpRing_add (W : SmallEtale B S hS X.obj)
     (a b : (invSections g W).obj (ringSheaf (ringO Y))) :
     (sectionsFunctor _ (op W)).map (fSharpRing g) (ringAddObj (ringO Y) (invSections g W) a b) =
       (sectionsFunctor _ (op W)).map (fSharpRing g) a +
@@ -136,7 +145,7 @@ theorem fSharpRing_add (W : SmallEtale B S hS X.1)
   exact (g.fSharpInverseImage.hom.app (op W)).hom.map_add a b
 
 /-- On sections, `fSharpRing` is multiplicative. -/
-theorem fSharpRing_mul (W : SmallEtale B S hS X.1)
+theorem fSharpRing_mul (W : SmallEtale B S hS X.obj)
     (a b : (invSections g W).obj (ringSheaf (ringO Y))) :
     (sectionsFunctor _ (op W)).map (fSharpRing g) (ringMulObj (ringO Y) (invSections g W) a b) =
       (sectionsFunctor _ (op W)).map (fSharpRing g) a *
@@ -146,14 +155,14 @@ theorem fSharpRing_mul (W : SmallEtale B S hS X.1)
   exact (g.fSharpInverseImage.hom.app (op W)).hom.map_mul a b
 
 /-- On sections, `fSharpRing` preserves `1`. -/
-theorem fSharpRing_one (W : SmallEtale B S hS X.1) :
+theorem fSharpRing_one (W : SmallEtale B S hS X.obj) :
     (sectionsFunctor _ (op W)).map (fSharpRing g) (ringOneObj (ringO Y) (invSections g W)) =
       1 := by
   rw [sectionsFunctor_map_fSharpRing]
   exact (g.fSharpInverseImage.hom.app (op W)).hom.map_one
 
 /-- On sections, `fSharpRing` preserves `0`. -/
-theorem fSharpRing_zero (W : SmallEtale B S hS X.1) :
+theorem fSharpRing_zero (W : SmallEtale B S hS X.obj) :
     (sectionsFunctor _ (op W)).map (fSharpRing g) (ringZeroObj (ringO Y) (invSections g W)) =
       0 := by
   rw [sectionsFunctor_map_fSharpRing]
@@ -164,7 +173,7 @@ it on pairs of sections of `g⁻¹𝒪_Y`. -/
 private theorem inverseImage_map_comp_fSharpRing_of_prodObjMk
     (m : ringSheaf (ringO Y) ⨯ ringSheaf (ringO Y) ⟶ ringSheaf (ringO Y))
     (m' : ringSheaf (ringO X) ⨯ ringSheaf (ringO X) ⟶ ringSheaf (ringO X))
-    (h : ∀ (W : SmallEtale B S hS X.1) (a b : (invSections g W).obj (ringSheaf (ringO Y))),
+    (h : ∀ (W : SmallEtale B S hS X.obj) (a b : (invSections g W).obj (ringSheaf (ringO Y))),
       (sectionsFunctor _ (op W)).map (fSharpRing g) ((invSections g W).map m
         (Functor.prodObjMk a b)) = (sectionsFunctor _ (op W)).map m' (Functor.prodObjMk
           ((sectionsFunctor _ (op W)).map (fSharpRing g) a)
@@ -202,7 +211,7 @@ theorem inverseImage_map_ringMulHom_comp_fSharpRing :
 unique section of `g⁻¹ 1`. -/
 private theorem inverseImage_map_comp_fSharpRing_of_default
     (m : ⊤_ _ ⟶ ringSheaf (ringO Y)) (m' : ⊤_ _ ⟶ ringSheaf (ringO X))
-    (h : ∀ W : SmallEtale B S hS X.1,
+    (h : ∀ W : SmallEtale B S hS X.obj,
       (sectionsFunctor _ (op W)).map (fSharpRing g) ((invSections g W).map m default) =
         (sectionsFunctor _ (op W)).map m' default) :
     g.toToposHom.inverseImage.map m ≫ fSharpRing g = terminal.from _ ≫ m' := by
@@ -210,10 +219,10 @@ private theorem inverseImage_map_comp_fSharpRing_of_default
   obtain ⟨W⟩ := W
   rw [Functor.map_comp_apply, Functor.map_comp_apply]
   refine Eq.trans ?_ ((h W).trans (congrArg _ (Subsingleton.elim (α :=
-    (sectionsFunctor _ (op W)).obj (⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u)))
+    (sectionsFunctor _ (op W)).obj (⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u)))
       default _)))
   exact congrArg _ (congrArg _ (Subsingleton.elim (α :=
-    (invSections g W).obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u))) z default))
+    (invSections g W).obj (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))) z default))
 
 /-- **`g♯` is a morphism of internal rings, unit.** -/
 theorem inverseImage_map_ringOneHom_comp_fSharpRing :
@@ -239,8 +248,8 @@ open Sheaf
 
 /-- For `f : A' ⟶ A` and `m : g⁻¹A ⟶ E`, the stalk of `m` applied to `(g⁻¹f)_x̄ z` is the stalk of
 `g⁻¹f ≫ m` applied to `z`. -/
-theorem sheafFiber_map_invStalk_map {A A' : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)}
-    {E : Sheaf (SmallEtale.topology B S hS X.1) (Type u)} (f : A' ⟶ A)
+theorem sheafFiber_map_invStalk_map {A A' : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} (f : A' ⟶ A)
     (m : g.toToposHom.inverseImage.obj A ⟶ E) (z : (invStalk g x).obj A') :
     (sitePt x).sheafFiber.map m ((invStalk g x).map f z) =
       (sitePt x).sheafFiber.map (g.toToposHom.inverseImage.map f ≫ m) z := by
@@ -295,12 +304,12 @@ theorem isLocalHom_invStalkRingHom (hg : g.IsLocallyRinged) :
     IsLocalHom (invStalkRingHom g x) := by
   refine ⟨fun a ha ↦ ?_⟩
   obtain ⟨t, ht⟩ := hg
-  obtain ⟨u, hu⟩ := (RingedTopos.isUnit_iff_exists_map_unitsIncl (smallEtaleRingedTopos B S hS X)
+  obtain ⟨u, hu⟩ := (RingedSite.isUnit_iff_exists_map_unitsIncl (smallEtaleRingedTopos B S hS X)
     (sitePt x).sheafFiber _).1 ha
   have hpb := (ht.map (sitePt x).sheafFiber)
   obtain ⟨v, hv, -⟩ := (Types.isPullback_iff _ _ _ _).1 hpb.flip |>.2.2 a u (by
     exact hu.symm)
-  exact (RingedTopos.isUnit_iff_exists_map_unitsIncl (smallEtaleRingedTopos B S hS Y)
+  exact (RingedSite.isUnit_iff_exists_map_unitsIncl (smallEtaleRingedTopos B S hS Y)
     (invStalk g x) a).2 ⟨v, hv⟩
 
 /-- The ring `R = (g⁻¹𝒪_Y)_x̄` is nontrivial whenever `𝒪_{X,x̄}` is. -/
@@ -311,30 +320,30 @@ theorem nontrivial_invStalkRing [Nontrivial (structureStalk x)] : Nontrivial (in
 instance nontrivial_structureStalk : Nontrivial (structureStalk x) := by
   have hloc : IsLocalRing (((sitePt x).sheafFiber (A := CommRingCat.{u})).obj
       (smallEtaleRingedTopos B S hS X).O) :=
-    isLocalRing_presheafFiber_structurePresheaf B S hS X.1 x X.2
-  exact (RingedTopos.stalkRingMulEquiv (sitePt x) (smallEtaleRingedTopos B S hS X).O).symm
+    isLocalRing_presheafFiber_structurePresheaf B S hS X.obj x X.property
+  exact (RingedSite.stalkRingMulEquiv (sitePt x) (smallEtaleRingedTopos B S hS X).O).symm
     |>.injective.nontrivial
 
 /-- The ring `R = (g⁻¹𝒪_Y)_x̄` is nontrivial. -/
 instance : Nontrivial (invStalkRing g x) := nontrivial_invStalkRing g x
 
 /-- A regular function on an étale chart `V` of `Y`, read as a map `h_V ⟶ 𝒪_Y`. -/
-def secToHom (V : SmallEtale B S hS Y.1) (b : Γ(chartSch V, ⊤)) :
-    (SmallEtale.topology B S hS Y.1).yoneda.obj V ⟶ ringSheaf (ringO Y) :=
-  (SmallEtale.topology B S hS Y.1).yonedaEquiv.symm
+def secToHom (V : SmallEtale B S hS Y.obj) (b : Γ(chartSch V, ⊤)) :
+    (SmallEtale.topology B S hS Y.obj).yoneda.obj V ⟶ ringSheaf (ringO Y) :=
+  (SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm
     (show (ringSheaf (ringO Y)).obj.obj (op V) from b)
 
 /-- On sections over `W`, the map `h_V ⟶ 𝒪_Y` attached to `b` sends `φ : W ⟶ V` to the
 restriction of `b` along `φ`. -/
-theorem sectionsFunctor_map_secToHom (V : SmallEtale B S hS Y.1) (b : Γ(chartSch V, ⊤))
-    (W : SmallEtale B S hS Y.1)
-    (φ : (sectionsFunctor _ (op W)).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V)) :
+theorem sectionsFunctor_map_secToHom (V : SmallEtale B S hS Y.obj) (b : Γ(chartSch V, ⊤))
+    (W : SmallEtale B S hS Y.obj)
+    (φ : (sectionsFunctor _ (op W)).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V)) :
     (sectionsFunctor _ (op W)).map (secToHom V b) φ =
       Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (show W ⟶ V from φ).hom.left).op b :=
   GrothendieckTopology.yonedaEquiv_symm_app_apply _ _ _ _
 
 /-- `secToHom` is multiplicative. -/
-theorem secToHom_mul (V : SmallEtale B S hS Y.1) (a b : Γ(chartSch V, ⊤)) :
+theorem secToHom_mul (V : SmallEtale B S hS Y.obj) (a b : Γ(chartSch V, ⊤)) :
     secToHom V (a * b) = secToHom V a * secToHom V b := by
   refine hom_ext_sections fun W φ ↦ ?_
   obtain ⟨W⟩ := W
@@ -344,7 +353,7 @@ theorem secToHom_mul (V : SmallEtale B S hS Y.1) (a b : Γ(chartSch V, ⊤)) :
   exact map_mul _ a b
 
 /-- `secToHom` is additive. -/
-theorem secToHom_add (V : SmallEtale B S hS Y.1) (a b : Γ(chartSch V, ⊤)) :
+theorem secToHom_add (V : SmallEtale B S hS Y.obj) (a b : Γ(chartSch V, ⊤)) :
     secToHom V (a + b) = secToHom V a + secToHom V b := by
   refine hom_ext_sections fun W φ ↦ ?_
   obtain ⟨W⟩ := W
@@ -354,7 +363,7 @@ theorem secToHom_add (V : SmallEtale B S hS Y.1) (a b : Γ(chartSch V, ⊤)) :
   exact map_add _ a b
 
 /-- `secToHom` sends `1` to `1`. -/
-theorem secToHom_one (V : SmallEtale B S hS Y.1) : secToHom V 1 = 1 := by
+theorem secToHom_one (V : SmallEtale B S hS Y.obj) : secToHom V 1 = 1 := by
   refine hom_ext_sections fun W φ ↦ ?_
   obtain ⟨W⟩ := W
   rw [hom_one_eq, Functor.map_comp, types_comp_apply, sectionsFunctor_map_ringOneHom,
@@ -362,7 +371,7 @@ theorem secToHom_one (V : SmallEtale B S hS Y.1) : secToHom V 1 = 1 := by
   exact map_one _
 
 /-- `secToHom` sends `0` to `0`. -/
-theorem secToHom_zero (V : SmallEtale B S hS Y.1) : secToHom V 0 = 0 := by
+theorem secToHom_zero (V : SmallEtale B S hS Y.obj) : secToHom V 0 = 0 := by
   refine hom_ext_sections fun W φ ↦ ?_
   obtain ⟨W⟩ := W
   rw [hom_ringZero_eq, Functor.map_comp, types_comp_apply, sectionsFunctor_map_ringZeroHom,
@@ -371,8 +380,8 @@ theorem secToHom_zero (V : SmallEtale B S hS Y.1) : secToHom V 0 = 0 := by
 
 /-- Regular functions on `V` are maps `h_V ⟶ 𝒪_Y`; for the pointwise ring structure on the
 latter this identification is a ring map. -/
-def yonedaRingHom (V : SmallEtale B S hS Y.1) :
-    Γ(chartSch V, ⊤) →+* ((SmallEtale.topology B S hS Y.1).yoneda.obj V ⟶ ringSheaf (ringO Y))
+def yonedaRingHom (V : SmallEtale B S hS Y.obj) :
+    Γ(chartSch V, ⊤) →+* ((SmallEtale.topology B S hS Y.obj).yoneda.obj V ⟶ ringSheaf (ringO Y))
     where
   toFun := secToHom V
   map_one' := secToHom_one V
@@ -382,15 +391,15 @@ def yonedaRingHom (V : SmallEtale B S hS Y.1) :
 
 /-- **The ring map `Γ(V, 𝒪_V) ⟶ R` attached to an element `σ` of the stalk of `g⁻¹h_V`**:
 `b ↦ (g⁻¹b)(σ)`, where `b` is read as a map `h_V ⟶ 𝒪_Y`. -/
-def stalkCoordRingHom (V : SmallEtale B S hS Y.1)
-    (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V)) :
+def stalkCoordRingHom (V : SmallEtale B S hS Y.obj)
+    (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V)) :
     Γ(chartSch V, ⊤) →+* invStalkRing g x :=
   (evalRingHom (invStalk g x) σ).comp (yonedaRingHom V)
 
 /-- The ring map `Γ(V, 𝒪_V) ⟶ R` sends `b` to `(g⁻¹b)_x̄ σ`. -/
 @[simp]
-theorem stalkCoordRingHom_apply (V : SmallEtale B S hS Y.1)
-    (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.1).yoneda.obj V))
+theorem stalkCoordRingHom_apply (V : SmallEtale B S hS Y.obj)
+    (σ : (invStalk g x).obj ((SmallEtale.topology B S hS Y.obj).yoneda.obj V))
     (b : Γ(chartSch V, ⊤)) :
     stalkCoordRingHom g x V σ b = (invStalk g x).map (secToHom V b) σ :=
   rfl

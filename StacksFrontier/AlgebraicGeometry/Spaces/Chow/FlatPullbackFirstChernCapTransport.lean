@@ -130,7 +130,7 @@ modules `g^* p^* ℒ` and `g'^* p'^* ℒ` are isomorphic, through `(g ≫ p)^* �
 the composition isomorphisms `AlgebraicGeometry.Space.modulePullbackCompIso` of Stacks 03LU. -/
 def modulePullbackCompCongrIso {A B B' C : AlgebraicSpaces D.site D.base D.base_mem}
     (g : A ⟶ B) (p : B ⟶ C) (g' : A ⟶ B') (p' : B' ⟶ C) (h : g ≫ p = g' ≫ p')
-    (L : Modules.{u, u} D.site D.base D.base_mem C.1 C.2) :
+    (L : Modules.{u, u} D.site D.base D.base_mem C.obj C.property) :
     (modulePullback D.site D.base D.base_mem g).obj
         ((modulePullback D.site D.base D.base_mem p).obj L) ≅
       (modulePullback D.site D.base D.base_mem g').obj

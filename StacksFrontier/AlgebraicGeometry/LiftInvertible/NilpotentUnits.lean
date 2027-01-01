@@ -187,7 +187,7 @@ nilradical of the section ring; and for quasi-compact `i` the ideal of `i.ker` o
 open is `RingHom.ker (i.app U).hom`
 (`AlgebraicGeometry.Scheme.Hom.ker_apply`). -/
 theorem ker_app_le_nilradical (i : Z ⟶ X) [QuasiCompact i] (hker : i.ker ≤ X.nilradical)
-    (U : X.affineOpens) : RingHom.ker (i.app U.1).hom ≤ nilradical Γ(X, U.1) := by
+    (U : X.affineOpens) : RingHom.ker (i.app U.val).hom ≤ nilradical Γ(X, U.val) := by
   rw [← Scheme.Hom.ker_apply i U]
   exact Scheme.IdealSheafData.le_def.mp hker U
 
@@ -222,18 +222,18 @@ topological one: `i` is onto. A closed immersion is quasi-compact, so the kernel
 affine open is the kernel of the map on sections, and surjectivity puts it inside the
 nilradical. -/
 theorem exists_unitsMap_app_eq_of_surjective (i : Z ⟶ X) [IsClosedImmersion i]
-    (hsurj : Function.Surjective i.base) (U : X.affineOpens) (v : Γ(Z, i ⁻¹ᵁ U.1)ˣ) :
-    ∃ w : Γ(X, U.1)ˣ, Units.map (i.app U.1).hom w = v :=
-  exists_unitsMap_app_eq i U.2
+    (hsurj : Function.Surjective i.base) (U : X.affineOpens) (v : Γ(Z, i ⁻¹ᵁ U.val)ˣ) :
+    ∃ w : Γ(X, U.val)ˣ, Units.map (i.app U.val).hom w = v :=
+  exists_unitsMap_app_eq i U.property
     (ker_app_le_nilradical i (ker_le_nilradical_of_surjective i hsurj) U) v
 
 /-- **Units lift across a closed immersion with nilpotent ideal sheaf, over any affine open.**
 The special case of `Stacks.LiftInvertible.exists_unitsMap_app_eq_of_surjective` in which the
 ideal sheaf has a uniform nilpotency exponent. -/
 theorem exists_unitsMap_app_eq_of_isNilpotent_ker (i : Z ⟶ X) [IsClosedImmersion i]
-    (hnil : IsNilpotent i.ker) (U : X.affineOpens) (v : Γ(Z, i ⁻¹ᵁ U.1)ˣ) :
-    ∃ w : Γ(X, U.1)ˣ, Units.map (i.app U.1).hom w = v :=
-  exists_unitsMap_app_eq i U.2
+    (hnil : IsNilpotent i.ker) (U : X.affineOpens) (v : Γ(Z, i ⁻¹ᵁ U.val)ˣ) :
+    ∃ w : Γ(X, U.val)ˣ, Units.map (i.app U.val).hom w = v :=
+  exists_unitsMap_app_eq i U.property
     (ker_app_le_nilradical i (ker_le_nilradical_of_isNilpotent i hnil) U) v
 
 end Stacks.LiftInvertible

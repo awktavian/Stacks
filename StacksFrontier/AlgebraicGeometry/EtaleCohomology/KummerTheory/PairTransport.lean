@@ -55,12 +55,12 @@ def basePairSheaf (P : TrivializedPower S n) :
 /-- **The associated module of the invertible sheaf of a pair is invertible.** -/
 theorem basePairSheaf_isInvertible (P : TrivializedPower S n) :
     IsInvertible (BigFppfOver.baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
       (basePairSheaf B S hS τ n P) :=
   let := P.invertible
   isInvertible_obj S.presheaf (ringSheafCond S)
     (BigFppfOver.baseRingedSite B S hS τ).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
     (BigFppfOver.baseAssociatedModule B S hS τ)
     (BigFppfOver.baseAssociatedModulePicardUnitIso B S hS τ)
     (BigFppfOver.baseAssociatedModuleTensorIso' B S hS τ) P.sheaf
@@ -77,7 +77,7 @@ def basePairTriv (P : TrivializedPower S n) :
   letI := basePairSheaf_isInvertible B S hS τ n P
   ((powerTransportIso S.presheaf (ringSheafCond S)
         (BigFppfOver.baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
         (BigFppfOver.baseAssociatedModule B S hS τ)
         (BigFppfOver.baseAssociatedModulePicardUnitIso B S hS τ)
         (BigFppfOver.baseAssociatedModuleTensorIso' B S hS τ) P.sheaf n).symm ≪≫

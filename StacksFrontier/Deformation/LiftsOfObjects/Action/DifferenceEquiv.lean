@@ -89,7 +89,7 @@ public noncomputable def pairLiftEquiv
   letI : Module A' I := inferInstance
   letI : IsScalarTower Λ A' I := inferInstance
   have hTors : Module.IsTorsionBySet A' I (maximalIdeal A') :=
-    fun i m => Subtype.ext (hann m.1 m.2 i)
+    fun i m => Subtype.ext (hann m.val m.property i)
   letI : Module (ResidueField A') I := hTors.module
   have hsmul (a : A') (i : I) :
       a • i = (A'.residueEquiv (residue A' a)) • i := by
@@ -249,7 +249,7 @@ public noncomputable def tangentPairEquiv
       (.inl h𝓕.predeformation)
     letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨h𝓕.predeformation⟩
     letI : Fact (SchlessingerConditionS2
-      (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2⟩
+      (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2⟩
     let V := FGModuleCat.of k (RingHom.ker f.hom.toRingHom)
     {e : (LiftClasses 𝓕.p f x × LiftClasses 𝓕.p f x) ≃
         (LiftClasses 𝓕.p f x × TensorProduct k
@@ -265,16 +265,16 @@ public noncomputable def tangentPairEquiv
   letI : Module.Finite k (RingHom.ker f.hom.toRingHom) := kernelModule_finite f hann
   letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨h𝓕.predeformation⟩
   letI : Fact (SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2⟩
+    (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.predeformation.cofibered))) := ⟨hS2⟩
   let E := pairLiftEquiv 𝓕 h𝓕 f hf hann x
-  let e := E.1.trans (Equiv.prodCongr (Equiv.refl _) (tensorCoordinate 𝓕 h𝓕 V))
+  let e := E.val.trans (Equiv.prodCongr (Equiv.refl _) (tensorCoordinate 𝓕 h𝓕 V))
   have hd (a b) : (e (a, b)).2 = tensorCoordinate 𝓕 h𝓕 V
       (differenceClass 𝓕 h𝓕 f hf hann x a b) :=
-    congrArg (tensorCoordinate 𝓕 h𝓕 V) (E.2 a b).2
+    congrArg (tensorCoordinate 𝓕 h𝓕 V) (E.property a b).2
   have hc (a b c) : (e (a, b)).2 + (e (b, c)).2 = (e (a, c)).2 := by
     rw [hd, hd, hd]
     exact difference_cocycle 𝓕 h𝓕 f hf hann x a b c
-  exact ⟨e, fun a b => (E.2 a b).1,
+  exact ⟨e, fun a b => (E.property a b).1,
     fun a => add_left_cancel ((hc a a a).trans (add_zero (e (a, a)).2).symm), hc, hd⟩
 
 end

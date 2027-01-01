@@ -223,8 +223,8 @@ noncomputable def tensorObjAssoc (F G K : CoherentReflexiveModules X) :
             (((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (G.obj.obj)).obj
             (K.obj.obj))))) :=
-    Stacks.SheafOfModules.tensorSheafAssociator X.presheaf X.ringCatSheaf.2 F.obj.obj G.obj.obj
-      K.obj.obj
+    Stacks.SheafOfModules.tensorSheafAssociator X.presheaf X.ringCatSheaf.property F.obj.obj
+      G.obj.obj K.obj.obj
   have eComm :
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
           ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (F.obj.obj)).obj
@@ -236,7 +236,7 @@ noncomputable def tensorObjAssoc (F G K : CoherentReflexiveModules X) :
             (((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (G.obj.obj)).obj
             (K.obj.obj))))).obj (F.obj.obj)) :=
-    Stacks.SheafOfModules.Invertible.tensorProductBraiding X.presheaf X.ringCatSheaf.2
+    Stacks.SheafOfModules.Invertible.tensorProductBraiding X.presheaf X.ringCatSheaf.property
       F.obj.obj (ordinaryTensor G K).obj
   have eRight :
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
@@ -249,7 +249,7 @@ noncomputable def tensorObjAssoc (F G K : CoherentReflexiveModules X) :
             ((reflexiveHull ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
             ⟨((X.toRingedSpace)).presheaf, ((X.toRingedSpace)).IsSheaf⟩).obj (G.obj.obj)).obj
             (K.obj.obj)))))).obj (F.obj.obj)) :=
-    Stacks.SheafOfModules.Invertible.tensorProductBraiding X.presheaf X.ringCatSheaf.2
+    Stacks.SheafOfModules.Invertible.tensorProductBraiding X.presheaf X.ringCatSheaf.property
       F.obj.obj (reflexiveHull (ordinaryTensor G K).obj)
   have e3 : (tensorCoh (ordinaryTensor F G) K ≅ tensorCoh (ordinaryTensor G K) F) :=
     ObjectProperty.isoMk _ (eAssoc ≪≫ eComm)

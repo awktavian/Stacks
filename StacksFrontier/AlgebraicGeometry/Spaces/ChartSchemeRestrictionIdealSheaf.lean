@@ -44,7 +44,7 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (X : AlgebraicSpaces B S hS)
   (N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-  (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.1)
+  (hN : IsCartesianOnAffineCharts N.toSheafOfModules) (A : SmallEtale B S hS X.obj)
 
 section
 
@@ -54,9 +54,9 @@ attribute [local instance] isContinuous_openChartFunctor
 structure sheaf of `X`; it is pullback of regular functions along the opens of the chart. -/
 abbrev chartUnitToPushforward :
     SheafOfModules.unit (chartScheme A).ringCatSheaf ⟶
-      (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.2 A)).obj
+      (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.property A)).obj
         (SheafOfModules.unit (structureRingSheaf B S hS X)) :=
-  SheafOfModules.unitToPushforwardObjUnit (chartSchemeRestrictionSheafHom B S hS X.2 A)
+  SheafOfModules.unitToPushforwardObjUnit (chartSchemeRestrictionSheafHom B S hS X.property A)
 
 /-- On sections over a Zariski open `W`, `AlgebraicGeometry.Space.chartUnitToPushforward` is the
 comparison `Γ(A, W) ≅ Γ(W, ⊤)`. -/
@@ -92,23 +92,23 @@ theorem inv_chartUnitToPushforward_val_app (W : (chartScheme A).Opens)
 /-- The restriction of a sheaf of ideals of `𝒪_X` to the scheme of a chart, mapped into the
 structure sheaf of that scheme. -/
 def chartRestrictionIdealToUnit :
-    (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.2 A)).obj
+    (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.property A)).obj
         N.toSheafOfModules ⟶ SheafOfModules.unit (chartScheme A).ringCatSheaf :=
-  (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.2 A)).map N.ι ≫
+  (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.property A)).map N.ι ≫
     inv (chartUnitToPushforward X A)
 
 /-- On sections over a Zariski open `W`, `AlgebraicGeometry.Space.chartRestrictionIdealToUnit`
 sends a section of `𝓝` over the chart `W` cuts out to the corresponding function on `W`. -/
 theorem chartRestrictionIdealToUnit_val_app (W : (chartScheme A).Opens)
-    (a : N.obj (op (openChart B S hS X.1 A W))) :
-    (chartRestrictionIdealToUnit X N A).val.app (op W) a = openChartTopRingHom B S hS X A W a.1 :=
-  inv_chartUnitToPushforward_val_app X A W a.1
+    (a : N.obj (op (openChart B S hS X.obj A W))) :
+    (chartRestrictionIdealToUnit X N A).val.app (op W) a = openChartTopRingHom B S hS X A W a.val :=
+  inv_chartUnitToPushforward_val_app X A W a.val
 
 /-- `AlgebraicGeometry.Space.chartRestrictionIdealToUnit` is injective on sections. -/
 theorem injective_chartRestrictionIdealToUnit_val_app (W : (chartScheme A).Opens) :
     Function.Injective ((chartRestrictionIdealToUnit X N A).val.app (op W)) := by
   intro a b h
-  have h' : openChartTopRingHom B S hS X A W a.1 = openChartTopRingHom B S hS X A W b.1 :=
+  have h' : openChartTopRingHom B S hS X A W a.val = openChartTopRingHom B S hS X A W b.val :=
     (chartRestrictionIdealToUnit_val_app X N A W a).symm.trans
       (h.trans (chartRestrictionIdealToUnit_val_app X N A W b))
   exact Subtype.ext ((Scheme.Opens.topIso (X := chartScheme A) W).commRingCatIsoToRingEquiv
@@ -117,17 +117,17 @@ theorem injective_chartRestrictionIdealToUnit_val_app (W : (chartScheme A).Opens
 /-- Over an affine open the image of `AlgebraicGeometry.Space.chartRestrictionIdealToUnit` lies in
 the ideal of the chart sheaf of ideals. -/
 theorem chartRestrictionIdealToUnit_val_app_mem (W : (chartScheme A).affineOpens)
-    (a : N.obj (op (openChart B S hS X.1 A W.1))) :
-    (show Γ(chartScheme A, W.1) from (chartRestrictionIdealToUnit X N A).val.app (op W.1) a) ∈
+    (a : N.obj (op (openChart B S hS X.obj A W.val))) :
+    (show Γ(chartScheme A, W.val) from (chartRestrictionIdealToUnit X N A).val.app (op W.val) a) ∈
       (idealSheafDataOfChart B S hS X N hN A).ideal W := by
   rw [ideal_idealSheafDataOfChart]
-  exact (chartRestrictionIdealToUnit_val_app X N A W.1 a).symm ▸ Ideal.mem_map_of_mem _ a.2
+  exact (chartRestrictionIdealToUnit_val_app X N A W.val a).symm ▸ Ideal.mem_map_of_mem _ a.property
 
 /-- The restriction of the sheaf of ideals to the chart, as a module over the structure sheaf of
 the chart's scheme read as a ringed space. -/
 abbrev chartIdealPushforward :
     SheafOfModules.{u} (structureSheafRing (chartScheme A).toRingedSpace) :=
-  (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.2 A)).obj
+  (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS X.property A)).obj
     N.toSheafOfModules
 
 /-- `AlgebraicGeometry.Space.chartRestrictionIdealToUnit`, read over the structure sheaf of the
@@ -142,11 +142,11 @@ theorem chartRestrictionIdealToUnit_comp_structureSheafModuleHom :
     chartRestrictionIdealToUnitRingedSpace X N A ≫ structureSheafModuleHom
       (idealSheafDataOfChart B S hS X N hN A).subschemeι.toLRSHom.toShHom = 0 := by
   refine Stacks.AlgebraicGeometry.ModuleHomGlue.hom_ext_of_isBasis
-    (B := fun W : (chartScheme A).affineOpens => W.1)
+    (B := fun W : (chartScheme A).affineOpens => W.val)
     (by simpa using (chartScheme A).isBasis_affineOpens) fun W a => ?_
   have hmem := chartRestrictionIdealToUnit_val_app_mem X N hN A W a
   rw [← Stacks.ClosedImmersion.range_idealSheafι_val_app_subschemeι] at hmem
-  exact (Stacks.ClosedImmersion.mem_range_idealSheafι_val_app_iff _ W.1 _).mp hmem
+  exact (Stacks.ClosedImmersion.mem_range_idealSheafι_val_app_iff _ W.val _).mp hmem
 
 /-- The lift of `AlgebraicGeometry.Space.chartRestrictionIdealToUnit` to the ideal sheaf of the
 subscheme cut out by the chart sheaf of ideals, a kernel. -/
@@ -168,25 +168,25 @@ both sides are the ideal of the chart sheaf of ideals there. -/
 instance isIso_chartIdealToNegativeTwist : IsIso (chartIdealToNegativeTwist X N hN A) := by
   set K := idealSheafDataOfChart B S hS X N hN A
   set j := K.subschemeι.toLRSHom.toShHom
-  have hcomp : ∀ (W : (chartScheme A).Opens) (a : N.obj (op (openChart B S hS X.1 A W))),
+  have hcomp : ∀ (W : (chartScheme A).Opens) (a : N.obj (op (openChart B S hS X.obj A W))),
       (Stacks.ClosedImmersion.idealSheafι j).val.app (op W)
         ((chartIdealToNegativeTwist X N hN A).val.app (op W) a) =
         (chartRestrictionIdealToUnit X N A).val.app (op W) a := fun W a =>
     congrArg (fun f => f.val.app (op W) a) (chartIdealToNegativeTwist_comp_idealSheafι X N hN A)
   refine Scheme.Modules.isIso_of_isIso_app_affineOpens _ fun W =>
     (ConcreteCategory.isIso_iff_bijective _).2 ⟨fun a b h => ?_, fun y => ?_⟩
-  · exact injective_chartRestrictionIdealToUnit_val_app X N A W.1
-      ((hcomp W.1 a).symm.trans ((congrArg _ h).trans (hcomp W.1 b)))
-  · have hy : (show Γ(chartScheme A, W.1) from
-        (Stacks.ClosedImmersion.idealSheafι j).val.app (op W.1) y) ∈ K.ideal W := by
+  · exact injective_chartRestrictionIdealToUnit_val_app X N A W.val
+      ((hcomp W.val a).symm.trans ((congrArg _ h).trans (hcomp W.val b)))
+  · have hy : (show Γ(chartScheme A, W.val) from
+        (Stacks.ClosedImmersion.idealSheafι j).val.app (op W.val) y) ∈ K.ideal W := by
       rw [← Stacks.ClosedImmersion.range_idealSheafι_val_app_subschemeι]
       exact ⟨y, rfl⟩
     rw [ideal_idealSheafDataOfChart] at hy
     obtain ⟨a, ha, hay⟩ := (Ideal.mem_map_iff_of_surjective _
-      (Scheme.Opens.topIso (X := chartScheme A) W.1).commRingCatIsoToRingEquiv.surjective).mp hy
-    exact ⟨⟨a, ha⟩, Stacks.ClosedImmersion.injective_idealSheafι_val_app j W.1
-      ((hcomp W.1 ⟨a, ha⟩).trans
-        ((chartRestrictionIdealToUnit_val_app X N A W.1 ⟨a, ha⟩).trans hay))⟩
+      (Scheme.Opens.topIso (X := chartScheme A) W.val).commRingCatIsoToRingEquiv.surjective).mp hy
+    exact ⟨⟨a, ha⟩, Stacks.ClosedImmersion.injective_idealSheafι_val_app j W.val
+      ((hcomp W.val ⟨a, ha⟩).trans
+        ((chartRestrictionIdealToUnit_val_app X N A W.val ⟨a, ha⟩).trans hay))⟩
 
 /-- **The restriction of a sheaf of ideals to the scheme of an étale chart is the ideal sheaf of
 the chart sheaf of ideals.** For a sheaf of ideals `𝓝 ⊆ 𝒪_X` cartesian on affine charts and an
@@ -194,9 +194,9 @@ the chart sheaf of ideals.** For a sheaf of ideals `𝓝 ⊆ 𝒪_X` cartesian o
 sheaf `𝓘_{V(𝓝_A)}` of the sheaf of ideals `𝓝_A = AlgebraicGeometry.Space.idealSheafDataOfChart`
 that `𝓝` induces on that scheme. -/
 def restrictToChartSchemeIsoNegativeTwist :
-    restrictToChartScheme B S hS X.1 X.2 N.toSheafOfModules A ≅
+    restrictToChartScheme B S hS X.obj X.property N.toSheafOfModules A ≅
       Stacks.Divisors.negativeTwist' (idealSheafDataOfChart B S hS X N hN A) :=
-  restrictToChartSchemeIsoPushforward B S hS X.2 A N.toSheafOfModules ≪≫
+  restrictToChartSchemeIsoPushforward B S hS X.property A N.toSheafOfModules ≪≫
     @asIso _ _ _ _ (chartIdealToNegativeTwist X N hN A) (isIso_chartIdealToNegativeTwist X N hN A)
 
 end

@@ -75,7 +75,7 @@ private theorem exists_eq_algebraMap_of_aeval {p : k[X][X]} (hp : p.Monic) {r : 
 /-- If `C b + C a * (X² + X) = 0` over `k`, then `a = 0`. -/
 private theorem eq_zero_of_C_add_C_mul_X_sq_add_X {a b : k} (h : C b + C a * (X ^ 2 + X) = 0) :
     a = 0 := by
-  simpa [mul_add, coeff_C] using congrArg (coeff · 2) h
+  simpa [mul_add, coeff_C] using congrArg (fun p : k[X] ↦ p.coeff 2) h
 
 /-- The cubic `v³ + (w² + w) v + 1` has no root in `k(w)`. -/
 theorem affineCubic_eval_ne_zero (r : RatFunc k) :
@@ -176,8 +176,8 @@ theorem sq_add_self_ne_v_sq [CharP k 2] (h : CurveField k) : h ^ 2 + h ≠ v k ^
   rw [AdjoinRoot.mk_eq_zero] at hzero
   have hpoly := eq_zero_of_dvd_of_degree_lt hzero
     (lt_of_le_of_lt degree_quadratic_le (by rw [degree_affineCubic]; norm_num))
-  have hA₂ := congrArg (coeff · 2) hpoly
-  have hA₁ := congrArg (coeff · 1) hpoly
+  have hA₂ := congrArg (fun p : (RatFunc k)[X] ↦ p.coeff 2) hpoly
+  have hA₁ := congrArg (fun p : (RatFunc k)[X] ↦ p.coeff 1) hpoly
   simp only [coeff_add, coeff_C_mul_X_pow, coeff_C_mul_X, coeff_C, coeff_zero] at hA₂ hA₁
   norm_num at hA₂ hA₁
   -- Hence `c⁴ - (w² + w) c² + c - 1 = 0`, and `c` is a polynomial in `w`.

@@ -182,7 +182,7 @@ noncomputable def chartFiberObj
 @[simp] theorem chartFiberObj_coe
     (eG : StacksRepresentableCFG.EquivalenceOver q (presheafOfCategories (G ⋙ typeToCat)).p)
     (V : SmallEtale B S hS G) :
-    (chartFiberObj B S hS G q eG V).1 = (restrictionFunctor B S hS G q eG).obj V :=
+    (chartFiberObj B S hS G q eG V).val = (restrictionFunctor B S hS G q eG).obj V :=
   rfl
 
 /-- **Equation 075M, left-hand side.** The sections of the restriction `(f_*ℱ)|_{G_étale}` of a

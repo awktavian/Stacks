@@ -110,19 +110,19 @@ theorem locallyFiniteSupport_sheafCycleCoeff (C : ChowSituation.{u}) (f : X ⟶ 
   obtain ⟨t, htx, hfin⟩ := locallyFinite_irreducibleComponents_supp F x
   refine ⟨t, htx, ?_⟩
   set points : Set X := t ∩ Function.support (sheafCycleCoeff C f F k)
-  have hcond (y : points) : y.1 ∈ SheafOfModules.supp F ∧
-      relativeDimension C.dimensionFunction f y.1 = k :=
-    mem_supp_and_relativeDimension_eq_of_sheafCycleCoeff_ne_zero C f F k y.2.2
+  have hcond (y : points) : y.val ∈ SheafOfModules.supp F ∧
+      relativeDimension C.dimensionFunction f y.val = k :=
+    mem_supp_and_relativeDimension_eq_of_sheafCycleCoeff_ne_zero C f F k y.property.2
   have hgen (y : points) :
       ∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-        IsGenericPoint y.1 (Subtype.val '' Z.1 : Set X) :=
-    isGenericPoint_component_supp_of_relativeDimension_eq C f F k y.1 hFk
+        IsGenericPoint y.val (Subtype.val '' Z.val : Set X) :=
+    isGenericPoint_component_supp_of_relativeDimension_eq C f F k y.val hFk
       (hcond y).1 (hcond y).2
   set K : Set (irreducibleComponents (SheafOfModules.supp F : Set X)) :=
-    {Z | ((Subtype.val '' Z.1 : Set X) ∩ t).Nonempty}
+    {Z | ((Subtype.val '' Z.val : Set X) ∩ t).Nonempty}
   have : Finite K := hfin.to_subtype
   have hinj : Function.Injective fun y : points ↦
-      (⟨(hgen y).choose, ⟨y.1, (hgen y).choose_spec.mem, y.2.1⟩⟩ : K) := by
+      (⟨(hgen y).choose, ⟨y.val, (hgen y).choose_spec.mem, y.property.1⟩⟩ : K) := by
     intro y z hyz
     have hcomp : (hgen y).choose = (hgen z).choose := congrArg Subtype.val hyz
     exact Subtype.ext ((hgen y).choose_spec.eq (hcomp ▸ (hgen z).choose_spec))
@@ -164,7 +164,7 @@ point lies in the support and its closure has delta-dimension `k`, and is zero o
 theorem cycleAssociatedToCoherentSheaf_apply (C : ChowSituation.{u}) (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (F : X.Modules) [F.IsCoherent] (k : ℤ)
     (hFk : schemeDeltaDimension C ((reducedSupport F).subschemeι ≫ f) ≤ (k : EInt)) (x : X) :
-    (cycleAssociatedToCoherentSheaf C f F k hFk).1 x =
+    (cycleAssociatedToCoherentSheaf C f F k hFk).val x =
       open Classical in
       if x ∈ SheafOfModules.supp F ∧ relativeDimension C.dimensionFunction f x = k then
         sheafMultiplicity F x
@@ -191,7 +191,7 @@ theorem cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_eq (C : ChowSi
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (F : X.Modules) [F.IsCoherent] (k : ℤ)
     (hFk : schemeDeltaDimension C ((reducedSupport F).subschemeι ≫ f) ≤ (k : EInt)) {x : X}
     (hx : relativeDimension C.dimensionFunction f x = k) :
-    (cycleAssociatedToCoherentSheaf C f F k hFk).1 x = sheafMultiplicity F x := by
+    (cycleAssociatedToCoherentSheaf C f F k hFk).val x = sheafMultiplicity F x := by
   classical
   rw [cycleAssociatedToCoherentSheaf_apply]
   by_cases hsupp : x ∈ SheafOfModules.supp F
@@ -204,7 +204,7 @@ theorem cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_ne (C : ChowSi
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (F : X.Modules) [F.IsCoherent] (k : ℤ)
     (hFk : schemeDeltaDimension C ((reducedSupport F).subschemeι ≫ f) ≤ (k : EInt)) {x : X}
     (hx : relativeDimension C.dimensionFunction f x ≠ k) :
-    (cycleAssociatedToCoherentSheaf C f F k hFk).1 x = 0 := by
+    (cycleAssociatedToCoherentSheaf C f F k hFk).val x = 0 := by
   classical
   rw [cycleAssociatedToCoherentSheaf_apply]
   simp [hx]

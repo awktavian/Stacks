@@ -63,20 +63,20 @@ variable {P : Ideal A → Prop} [IsWeakIdealSystem A P]
 @[ega "I 10.1.4"]
 def spfBasicOpen (f : A) : Opens (spfSpace A) :=
   ⟨Subtype.val ⁻¹' (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum A)),
-    (PrimeSpectrum.basicOpen f).isOpen.preimage continuous_subtype_val⟩
+    (PrimeSpectrum.basicOpen f).isOpen.preimage continuous_subtypeVal⟩
 
 omit [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- A point of the formal spectrum lies in `D(f) ∩ Spf A` exactly when the corresponding open
 prime does not contain `f`. -/
 theorem mem_spfBasicOpen (f : A) (p : openPrimes A) :
-    p ∈ (spfBasicOpen A f).carrier ↔ f ∉ p.1.asIdeal := Iff.rfl
+    p ∈ (spfBasicOpen A f).carrier ↔ f ∉ p.val.asIdeal := Iff.rfl
 
 omit [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- For `f = 1` the open `D(f) ∩ Spf A` is the whole formal spectrum, since no prime contains a
 unit. -/
 theorem spfBasicOpen_one : spfBasicOpen A 1 = ⊤ :=
   Opens.ext (Set.eq_univ_of_forall fun p => (mem_spfBasicOpen A 1 p).2 fun hp =>
-    p.1.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hp isUnit_one))
+    p.val.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hp isUnit_one))
 
 /-- Under the identification of `Spec (A/I)` with `Spf A` the open `D(f) ∩ Spf A` corresponds to
 the basic open of the image of `f` in `A/I`: a prime of `A/I` avoids that image exactly when its
@@ -84,7 +84,7 @@ preimage in `A` avoids `f`. -/
 @[ega "I 10.2.1" "Quotient case"]
 theorem spfBasicOpen_preimage_spfOfQuotientOn (f : A) (I : SpfIndex A P) :
     (Opens.map (spfOfQuotientOn A I)).obj (spfBasicOpen A f)
-      = PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.1 f) := rfl
+      = PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.val f) := rfl
 
 /-- Under the identification of `Spec (A/I)` with `Spf A` the open `D(f) ∩ Spf A` corresponds to
 the basic open of the image of `f` in `A/I`: a prime of `A/I` avoids that image exactly when its
@@ -94,7 +94,7 @@ The ideals-of-definition case of `spfBasicOpen_preimage_spfOfQuotientOn`. -/
 @[ega "I 10.2.1" "Quotient case"]
 theorem spfBasicOpen_preimage (f : A) (I : IdealsOfDefinition A) :
     (Opens.map (spfOfQuotient A I)).obj (spfBasicOpen A f)
-      = PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.1 f) :=
+      = PrimeSpectrum.basicOpen (Ideal.Quotient.mk I.val f) :=
   spfBasicOpen_preimage_spfOfQuotientOn (A := A) (P := IsIdealOfDefinition) (f := f) (I := I)
 
 /-- The open `D(f) ∩ Spf A` of the formal spectrum of a weakly pre-admissible topological ring is
@@ -122,7 +122,7 @@ theorem isCompact_spfBasicOpen (hA : IsPreAdmissible A) (f : A) :
 /-- The sections of `𝒪_λ` over `D(f) ∩ Spf A` form an algebra over `A/I_λ`, being the sections of
 the structure sheaf of `Spec (A/I_λ)` over the basic open of the image of `f`. -/
 noncomputable instance algebra_spfComponentOn_spfBasicOpen (f : A) (I : SpfIndex A P) :
-    Algebra (A ⧸ I.1) ((spfComponentOn A I).obj (op (spfBasicOpen A f))) :=
+    Algebra (A ⧸ I.val) ((spfComponentOn A I).obj (op (spfBasicOpen A f))) :=
   StructureSheaf.openAlgebra _ _
 
 /-- The sections of `𝒪_λ` over `D(f) ∩ Spf A` form an algebra over `A/I_λ`, being the sections of
@@ -130,13 +130,13 @@ the structure sheaf of `Spec (A/I_λ)` over the basic open of the image of `f`.
 
 The ideals-of-definition case of `algebra_spfComponentOn_spfBasicOpen`. -/
 noncomputable instance algebra_spfComponent_spfBasicOpen (f : A) (I : IdealsOfDefinition A) :
-    Algebra (A ⧸ I.1) ((spfComponent A I).obj (op (spfBasicOpen A f))) :=
+    Algebra (A ⧸ I.val) ((spfComponent A I).obj (op (spfBasicOpen A f))) :=
   algebra_spfComponentOn_spfBasicOpen (A := A) (P := IsIdealOfDefinition) (f := f) (I := I)
 
 /-- The sections of `𝒪_λ` over `D(f) ∩ Spf A` are the localization `(A/I_λ)_f` of `A/I_λ` away
 from the image of `f`, because `D(f) ∩ Spf A` pulls back to a basic open of `Spec (A/I_λ)`. -/
 instance isLocalization_spfComponentOn_spfBasicOpen (f : A) (I : SpfIndex A P) :
-    IsLocalization.Away (Ideal.Quotient.mk I.1 f)
+    IsLocalization.Away (Ideal.Quotient.mk I.val f)
       ((spfComponentOn A I).obj (op (spfBasicOpen A f))) :=
   StructureSheaf.IsLocalization.to_basicOpen _ _
 
@@ -145,17 +145,17 @@ from the image of `f`, because `D(f) ∩ Spf A` pulls back to a basic open of `S
 
 The ideals-of-definition case of `isLocalization_spfComponentOn_spfBasicOpen`. -/
 instance isLocalization_spfComponent_spfBasicOpen (f : A) (I : IdealsOfDefinition A) :
-    IsLocalization.Away (Ideal.Quotient.mk I.1 f)
+    IsLocalization.Away (Ideal.Quotient.mk I.val f)
       ((spfComponent A I).obj (op (spfBasicOpen A f))) :=
   isLocalization_spfComponentOn_spfBasicOpen (A := A) (P := IsIdealOfDefinition) (f := f) (I := I)
 
 omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The powers of the image of `f` in `A/I` land in the powers of its image in `A/J`, for ideals
 of definition `I ⊆ J`. -/
-theorem spfAwayMapOn_le (f : A) {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
-    Submonoid.powers (Ideal.Quotient.mk I.1 f) ≤
+theorem spfAwayMapOn_le (f : A) {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+    Submonoid.powers (Ideal.Quotient.mk I.val f) ≤
       Submonoid.comap (Ideal.Quotient.factor h)
-        (Submonoid.powers (Ideal.Quotient.mk J.1 f)) := by
+        (Submonoid.powers (Ideal.Quotient.mk J.val f)) := by
   refine Submonoid.powers_le.2 ?_
   rw [Submonoid.mem_comap, Ideal.Quotient.factor_mk]
   exact Submonoid.mem_powers _
@@ -165,33 +165,36 @@ omit [IsTopologicalRing A] in
 of definition `I ⊆ J`.
 
 The ideals-of-definition case of `spfAwayMapOn_le`. -/
-theorem spfAwayMap_le (f : A) {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
-    Submonoid.powers (Ideal.Quotient.mk I.1 f) ≤
+theorem spfAwayMap_le (f : A) {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+    Submonoid.powers (Ideal.Quotient.mk I.val f) ≤
       Submonoid.comap (Ideal.Quotient.factor h)
-        (Submonoid.powers (Ideal.Quotient.mk J.1 f)) :=
+        (Submonoid.powers (Ideal.Quotient.mk J.val f)) :=
   spfAwayMapOn_le (A := A) (P := IsIdealOfDefinition) (f := f) (I := I) (J := J) (h := h)
 
 omit [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The transition map `(A/I)_f → (A/J)_f` of the inverse system defining `A_{\{f\}}`, for ideals
 of definition `I ⊆ J`: the localization of the surjection `A/I → A/J`. -/
-noncomputable def spfAwayMapOn (f : A) {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
-    Localization.Away (Ideal.Quotient.mk I.1 f) →+* Localization.Away (Ideal.Quotient.mk J.1 f) :=
+noncomputable def spfAwayMapOn (f : A) {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+    Localization.Away (Ideal.Quotient.mk I.val f) →+* Localization.Away (Ideal.Quotient.mk
+        J.val f) :=
   IsLocalization.map _ (Ideal.Quotient.factor h) (spfAwayMapOn_le A f h)
 
 /-- The transition map `(A/I)_f → (A/J)_f` of the inverse system defining `A_{\{f\}}`, for ideals
 of definition `I ⊆ J`: the localization of the surjection `A/I → A/J`.
 
 The ideals-of-definition case of `spfAwayMapOn`. -/
-@[reducible] noncomputable def spfAwayMap (f : A) {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
-    Localization.Away (Ideal.Quotient.mk I.1 f) →+* Localization.Away (Ideal.Quotient.mk J.1 f) :=
+@[reducible] noncomputable def spfAwayMap (f : A) {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+    Localization.Away (Ideal.Quotient.mk I.val f) →+* Localization.Away (Ideal.Quotient.mk
+        J.val f) :=
   spfAwayMapOn (A := A) (P := IsIdealOfDefinition) (f := f) (I := I) (J := J) (h := h)
 
 omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The transition map of the inverse system of localizations is compatible with the maps from
 the quotients: `(A/I)_f ← A/I → A/J → (A/J)_f` is `A/I → A/J → (A/J)_f`. -/
-theorem spfAwayMapOn_comp_algebraMap (f : A) {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
-    (spfAwayMapOn A f h).comp (algebraMap (A ⧸ I.1) (Localization.Away (Ideal.Quotient.mk I.1 f)))
-      = (algebraMap (A ⧸ J.1) (Localization.Away (Ideal.Quotient.mk J.1 f))).comp
+theorem spfAwayMapOn_comp_algebraMap (f : A) {I J : SpfIndex A P} (h : I.val ≤ J.val) :
+    (spfAwayMapOn A f h).comp (algebraMap (A ⧸ I.val)
+        (Localization.Away (Ideal.Quotient.mk I.val f)))
+      = (algebraMap (A ⧸ J.val) (Localization.Away (Ideal.Quotient.mk J.val f))).comp
           (Ideal.Quotient.factor h) :=
   IsLocalization.map_comp _
 
@@ -200,9 +203,9 @@ omit [IsTopologicalRing A] in
 the quotients: `(A/I)_f ← A/I → A/J → (A/J)_f` is `A/I → A/J → (A/J)_f`.
 
 The ideals-of-definition case of `spfAwayMapOn_comp_algebraMap`. -/
-theorem spfAwayMap_comp_algebraMap (f : A) {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
-    (spfAwayMap A f h).comp (algebraMap (A ⧸ I.1) (Localization.Away (Ideal.Quotient.mk I.1 f)))
-      = (algebraMap (A ⧸ J.1) (Localization.Away (Ideal.Quotient.mk J.1 f))).comp
+theorem spfAwayMap_comp_algebraMap (f : A) {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
+    (spfAwayMap A f h).comp (algebraMap (A ⧸ I.val) (Localization.Away (Ideal.Quotient.mk I.val f)))
+      = (algebraMap (A ⧸ J.val) (Localization.Away (Ideal.Quotient.mk J.val f))).comp
           (Ideal.Quotient.factor h) :=
   spfAwayMapOn_comp_algebraMap (A := A) (P := IsIdealOfDefinition) (f := f) (I := I) (J := J)
     (h := h)
@@ -210,8 +213,8 @@ theorem spfAwayMap_comp_algebraMap (f : A) {I J : IdealsOfDefinition A} (h : I.1
 omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The transition map of the inverse system of localizations along `I ⊆ I` is the identity. -/
 theorem spfAwayMapOn_self (f : A) (I : SpfIndex A P) :
-    spfAwayMapOn A f (le_refl I.1) = RingHom.id _ :=
-  IsLocalization.ringHom_ext (Submonoid.powers (Ideal.Quotient.mk I.1 f)) (by
+    spfAwayMapOn A f (le_refl I.val) = RingHom.id _ :=
+  IsLocalization.ringHom_ext (Submonoid.powers (Ideal.Quotient.mk I.val f)) (by
     rw [spfAwayMapOn_comp_algebraMap, RingHom.id_comp, Ideal.Quotient.factor_self, RingHom.comp_id])
 
 omit [IsTopologicalRing A] in
@@ -219,14 +222,14 @@ omit [IsTopologicalRing A] in
 
 The ideals-of-definition case of `spfAwayMapOn_self`. -/
 theorem spfAwayMap_self (f : A) (I : IdealsOfDefinition A) :
-    spfAwayMap A f (le_refl I.1) = RingHom.id _ :=
+    spfAwayMap A f (le_refl I.val) = RingHom.id _ :=
   spfAwayMapOn_self (A := A) (P := IsIdealOfDefinition) (f := f) (I := I)
 
 omit [TopologicalSpace A] [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The transition maps of the inverse system of localizations compose. -/
-theorem spfAwayMapOn_comp (f : A) {I J K : SpfIndex A P} (h : I.1 ≤ J.1) (h' : J.1 ≤ K.1) :
+theorem spfAwayMapOn_comp (f : A) {I J K : SpfIndex A P} (h : I.val ≤ J.val) (h' : J.val ≤ K.val) :
     (spfAwayMapOn A f h').comp (spfAwayMapOn A f h) = spfAwayMapOn A f (h.trans h') :=
-  IsLocalization.ringHom_ext (Submonoid.powers (Ideal.Quotient.mk I.1 f)) (by
+  IsLocalization.ringHom_ext (Submonoid.powers (Ideal.Quotient.mk I.val f)) (by
     rw [RingHom.comp_assoc, spfAwayMapOn_comp_algebraMap, ← RingHom.comp_assoc,
       spfAwayMapOn_comp_algebraMap, RingHom.comp_assoc, Ideal.Quotient.factor_comp,
       spfAwayMapOn_comp_algebraMap])
@@ -235,17 +238,18 @@ omit [IsTopologicalRing A] in
 /-- The transition maps of the inverse system of localizations compose.
 
 The ideals-of-definition case of `spfAwayMapOn_comp`. -/
-theorem spfAwayMap_comp (f : A) {I J K : IdealsOfDefinition A} (h : I.1 ≤ J.1) (h' : J.1 ≤ K.1) :
+theorem spfAwayMap_comp (f : A) {I J K : IdealsOfDefinition A} (h : I.val ≤
+    J.val) (h' : J.val ≤ K.val) :
     (spfAwayMap A f h').comp (spfAwayMap A f h) = spfAwayMap A f (h.trans h') :=
   spfAwayMapOn_comp (A := A) (P := IsIdealOfDefinition) (f := f) (I := I) (J := J) (K := K) (h := h)
     (h' := h')
 
 /-- On sections over `D(f) ∩ Spf A` the transition map of the inverse system defining `𝒪_{Spf A}`
 is the localization of the surjection `A/I → A/J`. -/
-theorem spfTransitionOn_app_spfBasicOpen (f : A) {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
+theorem spfTransitionOn_app_spfBasicOpen (f : A) {I J : SpfIndex A P} (h : I.val ≤ J.val) :
     ((spfTransitionOn A h).app (op (spfBasicOpen A f))).hom
-      = IsLocalization.map (M := Submonoid.powers (Ideal.Quotient.mk I.1 f))
-          (T := Submonoid.powers (Ideal.Quotient.mk J.1 f)) _ (Ideal.Quotient.factor h)
+      = IsLocalization.map (M := Submonoid.powers (Ideal.Quotient.mk I.val f))
+          (T := Submonoid.powers (Ideal.Quotient.mk J.val f)) _ (Ideal.Quotient.factor h)
           (Submonoid.powers_le.2 (Submonoid.mem_powers _)) :=
   StructureSheaf.comap_basicOpen _ _
 
@@ -253,10 +257,10 @@ theorem spfTransitionOn_app_spfBasicOpen (f : A) {I J : SpfIndex A P} (h : I.1 �
 is the localization of the surjection `A/I → A/J`.
 
 The ideals-of-definition case of `spfTransitionOn_app_spfBasicOpen`. -/
-theorem spfTransition_app_spfBasicOpen (f : A) {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
+theorem spfTransition_app_spfBasicOpen (f : A) {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
     ((spfTransition A h).app (op (spfBasicOpen A f))).hom
-      = IsLocalization.map (M := Submonoid.powers (Ideal.Quotient.mk I.1 f))
-          (T := Submonoid.powers (Ideal.Quotient.mk J.1 f)) _ (Ideal.Quotient.factor h)
+      = IsLocalization.map (M := Submonoid.powers (Ideal.Quotient.mk I.val f))
+          (T := Submonoid.powers (Ideal.Quotient.mk J.val f)) _ (Ideal.Quotient.factor h)
           (Submonoid.powers_le.2 (Submonoid.mem_powers _)) :=
   spfTransitionOn_app_spfBasicOpen (A := A) (P := IsIdealOfDefinition) (f := f) (I := I) (J := J)
     (h := h)
@@ -264,10 +268,10 @@ theorem spfTransition_app_spfBasicOpen (f : A) {I J : IdealsOfDefinition A} (h :
 /-- The transition map of `𝒪_{Spf A}` on sections over `D(f) ∩ Spf A` is compatible with the maps
 from the quotients by the ideals of definition. -/
 theorem spfTransitionOn_app_spfBasicOpen_comp_algebraMap (f : A) {I J : SpfIndex A P}
-    (h : I.1 ≤ J.1) :
+    (h : I.val ≤ J.val) :
     ((spfTransitionOn A h).app (op (spfBasicOpen A f))).hom.comp
-        (algebraMap (A ⧸ I.1) ((spfComponentOn A I).obj (op (spfBasicOpen A f))))
-      = (algebraMap (A ⧸ J.1) ((spfComponentOn A J).obj (op (spfBasicOpen A f)))).comp
+        (algebraMap (A ⧸ I.val) ((spfComponentOn A I).obj (op (spfBasicOpen A f))))
+      = (algebraMap (A ⧸ J.val) ((spfComponentOn A J).obj (op (spfBasicOpen A f)))).comp
           (Ideal.Quotient.factor h) := by
   rw [spfTransitionOn_app_spfBasicOpen]
   exact IsLocalization.map_comp _
@@ -277,10 +281,10 @@ from the quotients by the ideals of definition.
 
 The ideals-of-definition case of `spfTransitionOn_app_spfBasicOpen_comp_algebraMap`. -/
 theorem spfTransition_app_spfBasicOpen_comp_algebraMap (f : A) {I J : IdealsOfDefinition A}
-    (h : I.1 ≤ J.1) :
+    (h : I.val ≤ J.val) :
     ((spfTransition A h).app (op (spfBasicOpen A f))).hom.comp
-        (algebraMap (A ⧸ I.1) ((spfComponent A I).obj (op (spfBasicOpen A f))))
-      = (algebraMap (A ⧸ J.1) ((spfComponent A J).obj (op (spfBasicOpen A f)))).comp
+        (algebraMap (A ⧸ I.val) ((spfComponent A I).obj (op (spfBasicOpen A f))))
+      = (algebraMap (A ⧸ J.val) ((spfComponent A J).obj (op (spfBasicOpen A f)))).comp
           (Ideal.Quotient.factor h) :=
   spfTransitionOn_app_spfBasicOpen_comp_algebraMap (A := A) (P := IsIdealOfDefinition) (f := f)
     (I := I) (J := J) (h := h)
@@ -288,31 +292,31 @@ theorem spfTransition_app_spfBasicOpen_comp_algebraMap (f : A) {I J : IdealsOfDe
 /-- The identification of the sections of `𝒪_λ` over `D(f) ∩ Spf A` with the localization
 `(A/I_λ)_f`, as an isomorphism of `A/I_λ`-algebras. -/
 noncomputable def spfAwayEquivOn (f : A) (I : SpfIndex A P) :
-    ((spfComponentOn A I).obj (op (spfBasicOpen A f))) ≃ₐ[A ⧸ I.1]
-      Localization.Away (Ideal.Quotient.mk I.1 f) :=
-  IsLocalization.algEquiv (Submonoid.powers (Ideal.Quotient.mk I.1 f)) _ _
+    ((spfComponentOn A I).obj (op (spfBasicOpen A f))) ≃ₐ[A ⧸ I.val]
+      Localization.Away (Ideal.Quotient.mk I.val f) :=
+  IsLocalization.algEquiv (Submonoid.powers (Ideal.Quotient.mk I.val f)) _ _
 
 /-- The identification of the sections of `𝒪_λ` over `D(f) ∩ Spf A` with the localization
 `(A/I_λ)_f`, as an isomorphism of `A/I_λ`-algebras.
 
 The ideals-of-definition case of `spfAwayEquivOn`. -/
 @[reducible] noncomputable def spfAwayEquiv (f : A) (I : IdealsOfDefinition A) :
-    ((spfComponent A I).obj (op (spfBasicOpen A f))) ≃ₐ[A ⧸ I.1]
-      Localization.Away (Ideal.Quotient.mk I.1 f) :=
+    ((spfComponent A I).obj (op (spfBasicOpen A f))) ≃ₐ[A ⧸ I.val]
+      Localization.Away (Ideal.Quotient.mk I.val f) :=
   spfAwayEquivOn (A := A) (P := IsIdealOfDefinition) (f := f) (I := I)
 
 /-- The identifications of the sections of the `𝒪_λ` over `D(f) ∩ Spf A` with the localizations
 `(A/I_λ)_f` are compatible with the transition maps of the two inverse systems. -/
-theorem spfAwayEquivOn_naturality (f : A) {I J : SpfIndex A P} (h : I.1 ≤ J.1) :
+theorem spfAwayEquivOn_naturality (f : A) {I J : SpfIndex A P} (h : I.val ≤ J.val) :
     (spfAwayMapOn A f h).comp (spfAwayEquivOn A f I).toRingEquiv.toRingHom
       = (spfAwayEquivOn A f J).toRingEquiv.toRingHom.comp
           ((spfTransitionOn A h).app (op (spfBasicOpen A f))).hom :=
   have key (K : SpfIndex A P) :
       (spfAwayEquivOn A f K).toRingEquiv.toRingHom.comp
-          (algebraMap (A ⧸ K.1) ((spfComponentOn A K).obj (op (spfBasicOpen A f))))
-        = algebraMap (A ⧸ K.1) (Localization.Away (Ideal.Quotient.mk K.1 f)) :=
+          (algebraMap (A ⧸ K.val) ((spfComponentOn A K).obj (op (spfBasicOpen A f))))
+        = algebraMap (A ⧸ K.val) (Localization.Away (Ideal.Quotient.mk K.val f)) :=
     (spfAwayEquivOn A f K).toAlgHom.comp_algebraMap
-  IsLocalization.ringHom_ext (Submonoid.powers (Ideal.Quotient.mk I.1 f)) (by
+  IsLocalization.ringHom_ext (Submonoid.powers (Ideal.Quotient.mk I.val f)) (by
     rw [RingHom.comp_assoc, RingHom.comp_assoc, key I,
       spfTransitionOn_app_spfBasicOpen_comp_algebraMap, ← RingHom.comp_assoc, key J,
       spfAwayMapOn_comp_algebraMap])
@@ -321,7 +325,7 @@ theorem spfAwayEquivOn_naturality (f : A) {I J : SpfIndex A P} (h : I.1 ≤ J.1)
 `(A/I_λ)_f` are compatible with the transition maps of the two inverse systems.
 
 The ideals-of-definition case of `spfAwayEquivOn_naturality`. -/
-theorem spfAwayEquiv_naturality (f : A) {I J : IdealsOfDefinition A} (h : I.1 ≤ J.1) :
+theorem spfAwayEquiv_naturality (f : A) {I J : IdealsOfDefinition A} (h : I.val ≤ J.val) :
     (spfAwayMap A f h).comp (spfAwayEquiv A f I).toRingEquiv.toRingHom
       = (spfAwayEquiv A f J).toRingEquiv.toRingHom.comp
           ((spfTransition A h).app (op (spfBasicOpen A f))).hom :=
@@ -333,10 +337,10 @@ omit [IsTopologicalRing A] [IsWeakIdealSystem A P] in
 /-- The localization `(A/I)_f` of a quotient by an ideal of definition, as a discrete topological
 ring: the terms of the inverse system whose limit is the source's ring `A_{\{f\}}`. -/
 def spfAwayObjOn (f : A) (I : SpfIndex A P) : TopCommRingCat.{u} :=
-  letI : TopologicalSpace (Localization.Away (Ideal.Quotient.mk I.1 f)) := ⊥
-  letI : DiscreteTopology (Localization.Away (Ideal.Quotient.mk I.1 f)) :=
+  letI : TopologicalSpace (Localization.Away (Ideal.Quotient.mk I.val f)) := ⊥
+  letI : DiscreteTopology (Localization.Away (Ideal.Quotient.mk I.val f)) :=
     discreteTopology_bot _
-  TopCommRingCat.of (Localization.Away (Ideal.Quotient.mk I.1 f))
+  TopCommRingCat.of (Localization.Away (Ideal.Quotient.mk I.val f))
 
 /-- The localization `(A/I)_f` of a quotient by an ideal of definition, as a discrete topological
 ring: the terms of the inverse system whose limit is the source's ring `A_{\{f\}}`.

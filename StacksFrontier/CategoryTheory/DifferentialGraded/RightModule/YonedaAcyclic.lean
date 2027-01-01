@@ -127,8 +127,9 @@ theorem subsingleton_hom_yonedaObjK_iff (M : (rightModuleCategory.{v} C).K) (X :
     exact hcong.symm
   · intro H
     refine ⟨fun α β => Quotient.inductionOn₂ α β fun f g => Quotient.sound ?_⟩
-    obtain ⟨b, hb⟩ := H (yonedaEval M X 0 f.1 - yonedaEval M X 0 g.1) (by
-      rw [M.d_sub, (homD_eq_zero_iff M X f.1).1 f.2, (homD_eq_zero_iff M X g.1).1 g.2, sub_zero])
+    obtain ⟨b, hb⟩ := H (yonedaEval M X 0 f.val - yonedaEval M X 0 g.val) (by
+      rw [M.d_sub, (homD_eq_zero_iff M X f.val).1 f.property,
+          (homD_eq_zero_iff M X g.val).1 g.property, sub_zero])
     refine ⟨(yonedaEval M X (-1)).symm b, (yonedaEval M X 0).injective ?_⟩
     rw [map_sub, yonedaEval_dPrime M X e,
       LinearEquiv.apply_symm_apply]

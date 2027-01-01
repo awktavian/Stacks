@@ -46,7 +46,7 @@ theorem relativeProjBaseChangeHom_comp_relativeProjπ :
 and `v` of `X'` with `u ∘ k = g ∘ v`, the composite `v^*(g^*𝒜) ≅ (g v)^*𝒜 ≅ k^*(u^*𝒜)` of
 `AlgebraicGeometry.Space.pullbackPointHom` and the restriction along `k`. -/
 abbrev baseChangeAlgebraHom {U V : BigFppfOver s.site s.base s.containsBase} (k : V ⟶ U)
-    (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ X'.1)
+    (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ X'.obj)
     (hv : yoneda.map k ≫ u = v ≫ g.hom) :=
   GradedAlgebraRestriction.ComapHom.compRestrict (Â := s.shrink.pointAlgebra)
     (Â' := (s.pullback g).shrink.pointAlgebra) (ρ₁ := s.quadrupleRestriction)
@@ -54,7 +54,7 @@ abbrev baseChangeAlgebraHom {U V : BigFppfOver s.site s.base s.containsBase} (k 
 
 /-- The comparison of the restricted algebras along `k` and `g` is invertible in every degree. -/
 theorem isIso_baseChangeAlgebraHom_app {U V : BigFppfOver s.site s.base s.containsBase}
-    (k : V ⟶ U) (u : yoneda.obj U ⟶ s.space.1) (v : yoneda.obj V ⟶ X'.1)
+    (k : V ⟶ U) (u : yoneda.obj U ⟶ s.space.obj) (v : yoneda.obj V ⟶ X'.obj)
     (hv : yoneda.map k ≫ u = v ≫ g.hom) (n : ℤ) :
     IsIso ((s.baseChangeAlgebraHom g k u v hv).app n) :=
   GradedAlgebraRestriction.ComapHom.isIso_compRestrict_app _ _ _ _ _ n
@@ -63,7 +63,7 @@ theorem isIso_baseChangeAlgebraHom_app {U V : BigFppfOver s.site s.base s.contai
 identification `Proj_V(v^*g^*𝒜) ≅ Proj_V(k^*u^*𝒜)` followed by the base-change morphism of
 Tag 01O3.** -/
 theorem toScheme_map_eq_of_liesOverAlong {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {k : V ⟶ U}
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     {y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -86,7 +86,7 @@ theorem toScheme_map_eq_of_liesOverAlong {U V : BigFppfOver s.site s.base s.cont
 two relative homogeneous spectra. -/
 theorem toScheme_map_comp_toBase_of_liesOverAlong
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {k : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {k : V ⟶ U}
     {y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
       (s.relativeProjBaseChangeHom g) y k) :
@@ -104,7 +104,7 @@ theorem toScheme_map_comp_toBase_of_liesOverAlong
 /-- A morphism of base changes of `P'` and `P`, read on the relative homogeneous spectra, commutes
 with `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 theorem map_comp_toRelativeProj_baseChange {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj}
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map y ≫ s.toRelativeProj U u =
       (s.pullback g).toRelativeProj V v ≫
@@ -118,7 +118,7 @@ theorem map_comp_toRelativeProj_baseChange {U V : BigFppfOver s.site s.base s.co
 identification of the restricted algebras and the base-change morphism, transported along the
 squares of `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`. -/
 def baseChangeTwistSheafIso {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -148,7 +148,7 @@ def baseChangeTwistSheafIso {U V : BigFppfOver s.site s.base s.containsBase}
 /-- **The comparison of the twists `𝒪(n)` along a morphism of base changes lying over `k` and
 `h`**, `y^*𝒪_{U ×_X P}(n) ≅ 𝒪_{V ×_{X'} P'}(n)`, as an isomorphism of quasi-coherent modules. -/
 def baseChangeTwistPieceComparison {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} (k : V ⟶ U)
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} (k : V ⟶ U)
     (hv : yoneda.map k ≫ u = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
     (hy : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -163,7 +163,7 @@ def baseChangeTwistPieceComparison {U V : BigFppfOver s.site s.base s.containsBa
 /-- The comparison of twists depends on the morphism of base changes only through its value. -/
 theorem quasicoherentPullbackEqToHom_comp_baseChangeTwistPieceComparison_hom
     {U V : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {k₁ k₂ : V ⟶ U}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {k₁ k₂ : V ⟶ U}
     {hv₁ : yoneda.map k₁ ≫ u = v ≫ g.hom} {hv₂ : yoneda.map k₂ ≫ u = v ≫ g.hom}
     {y₁ y₂ : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u}
     {hy₁ : (s.pullback g).relativeProjPoints.LiesOverAlong s.relativeProjPoints
@@ -183,7 +183,7 @@ theorem quasicoherentPullbackEqToHom_comp_baseChangeTwistPieceComparison_hom
 is the comparison of twists of `P` along `x`, pulled back along `y` and contracted, followed by
 the comparison along `y`. -/
 theorem baseChangeTwistSheafIso_comp_liesOver {U V W : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {w : yoneda.obj W ⟶ s.space.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {w : yoneda.obj W ⟶ s.space.obj}
     (k : V ⟶ U) (k₀ : U ⟶ W) (hv : yoneda.map k ≫ u = v ≫ g.hom) (hu : yoneda.map k₀ ≫ w = u)
     (hv' : yoneda.map (k ≫ k₀) ≫ w = v ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
@@ -247,7 +247,7 @@ theorem baseChangeTwistSheafIso_comp_liesOver {U V W : BigFppfOver s.site s.base
 is the comparison along `y`, pulled back along `x'` and contracted, followed by the comparison of
 twists of `P'` along `x'`. -/
 theorem baseChangeTwistSheafIso_liesOver_comp {U V V' : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {v : yoneda.obj V ⟶ X'.1} {v' : yoneda.obj V' ⟶ X'.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {v : yoneda.obj V ⟶ X'.obj} {v' : yoneda.obj V' ⟶ X'.obj}
     (k : V ⟶ U) (k' : V' ⟶ V) (hv : yoneda.map k ≫ u = v ≫ g.hom) (hw : yoneda.map k' ≫ v = v')
     (hv' : yoneda.map (k' ≫ k) ≫ u = v' ≫ g.hom)
     (y : (s.pullback g).relativeProjPoints.fibre V v ⟶ s.relativeProjPoints.fibre U u)
@@ -348,8 +348,8 @@ lying over `kt, ks` and `kt'', ks''`, and morphisms `yU`, `yR` lying over `ℓ`,
 compatible with the projections. -/
 theorem schemePairTransition_twistPieceComparison_baseChange
     {U R U'' R'' : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {r : yoneda.obj R ⟶ s.space.1}
-    {u'' : yoneda.obj U'' ⟶ X'.1} {r'' : yoneda.obj R'' ⟶ X'.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {r : yoneda.obj R ⟶ s.space.obj}
+    {u'' : yoneda.obj U'' ⟶ X'.obj} {r'' : yoneda.obj R'' ⟶ X'.obj}
     (kt ks : R ⟶ U) (hrt : yoneda.map kt ≫ u = r) (hrs : yoneda.map ks ≫ u = r)
     (tR sR : s.relativeProjPoints.fibre R r ⟶ s.relativeProjPoints.fibre U u)
     (htR : s.relativeProjPoints.LiesOver tR kt) (hsR : s.relativeProjPoints.LiesOver sR ks)
@@ -451,8 +451,8 @@ over the site of `X` and the two transitions given as morphisms equal to the com
 comparisons of twists: the form in which it is instantiated at the presentations. -/
 theorem schemePairTransition_baseChangeTwistPieceComparison_of_eq
     {U R U'' R'' : BigFppfOver s.site s.base s.containsBase}
-    {u : yoneda.obj U ⟶ s.space.1} {r : yoneda.obj R ⟶ s.space.1}
-    {u'' : yoneda.obj U'' ⟶ X'.1} {r'' : yoneda.obj R'' ⟶ X'.1}
+    {u : yoneda.obj U ⟶ s.space.obj} {r : yoneda.obj R ⟶ s.space.obj}
+    {u'' : yoneda.obj U'' ⟶ X'.obj} {r'' : yoneda.obj R'' ⟶ X'.obj}
     (kt ks : R ⟶ U) (hrt : yoneda.map kt ≫ u = r) (hrs : yoneda.map ks ≫ u = r)
     (tR sR : s.relativeProjPoints.fibre R r ⟶ s.relativeProjPoints.fibre U u)
     (htR : s.relativeProjPoints.LiesOver tR kt) (hsR : s.relativeProjPoints.LiesOver sR ks)

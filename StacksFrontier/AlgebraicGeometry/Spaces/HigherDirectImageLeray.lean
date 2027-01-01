@@ -45,11 +45,13 @@ forgetting the module structure is exact, so it commutes with the right derived 
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -86,19 +88,19 @@ right derived functors of `Γ(Y, b_* −)` vanish at `a_*𝓘`.
 In abelian groups `Γ(Y, b_* −)` is `Γ(X₂, −)`, and `a_*𝓘` is acyclic for global sections on `X₂`
 by Stacks 072Z and Stacks 0731 (3). -/
 theorem acyclic_pushforwardGlobalSections_modulePushforward_of_injective (a : X₁ ⟶ X₂)
-    (b : X₂ ⟶ Y) (Z : Modules.{u, u} B S hS X₁.1 X₁.2) [Injective Z] :
-    have := enoughInjectives_modules B S hS X₂.1 X₂.2
+    (b : X₂ ⟶ Y) (Z : Modules.{u, u} B S hS X₁.obj X₁.property) [Injective Z] :
+    have := enoughInjectives_modules B S hS X₂.obj X₂.property
     Stacks.RightDerivedComp.acyclic (modulePushforward B S hS b ⋙
       globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
       ((modulePushforward B S hS a).obj Z) := by
   intro _ n hn
-  have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
+  have := hasInjectiveResolutions_modules B S hS X₂.obj X₂.property
   have := modulePushforward_additive B S hS b
   let T := modulePushforward B S hS b ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
   let Γ₂ := globalSectionsFunctor.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.obj X₂.property).O))
   have h₀ : IsZero ((forget₂ _ AddCommGrpCat.{u + 1}).obj
       ((Γ₂.rightDerived n).obj ((modulePushforward B S hS a).obj Z))) :=
     Functor.map_isZero _
@@ -115,31 +117,32 @@ theorem acyclic_pushforwardGlobalSections_modulePushforward_of_injective (a : X�
 
 as `Γ(Y, 𝒪_Y)`-modules, in every degree. -/
 def pushforwardGlobalSectionsRightDerivedCompIso (a : X₁ ⟶ X₂) (b : X₂ ⟶ Y)
-    (N : Modules.{u, u} B S hS X₁.1 X₁.2)
+    (N : Modules.{u, u} B S hS X₁.obj X₁.property)
     (hN : ∀ q, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
+      have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
       IsZero (((modulePushforward B S hS a).rightDerived q).obj N)) (p : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
-    have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
+    have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
+    have := hasInjectiveResolutions_modules B S hS X₂.obj X₂.property
     ((modulePushforward B S hS (a ≫ b) ⋙ globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived p).obj N ≅
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived p).obj N ≅
       ((modulePushforward B S hS b ⋙ globalSectionsFunctor.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived p).obj
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived p).obj
         ((modulePushforward B S hS a).obj N) :=
-  have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
-  have := enoughInjectives_modules B S hS X₂.1 X₂.2
+  have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
+  have := enoughInjectives_modules B S hS X₂.obj X₂.property
   have := modulePushforward_additive B S hS a
   have := modulePushforward_additive B S hS b
   have := modulePushforward_additive B S hS (a ≫ b)
-  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.1 Y.2
+  have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS Y.obj Y.property
   (Functor.rightDerivedIsoOfNatIso
       (Functor.isoWhiskerRight (modulePushforwardCompIso B S hS a b).symm _ ≪≫
         Functor.associator _ _ _) p).app N ≪≫
     Stacks.RightDerivedComp.objIsoOfAcyclicImage (modulePushforward B S hS a)
       (modulePushforward B S hS b ⋙ globalSectionsFunctor.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) hN
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) hN
       (fun Z _ => acyclic_pushforwardGlobalSections_modulePushforward_of_injective B S hS a b Z) p
 
 /-! ### Cohomology read as sections over a terminal chart
@@ -152,7 +155,7 @@ verbatim in that reading. -/
 
 section TerminalChart
 
-variable {W : SmallEtale B S hS Y.1} (hW : IsTerminal W)
+variable {W : SmallEtale B S hS Y.obj} (hW : IsTerminal W)
 
 include hW in
 /-- **The direct image of an injective module is acyclic for sections over a terminal chart of
@@ -162,17 +165,17 @@ through the identification of global sections on `Y` with sections over the term
 `Stacks.Cohomology.SiteModules.globalSectionsFunctorForgetIsoEvaluation`, on underlying abelian
 groups. -/
 theorem acyclic_pushforwardEvaluation_modulePushforward_of_injective (a : X₁ ⟶ X₂)
-    (b : X₂ ⟶ Y) (Z : Modules.{u, u} B S hS X₁.1 X₁.2) [Injective Z] :
-    have := enoughInjectives_modules B S hS X₂.1 X₂.2
+    (b : X₂ ⟶ Y) (Z : Modules.{u, u} B S hS X₁.obj X₁.property) [Injective Z] :
+    have := enoughInjectives_modules B S hS X₂.obj X₂.property
     Stacks.RightDerivedComp.acyclic (modulePushforward B S hS b ⋙
       SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
         (Opposite.op W))
       ((modulePushforward B S hS a).obj Z) := by
   intro _ n hn
-  have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
+  have := hasInjectiveResolutions_modules B S hS X₂.obj X₂.property
   have := modulePushforward_additive B S hS b
-  let O := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+  let O := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
   have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
   let T := modulePushforward B S hS b ⋙ SheafOfModules.evaluation O (Opposite.op W)
   let T' := modulePushforward B S hS b ⋙ globalSectionsFunctor.{u + 1, u, u, u} O
@@ -195,18 +198,18 @@ sections over a terminal chart `W` of `Y`: on underlying abelian groups the two 
 (`Stacks.Cohomology.SiteModules.globalSectionsFunctorForgetIsoEvaluation`), and forgetting is
 exact. -/
 theorem isZero_rightDerived_evaluation_of_isZero_rightDerived_globalSectionsFunctor
-    (K : Modules.{u, u} B S hS Y.1 Y.2) (n : ℕ)
-    (h : have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
+    (K : Modules.{u, u} B S hS Y.obj Y.property) (n : ℕ)
+    (h : have := hasInjectiveResolutions_modules B S hS Y.obj Y.property
       IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))).rightDerived n).obj K)) :
-    have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).rightDerived n).obj K)) :
+    have := hasInjectiveResolutions_modules B S hS Y.obj Y.property
     IsZero (((SheafOfModules.evaluation
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
         (Opposite.op W)).rightDerived
         n).obj K) := by
-  have := hasInjectiveResolutions_modules B S hS Y.1 Y.2
-  let O := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+  have := hasInjectiveResolutions_modules B S hS Y.obj Y.property
+  let O := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
   have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
   let G := forget₂ (ModuleCat.{u} (O.obj.obj (Opposite.op W))) AddCommGrpCat.{u} ⋙
     AddCommGrpCat.uliftFunctor.{u + 1, u}
@@ -225,34 +228,34 @@ an `𝒪_{X₁}`-module `𝓝` with `R^q a_*𝓝 = 0` for every `q > 0`,
 
 as `𝒪_Y(W)`-modules, in every degree. -/
 def pushforwardEvaluationRightDerivedCompIso (a : X₁ ⟶ X₂) (b : X₂ ⟶ Y)
-    (N : Modules.{u, u} B S hS X₁.1 X₁.2)
+    (N : Modules.{u, u} B S hS X₁.obj X₁.property)
     (hN : ∀ q, 0 < q →
-      have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
+      have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
       IsZero (((modulePushforward B S hS a).rightDerived q).obj N)) (p : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
-    have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
+    have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
+    have := hasInjectiveResolutions_modules B S hS X₂.obj X₂.property
     ((modulePushforward B S hS (a ≫ b) ⋙ SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           (Opposite.op W)).rightDerived
         p).obj N ≅
       ((modulePushforward B S hS b ⋙ SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           (Opposite.op W)).rightDerived
         p).obj ((modulePushforward B S hS a).obj N) :=
-  have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
-  have := enoughInjectives_modules B S hS X₂.1 X₂.2
+  have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
+  have := enoughInjectives_modules B S hS X₂.obj X₂.property
   have := modulePushforward_additive B S hS a
   have := modulePushforward_additive B S hS b
   have := modulePushforward_additive B S hS (a ≫ b)
   have : (SheafOfModules.evaluation
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
       (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
   (Functor.rightDerivedIsoOfNatIso
       (Functor.isoWhiskerRight (modulePushforwardCompIso B S hS a b).symm _ ≪≫
         Functor.associator _ _ _) p).app N ≪≫
     Stacks.RightDerivedComp.objIsoOfAcyclicImage (modulePushforward B S hS a)
       (modulePushforward B S hS b ⋙ SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
         (Opposite.op W)) hN
       (fun Z _ => acyclic_pushforwardEvaluation_modulePushforward_of_injective B S hS hW a b Z) p
 
@@ -266,37 +269,38 @@ target.**  If every higher direct image `R^q f_*𝓕` is acyclic for sections ov
 as `𝒪_Y(W)`-modules.  Applying `f_*` to an injective resolution of `𝓕` gives a complex whose
 cohomology is `R^• f_*𝓕` and whose terms are acyclic for `Γ(W, −)`, by Stacks 072Z, and a left
 exact functor commutes with the cohomology of such a complex. -/
-def evaluationRightDerivedIso (f : X₁ ⟶ Y) (F : Modules.{u, u} B S hS X₁.1 X₁.2)
+def evaluationRightDerivedIso (f : X₁ ⟶ Y) (F : Modules.{u, u} B S hS X₁.obj X₁.property)
     (hR : ∀ q : ℕ,
-      have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
-      have := enoughInjectives_modules B S hS Y.1 Y.2
+      have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
+      have := enoughInjectives_modules B S hS Y.obj Y.property
       Stacks.RightDerivedComp.acyclic (SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           (Opposite.op W))
         (((modulePushforward B S hS f).rightDerived q).obj F)) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
-    have := enoughInjectives_modules B S hS Y.1 Y.2
+    have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
+    have := enoughInjectives_modules B S hS Y.obj Y.property
     ((modulePushforward B S hS f ⋙ SheafOfModules.evaluation
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O))
             (Opposite.op W)).rightDerived
           n).obj F ≅
       (SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           (Opposite.op W)).obj (((modulePushforward B S hS f).rightDerived n).obj F) :=
-  have := enoughInjectives_modules B S hS X₁.1 X₁.2
-  have := hasInjectiveResolutions_modules B S hS X₁.1 X₁.2
-  have := enoughInjectives_modules B S hS Y.1 Y.2
+  have := enoughInjectives_modules B S hS X₁.obj X₁.property
+  have := hasInjectiveResolutions_modules B S hS X₁.obj X₁.property
+  have := enoughInjectives_modules B S hS Y.obj Y.property
   have := modulePushforward_additive B S hS f
   have : (SheafOfModules.evaluation
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
       (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
   (injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f ⋙
       SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
         (Opposite.op W)) n ≪≫
     Stacks.Cohomology.RightDerivedCoEdge.homologyIsoMapHomologyOfAcyclic
       (SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
         (Opposite.op W))
       (Stacks.RightDerivedComp.mapCocomplex (modulePushforward B S hS f)
         (injectiveResolution F))
@@ -308,7 +312,7 @@ def evaluationRightDerivedIso (f : X₁ ⟶ Y) (F : Modules.{u, u} B S hS X₁.1
       (fun q => Stacks.Cohomology.RightDerivedCoEdge.acyclic_of_iso _
         ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) q) (hR q)) n ≪≫
     (SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
         (Opposite.op W)).mapIso
       ((injectiveResolution F).isoRightDerivedObj (modulePushforward B S hS f) n).symm
 
@@ -321,22 +325,24 @@ sections on `X₂` (`AlgebraicGeometry.Space.globalSectionsModulePushforwardIso`
 `Stacks.Cohomology.SiteModules.globalSectionsFunctorForgetIsoEvaluation`), and forgetting is
 exact. -/
 theorem isZero_rightDerived_pushforwardEvaluation_of_isZero_rightDerived_evaluation
-    (b : X₂ ⟶ Y) {W₂ : SmallEtale B S hS X₂.1} (hW₂ : IsTerminal W₂)
-    (K : Modules.{u, u} B S hS X₂.1 X₂.2) (n : ℕ)
-    (h : have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
+    (b : X₂ ⟶ Y) {W₂ : SmallEtale B S hS X₂.obj} (hW₂ : IsTerminal W₂)
+    (K : Modules.{u, u} B S hS X₂.obj X₂.property) (n : ℕ)
+    (h : have := hasInjectiveResolutions_modules B S hS X₂.obj X₂.property
       IsZero (((SheafOfModules.evaluation
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X₂.obj X₂.property).O))
           (Opposite.op W₂)).rightDerived
           n).obj K)) :
-    have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
+    have := hasInjectiveResolutions_modules B S hS X₂.obj X₂.property
     IsZero (((modulePushforward B S hS b ⋙ SheafOfModules.evaluation
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
         (Opposite.op W)).rightDerived
         n).obj K) := by
-  have := hasInjectiveResolutions_modules B S hS X₂.1 X₂.2
+  have := hasInjectiveResolutions_modules B S hS X₂.obj X₂.property
   have := modulePushforward_additive B S hS b
-  let O := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  let O₂ := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X₂.1 X₂.2).O)
+  let O := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+  let O₂ := (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS X₂.obj X₂.property).O)
   have : (SheafOfModules.evaluation O (Opposite.op W)).Additive := ⟨fun {_ _ _ _} => rfl⟩
   have : (SheafOfModules.evaluation O₂ (Opposite.op W₂)).Additive := ⟨fun {_ _ _ _} => rfl⟩
   let T := modulePushforward B S hS b ⋙ SheafOfModules.evaluation O (Opposite.op W)

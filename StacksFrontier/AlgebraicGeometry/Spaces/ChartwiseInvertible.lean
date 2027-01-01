@@ -47,6 +47,9 @@ is needed, not every étale chart of `X`.
 * [Stacks Project, Tag 0E6R](https://stacks.math.columbia.edu/tag/0E6R)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -62,8 +65,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the site. If every pullback `AlgebraicGeometry.Space.baseChangeModule F Vᵢ cᵢ` is an invertible
 `𝒪_{Vᵢ}`-module, then `F` is invertible. -/
 theorem isInvertibleModule_of_isEtaleCovering_baseChangeModule (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) {I : Type v}
-    (V : I → BigFppfOver B S hS) (c : ∀ i, yoneda.obj (V i) ⟶ X.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) {I : Type v}
+    (V : I → BigFppfOver B S hS) (c : ∀ i, yoneda.obj (V i) ⟶ X.obj)
     (hc : IsEtaleCovering B S hS (fun i ↦ yoneda.obj (V i)) c)
     (h : ∀ i, Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj (V i))
       (baseChangeModule B S hS F (V i) (c i))) :
@@ -83,13 +86,14 @@ theorem isInvertibleModule_of_isEtaleCovering_baseChangeModule (X : AlgebraicSpa
 conclusion spelled as the invertibility hypothesis `hωinv` of
 `CurveFamily.hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of`. -/
 theorem isInvertible_of_isEtaleCovering_baseChangeModule (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) {I : Type v}
-    (V : I → BigFppfOver B S hS) (c : ∀ i, yoneda.obj (V i) ⟶ X.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) {I : Type v}
+    (V : I → BigFppfOver B S hS) (c : ∀ i, yoneda.obj (V i) ⟶ X.obj)
     (hc : IsEtaleCovering B S hS (fun i ↦ yoneda.obj (V i)) c)
     (h : ∀ i, Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj (V i))
       (baseChangeModule B S hS F (V i) (c i))) :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
       F :=
   isInvertibleModule_of_isEtaleCovering_baseChangeModule B S hS X F hF V c hc h
 
@@ -99,7 +103,7 @@ degree `-1`, at `AlgebraicGeometry.Space.affineRelativeDualizingComplex`. -/
 theorem isQuasicoherentOnSite_affineRelativeDualizingSheaf {B : BigFppfSite.{u}}
     {S : Scheme.{u}} {hS : B.Contains S} (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hfp : IsFinitePresentation B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1) :
+    (hY : IsAffineSpace B S hS Y.obj) :
     (affineRelativeDualizingSheaf hZ f hfp hY).IsQuasicoherentOnSite :=
   (affineRelativeDualizingComplex hZ f hfp hY).property (-1)
 

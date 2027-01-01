@@ -93,9 +93,9 @@ cartesian square of `AlgebraicGeometry.Space.ModuleMapSituation.isPullback_baseC
 produces a point of `X ×_Y T' i` above both. -/
 theorem isJointlySurjective_baseChangeMap {I : Type v} {T : D.SchemesOver}
     (T' : I → D.SchemesOver) (g : ∀ i, T' i ⟶ T)
-    (h : IsJointlySurjective B S hS (fun i ↦ ((schemeSpaceFunctor B S hS).obj (T' i).left).1)
+    (h : IsJointlySurjective B S hS (fun i ↦ ((schemeSpaceFunctor B S hS).obj (T' i).left).obj)
       fun i ↦ ((schemeSpaceFunctor B S hS).map (g i).left).hom) :
-    IsJointlySurjective B S hS (fun i ↦ (D.baseChangeSpace (T' i)).1)
+    IsJointlySurjective B S hS (fun i ↦ (D.baseChangeSpace (T' i)).obj)
       fun i ↦ (D.baseChangeMap (g i)).hom := by
   refine (isJointlySurjective_iff B S hS _ _).2 fun x ↦ ?_
   obtain ⟨i, t, ht⟩ := (isJointlySurjective_iff B S hS _ _).1 h

@@ -215,7 +215,7 @@ theorem curveDegree_eq_add_of_shortExact_pushforward [IsProper f] [IsLocallyNoet
   -- the sequence tensored with `E` is again short exact, `E` being flat
   have hfl :=
     @Stacks.InvertibleLocallyFree.finiteLocallyFree_isFiniteLocallyFree_of_isFiniteLocallyFreeOfRank
-      _ _ _ X.presheaf X.ringCatSheaf.2 _ _ E n (by assumption)
+      _ _ _ X.presheaf X.ringCatSheaf.property _ _ E n (by assumption)
   have hflat : Stacks.SheafOfModules.IsFlat
       (C := TopologicalSpace.Opens X.toTopCat)
       (J := Opens.grothendieckTopology X.toTopCat) (O := X.sheaf) E :=

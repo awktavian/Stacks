@@ -1,7 +1,6 @@
 module
 
-public import
-  StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackFlatPseudoCoherent
+public import StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackFlatPseudoCoherent
 public import StacksFrontier.Topology.Sheaves.Cohomology.PerfectComplexes.BasicProperties
 
 /-!
@@ -27,8 +26,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 variable {X Y : AlgebraicGeometry.RingedSpace.{u, u}} (h : X ⟶ Y)
 

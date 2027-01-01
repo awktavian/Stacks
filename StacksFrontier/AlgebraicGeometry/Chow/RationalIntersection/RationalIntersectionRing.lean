@@ -79,7 +79,7 @@ theorem rationalChernCharacterCap_mul_apply_rationalFundamentalClass
         (rationalChernCharacterCap C sX a (rationalFundamentalClass C sX))
         (rationalChernCharacterCap C sX b (rationalFundamentalClass C sX)) := by
   obtain ⟨lo, _, hlo⟩ := id hb
-  rw [rationalChernCharacterCap_mul C sX lo (fun x => (hlo x).1), Module.End.mul_apply,
+  rw [rationalChernCharacterCap_mul C sX lo (fun x => (hlo x).1), mul_apply_eq_comp,
     rationalIntersectionProduct_rationalChernCharacterCap]
 
 /-- **Uniqueness of the product among those making the map of Stacks 0FEY multiplicative**: a
@@ -197,7 +197,7 @@ def rationalChernCharacterAlgEquiv :
         (RationalIntersectionRing.equiv hX hb))
     (by
       change rationalChernCharacterCap C sX 1 (rationalFundamentalClass C sX) = _
-      rw [rationalChernCharacterCap_one, Module.End.one_apply]
+      rw [rationalChernCharacterCap_one, one_apply_eq_self]
       rfl)
     (rationalChernCharacterCap_mul_apply_rationalFundamentalClass hX hb)
 

@@ -56,13 +56,13 @@ theorem locallyOfFiniteType_of_mono_of_subsingleton {V T : Scheme.{u}} (q : V �
   have : Subsingleton (PrimeSpectrum Γ(T, ⊤)) :=
     T.isoSpec.hom.homeomorph.symm.injective.subsingleton
   obtain ⟨p⟩ : Nonempty (PrimeSpectrum Γ(T, ⊤)) := inferInstance
-  have hp : ∃! I : Ideal Γ(T, ⊤), I.IsPrime := ⟨p.asIdeal, p.2, fun I hI ↦
+  have hp : ∃! I : Ideal Γ(T, ⊤), I.IsPrime := ⟨p.asIdeal, p.isPrime, fun I hI ↦
     congrArg PrimeSpectrum.asIdeal (Subsingleton.elim (⟨I, hI⟩ : PrimeSpectrum Γ(T, ⊤)) p)⟩
   have : IsLocalRing Γ(T, ⊤) :=
     (((Ring.krullDimLE_zero_and_isLocalRing_tfae Γ(T, ⊤)).out 2 1 rfl rfl).1 hp).2
   have hm : IsNilpotent (IsLocalRing.maximalIdeal Γ(T, ⊤)) := by
-    rw [← IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top]
-    exact IsArtinianRing.isNilpotent_jacobson_bot
+    rw [← IsLocalRing.ringJacobson_eq_maximalIdeal]
+    exact IsArtinianRing.isNilpotent_jacobson _
   -- the map on global sections is an epimorphism
   have := epi_appTop_of_mono (V.affineCover.f i ≫ q)
   algebraize [φ.hom]

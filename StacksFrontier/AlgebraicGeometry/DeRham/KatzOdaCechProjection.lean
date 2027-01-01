@@ -112,15 +112,6 @@ theorem relSections_add (a : ℕ) (V : X.Opens)
   Stacks.AlgebraicGeometry.AffineOpenDeRham.deRhamFormsPushforwardSections_add (𝟙 X) (f ≫ g) f g
     (Category.id_comp _) a y y'
 
-/-- `formsEquiv q hV a` is given by the isomorphism
-`Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso` of sections of `Ω^a_{X/T}` over
-the affine open `V` with Kähler forms. -/
-theorem formsEquiv_apply {T : Scheme.{u}} [IsAffine T] (q : X ⟶ T) {V : X.Opens}
-    (hV : IsAffineOpen V) (a : ℕ) (l : Γ(Scheme.Hom.relativeDifferentialForms q (a : ℤ), V)) :
-    formsEquiv q hV a l = (Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso q hV
-      (isAffineOpen_top T) (le_preimage_top q V) a).hom l :=
-  rfl
-
 variable [IsAffine Y] [IsAffine S]
 
 /-- **The canonical map `Ω^a_{X/S} ⟶ Ω^a_{X/Y}` on an affine open is the projection of Kähler

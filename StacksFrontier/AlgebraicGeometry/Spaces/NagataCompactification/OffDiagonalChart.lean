@@ -163,7 +163,7 @@ theorem false_of_mem_closure_offDiagonal_of_comp {Y X₁ X₂ U₁ U : (BigFppfO
 section Chart
 
 variable {X Y : AlgebraicSpaces B S hS} {π : X ⟶ Y} {V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {ι : V ⟶ X.1} {ψ : V ⟶ U} {q : U ⟶ Y.1} {j : U₁ ⟶ V}
+  {ι : V ⟶ X.obj} {ψ : V ⟶ U} {q : U ⟶ Y.obj} {j : U₁ ⟶ V}
   {ρ : pullback (j ≫ ψ) (j ≫ ψ) ⟶ pullback π.hom π.hom}
   (hρ₁ : ρ ≫ pullback.fst π.hom π.hom = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
   (hρ₂ : ρ ≫ pullback.snd π.hom π.hom = pullback.snd (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι)
@@ -182,7 +182,7 @@ theorem mem_range_of_mem_closure_offDiagonal_of_mem_range
       pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈ Set.range (pointsMap B S hS V ι)) :
     w ∈ Set.range (pointsMap B S hS _
       (pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h ≫
-        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp))) :=
+        pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp))) :=
   hwV.elim (mem_range_of_mem_closure_offDiagonal_of_fst_mem hρ₁ hρ₂ hV hU hψ hπ hι h hw)
     (mem_range_of_mem_closure_offDiagonal_of_snd_mem hρ₁ hρ₂ hV hU hψ hπ hι h hw)
 
@@ -193,7 +193,7 @@ closure of the image of `K` in `X ×_Y X` with both coordinates in `N` and one o
 in the image of `K`: by Lemma 1 it comes from `V ×_U V`, then from `U₁ ×_U U₁`, on which the map to
 `X ×_Y X` is an embedding. -/
 theorem mem_image_of_mem_closure_image_of_mem_range (hj : IsOpenImmersion B S hS j)
-    {N : Set (points B S hS X.1)}
+    {N : Set (points B S hS X.obj)}
     (hN : N ∩ Set.range (pointsMap B S hS V ι) ⊆ Set.range (pointsMap B S hS U₁ (j ≫ ι)))
     {K : Set (points B S hS (pullback (j ≫ ψ) (j ≫ ψ)))} (hK : IsClosed K)
     (hKΔ : Disjoint K (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ)))))
@@ -207,11 +207,11 @@ theorem mem_image_of_mem_closure_image_of_mem_range (hj : IsOpenImmersion B S hS
   have : Mono j := mono_of_presheaf_isOpenImmersion hj
   have hιinj := pointsMap_injective_of_mono B S hS ι
   let a := pullback.map ψ ψ (ι ≫ π.hom) π.hom (𝟙 V) ι q (by simp [h]) h
-  let j₁ := pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.1) (𝟙 Y.1) (by simp) (by simp)
+  let j₁ := pullback.map (ι ≫ π.hom) π.hom π.hom π.hom ι (𝟙 X.obj) (𝟙 Y.obj) (by simp) (by simp)
   let m := pullback.map (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) (by simp) (by simp)
   have hρ : ρ = m ≫ a ≫ j₁ := eq_pullbackMap_comp_of_fst_snd hρ₁ hρ₂ h
   have : Mono m := mono_pullbackMap (j ≫ ψ) (j ≫ ψ) ψ ψ j j (𝟙 U) _ _
-  have hemb := isEmbedding_pointsMap_pullbackMap_comp B S hS hV hU X.2 Y.2 hψ hπ hι h
+  have hemb := isEmbedding_pointsMap_pullbackMap_comp B S hS hV hU X.property Y.property hψ hπ hι h
   have hmemb : IsOpenEmbedding (pointsMap B S hS _ m) :=
     IsOpenEmbedding.of_continuous_injective_isOpenMap (continuous_pointsMap B S hS _)
       (pointsMap_injective_of_mono B S hS _)
@@ -219,7 +219,7 @@ theorem mem_image_of_mem_closure_image_of_mem_range (hj : IsOpenImmersion B S hS
         (isOpenImmersion_pullbackMap_of_isOpenImmersion j ψ hj))
   have hwO : w ∈ closure (pointsMap B S hS _ ρ ''
       (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ) :=
-    closure_mono (Set.image_mono fun k hk hkΔ => Set.disjoint_left.1 hKΔ hk hkΔ) hw
+    closure_mono (Set.image_mono hKΔ.subset_compl_right) hw
   obtain ⟨v, rfl⟩ :=
     mem_range_of_mem_closure_offDiagonal_of_mem_range hρ₁ hρ₂ hV hU hψ hπ hι h hwO hwV
   have he₁ : (a ≫ j₁) ≫ pullback.fst π.hom π.hom = pullback.fst ψ ψ ≫ ι := by simp [a, j₁]
@@ -250,7 +250,7 @@ no point of the closure of the off-diagonal points of `X₁ ×_Y X₁` has both 
 Then for every closed set `K` of points of `U₁ ×_U U₁` off the diagonal, the image of `K` in
 `X ×_Y X` is closed among the points with both coordinates in `N`. -/
 theorem closure_image_inter_subset_image_of_comp (hj : IsOpenImmersion B S hS j)
-    {X₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π₁ : X₁ ⟶ Y.1} {b : X.1 ⟶ X₁}
+    {X₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π₁ : X₁ ⟶ Y.obj} {b : X.obj ⟶ X₁}
     (hb : b ≫ π₁ = π.hom) {ι₁ : V ⟶ X₁} (hιb : ι ≫ b = ι₁) {R : Set (points B S hS X₁)}
     (hR : ∀ ρ₁ : pullback (j ≫ ψ) (j ≫ ψ) ⟶ pullback π₁ π₁,
       ρ₁ ≫ pullback.fst π₁ π₁ = pullback.fst (j ≫ ψ) (j ≫ ψ) ≫ j ≫ ι₁ →
@@ -259,7 +259,7 @@ theorem closure_image_inter_subset_image_of_comp (hj : IsOpenImmersion B S hS j)
           (Set.range (pointsMap B S hS U₁ (pullback.diagonal (j ≫ ψ))))ᶜ),
         pointsMap B S hS (pullback π₁ π₁) (pullback.fst π₁ π₁) w ∈ R →
         pointsMap B S hS (pullback π₁ π₁) (pullback.snd π₁ π₁) w ∈ R → False)
-    {N : Set (points B S hS X.1)}
+    {N : Set (points B S hS X.obj)}
     (hN : N ∩ Set.range (pointsMap B S hS V ι) ⊆ Set.range (pointsMap B S hS U₁ (j ≫ ι)))
     (hNR : ∀ x ∈ N, x ∉ Set.range (pointsMap B S hS V ι) → pointsMap B S hS _ b x ∈ R)
     {K : Set (points B S hS (pullback (j ≫ ψ) (j ≫ ψ)))} (hK : IsClosed K)
@@ -276,7 +276,7 @@ theorem closure_image_inter_subset_image_of_comp (hj : IsOpenImmersion B S hS j)
       hw₁ hw₂ hwV
   · push Not at hwV
     exact (false_of_mem_closure_offDiagonal_of_comp hb (e₂ := j ≫ ι) (by rw [Category.assoc, hιb])
-      hR hρ₁ hρ₂ (closure_mono (Set.image_mono fun k hk hkΔ => Set.disjoint_left.1 hKΔ hk hkΔ) hw)
+      hR hρ₁ hρ₂ (closure_mono (Set.image_mono hKΔ.subset_compl_right) hw)
       (hNR _ hw₁ hwV.1) (hNR _ hw₂ hwV.2)).elim
 
 end Chart
@@ -284,7 +284,7 @@ end Chart
 section Package
 
 variable {X Y : AlgebraicSpaces B S hS} {π : X ⟶ Y} {V U U₁ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {ι : V ⟶ X.1} {ψ : V ⟶ U} {q : U ⟶ Y.1} {j : U₁ ⟶ V}
+  {ι : V ⟶ X.obj} {ψ : V ⟶ U} {q : U ⟶ Y.obj} {j : U₁ ⟶ V}
 
 /-- **The chart of the repaired gluing step of Stacks 0F4B.** Let `π : X ⟶ Y` be proper over a
 Noetherian `Y`, `ι : V ⟶ X` an open immersion, `ψ : V ⟶ U` proper with `ψ ≫ q = ι ≫ π`, and
@@ -298,13 +298,13 @@ subspace on a closed set `Z ⊆ |U|`. There are a proper `b : X' ⟶ X` (a compo
 * for every closed set `K` of points of `U₁ ×_U U₁` off the diagonal, the image of `K` in
   `X' ×_Y X'` is closed among the points with both coordinates in `N`. -/
 theorem exists_isProper_offDiagonal_chart (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS hZ Y.1)
+    (hπ : IsProper B S hS π.hom) (hYN : IsNoetherian B S hS hZ Y.obj)
     (hV : IsAlgebraicSpace B S hS V) (hU : IsAlgebraicSpace B S hS U)
     (hU₁ : IsAlgebraicSpace B S hS U₁) (hψ : IsProper B S hS ψ) (hι : IsOpenImmersion B S hS ι)
     (hj : IsOpenImmersion B S hS j) (h : ψ ≫ q = ι ≫ π.hom) (hf : IsEtale B S hS (j ≫ ψ))
     (Zs : Set (points B S hS U)) (hZs : IsClosed Zs)
     (hiso : IsIso ((reducedClosedSubspace B S hS U hU Zs hZs).fromPreimage (j ≫ ψ))) :
-    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.1) (N : Set (points B S hS X'.1)),
+    ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X) (ι' : V ⟶ X'.obj) (N : Set (points B S hS X'.obj)),
       IsProper B S hS b.hom ∧ ι' ≫ b.hom = ι ∧ IsOpenImmersion B S hS ι' ∧
       pointsMap B S hS _ b.hom ⁻¹' Set.range (pointsMap B S hS V ι) =
         Set.range (pointsMap B S hS V ι') ∧
@@ -321,7 +321,8 @@ theorem exists_isProper_offDiagonal_chart (hZ : B.Contains (⊤_ Scheme.{u}))
               (pointsMap B S hS _ (pullback.fst π'.hom π'.hom) ⁻¹' N ∩
                 pointsMap B S hS _ (pullback.snd π'.hom π'.hom) ⁻¹' N) ⊆
             pointsMap B S hS _ ρ' '' K := by
-  have hXN : IsNoetherian B S hS hZ X.1 := isNoetherian_of_isProper hZ X.2 Y.2 hYN _ hπ
+  have hXN : IsNoetherian B S hS hZ X.obj :=
+    isNoetherian_of_isProper hZ X.property Y.property hYN _ hπ
   have hjopen : IsOpen (Set.range (pointsMap B S hS U₁ j)) := by
     rw [← Set.image_univ]; exact isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hj _ isOpen_univ
   have hA₁ := isClosed_image_preimage_of_isIso_fromPreimage hV hU hU₁ hψ j Zs hZs hiso
@@ -330,7 +331,8 @@ theorem exists_isProper_offDiagonal_chart (hZ : B.Contains (⊤_ Scheme.{u}))
     exists_isAdmissibleBlowup_disjoint_closure_image hZ hXN hV hι hA₁ hjopen.isClosed_compl
       (Set.disjoint_left.2 fun _ ⟨y, _, hy⟩ h' => h' ⟨y, hy⟩)
   have hπ₀ : IsProper B S hS (b₀ ≫ π).hom :=
-    isProper_comp B S hS X₀.2 X.2 Y.2 _ _ (IsAdmissibleBlowup.isProper B S hS hb₀) hπ
+    isProper_comp B S hS X₀.property X.property Y.property _ _ (IsAdmissibleBlowup.isProper B S
+        hS hb₀) hπ
   have h₀ : ψ ≫ q = ι₀ ≫ (b₀ ≫ π).hom := by
     rw [h, ← hι₀, ObjectProperty.FullSubcategory.comp_hom, Category.assoc]
   -- step R1
@@ -338,19 +340,22 @@ theorem exists_isProper_offDiagonal_chart (hZ : B.Contains (⊤_ Scheme.{u}))
     exists_isAdmissibleBlowup_offDiagonal_separated hZ hπ₀ hYN hV hU hU₁ hψ hι₀o hj h₀ hf Zs hZs
       hiso
   have hπ₁ : IsProper B S hS (β₁ ≫ b₀ ≫ π).hom :=
-    isProper_comp B S hS X₁.2 X₀.2 Y.2 _ _ (IsAdmissibleBlowup.isProper B S hS hβ₁) hπ₀
-  have hX₁N : IsNoetherian B S hS hZ X₁.1 := isNoetherian_of_isProper hZ X₁.2 Y.2 hYN _ hπ₁
+    isProper_comp B S hS X₁.property X₀.property Y.property _ _ (IsAdmissibleBlowup.isProper B S
+        hS hβ₁) hπ₀
+  have hX₁N : IsNoetherian B S hS hZ X₁.obj :=
+    isNoetherian_of_isProper hZ X₁.property Y.property hYN _ hπ₁
   -- step R2
   obtain ⟨X₂, b₂, ι₂, hb₂, hι₂, hι₂o, hpre₂, hdisj₂⟩ :=
     exists_isAdmissibleBlowup_disjoint_closure_boundary hZ hX₁N hV hι₁o isClosed_closure hRc hTR
   have hπ₂ : IsProper B S hS (b₂ ≫ β₁ ≫ b₀ ≫ π).hom :=
-    isProper_comp B S hS X₂.2 X₁.2 Y.2 _ _ (IsAdmissibleBlowup.isProper B S hS hb₂) hπ₁
+    isProper_comp B S hS X₂.property X₁.property Y.property _ _ (IsAdmissibleBlowup.isProper B S
+        hS hb₂) hπ₁
   have : Mono ι₂ := mono_of_presheaf_isOpenImmersion hι₂o
   have hι₂emb : IsOpenEmbedding (pointsMap B S hS V ι₂) :=
     IsOpenEmbedding.of_continuous_injective_isOpenMap (continuous_pointsMap B S hS _)
       (pointsMap_injective_of_mono B S hS ι₂)
       (isOpenMap_pointsMap_of_isOpenImmersion B S hS _ hι₂o)
-  have hpre : ∀ {Xa Xb : AlgebraicSpaces B S hS} (c : Xa ⟶ Xb) {ιa : V ⟶ Xa.1} {ιb : V ⟶ Xb.1},
+  have hpre : ∀ {Xa Xb : AlgebraicSpaces B S hS} (c : Xa ⟶ Xb) {ιa : V ⟶ Xa.obj} {ιb : V ⟶ Xb.obj},
       (∀ A : Set (points B S hS V),
         pointsMap B S hS _ c.hom ⁻¹' (pointsMap B S hS V ιb '' A) = pointsMap B S hS V ιa '' A) →
       pointsMap B S hS _ c.hom ⁻¹' Set.range (pointsMap B S hS V ιb) =
@@ -363,9 +368,10 @@ theorem exists_isProper_offDiagonal_chart (hZ : B.Contains (⊤_ Scheme.{u}))
   have hN₁₂ := inter_range_compl_closure_union_closure_eq (R := R) hι₂emb (hpre b₂ hpre₂)
     hjopen.isClosed_compl
   rw [← hrange] at hN₁₂
-  refine ⟨X₂, b₂ ≫ β₁ ≫ b₀, ι₂, _, isProper_comp B S hS X₂.2 X₁.2 X.2 _ _
+  refine ⟨X₂, b₂ ≫ β₁ ≫ b₀, ι₂, _, isProper_comp B S hS X₂.property X₁.property X.property _ _
       (IsAdmissibleBlowup.isProper B S hS hb₂)
-      (isProper_comp B S hS X₁.2 X₀.2 X.2 _ _ (IsAdmissibleBlowup.isProper B S hS hβ₁)
+      (isProper_comp B S hS X₁.property X₀.property X.property _ _
+          (IsAdmissibleBlowup.isProper B S hS hβ₁)
         (IsAdmissibleBlowup.isProper B S hS hb₀)), ?_, hι₂o, ?_,
     (isClosed_closure.union isClosed_closure).isOpen_compl,
     hN₁₂.symm.subset.trans Set.inter_subset_left, hN₁₂.subset, ?_, ?_⟩

@@ -41,13 +41,13 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y U : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (ρ : U ≅ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) (h : X ⟶ Y)
+  {X Y U : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (ρ : U ≅ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) (h : X ⟶ Y)
 
 /-- **The conormal module of a closed subspace `Z ⊆ X`, on `U ≅ Z`.** -/
 abbrev restrictedConormalModule :
-    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS U.1)
+    SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS U.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj (smallEtaleRingedTopos B S hS U).O) :=
   (etaleRestrictionModule B S hS ρ.hom (isEtale_hom_of_iso B S hS _)).obj
     (conormalModule B S hS X Z)
@@ -55,7 +55,7 @@ abbrev restrictedConormalModule :
 /-- **The extension `0 → 𝒞_{Z/X} → ι⁻¹𝒪_X → 𝒪_Z → 0` of a first order thickening, on `U ≅ Z`**,
 as an extension of `(ρ ≫ ι ≫ h)⁻¹𝒪_Y`-algebras of `𝒪_U`, `ι : Z ⟶ X` the inclusion. -/
 abbrev restrictedFirstOrderExtension :
-    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.1)
+    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS U.obj)
       (structureSharpInverseImage B S hS (ρ.hom ≫ subspaceInclusion B S hS X Z ≫ h))
       (restrictedConormalModule B S hS Z ρ) :=
   (etaleRestrictionFunctor B S hS ρ.hom (isEtale_hom_of_iso B S hS _) _ _).obj
@@ -65,8 +65,8 @@ abbrev restrictedFirstOrderExtension :
 (Stacks 03LP). -/
 theorem restrictedFirstOrderExtension_isContinuous :
     (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS _)).IsContinuous
-      (SmallEtale.topology B S hS U.1)
-      (SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1) :=
+      (SmallEtale.topology B S hS U.obj)
+      (SmallEtale.topology B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj) :=
   smallEtalePostcomp_isContinuous B S hS _ _
 
 attribute [local instance] restrictedFirstOrderExtension_isContinuous
@@ -75,8 +75,9 @@ attribute [local instance] restrictedFirstOrderExtension_isContinuous
 closed subspace, read through `ρ⁻¹𝒪_Z ≅ 𝒪_U`. -/
 theorem restrictedFirstOrderExtension_reduction :
     (restrictedFirstOrderExtension B S hS Z hZ ρ h).reduction =
-        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.1)
-          (J := SmallEtale.topology B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS).1)
+        (Deformation.AlgebraExtension.ringRes (SmallEtale.topology B S hS U.obj)
+          (J := SmallEtale.topology B S hS
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (smallEtalePostcomp B S hS ρ.hom (isEtale_hom_of_iso B S hS _))).map
           (structureSharpInverseImage B S hS (subspaceInclusion B S hS X Z)) ≫
         (etaleRestrictionRingComparison B S hS ρ.hom (isEtale_hom_of_iso B S hS _)

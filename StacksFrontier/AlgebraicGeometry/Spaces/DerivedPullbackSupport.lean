@@ -27,10 +27,11 @@ over a point outside `Y`.
   derived pullbacks.
 -/
 
-@[expose] public noncomputable section
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
@@ -45,44 +46,48 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A point of an algebraic space lies in the support of an `𝒪_X`-module exactly when the stalk of
 the module at the point of the small étale site of some geometric point over it is nonzero. -/
 theorem mem_supportOfSheaf_iff_nontrivial_moduleStalk (X : AlgebraicSpaces B S hS)
-    (F : Modules.{u, u} B S hS X.1 X.2) (x : points B S hS X.1) :
-    x ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) ↔
-      ∃ xbar : GeometricPoint B S hS X.1, xbar.LiesOver x ∧
-        Nontrivial (Stacks.moduleStalk (etaleSitePoint B S hS X.1 xbar X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (x : points B S hS X.obj) :
+    x ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) ↔
+      ∃ xbar : GeometricPoint B S hS X.obj, xbar.LiesOver x ∧
+        Nontrivial (Stacks.moduleStalk (etaleSitePoint B S hS X.obj xbar X.property)
           (smallEtaleRingedTopos B S hS X).O F) := by
   refine (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X F x).trans
     (exists_congr fun xbar => and_congr_right fun _ => ?_)
   let e := (geometricModuleStalkAddEquiv B S hS X xbar F).symm.trans
-    (Stacks.moduleStalkLargeAddEquiv (etaleSitePoint B S hS X.1 xbar X.2)
+    (Stacks.moduleStalkLargeAddEquiv (etaleSitePoint B S hS X.obj xbar X.property)
       (smallEtaleRingedTopos B S hS X).O F)
   exact ⟨fun _ => e.injective.nontrivial, fun _ => e.symm.injective.nontrivial⟩
 
 /-- The derived geometric stalk of `K` vanishes exactly when the stalks of all its cohomology
 sheaves vanish. -/
 theorem isZero_geometricDerivedStalk_iff {X : AlgebraicSpaces B S hS}
-    (xbar : GeometricPoint B S hS X.1) (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (xbar : GeometricPoint B S hS X.obj) (K : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property)) :
     IsZero ((geometricDerivedStalk B S hS xbar).obj K) ↔
-      ∀ i : ℤ, Subsingleton (Stacks.moduleStalk (etaleSitePoint B S hS X.1 xbar X.2)
+      ∀ i : ℤ, Subsingleton (Stacks.moduleStalk (etaleSitePoint B S hS X.obj xbar X.property)
         (smallEtaleRingedTopos B S hS X).O
-          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj K)) := by
+          ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
+              K)) := by
   rw [DerivedCategory.isZero_iff_forall_isZero_homology]
   refine forall_congr' fun i => ?_
   rw [← ModuleCat.isZero_iff_subsingleton]
-  exact (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 xbar X.2)
+  exact (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj xbar X.property)
     (smallEtaleRingedTopos B S hS X).O).mapDerivedCategoryHomologyFunctorIso i).app K
     ).isZero_iff
 
 /-- **Supports and derived pullbacks.** If `E ∈ D(𝒪_X)` is supported on `Y ⊆ |X|`, then for every
 morphism `g : X' ⟶ X` the derived pullback `Lg^*E` is supported on `|g|⁻¹ Y`. -/
 theorem cohomologySupportedOn_smallEtaleDerivedModulePullback {X' X : AlgebraicSpaces B S hS}
-    (g : X' ⟶ X) {Y : Set (points B S hS X.1)} (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : CohomologySupportedOn B S hS X.1 X.2 Y E) :
-    CohomologySupportedOn B S hS X'.1 X'.2 (pointsMap B S hS X'.1 g.hom ⁻¹' Y)
+    (g : X' ⟶
+        X) {Y : Set (points B S hS X.obj)} (E : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property))
+    (hE : CohomologySupportedOn B S hS X.obj X.property Y E) :
+    CohomologySupportedOn B S hS X'.obj X'.property (pointsMap B S hS X'.obj g.hom ⁻¹' Y)
       ((smallEtaleDerivedModulePullback B S hS g).obj E) := by
   intro i x hx
   by_contra hxY
   obtain ⟨xbar, hxbar, hnt⟩ := (mem_supportOfSheaf_iff_nontrivial_moduleStalk X' _ x).1 hx
-  have hlies : (geometricPointMap g.hom xbar).LiesOver (pointsMap B S hS X'.1 g.hom x) := by
+  have hlies : (geometricPointMap g.hom xbar).LiesOver (pointsMap B S hS X'.obj g.hom x) := by
     rw [GeometricPoint.LiesOver, geometricPointMap_image, hxbar]
   have h₀ : IsZero ((geometricDerivedStalk B S hS (geometricPointMap g.hom xbar)).obj E) := by
     refine (isZero_geometricDerivedStalk_iff _ E).2 fun j => ?_

@@ -98,22 +98,22 @@ theorem isRegularIdealSheaf_comp_open_iff [IsClosedImmersion (j ≫ f)] :
     obtain ⟨z, rfl⟩ := hx
     obtain ⟨U, hxU, r, s, hgen, hs⟩ := h (f (j z)) (apply_mem_idealQuotientSupport (j ≫ f) z)
     obtain ⟨V, hV, hxV, hVU⟩ :=
-      exists_isAffineOpen_mem_and_subset (show j z ∈ f ⁻¹ᵁ U.1 from hxU)
-    refine ⟨⟨V, hV⟩, hxV, r, (fun i ↦ f.appLE U.1 V hVU (s i)), ?_, ?_⟩
-    · have hg := isGeneratedByOn_mono _ hVU _ (isGeneratedByOn_restriction f _ U.1 s hgen)
+      exists_isAffineOpen_mem_and_subset (show j z ∈ f ⁻¹ᵁ U.val from hxU)
+    refine ⟨⟨V, hV⟩, hxV, r, (fun i ↦ f.appLE U.val V hVU (s i)), ?_, ?_⟩
+    · have hg := isGeneratedByOn_mono _ hVU _ (isGeneratedByOn_restriction f _ U.val s hgen)
       rwa [definingIdealOfHom_comp_open] at hg
-    · exact isWeaklyRegular_ofFn_map_of_flat (f.appLE U.1 V hVU).hom
-        (f.flat_appLE U.2 hV hVU) s hs
+    · exact isWeaklyRegular_ofFn_map_of_flat (f.appLE U.val V hVU).hom
+        (f.flat_appLE U.property hV hVU) s hs
   · intro h y hy
     rw [definingIdealQuotient_support_eq_range] at hy
     obtain ⟨z, rfl⟩ := hy
     obtain ⟨U, hxU, r, s, hgen, hs⟩ := h (j z) (apply_mem_idealQuotientSupport j z)
-    refine ⟨⟨f ''ᵁ U.1, U.2.image_of_isOpenImmersion f⟩, ⟨j z, hxU, rfl⟩, r,
-      (fun i ↦ (f.appIso U.1).inv (s i)), ?_, ?_⟩
-    · exact (isGeneratedByOn_image_iff f _ U.1 s).2 (by rwa [definingIdealOfHom_comp_open])
-    · exact isWeaklyRegular_ofFn_map_of_flat (f.appIso U.1).inv.hom
+    refine ⟨⟨f ''ᵁ U.val, U.property.image_of_isOpenImmersion f⟩, ⟨j z, hxU, rfl⟩, r,
+      (fun i ↦ (f.appIso U.val).inv (s i)), ?_, ?_⟩
+    · exact (isGeneratedByOn_image_iff f _ U.val s).2 (by rwa [definingIdealOfHom_comp_open])
+    · exact isWeaklyRegular_ofFn_map_of_flat (f.appIso U.val).inv.hom
         (RingHom.Flat.of_bijective
-          (f.appIso U.1).commRingCatIsoToRingEquiv.symm.bijective) s hs
+          (f.appIso U.val).commRingCatIsoToRingEquiv.symm.bijective) s hs
 
 end CompOpen
 
@@ -137,7 +137,7 @@ theorem isRegularImmersion_iff_of_open {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmer
     exact IsOpenImmersion.of_comp f i.coborderRange.ι
   have hf : j ≫ f = i.liftCoborder := closedFactor_comp_resLE_eq_liftCoborder i U j hij
   have : IsClosedImmersion (j ≫ f) := hf ▸ inferInstance
-  show IsRegularIdealSheaf _ (definingIdealOfHom i.liftCoborder) ↔ _
+  change IsRegularIdealSheaf _ (definingIdealOfHom i.liftCoborder) ↔ _
   rw [← hf]
   exact isRegularIdealSheaf_comp_open_iff j f
 

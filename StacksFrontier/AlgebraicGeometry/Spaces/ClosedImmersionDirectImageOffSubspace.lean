@@ -127,16 +127,16 @@ over such a chart are the sections of the original sheaf over a sheaf theoretica
 of which there is exactly one. -/
 theorem subsingleton_smallEtaleDirectImage_sections_of_isEmpty (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom)
-    (F : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)) (V : SmallEtale B S hS X.1)
+    (F : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) (V : SmallEtale B S hS X.obj)
     (hV : IsEmpty ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Z.1).obj ((smallBaseChange B S hS i hi).obj V)))) :
+      ((SmallEtale.toOver B S hS Z.obj).obj ((smallBaseChange B S hS i hi).obj V)))) :
     Subsingleton (((smallEtaleDirectImage B S hS i).obj F).obj.obj (op V)) := by
-  have hemp : SheafTheoreticallyEmptySite (SmallEtale.topology B S hS Z.1)
+  have hemp : SheafTheoreticallyEmptySite (SmallEtale.topology B S hS Z.obj)
       ((smallBaseChange B S hS i hi).obj V) :=
-    SmallEtale.bot_mem_topology B S hS Z.1 _ hV
+    SmallEtale.bot_mem_topology B S hS Z.obj _ hV
   have e := (smallEtaleDirectImageIsoSheafPushforward B S hS i hi).app F
   obtain ⟨t, ht⟩ := Presheaf.exists_eq_section_of_sheafTheoreticallyEmptySite
-    (A := Type u) (SmallEtale.topology B S hS Z.1) F.property hemp
+    (A := Type u) (SmallEtale.topology B S hS Z.obj) F.property hemp
   have hbij : Function.Bijective ((Sheaf.sectionsFunctor _ (op V)).map e.hom) :=
     (ConcreteCategory.isIso_iff_bijective _).1 inferInstance
   exact ⟨fun a b => hbij.1 ((ht _).trans (ht _).symm)⟩
@@ -149,13 +149,14 @@ Its underlying sheaf of sets is the direct image of the underlying sheaf of sets
 nose (`Stacks.Sheaves.ToposPullback.pullbackRingSheafIso` is `Iso.refl`), so this is the previous
 statement. -/
 theorem subsingleton_structureRingSheafDirectImage_of_isEmpty (i : Z ⟶ X)
-    (hi : yoneda.relativelyRepresentable i.hom) (V : SmallEtale B S hS X.1)
+    (hi : yoneda.relativelyRepresentable i.hom) (V : SmallEtale B S hS X.obj)
     (hV : IsEmpty ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Z.1).obj ((smallBaseChange B S hS i hi).obj V)))) :
+      ((SmallEtale.toOver B S hS Z.obj).obj ((smallBaseChange B S hS i hi).obj V)))) :
     Subsingleton ((structureRingSheafDirectImage B S hS i).obj.obj (op V)) :=
   subsingleton_smallEtaleDirectImage_sections_of_isEmpty B S hS i hi
-    ((sheafCompose (SmallEtale.topology B S hS Z.1) (forget RingCat.{u})).obj
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))) V hV
+    ((sheafCompose (SmallEtale.topology B S hS Z.obj) (forget RingCat.{u})).obj
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Z.obj Z.property).O))) V hV
 
 /-- Every sheaf of modules over the direct-image structure ring `i_*𝒪_Z` has at most one section
 over an étale chart of `X` whose base change along `i` has empty underlying scheme.
@@ -166,9 +167,9 @@ over the zero ring is zero (`Module.subsingleton`). No annihilation hypothesis i
 theorem subsingleton_sections_of_isEmpty_smallBaseChange (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom)
     (M : SheafOfModules.{u} (structureRingSheafDirectImage B S hS i))
-    (V : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS X.obj)
     (hV : IsEmpty ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Z.1).obj ((smallBaseChange B S hS i hi).obj V)))) :
+      ((SmallEtale.toOver B S hS Z.obj).obj ((smallBaseChange B S hS i hi).obj V)))) :
     Subsingleton (M.val.obj (op V)) :=
   have := subsingleton_structureRingSheafDirectImage_of_isEmpty B S hS i hi V hV
   Module.subsingleton ((structureRingSheafDirectImage B S hS i).obj.obj (op V))
@@ -180,7 +181,7 @@ chart of `X` whose points avoid the point set of `Z`.
 Such a chart has empty base change along `i` by
 `AlgebraicGeometry.Space.isEmpty_smallBaseChange_of_disjoint_range`. -/
 theorem subsingleton_structureRingSheafDirectImage_of_chartPreimage_eq_empty (i : Z ⟶ X)
-    (hi : yoneda.relativelyRepresentable i.hom) (V : SmallEtale B S hS X.1)
+    (hi : yoneda.relativelyRepresentable i.hom) (V : SmallEtale B S hS X.obj)
     (hV : chartPreimage B S hS i V = ∅) :
     Subsingleton ((structureRingSheafDirectImage B S hS i).obj.obj (op V)) :=
   subsingleton_structureRingSheafDirectImage_of_isEmpty B S hS i hi V
@@ -191,7 +192,7 @@ theorem subsingleton_structureRingSheafDirectImage_of_chartPreimage_eq_empty (i 
 theorem subsingleton_sections_of_chartPreimage_eq_empty (i : Z ⟶ X)
     (hi : yoneda.relativelyRepresentable i.hom)
     (M : SheafOfModules.{u} (structureRingSheafDirectImage B S hS i))
-    (V : SmallEtale B S hS X.1) (hV : chartPreimage B S hS i V = ∅) :
+    (V : SmallEtale B S hS X.obj) (hV : chartPreimage B S hS i V = ∅) :
     Subsingleton (M.val.obj (op V)) :=
   subsingleton_sections_of_isEmpty_smallBaseChange B S hS i hi M V
     (isEmpty_smallBaseChange_of_disjoint_range B S hS i hi V hV)

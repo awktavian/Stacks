@@ -46,29 +46,30 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ) [Fact ℓ.Prime]
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+  {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
   [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
   (kbar : Type u) [Field kbar] [IsAlgClosed kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-  [IsNoetherian X.1]
+  [IsNoetherian X.obj]
 
+omit [IsSeparated f] in
 /-- **The twisted trace formula for `ψ ∘ (π_X^*)^N` from the twisted trace formula over the finite
 extensions of `k`.** -/
 public theorem LAdicSheaf.finsum_trace_comp_pow_eq_of_traceFormula (F : LAdicSheaf.{u, u + 1} B X ℓ)
     (ψ : F ⟶ F)
     (htr : ∀ (k' : Type u) [Field k'] [Fintype k'] [Algebra k k'] [Module.Finite k k']
       [Algebra k' kbar] [IsScalarTower k k' kbar] [CharP k' p]
-      [IsNoetherian (fieldExtensionScheme B X f k').1] (q' : ℕ)
+      [IsNoetherian (fieldExtensionScheme B X f k').obj] (q' : ℕ)
       (hcard' : Fintype.card k' = p ^ q'),
-      ∑ᶠ (y : closedPoints (fieldExtensionScheme B X f k').1)
-          (_ : residueDegree (pullback.snd f (specAlgebraMap k k')) y.1 = 1),
+      ∑ᶠ (y : closedPoints (fieldExtensionScheme B X f k').obj)
+          (_ : residueDegree (pullback.snd f (specAlgebraMap k k')) y.val = 1),
           LinearMap.trace ℚ_[ℓ] _
             (LAdicSheaf.rationalStalkMap
                 (LAdicSheaf.inverseImageMap (fieldExtensionProj B X f k') ψ)
-                (geometricPointAt _ y.1) ∘ₗ
+                (geometricPointAt _ y.val) ∘ₗ
               LAdicSheaf.rationalStalkFrobenius B (fieldExtensionScheme B X f k') ℓ
-              (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) y.1
-              (finite_residueField (pullback.snd f (specAlgebraMap k k')) y.1 y.2) ^ 1) =
+              (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) y.val
+              (finite_residueField (pullback.snd f (specAlgebraMap k k')) y.val y.property) ^ 1) =
         ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) * LinearMap.trace ℚ_[ℓ] _
           (((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
               (LAdicSheaf.geometricCompactlySupportedCohomologyMap
@@ -80,11 +81,12 @@ public theorem LAdicSheaf.finsum_trace_comp_pow_eq_of_traceFormula (F : LAdicShe
               (compactificationFieldBaseChange f j k') kbar p q' hcard'
               (LAdicSheaf.inverseImage (fieldExtensionProj B X f k') F) i).hom))
     (N : ℕ) (hN : N ≠ 0) :
-    ∑ᶠ (x : closedPoints X.1) (_ : residueDegree f x.1 ∣ N),
-        (residueDegree f x.1 : ℚ_[ℓ]) * LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkMap ψ (geometricPointAt X.1 x.1) ∘ₗ
-            LAdicSheaf.rationalStalkFrobenius B X ℓ F x.1 (finite_residueField f x.1 x.2) ^
-            (N / residueDegree f x.1)) =
+    ∑ᶠ (x : closedPoints X.obj) (_ : residueDegree f x.val ∣ N),
+        (residueDegree f x.val : ℚ_[ℓ]) * LinearMap.trace ℚ_[ℓ] _
+          (LAdicSheaf.rationalStalkMap ψ (geometricPointAt X.obj x.val) ∘ₗ
+            LAdicSheaf.rationalStalkFrobenius B X ℓ F x.val
+                (finite_residueField f x.val x.property) ^
+            (N / residueDegree f x.val)) =
       ∑ᶠ i : ℤ, (if Even i then (1 : ℚ_[ℓ]) else -1) * LinearMap.trace ℚ_[ℓ] _
         (((ModuleCat.extendScalars.{0, 0, u + 1} (algebraMap ℤ_[ℓ] ℚ_[ℓ])).map
             (LAdicSheaf.geometricCompactlySupportedCohomologyMap f j kbar ψ i)).hom ∘ₗ

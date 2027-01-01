@@ -304,6 +304,13 @@ is what would settle that.  [Stacks, Tag 07LH] itself is
 * [Stacks Project, Tag 07KJ](https://stacks.math.columbia.edu/tag/07KJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory AlgebraicGeometry Opposite
@@ -323,7 +330,7 @@ public noncomputable abbrev pAdicCompletionDPRing (E : DividedPowerRing.{v}) (p 
     DividedPowerRing.{v} :=
   ⟨AdicCompletion (DividedPowers.pAdicIdeal (A := (E : Type v)) p) (E : Type v),
     DividedPowers.completionIdeal E.ideal p hp,
-    (DividedPowers.completedDividedPowers E.ideal E.dividedPowers p hp).1⟩
+    (DividedPowers.completedDividedPowers E.ideal E.dividedPowers p hp).val⟩
 
 /-! ### Smooth presentations and their completed envelopes -/
 
@@ -370,7 +377,7 @@ public theorem ideal_map_le :
     (s.A).ideal.map (algebraMap (s.A : Type u) T.ring) ≤ T.kernel := by
   rw [Ideal.map_le_iff_le_comap]
   intro a ha
-  show T.toTarget (algebraMap (s.A : Type u) T.ring a) = 0
+  change T.toTarget (algebraMap (s.A : Type u) T.ring a) = 0
   have h : T.toTarget (algebraMap (s.A : Type u) T.ring a) =
       algebraMap (s.A : Type u) s.C a :=
     RingHom.congr_fun T.toTarget_comp_algebraMap a

@@ -109,7 +109,9 @@ theorem homDescent_of_isPseudoCoherent_of_locallyHasFiniteTorDimension
     (hL₀tor : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage (D.descent.system.obj (op D.descent.base)).toRingedSpace
         D.X₀.hom.base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (D.descent.system.obj (op D.descent.base)).toRingedSpace
+          D.X₀.hom.base))
       ((Scheme.Hom.derivedScalarRestriction D.X₀.hom).obj L₀)) :
     D.HomDescent K₀ L₀ :=
   D.homDescent_of_isPseudoCoherent K₀ L₀ hK₀ hL₀qc hL₀tor

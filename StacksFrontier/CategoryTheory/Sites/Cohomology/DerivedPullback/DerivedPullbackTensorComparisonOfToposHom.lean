@@ -15,8 +15,8 @@ bifunctorial isomorphism
 for `K, L ∈ D(O')`. This file proves it with that geometric datum, and therefore with **no
 morphism-of-sites hypothesis anywhere in its statement**.
 
-The proof is the source's, and is the one
-`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPullback/DerivedPullbackTensorComparison.lean`
+The proof is the source's, and is the one the module
+`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.DerivedPullbackTensorComparison`
 runs for a site-presented morphism. Reading the composite at a pair of K-flat complexes with flat
 terms left to right:
 
@@ -84,7 +84,7 @@ instance from `hasLeftDerivedFunctor_pullbackOnHomotopy`, which holds for every 
 ringed topoi. The same is true of the three inputs of Stacks 0G7E, which
 `Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom` has already discharged.
 
-*The universe narrowing, inherited.* Both ringed topoi are taken at `RingedTopos.{u, u, u}`:
+*The universe narrowing, inherited.* Both ringed topoi are taken at `RingedSite.{u, u, u}`:
 the object, morphism and section universes agree, and the site is small. This is **not** chosen
 here, and it is not what the morphism-of-sites hypothesis used to force. The derived tensor
 product of Stacks 06YU is available only at those universes, a narrowing
@@ -130,7 +130,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

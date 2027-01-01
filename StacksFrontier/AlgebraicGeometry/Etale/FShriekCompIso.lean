@@ -113,6 +113,7 @@ the regrouping of the geometric fibre, and the geometric stalks jointly reflect 
 public instance isIso_compShriekMap
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
     IsIso (compShriekMap B f g F) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
   have : ∀ s : GeometricPoint Z.obj,
       IsIso (((geometricPointSitePoint B Z.obj Z.property s).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v})).map (compShriekMap B f g F)) := fun s => by
@@ -192,8 +193,8 @@ public theorem fShriekFunctor_congr (h : k₁ = k₂) :
 /-- The geometric fibres of equal morphisms. -/
 public def geometricFiberPointCongr (h : k₁ = k₂) (s : GeometricPoint T.obj) :
     GeometricFiberPoint B k₁ s ≃ GeometricFiberPoint B k₂ s where
-  toFun x := ⟨x.1, h ▸ x.2⟩
-  invFun x := ⟨x.1, h ▸ x.2⟩
+  toFun x := ⟨x.val, h ▸ x.property⟩
+  invFun x := ⟨x.val, h ▸ x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

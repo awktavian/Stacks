@@ -85,8 +85,8 @@ along any scheme chart of the ambient space to a thickening of schemes: the incl
 representable with closed-immersion base changes, and it is surjective on points, hence so
 is every base change of it. -/
 theorem exists_thickening_chart_pullback_subfunctor (T : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : T.Contains S) {X : AlgebraicSpaces T S hS} {G : Subfunctor X.1}
-    (hG : IsThickening T S hS X G) (U : BigFppfOver T S hS) (q : yoneda.obj U ⟶ X.1) :
+    (hS : T.Contains S) {X : AlgebraicSpaces T S hS} {G : Subfunctor X.obj}
+    (hG : IsThickening T S hS X G) (U : BigFppfOver T S hS) (q : yoneda.obj U ⟶ X.obj) :
     ∃ (U₀ : BigFppfOver T S hS) (j : U₀ ⟶ U) (p : yoneda.obj U₀ ⟶ G.toFunctor),
       IsPullback p (yoneda.map j) G.ι q ∧
         Stacks.Thickenings.IsThickening ((BigFppfOver.toScheme T S hS).map j) := by
@@ -112,11 +112,11 @@ structure CartesianFiniteOrderDeformation (T : BigFppfSite.{u}) (S : Scheme.{u})
   /-- The ambient base `B'`. -/
   B' : AlgebraicSpaces T S hS
   /-- The source of the morphism under study, as a closed subspace `X ⊂ X'`. -/
-  X : Subfunctor X'.1
+  X : Subfunctor X'.obj
   /-- The target of the morphism under study, as a closed subspace `Y ⊂ Y'`. -/
-  Y : Subfunctor Y'.1
+  Y : Subfunctor Y'.obj
   /-- The base, as a closed subspace `B ⊂ B'`. -/
-  B : Subfunctor B'.1
+  B : Subfunctor B'.obj
   /-- The base thickening is of finite order. -/
   base_finiteOrder : IsFiniteOrderThickening T S hS B' B
   /-- The source inclusion is a thickening. -/
@@ -126,11 +126,11 @@ structure CartesianFiniteOrderDeformation (T : BigFppfSite.{u}) (S : Scheme.{u})
   /-- The morphism under study. -/
   f : X.toFunctor ⟶ Y.toFunctor
   /-- Its ambient deformation. -/
-  f' : X'.1 ⟶ Y'.1
+  f' : X'.obj ⟶ Y'.obj
   /-- The structure morphism of the target over the base. -/
   g : Y.toFunctor ⟶ B.toFunctor
   /-- The structure morphism of the ambient target over the ambient base. -/
-  g' : Y'.1 ⟶ B'.1
+  g' : Y'.obj ⟶ B'.obj
   /-- The horizontal morphisms form a morphism of thickenings. -/
   comm_f : f ≫ Y.ι = X.ι ≫ f'
   /-- The structure morphisms form a morphism of thickenings. -/

@@ -64,10 +64,10 @@ variable {σ : Type w} {A : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClas
 the degree-`n` graded piece of `A_f` are isomorphic through the identity of `A_f`. -/
 def awayGradingEquivGradedPiece (hf : f ∈ 𝒜 k) (n : ℤ) :
     awayGrading 𝒜 hf n ≃+ gradedPiece 𝒜 (integerGrading (S := A) 𝒜) f n where
-  toFun z := ⟨z.1, (degreeZeroLocalization_twistGrading_eq 𝒜 hf n z.1).1
-    ((mem_degreeZeroLocalization_twistGrading_iff 𝒜 hf n z.1).2 z.2)⟩
-  invFun y := ⟨y.1, (mem_degreeZeroLocalization_twistGrading_iff 𝒜 hf n y.1).1
-    ((degreeZeroLocalization_twistGrading_eq 𝒜 hf n y.1).2 y.2)⟩
+  toFun z := ⟨z.val, (degreeZeroLocalization_twistGrading_eq 𝒜 hf n z.val).1
+    ((mem_degreeZeroLocalization_twistGrading_iff 𝒜 hf n z.val).2 z.property)⟩
+  invFun y := ⟨y.val, (mem_degreeZeroLocalization_twistGrading_iff 𝒜 hf n y.val).1
+    ((degreeZeroLocalization_twistGrading_eq 𝒜 hf n y.val).2 y.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

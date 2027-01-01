@@ -61,15 +61,15 @@ read over `S`, has a property respecting isomorphisms as soon as the Yoneda imag
 has it. -/
 theorem prop_algebraicSpaceMap_of_iso_yoneda (P : MorphismProperty (AlgebraicSpaces B S hS))
     [P.RespectsIso] (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
-    (V : BigFppfOver B U.left.1 U.left.2) (e : F ≅ yoneda.obj V)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (V : BigFppfOver B U.left.obj U.left.property) (e : F ≅ yoneda.obj V)
     (hV : P (schemeSpaceMap (Over.homMk V.hom rfl : (Over.map U.hom).obj V ⟶ Over.mk U.hom) :
         (schemeSpace ((Over.map U.hom).obj V) :
           AlgebraicSpaces B S hS) ⟶
         schemeSpace (Over.mk U.hom))) :
     P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) := by
   refine (prop_algebraicSpaceMap_iff B S hS P U F hF).mpr ?_
   let k : (Over.map U.hom).obj V ⟶ Over.mk U.hom := Over.homMk V.hom rfl
   let j : (OverShriek.relocalizePresheafFunctor U.hom).obj F ≅
@@ -80,7 +80,7 @@ theorem prop_algebraicSpaceMap_of_iso_yoneda (P : MorphismProperty (AlgebraicSpa
     dsimp only [j, Iso.trans_hom, Functor.mapIso_hom]
     rw [Category.assoc, relocalizeToYoneda_yoneda, relocalizeToYoneda_comp_map]
   let A : AlgebraicSpaces B S hS := ⟨(OverShriek.relocalizePresheafFunctor U.hom).obj F,
-    isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom F hF⟩
+    isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom F hF⟩
   let jA : A ≅ ⟨yoneda.obj ((Over.map U.hom).obj V), isAlgebraicSpace_yoneda B S hS _⟩ :=
     ObjectProperty.isoMk _ j
   have hfac : (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom F) :
@@ -155,13 +155,13 @@ section Cases
 /-- An object `U` of the big fppf site of `S` is the image of the terminal object of the big fppf
 site of `U` under the functor reading schemes over `U` as schemes over `S`. -/
 theorem eq_overMap_obj_mkId (U : BigFppfOver B S hS) :
-    U = (Over.map U.hom).obj (Over.mk (𝟙 (B.obj U.left.2))) :=
+    U = (Over.map U.hom).obj (Over.mk (𝟙 (B.obj U.left.property))) :=
   (congrArg Over.mk (Category.id_comp U.hom)).symm
 
 /-- On the big fppf site of a scheme `U` over `S`, read over `S`, the family of schemes over the
 value at the terminal object is the iterated slice. -/
 def terminalSliceOverMapIso (U : BigFppfOver B S hS) :
-    terminalSlice (Over.map U.hom) (Over.mkIdTerminal (X := B.obj U.left.2)) ≅
+    terminalSlice (Over.map U.hom) (Over.mkIdTerminal (X := B.obj U.left.property)) ≅
       U.iteratedSliceBackward ⋙ Over.map (eqToHom (eq_overMap_obj_mkId U)) :=
   NatIso.ofComponents (fun V ↦ Over.isoMk (Iso.refl _) (by
       apply Over.OverMorphism.ext
@@ -195,15 +195,16 @@ section Represented
 /-- **The trivialisations of an invertible module, along a functor isomorphic to the iterated
 slice, are represented by a scheme smooth and surjective over the base.** -/
 theorem exists_iso_yoneda_of_iso_iteratedSliceBackward (U T' : BigFppfOver B S hS) (h : U = T')
-    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj T').1
-      ((schemeSpaceFunctor B S hS).obj T').2)
+    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj T').obj
+      ((schemeSpaceFunctor B S hS).obj T').property)
     (hN : IsInvertibleModule ((schemeSpaceFunctor B S hS).obj T') N)
-    (L : BigFppfOver B U.left.1 U.left.2 ⥤ Over T')
+    (L : BigFppfOver B U.left.obj U.left.property ⥤ Over T')
     (iL : L ≅ U.iteratedSliceBackward ⋙ Over.map (eqToHom h)) :
-    ∃ W : BigFppfOver B U.left.1 U.left.2,
+    ∃ W : BigFppfOver B U.left.obj U.left.property,
       Nonempty (L.op ⋙ trivializationsPresheaf T' N ≅ yoneda.obj W ⋙ uliftFunctor.{u + 1}) ∧
-      Smooth ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) ∧
-      Surjective ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) := by
+      Smooth ((BigFppfOver.toScheme B U.left.obj U.left.property).map (Over.mkIdTerminal.from W)) ∧
+      Surjective ((BigFppfOver.toScheme B U.left.obj U.left.property).map
+          (Over.mkIdTerminal.from W)) := by
   subst h
   obtain ⟨W, i, hsm, hsu, -⟩ := exists_iso_yoneda_trivializationsSitePresheaf U N hN
   refine ⟨W, ⟨?_⟩, hsm, hsu⟩
@@ -230,14 +231,14 @@ def isoYonedaOfBijective {C : Type (u + 1)} [Category.{u} C] (F : Cᵒᵖ ⥤ Ty
       congr 1
       have h1 : (Equiv.ofBijective _ (hτ T₁.unop)).symm (F.map k.op τ) = k :=
         Equiv.ofBijective_symm_apply_apply _ _ _
-      rw [h1, Equiv.symm_apply_eq, Equiv.ofBijective_apply, op_comp, FunctorToTypes.map_comp_apply]
+      rw [h1, Equiv.symm_apply_eq, Equiv.ofBijective_apply, op_comp, Functor.map_comp_apply]
       rfl)
 
 /-- **The trivialisations of an invertible module, along a functor isomorphic to the
 identification of the slices, are represented.** -/
 theorem exists_iso_yoneda_of_iso_overMap (U T' : BigFppfOver B S hS) (h : U = T')
-    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj T').1
-      ((schemeSpaceFunctor B S hS).obj T').2)
+    (N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj T').obj
+      ((schemeSpaceFunctor B S hS).obj T').property)
     (hN : IsInvertibleModule ((schemeSpaceFunctor B S hS).obj T') N)
     (L : Over U ⥤ Over T') (iL : L ≅ Over.map (eqToHom h)) :
     ∃ W : Over U,
@@ -265,17 +266,17 @@ theorem forgetTrivializationFibreFst_isThin (V : 𝒯) :
   constructor
   intro φ ψ
   apply Functor.Fiber.hom_ext
-  have hφ := φ.2
-  have hψ := ψ.2
-  have ha : φ.1.a = ψ.1.a :=
-    (IsHomLift.fac' (forgetTrivializationFibreFst σ hσ hc P𝒯 y) (𝟙 V) φ.1).trans
-      (IsHomLift.fac' (forgetTrivializationFibreFst σ hσ hc P𝒯 y) (𝟙 V) ψ.1).symm
+  have hφ := φ.property
+  have hψ := ψ.property
+  have ha : φ.val.a = ψ.val.a :=
+    (IsHomLift.fac' (forgetTrivializationFibreFst σ hσ hc P𝒯 y) (𝟙 V) φ.val).trans
+      (IsHomLift.fac' (forgetTrivializationFibreFst σ hσ hc P𝒯 y) (𝟙 V) ψ.val).symm
   refine TwoFibreProductOver.Hom.ext' ha ?_
   apply PicardSituation.SectionedPicardHom.ext
-  have wφ := φ.1.w
-  have wψ := ψ.1.w
+  have wφ := φ.val.w
+  have wψ := ψ.val.w
   rw [ha] at wφ
-  exact (cancel_epi a.1.iso.hom).1 (wφ.symm.trans wψ)
+  exact (cancel_epi a.val.iso.hom).1 (wφ.symm.trans wψ)
 
 end IsoClasses
 
@@ -315,7 +316,7 @@ section Core
 /-- The first projection of the base change of the forgetful 1-morphism along a scheme-valued
 point `(Sch/U)_{fppf} ⟶ Picardstack_{X/B}` is fibred in groupoids. -/
 theorem isFiberedInGroupoids_forgetTrivializationFibreFst_overMap (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (picardCFG hc s).val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ (picardCFG hc s).val.obj)
     (hy : y ⋙ (picardCFG hc s).val.p = Over.map U.hom) :
     (forgetTrivializationFibreFst σ hσ hc (Over.map U.hom) y).IsFiberedInGroupoids :=
   Stack.fst_isFiberedInGroupoids_overMap U.hom _ _ y _
@@ -338,28 +339,29 @@ theorem isFiberedInGroupoids_forgetTrivializationFibreFst_overForget (U : BigFpp
 of the base change of the forgetful 1-morphism are the morphisms into a scheme `W` over `U`, and
 `W ⟶ U` is smooth and surjective.** -/
 theorem exists_isoClass_equiv_yoneda_overMap (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (picardCFG hc s).val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ (picardCFG hc s).val.obj)
     (hy : y ⋙ (picardCFG hc s).val.p = Over.map U.hom)
     [(forgetTrivializationFibreFst σ hσ hc (Over.map U.hom) y).IsFibered] :
-    ∃ (W : BigFppfOver B U.left.1 U.left.2) (e : ∀ V,
+    ∃ (W : BigFppfOver B U.left.obj U.left.property) (e : ∀ V,
         (forgetTrivializationFibreFst σ hσ hc (Over.map U.hom) y).isoClassPresheaf.obj V ≃
           (yoneda.obj W).obj V),
       (∀ ⦃V₁ V₂⦄ (f : V₁ ⟶ V₂)
         (x : (forgetTrivializationFibreFst σ hσ hc (Over.map U.hom) y).isoClassPresheaf.obj V₁),
         e V₂ ((forgetTrivializationFibreFst σ hσ hc (Over.map U.hom) y).isoClassPresheaf.map f x) =
           (yoneda.obj W).map f (e V₁ x)) ∧
-      Smooth ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) ∧
-      Surjective ((BigFppfOver.toScheme B U.left.1 U.left.2).map (Over.mkIdTerminal.from W)) := by
+      Smooth ((BigFppfOver.toScheme B U.left.obj U.left.property).map (Over.mkIdTerminal.from W)) ∧
+      Surjective ((BigFppfOver.toScheme B U.left.obj U.left.property).map
+          (Over.mkIdTerminal.from W)) := by
   have hfib := isFiberedInGroupoids_forgetTrivializationFibreFst_overMap σ hσ hc U y hy
-  let htop := Over.mkIdTerminal (X := B.obj U.left.2)
-  have h : U = (y.obj (Over.mk (𝟙 (B.obj U.left.2)))).T.left :=
+  let htop := Over.mkIdTerminal (X := B.obj U.left.property)
+  have h : U = (y.obj (Over.mk (𝟙 (B.obj U.left.property)))).T.left :=
     (eq_overMap_obj_mkId U).trans (Functor.congr_obj hy _).symm
   let iL := alongSliceIso hc (Over.map U.hom) hy htop ≪≫
     Functor.isoWhiskerRight (terminalSliceOverMapIso U) _ ≪≫ Functor.associator _ _ _ ≪≫
       Functor.isoWhiskerLeft _ ((Over.mapComp _ _).symm ≪≫
         Over.mapCongr _ (eqToHom h) (eqToHom_trans _ _))
   obtain ⟨W, ⟨k⟩, hsm, hsu⟩ := exists_iso_yoneda_of_iso_iteratedSliceBackward U _ h _
-    (modulePullbackInvertible _ _ (y.obj (Over.mk (𝟙 (B.obj U.left.2)))).invertible) _ iL
+    (modulePullbackInvertible _ _ (y.obj (Over.mk (𝟙 (B.obj U.left.property)))).invertible) _ iL
   obtain ⟨e, he⟩ := exists_isoClass_equiv_of_iso_yoneda σ hσ hc hy htop hfib k
   exact ⟨W, e, he, hsm, hsu⟩
 
@@ -400,7 +402,7 @@ theorem isRepresentableByAlgebraicSpaces_forgetTrivialization_of_coherence :
     ⟨isFiberedInGroupoids_forgetTrivializationFibreFst_overMap σ hσ hc U y hy,
       forgetTrivializationFibreFst_isThin σ hσ hc _ y⟩
   obtain ⟨W, e, he, -, -⟩ := exists_isoClass_equiv_yoneda_overMap σ hσ hc U y hy
-  exact ⟨yoneda.obj W, isAlgebraicSpace_yoneda B U.left.1 U.left.2 W,
+  exact ⟨yoneda.obj W, isAlgebraicSpace_yoneda B U.left.obj U.left.property W,
     ⟨equivalenceOver_elements_of_setoids _ (yoneda.obj W) e he⟩⟩
 
 /-- The base changes of the forgetful 1-morphism along scheme-valued points have structural

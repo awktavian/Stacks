@@ -44,8 +44,6 @@ sheaf.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 
 open ProjectiveQuot

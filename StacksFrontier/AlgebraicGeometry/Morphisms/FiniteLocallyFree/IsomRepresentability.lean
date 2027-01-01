@@ -526,7 +526,7 @@ def relativeIsomObjEquiv (T : Over S) :
         IsRelativeMorInverse p.1 p.2} where
   toFun t := ⟨(relativeIsomFst e₁ e₂ e₃ e₄ t, relativeIsomSnd e₁ e₂ e₃ e₄ t),
     isRelativeMorInverse_relativeIsom e₁ e₂ e₃ e₄ t⟩
-  invFun p := relativeIsomLift e₁ e₂ e₃ e₄ p.1.1 p.1.2 p.2
+  invFun p := relativeIsomLift e₁ e₂ e₃ e₄ p.val.1 p.val.2 p.property
   left_inv _ := relativeIsom_hom_ext e₁ e₂ e₃ e₄
     (relativeIsomFst_relativeIsomLift _ _ _ _ _ _ _)
     (relativeIsomSnd_relativeIsomLift _ _ _ _ _ _ _)

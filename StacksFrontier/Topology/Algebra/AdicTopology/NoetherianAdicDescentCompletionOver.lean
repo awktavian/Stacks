@@ -73,33 +73,33 @@ theorem faithfullyFlat_quotientMap_closure_canonicalMap
       (Ideal.map_le_iff_le_comap.mp fun _ hx ↦ subset_closure hx)).FaithfullyFlat := by
   obtain ⟨J₀, hJ₀⟩ := hA
   let J : WeakIdealOfDefinitionIndex A := ⟨J₀ ⊓ I, ⟨hJ₀.1.inter hI, fun x hx ↦ hJ₀.2 x hx.1⟩⟩
-  have hopen : IsOpen ((Ideal.closure (J.1.map (canonicalMap c)) : Ideal (CompletionOver c)) :
+  have hopen : IsOpen ((Ideal.closure (J.val.map (canonicalMap c)) : Ideal (CompletionOver c)) :
       Set (CompletionOver c)) := by
     rw [← ker_projection_eq_closure]
     exact isOpen_ker_projection c J
   refine RingHom.faithfullyFlat_quotientMap_closure_of_le (canonicalMap c)
-    (inf_le_right : J.1 ≤ I) hopen ?_
+    (inf_le_right : J.val ≤ I) hopen ?_
   -- the case of the weak ideal of definition `J`: the kernel of a projection
   have key : ∀ (K : Ideal (CompletionOver c)) (_hK : K = RingHom.ker (projection c J))
-      (h : J.1 ≤ K.comap (canonicalMap c)),
+      (h : J.val ≤ K.comap (canonicalMap c)),
       (Ideal.quotientMap K (canonicalMap c) h).FaithfullyFlat := by
     rintro K rfl h
     set e := RingHom.quotientKerEquivOfSurjective (projection_surjective c J) with he
     have hcomp : e.toRingHom.comp (Ideal.quotientMap (RingHom.ker (projection c J))
-        (canonicalMap c) h) = Ideal.quotientMap (J.1.map c) c Ideal.le_comap_map := by
+        (canonicalMap c) h) = Ideal.quotientMap (J.val.map c) c Ideal.le_comap_map := by
       refine Ideal.Quotient.ringHom_ext (RingHom.ext fun a ↦ ?_)
       simp only [RingHom.coe_comp, Function.comp_apply, Ideal.quotientMap_mk,
         RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, he,
         RingHom.quotientKerEquivOfSurjective_apply_mk]
       rfl
     have hq : (Ideal.quotientMap (RingHom.ker (projection c J)) (canonicalMap c) h) =
-        e.symm.toRingHom.comp (Ideal.quotientMap (J.1.map c) c Ideal.le_comap_map) := by
+        e.symm.toRingHom.comp (Ideal.quotientMap (J.val.map c) c Ideal.le_comap_map) := by
       rw [← hcomp, ← RingHom.comp_assoc]
       ext x
       simp
     rw [hq]
     exact RingHom.FaithfullyFlat.stableUnderComposition _ _
-      (RingHom.faithfullyFlat_quotientMap c hc J.1)
+      (RingHom.faithfullyFlat_quotientMap c hc J.val)
       (RingHom.FaithfullyFlat.of_bijective e.symm.bijective)
   exact key _ (ker_projection_eq_closure c J).symm _
 

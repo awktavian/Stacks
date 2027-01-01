@@ -69,9 +69,9 @@ theorem exists_opens_isRelativelyAmple_iff_of_isPullback_openSub
     {f₁ : X₁ ⟶ schemeSpace (Space.openSub X.base U)}
     (h₁ : IsPullback p₁ f₁ X.toBase (schemeSpaceMap (Space.openSubHom X.base U)))
     (ω : Space.Modules.{u, u} B integerBase hZ X₁.obj X₁.property)
-    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X₁.1)
+    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X₁.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X₁.1 X₁.2).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X₁.obj X₁.property).O)).property ω)
     (hω : ∀ s ∈ U, ∀ (V : BigFppfOver B integerBase hZ) (v : V ⟶ residuePoint B hZ X s)
       (q : yoneda.obj V ⟶ X.total.obj) (h : IsFibrePresentation B hZ X s v q)
       (q₁ : yoneda.obj V ⟶ X₁.obj), q₁ ≫ p₁.hom = q →
@@ -99,7 +99,7 @@ theorem exists_opens_isRelativelyAmple_iff_of_isPullback_openSub
   let W' := Space.opensOfOpenSubspace B integerBase hZ (Space.openSub X.base U) W hW
   -- Membership of a morphism of the site in `W`, read on its image.
   have hmem : ∀ {T : BigFppfOver B integerBase hZ} (x : T ⟶ Space.openSub X.base U),
-      (∃ l : (schemeSpace T).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
+      (∃ l : (schemeSpace T).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
         ∀ y, ((BigFppfOver.toScheme B integerBase hZ).map x) y ∈ W' := by
     intro T x
     refine (Space.FinitePartUniversalOpen.exists_lift_iff_mem

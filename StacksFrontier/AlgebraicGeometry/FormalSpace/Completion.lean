@@ -27,7 +27,9 @@ when `X` and `X'` are algebraic spaces.
   point-set image inside a set of points.
 * `AlgebraicGeometry.Space.completionSubfunctor` is the subfunctor of sections with image in
   the given set of points, and `AlgebraicGeometry.Space.completionSheaf` its fppf
-  sheafification, the completion itself: **Stacks 0AMC**, the completion of `X` along `T`.
+  sheafification, the completion itself; for an algebraic space and a closed `T` it is the
+  formal algebraic space `AlgebraicGeometry.FormalSpace.completionAlongClosedSubset` of
+  **Stacks 0AMC**.
 * `AlgebraicGeometry.Space.completionMap` and `AlgebraicGeometry.Space.completionSheafMap`
   are the morphisms induced on completions by a morphism of presheaves.
 * `AlgebraicGeometry.Space.sheafifiedULift` is the fppf sheafification of the universe lift
@@ -111,17 +113,14 @@ def completionSubfunctor (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     simpa only [op_comp, Quiver.Hom.unop_op, Functor.map_comp,
       ConcreteCategory.comp_apply] using hq
 
-/-- **Stacks 0AMC.** The completion `X_{/T}` of `X` along `T`: the fppf sheafification of the
-subfunctor of sections with point-set image in `T`.
+/-- The completion `X_{/T}` of `X` along `T`: the fppf sheafification of the subfunctor of
+sections with point-set image in `T`.
 
-For `X` an algebraic space over `S` and `T ⊆ |X|` closed this is the object Stacks 0AMC names
-the *completion of `X` along `T`*, namely the formal algebraic space of Stacks 0AIZ: the fppf
-sheafification of the functor sending `U` to the morphisms `f : U ⟶ X` with `f(|U|) ⊆ T`.
-Stacks 0AIZ, that it is a formal algebraic space, is not proved in this library; the object
-named here is the sheaf itself, defined for an arbitrary presheaf `X` and an arbitrary set `T`
-of its points. The affine case of 0AIZ is
-`AlgebraicGeometry.FormalSpace.hasSomeSurjectivePresentation_completionSheaf` (Stacks 0AIY). -/
-@[stacks 0AMC "the completion along a closed subset; 0AIZ, formal algebraic space, not proved"]
+For `X` an algebraic space over `S` and `T ⊆ |X|` closed this sheaf is a formal algebraic space
+(Stacks 0AIZ, `AlgebraicGeometry.FormalSpace.isFormalAlgebraicSpace_completionSheaf_of_isClosed`),
+and bundled as such it is the *completion of `X` along `T`* of Stacks 0AMC,
+`AlgebraicGeometry.FormalSpace.completionAlongClosedSubset`. The sheaf itself is defined here for
+an arbitrary presheaf `X` and an arbitrary set `T` of its points. -/
 def completionSheaf (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (T : Set (points B S hS X)) :
     Sheaf (BigFppfOver.topology B S hS) (Type (u + 1)) :=
   ⟨(BigFppfOver.topology B S hS).sheafify (completionSubfunctor B S hS X T).toFunctor,
@@ -146,23 +145,23 @@ def completionMap {X' X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X' ⟶ X)
     (T : Set (points B S hS X)) :
     (completionSubfunctor B S hS X' (pointsMap B S hS X' f ⁻¹' T)).toFunctor ⟶
       (completionSubfunctor B S hS X T).toFunctor where
-  app U := ↾fun x => ⟨ULift.up (f.app U x.1.down), by
-    change HasImageIn B S hS X T U.unop (f.app U x.1.down)
+  app U := ↾fun x => ⟨ULift.up (f.app U x.val.down), by
+    change HasImageIn B S hS X T U.unop (f.app U x.val.down)
     intro p
-    have hp := x.2 p
+    have hp := x.property p
     change pointsMap B S hS X' f
-      ((⟨p.carrier, p.contained, p.toBase, X'.map p.value.op x.1.down⟩ :
+      ((⟨p.carrier, p.contained, p.toBase, X'.map p.value.op x.val.down⟩ :
         FieldValuedPoint B S hS X').class B S hS X') ∈ T at hp
     rw [pointsMap_class] at hp
     convert hp using 1
     congr 1
     congr 1
-    exact (NatTrans.naturality_apply f p.value.op x.1.down).symm⟩
+    exact (NatTrans.naturality_apply f p.value.op x.val.down).symm⟩
   naturality U V i := by
     ext x
     apply Subtype.ext
     apply ULift.ext
-    exact NatTrans.naturality_apply f i x.1.down
+    exact NatTrans.naturality_apply f i x.val.down
 
 /-- The morphism of completions `X'_{/|f|⁻¹ T} ⟶ X_{/T}` induced by a morphism
 `f : X' ⟶ X`. -/
@@ -217,11 +216,11 @@ private theorem completionSubfunctor_square_isPullback
     (b := (NatTrans.app ((completionSubfunctor B S hS X T).ι) U))).2
   refine ⟨by ext z; rfl, fun a b h => Subtype.ext h.left, ?_⟩
   intro x y h
-  have hval : f.app U x.down = y.1.down := congrArg ULift.down h
+  have hval : f.app U x.down = y.val.down := congrArg ULift.down h
   refine ⟨⟨x, ?_⟩, ?_, ?_⟩
-  · exact (hasImageIn_preimage_iff B S hS f T U.unop x.down).2 (hval ▸ y.2)
+  · exact (hasImageIn_preimage_iff B S hS f T U.unop x.down).2 (hval ▸ y.property)
   · rfl
-  · exact Subtype.ext (ULift.ext _ _ hval)
+  · exact Subtype.ext (ULift.ext hval)
 
 /-- **Stacks 0APV.** Completion is compatible with base change: for a morphism `f : X' ⟶ X`
 of presheaves on the big fppf site of `S` and a set `T` of points of `X`, the square formed
@@ -265,7 +264,7 @@ theorem isRepresentableByAlgebraicSpacesULift_completionMap
     (sheafToPresheaf J (Type (u + 1)))
   have hcomm : (sheafifiedULiftMap B S hS f).hom ≫ eX.inv = eX'.inv ≫ H.map f := by
     have hn' : H.map f ≫ eX.hom = eX'.hom ≫ (sheafifiedULiftMap B S hS f).hom := by
-      show (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
+      change (Functor.whiskerRight f uliftFunctor.{u + 1}) ≫
           J.toSheafify (X ⋙ uliftFunctor.{u + 1}) =
         J.toSheafify (X' ⋙ uliftFunctor.{u + 1}) ≫
           J.sheafifyMap (Functor.whiskerRight f uliftFunctor.{u + 1})

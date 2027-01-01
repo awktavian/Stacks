@@ -149,7 +149,7 @@ monomorphism `i : Z ⟶ X`. Combined with
 factorizations through a closed immersion. -/
 theorem subsingleton_factorization {Y Z X : LocallyRingedSpace.{u}} (i : Z ⟶ X) [Mono i]
     (f : Y ⟶ X) : Subsingleton {g : Y ⟶ Z // g ≫ i = f} :=
-  ⟨fun g₁ g₂ => Subtype.ext ((cancel_mono i).1 (g₁.2.trans g₂.2.symm))⟩
+  ⟨fun g₁ g₂ => Subtype.ext ((cancel_mono i).1 (g₁.property.trans g₂.property.symm))⟩
 
 end Stacks.ClosedImmersion
 

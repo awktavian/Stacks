@@ -64,18 +64,20 @@ theorem exists_presented_point_locallySurjective_saturation
         G.objects),
       IsRepresentableByAlgebraicSpaces C S hS f ∧
       (∀ (T : BigFppfOver C S hS)
-        (y : BigFppfOver C T.left.1 T.left.2 ⥤ (quotientStack G).obj)
+        (y : BigFppfOver C T.left.obj T.left.property ⥤ (quotientStack G).obj)
         (_hy : y ⋙ (quotientStack G).p = Over.map T.hom)
-        (F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace C T.left.1 T.left.2 F),
+        (F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace C T.left.obj T.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map T.hom)
             (schemeFibredCategory C S hS W).val.p (quotientStack G).p y (BasedFunctor.toFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsSurjective C S hS (algebraicSpaceMap C S hS T
-            ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom ∧
+            ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj
+                ⟨F, hF⟩)).hom ∧
           Space.IsSmooth C S hS (algebraicSpaceMap C S hS T
-            ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom) ∧
+            ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj
+                ⟨F, hF⟩)).hom) ∧
       Flat (C.inclusion.map b.left) ∧
       LocallyOfFinitePresentation (C.inclusion.map b.left) ∧
       Surjective (C.inclusion.map b.left) ∧
@@ -88,17 +90,18 @@ theorem exists_presented_point_locallySurjective_saturation
   -- The base changes of the presentation are surjections of fppf sheaves, being surjective,
   -- flat and locally of finite presentation.
   have hatlasLS : ∀ (T : BigFppfOver C S hS)
-      (y : BigFppfOver C T.left.1 T.left.2 ⥤ (quotientStack G).obj)
+      (y : BigFppfOver C T.left.obj T.left.property ⥤ (quotientStack G).obj)
       (_hy : y ⋙ (quotientStack G).p = Over.map T.hom)
-      (F : (BigFppfOver C T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace C T.left.1 T.left.2 F),
+      (F : (BigFppfOver C T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace C T.left.obj T.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map T.hom)
           (schemeFibredCategory C S hS W).val.p (quotientStack G).p y (BasedFunctor.toFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Presheaf.IsLocallySurjective (BigFppfOver.topology C S hS)
         (algebraicSpaceMap C S hS T
-          ((spacesOverSmallerBaseFunctor C T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom := by
+          ((spacesOverSmallerBaseFunctor C T.left.obj S T.left.property hS T.hom).obj
+              ⟨F, hF⟩)).hom := by
     intro T y hy F hF he
     obtain ⟨hsurj, hsmooth⟩ := hAtlas T y hy F hF he
     exact isLocallySurjective_of_surjective_flat_lfp C S hS _

@@ -266,8 +266,8 @@ public theorem isConstructibleModuleSheaf_homology_mapBifunctor (X : B.Scheme)
       ((HomologicalComplex.mapBifunctor P G
         (curriedTensor (Sheaf (SmallEtale.topology B X.obj X.property)
           (ModuleCat.{max (u + 1) w} Λ))) (ComplexShape.up ℤ)).homology n) := by
-  let _ : HasProducts.{u} (ModuleCat.{max (u + 1) w} Λ) := fun _ =>
-    ModuleCat.hasLimitsOfShape
+  let _ : HasProducts.{u} (ModuleCat.{max (u + 1) w} Λ) := ⟨fun _ =>
+    ModuleCat.hasLimitsOfShape⟩
   obtain ⟨I, W, jj, hj, haff, hcov⟩ := exists_affine_openCover_of_bigEtaleSite B X
   refine isConstructibleModuleSheaf_of_openCover B Λ X _ W jj hj hcov (fun k => ?_)
   have haffk := haff k

@@ -103,7 +103,7 @@ theorem existsUnique_fiberHom_of_isomIsSheaf [HasPullbacks 𝒞] (hgpd : p.IsFib
   have hVij : ∀ i j, IsPullback (Limits.pullback.fst (f i) (f j))
       (Limits.pullback.snd (f i) (f j)) (f i) (f j) :=
     fun i j => IsPullback.of_hasPullback (f i) (f j)
-  have hsh := hisom (U := S) x.1 y.1 x.2 y.2 X f hf
+  have hsh := hisom (U := S) x.val y.val x.property y.property X f hf
     (fun i j => Limits.pullback (f i) (f j))
     (fun i j => Limits.pullback.fst (f i) (f j))
     (fun i j => Limits.pullback.snd (f i) (f j)) hVij

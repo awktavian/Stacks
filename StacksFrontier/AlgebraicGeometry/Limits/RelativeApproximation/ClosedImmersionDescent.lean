@@ -251,8 +251,7 @@ private lemma isClosedImmersion_opensDiagram_map
       ← Category.assoc, Scheme.isoOfEq_hom_ι]
   have : IsClosedImmersion (D.map a.left ∣_ Uk) := inferInstance
   have : IsClosedImmersion (e.hom ≫ (D.map a.left ∣_ Uk)) := inferInstance
-  rw [heq]
-  assumption
+  rwa [heq]
 
 omit [IsCofiltered I] in
 /-- If an open of a stage is affine, so is every member of the diagram of its preimages. -/
@@ -348,9 +347,9 @@ private theorem exists_isClosedImmersion_morphismRestrict_of_isAffine [Quiver.Is
   set V₁ : (D.obj i₁).Opens := t.app i₁ ⁻¹ᵁ U
   have hE₁aff := isAffine_opensDiagram_obj D V₁ hV
   have hV₁cpt : IsCompact (V₁ : Set (D.obj i₁)) :=
-    (quasiCompact_app D t i₁).isCompact_preimage _ U.2 hU.isCompact
+    (quasiCompact_app D t i₁).isCompact_preimage _ U.is_open' hU.isCompact
   have hE₁compact (j : Over i₁) : CompactSpace ((opensDiagram D i₁ V₁).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ V₁.2 hV₁cpt)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ V₁.is_open' hV₁cpt)
   let T₁ := opensDiagramToOpen D t i₁ U
   let ej (j : Over i₁) : (opensDiagram D i₁ V₁).obj j ≅ (t.app j.left ⁻¹ᵁ U).toScheme :=
     Scheme.isoOfEq (D.obj j.left) (map_preimage_app_preimage D t U j)
@@ -415,11 +414,11 @@ private theorem exists_isClosedImmersion_morphismRestrict [Quiver.IsThin I] (hc 
     rw [hpt₀]
     exact (IsClosedImmersion.isAffine_surjective_of_isAffine (f ∣_ U)).1
   have hV₀cpt : IsCompact (V₀ : Set (D.obj i₀)) :=
-    (quasiCompact_app D t i₀).isCompact_preimage _ U.2 hU.isCompact
+    (quasiCompact_app D t i₀).isCompact_preimage _ U.is_open' hU.isCompact
   have hE₀compact (j : Over i₀) : CompactSpace ((opensDiagram D i₀ V₀).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ V₀.2 hV₀cpt)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ V₀.is_open' hV₀cpt)
   have hE₀qs (j : Over i₀) : QuasiSeparatedSpace ((opensDiagram D i₀ V₀).obj j) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ V₀).2).mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ V₀).is_open').mp
       (.of_quasiSeparatedSpace _)
   obtain ⟨j₁, hj₁⟩ := Scheme.exists_isAffine_of_isLimit (opensDiagram D i₀ V₀)
     (opensCone D c i₀ V₀) (isLimitOpensCone D c hc i₀ V₀)
@@ -621,7 +620,7 @@ object. -/
 public noncomputable def limitTailOverEquiv {P : Type u} [Preorder P] (i : P) :
     (LimitTail P i)ᵒᵖ ≌ Over (op i) where
   functor :=
-    { obj := fun j => Over.mk ((homOfLE j.unop.2).op)
+    { obj := fun j => Over.mk ((homOfLE j.unop.property).op)
       map := fun {j k} a => Over.homMk ((homOfLE (leOfHom a.unop)).op)
       map_id := by
         intro j
@@ -765,24 +764,24 @@ private lemma eventually_isImmersion_of_indexSmall
   have : Nonempty (LimitTail I i₁) := ⟨⟨i₁, le_rfl⟩⟩
   have : IsDirected (LimitTail I i₁) (· ≤ ·) :=
     { directed := fun a b => by
-        obtain ⟨k, hak, hbk⟩ := ‹IsDirected I (· ≤ ·)›.directed a.1 b.1
-        exact ⟨⟨k, le_trans a.2 hak⟩, hak, hbk⟩ }
+        obtain ⟨k, hak, hbk⟩ := ‹IsDirected I (· ≤ ·)›.directed a.val b.val
+        exact ⟨⟨k, le_trans a.property hak⟩, hak, hbk⟩ }
   have : ∀ ⦃a b : LimitTail I i₁⦄ (h : a ≤ b),
       IsClosedImmersion (Dtail.map (homOfLE h).op) := by
     intro a b h
     dsimp [Dtail, e, limitTailOverEquiv]
     infer_instance
   have : ∀ a : LimitTail I i₁, CompactSpace (Dtail.obj (op a)) :=
-    fun a => ‹∀ i, CompactSpace (D.obj (op i))› a.1
+    fun a => ‹∀ i, CompactSpace (D.obj (op i))› a.val
   have : ∀ a : LimitTail I i₁, QuasiSeparatedSpace (Dtail.obj (op a)) :=
-    fun a => ‹∀ i, QuasiSeparatedSpace (D.obj (op i))› a.1
+    fun a => ‹∀ i, QuasiSeparatedSpace (D.obj (op i))› a.val
   have : ∀ a : LimitTail I i₁, LocallyOfFiniteType (ttail.app (op a)) :=
-    fun a => ‹∀ i, LocallyOfFiniteType (t.app (op i))› a.1
+    fun a => ‹∀ i, LocallyOfFiniteType (t.app (op i))› a.val
   have hU (a : (LimitTail I i₁)ᵒᵖ) : ttail.app a ⁻¹ᵁ U = ⊤ :=
     hstageTop (e.functor.obj a).left (e.functor.obj a).hom
   obtain ⟨a₀, ha₀⟩ := Filter.eventually_atTop.1
     (eventually_isImmersion_of_preimage_eq_top Dtail ttail ctail hctail f hcommTail U fU hfU hU)
-  exact Filter.eventually_atTop.2 ⟨a₀.1, fun k hik => ha₀ ⟨k, a₀.2.trans hik⟩ hik⟩
+  exact Filter.eventually_atTop.2 ⟨a₀.val, fun k hik => ha₀ ⟨k, a₀.property.trans hik⟩ hik⟩
 
 /-- **Stacks Project, Tag 0GIH.** In a directed inverse system of quasi-compact and
 quasi-separated schemes whose transition morphisms are closed immersions, if all the structure

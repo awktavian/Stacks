@@ -100,7 +100,7 @@ theorem exists_iso_projectiveLineProj_specialFiberComponentIdeal
         (Stacks.Divisors.isTensorInvertible_invertibleSheaf (S.specialFiberComponentIdeal Z)))
   have hM : AlgebraicGeometry.SheafOfModules.IsInvertible
       (S.specialFiberComponentIdeal Z).subscheme.presheaf
-      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.2 M :=
+      (S.specialFiberComponentIdeal Z).subscheme.ringCatSheaf.property M :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1 hMs
   -- the degree of `𝒪_X(C_Z)|_{C_Z}` over `κ_Z` is `-1`
   have h1 : S.specialFiberIntersectionMatrix Z Z =

@@ -52,6 +52,16 @@ attribute [local implicit_reducible] Stack.fibredCategory BasedCategory.ofFuncto
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {P : MorphismProperty (AlgebraicSpaces B S hS)} {T : AlgebraicSpaces B S hS}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_spacesOverSpaceEssSurj :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_spacesOverSpaceEssSurj
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The morphism of algebraic spaces induced by an equality of schemes is an isomorphism. -/
 theorem isIso_schemeSpaceMap_eqToHom {U V : BigFppfOver B S hS} (h : U = V) :
     IsIso (schemeSpaceMap (eqToHom h)) := by
@@ -139,7 +149,7 @@ theorem famMap_comp_famToGlue {a' a : (pointsCategory B S hS T).obj} (u : a' ⟶
     famHom_famMap_apply G u y'
   have h : T.obj.map ((famHom G a).app (op W) ((famMap G u).app (op W) y')).op a.fiber.as =
       T.obj.map (𝟙 W).op (T.obj.map ((famHom G a').app (op W) y').op a'.fiber.as) := by
-    rw [hg, op_id, FunctorToTypes.map_id_apply, fiber_as_eq u, ← FunctorToTypes.map_comp_apply,
+    rw [hg, op_id, Functor.map_id_apply, fiber_as_eq u, ← Functor.map_comp_apply,
       op_comp]
   set p := toPoint ((famHom G a').app (op W) y') rfl
   refine glue_ext G (ptHom (𝟙 W) h) rfl _ _ ?_
@@ -178,13 +188,13 @@ abbrev glueObject : SpacesOver B S hS P T :=
 /-- The total space of the base change of the glued space along a point of `T` is the total space
 of the family of `G` at the point. -/
 def glueLeftIso (a : (pointsCategory B S hS T).obj) :
-    (baseChangeComma (glueObject G).1.of a).left ≅ (fam G a).left :=
+    (baseChangeComma (glueObject G).obj.of a).left ≅ (fam G a).left :=
   ObjectProperty.isoMk _ (isPullback_famToGlue G a).isoPullback.symm
 
 /-- The base change of the glued space along a point of `T` is the family of `G` at the point, as
 families over the base of the point. -/
 def glueCommaIso (a : (pointsCategory B S hS T).obj) :
-    baseChangeComma (glueObject G).1.of a ≅ fam G a :=
+    baseChangeComma (glueObject G).obj.of a ≅ fam G a :=
   Comma.isoMk (glueLeftIso G a) (eqToIso (fam_right G a).symm) (by
       change (isPullback_famToGlue G a).isoPullback.inv ≫ (fam G a).hom =
         pullback.fst (pointMap a).hom (glueToBase G) ≫ yoneda.map (eqToHom (fam_right G a).symm)
@@ -209,7 +219,7 @@ def baseChangeGlueIso : (baseChangeFunctor (P := P) (T := T)).obj (glueObject G)
     apply ObjectProperty.hom_ext
     apply Comma.hom_ext
     · apply ObjectProperty.hom_ext
-      change (baseChangeCommaMap (glueObject G).1.of u).left.hom ≫
+      change (baseChangeCommaMap (glueObject G).obj.of u).left.hom ≫
           (isPullback_famToGlue G a).isoPullback.inv =
         (isPullback_famToGlue G a').isoPullback.inv ≫ famMap G u
       apply (isPullback_famToGlue G a).hom_ext

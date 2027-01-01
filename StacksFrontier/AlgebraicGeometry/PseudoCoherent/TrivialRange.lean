@@ -169,17 +169,18 @@ public theorem isModulePseudoCoherentFrom_of_pos {X S : Scheme.{u}} (f : X ⟶ S
     [LocallyOfFiniteType f] (F : X.Modules) {m : ℤ} (hm : 0 < m) :
     IsModulePseudoCoherentFrom f F m := by
   refine ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V ↦ ?_⟩
-  refine ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.affineOpens).1}, fun u ↦ u.1, ?_, fun u ↦ ?_⟩
-  · refine le_antisymm (iSup_le fun u ↦ u.2) fun x hx ↦ ?_
+  refine ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.affineOpens).val}, fun u ↦ u.val, ?_,
+      fun u ↦ ?_⟩
+  · refine le_antisymm (iSup_le fun u ↦ u.property) fun x hx ↦ ?_
     obtain ⟨W, hW, hxW, hWle⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
     exact Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWle⟩, hxW⟩
-  · obtain ⟨n, i, hi, hover⟩ := exists_isClosedImmersion_affineSpace_resLE f V u.1 u.2
+  · obtain ⟨n, i, hi, hover⟩ := exists_isClosedImmersion_affineSpace_resLE f V u.val u.property
     have := hi
-    exact ⟨u.2, n, i, hi, hover, Scheme.Modules.IsPseudoCoherentFromAfterPushforward.of_iso i
+    exact ⟨u.property, n, i, hi, hover, Scheme.Modules.IsPseudoCoherentFromAfterPushforward.of_iso i
       (Scheme.Modules.isPseudoCoherentFromAfterPushforward_singleFunctor_of_pos i
-        ((Scheme.Modules.restrictFunctor (u.1).1.ι).obj F) hm)
+        ((Scheme.Modules.restrictFunctor (u.val).val.ι).obj F) hm)
       ((Functor.mapDerivedCategorySingleFunctor
-        (Scheme.Modules.restrictFunctor (u.1).1.ι) 0).app F).symm⟩
+        (Scheme.Modules.restrictFunctor (u.val).val.ι) 0).app F).symm⟩
 
 end Scheme.Hom
 

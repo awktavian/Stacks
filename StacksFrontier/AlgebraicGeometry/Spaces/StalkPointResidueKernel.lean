@@ -71,10 +71,9 @@ theorem ker_globalSectionsRingHomSite_residueToStalkPointHom_le_jacobson :
       h₂.trans ((congrArg _ hz).trans key')
     simpa using congrArg (Scheme.ΓSpecIso
       (((BigFppfOver.toScheme B S hS).obj Y).residueField y)).hom h₃
-  have hm : e x ∈ IsLocalRing.maximalIdeal O := (IsLocalRing.residue_eq_zero_iff _).1 hres
-  rw [← IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] at hm
-  rw [Ideal.mem_jacobson_bot] at hm ⊢
-  intro z
+  have hm : ∀ z, IsUnit (e x * z + 1) := Ring.mem_jacobson_iff.mp
+    ((IsLocalRing.ringJacobson_eq_maximalIdeal O).ge ((IsLocalRing.residue_eq_zero_iff _).1 hres))
+  refine Ideal.jacobson_bot.ge (Ring.mem_jacobson_iff.mpr fun z => ?_)
   let e' : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS
       (yoneda.obj (stalkPointObject Y y)) (isAlgebraicSpace_yoneda B S hS _)).O).obj ≃+* O := e
   have hw : e x * e z + 1 = e' (x * z + 1) := by

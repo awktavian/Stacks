@@ -55,9 +55,12 @@ theorem isEquivalence_completionFunctorProperOver [IsNoetherianRing A] (I : Idea
     (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsFiniteType B (Spec (.of A)) hA f.hom)
     (hsep : IsSeparated B (Spec (.of A)) hA f.hom) :
     letI := C1573.fact_isLocallyNoetherian_of_baseObject X f hf.1
-    (completionFunctorProperOver B (Spec (.of A)) hA X.1 (schemeSpace (baseObject A B hA)).1 X.2
-      (schemeSpace (baseObject A B hA)).2 f.hom hf.1 (C1573.baseIdealSubmodule X.1 X.2 I)
-      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)).IsEquivalence :=
+    (completionFunctorProperOver B (Spec (.of A)) hA X.obj (schemeSpace (baseObject A B hA)).obj
+        X.property
+      (schemeSpace (baseObject A B hA)).property f.hom hf.1
+          (C1573.baseIdealSubmodule X.obj X.property I)
+      (C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property)
+          I)).IsEquivalence :=
   by apply C1573.isEquivalence_completionFunctorProperOver <;> assumption
 
 end AlgebraicGeometry.Space

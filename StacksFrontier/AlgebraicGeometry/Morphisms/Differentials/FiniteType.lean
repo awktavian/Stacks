@@ -87,9 +87,9 @@ instance Scheme.Hom.isFiniteType_relativeDifferentials (f : X ⟶ S) [LocallyOfF
     (Scheme.Hom.relativeDifferentials f).IsFiniteType := by
   choose A W hxA hAW using Scheme.exists_affineOpen_le_preimage_affineOpen f
   exact Stacks.AlgebraicGeometry.FiniteTypeBridge.isFiniteType_of_finite_sections_affineOpens
-    _ (fun x => (A x).1) (IsOpenCover.mk (top_le_iff.mp fun x _ => Opens.mem_iSup.mpr ⟨x, hxA x⟩))
-    (fun x => (A x).2) fun x =>
-      moduleFinite_sections_relativeDifferentials f (A x).2 (W x).2 (hAW x)
+    _ (fun x => (A x).val) (IsOpenCover.mk (top_le_iff.mp fun x _ => Opens.mem_iSup.mpr ⟨x, hxA x⟩))
+    (fun x => (A x).property) fun x =>
+      moduleFinite_sections_relativeDifferentials f (A x).property (W x).property (hAW x)
 
 end AlgebraicGeometry
 

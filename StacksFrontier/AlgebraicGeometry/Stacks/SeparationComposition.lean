@@ -189,10 +189,10 @@ theorem prop_relativeDiagonal_comp
         (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS) ⟶ Y)) → P k)
     (f : 𝒳 ⟶ 𝒴) (g : 𝒴 ⟶ 𝒵)
     (hPf : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ (twoFibreProduct B S hS f f).val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ (twoFibreProduct B S hS f f).val.val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS f f).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (twoFibreProduct B S hS f f).val.val.p y
@@ -201,13 +201,13 @@ theorem prop_relativeDiagonal_comp
                 𝒴.val f.hom)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
     (hPi : ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.obj)
       (_hz : z ⋙ (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (twoFibreProduct B S hS f f).val.val.p
@@ -215,13 +215,13 @@ theorem prop_relativeDiagonal_comp
             (CatFiberedInGroupoids.homFunctor (mapBase B S hS f f g).hom))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.obj)
       (_hz : z ⋙ (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (twoFibreProduct B S hS (f ≫ g) (f ≫ g)).val.val.p z
@@ -230,7 +230,8 @@ theorem prop_relativeDiagonal_comp
                 𝒵.val (f ≫ g).hom)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   rw [relativeDiagonal_comp_hom]
   exact prop_comp_of_atlasDescent B S hS P hatlas
     (AlgebraicStacks.relativeDiagonal B S hS f).hom (mapBase B S hS f f g).hom

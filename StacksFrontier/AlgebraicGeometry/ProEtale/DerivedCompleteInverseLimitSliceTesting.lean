@@ -66,15 +66,21 @@ public theorem isDerivedComplete_limit_of_sliceTestingFamily
     (B : Stacks.WeaklyContractible.SliceTestingFamily.{max u v w} X.C X.J)
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
-    (F : ℕᵒᵖ ⥤ SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-    (hF : ∀ n : ℕ, AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, v, max u v w, max u v w} X I
+    (F : ℕᵒᵖ ⥤ SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :
+    haveI := AlgebraicGeometry.RingedSite.hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := AlgebraicGeometry.RingedSite.wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+    ∀ (_ : ∀ n : ℕ,
+      AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, v, max u v w, max u v w} X I
       ((DerivedCategory.singleFunctor
         (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj
-        (F.obj ⟨n⟩))) :
+        (F.obj ⟨n⟩))),
     AlgebraicGeometry.RingedSite.IsDerivedComplete.{u, v, max u v w, max u v w} X I
       ((DerivedCategory.singleFunctor
         (SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) 0).obj
         (limit F)) := by
+  have := AlgebraicGeometry.RingedSite.hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  have := AlgebraicGeometry.RingedSite.wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+  intro hF
   classical
   let A := SheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
   let : Abelian A := inferInstance

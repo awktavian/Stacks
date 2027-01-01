@@ -39,7 +39,7 @@ variable (s : RelativeProjSituation.{u, m})
       (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O).property L))
-  {W : BigFppfOver s.site s.base s.containsBase} (x : yoneda.obj W ⟶ X.1)
+  {W : BigFppfOver s.site s.base s.containsBase} (x : yoneda.obj W ⟶ X.obj)
   (hx : (ofUnitalHom s f L ψ).locusOpen W x = ⊤) (d : ℕ)
 
 /-- The section `c_w : W ⟶ W ×_Y Proj_Y(𝒜)` of a scheme point `w` of `U(ψ)`, read on schemes,

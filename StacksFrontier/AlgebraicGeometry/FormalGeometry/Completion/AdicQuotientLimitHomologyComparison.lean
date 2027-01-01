@@ -63,6 +63,9 @@ force `ℚ_p` over `D(p)`.
 * [Stacks Project, Tag 08E8](https://stacks.math.columbia.edu/tag/08E8)
 -/
 
+attribute [local instance]
+  Stacks.Algebraization.isRightAdjoint_ι_isDerivedComplete_idealSheafSiteSubmodule
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -109,17 +112,17 @@ inverse limit of the adic quotient tower of the cohomology sheaf. -/
 def adicCompletionHomologyLimitSectionsEquiv
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (q : ℤ) :
     AdicCompletion (𝓘.ideal U)
-        ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-          ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj K)) ≃ₗ[Γ(X, U.1)]
+        ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+          ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj K)) ≃ₗ[Γ(X, U.val)]
       Γ((show X.Modules from
           limit (C := X.Modules) (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)),
-        U.1) :=
+        U.val) :=
   ((AdicCompletion.congr (𝓘.ideal U)
         (homologyIso_derivedSections_of_isAffineOpen X K
           (by
             obtain ⟨P, hP, e⟩ := hK
             exact AlgebraicGeometry.isQuasicoherentDerived_of_isPseudoCoherent X K
-              ⟨P, hP, e⟩) U q).toLinearEquiv).restrictScalars Γ(X, U.1)).trans
+              ⟨P, hP, e⟩) U q).toLinearEquiv).restrictScalars Γ(X, U.val)).trans
     (adicQuotientLimitSectionsEquiv X 𝓘 (homologyCoherentModule K hK q) U)
 
 /-! ### Part (2) on the affine sections of the limit sheaf -/
@@ -134,33 +137,33 @@ bijective. -/
 theorem existsUnique_bijective_adicQuotientLimitSections_homology_derivedCompletion
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (q : ℤ) :
     let Hq := fun (L : DerivedCategory X.Modules) ↦
-      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).obj
-        ((derivedSections (structureSheafRing X.toRingedSpace) U.1).obj L)
+      (DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).obj
+        ((derivedSections (structureSheafRing X.toRingedSpace) U.val).obj L)
     let Kc := (AlgebraicGeometry.RingedSite.derivedCompletion (opensRingedSite X.sheaf)
       (idealSheafSiteSubmodule 𝓘)).obj K
     let Lim := Γ((show X.Modules from
-        limit (C := X.Modules) (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)), U.1)
-    let a : Hq K →ₗ[Γ(X, U.1)] Hq Kc :=
-      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) q).map
-      ((derivedSections (structureSheafRing X.toRingedSpace) U.1).map
+        limit (C := X.Modules) (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj)), U.val)
+    let a : Hq K →ₗ[Γ(X, U.val)] Hq Kc :=
+      ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) q).map
+      ((derivedSections (structureSheafRing X.toRingedSpace) U.val).map
         ((AlgebraicGeometry.RingedSite.derivedCompletionUnit (opensRingedSite X.sheaf)
           (idealSheafSiteSubmodule 𝓘)).app K))).hom
-    ∃ c : Lim →ₗ[Γ(X, U.1)] Hq Kc,
+    ∃ c : Lim →ₗ[Γ(X, U.val)] Hq Kc,
       (∀ m, c (adicCompletionHomologyLimitSectionsEquiv 𝓘 K U hK q
         (AdicCompletion.of (𝓘.ideal U) (Hq K) m)) = a m) ∧ Function.Bijective c ∧
-        ∀ c' : Lim →ₗ[Γ(X, U.1)] Hq Kc,
+        ∀ c' : Lim →ₗ[Γ(X, U.val)] Hq Kc,
           (∀ m, c' (adicCompletionHomologyLimitSectionsEquiv 𝓘 K U hK q
             (AdicCompletion.of (𝓘.ideal U) (Hq K) m)) = a m) → c' = c := by
   intro Hq Kc Lim a
   obtain ⟨c, hcof, hcbij, hcuniq⟩ :=
     existsUnique_bijective_adicComparison_homology_derivedSections 𝓘 K U hK q
   refine ⟨c ∘ₗ ((adicCompletionHomologyLimitSectionsEquiv 𝓘 K U hK q).symm :
-      Lim →ₗ[Γ(X, U.1)] AdicCompletion (𝓘.ideal U) (Hq K)), fun m => ?_, ?_, fun c' hc' => ?_⟩
+      Lim →ₗ[Γ(X, U.val)] AdicCompletion (𝓘.ideal U) (Hq K)), fun m => ?_, ?_, fun c' hc' => ?_⟩
   · simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe,
       LinearEquiv.symm_apply_apply] using hcof m
   · exact hcbij.comp (adicCompletionHomologyLimitSectionsEquiv 𝓘 K U hK q).symm.bijective
   · have : c' ∘ₗ ((adicCompletionHomologyLimitSectionsEquiv 𝓘 K U hK q) :
-        AdicCompletion (𝓘.ideal U) (Hq K) →ₗ[Γ(X, U.1)] Lim) = c := by
+        AdicCompletion (𝓘.ideal U) (Hq K) →ₗ[Γ(X, U.val)] Lim) = c := by
       refine hcuniq _ fun m => ?_
       simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe] using hc' m
     refine LinearMap.ext fun x => ?_
@@ -191,7 +194,7 @@ theorem isDerivedLimit_single_limit_powerQuotients_homology
 affine open the inverse limit `lim H^q(K)/ℐⁿH^q(K)` has no cohomology in positive degree. -/
 theorem isZero_cohomology_limit_powerQuotients_homology_of_isAffineOpen
     (hK : RingedSpace.IsPseudoCoherent (X := X.toRingedSpace) K) (q : ℤ) (p : ℕ) (hp : 0 < p) :
-    IsZero (Hgroup X.ringCatSheaf U.1 p
+    IsZero (Hgroup X.ringCatSheaf U.val p
       (show X.Modules from
         limit (adicQuotientSystem 𝓘 (homologyCoherentModule K hK q).obj))) :=
   have : (homologyCoherentModule K hK q).obj.IsCoherent :=

@@ -42,7 +42,7 @@ universe u
 theorem isRegular_of_isRegular_map {R R' : Type*} [CommRing R] [CommRing R'] (φ : R →+* R')
     (hφ : Function.Injective φ) {a : R} (ha : IsRegular (φ a)) : IsRegular a := by
   refine (Commute.isRegular_iff (Commute.all _)).2 fun b c hbc => hφ ?_
-  exact ha.1 (by simpa only [map_mul] using congrArg φ hbc)
+  exact ha.left (by simpa only [map_mul] using congrArg φ hbc)
 
 open Stacks.Divisors in
 /-- **A divisor on an affine chart from an isolated equation on its fibre.** Let `g : X ⟶ S` be

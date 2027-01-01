@@ -68,7 +68,7 @@ public theorem isModulePseudoCoherentFrom_zero_iff_isFiniteType {X S : Scheme.{u
   refine ⟨fun hF => ?_, fun hF => ?_⟩
   · refine Scheme.Modules.isFiniteType_of_isFiniteType_restrict F
       (ι := {p : X.affineOpens × S.affineOpens // (p.1 : X.Opens) ≤ f ⁻¹ᵁ (p.2 : S.Opens)})
-      (fun p => (p.1.1 : X.Opens)) ?_ ?_
+      (fun p => (p.val.1 : X.Opens)) ?_ ?_
     · refine top_unique fun x _ => ?_
       obtain ⟨V, hV, hfxV, -⟩ :=
         exists_isAffineOpen_mem_and_subset (U := ⊤) (x := f.base x) (by simp)
@@ -77,7 +77,7 @@ public theorem isModulePseudoCoherentFrom_zero_iff_isFiniteType {X S : Scheme.{u
       exact Opens.mem_iSup.mpr ⟨⟨(⟨U, hU⟩, ⟨V, hV⟩), hUV⟩, hxU⟩
     · intro p
       obtain ⟨n, i, hi, -, hpc⟩ :=
-        isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hF p.1.1 p.1.2 p.2
+        isPseudoCoherentFromOnAffinePair_of_isPseudoCoherentFrom f hF p.val.1 p.val.2 p.property
       have := hi
       exact (Scheme.Modules.isPseudoCoherentFromAfterPushforward_singleFunctor_zero_iff
         _ i F).1 hpc
@@ -85,7 +85,7 @@ public theorem isModulePseudoCoherentFrom_zero_iff_isFiniteType {X S : Scheme.{u
     obtain ⟨n, i, hi, hio⟩ := exists_isClosedImmersion_affineSpace_resLE f V U hUV
     exact ⟨n, i, hi, hio,
       (Scheme.Modules.isPseudoCoherentFromAfterPushforward_singleFunctor_zero_iff _ i F).2
-        (Scheme.Modules.isFiniteType_restrict F hF U.1)⟩
+        (Scheme.Modules.isFiniteType_restrict F hF U.val)⟩
 
 end AlgebraicGeometry.Scheme.Hom
 

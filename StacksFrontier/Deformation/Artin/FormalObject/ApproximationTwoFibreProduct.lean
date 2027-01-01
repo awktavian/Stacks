@@ -100,15 +100,15 @@ private noncomputable def mapCompleteLocalObjects
     (K : F ⥤ G) (hK : K ⋙ pG = pF) :
     CompleteLocalObjects B S hS pF ⥤
       CompleteLocalObjects B S hS pG where
-  obj x := ⟨⟨K.obj x.obj.1, by
-    obtain ⟨A, hA, hx⟩ := x.obj.2
-    exact ⟨A, hA, (congrArg (fun H => H.obj x.obj.1) hK).trans hx⟩⟩⟩
-  map {x y} f := ⟨ObjectProperty.homMk (K.map f.1.hom), by
+  obj x := ⟨⟨K.obj x.obj.obj, by
+    obtain ⟨A, hA, hx⟩ := x.obj.property
+    exact ⟨A, hA, (congrArg (fun H => H.obj x.obj.obj) hK).trans hx⟩⟩⟩
+  map {x y} f := ⟨ObjectProperty.homMk (K.map f.hom.hom), by
     cases hK
-    exact f.2⟩
-  map_id x := WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ (K.map_id x.obj.1))
+    exact f.property⟩
+  map_id x := WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ (K.map_id x.obj.obj))
   map_comp f g :=
-    WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ (K.map_comp f.1.hom g.1.hom))
+    WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ (K.map_comp f.hom.hom g.hom.hom))
 
 private theorem mapCompleteLocalObjects_obj_val
     {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -334,7 +334,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 private def forgetComplete (p : F ⥤ BigFppfOver B S hS) :
     CompleteLocalObjects B S hS p ⥤ F where
   obj x := x.obj.obj
-  map a := a.1.1
+  map a := a.hom.hom
 
 private theorem local_of_isIso
     {x y : CompleteLocalObjectsFull B S hS p}
@@ -405,7 +405,7 @@ private def completeObjectsToCategoricalPullback :
       TwoFibreProductOver.fst_comp_eq).map a
     snd := (mapCompleteLocalObjects (TwoFibreProductOver.snd pX pZ pY f g)
       TwoFibreProductOver.snd_comp_eq).map a
-    w := WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ a.1.1.w) }
+    w := WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ a.hom.hom.w) }
   map_id P := by
     apply CategoricalPullback.Hom.ext <;>
       apply WideSubcategory.hom_ext <;> apply ObjectProperty.hom_ext <;> rfl
@@ -416,8 +416,8 @@ private def completeObjectsToCategoricalPullback :
 private theorem completeObjectsToCategoricalPullback_faithful :
     (completeObjectsToCategoricalPullback B S hS pX pY pZ f g hf hg).Faithful where
   map_injective h := WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _
-    (TwoFibreProductOver.Hom.ext' (congrArg (fun k => k.fst.1.1) h :)
-      (congrArg (fun k => k.snd.1.1) h :)))
+    (TwoFibreProductOver.Hom.ext' (congrArg (fun k => k.fst.hom.hom) h :)
+      (congrArg (fun k => k.snd.hom.hom) h :)))
 
 private theorem completeObjectsToCategoricalPullback_full :
     (completeObjectsToCategoricalPullback B S hS pX pY pZ f g hf hg).Full := by
@@ -425,12 +425,12 @@ private theorem completeObjectsToCategoricalPullback_full :
   have := (relativeProductToCategoricalPullback_fullyFaithful pX pY pZ f g hf hg).2
   refine ⟨fun {P Q} φ => ?_⟩
   let k : R.obj P.obj.obj ⟶ R.obj Q.obj.obj := {
-    fst := φ.fst.1.1
-    snd := φ.snd.1.1
-    w := congrArg (fun a => a.1.1) φ.w }
+    fst := φ.fst.hom.hom
+    snd := φ.snd.hom.hom
+    w := congrArg (fun a => a.hom.hom) φ.w }
   let a := R.preimage k
-  have ha : a.a = φ.fst.1.1 := congrArg CategoricalPullback.Hom.fst (R.map_preimage k)
-  have hb : a.b = φ.snd.1.1 := congrArg CategoricalPullback.Hom.snd (R.map_preimage k)
+  have ha : a.a = φ.fst.hom.hom := congrArg CategoricalPullback.Hom.fst (R.map_preimage k)
+  have hb : a.b = φ.snd.hom.hom := congrArg CategoricalPullback.Hom.snd (R.map_preimage k)
   have hl : IsLocalBaseMap B S hS
       (TwoFibreProductOver.structureFunctor pX pZ pY f g)
       (ObjectProperty.homMk (X := P.obj) (Y := Q.obj) a) := by
@@ -442,7 +442,7 @@ private theorem completeObjectsToCategoricalPullback_full :
         (Y := ((completeObjectsToCategoricalPullback B S hS pX pY pZ f g hf hg).obj Q).fst.obj)
         a.a)
     rw [ha]
-    exact φ.fst.2
+    exact φ.fst.property
   exact ⟨⟨ObjectProperty.homMk a, hl⟩, CategoricalPullback.Hom.ext
     (WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ ha))
     (WideSubcategory.hom_ext _ (ObjectProperty.hom_ext _ hb))⟩
@@ -541,25 +541,25 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 private def restriction (hp : p.IsFiberedInGroupoids)
     (x : CompleteLocalObjects B S hS p) (n : ℕ) :
     ((approximationFunctor B S hS p hp).obj x).level n ⟶ x.obj.obj :=
-  (approximationFunctorData B S hS p hp).2.choose x n
+  (approximationFunctorData B S hS p hp).property.choose x n
 
 private theorem restriction_base (hp : p.IsFiberedInGroupoids)
     (x : CompleteLocalObjects B S hS p) :
     ((approximationFunctor B S hS p hp).obj x).base =
       chosenBase B S hS p x.obj :=
-  (approximationFunctorData B S hS p hp).2.choose_spec.choose x
+  (approximationFunctorData B S hS p hp).property.choose_spec.choose x
 
 private theorem restriction_transition (hp : p.IsFiberedInGroupoids)
     (x : CompleteLocalObjects B S hS p) (n : ℕ) :
     ((approximationFunctor B S hS p hp).obj x).transition n ≫
       restriction hp x (n + 1) = restriction hp x n :=
-  (approximationFunctorData B S hS p hp).2.choose_spec.choose_spec.2.1 x n
+  (approximationFunctorData B S hS p hp).property.choose_spec.choose_spec.2.1 x n
 
 private theorem restriction_naturality (hp : p.IsFiberedInGroupoids)
     {x y : CompleteLocalObjects B S hS p} (a : x ⟶ y) (n : ℕ) :
     ((approximationFunctor B S hS p hp).map a).app n ≫
-      restriction hp y n = restriction hp x n ≫ a.1.1 :=
-  (approximationFunctorData B S hS p hp).2.choose_spec.choose_spec.2.2.1 x y a n
+      restriction hp y n = restriction hp x n ≫ a.hom.hom :=
+  (approximationFunctorData B S hS p hp).property.choose_spec.choose_spec.2.2.1 x y a n
 
 private theorem restriction_spec (hp : p.IsFiberedInGroupoids)
     (x : CompleteLocalObjects B S hS p) (n : ℕ) :
@@ -571,7 +571,7 @@ private theorem restriction_spec (hp : p.IsFiberedInGroupoids)
         (IsLocalRing.maximalIdeal _) n ≫
         eqToHom (congrArg (fun A : FormalBase S => Spec (.of A.R))
           (restriction_base hp x)) :=
-  (approximationFunctorData B S hS p hp).2.choose_spec.choose_spec.2.2.2 x n
+  (approximationFunctorData B S hS p hp).property.choose_spec.choose_spec.2.2.2 x n
 
 private theorem restriction_mono (hp : p.IsFiberedInGroupoids)
     (x : CompleteLocalObjects B S hS p) (n : ℕ) :

@@ -25,6 +25,11 @@ module of rank `r` placed in degree `i` if and only if every point of `Y` lies i
   free charts of `E` pull back to free charts of `Lf^*E`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,7 +63,7 @@ variable (B S hS) (X : AlgebraicSpaces B S hS)
 
 /-- Reading the unit module of the slice at a chart as a module on the chart gives the unit
 module. -/
-def chartModuleSliceReindexUnitIsoModulePullback (V : SmallEtale B S hS X.1) :
+def chartModuleSliceReindexUnitIsoModulePullback (V : SmallEtale B S hS X.obj) :
     (chartModuleSliceReindex B S hS X V).obj
         (SheafOfModules.unit ((structureRingSheaf B S hS X).over V)) ≅
       SheafOfModules.unit (structureRingSheaf B S hS (chartSpace B S hS X V)) :=
@@ -68,7 +73,7 @@ def chartModuleSliceReindexUnitIsoModulePullback (V : SmallEtale B S hS X.1) :
 
 /-- Reading a free module on the slice at a chart as a module on the chart gives the free
 module on the same type. -/
-def chartModuleSliceReindexFreeIso (V : SmallEtale B S hS X.1) (I : Type u) :
+def chartModuleSliceReindexFreeIso (V : SmallEtale B S hS X.obj) (I : Type u) :
     (chartModuleSliceReindex B S hS X V).obj
         (SheafOfModules.free (R := (structureRingSheaf B S hS X).over V) I) ≅
       SheafOfModules.free (R := structureRingSheaf B S hS (chartSpace B S hS X V)) I :=
@@ -77,7 +82,7 @@ def chartModuleSliceReindexFreeIso (V : SmallEtale B S hS X.1) (I : Type u) :
 
 /-- The restriction of a module to the slice at a chart, recovered from its restriction to the
 chart through the inverse of the comparison equivalence. -/
-def overIsoChartModuleSliceEquivInverse (V : SmallEtale B S hS X.1)
+def overIsoChartModuleSliceEquivInverse (V : SmallEtale B S hS X.obj)
     (N : SheafOfModules.{u} (structureRingSheaf B S hS X)) :
     N.over V ≅ (chartModuleSliceEquiv B S hS X V).inverse.obj
       ((modulePullback B S hS (chartToSpace B S hS X V)).obj N) :=
@@ -86,7 +91,7 @@ def overIsoChartModuleSliceEquivInverse (V : SmallEtale B S hS X.1)
       ((chartModuleRestrictionSliceIso B S hS X V).app N).symm
 
 /-- A module whose restriction to a chart vanishes vanishes on the slice at that chart. -/
-theorem isZero_over_of_isZero_modulePullback (V : SmallEtale B S hS X.1)
+theorem isZero_over_of_isZero_modulePullback (V : SmallEtale B S hS X.obj)
     (N : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (h : IsZero ((modulePullback B S hS (chartToSpace B S hS X V)).obj N)) :
     IsZero (N.over V) :=
@@ -94,7 +99,7 @@ theorem isZero_over_of_isZero_modulePullback (V : SmallEtale B S hS X.1)
     (overIsoChartModuleSliceEquivInverse B S hS X V N)
 
 /-- A module whose restriction to a chart is free is free on the slice at that chart. -/
-def overFreeIsoOfModulePullback (V : SmallEtale B S hS X.1)
+def overFreeIsoOfModulePullback (V : SmallEtale B S hS X.obj)
     (N : SheafOfModules.{u} (structureRingSheaf B S hS X)) (I : Type u)
     (e : (modulePullback B S hS (chartToSpace B S hS X V)).obj N ≅
       SheafOfModules.free (R := structureRingSheaf B S hS (chartSpace B S hS X V)) I) :
@@ -111,13 +116,13 @@ theorem isFiniteLocallyFreeOfIntRankInDegree_iff
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (i r : ℤ) :
     IsFiniteLocallyFreeOfIntRankInDegree B S hS X K i r ↔
-      ∀ y : points B S hS X.1, ∃ V : SmallEtale B S hS X.1,
-        y ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+      ∀ y : points B S hS X.obj, ∃ V : SmallEtale B S hS X.obj,
+        y ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
           IsFreeOfRankInDegree
             ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj K) i r := by
   constructor
   · rintro ⟨M, ⟨q, hq, hrk⟩, ⟨e⟩⟩ y
-    obtain ⟨k, hk⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS X.2 q.coversTop y
+    obtain ⟨k, hk⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS X.property q.coversTop y
     obtain ⟨n, hn, ⟨σ⟩⟩ := hrk k
     let V := q.X k
     let ψ := chartToSpace B S hS X V
@@ -135,13 +140,13 @@ theorem isFiniteLocallyFreeOfIntRankInDegree_iff
       (DerivedCategory.singleFunctor _ i).mapIso eM⟩⟩
   · intro h
     choose V hV hfree using h
-    have hcov : (SmallEtale.topology B S hS X.1).CoversTop V :=
+    have hcov : (SmallEtale.topology B S hS X.obj).CoversTop V :=
       SmallEtale.coversTop_of_forall_mem_range B S hS fun y => ⟨y, hV y⟩
     let H : ℤ → SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X) := fun j =>
       (DerivedCategory.homologyFunctor _ j).obj K
     -- the restriction of `H j` to the chart `V y` is the `j`-th cohomology of a free module
     -- placed in degree `i`
-    have hloc : ∀ (y : points B S hS X.1) (j : ℤ), ∃ n : ℕ, (n : ℤ) = r ∧
+    have hloc : ∀ (y : points B S hS X.obj) (j : ℤ), ∃ n : ℕ, (n : ℤ) = r ∧
         Nonempty ((modulePullback B S hS (chartToSpace B S hS X (V y))).obj (H j) ≅
           (DerivedCategory.homologyFunctor (SheafOfModules.{u}
             (ringedToposStructureRingSheaf B S hS (chartSpace B S hS X (V y)))) j).obj
@@ -179,14 +184,14 @@ lies in the image of an étale chart of `Y` on which `Lf^*E` is free of rank `r`
 theorem exists_isFreeOfRankInDegree_chart_of_mem_singleDegreeFreePoints {Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (i r : ℤ) (y : points B S hS Y.1)
-    (hy : pointsMap B S hS Y.1 f.hom y ∈ singleDegreeFreePoints B S hS E i r) :
-    ∃ T : SmallEtale B S hS Y.1,
-      y ∈ Set.range (pointsMap B S hS (yoneda.obj T.1.left) T.1.hom) ∧
+    (i r : ℤ) (y : points B S hS Y.obj)
+    (hy : pointsMap B S hS Y.obj f.hom y ∈ singleDegreeFreePoints B S hS E i r) :
+    ∃ T : SmallEtale B S hS Y.obj,
+      y ∈ Set.range (pointsMap B S hS (yoneda.obj T.obj.left) T.obj.hom) ∧
         IsFreeOfRankInDegree ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y T)).obj
           ((smallEtaleDerivedModulePullback B S hS f).obj E)) i r := by
   obtain ⟨V, hyV, hV⟩ := hy
-  obtain ⟨T, h, hyT, hw⟩ := exists_smallEtale_chart_lift B S hS Y.2 f.hom V y hyV
+  obtain ⟨T, h, hyT, hw⟩ := exists_smallEtale_chart_lift B S hS Y.property f.hom V y hyV
   have hcomp : chartToSpace B S hS Y T ≫ f =
       representedSpaceMap B S hS h ≫ chartToSpace B S hS X V :=
     InducedCategory.hom_ext hw.symm

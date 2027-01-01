@@ -143,7 +143,7 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 variable {A X A' X'' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.1) (b'' : X'' ⟶ X)
+  (Z : ClosedSubspaces B S hS A.obj) (b'' : X'' ⟶ X)
 
 /-- **The centre pulls back to an effective Cartier divisor on the blowup of the inverse-image
 centre.**  If `b'' : X'' ⟶ X` is the blowup of `X` in the inverse image `f⁻¹Z` of a closed
@@ -158,7 +158,7 @@ theorem isPullbackDefined_comp_of_isBlowupAlong_preimage
     IsPullbackDefined B S hS (b'' ≫ f) Z :=
   isEffectiveCartierDivisor_of_subfunctor_eq
     (D' := preimageClosedSubspace b'' (preimageClosedSubspace f Z))
-    (Subfunctor.preimage_comp Z.1 b''.hom f.hom) hb''.isPullbackDefined
+    (Subfunctor.preimage_comp Z.val b''.hom f.hom) hb''.isPullbackDefined
 
 /-- **The classifying morphism of the blowup of the base.**  The unique morphism
 `c : X'' ⟶ A'` with `c ≫ b = b'' ≫ f`, for `b : A' ⟶ A` the blowup of `A` in `Z` and
@@ -255,15 +255,15 @@ anything is a blowup, which is the one the tag is attached to, is
 theorem preimage_exceptionalPreimage_strictTransformBlowUpComparison_of_isBlowupAlong
     (hb : IsBlowupAlong B S hS Z b)
     (hb'' : IsBlowupAlong B S hS (preimageClosedSubspace f Z) b'') :
-    (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).1).preimage
+    (exceptionalPreimage B S hS f b (preimageClosedSubspace b Z).val).preimage
         (strictTransformBlowUpComparison B S hS f b Z b'' hb hb'').hom =
-      (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).1 := by
+      (preimageClosedSubspace b'' (preimageClosedSubspace f Z)).val := by
   have h : strictTransformBlowUpComparison B S hS f b Z b'' hb hb'' ≫
       strictTransformPullbackToBlowUp B S hS f b ≫ b = b'' ≫ f := by
     rw [← Category.assoc, strictTransformBlowUpComparison_comp_toBlowUp,
       strictTransformBlowUpClassifying_comp]
   exact (Subfunctor.preimage_comp ..).symm.trans
-    ((congrArg (fun k : X'' ⟶ A => Z.1.preimage k.hom) h).trans (Subfunctor.preimage_comp ..))
+    ((congrArg (fun k : X'' ⟶ A => Z.val.preimage k.hom) h).trans (Subfunctor.preimage_comp ..))
 
 /-- **The ambient exceptional preimage pulls back to an effective Cartier divisor along the
 comparison.**  The preimage in `X ×_A A'` of the exceptional divisor of `b` is, along the
@@ -379,12 +379,12 @@ are the ones constructed in Stacks 085Q, so that no hypothesis of the form "`b` 
 carried. -/
 theorem preimage_exceptionalPreimage_strictTransformBlowUpComparison :
     (exceptionalPreimage B S hS f (blowUpAlongHom' Z P hcU hcR hcRR)
-        (preimageClosedSubspace (blowUpAlongHom' Z P hcU hcR hcRR) Z).1).preimage
+        (preimageClosedSubspace (blowUpAlongHom' Z P hcU hcR hcRR) Z).val).preimage
         (strictTransformBlowUpComparison' B S hS f Z P hcU hcR hcRR P''
           hcU'' hcR'' hcRR'').hom =
       (preimageClosedSubspace
         (blowUpAlongHom' (preimageClosedSubspace f Z) P'' hcU'' hcR'' hcRR'')
-        (preimageClosedSubspace f Z)).1 :=
+        (preimageClosedSubspace f Z)).val :=
   preimage_exceptionalPreimage_strictTransformBlowUpComparison_of_isBlowupAlong B S hS f
     (blowUpAlongHom' Z P hcU hcR hcRR) Z
     (blowUpAlongHom' (preimageClosedSubspace f Z) P'' hcU'' hcR'' hcRR'')

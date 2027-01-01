@@ -130,7 +130,7 @@ theorem liftsAlong_comp {A A'' C : Deformation.ArtinianLocalAlgCat.{u, u, u} Λ 
   let q := p ⋙ Over.post B.inclusion
   -- the object over `Spec C`
   have hzl : B.inclusion.obj (p.obj z).left = Spec (.of A'') := congrArg Over.left hz
-  have hzB : B.Contains (Spec (.of A'')) := hzl ▸ (p.obj z).left.2
+  have hzB : B.Contains (Spec (.of A'')) := hzl ▸ (p.obj z).left.property
   have hC : B.Contains (Spec (.of C)) :=
     contains_spec_of_surjective B g.hom.toRingHom hg hzB
   let TC : AlgebraicGeometry.BigFppfOver B S hS :=

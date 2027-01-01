@@ -88,7 +88,7 @@ along `V ⟶ X` is restriction to the slice read through the comparison of Stack
 (`AlgebraicGeometry.Space.chartModuleRestrictionSliceIso`), and that reading carries the unit
 module of the slice to the structure module of the chart on the nose. -/
 theorem nonempty_structureModule_iso_chartModuleRestriction (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
+    (M : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
     (e : SheafOfModules.unit ((structureRingSheaf B S hS X).over V) ≅ M.over V) :
     Nonempty (structureModule (chartSpace B S hS X V) ≅
       (chartModuleRestriction B S hS X V).obj M) :=
@@ -110,7 +110,7 @@ members of a covering sieve of that chart (Stacks 0B8Q,
 members of that sieve cover `A`
 (`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_etale_ofArrows_le`). -/
 theorem exists_etaleCover_modulePullback_iso_structureModule (U : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (N : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (hN : IsInvertibleModule (schemeSpace U) N) :
     ∃ (ι : Type u) (X : ι → BigFppfOver B S hS) (g : ∀ i, X i ⟶ U),
       (∀ i, Etale ((BigFppfOver.toScheme B S hS).map (g i))) ∧
@@ -123,22 +123,22 @@ theorem exists_etaleCover_modulePullback_iso_structureModule (U : BigFppfOver B 
         (modulePullback B S hS (schemeSpaceMap (g i))).obj N) := by
   classical
   set Y : Scheme.{u} := (BigFppfOver.toScheme B S hS).obj U with hYdef
-  let t : SmallEtale B S hS (schemeSpace U).1 := idEtaleChart B S hS U
-  let xA : Y.affineOpens → SmallEtale B S hS (schemeSpace U).1 := fun A =>
-    openChart B S hS (schemeSpace U).1 t A.1
+  let t : SmallEtale B S hS (schemeSpace U).obj := idEtaleChart B S hS U
+  let xA : Y.affineOpens → SmallEtale B S hS (schemeSpace U).obj := fun A =>
+    openChart B S hS (schemeSpace U).obj t A.val
   have hxA : ∀ A, IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS (schemeSpace U).1).obj (xA A))) := fun A =>
-    inferInstanceAs (IsAffine (A.1 : Scheme.{u}))
+      ((SmallEtale.toOver B S hS (schemeSpace U).obj).obj (xA A))) := fun A =>
+    inferInstanceAs (IsAffine (A.val : Scheme.{u}))
   have hinv := Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hN
   choose T hT htriv using fun A =>
     exists_covering_unitIso_of_isInvertible B S hS (schemeSpace U) N hinv (xA A)
   choose n z φ hzaff hzT hzcov hzet using fun A =>
     SmallEtale.exists_finite_affine_etale_ofArrows_le B S hS _ (hxA A) (hT A)
   let ψ : ∀ i : (Σ A : Y.affineOpens, Fin (n A)), z i.1 i.2 ⟶ t := fun i =>
-    φ i.1 i.2 ≫ openChartInclusion B S hS (schemeSpace U).1 t i.1.1
+    φ i.1 i.2 ≫ openChartInclusion B S hS (schemeSpace U).obj t i.1.val
   let X : (Σ A : Y.affineOpens, Fin (n A)) → BigFppfOver B S hS := fun i =>
-    (SmallEtale.toOver B S hS (schemeSpace U).1).obj (z i.1 i.2)
-  let g : ∀ i, X i ⟶ U := fun i => (SmallEtale.toOver B S hS (schemeSpace U).1).map (ψ i)
+    (SmallEtale.toOver B S hS (schemeSpace U).obj).obj (z i.1 i.2)
+  let g : ∀ i, X i ⟶ U := fun i => (SmallEtale.toOver B S hS (schemeSpace U).obj).map (ψ i)
   have hget : ∀ i, Etale ((BigFppfOver.toScheme B S hS).map (g i)) := fun i =>
     etale_toScheme_toOver_map B S hS _ (ψ i)
   refine ⟨Σ A : Y.affineOpens, Fin (n A), X, g, hget, ?_, ?_, ?_, ?_⟩
@@ -148,9 +148,9 @@ theorem exists_etaleCover_modulePullback_iso_structureModule (U : BigFppfOver B 
     obtain ⟨A, hA⟩ := TopologicalSpace.Opens.mem_iSup.mp hy
     obtain ⟨k, w, hw⟩ := (Scheme.ofArrows_mem_etalePrecoverage_iff.mp (hzet A)).1 ⟨y, hA⟩
     refine ⟨⟨A, k⟩, w, ?_⟩
-    have h2 := toScheme_map_toOver_map_openChartInclusion B S hS (schemeSpace U).1 t A.1
-    show ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS _).map
-      (openChartInclusion B S hS (schemeSpace U).1 t A.1))) (((BigFppfOver.toScheme B S hS).map
+    have h2 := toScheme_map_toOver_map_openChartInclusion B S hS (schemeSpace U).obj t A.val
+    change ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS _).map
+      (openChartInclusion B S hS (schemeSpace U).obj t A.val))) (((BigFppfOver.toScheme B S hS).map
       ((SmallEtale.toOver B S hS _).map (φ A k))) w) = y
     rw [hw, h2]
     rfl
@@ -184,9 +184,9 @@ theorem exists_etaleCover_modulePullback_iso_structureModule (U : BigFppfOver B 
 agree**: the sections of a module over an empty chart vanish, the empty sieve covering it
 (`AlgebraicGeometry.Space.eq_zero_of_isEmpty_chart`). -/
 theorem hom_ext_of_isEmpty_chartScheme {Y : AlgebraicSpaces B S hS}
-    (hY : ∀ W : SmallEtale B S hS Y.1, IsEmpty ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.1).obj W)))
-    {M P : Modules.{u, u} B S hS Y.1 Y.2} (f f' : M ⟶ P) : f = f' := by
+    (hY : ∀ W : SmallEtale B S hS Y.obj, IsEmpty ((BigFppfOver.toScheme B S hS).obj
+      ((SmallEtale.toOver B S hS Y.obj).obj W)))
+    {M P : Modules.{u, u} B S hS Y.obj Y.property} (f f' : M ⟶ P) : f = f' := by
   ext W x
   have h := fun σ => eq_zero_of_isEmpty_chart B S hS ⟨P.val.presheaf, P.isSheaf⟩ W.unop
     (hY W.unop) σ
@@ -206,7 +206,7 @@ inverses by Descent, Proposition 023T for quasi-coherent modules
 overlap of two distinct members there is nothing to check since the `j_i` are disjoint, and a
 member overlaps itself only along the diagonal since `j_i` is a monomorphism. -/
 theorem exists_surjective_etale_modulePullback_iso_of_etaleCover (U : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (N : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (hN : N.IsQuasicoherentOnSite) {ι : Type u} (X : ι → BigFppfOver B S hS)
     (g : ∀ i, X i ⟶ U) (hg : ∀ i, Etale ((BigFppfOver.toScheme B S hS).map (g i)))
     (hcov : ∀ x : (BigFppfOver.toScheme B S hS).obj U,
@@ -244,14 +244,14 @@ theorem exists_surjective_etale_modulePullback_iso_of_etaleCover (U : BigFppfOve
     have : IsZariskiLocalAtSource (@Etale.{u}) :=
       HasRingHomProperty.instIsZariskiLocalAtSource (P := @Etale.{u}) (Q := RingHom.Etale)
     refine IsZariskiLocalAtSource.of_openCover 𝒰 fun i => ?_
-    show Etale ((BigFppfOver.toScheme B S hS).map (j i) ≫ _)
+    change Etale ((BigFppfOver.toScheme B S hS).map (j i) ≫ _)
     rw [hfac i]
     exact hg i
   · classical
     have hmono : ∀ i, Mono (j i) := fun i => by
       apply (Over.forget (B.obj hS)).mono_of_mono_map
       apply B.inclusion.mono_of_mono_map
-      show Mono ((BigFppfOver.toScheme B S hS).map (j i))
+      change Mono ((BigFppfOver.toScheme B S hS).map (j i))
       have := hjopen i
       infer_instance
     set Ys : ι → Scheme.{u} := fun k => (BigFppfOver.toScheme B S hS).obj (X k) with hYs
@@ -286,15 +286,15 @@ theorem exists_surjective_etale_modulePullback_iso_of_etaleCover (U : BigFppfOve
         subst hab
         rfl
       · refine hom_ext_of_isEmpty_chartScheme (fun W => ?_) _ _
-        let a' : (SmallEtale.toOver B S hS Y.1).obj W ⟶ X i :=
-          yoneda.preimage (W.1.hom ≫ a.hom)
-        let b' : (SmallEtale.toOver B S hS Y.1).obj W ⟶ X i' :=
-          yoneda.preimage (W.1.hom ≫ b.hom)
+        let a' : (SmallEtale.toOver B S hS Y.obj).obj W ⟶ X i :=
+          yoneda.preimage (W.obj.hom ≫ a.hom)
+        let b' : (SmallEtale.toOver B S hS Y.obj).obj W ⟶ X i' :=
+          yoneda.preimage (W.obj.hom ≫ b.hom)
         have hab : a' ≫ j i = b' ≫ j i' := by
           apply yoneda.map_injective
           rw [Functor.map_comp, Functor.map_comp, Functor.map_preimage, Functor.map_preimage]
           exact (Category.assoc _ _ _).trans
-            ((congrArg (fun m => W.1.hom ≫ m.hom) h).trans (Category.assoc _ _ _).symm)
+            ((congrArg (fun m => W.obj.hom ≫ m.hom) h).trans (Category.assoc _ _ _).symm)
         have hab' : (BigFppfOver.toScheme B S hS).map a' ≫ Sigma.ι Ys i =
             (BigFppfOver.toScheme B S hS).map b' ≫ Sigma.ι Ys i' := by
           rw [← cancel_mono eV.hom, Category.assoc, Category.assoc, hιe, hιe,
@@ -339,7 +339,7 @@ trivialisations glue by
 quasi-coherent, being invertible
 (`AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isInvertible`). -/
 theorem exists_surjective_etale_modulePullback_iso_structureModule (U : BigFppfOver B S hS)
-    (N : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (N : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (hN : IsInvertibleModule (schemeSpace U) N) :
     ∃ (c : BigFppfOver B S hS) (q : c ⟶ U),
       Surjective ((BigFppfOver.toScheme B S hS).map q) ∧

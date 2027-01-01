@@ -65,7 +65,7 @@ theorem isQuasiCompact_relativeDiagonal_structureMorphism_of_changeBase
     (structureMorphism B S hS 𝒳).hom.hom.w
     (structureMorphism B S' hS' (changeBaseAlgebraicStack B S S' hS hS' g 𝒳)).hom.hom.w
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
-  exact Space.isQuasiCompact_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
+  exact Space.isQuasiCompact_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
     U.hom S' hS' g _ rfl F hF (h𝒳 (Over.mk (U.hom ≫ g)) y' hy' F hF he')
 
 /-- If the absolute diagonal of `𝒳` — the relative diagonal of the structure morphism of `𝒳`

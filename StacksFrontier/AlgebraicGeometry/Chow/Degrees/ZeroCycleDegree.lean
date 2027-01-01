@@ -37,6 +37,8 @@ coefficient at the point of `S` of the pushforward cycle.
   coefficient at the point of `S`.
 * `Stacks.Chow.cycleDegree_eq_zero_of_mem_rationalEquivalences` — granted Stacks 02S2 for `p`, a
   zero cycle rationally equivalent to zero has degree zero.
+* `Stacks.Chow.cycleDegree_eq_degree` — over a one-point base with vanishing dimension function,
+  `cycleDegree` is Mathlib's `AlgebraicGeometry.AlgebraicCycle.degree`.
 * `Stacks.Chow.properPushforwardFactorsThroughRationalEquivalence_of_schemeDeltaDimension_le` —
   Stacks 02S2 holds for every proper morphism out of a scheme of delta-dimension at most `k`.
 
@@ -103,13 +105,13 @@ base, read at a point `s` of the base: the coefficient at `s` of the proper push
 cycle to the base. -/
 @[sga "7 XVII 5.2" "degree of a zero-cycle"]
 def cycleDegree (s : C.S) : CycleGroup C p 0 →+ ℤ where
-  toFun α := (properPushforward C p (𝟙 C.S) p (Category.comp_id p) 0 α).1 s
+  toFun α := (properPushforward C p (𝟙 C.S) p (Category.comp_id p) 0 α).val s
   map_zero' := by simp
   map_add' a b := by simp [properPushforward_add]
 
 /-- The degree of a zero cycle is the coefficient of its proper pushforward to the base. -/
 theorem cycleDegree_apply (s : C.S) (α : CycleGroup C p 0) :
-    cycleDegree C p s α = (properPushforward C p (𝟙 C.S) p (Category.comp_id p) 0 α).1 s :=
+    cycleDegree C p s α = (properPushforward C p (𝟙 C.S) p (Category.comp_id p) 0 α).val s :=
   rfl
 
 end Cycles
@@ -117,9 +119,9 @@ end Cycles
 /-- On the base itself the degree of a zero cycle is its coefficient at the chosen point. -/
 @[simp]
 theorem cycleDegree_id (s : C.S) (α : CycleGroup C (𝟙 C.S) 0) :
-    cycleDegree C (𝟙 C.S) s α = α.1 s := by
+    cycleDegree C (𝟙 C.S) s α = α.val s := by
   rw [cycleDegree_apply]
-  exact congrArg (fun c : CycleGroup C (𝟙 C.S) 0 ↦ c.1 s)
+  exact congrArg (fun c : CycleGroup C (𝟙 C.S) 0 ↦ c.val s)
     (properPushforward_id C (𝟙 C.S) 0 α)
 
 /-! ### Zero cycles on a base with vanishing dimension function -/
@@ -171,7 +173,7 @@ def baseDegree (s : C.S) : chowGroup C (𝟙 C.S) 0 →+ ℤ :=
 representative at the chosen point. -/
 @[simp]
 theorem baseDegree_mk (s : C.S) (α : CycleGroup C (𝟙 C.S) 0) :
-    baseDegree C hδ s (QuotientAddGroup.mk' (rationalEquivalences C (𝟙 C.S) 0) α) = α.1 s :=
+    baseDegree C hδ s (QuotientAddGroup.mk' (rationalEquivalences C (𝟙 C.S) 0) α) = α.val s :=
   cycleDegree_id C s α
 
 end VanishingDimensionFunction
@@ -192,7 +194,7 @@ theorem baseDegree_bijective (s : C.S) : Function.Bijective (baseDegree C hδ s)
   · refine (injective_iff_map_eq_zero _).mpr fun z hz ↦ ?_
     induction z using QuotientAddGroup.induction_on with
     | H α =>
-      have hzs : α.1 s = 0 := by rwa [← baseDegree_mk C hδ s α]
+      have hzs : α.val s = 0 := by rwa [← baseDegree_mk C hδ s α]
       refine (QuotientAddGroup.eq_zero_iff α).mpr ?_
       rw [rationalEquivalences_id_eq_bot C hδ]
       refine AddSubgroup.mem_bot.mpr (Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_))
@@ -218,7 +220,7 @@ point of the base; in particular it sends the fundamental cycle to one. -/
 @[simp]
 theorem chowGroupBaseEquivInt_mk (s : C.S) (α : CycleGroup C (𝟙 C.S) 0) :
     chowGroupBaseEquivInt C hδ s
-        (QuotientAddGroup.mk' (rationalEquivalences C (𝟙 C.S) 0) α) = α.1 s :=
+        (QuotientAddGroup.mk' (rationalEquivalences C (𝟙 C.S) 0) α) = α.val s :=
   baseDegree_mk C hδ s α
 
 /-! ### The descent of the degree to rational equivalence -/
@@ -236,6 +238,22 @@ theorem cycleDegree_eq_zero_of_mem_rationalEquivalences (s : C.S)
   rw [rationalEquivalences_id_eq_bot C hδ, AddSubgroup.mem_bot] at h
   rw [cycleDegree_apply, h]
   simp
+
+/-- **The degree of a zero cycle is Mathlib's `AlgebraicCycle.degree`** (Stacks 0AZ2) over a
+one-point base with vanishing dimension function, such as the base situation of a field: read at
+the point of the base, the degree of a zero cycle `α` is the sum of the coefficients of `α`
+weighted by the residue-field degrees of `p`. Over a general base, `cycleDegree` reads the
+coefficient of the pushforward at one point of the base, whereas `AlgebraicCycle.degree` sums
+over all points. -/
+theorem cycleDegree_eq_degree [CompactSpace X] (s : C.S) (α : CycleGroup C p 0) :
+    cycleDegree C p s α = AlgebraicCycle.degree p α.val := by
+  have : Unique C.S := uniqueOfSubsingleton s
+  rw [AlgebraicCycle.degree_eq_map_of_unique p (relativeDimension C.dimensionFunction p)
+      (relativeDimension C.dimensionFunction (𝟙 C.S)) α.val fun x hx _ ↦ ?_,
+    Subsingleton.elim (default : C.S) s]
+  · rfl
+  · rw [(mem_cyclesOfDimension_iff_forall_point C p 0 α.val).1 α.property x hx,
+      relativeDimension_id, hδ]
 
 end OnePointBase
 

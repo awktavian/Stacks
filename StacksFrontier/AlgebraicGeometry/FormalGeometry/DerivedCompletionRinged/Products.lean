@@ -59,6 +59,8 @@ variable (X : RingedSite.{u, v, max u v}) (U : X.C)
 /-- Countable products in the derived category of sheaves of modules on the slice site of a
 ringed site at an object. -/
 theorem hasProductsOfShape_nat_derivedCategory_over :
+    haveI := hasSheafifyAddCommGroup.{max u v, v, max u v w} (X.J.over U)
+    haveI := wEqualsLocallyBijectiveAddCommGroup.{max u v, v, max u v w} (X.J.over U)
     HasProductsOfShape ℕ
       (DerivedCategory
         (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over U))) :=
@@ -72,12 +74,16 @@ theorem isDerivedComplete_of_isZero
     {K : DerivedCategory (SheafOfModules.{max u v} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))}
     (hK : IsZero K) :
     IsDerivedComplete.{u, v, max u v, max u v} X I K := by
+  have := hasSheafifyAddCommGroup.{u, v, max u v} X.J
+  have := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v} X.J
   intro V f _
+  have := hasSheafifyAddCommGroup.{max u v, v, max u v} (X.J.over V)
+  have := wEqualsLocallyBijectiveAddCommGroup.{max u v, v, max u v} (X.J.over V)
   let RV := (Stacks.SheafOfModules.Tensor.ringSheaf X.O).over V
   let A := SheafOfModules.{max u v} RV
   let : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
   let : ∀ W : (Over V)ᵒᵖ, IsMulCommutative (RV.obj.obj W) := fun W ↦ by
-    show IsMulCommutative (X.O.obj.obj (op W.unop.left))
+    change IsMulCommutative (X.O.obj.obj (op W.unop.left))
     infer_instance
   have hLim : PreservesFiniteLimits
       (SheafOfModules.overFunctor.{max u v} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) V) :=
@@ -93,7 +99,7 @@ theorem isDerivedComplete_of_isZero
     Functor.map_isZero _ hK
   have h1 : (1 : End ((SheafOfModules.overFunctor.{max u v}
       (Stacks.SheafOfModules.Tensor.ringSheaf X.O) V).mapDerivedCategory.obj K)) = 0 :=
-    hz.eq_of_src _ _
+    End.homEquiv.injective (hz.eq_of_src _ _)
   rw [pow_one, h1, smul_zero]
 
 end AlgebraicGeometry.RingedSite

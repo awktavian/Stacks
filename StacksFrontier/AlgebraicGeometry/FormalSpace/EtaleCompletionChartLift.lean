@@ -51,9 +51,9 @@ section Tower
 
 variable {W : Type u} [CommRing W] [TopologicalSpace W] (D : QuotientSystem B S hS W)
   (K : ℕ → { I : Ideal W // TopologicalRing.IsWeakIdealOfDefinition I })
-  (hmono : ∀ n, (K (n + 1)).1 ≤ (K n).1) (hsq : ∀ n, (K n).1 ^ 2 ≤ (K (n + 1)).1)
+  (hmono : ∀ n, (K (n + 1)).val ≤ (K n).val) (hsq : ∀ n, (K n).val ^ 2 ≤ (K (n + 1)).val)
   (hcofinal : ∀ I : { I : Ideal W // TopologicalRing.IsWeakIdealOfDefinition I },
-    ∃ n, (K n).1 ≤ I.1)
+    ∃ n, (K n).val ≤ I.val)
 
 include hmono hsq hcofinal in
 attribute [-instance] CategoryTheory.catToReflQuiver in
@@ -113,17 +113,17 @@ variable {A C : Type u} [CommRing A] [TopologicalSpace A] [IsTopologicalRing A]
 of the base ideals**: if `L ^ 2 ≤ L'` with `L' ≤ L`, then `ker (C^∧ → C ⧸ LC) ^ 2` lies in
 `ker (C^∧ → C ⧸ L'C)`. -/
 theorem kerProjectionIdeal_sq_le {L L' : TopologicalRing.WeakIdealOfDefinitionIndex A}
-    (hle : L'.1 ≤ L.1) (hsq : L.1 ^ 2 ≤ L'.1) :
-    (kerProjectionIdeal f L).1 ^ 2 ≤ (kerProjectionIdeal f L').1 := by
+    (hle : L'.val ≤ L.val) (hsq : L.val ^ 2 ≤ L'.val) :
+    (kerProjectionIdeal f L).val ^ 2 ≤ (kerProjectionIdeal f L').val := by
   let P : Ideal (C ⧸ TopologicalRing.extendedIdeal f L') :=
     (TopologicalRing.extendedIdeal f L).map (Ideal.Quotient.mk _)
-  have hmem : ∀ x ∈ (kerProjectionIdeal f L).1, x.1 L' ∈ P := by
+  have hmem : ∀ x ∈ (kerProjectionIdeal f L).val, x.val L' ∈ P := by
     intro x hx
-    change x.1 L = 0 at hx
-    obtain ⟨c, hc⟩ := Ideal.Quotient.mk_surjective (x.1 L')
-    have h := x.2 L' L hle
+    change x.val L = 0 at hx
+    obtain ⟨c, hc⟩ := Ideal.Quotient.mk_surjective (x.val L')
+    have h := x.property L' L hle
     rw [← hc] at h ⊢
-    change Ideal.Quotient.mk (TopologicalRing.extendedIdeal f L) c = x.1 L at h
+    change Ideal.Quotient.mk (TopologicalRing.extendedIdeal f L) c = x.val L at h
     exact Ideal.mem_map_of_mem _ (Ideal.Quotient.eq_zero_iff_mem.mp (h.trans hx))
   have hPP : P * P = ⊥ := by
     rw [← Ideal.map_mul, eq_bot_iff, Ideal.map_le_iff_le_comap]
@@ -132,8 +132,8 @@ theorem kerProjectionIdeal_sq_le {L L' : TopologicalRing.WeakIdealOfDefinitionIn
     exact Ideal.map_mono hsq (by rwa [pow_two, Ideal.map_mul])
   rw [pow_two, Ideal.mul_le]
   intro x hx y hy
-  show (x * y).1 L' = 0
-  have : x.1 L' * y.1 L' ∈ P * P := Ideal.mul_mem_mul (hmem x hx) (hmem y hy)
+  change (x * y).val L' = 0
+  have : x.val L' * y.val L' ∈ P * P := Ideal.mul_mem_mul (hmem x hx) (hmem y hy)
   rwa [hPP, Ideal.mem_bot] at this
 
 end KernelSquare
@@ -180,19 +180,19 @@ theorem exists_completion_lift_of_etale_chart
   let G := BigFppfOver.toScheme B S hS
   let J := adicStage hIadic m
   let X := G.obj V
-  let p₀ : X ⟶ Spec (.of (A ⧸ J.1)) := G.map p
+  let p₀ : X ⟶ Spec (.of (A ⧸ J.val)) := G.map p
   -- the étale coordinate ring of the chart
-  let h : A ⧸ J.1 →+* Γ(X, ⊤) :=
-    p₀.appTop.hom.comp (Scheme.ΓSpecIso (.of (A ⧸ J.1))).inv.hom
+  let h : A ⧸ J.val →+* Γ(X, ⊤) :=
+    p₀.appTop.hom.comp (Scheme.ΓSpecIso (.of (A ⧸ J.val))).inv.hom
   have hh : h.Etale := RingHom.Etale.stableUnderComposition _ _
     (RingHom.Etale.of_bijective (ConcreteCategory.bijective_of_isIso
-      (Scheme.ΓSpecIso (.of (A ⧸ J.1))).inv)) (HasRingHomProperty.appTop @Etale p₀ hp)
+      (Scheme.ΓSpecIso (.of (A ⧸ J.val))).inv)) (HasRingHomProperty.appTop @Etale p₀ hp)
   -- Stacks 04D1: an étale `A`-algebra lifting it
-  let : Algebra (A ⧸ J.1) Γ(X, ⊤) := h.toAlgebra
-  let : Algebra A Γ(X, ⊤) := (h.comp (Ideal.Quotient.mk J.1)).toAlgebra
-  have : IsScalarTower A (A ⧸ J.1) Γ(X, ⊤) := .of_algebraMap_eq fun _ => rfl
-  have : Algebra.Etale (A ⧸ J.1) Γ(X, ⊤) := hh
-  obtain ⟨C, _, _, hCet, ψ, hψ, hker⟩ := etale_lift_along_surjection A (A ⧸ J.1) Γ(X, ⊤)
+  let : Algebra (A ⧸ J.val) Γ(X, ⊤) := h.toAlgebra
+  let : Algebra A Γ(X, ⊤) := (h.comp (Ideal.Quotient.mk J.val)).toAlgebra
+  have : IsScalarTower A (A ⧸ J.val) Γ(X, ⊤) := .of_algebraMap_eq fun _ => rfl
+  have : Algebra.Etale (A ⧸ J.val) Γ(X, ⊤) := hh
+  obtain ⟨C, _, _, hCet, ψ, hψ, hker⟩ := etale_lift_along_surjection A (A ⧸ J.val) Γ(X, ⊤)
     Ideal.Quotient.mk_surjective
   let f : A →+* C := algebraMap A C
   have hf : f.Etale := RingHom.etale_algebraMap.mpr hCet
@@ -203,34 +203,34 @@ theorem exists_completion_lift_of_etale_chart
   obtain ⟨Q, g, hg⟩ := exists_completionOver_quotientSystem B S hS f hFT hA D hD
   have hker' : RingHom.ker (ψ : C →+* Γ(X, ⊤)) = TopologicalRing.extendedIdeal f J := by
     rw [hker]
-    show Ideal.map f (RingHom.ker (Ideal.Quotient.mk J.1)) = _
+    change Ideal.map f (RingHom.ker (Ideal.Quotient.mk J.val)) = _
     rw [Ideal.mk_ker]
   -- the tower of kernels of the projections
   let K : ℕ → TopologicalRing.WeakIdealOfDefinitionIndex (TopologicalRing.CompletionOver f) :=
     fun n => kerProjectionIdeal f (adicStage hIadic (m + n))
-  have hmono : ∀ n, (K (n + 1)).1 ≤ (K n).1 := fun n =>
+  have hmono : ∀ n, (K (n + 1)).val ≤ (K n).val := fun n =>
     kerProjectionIdeal_mono f (adicStage_le_succ hIadic (m + n))
-  have hsq : ∀ n, (K n).1 ^ 2 ≤ (K (n + 1)).1 := fun n =>
+  have hsq : ∀ n, (K n).val ^ 2 ≤ (K (n + 1)).val := fun n =>
     kerProjectionIdeal_sq_le f (adicStage_le_succ hIadic (m + n))
       (adicStage_sq_le_succ hIadic (m + n))
   have hcofinal : ∀ L : TopologicalRing.WeakIdealOfDefinitionIndex
-      (TopologicalRing.CompletionOver f), ∃ n, (K n).1 ≤ L.1 := by
+      (TopologicalRing.CompletionOver f), ∃ n, (K n).val ≤ L.val := by
     intro L
     obtain ⟨J', hJ'⟩ :=
       TopologicalRing.CompletionOver.exists_ker_projection_le_of_isWeakIdealOfDefinition f hA.1
-        L.2
+        L.property
     obtain ⟨N, hN⟩ := exists_adicStage_le hIadic J'
     refine ⟨N, le_trans (kerProjectionIdeal_mono f ?_) hJ'⟩
     exact le_trans (Ideal.pow_le_pow_right (by omega)) hN
   -- the stage of `C^∧` at `J` is the chart
-  have hle : J.1 ≤ Ideal.comap g.toRingHom (K 0).1 := le_comap_kerProjectionIdeal f g hg J
-  let e₀ : (TopologicalRing.CompletionOver f ⧸ (K 0).1) ≃+* Γ(X, ⊤) :=
+  have hle : J.val ≤ Ideal.comap g.toRingHom (K 0).val := le_comap_kerProjectionIdeal f g hg J
+  let e₀ : (TopologicalRing.CompletionOver f ⧸ (K 0).val) ≃+* Γ(X, ⊤) :=
     (quotientKerProjectionRingEquiv f J).trans
       ((Ideal.quotEquivOfEq hker'.symm).trans
         (RingHom.quotientKerEquivOfSurjective (f := (ψ : C →+* Γ(X, ⊤))) hψ))
-  have he₀ : e₀.toRingHom.comp (Ideal.quotientMap (K 0).1 g.toRingHom hle) = h := by
+  have he₀ : e₀.toRingHom.comp (Ideal.quotientMap (K 0).val g.toRingHom hle) = h := by
     refine Ideal.Quotient.ringHom_ext (RingHom.ext fun r => ?_)
-    show e₀ (Ideal.quotientMap (K 0).1 g.toRingHom hle (Ideal.Quotient.mk _ r)) = _
+    change e₀ (Ideal.quotientMap (K 0).val g.toRingHom hle (Ideal.Quotient.mk _ r)) = _
     rw [Ideal.quotientMap_mk]
     simp only [e₀, RingEquiv.trans_apply, hg]
     exact ψ.commutes r
@@ -261,7 +261,7 @@ theorem exists_completion_lift_of_etale_chart
   have hz₀ : z₀ ≫ φ = formalSpectrumInclusion Q (OrderDual.toDual (K 0)) ≫
       formalSpectrumMap hA g := by
     rw [formalSpectrumMap_spec hA g J (K 0) hle]
-    show ((Sheaf.sheafifiedYoneda Jt).map θ.inv ≫ e) ≫ φ = _
+    change ((Sheaf.sheafifiedYoneda Jt).map θ.inv ≫ e) ≫ φ = _
     rw [Category.assoc, he]
     refine (Category.assoc _ _ _).symm.trans ?_
     exact congrArg (fun c => c ≫ formalSpectrumInclusion D (OrderDual.toDual J))

@@ -258,7 +258,7 @@ noncomputable def Presentation.invariantLocallyClosedSubschemeEquiv_unconditiona
               IsInvariantMonomorphism (P.relationGroupoid B S hS)
                 (Z.arrow ≫ eqToHom (P.relationGroupoid_objects_left B S hS).symm)} ≃
           LocallyClosedQuotientSubspace B S hS (X := X) //
-      ∀ Z, ((e Z).1.preimage P.toSpace) = subschemePoints B S hS Z.1} :=
+      ∀ Z, ((e Z).val.preimage P.toSpace) = subschemePoints B S hS Z.val} :=
   P.invariantLocallyClosedSubschemeEquivOfExtendsRelation B S hS
     (P.extendsRelation_relationGroupoid B S hS) (P.relationGroupoid_objects_left B S hS)
 
@@ -271,8 +271,8 @@ theorem Presentation.closed_iff_unconditional (P : Presentation B S hS X hX)
         IsInvariantMonomorphism (P.relationGroupoid B S hS)
           (Z.arrow ≫ eqToHom (P.relationGroupoid_objects_left B S hS).symm)}) :
     IsClosedSubspace B S hS
-        ((P.invariantLocallyClosedSubschemeEquiv_unconditional B S hS).1 Z).1 ↔
-      _root_.AlgebraicGeometry.IsClosedImmersion Z.1.arrow :=
+        ((P.invariantLocallyClosedSubschemeEquiv_unconditional B S hS).val Z).val ↔
+      _root_.AlgebraicGeometry.IsClosedImmersion Z.val.arrow :=
   P.closed_iff_of_extendsRelation B S hS
     (P.extendsRelation_relationGroupoid B S hS) (P.relationGroupoid_objects_left B S hS) Z
 
@@ -285,8 +285,8 @@ theorem Presentation.open_iff_unconditional (P : Presentation B S hS X hX)
         IsInvariantMonomorphism (P.relationGroupoid B S hS)
           (Z.arrow ≫ eqToHom (P.relationGroupoid_objects_left B S hS).symm)}) :
     IsOpenSubspace B S hS
-        ((P.invariantLocallyClosedSubschemeEquiv_unconditional B S hS).1 Z).1 ↔
-      _root_.AlgebraicGeometry.IsOpenImmersion Z.1.arrow :=
+        ((P.invariantLocallyClosedSubschemeEquiv_unconditional B S hS).val Z).val ↔
+      _root_.AlgebraicGeometry.IsOpenImmersion Z.val.arrow :=
   P.open_iff_of_extendsRelation B S hS
     (P.extendsRelation_relationGroupoid B S hS) (P.relationGroupoid_objects_left B S hS) Z
 

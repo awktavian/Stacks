@@ -97,7 +97,7 @@ theorem exists_locallyOfFinitePresentation_surjective_fieldSpectrumCover
       ((BigFppfOver.toScheme B S hS).obj U) x
   let : Field R := hfield.toField
   have hcontains : B.Contains (Spec (CommRingCat.of R)) :=
-    BigFppfSite.contains_of_mono B g U.left.2
+    BigFppfSite.contains_of_mono B g U.left.property
   obtain ⟨Z, j, e, hje⟩ := Space.exists_siteObject_toScheme_map_eq B S hS hcontains g
   have hjlfp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map j) := by
     rw [hje]

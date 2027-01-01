@@ -129,7 +129,7 @@ open CategoryTheory.Limits CategoryTheory.Pseudofunctor
 attribute [local implicit_reducible] SimplicialSite.totalPseudofunctor
   Functor.toPseudofunctor' pseudofunctorOfIsLocallyDiscrete totalCategory Quiver.Hom.toLoc
   CoGrothendieck.category CoGrothendieck.categoryStruct CoGrothendieck.ι Cat.str
-  Grothendieck.ι Grothendieck.instCategory uliftFunctor componentFunctor component
+  Grothendieck.ι Grothendieck.instCategory componentFunctor component
   simplexIndices totalSimplexDegree componentFreePresheaf PresheafOfModules.freeObj
   ModuleCat.free ModuleCat.restrictScalars ModuleCat.RestrictScalars.obj'
   PresheafOfModules.presheaf

@@ -130,7 +130,7 @@ theorem BigFppfOver.exists_affine_comp_etale_surjective {U Z : BigFppfOver B S h
     exact Set.mem_iUnion.2 ⟨x, x, hxA x, rfl⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover _ hopen hcov
   choose W j hj hjrange hWaff using fun a : {x // x ∈ t} =>
-    BigFppfOver.exists_affineOpen_restrict B S hS U (A a.1)
+    BigFppfOver.exists_affineOpen_restrict B S hS U (A a.val)
   obtain ⟨V, cι, e, hce, huniv⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (B := B) (S := S) (hS := hS)
       (σ := {x // x ∈ t}) Cardinal.mk_le_aleph0 W
@@ -140,7 +140,7 @@ theorem BigFppfOver.exists_affine_comp_etale_surjective {U Z : BigFppfOver B S h
   have hdesc : e.hom ≫ (BigFppfOver.toScheme B S hS).map d =
       Sigma.desc fun a : {x // x ∈ t} => (BigFppfOver.toScheme B S hS).map (j a) := by
     refine Sigma.hom_ext _ _ fun a => ?_
-    rw [← Category.assoc, hce a, Sigma.ι_desc, ← Functor.map_comp, hd a]
+    rw [← Category.assoc, hce a, Sigma.ι_comp_desc, ← Functor.map_comp, hd a]
   have hEt : ∀ a : {x // x ∈ t}, Etale ((BigFppfOver.toScheme B S hS).map (j a)) := by
     intro a
     have := hj a
@@ -182,6 +182,21 @@ private theorem exists_isPullback_id_of_isPullback {C : Type*} [Category C]
 
 namespace Space
 
+/-- Small products of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasProducts_presheaf_RelativeAmpleBaseChangeCriteriaComplete
+    {J : Type} : HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+local instance (priority := high) hasPullbacks_presheaf_RelativeAmpleBaseChangeCriteriaComplete :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_RelativeAmpleBaseChangeCriteriaComplete
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The clause of Stacks 0D36 at one base change, read on the base-changed space -/
 
 /-- **The clause of Stacks 0D36 at a base change is relative ampleness of the base change.**
@@ -193,10 +208,11 @@ of Stacks 0D31.
 The clause makes `X_T` a scheme `U`, carrying a relatively ample pullback of `L`, and then
 Stacks 0D32 (`AlgebraicGeometry.Space.isRelativelyAmple_of_exists_scheme`) applies. -/
 theorem isRelativelyAmple_of_isAmpleOnBaseChange {X Y XT : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    {T : BigFppfOver B S hS} {g : yoneda.obj T ⟶ Y.1} {pr : XT ⟶ X}
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    {T : BigFppfOver B S hS} {g : yoneda.obj T ⟶ Y.obj} {pr : XT ⟶ X}
     {fT : XT ⟶ schemeSpace T}
     (hsq : IsPullback pr fT f (ObjectProperty.homMk g))
     (h : IsAmpleOnBaseChange B S hS f L T g) :
@@ -205,9 +221,10 @@ theorem isRelativelyAmple_of_isAmpleOnBaseChange {X Y XT : AlgebraicSpaces B S h
   have hsq' : IsPullback pr.hom fT.hom f.hom g := AlgebraicSpaces.isPullback_hom B S hS hsq
   obtain ⟨p₀, hp₀, hq₀, hsq₀⟩ := exists_isPullback_id_of_isPullback hsq' hUp
   have : IsIso p₀ := hsq₀.isIso_fst_of_isIso (inst := IsIso.id _)
-  have hLT : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XT.1)
+  have hLT : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS XT.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS XT.1 XT.2).O)).property ((modulePullback B S hS pr).obj L) :=
+        (smallEtaleRingedSite B S hS XT.obj XT.property).O)).property ((modulePullback B S hS
+            pr).obj L) :=
     Stacks.SheafOfModules.isInvertible_pullbackModules_obj
       (f := smallEtaleRingedToposModulesHom B S hS pr) (L := L) (hL := hLinv)
   refine isRelativelyAmple_of_exists_scheme fT _ hLT T (Iso.refl _) ⟨U, asIso p₀, ?_⟩
@@ -231,8 +248,8 @@ Let `T` be a scheme of the site, `g : T ⟶ Y`, and let `pr : X_T ⟶ X`, `f_T :
 0D31, then `AlgebraicGeometry.Space.IsAmpleOnBaseChange` holds at `g`: every cartesian square
 over `g` factors through `X_T` by a cartesian square over the identity of `T`. -/
 theorem isAmpleOnBaseChange_of_isRelativelyAmple_of_isPullback {X Y XT : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.1 X.2} {T : BigFppfOver B S hS}
-    {g : yoneda.obj T ⟶ Y.1} {pr : XT ⟶ X} {fT : XT ⟶ schemeSpace T}
+    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.obj X.property} {T : BigFppfOver B S hS}
+    {g : yoneda.obj T ⟶ Y.obj} {pr : XT ⟶ X} {fT : XT ⟶ schemeSpace T}
     (hsq : IsPullback pr fT f (ObjectProperty.homMk g))
     (h : IsRelativelyAmple B S hS fT ((modulePullback B S hS pr).obj L)) :
     IsAmpleOnBaseChange B S hS f L T g := by
@@ -265,12 +282,13 @@ That `X_T` is a scheme is
 over an affine open `W ⊆ T` it is clause (3) at `W`, moved onto the restriction of `X_T` over `W`
 by Stacks 0893 and the base-change compatibility of the chart reading of an invertible module. -/
 theorem isAmpleOnBaseChange_of_forall_affine {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
     (h3 : ∀ (T : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
-      ∀ g : yoneda.obj T ⟶ Y.1, IsAmpleOnBaseChange B S hS f L T g)
-    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.1) :
+      ∀ g : yoneda.obj T ⟶ Y.obj, IsAmpleOnBaseChange B S hS f L T g)
+    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.obj) :
     IsAmpleOnBaseChange B S hS f L T g := by
   refine ⟨relativelyRepresentable_of_forall_affine_isAmpleOnBaseChange f L h3 g,
     fun U p q hUp => ?_⟩
@@ -279,7 +297,7 @@ theorem isAmpleOnBaseChange_of_forall_affine {X Y : AlgebraicSpaces B S hS} {f :
     have hloc : IsZariskiLocalAtTarget (@QuasiCompact : MorphismProperty Scheme.{u}) :=
       (HasAffineProperty.iff.mp
         AlgebraicGeometry.instHasAffinePropertyQuasiCompactCompactSpaceCarrierCarrierCommRingCat).1
-    have key := presheaf_of_affineBaseChange B S hS (P := @QuasiCompact) hloc X.2 Y.2
+    have key := presheaf_of_affineBaseChange B S hS (P := @QuasiCompact) hloc X.property Y.property
       (f := f.hom) fun Z hZ gZ => by
         obtain ⟨⟨W, q', p', hsq'⟩, hamp⟩ := h3 Z hZ gZ
         obtain ⟨hL', hA'⟩ := hamp W p' q' hsq'
@@ -316,7 +334,7 @@ theorem isAmpleOnBaseChange_of_forall_affine {X Y : AlgebraicSpaces B S hS} {f :
   have := hu
   set O := ((BigFppfOver.toScheme B S hS).map u).opensRange with hOdef
   refine ⟨O, ?_, ?_⟩
-  · show x ∈ Set.range ((BigFppfOver.toScheme B S hS).map u)
+  · change x ∈ Set.range ((BigFppfOver.toScheme B S hS).map u)
     rw [hurange]
     exact hxW
   set φ : O.toScheme ⟶ (BigFppfOver.toScheme B S hS).obj V :=
@@ -353,10 +371,11 @@ The base change of the chart to `Z` is refined by a surjective étale `V' ⟶ Z`
 (`AlgebraicGeometry.Space.isRelativelyAmple_of_isRelativelyAmple_baseChange_etale`) descends
 that to `X_Z/Z`. -/
 theorem isAmpleOnBaseChange_of_exists_etaleChart {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (h4 : ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1),
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (h4 : ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
         (@Surjective.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) g ∧
@@ -365,7 +384,7 @@ theorem isAmpleOnBaseChange_of_exists_etaleChart {X Y : AlgebraicSpaces B S hS} 
         (BigFppfOver.toScheme B S hS))) g ∧
       IsAmpleOnBaseChange B S hS f L V g)
     (Z : BigFppfOver B S hS) (hZ : IsAffine ((BigFppfOver.toScheme B S hS).obj Z))
-    (gZ : yoneda.obj Z ⟶ Y.1) :
+    (gZ : yoneda.obj Z ⟶ Y.obj) :
     IsAmpleOnBaseChange B S hS f L Z gZ := by
   obtain ⟨V, g, hgS, hgE, hV⟩ := h4
   -- the base change `P = V ×_Y Z` of the chart, a scheme surjective and étale over `Z`
@@ -401,7 +420,7 @@ theorem isAmpleOnBaseChange_of_exists_etaleChart {X Y : AlgebraicSpaces B S hS} 
     ObjectProperty.homMk (pullback.snd fZ.hom hh.hom) with hf'def
   -- `V' ×_Z X_Z` is also `V' ×_V X_V`
   have hhk : hh ≫ gZ' = k ≫ gV := ObjectProperty.hom_ext _ (by
-    show yoneda.map (c ≫ b) ≫ gZ = yoneda.map (c ≫ a) ≫ g
+    change yoneda.map (c ≫ b) ≫ gZ = yoneda.map (c ≫ a) ≫ g
     rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, hab])
   have hbigsq : IsPullback (pr' ≫ prZ) f' f (k ≫ gV) := by
     rw [← hhk]
@@ -422,10 +441,10 @@ theorem isAmpleOnBaseChange_of_exists_etaleChart {X Y : AlgebraicSpaces B S hS} 
       ((modulePullbackCompIso B S hS pr' prZ).app L).symm
   -- Stacks 0D35 over the surjective étale `V' ⟶ Z` of affine schemes
   have hLZ : Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B S hS (AlgebraicSpaces.fiberProduct B S hS f gZ').1)
+      (structurePresheaf B S hS (AlgebraicSpaces.fiberProduct B S hS f gZ').obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (AlgebraicSpaces.fiberProduct B S hS f gZ').1
-        (AlgebraicSpaces.fiberProduct B S hS f gZ').2).O)).property
+        (AlgebraicSpaces.fiberProduct B S hS f gZ').obj
+        (AlgebraicSpaces.fiberProduct B S hS f gZ').property).O)).property
       ((modulePullback B S hS prZ).obj L) :=
     Stacks.SheafOfModules.isInvertible_pullbackModules_obj
       (f := smallEtaleRingedToposModulesHom B S hS prZ) (L := L) (hL := hLinv)
@@ -454,17 +473,17 @@ clause (4) implies clause (3) is `AlgebraicGeometry.Space.isAmpleOnBaseChange_of
 (Stacks 0D35). -/
 @[stacks 0D36]
 theorem isRelativelyAmple_tfae_of_isInvertible {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hLinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
     List.TFAE
       [IsRelativelyAmple B S hS f L,
-        ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.1),
+        ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.obj),
           IsAmpleOnBaseChange B S hS f L T g,
         ∀ (T : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj T) →
-          ∀ g : yoneda.obj T ⟶ Y.1, IsAmpleOnBaseChange B S hS f L T g,
-        ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.1),
+          ∀ g : yoneda.obj T ⟶ Y.obj, IsAmpleOnBaseChange B S hS f L T g,
+        ∃ (V : BigFppfOver B S hS) (g : yoneda.obj V ⟶ Y.obj),
           (MorphismProperty.presheaf (MorphismProperty.inverseImage
             (@Surjective.{u} : MorphismProperty Scheme.{u})
             (BigFppfOver.toScheme B S hS))) g ∧

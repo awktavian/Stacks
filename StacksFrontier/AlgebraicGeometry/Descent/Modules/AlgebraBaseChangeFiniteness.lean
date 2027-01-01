@@ -58,7 +58,7 @@ theorem finiteType_iff_tensorProduct
     (Algebra.TensorProduct.commRight R S A), fun _ ↦ ?_⟩
   classical
   obtain ⟨s, hs⟩ := Algebra.FiniteType.out (R := S) (A := A ⊗[R] S)
-  choose k a t hat using fun x : s => TensorProduct.exists_sum_tmul_eq x.1
+  choose k a t hat using fun x : s => TensorProduct.exists_sum_tmul_eq x.val
   let f : MvPolynomial (Σ x : s, Fin (k x)) R →ₐ[R] A :=
     MvPolynomial.aeval (fun ⟨x, i⟩ ↦ a x i)
   apply Algebra.FiniteType.of_surjective f
@@ -116,9 +116,9 @@ private theorem ideal_fg_of_map_fg
     I.FG := by
   classical
   rcases hI with ⟨t, ht⟩
-  have hz (z : {z // z ∈ t}) : z.1 ∈ Submodule.span T (f '' (I : Set P)) := by
-    change z.1 ∈ Ideal.map f I
-    exact ht ▸ Submodule.subset_span z.2
+  have hz (z : {z // z ∈ t}) : z.val ∈ Submodule.span T (f '' (I : Set P)) := by
+    change z.val ∈ Ideal.map f I
+    exact ht ▸ Submodule.subset_span z.property
   choose v hvsub hvspan using fun z => Submodule.mem_span_finite_of_mem_span (hz z)
   let V : Finset T := t.attach.biUnion v
   obtain ⟨U, hUI, hUimage⟩ := Finset.subset_set_image_iff.mp (show

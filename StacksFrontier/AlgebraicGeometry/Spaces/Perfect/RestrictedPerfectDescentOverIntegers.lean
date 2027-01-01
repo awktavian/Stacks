@@ -43,6 +43,13 @@ off the `Iso` lemmas instead of rewriting with it.
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -53,13 +60,9 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
 
 variable {B : BigFppfSite.{u}}
 
@@ -76,27 +79,27 @@ theorem perfectObjectsDescend_overIntegers_of_restrictTo_objectsSquareStep
     (hobj : ∀ (I : Type u) [Preorder I] [IsDirected I (· ≤ ·)]
       (D : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I)
       (W V : SpacesEtale B _ hZ ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
-      (U : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1),
-      f ≫ W.1.hom.hom = V.1.hom.hom →
-      IsElementaryDistinguishedSquare B _ hZ W.1.left.property U f →
-      IsQuasiCompactSpace B _ hZ W.1.left.1 →
-      IsAbsolutelyQuasiSeparated B _ hZ hZ W.1.left.1 →
+      (U : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj),
+      f ≫ W.obj.hom.hom = V.obj.hom.hom →
+      IsElementaryDistinguishedSquare B _ hZ W.obj.left.property U f →
+      IsQuasiCompactSpace B _ hZ W.obj.left.obj →
+      IsAbsolutelyQuasiSeparated B _ hZ hZ W.obj.left.obj →
       IsQuasiCompactSpace B _ hZ U.toFunctor →
-      IsAffineSpace B _ hZ V.1.left.1 →
-      D.RestrictedObjectsDescend (U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend V.1.hom.hom →
-      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend W.1.hom.hom) :
+      IsAffineSpace B _ hZ V.obj.left.obj →
+      D.RestrictedObjectsDescend (U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend V.obj.hom.hom →
+      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend W.obj.hom.hom) :
     ∀ (I : Type u) [Preorder I] [IsDirected I (· ≤ ·)]
       (D : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I), ChartsBounded B _ hZ D.system →
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
           ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).Modules,
         (spacesEtaleModelRingedTopos B _ hZ
-          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).toRingedSite.IsPerfect E →
+          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).IsPerfect E →
         ∃ (i : I) (_ : D.base ≤ i) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (D.limitCone.π.app (op i)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -176,7 +179,7 @@ theorem perfectObjectsDescend_restrictTo_of_isElementaryDistinguishedSquare
     (D.restrictTo hU hUqc hUqs (U.ι ≫ w)).exists_isPerfect_derivedPullback_iso_of_le h₁ hA₀ αU₀
   obtain ⟨Bo, hBo, ⟨αV⟩⟩ := (D.restrictTo hsq.isAlgebraicSpace hVqc hVqs
     (f ≫ w)).exists_isPerfect_derivedPullback_iso_of_le h₂ hBo₀ αV₀
-  obtain ⟨k, hk, ψ, hψ⟩ := hFFP.exists_iso _ k₁.2
+  obtain ⟨k, hk, ψ, hψ⟩ := hFFP.exists_iso _ k₁.property
     (isPerfect_derivedPullback_spacesEtaleModelHom
       (baseChangeOverInterFstHom B S hS w U f ((laterStagesToBaseStage D).app (op k₁))
         ((D.restrictTo hP hPqc hPqs (pullback.fst U.ι f ≫ U.ι ≫ w)).algebraicSpace k₁)
@@ -214,7 +217,7 @@ theorem perfectObjectsDescend_restrictTo_of_isElementaryDistinguishedSquare
     ((D.restrictTo hsq.isAlgebraicSpace hVqc hVqs (f ≫ w)).algebraicSpace k₁)
     ((D.restrictTo hP hPqc hPqs (pullback.fst U.ι f ≫ U.ι ≫ w)).algebraicSpace k₁)
     E A Bo hA hBo αU αV ψ hψ
-  exact ⟨k, k.2, F, hF, ⟨e⟩⟩
+  exact ⟨k, k.property, F, hF, ⟨e⟩⟩
 
 end DescentSituation
 
@@ -250,23 +253,23 @@ theorem DescentSituation.restrictedObjectsDescend_of_isElementaryDistinguishedSq
     [Preorder I] [IsDirected I (· ≤ ·)] (D : DescentSituation B S hS hZ I)
     (hT : SpacesEtaleModelEtaleTransportCoherent B S hS)
     (W V : SpacesEtale B S hS ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
-    (U : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1)
-    (hf : f ≫ W.1.hom.hom = V.1.hom.hom)
-    (hsq : IsElementaryDistinguishedSquare B S hS W.1.left.property U f)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1)
-    (hUqc : IsQuasiCompactSpace B S hS U.toFunctor) (hVaff : IsAffineSpace B S hS V.1.left.1)
-    (hESU : D.RestrictedObjectsDescend (U.ι ≫ W.1.hom.hom))
-    (hESV : D.RestrictedObjectsDescend V.1.hom.hom)
-    (hFFP : D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom)) :
-    D.RestrictedObjectsDescend W.1.hom.hom := by
+    (U : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj)
+    (hf : f ≫ W.obj.hom.hom = V.obj.hom.hom)
+    (hsq : IsElementaryDistinguishedSquare B S hS W.obj.left.property U f)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj)
+    (hUqc : IsQuasiCompactSpace B S hS U.toFunctor) (hVaff : IsAffineSpace B S hS V.obj.left.obj)
+    (hESU : D.RestrictedObjectsDescend (U.ι ≫ W.obj.hom.hom))
+    (hESV : D.RestrictedObjectsDescend V.obj.hom.hom)
+    (hFFP : D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom)) :
+    D.RestrictedObjectsDescend W.obj.hom.hom := by
   intro hW' hWqc' hWqs'
   obtain ⟨hUa, hUqs, hVqc, hVqs, hPa, hPqc, hPqs⟩ :=
-    isAlgebraicSpace_and_qcqs_of_isElementaryDistinguishedSquare W.1.left.property U f hsq hWqs
+    isAlgebraicSpace_and_qcqs_of_isElementaryDistinguishedSquare W.obj.left.property U f hsq hWqs
       hUqc hVaff
   have hESV' := hESV hsq.isAlgebraicSpace hVqc hVqs
   rw [← hf] at hESV'
   exact D.perfectObjectsDescend_restrictTo_of_isElementaryDistinguishedSquare hT hW' hWqc' hWqs'
-    W.1.hom.hom U f hsq hUa hUqc hUqs hVqc hVqs hPa hPqc hPqs (hESU hUa hUqc hUqs) hESV'
+    W.obj.hom.hom U f hsq hUa hUqc hUqs hVqc hVqs hPa hPqc hPqs (hESU hUa hUqc hUqs) hESV'
     (hFFP hPa hPqc hPqs)
 
 /-- **The step `hobj` of
@@ -280,17 +283,17 @@ theorem objectsSquareStep_overIntegers_of_etaleTransportCoherent
     ∀ (I : Type u) [Preorder I] [IsDirected I (· ≤ ·)]
       (D : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I)
       (W V : SpacesEtale B _ hZ ⟨D.system.obj (op D.base), D.algebraicSpace D.base⟩)
-      (U : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1),
-      f ≫ W.1.hom.hom = V.1.hom.hom →
-      IsElementaryDistinguishedSquare B _ hZ W.1.left.property U f →
-      IsQuasiCompactSpace B _ hZ W.1.left.1 →
-      IsAbsolutelyQuasiSeparated B _ hZ hZ W.1.left.1 →
+      (U : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj),
+      f ≫ W.obj.hom.hom = V.obj.hom.hom →
+      IsElementaryDistinguishedSquare B _ hZ W.obj.left.property U f →
+      IsQuasiCompactSpace B _ hZ W.obj.left.obj →
+      IsAbsolutelyQuasiSeparated B _ hZ hZ W.obj.left.obj →
       IsQuasiCompactSpace B _ hZ U.toFunctor →
-      IsAffineSpace B _ hZ V.1.left.1 →
-      D.RestrictedObjectsDescend (U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend V.1.hom.hom →
-      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.1.hom.hom) →
-      D.RestrictedObjectsDescend W.1.hom.hom :=
+      IsAffineSpace B _ hZ V.obj.left.obj →
+      D.RestrictedObjectsDescend (U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend V.obj.hom.hom →
+      D.RestrictedHomsDescend (pullback.fst U.ι f ≫ U.ι ≫ W.obj.hom.hom) →
+      D.RestrictedObjectsDescend W.obj.hom.hom :=
   fun _ _ _ D W V U f hf hsq _ hWqs hUqc hVaff hESU hESV hFFP =>
     D.restrictedObjectsDescend_of_isElementaryDistinguishedSquare hTcoh W V U f hf hsq hWqs hUqc
       hVaff hESU hESV hFFP
@@ -324,11 +327,11 @@ theorem perfectObjectsDescend_overIntegers (hZ : B.Contains (⊤_ Scheme.{u})) :
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
           ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).Modules,
         (spacesEtaleModelRingedTopos B _ hZ
-          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).toRingedSite.IsPerfect E →
+          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).IsPerfect E →
         ∃ (i : I) (_ : D.base ≤ i) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (D.limitCone.π.app (op i)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -444,14 +447,16 @@ theorem perfectHomsDescend_of_restrictTo_id
     (@asIso _ _ _ _ (pullback.fst (D.limitCone.π.app (op D.base)) (𝟙 (D.system.obj (op D.base))))
       hσ)
   have hτ : ∀ k : {k : I // D.base ≤ k},
-      IsIso (pullback.fst (D.system.map (homOfLE k.2).op) (𝟙 (D.system.obj (op D.base)))) :=
+      IsIso (pullback.fst (D.system.map (homOfLE k.property).op) (𝟙 (D.system.obj (op D.base)))) :=
     fun _ => (IsPullback.of_hasPullback _ _).isIso_fst_of_isIso
   let τ : ∀ k : {k : I // D.base ≤ k}, (⟨(D.restrictTo (D.algebraicSpace D.base)
       (D.quasiCompact D.base) (D.quasiSeparated D.base) (𝟙 _)).system.obj (op k),
       (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
-      (𝟙 _)).algebraicSpace k⟩ : AlgebraicSpaces B S hS) ≅ (⟨D.system.obj (op k.1), D.algebraicSpace
-      k.1⟩ : AlgebraicSpaces B S hS) := fun k => ObjectProperty.isoMk _
-    (@asIso _ _ _ _ (pullback.fst (D.system.map (homOfLE k.2).op) (𝟙 (D.system.obj (op D.base))))
+      (𝟙 _)).algebraicSpace k⟩ : AlgebraicSpaces B S hS) ≅ (⟨D.system.obj (op k.val),
+          D.algebraicSpace
+      k.val⟩ : AlgebraicSpaces B S hS) := fun k => ObjectProperty.isoMk _
+    (@asIso _ _ _ _
+        (pullback.fst (D.system.map (homOfLE k.property).op) (𝟙 (D.system.obj (op D.base))))
       (hτ k))
   have hπ : ∀ k, (ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base)
       (D.quasiCompact D.base) (D.quasiSeparated D.base) (𝟙 _)).limitCone.π.app (op k)) :
@@ -461,17 +466,17 @@ theorem perfectHomsDescend_of_restrictTo_id
       (⟨(D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
       (𝟙 _)).system.obj (op k), (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
       (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace k⟩ : AlgebraicSpaces B S hS)) ≫ (τ k).hom =
-      σ.hom ≫ (ObjectProperty.homMk (D.limitCone.π.app (op k.1)) :
+      σ.hom ≫ (ObjectProperty.homMk (D.limitCone.π.app (op k.val)) :
       (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨D.system.obj (op k.1), D.algebraicSpace k.1⟩ : AlgebraicSpaces B S hS)) := fun k =>
+      (⟨D.system.obj (op k.val), D.algebraicSpace k.val⟩ : AlgebraicSpaces B S hS)) := fun k =>
     ObjectProperty.hom_ext _ (by
       exact baseChangeOverMap_fst B S hS (D.limitCone.π.app (op D.base))
         ((laterStagesToBaseStage D).app (op k)) ((laterStages D).limitCone.π.app (op k))
         (limitCone_π_comp_laterStagesToBaseStage D (op k)) (𝟙 _))
   have ht : ∀ {k k' : {k : I // D.base ≤ k}} (hkk : k ≤ k'),
       (τ k').hom ≫ (ObjectProperty.homMk (D.system.map (homOfLE (X := I) hkk).op) :
-          (⟨D.system.obj (op k'.1), D.algebraicSpace k'.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨D.system.obj (op k.1), D.algebraicSpace k.1⟩ : AlgebraicSpaces B S hS)) =
+          (⟨D.system.obj (op k'.val), D.algebraicSpace k'.val⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨D.system.obj (op k.val), D.algebraicSpace k.val⟩ : AlgebraicSpaces B S hS)) =
         (ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
             (D.quasiSeparated D.base) (𝟙 _)).system.map (homOfLE hkk).op) :
             (⟨(D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
@@ -484,7 +489,7 @@ theorem perfectHomsDescend_of_restrictTo_id
             (𝟙 _)).algebraicSpace k⟩ : AlgebraicSpaces B S hS)) ≫ (τ k).hom :=
     fun _ => ObjectProperty.hom_ext _ (by
       exact (baseChangeOverSystem_map_fst B S hS _ _ _ _).symm)
-  obtain ⟨i', rfl⟩ : ∃ i' : {k : I // D.base ≤ k}, i'.1 = i := ⟨⟨i, hi⟩, rfl⟩
+  obtain ⟨i', rfl⟩ : ∃ i' : {k : I // D.base ≤ k}, i'.val = i := ⟨⟨i, hi⟩, rfl⟩
   have hE' := isPerfect_derivedPullback_spacesEtaleModelHom (τ i').hom E hE
   have hK' := isPerfect_derivedPullback_spacesEtaleModelHom (τ i').hom K hK
   obtain ⟨hsurj, hinj⟩ := h i' hi _ _ hE' hK'
@@ -499,9 +504,9 @@ theorem perfectHomsDescend_of_restrictTo_id
         (𝟙 _)).system.obj (op i'), (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (hπ i') (E)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS (σ.hom)
-        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) : (⟨D.limitCone.pt,
-        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.1),
-        D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (rfl) (E))).symm).hom ≫
+        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) : (⟨D.limitCone.pt,
+        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.val),
+        D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (rfl) (E))).symm).hom ≫
         (derivedPullback (spacesEtaleModelHom B S hS (σ.hom))).map φ ≫
         ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
         ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
@@ -513,11 +518,11 @@ theorem perfectHomsDescend_of_restrictTo_id
         (𝟙 _)).system.obj (op i'), (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (hπ i') (K)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS (σ.hom)
-        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) : (⟨D.limitCone.pt,
-        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.1),
-        D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (rfl) (K))).symm).inv)
+        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) : (⟨D.limitCone.pt,
+        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.val),
+        D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (rfl) (K))).symm).inv)
     obtain ⟨j', hj', ψ', hψ'⟩ := hsurj'
-    have hij : i'.1 ≤ j'.1 := hj'
+    have hij : i'.val ≤ j'.val := hj'
     have h1 : (ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).limitCone.π.app (op j')) :
         (⟨(D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
@@ -544,14 +549,15 @@ theorem perfectHomsDescend_of_restrictTo_id
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS)) :=
         ObjectProperty.hom_ext _ ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).limitCone.w (homOfLE hj').op)
-    have h2 : (ObjectProperty.homMk (D.limitCone.π.app (op j'.1)) :
+    have h2 : (ObjectProperty.homMk (D.limitCone.π.app (op j'.val)) :
         (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS)) ≫
-        (ObjectProperty.homMk (D.system.map (homOfLE hij).op) : (⟨D.system.obj (op j'.1),
-        D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.1),
-        D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS)) = (ObjectProperty.homMk
-        (D.limitCone.π.app (op i'.1)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B
-        S hS) ⟶ (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS)) :=
+        (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS)) ≫
+        (ObjectProperty.homMk (D.system.map (homOfLE hij).op) : (⟨D.system.obj (op j'.val),
+        D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.val),
+        D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS)) = (ObjectProperty.homMk
+        (D.limitCone.π.app
+            (op i'.val)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B
+        S hS) ⟶ (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS)) :=
         ObjectProperty.hom_ext _ (D.limitCone.w (homOfLE hij).op)
     have hψ := (derivedPullback (spacesEtaleModelHom B S hS ((τ j').hom))).map_surjective
         (((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
@@ -565,8 +571,8 @@ theorem perfectHomsDescend_of_restrictTo_id
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (rfl) (E)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((τ j').hom)
         ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-        (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (ht hj')
+        (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (ht hj')
         (E))).symm).inv ≫ ψ' ≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS
         ((ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).system.map (homOfLE hj').op) :
@@ -578,8 +584,8 @@ theorem perfectHomsDescend_of_restrictTo_id
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (rfl) (K)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((τ j').hom)
         ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-        (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (ht hj')
+        (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (ht hj')
         (K))).symm).hom)
     obtain ⟨ψ, hψ⟩ := hψ
     have hψ'' : ψ' = ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS
@@ -593,8 +599,8 @@ theorem perfectHomsDescend_of_restrictTo_id
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (rfl) (E)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((τ j').hom)
         ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-        (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (ht hj')
+        (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (ht hj')
         (E))).symm).hom ≫ (derivedPullback (spacesEtaleModelHom B S hS ((τ j').hom))).map ψ ≫
         ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
         ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
@@ -607,11 +613,11 @@ theorem perfectHomsDescend_of_restrictTo_id
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (rfl) (K)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((τ j').hom)
         ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-        (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (ht hj')
+        (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (ht hj')
         (K))).symm).inv := by
       exact ((Iso.eq_comp_inv _).mpr ((Iso.eq_inv_comp _).mp hψ).symm).trans (Category.assoc _ _ _)
-    refine ⟨j'.1, hij, ψ, ?_⟩
+    refine ⟨j'.val, hij, ψ, ?_⟩
     apply (derivedPullback (spacesEtaleModelHom B S hS (σ.hom))).map_injective
     have cohE := spacesEtaleModelDerivedPullbackCompIsoOfEq_square_coherence B S hS
         ((ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
@@ -640,14 +646,14 @@ theorem perfectHomsDescend_of_restrictTo_id
           (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
           (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) (τ i').hom (τ j').hom
           (ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-          (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS)) σ.hom
-          ((ObjectProperty.homMk (D.limitCone.π.app (op j'.1)) :
+          (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS)) σ.hom
+          ((ObjectProperty.homMk (D.limitCone.π.app (op j'.val)) :
           (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS)))
-          ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) :
+          (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS)))
+          ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) :
           (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) h1 h2
+          (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) h1 h2
           (ht hj') (hπ j') (hπ i') E
     have cohK := spacesEtaleModelDerivedPullbackCompIsoOfEq_square_coherence B S hS
         ((ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
@@ -676,14 +682,14 @@ theorem perfectHomsDescend_of_restrictTo_id
           (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
           (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) (τ i').hom (τ j').hom
           (ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-          (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS)) σ.hom
-          ((ObjectProperty.homMk (D.limitCone.π.app (op j'.1)) :
+          (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+          (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS)) σ.hom
+          ((ObjectProperty.homMk (D.limitCone.π.app (op j'.val)) :
           (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS)))
-          ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) :
+          (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS)))
+          ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) :
           (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-          (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) h1 h2
+          (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) h1 h2
           (ht hj') (hπ j') (hπ i') K
     have cohKI : ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS
         ((ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
@@ -726,8 +732,9 @@ theorem perfectHomsDescend_of_restrictTo_id
             (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom) (rfl) (K)) ≪≫
             ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((τ j').hom)
             ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-            (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-            (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (ht hj')
+            (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+            (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S
+                hS))) (ht hj')
             (K))).symm) ≪≫
           (spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
               ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
@@ -741,8 +748,9 @@ theorem perfectHomsDescend_of_restrictTo_id
               (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace j'⟩ : AlgebraicSpaces B S hS)))
               ((τ j').hom) (hπ j') ((derivedPullback (spacesEtaleModelHom B S hS
               ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-              (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-              (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))))).obj K))
+              (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+              (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S
+                  hS))))).obj K))
               =
         (spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
             ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
@@ -755,24 +763,25 @@ theorem perfectHomsDescend_of_restrictTo_id
             (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
             (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS)))
             ((τ i').hom) (hπ i') (K)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS (σ.hom)
-            ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) :
+            ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) :
             (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-            (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (rfl)
+            (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (rfl)
             (K))).symm ≪≫
           (derivedPullback (spacesEtaleModelHom B S hS (σ.hom))).mapIso
               ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
-              (D.limitCone.π.app (op j'.1)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ :
-              AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ :
+              (D.limitCone.π.app (op j'.val)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ :
+              AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ :
               AlgebraicSpaces B S hS))) ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-              (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-              (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (h2)
+              (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+              (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (h2)
               (K))).symm ≪≫ (spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS (σ.hom)
-              ((ObjectProperty.homMk (D.limitCone.π.app (op j'.1)) :
+              ((ObjectProperty.homMk (D.limitCone.π.app (op j'.val)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶
-              (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS))) (rfl)
+              (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS))) (rfl)
               ((derivedPullback (spacesEtaleModelHom B S hS ((ObjectProperty.homMk
-              (D.system.map (homOfLE hij).op) : (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ :
-              AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ :
+              (D.system.map
+                  (homOfLE hij).op) : (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ :
+              AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ :
               AlgebraicSpaces B S hS))))).obj K)) :=
       Iso.ext (by simpa only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom] using cohK)
     have cohK' := congrArg Iso.inv cohKI
@@ -787,9 +796,9 @@ theorem perfectHomsDescend_of_restrictTo_id
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace j'⟩ : AlgebraicSpaces B S hS))) (τ j').hom
         (hπ j') ψ
     have N2 := spacesEtaleModelDerivedPullback_map_map_eq B S hS σ.hom
-        ((ObjectProperty.homMk (D.limitCone.π.app (op j'.1)) : (⟨D.limitCone.pt,
-        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op j'.1),
-        D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS))) rfl ψ
+        ((ObjectProperty.homMk (D.limitCone.π.app (op j'.val)) : (⟨D.limitCone.pt,
+        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op j'.val),
+        D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS))) rfl ψ
     have e1 : (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).stageProjectionDerivedPullbackIso hj'
         ((derivedPullback (spacesEtaleModelHom B S hS ((τ i').hom))).obj E) =
@@ -836,21 +845,30 @@ theorem perfectHomsDescend_of_restrictTo_id
           ((derivedPullback (spacesEtaleModelHom B S hS ((τ i').hom))).obj K)) := rfl
     have e3 : D.stageProjectionDerivedPullbackIso hij E =
         (spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
-        (D.limitCone.π.app (op j'.1)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B
-        S hS) ⟶ (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS)))
+        (D.limitCone.π.app
+            (op j'.val)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B
+        S hS) ⟶ (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS)))
         ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-        (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (h2) (E)) :=
+        (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS)))
+            (h2) (E)) :=
         rfl
     have e4 : D.stageProjectionDerivedPullbackIso hij K =
         (spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
-        (D.limitCone.π.app (op j'.1)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B
-        S hS) ⟶ (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS)))
+        (D.limitCone.π.app
+            (op j'.val)) : (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B
+        S hS) ⟶ (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS)))
         ((ObjectProperty.homMk (D.system.map (homOfLE hij).op) :
-        (⟨D.system.obj (op j'.1), D.algebraicSpace j'.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨D.system.obj (op i'.1), D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (h2) (K)) :=
+        (⟨D.system.obj (op j'.val), D.algebraicSpace j'.val⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨D.system.obj (op i'.val), D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS)))
+            (h2) (K)) :=
         rfl
-    rw [← cancel_epi ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS
+    -- The isomorphisms are cancelled with `Iso.cancel_iso_hom_left` and `Iso.cancel_iso_inv_right`
+    -- rather than `cancel_epi` and `cancel_mono`, which go through instance search: on these
+    -- derived categories the search for `Mono` of the inverse of an isomorphism tries many
+    -- generic instances before an `IsIso`-based one, and at goals of this size it exceeds the
+    -- instance budget.
+    rw [← Iso.cancel_iso_hom_left ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS
         ((ObjectProperty.homMk ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).limitCone.π.app (op i')) :
         (⟨(D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
@@ -860,9 +878,10 @@ theorem perfectHomsDescend_of_restrictTo_id
         (𝟙 _)).system.obj (op i'), (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (hπ i') (E)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS (σ.hom)
-        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) : (⟨D.limitCone.pt,
-        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.1),
-        D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (rfl) (E))).symm).hom, ← cancel_mono
+        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) : (⟨D.limitCone.pt,
+        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.val),
+        D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (rfl) (E))).symm),
+      ← Iso.cancel_iso_inv_right _ _
         ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS ((ObjectProperty.homMk
         ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
         (𝟙 _)).limitCone.π.app (op i')) : (⟨(D.restrictTo (D.algebraicSpace D.base)
@@ -873,9 +892,9 @@ theorem perfectHomsDescend_of_restrictTo_id
         (𝟙 _)).system.obj (op i'), (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
         (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS))) ((τ i').hom)
         (hπ i') (K)) ≪≫ ((spacesEtaleModelDerivedPullbackCompIsoOfEq B S hS (σ.hom)
-        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) : (⟨D.limitCone.pt,
-        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.1),
-        D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) (rfl) (K))).symm).inv]
+        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) : (⟨D.limitCone.pt,
+        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.val),
+        D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) (rfl) (K))).symm)]
     simp only [Category.assoc]
     simp only [hψ', hψ'']
     simp only [e1, e2, e3, e4]
@@ -884,9 +903,9 @@ theorem perfectHomsDescend_of_restrictTo_id
       Functor.mapIso_inv, Category.assoc] at cohE cohK' ⊢
     simp only [reassoc_of% cohE, cohK']
   · have h1 := (spacesEtaleModelDerivedPullback_map_map_eq_iff B S hS σ.hom
-        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.1)) : (⟨D.limitCone.pt,
-        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.1),
-        D.algebraicSpace i'.1⟩ : AlgebraicSpaces B S hS))) ((ObjectProperty.homMk
+        ((ObjectProperty.homMk (D.limitCone.π.app (op i'.val)) : (⟨D.limitCone.pt,
+        D.limitAlgebraicSpace⟩ : AlgebraicSpaces B S hS) ⟶ (⟨D.system.obj (op i'.val),
+        D.algebraicSpace i'.val⟩ : AlgebraicSpaces B S hS))) ((ObjectProperty.homMk
         ((D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
         (𝟙 _)).limitCone.π.app (op i')) : (⟨(D.restrictTo (D.algebraicSpace D.base)
         (D.quasiCompact D.base) (D.quasiSeparated D.base) (𝟙 _)).limitCone.pt,
@@ -908,9 +927,9 @@ theorem perfectHomsDescend_of_restrictTo_id
           (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base)
           (𝟙 _)).system.obj (op i'), (D.restrictTo (D.algebraicSpace D.base) (D.quasiCompact D.base)
           (D.quasiSeparated D.base) (𝟙 _)).algebraicSpace i'⟩ : AlgebraicSpaces B S hS)) (τ i').hom
-      (τ j').hom (ObjectProperty.homMk (D.system.map (homOfLE (show i'.1 ≤ j'.1 from hj')).op))
+      (τ j').hom (ObjectProperty.homMk (D.system.map (homOfLE (show i'.val ≤ j'.val from hj')).op))
       (ht hj').symm φ ψ).mp hj
-    refine ⟨j'.1, hj', ?_⟩
+    refine ⟨j'.val, hj', ?_⟩
     exact (derivedPullback (spacesEtaleModelHom B S hS (τ j').hom)).map_injective h2
 
 attribute [-instance] CategoryTheory.Limits.Types.instHasPushoutsType in
@@ -931,12 +950,12 @@ theorem perfectHomsDescend_of_chartsBounded (hb : ChartsBounded B S hS D.system)
       D.perfectHomsDescend_restrictTo_of_isAffineSpace hU₀ hU₀qc hU₀qs _ hb hV)
     (fun W V U f hf hsq hWqc hWqs hUqc hVaff hFU hFV hFP hW' hWqc' hWqs' => by
       obtain ⟨hUa, hUqs, hVqc, hVqs, hPa, hPqc, hPqs⟩ :=
-        isAlgebraicSpace_and_qcqs_of_isElementaryDistinguishedSquare W.1.left.property U f hsq
+        isAlgebraicSpace_and_qcqs_of_isElementaryDistinguishedSquare W.obj.left.property U f hsq
           hWqs hUqc hVaff
       have hFV' := hFV hsq.isAlgebraicSpace hVqc hVqs
       rw [← hf] at hFV'
       exact D.perfectHomsDescend_restrictTo_of_isElementaryDistinguishedSquare hW' hWqc' hWqs'
-        W.1.hom.hom U f hsq hUa hUqc hUqs hVqc hVqs hPa hPqc hPqs (hFU hUa hUqc hUqs) hFV'
+        W.obj.hom.hom U f hsq hUa hUqc hUqs hVqc hVqs hPa hPqc hPqs (hFU hUa hUqc hUqs) hFV'
         (hFP hPa hPqc hPqs))
   exact D.perfectHomsDescend_of_restrictTo_id
     (h (D.algebraicSpace D.base) (D.quasiCompact D.base) (D.quasiSeparated D.base))

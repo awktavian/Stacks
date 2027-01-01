@@ -99,16 +99,16 @@ def chartFunctorDeformationTheory
         (s : A →+* A₁) (ψ : A₂ →+* (squareZeroRing A D₁.kernel : Type u))
         (_hs : g₂₁.ringHom.comp g₃₂.ringHom = s.comp D₃.q)
         (_hψfst : ∀ y : A₂, (ψ y).fst = D₂.q y)
-        (_hψsnd : ∀ y : A₂, ((ψ y).snd).1 = g₂₁.ringHom y - s (D₂.q y)),
+        (_hψsnd : ∀ y : A₂, ((ψ y).snd).val = g₂₁.ringHom y - s (D₂.q y)),
         letI M₁ : SiteModule A B := ⟨D₁.kernel, hmem⟩
         ∃ (dMap : squareZeroOver A B S hS toS M₁ ⟶ (Over.mk D₂.toS' : BigFppfOver B S hS))
           (lift₁ : (Under.post (cartesianProperFlatProjection B S hS)).Fiber
             (Under.mk (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M₁)))
-          (φ : lift₁.1.right ⟶ lift₂.1.right),
+          (φ : lift₁.val.right ⟶ lift₂.val.right),
           B.inclusion.map dMap.left = Spec.map (CommRingCat.ofHom ψ) ∧
           squareZeroArrow A B S hS toS hA M₁ ≫ dMap = D₂.arrow ∧
           (cartesianProperFlatProjection B S hS).IsStronglyCartesian dMap φ ∧
-          lift₁.1.hom ≫ φ = lift₂.1.hom ∧
+          lift₁.val.hom ≫ φ = lift₂.val.hom ∧
             chartObstruction x hx D₃ =
               chartExtConnecting x hx hSq (τ M₁
                 (((tangentFunctor A B S hS toS hA (cartesianProperFlatProjection B S hS) x hx
@@ -150,7 +150,7 @@ theorem isOpenVersality_cartesianProperFlatProjection
       Algebra.FiniteType c.ring P.ring →
       ∃ (T : FunctorDeformationTheory P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem
           (CartesianProperFlatSpaces B S hS) (cartesianProperFlatProjection B S hS) P.point
-          P.obj.obj.2 (cartesianProperFlatProjection_isFiberedInGroupoids B S hS)
+          P.obj.obj.property (cartesianProperFlatProjection_isFiberedInGroupoids B S hS)
           (satisfiesRSStar_cartesianProperFlatProjection B S hS))
         (K : DerivedCategory (ModuleCat.{u} P.ring))
         (e₁ : derivedCohomology P.ring K 1 ≅ T.T₁) (e₂ : derivedCohomology P.ring K 2 ≅ T.T₂),
@@ -162,8 +162,8 @@ theorem isOpenVersality_cartesianProperFlatProjection
     (u₀ : U.left) (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀)
     (hversal : IsVersalAt U (cartesianProperFlatProjection B S hS ⋙ Over.post B.inclusion) u₀ x
       hx) :
-    ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-      ∀ u ∈ V.1, AlgebraicGeometry.IsFiniteTypePoint u →
+    ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+      ∀ u ∈ V.carrier, AlgebraicGeometry.IsFiniteTypePoint u →
         IsVersalAt U (cartesianProperFlatProjection B S hS ⋙ Over.post B.inclusion) u x hx :=
   DualNotion.isOpenVersality_of_functorDeformationTheory
     (cartesianProperFlatProjection_isFiberedInGroupoids B S hS)

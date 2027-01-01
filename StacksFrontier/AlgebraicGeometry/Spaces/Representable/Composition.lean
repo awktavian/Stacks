@@ -183,7 +183,8 @@ public instance universalHomeomorphism_isStableUnderComposition :
   let _ : MorphismProperty.IsStableUnderComposition
       (topologically @IsHomeomorph : MorphismProperty Scheme.{u}) :=
     topologically_isStableUnderComposition (P := @IsHomeomorph) (fun _ _ hf hg => hg.comp hf)
-  exact ⟨fun f g hf hg => ⟨MorphismProperty.comp_mem _ f g hf.1 hg.1⟩⟩
+  exact ⟨fun f g hf hg =>
+      ⟨MorphismProperty.comp_mem _ f g hf.universally_isHomeomorph hg.universally_isHomeomorph⟩⟩
 
 /-- The composite of universally submersive morphisms of schemes is universally
 submersive. -/

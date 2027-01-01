@@ -33,6 +33,10 @@ Negative degrees then pass from the affine opens to every open by [Stacks, Tag 0
 * [Stacks Project, Tag 0D66](https://stacks.math.columbia.edu/tag/0D66)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -205,9 +209,13 @@ theorem eq_zero_of_isDualizingComplex (K : DerivedCategory X.Modules) (hK : IsDu
         (subsingleton_shiftedHom_overFunctor_of_isDualizingComplex K hK W (by norm_num)))
   let A := (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
     W.ι.toLRSHom.toShHom).obj K
+  -- `jStar W O` is `overFunctor O W ⋙ S` by `rfl`, but unification would unfold both: carry
+  -- the proved equality `Stacks.DerivedGlueing.overFunctor_comp_sliceToSubspace` instead
   let eA : A ≅ S.mapDerivedCategory.obj B :=
     (Stacks.Cohomology.DerivedOpenImmersion.derivedPullbackOpenRestrictionIso
         X.toRingedSpace W).app K ≪≫
+      (Stacks.DerivedGlueing.mapDerivedCategoryCongr
+        (eqToIso (Stacks.DerivedGlueing.overFunctor_comp_sliceToSubspace O W).symm)).app K ≪≫
       (Stacks.DerivedGlueing.mapDerivedCategoryCompIso
         (SheafOfModules.overFunctor.{u} O W) S).symm.app K
   have h₃ : Subsingleton (A⟦(1 : ℤ)⟧ ⟶ A) :=

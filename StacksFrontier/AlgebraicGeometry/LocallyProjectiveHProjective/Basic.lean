@@ -124,7 +124,7 @@ theorem zeroHom_polyGradedHom_comp
   rw [RingHom.comp_apply, RingHom.comp_apply, RingHom.comp_apply, coe_zeroHom_apply, hCr,
     projZeroRingHom'_coe_of_mem _ hmem,
     projZeroRingHom'_coe_of_mem _ (A.strHom_mem V r)]
-  show MvPolynomial.aeval x (MvPolynomial.C r) = _
+  change MvPolynomial.aeval x (MvPolynomial.C r) = _
   rw [MvPolynomial.aeval_C]
   exact hC r
 
@@ -226,7 +226,7 @@ theorem adjoin_eq_top_of_grading_one [Algebra ↥Γ(S, V) (A.sectionRing V)]
     obtain ⟨r, hr⟩ := hzero z hz
     exact hr ▸ B.algebraMap_mem r
   let B' : Subalgebra ↥(A.grading V 0) (A.sectionRing V) :=
-    { B.toSubsemiring with algebraMap_mem' := fun r => h0 r.1 r.2 }
+    { B.toSubsemiring with algebraMap_mem' := fun r => h0 r.val r.property }
   have hle : Algebra.adjoin ↥(A.grading V 0) (A.grading V 1 : Set (A.sectionRing V)) ≤ B' :=
     Algebra.adjoin_le fun z hz => hone z hz
   rw [hgen0] at hle

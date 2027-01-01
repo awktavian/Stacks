@@ -83,6 +83,10 @@ changes neither the span nor the covering.
 * [Stacks Project, Tag 082U](https://stacks.math.columbia.edu/tag/082U)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -154,7 +158,7 @@ theorem isGeneratedByGlobalSectionsOfCard_associatedModuleOver (V : S.Opens) (�
     (r : ℕ)
     (h : SheafOfModules.IsGeneratedByGlobalSectionsOfCard
       (SheafOfModules.over.{u} (R := S.ringCatSheaf) 𝓕 V) r) :
-    SheafOfModules.IsGeneratedByGlobalSectionsOfCard
+    SheafOfModules.IsGeneratedByGlobalSectionsOfCard.{u, u, u + 1}
       (((associatedModule B S hS).obj 𝓕).over ((opensToSmallEtale B S hS).obj V)) r := by
   have : PreservesColimitsOfSize.{u, u}
       (SheafOfModules.pullback.{u} (sliceStructureMap B S hS V)) :=
@@ -188,11 +192,13 @@ one implication of it.  The equivalence is
 theorem isLocallyGeneratedByOnSite_associatedModule_of_isLocallyGeneratedByOnSite
     (𝓕 : S.Modules) (r : ℕ)
     (h : SheafOfModules.IsLocallyGeneratedByOnSite (R := S.ringCatSheaf) 𝓕 r) :
-    SheafOfModules.IsLocallyGeneratedByOnSite ((associatedModule B S hS).obj 𝓕) r := by
+    SheafOfModules.IsLocallyGeneratedByOnSite (R := structureSheaf B S hS)
+      ((associatedModule B S hS).obj 𝓕) r := by
   obtain ⟨I, V, hV, hgen⟩ :=
     (Stacks.SheafOfModules.isLocallyGeneratedByOnSite_iff_exists_cover_generators
       S.zariskiRingedSite 𝓕 r).1 h
-  refine Stacks.SheafOfModules.isLocallyGeneratedByOnSite_of_coversTop _ r
+  refine Stacks.SheafOfModules.isLocallyGeneratedByOnSite_of_coversTop
+    ((associatedModule B S hS).obj 𝓕) r
     (fun i : ULift.{u + 1} I ↦ (opensToSmallEtale B S hS).obj (V i.down))
     (coversTop_opensToSmallEtale_ulift B S hS V hV) fun i ↦ ?_
   exact isGeneratedByGlobalSectionsOfCard_associatedModuleOver B S hS (V i.down) 𝓕 r
@@ -219,7 +225,7 @@ whence 05VG for Modules on Sites 03DE (4) — an `iff` — reflects it down to `
 is quasi-coherent by Stacks 01BG. -/
 theorem isGeneratedByGlobalSectionsOfCard_pullback_of_over (𝓕 : S.Modules)
     [h𝓕 : 𝓕.IsQuasicoherent] (r : ℕ)
-    (h : SheafOfModules.IsGeneratedByGlobalSectionsOfCard
+    (h : SheafOfModules.IsGeneratedByGlobalSectionsOfCard.{u, u, u + 1}
       (((associatedModule B S hS).obj 𝓕).over U) r) :
     SheafOfModules.IsGeneratedByGlobalSectionsOfCard
       ((Scheme.Modules.pullback (objHom B S hS U)).obj 𝓕) r := by
@@ -229,7 +235,7 @@ theorem isGeneratedByGlobalSectionsOfCard_pullback_of_over (𝓕 : S.Modules)
     (objRestrictEquivalence B S hS U).toAdjunction.isLeftAdjoint
   have : (objRestrictFunctor B S hS U).PreservesEpimorphisms :=
     Functor.preservesEpimorphisms_of_isLeftAdjoint _
-  have hstep : SheafOfModules.IsGeneratedByGlobalSectionsOfCard
+  have hstep : SheafOfModules.IsGeneratedByGlobalSectionsOfCard.{u, u, u + 1}
       ((objRestrict B S hS U).obj ((associatedModule B S hS).obj 𝓕)) r :=
     ⟨Stacks.Sheaves.QcohTypeComparison.generatingSectionsMap (objRestrictFunctor B S hS U)
       (objRestrictFunctorUnitIso B S hS U) h.choose, h.choose_spec⟩
@@ -264,7 +270,8 @@ No `stacks` attribute: this is one implication, and the equivalence is
 `AlgebraicGeometry.SmallEtale.isLocallyGeneratedByOnSite_associatedModule_iff`. -/
 theorem isLocallyGeneratedByOnSite_of_associatedModule (𝓕 : S.Modules) [h𝓕 : 𝓕.IsQuasicoherent]
     (r : ℕ)
-    (h : SheafOfModules.IsLocallyGeneratedByOnSite ((associatedModule B S hS).obj 𝓕) r) :
+    (h : SheafOfModules.IsLocallyGeneratedByOnSite (R := structureSheaf B S hS)
+      ((associatedModule B S hS).obj 𝓕) r) :
     SheafOfModules.IsLocallyGeneratedByOnSite (R := S.ringCatSheaf) 𝓕 r := by
   classical
   obtain ⟨I, X, hX, hgen⟩ :=
@@ -299,7 +306,8 @@ comparison functor of 03DX itself"]
 theorem isLocallyGeneratedByOnSite_associatedModule_iff (𝓕 : S.Modules)
     [h𝓕 : 𝓕.IsQuasicoherent] (r : ℕ) :
     SheafOfModules.IsLocallyGeneratedByOnSite (R := S.ringCatSheaf) 𝓕 r ↔
-      SheafOfModules.IsLocallyGeneratedByOnSite ((associatedModule B S hS).obj 𝓕) r :=
+      SheafOfModules.IsLocallyGeneratedByOnSite (R := structureSheaf B S hS)
+        ((associatedModule B S hS).obj 𝓕) r :=
   ⟨isLocallyGeneratedByOnSite_associatedModule_of_isLocallyGeneratedByOnSite B S hS 𝓕 r,
     isLocallyGeneratedByOnSite_of_associatedModule B S hS 𝓕 r⟩
 

@@ -55,7 +55,7 @@ theorem IsAffineOpen.isLocalization_away_appLE_preimage_basicOpen {Y' P : Scheme
       (algebraMap Γ(P, Z) Γ(P, P.basicOpen g)) =
       (j.appLE Z (j ⁻¹ᵁ P.basicOpen g) (j.preimage_mono (P.basicOpen_le g))).hom := by
     ext x
-    show (P.presheaf.map (homOfLE (P.basicOpen_le g)).op ≫ j.app (P.basicOpen g)) x = _
+    change (P.presheaf.map (homOfLE (P.basicOpen_le g)).op ≫ j.app (P.basicOpen g)) x = _
     rw [Scheme.Hom.app_eq_appLE, Scheme.Hom.map_appLE]
   rwa [e] at h
 
@@ -68,45 +68,45 @@ there is a chart `(U', V')` of `f'` over `(U, V)` with `y' ∈ V' ⊆ W` whose s
 for the naive cotangent complex. -/
 theorem exists_isGoodChartSquare {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' ⟶ X'}
     {a : X' ⟶ X} {b : Y' ⟶ Y} (w : b ≫ f = f' ≫ a) [IsOpenImmersion (pullback.lift b f' w)]
-    (hf : Syntomic f) (U : X.affineOpens) (V : Y.affineOpens) (e : V.1 ≤ f ⁻¹ᵁ U.1)
-    {y' : Y'} (hy : y' ∈ b ⁻¹ᵁ V.1) {W : Y'.Opens} (hyW : y' ∈ W) :
-    ∃ (U' : X'.affineOpens) (V' : Y'.affineOpens) (e' : V'.1 ≤ f' ⁻¹ᵁ U'.1)
-      (hU : U'.1 ≤ a ⁻¹ᵁ U.1) (hV : V'.1 ≤ b ⁻¹ᵁ V.1),
-      IsGoodChartSquare f w e e' hU hV ∧ y' ∈ V'.1 ∧ V'.1 ≤ W := by
+    (hf : Syntomic f) (U : X.affineOpens) (V : Y.affineOpens) (e : V.val ≤ f ⁻¹ᵁ U.val)
+    {y' : Y'} (hy : y' ∈ b ⁻¹ᵁ V.val) {W : Y'.Opens} (hyW : y' ∈ W) :
+    ∃ (U' : X'.affineOpens) (V' : Y'.affineOpens) (e' : V'.val ≤ f' ⁻¹ᵁ U'.val)
+      (hU : U'.val ≤ a ⁻¹ᵁ U.val) (hV : V'.val ≤ b ⁻¹ᵁ V.val),
+      IsGoodChartSquare f w e e' hU hV ∧ y' ∈ V'.val ∧ V'.val ≤ W := by
   set j := pullback.lift b f' w with hj
-  have hfy : f' y' ∈ a ⁻¹ᵁ U.1 := by
-    show a (f' y') ∈ U.1
+  have hfy : f' y' ∈ a ⁻¹ᵁ U.val := by
+    change a (f' y') ∈ U.val
     rw [← Scheme.Hom.comp_apply, ← w, Scheme.Hom.comp_apply]
     exact e hy
   obtain ⟨_, ⟨U', hU'aff, rfl⟩, hyU', hU'le⟩ :=
-    X'.isBasis_affineOpens.exists_subset_of_mem_open hfy (a ⁻¹ᵁ U.1).isOpen
-  replace hU'le : U' ≤ a ⁻¹ᵁ U.1 := hU'le
+    X'.isBasis_affineOpens.exists_subset_of_mem_open hfy (a ⁻¹ᵁ U.val).isOpen
+  replace hU'le : U' ≤ a ⁻¹ᵁ U.val := hU'le
   have H := IsPullback.of_hasPullback f a
-  let Z : (pullback f a).Opens := pullback.fst f a ⁻¹ᵁ V.1 ⊓ pullback.snd f a ⁻¹ᵁ U'
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine V.1.toScheme := V.2
+  let Z : (pullback f a).Opens := pullback.fst f a ⁻¹ᵁ V.val ⊓ pullback.snd f a ⁻¹ᵁ U'
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine V.val.toScheme := V.property
   have : IsAffine _ := hU'aff
   have hZ : IsAffineOpen Z := IsAffine.of_isPullback (Scheme.Hom.isPullback_resLE H hU'le e rfl)
   have hpush := (isIso_pushoutSection_iff H hU'le e (UY := Z) rfl).mp
-    (isIso_pushoutSection_of_isAffineOpen H hU'le e rfl U.2 hU'aff V.2)
+    (isIso_pushoutSection_of_isAffineOpen H hU'le e rfl U.property hU'aff V.property)
   have hjy : j y' ∈ Z := by
     refine ⟨?_, ?_⟩
-    · show (pullback.fst f a) (j y') ∈ V.1
+    · change (pullback.fst f a) (j y') ∈ V.val
       rw [← Scheme.Hom.comp_apply, hj, pullback.lift_fst]
       exact hy
-    · show (pullback.snd f a) (j y') ∈ U'
+    · change (pullback.snd f a) (j y') ∈ U'
       rw [← Scheme.Hom.comp_apply, hj, pullback.lift_snd]
       exact hyU'
-  let O : (pullback f a).Opens := j ''ᵁ (W ⊓ f' ⁻¹ᵁ U' ⊓ b ⁻¹ᵁ V.1)
+  let O : (pullback f a).Opens := j ''ᵁ (W ⊓ f' ⁻¹ᵁ U' ⊓ b ⁻¹ᵁ V.val)
   have hjyO : j y' ∈ O := ⟨y', ⟨⟨hyW, hyU'⟩, hy⟩, rfl⟩
   obtain ⟨g, hgO, hjg⟩ := hZ.exists_basicOpen_le ⟨j y', hjyO⟩ hjy
   have hgrange : (pullback f a).basicOpen g ≤ j.opensRange := hgO.trans (j.image_le_opensRange _)
   let V' : Y'.Opens := j ⁻¹ᵁ (pullback f a).basicOpen g
   have hV'aff : IsAffineOpen V' := (hZ.basicOpen g).preimage_of_isOpenImmersion j hgrange
-  have hV'O : V' ≤ W ⊓ f' ⁻¹ᵁ U' ⊓ b ⁻¹ᵁ V.1 :=
+  have hV'O : V' ≤ W ⊓ f' ⁻¹ᵁ U' ⊓ b ⁻¹ᵁ V.val :=
     (j.preimage_mono hgO).trans (j.preimage_image_eq _).le
   have e' : V' ≤ f' ⁻¹ᵁ U' := hV'O.trans (inf_le_left.trans inf_le_right)
-  have hV' : V' ≤ b ⁻¹ᵁ V.1 := hV'O.trans inf_le_right
+  have hV' : V' ≤ b ⁻¹ᵁ V.val := hV'O.trans inf_le_right
   refine ⟨⟨U', hU'aff⟩, ⟨V', hV'aff⟩, e', hU'le, hV', ?_, hjg, hV'O.trans
     (inf_le_left.trans inf_le_left)⟩
   let := f.chartAlgebra e
@@ -116,27 +116,27 @@ theorem exists_isGoodChartSquare {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y'
   let := squareAlgebra f' a hU'le e'
   have := isScalarTower_squareAlgebra_left hU'le e'
   have := f.isScalarTower_squareAlgebra_right w e hU'le hV' e'
-  have : Algebra.Syntomic Γ(X, U.1) Γ(Y, V.1) := f.syntomic_chartAlgebra hf U V e
-  let : Algebra Γ(Y, V.1) Γ(pullback f a, Z) := (pullback.fst f a).chartAlgebra inf_le_left
+  have : Algebra.Syntomic Γ(X, U.val) Γ(Y, V.val) := f.syntomic_chartAlgebra hf U V e
+  let : Algebra Γ(Y, V.val) Γ(pullback f a, Z) := (pullback.fst f a).chartAlgebra inf_le_left
   let : Algebra Γ(X', U') Γ(pullback f a, Z) := (pullback.snd f a).chartAlgebra inf_le_right
-  let : Algebra Γ(X, U.1) Γ(pullback f a, Z) :=
-    (f.appLE U.1 V.1 e ≫ (pullback.fst f a).appLE V.1 Z inf_le_left).hom.toAlgebra
-  have : IsScalarTower Γ(X, U.1) Γ(Y, V.1) Γ(pullback f a, Z) :=
+  let : Algebra Γ(X, U.val) Γ(pullback f a, Z) :=
+    (f.appLE U.val V.val e ≫ (pullback.fst f a).appLE V.val Z inf_le_left).hom.toAlgebra
+  have : IsScalarTower Γ(X, U.val) Γ(Y, V.val) Γ(pullback f a, Z) :=
     .of_algebraMap_eq fun _ => rfl
-  have : IsScalarTower Γ(X, U.1) Γ(X', U') Γ(pullback f a, Z) :=
+  have : IsScalarTower Γ(X, U.val) Γ(X', U') Γ(pullback f a, Z) :=
     .of_algebraMap_eq fun x => congr($(hpush.w).hom x)
-  have : Algebra.IsPushout Γ(X, U.1) Γ(Y, V.1) Γ(X', U') Γ(pullback f a, Z) :=
+  have : Algebra.IsPushout Γ(X, U.val) Γ(Y, V.val) Γ(X', U') Γ(pullback f a, Z) :=
     CommRingCat.isPushout_iff_isPushout.mp hpush
-  have : Algebra.IsPushout Γ(X, U.1) Γ(X', U') Γ(Y, V.1) Γ(pullback f a, Z) := this.symm
-  let ε := Algebra.IsPushout.equiv Γ(X, U.1) Γ(X', U') Γ(Y, V.1) Γ(pullback f a, Z)
+  have : Algebra.IsPushout Γ(X, U.val) Γ(X', U') Γ(Y, V.val) Γ(pullback f a, Z) := this.symm
+  let ε := Algebra.IsPushout.equiv Γ(X, U.val) Γ(X', U') Γ(Y, V.val) Γ(pullback f a, Z)
   have hV'Z : V' ≤ j ⁻¹ᵁ Z := j.preimage_mono ((pullback f a).basicOpen_le g)
   let ψ := (j.appLE Z V' hV'Z).hom.comp ε.toRingEquiv.toRingHom
   have hLR : ψ.comp Algebra.TensorProduct.includeLeftRingHom = algebraMap Γ(X', U') Γ(Y', V') ∧
-      ψ.comp Algebra.TensorProduct.includeRight.toRingHom = algebraMap Γ(Y, V.1) Γ(Y', V') := by
+      ψ.comp Algebra.TensorProduct.includeRight.toRingHom = algebraMap Γ(Y, V.val) Γ(Y', V') := by
     refine ⟨?_, ?_⟩ <;> ext x <;>
     · simp only [ψ, ε, RingHom.comp_apply, Algebra.TensorProduct.includeLeftRingHom_apply,
         AlgHom.toRingHom_eq_coe, RingHom.coe_coe, Algebra.TensorProduct.includeRight_apply,
-        RingEquiv.toRingHom_eq_coe, AlgEquiv.coe_ringEquiv, Algebra.IsPushout.equiv_tmul,
+        RingEquiv.toRingHom_eq_coe, AlgEquiv.coe_toRingEquiv, Algebra.IsPushout.equiv_tmul,
         map_one, one_mul, mul_one, RingHom.algebraMap_toAlgebra]
       rw [← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
       simp only [hj, pullback.lift_fst, pullback.lift_snd]

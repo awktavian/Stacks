@@ -238,7 +238,7 @@ theorem exists_finite_generatingSections_restrict_pushforward [G.IsCoherent]
     (V : X.affineOpens) :
     ∃ σ : (((Scheme.Modules.pushforward i).obj G).restrict (V : X.Opens).ι).GeneratingSections,
       Finite σ.I := by
-  have hV : IsAffineOpen (i ⁻¹ᵁ (V : X.Opens)) := V.2.preimage i
+  have hV : IsAffineOpen (i ⁻¹ᵁ (V : X.Opens)) := V.property.preimage i
   obtain ⟨M, hM, ⟨e⟩⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isFiniteTildeOn_of_isCoherent G _ hV
   obtain ⟨τ, hτ⟩ :=

@@ -46,24 +46,25 @@ variable {A' : Type u} [CommRing A'] {κ : Cardinal.{u}}
 /-- The presheaf of pairs of points of `P` with the same image under the chart. -/
 def chartArr (a : Chart X P) : SmallAlg A' κ ⥤ Type u where
   obj C := {p : (P →ₐ[A'] C.obj) × (P →ₐ[A'] C.obj) // a.app C p.1 = a.app C p.2}
-  map h := TypeCat.ofHom fun p ↦ ⟨(h.hom.hom.comp p.1.1, h.hom.hom.comp p.1.2), by
-    rw [← a.natural, ← a.natural, p.2]⟩
+  map h := TypeCat.ofHom fun p ↦ ⟨(h.hom.hom.comp p.val.1, h.hom.hom.comp p.val.2), by
+    rw [← a.natural, ← a.natural, p.property]⟩
   map_id _ := rfl
   map_comp _ _ := rfl
 
 /-- Two pairs in `chartArr a` are equal if their components are. -/
 theorem chartArr_ext (a : Chart X P) {C : SmallAlg A' κ} {p p' : (chartArr a).obj C}
-    (h₁ : p.1.1 = p'.1.1) (h₂ : p.1.2 = p'.1.2) : p = p' :=
+    (h₁ : p.val.1 = p'.val.1) (h₂ : p.val.2 = p'.val.2) : p = p' :=
   Subtype.ext (Prod.ext h₁ h₂)
 
 /-- The groupoid of a chart: the pairs of points of `P` with the same image under the chart. -/
 def chartGroupoid (a : Chart X P) : Groupoid A' κ P where
   arr := chartArr a
-  src p := p.1.1
-  tgt p := p.1.2
+  src p := p.val.1
+  tgt p := p.val.2
   idt w := ⟨(w, w), rfl⟩
-  comp g f h := ⟨(f.1.1, g.1.2), f.2.trans ((congrArg (a.app _) h).symm.trans g.2)⟩
-  inv g := ⟨(g.1.2, g.1.1), g.2.symm⟩
+  comp g f h := ⟨(f.val.1, g.val.2),
+      f.property.trans ((congrArg (a.app _) h).symm.trans g.property)⟩
+  inv g := ⟨(g.val.2, g.val.1), g.property.symm⟩
   src_map _ _ := rfl
   tgt_map _ _ := rfl
   idt_map _ _ := rfl
@@ -93,10 +94,10 @@ theorem chartGroupoid_ext {C : SmallAlg A' κ} {g g' : (chartGroupoid a).arr.obj
 theorem chartGroupoid_srcFormallySmooth (ha : a.IsFormallyEtale) :
     (chartGroupoid a).SrcFormallySmooth := by
   intro C' C e r ℓ hℓ
-  have hX : X.map e.q (a.app C' ℓ) = a.app C r.1.2 := by
+  have hX : X.map e.q (a.app C' ℓ) = a.app C r.val.2 := by
     rw [a.natural]
-    exact (congrArg (a.app C) hℓ).trans r.2
-  obtain ⟨m, ⟨hm, hma⟩, -⟩ := ha C' C e.q e.surj e.sq r.1.2 (a.app C' ℓ) hX
+    exact (congrArg (a.app C) hℓ).trans r.property
+  obtain ⟨m, ⟨hm, hma⟩, -⟩ := ha C' C e.q e.surj e.sq r.val.2 (a.app C' ℓ) hX
   exact ⟨⟨(ℓ, m), hma.symm⟩, chartArr_ext a hℓ hm, rfl⟩
 
 /-- The identities of the groupoid of a chart, as a chart of its arrows. -/
@@ -107,13 +108,13 @@ def idtChart (a : Chart X P) : Chart (chartGroupoid a).arr P where
 /-- The identities of the groupoid of a formally étale chart form a formally étale chart. -/
 theorem idtChart_isFormallyEtale (ha : a.IsFormallyEtale) : (idtChart a).IsFormallyEtale := by
   intro R Q q hq hsq c z hz
-  have h₁ : q.hom.hom.comp z.1.1 = c := congrArg (fun p : (chartArr a).obj Q ↦ p.1.1) hz
-  have h₂ : q.hom.hom.comp z.1.2 = c := congrArg (fun p : (chartArr a).obj Q ↦ p.1.2) hz
-  have hX : X.map q (a.app R z.1.1) = a.app Q c := by rw [a.natural, h₁]
-  have heq : z.1.2 = z.1.1 :=
-    (ha R Q q hq hsq c (a.app R z.1.1) hX).unique ⟨h₂, z.2.symm⟩ ⟨h₁, rfl⟩
-  exact ⟨z.1.1, ⟨h₁, chartArr_ext a rfl heq.symm⟩,
-    fun ℓ ⟨_, hℓ⟩ ↦ congrArg (fun p : (chartArr a).obj R ↦ p.1.1) hℓ⟩
+  have h₁ : q.hom.hom.comp z.val.1 = c := congrArg (fun p : (chartArr a).obj Q ↦ p.val.1) hz
+  have h₂ : q.hom.hom.comp z.val.2 = c := congrArg (fun p : (chartArr a).obj Q ↦ p.val.2) hz
+  have hX : X.map q (a.app R z.val.1) = a.app Q c := by rw [a.natural, h₁]
+  have heq : z.val.2 = z.val.1 :=
+    (ha R Q q hq hsq c (a.app R z.val.1) hX).unique ⟨h₂, z.property.symm⟩ ⟨h₁, rfl⟩
+  exact ⟨z.val.1, ⟨h₁, chartArr_ext a rfl heq.symm⟩,
+    fun ℓ ⟨_, hℓ⟩ ↦ congrArg (fun p : (chartArr a).obj R ↦ p.val.1) hℓ⟩
 
 variable (hκ : Cardinal.aleph0 < κ) {C' : Type u} [CommRing C'] [Algebra A' C']
   (hC : Cardinal.mk C' < κ) {I : Ideal A'} (hI : I ^ 2 = ⊥)
@@ -188,7 +189,7 @@ theorem exists_lift_of_chart (ha : a.IsFormallyEtale) [Algebra.FormallySmooth A'
   refine ⟨u, hu, ?_⟩
   rw [← show (chartGroupoid a).src r = (v₀ A' C' 1).comp u from hs,
     ← show (chartGroupoid a).tgt r = (vₗ A' C' 1).comp u from ht]
-  exact r.2
+  exact r.property
 
 /-- `A'` as a `κ`-small `A'`-algebra. -/
 abbrev baseAlg (hA : Cardinal.mk A' < κ) : SmallAlg A' κ := SmallAlg.mk A' hA

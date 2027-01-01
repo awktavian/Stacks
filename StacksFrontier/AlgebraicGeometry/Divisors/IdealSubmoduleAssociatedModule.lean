@@ -186,7 +186,7 @@ public theorem exists_restrictModule_map_idealAssociatedMap_app_eq (V : (T.Opens
   · rintro ⟨m, hm⟩
     obtain ⟨x, hx⟩ := surjective_unit_app_unitSubmodule_app E T hT I V m
     subst hx
-    exact ⟨x.1, x.2, (key x).symm.trans hm⟩
+    exact ⟨x.val, x.property, (key x).symm.trans hm⟩
   · rintro ⟨b, hb, hba⟩
     exact ⟨_, (key ⟨b, hb⟩).trans hba⟩
 
@@ -212,12 +212,12 @@ the sections of `I.unitSubmodule` over the affine open replaced by the ideal its
 only the small étale site and the right-hand side only the affine-local data of `I`. -/
 public theorem exists_idealAssociatedMap_app_eq_of_isAffineOpen (V : T.affineOpens)
     (a : ToType ((SheafOfModules.unit (structureSheaf E T hT)).val.obj
-      (op (opensObj E T hT V.1)))) :
+      (op (opensObj E T hT V.val)))) :
     (∃ m, ConcreteCategory.hom
-        ((idealAssociatedMap E T hT I).val.app (op (opensObj E T hT V.1))) m = a) ↔
+        ((idealAssociatedMap E T hT I).val.app (op (opensObj E T hT V.val))) m = a) ↔
       ∃ b, b ∈ I.ideal V ∧
-        ConcreteCategory.hom ((structureMap E T hT).hom.app (op V.1)) b = a := by
-  refine (exists_restrictModule_map_idealAssociatedMap_app_eq E T hT I (op V.1) a).trans
+        ConcreteCategory.hom ((structureMap E T hT).hom.app (op V.val)) b = a := by
+  refine (exists_restrictModule_map_idealAssociatedMap_app_eq E T hT I (op V.val) a).trans
     (exists_congr fun b => and_congr_left' ?_)
   rw [I.unitSubmodule_obj_affine V]
   exact Iff.rfl

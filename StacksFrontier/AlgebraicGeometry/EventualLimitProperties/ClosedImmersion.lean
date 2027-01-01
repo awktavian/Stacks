@@ -127,7 +127,7 @@ lemma exists_ι_app_eq {d : Cocone F} (hd : IsColimit d) (z : d.pt) :
   have h2 := congrArg (fun r : d.pt ⟶ d.pt => r.hom z) hcomp
   simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply, CommRingCat.hom_id,
     RingHom.id_apply, CommRingCat.hom_ofHom] at h2
-  obtain ⟨j, x, hx⟩ := ((hd.desc e).hom z).2
+  obtain ⟨j, x, hx⟩ := ((hd.desc e).hom z).property
   exact ⟨j, x, hx.trans h2⟩
 
 /-- Let a cocone on a filtered diagram of rings be a colimit and let `q` be a surjection from its
@@ -194,7 +194,7 @@ lemma exists_isClosedImmersion_comp_π_app_of_isAffine {K : Type w} [Category.{v
     ∃ k₁ : K, ∀ (k : K) (_ : k ⟶ k₁), IsClosedImmersion (g ≫ e.π.app k) := by
   have := hg
   have := hgft
-  have hpt : IsAffine e.pt := isAffine_of_isLimit E e he
+  have hpt : IsAffine e.pt := Scheme.isAffine_of_isLimit e he
   obtain ⟨hZaff, hsurj⟩ := IsClosedImmersion.isAffine_surjective_of_isAffine g
   have := hZaff
   have hft : RingHom.FiniteType ((g ≫ e.π.app k₀).appTop).hom := by
@@ -331,18 +331,18 @@ theorem eventually_isClosedImmersion_comp_π_app
   rw [eventually_atTop]
   refine ⟨i₁, fun i hi => ?_⟩
   have hi₀i : i₀ ≤ i := (hi₁ i₀ (Finset.mem_insert_self _ _)).trans hi
-  have hcover : (⨆ x : {x // x ∈ σ}, D.map (homOfLE hi₀i).op ⁻¹ᵁ V x.1) = ⊤ := by
+  have hcover : (⨆ x : {x // x ∈ σ}, D.map (homOfLE hi₀i).op ⁻¹ᵁ V x.val) = ⊤ := by
     rw [← Scheme.Hom.preimage_iSup]
     refine top_le_iff.mp fun y _ => ?_
     obtain ⟨x, hx, hy⟩ :=
       Set.mem_iUnion₂.mp (hσ (Set.mem_univ ((D.map (homOfLE hi₀i).op).base y)))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hy⟩
   refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @IsClosedImmersion) _ hcover fun x => ?_
-  have hle : (k₁ x.1).left.unop ≤ i :=
-    (hi₁ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.2))).trans hi
-  have hk : (Over.mk (homOfLE hi₀i).op : Over (op i₀)) ⟶ k₁ x.1 :=
+  have hle : (k₁ x.val).left.unop ≤ i :=
+    (hi₁ _ (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ x.property))).trans hi
+  have hk : (Over.mk (homOfLE hi₀i).op : Over (op i₀)) ⟶ k₁ x.val :=
     Over.homMk ((homOfLE hle).op) (Subsingleton.elim _ _)
-  exact hk₁ x.1 (Over.mk (homOfLE hi₀i).op) hk
+  exact hk₁ x.val (Over.mk (homOfLE hi₀i).op) hk
 
 end EventualLimit
 

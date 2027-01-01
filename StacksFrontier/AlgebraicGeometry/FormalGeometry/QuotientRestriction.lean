@@ -131,7 +131,7 @@ namespace Stacks.SheafOfModules
 contained in `O`, then the map `N_x ⟶ F_x` on stalks is surjective at every point `x` of `O`:
 every germ is represented by a section on an affine open inside `O`, where it lies in `N`. -/
 theorem surjective_stalk_submodule_ι {X : Scheme.{u}} {F : X.Modules} (N : F.Submodule)
-    {O : X.Opens} (hN : ∀ U : X.affineOpens, U.1 ≤ O → N.toSubmodule.obj (op U.1) = ⊤)
+    {O : X.Opens} (hN : ∀ U : X.affineOpens, U.val ≤ O → N.toSubmodule.obj (op U.val) = ⊤)
     {x : X} (hx : x ∈ O) :
     Function.Surjective (ConcreteCategory.hom
       ((AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x).map N.ι)) := by
@@ -161,7 +161,7 @@ stalk of the quotient is covered by the stalk of `F`, which the stalk of `N` alr
 the composite `N_x ⟶ F_x ⟶ (F/N)_x` is zero. -/
 theorem subsingleton_stalk_cokernel_submodule_ι {X : Scheme.{u}} {F : X.Modules}
     (N : F.Submodule) {O : X.Opens}
-    (hN : ∀ U : X.affineOpens, U.1 ≤ O → N.toSubmodule.obj (op U.1) = ⊤)
+    (hN : ∀ U : X.affineOpens, U.val ≤ O → N.toSubmodule.obj (op U.val) = ⊤)
     {x : X} (hx : x ∈ O) :
     Subsingleton (ToType (TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
       (cokernel (C := X.Modules) N.ι).presheaf x)) := by
@@ -190,7 +190,7 @@ theorem subsingleton_stalk_cokernel_submodule_ι {X : Scheme.{u}} {F : X.Modules
 all its stalks on `O` vanish, so any two sections agree. -/
 theorem subsingleton_sections_cokernel_submodule_ι {X : Scheme.{u}} {F : X.Modules}
     (N : F.Submodule) {O : X.Opens}
-    (hN : ∀ U : X.affineOpens, U.1 ≤ O → N.toSubmodule.obj (op U.1) = ⊤) :
+    (hN : ∀ U : X.affineOpens, U.val ≤ O → N.toSubmodule.obj (op U.val) = ⊤) :
     Subsingleton (ToType ((cokernel (C := X.Modules) N.ι).presheaf.obj (op O))) :=
   Stacks.Sheaf.subsingleton_sections_of_subsingleton_stalk
     (cokernel (C := X.Modules) N.ι).isSheaf O
@@ -212,23 +212,23 @@ This repeats a fact stated publicly elsewhere, as
 `StacksFrontier/AlgebraicGeometry/Cohomology/InjectiveQcoh/Basic.lean`; neither is in this file's
 import closure, and reaching either costs more than the ten lines below. -/
 private theorem ideal_eq_top_of_affine_le_compl_support {X : Scheme.{u}} (I : X.IdealSheafData)
-    (W : X.affineOpens) (hW : W.1 ≤ I.support.compl) : I.ideal W = ⊤ := by
-  have h : W.1 ≤ ⨆ f : (I.ideal W : Set ↑Γ(X, W.1)), X.basicOpen f.1 := by
+    (W : X.affineOpens) (hW : W.val ≤ I.support.compl) : I.ideal W = ⊤ := by
+  have h : W.val ≤ ⨆ f : (I.ideal W : Set ↑Γ(X, W.val)), X.basicOpen f.val := by
     intro x hx
     have hxs : x ∉ I.support := hW hx
     rw [Scheme.IdealSheafData.mem_support_iff_of_mem (U := W) hx,
       Scheme.mem_zeroLocus_iff] at hxs
-    obtain ⟨f, hf, hxf⟩ : ∃ f ∈ (I.ideal W : Set ↑Γ(X, W.1)), x ∈ X.basicOpen f := by
+    obtain ⟨f, hf, hxf⟩ : ∃ f ∈ (I.ideal W : Set ↑Γ(X, W.val)), x ∈ X.basicOpen f := by
       simpa using hxs
     exact Opens.mem_iSup.2 ⟨⟨f, hf⟩, hxf⟩
-  simpa using W.2.self_le_iSup_basicOpen_iff.1 h
+  simpa using W.property.self_le_iSup_basicOpen_iff.1 h
 
 /-- Off the support of `I` the subsheaf `Iⁿ F` is all of `F`: on an affine open disjoint from
 the support the ideal is the unit ideal, and `⊤ ^ n • ⊤ = ⊤`. -/
 theorem idealPowerMultiple_obj_eq_top_of_le_compl_support {X : Scheme.{u}}
     (I : X.IdealSheafData) (n : ℕ) (F : X.Modules) (U : X.affineOpens)
-    (hU : U.1 ≤ I.support.compl) :
-    (idealPowerMultiple I n F).toSubmodule.obj (op U.1) = ⊤ := by
+    (hU : U.val ≤ I.support.compl) :
+    (idealPowerMultiple I n F).toSubmodule.obj (op U.val) = ⊤ := by
   refine top_le_iff.1 ?_
   have h := Stacks.AlgebraicGeometry.IdealPower.le_idealPowerMultiple_obj I n F U
   rw [ideal_eq_top_of_affine_le_compl_support I U hU, Ideal.top_pow, Submodule.top_smul] at h
@@ -453,7 +453,7 @@ theorem comparisonMap_restrict (V : OpensNearVanishing A I a) (n : ℕ) :
         ((quotientSystemNearVanishing A I a F).obj (op n)).presheaf.map
           (homOfLE (show V.openSet ≤ ⊤ from le_top)).op =
       (adicProj (idealSheafNearVanishing A I a) F (op n)).app V.openSet := by
-  show colimit.ι (sectionsNearVanishing A I a F) V ≫ comparisonMap A I a F ≫
+  change colimit.ι (sectionsNearVanishing A I a F) V ≫ comparisonMap A I a F ≫
       limit.π (formalSections A I a F) (op n) ≫ resNearVanishing A I a F V (op n) =
     projNearVanishing A I a F V (op n)
   rw [← Category.assoc, ← Category.assoc, colimit_ι_comp_comparisonMap, comparisonAt_π,

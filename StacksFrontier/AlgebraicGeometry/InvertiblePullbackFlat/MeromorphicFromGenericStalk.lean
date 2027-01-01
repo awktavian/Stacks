@@ -92,7 +92,7 @@ theorem meromorphicSectionSheafIsoConstant_inv_hom_apply (U : X.Opens)
         (constantGenericStalkModuleSheaf X F)).val.obj (op U)) :
     (meromorphicSectionSheafIsoConstant X F).val.hom.val.app (op U)
       ((meromorphicSectionSheafIsoConstant X F).val.inv.val.app (op U) x) = x := by
-  show (((meromorphicSectionSheafIsoConstant X F).val.inv ≫
+  change (((meromorphicSectionSheafIsoConstant X F).val.inv ≫
     (meromorphicSectionSheafIsoConstant X F).val.hom).val.app (op U)) x = x
   rw [(meromorphicSectionSheafIsoConstant X F).val.inv_hom_id]
   rfl
@@ -103,7 +103,7 @@ theorem meromorphicSectionSheafIsoConstant_hom_inv_apply (U : X.Opens)
     (x : (meromorphicSectionSheaf X.sheaf F).val.obj (op U)) :
     (meromorphicSectionSheafIsoConstant X F).val.inv.val.app (op U)
       ((meromorphicSectionSheafIsoConstant X F).val.hom.val.app (op U) x) = x := by
-  show (((meromorphicSectionSheafIsoConstant X F).val.hom ≫
+  change (((meromorphicSectionSheafIsoConstant X F).val.hom ≫
     (meromorphicSectionSheafIsoConstant X F).val.inv).val.app (op U)) x = x
   rw [(meromorphicSectionSheafIsoConstant X F).val.hom_inv_id]
   rfl
@@ -220,7 +220,7 @@ theorem eq_toMeromorphicSectionSheafAsModule_iff_eq_germ {U : X.Opens}
       constantGenericStalkModuleSection X F U v) :
     σ = (toMeromorphicSectionSheafAsModule X F).val.app (op U) t ↔
       v = F.presheaf.germ U (genericPoint X) hU t := by
-  have ht := (meromorphicSectionSheafIsoConstant X F).2 U t hU
+  have ht := (meromorphicSectionSheafIsoConstant X F).property U t hU
   refine ⟨fun h => (constantGenericStalkModuleSection_bijective X F U hU).1
     (hσ.symm.trans ((congrArg
       ((meromorphicSectionSheafIsoConstant X F).val.hom.val.app (op U)) h).trans ht)),

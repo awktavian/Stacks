@@ -32,6 +32,10 @@ up the Grassmannian into which `Quot^P` embeds.
 * [Stacks Project, Tag 01XW](https://stacks.math.columbia.edu/tag/01XW)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

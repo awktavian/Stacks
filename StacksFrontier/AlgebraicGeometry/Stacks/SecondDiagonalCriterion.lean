@@ -350,7 +350,7 @@ section Converse
 
 variable (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS))
   (U : BigFppfOver B S hS)
-  (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+  (Y : BigFppfOver B U.left.obj U.left.property ⥤
     TwoFibreProductOver 𝒳.val.p 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
       (diagonalBasedFunctor B S hS 𝒳).toFunctor (diagonalBasedFunctor B S hS 𝒳).toFunctor)
   (hY : Y ⋙ structureFunctor 𝒳.val.p 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
@@ -373,12 +373,12 @@ lemma isRepresentableCFG_testCategory :
 /-- The big fppf site of `U` includes into the test category, by the iterated-slice equivalence
 followed by the universe lift. -/
 noncomputable def testInclusion :
-    BigFppfOver B U.left.1 U.left.2 ⥤ (testCategory.{u, v', w'} B S hS U).val.obj :=
+    BigFppfOver B U.left.obj U.left.property ⥤ (testCategory.{u, v', w'} B S hS U).val.obj :=
   Over.iteratedSliceBackward U ⋙ BasedCategory.uliftUp (schemeFibredCategory B S hS U).val
 
 /-- The quasi-inverse of `testInclusion`. -/
 noncomputable def testProjection :
-    (testCategory.{u, v', w'} B S hS U).val.obj ⥤ BigFppfOver B U.left.1 U.left.2 :=
+    (testCategory.{u, v', w'} B S hS U).val.obj ⥤ BigFppfOver B U.left.obj U.left.property :=
   BasedCategory.uliftDown (schemeFibredCategory B S hS U).val ⋙ Over.iteratedSliceForward U
 
 /-- Including and then projecting is the identity, on the nose. -/
@@ -434,14 +434,14 @@ noncomputable def testMorphism :
   toFunctor := testProjection.{u, v', w'} B S hS U ⋙ testFst B S hS 𝒳 U Y ⋙
     (diagonalBasedFunctor B S hS 𝒳).toFunctor
   w :=
-    (congrArg (fun F : BigFppfOver B U.left.1 U.left.2 ⥤ BigFppfOver B S hS =>
+    (congrArg (fun F : BigFppfOver B U.left.obj U.left.property ⥤ BigFppfOver B S hS =>
         testProjection.{u, v', w'} B S hS U ⋙ F)
       (testFst_comp_diagonal_comp B S hS 𝒳 U Y hY)).trans
       (testProjection_comp.{u, v', w'} B S hS U)
 
 /-- The first of the two points of `𝒴` the test point gives rise to: the test point's first
 component, over the test category, with the identity comparison. -/
-noncomputable def testFirstPoint : BigFppfOver B U.left.1 U.left.2 ⥤
+noncomputable def testFirstPoint : BigFppfOver B U.left.obj U.left.property ⥤
     TwoFibreProductOver 𝒳.val.p (testCategory.{u, v', w'} B S hS U).val.p
       (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
       (diagonalBasedFunctor B S hS 𝒳).toFunctor
@@ -457,7 +457,7 @@ noncomputable def testFirstPoint : BigFppfOver B U.left.1 U.left.2 ⥤
 
 /-- The second of the two points of `𝒴`: the test point's second component, over the test
 category, with the test point's own comparison isomorphism as comparison. -/
-noncomputable def testSecondPoint : BigFppfOver B U.left.1 U.left.2 ⥤
+noncomputable def testSecondPoint : BigFppfOver B U.left.obj U.left.property ⥤
     TwoFibreProductOver 𝒳.val.p (testCategory.{u, v', w'} B S hS U).val.p
       (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
       (diagonalBasedFunctor B S hS 𝒳).toFunctor
@@ -479,7 +479,7 @@ noncomputable def testSecondPoint : BigFppfOver B U.left.1 U.left.2 ⥤
 
 /-- The point of `𝒴 ×_𝒱 𝒴` the test point gives rise to: the pair of the two points above, with
 the identity comparison in the test category. -/
-noncomputable def testRelativePoint : BigFppfOver B U.left.1 U.left.2 ⥤
+noncomputable def testRelativePoint : BigFppfOver B U.left.obj U.left.property ⥤
     (twoFibreProduct B S hS (testCategory.{u, v', w'} B S hS U)
       (twoFibreProduct B S hS (CatFiberedInGroupoids.product 𝒳 𝒳) 𝒳
         (testCategory.{u, v', w'} B S hS U) (diagonalBasedFunctor B S hS 𝒳)
@@ -521,15 +521,15 @@ lemma testRelativePoint_comp :
   lift_comp_structureFunctor ..
 
 /-- The comparison isomorphism of the first point is the identity. -/
-@[simp] lemma testRelativePoint_obj_x_iso_hom (x : BigFppfOver B U.left.1 U.left.2) :
+@[simp] lemma testRelativePoint_obj_x_iso_hom (x : BigFppfOver B U.left.obj U.left.property) :
     ((testRelativePoint.{u, v, w, v', w'} B S hS 𝒳 U Y hY).obj x).x.iso.hom = 𝟙 _ := rfl
 
 /-- The comparison isomorphism of the point of `𝒴 ×_𝒱 𝒴` is the identity. -/
-@[simp] lemma testRelativePoint_obj_iso_hom (x : BigFppfOver B U.left.1 U.left.2) :
+@[simp] lemma testRelativePoint_obj_iso_hom (x : BigFppfOver B U.left.obj U.left.property) :
     ((testRelativePoint.{u, v, w, v', w'} B S hS 𝒳 U Y hY).obj x).iso.hom = 𝟙 _ := rfl
 
 /-- The inverse comparison isomorphism of the second point is the test point's own. -/
-@[simp] lemma testRelativePoint_obj_y_iso_inv (x : BigFppfOver B U.left.1 U.left.2) :
+@[simp] lemma testRelativePoint_obj_y_iso_inv (x : BigFppfOver B U.left.obj U.left.property) :
     ((testRelativePoint.{u, v, w, v', w'} B S hS 𝒳 U Y hY).obj x).y.iso.inv =
       (Y.obj x).iso.hom := rfl
 
@@ -537,7 +537,7 @@ lemma testRelativePoint_comp :
 isomorphism: the composite of the first point's identity comparison, the image of the identity of
 the test category and the inverse of the second point's comparison is the test point's own
 comparison. -/
-lemma testRelativePoint_mapDiag_obj_iso_hom (x : BigFppfOver B U.left.1 U.left.2) :
+lemma testRelativePoint_mapDiag_obj_iso_hom (x : BigFppfOver B U.left.obj U.left.property) :
     ((testRelativePoint.{u, v, w, v', w'} B S hS 𝒳 U Y hY ⋙
       (mapDiagBasedFunctor B S hS (CatFiberedInGroupoids.product 𝒳 𝒳) 𝒳
         (testCategory.{u, v', w'} B S hS U) (diagonalBasedFunctor B S hS 𝒳)
@@ -553,7 +553,7 @@ lemma testRelativePoint_mapDiag_obj_iso_hom (x : BigFppfOver B U.left.1 U.left.2
   exact Category.id_comp _
 
 /-- The component at `x` of the comparison `w ⋙ (r × r) ≅ Y`. -/
-noncomputable def testComparisonApp (x : BigFppfOver B U.left.1 U.left.2) :
+noncomputable def testComparisonApp (x : BigFppfOver B U.left.obj U.left.property) :
     (testRelativePoint.{u, v, w, v', w'} B S hS 𝒳 U Y hY ⋙
       (mapDiagBasedFunctor B S hS (CatFiberedInGroupoids.product 𝒳 𝒳) 𝒳
         (testCategory.{u, v', w'} B S hS U) (diagonalBasedFunctor B S hS 𝒳)
@@ -572,11 +572,11 @@ noncomputable def testComparisonApp (x : BigFppfOver B U.left.1 U.left.2) :
         ((diagonalBasedFunctor B S hS 𝒳).toFunctor.map_id _).symm)
 
 /-- The `𝒳`-component of `testComparisonApp` is the identity. -/
-@[simp] lemma testComparisonApp_hom_a (x : BigFppfOver B U.left.1 U.left.2) :
+@[simp] lemma testComparisonApp_hom_a (x : BigFppfOver B U.left.obj U.left.property) :
     (testComparisonApp.{u, v, w, v', w'} B S hS 𝒳 U Y hY x).hom.a = 𝟙 _ := rfl
 
 /-- The second `𝒳`-component of `testComparisonApp` is the identity. -/
-@[simp] lemma testComparisonApp_hom_b (x : BigFppfOver B U.left.1 U.left.2) :
+@[simp] lemma testComparisonApp_hom_b (x : BigFppfOver B U.left.obj U.left.property) :
     (testComparisonApp.{u, v, w, v', w'} B S hS 𝒳 U Y hY x).hom.b = 𝟙 _ := rfl
 
 /-- **The image of the point of `𝒴 ×_𝒱 𝒴` under `r × r` is the test point**, up to a
@@ -592,7 +592,7 @@ noncomputable def testComparison :
       ((Category.comp_id _).trans (Category.id_comp _).symm))
 
 /-- The comparison is a 2-isomorphism over the site. -/
-lemma isHomLift_testComparison_hom_app (x : BigFppfOver B U.left.1 U.left.2) :
+lemma isHomLift_testComparison_hom_app (x : BigFppfOver B U.left.obj U.left.property) :
     (structureFunctor 𝒳.val.p 𝒳.val.p (CatFiberedInGroupoids.product 𝒳 𝒳).val.p
         (diagonalBasedFunctor B S hS 𝒳).toFunctor
         (diagonalBasedFunctor B S hS 𝒳).toFunctor).IsHomLift

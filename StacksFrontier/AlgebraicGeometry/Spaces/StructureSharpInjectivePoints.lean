@@ -39,7 +39,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **If `𝒪_Y(V) ⟶ (f_*𝒪_X)(V)` is injective and `𝒪_Y(V)` is nonzero, then `X ×_Y V` has a
 point.** -/
-theorem nonempty_points_chartBaseChangeSpace (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem nonempty_points_chartBaseChangeSpace (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (hV : Nontrivial ((structureRingSheaf B S hS Y).obj.obj (op V)))
     (hf : Function.Injective ((structureSharp B S hS f).hom.app (op V))) :
     Nonempty (points B S hS (chartBaseChangeSpace B S hS f V).obj) := by

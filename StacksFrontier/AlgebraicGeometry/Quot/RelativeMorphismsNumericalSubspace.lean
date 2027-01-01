@@ -73,6 +73,13 @@ is the hypothesis `hlc` of the last two results.
 * [Stacks Project, Tag 0A1P](https://stacks.math.columbia.edu/tag/0A1P)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -186,12 +193,13 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The standing data of Situation 0DNC on `Z ×_Q X ⟶ Q` for the index set `ℤ` and the twists
 `n ↦ 𝓛^{⊗ n}` of an invertible module `𝓛` on `Z ×_Q X`, with prescribed invariants `P`. -/
 abbrev graphAmbientHilbertPolynomialSituation
-    (L : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).1
-      (graphAmbient B S hS z x hZ hX hQ).2)
+    (L : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).obj
+      (graphAmbient B S hS z x hZ hX hQ).property)
     [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS
-        (graphAmbient B S hS z x hZ hX hQ).1)
+        (graphAmbient B S hS z x hZ hX hQ).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (graphAmbient B S hS z x hZ hX hQ).1 (graphAmbient B S hS z x hZ hX hQ).2).O)).property L]
+        (graphAmbient B S hS z x hZ hX hQ).obj
+            (graphAmbient B S hS z x hZ hX hQ).property).O)).property L]
     (P : ℤ → ℤ) :
     NumericalSituation.{u, 0, u} B S hS
       (structureSheafQuotSituation (graphAmbientMap B S hS z x hZ hX hQ)
@@ -203,12 +211,13 @@ abbrev graphAmbientHilbertPolynomialSituation
 invertible `𝒪_{Z ×_Q X}`-module `𝓛`, the relative morphisms whose graph `W` has
 `χ((Z ×_Q X)_t, 𝓛_t^{⊗ n} ⊗ 𝒪_{W_t}) = P(n)` for all `n` and all points `t`. -/
 abbrev hilbertPolynomialRelativeHom
-    (L : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).1
-      (graphAmbient B S hS z x hZ hX hQ).2)
+    (L : Modules.{u, u} B S hS (graphAmbient B S hS z x hZ hX hQ).obj
+      (graphAmbient B S hS z x hZ hX hQ).property)
     [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS
-        (graphAmbient B S hS z x hZ hX hQ).1)
+        (graphAmbient B S hS z x hZ hX hQ).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (graphAmbient B S hS z x hZ hX hQ).1 (graphAmbient B S hS z x hZ hX hQ).2).O)).property L]
+        (graphAmbient B S hS z x hZ hX hQ).obj
+            (graphAmbient B S hS z x hZ hX hQ).property).O)).property L]
     (P : ℤ → ℤ)
     (hbc : ∀ {A' A : CoherentObject (structureSheafQuotSituation
         (graphAmbientMap B S hS z x hZ hX hQ)

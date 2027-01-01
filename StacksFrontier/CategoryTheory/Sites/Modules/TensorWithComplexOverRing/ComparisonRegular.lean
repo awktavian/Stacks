@@ -116,26 +116,26 @@ theorem exists_inverse_tensorUnitRepIdentity :
     @asIso _ _ _ _ ((tensorWithComplexDG.{u, u, u, u, u, u} X R K).adjunction.unit.app
       (show (dgCategory (Rep.{u, u, u, u, u, u} X R K).algebra).Comp from repSelf X R K)) hη ≪≫
       (Rep.{u, u, u, u, u, u} X R K).functor.onComp.mapIso ρ
-  have hgf : ∀ z, φ.inv.1.1 (φ.hom.1.1 z) = z := fun z =>
-    congrArg (fun g => g.1.1 z) φ.hom_inv_id
-  have hfg : ∀ z, φ.hom.1.1 (φ.inv.1.1 z) = z := fun z =>
-    congrArg (fun g => g.1.1 z) φ.inv_hom_id
-  have hfe : φ.hom.1.1
+  have hgf : ∀ z, φ.inv.val.val (φ.hom.val.val z) = z := fun z =>
+    congrArg (fun g => g.val.val z) φ.hom_inv_id
+  have hfg : ∀ z, φ.hom.val.val (φ.inv.val.val z) = z := fun z =>
+    congrArg (fun g => g.val.val z) φ.inv_hom_id
+  have hfe : φ.hom.val.val
         ((repIdentityOver.{u, u, u, u, u, u} X R K : (repSelf X R K).grading 0) :
           (repSelf X R K).M) =
-      ((Rep.{u, u, u, u, u, u} X R K).functor.map ρ.hom.1).1
+      ((Rep.{u, u, u, u, u, u} X R K).functor.map ρ.hom.val).val
         (tensorUnitₗ X R K (repSelf X R K) (repIdentityOver.{u, u, u, u, u, u} X R K)) := rfl
-  have hfe_mem : φ.hom.1.1
+  have hfe_mem : φ.hom.val.val
       ((repIdentityOver.{u, u, u, u, u, u} X R K : (repSelf X R K).grading 0) :
         (repSelf X R K).M) ∈ (repSelf X R K).grading 0 := by
-    simpa using φ.hom.1.2.1 0
+    simpa using φ.hom.val.property.1 0
       ((repIdentityOver.{u, u, u, u, u, u} X R K : (repSelf X R K).grading 0) : (repSelf X R K).M)
       (repIdentityOver.{u, u, u, u, u, u} X R K).property
   obtain ⟨V, hV⟩ : ∃ V,
       V = (Rep.{u, u, u, u, u, u} X R K).moduleHom (liftComplex.{u, u, u, u, u} X K) 0
         ⟨_, hfe_mem⟩ := ⟨_, rfl⟩
-  have hV' : V = DGCategory.comp0 (tensorUnitRepIdentity X R K) ρ.hom.1 := by
-    obtain ⟨c, hc, he⟩ := (Rep.{u, u, u, u, u, u} X R K).map_comp _ _ 0 0 0 rfl ρ.hom.1
+  have hV' : V = DGCategory.comp0 (tensorUnitRepIdentity X R K) ρ.hom.val := by
+    obtain ⟨c, hc, he⟩ := (Rep.{u, u, u, u, u, u} X R K).map_comp _ _ 0 0 0 rfl ρ.hom.val
       ⟨_, tensorUnitₗ_mem X R K (repSelf X R K) 0 (repIdentityOver.{u, u, u, u, u, u} X R K)⟩
     have hc' : c = ⟨_, hfe_mem⟩ := Subtype.ext (hc.trans hfe.symm)
     rw [hV, ← hc', he]
@@ -144,7 +144,7 @@ theorem exists_inverse_tensorUnitRepIdentity :
   have hact : ∀ b : (Rep.{u, u, u, u, u, u} X R K).algebra.grading 0,
       ∃ c : (repSelf X R K).grading 0,
         (c : (repSelf X R K).M) =
-          φ.hom.1.1 (MulOpposite.op (b : (Rep.{u, u, u, u, u, u} X R K).algebra.A) •
+          φ.hom.val.val (MulOpposite.op (b : (Rep.{u, u, u, u, u, u} X R K).algebra.A) •
             ((repIdentityOver.{u, u, u, u, u, u} X R K : (repSelf X R K).grading 0) :
               (repSelf X R K).M)) ∧
         (Rep.{u, u, u, u, u, u} X R K).moduleHom (liftComplex.{u, u, u, u, u} X K) 0 c =
@@ -152,13 +152,13 @@ theorem exists_inverse_tensorUnitRepIdentity :
     intro b
     obtain ⟨c, hc, he⟩ := (Rep.{u, u, u, u, u, u} X R K).module_action
       (liftComplex.{u, u, u, u, u} X K) 0 0 0 rfl ⟨_, hfe_mem⟩ b
-    refine ⟨c, hc.trans (φ.hom.1.2.2 b
+    refine ⟨c, hc.trans (φ.hom.val.property.2 b
       ((repIdentityOver.{u, u, u, u, u, u} X R K : (repSelf X R K).grading 0) :
         (repSelf X R K).M)).symm, ?_⟩
     rw [he, hV]
     rfl
   -- `V ∘ B = id`
-  have hz := φ.inv.1.2.1 0
+  have hz := φ.inv.val.property.1 0
     ((repIdentityOver.{u, u, u, u, u, u} X R K : (repSelf X R K).grading 0) : (repSelf X R K).M)
     (repIdentityOver.{u, u, u, u, u, u} X R K).property
   rw [add_zero] at hz
@@ -179,7 +179,7 @@ theorem exists_inverse_tensorUnitRepIdentity :
       ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ 0).injective (he'.trans hV)
     have h1 := congrArg Subtype.val hc'e
     rw [hc'] at h1
-    have h2 := congrArg φ.inv.1.1 h1
+    have h2 := congrArg φ.inv.val.val h1
     rw [hgf, hgf] at h2
     obtain ⟨c, hc, he⟩ := exists_smul_repIdentity X R K 0
       (((Rep.{u, u, u, u, u, u} X R K).algebraHom 0).symm
@@ -189,11 +189,11 @@ theorem exists_inverse_tensorUnitRepIdentity :
     have hce : c = repIdentityOver.{u, u, u, u, u, u} X R K := Subtype.ext hc
     rw [← he, hce, moduleHom_repIdentityOver]
   -- assemble the inverse of `1 ⊗ -`
-  have hρ1 : DGCategory.comp0 ρ.hom.1 ρ.inv.1 = (CompDG.{u, u, u, u, u, u} X R).id _ :=
+  have hρ1 : DGCategory.comp0 ρ.hom.val ρ.inv.val = (CompDG.{u, u, u, u, u, u} X R).id _ :=
     congrArg Subtype.val ρ.hom_inv_id
-  refine ⟨DGCategory.comp0 ρ.hom.1 ((Rep.{u, u, u, u, u, u} X R K).algebraHom 0 b), ?_, ?_⟩
+  refine ⟨DGCategory.comp0 ρ.hom.val ((Rep.{u, u, u, u, u, u} X R K).algebraHom 0 b), ?_, ?_⟩
   · rw [← DGCategory.comp0_assoc, ← hV', hBV]
-  · have hj : tensorUnitRepIdentity X R K = DGCategory.comp0 V ρ.inv.1 := by
+  · have hj : tensorUnitRepIdentity X R K = DGCategory.comp0 V ρ.inv.val := by
       rw [hV', DGCategory.comp0_assoc, hρ1, DGCategory.comp0_id]
     rw [hj, DGCategory.comp0_assoc,
       ← DGCategory.comp0_assoc ((Rep.{u, u, u, u, u, u} X R K).algebraHom 0 b), hVB,
@@ -210,13 +210,13 @@ theorem bijective_homPostcomp {Y Y' : (CompDG.{u, u, u, u, u, u} X R).Obj} {m n 
     (hmn : m + n = 0) (hnm : n + m = 0)
     (h₁ : (CompDG.{u, u, u, u, u, u} X R).comp hmn g' g = (CompDG.{u, u, u, u, u, u} X R).id Y)
     (h₂ : (CompDG.{u, u, u, u, u, u} X R).comp hnm g g' = (CompDG.{u, u, u, u, u, u} X R).id Y') :
-    Function.Bijective ((Rep.{u, u, u, u, u, u} X R L).functor.map g).1 := by
-  have e₁ := congrArg (fun f => ((Rep.{u, u, u, u, u, u} X R L).functor.map f).1) h₁
-  have e₂ := congrArg (fun f => ((Rep.{u, u, u, u, u, u} X R L).functor.map f).1) h₂
+    Function.Bijective ((Rep.{u, u, u, u, u, u} X R L).functor.map g).val := by
+  have e₁ := congrArg (fun f => ((Rep.{u, u, u, u, u, u} X R L).functor.map f).val) h₁
+  have e₂ := congrArg (fun f => ((Rep.{u, u, u, u, u, u} X R L).functor.map f).val) h₂
   simp only [(Rep.{u, u, u, u, u, u} X R L).functor.map_comp,
     (Rep.{u, u, u, u, u, u} X R L).functor.map_id] at e₁ e₂
   exact Function.bijective_iff_has_inverse.2
-    ⟨((Rep.{u, u, u, u, u, u} X R L).functor.map g').1, fun x => congrArg (fun f => f x) e₁,
+    ⟨((Rep.{u, u, u, u, u, u} X R L).functor.map g').val, fun x => congrArg (fun f => f x) e₁,
       fun x => congrArg (fun f => f x) e₂⟩
 
 variable (k : ℤ)
@@ -228,7 +228,7 @@ abbrev repSelfShift : DifferentialGradedModule.{u, u, u} (Rep.{u, u, u, u, u, u}
 /-- The identity of `K`, as a homogeneous element of degree `-k` of `E[k]`. -/
 def repIdentityShift : (repSelfShift X R K k).grading (0 + -k) :=
   ⟨((repIdentityOver.{u, u, u, u, u, u} X R K : (repSelf X R K).grading 0) : (repSelf X R K).M),
-    (homogeneousMapToShift (repSelf X R K) k).2.1 0 _
+    (homogeneousMapToShift (repSelf X R K) k).property.1 0 _
       (repIdentityOver.{u, u, u, u, u, u} X R K).property⟩
 
 /-- Postcomposition with `1 ⊗ - : K → E[k] ⊗_A K` is bijective on `Hom(L, -)`. -/
@@ -236,7 +236,7 @@ theorem bijective_homPostcomp_tensorUnit_shift :
     Function.Bijective ((Rep.{u, u, u, u, u, u} X R L).functor.map
       ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ (0 + -k)
         ⟨_, tensorUnitₗ_mem X R K (repSelfShift X R K k) (0 + -k)
-          (repIdentityShift X R K k)⟩)).1 := by
+          (repIdentityShift X R K k)⟩)).val := by
   have h := tensorWithComplexDG_unit_map.{u, u, u, u, u, u} X R K
     (homogeneousMapToShift (repSelf X R K) k) (repIdentityOver.{u, u, u, u, u, u} X R K)
   have h' : (Rep.{u, u, u, u, u, u} X R K).moduleHom _ (0 + -k)
@@ -278,7 +278,7 @@ theorem surjective_pure_repIdentityShift :
       ((repIdentityShift X R K k : (repSelfShift X R K k).grading (0 + -k)) :
         (repSelfShift X R K k).M) := hb.symm
   refine ⟨((show (homBimodule X R K L).rightModule.grading (q + (p + k)) from
-    ((homBimodule X R K L).leftAction.1.action (p + k) b).v q (q + (p + k)) (by omega) y) :
+    ((homBimodule X R K L).leftAction.val.action (p + k) b).v q (q + (p + k)) (by omega) y) :
       (homBimodule X R K L).rightModule.M), ?_⟩
   change _ = ((DifferentialGraded.Bimodule.tensorDGFunctor (homBimodule X R K L)).pure
     (repSelfShift X R K k)).toLinearMap (x : (repSelfShift X R K k).M) (y : _)
@@ -301,7 +301,7 @@ theorem isIso_tensorHomComparison_shift :
       ((Rep.{u, u, u, u, u, u} X R L).functor.map
         ((Rep.{u, u, u, u, u, u} X R K).moduleHom _ (0 + -k)
           ⟨_, tensorUnitₗ_mem X R K (repSelfShift X R K k) (0 + -k)
-            (repIdentityShift X R K k)⟩)).1 ψ := by
+            (repIdentityShift X R K k)⟩)).val ψ := by
     intro ψ
     rw [ht, tensorHomComparison_pure, homComp_tensorUnitₗ]
     rfl

@@ -99,7 +99,7 @@ whose underlying morphism of schemes is étale: the morphism of schemes itself, 
 @[implicit_reducible]
 def etaleChart (p : 𝒳 ⥤ BigFppfOver B S hS) {z x : 𝒳} (φ : z ⟶ x)
     (hφ : Etale (B.inclusion.map (p.map φ).left)) :
-    SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) :=
+    SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) :=
   ⟨Over.mk (smallEtaleBaseMorphism B E h S hS p φ),
     show Etale (E.inclusion.map (smallEtaleBaseMorphism B E h S hS p φ)) by
       simpa [smallEtaleBaseMorphism] using hφ⟩
@@ -109,12 +109,12 @@ from the small étale site of the scheme below `x` to that of the scheme below `
 moved by the identity. -/
 noncomputable abbrev chartPushforward (p : 𝒳 ⥤ BigFppfOver B S hS) {z x : 𝒳} (φ : z ⟶ x)
     (hφ : Etale (B.inclusion.map (p.map φ).left)) :
-    PresheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+    PresheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj ⥤
-      PresheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj z).left.1
+      PresheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj z).left.obj
         (contains_base B E h S hS p z)).obj :=
   PresheafOfModules.pushforward
-    (F := smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x)
+    (F := smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x)
       (etaleChart B E h S hS p φ hφ)) (eqToHom (by rfl))
 
 /-- A family of objects of the small étale site of a scheme `X` whose image in schemes is an
@@ -135,7 +135,7 @@ private theorem etaleFamily_mem (X : Scheme.{u}) (hX : E.Contains X)
   let G : PreZeroHypercover.{u + 1} W :=
     { I₀ := R.I₀
       X i := ⟨Over.mk (R.f i ≫ W.obj.hom), by
-        show Etale (E.inclusion.map (R.f i ≫ W.obj.hom))
+        change Etale (E.inclusion.map (R.f i ≫ W.obj.hom))
         rw [E.inclusion.map_comp]
         let := he i
         infer_instance⟩
@@ -149,7 +149,7 @@ private theorem etaleFamily_mem (X : Scheme.{u}) (hX : E.Contains X)
   obtain ⟨i⟩ := hfmem
   let g : G.X i ⟶ D.X (β i) := ObjectProperty.homMk
     (Over.homMk (eqToHom (hX' i)) (by
-      show eqToHom (hX' i) ≫ (D.X (β i)).obj.hom = R.f i ≫ W.obj.hom
+      change eqToHom (hX' i) ≫ (D.X (β i)).obj.hom = R.f i ≫ W.obj.hom
       rw [hf i]
       simp only [Category.assoc]
       congr 1
@@ -161,7 +161,6 @@ private theorem etaleFamily_mem (X : Scheme.{u}) (hX : E.Contains X)
   exact (Sieve.generate D.presieve₀).downward_closed
     (Sieve.le_generate _ _ _ (Presieve.ofArrows.mk _)) g
 
-attribute [local implicit_reducible] CategoryTheory.Over.post in
 /-- For an arrow `φ : z ⟶ x` of `𝒳` lying over an étale morphism of schemes, the restriction at `x`
 of a presheaf of modules, transported to the small étale site of the scheme below `z` along
 composition with the chart of `φ`, is isomorphic to the restriction at `z`. -/
@@ -176,13 +175,13 @@ private noncomputable def restrictModulePostcomposeIso
       restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F := by
   let U := etaleChart B E h S hS p φ hφ
-  let post := smallEtalePostcompose E (p.obj x).left.1 (contains_base B E h S hS p x) U
+  let post := smallEtalePostcompose E (p.obj x).left.obj (contains_base B E h S hS p x) U
   let P := Over.post (X := z) (p ⋙ Over.forget (B.obj hS))
   let Q := Over.post (X := x) (p ⋙ Over.forget (B.obj hS))
   letI : P.IsEquivalence := isEquivalence_overPost B S hS p hp z
   letI : Q.IsEquivalence := isEquivalence_overPost B S hS p hp x
-  let iz := smallEtaleInclusion B E h (p.obj z).left.1 (contains_base B E h S hS p z)
-  let ix := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x)
+  let iz := smallEtaleInclusion B E h (p.obj z).left.obj (contains_base B E h S hS p z)
+  let ix := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x)
   let A := iz ⋙ P.inv ⋙ Over.map φ
   let C := post ⋙ ix ⋙ Q.inv
   have heq : iz ⋙ Over.map (p.map φ).left = post ⋙ ix := rfl
@@ -205,9 +204,9 @@ private noncomputable def restrictModulePostcomposeIso
     (etaleTopology B) (etaleTopology_le_topology B)).hom
   let β := (localStructurePresheafIso B E h S hS p hp z (etaleTopology B)
     (etaleTopology_le_topology B)).hom
-  let γ : (SmallEtale.structureSheaf E (p.obj z).left.1
+  let γ : (SmallEtale.structureSheaf E (p.obj z).left.obj
       (contains_base B E h S hS p z)).obj ⟶
-      post.op ⋙ (SmallEtale.structureSheaf E (p.obj x).left.1
+      post.op ⋙ (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj := eqToHom (by rfl)
   refine moduleRestrictionIso
     (R := (ringStructureSheafCore B S hS p hp (etaleTopology B)
@@ -247,7 +246,7 @@ theorem restrictModuleToSmallEtale_isSheaf
     (F : PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj)
     (hF : Presheaf.IsSheaf (associatedTopology B S hS p (etaleTopology B)) F.presheaf) :
-    Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+    Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf := by
   let J := associatedTopology B S hS p (etaleTopology B)
@@ -268,23 +267,23 @@ private theorem coversTop_etaleChart (p : 𝒳 ⥤ BigFppfOver B S hS) (x : 𝒳
     (hetale : ∀ i, Etale (B.inclusion.map (p.map (φ i)).left))
     (hcov : ∀ t : B.inclusion.obj (p.obj x).left,
       ∃ i, t ∈ Set.range (B.inclusion.map (p.map (φ i)).left)) :
-    (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)).CoversTop
+    (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)).CoversTop
       (fun i => etaleChart B E h S hS p (φ i) (hetale i)) := by
   let hx := contains_base B E h S hS p x
-  let V : I → SmallEtale E (p.obj x).left.1 hx :=
+  let V : I → SmallEtale E (p.obj x).left.obj hx :=
     fun i => etaleChart B E h S hS p (φ i) (hetale i)
-  let W := SmallEtale.final E (p.obj x).left.1 hx
+  let W := SmallEtale.final E (p.obj x).left.obj hx
   let D : PreZeroHypercover.{u + 1} W :=
     { I₀ := I
       X := V
       f := fun i => ObjectProperty.homMk
         (Over.homMk (V i).obj.hom (by simp [W, SmallEtale.final])) }
-  have hD : Sieve.generate D.presieve₀ ∈ SmallEtale.topology E (p.obj x).left.1 hx W :=
-    etaleFamily_mem E (p.obj x).left.1 hx D
+  have hD : Sieve.generate D.presieve₀ ∈ SmallEtale.topology E (p.obj x).left.obj hx W :=
+    etaleFamily_mem E (p.obj x).left.obj hx D
       ((Scheme.ofArrows_mem_precoverage_iff (P := @Etale)).mpr ⟨hcov, fun i => (V i).property⟩)
   exact (GrothendieckTopology.coversTop_iff_of_isTerminal _ W
-    (SmallEtale.finalIsTerminal E (p.obj x).left.1 hx) V).2
-      ((SmallEtale.topology E (p.obj x).left.1 hx).superset_covering
+    (SmallEtale.finalIsTerminal E (p.obj x).left.obj hx) V).2
+      ((SmallEtale.topology E (p.obj x).left.obj hx).superset_covering
         (Sieve.ofArrows_le_ofObjects D.X D.f) hD)
 
 /-- Quasi-coherence of the restriction at the source of an arrow lying over an étale morphism of
@@ -298,35 +297,35 @@ private theorem isQuasicoherentOnSite_over_etaleChart
     (hQC : (⟨restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp z F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj z).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj z).left.obj
         (contains_base B E h S hS p z))).IsQuasicoherentOnSite) :
     ((⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x))).over
       (etaleChart B E h S hS p φ hφ)).IsQuasicoherentOnSite := by
   let hx := contains_base B E h S hS p x
   let U := etaleChart B E h S hS p φ hφ
-  let R := SmallEtale.structureSheaf E (p.obj x).left.1 hx
+  let R := SmallEtale.structureSheaf E (p.obj x).left.obj hx
   let M : SheafOfModules R :=
     ⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B) F,
       restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F hF⟩
-  let eqv := smallEtaleEquivalenceOver E (p.obj x).left.1 hx U
-  let N : SheafOfModules (SmallEtale.structureSheaf E U.obj.left.1 U.obj.left.property) :=
+  let eqv := smallEtaleEquivalenceOver E (p.obj x).left.obj hx U
+  let N : SheafOfModules (SmallEtale.structureSheaf E U.obj.left.obj U.obj.left.property) :=
     ⟨restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
       (etaleTopology_le_topology B) F,
       restrictModuleToSmallEtale_isSheaf B E h S hS p hp z F hF⟩
   have eM : ((SheafOfModules.pushforward.{u}
       (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology E U.obj.left.1 U.obj.left.property) eqv (R.over U)))).obj
+        (SmallEtale.topology E U.obj.left.obj U.obj.left.property) eqv (R.over U)))).obj
       (M.over U)).val ≅ N.val :=
     (PresheafOfModules.pushforwardComp (F := eqv.functor) (G := Over.forget U)
       (T := R.obj) (𝟙 _) (𝟙 _)).app M.val ≪≫ restrictModulePostcomposeIso B E h S hS p hp φ hφ F
   let eSheaf : (SheafOfModules.pushforward.{u}
       (𝟙 (Stacks.SheafOfModules.reindexRing
-        (SmallEtale.topology E U.obj.left.1 U.obj.left.property) eqv (R.over U)))).obj
+        (SmallEtale.topology E U.obj.left.obj U.obj.left.property) eqv (R.over U)))).obj
       (M.over U) ≅ N :=
     (SheafOfModules.fullyFaithfulForget _).preimageIso eM
   exact Stacks.SheafOfModules.isQuasicoherentOnSite_of_reindex eqv (R.over U) (M.over U)
@@ -347,12 +346,12 @@ theorem isQuasicoherentOnSite_restrictModuleToSmallEtale_of_etaleCover
     (hQC : ∀ i, (⟨restrictModuleToSmallEtale B E h S hS p hp (y i) (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp (y i) F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj (y i)).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj (y i)).left.obj
         (contains_base B E h S hS p (y i)))).IsQuasicoherentOnSite) :
     (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F,
         restrictModuleToSmallEtale_isSheaf B E h S hS p hp x F hF⟩ :
-      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x))).IsQuasicoherentOnSite := by
   exact (Stacks.SheafOfModules.isQuasicoherentOnSite_iff_exists_cover_isQuasicoherentOnSite
     _).2 ⟨I, fun i => etaleChart B E h S hS p (φ i) (hetale i),

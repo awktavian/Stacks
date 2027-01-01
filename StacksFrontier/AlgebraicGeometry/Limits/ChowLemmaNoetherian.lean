@@ -268,7 +268,7 @@ theorem isSchemeTheoreticallyDominant_toImage_of_isImmersion {U Z : Scheme.{u}} 
       (a.toImage.opensRange.ι.ideal_ker_le V).trans (le_of_eq ?_)⟩
     exact (RingHom.injective_iff_ker_eq_bot _).mp
       ((ConcreteCategory.mono_iff_injective_of_preservesPullback _).mp
-        ((NatTrans.mono_iff_mono_app _).mp hm (Opposite.op V.1)))
+        ((NatTrans.mono_iff_mono_app _).mp hm (Opposite.op V.val)))
   refine ⟨?_⟩
   rw [← a.toImage.isoOpensRange_hom_ι, Scheme.Hom.ker_comp_of_isIso]
   exact h.ker_eq_bot

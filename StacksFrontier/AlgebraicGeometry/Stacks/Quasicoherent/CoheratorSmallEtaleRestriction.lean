@@ -140,9 +140,9 @@ This is the functor `AlgebraicGeometry.Stack.presheafPullback` precomposes with;
 so that the objects of `𝒳` the restriction evaluates at can be spoken about. -/
 def smallEtaleToStack {𝒳 : Type (u + 1)} [Category.{u} 𝒳] (p : 𝒳 ⥤ BigFppfOver B S hS)
     (hp : p.IsFiberedInGroupoids) (x : 𝒳) :
-    SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) ⥤ 𝒳 :=
+    SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) ⥤ 𝒳 :=
   letI := isEquivalence_overPost B S hS p hp x
-  smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
 
 /-- The restriction of a presheaf to the small étale site of **Stacks 06W1** is precomposition
@@ -162,18 +162,18 @@ This is what makes the restriction to `U_étale` see only flat objects, and henc
 parasitic module. -/
 theorem flatObject_smallEtaleToStack_obj {𝒳 : AlgebraicStacks.{u, w} B S hS}
     (x : 𝒳.val.val.obj) (hx : flatObject B S hS 𝒳.val x)
-    (V : SmallEtale E (𝒳.val.val.p.obj x).left.1
+    (V : SmallEtale E (𝒳.val.val.p.obj x).left.obj
       (contains_base B E h S hS 𝒳.val.val.p x)) :
     flatObject B S hS 𝒳.val
       ((smallEtaleToStack B E h S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids x).obj V) := by
   have := isEquivalence_overPost B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids x
   exact flatObject_of_flat B S hS 𝒳
     ((Over.post (X := x) (𝒳.val.val.p ⋙ Over.forget (B.obj hS))).inv.obj
-      ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.1
+      ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.obj
         (contains_base B E h S hS 𝒳.val.val.p x)).obj V)).hom
     (flat_of_iso_of_etale B
       ((Over.post (X := x) (𝒳.val.val.p ⋙ Over.forget (B.obj hS))).asEquivalence.counitIso.app
-        ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.1
+        ((smallEtaleInclusion B E h (𝒳.val.val.p.obj x).left.obj
           (contains_base B E h S hS 𝒳.val.val.p x)).obj V))
       (smallEtaleInclusion_etale B E h _ _ V))
     hx
@@ -187,7 +187,7 @@ def restrictModuleFunctorToSmallEtale {𝒳 : Type (u + 1)} [Category.{u} 𝒳]
     (τ : GrothendieckTopology B.Schemes) (hτ : τ ≤ B.topology) :
     PresheafOfModules.{m} (ringStructureSheafCore B S hS p hp τ hτ).obj ⥤
       PresheafOfModules.{m}
-        (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj :=
+        (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj :=
   letI := isEquivalence_overPost B S hS p hp x
   PresheafOfModules.pushforward₀ (smallEtaleToStack B E h S hS p hp x)
       (ringStructureSheafCore B S hS p hp τ hτ).obj ⋙

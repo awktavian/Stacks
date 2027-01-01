@@ -66,7 +66,7 @@ theorem GenericChart.exists_compatible {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
   let p := FieldValuedPoint.map B S hS _ (c.immersion ≫ f) c.point
   have heq : (FieldValuedPoint.map B S hS _ d.immersion d.point).class B S hS G =
       p.class B S hS G := by
-    show pointsMap B S hS _ d.immersion (d.point.class B S hS (yoneda.obj d.U)) =
+    change pointsMap B S hS _ d.immersion (d.point.class B S hS (yoneda.obj d.U)) =
       pointsMap B S hS _ (c.immersion ≫ f) (c.point.class B S hS (yoneda.obj c.U))
     rw [pointsMap_comp, Function.comp_apply, c.mapsTo, d.mapsTo, hfx]
   obtain ⟨s, hs⟩ := exists_lift_fieldPoint_of_isOpenImmersion B S hS d.immersion d.isOpen
@@ -96,7 +96,7 @@ theorem GenericChart.exists_compatible {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
     ⟨W, yoneda.map a ≫ c.immersion, hc', cp, by
       rw [pointsMap_comp, Function.comp_apply, hca, c.mapsTo]⟩
   refine ⟨c', b, ?_, ?_⟩
-  · show (yoneda.map a ≫ c.immersion) ≫ f = yoneda.map b ≫ d.immersion
+  · change (yoneda.map a ≫ c.immersion) ≫ f = yoneda.map b ≫ d.immersion
     rw [Category.assoc, hb, hpb.w]
   · exact (schemePoint_map_yoneda B S hS b cp).symm.trans
       (schemePoint_eq_of_class_eq B S hS _ _ _ (hb ▸ hcb))
@@ -265,12 +265,12 @@ theorem isIntegralSpace (D : NormalizationData B S hS F) (hF : IsAlgebraicSpace 
   have hdec := hint.isDecentSpace B S hS F
   have hNdec : IsDecentSpace B S hS D.space := D.isDecentSpace hF hdec
   refine ⟨hasEtaleLocalProperty_isReduced_of_isNormal B S hS D.space (D.isNormal hF), hNdec, ?_⟩
-  have hsoberF := stacksSober_points_of_isDecentSpace B S hS hF hdec
-  have : QuasiSober (points B S hS F) := (stacksSober_iff_t0_and_quasiSober.mp hsoberF).2
-  have : T0Space (points B S hS F) := (stacksSober_iff_t0_and_quasiSober.mp hsoberF).1
-  have hsoberN := stacksSober_points_of_isDecentSpace B S hS D.isAlgebraicSpace hNdec
-  have : QuasiSober (points B S hS D.space) := (stacksSober_iff_t0_and_quasiSober.mp hsoberN).2
-  have : T0Space (points B S hS D.space) := (stacksSober_iff_t0_and_quasiSober.mp hsoberN).1
+  have hsoberF := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hF hdec
+  have : QuasiSober (points B S hS F) := hsoberF.2
+  have : T0Space (points B S hS F) := hsoberF.1
+  have hsoberN := t0Space_and_quasiSober_points_of_isDecentSpace B S hS D.isAlgebraicSpace hNdec
+  have : QuasiSober (points B S hS D.space) := hsoberN.2
+  have : T0Space (points B S hS D.space) := hsoberN.1
   have : IrreducibleSpace (points B S hS F) := hint.2.2
   have hbij := D.bijOn_genericPoints_hom hF hdec
   have hFeq : genericPoints (points B S hS F) = {genericPoint (points B S hS F)} :=

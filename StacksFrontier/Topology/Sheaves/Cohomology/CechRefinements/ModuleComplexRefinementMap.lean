@@ -72,15 +72,11 @@ open Stacks.Cohomology.CechSheaf (SectionRing coverObject sectionsPresheaf
   sectionsPresheafFunctor inter_coverObject_left)
 open Stacks.Cohomology.CechDerived (cechComplexNatFunctor cechComplexIntFunctor)
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local implicit_reducible] structureSheafRing
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.sectionsPresheaf
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.cechComplexFunctorOfCover
 attribute [local implicit_reducible] Stacks.Cohomology.CechDerived.cechComplexNatFunctor
 attribute [local implicit_reducible] Stacks.Cohomology.CechDerived.cechComplexIntFunctor
-attribute [local implicit_reducible] ComplexShape.Embedding.extendFunctor
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 open RingedSpaceModuleAdjunction (structureSheafHom modulePushforward modulePullback homEquiv)
 
 universe vA vB vC vD uA uB uC uD uI uJ u

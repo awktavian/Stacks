@@ -123,17 +123,17 @@ theorem isReasonableSpace_of_isZariskiCover
     exact ⟨i, hi⟩
   -- a finite family of affine opens of the chart, each inside one of the `W i`
   set J := {p : Σ _ : I, T.affineOpens // ((p.2 : T.Opens) : Set T) ⊆ W p.1} with hJ
-  have hJcover : (Set.univ : Set T) ⊆ ⋃ j : J, ((j.1.2 : T.Opens) : Set T) := by
+  have hJcover : (Set.univ : Set T) ⊆ ⋃ j : J, ((j.val.2 : T.Opens) : Set T) := by
     rintro t -
     obtain ⟨i, hi⟩ := hWcover t
     obtain ⟨-, ⟨V₀, hV₀, rfl⟩, htV, hVsub⟩ :=
       T.isBasis_affineOpens.exists_subset_of_mem_open hi (hWopen i)
     exact Set.mem_iUnion.mpr ⟨⟨⟨i, ⟨V₀, hV₀⟩⟩, hVsub⟩, htV⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun j : J ↦ ((j.1.2 : T.Opens) : Set T)) (fun j ↦ (j.1.2 : T.Opens).isOpen) hJcover
+    (fun j : J ↦ ((j.val.2 : T.Opens) : Set T)) (fun j ↦ (j.val.2 : T.Opens).isOpen) hJcover
   -- each affine open of the family, as an object of the site
   choose V inc hincOpen hincRange hVaff using fun j : J ↦
-    BigFppfOver.exists_affineOpen_restrict B S hS U j.1.2
+    BigFppfOver.exists_affineOpen_restrict B S hS U j.val.2
   have hincEtale : ∀ j : J, (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) (yoneda.map (inc j) ≫ φ) := by
@@ -142,18 +142,18 @@ theorem isReasonableSpace_of_isZariskiCover
       ((BigFppfOver.toScheme B S hS).map (inc j)) := hincOpen j
     exact etale_comp_of_scheme B S hS (inc j) φ inferInstance hφ
   -- each of them factors through the member of the covering it was chosen inside
-  have hfactor : ∀ j : J, ∃ g : yoneda.obj (V j) ⟶ (Xᵢ j.1.1).toFunctor,
-      g ≫ (Xᵢ j.1.1).ι = yoneda.map (inc j) ≫ φ := by
+  have hfactor : ∀ j : J, ∃ g : yoneda.obj (V j) ⟶ (Xᵢ j.val.1).toFunctor,
+      g ≫ (Xᵢ j.val.1).ι = yoneda.map (inc j) ≫ φ := by
     intro j
     refine (factorsThrough_openSubspace_iff_points B S hS hX
-      (isAlgebraicSpace_yoneda B S hS (V j)) (Xᵢ j.1.1) (hcover.1 j.1.1) _).2 ?_
+      (isAlgebraicSpace_yoneda B S hS (V j)) (Xᵢ j.val.1) (hcover.1 j.val.1) _).2 ?_
     rintro - ⟨w, rfl⟩
     set z := pointsMap B S hS (yoneda.obj (V j)) (yoneda.map (inc j)) w with hz
-    have hmem : pointsToScheme B S hS U z ∈ ((j.1.2 : T.Opens) : Set T) := by
+    have hmem : pointsToScheme B S hS U z ∈ ((j.val.2 : T.Opens) : Set T) := by
       rw [hz, pointsToScheme_pointsMap, ← hincRange j]
       exact Set.mem_range_self _
     rw [pointsMap_comp, Function.comp_apply]
-    exact (hWmem j.1.1 z).1 (j.2 hmem)
+    exact (hWmem j.val.1 z).1 (j.property hmem)
   -- reasonableness of the member bounds its fibres, and Stacks 03JO carries that to `X`
   have hbnd : ∀ j : J, HasUniversallyBoundedFibers B S hS (V j) (yoneda.map (inc j) ≫ φ) := by
     intro j
@@ -163,8 +163,8 @@ theorem isReasonableSpace_of_isZariskiCover
         (BigFppfOver.toScheme B S hS))) g :=
       MorphismProperty.presheaf_of_comp_mono _ (by rw [hg]; exact hincEtale j)
     refine hasUniversallyBoundedFibers_of_baseChange_of_range_subset B S hS hX
-      (hcover.1 j.1.1).1 (Xᵢ j.1.1).ι (yoneda.map (inc j) ≫ φ) ?_
-      (i := 𝟙 (yoneda.obj (V j))) (p := g) ?_ (hδ j.1.1 (V j) (hVaff j) g hgEtale)
+      (hcover.1 j.val.1).1 (Xᵢ j.val.1).ι (yoneda.map (inc j) ≫ φ) ?_
+      (i := 𝟙 (yoneda.obj (V j))) (p := g) ?_ (hδ j.val.1 (V j) (hVaff j) g hgEtale)
     · rintro - ⟨w, rfl⟩
       rw [← hg, pointsMap_comp, Function.comp_apply]
       exact Set.mem_range_self _
@@ -172,8 +172,8 @@ theorem isReasonableSpace_of_isZariskiCover
       exact IsPullback.of_horiz_isIso_mono ⟨Category.id_comp _⟩
   -- the finitely many bounds assemble to one for the chart
   refine hasUniversallyBoundedFibers_of_finite_openCover B S hS φ hφrep
-    (fun l : {j : J // j ∈ s} ↦ V l.1) (fun l ↦ inc l.1) (fun l ↦ hincOpen l.1) ?_
-    fun l ↦ hbnd l.1
+    (fun l : {j : J // j ∈ s} ↦ V l.val) (fun l ↦ inc l.val) (fun l ↦ hincOpen l.val) ?_
+    fun l ↦ hbnd l.val
   intro w
   obtain ⟨j, hjs, hjmem⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ w))
   obtain ⟨z, hz⟩ : w ∈ Set.range ((BigFppfOver.toScheme B S hS).map (inc j)) := by

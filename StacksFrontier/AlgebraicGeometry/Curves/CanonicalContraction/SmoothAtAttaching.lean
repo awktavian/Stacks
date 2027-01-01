@@ -93,28 +93,31 @@ theorem exists_irreducibleComponent_complementaryCurveIdeal_le_vanishingIdeal
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   let Zcomps := {C : Set X // C ∈ irreducibleComponents X ∧ ¬ C ⊆ (I.support : Set X)}
   have hZcomp : complementaryCurveIdeal I = Scheme.IdealSheafData.vanishingIdeal
-      (⨆ C : Zcomps, Closeds.closure C.1) :=
+      (⨆ C : Zcomps, Closeds.closure C.val) :=
     complementaryCurveIdeal_eq_union_irreducibleComponents hnodal I
   have hcomponents : LocallyFinite (fun C : irreducibleComponents X => (C : Set X)) := by
     simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
-  have hZcomps_closed : IsClosed (⋃ C : Zcomps, (C.1 : Set X)) :=
+  have hZcomps_closed : IsClosed (⋃ C : Zcomps, (C.val : Set X)) :=
     (locallyFinite_component_subfamily hcomponents _).isClosed_iUnion fun C =>
-      isClosed_of_mem_irreducibleComponents C.1 C.2.1
-  have hZsup : (↑(⨆ C : Zcomps, Closeds.closure C.1) : Set X) = ⋃ C : Zcomps, (C.1 : Set X) :=
-    coe_iSup_closure_eq_iUnion_of_isClosed (fun C : Zcomps => C.1)
-      (fun C => isClosed_of_mem_irreducibleComponents C.1 C.2.1) hZcomps_closed
+      isClosed_of_mem_irreducibleComponents C.val C.property.1
+  have hZsup : (↑(⨆ C : Zcomps, Closeds.closure C.val) : Set X) = ⋃ C : Zcomps, (C.val : Set X) :=
+    coe_iSup_closure_eq_iUnion_of_isClosed (fun C : Zcomps => C.val)
+      (fun C => isClosed_of_mem_irreducibleComponents C.val C.property.1) hZcomps_closed
   have hxV : x ∈ ((Scheme.IdealSheafData.vanishingIdeal
-      (⨆ C : Zcomps, Closeds.closure C.1)).support : Set X) := by rw [← hZcomp]; exact hx
+      (⨆ C : Zcomps, Closeds.closure C.val)).support : Set X) := by rw [← hZcomp]; exact hx
   rw [Scheme.IdealSheafData.coe_support_vanishingIdeal, hZsup] at hxV
   obtain ⟨D, hxD⟩ := Set.mem_iUnion.mp hxV
-  have hDclosed : IsClosed (D.1 : Set X) := isClosed_of_mem_irreducibleComponents D.1 D.2.1
-  refine ⟨Closeds.closure D.1, ?_, ?_, ?_, ?_⟩
-  · rw [show (↑(Closeds.closure D.1) : Set X) = D.1 from hDclosed.closure_eq]; exact D.2.1
-  · rw [show (↑(Closeds.closure D.1) : Set X) = D.1 from hDclosed.closure_eq]; exact D.2.2
-  · rw [show (↑(Closeds.closure D.1) : Set X) = D.1 from hDclosed.closure_eq]; exact hxD
+  have hDclosed : IsClosed (D.val : Set
+      X) := isClosed_of_mem_irreducibleComponents D.val D.property.1
+  refine ⟨Closeds.closure D.val, ?_, ?_, ?_, ?_⟩
+  · rw [show (↑(Closeds.closure D.val) : Set X) =
+      D.val from hDclosed.closure_eq]; exact D.property.1
+  · rw [show (↑(Closeds.closure D.val) : Set X) =
+      D.val from hDclosed.closure_eq]; exact D.property.2
+  · rw [show (↑(Closeds.closure D.val) : Set X) = D.val from hDclosed.closure_eq]; exact hxD
   · rw [hZcomp]
     exact Scheme.IdealSheafData.vanishingIdeal_antimono
-      (le_iSup (fun C : Zcomps => Closeds.closure C.1) D)
+      (le_iSup (fun C : Zcomps => Closeds.closure C.val) D)
 
 /-! ### The stalk of a rational tail is a minimal prime at the attaching point -/
 
@@ -426,7 +429,7 @@ point is separable over the base field.** The residue field extension of the att
 finite and separable (`Stacks.Curves.isFiniteSeparable_residueField_attachingPoint`), and the
 closed immersion of the closure into the ambient curve identifies the two residue fields as
 extensions of `k`. -/
-theorem isSeparableExtension_residueField_complementaryCurve
+theorem isTranscendentalSeparable_residueField_complementaryCurve
     (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (Spec (.of k))]
     [IsProper (X ↘ Spec (.of k))]
     (hdim : topologicalKrullDim X = 1)
@@ -439,9 +442,9 @@ theorem isSeparableExtension_residueField_complementaryCurve
       ((Scheme.ΓSpecIso (.of k)).inv ≫
         (complementaryCurveι C ≫ (X ↘ Spec (.of k))).appTop ≫
           (complementaryCurve C).Γevaluation y).hom.toAlgebra
-    Algebra.IsSeparableExtension k ((complementaryCurve C).residueField y) := by
+    Algebra.IsTranscendentalSeparable k ((complementaryCurve C).residueField y) := by
   have key : ∀ z : X, z = C.subschemeι hC.attachingPoint →
-      @Algebra.IsSeparableExtension k (X.residueField z) _ _
+      @Algebra.IsTranscendentalSeparable k (X.residueField z) _ _
         (((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
           X.Γevaluation z).hom.toAlgebra) := by
     intro z hz
@@ -450,13 +453,13 @@ theorem isSeparableExtension_residueField_complementaryCurve
   let algX : Algebra k (X.residueField ((complementaryCurveι C).base y)) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ (X ↘ Spec (.of k)).appTop ≫
       X.Γevaluation ((complementaryCurveι C).base y)).hom.toAlgebra
-  have hsepX : @Algebra.IsSeparableExtension k
+  have hsepX : @Algebra.IsTranscendentalSeparable k
       (X.residueField ((complementaryCurveι C).base y)) _ _ algX := key _ hy
   let algX' : Algebra k ((complementaryCurve C).residueField y) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫
       (complementaryCurveι C ≫ (X ↘ Spec (.of k))).appTop ≫
         (complementaryCurve C).Γevaluation y).hom.toAlgebra
-  exact Algebra.IsSeparableExtension.of_algEquiv
+  exact Algebra.IsTranscendentalSeparable.of_algEquiv
     { __ := RingEquiv.ofBijective ((complementaryCurveι C).residueFieldMap y).hom
         (bijective_residueFieldMap_of_isClosedImmersion (complementaryCurveι C) y)
       commutes' := fun r => by
@@ -484,7 +487,7 @@ theorem smoothAt_complementaryCurve_attachingPoint
   have : IsProper (complementaryCurveι C ≫ (X ↘ Spec (.of k))) :=
     isProper_complementaryCurve k X C
   rw [smoothAt_iff_isRegularLocalRing_stalk (complementaryCurveι C ≫ (X ↘ Spec (.of k))) y
-    (isSeparableExtension_residueField_complementaryCurve k X hdim hnodal C hC y hy)]
+    (isTranscendentalSeparable_residueField_complementaryCurve k X hdim hnodal C hC y hy)]
   exact isRegularLocalRing_stalk_complementaryCurve k X hdim hnodal C hC y hy
 
 /-! ### The at-worst-nodal clause of Tag 0E3H -/

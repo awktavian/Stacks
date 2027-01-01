@@ -207,7 +207,7 @@ public abbrev completedIdeal : Ideal T.D :=
 /-- The completed divided power structure on `D`, from [Stacks, Tag 07KD]. -/
 public abbrev completedDividedPowers : DividedPowers T.completedIdeal :=
   (DividedPowers.completedDividedPowers T.J T.polynomialDividedPowers T.p
-    T.p_nilpotent_mod_J).1
+    T.p_nilpotent_mod_J).val
 
 /-! ### The completed divided power de Rham complex of `D` -/
 

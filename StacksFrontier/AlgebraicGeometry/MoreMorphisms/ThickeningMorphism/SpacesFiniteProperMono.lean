@@ -26,8 +26,8 @@ be a morphism of thickenings of algebraic spaces over a scheme `S` which identif
 `AlgebraicGeometry.Space.CartesianLocallyFiniteTypeMorphismOfThickenings`. This file proves
 parts (2), (6) and (8) of Stacks 0BPJ: `f` is finite, a monomorphism, respectively proper exactly
 when `f'` is; parts (3) and (7), closed immersions and immersions, are the base's declarations in
-`StacksFrontier/AlgebraicGeometry/MoreMorphisms/ThickeningMorphism/SpacesImmersions.lean`, registered
-here. Parts (1), (4) and (5)
+`StacksFrontier/AlgebraicGeometry/MoreMorphisms/ThickeningMorphism/SpacesImmersions.lean`,
+registered here. Parts (1), (4) and (5)
 are in `StacksFrontier/AlgebraicGeometry/MoreMorphisms/ThickeningMorphism/EtaleLocalProperties.lean`
 and `StacksFrontier/AlgebraicGeometry/MoreMorphisms/ThickeningMorphism/Unramified.lean`.
 
@@ -42,8 +42,9 @@ In each case the implication from `f'` to `f` is base change along the cartesian
 * **Closed immersions, part (3)** are the universally closed, unramified, universally injective
   morphisms, by Stacks 05W8. Universal closedness is Stacks 09ZY, unramifiedness is part (5),
   and universal injectivity of `f'` follows from that of `X ⟶ Y ⟶ Y'` because `X ⟶ X'` is
-  surjective. The source instead cites Stacks 08B2, whose formalization in this library carries
-  the hypotheses of Stacks 07VT; the route through Stacks 05W8 needs none.
+  surjective. The source instead cites Stacks 08B2
+  (`AlgebraicGeometry.Space.isClosedImmersion_of_isClosedImmersion_pullback_snd_of_bijective`);
+  the route through Stacks 05W8 is the one taken here.
 * **Immersions, part (7).** Following the source, `f` factors as a closed immersion into an open
   subspace `V ⊆ Y` (Stacks 04CE); `V` is the inverse image of an open subspace `V' ⊆ Y'` with
   the same points (Stacks 05ZP), `f'` factors through `V'`, and the square restricted to `V'` is
@@ -120,7 +121,7 @@ theorem isFinite_iff (T : CartesianLocallyFiniteTypeMorphismOfThickenings B S hS
   ((isFinite_tfae B S hS T.sourceThickening.1.1 T.targetThickening.1.1 T.f).out 1 2).trans
     ((and_congr T.isProper_iff
         (isLocallyQuasiFinite_iff_of_cartesianMorphismOfThickenings B S hS T)).trans
-      ((isFinite_tfae B S hS T.X'.2 T.Y'.2 T.f').out 1 2).symm)
+      ((isFinite_tfae B S hS T.X'.property T.Y'.property T.f').out 1 2).symm)
 
 /-! ### Closed immersions -/
 
@@ -140,12 +141,13 @@ transfers the closed immersion property to the first projection. -/
 theorem mono_pullback_fst_of_mono (T : CartesianLocallyFiniteTypeMorphismOfThickenings B S hS)
     (hf : Mono T.f) : Mono (pullback.fst T.f' T.f') := by
   let P : AlgebraicSpaces B S hS :=
-    ⟨pullback T.f' T.f', isAlgebraicSpace_pullback B S hS T.f' T.f' T.X'.2 T.X'.2 T.Y'.2⟩
+    ⟨pullback T.f' T.f',
+        isAlgebraicSpace_pullback B S hS T.f' T.f' T.X'.property T.X'.property T.Y'.property⟩
   let p₁ : P ⟶ T.X' := ObjectProperty.homMk (pullback.fst T.f' T.f')
-  let Z : Subfunctor P.1 := T.X.preimage (pullback.fst T.f' T.f')
+  let Z : Subfunctor P.obj := T.X.preimage (pullback.fst T.f' T.f')
   have hfstft : IsLocallyOfFiniteType B S hS (pullback.fst T.f' T.f') :=
-    IsLocallyOfFiniteType.of_isPullback B S hS (IsPullback.of_hasPullback T.f' T.f') T.X'.2
-      T.Y'.2 T.locallyOfFiniteType_right
+    IsLocallyOfFiniteType.of_isPullback B S hS (IsPullback.of_hasPullback T.f' T.f') T.X'.property
+      T.Y'.property T.locallyOfFiniteType_right
   let N : CartesianLocallyFiniteTypeMorphismOfThickenings B S hS :=
     { X' := P
       Y' := T.X'
@@ -157,7 +159,8 @@ theorem mono_pullback_fst_of_mono (T : CartesianLocallyFiniteTypeMorphismOfThick
         (pullback.fst T.f' T.f') (Subfunctor.fromPreimage_ι T.X _)
       locallyOfFiniteType_left :=
         IsLocallyOfFiniteType.of_isPullback B S hS
-          (Subfunctor.isPullback_preimage (pullback.fst T.f' T.f') T.X) P.2 T.X'.2 hfstft
+          (Subfunctor.isPullback_preimage (pullback.fst T.f' T.f')
+              T.X) P.property T.X'.property hfstft
       locallyOfFiniteType_right := hfstft
       cartesian := Subfunctor.isPullback_preimage (pullback.fst T.f' T.f') T.X }
   -- The diagonal of `f'` on `X` lands in `Z`.
@@ -193,7 +196,7 @@ theorem mono_pullback_fst_of_mono (T : CartesianLocallyFiniteTypeMorphismOfThick
       rw [Category.assoc, Subfunctor.fromPreimage_ι, ← Category.assoc, hδ]
       simp
   have hsmall : IsClosedImmersion B S hS N.f := by
-    show IsClosedImmersion B S hS (T.X.fromPreimage (pullback.fst T.f' T.f'))
+    change IsClosedImmersion B S hS (T.X.fromPreimage (pullback.fst T.f' T.f'))
     exact isClosedImmersion_of_isIso B S hS _
   exact mono_of_isClosedImmersion B S hS _
     ((isClosedImmersion_iff_of_cartesianMorphismOfThickenings _ _ _ N).mp hsmall)

@@ -114,8 +114,8 @@ abbrev discreteProjection (P : Cᵒᵖ ⥤ Type vC) := (presheafOfCategories (P 
 private theorem base_homEquiv_fiber (P : Cᵒᵖ ⥤ Type vC) {U : C} (a b : Discrete (P.obj (op U)))
     (α : Functor.Fiber.mk (a := ⟨U, a⟩) (p := discreteProjection P) rfl ⟶
       Functor.Fiber.mk (a := ⟨U, b⟩) (p := discreteProjection P) rfl) :
-    (homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ α.1).1 = 𝟙 U :=
-  (@IsHomLift.eq_of_isHomLift _ _ _ _ (discreteProjection P) _ _ _ α.1 α.2).symm
+    (homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ α.val).1 = 𝟙 U :=
+  (@IsHomLift.eq_of_isHomLift _ _ _ _ (discreteProjection P) _ _ _ α.val α.property).symm
 
 /-- Every fibre of the category of elements of a presheaf of sets is a discrete category: a
 morphism of the fibre over `U` lies over `𝟙 U`, so its component in the discrete category
@@ -133,8 +133,8 @@ theorem isDiscrete_fiber_discreteProjection (P : Cᵒᵖ ⥤ Type vC) (U : C) :
     subst V W
     apply Functor.Fiber.hom_ext
     apply (homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩).injective
-    let eα := homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ α.1
-    let eβ := homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ β.1
+    let eα := homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ α.val
+    let eβ := homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ β.val
     have hαbase : eα.1 = 𝟙 U := base_homEquiv_fiber P a b α
     have hβbase : eβ.1 = 𝟙 U := base_homEquiv_fiber P a b β
     change eα = eβ
@@ -150,7 +150,7 @@ theorem isDiscrete_fiber_discreteProjection (P : Cᵒᵖ ⥤ Type vC) (U : C) :
     change W = U at hy
     subst V W
     have hbase := base_homEquiv_fiber P a b α
-    have h := (homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ α.1).2
+    have h := (homEquiv (P ⋙ typeToCat) ⟨U, a⟩ ⟨U, b⟩ α.val).2
     have hab : a = b := by
       rw [hbase] at h
       simp only [op_id, Functor.map_id] at h
@@ -171,7 +171,7 @@ theorem isFiberedInSetoids_discreteProjection (P : Cᵒᵖ ⥤ Type vC) :
 @[sga "6 I 6.6" "partial", sga "6 I 8.5"]
 def discreteFiberEquiv (P : Cᵒᵖ ⥤ Type vC) (U : C) :
     (discreteProjection P).Fiber U ≃ P.obj (op U) where
-  toFun x := cast (congrArg (fun V : C => P.obj (op V)) x.2) x.1.fiber.as
+  toFun x := cast (congrArg (fun V : C => P.obj (op V)) x.property) x.val.fiber.as
   invFun a := ⟨⟨U, Discrete.mk a⟩, rfl⟩
   left_inv x := by
     rcases x with ⟨⟨V, a⟩, hV⟩
@@ -186,7 +186,7 @@ named by its source with the restriction along `f` of the element named by its t
 @[sga "6 I 6.6" "partial"]
 theorem discreteFiberEquiv_eq_map_of_isHomLift (P : Cᵒᵖ ⥤ Type vC)
     {V U : C} (f : V ⟶ U) (x : (discreteProjection P).Fiber U)
-    (y : (discreteProjection P).Fiber V) (φ : y.1 ⟶ x.1)
+    (y : (discreteProjection P).Fiber V) (φ : y.val ⟶ x.val)
     (hφ : (discreteProjection P).IsHomLift f φ) :
     discreteFiberEquiv P V y = P.map f.op (discreteFiberEquiv P U x) := by
   rcases x with ⟨x, hx⟩
@@ -209,8 +209,8 @@ private theorem discreteFiberEquiv_pullbackFiber {C : Type uC} [Category.{vC} C]
   discreteFiberEquiv_eq_map_of_isHomLift P f
     ((Functor.fiberFunctorOfCompEq e.hom.w U).obj x)
     ((Functor.fiberFunctorOfCompEq e.hom.w V).obj (p.pullbackFiber x f))
-    (e.hom.functor.map (Functor.IsPreFibered.pullbackMap x.2 f))
-    (Functor.isHomLift_map_of_comp_eq e.hom.w f (Functor.IsPreFibered.pullbackMap x.2 f))
+    (e.hom.functor.map (Functor.IsPreFibered.pullbackMap x.property f))
+    (Functor.isHomLift_map_of_comp_eq e.hom.w f (Functor.IsPreFibered.pullbackMap x.property f))
 
 variable {𝒮 : Type uS} [Category.{vC} 𝒮]
 
@@ -239,19 +239,19 @@ noncomputable def isoClassEquiv {p : 𝒮 ⥤ C} [p.IsFibered] (P : Cᵒᵖ ⥤ 
             (discreteFiberEquiv P U ((Functor.fiberFunctorOfCompEq e.hom.w U).obj x)))) = _
       rw [Equiv.symm_apply_apply]
       apply Functor.isoClassMk_eq_of_iso
-      exact Functor.Fiber.isoMk (asIso (e.unitIso.hom.app x.1)).symm (by
-        have hl := e.isHomLift_unitIso_inv_app x.1
-        have hlU : p.IsHomLift (𝟙 U) (e.unitIso.inv.app x.1) := by
-          rwa [x.2] at hl
+      exact Functor.Fiber.isoMk (asIso (e.unitIso.hom.app x.val)).symm (by
+        have hl := e.isHomLift_unitIso_inv_app x.val
+        have hlU : p.IsHomLift (𝟙 U) (e.unitIso.inv.app x.val) := by
+          rwa [x.property] at hl
         simpa using hlU)
   right_inv a := by
     let z := (discreteFiberEquiv P U).symm a
     have hIso :
         (Functor.fiberFunctorOfCompEq e.hom.w U).obj
             ((Functor.fiberFunctorOfCompEq e.inv.w U).obj z) ≅ z :=
-      Functor.Fiber.isoMk (asIso (e.counitIso.hom.app z.1)) (by
-        have hl := e.isHomLift_counitIso_hom_app z.1
-        rwa [z.2] at hl)
+      Functor.Fiber.isoMk (asIso (e.counitIso.hom.app z.val)) (by
+        have hl := e.isHomLift_counitIso_hom_app z.val
+        rwa [z.property] at hl)
     have hEq :
         (Functor.fiberFunctorOfCompEq e.hom.w U).obj
             ((Functor.fiberFunctorOfCompEq e.inv.w U).obj z) = z :=
@@ -332,19 +332,19 @@ noncomputable def isoClassEquivUniv {p : 𝒮 ⥤ C} [p.IsFibered] (P : Cᵒᵖ 
             (discreteFiberEquiv P U ((Functor.fiberFunctorOfCompEq e.hom.w U).obj x)))) = _
       rw [Equiv.symm_apply_apply]
       apply Functor.isoClassMk_eq_of_iso
-      exact Functor.Fiber.isoMk (asIso (e.unitIso.hom.app x.1)).symm (by
-        have hl := e.isHomLift_unitIso_inv_app x.1
-        have hlU : p.IsHomLift (𝟙 U) (e.unitIso.inv.app x.1) := by
-          rwa [x.2] at hl
+      exact Functor.Fiber.isoMk (asIso (e.unitIso.hom.app x.val)).symm (by
+        have hl := e.isHomLift_unitIso_inv_app x.val
+        have hlU : p.IsHomLift (𝟙 U) (e.unitIso.inv.app x.val) := by
+          rwa [x.property] at hl
         simpa using hlU)
   right_inv a := by
     let z := (discreteFiberEquiv P U).symm a
     have hIso :
         (Functor.fiberFunctorOfCompEq e.hom.w U).obj
             ((Functor.fiberFunctorOfCompEq e.inv.w U).obj z) ≅ z :=
-      Functor.Fiber.isoMk (asIso (e.counitIso.hom.app z.1)) (by
-        have hl := e.isHomLift_counitIso_hom_app z.1
-        rwa [z.2] at hl)
+      Functor.Fiber.isoMk (asIso (e.counitIso.hom.app z.val)) (by
+        have hl := e.isHomLift_counitIso_hom_app z.val
+        rwa [z.property] at hl)
     have hEq :
         (Functor.fiberFunctorOfCompEq e.hom.w U).obj
             ((Functor.fiberFunctorOfCompEq e.inv.w U).obj z) = z :=

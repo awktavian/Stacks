@@ -53,14 +53,14 @@ namespace AlgebraicGeometry
 multicross ring. -/
 private theorem isUnit_of_constantCoeff_ne_zero {k : Type u} [Field k] {n : ℕ}
     (f : ↥(multicross k n)) (i₀ : Fin n)
-    (hf : PowerSeries.constantCoeff (f.1 i₀) ≠ 0) : IsUnit f := by
-  have hne : ∀ l, PowerSeries.constantCoeff (f.1 l) ≠ 0 := fun l => by
-    rw [f.2 l i₀]; exact hf
+    (hf : PowerSeries.constantCoeff (f.val i₀) ≠ 0) : IsUnit f := by
+  have hne : ∀ l, PowerSeries.constantCoeff (f.val l) ≠ 0 := fun l => by
+    rw [f.property l i₀]; exact hf
   obtain ⟨u, hu⟩ := Pi.isUnit_iff.mpr fun i =>
     PowerSeries.isUnit_iff_constantCoeff.mpr (isUnit_iff_ne_zero.mpr (hne i))
-  have hmul : f.1 * (↑u⁻¹ : Fin n → PowerSeries k) = 1 := by
+  have hmul : f.val * (↑u⁻¹ : Fin n → PowerSeries k) = 1 := by
     rw [← hu]; exact u.mul_inv
-  have hcc : ∀ l, PowerSeries.constantCoeff (f.1 l) *
+  have hcc : ∀ l, PowerSeries.constantCoeff (f.val l) *
       PowerSeries.constantCoeff ((↑u⁻¹ : Fin n → PowerSeries k) l) = 1 := by
     intro l
     have h := congrFun hmul l
@@ -70,7 +70,7 @@ private theorem isUnit_of_constantCoeff_ne_zero {k : Type u} [Field k] {n : ℕ}
     rw [mem_multicross]
     intro i j
     refine mul_left_cancel₀ (hne i) ?_
-    rw [hcc i, f.2 i j, hcc j]
+    rw [hcc i, f.property i j, hcc j]
   exact IsUnit.of_mul_eq_one ⟨_, hg⟩ (Subtype.ext hmul)
 
 /-- The multicross ring on a nonempty set of branches is a local ring. -/
@@ -81,10 +81,10 @@ theorem isLocalRing_multicross (k : Type u) [Field k] {n : ℕ} (i₀ : Fin n) :
       have h0 := congrFun (congrArg Subtype.val hc) i₀
       simp at h0⟩⟩
   refine IsLocalRing.of_isUnit_or_isUnit_one_sub_self fun a => ?_
-  by_cases h : PowerSeries.constantCoeff (a.1 i₀) = 0
+  by_cases h : PowerSeries.constantCoeff (a.val i₀) = 0
   · right
     refine isUnit_of_constantCoeff_ne_zero _ i₀ ?_
-    have hval : ((1 : ↥(multicross k n)) - a).1 i₀ = 1 - a.1 i₀ := rfl
+    have hval : ((1 : ↥(multicross k n)) - a).val i₀ = 1 - a.val i₀ := rfl
     rw [hval, map_sub, h, map_one, sub_zero]
     exact one_ne_zero
   · exact Or.inl (isUnit_of_constantCoeff_ne_zero a i₀ h)

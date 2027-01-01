@@ -41,10 +41,10 @@ variable {k : Type u} [Field k] {Z : Scheme.{u}} (f : Z ⟶ Spec (.of k)) {L : Z
 
 /-- **The functions on an affine open of a smooth `k`-scheme form a smooth `k`-algebra.** -/
 theorem smooth_sections [Smooth f] (U : Z.affineOpens) :
-    letI := (sectionsStructure f U.1).hom.toAlgebra
-    Algebra.Smooth k Γ(Z, U.1) := by
+    letI := (sectionsStructure f U.val).hom.toAlgebra
+    Algebra.Smooth k Γ(Z, U.val) := by
   have h := HasRingHomProperty.appLE (P := @Smooth) f ‹_› ⟨⊤, isAffineOpen_top _⟩ U (by simp)
-  have h' : (sectionsStructure f U.1).hom.Smooth :=
+  have h' : (sectionsStructure f U.val).hom.Smooth :=
     RingHom.Smooth.comp (RingHom.Smooth.of_bijective
       (ConcreteCategory.bijective_of_isIso (Scheme.ΓSpecIso (.of k)).inv)) h
   exact h'

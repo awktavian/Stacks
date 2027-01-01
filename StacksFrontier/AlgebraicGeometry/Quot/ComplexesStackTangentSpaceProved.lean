@@ -26,6 +26,10 @@ automorphisms `Inf(𝓕_{𝒳,k,x₀})` of Artin's Axioms, Section 07WY, are fin
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Deformation Deformation.Artin Deformation.ComplexLift
@@ -56,10 +60,6 @@ attribute [local instance] AlgebraicGeometry.Space.inverseImageRingedSite_hasWea
   AlgebraicGeometry.Space.instModulesHasDerivedCategory
 
 attribute [local instance] complexesCategory
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (D : ComplexesSituation B S hS)
 

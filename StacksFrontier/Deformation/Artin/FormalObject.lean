@@ -116,7 +116,7 @@ public def truncationSucc {S : Scheme.{u}} (A : FormalBase S) (n : ℕ) :
 @[reassoc (attr := simp)]
 public theorem truncationSucc_toS {S : Scheme.{u}} (A : FormalBase S) (n : ℕ) :
     A.truncationSucc n ≫ A.truncationToS (n + 1) = A.truncationToS n := by
-  show adicThickeningSucc A.R (maximalIdeal A.R) n ≫
+  change adicThickeningSucc A.R (maximalIdeal A.R) n ≫
       (adicThickeningι A.R (maximalIdeal A.R) (n + 1) ≫ A.toS) =
     adicThickeningι A.R (maximalIdeal A.R) n ≫ A.toS
   rw [← Category.assoc, adicThickeningSucc_ι]
@@ -350,16 +350,16 @@ public noncomputable def Hom.baseMapData {X Y : FormalObject B S hS p} (f : Hom 
 
 /-- The map of complete local bases induced by a morphism of formal objects. -/
 public noncomputable def Hom.baseMap {X Y : FormalObject B S hS p} (f : Hom X Y) :
-    Spec (.of X.base.R) ⟶ Spec (.of Y.base.R) := f.baseMapData.1
+    Spec (.of X.base.R) ⟶ Spec (.of Y.base.R) := f.baseMapData.val
 
 /-- The induced map of complete local bases satisfies the compatibility conditions. -/
 public theorem Hom.baseMap_spec {X Y : FormalObject B S hS p} (f : Hom X Y) :
-    f.IsBaseMap f.baseMap := f.baseMapData.2.1
+    f.IsBaseMap f.baseMap := f.baseMapData.property.1
 
 /-- The induced map of complete local bases is the only compatible one. -/
 public theorem Hom.baseMap_unique {X Y : FormalObject B S hS p} (f : Hom X Y)
     (a : Spec (.of X.base.R) ⟶ Spec (.of Y.base.R)) (ha : f.IsBaseMap a) :
-    a = f.baseMap := f.baseMapData.2.2 a ha
+    a = f.baseMap := f.baseMapData.property.2 a ha
 
 end FormalObject
 
@@ -407,7 +407,7 @@ public theorem chosenContains
 /-- The object lies over the spectrum of its chosen complete local base. -/
 public theorem chosenBase_eq
     (x : CompleteLocalObjectsFull B S hS p) :
-    p.obj x.1 = baseOver B S hS (chosenBase B S hS p x)
+    p.obj x.obj = baseOver B S hS (chosenBase B S hS p x)
       (chosenContains B S hS p x) :=
   Classical.choose_spec (Classical.choose_spec x.property)
 
@@ -416,7 +416,7 @@ public def baseMap {x y : CompleteLocalObjectsFull B S hS p} (f : x ⟶ y) :
     Spec (.of (chosenBase B S hS p x).R) ⟶
       Spec (.of (chosenBase B S hS p y).R) :=
   (BigFppfOver.toScheme B S hS).map
-    (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.1 ≫
+    (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.hom ≫
       eqToHom (chosenBase_eq B S hS p y))
 
 /-- Morphisms that preserve the closed points of their complete local bases. -/
@@ -428,9 +428,9 @@ public def IsLocalBaseMap {x y : CompleteLocalObjectsFull B S hS p}
 /-- The identity induces the identity of complete local bases. -/
 public theorem baseMap_id (x : CompleteLocalObjectsFull B S hS p) :
     baseMap B S hS p (𝟙 x) = 𝟙 _ := by
-  show (BigFppfOver.toScheme B S hS).map
+  change (BigFppfOver.toScheme B S hS).map
     (eqToHom (chosenBase_eq B S hS p x).symm ≫
-      p.map (𝟙 x.1) ≫ eqToHom (chosenBase_eq B S hS p x)) = 𝟙 _
+      p.map (𝟙 x.obj) ≫ eqToHom (chosenBase_eq B S hS p x)) = 𝟙 _
   simp
 
 /-- The induced map of complete local bases is compatible with composition. -/
@@ -438,14 +438,14 @@ public theorem baseMap_comp {x y z : CompleteLocalObjectsFull B S hS p}
     (f : x ⟶ y) (g : y ⟶ z) :
     baseMap B S hS p (f ≫ g) =
       baseMap B S hS p f ≫ baseMap B S hS p g := by
-  show (BigFppfOver.toScheme B S hS).map
+  change (BigFppfOver.toScheme B S hS).map
       (eqToHom (chosenBase_eq B S hS p x).symm ≫
-        p.map (f.1 ≫ g.1) ≫ eqToHom (chosenBase_eq B S hS p z)) =
+        p.map (f.hom ≫ g.hom) ≫ eqToHom (chosenBase_eq B S hS p z)) =
     (BigFppfOver.toScheme B S hS).map
-      (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.1 ≫
+      (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.hom ≫
         eqToHom (chosenBase_eq B S hS p y)) ≫
     (BigFppfOver.toScheme B S hS).map
-      (eqToHom (chosenBase_eq B S hS p y).symm ≫ p.map g.1 ≫
+      (eqToHom (chosenBase_eq B S hS p y).symm ≫ p.map g.hom ≫
         eqToHom (chosenBase_eq B S hS p z))
   simp only [← Functor.map_comp]
   simp [Category.assoc]
@@ -477,12 +477,12 @@ The maps to the original objects are Cartesian, commute with the transitions,
 and are natural for morphisms in the full subcategory. -/
 public def IsApproximationFunctor
     (G : CompleteLocalObjects B S hS p ⥤ FormalObject B S hS p) : Prop :=
-  ∃ (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.1),
+  ∃ (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.obj),
     ∃ (hbase : ∀ x, (G.obj x).base = chosenBase B S hS p x.obj),
     (∀ x n, p.IsCartesian (p.map (r x n)) (r x n)) ∧
     (∀ x n, (G.obj x).transition n ≫ r x (n + 1) = r x n) ∧
     (∀ (x y : CompleteLocalObjects B S hS p) (f : x ⟶ y) (n : ℕ),
-      (G.map f).app n ≫ r y n = r x n ≫ f.1.1) ∧
+      (G.map f).app n ≫ r y n = r x n ≫ f.hom.hom) ∧
     (∀ x n,
       (BigFppfOver.toScheme B S hS).map
           (eqToHom ((G.obj x).level_eq n).symm ≫ p.map (r x n) ≫
@@ -578,7 +578,7 @@ public noncomputable def restrictionLevel
 /-- The cartesian map from a restriction to the original complete local object. -/
 public noncomputable def restrictionMap
     (hp : p.IsFiberedInGroupoids) (x : CompleteLocalObjectsFull B S hS p) (n : ℕ) :
-    restrictionLevel B S hS p hp x n ⟶ x.1 := by
+    restrictionLevel B S hS p hp x n ⟶ x.obj := by
   letI : p.IsFibered := Functor.IsFiberedInGroupoids.isFibered hp
   exact Functor.IsPreFibered.pullbackMap
     (chosenBase_eq B S hS p x)
@@ -614,7 +614,7 @@ public theorem restrictionToBase_succ (A : FormalBase S)
   apply ObjectProperty.hom_ext
   dsimp only [restrictionToBase, truncationOverSucc,
     truncationOver, baseOver, Over.homMk, ObjectProperty.homMk]
-  show adicThickeningSucc A.R (maximalIdeal A.R) n ≫
+  change adicThickeningSucc A.R (maximalIdeal A.R) n ≫
       adicThickeningι A.R (maximalIdeal A.R) (n + 1) =
     adicThickeningι A.R (maximalIdeal A.R) n
   rw [adicThickeningSucc_ι]
@@ -676,7 +676,7 @@ public noncomputable def restrictionTransitionData
 public noncomputable def restrictionTransition
     (hp : p.IsFiberedInGroupoids) (x : CompleteLocalObjectsFull B S hS p) (n : ℕ) :
     restrictionLevel B S hS p hp x n ⟶ restrictionLevel B S hS p hp x (n + 1) :=
-  (restrictionTransitionData B S hS p hp x n).1
+  (restrictionTransitionData B S hS p hp x n).val
 
 /-- The induced map of complete local bases is a map over `S`. -/
 public theorem baseMap_toS {x y : CompleteLocalObjectsFull B S hS p}
@@ -684,7 +684,7 @@ public theorem baseMap_toS {x y : CompleteLocalObjectsFull B S hS p}
     baseMap B S hS p f ≫ (chosenBase B S hS p y).toS =
       (chosenBase B S hS p x).toS := by
   let e := eqToHom (chosenBase_eq B S hS p x).symm ≫
-      p.map f.1 ≫ eqToHom (chosenBase_eq B S hS p y)
+      p.map f.hom ≫ eqToHom (chosenBase_eq B S hS p y)
   have he := congrArg (fun g ↦ B.inclusion.map g) (Over.w e)
   simpa [e, baseMap, BigFppfOver.toScheme,
     BigFppfOver.forget, baseOver] using he
@@ -806,14 +806,14 @@ public theorem restrictionBaseMap_id (x : CompleteLocalObjectsFull B S hS p)
         rw [baseMap_id]
         rfl) n = 𝟙 _ := by
   let hid : IsLocalBaseMap B S hS p (𝟙 x) := by
-    show baseMap B S hS p (𝟙 x) (closedPoint _) = _
+    change baseMap B S hS p (𝟙 x) (closedPoint _) = _
     rw [baseMap_id]
     rfl
   let : IsLocalHom (baseRingMap B S hS p (𝟙 x)) :=
     baseRingMap_isLocal B S hS p (𝟙 x) hid
   apply Over.OverMorphism.ext
   apply B.inclusion.map_injective
-  show (BigFppfOver.toScheme B S hS).map
+  change (BigFppfOver.toScheme B S hS).map
       (restrictionBaseMap B S hS p (𝟙 x) hid n) = _
   rw [restrictionBaseMap_toScheme]
   simp only [baseRingMap_id, localQuotientMap_id, CommRingCat.ofHom_id, Spec.map_id]
@@ -852,7 +852,7 @@ public theorem restrictionBaseMap_comp
             exact (localBaseMaps B S hS p).comp_mem f g hf hg) n)
   rw [restrictionBaseMap_toScheme, restrictionBaseMap_toScheme,
     restrictionBaseMap_toScheme]
-  show Spec.map (CommRingCat.ofHom
+  change Spec.map (CommRingCat.ofHom
       (localQuotientMap (baseRingMap B S hS p f) n)) ≫
       Spec.map (CommRingCat.ofHom
         (localQuotientMap (baseRingMap B S hS p g) n)) =
@@ -896,7 +896,7 @@ public theorem restrictionBaseMap_succ
       ← RingHom.comp_assoc, htx, ← localQuotientMap_comp_mk fm n,
       ← hty, ← RingHom.comp_assoc]
   refine Over.OverMorphism.ext (B.inclusion.map_injective ?_)
-  show Spec.map (CommRingCat.ofHom tx) ≫
+  change Spec.map (CommRingCat.ofHom tx) ≫
       Spec.map (CommRingCat.ofHom qSucc) =
     Spec.map (CommRingCat.ofHom q) ≫ Spec.map (CommRingCat.ofHom ty)
   rw [← Spec.map_comp, ← Spec.map_comp]
@@ -916,7 +916,7 @@ public theorem restrictionBaseMap_comm
         (chosenContains B S hS p x)
         (fun k ↦ truncationContains B S (chosenBase B S hS p x)
           (chosenContains B S hS p x) k) n ≫
-      (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.1 ≫
+      (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.hom ≫
           eqToHom (chosenBase_eq B S hS p y)) := by
   apply Over.OverMorphism.ext
   apply B.inclusion.map_injective
@@ -924,7 +924,7 @@ public theorem restrictionBaseMap_comm
   let Ay := chosenBase B S hS p y
   let fm := baseRingMap B S hS p f
   let : IsLocalHom fm := baseRingMap_isLocal B S hS p f hf
-  show (BigFppfOver.toScheme B S hS).map
+  change (BigFppfOver.toScheme B S hS).map
       (restrictionBaseMap B S hS p f hf n) ≫
       (BigFppfOver.toScheme B S hS).map
         (restrictionToBase B S hS (chosenBase B S hS p y)
@@ -937,11 +937,11 @@ public theorem restrictionBaseMap_comm
         (fun k ↦ truncationContains B S (chosenBase B S hS p x)
           (chosenContains B S hS p x) k) n) ≫
       (BigFppfOver.toScheme B S hS).map
-        (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.1 ≫
+        (eqToHom (chosenBase_eq B S hS p x).symm ≫ p.map f.hom ≫
           eqToHom (chosenBase_eq B S hS p y))
   rw [restrictionBaseMap_toScheme, restrictionToBase_toScheme,
     restrictionToBase_toScheme]
-  show Spec.map (CommRingCat.ofHom (localQuotientMap fm n)) ≫
+  change Spec.map (CommRingCat.ofHom (localQuotientMap fm n)) ≫
       adicThickeningι Ay.R (maximalIdeal Ay.R) n =
     adicThickeningι Ax.R (maximalIdeal Ax.R) n ≫
       baseMap B S hS p f
@@ -962,7 +962,7 @@ public noncomputable def restrictionArrowData
           restrictionBaseMap B S hS p f hf n ≫
             eqToHom (restrictionLevel_eq B S hS p hp y n).symm ∧
         g ≫ restrictionMap B S hS p hp y n =
-          restrictionMap B S hS p hp x n ≫ f.1} := by
+          restrictionMap B S hS p hp x n ≫ f.hom} := by
   let q := restrictionBaseMap B S hS p f hf n
   let rx := restrictionMap B S hS p hp x n
   let ry := restrictionMap B S hS p hp y n
@@ -970,7 +970,7 @@ public noncomputable def restrictionArrowData
   let hy := restrictionLevel_eq B S hS p hp y n
   let bx := chosenBase_eq B S hS p x
   let bY := chosenBase_eq B S hS p y
-  let fb := eqToHom bx.symm ≫ p.map f.1 ≫ eqToHom bY
+  let fb := eqToHom bx.symm ≫ p.map f.hom ≫ eqToHom bY
   let qbase := eqToHom hx ≫ q ≫ eqToHom hy.symm
   let fx := restrictionToBase B S hS (chosenBase B S hS p x)
     (chosenContains B S hS p x)
@@ -994,7 +994,7 @@ public noncomputable def restrictionArrowData
         (chosenContains B S hS p y) k) n) ry := by
     change p.IsHomLift _ (Functor.IsPreFibered.pullbackMap bY _)
     infer_instance
-  have hcomm : qbase ≫ p.map ry = p.map rx ≫ p.map f.1 := by
+  have hcomm : qbase ≫ p.map ry = p.map rx ≫ p.map f.hom := by
     calc
       qbase ≫ p.map ry = eqToHom hx ≫ q ≫ fy ≫ eqToHom bY.symm := by
         dsimp [qbase]
@@ -1004,12 +1004,12 @@ public noncomputable def restrictionArrowData
         change q ≫ fy = fx ≫ fb at hbase
         simpa [Category.assoc] using
           congrArg (fun z ↦ eqToHom hx ≫ z ≫ eqToHom bY.symm) hbase
-      _ = eqToHom hx ≫ fx ≫ eqToHom bx.symm ≫ p.map f.1 := by
+      _ = eqToHom hx ≫ fx ≫ eqToHom bx.symm ≫ p.map f.hom := by
         simp [fb, Category.assoc]
-      _ = p.map rx ≫ p.map f.1 := by
+      _ = p.map rx ≫ p.map f.hom := by
         rw [IsHomLift.fac' p fx rx]
         simp [Category.assoc]
-  have hex := (hp.unique_lift ry (rx ≫ f.1) qbase
+  have hex := (hp.unique_lift ry (rx ≫ f.hom) qbase
     (by simpa only [Functor.map_comp] using hcomm)).exists
   exact ⟨Classical.choose hex, (Classical.choose_spec hex).1,
     (Classical.choose_spec hex).2⟩
@@ -1031,14 +1031,14 @@ public theorem restrictionArrow_ext
         restrictionBaseMap B S hS p f hf n ≫
           eqToHom (restrictionLevel_eq B S hS p hp y n).symm)
     (hcomp₁ : g₁ ≫ restrictionMap B S hS p hp y n =
-      restrictionMap B S hS p hp x n ≫ f.1)
+      restrictionMap B S hS p hp x n ≫ f.hom)
     (hcomp₂ : g₂ ≫ restrictionMap B S hS p hp y n =
-      restrictionMap B S hS p hp x n ≫ f.1) : g₁ = g₂ := by
+      restrictionMap B S hS p hp x n ≫ f.hom) : g₁ = g₂ := by
   have hcomm : (eqToHom (restrictionLevel_eq B S hS p hp x n) ≫
       restrictionBaseMap B S hS p f hf n ≫
         eqToHom (restrictionLevel_eq B S hS p hp y n).symm) ≫
       p.map (restrictionMap B S hS p hp y n) =
-      p.map (restrictionMap B S hS p hp x n ≫ f.1) := by
+      p.map (restrictionMap B S hS p hp x n ≫ f.hom) := by
     rw [← hbase₁, ← Functor.map_comp, hcomp₁]
   obtain ⟨_, _, huniq⟩ := hp.unique_lift _ _ _ hcomm
   exact (huniq g₁ ⟨hbase₁, hcomp₁⟩).trans (huniq g₂ ⟨hbase₂, hcomp₂⟩).symm
@@ -1063,9 +1063,9 @@ public noncomputable def approximationFunctorData
         transition_lift := fun n ↦
           (restrictionTransitionData B S hS p hp x.obj n).property.1 }
     map := fun {X Y} f ↦
-      { app := fun n ↦ (restrictionArrowData B S hS p hp f.1 f.2 n).1
+      { app := fun n ↦ (restrictionArrowData B S hS p hp f.hom f.property n).val
         naturality := fun n ↦ by
-          let fx := f.1
+          let fx := f.hom
           let Ax := chosenBase B S hS p X.obj
           let Ay := chosenBase B S hS p Y.obj
           let cx : ∀ k, B.Contains (Ax.truncation k) :=
@@ -1080,17 +1080,17 @@ public noncomputable def approximationFunctorData
           let ryNext := restrictionMap B S hS p hp Y.obj (n + 1)
           let sx := truncationOverSucc B S hS Ax cx n
           let sy := truncationOverSucc B S hS Ay cy n
-          let qNext := restrictionBaseMap B S hS p fx f.2 (n + 1)
-          let qNow := restrictionBaseMap B S hS p fx f.2 n
-          let appNow := (restrictionArrowData B S hS p hp fx f.2 n).1
-          let appNext := (restrictionArrowData B S hS p hp fx f.2 (n + 1)).1
+          let qNext := restrictionBaseMap B S hS p fx f.property (n + 1)
+          let qNow := restrictionBaseMap B S hS p fx f.property n
+          let appNow := (restrictionArrowData B S hS p hp fx f.property n).val
+          let appNext := (restrictionArrowData B S hS p hp fx f.property (n + 1)).val
           let hx := restrictionLevel_eq B S hS p hp X.obj n
           let hxNext := restrictionLevel_eq B S hS p hp X.obj (n + 1)
           let hy := restrictionLevel_eq B S hS p hp Y.obj n
           let hyNext := restrictionLevel_eq B S hS p hp Y.obj (n + 1)
           let qLeft := eqToHom hx ≫ (sx ≫ qNext) ≫ eqToHom hyNext.symm
           let qRight := eqToHom hx ≫ (qNow ≫ sy) ≫ eqToHom hyNext.symm
-          have hbaseSq : sx ≫ qNext = qNow ≫ sy := restrictionBaseMap_succ B S hS p fx f.2 n
+          have hbaseSq : sx ≫ qNext = qNow ≫ sy := restrictionBaseMap_succ B S hS p fx f.property n
           have htransX : p.map tx = eqToHom hx ≫ sx ≫ eqToHom hxNext.symm := by
             let : p.IsHomLift sx tx := by
               change p.IsHomLift _ (restrictionTransition B S hS p hp X.obj n)
@@ -1104,10 +1104,10 @@ public noncomputable def approximationFunctorData
                 (restrictionTransitionData B S hS p hp Y.obj n).property.1
             exact IsHomLift.fac' p sy ty
           have happNow : p.map appNow = eqToHom hx ≫ qNow ≫ eqToHom hy.symm :=
-            (restrictionArrowData B S hS p hp fx f.2 n).property.1
+            (restrictionArrowData B S hS p hp fx f.property n).property.1
           have happNext : p.map appNext =
               eqToHom hxNext ≫ qNext ≫ eqToHom hyNext.symm :=
-            (restrictionArrowData B S hS p hp fx f.2 (n + 1)).property.1
+            (restrictionArrowData B S hS p hp fx f.property (n + 1)).property.1
           have hbaseLeft : p.map (tx ≫ appNext) = qLeft := by
             dsimp [qLeft]
             rw [Functor.map_comp, htransX, happNext]
@@ -1116,26 +1116,26 @@ public noncomputable def approximationFunctorData
             dsimp [qRight]
             rw [Functor.map_comp, happNow, htransY]
             simp [Category.assoc]
-          have hcompLeft : (tx ≫ appNext) ≫ ryNext = rx ≫ fx.1 := by
+          have hcompLeft : (tx ≫ appNext) ≫ ryNext = rx ≫ fx.hom := by
             rw [Category.assoc,
-              (restrictionArrowData B S hS p hp fx f.2 (n + 1)).property.2,
+              (restrictionArrowData B S hS p hp fx f.property (n + 1)).property.2,
               ← Category.assoc]
             simpa [tx, restrictionTransition] using
-              congrArg (fun u ↦ u ≫ fx.1)
+              congrArg (fun u ↦ u ≫ fx.hom)
                 (restrictionTransitionData B S hS p hp X.obj n).property.2
-          have hcompRight : (appNow ≫ ty) ≫ ryNext = rx ≫ fx.1 := by
+          have hcompRight : (appNow ≫ ty) ≫ ryNext = rx ≫ fx.hom := by
             rw [Category.assoc, show ty ≫ ryNext = ry by
               simpa [ty, restrictionTransition] using
                 (restrictionTransitionData B S hS p hp Y.obj n).property.2]
-            exact (restrictionArrowData B S hS p hp fx f.2 n).property.2
-          have hcomm : qLeft ≫ p.map ryNext = p.map (rx ≫ fx.1) := by
+            exact (restrictionArrowData B S hS p hp fx f.property n).property.2
+          have hcomm : qLeft ≫ p.map ryNext = p.map (rx ≫ fx.hom) := by
             calc
               qLeft ≫ p.map ryNext = p.map (tx ≫ appNext) ≫ p.map ryNext := by
                 rw [hbaseLeft]
               _ = p.map ((tx ≫ appNext) ≫ ryNext) := by
                 rw [← Functor.map_comp]
-              _ = p.map (rx ≫ fx.1) := by rw [hcompLeft]
-          obtain ⟨t, ht, huniq⟩ := hp.unique_lift ryNext (rx ≫ fx.1) qLeft hcomm
+              _ = p.map (rx ≫ fx.hom) := by rw [hcompLeft]
+          obtain ⟨t, ht, huniq⟩ := hp.unique_lift ryNext (rx ≫ fx.hom) qLeft hcomm
           have hleft := huniq (tx ≫ appNext) ⟨hbaseLeft, hcompLeft⟩
           have hrightBase : p.map (appNow ≫ ty) = qLeft := by
             rw [hbaseRight]
@@ -1153,9 +1153,9 @@ public noncomputable def approximationFunctorData
         rw [baseMap_id]
         rfl
       let d := restrictionArrowData B S hS p hp f hf n
-      change d.1 = 𝟙 _
+      change d.val = 𝟙 _
       apply (restrictionArrow_ext B S hS p hp f hf n
-        (𝟙 (restrictionLevel B S hS p hp x.obj n)) d.1 ?_ d.property.1 ?_
+        (𝟙 (restrictionLevel B S hS p hp x.obj n)) d.val ?_ d.property.1 ?_
         d.property.2).symm
       · rw [restrictionBaseMap_id]
         simp
@@ -1164,34 +1164,34 @@ public noncomputable def approximationFunctorData
       intro x y z f g
       apply FormalObject.Hom.ext
       intro n
-      let a := (restrictionArrowData B S hS p hp f.1 f.2 n).1
-      let b := (restrictionArrowData B S hS p hp g.1 g.2 n).1
-      let d := restrictionArrowData B S hS p hp (f ≫ g).1 (f ≫ g).2 n
-      have hbasea := (restrictionArrowData B S hS p hp f.1 f.2 n).property.1
-      have hbaseb := (restrictionArrowData B S hS p hp g.1 g.2 n).property.1
+      let a := (restrictionArrowData B S hS p hp f.hom f.property n).val
+      let b := (restrictionArrowData B S hS p hp g.hom g.property n).val
+      let d := restrictionArrowData B S hS p hp (f ≫ g).hom (f ≫ g).property n
+      have hbasea := (restrictionArrowData B S hS p hp f.hom f.property n).property.1
+      have hbaseb := (restrictionArrowData B S hS p hp g.hom g.property n).property.1
       have hbase : p.map (a ≫ b) =
           eqToHom (restrictionLevel_eq B S hS p hp x.obj n) ≫
-            restrictionBaseMap B S hS p (f ≫ g).1 (f ≫ g).2 n ≫
+            restrictionBaseMap B S hS p (f ≫ g).hom (f ≫ g).property n ≫
               eqToHom (restrictionLevel_eq B S hS p hp z.obj n).symm := by
         rw [Functor.map_comp, hbasea, hbaseb]
         simpa [Category.assoc] using congrArg
           (fun q ↦ eqToHom (restrictionLevel_eq B S hS p hp x.obj n) ≫ q ≫
             eqToHom (restrictionLevel_eq B S hS p hp z.obj n).symm)
-          (restrictionBaseMap_comp B S hS p f.1 g.1 f.2 g.2 n)
+          (restrictionBaseMap_comp B S hS p f.hom g.hom f.property g.property n)
       have hcomp : (a ≫ b) ≫ restrictionMap B S hS p hp z.obj n =
-          restrictionMap B S hS p hp x.obj n ≫ f.1.1 ≫ g.1.1 := by
+          restrictionMap B S hS p hp x.obj n ≫ f.hom.hom ≫ g.hom.hom := by
         rw [Category.assoc,
-          (restrictionArrowData B S hS p hp g.1 g.2 n).property.2,
+          (restrictionArrowData B S hS p hp g.hom g.property n).property.2,
           ← Category.assoc,
-          (restrictionArrowData B S hS p hp f.1 f.2 n).property.2]
+          (restrictionArrowData B S hS p hp f.hom f.property n).property.2]
         simp only [Category.assoc]
-      change d.1 = a ≫ b
-      exact (restrictionArrow_ext B S hS p hp (f ≫ g).1 (f ≫ g).2 n
-        (a ≫ b) d.1 hbase d.property.1 hcomp d.property.2).symm
+      change d.val = a ≫ b
+      exact (restrictionArrow_ext B S hS p hp (f ≫ g).hom (f ≫ g).property n
+        (a ≫ b) d.val hbase d.property.1 hcomp d.property.2).symm
   }
   refine ⟨G, ?_⟩
   refine ⟨fun x n ↦ ?_, ?_⟩
-  · change restrictionLevel B S hS p hp x.obj n ⟶ x.obj.1
+  · change restrictionLevel B S hS p hp x.obj n ⟶ x.obj.obj
     exact restrictionMap B S hS p hp x.obj n
   refine ⟨fun x ↦ by simp [G], ?_⟩
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -1207,7 +1207,7 @@ public noncomputable def approximationFunctorData
     simpa [G, restrictionTransition] using
       (restrictionTransitionData B S hS p hp x.obj n).property.2
   · intro x y f n
-    simpa [G] using (restrictionArrowData B S hS p hp f.1 f.2 n).property.2
+    simpa [G] using (restrictionArrowData B S hS p hp f.hom f.property n).property.2
   · intro x n
     change (BigFppfOver.toScheme B S hS).map
         (eqToHom ((G.obj x).level_eq n).symm ≫
@@ -1233,7 +1233,7 @@ public noncomputable def approximationFunctorData
 /-- The functor underlying the canonical complete-local-to-formal construction. -/
 public noncomputable abbrev approximationFunctor (hp : p.IsFiberedInGroupoids) :
     CompleteLocalObjects B S hS p ⥤ FormalObject B S hS p :=
-  (approximationFunctorData B S hS p hp).1
+  (approximationFunctorData B S hS p hp).val
 
 end
 

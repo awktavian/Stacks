@@ -75,8 +75,9 @@ theorem classOf_tensorPowModule_add (n m : ℤ) :
   rw [classOf_mul _ _ (isFiniteLocallyFree_tensorPowModule_kZero L n)
     (isFiniteLocallyFree_tensorPowModule_kZero L m)]
   exact (classOf_eq_of_iso (tensorPowModuleAddIso X L n m)
-    (isFiniteLocallyFree_tensorPowModule_kZero L _ |>.of_iso
-      (tensorPowModuleAddIso X L n m).symm)).symm
+    (Stacks.FiniteLocallyFree.IsFiniteLocallyFree.of_iso.{u, u, u}
+      (tensorPowModuleAddIso X L n m).symm
+      (h := isFiniteLocallyFree_tensorPowModule_kZero L _))).symm
 
 /-- **The zeroth tensor power has class one.** -/
 theorem classOf_tensorPowModule_zero : classOf X (tensorPowModule X L 0) = 1 :=
@@ -107,7 +108,7 @@ theorem classOf_tensorPowModule_eq_zpow (n : ℤ) :
 theorem isFiniteLocallyFreeOfRank_one_tensorPowModule (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (R := X.ringCatSheaf)
       (tensorPowModule X L n) 1 :=
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (tensorPowModule X L n) :=
     Stacks.InvertibleBridge.algebraicGeometryIsInvertible_of_stacksIsInvertible
   Stacks.SheafRankOne.isFiniteLocallyFreeOfRank_one_of_isInvertible_scheme X _
@@ -124,7 +125,8 @@ theorem units_map_pullbackRingHom_classOfUnit :
   change pullbackRingHom i (classOf X (tensorPowModule X L 1)) =
     classOf Z (tensorPowModule Z ((Scheme.Modules.pullback i).obj L) 1)
   have hL : Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) L :=
-    (isFiniteLocallyFree_tensorPowModule_kZero L 1).of_iso (tensorPowModuleOneIso X L)
+    Stacks.FiniteLocallyFree.IsFiniteLocallyFree.of_iso.{u, u, u} (tensorPowModuleOneIso X L)
+      (h := isFiniteLocallyFree_tensorPowModule_kZero L 1)
   rw [classOf_eq_of_iso (tensorPowModuleOneIso X L) (isFiniteLocallyFree_tensorPowModule_kZero L 1),
     classOf_eq_of_iso (tensorPowModuleOneIso Z _)
       (isFiniteLocallyFree_tensorPowModule_kZero ((Scheme.Modules.pullback i).obj L) 1),

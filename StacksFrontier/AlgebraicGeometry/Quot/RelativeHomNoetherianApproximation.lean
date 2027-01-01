@@ -120,7 +120,7 @@ theorem exists_stageModel_of_isFinitePresentation (T : BigAffineFppf B (⊤_ Sch
     (f : X ⟶ (schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
     (hf : IsFinitePresentation B _ hZ f.hom) :
     ∃ (j : (Finset (affineRing hZ T))ᵒᵖ) (Xj : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)
-      (fj : Xj ⟶ (stageSystem hZ T).obj j) (k : X.1 ⟶ Xj),
+      (fj : Xj ⟶ (stageSystem hZ T).obj j) (k : X.obj ⟶ Xj),
       IsAlgebraicSpace B _ hZ Xj ∧ IsFinitePresentation B _ hZ fj ∧
       IsPullback k f.hom fj
         (yoneda.map ((BigAffineFppf.inclusion _ _ hZ).map ((finsetStageCone hZ T).π.app j))) := by
@@ -130,20 +130,20 @@ theorem exists_stageModel_of_isFinitePresentation (T : BigAffineFppf B (⊤_ Sch
   have hlimAlg : IsAlgebraicSpace B _ hZ (limit D') :=
     isAlgebraicSpace_of_iso B _ hZ ι.symm
       (isAlgebraicSpace_yoneda B _ hZ ((BigAffineFppf.inclusion _ _ hZ).obj T))
-  let φ : ((schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T)).1 ⟶
+  let φ : ((schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T)).obj ⟶
       limit D' := ι.inv
   have hφfp : IsFinitePresentation B _ hZ (f.hom ≫ φ) := by
     refine isFinitePresentation_of_isPullback' (g' := 𝟙 _) (g := ι.hom)
       (IsPullback.of_horiz_isIso
         ⟨by erw [Category.assoc, ι.inv_hom_id, Category.id_comp]⟩)
-      X.2 X.2 hlimAlg
-      ((schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T)).2 hf
+      X.property X.property hlimAlg
+      ((schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T)).property hf
   obtain ⟨i, Yi, hYi, hYifp, ⟨e⟩⟩ :=
     exists_model_of_finitePresentation_of_siteContainsBaseChangeLimits B _ hZ hZ D'
       (stageSystem_isAlgebraicSpace hZ T) (stageSystem_isAffineHom hZ T)
       (stageSystem_isQuasiCompactSpace hZ T) (stageSystem_isAbsolutelyQuasiSeparated hZ T)
-      (stageSystem_siteContainsBaseChangeLimits hZ T) hlimAlg (Over.mk (f.hom ≫ φ)) X.2 hφfp
-  let a : X.1 ⟶ Yi.left := e.hom.left ≫ pullback.fst Yi.hom (limit.π D' i)
+      (stageSystem_siteContainsBaseChangeLimits hZ T) hlimAlg (Over.mk (f.hom ≫ φ)) X.property hφfp
+  let a : X.obj ⟶ Yi.left := e.hom.left ≫ pullback.fst Yi.hom (limit.π D' i)
   have hw : e.hom.left ≫ pullback.snd Yi.hom (limit.π D' i) = f.hom ≫ φ := Over.w e.hom
   have hsqi : IsPullback a (f.hom ≫ φ) Yi.hom (limit.π D' i) := by
     refine IsPullback.of_iso_pullback (CommSq.mk ?_) ((Over.forget _).mapIso e) rfl hw
@@ -154,7 +154,7 @@ theorem exists_stageModel_of_isFinitePresentation (T : BigAffineFppf B (⊤_ Sch
     stageLimitIso_inv_π hZ T i
   refine ⟨i, Yi.left, Yi.hom, a, hYi, hYifp, ?_⟩
   have : IsIso φ := Iso.isIso_inv ι
-  have h₁ : IsPullback (𝟙 X.1) f.hom (f.hom ≫ φ) φ :=
+  have h₁ : IsPullback (𝟙 X.obj) f.hom (f.hom ≫ φ) φ :=
     IsPullback.of_horiz_isIso ⟨by simp⟩
   have h₂ := h₁.paste_horiz hsqi
   rw [Category.id_comp, hb] at h₂
@@ -181,13 +181,13 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_stages
       ∀ (v : HomSituation B (⊤_ Scheme.{u}) hZ),
         v.base = (schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T₀) →
         IsFinitePresentation B _ hZ v.f.hom → v.F.IsFinitePresentationOnSite →
-        v.G.IsFinitePresentationOnSite → IsFlatOver B _ hZ v.X.2 v.f.hom v.G →
+        v.G.IsFinitePresentationOnSite → IsFlatOver B _ hZ v.X.property v.f.hom v.G →
         HasProperSupportOver v.f v.G →
         v.IsAffineFinitePresentationAlgebraicSpaceOverBase (modulePushforwardCoherence B _ hZ))
     (T : BigAffineFppf B (⊤_ Scheme.{u}) hZ) (u : HomSituation B (⊤_ Scheme.{u}) hZ)
     (eY : u.base ≅ (schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
     (hf : IsFinitePresentation B _ hZ u.f.hom) (hF : u.F.IsFinitePresentationOnSite)
-    (hG : u.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B _ hZ u.X.2 u.f.hom u.G)
+    (hG : u.G.IsFinitePresentationOnSite) (hflat : IsFlatOver B _ hZ u.X.property u.f.hom u.G)
     (hproper : HasProperSupportOver u.f u.G) :
     u.IsAffineFinitePresentationAlgebraicSpaceOverBase (modulePushforwardCoherence B _ hZ) := by
   classical
@@ -197,8 +197,8 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_stages
   have hc : IsLimit ((BigAffineFppf.toScheme _ _ hZ).mapCone c) := isLimit_finsetStageCone hZ T
   obtain ⟨j, Xj, fj, k, hXj, hfj, hP⟩ :=
     exists_stageModel_of_isFinitePresentation hZ T (u.f ≫ eY.hom)
-      (isFinitePresentation_comp_iso u.X.2 u.base.2
-        ((schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T)).2 u.f.hom
+      (isFinitePresentation_comp_iso u.X.property u.base.property
+        ((schemeSpaceFunctor B _ hZ).obj ((BigAffineFppf.inclusion _ _ hZ).obj T)).property u.f.hom
         ((ObjectProperty.ι _).mapIso eY) hf)
   let D₀ : CoherentSituation B (⊤_ Scheme.{u}) hZ :=
     { X := ⟨Xj, hXj⟩
@@ -227,7 +227,7 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_stages
     isFinitePresentationOnSite_modulePullback B _ hZ _ _ hF
   have hG' : G'.IsFinitePresentationOnSite :=
     isFinitePresentationOnSite_modulePullback B _ hZ _ _ hG
-  have hG'flat : IsFlatOver B _ hZ (D₀.space cT.pt).2 (D₀.projection cT.pt).hom G' :=
+  have hG'flat : IsFlatOver B _ hZ (D₀.space cT.pt).property (D₀.projection cT.pt).hom G' :=
     isFlatOver_modulePullback_of_isFinitePresentationOnSite B _ hZ hψinv u.G hG hflat
   have hG'proper : HasProperSupportOver (D₀.projection cT.pt) G' :=
     hproper.of_isPullback hψinv hG
@@ -259,7 +259,7 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_stages
   have hGm : Gm.IsFinitePresentationOnSite :=
     isFinitePresentationOnSite_modulePullback B _ hZ _ _ hQG
   have hsqm := isPullback_baseChangeMap D₀.f (sys.map (IsCofiltered.minToRight kF jG))
-  have hGmflat : IsFlatOver B _ hZ (D₀.space Tm).2 (D₀.projection Tm).hom Gm :=
+  have hGmflat : IsFlatOver B _ hZ (D₀.space Tm).property (D₀.projection Tm).hom Gm :=
     isFlatOver_of_isPullback_of_comp hsqm QG hQG (D₀.relativeMap (sys.map eG))
       (D₀.relativeMap (sys.map eGm)) (D₀.relativeMap_map_comp sys _ eG) hjG.1
   have hGmproper : HasProperSupportOver (D₀.projection Tm) Gm :=
@@ -287,12 +287,12 @@ theorem isAffineFinitePresentationAlgebraicSpaceOverBase_of_stages
   have he₁ : e.hom ≫ (um.baseChangedSituation gm).f = u.f := sqm.isoIsPullback_hom_snd _ _ _
   have he₂ : e.hom ≫ um.baseChangedSourceProjection gm = ψ.hom ≫ D₀.relativeMap (cT.π.app m) :=
     sqm.isoIsPullback_hom_fst _ _ _
-  let ιψ : ∀ M : Modules.{u, u} B _ hZ u.X.1 u.X.2,
+  let ιψ : ∀ M : Modules.{u, u} B _ hZ u.X.obj u.X.property,
       M ≅ (modulePullback B _ hZ ψ.hom).obj ((modulePullback B _ hZ ψ.inv).obj M) := fun M =>
     ((modulePullbackIdIso B _ hZ u.X).app M).symm ≪≫
       pullbackComparison B _ hZ ψ.hom ψ.inv (𝟙 _) ψ.hom_inv_id M
-  let τ : ∀ {k' : Over j} (ek : m ⟶ k') (Q : Modules.{u, u} B _ hZ (D₀.space (sys.obj k')).1
-      (D₀.space (sys.obj k')).2) (M : Modules.{u, u} B _ hZ u.X.1 u.X.2),
+  let τ : ∀ {k' : Over j} (ek : m ⟶ k') (Q : Modules.{u, u} B _ hZ (D₀.space (sys.obj k')).obj
+      (D₀.space (sys.obj k')).property) (M : Modules.{u, u} B _ hZ u.X.obj u.X.property),
       ((modulePullback B _ hZ ψ.inv).obj M ≅
         (modulePullback B _ hZ (D₀.relativeMap (cT.π.app k'))).obj Q) →
       (M ≅ (modulePullback B _ hZ e.hom).obj ((modulePullback B _ hZ

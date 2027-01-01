@@ -78,12 +78,15 @@ The attribute is `local`, so no global instance is declared.
 * [Stacks Project, Tag 0720](https://stacks.math.columbia.edu/tag/0720)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.quasicoherentSheaves_isWeakSerreClass_schemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 

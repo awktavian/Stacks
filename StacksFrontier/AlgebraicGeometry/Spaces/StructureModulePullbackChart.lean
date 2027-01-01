@@ -101,9 +101,9 @@ section of the direct image of `F` over `V` attached to a section `s` of `G` by 
 of sections along `f`, read as a section over `V ×_Y X`, is the value at `s` of the component of
 `ξ` at the chart diagram of the base-changed chart. -/
 theorem chartRanIso_hom_app_moduleFMapSection (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (ξ : ModuleFMap B S hS f F G)
-    (V : SmallEtale B S hS Y.1) (s : G.val.obj (op V)) :
+    (hf : yoneda.relativelyRepresentable f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (ξ : ModuleFMap B S hS f F G)
+    (V : SmallEtale B S hS Y.obj) (s : G.val.obj (op V)) :
     ((smallEtaleDirectImageRanIso B S hS f ≪≫ chartRanIso B S hS f hf).hom.app
           (moduleSetSheaf B S hS X F)).hom.app (op V)
         (moduleFMapSection B S hS f F G ξ V s) =
@@ -127,8 +127,8 @@ theorem chartRanIso_hom_app_moduleFMapSection (f : X ⟶ Y)
 along `f` by the chartwise universal property of [Stacks Project, Tag 03LU] acts on sections by
 `AlgebraicGeometry.Space.moduleFMapSection`. -/
 theorem modulePushforwardHomEquiv_symm_val_app_apply (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (ξ : ModuleFMap B S hS f F G) (V : (SmallEtale B S hS Y.1)ᵒᵖ) (s : G.val.obj V) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (ξ : ModuleFMap B S hS f F G) (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (s : G.val.obj V) :
     (((modulePushforwardHomEquiv B S hS f F G).symm ξ).val.app V).hom s =
       moduleFMapSection B S hS f F G ξ V.unop s :=
   rfl
@@ -138,7 +138,7 @@ two direct images of modules, is the structure map of base change of étale sche
 sections over an étale scheme chart `V` of `Y` both are pullback of regular functions along the
 cartesian projection `V ×_Y X ⟶ V`. -/
 theorem modulePushforwardChartIso_structureModuleFMap_app (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1)
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj)
     (z : (structureRingSheaf B S hS Y).obj.obj (op V)) :
     (((modulePushforwardChartIso B S hS f hf).hom.app
             (SheafOfModules.unit (structureRingSheaf B S hS X))).val.app (op V)).hom

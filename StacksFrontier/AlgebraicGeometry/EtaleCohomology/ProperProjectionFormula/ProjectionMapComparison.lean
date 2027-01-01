@@ -22,6 +22,10 @@ equivalences; in particular one is invertible exactly when the other is.
 * `Stacks.EtaleCohomology.isIso_etalePushforwardProjectionMap_iff`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry

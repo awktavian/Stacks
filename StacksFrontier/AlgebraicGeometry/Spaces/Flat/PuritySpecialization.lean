@@ -95,8 +95,8 @@ of schemes — which for a morphism locally of finite type is the relative assas
 comparison is
 `AlgebraicGeometry.Space.isRelativeWeaklyAssociatedPoint_iff_mem_relativeWeaklyAssociatedPoints`,
 in `StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/`
-`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/RepresentedFibreComparison.lean`, and it is *proved* there — see the implementation notes
-below.
+`RepresentedFibreComparison.lean`,
+and it is *proved* there — see the implementation notes below.
 
 It is *not* the comparison of `AlgebraicGeometry.Scheme.Modules` of a scheme of the site with
 `AlgebraicGeometry.Space.Modules` of the algebraic space it represents that is missing, as this
@@ -138,7 +138,8 @@ With those, the comparison is proved for an arbitrary morphism of the site and a
 module, as
 `AlgebraicGeometry.Space.isRelativeWeaklyAssociatedPoint_iff_mem_relativeWeaklyAssociatedPoints`
 of `StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/`
-`StacksFrontier/AlgebraicGeometry/Divisors/MorphismWeaklyAssociated/RepresentedFibreComparison.lean`: neither affineness of the source scheme nor local finiteness
+`RepresentedFibreComparison.lean`:
+neither affineness of the source scheme nor local finiteness
 of the type of the morphism is required, the quasi-coherence of the restriction of the module to
 a fibre being Stacks 03GA along an arbitrary morphism of algebraic spaces.
 
@@ -214,36 +215,36 @@ specializes to a point of `WeakAss_{V/Y}(φ^*F)` lying over `s`.
 
 This is the schemes-level statement of Stacks 05L3 read through the relative weak assassin of
 Stacks 0CV0; see the implementation notes of this file. -/
-def ChartPurityCriterion (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+def ChartPurityCriterion (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] [SheafOfModules.IsFiniteTypeOnSite F]
-    (s : points B S hS Y.1) : Prop :=
+    (s : points B S hS Y.obj) : Prop :=
   IsLocallyOfFiniteType B S hS f.hom →
-    (∀ t : points B S hS X.1, pointsMap B S hS X.1 f.hom t = s → IsFlatAt B S hS f.hom t) →
-      ∀ V : AlgebraicSpaces B S hS, (∃ T : BigFppfOver B S hS, Nonempty (yoneda.obj T ≅ V.1)) →
+    (∀ t : points B S hS X.obj, pointsMap B S hS X.obj f.hom t = s → IsFlatAt B S hS f.hom t) →
+      ∀ V : AlgebraicSpaces B S hS, (∃ T : BigFppfOver B S hS, Nonempty (yoneda.obj T ≅ V.obj)) →
         ∀ φ : V ⟶ X, IsEtale B S hS φ.hom →
-          ∀ u' w : points B S hS V.1,
+          ∀ u' w : points B S hS V.obj,
             IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f)
               ((modulePullback B S hS φ).obj F) u' →
-            u' ⤳ w → pointsMap B S hS V.1 (φ ≫ f).hom w = s →
-              ∃ v : points B S hS V.1, u' ⤳ v ∧
-                pointsMap B S hS V.1 (φ ≫ f).hom v = s ∧
+            u' ⤳ w → pointsMap B S hS V.obj (φ ≫ f).hom w = s →
+              ∃ v : points B S hS V.obj, u' ⤳ v ∧
+                pointsMap B S hS V.obj (φ ≫ f).hom v = s ∧
                 IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f)
                   ((modulePullback B S hS φ).obj F) v
 
 /-- **The conclusion of the criterion for purity of Stacks 05L3 on an étale scheme chart.**
 This is `AlgebraicGeometry.Space.ChartPurityCriterion` with its hypotheses stripped off, and it
 is all that the descent of the criterion from the chart to the algebraic space consumes. -/
-def ChartPuritySpecialization (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+def ChartPuritySpecialization (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] [SheafOfModules.IsFiniteTypeOnSite F]
-    (s : points B S hS Y.1) : Prop :=
-  ∀ V : AlgebraicSpaces B S hS, (∃ T : BigFppfOver B S hS, Nonempty (yoneda.obj T ≅ V.1)) →
+    (s : points B S hS Y.obj) : Prop :=
+  ∀ V : AlgebraicSpaces B S hS, (∃ T : BigFppfOver B S hS, Nonempty (yoneda.obj T ≅ V.obj)) →
     ∀ φ : V ⟶ X, IsEtale B S hS φ.hom →
-      ∀ u' w : points B S hS V.1,
+      ∀ u' w : points B S hS V.obj,
         IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f)
           ((modulePullback B S hS φ).obj F) u' →
-        u' ⤳ w → pointsMap B S hS V.1 (φ ≫ f).hom w = s →
-          ∃ v : points B S hS V.1, u' ⤳ v ∧
-            pointsMap B S hS V.1 (φ ≫ f).hom v = s ∧
+        u' ⤳ w → pointsMap B S hS V.obj (φ ≫ f).hom w = s →
+          ∃ v : points B S hS V.obj, u' ⤳ v ∧
+            pointsMap B S hS V.obj (φ ≫ f).hom v = s ∧
             IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f)
               ((modulePullback B S hS φ).obj F) v
 
@@ -254,12 +255,12 @@ fibre, which is what the source of Stacks 0CW1 — and the schemes-level stateme
 Stacks 05L3 it rests on — assumes.
 
 See the section of the module docstring on the two flatness conditions. -/
-def ChartPurityCriterionFlatOver (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+def ChartPurityCriterionFlatOver (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] [SheafOfModules.IsFiniteTypeOnSite F]
-    (s : points B S hS Y.1) : Prop :=
+    (s : points B S hS Y.obj) : Prop :=
   IsLocallyOfFiniteType B S hS f.hom →
-    (∀ t : points B S hS X.1, pointsMap B S hS X.1 f.hom t = s →
-        IsFlatOverAtPoint B S hS X.2 f.hom F t) →
+    (∀ t : points B S hS X.obj, pointsMap B S hS X.obj f.hom t = s →
+        IsFlatOverAtPoint B S hS X.property f.hom F t) →
       ChartPuritySpecialization B S hS f F s
 
 /-- **The descent of the criterion for purity from an étale scheme chart to the algebraic
@@ -277,38 +278,38 @@ an étale morphism (Stacks 0CUZ), so `u'` lies in `WeakAss_{V/Y}(φ^*F)`; the gr
 produces a specialization `u' ⤳ v` with `v` in `WeakAss_{V/Y}(φ^*F)` over `s`, and its image
 `φ(v)` is the required point, the map on points being continuous. -/
 theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_of_chart
-    (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.1)
+    (f : X ⟶ Y) (hXdec : IsDecentSpace B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.obj)
     (htail : ChartPuritySpecialization B S hS f F s)
-    {x' : points B S hS X.1} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
-    (hmeets : ∃ t : points B S hS X.1, x' ⤳ t ∧ pointsMap B S hS X.1 f.hom t = s) :
-    ∃ x : points B S hS X.1, x' ⤳ x ∧ pointsMap B S hS X.1 f.hom x = s ∧
+    {x' : points B S hS X.obj} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
+    (hmeets : ∃ t : points B S hS X.obj, x' ⤳ t ∧ pointsMap B S hS X.obj f.hom t = s) :
+    ∃ x : points B S hS X.obj, x' ⤳ x ∧ pointsMap B S hS X.obj f.hom x = s ∧
       IsRelativeWeaklyAssociatedPoint B S hS f F x := by
   obtain ⟨t, hspec, hts⟩ := hmeets
-  obtain ⟨U, a, u, ha, hau, -, -⟩ := exists_etale_scheme_chart_through_point B S hS X.2
-    (𝟙 X.1) (isEtale_id B S hS X.1) t
+  obtain ⟨U, a, u, ha, hau, -, -⟩ := exists_etale_scheme_chart_through_point B S hS X.property
+    (𝟙 X.obj) (isEtale_id B S hS X.obj) t
   set V : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
   set φ : V ⟶ X := ObjectProperty.homMk a
   have hφhom : φ.hom = a := rfl
   have hφ : IsEtale B S hS φ.hom := hφhom ▸ ha
   -- Lift the specialization `x' ⤳ t` to the chart, by decency.
-  obtain ⟨u', hu'spec, hu'x⟩ := exists_specialization_lift_of_isDecentSpace B S hS X.1 X.2
+  obtain ⟨u', hu'spec, hu'x⟩ := exists_specialization_lift_of_isDecentSpace B S hS X.obj X.property
     hXdec t x' hspec U a ((isEtale_iff_presheaf_of_yoneda B S hS a).1 ha) u hau
   -- The relative weak assassin is the preimage of the relative weak assassin on the chart.
   have hu' : IsRelativeWeaklyAssociatedPoint B S hS (φ ≫ f)
       ((modulePullback B S hS φ).obj F) u' :=
     (isRelativeWeaklyAssociatedPoint_modulePullback_iff B S hS φ hφ f F u').2 (by
       rw [hφhom, hu'x]; exact hx')
-  have hcomp : ∀ w : points B S hS V.1, pointsMap B S hS V.1 (φ ≫ f).hom w =
-      pointsMap B S hS X.1 f.hom (pointsMap B S hS V.1 φ.hom w) := by
+  have hcomp : ∀ w : points B S hS V.obj, pointsMap B S hS V.obj (φ ≫ f).hom w =
+      pointsMap B S hS X.obj f.hom (pointsMap B S hS V.obj φ.hom w) := by
     intro w
     rw [show (φ ≫ f).hom = φ.hom ≫ f.hom from rfl, pointsMap_comp]
     rfl
-  have hus : pointsMap B S hS V.1 (φ ≫ f).hom u = s := by
+  have hus : pointsMap B S hS V.obj (φ ≫ f).hom u = s := by
     rw [hcomp u, hφhom, hau]; exact hts
   obtain ⟨v, hv1, hv2, hv3⟩ := htail V ⟨U, ⟨Iso.refl _⟩⟩ φ hφ u' u hu' hu'spec hus
-  refine ⟨pointsMap B S hS V.1 φ.hom v, ?_, ?_, ?_⟩
+  refine ⟨pointsMap B S hS V.obj φ.hom v, ?_, ?_, ?_⟩
   · have := hv1.map (continuous_pointsMap B S hS φ.hom)
     rwa [hφhom, hu'x] at this
   · rw [← hcomp v]; exact hv2
@@ -347,15 +348,15 @@ Stacks 0CW1 is registered on
 of `StacksFrontier/AlgebraicGeometry/Spaces/Flat/PuritySchemeBase.lean`, which is the source's own
 statement — base a scheme of the site, flatness on the module — and is unconditional. -/
 theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre (f : X ⟶ Y)
-    (hXdec : IsDecentSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.1)
-    (hflat : ∀ t : points B S hS X.1, pointsMap B S hS X.1 f.hom t = s →
+    (hXdec : IsDecentSpace B S hS X.obj) (hf : IsLocallyOfFiniteType B S hS f.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.obj)
+    (hflat : ∀ t : points B S hS X.obj, pointsMap B S hS X.obj f.hom t = s →
       IsFlatAt B S hS f.hom t)
     (hchart : ChartPurityCriterion B S hS f F s)
-    {x' : points B S hS X.1} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
-    (hmeets : ∃ t : points B S hS X.1, x' ⤳ t ∧ pointsMap B S hS X.1 f.hom t = s) :
-    ∃ x : points B S hS X.1, x' ⤳ x ∧ pointsMap B S hS X.1 f.hom x = s ∧
+    {x' : points B S hS X.obj} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
+    (hmeets : ∃ t : points B S hS X.obj, x' ⤳ t ∧ pointsMap B S hS X.obj f.hom t = s) :
+    ∃ x : points B S hS X.obj, x' ⤳ x ∧ pointsMap B S hS X.obj f.hom x = s ∧
       IsRelativeWeaklyAssociatedPoint B S hS f F x :=
   exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_of_chart B S hS f
     hXdec F s (hchart hf hflat) hx' hmeets
@@ -393,15 +394,15 @@ statement — base a scheme of the site — and is unconditional; there the crit
 because an affine étale chart over a represented base makes the comparison of the two relative
 weak assassins provable. -/
 theorem exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_of_isFlatOver (f : X ⟶ Y)
-    (hXdec : IsDecentSpace B S hS X.1) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.1)
-    (hflat : ∀ t : points B S hS X.1, pointsMap B S hS X.1 f.hom t = s →
-      IsFlatOverAtPoint B S hS X.2 f.hom F t)
+    (hXdec : IsDecentSpace B S hS X.obj) (hf : IsLocallyOfFiniteType B S hS f.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    [SheafOfModules.IsFiniteTypeOnSite F] (s : points B S hS Y.obj)
+    (hflat : ∀ t : points B S hS X.obj, pointsMap B S hS X.obj f.hom t = s →
+      IsFlatOverAtPoint B S hS X.property f.hom F t)
     (hchart : ChartPurityCriterionFlatOver B S hS f F s)
-    {x' : points B S hS X.1} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
-    (hmeets : ∃ t : points B S hS X.1, x' ⤳ t ∧ pointsMap B S hS X.1 f.hom t = s) :
-    ∃ x : points B S hS X.1, x' ⤳ x ∧ pointsMap B S hS X.1 f.hom x = s ∧
+    {x' : points B S hS X.obj} (hx' : IsRelativeWeaklyAssociatedPoint B S hS f F x')
+    (hmeets : ∃ t : points B S hS X.obj, x' ⤳ t ∧ pointsMap B S hS X.obj f.hom t = s) :
+    ∃ x : points B S hS X.obj, x' ⤳ x ∧ pointsMap B S hS X.obj f.hom x = s ∧
       IsRelativeWeaklyAssociatedPoint B S hS f F x :=
   exists_specializes_isRelativeWeaklyAssociatedPoint_fibre_of_chart B S hS f
     hXdec F s (hchart hf hflat) hx' hmeets

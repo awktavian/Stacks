@@ -81,6 +81,9 @@ of those functors on the test schemes over `B`.
 * [Stacks Project, Tag 082M](https://stacks.math.columbia.edu/tag/082M)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -99,9 +102,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 subobject of `F_T` recording a quotient: quasi-coherence, flatness over the test scheme, finite
 presentation, and support proper over the test scheme. -/
 def QuotSituation.IsQuotModule (D : QuotSituation B S hS) (T : SchemesOver D.Y)
-    (Q : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) : Prop :=
+    (Q : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) : Prop :=
   Q.IsQuasicoherentOnSite ∧
-    IsFlatOver B S hS (D.space T).2 (D.projection T).hom Q ∧
+    IsFlatOver B S hS (D.space T).property (D.projection T).hom Q ∧
       Q.IsFinitePresentationOnSite ∧ D.IsProperlySupportedOver T Q
 
 /-- A subobject of `F_T` lies in `Quot_{F/X/B}(T)` exactly when the quotient of `F_T` by it
@@ -113,10 +116,10 @@ theorem QuotSituation.mem_properlySupportedQuotients_iff (D : QuotSituation B S 
 
 /-- The four conditions of Stacks 09TR are invariant under an isomorphism of modules. -/
 theorem QuotSituation.IsQuotModule.of_iso {D : QuotSituation B S hS} {T : SchemesOver D.Y}
-    {Q Q' : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (e : Q ≅ Q')
+    {Q Q' : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (e : Q ≅ Q')
     (h : D.IsQuotModule T Q) : D.IsQuotModule T Q' :=
   ⟨SheafOfModules.IsQuasicoherentOnSite.of_iso e h.1,
-    IsFlatOver.of_iso B S hS (D.space T).2 e h.2.1,
+    IsFlatOver.of_iso B S hS (D.space T).property e h.2.1,
     SheafOfModules.IsFinitePresentationOnSite.of_iso e h.2.2.1,
     D.isProperlySupportedOver_of_iso e h.2.2.2⟩
 
@@ -143,7 +146,7 @@ structure QuotPushforwardSituation (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
   /-- The morphism is a morphism over the base. -/
   comp : π ≫ structureY = structureX
   /-- The module on the source. -/
-  F : Modules.{u, u} B S hS X.1 X.2
+  F : Modules.{u, u} B S hS X.obj X.property
   /-- It is quasi-coherent (Stacks 03G9). -/
   quasicoherent : F.IsQuasicoherentOnSite
   /-- The morphism is affine. -/
@@ -177,7 +180,7 @@ def sourceSituation : QuotSituation B S hS where
 
 /-- The direct image `G = π_*F`, the module whose Quot functor is the target of the morphism of
 Stacks 0DP1. -/
-def pushforwardModule : Modules.{u, u} B S hS D.Y.1 D.Y.2 :=
+def pushforwardModule : Modules.{u, u} B S hS D.Y.obj D.Y.property :=
   (modulePushforward B S hS D.π).obj D.F
 
 /-- **Stacks 07U8 for the morphism of the situation**: the direct image `G = π_*F` along the
@@ -272,11 +275,14 @@ def pushforwardQuotient (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
 
 /-- The projection of `G_T` onto the direct image of a quotient of `F_T` is an epimorphism, so
 the direct image of a quotient really is a quotient. -/
-instance epi_conjQuotientProjection_pushforward (c : PushforwardComparison D)
+theorem epi_conjQuotientProjection_pushforward (c : PushforwardComparison D)
     (T : SchemesOver D.base) (K : Subobject (D.sourceSituation.baseChangeModule T)) :
     Epi (Functor.conjQuotientProjection (c.iso T) K) :=
   have := c.preservesEpimorphisms T
   Functor.epi_conjQuotientProjection _ _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.QuotPushforwardSituation.epi_conjQuotientProjection_pushforward
 
 /-- **The quotient of `G_T` by the direct image of a quotient is the direct image of that
 quotient**: the quotient of `G_T` by `pushforwardQuotient h c T K` is `π_{T,*}(F_T/K)`. -/
@@ -303,7 +309,8 @@ structure AffinePushforwardQuotInputs (D : QuotPushforwardSituation B S hS)
   four conditions of Stacks 09TR over `T` again satisfies them.  This is the content of the
   morphism of stacks `Coh_{X/B} ⟶ Coh_{Y/B}` on objects. -/
   pushforwardMem : ∀ (T : SchemesOver D.base)
-      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).1 (D.sourceSituation.space T).2),
+      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).obj
+          (D.sourceSituation.space T).property),
     D.sourceSituation.IsQuotModule T Q →
       (D.targetSituation h).IsQuotModule T
         ((modulePushforward B S hS (D.baseChangeOfMap T)).obj Q)
@@ -345,10 +352,10 @@ def quotFunctorMap (h : SchemeTargetAffinePushforwardQuasicoherent B S hS)
     (I : AffinePushforwardQuotInputs D h) :
     D.sourceSituation.quotFunctor ⟶ (D.targetSituation h).quotFunctor where
   app T := ↾fun K ↦
-    ⟨D.pushforwardQuotient h I.comparison T.unop K.1,
-      D.pushforwardQuotient_mem h I T.unop K.1 K.2⟩
+    ⟨D.pushforwardQuotient h I.comparison T.unop K.val,
+      D.pushforwardQuotient_mem h I T.unop K.val K.property⟩
   naturality _ _ m := ConcreteCategory.hom_ext _ _ fun K ↦
-    Subtype.ext (I.pushforwardQuotient_quotientPullback m.unop K.1)
+    Subtype.ext (I.pushforwardQuotient_quotientPullback m.unop K.val)
 
 end QuotPushforwardSituation
 

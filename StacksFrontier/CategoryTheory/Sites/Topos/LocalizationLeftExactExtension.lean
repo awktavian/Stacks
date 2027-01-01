@@ -3,6 +3,7 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Topos.LocalizationOfTopoi
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Equalizers
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Terminal
+public import Mathlib.CategoryTheory.Comma.Presheaf.Basic
 
 /-!
 # Left exact functors out of a localized topos

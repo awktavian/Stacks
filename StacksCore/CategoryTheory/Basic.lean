@@ -41,7 +41,6 @@ add_to_stacks 001C "structure for fully faithful functors, carrying the preimage
 add_to_stacks 001D "predicate for strictly full subcategories"
   ObjectProperty.IsClosedUnderIsomorphisms
 
-set_option backward.isDefEq.respectTransparency false in
 @[stacks 001F]
 lemma CategoryTheory.SingleObj.faithful_mapHom_iff {M N : Type*} [Monoid M] [Monoid N]
     {f : M →* N} : f.toFunctor.Faithful ↔ Function.Injective f :=

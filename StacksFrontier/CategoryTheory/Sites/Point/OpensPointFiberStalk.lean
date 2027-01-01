@@ -85,10 +85,10 @@ def pointFiberStalkInv (F : X.Presheaf C) :
   colimit.desc _
     (Cocone.mk ((pointGrothendieckTopology x).presheafFiber.obj F)
       { app := fun U =>
-          (pointGrothendieckTopology x).toPresheafFiber (unop U).1 ⟨⟨(unop U).2⟩⟩ F
+          (pointGrothendieckTopology x).toPresheafFiber (unop U).val ⟨⟨(unop U).property⟩⟩ F
         naturality := fun _ V g =>
           ((pointGrothendieckTopology x).toPresheafFiber_w
-            ((OpenNhds.inclusion x).map g.unop) ⟨⟨(unop V).2⟩⟩ F).trans
+            ((OpenNhds.inclusion x).map g.unop) ⟨⟨(unop V).property⟩⟩ F).trans
               (Category.comp_id _).symm })
 
 /-- The comparison map of `Opens.pointFiberStalkInv` carries the germ map at `x` to the

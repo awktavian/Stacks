@@ -74,7 +74,7 @@ theorem isIso_globalSections_of_finrank_eq_one
 /-- If `1` is a degree of an invertible module, then some invertible module has degree `1`. -/
 private theorem exists_invertibleCurveDegree_eq_one_of_one_mem_range [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (h : (1 : ℤ) ∈ (invertibleCurveDegreeHom k f hdim).range) :
-    ∃ (M : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M),
+    ∃ (M : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M),
       invertibleCurveDegree k f hdim M = 1 := by
   obtain ⟨c, hc⟩ := h
   exact ⟨_, (Stacks.Picard.picardRepresentative X.toRingedSpace c).property, hc⟩
@@ -112,7 +112,7 @@ theorem exists_invertibleCurveDegree_eq_one_of_gcd (hdim : topologicalKrullDim X
     (hgcd : Finset.univ.gcd (fun i => letI : Algebra k (X.residueField (x i)) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation (x i)).hom.toAlgebra
       Module.finrank k (X.residueField (x i))) = 1) :
-    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       invertibleCurveDegree k f hdim L = 1 := by
   set d : Fin n → ℕ := fun i => let : Algebra k (X.residueField (x i)) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫ X.Γevaluation (x i)).hom.toAlgebra
@@ -148,7 +148,7 @@ extension `H⁰(X, 𝒪_X)/k` divides the degree of every invertible module ([St
 hence divides `1`. -/
 theorem isIso_globalSections_of_invertibleCurveDegree_eq_one
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hdeg : invertibleCurveDegree k f hdim L = 1) :
     IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop) := by
   have : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
@@ -167,11 +167,11 @@ are the image of the degree homomorphism `Pic(X) → ℤ`, a subgroup of `ℤ`; 
 `(2m + 1) + m · (-2) = 1`. -/
 theorem exists_invertibleCurveDegree_eq_one_of_odd [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hodd : Odd (invertibleCurveDegree k f hdim L)) (N : X.Modules)
-    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [hN : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (hNdeg : invertibleCurveDegree k f hdim N = -2) :
-    ∃ (M : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M),
+    ∃ (M : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M),
       invertibleCurveDegree k f hdim M = 1 := by
   obtain ⟨m, hm⟩ := hodd
   set H := (invertibleCurveDegreeHom k f hdim).range

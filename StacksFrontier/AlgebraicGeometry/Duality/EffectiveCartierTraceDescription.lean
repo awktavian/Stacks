@@ -97,22 +97,17 @@ local instance isInvertibleUnitOf (Y : Scheme.{u}) :
       (SheafOfModules.unit (structureSheaf Y.sheaf)) :=
   Stacks.SheafOfModules.isInvertible_unit _ _
 
-/-- The class of the K-injective augmentation of the structure sheaf is invertible: the
-augmentation is a quasi-isomorphism. -/
-instance isIso_Q_map_structureAugmentationOf :
-    IsIso (DerivedCategory.Q.map (structureAugmentationOf X)) := by
-  rw [DerivedCategory.isIso_Q_map_iff_quasiIso]
-  infer_instance
-
 /-- The comparison to the derived internal Hom at the structure sheaf, in both variables, is
 invertible: the structure sheaf is invertible. -/
-instance isIso_strictlyPerfectHomComparison_structure :
+theorem isIso_strictlyPerfectHomComparison_structure :
     IsIso (AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison (siteOf X)
       (Stacks.SheafOfModules.derivedInternalHom X.sheaf) (structureComplexOf X)
       (structureComplexOf X)) :=
   AlgebraicGeometry.RingedSite.strictlyPerfectHomComparison_isIso_of_isInvertible (siteOf X)
     (Stacks.SheafOfModules.derivedInternalHom X.sheaf) 0
     (SheafOfModules.unit (structureSheaf X.sheaf)) (structureComplexOf X)
+
+attribute [local instance] Stacks.Divisors.isIso_strictlyPerfectHomComparison_structure
 
 /-- **The comparison, followed by the identification `R ℰom_{𝒪_X}(𝒪_X, 𝒪_X) ≅ 𝒪_X` that the
 triangle comparison of [Stacks, Tag 08I0] is built from, is evaluation at the unit section.**

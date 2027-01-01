@@ -21,6 +21,9 @@ locally free of rank `r` if and only if every point of `Y` lies in the image of 
   freeness restricts to every chart.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -33,16 +36,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {Y : Algebra
 
 /-- The structure morphism of a chart of a chart, read as a chart of the ambient space, is the
 composite of the two structure morphisms. -/
-theorem chartToSpace_smallEtalePostcomp (V : SmallEtale B S hS Y.1)
-    (A : SmallEtale B S hS (chartSpace B S hS Y V).1) :
+theorem chartToSpace_smallEtalePostcomp (V : SmallEtale B S hS Y.obj)
+    (A : SmallEtale B S hS (chartSpace B S hS Y V).obj) :
     chartToSpace B S hS Y ((smallEtalePostcomp B S hS (chartToSpace B S hS Y V)
         (isEtale_chartToSpace B S hS Y V)).obj A) =
       chartToSpace B S hS (chartSpace B S hS Y V) A ≫ chartToSpace B S hS Y V :=
   rfl
 
 /-- Restricting a module to a chart of a chart is restricting it to the composite chart. -/
-def modulePullbackChartChartIso (V : SmallEtale B S hS Y.1)
-    (A : SmallEtale B S hS (chartSpace B S hS Y V).1)
+def modulePullbackChartChartIso (V : SmallEtale B S hS Y.obj)
+    (A : SmallEtale B S hS (chartSpace B S hS Y V).obj)
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) :
     (modulePullback B S hS (chartToSpace B S hS Y ((smallEtalePostcomp B S hS
         (chartToSpace B S hS Y V) (isEtale_chartToSpace B S hS Y V)).obj A))).obj M ≅
@@ -53,7 +56,7 @@ def modulePullbackChartChartIso (V : SmallEtale B S hS Y.1)
 
 /-- A module whose restriction to the slice at a chart is free has free restriction to the
 chart. -/
-def modulePullbackFreeIsoOfOverIso (V : SmallEtale B S hS Y.1)
+def modulePullbackFreeIsoOfOverIso (V : SmallEtale B S hS Y.obj)
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (I : Type u)
     (e : SheafOfModules.free (R := (structureRingSheaf B S hS Y).over V) I ≅ M.over V) :
     (modulePullback B S hS (chartToSpace B S hS Y V)).obj M ≅
@@ -68,14 +71,14 @@ chart on which `M` restricts to `𝒪^{⊕r}`. -/
 theorem isFiniteLocallyFreeOfIntRank_iff_forall_chart
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (r : ℤ) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank M r ↔
-      ∀ y : points B S hS Y.1, ∃ V : SmallEtale B S hS Y.1,
-        y ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+      ∀ y : points B S hS Y.obj, ∃ V : SmallEtale B S hS Y.obj,
+        y ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
           ∃ n : ℕ, (n : ℤ) = r ∧ Nonempty ((modulePullback B S hS (chartToSpace B S hS Y V)).obj M ≅
             SheafOfModules.free (R := structureRingSheaf B S hS (chartSpace B S hS Y V))
               (ULift.{u} (Fin n))) := by
   constructor
   · rintro ⟨q, hq, hrk⟩ y
-    obtain ⟨k, hk⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS Y.2 q.coversTop y
+    obtain ⟨k, hk⟩ := SmallEtale.exists_mem_range_of_coversTop B S hS Y.property q.coversTop y
     obtain ⟨n, hn, ⟨σ⟩⟩ := hrk k
     refine ⟨q.X k, hk, n, hn, ⟨modulePullbackFreeIsoOfOverIso B S hS (q.X k) M _
       ((SheafOfModules.freeFunctor (R := (structureRingSheaf B S hS Y).over (q.X k))).mapIso
@@ -90,14 +93,14 @@ theorem isFiniteLocallyFreeOfIntRank_iff_forall_chart
 /-- **Finite local freeness restricts to charts.** -/
 theorem isFiniteLocallyFreeOfIntRank_modulePullback_chartToSpace
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (r : ℤ)
-    (hM : SheafOfModules.IsFiniteLocallyFreeOfIntRank M r) (V : SmallEtale B S hS Y.1) :
+    (hM : SheafOfModules.IsFiniteLocallyFreeOfIntRank M r) (V : SmallEtale B S hS Y.obj) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank
       ((modulePullback B S hS (chartToSpace B S hS Y V)).obj M) r := by
   refine (isFiniteLocallyFreeOfIntRank_iff_forall_chart B S hS
     (Y := chartSpace B S hS Y V) _ r).2 fun v => ?_
   obtain ⟨W, hW, n, hn, ⟨e⟩⟩ := (isFiniteLocallyFreeOfIntRank_iff_forall_chart B S hS M r).1 hM
     (pointsMap B S hS _ (chartToSpace B S hS Y V).hom v)
-  obtain ⟨T, h, hvT, hw⟩ := exists_smallEtale_chart_lift B S hS (chartSpace B S hS Y V).2
+  obtain ⟨T, h, hvT, hw⟩ := exists_smallEtale_chart_lift B S hS (chartSpace B S hS Y V).property
     (chartToSpace B S hS Y V).hom W v hW
   have hcomp : chartToSpace B S hS (chartSpace B S hS Y V) T ≫ chartToSpace B S hS Y V =
       representedSpaceMap B S hS h ≫ chartToSpace B S hS Y W :=
@@ -116,8 +119,8 @@ theorem isFiniteLocallyFreeOfIntRank_modulePullback_chartToSpace
 /-- **Finite local freeness on charts covering the space gives finite local freeness.** -/
 theorem isFiniteLocallyFreeOfIntRank_of_forall_chart
     (M : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (r : ℤ)
-    (h : ∀ y : points B S hS Y.1, ∃ V : SmallEtale B S hS Y.1,
-      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+    (h : ∀ y : points B S hS Y.obj, ∃ V : SmallEtale B S hS Y.obj,
+      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
         SheafOfModules.IsFiniteLocallyFreeOfIntRank
           ((modulePullback B S hS (chartToSpace B S hS Y V)).obj M) r) :
     SheafOfModules.IsFiniteLocallyFreeOfIntRank M r := by
@@ -128,7 +131,7 @@ theorem isFiniteLocallyFreeOfIntRank_of_forall_chart
   refine ⟨(smallEtalePostcomp B S hS (chartToSpace B S hS Y V)
     (isEtale_chartToSpace B S hS Y V)).obj A, ⟨a, ?_⟩, n, hn,
     ⟨modulePullbackChartChartIso B S hS V A M ≪≫ e⟩⟩
-  exact pointsMap_comp_apply B S hS A.1.hom V.1.hom a
+  exact pointsMap_comp_apply B S hS A.obj.hom V.obj.hom a
 
 /-- Finite local freeness of an integer rank is invariant under isomorphism. -/
 theorem isFiniteLocallyFreeOfIntRank_of_iso
@@ -145,7 +148,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 the chart of the cohomology of the derived pullback along `f`. -/
 def homologyDerivedPullbackChartIso {X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (a : ℤ)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     (DerivedCategory.homologyFunctor (SheafOfModules.{u}
         (ringedToposStructureRingSheaf B S hS (chartSpace B S hS Y V))) a).obj
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y V ≫ f)).obj E) ≅
@@ -166,8 +169,8 @@ theorem isFiniteLocallyFreeOfIntRank_homology_iff_forall_chart {X : AlgebraicSpa
     SheafOfModules.IsFiniteLocallyFreeOfIntRank ((DerivedCategory.homologyFunctor
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) a).obj
         ((smallEtaleDerivedModulePullback B S hS f).obj E)) r ↔
-      ∀ y : points B S hS Y.1, ∃ V : SmallEtale B S hS Y.1,
-        y ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+      ∀ y : points B S hS Y.obj, ∃ V : SmallEtale B S hS Y.obj,
+        y ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
           SheafOfModules.IsFiniteLocallyFreeOfIntRank ((DerivedCategory.homologyFunctor
             (SheafOfModules.{u}
               (ringedToposStructureRingSheaf B S hS (chartSpace B S hS Y V))) a).obj

@@ -53,7 +53,7 @@ theorem exists_sum_monomials_of_mem_adjoin {ι : Type*} (y : ι → A) (hy : ∀
     fun m => ((P.coeff m : 𝒜 0) : A) * m.prod fun i k => y i ^ k with hterm
   have hdeg : ∀ m : ι →₀ ℕ, term m ∈ 𝒜 (m.sum fun _ k => k) := fun m => by
     simpa only [hterm, zero_add] using
-      SetLike.mul_mem_graded (P.coeff m).2 (finsuppProd_mem 𝒜 y hy m)
+      SetLike.mul_mem_graded (P.coeff m).property (finsuppProd_mem 𝒜 y hy m)
   have hsum : b = ∑ m ∈ P.support, term m := by
     conv_lhs => rw [← hP, P.as_sum, map_sum]
     exact Finset.sum_congr rfl fun m _ => MvPolynomial.aeval_monomial ..

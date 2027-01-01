@@ -38,6 +38,9 @@ This is part (3) of [Stacks, Tag 0CX9] on one chart: `H⁰(RΓ(c, K)) = Γ(c, H�
 * [Stacks Project, Tag 0CX9](https://stacks.math.columbia.edu/tag/0CX9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -46,9 +49,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] enoughInjectives_modules_ringUniverse
   isGrothendieckAbelian_modules_ringUniverse
@@ -59,26 +59,27 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Z : Algeb
 /-- The transpose `i^* H⁰(K) ⟶ F` of `H⁰(π) : H⁰(K) ⟶ H⁰((i_* F)[0]) = i_* F`, for
 `π : K ⟶ (i_* F)[0]`. -/
 abbrev homologyZeroTranspose (i : Z ⟶ X) (K : spaceDerivedCategory B S hS X)
-    (F : Modules.{u, u} B S hS Z.1 Z.2)
+    (F : Modules.{u, u} B S hS Z.obj Z.property)
     (π : K ⟶ (spaceDerivedSingle B S hS X 0).obj ((modulePushforward B S hS i).obj F)) :
     (modulePullback B S hS i).obj ((spaceDerivedHomology B S hS X 0).obj K) ⟶ F :=
   ((modulePullbackAdjunction B S hS i).homEquiv _ _).symm
     ((spaceDerivedHomology B S hS X 0).map π ≫
       ((@DerivedCategory.singleFunctorCompHomologyFunctorIso _ _
-        (modulesAbelianSmallEtale B S hS X.1 X.2) (spaceHasDerivedCategory B S hS X) 0).app
+        (modulesAbelianSmallEtale B S hS X.obj X.property) (spaceHasDerivedCategory B S hS X) 0).app
           ((modulePushforward B S hS i).obj F)).hom)
 
 /-- Over a chart diagram over `i` above `p₀`, functions on the base killed in `Γ(T₀)` are killed on
 the chart of `Z`. -/
-theorem chartDiagramRestrict_appTop_eq_zero {T T₀ : BigFppfOver B S hS} (hX : X.1 ⟶ yoneda.obj T)
-    (hZ : Z.1 ⟶ yoneda.obj T₀) (p₀ : T₀ ⟶ T) (i : Z ⟶ X)
-    (hsq : i.hom ≫ hX = hZ ≫ yoneda.map p₀) (d : ChartDiagram B S hS Z.1 X.1 i.hom)
+theorem chartDiagramRestrict_appTop_eq_zero {T T₀ : BigFppfOver B S hS} (hX : X.obj ⟶ yoneda.obj T)
+    (hZ : Z.obj ⟶ yoneda.obj T₀) (p₀ : T₀ ⟶ T) (i : Z ⟶ X)
+    (hsq : i.hom ≫ hX = hZ ≫ yoneda.map p₀) (d : ChartDiagram B S hS Z.obj X.obj i.hom)
     (a : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
     (ha : a ∈ RingHom.ker (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map p₀)).hom) :
     chartDiagramRestrict B S hS i d
       ((Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map
-        (yoneda.preimage (d.V.1.hom ≫ hX)))).hom a) = 0 := by
-  have heq : d.g ≫ yoneda.preimage (d.V.1.hom ≫ hX) = yoneda.preimage (d.U.1.hom ≫ hZ) ≫ p₀ := by
+        (yoneda.preimage (d.V.obj.hom ≫ hX)))).hom a) = 0 := by
+  have heq : d.g ≫ yoneda.preimage (d.V.obj.hom ≫ hX) = yoneda.preimage (d.U.obj.hom ≫
+      hZ) ≫ p₀ := by
     apply yoneda.map_injective
     rw [Functor.map_comp, Functor.map_comp, yoneda.map_preimage, yoneda.map_preimage,
       ← Category.assoc, ← d.comm, Category.assoc, hsq, Category.assoc]
@@ -90,35 +91,35 @@ theorem chartDiagramRestrict_appTop_eq_zero {T T₀ : BigFppfOver B S hS} (hX : 
 
 /-- **Part (3) of [Stacks, Tag 0CX9] over the charts above one affine chart.** -/
 theorem isIso_homologyZeroTranspose_val_app_of_chart {T T₀ : BigFppfOver B S hS}
-    (hX : X.1 ⟶ yoneda.obj T) (hZ : Z.1 ⟶ yoneda.obj T₀) (p₀ : T₀ ⟶ T) (i : Z ⟶ X)
+    (hX : X.obj ⟶ yoneda.obj T) (hZ : Z.obj ⟶ yoneda.obj T₀) (p₀ : T₀ ⟶ T) (i : Z ⟶ X)
     (hsq : i.hom ≫ hX = hZ ≫ yoneda.map p₀) (hci : IsClosedImmersion B S hS i.hom)
     (haff : IsAffineHom B S hS i.hom) (K : spaceDerivedCategory B S hS X)
-    (hK : spaceQuasicoherentProp B S hS X K) (F : Modules.{u, u} B S hS Z.1 Z.2)
+    (hK : spaceQuasicoherentProp B S hS X K) (F : Modules.{u, u} B S hS Z.obj Z.property)
     (hF : F.IsQuasicoherentOnSite)
     (π : K ⟶ (spaceDerivedSingle B S hS X 0).obj ((modulePushforward B S hS i).obj F))
-    (c : SmallEtale B S hS X.1) (hc : IsAffineChart B S hS X.1 c)
+    (c : SmallEtale B S hS X.obj) (hc : IsAffineChart B S hS X.obj c)
     (hsurj : Function.Surjective ((DerivedCategory.homologyFunctor _ 0).map
         ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O) c).map π)))
+            (smallEtaleRingedSite B S hS X.obj X.property).O) c).map π)))
     (hker : LinearMap.ker ((ModuleCat.restrictScalars (representedAffineCommRingCatHom B S hS
-          (yoneda.preimage (c.1.hom ≫ hX))).hom).map
+          (yoneda.preimage (c.obj.hom ≫ hX))).hom).map
         ((DerivedCategory.homologyFunctor (ModuleCat.{u} ((structurePresheaf B S hS
-            X.1).obj (op c))) 0).map
+            X.obj).obj (op c))) 0).map
           ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
             (Stacks.SheafOfModules.Tensor.ringSheaf
-              (smallEtaleRingedSite B S hS X.1 X.2).O) c).map π))).hom =
+              (smallEtaleRingedSite B S hS X.obj X.property).O) c).map π))).hom =
         RingHom.ker (representedAffineCommRingCatHom B S hS p₀).hom • ⊤)
-    (W : SmallEtale B S hS Z.1) (f : W ⟶ (smallBaseChange B S hS i hci.rep).obj c) :
+    (W : SmallEtale B S hS Z.obj) (f : W ⟶ (smallBaseChange B S hS i hci.rep).obj c) :
     IsIso ((homologyZeroTranspose i K F π).val.app (op W)) := by
-  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O
+  let O := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O
   let N := (modulePushforward B S hS i).obj F
   have hN : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePushforward_isAffineHom _ _ _ i haff F hF
   have hNK : spaceQuasicoherentProp B S hS X ((spaceDerivedSingle B S hS X 0).obj N) :=
-    derivedCategoryB_singleFunctor_obj B S hS X.1 X.2 N hN
+    derivedCategoryB_singleFunctor_obj B S hS X.obj X.property N hN
   let e := (@DerivedCategory.singleFunctorCompHomologyFunctorIso _ _
-    (modulesAbelianSmallEtale B S hS X.1 X.2) (spaceHasDerivedCategory B S hS X) 0).app N
+    (modulesAbelianSmallEtale B S hS X.obj X.property) (spaceHasDerivedCategory B S hS X) 0).app N
   let ψ : (spaceDerivedHomology B S hS X 0).obj K ⟶ N :=
     (spaceDerivedHomology B S hS X 0).map π ≫ e.hom
   let E0 := (Stacks.Cohomology.HypercohomologyEdge.hypercohomologyEdge O c 0).app K
@@ -145,11 +146,11 @@ theorem isIso_homologyZeroTranspose_val_app_of_chart {T T₀ : BigFppfOver B S h
     obtain ⟨z', rfl⟩ := hE1b.2 z
     obtain ⟨w, rfl⟩ := hsurj z'
     exact ⟨E0 w, hnat w⟩
-  let J : Ideal (chartRing B S hS X.1 X.2 c) :=
+  let J : Ideal (chartRing B S hS X.obj X.property c) :=
     (RingHom.ker (representedAffineCommRingCatHom B S hS p₀).hom).map
-      (representedAffineCommRingCatHom B S hS (yoneda.preimage (c.1.hom ≫ hX))).hom
+      (representedAffineCommRingCatHom B S hS (yoneda.preimage (c.obj.hom ≫ hX))).hom
   have hψk : ∀ m, ψ.val.app (op c) m = 0 →
-      m ∈ J • (⊤ : Submodule (chartRing B S hS X.1 X.2 c)
+      m ∈ J • (⊤ : Submodule (chartRing B S hS X.obj X.property c)
         (((spaceDerivedHomology B S hS X 0).obj K).val.obj (op c))) := by
     intro m hm
     obtain ⟨w, rfl⟩ := hE0b.2 m
@@ -169,14 +170,14 @@ theorem isIso_homologyZeroTranspose_val_app_of_chart {T T₀ : BigFppfOver B S h
   let d := smallBaseChangeDiagram i hci.rep c
   have : IsAffine (chartScheme c) := hc
   have : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd c.1.hom)) := hci.property_snd c.1.hom
-  have hV : IsAffine ((SmallEtale.toOver B S hS Z.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) :=
+      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd c.obj.hom)) := hci.property_snd c.obj.hom
+  have hV : IsAffine ((SmallEtale.toOver B S hS Z.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) :=
     isAffine_smallBaseChange_obj B S hS i hci.rep haff c hc
   have hbij := bijective_homEquiv_symm_val_app_of_surjective i
     ((spaceDerivedHomology B S hS X 0).obj K) (hK 0) F ψ d hV hc
     (bijective_modulePushforwardCounitApp_smallBaseChangeDiagram i hci.rep F c)
     (Stacks.Pushout.surjective_appTop_of_isClosedImmersion (X := chartScheme c)
-      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd c.1.hom))) J
+      ((BigFppfOver.toScheme B S hS).map (hci.rep.snd c.obj.hom))) J
     (Ideal.map_le_iff_le_comap.2 fun a ha =>
       chartDiagramRestrict_appTop_eq_zero hX hZ p₀ i hsq d a ha)
     hψs hψk

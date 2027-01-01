@@ -67,12 +67,12 @@ variable (B : BigZariskiSite.{u}) (T S : B.Schemes) (f : T ⟶ S)
 /-- The geometric morphism induced by small-site base change. -/
 public noncomputable def smallZariskiMorphism :
     MorphismOfTopoi
-      (Sheaf (SmallZariski.topology B T.1 T.property) (Type (u + 1)))
-      (Sheaf (SmallZariski.topology B S.1 S.property) (Type (u + 1))) :=
+      (Sheaf (SmallZariski.topology B T.obj T.property) (Type (u + 1)))
+      (Sheaf (SmallZariski.topology B S.obj S.property) (Type (u + 1))) :=
   let h := (smallZariskiBaseChange_isMorphismOfSites B f).hasExactLeftAdjoint
   { pushforward := (smallZariskiBaseChange B f).sheafPushforwardContinuous
-      (Type (u + 1)) (SmallZariski.topology B S.1 S.property)
-      (SmallZariski.topology B T.1 T.property)
+      (Type (u + 1)) (SmallZariski.topology B S.obj S.property)
+      (SmallZariski.topology B T.obj T.property)
     inverseImage := Classical.choose h
     adj := Classical.choice (Classical.choose_spec h).1
     preservesFiniteLimits := (Classical.choose_spec h).2 }
@@ -82,8 +82,8 @@ commutes up to a natural isomorphism. -/
 @[stacks 0211 "commutative_square"]
 public noncomputable def smallZariskiBaseChange_comp_inclusionIso :
     smallZariskiBaseChange B f ⋙
-        SmallZariski.inclusion B T.1 T.property ≅
-      SmallZariski.inclusion B S.1 S.property ⋙ Over.pullback f := by
+        SmallZariski.inclusion B T.obj T.property ≅
+      SmallZariski.inclusion B S.obj S.property ⋙ Over.pullback f := by
   let P := Over.post (X := T) B.inclusion
   let hI : B.inclusion.FullyFaithful := by
     change (ObjectProperty.ι (fun X : Scheme.{u} => X.size < B.schemeCardinal)).FullyFaithful
@@ -93,12 +93,12 @@ public noncomputable def smallZariskiBaseChange_comp_inclusionIso :
   let e' := (Over.postPullbackIso B.inclusion f).symm
   have hpost :
       (smallZariskiBaseChange B f ⋙
-        SmallZariski.inclusion B T.1 T.property) ⋙ P ≅
-      (SmallZariski.inclusion B S.1 S.property ⋙ Over.pullback f) ⋙ P := by
+        SmallZariski.inclusion B T.obj T.property) ⋙ P ≅
+      (SmallZariski.inclusion B S.obj S.property ⋙ Over.pullback f) ⋙ P := by
     simpa [P, smallSiteInSchemesOver] using
       (Functor.associator _ _ _).trans <|
         e.trans <| (Functor.associator _ _ _).trans <|
-          (Functor.isoWhiskerLeft (SmallZariski.inclusion B S.1 S.property) e').trans <|
+          (Functor.isoWhiskerLeft (SmallZariski.inclusion B S.obj S.property) e').trans <|
             (Functor.associator _ _ _).symm
   let := hP.full
   let := hP.faithful
@@ -113,13 +113,13 @@ public noncomputable def smallZariskiProjection_baseChangeIso :
     ((smallZariskiProjection B S).comp
       (bigZariskiMorphism B T S f)).inverseImage := by
   let F := smallZariskiBaseChange B f
-  let iT := SmallZariski.inclusion B T.1 T.property
-  let iS := SmallZariski.inclusion B S.1 S.property
+  let iT := SmallZariski.inclusion B T.obj T.property
+  let iS := SmallZariski.inclusion B S.obj S.property
   let q := Over.pullback f
-  let JS := SmallZariski.topology B S.1 S.property
-  let JT := SmallZariski.topology B T.1 T.property
-  let KS := BigZariskiOver.topology B S.1 S.property
-  let KT := BigZariskiOver.topology B T.1 T.property
+  let JS := SmallZariski.topology B S.obj S.property
+  let JT := SmallZariski.topology B T.obj T.property
+  let KS := BigZariskiOver.topology B S.obj S.property
+  let KT := BigZariskiOver.topology B T.obj T.property
   let eSite := smallZariskiBaseChange_comp_inclusionIso B T S f
   let : iT.IsContinuous JT KT := smallZariskiInclusion_isContinuous B T
   let : iS.IsContinuous JS KS := smallZariskiInclusion_isContinuous B S

@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeProperties
 public import StacksFrontier.AlgebraicGeometry.Spaces.FiniteTypeStack
 public import StacksFrontier.AlgebraicGeometry.Spaces.ImmersionBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.UniversallyClosed
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Properness of morphisms of algebraic spaces is stable under base change

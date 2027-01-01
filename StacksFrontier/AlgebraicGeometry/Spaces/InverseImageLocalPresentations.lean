@@ -78,6 +78,9 @@ restriction of scalars carries presentations
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -155,31 +158,31 @@ variable (X : AlgebraicSpaces B S hS)
 /-- **Stacks 04M0 for sheaves of sets valued in `Type u`**: the sheaves on the slice of the small
 étale site of `X` at an étale chart `W` are the sheaves on the small étale site of the chart
 space of `W`. -/
-def chartSliceSheafEquivTypeU (W : SmallEtale B S hS X.1) :
-    Sheaf ((SmallEtale.topology B S hS X.1).over W) (Type u) ≌
-      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X W).1) (Type u) :=
-  haveI : (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).symm.inverse.IsDenseSubsite
-      (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-      ((SmallEtale.topology B S hS X.1).over W) :=
-    SmallEtale.isDenseSubsite_chartLocalization B S hS X.1 W
-  Equivalence.sheafCongr ((SmallEtale.topology B S hS X.1).over W)
-    (SmallEtale.topology B S hS (chartSpace B S hS X W).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).symm (Type u)
+def chartSliceSheafEquivTypeU (W : SmallEtale B S hS X.obj) :
+    Sheaf ((SmallEtale.topology B S hS X.obj).over W) (Type u) ≌
+      Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X W).obj) (Type u) :=
+  haveI : (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).symm.inverse.IsDenseSubsite
+      (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+      ((SmallEtale.topology B S hS X.obj).over W) :=
+    SmallEtale.isDenseSubsite_chartLocalization B S hS X.obj W
+  Equivalence.sheafCongr ((SmallEtale.topology B S hS X.obj).over W)
+    (SmallEtale.topology B S hS (chartSpace B S hS X W).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).symm (Type u)
 
 /-- The comparison of Stacks 04M0, followed by the slice projection, is postcomposition with the
 structure morphism of the chart; after the inverse comparison it is the slice projection. -/
-def chartLocalizationInverseComparison (W : SmallEtale B S hS X.1) :
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).inverse ⋙
+def chartLocalizationInverseComparison (W : SmallEtale B S hS X.obj) :
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).inverse ⋙
         smallEtalePostcomp B S hS (chartToSpace B S hS X W) (isEtale_chartToSpace B S hS X W) ≅
       Over.forget W :=
-  Functor.isoWhiskerRight (SmallEtale.chartLocalizationEquivalence B S hS X.1 W).counitIso
+  Functor.isoWhiskerRight (SmallEtale.chartLocalizationEquivalence B S hS X.obj W).counitIso
       (Over.forget W) ≪≫ Functor.leftUnitor _
 
 /-- **Restriction to a slice is restriction to the chart space**, read through the comparison
 of Stacks 04M0: for an étale chart `W` of `X`, restricting a sheaf of sets to `X_étale/W` is
 restricting it to the small étale site of the chart space of `W` and transporting it back. -/
-def overPullbackIsoChartRestriction (W : SmallEtale B S hS X.1) :
-    (SmallEtale.topology B S hS X.1).overPullback (Type u) W ≅
+def overPullbackIsoChartRestriction (W : SmallEtale B S hS X.obj) :
+    (SmallEtale.topology B S hS X.obj).overPullback (Type u) W ≅
       smallEtaleSetRestriction B S hS (chartToSpace B S hS X W)
           (isEtale_chartToSpace B S hS X W) ⋙
         (chartSliceSheafEquivTypeU B S hS X W).inverse :=
@@ -191,9 +194,9 @@ def overPullbackIsoChartRestriction (W : SmallEtale B S hS X.1) :
 
 /-- The morphism of topoi `Sh(X_étale/W) ⟶ Sh(W_étale)` of the comparison of Stacks 04M0, whose
 inverse image is the transport back to the slice. -/
-abbrev chartSliceToposHom (W : SmallEtale B S hS X.1) :
-    MorphismOfTopoi (Sheaf ((SmallEtale.topology B S hS X.1).over W) (Type u))
-      (Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X W).1) (Type u)) :=
+abbrev chartSliceToposHom (W : SmallEtale B S hS X.obj) :
+    MorphismOfTopoi (Sheaf ((SmallEtale.topology B S hS X.obj).over W) (Type u))
+      (Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X W).obj) (Type u)) :=
   MorphismOfTopoi.ofEquivalence (chartSliceSheafEquivTypeU B S hS X W).symm
 
 variable {X} {Y : AlgebraicSpaces B S hS}
@@ -202,10 +205,10 @@ variable {X} {Y : AlgebraicSpaces B S hS}
 `Sh(X_étale/W) ⟶ Sh(V_étale)` attached to an étale chart `W` of `X`, an étale chart `V` of `Y`
 and a morphism `q : W ⟶ V` over `f`, namely the morphism of small étale topoi of the represented
 morphism `W ⟶ V` of chart spaces, preceded by the comparison of Stacks 04M0. -/
-abbrev localizedToposHom {W : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
-    (q : W.1.left ⟶ V.1.left) :
-    MorphismOfTopoi (Sheaf ((SmallEtale.topology B S hS X.1).over W) (Type u))
-      (Sheaf (SmallEtale.topology B S hS (chartSpace B S hS Y V).1) (Type u)) :=
+abbrev localizedToposHom {W : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj}
+    (q : W.obj.left ⟶ V.obj.left) :
+    MorphismOfTopoi (Sheaf ((SmallEtale.topology B S hS X.obj).over W) (Type u))
+      (Sheaf (SmallEtale.topology B S hS (chartSpace B S hS Y V).obj) (Type u)) :=
   MorphismOfTopoi.comp (smallToposMorphismTypeU B S hS (chartSpaceMapOver B S hS q))
     (chartSliceToposHom B S hS X W)
 
@@ -213,11 +216,11 @@ abbrev localizedToposHom {W : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1}
 restriction.**  For an étale chart `W` of `X`, an étale chart `V` of `Y` and `q : W ⟶ V` over
 `f`, restricting `f⁻¹G` to the slice `X_étale/W` is restricting `G` to the chart space of `V` and
 taking the inverse image along `AlgebraicGeometry.Space.localizedToposHom`. -/
-def inverseImageOverPullbackIso (f : X ⟶ Y) {W : SmallEtale B S hS X.1}
-    {V : SmallEtale B S hS Y.1} (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ f.hom) :
+def inverseImageOverPullbackIso (f : X ⟶ Y) {W : SmallEtale B S hS X.obj}
+    {V : SmallEtale B S hS Y.obj} (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ f.hom) :
     (smallToposMorphismTypeU B S hS f).inverseImage ⋙
-        (SmallEtale.topology B S hS X.1).overPullback (Type u) W ≅
+        (SmallEtale.topology B S hS X.obj).overPullback (Type u) W ≅
       smallEtaleSetRestriction B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V) ⋙
         (localizedToposHom B S hS q).inverseImage :=
@@ -254,24 +257,24 @@ The restriction is the inverse image of `F|_V` along the localization of `f`
 (`AlgebraicGeometry.Space.inverseImageOverPullbackIso`), `F|_V` has a presentation by
 Stacks 03DX, and the inverse image along a morphism of topoi carries presentations; the rest is
 the comparison of the transported sheaves of rings. -/
-theorem nonempty_presentation_inverseImage_over (f : X ⟶ Y) {W : SmallEtale B S hS X.1}
-    {V : SmallEtale B S hS Y.1} (q : W.1.left ⟶ V.1.left)
-    (hq : yoneda.map q ≫ V.1.hom = W.1.hom ≫ f.hom)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
-    (F : Modules.{u, u} B S hS Y.1 Y.2) (hF : F.IsQuasicoherentOnSite) :
-    Nonempty ((restrictionModules ((SmallEtale.topology B S hS X.1).over W)
-      (SmallEtale.topology B S hS X.1) (Over.forget W)
-      (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+theorem nonempty_presentation_inverseImage_over (f : X ⟶ Y) {W : SmallEtale B S hS X.obj}
+    {V : SmallEtale B S hS Y.obj} (q : W.obj.left ⟶ V.obj.left)
+    (hq : yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ f.hom)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
+    (F : Modules.{u, u} B S hS Y.obj Y.property) (hF : F.IsQuasicoherentOnSite) :
+    Nonempty ((restrictionModules ((SmallEtale.topology B S hS X.obj).over W)
+      (SmallEtale.topology B S hS X.obj) (Over.forget W)
+      (pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
         (smallToposMorphismTypeU B S hS f).inverseImage (structureRingSheaf B S hS Y))).obj
-      ((pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.1)
+      ((pullbackModuleFunctor.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS X.obj)
         (smallToposMorphismTypeU B S hS f).inverseImage (structureRingSheaf B S hS Y)).obj
           F)).Presentation := by
   let O := structureRingSheaf B S hS Y
   let φV := chartToSpace B S hS Y V
   let hφV := isEtale_chartToSpace B S hS Y V
-  let JX := SmallEtale.topology B S hS X.1
-  let JY := SmallEtale.topology B S hS Y.1
-  let JcV := SmallEtale.topology B S hS (chartSpace B S hS Y V).1
+  let JX := SmallEtale.topology B S hS X.obj
+  let JY := SmallEtale.topology B S hS Y.obj
+  let JcV := SmallEtale.topology B S hS (chartSpace B S hS Y V).obj
   let resV := smallEtaleSetRestriction B S hS φV hφV
   let L := localizedToposHom B S hS q
   have := L.preservesFiniteLimits
@@ -307,10 +310,10 @@ theorem nonempty_presentation_inverseImage_over (f : X ⟶ Y) {W : SmallEtale B 
 /-- A presentation of the restriction along the slice projection is a presentation of the
 restriction to the slice. -/
 theorem nonempty_presentation_over_of_restrictionModules {X : AlgebraicSpaces B S hS}
-    {R : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}} (W : SmallEtale B S hS X.1)
+    {R : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}} (W : SmallEtale B S hS X.obj)
     (M : SheafOfModules.{u} R)
-    (h : Nonempty ((restrictionModules ((SmallEtale.topology B S hS X.1).over W)
-      (SmallEtale.topology B S hS X.1) (Over.forget W) R).obj M).Presentation) :
+    (h : Nonempty ((restrictionModules ((SmallEtale.topology B S hS X.obj).over W)
+      (SmallEtale.topology B S hS X.obj) (Over.forget W) R).obj M).Presentation) :
     Nonempty (M.over W).Presentation :=
   h
 
@@ -326,9 +329,9 @@ theorem hasLocalInverseImagePresentations (f : X ⟶ Y) :
     HasLocalInverseImagePresentations B S hS f := by
   intro F hF U
   let R : Sieve U :=
-    { arrows := fun W _ ↦ ∃ (V : SmallEtale B S hS Y.1) (q : W.1.left ⟶ V.1.left),
-        yoneda.map q ≫ V.1.hom = W.1.hom ≫ f.hom ∧
-          IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V))
+    { arrows := fun W _ ↦ ∃ (V : SmallEtale B S hS Y.obj) (q : W.obj.left ⟶ V.obj.left),
+        yoneda.map q ≫ V.obj.hom = W.obj.hom ≫ f.hom ∧
+          IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V))
       downward_closed := by
         rintro W W' a ⟨V, q, hq, hV⟩ b
         refine ⟨V, b.hom.left ≫ q, ?_, hV⟩

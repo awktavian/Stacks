@@ -83,9 +83,9 @@ Stated on the underlying pair rather than on the section itself, so that no witn
 factorization has to be produced on the right-hand side. -/
 theorem relocalizePresheafFunctor_map_val (G : (Over V)ᵒᵖ ⥤ Type v) {W W' : Over U}
     (i : W ⟶ W') (s : ((relocalizePresheafFunctor f).obj G).obj (op W')) :
-    (((relocalizePresheafFunctor f).obj G).map i.op s).1 =
-      ⟨i.left ≫ s.1.1,
-        G.map (Over.homMk i.left rfl : Over.mk (i.left ≫ s.1.1) ⟶ Over.mk s.1.1).op s.1.2⟩ :=
+    (((relocalizePresheafFunctor f).obj G).map i.op s).val =
+      ⟨i.left ≫ s.val.1,
+        G.map (Over.homMk i.left rfl : Over.mk (i.left ≫ s.val.1) ⟶ Over.mk s.val.1).op s.val.2⟩ :=
   rfl
 
 end OverShriek
@@ -122,11 +122,11 @@ object determines a square over `U` by reading off that section's factorization,
 hypothesis `ha` forces to be the one named by the square's section upstairs. -/
 @[sga "3 XI 1.6" "special case"]
 theorem formallySmooth_relocalize_iff (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (a : (OverShriek.relocalizePresheafFunctor U.hom).obj F ⟶ yoneda.obj U)
     (ha : ∀ (T : BigFppfOver B S hS)
       (s : ((OverShriek.relocalizePresheafFunctor U.hom).obj F).obj (op T)),
-      a.app (op T) s = Over.homMk s.1.1 s.2) :
+      a.app (op T) s = Over.homMk s.val.1 s.property) :
     Space.FormallySmooth a ↔ Space.FormallySmooth (terminal.from F) := by
   constructor
   · intro hs T T' hT hT' i hi x y hxy
@@ -150,7 +150,7 @@ theorem formallySmooth_relocalize_iff (U : BigFppfOver B S hS)
         (i : Over.mk T.hom ⟶ Over.mk T'.hom) rfl
       simpa using hshift.symm.trans hmap
     · have hu := Limits.uniqueTerminalFunctorObj
-        (C := (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (op T')
+        (C := (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (op T')
       exact (hu.uniq _).trans (hu.uniq _).symm
   · intro hs T T' hT hT' i hi x y hxy
     obtain ⟨⟨ψ, xF⟩, hψ⟩ := x
@@ -159,11 +159,11 @@ theorem formallySmooth_relocalize_iff (U : BigFppfOver B S hS)
       exact congrArg Over.Hom.left hxy
     subst hfac
     have hu := Limits.uniqueTerminalFunctorObj
-      (C := (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (op (Over.mk (i.left ≫ y.left)))
+      (C := (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (op (Over.mk (i.left ≫ y.left)))
     obtain ⟨z, hz⟩ := hs (Over.mk (i.left ≫ y.left)) (Over.mk y.left) hT hT'
       (Over.homMk i.left rfl) hi xF
       (Limits.uniqueTerminalFunctorObj
-        (C := (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (op (Over.mk y.left))).default
+        (C := (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (op (Over.mk y.left))).default
       ((hu.uniq _).trans (hu.uniq _).symm)
     refine ⟨⟨⟨y.left, z⟩, Over.w y⟩, ?_, ?_⟩
     · exact Subtype.ext ((OverShriek.relocalizePresheafFunctor_map_val U.hom F i
@@ -185,29 +185,31 @@ across the comparison `AlgebraicGeometry.spacesOverSmallerBaseFunctorForgetIso` 
 theorem isRelativelyFormallySmooth_iff_formallySmooth_terminalFrom (p : 𝒳 ⟶ 𝒴) :
     IsRelativelyFormallySmooth B S hS p ↔
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (_hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (_hF : IsAlgebraicSpace B U.left.obj U.left.property F),
           Nonempty (StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
               (CatFiberedInGroupoids.homFunctor p))
             (presheafOfCategories (F ⋙ typeToCat)).p) →
           Space.FormallySmooth (terminal.from F) := by
-  have key (U : BigFppfOver B S hS) (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F) :
+  have key (U : BigFppfOver B S hS) (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F) :
       Space.FormallySmooth
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom ↔
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom ↔
         Space.FormallySmooth (terminal.from F) := by
-    let e := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app ⟨F, hF⟩
+    let e :=
+      (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app ⟨F, hF⟩
     let g := (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
     refine ((formallySmooth_iff_of_isoComp B S hS e.symm
       (a := e.inv ≫ g) (a' := g) rfl).symm).trans ?_
     refine formallySmooth_relocalize_iff B S hS U F (e.inv ≫ g) (fun T s => ?_)
     exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      B U.left.1 S U.left.2 hS U.hom ⟨F, hF⟩ (op T) s
+      B U.left.obj S U.left.property hS U.hom ⟨F, hF⟩ (op T) s
   exact forall_congr' fun U => forall_congr' fun y => forall_congr' fun _ =>
     forall_congr' fun F => forall_congr' fun hF => imp_congr_right fun _ => key U F hF
 
@@ -225,10 +227,10 @@ theorem isFormallySmoothOnObjects_iff_formallySmooth_terminalFrom (p : 𝒳 ⟶ 
     (hp : Stack.IsRepresentableByAlgebraicSpaces B S hS p.hom) :
     Stack.IsFormallySmoothOnObjects B S hS 𝒳 𝒴 p ↔
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (_hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (_hF : IsAlgebraicSpace B U.left.obj U.left.property F),
           Nonempty (StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
               (CatFiberedInGroupoids.homFunctor p))

@@ -40,13 +40,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 surjective étale morphism `φ : h_V ⟶ X`, and a directed antitone family `stage` of closed
 subspaces of `X`, each containing `G` and each a finite-order thickening of `X`, such that on the
 chart `φ` the ideal sheaf of `G` is the supremum of the ideal sheaves of the stages. -/
-structure ThickeningStageSystem (X : AlgebraicSpaces B S hS) (G : ClosedSubspaces B S hS X.1) where
+structure ThickeningStageSystem (X : AlgebraicSpaces B S hS) (G : ClosedSubspaces B S hS
+    X.obj) where
   /-- The affine chart. -/
   V : BigFppfOver B S hS
   /-- The chart is an affine scheme. -/
   isAffine_V : IsAffine ((BigFppfOver.toScheme B S hS).obj V)
   /-- The chart morphism. -/
-  φ : yoneda.obj V ⟶ X.1
+  φ : yoneda.obj V ⟶ X.obj
   /-- The chart morphism is surjective. -/
   surjective : (MorphismProperty.presheaf (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ
@@ -59,13 +60,13 @@ structure ThickeningStageSystem (X : AlgebraicSpaces B S hS) (G : ClosedSubspace
   [isDirected : IsDirected I (· ≤ ·)]
   [nonempty : Nonempty I]
   /-- The stages. -/
-  stage : I → ClosedSubspaces B S hS X.1
+  stage : I → ClosedSubspaces B S hS X.obj
   /-- The stages decrease along the index. -/
-  antitone : ∀ ⦃i j : I⦄, i ≤ j → (stage j).1 ≤ (stage i).1
+  antitone : ∀ ⦃i j : I⦄, i ≤ j → (stage j).val ≤ (stage i).val
   /-- Each stage contains `G`. -/
-  le_stage : ∀ i, G.1 ≤ (stage i).1
+  le_stage : ∀ i, G.val ≤ (stage i).val
   /-- Each stage is a finite-order thickening of `X`. -/
-  isFiniteOrderThickening : ∀ i, IsFiniteOrderThickening B S hS X (stage i).1
+  isFiniteOrderThickening : ∀ i, IsFiniteOrderThickening B S hS X (stage i).val
   /-- On the chart, the ideal sheaf of `G` is the supremum of the ideal sheaves of the stages. -/
   iSup_etaleChartKer :
     ⨆ i, etaleChartKer B S hS X (stage i) (chartOfSurjectiveEtale B S hS X etale) =

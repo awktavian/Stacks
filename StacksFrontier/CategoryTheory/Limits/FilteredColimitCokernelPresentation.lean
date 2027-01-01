@@ -92,7 +92,7 @@ variable {K : Type u₁} [Category.{v₁} K] {L N : K ⥤ E}
 /-- The diagram of cokernels of the components of a natural transformation. -/
 noncomputable def cokernelDiagram (f : L ⟶ N) : K ⥤ E where
   obj k := cokernel (f.app k)
-  map h := cokernel.map _ _ (L.map h) (N.map h) (f.naturality h).symm
+  map h := cokernel.map _ _ (L.map h) (N.map h) (f.naturality h)
   map_id k := by
     apply coequalizer.hom_ext
     simp
@@ -500,7 +500,7 @@ theorem exists_small_isColimit_cokernel {I J : Type v₁} [SmallCategory I] [Sma
     let P : (Σ (i : I) (j : J), (G.obj j ⟶ H.obj i)) → Prop :=
       fun p => p.2.2 ≫ cH.ι.app p.1 = cG.ι.app p.2.1 ≫ u
     refine small_of_surjective (f := fun p : Subtype P =>
-      (⟨p.1.1, p.1.2.1, p.1.2.2, p.2⟩ : Index cH cG u)) ?_
+      (⟨p.val.1, p.val.2.1, p.val.2.2, p.property⟩ : Index cH cG u)) ?_
     rintro ⟨i, j, α, h⟩
     exact ⟨⟨⟨i, j, α⟩, h⟩, rfl⟩
   have : EssentiallySmall.{v₁} (Index cH cG u) :=

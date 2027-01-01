@@ -305,7 +305,7 @@ private theorem eq_of_le_of_comap_eq_of_associatedPoints_mem
     intro W
     rw [Scheme.Hom.ker_apply]
     simpa [Scheme.IdealSheafData.ideal_bot] using
-      (RingHom.injective_iff_ker_eq_bot (f.app W.1).hom).1 (hfapp W.1)
+      (RingHom.injective_iff_ker_eq_bot (f.app W.val).hom).1 (hfapp W.val)
   have _ : IsIso f := IsClosedImmersion.isIso_iff_ker_eq_bot.mpr hker
   have hkerEq : E.subschemeι.ker = I.subschemeι.ker := by
     rw [← hcomp, Scheme.Hom.ker_comp_of_isIso f]
@@ -326,9 +326,9 @@ theorem isEffectiveCartierDivisor_of_codimension_one
   classical
   obtain ⟨D, Z', hD, hZ', hcover⟩ := exists_integral_effectiveCartierDivisors_cover
     X I (support_nowhereDense_of_codimension_one I hcodim) hlocal
-  let Dfun : {J : X.IdealSheafData // J ∈ D} → X.IdealSheafData := fun j => j.1
+  let Dfun : {J : X.IdealSheafData // J ∈ D} → X.IdealSheafData := fun j => j.val
   have hDfun (j) : IsIntegral (Dfun j).subscheme ∧ IsEffectiveCartierDivisor (Dfun j) :=
-    hD j.1 j.2
+    hD j.val j.property
   have hcover' : (I.support : Set X) ⊆ (Z' : Set X) ∪ ⋃ j, ((Dfun j).support : Set X) := by
     intro x hx
     rcases hcover hx with hxZ' | hxD

@@ -71,7 +71,7 @@ Stacks 0B5Y, and there is a component, every component being one-dimensional. -/
 theorem invertibleCurveDegree_pos_of_isAmple (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] [Nonempty X] (hdim : topologicalKrullDim X = 1)
     (heq : TopologicalSpace.Equidimensional X) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL : Scheme.Modules.IsAmple X L) :
     0 < invertibleCurveDegree k f hdim.le L := by
   classical
@@ -94,7 +94,7 @@ theorem invertibleCurveDegree_pos_of_isAmple (k : Type u) [Field k] {X : Scheme.
     Stacks.AlgebraicGeometry.ComponentDegreeDevissage.curveDegree_eq_finsum_componentDegree k f
       hdim.le L 1, finsum_eq_sum_of_fintype]
   refine Finset.sum_pos (fun η _ => mul_pos ?_ ?_) ⟨ξ, Finset.mem_univ _⟩
-  · have hpos : 0 < Module.length (X.presheaf.stalk η.1) (X.presheaf.stalk η.1) :=
+  · have hpos : 0 < Module.length (X.presheaf.stalk η.val) (X.presheaf.stalk η.val) :=
       Module.length_pos
     rw [← componentMultiplicity_cast k f η] at hpos
     exact_mod_cast hpos
@@ -108,7 +108,7 @@ theorem two_le_genus_of_isAmple_dualizingSheafOverField (k : Type u) [Field k] {
     (f : X ⟶ Spec (.of k)) [IsProper f] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
     (hdim : topologicalKrullDim X = 1)
     (hnodal : letI : X.Over (Spec (.of k)) := ⟨f⟩; Stacks.Curves.HasAtWorstNodalSingularities k X)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f)]
     (hL : Scheme.Modules.IsAmple X (Stacks.Duality.dualizingSheafOverField f)) :
     2 ≤ genus f := by
@@ -143,7 +143,7 @@ theorem isStableCurveOver_iff_isAmple (k : Type u) [Field k] {X : Scheme.{u}}
     exact isAmple_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal htail
       hbridge hg
   · rintro ⟨hinv, hL⟩
-    have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) := hinv
     have : IsReduced X := Stacks.Curves.isReduced_of_hasAtWorstNodalSingularities k X hnodal
     exact ⟨inferInstance, hdim, hH0, hnodal,
@@ -243,14 +243,14 @@ theorem isStableCurveOver_iff_of_isPullback {k K : Type u} [Field k] [Field K] [
   have : IsProper (X' ↘ Spec (.of K)) := inferInstanceAs (IsProper f')
   have := connectedSpace_of_isIso_globalSections k f
   have := connectedSpace_of_isIso_globalSections K f'
-  have hω : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have hω : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f) :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
-  have hω' : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  have hω' : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField f') :=
     isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities K X' hdim' hnodal'
   let e := Stacks.Duality.dualizingSheafOverFieldBaseChangeIso f g' f' h
-  have : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Scheme.Modules.pullback g').obj (Stacks.Duality.dualizingSheafOverField f)) :=
     Stacks.Modules.isInvertible_pullback _ _
   have key := isAmple_iff_isAmple_pullback_of_isPullback f g' f' h

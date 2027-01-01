@@ -154,7 +154,7 @@ theorem isIrreducible_range_pointsMap_integralClosedSubspace
 /-- The set of points of an integral closed subspace of `X`, as an irreducible closed subset
 of `|X|`. This is the map from (3) to (2). -/
 @[stacks 0ENF "the map from (3) to (2): the point set of an integral closed subspace"]
-def integralClosedSubspaceSupport (hX : IsAlgebraicSpace B S hS X)
+noncomputable def integralClosedSubspaceSupport (hX : IsAlgebraicSpace B S hS X)
     (Z : IntegralClosedSubspace B S hS X) : IrreducibleCloseds (points B S hS X) where
   carrier := Set.range (pointsMap B S hS Z.subspace.toFunctor Z.subspace.ι)
   isIrreducible' := isIrreducible_range_pointsMap_integralClosedSubspace B S hS Z

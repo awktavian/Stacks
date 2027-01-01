@@ -270,8 +270,7 @@ def supportedCoherentKZeroRat : Closeds X ⥤ ModuleCat.{u + 1} ℚ where
   map f := ModuleCat.ofHom ((supportedCoherentKZeroMap (leOfHom f)).toIntLinearMap.baseChange ℚ)
   map_id Z := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    induction x using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction x using TensorProduct.inductionOn with
     | tmul q a =>
       simp only [ModuleCat.hom_ofHom, ModuleCat.hom_id, LinearMap.id_apply,
         LinearMap.baseChange_tmul, AddMonoidHom.coe_toIntLinearMap, supportedCoherentKZeroMap_refl,
@@ -279,8 +278,7 @@ def supportedCoherentKZeroRat : Closeds X ⥤ ModuleCat.{u + 1} ℚ where
     | add x y hx hy => simp only [map_add, hx, hy]
   map_comp f g := by
     refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-    induction x using TensorProduct.induction_on with
-    | zero => simp only [map_zero]
+    induction x using TensorProduct.inductionOn with
     | tmul q a =>
       simp only [ModuleCat.hom_ofHom, ModuleCat.hom_comp, LinearMap.comp_apply,
         LinearMap.baseChange_tmul, AddMonoidHom.coe_toIntLinearMap]
@@ -300,8 +298,7 @@ theorem subsingleton_supportedCoherentKZeroRat_bot :
     Subsingleton ((supportedCoherentKZeroRat X).obj ⊥) := by
   have := subsingleton_supportedCoherentKZero_bot (X := X)
   have h : ∀ x : ℚ ⊗[ℤ] supportedCoherentKZero (⊥ : Closeds X), x = 0 := fun x => by
-    induction x using TensorProduct.induction_on with
-    | zero => rfl
+    induction x using TensorProduct.inductionOn with
     | tmul q a => rw [Subsingleton.elim a 0, TensorProduct.tmul_zero]
     | add x y hx hy => rw [hx, hy, add_zero]
   exact ⟨fun x y => (h x).trans (h y).symm⟩
@@ -324,10 +321,7 @@ theorem supportedCoherentKZeroRatToCoherent_map {Z' Z : Closeds X} (f : Z' ⟶ Z
     (x : (supportedCoherentKZeroRat X).obj Z') :
     supportedCoherentKZeroRatToCoherent Z (((supportedCoherentKZeroRat X).map f).hom x) =
       supportedCoherentKZeroRatToCoherent Z' x := by
-  induction x using TensorProduct.induction_on with
-  | zero =>
-    exact (congrArg (supportedCoherentKZeroRatToCoherent Z) (map_zero _)).trans
-      ((map_zero _).trans (map_zero _).symm)
+  induction x using TensorProduct.inductionOn with
   | tmul q a =>
     exact congrArg (q ⊗ₜ[ℤ] ·)
       (DFunLike.congr_fun (supportedCoherentKZeroToCoherentKZero_comp_map (leOfHom f)) a)
@@ -418,7 +412,7 @@ theorem supportedCoherentKZeroCycle_mk_apply_of_eq (Z : Closeds X) (k : ℤ)
     (hZ : ∀ z ∈ Z, relativeDimension C.dimensionFunction f z ≤ k)
     (A : (coherentSupportedIn (Z : Set X)).FullSubcategory) {x : X}
     (hx : relativeDimension C.dimensionFunction f x = k) :
-    (supportedCoherentKZeroCycle C f Z k hZ (KZero.mk _ A)).1 x =
+    (supportedCoherentKZeroCycle C f Z k hZ (KZero.mk _ A)).val x =
       sheafMultiplicity A.obj.obj x := by
   rw [supportedCoherentKZeroCycle_mk]
   exact dimensionLayerCycle_apply_of_relativeDimension_eq C f k _ hx
@@ -460,7 +454,7 @@ subsets `Z' ⊆ Z` on which the relative dimension is at most `c`. -/
 def supportedCoherentKZeroLowerPart (Z : Closeds X) (c : ℤ) :
     AddSubgroup (supportedCoherentKZero Z) :=
   ⨆ Z' : {Z' : Closeds X // Z' ≤ Z ∧ ∀ z ∈ Z', relativeDimension C.dimensionFunction f z ≤ c},
-    (supportedCoherentKZeroMap Z'.2.1).range
+    (supportedCoherentKZeroMap Z'.property.1).range
 
 omit [LocallyOfFiniteType f] in
 /-- An element of `Stacks.Chow.supportedCoherentKZeroLowerPart` comes from a single closed subset:
@@ -478,7 +472,7 @@ theorem mem_supportedCoherentKZeroLowerPart_iff {Z : Closeds X} {c : ℤ}
       ⟨⟨⊥, bot_le, fun z hz => (Set.notMem_empty z hz).elim⟩⟩
     have hdir : Directed (· ≤ ·) fun Z' : {Z' : Closeds X // Z' ≤ Z ∧
         ∀ z ∈ Z', relativeDimension C.dimensionFunction f z ≤ c} =>
-          (supportedCoherentKZeroMap Z'.2.1).range := by
+          (supportedCoherentKZeroMap Z'.property.1).range := by
       rintro ⟨Z₁, h₁, d₁⟩ ⟨Z₂, h₂, d₂⟩
       refine ⟨⟨Z₁ ⊔ Z₂, sup_le h₁ h₂, fun z hz => ?_⟩, ?_, ?_⟩
       · have hz' : z ∈ (Z₁ : Set X) ∪ Z₂ := by rwa [← Closeds.coe_sup]
@@ -506,7 +500,8 @@ theorem supportedCoherentKZeroLowerPart_le_ker (Z : Closeds X) (k : ℤ)
     supportedCoherentKZeroLowerPart C f Z (k - 1) ≤ (supportedCoherentKZeroCycle C f Z k hZ).ker :=
   iSup_le fun Z' => by
     rintro _ ⟨b, rfl⟩
-    exact DFunLike.congr_fun (supportedCoherentKZeroCycle_comp_map_eq_zero C f Z'.2.1 k hZ Z'.2.2) b
+    exact DFunLike.congr_fun (supportedCoherentKZeroCycle_comp_map_eq_zero C f Z'.property.1 k hZ
+        Z'.property.2) b
 
 /-! ### The class of the structure sheaf of a point closure -/
 
@@ -523,7 +518,7 @@ the class of `𝒪_{\overline{ξ}}` is the prime cycle `[\overline{ξ}]`. -/
 theorem supportedCoherentKZeroCycle_point_apply (Z : Closeds X) (k : ℤ)
     (hZ : ∀ z ∈ Z, relativeDimension C.dimensionFunction f z ≤ k) {ξ : X} (hξ : ξ ∈ Z)
     (hξk : relativeDimension C.dimensionFunction f ξ = k) (y : X) :
-    (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentKZeroPoint Z hξ)).1 y =
+    (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentKZeroPoint Z hξ)).val y =
       singlePointCoeff ξ y := by
   have hsupp : SheafOfModules.supp
       (cycleStructureSheafDimLE C f k (pointCoefficients C f k ξ hξk)).obj.obj ⊆ (Z : Set X) :=
@@ -649,11 +644,11 @@ theorem one_eq_sheafMultiplicity_pushforward_add_cokernel (Z : Closeds X) (k : �
   have hQc := isCoherent_cokernel_pushforward_ι i I hc
   have hQZ := (supp_cokernel_pushforward_ι_subset i I).trans
     (closure_singleton_subset_of_mem hξZ)
-  have hsum : (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentKZeroPoint Z hξZ)).1
+  have hsum : (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentKZeroPoint Z hξZ)).val
         (i (genericPoint W)) =
-      (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentMk _ hc hs)).1
+      (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentMk _ hc hs)).val
           (i (genericPoint W)) +
-        (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentMk _ hQc hQZ)).1
+        (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentMk _ hQc hQZ)).val
           (i (genericPoint W)) := by
     rw [point_eq_mk_pushforward_add_mk_cokernel i I hc hs hξZ, map_add]
     rfl
@@ -717,7 +712,7 @@ theorem mk_pushforward_mem_span_supportedCoherentKZeroPoint_sup_lowerPart_of_eq 
           (coherentSupportedIn (Z : Set X)).FullSubcategory) ∈
       (Submodule.span ℤ (Set.range fun ξ : {ξ : X // ξ ∈ Z ∧
         relativeDimension C.dimensionFunction f ξ = k} =>
-          supportedCoherentKZeroPoint Z ξ.2.1)).toAddSubgroup ⊔
+          supportedCoherentKZeroPoint Z ξ.property.1)).toAddSubgroup ⊔
         supportedCoherentKZeroLowerPart C f Z (k - 1) := by
   change supportedCoherentMk _ hc hs ∈ _
   have hξZ : i (genericPoint W) ∈ Z := hs (mem_supp_pushforward_of_not_isZero i I hI hIz)
@@ -749,7 +744,7 @@ theorem mk_pushforward_mem_span_supportedCoherentKZeroPoint_sup_lowerPart (Z : C
           (coherentSupportedIn (Z : Set X)).FullSubcategory) ∈
       (Submodule.span ℤ (Set.range fun ξ : {ξ : X // ξ ∈ Z ∧
         relativeDimension C.dimensionFunction f ξ = k} =>
-          supportedCoherentKZeroPoint Z ξ.2.1)).toAddSubgroup ⊔
+          supportedCoherentKZeroPoint Z ξ.property.1)).toAddSubgroup ⊔
         supportedCoherentKZeroLowerPart C f Z (k - 1) := by
   change supportedCoherentMk _ hc hs ∈ _
   by_cases hIz : IsZero I.toSheafOfModules
@@ -785,11 +780,11 @@ theorem mem_span_supportedCoherentKZeroPoint_sup_lowerPart [IsNoetherian X] (Z :
     (a : supportedCoherentKZero Z) :
     a ∈ (Submodule.span ℤ (Set.range fun ξ : {ξ : X // ξ ∈ Z ∧
         relativeDimension C.dimensionFunction f ξ = k} =>
-          supportedCoherentKZeroPoint Z ξ.2.1)).toAddSubgroup ⊔
+          supportedCoherentKZeroPoint Z ξ.property.1)).toAddSubgroup ⊔
       supportedCoherentKZeroLowerPart C f Z (k - 1) := by
   set N := (Submodule.span ℤ (Set.range fun ξ : {ξ : X // ξ ∈ Z ∧
         relativeDimension C.dimensionFunction f ξ = k} =>
-          supportedCoherentKZeroPoint Z ξ.2.1)).toAddSubgroup ⊔
+          supportedCoherentKZeroPoint Z ξ.property.1)).toAddSubgroup ⊔
       supportedCoherentKZeroLowerPart C f Z (k - 1) with hN
   have key : ∀ M : X.Modules, _root_.SheafOfModules.IsCoherent M →
       ∀ (hc : _root_.SheafOfModules.IsCoherent M) (hs : SheafOfModules.supp M ⊆ (Z : Set X)),
@@ -842,14 +837,15 @@ theorem mem_supportedCoherentKZeroLowerPart_of_cycle_eq_zero [IsNoetherian X] (Z
   suffices hn : n = 0 by rwa [hn, Finsupp.sum_zero_index, zero_add]
   ext ξ
   let ev : CycleGroup C f k →+ ℤ :=
-    { toFun := fun c => c.1 ξ.1
+    { toFun := fun c => c.val ξ.val
       map_zero' := rfl
       map_add' := fun _ _ => rfl }
   have hev : ∀ η : {ξ : X // ξ ∈ Z ∧ relativeDimension C.dimensionFunction f ξ = k},
-      ev (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentKZeroPoint Z η.2.1)) =
+      ev (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentKZeroPoint Z η.property.1)) =
         if η = ξ then 1 else 0 := fun η => by
-    change (supportedCoherentKZeroCycle C f Z k hZ (supportedCoherentKZeroPoint Z η.2.1)).1 ξ.1 = _
-    rw [supportedCoherentKZeroCycle_point_apply C f Z k hZ η.2.1 η.2.2]
+    change (supportedCoherentKZeroCycle C f Z k hZ
+        (supportedCoherentKZeroPoint Z η.property.1)).val ξ.val = _
+    rw [supportedCoherentKZeroCycle_point_apply C f Z k hZ η.property.1 η.property.2]
     by_cases h : η = ξ
     · rw [ite_eq_left h, h, singlePointCoeff_self, Nat.cast_one]
     · rw [ite_eq_right h, singlePointCoeff_of_ne (fun h' => h (Subtype.ext h'.symm)), Nat.cast_zero]
@@ -950,7 +946,7 @@ theorem exists_lt_sub_smul_mem_range_of_supportedWeightOperator {ℓ : ℚ}
       (Ψ.app Z).hom x - ℓ ^ (-relativeDimension C.dimensionFunction f z₀) • x ∈
         LinearMap.range ((supportedCoherentKZeroRat X).map (homOfLE h.le)).hom := by
   obtain ⟨z₁, hz₁⟩ : (Z : Set X).Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun h => hZ (Closeds.ext h)
+    Set.ne_empty_iff_nonempty.1 fun h => hZ (Closeds.ext h)
   obtain ⟨hi, hhi⟩ := exists_relativeDimension_le C f
   obtain ⟨k, ⟨z₀, hz₀, rfl⟩, hk⟩ := Int.exists_greatest_of_bdd
     (P := fun k : ℤ => ∃ z ∈ Z, relativeDimension C.dimensionFunction f z = k)

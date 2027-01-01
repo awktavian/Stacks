@@ -57,7 +57,7 @@ def permutationModuleSum (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G)
   haveI : Fintype (G ⧸ (H : Subgroup G)) := Fintype.ofFinite _
   ObjectProperty.homMk (ObjectProperty.homMk (ObjectProperty.homMk
     { hom := ModuleCat.ofHom
-        { toFun := fun f => ∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).hom (f x)
+        { toFun := fun f => ∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).asHom.hom (f x)
           map_add' := fun f f' => by
             rw [← Finset.sum_add_distrib]
             exact Finset.sum_congr rfl fun x _ => map_add _ _ _
@@ -66,8 +66,9 @@ def permutationModuleSum (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G)
             exact Finset.sum_congr rfl fun x _ => map_smul _ _ _ }
       comm := fun g => by
         ext f
-        change ∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).hom (f (g⁻¹ • x)) =
-          (N.obj.obj.obj.ρ g).hom (∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).hom (f x))
+        change ∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).asHom.hom (f (g⁻¹ • x)) =
+          (N.obj.obj.obj.ρ g).asHom.hom
+            (∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).asHom.hom (f x))
         rw [map_sum]
         refine Fintype.sum_equiv (MulAction.toPerm g⁻¹) _ _ fun x => ?_
         have hx : g⁻¹ • x = ((g⁻¹ * x.out : G) : G ⧸ (H : Subgroup G)) := by
@@ -75,15 +76,15 @@ def permutationModuleSum (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G)
           rfl
         obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul (H : Subgroup G) (g⁻¹ * x.out)
         have hout : (g⁻¹ • x).out = g⁻¹ * x.out * h := by rw [hx]; exact hh
-        change (N.obj.obj.obj.ρ x.out).hom (f (g⁻¹ • x)) =
-          (N.obj.obj.obj.ρ g).hom ((N.obj.obj.obj.ρ (g⁻¹ • x).out).hom (f (g⁻¹ • x)))
+        change (N.obj.obj.obj.ρ x.out).asHom.hom (f (g⁻¹ • x)) =
+          (N.obj.obj.obj.ρ g).asHom.hom ((N.obj.obj.obj.ρ (g⁻¹ • x).out).asHom.hom (f (g⁻¹ • x)))
         rw [hout]
         refine Eq.trans ?_ (finiteTypeContinuousModule_ρ_mul_apply Λ N g _ _)
-        refine Eq.trans ?_ (congrArg (fun k => (N.obj.obj.obj.ρ k).hom (f (g⁻¹ • x)))
+        refine Eq.trans ?_ (congrArg (fun k => (N.obj.obj.obj.ρ k).asHom.hom (f (g⁻¹ • x)))
           (show x.out * h = g * (g⁻¹ * x.out * h) by group))
         refine Eq.trans ?_ (finiteTypeContinuousModule_ρ_mul_apply Λ N x.out h _).symm
-        exact congrArg (fun m => (N.obj.obj.obj.ρ x.out).hom m)
-          (congrArg (fun φ => φ.hom (f (g⁻¹ • x))) (hH h h.2)).symm }))
+        exact congrArg (fun m => (N.obj.obj.obj.ρ x.out).asHom.hom m)
+          (congrArg (fun φ => φ.asHom.hom (f (g⁻¹ • x))) (hH h h.property)).symm }))
 
 /-- `permutationModuleSum` sends `f` to `Σ_x x · f(x)`. -/
 lemma permutationModuleSum_apply (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G)
@@ -91,7 +92,7 @@ lemma permutationModuleSum_apply (N : FiniteTypeContinuousModule.{0, u + 1, u + 
     (f : G ⧸ (H : Subgroup G) → N.obj.obj.obj.V) :
     haveI : Fintype (G ⧸ (H : Subgroup G)) := Fintype.ofFinite _
     (permutationModuleSum Λ H N hH).hom.hom.hom.hom.hom f =
-      ∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).hom (f x) := rfl
+      ∑ x : G ⧸ (H : Subgroup G), (N.obj.obj.obj.ρ x.out).asHom.hom (f x) := rfl
 
 /-- The map `N[G/H] ⟶ N`, `f ↦ Σ_x x · f(x)`, is surjective. -/
 theorem surjective_permutationModuleSum (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G)
@@ -103,12 +104,14 @@ theorem surjective_permutationModuleSum (N : FiniteTypeContinuousModule.{0, u + 
   refine ⟨fun x => if x = ((1 : G) : G ⧸ (H : Subgroup G)) then m else 0, ?_⟩
   refine (permutationModuleSum_apply Λ H N hH _).trans ?_
   refine (Finset.sum_eq_single ((1 : G) : G ⧸ (H : Subgroup G))
-    (fun x _ hx => (congrArg (N.obj.obj.obj.ρ x.out).hom (if_neg hx)).trans (map_zero _))
+    (fun x _ hx => (congrArg (N.obj.obj.obj.ρ x.out).asHom.hom (ite_eq_right hx)).trans
+      (map_zero _))
     (fun h => absurd (Finset.mem_univ _) h)).trans ?_
   obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul (H : Subgroup G) (1 : G)
-  exact (congrArg (N.obj.obj.obj.ρ ((1 : G) : G ⧸ (H : Subgroup G)).out).hom (if_pos rfl)).trans
-    ((congrArg (fun k => (N.obj.obj.obj.ρ k).hom m) (hh.trans (one_mul _))).trans
-      (congrArg (fun φ => φ.hom m) (hH h h.2)))
+  exact (congrArg (N.obj.obj.obj.ρ ((1 : G) : G ⧸ (H : Subgroup G)).out).asHom.hom
+      (ite_eq_left rfl)).trans
+    ((congrArg (fun k => (N.obj.obj.obj.ρ k).asHom.hom m) (hh.trans (one_mul _))).trans
+      (congrArg (fun φ => φ.asHom.hom m) (hH h h.property)))
 
 /-- The map `N[G/H] ⟶ N`, `f ↦ Σ_x x · f(x)`, is an epimorphism. -/
 theorem epi_permutationModuleSum (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ G)
@@ -157,7 +160,7 @@ theorem surjective_permutationModuleCoinvariantsSum [Fintype (G ⧸ (H : Subgrou
     (LinearMap.proj x : (G ⧸ (H : Subgroup G) → N.obj) →ₗ[Λ] N.obj)) _).trans
     ((LinearMap.sum_apply _ _ _).trans ?_)
   exact (Finset.sum_ite_eq' Finset.univ ((1 : G) : G ⧸ (H : Subgroup G)) (fun _ => m)).trans
-    (if_pos (Finset.mem_univ _))
+    (ite_eq_left (Finset.mem_univ _))
 
 end Permutation
 
@@ -165,19 +168,19 @@ section Psi
 
 variable {K : Type u} [Field K] [IsAlgClosed K] {C : Scheme.{u}} (q : C ⟶ Spec (.of K))
   [IsCurve K q] [Smooth q] [IsProper q] (Λ : Type) [Ring Λ] [Fintype Λ]
-  (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.1] (y : GeometricPoint U.1)
+  (B : BigEtaleSite.{u}) (U : B.Scheme) [ConnectedSpace U.obj] (y : GeometricPoint U.obj)
   (hn : IsUnit ((Fintype.card Λ : ℕ) : K)) {ζ : K} (hζ : IsPrimitiveRoot ζ (Fintype.card Λ))
-  (jC : U.1 ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
+  (jC : U.obj ⟶ C) [IsOpenImmersion jC] (hfin : ((Set.range jC.base)ᶜ).Finite)
 
 /-- **`ψ` is bijective on a permutation module `N[π/H]`**, for an open subgroup `H` of `π` and
 a finite `Λ`-module `N`. -/
 theorem bijective_curveRepresentationCoinvariantsMap_coind
-    (H : OpenSubgroup (EtaleFundamentalGroup U.1 y))
+    (H : OpenSubgroup (EtaleFundamentalGroup U.obj y))
     (N : ObjectProperty.FullSubcategory (ModuleCat.isFG.{u + 1} Λ)) :
     Function.Bijective (curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin
       ((finiteTypeContinuousModuleCoind Λ H).obj
         ((finiteTypeContinuousModuleTrivial Λ _).obj N))) := by
-  let : Fintype (EtaleFundamentalGroup U.1 y ⧸ (H : Subgroup _)) := Fintype.ofFinite _
+  let : Fintype (EtaleFundamentalGroup U.obj y ⧸ (H : Subgroup _)) := Fintype.ofFinite _
   have : Module.Finite Λ N.obj := N.property
   have : Finite N.obj := Module.finite_of_finite Λ
   let e := curveExtensionByZeroCoindTrace B U y H q Λ hn hζ jC N
@@ -188,7 +191,7 @@ theorem bijective_curveRepresentationCoinvariantsMap_coind
     Finite.of_equiv _ e.toEquiv.symm
   have : Finite ((finiteTypeContinuousModuleCoind Λ H).obj
       ((finiteTypeContinuousModuleTrivial Λ _).obj N)).obj.obj.obj.V :=
-    (inferInstance : Finite (EtaleFundamentalGroup U.1 y ⧸ (H : Subgroup _) → N.obj))
+    (inferInstance : Finite (EtaleFundamentalGroup U.obj y ⧸ (H : Subgroup _) → N.obj))
   have : Finite (Stacks.Trace.coinvariants (finiteTypeContinuousModuleRepresentation Λ _
       ((finiteTypeContinuousModuleCoind Λ H).obj
         ((finiteTypeContinuousModuleTrivial Λ _).obj N)))) :=
@@ -201,10 +204,10 @@ theorem bijective_curveRepresentationCoinvariantsMap_coind
 
 /-- **`ψ_N : H²(C, j_!ℱ_N) ⟶ N_π` is bijective** (the computation of Tag 03VK). -/
 theorem bijective_curveRepresentationCoinvariantsMap
-    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.1 y)) :
+    (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup U.obj y)) :
     Function.Bijective (curveRepresentationCoinvariantsMap B U y q Λ hn hζ jC hfin N) := by
   obtain ⟨S, -, hSo, hS1⟩ := exists_isOpen_normal_subgroup_ρ_eq_one_finiteType Λ _ N
-  let H : OpenSubgroup (EtaleFundamentalGroup U.1 y) := ⟨S, hSo⟩
+  let H : OpenSubgroup (EtaleFundamentalGroup U.obj y) := ⟨S, hSo⟩
   have := epi_permutationModuleSum Λ H N hS1
   exact ⟨injective_curveRepresentationCoinvariantsMap_of_epi q Λ B U y hn hζ jC hfin
     (permutationModuleSum Λ H N hS1) (bijective_curveRepresentationCoinvariantsMap_coind q Λ B U y

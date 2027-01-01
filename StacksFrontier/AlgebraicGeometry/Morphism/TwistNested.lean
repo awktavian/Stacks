@@ -63,7 +63,7 @@ open Stacks.AlgebraicGeometry.ProjInclusionTwist
 
 namespace Stacks.AlgebraicGeometry.Tag07ZGTwist
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -140,26 +140,29 @@ public theorem projInclusionTwistIso_hom_eq_twistMapAt (A : SheafGradedAlgebra S
 the base is the one over the larger, pulled back along the chart transition and followed by Tag
 01MY's comparison map for the restriction, read at the legs of Tag 01NO.** -/
 public theorem chartTwistIso_hom_eq_twistMapAt (A : SheafGradedAlgebra S) (n : ℤ)
-    (T U : S.affineOpens) (h : (T.1 : S.Opens) ≤ (U.1 : S.Opens)) :
+    (T U : S.affineOpens) (h : (T.val : S.Opens) ≤ (U.val : S.Opens)) :
     (Scheme.Modules.pullbackCongr
-            ((relativeProj A).chart_transition (T.1 : S.Opens) (U.1 : S.Opens) h T.2
-              U.2)).inv.app (relativeTwist A n) ≫
+            ((relativeProj A).chart_transition (T.val : S.Opens) (U.val : S.Opens) h T.property
+              U.property)).inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullbackComp
-            (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-            ((relativeProj A).chart (U.1 : S.Opens) U.2)).inv.app (relativeTwist A n) ≫
+            (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+            ((relativeProj A).chart (U.val : S.Opens) U.property)).inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullback
-            (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)).map
+            (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)).map
             (chartTwistIso A n U).hom ≫
-        (twistMapAt (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n
-            (projInclusionTopSection A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-            (projInclusionTopSection_comp_mapHom A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-            (projInclusionTopSection_ι A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2) ≫
+        (twistMapAt (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n
+            (projInclusionTopSection A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+            (projInclusionTopSection_comp_mapHom A (T.val : S.Opens) (U.val : S.Opens) h T.property
+                U.property)
+            (projInclusionTopSection_ι A (T.val : S.Opens) (U.val : S.Opens) h T.property
+                U.property) ≫
           (Scheme.Modules.pullbackId
-              (AlgebraicGeometry.Proj (A.grading (T.1 : S.Opens)))).hom.app
-            (twistingSheaf (A.grading (T.1 : S.Opens)) n)) =
+              (AlgebraicGeometry.Proj (A.grading (T.val : S.Opens)))).hom.app
+            (twistingSheaf (A.grading (T.val : S.Opens)) n)) =
       (chartTwistIso A n T).hom :=
   (comp_congr rfl (comp_congr rfl (comp_congr rfl
-      (projInclusionTwistIso_hom_eq_twistMapAt A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2
+      (projInclusionTwistIso_hom_eq_twistMapAt A (T.val : S.Opens) (U.val : S.Opens) h T.property
+          U.property
         n).symm))).trans
     (chartTwistIso_hom_eq A n T U h)
 
@@ -170,23 +173,25 @@ transported chart identification over `U` followed by Tag 01MY's comparison map 
 restriction.** This is `Stacks.AlgebraicGeometry.Tag07ZGTwist.chartTwistIso_hom_eq_twistMapAt`
 reassociated. -/
 public theorem chartTwistIso_hom_eq_twistMapAt' (A : SheafGradedAlgebra S) (n : ℤ)
-    (T U : S.affineOpens) (h : (T.1 : S.Opens) ≤ (U.1 : S.Opens)) :
+    (T U : S.affineOpens) (h : (T.val : S.Opens) ≤ (U.val : S.Opens)) :
     ((Scheme.Modules.pullbackCongr
-              ((relativeProj A).chart_transition (T.1 : S.Opens) (U.1 : S.Opens) h T.2
-                U.2)).inv.app (relativeTwist A n) ≫
+              ((relativeProj A).chart_transition (T.val : S.Opens) (U.val : S.Opens) h T.property
+                U.property)).inv.app (relativeTwist A n) ≫
           (Scheme.Modules.pullbackComp
-              (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-              ((relativeProj A).chart (U.1 : S.Opens) U.2)).inv.app (relativeTwist A n) ≫
+              (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+              ((relativeProj A).chart (U.val : S.Opens) U.property)).inv.app (relativeTwist A n) ≫
           (Scheme.Modules.pullback
-              (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)).map
+              (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)).map
             (chartTwistIso A n U).hom) ≫
-        (twistMapAt (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n
-            (projInclusionTopSection A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-            (projInclusionTopSection_comp_mapHom A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-            (projInclusionTopSection_ι A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2) ≫
+        (twistMapAt (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n
+            (projInclusionTopSection A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+            (projInclusionTopSection_comp_mapHom A (T.val : S.Opens) (U.val : S.Opens) h T.property
+                U.property)
+            (projInclusionTopSection_ι A (T.val : S.Opens) (U.val : S.Opens) h T.property
+                U.property) ≫
           (Scheme.Modules.pullbackId
-              (AlgebraicGeometry.Proj (A.grading (T.1 : S.Opens)))).hom.app
-            (twistingSheaf (A.grading (T.1 : S.Opens)) n)) =
+              (AlgebraicGeometry.Proj (A.grading (T.val : S.Opens)))).hom.app
+            (twistingSheaf (A.grading (T.val : S.Opens)) n)) =
       (chartTwistIso A n T).hom :=
   (comp₃_comp _ _ _ _).trans (chartTwistIso_hom_eq_twistMapAt A n T U h)
 
@@ -198,55 +203,60 @@ public theorem chartTwistIso_hom_eq_twistMapAt' (A : SheafGradedAlgebra S) (n : 
 transported to `d'`, is the chart identification over `U` transported to `d`, pulled back along
 `k`, followed by Tag 01MY's comparison map for the restriction read at `p`. -/
 public theorem chartTwistIso_hom_nested (A : SheafGradedAlgebra S) (n : ℤ) (T U : S.affineOpens)
-    (h : (T.1 : S.Opens) ≤ (U.1 : S.Opens)) {Z' Z : Scheme.{u}} (k : Z' ⟶ Z)
-    {d : Z ⟶ AlgebraicGeometry.Proj (A.grading (U.1 : S.Opens))}
+    (h : (T.val : S.Opens) ≤ (U.val : S.Opens)) {Z' Z : Scheme.{u}} (k : Z' ⟶ Z)
+    {d : Z ⟶ AlgebraicGeometry.Proj (A.grading (U.val : S.Opens))}
     {c : Z ⟶ (relativeProj A).scheme}
-    (hc : d ≫ (relativeProj A).chart (U.1 : S.Opens) U.2 = c)
-    {d' : Z' ⟶ AlgebraicGeometry.Proj (A.grading (T.1 : S.Opens))}
+    (hc : d ≫ (relativeProj A).chart (U.val : S.Opens) U.property = c)
+    {d' : Z' ⟶ AlgebraicGeometry.Proj (A.grading (T.val : S.Opens))}
     {c' : Z' ⟶ (relativeProj A).scheme}
-    (hc' : d' ≫ (relativeProj A).chart (T.1 : S.Opens) T.2 = c') (hkc : k ≫ c = c')
-    (p : Z' ⟶ (mapDomain (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens))
+    (hc' : d' ≫ (relativeProj A).chart (T.val : S.Opens) T.property = c') (hkc : k ≫ c = c')
+    (p : Z' ⟶ (mapDomain (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens))
       (A.res h)).toScheme)
-    (hp : p = d' ≫ projInclusionTopSection A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    (hpd : p ≫ mapHom (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) =
+    (hp : p = d' ≫
+        projInclusionTopSection A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+    (hpd : p ≫ mapHom (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) =
       k ≫ d)
-    (hpi : p ≫ (mapDomain (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens))
+    (hpi : p ≫ (mapDomain (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens))
       (A.res h)).ι = d') :
     (Scheme.Modules.pullbackCongr hc').inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullbackComp d'
-            ((relativeProj A).chart (T.1 : S.Opens) T.2)).inv.app (relativeTwist A n) ≫
+            ((relativeProj A).chart (T.val : S.Opens) T.property)).inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullback d').map (chartTwistIso A n T).hom =
       (Scheme.Modules.pullbackCongr hkc).inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullbackComp k c).inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullback k).map
           ((Scheme.Modules.pullbackCongr hc).inv.app (relativeTwist A n) ≫
             (Scheme.Modules.pullbackComp d
-                ((relativeProj A).chart (U.1 : S.Opens) U.2)).inv.app (relativeTwist A n) ≫
+                ((relativeProj A).chart (U.val : S.Opens) U.property)).inv.app (relativeTwist A n) ≫
             (Scheme.Modules.pullback d).map (chartTwistIso A n U).hom) ≫
         (Scheme.Modules.pullbackComp k d).hom.app
-          (twistingSheaf (A.grading (U.1 : S.Opens)) n) ≫
-        twistMapAt (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n p hpd
+          (twistingSheaf (A.grading (U.val : S.Opens)) n) ≫
+        twistMapAt (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n p hpd
           hpi :=
-  three_comp_leg_nested_proj (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n
-    ((relativeProj A).chart (T.1 : S.Opens) T.2) ((relativeProj A).chart (U.1 : S.Opens) U.2)
-    (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    ((relativeProj A).chart_transition (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    (projInclusionTopSection A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    (projInclusionTopSection_comp_mapHom A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    (projInclusionTopSection_ι A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
+  three_comp_leg_nested_proj (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n
+    ((relativeProj A).chart (T.val : S.Opens) T.property) ((relativeProj A).chart (U.val : S.Opens)
+        U.property)
+    (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+    ((relativeProj A).chart_transition (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+    (projInclusionTopSection A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+    (projInclusionTopSection_comp_mapHom A (T.val : S.Opens) (U.val : S.Opens) h T.property
+        U.property)
+    (projInclusionTopSection_ι A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
     (chartTwistIso A n T).hom (chartTwistIso A n U).hom
-    (twistMap (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n)
+    (twistMap (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n)
     k hc hc' hkc p hp hpd hpi
-    (twistMapAt (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n
-      (projInclusionTopSection A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-      (projInclusionTopSection_comp_mapHom A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-      (projInclusionTopSection_ι A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2))
-    (twistMapAt_eq_comp₅ (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n
-      (projInclusionTopSection A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-      (projInclusionTopSection_comp_mapHom A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-      (projInclusionTopSection_ι A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2))
-    (twistMapAt (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n p hpd hpi)
-    (twistMapAt_eq_comp₅ (A.grading (U.1 : S.Opens)) (A.grading (T.1 : S.Opens)) (A.res h) n p
+    (twistMapAt (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n
+      (projInclusionTopSection A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+      (projInclusionTopSection_comp_mapHom A (T.val : S.Opens) (U.val : S.Opens) h T.property
+          U.property)
+      (projInclusionTopSection_ι A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property))
+    (twistMapAt_eq_comp₅ (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n
+      (projInclusionTopSection A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+      (projInclusionTopSection_comp_mapHom A (T.val : S.Opens) (U.val : S.Opens) h T.property
+          U.property)
+      (projInclusionTopSection_ι A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property))
+    (twistMapAt (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n p hpd hpi)
+    (twistMapAt_eq_comp₅ (A.grading (U.val : S.Opens)) (A.grading (T.val : S.Opens)) (A.res h) n p
       hpd hpi)
     (chartTwistIso_hom_eq_twistMapAt' A n T U h)
 

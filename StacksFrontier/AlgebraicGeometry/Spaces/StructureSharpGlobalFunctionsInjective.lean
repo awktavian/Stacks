@@ -43,7 +43,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The morphism of schemes from an étale chart of `X` above `X ×_Y V` to the étale chart `V` of
 `Y` lies over `c`. -/
 theorem yoneda_map_chartBaseChangeMap_comp {X Y : AlgebraicSpaces B S hS} (c : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op) :
     yoneda.map (chartBaseChangeMap B S hS c V j) ≫
         ((SmallEtale.inclusion B S hS Y.obj).obj V).hom =
@@ -54,7 +54,7 @@ theorem yoneda_map_chartBaseChangeMap_comp {X Y : AlgebraicSpaces B S hS} (c : X
   have hw := ((spacesBaseChange B S hS c).isPullback cV).w
   have hj := Over.w j.hom.unop.hom
   change ((j.hom.unop.hom.left ≫ (spacesBaseChange B S hS c).projection.app cV) ≫
-    cV.1.hom).hom = _
+    cV.obj.hom).hom = _
   rw [Category.assoc, hw, ← Category.assoc, hj]
   rfl
 

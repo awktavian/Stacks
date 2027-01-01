@@ -269,7 +269,7 @@ theorem isProperlySupportedOver_quotientPullback {T' T : SchemesOver D.Y} (h : T
     D.IsProperlySupportedOver T' (D.quotientModule T' (D.quotientPullback h K)) := by
   obtain ⟨hcl, hproper⟩ := D.isProperlySupportedOver_modulePullback_quotientModule h hK
   have heq := supportOfSheaf_eq_of_iso B S hS (D.space T') (D.quotientPullbackCokernelIso h K)
-  exact hasProperSupport_of_subset B S hS (D.space T').2 _ (D.projection T').hom
+  exact hasProperSupport_of_subset B S hS (D.space T').property _ (D.projection T').hom
     (D.isLocallyOfFiniteType_projection T') (heq ▸ hcl) heq.subset ⟨hcl, hproper⟩
 
 /-- **Stacks 0DP6, the object part of the morphism `Quot_{F/X/B} ⟶ Coh_{X/B}`.**  A `T`-point

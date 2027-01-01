@@ -35,7 +35,9 @@ The file also provides the descent construction those three are used with. A nat
 transformation `τ : F ⟶ G ⋙ H` out of an *exact* functor `F` extends canonically to the derived
 categories, as a transformation `F.mapDerivedCategory ⟶ G.mapDerivedCategory ⋙ RH` into the
 composite of the degreewise action of `G` with a right derived functor of `H`: the degreewise
-action of an exact functor is a right derived functor of itself, so the extension is the unique
+action of an exact functor is a right derived functor of itself
+(`Stacks.DerivedFunctor.isRightDerivedFunctor_mapDerivedCategory`, in
+`StacksFrontier/Algebra/Homology/DerivedCategory/Basic.lean`), so the extension is the unique
 one factoring the degreewise comparison through the unit of `RH`. This is what produces a
 canonical map out of a derived stalk, and it is why the hypotheses on `F` and `G` are exactness
 while `H` is only additive.
@@ -63,9 +65,6 @@ while `H` is only additive.
 
 ## Main results
 
-* `Stacks.DerivedFunctor.isRightDerivedFunctor_mapDerivedCategory` — the degreewise action of an
-  exact functor on unbounded derived categories is a right derived functor of that action on
-  homotopy categories, because it inverts quasi-isomorphisms.
 * `Stacks.DerivedFunctor.exactDerivedDesc_fac_app` — the induced transformation on derived
   categories factors the degreewise comparison through the unit of `RH` on every complex, which
   determines it.
@@ -135,15 +134,6 @@ theorem exactDerivedDescUnit_app (J : HomotopyCategory A₁ (.up ℤ)) :
   simp [exactDerivedDescUnit]
 
 variable [PreservesFiniteLimits F] [PreservesFiniteColimits F]
-
-/-- The degreewise action of an exact functor on unbounded derived categories is a right derived
-functor of its action on homotopy categories: that action inverts quasi-isomorphisms, the
-witness being the identification of the two actions. -/
-instance isRightDerivedFunctor_mapDerivedCategory :
-    F.mapDerivedCategory.IsRightDerivedFunctor F.mapDerivedCategoryFactorsh.inv
-      (HomotopyCategory.quasiIso A₁ (.up ℤ)) :=
-  Functor.isRightDerivedFunctor_of_inverts _ F.mapDerivedCategory
-    F.mapDerivedCategoryFactorsh
 
 /-- The transformation on unbounded derived categories induced by `τ : F ⟶ G ⋙ H` out of an
 exact functor `F`, along the unit `η` of a right derived functor `RH` of `H`: the unique

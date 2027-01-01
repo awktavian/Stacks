@@ -47,7 +47,7 @@ invertible and every higher direct image vanishes.
 
 Cohomology `H^n(-, M)` of a sheaf of modules is the `n`-th right derived functor, in Mathlib's
 sense, of global sections of the underlying abelian sheaf,
-`AlgebraicGeometry.RingedTopos.moduleGlobalSections`.
+`AlgebraicGeometry.RingedSite.moduleGlobalSections`.
 
 ## References
 
@@ -64,7 +64,7 @@ universe u
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -112,6 +112,7 @@ instance preservesFiniteLimits_pushforwardModules :
     (pullbackAdjPushforwardModules f).rightAdjoint_preservesLimits
   PreservesLimitsOfSize.preservesFiniteLimits _
 
+omit [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **The direct image of an injective module has no higher cohomology** (Stacks 072Z): for an
 injective sheaf of `O_C`-modules `Z`, `H^n(D, f_*Z) = 0` for `n > 0`. -/
 theorem isZero_rightDerived_moduleGlobalSections_pushforwardModules_of_injective

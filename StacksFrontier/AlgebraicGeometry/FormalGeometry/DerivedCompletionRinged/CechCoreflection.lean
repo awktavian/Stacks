@@ -203,6 +203,13 @@ file does not reach. So neither tag is claimed.
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteColimits_awayRestrictScalars
+attribute [local instance] AlgebraicGeometry.RingedSite.preservesFiniteLimits_awayRestrictScalars
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -282,6 +289,7 @@ theorem subsingleton_hom_restrictScalars_of_isZero_derivedCoefficientChange
     (adj.homEquiv T N).symm.injective.subsingleton
   exact Stacks.LocalCohomology.subsingleton_hom_of_iso (e.app N) h1
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **Left orthogonality propagates along a tower of sheaves of rings**: if `T` admits no
 nonzero morphism into the image of `D(R')` in `D(R)` and `R ⟶ R''` factors through `R'`, then it
 admits none into the image of `D(R'')` either.
@@ -317,6 +325,7 @@ theorem subsingleton_hom_restrictScalars_of_factorization
 
 section Conservative
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **Restriction of scalars reflects the zero object of the derived category.** If the image of
 `Y` in `D(R)` under restriction of scalars along `R ⟶ R'` is zero then `Y` is zero.
 
@@ -446,10 +455,10 @@ theorem subsingleton_hom_singleFunctor_awayModule_prodGlobalSection {r : ℕ}
 
 /-- Every subset of `Fin r` of nonzero cardinality is nonempty. -/
 private theorem nonempty_of_idx {r : ℕ} {i : ℤ} (hi : i ≠ 0)
-    (S : CategoryTheory.AlternatingCech.Idx r i) : S.1.Nonempty := by
+    (S : CategoryTheory.AlternatingCech.Idx r i) : S.val.Nonempty := by
   rw [← Finset.card_pos]
-  have h := S.2
-  rcases Nat.eq_zero_or_pos S.1.card with hc | hc
+  have h := S.property
+  rcases Nat.eq_zero_or_pos S.val.card with hc | hc
   · exact absurd (by rw [← h, hc]; rfl) hi
   · exact hc
 
@@ -471,7 +480,7 @@ theorem subsingleton_hom_singleFunctor_extendedAlternatingCech_X {r : ℕ}
     (PreservesProduct.iso (DerivedCategory.singleFunctor
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) q)
       (fun S : CategoryTheory.AlternatingCech.Idx r i =>
-        awayModule X (prodGlobalSection f S.1))).symm ?_
+        awayModule X (prodGlobalSection f S.val))).symm ?_
   refine Stacks.LocalCohomology.subsingleton_hom_pi T _ fun S => ?_
   obtain ⟨j, hj⟩ := nonempty_of_idx hi S
   exact subsingleton_hom_singleFunctor_awayModule_prodGlobalSection X f (hT j) hj q
@@ -622,6 +631,7 @@ theorem exists_iso_extendedAlternatingCech_of_universal {r : ℕ}
       (derivedPowerTorsion_extendedAlternatingCech X f)).1
     (hκ _ hK).1
 
+omit [HasWeakSheafify X.J CommRingCat.{u}] in
 /-- **The universal property on a slice site**, which is the form [Stacks, Tag 099E] uses it in:
 for an object `U` of `𝒞` and a finite family `f` of global sections of `𝒪_U` — the family that
 `AlgebraicGeometry.RingedSite.exists_coversTop_eq_generatedIdealSheaf_of_isFiniteType` produces

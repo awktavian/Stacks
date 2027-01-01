@@ -146,7 +146,7 @@ theorem meromorphicSectionSheaf_eq_of_cover
         ((meromorphicSectionSheaf.{u, u} B S hS F hF M).val.map p.op).hom
           (((meromorphicSectionSheaf.{u, u} B S hS F hF M).val.map (a i).op).hom z) := fun z ↦ by
     rw [op_comp, PresheafOfModules.map_comp_apply]
-  show ((meromorphicSectionSheaf.{u, u} B S hS F hF M).val.map (p ≫ a i).op).hom x =
+  change ((meromorphicSectionSheaf.{u, u} B S hS F hF M).val.map (p ≫ a i).op).hom x =
     ((meromorphicSectionSheaf.{u, u} B S hS F hF M).val.map (p ≫ a i).op).hom y
   rw [hcomp, hcomp, h i]
 
@@ -174,7 +174,7 @@ private theorem eval_eq_toMeromorphicSectionSheaf
 
 section Linear
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
   (hf : PullbacksMeromorphicSections B S hS f.hom)
 
 /-- **The chartwise pullback of meromorphic functions at the ringed-site spelling of the ring of
@@ -191,22 +191,24 @@ This is the same ring homomorphism at the second spelling, as
 `AlgebraicGeometry.Space.meromorphicSectionModuleRingedSiteModule` is for the module
 structure. -/
 noncomputable abbrev chartMeromorphicRingedSitePullbackHom
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
-    (Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS Y.1 Y.2).O).obj.obj
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (meromorphicRingedSite B S hS Y.obj Y.property).O).obj.obj
         (op d.V) →+*
-      (Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS X.1 X.2).O).obj.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (meromorphicRingedSite B S hS X.obj X.property).O).obj.obj
         (op d.U) :=
   chartMeromorphicPullbackHom B S hS f hf d
 
 /-- The value of the pullback of a meromorphic section over a chart is the restriction of its
 value over a larger chart. -/
-private theorem map_eval_pullback {Z V : SmallEtale B S hS X.1} (g : Z ⟶ V)
-    (v : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M) :
-    ((meromorphicSectionSheaf.{u, u} B S hS X.1 X.2
+private theorem map_eval_pullback {Z V : SmallEtale B S hS X.obj} (g : Z ⟶ V)
+    (v : MeromorphicSection.{u, u} B S hS Y.obj Y.property M) :
+    ((meromorphicSectionSheaf.{u, u} B S hS X.obj X.property
         ((modulePullback B S hS f).obj M)).val.map g.op).hom
       ((pullbackMeromorphicSection B S hS f M hf v).eval (op V)) =
         (pullbackMeromorphicSection B S hS f M hf v).eval (op Z) :=
-  map_eval_meromorphicSection B S hS X.1 X.2 _ _ g
+  map_eval_meromorphicSection B S hS X.obj X.property _ _ g
 
 /-- **The chartwise pullback of meromorphic sections is semilinear.**  The chartwise rule
 `m ⊗ a ↦ (f^*m) ⊗ (f^♯a)` carries `r · t` to `(f^♯r) ·` the pullback of `t`, with `f^♯` the
@@ -216,17 +218,18 @@ This is the semilinearity of the universal map out of a tensor product,
 `Stacks.PresheafOfModules.ChangeOfRings.tmulMap_smul`, at the square of coefficient rings
 `AlgebraicGeometry.Space.chartMeromorphicFunctionPullback_algebraMap`. -/
 theorem chartPullbackMeromorphicSectionsSheaf_smul
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (r : (Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS Y.1 Y.2).O).obj.obj
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (r : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (meromorphicRingedSite B S hS Y.obj Y.property).O).obj.obj
       (op d.V))
-    (t : (meromorphicSectionModule B S hS Y.1 Y.2 M).obj (op d.V)) :
+    (t : (meromorphicSectionModule B S hS Y.obj Y.property M).obj (op d.V)) :
     chartPullbackMeromorphicSectionsSheaf B S hS f M hf d (r • t) =
       chartMeromorphicRingedSitePullbackHom B S hS f hf d r •
         chartPullbackMeromorphicSectionsSheaf B S hS f M hf d t :=
-  tmulMap_smul (chartRing B S hS Y.1 Y.2 d.V)
-    ((meromorphicChartSheaf B S hS Y.1 Y.2).obj.obj (op d.V))
-    (chartRing B S hS X.1 X.2 d.U)
-    ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op d.U))
+  tmulMap_smul (chartRing B S hS Y.obj Y.property d.V)
+    ((meromorphicChartSheaf B S hS Y.obj Y.property).obj.obj (op d.V))
+    (chartRing B S hS X.obj X.property d.U)
+    ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op d.U))
     (chartDiagramRestrict B S hS f d)
     (chartMeromorphicPullbackHom B S hS f hf d)
     (chartMeromorphicFunctionPullback_algebraMap B S hS f hf d)
@@ -244,40 +247,43 @@ elements of `M ⊗_{𝒪_Y} 𝒦_Y`, the three values are computed by
 `AlgebraicGeometry.Space.pullbackMeromorphicSection_eval_chartDiagram` and the identity is the
 additivity of the chartwise rule; the sheaf of meromorphic sections is separated. -/
 theorem pullbackMeromorphicSection_eval_add_chartDiagram
-    (s s' w : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (s s' w : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj d.U)))
+      ((SmallEtale.toOver B S hS X.obj).obj d.U)))
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.1).obj d.V)))
+      ((SmallEtale.toOver B S hS Y.obj).obj d.V)))
     (hw : w.eval (op d.V) = s.eval (op d.V) + s'.eval (op d.V)) :
     (pullbackMeromorphicSection B S hS f M hf w).eval (op d.U) =
       (pullbackMeromorphicSection B S hS f M hf s).eval (op d.U) +
         (pullbackMeromorphicSection B S hS f M hf s').eval (op d.U) := by
-  obtain ⟨Ts, hTs, hTsrep⟩ := exists_eval_toMeromorphicSectionSheaf_sieve_mem B S hS Y.1 Y.2 M
+  obtain ⟨Ts, hTs, hTsrep⟩ := exists_eval_toMeromorphicSectionSheaf_sieve_mem B S hS Y.obj
+    Y.property M
     d.V (s.eval (op d.V))
-  obtain ⟨Ts', hTs', hTs'rep⟩ := exists_eval_toMeromorphicSectionSheaf_sieve_mem B S hS Y.1 Y.2 M
+  obtain ⟨Ts', hTs', hTs'rep⟩ := exists_eval_toMeromorphicSectionSheaf_sieve_mem B S hS Y.obj
+    Y.property M
     d.V (s'.eval (op d.V))
   obtain ⟨n, d', a, κ, -, -, hκ, -, hcov⟩ :=
     exists_affine_chartDiagram_cover_of_sieve B S hS f d hU hV
-      ((SmallEtale.topology B S hS Y.1).intersection_covering hTs hTs')
-  refine meromorphicSectionSheaf_eq_of_cover B S hS X.1 X.2
+      ((SmallEtale.topology B S hS Y.obj).intersection_covering hTs hTs')
+  refine meromorphicSectionSheaf_eq_of_cover B S hS X.obj X.property
     ((modulePullback B S hS f).obj M) d.U (fun i ↦ (d' i).U) a hcov _ _ fun i ↦ ?_
   obtain ⟨ts, hts⟩ := hTsrep (κ i) (hκ i).1
   obtain ⟨ts', hts'⟩ := hTs'rep (κ i) (hκ i).2
-  have hsV := eval_eq_toMeromorphicSectionSheaf B S hS Y.1 Y.2 M s (κ i) hts
-  have hs'V := eval_eq_toMeromorphicSectionSheaf B S hS Y.1 Y.2 M s' (κ i) hts'
+  have hsV := eval_eq_toMeromorphicSectionSheaf B S hS Y.obj Y.property M s (κ i) hts
+  have hs'V := eval_eq_toMeromorphicSectionSheaf B S hS Y.obj Y.property M s' (κ i) hts'
   have hwV : w.eval (op (d' i).V) =
-      toMeromorphicSectionSheaf B S hS Y.1 Y.2 M (d' i).V (ts + ts') := by
-    rw [← map_eval_meromorphicSection B S hS Y.1 Y.2 M w (κ i), hw, map_add, ← hts, ← hts']
-    exact (toMeromorphicSectionSheaf_add B S hS Y.1 Y.2 M (d' i).V ts ts').symm
+      toMeromorphicSectionSheaf B S hS Y.obj Y.property M (d' i).V (ts + ts') := by
+    rw [← map_eval_meromorphicSection B S hS Y.obj Y.property M w (κ i), hw, map_add, ← hts, ← hts']
+    exact (toMeromorphicSectionSheaf_add B S hS Y.obj Y.property M (d' i).V ts ts').symm
   have hres := map_eval_pullback B S hS f M hf (a i)
   rw [map_add, hres, hres, hres,
     pullbackMeromorphicSection_eval_chartDiagram B S hS f M hf w (d' i) (ts + ts') hwV,
     pullbackMeromorphicSection_eval_chartDiagram B S hS f M hf s (d' i) ts hsV,
     pullbackMeromorphicSection_eval_chartDiagram B S hS f M hf s' (d' i) ts' hs'V,
     map_add]
-  exact toMeromorphicSectionSheaf_add B S hS X.1 X.2 ((modulePullback B S hS f).obj M) (d' i).U
+  exact toMeromorphicSectionSheaf_add B S hS X.obj X.property ((modulePullback B S hS f).obj
+      M) (d' i).U
     (chartPullbackMeromorphicSectionsSheaf B S hS f M hf (d' i) ts)
     (chartPullbackMeromorphicSectionsSheaf B S hS f M hf (d' i) ts')
 
@@ -295,14 +301,14 @@ Every chart of `X` is covered by the charts of `X` of affine commuting squares
 @[stacks 0ENC "the algebra of the part (1) map, which its construction leaves unasserted: \
 the global map on meromorphic sections is additive"]
 theorem pullbackMeromorphicSection_eval_add
-    (s s' w : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
-    (hw : ∀ V : SmallEtale B S hS Y.1, w.eval (op V) = s.eval (op V) + s'.eval (op V))
-    (U : SmallEtale B S hS X.1) :
+    (s s' w : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
+    (hw : ∀ V : SmallEtale B S hS Y.obj, w.eval (op V) = s.eval (op V) + s'.eval (op V))
+    (U : SmallEtale B S hS X.obj) :
     (pullbackMeromorphicSection B S hS f M hf w).eval (op U) =
       (pullbackMeromorphicSection B S hS f M hf s).eval (op U) +
         (pullbackMeromorphicSection B S hS f M hf s').eval (op U) := by
   obtain ⟨I, W, a, d, hdU, hUaff, hVaff, hcov⟩ := exists_affine_chartDiagram_ofArrows B S hS f U
-  refine meromorphicSectionSheaf_eq_of_cover B S hS X.1 X.2
+  refine meromorphicSectionSheaf_eq_of_cover B S hS X.obj X.property
     ((modulePullback B S hS f).obj M) U W a hcov _ _ fun i ↦ ?_
   have key := pullbackMeromorphicSection_eval_add_chartDiagram B S hS f M hf s s' w (d i)
     (by rw [hdU i]; exact hUaff i) (hVaff i) (hw (d i).V)
@@ -332,41 +338,47 @@ etale charts is the image of the coefficient over its chart of Y under \
 AlgebraicGeometry.Space.chartMeromorphicPullbackHom; a single coefficient over all of X would \
 need the global map on meromorphic functions, which is not available"]
 theorem pullbackMeromorphicSection_eval_smul_chartDiagram
-    (s s' : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (s s' : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS X.1).obj d.U)))
+      ((SmallEtale.toOver B S hS X.obj).obj d.U)))
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS Y.1).obj d.V)))
-    (c : (Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS Y.1 Y.2).O).obj.obj
+      ((SmallEtale.toOver B S hS Y.obj).obj d.V)))
+    (c : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (meromorphicRingedSite B S hS Y.obj Y.property).O).obj.obj
       (op d.V))
     (hc : s.eval (op d.V) = c • s'.eval (op d.V)) :
     (pullbackMeromorphicSection B S hS f M hf s).eval (op d.U) =
       chartMeromorphicRingedSitePullbackHom B S hS f hf d c •
         (pullbackMeromorphicSection B S hS f M hf s').eval (op d.U) := by
-  obtain ⟨Ts', hTs', hTs'rep⟩ := exists_eval_toMeromorphicSectionSheaf_sieve_mem B S hS Y.1 Y.2 M
+  obtain ⟨Ts', hTs', hTs'rep⟩ := exists_eval_toMeromorphicSectionSheaf_sieve_mem B S hS Y.obj
+    Y.property M
     d.V (s'.eval (op d.V))
   obtain ⟨n, d', a, κ, -, -, hκ, hcomm, hcov⟩ :=
     exists_affine_chartDiagram_cover_of_sieve B S hS f d hU hV hTs'
-  refine meromorphicSectionSheaf_eq_of_cover B S hS X.1 X.2
+  refine meromorphicSectionSheaf_eq_of_cover B S hS X.obj X.property
     ((modulePullback B S hS f).obj M) d.U (fun i ↦ (d' i).U) a hcov _ _ fun i ↦ ?_
   obtain ⟨ts', hts'⟩ := hTs'rep (κ i) (hκ i)
-  have hs'V := eval_eq_toMeromorphicSectionSheaf B S hS Y.1 Y.2 M s' (κ i) hts'
+  have hs'V := eval_eq_toMeromorphicSectionSheaf B S hS Y.obj Y.property M s' (κ i) hts'
   have hsV : s.eval (op (d' i).V) =
-      toMeromorphicSectionSheaf B S hS Y.1 Y.2 M (d' i).V
-        (((Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS Y.1 Y.2).O).obj.map
+      toMeromorphicSectionSheaf B S hS Y.obj Y.property M (d' i).V
+        (((Stacks.SheafOfModules.Tensor.ringSheaf
+            (meromorphicRingedSite B S hS Y.obj Y.property).O).obj.map
           (κ i).op c) • ts') := by
     rw [toMeromorphicSectionSheaf_smul, ← hs'V,
-      ← map_eval_meromorphicSection B S hS Y.1 Y.2 M s (κ i), hc]
-    exact meromorphicSectionSheaf_map_smul_eval B S hS Y.1 Y.2 M s' (κ i) c
+      ← map_eval_meromorphicSection B S hS Y.obj Y.property M s (κ i), hc]
+    exact meromorphicSectionSheaf_map_smul_eval B S hS Y.obj Y.property M s' (κ i) c
   have hcoeff : chartMeromorphicRingedSitePullbackHom B S hS f hf (d' i)
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS Y.1 Y.2).O).obj.map
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (meromorphicRingedSite B S hS Y.obj Y.property).O).obj.map
           (κ i).op c) =
-      (Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS X.1 X.2).O).obj.map
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (meromorphicRingedSite B S hS X.obj X.property).O).obj.map
         (a i).op
         (chartMeromorphicRingedSitePullbackHom B S hS f hf d c) :=
     chartMeromorphicFunctionPullback_comp B S hS f hf d (d' i) (a i) (κ i) (hcomm i) c
-  rw [meromorphicSectionSheaf_map_smul_eval B S hS X.1 X.2 ((modulePullback B S hS f).obj M)
+  rw [meromorphicSectionSheaf_map_smul_eval B S hS X.obj X.property
+      ((modulePullback B S hS f).obj M)
       (pullbackMeromorphicSection B S hS f M hf s') (a i)
       (chartMeromorphicRingedSitePullbackHom B S hS f hf d c),
     map_eval_pullback B S hS f M hf (a i),

@@ -204,8 +204,8 @@ of `X` is concentrated in the interval `[a, b]`, i.e. `H^i(U, K) = 0` for every 
 `U ⊆ X` and every `i ∉ [a, b]`. -/
 def AffineAmplitudeIn (a b : ℤ) (K : DerivedCategory X.Modules) : Prop :=
   ∀ (U : X.affineOpens) (i : ℤ), i < a ∨ b < i →
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) i).obj
-      ((derivedSectionsLocallySmall X U.1).obj K))
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) i).obj
+      ((derivedSectionsLocallySmall X U.val).obj K))
 
 /-- `A` is a **Mayer–Vietoris apex** for the pair of opens `U`, `V` of `X` and the object `K` of
 `D(𝒪_X)`: there is a distinguished triangle

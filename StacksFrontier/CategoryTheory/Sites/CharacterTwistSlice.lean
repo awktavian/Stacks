@@ -112,7 +112,7 @@ theorem characterTwistPushforwardHomEquiv_comp {F F' : Sheaf K AddCommGrpCat.{v}
       (k.hom.app (op (H.obj W)))
         ((characterTwistPushforwardHomEquiv H J K W act χ adj F u) :
           F.obj.obj (op (H.obj W))) := by
-  change ((characterTwistHomEquiv W act χ J _ ((adj.homEquiv _ _) (u ≫ k))).1) = _
+  change ((characterTwistHomEquiv W act χ J _ ((adj.homEquiv _ _) (u ≫ k))).val) = _
   rw [adj.homEquiv_naturality_right]
   exact characterTwistHomEquiv_comp W act χ J ((adj.homEquiv _ _) u)
     ((H.sheafPushforwardContinuous AddCommGrpCat.{v} J K).map k)

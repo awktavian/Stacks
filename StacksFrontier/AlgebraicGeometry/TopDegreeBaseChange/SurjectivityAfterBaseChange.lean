@@ -248,7 +248,7 @@ private theorem exists_affine_le_with_affine_image
     Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (g y)) isOpen_univ
   have hy' : y ∈ U ⊓ g ⁻¹ᵁ W := ⟨hy, hgyW⟩
   obtain ⟨-, ⟨V, hV, rfl⟩, hyV, hVsub⟩ :=
-    Y'.isBasis_affineOpens.exists_subset_of_mem_open hy' (U ⊓ g ⁻¹ᵁ W).2
+    Y'.isBasis_affineOpens.exists_subset_of_mem_open hy' (U ⊓ g ⁻¹ᵁ W).is_open'
   exact ⟨V, W, hV, hW, fun z hz => (hVsub hz).1, hyV, fun z hz => (hVsub hz).2⟩
 
 /-! ### Local surjectivity of the structure-sheaf comparison -/
@@ -301,7 +301,7 @@ private theorem topologicalKrullDimAt_le_global
     {T : Type u} [TopologicalSpace T] (x : T) :
     topologicalKrullDimAt T x ≤ topologicalKrullDim T := by
   change (⨅ U : {U : Set T // x ∈ U ∧ IsOpen U},
-    topologicalKrullDim (↥U.1)) ≤ topologicalKrullDim T
+    topologicalKrullDim (↥U.val)) ≤ topologicalKrullDim T
   exact (iInf_le _ ⟨Set.univ, Set.mem_univ x, isOpen_univ⟩).trans
     (topologicalKrullDim_subspace_le T Set.univ)
 
@@ -487,12 +487,12 @@ follows by restricting to the affine open. -/
 private theorem affine_open_sections_surjective_of_epi
     {X : Scheme.{u}} {M N : X.Modules} (hM : M.IsQuasicoherent) (hN : N.IsQuasicoherent)
     (p : M ⟶ N) (hp : Epi p) (U : X.affineOpens) :
-    Function.Surjective (p.app U.1) := by
+    Function.Surjective (p.app U.val) := by
   have _ := hM
   have _ := hN
   have _ := hp
-  let i := U.2.fromSpec
-  let _ : IsOpenImmersion i := U.2.isOpenImmersion_fromSpec
+  let i := U.property.fromSpec
+  let _ : IsOpenImmersion i := U.property.isOpenImmersion_fromSpec
   let p' := (Scheme.Modules.restrictFunctor i).map p
   let P := SheafOfModules.isQuasicoherent (Spec (CommRingCat.of Γ(X, U))).ringCatSheaf
   let M' : P.FullSubcategory := ⟨M.restrict i, by infer_instance⟩
@@ -507,8 +507,8 @@ private theorem affine_open_sections_surjective_of_epi
       (M.restrictAppIso i ⊤).hom ≫ p.app (i ''ᵁ ⊤) := by
     ext x
     rfl
-  have hU : i ''ᵁ ⊤ = U.1 := by
-    rw [Scheme.Hom.image_top_eq_opensRange, U.2.opensRange_fromSpec]
+  have hU : i ''ᵁ ⊤ = U.val := by
+    rw [Scheme.Hom.image_top_eq_opensRange, U.property.opensRange_fromSpec]
   rw [← hU]
   intro y
   obtain ⟨x, hx⟩ := hsurj ((N.restrictAppIso i ⊤).inv y)

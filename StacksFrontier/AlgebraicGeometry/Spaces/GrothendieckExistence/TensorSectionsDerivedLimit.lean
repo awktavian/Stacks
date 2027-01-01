@@ -36,6 +36,21 @@ with a perfect `E` is right adjoint to tensoring with its dual (Stacks 08J8, 08J
   the image of a derived-limit triangle is distinguished.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance]
+  AlgebraicGeometry.Space.isGrothendieckAbelian_smallEtaleRingedToposModules
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -92,9 +107,7 @@ theorem isIso_tensorSectionsFunctor_map_counit
 triangle argument is run with that model installed. -/
 section StandardModel
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [local instance] HasDerivedCategory.standard
 
 /-- **`RΓ(X, E ⊗^𝐋 -)` carries a derived-limit triangle of `(iₙ,* Fₙ)` to a distinguished
 triangle**, for perfect `E`: it is exact and, being a right adjoint, preserves the product. The
@@ -162,9 +175,9 @@ theorem tensorSections_derivedLimit_triangle
       fun n => D.derivedSystem.map (homOfLE (Nat.le_succ n)).op
   refine ⟨e.inv ≫ T₃.mor₃, isomorphic_distinguished _ h₃ _
     (Triangle.isoMk _ _ (Iso.refl _) e.symm e.symm ?_ ?_ ?_)⟩
-  · show (G.map p ≫ e.hom) ≫ e.inv = 𝟙 _ ≫ G.map p
+  · change (G.map p ≫ e.hom) ≫ e.inv = 𝟙 _ ≫ G.map p
     simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.id_comp]
-  · show d' ≫ e.inv = e.inv ≫ G.map d
+  · change d' ≫ e.inv = e.inv ≫ G.map d
     rw [← cancel_epi e.hom, e.hom_inv_id_assoc, ← Category.assoc, ← hd, Category.assoc,
       e.hom_inv_id, Category.comp_id]
   · exact (congrArg (fun z => (e.inv ≫ T₃.mor₃) ≫ z)

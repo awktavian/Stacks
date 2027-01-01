@@ -84,21 +84,21 @@ def SmallEtale.homEquivSchemeHomOver (U V : SmallEtale B Y hY) :
   toFun g := ⟨(SmallEtale.toScheme B Y hY).map g,
     SmallEtale.toScheme_map_comp_structureHom B Y hY g⟩
   invFun f := ObjectProperty.homMk
-    (Over.homMk ((ObjectProperty.fullyFaithfulι _).preimage f.1)
+    (Over.homMk ((ObjectProperty.fullyFaithfulι _).preimage f.val)
       ((ObjectProperty.fullyFaithfulι _).map_injective
         ((B.inclusion.map_comp _ _).trans
           ((congrArg (fun m => m ≫ B.inclusion.map V.obj.hom)
-            ((ObjectProperty.fullyFaithfulι _).map_preimage f.1)).trans f.2))))
+            ((ObjectProperty.fullyFaithfulι _).map_preimage f.val)).trans f.property))))
   left_inv g := by
     refine (ObjectProperty.fullyFaithfulι _).map_injective (Over.OverMorphism.ext ?_)
     exact (ObjectProperty.fullyFaithfulι _).preimage_map _
-  right_inv f := Subtype.ext ((ObjectProperty.fullyFaithfulι _).map_preimage f.1)
+  right_inv f := Subtype.ext ((ObjectProperty.fullyFaithfulι _).map_preimage f.val)
 
 /-- The scheme morphism underlying `SmallEtale.homEquivSchemeHomOver B Y hY U V g` is the image
 of `g` under `SmallEtale.toScheme B Y hY`. -/
 @[simp]
 theorem SmallEtale.homEquivSchemeHomOver_apply_coe (U V : SmallEtale B Y hY) (g : U ⟶ V) :
-    (SmallEtale.homEquivSchemeHomOver B Y hY U V g).1 = (SmallEtale.toScheme B Y hY).map g :=
+    (SmallEtale.homEquivSchemeHomOver B Y hY U V g).val = (SmallEtale.toScheme B Y hY).map g :=
   rfl
 
 /-! ### The structure sheaf is a sheaf of `Γ(Y, ⊤)`-algebras -/
@@ -115,7 +115,7 @@ theorem SmallEtale.structureBaseSection_comp_map {X X' : (SmallEtale B Y hY)ᵒ�
     SmallEtale.structureBaseSection B Y hY X ≫
         (SmallEtale.commRingStructureSheaf B Y hY).obj.map g =
       SmallEtale.structureBaseSection B Y hY X' := by
-  show (B.inclusion.map X.unop.obj.hom).appTop ≫
+  change (B.inclusion.map X.unop.obj.hom).appTop ≫
       ((SmallEtale.toScheme B Y hY).map g.unop).appTop = _
   rw [← Scheme.Hom.comp_appTop]
   refine congrArg Scheme.Hom.appTop ?_
@@ -163,7 +163,7 @@ the presentation `pres`. -/
 theorem smallEtaleSolutionEquiv_apply_coe (X : (SmallEtale B Y hY)ᵒᵖ)
     (t : (Sheaf.sectionsFunctor (SmallEtale.topology B Y hY) X).obj
       ((smallEtaleYoneda B Y hY).obj V)) (i : Fin n) :
-    (smallEtaleSolutionEquiv B hY V P pres X t).1 i =
+    (smallEtaleSolutionEquiv B hY V P pres X t).val i =
       (pres.iso.inv ≫ ((SmallEtale.toScheme B Y hY).map t).appTop).hom
         (Ideal.Quotient.mk (Ideal.span (Set.range P)) (MvPolynomial.X i)) :=
   homOverEquivSolutions_apply_coe _ _ _ _ P pres _ i
@@ -175,9 +175,9 @@ theorem smallEtaleSolutionEquiv_naturality {X X' : (SmallEtale B Y hY)ᵒᵖ} (g
     (t : (Sheaf.sectionsFunctor (SmallEtale.topology B Y hY) X).obj
       ((smallEtaleYoneda B Y hY).obj V)) (i : Fin n) :
     ((SmallEtale.commRingStructureSheaf B Y hY).obj.map g).hom
-        ((smallEtaleSolutionEquiv B hY V P pres X t).1 i) =
+        ((smallEtaleSolutionEquiv B hY V P pres X t).val i) =
       (smallEtaleSolutionEquiv B hY V P pres X'
-        (((smallEtaleYoneda B Y hY).obj V).obj.map g t)).1 i := by
+        (((smallEtaleYoneda B Y hY).obj V).obj.map g t)).val i := by
   have h : (SmallEtale.toScheme B Y hY).map
         (((smallEtaleYoneda B Y hY).obj V).obj.map g t) =
       (SmallEtale.toScheme B Y hY).map g.unop ≫ (SmallEtale.toScheme B Y hY).map t :=

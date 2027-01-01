@@ -201,15 +201,16 @@ variable {D : GlueData X U} {W : Opens X}
 
 /-- Two sections of the glued presheaf over `W` are equal as soon as all their components
 agree. -/
-@[ext] theorem ext {s t : D.Sections W} (h : ∀ i, s.1 i = t.1 i) : s = t := Subtype.ext (funext h)
+@[ext] theorem ext {s t : D.Sections W} (h : ∀ i,
+    s.val i = t.val i) : s = t := Subtype.ext (funext h)
 
 /-- The defining compatibility of a section of the glued presheaf, over an arbitrary open contained
 in both `W ⊓ U i` and `W ⊓ U j`. -/
 theorem trans_map_eq (s : D.Sections W) (i j : ι) {Z : Opens X} (hi : Z ≤ W ⊓ U i)
     (hj : Z ≤ W ⊓ U j) :
-    D.trans i j (hi.trans inf_le_right) (hj.trans inf_le_right) ((D.sheaf i).map hi (s.1 i))
-      = (D.sheaf j).map hj (s.1 j) := by
-  have h := congrArg ((D.sheaf j).map (le_inf hi hj)) (s.2 i j)
+    D.trans i j (hi.trans inf_le_right) (hj.trans inf_le_right) ((D.sheaf i).map hi (s.val i))
+      = (D.sheaf j).map hj (s.val j) := by
+  have h := congrArg ((D.sheaf j).map (le_inf hi hj)) (s.property i j)
   rwa [← D.trans_map, (D.sheaf i).map_map, (D.sheaf j).map_map] at h
 
 end Sections
@@ -217,14 +218,14 @@ end Sections
 /-- Restriction of the sections of the glued presheaf along an inclusion `W' ≤ W`. -/
 def sectionsMap (D : GlueData X U) {W W' : Opens X} (h : W' ≤ W) (s : D.Sections W) :
     D.Sections W' :=
-  ⟨fun i => (D.sheaf i).map (inf_le_inf_right (U i) h) (s.1 i), fun i j => by
+  ⟨fun i => (D.sheaf i).map (inf_le_inf_right (U i) h) (s.val i), fun i j => by
     rw [(D.sheaf i).map_map, (D.sheaf j).map_map]
     exact s.trans_map_eq i j _ _⟩
 
 /-- The components of a restricted compatible family are the restrictions of its components. -/
 theorem sectionsMap_val (D : GlueData X U) {W W' : Opens X} (h : W' ≤ W)
     (s : D.Sections W) (i : ι) :
-    (D.sectionsMap h s).1 i = (D.sheaf i).map (inf_le_inf_right (U i) h) (s.1 i) :=
+    (D.sectionsMap h s).val i = (D.sheaf i).map (inf_le_inf_right (U i) h) (s.val i) :=
   rfl
 
 /-- The glued presheaf: its sections over `W` are the compatible families `D.Sections W`,
@@ -241,25 +242,25 @@ theorem gluedPresheaf_isSheaf (D : GlueData X U) : D.gluedPresheaf.IsSheaf := by
   rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types]
   intro ι' W sf hsf
   have hcompat : ∀ (i : ι) (k l : ι') {Z : Opens X} (hk : Z ≤ W k ⊓ U i) (hl : Z ≤ W l ⊓ U i),
-      (D.sheaf i).map hk ((sf k).1 i) = (D.sheaf i).map hl ((sf l).1 i) := by
+      (D.sheaf i).map hk ((sf k).val i) = (D.sheaf i).map hl ((sf l).val i) := by
     intro i k l Z hk hl
-    have h : (D.sheaf i).map (inf_le_inf_right (U i) (inf_le_left : W k ⊓ W l ≤ W k)) ((sf k).1 i)
+    have h : (D.sheaf i).map (inf_le_inf_right (U i) (inf_le_left : W k ⊓ W l ≤ W k)) ((sf k).val i)
         = (D.sheaf i).map (inf_le_inf_right (U i) (inf_le_right : W k ⊓ W l ≤ W l))
-            ((sf l).1 i) :=
-      congrArg (fun z : D.Sections (W k ⊓ W l) => z.1 i) (hsf k l)
+            ((sf l).val i) :=
+      congrArg (fun z : D.Sections (W k ⊓ W l) => z.val i) (hsf k l)
     exact (D.sheaf i).map_eq_map_of_le h
       (le_inf (le_inf (hk.trans inf_le_left) (hl.trans inf_le_left)) (hk.trans inf_le_right))
   choose t ht htuniq using fun i : ι => D.isSheaf i (inf_le_right : (⨆ k, W k) ⊓ U i ≤ U i)
     (fun k => W k ⊓ U i) (fun k => inf_le_inf_right (U i) (le_iSup W k))
-    (iSup_inf_eq W (U i)).le (fun k => (sf k).1 i) fun k l => hcompat i k l _ _
+    (iSup_inf_eq W (U i)).le (fun k => (sf k).val i) fun k l => hcompat i k l _ _
   have hres : ∀ (i : ι) (k : ι') {Z : Opens X} (hZ : Z ≤ W k ⊓ U i)
       (hZ' : Z ≤ (⨆ k, W k) ⊓ U i),
-      (D.sheaf i).map hZ' (t i) = (D.sheaf i).map hZ ((sf k).1 i) := fun i k Z hZ _ =>
+      (D.sheaf i).map hZ' (t i) = (D.sheaf i).map hZ ((sf k).val i) := fun i k Z hZ _ =>
     ((D.sheaf i).map_map (inf_le_inf_right (U i) (le_iSup W k)) hZ (t i)).symm.trans
       (congrArg ((D.sheaf i).map hZ) (ht i k))
   refine ⟨⟨t, fun i j => ?_⟩, fun k => Sections.ext fun i => ht i k, fun u hu =>
-    Sections.ext fun i => htuniq i (u.1 i) fun k =>
-      congrArg (fun z : D.Sections (W k) => z.1 i) (hu k)⟩
+    Sections.ext fun i => htuniq i (u.val i) fun k =>
+      congrArg (fun z : D.Sections (W k) => z.val i) (hu k)⟩
   refine (D.isSheaf j).eq_of_locally_eq
     (fun k => ((⨆ k, W k) ⊓ U i) ⊓ ((⨆ k, W k) ⊓ U j) ⊓ W k) (fun _ => inf_le_left)
     (le_trans (le_inf le_rfl (inf_le_left.trans inf_le_left))
@@ -283,7 +284,7 @@ def glued (D : GlueData X U) : X.Sheaf (Type u) := ⟨D.gluedPresheaf, D.gluedPr
 @[stacks 00AL]
 def sectionsEquiv (D : GlueData X U) (i : ι) {V : Opens X} (hV : V ≤ U i) :
     D.Sections V ≃ (D.sheaf i).obj V hV where
-  toFun s := (D.sheaf i).map (le_inf le_rfl hV) (s.1 i)
+  toFun s := (D.sheaf i).map (le_inf le_rfl hV) (s.val i)
   invFun t := ⟨fun j => D.trans i j (inf_le_left.trans hV) inf_le_right
       ((D.sheaf i).map (inf_le_left : V ⊓ U j ≤ V) t), fun j k => by
     rw [← D.trans_map i j _ _ (inf_le_left : V ⊓ U j ⊓ (V ⊓ U k) ≤ V ⊓ U j),
@@ -300,7 +301,7 @@ def sectionsEquiv (D : GlueData X U) (i : ι) {V : Opens X} (hV : V ≤ U i) :
 /-- The comparison map `φ i` restricts the `i`-th component of a compatible family to `V`. -/
 theorem sectionsEquiv_apply (D : GlueData X U) (i : ι) {V : Opens X} (hV : V ≤ U i)
     (s : D.Sections V) :
-    D.sectionsEquiv i hV s = (D.sheaf i).map (le_inf le_rfl hV) (s.1 i) :=
+    D.sectionsEquiv i hV s = (D.sheaf i).map (le_inf le_rfl hV) (s.val i) :=
   rfl
 
 /-- The comparison isomorphism `φ i` commutes with the restriction maps, i.e. it is an

@@ -48,8 +48,8 @@ this file.
 * `AlgebraicGeometry.Space.moduleHomOver`: the relative Hom functor of two `𝒪_X`-modules
   indexed by the algebraic spaces *over* `X`.  Every relative Hom functor here is this one
   restricted along a base change, which is what makes the comparisons natural.
-* `AlgebraicGeometry.Space.HomSituation.homFunctor`: **the relative Hom functor of
-  Stacks 08JT.**
+* `AlgebraicGeometry.Space.HomSituation.homFunctor`: the relative Hom functor of Stacks 08JT,
+  built from a given inhabitant of the coherence data of Stacks 03LU.
 * `AlgebraicGeometry.Space.HomSituation.baseChangedSituation`: **the base-changed situation of
   Stacks 08JW**, and `AlgebraicGeometry.Space.HomSituation.baseChangeFiberIso` the
   pasted-pullback identification `X'_T ≅ X_T` it rests on.
@@ -80,8 +80,11 @@ images, from which the inverse-image coherences follow (see
 `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardCoherence.lean`).  That data
 is proved with no hypothesis by `AlgebraicGeometry.Space.modulePushforwardCoherence`, and the
 identification of the two relative Hom functors under a change of base uses it, so that
-identification assumes nothing.  The Hom functor itself still takes the data as a parameter,
-which lets a consumer that carries its own copy use that one.  Nothing else about the Hom
+identification assumes nothing.  `AlgebraicGeometry.Space.HomSituation.homFunctor` takes the
+data as a parameter, which lets a consumer that carries its own copy use that one; the Hom
+functor of Stacks 08JT at the inhabitant `AlgebraicGeometry.Space.modulePushforwardCoherence`
+is `AlgebraicGeometry.Space.HomSituation.homSchemeFunctor`, in
+`StacksFrontier/AlgebraicGeometry/Hom/HomFunctorEtaleDescent.lean`.  Nothing else about the Hom
 functor needs the data at all: the standing data, the Hom set at a test scheme and the
 pullback of a homomorphism are unconditional.
 
@@ -323,12 +326,12 @@ def baseChangeOver (f : X ⟶ Y) : SchemesOver Y ⥤ Over X :=
   schemesOverToOver Y ⋙ overBaseChangeFunctor f
 
 /-- The Hom set of the two pulled-back modules on an algebraic space over `X`. -/
-def moduleHomOverObj (F G : Modules.{u, u} B S hS X.1 X.2) (Z : Over X) : Type (u + 1) :=
+def moduleHomOverObj (F G : Modules.{u, u} B S hS X.obj X.property) (Z : Over X) : Type (u + 1) :=
   (modulePullback B S hS Z.hom).obj F ⟶ (modulePullback B S hS Z.hom).obj G
 
 /-- The Hom set over an algebraic space over `X` is the set of homomorphisms of the two
 pulled-back modules. -/
-theorem moduleHomOverObj_eq (F G : Modules.{u, u} B S hS X.1 X.2) (Z : Over X) :
+theorem moduleHomOverObj_eq (F G : Modules.{u, u} B S hS X.obj X.property) (Z : Over X) :
     moduleHomOverObj F G Z =
       ((modulePullback B S hS Z.hom).obj F ⟶ (modulePullback B S hS Z.hom).obj G) :=
   rfl
@@ -341,10 +344,10 @@ Its two functor laws are the unit law and the associativity coherence of Stacks 
 carries the coherence data as a hypothesis.  Every relative Hom functor in this file is this
 one composed with a base change. -/
 def moduleHomOver (hc : ModulePushforwardCoherence B S hS)
-    (F G : Modules.{u, u} B S hS X.1 X.2) : (Over X)ᵒᵖ ⥤ Type (u + 1) where
+    (F G : Modules.{u, u} B S hS X.obj X.property) : (Over X)ᵒᵖ ⥤ Type (u + 1) where
   obj Z := moduleHomOverObj F G Z.unop
   map m := ↾Functor.conjHom (modulePullbackTriangle B S hS (Over.w m.unop))
-  map_id Z := congrArg TypeCat.ofHom (funext fun α ↦
+  map_id _ := congrArg TypeCat.ofHom (funext fun α ↦
     Functor.conjHom_id _ _ (hc.modulePullbackTriangle_id _) α)
   map_comp m n := congrArg TypeCat.ofHom (funext fun α ↦
     Functor.conjHom_comp _ _ _
@@ -357,7 +360,7 @@ def moduleHomOver (hc : ModulePushforwardCoherence B S hS)
 compatible with pullback along a morphism over `W`.  This is the naturality that makes
 `AlgebraicGeometry.Space.moduleHomOverPullback` a natural isomorphism. -/
 theorem transportHom_modulePullbackTriangle (hc : ModulePushforwardCoherence B S hS)
-    {V W : AlgebraicSpaces B S hS} (q : W ⟶ V) (F G : Modules.{u, u} B S hS V.1 V.2)
+    {V W : AlgebraicSpaces B S hS} (q : W ⟶ V) (F G : Modules.{u, u} B S hS V.obj V.property)
     {Z Z' : Over W} (m : Z' ⟶ Z)
     (α : (modulePullback B S hS Z.hom).obj ((modulePullback B S hS q).obj F) ⟶
       (modulePullback B S hS Z.hom).obj ((modulePullback B S hS q).obj G)) :
@@ -400,7 +403,7 @@ theorem ofHom_comp_eq_comp {A A' A'' B' : Type (u + 1)} (f : A → A') (g : A' �
 /-- Transport along the comparison of the inverse image along `z ≫ q` with the iterated
 inverse image, as an isomorphism of the two Hom sets. -/
 def moduleHomOverTransport {V W : AlgebraicSpaces B S hS} (q : W ⟶ V)
-    (F G : Modules.{u, u} B S hS V.1 V.2) (Z : Over W) :
+    (F G : Modules.{u, u} B S hS V.obj V.property) (Z : Over W) :
     moduleHomOverObj ((modulePullback B S hS q).obj F)
         ((modulePullback B S hS q).obj G) Z ≅
       moduleHomOverObj F G ((Over.map q).obj Z) where
@@ -425,13 +428,13 @@ the algebraic space over `W` that makes the identification of Stacks 08JW natura
 scheme. -/
 def moduleHomOverPullback (hc : ModulePushforwardCoherence B S hS)
     {V W : AlgebraicSpaces B S hS} (q : W ⟶ V)
-    (F G : Modules.{u, u} B S hS V.1 V.2) :
+    (F G : Modules.{u, u} B S hS V.obj V.property) :
     moduleHomOver hc ((modulePullback B S hS q).obj F)
         ((modulePullback B S hS q).obj G) ≅
       (Over.map q).op ⋙ moduleHomOver hc F G :=
   NatIso.ofComponents
     (fun Z ↦ moduleHomOverTransport q F G Z.unop)
-    (fun {Z Z'} m ↦ ofHom_comp_eq_comp _ _ _ _ fun α ↦
+    (fun m ↦ ofHom_comp_eq_comp _ _ _ _ fun α ↦
       transportHom_modulePullbackTriangle hc q F G m.unop α)
 
 /-- The base-change space of the standing data of Stacks 083F is the base change of its
@@ -466,9 +469,9 @@ structure HomSituation (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S
   /-- The morphism of algebraic spaces being base changed along. -/
   f : X ⟶ base
   /-- The source module. -/
-  F : Modules.{u, u} B S hS X.1 X.2
+  F : Modules.{u, u} B S hS X.obj X.property
   /-- The target module. -/
-  G : Modules.{u, u} B S hS X.1 X.2
+  G : Modules.{u, u} B S hS X.obj X.property
   /-- The source module is quasi-coherent. -/
   quasicoherent_F : F.IsQuasicoherentOnSite
   /-- The target module is quasi-coherent. -/
@@ -491,7 +494,7 @@ abbrev projection (T : s.SchemesOver) : s.baseChange T ⟶ s.X :=
   baseChangeProjection s.f T
 
 /-- The base change `M_T` of an `𝒪_X`-module along a test scheme. -/
-abbrev baseChangedModule (T : s.SchemesOver) (M : Modules.{u, u} B S hS s.X.1 s.X.2) :=
+abbrev baseChangedModule (T : s.SchemesOver) (M : Modules.{u, u} B S hS s.X.obj s.X.property) :=
   (modulePullback B S hS (s.projection T)).obj M
 
 /-- **Stacks 08JT.**  The value of the relative Hom functor at a test scheme `T` over the
@@ -583,37 +586,32 @@ theorem homMap_comp (hc : ModulePushforwardCoherence B S hS) {V U T : s.SchemesO
     (modulePullbackTriangle B S hS (baseChangeMap_comp s.f g h).symm)
     (s.baseChangeComparison_comp hc g h) α
 
-/-- **Stacks 08JT.**  The relative Hom functor `Hom(F, G) : (Sch/base)ᵒᵖ ⥤ Sets`, whose value
-at a test scheme `T` over the base is `Hom_{𝒪_{X_T}}(F_T, G_T)` and whose action on a morphism
-of test schemes is pullback of homomorphisms.
+/-- The relative Hom functor `Hom(F, G) : (Sch/base)ᵒᵖ ⥤ Sets` of Stacks 08JT built from a given
+inhabitant `hc` of the pseudofunctoriality of the direct images of Stacks 03LU: its value at a
+test scheme `T` over the base is `Hom_{𝒪_{X_T}}(F_T, G_T)` and its action on a morphism of test
+schemes is pullback of homomorphisms.  The two functor laws are exactly the associativity
+coherence and the unit law that `hc` supplies.
 
-The hypothesis is the pseudofunctoriality of the direct images of Stacks 03LU; the two
-functor laws are exactly its associativity coherence and its unit law. -/
-@[stacks 08JT "the Hom functor, conditional on the pseudofunctoriality of the direct images \
-of Stacks 03LU"]
+The parameter is not an assumption: `AlgebraicGeometry.Space.modulePushforwardCoherence`
+inhabits it with no hypothesis, and the functor at that inhabitant is
+`AlgebraicGeometry.Space.HomSituation.homSchemeFunctor`. -/
 def homFunctor (hc : ModulePushforwardCoherence B S hS) :
     (s.SchemesOver)ᵒᵖ ⥤ Type (u + 1) :=
   (baseChangeOver s.f).op ⋙ moduleHomOver hc s.F s.G
 
-/-- **Stacks 08JT.**  The value of the relative Hom functor at a test scheme over the base is
-the set of `𝒪_{X_T}`-module homomorphisms `F_T ⟶ G_T`. -/
-@[stacks 08JT "the value of the functor, conditional on the pseudofunctoriality of the \
-direct images of Stacks 03LU"]
+/-- The value of the relative Hom functor at a test scheme over the base is the set of
+`𝒪_{X_T}`-module homomorphisms `F_T ⟶ G_T`, whatever inhabitant `hc` is supplied. -/
 theorem homFunctor_obj (hc : ModulePushforwardCoherence B S hS) (T : s.SchemesOver) :
     (s.homFunctor hc).obj (Opposite.op T) = s.homAt T :=
   rfl
 
-/-- **Stacks 08JT.**  The action of the relative Hom functor on a morphism of test schemes is
-pullback of homomorphisms. -/
-@[stacks 08JT "the action of the functor, conditional on the pseudofunctoriality of the \
-direct images of Stacks 03LU"]
+/-- The action of the relative Hom functor on a morphism of test schemes is pullback of
+homomorphisms, whatever inhabitant `hc` is supplied. -/
 theorem homFunctor_map (hc : ModulePushforwardCoherence B S hS) {U T : s.SchemesOver}
     (g : U ⟶ T) :
     (s.homFunctor hc).map (Opposite.op g) = TypeCat.ofHom (s.homMap g) := by
   rw [s.homMap_def g, s.baseChangeComparison_eq g]
   rfl
-
-
 
 /-! ### Base change of the base algebraic space, Stacks 08JW -/
 

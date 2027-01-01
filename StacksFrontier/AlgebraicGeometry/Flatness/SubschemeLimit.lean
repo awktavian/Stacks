@@ -81,8 +81,8 @@ subscheme cut out by `K` has a vertex whose structure morphism to `X` kills ever
 indexing the system. -/
 theorem le_ker_of_cone (s : Cone (subschemeDiagram K)) (J : FinitePresentationSubscheme K) :
     (J : X.IdealSheafData) ≤ s.pt.hom.ker :=
-  J.1.ker_subschemeι.ge.trans
-    (ker_hom_le_of_over_hom (V := Over.mk J.1.subschemeι) (s.π.app (.op J)))
+  J.val.ker_subschemeι.ge.trans
+    (ker_hom_le_of_over_hom (V := Over.mk J.val.subschemeι) (s.π.app (.op J)))
 
 /-- The factorization of the structure morphism of a cone through the closed subscheme cut out
 by `K`, available as soon as `K` is the supremum of the ideal sheaves indexing the system. -/
@@ -98,7 +98,7 @@ def isLimitSubschemeConeOfLeISup
     (hK : K ≤ ⨆ J : FinitePresentationSubscheme K, (J : X.IdealSheafData)) :
     IsLimit (subschemeCone K) where
   lift := coneLift K hK
-  fac _ J := over_hom_ext_of_mono_hom (inferInstanceAs (Mono J.unop.1.subschemeι)) _ _
+  fac _ J := over_hom_ext_of_mono_hom (inferInstanceAs (Mono J.unop.val.subschemeι)) _ _
   uniq _ _ _ := over_hom_ext_of_mono_hom (inferInstanceAs (Mono K.subschemeι)) _ _
 
 /-- The cone on the inverse system of finite-presentation closed enlargements of the closed
@@ -110,7 +110,7 @@ def iSupCone : Cone (subschemeDiagram K) where
     { app J := Over.homMk (Scheme.IdealSheafData.inclusion (le_iSup _ J.unop))
         (by simp [subschemeDiagram])
       naturality J H _ :=
-        over_hom_ext_of_mono_hom (inferInstanceAs (Mono H.unop.1.subschemeι)) _ _ }
+        over_hom_ext_of_mono_hom (inferInstanceAs (Mono H.unop.val.subschemeι)) _ _ }
 
 /-- The hypothesis of `Stacks.Flatness.isLimitSubschemeConeOfLeISup` is also necessary: the
 canonical cone is a limit cone only if `K` is the supremum of the ideal sheaves indexing the

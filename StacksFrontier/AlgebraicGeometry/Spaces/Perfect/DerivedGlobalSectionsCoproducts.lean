@@ -35,6 +35,10 @@ exact left adjoint, so preserves K-injective complexes.
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -43,10 +47,8 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance] hasCoproducts_derivedCategory_modules
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -56,12 +58,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The unit exhibiting `Rw ∘ Ry_*` as a right derived functor of `y_* ⋙ w`: the unit of `Rw`
 at the image of `y_*`, followed by `Rw` applied to the unit of `Ry_*`. -/
 def pushforwardCompRightDerivedUnit {Y Z : AlgebraicSpaces B S hS} (y : Y ⟶ Z) {T : Type*}
-    [Category* T] [Abelian T] (w : Modules.{u, u} B S hS Z.1 Z.2 ⥤ T) [w.Additive]
-    (R : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    [Category* T] [Abelian T] (w : Modules.{u, u} B S hS Z.obj Z.property ⥤ T) [w.Additive]
+    (R : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αR : (modulePushforward B S hS y).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
-    (Rw : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤ DerivedCategory T)
+    (Rw : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤ DerivedCategory T)
     (αw : w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ Rw) :
     (modulePushforward B S hS y ⋙ w).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -78,28 +80,28 @@ the unit is invertible at every K-injective complex `I`, because `y_* I` is K-in
 has the exact left adjoint `y^*`, Stacks 08BJ). -/
 theorem isRightDerivedFunctor_comp_derivedPushforward {Y Z : AlgebraicSpaces B S hS} (y : Y ⟶ Z)
     (hy : IsEtale B S hS y.hom) {T : Type*} [Category* T] [Abelian T]
-    (w : Modules.{u, u} B S hS Z.1 Z.2 ⥤ T) [w.Additive]
-    (R : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (w : Modules.{u, u} B S hS Z.obj Z.property ⥤ T) [w.Additive]
+    (R : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (αR : (modulePushforward B S hS y).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor αR
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))]
-    (Rw : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤ DerivedCategory T)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))]
+    (Rw : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤ DerivedCategory T)
     (αw : w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
       DerivedCategory.Qh ⋙ Rw)
     [Rw.IsRightDerivedFunctor αw
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ))] :
     (R ⋙ Rw).IsRightDerivedFunctor (pushforwardCompRightDerivedUnit B S hS y w R αR Rw αw)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) := by
-  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Y.1 Y.2) :=
-    isGrothendieckAbelian_modules B S hS Y.1 Y.2
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) := by
+  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Y.obj Y.property) :=
+    isGrothendieckAbelian_modules B S hS Y.obj Y.property
   refine Stacks.Cohomology.UnboundedComplexes.isRightDerivedFunctor_of_isIso_app_isKInjective
     _ DerivedCategory.Qh (R ⋙ Rw) _ fun I hI ↦ ?_
   have hR : IsIso (αR.app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj I)) :=
     (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
       ((modulePushforward B S hS y).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
-        DerivedCategory.Qh) (exists_quasiIso_isKInjective_modules B S hS Y.1 Y.2)).2
+        DerivedCategory.Qh) (exists_quasiIso_isKInjective_modules B S hS Y.obj Y.property)).2
           DerivedCategory.Qh R αR I hI
   have hyI : CochainComplex.IsKInjective
       (((modulePushforward B S hS y).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=
@@ -110,7 +112,7 @@ theorem isRightDerivedFunctor_comp_derivedPushforward {Y Z : AlgebraicSpaces B S
       (((modulePushforward B S hS y).mapHomologicalComplex (ComplexShape.up ℤ)).obj I))) :=
     (Functor.hasPointwiseRightDerivedFunctor_and_isIso_app_of_exists_quasiIso_isKInjective
       (w.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh)
-      (exists_quasiIso_isKInjective_modules B S hS Z.1 Z.2)).2
+      (exists_quasiIso_isKInjective_modules B S hS Z.obj Z.property)).2
         DerivedCategory.Qh Rw αw _ hyI
   dsimp only [pushforwardCompRightDerivedUnit, NatTrans.comp_app, Functor.whiskerRight_app,
     Functor.whiskerLeft_app]
@@ -141,27 +143,28 @@ the small étale site through any ring map `φ : R →+* Γ(X, 𝒪_X)`). Then `
 direct sum of every family of objects of `D(𝒪_X)` with quasi-coherent cohomology. -/
 theorem isIso_sigmaComparison_rightDerived_baseRingGlobalSections
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     {R : Type u} [CommRing R] (φ : R →+* modelGlobalFunctions B S hS X)
-    (RΓ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤ DerivedCategory AddCommGrpCat.{u})
+    (RΓ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤ DerivedCategory
+        AddCommGrpCat.{u})
     (α : (baseRingGlobalSectionsAddCommGrp B S hS X φ).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ RΓ)
     [RΓ.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
-    {J : Type u} (K : J → DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
+    {J : Type u} (K : J → DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hK : ∀ j, qcohDerivedProp B S hS X (K j)) :
     IsIso (sigmaComparison RΓ K) := by
-  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) :=
-    isGrothendieckAbelian_modules B S hS X.1 X.2
+  have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) :=
+    isGrothendieckAbelian_modules B S hS X.obj X.property
   let _ := Functor.IsRightDerivedFunctor.commShift RΓ α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) ℤ
   have : RΓ.IsTriangulated :=
     Stacks.Perfect.CechAugmentation.isTriangulated_of_isRightDerivedFunctor _ RΓ α
   have := Stacks.SmallDerivedCategory.hasColimitsOfShape_discrete_derivedCategory
     AddCommGrpCat.{u} J
-  have : (𝟭 (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))).IsRightDerivedFunctor
+  have : (𝟭 (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))).IsRightDerivedFunctor
       (pushforwardIdMapHomotopyCategoryIso B S hS X).hom
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
     Stacks.Cohomology.UnboundedComplexes.isRightDerivedFunctor_of_isIso_app_isKInjective
       _ DerivedCategory.Qh _ _ fun _ _ ↦ inferInstance
   exact isIso_sigmaComparison_derivedPushforward_of_affine_quasicoherent B S hS J hZ hXqc hXqs

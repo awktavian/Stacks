@@ -72,7 +72,7 @@ variable {Y : Scheme.{u}} {I : Y.AffineChartIndex} (S : ChartModuleSystem I)
 on the chart `c`, linearly over `Γ(Y, V c)`. -/
 noncomputable def restrictFromSpecTopEquiv (c : I.ι) :
     (modulesSpecToSheaf.obj (S.sheaf.restrict (I.isAffineOpen c).fromSpec)).presheaf.obj (op ⊤)
-      ≃ₗ[Γ(Y, (I.V c).1)] S.M c :=
+      ≃ₗ[Γ(Y, (I.V c).val)] S.M c :=
   ((restrictSectionsEquiv S.sheaf (I.isAffineOpen c) ⊤).trans
     (sectionsCongrSelf S.sheaf ((Scheme.Hom.image_top_eq_opensRange _).trans
       (I.isAffineOpen c).opensRange_fromSpec) (fromSpec_image_le (I.isAffineOpen c) ⊤))).trans
@@ -81,17 +81,17 @@ noncomputable def restrictFromSpecTopEquiv (c : I.ι) :
 /-- On a chart `c` whose module is free of rank one, the restriction of the glued sheaf to
 `Spec Γ(Y, V c)` is isomorphic to the structure sheaf. -/
 noncomputable def restrictFromSpecIsoUnit (c : I.ι)
-    (e : S.M c ≃ₗ[Γ(Y, (I.V c).1)] Γ(Y, (I.V c).1)) :
+    (e : S.M c ≃ₗ[Γ(Y, (I.V c).val)] Γ(Y, (I.V c).val)) :
     S.sheaf.restrict (I.isAffineOpen c).fromSpec ≅
-      SheafOfModules.unit (Spec Γ(Y, (I.V c).1)).ringCatSheaf :=
+      SheafOfModules.unit (Spec Γ(Y, (I.V c).val)).ringCatSheaf :=
   (asIso (S.sheaf.restrict (I.isAffineOpen c).fromSpec).fromTildeΓ).symm ≪≫
-    (tilde.functor Γ(Y, (I.V c).1)).mapIso
+    (tilde.functor Γ(Y, (I.V c).val)).mapIso
       ((S.restrictFromSpecTopEquiv c).trans e).toModuleIso ≪≫ tildeSelf
 
 /-- If every point lies in a chart whose module is free of rank one, the glued sheaf is an
 invertible `𝒪_Y`-module. -/
 theorem isInvertibleModule_sheaf
-    (h : ∀ y : Y, ∃ c, y ∈ (I.V c).1 ∧ Nonempty (S.M c ≃ₗ[Γ(Y, (I.V c).1)] Γ(Y, (I.V c).1))) :
+    (h : ∀ y : Y, ∃ c, y ∈ (I.V c).val ∧ Nonempty (S.M c ≃ₗ[Γ(Y, (I.V c).val)] Γ(Y, (I.V c).val))) :
     Stacks.Ample.IsInvertibleModule Y S.sheaf := by
   refine isInvertibleModule_of_forall_exists_isoUnit_openImmersion S.sheaf fun y => ?_
   obtain ⟨c, hyc, ⟨e⟩⟩ := h y
@@ -101,13 +101,13 @@ theorem isInvertibleModule_sheaf
 /-- If every chart module is an invertible `Γ(Y, V c)`-module, the glued sheaf is an invertible
 `𝒪_Y`-module. -/
 theorem isInvertibleModule_sheaf_of_invertible
-    [∀ c, Module.Invertible Γ(Y, (I.V c).1) (S.M c)] :
+    [∀ c, Module.Invertible Γ(Y, (I.V c).val) (S.M c)] :
     Stacks.Ample.IsInvertibleModule Y S.sheaf := by
   refine S.isInvertibleModule_sheaf fun y => ?_
   obtain ⟨c, hc⟩ := I.exists_mem y
   obtain ⟨s, hs, hfree⟩ :=
-    Module.Invertible.exists_finset_free_localization Γ(Y, (I.V c).1) (S.M c)
-  have hcov : (I.V c).1 ≤ ⨆ r : (s : Set Γ(Y, (I.V c).1)), Y.basicOpen r.1 :=
+    Module.Invertible.exists_finset_free_localization Γ(Y, (I.V c).val) (S.M c)
+  have hcov : (I.V c).val ≤ ⨆ r : (s : Set Γ(Y, (I.V c).val)), Y.basicOpen r.val :=
     (I.isAffineOpen c).self_le_iSup_basicOpen_iff.mpr hs
   obtain ⟨⟨r, hrs⟩, hyr⟩ := Opens.mem_iSup.mp (hcov hc)
   obtain ⟨e, he, hye, heW⟩ := I.exists_refines_le hc hyr

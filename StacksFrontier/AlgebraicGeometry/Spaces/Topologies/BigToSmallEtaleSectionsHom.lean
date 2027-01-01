@@ -89,7 +89,7 @@ def inclusionTransitionInitial {Y : E.Spaces} (g : Y ⟶ X)
   let lift (k : StructuredArrow
       (op ((Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem X).obj U))
       (inclusionFunctor E g).op) : k.right.unop ⟶ b.functor.obj U :=
-    ObjectProperty.homMk (Over.homMk (hpb.lift k.hom.unop.left k.right.unop.1.hom
+    ObjectProperty.homMk (Over.homMk (hpb.lift k.hom.unop.left k.right.unop.obj.hom
       (Over.w k.hom.unop)) (hpb.lift_snd _ _ _))
   refine IsInitial.ofUniqueHom (fun k => StructuredArrow.homMk (lift k).op ?_) ?_
   · exact Quiver.Hom.unop_inj (Over.OverMorphism.ext (hpb.lift_fst _ _ _))
@@ -173,11 +173,11 @@ theorem inclusionFunctorTransition_idObj {Y Z : E.Spaces} (h : Z ⟶ Y) (f : Y �
   let b := Space.spacesBaseChange E.fppfSite S E.fppf_mem h
   let k := (Space.isTerminal_spacesBaseChange_idObj E.fppfSite S E.fppf_mem h).from
     (Space.SpacesEtale.idObj E.fppfSite S E.fppf_mem Z)
-  have hk : k.hom.left ≫ (b.functor.obj (Space.SpacesEtale.idObj E.fppfSite S E.fppf_mem Y)).1.hom
+  have hk : k.hom.left ≫ (b.functor.obj (Space.SpacesEtale.idObj E.fppfSite S E.fppf_mem Y)).obj.hom
       = 𝟙 Z :=
     Over.w k.hom
-  show k.hom.left ≫ b.projection.app _ ≫
-    (Space.SpacesEtale.idObj E.fppfSite S E.fppf_mem Y).1.hom = h
+  change k.hom.left ≫ b.projection.app _ ≫
+    (Space.SpacesEtale.idObj E.fppfSite S E.fppf_mem Y).obj.hom = h
   rw [(b.isPullback (Space.SpacesEtale.idObj E.fppfSite S E.fppf_mem Y)).w, ← Category.assoc, hk]
   exact Category.id_comp _
 
@@ -493,7 +493,7 @@ theorem isSheafFor_inverseImage_singleton_of_isPrestackFor {U V : Over X} (f : V
     apply (Sieve.overEquiv U).injective
     rw [OrderIso.apply_symm_apply, Sieve.overEquiv_ofArrows]
   rw [Presieve.isSheafFor_iff_generate]
-  show Presieve.IsSheafFor _ (Sieve.ofArrows (fun _ : Unit ↦ V) (fun _ ↦ f)).arrows
+  change Presieve.IsSheafFor _ (Sieve.ofArrows (fun _ : Unit ↦ V) (fun _ ↦ f)).arrows
   rwa [← hs]
 
 /-- **Proper surjective descent for `π_X⁻¹F`**, granted the scheme case of full faithfulness of

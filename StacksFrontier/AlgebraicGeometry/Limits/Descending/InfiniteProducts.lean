@@ -70,8 +70,8 @@ variable {C : Type u} [Category.{v} C] [HasFiniteProducts C] {I : Type w} (X : I
 /-- The projection of the subproduct of `X` indexed by a finite set `J` of indices onto the
 factor at `x ∈ J`. -/
 noncomputable def finiteSubproductπ (J : (Finset (Discrete I))ᵒᵖ) (x : J.unop) :
-    (liftToFinsetObj (Discrete.functor X)).obj J ⟶ X x.1.as :=
-  Pi.π (fun y : J.unop => X y.1.as) x
+    (liftToFinsetObj (Discrete.functor X)).obj J ⟶ X x.val.as :=
+  Pi.π (fun y : J.unop => X y.val.as) x
 
 /-- Two morphisms into a finite subproduct of `X` are equal when their projections onto every
 factor agree. -/
@@ -85,7 +85,7 @@ factors. -/
 @[reassoc]
 lemma finiteSubproductπ_naturality {J K : (Finset (Discrete I))ᵒᵖ} (g : J ⟶ K) (y : K.unop) :
     (liftToFinsetObj (Discrete.functor X)).map g ≫ finiteSubproductπ X K y =
-      finiteSubproductπ X J ⟨y.1, g.unop.down.down y.2⟩ :=
+      finiteSubproductπ X J ⟨y.val, g.unop.down.down y.property⟩ :=
   Pi.lift_comp_π _ _
 
 /-- The projection of the product cone of `X` onto the factor at `i`. -/
@@ -106,7 +106,7 @@ onto the factor at `x`, is the projection of the product onto that factor. -/
 lemma finiteSubproductsCone_π_app_finiteSubproductπ [HasProduct X]
     (J : (Finset (Discrete I))ᵒᵖ) (x : J.unop) :
     (finiteSubproductsCone X).π.app J ≫ finiteSubproductπ X J x =
-      finiteSubproductsConeπ X x.1.as :=
+      finiteSubproductsConeπ X x.val.as :=
   Pi.lift_comp_π _ _
 
 /-- Every projection of a cone on the system of finite subproducts factors through its
@@ -114,9 +114,10 @@ projection onto a singleton subproduct. -/
 lemma cone_π_app_finiteSubproductπ (s : Cone (liftToFinsetObj (Discrete.functor X)))
     (J : (Finset (Discrete I))ᵒᵖ) (x : J.unop) :
     s.π.app J ≫ finiteSubproductπ X J x =
-      s.π.app (Opposite.op {x.1}) ≫ finiteSubproductπ X (Opposite.op {x.1}) ⟨x.1, by simp⟩ := by
-  have hle : ({x.1} : Finset (Discrete I)) ≤ J.unop := by simp
-  rw [← s.w (Quiver.Hom.op (homOfLE hle) : J ⟶ Opposite.op {x.1}), Category.assoc,
+      s.π.app (Opposite.op {x.val}) ≫ finiteSubproductπ X (Opposite.op {x.val}) ⟨x.val,
+          by simp⟩ := by
+  have hle : ({x.val} : Finset (Discrete I)) ≤ J.unop := by simp
+  rw [← s.w (Quiver.Hom.op (homOfLE hle) : J ⟶ Opposite.op {x.val}), Category.assoc,
     finiteSubproductπ_naturality]
 
 /-- The cone on the system of finite subproducts of `X` induced by a cone on the discrete
@@ -126,7 +127,7 @@ noncomputable def coneFromDiscreteCone (s : Cone (Discrete.functor X)) :
     Cone (liftToFinsetObj (Discrete.functor X)) where
   pt := s.pt
   π :=
-    { app := fun J => Pi.lift fun x : J.unop => s.π.app ⟨x.1.as⟩
+    { app := fun J => Pi.lift fun x : J.unop => s.π.app ⟨x.val.as⟩
       naturality := by
         intro J K g
         apply Pi.hom_ext
@@ -139,7 +140,7 @@ the projections of `s`. -/
 @[reassoc]
 lemma coneFromDiscreteCone_π_app_finiteSubproductπ (s : Cone (Discrete.functor X))
     (J : (Finset (Discrete I))ᵒᵖ) (x : J.unop) :
-    (coneFromDiscreteCone X s).π.app J ≫ finiteSubproductπ X J x = s.π.app ⟨x.1.as⟩ :=
+    (coneFromDiscreteCone X s).π.app J ≫ finiteSubproductπ X J x = s.π.app ⟨x.val.as⟩ :=
   Pi.lift_comp_π _ _
 
 section HasLimit
@@ -159,8 +160,8 @@ noncomputable def coneOfLimitLiftToFinsetObj : Cone (Discrete.functor X) where
 singleton subproduct. -/
 lemma limit_π_finiteSubproductπ (J : (Finset (Discrete I))ᵒᵖ) (x : J.unop) :
     limit.π (liftToFinsetObj (Discrete.functor X)) J ≫ finiteSubproductπ X J x =
-      limit.π (liftToFinsetObj (Discrete.functor X)) (Opposite.op {x.1}) ≫
-        finiteSubproductπ X (Opposite.op {x.1}) ⟨x.1, by simp⟩ :=
+      limit.π (liftToFinsetObj (Discrete.functor X)) (Opposite.op {x.val}) ≫
+        finiteSubproductπ X (Opposite.op {x.val}) ⟨x.val, by simp⟩ :=
   cone_π_app_finiteSubproductπ X (limit.cone _) J x
 
 /-- The cone of `coneOfLimitLiftToFinsetObj` is a product cone. -/
@@ -173,7 +174,7 @@ noncomputable def isLimitConeOfLimitLiftToFinsetObj : IsLimit (coneOfLimitLiftTo
     refine limit.hom_ext fun J => finiteSubproduct_hom_ext X fun x => ?_
     rw [Category.assoc, limit.lift_π, coneFromDiscreteCone_π_app_finiteSubproductπ,
       limit_π_finiteSubproductπ]
-    exact hm ⟨x.1.as⟩
+    exact hm ⟨x.val.as⟩
 
 /-- A family has a product as soon as its system of finite subproducts has a limit. -/
 theorem hasProduct_of_hasLimit_liftToFinsetObj : HasProduct X :=
@@ -288,8 +289,8 @@ private lemma isAffineHom_liftToFinsetObj_obj_hom {I : Type u} {S : Scheme.{u}}
     (J : (Finset (Discrete I))ᵒᵖ) :
     IsAffineHom ((liftToFinsetObj (Discrete.functor fun i => Over.mk (f i))).obj J).hom := by
   simpa [liftToFinsetObj] using
-    isAffineHom_over_finiteProduct (fun x : J.unop => Over.mk (f x.1.as))
-      (fun x => inferInstanceAs (IsAffineHom (f x.1.as)))
+    isAffineHom_over_finiteProduct (fun x : J.unop => Over.mk (f x.val.as))
+      (fun x => inferInstanceAs (IsAffineHom (f x.val.as)))
 
 /-- Every transition morphism of the system of finite subproducts of a family affine over `S`
 is affine. -/

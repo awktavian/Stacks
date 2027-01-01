@@ -50,7 +50,7 @@ theorem exists_not_isClosed_singleton_of_topologicalKrullDim_eq_one {X : Type*}
     rw [← hη.def, (hcon _).closure_eq]
   have hs : (s : Set X) = (t : Set X) := by
     refine Set.Subset.antisymm hst.le ?_
-    obtain ⟨y, hy⟩ := s.2.nonempty
+    obtain ⟨y, hy⟩ := s.isIrreducible'.nonempty
     have hy' : y ∈ (t : Set X) := hst.le hy
     rw [ht] at hy' ⊢
     rw [Set.mem_singleton_iff.1 hy'] at hy
@@ -66,8 +66,8 @@ morphism (up to equality) and on the module up to isomorphism. -/
 theorem invertibleCurveDegree_congr (k : Type u) [Field k] {X : Scheme.{u}}
     {f f' : X ⟶ Spec (.of k)} [IsProper f] [IsProper f'] (h : f = f')
     (hdim : topologicalKrullDim X ≤ 1) {L L' : X.Modules}
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L'] (e : L ≅ L') :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L'] (e : L ≅ L') :
     invertibleCurveDegree k f hdim L = invertibleCurveDegree k f' hdim L' := by
   subst h
   exact invertibleCurveDegree_eq_of_iso k f hdim e
@@ -80,7 +80,7 @@ theorem invertibleCurveDegree_pullback_subschemeι_eq_of_ker_eq (k : Type u) [Fi
     {X C : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] (i : C ⟶ X) [IsClosedImmersion i]
     (J : X.IdealSheafData) (hJ : i.ker = J)
     (hJdim : topologicalKrullDim J.subscheme ≤ 1) (hCdim : topologicalKrullDim C ≤ 1)
-    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    (L : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     @invertibleCurveDegree k _ J.subscheme (J.subschemeι ≫ f) inferInstance hJdim
         ((Scheme.Modules.pullback J.subschemeι).obj L)
         (SheafOfModules.isInvertible_pullback J.subschemeι L) =
@@ -111,8 +111,8 @@ theorem invertibleCurveDegree_reducedComponent_eq_specialFiberComponentDegree
     (hM : Stacks.SheafOfModules.IsInvertible S.X.presheaf
       (structureSheafRing S.X.toRingedSpace).property M)
     (ζ : genericPointsOne S.specialFiber) (Z : irreducibleComponents S.specialFiber)
-    (hZ : (Z.1 : Set S.specialFiber) = closure {ζ.1}) :
-    letI : SheafOfModules.IsInvertible S.specialFiber.presheaf S.specialFiber.ringCatSheaf.2
+    (hZ : (Z.val : Set S.specialFiber) = closure {ζ.val}) :
+    letI : SheafOfModules.IsInvertible S.specialFiber.presheaf S.specialFiber.ringCatSheaf.property
         ((Scheme.Modules.pullback S.specialFiberι).obj M) :=
       SheafOfModules.isInvertible_pullback S.specialFiberι M
         (hL := hM.toAlgebraicGeometry)
@@ -125,16 +125,17 @@ theorem invertibleCurveDegree_reducedComponent_eq_specialFiberComponentDegree
         (SheafOfModules.isInvertible_pullback (reducedComponentι S.specialFiber ζ)
           ((Scheme.Modules.pullback S.specialFiberι).obj M)) =
       S.specialFiberComponentDegree Z M hM := by
-  let : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 M := hM.toAlgebraicGeometry
-  have hrange : Set.range (S.specialFiberComponentι Z) = Z.1 := by
+  let : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property M :=
+    hM.toAlgebraicGeometry
+  have hrange : Set.range (S.specialFiberComponentι Z) = Z.val := by
     have h1 : S.specialFiberι.base '' Set.range (S.specialFiberComponentι Z) =
-        S.specialFiberι.base '' Z.1 := by
+        S.specialFiberι.base '' Z.val := by
       rw [← Set.range_comp, ← TopCat.coe_comp, ← Scheme.Hom.comp_base,
         S.specialFiberComponentι_specialFiberι Z, Scheme.IdealSheafData.range_subschemeι]
       exact S.coe_support_specialFiberComponentIdeal Z
     exact S.specialFiberι.isClosedEmbedding.injective.image_injective h1
   have hker : (S.specialFiberComponentι Z).ker =
-      Scheme.IdealSheafData.vanishingIdeal ⟨closure ({ζ.1} : Set S.specialFiber),
+      Scheme.IdealSheafData.vanishingIdeal ⟨closure ({ζ.val} : Set S.specialFiber),
         isClosed_closure⟩ := by
     rw [Scheme.Hom.ker_eq_vanishingIdeal_closure_range]
     congr 1
@@ -180,7 +181,7 @@ theorem exists_isAmple_pullback_iso_specialFiberι
         hc₀.isIso_unitToPushforwardObjUnit U).surj
   -- the components contracted to a point by `c₀`
   let T : Set (irreducibleComponents S.specialFiber) :=
-    {Z | ∃ y : Y₀, ∀ x ∈ (Z.1 : Set S.specialFiber), c₀ x = y}
+    {Z | ∃ y : Y₀, ∀ x ∈ (Z.val : Set S.specialFiber), c₀ x = y}
   have hT : ∃ Z, Z ∉ T := by
     obtain ⟨y, hy⟩ :=
       Stacks.Topology.Dimension.exists_not_isClosed_singleton_of_topologicalKrullDim_eq_one
@@ -198,15 +199,15 @@ theorem exists_isAmple_pullback_iso_specialFiberι
     rw [← himage]
     exact c₀.isClosedMap _ isClosed_irreducibleComponent
   obtain ⟨M, hM, hdeg⟩ := S.exists_isInvertible_specialFiberComponentDegree hm T hT
-  let hMag : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 M :=
+  let hMag : SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property M :=
     hM.toAlgebraicGeometry
-  let : SheafOfModules.IsInvertible S.specialFiber.presheaf S.specialFiber.ringCatSheaf.2
+  let : SheafOfModules.IsInvertible S.specialFiber.presheaf S.specialFiber.ringCatSheaf.property
       ((Scheme.Modules.pullback S.specialFiberι).obj M) :=
     SheafOfModules.isInvertible_pullback S.specialFiberι M
   -- the degree on the reduced component through a generic point is the component degree
   have hdegζ := fun ζ : genericPointsOne S.specialFiber =>
     S.invertibleCurveDegree_reducedComponent_eq_specialFiberComponentDegree hdim.le M hM ζ
-      ⟨closure {ζ.1}, (mem_genericPointsOne_iff.1 ζ.2).1⟩ rfl
+      ⟨closure {ζ.val}, (mem_genericPointsOne_iff.1 ζ.property).1⟩ rfl
   obtain ⟨L₀, hL₀, ⟨e⟩⟩ :=
     hseq.exists_pullback_iso_of_invertibleCurveDegree_eq_zero hdim hglobal hnodal
       ((Scheme.Modules.pullback S.specialFiberι).obj M) fun ζ hζ => by

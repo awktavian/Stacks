@@ -65,7 +65,7 @@ theorem pullbackPicardClass_normInvertible_eq_zero_of_family_specializes {P' Q' 
     (hqL' : pullbackPicardClass iq' L' hL' = P.picardClass L hL) :
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
     pullbackPicardClass j
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)
         (isInvertible_normInvertible π _ L
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL)) = 0 := by
   have := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
@@ -118,7 +118,7 @@ theorem pullbackPicardClass_normInvertible_eq_zero_of_baseChangeFamily_specializ
       P.picardClass L hL) :
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank π d
     pullbackPicardClass j
-        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).1.toMorphismNormMap L)
+        (normInvertible π (finiteLocallyFreeNormOfRank π d hd).val.toMorphismNormMap L)
         (isInvertible_normInvertible π _ L
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible π L hL)) = 0 := by
   have : Morphisms.IsFiniteLocallyFreeOfRank (pullback.fst (pullback.snd r sQ) π) d :=

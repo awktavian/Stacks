@@ -126,10 +126,6 @@ theorem vertexMap_comp {m n : SimplexCategory} (φ : m ⟶ n) (i : Fin (m.len + 
 theorem edgeMap_one_zero_one (h : (0 : Fin 2) ≤ 1) : mkOfLe 0 1 h = 𝟙 ⦋1⦌ := by
   apply Hom.ext_one_left <;> rfl
 
-/-- The only vertex of `⦋0⦌` is its identity. -/
-theorem vertexMap_zero_zero : const (mk 0) (mk 0) 0 = 𝟙 ⦋0⦌ := by
-  apply Hom.ext_zero_left; rfl
-
 /-- The target vertex of `δ¹₀` is the last vertex of `⦋1⦌`. -/
 theorem vertexMap_one_one : const (mk 0) (mk 1) 1 = δ (0 : Fin 2) := by
   apply Hom.ext_zero_left; rfl

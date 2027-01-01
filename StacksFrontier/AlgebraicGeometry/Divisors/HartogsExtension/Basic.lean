@@ -163,7 +163,7 @@ theorem isIso_unit_restrict_pushforward_of_depth_ge_two
     · refine Or.inr ⟨hdepth x hx, fun hxass => ?_⟩
       have hxrange : x ∉ Set.range U.ι := by
         rintro ⟨y, rfl⟩
-        exact hx y.2
+        exact hx y.property
       exact not_isWeaklyAssociatedPoint_pushforward_of_not_mem_range U.ι
         ((Scheme.Modules.pullback U.ι).obj F) x hxrange
         (AlgebraicGeometry.associatedPoints_subset_weaklyAssociatedPoints G hxass)

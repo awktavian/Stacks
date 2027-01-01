@@ -91,8 +91,6 @@ open scoped TensorProduct
 universe u w t t'
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.AlgebraicGeometry.ProjSheafFunctoriality
 
@@ -117,11 +115,11 @@ theorem associatedModuleSheafTensorMap_toTensorSheafSection_tmul_apply
         (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
           (_root_.AlgebraicGeometry.Proj 𝒮).toRingedSpace
           (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒨)
-          (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒩) (op W) (a ⊗ₜ[_] b))).1 x
+          (ProjectiveSpectrum.Proj.associatedModuleSheaf 𝒮 𝒩) (op W) (a ⊗ₜ[_] b))).val x
       = tensorLocalizationEquivOverLocalization (S := S) (M := M) (N := N)
-          x.1.asHomogeneousIdeal.toIdeal.primeCompl (a.1 x ⊗ₜ[S] b.1 x) := by
+          x.val.asHomogeneousIdeal.toIdeal.primeCompl (a.val x ⊗ₜ[S] b.val x) := by
   let := tensorGrading_decomposition (S := S) 𝒮 𝒨 𝒩
-  exact congrArg (fun z => z.1 x)
+  exact congrArg (fun z => z.val x)
     ((associatedModuleSheafTensorMap_app_toTensorSheafSection 𝒮 𝒨 𝒩 (op W) _).trans
       (tensorModuleSectionsAddHom_tmul 𝒮 𝒨 𝒩 W a b))
 
@@ -196,8 +194,10 @@ theorem fibreMap_tensorLocalizationEquiv (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ 
             (fibreMap φ hφ fM y zM ⊗ₜ[B] fibreMap φ hφ fN y zN)) := by
   rw [← fibreMap_tensorLocalization φ hφ fM fN (TensorProduct.map fM fN) (fun _ _ => rfl) y zM zN,
     fibreMap_localizedModuleMap φ hφ (TensorProduct.map fM fN) fQ u v
-      (fun z => TensorProduct.induction_on z (by simp) (fun m n => by simpa using huv m n)
-        fun x y hx hy => by simp [hx, hy]) y]
+      (fun z => by
+        induction z with
+        | tmul m n => simpa using huv m n
+        | add x y hx hy => simp [hx, hy]) y]
 
 end Stacks.ProjModuleComparison
 
@@ -212,31 +212,31 @@ variable {s : Situation.{u}} (ℳ 𝒩 : SheafOfModules.LeftGradedModule.{u, u, 
 /-- **The value, at a point of the chart, of the chart comparison of property (6) of Tag 01O7 on
 the image of a pure tensor of honest sections.** -/
 theorem moduleChartTensorMap_toTensorSheafSection_tmul_apply (W : s.base.affineOpens)
-    (V : Opens (ProjectiveSpectrum.top (s.sectionRingGrading W.1)))
-    (a : ProjectiveSpectrum.Proj.moduleSections (s.sectionRingGrading W.1)
-      (sectionModuleGrading ℳ W.1) V)
-    (b : ProjectiveSpectrum.Proj.moduleSections (s.sectionRingGrading W.1)
-      (sectionModuleGrading 𝒩 W.1) V) (x : V) :
+    (V : Opens (ProjectiveSpectrum.top (s.sectionRingGrading W.val)))
+    (a : ProjectiveSpectrum.Proj.moduleSections (s.sectionRingGrading W.val)
+      (sectionModuleGrading ℳ W.val) V)
+    (b : ProjectiveSpectrum.Proj.moduleSections (s.sectionRingGrading W.val)
+      (sectionModuleGrading 𝒩 W.val) V) (x : V) :
     letI := Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_decomposition
-      (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
-      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+      (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
+      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
     letI := Stacks.AlgebraicGeometry.ProjSheafFunctoriality.tensorGrading_gradedSMul
-      (S := s.sectionRing W.1) (s.sectionRingGrading W.1)
-      (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+      (S := s.sectionRing W.val) (s.sectionRingGrading W.val)
+      (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
     (((moduleChartTensorMap ℳ 𝒩 W).val.app (op V)).hom
         (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
-          (AlgebraicGeometry.Proj (s.sectionRingGrading W.1)).toRingedSpace
-          (moduleChart ℳ W) (moduleChart 𝒩 W) (op V) (a ⊗ₜ[_] b))).1 x
-      = LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
-          (sectionTensorMap ℳ 𝒩 W.1)
+          (AlgebraicGeometry.Proj (s.sectionRingGrading W.val)).toRingedSpace
+          (moduleChart ℳ W) (moduleChart 𝒩 W) (op V) (a ⊗ₜ[_] b))).val x
+      = LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
+          (sectionTensorMap ℳ 𝒩 W.val)
           (tensorLocalizationEquivOverLocalization
-            (S := s.sectionRing W.1) (M := sectionModule ℳ W.1) (N := sectionModule 𝒩 W.1)
-            x.1.asHomogeneousIdeal.toIdeal.primeCompl
-            (a.1 x ⊗ₜ[s.sectionRing W.1] b.1 x)) := by
+            (S := s.sectionRing W.val) (M := sectionModule ℳ W.val) (N := sectionModule 𝒩 W.val)
+            x.val.asHomogeneousIdeal.toIdeal.primeCompl
+            (a.val x ⊗ₜ[s.sectionRing W.val] b.val x)) := by
   exact congrArg
-    (LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl (sectionTensorMap ℳ 𝒩 W.1))
+    (LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl (sectionTensorMap ℳ 𝒩 W.val))
     (associatedModuleSheafTensorMap_toTensorSheafSection_tmul_apply
-      (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1) (sectionModuleGrading 𝒩 W.1)
+      (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val) (sectionModuleGrading 𝒩 W.val)
       V a b x)
 
 /-- **Restriction of the tensor products of the graded modules of sections preserves the tensor
@@ -272,27 +272,27 @@ of the fractions. This is
 commuting square on pure tensors is
 `Stacks.RelativeProj.Situation.restrictTensorₛₗ_tmul`. -/
 theorem fibreMap_restrictTensorₛₗ {W W' : s.base.affineOpens} (h : W ≤ W')
-    (y : ProjectiveSpectrum (s.sectionRingGrading W.1))
-    (zM : ModuleFiber (M := sectionModule ℳ W'.1) (s.sectionRingGrading W'.1)
-      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) y))
-    (zN : ModuleFiber (M := sectionModule 𝒩 W'.1) (s.sectionRingGrading W'.1)
-      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) y)) :
-    fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+    (y : ProjectiveSpectrum (s.sectionRingGrading W.val))
+    (zM : ModuleFiber (M := sectionModule ℳ W'.val) (s.sectionRingGrading W'.val)
+      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) y))
+    (zN : ModuleFiber (M := sectionModule 𝒩 W'.val) (s.sectionRingGrading W'.val)
+      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) y)) :
+    fibreMap (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
         (restrictTensorₛₗ ℳ 𝒩 h) y
-        (tensorLocalizationEquivOverLocalization _ (zM ⊗ₜ[s.sectionRing W'.1] zN))
+        (tensorLocalizationEquivOverLocalization _ (zM ⊗ₜ[s.sectionRing W'.val] zN))
       = tensorLocalizationEquivOverLocalization _
-          (fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-              (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+          (fibreMap (gradedSectionRestriction s W.val W'.val h)
+              (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
               (sectionModuleRestrictₛₗ ℳ h) y zM
-            ⊗ₜ[s.sectionRing W.1]
-            fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-              (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+            ⊗ₜ[s.sectionRing W.val]
+            fibreMap (gradedSectionRestriction s W.val W'.val h)
+              (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
               (sectionModuleRestrictₛₗ 𝒩 h) y zN) :=
-  fibreMap_tensorLocalization (gradedSectionRestriction s W.1 W'.1 h)
-    (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+  fibreMap_tensorLocalization (gradedSectionRestriction s W.val W'.val h)
+    (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
     (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ 𝒩 h) (restrictTensorₛₗ ℳ 𝒩 h)
     (fun z w => restrictTensorₛₗ_tmul ℳ 𝒩 h z w) y zM zN
 
@@ -303,55 +303,55 @@ on an arbitrary element of the fibre of the tensor product. This is
 `Stacks.ProjModuleComparison.fibreMap_localizedModuleMap` for the restriction maps, whose
 commuting square is `Stacks.RelativeProj.Situation.sectionModuleRestrict_sectionTensorMap`. -/
 theorem fibreMap_localizedModuleMap_sectionTensorMap {W W' : s.base.affineOpens} (h : W ≤ W')
-    (y : ProjectiveSpectrum (s.sectionRingGrading W.1))
+    (y : ProjectiveSpectrum (s.sectionRingGrading W.val))
     (z : ModuleFiber
-      (M := sectionModule ℳ W'.1 ⊗[s.sectionRing W'.1] sectionModule 𝒩 W'.1)
-      (s.sectionRingGrading W'.1)
-      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) y)) :
-    fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+      (M := sectionModule ℳ W'.val ⊗[s.sectionRing W'.val] sectionModule 𝒩 W'.val)
+      (s.sectionRingGrading W'.val)
+      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) y)) :
+    fibreMap (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
         (sectionModuleRestrictₛₗ (s.leftGradedTensor ℳ 𝒩) h) y
-        (LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W'.1) z)
-      = LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W.1)
-          (fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-            (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+        (LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W'.val) z)
+      = LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W.val)
+          (fibreMap (gradedSectionRestriction s W.val W'.val h)
+            (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
             (restrictTensorₛₗ ℳ 𝒩 h) y z) :=
-  fibreMap_localizedModuleMap (gradedSectionRestriction s W.1 W'.1 h)
-    (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+  fibreMap_localizedModuleMap (gradedSectionRestriction s W.val W'.val h)
+    (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
     (restrictTensorₛₗ ℳ 𝒩 h) (sectionModuleRestrictₛₗ (s.leftGradedTensor ℳ 𝒩) h)
-    (sectionTensorMap ℳ 𝒩 W'.1) (sectionTensorMap ℳ 𝒩 W.1)
+    (sectionTensorMap ℳ 𝒩 W'.val) (sectionTensorMap ℳ 𝒩 W.val)
     (fun z => (sectionModuleRestrict_sectionTensorMap ℳ 𝒩 h z).symm) y z
 
 /-- **The chart comparison of property (6) of Tag 01O7 commutes, in the module fibres, with the
 comparison of the charts over an inclusion `W ≤ W'` of affine opens of the base.** -/
 theorem fibreMap_sectionTensorMap {W W' : s.base.affineOpens} (h : W ≤ W')
-    (y : ProjectiveSpectrum (s.sectionRingGrading W.1))
-    (zM : ModuleFiber (M := sectionModule ℳ W'.1) (s.sectionRingGrading W'.1)
-      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) y))
-    (zN : ModuleFiber (M := sectionModule 𝒩 W'.1) (s.sectionRingGrading W'.1)
-      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2) y)) :
-    fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-        (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+    (y : ProjectiveSpectrum (s.sectionRingGrading W.val))
+    (zM : ModuleFiber (M := sectionModule ℳ W'.val) (s.sectionRingGrading W'.val)
+      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) y))
+    (zN : ModuleFiber (M := sectionModule 𝒩 W'.val) (s.sectionRingGrading W'.val)
+      (ProjectiveSpectrum.comapFun (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property) y)) :
+    fibreMap (gradedSectionRestriction s W.val W'.val h)
+        (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
         (sectionModuleRestrictₛₗ (s.leftGradedTensor ℳ 𝒩) h) y
-        (LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W'.1)
-          (tensorLocalizationEquivOverLocalization _ (zM ⊗ₜ[s.sectionRing W'.1] zN)))
-      = LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W.1)
+        (LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W'.val)
+          (tensorLocalizationEquivOverLocalization _ (zM ⊗ₜ[s.sectionRing W'.val] zN)))
+      = LocalizedModule.map _ (sectionTensorMap ℳ 𝒩 W.val)
           (tensorLocalizationEquivOverLocalization _
-            (fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-                (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+            (fibreMap (gradedSectionRestriction s W.val W'.val h)
+                (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
                 (sectionModuleRestrictₛₗ ℳ h) y zM
-              ⊗ₜ[s.sectionRing W.1]
-              fibreMap (gradedSectionRestriction s W.1 W'.1 h)
-                (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+              ⊗ₜ[s.sectionRing W.val]
+              fibreMap (gradedSectionRestriction s W.val W'.val h)
+                (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
                 (sectionModuleRestrictₛₗ 𝒩 h) y zN)) :=
-  fibreMap_tensorLocalizationEquiv (gradedSectionRestriction s W.1 W'.1 h)
-    (irrelevant_le_map_gradedSectionRestriction s W.1 W'.1 h W.2 W'.2)
+  fibreMap_tensorLocalizationEquiv (gradedSectionRestriction s W.val W'.val h)
+    (irrelevant_le_map_gradedSectionRestriction s W.val W'.val h W.property W'.property)
     (sectionModuleRestrictₛₗ ℳ h) (sectionModuleRestrictₛₗ 𝒩 h)
     (sectionModuleRestrictₛₗ (s.leftGradedTensor ℳ 𝒩) h)
-    (sectionTensorMap ℳ 𝒩 W'.1) (sectionTensorMap ℳ 𝒩 W.1)
+    (sectionTensorMap ℳ 𝒩 W'.val) (sectionTensorMap ℳ 𝒩 W.val)
     (fun z w => (sectionTensorMap_restrict ℳ 𝒩 h z w).symm) y zM zN
 
 end Stacks.RelativeProj.Situation

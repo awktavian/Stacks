@@ -113,7 +113,7 @@ theorem exists_normalization_of_isAlgClosed {S' : Scheme.{u}} [IsAffine S'] (K :
       fun x hx ↦ ⟨⟨x, hcl x hx⟩, rfl⟩
   · have : IsIntegralHom (Spec.map α) := by
       rw [IsIntegralHom.SpecMap_iff]
-      exact integralClosure.AlgebraIsIntegral.isIntegral
+      exact integralClosure.algebraIsIntegral.isIntegral
     infer_instance
   · constructor
     change DenseRange (PrimeSpectrum.comap (algebraMap B K))

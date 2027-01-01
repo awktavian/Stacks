@@ -82,7 +82,7 @@ def classifyingQuotientStackEquivalence :
     StacksRepresentableCFG.EquivalenceOver
       (Stack.quotientStackOfAction ⟨B, hB⟩ G.obj.X (𝟙_ (Over B)) G.property hB).p
       (TorsorWithMap.projection hB G (𝟙_ (Over B))) :=
-  (quotientStackTorsorEquivalence hB G (𝟙_ (Over B)) hB).1
+  (quotientStackTorsorEquivalence hB G (𝟙_ (Over B)) hB).val
 
 /-- `[[B/G]] ≌ G-Torsors` over the big fppf site of `S`: forget the equivariant morphism to `B`
 (`AlgebraicGeometry.Space.torsorWithMapEquivTorsorObj`), then read the torsor in the rendering
@@ -172,7 +172,7 @@ def classifyingStackEquivalences :
         ∀ hflat hlfp, (c.2.2.2 hflat hlfp).hom.functor = FppfTorsors.toPrincipal hB G } :=
   ⟨(classifyingQuotientStackEquivalence hB G, classifyingStackTorsorsEquivalenceOver hB G,
       torsorsSheafTorsorsEquivalenceOver hB G, torsorsPrincipalEquivalenceOver hB G),
-    (quotientStackTorsorEquivalence hB G (𝟙_ (Over B)) hB).2, rfl, rfl, fun _ _ => rfl⟩
+    (quotientStackTorsorEquivalence hB G (𝟙_ (Over B)) hB).property, rfl, rfl, fun _ _ => rfl⟩
 
 end AlgebraicGeometry.Space
 

@@ -111,7 +111,7 @@ public theorem base_eq_closedPoint_of_isIntegralHom {A R : Type u} [CommRing A] 
   have hcm : (Ideal.comap (algebraMap R A) (p z).asIdeal).IsMaximal :=
     hcomap ▸ IsLocalRing.maximalIdeal.isMaximal R
   have hmax : ((p z).asIdeal).IsMaximal :=
-    Ideal.isMaximal_of_isIntegral_of_isMaximal_comap (R := R) (S := A) (p z).asIdeal hcm
+    Ideal.isMaximal_of_isIntegral_of_isMaximal_under (R := R) (S := A) (p z).asIdeal hcm
   exact PrimeSpectrum.ext (IsLocalRing.eq_maximalIdeal hmax)
 
 /-- **The lifting property, with the hypothesis on the point supplied by integrality.** The
@@ -143,9 +143,10 @@ public theorem exists_hom_etaleNeighborhood_of_strictlyHenselian
     (c : Spec (.of R) ⟶ X) (p : x.source ⟶ Spec (.of R)) (hp : p ≫ c = x.hom)
     (hcl : p (default : x.source) = IsLocalRing.closedPoint R)
     (W : (geometricPointFiber B X hX x).Elements) :
-    ∃ t : Spec (.of R) ⟶ (SmallEtale.toScheme B X hX).obj W.1,
-      t ≫ B.inclusion.map W.1.obj.hom = c ∧ p ≫ t = W.2.1 :=
-  exists_hom_of_strictlyHenselian x c p hp hcl (B.inclusion.map W.1.obj.hom) W.2.1 W.2.2
+    ∃ t : Spec (.of R) ⟶ (SmallEtale.toScheme B X hX).obj W.obj,
+      t ≫ B.inclusion.map W.obj.obj.hom = c ∧ p ≫ t = W.val.val :=
+  exists_hom_of_strictlyHenselian x c p hp hcl (B.inclusion.map
+      W.obj.obj.hom) W.val.val W.val.property
 
 /-- **The same, with the hypothesis on the point supplied by integrality.** -/
 public theorem exists_hom_etaleNeighborhood_of_isIntegralHom
@@ -154,8 +155,8 @@ public theorem exists_hom_etaleNeighborhood_of_isIntegralHom
     (p : x.source ⟶ Spec (.of A)) (hp : p ≫ c = x.hom)
     (hq : (p ≫ h) (default : x.source) = IsLocalRing.closedPoint R)
     (W : (geometricPointFiber B X hX x).Elements) :
-    ∃ t : Spec (.of A) ⟶ (SmallEtale.toScheme B X hX).obj W.1,
-      t ≫ B.inclusion.map W.1.obj.hom = c ∧ p ≫ t = W.2.1 :=
+    ∃ t : Spec (.of A) ⟶ (SmallEtale.toScheme B X hX).obj W.obj,
+      t ≫ B.inclusion.map W.obj.obj.hom = c ∧ p ≫ t = W.val.val :=
   exists_hom_etaleNeighborhood_of_strictlyHenselian B X hX x c p hp
     (base_eq_closedPoint_of_isIntegralHom h p default hq) W
 
@@ -254,11 +255,11 @@ public theorem exists_hom_strictHenselizationComponent_etaleNeighborhood
     (i : {g : y.source ⟶ X // g ≫ f = y.hom})
     (W : (geometricPointFiber B X hX
       ({ residueField := y.residueField, hom := i.val } : GeometricPoint X)).Elements) :
-    ∃ t : Spec (A i) ⟶ (SmallEtale.toScheme B X hX).obj W.1,
-      t ≫ B.inclusion.map W.1.obj.hom =
+    ∃ t : Spec (A i) ⟶ (SmallEtale.toScheme B X hX).obj W.obj,
+      t ≫ B.inclusion.map W.obj.obj.hom =
         Sigma.ι (fun j => Spec (A j)) i ≫ e.hom ≫
           pullback.fst f (strictHenselizationToBase B Y hY y) ∧
-      p i ≫ t = W.2.1 := by
+      p i ≫ t = W.val.val := by
   have hq : (p i ≫ Sigma.ι (fun j => Spec (A j)) i ≫ e.hom ≫
         pullback.snd f (strictHenselizationToBase B Y hY y))
       (default : ({ residueField := y.residueField, hom := i.val } :

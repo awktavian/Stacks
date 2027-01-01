@@ -32,6 +32,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import StacksFrontier.CategoryTheory.Sites.CoverLifting
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 
 /-!
 # The lower shriek of a continuous functor which has a left adjoint

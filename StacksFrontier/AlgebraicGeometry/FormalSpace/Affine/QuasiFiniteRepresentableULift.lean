@@ -65,6 +65,13 @@ namespace AlgebraicGeometry.FormalSpace
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+instance (priority := high) hasPullback_presheaf_QuasiFiniteRepresentableULift.{v}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type v} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- A property of scheme morphisms which holds on every étale chart of a morphism holds on
 every étale chart of that morphism precomposed with an isomorphism. -/
 theorem holdsOnEveryEtaleChartULift_iso_comp (P : MorphismProperty Scheme.{u})
@@ -132,7 +139,7 @@ theorem relativelyRepresentable_of_isAffineFormalAlgebraicSpaceULift
       Space.exists_comp_uliftFunctor_iso_of_isAlgebraicSpaceULift B S hS (hf T ξ)
     obtain ⟨q₀, hq₀⟩ : ∃ q₀ : P₀ ⟶ yoneda.obj T,
         L.map q₀ = eP.hom ≫ pullback.fst ξ f := L.map_surjective _
-    obtain ⟨r₀, hr₀⟩ : ∃ r₀ : P₀ ⟶ XS.1,
+    obtain ⟨r₀, hr₀⟩ : ∃ r₀ : P₀ ⟶ XS.obj,
         L.map r₀ = eP.hom ≫ pullback.snd ξ f ≫ eX.inv := L.map_surjective _
     have hjm : ∀ {Z : Cᵒᵖ ⥤ Type u} (g₁ g₂ : Z ⟶ P₀),
         g₁ ≫ q₀ = g₂ ≫ q₀ → g₁ ≫ r₀ = g₂ ≫ r₀ → g₁ = g₂ := by

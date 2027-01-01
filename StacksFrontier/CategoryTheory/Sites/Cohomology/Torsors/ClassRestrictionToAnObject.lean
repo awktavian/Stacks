@@ -65,7 +65,7 @@ public lemma freeYonedaSheafHomEquiv_apply (X : C) (F : Sheaf J AddCommGrpCat.{v
     (α : OverObjectCohomology.freeYonedaSheaf J X ⟶ F) :
     OverObjectCohomology.freeYonedaSheafHomEquiv J X F α =
       α.hom.app (op X) ((toSheafify J (yoneda.obj X ⋙ AddCommGrpCat.free)).app (op X)
-        (FreeAbelianGroup.of (𝟙 X))) := by
+        (FreeAddCommGroup.of (𝟙 X))) := by
   dsimp only [OverObjectCohomology.freeYonedaSheafHomEquiv, Equiv.trans_apply]
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
   simp only [yonedaEquiv, sheafificationAdjunction_unit_app]
@@ -87,7 +87,7 @@ private lemma freeYonedaSheafHomEquiv_presheafToSheaf_map {P : Cᵒᵖ ⥤ AddCo
     OverObjectCohomology.freeYonedaSheafHomEquiv J X
         ((presheafToSheaf J AddCommGrpCat.{v}).obj P)
         ((presheafToSheaf J AddCommGrpCat.{v}).map β) =
-      (toSheafify J P).app (op X) (β.app (op X) (FreeAbelianGroup.of (𝟙 X))) := by
+      (toSheafify J P).app (op X) (β.app (op X) (FreeAddCommGroup.of (𝟙 X))) := by
   rw [freeYonedaSheafHomEquiv_apply]
   exact presheafToSheaf_map_hom_app_toSheafify β (op X) _
 
@@ -114,7 +114,7 @@ public theorem nonempty_sections_of_class_restriction_eq_zero
     (h : ((H.cohomologyPresheaf 1).map f.op)
         ((Ext.mk₀ (TerminalCohomology.freeOfTerminalIsoConstantSheaf J T hT).hom).comp
             (torsorPushoutClass H F) (zero_add 1)) = 0) :
-    Nonempty (F.1.presheaf.obj (op V)) := by
+    Nonempty (F.val.presheaf.obj (op V)) := by
   have hS : (torsorPushoutComplex H F).ShortExact := torsorPushoutComplex_shortExact H F
   have key := cohomologyPresheaf_map_apply H f
     ((Ext.mk₀ ((presheafToSheaf J AddCommGrpCat.{v}).map
@@ -151,7 +151,7 @@ Injectivity is the triviality of the kernel because the restriction map is a gro
 a class in the kernel is the class of a torsor, which the hypothesis makes trivial. -/
 public theorem injective_cohomologyPresheaf_map_of_isTrivial
     (H : Sheaf J AddCommGrpCat.{v}) {T V : C} (hT : IsTerminal T) (f : V ⟶ T)
-    (htriv : ∀ F : AbelianTorsor H, Nonempty (F.1.presheaf.obj (op V)) → F.1.IsTrivial) :
+    (htriv : ∀ F : AbelianTorsor H, Nonempty (F.val.presheaf.obj (op V)) → F.val.IsTrivial) :
     Function.Injective ((H.cohomologyPresheaf 1).map f.op) := by
   have main : ∀ x : Ext.{w} ((presheafToSheaf J AddCommGrpCat.{v}).obj
         (yoneda.obj T ⋙ AddCommGrpCat.free)) H 1,

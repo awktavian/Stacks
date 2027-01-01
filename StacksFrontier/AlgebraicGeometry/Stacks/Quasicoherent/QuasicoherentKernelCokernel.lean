@@ -268,9 +268,9 @@ def isLimitKernelForkFlatBaseChangeQuasicoherator
       Q.map (kernel.ι (i.map φ)) ≫ e.hom.app F := rfl
   refine KernelFork.IsLimit.ofι _ _
     (fun {W'} g' hg' =>
-      (KernelFork.IsLimit.lift' hQlim (g' ≫ adj.unit.app F) (hfork g' hg')).1) ?_ ?_
+      (KernelFork.IsLimit.lift' hQlim (g' ≫ adj.unit.app F) (hfork g' hg')).val) ?_ ?_
   · intro W' g' hg'
-    have hl := (KernelFork.IsLimit.lift' hQlim (g' ≫ adj.unit.app F) (hfork g' hg')).2
+    have hl := (KernelFork.IsLimit.lift' hQlim (g' ≫ adj.unit.app F) (hfork g' hg')).property
     simp only [Fork.ι_ofι] at hl
     rw [hι, ← Category.assoc, hl, Category.assoc]
     simp [h2 F]
@@ -280,11 +280,11 @@ def isLimitKernelForkFlatBaseChangeQuasicoherator
       simp only [Category.assoc, h1 F, Category.comp_id]
     refine hQlim.uniq (KernelFork.ofι (g' ≫ adj.unit.app F) (hfork g' hg')) m ?_
     rintro (_ | _)
-    · simpa using hkey
+    · exact hkey
     · have hone : m ≫ Q.map (kernel.ι (i.map φ)) ≫ Q.map (i.map φ) =
-          g' ≫ adj.unit.app F ≫ Q.map (i.map φ) := by
-        rw [← Category.assoc, hkey, Category.assoc]
-      simpa using hone
+          (g' ≫ adj.unit.app F) ≫ Q.map (i.map φ) := by
+        rw [← Category.assoc, hkey]
+      exact hone
 
 end AlgebraicGeometry.Stack
 

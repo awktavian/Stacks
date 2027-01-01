@@ -48,6 +48,12 @@ the binders rather than installed as an instance for the file.
 * [Stacks Project, Tag 0BDJ](https://stacks.math.columbia.edu/tag/0BDJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -55,8 +61,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -68,7 +72,7 @@ on an algebraic space `X`**: the alternating sum `∑ (-1)^i β_i(x)` of the Bet
 def geometricFibreChiFunction
     (E : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _ _
       (HasDerivedCategory.standard _))
-    (x : points B S hS X.1) : ℤ :=
+    (x : points B S hS X.obj) : ℤ :=
   ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * (geometricFibreBettiFunction B S hS E i x : ℤ)
 
 /-- `χ_E(x)` is the alternating sum `∑ (-1)^i β_i(x)`. -/
@@ -76,7 +80,7 @@ def geometricFibreChiFunction
 theorem geometricFibreChiFunction_apply
     (E : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _ _
       (HasDerivedCategory.standard _))
-    (x : points B S hS X.1) :
+    (x : points B S hS X.obj) :
     geometricFibreChiFunction B S hS E x =
       ∑ᶠ i : ℤ, (i.negOnePow : ℤ) * (geometricFibreBettiFunction B S hS E i x : ℤ) :=
   rfl
@@ -88,9 +92,10 @@ theorem geometricFibreChiFunction_derivedPullback {Y : AlgebraicSpaces B S hS} (
     (E : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _ _
       (HasDerivedCategory.standard _))
     (hE : @AlgebraicGeometry.RingedSite.IsPseudoCoherent
-      (smallEtaleRingedSite B S hS X.1 X.2) _ _ _ _ _ _ (HasDerivedCategory.standard _) E) :
+      (smallEtaleRingedSite B S hS X.obj X.property) _ _ _ _ _ _
+          (HasDerivedCategory.standard _) E) :
     geometricFibreChiFunction B S hS ((smallEtaleDerivedModulePullback B S hS g).obj E) =
-      geometricFibreChiFunction B S hS E ∘ pointsMap B S hS Y.1 g.hom :=
+      geometricFibreChiFunction B S hS E ∘ pointsMap B S hS Y.obj g.hom :=
   funext fun y => finsum_congr fun i => congrArg (fun n : ℕ => (i.negOnePow : ℤ) * (n : ℤ))
     (congrFun (geometricFibreBettiFunction_derivedPullback B S hS g E hE i) y)
 

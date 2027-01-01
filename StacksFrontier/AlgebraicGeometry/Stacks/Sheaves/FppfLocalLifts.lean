@@ -52,11 +52,11 @@ theorem functorPullback_mem_inheritedTopology (p : 𝒮 ⥤ 𝒞) [p.IsFibered]
   let I : Type (max u₁ v₁) :=
     Σ c : 𝒮, {h : c ⟶ a // p.IsStronglyCartesian (p.map h) h ∧ R.arrows (p.map h)}
   let Y' : I → 𝒮 := fun i => i.1
-  let g : ∀ i, Y' i ⟶ a := fun i => i.2.1
-  have hgc : ∀ i, p.IsStronglyCartesian (p.map (g i)) (g i) := fun i => i.2.2.1
+  let g : ∀ i, Y' i ⟶ a := fun i => i.2.val
+  have hgc : ∀ i, p.IsStronglyCartesian (p.map (g i)) (g i) := fun i => i.2.property.1
   have himg : Sieve.ofArrows (fun i => p.obj (Y' i)) (fun i => p.map (g i)) = R := by
     apply le_antisymm
-    · exact (Sieve.generate_le_iff _ _).2 fun _ _ ⟨i⟩ => i.2.2.2
+    · exact (Sieve.generate_le_iff _ _).2 fun _ _ ⟨i⟩ => i.2.property.2
     · intro V u hu
       obtain ⟨c, h, hc⟩ := CategoryTheory.Functor.IsPreFibered.exists_isCartesian' u
       have : p.IsCartesian u h := hc
@@ -67,11 +67,11 @@ theorem functorPullback_mem_inheritedTopology (p : 𝒮 ⥤ 𝒞) [p.IsFibered]
   have hmem : Presieve.ofArrows Y' g ∈ p.inheritedPrecoverage J.toPrecoverage a := by
     refine ⟨fun _ _ ⟨i⟩ => hgc i, ?_⟩
     rw [GrothendieckTopology.mem_toPrecoverage_iff, Presieve.map_ofArrows]
-    show Sieve.ofArrows (fun i => p.obj (Y' i)) (fun i => p.map (g i)) ∈ J _
+    change Sieve.ofArrows (fun i => p.obj (Y' i)) (fun i => p.map (g i)) ∈ J _
     exact himg ▸ hR
   rw [Functor.inheritedTopology_eq]
   exact (p.inheritedTopology J).superset_covering
-    ((Sieve.generate_le_iff _ _).2 fun _ _ ⟨i⟩ => i.2.2.2)
+    ((Sieve.generate_le_iff _ _).2 fun _ _ ⟨i⟩ => i.2.property.2)
     (Precoverage.generate_mem_toGrothendieck hmem)
 
 /-- **A strongly cartesian morphism through which a covering sieve factors has a covering
@@ -131,16 +131,16 @@ theorem exists_fppfLocalLift
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, v, u + 1, w} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hprops : ∀ (T : BigFppfOver B S hS)
-      (y : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B T.left.obj T.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map T.hom)
-      (F : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B T.left.1 T.left.2 F),
+      (F : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B T.left.obj T.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map T.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS T
-        ((spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS g ∧ Space.IsFlat B S hS g ∧
          Space.IsLocallyOfFinitePresentation B S hS g))
     (y : 𝒴.val.obj) :
@@ -156,7 +156,7 @@ theorem exists_fppfLocalLift
     (BigFppfOver.baseOverTopology B S hS .fppf) φ
     (𝒴.isFiberedInGroupoids.isStronglyCartesian φ) _ hφ
     (mem_topology_of_family B S hS (I := PUnit.{u + 2}) (fun _ => T) (fun _ => m)
-      (fun _ => hflat) (fun _ => hlfp) (fun x => ⟨PUnit.unit, hsurj.1 x⟩)) ?_
+      (fun _ => hflat) (fun _ => hlfp) (fun x => ⟨PUnit.unit, hsurj.surj x⟩)) ?_
   rintro W u ⟨W', k, -, ⟨i⟩, rfl⟩
   exact ⟨k, rfl⟩
 

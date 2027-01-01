@@ -83,6 +83,14 @@ distinguished triangle whose first vertex is zero has an invertible second map.
 * [Stacks Project, Tag 07MF](https://stacks.math.columbia.edu/tag/07MF)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory AlgebraicGeometry
@@ -106,7 +114,8 @@ section Truncation
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
 
 open Pretriangulated
 
@@ -152,7 +161,8 @@ def abelianSheafComplexXIso (i : ℕ) :
   HomologicalComplex.extendXIso _ ComplexShape.embeddingUpNat (i := i) (by simp)
 
 omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
 /-- Outside degree zero the complex `L[0]` of abelian sheaves vanishes. -/
 theorem isZero_abelianSingleComplex_X (n : ℤ) (hn : n ≠ 0) :
     IsZero ((abelianSingleComplex S L).X n) := by
@@ -166,7 +176,8 @@ theorem isZero_abelianSingleComplex_X (n : ℤ) (hn : n ≠ 0) :
       (HomologicalComplex.isZero_single_obj_X (ComplexShape.up ℕ) 0 _ k (by omega))
 
 omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
 /-- In degree zero the truncation map of abelian sheaves is an isomorphism, as soon as `τ⁰` is:
 sheafification and the change of indexing preserve the identification. -/
 theorem isIso_abelianSheafTruncation_f_zero (hτ : IsIso (τ.f 0)) :
@@ -272,7 +283,8 @@ noncomputable def abelianTrianglePlus (hτ : IsIso (τ.f 0)) :
           ((HomotopyCategory.Plus.quotient _).obj (abelianPlusTruncGE S K))))
 
 omit [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] in
 /-- **The triangle of the truncation map is distinguished in `K⁺`.**  It is distinguished in
 `K(Ab(Cris(X/S)))` by [Stacks, Tag 0118] — a degreewise split short exact sequence of complexes
 gives a distinguished triangle of the homotopy category — and the inclusion `K⁺ ⥤ K` is fully

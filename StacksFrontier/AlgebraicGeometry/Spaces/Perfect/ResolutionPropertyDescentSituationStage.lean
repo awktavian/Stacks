@@ -100,9 +100,9 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
     (sq : IsPullback gi (sit.πHom) πi
       (ObjectProperty.homMk (limit.π D (op i)) :
         (⟨limit D, hDlim⟩ : AlgebraicSpaces B S hS) ⟶ ⟨D.obj (op i), hD _⟩))
-    (Zi : ClosedSubspaces B S hS Yi.1) (hZi : IsFinitePresentation B S hS Zi.1.ι)
+    (Zi : ClosedSubspaces B S hS Yi.obj) (hZi : IsFinitePresentation B S hS Zi.val.ι)
     (hI : idealZeroLocus B S hS sit.Y sit.I =
-      Set.range (pointsMap B S hS (Zi.1.preimage gi.hom).toFunctor (Zi.1.preimage gi.hom).ι)) :
+      Set.range (pointsMap B S hS (Zi.val.preimage gi.hom).toFunctor (Zi.val.preimage gi.hom).ι)) :
     ∃ (i' : I) (hii' : i ≤ i')
       (sit' : ResolutionPropertyDescentSituation B S hS hZ ⟨D.obj (op i'), hD _⟩ (hQc _) (hQs _))
       (g' : sit'.Y ⟶ Yi) (gL : sit.Y ⟶ sit'.Y),
@@ -121,19 +121,21 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
     intro _ _ _ h
     subst h
     simp
-  have hWopen : IsOpenSubspace B S hS (openComplement B S hS Zi.1) :=
-    isOpenSubspace_openComplement B S hS Yi.2 Zi.1 Zi.2
-  have hWalg : IsAlgebraicSpace B S hS (openComplement B S hS Zi.1).toFunctor := hWopen.1
-  have hWqc : IsQuasiCompactSpace B S hS (openComplement B S hS Zi.1).toFunctor :=
-    isQuasiCompactSpace_openComplement_of_isFinitePresentation Yi.2
-      (isQuasiCompactSpace_source_of_isQuasiCompact B S hS (hD _) (hQc _) hfp.2.1) Zi.1 Zi.2 hZi
-  have hWqs : IsAbsolutelyQuasiSeparated B S hS hZ (openComplement B S hS Zi.1).toFunctor :=
-    isAbsolutelyQuasiSeparated_of_mono B S hS hZ hWalg (openComplement B S hS Zi.1).ι inferInstance
-      (isAbsolutelyQuasiSeparated_of_isFinitePresentation B S hS hZ Yi.2 (hQs _) hfp)
-  let t : (openComplement B S hS Zi.1).toFunctor ⟶ D.obj (op i) :=
-    (openComplement B S hS Zi.1).ι ≫ πi.hom
+  have hWopen : IsOpenSubspace B S hS (openComplement B S hS Zi.val) :=
+    isOpenSubspace_openComplement B S hS Yi.property Zi.val Zi.property
+  have hWalg : IsAlgebraicSpace B S hS (openComplement B S hS Zi.val).toFunctor := hWopen.1
+  have hWqc : IsQuasiCompactSpace B S hS (openComplement B S hS Zi.val).toFunctor :=
+    isQuasiCompactSpace_openComplement_of_isFinitePresentation Yi.property
+      (isQuasiCompactSpace_source_of_isQuasiCompact B S hS (hD _) (hQc _)
+          hfp.2.1) Zi.val Zi.property hZi
+  have hWqs : IsAbsolutelyQuasiSeparated B S hS hZ (openComplement B S hS Zi.val).toFunctor :=
+    isAbsolutelyQuasiSeparated_of_mono B S hS hZ hWalg (openComplement B S hS
+        Zi.val).ι inferInstance
+      (isAbsolutelyQuasiSeparated_of_isFinitePresentation B S hS hZ Yi.property (hQs _) hfp)
+  let t : (openComplement B S hS Zi.val).toFunctor ⟶ D.obj (op i) :=
+    (openComplement B S hS Zi.val).ι ≫ πi.hom
   have ht : IsLocallyOfFinitePresentation B S hS t :=
-    isLocallyOfFinitePresentation_comp B S hS hWalg Yi.2 (hD _) _ _
+    isLocallyOfFinitePresentation_comp B S hS hWalg Yi.property (hD _) _ _
       (isLocallyOfFinitePresentation_of_isOpenImmersion B S hS hWopen.2) hfp.1
   let M : MorphismDescentSituation B S hS hZ I :=
     { base := D
@@ -141,7 +143,7 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
       transition_affine := hAff
       limit_isAlgebraicSpace := hDlim
       initial := i
-      source₀ := (openComplement B S hS Zi.1).toFunctor
+      source₀ := (openComplement B S hS Zi.val).toFunctor
       target₀ := D.obj (op i)
       sourceToBase := t
       targetToBase := 𝟙 _
@@ -157,23 +159,23 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
       target₀_quasiSeparated := hQs _ }
   have sqp : IsPullback gi.hom sit.π πi.hom (limit.π D (op i)) :=
     isPullback_hom_of_isPullback B S hS sq
-  have hbig : IsPullback ((openComplement B S hS Zi.1).fromPreimage gi.hom)
-      (((openComplement B S hS Zi.1).preimage gi.hom).ι ≫ sit.π) t (limit.π D (op i)) :=
-    (Subfunctor.isPullback_preimage gi.hom (openComplement B S hS Zi.1)).paste_vert sqp
+  have hbig : IsPullback ((openComplement B S hS Zi.val).fromPreimage gi.hom)
+      (((openComplement B S hS Zi.val).preimage gi.hom).ι ≫ sit.π) t (limit.π D (op i)) :=
+    (Subfunctor.isPullback_preimage gi.hom (openComplement B S hS Zi.val)).paste_vert sqp
   have : Mono sit.j := mono_of_presheaf_isOpenImmersion sit.isOpenImmersion_j
   have hjT : Set.range (pointsMap B S hS (yoneda.obj sit.V) sit.j) =
-      (Set.range (pointsMap B S hS (Zi.1.preimage gi.hom).toFunctor
-        (Zi.1.preimage gi.hom).ι))ᶜ := by
+      (Set.range (pointsMap B S hS (Zi.val.preimage gi.hom).toFunctor
+        (Zi.val.preimage gi.hom).ι))ᶜ := by
     rw [← hI, sit.idealZeroLocus_I, compl_compl]
-  have hrange : Subfunctor.range sit.j = (openComplement B S hS Zi.1).preimage gi.hom := by
+  have hrange : Subfunctor.range sit.j = (openComplement B S hS Zi.val).preimage gi.hom := by
     rw [range_eq_openSubspaceOfPoints_of_isOpenImmersion B S hS sit.j sit.isOpenImmersion_j, hjT,
       openComplement_preimage, openComplement_eq_openSubspaceOfPoints_compl]
-  let e₁ : yoneda.obj sit.V ≅ ((openComplement B S hS Zi.1).preimage gi.hom).toFunctor :=
+  let e₁ : yoneda.obj sit.V ≅ ((openComplement B S hS Zi.val).preimage gi.hom).toFunctor :=
     asIso (Subfunctor.toRange sit.j) ≪≫ eqToIso (congrArg Subfunctor.toFunctor hrange)
-  have he₁ : e₁.hom ≫ ((openComplement B S hS Zi.1).preimage gi.hom).ι = sit.j := by
+  have he₁ : e₁.hom ≫ ((openComplement B S hS Zi.val).preimage gi.hom).ι = sit.j := by
     simp only [e₁, Iso.trans_hom, asIso_hom, eqToIso.hom, Category.assoc,
       key hrange, Subfunctor.toRange_ι]
-  have hV : IsPullback (e₁.hom ≫ (openComplement B S hS Zi.1).fromPreimage gi.hom) sit.φ t
+  have hV : IsPullback (e₁.hom ≫ (openComplement B S hS Zi.val).fromPreimage gi.hom) sit.φ t
       (limit.π D (op i)) := by
     refine hbig.of_iso e₁.symm (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_ ?_ ?_
     · simp
@@ -201,7 +203,7 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
     (M.siteContainsBaseChangeLimits_stagesBaseChangeSystem hconv t)
     ⟨sit.V, sit.isAffine_V, ⟨eV.symm⟩⟩
   obtain ⟨k₁, hk₁, hk₂⟩ := directed_of (· ≤ ·) i₁ i₂
-  obtain ⟨i', hk', hj₃'⟩ := directed_of (· ≤ ·) k₁ j₃.1
+  obtain ⟨i', hk', hj₃'⟩ := directed_of (· ≤ ·) k₁ j₃.val
   have hii' : i ≤ i' := hi₁.trans (hk₁.trans hk')
   have het' : IsEtale B S hS (M.mapAt i' hii') := M.isEtale_mapAt_of_le hi₁ (hk₁.trans hk') het₁
   have hsu' : IsSurjective B S hS (M.mapAt i' hii') :=
@@ -213,7 +215,8 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
   let gst : (⟨D.obj (op i'), hD _⟩ : AlgebraicSpaces B S hS) ⟶ ⟨D.obj (op i), hD _⟩ :=
     ObjectProperty.homMk (D.map (homOfLE hii').op)
   let Y' : AlgebraicSpaces B S hS :=
-    ⟨pullback πi.hom gst.hom, isAlgebraicSpace_pullback B S hS πi.hom gst.hom Yi.2 (hD _) (hD _)⟩
+    ⟨pullback πi.hom gst.hom,
+        isAlgebraicSpace_pullback B S hS πi.hom gst.hom Yi.property (hD _) (hD _)⟩
   let π' : Y' ⟶ ⟨D.obj (op i'), hD _⟩ := ObjectProperty.homMk (pullback.snd πi.hom gst.hom)
   let g' : Y' ⟶ Yi := ObjectProperty.homMk (pullback.fst πi.hom gst.hom)
   have sq₀ : IsPullback (pullback.fst πi.hom gst.hom) (pullback.snd πi.hom gst.hom) πi.hom
@@ -221,7 +224,7 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
   have sq' : IsPullback g' π' πi gst := isPullback_of_isPullback_hom B S hS sq₀
   have hπ'fin : IsFinite B S hS π'.hom := isFinite_of_isPullback B S hS sq₀ hfin
   have hπ'fp : IsFinitePresentation B S hS π'.hom :=
-    isFinitePresentation_pullback_snd B S hS πi.hom gst.hom Yi.2 (hD _) (hD _) hfp
+    isFinitePresentation_pullback_snd B S hS πi.hom gst.hom Yi.property (hD _) (hD _) hfp
   have hw : gi.hom ≫ πi.hom = sit.π ≫ limit.π D (op i') ≫ gst.hom := by
     rw [sqp.w, ← limit.w D (homOfLE hii').op]
     rfl
@@ -241,25 +244,25 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
     exact sq
   have sq'p : IsPullback g'.hom π'.hom πi.hom (D.map (homOfLE hii').op) :=
     isPullback_hom_of_isPullback B S hS sq'
-  have hstage : IsPullback (((openComplement B S hS Zi.1).preimage g'.hom).ι ≫ π'.hom)
-      ((openComplement B S hS Zi.1).fromPreimage g'.hom) (M.baseAtToInitial i' hii') t :=
-    ((Subfunctor.isPullback_preimage g'.hom (openComplement B S hS Zi.1)).paste_vert sq'p).flip
+  have hstage : IsPullback (((openComplement B S hS Zi.val).preimage g'.hom).ι ≫ π'.hom)
+      ((openComplement B S hS Zi.val).fromPreimage g'.hom) (M.baseAtToInitial i' hii') t :=
+    ((Subfunctor.isPullback_preimage g'.hom (openComplement B S hS Zi.val)).paste_vert sq'p).flip
   let e₂ := hstage.isoIsPullback _ _ (M.sourceAt_isPullback i' hii')
   have he₂ : e₂.hom ≫ pullback.fst (M.baseAtToInitial i' hii') M.sourceToBase =
-      ((openComplement B S hS Zi.1).preimage g'.hom).ι ≫ π'.hom :=
+      ((openComplement B S hS Zi.val).preimage g'.hom).ι ≫ π'.hom :=
     hstage.isoIsPullback_hom_fst _ _ (M.sourceAt_isPullback i' hii')
-  have hW' := openComplement_preimage B S hS Zi.1 g'.hom
-  let e : yoneda.obj V' ≅ (openComplement B S hS (Zi.1.preimage g'.hom)).toFunctor :=
+  have hW' := openComplement_preimage B S hS Zi.val g'.hom
+  let e : yoneda.obj V' ≅ (openComplement B S hS (Zi.val.preimage g'.hom)).toFunctor :=
     eV'.symm ≪≫ e₂.symm ≪≫ eqToIso (congrArg Subfunctor.toFunctor hW')
-  let j' : yoneda.obj V' ⟶ Y'.1 := e.hom ≫ (openComplement B S hS (Zi.1.preimage g'.hom)).ι
+  let j' : yoneda.obj V' ⟶ Y'.obj := e.hom ≫ (openComplement B S hS (Zi.val.preimage g'.hom)).ι
   let κ' := asIso (pullback.fst (M.baseAtToInitial i' hii') M.targetToBase)
   have hφ' : j' ≫ π'.hom = eV'.inv ≫ M.mapAt i' hii' ≫ κ'.hom := by
     have h1 : j' ≫ π'.hom = eV'.inv ≫ e₂.inv ≫
-        ((openComplement B S hS Zi.1).preimage g'.hom).ι ≫ π'.hom := by
+        ((openComplement B S hS Zi.val).preimage g'.hom).ι ≫ π'.hom := by
       simp only [j', e, Iso.trans_hom, Iso.symm_hom, eqToIso.hom, Category.assoc,
         reassoc_of% (key hW')]
     refine h1.trans ?_
-    calc eV'.inv ≫ e₂.inv ≫ ((openComplement B S hS Zi.1).preimage g'.hom).ι ≫ π'.hom
+    calc eV'.inv ≫ e₂.inv ≫ ((openComplement B S hS Zi.val).preimage g'.hom).ι ≫ π'.hom
         = eV'.inv ≫ pullback.fst (M.baseAtToInitial i' hii') M.sourceToBase := by
           rw [← he₂, Iso.inv_hom_id_assoc]
       _ = _ := congrArg (fun z => eV'.inv ≫ z) (M.mapAt_fst i' hii').symm
@@ -267,13 +270,13 @@ theorem exists_resolutionPropertyDescentSituation_stage_of_siteContainsBaseChang
   rw [Iso.symm_hom, ← hφ'] at hφ''
   obtain ⟨hφet, hφsu⟩ := hφ''
   let Z' := preimageSubspace B S hS g' Zi
-  have hZ'fp : IsFinitePresentation B S hS Z'.1.ι :=
-    isFinitePresentation_of_isPullback B S hS Z'.2.1 Zi.2.1 Y'.2 Yi.2
-      (Subfunctor.isPullback_preimage g'.hom Zi.1) hZi
+  have hZ'fp : IsFinitePresentation B S hS Z'.val.ι :=
+    isFinitePresentation_of_isPullback B S hS Z'.property.1 Zi.property.1 Y'.property Yi.property
+      (Subfunctor.isPullback_preimage g'.hom Zi.val) hZi
   have hZ'ft : SheafOfModules.IsFiniteTypeOnSite
       (definingIdealSheaf B S hS Y' Z').toSheafOfModules :=
     (isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf B S hS
-      (subspaceInclusion B S hS Y' Z') Z'.2.2).1 hZ'fp
+      (subspaceInclusion B S hS Y' Z') Z'.property.2).1 hZ'fp
   refine ⟨i', hii',
     { V := V'
       isAffine_V := hV'aff

@@ -88,16 +88,16 @@ theorem largestOpenSubspace_eq_of_isoOver (τ : Space.Topology) (hτ : τ ≠ .f
     [P.IsLocalAtTarget (Space.Topology.precoverage.{u, u + 1} τ C S hS)]
     {X X' Y : AlgebraicSpaces C S hS} (f : X ⟶ Y) (f' : X' ⟶ Y) (e : X ≅ X')
     (he : e.hom ≫ f' = f) :
-    (Space.largestOpenSubspace C S hS τ hτ P f).1.1 =
-      (Space.largestOpenSubspace C S hS τ hτ P f').1.1 := by
+    (Space.largestOpenSubspace C S hS τ hτ P f).val.val =
+      (Space.largestOpenSubspace C S hS τ hτ P f').val.val := by
   have hprop (V : {V : Subfunctor Y.obj // Space.IsOpenSubspace C S hS V}) :
       Space.HasPropertyOnOpen C S hS P f V ↔ Space.HasPropertyOnOpen C S hS P f' V :=
     Space.pullback_snd_iff_of_isoOver C S hS P f f' e he (Space.openInclusion C S hS V)
   exact le_antisymm
-    ((Space.largestOpenSubspace C S hS τ hτ P f').2.2 _
-      ((hprop _).mp (Space.largestOpenSubspace C S hS τ hτ P f).2.1))
-    ((Space.largestOpenSubspace C S hS τ hτ P f).2.2 _
-      ((hprop _).mpr (Space.largestOpenSubspace C S hS τ hτ P f').2.1))
+    ((Space.largestOpenSubspace C S hS τ hτ P f').property.2 _
+      ((hprop _).mp (Space.largestOpenSubspace C S hS τ hτ P f).property.1))
+    ((Space.largestOpenSubspace C S hS τ hτ P f).property.2 _
+      ((hprop _).mpr (Space.largestOpenSubspace C S hS τ hτ P f').property.1))
 
 /-- **Stacks 044Z.** Let `G` be a groupoid in algebraic spaces whose source and target
 morphisms are both coverings for a topology `τ` other than the fpqc topology, and let `P` be a
@@ -110,10 +110,10 @@ theorem isInvariantOpen_largestOpenSubspace_source (G : GroupoidInAlgebraicSpace
     [P.IsLocalAtTarget (Space.Topology.precoverage.{u, u + 1} τ C S hS)]
     (hs : τ.IsCovering C S hS (fun _ : Unit => G.arrows.obj) (fun _ => G.source.hom))
     (ht : τ.IsCovering C S hS (fun _ : Unit => G.arrows.obj) (fun _ => G.target.hom)) :
-    IsInvariantOpen G (Space.largestOpenSubspace C S hS τ hτ P G.source).1.1 := by
+    IsInvariantOpen G (Space.largestOpenSubspace C S hS τ hτ P G.source).val.val := by
   have hpre :
-      (Space.largestOpenSubspace C S hS τ hτ P G.source).1.1.preimage G.target.hom =
-        (Space.largestOpenSubspace C S hS τ hτ P G.source).1.1.preimage G.source.hom := by
+      (Space.largestOpenSubspace C S hS τ hτ P G.source).val.val.preimage G.target.hom =
+        (Space.largestOpenSubspace C S hS τ hτ P G.source).val.val.preimage G.source.hom := by
     rw [← Space.largestOpenSubspace_covering C S hS τ hτ P G.source
         (fun _ : Unit => G.arrows) (fun _ => G.target) ht (),
       ← Space.largestOpenSubspace_covering C S hS τ hτ P G.source
@@ -125,7 +125,7 @@ theorem isInvariantOpen_largestOpenSubspace_source (G : GroupoidInAlgebraicSpace
       (largestOpenSubspace_eq_of_isoOver τ hτ P _ _
         (Space.isPullback_comp_source G).isoPullback.symm
         (Space.isPullback_comp_source G).isoPullback_inv_snd).symm
-  exact ⟨(Space.largestOpenSubspace C S hS τ hτ P G.source).1.2, hpre.ge⟩
+  exact ⟨(Space.largestOpenSubspace C S hS τ hτ P G.source).val.property, hpre.ge⟩
 
 end AlgebraicGeometry.GroupoidInAlgebraicSpaces
 

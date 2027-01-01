@@ -67,18 +67,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **An inverse image along a composite `a ≫ b` is surjective as soon as the inverse image along
 `b` is.** -/
 theorem epi_modulePullback_comp_map {W U X : AlgebraicSpaces B S hS} (a : W ⟶ U) (b : U ⟶ X)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
     (h : Epi ((modulePullback B S hS b).map φ)) :
     Epi ((modulePullback B S hS (a ≫ b)).map φ) := by
   have h₁ : Epi ((modulePullback B S hS b ⋙ modulePullback B S hS a).map φ) :=
     @Functor.map_epi _ _ _ _ _ (preservesEpimorphisms_modulePullback B S hS a) _ _ _ h
   rw [← NatIso.naturality_1 (modulePullbackCompIso B S hS a b) φ]
-  infer_instance
+  exact @epi_comp _ _ _ _ _ _
+    (@IsIso.epi_of_iso _ _ _ _ _ (((modulePullbackCompIso B S hS a b).app M).isIso_inv)) _
+    (@epi_comp _ _ _ _ _ _ h₁ _
+      (@IsIso.epi_of_iso _ _ _ _ _ (((modulePullbackCompIso B S hS a b).app N).isIso_hom)))
 
 /-- **An inverse image along a composite `a ≫ b` is invertible as soon as the inverse image along
 `b` is.** -/
 theorem isIso_modulePullback_comp_map {W U X : AlgebraicSpaces B S hS} (a : W ⟶ U) (b : U ⟶ X)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
     (h : IsIso ((modulePullback B S hS b).map φ)) :
     IsIso ((modulePullback B S hS (a ≫ b)).map φ) := by
   have h₁ : IsIso ((modulePullback B S hS b ⋙ modulePullback B S hS a).map φ) :=
@@ -92,19 +95,25 @@ theorem isIso_modulePullback_comp_map {W U X : AlgebraicSpaces B S hS} (a : W �
 /-- **The inverse image along an étale morphism `j` of a morphism of modules which is locally
 surjective at the charts `j ∘ W` is an epimorphism.** -/
 theorem epi_modulePullback_map_of_isLocallySurjectiveAt {U X : AlgebraicSpaces B S hS}
-    (j : U ⟶ X) (hj : IsEtale B S hS j.hom) {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N)
-    (h : ∀ W : SmallEtale B S hS U.1, Stacks.SheafOfModules.IsLocallySurjectiveAt
-      (SmallEtale.topology B S hS X.1) φ.val ((smallEtalePostcomp B S hS j hj).obj W)) :
+    (j : U ⟶
+        X) (hj : IsEtale B S hS j.hom) {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N)
+    (h : ∀ W : SmallEtale B S hS U.obj, Stacks.SheafOfModules.IsLocallySurjectiveAt
+      (SmallEtale.topology B S hS X.obj) φ.val ((smallEtalePostcomp B S hS j hj).obj W)) :
     Epi ((modulePullback B S hS j).map φ) := by
   have he : Epi ((etaleModulePullback.{u, u} B S hS j hj).map φ) := by
     refine Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective _ ⟨fun {W} s => ?_⟩
-    refine (SmallEtale.topology B S hS U.1).superset_covering ?_
+    refine (SmallEtale.topology B S hS U.obj).superset_covering ?_
       (SmallEtale.smallEtalePostcomp_cover_lift B S hS j hj W _ (h W s))
     intro W' a ha
     obtain ⟨m, hm⟩ := ha
     exact ⟨m, hm⟩
   rw [← NatIso.naturality_2 (modulePullbackIsoEtaleModulePullback B S hS j hj) φ]
-  infer_instance
+  exact @epi_comp _ _ _ _ _ _
+    (@IsIso.epi_of_iso _ _ _ _ _
+      (((modulePullbackIsoEtaleModulePullback B S hS j hj).app M).isIso_hom)) _
+    (@epi_comp _ _ _ _ _ _ he _
+      (@IsIso.epi_of_iso _ _ _ _ _
+        (((modulePullbackIsoEtaleModulePullback B S hS j hj).app N).isIso_inv)))
 
 /-! ### Charts landing in an open subspace -/
 
@@ -121,42 +130,42 @@ theorem respectsIso_inverseImage_etale :
 /-- **An étale chart of `X` landing in a subfunctor `U`, read as an étale chart of `U`.**  Its
 structure morphism is the factorisation through `U`, which is étale because its composite with
 the monomorphism `U ⟶ X` is. -/
-noncomputable def liftChartOfRangeLE {X : AlgebraicSpaces B S hS} (U : Subfunctor X.1)
-    (hU : IsAlgebraicSpace B S hS U.toFunctor) (V : SmallEtale B S hS X.1)
-    (hV : Subfunctor.range V.1.hom ≤ U) :
-    SmallEtale B S hS (⟨U.toFunctor, hU⟩ : AlgebraicSpaces B S hS).1 :=
-  ⟨CostructuredArrow.mk (Subfunctor.lift V.1.hom hV),
+noncomputable def liftChartOfRangeLE {X : AlgebraicSpaces B S hS} (U : Subfunctor X.obj)
+    (hU : IsAlgebraicSpace B S hS U.toFunctor) (V : SmallEtale B S hS X.obj)
+    (hV : Subfunctor.range V.obj.hom ≤ U) :
+    SmallEtale B S hS (⟨U.toFunctor, hU⟩ : AlgebraicSpaces B S hS).obj :=
+  ⟨CostructuredArrow.mk (Subfunctor.lift V.obj.hom hV),
     @MorphismProperty.presheaf_of_comp_mono _ _ _ (respectsIso_inverseImage_etale B S hS) _ _ _
       _ U.ι _
       (show (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty
-        Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf (Subfunctor.lift V.1.hom hV ≫ U.ι)
-        by rw [Subfunctor.lift_ι]; exact V.2)⟩
+        Scheme.{u}) (BigFppfOver.toScheme B S hS)).presheaf (Subfunctor.lift V.obj.hom hV ≫ U.ι)
+        by rw [Subfunctor.lift_ι]; exact V.property)⟩
 
 /-- Postcomposing the lifted chart with the inclusion of the subfunctor gives the chart back. -/
-theorem smallEtalePostcomp_liftChart {X : AlgebraicSpaces B S hS} (U : Subfunctor X.1)
+theorem smallEtalePostcomp_liftChart {X : AlgebraicSpaces B S hS} (U : Subfunctor X.obj)
     (hU : IsAlgebraicSpace B S hS U.toFunctor)
     (hE : IsEtale B S hS
       (ObjectProperty.homMk U.ι : (⟨U.toFunctor, hU⟩ : AlgebraicSpaces B S hS) ⟶ X).hom)
-    (V : SmallEtale B S hS X.1) (hV : Subfunctor.range V.1.hom ≤ U) :
+    (V : SmallEtale B S hS X.obj) (hV : Subfunctor.range V.obj.hom ≤ U) :
     (smallEtalePostcomp B S hS (ObjectProperty.homMk U.ι) hE).obj
       (liftChartOfRangeLE B S hS U hU V hV) = V :=
   rfl
 
 /-- A chart postcomposed with the inclusion of a subfunctor lands in that subfunctor. -/
-theorem range_smallEtalePostcomp_le {X : AlgebraicSpaces B S hS} (U : Subfunctor X.1)
+theorem range_smallEtalePostcomp_le {X : AlgebraicSpaces B S hS} (U : Subfunctor X.obj)
     (hU : IsAlgebraicSpace B S hS U.toFunctor)
     (hE : IsEtale B S hS
       (ObjectProperty.homMk U.ι : (⟨U.toFunctor, hU⟩ : AlgebraicSpaces B S hS) ⟶ X).hom)
-    (W : SmallEtale B S hS (⟨U.toFunctor, hU⟩ : AlgebraicSpaces B S hS).1) :
-    Subfunctor.range ((smallEtalePostcomp B S hS (ObjectProperty.homMk U.ι) hE).obj W).1.hom ≤
+    (W : SmallEtale B S hS (⟨U.toFunctor, hU⟩ : AlgebraicSpaces B S hS).obj) :
+    Subfunctor.range ((smallEtalePostcomp B S hS (ObjectProperty.homMk U.ι) hE).obj W).obj.hom ≤
       U :=
   (Subfunctor.range_comp_le _ _).trans (Subfunctor.range_ι U).le
 
 /-- Landing in a subfunctor passes to charts over a chart. -/
-theorem range_le_of_hom {X : AlgebraicSpaces B S hS} (U : Subfunctor X.1)
-    {V V' : SmallEtale B S hS X.1} (a : V' ⟶ V) (hV : Subfunctor.range V.1.hom ≤ U) :
-    Subfunctor.range V'.1.hom ≤ U := by
-  have h : V'.1.hom = yoneda.map a.hom.left ≫ V.1.hom := by
+theorem range_le_of_hom {X : AlgebraicSpaces B S hS} (U : Subfunctor X.obj)
+    {V V' : SmallEtale B S hS X.obj} (a : V' ⟶ V) (hV : Subfunctor.range V.obj.hom ≤ U) :
+    Subfunctor.range V'.obj.hom ≤ U := by
+  have h : V'.obj.hom = yoneda.map a.hom.left ≫ V.obj.hom := by
     have := CostructuredArrow.w a.hom
     exact this.symm
   rw [h]

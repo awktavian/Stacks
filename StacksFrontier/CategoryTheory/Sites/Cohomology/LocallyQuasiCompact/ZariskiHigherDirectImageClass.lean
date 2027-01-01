@@ -29,8 +29,6 @@ continuous map `g` of `f`.
 
 In the namespace `Stacks.Topology.LocallyQuasiCompactZariskiSituation`:
 
-* `isProperMap_of_properMorphisms`: an arrow of the distinguished class is proper in the sense of
-  Stacks 005O (5).
 * `isZero_rightDerived_sliceDirectImage_abelianComparisonInverseImage`:
   `R^p f_{Zar,*}(π_X^{-1}J) = 0` for `p > 0`, `J` injective and `f` proper — that is,
   `π_X^{-1}` carries injective abelian sheaves on the space to `f_{Zar,*}`-acyclic sheaves.
@@ -67,18 +65,6 @@ universe u w v
 variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} → Cardinal.{u}}
   (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) {X Y : S.category} (f : X ⟶ Y)
 
-/-- **An arrow of the distinguished class of Stacks 0EZI is proper in the sense of Stacks
-005O (5).** `properMorphisms` is Mathlib's `IsProperMap` of the underlying continuous map, and
-the source's notion is separatedness together with universal closedness in the fibre-product
-sense. This is the converse of `isProperMap_site`. -/
-theorem isProperMap_of_properMorphisms (hf : S.properMorphisms f) :
-    StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) :=
-  have _ht2 : T2Space ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).obj X) := by
-    show T2Space X.obj
-    infer_instance
-  ⟨T2Space.isSeparatedMap _, hf.isUniversallyClosedMap⟩
-
 section Acyclicity
 
 variable [HasSheafify (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v}]
@@ -89,8 +75,10 @@ variable [HasSheafify (S.zariskiTopology.over X) AddCommGrpCat.{max (u + 1) v}]
 `R^p f_{Zar,*}(π_X^{-1}J) = 0` for every `p > 0` and every injective abelian sheaf `J` on the
 small Zariski site of `X`. -/
 theorem isZero_rightDerived_sliceDirectImage_abelianComparisonInverseImage
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v})
     (hJ : Injective J) (p : ℕ) (hp : 0 < p) :
     IsZero (((sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerived p).obj
@@ -125,8 +113,10 @@ base-change isomorphism `isIso_zariskiBaseChange_of_properMap` transported throu
 `CategoryTheory.Functor.rightDerivedIsoOfNatIso`, and `CategoryTheory.Functor.rightDerivedCompIso`
 for the exact functor `π_Y^{-1}`. -/
 def rightDerivedZariskiBaseChangeIso
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (G : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v}) (i : ℕ) :
     ((sliceDirectImage S f AddCommGrpCat.{max (u + 1) v}).rightDerived i).obj
         ((S.abelianComparisonInverseImage.{u, w, max (u + 1) v} X).obj G) ≅
@@ -227,7 +217,7 @@ theorem zariskiPullbackClass_rightDerived_overMapPushforward (hf : S.properMorph
     S.zariskiPullbackClass.{u, w, v} Y
       ((((Over.map f).sheafPushforwardCocontinuous AddCommGrpCat.{max (u + 1) v}
         (S.zariskiTopology.over X) (S.zariskiTopology.over Y)).rightDerived i).obj F) := by
-  have hproper := isProperMap_of_properMorphisms S f hf
+  have hproper := isSeparatedMap_and_isProperMap_of_properMorphisms S f hf
   rw [zariskiPullbackClass, ObjectProperty.prop_map_iff] at hF ⊢
   obtain ⟨G, -, ⟨e⟩⟩ := hF
   have ecoc : (Over.map f).sheafPushforwardCocontinuous AddCommGrpCat.{max (u + 1) v}

@@ -53,6 +53,14 @@ isomorphism.
   `AlgebraicGeometry.Space.SingleCounitCompatible`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -110,8 +118,7 @@ namespace AlgebraicGeometry.Space
 of the small étale ringed topos. -/
 section StandardModel
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [local instance] HasDerivedCategory.standard SheafOfModules.instAbelian
+attribute [local instance] HasDerivedCategory.standard
 
 section ProjectionFormula
 
@@ -190,11 +197,11 @@ theorem isIso_affineBaseDerivedSectionsBaseChangeMap_comp_tensor
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hf : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hGfp : ∀ n, (G.X n).IsFinitePresentation)
-    (hGflat : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hGsupp : ∀ n, HasProperSupport B S hS X.2 (isAlgebraicSpace_yoneda B S hS U) f.hom
+    (hGflat : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hGsupp : ∀ n, HasProperSupport B S hS X.property (isAlgebraicSpace_yoneda B S hS U) f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj (G.X n)))
     {K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
@@ -267,13 +274,13 @@ theorem isIso_affineBaseDerivedSectionsBaseChangeMap_comp_single
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hf : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hMfp : M.IsFinitePresentation)
-    (hMflat : IsFlatOver B S hS X.2 f.hom M)
-    (hMsupp : HasProperSupport B S hS X.2 (isAlgebraicSpace_yoneda B S hS U) f.hom
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hMfp : M.IsFinitePresentation)
+    (hMflat : IsFlatOver B S hS X.property f.hom M)
+    (hMsupp : HasProperSupport B S hS X.property (isAlgebraicSpace_yoneda B S hS U) f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj M))
-    (hg' : IsAffineHom B S hS g'.hom) (M' : Modules.{u, u} B S hS X'.1 X'.2)
+    (hg' : IsAffineHom B S hS g'.hom) (M' : Modules.{u, u} B S hS X'.obj X'.property)
     (hM' : M'.IsQuasicoherentOnSite) (a : M ⟶ (modulePushforward B S hS g').obj M')
     (hM : QcohDerived B S hS X ((spaceDerivedSingle B S hS X 0).obj M))
     (h : SingleCounitCompatible g' hg' M' hM' a) :
@@ -312,12 +319,13 @@ theorem isIso_affineBaseDerivedSectionsBaseChangeMap_comp_single
       · exact isFinitePresentation_of_isZero B S hS (hGz n hn))
     (fun n => by
       obtain rfl | hn := eq_or_ne n 0
-      · exact IsFlatOver.of_iso B S hS X.2 (HomologicalComplex.singleObjXSelf _ _ _).symm hMflat
+      · exact IsFlatOver.of_iso B S hS X.property
+          (HomologicalComplex.singleObjXSelf _ _ _).symm hMflat
       · exact isFlatOver_of_isZero B S hS f (hGz n hn))
     (fun n => by
       obtain rfl | hn := eq_or_ne n 0
       · exact hX ▸ hMsupp
-      · exact hasProperSupport_of_isZero B S hS X.2 _ f.hom _ (hGz n hn))
+      · exact hasProperSupport_of_isZero B S hS X.property _ f.hom _ (hGz n hn))
     (K := (spaceDerivedSingle B S hS X 0).obj M) eK (K' := (spaceDerivedSingle B S hS X' 0).obj M')
     v hM _ ?_
   refine (Adjunction.homEquiv_counit _ _ _ _).trans ?_
@@ -343,13 +351,13 @@ theorem isIso_affineBaseDerivedSectionsBaseChangeMap_comp_projectionFormula
     (sq : IsPullback g' f' f (representedSpaceMap B S hS g))
     (hf : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
-    (M : Modules.{u, u} B S hS X.1 X.2) (hMfp : M.IsFinitePresentation)
-    (hMflat : IsFlatOver B S hS X.2 f.hom M)
-    (hMsupp : HasProperSupport B S hS X.2 (isAlgebraicSpace_yoneda B S hS U) f.hom
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
+    (M : Modules.{u, u} B S hS X.obj X.property) (hMfp : M.IsFinitePresentation)
+    (hMflat : IsFlatOver B S hS X.property f.hom M)
+    (hMsupp : HasProperSupport B S hS X.property (isAlgebraicSpace_yoneda B S hS U) f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj M))
-    (hg' : IsAffineHom B S hS g'.hom) (M' : Modules.{u, u} B S hS X'.1 X'.2)
+    (hg' : IsAffineHom B S hS g'.hom) (M' : Modules.{u, u} B S hS X'.obj X'.property)
     (hM' : M'.IsQuasicoherentOnSite) (a : M ⟶ (modulePushforward B S hS g').obj M')
     (hM : QcohDerived B S hS X ((spaceDerivedSingle B S hS X 0).obj M))
     (h : SingleCounitCompatible g' hg' M' hM' a) :

@@ -98,7 +98,7 @@ theorem toposModulePullbackData_triangle {X Y Z : AlgebraicSpaces B S hS} {f : X
 /-- Restriction in the relative Hom functor of `toposModulePullbackData` over
 `homTestBaseChangeCone f` agrees with restriction in that of `modulePullbackData`. -/
 theorem toposModulePullbackData_relHomFunctor_map {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F G : Modules.{u, u} B S hS X.1 X.2) {T T' : (SchemesOver Y)ᵒᵖ} (g : T ⟶ T') :
+    (F G : Modules.{u, u} B S hS X.obj X.property) {T T' : (SchemesOver Y)ᵒᵖ} (g : T ⟶ T') :
     ((toposModulePullbackData B S hS).relHomFunctor (toposModulePullbackData_isCoherent B S hS)
         (homTestBaseChangeCone f) F G).map g =
       ((modulePullbackData B S hS).relHomFunctor (modulePullbackData_isCoherent B S hS)
@@ -114,7 +114,7 @@ theorem toposModulePullbackData_relHomFunctor_map {X Y : AlgebraicSpaces B S hS}
 /-- The relative Hom functor of the inverse image of modules over the base changes does not
 depend on the spelling of the categories of modules. -/
 def toposModulePullbackDataRelHomIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F G : Modules.{u, u} B S hS X.1 X.2) :
+    (F G : Modules.{u, u} B S hS X.obj X.property) :
     (toposModulePullbackData B S hS).relHomFunctor (toposModulePullbackData_isCoherent B S hS)
         (homTestBaseChangeCone f) F G ≅
       (modulePullbackData B S hS).relHomFunctor (modulePullbackData_isCoherent B S hS)

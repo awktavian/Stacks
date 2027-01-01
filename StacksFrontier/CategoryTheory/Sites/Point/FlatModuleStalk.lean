@@ -78,12 +78,12 @@ cofilteredness of `Φ.fiber.Elements`, read off the underlying objects of `C`. -
 lemma exists_common_neighbourhood {U V : C} (x : Φ.fiber.obj U) (y : Φ.fiber.obj V) :
     ∃ (W : C) (z : Φ.fiber.obj W) (f : W ⟶ U) (g : W ⟶ V),
       Φ.fiber.map f z = x ∧ Φ.fiber.map g z = y :=
-  ⟨(IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1,
-    (IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2,
-    (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1,
-    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).1,
-    (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2,
-    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).2⟩
+  ⟨(IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).obj,
+    (IsCofiltered.min (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).val,
+    (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).hom,
+    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).hom,
+    (IsCofiltered.minToLeft (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).map_val,
+    (IsCofiltered.minToRight (Φ.fiber.elementsMk U x) (Φ.fiber.elementsMk V y)).map_val⟩
 
 section Presheaf
 
@@ -103,7 +103,7 @@ lemma exists_toPresheafFiber_fin (P : Cᵒᵖ ⥤ A) :
   | zero =>
       intro p
       obtain ⟨E⟩ := (IsCofiltered.nonempty : Nonempty Φ.fiber.Elements)
-      exact ⟨E.1, E.2, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
+      exact ⟨E.obj, E.val, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
   | succ l ih =>
       intro p
       obtain ⟨U, x, z, hz⟩ := ih (fun i ↦ p i.succ)
@@ -130,7 +130,7 @@ lemma exists_toPresheafModuleFiber_fin {R : Cᵒᵖ ⥤ RingCat.{w}} (M : Preshe
   | zero =>
       intro p
       obtain ⟨E⟩ := (IsCofiltered.nonempty : Nonempty Φ.fiber.Elements)
-      exact ⟨E.1, E.2, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
+      exact ⟨E.obj, E.val, fun i ↦ i.elim0, fun i ↦ i.elim0⟩
   | succ l ih =>
       intro p
       obtain ⟨U, x, z, hz⟩ := ih (fun i ↦ p i.succ)

@@ -46,7 +46,7 @@ namespace AlgebraicGeometry.Space.C1359Bridge
 section Mul
 
 variable (s : RelativeProjSituation.{u, u}) {T : BigFppfOver s.site s.base s.containsBase}
-  (f : yoneda.obj T ⟶ s.space.1)
+  (f : yoneda.obj T ⟶ s.space.obj)
   (hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom)
 
 /-- The product of local sections of `f^*𝒜` over `W` is their product in the pullback of graded
@@ -286,7 +286,8 @@ variable (s : RelativeProjSituation.{u, u})
   (ψ : ∀ d : ℕ, (s.psiSourceQcoh (d : ℤ)).obj ⟶ (s.twistModule Px (d : ℤ)).obj)
 
 /-- The target `π_*i_*i^*𝒪_P(d)` of the canonical map of Stacks 085L in degree `d`. -/
-abbrev psiKernelTarget (d : ℕ) : Modules.{u, u} s.site s.base s.containsBase s.space.1 s.space.2 :=
+abbrev psiKernelTarget (d : ℕ) :
+    Modules.{u, u} s.site s.base s.containsBase s.space.obj s.space.property :=
   (modulePushforward s.site s.base s.containsBase (ObjectProperty.homMk s.relativeProjπ :
       (⟨s.relativeProjFunctor, s.isAlgebraicSpace_relativeProjFunctor⟩ :
       AlgebraicSpaces s.site s.base s.containsBase) ⟶ s.space)).obj
@@ -307,14 +308,14 @@ def psiKernelPiece : (n : ℤ) → (s.algebra.piece n).Submodule
 
 /-- A local section of `𝒜_d`, `d ≥ 0`, lies in `ℐ_d` exactly when the canonical map kills it. -/
 theorem mem_psiKernelPiece_iff (d : ℕ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (x : (s.algebra.piece (d : ℤ)).val.obj V) :
     x ∈ (psiKernelPiece s Px i ψ (d : ℤ)).obj V ↔ (psiKernelMap s Px i d (ψ d)).val.app V x = 0 :=
   Stacks.SheafOfModules.mem_kerSubmodule_obj (psiKernelMap s Px i d (ψ d)) V x
 
 /-- Every local section of `𝒜_d`, `d < 0`, lies in `ℐ_d`. -/
 theorem mem_psiKernelPiece_negSucc (k : ℕ)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (x : (s.algebra.piece (Int.negSucc k)).val.obj V) :
     x ∈ (psiKernelPiece s Px i ψ (Int.negSucc k)).obj V :=
   (Stacks.SheafOfModules.mem_kerSubmodule_obj _ V x).2 rfl
@@ -331,7 +332,8 @@ theorem isQuasicoherentOnSite_psiKernelTarget
       AlgebraicSpaces s.site s.base s.containsBase) ⟶ s.space) hπ
     (isQuasiSeparated_of_isSeparated s.site s.base s.containsBase s.isSeparated_relativeProjπ) _
     (isQuasicoherentOnSite_modulePushforward_of_qcqs s.site s.base s.containsBase i
-      (isQuasiCompact_of_isClosedImmersion s.site s.base s.containsBase i.hom Z.2 s.Proj.2 hi)
+      (isQuasiCompact_of_isClosedImmersion s.site s.base s.containsBase i.hom Z.property
+          s.Proj.property hi)
       (isQuasiSeparated_of_isSeparated s.site s.base s.containsBase
         (isSeparated_of_isClosedImmersion s.site s.base s.containsBase i.hom hi)) _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite s.site s.base s.containsBase
@@ -346,7 +348,7 @@ theorem isQuasicoherentOnSite_kerSubmodule {M N : SheafOfModules.{u}
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf s.site s.base s.containsBase s.space)) :=
     AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_smallEtale
-      s.site s.base s.containsBase s.space.1 s.space.2
+      s.site s.base s.containsBase s.space.obj s.space.property
   SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((Stacks.SheafOfModules.isLimitKernelForkKerSubmodule φ).conePointUniqueUpToIso
       (kernelIsKernel φ)).symm
@@ -377,7 +379,7 @@ variable (s : RelativeProjSituation.{u, u})
 
 /-- A local section of `𝒜` in a negative degree vanishes. -/
 theorem algebra_piece_eq_zero_of_neg {n : ℤ} (hn : n < 0)
-    (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (x : (s.algebra.piece n).val.obj V) : x = 0 :=
   SheafOfModules.eq_zero_of_isZero (s.negative_isZero n hn) V x
 

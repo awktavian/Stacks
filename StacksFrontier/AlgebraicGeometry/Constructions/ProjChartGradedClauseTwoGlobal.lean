@@ -164,17 +164,17 @@ theorem eq_resTop_of_res_eq_chartSection {a : A} (ha : a ∈ 𝒜 d)
     (hs : ∀ p : (k : ℕ) × 𝒜 (k + 1),
       (natTensorPow L d).presheaf.map
           (homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen p.1 p.2)).op s
-        = chartSection ψ p.2.2 (le_refl _) d
-            (sectionsTwistEquivGradedPiece 𝒜 p.2.2 (Nat.succ_pos p.1) (d : ℤ)
+        = chartSection ψ p.2.property (le_refl _) d
+            (sectionsTwistEquivGradedPiece 𝒜 p.2.property (Nat.succ_pos p.1) (d : ℤ)
               ((twistingSheaf 𝒜 (d : ℤ)).val.map
-                (homOfLE (le_top : ProjectiveSpectrum.basicOpen 𝒜 p.2.1 ≤ ⊤)).op
+                (homOfLE (le_top : ProjectiveSpectrum.basicOpen 𝒜 p.2.val ≤ ⊤)).op
                 (degreeSection 𝒜 d ⟨a, ha⟩)))) :
     s = resTop (natTensorPow L d) (ψ.toFun d ⟨a, ha⟩) ψ.coveringOpen :=
   TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (natTensorPow L d).isSheaf
     (fun p : (k : ℕ) × 𝒜 (k + 1) => ψ.nonvanishingOpenAt (p.1 + 1) p.2)
     (fun p => ψ.nonvanishingOpenAt_le_coveringOpen p.1 p.2) le_rfl
     fun p => (hs p).trans
-      (res_coveringOpen_eq_chartSection_degreeSection 𝒜 ψ ha p.2.2 (Nat.succ_pos p.1)).symm
+      (res_coveringOpen_eq_chartSection_degreeSection 𝒜 ψ ha p.2.property (Nat.succ_pos p.1)).symm
 
 /-- **The lower-left route of the square of clause (2) is defined on the image of
 [Stacks, Tag 01MP], and lands where the upper-right route does.** For `a ∈ 𝒜 d` there is exactly
@@ -190,13 +190,13 @@ theorem existsUnique_section_res_eq_chartSection {a : A} (ha : a ∈ 𝒜 d) :
       ∀ p : (k : ℕ) × 𝒜 (k + 1),
         (natTensorPow L d).presheaf.map
             (homOfLE (ψ.nonvanishingOpenAt_le_coveringOpen p.1 p.2)).op s
-          = chartSection ψ p.2.2 (le_refl _) d
-              (sectionsTwistEquivGradedPiece 𝒜 p.2.2 (Nat.succ_pos p.1) (d : ℤ)
+          = chartSection ψ p.2.property (le_refl _) d
+              (sectionsTwistEquivGradedPiece 𝒜 p.2.property (Nat.succ_pos p.1) (d : ℤ)
                 ((twistingSheaf 𝒜 (d : ℤ)).val.map
-                  (homOfLE (le_top : ProjectiveSpectrum.basicOpen 𝒜 p.2.1 ≤ ⊤)).op
+                  (homOfLE (le_top : ProjectiveSpectrum.basicOpen 𝒜 p.2.val ≤ ⊤)).op
                   (degreeSection 𝒜 d ⟨a, ha⟩))) :=
   ⟨resTop (natTensorPow L d) (ψ.toFun d ⟨a, ha⟩) ψ.coveringOpen,
-    fun p => res_coveringOpen_eq_chartSection_degreeSection 𝒜 ψ ha p.2.2 (Nat.succ_pos p.1),
+    fun p => res_coveringOpen_eq_chartSection_degreeSection 𝒜 ψ ha p.2.property (Nat.succ_pos p.1),
     fun _ hs => eq_resTop_of_res_eq_chartSection 𝒜 ψ ha _ hs⟩
 
 end Stacks.AlgebraicGeometry.ProjChartGradedClauseTwoGlobal

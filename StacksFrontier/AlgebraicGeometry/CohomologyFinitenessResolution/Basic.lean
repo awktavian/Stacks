@@ -185,7 +185,7 @@ private theorem finiteDimensional_cohomologyOverField_biproduct_aux (n : ℕ) :
       rw [Fintype.card_subtype_compl (p := fun j => j = i), Fintype.card_subtype_eq, hcard]
       omega
     have : IsSplitEpi (biproduct.π E i) := IsSplitEpi.mk' ⟨biproduct.ι E i, by simp⟩
-    have hrest := ih (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => h j.1
+    have hrest := ih (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => h j.val
     refine finiteDimensional_cohomologyOverField_of_shortExact k f
       (shortExact_kernelSequence_of_epi (biproduct.π E i)) n ?_ (h i)
     exact Module.Finite.equiv

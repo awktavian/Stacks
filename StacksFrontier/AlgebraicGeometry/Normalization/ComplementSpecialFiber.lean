@@ -89,7 +89,7 @@ private theorem puncturedSpectrum_eq_basicOpen_of_uniformizer
     have hmaxle : IsLocalRing.maximalIdeal A ≤ x.asIdeal := by
       rw [hgen]
       exact Ideal.span_le.2 (by simpa using hmem)
-    have : x.asIdeal.IsPrime := x.2
+    have : x.asIdeal.IsPrime := x.isPrime
     exact hx (PrimeSpectrum.ext
       (le_antisymm (IsLocalRing.le_maximalIdeal_of_isPrime x.asIdeal) hmaxle))
   · intro hnot hclosed

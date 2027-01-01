@@ -20,6 +20,10 @@ projections from `F`.
 * [Stacks Project, Tag 08B9](https://stacks.math.columbia.edu/tag/08B9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -90,45 +94,51 @@ with the projections comes from a unique map `M ⟶ N`. -/
 theorem existsUnique_hom_of_compatible_idealPowerQuotient [IsNoetherianRing A] [IsAdicComplete I A]
     (f : X ⟶ schemeSpace (baseObject A B hA))
     (hf : IsLocallyOfFiniteType B (Spec (.of A)) hA f.hom)
-    (M N : CoherentModulesProperOver B (Spec (.of A)) hA X.2 (schemeSpace (baseObject A B hA)).2
+    (M N : CoherentModulesProperOver B (Spec (.of A)) hA X.property
+        (schemeSpace (baseObject A B hA)).property
       f.hom hf)
     (a : ∀ n : ℕ, M.obj.obj ⟶
-      idealPowerQuotient B (Spec (.of A)) hA X.1 X.2 (C1573.baseIdealSubmodule X.1 X.2 I) (n + 1)
+      idealPowerQuotient B (Spec (.of A)) hA X.obj X.property
+          (C1573.baseIdealSubmodule X.obj X.property I) (n + 1)
         N.obj.obj)
-    (ha : ∀ n, a (n + 1) ≫ idealPowerQuotientMapOfLE B (Spec (.of A)) hA X.1 X.2
-      (C1573.baseIdealSubmodule X.1 X.2 I) (Nat.le_succ (n + 1)) N.obj.obj = a n) :
+    (ha : ∀ n, a (n + 1) ≫ idealPowerQuotientMapOfLE B (Spec (.of A)) hA X.obj X.property
+      (C1573.baseIdealSubmodule X.obj X.property I) (Nat.le_succ (n + 1)) N.obj.obj = a n) :
     ∃! b : M.obj.obj ⟶ N.obj.obj, ∀ n, b ≫ cokernel.π (idealPowerMultiple B (Spec (.of A)) hA
-      X.1 X.2 (C1573.baseIdealSubmodule X.1 X.2 I) (n + 1) N.obj.obj).ι = a n := by
+      X.obj X.property (C1573.baseIdealSubmodule X.obj X.property I) (n + 1)
+          N.obj.obj).ι = a n := by
   let := C1573.fact_isLocallyNoetherian_of_baseObject X f hf
-  let 𝓘 := C1573.baseIdealSubmodule X.1 X.2 I
-  let hI := C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I
-  let Φ := completionFunctorProperOver B (Spec (.of A)) hA X.1
-    (schemeSpace (baseObject A B hA)).1 X.2 (schemeSpace (baseObject A B hA)).2 f.hom hf 𝓘 hI
-  have hbot : ∀ n, idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 𝓘 (n + 1)
-      (idealPowerQuotient B (Spec (.of A)) hA X.1 X.2 𝓘 (n + 1) N.obj.obj) = ⊥ := fun n =>
-    idealPowerMultiple_idealPowerQuotient_eq_bot B (Spec (.of A)) hA X.1 X.2 𝓘 (n + 1) N.obj.obj
-  let β : adicQuotientSystem B (Spec (.of A)) hA X.1 X.2 𝓘 M.obj.obj ⟶
-      adicQuotientSystem B (Spec (.of A)) hA X.1 X.2 𝓘 N.obj.obj :=
-    { app := fun n => idealPowerQuotientDesc B (Spec (.of A)) hA X.1 X.2 𝓘 (n.unop + 1)
+  let 𝓘 := C1573.baseIdealSubmodule X.obj X.property I
+  let hI := C1573.isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property) I
+  let Φ := completionFunctorProperOver B (Spec (.of A)) hA X.obj
+    (schemeSpace (baseObject A B hA)).obj X.property (schemeSpace
+        (baseObject A B hA)).property f.hom hf 𝓘 hI
+  have hbot : ∀ n, idealPowerMultiple B (Spec (.of A)) hA X.obj X.property 𝓘 (n + 1)
+      (idealPowerQuotient B (Spec (.of A)) hA X.obj X.property 𝓘 (n + 1) N.obj.obj) = ⊥ := fun n =>
+    idealPowerMultiple_idealPowerQuotient_eq_bot B (Spec (.of A)) hA X.obj X.property 𝓘 (n +
+        1) N.obj.obj
+  let β : adicQuotientSystem B (Spec (.of A)) hA X.obj X.property 𝓘 M.obj.obj ⟶
+      adicQuotientSystem B (Spec (.of A)) hA X.obj X.property 𝓘 N.obj.obj :=
+    { app := fun n => idealPowerQuotientDesc B (Spec (.of A)) hA X.obj X.property 𝓘 (n.unop + 1)
         (a n.unop) (hbot n.unop)
       naturality := fun i j g =>
-        idealPowerQuotientMapOfLE_comp_idealPowerQuotientDesc B (Spec (.of A)) hA X.1 X.2 𝓘 a ha
+        idealPowerQuotientMapOfLE_comp_idealPowerQuotientDesc B (Spec
+            (.of A)) hA X.obj X.property 𝓘 a ha
           hbot (leOfHom g.unop) }
   let β' : Φ.obj M ⟶ Φ.obj N := ObjectProperty.homMk (ObjectProperty.homMk β)
   have hb := C1573.bijective_completionFunctorProperOver_map X I f hf M N
   have hspec : ∀ b : M ⟶ N, Φ.map b = β' ↔ ∀ n, b.hom.hom ≫ cokernel.π (idealPowerMultiple B
-      (Spec (.of A)) hA X.1 X.2 𝓘 (n + 1) N.obj.obj).ι = a n := by
+      (Spec (.of A)) hA X.obj X.property 𝓘 (n + 1) N.obj.obj).ι = a n := by
     refine fun b => ⟨fun h n => ?_, fun h => ?_⟩
     · have h' := congrArg (fun c : Φ.obj M ⟶ Φ.obj N => c.hom.hom.app (op n)) h
-      change idealPowerQuotientMapOfHom B (Spec (.of A)) hA X.1 X.2 𝓘 (n + 1) b.hom.hom =
-        idealPowerQuotientDesc B (Spec (.of A)) hA X.1 X.2 𝓘 (n + 1) (a n) (hbot n) at h'
+      change idealPowerQuotientMapOfHom B (Spec (.of A)) hA X.obj X.property 𝓘 (n + 1) b.hom.hom =
+        idealPowerQuotientDesc B (Spec (.of A)) hA X.obj X.property 𝓘 (n + 1) (a n) (hbot n) at h'
       rw [← π_comp_idealPowerQuotientMapOfHom, h', π_idealPowerQuotientDesc]
     · refine ObjectProperty.hom_ext _ (ObjectProperty.hom_ext _ (NatTrans.ext (funext fun n => ?_)))
-      refine (cancel_epi (cokernel.π (idealPowerMultiple B (Spec (.of A)) hA X.1 X.2 𝓘
+      refine (cancel_epi (cokernel.π (idealPowerMultiple B (Spec (.of A)) hA X.obj X.property 𝓘
         (n.unop + 1) M.obj.obj).ι)).1 ?_
-      change cokernel.π _ ≫ idealPowerQuotientMapOfHom B (Spec (.of A)) hA X.1 X.2 𝓘
+      change cokernel.π _ ≫ idealPowerQuotientMapOfHom B (Spec (.of A)) hA X.obj X.property 𝓘
           (n.unop + 1) b.hom.hom =
-        cokernel.π _ ≫ idealPowerQuotientDesc B (Spec (.of A)) hA X.1 X.2 𝓘 (n.unop + 1)
+        cokernel.π _ ≫ idealPowerQuotientDesc B (Spec (.of A)) hA X.obj X.property 𝓘 (n.unop + 1)
           (a n.unop) (hbot n.unop)
       rw [π_comp_idealPowerQuotientMapOfHom, π_idealPowerQuotientDesc]
       exact h n.unop

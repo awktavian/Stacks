@@ -126,15 +126,15 @@ sets.**  Renaming the variables of a finite set `v ⊆ ι₁` to a finite set `s
 then including `s` into `ι₂` is the same as including `v` into `ι₁` and then substituting the
 variables along `h₁`. -/
 private theorem rename_eval₂Hom_eq (h₁ : ι₁ → ι₂) {v : Finset ι₁} {s : Finset ι₂}
-    (hs : ∀ i : {x // x ∈ v}, h₁ i.1 ∈ s) (p : MvPolynomial {x // x ∈ v} R₀) :
+    (hs : ∀ i : {x // x ∈ v}, h₁ i.val ∈ s) (p : MvPolynomial {x // x ∈ v} R₀) :
     MvPolynomial.rename (Subtype.val : {x // x ∈ s} → ι₂)
         (MvPolynomial.eval₂Hom MvPolynomial.C
-          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (⟨h₁ i.1, hs i⟩ : {x // x ∈ s})) p) =
+          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (⟨h₁ i.val, hs i⟩ : {x // x ∈ s})) p) =
       MvPolynomial.eval₂Hom MvPolynomial.C (fun i ↦ MvPolynomial.X (h₁ i))
         (MvPolynomial.rename (Subtype.val : {x // x ∈ v} → ι₁) p) := by
   have h : (MvPolynomial.rename (Subtype.val : {x // x ∈ s} → ι₂)).toRingHom.comp
         (MvPolynomial.eval₂Hom MvPolynomial.C
-          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (⟨h₁ i.1, hs i⟩ : {x // x ∈ s}))) =
+          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (⟨h₁ i.val, hs i⟩ : {x // x ∈ s}))) =
       (MvPolynomial.eval₂Hom (R := R₀) MvPolynomial.C
           (fun i ↦ MvPolynomial.X (h₁ i))).comp
         (MvPolynomial.rename (Subtype.val : {x // x ∈ v} → ι₁)).toRingHom := by
@@ -181,9 +181,9 @@ substitution of the variables of `v` into those of `s` along `h₁` factors the 
 private theorem fac_truncSubst
     (hu : ∀ p : MvPolynomial ι₁ R₀,
       φ₂.hom (MvPolynomial.eval₂Hom MvPolynomial.C (fun i ↦ MvPolynomial.X (h₁ i)) p) = φ₁.hom p)
-    {v : Finset ι₁} {s : Finset ι₂} (hs : ∀ i : {x // x ∈ v}, h₁ i.1 ∈ s) :
+    {v : Finset ι₁} {s : Finset ι₂} (hs : ∀ i : {x // x ∈ v}, h₁ i.val ∈ s) :
     CommRingCat.ofHom (MvPolynomial.eval₂Hom MvPolynomial.C
-          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (⟨h₁ i.1, hs i⟩ : {x // x ∈ s}))) ≫
+          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (⟨h₁ i.val, hs i⟩ : {x // x ∈ s}))) ≫
         (CommRingCat.ofHom (MvPolynomial.rename (Subtype.val : {x // x ∈ s} → ι₂)).toRingHom ≫
           φ₂ ≫ τ) =
       CommRingCat.ofHom (MvPolynomial.rename (Subtype.val : {x // x ∈ v} → ι₁)).toRingHom ≫
@@ -192,7 +192,7 @@ private theorem fac_truncSubst
   · have h := hu (MvPolynomial.C r)
     rw [MvPolynomial.eval₂Hom_C] at h
     simpa using congrArg τ.hom h
-  · have h := hu (MvPolynomial.X i.1)
+  · have h := hu (MvPolynomial.X i.val)
     rw [MvPolynomial.eval₂Hom_X'] at h
     simpa using congrArg τ.hom h
 
@@ -209,7 +209,7 @@ private theorem fac_lift
     (hc : ∀ j ∈ s, φ₁'.hom (c j) = τ.hom (φ₂.hom (MvPolynomial.X j))) :
     CommRingCat.ofHom (MvPolynomial.eval₂Hom
           ((MvPolynomial.C (σ := ι₁') (R := R₀')).comp rr.hom)
-          (fun j : {x // x ∈ s} ↦ c j.1)) ≫ φ₁' =
+          (fun j : {x // x ∈ s} ↦ c j.val)) ≫ φ₁' =
       CommRingCat.ofHom (MvPolynomial.rename (Subtype.val : {x // x ∈ s} → ι₂)).toRingHom ≫
         φ₂ ≫ τ := by
   refine CommRingCat.hom_ext (MvPolynomial.ringHom_ext (fun r ↦ ?_) fun j ↦ ?_)
@@ -218,7 +218,7 @@ private theorem fac_lift
     have h₂' := hu (MvPolynomial.C r)
     rw [MvPolynomial.eval₂Hom_C] at h₂'
     simpa using h₁'.trans (congrArg τ.hom h₂').symm
-  · simpa using hc j.1 j.2
+  · simpa using hc j.val j.property
 
 /-- **The restriction factors the truncated first presentation through the restricted one.**
 Relabelling the variables of `v` by `e₁` and restricting the coefficients by `rr` factors the
@@ -230,14 +230,14 @@ private theorem fac_restriction
     {v : Finset ι₁} :
     CommRingCat.ofHom (MvPolynomial.eval₂Hom
           ((MvPolynomial.C (σ := ι₁') (R := R₀')).comp rr.hom)
-          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (e₁ i.1))) ≫ φ₁' =
+          (fun i : {x // x ∈ v} ↦ MvPolynomial.X (e₁ i.val))) ≫ φ₁' =
       CommRingCat.ofHom (MvPolynomial.rename (Subtype.val : {x // x ∈ v} → ι₁)).toRingHom ≫
         φ₁ ≫ τ := by
   refine CommRingCat.hom_ext (MvPolynomial.ringHom_ext (fun r ↦ ?_) fun i ↦ ?_)
   · have h := hres (MvPolynomial.C r)
     rw [MvPolynomial.eval₂Hom_C] at h
     simpa using h
-  · have h := hres (MvPolynomial.X i.1)
+  · have h := hres (MvPolynomial.X i.val)
     rw [MvPolynomial.eval₂Hom_X'] at h
     simpa using h
 
@@ -265,7 +265,7 @@ private theorem mem_ker_sq_of_lifts
       φ₁'.hom (MvPolynomial.eval₂Hom ((MvPolynomial.C (σ := ι₁') (R := R₀')).comp rr.hom)
         (fun i ↦ MvPolynomial.X (e₁ i)) p) = τ.hom (φ₁.hom p))
     {q : MvPolynomial ι₁ R₀} (hq : q ∈ RingHom.ker φ₁.hom)
-    {s : Finset ι₂} (hs : ∀ i : {x // x ∈ q.vars}, h₁ i.1 ∈ s)
+    {s : Finset ι₂} (hs : ∀ i : {x // x ∈ q.vars}, h₁ i.val ∈ s)
     (c : ι₂ → MvPolynomial ι₁' R₀')
     (hc : ∀ j ∈ s, φ₁'.hom (c j) = τ.hom (φ₂.hom (MvPolynomial.X j)))
     {p₀ : MvPolynomial {x // x ∈ q.vars} R₀}
@@ -291,12 +291,12 @@ private theorem mem_ker_sq_of_lifts
     mem_sq_of_le_of_mem_sq (fun _ hx ↦ mem_ker_comp_of_map_mem_ker _ _ _ hx) hpsq
   have hσps : (CommRingCat.ofHom (MvPolynomial.eval₂Hom MvPolynomial.C
       (fun i : {x // x ∈ q.vars} ↦
-        MvPolynomial.X (⟨h₁ i.1, hs i⟩ : {x // x ∈ s})))).hom p₀ = ps := by
+        MvPolynomial.X (⟨h₁ i.val, hs i⟩ : {x // x ∈ s})))).hom p₀ = ps := by
     have h := rename_eval₂Hom_eq (R₀ := R₀) h₁ hs p₀
     rw [hp₀] at h
     exact MvPolynomial.rename_injective _ Subtype.val_injective (h.trans hps.symm)
   have hteq : MvPolynomial.eval₂Hom ((MvPolynomial.C (σ := ι₁') (R := R₀')).comp rr.hom)
-        (fun i : {x // x ∈ q.vars} ↦ MvPolynomial.X (e₁ i.1)) p₀ =
+        (fun i : {x // x ∈ q.vars} ↦ MvPolynomial.X (e₁ i.val)) p₀ =
       MvPolynomial.eval₂Hom ((MvPolynomial.C (σ := ι₁') (R := R₀')).comp rr.hom)
         (fun i ↦ MvPolynomial.X (e₁ i)) q := by
     refine Eq.trans ?_ (congrArg (fun z ↦ MvPolynomial.eval₂Hom
@@ -360,7 +360,7 @@ theorem exists_finset_restriction_mem_ker_sq
   obtain ⟨p₀, hp₀, hpd₀⟩ :=
     exists_finset_rename_forall_rename_pderiv_mem (RingHom.ker φ₁.hom) q hpd
   exact mem_ker_sq_of_lifts rr τ h₁ e₁ φ₁ φ₂ φ₁' hu hres hq
-    (fun i ↦ hs₀ (Finset.mem_image_of_mem h₁ i.2)) c hc hp₀ hpd₀ hps hpsq
+    (fun i ↦ hs₀ (Finset.mem_image_of_mem h₁ i.property)) c hc hp₀ hpd₀ hps hpsq
 
 end Descent
 

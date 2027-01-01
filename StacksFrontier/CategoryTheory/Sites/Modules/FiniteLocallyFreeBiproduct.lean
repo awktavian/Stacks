@@ -170,19 +170,19 @@ theorem isFiniteLocallyFreeOnSite_biproduct {ι : Type} [Finite ι]
   choose Idx V a hcov hfree using fun i =>
     (_root_.SheafOfModules.isFiniteLocallyFreeOnSite_iff_exists_cover_isColimit (M i)).1
       (hM i) U
-  refine ⟨{q : Σ Z : C, Z ⟶ U // ∀ i, Sieve.ofArrows (V i) (a i) q.2}, fun q => q.1.1,
-    fun q => q.1.2, ?_, ?_⟩
+  refine ⟨{q : Σ Z : C, Z ⟶ U // ∀ i, Sieve.ofArrows (V i) (a i) q.2}, fun q => q.val.1,
+    fun q => q.val.2, ?_, ?_⟩
   · refine J.superset_covering ?_ (FiniteTypeKernel.iInf_mem J _ hcov)
     intro Z g hg
     exact Sieve.ofArrows_mk _ _ (⟨⟨Z, g⟩, (FiniteTypeKernel.iInf_apply _ g).1 hg⟩ :
       {q : Σ Z : C, Z ⟶ U // ∀ i, Sieve.ofArrows (V i) (a i) q.2})
   · intro q
-    choose j g _hjg using fun i => (Sieve.mem_ofArrows_iff (V i) (a i) q.1.2).1 (q.2 i)
-    have hres : ∀ i, _root_.SheafOfModules.IsFiniteFree (R.over q.1.1) ((M i).over q.1.1) :=
+    choose j g _hjg using fun i => (Sieve.mem_ofArrows_iff (V i) (a i) q.val.2).1 (q.property i)
+    have hres : ∀ i, _root_.SheafOfModules.IsFiniteFree (R.over q.val.1) ((M i).over q.val.1) :=
       fun i => (_root_.SheafOfModules.isFiniteFree_iff_exists_isColimit _ _).2
         (exists_isColimitCofan_over_of_le (M i) (g i) (hfree i (j i)))
     exact Intrinsic.isFiniteFree_of_iso
-      (Functor.mapBiproduct (_root_.SheafOfModules.overFunctor.{w} R q.1.1) M).symm
+      (Functor.mapBiproduct (_root_.SheafOfModules.overFunctor.{w} R q.val.1) M).symm
       (isFiniteFree_biproduct _ hres)
 
 section TensorPower

@@ -84,26 +84,26 @@ lie over the identity: for the `𝒳`-component this is the definition of `proj`
 `𝒴`-component it then follows from the compatibility of the two components on bases. -/
 lemma isHomLift_of_fiber_hom {U : 𝒞} {P Q : (TwoFibreProd.proj pX pY pS F G).Fiber U}
     (m : P ⟶ Q) :
-    pX.IsHomLift (𝟙 U) m.1.a ∧ pY.IsHomLift (𝟙 U) m.1.b := by
-  have hxP : pX.obj P.1.x = U := P.1.hx.trans P.2
-  have hxQ : pX.obj Q.1.x = U := Q.1.hx.trans Q.2
-  have hyP : pY.obj P.1.y = U := P.1.hy.trans P.2
-  have hyQ : pY.obj Q.1.y = U := Q.1.hy.trans Q.2
+    pX.IsHomLift (𝟙 U) m.val.a ∧ pY.IsHomLift (𝟙 U) m.val.b := by
+  have hxP : pX.obj P.val.x = U := P.val.hx.trans P.property
+  have hxQ : pX.obj Q.val.x = U := Q.val.hx.trans Q.property
+  have hyP : pY.obj P.val.y = U := P.val.hy.trans P.property
+  have hyQ : pY.obj Q.val.y = U := Q.val.hy.trans Q.property
   -- `Functor.Fiber` spells its defining equation with `proj.obj`; restate it with `base`, so
   -- that the `eqToHom` chains below are composable chains of objects `simp` can collapse.
-  have hbP : P.1.base = U := P.2
-  have hbQ : Q.1.base = U := Q.2
-  have := m.2
-  have hfac : eqToHom P.1.hx.symm ≫ pX.map m.1.a ≫ eqToHom Q.1.hx
+  have hbP : P.val.base = U := P.property
+  have hbQ : Q.val.base = U := Q.property
+  have := m.property
+  have hfac : eqToHom P.val.hx.symm ≫ pX.map m.val.a ≫ eqToHom Q.val.hx
       = eqToHom hbP ≫ 𝟙 U ≫ eqToHom hbQ.symm :=
-    IsHomLift.fac' (TwoFibreProd.proj pX pY pS F G) (𝟙 U) m.1
-  have ha : pX.map m.1.a = eqToHom hxP ≫ 𝟙 U ≫ eqToHom hxQ.symm := by
-    simpa using congrArg (fun c : P.1.base ⟶ Q.1.base ↦
-      eqToHom P.1.hx ≫ c ≫ eqToHom Q.1.hx.symm) hfac
-  refine ⟨IsHomLift.of_fac' pX (𝟙 U) m.1.a hxP hxQ ha,
-    IsHomLift.of_fac' pY (𝟙 U) m.1.b hyP hyQ ?_⟩
-  have hb := congrArg (fun c : P.1.base ⟶ Q.1.base ↦
-    eqToHom P.1.hy ≫ c ≫ eqToHom Q.1.hy.symm) m.1.base_compat.symm
+    IsHomLift.fac' (TwoFibreProd.proj pX pY pS F G) (𝟙 U) m.val
+  have ha : pX.map m.val.a = eqToHom hxP ≫ 𝟙 U ≫ eqToHom hxQ.symm := by
+    simpa using congrArg (fun c : P.val.base ⟶ Q.val.base ↦
+      eqToHom P.val.hx ≫ c ≫ eqToHom Q.val.hx.symm) hfac
+  refine ⟨IsHomLift.of_fac' pX (𝟙 U) m.val.a hxP hxQ ha,
+    IsHomLift.of_fac' pY (𝟙 U) m.val.b hyP hyQ ?_⟩
+  have hb := congrArg (fun c : P.val.base ⟶ Q.val.base ↦
+    eqToHom P.val.hy ≫ c ≫ eqToHom Q.val.hy.symm) m.val.base_compat.symm
   rw [ha] at hb
   simpa using hb
 
@@ -118,24 +118,25 @@ lemma proj_fiber_isDiscrete [pX.IsFiberedInSets] [pY.IsFiberedInSets] [pS.IsFibe
     (Functor.IsFiberedInSets.isFiberedInSetoids pY).fiber_isThin U
   eq_of_hom {P Q} m := by
     obtain ⟨hlifta, hliftb⟩ := isHomLift_of_fiber_hom m
-    have hbP : P.1.base = U := P.2
-    have hbQ : Q.1.base = U := Q.2
+    have hbP : P.val.base = U := P.property
+    have hbQ : Q.val.base = U := Q.property
     -- the two `𝒳`-components, resp. `𝒴`-components, agree: the fibres of `pX`, `pY` at `U`
     -- are discrete
     refine Subtype.ext (TwoFibreProd.ext_of (hbP.trans hbQ.symm)
-      (eq_of_isHomLift_id (U := U) pX m.1.a) (eq_of_isHomLift_id (U := U) pY m.1.b) fun h₁ h₂ ↦ ?_)
+      (eq_of_isHomLift_id (U := U) pX m.val.a) (eq_of_isHomLift_id (U := U) pY m.val.b)
+          fun h₁ h₂ ↦ ?_)
     -- both comparison morphisms lie over `𝟙 U`, and the fibre of `pS` at `U` is thin
-    have hFP : pS.obj (F.obj P.1.x) = U := P.1.hFx.trans hbP
-    have hGP : pS.obj (G.obj P.1.y) = U := P.1.hGy.trans hbP
-    have k₁ : pS.IsHomLift (𝟙 U) P.1.f :=
-      IsHomLift.of_fac' pS (𝟙 U) P.1.f hFP hGP (by simp [P.1.f_over])
-    have k₂ : pS.IsHomLift (𝟙 U) (eqToHom h₁ ≫ Q.1.f ≫ eqToHom h₂.symm) :=
+    have hFP : pS.obj (F.obj P.val.x) = U := P.val.hFx.trans hbP
+    have hGP : pS.obj (G.obj P.val.y) = U := P.val.hGy.trans hbP
+    have k₁ : pS.IsHomLift (𝟙 U) P.val.f :=
+      IsHomLift.of_fac' pS (𝟙 U) P.val.f hFP hGP (by simp [P.val.f_over])
+    have k₂ : pS.IsHomLift (𝟙 U) (eqToHom h₁ ≫ Q.val.f ≫ eqToHom h₂.symm) :=
       IsHomLift.of_fac' pS (𝟙 U) _ hFP hGP (by
-        simp [Q.1.f_over, eqToHom_map])
+        simp [Q.val.f_over, eqToHom_map])
     have := k₁
     have := k₂
     exact congrArg Subtype.val
-      (Subsingleton.elim (Functor.Fiber.homMk pS U P.1.f) (Functor.Fiber.homMk pS U _))
+      (Subsingleton.elim (Functor.Fiber.homMk pS U P.val.f) (Functor.Fiber.homMk pS U _))
 
 end TwoFibreProd
 

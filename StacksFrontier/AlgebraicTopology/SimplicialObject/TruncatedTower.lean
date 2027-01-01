@@ -122,8 +122,8 @@ private theorem exists_family_of_step {P : (n : ℕ) → SimplicialObject.Trunca
   choose Z hZ hZP using step
   let L : (n : ℕ) → { Y : SimplicialObject.Truncated C n // P n Y } :=
     Nat.rec (motive := fun n => { Y : SimplicialObject.Truncated C n // P n Y }) ⟨x₀, hx₀⟩
-      fun n Y => ⟨Z n Y.1 Y.2, hZP n Y.1 Y.2⟩
-  exact ⟨fun n => (L n).1, fun n => (L n).2, fun n => hZ n (L n).1 (L n).2⟩
+      fun n Y => ⟨Z n Y.val Y.property, hZP n Y.val Y.property⟩
+  exact ⟨fun n => (L n).val, fun n => (L n).property, fun n => hZ n (L n).val (L n).property⟩
 
 /-- A tower of truncated simplicial objects of `C`: an `n`-truncated simplicial object for every
 `n`, each one the `n`-truncation of the next. -/
@@ -273,8 +273,8 @@ def ofStep (x₀ : SimplicialObject.Truncated C 0)
         (Truncated.trunc C (n + 1) n).obj Z = Y }) :
     TruncatedTower C where
   level := Nat.rec (motive := fun n => SimplicialObject.Truncated C n) x₀
-    fun n Y => (step n Y).1
-  trunc_level_succ n := (step n _).2
+    fun n Y => (step n Y).val
+  trunc_level_succ n := (step n _).property
 
 /-- Building a simplicial object by induction on the truncation level: a property of truncated
 simplicial objects that holds in degree `0` and can always be propagated along a one-step

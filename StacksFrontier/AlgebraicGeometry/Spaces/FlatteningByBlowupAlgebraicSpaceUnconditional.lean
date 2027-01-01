@@ -49,17 +49,17 @@ disjoint from `U` (a `U`-admissible blowup) such that the strict transform of `F
 to `b` is an `𝒪_{X ×_A A'}`-module of finite presentation, flat over `A'`. -/
 @[stacks 087C]
 theorem exists_isFlatteningBlowup_of_isLocallyOfFinitePresentation
-    {A : AlgebraicSpaces B S hS} (hAqc : IsQuasiCompactSpace B S hS A.1)
-    (hAqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal A.1)
-    (U : OpenSubspaces B S hS A.1) (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
+    {A : AlgebraicSpaces B S hS} (hAqc : IsQuasiCompactSpace B S hS A.obj)
+    (hAqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal A.obj)
+    (U : OpenSubspaces B S hS A.obj) (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
     {X : AlgebraicSpaces B S hS} (f : X ⟶ A)
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hFqc : F.IsQuasicoherentOnSite)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hf : IsLocallyOfFinitePresentation B S hS f.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hFqc : F.IsQuasicoherentOnSite)
     (hFft : F.IsFiniteTypeOnSite)
     (hFUfp : ((modulePullback B S hS (restrictOverι f U)).obj F).IsFinitePresentationOnSite)
-    (hFUflat : IsFlatOver B S hS (restrictOver f U).2 (restrictOverHom f U).hom
+    (hFUflat : IsFlatOver B S hS (restrictOver f U).property (restrictOverHom f U).hom
       ((modulePullback B S hS (restrictOverι f U)).obj F)) :
-    ∃ (Z : ClosedSubspaces B S hS A.1) (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A),
+    ∃ (Z : ClosedSubspaces B S hS A.obj) (A' : AlgebraicSpaces B S hS) (b : A' ⟶ A),
       IsFlatteningBlowup f F U Z b :=
   exists_isFlatteningBlowup B.contains_terminal hAqc hAqs U hUqc
     (fun g hX hY hfin hYqc hYqs =>

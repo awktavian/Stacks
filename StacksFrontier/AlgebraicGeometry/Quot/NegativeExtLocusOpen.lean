@@ -54,11 +54,16 @@ Nothing is registered: Stacks 0DKY is a hypothesis.
 * [Stacks Project, Tag 0AA7](https://stacks.math.columbia.edu/tag/0AA7)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -97,12 +102,13 @@ when `Ext^i(L_T, 𝒪_T) = 0` for `i < 0`. -/
 theorem exists_dual_forall_hasNoNegativeExtAt_iff (h0DKY : RelativeDerivedHomDualExists B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) {U : AlgebraicSpaces B S hS}
-    (hqc : IsQuasiCompactSpace B S hS U.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.1) (c : U ⟶ Y)
+    (hqc : IsQuasiCompactSpace B S hS U.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.obj) (c : U ⟶ Y)
     (hc : yoneda.relativelyRepresentable c.hom) :
-    ∃ L : derivedModules B S hS U, (smallEtaleRingedSite B S hS U.1 U.2).IsPseudoCoherent L ∧
+    ∃ L : derivedModules B S hS U, (smallEtaleRingedSite B S hS U.obj
+        U.property).IsPseudoCoherent L ∧
       ∀ T : SchemesOver U, HasNoNegativeExtAt f K E
           ((CostructuredArrow.map (S := schemeSpaceFunctor B S hS) c).obj T) ↔
         HasNoNegativeDualExt L T.hom := by
@@ -119,8 +125,8 @@ theorem exists_dual_forall_hasNoNegativeExtAt_iff (h0DKY : RelativeDerivedHomDua
   have hrep : yoneda.relativelyRepresentable pV.hom :=
     (Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS hsqV).flip hc
-  have hKV : (smallEtaleRingedSite B S hS (overBaseChange f V).1
-      (overBaseChange f V).2).IsPseudoCoherent
+  have hKV : (smallEtaleRingedSite B S hS (overBaseChange f V).obj
+      (overBaseChange f V).property).IsPseudoCoherent
       (((smallEtaleDerivedPullbackData B S hS).pull pV).obj K) :=
     isPseudoCoherent_smallEtaleDerivedModulePullback_of_representable B S hS pV hrep K hK
   have hEV :=
@@ -137,11 +143,11 @@ theorem exists_isNegativeExtLocus_of_dualExists_of_quasiCompact
     (h0DKY : RelativeDerivedHomDualExists B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E)
-    (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1) :
-    ∃ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W := by
+    (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj) :
+    ∃ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W := by
   obtain ⟨L, hL, -, hbc⟩ := h0DKY B.contains_terminal f hqc hqs hp hflat hfp K E hE hK
   obtain ⟨W, hW⟩ := exists_openSubspace_hasNoNegativeDualExt_iff Y L hL
   exact ⟨W, fun T₀ hT₀ => (hW T₀ hT₀).trans (hasNoNegativeExtAt_iff_of_dual f K E L T₀
@@ -171,7 +177,7 @@ invariance under field extensions (`AlgebraicGeometry.Space.hasNoNegativeDualExt
 theorem hasNoNegativeExtAt_iff_of_hom_of_dualExists (h0DKY : RelativeDerivedHomDualExists B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) {T₁ T₀ : SchemesOver Y}
     (g : T₁ ⟶ T₀) (hT₁ : Stack.IsFieldObject B S hS T₁.left)
     (hT₀ : Stack.IsFieldObject B S hS T₀.left) :
@@ -179,7 +185,7 @@ theorem hasNoNegativeExtAt_iff_of_hom_of_dualExists (h0DKY : RelativeDerivedHomD
   obtain ⟨hqc, hqs⟩ := isQuasiCompactSpace_isAbsolutelyQuasiSeparated_of_isFieldObject hT₀
   obtain ⟨L, hL, hLK⟩ := exists_dual_forall_hasNoNegativeExtAt_iff h0DKY f hp hflat hfp K E hK
     hE (U := (schemeSpaceFunctor B S hS).obj T₀.left) hqc hqs T₀.hom
-    (Y.2.diagonal_representable.of_diag T₀.hom.hom)
+    (Y.property.diagonal_representable.of_diag T₀.hom.hom)
   let T₀' : SchemesOver ((schemeSpaceFunctor B S hS).obj T₀.left) := CostructuredArrow.mk (𝟙 _)
   let T₁' : SchemesOver ((schemeSpaceFunctor B S hS).obj T₀.left) :=
     CostructuredArrow.mk ((schemeSpaceFunctor B S hS).map g.left)
@@ -205,16 +211,17 @@ On every affine étale chart `Spec(A) ⟶ Y` the corresponding locus is open
 (`AlgebraicGeometry.Space.exists_isNegativeExtLocus_of_dualExists_of_quasiCompact` for the base
 change of `f` to `Spec(A)`, read through
 `AlgebraicGeometry.Space.hasNoNegativeExtAt_overInclusion_iff` of
-`StacksFrontier/AlgebraicGeometry/Quot/NegativeExtLocusHomFibres.lean`), the condition does not change
+`StacksFrontier/AlgebraicGeometry/Quot/NegativeExtLocusHomFibres.lean`),
+the condition does not change
 under field extensions (`AlgebraicGeometry.Space.hasNoNegativeExtAt_iff_of_hom_of_dualExists`),
 and the locus descends to `Y`
 (`AlgebraicGeometry.Space.exists_openSubspace_forall_isFieldObject_iff`). -/
 theorem exists_isNegativeExtLocus_of_dualExists (h0DKY : RelativeDerivedHomDualExists B S hS)
     (f : X ⟶ Y) (hp : IsProper B S hS f.hom) (hflat : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (K E : derivedModules B S hS X)
-    (hK : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K)
+    (hK : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K)
     (hE : IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E) :
-    ∃ W : OpenSubspaces B S hS Y.1, IsNegativeExtLocus f K E W := by
+    ∃ W : OpenSubspaces B S hS Y.obj, IsNegativeExtLocus f K E W := by
   have hP : ∀ {T₁ T₀ : SchemesOver Y}, (T₁ ⟶ T₀) → Stack.IsFieldObject B S hS T₁.left →
       Stack.IsFieldObject B S hS T₀.left →
       (HasNoNegativeExtAt f K E T₀ ↔ HasNoNegativeExtAt f K E T₁) := fun g hT₁ hT₀ =>
@@ -224,16 +231,18 @@ theorem exists_isNegativeExtLocus_of_dualExists (h0DKY : RelativeDerivedHomDualE
   let U : AlgebraicSpaces B S hS := schemeSpace (specFppfOver B S hS hA gA)
   have hU : IsAffine ((BigFppfOver.toScheme B S hS).obj (specFppfOver B S hS hA gA)) :=
     inferInstanceAs (IsAffine (Spec (CommRingCat.of A)))
-  have hqc : IsQuasiCompactSpace B S hS U.1 :=
+  have hqc : IsQuasiCompactSpace B S hS U.obj :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS (specFppfOver B S hS hA gA) hU
-  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.1 :=
+  have hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal U.obj :=
     isAbsolutelyQuasiSeparated_yoneda_obj B S hS B.contains_terminal
       (specFppfOver B S hS hA gA) inferInstance
-  have hrep : yoneda.relativelyRepresentable φ.hom := Y.2.diagonal_representable.of_diag φ.hom
+  have hrep : yoneda.relativelyRepresentable φ.hom :=
+    Y.property.diagonal_representable.of_diag φ.hom
   obtain ⟨L, hL, hLK⟩ := exists_dual_forall_hasNoNegativeExtAt_iff h0DKY f hp hflat hfp K E hK
     hE (U := U) hqc hqs φ hrep
   obtain ⟨W, hW⟩ := exists_openSubspace_hasNoNegativeDualExt_iff U L hL
-  exact ⟨Set.range (pointsMap B S hS W.1.toFunctor W.1.ι), isOpen_range_pointsMap_openSubspace W,
+  exact ⟨Set.range (pointsMap B S hS W.val.toFunctor W.val.ι),
+      isOpen_range_pointsMap_openSubspace W,
     fun T hT =>
       (testPoint_mem_iff_schemesOverPoints_subset W T).symm.trans ((hW T hT).trans (hLK T).symm)⟩
 

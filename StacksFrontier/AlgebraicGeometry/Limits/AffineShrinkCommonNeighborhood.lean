@@ -159,7 +159,7 @@ public theorem exists_affine_shrink_common_neighborhood
   have huW : u ∈ W₀ := ⟨hrangeX, hrangeY⟩
   obtain ⟨U₀, hU₀aff, hU₀mem, hU₀le⟩ := exists_isAffineOpen_mem_and_subset huW
   have : IsAffine U₀.toScheme := hU₀aff
-  have hιmem : ∀ w : U₀.toScheme, (U₀.ι w : Usch) ∈ W₀ := fun w => hU₀le w.2
+  have hιmem : ∀ w : U₀.toScheme, (U₀.ι w : Usch) ∈ W₀ := fun w => hU₀le w.property
   -- Step 4: lifting `al` and `be` to the shrunk base changes.
   obtain ⟨al', hal', _, hresX⟩ := exists_lift_etale_isIso_residueFieldMap mX U₀.ι al
     (fun w => (hιmem w).1) ⟨u, hU₀mem⟩ halres

@@ -50,10 +50,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -66,11 +62,14 @@ abbrev affineFppfRingedSite : RingedSite.{u + 1, u, u} :=
 
 /-- **Stacks 0H0B** at the fppf topology, with the topologies of the fppf site of `𝒳` and of the
 ringed site `affineFppfRingedSite`. -/
-instance isDenseSubsite_affineInclusion_fppfTopology :
+theorem isDenseSubsite_affineInclusion_fppfTopology :
     (AffineCategory.inclusion B S hS 𝒳.val.val.p).IsDenseSubsite
       (affineFppfRingedSite B S hS 𝒳).J (fppfTopology B S hS 𝒳) :=
   AffineCategory.isDenseSubsite_inclusion_siteKind B S hS 𝒳.val.val.p
     𝒳.val.isFiberedInGroupoids .fppf
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.FlatFppf.isDenseSubsite_affineInclusion_fppfTopology
 
 /-- **Stacks 0H0C on modules at module universe `u + 1`**: restriction of sheaves of modules
 with sections in `Type (u + 1)` from the fppf site of `𝒳` to its affine subsite
@@ -101,9 +100,11 @@ abbrev affineFppfModuleRestrictionSucc :
 
 /-- The restriction functor `affineFppfModuleRestrictionSucc` is additive: as an equivalence it
 preserves binary products. -/
-instance additive_affineFppfModuleRestrictionSucc :
+theorem additive_affineFppfModuleRestrictionSucc :
     (affineFppfModuleRestrictionSucc B S hS 𝒳).Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.additive_affineFppfModuleRestrictionSucc
 
 section AnyModels
 
@@ -122,12 +123,15 @@ abbrev affineFppfDerivedRestrictionSucc :
 
 /-- **Stacks 0H0C on derived categories at module universe `u + 1`**: degreewise restriction to
 the affine subsite is an equivalence `D(𝒳_{fppf}, 𝒪) ≌ D(𝒳_{affine, fppf}, O)`. -/
-instance isEquivalence_affineFppfDerivedRestrictionSucc :
+theorem isEquivalence_affineFppfDerivedRestrictionSucc :
     (affineFppfDerivedRestrictionSucc B S hS 𝒳).IsEquivalence :=
   Stacks.DerivedCategory.mapDerivedCategory_isEquivalence
     (affineFppfModuleRestrictionEquivalenceSucc B S hS 𝒳)
 
 end AnyModels
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.FlatFppf.isEquivalence_affineFppfDerivedRestrictionSucc
 
 /-! ### `QC(𝒳)` inside `D(𝒳_{fppf}, 𝒪)`
 

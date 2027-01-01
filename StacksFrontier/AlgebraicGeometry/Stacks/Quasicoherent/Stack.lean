@@ -55,9 +55,10 @@ universe `u + 1`, which is where the covering families of a big fppf site live.
 
 `Stacks.QCoh.projection` is read off a `Stacks.QCoh.CategoryData` obtained by choice from
 Stacks 04U2, so its action on arrows is only pinned up to the two identifications
-`projection_obj` and `projection_map` that the data carry.  `rawProjection` below is the functor
-written directly in terms of the `f`-map description of the hom-sets, `rawProjection_eq_projection`
-identifies it with `Stacks.QCoh.projection`, and the whole argument is carried out for it.
+`Stacks.QCoh.projection_obj` and `Stacks.QCoh.projection_map`.  `rawProjection` below is the
+functor written directly in terms of the `f`-map description `Stacks.QCoh.homEquivFMap` of the
+hom-sets, `rawProjection_eq_projection` identifies it with `Stacks.QCoh.projection`, and the whole
+argument is carried out for it.
 
 Quasi-coherence of a module on a scheme `T` is named `qcohProp T`, whose *declared* type is
 `ObjectProperty T.Modules` while its body is `SheafOfModules.isQuasicoherent T.ringCatSheaf`.  The

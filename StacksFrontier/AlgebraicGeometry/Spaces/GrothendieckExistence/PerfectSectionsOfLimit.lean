@@ -42,6 +42,11 @@ The tensor order is `E ⊗ -`, the order of `AlgebraicGeometry.Space.smallEtaleD
 `StacksDraft.ringExtendScalars`, so the module installs no derived-category instance.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.FlatSheafExistenceSituation.hasProduct_derivedSystem
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

@@ -148,6 +148,9 @@ search.
 * [Stacks Project, Tag 01BY](https://stacks.math.columbia.edu/tag/01BY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TensorProduct
@@ -174,7 +177,7 @@ lemma IsClosedUnderFiniteProducts.of_isClosedUnderFiniteCoproducts [Preadditive 
   refine ⟨fun J _ => ⟨?_⟩⟩
   rintro X ⟨p⟩
   exact P.prop_of_iso (IsLimit.conePointUniqueUpToIso (biproduct.isLimit _)
-      ((IsLimit.postcomposeHomEquiv Discrete.natIsoFunctor _).2 p.isLimit))
+      ((IsLimit.postcomposeHomEquiv Discrete.natIsoFunctor _).invFun p.isLimit))
     (P.prop_of_isColimit_cofan (biproduct.isColimit _)
       (fun j => p.prop_diag_obj (Discrete.mk j)))
 
@@ -220,7 +223,7 @@ lemma coversTop_over_subtype {C : Type u} [Category.{v} C] (J : GrothendieckTopo
   obtain ⟨A, l, mm, hA, hql⟩ := hfac q.left hq
   rw [Sieve.mem_ofObjects_iff]
   refine ⟨⟨Over.mk (mm ≫ Z.hom), hA⟩, ⟨Over.homMk l ?_⟩⟩
-  show l ≫ mm ≫ Z.hom = Y.hom
+  change l ≫ mm ≫ Z.hom = Y.hom
   rw [← Category.assoc, ← hql]
   exact Over.w q
 
@@ -399,8 +402,10 @@ of Stacks 07UC. -/
 abbrev CoherentModules := (isCoherent.{u, m} B S hS F hF).FullSubcategory
 
 /-- An object of the category of coherent modules on an algebraic space is coherent. -/
-instance instIsCoherentCoherentModulesObj (M : CoherentModules.{u, m} B S hS F hF) :
+theorem instIsCoherentCoherentModulesObj (M : CoherentModules.{u, m} B S hS F hF) :
     IsCoherent B S hS F hF M.obj := M.property
+
+attribute [local instance] AlgebraicGeometry.Space.instIsCoherentCoherentModulesObj
 
 /-- A zero module on an algebraic space is coherent: it is quasi-coherent by
 `SheafOfModules.IsQuasicoherentOnSite.of_isZero` and coherent on the site by
@@ -411,10 +416,12 @@ theorem IsCoherent.of_isZero {M : Modules.{u, m} B S hS F hF} (hM : IsZero M) :
     __ := SheafOfModules.IsCoherentOnSite.of_isZero hM }
 
 /-- The coherent modules on an algebraic space contain a zero object. -/
-instance isCoherent_containsZero : (isCoherent.{u, u} B S hS F hF).ContainsZero where
+theorem isCoherent_containsZero : (isCoherent.{u, u} B S hS F hF).ContainsZero where
   exists_zero := by
     obtain ⟨Z, hZ⟩ := HasZeroObject.zero (C := Modules.{u, u} B S hS F hF)
     exact ⟨Z, hZ, IsCoherent.of_isZero B S hS F hF hZ⟩
+
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
 
 section Closure
 
@@ -498,7 +505,7 @@ theorem exists_generators_relations_of_isCartesian (M : Modules.{u, m} B S hS F 
   let A' : Over U := Over.mk (mm ≫ W.hom)
   let mA : A' ⟶ W := Over.homMk mm
   let lA : Z ⟶ A' := Over.homMk l (by
-    show l ≫ mm ≫ W.hom = Z.hom
+    change l ≫ mm ≫ W.hom = Z.hom
     rw [← Category.assoc, ← hleft]
     exact Over.w q)
   let _ := chartRing_commRing B S hS F hF A'.left
@@ -520,7 +527,7 @@ theorem exists_generators_relations_of_isCartesian (M : Modules.{u, m} B S hS F 
       chartRestrictLinear M φ (M.val.restrictₛₗ V.hom.op (s i)) = 0 := by
     have ht := (LinearMap.mem_ker_fintypeLinearCombination _
       (fun i => chartRestrict (hF := hF) mA.left (t.val i))).1
-        (((PresheafOfModules.relations M.val s).restrictₛₗ mA.op) t).2
+        (((PresheafOfModules.relations M.val s).restrictₛₗ mA.op) t).property
     simpa only [hres] using ht
   have htens : (∑ i, (chartRestrict (hF := hF) mA.left (t.val i)) ⊗ₜ
       (M.val.restrictₛₗ V.hom.op (s i)) :
@@ -543,7 +550,7 @@ theorem exists_generators_relations_of_isCartesian (M : Modules.{u, m} B S hS F 
     exact Category.assoc _ _ _
   have hc' : chartRestrict (hF := hF) mA.left (t.val i)
       = ∑ j, c j * chartRestrict (hF := hF) φ (g j i) := hc i
-  show ∑ j, chartRestrict (hF := hF) lA.left (c j) *
+  change ∑ j, chartRestrict (hF := hF) lA.left (c j) *
     chartRestrict (hF := hF) (q ≫ f).left (g j i) = chartRestrict (hF := hF) q.left (t.val i)
   have hcomp : ∀ {X Y Z : (smallEtaleRingedSite B S hS F hF).C} {a : Y ⟶ X} {b : Z ⟶ Y}
       {e : Z ⟶ X} (h : e = b ≫ a) (x : chartRing B S hS F hF X), chartRestrict (hF := hF) e x
@@ -581,7 +588,7 @@ theorem isFiniteType_relations_of_isCartesian (M : Modules.{u, m} B S hS F hF)
   ⟨{V : Over U // Good V.left}, Subtype.val,
     (smallEtaleRingedSite B S hS F hF).J.coversTop_over_subtype Good U hcov,
     fun Vs => exists_generators_relations_of_isCartesian B S hS F hF M Good hcov haff hnoeth
-      hcart s Vs.1 Vs.2⟩
+      hcart s Vs.val Vs.property⟩
 
 /-- A module of finite type on an algebraic space which is cartesian on affine charts is
 coherent on the small étale ringed site, as soon as every chart is covered by affine charts

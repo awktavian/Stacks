@@ -380,9 +380,9 @@ theorem modificationTotalChernClass_biprod_cutoffMul (hr : p + p' ≤ r + 1)
     rw [localizedGradingPush_modificationTotalChernClass,
       localizedGradingPush_modificationTotalChernClass]
   · -- From the cutoff on: both sides are localized classes of `c_n(Q ⊕ Q')`.
-    have hn := n.2
+    have hn := n.property
     have key : IsLocalizedModificationClass (gysinAtInfinityData C f b hA) z t hT
-        ((perfectChernClass C (modificationProjection f b ≫ f) hEF).intComponent C _ n.1)
+        ((perfectChernClass C (modificationProjection f b ≫ f) hEF).intComponent C _ n.val)
         ((localizedGradingCutoffMul C (z ≫ f) f z rfl r hr
           (modificationTotalChernClass C f b hA z t hQ p hT hrank)
           (modificationTotalChernClass C f b hA z t hQ' p' hT hrank')).2 n) := by
@@ -392,24 +392,24 @@ theorem modificationTotalChernClass_biprod_cutoffMul (hr : p + p' ≤ r + 1)
       have hi' := Finset.mem_Icc.mp hi
       refine IsLocalizedModificationClass.bivariantClassDegreeCongr _ ?_
       by_cases hpi : (p : ℤ) ≤ i
-      · by_cases hqi : (p' : ℤ) ≤ n.1 - i
+      · by_cases hqi : (p' : ℤ) ≤ n.val - i
         · rw [localizedGradingTerm_of_le_of_le _ _ _ hpi hqi]
           exact (isLocalizedModificationClass_modificationTotalChernClass_snd hrank
             ⟨i, hpi⟩).supportedMul
-            (isLocalizedModificationClass_modificationTotalChernClass_snd hrank' ⟨n.1 - i, hqi⟩)
+            (isLocalizedModificationClass_modificationTotalChernClass_snd hrank' ⟨n.val - i, hqi⟩)
             (commutesAtInfinity_gysinAtInfinityData C f b hA _)
         · rw [localizedGradingTerm_of_le_of_lt _ _ _ hpi (not_le.mp hqi),
             modificationTotalChernClass_fst,
             intComponent_perfectChernClass_derivedPullback C _ hs hQ']
           exact (isLocalizedModificationClass_modificationTotalChernClass_snd hrank
             ⟨i, hpi⟩).supportedRightComp _ (commutesAtInfinity_gysinAtInfinityData C f b hA _)
-      · have hqi : (p' : ℤ) ≤ n.1 - i := by omega
+      · have hqi : (p' : ℤ) ≤ n.val - i := by omega
         rw [localizedGradingTerm_of_lt _ _ _ (not_le.mp hpi) hqi,
           modificationTotalChernClass_fst]
         obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hi'.1
         rw [TotalChowClass.intComponent_natCast, TotalChowClass.intComponent_natCast]
         refine ((isLocalizedModificationClass_modificationTotalChernClass_snd hrank'
-          ⟨n.1 - m, hqi⟩).supportedRightComp _
+          ⟨n.val - m, hqi⟩).supportedRightComp _
             (commutesAtInfinity_gysinAtInfinityData C f b hA
               (perfectChernClass C (modificationProjection f b ≫ f) hQ m))).of_heq
           (add_comm _ _) (BivariantClass.heq_mulId_perfectChernClass _ hQ m) ?_
@@ -564,8 +564,8 @@ theorem isPerfect_of_iso_biprod {X : Scheme.{u}} {E F G : DerivedCategory X.Modu
     (hE : Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) E)
     (hF : Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) F) :
     Cohomology.PerfectComplexes.IsPerfect (X := X.toRingedSpace) G :=
-  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso e.symm
-    (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_obj₂_of_distinguished _
+  Stacks.Cohomology.PerfectComplexTriangles.isPerfect_of_iso.{u} e.symm
+    (Stacks.Cohomology.PerfectComplexTriangles.isPerfect_obj₂_of_distinguished.{u} _
       (binaryBiproductTriangle_distinguished E F) hE hF)
 
 namespace LocalizedChernData
@@ -762,9 +762,11 @@ theorem totalLocalizedChern_eq_cutoffMul_of_modification {E₂ : DerivedCategory
         modificationChernClass D.base D.a b hA D.i t
           (hasDefinedChernClasses_biprod
             (HasDefinedChernClasses.derivedPullback
-              (D.situationWithObject E₁ p₁ h₁ r₁ fin₁).hasDefinedChernClasses_graphObject g₁)
+              (hasDefinedChernClasses_graphObject_of_localizedChernFiniteness D.base D.a E₁ h₁
+                fin₁) g₁)
             (HasDefinedChernClasses.derivedPullback
-              (D.situationWithObject E₃ p₃ h₃ r₃ fin₃).hasDefinedChernClasses_graphObject g₃))
+              (hasDefinedChernClasses_graphObject_of_localizedChernFiniteness D.base D.a E₃ h₃
+                fin₃) g₃))
           n hT hrank) :
     totalLocalizedChern (D := D.withObject E₂ r (isPerfect_of_iso_biprod e h₁ h₃)
         (D.exists_isFiniteLocallyFreeOfRankLT_restrict_of_iso_biprod e hr r₁ r₃))
@@ -882,9 +884,11 @@ theorem totalLocalizedChern_eq_mul_of_modification {E₂ : DerivedCategory D.X.M
         modificationChernClass D.base D.a b hA D.i t
           (hasDefinedChernClasses_biprod
             (HasDefinedChernClasses.derivedPullback
-              (D.situationWithObject E₁ p₁ h₁ r₁ fin₁).hasDefinedChernClasses_graphObject g₁)
+              (hasDefinedChernClasses_graphObject_of_localizedChernFiniteness D.base D.a E₁ h₁
+                fin₁) g₁)
             (HasDefinedChernClasses.derivedPullback
-              (D.situationWithObject E₃ p₃ h₃ r₃ fin₃).hasDefinedChernClasses_graphObject g₃))
+              (hasDefinedChernClasses_graphObject_of_localizedChernFiniteness D.base D.a E₃ h₃
+                fin₃) g₃))
           n hT hrank) :
     totalLocalizedChern (D := D.withObject E₂ (p₁ + p₃) (isPerfect_of_iso_biprod e h₁ h₃)
         (D.exists_isFiniteLocallyFreeOfRankLT_restrict_of_iso_biprod e (by omega) r₁ r₃))
@@ -943,9 +947,11 @@ theorem localizedPowerSum_eq_add_of_modification {E₂ : DerivedCategory D.X.Mod
         modificationPowerSum D.base D.a b hA D.i t
           (hasDefinedChernClasses_biprod
             (HasDefinedChernClasses.derivedPullback
-              (D.situationWithZeroObject E₁ h₁ z₁ fin₁).hasDefinedChernClasses_graphObject g₁)
+              (hasDefinedChernClasses_graphObject_of_localizedChernFiniteness D.base D.a E₁ h₁
+                fin₁) g₁)
             (HasDefinedChernClasses.derivedPullback
-              (D.situationWithZeroObject E₃ h₃ z₃ fin₃).hasDefinedChernClasses_graphObject g₃))
+              (hasDefinedChernClasses_graphObject_of_localizedChernFiniteness D.base D.a E₃ h₃
+                fin₃) g₃))
           p hT hzero) :
     (D.withZeroObject E₂ (isPerfect_of_iso_biprod e h₁ h₃)
         (D.isZero_restrict_of_iso_biprod e z₁ z₃)).localizedPowerSum

@@ -190,7 +190,7 @@ theorem algebraicSpaceStackFunctor_map_homMk_representingMap {X Y : AlgebraicSpa
   obtain ⟨e⟩ := nonempty_unique_twoIso_of_representingMap_eq B S hS
     (fibredCategory B S hS X.obj) (fibredCategory B S hS Y.obj) X.obj Y.obj
     (StacksRepresentableCFG.EquivalenceOver.refl _) (StacksRepresentableCFG.EquivalenceOver.refl _)
-    (f := (associatedMap B S hS m).1) (g := φ.hom)
+    (f := (associatedMap B S hS m).val) (g := φ.hom)
     (representingMap_associatedMap B S hS X.obj Y.obj m)
   exact Bicategory.InducedBicategory.hom_ext (hom_eq_of_hom₂ B S hS e.default.hom)
 

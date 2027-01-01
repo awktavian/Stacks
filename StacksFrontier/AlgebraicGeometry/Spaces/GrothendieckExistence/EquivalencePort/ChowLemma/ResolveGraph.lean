@@ -49,8 +49,8 @@ open Stacks.ProjectiveExtension Stacks.SectionsToProjectiveSpace
   _root_.Stacks.ProjectiveExtension.C1573 _root_.Stacks.SectionsToProjectiveSpace.C1573 in
 /-- **The rational map to the flattened graph closure is resolved by a blowup of `X`.** -/
 theorem C1573.exists_isBlowupAlong_resolution (X : AlgebraicSpaces B S hS)
-    {D V T₀ TV Z₂ : BigFppfOver B S hS} (u : yoneda.obj D ⟶ X.1) (hu : IsOpenImmersion B S hS u)
-    {φ : yoneda.obj V ⟶ X.1}
+    {D V T₀ TV Z₂ : BigFppfOver B S hS} (u : yoneda.obj D ⟶ X.obj) (hu : IsOpenImmersion B S hS u)
+    {φ : yoneda.obj V ⟶ X.obj}
     (hs : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φ)
     (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -61,7 +61,7 @@ theorem C1573.exists_isBlowupAlong_resolution (X : AlgebraicSpaces B S hS)
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T₀)]
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj TV)]
     [Finite (irreducibleComponents ((BigFppfOver.toScheme B S hS).obj D))]
-    (τ : yoneda.obj T₀ ⟶ X.1) (σ : D ⟶ T₀) (hσ : IsPullback (yoneda.map σ) (𝟙 _) τ u)
+    (τ : yoneda.obj T₀ ⟶ X.obj) (σ : D ⟶ T₀) (hσ : IsPullback (yoneda.map σ) (𝟙 _) τ u)
     (pT : TV ⟶ T₀) (tV : TV ⟶ V) (hsq : IsPullback (yoneda.map pT) (yoneda.map tV) τ φ)
     (o : T₀ ⟶ Z₂) {m : ℕ} (i : (BigFppfOver.toScheme B S hS).obj Z₂ ⟶ projectiveSpaceOver m S)
     [_root_.AlgebraicGeometry.IsClosedImmersion i]
@@ -73,9 +73,9 @@ theorem C1573.exists_isBlowupAlong_resolution (X : AlgebraicSpaces B S hS)
     (hc2 : cS ≫ pullback.snd _ _ = (BigFppfOver.toScheme B S hS).map (pT ≫ o)) :
     ∃ (U' : ((BigFppfOver.toScheme B S hS).obj D).Opens),
       Dense (U' : Set ((BigFppfOver.toScheme B S hS).obj D)) ∧
-      ∃ Z : ClosedSubspaces B S hS X.1,
+      ∃ Z : ClosedSubspaces B S hS X.obj,
         Disjoint (Set.range (pointsMap B S hS _ (yoneda.map (openSubHom D U') ≫ u)))
-          (subspacePointSet B S hS X.1 Z.1) ∧
+          (subspacePointSet B S hS X.obj Z.val) ∧
         ∃ (W : BigFppfOver B S hS) (π : W ⟶ T₀)
           (JT : ((BigFppfOver.toScheme B S hS).obj T₀).IdealSheafData)
           (eW : (BigFppfOver.toScheme B S hS).obj W ≅ AlgebraicGeometry.blowUp JT),
@@ -89,7 +89,7 @@ theorem C1573.exists_isBlowupAlong_resolution (X : AlgebraicSpaces B S hS)
   have hu' : IsOpenImmersion B S hS (yoneda.map (openSubHom D U') ≫ u) :=
     isOpenImmersion_comp B S hS _ _ (isOpenImmersion_yoneda_map_openSubHom D U') hu
   have : Mono (yoneda.map (openSubHom D U') ≫ u) := mono_of_presheaf_isOpenImmersion hu'
-  obtain ⟨U₀, ψ, hψpb, hU₀⟩ := exists_openSub_isPullback X.1 _ hu' φ
+  obtain ⟨U₀, ψ, hψpb, hU₀⟩ := exists_openSub_isPullback X.obj _ hu' φ
   have hψ : yoneda.map ψ ≫ yoneda.map (openSubHom D U') ≫ u =
       yoneda.map (openSubHom V U₀) ≫ φ := hψpb.w
   have hψ' : yoneda.map (ψ ≫ openSubHom D U') ≫ u = yoneda.map (openSubHom V U₀) ≫ φ := by

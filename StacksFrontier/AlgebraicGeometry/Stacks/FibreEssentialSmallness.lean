@@ -127,8 +127,8 @@ theorem GrothendieckTopology.ofArrows_skeleton_mem {J : GrothendieckTopology �
     {R : Sieve U} (hR : R ∈ J U) :
     Sieve.ofArrows
       (fun i : {a : Σ c : Skeleton 𝒞, ((fromSkeleton 𝒞).obj c ⟶ U) // R.arrows a.2} =>
-        (fromSkeleton 𝒞).obj i.1.1)
-      (fun i => i.1.2) ∈ J U := by
+        (fromSkeleton 𝒞).obj i.val.1)
+      (fun i => i.val.2) ∈ J U := by
   refine J.superset_covering (fun W f hf => ?_) hR
   rw [Sieve.mem_ofArrows_iff]
   exact ⟨⟨⟨toSkeleton W, (fromSkeletonToSkeletonIso W).hom ≫ f⟩, R.downward_closed hf _⟩,
@@ -250,17 +250,17 @@ into `U` out of skeleton representatives, a member of the small family over the 
 them, and a transition morphism over the chosen fibre product of each pair of them. -/
 private abbrev FiberCode (U : 𝒞) : Type (max (max (max uz u₁) v₁) v₂) :=
   Σ (s : Set (Σ c : Skeleton 𝒞, ((fromSkeleton 𝒞).obj c ⟶ U)))
-    (Z : ∀ a : s, Zs ((fromSkeleton 𝒞).obj a.1.1)),
-    ∀ ab : s × s, (p.pullbackFiber (ZZ _ (Z ab.1)) (pullback.fst ab.1.1.2 ab.2.1.2) ⟶
-      p.pullbackFiber (ZZ _ (Z ab.2)) (pullback.snd ab.1.1.2 ab.2.1.2))
+    (Z : ∀ a : s, Zs ((fromSkeleton 𝒞).obj a.val.1)),
+    ∀ ab : s × s, (p.pullbackFiber (ZZ _ (Z ab.1)) (pullback.fst ab.1.val.2 ab.2.val.2) ⟶
+      p.pullbackFiber (ZZ _ (Z ab.2)) (pullback.snd ab.1.val.2 ab.2.val.2))
 
 /-- That a code is the local data of the object `x` of the fibre over `U`: its arrows cover `U`,
 and `x` is identified over each of them with the recorded member of the small family, by a family
 whose transition morphisms are the recorded ones. -/
 private def IsFiberCode (J : GrothendieckTopology 𝒞) {U : 𝒞} (x : p.Fiber U)
     (cd : FiberCode p ZZ U) : Prop :=
-  (Sieve.ofArrows (fun i : cd.1 => (fromSkeleton 𝒞).obj i.1.1) (fun i => i.1.2) ∈ J U) ∧
-    ∃ α : ∀ i : cd.1, p.pullbackFiber x i.1.2 ≅ ZZ _ (cd.2.1 i),
+  (Sieve.ofArrows (fun i : cd.1 => (fromSkeleton 𝒞).obj i.val.1) (fun i => i.val.2) ∈ J U) ∧
+    ∃ α : ∀ i : cd.1, p.pullbackFiber x i.val.2 ≅ ZZ _ (cd.2.1 i),
       ∀ i j, cd.2.2 (i, j) = fiberCocycle p pullback.condition (α i) (α j)
 
 /-- Every object of the fibre over `U` which is locally isomorphic to a member of the small family
@@ -274,7 +274,7 @@ private theorem exists_isFiberCode {J : GrothendieckTopology 𝒞} {U : 𝒞} (x
   classical
   obtain ⟨R, hR, hlift⟩ := hZ
   choose z hz using
-    fun a : {a : Σ c : Skeleton 𝒞, ((fromSkeleton 𝒞).obj c ⟶ U) // R.arrows a.2} => hlift a.2
+    fun a : {a : Σ c : Skeleton 𝒞, ((fromSkeleton 𝒞).obj c ⟶ U) // R.arrows a.2} => hlift a.property
   exact ⟨⟨{a | R.arrows a.2}, z, fun ab => fiberCocycle p pullback.condition
     (hz ab.1).some (hz ab.2).some⟩,
     GrothendieckTopology.ofArrows_skeleton_mem hR, (fun i => (hz i).some), fun _ _ => rfl⟩
@@ -362,7 +362,7 @@ instance essentiallySmall_fiber_algebraicStack (𝒳 : AlgebraicStacks.{u, w} B 
     small_fiber_schemeFibredCategory B S hS U₀
   refine Functor.essentiallySmall_fiber_of_exists_localIso 𝒳.val.val.p
     (Zs := fun V => (schemeFibredCategory B S hS U₀).val.p.Fiber V)
-    (fun _ z => Functor.Fiber.mk ((Functor.congr_obj f.hom.w z.1).trans z.2))
+    (fun _ z => Functor.Fiber.mk ((Functor.congr_obj f.hom.w z.val).trans z.property))
     (fun V a b => hst.isMorSheaf V a b) ?_ U
   intro V x
   obtain ⟨R, hR, hlift⟩ := hsurj V x
@@ -371,7 +371,7 @@ instance essentiallySmall_fiber_algebraicStack (𝒳 : AlgebraicStacks.{u, w} B 
   have hzb : 𝒳.val.val.p.obj ((CatFiberedInGroupoids.homFunctor f).obj z) = T :=
     IsHomLift.domain_eq 𝒳.val.val.p k φ
   exact ⟨Functor.Fiber.mk ((Functor.congr_obj f.hom.w z).symm.trans hzb),
-    ⟨(Functor.Restriction.ofCartesian hzb x.2 φ
+    ⟨(Functor.Restriction.ofCartesian hzb x.property φ
       (𝒳.val.isFiberedInGroupoids.isStronglyCartesian_homLift k φ)).fiberIso⟩⟩
 
 /-- **The fppf site of an algebraic stack is essentially small**, which is what makes

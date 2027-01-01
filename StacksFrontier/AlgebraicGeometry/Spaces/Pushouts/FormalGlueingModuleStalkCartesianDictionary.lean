@@ -266,65 +266,66 @@ map `W ⟶ U ×_X Y` over `Y` carrying `w` to the lift of `ȳ` that the cartesia
 Stacks 03G2, part (1) assigns to `u`.  This is the initiality of the small étale neighbourhoods
 among all étale neighbourhoods. -/
 lemma exists_chart_lift {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (y : GeometricPoint B S hS Y.1) (U : SmallEtale B S hS X.1)
-    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U) :
-    ∃ (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
+    (y : GeometricPoint B S hS Y.obj) (U : SmallEtale B S hS X.obj)
+    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U) :
+    ∃ (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
       (h : (comparisonFunctor B S hS Y).obj W ⟶
         (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U)),
       (spacesEtaleSitePoint y).fiber.map h w =
         (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u := by
-  obtain ⟨⟨⟨W, w⟩, _, h⟩⟩ := (Functor.Initial.out (F := smallToSpacesFiberElements B S hS y)
-    (⟨(spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U),
-      (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u⟩ :
-        (spacesGeometricFiber y).Elements)).is_nonempty
-  exact ⟨W, w, h.1, h.2⟩
+  obtain ⟨⟨e, _, h⟩⟩ := (Functor.Initial.out (F := smallToSpacesFiberElements B S hS y)
+    ((spacesGeometricFiber y).elementsMk
+      ((spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
+      ((spacesBaseChangeFiberIso B S hS f y).inv.app
+        ((comparisonFunctor B S hS X).obj U) u))).is_nonempty
+  exact ⟨e.obj, e.val, h.hom, h.map_val⟩
 
 /-! ### Geometric module fibres against geometric stalks of abelian sheaves -/
 
 section FiberStalk
 
-variable (Z : AlgebraicSpaces B S hS) (z : GeometricPoint B S hS Z.1)
+variable (Z : AlgebraicSpaces B S hS) (z : GeometricPoint B S hS Z.obj)
 
 /-- **The fibre of an abelian sheaf at `u`, lifted, is the geometric stalk of the lifted
 sheaf.**  The fibre at the point of Stacks 04K0 commutes with the universe lift
 (`CategoryTheory.GrothendieckTopology.Point.sheafFiberCompIso`), and is the geometric stalk of
 Stacks 04JY by `AlgebraicGeometry.Space.etaleSitePointStalkFunctorIso`. -/
 def abelianFiberStalkUliftIso :
-    (etaleSitePoint B S hS Z.1 z Z.2).sheafFiber (A := AddCommGrpCat.{u}) ⋙
+    (etaleSitePoint B S hS Z.obj z Z.property).sheafFiber (A := AddCommGrpCat.{u}) ⋙
         AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
-      sheafCompose (SmallEtale.topology B S hS Z.1) AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
+      sheafCompose (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
         smallEtaleAbelianStalk B S hS z :=
-  Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u})
-      ((etaleSitePoint B S hS Z.1 z Z.2).presheafFiberCompIso
+  Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u})
+      ((etaleSitePoint B S hS Z.obj z Z.property).presheafFiberCompIso
         AddCommGrpCat.uliftFunctor.{u + 1, u}).symm ≪≫
     Functor.isoWhiskerLeft
-      (sheafCompose (SmallEtale.topology B S hS Z.1) AddCommGrpCat.uliftFunctor.{u + 1, u})
+      (sheafCompose (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.uliftFunctor.{u + 1, u})
       (Functor.isoWhiskerLeft
-        (sheafToPresheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1})
-        (etaleSitePointStalkFunctorIso B S hS Z.1 z Z.2))
+        (sheafToPresheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1})
+        (etaleSitePointStalkFunctorIso B S hS Z.obj z Z.property))
 
 /-- The germ formula for `AlgebraicGeometry.Space.abelianFiberStalkUliftIso`: the lift of the
 germ of a section is carried to the germ of the lifted section. -/
 @[reassoc]
 lemma uliftFunctor_map_toPresheafFiber_abelianFiberStalkUliftIso_hom
-    (P : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u})
-    (U : SmallEtale B S hS Z.1) (x : (etaleSitePoint B S hS Z.1 z Z.2).fiber.obj U) :
+    (P : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u})
+    (U : SmallEtale B S hS Z.obj) (x : (etaleSitePoint B S hS Z.obj z Z.property).fiber.obj U) :
     AddCommGrpCat.uliftFunctor.{u + 1, u}.map
-        ((etaleSitePoint B S hS Z.1 z Z.2).toPresheafFiber U x P.obj) ≫
+        ((etaleSitePoint B S hS Z.obj z Z.property).toPresheafFiber U x P.obj) ≫
       (abelianFiberStalkUliftIso B S hS Z z).hom.app P =
-    (etaleSitePoint B S hS Z.1 z Z.2).toPresheafFiber U x
-        ((sheafCompose (SmallEtale.topology B S hS Z.1)
+    (etaleSitePoint B S hS Z.obj z Z.property).toPresheafFiber U x
+        ((sheafCompose (SmallEtale.topology B S hS Z.obj)
           AddCommGrpCat.uliftFunctor.{u + 1, u}).obj P).obj ≫
-      (etaleSitePointStalkFunctorIso B S hS Z.1 z Z.2).hom.app
-        ((sheafCompose (SmallEtale.topology B S hS Z.1)
+      (etaleSitePointStalkFunctorIso B S hS Z.obj z Z.property).hom.app
+        ((sheafCompose (SmallEtale.topology B S hS Z.obj)
           AddCommGrpCat.uliftFunctor.{u + 1, u}).obj P).obj := by
-  have h := (etaleSitePoint B S hS Z.1 z Z.2).toPresheafFiber_presheafFiberCompIso_hom_app
+  have h := (etaleSitePoint B S hS Z.obj z Z.property).toPresheafFiber_presheafFiberCompIso_hom_app
     AddCommGrpCat.uliftFunctor.{u + 1, u} U x P.obj
   have h' : AddCommGrpCat.uliftFunctor.{u + 1, u}.map
-        ((etaleSitePoint B S hS Z.1 z Z.2).toPresheafFiber U x P.obj) ≫
-      ((etaleSitePoint B S hS Z.1 z Z.2).presheafFiberCompIso
+        ((etaleSitePoint B S hS Z.obj z Z.property).toPresheafFiber U x P.obj) ≫
+      ((etaleSitePoint B S hS Z.obj z Z.property).presheafFiberCompIso
         AddCommGrpCat.uliftFunctor.{u + 1, u}).inv.app P.obj =
-      (etaleSitePoint B S hS Z.1 z Z.2).toPresheafFiber U x
+      (etaleSitePoint B S hS Z.obj z Z.property).toPresheafFiber U x
         (P.obj ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u}) := by
     rw [← h, Category.assoc, Iso.hom_inv_id_app]
     exact Category.comp_id _
@@ -334,29 +335,29 @@ lemma uliftFunctor_map_toPresheafFiber_abelianFiberStalkUliftIso_hom
 through a restriction of scalars, forgotten to abelian groups and lifted, is the geometric stalk
 of the lifted abelian sheaf underlying the module. -/
 def moduleFiberStalkIso {R : Type u} [Ring R]
-    (ρ : R →+* Stacks.ringFiber (etaleSitePoint B S hS Z.1 z Z.2)
+    (ρ : R →+* Stacks.ringFiber (etaleSitePoint B S hS Z.obj z Z.property)
       (smallEtaleRingedTopos B S hS Z).O.obj) :
-    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
           (smallEtaleRingedTopos B S hS Z).O ⋙ ModuleCat.restrictScalars.{u} ρ) ⋙
         forget₂ _ AddCommGrpCat.{u} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       moduleUliftAbelianSheaf B S hS Z ⋙ smallEtaleAbelianStalk B S hS z :=
   Functor.whiskerRightLeftIso
     (Stacks.sheafModuleFiberOfCommRingRestrictScalarsForget₂Iso
-      (etaleSitePoint B S hS Z.1 z Z.2) (smallEtaleRingedTopos B S hS Z).O ρ)
+      (etaleSitePoint B S hS Z.obj z Z.property) (smallEtaleRingedTopos B S hS Z).O ρ)
     (abelianFiberStalkUliftIso B S hS Z z)
 
 /-- **The dictionary on the source side, before the direct image.**  The geometric module fibre
 at `z`, forgotten to abelian groups and lifted, is the geometric stalk of the lifted abelian sheaf
 underlying the module. -/
 def moduleFiberStalkIso' :
-    Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.1 z Z.2)
+    Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Z.obj z Z.property)
           (smallEtaleRingedTopos B S hS Z).O ⋙
         forget₂ _ AddCommGrpCat.{u} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       moduleUliftAbelianSheaf B S hS Z ⋙ smallEtaleAbelianStalk B S hS z :=
   (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight
       (Stacks.sheafModuleFiberOfCommRingForget₂Iso
-        (etaleSitePoint B S hS Z.1 z Z.2) (smallEtaleRingedTopos B S hS Z).O)
+        (etaleSitePoint B S hS Z.obj z Z.property) (smallEtaleRingedTopos B S hS Z).O)
       AddCommGrpCat.uliftFunctor.{u + 1, u} ≪≫
     Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Z))
@@ -366,18 +367,19 @@ def moduleFiberStalkIso' :
 /-- The component of `AlgebraicGeometry.Space.moduleFiberStalkIso`, with the identity
 `Stacks.sheafModuleFiberOfCommRingRestrictScalarsForget₂Iso` kept in front. -/
 lemma moduleFiberStalkIso_hom_app {R : Type u} [Ring R]
-    (ρ : R →+* Stacks.ringFiber (etaleSitePoint B S hS Z.1 z Z.2)
-      (smallEtaleRingedTopos B S hS Z).O.obj) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (ρ : R →+* Stacks.ringFiber (etaleSitePoint B S hS Z.obj z Z.property)
+      (smallEtaleRingedTopos B S hS Z).O.obj) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (moduleFiberStalkIso B S hS Z z ρ).hom.app M =
       AddCommGrpCat.uliftFunctor.{u + 1, u}.map
           ((Stacks.sheafModuleFiberOfCommRingRestrictScalarsForget₂Iso
-            (etaleSitePoint B S hS Z.1 z Z.2) (smallEtaleRingedTopos B S hS Z).O ρ).hom.app M) ≫
+            (etaleSitePoint B S hS Z.obj z Z.property) (smallEtaleRingedTopos B S hS Z).O
+                ρ).hom.app M) ≫
         (abelianFiberStalkUliftIso B S hS Z z).hom.app
           ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Z)).obj M) :=
   CategoryTheory.Functor.whiskerRightLeftIso_hom_app _ _ M
 
 /-- The component of `AlgebraicGeometry.Space.moduleFiberStalkIso'`. -/
-lemma moduleFiberStalkIso'_hom_app (M : Modules.{u, u} B S hS Z.1 Z.2) :
+lemma moduleFiberStalkIso'_hom_app (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (moduleFiberStalkIso' B S hS Z z).hom.app M =
       (abelianFiberStalkUliftIso B S hS Z z).hom.app
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Z)).obj M) := by
@@ -389,7 +391,7 @@ end FiberStalk
 
 section Compat
 
-variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj)
   (ω : modulePushforward B S hS f ⋙ moduleUliftAbelianSheaf B S hS X ≅
     moduleUliftAbelianSheaf B S hS Y ⋙ smallEtaleAbelianDirectImage B S hS f)
 
@@ -399,7 +401,7 @@ abelian sheaf, through a given identification `ω` of the two direct images. -/
 def directImageFiberStalkIso :
     (modulePushforward B S hS f ⋙
         Stacks.sheafModuleFiberOfCommRing
-          (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+          (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           (smallEtaleRingedTopos B S hS X).O) ⋙
         forget₂ _ AddCommGrpCat.{u} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       moduleUliftAbelianSheaf B S hS Y ⋙
@@ -414,11 +416,11 @@ def directImageFiberStalkIso :
 
 /-- The component of `AlgebraicGeometry.Space.directImageFiberStalkIso`, with the identity
 `Stacks.sheafModuleFiberOfCommRingForget₂Iso` kept in front. -/
-lemma directImageFiberStalkIso_hom_app (M : Modules.{u, u} B S hS Y.1 Y.2) :
+lemma directImageFiberStalkIso_hom_app (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (directImageFiberStalkIso B S hS f y ω).hom.app M =
       AddCommGrpCat.uliftFunctor.{u + 1, u}.map
           ((Stacks.sheafModuleFiberOfCommRingForget₂Iso
-            (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+            (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
             (smallEtaleRingedTopos B S hS X).O).hom.app ((modulePushforward B S hS f).obj M)) ≫
         (abelianFiberStalkUliftIso B S hS X (geometricPointMap f.hom y)).hom.app
           ((modulePushforward B S hS f ⋙
@@ -431,18 +433,18 @@ lemma directImageFiberStalkIso_hom_app (M : Modules.{u, u} B S hS Y.1 Y.2) :
 identity isomorphisms `Stacks.sheafModuleFiberOfCommRingForget₂Iso` and
 `Stacks.sheafModuleFiberOfCommRingRestrictScalarsForget₂Iso`) as a map between the fibres of the
 underlying abelian sheaves. -/
-def directImageFiberAbMap (M : Modules.{u, u} B S hS Y.1 Y.2) :
-    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).sheafFiber.obj
+def directImageFiberAbMap (M : Modules.{u, u} B S hS Y.obj Y.property) :
+    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).sheafFiber.obj
         ((modulePushforward B S hS f ⋙
           SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M) ⟶
-      (etaleSitePoint B S hS Y.1 y Y.2).sheafFiber.obj
+      (etaleSitePoint B S hS Y.obj y Y.property).sheafFiber.obj
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M) :=
   (Stacks.sheafModuleFiberOfCommRingForget₂Iso
-      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
       (smallEtaleRingedTopos B S hS X).O).inv.app ((modulePushforward B S hS f).obj M) ≫
     (forget₂ _ AddCommGrpCat.{u}).map ((directImageFiberMap B S hS f y).app M) ≫
     (Stacks.sheafModuleFiberOfCommRingRestrictScalarsForget₂Iso
-      (etaleSitePoint B S hS Y.1 y Y.2) (smallEtaleRingedTopos B S hS Y).O
+      (etaleSitePoint B S hS Y.obj y Y.property) (smallEtaleRingedTopos B S hS Y).O
       (smallEtaleStalkPullbackRingMap B S hS f y)).hom.app M
 
 /-- **The dictionary carries `θ` to the stalk comparison, on abelian fibres, from two germ
@@ -451,27 +453,27 @@ the germ at `w` of `ψ t`, for every chart lift `(W, w, h)` of `u`, and the lift
 restriction along `h` of the section `ω t`, read on `W` through the counit of the comparison
 equivalence, then `θ` is carried to the stalk comparison.  The abelian side is
 `AlgebraicGeometry.Space.smallEtaleAbelianDirectImageStalkMap_germ`. -/
-theorem directImageFiberAbMap_compat_of_germ (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (ψ : ∀ (U : SmallEtale B S hS X.1) (W : SmallEtale B S hS Y.1)
+theorem directImageFiberAbMap_compat_of_germ (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (ψ : ∀ (U : SmallEtale B S hS X.obj) (W : SmallEtale B S hS Y.obj)
       (_ : (comparisonFunctor B S hS Y).obj W ⟶
         (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U)),
       ((modulePushforward B S hS f ⋙
         SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M).obj.obj (op U) ⟶
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M).obj.obj (op W))
-    (hB : ∀ (U : SmallEtale B S hS X.1)
-      (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
-      (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
+    (hB : ∀ (U : SmallEtale B S hS X.obj)
+      (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
+      (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
       (h : (comparisonFunctor B S hS Y).obj W ⟶
         (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
       (_ : (spacesEtaleSitePoint y).fiber.map h w =
         (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u),
-      (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
+      (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
           ((modulePushforward B S hS f ⋙
             SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M).obj ≫
         directImageFiberAbMap B S hS f y M =
-      ψ U W h ≫ (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w
+      ψ U W h ≫ (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M).obj)
-    (hC : ∀ (U : SmallEtale B S hS X.1) (W : SmallEtale B S hS Y.1)
+    (hC : ∀ (U : SmallEtale B S hS X.obj) (W : SmallEtale B S hS Y.obj)
       (h : (comparisonFunctor B S hS Y).obj W ⟶
         (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U)),
       AddCommGrpCat.uliftFunctor.{u + 1, u}.map (ψ U W h) =
@@ -490,7 +492,7 @@ theorem directImageFiberAbMap_compat_of_germ (M : Modules.{u, u} B S hS Y.1 Y.2)
         (smallEtaleAbelianDirectImageStalkMap B S hS f y).app
           ((moduleUliftAbelianSheaf B S hS Y).obj M) := by
   refine Stacks.sheafFiber_map_hom_ext AddCommGrpCat.uliftFunctor.{u + 1, u}
-    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
     ((modulePushforward B S hS f ⋙
       SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M) (fun U u ↦ ?_)
   exact (exists_chart_lift B S hS f y U u).elim fun W hW ↦ hW.elim fun w hw' ↦ hw'.elim
@@ -510,35 +512,35 @@ theorem directImageFiberAbMap_compat_of_germ (M : Modules.{u, u} B S hS Y.1 Y.2)
       -- the abelian side: the germ formula at `x̄`, naturality, and the abelian germ formula
       have hA := smallEtaleAbelianDirectImageStalkMap_germ B S hS f y
         ((moduleUliftAbelianSheaf B S hS Y).obj M) U u W w h hw
-      have n1 := (etaleSitePointStalkFunctorIso B S hS X.1 (geometricPointMap f.hom y)
-        X.2).hom.naturality_assoc
-          ((sheafToPresheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).map
+      have n1 := (etaleSitePointStalkFunctorIso B S hS X.obj (geometricPointMap f.hom y)
+        X.property).hom.naturality_assoc
+          ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).map
             (ω.hom.app M))
           ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app
             ((moduleUliftAbelianSheaf B S hS Y).obj M))
       have n2 := GrothendieckTopology.Point.toPresheafFiber_naturality_assoc
-          (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
-          ((sheafToPresheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1}).map
+          (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
+          ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1}).map
             (ω.hom.app M)) U u
-          ((etaleSitePointStalkFunctorIso B S hS X.1 (geometricPointMap f.hom y) X.2).hom.app
+          ((etaleSitePointStalkFunctorIso B S hS X.obj (geometricPointMap f.hom y)
+              X.property).hom.app
               ((smallEtaleAbelianDirectImage B S hS f).obj
                 ((moduleUliftAbelianSheaf B S hS Y).obj M)).obj ≫
             (smallEtaleAbelianDirectImageStalkMap B S hS f y).app
               ((moduleUliftAbelianSheaf B S hS Y).obj M))
-      have l2 := ((uliftFunctor_map_toPresheafFiber_abelianFiberStalkUliftIso_hom_assoc B S hS X
+      have l2 := (uliftFunctor_map_toPresheafFiber_abelianFiberStalkUliftIso_hom_assoc B S hS X
         (geometricPointMap f.hom y)
         ((modulePushforward B S hS f ⋙
           SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M) U u _).trans
-        (Category.assoc _ _ _)).trans
-        ((congrArg (fun k ↦ (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y)
-          X.2).toPresheafFiber U u _ ≫ k) n1.symm).trans
+        ((congrArg (fun k ↦ (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y)
+          X.property).toPresheafFiber U u _ ≫ k) n1.symm).trans
         (n2.trans (congrArg (fun k ↦ (ω.hom.app M).hom.app (op U) ≫ k) hA)))
       exact l1.trans l2.symm
 
 /-- **The dictionary carries `θ` to the stalk comparison.**  The square of
 `AlgebraicGeometry.Space.isPullback_directImageFiberMap_of_compat` at `M`, from its form on
 abelian fibres. -/
-theorem directImageFiberMap_compat (M : Modules.{u, u} B S hS Y.1 Y.2)
+theorem directImageFiberMap_compat (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hM : AddCommGrpCat.uliftFunctor.{u + 1, u}.map (directImageFiberAbMap B S hS f y M) ≫
         (abelianFiberStalkUliftIso B S hS Y y).hom.app
           ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M) =
@@ -558,11 +560,11 @@ theorem directImageFiberMap_compat (M : Modules.{u, u} B S hS Y.1 Y.2)
   have key := (AddCommGrpCat.uliftFunctor.{u + 1, u}.map_comp _ _).symm.trans
     ((congrArg AddCommGrpCat.uliftFunctor.{u + 1, u}.map
       (Iso.hom_inv_id_app_assoc (Stacks.sheafModuleFiberOfCommRingForget₂Iso
-        (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
         (smallEtaleRingedTopos B S hS X).O) ((modulePushforward B S hS f).obj M)
         ((forget₂ _ AddCommGrpCat.{u}).map ((directImageFiberMap B S hS f y).app M) ≫
           (Stacks.sheafModuleFiberOfCommRingRestrictScalarsForget₂Iso
-            (etaleSitePoint B S hS Y.1 y Y.2) (smallEtaleRingedTopos B S hS Y).O
+            (etaleSitePoint B S hS Y.obj y Y.property) (smallEtaleRingedTopos B S hS Y).O
             (smallEtaleStalkPullbackRingMap B S hS f y)).hom.app M))).trans
       (AddCommGrpCat.uliftFunctor.{u + 1, u}.map_comp _ _))
   exact ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ _) key.symm)).trans
@@ -575,6 +577,14 @@ end Compat
 
 section Omega
 
+/-- The restriction equivalence of Stacks 03G1 at lifted abelian coefficients, as an instance
+(instance search for it times out). -/
+local instance (priority := high) isEquivalence_comparisonPushforward_dictionary
+    (Y : AlgebraicSpaces B S hS) :
+    ((comparisonFunctor B S hS Y).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
+      (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).IsEquivalence :=
+  (smallEtaleAbelianSheafComparisonEquiv B S hS Y).isEquivalence_functor
+
 /-- The abelian sheaf on the spaces-étale site underlying an `𝒪_Y`-module, with its coefficients
 lifted, is the inverse of the comparison equivalence of Stacks 03G1 (at `u + 1`) applied to the
 lifted abelian sheaf underlying the module: `CategoryTheory.Functor.sheafComposeTransposeIso` at
@@ -583,10 +593,10 @@ def moduleSpacesUliftTransposeIso (Y : AlgebraicSpaces B S hS) :
     moduleSpacesAbelianSheaf B S hS Y ⋙
         sheafCompose (SpacesEtale.topology B S hS Y) AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y) ⋙
-        sheafCompose (SmallEtale.topology B S hS Y.1) AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
+        sheafCompose (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
         ((comparisonFunctor B S hS Y).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).inv :=
-  Functor.sheafComposeTransposeIso (SmallEtale.topology B S hS Y.1)
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).inv :=
+  Functor.sheafComposeTransposeIso (SmallEtale.topology B S hS Y.obj)
     (SpacesEtale.topology B S hS Y) (comparisonFunctor B S hS Y)
     AddCommGrpCat.uliftFunctor.{u + 1, u} (moduleSpacesAbelianSheaf B S hS Y)
     (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y))
@@ -606,17 +616,18 @@ def modulePushforwardUliftAbelianSheafIso :
       moduleUliftAbelianSheaf B S hS Y ⋙ smallEtaleAbelianDirectImage B S hS f :=
   (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (modulePushforwardSpacesAbelianSheafIso B S hS f)
-      (sheafCompose (SmallEtale.topology B S hS X.1) AddCommGrpCat.uliftFunctor.{u + 1, u}) ≪≫
+      (sheafCompose (SmallEtale.topology B S hS X.obj) AddCommGrpCat.uliftFunctor.{u + 1, u}) ≪≫
     Functor.isoWhiskerRight (moduleSpacesUliftTransposeIso B S hS Y)
       ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u + 1}
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
         (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))
 
 /-- The component of `AlgebraicGeometry.Space.modulePushforwardUliftAbelianSheafIso` on the
 sections over a chart `U` of `X`. -/
-lemma modulePushforwardUliftAbelianSheafIso_hom_app_hom_app (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : SmallEtale B S hS X.1) :
+lemma modulePushforwardUliftAbelianSheafIso_hom_app_hom_app (M : Modules.{u, u} B S hS Y.obj
+    Y.property)
+    (U : SmallEtale B S hS X.obj) :
     ((modulePushforwardUliftAbelianSheafIso B S hS f).hom.app M).hom.app (op U) =
       AddCommGrpCat.uliftFunctor.{u + 1, u}.map
           (((modulePushforwardSpacesAbelianSheafIso B S hS f).hom.app M).hom.app (op U)) ≫
@@ -626,19 +637,20 @@ lemma modulePushforwardUliftAbelianSheafIso_hom_app_hom_app (M : Modules.{u, u} 
 
 /-- The restriction along `h : W ⟶ U ×_X Y` of the spaces-étale abelian sheaf of `M`, typed
 between the sections over `U` of its direct image and the sections over `W` of its restriction. -/
-def directImageRestrictionMap (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
-    (W : SmallEtale B S hS Y.1)
+def directImageRestrictionMap (M : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S
+    hS X.obj)
+    (W : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U)) :
     ((moduleSpacesAbelianSheaf B S hS Y ⋙
         (spacesBaseChange B S hS f).functor.sheafPushforwardContinuous AddCommGrpCat.{u}
           (SpacesEtale.topology B S hS X) (SpacesEtale.topology B S hS Y) ⋙
         (comparisonFunctor B S hS X).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj M).obj.obj
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj M).obj.obj
         (op U) ⟶
       ((moduleSpacesAbelianSheaf B S hS Y ⋙
         (comparisonFunctor B S hS Y).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)).obj M).obj.obj
+          (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)).obj M).obj.obj
         (op W) :=
   ((moduleSpacesAbelianSheaf B S hS Y).obj M).obj.map h.op
 
@@ -646,8 +658,8 @@ def directImageRestrictionMap (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtal
 a section of the spaces-étale abelian sheaf of `M` over `U ×_X Y`; restricted along
 `h : W ⟶ U ×_X Y` and read on `W` through the counit of the comparison equivalence, it is a
 section of `M` over `W`. -/
-def directImageSectionMap (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
-    (W : SmallEtale B S hS Y.1)
+def directImageSectionMap (M : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj)
+    (W : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U)) :
     ((modulePushforward B S hS f ⋙ SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj
@@ -661,8 +673,8 @@ def directImageSectionMap (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B 
 restriction along `h` and the counit of the comparison equivalence: naturality of
 `AlgebraicGeometry.Space.moduleSpacesUliftTransposeIso` along `h`, and
 `CategoryTheory.Functor.sheafPushforwardContinuous_map_sheafComposeTransposeIso_hom_app_comp`. -/
-lemma uliftFunctor_map_directImageSectionMap (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : SmallEtale B S hS X.1) (W : SmallEtale B S hS Y.1)
+lemma uliftFunctor_map_directImageSectionMap (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : SmallEtale B S hS X.obj) (W : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U)) :
     AddCommGrpCat.uliftFunctor.{u + 1, u}.map (directImageSectionMap B S hS f M U W h) =
@@ -679,7 +691,7 @@ lemma uliftFunctor_map_directImageSectionMap (M : Modules.{u, u} B S hS Y.1 Y.2)
           ((moduleUliftAbelianSheaf B S hS Y).obj M)).hom.app (op W) :=
     (congrArg (fun k ↦ k.hom.app (op W))
       (Functor.sheafPushforwardContinuous_map_sheafComposeTransposeIso_hom_app_comp
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
         (comparisonFunctor B S hS Y) AddCommGrpCat.uliftFunctor.{u + 1, u}
         (moduleSpacesAbelianSheaf B S hS Y)
         (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y))
@@ -702,35 +714,36 @@ lemma uliftFunctor_map_directImageSectionMap (M : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-- The germ of a section of `f_*M`, then `θ` on abelian fibres: the identity isomorphisms
 around `θ` are the identity on elements. -/
-lemma directImageFiberAbMap_toPresheafFiber_apply (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
-    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
+lemma directImageFiberAbMap_toPresheafFiber_apply (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj)
+    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
     (t : ((modulePushforward B S hS f ⋙
           SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M).obj.obj (op U)) :
     directImageFiberAbMap B S hS f y M
-        ((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
+        ((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
           ((modulePushforward B S hS f ⋙
             SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M).obj t) =
       ((directImageFiberMap B S hS f y).app M).hom
-        (Stacks.toPresheafModuleFiber (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+        (Stacks.toPresheafModuleFiber
+            (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
           ((modulePushforward B S hS f).obj M).val U u t) :=
   rfl
 
 /-- The germ map of the sheaf of modules `M` is the germ map of its underlying abelian sheaf. -/
-lemma toPresheafModuleFiber_eq_toPresheafFiber (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
+lemma toPresheafModuleFiber_eq_toPresheafFiber (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
     (x : ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M).obj.obj (op W)) :
-    Stacks.toPresheafModuleFiber (etaleSitePoint B S hS Y.1 y Y.2) M.val W w x =
-      (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w
+    Stacks.toPresheafModuleFiber (etaleSitePoint B S hS Y.obj y Y.property) M.val W w x =
+      (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M).obj x :=
   rfl
 
 /-- The restriction maps of `AlgebraicGeometry.Space.moduleSpacesAbelianSheaf`, on elements, are
 those of the inverse comparison equivalence applied to the sheaf of sets underlying the module. -/
-lemma moduleSpacesAbelianSheaf_obj_map_apply (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : SmallEtale B S hS X.1)
-    (W : SmallEtale B S hS Y.1)
+lemma moduleSpacesAbelianSheaf_obj_map_apply (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : SmallEtale B S hS X.obj)
+    (W : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (z : ((moduleSpacesAbelianSheaf B S hS Y).obj M).obj.obj
@@ -747,9 +760,9 @@ lemma moduleSpacesAbelianSheaf_obj_map_apply (M : Modules.{u, u} B S hS Y.1 Y.2)
 `AlgebraicGeometry.Space.modulePushforwardSpacesAbelianSheafIso` is the identity on sections, and
 `AlgebraicGeometry.Space.moduleSpacesAbelianSheafRestrictionIso` is the counit of the comparison
 equivalence on sections. -/
-lemma counit_inverse_map_apply_eq (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (U : SmallEtale B S hS X.1)
-    (W : SmallEtale B S hS Y.1)
+lemma counit_inverse_map_apply_eq (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (U : SmallEtale B S hS X.obj)
+    (W : SmallEtale B S hS Y.obj)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (t : ((modulePushforward B S hS f).obj M).val.obj (op U)) :
@@ -772,10 +785,10 @@ lemma counit_inverse_map_apply_eq (M : Modules.{u, u} B S hS Y.1 Y.2)
         (((modulePushforwardSpacesAbelianSheafIso B S hS f).hom.app M).hom.app (op U) t))).symm)
 
 /-- The germ formula of `θ` on abelian fibres, on elements. -/
-lemma directImageFiberAbMap_toPresheafFiber_apply_eq (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
-    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
-    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
+lemma directImageFiberAbMap_toPresheafFiber_apply_eq (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj)
+    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
+    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (hw : (spacesEtaleSitePoint y).fiber.map h w =
@@ -783,17 +796,18 @@ lemma directImageFiberAbMap_toPresheafFiber_apply_eq (y : GeometricPoint B S hS 
     (t : ((modulePushforward B S hS f ⋙
           SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M).obj.obj (op U)) :
     directImageFiberAbMap B S hS f y M
-        ((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
+        ((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
           ((modulePushforward B S hS f ⋙
             SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M).obj t) =
-      (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w
+      (etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M).obj
         (((moduleSpacesAbelianSheafRestrictionIso B S hS Y).hom.app M).hom.app (op W)
           (directImageRestrictionMap B S hS f M U W h
             (((modulePushforwardSpacesAbelianSheafIso B S hS f).hom.app M).hom.app (op U) t))) :=
   (directImageFiberAbMap_toPresheafFiber_apply B S hS f y M U u t).trans
       ((directImageFiberMap_germ B S hS f y M U u W w h hw t).trans
-        ((congrArg (Stacks.toPresheafModuleFiber (etaleSitePoint B S hS Y.1 y Y.2) M.val W w)
+        ((congrArg
+            (Stacks.toPresheafModuleFiber (etaleSitePoint B S hS Y.obj y Y.property) M.val W w)
           (counit_inverse_map_apply_eq B S hS f M U W h t)).trans
           (toPresheafModuleFiber_eq_toPresheafFiber B S hS y M W w _)))
 
@@ -803,29 +817,30 @@ of `u`: `AlgebraicGeometry.Space.directImageFiberMap_germ`, with `ψ` read on se
 `AlgebraicGeometry.Space.counit_inverse_map_apply_eq`.  The three maps composing `ψ` are passed
 to `AddCommGrpCat.comp_eq_comp_comp_comp_of_apply` as opaque morphisms, so that no element of a
 composite of them is ever computed. -/
-lemma toPresheafFiber_directImageFiberAbMap (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
-    (u : (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).fiber.obj U)
-    (W : SmallEtale B S hS Y.1) (w : (etaleSitePoint B S hS Y.1 y Y.2).fiber.obj W)
+lemma toPresheafFiber_directImageFiberAbMap (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj)
+    (u : (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).fiber.obj U)
+    (W : SmallEtale B S hS Y.obj) (w : (etaleSitePoint B S hS Y.obj y Y.property).fiber.obj W)
     (h : (comparisonFunctor B S hS Y).obj W ⟶
       (spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS X).obj U))
     (hw : (spacesEtaleSitePoint y).fiber.map h w =
       (spacesBaseChangeFiberIso B S hS f y).inv.app ((comparisonFunctor B S hS X).obj U) u) :
-    (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
+    (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
           ((modulePushforward B S hS f ⋙
             SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj M).obj ≫
         directImageFiberAbMap B S hS f y M =
-      directImageSectionMap B S hS f M U W h ≫ (etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w
+      directImageSectionMap B S hS f M U W h ≫ (etaleSitePoint B S hS Y.obj y
+          Y.property).toPresheafFiber W w
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M).obj :=
   AddCommGrpCat.comp_eq_comp_comp_comp_of_apply
-    ((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).toPresheafFiber U u
+    ((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).toPresheafFiber U u
       ((modulePushforward B S hS f ⋙ SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X)).obj
         M).obj)
     (directImageFiberAbMap B S hS f y M)
     (((modulePushforwardSpacesAbelianSheafIso B S hS f).hom.app M).hom.app (op U))
     (directImageRestrictionMap B S hS f M U W h)
     (((moduleSpacesAbelianSheafRestrictionIso B S hS Y).hom.app M).hom.app (op W))
-    ((etaleSitePoint B S hS Y.1 y Y.2).toPresheafFiber W w
+    ((etaleSitePoint B S hS Y.obj y Y.property).toPresheafFiber W w
       ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M).obj)
     (directImageFiberAbMap_toPresheafFiber_apply_eq B S hS f y M U u W w h hw)
 
@@ -836,8 +851,8 @@ morphism `f : Y ⟶ X`, geometric point `ȳ` of `Y` and `𝒪_Y`-module `M`, the
 `AlgebraicGeometry.Space.moduleFiberStalkIso` carry
 `θ = AlgebraicGeometry.Space.directImageFiberMap` to
 `AlgebraicGeometry.Space.smallEtaleAbelianDirectImageStalkMap`. -/
-theorem directImageFiberMap_compat_ulift (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem directImageFiberMap_compat_ulift (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (forget₂ _ AddCommGrpCat.{u} ⋙ AddCommGrpCat.uliftFunctor.{u + 1, u}).map
         ((directImageFiberMap B S hS f y).app M) ≫
       (moduleFiberStalkIso B S hS Y y (smallEtaleStalkPullbackRingMap B S hS f y)).hom.app M =
@@ -868,15 +883,15 @@ of the unit `G ⟶ j'_*j'^*G` of the module adjunction along `j' = D.openImmersi
 
 This is `AlgebraicGeometry.Space.FormalGlueingSituation.isPullback_directImageFiberMap_of_compat`
 with its dictionary supplied by `AlgebraicGeometry.Space.directImageFiberMap_compat_ulift`. -/
-theorem isPullback_directImageFiberMap (y : GeometricPoint B S hS D.spaceY.1)
-    (G : Modules.{u, u} B S hS D.spaceY.1 D.spaceY.2) :
+theorem isPullback_directImageFiberMap (y : GeometricPoint B S hS D.spaceY.obj)
+    (G : Modules.{u, u} B S hS D.spaceY.obj D.spaceY.property) :
     IsPullback ((directImageFiberMap B S hS D.ambientMorphism y).app G)
       ((modulePushforward B S hS D.ambientMorphism ⋙
           Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS D.spaceX.1 (geometricPointMap D.ambientMorphism.hom y)
-              D.spaceX.2) (smallEtaleRingedTopos B S hS D.spaceX).O).map
+            (etaleSitePoint B S hS D.spaceX.obj (geometricPointMap D.ambientMorphism.hom y)
+              D.spaceX.property) (smallEtaleRingedTopos B S hS D.spaceX).O).map
         ((modulePullbackAdjunction B S hS D.openImmersionOver).unit.app G))
-      ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.1 y D.spaceY.2)
+      ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS D.spaceY.obj y D.spaceY.property)
             (smallEtaleRingedTopos B S hS D.spaceY).O ⋙
           ModuleCat.restrictScalars (smallEtaleStalkPullbackRingMap B S hS D.ambientMorphism y)).map
         ((modulePullbackAdjunction B S hS D.openImmersionOver).unit.app G))

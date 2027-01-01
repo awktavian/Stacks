@@ -78,6 +78,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
     (ρ.mapCoeff g).app X m = g.val.app X (ρ.app X m) :=
   rfl
 
+omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The descent of a pushed-forward restriction datum is the descent followed by `g`. -/
 theorem conormalDesc_mapCoeff [Presheaf.IsLocallySurjective J φ.hom]
     (ρ : IdealRestriction.{u, u, u, u} φ G) (g : G ⟶ G') :
@@ -139,7 +140,7 @@ theorem presentedExtClass_comp_eq (hu : u ≫ α₂ = α₁)
       E₁ E₂ u ≫ P₂.lift = P₁.lift ≫ θ)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
       P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = g.val.app V (P₁.ideal.app V y)) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = g.val.app V (P₁.ideal.app V y)) :
     P₁.presentedExtClass ≫ ((DerivedCategory.singleFunctor _ 0).map g)⟦(1 : ℤ)⟧' =
       DerivedCategory.Q.map (presentationNaiveCotangentComplexMap.{u, u, u, u}
           (Opens.grothendieckTopology X.carrier) (inverseImageBaseRing f) E₁ E₂ u X.sheaf
@@ -159,8 +160,8 @@ theorem presentedExtClass_comp_eq (hu : u ≫ α₂ = α₁)
         (P₂.idealRestriction_app V _).trans
           ((congrArg (P₂.ideal.app V) (Subtype.ext
             (congrArg (fun t : freeAlgebraSheaf (Opens.grothendieckTopology X.carrier)
-              (inverseImageBaseRing f) E₁ ⟶ P₂.sheaf ↦ (t.hom.app V).hom h.1) hlift))).trans
-            (hideal V ⟨(P₁.lift.hom.app V).hom h.1, P₁.lift_mem_kernelIdeal V h⟩))))
+              (inverseImageBaseRing f) E₁ ⟶ P₂.sheaf ↦ (t.hom.app V).hom h.val) hlift))).trans
+            (hideal V ⟨(P₁.lift.hom.app V).hom h.val, P₁.lift_mem_kernelIdeal V h⟩))))
 
 /-- The class of a presented square-zero extension is natural in the coefficient module. Let
 `u : ℰ₁ ⟶ ℰ₂` be a morphism of families of generators with `u ≫ α₂ = α₁`, and let
@@ -174,7 +175,7 @@ theorem extClass_comp_eq_extClass (hu : u ≫ α₂ = α₁)
       E₁ E₂ u ≫ P₂.lift = P₁.lift ≫ θ)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P₁.reduction.hom V)),
       P₂.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P₁.reduction.hom P₂.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = g.val.app V (P₁.ideal.app V y)) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = g.val.app V (P₁.ideal.app V y)) :
     P₁.extClass ≫ ((DerivedCategory.singleFunctor _ 0).map g)⟦(1 : ℤ)⟧' = P₂.extClass := by
   have hcomp : DerivedCategory.Q.map (presentationNaiveCotangentComplexMap.{u, u, u, u}
           (Opens.grothendieckTopology X.carrier) (inverseImageBaseRing f) E₁ E₂ u X.sheaf
@@ -192,7 +193,7 @@ theorem extClass_comp_eq_extClass (hu : u ≫ α₂ = α₁)
       ← (naiveCotangentIso f E₂ α₂).hom_inv_id, Category.assoc,
       ← Category.assoc _ _ (naiveCotangentIso f E₂ α₂).inv, hcomp,
       (naiveCotangentIso f E₁ α₁).inv_hom_id_assoc]
-  show ((naiveCotangentIso f E₁ α₁).inv ≫ P₁.presentedExtClass) ≫ _ =
+  change ((naiveCotangentIso f E₁ α₁).inv ≫ P₁.presentedExtClass) ≫ _ =
     (naiveCotangentIso f E₂ α₂).inv ≫ P₂.presentedExtClass
   refine (Category.assoc _ _ _).trans ?_
   refine (congrArg (fun t ↦ (naiveCotangentIso f E₁ α₁).inv ≫ t)
@@ -225,7 +226,7 @@ theorem extClass_comp_eq_extClass_of_hom (P : AlgebraSquareZeroExtension f G)
     (hred : θ ≫ P'.reduction = P.reduction)
     (hideal : ∀ (V : (Opens X.carrier)ᵒᵖ) (y : ↥(kernelIdeal P.reduction.hom V)),
       P'.ideal.app V ⟨θ.hom.app V y, kernelIdeal_le_comap P.reduction.hom P'.reduction.hom
-        θ.hom (hom_of_comp_eq hred) V y.2⟩ = g.val.app V (P.ideal.app V y)) :
+        θ.hom (hom_of_comp_eq hred) V y.property⟩ = g.val.app V (P.ideal.app V y)) :
     P.toPresented.extClass ≫ ((DerivedCategory.singleFunctor _ 0).map g)⟦(1 : ℤ)⟧' =
       P'.toPresented.extClass := by
   have hlift : Functor.whiskerRight θ.hom (forget CommRingCat.{u}) ≫

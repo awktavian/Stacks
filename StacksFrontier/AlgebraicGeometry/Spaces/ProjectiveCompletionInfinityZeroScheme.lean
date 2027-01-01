@@ -44,22 +44,23 @@ attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSit
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
 
 /-- **The hyperplane at infinity is a closed immersion.** -/
 theorem isClosedImmersion_projectiveCompletionInfinityImmersion :
     IsClosedImmersion B S hS (projectiveCompletionInfinityImmersion E hr).hom :=
-  @isClosedImmersion_projectiveBundleMapOfSplitEpi B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @isClosedImmersion_projectiveBundleMapOfSplitEpi B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite
 
 /-- The section `s` of `(0, 1)` is the hyperplane section of the inclusion `𝒪_X ⟶ ℰ ⊕ 𝒪_X`. -/
 theorem projectiveCompletionSectionHom_eq :
     projectiveCompletionSectionHom E hr =
-      @projectiveBundleSectionHom B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
-        (isFiniteLocallyFreeOnSite_addUnit hr) (addUnitInr X.2 E) := by
+      @projectiveBundleSectionHom B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
+        (isFiniteLocallyFreeOnSite_addUnit hr) (addUnitInr X.property E) := by
   unfold projectiveCompletionSectionHom projectiveBundleSectionHom
   with_reducible rfl
 
@@ -67,8 +68,8 @@ theorem projectiveCompletionSectionHom_eq :
 `𝒪_X ⟶ ℰ ⊕ 𝒪_X`. -/
 theorem projectiveCompletionSection_eq :
     projectiveCompletionSection E hr =
-      @projectiveBundleSection B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
-        (isFiniteLocallyFreeOnSite_addUnit hr) (addUnitInr X.2 E) := by
+      @projectiveBundleSection B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
+        (isFiniteLocallyFreeOnSite_addUnit hr) (addUnitInr X.property E) := by
   unfold projectiveCompletionSection projectiveBundleSection
   rw [projectiveCompletionSectionHom_eq]
 
@@ -77,16 +78,19 @@ of the section `s` of `(0, 1)`**, as subfunctors of `P`. -/
 theorem range_projectiveCompletionInfinityImmersion_eq_zeroScheme :
     Subfunctor.range (projectiveCompletionInfinityImmersion E hr).hom =
       (zeroScheme B S hS (projectiveCompletion E hr) (projectiveCompletionTwist E hr).obj
-        (projectiveCompletionSection E hr)).1 := by
+        (projectiveCompletionSection E hr)).val := by
   have hsplit :
-      addUnitSnd X.2 E ≫ addUnitInr X.2 E + biprod.fst ≫ biprod.inl = 𝟙 (addUnit X.2 E) := by
+      addUnitSnd X.property E ≫ addUnitInr X.property E + biprod.fst ≫ biprod.inl = 𝟙 (addUnit
+          X.property E) := by
     rw [add_comm]
     exact biprod.total
   rw [projectiveCompletionSection_eq]
-  exact @range_projectiveBundleMapOfSplitEpi_eq_zeroScheme B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  exact @range_projectiveBundleMapOfSplitEpi_eq_zeroScheme B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
-    hr.isFiniteLocallyFreeOnSite (addUnitInr X.2 E) (addUnitSnd X.2 E) hsplit biprod.inr_fst
+    hr.isFiniteLocallyFreeOnSite (addUnitInr X.property E) (addUnitSnd X.property
+        E) hsplit biprod.inr_fst
 
 end AlgebraicGeometry.Space
 

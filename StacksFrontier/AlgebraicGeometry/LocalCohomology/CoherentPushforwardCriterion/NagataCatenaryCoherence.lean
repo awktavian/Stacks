@@ -129,13 +129,13 @@ theorem isFinite_fromNormalization_fromSpecResidueField {X : Scheme.{u}} (x : X)
     (hX : IsNagataScheme X) : IsFinite (X.fromSpecResidueField x).fromNormalization := by
   refine isFinite_fromNormalization (X.fromSpecResidueField x) hX
     (fun U _ => finite_irreducibleComponents_of_subsingleton _) fun y => ?_
-  let := ((X.fromSpecResidueField x).residueFieldMap y.1).hom.toAlgebra
-  have : Algebra.EssFiniteType (X.residueField ((X.fromSpecResidueField x).base y.1))
-      ((Spec (X.residueField x)).residueField y.1) := by
+  let := ((X.fromSpecResidueField x).residueFieldMap y.val).hom.toAlgebra
+  have : Algebra.EssFiniteType (X.residueField ((X.fromSpecResidueField x).base y.val))
+      ((Spec (X.residueField x)).residueField y.val) := by
     rw [← RingHom.essFiniteType_algebraMap, RingHom.algebraMap_toAlgebra]
     exact (RingHom.FiniteType.of_surjective _
       (AlgebraicGeometry.surjective_residueFieldMap_of_surjectiveOnStalks
-        (X.fromSpecResidueField x) y.1)).essFiniteType
+        (X.fromSpecResidueField x) y.val)).essFiniteType
   exact IntermediateField.fg_top _ _
 
 /-- The `𝒪_X`-module `G = π_*𝒪_Y` of the proof of [Stacks, Tag 0AWA], for `π : Y ⟶ X` the

@@ -91,6 +91,20 @@ namespace AlgebraicGeometry.Space
 
 universe t₀ w₀ v₀ u₀ u
 
+universe w₁ v₁ u₁
+
+/-! Instance search for binary products and the terminal object of sheaves of sets tries the
+default-priority `HasLimit` instances before the low-priority one through `HasLimitsOfShape`,
+and under the current imports those time out; the shortcut instances below go there directly. -/
+
+local instance (priority := high) hasLimit_pair_sheafType {C : Type u₁} [Category.{v₁} C]
+    {J : GrothendieckTopology C} (X Y : Sheaf J (Type w₁)) : HasLimit (pair X Y) :=
+  HasLimitsOfShape.has_limit _
+
+local instance (priority := high) hasLimit_empty_sheafType {C : Type u₁} [Category.{v₁} C]
+    {J : GrothendieckTopology C} : HasLimit (Functor.empty.{0} (Sheaf J (Type w₁))) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Derivations of sheaves of rings as morphisms out of a product -/
 
 section Transport
@@ -224,7 +238,7 @@ theorem homEquiv_structureSharpInverseImageSet (r : Z ⟶ W) :
 /-- Two morphisms out of `𝒪_Z` agree after `r♯ : r^{-1}𝒪_W ⟶ 𝒪_Z` as soon as their direct
 images agree after `r♯ : 𝒪_W ⟶ r_*𝒪_Z`. -/
 theorem structureSharpInverseImage_of_structureSharpSetComp (r : Z ⟶ W)
-    {E : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)}
     (ε ε' : structureSetSheaf B S hS Z ⟶ E)
     (h : structureSharpSet B S hS r ≫ (smallEtaleDirectImage B S hS r).map ε =
       structureSharpSet B S hS r ≫ (smallEtaleDirectImage B S hS r).map ε') :
@@ -239,7 +253,7 @@ theorem structureSharpInverseImage_of_structureSharpSetComp (r : Z ⟶ W)
 /-- The direct images of two morphisms out of `𝒪_Z` agree after `r♯ : 𝒪_W ⟶ r_*𝒪_Z` as soon as
 the morphisms agree after `r♯ : r^{-1}𝒪_W ⟶ 𝒪_Z`. -/
 theorem structureSharpSetComp_of_structureSharpInverseImage (r : Z ⟶ W)
-    {E : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)}
     (ε ε' : structureSetSheaf B S hS Z ⟶ E)
     (h : structureSharpInverseImageSet B S hS r ≫ ε =
       structureSharpInverseImageSet B S hS r ≫ ε') :
@@ -260,7 +274,7 @@ theorem structureSharpSetComp_of_structureSharpInverseImage (r : Z ⟶ W)
 morphism out of `𝒪_Z` is the structure map of `g ≫ k` followed by its direct image of that
 morphism, through the comparison of iterated direct images. -/
 theorem structureSharpSet_comp_map (g : Z ⟶ W) (k : W ⟶ V)
-    {E : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)}
     (ε : structureSetSheaf B S hS Z ⟶ E) :
     structureSharpSet B S hS k ≫ (smallEtaleDirectImage B S hS k).map
         (structureSharpSet B S hS g ≫ (smallEtaleDirectImage B S hS g).map ε) =
@@ -287,7 +301,7 @@ theorem structureSharpSet_comp_map (g : Z ⟶ W) (k : W ⟶ V)
 exactly when their direct images along `g` agree after the structure map of `k` and its direct
 image. -/
 private theorem structureSharpSet_comp_map_eq_iff (g : Z ⟶ W) (k : W ⟶ V)
-    {E : Sheaf (SmallEtale.topology B S hS Z.1) (Type u)}
+    {E : Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)}
     (ε ε' : structureSetSheaf B S hS Z ⟶ E) :
     structureSharpSet B S hS k ≫ (smallEtaleDirectImage B S hS k).map
         (structureSharpSet B S hS g ≫ (smallEtaleDirectImage B S hS g).map ε) =
@@ -308,13 +322,13 @@ variable {X Y X' Y' : AlgebraicSpaces B S hS}
 
 /-- Sections over an étale chart `U` of `X` of the direct image along `f : X' ⟶ X`, as a functor
 on sheaves of sets on the small étale site of `X'`. -/
-noncomputable def smallEtaleDirectImageSections (f : X' ⟶ X) (U : (SmallEtale B S hS X.1)ᵒᵖ) :
-    Sheaf (SmallEtale.topology B S hS X'.1) (Type u) ⥤ Type u :=
-  smallEtaleDirectImage B S hS f ⋙ sectionsFunctor (SmallEtale.topology B S hS X.1) U
+noncomputable def smallEtaleDirectImageSections (f : X' ⟶ X) (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
+    Sheaf (SmallEtale.topology B S hS X'.obj) (Type u) ⥤ Type u :=
+  smallEtaleDirectImage B S hS f ⋙ sectionsFunctor (SmallEtale.topology B S hS X.obj) U
 
 /-- Taking sections over `U` of the direct image along `f` preserves finite products. -/
 instance smallEtaleDirectImageSections_preservesFiniteProducts (f : X' ⟶ X)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     PreservesFiniteProducts (smallEtaleDirectImageSections B S hS f U) := by
   unfold smallEtaleDirectImageSections
   infer_instance
@@ -342,16 +356,16 @@ theorem ringMulHom_comp_universalDerivationHom (p' : X' ⟶ Y') :
 
 /-- The composite `f_*d_{X'/Y'} ∘ f♯` is additive on sections. -/
 theorem pushforwardUniversalDerivationHom_add (f : X' ⟶ X) (p' : X' ⟶ Y')
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (a b : (sectionsFunctor (SmallEtale.topology B S hS X.1) U).obj
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (a b : (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).obj
       (structureSetSheaf B S hS X)) :
-    (sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
         (pushforwardUniversalDerivationHom B S hS f p') (a + b) =
       moduleAddObj (structureRingSheaf B S hS X') (sheafOfDifferentials B S hS p')
         (smallEtaleDirectImageSections B S hS f U)
-        ((sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+        ((sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
           (pushforwardUniversalDerivationHom B S hS f p') a)
-        ((sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+        ((sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
           (pushforwardUniversalDerivationHom B S hS f p') b) :=
   (congrArg ((smallEtaleDirectImageSections B S hS f U).map (universalDerivationHom B S hS p'))
       (_root_.map_add ((structureSharp B S hS f).hom.app U).hom a b)).trans
@@ -361,24 +375,24 @@ theorem pushforwardUniversalDerivationHom_add (f : X' ⟶ X) (p' : X' ⟶ Y')
 
 /-- The composite `f_*d_{X'/Y'} ∘ f♯` satisfies the Leibniz rule on sections. -/
 theorem pushforwardUniversalDerivationHom_mul (f : X' ⟶ X) (p' : X' ⟶ Y')
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (a b : (sectionsFunctor (SmallEtale.topology B S hS X.1) U).obj
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (a b : (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).obj
       (structureSetSheaf B S hS X)) :
-    (sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
         (pushforwardUniversalDerivationHom B S hS f p') (a * b) =
       moduleAddObj (structureRingSheaf B S hS X') (sheafOfDifferentials B S hS p')
         (smallEtaleDirectImageSections B S hS f U)
         (moduleSMulObj (structureRingSheaf B S hS X') (sheafOfDifferentials B S hS p')
           (smallEtaleDirectImageSections B S hS f U)
-          ((sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+          ((sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
             (structureSharpSet B S hS f) a)
-          ((sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+          ((sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
             (pushforwardUniversalDerivationHom B S hS f p') b))
         (moduleSMulObj (structureRingSheaf B S hS X') (sheafOfDifferentials B S hS p')
           (smallEtaleDirectImageSections B S hS f U)
-          ((sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+          ((sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
             (structureSharpSet B S hS f) b)
-          ((sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+          ((sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
             (pushforwardUniversalDerivationHom B S hS f p') a)) :=
   (congrArg ((smallEtaleDirectImageSections B S hS f U).map (universalDerivationHom B S hS p'))
       (_root_.map_mul ((structureSharp B S hS f).hom.app U).hom a b)).trans
@@ -398,10 +412,10 @@ noncomputable def pushforwardZeroDerivationHom (f : X' ⟶ X) (p' : X' ⟶ Y') :
 
 /-- The zero derivation vanishes on sections. -/
 theorem pushforwardZeroDerivationHom_app (f : X' ⟶ X) (p' : X' ⟶ Y')
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (a : (sectionsFunctor (SmallEtale.topology B S hS X.1) U).obj
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (a : (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).obj
       (structureSetSheaf B S hS X)) :
-    (sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
         (pushforwardZeroDerivationHom B S hS f p') a =
       moduleZeroObj (structureRingSheaf B S hS X') (sheafOfDifferentials B S hS p')
         (smallEtaleDirectImageSections B S hS f U) :=
@@ -415,12 +429,12 @@ theorem structureSharpInverseImageSet_comp_universalDerivationHom (p' : X' ⟶ Y
       structureSharpInverseImageSet B S hS p' ≫
         zeroDerivationHom (structureRingSheaf B S hS X') (sheafOfDifferentials B S hS p') := by
   refine hom_ext_sections (fun V s ↦ ?_)
-  rw [(sectionsFunctor (SmallEtale.topology B S hS X'.1) V).map_comp_apply,
-    (sectionsFunctor (SmallEtale.topology B S hS X'.1) V).map_comp_apply]
+  rw [(sectionsFunctor (SmallEtale.topology B S hS X'.obj) V).map_comp_apply,
+    (sectionsFunctor (SmallEtale.topology B S hS X'.obj) V).map_comp_apply]
   refine Eq.trans ((universalDerivation B S hS p').d_app _) ?_
   exact (map_zeroDerivationHom (structureRingSheaf B S hS X')
     (sheafOfDifferentials B S hS p')
-    (sectionsFunctor (SmallEtale.topology B S hS X'.1) V) _).symm
+    (sectionsFunctor (SmallEtale.topology B S hS X'.obj) V) _).symm
 
 /-- **The vanishing clause for the pushed-forward universal derivation, in direct-image form.**
 If a morphism `r : X' ⟶ Y` factors through `p' : X' ⟶ Y'`, then the universal `Y'`-derivation
@@ -463,21 +477,21 @@ theorem structureSharpInverseImageSet_comp_pushforwardUniversalDerivationHom (f 
 /-- **The pushed-forward universal derivation vanishes on the base.**  For a commutative square,
 the composite `f_*d_{X'/Y'} ∘ f♯` kills the image of `p♯ : p^{-1}𝒪_Y ⟶ 𝒪_X`. -/
 theorem pushforwardUniversalDerivationHom_app_eq_zero (f : X' ⟶ X) (p : X ⟶ Y) (p' : X' ⟶ Y')
-    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) (U : (SmallEtale B S hS X.1)ᵒᵖ)
-    (a : (sectionsFunctor (SmallEtale.topology B S hS X.1) U).obj
+    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (a : (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).obj
       ((smallEtaleRingedToposHom B S hS p).toToposHom.inverseImage.obj
         (structureSetSheaf B S hS Y))) :
-    (sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+    (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
         (structureSharpInverseImageSet B S hS p ≫
           pushforwardUniversalDerivationHom B S hS f p') a =
       moduleZeroObj (structureRingSheaf B S hS X') (sheafOfDifferentials B S hS p')
         (smallEtaleDirectImageSections B S hS f U) := by
   refine Eq.trans (congrArg
-    (fun m ↦ (sectionsFunctor (SmallEtale.topology B S hS X.1) U).map m a)
+    (fun m ↦ (sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map m a)
     (structureSharpInverseImageSet_comp_pushforwardUniversalDerivationHom
       B S hS f p p' q hcomm)) ?_
   exact pushforwardZeroDerivationHom_app B S hS f p' U
-    ((sectionsFunctor (SmallEtale.topology B S hS X.1) U).map
+    ((sectionsFunctor (SmallEtale.topology B S hS X.obj) U).map
       (structureSharpInverseImageSet B S hS p) a)
 
 /-- **Stacks 04CX.**  For a commutative square with top edge `f : X' ⟶ X`, the composite
@@ -486,14 +500,15 @@ direct image of the sheaf of differentials of `p'`. -/
 @[stacks 04CX "the composite `f_*d_{X'/Y'} ∘ f♯` is a `Y`-derivation"]
 noncomputable def pushforwardUniversalDerivation (f : X' ⟶ X) (p : X ⟶ Y) (p' : X' ⟶ Y')
     (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) :
-    ((modulePushforward B S hS f).obj (sheafOfDifferentials B S hS p')).val.Derivation'
+    PresheafOfModulesOfCommRing.Derivation'
+      ((modulePushforward B S hS f).obj (sheafOfDifferentials B S hS p')).val
       (structureSharpInverseImage B S hS p).hom where
   d {U} := AddMonoidHom.mk'
     (fun t ↦ (pushforwardUniversalDerivationHom B S hS f p').hom.app U t)
     (pushforwardUniversalDerivationHom_add B S hS f p' U)
   d_mul {U} a b := pushforwardUniversalDerivationHom_mul B S hS f p' U a b
   d_map {_U _V} g x :=
-    (natTrans_app_map_apply (sectionsRestrict (J := SmallEtale.topology B S hS X.1) g)
+    (natTrans_app_map_apply (sectionsRestrict (J := SmallEtale.topology B S hS X.obj) g)
       (pushforwardUniversalDerivationHom B S hS f p') x).symm
   d_app {U} a :=
     pushforwardUniversalDerivationHom_app_eq_zero B S hS f p p' q hcomm U a
@@ -501,7 +516,7 @@ noncomputable def pushforwardUniversalDerivation (f : X' ⟶ X) (p : X ⟶ Y) (p
 /-- The `Y`-derivation of Stacks 04CX is the structure map of `f` followed by the direct image of
 the universal `Y'`-derivation, on local sections. -/
 theorem pushforwardUniversalDerivation_d (f : X' ⟶ X) (p : X ⟶ Y) (p' : X' ⟶ Y')
-    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : (structureRingSheaf B S hS X).obj.obj U) :
     (pushforwardUniversalDerivation B S hS f p p' q hcomm).d t =
       (pushforwardUniversalDerivationHom B S hS f p').hom.app U t :=
@@ -530,7 +545,7 @@ theorem isSheafOfDifferentialsMap_sheafOfDifferentialsMap (f : X' ⟶ X) (p : X 
     (p' : X' ⟶ Y') (q : Y' ⟶ Y) (hcomm : f ≫ p = p' ≫ q) :
     IsSheafOfDifferentialsMap B S hS f p p'
       (sheafOfDifferentialsMap B S hS f p p' q hcomm) := fun _U t ↦
-  PresheafOfModules.Derivation.congr_d
+  PresheafOfModulesOfCommRing.Derivation.congr_d
     ((derivationDirectImageEquiv B S hS f p (sheafOfDifferentials B S hS p')).apply_symm_apply
       (pushforwardUniversalDerivation B S hS f p p' q hcomm))
     t

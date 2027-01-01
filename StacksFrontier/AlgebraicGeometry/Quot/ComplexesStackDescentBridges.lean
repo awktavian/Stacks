@@ -41,11 +41,11 @@ This file proves both from the forms of Stacks 0DLC stated in
 * [Stacks Project, Tag 0DLD](https://stacks.math.columbia.edu/tag/0DLD)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 

@@ -40,7 +40,7 @@ universe u v
 /-- The residue field of a local ring has length one. -/
 private theorem length_quotient_maximalIdeal_eq_one (R : Type*) [CommRing R] [IsLocalRing R] :
     Module.length R (R ⧸ maximalIdeal R) = 1 := by
-  show Module.length R (ResidueField R) = 1
+  change Module.length R (ResidueField R) = 1
   rw [Module.length_eq_of_surjective (M := ResidueField R) (residue_surjective (R := R))]
   simp
 
@@ -213,7 +213,7 @@ public theorem deltaInvariant_henselization
   have : IsLocalHom (algebraMap A Ah) :=
     IsLocalRing.IsHenselization.isLocalHom (R := A) (L := ResidueField A) (Rh := Ah)
   have : IsNoetherianRing Ah :=
-    (IsLocalRing.IsHenselization.isNagataRing (A := A) (Ah := Ah) hA).1
+    (IsLocalRing.IsHenselization.isNagataRing (A := A) (Ah := Ah) hA).isNoetherianRing
   exact deltaInvariant_eq_of_flat_local_baseChange Ah
     (IsLocalRing.IsHenselization.map_maximalIdeal (L := ResidueField A))
     (IsLocalRing.exists_integralClosure_henselization_map A Ah hA hdim)
@@ -232,7 +232,7 @@ public theorem deltaInvariant_strictHenselization
   have : IsLocalHom (algebraMap A Ash) :=
     IsLocalRing.IsHenselization.isLocalHom (R := A) (L := ksep) (Rh := Ash)
   have : IsNoetherianRing Ash :=
-    (IsLocalRing.strictHenselization_isNagataRing (A := A) (Ash := Ash) ksep hA).1
+    (IsLocalRing.strictHenselization_isNagataRing (A := A) (Ash := Ash) ksep hA).isNoetherianRing
   exact deltaInvariant_eq_of_flat_local_baseChange Ash
     (IsLocalRing.IsHenselization.map_maximalIdeal (L := ksep))
     (IsLocalRing.tensorProduct_integralClosure_isIntegralClosure_strictHenselization
@@ -245,7 +245,7 @@ public theorem deltaInvariant_adicCompletion_maximalIdeal
     (A : Type u) [CommRing A] [IsLocalRing A] [IsReduced A]
     (hA : IsNagataRing A) (hdim : ringKrullDim A = 1) :
     Ring.deltaInvariant (AdicCompletion (maximalIdeal A) A) = Ring.deltaInvariant A := by
-  have : IsNoetherianRing A := hA.1
+  have : IsNoetherianRing A := hA.isNoetherianRing
   let B := AdicCompletion (maximalIdeal A) A
   have : IsNoetherianRing B := AdicCompletion.isNoetherianRing (maximalIdeal A)
   have : Module.Flat A B := AdicCompletion.flat_of_isNoetherian (maximalIdeal A)

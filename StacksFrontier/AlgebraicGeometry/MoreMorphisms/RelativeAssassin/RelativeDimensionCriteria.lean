@@ -124,7 +124,7 @@ private theorem isGenericPoint_asFiber (f : X ⟶ S) (t : X)
 private theorem mem_genericPoints_of_isGenericPoint {T : Type*} [TopologicalSpace T] {t : T}
     {C : Set T} (hC : C ∈ irreducibleComponents T) (htC : IsGenericPoint t C) :
     t ∈ genericPoints T := by
-  show closure ({t} : Set T) ∈ irreducibleComponents T
+  change closure ({t} : Set T) ∈ irreducibleComponents T
   rwa [htC.def]
 
 /-- The inclusion of the fibre of a closed subscheme into the fibre of the ambient scheme. -/
@@ -377,15 +377,15 @@ private theorem closure_mem_irreducibleComponents_of_isOpen {T : Type*} [Topolog
   have hDsub : D ⊆ (Subtype.val : V → T) ⁻¹' irreducibleComponent (p : T) := by
     rw [← hpD.def]
     exact closure_minimal (Set.singleton_subset_iff.mpr hpE)
-      (isClosed_irreducibleComponent.preimage continuous_subtype_val)
+      (isClosed_irreducibleComponent.preimage continuous_subtypeVal)
   have hpre : (Subtype.val : V → T) ⁻¹' irreducibleComponent (p : T) = D :=
     Set.Subset.antisymm (hD.2 hirr hDsub) hDsub
   have hclosure := closure_image_preimage_of_isPreirreducible (Subtype.val : V → T)
-    hV.isOpenMap_subtype_val (irreducibleComponent (p : T)) ⟨p, hpE⟩
+    hV.isOpenMap_subtypeVal (irreducibleComponent (p : T)) ⟨p, hpE⟩
     isIrreducible_irreducibleComponent.2 isClosed_irreducibleComponent
   rw [hpre] at hclosure
   have hDimg : closure ((Subtype.val : V → T) '' D) = closure ({(p : T)} : Set T) := by
-    rw [← hpD.def, closure_image_closure continuous_subtype_val, Set.image_singleton]
+    rw [← hpD.def, closure_image_closure continuous_subtypeVal, Set.image_singleton]
   rw [← hDimg, hclosure]
   exact irreducibleComponent_mem_irreducibleComponents _
 
@@ -409,7 +409,7 @@ private theorem exists_mem_genericPoints_specializes (f : X ⟶ S) [LocallyOfFin
   have : Finite (irreducibleComponents V) := NoetherianSpace.finite_irreducibleComponents
   set gp : irreducibleComponents V → f.fiber η := fun D => (genericPoints.ofComponent D : _)
   have hupgrade : ∀ D, gp D ∈ genericPoints (f.fiber η) := fun D =>
-    closure_mem_irreducibleComponents_of_isOpen hVopen D.2
+    closure_mem_irreducibleComponents_of_isOpen hVopen D.property
       (genericPoints.isGenericPoint_ofComponent D)
   have hclosed : IsClosed (⋃ D, closure ({f.fiberι η (gp D)} : Set X)) :=
     isClosed_iUnion_of_finite fun _ => isClosed_closure

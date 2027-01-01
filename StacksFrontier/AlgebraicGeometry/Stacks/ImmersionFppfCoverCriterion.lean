@@ -49,7 +49,8 @@ the library as
 `W ×_𝒴 𝒳` is an algebraic space. In the algebraic-stacks statements the implication (1) `⟹` (2)
 reads representability off clause (1) itself — it is the first conjunct of each notion of
 Stacks 04YL — and the implication (2) `⟹` (1) obtains it from the converse of Stacks 04ZP,
-`AlgebraicGeometry.Stack.AlgebraicStacks.isRepresentableByAlgebraicSpaces_of_isTwoFibreProduct_of_bootstrap`.
+`isRepresentableByAlgebraicSpaces_of_isTwoFibreProduct_of_bootstrap` in the namespace
+`AlgebraicGeometry.Stack.AlgebraicStacks`.
 Representability of `W ⟶ 𝒴` by algebraic spaces is Stacks 045G, the diagonal of `𝒴` being
 representable: `AlgebraicGeometry.Stack.isRepresentableByAlgebraicSpaces_of_isAlgebraicStack`.
 The statements for categories fibred in groupoids, where neither is available, take both as
@@ -121,16 +122,16 @@ abbrev IsSurjectiveFlatLocallyOfFinitePresentation
     {𝒴 𝒲 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
     (g : 𝒲 ⟶ 𝒴) : Prop :=
   ∀ (V : BigFppfOver B S hS)
-    (yv : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+    (yv : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
     (_hyv : yv ⋙ 𝒴.val.p = Over.map V.hom)
-    (F : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B V.left.1 V.left.2 F),
+    (F : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B V.left.obj V.left.property F),
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) 𝒲.val.p 𝒴.val.p yv
         (CatFiberedInGroupoids.homFunctor g))
       (presheafOfCategories (F ⋙ typeToCat)).p) →
     (let h := (algebraicSpaceMap B S hS V
-      ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨F, hF⟩)).hom
+      ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨F, hF⟩)).hom
      Space.IsSurjective B S hS h ∧ Space.IsFlat B S hS h ∧
        Space.IsLocallyOfFinitePresentation B S hS h)
 

@@ -44,17 +44,17 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj)
 
 /-- The equivalence of Tag 0DV5 (1), read with the finite continuous `π₁(X, x)`-sets presented
 as a full subcategory of all continuous `π₁(X, x)`-sets. This is the shape consumed by the
 transport of commutative group objects. -/
 public noncomputable def finiteLocallyConstantSetsEquivalence' :
     (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B X.1 X.2)).FullSubcategory ≌
+        (SmallEtale.topology B X.obj X.property)).FullSubcategory ≌
       (ContinuousGSet.isFinite.{u + 1, u + 1}
-        (EtaleFundamentalGroup X.1 x)).FullSubcategory :=
+        (EtaleFundamentalGroup X.obj x)).FullSubcategory :=
   (finiteLocallyConstantSetsEquivalence B X x).trans finiteContinuousGSetEquivalence.symm
 
 /-- **Stacks Project, Tag 0DV5, part (2).** For a connected scheme `X` with a geometric point
@@ -68,11 +68,11 @@ Part (1) of the tag is `AlgebraicGeometry.finiteLocallyConstantSetsEquivalence` 
   π₁(X, x)-modules"]
 public noncomputable def finiteLocallyConstantAbelianSheafEquivalence :
     (isFiniteLocallyConstantAbelianSheaf.{u, u + 1, u + 1}
-        (SmallEtale.topology B X.1 X.2)).FullSubcategory ≌
+        (SmallEtale.topology B X.obj X.property)).FullSubcategory ≌
       (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1}
-        (EtaleFundamentalGroup X.1 x)).FullSubcategory :=
+        (EtaleFundamentalGroup X.obj x)).FullSubcategory :=
   finiteLocallyConstantAbelianEquivalenceOfSetEquivalence
-    (SmallEtale.topology B X.1 X.2) (EtaleFundamentalGroup X.1 x)
+    (SmallEtale.topology B X.obj X.property) (EtaleFundamentalGroup X.obj x)
     (finiteLocallyConstantSetsEquivalence' B X x)
 
 /-! ### Additivity of the equivalence of part (2) -/
@@ -95,7 +95,7 @@ public instance additive_finiteLocallyConstantAbelianSheafEquivalence :
   set e := finiteLocallyConstantAbelianSheafEquivalence B X x
   let : Limits.HasZeroObject
       (ContinuousGAddCommGrp.isFinite.{u + 1, u + 1}
-        (EtaleFundamentalGroup X.1 x)).FullSubcategory :=
+        (EtaleFundamentalGroup X.obj x)).FullSubcategory :=
     ⟨⟨e.functor.obj 0, isZero_equivalence_functor_obj e (Limits.isZero_zero _)⟩⟩
   let : e.functor.PreservesZeroMorphisms :=
     Functor.preservesZeroMorphisms_of_map_zero_object

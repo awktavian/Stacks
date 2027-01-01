@@ -472,7 +472,7 @@ public theorem mono_cokernelMap_higherBaseChangeMapAb_app_of_shortExact
       ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).app G)
       ((higherBaseChangeSource f' g (q + 1)).map i)
       ((higherBaseChangeTarget h e (q + 1)).map i)
-      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i).symm) :=
+      ((higherBaseChangeMapAb f' g h e sq.w (q + 1)).naturality i)) :=
   mono_cokernelMap_higherBaseChangeMapAb_app f n q s p f' g h e hbc sq₁ sq i k γF γG hi
     hF hG hI hQF hQG (higherBaseChangeLadder f' g h e sq.w q hZF hvanish)
     (higherBaseChangeLadder f' g h e sq.w q hZG hvanish)

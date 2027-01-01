@@ -51,10 +51,10 @@ lemma encard_irreducibleComponentsThrough_eq_one_iff {T : Type*} [TopologicalSpa
   constructor
   · rintro ⟨C, hC⟩
     obtain ⟨⟨hC₁, hC₂⟩, huniq⟩ := Set.eq_singleton_iff_unique_mem.mp hC
-    exact ⟨⟨C, hC₁⟩, hC₂, fun Z hZ => Subtype.ext (huniq _ ⟨Z.2, hZ⟩)⟩
+    exact ⟨⟨C, hC₁⟩, hC₂, fun Z hZ => Subtype.ext (huniq _ ⟨Z.property, hZ⟩)⟩
   · rintro ⟨C, hC, huniq⟩
     exact ⟨C, Set.eq_singleton_iff_unique_mem.mpr
-      ⟨⟨C.2, hC⟩, fun Z hZ => congrArg Subtype.val (huniq ⟨Z, hZ.1⟩ hZ.2)⟩⟩
+      ⟨⟨C.property, hC⟩, fun Z hZ => congrArg Subtype.val (huniq ⟨Z, hZ.1⟩ hZ.2)⟩⟩
 
 /-- At least one irreducible component passes through every point. -/
 lemma one_le_encard_irreducibleComponentsThrough {T : Type*} [TopologicalSpace T]

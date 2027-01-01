@@ -43,8 +43,6 @@ open _root_.Stacks.Sheaves.Differentials (sqZeroExtSheaf sqZeroExtSheafInl sqZer
 
 universe u
 
-attribute [local instance 5000] _root_.SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.RingedSpaceThickening.SquareZeroAlgebraExtension
 
 variable {X S : RingedSpace.{u, u}} {f : X ⟶ S}
@@ -78,18 +76,18 @@ def trivialExtension : SquareZeroAlgebraExtension f G where
         (trivialModule G))
   ideal :=
     { app U :=
-        { toFun := fun x ↦ sqZeroExtSnd x.1
+        { toFun := fun x ↦ sqZeroExtSnd x.val
           map_zero' := rfl
           map_add' := fun _ _ ↦ rfl }
       app_smul U r x := by
-        change sqZeroExtSnd (r * x.1) = sqZeroExtFst r • sqZeroExtSnd x.1
+        change sqZeroExtSnd (r * x.val) = sqZeroExtFst r • sqZeroExtSnd x.val
         exact (PresheafOfModules.sqZeroExtSnd_mul _ _).trans ((congrArg (_ + ·)
-          ((congrArg (· • sqZeroExtSnd r) (x.2 : sqZeroExtFst x.1 = 0)).trans
+          ((congrArg (· • sqZeroExtSnd r) (x.property : sqZeroExtFst x.val = 0)).trans
             (zero_smul _ _))).trans (add_zero _))
       app_map i x := rfl }
   ideal_bijective U := by
-    refine ⟨fun x y h ↦ Subtype.ext (sqZeroExt_ext ((x.2 : sqZeroExtFst x.1 = 0).trans
-      (y.2 : sqZeroExtFst y.1 = 0).symm) h), fun m ↦ ⟨⟨sqZeroExtMk 0 m, rfl⟩, rfl⟩⟩
+    refine ⟨fun x y h ↦ Subtype.ext (sqZeroExt_ext ((x.property : sqZeroExtFst x.val = 0).trans
+      (y.property : sqZeroExtFst y.val = 0).symm) h), fun m ↦ ⟨⟨sqZeroExtMk 0 m, rfl⟩, rfl⟩⟩
 
 /-- The lift `𝒪_X ⟶ 𝒪_X ⊕ 𝒢`, `b ↦ (b, 0)`, of the canonical family of generators. -/
 abbrev trivialGenerators : underlyingPresheaf (Opens.grothendieckTopology X.carrier) X.sheaf ⟶
@@ -154,7 +152,7 @@ theorem conormalToIdeal_presentedTrivial :
   refine (Stacks.Sites.Conormal.conormalDesc_toAssociatedModule.{u, u, u, u} _ G _ U x).trans ?_
   refine Eq.trans ?_ (show (0 : G.val.obj U) = _ from rfl)
   rw [PresentedSquareZeroExtension.idealRestriction_app]
-  change sqZeroExtSnd (((presentedTrivial (f := f) (G := G)).lift.hom.app U).hom x.1) = 0
+  change sqZeroExtSnd (((presentedTrivial (f := f) (G := G)).lift.hom.app U).hom x.val) = 0
   rw [lift_presentedTrivial]
   rfl
 

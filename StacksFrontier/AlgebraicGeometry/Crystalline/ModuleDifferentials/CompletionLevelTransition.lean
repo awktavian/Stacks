@@ -162,7 +162,7 @@ public theorem completedRingHom_apply_eq_mapRingHom
     (PAdicCompletion.mapAddHom_eq_of_val p B C f.toRingHom.toAddMonoidHom
       (completedRingHom p f).toAddMonoidHom
       fun n z y hz ↦ by
-        show adicQuotientMap (ringHomₛₗ f.toRingHom) (map_pAdicIdeal_le p f.toRingHom) n
+        change adicQuotientMap (ringHomₛₗ f.toRingHom) (map_pAdicIdeal_le p f.toRingHom) n
             (z.val n) = _
         rw [hz]
         rfl)
@@ -183,8 +183,8 @@ include hf
 divided powers.  This is `Crystalline.adicCompletionRingMap_isDPMorphism` read on
 `Crystalline.completedAlgHom`. -/
 public theorem isDPMorphism_completedAlgHom :
-    DividedPowers.IsDPMorphism (DividedPowers.completedDividedPowers J delta p hp).1
-      (DividedPowers.completedDividedPowers L epsilon p hq).1
+    DividedPowers.IsDPMorphism (DividedPowers.completedDividedPowers J delta p hp).val
+      (DividedPowers.completedDividedPowers L epsilon p hq).val
       (completedAlgHom p f).toRingHom :=
   adicCompletionRingMap_isDPMorphism delta epsilon p hp hq (DividedPowers.DPMorphism.mk' hf)
 
@@ -200,8 +200,8 @@ public noncomputable def completedDifferentialsModPowMap (k : ℕ) :
       completedDifferentialsModPow (A := A) L epsilon p hq k :=
   adicQuotientMap
     (mapDifferentialsOfDPMorphismₛₗ (A := A) _
-      (DividedPowers.completedDividedPowers J delta p hp).1
-      (DividedPowers.completedDividedPowers L epsilon p hq).1 (completedAlgHom p f)
+      (DividedPowers.completedDividedPowers J delta p hp).val
+      (DividedPowers.completedDividedPowers L epsilon p hq).val (completedAlgHom p f)
       (isDPMorphism_completedAlgHom J delta L epsilon p hp hq f hf))
     (map_pAdicIdeal_le p (completedAlgHom p f).toRingHom) k
 
@@ -211,13 +211,13 @@ public theorem completedDifferentialsModPowMap_mk_d (k : ℕ)
     (x : AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) :
     completedDifferentialsModPowMap J delta L epsilon p hp hq f hf k
         (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).1 x)) =
+          (DividedPowers.completedDividedPowers J delta p hp).val x)) =
       Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-        (DividedPowers.completedDividedPowers L epsilon p hq).1 (completedAlgHom p f x)) :=
+        (DividedPowers.completedDividedPowers L epsilon p hq).val (completedAlgHom p f x)) :=
   congrArg Submodule.Quotient.mk
     (mapDifferentialsOfDPMorphism_d (A := A) _
-      (DividedPowers.completedDividedPowers J delta p hp).1
-      (DividedPowers.completedDividedPowers L epsilon p hq).1 (completedAlgHom p f)
+      (DividedPowers.completedDividedPowers J delta p hp).val
+      (DividedPowers.completedDividedPowers L epsilon p hq).val (completedAlgHom p f)
       (isDPMorphism_completedAlgHom J delta L epsilon p hp hq f hf) x)
 
 /-! ### The transition map of the completion of the differentials -/
@@ -284,7 +284,7 @@ public theorem completionDifferentialsModPowMap_completedDifferentialsLevelEquiv
         (cmp.quotientSystem.cutoff + e)
         (completedDifferentialsLevelEquiv (A := A) J delta p hp cmp e
           (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-            (DividedPowers.completedDividedPowers J delta p hp).1
+            (DividedPowers.completedDividedPowers J delta p hp).val
             (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)))) =
       Submodule.Quotient.mk (AdicCompletion.of (DividedPowers.pAdicIdeal (A := C) p) _
         (dividedPowerDifferential (A := A) epsilon (f b))) :=
@@ -312,7 +312,7 @@ public theorem completedDifferentialsLevelEquiv_completedDifferentialsModPowMap_
         (completedDifferentialsModPowMap J delta L epsilon p hp hq f hf
           (cmp'.quotientSystem.cutoff + e')
           (Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-            (DividedPowers.completedDividedPowers J delta p hp).1
+            (DividedPowers.completedDividedPowers J delta p hp).val
             (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b)))) =
       Submodule.Quotient.mk (AdicCompletion.of (DividedPowers.pAdicIdeal (A := C) p) _
         (dividedPowerDifferential (A := A) epsilon (f b))) := by
@@ -321,7 +321,7 @@ public theorem completedDifferentialsLevelEquiv_completedDifferentialsModPowMap_
         (cmp'.quotientSystem.cutoff + e')
         (AdicCompletion.of (DividedPowers.pAdicIdeal (A := B) p) B b))
       (congrArg (fun y ↦ Submodule.Quotient.mk (dividedPowerDifferential (A := A)
-          (DividedPowers.completedDividedPowers L epsilon p hq).1 y))
+          (DividedPowers.completedDividedPowers L epsilon p hq).val y))
         (completedAlgHom_of p f b)))) ?_
   exact completedDifferentialsLevelEquiv_d (A := A) L epsilon p hq cmp' e' (f b)
 

@@ -105,10 +105,14 @@ noncomputable def sectionwiseCotangentModuleComplexComparison :
 /-- The sheafification of `U ↦ L_{B(U)/A(U)}` is `L_{B/A}`, as complexes of sheaves of
 `B`-modules; in each degree the isomorphism is the adjunct of the canonical map. -/
 noncomputable def sheafifiedSectionwiseCotangentModuleComplexIso :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((PresheafOfModules.sheafification.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj (sectionwiseCotangentModuleComplex J f) ≅
       cotangentComplex J f :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   HomologicalComplex.Hom.isoOfComponents
     (fun j => @asIso _ _ _ _ _ (isIso_sheafify_sectionwiseCotangentTermComparison J f j)) (by
       intro i j _

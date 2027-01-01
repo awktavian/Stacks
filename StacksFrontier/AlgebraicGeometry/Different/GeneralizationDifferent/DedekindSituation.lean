@@ -67,7 +67,7 @@ flat. -/
 theorem flat_resLE_of_flat_stalkMap {U : X.Opens} {W : Y.Opens} (hWU : W ≤ f ⁻¹ᵁ U)
     (H : ∀ y ∈ W, (f.stalkMap y).hom.Flat) : Flat (f.resLE U W hWU) :=
   Flat.of_stalkMap _ fun y =>
-    (RingHom.Flat.respectsIso.arrow_mk_iso_iff (f.resLEStalkMap hWU y)).mpr (H y.1 y.2)
+    (RingHom.Flat.respectsIso.arrow_mk_iso_iff (f.resLEStalkMap hWU y)).mpr (H y.val y.property)
 
 /-- If `Γ(Y, ⊤)_g` is flat over `Γ(X, ⊤)`, then `f` is flat over the basic open `D(g)`. -/
 theorem flat_resLE_basicOpen_of_flat_away [IsAffine X] [IsAffine Y] (g : Γ(Y, ⊤))
@@ -94,14 +94,14 @@ variable [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [LocallyQuasiFinite f]
 /-- The open of `Y` covered by the basic opens `D(g)` with `B_g` flat over `A`. -/
 def flatBasicOpenUnion [IsAffine X] [IsAffine Y] (f : Y ⟶ X) : Y.Opens :=
   letI : Algebra Γ(X, ⊤) Γ(Y, ⊤) := f.appTop.hom.toAlgebra
-  ⨆ g : {g : Γ(Y, ⊤) // Module.Flat Γ(X, ⊤) (Localization.Away g)}, Y.basicOpen g.1
+  ⨆ g : {g : Γ(Y, ⊤) // Module.Flat Γ(X, ⊤) (Localization.Away g)}, Y.basicOpen g.val
 
 omit [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [LocallyQuasiFinite f] in
 /-- `f` is flat on stalks at the points of `Stacks.Discriminant.flatBasicOpenUnion f`. -/
 theorem flat_stalkMap_of_mem_flatBasicOpenUnion [IsAffine X] [IsAffine Y] {y : Y}
     (hy : y ∈ flatBasicOpenUnion f) : (f.stalkMap y).hom.Flat := by
   obtain ⟨g, hg⟩ := TopologicalSpace.Opens.mem_iSup.mp hy
-  exact flat_stalkMap_of_flat_resLE _ (flat_resLE_basicOpen_of_flat_away g.1 g.2) hg
+  exact flat_stalkMap_of_flat_resLE _ (flat_resLE_basicOpen_of_flat_away g.val g.property) hg
 
 omit [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [LocallyQuasiFinite f] in
 /-- A point lies in `Stacks.Discriminant.flatBasicOpenUnion f` as soon as some `g` outside its
@@ -148,7 +148,7 @@ def generalizedDifferentSituationOfDedekind [IsAffine X] [IsAffine Y]
     mem_flatBasicOpenUnion (exists_flat_away_of_flat_atPrime _ hy)
   { V := flatBasicOpenUnion f
     flat := fun U W hWU hWV =>
-      (flat_resLE_iff U.2 W.2 hWU).mp
+      (flat_resLE_iff U.property W.property hWU).mp
         (flat_resLE_of_flat_stalkMap hWU fun _ hy => flat_stalkMap_of_mem_flatBasicOpenUnion
           (hWV hy))
     schemeAssociatedPoints_source_subset := fun y hy =>

@@ -95,6 +95,8 @@ over the same squares.
 * [Stacks Project, Tag 01V0](https://stacks.math.columbia.edu/tag/01V0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleModules_hasBinaryBiproducts
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -122,7 +124,7 @@ abbrev IsSchemeSquareDerivationRestriction : Prop :=
     (hk : schemeSpaceMap k ≫ schemeSpaceMap r = schemeSpaceMap r' ≫ schemeSpaceMap l),
     IsPullback ((BigFppfOver.toScheme B S hS).map k) ((BigFppfOver.toScheme B S hS).map r')
         ((BigFppfOver.toScheme B S hS).map r) ((BigFppfOver.toScheme B S hS).map l) →
-      ∀ C : Modules.{u, u} B S hS (schemeSpace U').1 (schemeSpace U').2,
+      ∀ C : Modules.{u, u} B S hS (schemeSpace U').obj (schemeSpace U').property,
         Function.Bijective (restrictDerivation B S hS (schemeSpaceMap k) (schemeSpaceMap r)
           (schemeSpaceMap r') (schemeSpaceMap l) hk C)
 

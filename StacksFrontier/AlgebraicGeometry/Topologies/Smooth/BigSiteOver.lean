@@ -97,8 +97,8 @@ public instance isAffine_toScheme_obj (X : BigAffineSmooth B S hS) :
 of scheme morphisms is a standard smooth covering. -/
 public abbrev IsStandardSmoothCovering (E : Covering (BigAffineSmooth B S hS)) : Prop :=
   ∃ hI : Finite E.2.I₀,
-    @AlgebraicGeometry.IsStandardSmoothCovering ((toScheme B S hS).obj E.1) E.1.2
-      E.2.I₀ hI (fun i ↦ (toScheme B S hS).obj (E.2.X i)) (fun i ↦ (E.2.X i).2)
+    @AlgebraicGeometry.IsStandardSmoothCovering ((toScheme B S hS).obj E.1) E.1.property
+      E.2.I₀ hI (fun i ↦ (toScheme B S hS).obj (E.2.X i)) (fun i ↦ (E.2.X i).property)
       (fun i ↦ (toScheme B S hS).map (E.2.f i))
 
 /-- A family in the big affine smooth category over `S` is covering precisely when its image in the

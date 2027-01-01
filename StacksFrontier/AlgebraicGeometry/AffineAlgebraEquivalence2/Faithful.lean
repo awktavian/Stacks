@@ -73,7 +73,7 @@ public theorem left_eq_of_pushforwardAlgebraMap_eq {X Y : Over S} [IsAffineHom Y
     rw [iSup_affineOpens_eq_top S]; trivial
   obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
   refine ⟨X.hom ⁻¹ᵁ (V : S.Opens), hxV, ?_⟩
-  have hU : IsAffineOpen (Y.hom ⁻¹ᵁ (V : S.Opens)) := V.2.preimage Y.hom
+  have hU : IsAffineOpen (Y.hom ⁻¹ᵁ (V : S.Opens)) := V.property.preimage Y.hom
   have hres : resLEOver u (V : S.Opens) = resLEOver v (V : S.Opens) := by
     have : IsAffine (Y.hom ⁻¹ᵁ (V : S.Opens)).toScheme := hU
     refine ext_of_isAffine ?_

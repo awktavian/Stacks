@@ -41,12 +41,13 @@ arrow over that map, compatible with the structure arrows. -/
 private theorem exists_cartesian_pullbackFiber (hp' : p.IsFiberedInGroupoids)
     [(Under.post p : Under x ⥤ Under (p.obj x)).IsFibered] {a b : Under (p.obj x)} (g : a ⟶ b)
     (L : (Under.post p).Fiber b) :
-    ∃ c : (Functor.pullbackFiber (Under.post p) L g).1.right ⟶ L.1.right,
+    ∃ c : (Functor.pullbackFiber (Under.post p) L g).val.right ⟶ L.val.right,
       p.IsStronglyCartesian g.right c ∧
-        (Functor.pullbackFiber (Under.post p) L g).1.hom ≫ c = L.1.hom := by
-  let u : (Functor.pullbackFiber (Under.post p) L g).1 ⟶ L.1 :=
-    Functor.IsPreFibered.pullbackMap L.2 g
-  have hu : (Under.post p).IsCartesian g u := Functor.IsPreFibered.pullbackMap.IsCartesian L.2 g
+        (Functor.pullbackFiber (Under.post p) L g).val.hom ≫ c = L.val.hom := by
+  let u : (Functor.pullbackFiber (Under.post p) L g).val ⟶ L.val :=
+    Functor.IsPreFibered.pullbackMap L.property g
+  have hu : (Under.post
+      p).IsCartesian g u := Functor.IsPreFibered.pullbackMap.IsCartesian L.property g
   have : p.IsHomLift g.right u.right := underPost_isHomLift_right p g u hu.toIsHomLift
   exact ⟨u.right, hp'.isStronglyCartesian_homLift _ _, Under.w u⟩
 
@@ -60,9 +61,9 @@ morphism of lifts. -/
 public theorem exists_cartesian_liftOfRetraction {Y : BigFppfOver B S hS}
     (a : algebraOver A B S hS toS hA ⟶ Y) (r : Y ⟶ algebraOver A B S hS toS hA)
     (ha : a ≫ r = 𝟙 (algebraOver A B S hS toS hA)) :
-    ∃ c : (liftOfRetraction A B S hS toS hA p x hx hp a r ha).1.right ⟶ x,
+    ∃ c : (liftOfRetraction A B S hS toS hA p x hx hp a r ha).val.right ⟶ x,
       p.IsStronglyCartesian r c ∧
-        (liftOfRetraction A B S hS toS hA p x hx hp a r ha).1.hom ≫ c = 𝟙 x := by
+        (liftOfRetraction A B S hS toS hA p x hx hp a r ha).val.hom ≫ c = 𝟙 x := by
   let : (Under.post p : Under x ⥤ Under (p.obj x)).IsFibered := underPost_isFibered p hp x
   let f : (Under.mk (eqToHom hx ≫ a) : Under (p.obj x)) ⟶ liftBaseId A B S hS toS hA p x hx :=
     Under.homMk r (by
@@ -77,9 +78,9 @@ include hp in
 public theorem exists_cartesian_pullback_lift {M N : SiteModule A B} (f : M ⟶ N)
     (L : LiftAlong p x (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M)) :
     ∃ (L' : LiftAlong p x (eqToHom hx ≫ squareZeroArrow A B S hS toS hA N))
-      (u : L'.1.right ⟶ L.1.right),
+      (u : L'.val.right ⟶ L.val.right),
       p.IsStronglyCartesian (squareZeroOverMap A B S hS toS f) u ∧
-        L'.1.hom ≫ u = L.1.hom := by
+        L'.val.hom ≫ u = L.val.hom := by
   let : (Under.post p : Under x ⥤ Under (p.obj x)).IsFibered := underPost_isFibered p hp x
   obtain ⟨u, hu, hfac⟩ := exists_cartesian_pullbackFiber B S hS p x hp
     (liftBaseThickeningMap A B S hS toS hA p x hx f) L
@@ -107,11 +108,11 @@ morphism of the base, compatibly with their structure arrows, are isomorphic as 
 public theorem liftEquiv_canonicalDeformationElement
     (L : LiftAlong p x (eqToHom hx ≫ squareZeroArrow A B S hS toS hA
       (differentialsSiteModule Λ A B hΩ)))
-    (c : L.1.right ⟶ x)
+    (c : L.val.right ⟶ x)
     (hc : p.IsStronglyCartesian
       (canonicalDeformationElement Λ A B S hS toS hA p x hx hp hRS hΩ baseMap
         baseFactorization).sectionScheme c)
-    (hfac : L.1.hom ≫ c = 𝟙 x) :
+    (hfac : L.val.hom ≫ c = 𝟙 x) :
     (tangentFunctor A B S hS toS hA p x hx hp hRS).liftEquiv
         (differentialsSiteModule Λ A B hΩ)
         (canonicalDeformationElement Λ A B S hS toS hA p x hx hp hRS hΩ baseMap
@@ -195,11 +196,11 @@ public theorem functor_map_eq_canonicalDeformationElement (M : SiteModule A B)
     (L : LiftAlong p x (eqToHom hx ≫ squareZeroArrow A B S hS toS hA M))
     (L' : LiftAlong p x (eqToHom hx ≫ squareZeroArrow A B S hS toS hA
       (differentialsSiteModule Λ A B hΩ)))
-    (u : L'.1.right ⟶ L.1.right)
+    (u : L'.val.right ⟶ L.val.right)
     (hu : p.IsStronglyCartesian (squareZeroOverMap A B S hS toS e) u)
-    (hufac : L'.1.hom ≫ u = L.1.hom)
+    (hufac : L'.val.hom ≫ u = L.val.hom)
     (ρ : squareZeroOver A B S hS toS M ⟶ algebraOver A B S hS toS hA)
-    (c : L.1.right ⟶ x) (hc : p.IsStronglyCartesian ρ c) (hcfac : L.1.hom ≫ c = 𝟙 x)
+    (c : L.val.right ⟶ x) (hc : p.IsStronglyCartesian ρ c) (hcfac : L.val.hom ≫ c = 𝟙 x)
     (hρ : squareZeroOverMap A B S hS toS e ≫ ρ =
       (canonicalDeformationElement Λ A B S hS toS hA p x hx hp hRS hΩ baseMap
         baseFactorization).sectionScheme) :
@@ -367,8 +368,8 @@ public theorem exists_obstruction_cotangentPushoutImage_eq_boundaryMap
   set lift₂ := liftOfRetraction A B S hS toS hA p sit.x sit.hx sit.fibered D₂.arrow ret hra
     with hlift₂
   obtain ⟨c₂, hc₂cart, hc₂fac⟩ :
-      ∃ c : lift₂.1.right ⟶ sit.x,
-        p.IsStronglyCartesian ret c ∧ lift₂.1.hom ≫ c = 𝟙 sit.x :=
+      ∃ c : lift₂.val.right ⟶ sit.x,
+        p.IsStronglyCartesian ret c ∧ lift₂.val.hom ≫ c = 𝟙 sit.x :=
     exists_cartesian_liftOfRetraction A B S hS toS hA p sit.x sit.hx sit.fibered D₂.arrow ret
       hra
   obtain ⟨hzero, hSq, hmem, s, ψ, hs, hψfst, hψsnd, hrest⟩ :=
@@ -393,7 +394,7 @@ public theorem exists_obstruction_cotangentPushoutImage_eq_boundaryMap
     have h2 : g₂₁.ringHom (cotangentPushoutSection E a) =
         TrivSqZeroExt.inl a + TrivSqZeroExt.inr (KaehlerDifferential.D Λ A a) :=
       cotangentPushoutToDifferentialsTwisted_section E a
-    have hker : ((ψ (cotangentPushoutSection E a)).snd).1 =
+    have hker : ((ψ (cotangentPushoutSection E a)).snd).val =
         TrivSqZeroExt.inr (KaehlerDifferential.D Λ A a) := by
       rw [hψsnd, hsinl, h2, h3]
       change TrivSqZeroExt.inl a + TrivSqZeroExt.inr (KaehlerDifferential.D Λ A a) -
@@ -407,7 +408,7 @@ public theorem exists_obstruction_cotangentPushoutImage_eq_boundaryMap
       exact (hψfst (cotangentPushoutSection E a)).trans h3
     · refine (snd_squareZeroExtMap (squareZeroExtKernelHom (differentialsModule Λ A))
         (ψ (cotangentPushoutSection E a))).trans ?_
-      change ((ψ (cotangentPushoutSection E a)).snd).1.snd = KaehlerDifferential.D Λ A a
+      change ((ψ (cotangentPushoutSection E a)).snd).val.snd = KaehlerDifferential.D Λ A a
       rw [hker, TrivSqZeroExt.snd_inr]
   have hρ : squareZeroOverMap A B S hS toS e ≫ dMap ≫ ret =
       (canonicalDeformationElement Λ A B S hS toS hA p sit.x sit.hx sit.fibered sit.rsStar hΩ
@@ -422,7 +423,7 @@ public theorem exists_obstruction_cotangentPushoutImage_eq_boundaryMap
     have := hφcart
     have := hc₂cart
     infer_instance
-  have hfac : lift₁.1.hom ≫ φ ≫ c₂ = 𝟙 sit.x := by
+  have hfac : lift₁.val.hom ≫ φ ≫ c₂ = 𝟙 sit.x := by
     rw [← Category.assoc, hφfac, hc₂fac]
   have hcanon := functor_map_eq_canonicalDeformationElement Λ A B S hS toS hA p sit.x sit.hx
     sit.fibered sit.rsStar hΩ sit.affineOpen sit.factorization

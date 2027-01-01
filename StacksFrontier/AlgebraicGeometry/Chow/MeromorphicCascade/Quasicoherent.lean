@@ -49,7 +49,7 @@ namespace Stacks.Divisors
 sheaf and its sheaf condition are spelled. -/
 theorem isInvertible_presheaf {X : Scheme.{u}} (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L] :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
   ‹AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L›
 
 /-- **An invertible module on a scheme is quasi-coherent.** By the converse clause of Stacks 0B8M

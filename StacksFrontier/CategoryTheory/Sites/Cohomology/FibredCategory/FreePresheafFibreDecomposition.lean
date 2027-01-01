@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.FiberedCategory.ChoiceOfPullbacks
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.CategoryHomology.DerivedColimits
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 
 /-!
 # The free abelian presheaf on an object, restricted to a fibre
@@ -110,17 +111,17 @@ variable {p : 𝒳 ⥤ 𝒮}
 /-- The morphism of the base underlying a morphism `a : x ⟶ x'` between objects of the fibres of
 `p` over `V` and over `W`: the image `p(a)`, read through the structure equalities of the two
 fibres. -/
-def Fiber.baseHom {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.1 ⟶ x'.1) : V ⟶ W :=
-  eqToHom x.2.symm ≫ p.map a ≫ eqToHom x'.2
+def Fiber.baseHom {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.val ⟶ x'.val) : V ⟶ W :=
+  eqToHom x.property.symm ≫ p.map a ≫ eqToHom x'.property
 
 /-- A morphism between objects of fibres lies over the morphism of the base it induces. -/
-instance Fiber.isHomLift_baseHom {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.1 ⟶ x'.1) :
+instance Fiber.isHomLift_baseHom {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.val ⟶ x'.val) :
     p.IsHomLift (Fiber.baseHom x x' a) a :=
-  inferInstanceAs (p.IsHomLift (eqToHom x.2.symm ≫ p.map a ≫ eqToHom x'.2) a)
+  inferInstanceAs (p.IsHomLift (eqToHom x.property.symm ≫ p.map a ≫ eqToHom x'.property) a)
 
 /-- The morphism of the base underlying a morphism that lies over a given morphism is that
 morphism. -/
-lemma Fiber.baseHom_eq_of_isHomLift {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) {a : x.1 ⟶ x'.1}
+lemma Fiber.baseHom_eq_of_isHomLift {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) {a : x.val ⟶ x'.val}
     (h : V ⟶ W) [p.IsHomLift h a] : Fiber.baseHom x x' a = h :=
   (IsHomLift.fac p h a).symm
 
@@ -134,19 +135,19 @@ abbrev pullbackObj (U' : 𝒳) {V : 𝒮} (h : V ⟶ p.obj U') : p.Fiber V :=
   c.obj h (Fiber.mk rfl)
 
 /-- The chosen strongly cartesian lift `h^* U' ⟶ U'` of a morphism `h : V ⟶ p(U')` of the base. -/
-abbrev pullbackHom (U' : 𝒳) {V : 𝒮} (h : V ⟶ p.obj U') : (c.pullbackObj U' h).1 ⟶ U' :=
+abbrev pullbackHom (U' : 𝒳) {V : 𝒮} (h : V ⟶ p.obj U') : (c.pullbackObj U' h).val ⟶ U' :=
   c.map h (Fiber.mk rfl)
 
 /-- The first factor of the unique factorisation of `a : x ⟶ x'` through the chosen cartesian
 lift of the base morphism that `a` lies over: a morphism of the fibre at `V`. -/
-def fiberFactor {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.1 ⟶ x'.1) :
+def fiberFactor {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.val ⟶ x'.val) :
     x ⟶ c.obj (Fiber.baseHom x x' a) x' :=
   ⟨IsStronglyCartesian.map p (Fiber.baseHom x x' a) (c.map (Fiber.baseHom x x' a) x')
     (Category.id_comp _).symm a, inferInstance⟩
 
 /-- The factorisation defining `CategoryTheory.Functor.ChoiceOfPullbacks.fiberFactor`. -/
 @[reassoc (attr := simp)]
-lemma fiberFactor_fac {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.1 ⟶ x'.1) :
+lemma fiberFactor_fac {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.val ⟶ x'.val) :
     Fiber.fiberInclusion.map (c.fiberFactor x x' a) ≫ c.map (Fiber.baseHom x x' a) x' = a :=
   IsStronglyCartesian.fac p (Fiber.baseHom x x' a) (c.map (Fiber.baseHom x x' a) x')
     (Category.id_comp _).symm a
@@ -156,7 +157,7 @@ lemma fiberFactor_fac {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) (a : x.1 ⟶
 instance isHomLift_comp_map {V W : 𝒮} {x : p.Fiber V} {x' : p.Fiber W} (h : V ⟶ W)
     (β : x ⟶ c.obj h x') :
     p.IsHomLift h (Fiber.fiberInclusion.map β ≫ c.map h x') :=
-  have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map β) := β.2
+  have : p.IsHomLift (𝟙 V) (Fiber.fiberInclusion.map β) := β.property
   have : p.IsStronglyCartesian h (c.map h x') := c.isStronglyCartesian h x'
   inferInstance
 
@@ -164,7 +165,7 @@ instance isHomLift_comp_map {V W : 𝒮} {x : p.Fiber V} {x' : p.Fiber W} (h : V
 into the chosen pullback `h^* x'`, followed by the chosen cartesian lift `h^* x' ⟶ x'`, is the
 factorisation of its own composite: the composite lies over `h`, and the universal property of the
 cartesian lift determines the first factor. -/
-lemma sigma_baseHom_fiberFactor_eq {V W : 𝒮} {x : p.Fiber V} {x' : p.Fiber W} (a : x.1 ⟶ x'.1)
+lemma sigma_baseHom_fiberFactor_eq {V W : 𝒮} {x : p.Fiber V} {x' : p.Fiber W} (a : x.val ⟶ x'.val)
     {h : V ⟶ W} (β : x ⟶ c.obj h x')
     (hβ : Fiber.fiberInclusion.map β ≫ c.map h x' = a) :
     (⟨Fiber.baseHom x x' a, c.fiberFactor x x' a⟩ :
@@ -187,7 +188,7 @@ lemma sigma_baseHom_fiberFactor_eq {V W : 𝒮} {x : p.Fiber V} {x' : p.Fiber W}
 `x ⟶ x'` from an object of the fibre at `V` to an object of the fibre at `W` are in bijection with
 pairs of a morphism `h : V ⟶ W` of the base and a morphism `x ⟶ h^* x'` of the fibre at `V`. -/
 def homEquivSigma {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) :
-    (x.1 ⟶ x'.1) ≃ ((h : V ⟶ W) × (x ⟶ c.obj h x')) where
+    (x.val ⟶ x'.val) ≃ ((h : V ⟶ W) × (x ⟶ c.obj h x')) where
   toFun a := ⟨Fiber.baseHom x x' a, c.fiberFactor x x' a⟩
   invFun t := Fiber.fiberInclusion.map t.2 ≫ c.map t.1 x'
   left_inv a := c.fiberFactor_fac x x' a
@@ -197,7 +198,7 @@ def homEquivSigma {V W : 𝒮} (x : p.Fiber V) (x' : p.Fiber W) :
 source: precomposing with a morphism of the fibre at `V` leaves the base morphism unchanged and
 precomposes the first factor. -/
 lemma homEquivSigma_naturality {V W : 𝒮} {y x : p.Fiber V} (f : y ⟶ x) (x' : p.Fiber W)
-    (a : x.1 ⟶ x'.1) :
+    (a : x.val ⟶ x'.val) :
     c.homEquivSigma y x' (Fiber.fiberInclusion.map f ≫ a) =
       ⟨(c.homEquivSigma x x' a).1, f ≫ (c.homEquivSigma x x' a).2⟩ :=
   c.sigma_baseHom_fiberFactor_eq _ (f ≫ c.fiberFactor x x' a) (by
@@ -270,8 +271,8 @@ to the generator attached to its composite with the chosen cartesian lift. -/
 lemma freeFiberSummandIncl_app_of (U' : C) {V : D} (h : V ⟶ p.obj U') (x : p.Fiber V)
     (β : x ⟶ c.pullbackObj U' h) :
     (freeFiberSummandIncl.{uC, uD, vD, v} c U' h).app (op x)
-        (ULift.up (FreeAbelianGroup.of β)) =
-      ULift.up (FreeAbelianGroup.of
+        (ULift.up (FreeAddCommGroup.of β)) =
+      ULift.up (FreeAddCommGroup.of
         (Functor.Fiber.fiberInclusion.map β ≫ c.pullbackHom U' h)) :=
   rfl
 
@@ -317,31 +318,32 @@ lemma directSumPresheafIncl_comp_freeFiberDirectSumDesc
 to a morphism `a : x ⟶ U'` goes to the generator attached to the first factor of `a`, in the
 summand indexed by the base morphism that `a` lies over. -/
 def freeFiberDecompInvApp (x : p.Fiber V) :
-    ULift.{max vD v} (FreeAbelianGroup (x.1 ⟶ U')) →+
+    ULift.{max vD v} (FreeAddCommGroup (x.val ⟶ U')) →+
       (⨁ h : ULift.{max uC v, vD} (V ⟶ p.obj U'),
         ((uliftFreeRepresentablePresheaf.{uC, max vD v}
           (c.pullbackObj U' h.down)).obj (op x) : Type (max uC vD v))) :=
-  (FreeAbelianGroup.lift fun a : x.1 ⟶ U' =>
+  (FreeAddCommGroup.lift fun a : x.val ⟶ U' =>
       DirectSum.of
         (fun j : ULift.{max uC v, vD} (V ⟶ p.obj U') =>
           ((uliftFreeRepresentablePresheaf.{uC, max vD v}
             (c.pullbackObj U' j.down)).obj (op x) : Type (max uC vD v)))
         (ULift.up (c.homEquivSigma x (Functor.Fiber.mk rfl) a).1)
-        (ULift.up (FreeAbelianGroup.of
+        (ULift.up (FreeAddCommGroup.of
           (c.homEquivSigma x (Functor.Fiber.mk rfl) a).2))).comp
     AddEquiv.ulift.toAddMonoidHom
 
 /-- The inverse of the decomposition, on a generator. -/
-lemma freeFiberDecompInvApp_of (x : p.Fiber V) (a : x.1 ⟶ U') :
-    freeFiberDecompInvApp.{uC, uD, vD, v} c U' V x (ULift.up (FreeAbelianGroup.of a)) =
+lemma freeFiberDecompInvApp_of (x : p.Fiber V) (a : x.val ⟶ U') :
+    freeFiberDecompInvApp.{uC, uD, vD, v} c U' V x (ULift.up (FreeAddCommGroup.of a)) =
       DirectSum.of
         (fun j : ULift.{max uC v, vD} (V ⟶ p.obj U') =>
           ((uliftFreeRepresentablePresheaf.{uC, max vD v}
             (c.pullbackObj U' j.down)).obj (op x) : Type (max uC vD v)))
         (ULift.up (c.homEquivSigma x (Functor.Fiber.mk rfl) a).1)
-        (ULift.up (FreeAbelianGroup.of
-          (c.homEquivSigma x (Functor.Fiber.mk rfl) a).2)) :=
-  FreeAbelianGroup.lift_apply_of _ a
+        (ULift.up (FreeAddCommGroup.of
+          (c.homEquivSigma x (Functor.Fiber.mk rfl) a).2)) := by
+  rw [freeFiberDecompInvApp, AddMonoidHom.comp_apply]
+  exact FreeAddCommGroup.lift_apply_of _ a
 
 /-- The morphism out of the direct sum sends the generator of the summand indexed by `t.1`
 attached to `t.2` to the generator attached to the composite of `t.2` with the chosen cartesian
@@ -352,20 +354,20 @@ private lemma freeFiberDirectSumDesc_app_of_sigma (x : p.Fiber V)
         (DirectSum.of (fun j : ULift.{max uC v, vD} (V ⟶ p.obj U') =>
           ((uliftFreeRepresentablePresheaf.{uC, max vD v}
             (c.pullbackObj U' j.down)).obj (op x) : Type (max uC vD v)))
-          (ULift.up t.1) (ULift.up (FreeAbelianGroup.of t.2))) =
-      ULift.up (FreeAbelianGroup.of
+          (ULift.up t.1) (ULift.up (FreeAddCommGroup.of t.2))) =
+      ULift.up (FreeAddCommGroup.of
         (Functor.Fiber.fiberInclusion.map t.2 ≫ c.pullbackHom U' t.1)) :=
   (freeFiberDirectSumDesc_app_of c U' V _ (op x) _).trans
     (freeFiberSummandIncl_app_of c U' _ x t.2)
 
 /-- Two additive maps out of a lifted free abelian group agree if they agree on generators. -/
 private lemma ulift_freeAbelianGroup_hom_ext {α : Type*} {M : Type*} [AddCommGroup M]
-    {f g : ULift.{v} (FreeAbelianGroup α) →+ M}
-    (h : ∀ a, f (ULift.up (FreeAbelianGroup.of a)) = g (ULift.up (FreeAbelianGroup.of a))) :
+    {f g : ULift.{v} (FreeAddCommGroup α) →+ M}
+    (h : ∀ a, f (ULift.up (FreeAddCommGroup.of a)) = g (ULift.up (FreeAddCommGroup.of a))) :
     f = g :=
-  (AddMonoidHom.cancel_right (f := (AddEquiv.ulift (α := FreeAbelianGroup α)).symm.toAddMonoidHom)
-    (AddEquiv.ulift (α := FreeAbelianGroup α)).symm.surjective).mp
-    (FreeAbelianGroup.lift_ext _ _ h)
+  (AddMonoidHom.cancel_right (f := (AddEquiv.ulift (α := FreeAddCommGroup α)).symm.toAddMonoidHom)
+    (AddEquiv.ulift (α := FreeAddCommGroup α)).symm.surjective).mp
+    (FreeAddCommGroup.lift_ext _ _ h)
 
 /-- Going out of the direct sum and back is the identity: the generator of the summand indexed by
 `h` attached to `β : x ⟶ h^* U'` maps to the generator attached to the composite
@@ -397,7 +399,7 @@ lemma app_comp_freeFiberDecompInvApp (x : p.Fiber V) :
   exact (congrArg ((freeFiberDirectSumDesc.{uC, uD, vD, v} c U' V).app (op x))
     (freeFiberDecompInvApp_of c U' V x a)).trans
     ((freeFiberDirectSumDesc_app_of_sigma c U' V x _).trans
-      (congrArg (fun b : x.1 ⟶ U' => ULift.up (FreeAbelianGroup.of b))
+      (congrArg (fun b : x.val ⟶ U' => ULift.up (FreeAddCommGroup.of b))
         (c.fiberFactor_fac x (Functor.Fiber.mk rfl) a)))
 
 /-- The morphism out of the direct sum is an isomorphism at every object of the fibre: the two

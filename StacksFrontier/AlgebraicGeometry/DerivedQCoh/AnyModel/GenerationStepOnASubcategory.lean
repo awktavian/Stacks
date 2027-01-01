@@ -157,7 +157,7 @@ theorem isIso_liftUnit_of_rightOrthogonal_of_prop
     IsIso ((liftDerivedRestrictPushforwardAdjunction j A B hres hpush).unit.app E) :=
   (Adjunction.isIso_restrictFullyFaithful_unit_app_iff _ _ _ _ _ E).2
     (isIso_unit_of_rightOrthogonal_shiftClosure_singleton_of_prop
-      (derivedRestrictPushforwardAdjunction j) A hA hKzero (hcounit _) E.2
+      (derivedRestrictPushforwardAdjunction j) A hA hKzero (hcounit _) E.property
       (hpush ⟨_, hres E⟩) hdet (rightOrthogonal_shiftClosure_singleton_ι A hE))
 
 include hpush in

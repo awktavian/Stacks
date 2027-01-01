@@ -31,18 +31,18 @@ namespace Stacks.Chow.SectionZeroScheme
 
 /-- **A regular local generator gives a nonzerodivisor in the ideal at the point.** -/
 theorem exists_nonZeroDivisor_mem_stalkIdeal_of_eq_span {X : Scheme.{u}}
-    (I : X.IdealSheafData) (x : X) (hx : x ∈ I.support) (U : X.affineOpens) (hxU : x ∈ U.1)
-    (f : Γ(X, U.1)) (hf : IsRegular f) (hI : I.ideal U = Ideal.span {f}) :
+    (I : X.IdealSheafData) (x : X) (hx : x ∈ I.support) (U : X.affineOpens) (hxU : x ∈ U.val)
+    (f : Γ(X, U.val)) (hf : IsRegular f) (hI : I.ideal U = Ideal.span {f}) :
     ∃ a ∈ nonZeroDivisors (X.presheaf.stalk x),
       a ∈ Stacks.AlgebraicGeometry.stalkIdeal I x hx := by
-  refine ⟨X.presheaf.germ U.1 x hxU f, ?_, ?_⟩
-  · let _ : Algebra Γ(X, U.1) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-    have : IsLocalization (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-        (X.presheaf.stalk x) := U.2.isLocalization_stalk ⟨x, hxU⟩
+  refine ⟨X.presheaf.germ U.val x hxU f, ?_, ?_⟩
+  · let _ : Algebra Γ(X, U.val) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
+    have : IsLocalization (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+        (X.presheaf.stalk x) := U.property.isLocalization_stalk ⟨x, hxU⟩
     exact IsLocalization.map_nonZeroDivisors_le
-      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl (X.presheaf.stalk x)
+      (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl (X.presheaf.stalk x)
       (Submonoid.mem_map_of_mem _ (isRegular_iff_mem_nonZeroDivisors.1 hf))
-  · rw [Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ I x hx U.2 hxU, hI]
+  · rw [Stacks.AlgebraicGeometry.stalkIdeal_eq_map_germ I x hx U.property hxU, hI]
     exact Ideal.mem_map_of_mem _ (Ideal.subset_span rfl)
 
 /-- **The property is local along open immersions.** If the inverse image of `I` along an open
@@ -71,9 +71,7 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj HomogeneousLocalization
 variable {S σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S] (𝒮 : ℕ → σ)
   [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 /-- **The hyperplane of a degree-one nonzerodivisor has regular local equations.** For `𝒮`
 generated in degree one and `t ∈ 𝒮 1` a nonzerodivisor, at every point of the zero scheme of the
@@ -92,17 +90,17 @@ theorem exists_nonZeroDivisor_mem_stalkIdeal_degreeSection
   have := algebraicGeometry_isInvertible_twistingSheaf 𝒮 hgen ((1 : ℕ) : ℤ)
   intro x hx
   have hcover : ⨆ g : 𝒮 1, Proj.basicOpen 𝒮 (g : S) = ⊤ := by
-    refine Proj.iSup_basicOpen_eq_top' 𝒮 (fun g : 𝒮 1 => (g : S)) (fun g => ⟨1, g.2⟩) ?_
+    refine Proj.iSup_basicOpen_eq_top' 𝒮 (fun g : 𝒮 1 => (g : S)) (fun g => ⟨1, g.property⟩) ?_
     rw [show Set.range (fun g : 𝒮 1 => (g : S)) = (𝒮 1 : Set S) from Subtype.range_coe]
     exact hgen
   have hx' : x ∈ ⨆ g : 𝒮 1, Proj.basicOpen 𝒮 (g : S) := by rw [hcover]; trivial
   obtain ⟨g, hxg⟩ := Opens.mem_iSup.1 hx'
-  have ht' : (t : S) ∈ 𝒮 (1 • 1) := by simp [t.2]
+  have ht' : (t : S) ∈ 𝒮 (1 • 1) := by simp [t.property]
   exact exists_nonZeroDivisor_mem_stalkIdeal_of_eq_span _ x hx
-    ⟨Proj.basicOpen 𝒮 (g : S), Proj.isAffineOpen_basicOpen 𝒮 (g : S) g.2 Nat.one_pos⟩ hxg
-    (chartFraction 𝒮 g.2 1 ⟨t, ht'⟩)
-    (Stacks.Chow.GenuineChern.isRegular_chartFraction 𝒮 g.2 ⟨t, ht'⟩ ht)
-    (zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq 𝒮 g.2
+    ⟨Proj.basicOpen 𝒮 (g : S), Proj.isAffineOpen_basicOpen 𝒮 (g : S) g.property Nat.one_pos⟩ hxg
+    (chartFraction 𝒮 g.property 1 ⟨t, ht'⟩)
+    (Stacks.Chow.GenuineChern.isRegular_chartFraction 𝒮 g.property ⟨t, ht'⟩ ht)
+    (zeroScheme_degreeSection_ideal_basicOpen_of_degree_eq 𝒮 g.property
       Nat.one_pos 1 (by simp) t ht')
 
 end Hyperplane

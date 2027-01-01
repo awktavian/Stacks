@@ -65,7 +65,7 @@ sending `Z` to the closure in `X` of its underlying set. -/
 @[ega "0 2.1.6", ega "III 4.4.4" "partial"]
 noncomputable def closureInAmbient (U : Set X) (Z : IrreducibleCloseds U) : IrreducibleCloseds X :=
   ⟨closure (Subtype.val '' Z.carrier),
-    Z.isIrreducible'.image _ continuous_subtype_val.continuousOn |>.closure, isClosed_closure⟩
+    Z.isIrreducible'.image _ continuous_subtypeVal.continuousOn |>.closure, isClosed_closure⟩
 
 /-- Restriction of an irreducible closed subset `T` of `X` to an open `U` that it meets: the
 preimage of `T` in `U` is again irreducible and closed. -/
@@ -74,7 +74,7 @@ noncomputable def restrictToOpen (U : Set X) (hU : IsOpen U) (T : IrreducibleClo
     (hT : (T.carrier ∩ U).Nonempty) : IrreducibleCloseds U :=
   ⟨Subtype.val ⁻¹' T.carrier,
     T.isIrreducible'.preimage (hU.isOpenEmbedding_subtypeVal) (by rwa [Subtype.range_val]),
-    T.isClosed'.preimage continuous_subtype_val⟩
+    T.isClosed'.preimage continuous_subtypeVal⟩
 
 private lemma le_iff_carrier_subset {Y : Type*} [TopologicalSpace Y]
     {a b : IrreducibleCloseds Y} : a ≤ b ↔ a.carrier ⊆ b.carrier :=
@@ -365,7 +365,7 @@ image of an irreducible closed subset of `F`. -/
 lemma isCatenary_of_isClosed (hX : IsCatenarySpace X) (F : Set X) (hF : IsClosed F) :
     IsCatenarySpace F := by
   let g : IrreducibleCloseds F → IrreducibleCloseds X := fun T_F =>
-    ⟨Subtype.val '' T_F.carrier, T_F.isIrreducible'.image _ continuous_subtype_val.continuousOn,
+    ⟨Subtype.val '' T_F.carrier, T_F.isIrreducible'.image _ continuous_subtypeVal.continuousOn,
       hF.isClosedEmbedding_subtypeVal.isClosedMap _ T_F.isClosed'⟩
   -- `g` is an order embedding onto the irreducible closeds of `X` contained in `F`, so it
   -- identifies the two codimensions.
@@ -381,9 +381,9 @@ lemma isCatenary_of_isClosed (hX : IsCatenarySpace X) (F : Set X) (hF : IsClosed
     rintro U V hU hV ⟨u, hu, huU⟩ ⟨v, hv, hvV⟩
     obtain ⟨W₁, hW₁, rfl⟩ := isOpen_induced_iff.1 hU
     obtain ⟨W₂, hW₂, rfl⟩ := isOpen_induced_iff.1 hV
-    obtain ⟨z, hzZ, hz₁, hz₂⟩ := Z.isIrreducible'.2 W₁ W₂ hW₁ hW₂ ⟨u.1, hu, huU⟩ ⟨v.1, hv, hvV⟩
+    obtain ⟨z, hzZ, hz₁, hz₂⟩ := Z.isIrreducible'.2 W₁ W₂ hW₁ hW₂ ⟨u.val, hu, huU⟩ ⟨v.val, hv, hvV⟩
     exact ⟨⟨z, hZF hzZ⟩, hzZ, hz₁, hz₂⟩
-  exact ⟨⟨Subtype.val ⁻¹' Z.carrier, hirr, Z.isClosed'.preimage continuous_subtype_val⟩,
+  exact ⟨⟨Subtype.val ⁻¹' Z.carrier, hirr, Z.isClosed'.preimage continuous_subtypeVal⟩,
     SetLike.ext' (Set.image_preimage_eq_of_subset (by rwa [Subtype.range_val]))⟩
 
 /-- The canonical homeomorphism between `Z`, as a subspace of `X`, and the preimage of `Z` in
@@ -395,7 +395,7 @@ noncomputable def subtypeClosureHomeomorph (Z : Set X) :
   left_inv := fun ⟨_, _⟩ => rfl
   right_inv := fun ⟨⟨_, _⟩, _⟩ => rfl
   continuous_toFun := (continuous_inclusion subset_closure).subtype_mk _
-  continuous_invFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+  continuous_invFun := (continuous_subtypeVal.comp continuous_subtypeVal).subtype_mk _
 
 /-- **Stacks 02I2, moreover clause.** Every locally closed subspace of a catenary space is
 catenary: a locally closed `Z` is open in `closure Z`, which is a closed — hence catenary —

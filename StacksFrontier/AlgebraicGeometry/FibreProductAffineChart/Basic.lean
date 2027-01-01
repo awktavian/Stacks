@@ -85,10 +85,10 @@ theorem mem_range_pullbackMap (hu : a' ≫ w = u ≫ a) (hv : b' ≫ w = v ≫ b
   have hzZ : z ∈ Z := ⟨hz₁, hz₂⟩
   have h₁ : Set.range (Z.ι ≫ pullback.fst a b) ⊆ Set.range u := by
     rintro _ ⟨p, rfl⟩
-    exact p.2.1
+    exact p.property.1
   have h₂ : Set.range (Z.ι ≫ pullback.snd a b) ⊆ Set.range v := by
     rintro _ ⟨p, rfl⟩
-    exact p.2.2
+    exact p.property.2
   have e₁ : IsOpenImmersion.lift u (Z.ι ≫ pullback.fst a b) h₁ ≫ u =
       Z.ι ≫ pullback.fst a b := IsOpenImmersion.lift_fac _ _ _
   have e₂ : IsOpenImmersion.lift v (Z.ι ≫ pullback.snd a b) h₂ ≫ v =

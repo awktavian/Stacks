@@ -62,7 +62,7 @@ space and the second is that `Z ⟶ B` is a closed immersion, so this says exact
 is an algebraic space and that `F_iso ⟶ B` is a closed immersion, of finite presentation when
 `𝒢` is of finite presentation. -/
 def IsoLocusRepresentation (D : ModuleMapSituation.{u, u} B S hS) : Prop :=
-  ∃ Z : Subfunctor D.Y.1, IsClosedSubspace B S hS Z ∧
+  ∃ Z : Subfunctor D.Y.obj, IsClosedSubspace B S hS Z ∧
     (SheafOfModules.IsFinitePresentationOnSite D.G → IsFinitePresentation B S hS Z.ι) ∧
     ∀ T : D.SchemesOver, D.IsIsoAt (modulePullbackSystem B S hS) T ↔
       ∃ k : yoneda.obj T.left ⟶ Z.toFunctor, k ≫ Z.ι = T.hom.hom

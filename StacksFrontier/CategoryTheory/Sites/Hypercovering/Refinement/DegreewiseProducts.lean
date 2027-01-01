@@ -155,11 +155,11 @@ private noncomputable def piSumIso {D : Type u} [Category.{v} D]
     apply Pi.hom_ext
     intro s
     cases s
-    · rw [Category.assoc, Pi.lift_π, ← Category.assoc, prod.lift_fst,
-        Pi.lift_π]
+    · rw [Category.assoc, Pi.lift_comp_π, ← Category.assoc, prod.lift_fst,
+        Pi.lift_comp_π]
       simp
-    · rw [Category.assoc, Pi.lift_π, ← Category.assoc, prod.lift_snd,
-        Pi.lift_π]
+    · rw [Category.assoc, Pi.lift_comp_π, ← Category.assoc, prod.lift_snd,
+        Pi.lift_comp_π]
       simp
   inv_hom_id := by
     apply prod.hom_ext
@@ -175,7 +175,7 @@ private noncomputable def piSumIso {D : Type u} [Category.{v} D]
       change ((r ≫ prod.lift p q) ≫ prod.fst) ≫
         Pi.π (fun a : α => H (Sum.inl a)) a =
           (𝟙 _ ≫ prod.fst) ≫ Pi.π (fun a : α => H (Sum.inl a)) a
-      rw [hcomp, prod.lift_fst, Category.assoc, Pi.lift_π]
+      rw [hcomp, prod.lift_fst, Category.assoc, Pi.lift_comp_π]
       simp [r]
     · apply Pi.hom_ext
       intro b
@@ -189,7 +189,7 @@ private noncomputable def piSumIso {D : Type u} [Category.{v} D]
       change ((r ≫ prod.lift p q) ≫ prod.snd) ≫
         Pi.π (fun b : β => H (Sum.inr b)) b =
           (𝟙 _ ≫ prod.snd) ≫ Pi.π (fun b : β => H (Sum.inr b)) b
-      rw [hcomp, prod.lift_snd, Category.assoc, Pi.lift_π]
+      rw [hcomp, prod.lift_snd, Category.assoc, Pi.lift_comp_π]
       simp [r]
 
 private noncomputable def piSplitIso {D : Type u} [Category.{v} D]
@@ -357,17 +357,17 @@ private noncomputable def pullbackProdFstIso {D : Type u} [Category.{v} D]
     · apply prod.hom_ext
       · simpa [Category.assoc, pullback.lift_fst, prod.lift_fst] using
           (pullback.condition (f := (prod.fst : A ⨯ B ⟶ A)) (g := f)).symm
-      · simp [Category.assoc, pullback.lift_fst]
+      · simp [Category.assoc]
     · calc
         _ = (prod.lift (pullback.snd (prod.fst : A ⨯ B ⟶ A) f)
               (pullback.fst _ _ ≫ prod.snd)) ≫
               (pullback.lift (prod.lift (prod.fst ≫ f) prod.snd) prod.fst (by simp) ≫
                 pullback.snd (prod.fst : A ⨯ B ⟶ A) f) := by
                 simp [Category.assoc]
-        _ = _ := by simp [pullback.lift_snd]
+        _ = _ := by simp
   inv_hom_id := by
     apply prod.hom_ext
-    · simp [pullback.lift_snd]
+    · simp
     · calc
         _ = pullback.lift (prod.lift (prod.fst ≫ f) prod.snd) prod.fst (by simp) ≫
               pullback.fst (prod.fst : A ⨯ B ⟶ A) f ≫ prod.snd := by

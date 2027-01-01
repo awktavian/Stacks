@@ -47,30 +47,31 @@ theorem exists_flat_algebraization_of_isExistenceNeighbourhood
     {K : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left}
     {π : ∀ n : ℕ, K ⟶ D.derivedSystem.obj (op n)}
     (hπ : ∀ n : ℕ, π (n + 1) ≫ D.derivedSystem.map (homOfLE (Nat.le_succ n)).op = π n)
-    {W : Subfunctor D.X.left.1} {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
+    {W : Subfunctor D.X.left.obj} {hW : IsOpenSubspace D.B D.S D.containsLimitBase W}
     (hN : D.IsExistenceNeighbourhood K π W hW) :
     ∃ F : Modules.{u, u} D.toInverseSystemExistenceSituation.B
       (limitBase D.toInverseSystemExistenceSituation.system)
       D.toInverseSystemExistenceSituation.containsLimitBase
-      D.toInverseSystemExistenceSituation.X.left.1 D.toInverseSystemExistenceSituation.X.left.2,
+      D.toInverseSystemExistenceSituation.X.left.obj
+      D.toInverseSystemExistenceSituation.X.left.property,
         F.IsFinitePresentationOnSite ∧
           IsFlatOver D.toInverseSystemExistenceSituation.B
             (limitBase D.toInverseSystemExistenceSituation.system)
             D.toInverseSystemExistenceSituation.containsLimitBase
-            D.toInverseSystemExistenceSituation.X.left.2
+            D.toInverseSystemExistenceSituation.X.left.property
             D.toInverseSystemExistenceSituation.X.hom.hom F ∧
           ∃ hcl : IsClosed (supportOfSheaf D.toInverseSystemExistenceSituation.B
             (limitBase D.toInverseSystemExistenceSituation.system)
             D.toInverseSystemExistenceSituation.containsLimitBase
-            D.toInverseSystemExistenceSituation.X.left.1
+            D.toInverseSystemExistenceSituation.X.left.obj
               ((SheafOfModules.toSheaf _).obj F)),
             IsProperOver D.toInverseSystemExistenceSituation.B
               (limitBase D.toInverseSystemExistenceSituation.system)
               D.toInverseSystemExistenceSituation.containsLimitBase
-              D.toInverseSystemExistenceSituation.X.left.2
+              D.toInverseSystemExistenceSituation.X.left.property
               (schemeSpace (limitBaseObject D.toInverseSystemExistenceSituation.system
                 D.toInverseSystemExistenceSituation.B
-                D.toInverseSystemExistenceSituation.containsLimitBase)).2
+                D.toInverseSystemExistenceSituation.containsLimitBase)).property
                 D.toInverseSystemExistenceSituation.X.hom.hom
               (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation
                 D.toInverseSystemExistenceSituation.B
@@ -80,7 +81,7 @@ theorem exists_flat_algebraization_of_isExistenceNeighbourhood
               (supportOfSheaf D.toInverseSystemExistenceSituation.B
                 (limitBase D.toInverseSystemExistenceSituation.system)
                 D.toInverseSystemExistenceSituation.containsLimitBase
-                D.toInverseSystemExistenceSituation.X.left.1
+                D.toInverseSystemExistenceSituation.X.left.obj
                 ((SheafOfModules.toSheaf _).obj F)) hcl ∧
             ∃ α : ∀ n : ℕ, (modulePullback D.toInverseSystemExistenceSituation.B
               (limitBase D.toInverseSystemExistenceSituation.system)

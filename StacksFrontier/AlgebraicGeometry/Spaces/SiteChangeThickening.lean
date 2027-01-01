@@ -33,13 +33,13 @@ of Stacks 08B4, compatibly with the units and the projections.
 * [Stacks Project, Tag 08B4](https://stacks.math.columbia.edu/tag/08B4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isEquivalence_siteChangeModules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -122,15 +122,15 @@ are the scalars of the base ring. -/
 theorem targetScalars_comp_ΓSpecIso_inv (Y : AlgebraicSpaces B (Spec (.of R)) hR)
     (f : Y ⟶ schemeSpace (baseObject R B hR)) :
     (targetScalars B (Spec (.of R)) hR f).comp (Scheme.ΓSpecIso (.of R)).inv.hom =
-      baseRingHom R B hR Y.1 Y.2 := by
+      baseRingHom R B hR Y.obj Y.property := by
   ext a V
-  show ((BigFppfOver.toScheme B (Spec (.of R)) hR).map (chartToTarget B (Spec (.of R)) hR f
+  change ((BigFppfOver.toScheme B (Spec (.of R)) hR).map (chartToTarget B (Spec (.of R)) hR f
       V.unop)).appTop.hom ((Scheme.ΓSpecIso (.of R)).inv.hom a) =
     (((Scheme.ΓSpecIso (.of R)).inv ≫ Scheme.Γ.map ((B.inclusion.map
-      ((SmallEtale.toOver B (Spec (.of R)) hR Y.1).obj V.unop).hom).op)).hom a)
-  have h2 : (chartToTarget B (Spec (.of R)) hR f V.unop).left = V.unop.1.left.hom := by
+      ((SmallEtale.toOver B (Spec (.of R)) hR Y.obj).obj V.unop).hom).op)).hom a)
+  have h2 : (chartToTarget B (Spec (.of R)) hR f V.unop).left = V.unop.obj.left.hom := by
     simpa using Over.w (chartToTarget B (Spec (.of R)) hR f V.unop)
-  show (B.inclusion.map (chartToTarget B (Spec (.of R)) hR f V.unop).left).appTop.hom
+  change (B.inclusion.map (chartToTarget B (Spec (.of R)) hR f V.unop).left).appTop.hom
     ((Scheme.ΓSpecIso (.of R)).inv.hom a) = _
   rw [h2]
   rfl
@@ -148,7 +148,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {R : Type u}
 /-- The scalars of the base ring `R` on `𝒪_X`-modules: pull back along `π` through
 `Γ(Spec R) ≅ R`. -/
 abbrev baseScalars : R →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
   (targetScalars B S hS π).comp (Scheme.ΓSpecIso (.of R)).inv.hom
 
 /-- The canonical morphism from the space over `Spec R` underlying `X` to `Spec R`. -/
@@ -157,11 +157,12 @@ abbrev siteChangeStructure : siteChangeSpace B X π ⟶ schemeSpace (baseObject 
 
 /-- **The equivalence of module categories carries the scalars of `R` on `X` to the scalars of
 the base ring on `X'`.** -/
-theorem siteChangeModules_map_globalSmul_baseScalars (a : R) (N : Modules.{u, u} B S hS X.1 X.2) :
+theorem siteChangeModules_map_globalSmul_baseScalars (a : R) (N : Modules.{u, u} B S hS X.obj
+    X.property) :
     (siteChangeModules B X π).map
         (Stacks.Cohomology.SiteModules.globalSmul _ (baseScalars X π a) N) =
       Stacks.Cohomology.SiteModules.globalSmul _
-        (baseRingHom R B hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2 a)
+        (baseRingHom R B hR (siteChangeSpace B X π).obj (siteChangeSpace B X π).property a)
         ((siteChangeModules B X π).obj N) := by
   refine (siteChangeModules_map_globalSmul B X π (siteChangeStructure X π)
     ((Scheme.ΓSpecIso (.of R)).inv.hom a) N).trans ?_
@@ -169,9 +170,10 @@ theorem siteChangeModules_map_globalSmul_baseScalars (a : R) (N : Modules.{u, u}
   rfl
 
 /-- **The equivalence carries `N / J N` to `Φ N / J Φ N`** for an ideal `J` of `R`. -/
-def siteChangeBaseQuotientIso (N : Modules.{u, u} B S hS X.1 X.2) (J : Ideal R) :
+def siteChangeBaseQuotientIso (N : Modules.{u, u} B S hS X.obj X.property) (J : Ideal R) :
     (siteChangeModules B X π).obj (idealQuotient (baseScalars X π) N J) ≅
-      idealQuotient (baseRingHom R B hR (siteChangeSpace B X π).1 (siteChangeSpace B X π).2)
+      idealQuotient (baseRingHom R B hR (siteChangeSpace B X π).obj
+          (siteChangeSpace B X π).property)
         ((siteChangeModules B X π).obj N) J :=
   idealQuotientEquivalenceIso _ _ (siteChangeModules B X π)
     (fun a N => siteChangeModules_map_globalSmul_baseScalars X π a N) N J
@@ -180,7 +182,7 @@ def siteChangeBaseQuotientIso (N : Modules.{u, u} B S hS X.1 X.2) (J : Ideal R) 
 projection `Φ N ⟶ Φ N / J Φ N`. -/
 @[reassoc (attr := simp)]
 theorem map_idealQuotientπ_siteChangeBaseQuotientIso_hom
-    (N : Modules.{u, u} B S hS X.1 X.2) (J : Ideal R) :
+    (N : Modules.{u, u} B S hS X.obj X.property) (J : Ideal R) :
     (siteChangeModules B X π).map (idealQuotientπ (baseScalars X π) N J) ≫
         (siteChangeBaseQuotientIso X π N J).hom =
       idealQuotientπ _ ((siteChangeModules B X π).obj N) J :=
@@ -224,12 +226,12 @@ instance isAffine_toScheme_overMk_of_hom :
 /-- **The equivalence of module categories carries the direct image of the restriction to a
 thickening to the corresponding term of the completion**:
 `Φ(ι_* ι^* N) ≅ Φ N / (I 𝒪_{X'})^{n+1} Φ N`. -/
-def siteChangeThickeningIso (N : Modules.{u, u} B S hS X.1 X.2) :
+def siteChangeThickeningIso (N : Modules.{u, u} B S hS X.obj X.property) :
     (siteChangeModules B X π).obj
         ((modulePushforward B S hS i).obj ((modulePullback B S hS i).obj N)) ≅
-      smallEtaleAdicQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).1
-        (siteChangeSpace B X π).2 (C1573.baseIdealSubmodule (siteChangeSpace B X π).1
-          (siteChangeSpace B X π).2 I) (n + 1) ((siteChangeModules B X π).obj N) :=
+      smallEtaleAdicQuotient B (Spec (.of R)) hR (siteChangeSpace B X π).obj
+        (siteChangeSpace B X π).property (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj
+          (siteChangeSpace B X π).property I) (n + 1) ((siteChangeModules B X π).obj N) :=
   (siteChangeModules B X π).mapIso
       ((baseChangeQuotientIso B S hS π ι' i p hpb hι hsurj N).symm ≪≫
         eqToIso (congrArg (idealQuotient (targetScalars B S hS π) N) hJ) ≪≫
@@ -242,12 +244,12 @@ def siteChangeThickeningIso (N : Modules.{u, u} B S hS X.1 X.2) :
 /-- The isomorphism `Φ(ι_* ι^* N) ≅ Φ N / (I 𝒪_{X'})^{n+1} Φ N` carries the image of the unit
 `N ⟶ ι_* ι^* N` to the projection of the completion. -/
 @[reassoc (attr := simp)]
-theorem map_unit_siteChangeThickeningIso_hom (N : Modules.{u, u} B S hS X.1 X.2) :
+theorem map_unit_siteChangeThickeningIso_hom (N : Modules.{u, u} B S hS X.obj X.property) :
     (siteChangeModules B X π).map ((modulePullbackAdjunction B S hS i).unit.app N) ≫
         (siteChangeThickeningIso X π I n ι' i p hpb hι hsurj hJ N).hom =
-      smallEtaleAdicQuotientProjection B (Spec (.of R)) hR (siteChangeSpace B X π).1
-        (siteChangeSpace B X π).2 (C1573.baseIdealSubmodule (siteChangeSpace B X π).1
-          (siteChangeSpace B X π).2 I) (n + 1) ((siteChangeModules B X π).obj N) := by
+      smallEtaleAdicQuotientProjection B (Spec (.of R)) hR (siteChangeSpace B X π).obj
+        (siteChangeSpace B X π).property (C1573.baseIdealSubmodule (siteChangeSpace B X π).obj
+          (siteChangeSpace B X π).property I) (n + 1) ((siteChangeModules B X π).obj N) := by
   have e1 := idealQuotientπ_baseChangeQuotientIso_hom B S hS π ι' i p hpb hι hsurj N
   have e2 := idealQuotientπ_eqToHom (targetScalars B S hS π) N hJ
   have e3 := (Iso.comp_inv_eq _).mpr (idealQuotientπ_idealQuotientCompIso_hom
@@ -262,8 +264,12 @@ theorem map_unit_siteChangeThickeningIso_hom (N : Modules.{u, u} B S hS X.1 X.2)
     eqToIso.hom, Functor.map_comp, Category.assoc]
   rw [← Functor.map_comp_assoc ((siteChangeModules B X π)) (baseChangeQuotientIso B S hS π ι' i p
     hpb hι hsurj N).hom, Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp,
-    ← Functor.map_comp_assoc, e2, ← Functor.map_comp_assoc, e3,
-    reassoc_of% e4, ← e5, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+    ← Functor.map_comp_assoc, e2, ← Functor.map_comp_assoc]
+  -- The unfolded `siteChangeThickeningIso` carries the proofs that `X` and `siteChangeSpace B X π`
+  -- are algebraic spaces as auxiliary theorems of the definitions it unfolds to, while `e3`,
+  -- `e4`, `e5` carry them as `.property`: `simp only` matches the two by proof irrelevance,
+  -- where `rw` and `exact` unfold both sides.
+  simp only [e3, reassoc_of% e4, ← e5, Category.assoc, Iso.hom_inv_id, Category.comp_id]
 
 end Thickening
 

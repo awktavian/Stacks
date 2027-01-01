@@ -64,13 +64,13 @@ theorem finitePresentation_finiteStratification_subschemeι {S : Scheme.{u}}
   have hF : (Morphisms.pushforwardStructureSheaf G.source.left).IsFinitePresentation :=
     isFinitePresentation_pushforwardStructureSheaf_source G hG
   refine (Stacks.Flatness.finitePresentation_subschemeι_iff _).mpr fun U ↦ ?_
-  have hfp : Module.FinitePresentation Γ(G.objects.left, U.1)
-      Γ(Morphisms.pushforwardStructureSheaf G.source.left, U.1) :=
+  have hfp : Module.FinitePresentation Γ(G.objects.left, U.val)
+      Γ(Morphisms.pushforwardStructureSheaf G.source.left, U.val) :=
     finitePresentation_sections_on_affine _ U
   rw [finiteStratification, Fitting.ideal_idealSheaf_pushforward]
   exact (fittingIdeal_basic_properties.{u, u, u, u}
-    (R := Γ(G.objects.left, U.1))
-    (M := Γ(Morphisms.pushforwardStructureSheaf G.source.left, U.1))).2.2.2.1 hfp r
+    (R := Γ(G.objects.left, U.val))
+    (M := Γ(Morphisms.pushforwardStructureSheaf G.source.left, U.val))).2.2.2.1 hfp r
 
 end Stacks.Groupoids
 

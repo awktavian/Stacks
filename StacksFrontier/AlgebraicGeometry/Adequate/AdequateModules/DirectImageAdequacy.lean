@@ -53,6 +53,11 @@ over `T`, and `B ↦ H^q(T_B, 𝓕)` is a module-valued functor on those algebra
 * [Stacks Project, Tag 01DU](https://stacks.math.columbia.edu/tag/01DU)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -758,7 +763,7 @@ public theorem isAdequate_higherDirectImage
   let e : directImagePresheaf B C Φ ν ⋙ PresheafOfModules.pushforward.{u} (affineRingMap B A a) ≅
       sectionsAlong C (baseChangeFamily B C Φ A a) (baseChangeFamilyRingMap B C Φ ν A a) :=
     Iso.refl _
-  show AdequateFunctor.IsAdequate _ (((directImagePresheaf B C Φ ν).rightDerived i ⋙
+  change AdequateFunctor.IsAdequate _ (((directImagePresheaf B C Φ ν).rightDerived i ⋙
     PresheafOfModules.pushforward.{u} (affineRingMap B A a)).obj F)
   exact AdequateFunctor.IsAdequate.of_iso
     (isAdequate_rightDerived_sectionsAlong_baseChangeFamily hbc hqc hqs F hF A a hA i)

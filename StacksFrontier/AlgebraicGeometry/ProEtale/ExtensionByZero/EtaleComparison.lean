@@ -51,10 +51,12 @@ The two extension-by-zero functors are the ones the library already has:
 An étale morphism is weakly étale, so the latter applies to `j`.
 
 Sheafification of abelian presheaves on either small site is available because both sites are
-essentially small, and the library already has both: on the small étale site as the global
-instance `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`, and on the small pro-étale
-site as `AlgebraicGeometry.ProEtale.hasSheafify_proetale`, made a local instance here.
-So no declaration below carries a sheafification hypothesis.
+essentially small, and the library already has both: on the small étale site as
+`AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`, and on the small pro-étale site as
+`AlgebraicGeometry.ProEtale.hasSheafify_proetale`. So no declaration below carries a
+sheafification hypothesis. Neither is an instance (Mathlib's plus construction does not reach the
+coefficient universe `max (u + 1) v`), so the declarations below name them where they are
+used.
 
 ## References
 
@@ -73,8 +75,6 @@ attribute [local instance] AlgebraicGeometry.Etale.isStableUnderComposition
 attribute [local instance] AlgebraicGeometry.Etale.instIsMultiplicativeScheme
 
 namespace AlgebraicGeometry.ProEtale
-
-attribute [local instance] hasSheafify_proetale
 
 /-! ### The comparison morphism on abelian sheaves -/
 
@@ -95,11 +95,13 @@ small pro-étale site. -/
 abbrev epsilonInverseImage :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⥤
       Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v} :=
+  haveI := hasSheafify_proetale.{u, v} X
   Functor.sheafPullbackConstruction.sheafPullback X.etaleToProetale
     AddCommGrpCat.{max (u + 1) v} X.smallEtaleTopology (Scheme.ProEt.topology X)
 
 /-- The comparison morphism is a morphism of sites: `ε^{-1} ⊣ ε_*` on abelian sheaves. -/
 def epsilonAdjunction : epsilonInverseImage.{u, v} X ⊣ epsilonDirectImage.{u, v} X :=
+  haveI := hasSheafify_proetale.{u, v} X
   Functor.sheafPullbackConstruction.sheafAdjunctionContinuous _ _ _ _
 
 /-! ### The commuting square of sites -/
@@ -131,8 +133,10 @@ morphism `ε` of the small pro-étale and small étale sites commutes with exten
 `ε_* j^{-1} = j^{-1} ε_*`. -/
 @[stacks 09AF "the natural isomorphism eps^{-1} j_! = j_! eps^{-1}"]
 def epsilonInverseImageExtensionByZeroIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Stacks.EtaleCohomology.extensionByZero.{u, v} j ⋙ epsilonInverseImage.{u, v} X ≅
       epsilonInverseImage.{u, v} U ⋙ Abelian.extensionByZero.{u, v} j :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   Adjunction.leftAdjointUniq
     ((Stacks.EtaleCohomology.extensionByZeroAdj.{u, v} j).comp (epsilonAdjunction.{u, v} X))
     (((epsilonAdjunction.{u, v} U).comp (Abelian.extensionByZero_adjunction.{u, v} j)).ofNatIsoRight
@@ -144,6 +148,7 @@ source states the lemma. -/
 @[stacks 09AF "at an abelian sheaf G on U_etale: eps^{-1} j_! G = j_! eps^{-1} G"]
 def epsilonInverseImageExtensionByZeroObjIso
     (G : Sheaf U.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     (epsilonInverseImage.{u, v} X).obj
         ((Stacks.EtaleCohomology.extensionByZero.{u, v} j).obj G) ≅
       (Abelian.extensionByZero.{u, v} j).obj ((epsilonInverseImage.{u, v} U).obj G) :=

@@ -193,7 +193,7 @@ little that inhabitant reaches. -/
     Unique { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X } where
   default := ⟨inv (projectiveBundleToBase X F), IsIso.inv_hom_id _⟩
   uniq σ := Subtype.ext <|
-    (cancel_mono (projectiveBundleToBase X F)).mp (by rw [σ.2, IsIso.inv_hom_id])
+    (cancel_mono (projectiveBundleToBase X F)).mp (by rw [σ.property, IsIso.inv_hom_id])
 
 /-- **Over a scheme with no points all invertible quotients of a module are identified.** This
 is the other side of Tag 0B3V's bijection at the inhabitant above. -/
@@ -207,7 +207,7 @@ theorem subsingleton_invertibleQuotientClass_of_isEmpty (X : Scheme.{u}) [IsEmpt
 it is the identity. Stated with its type written out, because `ofInvertible_univ` cannot be
 rewritten under the twist's two spellings. -/
 theorem TautologicalDatum.isIso_univ_ofInvertible
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
     IsIso (TautologicalDatum.ofInvertible X F hF).univ :=
   inferInstanceAs (IsIso (𝟙 ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F)))
 
@@ -215,7 +215,7 @@ theorem TautologicalDatum.isIso_univ_ofInvertible
 isomorphism.** Its three comparisons are isomorphisms and its universal surjection is the
 identity. -/
 theorem TautologicalDatum.isIso_pullbackQuotientMap_ofInvertible
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F)
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F)
     (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X) :
     IsIso ((TautologicalDatum.ofInvertible X F hF).pullbackQuotientMap σ hσ) := by
   have := TautologicalDatum.isIso_univ_ofInvertible hF
@@ -227,7 +227,7 @@ the section**: it says exactly that the quotient map is an isomorphism. The pull
 tautological map is invertible, so an isomorphism carrying it to `Q.q` exists precisely when
 `Q.q` is invertible. -/
 theorem TautologicalDatum.classifies_ofInvertible_iff
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F)
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F)
     (σ : X ⟶ projectiveBundle X F) (hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X)
     (Q : InvertibleQuotient X F) :
     (TautologicalDatum.ofInvertible X F hF).Classifies σ hσ Q ↔ IsIso Q.q := by
@@ -248,7 +248,7 @@ directions, so neither item can be avoided: the two about sections together say 
 the same `X`-points as `X`, which for an invertible module is the identification of `𝐏(F)` with
 the base. -/
 theorem TautologicalDatum.isUniversal_ofInvertible_iff
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
     (TautologicalDatum.ofInvertible X F hF).IsUniversal ↔
       ((∀ Q : InvertibleQuotient X F, IsIso Q.q) ∧
         Nonempty { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X } ∧
@@ -262,14 +262,14 @@ theorem TautologicalDatum.isUniversal_ofInvertible_iff
       exact (TautologicalDatum.classifies_ofInvertible_iff hF σ hσ Q).1 hcl
     · obtain ⟨σ, hσ, _⟩ := h.exists_classifies Q₀
       exact ⟨⟨σ, hσ⟩⟩
-    · exact ⟨fun σ σ' => Subtype.ext <| h.eq_of_classifies σ.1 σ'.1 σ.2 σ'.2
+    · exact ⟨fun σ σ' => Subtype.ext <| h.eq_of_classifies σ.val σ'.val σ.property σ'.property
         Q₀
-        ((TautologicalDatum.classifies_ofInvertible_iff hF σ.1 σ.2 _).2 inferInstance)
-        ((TautologicalDatum.classifies_ofInvertible_iff hF σ'.1 σ'.2 _).2 inferInstance)⟩
+        ((TautologicalDatum.classifies_ofInvertible_iff hF σ.val σ.property _).2 inferInstance)
+        ((TautologicalDatum.classifies_ofInvertible_iff hF σ'.val σ'.property _).2 inferInstance)⟩
   · rintro ⟨hall, ⟨σ₀⟩, hsub⟩
     exact
-      { exists_classifies := fun Q => ⟨σ₀.1, σ₀.2,
-          (TautologicalDatum.classifies_ofInvertible_iff hF σ₀.1 σ₀.2 Q).2 (hall Q)⟩
+      { exists_classifies := fun Q => ⟨σ₀.val, σ₀.property,
+          (TautologicalDatum.classifies_ofInvertible_iff hF σ₀.val σ₀.property Q).2 (hall Q)⟩
         eq_of_classifies := fun σ σ' hσ hσ' _ _ _ =>
           congrArg Subtype.val (hsub.elim ⟨σ, hσ⟩ ⟨σ', hσ'⟩) }
 
@@ -280,7 +280,7 @@ The first item of `isUniversal_ofInvertible_iff` is the theorem
 non-degenerate inhabitant needs, and all it needs, is that `𝐏(F) ⟶ X` be a bijection on
 `X`-points. -/
 theorem TautologicalDatum.isUniversal_ofInvertible_iff_sections
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
     (TautologicalDatum.ofInvertible X F hF).IsUniversal ↔
       (Nonempty { σ : X ⟶ projectiveBundle X F // σ ≫ projectiveBundleToBase X F = 𝟙 X } ∧
         Subsingleton { σ : X ⟶ projectiveBundle X F //

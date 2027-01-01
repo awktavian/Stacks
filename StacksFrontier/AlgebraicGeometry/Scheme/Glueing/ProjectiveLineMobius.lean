@@ -346,9 +346,9 @@ theorem exists_eq_smul_one_of_projectiveLineMobius_eq_id (h : projectiveLineMobi
   rw [h, Category.comp_id, ← projectiveLineHomogeneousPoint_X_one,
       projectiveLineHomogeneousPoint_eq_iff] at e
   simp only [mobiusFst, mobiusSnd, mul_one] at e
-  have c0 := congrArg (Polynomial.coeff · 0) e
-  have c1 := congrArg (Polynomial.coeff · 1) e
-  have c2 := congrArg (Polynomial.coeff · 2) e
+  have c0 := congr($(e).coeff 0)
+  have c1 := congr($(e).coeff 1)
+  have c2 := congr($(e).coeff 2)
   simp only [Fin.isValue, mul_coeff_zero, coeff_X, one_ne_zero, ↓reduceIte, coeff_add, coeff_C,
     mul_zero, zero_add, zero_mul, coeff_X_mul, coeff_mul_X, add_zero] at c0 c1 c2
   have hM' : M = M 0 0 • 1 := by

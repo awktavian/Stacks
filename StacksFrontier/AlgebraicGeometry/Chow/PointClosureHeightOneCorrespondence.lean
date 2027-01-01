@@ -83,7 +83,7 @@ theorem genericPoint_eq_top [IsIntegral W] : genericPoint W = (⊤ : W) := rfl
 /-- Every generization of `x` comes from a prime of `𝒪_{W, x}`. -/
 theorem exists_fromSpecStalk_eq {x z : W} (h : z ⤳ x) :
     ∃ p : Spec (W.presheaf.stalk x), W.fromSpecStalk x p = z := by
-  show z ∈ Set.range ⇑(W.fromSpecStalk x)
+  change z ∈ Set.range ⇑(W.fromSpecStalk x)
   rw [W.range_fromSpecStalk]
   exact h
 
@@ -177,13 +177,13 @@ theorem height_eq_one_iff_isImmediateSpecialization_genericPoint [IsIntegral W] 
 /-- The point of the integral scheme `W` attached to a height-one prime of `𝒪_{W, x''}`. -/
 def intermediatePointOfHeightOnePrime (x'' : W)
     (q : {q : Ideal (W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1}) : W :=
-  W.fromSpecStalk x'' ⟨q.1, q.2.1⟩
+  W.fromSpecStalk x'' ⟨q.val, q.property.1⟩
 
 /-- Distinct height-one primes of `𝒪_{W, x''}` cut out distinct points of `W`. -/
 theorem injective_intermediatePointOfHeightOnePrime (x'' : W) :
     Function.Injective (intermediatePointOfHeightOnePrime x'') := by
   intro q q' h
-  have hp : (⟨q.1, q.2.1⟩ : Spec (W.presheaf.stalk x'')) = ⟨q'.1, q'.2.1⟩ :=
+  have hp : (⟨q.val, q.property.1⟩ : Spec (W.presheaf.stalk x'')) = ⟨q'.val, q'.property.1⟩ :=
     (W.fromSpecStalk x'').isEmbedding.injective h
   exact Subtype.ext (congrArg PrimeSpectrum.asIdeal hp)
 
@@ -193,13 +193,14 @@ theorem isImmediateSpecialization_genericPoint_intermediatePointOfHeightOnePrime
     [IsIntegral W] (x'' : W)
     (q : {q : Ideal (W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1}) :
     IsImmediateSpecialization (genericPoint W) (intermediatePointOfHeightOnePrime x'' q) :=
-  (height_eq_one_iff_isImmediateSpecialization_genericPoint x'' ⟨q.1, q.2.1⟩).mp q.2.2
+  (height_eq_one_iff_isImmediateSpecialization_genericPoint x'' ⟨q.val, q.property.1⟩).mp
+      q.property.2
 
 /-- The point attached to a prime of `𝒪_{W, x''}` specializes to `x''`. -/
 theorem specializes_intermediatePointOfHeightOnePrime (x'' : W)
     (q : {q : Ideal (W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1}) :
     intermediatePointOfHeightOnePrime x'' q ⤳ x'' :=
-  specializes_fromSpecStalk x'' ⟨q.1, q.2.1⟩
+  specializes_fromSpecStalk x'' ⟨q.val, q.property.1⟩
 
 /-- When `𝒪_{W, x''}` is two-dimensional, the point attached to a height-one prime specializes
 *immediately* to `x''`. -/
@@ -235,9 +236,9 @@ theorem bijective_heightOnePrimeToIntermediatePoint [IsIntegral W] {x'' : W}
     Function.Bijective (heightOnePrimeToIntermediatePoint hdim) := by
   refine ⟨fun q q' hqq' => injective_intermediatePointOfHeightOnePrime x'' <|
     (congrArg Subtype.val hqq' :), fun x' => ?_⟩
-  obtain ⟨p, hp⟩ := exists_fromSpecStalk_eq x'.2.2.1
-  exact ⟨⟨p.asIdeal, p.2,
-    (height_eq_one_iff_isImmediateSpecialization_genericPoint x'' p).mpr (hp ▸ x'.2.1)⟩,
+  obtain ⟨p, hp⟩ := exists_fromSpecStalk_eq x'.property.2.1
+  exact ⟨⟨p.asIdeal, p.isPrime,
+    (height_eq_one_iff_isImmediateSpecialization_genericPoint x'' p).mpr (hp ▸ x'.property.1)⟩,
     Subtype.ext hp⟩
 
 /-- Let `W` be an integral scheme with generic point `x`, and let `x''` be a point of `W` whose
@@ -266,15 +267,15 @@ is `Stacks.Chow.intermediatePointOfHeightOnePrime` of it. -/
 `TopCat.Presheaf.stalkSpecializes` makes `𝒪_{W, x'}` the localization `A_𝔮`. -/
 theorem isLocalization_stalk_heightOnePrime (x'' : W)
     (q : {q : Ideal (W.presheaf.stalk x'') // q.IsPrime ∧ q.height = 1}) :
-    letI : q.1.IsPrime := q.2.1
+    letI : q.val.IsPrime := q.property.1
     letI : Algebra (W.presheaf.stalk x'')
         (W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q)) :=
       (W.presheaf.stalkSpecializes
         (specializes_intermediatePointOfHeightOnePrime x'' q)).hom.toAlgebra
     IsLocalization.AtPrime
-      (W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q)) q.1 :=
+      (W.presheaf.stalk (intermediatePointOfHeightOnePrime x'' q)) q.val :=
   isLocalization_stalk_of_specializes (specializes_intermediatePointOfHeightOnePrime x'' q)
-    ⟨q.1, q.2.1⟩ rfl
+    ⟨q.val, q.property.1⟩ rfl
 
 /-- The local ring of an integral scheme at a point to which the generic point specializes
 immediately is one-dimensional. -/

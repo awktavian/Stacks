@@ -68,7 +68,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `X` agree as soon as they agree on the restrictions of spaces-étale sheaves along the comparison
 functor of Stacks 03G1. -/
 theorem natTrans_eq_of_app_comparisonRestriction (X : AlgebraicSpaces B S hS) {D : Type u₁}
-    [Category.{v₁} D] {Φ Ψ : Sheaf (SmallEtale.topology B S hS X.1) (Type u) ⥤ D} (α β : Φ ⟶ Ψ)
+    [Category.{v₁} D] {Φ Ψ : Sheaf (SmallEtale.topology B S hS X.obj) (Type u) ⥤ D} (α β : Φ ⟶ Ψ)
     (h : ∀ H : Sheaf (SpacesEtale.topology B S hS X) (Type u),
       α.app ((smallEtaleComparisonRestriction B S hS X).obj H) =
         β.app ((smallEtaleComparisonRestriction B S hS X).obj H)) :
@@ -89,16 +89,16 @@ sections: restriction along the inverse of `AlgebraicGeometry.Space.smallBaseCha
 theorem sheafPushforwardContinuousComp'_smallBaseChange_comp_app (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable (f ≫ g).hom)
-    (M : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Z.1)
+    (M : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Z.obj)
     (a : ((((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)) ⋙
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)) ⋙
       ((smallBaseChange B S hS g hg).sheafPushforwardContinuous (Type u)
-        (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1))).obj M).obj.obj
+        (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj))).obj M).obj.obj
         (op V)) :
     (((Functor.sheafPushforwardContinuousComp'
           (smallBaseChange_comp B S hS f g hf hg hfg) (Type u)
-          (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-          (SmallEtale.topology B S hS X.1)).hom.app M).hom.app (op V)) a =
+          (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+          (SmallEtale.topology B S hS X.obj)).hom.app M).hom.app (op V)) a =
       M.obj.map ((smallBaseChange_comp B S hS f g hf hg hfg).inv.app V).op a :=
   rfl
 
@@ -127,12 +127,12 @@ theorem smallBaseChange_pushforward_comparisonTypeU_comp (f : X ⟶ Y) (g : Y �
           (((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type u)
             (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)).obj H) ≫
         ((smallBaseChange B S hS g hg).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)).map
+            (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)).map
           ((smallBaseChange_pushforward_comparisonTypeU B S hS f hf).inv.app H) ≫
         (Functor.sheafPushforwardContinuousComp'
             (smallBaseChange_comp B S hS f g hf hg hfg) (Type u)
-            (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-            (SmallEtale.topology B S hS X.1)).hom.app
+            (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+            (SmallEtale.topology B S hS X.obj)).hom.app
           ((smallEtaleComparisonRestriction B S hS X).obj H) =
       (smallEtaleComparisonRestriction B S hS Z).map
           ((spacesBaseChange_pushforward_compTypeU B S hS f g).hom.app H) ≫
@@ -161,12 +161,12 @@ theorem chartComparison_comp_app_comparisonRestriction (f : X ⟶ Y) (g : Y ⟶ 
             ((smallEtaleComparisonRestriction B S hS X).obj H)) ≫
         (chartComparison B S hS g hg).hom.app
           (((smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type u)
-            (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj
+            (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj
             ((smallEtaleComparisonRestriction B S hS X).obj H)) ≫
         (Functor.sheafPushforwardContinuousComp'
             (smallBaseChange_comp B S hS f g hf hg hfg) (Type u)
-            (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-            (SmallEtale.topology B S hS X.1)).hom.app
+            (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+            (SmallEtale.topology B S hS X.obj)).hom.app
           ((smallEtaleComparisonRestriction B S hS X).obj H) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app
           ((smallEtaleComparisonRestriction B S hS X).obj H) ≫
@@ -202,12 +202,12 @@ theorem chartComparison_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     Functor.whiskerRight (chartComparison B S hS f hf).hom
             (smallEtaleDirectImage B S hS g) ≫
           Functor.whiskerLeft ((smallBaseChange B S hS f hf).sheafPushforwardContinuous
-              (Type u) (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1))
+              (Type u) (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj))
             (chartComparison B S hS g hg).hom ≫
         (Functor.sheafPushforwardContinuousComp'
           (smallBaseChange_comp B S hS f g hf hg hfg) (Type u)
-          (SmallEtale.topology B S hS Z.1) (SmallEtale.topology B S hS Y.1)
-          (SmallEtale.topology B S hS X.1)).hom =
+          (SmallEtale.topology B S hS Z.obj) (SmallEtale.topology B S hS Y.obj)
+          (SmallEtale.topology B S hS X.obj)).hom =
       (smallToposMorphismTypeU_comp B S hS f g).hom ≫
         (chartComparison B S hS (f ≫ g) hfg).hom :=
   natTrans_eq_of_app_comparisonRestriction B S hS X _ _

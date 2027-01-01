@@ -355,7 +355,7 @@ theorem surjective_comap_of_forall_isDomain_fiber {T S : Type u} [CommRing T] [C
   have _ := hdom q.asIdeal q.isPrime
   obtain ⟨z⟩ : Nonempty (PrimeSpectrum (q.asIdeal.Fiber S)) :=
     PrimeSpectrum.nonempty_iff_nontrivial.2 inferInstance
-  exact ⟨_, ((PrimeSpectrum.preimageEquivFiber T S q).symm z).2⟩
+  exact ⟨_, ((PrimeSpectrum.preimageEquivFiber T S q).symm z).property⟩
 
 /-- **The guarded hypothesis holds on every standard affine open**, with no hypothesis on `T` at
 all: `κ(𝔮) ⊗_T T_t` is a localization of `κ(𝔮) ⊗_T T = κ(𝔮)`

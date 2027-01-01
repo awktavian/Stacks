@@ -1,6 +1,7 @@
 module
 
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 
 /-!
 # The order of vanishing against a generator does not depend on the generator
@@ -10,13 +11,10 @@ of an invertible module along a prime divisor `Z` is defined by writing the sect
 `a · s_ξ` for a generator `s_ξ` of the stalk at the generic point `ξ` of `Z`, and taking the
 order of the scalar `a`.  This file proves that the result is independent of the generator: two
 generators of a rank-one module over the local ring differ by a unit, and the order of a unit of
-the local ring is zero.
+the local ring is zero (Mathlib's `AlgebraicGeometry.Scheme.ord_algebraMap_eq_zero_of_isUnit`).
 
 ## Main results
 
-* `Stacks.AlgebraicGeometry.MeromorphicConstant.ord_algebraMap_of_isUnit`: the order of
-  vanishing of the image in the function field of a unit of the local ring at a codimension-one
-  point is zero.
 * `Stacks.AlgebraicGeometry.MeromorphicConstant.exists_isUnit_smul_eq`: two generators of a
   module over the local ring differ by a unit.
 * `Stacks.AlgebraicGeometry.MeromorphicConstant.ord_eq_of_coordinate_eq`: the coordinates of an
@@ -44,19 +42,6 @@ theorem ordHom_eq_ordFrac {z : X} (hz : coheight z = 1)
     [Ring.KrullDimLE 1 (X.presheaf.stalk z)] :
     X.ordHom z hz = Ring.ordFrac (X.presheaf.stalk z) := rfl
 
-/-- At a point `z` of coheight one, the image in the function field of a unit of the local ring
-at `z` has order of vanishing zero at `z`. -/
-theorem ord_algebraMap_of_isUnit {z : X} (hz : coheight z = 1)
-    {u : X.presheaf.stalk z} (hu : IsUnit u) :
-    X.ord (algebraMap (X.presheaf.stalk z) X.functionField u) z = 0 := by
-  have : Ring.KrullDimLE 1 (X.presheaf.stalk z) := krullDimLE_of_coheight_le hz.le
-  have hne : algebraMap (X.presheaf.stalk z) X.functionField u ≠ 0 := by
-    simpa using fun h ↦ hu.ne_zero
-      (IsFractionRing.injective (X.presheaf.stalk z) X.functionField (by simpa using h))
-  rw [Scheme.ord_eq_iff hz hne, ordHom_eq_ordFrac X hz]
-  simpa using Ring.ordFrac_of_isUnit (R := X.presheaf.stalk z)
-    (K := X.functionField) hu
-
 /-- If no nonzero element of the local ring at `z` annihilates a generator of the module `M`, then
 any two generators of `M` differ by a unit. -/
 theorem exists_isUnit_smul_eq {Y : Scheme.{u}} {z : Y}
@@ -73,11 +58,11 @@ theorem exists_isUnit_smul_eq {Y : Scheme.{u}} {z : Y}
   have h1 : v * u - 1 = 0 := hM _ _ hm hvu
   exact ⟨u, ⟨⟨u, v, by linear_combination h1, by linear_combination h1⟩, rfl⟩, hu.symm⟩
 
-/-- Let `m` and `m'` generate `M` over the local ring at a point `z` of coheight one, and let
-`σ : M → N` be a map into a module over the function field such that no nonzero element of the
-function field annihilates `σ m`. If `a • σ m = a' • σ m'`, then `a` and `a'` have the same order
-of vanishing at `z`. -/
-theorem ord_eq_of_coordinate_eq {z : X} (hz : coheight z = 1)
+/-- Let `m` and `m'` generate `M` over the local ring at a point `z`, and let `σ : M → N` be a map
+into a module over the function field such that no nonzero element of the function field
+annihilates `σ m`. If `a • σ m = a' • σ m'`, then `a` and `a'` have the same order of vanishing
+at `z`. -/
+theorem ord_eq_of_coordinate_eq {z : X}
     {M : Type*} [AddCommGroup M] [Module (X.presheaf.stalk z) M]
     {N : Type*} [AddCommGroup N] [Module X.functionField N]
     [Module (X.presheaf.stalk z) N] [IsScalarTower (X.presheaf.stalk z) X.functionField N]
@@ -100,8 +85,8 @@ theorem ord_eq_of_coordinate_eq {z : X} (hz : coheight z = 1)
   have hwu : IsUnit w := hu.map (algebraMap (X.presheaf.stalk z) X.functionField)
   by_cases ha' : a' = 0
   · simp [hcoord, ha']
-  rw [hcoord, Scheme.ord_mul ha' hwu.ne_zero, hw,
-    ord_algebraMap_of_isUnit X hz hu, add_zero]
+  rw [hcoord, Scheme.ord_mul ha' hwu.ne_zero, hw, Scheme.ord_algebraMap_eq_zero_of_isUnit hu,
+    add_zero]
 
 end Stacks.AlgebraicGeometry.MeromorphicConstant
 

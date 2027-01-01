@@ -94,7 +94,7 @@ theorem structureRingMap_comp_smallEtaleThickeningTargetRingMap (f : X ⟶ Y) (g
         (smallEtaleRingedTopos B S hS X).O) =
       (smallToposMorphismTypeU_comp B S hS f g).hom.app (structureSetSheaf B S hS X) :=
     Stacks.Sheaves.ToposPullback.underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.1) _ (smallToposMorphismTypeU_comp B S hS f g)
+      (SmallEtale.topology B S hS Z.obj) _ (smallToposMorphismTypeU_comp B S hS f g)
   have h3 : (sheafCompose (smallEtaleRingedTopos B S hS Z).J (forget CommRingCat.{u})).map
         ((smallEtaleRingedToposHom_compRingIso B S hS f g).inv.app
           (smallEtaleRingedTopos B S hS X).O) ≫
@@ -129,7 +129,7 @@ def smallEtaleThickenedModulesCompIso (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) 
     thickenedModulesFunctor (smallEtaleRingedToposHom B S hS f) ⋙
         (smallEtaleThickeningTargetOfEq f g k hk).basePushforward ≅
       thickenedModulesFunctor (smallEtaleRingedToposHom B S hS k) :=
-  (smallEtaleThickenedModulesCompIsoWithSheafMap f g k hk).1
+  (smallEtaleThickenedModulesCompIsoWithSheafMap f g k hk).val
 
 /-- **`Ψ₀ ∘ f_* ≅ k_*` is `g_*f_* ≅ k_*` on underlying sheaves of sets.** -/
 theorem moduleSheafFunctor_map_smallEtaleThickenedModulesCompIso_hom_app (f : X ⟶ Y)
@@ -143,7 +143,7 @@ theorem moduleSheafFunctor_map_smallEtaleThickenedModulesCompIso_hom_app (f : X 
       (smallEtaleThickeningTargetPushforwardIso f g k hk).hom.app
         (Sheaf.moduleSheaf.{u, u, u + 1} (J := (smallEtaleRingedTopos B S hS X).J)
           (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O) M) :=
-  (smallEtaleThickenedModulesCompIsoWithSheafMap f g k hk).2 M
+  (smallEtaleThickenedModulesCompIsoWithSheafMap f g k hk).property M
 
 end AlgebraicGeometry.Space
 

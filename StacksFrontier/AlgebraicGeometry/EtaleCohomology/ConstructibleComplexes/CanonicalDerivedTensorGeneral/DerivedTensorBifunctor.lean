@@ -30,7 +30,7 @@ variable
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-- Every cochain complex of sheaves of modules on a ringed site receives a quasi-isomorphism
@@ -63,7 +63,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-- If a square of morphisms of complexes commutes and three of its sides are
@@ -166,7 +166,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-- Every object of the homotopy category receives a quasi-isomorphism from a K-flat one.
@@ -235,7 +235,7 @@ variable (X : AlgebraicGeometry.RingedSite.{c, v, w})
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{c, v, w, w, w} X.O).obj M).Additive]
   [∀ (K₁ K₂ : CochainComplex
       (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, v, w} X.O)) ℤ),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-- K-flatness as a property of cochain complexes of sheaves of modules. -/
@@ -304,9 +304,11 @@ theorem kFlatTensorToDerived_inverts_general :
   have hg' : QuasiIso g := (HomologicalComplex.mem_quasiIso_iff g).1 hg
   have h1 : QuasiIso (((Stacks.SheafOfModules.Tensor.tensorComplex X.O).map c.hom).app L) :=
     quasiIso_tensorComplex_map_app_of_kFlat_general X c.hom hc'
-      ((kFlatComplexes_iff_general X _).1 A.2) ((kFlatComplexes_iff_general X _).1 B.2) L
+      ((kFlatComplexes_iff_general X _).1 A.property) ((kFlatComplexes_iff_general X _).1
+          B.property) L
   have h2 : QuasiIso (((Stacks.SheafOfModules.Tensor.tensorComplex X.O).obj B.obj).map g) :=
-    IsKFlat.quasiIso_tensorComplex_obj_map X.O B.obj ((kFlatComplexes_iff_general X _).1 B.2) g hg'
+    IsKFlat.quasiIso_tensorComplex_obj_map X.O B.obj ((kFlatComplexes_iff_general X _).1
+        B.property) g hg'
   have e1 : IsIso (((kFlatTensorToDerivedGeneral X).map c).app L) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 h1
   have e2 : IsIso (((kFlatTensorToDerivedGeneral X).obj B).map g) :=

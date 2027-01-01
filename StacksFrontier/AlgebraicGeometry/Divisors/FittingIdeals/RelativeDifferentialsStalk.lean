@@ -71,21 +71,21 @@ locally of finite type, affine opens `Spec A = U ⊆ X` and `Spec R = V ⊆ S` w
 `x ∈ U`, the stalk at `x` of the `r`-th Fitting ideal sheaf of `Ω_{X/S}` is the image in
 `𝒪_{X,x}` of the `r`-th Fitting ideal of `Ω_{A/R}`. -/
 theorem stalk_fittingIdeal_relativeDifferentials {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (r : ℤ) (x : X) (U : X.affineOpens) (hxU : x ∈ U.1)
+    [LocallyOfFiniteType f] (r : ℤ) (x : X) (U : X.affineOpens) (hxU : x ∈ U.val)
     {V : S.Opens} (hV : IsAffineOpen V) (hUV : (U : X.Opens) ≤ f ⁻¹ᵁ V) :
     letI := Stacks.Smooth.algebraAppLE f hUV
-    letI := moduleFinite_kaehlerDifferential_appLE f U.2 hV hUV
+    letI := moduleFinite_kaehlerDifferential_appLE f U.property hV hUV
     IdealSheafData.stalk (fittingIdeal (Scheme.Hom.relativeDifferentials f) r) x =
-      (_root_.fittingIdeal (R := Γ(X, U.1)) (M := Ω[Γ(X, U.1)⁄Γ(S, V)]) r).map
-        (X.presheaf.germ U.1 x hxU).hom := by
+      (_root_.fittingIdeal (R := Γ(X, U.val)) (M := Ω[Γ(X, U.val)⁄Γ(S, V)]) r).map
+        (X.presheaf.germ U.val x hxU).hom := by
   let := Stacks.Smooth.algebraAppLE f hUV
-  have := moduleFinite_kaehlerDifferential_appLE f U.2 hV hUV
-  have hfin : Module.Finite Γ(X, U.1) Γ(Scheme.Hom.relativeDifferentials f, U.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections _ U.2
-  have hmod : _root_.fittingIdeal (R := Γ(X, U.1))
-      (M := Γ(Scheme.Hom.relativeDifferentials f, U.1)) r =
-      _root_.fittingIdeal (R := Γ(X, U.1)) (M := Ω[Γ(X, U.1)⁄Γ(S, V)]) r :=
-    fittingIdeal_eq_of_linearEquiv_int (sectionsRelativeDifferentialsEquiv f U.2 hV hUV) r
+  have := moduleFinite_kaehlerDifferential_appLE f U.property hV hUV
+  have hfin : Module.Finite Γ(X, U.val) Γ(Scheme.Hom.relativeDifferentials f, U.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections _ U.property
+  have hmod : _root_.fittingIdeal (R := Γ(X, U.val))
+      (M := Γ(Scheme.Hom.relativeDifferentials f, U.val)) r =
+      _root_.fittingIdeal (R := Γ(X, U.val)) (M := Ω[Γ(X, U.val)⁄Γ(S, V)]) r :=
+    fittingIdeal_eq_of_linearEquiv_int (sectionsRelativeDifferentialsEquiv f U.property hV hUV) r
   rw [IdealSheafData.stalk_eq_map_germ _ x U hxU,
     fittingIdeal_ideal (Scheme.Hom.relativeDifferentials f) r U, hmod]
 

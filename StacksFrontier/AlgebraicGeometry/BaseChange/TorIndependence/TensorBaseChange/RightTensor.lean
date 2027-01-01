@@ -38,8 +38,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 attribute [local instance] abelianModulesSheafTensor
 
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 /-- The chase behind the right-slot form: the commutativity constraint and the comparison of the
 two derived tensor products, pasted with the comparison of Tag 079U. -/

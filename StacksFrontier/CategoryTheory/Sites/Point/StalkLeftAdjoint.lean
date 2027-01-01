@@ -93,21 +93,21 @@ noncomputable def toFunCocone (u : C ⥤ Type w)
     Cocone ((Functor.Elements.π u).op ⋙ F) where
   pt := E
   ι :=
-    { app := fun X => ↾fun x => α.app (op X.unop.1) x X.unop.2
+    { app := fun X => ↾fun x => α.app (op X.unop.obj) x X.unop.val
       naturality := by
         intro X Y f
         ext x
         -- After `ext`, the goal expresses pointwise compatibility:
         -- α.app (op Y.unop.1) (F.map f.unop.1.op x) Y.unop.2 =
         --   α.app (op X.unop.1) x X.unop.2.
-        have hnat : α.app (op Y.unop.1) (F.map f.unop.1.op x) =
-                    ((presheafPushforward u).obj E).map f.unop.1.op
-                      (α.app (op X.unop.1) x) :=
-          ConcreteCategory.congr_hom (α.naturality f.unop.1.op) x
-        have hY : α.app (op Y.unop.1) (F.map f.unop.1.op x) Y.unop.2 =
-                  α.app (op X.unop.1) x (u.map f.unop.1 Y.unop.2) :=
+        have hnat : α.app (op Y.unop.obj) (F.map f.unop.hom.op x) =
+                    ((presheafPushforward u).obj E).map f.unop.hom.op
+                      (α.app (op X.unop.obj) x) :=
+          ConcreteCategory.congr_hom (α.naturality f.unop.hom.op) x
+        have hY : α.app (op Y.unop.obj) (F.map f.unop.hom.op x) Y.unop.val =
+                  α.app (op X.unop.obj) x (u.map f.unop.hom Y.unop.val) :=
           by rw [hnat, presheafPushforward_obj_map_apply, Quiver.Hom.unop_op]
-        have helem : u.map f.unop.1 Y.unop.2 = X.unop.2 := f.unop.2
+        have helem : u.map f.unop.hom Y.unop.val = X.unop.val := f.unop.map_val
         dsimp only [Functor.const_obj_obj, Functor.comp_obj, Functor.op_obj,
           Functor.Elements.π_obj, Functor.comp_map, Functor.op_map, Functor.Elements.π_map,
           TypeCat.Fun.toFun_apply, types_comp_apply, TypeCat.hom_ofHom, TypeCat.Fun.coe_mk,
@@ -134,9 +134,9 @@ lemma toFun_ι_apply
     [HasColimitsOfShape u.Elementsᵒᵖ (Type w)]
     (F : Cᵒᵖ ⥤ Type w) (E : Type w)
     (α : F ⟶ (presheafPushforward u).obj E)
-    (X : u.Elementsᵒᵖ) (x : F.obj (op X.unop.1)) :
+    (X : u.Elementsᵒᵖ) (x : F.obj (op X.unop.obj)) :
     toFun u F E α (colimit.ι ((Functor.Elements.π u).op ⋙ F) X x) =
-      α.app (op X.unop.1) x X.unop.2 :=
+      α.app (op X.unop.obj) x X.unop.val :=
   ConcreteCategory.congr_hom (colimit.ι_desc (toFunCocone u F E α) X) x
 
 /-- The inverse map of the hom-equivalence underlying the adjunction.
@@ -195,7 +195,7 @@ lemma leftInv
 /-- Two maps out of a stalk agree when they agree on every class `[(X, x)]`. -/
 private theorem stalk_hom_ext {u : C ⥤ Type w} [HasColimitsOfShape u.Elementsᵒᵖ (Type w)]
     {F : Cᵒᵖ ⥤ Type w} {E : Type w} {f g : (presheafStalk u).obj F ⟶ E}
-    (h : ∀ (X : u.Elementsᵒᵖ) (x : F.obj (op X.unop.1)),
+    (h : ∀ (X : u.Elementsᵒᵖ) (x : F.obj (op X.unop.obj)),
       f (colimit.ι ((Functor.Elements.π u).op ⋙ F) X x) =
         g (colimit.ι ((Functor.Elements.π u).op ⋙ F) X x)) :
     f = g :=
@@ -242,9 +242,9 @@ lemma homEquiv_symm_apply
 lemma presheafStalk_map_ι_apply
     (u : C ⥤ Type w)
     [HasColimitsOfShape u.Elementsᵒᵖ (Type w)]
-    {F F' : Cᵒᵖ ⥤ Type w} (β : F' ⟶ F) (X : u.Elementsᵒᵖ) (x : F'.obj (op X.unop.1)) :
+    {F F' : Cᵒᵖ ⥤ Type w} (β : F' ⟶ F) (X : u.Elementsᵒᵖ) (x : F'.obj (op X.unop.obj)) :
     (presheafStalk u).map β (colimit.ι ((Functor.Elements.π u).op ⋙ F') X x) =
-      colimit.ι ((Functor.Elements.π u).op ⋙ F) X (β.app (op X.unop.1) x) :=
+      colimit.ι ((Functor.Elements.π u).op ⋙ F) X (β.app (op X.unop.obj) x) :=
   colimit.ι_map_apply (Functor.whiskerLeft (Functor.Elements.π u).op β) X x
 
 /-- Naturality of the hom-equivalence in the left argument. -/

@@ -187,13 +187,13 @@ public noncomputable def ordinaryCrystallineToNilpotentCompleted
     CrystallineThickening.{u, v, w} S ⥤
       NilpotentCompleted.{u, v, w} S where
   obj X :=
-    ⟨{ ring := X.1.ring
-       fromBase := X.1.fromBase
-       isComplete := isAdicComplete_span_singleton_of_isNilpotent (S.p : X.1.ring)
-         X.1.prime_nilpotent
-       toQuotient := X.1.toQuotient
-       commutes := X.1.commutes
-       toQuotient_bijective := X.2 }, X.1.prime_nilpotent⟩
+    ⟨{ ring := X.obj.ring
+       fromBase := X.obj.fromBase
+       isComplete := isAdicComplete_span_singleton_of_isNilpotent (S.p : X.obj.ring)
+         X.obj.prime_nilpotent
+       toQuotient := X.obj.toQuotient
+       commutes := X.obj.commutes
+       toQuotient_bijective := X.property }, X.obj.prime_nilpotent⟩
   map f := ObjectProperty.homMk
     { hom := f.hom.hom
       fromBase_comp := f.hom.fromBase_comp
@@ -210,11 +210,11 @@ public noncomputable def nilpotentCompletedToOrdinaryCrystalline
     NilpotentCompleted.{u, v, w} S ⥤
       CrystallineThickening.{u, v, w} S where
   obj X :=
-    ⟨{ ring := X.1.ring
-       fromBase := X.1.fromBase
-       prime_nilpotent := X.2
-       toQuotient := X.1.toQuotient
-       commutes := X.1.commutes }, X.1.toQuotient_bijective⟩
+    ⟨{ ring := X.obj.ring
+       fromBase := X.obj.fromBase
+       prime_nilpotent := X.property
+       toQuotient := X.obj.toQuotient
+       commutes := X.obj.commutes }, X.obj.toQuotient_bijective⟩
   map f := ObjectProperty.homMk
     { hom := f.hom.hom
       fromBase_comp := f.hom.fromBase_comp
@@ -230,9 +230,9 @@ completed crystalline category consisting of the `p`-nilpotent objects. -/
 public noncomputable def crystallineEquivalenceNilpotentCompleted
     (S : AffineCrystallineSituation.{u, v}) :
     { E : CrystallineThickening.{u, v, w} S ≌ NilpotentCompleted.{u, v, w} S //
-      (∀ X, (E.functor.obj X).1.ring = X.1.ring) ∧
-      (∀ X, HEq (E.functor.obj X).1.fromBase X.1.fromBase) ∧
-      (∀ X, HEq (E.functor.obj X).1.toQuotient X.1.toQuotient) ∧
+      (∀ X, (E.functor.obj X).obj.ring = X.obj.ring) ∧
+      (∀ X, HEq (E.functor.obj X).obj.fromBase X.obj.fromBase) ∧
+      (∀ X, HEq (E.functor.obj X).obj.toQuotient X.obj.toQuotient) ∧
       (∀ X Y (f : X ⟶ Y), HEq (E.functor.map f).hom.hom f.hom.hom) } := by
   let e : CrystallineThickening.{u, v, w} S ≌
       NilpotentCompleted.{u, v, w} S :=
@@ -356,20 +356,20 @@ public structure FiniteLevelSystem
     where
   cutoff : ℕ
   term : ℕ → CrystallineThickening.{u, v, w} S
-  projection (e : ℕ) : X.ring ⟶ (term e).1.ring
+  projection (e : ℕ) : X.ring ⟶ (term e).obj.ring
   projection_surjective (e : ℕ) : Function.Surjective (projection e)
   projection_ker (e : ℕ) :
     RingHom.ker (projection e).toRingHom =
       DividedPowers.pAdicIdeal (A := X.ring) S.p ^ (cutoff + e)
   projection_fromBase (e : ℕ) :
-    (projection e).comp X.fromBase = (term e).1.fromBase
+    (projection e).comp X.fromBase = (term e).obj.fromBase
   projection_toQuotient (e : ℕ) :
-    (Ideal.quotientMap (term e).1.ring.ideal (projection e).toRingHom
+    (Ideal.quotientMap (term e).obj.ring.ideal (projection e).toRingHom
       (Ideal.map_le_iff_le_comap.mp (projection e).ideal_comp)).comp X.toQuotient =
-        (term e).1.toQuotient
+        (term e).obj.toQuotient
   transition {e e' : ℕ} (h : e ≤ e') : term e' ⟶ term e
   transition_projection {e e' : ℕ} (h : e ≤ e') :
-    (transition h).1.hom.comp (projection e') = projection e
+    (transition h).hom.hom.comp (projection e') = projection e
   transition_id (e : ℕ) : transition (le_refl e) = 𝟙 (term e)
   transition_comp {e e' e'' : ℕ} (h : e ≤ e') (h' : e' ≤ e'') :
     transition h' ≫ transition h = transition (h.trans h')

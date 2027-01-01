@@ -64,6 +64,10 @@ be uncountable.
 * [Stacks Project, Tag 0F8I](https://stacks.math.columbia.edu/tag/0F8I)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -305,7 +309,7 @@ theorem exists_boundedFiniteLocallyFree_hom_iso_of_isNoetherian (X : Scheme.{u})
   obtain ⟨G, p, hp, q, hG, hpq⟩ := exists_boundedFiniteLocallyFree_roof_of_isNoetherian X PE PF
     hPE hPF (eE.hom ≫ φ ≫ eF.inv)
   refine ⟨G, PF, q, eE.symm ≪≫ (asIso (DerivedCategory.Q.map p)).symm, eF.symm, hG, hPF, ?_⟩
-  show φ ≫ eF.inv = (eE.inv ≫ inv (DerivedCategory.Q.map p)) ≫ DerivedCategory.Q.map q
+  change φ ≫ eF.inv = (eE.inv ≫ inv (DerivedCategory.Q.map p)) ≫ DerivedCategory.Q.map q
   rw [Category.assoc, hpq, Iso.inv_hom_id_assoc]
 
 end Stacks.Perfect.BoundedLocallyFreeComplexes

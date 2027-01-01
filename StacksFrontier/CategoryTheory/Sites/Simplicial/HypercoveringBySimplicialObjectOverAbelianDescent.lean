@@ -311,8 +311,6 @@ theorem isZero_rightDerived_augmentationAbelianPushforward (h : IsHypercoveringA
     Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms adj_b
   have : E.inverse.Additive :=
     inferInstanceAs (toAssociatedTotalAb U a P.toGrothendieck).Additive
-  have : E.inverse.PreservesInjectiveObjects :=
-    Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms E.toAdjunction
   have : E.inverse.PreservesHomology := Functor.preservesHomologyOfExact _
   have : IsIso (adj_b.unit.app ((𝟭 _).obj N)) := isIso_abelianTotalAdjunctionOver_unit_app P h N
   exact Adjunction.isZero_rightDerived_of_comp_iso

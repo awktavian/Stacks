@@ -32,6 +32,16 @@ complex of `A`-modules for every perfect `E_A` on `X_A`, where `K_A` corresponds
 * `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_of_relocalizeSpec`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_spaceQuasicoherentProp
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -40,9 +50,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- No global `HasDerivedCategory` instance applies to modules on small étale sites, which are not
 -- `SmallCategory`; at low priority the standard model chooses nothing where a global one exists
 -- (`D(A)` is taken at the standard model explicitly below).
@@ -78,37 +85,37 @@ private theorem comp_eq_comp_comp_inv_of_comp_eq {C : Type*} [Category C] {P Q R
 theorem isPerfect_derivedSections_tensor_relocalize
     (he : e.hom ≫ f ≫ eY.hom =
       relocalizeHom B hA hS g (toFinalHom B hA XA) ≫ relocalizeBaseHom B hA hS g)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (h : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E →
-        (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (h : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E →
+        (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
           ((derivedModulePushforward B S hS f).obj
             (((smallEtaleDerivedTensor B S hS X).obj E).obj K)))
-    (EA : DerivedCategory (Modules.{u, u} B _ hA XA.1 XA.2))
-    (hEA : (smallEtaleRingedSite B _ hA XA.1 XA.2).IsPerfect EA) :
+    (EA : DerivedCategory (Modules.{u, u} B _ hA XA.obj XA.property))
+    (hEA : (smallEtaleRingedSite B _ hA XA.obj XA.property).IsPerfect EA) :
     @StacksDraft.Perfect.IsPerfect _ _ (HasDerivedCategory.standard _)
       ((representedAffineDerivedSections B _ hA (baseSiteObj B _ hA)).obj
         ((derivedModulePushforward B _ hA (DerivedChow.toBase B _ hA XA)).obj
           (((smallEtaleDerivedTensor B _ hA XA).obj EA).obj
-            ((relocalizeDerivedEquivalence B hA hS g XA.1 XA.2).inverse.obj
+            ((relocalizeDerivedEquivalence B hA hS g XA.obj XA.property).inverse.obj
               ((smallEtaleDerivedModulePullback B S hS e.hom).obj K))))) := by
   refine isPerfect_representedAffineDerivedSections_obj B _ hA (baseSiteObj B _ hA) _ ?_
   rw [DerivedChow.toBase_eq_toFinalHom]
-  let ρ := relocalizeDerivedEquivalence B hA hS g XA.1 XA.2
+  let ρ := relocalizeDerivedEquivalence B hA hS g XA.obj XA.property
   let tf := relocalizeHom B hA hS g (toFinalHom B hA XA)
   let b := relocalizeBaseHom B hA hS g ≫ eY.inv
   have : IsIso b.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map b))
   have sq : IsPullback e.hom tf f b :=
     IsPullback.of_horiz_isIso ⟨comp_eq_comp_comp_inv_of_comp_eq he⟩
   have hbe : IsEtale B S hS b.hom := isEtale_of_isIso B S hS b.hom
-  let E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+  let E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
     (smallEtaleDerivedModulePullback B S hS e.inv).obj
-      ((relocalizeDerivedFunctor B hA hS g XA.1 XA.2).obj EA)
-  have hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect E :=
+      ((relocalizeDerivedFunctor B hA hS g XA.obj XA.property).obj EA)
+  have hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect E :=
     isPerfect_smallEtaleDerivedModulePullback e.inv _
-      (isPerfect_relocalizeDerivedFunctor_obj B hA hS g XA.1 XA.2 EA hEA)
+      (isPerfect_relocalizeDerivedFunctor_obj B hA hS g XA.obj XA.property EA hEA)
   have hEe : (smallEtaleDerivedModulePullback B S hS e.hom).obj E ≅
-      (relocalizeDerivedFunctor B hA hS g XA.1 XA.2).obj EA :=
+      (relocalizeDerivedFunctor B hA hS g XA.obj XA.property).obj EA :=
     ((smallEtaleDerivedModulePullbackCompIso B S hS e.hom e.inv).app _) ≪≫
       (smallEtaleDerivedModulePullbackCongr B S hS e.hom_inv_id).app _ ≪≫
       (smallEtaleDerivedModulePullbackIdIso B S hS _).app _
@@ -124,7 +131,7 @@ theorem isPerfect_derivedSections_tensor_relocalize
       ((smallEtaleDerivedPullbackTensorIso e.hom).app (E, K) ≪≫
         ((smallEtaleDerivedTensor B S hS _).mapIso hEe).app _ ≪≫
         ((smallEtaleDerivedTensor B S hS _).obj _).mapIso (ρ.counitIso.app _).symm ≪≫
-        (relocalizeDerivedTensorObjIso B hA hS g XA.1 XA.2 EA _).symm) ≪≫
+        (relocalizeDerivedTensorObjIso B hA hS g XA.obj XA.property EA _).symm) ≪≫
     (relocalizeDerivedPushforwardObjIso B hA hS g (toFinalHom B hA XA) _).symm
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
@@ -143,14 +150,14 @@ theorem isPerfectRelativeToCanonical_of_relocalizeSpec
     (he : e.hom ≫ f ≫ eY.hom =
       relocalizeHom B hA hS g (toFinalHom B hA XA) ≫ relocalizeBaseHom B hA hS g)
     (hfl : IsFlat B S hS f.hom) (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hK : QcohDerived B S hS X K)
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hK : QcohDerived B S hS X K)
     (hflA : IsFlat B _ hA (DerivedChow.toBase B _ hA XA).hom)
     (hlfpA : IsLocallyOfFinitePresentation B _ hA (DerivedChow.toBase B _ hA XA).hom)
     (hKA : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B _ hA (DerivedChow.toBase B _ hA XA)
-      hflA hlfpA ((relocalizeDerivedEquivalence B hA hS g XA.1 XA.2).inverse.obj
+      hflA hlfpA ((relocalizeDerivedEquivalence B hA hS g XA.obj XA.property).inverse.obj
         ((smallEtaleDerivedModulePullback B S hS e.hom).obj K))) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS f hfl hlfp K := by
-  let ρ := relocalizeDerivedEquivalence B hA hS g XA.1 XA.2
+  let ρ := relocalizeDerivedEquivalence B hA hS g XA.obj XA.property
   let b := relocalizeBaseHom B hA hS g ≫ eY.inv
   have : IsIso b.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map b))
   have : IsIso e.hom.hom := (inferInstance : IsIso ((ObjectProperty.ι _).map e.hom))
@@ -159,7 +166,7 @@ theorem isPerfectRelativeToCanonical_of_relocalizeSpec
   rw [← DerivedChow.toBase_eq_toFinalHom] at hw
   have hQ : QcohDerived B _ hA XA
       (ρ.inverse.obj ((smallEtaleDerivedModulePullback B S hS e.hom).obj K)) :=
-    (qcohDerived_relocalizeDerivedFunctor_obj_iff B hA hS g XA.2 _).1
+    (qcohDerived_relocalizeDerivedFunctor_obj_iff B hA hS g XA.property _).1
       ((QcohDerived B S hS _).prop_of_iso (ρ.counitIso.app _).symm
         (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ e.hom K hK))
   have hT := isPerfectRelativeToCanonical_relocalizeDerivedFunctor_obj B hA hS g

@@ -9,8 +9,8 @@ public import StacksFrontier.CategoryTheory.EqToHomAbsorption
 
 The reduction of part (2) of [Stacks Project, Tag 04G2] to the closed case stacks four squares
 and reads one outer rectangle two ways; the module documentation of
-`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleImmersionNaturalityAssembly.lean` sets out the
-layout.  Writing `L`, `L'` for the coborder lifts of the two immersions `j`, `j'`, `C`, `C'` for
+`StacksFrontier/AlgebraicGeometry/Spaces/ConormalModuleImmersionNaturalityAssembly.lean` sets out
+the layout.  Writing `L`, `L'` for the coborder lifts of the two immersions `j`, `j'`, `C`, `C'` for
 their ambients, `J` for `AlgebraicGeometry.Space.coborderSquareLift`, `W` for its ambient,
 `w = AlgebraicGeometry.Space.coborderSquareHom` and
 `A = AlgebraicGeometry.Space.coborderSquareMap`, the four squares are
@@ -286,7 +286,7 @@ morphisms of the site, while the stack's edge is `representedSpaceMap (𝟙 T₁
 `representedSpaceMap` of nothing, so the junction cannot be kept at a variable and discharged by
 substitution the way the other junctions of this neighbourhood are. -/
 theorem modulePullbackCompIso_hom_app_eq_of_eq_left {W X Y : AlgebraicSpaces B S hS}
-    {f f' : W ⟶ X} (hff : f = f') (g : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+    {f f' : W ⟶ X} (hff : f = f') (g : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (e : (modulePullback B S hS g ⋙ modulePullback B S hS f).obj M =
       (modulePullback B S hS g ⋙ modulePullback B S hS f').obj M)
     (e' : (modulePullback B S hS (f' ≫ g)).obj M = (modulePullback B S hS (f ≫ g)).obj M) :

@@ -70,7 +70,7 @@ theorem exists_nsmul_eq_sub_curveClassGroup_single {ℓ : ℕ} (hℓ : IsUnit (�
     simp only [c, e, mem_picardDegreeZero_iff, map_sub,
       picardDegree_curveClassGroupAddEquivSchemePicard_single q hdim, sub_self]
   obtain ⟨w, hw⟩ := exists_nsmul_eq_of_mem_picardDegreeZero q hdim hℓ ⟨e c, hc⟩
-  refine ⟨e.symm w.1, e.injective ?_⟩
+  refine ⟨e.symm w.val, e.injective ?_⟩
   rw [map_nsmul, AddEquiv.apply_symm_apply]
   exact (congrArg Subtype.val hw).symm
 
@@ -121,7 +121,7 @@ section ScalarExtension
 attribute [local instance] isCurve_scalarExtension smooth_scalarExtension
 
 variable {k : Type u} [Field k] [IsAlgClosed k] {X : Scheme.{u}} (g : X ⟶ Spec (.of k))
-  [IsCurve k g] [Smooth g] (k' : Type u) [Field k'] [Algebra k k'] [IsAlgClosed k']
+  [IsCurve k g] [Smooth g] (k' : Type u) [Field k'] [Algebra k k']
 
 /-- **The class of the closed point over `x` is the pullback of the class of `x`**: under
 `Cl ≅ Pic` on `X` and on `X_{k'}`, pullback of line bundles along `X_{k'} ⟶ X` sends the class of
@@ -173,7 +173,6 @@ theorem isIso_globalSections_of_isCurve_of_isProper [IsProper g] :
     GeometricallyIntegral.of_geometricallyReduced_of_geometricallyIrreducible g
   exact isIso_globalSections_of_geometricallyIntegral k g
 
-omit [IsAlgClosed k'] in
 /-- **Pullback of line bundles to `X_{k'}` is injective** on a smooth proper curve over an
 algebraically closed field (Tag 0CDT from Tag 0CC5, `H⁰(X, 𝒪_X) = k`). -/
 theorem injective_schemePicardPullbackHom_scalarExtensionFst [IsProper g] :
@@ -211,18 +210,18 @@ theorem bijective_torsion_of_map_single_eq [IsProper g] {ℓ : ℕ} (hℓ : IsUn
     (hφ : ∀ x : closedPoints X, φ (QuotientAddGroup.mk (Finsupp.single x (1 : ℤ))) =
       QuotientAddGroup.mk (Finsupp.single (scalarExtensionClosedPoint g k' x) (1 : ℤ))) :
     Function.Bijective (fun c : {c : curveClassGroup g // ℓ • c = 0} =>
-      (⟨φ c.1, by rw [← map_nsmul, c.2, map_zero]⟩ :
+      (⟨φ c.val, by rw [← map_nsmul, c.property, map_zero]⟩ :
         {c' : curveClassGroup (scalarExtensionSnd k k' g) // ℓ • c' = 0})) := by
   set e := curveClassGroupAddEquivSchemePicard g
   set e' := curveClassGroupAddEquivSchemePicard (scalarExtensionSnd k k' g)
   have hb := bijective_schemePicardPullbackHom_torsion g k' hℓ
   refine ⟨fun a b hab => ?_, fun c' => ?_⟩
   · exact Subtype.ext (injective_of_map_single_eq g k' φ hφ (congrArg Subtype.val hab))
-  · obtain ⟨⟨z, hz⟩, hzc⟩ := hb.2 ⟨e' c'.1, by rw [← map_nsmul, c'.2, map_zero]⟩
-    have hzc' : schemePicardPullbackHom (scalarExtensionFst k k' g) z = e' c'.1 :=
+  · obtain ⟨⟨z, hz⟩, hzc⟩ := hb.2 ⟨e' c'.val, by rw [← map_nsmul, c'.property, map_zero]⟩
+    have hzc' : schemePicardPullbackHom (scalarExtensionFst k k' g) z = e' c'.val :=
       congrArg Subtype.val hzc
     refine ⟨⟨e.symm z, by rw [← map_nsmul, hz, map_zero]⟩, Subtype.ext (e'.injective ?_)⟩
-    show e' (φ (e.symm z)) = e' c'.1
+    change e' (φ (e.symm z)) = e' c'.val
     rw [curveClassGroupAddEquivSchemePicard_map_of_map_single_eq g k' φ hφ,
       AddEquiv.apply_symm_apply, hzc']
 

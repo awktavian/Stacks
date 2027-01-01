@@ -188,7 +188,7 @@ theorem comparisonRight_comp_curryHomEquiv (hB : Stacks.SheafOfModules.IsKFlat X
           DerivedCategory.Q.map (cochainEvaluation X B C) := by
   -- The map of total tensor complexes induced by `f` and the identity of `B` is the value at `B`
   -- of the image of `f` under the total tensor complex functor; that holds by `rfl`.
-  have hmb : HomologicalComplex.mapBifunctorMapReg f (𝟙 B)
+  have hmb : HomologicalComplex.mapBifunctorMap f (𝟙 B)
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ) =
       ((Stacks.SheafOfModules.Tensor.tensorComplex X.O).map f).app B := rfl
   have hnat := (Stacks.SheafOfModules.canonicalDerivedTensorProduct X).comparisonRight_naturality

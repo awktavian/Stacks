@@ -164,7 +164,7 @@ def reesPresentation {m : ℕ} (x : Fin m → R) (hx : ∀ i, x i ∈ I) :
   toRingHom := MvPolynomial.eval₂Hom (algebraMap R (reesAlgebra I))
     (fun i ↦ (reesMonomial I 1 ⟨x i, by simpa using hx i⟩ : reesAlgebra I))
   map_mem {n p} hp := eval₂Hom_mem_of_isHomogeneous (reesGrading I) _ _
-    (fun r ↦ SetLike.algebraMap_mem_graded _ r) (fun i ↦ (reesMonomial I 1 _).2) hp
+    (fun r ↦ SetLike.algebraMap_mem_graded _ r) (fun i ↦ (reesMonomial I 1 _).property) hp
 
 /-- The polynomial presentation of a Rees algebra, composed with the inclusion of the Rees
 algebra into `R[X]`, is the evaluation sending `Tᵢ` to `xᵢ X`. -/
@@ -204,7 +204,7 @@ theorem surjective_gradedAddHom_reesPresentation {m : ℕ} (x : Fin m → R) (hx
   intro b
   obtain ⟨r, hr⟩ : ∃ r : (I ^ n : Ideal R), reesGradingEquivPow I n r = b :=
     ⟨(reesGradingEquivPow I n).symm b, (reesGradingEquivPow I n).apply_symm_apply b⟩
-  have hmem : (r : R) ∈ Ideal.span (Set.range x) ^ n := by rw [← hspan]; exact r.2
+  have hmem : (r : R) ∈ Ideal.span (Set.range x) ^ n := by rw [← hspan]; exact r.property
   obtain ⟨p, hp, heval⟩ := (Ideal.mem_span_pow_iff_exists_isHomogeneous x (r : R)).1 hmem
   refine ⟨⟨p, hp⟩, Subtype.ext (Subtype.ext ?_)⟩
   rw [← hr, coe_reesGradingEquivPow]
@@ -313,7 +313,7 @@ theorem exists_range_eq_maximalIdeal (A : Type u) [CommRing A] [IsRegularLocalRi
   refine Set.ext fun a ↦ ⟨fun ha ↦ ?_, fun ha ↦ ?_⟩
   · exact ⟨s.equivFinOfCardEq hcard2 ⟨a, Finset.mem_coe.mp ha⟩, by simp⟩
   · obtain ⟨i, rfl⟩ := ha
-    exact ((s.equivFinOfCardEq hcard2).symm i).2
+    exact ((s.equivFinOfCardEq hcard2).symm i).property
 
 /-- **Stacks Project, Tag 0AGQ.** Let `A` be a regular local ring of dimension two and let
 `X ⟶ Spec A` be the blowup of `Spec A` in its maximal ideal. There is a closed immersion

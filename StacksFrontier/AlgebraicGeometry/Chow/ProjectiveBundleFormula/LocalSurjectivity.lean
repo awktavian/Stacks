@@ -75,8 +75,8 @@ private theorem isClopenDecomposition_homOfLE_preimage_iSup {P Z : Scheme.{u}} (
     IsClopenDecomposition fun i ↦
       (P.homOfLE (Scheme.Hom.preimage_mono π (le_iSup V i))).opensRange := by
   refine isClopenDecomposition_of_isOpenImmersion_cover _ (fun x ↦ ?_) fun i l hil ↦ ?_
-  · obtain ⟨i, hi⟩ := Opens.mem_iSup.1 (show π.base x.1 ∈ ⨆ i, V i from x.2)
-    exact ⟨i, ⟨⟨x.1, hi⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩⟩
+  · obtain ⟨i, hi⟩ := Opens.mem_iSup.1 (show π.base x.val ∈ ⨆ i, V i from x.property)
+    exact ⟨i, ⟨⟨x.val, hi⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩⟩
   · refine Set.disjoint_left.2 ?_
     rintro _ ⟨⟨a, ha⟩, rfl⟩ ⟨⟨b, hb⟩, h⟩
     rw [Scheme.homOfLE_apply', Scheme.homOfLE_apply'] at h
@@ -204,7 +204,7 @@ theorem bundleMap_surjective_of_pieces {I : Type u} (V : I → X.Opens)
   refine ⟨b + fun j ↦ properChowPushforward C (Y.subschemeι ≫ sX) sX Y.subschemeι rfl _
     (properPushforwardFactorsThroughRationalEquivalence_of_isProper C _ sX _ rfl _) (βY j), ?_⟩
   rw [map_add, ← properChowPushforward_bundleMap_comap C sX sP π hsP n hπ Y L k βY]
-  show _ + chowPushforwardOfIsClosedImmersion C _ sP _ rfl (k + n) _ = γ
+  change _ + chowPushforwardOfIsClosedImmersion C _ sP _ rfl (k + n) _ = γ
   rw [hε, hδdef]
   abel
 
@@ -274,7 +274,7 @@ theorem bundleMap_surjective_of_relativeDimension_lt (C : ChowSituation.{u})
     have hc : c = 0 := by
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun w ↦ ?_)
       by_contra hw
-      have h1 := (mem_cyclesOfDimension_iff_forall_point C sP _ c.1).1 c.2 w hw
+      have h1 := (mem_cyclesOfDimension_iff_forall_point C sP _ c.val).1 c.property w hw
       have h2 := relativeDimension_comp_eq_add_trdeg C.dimensionFunction sX π w
       have h3 := toNat_residueTrdeg_le_of_relativeDimension π n hπ w
       have h4 := hdim (π.base w)
@@ -288,15 +288,15 @@ theorem bundleMap_surjective_of_relativeDimension_lt (C : ChowSituation.{u})
     -- the irreducible components, their generic points and tower neighbourhoods
     set I := irreducibleComponents X
     have hclosed : ∀ Z : I, IsClosed (Z : Set X) :=
-      fun Z ↦ isClosed_of_mem_irreducibleComponents _ Z.2
-    set η : I → X := fun Z ↦ Z.2.1.genericPoint with hηdef
+      fun Z ↦ isClosed_of_mem_irreducibleComponents _ Z.property
+    set η : I → X := fun Z ↦ Z.property.1.genericPoint with hηdef
     have hη : ∀ Z : I, IsGenericPoint (η Z) (Z : Set X) :=
-      fun Z ↦ Z.2.1.isGenericPoint_genericPoint (hclosed Z)
+      fun Z ↦ Z.property.1.isGenericPoint_genericPoint (hclosed Z)
     choose W hηW htower using fun Z : I ↦ hL (η Z)
     have hloc : LocallyFinite fun Z : I ↦ (Z : Set X) := by
       simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
-    have hO : ∀ Z : I, IsClosed (⋃ Z' : {Z' : I // Z' ≠ Z}, (Z'.1 : Set X)) := fun Z ↦
-      (hloc.comp_injective Subtype.val_injective).isClosed_iUnion fun Z' ↦ hclosed Z'.1
+    have hO : ∀ Z : I, IsClosed (⋃ Z' : {Z' : I // Z' ≠ Z}, (Z'.val : Set X)) := fun Z ↦
+      (hloc.comp_injective Subtype.val_injective).isClosed_iUnion fun Z' ↦ hclosed Z'.val
     set V : I → X.Opens := fun Z ↦ W Z ⊓ ⟨_, (hO Z).isOpen_compl⟩ with hVdef
     -- a point avoiding all components but one lies in that one
     have hcomp : ∀ x : X, ∃ Z : I, x ∈ (Z : Set X) := fun x ↦ by
@@ -314,7 +314,7 @@ theorem bundleMap_surjective_of_relativeDimension_lt (C : ChowSituation.{u})
       have hsub : (Z : Set X) ⊆ Z' := by
         rw [← (hη Z).def]
         exact (hclosed Z').closure_subset_iff.2 (Set.singleton_subset_iff.2 hZ')
-      exact hne (Subtype.ext (Z.2.eq_of_le Z'.2.1 hsub).symm)
+      exact hne (Subtype.ext (Z.property.eq_of_le Z'.property.1 hsub).symm)
     have hdisj : Pairwise fun Z Z' ↦ Disjoint (V Z) (V Z') := by
       intro Z Z' hne
       refine Opens.coe_disjoint.1 (Set.disjoint_left.2 fun x hx hx' ↦ hne ?_)
@@ -374,10 +374,11 @@ theorem IsLocallyProjectiveTower.bundleMap_surjective (C : ChowSituation.{u})
   have := h.isProper
   obtain ⟨c, rfl⟩ := QuotientAddGroup.mk'_surjective _ γ
   -- the support of `c`, its closure and its image
-  set S : Set P := Function.support c.1 with hSdef
-  have hSloc : LocallyFinite fun w : S ↦ ({w.1} : Set P) :=
-    LocallyFiniteSupport.locallyFinite_support _ (Function.locallyFinsupp.locallyFiniteSupport c.1)
-  have hclS : closure S = ⋃ w : S, closure {w.1} := by
+  set S : Set P := Function.support c.val with hSdef
+  have hSloc : LocallyFinite fun w : S ↦ ({w.val} : Set P) :=
+    LocallyFiniteSupport.locallyFinite_support _
+        (Function.locallyFinsupp.locallyFiniteSupport c.val)
+  have hclS : closure S = ⋃ w : S, closure {w.val} := by
     rw [← hSloc.closure_iUnion]
     congr 1
     ext w
@@ -393,7 +394,7 @@ theorem IsLocallyProjectiveTower.bundleMap_surjective (C : ChowSituation.{u})
     obtain ⟨w', hw', hw'y⟩ := hYsupp ▸ subschemeι_base_mem_support Y y
     rw [hclS] at hw'
     obtain ⟨⟨w, hwS⟩, hw'w⟩ := Set.mem_iUnion.1 hw'
-    have h1 := (mem_cyclesOfDimension_iff_forall_point C sP _ c.1).1 c.2 w hwS
+    have h1 := (mem_cyclesOfDimension_iff_forall_point C sP _ c.val).1 c.property w hwS
     obtain ⟨d, hd⟩ := relativeDimension_isDimensionFunction C.isUniversallyCatenary
       C.dimensionFunction sP
     have h2 : relativeDimension C.dimensionFunction sP w' ≤
@@ -416,7 +417,7 @@ theorem IsLocallyProjectiveTower.bundleMap_surjective (C : ChowSituation.{u})
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
       rw [cycleGroupOpensRestrict_apply]
       by_contra hz
-      exact z.2 ⟨_, subset_closure hz, rfl⟩
+      exact z.property ⟨_, subset_closure hz, rfl⟩
     rw [chowGroupOpensRestrictOfIsOpenImmersion_mk, hc0, map_zero]
   obtain ⟨ε, hε⟩ := (exact_chowPushforward_chowGroupOpensRestrict C sP
     ((Y.comap π).subschemeι ≫ sP) (Y.comap π).subschemeι rfl (π ⁻¹ᵁ U) hcompl (k + n) _).1 hres

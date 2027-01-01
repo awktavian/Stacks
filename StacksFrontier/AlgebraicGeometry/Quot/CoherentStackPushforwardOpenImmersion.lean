@@ -406,7 +406,7 @@ def fullyFaithfulPushforwardFunctor :
 in `X_T`**, an object of `Coh_{X/B}`. -/
 def restrictObject (A : CoherentObject D.target)
     (hsupp : D.target.support A.T A.F ⊆
-      Set.range (pointsMap B S hS (D.source.space A.T).1 (D.mapAt A.T).hom)) :
+      Set.range (pointsMap B S hS (D.source.space A.T).obj (D.mapAt A.T).hom)) :
     CoherentObject D.source where
   T := A.T
   F := (modulePullback B S hS (D.mapAt A.T)).obj A.F
@@ -428,8 +428,8 @@ def restrictObject (A : CoherentObject D.target)
         (D.source.projection A.T).hom :=
       congrArg (fun m => m.hom) (D.mapAt_comp_projection A.T)
     have hpX : IsLocallyOfFiniteType B S hS (D.source.projection A.T).hom :=
-      hcomp ▸ isLocallyOfFiniteType_comp' B S hS _ _ (D.target.space A.T).2
-        ((schemeSpaceFunctor B S hS).obj A.T.left).2
+      hcomp ▸ isLocallyOfFiniteType_comp' B S hS _ _ (D.target.space A.T).property
+        ((schemeSpaceFunctor B S hS).obj A.T.left).property
         (isLocallyOfFiniteType_of_isEtale' B S hS _
           (isEtale_of_isOpenImmersion B S hS (isOpenImmersion_mapAt hopen A.T))) hp
     have hU' := isClosed_supportOfSheaf_modulePullback B S hS (D.mapAt A.T) A.F inferInstance
@@ -440,7 +440,7 @@ include hopen in
 /-- The unit `G ⟶ π_{T,*}π_T^*G` is an isomorphism when `G` is supported in `X_T`. -/
 theorem isIso_unit_mapAt (A : CoherentObject D.target)
     (hsupp : D.target.support A.T A.F ⊆
-      Set.range (pointsMap B S hS (D.source.space A.T).1 (D.mapAt A.T).hom)) :
+      Set.range (pointsMap B S hS (D.source.space A.T).obj (D.mapAt A.T).hom)) :
     IsIso ((modulePullbackAdjunction B S hS (D.mapAt A.T)).unit.app A.F) :=
   isIso_modulePullbackAdjunction_unit_of_supportOfSheaf_subset B S hS (D.mapAt A.T)
     (isOpenImmersion_mapAt hopen A.T) A.F (D.target.isClosed_support A) hsupp
@@ -449,7 +449,7 @@ theorem isIso_unit_mapAt (A : CoherentObject D.target)
 `G ⟶ π_{T,*}π_T^*G` as an isomorphism. -/
 def restrictUnitIso (A : CoherentObject D.target)
     (hsupp : D.target.support A.T A.F ⊆
-      Set.range (pointsMap B S hS (D.source.space A.T).1 (D.mapAt A.T).hom)) :
+      Set.range (pointsMap B S hS (D.source.space A.T).obj (D.mapAt A.T).hom)) :
     A.F ≅ (modulePushforward B S hS (D.mapAt A.T)).obj
       ((modulePullback B S hS (D.mapAt A.T)).obj A.F) :=
   haveI := isIso_unit_mapAt hopen A hsupp
@@ -460,7 +460,7 @@ comparison is the inverse of the unit `G ⟶ π_{T,*}π_T^*G`, an isomorphism be
 supported in `X_T`. -/
 def toPushforwardRestrict (A : CoherentObject D.target)
     (hsupp : D.target.support A.T A.F ⊆
-      Set.range (pointsMap B S hS (D.source.space A.T).1 (D.mapAt A.T).hom)) :
+      Set.range (pointsMap B S hS (D.source.space A.T).obj (D.mapAt A.T).hom)) :
     CoherentHom A (pushforwardObject H (restrictObject hopen A hsupp)) where
   base := 𝟙 A.T
   fibre := ((D.target.idComparison (modulePushforwardCoherence B S hS) A.T).app
@@ -475,7 +475,7 @@ def toPushforwardRestrict (A : CoherentObject D.target)
 its target. -/
 private theorem support_eq_preimage_of_hom {E P : CoherentObject D.target} (m : CoherentHom E P) :
     D.target.support E.T E.F =
-      pointsMap B S hS (D.target.space E.T).1 (D.target.relativeMap m.base).hom ⁻¹'
+      pointsMap B S hS (D.target.space E.T).obj (D.target.relativeMap m.base).hom ⁻¹'
         D.target.support P.T P.F := by
   have hm : IsIso m.fibre := m.isIso_fibre
   have := P.quasicoherent
@@ -491,12 +491,12 @@ the inverse image under `Y_h` of the support of `π_{T',*}F`, `ψ` being an isom
 theorem support_subset_range_of_hom (E : CoherentObject D.target) (A₀ : CoherentObject D.source)
     (m : CoherentHom E (pushforwardObject H A₀)) :
     D.target.support E.T E.F ⊆
-      Set.range (pointsMap B S hS (D.source.space E.T).1 (D.mapAt E.T).hom) := by
+      Set.range (pointsMap B S hS (D.source.space E.T).obj (D.mapAt E.T).hom) := by
   let P := pushforwardObject H A₀
   obtain ⟨hpX, hU, hproper⟩ := A₀.properSupport
   obtain ⟨hpY, -, -⟩ := P.properSupport
   have h₂ : D.target.support P.T P.F ⊆
-      Set.range (pointsMap B S hS (D.source.space A₀.T).1 (D.mapAt A₀.T).hom) :=
+      Set.range (pointsMap B S hS (D.source.space A₀.T).obj (D.mapAt A₀.T).hom) :=
     D.target.supportOfSheaf_modulePushforward_subset_range (π := D.π) (bX := D.π ≫ D.f) rfl
       D.separated_target A₀.T A₀.F hpX hpY hU hproper
   rw [support_eq_preimage_of_hom m]
@@ -510,16 +510,18 @@ include hopen in
 `Coh_{X/B} ⟶ Coh_{Y/B}` with a scheme-valued point `y` exactly when the module of `y(T)` is
 supported in `X_T`. -/
 theorem exists_twoFibreProductFst_pushforwardBased_iff (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (coherentBasedCategory D.target.categoryData).obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
+        (coherentBasedCategory D.target.categoryData).obj)
     (hy : y ⋙ (coherentBasedCategory D.target.categoryData).p = Over.map U.hom)
-    (T : BigFppfOver B U.left.1 U.left.2) :
+    (T : BigFppfOver B U.left.obj U.left.property) :
     (∃ a, (TwoFibreProductOver.fst (Over.map U.hom)
         (coherentBasedCategory D.source.categoryData).p
         (coherentBasedCategory D.target.categoryData).p y
         (pushforwardBased H).toFunctor).obj a = T) ↔
       D.target.support (CoherentObject.T (D := D.target) (y.obj T))
           (CoherentObject.F (D := D.target) (y.obj T)) ⊆
-        Set.range (pointsMap B S hS (D.source.space (CoherentObject.T (D := D.target) (y.obj T))).1
+        Set.range (pointsMap B S hS
+            (D.source.space (CoherentObject.T (D := D.target) (y.obj T))).obj
           (D.mapAt (CoherentObject.T (D := D.target) (y.obj T))).hom) := by
   constructor
   · rintro ⟨a, rfl⟩
@@ -567,7 +569,7 @@ hint, where `(T₀, G) = y(U)`, transported to the scheme of `U`. -/
 theorem hasOpenLocus_pushforwardBased :
     Stack.HasOpenLocus B S hS (pushforwardBased H) := by
   intro U y hy
-  let U₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
+  let U₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
   let A : CoherentObject D.target := y.obj U₀
   let Ω := D.target.supportLocus (π := D.π) (bX := D.π ≫ D.f) rfl A.T A.F
   have hΩ : IsOpen Ω := D.target.isOpen_supportLocus (π := D.π) (bX := D.π ≫ D.f) rfl hopen A
@@ -579,8 +581,8 @@ theorem hasOpenLocus_pushforwardBased :
     congrArg (BigFppfOver.toScheme B S hS).obj (Functor.congr_obj hy U₀)
   let e₀ : (BigFppfOver.toScheme B S hS).obj ((Over.map U.hom).obj U₀) ⟶
       (BigFppfOver.toScheme B S hS).obj A.T.left := eqToHom hA.symm
-  let O' : U.left.1.Opens := ⟨e₀.base ⁻¹' O, hO.preimage e₀.base.hom.continuous⟩
-  refine ⟨BigFppfOver.opensObj B U.left.1 U.left.2 O', ?_, fun T => ?_⟩
+  let O' : U.left.obj.Opens := ⟨e₀.base ⁻¹' O, hO.preimage e₀.base.hom.continuous⟩
+  refine ⟨BigFppfOver.opensObj B U.left.obj U.left.property O', ?_, fun T => ?_⟩
   · rw [BigFppfOver.opensObj_hom_hom]
     infer_instance
   · rw [nonempty_hom_opensObj_iff, exists_twoFibreProductFst_pushforwardBased_iff H hopen U y hy T]
@@ -589,7 +591,7 @@ theorem hasOpenLocus_pushforwardBased :
     rw [support_eq_preimage_of_hom m]
     refine Iff.trans ?_
       (D.target.range_subset_supportLocus_iff (π := D.π) (bX := D.π ≫ D.f) rfl m.base A.F)
-    show _ ↔ Set.range (pointsMap B S hS
+    change _ ↔ Set.range (pointsMap B S hS
       (yoneda.obj (CoherentObject.T (D := D.target) (y.obj T)).left)
       (yoneda.map m.base.left)) ⊆ Ω
     rw [range_pointsMap_yoneda_subset_iff B S hS m.base.left Ω]
@@ -640,8 +642,8 @@ def CoherentPushforwardSituation.ofIsOpenImmersion {A X Y : AlgebraicSpaces B S 
   π := π
   f := f
   quasiFinite :=
-    ⟨isLocallyQuasiFinite_of_isEtale B S hS Y.2 (isEtale_of_isOpenImmersion B S hS hopen),
-      isQuasiCompact_of_comp_of_isQuasiSeparated B S hS π.hom f.hom X.2 A.2 hfpX.2.1
+    ⟨isLocallyQuasiFinite_of_isEtale B S hS Y.property (isEtale_of_isOpenImmersion B S hS hopen),
+      isQuasiCompact_of_comp_of_isQuasiSeparated B S hS π.hom f.hom X.property A.property hfpX.2.1
         (isQuasiSeparated_of_isSeparated B S hS hsepY)⟩
   separated_source := hsepX
   finitePresentation_source := hfpX

@@ -45,7 +45,7 @@ assigns to the point underlying `j`. Mathlib's generated `finiteSubcover_f` stat
 equation, but with an index argument typed by the underlying `Classical.choose` rather than
 by `𝒰.finiteSubcover.I₀`, so it does not apply to a consumer holding the latter. -/
 private lemma openCover_finiteSubcover_f {Z : Scheme.{u}} (𝒰 : Z.OpenCover) [CompactSpace Z]
-    (j : 𝒰.finiteSubcover.I₀) : 𝒰.finiteSubcover.f j = 𝒰.f (𝒰.idx j.1) := rfl
+    (j : 𝒰.finiteSubcover.I₀) : 𝒰.finiteSubcover.f j = 𝒰.f (𝒰.idx j.val) := rfl
 
 /-- A map into the `idx`-th member of the pullback of `𝒰` along `gg`, followed by the
 projection to the `idx`-th member of `𝒰` viewed as the affine open it is the range of, and
@@ -79,7 +79,7 @@ lemma isVCovering_of_isIso {T' T : Scheme.{u}} (f : T' ⟶ T) [IsIso f] :
       s₀ := fun _ => ()
       h₀ := fun _ => Limits.pullback.lift (U.ι ≫ inv f) (𝟙 U.toScheme) ?_
       w₀ := fun _ => ?_ }⟩
-    · show (U.ι ≫ inv f) ≫ f = (𝟙 U.toScheme) ≫ U.ι
+    · change (U.ι ≫ inv f) ≫ f = (𝟙 U.toScheme) ≫ U.ι
       simp [Category.assoc]
     · exact Limits.pullback.lift_snd (f := f) (g := U.ι) (U.ι ≫ inv f) (𝟙 U.toScheme)
         (by simp [Category.assoc])
@@ -102,14 +102,14 @@ lemma isVCovering_pullback {T : Scheme.{u}} {I : Type v}
   let : Finite ℬ.I₀ := inferInstance
   let 𝒞 : U.toScheme.AffineCover @Flat :=
     { I₀ := ℬ.I₀
-      X j := 𝒜.X (𝒜.openCover.idx j.1)
+      X j := 𝒜.X (𝒜.openCover.idx j.val)
       f j := ℬ.f j
       idx := ℬ.idx
       covers := ℬ.covers
       map_prop j := by
-        show Flat (𝒜.openCover.f (𝒜.openCover.idx j.1))
+        change Flat (𝒜.openCover.f (𝒜.openCover.idx j.val))
         infer_instance }
-  let k (j : ℬ.I₀) := 𝒜.openCover.idx j.1
+  let k (j : ℬ.I₀) := 𝒜.openCover.idx j.val
   let i (j : ℬ.I₀) : 𝒯.openCover.I₀ := 𝒱.fromAffineRefinement.s₀ (k j)
   have hopen (j : ℬ.I₀) : IsOpenImmersion (𝒯.f (i j)) := 𝒯.map_prop (i j)
   let Uold (j : ℬ.I₀) := @Scheme.Hom.opensRange _ _ (𝒯.f (i j)) (hopen j)
@@ -124,7 +124,7 @@ lemma isVCovering_pullback {T : Scheme.{u}} {I : Type v}
   let (j : ℬ.I₀) : Finite (E j).I₀ := (hE j).1
   let (j : ℬ.I₀) : ∀ a, IsAffine ((E j).X a) := (hE j).2.1
   have hWaff (j : ℬ.I₀) : IsAffine (ℬ.X j) := by
-    show IsAffine (Spec (𝒞.X j))
+    change IsAffine (Spec (𝒞.X j))
     infer_instance
   let hpbAff (j : ℬ.I₀) (a : (E j).I₀) : IsAffine (pullback ((E j).f a) (q j)) := by
     let : IsAffine (ℬ.X j) := hWaff j
@@ -173,7 +173,7 @@ lemma isVCovering_pullback {T : Scheme.{u}} {I : Type v}
             rw [Category.assoc, hφ, ← Category.assoc, pullback.condition, Category.assoc, hq j,
               Category.assoc, Category.assoc])
       refine pullback.lift h₁ (pullback.snd ((E j).f a) (q j) ≫ ℬ.f j) ?_
-      show pullback.lift _ _ _ ≫ pullback.snd (f b) g = _
+      change pullback.lift _ _ _ ≫ pullback.snd (f b) g = _
       rw [pullback.lift_snd]
       simp [Category.assoc]
     · intro ja

@@ -295,10 +295,12 @@ variable [Flat (projectiveSpaceOverMap n g)] [Mono (projectiveSpaceOverMap n g)]
 /-- Along a flat affine monomorphism `j`, the map `closureComparison g K` is a monomorphism. -/
 instance : Mono (closureComparison g K) := by
   have := preservesFiniteLimits_modulesPullback_of_flat (projectiveSpaceOverMap n g)
-  have := isIso_pullbackPushforwardAdjunction_counit_app_of_mono (projectiveSpaceOverMap n g)
+  have hc := isIso_pullbackPushforwardAdjunction_counit_app_of_mono (projectiveSpaceOverMap n g)
     (quotient K)
+  have hm : Mono ((Scheme.Modules.pullback (projectiveSpaceOverMap n g)).map
+      (closureQuotientι g K)) := preserves_mono_of_preservesLimit _ _
   unfold closureComparison
-  infer_instance
+  exact @mono_comp _ _ _ _ _ _ hm _ (@IsIso.mono_of_iso _ _ _ _ _ hc)
 
 /-- The map `closureComparison g K` is an epimorphism. -/
 instance : Epi (closureComparison g K) :=
@@ -442,15 +444,15 @@ theorem isFlatOver_quotient_closure [ValuationRing R]
     (quotient (closure (fractionFieldMap R K) K₀))).out 4 1).mp ?_
   refine ⟨PUnit, fun _ => ⊤, iSup_const, fun _ => isAffineOpen_top _, fun _ => ?_⟩
   refine ⟨(projectiveSpaceOver n (Spec (.of R))).affineOpens,
-    fun U : (projectiveSpaceOver n (Spec (.of R))).affineOpens => U.1, ?_,
-    fun U => U.2, fun U => ?_⟩
+    fun U : (projectiveSpaceOver n (Spec (.of R))).affineOpens => U.val, ?_,
+    fun U => U.property, fun U => ?_⟩
   · rw [iSup_affineOpens_eq_top]
     rfl
   · intro _ _
     refine StacksDraft.GenericFibre.flat_of_isTorsionFree _ ?_
     rw [Module.isTorsionFree_iff_smul_eq_zero]
     intro s x hsx
-    exact (eq_or_ne s 0).imp_right fun hs => eq_zero_of_smul_eq_zero_closure K₀ U.1 _ hs x hsx
+    exact (eq_or_ne s 0).imp_right fun hs => eq_zero_of_smul_eq_zero_closure K₀ U.val _ hs x hsx
 
 /-- **The quotient by the closure is of finite presentation** over a valuation ring: it is a
 quasi-coherent quotient of `𝒪^{⊕ r}`, so of finite type, and flat over `R`
@@ -467,7 +469,7 @@ theorem isFinitePresentation_quotient_closure [ValuationRing R]
       (quotientπ (closure (fractionFieldMap R K) K₀)) :=
     inferInstanceAs (Epi (quotientπ (closure (fractionFieldMap R K) K₀)))
   have : (quotient (closure (fractionFieldMap R K) K₀)).IsFiniteType :=
-    Stacks.SheafOfModules.isFiniteType_of_epi' (quotientπ (closure (fractionFieldMap R K) K₀))
+    Stacks.SheafOfModules.isFiniteType_of_epi'.{u} (quotientπ (closure (fractionFieldMap R K) K₀))
   have : LocallyOfFinitePresentation (projectiveSpaceOver n (Spec (.of R)) ↘ Spec (.of R)) :=
     (finitePresentation_projectiveSpaceOver n (Spec (.of R))).1
   have hS : ∀ s : Spec (.of R), ∃ W : (Spec (.of R)).Opens, s ∈ W ∧

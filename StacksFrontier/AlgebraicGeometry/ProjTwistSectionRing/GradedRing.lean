@@ -71,8 +71,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistSectionRing
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -81,17 +79,17 @@ variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClas
 
 /-- Sections of a twist are added pointwise. -/
 @[simp] public theorem add_apply (n : ℕ) (s t : twistGlobalSections 𝒮 n)
-    (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) : (s + t).1 x = s.1 x + t.1 x := rfl
+    (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) : (s + t).val x = s.val x + t.val x := rfl
 
 /-- The zero section of a twist vanishes at every point. -/
 @[simp] public theorem zero_apply (n : ℕ)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (0 : twistGlobalSections 𝒮 n).1 x = 0 := rfl
+    (0 : twistGlobalSections 𝒮 n).val x = 0 := rfl
 
 /-- Transporting a section along an equality of degrees does not change its values. -/
 @[simp] public theorem cast_apply {n m : ℕ} (h : n = m) (s : twistGlobalSections 𝒮 n)
     (x : (⊤ : Opens (ProjectiveSpectrum.top 𝒮))) :
-    (cast (congrArg (twistGlobalSections 𝒮) h) s).1 x = s.1 x := by
+    (cast (congrArg (twistGlobalSections 𝒮) h) s).val x = s.val x := by
   cases h
   rfl
 

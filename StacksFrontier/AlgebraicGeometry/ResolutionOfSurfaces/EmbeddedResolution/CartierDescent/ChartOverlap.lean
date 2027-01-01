@@ -162,7 +162,7 @@ public theorem isLocalization_away_adjoin_pair {t s : K} (hts : t * s = 1) :
   refine IsLocalization.Away.mk _ ?_ (fun z => ?_) (fun a b hab => ?_)
   · refine IsUnit.of_mul_eq_one ⟨s, Algebra.subset_adjoin (by simp)⟩ (Subtype.ext ?_)
     simpa using hts
-  · obtain ⟨n, hn⟩ := exists_pow_mul_mem_adjoin hts (z : K) z.2
+  · obtain ⟨n, hn⟩ := exists_pow_mul_mem_adjoin hts (z : K) z.property
     refine ⟨n, ⟨t ^ n * (z : K), hn⟩, Subtype.ext ?_⟩
     simpa using mul_comm (z : K) (t ^ n)
   · exact ⟨0, by simpa using algebraMap_adjoin_pair_injective t s hab⟩

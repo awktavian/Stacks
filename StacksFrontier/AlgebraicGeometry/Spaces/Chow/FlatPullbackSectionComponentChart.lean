@@ -284,11 +284,11 @@ theorem minimalPrimeLength_eq_toNat_geometricLength (U : SmallEtale B S hS X) (u
     (p : minimalPrimes ((chartScheme U).presheaf.stalk u))
     (xbar : GeometricPoint B S hS X)
     (hxbar : xbar.image = chartSchemeToPoints B S hS X U
-      ((chartScheme U).fromSpecStalk u ⟨p, p.2.1.1⟩)) :
+      ((chartScheme U).fromSpecStalk u ⟨p, p.property.1.1⟩)) :
     Ring.minimalPrimeLength p =
       ((geometricLength B S hS ⟨X, hX⟩ xbar (structureSheafModule B S hS ⟨X, hX⟩)).toNat : ℤ) := by
   rw [geometricLength_structureSheafModule_eq_length_chartStalk B S hS ⟨X, hX⟩ xbar U _
-    hxbar.symm, ← length_localizationAtPrime_eq_length_stalk_fromSpecStalk u ⟨p, p.2.1.1⟩]
+    hxbar.symm, ← length_localizationAtPrime_eq_length_stalk_fromSpecStalk u ⟨p, p.property.1.1⟩]
   rfl
 
 end AlgebraicGeometry.Space

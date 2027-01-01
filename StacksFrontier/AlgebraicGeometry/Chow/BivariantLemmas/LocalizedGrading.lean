@@ -53,8 +53,8 @@ below `p`, and bivariant classes for `f` in the degrees from `p` onward. -/
 abbrev localizedBivariantGrading (C : ChowSituation.{u}) (G : GysinSystem C) {Z X : Scheme.{u}}
     (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ] (sX : X ⟶ C.S) [LocallyOfFiniteType sX]
     (f : Z ⟶ X) [IsClosedImmersion f] (hf : f ≫ sX = sZ) (p : ℕ) : Type (u + 1) :=
-  ((i : {i : ℤ // i < (p : ℤ)}) → BivariantClass C G sX sX (𝟙 X) (by simp) i.1) ×
-    ((i : {i : ℤ // (p : ℤ) ≤ i}) → BivariantClass C G sZ sX f hf i.1)
+  ((i : {i : ℤ // i < (p : ℤ)}) → BivariantClass C G sX sX (𝟙 X) (by simp) i.val) ×
+    ((i : {i : ℤ // (p : ℤ) ≤ i}) → BivariantClass C G sZ sX f hf i.val)
 
 end Stacks.Chow
 

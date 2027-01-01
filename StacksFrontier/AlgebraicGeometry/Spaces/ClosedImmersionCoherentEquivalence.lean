@@ -118,6 +118,10 @@ at all.
 * [Stacks Project, Tag 087T](https://stacks.math.columbia.edu/tag/087T)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -145,10 +149,10 @@ This is the case of a closed immersion of the coherence assertion of Stacks 07UH
 stated there for an arbitrary finite morphism and carries a chart case as a hypothesis; no
 `@[stacks 07UH]` attribute is claimed. -/
 theorem isCoherent_modulePushforward_of_isClosedImmersion
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) (hG : IsCoherent B S hS Z.1 Z.2 G) :
-    IsCoherent B S hS X.1 X.2 ((modulePushforward B S hS i).obj G) := by
+    (G : Modules.{u, u} B S hS Z.obj Z.property) (hG : IsCoherent B S hS Z.obj Z.property G) :
+    IsCoherent B S hS X.obj X.property ((modulePushforward B S hS i).obj G) := by
   have hfin : IsFinite B S hS i.hom := isFinite_of_isClosedImmersion B S hS i.hom hi
   have hrep := relativelyRepresentable_hom_of_isFinite B S hS i hfin
   have _ : SheafOfModules.IsCoherentOnSite G := hG.toIsCoherentOnSite
@@ -158,9 +162,9 @@ theorem isCoherent_modulePushforward_of_isClosedImmersion
   have hft : ((modulePushforward B S hS i).obj G).IsFiniteType :=
     Stacks.SheafOfModules.Intrinsic.isFiniteType_of_iso
       ((modulePushforwardChartIso B S hS i hrep).app G).symm hbc
-  have _ : Fact (HasEtaleLocalProperty B S hS X.1
+  have _ : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hX⟩
-  refine (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.1 X.2
+  refine (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS X.obj X.property
     ((modulePushforward B S hS i).obj G)).2 ⟨?_, ?_⟩
   · exact isQuasicoherentOnSite_modulePushforward_of_isClosedImmersion B S hS i hi G
       hG.toIsQuasicoherentOnSite
@@ -175,13 +179,13 @@ The module on `Z` is `i^*ℱ`.  That `i_*i^*ℱ ≅ ℱ` is the essential-image 
 for algebraic spaces read through the unit of the adjunction of Stacks 03LU, and `i^*ℱ` is
 coherent because `Z` is locally Noetherian. -/
 theorem exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal
-    (hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
     (hann : AnnihilatedByKerIdeal B S hS i F) :
-    ∃ G : Modules.{u, u} B S hS Z.1 Z.2, IsCoherent B S hS Z.1 Z.2 G ∧
+    ∃ G : Modules.{u, u} B S hS Z.obj Z.property, IsCoherent B S hS Z.obj Z.property G ∧
       Nonempty ((modulePushforward B S hS i).obj G ≅ F) := by
-  have _ : Fact (HasEtaleLocalProperty B S hS Z.1
+  have _ : Fact (HasEtaleLocalProperty B S hS Z.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hZ⟩
   have _ : IsIso ((modulePullbackAdjunction B S hS i).unit.app F) :=
     (essImage_modulePushforward_iff_isIso_modulePullbackAdjunction_unit B S hS i hi F).1
@@ -196,8 +200,8 @@ subspace, as a property of objects of the category of `𝒪_X`-modules.  Annihil
 `AlgebraicGeometry.Space.AnnihilatedByKerIdeal`, which tests the sections of `ℐ` against the
 module section by section. -/
 abbrev coherentAnnihilatedByKerIdeal (i : Z ⟶ X) :
-    ObjectProperty (Modules.{u, u} B S hS X.1 X.2) :=
-  fun M => IsCoherent B S hS X.1 X.2 M ∧ AnnihilatedByKerIdeal B S hS i M
+    ObjectProperty (Modules.{u, u} B S hS X.obj X.property) :=
+  fun M => IsCoherent B S hS X.obj X.property M ∧ AnnihilatedByKerIdeal B S hS i M
 
 /-- **Stacks 08AM, the induced functor.**  Direct image along a closed immersion
 `i : Z ⟶ X` of locally Noetherian algebraic spaces carries a coherent `𝒪_Z`-module to a coherent
@@ -210,9 +214,9 @@ part (3) of Stacks 04CJ,
 `AlgebraicGeometry.Space.annihilatedByKerIdeal_modulePushforward`.  The tag is carried by the
 equivalence below, which is the assertion of the source. -/
 def pushforwardCoherent
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
-    CoherentModules.{u, u} B S hS Z.1 Z.2 ⥤
+    CoherentModules.{u, u} B S hS Z.obj Z.property ⥤
       (coherentAnnihilatedByKerIdeal B S hS i).FullSubcategory :=
   (coherentAnnihilatedByKerIdeal B S hS i).lift
     (ObjectProperty.ι _ ⋙ modulePushforward B S hS i)
@@ -223,7 +227,7 @@ def pushforwardCoherent
 `AlgebraicGeometry.Space.pushforwardCoherent` with direct image of modules.  This holds by
 definition: the functor *is* that lift. -/
 def pushforwardCoherentCompIso
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
     pushforwardCoherent B S hS hX i hi ⋙
         ObjectProperty.ι (coherentAnnihilatedByKerIdeal B S hS i) ≅
@@ -239,7 +243,7 @@ It is fully faithful on *all* modules by
 lemma the source's proof cites for this half — and a full subcategory inclusion is fully
 faithful. -/
 def fullyFaithfulPushforwardCoherent
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
     (pushforwardCoherent B S hS hX i hi).FullyFaithful :=
   have := (fullyFaithfulModulePushforward B S hS i hi).full
@@ -253,9 +257,9 @@ def fullyFaithfulPushforwardCoherent
 /-- **Essential surjectivity of Stacks 08AM.**  Every coherent `𝒪_X`-module annihilated by the
 ideal `ℐ` cutting out `Z` is the direct image of a coherent `𝒪_Z`-module, by
 `AlgebraicGeometry.Space.exists_isCoherent_modulePushforward_iso_of_annihilatedByKerIdeal`. -/
-def essSurj_pushforwardCoherent
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+theorem essSurj_pushforwardCoherent
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
     (pushforwardCoherent B S hS hX i hi).EssSurj where
   mem_essImage N := by
@@ -266,9 +270,9 @@ def essSurj_pushforwardCoherent
 
 /-- `AlgebraicGeometry.Space.pushforwardCoherent` is an equivalence: it is fully faithful and
 essentially surjective. -/
-def isEquivalence_pushforwardCoherent
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+theorem isEquivalence_pushforwardCoherent
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
     (pushforwardCoherent B S hS hX i hi).IsEquivalence :=
   Functor.IsEquivalence.mk
@@ -297,10 +301,10 @@ functor lands in the *coherent* annihilated modules is
 `AlgebraicGeometry.Space.isCoherent_modulePushforward_of_isClosedImmersion`. -/
 @[stacks 08AM]
 def pushforwardCoherentEquivalence
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hZ : HasEtaleLocalProperty B S hS Z.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hZ : HasEtaleLocalProperty B S hS Z.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
-    Σ e : CoherentModules.{u, u} B S hS Z.1 Z.2 ≌
+    Σ e : CoherentModules.{u, u} B S hS Z.obj Z.property ≌
         (coherentAnnihilatedByKerIdeal B S hS i).FullSubcategory,
       e.functor ⋙ ObjectProperty.ι (coherentAnnihilatedByKerIdeal B S hS i) ≅
         ObjectProperty.ι _ ⋙ modulePushforward B S hS i :=

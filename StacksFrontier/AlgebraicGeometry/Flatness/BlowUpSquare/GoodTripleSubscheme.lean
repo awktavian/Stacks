@@ -136,7 +136,7 @@ namespace AlgebraicGeometry
 sheaf is affine: it is the range of the member of
 `AlgebraicGeometry.Scheme.IdealSheafData.subschemeCover` at that open. -/
 theorem Scheme.IdealSheafData.isAffineOpen_preimage_subschemeι {X : Scheme.{u}}
-    (I : X.IdealSheafData) (U : X.affineOpens) : IsAffineOpen (I.subschemeι ⁻¹ᵁ U.1) := by
+    (I : X.IdealSheafData) (U : X.affineOpens) : IsAffineOpen (I.subschemeι ⁻¹ᵁ U.val) := by
   rw [← I.opensRange_subschemeCover_map U]
   exact isAffineOpen_opensRange (H := I.subschemeCover.map_prop U) _
 
@@ -152,36 +152,36 @@ theorem Scheme.IdealSheafData.mem_supportSet_subschemeι {X : Scheme.{u}}
 that open**: the ideal over a basic open is the localization of the ideal above it, so
 `Submodule.eq_bot_of_isLocalized₀_span` applies. -/
 theorem Scheme.IdealSheafData.ideal_eq_bot_of_forall_basicOpen_eq_bot {X : Scheme.{u}}
-    (I : X.IdealSheafData) (A : X.affineOpens) (s : Set Γ(X, A.1))
+    (I : X.IdealSheafData) (A : X.affineOpens) (s : Set Γ(X, A.val))
     (hs : Ideal.span s = ⊤)
-    (h : ∀ g : s, I.ideal (X.affineBasicOpen (g : Γ(X, A.1))) = ⊥) : I.ideal A = ⊥ := by
-  have inst := A.2.isLocalization_basicOpen
+    (h : ∀ g : s, I.ideal (X.affineBasicOpen (g : Γ(X, A.val))) = ⊥) : I.ideal A = ⊥ := by
+  have inst := A.property.isLocalization_basicOpen
   refine Submodule.eq_bot_of_isLocalized₀_span s hs
-    (fun g ↦ Γ(X, X.basicOpen (g : Γ(X, A.1))))
-    (fun g ↦ Algebra.linearMap Γ(X, A.1) Γ(X, X.basicOpen (g : Γ(X, A.1)))) fun g ↦ ?_
+    (fun g ↦ Γ(X, X.basicOpen (g : Γ(X, A.val))))
+    (fun g ↦ Algebra.linearMap Γ(X, A.val) Γ(X, X.basicOpen (g : Γ(X, A.val)))) fun g ↦ ?_
   have hbase : Ideal.map
-      (algebraMap Γ(X, A.1) Γ(X, X.basicOpen (g : Γ(X, A.1)))) (I.ideal A) = ⊥ := by
-    rw [show (algebraMap Γ(X, A.1) Γ(X, X.basicOpen (g : Γ(X, A.1)))) =
-        (X.presheaf.map (homOfLE (X.basicOpen_le (g : Γ(X, A.1)))).op).hom from rfl,
-      I.map_ideal_basicOpen A (g : Γ(X, A.1))]
+      (algebraMap Γ(X, A.val) Γ(X, X.basicOpen (g : Γ(X, A.val)))) (I.ideal A) = ⊥ := by
+    rw [show (algebraMap Γ(X, A.val) Γ(X, X.basicOpen (g : Γ(X, A.val)))) =
+        (X.presheaf.map (homOfLE (X.basicOpen_le (g : Γ(X, A.val)))).op).hom from rfl,
+      I.map_ideal_basicOpen A (g : Γ(X, A.val))]
     exact h g
-  rw [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen (g : Γ(X, A.1))),
+  rw [← Submodule.restrictScalars_localized' Γ(X, X.basicOpen (g : Γ(X, A.val))),
     Ideal.localized'_eq_map, hbase, Submodule.restrictScalars_bot]
 
 /-- **Vanishing of an ideal sheaf is a local condition.** An ideal sheaf which vanishes over
 each member of a family of affine opens covering an affine open `A` vanishes over `A`. -/
 theorem Scheme.IdealSheafData.ideal_eq_bot_of_cover_eq_bot {X : Scheme.{u}}
     (I : X.IdealSheafData) {ι : Type*} (V : ι → X.affineOpens) (A : X.affineOpens)
-    (hV : ∀ x : A.1, ∃ i : ι, x.1 ∈ (V i).1) (h : ∀ i, I.ideal (V i) = ⊥) :
+    (hV : ∀ x : A.val, ∃ i : ι, x.val ∈ (V i).val) (h : ∀ i, I.ideal (V i) = ⊥) :
     I.ideal A = ⊥ := by
-  have hex : ∀ x : A.1, ∃ (i : ι) (r : Γ(X, A.1)) (rV : Γ(X, (V i).1)),
-      X.basicOpen r = X.basicOpen rV ∧ x.1 ∈ X.basicOpen r := by
+  have hex : ∀ x : A.val, ∃ (i : ι) (r : Γ(X, A.val)) (rV : Γ(X, (V i).val)),
+      X.basicOpen r = X.basicOpen rV ∧ x.val ∈ X.basicOpen r := by
     intro x
     obtain ⟨i, hi⟩ := hV x
-    exact ⟨i, exists_basicOpen_le_affine_inter A.2 (V i).2 _ ⟨x.2, hi⟩⟩
+    exact ⟨i, exists_basicOpen_le_affine_inter A.property (V i).property _ ⟨x.property, hi⟩⟩
   choose i r rV e hxr using hex
   have hspan : Ideal.span (Set.range r) = ⊤ := by
-    rw [← A.2.self_le_iSup_basicOpen_iff]
+    rw [← A.property.self_le_iSup_basicOpen_iff]
     exact fun x hxA ↦ TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨_, _, rfl⟩, hxr ⟨x, hxA⟩⟩
   refine I.ideal_eq_bot_of_forall_basicOpen_eq_bot A (Set.range r) hspan ?_
   rintro ⟨-, x, rfl⟩
@@ -200,12 +200,12 @@ variable {S : ComplexAndDivisorSituation.{u, d}}
 
 /-- The affine open `D ∩ U` of the divisor cut out by an affine chart `(U, A, f, M^•)`. -/
 def divisorAffineOpen (C : AffineChart S) : S.D.subscheme.affineOpens :=
-  ⟨S.D.subschemeι ⁻¹ᵁ C.U.1, S.D.isAffineOpen_preimage_subschemeι C.U⟩
+  ⟨S.D.subschemeι ⁻¹ᵁ C.U.val, S.D.isAffineOpen_preimage_subschemeι C.U⟩
 
 /-- The coordinate ring of `D ∩ U` is `A ⧸ fA`: the sections of `𝒪_D` over the inverse image of
 `U` are `Γ(X, U)` modulo the ideal of `D` there, which the chart's equation generates. -/
 def divisorQuotEquiv (C : AffineChart S) :
-    Γ(S.D.subscheme, S.D.subschemeι ⁻¹ᵁ C.U.1) ≃+* (Γ(S.X, C.U) ⧸ Ideal.span {C.f}) :=
+    Γ(S.D.subscheme, S.D.subschemeι ⁻¹ᵁ C.U.val) ≃+* (Γ(S.X, C.U) ⧸ Ideal.span {C.f}) :=
   (S.D.subschemeObjIso C.U).commRingCatIsoToRingEquiv.trans
     (Ideal.quotEquivOfEq C.divisor_ideal)
 
@@ -214,7 +214,7 @@ the total obstruction ideal `J(M^•, f) ⊆ A ⧸ fA` of More on Algebra, Tag 0
 the identification of `A ⧸ fA` with the coordinate ring of `D ∩ U`.  It is the ideal that cuts
 out the closed subscheme `T` of More on Flatness, Tag 0GTZ over the chart. -/
 def obstructionIdeal (C : AffineChart S) :
-    Ideal Γ(S.D.subscheme, S.D.subschemeι ⁻¹ᵁ C.U.1) :=
+    Ideal Γ(S.D.subscheme, S.D.subschemeι ⁻¹ᵁ C.U.val) :=
   (etaTotalDirectSumIdeal C.complex C.f).map (C.divisorQuotEquiv.symm : _ →+* _)
 
 /-- The obstruction ideal of a chart with principal determinantal ideals is finitely generated,
@@ -254,16 +254,16 @@ localizes to zero there, and at a prime not containing the equation the whole of
 localizes to zero. -/
 theorem etaTotalDirectSumIdeal_eq_bot_of_le_locallyFreeLocus (C : AffineChart S)
     (hI : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal)
-    (hW : (C.U.1 : S.X.Opens) ≤ S.locallyFreeLocus) :
+    (hW : (C.U.val : S.X.Opens) ≤ S.locallyFreeLocus) :
     etaTotalDirectSumIdeal C.complex C.f = ⊥ := by
-  have hCW : (C.U.1 : Set S.X) ⊆ RingedSpace.cohomologyFiniteFreeLocus S.M := fun x hx ↦ hW hx
+  have hCW : (C.U.val : Set S.X) ⊆ RingedSpace.cohomologyFiniteFreeLocus S.M := fun x hx ↦ hW hx
   have hsub : ∀ (P : Ideal Γ(S.X, C.U)) [P.IsMaximal],
       Subsingleton (LocalizedModule P.primeCompl (etaTotalDirectSumIdeal C.complex C.f)) := by
     intro P hP
     by_cases hfP : C.f ∈ P
-    · let x : C.U.1.toScheme := C.U.2.isoSpec.inv ⟨P, inferInstance⟩
-      have hx : C.U.2.primeIdealOf x = ⟨P, inferInstance⟩ := by
-        change (C.U.2.isoSpec.inv ≫ C.U.2.isoSpec.hom) ⟨P, inferInstance⟩ = _
+    · let x : C.U.val.toScheme := C.U.property.isoSpec.inv ⟨P, inferInstance⟩
+      have hx : C.U.property.primeIdealOf x = ⟨P, inferInstance⟩ := by
+        change (C.U.property.isoSpec.inv ≫ C.U.property.isoSpec.hom) ⟨P, inferInstance⟩ = _
         rw [Iso.inv_hom_id]
         rfl
       have hfree : ∀ i : ℤ, Module.Free (Localization.AtPrime P)
@@ -287,7 +287,7 @@ chart whose affine open lies in the locally free locus `W` is zero, so the close
 cuts out in `D ∩ U` is all of `D ∩ U`. -/
 theorem obstructionIdeal_eq_bot_of_le_locallyFreeLocus (C : AffineChart S)
     (hI : ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal)
-    (hW : (C.U.1 : S.X.Opens) ≤ S.locallyFreeLocus) : C.obstructionIdeal = ⊥ := by
+    (hW : (C.U.val : S.X.Opens) ≤ S.locallyFreeLocus) : C.obstructionIdeal = ⊥ := by
   rw [obstructionIdeal, C.etaTotalDirectSumIdeal_eq_bot_of_le_locallyFreeLocus hI hW,
     Ideal.map_bot]
 
@@ -300,7 +300,7 @@ chart with principal determinantal ideals: that is the good-triple condition rea
 theorem exists_good_chart_mem_preimage (S : ComplexAndDivisorSituation.{u, d})
     (hS : S.IsGoodTriple) (z : S.D.subscheme) :
     ∃ C : AffineChart S, (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) ∧
-      z ∈ S.D.subschemeι ⁻¹ᵁ C.U.1 := by
+      z ∈ S.D.subschemeι ⁻¹ᵁ C.U.val := by
   obtain ⟨C, hmem, hI⟩ := hS _ (S.D.mem_supportSet_subschemeι z)
   exact ⟨C, hI, hmem⟩
 
@@ -312,10 +312,10 @@ theorem exists_good_chart_le_locallyFreeLocus (S : ComplexAndDivisorSituation.{u
     (hS : S.IsGoodTriple) (x : S.X) (hxD : x ∈ S.D.supportSet)
     (hxW : x ∈ S.locallyFreeLocus) :
     ∃ C : AffineChart S, (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) ∧
-      x ∈ (C.U.1 : Set S.X) ∧ (C.U.1 : S.X.Opens) ≤ S.locallyFreeLocus := by
+      x ∈ (C.U.val : Set S.X) ∧ (C.U.val : S.X.Opens) ≤ S.locallyFreeLocus := by
   obtain ⟨C, hmem, hI⟩ := hS x hxD
   obtain ⟨g, hgle, hxg⟩ :=
-    C.U.2.exists_basicOpen_le (V := S.locallyFreeLocus) ⟨x, hxW⟩ hmem
+    C.U.property.exists_basicOpen_le (V := S.locallyFreeLocus) ⟨x, hxW⟩ hmem
   exact ⟨C.restrictBasicOpen g,
     fun i ↦ C.isPrincipal_restrict_determinantalIdeal _ (S.X.basicOpen_le g) (hI i), hxg, hgle⟩
 
@@ -341,32 +341,32 @@ theorem locallyOfFinitePresentation_subschemeι_of_ideal_eq_obstructionIdeal :
   refine (Stacks.Flatness.locallyOfFinitePresentation_subschemeι_iff T).mpr fun A ↦ ?_
   refine Stacks.IdealSheafFiniteType.fg_ideal_of_fg_cover T
     (fun C : {C : AffineChart S // ∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal} ↦
-      C.1.divisorAffineOpen) ?_ (fun C ↦ ?_) A
+      C.val.divisorAffineOpen) ?_ (fun C ↦ ?_) A
   · rw [eq_top_iff]
     intro z _
     obtain ⟨C, hI, hz⟩ := S.exists_good_chart_mem_preimage hS z
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨C, hI⟩, hz⟩
-  · rw [hT C.1 C.2]
-    exact C.1.obstructionIdeal_fg C.2
+  · rw [hT C.val C.property]
+    exact C.val.obstructionIdeal_fg C.property
 
 /-- **More on Flatness, Tag 0GTZ part (1), affine-locally.**  The ideal of `T` vanishes over
 every affine open of `D` lying over the locally free locus `W`: each point of `D ∩ W` lies in a
 good chart contained in `W`, over which the obstruction ideal is zero, and vanishing of an ideal
 sheaf is local. -/
 theorem ideal_eq_bot_of_le_preimage_locallyFreeLocus (V : S.D.subscheme.affineOpens)
-    (hV : (V.1 : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ S.locallyFreeLocus) :
+    (hV : (V.val : S.D.subscheme.Opens) ≤ S.D.subschemeι ⁻¹ᵁ S.locallyFreeLocus) :
     T.ideal V = ⊥ := by
   refine T.ideal_eq_bot_of_cover_eq_bot
     (fun C : {C : AffineChart S //
         (∀ i : ℤ, (C.determinantalIdeal i).IsPrincipal) ∧
-          (C.U.1 : S.X.Opens) ≤ S.locallyFreeLocus} ↦ C.1.divisorAffineOpen) V
+          (C.U.val : S.X.Opens) ≤ S.locallyFreeLocus} ↦ C.val.divisorAffineOpen) V
     (fun z ↦ ?_) fun C ↦ ?_
   · obtain ⟨C, hI, hxC, hCW⟩ :=
-      S.exists_good_chart_le_locallyFreeLocus hS (S.D.subschemeι z.1)
-        (S.D.mem_supportSet_subschemeι z.1) (hV z.2)
+      S.exists_good_chart_le_locallyFreeLocus hS (S.D.subschemeι z.val)
+        (S.D.mem_supportSet_subschemeι z.val) (hV z.property)
     exact ⟨⟨C, hI, hCW⟩, hxC⟩
-  · rw [hT C.1 C.2.1]
-    exact C.1.obstructionIdeal_eq_bot_of_le_locallyFreeLocus C.2.1 C.2.2
+  · rw [hT C.val C.property.1]
+    exact C.val.obstructionIdeal_eq_bot_of_le_locallyFreeLocus C.property.1 C.property.2
 
 /-- **More on Flatness, Tag 0GTZ: the finite presentation of the closed immersion and part
 (1).**  Let `(X, D, M)` be a good triple as in Situation 0F8S and let `T ⊆ D` be a closed
@@ -395,10 +395,10 @@ theorem locallyOfFinitePresentation_and_comap_eq_bot_of_ideal_eq_obstructionIdea
     Scheme.IdealSheafData.ext (funext fun V ↦ ?_)⟩
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion,
     S.ideal_eq_bot_of_le_preimage_locallyFreeLocus hS T hT _
-      (Scheme.Opens.ι_image_le _ V.1),
+      (Scheme.Opens.ι_image_le _ V.val),
     ← RingHom.ker_eq_comap_bot]
   exact RingHom.ker_coe_equiv
-    (((S.D.subschemeι ⁻¹ᵁ S.locallyFreeLocus).ι.appIso V.1).symm).commRingCatIsoToRingEquiv
+    (((S.D.subschemeι ⁻¹ᵁ S.locallyFreeLocus).ι.appIso V.val).symm).commRingCatIsoToRingEquiv
 
 end Subscheme
 

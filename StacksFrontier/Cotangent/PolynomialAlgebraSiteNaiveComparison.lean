@@ -108,7 +108,7 @@ instance isIso_doubleToMappingConeSingle : IsIso (doubleToMappingConeSingle f) :
   · subst h₀
     rw [doubleToMappingConeSingle, HomologicalComplex.mkHomFromDouble_f₀]
     refine IsIso.comp_isIso' inferInstance (IsIso.comp_isIso' inferInstance ⟨⟨
-      (mappingCone.fst _).1.v (-1) 0 (by norm_num), mappingCone.inl_v_fst_v _ _ _ _, ?_⟩⟩)
+      (mappingCone.fst _).val.v (-1) 0 (by norm_num), mappingCone.inl_v_fst_v _ _ _ _, ?_⟩⟩)
     rw [← mappingCone.id_X _ (-1) 0 (by norm_num),
       (HomologicalComplex.isZero_single_obj_X _ _ _ _ (by norm_num)).eq_zero_of_tgt
         ((mappingCone.snd _).v (-1) (-1) (by norm_num)), zero_comp, add_zero]
@@ -119,7 +119,7 @@ instance isIso_doubleToMappingConeSingle : IsIso (doubleToMappingConeSingle f) :
       (mappingCone.snd _).v 0 0 (by norm_num), mappingCone.inr_f_snd_v _ _, ?_⟩⟩)
     rw [← mappingCone.id_X _ 0 1 (by norm_num),
       (HomologicalComplex.isZero_single_obj_X _ _ _ _ (by norm_num)).eq_zero_of_tgt
-        ((mappingCone.fst _).1.v 0 1 (by norm_num)), zero_comp]
+        ((mappingCone.fst _).val.v 0 1 (by norm_num)), zero_comp]
     exact (zero_add _).symm
   · refine ⟨⟨0, (HomologicalComplex.isZero_double_X _ _ _ h₀ h₁).eq_of_src _ _, ?_⟩⟩
     refine ((mappingCone.isZero_X_iff _ n).2 ⟨?_, ?_⟩).eq_of_src _ _
@@ -370,7 +370,7 @@ theorem standardResolutionIdealShortComplex_shortExact_app (n : SimplexCategory�
   · rw [ShortComplex.ShortExact.moduleCat_exact_iff_function_exact]
     refine fun p => ⟨fun hp => ⟨⟨p, hp⟩, rfl⟩, ?_⟩
     rintro ⟨j, rfl⟩
-    exact j.2
+    exact j.property
   · rw [ModuleCat.mono_iff_injective]
     exact fun _ _ => Subtype.ext
   · rw [ModuleCat.epi_iff_surjective]

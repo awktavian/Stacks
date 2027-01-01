@@ -341,7 +341,7 @@ theorem formallyEtale_iff_sub_eq_top (t : UniversalFirstOrderThickening B S hS f
 /-- The inverse image of modules along a morphism of algebraic spaces preserves zero objects,
 being a left adjoint. -/
 private theorem isZero_modulePullback_obj {A A' : AlgebraicSpaces B S hS} (g : A ⟶ A')
-    {M : Modules.{u, u} B S hS A'.1 A'.2} (h : IsZero M) :
+    {M : Modules.{u, u} B S hS A'.obj A'.property} (h : IsZero M) :
     IsZero ((modulePullback B S hS g).obj M) :=
   have := (modulePullbackAdjunction B S hS g).isLeftAdjoint
   Functor.map_isZero _ h
@@ -363,7 +363,7 @@ theorem isZero_conormalSheaf_of_sub_eq_top (t : UniversalFirstOrderThickening B 
   have hzero : IsZero (definingIdealSheaf B S hS t.ambient t.closedSub).toSheafOfModules := by
     refine (IsZero.iff_id_eq_zero _).mpr ?_
     ext W z
-    have hz : z = 0 := Subtype.ext ((Submodule.eq_bot_iff _).1 (hbot W) _ z.2)
+    have hz : z = 0 := Subtype.ext ((Submodule.eq_bot_iff _).1 (hbot W) _ z.property)
     rw [hz]
     simp
   rw [conormalSheaf_eq, conormalModule_eq]
@@ -467,6 +467,7 @@ theorem formallyUnramified_of_isUniversal {X' : AlgebraicSpaces B S hS}
     (e : X.obj ≅ sub.toFunctor) (he : e.hom ≫ sub.ι ≫ toBase.hom = f.hom) :
     FormallyUnramified f.hom := by
   rw [← he]
+  have : Mono e.hom := @IsIso.mono_of_iso _ _ _ _ e.hom (Iso.isIso_hom e)
   exact formallyUnramified_comp _ _ (formallyUnramified_of_mono _)
     (formallyUnramified_comp _ _ (formallyUnramified_of_mono _)
       (AlgebraicGeometry.Space.formallyUnramified_of_isUniversalFirstOrderThickening

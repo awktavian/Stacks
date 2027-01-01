@@ -306,7 +306,7 @@ public theorem moduleFlat_sectionsAsImageSectionsModuleULift (T : SmallEtale B S
         (op ((affineImageCover B S hS T).X i)))
       ((sectionsAsImageSectionsModuleULift B S hS).obj
         (op ((affineImageCover B S hS T).X i))) := by
-  have himg : imageOpen B S hS ((affineImageCover B S hS T).X i) = (i.down.2.1 : S.Opens) :=
+  have himg : imageOpen B S hS ((affineImageCover B S hS T).X i) = (i.down.2.val : S.Opens) :=
     TopologicalSpace.Opens.ext
       ((imageOpen_coe B S hS _).trans (range_affineImageCover_X B S hS T i))
   have e : (⊤ : ((toScheme B S hS).obj ((affineImageCover B S hS T).X i)).Opens) ≤

@@ -155,18 +155,18 @@ theorem transcendenceDegreeAt_le_of_hasRelativeDimensionAt (hF : IsAlgebraicSpac
 coherent module is of finite type, and the support of a module of finite type is closed by
 Stacks 07TZ. -/
 theorem isClosed_supportOfSheaf_of_isCoherentOnSite (X : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS X.1 X.2) [SheafOfModules.IsCoherentOnSite M] :
-    IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)) :=
+    (M : Modules.{u, u} B S hS X.obj X.property) [SheafOfModules.IsCoherentOnSite M] :
+    IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)) :=
   have := isFiniteTypeOnSite_of_isCoherentOnSite B S hS X M
-  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2 M
+  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property M
 
 /-- The support of the pullback of a module coherent on the small étale site is closed: the
 pullback of a module of finite type is of finite type by Stacks 03DO, and the support of a
 module of finite type is closed by Stacks 07TZ. -/
 theorem isClosed_supportOfSheaf_modulePullback_of_isCoherentOnSite
-    {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2)
+    {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property)
     [SheafOfModules.IsCoherentOnSite M] :
-    IsClosed (supportOfSheaf B S hS X'.1
+    IsClosed (supportOfSheaf B S hS X'.obj
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj M))) :=
   isClosed_supportOfSheaf_modulePullback B S hS g M
     (isFiniteTypeOnSite_of_isCoherentOnSite B S hS X M)
@@ -199,11 +199,11 @@ theorem deltaDimensionClosed_le_coe_iff (sX : X ⟶ D.space) (hX : D.IsGood sX)
   have _hTsober : QuasiSober T := hT.isClosedEmbedding_subtypeVal.quasiSober
   have hval : deltaDimensionClosed D sX hX T hT =
       ⨆ Z : irreducibleComponents T,
-        (inducedDimensionValue D.site D.base D.base_mem D.delta sX Z.2.1.genericPoint.1 :
+        (inducedDimensionValue D.site D.base D.base_mem D.delta sX Z.property.1.genericPoint.val :
           EInt) := rfl
   rw [hval]
   refine ⟨fun hbound t ht => ?_,
-    fun h => iSup_le fun Z => WithBotTop.coe_le_coe.mpr (h _ Z.2.1.genericPoint.2)⟩
+    fun h => iSup_le fun Z => WithBotTop.coe_le_coe.mpr (h _ Z.property.1.genericPoint.property)⟩
   have hanti : ∀ ⦃x y : points D.site D.base D.base_mem X⦄, x ⤳ y → x ≠ y →
       inducedDimensionValue D.site D.base D.base_mem D.delta sX y <
         inducedDimensionValue D.site D.base D.base_mem D.delta sX x :=
@@ -220,13 +220,13 @@ theorem deltaDimensionClosed_le_coe_iff (sX : X ⟶ D.space) (hX : D.IsGood sX)
     simpa [isClosed_of_mem_irreducibleComponents W hW] using
       hW.1.isGenericPoint_genericPoint_closure
   have hηle :
-      inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.1 ≤ k :=
+      inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.val ≤ k :=
     WithBotTop.coe_le_coe.mp ((le_iSup _ (⟨W, hW⟩ : irreducibleComponents T)).trans hbound)
   by_cases hηt : hW.1.genericPoint = (⟨t, ht⟩ : T)
   · simpa [hηt] using hηle
   · have hlt : inducedDimensionValue D.site D.base D.base_mem D.delta sX t <
-        inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.1 :=
-      hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtype_val)
+        inducedDimensionValue D.site D.base D.base_mem D.delta sX hW.1.genericPoint.val :=
+      hanti ((hη.specializes (hsub (subset_closure rfl))).map continuous_subtypeVal)
         (fun h => hηt (Subtype.ext h))
     omega
 

@@ -168,8 +168,9 @@ carrying the canonical transition morphism of `φ^*D` to a transition `α` of `F
 `φ^*D`. -/
 theorem transitionCommutes_spaceBaseDescent_structureSheaf {A : AlgebraicSpaces B S hS}
     (G : GroupoidInAlgebraicSpaces B S hS A) {X : AlgebraicSpaces B S hS} (φ : G.objects ⟶ X)
-    (hφ : G.target ≫ φ = G.source ≫ φ) (D : Modules.{u, u} B S hS X.1 X.2)
-    {F : Modules.{u, u} B S hS G.objects.1 G.objects.2} (c : (modulePullback B S hS φ).obj D ≅ F)
+    (hφ : G.target ≫ φ = G.source ≫ φ) (D : Modules.{u, u} B S hS X.obj X.property)
+    {F : Modules.{u, u} B S hS G.objects.obj G.objects.property} (c : (modulePullback B S hS
+        φ).obj D ≅ F)
     (α : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     (hK : TransitionCommutes B S hS (spaceBaseDescent B S hS G φ hφ D) α c.hom)
     (ν : SheafOfModules.unit (structureRingSheaf B S hS G.objects) ⟶ F)

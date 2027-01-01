@@ -253,8 +253,8 @@ universe v u' w v' u'' w' uV uV' vV vV' uA
 
 section Chain
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u', w}}
-    {Y : AlgebraicGeometry.RingedTopos.{v', u'', w'}}
+variable {X : AlgebraicGeometry.RingedSite.{u', v, w}}
+    {Y : AlgebraicGeometry.RingedSite.{u'', v', w'}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
@@ -1148,11 +1148,6 @@ theorem extendScalars_map_ι_extendScalarsMonoidalIso_inv {A A' : Type u} [CommR
 end CochainComplex.ExtendScalars
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

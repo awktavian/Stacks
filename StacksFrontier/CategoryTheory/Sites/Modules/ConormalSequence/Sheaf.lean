@@ -531,7 +531,7 @@ lemma conormalSheafMapOfFac_conormalClass (X : Cᵒᵖ) (x : kernelIdeal φ₁.h
       (conormalClass.{v, u, w, z} J R A₁ B a₁ φ₁ X x) =
       conormalClass.{v, u, w, z} J R A₂ B a₂ φ₂ X
         ⟨ψ.hom.app X x, kernelIdeal_le_comap φ₁.hom φ₂.hom ψ.hom
-          (hom_of_comp_eq hψ) X x.2⟩ := by
+          (hom_of_comp_eq hψ) X x.property⟩ := by
   apply sheafifyLiftDesc_toAssociatedModule.{v, u, w, z}
 
 include hψ ha in

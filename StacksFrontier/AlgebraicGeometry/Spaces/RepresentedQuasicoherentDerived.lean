@@ -53,6 +53,12 @@ universe `u`, and leaves the universe constraint unsolvable.
 * [Stacks Project, Tag 071Q](https://stacks.math.columbia.edu/tag/071Q)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_representedSmallEtaleModuleEquivalence_functor
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -61,8 +67,6 @@ open Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces (derivedPullback)
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

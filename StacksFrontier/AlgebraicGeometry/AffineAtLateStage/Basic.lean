@@ -179,9 +179,10 @@ theorem exists_isAffineOpen_preimage
   set U : (D.obj i₀).Opens := p i₀ ⁻¹ᵁ V with hU
   have hUc : IsCompact (U : Set (D.obj i₀)) := (p i₀).isCompact_preimage hV.isCompact
   have hcs (j : Over i₀) : CompactSpace ((opensDiagram D i₀ U).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ U.2 hUc)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ U.is_open' hUc)
   have hqs (j : Over i₀) : QuasiSeparatedSpace ((opensDiagram D i₀ U).obj j) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).2).mp (.of_quasiSeparatedSpace _)
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map _ ⁻¹ᵁ _).is_open').mp
+        (.of_quasiSeparatedSpace _)
   have hpt : IsAffine (opensCone D c i₀ U).pt := by
     change IsAffine (c.π.app i₀ ⁻¹ᵁ U).toScheme
     rw [hU, ← Scheme.Hom.comp_preimage, hf i₀]

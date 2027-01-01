@@ -102,9 +102,10 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of_isDual
     (X : CurveFamily B hZ) (hX : IsPrestableCurveFamily B hZ X) (g : ℕ)
     (hgen : CurveFamily.HasGenus B hZ X g) (hg : 2 ≤ g)
     (ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
-    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    (hωinv : Stacks.SheafOfModules.IsInvertible
+        (Space.structurePresheaf B integerBase hZ X.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property ω)
     (hω : X.IsDualizingOnFibres B hZ ω)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) :
     (∃ (V : BigFppfOver B integerBase hZ) (v : V ⟶ X.residuePoint B hZ s)

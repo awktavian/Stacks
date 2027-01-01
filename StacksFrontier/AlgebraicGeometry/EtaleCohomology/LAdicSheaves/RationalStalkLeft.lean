@@ -16,6 +16,11 @@ space over which the determinant `det(1 - π_x^* T ^ (deg x) | F_x̄)` of Tag 03
 ## Main definitions
 
 * `Stacks.EtaleCohomology.LAdicSheaf.rationalStalkLeft`: the stalk `ℚ_ℓ ⊗_{ℤ_ℓ} F_x̄`.
+
+## Main results
+
+* `Stacks.EtaleCohomology.LAdicSheaf.moduleFree_rationalStalkLeft`: the rational stalk is a
+  free `ℚ_ℓ`-module.
 -/
 
 @[expose] public noncomputable section
@@ -31,15 +36,15 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   ((smallEtaleBaseChange B f).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [Fact ℓ.Prime] [IsNoetherian X.1]
+variable [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 /-- The stalk at a geometric point `x` of the `ℚ_ℓ`-sheaf `F ⊗ ℚ_ℓ`, for `F` a `ℤ_ℓ`-sheaf, with
 the scalars extended on the left: `ℚ_ℓ ⊗_{ℤ_ℓ} F_x̄`, a `ℚ_ℓ`-vector space. It is
@@ -47,8 +52,15 @@ the scalars extended on the left: `ℚ_ℓ ⊗_{ℤ_ℓ} F_x̄`, a `ℚ_ℓ`-vec
 product. -/
 @[sga "4½ Rapport 2.9" "partial"]
 public abbrev LAdicSheaf.rationalStalkLeft (F : LAdicSheaf.{u, u + 1} B X ℓ)
-    (x : GeometricPoint X.1) : Type (u + 1) :=
+    (x : GeometricPoint X.obj) : Type (u + 1) :=
   TensorProduct (PadicInt ℓ) (Padic ℓ) (LAdicSheaf.stalk B X ℓ F x)
+
+/-- The rational stalk is a free `ℚ_ℓ`-module, as is every `ℚ_ℓ`-vector space. Instance search
+would otherwise try `Module.Free.tensor` before `Module.Free.of_divisionRing`, and its subgoal
+`Module.Free ℤ_ℓ F_x̄` unfolds the stalk without finishing. -/
+instance LAdicSheaf.moduleFree_rationalStalkLeft (F : LAdicSheaf.{u, u + 1} B X ℓ)
+    (x : GeometricPoint X.obj) : Module.Free (Padic ℓ) (LAdicSheaf.rationalStalkLeft B X ℓ F x) :=
+  Module.Free.of_divisionRing _ _
 
 end Stacks.EtaleCohomology
 

@@ -230,15 +230,15 @@ variable {Z V Z' V' : AlgebraicSpaces B S hS}
 
 /-- The range of a closed immersion, as a closed subspace of the target. -/
 noncomputable abbrev closedImmersionRange (j : Z ⟶ V) (hj : IsClosedImmersion B S hS j.hom) :
-    ClosedSubspaces B S hS V.1 :=
-  ⟨Subfunctor.range j.hom, isClosedSubspace_range_of_isClosedImmersion B S hS j.hom Z.2 hj⟩
+    ClosedSubspaces B S hS V.obj :=
+  ⟨Subfunctor.range j.hom, isClosedSubspace_range_of_isClosedImmersion B S hS j.hom Z.property hj⟩
 
 /-- **The surjectivity clause at the canonical fibre product square of a closed subspace**, for
 the canonical map of immersions.  For a closed subspace `Z' ⊆ X'` and its inverse image
 `g⁻¹(Z') ⊆ X`, the canonical map of Stacks 04CP of the square of the two inclusions is
 surjective. -/
 theorem epi_conormalMapOfImmersions_preimageSubspace {X X' : AlgebraicSpaces B S hS}
-    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1) :
+    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj) :
     Epi (conormalMapOfImmersions B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS g Z'))
       (subspaceInclusion B S hS X' Z') (preimageProjection B S hS g Z') g
@@ -271,7 +271,7 @@ theorem epi_conormalMapOfImmersions_preimageSubspace {X X' : AlgebraicSpaces B S
 canonical map of immersions: if the morphism of small étale ringed topoi of `g` is flat, the
 canonical map of the square of the two inclusions is an isomorphism. -/
 theorem isIso_conormalMapOfImmersions_preimageSubspace {X X' : AlgebraicSpaces B S hS}
-    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1)
+    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj)
     (hg : (smallEtaleRingedToposHom B S hS g).IsFlat) :
     IsIso (conormalMapOfImmersions B S hS
       (subspaceInclusion B S hS X (preimageSubspace B S hS g Z'))
@@ -304,8 +304,8 @@ theorem isPullback_closedImmersionRange (j : Z ⟶ V) (hj : IsClosedImmersion B 
     IsPullback j ((ObjectProperty.fullyFaithfulι _).preimageIso
         (by haveI := mono_of_isClosedImmersion B S hS j.hom hj
             exact asIso (Subfunctor.toRange j.hom)) :
-          Z ≅ ⟨(closedImmersionRange B S hS j hj).1.toFunctor,
-            (closedImmersionRange B S hS j hj).2.1⟩).hom
+          Z ≅ ⟨(closedImmersionRange B S hS j hj).val.toFunctor,
+            (closedImmersionRange B S hS j hj).property.1⟩).hom
       (𝟙 V) (subspaceInclusion B S hS V (closedImmersionRange B S hS j hj)) :=
   IsPullback.of_vert_isIso ⟨ObjectProperty.hom_ext _ (by
     simp only [Category.comp_id]
@@ -323,9 +323,9 @@ identifications of the sources with the two subspaces. -/
 private theorem exists_closedImmersionRange_preimage_iso
     {i : Z ⟶ X} {i' : Z' ⟶ X'} {f : Z ⟶ Z'} {g : X ⟶ X'}
     (hi'c : IsClosedImmersion B S hS i'.hom) (hcart : IsPullback i f g i') :
-    ∃ (Zc : ClosedSubspaces B S hS X'.1) (e' : Z' ⟶ ⟨Zc.1.toFunctor, Zc.2.1⟩)
-      (e : Z ⟶ ⟨(preimageSubspace B S hS g Zc).1.toFunctor,
-        (preimageSubspace B S hS g Zc).2.1⟩),
+    ∃ (Zc : ClosedSubspaces B S hS X'.obj) (e' : Z' ⟶ ⟨Zc.val.toFunctor, Zc.property.1⟩)
+      (e : Z ⟶ ⟨(preimageSubspace B S hS g Zc).val.toFunctor,
+        (preimageSubspace B S hS g Zc).property.1⟩),
       IsPullback i' e' (𝟙 X') (subspaceInclusion B S hS X' Zc) ∧
       IsPullback e i (subspaceInclusion B S hS X (preimageSubspace B S hS g Zc)) (𝟙 X) ∧
       e ≫ preimageProjection B S hS g Zc = f ≫ e' := by
@@ -334,11 +334,11 @@ private theorem exists_closedImmersionRange_preimage_iso
   set e' := ((ObjectProperty.fullyFaithfulι _).preimageIso
         (by have := mono_of_isClosedImmersion B S hS i'.hom hi'c
             exact asIso (Subfunctor.toRange i'.hom)) :
-          Z' ≅ ⟨Zc.1.toFunctor, Zc.2.1⟩).hom
+          Z' ≅ ⟨Zc.val.toFunctor, Zc.property.1⟩).hom
   have O : IsPullback i (f ≫ e') g (subspaceInclusion B S hS X' Zc) := by
     simpa only [Category.comp_id] using hcart.paste_vert L
-  have C := (isPullback_fromPreimage B S hS g Zc.1 Zc.2.1
-    (isClosedSubspace_preimage B S hS g.hom Zc.1 X'.2 X.2 Zc.2).1).flip
+  have C := (isPullback_fromPreimage B S hS g Zc.val Zc.property.1
+    (isClosedSubspace_preimage B S hS g.hom Zc.val X'.property X.property Zc.property).1).flip
   have he₁ := O.isoIsPullback_hom_fst _ _ C
   exact ⟨Zc, e', _, L, IsPullback.of_horiz_isIso ⟨by rw [he₁, Category.comp_id]⟩,
     O.isoIsPullback_hom_snd _ _ C⟩
@@ -406,15 +406,15 @@ variable {Z X Z' X' : AlgebraicSpaces B S hS} (i' : Z' ⟶ X') (hi' : IsImmersio
     (g : X ⟶ X')
 
 /-- The open subspace `X' ∖ ∂Z'` of `X'` in which the immersion `i'` is closed, as a subfunctor. -/
-noncomputable abbrev immersionAmbientSubfunctor : Subfunctor X'.1 :=
-  boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))
+noncomputable abbrev immersionAmbientSubfunctor : Subfunctor X'.obj :=
+  boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))
 
 include hi' in
 /-- `X' ∖ ∂Z'` is an open subspace of `X'`. -/
 theorem isOpenSubspace_immersionAmbientSubfunctor :
     IsOpenSubspace B S hS (immersionAmbientSubfunctor B S hS i') :=
-  isOpenSubspace_boundaryComplement B S hS X'.2
-    (isLocallyClosed_range_pointsMap_of_isImmersion B S hS X'.2 i'.hom hi')
+  isOpenSubspace_boundaryComplement B S hS X'.property
+    (isLocallyClosed_range_pointsMap_of_isImmersion B S hS X'.property i'.hom hi')
 
 include hi' in
 /-- The inverse image of `X' ∖ ∂Z'` along `g` is an algebraic space. -/
@@ -423,7 +423,7 @@ theorem isAlgebraicSpace_preimage_immersionAmbientSubfunctor :
   isAlgebraicSpace_of_iso B S hS
     (Subfunctor.isPullback_preimage g.hom (immersionAmbientSubfunctor B S hS i')).isoPullback.symm
     (isAlgebraicSpace_pullback B S hS _ g.hom
-      (isOpenSubspace_immersionAmbientSubfunctor B S hS i' hi').1 X.2 X'.2)
+      (isOpenSubspace_immersionAmbientSubfunctor B S hS i' hi').1 X.property X'.property)
 
 /-- The inverse image `g⁻¹(X' ∖ ∂Z')`, an open subspace of `X`, as an algebraic space. -/
 noncomputable def preimageAmbient : AlgebraicSpaces B S hS :=
@@ -436,7 +436,7 @@ noncomputable def preimageAmbientInclusion : preimageAmbient B S hS i' hi' g ⟶
 
 /-- The restriction `g⁻¹(X' ∖ ∂Z') ⟶ X' ∖ ∂Z'` of `g`. -/
 noncomputable def preimageAmbientMap :
-    preimageAmbient B S hS i' hi' g ⟶ immersionAmbient B S hS X'.2 Z'.2 i'.hom hi' :=
+    preimageAmbient B S hS i' hi' g ⟶ immersionAmbient B S hS X'.property Z'.property i'.hom hi' :=
   ObjectProperty.homMk ((immersionAmbientSubfunctor B S hS i').fromPreimage g.hom)
 
 /-- The square of the restriction of `g` over the two inclusions is cartesian. -/
@@ -478,7 +478,7 @@ theorem range_le_preimage_immersionAmbientSubfunctor :
   have hsq' : i.hom ≫ g.hom = f.hom ≫ i'.hom := congrArg (fun k ↦ k.hom) hsq
   have hmem : (i.hom ≫ g.hom).app T z ∈ (Subfunctor.range (f.hom ≫ i'.hom)).obj T :=
     hsq' ▸ ⟨z, rfl⟩
-  exact range_le_boundaryComplement B S hS X'.2 Z'.2 i'.hom hi' T
+  exact range_le_boundaryComplement B S hS X'.property Z'.property i'.hom hi' T
     (Subfunctor.range_comp_le _ _ T hmem)
 
 /-- The factorisation of `i` through `g⁻¹(X' ∖ ∂Z')`. -/
@@ -495,7 +495,7 @@ theorem preimageAmbientLift_comp :
 /-- The square of the factorisation of `i` over the closed factorisation of `i'` commutes. -/
 theorem preimageAmbientLift_comp_map :
     preimageAmbientLift B S hS i' hi' g i f hsq ≫ preimageAmbientMap B S hS i' hi' g =
-      f ≫ immersionClosedFactorization B S hS X'.2 Z'.2 i'.hom hi' := by
+      f ≫ immersionClosedFactorization B S hS X'.property Z'.property i'.hom hi' := by
   have := mono_immersionAmbientInclusion B S hS i' hi'
   refine (cancel_mono (immersionAmbientInclusion B S hS i' hi')).mp ?_
   rw [Category.assoc, (isPullback_preimageAmbient B S hS i' hi' g).w, ← Category.assoc,
@@ -515,7 +515,7 @@ open subspaces**, whose lower immersion is closed. -/
 theorem isPullback_preimageAmbientLift_closed (hcart : IsPullback i f g i') :
     IsPullback (preimageAmbientLift B S hS i' hi' g i f hcart.w) f
       (preimageAmbientMap B S hS i' hi' g)
-      (immersionClosedFactorization B S hS X'.2 Z'.2 i'.hom hi') := by
+      (immersionClosedFactorization B S hS X'.property Z'.property i'.hom hi') := by
   refine IsPullback.of_right ?_ (preimageAmbientLift_comp_map B S hS i' hi' g i f hcart.w)
     (isPullback_preimageAmbient B S hS i' hi' g).flip
   rw [preimageAmbientLift_comp, immersionClosedFactorization_comp_immersionAmbientInclusion]
@@ -582,10 +582,10 @@ theorem epi_conormalMapOfImmersions_of_isPullback
   set j := preimageAmbientLift B S hS i' hi' g i f hcart.w
   set ι := preimageAmbientInclusion B S hS i' hi' g
   set gV := preimageAmbientMap B S hS i' hi' g
-  set j' := immersionClosedFactorization B S hS X'.2 Z'.2 i'.hom hi'
+  set j' := immersionClosedFactorization B S hS X'.property Z'.property i'.hom hi'
   set ι' := immersionAmbientInclusion B S hS i' hi'
   have hj'c : IsClosedImmersion B S hS j'.hom :=
-    isClosedImmersion_boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi'
+    isClosedImmersion_boundaryComplementLift B S hS X'.property Z'.property i'.hom hi'
   have hj'i : IsImmersion B S hS j'.hom := isImmersion_of_isClosedImmersion B S hS hj'c
   have hC := isPullback_preimageAmbientLift_closed B S hS i' hi' g i f hcart
   have hji : IsImmersion B S hS j.hom := isImmersion_of_isPullback B S hS hC.flip hj'i
@@ -611,10 +611,10 @@ theorem isIso_conormalMapOfImmersions_of_isPullback_of_isFlat
   set j := preimageAmbientLift B S hS i' hi' g i f hcart.w
   set ι := preimageAmbientInclusion B S hS i' hi' g
   set gV := preimageAmbientMap B S hS i' hi' g
-  set j' := immersionClosedFactorization B S hS X'.2 Z'.2 i'.hom hi'
+  set j' := immersionClosedFactorization B S hS X'.property Z'.property i'.hom hi'
   set ι' := immersionAmbientInclusion B S hS i' hi'
   have hj'c : IsClosedImmersion B S hS j'.hom :=
-    isClosedImmersion_boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi'
+    isClosedImmersion_boundaryComplementLift B S hS X'.property Z'.property i'.hom hi'
   have hj'i : IsImmersion B S hS j'.hom := isImmersion_of_isClosedImmersion B S hS hj'c
   have hC := isPullback_preimageAmbientLift_closed B S hS i' hi' g i f hcart
   have hji : IsImmersion B S hS j.hom := isImmersion_of_isPullback B S hS hC.flip hj'i

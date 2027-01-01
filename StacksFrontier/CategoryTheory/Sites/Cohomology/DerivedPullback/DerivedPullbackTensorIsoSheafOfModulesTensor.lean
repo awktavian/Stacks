@@ -64,7 +64,7 @@ is the K-flat comparison of `Stacks.DerivedTensor.RingedSite.canonicalDerivedTen
 followed by the inverse of that of `Stacks.SheafOfModules.canonicalDerivedTensorProduct`. -/
 theorem derivedTensorProductFunctorIsoSheafOfModules_hom_app_app_comparison
     (K L : CochainComplex (Modules X.O) ℤ)
-    (hK : Stacks.SheafOfModules.KFlat.KFlat X.O K) (hL : Stacks.SheafOfModules.KFlat.KFlat X.O L) :
+    (hK : Stacks.SheafOfModules.IsKFlat X.O K) (hL : Stacks.SheafOfModules.IsKFlat X.O L) :
     ((derivedTensorProductFunctorIsoSheafOfModules X).hom.app (DerivedCategory.Q.obj K)).app
           (DerivedCategory.Q.obj L) ≫
         ((Stacks.SheafOfModules.canonicalDerivedTensorProduct X).comparison K L hK hL).hom =
@@ -92,7 +92,7 @@ theorem derivedTensorProductFunctorIsoSheafOfModules_hom_app_app_comparison
 complexes. -/
 theorem derivedTensorProductFunctorIsoSheafOfModules_inv_app_app_comparison
     (K L : CochainComplex (Modules X.O) ℤ)
-    (hK : Stacks.SheafOfModules.KFlat.KFlat X.O K) (hL : Stacks.SheafOfModules.KFlat.KFlat X.O L) :
+    (hK : Stacks.SheafOfModules.IsKFlat X.O K) (hL : Stacks.SheafOfModules.IsKFlat X.O L) :
     ((derivedTensorProductFunctorIsoSheafOfModules X).inv.app (DerivedCategory.Q.obj K)).app
           (DerivedCategory.Q.obj L) ≫
         ((canonicalDerivedTensorProduct X.O).comparison K L hK hL).hom =
@@ -104,7 +104,7 @@ end Stacks.DerivedTensor.RingedSite
 
 namespace Stacks.Sheaves.DerivedPullback.OfToposHom
 
-open AlgebraicGeometry
+open _root_.AlgebraicGeometry
 open Stacks.Cohomology.DerivedPullbackOfToposHom (derivedPullback)
 
 attribute [local instance 10000] HasDerivedCategory.standard
@@ -112,7 +112,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : AlgebraicGeometry.RingedTopos.{u, u, u}}
+variable {X Y : AlgebraicGeometry.RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -178,16 +178,16 @@ private theorem app_model_naturality
     (hflatK : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (K.X i))
     (hflatL : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (L.X i)) :
     ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-          X.toRingedSite).inv.app ((derivedPullback f).obj (DerivedCategory.Q.obj K))).app
+          X).inv.app ((derivedPullback f).obj (DerivedCategory.Q.obj K))).app
           ((derivedPullback f).obj (DerivedCategory.Q.obj L)) ≫
         (Functor.uncurry.obj
           (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor X.O)).map
           ((flatPullbackIso f K hK hflatK).hom ×ₘ (flatPullbackIso f L hL hflatL).hom) =
       (Functor.uncurry.obj
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite).tensor).map
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X).tensor).map
           ((flatPullbackIso f K hK hflatK).hom ×ₘ (flatPullbackIso f L hL hflatL).hom) ≫
         ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-          X.toRingedSite).inv.app
+          X).inv.app
             (DerivedCategory.Q.obj
               ((Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom.pullbackComplex
                 f).obj K))).app
@@ -195,7 +195,7 @@ private theorem app_model_naturality
             ((Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom.pullbackComplex f).obj L)) :=
   ((Functor.uncurry.map
     (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-      X.toRingedSite).inv).naturality
+      X).inv).naturality
       ((flatPullbackIso f K hK hflatK).hom ×ₘ (flatPullbackIso f L hL hflatL).hom)).symm
 
 /-- The comparison of `Stacks.Sheaves.DerivedPullback.OfToposHom` on a pair of K-flat complexes
@@ -245,19 +245,19 @@ private theorem app_model_general
     (hflatK : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (K.X i))
     (hflatL : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (L.X i)) :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso f
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite)).hom.app
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y)).hom.app
           (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L) ≫
         (Functor.uncurry.obj
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite).tensor).map
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X).tensor).map
           ((flatPullbackIso f K hK hflatK).hom ×ₘ (flatPullbackIso f L hL hflatL).hom) ≫
-        ((Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite).comparison
+        ((Stacks.SheafOfModules.canonicalDerivedTensorProduct X).comparison
           ((Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom.pullbackComplex f).obj K)
           ((Stacks.Sheaves.DerivedPullback.KFlatPullbackOfToposHom.pullbackComplex f).obj L)
           (Stacks.Cohomology.DerivedPullbackOfToposHom.kFlat_pullbackComplex' f K hK hflatK)
           (Stacks.Cohomology.DerivedPullbackOfToposHom.kFlat_pullbackComplex' f L hL hflatL)).hom =
       (derivedPullback f).map
-          ((Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite).comparison
+          ((Stacks.SheafOfModules.canonicalDerivedTensorProduct Y).comparison
             K L hK hL).hom ≫
         (flatPullbackIso f (HomologicalComplex.mapBifunctor K L
             (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))
@@ -267,8 +267,8 @@ private theorem app_model_general
         DerivedCategory.Q.map (pullbackTensorTotalIso f.toModulesHom K L).hom := by
   have hα :=
     Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso_hom_app_comp_comparison
-      f (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)
-      (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite) K L hK hL hflatK hflatL
+      f (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
+      (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y) K L hK hL hflatK hflatL
   rwa [← flatPullbackIso_eq_general f K, ← flatPullbackIso_eq_general f L,
     ← flatPullbackIso_eq_general f, ← pullbackTensorTotalIso_eq_general] at hα
 
@@ -284,14 +284,14 @@ private theorem app_model_kappa_target
     (hL : CochainComplex.KFlatBifunctor.KFlat
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O) L) :
     ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-          Y.toRingedSite).inv.app (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L) ≫
+          Y).inv.app (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L) ≫
         ((Stacks.DerivedTensor.RingedSite.canonicalDerivedTensorProduct Y.O).comparison
           K L ((Stacks.SheafOfModules.KFlat.kFlat_iff_kFlatBifunctor Y.O K).2 hK)
           ((Stacks.SheafOfModules.KFlat.kFlat_iff_kFlatBifunctor Y.O L).2 hL)).hom =
-      ((Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite).comparison
+      ((Stacks.SheafOfModules.canonicalDerivedTensorProduct Y).comparison
         K L hK hL).hom :=
   DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules_inv_app_app_comparison
-    Y.toRingedSite K L _ _
+    Y K L _ _
 
 /-- **The two isomorphisms of Stacks 07A4 agree on a pair of K-flat complexes with flat
 terms**, across the identification of the two canonical derived tensor products. -/
@@ -304,15 +304,15 @@ theorem derivedPullbackTensorIso_sheafOfModulesTensor_app_model
     (hflatK : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (K.X i))
     (hflatL : ∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O) (L.X i)) :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso f
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite)).hom.app
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y)).hom.app
           (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L) ≫
         ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-          X.toRingedSite).inv.app ((derivedPullback f).obj (DerivedCategory.Q.obj K))).app
+          X).inv.app ((derivedPullback f).obj (DerivedCategory.Q.obj K))).app
           ((derivedPullback f).obj (DerivedCategory.Q.obj L)) =
       (derivedPullback f).map
           (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-            Y.toRingedSite).inv.app (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L)) ≫
+            Y).inv.app (DerivedCategory.Q.obj K)).app (DerivedCategory.Q.obj L)) ≫
         (derivedPullbackTensorIso f).hom.app
           (DerivedCategory.Q.obj K, DerivedCategory.Q.obj L) :=
   model_chase (derivedPullback f) _ _ _ _ _ _ _ _ _ _ _ _
@@ -327,7 +327,7 @@ theorem derivedPullbackTensorIso_sheafOfModulesTensor_app_model
     (app_model_kappa_target K L hK hL)
     (app_model_naturality f K L hK hL hflatK hflatL)
     (DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules_inv_app_app_comparison
-      X.toRingedSite _ _ _ _)
+      X _ _ _ _)
     (app_model_general f K L hK hL hflatK hflatL) (app_model_ofToposHom f K L hK hL hflatK hflatL)
 
 /-- **The two isomorphisms of Stacks 07A4 agree** across the identification
@@ -338,16 +338,16 @@ downstairs, is the comparison of `Stacks.Sheaves.DerivedPullback.OfToposHom` aft
 identification upstairs. -/
 theorem derivedPullbackTensorIso_sheafOfModulesTensor :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso f
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite)).hom ≫
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y)).hom ≫
         Functor.whiskerLeft ((derivedPullback f).prod (derivedPullback f))
           (Functor.uncurry.map
             (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-              X.toRingedSite).inv) =
+              X).inv) =
       Functor.whiskerRight
           (Functor.uncurry.map
             (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-              Y.toRingedSite).inv) (derivedPullback f) ≫
+              Y).inv) (derivedPullback f) ≫
         (derivedPullbackTensorIso f).hom := by
   have := Stacks.Sheaves.DerivedPullback.flatKFlatModelPairsQGeneral_isLocalization Y
   refine Localization.natTrans_ext (Stacks.Sheaves.DerivedPullback.flatKFlatModelPairsQGeneral Y)
@@ -361,13 +361,13 @@ theorem derivedPullbackTensorIso_sheafOfModulesTensor :
 theorem derivedPullbackTensorIso_sheafOfModulesTensor_app
     (A B : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorIso f
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X.toRingedSite)
-          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y.toRingedSite)).hom.app (A, B) ≫
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct X)
+          (Stacks.SheafOfModules.canonicalDerivedTensorProduct Y)).hom.app (A, B) ≫
         ((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-          X.toRingedSite).inv.app ((derivedPullback f).obj A)).app ((derivedPullback f).obj B) =
+          X).inv.app ((derivedPullback f).obj A)).app ((derivedPullback f).obj B) =
       (derivedPullback f).map
           (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctorIsoSheafOfModules
-            Y.toRingedSite).inv.app A).app B) ≫
+            Y).inv.app A).app B) ≫
         (derivedPullbackTensorIso f).hom.app (A, B) :=
   NatTrans.congr_app (derivedPullbackTensorIso_sheafOfModulesTensor f) (A, B)
 

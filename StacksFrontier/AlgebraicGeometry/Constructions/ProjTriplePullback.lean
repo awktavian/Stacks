@@ -121,8 +121,6 @@ theorem pullbackSections_pow (ψ : VeroneseSections 𝒜 d L) (h : Y' ⟶ Y) {f 
     (hf : f ∈ 𝒜 d) (n : ℕ) :
     (pullbackSections 𝒜 ψ h).pow hf n = pullSection h L n (ψ.pow hf n) := rfl
 
-variable [Stacks.Ample.IsInvertibleModule Y L]
-
 /-- The nonvanishing open of a degree-`d` value of the pulled-back map is the preimage of the
 nonvanishing open of the corresponding value of `ψ`. -/
 theorem nonvanishingOpen_psiSection_pullbackSections (ψ : VeroneseSections 𝒜 d L) (h : Y' ⟶ Y)
@@ -131,7 +129,8 @@ theorem nonvanishingOpen_psiSection_pullbackSections (ψ : VeroneseSections 𝒜
         (psiSection 𝒜 (pullbackSections 𝒜 ψ h) f)
       = h ⁻¹ᵁ nonvanishingOpen Y L (psiSection 𝒜 ψ f) := by
   rw [nonvanishingOpen_psiSection 𝒜 (pullbackSections 𝒜 ψ h) f, nonvanishingOpen_psiSection 𝒜 ψ f,
-    pullbackSections_pow 𝒜 ψ h f.2 1, nonvanishingOpen_pullSection h L 1 (ψ.pow f.2 1)]
+    pullbackSections_pow 𝒜 ψ h f.property 1,
+        nonvanishingOpen_pullSection h L 1 (ψ.pow f.property 1)]
 
 /-- If the nonvanishing opens of the degree-`d` values of `ψ` cover `Y`, then those of
 `h^* ∘ ψ` cover `Y'`. -/

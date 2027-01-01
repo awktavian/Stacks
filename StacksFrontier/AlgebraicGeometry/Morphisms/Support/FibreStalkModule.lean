@@ -167,7 +167,7 @@ theorem isTorsionBySet_quotSMulTop :
   intro z a
   obtain ⟨m, rfl⟩ := Submodule.mkQ_surjective (I • (⊤ : Submodule R M)) z
   rw [← map_smul, Submodule.mkQ_apply, Submodule.Quotient.mk_eq_zero]
-  exact Submodule.smul_mem_smul a.2 Submodule.mem_top
+  exact Submodule.smul_mem_smul a.property Submodule.mem_top
 
 /-- The `R ⧸ I`-module structure on the reduction `M ⧸ I·M`. -/
 @[instance_reducible]

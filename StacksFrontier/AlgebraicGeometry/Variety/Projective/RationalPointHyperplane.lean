@@ -338,7 +338,7 @@ theorem exists_mem_pointSubmodule_forall_notMem (k V : Type u) [Field k] [Infini
           (pointSubmodule k V (qs j)).comap (pointSubmodule k V q).subtype := by
         rw [htop]; exact Submodule.mem_top
       exact hmem)
-  exact ⟨w.1, w.2, fun j hj => hw j hj⟩
+  exact ⟨w.val, w.property, fun j hj => hw j hj⟩
 
 /-! ### Stacks Tag 0B58 on a projective space -/
 

@@ -136,28 +136,28 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-- The level `Fₙ` as a complex of sheaves of `ℤ_ℓ`-modules on Mathlib's small étale site is the
 restriction of scalars of `levelComplex`. -/
 def LAdicSheaf.padicCoefficientComplexLevelIso (F : LAdicSheaf B X ℓ) (n : ℕ) :
     (padicCoefficientComplex B X ℓ).obj (LAdicSheaf.padicLevel B X ℓ F n) ≅
-      (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1)) X.1).mapCochainComplexPlus.obj
+      (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1)) X.obj).mapCochainComplexPlus.obj
         (LAdicSheaf.levelComplex B X ℓ F n) :=
   ObjectProperty.isoMk _
     ((HomologicalComplex.single _ (ComplexShape.up ℤ) 0).mapIso
-        ((sheafEquivRestrictScalarsIso B X.1 X.property (PadicInt.toZModPow (n + 1))).app
+        ((sheafEquivRestrictScalarsIso B X.obj X.property (PadicInt.toZModPow (n + 1))).app
           (F.level n)).symm ≪≫
       ((HomologicalComplex.singleMapHomologicalComplex
-        (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1)) X.1) (ComplexShape.up ℤ) 0).app
+        (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1)) X.obj) (ComplexShape.up ℤ) 0).app
           (LAdicSheaf.etaleLevel B X ℓ F n)).symm)
 
 /-- `b⁻¹ ≫ t⁻¹ ≫ a = c ≫ s⁻¹` from `t ≫ b ≫ c = a ≫ s`, on variables. -/
@@ -178,30 +178,31 @@ theorem transition_aux {C : Type*} [Category* C] {A B D E G M N : C} (P : A ⟶ 
 /-- **The transition of the levels, read on Mathlib's site, is the transition of the
 `ℤ_[ℓ]`-sheaves `Fₙ`**, up to the comparisons of reading sheaves with restriction of scalars. -/
 theorem LAdicSheaf.sheafEquiv_map_padicTransition (F : LAdicSheaf B X ℓ) (n : ℕ) :
-    (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+    (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
         (LAdicSheaf.padicTransition B X ℓ F n) ≫
-      (sheafEquivRestrictScalarsIso B X.1 X.property (PadicInt.toZModPow (n + 1))).inv.app
+      (sheafEquivRestrictScalarsIso B X.obj X.property (PadicInt.toZModPow (n + 1))).inv.app
         (F.level n) =
-    (sheafEquivRestrictScalarsIso B X.1 X.property (PadicInt.toZModPow (n + 1 + 1))).inv.app
+    (sheafEquivRestrictScalarsIso B X.obj X.property (PadicInt.toZModPow (n + 1 + 1))).inv.app
         (F.level (n + 1)) ≫
-      (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.1).map
+      (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.obj).map
         (LAdicSheaf.etaleTransition B X ℓ F n) ≫
       (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (n + 1 + 1)) (levelCast ℓ n)
-        (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.1).hom.app
+        (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.obj).hom.app
         (LAdicSheaf.etaleLevel B X ℓ F n) := by
   have hc := inv_comp_inv_comp_eq_of_eq
-    (s := (sheafEquivRestrictScalarsIso B X.1 X.property (PadicInt.toZModPow (n + 1))).app
+    (s := (sheafEquivRestrictScalarsIso B X.obj X.property (PadicInt.toZModPow (n + 1))).app
       (F.level n))
-    (b := (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.1).mapIso
-      ((sheafEquivRestrictScalarsIso B X.1 X.property (levelCast ℓ n)).app (F.level n)))
-    (t := (sheafEquivRestrictScalarsIso B X.1 X.property (PadicInt.toZModPow (n + 1 + 1))).app
-      ((sheafCompose (SmallEtale.topology B X.1 X.property)
+    (b := (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.obj).mapIso
+      ((sheafEquivRestrictScalarsIso B X.obj X.property (levelCast ℓ n)).app (F.level n)))
+    (t := (sheafEquivRestrictScalarsIso B X.obj X.property (PadicInt.toZModPow (n + 1 + 1))).app
+      ((sheafCompose (SmallEtale.topology B X.obj X.property)
         (ModuleCat.restrictScalars.{u + 1} (levelCast ℓ n))).obj (F.level n)))
-    _ _ (sheafEquivRestrictScalarsIso_comp B X.1 X.property
+    _ _ (sheafEquivRestrictScalarsIso_comp B X.obj X.property
     (PadicInt.toZModPow (n + 1 + 1)) (levelCast ℓ n) (PadicInt.toZModPow (n + 1))
     (toZModPow_succ_comp ℓ n) (F.level n)).symm
   have hn :=
-    (sheafEquivRestrictScalarsIso B X.1 X.property (PadicInt.toZModPow (n + 1 + 1))).inv.naturality
+    (sheafEquivRestrictScalarsIso B X.obj X.property
+        (PadicInt.toZModPow (n + 1 + 1))).inv.naturality
       (F.transition n)
   exact transition_aux _ _ _ _ _ _ _ _ _ _ (Functor.map_comp _ _ _) hc hn (Functor.map_comp _ _ _)
 
@@ -220,7 +221,7 @@ theorem singleMapHomologicalComplex_inv_comp {V W Z : Type*} [Category* V] [Cate
   simp only [Functor.mapHomologicalComplex_obj_X, Functor.comp_obj, HomologicalComplex.comp_f,
     HomologicalComplex.singleMapHomologicalComplex_inv_app_self,
     Functor.mapHomologicalComplex_map_f, Functor.map_comp, NatTrans.mapHomologicalComplex_app_f,
-    Category.assoc, Iso.map_inv_hom_id_assoc, HomologicalComplex.single_map_f_self,
+    Category.assoc, Iso.inv_hom_id_map_assoc, HomologicalComplex.single_map_f_self,
     Iso.inv_hom_id_assoc, Iso.cancel_iso_hom_left]
   exact τ.naturality (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 L).inv
 
@@ -240,35 +241,36 @@ theorem LAdicSheaf.padicCoefficientComplex_map_padicTransition (F : LAdicSheaf B
     (padicCoefficientComplex B X ℓ).map (LAdicSheaf.padicTransition B X ℓ F n) ≫
         (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F n).hom =
       (LAdicSheaf.padicCoefficientComplexLevelIso B X ℓ F (n + 1)).hom ≫
-        (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.1).mapCochainComplexPlus.map
+        (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1))
+            X.obj).mapCochainComplexPlus.map
           (LAdicSheaf.levelComplexTransition B X ℓ F n) ≫
         (etaleModuleRestrictScalarsCompPlus (PadicInt.toZModPow (n + 1 + 1)) (levelCast ℓ n)
-          (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.1
+          (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.obj
           (LAdicSheaf.levelComplex B X ℓ F n)).hom := by
   have ha := LAdicSheaf.sheafEquiv_map_padicTransition B X ℓ F n
   have hb := (HomologicalComplex.singleMapHomologicalComplex
-    (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.1)
+    (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.obj)
       (ComplexShape.up ℤ) 0).inv.naturality (LAdicSheaf.etaleTransition B X ℓ F n)
-  have hc := singleMapHomologicalComplex_inv_comp (etaleModuleRestrictScalars (levelCast ℓ n) X.1)
-    (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.1)
-    (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1)) X.1)
+  have hc := singleMapHomologicalComplex_inv_comp (etaleModuleRestrictScalars (levelCast ℓ n) X.obj)
+    (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.obj)
+    (etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1)) X.obj)
     (etaleModuleRestrictScalarsComp (PadicInt.toZModPow (n + 1 + 1)) (levelCast ℓ n)
-      (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.1).hom
+      (PadicInt.toZModPow (n + 1)) (toZModPow_succ_comp ℓ n) X.obj).hom
     (LAdicSheaf.etaleLevel B X ℓ F n)
   have key := single_transition_aux
-    (HomologicalComplex.single (EtaleModules.{u, 0} ℤ_[ℓ] X.1) (ComplexShape.up ℤ) 0)
+    (HomologicalComplex.single (EtaleModules.{u, 0} ℤ_[ℓ] X.obj) (ComplexShape.up ℤ) 0)
     _ _ _ _ _ _ _ _ _ _ _ _ ha hb.symm hc
     (Functor.map_comp
-      ((etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.1).mapHomologicalComplex
+      ((etaleModuleRestrictScalars (PadicInt.toZModPow (n + 1 + 1)) X.obj).mapHomologicalComplex
         (ComplexShape.up ℤ))
-      ((HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.1)
+      ((HomologicalComplex.single (EtaleModules.{u, 0} (ZMod (ℓ ^ (n + 1 + 1))) X.obj)
         (ComplexShape.up ℤ) 0).map (LAdicSheaf.etaleTransition B X ℓ F n))
       ((HomologicalComplex.singleMapHomologicalComplex
-        (etaleModuleRestrictScalars (levelCast ℓ n) X.1) (ComplexShape.up ℤ) 0).inv.app
+        (etaleModuleRestrictScalars (levelCast ℓ n) X.obj) (ComplexShape.up ℤ) 0).inv.app
           (LAdicSheaf.etaleLevel B X ℓ F n)))
   exact ObjectProperty.hom_ext _ key
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
@@ -296,6 +298,7 @@ theorem endo_transport_aux {C : Type*} [Category* C] {A A' B : C} (fA : A ⟶ A)
     rw [Iso.comp_inv_eq, Category.assoc, hg, Iso.inv_hom_id_assoc]
   rw [← Category.assoc, ← hx, Category.assoc, h₃, Category.assoc]
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The level isomorphisms carry `π_X^*` to the endomorphisms of the tower.** -/
 theorem LAdicSheaf.geometricLevelCohomologyIso_frobenius (F : LAdicSheaf B X ℓ)
     (hF : ∀ n, PowExact ℓ (n + 1) (LAdicSheaf.etaleLevel B X ℓ F n))
@@ -411,6 +414,7 @@ theorem compactSupportFrobeniusFunctor_map_restrictScalars_comp [Finite k]
 
 end Naturality
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The level isomorphisms are natural in `n`**: they carry the transitions of the inverse system
 `n ↦ Hⁱ_c(X_k̄, Fₙ)` to those of the cohomology of the tower. -/
 theorem LAdicSheaf.geometricLevelCohomologyIso_naturality (F : LAdicSheaf B X ℓ)
@@ -476,6 +480,7 @@ def LAdicSheaf.geometricLevelCohomologySystemIso (F : LAdicSheaf B X ℓ)
     (fun n => (LAdicSheaf.geometricLevelCohomologyIso B X ℓ f j kbar p q hcard F hF hP i n).hom)
     (LAdicSheaf.geometricLevelCohomologyIso_naturality B X ℓ f j kbar p q hcard F hF hP i))
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- The system isomorphism carries `π_X^*` to the endomorphisms of the tower. -/
 theorem LAdicSheaf.geometricLevelCohomologySystemIso_frobenius (F : LAdicSheaf B X ℓ)
     (hF : ∀ n, PowExact ℓ (n + 1) (LAdicSheaf.etaleLevel B X ℓ F n))
@@ -491,6 +496,7 @@ theorem LAdicSheaf.geometricLevelCohomologySystemIso_frobenius (F : LAdicSheaf B
   ext ⟨n⟩ : 2
   exact LAdicSheaf.geometricLevelCohomologyIso_frobenius B X ℓ f j kbar p q hcard F hF hP i n
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` is finite-dimensional** for an ℓ-adic sheaf with flat levels whose
 `RΓ_c(X_k̄, Fₙ)` are perfect. -/
@@ -506,6 +512,7 @@ theorem LAdicSheaf.finite_rationalGeometricCompactlySupportedCohomology_of_flat
   LAdicSheaf.finite_rationalGeometricCompactlySupportedCohomology_of_iso B X ℓ f j kbar F _ i
     (LAdicSheaf.geometricLevelCohomologySystemIso B X ℓ f j kbar p q hcard F hF hP i)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 include p q hcard in
 /-- **`Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` vanishes in all but finitely many degrees** for an ℓ-adic sheaf with
 flat levels whose `RΓ_c(X_k̄, Fₙ)` are perfect. -/
@@ -520,6 +527,7 @@ theorem LAdicSheaf.finite_nontrivial_rationalGeometricCompactlySupportedCohomolo
     F _
     (fun i => LAdicSheaf.geometricLevelCohomologySystemIso B X ℓ f j kbar p q hcard F hF hP i)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The alternating trace of `π_X^*` on `Hⁱ_c(X_k̄, F ⊗ Q_ℓ)` is the ℓ-adic trace of the tower
 `Kₙ = RΓ_c(X_k̄, Fₙ)`**, for an ℓ-adic sheaf with flat levels whose `Kₙ` are perfect. -/
 theorem LAdicSheaf.alternating_trace_rationalGeometricCompactlySupportedFrobenius_of_flat

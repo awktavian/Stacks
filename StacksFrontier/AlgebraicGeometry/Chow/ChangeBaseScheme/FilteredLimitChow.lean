@@ -102,7 +102,7 @@ theorem baseChangeChowPullbackOfIsPullback_mk (B : FlatBaseChangeSituation.{u}) 
         (QuotientAddGroup.mk' (rationalEquivalences B.base f k) z) =
       QuotientAddGroup.mk' (rationalEquivalences B.baseChange q k)
         (baseChangeCyclePullbackOfIsPullback B hc f sq k z) := by
-  show (chowPushforwardOfIso B.baseChange (pullback.snd f B.g) q sq.isoPullback.inv
+  change (chowPushforwardOfIso B.baseChange (pullback.snd f B.g) q sq.isoPullback.inv
       (isoPullback_inv_comp_snd B f sq) k)
     (chowGroupCongrDegree B.baseChange (pullback.snd f B.g)
       (show k + B.c = k by rw [hc, add_zero])
@@ -121,14 +121,14 @@ private theorem baseChangeCyclePullbackOfIsPullback_comp_apply
     (B : FlatBaseChangeSituation.{u}) (hB : B.c = 0) (C : ChowSituation.{u})
     (g' : C.S ⟶ B.baseChange.S) [Flat g']
     (hg' : ∀ (t : B.baseChange.S) (t' : genericPoints (g' ⁻¹' {t} : Set C.S)),
-      C.dimensionFunction t'.1.1 = B.baseChange.dimensionFunction t + 0)
+      C.dimensionFunction t'.val.val = B.baseChange.dimensionFunction t + 0)
     {X Y Y'' : Scheme.{u}} (f : X ⟶ B.base.S) [LocallyOfFiniteType f]
     {p : Y ⟶ X} {q : Y ⟶ B.baseChange.S} [LocallyOfFiniteType q] (sq : IsPullback p q f B.g)
     {p' : Y'' ⟶ Y} {q' : Y'' ⟶ C.S} [LocallyOfFiniteType q'] (sq' : IsPullback p' q' q g')
     (k : ℤ) (z : CycleGroup B.base f k) (y : Y'') :
     (baseChangeCyclePullbackOfIsPullback (FlatBaseChangeSituation.second B C g' 0 hg') rfl q sq'
-        k (baseChangeCyclePullbackOfIsPullback B hB f sq k z)).1 y =
-      z.1 ((p' ≫ p).base y) * flatPullbackWeight C q' (p' ≫ p) k y := by
+        k (baseChangeCyclePullbackOfIsPullback B hB f sq k z)).val y =
+      z.val ((p' ≫ p).base y) * flatPullbackWeight C q' (p' ≫ p) k y := by
   have hcomp := baseChangeCyclePullbackSquare_comp_apply B C g' 0 hg' f sq sq' k z y
   rw [baseChangeCyclePullbackSquare_apply (FlatBaseChangeSituation.second B C g' 0 hg') q sq'
       (k + B.c) _ y,
@@ -193,7 +193,7 @@ private theorem relativeDimension_familyBase_of_schemeDeltaDimension (C : ChowSi
     (W : (projectiveLineProduct f).IdealSheafData) [IsIntegral W.subscheme] {n : ℤ}
     (h : schemeDeltaDimension C (familyBase f W) = (n : EInt))
     (ξ : genericPoints W.subscheme) :
-    relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = n := by
+    relativeDimension C.dimensionFunction (familyBase f W) ξ.val = n := by
   obtain ⟨x, hx⟩ := ξ
   rw [genericPoints_eq_singleton, Set.mem_singleton_iff] at hx
   subst hx
@@ -213,8 +213,8 @@ inverse image of the reduced closure of that image. -/
 theorem stageCyclePullback_apply (i : I) (k : ℤ)
     (z : CycleGroup (s.stageSituation i) (pullback.snd s.X.hom (s.stageToBase i)) k)
     (y : (pullback s.X.hom s.limitBaseChange.g : Scheme.{u})) :
-    (s.stageCyclePullback i k z).1 y =
-      z.1 ((s.stageProjection i).base y) *
+    (s.stageCyclePullback i k z).val y =
+      z.val ((s.stageProjection i).base y) *
         flatPullbackWeight s.limitBaseChange.baseChange
           (pullback.snd s.X.hom s.limitBaseChange.g) (s.stageProjection i) k y :=
   baseChangeCyclePullbackOfIsPullback_apply' (s.stageToLimitBaseChange i) rfl
@@ -225,8 +225,8 @@ system of bases, read on `X_i`. -/
 theorem transitionCyclePullback_apply {i j : I} (f : i ⟶ j) (k : ℤ)
     (z : CycleGroup (s.stageSituation j) (pullback.snd s.X.hom (s.stageToBase j)) k)
     (y : (pullback s.X.hom (s.stageToBase i) : Scheme.{u})) :
-    (s.transitionCyclePullback f k z).1 y =
-      z.1 ((s.stageTransition f).base y) *
+    (s.transitionCyclePullback f k z).val y =
+      z.val ((s.stageTransition f).base y) *
         flatPullbackWeight (s.stageSituation i)
           (pullback.snd s.X.hom (s.stageToBase i)) (s.stageTransition f) k y :=
   baseChangeCyclePullbackOfIsPullback_apply' (s.transitionBaseChange f) rfl
@@ -257,8 +257,8 @@ theorem transitionCyclePullback_comp {i j l : I} (f : i ⟶ j) (g : j ⟶ l) (k 
       s.transitionCyclePullback (f ≫ g) k z := by
   have : Flat (s.diagram.map f) := s.transitionFlat f
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y => ?_)
-  calc (s.transitionCyclePullback f k (s.transitionCyclePullback g k z)).1 y
-      = z.1 ((s.stageTransition f ≫ s.stageTransition g).base y) *
+  calc (s.transitionCyclePullback f k (s.transitionCyclePullback g k z)).val y
+      = z.val ((s.stageTransition f ≫ s.stageTransition g).base y) *
           flatPullbackWeight (s.stageSituation i) (pullback.snd s.X.hom (s.stageToBase i))
             (s.stageTransition f ≫ s.stageTransition g) k y :=
         baseChangeCyclePullbackOfIsPullback_comp_apply (s.transitionBaseChange g) rfl
@@ -266,7 +266,7 @@ theorem transitionCyclePullback_comp {i j l : I} (f : i ⟶ j) (g : j ⟶ l) (k 
           (s.transitionBaseChange f).dimensionFunction_eq_add
           (pullback.snd s.X.hom (s.stageToBase l)) (s.isPullback_stageTransition g)
           (s.isPullback_stageTransition f) k z y
-    _ = (s.transitionCyclePullback (f ≫ g) k z).1 y := by
+    _ = (s.transitionCyclePullback (f ≫ g) k z).val y := by
         rw [s.stageTransition_comp f g]
         exact (baseChangeCyclePullbackOfIsPullback_apply' (s.transitionBaseChange (f ≫ g)) rfl
           (pullback.snd s.X.hom (s.stageToBase l)) (s.isPullback_stageTransition (f ≫ g))
@@ -279,8 +279,8 @@ theorem stageCyclePullback_transitionCyclePullback {i j : I} (f : i ⟶ j) (k : 
     s.stageCyclePullback i k (s.transitionCyclePullback f k z) = s.stageCyclePullback j k z := by
   have : Flat (s.limitProjection i) := s.flat_limitProjection i
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y => ?_)
-  calc (s.stageCyclePullback i k (s.transitionCyclePullback f k z)).1 y
-      = z.1 ((s.stageProjection i ≫ s.stageTransition f).base y) *
+  calc (s.stageCyclePullback i k (s.transitionCyclePullback f k z)).val y
+      = z.val ((s.stageProjection i ≫ s.stageTransition f).base y) *
           flatPullbackWeight s.limitBaseChange.baseChange
             (pullback.snd s.X.hom s.limitBaseChange.g)
             (s.stageProjection i ≫ s.stageTransition f) k y :=
@@ -289,7 +289,7 @@ theorem stageCyclePullback_transitionCyclePullback {i j : I} (f : i ⟶ j) (k : 
           (s.stageToLimitBaseChange i).dimensionFunction_eq_add
           (pullback.snd s.X.hom (s.stageToBase j)) (s.isPullback_stageTransition f)
           (s.isPullback_stageProjection i) k z y
-    _ = (s.stageCyclePullback j k z).1 y := by
+    _ = (s.stageCyclePullback j k z).val y := by
         rw [s.stageProjection_comp_stageTransition f]
         exact (baseChangeCyclePullbackOfIsPullback_apply' (s.stageToLimitBaseChange j) rfl
           (pullback.snd s.X.hom (s.stageToBase j)) (s.isPullback_stageProjection j) k z y).symm
@@ -422,7 +422,7 @@ private theorem exists_stage_familyMember (k : ℤ)
         s.projectiveLineSystem.limitBaseChange.g :
       Z'.left ⟶ s.limitBaseChange.baseChange.S) =
       familyBase (pullback.snd s.X.hom s.limitBaseChange.g) W := by
-    show (W.subschemeι ≫ e'.hom) ≫ pullback.snd s.projectiveLineSystem.X.hom
+    change (W.subschemeι ≫ e'.hom) ≫ pullback.snd s.projectiveLineSystem.X.hom
       s.projectiveLineSystem.limitBaseChange.g = _
     rw [Category.assoc, hsnd']
     rfl
@@ -526,7 +526,7 @@ private theorem exists_stage_fibreDifference (k : ℤ)
     [IsIntegral W.subscheme]
     (hdim : ∀ ξ : genericPoints W.subscheme,
       relativeDimension s.limitBaseChange.baseChange.dimensionFunction
-        (familyBase (pullback.snd s.X.hom s.limitBaseChange.g) W) ξ.1 = k + 1)
+        (familyBase (pullback.snd s.X.hom s.limitBaseChange.g) W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆
       Set.range (zeroSection (pullback.snd s.X.hom s.limitBaseChange.g)))
     (hInf : ¬ Set.range W.subschemeι ⊆
@@ -543,7 +543,7 @@ private theorem exists_stage_fibreDifference (k : ℤ)
   have hVint : IsIntegral V.subscheme := hintV
   have hdimV' : ∀ ξ : genericPoints V.subscheme,
       relativeDimension (s.stageSituation i).dimensionFunction
-        (familyBase (pullback.snd s.X.hom (s.stageToBase i)) V) ξ.1 = k + 1 :=
+        (familyBase (pullback.snd s.X.hom (s.stageToBase i)) V) ξ.val = k + 1 :=
     relativeDimension_familyBase_of_schemeDeltaDimension (s.stageSituation i)
       (pullback.snd s.X.hom (s.stageToBase i)) V hdimV
   have h₀V : ¬ Set.range V.subschemeι ⊆
@@ -612,9 +612,9 @@ private theorem exists_stage_rationalEquivalence (j : I) (k : ℤ)
     rw [map_sum, Finset.sum_congr rfl fun l _ ↦ hterm l]
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
     have hcoe : (∑ l : J, fibreDifference s.limitBaseChange.baseChange
-        (pullback.snd s.X.hom s.limitBaseChange.g) k (W l)).1 x =
+        (pullback.snd s.X.hom s.limitBaseChange.g) k (W l)).val x =
         ∑ l : J, (fibreDifference s.limitBaseChange.baseChange
-          (pullback.snd s.X.hom s.limitBaseChange.g) k (W l)).1 x := by simp
+          (pullback.snd s.X.hom s.limitBaseChange.g) k (W l)).val x := by simp
     rw [hcoe, hcoeff x, ← finsum_eq_sum_of_fintype]
     rfl
 

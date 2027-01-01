@@ -80,7 +80,7 @@ namespace AlgebraicGeometry.Space.SpacesEtale
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS) (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
 
 /-! ### The action of the symmetric group read as an action on the presheaf of points -/
 
@@ -88,7 +88,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 the presheaf morphism underlying the permutation automorphism of `W`. -/
 theorem actionHom_diagonalComplement (σ : ULift.{u} (Equiv.Perm (Fin n))) :
     actionHom B S hS (ULift.{u} (Equiv.Perm (Fin n)))
-        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1
+        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj
         (isNaturalAction_diagonalComplement B S hS X U n hsep) σ =
       ((toSpaces B S hS X).map
         (diagonalComplementPerm B S hS X U n hsep σ.down)).hom := by
@@ -99,13 +99,13 @@ theorem actionHom_diagonalComplement (σ : ULift.{u} (Equiv.Perm (Fin n))) :
 permutes the factors of `U^n` over `X`. -/
 theorem structure_invariant_diagonalComplement
     (T : (BigFppfOver B S hS)ᵒᵖ) (σ : ULift.{u} (Equiv.Perm (Fin n)))
-    (x : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1.obj T) :
-    ((diagonalComplement B S hS X U n hsep).1.hom.hom).app T (σ • x) =
-      ((diagonalComplement B S hS X U n hsep).1.hom.hom).app T x := by
+    (x : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj.obj T) :
+    ((diagonalComplement B S hS X U n hsep).obj.hom.hom).app T (σ • x) =
+      ((diagonalComplement B S hS X U n hsep).obj.hom.hom).app T x := by
   have h := hom_toSpaces_map_comp_structure B S hS X
     (diagonalComplementPerm B S hS X U n hsep σ.down)
   exact congrArg
-    (fun k : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 ⟶ X.1 =>
+    (fun k : (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj ⟶ X.obj =>
       k.app T x) h
 
 /-! ### The quotient over `X` -/
@@ -121,19 +121,19 @@ def diagonalComplementQuotientToBase :
     diagonalComplementQuotient B S hS X U n hsep ⟶ X :=
   ObjectProperty.homMk
     (orbitQuotientLift B S hS (ULift.{u} (Equiv.Perm (Fin n)))
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj
       (isNaturalAction_diagonalComplement B S hS X U n hsep)
-      ((diagonalComplement B S hS X U n hsep).1.hom.hom)
-      (structure_invariant_diagonalComplement B S hS X U n hsep) X.2.isSheaf)
+      ((diagonalComplement B S hS X U n hsep).obj.hom.hom)
+      (structure_invariant_diagonalComplement B S hS X U n hsep) X.property.isSheaf)
 
 /-- **The structure morphism of `W` factors through the quotient `U_p`**, by construction of
 the descended morphism. -/
 theorem toOrbitQuotientSpace_comp_diagonalComplementQuotientToBase :
     (toOrbitQuotientSpace (isNaturalAction_diagonalComplement B S hS X U n hsep)
-          (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+          (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
           (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)).hom ≫
         (diagonalComplementQuotientToBase B S hS X U n hsep).hom =
-      (diagonalComplement B S hS X U n hsep).1.hom.hom := by
+      (diagonalComplement B S hS X U n hsep).obj.hom.hom := by
   change toOrbitPresheaf B S hS (ULift.{u} (Equiv.Perm (Fin n))) _
       (isNaturalAction_diagonalComplement B S hS X U n hsep) ≫
       toSheafify _ _ ≫ sheafifyLift _ _ _ = _
@@ -147,25 +147,25 @@ theorem isEtale_diagonalComplementQuotientToBase :
     IsEtale B S hS (diagonalComplementQuotientToBase B S hS X U n hsep).hom := by
   have hcomp : IsEtale B S hS
       ((toOrbitQuotientSpace (isNaturalAction_diagonalComplement B S hS X U n hsep)
-          (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+          (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
           (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep)).hom ≫
         (diagonalComplementQuotientToBase B S hS X U n hsep).hom) := by
     rw [toOrbitQuotientSpace_comp_diagonalComplementQuotientToBase]
     exact (diagonalComplement B S hS X U n hsep).property
   exact isEtale_of_comp_surjective_isEtale B S hS
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
-    (diagonalComplementQuotient B S hS X U n hsep).2 X.2
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
+    (diagonalComplementQuotient B S hS X U n hsep).property X.property
     (toOrbitQuotient B S hS (ULift.{u} (Equiv.Perm (Fin n)))
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj
       (isNaturalAction_diagonalComplement B S hS X U n hsep)) _
     (diagonalComplementQuotientToBase B S hS X U n hsep).hom rfl
     (isSurjective_toOrbitQuotient
       (isNaturalAction_diagonalComplement B S hS X U n hsep)
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
       (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep))
     (isEtale_toOrbitQuotient
       (isNaturalAction_diagonalComplement B S hS X U n hsep)
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
       (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep))
     hcomp
 
@@ -181,7 +181,7 @@ def diagonalComplementToQuotientObject :
   ObjectProperty.homMk
     (Over.homMk
       (toOrbitQuotientSpace (isNaturalAction_diagonalComplement B S hS X U n hsep)
-        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
         (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep))
       (ObjectProperty.hom_ext _
         (toOrbitQuotientSpace_comp_diagonalComplementQuotientToBase B S hS X U n hsep)))
@@ -204,19 +204,19 @@ theorem sliceToSmall_diagonalComplementSlice :
 invariant. -/
 theorem diagonalComplementAut_comp_toQuotientObject
     (σ : ULift.{u} (Equiv.Perm (Fin n))) :
-    (diagonalComplementAut B S hS X U n hsep σ.down).hom ≫
+    (diagonalComplementAut B S hS X U n hsep σ.down).asIso.hom ≫
         diagonalComplementToQuotientObject B S hS X U n hsep =
       diagonalComplementToQuotientObject B S hS X U n hsep := by
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext (ObjectProperty.hom_ext _ ?_))
   change ((toSpaces B S hS X).map
         (diagonalComplementPerm B S hS X U n hsep σ.down)).hom ≫
       (toOrbitQuotient B S hS (ULift.{u} (Equiv.Perm (Fin n)))
-        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1
+        (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj
         (isNaturalAction_diagonalComplement B S hS X U n hsep)) = _
   rw [← actionHom_diagonalComplement B S hS X U n hsep σ]
   exact actionHom_comp_toOrbitQuotientSpace
     (isNaturalAction_diagonalComplement B S hS X U n hsep)
-    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).2
+    (underlying B S hS X (diagonalComplement B S hS X U n hsep)).property
     (isFreeOnNonemptyPoints_diagonalComplement B S hS X U n hsep) σ
 
 /-- The action of the symmetric group on `W` read in the slice of the spaces-étale site of `X`
@@ -224,7 +224,7 @@ at `U_p`. -/
 def diagonalComplementSliceAut (σ : ULift.{u} (Equiv.Perm (Fin n))) :
     diagonalComplementSlice B S hS X U n hsep ⟶
       diagonalComplementSlice B S hS X U n hsep :=
-  Over.homMk (diagonalComplementAut B S hS X U n hsep σ.down).hom
+  Over.homMk (diagonalComplementAut B S hS X U n hsep σ.down).asIso.hom
     (diagonalComplementAut_comp_toQuotientObject B S hS X U n hsep σ)
 
 /-- **The action on the slice object is the action on `W` over `U_p`**: passing from the slice
@@ -235,7 +235,7 @@ theorem sliceToSmall_map_diagonalComplementSliceAut
     (σ : ULift.{u} (Equiv.Perm (Fin n))) :
     (sliceToSmall B S hS (diagonalComplementQuotientObject B S hS X U n hsep)).map
         (diagonalComplementSliceAut B S hS X U n hsep σ) =
-      (diagonalComplementQuotientAut B S hS X U n hsep σ).hom := by
+      (diagonalComplementQuotientAut B S hS X U n hsep σ).asIso.hom := by
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)
   refine ObjectProperty.hom_ext _ ?_
   exact (actionHom_diagonalComplement B S hS X U n hsep σ).symm

@@ -65,7 +65,7 @@ private lemma exists_mem_genericPoints_specializes
     ∃ η, η ∈ genericPoints A ∧ η ⤳ a := by
   let Z : irreducibleComponents A :=
     ⟨irreducibleComponent a, irreducibleComponent_mem_irreducibleComponents a⟩
-  exact ⟨genericPoints.ofComponent Z, (genericPoints.ofComponent Z).2,
+  exact ⟨genericPoints.ofComponent Z, (genericPoints.ofComponent Z).property,
     (genericPoints.isGenericPoint_ofComponent Z).specializes mem_irreducibleComponent⟩
 
 /-- A sober Kolmogorov space with finitely many generic points has finitely many irreducible
@@ -152,7 +152,7 @@ theorem ker_stalkMap_le_nilradical_of_genericPoints {Y Z : Scheme.{u}} (φ : Y �
   obtain ⟨p', hp'⟩ : η ∈ Set.range (Y.fromSpecStalk y) := by
     rwa [Scheme.range_fromSpecStalk]
   refine ⟨p', ?_⟩
-  show (Spec.map (φ.stalkMap y)) p' = pz
+  change (Spec.map (φ.stalkMap y)) p' = pz
   apply (Z.fromSpecStalk (φ y)).isEmbedding.injective
   rw [fromSpecStalk_specMap_stalkMap, hp', hηθ]
 
@@ -228,7 +228,7 @@ private theorem isIso_stalkMap_reductionMap {T X : Scheme.{u}} (f : T ⟶ X)
   have hmaps : β' ≫ δ = α ≫ γ :=
     stalkSpecializes_comp_stalkMap_comp_of_comp_eq hfac x₀ hpoint
   have : IsIso α := by
-    show IsIso (f.stalkMap (rT x₀))
+    change IsIso (f.stalkMap (rT x₀))
     rwa [hx₀]
   have hβ' : Function.Surjective β' := by
     intro z
@@ -278,7 +278,7 @@ theorem isOpenImmersion_iSup_ι_comp_of_genericPoints_injOn {Z X : Scheme.{u}} [
     intro z hz
     apply (mem_genericPoints_iff_forall_specializes_eq (V.ι z)).2
     intro y hy
-    have hyV : y ∈ V := hy.mem_open V.2 z.2
+    have hyV : y ∈ V := hy.mem_open V.is_open' z.property
     have hyz : (⟨y, hyV⟩ : V.toScheme) ⤳ z :=
       V.ι.isOpenEmbedding.isInducing.specializes_iff.1 hy
     exact congrArg Subtype.val
@@ -368,7 +368,7 @@ private theorem exists_isAffineOpen_containing_image_of_isDominant_comp {T Z X :
     Stacks.AmpleCluster.exists_affineOpen_containing_finite_of_immersion_affine V.ι
       (Set.finite_range s)
   refine ⟨(V.ι ≫ g) ''ᵁ W, hW.image_of_isOpenImmersion (V.ι ≫ g), fun k => ?_⟩
-  show (V.ι ≫ g) (s k) ∈ (V.ι ≫ g) ''ᵁ W
+  change (V.ι ≫ g) (s k) ∈ (V.ι ≫ g) ''ᵁ W
   exact Set.mem_image_of_mem (V.ι ≫ g) (hEW ⟨k, rfl⟩)
 
 /-- **[Stacks, Tag 09NI] for reduced schemes.** A finite family of points on a reduced affine
@@ -392,22 +392,22 @@ private theorem exists_isAffineOpen_containing_image_of_isReduced
 theorem isAffineOpen_image_reductionHomeo {X : Scheme.{u}} {U₀ : X.reduction.Opens}
     (hU₀ : IsAffineOpen U₀) :
     IsAffineOpen (⟨Scheme.reductionHomeo X '' (U₀ : Set X.reduction),
-      (Scheme.reductionHomeo X).isOpenMap _ U₀.2⟩ : X.Opens) := by
+      (Scheme.reductionHomeo X).isOpenMap _ U₀.is_open'⟩ : X.Opens) := by
   let rX : X.reduction ⟶ X := X.reductionι
   let eX : X.reduction ≃ₜ X := Scheme.reductionHomeo X
-  let U : X.Opens := ⟨eX '' (U₀ : Set X.reduction), eX.isOpenMap _ U₀.2⟩
+  let U : X.Opens := ⟨eX '' (U₀ : Set X.reduction), eX.isOpenMap _ U₀.is_open'⟩
   have hpre : rX ⁻¹ᵁ U = U₀ := by
     ext z
-    show rX z ∈ eX '' (U₀ : Set X.reduction) ↔ z ∈ U₀
+    change rX z ∈ eX '' (U₀ : Set X.reduction) ↔ z ∈ U₀
     refine ⟨?_, fun hz => ⟨z, hz, rfl⟩⟩
     rintro ⟨w, hw, hzw⟩
     simpa [eX.injective (show eX z = eX w from hzw.symm)] using hw
   have : IsAffine ((rX ⁻¹ᵁ U).toScheme) := by rwa [hpre]
   have hsurj : Function.Surjective (rX ∣_ U).base := by
     intro y
-    have hry : rX (eX.symm y.1) = y.1 := eX.apply_symm_apply y.1
-    have hy : rX (eX.symm y.1) ∈ U := hry.symm ▸ y.2
-    exact ⟨⟨eX.symm y.1, hy⟩, Subtype.ext ((morphismRestrict_base_coe rX U _).trans hry)⟩
+    have hry : rX (eX.symm y.val) = y.val := eX.apply_symm_apply y.val
+    have hy : rX (eX.symm y.val) ∈ U := hry.symm ▸ y.property
+    exact ⟨⟨eX.symm y.val, hy⟩, Subtype.ext ((morphismRestrict_base_coe rX U _).trans hry)⟩
   have : Surjective (rX ∣_ U) := ⟨hsurj⟩
   exact Stacks.AffineFromUniversallyClosed.isAffine_of_surjective_universallyClosed (rX ∣_ U)
 

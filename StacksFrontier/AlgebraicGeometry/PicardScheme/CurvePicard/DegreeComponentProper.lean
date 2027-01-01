@@ -70,9 +70,9 @@ def degreeComponentRepresentableBy (d : ℤ) :
       exact (cancel_mono _).1 ((picardHomEquiv B hX hk f).injective (congrArg Subtype.val h)),
     fun ζ => by
       obtain ⟨ψ, hψ⟩ := (exists_comp_picardSchemeDegreeComponentι_iff B hX hk f σ hσ
-        ((picardHomEquiv B hX hk f).symm ζ.1) d).2 (by
+        ((picardHomEquiv B hX hk f).symm ζ.val) d).2 (by
           rw [Equiv.apply_symm_apply]
-          exact ζ.2)
+          exact ζ.property)
       exact ⟨ψ, Subtype.ext (by
         change picardHomEquiv B hX hk f _ = _
         rw [hψ, Equiv.apply_symm_apply])⟩⟩
@@ -113,36 +113,36 @@ def degreeTranslateIso {e : ℤ} (c : (picardFunctor B hX hk f).obj (op (baseObj
   NatIso.ofComponents
     (fun T => Equiv.toIso
       { toFun := fun x => ⟨(restrictBase B hX hk f c T.unop +
-          (x.1 : (picardFunctor B hX hk f).obj (op T.unop)) :
+          (x.val : (picardFunctor B hX hk f).obj (op T.unop)) :
             (picardFunctor B hX hk f).obj (op T.unop)), fun t => by
           change curveFibreDegree B hX hk f σ hσ T.unop _ t = d'
           rw [curveFibreDegree, fibreDegree_add, ← curveFibreDegree, ← curveFibreDegree,
             fibreDegree_restrictBase B hX hk f c hc]
-          have := x.2 t
+          have := x.property t
           change curveFibreDegree B hX hk f σ hσ T.unop _ t = d at this
           omega⟩
         invFun := fun y => ⟨(-restrictBase B hX hk f c T.unop +
-          (y.1 : (picardFunctor B hX hk f).obj (op T.unop)) :
+          (y.val : (picardFunctor B hX hk f).obj (op T.unop)) :
             (picardFunctor B hX hk f).obj (op T.unop)), fun t => by
           change curveFibreDegree B hX hk f σ hσ T.unop _ t = d
           have h1 := fibreDegree_add B hX hk f σ hσ
             (isIso_baseChangeProj_c_of_isCurve B hX hk f σ hσ) T.unop
-            (restrictBase B hX hk f c T.unop) (-restrictBase B hX hk f c T.unop + y.1) t
+            (restrictBase B hX hk f c T.unop) (-restrictBase B hX hk f c T.unop + y.val) t
           rw [add_neg_cancel_left] at h1
           have h2 := fibreDegree_restrictBase B hX hk f c hc T.unop t
-          have h3 := y.2 t
+          have h3 := y.property t
           change curveFibreDegree B hX hk f σ hσ T.unop _ t = d' at h3
           simp only [curveFibreDegree] at h2 h3 ⊢
           omega⟩
         left_inv := fun x => Subtype.ext (neg_add_cancel_left (restrictBase B hX hk f c T.unop)
-          (x.1 : (picardFunctor B hX hk f).obj (op T.unop)))
+          (x.val : (picardFunctor B hX hk f).obj (op T.unop)))
         right_inv := fun y => Subtype.ext (add_neg_cancel_left (restrictBase B hX hk f c T.unop)
-          (y.1 : (picardFunctor B hX hk f).obj (op T.unop))) })
+          (y.val : (picardFunctor B hX hk f).obj (op T.unop))) })
     (fun {T T'} φ => by
       ext x
       apply Subtype.ext
-      change restrictBase B hX hk f c T'.unop + (picardFunctor B hX hk f).map φ x.1 =
-        (picardFunctor B hX hk f).map φ (restrictBase B hX hk f c T.unop + x.1)
+      change restrictBase B hX hk f c T'.unop + (picardFunctor B hX hk f).map φ x.val =
+        (picardFunctor B hX hk f).map φ (restrictBase B hX hk f c T.unop + x.val)
       rw [show φ = φ.unop.op from rfl, picardFunctor_map_add, map_restrictBase])
 
 /-- **Translation by a point of degree `e` identifies `Pic^d_{X/k}` with `Pic^{d'}_{X/k}`**,
@@ -246,7 +246,7 @@ theorem exists_mem_curveDegreeSubfunctor_genus :
   obtain ⟨q, hq⟩ := Stacks.RigidifiedPicard.exists_section_of_smooth_of_isSepClosed k
     (B.inclusion.map (picardSchemeDegreeComponent B hX hk f σ hσ (genus (B.inclusion.map f))).hom)
   exact ⟨_, ((degreeComponentRepresentableBy B hX hk f σ hσ _).homEquiv
-    (baseObjHomOfSection B hk _ q hq)).2⟩
+    (baseObjHomOfSection B hk _ q hq)).property⟩
 
 include σ hσ in
 /-- **`Pic^0_{X/k}` is isomorphic to `Pic^g_{X/k}`**, by translation by a rational point of

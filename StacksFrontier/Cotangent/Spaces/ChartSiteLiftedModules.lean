@@ -58,15 +58,6 @@ variable (Λ : Type u) [CommRing Λ] (B : BigFppfSite.{u})
   (X : (BigFppfOver B (Spec (CommRingCat.of Λ)) hS)ᵒᵖ ⥤ Type u)
   (hX : IsAlgebraicSpace B (Spec (CommRingCat.of Λ)) hS X)
 
-/- The instances `CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat` and
-`CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat` are stated for sections in
-`max u v w`; offered a goal about `AddCommGrpCat.{u + 1}` on `X_étale` (objects in `Type (u + 1)`,
-morphisms in `Type u`) instance search gets stuck on `u + 1 =?= max (u + 1) ?w` instead of moving
-on to `AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos`, so they are switched off
-here. -/
-attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-
 /-- The sectionwise `ULift` of a presheaf of `𝒪_X`-modules on `X_étale`, over the lifted
 structure sheaf. -/
 def liftStructurePresheafModulesObj
@@ -283,10 +274,10 @@ theorem sheafificationLiftIso_hom_naturality
   rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right,
     PresheafOfModules.sheafificationAdjunction_homEquiv_apply,
     PresheafOfModules.sheafificationAdjunction_homEquiv_apply]
-  change _ ≫ PresheafOfModules.sheafificationHomEquiv _
-      ((PresheafOfModules.sheafificationHomEquiv _).symm _) =
-    PresheafOfModules.sheafificationHomEquiv _
-      ((PresheafOfModules.sheafificationHomEquiv _).symm _) ≫ _
+  change _ ≫ PresheafOfModules.sheafificationHomEquiv.{u + 1} _
+      ((PresheafOfModules.sheafificationHomEquiv.{u + 1} _).symm _) =
+    PresheafOfModules.sheafificationHomEquiv.{u + 1} _
+      ((PresheafOfModules.sheafificationHomEquiv.{u + 1} _).symm _) ≫ _
   rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   ext V x
   have h := (PresheafOfModules.sheafificationAdjunction.{u}
@@ -294,25 +285,26 @@ theorem sheafificationLiftIso_hom_naturality
       ⟨X, hX⟩).O).obj)).unit.naturality g
   exact congrArg ULift.up (ConcreteCategory.congr_hom (congrArg (fun φ => φ.app V) h) x.down)
 
-/-- The lift of presheaves of `𝒪_X`-modules preserves zero morphisms. -/
-instance preservesZeroMorphisms_liftStructurePresheafModules :
-    (liftStructurePresheafModules Λ B hS X hX).PreservesZeroMorphisms :=
-  ⟨fun _ _ => by ext V x; rfl⟩
-
 /-- Sheafification of presheaves of `𝒪_X`-modules on `X_étale` preserves zero morphisms. -/
-instance preservesZeroMorphisms_sheafification_structureSheaf :
+theorem preservesZeroMorphisms_sheafification_structureSheaf :
     (PresheafOfModules.sheafification.{u}
       (𝟙 (ringSheaf (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS
         ⟨X, hX⟩).O).obj)).PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_isLeftAdjoint _
 
+attribute [local instance]
+  AlgebraicGeometry.Space.PolynomialChart.preservesZeroMorphisms_sheafification_structureSheaf
+
 /-- Sheafification of presheaves of modules over the lifted structure sheaf preserves zero
 morphisms. -/
-instance preservesZeroMorphisms_sheafification_structureSheafULift :
+theorem preservesZeroMorphisms_sheafification_structureSheafULift :
     (PresheafOfModules.sheafification.{u + 1}
       (𝟙 (ringSheaf (smallEtaleStructureSheafULift B (Spec (CommRingCat.of Λ)) hS
         ⟨X, hX⟩)).obj)).PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_isLeftAdjoint _
+
+attribute [local instance]
+  AlgebraicGeometry.Space.PolynomialChart.preservesZeroMorphisms_sheafification_structureSheafULift
 
 /-- Lifting commutes with the degreewise sheafification of complexes of presheaves of
 `𝒪_X`-modules on `X_étale`. -/

@@ -147,7 +147,7 @@ public lemma finite_maximalSpectrum (B : Type u) (K : Type v) (C : Type w)
       Ideal.isMaximal_under_of_isIntegral_of_isMaximal (R := B) n.asIdeal⟩, ⟨n.asIdeal, ?_⟩⟩
     simp only [Ideal.primesOver]
     exact ⟨n.isMaximal.isPrime, Ideal.LiesOver.mk rfl⟩
-  exact Finite.of_injective g fun _ _ h => MaximalSpectrum.ext (congrArg (fun z => z.2.1) h)
+  exact Finite.of_injective g fun _ _ h => MaximalSpectrum.ext (congrArg (fun z => z.2.val) h)
 
 /-- A nonzero element of the Jacobson radical of the integral closure eventually carries every
 element of the integral closure into the original domain. -/

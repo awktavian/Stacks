@@ -61,8 +61,8 @@ theorem exists_isFiniteLocallyFree_restrict_of_free_stalks {X : Scheme.{u}}
     ∃ W : X.Opens, T ⊆ (W : Set X) ∧ IsFiniteLocallyFree (M.restrict W.ι) := by
   classical
   choose W hmemW r hfreeW using fun x : T =>
-    exists_free_restrict_of_free_stalk M hM x.1 (hfree x.1 x.2)
-  have key : ∀ Wsup : X.Opens, (∀ z : Wsup.toScheme, ∃ x : T, z.1 ∈ W x) →
+    exists_free_restrict_of_free_stalk M hM x.val (hfree x.val x.property)
+  have key : ∀ Wsup : X.Opens, (∀ z : Wsup.toScheme, ∃ x : T, z.val ∈ W x) →
       IsFiniteLocallyFree (M.restrict Wsup.ι) := by
     intro Wsup hcov z
     obtain ⟨x, hx⟩ := hcov z
@@ -73,7 +73,7 @@ theorem exists_isFiniteLocallyFree_restrict_of_free_stalks {X : Scheme.{u}}
       (restrictFunctor (Wsup.ι ∣_ W x)).mapIso (hfreeW x).some ≪≫
       (restrictFreeIso (Wsup.ι ∣_ W x) _).symm
   exact ⟨⨆ x : T, W x, fun t ht => Opens.mem_iSup.mpr ⟨⟨t, ht⟩, hmemW ⟨t, ht⟩⟩,
-    key _ fun z => Opens.mem_iSup.mp z.2⟩
+    key _ fun z => Opens.mem_iSup.mp z.property⟩
 
 end AlgebraicGeometry.Scheme.Modules
 

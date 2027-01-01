@@ -45,7 +45,7 @@ private theorem evaluationArrowEquiv_comp_symm {J : Type u} [Category.{v} J]
     letI := G.evaluationGroupoid J'
     (G.evaluationArrowEquiv J' x z
       ((G.evaluationArrowEquiv J' x y).symm ⟨a, hax, hay⟩ ≫
-        (G.evaluationArrowEquiv J' y z).symm ⟨b, hby, hbz⟩)).1 =
+        (G.evaluationArrowEquiv J' y z).symm ⟨b, hby, hbz⟩)).val =
       G.compose J' b a (hby.trans hay.symm) := by
   let := G.evaluationGroupoid J'
   refine (G.evaluationArrowEquiv_comp J' _ _).trans ?_
@@ -84,7 +84,7 @@ theorem left_inverse_unique {J : Type u} [Category.{v} J] (G : GroupoidInFunctor
     ((key b hbx hby hb).trans (key c hcx hcy hc).symm)
   exact ((congrArg Subtype.val
     ((G.evaluationArrowEquiv J' y x).apply_symm_apply ⟨b, hbx, hby⟩)).symm.trans
-    (congrArg (fun k => (G.evaluationArrowEquiv J' y x k).1) hβγ)).trans
+    (congrArg (fun k => (G.evaluationArrowEquiv J' y x k).val) hβγ)).trans
     (congrArg Subtype.val ((G.evaluationArrowEquiv J' y x).apply_symm_apply ⟨c, hcx, hcy⟩))
 
 /-- The source of a composite is the source of the arrow composed first.  The repository has no
@@ -99,7 +99,7 @@ theorem compose_source {J : Type u} [Category.{v} J] (G : GroupoidInFunctors J) 
     (evaluationArrowEquiv_comp_symm G J' x y z a b hax hay hby hbz)).symm.trans
     (G.evaluationArrowEquiv J' x z
       ((G.evaluationArrowEquiv J' x y).symm ⟨a, hax, hay⟩ ≫
-        (G.evaluationArrowEquiv J' y z).symm ⟨b, hby, hbz⟩)).2.1
+        (G.evaluationArrowEquiv J' y z).symm ⟨b, hby, hbz⟩)).property.1
 
 /-- The target of a composite is the target of the arrow composed last. -/
 theorem compose_target {J : Type u} [Category.{v} J] (G : GroupoidInFunctors J) (J' : J)
@@ -112,7 +112,7 @@ theorem compose_target {J : Type u} [Category.{v} J] (G : GroupoidInFunctors J) 
     (evaluationArrowEquiv_comp_symm G J' x y z a b hax hay hby hbz)).symm.trans
     (G.evaluationArrowEquiv J' x z
       ((G.evaluationArrowEquiv J' x y).symm ⟨a, hax, hay⟩ ≫
-        (G.evaluationArrowEquiv J' y z).symm ⟨b, hby, hbz⟩)).2.2
+        (G.evaluationArrowEquiv J' y z).symm ⟨b, hby, hbz⟩)).property.2
 
 end Deformation.GroupoidInFunctors
 
@@ -120,12 +120,26 @@ namespace AlgebraicGeometry.Space
 
 variable (C : BigFppfSite.{u}) {S : Scheme.{u}} (hS : C.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B T hT`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_SpaceRestriction
+    (B : BigFppfSite.{u}) (T : Scheme.{u}) (hT : B.Contains T) :
+    HasPullbacks ((BigFppfOver B T hT)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+/-- Pullbacks of presheaves on `BigFppfOver B T hT`, given directly. -/
+local instance (priority := high) hasPullback_presheaf_SpaceRestriction
+    (B : BigFppfSite.{u}) (T : Scheme.{u}) (hT : B.Contains T)
+    {X Y Z : (BigFppfOver B T hT)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_SpaceRestriction B T hT).has_limit _
+
 /-! ### Objects and morphisms of the site are schemes over `S` -/
 
 /-- The big fppf site over `S` contains the scheme over `S` underlying any of its objects. -/
 theorem contains_siteToOver_obj (T : BigFppfOver C S hS) :
     C.Contains ((siteToOver C hS).obj T).left :=
-  T.left.2
+  T.left.property
 
 /-- An object of the big fppf site over `S` is the scheme over `S` it determines, regarded in
 the site. -/
@@ -309,7 +323,7 @@ theorem derealize_spec [F.IsRepresentable] {Y : Over S} (hY : C.Contains Y.left)
     (f : F ⟶ yoneda.obj (schemeSiteObject C hS hY)) :
     yoneda.map (schemeSiteMap C hS (contains_representingScheme C hS F) hY
         (derealize C hS F hY f)) = (representingSchemeIso C hS F).inv ≫ f := by
-  show yoneda.map (yoneda.preimage ((representingSchemeIso C hS F).inv ≫ f)) = _
+  change yoneda.map (yoneda.preimage ((representingSchemeIso C hS F).inv ≫ f)) = _
   exact yoneda.map_preimage _
 
 /-- An étale morphism out of an algebraic space identified with a represented presheaf is étale
@@ -346,9 +360,9 @@ theorem isPullback_comp_iso {𝒞 : Type*} [Category 𝒞] {W W' Z Z' Y P : 𝒞
     simp only [Category.assoc] at hc ⊢
     exact hc
   refine ⟨h.lift (s.fst ≫ i.hom) (s.snd ≫ j.hom) hs, ?_, ?_, ?_⟩
-  · show h.lift (s.fst ≫ i.hom) (s.snd ≫ j.hom) hs ≫ l ≫ i.inv = s.fst
+  · change h.lift (s.fst ≫ i.hom) (s.snd ≫ j.hom) hs ≫ l ≫ i.inv = s.fst
     rw [← Category.assoc, h.lift_fst, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  · show h.lift (s.fst ≫ i.hom) (s.snd ≫ j.hom) hs ≫ r ≫ j.inv = s.snd
+  · change h.lift (s.fst ≫ i.hom) (s.snd ≫ j.hom) hs ≫ r ≫ j.inv = s.snd
     rw [← Category.assoc, h.lift_snd, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   · intro m hm₁ hm₂
     replace hm₁ : m ≫ l ≫ i.inv = s.fst := hm₁
@@ -365,6 +379,11 @@ namespace AlgebraicGeometry.GroupoidInAlgebraicSpaces
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {B : AlgebraicSpaces C S hS}
+
+/- Pullback instances declared above, which instance search does not find
+under Lean v4.35.0. -/
+attribute [local instance high] Space.hasPullbacks_presheaf_SpaceRestriction
+  Space.hasPullback_presheaf_SpaceRestriction
 
 /-- The two underlying arrows of a composable pair of arrows of a restriction are composable in
 the ambient groupoid: the source of the one composed last is the target of the one composed
@@ -453,7 +472,7 @@ theorem restrictionCompositionData_underlying_eq (G : GroupoidInAlgebraicSpaces 
   ext T z
   have hfst' := congrArg (fun k => k z) (NatTrans.congr_app hfst T)
   have hsnd' := congrArg (fun k => k z) (NatTrans.congr_app hsnd T)
-  show (restrictionCompositionData G g).underlying.hom.app T z =
+  change (restrictionCompositionData G g).underlying.hom.app T z =
     (restrictionUnderlyingLift G g ≫ G.comp).hom.app T z
   rw [restrictionCompositionData_underlying_comp_app]
   refine congrArg ((G.comp.hom.app T)) (Space.pullback_app_ext C hS _ _ T _ _ ?_ ?_)
@@ -486,12 +505,12 @@ theorem restriction_arrow_ext (G : GroupoidInAlgebraicSpaces C S hS B)
   have hff := Classical.choice (R.evaluation_fullyFaithful T)
   have ha : (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x y
       ((R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x y).symm
-        ⟨a, has, hat⟩)).1 = a :=
+        ⟨a, has, hat⟩)).val = a :=
     congrArg Subtype.val
       ((R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x y).apply_symm_apply _)
   have hb : (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x y
       ((R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x y).symm
-        ⟨b, hbs, hbt⟩)).1 = b :=
+        ⟨b, hbs, hbt⟩)).val = b :=
     congrArg Subtype.val
       ((R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x y).apply_symm_apply _)
   have hmap : (R.hom.toGroupoidHom.evaluation T).map
@@ -527,8 +546,8 @@ theorem restriction_identity_eq (G : GroupoidInAlgebraicSpaces C S hS B)
       G.toGroupoidInFunctors.identity T (R.hom.toGroupoidHom.mapObjects.app T x)) :
     R.groupoid.toGroupoidInFunctors.identity T x = a := by
   refine restriction_arrow_ext G R T x x _ a ?_ ?_ has hat ?_
-  · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.1
-  · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.2
+  · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.1
+  · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.2
   · exact (R.hom.toGroupoidHom.map_id T x).trans harr.symm
 
 /-- **The inverse of a restriction, recognised through the ambient groupoid.**  Two sections of
@@ -580,8 +599,8 @@ theorem restriction_left_inverse_unique (G : GroupoidInAlgebraicSpaces C S hS B)
         R.groupoid.toGroupoidInFunctors T x y x a d has hat hds hdt
     · exact Deformation.GroupoidInFunctors.compose_target
         R.groupoid.toGroupoidInFunctors T x y x a d has hat hds hdt
-    · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.1
-    · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).2.2
+    · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.1
+    · exact (R.groupoid.toGroupoidInFunctors.evaluationArrowEquiv T x x (𝟙 x)).property.2
     · refine Eq.trans ?_ (R.hom.toGroupoidHom.map_id T x).symm
       refine Eq.trans ?_ hd
       exact (R.hom.toGroupoidHom.map_comp T d a (hds.trans hat.symm)).symm

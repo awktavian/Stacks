@@ -291,15 +291,15 @@ theorem exists_finiteEtale_model_over_open_of_isLimit (hc : IsLimit c) (V : c.pt
         Nonempty (X ≅ (Over.pullback g).obj Xi) := by
   obtain ⟨i, Vi, hVi, rfl⟩ := exists_preimage_eq D c hc V hV
   have (j : Over i) : CompactSpace ((opensDiagram D i Vi).obj j) :=
-    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ Vi.2 hVi)
+    isCompact_iff_compactSpace.mp (QuasiCompact.isCompact_preimage _ Vi.is_open' hVi)
   have (j : Over i) : QuasiSeparatedSpace ((opensDiagram D i Vi).obj j) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ Vi).2).mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map j.hom ⁻¹ᵁ Vi).is_open').mp
       (.of_quasiSeparatedSpace _)
   obtain ⟨j, B, ⟨ε⟩⟩ := exists_finiteEtale_model (opensDiagram D i Vi) (opensCone D c i Vi)
     (isLimitOpensCone D c hc i Vi)
     (MorphismProperty.Over.mk ⊤ X.hom ⟨‹IsFinite X.hom›, ‹Etale X.hom›⟩)
   refine ⟨j.left, D.map j.hom ⁻¹ᵁ Vi, (opensCone D c i Vi).π.app j,
-    QuasiCompact.isCompact_preimage _ Vi.2 hVi, IsPullback.flip ?_,
+    QuasiCompact.isCompact_preimage _ Vi.is_open' hVi, IsPullback.flip ?_,
     Over.mk B.hom, B.prop.1, B.prop.2,
     ⟨(MorphismProperty.Over.forget finiteEtale ⊤ (opensCone D c i Vi).pt).mapIso ε⟩⟩
   refine IsOpenImmersion.isPullback _ _ _ _ ?_ ?_

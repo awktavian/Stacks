@@ -153,7 +153,6 @@ namespace Stacks.AlgebraicGeometry.ProjF1Normalisation
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra.{u} S) (TA : TensorAlgebras.{u})
 
@@ -246,7 +245,7 @@ public def representationEquiv (D : TwistData A) :
     F1Representation A TA ι D ≃
       {B : F1Bundle A TA ι // IsCanonicalTwistPairOf A TA (ofTwistData A D) B.universal} where
   toFun R := ⟨bundleOfRepresentation A TA R, R.universal_isCanonical⟩
-  invFun B := representationOfBundle A TA D B.1 B.2
+  invFun B := representationOfBundle A TA D B.val B.property
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -280,7 +279,7 @@ public theorem homEquiv_comp_eq_pullbackClass (B : F1Bundle A TA ι) {T : Scheme
 pullback of the universal pair, transported along the element's own factorisation. -/
 public theorem homEquiv_eq_pullbackClass (B : F1Bundle A TA ι) {T : Scheme.{u}} {f : T ⟶ S}
     (h : {g : T ⟶ (relativeProj A).scheme // g ≫ (relativeProj A).toBase = f}) :
-    B.homEquiv f h = h.2 ▸ B.pullbackClass h.1 (Quot.mk _ B.universal) := by
+    B.homEquiv f h = h.property ▸ B.pullbackClass h.val (Quot.mk _ B.universal) := by
   obtain ⟨g, rfl⟩ := h
   exact homEquiv_comp_eq_pullbackClass A TA B g
 

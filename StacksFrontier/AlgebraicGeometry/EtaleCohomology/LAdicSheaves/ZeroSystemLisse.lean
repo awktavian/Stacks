@@ -50,20 +50,20 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [∀ n : ℕ, HasWeakSheafify
-    (SmallEtale.topology B X.1 X.property)
+    (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [Fact ℓ.Prime] [IsNoetherian X.1]
+  [Fact ℓ.Prime] [IsNoetherian X.obj]
 
 /-- **The zero ℓ-adic sheaf is lisse**: every level is zero, hence locally constant. -/
 theorem LAdicSheaf.isLisse_zeroSystem : (LAdicSheaf.zeroSystem B X ℓ).IsLisse := by
   intro n
-  let J := SmallEtale.topology B X.1 X.property
+  let J := SmallEtale.topology B X.obj X.property
   have : ∀ V, HasSheafify (J.over V) (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) := fun V =>
     Stacks.ConstantSheaf.hasSheafify_moduleCat.{u + 1, u, 0, 0} _ _
   have : ∀ V, (constantSheaf (J.over V)

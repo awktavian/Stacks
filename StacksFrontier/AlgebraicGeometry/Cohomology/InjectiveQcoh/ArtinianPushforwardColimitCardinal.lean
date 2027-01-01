@@ -173,7 +173,7 @@ theorem injective_module_colimit_card_le (R : Type u) [CommRing R] [IsNoetherian
     (artinianStageToTotal_injective (fun a => E a) P i)
   have hG : #(G i) ≤ max ℵ₀ #R := by
     let ι := {a // a ∈ (i.1 : Set α)}
-    let X : ι → Type u := fun a => P a.1 (i.2 a.1)
+    let X : ι → Type u := fun a => P a.val (i.2 a.val)
     calc #(G i) = #(ArtinianStage R α (fun a => E a) P i) := (Cardinal.mk_congr eG.toEquiv).symm
       _ = #((a : ι) → X a) :=
           Cardinal.mk_congr (DirectSum.linearEquivFunOnFintype R ι X).toEquiv
@@ -181,7 +181,7 @@ theorem injective_module_colimit_card_le (R : Type u) [CommRing R] [IsNoetherian
       _ ≤ max ℵ₀ #R := prod_le_of_le_of_aleph0_le Finset.univ _ _ (le_max_left _ _)
           fun a _ => (mk_le_mk_of_subset (Set.subset_univ _)).trans
             ((Cardinal.mk_set_le _).trans (by
-              simpa using mk_le_max_aleph0_of_indecomposable_injective R (E a.1) (hind a.1)))
+              simpa using mk_le_max_aleph0_of_indecomposable_injective R (E a.val) (hind a.val)))
   have hN' : #N ≤ max ℵ₀ #R :=
     (Cardinal.mk_congr (eG.symm.toModuleIso ≪≫ eN).toLinearEquiv.toEquiv).symm.le.trans hG
   obtain ⟨B', φ', N', hB', hN'', hcard, ⟨e'⟩⟩ :=

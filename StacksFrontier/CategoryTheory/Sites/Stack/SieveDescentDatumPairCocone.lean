@@ -64,9 +64,9 @@ sieve, one of which factors through the other: contract the chosen pullback of t
 longer arrow onto the object at the shorter one, and follow the chosen cartesian lift. -/
 def transportMap (D : SieveDescentDatum p R)
     {V W : C} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
-    (a : W ⟶ V) (ha : a ≫ f = g) : (D.obj g hg).1 ⟶ (D.obj f hf).1 :=
+    (a : W ⟶ V) (ha : a ≫ f = g) : (D.obj g hg).val ⟶ (D.obj f hf).val :=
   Fiber.fiberInclusion.map (D.contract hf a hg ha).inv ≫
-    IsPreFibered.pullbackMap (D.obj f hf).2 a
+    IsPreFibered.pullbackMap (D.obj f hf).property a
 
 /-- The transport of a descent datum along a factorization lies cartesianly over that
 factorization. -/
@@ -74,8 +74,8 @@ lemma transportMap_cartesian (D : SieveDescentDatum p R)
     {V W : C} {f : V ⟶ U} (hf : R f) {g : W ⟶ U} (hg : R g)
     (a : W ⟶ V) (ha : a ≫ f = g) : p.IsCartesian a (D.transportMap hf hg a ha) := by
   have : p.IsHomLift (𝟙 W) (Fiber.fiberInclusion.map (D.contract hf a hg ha).inv) :=
-    (D.contract hf a hg ha).inv.2
-  have : p.IsCartesian a (IsPreFibered.pullbackMap (D.obj f hf).2 a) :=
+    (D.contract hf a hg ha).inv.property
+  have : p.IsCartesian a (IsPreFibered.pullbackMap (D.obj f hf).property a) :=
     IsPreFibered.pullbackMap.IsCartesian _ _
   have hh : p.IsCartesian (𝟙 W ≫ a) (D.transportMap hf hg a ha) := by
     dsimp [transportMap]
@@ -113,10 +113,10 @@ lemma transportMap_comp (D : SieveDescentDatum p R)
 lemma contract_hom_comp_transportMap (D : SieveDescentDatum p R)
     {V W : C} {f : V ⟶ U} (hf : R f) {b : W ⟶ U} (hb : R b) (γ : W ⟶ V) (hγ : γ ≫ f = b) :
     Fiber.fiberInclusion.map (D.contract hf γ hb hγ).hom ≫ D.transportMap hf hb γ hγ =
-      IsPreFibered.pullbackMap (D.obj f hf).2 γ := by
+      IsPreFibered.pullbackMap (D.obj f hf).property γ := by
   change Fiber.fiberInclusion.map (D.contract hf γ hb hγ).hom ≫
     Fiber.fiberInclusion.map (D.contract hf γ hb hγ).inv ≫
-      IsPreFibered.pullbackMap (D.obj f hf).2 γ = _
+      IsPreFibered.pullbackMap (D.obj f hf).property γ = _
   rw [← Category.assoc, ← Functor.map_comp, Iso.hom_inv_id, CategoryTheory.Functor.map_id,
     Category.id_comp]
 
@@ -134,7 +134,7 @@ equalized by the two transports of the datum out of the object at each chosen fi
 `V l ×_U V m`.  Then `D` is effective. -/
 theorem isEffective_of_pairCocone (hgpd : p.IsFiberedInGroupoids)
     (D : SieveDescentDatum p (Sieve.ofArrows V f)) (x : p.Fiber U)
-    (ζ : ∀ l, (D.obj (f l) (Sieve.ofArrows_mk V f l)).1 ⟶ x.1)
+    (ζ : ∀ l, (D.obj (f l) (Sieve.ofArrows_mk V f l)).val ⟶ x.val)
     (hζ : ∀ l, p.IsHomLift (f l) (ζ l))
     (hpair : ∀ l m,
       D.transportMap (Sieve.ofArrows_mk V f l)
@@ -167,7 +167,7 @@ theorem isEffective_of_pairCocone (hgpd : p.IsFiberedInGroupoids)
   choose idx arr harr using hex
   obtain ⟨ζs, hζdef⟩ :
       ∃ ζs : ∀ ⦃A : C⦄ (h : A ⟶ U) (hh : (Sieve.ofArrows V f).arrows h),
-        (D.obj h hh).1 ⟶ x.1,
+        (D.obj h hh).val ⟶ x.val,
         ∀ ⦃A : C⦄ (h : A ⟶ U) (hh : (Sieve.ofArrows V f).arrows h),
           ζs h hh = D.transportMap (hR (idx A h hh)) hh (arr A h hh) (harr A h hh) ≫
             ζ (idx A h hh) :=
@@ -202,7 +202,7 @@ theorem isEffective_of_pairCocone (hgpd : p.IsFiberedInGroupoids)
             D.transportMap (hR (idx A h hh)) hh (arr A h hh) (harr A h hh) ≫
             ζ (idx A h hh) := by
           simp only [Category.assoc]
-      _ = IsPreFibered.pullbackMap (D.obj h hh).2 γ ≫ ζs h hh := by
+      _ = IsPreFibered.pullbackMap (D.obj h hh).property γ ≫ ζs h hh := by
           rw [D.contract_hom_comp_transportMap, hζdef h hh]
 
 end SieveDescentDatum

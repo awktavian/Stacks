@@ -62,7 +62,7 @@ theorem norm_le_of_mulVec_eq_smul {M : Matrix n n K} {v : n → K} (hv : v ≠ 0
     rw [e, mulVec, dotProduct]
     refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (by positivity) fun j _ => ?_
     rw [norm_mul]
-    exact mul_le_mul (norm_entry_le_entrywise_sup_norm M) (hi j) (norm_nonneg _) (norm_nonneg _)
+    exact mul_le_mul (norm_apply_le_norm M) (hi j) (norm_nonneg _) (norm_nonneg _)
   rw [norm_mul] at hrow
   exact le_of_mul_le_mul_right hrow hvi
 
@@ -154,7 +154,7 @@ theorem stabRestrict_pow {S : Submodule K (n → K)} {X : Matrix n n K}
   | zero => ext w; simp [stabRestrict_apply]
   | succ k ih =>
     refine LinearMap.ext fun w => Subtype.ext ?_
-    rw [stabRestrict_apply, pow_succ' (stabRestrict X hX), Module.End.mul_apply,
+    rw [stabRestrict_apply, pow_succ' (stabRestrict X hX), mul_apply_eq_comp,
       stabRestrict_apply, ← ih, stabRestrict_apply, Matrix.mulVec_mulVec, ← pow_succ']
 
 omit [Fact ℓ.Prime] [CharZero K] [IsUltrametricDist K] [CompleteSpace K] in
@@ -163,7 +163,7 @@ theorem stabRestrict_mul {S : Submodule K (n → K)} {X Y : Matrix n n K}
     (hX : X ∈ stabilizerSubalgebra S) (hY : Y ∈ stabilizerSubalgebra S) :
     stabRestrict (X * Y) (Subalgebra.mul_mem _ hX hY) = stabRestrict X hX * stabRestrict Y hY :=
   LinearMap.ext fun w => Subtype.ext (by
-    rw [stabRestrict_apply, Module.End.mul_apply, stabRestrict_apply, stabRestrict_apply,
+    rw [stabRestrict_apply, mul_apply_eq_comp, stabRestrict_apply, stabRestrict_apply,
       Matrix.mulVec_mulVec])
 
 omit [Fact ℓ.Prime] [CharZero K] [IsUltrametricDist K] [CompleteSpace K] in

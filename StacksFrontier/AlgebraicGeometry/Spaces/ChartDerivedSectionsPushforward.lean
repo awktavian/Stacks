@@ -27,13 +27,20 @@ over `T` in which the base change maps of [Stacks, Tag 0CX8] are stated.
 * `AlgebraicGeometry.Space.chartDerivedSectionsPushforwardIso`: `RΓ(U, -)|_R ≅ RΓ_R(h_U, Lu^* -)`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_etaleModulePullback_representedChartToSpace
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_representedChartToSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_representedChartToSpace
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 universe u
@@ -89,11 +96,11 @@ def representedAffineDerivedSectionsRestrictIso :
 
 end Represented
 
-variable (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
-  [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U))]
+variable (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
+  [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U))]
   {T : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
   (h : X ⟶ ⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩)
-  (g : (SmallEtale.toOver B S hS X.1).obj U ⟶ T)
+  (g : (SmallEtale.toOver B S hS X.obj).obj U ⟶ T)
   (w : representedChartToSpace X U ≫ h = representedSpaceMap B S hS g)
 
 /-- **`RΓ(U, -)|_R ≅ RΓ_R(h_U, Lu^* -)`**: the derived sections over an affine étale chart `U` of a
@@ -102,7 +109,8 @@ sections over `T` of the derived direct image along `u ≫ h` of the derived pul
 morphism `u`. -/
 def chartDerivedSectionsPushforwardIso :
     Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⋙
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) U ⋙
       StacksDraft.ringRestrictScalars (representedAffineCommRingCatHom B S hS g).hom ≅
     smallEtaleDerivedModulePullback B S hS (representedChartToSpace X U) ⋙
       derivedModulePushforward B S hS (representedChartToSpace X U ≫ h) ⋙

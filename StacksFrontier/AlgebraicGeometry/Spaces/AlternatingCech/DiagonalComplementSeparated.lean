@@ -109,7 +109,10 @@ theorem isSeparatedOver_of_mono {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f
 theorem isSeparatedOver_source_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ≅ G)
     (hG : IsSeparatedOver B S hS G) :
     IsSeparatedOver B S hS F :=
-  isSeparatedOver_of_mono B S hS e.hom inferInstance hG
+  isSeparatedOver_of_mono B S hS e.hom
+    ⟨fun g h w => by
+      rw [← Category.comp_id g, ← Category.comp_id h, ← e.hom_inv_id, ← Category.assoc, w,
+        Category.assoc]⟩ hG
 
 /-- **An object of the site whose represented presheaf is separated over `S` has separated
 structure morphism of schemes.** The structure morphism of the object to the terminal object of
@@ -146,8 +149,8 @@ The empty product is a final object of the site, so the case `n = 0` is the hypo
 the step from `n` to `n + 1` reads `U^{n+1}` as the fibre product of `U` with `U^n` over `X`,
 whose second projection is a base change of the structure morphism of `U` and so separated. -/
 theorem isSeparatedOver_underlying_selfProd (U : SpacesEtale B S hS X)
-    (hX : IsSeparatedOver B S hS X.1) (hsep : IsSeparated B S hS U.1.hom.hom) (n : ℕ) :
-    IsSeparatedOver B S hS (underlying B S hS X (selfProd B S hS X U n)).1 := by
+    (hX : IsSeparatedOver B S hS X.obj) (hsep : IsSeparated B S hS U.obj.hom.hom) (n : ℕ) :
+    IsSeparatedOver B S hS (underlying B S hS X (selfProd B S hS X U n)).obj := by
   induction n with
   | zero =>
       have hlim : IsLimit (Fan.mk (∏ᶜ fun _ : Fin 0 => U) (Pi.π fun _ : Fin 0 => U)) :=
@@ -160,25 +163,25 @@ theorem isSeparatedOver_underlying_selfProd (U : SpacesEtale B S hS X)
           ((final_isTerminal B S hS X).uniqueUpToIso hT))).symm
   | succ n ih =>
       have hpb : IsSeparatedOver B S hS
-          (pullback U.1.hom.hom (selfProd B S hS X U n).1.hom.hom) :=
+          (pullback U.obj.hom.hom (selfProd B S hS X U n).obj.hom.hom) :=
         isSeparatedOver_of_isSeparated B S hS ih
-          (isSeparated_pullbackSnd B S hS (selfProd B S hS X U n).1.hom.hom hsep)
+          (isSeparated_pullbackSnd B S hS (selfProd B S hS X U n).obj.hom.hom hsep)
       refine isSeparatedOver_source_of_iso B S hS ?_ hpb
       refine (ObjectProperty.ι (algebraicSpaceProperty B S hS)).mapIso
         (underlyingSelfProdSuccIso B S hS X U n) ≪≫ ?_
-      exact pullbackFiberProductIso B S hS U.1.hom (selfProd B S hS X U n).1.hom
+      exact pullbackFiberProductIso B S hS U.obj.hom (selfProd B S hS X U n).obj.hom
 
 /-- **The complement of the diagonals in a self-product separated over `S` is separated over
 `S`.** Its inclusion into the self-product is the inclusion of a subfunctor, hence a
 monomorphism, so this is `AlgebraicGeometry.Space.isSeparatedOver_of_mono`. -/
 theorem isSeparatedOver_diagonalComplement (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
     (hprod : IsSeparatedOver B S hS
-      (underlying B S hS X (selfProd B S hS X U n)).1) :
+      (underlying B S hS X (selfProd B S hS X U n)).obj) :
     IsSeparatedOver B S hS
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 :=
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj :=
   isSeparatedOver_of_mono B S hS
-    (Subfunctor.ι (diagonalComplementSubspace B S hS X U n hsep).1)
+    (Subfunctor.ι (diagonalComplementSubspace B S hS X U n hsep).val)
     (inferInstanceAs (Mono (Subfunctor.ι _))) hprod
 
 /-- **The space `W_n` of [Stacks, Tag 0726] is separated over `S`** when `X` is and the
@@ -186,15 +189,15 @@ structure morphism of the chart is: the self-product is separated over `S` by
 `AlgebraicGeometry.Space.SpacesEtale.isSeparatedOver_underlying_selfProd`, and the complement of
 the diagonals is an open subspace of it. -/
 theorem isSeparatedOver_underlying_diagonalComplement (U : SpacesEtale B S hS X)
-    (hX : IsSeparatedOver B S hS X.1) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom) :
+    (hX : IsSeparatedOver B S hS X.obj) (n : ℕ)
+    (hsep : IsSeparated B S hS U.obj.hom.hom) :
     IsSeparatedOver B S hS
-      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).1 :=
+      (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj :=
   isSeparatedOver_diagonalComplement B S hS X U n hsep
     (isSeparatedOver_underlying_selfProd B S hS X U hX hsep n)
 
 variable (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom) (V : BigFppfOver B S hS)
+    (hsep : IsSeparated B S hS U.obj.hom.hom) (V : BigFppfOver B S hS)
     (e : yoneda.obj V ≅
       (underlying B S hS X (diagonalComplement B S hS X U n hsep)).obj)
 
@@ -202,7 +205,7 @@ include U n hsep e in
 /-- **The presheaf represented by the scheme representing `W_n` is separated over `S`**: it is
 isomorphic to the algebraic space underlying `W_n`, which is separated over `S`. -/
 theorem isSeparatedOver_yoneda_diagonalComplementScheme
-    (hX : IsSeparatedOver B S hS X.1) :
+    (hX : IsSeparatedOver B S hS X.obj) :
     IsSeparatedOver B S hS (yoneda.obj V) :=
   isSeparatedOver_source_of_iso B S hS e
     (isSeparatedOver_underlying_diagonalComplement B S hS X U hX n hsep)
@@ -212,7 +215,7 @@ include U n hsep e in
 of `AlgebraicGeometry.Space.isSeparatedOver_actionQuotient_unconditional`, and the one input
 that the quotient `U_p = W_p/S_{p+1}` needed for its separatedness. -/
 theorem isSeparated_underlyingOver_diagonalComplementScheme
-    (hX : IsSeparatedOver B S hS X.1) :
+    (hX : IsSeparatedOver B S hS X.obj) :
     _root_.AlgebraicGeometry.IsSeparated (underlyingOver B hS V).hom :=
   isSeparated_underlyingOver_hom_of_isSeparatedOver B S hS V
     (isSeparatedOver_yoneda_diagonalComplementScheme B S hS X U n hsep V e hX)
@@ -231,7 +234,7 @@ nonidentity permutation fixes a point of `V` together with its residue field, by
 This is the clause "since `U` is separated, the schemes `W_p` are separated, hence `U_p` is
 separated" of [Stacks, Tag 072C], and one of the inputs the vanishing of [Stacks, Tag 072B]
 draws from separatedness of `X`. -/
-theorem isSeparatedOver_diagonalComplementQuotient (hX : IsSeparatedOver B S hS X.1) :
+theorem isSeparatedOver_diagonalComplementQuotient (hX : IsSeparatedOver B S hS X.obj) :
     IsSeparatedOver B S hS (diagonalComplementQuotient B S hS X U n hsep).obj :=
   have : _root_.AlgebraicGeometry.IsSeparated (underlyingOver B hS V).hom :=
     isSeparated_underlyingOver_diagonalComplementScheme B S hS X U n hsep V e hX

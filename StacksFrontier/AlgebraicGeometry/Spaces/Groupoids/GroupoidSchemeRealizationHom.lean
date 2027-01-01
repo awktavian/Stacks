@@ -60,7 +60,7 @@ theorem eq_identity_of_compose_self (G : GroupoidInFunctors D) (T : D) (x : G.Ev
     (e : G.arrows.obj T) (hs : G.source.app T e = x) (ht : G.target.app T e = x)
     (he : G.compose T e e (hs.trans ht.symm) = e) : e = G.identity T x := by
   let f : x ⟶ x := (G.evaluationArrowEquiv T x x).symm ⟨e, hs, ht⟩
-  have hf : (G.evaluationArrowEquiv T x x f).1 = e := by
+  have hf : (G.evaluationArrowEquiv T x x f).val = e := by
     simp [f]
   have hff : f ≫ f = f := by
     apply (G.evaluationArrowEquiv T x x).injective
@@ -190,8 +190,8 @@ noncomputable def realization :
         let K := (H.realization C hS hHU hHR hHP).toGroupoidInFunctors
         let L := (G.realization C hS hGU hGR hGP).toGroupoidInFunctors
         let e := L.identity T x
-        have hes : L.source.app T e = x := (L.evaluationArrowEquiv T x x (𝟙 x)).2.1
-        have het : L.target.app T e = x := (L.evaluationArrowEquiv T x x (𝟙 x)).2.2
+        have hes : L.source.app T e = x := (L.evaluationArrowEquiv T x x (𝟙 x)).property.1
+        have het : L.target.app T e = x := (L.evaluationArrowEquiv T x x (𝟙 x)).property.2
         have hee : L.compose T e e (hes.trans het.symm) = e := by
           have := L.evaluationArrowEquiv_comp T (𝟙 x) (𝟙 x)
           simp only [Category.comp_id] at this

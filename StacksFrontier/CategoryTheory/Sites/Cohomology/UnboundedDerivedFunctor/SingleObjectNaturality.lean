@@ -65,20 +65,6 @@ private lemma tail_assemble {C : Type*} [Category* C] {X₀ X₁ X₂ X₃ X₄ 
   subst ho hh hm hi
   simp [ht]
 
-/-- The component of a whiskered composite followed by a third isomorphism. -/
-private lemma isoWhiskerLeft_trans_trans_hom_app {C D E : Type*} [Category* C] [Category* D]
-    [Category* E] (G : C ⥤ D) {H₁ H₂ H₃ : D ⥤ E} {K : C ⥤ E} (I₁ : H₁ ≅ H₂) (I₂ : H₂ ≅ H₃)
-    (I₃ : G ⋙ H₃ ≅ K) (M : C) :
-    (G.isoWhiskerLeft (I₁ ≪≫ I₂) ≪≫ I₃).hom.app M =
-      I₁.hom.app (G.obj M) ≫ I₂.hom.app (G.obj M) ≫ I₃.hom.app M := by
-  simp
-
-/-- A composite ending in a composite of two isomorphisms. -/
-private lemma comp_comp_trans_hom {C : Type*} [Category* C] {X₀ X₁ X₂ X₃ X₄ : C} (a : X₀ ⟶ X₁)
-    (b : X₁ ⟶ X₂) (c : X₂ ≅ X₃) (d : X₃ ≅ X₄) (r : X₁ ⟶ X₄) (hr : r = b ≫ c.hom ≫ d.hom) :
-    a ≫ b ≫ (c ≪≫ d).hom = a ≫ r := by
-  simp [hr]
-
 omit [HasDerivedCategory A] [HasDerivedCategory B] in
 /-- The component at `M` of the inverse of `Stacks.DerivedIndexing.rightDerivedIsoRes F n` is the
 inverse of `Stacks.DerivedIndexing.extendMapHomologyIso F I n`, where `I` is the chosen injective
@@ -262,6 +248,7 @@ theorem homologyTotalRightDerivedSingleShiftIso_eq (M : A) (a m : ℤ) (n : ℕ)
     singleShiftCompDerivedCompHomologyIsoRightDerived, NatIso.trans_app,
     Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, Functor.comp_map]
   rw [CategoryTheory.Functor.map_comp, Category.assoc]
-  exact comp_comp_trans_hom _ _ _ _ _ (isoWhiskerLeft_trans_trans_hom_app _ _ _ _ M)
+  simp only [Functor.isoWhiskerLeft_hom, Functor.isoWhiskerRight_hom, Iso.trans_hom,
+    Functor.whiskerLeft_app, Functor.whiskerRight_app, NatTrans.comp_app, Category.assoc]
 
 end Stacks.DerivedFunctor

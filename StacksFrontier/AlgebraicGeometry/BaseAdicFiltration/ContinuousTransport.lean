@@ -48,7 +48,7 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.submoduleCompleteLat
 
 namespace Stacks.BaseAdicFiltration
 
-attribute [local instance] hasFiniteBiproducts_of_abelian
+attribute [local instance] CategoryTheory.Abelian.hasFiniteBiproducts
 
 variable {A : Type u} [CommRing A] {U : Scheme.{u}} (p : U ⟶ Spec (CommRingCat.of A))
   (I : Ideal A) (n : ℕ) (F : U.Modules) [F.IsQuasicoherent]

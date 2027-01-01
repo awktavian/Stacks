@@ -92,9 +92,10 @@ the nose.
 The coefficient module is the source's `𝒢 ⊗_O f^*𝒥`, with `f^*𝒥` the `O`-module
 `Deformation.ToposThickening.basePullbackIdeal`. Stacks 08MQ, and so
 `Deformation.ToposThickening.IsIdealProductTensorIso`, identifies the ideal product with the
-other order `f^*𝒥 ⊗_O 𝒢`, which is how
-`Deformation.ToposThickening.moduleMapLift_torsor_of_isFlat` states Stacks 08MR; the two are
-exchanged by the symmetry
+other order `f^*𝒥 ⊗_O 𝒢`, which is the coefficient module of
+`Deformation.ToposThickening.moduleMapLift_torsor_of_isFlat` (Stacks 08MR itself, with the
+source's order and action, is `Deformation.ToposThickening.exists_addTorsor_moduleMapLift`); the
+two orders are exchanged by the symmetry
 `Stacks.SheafOfModules.FlatSquareZero.tensorLeftIsoTensorRight` of the sheaf tensor product.
 The Ext group is taken in the `O`-modules on `Sh(C)`, which is where the source takes it.
 
@@ -230,7 +231,7 @@ theorem pullback_retraction_iff {S : ShortComplex D} (hS : S.ShortExact) {F : D}
   · rintro ⟨r, hr⟩
     change l ≫ r = 𝟙 _ at hr
     obtain ⟨t, ht⟩ := hP.exact.desc' (s - r ≫ S.f) (by
-      show l ≫ (s - r ≫ S.f) = 0
+      change l ≫ (s - r ≫ S.f) = 0
       rw [Preadditive.comp_sub, hls, ← Category.assoc, hr, Category.id_comp, sub_self])
     change p ≫ t = s - r ≫ S.f at ht
     refine ⟨t, ?_⟩
@@ -242,7 +243,7 @@ theorem pullback_retraction_iff {S : ShortComplex D} (hS : S.ShortExact) {F : D}
       rw [Preadditive.sub_comp, Category.assoc, ht, hps, sub_self])
     refine ⟨r, ?_⟩
     apply (cancel_mono S.f).1
-    show (l ≫ r) ≫ S.f = _
+    change (l ≫ r) ≫ S.f = _
     rw [Category.assoc, hr, Preadditive.comp_sub, hls, ← Category.assoc,
       hlp, zero_comp, sub_zero, Category.id_comp]
 
@@ -290,12 +291,12 @@ end Generic
 
 section IdealAction
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.SheafOfModules.FlatSquareZero (multiplicationMap multiplicationMap_natural ringMap)
 
 attribute [local instance] Stacks.SheafOfModules.TensorColimits.tensorLeft_preservesColimits
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -420,11 +421,11 @@ end IdealAction
 
 section Relative
 
-open AlgebraicGeometry (RingedTopos RingedToposHom ClosedRingedImmersion)
+open AlgebraicGeometry (RingedSite RingedToposHom ClosedRingedImmersion)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

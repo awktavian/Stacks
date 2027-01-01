@@ -56,16 +56,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 morphism of algebraic spaces and let `M` be an invertible `𝒪_Z`-module ample relative to
 `π : Z ⟶ Y`. Then the pullback `h^* M` is ample relative to `h ≫ π`. -/
 theorem isRelativelyAmple_comp_of_isAffineHom {X Z Y : AlgebraicSpaces B S hS} (h : X ⟶ Z)
-    (π : Z ⟶ Y) (hh : IsAffineHom B S hS h.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
-    (hMinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).property M)
+    (π : Z ⟶ Y) (hh : IsAffineHom B S hS h.hom) (M : Modules.{u, u} B S hS Z.obj Z.property)
+    (hMinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Z.obj Z.property).O)).property M)
     (hM : IsRelativelyAmple B S hS π M) :
     IsRelativelyAmple B S hS (h ≫ π) ((modulePullback B S hS h).obj M) := by
-  obtain ⟨hrep, haff⟩ := presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS X.2 Z.2 hh
+  obtain ⟨hrep, haff⟩ :=
+    presheaf_isAffineHom_of_isAffineHom_of_isAlgebraicSpace B S hS X.property Z.property hh
   refine ⟨MorphismProperty.comp_mem _ _ _ hrep hM.1, fun T U g p q hsq => ?_⟩
   -- the scheme `W` representing `Z ×_Y T`
   let W := hM.1.pullback g
-  let pZ : yoneda.obj W ⟶ Z.1 := hM.1.fst g
+  let pZ : yoneda.obj W ⟶ Z.obj := hM.1.fst g
   let qZ : W ⟶ T := hM.1.snd g
   have hsqZ : IsPullback pZ (yoneda.map qZ) π.hom g := hM.1.isPullback g
   -- the induced morphism `U ⟶ W`
@@ -104,10 +106,11 @@ theorem isRelativelyAmple_comp_of_isAffineHom {X Z Y : AlgebraicSpaces B S hS} (
 let `L` be an `𝒪_X`-module isomorphic to `h^* M`. Then `L` is ample relative to `f'`. -/
 theorem isRelativelyAmple_of_isAffineHom_of_comp_eq {X Z Y : AlgebraicSpaces B S hS}
     {f' : X ⟶ Y} (h : X ⟶ Z) (π : Z ⟶ Y) (hfac : h ≫ π = f') (hh : IsAffineHom B S hS h.hom)
-    (M : Modules.{u, u} B S hS Z.1 Z.2)
-    (hMinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).property M)
-    (hM : IsRelativelyAmple B S hS π M) {L : Modules.{u, u} B S hS X.1 X.2}
+    (M : Modules.{u, u} B S hS Z.obj Z.property)
+    (hMinv : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Z.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Z.obj Z.property).O)).property M)
+    (hM : IsRelativelyAmple B S hS π M) {L : Modules.{u, u} B S hS X.obj X.property}
     (e : L ≅ (modulePullback B S hS h).obj M) :
     IsRelativelyAmple B S hS f' L := by
   subst hfac

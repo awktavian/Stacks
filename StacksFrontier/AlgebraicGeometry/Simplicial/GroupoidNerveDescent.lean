@@ -363,6 +363,19 @@ theorem zariskiModuleFamily_eqToHom {l m : SimplexCategory} {k k' : l ⟶ m} (h 
   subst h
   simp [Scheme.Modules.pullbackCongr]
 
+/-- The transport along an equality `a ≫ b = a' ≫ b'` of composite simplex maps in the family of
+modules on the degrees of a simplicial scheme is the comparison of pullbacks along the equal
+morphisms of schemes, whatever proof `q` of their equality the comparison is written with.
+Stated at composites so that it matches the statements below syntactically (see the note before
+`comp_comp_comp_eq_of_eq`). -/
+theorem zariskiModuleFamily_eqToHom_comp {l m n : SimplexCategory} {a a' : l ⟶ m}
+    {b b' : m ⟶ n} (h : a ≫ b = a' ≫ b') (F : (X.obj (op l)).Modules)
+    (p : ((zariskiModuleFamily X).map (a ≫ b)).obj F =
+      ((zariskiModuleFamily X).map (a' ≫ b')).obj F)
+    (q : X.map (a ≫ b).op = X.map (a' ≫ b').op) :
+    eqToHom p = (Scheme.Modules.pullbackCongr q).hom.app F :=
+  zariskiModuleFamily_eqToHom X h F p
+
 section CocycleAt
 
 variable {o₀ o₁ o₂ : SimplexCategory} (a₀ a₁ : o₀ ⟶ o₁) (b₀ b₁ b₂ : o₁ ⟶ o₂)
@@ -370,6 +383,67 @@ variable {o₀ o₁ o₂ : SimplexCategory} (a₀ a₁ : o₀ ⟶ o₁) (b₀ b�
     (F : (X.obj (op o₀)).Modules)
     (α : (Scheme.Modules.pullback (X.map a₁.op)).obj F ⟶
       (Scheme.Modules.pullback (X.map a₀.op)).obj F)
+
+/-! The composites below exist in two spellings: in the family of modules on the degrees of `X`,
+and in the categories of modules on the schemes `X_n`. The two are definitionally equal, but the
+kernel compares such composites by unfolding the composition and then its factors, here
+comparisons of pullbacks built from `eqToIso`, which is expensive. The two lemmas below make the
+comparison on variables, where it is cheap. Their objects are written with the composites
+`a ≫ b`, exactly as in the statements they serve: for a variable `k : l ⟶ m`, `k.op` is
+elaborated through the instance `ReflQuiver.toQuiver`, while `(a ≫ b).op` goes through
+`CategoryStruct.toQuiver`, so a lemma stated for `k` would not match those statements
+syntactically and the kernel would be back to unfolding. -/
+
+/-- A composite `x₁ ≫ x₂ ≫ x₃ ≫ Z` in the family of modules on the degrees of a simplicial scheme
+is the composite `y₁ ≫ y₂ ≫ y₃ ≫ Z` of modules on `X_{o₂}`, when `xᵢ = yᵢ`. -/
+private theorem comp_comp_comp_eq_of_eq
+    {x₁ : ((zariskiModuleFamily X).map (a₁ ≫ b₁)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₁ ≫ b₂)).obj F}
+    {x₂ : ((zariskiModuleFamily X).map (a₁ ≫ b₂)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₀ ≫ b₂)).obj F}
+    {x₃ : ((zariskiModuleFamily X).map (a₀ ≫ b₂)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₁ ≫ b₀)).obj F}
+    {y₁ : (Scheme.Modules.pullback (X.map (a₁ ≫ b₁).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₁ ≫ b₂).op)).obj F}
+    {y₂ : (Scheme.Modules.pullback (X.map (a₁ ≫ b₂).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₀ ≫ b₂).op)).obj F}
+    {y₃ : (Scheme.Modules.pullback (X.map (a₀ ≫ b₂).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₁ ≫ b₀).op)).obj F}
+    (h₁ : x₁ = y₁) (h₂ : x₂ = y₂) (h₃ : x₃ = y₃)
+    (Z : ((zariskiModuleFamily X).map (a₁ ≫ b₀)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₀ ≫ b₁)).obj F) :
+    x₁ ≫ x₂ ≫ x₃ ≫ Z = y₁ ≫ y₂ ≫ y₃ ≫ Z := by
+  subst h₁ h₂ h₃
+  rfl
+
+/-- A composite of five morphisms in the family of modules on the degrees of a simplicial scheme,
+along the faces of the reindexed cocycle condition, is the composite of five morphisms of modules
+on `X_{o₂}`, when they agree one by one. -/
+private theorem comp_comp_comp_comp_eq_of_eq
+    {x₁ : ((zariskiModuleFamily X).map (a₁ ≫ b₁)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₁ ≫ b₂)).obj F}
+    {x₂ : ((zariskiModuleFamily X).map (a₁ ≫ b₂)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₀ ≫ b₂)).obj F}
+    {x₃ : ((zariskiModuleFamily X).map (a₀ ≫ b₂)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₁ ≫ b₀)).obj F}
+    {x₄ : ((zariskiModuleFamily X).map (a₁ ≫ b₀)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₀ ≫ b₀)).obj F}
+    {x₅ : ((zariskiModuleFamily X).map (a₀ ≫ b₀)).obj F ⟶
+      ((zariskiModuleFamily X).map (a₀ ≫ b₁)).obj F}
+    {y₁ : (Scheme.Modules.pullback (X.map (a₁ ≫ b₁).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₁ ≫ b₂).op)).obj F}
+    {y₂ : (Scheme.Modules.pullback (X.map (a₁ ≫ b₂).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₀ ≫ b₂).op)).obj F}
+    {y₃ : (Scheme.Modules.pullback (X.map (a₀ ≫ b₂).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₁ ≫ b₀).op)).obj F}
+    {y₄ : (Scheme.Modules.pullback (X.map (a₁ ≫ b₀).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₀ ≫ b₀).op)).obj F}
+    {y₅ : (Scheme.Modules.pullback (X.map (a₀ ≫ b₀).op)).obj F ⟶
+      (Scheme.Modules.pullback (X.map (a₀ ≫ b₁).op)).obj F}
+    (h₁ : x₁ = y₁) (h₂ : x₂ = y₂) (h₃ : x₃ = y₃) (h₄ : x₄ = y₄) (h₅ : x₅ = y₅) :
+    x₁ ≫ x₂ ≫ x₃ ≫ x₄ ≫ x₅ = y₁ ≫ y₂ ≫ y₃ ≫ y₄ ≫ y₅ := by
+  subst h₁ h₂ h₃ h₄ h₅
+  rfl
 
 /-- The last two steps of the reindexed cocycle condition of the family of modules on the degrees
 of a simplicial scheme, read as morphisms of modules. -/
@@ -402,11 +476,9 @@ theorem eqToHom_comp_zariskiModuleFamily_reindexP_comp
         reindexHom (X.map b₂.op) α ≫
         (Scheme.Modules.pullbackCongr (map_op_comp_map_op X a₀ b₂)).hom.app F) ≫
       (Scheme.Modules.pullbackCongr (show X.map (a₀ ≫ b₂).op = X.map (a₁ ≫ b₀).op by
-          rw [e₂₀])).hom.app F ≫ Z := by
-  rewrite [zariskiModuleFamily_reindexP, zariskiModuleFamily_eqToHom,
-    zariskiModuleFamily_eqToHom]
-  · rfl
-  all_goals first | exact e₂₁ | exact e₂₀
+          rw [e₂₀])).hom.app F ≫ Z :=
+  comp_comp_comp_eq_of_eq X a₀ a₁ b₀ b₁ b₂ F (zariskiModuleFamily_eqToHom_comp X e₂₁ F _ _)
+    (zariskiModuleFamily_reindexP X a₁ a₀ b₂ α) (zariskiModuleFamily_eqToHom_comp X e₂₀ F _ _) Z
 
 /-- The reindexed cocycle condition of the family of modules on the degrees of a simplicial scheme,
 with its right-hand side read as a composite of morphisms of modules. -/
@@ -426,8 +498,10 @@ theorem isReindexCocycleAt_iff_eq :
       (Scheme.Modules.pullbackCongr (show X.map (a₀ ≫ b₀).op = X.map (a₀ ≫ b₁).op by
           rw [e₀₁])).hom.app F := by
   unfold SimplicialPseudoFamily.IsReindexCocycleAt
-  rw [zariskiModuleFamily_reindexP_comp_eqToHom X a₀ a₁ b₀ b₁ e₀₁ F α,
-    eqToHom_comp_zariskiModuleFamily_reindexP_comp X a₀ a₁ b₀ b₁ b₂ e₂₁ e₂₀ F α]
+  exact Iff.of_eq (congrArg (_ = ·) (comp_comp_comp_comp_eq_of_eq X a₀ a₁ b₀ b₁ b₂ F
+    (zariskiModuleFamily_eqToHom_comp X e₂₁ F _ _) (zariskiModuleFamily_reindexP X a₁ a₀ b₂ α)
+    (zariskiModuleFamily_eqToHom_comp X e₂₀ F _ _) (zariskiModuleFamily_reindexP X a₁ a₀ b₀ α)
+    (zariskiModuleFamily_eqToHom_comp X e₀₁ F _ _)))
 
 /-- **The reindexed cocycle condition of the family of modules on the degrees of a simplicial
 scheme is the reindexed cocycle condition of modules**, at arbitrary faces. -/

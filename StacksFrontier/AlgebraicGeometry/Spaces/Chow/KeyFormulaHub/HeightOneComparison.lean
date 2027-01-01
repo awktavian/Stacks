@@ -73,41 +73,41 @@ abbrev heightOnePrimeOfIdeal : HeightOnePrime ((chartScheme V).presheaf.stalk w)
 point `q` cut out by `𝔮`, followed by the canonical map of Stacks 05VP at the geometric point
 `AlgebraicGeometry.Space.chartGeometricPointAt` over `q`. -/
 def heightOnePrimeToEtaleLocalRing :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
-    Localization.AtPrime 𝔮.1 →+* (etaleLocalRing B S hS X
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
+    Localization.AtPrime 𝔮.val →+* (etaleLocalRing B S hS X
       (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)) :
         Type (u + 1)) :=
-  letI : 𝔮.1.IsPrime := 𝔮.2.1
+  letI : 𝔮.val.IsPrime := 𝔮.property.1
   (chartStalkAtToEtaleLocalRing B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)).comp
     (stalkLocalizationAtPrimeEquiv w 𝔮).toRingHom
 
 /-- On `A` the map `A_𝔮 → 𝒪_{X, x̄}` is the germ at `x̄` after the specialization of germs from
 `w` to `q`. -/
 theorem heightOnePrimeToEtaleLocalRing_algebraMap (a : (chartScheme V).presheaf.stalk w) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
-        (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.1) a) =
+        (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.val) a) =
       chartStalkAtToEtaleLocalRing B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)
         (((chartScheme V).presheaf.stalkSpecializes
           (specializes_intermediatePointOfHeightOnePrime w 𝔮)).hom a) := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   exact congrArg (chartStalkAtToEtaleLocalRing B S hS hX V
     (intermediatePointOfHeightOnePrime w 𝔮)) (stalkLocalizationAtPrimeEquiv_algebraMap w 𝔮 a)
 
 /-- The map `A_𝔮 → 𝒪_{X, x̄}` is flat. -/
 theorem flat_heightOnePrimeToEtaleLocalRing :
     (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).Flat :=
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   RingHom.Flat.comp (RingHom.Flat.of_bijective (stalkLocalizationAtPrimeEquiv w 𝔮).bijective)
     (flat_chartStalkToEtaleLocalRing B S hS hX _ _)
 
 /-- The map `A_𝔮 → 𝒪_{X, x̄}` is a local homomorphism. -/
 theorem isLocalHom_heightOnePrimeToEtaleLocalRing :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     letI := isLocalRing_etaleLocalRing B S hS X hX
       (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮))
     IsLocalHom (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮) := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   let := isLocalRing_etaleLocalRing B S hS X hX
     (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮))
   have : IsLocalHom (chartStalkAtToEtaleLocalRing B S hS hX V
@@ -122,14 +122,15 @@ theorem isLocalHom_heightOnePrimeToEtaleLocalRing :
 /-- The map `A_𝔮 → 𝒪_{X, x̄}` extends the maximal ideal of `A_𝔮` to the maximal ideal of
 `𝒪_{X, x̄}`. -/
 theorem map_maximalIdeal_heightOnePrimeToEtaleLocalRing :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
     letI := isLocalRing_etaleLocalRing B S hS X hX
       (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮))
-    (maximalIdeal (Localization.AtPrime 𝔮.1)).map (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮) =
+    (maximalIdeal (Localization.AtPrime 𝔮.val)).map (heightOnePrimeToEtaleLocalRing B S hS
+        hX V w 𝔮) =
       maximalIdeal (etaleLocalRing B S hS X
         (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)) :
           Type (u + 1)) := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   let := isLocalRing_etaleLocalRing B S hS X hX
     (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮))
   rw [heightOnePrimeToEtaleLocalRing, ← Ideal.map_map,
@@ -140,7 +141,7 @@ theorem map_maximalIdeal_heightOnePrimeToEtaleLocalRing :
 /-- The map `A_𝔮 → 𝒪_{X, x̄}` is faithfully flat, being flat and local. -/
 theorem faithfullyFlat_heightOnePrimeToEtaleLocalRing :
     (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).FaithfullyFlat := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   let := isLocalRing_etaleLocalRing B S hS X hX
     (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮))
   let := (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).toAlgebra
@@ -150,28 +151,28 @@ theorem faithfullyFlat_heightOnePrimeToEtaleLocalRing :
 
 /-- `A_𝔮` has Krull dimension one. -/
 theorem ringKrullDim_localization_heightOnePrimeOfIdeal :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
-    ringKrullDim (Localization.AtPrime 𝔮.1) = 1 :=
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
+    ringKrullDim (Localization.AtPrime 𝔮.val) = 1 :=
   ringKrullDim_localization_heightOnePrime (heightOnePrimeOfIdeal B S hS V w 𝔮)
 
 /-- The map `A_𝔮 → 𝒪_{X, x̄}` carries nonzerodivisors to nonzerodivisors. -/
 theorem heightOnePrimeToEtaleLocalRing_nonZeroDivisors_le :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
-    (Localization.AtPrime 𝔮.1)⁰ ≤ ((etaleLocalRing B S hS X
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
+    (Localization.AtPrime 𝔮.val)⁰ ≤ ((etaleLocalRing B S hS X
       (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)) :
         Type (u + 1))⁰).comap (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮) := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   let := (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).toAlgebra
   have : Module.Flat _ _ := flat_heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
   exact fun _ hb ↦ mem_nonZeroDivisors_algebraMap_of_flat hb
 
 /-- The map `Q(A_𝔮) → Q(𝒪_{X, x̄})` induced by `A_𝔮 → 𝒪_{X, x̄}`. -/
 abbrev heightOnePrimeToEtaleFractionRing :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
-    FractionRing (Localization.AtPrime 𝔮.1) →+* FractionRing (etaleLocalRing B S hS X
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
+    FractionRing (Localization.AtPrime 𝔮.val) →+* FractionRing (etaleLocalRing B S hS X
       (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)) :
         Type (u + 1)) :=
-  letI : 𝔮.1.IsPrime := 𝔮.2.1
+  letI : 𝔮.val.IsPrime := 𝔮.property.1
   IsLocalization.map _ (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮)
     (heightOnePrimeToEtaleLocalRing_nonZeroDivisors_le B S hS hX V w 𝔮)
 
@@ -192,7 +193,7 @@ theorem affineChartMeromorphicToEtaleFractionRing_eq_heightOneFractionMap
         (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)
           (chartPointMeromorphicMap B S hS ⟨X, hX⟩ V hV
             (isFractionRing_meromorphicFunctionSheaf_obj B S hS ⟨X, hX⟩ hwa hfin V hV) w c)) := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   let := chartMeromorphicFunctionAlgebra B S hS ⟨X, hX⟩ V
   have := isFractionRing_meromorphicFunctionSheaf_obj B S hS ⟨X, hX⟩ hwa hfin V hV
   refine RingHom.congr_fun (IsLocalization.ringHom_ext ((structurePresheaf B S hS X).obj (op V))⁰
@@ -206,7 +207,7 @@ theorem affineChartMeromorphicToEtaleFractionRing_eq_heightOneFractionMap
           (isFractionRing_meromorphicFunctionSheaf_obj B S hS ⟨X, hX⟩ hwa hfin V hV) w))
     (RingHom.ext fun s ↦ ?_)) c
   have h5 : heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
-      (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.1)
+      (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.val)
         ((chartScheme V).presheaf.germ ⊤ w trivial s)) =
       etaleLocalRingGerm B S hS X _
         (op (chartNeighborhoodAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮))) s := by
@@ -224,11 +225,11 @@ theorem affineChartMeromorphicToEtaleFractionRing_eq_heightOneFractionMap
   have h3 := heightOneFractionMap_algebraMap (heightOnePrimeOfIdeal B S hS V w 𝔮)
     ((chartScheme V).presheaf.germ ⊤ w trivial s)
   have h4 : heightOnePrimeToEtaleFractionRing B S hS hX V w 𝔮
-      (algebraMap (Localization.AtPrime 𝔮.1) (FractionRing (Localization.AtPrime 𝔮.1))
-        (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.1)
+      (algebraMap (Localization.AtPrime 𝔮.val) (FractionRing (Localization.AtPrime 𝔮.val))
+        (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.val)
           ((chartScheme V).presheaf.germ ⊤ w trivial s))) =
       algebraMap _ _ (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
-        (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.1)
+        (algebraMap ((chartScheme V).presheaf.stalk w) (Localization.AtPrime 𝔮.val)
           ((chartScheme V).presheaf.germ ⊤ w trivial s))) :=
     IsLocalization.map_eq _ _
   refine h1.trans (Eq.trans ?_ (congrArg (fun z ↦ heightOnePrimeToEtaleFractionRing B S hS hX V w 𝔮
@@ -242,16 +243,16 @@ theorem affineChartMeromorphicToEtaleFractionRing_eq_heightOneFractionMap
 a unit of `𝒪_{X, x̄}` is the image of a unit of `A_𝔮`: the map `A_𝔮 → 𝒪_{X, x̄}` is faithfully
 flat. -/
 theorem exists_isUnit_eq_algebraMap_of_heightOnePrimeFractionMap_eq
-    {x : letI : 𝔮.1.IsPrime := 𝔮.2.1; FractionRing (Localization.AtPrime 𝔮.1)}
+    {x : letI : 𝔮.val.IsPrime := 𝔮.property.1; FractionRing (Localization.AtPrime 𝔮.val)}
     {r : (etaleLocalRing B S hS X
       (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)) :
         Type (u + 1))} (hr : IsUnit r)
     (hx : heightOnePrimeToEtaleFractionRing B S hS hX V w 𝔮 x = algebraMap _ _ r) :
-    letI : 𝔮.1.IsPrime := 𝔮.2.1
-    ∃ a : Localization.AtPrime 𝔮.1, IsUnit a ∧ x = algebraMap _ _ a := by
-  let : 𝔮.1.IsPrime := 𝔮.2.1
+    letI : 𝔮.val.IsPrime := 𝔮.property.1
+    ∃ a : Localization.AtPrime 𝔮.val, IsUnit a ∧ x = algebraMap _ _ a := by
+  let : 𝔮.val.IsPrime := 𝔮.property.1
   let := (heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮).toAlgebra
-  have : Module.FaithfullyFlat (Localization.AtPrime 𝔮.1) (etaleLocalRing B S hS X
+  have : Module.FaithfullyFlat (Localization.AtPrime 𝔮.val) (etaleLocalRing B S hS X
       (chartGeometricPointAt B S hS hX V (intermediatePointOfHeightOnePrime w 𝔮)) :
         Type (u + 1)) :=
     faithfullyFlat_heightOnePrimeToEtaleLocalRing B S hS hX V w 𝔮
@@ -268,44 +269,44 @@ vanishing along `A / 𝔮` is zero. -/
 theorem heightOneOrd_tameSymbol_eq_zero_of_isUnit
     (hdim : ringKrullDim ((chartScheme V).presheaf.stalk w) = 2)
     (f g : (FractionRing ((chartScheme V).presheaf.stalk w))ˣ)
-    (hf : ∃ a : (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)ˣ,
+    (hf : ∃ a : (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)ˣ,
       heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮) f = algebraMap _ _
-        (a : Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
-    (hg : ∃ b : (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)ˣ,
+        (a : Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
+    (hg : ∃ b : (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)ˣ,
       heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮) g = algebraMap _ _
-        (b : Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal)) :
+        (b : Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal)) :
     heightOneOrd hdim (heightOnePrimeOfIdeal B S hS V w 𝔮)
       (tameSymbolOfKrullDimOne (ringKrullDim_localization_heightOnePrime
           (heightOnePrimeOfIdeal B S hS V w 𝔮))
-        (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).1.asIdeal))
+        (FractionRing (Localization.AtPrime (heightOnePrimeOfIdeal B S hS V w 𝔮).val.asIdeal))
         (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom f)
         (Units.map (heightOneFractionMap (heightOnePrimeOfIdeal B S hS V w 𝔮)).toMonoidHom g)) = 0
             := by
   set p := heightOnePrimeOfIdeal B S hS V w 𝔮
   set hd := ringKrullDim_localization_heightOnePrime p
   have := krullDimLE_one_of_ringKrullDim_eq_one hd
-  have : Nontrivial (Localization.AtPrime p.1.asIdeal) := by
+  have : Nontrivial (Localization.AtPrime p.val.asIdeal) := by
     rw [← zero_le_ringKrullDim_iff_nontrivial, hd]
     norm_num
   obtain ⟨a, ha⟩ := hf
   obtain ⟨b, hb⟩ := hg
   have hfa : Units.map (heightOneFractionMap p).toMonoidHom f =
-      Units.map (algebraMap (Localization.AtPrime p.1.asIdeal)
-        (FractionRing (Localization.AtPrime p.1.asIdeal))).toMonoidHom a :=
+      Units.map (algebraMap (Localization.AtPrime p.val.asIdeal)
+        (FractionRing (Localization.AtPrime p.val.asIdeal))).toMonoidHom a :=
     Units.ext ha
-  have hsymb : tameSymbolOfKrullDimOne hd (FractionRing (Localization.AtPrime p.1.asIdeal))
+  have hsymb : tameSymbolOfKrullDimOne hd (FractionRing (Localization.AtPrime p.val.asIdeal))
       (Units.map (heightOneFractionMap p).toMonoidHom f)
       (Units.map (heightOneFractionMap p).toMonoidHom g) = 1 := by
     rw [hfa]
     refine (RegularTameSymbol.extend_unit_left (regularTameSymbolOfKrullDimOne hd) _ a _).trans ?_
-    have hord : Ring.ordTotalFracInt (Localization.AtPrime p.1.asIdeal)
+    have hord : Ring.ordTotalFracInt (Localization.AtPrime p.val.asIdeal)
         ((Units.map (heightOneFractionMap p).toMonoidHom g :
-          (FractionRing (Localization.AtPrime p.1.asIdeal))ˣ) :
-            FractionRing (Localization.AtPrime p.1.asIdeal)) (Units.isUnit _) = 0 := by
+          (FractionRing (Localization.AtPrime p.val.asIdeal))ˣ) :
+            FractionRing (Localization.AtPrime p.val.asIdeal)) (Units.isUnit _) = 0 := by
       have hgv : ((Units.map (heightOneFractionMap p).toMonoidHom g :
-          (FractionRing (Localization.AtPrime p.1.asIdeal))ˣ) :
-            FractionRing (Localization.AtPrime p.1.asIdeal)) =
-          algebraMap _ _ (b : Localization.AtPrime p.1.asIdeal) := hb
+          (FractionRing (Localization.AtPrime p.val.asIdeal))ˣ) :
+            FractionRing (Localization.AtPrime p.val.asIdeal)) =
+          algebraMap _ _ (b : Localization.AtPrime p.val.asIdeal) := hb
       rw [Ring.ordTotalFracInt_congr _ (Units.isUnit _) (hgv ▸ Units.isUnit _) hgv]
       exact Ring.ordTotalFracInt_algebraMap_of_isUnit b.isUnit _
     rw [hord, zpow_zero]

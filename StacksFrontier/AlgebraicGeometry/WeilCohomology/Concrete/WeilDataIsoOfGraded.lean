@@ -103,8 +103,8 @@ theorem coe_cycleClassCoord_intersection (hCc : W.CycleClassMul)
 theorem pull_fst_mul_pull_snd_mem {X Y : (SmoothProjectiveScheme k).FullSubcategory} {d e : ℕ}
     (a : W.grade X (2 * (d : ℤ))) (b : W.grade Y (2 * (e : ℤ))) :
     W.pull (fst X Y) a * W.pull (snd X Y) b ∈ W.grade (prod X Y) (2 * ((d + e : ℕ) : ℤ)) := by
-  have h := SetLike.GradedMul.mul_mem (W.pull_grade (fst X Y) _ _ a.2)
-    (W.pull_grade (snd X Y) _ _ b.2)
+  have h := SetLike.GradedMul.mul_mem (W.pull_grade (fst X Y) _ _ a.property)
+    (W.pull_grade (snd X Y) _ _ b.property)
   rwa [show 2 * (d : ℤ) + 2 * (e : ℤ) = 2 * ((d + e : ℕ) : ℤ) by push_cast; ring] at h
 
 /-- Axiom (B)(b) in coordinates, on the component `H^{2d}(X) ⊗ H^{2e}(Y)`. -/
@@ -146,7 +146,8 @@ structure GradedIso (W W' : WeilData k F) where
   /-- They commute with cup products. -/
   e_mul : ∀ (X : (SmoothProjectiveScheme k).FullSubcategory) (i j : ℤ) (a : W.grade X i)
     (b : W.grade X j),
-    (e X (i + j) ⟨a * b, SetLike.GradedMul.mul_mem a.2 b.2⟩ : W'.H X) = e X i a * e X j b
+    (e X (i + j) ⟨a * b, SetLike.GradedMul.mul_mem a.property b.property⟩ : W'.H
+        X) = e X i a * e X j b
   /-- They send `1` to `1`. -/
   e_one : ∀ X, (e X 0 ⟨1, SetLike.GradedOne.one_mem⟩ : W'.H X) = 1
 
@@ -176,7 +177,7 @@ theorem coe_e_of_coe_eq_mul (X : (SmoothProjectiveScheme k).FullSubcategory) {i 
     (hx : (x : W.H X) = y * z) :
     (Θ.e X n x : W'.H X) = Θ.e X i y * Θ.e X j z := by
   subst h
-  have : x = ⟨y * z, SetLike.GradedMul.mul_mem y.2 z.2⟩ := Subtype.ext hx
+  have : x = ⟨y * z, SetLike.GradedMul.mul_mem y.property z.property⟩ := Subtype.ext hx
   rw [this]
   exact Θ.e_mul X i j y z
 
@@ -199,8 +200,9 @@ def toIso (t : W.tate ≃ₗ[F] W'.tate) : Iso W W' where
     | zero => simp
     | add a b ha hb => simp only [map_add, ha, hb]
     | homogeneous ha =>
-      rw [Θ.algEquiv_apply_of_mem X (W.pull_grade f _ _ ha.2), Θ.algEquiv_apply_of_mem Y ha.2]
-      exact congrArg Subtype.val (Θ.e_pull f _ ⟨_, ha.2⟩)
+      rw [Θ.algEquiv_apply_of_mem X (W.pull_grade f _ _ ha.property),
+          Θ.algEquiv_apply_of_mem Y ha.property]
+      exact congrArg Subtype.val (Θ.e_pull f _ ⟨_, ha.property⟩)
 
 /-- The isomorphism of Tate lines of `Θ.toIso t` is `t`. -/
 @[simp]
@@ -211,7 +213,7 @@ theorem toIso_tateEquiv (t : W.tate ≃ₗ[F] W'.tate) : (Θ.toIso t).tateEquiv 
 theorem gradeEquiv_toIso (t : W.tate ≃ₗ[F] W'.tate) (X : (SmoothProjectiveScheme k).FullSubcategory)
     (n : ℤ) :
     (Θ.toIso t).gradeEquiv X n = Θ.e X n :=
-  LinearEquiv.ext fun a ↦ Subtype.ext (Θ.algEquiv_apply_of_mem X a.2)
+  LinearEquiv.ext fun a ↦ Subtype.ext (Θ.algEquiv_apply_of_mem X a.property)
 
 /-- **Compatibility with the operations `a ↦ (∫_X a) γ(β)`**, in coordinates: for `X` nonempty
 equidimensional of dimension `d`, `Y` nonempty equidimensional, `β ∈ CH^d(Y)` and `a ∈ H^{2d}(X)`,
@@ -237,7 +239,7 @@ theorem coe_cycleClassCoord_intersection_gysin (hC : W.CycleClassPullback) (hCc 
         (prod Q P).obj.hom d 1 (codimensionGysin _ _ (Over.w (fst Q P).hom) d e)
         (codimensionGysin _ _ (Over.w (snd Q P).hom) 1 p)) : W.H (prod Q P)) =
       W.pull (fst Q P) (W.cycleClassCoord Q d e) * W.pull (snd Q P) (W.cycleClassCoord P 1 p) := by
-  show ((W.cycleClassCoord (prod Q P) ((d : ℤ) + 1) (codimensionIntersectionProduct k
+  change ((W.cycleClassCoord (prod Q P) ((d : ℤ) + 1) (codimensionIntersectionProduct k
     (prod Q P).obj.hom d 1 _ _) : W.grade (prod Q P) (2 * ((d : ℤ) + 1))) : W.H (prod Q P)) = _
   rw [coe_cycleClassCoord_intersection W hCc, cycleClassCoord_codimensionGysin W hC,
     cycleClassCoord_codimensionGysin W hC]
@@ -414,11 +416,11 @@ theorem isIsomorphic [CharZero F] (hB : W.Kunneth) (hB' : W'.Kunneth) (hA' : W'.
     rw [key]
     rcases le_or_gt 0 i with hi | hi
     · obtain ⟨n, rfl⟩ := Int.eq_ofNat_of_zero_le hi
-      show W'.cycleClassCoord X n α = _ • Θ.e X (2 * (n : ℤ)) (W.cycleClassCoord X n α)
+      change W'.cycleClassCoord X n α = _ • Θ.e X (2 * (n : ℤ)) (W.cycleClassCoord X n α)
       rw [e_cycleClassCoord hΘ hpW hpW' hBa hCa hCc hCd hBa' hCa' hCc' hCd' hB hB' hA' hC' X n α,
         smul_smul, hcancel, one_smul]
     · rw [codimensionChowGroup_eq_zero_of_neg X hi α]
-      simp
+      simp [-map_zero, LinearEquiv.map_zero, AddMonoidHom.map_zero]
   · rw [trace_eq_traceCoord, trace_eq_traceCoord, key, map_smul,
       traceCoord_e hΘ hpW hpW' hBa hCa hCc hCd hBa' hCa' hCc' hCd' hB hB' X d hX, smul_eq_mul,
       ← mul_assoc, hcancel, one_mul]

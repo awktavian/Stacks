@@ -181,7 +181,6 @@ theorem length_stalk_torSheaf_eq_length_tor_stalk (X : Scheme.{u}) (F G : X.Modu
       Module.length (X.presheaf.stalk x)
         (((Tor (ModuleCat.{u} (X.presheaf.stalk x)) p).obj (stalkModuleCat X F x)).obj
           (stalkModuleCat X G x)) := by
-  let _ := StacksDraft.StalkTensor.commRing_stalk_ringSheaf X.sheaf x
   refine Eq.trans (length_stalkFunctor_obj_eq X (torSheaf X F G p) x).symm ?_
   refine Eq.trans (@LinearEquiv.length_eq _ _ _ _ _ _ _ (ModuleCat.isModule _)
     (torSheafStalkIso X F G p x).toLinearEquiv) ?_

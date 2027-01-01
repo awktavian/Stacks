@@ -186,7 +186,7 @@ theorem prop_representingMap_twoFibreProductFst_of_etaleSmoothDiagram
   classical
   obtain ⟨U, V, hU, hV, a, b, h, η, hsurj, hbsm, hcompar, hPh⟩ := hsome
   -- the canonical squares `K = 𝒵 ×_𝒴 𝒳`, `Wq = 𝒵 ×_𝒴 V`, `Q₀ = 𝒳 ×_𝒴 V`, `Msq = Wq ×_𝒵 K`
-  let hM := (associatedMap B S hS h).1
+  let hM := (associatedMap B S hS h).val
   let KK := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} g f.hom
   let Wq := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} g b.hom
   let Q₀ := CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1} f.hom b.hom
@@ -355,7 +355,7 @@ theorem hasRelativeProperty_of_hasPropertyOnSomeEtaleSmoothDiagram
     (isRepresentableByAlgebraicSpace_schemeSlice B S hS Z)
     (schemeSliceMap B S hS Z z hz)
     ((OverShriek.relocalizePresheafFunctor Z.hom).obj T) (yoneda.obj Z)
-    (isAlgebraicSpace_viewOver B Z.left.1 S Z.left.2 hS Z.hom T hT)
+    (isAlgebraicSpace_viewOver B Z.left.obj S Z.left.property hS Z.hom T hT)
     (isAlgebraicSpace_yoneda B S hS Z)
     (relocalizeFibreEquivalence B S hS Z f.hom z T eT)
     (schemeSliceEquivalenceOver B S hS Z)

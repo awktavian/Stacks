@@ -103,9 +103,10 @@ theorem isQuasiRegularMapIso_iff_forall_germ (U : Opens X)
     exact restrictStalkEquiv_germSequence X U f y hy i
   · intro h z
     refine (isQuasiRegularRel_iff_bijective _).mp (isQuasiRegularRel_congr ?_
-      (isQuasiRegularRel_ringEquiv (restrictStalkEquiv X U z.1 z.2).symm _ (h z.1 z.2)))
+      (isQuasiRegularRel_ringEquiv (restrictStalkEquiv X U z.val z.property).symm _
+          (h z.val z.property)))
     funext i
-    rw [← restrictStalkEquiv_germSequence X U f z.1 z.2 i, RingEquiv.symm_apply_apply]
+    rw [← restrictStalkEquiv_germSequence X U f z.val z.property i, RingEquiv.symm_apply_apply]
     rfl
 
 end Stalkwise
@@ -130,7 +131,8 @@ theorem forall_isQuasiRegularRel_germ_iff (X : Scheme.{u}) (U : X.Opens) (hU : I
     have _ := hU.isLocalization_stalk z
     have hmz : (hU.primeIdealOf z).asIdeal = m := congrArg PrimeSpectrum.asIdeal hz
     obtain ⟨t, htT, hta⟩ := exists_mul_coeff_mem_of_localization
-      (hU.primeIdealOf z).asIdeal.primeCompl (X.presheaf.stalk z.1) f (h z.1 z.2) p T hT hd e
+      (hU.primeIdealOf z).asIdeal.primeCompl (X.presheaf.stalk z.val) f (h z.val
+          z.property) p T hT hd e
     exact ⟨t, hmz ▸ htT, hta⟩
   · intro hqr y hy
     let _ := X.presheaf.algebra_section_stalk (⟨y, hy⟩ : ↥U)
@@ -150,10 +152,10 @@ theorem isQuasiRegularIdealSheaf_iff_exists_affine_generators (X : Scheme.{u})
     IsQuasiRegularIdealSheaf X.toRingedSpace J ↔
       ∀ x : X, x ∈ idealQuotientSupport X.toRingedSpace J →
         ∃ (U : X.affineOpens) (_hx : x ∈ (U : Set X)) (r : ℕ)
-          (f : Fin r → X.toRingedSpace.presheaf.obj (op U.1)),
-          IsGeneratedByOn X.toRingedSpace J U.1 f ∧
+          (f : Fin r → X.toRingedSpace.presheaf.obj (op U.val)),
+          IsGeneratedByOn X.toRingedSpace J U.val f ∧
             RingTheory.Sequence.IsQuasiRegular
-              (X.toRingedSpace.presheaf.obj (op U.1)) (List.ofFn f) := by
+              (X.toRingedSpace.presheaf.obj (op U.val)) (List.ofFn f) := by
   constructor
   · intro h x hx
     obtain ⟨U₀, hxU₀, r, f, hiso, hgen⟩ := h x hx
@@ -166,8 +168,8 @@ theorem isQuasiRegularIdealSheaf_iff_exists_affine_generators (X : Scheme.{u})
     exact (isQuasiRegularMapIso_iff_forall_germ X.toRingedSpace U₀ f).mp hiso y (hVU₀ hy)
   · intro h x hx
     obtain ⟨U, hxU, r, f, hgen, hqr⟩ := h x hx
-    exact ⟨U.1, hxU, r, f,
-      (isQuasiRegularMapIso_iff_forall_germ X.toRingedSpace U.1 f).mpr
-        ((forall_isQuasiRegularRel_germ_iff X U.1 U.2 f).mpr hqr), hgen⟩
+    exact ⟨U.val, hxU, r, f,
+      (isQuasiRegularMapIso_iff_forall_germ X.toRingedSpace U.val f).mpr
+        ((forall_isQuasiRegularRel_germ_iff X U.val U.property f).mpr hqr), hgen⟩
 
 end Stacks.AlgebraicGeometry.RegularIdealSheaf

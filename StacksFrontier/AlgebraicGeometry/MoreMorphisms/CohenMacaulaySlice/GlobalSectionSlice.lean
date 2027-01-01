@@ -142,59 +142,59 @@ theorem exists_affineOpen_flat_ofIdealTop_of_isRegular_fiber {X S : Scheme.{u}} 
       (List.ofFn fun i : Fin r =>
         ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom
           ((f.fiberι_asFiber x).symm ▸ X.presheaf.germ ⊤ x trivial (a i)))) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.1),
+    ∃ (U : X.affineOpens) (_ : x ∈ U.val),
       Flat ((Scheme.IdealSheafData.ofIdealTop
-          (Ideal.ofList (List.ofFn fun i => U.1.ι.appTop (a i)))).subschemeι ≫ U.1.ι ≫ f) ∧
+          (Ideal.ofList (List.ofFn fun i => U.val.ι.appTop (a i)))).subschemeι ≫ U.val.ι ≫ f) ∧
         LocallyOfFinitePresentation ((Scheme.IdealSheafData.ofIdealTop
-          (Ideal.ofList (List.ofFn fun i => U.1.ι.appTop (a i)))).subschemeι ≫ U.1.ι ≫ f) := by
+          (Ideal.ofList (List.ofFn fun i => U.val.ι.appTop (a i)))).subschemeι ≫ U.val.ι ≫ f) := by
   classical
   obtain ⟨U₀, hxU₀, b, hgerm, -, -, hflatT, -, -⟩ :=
     exists_affineOpen_regularImmersion_flat_of_isRegular_fiber f x
       (fun i => X.presheaf.germ ⊤ x trivial (a i)) hflat hregular
-  have hU₀aff : IsAffine U₀.1.toScheme := U₀.2
+  have hU₀aff : IsAffine U₀.val.toScheme := U₀.property
   set T := Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn b)) with hT
-  have hflatT' : Flat (T.subschemeι ≫ U₀.1.ι ≫ f) := hflatT
-  have hgerm' (i : Fin r) : U₀.1.toScheme.presheaf.germ ⊤ (⟨x, hxU₀⟩ : U₀.1.toScheme) trivial
-        (U₀.1.ι.appTop (a i)) =
-      U₀.1.toScheme.presheaf.germ ⊤ (⟨x, hxU₀⟩ : U₀.1.toScheme) trivial (b i) := by
+  have hflatT' : Flat (T.subschemeι ≫ U₀.val.ι ≫ f) := hflatT
+  have hgerm' (i : Fin r) : U₀.val.toScheme.presheaf.germ ⊤ (⟨x, hxU₀⟩ : U₀.val.toScheme) trivial
+        (U₀.val.ι.appTop (a i)) =
+      U₀.val.toScheme.presheaf.germ ⊤ (⟨x, hxU₀⟩ : U₀.val.toScheme) trivial (b i) := by
     refine Eq.trans ?_ (hgerm i)
     refine Eq.trans (congrArg (fun k : Γ(X, ⊤) ⟶
-        U₀.1.toScheme.presheaf.stalk (⟨x, hxU₀⟩ : U₀.1.toScheme) => k.hom (a i))
-      (appTop_comp_germ_top U₀.1.ι (⟨x, hxU₀⟩ : U₀.1.toScheme))) ?_
-    exact congrArg (U₀.1.ι.stalkMap (⟨x, hxU₀⟩ : U₀.1.toScheme)).hom
-      (cast_germ_top (show U₀.1.ι (⟨x, hxU₀⟩ : U₀.1.toScheme) = x from rfl).symm (a i)).symm
-  obtain ⟨O, hyO, hO⟩ := exists_opens_appTop_eq_of_germ_eq (⟨x, hxU₀⟩ : U₀.1.toScheme)
-    (fun i => U₀.1.ι.appTop (a i)) b hgerm'
-  have hxW : x ∈ U₀.1.ι ''ᵁ O := ⟨⟨x, hxU₀⟩, hyO, rfl⟩
+        U₀.val.toScheme.presheaf.stalk (⟨x, hxU₀⟩ : U₀.val.toScheme) => k.hom (a i))
+      (appTop_comp_germ_top U₀.val.ι (⟨x, hxU₀⟩ : U₀.val.toScheme))) ?_
+    exact congrArg (U₀.val.ι.stalkMap (⟨x, hxU₀⟩ : U₀.val.toScheme)).hom
+      (cast_germ_top (show U₀.val.ι (⟨x, hxU₀⟩ : U₀.val.toScheme) = x from rfl).symm (a i)).symm
+  obtain ⟨O, hyO, hO⟩ := exists_opens_appTop_eq_of_germ_eq (⟨x, hxU₀⟩ : U₀.val.toScheme)
+    (fun i => U₀.val.ι.appTop (a i)) b hgerm'
+  have hxW : x ∈ U₀.val.ι ''ᵁ O := ⟨⟨x, hxU₀⟩, hyO, rfl⟩
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (U₀.1.ι ''ᵁ O).isOpen
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (U₀.val.ι ''ᵁ O).isOpen
   let Va : X.affineOpens := ⟨V, hV⟩
-  have hVaff : IsAffine Va.1.toScheme := hV
-  have hVU : Va.1 ≤ U₀.1 := fun t ht => by
+  have hVaff : IsAffine Va.val.toScheme := hV
+  have hVU : Va.val ≤ U₀.val := fun t ht => by
     obtain ⟨w, -, rfl⟩ := hVW ht
     exact w.property
   let jv := X.homOfLE hVU
-  have hjι : jv ≫ U₀.1.ι = Va.1.ι := X.homOfLE_ι hVU
+  have hjι : jv ≫ U₀.val.ι = Va.val.ι := X.homOfLE_ι hVU
   have hjvO : Set.range jv ⊆ Set.range O.ι := by
     rintro _ ⟨w, rfl⟩
     obtain ⟨w', hw', hw'eq⟩ := hVW w.property
-    exact ⟨⟨w', hw'⟩, U₀.1.ι.isOpenEmbedding.injective
+    exact ⟨⟨w', hw'⟩, U₀.val.ι.isOpenEmbedding.injective
       (show w'.val = (jv w).val from hw'eq.trans (X.homOfLE_apply hVU w).symm)⟩
   let kv := IsOpenImmersion.lift O.ι jv hjvO
   have hkO : kv ≫ O.ι = jv := IsOpenImmersion.lift_fac _ _ _
-  have happ (i : Fin r) : jv.appTop (b i) = Va.1.ι.appTop (a i) := by
+  have happ (i : Fin r) : jv.appTop (b i) = Va.val.ι.appTop (a i) := by
     rw [← hjι, ← hkO]
     simp only [Scheme.Hom.comp_appTop, CommRingCat.comp_apply, hO i]
   have hcomap : T.comap jv =
       Scheme.IdealSheafData.ofIdealTop
-        (Ideal.ofList (List.ofFn fun i => Va.1.ι.appTop (a i))) := by
+        (Ideal.ofList (List.ofFn fun i => Va.val.ι.appTop (a i))) := by
     rw [hT, comap_ofIdealTop, Ideal.map_ofList, List.map_ofFn]
-    exact congrArg (fun g : Fin r → Γ(Va.1.toScheme, ⊤) =>
+    exact congrArg (fun g : Fin r → Γ(Va.val.toScheme, ⊤) =>
       Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn g))) (funext happ)
-  have hfl := flat_comap_of_isOpenImmersion T (U₀.1.ι ≫ f) jv
+  have hfl := flat_comap_of_isOpenImmersion T (U₀.val.ι ≫ f) jv
   rw [hcomap] at hfl
   have hlfpI : LocallyOfFinitePresentation (Scheme.IdealSheafData.ofIdealTop
-      (Ideal.ofList (List.ofFn fun i => Va.1.ι.appTop (a i)))).subschemeι :=
+      (Ideal.ofList (List.ofFn fun i => Va.val.ι.appTop (a i)))).subschemeι :=
     locallyOfFinitePresentation_subschemeι_ofIdealTop _ (Submodule.fg_span (List.finite_toSet _))
   exact ⟨Va, hxV, by simpa only [← Category.assoc, hjι] using hfl, inferInstance⟩
 
@@ -215,11 +215,11 @@ theorem exists_affineOpen_flat_ofIdealTop_of_isRegular_fiber_germ {X S : Scheme.
     (hregular : RingTheory.Sequence.IsRegular ((f.fiber (f x)).presheaf.stalk y)
       (List.ofFn fun i : Fin r => (f.fiber (f x)).presheaf.germ ⊤ y trivial
         ((f.fiberι (f x)).appTop (a i)))) :
-    ∃ (U : X.affineOpens) (_ : x ∈ U.1),
+    ∃ (U : X.affineOpens) (_ : x ∈ U.val),
       Flat ((Scheme.IdealSheafData.ofIdealTop
-          (Ideal.ofList (List.ofFn fun i => U.1.ι.appTop (a i)))).subschemeι ≫ U.1.ι ≫ f) ∧
+          (Ideal.ofList (List.ofFn fun i => U.val.ι.appTop (a i)))).subschemeι ≫ U.val.ι ≫ f) ∧
         LocallyOfFinitePresentation ((Scheme.IdealSheafData.ofIdealTop
-          (Ideal.ofList (List.ofFn fun i => U.1.ι.appTop (a i)))).subschemeι ≫ U.1.ι ≫ f) := by
+          (Ideal.ofList (List.ofFn fun i => U.val.ι.appTop (a i)))).subschemeι ≫ U.val.ι ≫ f) := by
   obtain rfl : y = f.asFiber x :=
     (f.fiberι (f x)).isEmbedding.injective (hy.trans (f.fiberι_asFiber x).symm)
   refine exists_affineOpen_flat_ofIdealTop_of_isRegular_fiber f x a hflat ?_

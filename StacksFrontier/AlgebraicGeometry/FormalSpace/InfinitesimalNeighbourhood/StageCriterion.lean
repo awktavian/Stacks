@@ -84,7 +84,7 @@ abbrev stageIncl (D : QuotientSystem B S hS A)
 abbrev stageQuotientSpecMap (D : QuotientSystem B S hS A)
     (J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }) :
     (BigFppfOver.toScheme B S hS).obj (D.stageObj J) ⟶ Spec (.of A) :=
-  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1))
+  Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val))
 
 /-- A point of `Spf A` over `T` given by a morphism
 `g` to the stage `Spec(A/J)` restricts along `h : T' ⟶ T` to a point factoring through the stage
@@ -106,15 +106,16 @@ theorem stage_factor_iff (hA : TopologicalRing.IsWeaklyAdmissible A)
   let q := BigFppfOver.toScheme B S hS
   let F := Sheaf.sheafifiedYoneda Jt
   let M : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨J.1 ⊓ L.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 L.2.1⟩
-  have hMJ : M.1 ≤ J.1 := inf_le_left
-  have hML : M.1 ≤ L.1 := inf_le_right
+    ⟨J.val ⊓ L.val,
+        TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property L.property.1⟩
+  have hMJ : M.val ≤ J.val := inf_le_left
+  have hML : M.val ≤ L.val := inf_le_right
   have : Mono (stageIncl D M) :=
     mono_formalSpectrumInclusion_of_isWeaklyAdmissible hA D (OrderDual.toDual M)
   have : Mono (stageQuotientSpecMap D M) := by
     have := _root_.AlgebraicGeometry.IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom
-      (Ideal.Quotient.mk M.1)) Ideal.Quotient.mk_surjective
-    change Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.1)))
+      (Ideal.Quotient.mk M.val)) Ideal.Quotient.mk_surjective
+    change Mono (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk M.val)))
     infer_instance
   let tJ : D.stageObj J ⟶ D.stageObj M := (BigAffineFppf.inclusion B S hS).map
     (D.transition hMJ)

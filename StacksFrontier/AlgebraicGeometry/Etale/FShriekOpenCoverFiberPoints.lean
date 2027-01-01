@@ -87,41 +87,41 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (s : GeometricPoi
 
 /-- A point of an open subscheme has its image in that open. -/
 private theorem opensPoint_mem (W : (B.inclusion.obj X).Opens) (p : (W.toScheme : Type u)) :
-    W.ι.base p ∈ W := p.2
+    W.ι.base p ∈ W := p.property
 
 /-- A point of the geometric fibre of `j_V ≫ f` over `s` has underlying point of `X` in `V`. -/
 public theorem openFiberPoint_mem (V : (B.inclusion.obj X).Opens)
     (x : GeometricFiberPoint B (openSchemeι B V ≫ f) s) :
-    (openFiberPoint B (openSchemeι B V) f s x).1.base default ∈ V :=
+    (openFiberPoint B (openSchemeι B V) f s x).val.base default ∈ V :=
   opensPoint_mem B V _
 
 /-- A point of the geometric fibre of `f` over `s` whose underlying point of `X` lies in `V`
 comes from a point of the geometric fibre of `j_V ≫ f`: the geometric point lifts through the
 open immersion, its source having a single point. -/
 public theorem exists_openFiberPoint_of_mem_opens (V : (B.inclusion.obj X).Opens)
-    (y : GeometricFiberPoint B f s) (hy : y.1.base default ∈ V) :
+    (y : GeometricFiberPoint B f s) (hy : y.val.base default ∈ V) :
     ∃ x, openFiberPoint B (openSchemeι B V) f s x = y := by
-  have hr : Set.range y.1.base ⊆ Set.range V.ι.base := by
+  have hr : Set.range y.val.base ⊆ Set.range V.ι.base := by
     rw [Scheme.Opens.range_ι]
     rintro _ ⟨z, rfl⟩
     rwa [Subsingleton.elim z default]
-  let g : s.source ⟶ V.toScheme := IsOpenImmersion.lift V.ι y.1 hr
-  have hfac : g ≫ V.ι = y.1 := IsOpenImmersion.lift_fac _ _ hr
+  let g : s.source ⟶ V.toScheme := IsOpenImmersion.lift V.ι y.val hr
+  have hfac : g ≫ V.ι = y.val := IsOpenImmersion.lift_fac _ _ hr
   refine ⟨⟨g, ?_⟩, Subtype.ext hfac⟩
   change g ≫ V.ι ≫ B.inclusion.map f = s.hom
   rw [← Category.assoc, hfac]
-  exact y.2
+  exact y.property
 
 /-- The geometric fibre of `j_V ≫ f` over `s` is the part of the geometric fibre of `f` whose
 underlying point of `X` lies in the open subscheme `V`. -/
 public def openSchemeFiberPointEquiv (V : (B.inclusion.obj X).Opens) :
     GeometricFiberPoint B (openSchemeι B V ≫ f) s ≃
-      {y : GeometricFiberPoint B f s // y.1.base default ∈ V} :=
+      {y : GeometricFiberPoint B f s // y.val.base default ∈ V} :=
   Equiv.ofBijective
     (fun x => ⟨openFiberPoint B (openSchemeι B V) f s x, openFiberPoint_mem B f s V x⟩)
     ⟨fun _ _ h =>
       openFiberPoint_injective B (openSchemeι B V) f s (congrArg Subtype.val h),
-      fun y => (exists_openFiberPoint_of_mem_opens B f s V y.1 y.2).imp
+      fun y => (exists_openFiberPoint_of_mem_opens B f s V y.val y.property).imp
         fun _ hx => Subtype.ext hx⟩
 
 end FiberPoints
@@ -150,11 +150,11 @@ public theorem nonempty_coverIndex (hU : (⨆ i, U i) = ⊤) (p : B.inclusion.ob
 is the same as a point of the fibre together with a tuple of indices of opens containing it. -/
 public def coverTupleSwapEquiv (n : ℕ) :
     (Σ t : Fin n → I,
-        {y : GeometricFiberPoint B f s // y.1.base default ∈ coverOpen B U t}) ≃
-      Σ y : GeometricFiberPoint B f s, Fin n → {i : I // y.1.base default ∈ U i} where
-  toFun a := ⟨a.2.1, fun k => ⟨a.1 k, (mem_coverOpen_iff B U a.1 _).1 a.2.2 k⟩⟩
-  invFun a := ⟨fun k => (a.2 k).1,
-    ⟨a.1, (mem_coverOpen_iff B U _ _).2 fun k => (a.2 k).2⟩⟩
+        {y : GeometricFiberPoint B f s // y.val.base default ∈ coverOpen B U t}) ≃
+      Σ y : GeometricFiberPoint B f s, Fin n → {i : I // y.val.base default ∈ U i} where
+  toFun a := ⟨a.2.val, fun k => ⟨a.1 k, (mem_coverOpen_iff B U a.1 _).1 a.2.property k⟩⟩
+  invFun a := ⟨fun k => (a.2 k).val,
+    ⟨a.1, (mem_coverOpen_iff B U _ _).2 fun k => (a.2 k).property⟩⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -163,7 +163,7 @@ indices and a point of the geometric fibre of `f_{i₀…i_{n-1}}` over `s` are 
 of a point `x` of the geometric fibre of `f` and a tuple of `n` indices of opens containing it. -/
 public def coverFiberTupleEquiv (n : ℕ) :
     (Σ t : Fin n → I, GeometricFiberPoint B (openSchemeι B (coverOpen B U t) ≫ f) s) ≃
-      Σ y : GeometricFiberPoint B f s, Fin n → {i : I // y.1.base default ∈ U i} :=
+      Σ y : GeometricFiberPoint B f s, Fin n → {i : I // y.val.base default ∈ U i} :=
   (Equiv.sigmaCongrRight fun t =>
       openSchemeFiberPointEquiv B f s (coverOpen B U t)).trans
     (coverTupleSwapEquiv.{u, v} B f s U n)
@@ -215,7 +215,7 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 fibre of `f` over a geometric point of `Y`. -/
 public abbrev fiberPointCoverIndex (s : GeometricPoint Y.obj)
     (x : GeometricFiberPoint B f s) : Type (max (u + 1) v) :=
-  {i : I // x.1.base default ∈ U i}
+  {i : I // x.val.base default ∈ U i}
 
 /-- The degree-`n` summand of the coproduct model of the stalk of the Čech complex: the stalk of
 the sheaf at the geometric point of `X` underlying a point of the geometric fibre. -/

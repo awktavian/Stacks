@@ -76,12 +76,12 @@ public def underFiberObjMk {v : X} (m : x ⟶ v) (hm : p.IsHomLift aa m) :
 /-- The structure arrow of `underFiberObjMk p hx aa m hm` is `m`. -/
 @[simp]
 public theorem underFiberObjMk_hom {v : X} (m : x ⟶ v) (hm : p.IsHomLift aa m) :
-    (underFiberObjMk p hx aa m hm).1.hom = m := rfl
+    (underFiberObjMk p hx aa m hm).val.hom = m := rfl
 
 /-- The object underlying `underFiberObjMk p hx aa m hm` is the codomain `v` of `m`. -/
 @[simp]
 public theorem underFiberObjMk_right {v : X} (m : x ⟶ v) (hm : p.IsHomLift aa m) :
-    (underFiberObjMk p hx aa m hm).1.right = v := rfl
+    (underFiberObjMk p hx aa m hm).val.right = v := rfl
 
 end UnderFiberObj
 
@@ -108,25 +108,25 @@ This is `Deformation.Artin.squareZeroLiftBaseChange` with the two sides of the s
 arbitrary arrows rather than square-zero immersions. -/
 public def underFiberPullback (u : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa))) :
     { v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc)) //
-      ∃ ρ : v.1.right ⟶ u.1.right,
-        p.IsStronglyCartesian D ρ ∧ v.1.hom ≫ ρ = φ ≫ u.1.hom } := by
+      ∃ ρ : v.val.right ⟶ u.val.right,
+        p.IsStronglyCartesian D ρ ∧ v.val.hom ≫ ρ = φ ≫ u.val.hom } := by
   letI : p.IsFibered := hp.isFibered
-  have hau : p.IsHomLift aa u.1.hom := underFiber_isHomLift p hx aa u
-  have hcomp : p.IsHomLift (cc ≫ D) (φ ≫ u.1.hom) := by
+  have hau : p.IsHomLift aa u.val.hom := underFiber_isHomLift p hx aa u
+  have hcomp : p.IsHomLift (cc ≫ D) (φ ≫ u.val.hom) := by
     rw [← hsq]
     exact isHomLift_comp p hφ hau
   have hfac : cc ≫ D = cc ≫ D := rfl
-  let xu : p.Fiber U' := ⟨u.1.right, underFiber_right_obj p hx aa u⟩
+  let xu : p.Fiber U' := ⟨u.val.right, underFiber_right_obj p hx aa u⟩
   let ρ := (Functor.chosenPullbacks p).map D xu
   have hρ : p.IsStronglyCartesian D ρ := (Functor.chosenPullbacks p).isStronglyCartesian D xu
   have hhomlift : p.IsHomLift cc
-      (Functor.IsStronglyCartesian.map p D ρ hfac (φ ≫ u.1.hom)) :=
+      (Functor.IsStronglyCartesian.map p D ρ hfac (φ ≫ u.val.hom)) :=
     Functor.IsStronglyCartesian.map_isHomLift p D ρ hfac _
-  refine ⟨⟨Under.mk (Functor.IsStronglyCartesian.map p D ρ hfac (φ ≫ u.1.hom)),
-    StructuredArrow.obj_ext _ _ ((Functor.chosenPullbacks p).obj D xu).2 ?_⟩,
+  refine ⟨⟨Under.mk (Functor.IsStronglyCartesian.map p D ρ hfac (φ ≫ u.val.hom)),
+    StructuredArrow.obj_ext _ _ ((Functor.chosenPullbacks p).obj D xu).property ?_⟩,
     ρ, hρ, Functor.IsStronglyCartesian.fac p D ρ hfac _⟩
-  change p.map (Functor.IsStronglyCartesian.map p D ρ hfac (φ ≫ u.1.hom)) ≫
-      eqToHom ((Functor.chosenPullbacks p).obj D xu).2 = eqToHom hy ≫ cc
+  change p.map (Functor.IsStronglyCartesian.map p D ρ hfac (φ ≫ u.val.hom)) ≫
+      eqToHom ((Functor.chosenPullbacks p).obj D xu).property = eqToHom hy ≫ cc
   rw [IsHomLift.fac' p cc _, Category.assoc, Category.assoc, eqToHom_trans, eqToHom_refl,
     Category.comp_id]
 
@@ -137,14 +137,14 @@ under `cc` by pullback over `D`. -/
 public def underFiberClassPullback
     (a : Quotient (isIsomorphicSetoid ((Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa))))) :
     Quotient (isIsomorphicSetoid ((Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc)))) :=
-  Quotient.lift (fun u => Quotient.mk _ (underFiberPullback p hp D hsq φ hφ u).1)
+  Quotient.lift (fun u => Quotient.mk _ (underFiberPullback p hp D hsq φ hφ u).val)
     (fun u₁ u₂ hu => underFiberClass_eq_of_cartesian p D φ (Quotient.sound hu)
-      (underFiberPullback p hp D hsq φ hφ u₁).2.choose
-      (underFiberPullback p hp D hsq φ hφ u₂).2.choose
-      (underFiberPullback p hp D hsq φ hφ u₁).2.choose_spec.1
-      (underFiberPullback p hp D hsq φ hφ u₂).2.choose_spec.1
-      (underFiberPullback p hp D hsq φ hφ u₁).2.choose_spec.2
-      (underFiberPullback p hp D hsq φ hφ u₂).2.choose_spec.2) a
+      (underFiberPullback p hp D hsq φ hφ u₁).property.choose
+      (underFiberPullback p hp D hsq φ hφ u₂).property.choose
+      (underFiberPullback p hp D hsq φ hφ u₁).property.choose_spec.1
+      (underFiberPullback p hp D hsq φ hφ u₂).property.choose_spec.1
+      (underFiberPullback p hp D hsq φ hφ u₁).property.choose_spec.2
+      (underFiberPullback p hp D hsq φ hφ u₂).property.choose_spec.2) a
 
 include hp hsq hφ in
 /-- **The defining property of the pullback of lift classes.** The image class has a
@@ -156,14 +156,14 @@ public theorem exists_cartesian_underFiberClassPullback
       (v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc))),
       Quotient.mk _ u = a ∧
         Quotient.mk _ v = underFiberClassPullback p hp D hsq φ hφ a ∧
-          ∃ ρ : v.1.right ⟶ u.1.right,
-            p.IsStronglyCartesian D ρ ∧ v.1.hom ≫ ρ = φ ≫ u.1.hom := by
+          ∃ ρ : v.val.right ⟶ u.val.right,
+            p.IsStronglyCartesian D ρ ∧ v.val.hom ≫ ρ = φ ≫ u.val.hom := by
   induction a using Quotient.ind with
   | _ u =>
-    exact ⟨u, (underFiberPullback p hp D hsq φ hφ u).1, rfl, rfl,
-      (underFiberPullback p hp D hsq φ hφ u).2.choose,
-      (underFiberPullback p hp D hsq φ hφ u).2.choose_spec.1,
-      (underFiberPullback p hp D hsq φ hφ u).2.choose_spec.2⟩
+    exact ⟨u, (underFiberPullback p hp D hsq φ hφ u).val, rfl, rfl,
+      (underFiberPullback p hp D hsq φ hφ u).property.choose,
+      (underFiberPullback p hp D hsq φ hφ u).property.choose_spec.1,
+      (underFiberPullback p hp D hsq φ hφ u).property.choose_spec.2⟩
 
 include hp hsq hφ in
 /-- **The defining property determines the pullback of lift classes.** A class of lifts of `y`
@@ -175,8 +175,8 @@ public theorem eq_underFiberClassPullback_of_cartesian
     (u : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa)))
     (v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc)))
     (hu : Quotient.mk _ u = a) (hv : Quotient.mk _ v = b)
-    (ρ : v.1.right ⟶ u.1.right) (hρ : p.IsStronglyCartesian D ρ)
-    (hw : v.1.hom ≫ ρ = φ ≫ u.1.hom) :
+    (ρ : v.val.right ⟶ u.val.right) (hρ : p.IsStronglyCartesian D ρ)
+    (hw : v.val.hom ≫ ρ = φ ≫ u.val.hom) :
     b = underFiberClassPullback p hp D hsq φ hφ a := by
   obtain ⟨u', v', hu', hv', ρ', hρ', hw'⟩ :=
     exists_cartesian_underFiberClassPullback p hp D hsq φ hφ a
@@ -196,45 +196,45 @@ trivial lifts. -/
 public def underFiberConjugate
     {u : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa))}
     {v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc))}
-    (ρ : v.1.right ⟶ u.1.right) (hρ : p.IsStronglyCartesian D ρ)
-    (hw : v.1.hom ≫ ρ = φ ≫ u.1.hom) (θ : u ⟶ u) :
-    { χ : v ⟶ v // χ.1.right ≫ ρ = ρ ≫ θ.1.right } := by
-  have hθ : p.IsHomLift (𝟙 U') θ.1.right := underPost_isHomLift_right p (𝟙 _) θ.1 θ.2
+    (ρ : v.val.right ⟶ u.val.right) (hρ : p.IsStronglyCartesian D ρ)
+    (hw : v.val.hom ≫ ρ = φ ≫ u.val.hom) (θ : u ⟶ u) :
+    { χ : v ⟶ v // χ.val.right ≫ ρ = ρ ≫ θ.val.right } := by
+  have hθ : p.IsHomLift (𝟙 U') θ.val.right := underPost_isHomLift_right p (𝟙 _) θ.val θ.property
   have hid : D = 𝟙 V' ≫ D := (Category.id_comp D).symm
   have := hρ
-  have hcomp : p.IsHomLift D (ρ ≫ θ.1.right) :=
-    IsHomLift.comp_lift_id_right' p D ρ U' θ.1.right
+  have hcomp : p.IsHomLift D (ρ ≫ θ.val.right) :=
+    IsHomLift.comp_lift_id_right' p D ρ U' θ.val.right
   have := hcomp
   have hχlift : p.IsHomLift (𝟙 V')
-      (Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.1.right)) :=
+      (Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.val.right)) :=
     Functor.IsStronglyCartesian.map_isHomLift p D ρ hid _
-  have hχfac : Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.1.right) ≫ ρ =
-      ρ ≫ θ.1.right := Functor.IsStronglyCartesian.fac p D ρ hid _
-  have hsv : p.IsHomLift cc v.1.hom := underFiber_isHomLift p hy cc v
-  have hcompat : v.1.hom ≫ Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.1.right) =
-      v.1.hom := by
+  have hχfac : Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.val.right) ≫ ρ =
+      ρ ≫ θ.val.right := Functor.IsStronglyCartesian.fac p D ρ hid _
+  have hsv : p.IsHomLift cc v.val.hom := underFiber_isHomLift p hy cc v
+  have hcompat : v.val.hom ≫ Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.val.right) =
+      v.val.hom := by
     have hl : p.IsHomLift cc
-        (v.1.hom ≫ Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.1.right)) := by
+        (v.val.hom ≫ Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.val.right)) := by
       have := hsv
       have := hχlift
       simpa only [Category.comp_id] using (inferInstance : p.IsHomLift (cc ≫ 𝟙 V')
-        (v.1.hom ≫ Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.1.right)))
+        (v.val.hom ≫ Functor.IsStronglyCartesian.map p D ρ hid (ρ ≫ θ.val.right)))
     have := hl
     have := hsv
     refine Functor.IsStronglyCartesian.ext p D ρ cc ?_
-    rw [Category.assoc, hχfac, ← Category.assoc, hw, Category.assoc, Under.w θ.1]
+    rw [Category.assoc, hχfac, ← Category.assoc, hw, Category.assoc, Under.w θ.val]
   exact ⟨underFiberHomMk p hy cc _ hχlift hcompat, hχfac⟩
 
 /-- **Conjugation along a cartesian comparison arrow is unique.** -/
 public theorem eq_of_conj_underFiber
     {u : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa))}
     {v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ cc))}
-    (ρ : v.1.right ⟶ u.1.right) (hρ : p.IsStronglyCartesian D ρ) {θ : u ⟶ u} {χ χ' : v ⟶ v}
-    (hχ : χ.1.right ≫ ρ = ρ ≫ θ.1.right) (hχ' : χ'.1.right ≫ ρ = ρ ≫ θ.1.right) :
+    (ρ : v.val.right ⟶ u.val.right) (hρ : p.IsStronglyCartesian D ρ) {θ : u ⟶ u} {χ χ' : v ⟶ v}
+    (hχ : χ.val.right ≫ ρ = ρ ≫ θ.val.right) (hχ' : χ'.val.right ≫ ρ = ρ ≫ θ.val.right) :
     χ = χ' := by
-  have hc : p.IsHomLift (𝟙 V') χ.1.right := underPost_isHomLift_right p (𝟙 _) χ.1 χ.2
-  have hc' : p.IsHomLift (𝟙 V') χ'.1.right := underPost_isHomLift_right p (𝟙 _) χ'.1 χ'.2
-  have key : χ.1.right = χ'.1.right := by
+  have hc : p.IsHomLift (𝟙 V') χ.val.right := underPost_isHomLift_right p (𝟙 _) χ.val χ.property
+  have hc' : p.IsHomLift (𝟙 V') χ'.val.right := underPost_isHomLift_right p (𝟙 _) χ'.val χ'.property
+  have key : χ.val.right = χ'.val.right := by
     have := hρ
     have := hc
     have := hc'
@@ -282,11 +282,11 @@ public theorem underFiberClassPullback_comp
         (underFiberClassPullback p hp D₁ hsq₁ φ₁ hφ₁ (hy := hy) a) := by
   induction a using Quotient.ind with
   | _ u =>
-    obtain ⟨ρ₁, hρ₁, hw₁⟩ := (underFiberPullback p hp D₁ hsq₁ φ₁ hφ₁ (hy := hy) u).2
+    obtain ⟨ρ₁, hρ₁, hw₁⟩ := (underFiberPullback p hp D₁ hsq₁ φ₁ hφ₁ (hy := hy) u).property
     obtain ⟨ρ₂, hρ₂, hw₂⟩ := (underFiberPullback p hp D₂ hsq₂ φ₂ hφ₂ (hy := hz)
-      (underFiberPullback p hp D₁ hsq₁ φ₁ hφ₁ (hy := hy) u).1).2
+      (underFiberPullback p hp D₁ hsq₁ φ₁ hφ₁ (hy := hy) u).val).property
     obtain ⟨ρ, hρ, hw⟩ :=
-      (underFiberPullback p hp (D₂ ≫ D₁) hsqc (φ₂ ≫ φ₁) hφc (hy := hz) u).2
+      (underFiberPullback p hp (D₂ ≫ D₁) hsqc (φ₂ ≫ φ₁) hφc (hy := hz) u).property
     exact underFiberClass_eq_of_cartesian p (D₂ ≫ D₁) (φ₂ ≫ φ₁) rfl ρ (ρ₂ ≫ ρ₁) hρ
       (IsStronglyCartesian.comp p) hw
       (by rw [← Category.assoc, hw₂, Category.assoc, hw₁, Category.assoc])
@@ -326,29 +326,30 @@ other side of a ring map. -/
 public theorem exists_cartesian_underFiberPullback_comparison
     {t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa₁))}
     {u : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ aa₂))}
-    (φ : t.1.right ⟶ u.1.right) (hφ : p.IsStronglyCartesian r φ) :
-    ∃ χ : (underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).1.1.right ⟶
-        (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).1.1.right,
+    (φ : t.val.right ⟶ u.val.right) (hφ : p.IsStronglyCartesian r φ) :
+    ∃ χ : (underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).val.val.right ⟶
+        (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).val.val.right,
       p.IsStronglyCartesian r' χ ∧
-        χ ≫ (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).2.choose =
-          (underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).2.choose ≫ φ := by
-  have hρt := (underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).2.choose_spec.1
-  have hρu := (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).2.choose_spec.1
+        χ ≫ (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).property.choose =
+          (underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).property.choose ≫ φ := by
+  have hρt := (underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).property.choose_spec.1
+  have hρu := (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).property.choose_spec.1
   have := hρt
   have := hρu
   have := hφ
   have hcomp : p.IsHomLift (r' ≫ E₂)
-      ((underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).2.choose ≫ φ) := by
+      ((underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).property.choose ≫ φ) := by
     rw [hr]
     exact isHomLift_comp p hρt.toIsHomLift hφ.toIsHomLift
   have := hcomp
   refine ⟨IsStronglyCartesian.map p E₂
-      (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).2.choose (rfl : r' ≫ E₂ = r' ≫ E₂)
-      ((underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).2.choose ≫ φ), ?_, ?_⟩
+      (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).property.choose
+          (rfl : r' ≫ E₂ = r' ≫ E₂)
+      ((underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).property.choose ≫ φ), ?_, ?_⟩
   · have hmap : p.IsHomLift r' (IsStronglyCartesian.map p E₂
-        (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).2.choose
+        (underFiberPullback p hp E₂ hsq₂ φ₀ hφ₀ (hy := hy) u).property.choose
         (rfl : r' ≫ E₂ = r' ≫ E₂)
-        ((underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).2.choose ≫ φ)) :=
+        ((underFiberPullback p hp E₁ hsq₁ φ₀ hφ₀ (hy := hy) t).property.choose ≫ φ)) :=
       IsStronglyCartesian.map_isHomLift p E₂ _ _ _
     exact hp.isStronglyCartesian_homLift _ _
   · exact IsStronglyCartesian.fac p E₂ _ _ _
@@ -430,8 +431,8 @@ public theorem exists_cartesian_deformationSituationPullback
       (v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ gC))),
       Quotient.mk _ u = a ∧
         Quotient.mk _ v = deformationSituationPullback hp gA gC bb e hdef φ hφ a ∧
-          ∃ ρ : v.1.right ⟶ u.1.right,
-            p.IsStronglyCartesian e ρ ∧ v.1.hom ≫ ρ = φ ≫ u.1.hom :=
+          ∃ ρ : v.val.right ⟶ u.val.right,
+            p.IsStronglyCartesian e ρ ∧ v.val.hom ≫ ρ = φ ≫ u.val.hom :=
   exists_cartesian_underFiberClassPullback p hp e hdef φ hφ a
 
 include hp hdef hφ in
@@ -443,8 +444,8 @@ public theorem eq_deformationSituationPullback_of_cartesian
     (u : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ gA)))
     (v : (Under.post p).Fiber (Under.mk (eqToHom hy ≫ gC)))
     (hu : Quotient.mk _ u = a) (hv : Quotient.mk _ v = b)
-    (ρ : v.1.right ⟶ u.1.right) (hρ : p.IsStronglyCartesian e ρ)
-    (hw : v.1.hom ≫ ρ = φ ≫ u.1.hom) :
+    (ρ : v.val.right ⟶ u.val.right) (hρ : p.IsStronglyCartesian e ρ)
+    (hw : v.val.hom ≫ ρ = φ ≫ u.val.hom) :
     b = deformationSituationPullback hp gA gC bb e hdef φ hφ a :=
   eq_underFiberClassPullback_of_cartesian p hp e hdef φ hφ u v hu hv ρ hρ hw
 

@@ -187,7 +187,7 @@ theorem divisorTrace_of_globalSections (hA8 : 𝔚.GlobalSections) : 𝔚.Diviso
       cycleAssociatedToClosedSubscheme_eq_of_iso (fieldChowSituation k) _ i.hom.left
         D.subschemeι e he']
   have hc : (W.twCoord X (2 * 1) 1 (W.cycleClass X 1
-      (closedSubschemeClass X.obj.hom i.hom.left 1))).1 =
+      (closedSubschemeClass X.obj.hom i.hom.left 1))).val =
       𝔚.κ X 1 (𝔚.c₁ X (picardClassOf _ (Stacks.Divisors.divisorSheaf D)
         (Stacks.Divisors.isInvertible_divisorSheaf D))) := by
     refine (𝔚.isCohomologicalChernCharacter.coe_twCoord_toWeilData_cycleClass
@@ -196,9 +196,9 @@ theorem divisorTrace_of_globalSections (hA8 : 𝔚.GlobalSections) : 𝔚.Diviso
       (𝔚.isCohomologicalChernCharacter.codimensionCycleClass_divisor 𝔚.coproduct
         𝔚.projectiveBundle X D)
   set b : W.Tw X (2 * (d : ℤ)) d := (W.twCoord X (2 * (d : ℤ)) d).symm ⟨a, ha⟩ with hbdef
-  have hb : (W.twCoord X (2 * (d : ℤ)) d b).1 = a := by
+  have hb : (W.twCoord X (2 * (d : ℤ)) d b).val = a := by
     rw [hbdef, LinearEquiv.apply_symm_apply]
-  have hpull : (W.twCoord Y (2 * (d : ℤ)) d (W.pullTw i _ _ b)).1 = 𝔚.pull i a := by
+  have hpull : (W.twCoord Y (2 * (d : ℤ)) d (W.pullTw i _ _ b)).val = 𝔚.pull i a := by
     rw [WeilData.twCoord_pullTw, WeilData.coe_pullDeg, hb]
     rfl
   have hL : 𝔚.untwistTrace Y d (W.trace Y d hY) (𝔚.pull i a) =

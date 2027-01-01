@@ -76,13 +76,13 @@ theorem localEssSurj_mapCospan (x : 𝒰 ⟶ 𝒳) (f : 𝒳 ⟶ 𝒴)
     (hx : ∀ (U : BigFppfOver B S hS) (t : 𝒳.val.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒰.val.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor x.hom).obj z ⟶ t.1,
+          ∃ z : 𝒰.val.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor x.hom).obj z ⟶ t.val,
             𝒳.val.val.p.IsHomLift k φ) :
     ∀ (U : BigFppfOver B S hS) (t : (twoFibreProduct B S hS f f).val.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : (twoFibreProduct B S hS (x ≫ f) (x ≫ f)).val.val.obj,
-            ∃ φ : (CatFiberedInGroupoids.homFunctor (mapCospan B S hS x x f).hom).obj z ⟶ t.1,
+            ∃ φ : (CatFiberedInGroupoids.homFunctor (mapCospan B S hS x x f).hom).obj z ⟶ t.val,
               (twoFibreProduct B S hS f f).val.val.p.IsHomLift k φ := by
   rintro U ⟨T, rfl⟩
   obtain ⟨R₁, hR₁, h₁⟩ := hx _ ⟨T.x, T.hx⟩

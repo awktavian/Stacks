@@ -130,7 +130,7 @@ theorem pullbackInCycleClassImage_baseChangeFamily {X S S' T : Scheme.{u}} (f : 
     (g : S' ⟶ S) (k : T ⟶ S') (hk : PullbackInCycleClassImage f r α (k ≫ g)) :
     PullbackInCycleClassImage (pullback.snd f g) r (baseChangeFamily f g r α) k := by
   obtain ⟨c, hc⟩ := hk
-  refine ⟨FreeAbelianGroup.map (fun Z ↦ Z.restrict (pullbackLeftPullbackSndIso f g k).hom
+  refine ⟨FreeAddCommGroup.map (fun Z ↦ Z.restrict (pullbackLeftPullbackSndIso f g k).hom
     (pullbackLeftPullbackSndIso_hom_snd f g k)) c, ?_⟩
   rw [HilbertCycleDatum.cycleClassMap_map_restrict, hc, baseChangeFamily_baseChangeFamily_comp]
 

@@ -61,32 +61,32 @@ quotient acts by multiplication by any lift of it. -/
 @[instance_reducible]
 noncomputable def squareZeroKerModule (E : Algebra.Extension A B)
     (hE : E.ker ^ 2 = ⊥) : Module B E.ker := by
-  have annihilates (x y : E.ker) : x.1 * y.1 = 0 := by
-    have hxy : x.1 * y.1 ∈ E.ker ^ 2 := by
+  have annihilates (x y : E.ker) : x.val * y.val = 0 := by
+    have hxy : x.val * y.val ∈ E.ker ^ 2 := by
       rw [pow_two]
-      exact Ideal.mul_mem_mul x.2 y.2
+      exact Ideal.mul_mem_mul x.property y.property
     rw [hE, Ideal.mem_bot] at hxy
     exact hxy
   refine
     { smul := fun b x ↦ E.σ b • x
       one_smul := fun x ↦ Subtype.ext <| by
-        change E.σ 1 * x.1 = x.1
+        change E.σ 1 * x.val = x.val
         have hz : (E.σ 1 - 1 : E.Ring) ∈ E.ker := by simp
         exact sub_eq_zero.mp (by simpa [sub_mul] using (annihilates ⟨E.σ 1 - 1, hz⟩ x))
       mul_smul := fun b c x ↦ Subtype.ext <| by
-        change E.σ (b * c) * x.1 = E.σ b * (E.σ c * x.1)
+        change E.σ (b * c) * x.val = E.σ b * (E.σ c * x.val)
         have hz : (E.σ (b * c) - E.σ b * E.σ c : E.Ring) ∈ E.ker := by simp
         exact sub_eq_zero.mp (by simpa [sub_mul, mul_assoc] using
           (annihilates ⟨E.σ (b * c) - E.σ b * E.σ c, hz⟩ x))
-      smul_add := fun b x y ↦ Subtype.ext (mul_add (E.σ b) x.1 y.1)
+      smul_add := fun b x y ↦ Subtype.ext (mul_add (E.σ b) x.val y.val)
       smul_zero := fun b ↦ Subtype.ext (mul_zero (E.σ b))
       add_smul := fun b c x ↦ Subtype.ext <| by
-        change E.σ (b + c) * x.1 = E.σ b * x.1 + E.σ c * x.1
+        change E.σ (b + c) * x.val = E.σ b * x.val + E.σ c * x.val
         have hz : (E.σ (b + c) - (E.σ b + E.σ c) : E.Ring) ∈ E.ker := by simp
         exact sub_eq_zero.mp (by simpa [sub_mul, add_mul] using
           (annihilates ⟨E.σ (b + c) - (E.σ b + E.σ c), hz⟩ x))
       zero_smul := fun x ↦ Subtype.ext <| by
-        change E.σ 0 * x.1 = 0
+        change E.σ 0 * x.val = 0
         have hz : E.σ 0 ∈ E.ker := by simp
         exact annihilates ⟨E.σ 0, hz⟩ x }
 
@@ -113,19 +113,19 @@ theorem exists_lift_and_cotangentMap_to_squareZeroKernel
     ext i
     simp [g, P.algebraMap_apply]
   let f : P.toExtension.Hom E := Algebra.Extension.Hom.ofAlgHom g hg
-  have annihilates (x y : E.ker) : x.1 * y.1 = 0 := by
-    simpa only [← pow_two, hE, Ideal.mem_bot] using Ideal.mul_mem_mul x.2 y.2
-  have mem (x : P.toExtension.ker) : f.toRingHom x.1 ∈ E.ker := by
-    change algebraMap E.Ring B (f.toRingHom x.1) = 0
+  have annihilates (x y : E.ker) : x.val * y.val = 0 := by
+    simpa only [← pow_two, hE, Ideal.mem_bot] using Ideal.mul_mem_mul x.property y.property
+  have mem (x : P.toExtension.ker) : f.toRingHom x.val ∈ E.ker := by
+    change algebraMap E.Ring B (f.toRingHom x.val) = 0
     rw [f.algebraMap_toRingHom]
-    exact x.2
+    exact x.property
   let k : P.toExtension.ker →+ E.ker :=
-    { toFun := fun x ↦ ⟨f.toRingHom x.1, mem x⟩
-      map_add' := fun x y ↦ Subtype.ext (map_add f.toRingHom x.1 y.1)
+    { toFun := fun x ↦ ⟨f.toRingHom x.val, mem x⟩
+      map_add' := fun x y ↦ Subtype.ext (map_add f.toRingHom x.val y.val)
       map_zero' := Subtype.ext (map_zero f.toRingHom) }
   have hk (x y : P.toExtension.ker) : k (x * y) = 0 :=
-    Subtype.ext <| (map_mul f.toRingHom x.1 y.1).trans
-      (annihilates ⟨f.toRingHom x.1, mem x⟩ ⟨f.toRingHom y.1, mem y⟩)
+    Subtype.ext <| (map_mul f.toRingHom x.val y.val).trans
+      (annihilates ⟨f.toRingHom x.val, mem x⟩ ⟨f.toRingHom y.val, mem y⟩)
   let q : P.toExtension.ker.Cotangent →+ E.ker :=
     QuotientAddGroup.lift _ k fun x hx ↦ by
       simp only [Submodule.mem_toAddSubgroup, AddMonoidHom.mem_ker] at hx ⊢
@@ -137,7 +137,7 @@ theorem exists_lift_and_cotangentMap_to_squareZeroKernel
       map_smul' := fun b x ↦ by
         obtain ⟨y, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
         apply Subtype.ext
-        change f.toRingHom (P.toExtension.σ b * y.1) = E.σ b * f.toRingHom y.1
+        change f.toRingHom (P.toExtension.σ b * y.val) = E.σ b * f.toRingHom y.val
         rw [map_mul]
         have hz : (f.toRingHom (P.toExtension.σ b) - E.σ b : E.Ring) ∈ E.ker := by
           change algebraMap E.Ring B (f.toRingHom (P.toExtension.σ b) - E.σ b) = 0
@@ -145,7 +145,7 @@ theorem exists_lift_and_cotangentMap_to_squareZeroKernel
           exact P.toExtension.algebraMap_σ b
         exact sub_eq_zero.mp (by simpa [sub_mul] using
           (annihilates ⟨f.toRingHom (P.toExtension.σ b) - E.σ b, hz⟩
-            ⟨f.toRingHom y.1, mem y⟩)) }
+            ⟨f.toRingHom y.val, mem y⟩)) }
   exact ⟨f, l, fun _ ↦ rfl⟩
 
 end Algebra.Generators

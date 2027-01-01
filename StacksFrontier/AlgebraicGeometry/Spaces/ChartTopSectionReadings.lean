@@ -105,14 +105,14 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.1 X.2)
+  (X : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The global section of the chart restriction `𝓕|_A` attached to a section of `𝓕` over the
 étale chart `A`**: restrict the section to the chart cut out by the open `⊤` of `chartScheme A`
 and read it there through `AlgebraicGeometry.Space.chartSectionsToRestrict`. -/
-def chartTopRead (A : SmallEtale B S hS X.1) (s : M.val.obj (op A)) :
-    (restrictToChartScheme B S hS X.1 X.2 M A).val.obj (op (⊤ : (chartScheme A).Opens)) :=
-  chartSectionsToRestrict X M A ⊤ (M.val.map (openChartInclusion B S hS X.1 A ⊤).op s)
+def chartTopRead (A : SmallEtale B S hS X.obj) (s : M.val.obj (op A)) :
+    (restrictToChartScheme B S hS X.obj X.property M A).val.obj (op (⊤ : (chartScheme A).Opens)) :=
+  chartSectionsToRestrict X M A ⊤ (M.val.map (openChartInclusion B S hS X.obj A ⊤).op s)
 
 /-- Two successive restrictions of a section of a presheaf of modules are the restriction along
 any morphism equal to the composite. -/
@@ -130,37 +130,37 @@ section along `AlgebraicGeometry.Space.openChartHomOfLE`; and that morphism of c
 with the inclusion of the chart cut out by `⊤` is the inclusion of the chart cut out by the open
 (`AlgebraicGeometry.Space.openChartHomOfLE_comp_openChartInclusion`), so the two restrictions of
 the section agree. -/
-theorem chartTopRead_restrict (A : SmallEtale B S hS X.1) (O : (chartScheme A).Opens)
+theorem chartTopRead_restrict (A : SmallEtale B S hS X.obj) (O : (chartScheme A).Opens)
     (s : M.val.obj (op A)) :
-    (restrictToChartScheme B S hS X.1 X.2 M A).val.map
+    (restrictToChartScheme B S hS X.obj X.property M A).val.map
         (homOfLE (le_top : O ≤ ⊤)).op (chartTopRead X M A s) =
       chartSectionsToRestrict X M A O
-        (M.val.map (openChartInclusion B S hS X.1 A O).op s) := by
+        (M.val.map (openChartInclusion B S hS X.obj A O).op s) := by
   refine Eq.trans (chartSectionsToRestrict_naturality X M A (homOfLE (le_top : O ≤ ⊤))
-    (M.val.map (openChartInclusion B S hS X.1 A ⊤).op s))
+    (M.val.map (openChartInclusion B S hS X.obj A ⊤).op s))
     (congrArg (chartSectionsToRestrict X M A O) ?_)
-  have e : (openChartInclusion B S hS X.1 A ⊤).op ≫
-      ((openChartFunctor B S hS X.1 A).map (homOfLE (le_top : O ≤ ⊤))).op =
-      (openChartInclusion B S hS X.1 A O).op :=
+  have e : (openChartInclusion B S hS X.obj A ⊤).op ≫
+      ((openChartFunctor B S hS X.obj A).map (homOfLE (le_top : O ≤ ⊤))).op =
+      (openChartInclusion B S hS X.obj A O).op :=
     congrArg Quiver.Hom.op
-      (openChartHomOfLE_comp_openChartInclusion B S hS X.1 A (le_top : O ≤ ⊤))
+      (openChartHomOfLE_comp_openChartInclusion B S hS X.obj A (le_top : O ≤ ⊤))
   exact map_map_apply_of_comp_eq M.val e s
 
 /-- **Every global section of the chart restriction comes from a section of `𝓕` over the
 chart.**  The reading over a Zariski open is bijective
 (`AlgebraicGeometry.Space.bijective_chartSectionsToRestrict`) and the chart cut out by `⊤` is the
 chart itself (`AlgebraicGeometry.Space.isIso_openChartInclusion_top`). -/
-theorem surjective_chartTopRead (A : SmallEtale B S hS X.1) :
+theorem surjective_chartTopRead (A : SmallEtale B S hS X.obj) :
     Function.Surjective (chartTopRead X M A) := by
-  have := isIso_openChartInclusion_top B S hS X.1 A
+  have := isIso_openChartInclusion_top B S hS X.obj A
   intro t
   obtain ⟨x, hx⟩ := (bijective_chartSectionsToRestrict X M A ⊤).2 t
-  refine ⟨M.val.map (inv (openChartInclusion B S hS X.1 A ⊤)).op x, ?_⟩
-  have hh : (inv (openChartInclusion B S hS X.1 A ⊤)).op ≫
-      (openChartInclusion B S hS X.1 A ⊤).op = 𝟙 _ := by
+  refine ⟨M.val.map (inv (openChartInclusion B S hS X.obj A ⊤)).op x, ?_⟩
+  have hh : (inv (openChartInclusion B S hS X.obj A ⊤)).op ≫
+      (openChartInclusion B S hS X.obj A ⊤).op = 𝟙 _ := by
     rw [← op_comp, IsIso.hom_inv_id, op_id]
-  have e : M.val.map (openChartInclusion B S hS X.1 A ⊤).op
-      (M.val.map (inv (openChartInclusion B S hS X.1 A ⊤)).op x) = x :=
+  have e : M.val.map (openChartInclusion B S hS X.obj A ⊤).op
+      (M.val.map (inv (openChartInclusion B S hS X.obj A ⊤)).op x) = x :=
     (map_map_apply_of_comp_eq M.val hh x).trans
       (ConcreteCategory.congr_hom (M.val.presheaf.map_id _) x)
   exact (congrArg (chartSectionsToRestrict X M A ⊤) e).trans hx
@@ -169,15 +169,15 @@ theorem surjective_chartTopRead (A : SmallEtale B S hS X.1) :
 attached global sections.**  The two spanning families are equal, member by member, by
 `AlgebraicGeometry.Space.chartTopRead_restrict`. -/
 theorem mem_span_chartSectionsToRestrict_of_mem_span_chartTopRead
-    (A : SmallEtale B S hS X.1) {I : Type*} (a : I → M.val.obj (op A))
+    (A : SmallEtale B S hS X.obj) {I : Type*} (a : I → M.val.obj (op A))
     (O : (chartScheme A).Opens)
-    {y : (restrictToChartScheme B S hS X.1 X.2 M A).val.obj (op O)}
+    {y : (restrictToChartScheme B S hS X.obj X.property M A).val.obj (op O)}
     (hy : y ∈ Submodule.span ((chartScheme A).ringCatSheaf.obj.obj (op O))
-      (Set.range fun i => (restrictToChartScheme B S hS X.1 X.2 M A).val.map
+      (Set.range fun i => (restrictToChartScheme B S hS X.obj X.property M A).val.map
         (homOfLE (le_top : O ≤ ⊤)).op (chartTopRead X M A (a i)))) :
     y ∈ Submodule.span ((chartScheme A).ringCatSheaf.obj.obj (op O))
       (Set.range fun i => chartSectionsToRestrict X M A O
-        (M.val.map (openChartInclusion B S hS X.1 A O).op (a i))) :=
+        (M.val.map (openChartInclusion B S hS X.obj A O).op (a i))) :=
   funext (fun i => chartTopRead_restrict X M A O (a i)) ▸ hy
 
 /-- **The hypothesis `hgen` of
@@ -193,23 +193,23 @@ criterion consumes, with the index type and its cardinality unchanged.
 The sections over the chart are produced by
 `AlgebraicGeometry.Space.surjective_chartTopRead` and the spanning statement is transported by
 `AlgebraicGeometry.Space.mem_span_chartSectionsToRestrict_of_mem_span_chartTopRead`. -/
-theorem exists_chartSections_mem_span_chartSectionsToRestrict (A : SmallEtale B S hS X.1)
-    {I : Type*} (t : I → (restrictToChartScheme B S hS X.1 X.2 M A).val.obj
+theorem exists_chartSections_mem_span_chartSectionsToRestrict (A : SmallEtale B S hS X.obj)
+    {I : Type*} (t : I → (restrictToChartScheme B S hS X.obj X.property M A).val.obj
       (op (⊤ : (chartScheme A).Opens)))
     (hgen : ∀ O : (chartScheme A).Opens, IsAffineOpen O →
-      ∀ y : (restrictToChartScheme B S hS X.1 X.2 M A).val.obj (op O),
+      ∀ y : (restrictToChartScheme B S hS X.obj X.property M A).val.obj (op O),
         y ∈ Submodule.span ((chartScheme A).ringCatSheaf.obj.obj (op O))
-          (Set.range fun i => (restrictToChartScheme B S hS X.1 X.2 M A).val.map
+          (Set.range fun i => (restrictToChartScheme B S hS X.obj X.property M A).val.map
             (homOfLE (le_top : O ≤ ⊤)).op (t i))) :
     ∃ a : I → M.val.obj (op A), ∀ O : (chartScheme A).Opens, IsAffineOpen O →
-      ∀ y : (restrictToChartScheme B S hS X.1 X.2 M A).val.obj (op O),
+      ∀ y : (restrictToChartScheme B S hS X.obj X.property M A).val.obj (op O),
         y ∈ Submodule.span ((chartScheme A).ringCatSheaf.obj.obj (op O))
           (Set.range fun i => chartSectionsToRestrict X M A O
-            (M.val.map (openChartInclusion B S hS X.1 A O).op (a i))) := by
+            (M.val.map (openChartInclusion B S hS X.obj A O).op (a i))) := by
   refine ⟨fun i => (surjective_chartTopRead X M A (t i)).choose, fun O hO y => ?_⟩
   refine mem_span_chartSectionsToRestrict_of_mem_span_chartTopRead X M A _ O ?_
   refine funext (fun i => congrArg
-    ((restrictToChartScheme B S hS X.1 X.2 M A).val.map (homOfLE (le_top : O ≤ ⊤)).op)
+    ((restrictToChartScheme B S hS X.obj X.property M A).val.map (homOfLE (le_top : O ≤ ⊤)).op)
     ((surjective_chartTopRead X M A (t i)).choose_spec)) ▸ hgen O hO y
 
 /-- **The hypothesis `hgen` of
@@ -227,22 +227,22 @@ The two inputs are global generation spanning the sections over an affine open, 
 (`Stacks.AffineSpanOfGeneratingSections.mem_span_restrict_top_of_generatingSections`), and
 `AlgebraicGeometry.Space.exists_chartSections_mem_span_chartSectionsToRestrict`.
 Quasi-coherence of `𝓕` is what makes `𝓕|_A` quasi-coherent, which the first input needs. -/
-theorem exists_chartSections_hgen_of_generatingSections (A : SmallEtale B S hS X.1)
+theorem exists_chartSections_hgen_of_generatingSections (A : SmallEtale B S hS X.obj)
     (hM : M.IsQuasicoherentOnSite)
-    (σ : (restrictToChartScheme B S hS X.1 X.2 M A).GeneratingSections) :
+    (σ : (restrictToChartScheme B S hS X.obj X.property M A).GeneratingSections) :
     ∃ a : σ.I → M.val.obj (op A), ∀ O : (chartScheme A).Opens, IsAffineOpen O →
-      ∀ y : (restrictToChartScheme B S hS X.1 X.2 M A).val.obj (op O),
+      ∀ y : (restrictToChartScheme B S hS X.obj X.property M A).val.obj (op O),
         y ∈ Submodule.span ((chartScheme A).ringCatSheaf.obj.obj (op O))
           (Set.range fun i => chartSectionsToRestrict X M A O
-            (M.val.map (openChartInclusion B S hS X.1 A O).op (a i))) := by
-  have : SheafOfModules.IsQuasicoherent (restrictToChartScheme B S hS X.1 X.2 M A) :=
-    restrictToChart_eq_restrictToChartScheme B S hS X.2 M A ▸
+            (M.val.map (openChartInclusion B S hS X.obj A O).op (a i))) := by
+  have : SheafOfModules.IsQuasicoherent (restrictToChartScheme B S hS X.obj X.property M A) :=
+    restrictToChart_eq_restrictToChartScheme B S hS X.property M A ▸
       isQuasicoherent_restrictToChart B S hS X M hM A
   exact exists_chartSections_mem_span_chartSectionsToRestrict X M A
     (fun i => (σ.s i).eval (op ⊤))
     (fun O hO y =>
       Stacks.AffineSpanOfGeneratingSections.mem_span_restrict_top_of_generatingSections
-        (restrictToChartScheme B S hS X.1 X.2 M A) σ O hO y)
+        (restrictToChartScheme B S hS X.obj X.property M A) σ O hO y)
 
 end AlgebraicGeometry.Space
 

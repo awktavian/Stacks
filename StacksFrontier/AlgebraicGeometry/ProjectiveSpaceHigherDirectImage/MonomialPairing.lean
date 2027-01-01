@@ -83,11 +83,12 @@ attribute [local instance 2000] HasDerivedCategory.standard
 /-- **The sum of two multidegrees, at a named total degree.** -/
 def MonomialIndex.addOf {n : ℕ} {e₁ e₂ e₃ : ℤ} (b : MonomialIndex.{u} n e₁)
     (c : MonomialIndex.{u} n e₂) (h : e₁ + e₂ = e₃) : MonomialIndex.{u} n e₃ :=
-  ⟨b.1 + c.1, h ▸ (MonomialIndex.add b c).2⟩
+  ⟨b.val + c.val, h ▸ (MonomialIndex.add b c).property⟩
 
 /-- The underlying multidegree of `MonomialIndex.addOf b c h` is `b.1 + c.1`. -/
 @[simp] theorem MonomialIndex.addOf_val {n : ℕ} {e₁ e₂ e₃ : ℤ} (b : MonomialIndex.{u} n e₁)
-    (c : MonomialIndex.{u} n e₂) (h : e₁ + e₂ = e₃) : (MonomialIndex.addOf b c h).1 = b.1 + c.1 :=
+    (c : MonomialIndex.{u} n e₂) (h : e₁ + e₂ =
+        e₃) : (MonomialIndex.addOf b c h).val = b.val + c.val :=
   rfl
 
 /-- **The multidegree of the coordinate `Tᵢ`.** -/
@@ -106,7 +107,7 @@ theorem coordMonomial_coordIndex {n : ℕ} (i : Fin (n + 1)) :
 /-- **Multiplication by a monomial depends on the multidegree alone**, not on the total degree in
 which the multidegree is presented. -/
 theorem twistOverMulMonomial_congr (n : ℕ) (S : Scheme.{u}) {e₁ e₂ : ℤ}
-    (b : MonomialIndex.{u} n e₁) (c : MonomialIndex.{u} n e₂) (hbc : b.1 = c.1) (d g : ℤ)
+    (b : MonomialIndex.{u} n e₁) (c : MonomialIndex.{u} n e₂) (hbc : b.val = c.val) (d g : ℤ)
     (hb : e₁ + d = g) (hc : e₂ + d = g) :
     twistOverMulMonomial n S b d g hb = twistOverMulMonomial n S c d g hc :=
   twistOverMulLeft_congr n S ⟨coordMonomial b, coordMonomial_mem b⟩

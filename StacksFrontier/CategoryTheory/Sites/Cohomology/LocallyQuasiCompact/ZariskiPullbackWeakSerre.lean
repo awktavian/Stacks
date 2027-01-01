@@ -148,7 +148,10 @@ faithful and `π_{X,*}` is exact, all three being parts of Stacks 0DCU. -/
 @[stacks 0EZI "the class A'_X of Situation 0EZ3 is a weak Serre class"]
 theorem zariskiPullbackClass_isWeakSerreClass
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) (X : S.category) :
+    haveI := hasSheafify_zariskiSlice.{u, w, v} S X
     (S.zariskiPullbackClass.{u, w, v} X).IsWeakSerreClass := by
+  have := hasSheafify_zariskiSlice.{u, w, v} S X
+  have := hasSheafify_opensSite.{u, w, v} S X
   obtain ⟨_, _⟩ := (exactFunctor_iff _).1 (S.abelianComparisonDirectImage_exact.{u, w, v} X)
   have _ : IsIso (S.abelianComparisonAdjunction.{u, w, max (u + 1) v} X).unit :=
     S.abelianComparisonAdjunction_unit_isIso.{u, w, v} X

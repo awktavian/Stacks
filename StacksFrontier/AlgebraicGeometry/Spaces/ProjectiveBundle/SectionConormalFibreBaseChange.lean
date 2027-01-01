@@ -36,7 +36,7 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingSheaf B S hS X))
   (hE : E.IsQuasicoherentOnSite) (hb : SymmetricAlgebraBounded X E)
-  {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.1) (h : T' ⟶ T)
+  {T T' : BigFppfOver B S hS} (x : yoneda.obj T ⟶ X.obj) (h : T' ⟶ T)
 
 /-- **The comparison of fibres is the comparison morphism of Stacks 084B (3)**: both lie over
 `h` and over the morphism of the fibres to `𝐏(ℰ)`. -/
@@ -111,6 +111,25 @@ theorem toScheme_map_sectionFibreLift_comp_fibreComparison :
       (sectionFibreLift_comp_fibreComparison X E hE hb σ hσ h x)).trans
       ((BigFppfOver.toScheme B S hS).map_comp _ _))
 
+/-- `AlgebraicGeometry.Space.sectionPointConormalFibreIso` is the identification of conormal
+sheaves of its unit square, at the spelling of the statements.
+
+Read off the definition, the objects of that square spell the containment proof of the base of
+the site by an auxiliary theorem (`pointFibreProjectiveBundleIso._proof_1`), while every statement
+spells it `(projectiveBundleSituation X E hE hb).containsBase`; the kernel compares the two
+spellings under the projection `RelativeProjPoints.fibre` by evaluating the fibre. Rewriting with
+this lemma compares them once. -/
+theorem sectionPointConormalFibreIso_eq :
+    haveI := isQuasicoherent_pointZariskiModule X E hE T x
+    haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
+      (sectionPointBundleSection X E hE hb σ hσ T x).val
+      (sectionPointBundleSection X E hE hb σ hσ T x).property
+    haveI := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T x
+    sectionPointConormalFibreIso X E hE hb σ hσ T x =
+      Stacks.Conormal.conormalUnitSquareIso (a := (pointFibreProjectiveBundleIso X E hE hb T x).hom)
+        ((sectionPointBundleSection_eq X E hE hb σ hσ T x).symm.trans (Category.id_comp _).symm) :=
+  rfl
+
 /-- **The identifications of the conormal sheaves of `s_x` and `k_x` are compatible with base
 change**: along `h`, the base-change maps of conormal sheaves of the squares of sections
 `s_{x ∘ h}, s_x` and `k_{x ∘ h}, k_x` intertwine `sectionPointConormalFibreIso` at `x` and at
@@ -119,11 +138,11 @@ theorem sectionPointConormalFibreIso_baseChange :
     haveI := isQuasicoherent_pointZariskiModule X E hE T x
     haveI := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ x)
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-      (sectionPointBundleSection X E hE hb σ hσ T x).1
-      (sectionPointBundleSection X E hE hb σ hσ T x).2
+      (sectionPointBundleSection X E hE hb σ hσ T x).val
+      (sectionPointBundleSection X E hE hb σ hσ T x).property
     haveI := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).1
-      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).2
+      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).val
+      (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).property
     haveI := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T x
     haveI := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T' (yoneda.map h ≫ x)
     Stacks.Conormal.conormalBaseChangeMap
@@ -136,16 +155,16 @@ theorem sectionPointConormalFibreIso_baseChange :
   have := isQuasicoherent_pointZariskiModule X E hE T x
   have := isQuasicoherent_pointZariskiModule X E hE T' (yoneda.map h ≫ x)
   have := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-    (sectionPointBundleSection X E hE hb σ hσ T x).1
-    (sectionPointBundleSection X E hE hb σ hσ T x).2
+    (sectionPointBundleSection X E hE hb σ hσ T x).val
+    (sectionPointBundleSection X E hE hb σ hσ T x).property
   have := Stacks.RelativeProj.isClosedImmersion_of_section_projectiveBundleToBase _ _
-    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).1
-    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).2
+    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).val
+    (sectionPointBundleSection X E hE hb σ hσ T' (yoneda.map h ≫ x)).property
   have := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T x
   have := isClosedImmersion_sectionFibreLift X E hE hb σ hσ T' (yoneda.map h ≫ x)
-  unfold sectionPointConormalFibreIso
-  refine Stacks.Conormal.conormalUnitSquareIso_baseChange _ _ _ _ _ ?_
-  exact toScheme_map_fibreComparison_comp_pointFibreProjectiveBundleIso X E hE hb x h
+  rw [sectionPointConormalFibreIso_eq, sectionPointConormalFibreIso_eq]
+  exact Stacks.Conormal.conormalUnitSquareIso_baseChange _ _ _ _ _
+    (toScheme_map_fibreComparison_comp_pointFibreProjectiveBundleIso X E hE hb x h)
 
 end AlgebraicGeometry.Space
 

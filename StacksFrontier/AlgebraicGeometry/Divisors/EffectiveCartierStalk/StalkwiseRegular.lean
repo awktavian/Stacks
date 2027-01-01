@@ -115,7 +115,7 @@ theorem exists_notMem_mul_annihilator_eq_zero (p : Ideal A) [p.IsPrime] (S : Typ
       rw [← map_mul, hka, map_zero]
     rw [← IsLocalization.mk'_one (M := p.primeCompl) S k, IsLocalization.mk'_eq_zero_iff] at hz
     obtain ⟨e, he⟩ := hz
-    exact ⟨e.1, e.2, he⟩
+    exact ⟨e.val, e.property, he⟩
   choose! e he hek using key
   refine ⟨s.prod e, Submonoid.prod_mem _ fun k hk => he k hk, ?_⟩
   intro b hb
@@ -146,7 +146,7 @@ theorem mem_nonZeroDivisors_localizationAway {a h : A} (hh : ∀ b : A, b * a = 
     subst hn
     rw [IsLocalization.mk'_eq_zero_iff]
     refine ⟨⟨h ^ (n + 1), n + 1, rfl⟩, ?_⟩
-    show h ^ (n + 1) * b = 0
+    change h ^ (n + 1) * b = 0
     linear_combination hh (h ^ n * b) (by linear_combination hc)
   exact mem_nonZeroDivisors_iff.2 ⟨fun x hx => key x (by rwa [mul_comm]), key⟩
 
@@ -173,37 +173,38 @@ theorem isEffectiveCartierDivisor_of_stalk_isPrincipal_nonZeroDivisor {X : Schem
   · exact exists_affineOpen_ideal_eq_span_of_notMem_support I x hx
   obtain ⟨V, hxV, f, hgenV⟩ := isLocallyPrincipal_of_stalk_isPrincipal I hprincipal x
   have hstalkV :
-      IdealSheafData.stalk I x = Ideal.span {(X.presheaf.germ V.1 x hxV).hom f} := by
+      IdealSheafData.stalk I x = Ideal.span {(X.presheaf.germ V.val x hxV).hom f} := by
     rw [IdealSheafData.stalk_eq_map_germ I x V hxV, hgenV, Ideal.map_span, Set.image_singleton]
   obtain ⟨g, hgnzd, hgspan⟩ := hI x (Scheme.IdealSheafData.mem_supportSet_iff_mem_support.1 hx)
   have hnzdStalk :
-      (X.presheaf.germ V.1 x hxV).hom f ∈ nonZeroDivisors (X.presheaf.stalk x) :=
+      (X.presheaf.germ V.val x hxV).hom f ∈ nonZeroDivisors (X.presheaf.stalk x) :=
     mem_nonZeroDivisors_of_mem_span_singleton hgnzd
       (by
         rw [← hstalkV, hgspan]
         exact Ideal.subset_span rfl)
   have : IsNoetherianRing Γ(X, V) := IsLocallyNoetherian.component_noetherian V
-  let p : PrimeSpectrum Γ(X, V) := V.2.primeIdealOf ⟨x, hxV⟩
+  let p : PrimeSpectrum Γ(X, V) := V.property.primeIdealOf ⟨x, hxV⟩
   let P : Ideal Γ(X, V) := p.asIdeal
   have : P.IsPrime := p.isPrime
   let _ : Algebra Γ(X, V) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxV⟩
-  have : IsLocalization P.primeCompl (X.presheaf.stalk x) := V.2.isLocalization_stalk ⟨x, hxV⟩
+  have : IsLocalization P.primeCompl (X.presheaf.stalk
+      x) := V.property.isLocalization_stalk ⟨x, hxV⟩
   obtain ⟨a, ha, hann⟩ := exists_notMem_mul_annihilator_eq_zero P (X.presheaf.stalk x)
     (Ideal.fg_of_isNoetherianRing _) hnzdStalk
   let W := X.affineBasicOpen a
-  have hxW : x ∈ W.1 := by
+  have hxW : x ∈ W.val := by
     refine (X.mem_basicOpen' a ⟨x, hxV⟩).2 ?_
-    show IsUnit (algebraMap Γ(X, V) (X.presheaf.stalk x) a)
+    change IsUnit (algebraMap Γ(X, V) (X.presheaf.stalk x) a)
     exact IsLocalization.map_units (M := P.primeCompl) _ ⟨a, ha⟩
   let _ : Algebra Γ(X, V) Γ(X, W) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom.toAlgebra
-  have : IsLocalization.Away a Γ(X, W) := V.2.isLocalization_basicOpen a
+  have : IsLocalization.Away a Γ(X, W) := V.property.isLocalization_basicOpen a
   have hnzdW : algebraMap Γ(X, V) Γ(X, W) f ∈ nonZeroDivisors Γ(X, W) :=
     mem_nonZeroDivisors_localizationAway hann Γ(X, W)
   have hidealW : I.ideal W = Ideal.span {algebraMap Γ(X, V) Γ(X, W) f} := by
     rw [← I.map_ideal (X.basicOpen_le a), hgenV, Ideal.map_span, Set.image_singleton]
     rfl
-  exact ⟨W.1, W.2, hxW, algebraMap Γ(X, V) Γ(X, W) f,
+  exact ⟨W.val, W.property, hxW, algebraMap Γ(X, V) Γ(X, W) f,
     isRegular_iff_mem_nonZeroDivisors.2 hnzdW, hidealW⟩
 
 end Scheme

@@ -116,7 +116,7 @@ of `r`-cycles on the fibres of `X/S` and `g : T ⟶ S`, the base change `g^*α` 
 the cycle class map of `X ×_S T / T`. -/
 def PullbackInCycleClassImage {X S : Scheme.{u}} (f : X ⟶ S) [LocallyOfFinitePresentation f]
     [QuasiCompact f] (r : ℕ) (α : FamilyOfCycles f r) {T : Scheme.{u}} (g : T ⟶ S) : Prop :=
-  ∃ c : FreeAbelianGroup (HilbertCycleDatum (pullback.snd f g) r),
+  ∃ c : FreeAddCommGroup (HilbertCycleDatum (pullback.snd f g) r),
     cycleClassMap (pullback.snd f g) r c = baseChangeFamily f g r α
 
 /-- **The empty clause of the Noetherian induction for Tag 0H59.** A morphism out of the empty

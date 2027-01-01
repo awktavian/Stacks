@@ -146,7 +146,7 @@ def pointedFlatDiagramOfSmoothDiagram {𝒳 𝒴 : Stack.AlgebraicStacks.{u, w} 
     (hU : IsAlgebraicSpace B S hS U) (hV : IsAlgebraicSpace B S hS V)
     (a : Stack.fibredCategory B S hS U ⟶ 𝒳.val)
     (b : Stack.fibredCategory B S hS V ⟶ 𝒴.val) (h : U ⟶ V)
-    (η : (Stack.associatedMap B S hS h).1 ≫ b ≅ a ≫ f.hom)
+    (η : (Stack.associatedMap B S hS h).val ≫ b ≅ a ≫ f.hom)
     (hbsm : Stack.IsRelativelySmooth B S hS b)
     (hk : ∀ (Q : Bicategory.TwoCommSq b f.hom) (_hQ : Bicategory.IsTwoFibreProduct Q)
       (k : Bicategory.TwoCommSq.PreHom (Stack.diagramCone B S hS f.hom a b h η) Q),
@@ -185,7 +185,7 @@ theorem isFlatAt_spacePointMap_iff_of_smoothDiagram
     (hU : IsAlgebraicSpace B S hS U) (hV : IsAlgebraicSpace B S hS V)
     (a : Stack.fibredCategory B S hS U ⟶ 𝒳.val)
     (b : Stack.fibredCategory B S hS V ⟶ 𝒴.val) (h : U ⟶ V)
-    (η : (Stack.associatedMap B S hS h).1 ≫ b ≅ a ≫ f.hom)
+    (η : (Stack.associatedMap B S hS h).val ≫ b ≅ a ≫ f.hom)
     (hbsm : Stack.IsRelativelySmooth B S hS b)
     (hk : ∀ (Q : Bicategory.TwoCommSq b f.hom) (_hQ : Bicategory.IsTwoFibreProduct Q)
       (k : Bicategory.TwoCommSq.PreHom (Stack.diagramCone B S hS f.hom a b h η) Q),

@@ -72,9 +72,9 @@ theorem invertibleCurveDegreeHom_schemePullbackClass_of_isPullback (k k' : Type 
   refine Eq.trans ?_ (congrArg (invertibleCurveDegreeHom k f hdim)
     (Stacks.Picard.classOf_picardRepresentative X.toRingedSpace x))
   refine Eq.trans ?_ (invertibleCurveDegreeHom_picardClass k f hdim _ _).symm
-  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L.obj := L.property
+  have : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L.obj := L.property
   have := Stacks.SheafRankOne.isFiniteLocallyFreeOfRank_one_of_isInvertible_scheme X L.obj
-  have : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
       ((Stacks.RingedSpace.pullbackFunctor g'.toLRSHom.toShHom).obj L.obj) :=
     Stacks.RingedSpace.modulePullback_isInvertible_of g'.toLRSHom.toShHom _ L.property
   exact (invertibleCurveDegree_eq_curveDegree_one k' f' hdim' _).trans

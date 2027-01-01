@@ -37,82 +37,84 @@ attribute [local instance] chartMeromorphicAlgebra
 attribute [local instance] meromorphicSectionModuleRingedSiteModule
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2)
-  (t : MeromorphicSection.{u, u} B S hS X.1 X.2 L)
+  (X : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property)
+  (t : MeromorphicSection.{u, u} B S hS X.obj X.property L)
 
 /-- A regular function over a chart, read as a meromorphic function at the spelling over which
 the meromorphic sections of a module are modules. -/
-noncomputable abbrev chartMeromorphicScalar (V : SmallEtale B S hS X.1) :
-    chartRing B S hS X.1 X.2 V →+* meromorphicChartRing B S hS X.1 X.2 V :=
-  algebraMap (chartRing B S hS X.1 X.2 V)
-    ((meromorphicChartSheaf B S hS X.1 X.2).obj.obj (op V))
+noncomputable abbrev chartMeromorphicScalar (V : SmallEtale B S hS X.obj) :
+    chartRing B S hS X.obj X.property V →+* meromorphicChartRing B S hS X.obj X.property V :=
+  algebraMap (chartRing B S hS X.obj X.property V)
+    ((meromorphicChartSheaf B S hS X.obj X.property).obj.obj (op V))
 
 /-- The predicate cutting out the ideal of denominators over a chart: `a · t|_V` is the image of
 a section of `ℒ` over `V`. -/
-def IsMeromorphicDenominator (V : SmallEtale B S hS X.1) (a : chartRing B S hS X.1 X.2 V) :
+def IsMeromorphicDenominator (V : SmallEtale B S hS X.obj) (a : chartRing B S hS X.obj
+    X.property V) :
     Prop :=
-  ∃ m : L.val.obj (op V), toMeromorphicSectionValue B S hS X.1 X.2 L V m =
+  ∃ m : L.val.obj (op V), toMeromorphicSectionValue B S hS X.obj X.property L V m =
     chartMeromorphicScalar B S hS X V a • t.eval (op V)
 
 /-- `0` is a denominator of `t` over every chart. -/
-theorem isMeromorphicDenominator_zero (V : SmallEtale B S hS X.1) :
+theorem isMeromorphicDenominator_zero (V : SmallEtale B S hS X.obj) :
     IsMeromorphicDenominator B S hS X L t V 0 := by
   refine ⟨0, ?_⟩
   rw [toMeromorphicSectionValue_zero, map_zero]
-  exact (zero_smul (meromorphicChartRing B S hS X.1 X.2 V) _).symm
+  exact (zero_smul (meromorphicChartRing B S hS X.obj X.property V) _).symm
 
 /-- Sums of chosen sections realising `a · t` and `b · t` realise `(a + b) · t`. -/
-private theorem toMeromorphicSectionValue_choose_add {V : SmallEtale B S hS X.1}
-    {a b : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a)
+private theorem toMeromorphicSectionValue_choose_add {V : SmallEtale B S hS X.obj}
+    {a b : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a)
     (hb : IsMeromorphicDenominator B S hS X L t V b) :
-    toMeromorphicSectionValue B S hS X.1 X.2 L V (ha.choose + hb.choose) =
+    toMeromorphicSectionValue B S hS X.obj X.property L V (ha.choose + hb.choose) =
       chartMeromorphicScalar B S hS X V (a + b) • t.eval (op V) := by
   rw [toMeromorphicSectionValue_add, ha.choose_spec, hb.choose_spec, map_add]
   exact (add_smul _ _ _).symm
 
 /-- Scaling a chosen section realising `a · t` by `r` realises `(r * a) · t`. -/
-private theorem toMeromorphicSectionValue_smul_choose {V : SmallEtale B S hS X.1}
-    (r : chartRing B S hS X.1 X.2 V) {a : chartRing B S hS X.1 X.2 V}
+private theorem toMeromorphicSectionValue_smul_choose {V : SmallEtale B S hS X.obj}
+    (r : chartRing B S hS X.obj X.property V) {a : chartRing B S hS X.obj X.property V}
     (ha : IsMeromorphicDenominator B S hS X L t V a) :
-    toMeromorphicSectionValue B S hS X.1 X.2 L V (r • ha.choose) =
+    toMeromorphicSectionValue B S hS X.obj X.property L V (r • ha.choose) =
       chartMeromorphicScalar B S hS X V (r * a) • t.eval (op V) := by
-  rw [toMeromorphicSectionValue_smul B S hS X.1 X.2 L V r _ _ rfl, ha.choose_spec, map_mul]
+  rw [toMeromorphicSectionValue_smul B S hS X.obj X.property L V r _ _ rfl, ha.choose_spec, map_mul]
   exact (mul_smul _ _ _).symm
 
 /-- The denominators of `t` over a chart are closed under addition. -/
-theorem isMeromorphicDenominator_add {V : SmallEtale B S hS X.1}
-    {a b : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a)
+theorem isMeromorphicDenominator_add {V : SmallEtale B S hS X.obj}
+    {a b : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a)
     (hb : IsMeromorphicDenominator B S hS X L t V b) :
     IsMeromorphicDenominator B S hS X L t V (a + b) := by
   exact ⟨_, toMeromorphicSectionValue_choose_add B S hS X L t ha hb⟩
 
 /-- A multiple `r * a` of a denominator `a` of `t` over a chart is a denominator of `t`. -/
-theorem isMeromorphicDenominator_mul {V : SmallEtale B S hS X.1}
-    (r : chartRing B S hS X.1 X.2 V) {a : chartRing B S hS X.1 X.2 V}
+theorem isMeromorphicDenominator_mul {V : SmallEtale B S hS X.obj}
+    (r : chartRing B S hS X.obj X.property V) {a : chartRing B S hS X.obj X.property V}
     (ha : IsMeromorphicDenominator B S hS X L t V a) :
     IsMeromorphicDenominator B S hS X L t V (r * a) := by
   exact ⟨_, toMeromorphicSectionValue_smul_choose B S hS X L t r ha⟩
 
 /-- Restricting `a · t` along a morphism of charts is `a|_W · t|_W`. -/
-theorem meromorphicSectionSheaf_map_chartMeromorphicScalar_smul {V W : SmallEtale B S hS X.1}
-    (g : W ⟶ V) (a : chartRing B S hS X.1 X.2 V) :
-    ((meromorphicSectionSheaf.{u, u} B S hS X.1 X.2 L).val.map g.op).hom
+theorem meromorphicSectionSheaf_map_chartMeromorphicScalar_smul {V W : SmallEtale B S hS X.obj}
+    (g : W ⟶ V) (a : chartRing B S hS X.obj X.property V) :
+    ((meromorphicSectionSheaf.{u, u} B S hS X.obj X.property L).val.map g.op).hom
         (chartMeromorphicScalar B S hS X V a • t.eval (op V)) =
       chartMeromorphicScalar B S hS X W
           (((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map g.op).hom a) • t.eval (op W) := by
+            (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map g.op).hom
+                a) • t.eval (op W) := by
   rw [PresheafOfModules.map_smul, PresheafOfModules.sections_property t g.op]
   congr 1
   exact (ConcreteCategory.congr_hom
-    ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.naturality g.op) a).symm
+    ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.naturality g.op) a).symm
 
 /-- The restriction of a denominator of `t` along a morphism of charts `W ⟶ V` is a denominator
 of `t` over `W`. -/
-theorem isMeromorphicDenominator_map {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
-    {a : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a) :
+theorem isMeromorphicDenominator_map {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
+    {a : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a) :
     IsMeromorphicDenominator B S hS X L t W
       (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map g.op).hom a) := by
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map g.op).hom a) := by
   obtain ⟨m, hm⟩ := ha
   refine ⟨(L.val.map g.op).hom m, ?_⟩
   rw [← toMeromorphicSectionValue_map, hm,
@@ -122,16 +124,16 @@ variable (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings
   (structureRingSheaf B S hS X).property L)
 
 /-- The ideal of denominators of `t` over a chart `V`: the `a ∈ 𝒪_X(V)` with `a · t|_V ∈ ℒ(V)`. -/
-noncomputable def meromorphicDenominatorIdealAt (V : SmallEtale B S hS X.1) :
-    Ideal (chartRing B S hS X.1 X.2 V) where
+noncomputable def meromorphicDenominatorIdealAt (V : SmallEtale B S hS X.obj) :
+    Ideal (chartRing B S hS X.obj X.property V) where
   carrier := {a | IsMeromorphicDenominator B S hS X L t V a}
   zero_mem' := isMeromorphicDenominator_zero B S hS X L t V
   add_mem' := isMeromorphicDenominator_add B S hS X L t
   smul_mem' := fun r _ ha => isMeromorphicDenominator_mul B S hS X L t r ha
 
 /-- Membership in the ideal of denominators over `V` is being a denominator of `t` over `V`. -/
-theorem mem_meromorphicDenominatorIdealAt_iff (V : SmallEtale B S hS X.1)
-    (a : chartRing B S hS X.1 X.2 V) :
+theorem mem_meromorphicDenominatorIdealAt_iff (V : SmallEtale B S hS X.obj)
+    (a : chartRing B S hS X.obj X.property V) :
     a ∈ meromorphicDenominatorIdealAt B S hS X L t V ↔
       IsMeromorphicDenominator B S hS X L t V a :=
   Iff.rfl
@@ -141,7 +143,7 @@ submodule of the structure sheaf: over a chart `V` it consists of the `a ∈ �
 `a · t|_V` is a section of `ℒ`. -/
 noncomputable def meromorphicDenominatorIdeal :
     (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).Submodule where
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).Submodule where
   obj V := meromorphicDenominatorIdealAt B S hS X L t V.unop
   map {V W} g a ha := isMeromorphicDenominator_map B S hS X L t g.unop ha
   isSheaf {V} a ha := by
@@ -153,25 +155,25 @@ noncomputable def meromorphicDenominatorIdeal :
     exact ⟨m, hm⟩
 
 /-- The section `a · t|_V` of `ℒ` attached to a denominator `a` of `t` over `V`. -/
-noncomputable def meromorphicDenominatorNumerator {V : SmallEtale B S hS X.1}
-    {a : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a) :
+noncomputable def meromorphicDenominatorNumerator {V : SmallEtale B S hS X.obj}
+    {a : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a) :
     L.val.obj (op V) :=
   ha.choose
 
 /-- The meromorphic value of the numerator attached to a denominator `a` is `a · t|_V`. -/
-theorem toMeromorphicSectionValue_meromorphicDenominatorNumerator {V : SmallEtale B S hS X.1}
-    {a : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a) :
-    toMeromorphicSectionValue B S hS X.1 X.2 L V
+theorem toMeromorphicSectionValue_meromorphicDenominatorNumerator {V : SmallEtale B S hS X.obj}
+    {a : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a) :
+    toMeromorphicSectionValue B S hS X.obj X.property L V
         (meromorphicDenominatorNumerator B S hS X L t ha) =
       chartMeromorphicScalar B S hS X V a • t.eval (op V) :=
   ha.choose_spec
 
 include hL in
 /-- The numerator `a · t|_V` is the only section of `ℒ` with that meromorphic value. -/
-theorem eq_meromorphicDenominatorNumerator {V : SmallEtale B S hS X.1}
-    {a : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a)
+theorem eq_meromorphicDenominatorNumerator {V : SmallEtale B S hS X.obj}
+    {a : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a)
     {m : L.val.obj (op V)}
-    (hm : toMeromorphicSectionValue B S hS X.1 X.2 L V m =
+    (hm : toMeromorphicSectionValue B S hS X.obj X.property L V m =
       chartMeromorphicScalar B S hS X V a • t.eval (op V)) :
     m = meromorphicDenominatorNumerator B S hS X L t ha :=
   injective_toMeromorphicSectionValue B S hS X L hL V
@@ -179,8 +181,8 @@ theorem eq_meromorphicDenominatorNumerator {V : SmallEtale B S hS X.1}
 
 include hL in
 /-- The numerator of a sum of denominators is the sum of their numerators. -/
-theorem meromorphicDenominatorNumerator_add {V : SmallEtale B S hS X.1}
-    {a b : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a)
+theorem meromorphicDenominatorNumerator_add {V : SmallEtale B S hS X.obj}
+    {a b : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a)
     (hb : IsMeromorphicDenominator B S hS X L t V b)
     (hab : IsMeromorphicDenominator B S hS X L t V (a + b)) :
     meromorphicDenominatorNumerator B S hS X L t hab =
@@ -191,8 +193,8 @@ theorem meromorphicDenominatorNumerator_add {V : SmallEtale B S hS X.1}
 
 include hL in
 /-- The numerator of `r * a` is `r` times the numerator of `a`. -/
-theorem meromorphicDenominatorNumerator_mul {V : SmallEtale B S hS X.1}
-    (r : chartRing B S hS X.1 X.2 V) {a : chartRing B S hS X.1 X.2 V}
+theorem meromorphicDenominatorNumerator_mul {V : SmallEtale B S hS X.obj}
+    (r : chartRing B S hS X.obj X.property V) {a : chartRing B S hS X.obj X.property V}
     (ha : IsMeromorphicDenominator B S hS X L t V a)
     (hra : IsMeromorphicDenominator B S hS X L t V (r * a)) :
     meromorphicDenominatorNumerator B S hS X L t hra =
@@ -203,11 +205,11 @@ theorem meromorphicDenominatorNumerator_mul {V : SmallEtale B S hS X.1}
 include hL in
 /-- The numerator of the restriction of a denominator along `W ⟶ V` is the restriction of its
 numerator. -/
-theorem meromorphicDenominatorNumerator_map {V W : SmallEtale B S hS X.1} (g : W ⟶ V)
-    {a : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a)
+theorem meromorphicDenominatorNumerator_map {V W : SmallEtale B S hS X.obj} (g : W ⟶ V)
+    {a : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a)
     (ha' : IsMeromorphicDenominator B S hS X L t W
       (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map g.op).hom a)) :
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map g.op).hom a)) :
     meromorphicDenominatorNumerator B S hS X L t ha' =
       (L.val.map g.op).hom (meromorphicDenominatorNumerator B S hS X L t ha) := by
   refine (eq_meromorphicDenominatorNumerator B S hS X L t hL ha' ?_).symm
@@ -219,40 +221,43 @@ noncomputable def meromorphicDenominatorMul :
     (meromorphicDenominatorIdeal B S hS X L t hL).toSheafOfModules ⟶ L where
   val :=
     { app V := ModuleCat.ofHom
-        { toFun a := meromorphicDenominatorNumerator B S hS X L t (V := V.unop) a.2
+        { toFun a := meromorphicDenominatorNumerator B S hS X L t (V := V.unop) a.property
           map_add' a b := meromorphicDenominatorNumerator_add B S hS X L t hL (V := V.unop)
-            a.2 b.2 (a + b).2
+            a.property b.property (a + b).property
           map_smul' r a := meromorphicDenominatorNumerator_mul B S hS X L t hL (V := V.unop) r
-            a.2 (r • a).2 }
+            a.property (r • a).property }
       naturality {V W} g := by
         ext a
-        exact meromorphicDenominatorNumerator_map B S hS X L t hL g.unop a.2 _ }
+        exact meromorphicDenominatorNumerator_map B S hS X L t hL g.unop a.property _ }
 
 /-- For a *regular* meromorphic section, distinct denominators have distinct numerators. -/
 theorem eq_of_meromorphicDenominatorNumerator_eq
-    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t) {V : SmallEtale B S hS X.1}
-    {a b : chartRing B S hS X.1 X.2 V} (ha : IsMeromorphicDenominator B S hS X L t V a)
+    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L
+        t) {V : SmallEtale B S hS X.obj}
+    {a b : chartRing B S hS X.obj X.property V} (ha : IsMeromorphicDenominator B S hS X L t V a)
     (hb : IsMeromorphicDenominator B S hS X L t V b)
     (hab : meromorphicDenominatorNumerator B S hS X L t ha =
       meromorphicDenominatorNumerator B S hS X L t hb) : a = b := by
-  have h := congrArg (toMeromorphicSectionValue B S hS X.1 X.2 L V) hab
+  have h := congrArg (toMeromorphicSectionValue B S hS X.obj X.property L V) hab
   rw [toMeromorphicSectionValue_meromorphicDenominatorNumerator,
     toMeromorphicSectionValue_meromorphicDenominatorNumerator] at h
-  exact injective_toMeromorphicFunctionSheaf B S hS X.1 X.2 V (ht V h)
+  exact injective_toMeromorphicFunctionSheaf B S hS X.obj X.property V (ht V h)
 
 include hL in
 /-- Multiplication by a *regular* meromorphic section on its ideal of denominators is injective
 over every chart. -/
 theorem injective_meromorphicDenominatorMul_app
-    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t) (V : SmallEtale B S hS X.1) :
+    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t) (V : SmallEtale B S
+        hS X.obj) :
     Function.Injective ((meromorphicDenominatorMul B S hS X L t hL).val.app (op V)) :=
-  fun a b hab => Subtype.ext (eq_of_meromorphicDenominatorNumerator_eq B S hS X L t ht a.2 b.2 hab)
+  fun a b hab => Subtype.ext (eq_of_meromorphicDenominatorNumerator_eq B S hS X L t ht a.property
+      b.property hab)
 
 include hL in
 /-- Multiplication by a *regular* meromorphic section on its ideal of denominators is a
 monomorphism. -/
 theorem mono_meromorphicDenominatorMul
-    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.1 X.2 L t) :
+    (ht : IsRegularMeromorphicSection.{u, u} B S hS X.obj X.property L t) :
     Mono (meromorphicDenominatorMul B S hS X L t hL) :=
   (SheafOfModules.forget _).mono_of_mono_map
     (PresheafOfModules.mono_of_injective fun V =>

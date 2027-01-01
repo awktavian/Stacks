@@ -165,7 +165,7 @@ open GroupoidInAlgebraicSpaces
 theorem quotientStackProjection_comp_auxQuotientToTargetObjects (φ : Hom G G') :
     BasedFunctor.comp (quotientStackProjection (auxGroupoid φ))
         (auxQuotientToTargetObjects φ) =
-      (associatedMap C S hS (auxToTargetObjects φ).hom).1.hom :=
+      (associatedMap C S hS (auxToTargetObjects φ).hom).val.hom :=
   quotientStackProjection_comp_quotientStackOfInvariant (auxGroupoid φ) (auxToTargetObjects φ)
     (auxToTargetObjects_invariant φ)
 
@@ -221,10 +221,10 @@ theorem quotientPointwiseMap_arrow {H H' : GroupoidInAlgebraicSpaces C S hS B} (
     {X Y : (presheafOfGroupoids (evaluationGroupoidFunctor H.toGroupoidInFunctors)).obj}
     (m : X ⟶ Y) :
     (H'.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _
-        ((quotientPointwiseMap f).toFunctor.map m).fiber).1 =
+        ((quotientPointwiseMap f).toFunctor.map m).fiber).val =
       f.toGroupoidHom.mapArrows.app (op X.base)
-        ((H.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).1) := by
-  obtain ⟨hh, hnat⟩ := (quotientPointwiseMapData f).2.2 m.base.op.toLoc
+        ((H.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).val) := by
+  obtain ⟨hh, hnat⟩ := (quotientPointwiseMapData f).property.2 m.base.op.toLoc
   have h : ((quotientPointwiseMap f).toFunctor.map m).fiber =
       (f.toGroupoidHom.evaluation (op X.base)).map m.fiber ≫
         ((quotientPointwiseMapData f).val.naturality
@@ -240,10 +240,10 @@ theorem auxPointwiseMap_arrow (φ : Hom G G')
       (evaluationGroupoidFunctor (auxGroupoid φ).toGroupoidInFunctors)).obj}
     (m : X ⟶ Y) :
     (G'.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _
-        ((auxPointwiseMap φ).toFunctor.map m).fiber).1 =
+        ((auxPointwiseMap φ).toFunctor.map m).fiber).val =
       φ.arrowsMap.hom.app (op X.base) ((auxArrowsFst φ).hom.app (op X.base)
         (((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv
-          (op X.base) _ _ m.fiber).1)) :=
+          (op X.base) _ _ m.fiber).val)) :=
   (quotientPointwiseMap_arrow φ ((quotientPointwiseMap (auxHom φ)).toFunctor.map m)).trans
     (congrArg (φ.toGroupoidHom.mapArrows.app (op X.base))
       (quotientPointwiseMap_arrow (auxHom φ) m))
@@ -254,7 +254,7 @@ theorem auxPointwiseToObjects_arrow (φ : Hom G G')
       (evaluationGroupoidFunctor (auxGroupoid φ).toGroupoidInFunctors)).obj}
     (m : X ⟶ Y) :
     (G'.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _
-        ((auxPointwiseToObjects φ).toFunctor.map m).fiber).1 =
+        ((auxPointwiseToObjects φ).toFunctor.map m).fiber).val =
       G'.toGroupoidInFunctors.identity (op X.base)
         ((auxPointwiseToObjects φ).toFunctor.obj X).fiber := by
   obtain ⟨h, he⟩ : ∃ h, ((auxPointwiseToObjects φ).toFunctor.map m).fiber = eqToHom h :=
@@ -299,7 +299,7 @@ theorem auxComparisonArrow_arrow (φ : Hom G G')
     (X : (presheafOfGroupoids
       (evaluationGroupoidFunctor (auxGroupoid φ).toGroupoidInFunctors)).obj) :
     (G'.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _
-        (auxComparisonArrow φ X).fiber).1 =
+        (auxComparisonArrow φ X).fiber).val =
       (auxObjectsSnd φ).hom.app (op X.base) X.fiber :=
   congrArg Subtype.val (Equiv.apply_symm_apply _ _)
 
@@ -314,23 +314,23 @@ theorem auxComparisonArrow_naturality (φ : Hom G G')
       auxComparisonArrow φ X ≫ (auxPointwiseMap φ).toFunctor.map m := by
   have ht : (auxTarget φ).hom.app (op X.base)
       (((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv
-        (op X.base) _ _ m.fiber).1) =
+        (op X.base) _ _ m.fiber).val) =
       (auxObjects φ).obj.map m.base.op Y.fiber :=
-    ((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).2.2
+    ((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).property.2
   have hrx : (auxObjectsSnd φ).hom.app (op X.base) X.fiber =
       (auxArrowsSnd φ).hom.app (op X.base)
         (((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv
-          (op X.base) _ _ m.fiber).1) :=
+          (op X.base) _ _ m.fiber).val) :=
     (congrArg ((auxObjectsSnd φ).hom.app (op X.base))
         ((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv
-          (op X.base) _ _ m.fiber).2.1).symm.trans
+          (op X.base) _ _ m.fiber).property.1).symm.trans
       (AlgebraicSpaces.hom_app_apply_congr (auxSource_comp_auxObjectsSnd φ) (op X.base) _)
   have hw : (G'.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _
         ((Deformation.evaluationMap G'.toGroupoidInFunctors (auxComparisonArrow φ X).base.op).map
-          ((auxPointwiseMap φ).toFunctor.map m).fiber)).1 =
+          ((auxPointwiseMap φ).toFunctor.map m).fiber)).val =
       φ.arrowsMap.hom.app (op X.base) ((auxArrowsFst φ).hom.app (op X.base)
         (((auxGroupoid φ).toGroupoidInFunctors.evaluationArrowEquiv
-          (op X.base) _ _ m.fiber).1)) :=
+          (op X.base) _ _ m.fiber).val)) :=
     (Deformation.evaluationMap_map_arrow G'.toGroupoidInFunctors
         (auxComparisonArrow φ X).base.op ((auxPointwiseMap φ).toFunctor.map m).fiber).trans
       ((congrArg (G'.toGroupoidInFunctors.arrows.map (auxComparisonArrow φ X).base.op)

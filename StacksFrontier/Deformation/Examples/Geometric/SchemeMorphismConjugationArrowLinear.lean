@@ -76,18 +76,18 @@ variable {Z : Over (Spec (CommRingCat.of k))}
 
 /-- The self-map attached to a tangent vector is the transported automorphism. -/
 theorem localizedTangentEquivSelfMapsCross_val (a : localizedAutomorphismFunctorTangent P) :
-    (localizedTangentEquivSelfMapsCross hp P a).1 =
+    (localizedTangentEquivSelfMapsCross hp P a).val =
       (P.transportAut (dualNumbersUnderIsoCross x₀).hom
-        (localizedTangentEquivKernel P a).1).hom.val.map := rfl
+        (localizedTangentEquivKernel P a).val).asIso.hom.val.map := rfl
 
 /-- **Addition on the `Inf` term is composition of self-maps of the re-based pushforward.** -/
 theorem localizedTangentEquivSelfMapsCross_add :
     letI := naturalLocalizedTangentAddCommGroup P hrs
     letI := naturalLocalizedTangentModule P hrs
     ∀ a b : localizedAutomorphismFunctorTangent P,
-      (localizedTangentEquivSelfMapsCross hp P (a + b)).1 =
-        (localizedTangentEquivSelfMapsCross hp P a).1 ≫
-          (localizedTangentEquivSelfMapsCross hp P b).1 := by
+      (localizedTangentEquivSelfMapsCross hp P (a + b)).val =
+        (localizedTangentEquivSelfMapsCross hp P a).val ≫
+          (localizedTangentEquivSelfMapsCross hp P b).val := by
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
   intro a b
@@ -95,7 +95,7 @@ theorem localizedTangentEquivSelfMapsCross_add :
     localizedTangentEquivSelfMapsCross_val, (naturalLocalizedTangentModule_spec P hrs).1 a b]
   exact congrArg (fun α : Aut (P.obj (squareZeroCrossUnder.{u, u, u}
       ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) Z).obj x₀)
-      (FGModuleCat.of k (ULift.{u} k)))) => α.hom.val.map)
+      (FGModuleCat.of k (ULift.{u} k)))) => α.asIso.hom.val.map)
     ((P.transportAutHom (dualNumbersUnderIsoCross x₀).hom).map_mul _ _)
 
 /-- The coordinate scaling commutes with the comparison of the two square-zero extensions. -/
@@ -116,14 +116,14 @@ theorem localizedTangentEquivSelfMapsCross_smul_comp :
     letI := naturalLocalizedTangentAddCommGroup P hrs
     letI := naturalLocalizedTangentModule P hrs
     ∀ (c : k) (a : localizedAutomorphismFunctorTangent P),
-      (localizedTangentEquivSelfMapsCross hp P (c • a)).1 ≫ (crossScaling P c).map =
-        (crossScaling P c).map ≫ (localizedTangentEquivSelfMapsCross hp P a).1 := by
+      (localizedTangentEquivSelfMapsCross hp P (c • a)).val ≫ (crossScaling P c).map =
+        (crossScaling P c).map ≫ (localizedTangentEquivSelfMapsCross hp P a).val := by
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
   intro c a
   rw [localizedTangentEquivSelfMapsCross_val, localizedTangentEquivSelfMapsCross_val]
-  have hs : (localizedTangentEquivKernel P (c • a)).1 =
-      P.transportAut (tangentScaling c) (localizedTangentEquivKernel P a).1 :=
+  have hs : (localizedTangentEquivKernel P (c • a)).val =
+      P.transportAut (tangentScaling c) (localizedTangentEquivKernel P a).val :=
     (naturalLocalizedTangentModule_spec P hrs).2 c a
   rw [hs, ← P.transportAut_comp, tangentScaling_comp_dualNumbersUnderIsoCross,
     P.transportAut_comp]
@@ -131,7 +131,7 @@ theorem localizedTangentEquivSelfMapsCross_smul_comp :
     (P.map_transportHom (squareZeroCrossUnderMap.{u, u, u}
         ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) Z).obj x₀)
         (c • 𝟙 (FGModuleCat.of k (ULift.{u} k))))
-      (P.transportAut (dualNumbersUnderIsoCross x₀).hom (localizedTangentEquivKernel P a).1))
+      (P.transportAut (dualNumbersUnderIsoCross x₀).hom (localizedTangentEquivKernel P a).val))
   exact h
 
 end Cross
@@ -186,31 +186,32 @@ theorem globalLiftsOverBaseAutPairConj_vadd (g : globalLiftsOverBaseAutPair pX p
     (ℓ : globalLiftsOverBase f P Q e) :
     globalLiftsOverBaseAutPairConj f pX pY g (globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ θ ℓ) =
       globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ θ (globalLiftsOverBaseAutPairConj f pX pY g ℓ) := by
-  let := g.2.1
-  let := g.2.2.1
+  let := g.property.1
+  let := g.property.2.1
   have hsq := ker_specialMap_pow_two_eq_bot P hm
-  have hw : P.specialMap ≫ CategoryTheory.inv g.1.1 = P.specialMap :=
-    (IsIso.comp_inv_eq _).mpr g.2.2.2.2.1.symm
-  have hv : Q.specialMap ≫ CategoryTheory.inv g.1.2 = Q.specialMap :=
-    (IsIso.comp_inv_eq _).mpr g.2.2.2.2.2.2.symm
+  have hw : P.specialMap ≫ CategoryTheory.inv g.val.1 = P.specialMap :=
+    (IsIso.comp_inv_eq _).mpr g.property.2.2.2.1.symm
+  have hv : Q.specialMap ≫ CategoryTheory.inv g.val.2 = Q.specialMap :=
+    (IsIso.comp_inv_eq _).mpr g.property.2.2.2.2.2.symm
   have hcomp : ∀ m : globalLiftsOverBase f P Q e,
-      (globalLiftsOverBaseAutPairConj f pX pY g m).1 ≫ CategoryTheory.inv g.1.2 =
-        CategoryTheory.inv g.1.1 ≫ m.1 := fun m => by
+      (globalLiftsOverBaseAutPairConj f pX pY g m).val ≫ CategoryTheory.inv g.val.2 =
+        CategoryTheory.inv g.val.1 ≫ m.val := fun m => by
     rw [globalLiftsOverBaseAutPairConj_val]
     simp only [Category.assoc, IsIso.hom_inv_id, Category.comp_id]
   have key : (globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ θ
-        (globalLiftsOverBaseAutPairConj f pX pY g ℓ)).1 ≫ CategoryTheory.inv g.1.2 =
-      CategoryTheory.inv g.1.1 ≫ (globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ θ ℓ).1 := by
+        (globalLiftsOverBaseAutPairConj f pX pY g ℓ)).val ≫ CategoryTheory.inv g.val.2 =
+      CategoryTheory.inv g.val.1 ≫ (globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ θ ℓ).val := by
     rw [globalLiftsOverBaseVAdd_val, globalLiftsOverBaseVAdd_val]
     exact Stacks.Thickenings.derivationActionGlobal_comp_of_correspond hsq hsq hw hv
       (Stacks.Thickenings.correspond_of_isConormalMapOver hsq hsq hw hv
         (isConormalMapOver_selfMap P hm
-          ((IsIso.inv_comp_eq _).mpr ((comp_deformationAmbientToBase_iff P e g.1.1).mp
-            g.2.2.2.1).symm) hw) fun A U h y => by
+          ((IsIso.inv_comp_eq _).mpr ((comp_deformationAmbientToBase_iff P e g.val.1).mp
+            g.property.2.2.1).symm) hw) fun A U h y => by
           rw [Scheme.Modules.Hom.id_app, AddCommGrpCat.id_apply])
-      ℓ.2.2 (globalLiftsOverBaseAutPairConj f pX pY g ℓ).2.2 (hcomp ℓ)
-  exact Subtype.ext (by rw [← cancel_mono (CategoryTheory.inv g.1.2), key, hcomp])
+      ℓ.property.2 (globalLiftsOverBaseAutPairConj f pX pY g ℓ).property.2 (hcomp ℓ)
+  exact Subtype.ext (by rw [← cancel_mono (CategoryTheory.inv g.val.2), key, hcomp])
 
+omit [IsIso e] in
 /-- Translation by the named action is injective in the translating element. -/
 theorem globalLiftsOverBaseVAdd_left_injective (ℓ₀ ℓ : globalLiftsOverBase f P Q e) :
     Function.Injective fun θ : Stacks.Smooth.pullbackCotangentSheaf pY f ⟶
@@ -239,12 +240,13 @@ theorem globalLiftsOverBaseDerivationVAdd_conjDerivation_eq (ℓ₀ : globalLift
   congr 1
   exact globalLiftsOverBaseDerivationVAdd_conjDerivation f pX pY hf eC hm ℓ₀ g
 
+omit [IsIso e] in
 /-- Translation by the third term is injective in the translating derivation. -/
 theorem globalLiftsOverBaseDerivationVAdd_left_injective (ℓ₀ ℓ : globalLiftsOverBase f P Q e) :
     Function.Injective fun D : schemeMorphismDerivations f pY =>
       globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀ D ℓ :=
-  fun _ _ h => (schemeMorphismDerivationsEquivHom f pY P.specialMap eC).injective
-    (globalLiftsOverBaseVAdd_left_injective f pX pY hf hm ℓ₀ ℓ h)
+  (globalLiftsOverBaseVAdd_left_injective f pX pY hf hm ℓ₀ ℓ).comp
+    (schemeMorphismDerivationsEquivHom f pY P.specialMap eC).injective
 
 end Commute
 
@@ -303,29 +305,29 @@ theorem globalLiftsOverBaseConjDerivationLocalizedTangentCross_add
   have hconj : globalLiftsOverBaseAutPairConj f pX pY (G (t + t')) ℓ₀ =
       globalLiftsOverBaseAutPairConj f pX pY (G t')
         (globalLiftsOverBaseAutPairConj f pX pY (G t) ℓ₀) := by
-    let := (G t).2.1
-    let := (G t).2.2.1
-    let := (G t').2.1
-    let := (G t').2.2.1
-    let := (G (t + t')).2.1
+    let := (G t).property.1
+    let := (G t).property.2.1
+    let := (G t').property.1
+    let := (G t').property.2.1
+    let := (G (t + t')).property.1
     refine Subtype.ext ?_
     rw [globalLiftsOverBaseAutPairConj_val, globalLiftsOverBaseAutPairConj_val,
       globalLiftsOverBaseAutPairConj_val]
-    have h₁ : (G (t + t')).1.1 = (G t).1.1 ≫ (G t').1.1 :=
+    have h₁ : (G (t + t')).val.1 = (G t).val.1 ≫ (G t').val.1 :=
       localizedTangentEquivSelfMapsCross_add hpX hrsX QX t.1 t'.1
-    have h₂ : (G (t + t')).1.2 = (G t).1.2 ≫ (G t').1.2 :=
+    have h₂ : (G (t + t')).val.2 = (G t).val.2 ≫ (G t').val.2 :=
       localizedTangentEquivSelfMapsCross_add hpY hrsY QY t.2 t'.2
-    have hinv : CategoryTheory.inv (G (t + t')).1.1 =
-        CategoryTheory.inv (G t').1.1 ≫ CategoryTheory.inv (G t).1.1 := by
+    have hinv : CategoryTheory.inv (G (t + t')).val.1 =
+        CategoryTheory.inv (G t').val.1 ≫ CategoryTheory.inv (G t).val.1 := by
       exact IsIso.inv_eq_of_hom_inv_id (by rw [h₁]; simp)
     rw [hinv, h₂]
     simp only [Category.assoc]
   refine (add_comm _ _).symm.trans ?_ |>.symm
   refine globalLiftsOverBaseDerivationVAdd_left_injective f pX pY hf hm eC ℓ₀ ℓ₀ ?_
-  show globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀ _ ℓ₀ =
+  change globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀ _ ℓ₀ =
     globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀ _ ℓ₀
   rw [globalLiftsOverBaseDerivationVAdd_add]
-  show globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀
+  change globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀
       (globalLiftsOverBaseConjDerivation f pX pY hf eC hm ℓ₀ (G t'))
       (globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀
         (globalLiftsOverBaseConjDerivation f pX pY hf eC hm ℓ₀ (G t)) ℓ₀) =
@@ -364,19 +366,19 @@ theorem globalLiftsOverBasePushforward_crossScaling_conj
   let G := localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross pX pY hpX hpY QX QY
     (eqToHom ((firstOrderPushforwardCross_base QY).trans
       (firstOrderPushforwardCross_base QX).symm))
-  let := (G t).2.1
-  let := (G (c • t)).2.1
-  have hα : (G (c • t)).1.1 ≫ (crossScaling QX c).map = (crossScaling QX c).map ≫ (G t).1.1 :=
+  let := (G t).property.1
+  let := (G (c • t)).property.1
+  have hα : (G (c • t)).val.1 ≫ (crossScaling QX c).map = (crossScaling QX c).map ≫ (G t).val.1 :=
     localizedTangentEquivSelfMapsCross_smul_comp hpX hrsX QX c t.1
-  have hβ : (G (c • t)).1.2 ≫ (crossScaling QY c).map = (crossScaling QY c).map ≫ (G t).1.2 :=
+  have hβ : (G (c • t)).val.2 ≫ (crossScaling QY c).map = (crossScaling QY c).map ≫ (G t).val.2 :=
     localizedTangentEquivSelfMapsCross_smul_comp hpY hrsY QY c t.2
-  have hinv : CategoryTheory.inv (G (c • t)).1.1 ≫ (crossScaling QX c).map =
-      (crossScaling QX c).map ≫ CategoryTheory.inv (G t).1.1 := by
+  have hinv : CategoryTheory.inv (G (c • t)).val.1 ≫ (crossScaling QX c).map =
+      (crossScaling QX c).map ≫ CategoryTheory.inv (G t).val.1 := by
     rw [IsIso.inv_comp_eq, ← Category.assoc, hα, Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
   refine (eq_globalLiftsOverBasePushforward f pX pY hf _ _ _ _ _ ?_).symm
-  show (CategoryTheory.inv (G (c • t)).1.1 ≫ _ ≫ (G (c • t)).1.2) ≫ (crossScaling QY c).map =
-    (crossScaling QX c).map ≫ CategoryTheory.inv (G t).1.1 ≫ ℓ.1 ≫ (G t).1.2
+  change (CategoryTheory.inv (G (c • t)).val.1 ≫ _ ≫ (G (c • t)).val.2) ≫ (crossScaling QY c).map =
+    (crossScaling QX c).map ≫ CategoryTheory.inv (G t).val.1 ≫ ℓ.val ≫ (G t).val.2
   rw [Category.assoc, Category.assoc, hβ, ← Category.assoc _ (crossScaling QY c).map,
     globalLiftsOverBasePushforward_fac, ← Category.assoc, ← Category.assoc, hinv]
   simp only [Category.assoc]
@@ -414,7 +416,7 @@ theorem globalLiftsOverBaseConjDerivationLocalizedTangentCross_smul
     (schemeMorphismDerivationsLinearEquivHom f pY (firstOrderPushforwardCross QX).specialMap
       eC).map_smul c D
   refine globalLiftsOverBaseDerivationVAdd_left_injective f pX pY hf hm eC ℓ₀ (π ℓ₀) ?_
-  show globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀
+  change globalLiftsOverBaseDerivationVAdd f pX pY hf eC hm ℓ₀
       (globalLiftsOverBaseConjDerivation f pX pY hf eC hm ℓ₀ (G (c • t))) (π ℓ₀) =
     globalLiftsOverBaseVAdd f pX pY hf hm ℓ₀ (E' (c • globalLiftsOverBaseConjDerivation f pX pY hf
       eC hm ℓ₀ (G t))) (π ℓ₀)

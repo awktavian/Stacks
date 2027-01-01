@@ -47,6 +47,10 @@ search, because `AlgebraicGeometry.RingedSite.denseRestrict` is deliberately opa
 * [Stacks Project, Tag 00XU](https://stacks.math.columbia.edu/tag/00XU), the Comparison Lemma
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.hasWeakSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -82,7 +86,7 @@ def h1UnitsAddEquivPicardGroupOfEssentiallySmall
     (hX : AlgebraicGeometry.RingedSite.IsLocallyRinged X) :
     Sheaf.H.{a} (unitsAddSheaf X) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup X.O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 := by
+        (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property := by
   haveI := RingedSite.isEquivalence_sheafPushforward_smallFunctor X
   haveI : HasExt.{a} (Sheaf (smallModelRingedSite X).J AddCommGrpCat.{w}) := hE
   exact ((Stacks.Cohomology.DenseSubsite.hAddEquiv (RingedSite.smallTopology X) X.J

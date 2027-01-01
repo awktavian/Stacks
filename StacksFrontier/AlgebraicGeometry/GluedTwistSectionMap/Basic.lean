@@ -34,6 +34,13 @@ any identification `e` of `B`'s pieces with the glued twists.
   comparison carries the degree-`n` homogeneous section of Tag 01MP attached to a local section
   `a` of the base algebra to the candidate map's value at `a`, transported along the equality of
   the chart's image with the inverse image of `U`.
+* `Stacks.AlgebraicGeometry.GluedTwistSectionMap.psiTransport` and `pushGluedTwist`: the
+  homogeneous-section map for `B` induced along `e`, and the direct image of a glued twist. They are
+  named so that no definition's value spells the cocycle proof `hcoc (n : ℤ)` (see the
+  implementation notes).
+* `Stacks.AlgebraicGeometry.GluedTwistSectionMap.gluedChartSection`: the section of the direct
+  image of a glued twist, in any integer degree, attached to a section of the absolute twist over
+  the whole chart over an affine open.
 
 ## Main results
 
@@ -71,6 +78,17 @@ functor; so the chart comparison of that datum is the glued twist's own comparis
 `(e n).inv` *at the image open*, on the nose. `chartData_mapSection` is that `rfl`, taken once
 and at variable degree, and every later step is an application of a lemma with the opens as
 variables.
+
+A definition's value has its nested proofs abstracted into auxiliary theorems, while its declared
+type and every theorem statement keep them as written. Where the proof is `hcoc (n : ℤ)`, the two
+spellings of the glued twist `gluedTwist A n (hcoc n)` then meet under the projections of its
+sections, and the kernel compares them by evaluating the glued twist (a deterministic timeout).
+So `PsiGluedChart` is a structure, the values of `psiGluedAffine` and `mk` are typed through
+`pushGluedTwist` and `psiTransport`, which do not mention the proof, and `gluedDegreeSection` is
+`gluedChartSection` at the degree `(n : ℤ)`. `pushGluedTwist` and `gluedChartSection` are stated
+for an integer degree `m`, where the proof is `hcoc m` with atomic arguments and stays as written;
+at `m = (n : ℤ)` they are instantiated rather than written out, so `hcoc (n : ℤ)` never occurs in a
+definition's value.
 
 The transport along the equality `chart ''ᵁ ⊤ = toBase ⁻¹ᵁ U` of opens is handled exactly as
 `Stacks.AlgebraicGeometry.Tag01NRPsiCompat` handles it: `app_eqRec_symm` has the two opens as
@@ -150,8 +168,7 @@ namespace Stacks.AlgebraicGeometry.GluedTwistSectionMap
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
@@ -181,12 +198,19 @@ along the equality of the chart's image with the inverse image of `U`.
 This is `Stacks.AlgebraicGeometry.Tag01NRPsiCompat.PsiChart` with `gluedTwist` in place of the
 piece of a graded algebra and `Stacks.Tag01VMVeryAmple.gluedChartIso` in place of a chart datum's
 `chartIso`; it is a condition on the glued twist alone, so it mentions neither a graded algebra
-nor its chart data. -/
-public def PsiGluedChart (hcoc : ∀ n : ℤ, IsNestedCocycle A n)
+nor its chart data.
+
+It is a structure rather than a `def` of a `∀`-statement so that the condition is elaborated as a
+type: the body of a `def` has its nested proofs abstracted into auxiliary theorems, so it would
+spell the cocycle proof `hcoc (n : ℤ)` differently from every statement that consumes it, and the
+kernel compares the two spellings of the glued twist by evaluating it. -/
+public structure PsiGluedChart (hcoc : ∀ n : ℤ, IsNestedCocycle A n)
     (psi : ∀ n : ℕ, A.piece (n : ℤ) ⟶
       (Scheme.Modules.pushforward (relativeProj A).toBase).obj
-        (gluedTwist A (n : ℤ) (hcoc (n : ℤ)))) : Prop :=
-  ∀ (U : S.Opens) (hU : IsAffineOpen U) (n : ℕ) (a : A.sectionPieces U n),
+        (gluedTwist A (n : ℤ) (hcoc (n : ℤ)))) : Prop where
+  /-- Over an affine open of the base, the chart comparison carries the homogeneous section of a
+  local section `a` to `ψ(a)`, transported along `chart ''ᵁ ⊤ = toBase ⁻¹ᵁ U`. -/
+  gluedMapSection_eq (U : S.Opens) (hU : IsAffineOpen U) (n : ℕ) (a : A.sectionPieces U n) :
     gluedMapSection (n : ℤ) (hcoc (n : ℤ)) U hU ⊤
         (degreeSection (A.grading U) n
           ⟨DirectSum.of (A.sectionPieces U) n a, A.of_mem_grading U a⟩) =
@@ -221,6 +245,22 @@ public theorem chartData_mapSection (hcoc : ∀ n : ℤ, IsNestedCocycle A n)
         (gluedMapSection n (hcoc n) U hU V a) :=
   rfl
 
+/-- **The homogeneous-section map for `B` induced by one for the glued twists**: the composite with
+the direct image of `(e n).inv`.
+
+It is a definition so that every statement about it names it: written out in a definition's
+value, the composite's middle object `(pushforward toBase).obj (gluedTwist A ↑n (hcoc ↑n))` would
+have its cocycle proof abstracted into an auxiliary theorem, and the kernel would compare it with
+the unabstracted spelling of a statement by evaluating the glued twist. -/
+public def psiTransport (hcoc : ∀ n : ℤ, IsNestedCocycle A n)
+    (B : SchemeGradedAlgebra (relativeProj A).scheme)
+    (e : ∀ n : ℤ, B.piece n ≅ gluedTwist A n (hcoc n))
+    (psi : ∀ n : ℕ, A.piece (n : ℤ) ⟶
+      (Scheme.Modules.pushforward (relativeProj A).toBase).obj
+        (gluedTwist A (n : ℤ) (hcoc (n : ℤ)))) (n : ℕ) :
+    A.piece (n : ℤ) ⟶ (Scheme.Modules.pushforward (relativeProj A).toBase).obj (B.piece (n : ℤ)) :=
+  psi n ≫ (Scheme.Modules.pushforward (relativeProj A).toBase).map (e (n : ℤ)).inv
+
 /-- **The transport of the chart description along an identification of the pieces with the
 glued twists.** For a graded algebra `B` on the relative projective spectrum together with an
 identification `e` of its homogeneous pieces with the glued twists, a homogeneous-section map for
@@ -239,13 +279,12 @@ public theorem psiChart_of_psiGluedChart (hcoc : ∀ n : ℤ, IsNestedCocycle A 
         (gluedTwist A (n : ℤ) (hcoc (n : ℤ)))}
     (hpsi : PsiGluedChart hcoc psi) :
     Tag01NRPsiCompat.PsiChart (GluedTwistChartData.chartData hcoc B e)
-      fun n => psi n ≫
-        (Scheme.Modules.pushforward (relativeProj A).toBase).map (e (n : ℤ)).inv := by
+      (psiTransport hcoc B e psi) := by
   intro U hU n a
   refine Eq.trans (chartData_mapSection hcoc B e U hU (n : ℤ) ⊤ _) ?_
   refine Eq.trans (congrArg ((e (n : ℤ)).inv.val.app
     (op ((relativeProj A).chart U hU ''ᵁ (⊤ : (AlgebraicGeometry.Proj (A.grading U)).Opens))))
-    (hpsi U hU n a)) ?_
+    (hpsi.gluedMapSection_eq U hU n a)) ?_
   exact app_eqRec_symm (e (n : ℤ)).inv
     (RelativeProjTwistGlue.chart_image_top (relativeProj A) U hU) _
 
@@ -277,10 +316,10 @@ public theorem chart_appTop_basicOpen (U : S.Opens) (hU : IsAffineOpen U)
     (h : (⊤ : (AlgebraicGeometry.Proj (A.grading U)).Opens) ≤
       ((relativeProj A).chart U hU ≫ (relativeProj A).toBase) ⁻¹ᵁ U) (r : Γ(S, U))
     (d : ℕ) (f : A.sectionRing U) (hf : f ∈ A.grading U d) (hd : 0 < d) :
-    ((ProjectiveSpectrum.Proj.structureSheaf (A.grading U)).1.map
+    ((ProjectiveSpectrum.Proj.structureSheaf (A.grading U)).obj.map
         (homOfLE (le_top : Proj.basicOpen (A.grading U) f ≤ ⊤)).op).hom
       ((((relativeProj A).chart U hU ≫ (relativeProj A).toBase).appLE U ⊤ h).hom r) =
-    ((ProjectiveSpectrum.Proj.structureSheaf (A.grading U)).1.map
+    ((ProjectiveSpectrum.Proj.structureSheaf (A.grading U)).obj.map
         (homOfLE (le_top : Proj.basicOpen (A.grading U) f ≤ ⊤)).op).hom
       (degreeZeroRingToGlobalSections (A.grading U) ⟨A.strHom U r, A.strHom_mem U r⟩) := by
   let _ := A.sectionRingAlgebra U
@@ -310,8 +349,8 @@ public theorem chart_appTop (U : S.Opens) (hU : IsAffineOpen U)
     (((relativeProj A).chart U hU ≫ (relativeProj A).toBase).appLE U ⊤ h).hom r =
       degreeZeroRingToGlobalSections (A.grading U) ⟨A.strHom U r, A.strHom_mem U r⟩ := by
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨d, g, hd, hg, hgx⟩ := ProjShared.exists_homogeneous_pos_notMem (A.grading U) x.1
-  exact congrArg (fun s => s.1 ⟨x.1, (hgx : x.1 ∈ Proj.basicOpen (A.grading U) g)⟩)
+  obtain ⟨d, g, hd, hg, hgx⟩ := ProjShared.exists_homogeneous_pos_notMem (A.grading U) x.val
+  exact congrArg (fun s => s.val ⟨x.val, (hgx : x.val ∈ Proj.basicOpen (A.grading U) g)⟩)
     (chart_appTop_basicOpen A U hU h r d g hg hd)
 
 /-- The homogeneous section attached to a local section `a` is the degree-zero section map
@@ -467,19 +506,37 @@ public theorem chart_appIso_inv_appTop (U : S.Opens) (hU : IsAffineOpen U)
     (((relativeProj A).chart U hU).appIso
       (⊤ : (AlgebraicGeometry.Proj (A.grading U)).Opens)).hom_inv_id _
 
+/-- **The direct image of the degree-`m` glued twist on the base**,
+`(pushforward toBase).obj (gluedTwist A m (hcoc m))`.
+
+The values of the definitions below are typed through it at `m = (n : ℤ)`: written out in a
+definition's value, `hcoc ↑n` would be abstracted into an auxiliary theorem, and the kernel would
+compare that spelling of the glued twist with the one of the declared type by evaluating the glued
+twist. -/
+public def pushGluedTwist (hcoc : ∀ n : ℤ, IsNestedCocycle A n) (m : ℤ) : S.Modules :=
+  (Scheme.Modules.pushforward (relativeProj A).toBase).obj (gluedTwist A m (hcoc m))
+
+/-- **The section of the direct image of the degree-`m` glued twist attached to a section `a` of
+the absolute twist over the whole chart over an affine open `U` of the base**: the chart
+comparison of `a`, read as a section of the direct image over `U` along
+`chart ''ᵁ ⊤ = toBase ⁻¹ᵁ U`. -/
+public def gluedChartSection (hcoc : ∀ n : ℤ, IsNestedCocycle A n) (m : ℤ) (U : S.Opens)
+    (hU : IsAffineOpen U) (a : (twistingSheaf (A.grading U) m).val.obj (op ⊤)) :
+    Γ((Scheme.Modules.pushforward (relativeProj A).toBase).obj (gluedTwist A m (hcoc m)), U) :=
+  pushTransport (gluedTwist A m (hcoc m)) U
+    (RelativeProjTwistGlue.chart_image_top (relativeProj A) U hU)
+    (gluedMapSection m (hcoc m) U hU ⊤ a)
+
 /-- **The degree-`n` homogeneous section of the glued twist attached to a local section of the base
 algebra over an affine open.** The absolute homogeneous section of Tag 01MP on the chart, read in
 the glued twist through `Stacks.Tag01VMVeryAmple.gluedChartIso`, and then as a section of the
-direct image over the affine open. -/
+direct image over the affine open: `gluedChartSection` at the degree `(n : ℤ)`. -/
 public def gluedDegreeSection (hcoc : ∀ n : ℤ, IsNestedCocycle A n) (n : ℕ) (U : S.Opens)
     (hU : IsAffineOpen U) (a : A.sectionPieces U n) :
     Γ((Scheme.Modules.pushforward (relativeProj A).toBase).obj
       (gluedTwist A (n : ℤ) (hcoc (n : ℤ))), U) :=
-  pushTransport (gluedTwist A (n : ℤ) (hcoc (n : ℤ))) U
-    (RelativeProjTwistGlue.chart_image_top (relativeProj A) U hU)
-    (gluedMapSection (n : ℤ) (hcoc (n : ℤ)) U hU ⊤
-      (degreeSection (A.grading U) n
-        ⟨DirectSum.of (A.sectionPieces U) n a, A.of_mem_grading U a⟩))
+  gluedChartSection A hcoc n U hU
+    (degreeSection (A.grading U) n ⟨DirectSum.of (A.sectionPieces U) n a, A.of_mem_grading U a⟩)
 
 /-- **The chart description of `gluedDegreeSection`**, in the shape `PsiGluedChart` asks for: it
 is the transport back of the chart comparison of the homogeneous section. -/
@@ -516,7 +573,7 @@ public theorem gluedMapSection_degreeSection_smul (hcoc : ∀ n : ℤ, IsNestedC
           ⟨DirectSum.of (A.sectionPieces U) n (r • a), A.of_mem_grading U (r • a)⟩) =
       ((gluedTwist A (n : ℤ) (hcoc (n : ℤ))).smul
           (((relativeProj A).toBase.appLE U ((relativeProj A).chart U hU ''ᵁ ⊤)
-            (RelativeProjTwistGlue.chart_image_top (relativeProj A) U hU).le).hom r)).hom
+            (RelativeProjTwistGlue.chart_image_top (relativeProj A) U hU).le).hom r)).asHom.hom
         (gluedMapSection (n : ℤ) (hcoc (n : ℤ)) U hU ⊤
           (degreeSection (A.grading U) n
             ⟨DirectSum.of (A.sectionPieces U) n a, A.of_mem_grading U a⟩)) :=
@@ -527,7 +584,7 @@ public theorem gluedMapSection_degreeSection_smul (hcoc : ∀ n : ℤ, IsNestedC
         (((Tag01VMVeryAmple.gluedChartIso A (n : ℤ) (hcoc (n : ℤ)) U hU).inv.val.app
           (op (⊤ : (AlgebraicGeometry.Proj (A.grading U)).Opens))).hom.map_smul _ _)).trans
       (Scheme.Modules.smul_restrictAppIso_hom_apply _ _ _ _ _))).trans
-    (congrArg (fun s => ((gluedTwist A (n : ℤ) (hcoc (n : ℤ))).smul s).hom
+    (congrArg (fun s => ((gluedTwist A (n : ℤ) (hcoc (n : ℤ))).smul s).asHom.hom
         (gluedMapSection (n : ℤ) (hcoc (n : ℤ)) U hU ⊤
           (degreeSection (A.grading U) n
             ⟨DirectSum.of (A.sectionPieces U) n a, A.of_mem_grading U a⟩)))
@@ -555,10 +612,12 @@ public def psiGluedAffine (hcoc : ∀ n : ℤ, IsNestedCocycle A n) (n : ℕ) (U
     (hU : IsAffineOpen U) :
     A.sectionPieces U n →ₗ[Γ(S, U)]
       Γ((Scheme.Modules.pushforward (relativeProj A).toBase).obj
-        (gluedTwist A (n : ℤ) (hcoc (n : ℤ))), U) where
-  toFun := gluedDegreeSection A hcoc n U hU
-  map_add' := gluedDegreeSection_add A hcoc n U hU
-  map_smul' := gluedDegreeSection_smul A hcoc n U hU
+        (gluedTwist A (n : ℤ) (hcoc (n : ℤ))), U) :=
+  -- Typed through `pushGluedTwist`, for the reason given there.
+  ({ toFun := gluedDegreeSection A hcoc n U hU
+     map_add' := gluedDegreeSection_add A hcoc n U hU
+     map_smul' := gluedDegreeSection_smul A hcoc n U hU } :
+    A.sectionPieces U n →ₗ[Γ(S, U)] Γ(pushGluedTwist A hcoc n, U))
 
 end Affine
 
@@ -580,9 +639,7 @@ public def mk (hcoc : ∀ n : ℤ, IsNestedCocycle A n)
       (Scheme.Modules.pushforward (relativeProj A).toBase).obj
         (gluedTwist A (n : ℤ) (hcoc (n : ℤ))))
     (hpsi : PsiGluedChart hcoc psi) : TwistData A :=
-  GluedTwistChartData.mk hcoc B e hD
-    (fun n => psi n ≫
-      (Scheme.Modules.pushforward (relativeProj A).toBase).map (e (n : ℤ)).inv)
+  GluedTwistChartData.mk hcoc B e hD (psiTransport hcoc B e psi)
     (psiChart_of_psiGluedChart hcoc B e hpsi)
 
 end Stacks.AlgebraicGeometry.GluedTwistSectionMap

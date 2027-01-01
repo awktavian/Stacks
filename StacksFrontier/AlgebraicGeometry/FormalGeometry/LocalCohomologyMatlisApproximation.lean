@@ -97,7 +97,7 @@ public theorem range_lcomp_eq_ker_lcomp_subtype [Module.Injective A E] (u : X �
   refine le_antisymm ?_ ?_
   · rintro h ⟨c, rfl⟩
     ext x
-    have : u x.1 = 0 := x.2
+    have : u x.val = 0 := x.property
     simp [this]
   · intro h hh
     have hle : LinearMap.ker u ≤ LinearMap.ker h := by
@@ -231,7 +231,7 @@ private theorem isFiniteLength_matlisDual_of_isSimpleModule
     intro h
     rw [hT, Submodule.mem_torsionBySet_iff]
     intro a
-    have hz : m.mkQ (a : A) = 0 := (Submodule.Quotient.mk_eq_zero _).mpr a.2
+    have hz : m.mkQ (a : A) = 0 := (Submodule.Quotient.mk_eq_zero _).mpr a.property
     have hstep : (a : A) • ev h = h (m.mkQ (a : A)) := by
       rw [hsmul (a : A), map_smul, hevapp h]
     rw [hstep, hz, map_zero]
@@ -311,7 +311,7 @@ public theorem isFiniteLength_of_isFiniteLength_matlisDual
       intro r hr
       have hz : algebraMap A (IsLocalRing.ResidueField A) r = 0 :=
         Ideal.Quotient.eq_zero_iff_mem.mpr (IsLocalRing.le_maximalIdeal hkertop hr)
-      show i (algebraMap A (IsLocalRing.ResidueField A) r) = 0
+      change i (algebraMap A (IsLocalRing.ResidueField A) r) = 0
       rw [hz, map_zero]
     obtain ⟨φ, hφ⟩ := Module.Injective.out (R := A) (Q := E)
       (LinearMap.range g).subtype (Submodule.injective_subtype _)
@@ -325,7 +325,7 @@ public theorem isFiniteLength_of_isFiniteLength_matlisDual
     change φ (g 1) = j 1 at h
     rw [hgx] at h
     rw [h]
-    show i (algebraMap A (IsLocalRing.ResidueField A) 1) ≠ 0
+    change i (algebraMap A (IsLocalRing.ResidueField A) 1) ≠ 0
     rw [map_one]
     exact fun h0 => one_ne_zero (hiinj (h0.trans (map_zero i).symm))
   set D : X →ₗ[A] ((X →ₗ[A] E) →ₗ[A] E) :=
@@ -527,7 +527,7 @@ public theorem exists_matlisDual_approximation_localCohomologySystem
         (isFiniteLength_matlisDual S.A E ιE hιE (hk n hmn hkn))
     refine IsFiniteLength.of_injective (f := ?_) hfl ?_
     · exact
-      { toFun := fun y => ⟨D.dualEquiv (n₀ + m) y.1, hsub y.1 y.2⟩
+      { toFun := fun y => ⟨D.dualEquiv (n₀ + m) y.val, hsub y.val y.property⟩
         map_add' := fun _ _ => by ext; simp
         map_smul' := fun _ _ => by ext; simp }
     · intro y y' hyy

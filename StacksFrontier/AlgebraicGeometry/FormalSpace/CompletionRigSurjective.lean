@@ -140,7 +140,7 @@ ring by `AlgebraicGeometry.FormalSpace.mk_lt_cutoff_of_quotientSystem`. -/
 theorem contains_spec_of_quotientSystem {A : Type u} [CommRing A] [TopologicalSpace A]
     [IsTopologicalRing A] {I : Ideal A} (h : IsAdic I) (hc : IsAdicComplete I A)
     (D : QuotientSystem B S hS A) : B.Contains (Spec (.of A)) := by
-  show (Spec (.of A)).size < B.cutoff
+  change (Spec (.of A)).size < B.cutoff
   rw [Scheme.size_Spec]
   exact max_lt B.aleph0_lt_cutoff (mk_lt_cutoff_of_quotientSystem h hc D)
 
@@ -202,21 +202,21 @@ the base: for `J ≤ M` the transition map `R ⧸ J ⟶ R ⧸ M` is a surjection
 its spectrum carries the closed point to the closed point, and the structure morphisms are
 compatible with it. -/
 theorem overS_closedPoint_eq (D : QuotientSystem B S hS R)
-    {J M : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.1 ≤ M.1)
-    [IsLocalRing (R ⧸ J.1)] [IsLocalRing (R ⧸ M.1)] :
-    (D.overS M) (IsLocalRing.closedPoint (R ⧸ M.1)) =
-      (D.overS J) (IsLocalRing.closedPoint (R ⧸ J.1)) := by
+    {J M : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }} (h : J.val ≤ M.val)
+    [IsLocalRing (R ⧸ J.val)] [IsLocalRing (R ⧸ M.val)] :
+    (D.overS M) (IsLocalRing.closedPoint (R ⧸ M.val)) =
+      (D.overS J) (IsLocalRing.closedPoint (R ⧸ J.val)) := by
   have : IsLocalHom (Ideal.Quotient.factor h) :=
     IsLocalHom.of_surjective _ (Ideal.Quotient.factor_surjective h)
   have hpt : Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))
-      (IsLocalRing.closedPoint (R ⧸ M.1)) = IsLocalRing.closedPoint (R ⧸ J.1) :=
+      (IsLocalRing.closedPoint (R ⧸ M.val)) = IsLocalRing.closedPoint (R ⧸ J.val) :=
     AlgebraicGeometry.Spec_closedPoint
-  calc (D.overS M) (IsLocalRing.closedPoint (R ⧸ M.1))
+  calc (D.overS M) (IsLocalRing.closedPoint (R ⧸ M.val))
       = (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ D.overS J)
-          (IsLocalRing.closedPoint (R ⧸ M.1)) := by rw [D.compatible J M h]
-    _ = (D.overS J) (IsLocalRing.closedPoint (R ⧸ J.1)) := by
-        show (D.overS J) (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))
-          (IsLocalRing.closedPoint (R ⧸ M.1))) = _
+          (IsLocalRing.closedPoint (R ⧸ M.val)) := by rw [D.compatible J M h]
+    _ = (D.overS J) (IsLocalRing.closedPoint (R ⧸ J.val)) := by
+        change (D.overS J) (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))
+          (IsLocalRing.closedPoint (R ⧸ M.val))) = _
         rw [hpt]
 
 /-- **A structure morphism on the ordinary spectrum compatible with a quotient system.** Let
@@ -236,38 +236,38 @@ theorem exists_specHom_compatible_overS [IsLocalRing R] {I : Ideal R} (hadic : I
     (hI : I.IsPrime) (hcomplete : IsAdicComplete I R) (D : QuotientSystem B S hS R) :
     ∃ q : Spec (.of R) ⟶ S,
       ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J := by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J := by
   have := hcomplete
   have hloc : ∀ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K },
-      IsLocalRing (R ⧸ J.1) :=
-    fun J => isLocalRing_quotient_of_isWeakIdealOfDefinition hadic hI J.2
+      IsLocalRing (R ⧸ J.val) :=
+    fun J => isLocalRing_quotient_of_isWeakIdealOfDefinition hadic hI J.property
   -- `I` is the largest weak ideal of definition
   have hIw : TopologicalRing.IsWeakIdealOfDefinition I := by
     simpa using isWeakIdealOfDefinition_pow_of_isAdic hadic (n := 1) one_ne_zero
   have hJI : ∀ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K },
-      J.1 ≤ (⟨I, hIw⟩ : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K }).1 :=
-    fun J => weakIdealOfDefinition_le_of_isPrime hadic hI J.2
+      J.val ≤ (⟨I, hIw⟩ : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K }).val :=
+    fun J => weakIdealOfDefinition_le_of_isPrime hadic hI J.property
   have : IsLocalRing (R ⧸ I) := isLocalRing_quotient_of_isWeakIdealOfDefinition hadic hI hIw
   -- one affine open of the base receives every quotient stage
   obtain ⟨W, hWaff, hsW, -⟩ := AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
     (X := S) (U := ⊤)
     (x := (D.overS ⟨I, hIw⟩) (IsLocalRing.closedPoint (R ⧸ I))) trivial
   have hmemW : ∀ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K },
-      (D.overS J) (IsLocalRing.closedPoint (R ⧸ J.1)) ∈ W := by
+      (D.overS J) (IsLocalRing.closedPoint (R ⧸ J.val)) ∈ W := by
     intro J
     rw [← overS_closedPoint_eq D (hJI J)]
     exact hsW
   obtain ⟨g, hg⟩ : ∃ g : ∀ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K },
-      Spec (.of (R ⧸ J.1)) ⟶ W.toScheme, ∀ J, g J ≫ Scheme.Opens.ι W = D.overS J :=
+      Spec (.of (R ⧸ J.val)) ⟶ W.toScheme, ∀ J, g J ≫ Scheme.Opens.ι W = D.overS J :=
     ⟨fun J => IsOpenImmersion.lift (Scheme.Opens.ι W) (D.overS J)
         (range_subset_of_closedPoint_mem (D.overS J) W (hmemW J)),
       fun J => IsOpenImmersion.lift_fac _ _ _⟩
   obtain ⟨φ, hφ0⟩ : ∃ φ : ∀ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K },
-      Γ(S, W) ⟶ CommRingCat.of (R ⧸ J.1),
+      Γ(S, W) ⟶ CommRingCat.of (R ⧸ J.val),
       ∀ J, Spec.map (φ J) = g J ≫ hWaff.isoSpec.hom :=
     ⟨fun J => Spec.preimage (g J ≫ hWaff.isoSpec.hom), fun J => Spec.map_preimage _⟩
   have hφ : ∀ (J L : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K })
-      (h : J.1 ≤ L.1), φ L = φ J ≫ CommRingCat.ofHom (Ideal.Quotient.factor h) := by
+      (h : J.val ≤ L.val), φ L = φ J ≫ CommRingCat.ofHom (Ideal.Quotient.factor h) := by
     intro J L h
     have hgcomp : Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫ g J = g L :=
       (cancel_mono (Scheme.Opens.ι W)).1 (by rw [Category.assoc, hg J, hg L, D.compatible J L h])
@@ -283,10 +283,10 @@ theorem exists_specHom_compatible_overS [IsLocalRing R] {I : Ideal R} (hadic : I
       simp only [h1, CommRingCat.hom_comp, CommRingCat.hom_ofHom]
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Γ(S, W) ⟶ CommRingCat.of R,
       ∀ J : { K : Ideal R // TopologicalRing.IsWeakIdealOfDefinition K },
-        φ J = ψ ≫ CommRingCat.ofHom (Ideal.Quotient.mk J.1) := by
+        φ J = ψ ≫ CommRingCat.ofHom (Ideal.Quotient.mk J.val) := by
     refine ⟨CommRingCat.ofHom L, fun J => ?_⟩
     obtain ⟨n, hn⟩ := exists_pow_le_of_isWeakIdealOfDefinition hadic J
-    have hn' : I ^ (n + 1) ≤ J.1 := le_trans (Ideal.pow_le_pow_right (Nat.le_succ n)) hn
+    have hn' : I ^ (n + 1) ≤ J.val := le_trans (Ideal.pow_le_pow_right (Nat.le_succ n)) hn
     have h2 : (φ J).hom =
         (Ideal.Quotient.factor hn').comp (φ ⟨I ^ (n + 1), hIpow n⟩).hom := by
       simp only [hφ ⟨I ^ (n + 1), hIpow n⟩ J hn', CommRingCat.hom_comp,
@@ -295,9 +295,9 @@ theorem exists_specHom_compatible_overS [IsLocalRing R] {I : Ideal R} (hadic : I
     rw [CommRingCat.hom_comp, CommRingCat.hom_ofHom L, h2, ← hL n, ← RingHom.comp_assoc,
       Ideal.Quotient.factor_comp_mk, CommRingCat.hom_ofHom]
   refine ⟨Spec.map ψ ≫ hWaff.isoSpec.inv ≫ Scheme.Opens.ι W, fun J => ?_⟩
-  calc Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫
+  calc Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫
         (Spec.map ψ ≫ hWaff.isoSpec.inv ≫ Scheme.Opens.ι W)
-      = Spec.map (ψ ≫ CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫
+      = Spec.map (ψ ≫ CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫
           (hWaff.isoSpec.inv ≫ Scheme.Opens.ι W) := by
         rw [Spec.map_comp, Category.assoc]
     _ = (g J ≫ hWaff.isoSpec.hom) ≫ (hWaff.isoSpec.inv ≫ Scheme.Opens.ι W) := by
@@ -317,7 +317,7 @@ theorem exists_specHom_compatible_overS_maximalIdeal (hR : IsNoetherianCompleteL
     (D : QuotientSystem B S hS R) :
     ∃ q : Spec (.of R) ⟶ S,
       ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ q = D.overS J := by
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ q = D.overS J := by
   have := hR.isLocal
   exact exists_specHom_compatible_overS hadic
     (IsLocalRing.maximalIdeal.isMaximal R).isPrime hR.isComplete D

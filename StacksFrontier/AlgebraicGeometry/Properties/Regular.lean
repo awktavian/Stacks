@@ -78,9 +78,9 @@ public theorem isNormal_of_isRegular (X : Scheme.{u}) (hX : IsRegular X) :
   obtain ⟨U, hxU, hreg⟩ := hX x
   let : IsRegularRing Γ(X, U) := hreg
   let : Algebra Γ(X, U) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
-  let p := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
-  let : p.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
-  let : IsLocalization.AtPrime (X.presheaf.stalk x) p := U.2.isLocalization_stalk ⟨x, hxU⟩
+  let p := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
+  let : p.IsPrime := (U.property.primeIdealOf ⟨x, hxU⟩).isPrime
+  let : IsLocalization.AtPrime (X.presheaf.stalk x) p := U.property.isLocalization_stalk ⟨x, hxU⟩
   let e : Localization.AtPrime p ≃+* X.presheaf.stalk x :=
     IsLocalization.algEquiv p.primeCompl (Localization.AtPrime p) (X.presheaf.stalk x)
   obtain ⟨hd, hc⟩ := main_theorem0567 Γ(X, U) p

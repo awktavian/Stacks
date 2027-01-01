@@ -114,11 +114,11 @@ variable {N P : RightModule.{w} C} {p : ℤ}
 /-- The value of a homogeneous morphism of degree `p` on a degree-`i` element, in a prescribed
 degree `j`. -/
 def app (φ : HomogeneousMap M N p) {x : C.Obj} {i j : ℤ} (h : i + p = j) (a : M.obj x i) :
-    N.obj x j := φ.1 ⟨x, i, j, h⟩ a
+    N.obj x j := φ.val ⟨x, i, j, h⟩ a
 
 /-- The component of a homogeneous morphism at an index is its value at that index's degrees. -/
 @[simp] theorem coe_apply (φ : HomogeneousMap M N p) (T : Index C p) (a : M.obj T.x T.i) :
-    φ.1 T a = app φ T.hij a := by cases T; rfl
+    φ.val T a = app φ T.hij a := by cases T; rfl
 
 /-- Two homogeneous morphisms of the same degree are equal if their values agree everywhere. -/
 @[ext] theorem hom_ext {φ ψ : HomogeneousMap M N p}
@@ -168,7 +168,7 @@ value. -/
 theorem app_act (φ : HomogeneousMap M N p) {x y : C.Obj} {i j n k l : ℤ} (hij : i + p = j)
     (hik : i + n = k) (hjl : j + n = l) (hkl : k + p = l) (a : M.obj y i) (f : C.Hom x y n) :
     app φ hkl (M.act hik a f) = N.act hjl (app φ hij a) f :=
-  φ.2 x y i j n k l hij hik hjl hkl a f
+  φ.property x y i j n k l hij hik hjl hkl a f
 
 /-- A value at a prescribed degree, under the differential, is the value at the canonical
 degree. -/
@@ -191,9 +191,9 @@ theorem app_objCast (φ : HomogeneousMap M N p) {x : C.Obj} {i i' j : ℤ} (hi :
 /-- The underlying graded map of the differential of a homogeneous morphism. -/
 def homDFun (φ : HomogeneousMap M N p) : GradedMap M N (p + 1) := fun T =>
   (N.dLinear (show T.i + p + 1 = T.j by have := T.hij; omega)).comp
-      (φ.1 ⟨T.x, T.i, T.i + p, rfl⟩) -
+      (φ.val ⟨T.x, T.i, T.i + p, rfl⟩) -
     (-1 : R) ^ p.natAbs •
-      (φ.1 ⟨T.x, T.i + 1, T.j, by have := T.hij; omega⟩).comp
+      (φ.val ⟨T.x, T.i + 1, T.j, by have := T.hij; omega⟩).comp
         (M.dLinear (rfl : T.i + 1 = T.i + 1))
 
 /-- The component of `homDFun φ` on `a` is `d_N (φ a) - (-1)^p φ (d_M a)`. -/

@@ -69,23 +69,24 @@ theorem smoothOfRelativeDimension_goodLocus :
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @SmoothOfRelativeDimension.{u} r)
   set G := goodLocus f T r
   let ι := {U : T.subscheme.Opens // SmoothOfRelativeDimension r (U.ι ≫ T.subschemeι ≫ f)}
-  have hle : ∀ U : ι, U.1 ≤ G := fun U => le_goodLocus_of_smoothOfRelativeDimension f T r U.2
+  have hle : ∀ U : ι, U.val ≤ G :=
+    fun U => le_goodLocus_of_smoothOfRelativeDimension f T r U.property
   let 𝒰 : G.toScheme.OpenCover :=
-    Scheme.Cover.mkOfCovers ι (fun U => U.1.toScheme) (fun U => T.subscheme.homOfLE (hle U))
+    Scheme.Cover.mkOfCovers ι (fun U => U.val.toScheme) (fun U => T.subscheme.homOfLE (hle U))
       (fun y => by
-        have hy : G.ι y ∈ G := y.2
+        have hy : G.ι y ∈ G := y.property
         obtain ⟨U, hyU⟩ := TopologicalSpace.Opens.mem_iSup.mp hy
         obtain ⟨hU, hyU⟩ := TopologicalSpace.Opens.mem_iSup.mp hyU
         refine ⟨⟨U, hU⟩, ⟨G.ι y, hyU⟩, ?_⟩
         apply G.ι.isOpenEmbedding.injective
-        show (T.subscheme.homOfLE (hle ⟨U, hU⟩) ≫ G.ι) _ = _
+        change (T.subscheme.homOfLE (hle ⟨U, hU⟩) ≫ G.ι) _ = _
         rw [Scheme.homOfLE_ι]
         rfl)
   refine IsZariskiLocalAtSource.of_openCover (P := @SmoothOfRelativeDimension.{u} r) 𝒰
     fun U => ?_
-  show SmoothOfRelativeDimension r (T.subscheme.homOfLE (hle U) ≫ G.ι ≫ T.subschemeι ≫ f)
+  change SmoothOfRelativeDimension r (T.subscheme.homOfLE (hle U) ≫ G.ι ≫ T.subschemeι ≫ f)
   rw [← Category.assoc, Scheme.homOfLE_ι]
-  exact U.2
+  exact U.property
 
 /-- **A point where `T` is smooth of relative dimension `r` comes from the good locus.** -/
 theorem exists_mem_goodLocus_of_subschemeSmoothAt {z : X} (h : SubschemeSmoothAt f T r z) :

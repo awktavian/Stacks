@@ -105,7 +105,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_of
     (C : irreducibleComponents (Z.preimagePointSet D.site D.base D.base_mem h)) :
     (properCyclePushforward D sP hP sT hT hπB hproper.2.1.2 k
         (firstChernCapPowCycleMap D sP hP L hL n k
-          (flatPullbackMap D sP hP sT hT π hπB n hflat hr k (k + n) rfl α))).1 Z = α.1 Z := by
+          (flatPullbackMap D sP hP sT hT π hπB n hflat hr k (k + n) rfl α))).val Z = α.val Z := by
   have hh'B : h' ≫ sP = yoneda.map q ≫ h ≫ sT := by
     rw [← hπB, ← Category.assoc, sq.w, Category.assoc]
   have hπ' := isFlat_and_hasRelativeDimension_of_isPullback D _ hQ _ hR sP hP sT hT rfl hπB
@@ -135,7 +135,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply_of
     (fun x => by
       rw [Stacks.Chow.relativeDimension_id, representedChowSituation_dimensionFunction_apply]
       exact hdimR _)
-  refine (congrArg (fun γ : CycleGroup D (h ≫ sT) k => γ.1 _) (h₂ _)).trans ?_
+  refine (congrArg (fun γ : CycleGroup D (h ≫ sT) k => γ.val _) (h₂ _)).trans ?_
   exact IntegralClosedSubspace.flatPullbackMap_apply_preimageComponent D (h ≫ sT) hR sT hT hh rfl
     k k (by simp) α Z C
 
@@ -146,14 +146,15 @@ end RepresentedChart
 section ChartTower
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E) (n : ℕ)
-  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E (n + 1))
+  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property)
+      E (n + 1))
 
 /-- The restriction of `𝒪_P(1)` to a chart bundle `P_V`, read on `P_V`, is the inverse image of
 the twist of `Stacks.Chow.bundle (ℰ|_V)` along the comparison of the two presentations of
 `𝐏(ℰ|_V)`. -/
-theorem nonempty_schemeReading_projectiveBundleTwist_iso {V : SmallEtale B S hS X.1}
+theorem nonempty_schemeReading_projectiveBundleTwist_iso {V : SmallEtale B S hS X.obj}
     (m : V ⟶ bundleBaseChart X) :
     letI := isFiniteLocallyFree_chartBundleModule E hfree V
     Nonempty (schemeReading (projectiveBundleTwist E hfree).obj
@@ -181,7 +182,7 @@ include hr in
 /-- **A chart bundle with the restriction of `𝒪_P(1)` is a projective tower locally on its
 chart**, for `ℰ` of rank `n + 1`: it is the projective bundle of Stacks 02TW with its twist,
 through the comparison of the two presentations of `𝐏(ℰ|_V)`. -/
-theorem isLocallyProjectiveTower_chartBundleToChart {V : SmallEtale B S hS X.1}
+theorem isLocallyProjectiveTower_chartBundleToChart {V : SmallEtale B S hS X.obj}
     (m : V ⟶ bundleBaseChart X) :
     Stacks.Chow.IsLocallyProjectiveTower n (chartBundleToChart E V)
       (schemeReading (projectiveBundleTwist E hfree).obj
@@ -194,7 +195,7 @@ theorem isLocallyProjectiveTower_chartBundleToChart {V : SmallEtale B S hS X.1}
         Category.comp_id]⟩) e
 
 /-- **The restriction of `𝒪_P(1)` to a chart bundle is invertible.** -/
-theorem isInvertible_schemeReading_projectiveBundleTwist {V : SmallEtale B S hS X.1}
+theorem isInvertible_schemeReading_projectiveBundleTwist {V : SmallEtale B S hS X.obj}
     (m : V ⟶ bundleBaseChart X) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (chartBundle E V).sheaf.obj
       (chartBundle E V).ringCatSheaf.property
@@ -258,7 +259,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projecti
           (projectiveBundleProj (X := ⟨X, hX.1⟩) E hfree).hom rfl n
           (isFlat_projectiveBundleProj (X := ⟨X, hX.1⟩) E n hr hfree)
           (hasRelativeDimension_projectiveBundleProj (X := ⟨X, hX.1⟩) E n hr hfree) k
-          (k + n) rfl (integralCycle D sX k T hT)))).1 T = 1 := by
+          (k + n) rfl (integralCycle D sX k T hT)))).val T = 1 := by
   have hTg := isGood_integralClosedSubspace D sX hX T
   have htop : deltaDimension D (T.subspace.ι ≫ sX)
       (IntegralClosedSubspace.top D.site D.base D.base_mem T.isClosedSubspace.1
@@ -292,7 +293,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projecti
     isAffine_chartScheme_openChart D.site D.base D.base_mem X _ ⟨W, hW⟩
   obtain ⟨v, hv⟩ : pointsMap D.site D.base D.base_mem _ T.subspace.ι
       (T.genericPoint D.site D.base D.base_mem) ∈
-      Set.range (pointsMap D.site D.base D.base_mem (yoneda.obj V.obj.left) V.1.hom) := by
+      Set.range (pointsMap D.site D.base D.base_mem (yoneda.obj V.obj.left) V.obj.hom) := by
     rw [hVdef, range_pointsMap_openChart]
     exact ⟨y, hyW, hy⟩
   have hg : IsEtale D.site D.base D.base_mem V.obj.hom :=
@@ -468,7 +469,7 @@ of `π_*(c₁(𝒪_P(1))^s ∩ π^*α)` in `CH_{k+n-s}(X)` is zero, the Chow gro
 at the canonical embeddings of Stacks 0ENK. -/
 @[stacks 0ERU "the vanishing for s < r - 1, read on a cycle representing α, in the Chow group of \
 Stacks 0EQ6 at the canonical embeddings"]
-theorem chowClassCanonical_properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projectiveBundle_eq_zero
+theorem chowClassCanonical_properCyclePushforward_firstChernCapPow_flatPullback_projBundle_eq_zero
     (s : ℕ) (hs : s < n) (k m : ℤ) (h : k + n = m + s) (α : CycleGroup D sX k) :
     chowClassCanonical.{u + 1} D sX hX m
         (properCyclePushforward D _ (isGood_projectiveBundleProj_comp D sX hX E hfree) sX hX rfl
@@ -491,7 +492,7 @@ finite locally free `𝒪_X`-module of rank `n + 1` on a good algebraic space `X
 Stacks 0EQ6 at the canonical embeddings of Stacks 0ENK. -/
 @[stacks 0ERU "the top power s = r - 1, read on a cycle representing α, in the Chow group of \
 Stacks 0EQ6 at the canonical embeddings"]
-theorem chowClassCanonical_properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projectiveBundle
+theorem chowClassCanonical_properCyclePushforward_firstChernCapPow_flatPullback_projBundle
     (k : ℤ) (α : CycleGroup D sX k) :
     chowClassCanonical.{u + 1} D sX hX k
         (properCyclePushforward D _ (isGood_projectiveBundleProj_comp D sX hX E hfree) sX hX rfl

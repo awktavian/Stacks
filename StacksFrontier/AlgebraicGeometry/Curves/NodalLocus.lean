@@ -129,7 +129,7 @@ private theorem mem_largestOpen_syntomic_iff {X S : Scheme.{u}} (f : X ⟶ S) (x
   (mem_largestOpen_iff (@Syntomic.{u}) f x).trans
     ⟨fun ⟨_, hx, hC⟩ => exists_appLE_of_comp_ι (@Syntomic.{u}) f hC hx,
       fun ⟨U, hxU, V, e, halg⟩ =>
-        ⟨U.1, hxU, comp_ι_of_appLE (@Syntomic.{u}) f U.2 V.2 e halg⟩⟩
+        ⟨U.val, hxU, comp_ι_of_appLE (@Syntomic.{u}) f U.property V.property e halg⟩⟩
 
 /-- A point lies in the largest open on which a morphism is unramified exactly when the morphism
 is unramified at that point. -/
@@ -138,8 +138,9 @@ private theorem mem_largestOpen_unramified_iff {X S : Scheme.{u}} (f : X ⟶ S) 
   refine (mem_largestOpen_iff (@Unramified.{u}) f x).trans
     ⟨fun ⟨_, hx, hC⟩ => ?_, fun ⟨U, hU, hxU, V, hV, e, halg⟩ => ?_⟩
   · obtain ⟨U, hxU, V, e, hQ⟩ := exists_appLE_of_comp_ι (@Unramified.{u}) f hC hx
-    let : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 e).hom.toAlgebra
-    exact ⟨U.1, U.2, hxU, V.1, V.2, e, ⟨RingHom.formallyUnramified_algebraMap.mp hQ.1,
+    let : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val e).hom.toAlgebra
+    exact ⟨U.val, U.property, hxU, V.val, V.property, e,
+        ⟨RingHom.formallyUnramified_algebraMap.mp hQ.1,
       RingHom.finiteType_algebraMap.mp hQ.2⟩⟩
   · let : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U e).hom.toAlgebra
     have halg' : Algebra.Unramified Γ(S, V) Γ(X, U) := halg
@@ -189,7 +190,7 @@ private theorem syntomicOfRelativeDimension_one_comp_ι_iff {X S : Scheme.{u}} (
   · intro h
     refine ⟨(syntomic_comp_ι_iff f V).mpr fun x hx => (h x hx).1, fun z => ?_⟩
     rw [topologicalKrullDimAt_fiber_comp_etale f V.ι z]
-    exact (h (V.ι z) z.2).2
+    exact (h (V.ι z) z.property).2
 
 /-- The locus where a morphism is syntomic of relative dimension one is open: the morphism is
 syntomic on an open neighbourhood, and the local dimension of its fibres is locally constant
@@ -203,10 +204,10 @@ private theorem isOpen_setOf_syntomicDimOneAt {X S : Scheme.{u}} (f : X ⟶ S) :
   have hloc := isLocallyConstant_fiberDimensionAt (U.ι ≫ f) hsyn
   set D : U.toScheme.Opens := ⟨_, hloc.isOpen_fiber ((1 : ℕ) : WithBot ℕ∞)⟩
   have hxD : (⟨x, hxU⟩ : U.toScheme) ∈ D := by
-    show topologicalKrullDimAt ((U.ι ≫ f).fiber _) ((U.ι ≫ f).asFiber ⟨x, hxU⟩) = _
+    change topologicalKrullDimAt ((U.ι ≫ f).fiber _) ((U.ι ≫ f).asFiber ⟨x, hxU⟩) = _
     rw [topologicalKrullDimAt_fiber_comp_etale f U.ι ⟨x, hxU⟩]
     exact hx.2
-  refine ⟨U.ι ''ᵁ D, ?_, (U.ι ''ᵁ D).2, ⟨⟨x, hxU⟩, hxD, rfl⟩⟩
+  refine ⟨U.ι ''ᵁ D, ?_, (U.ι ''ᵁ D).is_open', ⟨⟨x, hxU⟩, hxD, rfl⟩⟩
   intro y hy
   obtain ⟨z, hz, rfl⟩ : ∃ z : U.toScheme, z ∈ D ∧ U.ι z = y := hy
   refine ⟨(syntomic_comp_ι_iff f U).mp hsyn (U.ι z) (U.ι_image_le D ⟨z, hz, rfl⟩), ?_⟩
@@ -285,9 +286,9 @@ private theorem range_comapSubschemeHom_ι {X : Scheme.{u}} (C : X.Opens)
     Set.range (comapSubschemeHom I C.ι) = (I.subschemeι ⁻¹ᵁ C : Set I.subscheme) := by
   apply Set.eq_of_subset_of_subset
   · rintro _ ⟨w, rfl⟩
-    show I.subschemeι _ ∈ C
+    change I.subschemeι _ ∈ C
     rw [subschemeι_comapSubschemeHom]
-    exact ((I.comap C.ι).subschemeι w).2
+    exact ((I.comap C.ι).subschemeι w).property
   · intro z hz
     obtain ⟨w, -, hw⟩ := exists_comapSubschemeHom_eq I C.ι ⟨I.subschemeι z, hz⟩ z rfl
     exact ⟨w, hw⟩
@@ -344,7 +345,7 @@ private theorem mem_largestOpen_nodal_iff {X S : Scheme.{u}} (f : X ⟶ S)
     ⟨fun ⟨C, hxC, hC⟩ => ?_, fun ⟨h1, h2⟩ => ?_⟩
   · obtain ⟨hs, hu⟩ := (isAtWorstNodalOfRelativeDimensionOne_comp_ι_iff f C).mp hC
     refine ⟨hs x hxC, fun y hy => hu y ?_⟩
-    show (relativeSingularIdeal f).subschemeι y ∈ C
+    change (relativeSingularIdeal f).subschemeι y ∈ C
     rw [hy]
     exact hxC
   · obtain ⟨C₁, hC₁sub, hC₁open, hxC₁⟩ :=

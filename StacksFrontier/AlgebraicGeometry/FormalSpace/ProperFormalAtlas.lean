@@ -160,30 +160,30 @@ private theorem exists_affine_etale_factorization
     congr 1
     rw [hγ, pullback.lift_fst]
   obtain ⟨w, hw⟩ := hk
-  obtain ⟨z, hz⟩ := hssurj.1 w
+  obtain ⟨z, hz⟩ := hssurj.surj w
   have hxv : x ∈ Set.range ((BigFppfOver.toScheme B S hS).map v) := by
     refine ⟨((BigFppfOver.toScheme B S hS).map (hαrep.fst' γ)) z, ?_⟩
     have h1 : ((BigFppfOver.toScheme B S hS).map (hαrep.fst' γ ≫ v)) z = x := by
       rw [htv]
-      show ((BigFppfOver.toScheme B S hS).map g)
+      change ((BigFppfOver.toScheme B S hS).map g)
         (((BigFppfOver.toScheme B S hS).map (hαrep.snd γ)) z) = x
       rw [hz]
       exact hw
     simpa using h1
   obtain ⟨y, hy⟩ := hxv
   -- an affine open of the atlas around a preimage of `x`, as an object of the site
-  obtain ⟨O, hyO⟩ : ∃ O : ((BigFppfOver.toScheme B S hS).obj V).affineOpens, y ∈ O.1 :=
+  obtain ⟨O, hyO⟩ : ∃ O : ((BigFppfOver.toScheme B S hS).obj V).affineOpens, y ∈ O.val :=
     TopologicalSpace.Opens.mem_iSup.mp
       ((iSup_affineOpens_eq_top ((BigFppfOver.toScheme B S hS).obj V)).ge (Set.mem_univ y))
-  have hcon : B.Contains (O.1 : Scheme.{u}) :=
-    Scheme.size_lt_of_isOpenImmersion O.1.ι V.left.property
+  have hcon : B.Contains (O.val : Scheme.{u}) :=
+    Scheme.size_lt_of_isOpenImmersion O.val.ι V.left.property
   set fO : B.obj hcon ⟶ V.left :=
     B.inclusion.preimage
-      (show B.inclusion.obj (B.obj hcon) ⟶ B.inclusion.obj V.left from O.1.ι)
+      (show B.inclusion.obj (B.obj hcon) ⟶ B.inclusion.obj V.left from O.val.ι)
   set A : BigFppfOver B S hS := Over.mk (fO ≫ V.hom)
   set gA : A ⟶ V := Over.homMk fO rfl
-  have hgAmap : (BigFppfOver.toScheme B S hS).map gA = O.1.ι := B.inclusion.map_preimage _
-  have hAaff : IsAffine ((BigFppfOver.toScheme B S hS).obj A) := O.2
+  have hgAmap : (BigFppfOver.toScheme B S hS).map gA = O.val.ι := B.inclusion.map_preimage _
+  have hAaff : IsAffine ((BigFppfOver.toScheme B S hS).obj A) := O.property
   refine ⟨A, gA ≫ v, i,
     (uliftYoneda.{u + 1}).map gA ≫ α ≫ pullback.snd ξ (c i).hom, hAaff, ?_, ?_, ?_⟩
   · rw [Functor.map_comp, hgAmap]
@@ -225,10 +225,10 @@ private theorem exists_affine_etale_family
       (r : (uliftYoneda.{u + 1}).obj A ⟶ (Yi i).obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj A) ∧
       Etale ((BigFppfOver.toScheme B S hS).map a) ∧
-      (O.1 : Set ((BigFppfOver.toScheme B S hS).obj U)) ⊆
+      (O.val : Set ((BigFppfOver.toScheme B S hS).obj U)) ⊆
         Set.range ((BigFppfOver.toScheme B S hS).map a) ∧
       r ≫ (c i).hom = (uliftYoneda.{u + 1}).map a ≫ ξ
-  choose A a idx r hAaff hAet hAsub hAfac using fun j : {O // Q O} => j.2
+  choose A a idx r hAaff hAet hAsub hAfac using fun j : {O // Q O} => j.property
   refine ⟨{O // Q O}, A, a, idx, r, ?_, hAaff, hAet, ?_, hAfac⟩
   · exact (Cardinal.mk_subtype_le _).trans
       (Scheme.mk_affineOpens_le_size ((BigFppfOver.toScheme B S hS).obj U))
@@ -300,7 +300,7 @@ private theorem exists_etale_cover_of_hasProperFormalAtlas
   have hσ : ∀ j, ρ j ≫ c (idx j) = ιj j ≫ ζ := by
     intro j
     refine Sheaf.hom_ext ?_
-    show r j ≫ (c (idx j)).hom =
+    change r j ≫ (c (idx j)).hom =
       (uliftYoneda.{u + 1}).map (jj j) ≫ (uliftYoneda.{u + 1}).map q ≫ ξ
     rw [hAfac j, ← Category.assoc, ← Functor.map_comp, hjq j]
   -- each summand of that base change is an algebraic space proper over an affine

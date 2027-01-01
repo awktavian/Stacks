@@ -132,8 +132,8 @@ theorem exists_affineOpen_koszulRegular_equations (i : Z ⟶ X) [IsClosedImmersi
     obtain ⟨W, hW, hpW, hWU0⟩ :=
       exists_isAffineOpen_mem_and_subset (X := X) (x := i.base z) (U := U) hxU
     have hWU : W ≤ U := hWU0
-    refine ⟨W, hW, hpW, fun a => X.presheaf.map (homOfLE hWU).op (fU a).1,
-      fun a => restrict_mem _ _ (fU a).2, isGeneratedByOn_of_le U _ hgen W hWU, ?_⟩
+    refine ⟨W, hW, hpW, fun a => X.presheaf.map (homOfLE hWU).op (fU a).val,
+      fun a => restrict_mem _ _ (fU a).property, isGeneratedByOn_of_le U _ hgen W hWU, ?_⟩
     refine (AlgebraicGeometry.forall_isKoszulRegular_germFamily_iff X hW _).mp ?_
     exact (isKoszulSequenceExactOn_iff_forall_germ_isKoszulRegular X.toRingedSpace W _).mp
       (hK.of_le W hWU)

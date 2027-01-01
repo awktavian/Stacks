@@ -51,31 +51,31 @@ theorem LAdicSheaf.curveTraceFormula_pow_of_curveTraceCore
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
+    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [IsNoetherian U.1] [Fact ℓ.Prime]
-    (k : Type u) [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
+    [IsNoetherian U.obj] [Fact ℓ.Prime]
+    (k : Type u) [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
     (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
     [IsAlgClosure k kbar]
     (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (hℓp : ℓ ≠ p)
     (F : LAdicSheaf.{u, u + 1} B U ℓ) (N : ℕ) (hN : 0 < N) :
-    ∑ᶠ (y : closedPoints U.1) (_ : residueDegree f y.1 ∣ N), (residueDegree f y.1 : ℚ_[ℓ]) *
-        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B U ℓ F y.1
-          (finite_residueField f y.1 y.2) ^ (N / residueDegree f y.1)) =
+    ∑ᶠ (y : closedPoints U.obj) (_ : residueDegree f y.val ∣ N), (residueDegree f y.val : ℚ_[ℓ]) *
+        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B U ℓ F y.val
+          (finite_residueField f y.val y.property) ^ (N / residueDegree f y.val)) =
       ∑ i ∈ Finset.range 3, (-1 : ℚ_[ℓ]) ^ i * LinearMap.trace ℚ_[ℓ]
         (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B U ℓ f j kbar F (i : ℤ))
         ((LAdicSheaf.rationalGeometricCompactlySupportedFrobenius B U ℓ f j kbar p n hcard F
           (i : ℤ)).hom ^ N) := by
   have : IsAlgClosed kbar := IsAlgClosure.isAlgClosed k
   have : CharP kbar p := charP_of_injective_algebraMap (algebraMap k kbar).injective p
-  have hU : topologicalKrullDim U.1 ≤ ((1 : ℕ) : WithBot ℕ∞) := by
-    rcases isEmpty_or_nonempty U.1 with hX | hX
+  have hU : topologicalKrullDim U.obj ≤ ((1 : ℕ) : WithBot ℕ∞) := by
+    rcases isEmpty_or_nonempty U.obj with hX | hX
     · rw [(topologicalKrullDim_eq_bot_iff_isEmpty _).2 hX]
       exact bot_le
     · exact (topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field 1 f).le
@@ -83,7 +83,7 @@ theorem LAdicSheaf.curveTraceFormula_pow_of_curveTraceCore
   · exact LAdicSheaf.finsum_trace_pow_eq_sum_range_three B U ℓ f j kbar p n hcard F N
   · intro k' _ _ _ _ _ _ _ _ q' hcard'
     have : Algebra.IsAlgebraic k' kbar := Algebra.IsAlgebraic.tower_top (K := k) k'
-    have hdim' : topologicalKrullDim (fieldExtensionScheme B U f k').1 ≤ 1 := by
+    have hdim' : topologicalKrullDim (fieldExtensionScheme B U f k').obj ≤ 1 := by
       have h := topologicalKrullDim_pullback_le_of_fiber f ((1 : ℕ) : WithBot ℕ∞)
         (fun y ↦ (topologicalKrullDim_fiber_of_spec_field k f y).le.trans hU)
         (specAlgebraMap k k')

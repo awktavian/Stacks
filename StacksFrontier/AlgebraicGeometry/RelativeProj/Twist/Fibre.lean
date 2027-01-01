@@ -49,7 +49,7 @@ public theorem mem_primeCompl_of_map_eq (h : IsAwayDegreewise φ g)
     (hIJ : I = J.comap φ.toRingHom) {s : A} {m : ℕ} {t : B} (ht : t ∈ J.primeCompl)
     (hs : φ s = φ g ^ m * t) : s ∈ I.primeCompl := by
   subst hIJ
-  show φ s ∉ J
+  change φ s ∉ J
   rw [hs]
   exact J.primeCompl.mul_mem (J.primeCompl.pow_mem (h.map_mem_primeCompl J) m) ht
 
@@ -80,7 +80,7 @@ public theorem surjective_localRingHom (h : IsAwayDegreewise φ g)
     obtain ⟨b, t⟩ := x
     obtain ⟨k, a, hak⟩ := h.exists_pow_mul_eq_map b
     obtain ⟨m, s, hms⟩ := h.exists_pow_mul_eq_map (t : B)
-    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ t.2 hms
+    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ t.property hms
     refine ⟨Localization.mk (a * g ^ m)
       ⟨g ^ k * s, pow_mul_mem_primeCompl I J h.isUnit_map hIJ k hs⟩, ?_⟩
     rw [Localization.localRingHom_mk, Localization.mk_eq_mk_iff, Localization.r_iff_exists]
@@ -102,7 +102,7 @@ public theorem injective_localRingHom (h : IsAwayDegreewise φ g)
       Localization.mk_eq_mk_iff, Localization.r_iff_exists] at hzw
     obtain ⟨c, hc⟩ := hzw
     obtain ⟨m, s, hms⟩ := h.exists_pow_mul_eq_map (c : B)
-    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ c.2 hms
+    have hs : s ∈ I.primeCompl := h.mem_primeCompl_of_map_eq I J hIJ c.property hms
     have hzero : φ (s * ((p' : A) * a - (p : A) * a')) = 0 := by
       have hc' : (c : B) * (φ (p' : A) * φ a) = (c : B) * (φ (p : A) * φ a') := hc
       simp only [map_mul, map_sub, hms]

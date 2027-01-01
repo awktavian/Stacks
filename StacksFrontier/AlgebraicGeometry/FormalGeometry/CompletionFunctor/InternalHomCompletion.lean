@@ -89,7 +89,7 @@ quasi-coherent and `U` affine, a section of `SheafHom(G, M)` over `U` is exactly
 `tilde ⊣ Γ` adjunction on `Spec Γ(X, U)`, which constrains only the source. -/
 public noncomputable def internalHomEvaluationEquiv {X : Scheme.{u}} (G M : X.Modules)
     [G.IsQuasicoherent] (U : X.affineOpens) :
-    ((sheafHomFunctor X G).obj M).val.obj (op U.1) ≃ₗ[Γ(X, U)]
+    ((sheafHomFunctor X G).obj M).val.obj (op U.val) ≃ₗ[Γ(X, U)]
       (Γ(G, U) →ₗ[Γ(X, U)] Γ(M, U)) :=
   LinearEquiv.ofBijective _ (internalHomEvaluation_bijective G M U)
 
@@ -109,7 +109,7 @@ halves of bijectivity are extracted from the identity rather than from an invers
 public theorem completedSheafHomComparison_bijective_on_affine
     (G F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf)
     (U : X.affineOpens) :
-    Function.Bijective ((completedSheafHomComparison (I := I) G F).val.app (op U.1)) := by
+    Function.Bijective ((completedSheafHomComparison (I := I) G F).val.app (op U.val)) := by
   have hGtf := Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
     (coherentObj G)
   have hFtf := Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
@@ -118,35 +118,35 @@ public theorem completedSheafHomComparison_bijective_on_affine
   have : (coherentObj G).IsFiniteType := hGtf.2
   have : (coherentObj F).IsQuasicoherent := hFtf.1
   have : (coherentObj F).IsFiniteType := hFtf.2
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : Module.Finite Γ(X, U.1) Γ(coherentObj G, U.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (coherentObj G) U.2
-  have : Module.Finite Γ(X, U.1) Γ(coherentObj F, U.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (coherentObj F) U.2
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : Module.Finite Γ(X, U.val) Γ(coherentObj G, U.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (coherentObj G) U.property
+  have : Module.Finite Γ(X, U.val) Γ(coherentObj F, U.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (coherentObj F) U.property
   -- the three identifications
   let eH := completionSectionsEquiv X I (internalHomCoherent X G F) U
   let eF := completionSectionsEquiv X I F U
   let e0 := internalHomEvaluationEquiv (coherentObj G) (coherentObj F) U
   let p : Γ(limit (C := X.Modules)
-        ((completionFunctor X I).obj (internalHomCoherent X G F)).obj, U.1) →ₗ[Γ(X, U.1)]
+        ((completionFunctor X I).obj (internalHomCoherent X G F)).obj, U.val) →ₗ[Γ(X, U.val)]
       Γ((sheafHomFunctor X (coherentObj G)).obj
-        (limit (C := X.Modules) ((completionFunctor X I).obj F).obj), U.1) :=
-    ((completedSheafHomComparison G F).val.app (op U.1)).hom
-  let a := ((AdicCompletion.congr (I.ideal U) e0).restrictScalars Γ(X, U.1)).trans
+        (limit (C := X.Modules) ((completionFunctor X I).obj F).obj), U.val) :=
+    ((completedSheafHomComparison G F).val.app (op U.val)).hom
+  let a := ((AdicCompletion.congr (I.ideal U) e0).restrictScalars Γ(X, U.val)).trans
     (AdicCompletion.homCompletionEquiv (I.ideal U))
   let t : Γ((sheafHomFunctor X (coherentObj G)).obj
-        (limit (C := X.Modules) ((completionFunctor X I).obj F).obj), U.1) →ₗ[Γ(X, U.1)]
-      (Γ(coherentObj G, U.1) →ₗ[Γ(X, U.1)]
-        AdicCompletion (I.ideal U) Γ(coherentObj F, U.1)) :=
-    (LinearEquiv.arrowCongr (LinearEquiv.refl Γ(X, U.1) Γ(coherentObj G, U.1))
+        (limit (C := X.Modules) ((completionFunctor X I).obj F).obj), U.val) →ₗ[Γ(X, U.val)]
+      (Γ(coherentObj G, U.val) →ₗ[Γ(X, U.val)]
+        AdicCompletion (I.ideal U) Γ(coherentObj F, U.val)) :=
+    (LinearEquiv.arrowCongr (LinearEquiv.refl Γ(X, U.val) Γ(coherentObj G, U.val))
       eF.symm).toLinearMap.comp
         (internalHomEvaluation (coherentObj G)
-          (limit (C := X.Modules) ((completionFunctor X I).obj F).obj) U.1)
+          (limit (C := X.Modules) ((completionFunctor X I).obj F).obj) U.val)
   have ht : Function.Injective t := fun z z' hzz ↦
     internalHomEvaluation_injective (coherentObj G) _ U
       (LinearMap.ext fun y ↦ eF.symm.injective (LinearMap.congr_fun hzz y))
   have hcomplete : IsAdicComplete (I.ideal U)
-      (AdicCompletion (I.ideal U) Γ(coherentObj F, U.1)) :=
+      (AdicCompletion (I.ideal U) Γ(coherentObj F, U.val)) :=
     AdicCompletion.isAdicComplete (I.ideal U).fg_of_isNoetherianRing
   have hc : t.comp (p.comp eH.toLinearMap) = a.toLinearMap := by
     refine LinearMap.ext fun x => LinearMap.ext fun y => ?_
@@ -157,33 +157,33 @@ public theorem completedSheafHomComparison_bijective_on_affine
       have h2 := congrArg (fun k : (internalHomCoherent X G F).obj ⟶
           (sheafHomFunctor X (coherentObj G)).obj
             (limit (C := X.Modules) ((completionFunctor X I).obj F).obj) =>
-        k.val.app (op U.1) s) (completionToLimit_completedSheafHomComparison G F)
+        k.val.app (op U.val) s) (completionToLimit_completedSheafHomComparison G F)
       have h3 := completionSectionsEquiv_of X I F U
-        (internalHomEvaluation (coherentObj G) (coherentObj F) U.1 s y)
+        (internalHomEvaluation (coherentObj G) (coherentObj F) U.val s y)
       have h4 := AdicCompletion.homCompletionEquiv_of_apply (I.ideal U)
         (e0 s) y
       have hstep : p (eH (AdicCompletion.of (I.ideal U)
-            Γ((internalHomCoherent X G F).obj, U.1) s)) =
+            Γ((internalHomCoherent X G F).obj, U.val) s)) =
           ((sheafHomFunctor X (coherentObj G)).map
-            (completionToLimit X I F)).val.app (op U.1) s := by
-        show ((completedSheafHomComparison G F).val.app (op U.1)).hom
-          (eH (AdicCompletion.of (I.ideal U) Γ((internalHomCoherent X G F).obj, U.1) s)) = _
+            (completionToLimit X I F)).val.app (op U.val) s := by
+        change ((completedSheafHomComparison G F).val.app (op U.val)).hom
+          (eH (AdicCompletion.of (I.ideal U) Γ((internalHomCoherent X G F).obj, U.val) s)) = _
         rw [h1]
         exact h2
       have hfinal := internalHomEvaluation_map (coherentObj G)
-        (completionToLimit X I F) U.1 s y
-      show eF.symm (internalHomEvaluation (coherentObj G)
-        (limit (C := X.Modules) ((completionFunctor X I).obj F).obj) U.1
+        (completionToLimit X I F) U.val s y
+      change eF.symm (internalHomEvaluation (coherentObj G)
+        (limit (C := X.Modules) ((completionFunctor X I).obj F).obj) U.val
           (p (eH (AdicCompletion.of (I.ideal U)
-            Γ((internalHomCoherent X G F).obj, U.1) s))) y) = _
+            Γ((internalHomCoherent X G F).obj, U.val) s))) y) = _
       rw [hstep, hfinal, ← h3, LinearEquiv.symm_apply_apply]
-      show _ = AdicCompletion.homCompletionEquiv (I.ideal U)
+      change _ = AdicCompletion.homCompletionEquiv (I.ideal U)
         (AdicCompletion.congr (I.ideal U) e0
-          (AdicCompletion.of (I.ideal U) Γ((internalHomCoherent X G F).obj, U.1) s)) y
+          (AdicCompletion.of (I.ideal U) Γ((internalHomCoherent X G F).obj, U.val) s)) y
       have hcg : AdicCompletion.congr (I.ideal U) e0
-            (AdicCompletion.of (I.ideal U) Γ((internalHomCoherent X G F).obj, U.1) s) =
+            (AdicCompletion.of (I.ideal U) Γ((internalHomCoherent X G F).obj, U.val) s) =
           AdicCompletion.of (I.ideal U)
-            (Γ(coherentObj G, U.1) →ₗ[Γ(X, U.1)] Γ(coherentObj F, U.1)) (e0 s) :=
+            (Γ(coherentObj G, U.val) →ₗ[Γ(X, U.val)] Γ(coherentObj F, U.val)) (e0 s) :=
         AdicCompletion.map_of (I.ideal U) e0.toLinearMap s
       rw [hcg]
       exact h4.symm
@@ -203,7 +203,7 @@ public theorem isIso_completedSheafHomComparison
     (G F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) :
     IsIso (completedSheafHomComparison (I := I) G F) :=
   Stacks.LeibnizDerivation.isIso_of_isIso_app_basis _
-    (B := fun U : X.affineOpens => U.1)
+    (B := fun U : X.affineOpens => U.val)
     (by simpa only [Subtype.range_coe] using X.isBasis_affineOpens)
     (fun U => (ConcreteCategory.isIso_iff_bijective _).mpr
       (completedSheafHomComparison_bijective_on_affine G F U))

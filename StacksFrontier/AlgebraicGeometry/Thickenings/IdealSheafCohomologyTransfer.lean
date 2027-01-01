@@ -62,16 +62,8 @@ universe u
 
 namespace Stacks.Thickenings
 
-attribute [local implicit_reducible]
-  TopCat.Sheaf
-  structureSheafRing
+attribute [local implicit_reducible] structureSheafRing
   SheafOfModules.toSheaf
-
-/- `Ext`-groups of abelian sheaves on a topological space are computed in the universe of the
-sections, because the category of abelian sheaves has enough injectives. The instance
-`Stacks.Thickenings.hasExtAbelianSheaf` is local where it is declared, and
-`CategoryTheory.Sheaf.H` cannot be written without it. -/
-attribute [local instance] hasExtAbelianSheaf
 
 variable {X X' : Scheme.{u}} (i : X ⟶ X') (hi : IsFirstOrderThickening i)
 

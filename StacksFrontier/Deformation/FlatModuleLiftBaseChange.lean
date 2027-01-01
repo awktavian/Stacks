@@ -287,11 +287,11 @@ theorem canonicalObstructionMap_eq_zero_iff_baseChange
   obtain ⟨Θ, hΘ, hΘeq⟩ := Obstruction.exists_isIso_obstructionTargetBaseChange
     fR hfR fS hfS a (algebraMap R S) hcomm hJker ha
     (RingHom.flat_algebraMap_iff.mpr hflat)
-    (Obstruction.canonicalObstructionMap fR hfR hzR K hK).2
+    (Obstruction.canonicalObstructionMap fR hfR hzR K hK).property
     (Obstruction.canonicalObstructionMap fS hfS hzS
       ((derivedExtensionScalarsGeneral.{u, u, u} (algebraMap R S)).functor.obj K)
       ((derivedExtensionScalarsGeneral.{u, u, u}
-        (algebraMap R S)).maps_boundedAbove ⟨K, hK⟩)).2
+        (algebraMap R S)).maps_boundedAbove ⟨K, hK⟩)).property
   have hmono : Mono (((derivedExtensionScalarsGeneral.{u, u, u}
       (algebraMap R S)).functor.commShiftIso (2 : ℤ)).hom.app
         (((canonicalDerivedTensorProductFunctor R).obj K).obj

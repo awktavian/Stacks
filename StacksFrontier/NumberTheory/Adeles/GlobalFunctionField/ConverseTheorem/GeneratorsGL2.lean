@@ -93,7 +93,7 @@ public theorem diagP_injective : Function.Injective (diagP k K) := fun _ _ h =>
 
 /-- The diagonal embedding `K → principalAdeles K` is surjective. -/
 public theorem diagP_surjective : Function.Surjective (diagP k K) := fun y => by
-  have hy : (y : AdeleRing K) ∈ (diag k K).range := by rw [range_diag k]; exact y.2
+  have hy : (y : AdeleRing K) ∈ (diag k K).range := by rw [range_diag k]; exact y.property
   obtain ⟨κ, hκ⟩ := hy
   exact ⟨κ, Subtype.ext hκ⟩
 

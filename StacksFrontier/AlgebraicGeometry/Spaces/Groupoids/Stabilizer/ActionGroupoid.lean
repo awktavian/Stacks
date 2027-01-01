@@ -5,6 +5,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupActions
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces
 public import StacksFrontier.CategoryTheory.Monoidal.ActionGroupoid
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The groupoid in algebraic spaces of a group action
@@ -117,44 +118,44 @@ noncomputable def ActionGroupoidData.evaluationGroupoid
     Groupoid.{u + 1, u + 1} (T ⟶ X) where
   Hom x y := { a : T ⟶ G ⊗ X // a ≫ H.source = x ∧ a ≫ H.target = y }
   id x := ⟨x ≫ H.identity, by simp [H.source_identity], by simp [H.target_identity]⟩
-  comp f g := ⟨pullback.lift g.1 f.1 (g.2.1.trans f.2.2.symm) ≫ H.comp,
-    by simp [H.source_comp, pullback.lift_snd_assoc, f.2.1],
-    by simp [H.target_comp, pullback.lift_fst_assoc, g.2.2]⟩
+  comp f g := ⟨pullback.lift g.val f.val (g.property.1.trans f.property.2.symm) ≫ H.comp,
+    by simp [H.source_comp, f.property.1],
+    by simp [H.target_comp, g.property.2]⟩
   id_comp f := by
     apply Subtype.ext
-    convert H.right_identity T f.1 (by
+    convert H.right_identity T f.val (by
       calc
-        f.1 ≫ H.source = (f.1 ≫ H.source) ≫ 𝟙 X := (Category.comp_id _).symm
-        _ = (f.1 ≫ H.source) ≫ (H.identity ≫ H.target) :=
-          congrArg ((f.1 ≫ H.source) ≫ ·) H.target_identity.symm
-        _ = ((f.1 ≫ H.source) ≫ H.identity) ≫ H.target := (Category.assoc _ _ _).symm)
-      using 1; simp only [← Category.assoc, f.2.1]
+        f.val ≫ H.source = (f.val ≫ H.source) ≫ 𝟙 X := (Category.comp_id _).symm
+        _ = (f.val ≫ H.source) ≫ (H.identity ≫ H.target) :=
+          congrArg ((f.val ≫ H.source) ≫ ·) H.target_identity.symm
+        _ = ((f.val ≫ H.source) ≫ H.identity) ≫ H.target := (Category.assoc _ _ _).symm)
+      using 1; simp only [← Category.assoc, f.property.1]
   comp_id f := by
     apply Subtype.ext
-    convert H.left_identity T f.1 (by
+    convert H.left_identity T f.val (by
       calc
-        ((f.1 ≫ H.target) ≫ H.identity) ≫ H.source =
-            (f.1 ≫ H.target) ≫ (H.identity ≫ H.source) := Category.assoc _ _ _
-        _ = (f.1 ≫ H.target) ≫ 𝟙 X :=
-          congrArg ((f.1 ≫ H.target) ≫ ·) H.source_identity
-        _ = f.1 ≫ H.target := Category.comp_id _)
-      using 1; simp only [← Category.assoc, f.2.2]
+        ((f.val ≫ H.target) ≫ H.identity) ≫ H.source =
+            (f.val ≫ H.target) ≫ (H.identity ≫ H.source) := Category.assoc _ _ _
+        _ = (f.val ≫ H.target) ≫ 𝟙 X :=
+          congrArg ((f.val ≫ H.target) ≫ ·) H.source_identity
+        _ = f.val ≫ H.target := Category.comp_id _)
+      using 1; simp only [← Category.assoc, f.property.2]
   assoc f g h := by
     apply Subtype.ext
-    exact (H.assoc T h.1 g.1 f.1
-      (h.2.1.trans g.2.2.symm) (g.2.1.trans f.2.2.symm)
-      (by simp [H.source_comp, pullback.lift_snd_assoc, g.2.1, f.2.2])
-      (by simp [H.target_comp, pullback.lift_fst_assoc, g.2.2, h.2.1])).symm
-  inv f := ⟨f.1 ≫ H.inverse, by simp [H.source_inverse, f.2.2],
-    by simp [H.target_inverse, f.2.1]⟩
+    exact (H.assoc T h.val g.val f.val
+      (h.property.1.trans g.property.2.symm) (g.property.1.trans f.property.2.symm)
+      (by simp [H.source_comp, g.property.1, f.property.2])
+      (by simp [H.target_comp, g.property.2, h.property.1])).symm
+  inv f := ⟨f.val ≫ H.inverse, by simp [H.source_inverse, f.property.2],
+    by simp [H.target_inverse, f.property.1]⟩
   inv_comp f := by
     apply Subtype.ext
-    convert H.right_inverse T f.1 (by simp [H.target_inverse, f.2.1])
-      using 1; simp only [← Category.assoc, f.2.2]
+    convert H.right_inverse T f.val (by simp [H.target_inverse, f.property.1])
+      using 1; simp only [← Category.assoc, f.property.2]
   comp_inv f := by
     apply Subtype.ext
-    convert H.left_inverse T f.1 (by simp [H.source_inverse, f.2.2])
-      using 1; simp only [← Category.assoc, f.2.1]
+    convert H.left_inverse T f.val (by simp [H.source_inverse, f.property.2])
+      using 1; simp only [← Category.assoc, f.property.1]
 
 /-- The presheaf represented by `T`, made an object over `B` by the morphism `b`. -/
 noncomputable def ActionGroupoidData.testOver (T : BigFppfOver C S hS)
@@ -182,7 +183,7 @@ theorem ActionGroupoidData.arrow_base_of_map {T : BigFppfOver C S hS}
     (a : Y.left.obj (Opposite.op T)) (x : Z.left.obj (Opposite.op T))
     (h : f.left.app (Opposite.op T) a = x) :
     ActionGroupoidData.pointBase B Y a = ActionGroupoidData.pointBase B Z x := by
-  show yonedaEquiv.symm a ≫ Y.hom = yonedaEquiv.symm x ≫ Z.hom
+  change yonedaEquiv.symm a ≫ Y.hom = yonedaEquiv.symm x ≫ Z.hom
   rw [← Over.w f, ← Category.assoc, yonedaEquiv_symm_naturality_right, h]
 
 /-- The Yoneda correspondence over `B`: the `T`-points of `Y` lying over `b` are the morphisms
@@ -192,7 +193,7 @@ noncomputable def ActionGroupoidData.pointFiberEquiv
     (b : yoneda.obj T ⟶ B.obj) :
     {x : Y.left.obj (Opposite.op T) // ActionGroupoidData.pointBase B Y x = b} ≃
       (ActionGroupoidData.testOver B T b ⟶ Y) where
-  toFun x := ActionGroupoidData.pointOver B b x.1 x.2
+  toFun x := ActionGroupoidData.pointOver B b x.val x.property
   invFun f := by
     let q : yoneda.obj T ⟶ Y.left := f.left
     refine ⟨yonedaEquiv q, ?_⟩
@@ -216,9 +217,9 @@ theorem ActionGroupoidData.pointFiberEquiv_app
     (b : yoneda.obj T ⟶ B.obj)
     (x : {x : Y.left.obj (Opposite.op T) // ActionGroupoidData.pointBase B Y x = b}) :
     (ActionGroupoidData.pointFiberEquiv B T Y b x).left.app (Opposite.op T)
-      (yonedaEquiv (𝟙 (yoneda.obj T))) = x.1 := by
-  show (yonedaEquiv.symm x.1).app (Opposite.op T)
-    (𝟙 T) = x.1
+      (yonedaEquiv (𝟙 (yoneda.obj T))) = x.val := by
+  change (yonedaEquiv.symm x.val).app (Opposite.op T)
+    (𝟙 T) = x.val
   simp [CategoryTheory.yonedaEquiv_symm_app]
 
 /-- Two pointwise groupoid structures with the same source, target and composition have the same
@@ -227,17 +228,17 @@ theorem ActionGroupoidData.pointwiseGroupoid_identity_unique
     {U R : Type u} {source target : R → U}
     {comp : {p : R × R // source p.1 = target p.2} → R}
     (P Q : Deformation.PointwiseGroupoid source target comp) (x : U) :
-    (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).1 =
-      (Q.arrowEquiv x x (@CategoryStruct.id U Q.groupoid.toCategory.toCategoryStruct x)).1 := by
+    (P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)).val =
+      (Q.arrowEquiv x x (@CategoryStruct.id U Q.groupoid.toCategory.toCategoryStruct x)).val := by
   let pId := P.arrowEquiv x x (@CategoryStruct.id U P.groupoid.toCategory.toCategoryStruct x)
   let qId := Q.arrowEquiv x x (@CategoryStruct.id U Q.groupoid.toCategory.toCategoryStruct x)
-  have hbase : source qId.1 = target pId.1 := qId.2.1.trans pId.2.2.symm
-  have hp : qId.1 = comp ⟨(qId.1, pId.1), hbase⟩ := by
+  have hbase : source qId.val = target pId.val := qId.property.1.trans pId.property.2.symm
+  have hp : qId.val = comp ⟨(qId.val, pId.val), hbase⟩ := by
     let : Groupoid U := P.groupoid
     let pHom := (P.arrowEquiv x x).symm pId
     let qHom := (P.arrowEquiv x x).symm qId
     simpa [pId, qId, pHom, qHom] using P.comp_eq pHom qHom
-  have hq : pId.1 = comp ⟨(qId.1, pId.1), hbase⟩ := by
+  have hq : pId.val = comp ⟨(qId.val, pId.val), hbase⟩ := by
     let : Groupoid U := Q.groupoid
     let pHom := (Q.arrowEquiv x x).symm pId
     let qHom := (Q.arrowEquiv x x).symm qId
@@ -252,10 +253,10 @@ theorem ActionGroupoidData.pointwiseGroupoid_inverse_unique
     (P Q : Deformation.PointwiseGroupoid source target comp) (r : R) :
     (P.arrowEquiv (target r) (source r)
       (@Groupoid.inv U P.groupoid _ _
-        ((P.arrowEquiv (source r) (target r)).symm ⟨r, rfl, rfl⟩))).1 =
+        ((P.arrowEquiv (source r) (target r)).symm ⟨r, rfl, rfl⟩))).val =
     (Q.arrowEquiv (target r) (source r)
       (@Groupoid.inv U Q.groupoid _ _
-        ((Q.arrowEquiv (source r) (target r)).symm ⟨r, rfl, rfl⟩))).1 := by
+        ((Q.arrowEquiv (source r) (target r)).symm ⟨r, rfl, rfl⟩))).val := by
   let : Groupoid U := P.groupoid
   let f := (P.arrowEquiv (source r) (target r)).symm ⟨r, rfl, rfl⟩
   let qf := (Q.arrowEquiv (source r) (target r)).symm ⟨r, rfl, rfl⟩
@@ -276,7 +277,7 @@ theorem ActionGroupoidData.pointwiseGroupoid_inverse_unique
       _ = g ≫ (f ≫ Groupoid.inv f) := by rw [Groupoid.comp_inv]
       _ = (g ≫ f) ≫ Groupoid.inv f := (Category.assoc _ _ _).symm
       _ = Groupoid.inv f := by rw [hgf, Category.id_comp]
-  show (P.arrowEquiv _ _ (Groupoid.inv f)).1 = qi.1
+  change (P.arrowEquiv _ _ (Groupoid.inv f)).val = qi.val
   rw [← hg]
   exact congrArg Subtype.val (Equiv.apply_symm_apply _ qi)
 
@@ -287,14 +288,14 @@ theorem ActionGroupoidData.pointFiberEquiv_map
     (b : yoneda.obj T ⟶ B.obj) (f : Y ⟶ Z)
     (x : {x : Y.left.obj (Opposite.op T) // ActionGroupoidData.pointBase B Y x = b}) :
     ActionGroupoidData.pointFiberEquiv B T Z b
-        ⟨f.left.app (Opposite.op T) x.1,
-          (ActionGroupoidData.arrow_base_of_map B f x.1
-            (f.left.app (Opposite.op T) x.1) rfl).symm.trans x.2⟩ =
+        ⟨f.left.app (Opposite.op T) x.val,
+          (ActionGroupoidData.arrow_base_of_map B f x.val
+            (f.left.app (Opposite.op T) x.val) rfl).symm.trans x.property⟩ =
       ActionGroupoidData.pointFiberEquiv B T Y b x ≫ f := by
   apply Over.OverMorphism.ext
   apply yonedaEquiv.injective
-  show yonedaEquiv (yonedaEquiv.symm (f.left.app (Opposite.op T) x.1)) =
-    yonedaEquiv (yonedaEquiv.symm x.1 ≫ f.left)
+  change yonedaEquiv (yonedaEquiv.symm (f.left.app (Opposite.op T) x.val)) =
+    yonedaEquiv (yonedaEquiv.symm x.val ≫ f.left)
   simp only [yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 /-- A `T`-point `a` of `Y` and its image under a morphism `f` over `B` have the same image in
@@ -312,8 +313,8 @@ noncomputable def ActionGroupoidData.pointFiberSource
     (b : yoneda.obj T ⟶ B.obj) :
     {a : (G ⊗ X).left.obj (Opposite.op T) // ActionGroupoidData.pointBase B (G ⊗ X) a = b} →
       {x : X.left.obj (Opposite.op T) // ActionGroupoidData.pointBase B X x = b} := fun a =>
-  ⟨H.source.left.app (Opposite.op T) a.1,
-    (ActionGroupoidData.point_arrow_base B H.source a.1).symm.trans a.2⟩
+  ⟨H.source.left.app (Opposite.op T) a.val,
+    (ActionGroupoidData.point_arrow_base B H.source a.val).symm.trans a.property⟩
 
 /-- The target of `H` on `T`-points lying over `b`. -/
 noncomputable def ActionGroupoidData.pointFiberTarget
@@ -321,8 +322,8 @@ noncomputable def ActionGroupoidData.pointFiberTarget
     (b : yoneda.obj T ⟶ B.obj) :
     {a : (G ⊗ X).left.obj (Opposite.op T) // ActionGroupoidData.pointBase B (G ⊗ X) a = b} →
       {x : X.left.obj (Opposite.op T) // ActionGroupoidData.pointBase B X x = b} := fun a =>
-  ⟨H.target.left.app (Opposite.op T) a.1,
-    (ActionGroupoidData.point_arrow_base B H.target a.1).symm.trans a.2⟩
+  ⟨H.target.left.app (Opposite.op T) a.val,
+    (ActionGroupoidData.point_arrow_base B H.target a.val).symm.trans a.property⟩
 
 omit [GrpObj G] [ModObj G X] in
 /-- Under `pointFiberEquiv`, `pointFiberSource` is composition with the source of `H`. -/
@@ -364,30 +365,30 @@ noncomputable def ActionGroupoidData.pointFiberArrowEquiv
   let : Groupoid (ActionGroupoidData.testOver B T b ⟶ X) :=
     ActionGroupoidData.evaluationGroupoid B G X H (ActionGroupoidData.testOver B T b)
   refine Equiv.mk (fun a => ?_) (fun f => ?_) ?_ ?_
-  · refine ⟨eA a.1, ?_, ?_⟩
+  · refine ⟨eA a.val, ?_, ?_⟩
     · calc
-        eA a.1 ≫ H.source = eX (ActionGroupoidData.pointFiberSource B G X H T b a.1) :=
-          (ActionGroupoidData.pointFiberSource_map B G X H T b a.1).symm
-        _ = eX x := congrArg eX a.2.1
+        eA a.val ≫ H.source = eX (ActionGroupoidData.pointFiberSource B G X H T b a.val) :=
+          (ActionGroupoidData.pointFiberSource_map B G X H T b a.val).symm
+        _ = eX x := congrArg eX a.property.1
     · calc
-        eA a.1 ≫ H.target = eX (ActionGroupoidData.pointFiberTarget B G X H T b a.1) :=
-          (ActionGroupoidData.pointFiberTarget_map B G X H T b a.1).symm
-        _ = eX y := congrArg eX a.2.2
-  · refine ⟨eA.symm f.1, ?_, ?_⟩
+        eA a.val ≫ H.target = eX (ActionGroupoidData.pointFiberTarget B G X H T b a.val) :=
+          (ActionGroupoidData.pointFiberTarget_map B G X H T b a.val).symm
+        _ = eX y := congrArg eX a.property.2
+  · refine ⟨eA.symm f.val, ?_, ?_⟩
     · apply eX.injective
       calc
-        eX (ActionGroupoidData.pointFiberSource B G X H T b (eA.symm f.1)) =
-            eA (eA.symm f.1) ≫ H.source :=
-              ActionGroupoidData.pointFiberSource_map B G X H T b (eA.symm f.1)
-        _ = f.1 ≫ H.source := by rw [Equiv.apply_symm_apply]
-        _ = eX x := f.2.1
+        eX (ActionGroupoidData.pointFiberSource B G X H T b (eA.symm f.val)) =
+            eA (eA.symm f.val) ≫ H.source :=
+              ActionGroupoidData.pointFiberSource_map B G X H T b (eA.symm f.val)
+        _ = f.val ≫ H.source := by rw [Equiv.apply_symm_apply]
+        _ = eX x := f.property.1
     · apply eX.injective
       calc
-        eX (ActionGroupoidData.pointFiberTarget B G X H T b (eA.symm f.1)) =
-            eA (eA.symm f.1) ≫ H.target :=
-              ActionGroupoidData.pointFiberTarget_map B G X H T b (eA.symm f.1)
-        _ = f.1 ≫ H.target := by rw [Equiv.apply_symm_apply]
-        _ = eX y := f.2.2
+        eX (ActionGroupoidData.pointFiberTarget B G X H T b (eA.symm f.val)) =
+            eA (eA.symm f.val) ≫ H.target :=
+              ActionGroupoidData.pointFiberTarget_map B G X H T b (eA.symm f.val)
+        _ = f.val ≫ H.target := by rw [Equiv.apply_symm_apply]
+        _ = eX y := f.property.2
   · intro a
     apply Subtype.ext
     simp [eA]
@@ -406,11 +407,11 @@ theorem ActionGroupoidData.pointFiberArrowEquiv_app
         ActionGroupoidData.pointBase B (G ⊗ X) a = b} //
       ActionGroupoidData.pointFiberSource B G X H T b a = x ∧
       ActionGroupoidData.pointFiberTarget B G X H T b a = y}) :
-    ((ActionGroupoidData.pointFiberArrowEquiv B G X H T b x y a).1).left.app
-      (Opposite.op T) (yonedaEquiv (𝟙 (yoneda.obj T))) = a.1.1 := by
-  show (ActionGroupoidData.pointFiberEquiv B T (G ⊗ X) b a.1).left.app
-      (Opposite.op T) (yonedaEquiv (𝟙 (yoneda.obj T))) = a.1.1
-  exact ActionGroupoidData.pointFiberEquiv_app B T (G ⊗ X) b a.1
+    ((ActionGroupoidData.pointFiberArrowEquiv B G X H T b x y a).val).left.app
+      (Opposite.op T) (yonedaEquiv (𝟙 (yoneda.obj T))) = a.val.val := by
+  change (ActionGroupoidData.pointFiberEquiv B T (G ⊗ X) b a.val).left.app
+      (Opposite.op T) (yonedaEquiv (𝟙 (yoneda.obj T))) = a.val.val
+  exact ActionGroupoidData.pointFiberEquiv_app B T (G ⊗ X) b a.val
 
 /-- The composite of `T`-point arrows `x ⟶ y ⟶ z` over `b`, the composite in the evaluation
 groupoid transported along `pointFiberArrowEquiv`. -/
@@ -475,23 +476,23 @@ theorem ActionGroupoidData.pointFiberRawId_val
     (H : ActionGroupoidData B G X) (T : BigFppfOver C S hS)
     (b : yoneda.obj T ⟶ B.obj)
     (x : {x : X.left.obj (Opposite.op T) // ActionGroupoidData.pointBase B X x = b}) :
-    (ActionGroupoidData.pointFiberRawId B G X H T b x).1.1 =
-      H.identity.left.app (Opposite.op T) x.1 := by
+    (ActionGroupoidData.pointFiberRawId B G X H T b x).val.val =
+      H.identity.left.app (Opposite.op T) x.val := by
   classical
   let : Groupoid (ActionGroupoidData.testOver B T b ⟶ X) :=
     ActionGroupoidData.evaluationGroupoid B G X H (ActionGroupoidData.testOver B T b)
   let a : {a : (G ⊗ X).left.obj (Opposite.op T) //
       ActionGroupoidData.pointBase B (G ⊗ X) a = b} :=
-    ⟨H.identity.left.app (Opposite.op T) x.1,
-      (ActionGroupoidData.point_arrow_base B H.identity x.1).symm.trans x.2⟩
+    ⟨H.identity.left.app (Opposite.op T) x.val,
+      (ActionGroupoidData.point_arrow_base B H.identity x.val).symm.trans x.property⟩
   have hsrc : ActionGroupoidData.pointFiberSource B G X H T b a = x := by
     apply Subtype.ext
     simpa [ActionGroupoidData.pointFiberSource, Over.comp_left] using
-      congrArg (fun f => f.left.app (Opposite.op T) x.1) H.source_identity
+      congrArg (fun f => f.left.app (Opposite.op T) x.val) H.source_identity
   have htgt : ActionGroupoidData.pointFiberTarget B G X H T b a = x := by
     apply Subtype.ext
     simpa [ActionGroupoidData.pointFiberTarget, Over.comp_left] using
-      congrArg (fun f => f.left.app (Opposite.op T) x.1) H.target_identity
+      congrArg (fun f => f.left.app (Opposite.op T) x.val) H.target_identity
   let aa := (⟨a, hsrc, htgt⟩ : {a : {a : (G ⊗ X).left.obj (Opposite.op T) //
       ActionGroupoidData.pointBase B (G ⊗ X) a = b} //
       ActionGroupoidData.pointFiberSource B G X H T b a = x ∧
@@ -509,7 +510,7 @@ theorem ActionGroupoidData.pointFiberRawId_val
             unfold ActionGroupoidData.pointFiberRawId
             exact Equiv.apply_symm_apply _ _
       _ = ActionGroupoidData.pointFiberArrowEquiv B G X H T b x x aa := hmap.symm
-  exact congrArg (fun a => a.1.1) heq
+  exact congrArg (fun a => a.val.val) heq
 
 omit [GrpObj G] [ModObj G X] in
 /-- `pointFiberArrowEquiv` takes `pointFiberRawComp` to composition in the evaluation
@@ -646,24 +647,25 @@ noncomputable def ActionGroupoidData.globalHomFiberEquiv
           b a = ⟨y, hy⟩} := by
   classical
   refine ⟨fun r => ?_, fun a => ?_, ?_, ?_⟩
-  · have hb : ActionGroupoidData.pointBase B (G ⊗ X) r.1 = b := by
+  · have hb : ActionGroupoidData.pointBase B (G ⊗ X) r.val = b := by
       calc
-        ActionGroupoidData.pointBase B (G ⊗ X) r.1 =
-          ActionGroupoidData.pointBase B X (H.source.left.app (Opposite.op T) r.1) :=
-          ActionGroupoidData.point_arrow_base B H.source r.1
-        _ = ActionGroupoidData.pointBase B X x := congrArg (ActionGroupoidData.pointBase B X) r.2.1
+        ActionGroupoidData.pointBase B (G ⊗ X) r.val =
+          ActionGroupoidData.pointBase B X (H.source.left.app (Opposite.op T) r.val) :=
+          ActionGroupoidData.point_arrow_base B H.source r.val
+        _ = ActionGroupoidData.pointBase B X x := congrArg (ActionGroupoidData.pointBase B
+            X) r.property.1
         _ = b := hx
-    have hb' : ActionGroupoidData.pointBase B (G ⊗ X) r.1 = b := hb
+    have hb' : ActionGroupoidData.pointBase B (G ⊗ X) r.val = b := hb
     let a : {r : (G ⊗ X).left.obj (Opposite.op T) //
-        ActionGroupoidData.pointBase B (G ⊗ X) r = b} := ⟨r.1, hb'⟩
+        ActionGroupoidData.pointBase B (G ⊗ X) r = b} := ⟨r.val, hb'⟩
     refine ⟨a, ?_, ?_⟩
     · apply Subtype.ext
-      exact r.2.1
+      exact r.property.1
     · apply Subtype.ext
-      exact r.2.2
-  · refine ⟨a.1.1, ?_, ?_⟩
-    · exact congrArg Subtype.val a.2.1
-    · exact congrArg Subtype.val a.2.2
+      exact r.property.2
+  · refine ⟨a.val.val, ?_, ?_⟩
+    · exact congrArg Subtype.val a.property.1
+    · exact congrArg Subtype.val a.property.2
   · intro r
     apply Subtype.ext
     rfl
@@ -755,9 +757,9 @@ theorem ActionGroupoidData.globalHomInv_val
     (f : {r : (G ⊗ X).left.obj (Opposite.op T) //
       H.source.left.app (Opposite.op T) r = x ∧
       H.target.left.app (Opposite.op T) r = y}) :
-    (ActionGroupoidData.globalHomInv B G X H T hy f).1 =
-      H.inverse.left.app (Opposite.op T) f.1 := by
-  show yonedaEquiv (yonedaEquiv.symm f.1 ≫ H.inverse.left) = _
+    (ActionGroupoidData.globalHomInv B G X H T hy f).val =
+      H.inverse.left.app (Opposite.op T) f.val := by
+  change yonedaEquiv (yonedaEquiv.symm f.val ≫ H.inverse.left) = _
   simp only [yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 omit [GrpObj G] [ModObj G X] in
@@ -765,7 +767,7 @@ omit [GrpObj G] [ModObj G X] in
 theorem ActionGroupoidData.globalHomId_val
     (H : ActionGroupoidData B G X) (T : BigFppfOver C S hS)
     (x : X.left.obj (Opposite.op T)) :
-    (ActionGroupoidData.globalHomId B G X H T x).1 =
+    (ActionGroupoidData.globalHomId B G X H T x).val =
       H.identity.left.app (Opposite.op T) x :=
   rfl
 
@@ -1185,63 +1187,63 @@ noncomputable def actionGroupoidConstruction :
             ⟨x, rfl⟩ ⟨y, hy⟩ eg
           let efHom := ActionGroupoidData.pointFiberArrowEquiv B G X Hdata T' b
             ⟨y, hy⟩ ⟨z, hz.trans hy⟩ ef
-          have hcond : efHom.1 ≫ Hdata.source = egHom.1 ≫ Hdata.target :=
-            efHom.2.1.trans egHom.2.2.symm
-          let pairOver := pullback.lift efHom.1 egHom.1 hcond
-          have hcondLeft : efHom.1.left ≫ p = egHom.1.left ≫ q := by
-            change efHom.1.left ≫ Hdata.source.left =
-              egHom.1.left ≫ Hdata.target.left
+          have hcond : efHom.val ≫ Hdata.source = egHom.val ≫ Hdata.target :=
+            efHom.property.1.trans egHom.property.2.symm
+          let pairOver := pullback.lift efHom.val egHom.val hcond
+          have hcondLeft : efHom.val.left ≫ p = egHom.val.left ≫ q := by
+            change efHom.val.left ≫ Hdata.source.left =
+              egHom.val.left ≫ Hdata.target.left
             exact congrArg Over.Hom.left hcond
-          let pairFun := pullback.lift efHom.1.left egHom.1.left hcondLeft
+          let pairFun := pullback.lift efHom.val.left egHom.val.left hcondLeft
           have hpairIso : pairFun ≫ iso.hom = pairOver.left := by
             apply hpres.hom_ext
             · calc
                 pairFun ≫ iso.hom ≫ (pullback.fst (snd G X) γ).left =
                     pairFun ≫ pullback.fst p q := by rw [hp]
-                _ = efHom.1.left := by
+                _ = efHom.val.left := by
                   dsimp [pairFun]
                   exact pullback.lift_fst _ _ _
                 _ = pairOver.left ≫ (pullback.fst (snd G X) γ).left := by
-                  change efHom.1.left =
+                  change efHom.val.left =
                     Over.Hom.left (pairOver ≫ pullback.fst (snd G X) γ)
                   exact (congrArg Over.Hom.left
-                    (pullback.lift_fst efHom.1 egHom.1 hcond)).symm
+                    (pullback.lift_fst efHom.val egHom.val hcond)).symm
             · calc
                 pairFun ≫ iso.hom ≫ (pullback.snd (snd G X) γ).left =
                     pairFun ≫ pullback.snd p q := by rw [hq]
-                _ = egHom.1.left := by
+                _ = egHom.val.left := by
                   dsimp [pairFun]
                   exact pullback.lift_snd _ _ _
                 _ = pairOver.left ≫ (pullback.snd (snd G X) γ).left := by
-                  change egHom.1.left =
+                  change egHom.val.left =
                     Over.Hom.left (pairOver ≫ pullback.snd (snd G X) γ)
                   exact (congrArg Over.Hom.left
-                    (pullback.lift_snd efHom.1 egHom.1 hcond)).symm
+                    (pullback.lift_snd efHom.val egHom.val hcond)).symm
           let compFun := Deformation.composableArrows X.left (G ⊗ X).left p q
-          let cinput : compFun.obj T := ⟨(f.1, g.1), by
-            change (snd G X).left.app T f.1 = γ[G, X].left.app T g.1
-            exact f.2.1.trans g.2.2.symm⟩
+          let cinput : compFun.obj T := ⟨(f.val, g.val), by
+            change (snd G X).left.app T f.val = γ[G, X].left.app T g.val
+            exact f.property.1.trans g.property.2.symm⟩
           let cinputMap : yoneda.obj T' ⟶ compFun := yonedaEquiv.symm cinput
           let actualPair :=
             (composableToPullback p q).app T cinput
           have hpairMap : pairFun = cinputMap ≫
               composableToPullback p q := by
             apply pullback.hom_ext
-            · have h : efHom.1.left =
+            · have h : efHom.val.left =
                   (cinputMap ≫ composableToPullback p q) ≫
                     pullback.fst p q := by
                 rw [Category.assoc]
                 rw [show composableToPullback p q ≫ pullback.fst p q =
-                  { app := fun _ => ↾ fun a => a.1.1, naturality := by intros; rfl }
+                  { app := fun _ => ↾ fun a => a.val.1, naturality := by intros; rfl }
                   from pullback.lift_fst _ _ _]
                 rfl
               exact (pullback.lift_fst _ _ _).trans h
-            · have h : egHom.1.left =
+            · have h : egHom.val.left =
                   (cinputMap ≫ composableToPullback p q) ≫
                     pullback.snd p q := by
                 rw [Category.assoc]
                 rw [show composableToPullback p q ≫ pullback.snd p q =
-                  { app := fun _ => ↾ fun a => a.1.2, naturality := by intros; rfl }
+                  { app := fun _ => ↾ fun a => a.val.2, naturality := by intros; rfl }
                   from pullback.lift_snd _ _ _]
                 rfl
               exact (pullback.lift_snd _ _ _).trans h
@@ -1271,10 +1273,10 @@ noncomputable def actionGroupoidConstruction :
           have hrawmap := ActionGroupoidData.pointFiberRawComp_map
             B G X Hdata T' b eg ef
           have hpoint :
-              (ActionGroupoidData.pointFiberRawComp B G X Hdata T' b eg ef).1.1 =
+              (ActionGroupoidData.pointFiberRawComp B G X Hdata T' b eg ef).val.val =
                 (pairOver ≫ Hdata.comp).left.app (Opposite.op T')
                   (yonedaEquiv (𝟙 (yoneda.obj T'))) := by
-            have h := congrArg (fun q => q.1.left.app (Opposite.op T')
+            have h := congrArg (fun q => q.val.left.app (Opposite.op T')
               (yonedaEquiv (𝟙 (yoneda.obj T')))) hrawmap
             rw [ActionGroupoidData.pointFiberArrowEquiv_app] at h
             simpa only [Over.comp_left, NatTrans.comp_app,
@@ -1283,17 +1285,17 @@ noncomputable def actionGroupoidConstruction :
               egHom, efHom] using h
           have hcompfib := ActionGroupoidData.globalHomFiberEquiv_comp
             (H := Hdata) (T := T') (hy := hy) (hz := hz) (f := g) (g := f)
-          have hval₀ := congrArg (fun a => a.1.1) hcompfib
-          have hval : (ActionGroupoidData.globalHomComp B G X Hdata T' hy hz g f).1 =
+          have hval₀ := congrArg (fun a => a.val.val) hcompfib
+          have hval : (ActionGroupoidData.globalHomComp B G X Hdata T' hy hz g f).val =
               (ActionGroupoidData.pointFiberRawComp B G X Hdata T'
                 (ActionGroupoidData.pointBase B X x)
                 (ActionGroupoidData.globalHomFiberEquiv B G X Hdata T'
                   (ActionGroupoidData.pointBase B X x) x y rfl hy g)
                 (ActionGroupoidData.globalHomFiberEquiv B G X Hdata T'
-                  (ActionGroupoidData.pointBase B X x) y z hy (hz.trans hy) f)).1.1 := by
+                  (ActionGroupoidData.pointBase B X x) y z hy (hz.trans hy) f)).val.val := by
             simpa [ActionGroupoidData.globalHomFiberEquiv] using hval₀
           change (ActionGroupoidData.globalHomComp B G X
-            Hdata T' hy hz g f).1 = _
+            Hdata T' hy hz g f).val = _
           exact hval.trans (hpoint.trans hcompPoint.symm)
       }
   let H : GroupoidInAlgebraicSpaces C S hS B := {

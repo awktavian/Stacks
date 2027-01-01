@@ -73,10 +73,10 @@ def isColimitGermCocone : IsColimit (A.germCocone c₀) := colimit.isColimit _
 /-- The cone over `A.E` with vertex `c₀.pt` carrying `colimⱼ pⱼ⁻¹𝒜ⱼ`. The `k`-th leg has base map
 the `k`-th leg of `c₀` and sheaf component the adjoint of the `k`-th colimit inclusion. -/
 def cone : Cone A.E where
-  pt := reseat (A.baseCone c₀) (A.germCocone c₀).pt.presheaf (A.germCocone c₀).pt.2
+  pt := reseat (A.baseCone c₀) (A.germCocone c₀).pt.presheaf (A.germCocone c₀).pt.property
   π :=
     { app := fun k =>
-        leg (A.baseCone c₀) (A.germCocone c₀).pt.presheaf (A.germCocone c₀).pt.2 k
+        leg (A.baseCone c₀) (A.germCocone c₀).pt.presheaf (A.germCocone c₀).pt.property k
           (pushAdj (A.baseCone c₀) (A.germCocone c₀).pt.presheaf k
             ((A.germCocone c₀).ι.app (op k)).hom)
       naturality := fun _ _ a => (Category.id_comp _).trans

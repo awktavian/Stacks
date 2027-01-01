@@ -32,9 +32,6 @@ This module is a helper and carries no `@[stacks]` attribute.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 
 universe u

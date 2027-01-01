@@ -78,7 +78,9 @@ noncomputable def AlgHom.polyToMatrix {R A : Type*} [CommSemiring R] [Semiring A
     {n : Type*} [DecidableEq n] [Fintype n] (f : A →ₐ[R] Matrix n n R) :
     A[X] →ₐ[R] Matrix n n R[X] where
   __ := f.toRingHom.polyToMatrix
-  commutes' r := by simp
+  -- `simp` proves the side condition `C (algebraMap R R r) = algebraMap R R[X] r` of the simp
+  -- lemma `Matrix.map_algebraMap` but fails to assign that proof, so the lemma is given here
+  commutes' r := by simpa using Matrix.map_algebraMap r C (map_zero C) (by simp)
 
 /-- The underlying function of `f.polyToMatrix` (as an `AlgHom`) coincides with the underlying
 function of the lift of `f` as a ring hom. -/
@@ -166,7 +168,7 @@ theorem Monic.natDegree_polyTomatrix_add_one_le_of_ne
     {n : Type*} [DecidableEq n] [Fintype n] (f : A →+* Matrix n n R) (p : A[X]) :
     (f.polyToMatrix p).det.coeff (Fintype.card n * p.natDegree) = (f p.leadingCoeff).det := by
   rw [det_apply, det_apply, finsetSum_coeff]
-  convert sum_congr rfl fun _ _ ↦ coeff_smul ..
+  convert sum_congr rfl fun _ _ ↦ AddMonoidAlgebra.coeff_smul_apply ..
   simpa [← card_univ] using
     (coeff_prod_of_natDegree_le _ _ _ fun _ _  ↦ natDegree_polyToMatrix_le ..).symm
 
@@ -237,7 +239,8 @@ witnessing that `S[X]` is the polynomial algebra over `S` realized as the base c
 along `R → S`. -/
 noncomputable def tensorEquiv (R S : Type*) [CommSemiring R] [Semiring S] [Algebra R S] :
     R[X] ⊗[R] S ≃ₐ[R[X]] S[X] :=
-  .ofAlgHom (lift (ofId _ _) CAlgHom (by simp [commute_iff_eq, Polynomial.ext_iff, commutes]))
+  .ofAlgHom (lift (ofId _ _) CAlgHom
+      (by simp [commute_iff_eq, AddMonoidAlgebra.ext_iff, Finsupp.ext_iff, commutes]))
     { __ := eval₂AlgHom includeRight (X ⊗ₜ 1) (by simp [commute_iff_eq])
       commutes' p := by
         rw [p.as_sum_support]
@@ -319,7 +322,7 @@ agrees with the lift along `polyToMatrix` of the left-multiplication matrix of `
     (leftMulMatrix (basis b)).restrictScalars R = (leftMulMatrix b).polyToMatrix := by
   ext : 2 <;>
   simp [← Matrix.ext_iff, leftMulMatrix_apply, LinearMap.toMatrix_apply, ← map_mul,
-    Finsupp.single_apply, one_apply, eq_comm]
+    Finsupp.single_apply, Matrix.one_apply, eq_comm]
 
 /-- Pointwise form of `leftMulMatrix_basis`. -/
 @[simp] theorem leftMulMatrix_basis_apply {R S ι : Type*} [CommRing R] [Ring S] [Algebra R S]
@@ -392,7 +395,7 @@ theorem charpoly_leftMulMatrix_eq_charpoly_mul
 characteristic matrix. -/
 theorem Matrix.charmatrix_def {R n : Type*} [CommRing R] [DecidableEq n] [Fintype n]
     (M : Matrix n n R) : M.charmatrix = (X : R[X]) • 1 - M.map C := by
-  ext; simp [charmatrix_apply, diagonal_apply, one_apply]
+  ext; simp [charmatrix_apply, diagonal_apply, Matrix.one_apply]
 
 /-- The polynomial norm of the linear factor `X - C s` over a finite free `R`-algebra `S`
 agrees with the characteristic polynomial of left multiplication by `s`. -/
@@ -512,9 +515,9 @@ theorem charpoly_restrictScalars_of_tower (R : Type*) {S A : Type*}
     smul_eq_mul, AlgHom.coe_polyToMatrix, reindex_apply, Equiv.prodComm_symm, Equiv.coe_prodComm,
     submatrix_apply, Prod.swap_prod_mk, comp_apply, map_sub, apply_ite, RingHom.polyToMatrix_X,
     map_zero, RingHom.polyToMatrix_C, RingHom.coe_coe, leftMulMatrix_apply, coe_lmul_eq_mul,
-    Matrix.ite_apply, Matrix.smul_apply, one_apply, mul_comm, one_mul, zero_mul, Matrix.zero_apply,
-    ← ite_and, LinearMap.mul_apply_apply, sub_left_inj, ite_eq_left_iff, not_and, ite_eq_right_iff,
-    and_imp]
+    Matrix.ite_apply, Matrix.smul_apply, Matrix.one_apply, mul_comm, one_mul, zero_mul,
+    Matrix.zero_apply, ← ite_and, LinearMap.mul_apply_apply, sub_left_inj, ite_eq_left_iff, not_and,
+    ite_eq_right_iff, and_imp]
   grind
 
 /-- **Stacks 0BIJ** (generalization).

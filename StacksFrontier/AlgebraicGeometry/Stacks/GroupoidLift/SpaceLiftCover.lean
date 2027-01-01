@@ -63,7 +63,7 @@ theorem exists_etale_lift_of_etale {T c : BigFppfOver B S hS}
     ((BigFppfOver.toScheme B S hS).map (g ≫ i)).appTop.hom.toAlgebra
   have : IsScalarTower A' Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj c, ⊤) := .of_algebraMap_eq fun r ↦ by
-    show ((BigFppfOver.toScheme B S hS).map (g ≫ i)).appTop.hom r =
+    change ((BigFppfOver.toScheme B S hS).map (g ≫ i)).appTop.hom r =
       gS.appTop.hom (iS.appTop.hom r)
     rw [Functor.map_comp, Scheme.Hom.comp_appTop]
     rfl
@@ -93,7 +93,7 @@ theorem exists_etale_lift_of_etale {T c : BigFppfOver B S hS}
     rw [← PrimeSpectrum.comap_comp_apply, ← PrimeSpectrum.comap_comp_apply]
     congr 1
     ext a
-    show ψ (algebraMap A' C' a) = _
+    change ψ (algebraMap A' C' a) = _
     rw [ψ.commutes]
     rfl
   · exact ((Ideal.quotientEquivAlgOfEq A' hψk).symm.trans
@@ -198,9 +198,9 @@ theorem formallyEtale_sectionsPoint {U₁ : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj U₁)] (ξ : X.obj (op U₁))
     (hξ : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (yonedaEquiv.symm ξ)) :
-    Space.FormallyEtale (yonedaEquiv.symm (sectionsPoint π ξ).1) := by
+    Space.FormallyEtale (yonedaEquiv.symm (sectionsPoint π ξ).val) := by
   refine Space.formallyEtale_of_etale B S hS _ ?_
-  show (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
+  change (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
     (BigFppfOver.toScheme B S hS)).presheaf
       (yonedaEquiv.symm (X.map (sectionsHom U₁ (π.app (op U₁) ξ)).op ξ))
   rw [← yonedaEquiv_symm_naturality_left]
@@ -261,7 +261,7 @@ theorem exists_lift_of_chart_cover (hX : Presheaf.IsSheaf (BigFppfOver.topology 
   have hubar : (relChart π P p).app _ ubar =
       (relPoints T' π).map (baseThk B.aleph0_lt_cutoff hC hI hA).bot x' := by
     apply Subtype.ext
-    show X.map (specOverMap (sectionsMap m hmj ≫ γ)).op (X.map (sectionsHom U₁ j₁).op ξ) =
+    change X.map (specOverMap (sectionsMap m hmj ≫ γ)).op (X.map (sectionsHom U₁ j₁).op ξ) =
       X.map (specOverMap (baseThk B.aleph0_lt_cutoff hC hI hA).bot).op (X.map φ.op x)
     rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
       specOverMap_comp, Category.assoc, specOverMap_sectionsMap, ← hkey, op_comp, op_comp,
@@ -270,19 +270,19 @@ theorem exists_lift_of_chart_cover (hX : Presheaf.IsSheaf (BigFppfOver.topology 
   obtain ⟨x'', hx''⟩ := exists_relPoints_lift π hX hA hC hI P p
     (formallyEtale_sectionsPoint π ξ hξ) x' ubar hubar
   have := isIso_specOverToBase_baseAlg (T' := T') hA
-  refine ⟨X.map (inv (specOverToBase (T' := T') (baseAlg hA))).op x''.1, ?_, ?_⟩
+  refine ⟨X.map (inv (specOverToBase (T' := T') (baseAlg hA))).op x''.val, ?_, ?_⟩
   · have hi' : i ≫ inv (specOverToBase (T' := T') (baseAlg hA)) =
         inv φ ≫ specOverMap (thk I hI (baseAlg hA)).q := by
       rw [← cancel_mono (specOverToBase (T' := T') (baseAlg hA)), Category.assoc,
         IsIso.inv_hom_id, Category.comp_id, Category.assoc, specOverMap_comp_toBase, ← hφ,
         IsIso.inv_hom_id_assoc]
-    have hx''1 : X.map (specOverMap (thk I hI (baseAlg hA)).q).op x''.1 = X.map φ.op x :=
+    have hx''1 : X.map (specOverMap (thk I hI (baseAlg hA)).q).op x''.val = X.map φ.op x :=
       congrArg Subtype.val hx''
     rw [← Functor.map_comp_apply, ← op_comp, hi', op_comp, Functor.map_comp_apply,
       hx''1, ← Functor.map_comp_apply, ← op_comp, IsIso.inv_hom_id, op_id,
       Functor.map_id_apply]
   · rw [app_map_eq]
-    exact (congrArg (inv (specOverToBase (T' := T') (baseAlg hA)) ≫ ·) x''.2).trans
+    exact (congrArg (inv (specOverToBase (T' := T') (baseAlg hA)) ≫ ·) x''.property).trans
       (IsIso.inv_hom_id _)
 
 /-- Under the Yoneda equivalence, the point `a.app (op V) s` of `X` corresponds to

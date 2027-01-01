@@ -57,9 +57,6 @@ variable {s : RelativeProjSituation.{u, m}}
   {W : BigFppfOver s.shrink.site s.shrink.base s.shrink.containsBase}
   (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (d : ℤ)
 
-set_option maxHeartbeats 0 in
--- Checking `chartTargetIso.eq_1` against the factorisation at the full chart data in the
--- statement exceeds the default heartbeat budget.
 /-- **The target identification of the chart map is the composite of its three factors, over the
 site of `s`, in the syntax of the slot `hT`**: `chartTargetIso` is the inverse of
 `AlgebraicGeometry.Space.pointTargetIso`, the transport along `pointHom_locusPoint` and the inverse

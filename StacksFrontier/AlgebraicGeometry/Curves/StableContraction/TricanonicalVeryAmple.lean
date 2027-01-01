@@ -98,14 +98,14 @@ theorem isZero_cohomology_one_idealTwist_tensorPower_three_dualizingSheafOverFie
     IsZero (cohomologyOverField k (X ↘ Spec (.of k))
       ((((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨X.toRingedSpace.presheaf, X.toRingedSpace.IsSheaf⟩).obj
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
             (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3)).obj
         (Stacks.ClosedImmersion.idealSheaf Z.subschemeι.toLRSHom.toShHom))) 1) := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
   have : IsReduced X := Stacks.Curves.isReduced_of_hasAtWorstNodalSingularities k X hnodal
   let := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-    X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
+    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
   by_contra h
   obtain ⟨Y, hYred, hYconn, hY, hle⟩ :=
     exists_subcurve_invertibleCurveDegree_le_of_not_isZero_cohomology_idealTwist
@@ -146,7 +146,7 @@ theorem isZero_cohomology_one_tensorPower_three_dualizingSheafOverField
     haveI := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
     IsZero (cohomologyOverField k (X ↘ Spec (.of k))
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) 1) := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
@@ -163,7 +163,7 @@ theorem isZero_cohomology_one_tensorPower_three_dualizingSheafOverField
       rw [Module.finrank_zero_of_subsingleton]
       norm_num)
   have := S.isIso_idealTwistι_top (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-    X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3)
+    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3)
   exact h.of_iso (cohomologyOverFieldIso k (X ↘ Spec (.of k))
     (asIso (S.idealTwistι ⊤ _)) 1).symm
 
@@ -181,12 +181,12 @@ theorem surjectsOnDegreeTwo_tensorPower_three_dualizingSheafOverField
     haveI := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
     SurjectsOnDegreeTwo (X ↘ Spec (.of k))
-      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+      (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
   let := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-    X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
+    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
   let S : CohenMacaulayCurveSituation.{u} := ⟨k, X, X ↘ Spec (.of k), hdim⟩
   exact S.surjectsOnDegreeTwo_of_forall_isZero_cohomology_idealTwist _ fun Z hZ _ hd =>
     isZero_cohomology_one_idealTwist_tensorPower_three_dualizingSheafOverField hdim hg hnodal hω
@@ -212,12 +212,12 @@ theorem surjectsOnDegreeTwo_pullback_tensorPower_three_dualizingSheafOverField (
         (Spec.map (CommRingCat.ofHom (algebraMap k K))))
       ((Scheme.Modules.pullback (pullback.fst (X ↘ Spec (.of k))
         (Spec.map (CommRingCat.ofHom (algebraMap k K))))).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
           (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3)) := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
   let := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-    X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
+    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
   -- the chosen base change `X_K = X ×_k K`
   let : (pullback (X ↘ Spec (.of k))
       (Spec.map (CommRingCat.ofHom (algebraMap k K)))).Over (Spec (.of K)) := ⟨pullback.snd _ _⟩
@@ -272,7 +272,7 @@ theorem surjectsOnDegreeTwo_pullback_tensorPower_three_dualizingSheafOverField (
     (Stacks.SheafOfModules.Invertible.tensorPowerCongr
         (pullback (X ↘ Spec (.of k)) (Spec.map (CommRingCat.ofHom (algebraMap k K)))).presheaf
         (pullback (X ↘ Spec (.of k))
-          (Spec.map (CommRingCat.ofHom (algebraMap k K)))).ringCatSheaf.2
+          (Spec.map (CommRingCat.ofHom (algebraMap k K)))).ringCatSheaf.property
         _ _ e.symm 3 ≪≫
       (Scheme.Modules.pullbackTensorPowerIso _ _ 3).symm)
     (surjectsOnDegreeTwo_tensorPower_three_dualizingSheafOverField hdimP hgP hnodalP hωP)
@@ -297,15 +297,15 @@ theorem isRelativelyVeryAmple_tensorPower_three_dualizingSheafOverField_and_isZe
     haveI := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
     Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple (X ↘ Spec (.of k))
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
           (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) ∧
       IsZero (cohomologyOverField k (X ↘ Spec (.of k))
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
           (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3) 1) := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
   let := Stacks.SheafOfModules.Invertible.tensorPower_isInvertible X.presheaf
-    X.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
+    X.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) 3
   refine ⟨?_, isZero_cohomology_one_tensorPower_three_dualizingSheafOverField hdim hg hnodal hω⟩
   refine isRelativelyVeryAmple_of_generatesStalks_of_surjectsOnDegreeTwo_baseChange _ _
     (generatesStalks_id_of_isGeneratedByGlobalSections _

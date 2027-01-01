@@ -145,9 +145,9 @@ compatibility of the pullback with composition and with the identity. Neither fi
 nor any hypothesis on a complement is used. -/
 theorem exists_isInvertible_pullback_iso_of_isIso {X Y : Scheme.{u}} (f : X ⟶ Y) [IsIso f]
     (L : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     ∃ M : Y.Modules,
-      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M ∧
+      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M ∧
         Nonempty ((Scheme.Modules.pullback f).obj M ≅ L) :=
   ⟨(Scheme.Modules.pullback (inv f)).obj L, inferInstance,
     ⟨(Scheme.Modules.pullbackComp f (inv f)).app L ≪≫
@@ -162,9 +162,9 @@ theorem exists_isInvertible_pullback_iso_of_isIso {X Y : Scheme.{u}} (f : X ⟶ 
 finiteness of `f` is not used, and the discreteness hypothesis on `Vᶜ` is vacuous. -/
 theorem exists_isInvertible_pullback_iso_of_eq_top {X Y : Scheme.{u}} (f : X ⟶ Y)
     (V : Y.Opens) (hV : V = ⊤) [IsIso (f ∣_ V)] (L : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     ∃ M : Y.Modules,
-      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M ∧
+      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M ∧
         Nonempty ((Scheme.Modules.pullback f).obj M ≅ L) := by
   subst hV
   have := isIso_of_isIso_morphismRestrict_top f
@@ -179,11 +179,11 @@ is the globalisation, which is the gluing step named in the module docstring. -/
 theorem exists_isInvertible_pullback_iso_of_isoUnitModule {X Y : Scheme.{u}} (f : X ⟶ Y)
     (L : X.Modules) (e : L ≅ Stacks.Ample.unitModule X) :
     ∃ M : Y.Modules,
-      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M ∧
+      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M ∧
         Nonempty ((Scheme.Modules.pullback f).obj M ≅ L) :=
   ⟨Stacks.Ample.unitModule Y,
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-      Y.presheaf Y.ringCatSheaf.2 _).mpr inferInstance,
+      Y.presheaf Y.ringCatSheaf.property _).mpr inferInstance,
     ⟨(Stacks.ProjectiveBundleQuotients.pullbackIso f).app (Stacks.Ample.unitModule Y) ≪≫
       RingedSpaceModuleAdjunction.modulePullbackObjUnitIso f.toLRSHom.toShHom ≪≫ e.symm⟩⟩
 
@@ -197,9 +197,9 @@ of the construction of `M` that the hypotheses supply outright; the other half, 
 over a neighbourhood of each point of `Vᶜ` and gluing, is what is missing. -/
 theorem exists_isInvertible_pullback_iso_restrict {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Opens)
     [IsIso (f ∣_ V)] (L : X.Modules)
-    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     ∃ M : V.toScheme.Modules,
-      Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.2 M ∧
+      Stacks.SheafOfModules.IsInvertible V.toScheme.presheaf V.toScheme.ringCatSheaf.property M ∧
         Nonempty ((Scheme.Modules.pullback (f ∣_ V)).obj M ≅
           (Scheme.Modules.pullback (Scheme.Opens.ι (f ⁻¹ᵁ V))).obj L) :=
   exists_isInvertible_pullback_iso_of_isIso (f ∣_ V)

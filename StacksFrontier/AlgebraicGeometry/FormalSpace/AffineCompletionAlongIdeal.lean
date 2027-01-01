@@ -128,7 +128,7 @@ private theorem evalₐ_eq_zero_iff (I : Ideal A) (n : ℕ) (x : AdicCompletion 
     AdicCompletion.evalₐ I n x = 0 ↔ x.val n = 0 := by
   let e := Ideal.quotientEquivAlgOfEq A
     (show (I ^ n • (⊤ : Ideal A)) = I ^ n by ext a; simp)
-  show e (x.val n) = 0 ↔ x.val n = 0
+  change e (x.val n) = 0 ↔ x.val n = 0
   exact map_eq_zero_iff e e.injective
 
 private theorem continuous_val_apply (I : Ideal A) (n : ℕ) :
@@ -137,7 +137,7 @@ private theorem continuous_val_apply (I : Ideal A) (n : ℕ) :
     Continuous fun x : AdicCompletion I A ↦ x.val n := by
   let : ∀ k : ℕ, TopologicalSpace (A ⧸ (I ^ k • (⊤ : Submodule A A))) := fun _ ↦ ⊥
   let : TopologicalSpace (AdicCompletion I A) := adicCompletionLimitTopology A I
-  exact (continuous_apply n).comp continuous_subtype_val
+  exact (continuous_apply n).comp continuous_subtypeVal
 
 private theorem hasBasis_coordinates (I : Ideal A) :
     letI : TopologicalSpace (AdicCompletion I A) := adicCompletionLimitTopology A I
@@ -255,14 +255,14 @@ public theorem isLinearTopology_adicCompletion (A : Type u) [CommRing A] (I : Id
   classical
   let : TopologicalSpace (AdicCompletion I A) := adicCompletionLimitTopology A I
   let cylinder (s : Set ℕ) : Ideal (AdicCompletion I A) :=
-    ⨅ n : s, adicCompletionKernel I n.1
+    ⨅ n : s, adicCompletionKernel I n.val
   have hbasis : (nhds (0 : AdicCompletion I A)).HasBasis (fun s : Set ℕ ↦ s.Finite)
       (fun s ↦ (cylinder s : Set (AdicCompletion I A))) := by
     refine (hasBasis_coordinates I).congr (fun _ ↦ Iff.rfl) (fun s _ ↦ ?_)
     ext x
     simp only [Set.mem_ofPred_eq, SetLike.mem_coe, cylinder, Ideal.mem_iInf]
     constructor
-    · exact fun hx i ↦ (mem_adicCompletionKernel I i.1 x).mpr (hx i.1 i.2)
+    · exact fun hx i ↦ (mem_adicCompletionKernel I i.val x).mpr (hx i.val i.property)
     · exact fun hx i hi ↦ (mem_adicCompletionKernel I i x).mp (hx ⟨i, hi⟩)
   exact IsLinearTopology.mk_of_hasBasis' (AdicCompletion I A)
     (p := fun s : Set ℕ ↦ s.Finite) (s := cylinder) hbasis
@@ -326,7 +326,7 @@ public theorem map_pow_le_adicCompletionKernel (I : Ideal A) (n : ℕ) :
   rw [← Ideal.map_pow]
   refine Ideal.map_le_iff_le_comap.mpr fun a ha ↦ ?_
   rw [Ideal.mem_comap, adicCompletionKernel, RingHom.mem_ker]
-  show AdicCompletion.evalₐ I n (AdicCompletion.of I A a) = 0
+  change AdicCompletion.evalₐ I n (AdicCompletion.of I A a) = 0
   rw [AdicCompletion.evalₐ_of]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr ha
 
@@ -365,7 +365,7 @@ public theorem adicCompletionKernel_eq_closure_pow (A : Type u) [CommRing A] (I 
       exact Ideal.mem_map_of_mem (algebraMap A (AdicCompletion I A)) haI
     · have hym : (AdicCompletion.of I A a).val (max n (hs.toFinset.sup id)) =
           x.val (max n (hs.toFinset.sup id)) := by
-        show (AdicCompletion.eval I A (max n (hs.toFinset.sup id)) ∘ₗ
+        change (AdicCompletion.eval I A (max n (hs.toFinset.sup id)) ∘ₗ
           AdicCompletion.of I A) a = _
         rw [AdicCompletion.eval_comp_of]
         simpa using ha
@@ -404,7 +404,7 @@ private theorem t2Space_adicCompletion (A : Type u) [CommRing A] (I : Ideal A) :
   let _ : ∀ k : ℕ, TopologicalSpace (A ⧸ (I ^ k • (⊤ : Submodule A A))) := fun _ ↦ ⊥
   let _ : ∀ k : ℕ, DiscreteTopology (A ⧸ (I ^ k • (⊤ : Submodule A A))) := fun _ ↦ ⟨rfl⟩
   let _ : TopologicalSpace (AdicCompletion I A) := adicCompletionLimitTopology A I
-  exact T2Space.of_injective_continuous Subtype.val_injective continuous_subtype_val
+  exact T2Space.of_injective_continuous Subtype.val_injective continuous_subtypeVal
 
 attribute [local instance] t2Space_adicCompletion
 
@@ -425,8 +425,8 @@ private theorem completeSpace_adicCompletion (A : Type u) [CommRing A] (I : Idea
   let : IsUniformAddGroup (AdicCompletion I A) := ⟨by
     refine uniformContinuous_comap' ?_
     exact uniformContinuous_sub.comp
-      ((uniformContinuous_subtype_val.comp uniformContinuous_fst).prodMk
-        (uniformContinuous_subtype_val.comp uniformContinuous_snd))⟩
+      ((uniformContinuous_subtypeVal.comp uniformContinuous_fst).prodMk
+        (uniformContinuous_subtypeVal.comp uniformContinuous_snd))⟩
   have hclosed : IsClosed {x : ∀ k : ℕ, A ⧸ (I ^ k • (⊤ : Submodule A A)) |
       ∀ (m k : ℕ) (h : m ≤ k), AdicCompletion.transitionMap I A h (x k) = x m} := by
     simp only [Set.ofPred_forall]
@@ -493,7 +493,7 @@ public def quotientOverTransition (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B
     {J K : Ideal A} (h : J ≤ K) :
     quotientOver B S hS f hA K ⟶ quotientOver B S hS f hA J :=
   ObjectProperty.homMk <| Over.homMk
-    (U := (quotientOver B S hS f hA K).1) (V := (quotientOver B S hS f hA J).1)
+    (U := (quotientOver B S hS f hA K).obj) (V := (quotientOver B S hS f hA J).obj)
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h))))
     (by
       apply ObjectProperty.hom_ext
@@ -511,7 +511,7 @@ public theorem quotientOverTransition_id (B : BigFppfSite.{u}) (S : Scheme.{u})
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) = 𝟙 _
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) = 𝟙 _
   simp [Ideal.Quotient.factor_eq]
 
 /-- The transitions attached to a chain `J ≤ K ≤ L` of ideals compose to the one attached to
@@ -524,7 +524,7 @@ public theorem quotientOverTransition_comp (B : BigFppfSite.{u}) (S : Scheme.{u}
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h₂)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h₂)) ≫
       Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h₁)) =
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (h₁.trans h₂)))
   rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Ideal.Quotient.factor_comp h₁ h₂]
@@ -568,15 +568,15 @@ private theorem isThickening_infinitesimalNeighbourhood_map (B : BigFppfSite.{u}
       (by simpa [← pow_mul] using Ideal.pow_mem_pow hx (m.down + 1))
   have hqSurj : Function.Surjective q := Ideal.Quotient.factor_surjective hle
   have hsurj : Function.Surjective (Spec.map (CommRingCat.ofHom q)).base := by
-    show Function.Surjective (PrimeSpectrum.comap q)
+    change Function.Surjective (PrimeSpectrum.comap q)
     intro p
     refine ⟨⟨p.asIdeal.map q, Ideal.map_isPrime_of_surjective hqSurj
       (hker.trans (nilradical_le_prime p.asIdeal))⟩, ?_⟩
     apply PrimeSpectrum.ext
-    show (p.asIdeal.map q).comap q = p.asIdeal
+    change (p.asIdeal.map q).comap q = p.asIdeal
     rw [Ideal.comap_map_of_surjective q hqSurj p.asIdeal, ← RingHom.ker_eq_comap_bot,
       sup_eq_left.mpr (hker.trans (nilradical_le_prime p.asIdeal))]
-  show Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom q))
+  change Stacks.Thickenings.IsThickening (Spec.map (CommRingCat.ofHom q))
   exact ⟨IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom q) hqSurj, hsurj⟩
 
 /-- The completion of `Spec A` along the closed subscheme of an ideal satisfies the
@@ -645,7 +645,7 @@ private theorem adicCompletionQuotientEquiv_comp_mk_comp_algebraMap (I : Ideal A
         (Ideal.Quotient.mk (adicCompletionKernel I n))).comp
       (algebraMap A (AdicCompletion I A)) = Ideal.Quotient.mk (I ^ n) := by
   refine RingHom.ext fun a ↦ ?_
-  show adicCompletionQuotientEquiv I n
+  change adicCompletionQuotientEquiv I n
     (Ideal.Quotient.mk _ (algebraMap A (AdicCompletion I A) a)) = _
   rw [adicCompletionQuotientEquiv_mk]
   exact AdicCompletion.evalₐ_of I n a
@@ -659,10 +659,10 @@ public def adicCompletionQuotientSystem (B : BigFppfSite.{u}) (S : Scheme.{u})
     QuotientSystem B S hS (AdicCompletion I A) :=
   { inSite := by
       intro J
-      obtain ⟨n, hker⟩ := exists_adicCompletionKernel_le I J.1 J.2.1
-      let g : A ⧸ I ^ n →+* AdicCompletion I A ⧸ J.1 :=
+      obtain ⟨n, hker⟩ := exists_adicCompletionKernel_le I J.val J.property.1
+      let g : A ⧸ I ^ n →+* AdicCompletion I A ⧸ J.val :=
         Ideal.Quotient.lift (I ^ n)
-          ((Ideal.Quotient.mk J.1).comp (algebraMap A (AdicCompletion I A))) (by
+          ((Ideal.Quotient.mk J.val).comp (algebraMap A (AdicCompletion I A))) (by
             intro a ha
             refine Ideal.Quotient.eq_zero_iff_mem.mpr (hker ?_)
             exact map_pow_le_adicCompletionKernel I n
@@ -678,23 +678,23 @@ public def adicCompletionQuotientSystem (B : BigFppfSite.{u}) (S : Scheme.{u})
             Ideal.Quotient.mk (I ^ n) a := by
           change AdicCompletion.evalₐ I n (AdicCompletion.of I A a) = _
           exact AdicCompletion.evalₐ_of I n a
-        have hdiff : c - algebraMap A (AdicCompletion I A) a ∈ J.1 := by
+        have hdiff : c - algebraMap A (AdicCompletion I A) a ∈ J.val := by
           refine hker (RingHom.mem_ker.mpr ?_)
           change AdicCompletion.evalₐ I n (c - algebraMap A (AdicCompletion I A) a) = 0
           rw [map_sub, hof, ← ha, sub_self]
-        simpa [neg_sub] using J.1.neg_mem hdiff
+        simpa [neg_sub] using J.val.neg_mem hdiff
       let _ : IsClosedImmersion (Spec.map (CommRingCat.ofHom g)) :=
         IsClosedImmersion.spec_of_surjective _ hgsurj
       exact Scheme.size_lt_of_isClosedImmersion (Spec.map (CommRingCat.ofHom g))
         (contains_spec_quotient B hA (I ^ n))
     overS := fun J ↦
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫
         Spec.map (CommRingCat.ofHom (algebraMap A (AdicCompletion I A))) ≫ f
     compatible := by
       intro J L h
       have hstage : Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor h)) ≫
-          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) =
-          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.1)) := by
+          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) =
+          Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk L.val)) := by
         rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Ideal.Quotient.factor_comp_mk]
       exact congrArg (fun k ↦ k ≫
         Spec.map (CommRingCat.ofHom (algebraMap A (AdicCompletion I A))) ≫ f) hstage }
@@ -713,7 +713,7 @@ public def adicCompletionKernelIndex {A : Type u} [CommRing A] (I : Ideal A) :
 public theorem final_adicCompletionKernelIndex {A : Type u} [CommRing A] (I : Ideal A) :
     (adicCompletionKernelIndex I).monotone.functor.Final := by
   refine (adicCompletionKernelIndex I).monotone.final_functor_iff.mpr fun J ↦ ?_
-  obtain ⟨n, hn⟩ := exists_adicCompletionKernel_le I J.1 J.2.1
+  obtain ⟨n, hn⟩ := exists_adicCompletionKernel_le I J.val J.property.1
   exact ⟨ULift.up n, (adicCompletionKernel_antitone I (Nat.le_succ n)).trans hn⟩
 
 attribute [local instance] sheaf_hasColimits
@@ -759,7 +759,7 @@ public theorem kernelStageIso_naturality (B : BigFppfSite.{u}) (S : Scheme.{u})
   apply ObjectProperty.hom_ext
   apply Over.OverMorphism.ext
   apply ObjectProperty.hom_ext
-  show Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hle)) ≫
+  change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hle)) ≫
       Spec.map (CommRingCat.ofHom
         (adicCompletionQuotientEquiv I (m.down + 1)).toRingHom) =
     Spec.map (CommRingCat.ofHom
@@ -770,7 +770,7 @@ public theorem kernelStageIso_naturality (B : BigFppfSite.{u}) (S : Scheme.{u})
   apply CommRingCat.hom_ext
   refine RingHom.ext fun y ↦ ?_
   obtain ⟨c, rfl⟩ := Ideal.Quotient.mk_surjective y
-  show Ideal.Quotient.factor hle (adicCompletionQuotientEquiv I (m.down + 1)
+  change Ideal.Quotient.factor hle (adicCompletionQuotientEquiv I (m.down + 1)
       (Ideal.Quotient.mk _ c)) =
     adicCompletionQuotientEquiv I (n.down + 1)
       (Ideal.Quotient.factor hK (Ideal.Quotient.mk _ c))

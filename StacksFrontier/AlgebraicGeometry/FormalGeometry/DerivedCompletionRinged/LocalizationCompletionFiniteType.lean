@@ -46,6 +46,8 @@ adjoint is the inverse of `a`; that is the second registration of the tag,
 * [Stacks Project, Tag 0A0F](https://stacks.math.columbia.edu/tag/0A0F)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.isFiniteType_overIdeal_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -75,10 +77,12 @@ variable [I.toSheafOfModules.IsFiniteType]
 /-- **[Stacks, Tag 099F] on the slice**: the restriction `ℐ|_U` of a sheaf of ideals of finite
 type is of finite type (`isFiniteType_overIdeal`), so the inclusion of the objects of `D(𝒪_U)`
 derived complete along it has a left adjoint. -/
-instance isRightAdjoint_ι_isDerivedComplete_overIdeal :
+theorem isRightAdjoint_ι_isDerivedComplete_overIdeal :
     (ObjectProperty.ι
       (IsDerivedComplete.{u, u, u, u} (X.over U) (overIdeal I U))).IsRightAdjoint :=
   isRightAdjoint_ι_isDerivedComplete (X.over U) (overIdeal I U)
+
+attribute [local instance] AlgebraicGeometry.RingedSite.isRightAdjoint_ι_isDerivedComplete_overIdeal
 
 /-- **The map `a : (K|_U)^∧ ⟶ K^∧|_U` is an isomorphism**, for `ℐ` of finite type, with both
 completion functors those of [Stacks, Tag 099F].

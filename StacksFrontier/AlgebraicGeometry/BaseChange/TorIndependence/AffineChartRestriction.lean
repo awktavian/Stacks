@@ -199,7 +199,7 @@ theorem isIso_mapSquare_comparison_iff (ch : BaseChangeChart f₂ g₂ f₂' g�
         (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
           ch.b.hom).isLeftDerived
         (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
-          ch.c.hom).isLeftDerived).2.1
+          ch.c.hom).isLeftDerived).2.val
       (derivedTildeGlobalSectionsAdjunction ch.A').val (derivedTildeCompι ch.A').hom
       (affinePullbackComparison ch.A ch.A' ch.c).inv (derivedTildeCompι ch.A).inv
       (derivedTildeGlobalSectionsAdjunction ch.A).val.counit

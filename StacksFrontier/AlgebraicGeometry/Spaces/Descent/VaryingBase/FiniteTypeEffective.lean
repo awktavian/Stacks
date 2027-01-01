@@ -57,7 +57,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 type exactly when its structure morphism is. -/
 private theorem isFiniteType_fiberHom_iff {V : BigFppfOver B S hS}
     (X : (spacesProjection B S hS).Fiber V) :
-    Space.IsFiniteType B S hS (fiberHom X) ↔ isFiniteTypeSpace B S hS X.1 := by
+    Space.IsFiniteType B S hS (fiberHom X) ↔ isFiniteTypeSpace B S hS X.val := by
   obtain ⟨X0, hX0⟩ := X
   subst hX0
   simp [fiberHom, isFiniteTypeSpace]
@@ -65,7 +65,7 @@ private theorem isFiniteType_fiberHom_iff {V : BigFppfOver B S hS}
 /-- The normalized structure morphism of an object of the fibre of `spacesProjection` whose
 structure morphism is of finite type is of finite type. -/
 theorem isFiniteType_fiberHom {V : BigFppfOver B S hS} (X : (spacesProjection B S hS).Fiber V)
-    (h : isFiniteTypeSpace B S hS X.1) : Space.IsFiniteType B S hS (fiberHom X) :=
+    (h : isFiniteTypeSpace B S hS X.val) : Space.IsFiniteType B S hS (fiberHom X) :=
   (isFiniteType_fiberHom_iff X).2 h
 
 /-- Finite typeness of the structure morphism is invariant under isomorphism in the comma category
@@ -112,20 +112,20 @@ theorem locallyClosed_isFiniteTypeSpace :
       (yoneda.map (h i))
   have hX : ∀ i, IsAlgebraicSpace B S hS (X i) := fun i =>
     isAlgebraicSpace_pullback B S hS _ _
-      (Functor.pullbackFiber (spacesProjection B S hS) x (fi (k i))).1.left.property
+      (Functor.pullbackFiber (spacesProjection B S hS) x (fi (k i))).val.left.property
       (isAlgebraicSpace_yoneda B S hS _) (isAlgebraicSpace_yoneda B S hS _)
   have hsq : ∀ i, IsPullback
-      (pullback.fst _ _ ≫ (Functor.IsPreFibered.pullbackMap x.2 (fi (k i))).left.hom)
+      (pullback.fst _ _ ≫ (Functor.IsPreFibered.pullbackMap x.property (fi (k i))).left.hom)
       (pullback.snd _ _ : X i ⟶ yoneda.obj (W i)) (fiberHom x) (yoneda.map (g i)) := by
     intro i
     rw [← hh i, Functor.map_comp]
     exact (IsPullback.of_hasPullback _ _).paste_horiz (isPullback_pullbackMap x (fi (k i)))
   have hft : ∀ i, Space.IsFiniteType B S hS (pullback.snd _ _ : X i ⟶ yoneda.obj (W i)) :=
     fun i => isFiniteType_of_isPullback_of_isFiniteType (hX i) (isAlgebraicSpace_yoneda B S hS _)
-      (Functor.pullbackFiber (spacesProjection B S hS) x (fi (k i))).1.left.property
+      (Functor.pullbackFiber (spacesProjection B S hS) x (fi (k i))).val.left.property
       (isAlgebraicSpace_yoneda B S hS _) (IsPullback.of_hasPullback _ _) (hpb i)
   exact (isFiniteType_fiberHom_iff x).1 <| isFiniteType_of_forall_isPullback
-    x.1.left.property (fiberHom x) W g hflat hlfp hsurj X hX _ _ hsq hft
+    x.val.left.property (fiberHom x) W g hflat hlfp hsurj X hX _ _ hsq hft
 
 end AlgebraicGeometry.SpacesDescent
 
@@ -172,9 +172,9 @@ theorem finiteTypeSpacesProjection_isStack_of_bootstrap :
     ((Scheme.aleph0_le_size _).trans (Cardinal.cantor _).le)
     (B.cutoff_isStrongPrelimit hUcut) hK (Cardinal.cantor _).le
     (fun k => (hsize k).trans (Cardinal.cantor _).le)
-    (fun k => (D.obj _ (hR' k)).1.1.left.obj) (fun k => (D.obj _ (hR' k)).1.1.left.property)
+    (fun k => (D.obj _ (hR' k)).val.obj.left.obj) (fun k => (D.obj _ (hR' k)).val.obj.left.property)
     (fun k => G.ι _ (hR' k)) _ (fun k => G.isPullback _ (hR' k))
-    (fun k => isFiniteType_fiberHom _ (D.obj _ (hR' k)).1.property)
+    (fun k => isFiniteType_fiberHom _ (D.obj _ (hR' k)).val.property)
 
 /-- **Stacks 04UE.** There is a strictly full subcategory of the stack of finite-type
 algebraic spaces over varying base schemes with set-sized fibres whose inclusion is essentially

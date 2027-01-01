@@ -85,11 +85,11 @@ noncomputable def restrictSource (D : MorphismDescentSystem B S hS hZ I) (Z₀ :
 
 /-- The pullback of a quasi-coherent module of finite type is quasi-coherent of finite type. -/
 private theorem modulePullback_isQuasicoherent_isFiniteType {X₀ X' : AlgebraicSpaces B S hS}
-    (π : X' ⟶ X₀) (F₀ : Modules.{u, u} B S hS X₀.1 X₀.2) (hF₀ : F₀.IsQuasicoherentOnSite)
+    (π : X' ⟶ X₀) (F₀ : Modules.{u, u} B S hS X₀.obj X₀.property) (hF₀ : F₀.IsQuasicoherentOnSite)
     (hF₀ft : SheafOfModules.IsFiniteTypeOnSite F₀) :
     ((modulePullback B S hS π).obj F₀).IsQuasicoherentOnSite ∧
       SheafOfModules.IsFiniteTypeOnSite ((modulePullback B S hS π).obj F₀) ∧
-        PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X'.1 X'.2).J
+        PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X'.obj X'.property).J
           ((modulePullback B S hS π).obj F₀).val :=
   ⟨isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS π F₀ hF₀,
     isFiniteTypeOnSite_modulePullback B S hS π F₀ hF₀ft,
@@ -135,7 +135,7 @@ theorem isProper_schemeTheoreticSupport_comp_iff (D : MorphismDescentSystem B S 
   set m := pullback.lift (pullback.fst b D.sourceToBase) (pullback.snd b D.sourceToBase ≫ D.map₀) h
   obtain ⟨hF', hF'ft, hF'pft⟩ := modulePullback_isQuasicoherent_isFiniteType π F₀ hF₀ hF₀ft
   -- the support of `F'` and its two closed subspaces
-  set T := supportOfSheaf B S hS X'.1 ((SheafOfModules.toSheaf _).obj F')
+  set T := supportOfSheaf B S hS X'.obj ((SheafOfModules.toSheaf _).obj F')
   have hT : IsClosed T := @isClosed_supportOfSheaf_of_isFiniteTypeOnSite _ _ _ _ _ _ hF'ft
   have hmft : IsLocallyOfFiniteType B S hS m :=
     isLocallyOfFiniteType_baseChange_of_isPullback hX' D.source₀_isAlgebraicSpace hY'

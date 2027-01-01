@@ -190,7 +190,7 @@ theorem coverPreserving_restrictOpenFunctor (A : Thickening S) :
   set ι : Type (u + 1) :=
     ULift.{u + 1} {f : Σ V : A.thickening.target.scheme.Opens, (V ⟶ W) // Sv.arrows f.2}
   set V : ι → (A.restrictOpen W).thickening.target.scheme.Opens :=
-    fun i ↦ (A.restrictOpenHom W).targetHom.hom ⁻¹ᵁ i.down.1.1
+    fun i ↦ (A.restrictOpenHom W).targetHom.hom ⁻¹ᵁ i.down.val.1
   have hcov : ∀ y : (A.restrictOpen W).thickening.target.scheme, ∃ i, y ∈ V i := by
     intro y
     obtain ⟨V', g, hg, hmem⟩ := hSv _ (restrictOpenHom_targetHom_base_mem A W y)
@@ -199,9 +199,9 @@ theorem coverPreserving_restrictOpenFunctor (A : Thickening S) :
     ((A.restrictOpen W).restrictOpenCover V)
     (isZariskiCovering_restrictOpenCover _ V hcov))
   rintro Z m ⟨W', q, f, ⟨i⟩, rfl⟩
-  exact ⟨i.down.1.1, i.down.1.2, q ≫ restrictOpenMap (A.restrictOpenHom W) i.down.1.1,
-    i.down.2, ((Category.assoc q _ _).trans
-      (q ≫= restrictOpenMap_restrictOpenLE A (leOfHom i.down.1.2))).symm⟩
+  exact ⟨i.down.val.1, i.down.val.2, q ≫ restrictOpenMap (A.restrictOpenHom W) i.down.val.1,
+    i.down.property, ((Category.assoc q _ _).trans
+      (q ≫= restrictOpenMap_restrictOpenLE A (leOfHom i.down.val.2))).symm⟩
 
 /-- **Two morphisms into the restrictions to two opens which agree after composing into the object
 both factor through the restriction to the intersection of the two opens.** -/

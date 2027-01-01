@@ -133,7 +133,7 @@ private theorem basicOpen_idem_ne_bot (n : ULift.{u} ℕ) : PrimeSpectrum.basicO
 theorem exists_mem_overlap (U : base.{u}.Opens) (x : base.{u}) (hx : x ∈ U) :
     ∃ y ∈ U, y ∈ overlap := by
   obtain ⟨_, ⟨_, ⟨a, rfl⟩, rfl⟩, hxa, haU⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hx U.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hx U.is_open'
   have ha : a ≠ 0 := by
     rintro rfl
     exact (PrimeSpectrum.mem_basicOpen (0 : baseRing.{u}) x).mp hxa (Ideal.zero_mem _)
@@ -148,7 +148,7 @@ theorem exists_mem_overlap (U : base.{u}.Opens) (x : base.{u}) (hx : x ∈ U) :
   have hne : PrimeSpectrum.basicOpen (a * idem n) ≠ ⊥ := by
     rw [hmul]
     exact basicOpen_idem_ne_bot n
-  obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.mpr fun h ↦
+  obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.mp fun h ↦
     hne (TopologicalSpace.Opens.coe_eq_empty.mp h)
   rw [PrimeSpectrum.basicOpen_mul] at hy
   exact ⟨y, haU hy.1, TopologicalSpace.Opens.mem_iSup.mpr ⟨n, hy.2⟩⟩

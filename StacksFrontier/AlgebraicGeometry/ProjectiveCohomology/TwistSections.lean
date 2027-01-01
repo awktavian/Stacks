@@ -213,7 +213,7 @@ theorem mem_degreeZeroLocalization_twistGrading_iff (hf : f ∈ 𝒜 k) (d : ℤ
           Localization.mk (num : A) (⟨(den : A), hden⟩ : Submonoid.powers f) •
             LocalizedModule.mk a (⟨f ^ m, by exact ⟨m, rfl⟩⟩ : Submonoid.powers f) := rfl
       rw [hsmul]
-      rcases pow_degree_eq 𝒜 hf (show f ^ j ∈ 𝒜 i by rw [hj]; exact den.2) with h0 | hik
+      rcases pow_degree_eq 𝒜 hf (show f ^ j ∈ 𝒜 i by rw [hj]; exact den.property) with h0 | hik
       · convert zero_mem (awayGrading 𝒜 hf d)
         exact localizedModule_eq_zero_of_pow_eq_zero h0 _
       · have hval : Localization.mk (num : A) (⟨(den : A), hden⟩ : Submonoid.powers f) •
@@ -225,7 +225,7 @@ theorem mem_degreeZeroLocalization_twistGrading_iff (hf : f ∈ 𝒜 k) (d : ℤ
           simpa [← hj] using (pow_add f j m).symm
         rw [hval]
         refine mk_mem_awayGrading 𝒜 hf ?_
-        exact mul_mem_integerGrading_add_mul 𝒜 num.2 hik ha rfl
+        exact mul_mem_integerGrading_add_mul 𝒜 num.property hik ha rfl
   · rintro ⟨m, a, ha, rfl⟩
     refine Submodule.subset_span ⟨k, m, hf, a, ?_, rfl⟩
     have he : m • (k : ℤ) + d = ((m * k : ℕ) : ℤ) + d := by
@@ -355,10 +355,10 @@ def sectionsTwistEquivAwayGrading (hf : f ∈ 𝒜 k) (hk : 0 < k) (d : ℤ) :
   toFun s := ⟨((associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading (S := A) 𝒜 d) hf hk s :
       LocalizedModule.Away f A)),
     (mem_degreeZeroLocalization_twistGrading_iff 𝒜 hf d _).mp
-      (associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading (S := A) 𝒜 d) hf hk s).2⟩
+      (associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading (S := A) 𝒜 d) hf hk s).property⟩
   invFun z := (associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading (S := A) 𝒜 d) hf hk).symm
     ⟨(z : LocalizedModule.Away f A),
-      (mem_degreeZeroLocalization_twistGrading_iff 𝒜 hf d _).mpr z.2⟩
+      (mem_degreeZeroLocalization_twistGrading_iff 𝒜 hf d _).mpr z.property⟩
   left_inv s :=
     (associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading (S := A) 𝒜 d) hf hk).symm_apply_apply s
   right_inv z := by

@@ -66,10 +66,6 @@ Remarks 0DP6 and 0DPG about `Quot^P_{F/X/B}` and `Hilb^P_{X/B}`: by base change.
 
 open CategoryTheory CategoryTheory.Limits
 
--- The modules here have their sections in the universe of the schemes; left in place, this
--- instance is selected ahead of `SheafOfModules.instAbelian` and leaves module universes unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -147,7 +143,7 @@ theorem IsOpenAndClosedCondition.isCutOutOnTestSchemes {Q : CoherentObject D →
     IsCutOutOnTestSchemes D Q fun _ Z => IsClopen Z := by
   intro A
   obtain ⟨U, hU, hQU⟩ := hQ A
-  exact ⟨U, ⟨hU, U.2⟩, fun A' φ => (hQU A' φ).trans
+  exact ⟨U, ⟨hU, U.is_open'⟩, fun A' φ => (hQU A' φ).trans
     (Scheme.Opens.exists_comp_ι_eq_iff_range_subset U _)⟩
 
 section Numerical

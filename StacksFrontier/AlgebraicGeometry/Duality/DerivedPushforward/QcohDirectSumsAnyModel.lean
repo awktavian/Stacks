@@ -571,7 +571,7 @@ theorem isQuasicoherent_homology_derivedPushforward_locallySmall
   exact (SheafOfModules.isQuasicoherent S.ringCatSheaf).prop_of_iso (hiso i).some.symm
     (AnyModel.isQuasicoherent_homology_pushforward_of_qcqs f s hI hs
       (fun n ↦ (SheafOfModules.isQuasicoherent X.ringCatSheaf).prop_of_iso (hL n).some.symm
-        (K.2 n)) i)
+        (K.property n)) i)
 
 /-- **`Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_S)`** for a quasi-compact and quasi-separated morphism of
 schemes, at the locally small model. That `Rf_*` carries `D_QCoh(𝒪_X)` into `D_QCoh(𝒪_S)` is

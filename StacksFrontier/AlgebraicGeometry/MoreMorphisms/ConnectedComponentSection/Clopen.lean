@@ -73,7 +73,9 @@ theorem exists_open_connectedSpace_fiber_genericComponentClosure
   let D' := D.genericComponentClosure η hη
   obtain ⟨V, hVne, hVgeom⟩ := H D'.f hirr inferInstance inferInstance η hη
     (D.genericComponentClosure_geometricallyConnected η hη)
-  exact ⟨V, IsGenericPoint.mem_of_isOpen_of_nonempty hη V.2 (hVne.elim fun z => ⟨z.1, z.2⟩),
+  exact ⟨V,
+      IsGenericPoint.mem_of_isOpen_of_nonempty hη V.is_open'
+      (hVne.elim fun z => ⟨z.val, z.property⟩),
     connectedSpace_fiber_of_geometricallyConnected_restrict D'.f V hVgeom⟩
 
 /-- If over `y` the closures of the selected generic component and of its complement cover and
@@ -96,7 +98,7 @@ theorem fiberι_preimage_closure_eq_fiberComponent
       (isClosed_closure.preimage (D.f.fiberι y).continuous)
       (Set.eq_univ_of_forall hcover) hdisj
   have hsection : D.sectionPoint y ∈ (D.f.fiberι y) ⁻¹' A := by
-    show D.f.fiberι y (D.sectionPoint y) ∈ A
+    change D.f.fiberι y (D.sectionPoint y) ∈ A
     rw [D.fiberι_sectionPoint]
     exact D.range_section_subset_closure_image_fiberComponent η hη ⟨y, rfl⟩
   have hconnSet : _root_.IsConnected ((D.f.fiberι y) ⁻¹' A) :=
@@ -112,7 +114,7 @@ theorem exists_open_isClopen_locus_of_isGenericPoint
     [LocallyOfFiniteType D.f] [QuasiCompact D.f] [IsReduced D.Y]
     (η : D.Y) (hη : IsGenericPoint η Set.univ) :
     ∃ V : D.Y.Opens, η ∈ V ∧
-      IsClopen {x : {x : D.X // D.f x ∈ V} | x.1 ∈ D.locus} := by
+      IsClopen {x : {x : D.X // D.f x ∈ V} | x.val ∈ D.locus} := by
   have hC : IsClopen (D.fiberComponent η) := D.isClopen_fiberComponent η
   obtain ⟨Vspread, hηspread, hspread⟩ :=
     exists_open_fibers_covered_and_disjoint_by_closures D.f η hη
@@ -123,24 +125,25 @@ theorem exists_open_isClopen_locus_of_isGenericPoint
   refine ⟨Vspread ⊓ Vconn, ⟨hηspread, hηconn⟩, ?_⟩
   set A : Set D.X := closure (D.f.fiberι η '' D.fiberComponent η)
   set T : Type u := {x : D.X // D.f x ∈ Vspread ⊓ Vconn}
-  have hfib (x : T) : ∃ z, ∀ S : Set D.X, z ∈ (D.f.fiberι (D.f x.1)) ⁻¹' S ↔ x.1 ∈ S := by
-    obtain ⟨z, hxid⟩ := (D.f.range_fiberι (D.f x.1)).ge rfl
+  have hfib (x : T) : ∃ z, ∀ S : Set D.X, z ∈ (D.f.fiberι (D.f x.val)) ⁻¹' S ↔ x.val ∈ S := by
+    obtain ⟨z, hxid⟩ := (D.f.range_fiberι (D.f x.val)).ge rfl
     exact ⟨z, fun S => by rw [Set.mem_preimage, hxid]⟩
-  have hkey (x : T) : (x.1 ∈ D.locus ↔ (x.1 : D.X) ∈ A) := by
+  have hkey (x : T) : (x.val ∈ D.locus ↔ (x.val : D.X) ∈ A) := by
     obtain ⟨z, hz⟩ := hfib x
     rw [← hz, ← hz, D.fiberι_preimage_locus, D.fiberι_preimage_closure_eq_fiberComponent η hη _
-      (hspread _ x.2.1).1 (hspread _ x.2.1).2 (hconn _ x.2.2)]
-  rw [show {x : T | x.1 ∈ D.locus} = {x : T | (x.1 : D.X) ∈ A} from Set.ext hkey]
+      (hspread _ x.property.1).1 (hspread _ x.property.1).2 (hconn _ x.property.2)]
+  rw [show {x : T | x.val ∈ D.locus} = {x : T | (x.val : D.X) ∈ A} from Set.ext hkey]
   refine isClopen_of_isClosed_of_union_univ_of_disjoint _ _
-    (isClosed_closure.preimage continuous_subtype_val)
+    (isClosed_closure.preimage continuous_subtypeVal)
     (isClosed_closure (s := D.f.fiberι η '' (D.fiberComponent η)ᶜ).preimage
-      continuous_subtype_val) ?_ ?_
+      continuous_subtypeVal) ?_ ?_
   · refine Set.eq_univ_iff_forall.mpr fun x => ?_
     obtain ⟨z, hz⟩ := hfib x
-    exact ((hspread _ x.2.1).1 z).imp (hz _).1 (hz _).1
+    exact ((hspread _ x.property.1).1 z).imp (hz A).1
+      (hz (closure (D.f.fiberι η '' (D.fiberComponent η)ᶜ))).1
   · refine Set.disjoint_left.mpr fun x hxA hxB => ?_
     obtain ⟨z, hz⟩ := hfib x
-    exact Set.disjoint_left.mp (hspread _ x.2.1).2 ((hz _).2 hxA) ((hz _).2 hxB)
+    exact Set.disjoint_left.mp (hspread _ x.property.1).2 ((hz _).2 hxA) ((hz _).2 hxB)
 
 /-- **Stacks Project, Tag 055N**, granted the conclusion of Tag 055G. For a finite type
 sectioned morphism and any point `y` of the target, there is a nonempty open subset `V` of the
@@ -150,8 +153,8 @@ theorem exists_open_isClopen_locus_of_geometricallyConnected
     [LocallyOfFiniteType D.f] [QuasiCompact D.f] (y : D.Y) :
     ∃ V : Opens (↑(closure ({y} : Set D.Y))), Nonempty V ∧
       IsClopen
-        {x : {x : D.X // D.f x ∈ Set.range (fun z : V ↦ (z.1.1 : D.Y))} |
-          (x.1 : D.X) ∈ D.locus} := by
+        {x : {x : D.X // D.f x ∈ Set.range (fun z : V ↦ (z.val.val : D.Y))} |
+          (x.val : D.X) ∈ D.locus} := by
   set C : Set D.Y := closure ({y} : Set D.Y)
   let I : D.Y.IdealSheafData := Scheme.IdealSheafData.vanishingIdeal ⟨C, isClosed_closure⟩
   let e : I.subscheme ≃ₜ C :=
@@ -162,7 +165,7 @@ theorem exists_open_isClopen_locus_of_geometricallyConnected
         rfl))
   have hηQ : IsGenericPoint (⟨y, subset_closure rfl⟩ : C) Set.univ :=
     isGenericPoint_iff_specializes.mpr fun z => (subtype_specializes_iff _ z).trans
-      (specializes_iff_mem_closure.trans (iff_of_true z.2 trivial))
+      (specializes_iff_mem_closure.trans (iff_of_true z.property trivial))
   have hη : IsGenericPoint (e.symm ⟨y, subset_closure rfl⟩) Set.univ := by
     simpa using hηQ.image e.symm.continuous
   let D' := D.baseChange I.subschemeι
@@ -173,36 +176,37 @@ theorem exists_open_isClopen_locus_of_geometricallyConnected
     Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal ⟨C, isClosed_closure⟩
   obtain ⟨W, hηW, hW⟩ := D'.exists_open_isClopen_locus_of_isGenericPoint H _ hη
   refine ⟨Opens.comap ⟨e.symm, e.symm.continuous⟩ W, ⟨⟨⟨y, subset_closure rfl⟩, hηW⟩⟩, ?_⟩
-  have hR : Set.range (fun z : Opens.comap ⟨e.symm, e.symm.continuous⟩ W ↦ (z.1.1 : D.Y)) =
+  have hR : Set.range (fun z : Opens.comap ⟨e.symm, e.symm.continuous⟩ W ↦ (z.val.val : D.Y)) =
       I.subschemeι '' (W : Set D'.Y) := by
     ext x
     constructor
     · rintro ⟨z, rfl⟩
-      exact ⟨e.symm z.1, z.2, congrArg Subtype.val (e.apply_symm_apply z.1)⟩
+      exact ⟨e.symm z.val, z.property, congrArg Subtype.val (e.apply_symm_apply z.val)⟩
     · rintro ⟨w, hw, rfl⟩
       exact ⟨⟨e w, by
-        show e.symm (e w) ∈ W
+        change e.symm (e w) ∈ W
         rwa [e.symm_apply_apply]⟩, rfl⟩
   rw [hR]
   let K : {p : ↥(pullback D.f I.subschemeι) // pullback.snd D.f I.subschemeι p ∈ (W : Set D'.Y)} ≃ₜ
       {x : D.X // D.f x ∈ I.subschemeι '' (W : Set D'.Y)} :=
     Topology.IsEmbedding.toHomeomorphOfSurjective
-      (f := fun p ↦ ⟨pullback.fst D.f I.subschemeι p.1, pullback.snd D.f I.subschemeι p.1, p.2,
+      (f := fun p ↦
+          ⟨pullback.fst D.f I.subschemeι p.val, pullback.snd D.f I.subschemeι p.val, p.property,
         by rw [← Scheme.Hom.comp_apply (pullback.snd D.f I.subschemeι) I.subschemeι,
           ← pullback.condition, Scheme.Hom.comp_apply]⟩)
       (Topology.IsEmbedding.subtypeVal.of_comp_iff.mp
         ((IsPreimmersion.isEmbedding (pullback.fst D.f I.subschemeι)).comp .subtypeVal))
       fun x => by
-        obtain ⟨w, hw, hx⟩ := x.2
+        obtain ⟨w, hw, hx⟩ := x.property
         obtain ⟨p, hfst, hsnd⟩ :=
-          Scheme.Pullback.exists_preimage_pullback (f := D.f) (g := I.subschemeι) x.1 w hx.symm
+          Scheme.Pullback.exists_preimage_pullback (f := D.f) (g := I.subschemeι) x.val w hx.symm
         exact ⟨⟨p, by rwa [hsnd]⟩, Subtype.ext hfst⟩
-  have hpre : K ⁻¹' {x | (x.1 : D.X) ∈ D.locus} = {p | (p.1 : D'.X) ∈ D'.locus} := by
+  have hpre : K ⁻¹' {x | (x.val : D.X) ∈ D.locus} = {p | (p.val : D'.X) ∈ D'.locus} := by
     ext p
-    show pullback.fst D.f I.subschemeι p.1 ∈ D.locus ↔ p.1 ∈ D'.locus
+    change pullback.fst D.f I.subschemeι p.val ∈ D.locus ↔ p.val ∈ D'.locus
     rw [D.locus_baseChange]
     rfl
-  have hK : IsClopen (K ⁻¹' {x | (x.1 : D.X) ∈ D.locus}) := by rwa [hpre]
+  have hK : IsClopen (K ⁻¹' {x | (x.val : D.X) ∈ D.locus}) := by rwa [hpre]
   exact ⟨K.isClosed_preimage.mp hK.1, K.isOpen_preimage.mp hK.2⟩
 
 end ConnectedAlongSection

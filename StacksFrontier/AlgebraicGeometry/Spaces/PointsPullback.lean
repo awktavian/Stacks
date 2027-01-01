@@ -37,33 +37,33 @@ theorem exists_point_of_isPullback (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
     {W Z X Y : AlgebraicSpaces B S hS}
     {p : W ⟶ Z} {q : W ⟶ X} {g : Z ⟶ Y} {f : X ⟶ Y}
     (sq : IsPullback p q g f)
-    (z : points B S hS Z.1) (x : points B S hS X.1)
-    (h : pointsMap B S hS Z.1 g.hom z = pointsMap B S hS X.1 f.hom x) :
-    ∃ w : points B S hS W.1,
-      pointsMap B S hS W.1 p.hom w = z ∧ pointsMap B S hS W.1 q.hom w = x := by
+    (z : points B S hS Z.obj) (x : points B S hS X.obj)
+    (h : pointsMap B S hS Z.obj g.hom z = pointsMap B S hS X.obj f.hom x) :
+    ∃ w : points B S hS W.obj,
+      pointsMap B S hS W.obj p.hom w = z ∧ pointsMap B S hS W.obj q.hom w = x := by
   classical
   obtain ⟨z₀, rfl⟩ := Quot.exists_rep z
   obtain ⟨x₀, rfl⟩ := Quot.exists_rep x
   rw [pointsMap_class, pointsMap_class] at h
   obtain ⟨r, ⟨i, hi⟩, ⟨j, hj⟩⟩ :=
-    (FieldValuedPoint.class_eq_class_iff B S hS Y.1
-      (FieldValuedPoint.map B S hS Z.1 g.hom z₀)
-      (FieldValuedPoint.map B S hS X.1 f.hom x₀)).mp h
-  let A := r.siteObject B S hS Y.1
-  let zY := FieldValuedPoint.map B S hS Z.1 g.hom z₀
-  let xY := FieldValuedPoint.map B S hS X.1 f.hom x₀
-  let z' := Z.1.map i.op z₀.value
-  let x' := X.1.map j.op x₀.value
-  let yZ : yoneda.obj A ⟶ Z.1 := yonedaEquiv.symm z'
-  let yX : yoneda.obj A ⟶ X.1 := yonedaEquiv.symm x'
+    (FieldValuedPoint.class_eq_class_iff B S hS Y.obj
+      (FieldValuedPoint.map B S hS Z.obj g.hom z₀)
+      (FieldValuedPoint.map B S hS X.obj f.hom x₀)).mp h
+  let A := r.siteObject B S hS Y.obj
+  let zY := FieldValuedPoint.map B S hS Z.obj g.hom z₀
+  let xY := FieldValuedPoint.map B S hS X.obj f.hom x₀
+  let z' := Z.obj.map i.op z₀.value
+  let x' := X.obj.map j.op x₀.value
+  let yZ : yoneda.obj A ⟶ Z.obj := yonedaEquiv.symm z'
+  let yX : yoneda.obj A ⟶ X.obj := yonedaEquiv.symm x'
   have hcompat : yZ ≫ g.hom = yX ≫ f.hom := by
-    apply (yonedaEquiv (X := A) (F := Y.1)).injective
+    apply (yonedaEquiv (X := A) (F := Y.obj)).injective
     simpa only [yonedaEquiv_comp, Equiv.apply_symm_apply, yZ, yX] using calc
       g.hom.app (Opposite.op A) z'
-          = Y.1.map i.op (g.hom.app (Opposite.op zY.siteObject) z₀.value) :=
+          = Y.obj.map i.op (g.hom.app (Opposite.op zY.siteObject) z₀.value) :=
             g.hom.naturality_apply i.op z₀.value
       _ = r.value := hi
-      _ = Y.1.map j.op (f.hom.app (Opposite.op xY.siteObject) x₀.value) := hj.symm
+      _ = Y.obj.map j.op (f.hom.app (Opposite.op xY.siteObject) x₀.value) := hj.symm
       _ = f.hom.app (Opposite.op A) x' := (f.hom.naturality_apply j.op x₀.value).symm
   let R : AlgebraicSpaces B S hS := ⟨yoneda.obj A, isAlgebraicSpace_yoneda B S hS A⟩
   let yZ' : R ⟶ Z := ObjectProperty.homMk (P := algebraicSpaceProperty B S hS) yZ
@@ -71,8 +71,8 @@ theorem exists_point_of_isPullback (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
   have hcompat' : yZ' ≫ g = yX' ≫ f := ObjectProperty.hom_ext _ hcompat
   let c : PullbackCone g f := PullbackCone.mk yZ' yX' hcompat'
   let ℓ : R ⟶ W := sq.isLimit.lift c
-  let β : yoneda.obj A ⟶ W.1 := ℓ.hom
-  let w₀ : FieldValuedPoint B S hS W.1 :=
+  let β : yoneda.obj A ⟶ W.obj := ℓ.hom
+  let w₀ : FieldValuedPoint B S hS W.obj :=
     ⟨r.carrier, r.contained, r.toBase, β.app (Opposite.op A) (𝟙 A)⟩
   have hp : p.hom.app (Opposite.op A) w₀.value = z' := by
     have hl : ℓ ≫ p = yZ' := sq.isLimit.fac c WalkingCospan.left
@@ -84,7 +84,7 @@ theorem exists_point_of_isPullback (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
     have heval := congrArg (fun k : R ⟶ X ↦ k.hom.app (Opposite.op A) (𝟙 A)) hl
     simp only [ObjectProperty.FullSubcategory.comp_hom] at heval
     simpa [β, ℓ, c, yX', yX] using heval
-  refine ⟨w₀.class B S hS W.1, ?_, ?_⟩
+  refine ⟨w₀.class B S hS W.obj, ?_, ?_⟩
   all_goals
     rw [pointsMap_class]
     apply FieldValuedPoint.class_eq_class_of_hasCommonExtension

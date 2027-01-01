@@ -80,26 +80,26 @@ namespace AlgebraicGeometry.Space
 universe u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X' Y' : AlgebraicSpaces B S hS} (X : ClosedSubspaces B S hS X'.1)
-    (Y : ClosedSubspaces B S hS Y'.1) (g : X' ⟶ Y')
-    (f : (⟨X.1.toFunctor, X.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+    {X' Y' : AlgebraicSpaces B S hS} (X : ClosedSubspaces B S hS X'.obj)
+    (Y : ClosedSubspaces B S hS Y'.obj) (g : X' ⟶ Y')
+    (f : (⟨X.val.toFunctor, X.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The cartesian finite-order deformation of a cartesian morphism of first-order
 thickenings.**  A morphism `(f, g) : (X ⊆ X') → (Y ⊆ Y')` of first-order thickenings whose square
 is cartesian and whose ambient morphism `g` is flat is a cartesian finite-order deformation over
 the thickening `Y ⊆ Y'` itself, the structure morphisms of the targets being identities. -/
 def cartesianFiniteOrderDeformationOfFirstOrder
-    (hX : IsFirstOrderThickening B S hS X' X.1) (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hX : IsFirstOrderThickening B S hS X' X.val) (hY : IsFirstOrderThickening B S hS Y' Y.val)
     (hg : IsFlat B S hS g.hom)
     (hcart : IsPullback (subspaceInclusion B S hS X' X) f g (subspaceInclusion B S hS Y' Y)) :
     CartesianFiniteOrderDeformation B S hS where
   X' := X'
   Y' := Y'
   B' := Y'
-  X := X.1
-  Y := Y.1
-  B := Y.1
+  X := X.val
+  Y := Y.val
+  B := Y.val
   base_finiteOrder := hY.isFiniteOrderThickening
   source_thickening := hX.isThickening
   target_thickening := hY.isThickening
@@ -126,7 +126,7 @@ finite-order deformation `AlgebraicGeometry.Space.cartesianFiniteOrderDeformatio
 quasi-compactness and quasi-separatedness of `g` follow from its properness. -/
 theorem isFlat_isProper_isFinitePresentation_of_isIso_conormalMapOfImmersions
     (hsq : subspaceInclusion B S hS X' X ≫ g = f ≫ subspaceInclusion B S hS Y' Y)
-    (hX : IsFirstOrderThickening B S hS X' X.1) (hY : IsFirstOrderThickening B S hS Y' Y.1)
+    (hX : IsFirstOrderThickening B S hS X' X.val) (hY : IsFirstOrderThickening B S hS Y' Y.val)
     (hflat : IsFlat B S hS f.hom) (hproper : IsProper B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
     (h : IsIso (conormalMapOfImmersions B S hS (subspaceInclusion B S hS X' X)

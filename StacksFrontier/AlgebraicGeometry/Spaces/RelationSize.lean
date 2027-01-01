@@ -132,7 +132,7 @@ theorem contains_left_of_isEtaleEquivalenceRelation (B : BigFppfSite.{u}) (S : S
     B.Contains R.left :=
   have : Mono j :=
     ((isEquivalenceRelation_iff_mono_and_isPreEquivalenceRelation j).mp inferInstance).1
-  contains_left_of_mono B j U.left.2
+  contains_left_of_mono B j U.left.property
 
 end Stacks.Groupoids
 

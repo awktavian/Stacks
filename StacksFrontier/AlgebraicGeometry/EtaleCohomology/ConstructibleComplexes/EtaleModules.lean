@@ -189,6 +189,9 @@ instance isWeakSerreClass_isConstructibleEtaleModule [IsNoetherianRing Λ] :
     ((BigEtaleSite.containing X).obj X (BigEtaleSite.contains_containing X)) Λ
   have : (etaleModuleToBoundedSite Λ (BigEtaleSite.containing X)
       (BigEtaleSite.contains_containing X)).Additive :=
+    -- instance search is slow on the initial-object route, which it tries before fullness
+    have := Functor.preservesZeroMorphisms_of_full (etaleModuleToBoundedSite Λ
+      (BigEtaleSite.containing X) (BigEtaleSite.contains_containing X))
     Functor.additive_of_preserves_binary_products _
   ObjectProperty.isWeakSerreClass_inverseImage_general
     (fun G : Sheaf (SmallEtale.topology (BigEtaleSite.containing X) X

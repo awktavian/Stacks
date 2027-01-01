@@ -342,7 +342,7 @@ theorem mem_symmetricPower_symSectionRingEquiv [E.IsQuasicoherent] (n : ℕ)
       congrArg _ ((pieceSectionsEquiv E hV (n : ℤ)).symm_apply_apply ⟨_, hx⟩)⟩, ?_⟩
   rintro ⟨y, rfl⟩
   rw [symSectionRingEquiv_of]
-  exact ((pieceSectionsEquiv E hV (n : ℤ)).symm y).2
+  exact ((pieceSectionsEquiv E hV (n : ℤ)).symm y).property
 
 /-- **The identification is one of `Γ(X, V)`-algebras.** The structure map of the graded ring of
 sections — a function times the unit — is carried to the structure map of the symmetric

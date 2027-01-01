@@ -88,7 +88,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The canonical identification of the inverse images of a module along two equal morphisms of
 algebraic spaces. -/
-def pullbackTransport {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
+def pullbackTransport {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
     {f g : T ⟶ X} (h : f = g) :
     (modulePullback B S hS f).obj M ⟶ (modulePullback B S hS g).obj M :=
   (eqToIso (congrArg (fun k : T ⟶ X => (modulePullback B S hS k).obj M) h)).hom
@@ -96,7 +96,7 @@ def pullbackTransport {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS 
 /-- Transporting along an equality of morphisms is natural in the module. -/
 @[reassoc]
 theorem pullbackTransport_naturality {T X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) {f g : T ⟶ X} (h : f = g) :
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) {f g : T ⟶ X} (h : f = g) :
     (modulePullback B S hS f).map φ ≫ pullbackTransport N h =
       pullbackTransport M h ≫ (modulePullback B S hS g).map φ := by
   subst h
@@ -116,7 +116,7 @@ so that the result is a morphism `(f ≫ a)^*ℱ ⟶ (f ≫ b)^*ℱ`.
 Both `AlgebraicGeometry.Space.groupoidPullbackTransition` of Stacks 0441 and
 `AlgebraicGeometry.Space.equivariantPullbackTransition` of Stacks 043T are this
 construction. -/
-def transitionReindex (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+def transitionReindex (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (f : W ⟶ V) :
     (modulePullback B S hS (f ≫ a)).obj F ⟶ (modulePullback B S hS (f ≫ b)).obj F :=
   ((modulePullbackCompIso B S hS f a).app F).inv ≫
@@ -132,7 +132,7 @@ consumer that needs to see through this definition cannot do so when the body ex
 composition operator: unfolding it drives the `AlgebraicGeometry.Space.pullbackTransport`
 factor down to its `Eq.rec` and the kernel exhausts its budget.  At `comp₃` the unfolding is
 compared factor by factor and costs nothing. -/
-def transitionPair (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+def transitionPair (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (p q : W ⟶ V)
     (hm : p ≫ b = q ≫ a) :
     (modulePullback B S hS (p ≫ a)).obj F ⟶ (modulePullback B S hS (q ≫ b)).obj F :=
@@ -147,7 +147,7 @@ equal endpoints are identified by `AlgebraicGeometry.Space.pullbackTransport`.
 This is the right-hand side of the cocycle condition of both Stacks 0441 and Stacks 043T, and
 it is written at `CategoryTheory.comp₃` for the reason given at
 `AlgebraicGeometry.Space.transitionPair`. -/
-def transitionComposite (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+def transitionComposite (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (p q r : W ⟶ V)
     (ht : r ≫ a = p ≫ a) (hm : p ≫ b = q ≫ a) (hs : r ≫ b = q ≫ b) :
     (modulePullback B S hS (r ≫ a)).obj F ⟶ (modulePullback B S hS (r ≫ b)).obj F :=
@@ -160,7 +160,7 @@ of its reindexings along `p` and along `q`.
 
 This is the cocycle condition of Stacks 0441 at the space of composable pairs of arrows, and
 the cocycle condition of Stacks 043T at a test object. -/
-def TransitionCocycle (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+def TransitionCocycle (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (p q r : W ⟶ V) : Prop :=
   ∀ (ht : r ≫ a = p ≫ a) (hm : p ≫ b = q ≫ a) (hs : r ≫ b = q ≫ b),
@@ -172,7 +172,7 @@ identification of its two equal endpoints.
 
 This is the unit condition of Stacks 0441 at the unit arrow, and the unit condition of
 Stacks 043T at a test object landing in the unit section. -/
-def TransitionUnit (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+def TransitionUnit (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (f : W ⟶ V) :
     Prop :=
   ∀ h : f ≫ a = f ≫ b, transitionReindex B S hS F α f = pullbackTransport F h

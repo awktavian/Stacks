@@ -83,7 +83,7 @@ theorem length_le_topologicalKrullDim_of_forall_subset
   let F : Fin (p.length + 1) → IrreducibleCloseds T := fun i =>
     ⟨Subtype.val ⁻¹' (p.toFun i : Set X),
       isIrreducible_preimage_subtypeVal (p.toFun i).isIrreducible (hpT i),
-      (p.toFun i).isClosed.preimage continuous_subtype_val⟩
+      (p.toFun i).isClosed.preimage continuous_subtypeVal⟩
   have hFmono : StrictMono F := by
     refine Fin.strictMono_iff_lt_succ.2 fun i => ?_
     have hlt : p.toFun i.castSucc < p.toFun i.succ := p.step i
@@ -157,12 +157,12 @@ theorem exists_mem_irreducibleComponents_topologicalKrullDimAt_eq_of_noetherianS
   set loc : Set Y → WithBot ℕ∞ :=
     fun D => if h : y ∈ D then topologicalKrullDimAt ↥D ⟨y, h⟩ else ⊥
   have hlocval : ∀ (D : Set Y) (h : y ∈ D), loc D = topologicalKrullDimAt ↥D ⟨y, h⟩ :=
-    fun D h => dif_pos h
+    fun D h => dite_eq_left h
   obtain ⟨D₀, hD₀mem, hD₀max⟩ := Set.exists_max_image
     {D : Set Y | D ∈ irreducibleComponents Y ∧ y ∈ D} loc hfin ⟨_, hmem⟩
   -- a neighbourhood of `y` on which each of them already attains its local dimension
   choose V hVopen hyV hVdim using fun D : ↥{D : Set Y | D ∈ irreducibleComponents Y ∧ y ∈ D} =>
-    exists_isOpen_topologicalKrullDim_inter_le D.1 D.2.2
+    exists_isOpen_topologicalKrullDim_inter_le D.val D.property.2
   -- delete the components that miss `y`, and intersect with those neighbourhoods
   have hBadclosed : IsClosed (⋃ D ∈ {D : Set Y | D ∈ irreducibleComponents Y ∧ y ∉ D}, D) :=
     (NoetherianSpace.finite_irreducibleComponents.subset
@@ -178,23 +178,24 @@ theorem exists_mem_irreducibleComponents_topologicalKrullDimAt_eq_of_noetherianS
   -- `W` is covered by the traces on it of the components through `y`
   have hWcover : ∀ z : ↥W, ∃ C ∈ Set.range
       (fun D : ↥{D : Set Y | D ∈ irreducibleComponents Y ∧ y ∈ D} =>
-        (Subtype.val ⁻¹' D.1 : Set ↥W)), z ∈ C := fun z =>
+        (Subtype.val ⁻¹' D.val : Set ↥W)), z ∈ C := fun z =>
     ⟨_, ⟨⟨_, irreducibleComponent_mem_irreducibleComponents _,
-      mem_irreducibleComponent_of_notMem_biUnion z.2.2⟩, rfl⟩,
+      mem_irreducibleComponent_of_notMem_biUnion z.property.2⟩, rfl⟩,
       (mem_irreducibleComponent : (z : Y) ∈ irreducibleComponent (z : Y))⟩
   have hWbound : topologicalKrullDim ↥W ≤ topologicalKrullDimAt ↥D₀ ⟨y, hD₀mem.2⟩ := by
     refine topologicalKrullDim_le_of_finite_isClosed_cover (Set.finite_range _) ?_ hWcover ?_
     · rintro C ⟨D, rfl⟩
-      exact (isClosed_of_mem_irreducibleComponents D.1 D.2.1).preimage continuous_subtype_val
+      exact (isClosed_of_mem_irreducibleComponents D.val
+          D.property.1).preimage continuous_subtypeVal
     · rintro C ⟨D, rfl⟩
-      show topologicalKrullDim ↥(Subtype.val ⁻¹' D.1 : Set ↥W) ≤
+      change topologicalKrullDim ↥(Subtype.val ⁻¹' D.val : Set ↥W) ≤
         topologicalKrullDimAt ↥D₀ ⟨y, hD₀mem.2⟩
-      rw [← Subtype.preimage_coe_inter_self W D.1,
-        topologicalKrullDim_preimage_val W (D.1 ∩ W) Set.inter_subset_right]
+      rw [← Subtype.preimage_coe_inter_self W D.val,
+        topologicalKrullDim_preimage_val W (D.val ∩ W) Set.inter_subset_right]
       refine le_trans (topologicalKrullDim_le_of_subset ?_) ((hVdim D).trans ?_)
       · exact fun z hz => ⟨hz.1, Set.mem_iInter.1 hz.2.1 D⟩
-      · rw [← hlocval D.1 D.2.2, ← hlocval D₀ hD₀mem.2]
-        exact hD₀max D.1 D.2
+      · rw [← hlocval D.val D.property.2, ← hlocval D₀ hD₀mem.2]
+        exact hD₀max D.val D.property
   exact ⟨D₀, hD₀mem.1, hD₀mem.2, le_antisymm
     (topologicalKrullDimAt_le_of_isEmbedding Topology.IsEmbedding.subtypeVal _)
     (((topologicalKrullDimAt_isLeast Y y).2 ⟨W, hyW, hWopen, rfl⟩).trans hWbound)⟩
@@ -216,11 +217,11 @@ theorem closure_image_mem_irreducibleComponents_of_isOpen
     {D : Set N} (hD : D ∈ irreducibleComponents N) :
     closure (Subtype.val '' D) ∈ irreducibleComponents X := by
   have himg : IsIrreducible (Subtype.val '' D : Set X) :=
-    hD.1.image _ continuous_subtype_val.continuousOn
+    hD.1.image _ continuous_subtypeVal.continuousOn
   refine ⟨isIrreducible_iff_closure.mpr himg, fun Z hZ hsub => ?_⟩
   have hZN : (Z ∩ N).Nonempty := by
     obtain ⟨w, hw⟩ := hD.1.nonempty
-    exact ⟨(w : X), hsub (subset_closure ⟨w, hw, rfl⟩), w.2⟩
+    exact ⟨(w : X), hsub (subset_closure ⟨w, hw, rfl⟩), w.property⟩
   have hirrZN : IsIrreducible (Subtype.val ⁻¹' Z : Set N) := by
     have h₁ : IsIrreducible (Z ∩ N) := ⟨hZN, hZ.isPreirreducible.inter_of_isOpen hN⟩
     rw [← Subtype.preimage_coe_inter_self N Z]
@@ -243,7 +244,7 @@ theorem image_eq_inter_closure_image_of_mem_irreducibleComponents
   have hDclosed : IsClosed D := isClosed_of_mem_irreducibleComponents D hD
   refine Set.Subset.antisymm (fun z hz => ⟨subset_closure hz, ?_⟩) fun z hz => ?_
   · obtain ⟨w, -, rfl⟩ := hz
-    exact w.2
+    exact w.property
   · obtain ⟨hzcl, hzN⟩ := hz
     have hclmem : (⟨z, hzN⟩ : ↥N) ∈ closure D := by
       rw [mem_closure_iff]
@@ -269,9 +270,9 @@ theorem topologicalKrullDimAt_closure_image_eq_of_isOpen
     have hset : {z : ↥(closure (Subtype.val '' D)) | (z : X) ∈ (Subtype.val '' D : Set X)} =
         Subtype.val ⁻¹' N := by
       ext z
-      exact ⟨fun h => (himg.subset h).2, fun h => himg.symm.subset ⟨z.2, h⟩⟩
+      exact ⟨fun h => (himg.subset h).2, fun h => himg.symm.subset ⟨z.property, h⟩⟩
     rw [hset]
-    exact hN.preimage continuous_subtype_val
+    exact hN.preimage continuous_subtypeVal
   have hpt : (hN.isOpenEmbedding_subtypeVal.isEmbedding.homeomorphImage D) ⟨w, hwD⟩ =
       (⟨(w : X), ⟨w, hwD, rfl⟩⟩ : (Subtype.val '' D : Set X)) := Subtype.ext rfl
   calc topologicalKrullDimAt ↥(closure (Subtype.val '' D))

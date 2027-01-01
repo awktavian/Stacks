@@ -50,8 +50,8 @@ abbrev Surj (n : SimplexCategory) : Type := {σ : n ⟶ ⦋3⦌ // Epi σ}
 /-- There are no surjections `[n] ↠ [3]` for `n ≤ 2`. -/
 theorem isEmpty_surj {n : SimplexCategory} (hn : n.len ≤ 2) : IsEmpty (Surj n) :=
   ⟨fun σ => by
-    have := σ.2
-    have := SimplexCategory.len_le_of_epi σ.1
+    have := σ.property
+    have := SimplexCategory.len_le_of_epi σ.val
     change 3 ≤ n.len at this
     omega⟩
 
@@ -61,7 +61,7 @@ open Classical in
 noncomputable def pull {m n : SimplexCategory} (θ : m ⟶ n) :
     Option (Surj n) → Option (Surj m)
   | none => none
-  | some σ => if h : Epi (θ ≫ σ.1) then some ⟨θ ≫ σ.1, h⟩ else none
+  | some σ => if h : Epi (θ ≫ σ.val) then some ⟨θ ≫ σ.val, h⟩ else none
 
 /-- The structure map fixes the base point. -/
 theorem pull_none {m n : SimplexCategory} (θ : m ⟶ n) : pull θ none = none := rfl
@@ -71,9 +71,9 @@ theorem pull_id (n : SimplexCategory) : pull (𝟙 n) = id := by
   funext q
   rcases q with _ | σ
   · rfl
-  · have h : Epi (𝟙 n ≫ σ.1) := by rw [Category.id_comp]; exact σ.2
+  · have h : Epi (𝟙 n ≫ σ.val) := by rw [Category.id_comp]; exact σ.property
     simp only [pull, dite_eq_left h, id]
-    exact congrArg some (Subtype.ext (Category.id_comp σ.1))
+    exact congrArg some (Subtype.ext (Category.id_comp σ.val))
 
 /-- The structure maps are contravariantly functorial: `pull (θ ≫ θ') = pull θ ∘ pull θ'`. -/
 theorem pull_comp {l m n : SimplexCategory} (θ : l ⟶ m) (θ' : m ⟶ n) :
@@ -82,17 +82,17 @@ theorem pull_comp {l m n : SimplexCategory} (θ : l ⟶ m) (θ' : m ⟶ n) :
   rcases q with _ | σ
   · rfl
   · simp only [Function.comp, pull]
-    by_cases h : Epi ((θ ≫ θ') ≫ σ.1)
-    · have h' : Epi (θ' ≫ σ.1) := by
+    by_cases h : Epi ((θ ≫ θ') ≫ σ.val)
+    · have h' : Epi (θ' ≫ σ.val) := by
         rw [Category.assoc] at h
         exact epi_of_epi θ _
-      have h'' : Epi (θ ≫ θ' ≫ σ.1) := by rw [← Category.assoc]; exact h
+      have h'' : Epi (θ ≫ θ' ≫ σ.val) := by rw [← Category.assoc]; exact h
       rw [dite_eq_left h, dite_eq_left h']
       simp only [dite_eq_left h'']
-      exact congrArg some (Subtype.ext (Category.assoc θ θ' σ.1))
+      exact congrArg some (Subtype.ext (Category.assoc θ θ' σ.val))
     · rw [dite_eq_right h]
       split_ifs with h'
-      · have h'' : ¬ Epi (θ ≫ θ' ≫ σ.1) := by rw [← Category.assoc]; exact h
+      · have h'' : ¬ Epi (θ ≫ θ' ≫ σ.val) := by rw [← Category.assoc]; exact h
         simp only [dite_eq_right h'']
       · rfl
 
@@ -117,7 +117,7 @@ abbrev Ring (n : SimplexCategory) : Type := ringSub n
 
 /-- The ring map along a simplex map: precomposition with the structure map of `Δ[3] / ∂Δ[3]`. -/
 noncomputable def ringMap {m n : SimplexCategory} (θ : m ⟶ n) : Ring m →+* Ring n where
-  toFun x := ⟨(x.1.1, x.1.2 ∘ pull θ), x.2⟩
+  toFun x := ⟨(x.val.1, x.val.2 ∘ pull θ), x.property⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -125,13 +125,13 @@ noncomputable def ringMap {m n : SimplexCategory} (θ : m ⟶ n) : Ring m →+* 
 
 /-- The ring map along an identity is the identity. -/
 theorem ringMap_id (n : SimplexCategory) (x : Ring n) : ringMap (𝟙 n) x = x :=
-  Subtype.ext (Prod.ext rfl (by change x.1.2 ∘ pull (𝟙 n) = x.1.2; rw [pull_id]; rfl))
+  Subtype.ext (Prod.ext rfl (by change x.val.2 ∘ pull (𝟙 n) = x.val.2; rw [pull_id]; rfl))
 
 /-- The ring maps are functorial: `ringMap (θ ≫ θ') = ringMap θ' ∘ ringMap θ`. -/
 theorem ringMap_comp {l m n : SimplexCategory} (θ : l ⟶ m) (θ' : m ⟶ n) (x : Ring l) :
     ringMap (θ ≫ θ') x = ringMap θ' (ringMap θ x) :=
   Subtype.ext (Prod.ext rfl (by
-    change x.1.2 ∘ pull (θ ≫ θ') = (x.1.2 ∘ pull θ) ∘ pull θ'
+    change x.val.2 ∘ pull (θ ≫ θ') = (x.val.2 ∘ pull θ) ∘ pull θ'
     rw [pull_comp]; rfl))
 
 /-- **The cosimplicial ring of `Δ[3] / ∂Δ[3]`.** -/
@@ -150,10 +150,10 @@ theorem sphereRing_map_apply {m n : SimplexCategory} (θ : m ⟶ n) (x : Ring m)
 /-- If there are no surjections `[n] ↠ [3]`, an element of the ring of degree `n` is determined by
 its integer coordinate. -/
 private theorem ring_ext_of_isEmpty {n : SimplexCategory} [IsEmpty (Surj n)] {x y : Ring n}
-    (h : x.1.1 = y.1.1) : x = y := by
+    (h : x.val.1 = y.val.1) : x = y := by
   refine Subtype.ext (Prod.ext h (funext fun q => ?_))
   rcases q with _ | σ
-  · rw [x.2, y.2, h]
+  · rw [x.property, y.property, h]
   · exact isEmptyElim σ
 
 /-- **The rings of degree at most two are `ℤ`**: every ring map between them is bijective. -/
@@ -161,8 +161,8 @@ theorem bijective_ringMap {m n : SimplexCategory} (θ : m ⟶ n) (hm : m.len ≤
     (hn : n.len ≤ 2) : Function.Bijective (ringMap θ) := by
   have := isEmpty_surj hm
   have := isEmpty_surj hn
-  exact ⟨fun x y hxy => ring_ext_of_isEmpty (congrArg (fun z : Ring n => z.1.1) hxy),
-    fun y => ⟨⟨(y.1.1, fun _ => (y.1.1 : ZMod 2)), rfl⟩, ring_ext_of_isEmpty rfl⟩⟩
+  exact ⟨fun x y hxy => ring_ext_of_isEmpty (congrArg (fun z : Ring n => z.val.1) hxy),
+    fun y => ⟨⟨(y.val.1, fun _ => (y.val.1 : ZMod 2)), rfl⟩, ring_ext_of_isEmpty rfl⟩⟩
 
 /-- The ring maps between degrees at most two are flat. -/
 theorem flat_map {m n : SimplexCategory} (θ : m ⟶ n) (hm : m.len ≤ 2) (hn : n.len ≤ 2) :
@@ -175,7 +175,7 @@ theorem flat_map {m n : SimplexCategory} (θ : m ⟶ n) (hm : m.len ≤ 2) (hn :
 /-- **The ring of degree zero has no `2`-torsion.** -/
 theorem eq_zero_of_add_self_eq_zero {x : sphereRing.{u}.obj ⦋0⦌} (h : x + x = 0) : x = 0 := by
   have := isEmpty_surj (n := ⦋0⦌) (by decide)
-  have ha := congrArg (fun z : sphereRing.{u}.obj ⦋0⦌ => z.down.1.1) h
+  have ha := congrArg (fun z : sphereRing.{u}.obj ⦋0⦌ => z.down.val.1) h
   refine congrArg ULift.up (ring_ext_of_isEmpty ?_)
   change _ + _ = 0 at ha
   change _ = (0 : ℤ)
@@ -223,7 +223,7 @@ theorem top_mem : top.{u} ∈ augIdeal ⦋3⦌ := rfl
 /-- **The element `top` is nonzero.** -/
 theorem top_ne_zero : top.{u} ≠ 0 := by
   intro h
-  have := congrArg (fun z : sphereRing.{u}.obj ⦋3⦌ => z.down.1.2 (some surjId)) h
+  have := congrArg (fun z : sphereRing.{u}.obj ⦋3⦌ => z.down.val.2 (some surjId)) h
   change (if (some surjId : Option (Surj ⦋3⦌)) = some surjId then (1 : ZMod 2) else 0) = 0 at this
   simp at this
 

@@ -271,7 +271,7 @@ lemma natural_commutes_appLE {R A : CommRingCat.{u}} (f : R ⟶ A)
   intro x hx
   obtain ⟨_, ⟨_, ⟨r, rfl⟩, rfl⟩, hxr, hr⟩ :=
     isBasis_specBasicOpen.exists_subset_of_mem_open
-      (show PrimeSpectrum.comap f.hom x ∈ V from e hx) V.2
+      (show PrimeSpectrum.comap f.hom x ∈ V from e hx) V.is_open'
   let W' := W ⊓ Spec.map f ⁻¹ᵁ specBasicOpen r
   have hW : W' ≤ W := inf_le_left
   have he : W' ≤ Spec.map f ⁻¹ᵁ specBasicOpen r := inf_le_right
@@ -279,7 +279,7 @@ lemma natural_commutes_appLE {R A : CommRingCat.{u}} (f : R ⟶ A)
   refine ⟨W', hW, hxW, ?_⟩
   let a' : Γ(Spec R, specBasicOpen r) := (Spec R).presheaf.map (homOfLE hr).op a
   obtain ⟨⟨b, t⟩, ht⟩ := IsLocalization.surj (Submonoid.powers r) a'
-  obtain ⟨n, hn⟩ := t.2
+  obtain ⟨n, hn⟩ := t.property
   have hreg : Function.Injective fun y : Γ(G, W') => (f t : A) • y := by
     rw [← hn, map_pow]
     exact (Scheme.Modules.isSMulRegular_of_le_basicOpen (M := G)
@@ -451,7 +451,7 @@ open contained in `specBasicOpen f`. -/
 private theorem smul_injective_powers_of_le {A : CommRingCat.{u}} (G : (Spec A).Modules)
     {f g : A} (hfg : specBasicOpen g ≤ specBasicOpen f) (s : Submonoid.powers f) :
     Function.Injective fun x : Γ(G, specBasicOpen g) => (s : A) • x := by
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   rw [← hn]
   exact (Scheme.Modules.isSMulRegular_of_le_basicOpen (M := G) hfg).pow n
 
@@ -487,8 +487,8 @@ lemma basicExtension_naturality
     (hD : D.IsDifferentialOperatorOfOrderLE A k) (f g : A)
     (hfg : specBasicOpen g ≤ specBasicOpen f)
     (x : Γ(F, specBasicOpen f)) :
-    (basicExtension F G k D hD g).1 (F.presheaf.map (homOfLE hfg).op x) =
-      G.presheaf.map (homOfLE hfg).op ((basicExtension F G k D hD f).1 x) := by
+    (basicExtension F G k D hD g).val (F.presheaf.map (homOfLE hfg).op x) =
+      G.presheaf.map (homOfLE hfg).op ((basicExtension F G k D hD f).val x) := by
   let fm : Γ(F, ⊤) →ₗ[A] Γ(F, specBasicOpen f) :=
     ((modulesSpecToSheaf.obj F).obj.map (homOfLE le_top).op).hom
   have : IsLocalizedModule.Away f fm := isLocalizedModule_away_restrict_top F f
@@ -497,17 +497,17 @@ lemma basicExtension_naturality
   let gr : Γ(G, specBasicOpen f) →ₗ[A] Γ(G, specBasicOpen g) :=
     ((modulesSpecToSheaf.obj G).obj.map (homOfLE hfg).op).hom
   have he := order_ext_localized (Submonoid.powers f) fm (smul_injective_powers_of_le G hfg)
-    (order_precomp (order_restrict (S := A) (basicExtension F G k D hD g).2.1) fr)
-    (order_postcomp (order_restrict (S := A) (basicExtension F G k D hD f).2.1) gr) ?_
+    (order_precomp (order_restrict (S := A) (basicExtension F G k D hD g).property.1) fr)
+    (order_postcomp (order_restrict (S := A) (basicExtension F G k D hD f).property.1) gr) ?_
   · exact LinearMap.congr_fun he x
   · intro m
-    change (basicExtension F G k D hD g).1
+    change (basicExtension F G k D hD g).val
         (F.presheaf.map (homOfLE hfg).op (F.presheaf.map (homOfLE le_top).op m)) =
       G.presheaf.map (homOfLE hfg).op
-        ((basicExtension F G k D hD f).1 (F.presheaf.map (homOfLE le_top).op m))
-    rw [(basicExtension F G k D hD f).2.2]
+        ((basicExtension F G k D hD f).val (F.presheaf.map (homOfLE le_top).op m))
+    rw [(basicExtension F G k D hD f).property.2]
     simp only [← Functor.map_comp_apply]
-    exact (basicExtension F G k D hD g).2.2 m
+    exact (basicExtension F G k D hD g).property.2 m
 
 /-- For quasi-coherent `F` on `Spec A`, the morphism of presheaves of abelian groups `F ⟶ G`
 whose component over each basic open `specBasicOpen f` is `basicExtension F G k D hD f`. -/
@@ -517,7 +517,7 @@ noncomputable def extendAdditive
     (hD : D.IsDifferentialOperatorOfOrderLE A k) : F.presheaf ⟶ G.presheaf :=
   TopCat.Sheaf.restrictHomEquivHom F.presheaf ((SheafOfModules.toSheaf _).obj G)
     isBasis_specBasicOpen
-    { app f := AddCommGrpCat.ofHom (basicExtension F G k D hD f.unop).1.toAddMonoidHom
+    { app f := AddCommGrpCat.ofHom (basicExtension F G k D hD f.unop).val.toAddMonoidHom
       naturality f g i := by
         ext x
         exact basicExtension_naturality F G k D hD f.unop g.unop i.unop.hom.le x }
@@ -529,11 +529,11 @@ lemma extendAdditive_basic
     (hD : D.IsDifferentialOperatorOfOrderLE A k) (f : A)
     (x : Γ(F, specBasicOpen f)) :
     (extendAdditive F G k D hD).app (.op (specBasicOpen f)) x =
-      (basicExtension F G k D hD f).1 x := by
+      (basicExtension F G k D hD f).val x := by
   let e := TopCat.Sheaf.restrictHomEquivHom F.presheaf ((SheafOfModules.toSheaf _).obj G)
     isBasis_specBasicOpen
   have h := e.symm_apply_apply
-    { app f := AddCommGrpCat.ofHom (basicExtension F G k D hD f.unop).1.toAddMonoidHom
+    { app f := AddCommGrpCat.ofHom (basicExtension F G k D hD f.unop).val.toAddMonoidHom
       naturality f g i := by
         ext x
         exact basicExtension_naturality F G k D hD f.unop g.unop i.unop.hom.le x }
@@ -553,7 +553,7 @@ lemma extendAdditive_top
   refine ⟨_, hf, hpf, ?_⟩
   exact (congrArg (fun a => a.hom x) ((extendAdditive F G k D hD).naturality
     (homOfLE hf).op)).symm.trans ((extendAdditive_basic F G k D hD f _).trans
-    ((basicExtension F G k D hD f).2.2 x))
+    ((basicExtension F G k D hD f).property.2 x))
 
 /-- For quasi-coherent `F` on `Spec A`, two morphisms of presheaves `F ⟶ G` whose components
 over every basic open are differential operators of order at most `k` over `A` are equal if
@@ -660,7 +660,7 @@ lemma rawOrder_of_basic {X : TopCat.{u}} {O : TopCat.Sheaf RingCat.{u} X}
     apply TopCat.Presheaf.IsSheaf.section_ext (F := G.val.presheaf) G.isSheaf
     intro p hp
     obtain ⟨_, ⟨_, ⟨f, rfl⟩, rfl⟩, hpf, hf⟩ :=
-      hB.exists_subset_of_mem_open hp Y.left.2
+      hB.exists_subset_of_mem_open hp Y.left.is_open'
     refine ⟨_, hf, hpf, ?_⟩
     let Z : Over U := Over.mk (homOfLE (hf.trans Y.hom.le))
     let i : Z ⟶ Y := Over.homMk (homOfLE hf)
@@ -746,13 +746,13 @@ lemma extendAdditive_order
     (natural_raw _ U) (fun f hf => ?_) (Over.mk (𝟙 U))
   have he :
       ((extendAdditive F G k D hD).app (.op (specBasicOpen f))).hom.toIntLinearMap =
-        (basicExtension F G k D hD f).1 := by
+        (basicExtension F G k D hD f).val := by
     ext x
     exact extendAdditive_basic F G k D hD f x
   change ((extendAdditive F G k D hD).app (.op (specBasicOpen f))).hom.toIntLinearMap
     |>.IsDifferentialOperatorOfOrderLE Γ(Spec A, specBasicOpen f) k
   rw [he]
-  exact (basicExtension F G k D hD f).2.1
+  exact (basicExtension F G k D hD f).property.1
 
 /-- If its restrictions to every open are `O`-linear through `φ`, then `extendAdditive` is a
 global differential operator of order at most `k` relative to `φ`. -/
@@ -806,22 +806,22 @@ lemma basicExtension_smul
     (hD : D.IsDifferentialOperatorOfOrderLE A k) (a : A)
     (ha : ∀ x, D (a • x) = a • D x) (f : A)
     (x : Γ(F, specBasicOpen f)) :
-    (basicExtension F G k D hD f).1 (a • x) = a • (basicExtension F G k D hD f).1 x := by
+    (basicExtension F G k D hD f).val (a • x) = a • (basicExtension F G k D hD f).val x := by
   let fm : Γ(F, ⊤) →ₗ[A] Γ(F, specBasicOpen f) :=
     ((modulesSpecToSheaf.obj F).obj.map (homOfLE le_top).op).hom
   have : IsLocalizedModule.Away f fm := isLocalizedModule_away_restrict_top F f
-  have hE := order_restrict (S := A) (basicExtension F G k D hD f).2.1
+  have hE := order_restrict (S := A) (basicExtension F G k D hD f).property.1
   have he := order_ext_localized (Submonoid.powers f) fm (smul_injective_powers_of_le G le_rfl)
     (order_precomp hE (Algebra.lsmul A A Γ(F, specBasicOpen f) a))
     (order_postcomp hE (Algebra.lsmul A A Γ(G, specBasicOpen f) a)) ?_
   · exact LinearMap.congr_fun he x
   · intro m
-    change (basicExtension F G k D hD f).1 (a • fm m) =
-      a • (basicExtension F G k D hD f).1 (fm m)
+    change (basicExtension F G k D hD f).val (a • fm m) =
+      a • (basicExtension F G k D hD f).val (fm m)
     rw [← fm.map_smul]
-    change (basicExtension F G k D hD f).1 (F.presheaf.map (homOfLE le_top).op (a • m)) =
-      a • (basicExtension F G k D hD f).1 (F.presheaf.map (homOfLE le_top).op m)
-    rw [(basicExtension F G k D hD f).2.2, (basicExtension F G k D hD f).2.2, ha]
+    change (basicExtension F G k D hD f).val (F.presheaf.map (homOfLE le_top).op (a • m)) =
+      a • (basicExtension F G k D hD f).val (F.presheaf.map (homOfLE le_top).op m)
+    rw [(basicExtension F G k D hD f).property.2, (basicExtension F G k D hD f).property.2, ha]
     exact Scheme.Modules.map_smul_Spec _ _ _
 
 /-- If `D` commutes with multiplication by `a : A`, so does every component of
@@ -836,7 +836,7 @@ lemma extendAdditive_smul
   apply TopCat.Presheaf.IsSheaf.section_ext G.isSheaf
   intro p hp
   obtain ⟨_, ⟨_, ⟨f, rfl⟩, rfl⟩, hpf, hf⟩ :=
-    isBasis_specBasicOpen.exists_subset_of_mem_open hp U.2
+    isBasis_specBasicOpen.exists_subset_of_mem_open hp U.is_open'
   refine ⟨_, hf, hpf, ?_⟩
   have hn (t : Γ(F, U)) := congrArg (fun b => b.hom t)
     ((extendAdditive F G k D hD).naturality (homOfLE hf).op)
@@ -884,9 +884,9 @@ noncomputable def sectionwiseDiffOpEquiv
     {D : F.presheaf ⟶ G.presheaf // ∀ U : (Spec A).Opens,
       (D.app (.op U)).hom.toIntLinearMap.IsDifferentialOperatorOfOrderLE Γ(Spec A, U) k} ≃
     {D : Γ(F, ⊤) →ₗ[ℤ] Γ(G, ⊤) // D.IsDifferentialOperatorOfOrderLE A k} where
-  toFun D := ⟨(D.1.app (.op ⊤)).hom.toIntLinearMap,
-    order_restrict (S := A) (T := Γ(Spec A, ⊤)) (D.2 ⊤)⟩
-  invFun D := ⟨extendAdditive F G k D.1 D.2, extendAdditive_order F G k D.1 D.2⟩
+  toFun D := ⟨(D.val.app (.op ⊤)).hom.toIntLinearMap,
+    order_restrict (S := A) (T := Γ(Spec A, ⊤)) (D.property ⊤)⟩
+  invFun D := ⟨extendAdditive F G k D.val D.property, extendAdditive_order F G k D.val D.property⟩
   left_inv D := by
     apply Subtype.ext
     apply additiveHom_ext k
@@ -894,7 +894,7 @@ noncomputable def sectionwiseDiffOpEquiv
       exact order_restrict (S := A) (T := Γ(Spec A, specBasicOpen f))
         (extendAdditive_order F G k _ _ _)
     · intro f
-      exact order_restrict (S := A) (T := Γ(Spec A, specBasicOpen f)) (D.2 _)
+      exact order_restrict (S := A) (T := Γ(Spec A, specBasicOpen f)) (D.property _)
     · ext x
       exact extendAdditive_top F G k _ _ x
   right_inv D := by
@@ -1025,7 +1025,7 @@ noncomputable def affineGlobalDiffOpEquiv
             (Spec.map (CommRingCat.ofHom (algebraMap R A)))) k D} ≃
         {D : Γ(F, ⊤) →ₗ[R] Γ(G, ⊤) //
           D.IsDifferentialOperatorOfOrderLE A k} //
-      ∀ D x, (e D).1 x = D.1 (.op ⊤) x} := by
+      ∀ D x, (e D).val x = D.val (.op ⊤) x} := by
   letI _modAF : Module A Γ(F, ⊤) :=
     Module.compHom _ (Scheme.ΓSpecIso (.of A)).inv.hom
   letI _modAG : Module A Γ(G, ⊤) :=
@@ -1056,14 +1056,15 @@ noncomputable def affineGlobalDiffOpEquiv
     exact extendAdditive_smul F G k D.toAddMonoidHom.toIntLinearMap
       ((order_toInt_iff (S := A) D k).mpr hD) (algebraMap R A r) (fun x => D.map_smul r x) W x
   refine ⟨{
-    toFun := fun D => ⟨forwardMap D.1 D.2, forward_order D.1 D.2⟩
-    invFun := fun D => ⟨fun V => ((inverseMap D.1 D.2).app V).hom, inverse_order D.1 D.2⟩
+    toFun := fun D => ⟨forwardMap D.val D.property, forward_order D.val D.property⟩
+    invFun := fun D => ⟨fun V => ((inverseMap D.val D.property).app V).hom,
+        inverse_order D.val D.property⟩
     left_inv := ?_
     right_inv := ?_ }, fun D x => rfl⟩
   · intro D
     apply Subtype.ext
     apply globalDiffOp_ext φ
-      (inverse_order (forwardMap D.1 D.2) (forward_order D.1 D.2)) D.2
+      (inverse_order (forwardMap D.val D.property) (forward_order D.val D.property)) D.property
     ext x
     exact extendAdditive_top F G k _ _ x
   · intro D
@@ -1095,7 +1096,7 @@ noncomputable def globalDiffOpEquiv
             (Spec.map (CommRingCat.ofHom (algebraMap R A)))) k D} ≃
         {D : Γ(F, ⊤) →ₗ[R] Γ(G, ⊤) //
           D.IsDifferentialOperatorOfOrderLE A k} //
-      ∀ D x, (e D).1 x = D.1 (.op ⊤) x} :=
+      ∀ D x, (e D).val x = D.val (.op ⊤) x} :=
   affineGlobalDiffOpEquiv F G k
 
 end

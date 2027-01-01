@@ -68,15 +68,15 @@ form `pr_{X,*}(α · X × t - α · X × ∞)` for a `(k + 1)`-cycle `α` on `X 
 which is contained in either the section at `t` or the section at infinity. -/
 def IsPointInfinityFibreIntersectionDifference (β : CycleGroup C p k) : Prop :=
   ∃ (α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1))
-    (hT : ∀ x ∈ Function.support α.1,
+    (hT : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p t))
-    (hInf : ∀ x ∈ Function.support α.1,
+    (hInf : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (infinitySection p)),
     β =
       properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
           (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
           ⟨torFormulaCycleIntersectionProduct C
-              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
+              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
               (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                 (Classical.decEq _) _ ((pointSection p t) (genericPoint X)) (1 : ℤ)),
             torFormulaCycleIntersectionProduct_pointSection_mem_cyclesOfDimension C p Kf hC hY k
@@ -84,7 +84,7 @@ def IsPointInfinityFibreIntersectionDifference (β : CycleGroup C p k) : Prop :=
         properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
           (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
           ⟨torFormulaCycleIntersectionProduct C
-              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
+              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
               (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                 (Classical.decEq _) _ ((infinitySection p) (genericPoint X)) (1 : ℤ)),
             torFormulaCycleIntersectionProduct_infinitySection_mem_cyclesOfDimension C p Kf hC hY
@@ -99,15 +99,15 @@ private theorem properPushforward_torFormulaCycleIntersectionProduct_add
     properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
-          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k (α₁ + α₂).1 s, m⟩ =
+          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k (α₁ + α₂).val s, m⟩ =
       properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
-          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α₁.1 s, m₁⟩ +
+          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α₁.val s, m₁⟩ +
       properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
-          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α₂.1 s, m₂⟩ := by
+          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α₂.val s, m₂⟩ := by
   rw [← properPushforward_add]
   exact congrArg _ (Subtype.ext (cycleIntersectionProduct_add_left _
     (finite_support_of_compactSpace _) (finite_support_of_compactSpace _)
@@ -122,14 +122,14 @@ private theorem properPushforward_torFormulaCycleIntersectionProduct_neg
     properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
-          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k (-α).1 s, m⟩ =
+          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k (-α).val s, m⟩ =
       -properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
-          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1 s, m₁⟩ := by
+          (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val s, m₁⟩ := by
   rw [← properPushforward_neg]
   refine congrArg _ (Subtype.ext (eq_neg_of_add_eq_zero_left ?_))
-  change cycleIntersectionProduct _ (-α).1 s + cycleIntersectionProduct _ α.1 s = 0
+  change cycleIntersectionProduct _ (-α).val s + cycleIntersectionProduct _ α.val s = 0
   rw [← cycleIntersectionProduct_add_left _ (finite_support_of_compactSpace _)
     (finite_support_of_compactSpace _) (finite_support_of_compactSpace _)]
   simp
@@ -141,7 +141,7 @@ private theorem properPushforward_torFormulaCycleIntersectionProduct_zero
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
         ⟨torFormulaCycleIntersectionProduct C
           (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k
-          (0 : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1)).1 s,
+          (0 : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1)).val s,
           m⟩ = 0 := by
   rw [← properPushforward_zero C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
     (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k]
@@ -166,8 +166,8 @@ theorem isPointInfinityFibreIntersectionDifference_add {β γ : CycleGroup C p k
   obtain ⟨α₂, hT₂, hInf₂, rfl⟩ := hγ
   have : CompactSpace (projectiveLineProduct p) :=
     compactSpace_projectiveLineProduct Kf C hC p
-  have hsupp : ∀ z ∈ Function.support (α₁ + α₂).1,
-      z ∈ Function.support α₁.1 ∨ z ∈ Function.support α₂.1 :=
+  have hsupp : ∀ z ∈ Function.support (α₁ + α₂).val,
+      z ∈ Function.support α₁.val ∨ z ∈ Function.support α₂.val :=
     fun z hz => Function.support_add _ _ hz
   refine ⟨α₁ + α₂, fun z hz => (hsupp z hz).elim (hT₁ z) (hT₂ z),
     fun z hz => (hsupp z hz).elim (hInf₁ z) (hInf₂ z), ?_⟩
@@ -192,7 +192,7 @@ theorem isPointInfinityFibreIntersectionDifference_neg {β : CycleGroup C p k}
   obtain ⟨α, hTα, hInfα, rfl⟩ := hβ
   have : CompactSpace (projectiveLineProduct p) :=
     compactSpace_projectiveLineProduct Kf C hC p
-  have hsupp : ∀ z ∈ Function.support (-α).1, z ∈ Function.support α.1 :=
+  have hsupp : ∀ z ∈ Function.support (-α).val, z ∈ Function.support α.val :=
     fun z hz => by simpa using hz
   refine ⟨-α, fun z hz => hTα z (hsupp z hz), fun z hz => hInfα z (hsupp z hz), ?_⟩
   rw [properPushforward_torFormulaCycleIntersectionProduct_neg,
@@ -242,20 +242,20 @@ theorem isPointInfinityFibreIntersectionDifference_of_mem_pointInfinityFibreDiff
     exact hwdim
   obtain ⟨α, hαdef⟩ : ∃ a : CycleGroup C
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1),
-      a.1 = @Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
+      a.val = @Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
         (Classical.decEq _) _ (W.subschemeι (genericPoint W.subscheme)) (1 : ℤ) :=
     ⟨⟨_, hmemsingle⟩, rfl⟩
-  have hsupp : ∀ z ∈ Function.support α.1, z = W.subschemeι (genericPoint W.subscheme) := by
+  have hsupp : ∀ z ∈ Function.support α.val, z = W.subschemeι (genericPoint W.subscheme) := by
     intro z hz
     rw [hαdef] at hz
     by_contra hne
     exact hz (by simp [Function.locallyFinsuppWithin.single_apply, hne])
-  have hT'' : ∀ x ∈ Function.support α.1,
+  have hT'' : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p t) := by
     intro z hz
     rw [hsupp z hz]
     exact hTw
-  have hInf'' : ∀ x ∈ Function.support α.1,
+  have hInf'' : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (infinitySection p) := by
     intro z hz
     rw [hsupp z hz]
@@ -268,7 +268,7 @@ theorem isPointInfinityFibreIntersectionDifference_of_mem_pointInfinityFibreDiff
     hY k α hInf''
   have hprod : ∀ (y : projectiveLineProduct p),
       cycleIntersectionProduct (torFormulaSubvarietyProductTotal C
-            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) α.1
+            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) α.val
           (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
             (Classical.decEq _) _ y (1 : ℤ)) =
         torFormulaSubvarietyProductTotal C

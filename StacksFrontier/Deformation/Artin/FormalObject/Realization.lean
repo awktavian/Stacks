@@ -191,7 +191,7 @@ theorem truncationOverIso_hom_restrictionToBase {A A' : FormalBase S}
   apply B.inclusion.map_injective
   rw [Over.comp_left, Over.comp_left, Functor.map_comp, Functor.map_comp, Over.eqToHom_left,
     eqToHom_map]
-  show Spec.map (CommRingCat.ofHom (adicTruncationEquiv (baseRingEquiv B S hS h) n).toRingHom) ≫
+  change Spec.map (CommRingCat.ofHom (adicTruncationEquiv (baseRingEquiv B S hS h) n).toRingHom) ≫
       adicThickeningι A'.R (maximalIdeal A'.R) n =
     adicThickeningι A.R (maximalIdeal A.R) n ≫ _
   rw [specMap_adicTruncationEquiv_comp_ι, specMap_baseRingEquiv]
@@ -267,7 +267,7 @@ isomorphic to `ξ`. -/
 theorem Realization.nonempty_approximationIso (hp : p.IsFiberedInGroupoids) {x : F}
     {hx : p.obj x = baseOver B S hS ξ.base hA} (R : Realization ξ hA x hx) :
     Nonempty ((approximationFunctor B S hS p hp).obj R.completeLocalObject ≅ ξ) := by
-  obtain ⟨r', hbase, -, hr', -, hsch⟩ := (approximationFunctorData B S hS p hp).2
+  obtain ⟨r', hbase, -, hr', -, hsch⟩ := (approximationFunctorData B S hS p hp).property
   obtain ⟨I, -⟩ := nonempty_iso_of_realization_aux hp R _ _ _
     (chosenBase_eq B S hS p R.completeLocalObject.obj) (hbase _) (r' _) (hr' _) (hsch _)
   exact ⟨I⟩
@@ -299,7 +299,7 @@ theorem Realization.exists_hom (hp : p.IsFiberedInGroupoids)
     ∃ m : x ⟶ x', (∀ n, R.r n ≫ m = ψ.app n ≫ R'.r n) ∧
       ∀ a, ψ.IsBaseMap a →
         (BigFppfOver.toScheme B S hS).map (eqToHom hx.symm ≫ p.map m ≫ eqToHom hx') = a := by
-  obtain ⟨r', hbase, -, hr', hnat, hsch⟩ := (approximationFunctorData B S hS p hp).2
+  obtain ⟨r', hbase, -, hr', hnat, hsch⟩ := (approximationFunctorData B S hS p hp).property
   obtain ⟨I, hI⟩ := nonempty_iso_of_realization_aux hp R _ _ _
     (chosenBase_eq B S hS p R.completeLocalObject.obj) (hbase _) (r' _) (hr' _) (hsch _)
   obtain ⟨I', hI'⟩ := nonempty_iso_of_realization_aux hp R' _ _ _
@@ -312,31 +312,31 @@ theorem Realization.exists_hom (hp : p.IsFiberedInGroupoids)
   have hinv' : ∀ n, I'.inv.app n ≫ r' R'.completeLocalObject n = R'.r n :=
     inv_app_comp_eq hI'
   have hinv : ∀ n, I.inv.app n ≫ r' R.completeLocalObject n = R.r n := inv_app_comp_eq hI
-  have hcomp : ∀ n, R.r n ≫ mt.1.1 = ψ.app n ≫ R'.r n := by
+  have hcomp : ∀ n, R.r n ≫ mt.hom.hom = ψ.app n ≫ R'.r n := by
     intro n
-    have e1 : R.r n ≫ mt.1.1 = I.inv.app n ≫ (r' _ n ≫ mt.1.1) :=
-      (congrArg (fun g => g ≫ mt.1.1) (hinv n).symm).trans (Category.assoc _ _ _)
-    have e2 : r' R.completeLocalObject n ≫ mt.1.1 =
+    have e1 : R.r n ≫ mt.hom.hom = I.inv.app n ≫ (r' _ n ≫ mt.hom.hom) :=
+      (congrArg (fun g => g ≫ mt.hom.hom) (hinv n).symm).trans (Category.assoc _ _ _)
+    have e2 : r' R.completeLocalObject n ≫ mt.hom.hom =
         (I.hom.app n ≫ ψ.app n ≫ I'.inv.app n) ≫ r' R'.completeLocalObject n :=
       (hnat _ _ mt n).symm.trans (congrArg (fun g => Hom.app g n ≫ r' _ n) hmt)
     rw [e1, e2]
     simp only [Category.assoc]
     rw [hinv' n, ← Category.assoc, hII n, Category.id_comp]
     rfl
-  refine ⟨mt.1.1, hcomp, fun a ha => ?_⟩
+  refine ⟨mt.hom.hom, hcomp, fun a ha => ?_⟩
   let := ξ.base.complete
   apply hom_ext_of_adicThickening
   intro n
-  have h : p.map (R.r n) ≫ p.map mt.1.1 = p.map (ψ.app n) ≫ p.map (R'.r n) :=
+  have h : p.map (R.r n) ≫ p.map mt.hom.hom = p.map (ψ.app n) ≫ p.map (R'.r n) :=
     (p.map_comp _ _).symm.trans ((congrArg p.map (hcomp n)).trans (p.map_comp _ _))
   rw [R.map_eq, R'.map_eq] at h
   have key : restrictionToBase B S hS ξ.base hA ξ.contains n ≫
-      (eqToHom hx.symm ≫ p.map mt.1.1 ≫ eqToHom hx') =
+      (eqToHom hx.symm ≫ p.map mt.hom.hom ≫ eqToHom hx') =
       (eqToHom (ξ.level_eq n).symm ≫ p.map (ψ.app n) ≫ eqToHom (ξ'.level_eq n)) ≫
         restrictionToBase B S hS ξ'.base hA' ξ'.contains n := by
     calc _ = eqToHom (ξ.level_eq n).symm ≫ ((eqToHom (ξ.level_eq n) ≫
             restrictionToBase B S hS ξ.base hA ξ.contains n ≫ eqToHom hx.symm) ≫
-            p.map mt.1.1) ≫ eqToHom hx' := by simp
+            p.map mt.hom.hom) ≫ eqToHom hx' := by simp
       _ = eqToHom (ξ.level_eq n).symm ≫ (p.map (ψ.app n) ≫ eqToHom (ξ'.level_eq n) ≫
             restrictionToBase B S hS ξ'.base hA' ξ'.contains n ≫ eqToHom hx'.symm) ≫
             eqToHom hx' :=
@@ -415,7 +415,7 @@ theorem exists_realization_of_isEffective (hp : p.IsFiberedInGroupoids)
     (heff : IsEffective B S hS p hp ξ) :
     ∃ (x : F) (hx : p.obj x = baseOver B S hS ξ.base hA), Nonempty (Realization ξ hA x hx) := by
   obtain ⟨z, ⟨e⟩⟩ := heff
-  obtain ⟨r', hbase, -, hr', -, hsch⟩ := (approximationFunctorData B S hS p hp).2
+  obtain ⟨r', hbase, -, hr', -, hsch⟩ := (approximationFunctorData B S hS p hp).property
   exact exists_realization_aux hp _ _ _ _ (chosenBase_eq B S hS p z.obj) (hbase z) (r' z)
     (hr' z) (hsch z) e
 

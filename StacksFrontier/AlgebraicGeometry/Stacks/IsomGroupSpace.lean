@@ -164,7 +164,7 @@ abbrev isomSpace (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (x y : 𝒳.val.p.Fiber U) :
-    (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u :=
+    (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u :=
   letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   (Over.iteratedSliceBackward U).op ⋙ 𝒳.val.p.isomPresheaf x y
 
@@ -175,7 +175,7 @@ space. -/
 abbrev siteTerminalSpace (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS) :=
-  yoneda.obj (⊤_ (BigFppfOver B U.left.1 U.left.2))
+  yoneda.obj (⊤_ (BigFppfOver B U.left.obj U.left.property))
 
 /-- `AlgebraicGeometry.Stack.siteTerminalSpace` is a final object of the category of presheaves
 on the big fppf site of `U`: it is represented by the terminal object of that site, and the
@@ -185,21 +185,21 @@ noncomputable def isTerminal_siteTerminalSpace (B : BigFppfSite.{u})
     (U : BigFppfOver B S hS) :
     Limits.IsTerminal (siteTerminalSpace B S hS U) := by
   change Limits.IsTerminal
-    (yoneda.obj (⊤_ (BigFppfOver B U.left.1 U.left.2)))
+    (yoneda.obj (⊤_ (BigFppfOver B U.left.obj U.left.property)))
   have hT : Limits.IsTerminal
-      (⊤_ (BigFppfOver B U.left.1 U.left.2)) := Limits.terminalIsTerminal
+      (⊤_ (BigFppfOver B U.left.obj U.left.property)) := Limits.terminalIsTerminal
   apply CategoryTheory.Functor.isTerminal
   intro V
-  change Limits.IsTerminal (V.unop ⟶ ⊤_ (BigFppfOver B U.left.1 U.left.2))
+  change Limits.IsTerminal (V.unop ⟶ ⊤_ (BigFppfOver B U.left.obj U.left.property))
   let hV : ∀ (Y : Type u), Y ⟶ (V.unop ⟶
-      ⊤_ (BigFppfOver B U.left.1 U.left.2)) :=
+      ⊤_ (BigFppfOver B U.left.obj U.left.property)) :=
     fun Y => TypeCat.ofHom (fun _ : Y => hT.from V.unop)
   refine Limits.IsTerminal.ofUniqueHom
     hV ?_
   intro X f
   ext x
   exact congrArg (fun g : V.unop ⟶
-      ⊤_ (BigFppfOver B U.left.1 U.left.2) => g.left.hom)
+      ⊤_ (BigFppfOver B U.left.obj U.left.property) => g.left.hom)
     (hT.hom_ext ((ConcreteCategory.hom f).toFun x) (hT.from V.unop))
 
 /-- The group law of `Isom_𝒳(y, y)`: reverse categorical composition of local automorphisms,
@@ -211,12 +211,12 @@ noncomputable def isomSpaceComp (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ)
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ)
     (a b : (isomSpace B S hS 𝒳 U y y).obj V) :
     (isomSpace B S hS 𝒳 U y y).obj V :=
-  ⟨b.1 ≫ a.1, by
-    change IsIso (b.1 ≫ a.1)
-    exact IsIso.comp_isIso' b.2 a.2⟩
+  ⟨b.val ≫ a.val, by
+    change IsIso (b.val ≫ a.val)
+    exact IsIso.comp_isIso' b.property a.property⟩
 
 /-- The action of `Isom_𝒳(y, y)` on `Isom_𝒳(x, y)`: postcomposition of a local isomorphism
 `x ⟶ y` by a local automorphism of `y`. -/
@@ -226,13 +226,13 @@ noncomputable def isomSpaceSmul (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (x y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ)
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ)
     (p : (isomSpace B S hS 𝒳 U x y).obj V)
     (g : (isomSpace B S hS 𝒳 U y y).obj V) :
     (isomSpace B S hS 𝒳 U x y).obj V :=
-  ⟨p.1 ≫ g.1, by
-    change IsIso (p.1 ≫ g.1)
-    exact IsIso.comp_isIso' p.2 g.2⟩
+  ⟨p.val ≫ g.val, by
+    change IsIso (p.val ≫ g.val)
+    exact IsIso.comp_isIso' p.property g.property⟩
 
 private lemma isIso_isomSpace_coe (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
@@ -240,13 +240,13 @@ private lemma isIso_isomSpace_coe (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
-    (a : (isomSpace B S hS 𝒳 U y y).obj V) → IsIso a.1 := by
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
+    (a : (isomSpace B S hS 𝒳 U y y).obj V) → IsIso a.val := by
   let : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   intro a
-  have hmem := a.2
-  change a.1 ∈ (𝒳.val.p.isomSubpresheaf y y).obj _ at hmem
-  exact (Functor.mem_isomSubpresheaf_obj (p := 𝒳.val.p) (U := U) y y a.1).mp hmem
+  have hmem := a.property
+  change a.val ∈ (𝒳.val.p.isomSubpresheaf y y).obj _ at hmem
+  exact (Functor.mem_isomSubpresheaf_obj (p := 𝒳.val.p) (U := U) y y a.val).mp hmem
 
 private def isomSpaceSelfEquivAut (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
@@ -255,22 +255,22 @@ private def isomSpaceSelfEquivAut (B : BigFppfSite.{u})
     [𝒳.val.p.IsPreFibered]
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
     (isomSpace B S hS 𝒳 U y y).obj V ≃
       Aut (𝒳.val.p.pullbackFiber y ((Over.iteratedSliceBackward U).obj V.unop).hom) := by
   letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   letI : 𝒳.val.p.IsPreFibered := 𝒳.isFiberedInGroupoids.isFibered.toIsPreFibered
   exact
     { toFun := fun a => by
-        letI : IsIso a.1 := isIso_isomSpace_coe B S hS 𝒳 U y V a
-        exact asIso a.1
+        letI : IsIso a.val := isIso_isomSpace_coe B S hS 𝒳 U y V a
+        exact .of (asIso a.val)
       invFun := fun a => by
-        letI : IsIso a.hom := Iso.isIso_hom a
-        exact ⟨a.hom,
-          (Functor.mem_isomSubpresheaf_obj (p := 𝒳.val.p) (U := U) y y a.hom).2
+        letI : IsIso a.asIso.hom := Iso.isIso_hom a.asIso
+        exact ⟨a.asIso.hom,
+          (Functor.mem_isomSubpresheaf_obj (p := 𝒳.val.p) (U := U) y y a.asIso.hom).2
             (by infer_instance)⟩
       left_inv := fun a => Subtype.ext rfl
-      right_inv := fun a => Aut.ext rfl }
+      right_inv := fun a => Aut.ext (Iso.ext rfl) }
 
 private abbrev isomSpaceSelfGroup (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
@@ -279,7 +279,7 @@ private abbrev isomSpaceSelfGroup (B : BigFppfSite.{u})
     [𝒳.val.p.IsPreFibered]
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
     Group ((isomSpace B S hS 𝒳 U y y).obj V) :=
   (isomSpaceSelfEquivAut B S hS 𝒳 U y V).group
 
@@ -289,7 +289,7 @@ private abbrev isomSpaceSelfGroup (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
     Group ((isomSpace B S hS 𝒳 U y y).obj V) := by
   letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   letI : 𝒳.val.p.IsPreFibered := 𝒳.isFiberedInGroupoids.isFibered.toIsPreFibered
@@ -303,7 +303,7 @@ private noncomputable def isomSpaceOne (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
     (isomSpace B S hS 𝒳 U y y).obj V := by
   letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   exact ⟨𝟙 _,
@@ -316,7 +316,7 @@ private lemma isomSpaceSelfGroup_mul (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ)
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ)
     (a b : (isomSpace B S hS 𝒳 U y y).obj V) :
     a * b = isomSpaceComp B S hS 𝒳 U y V a b := by
   apply Subtype.ext
@@ -328,7 +328,7 @@ private lemma isomSpaceComp_eq_mul (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ)
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ)
     (a b : (isomSpace B S hS 𝒳 U y y).obj V) :
     isomSpaceComp B S hS 𝒳 U y V a b = a * b :=
   (isomSpaceSelfGroup_mul B S hS 𝒳 U y V a b).symm
@@ -339,7 +339,7 @@ private lemma isomSpaceOne_eq_one (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) :
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) :
     isomSpaceOne B S hS 𝒳 U y V = 1 := by
   let : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   let : 𝒳.val.p.IsPreFibered := 𝒳.isFiberedInGroupoids.isFibered.toIsPreFibered
@@ -354,7 +354,7 @@ private lemma isomSpace_map_comp (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    {V W : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ}
+    {V W : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ}
     (f : V ⟶ W) (a b : (isomSpace B S hS 𝒳 U y y).obj V) :
     (isomSpace B S hS 𝒳 U y y).map f (isomSpaceComp B S hS 𝒳 U y V a b) =
       isomSpaceComp B S hS 𝒳 U y W
@@ -364,7 +364,7 @@ private lemma isomSpace_map_comp (B : BigFppfSite.{u})
   apply Subtype.ext
   dsimp [isomSpace, isomSpaceComp]
   exact Functor.morRestrict_comp_hom (p := 𝒳.val.p) y y y
-    ((Over.iteratedSliceBackward U).map f.unop) b.1 a.1
+    ((Over.iteratedSliceBackward U).map f.unop) b.val a.val
 
 private lemma isomSpace_map_smul (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
@@ -372,7 +372,7 @@ private lemma isomSpace_map_smul (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (x y : 𝒳.val.p.Fiber U)
-    {V W : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ}
+    {V W : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ}
     (f : V ⟶ W) (p : (isomSpace B S hS 𝒳 U x y).obj V)
     (g : (isomSpace B S hS 𝒳 U y y).obj V) :
     (isomSpace B S hS 𝒳 U x y).map f
@@ -384,7 +384,7 @@ private lemma isomSpace_map_smul (B : BigFppfSite.{u})
   apply Subtype.ext
   dsimp [isomSpace, isomSpaceSmul]
   exact Functor.morRestrict_comp_hom (p := 𝒳.val.p) x y y
-    ((Over.iteratedSliceBackward U).map f.unop) p.1 g.1
+    ((Over.iteratedSliceBackward U).map f.unop) p.val g.val
 
 private lemma isomSpace_map_one (B : BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S)
@@ -392,7 +392,7 @@ private lemma isomSpace_map_one (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    {V W : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ}
+    {V W : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ}
     (f : V ⟶ W) :
     (isomSpace B S hS 𝒳 U y y).map f (isomSpaceOne B S hS 𝒳 U y V) =
       isomSpaceOne B S hS 𝒳 U y W := by
@@ -408,7 +408,7 @@ private lemma isomSpace_map_inv (B : BigFppfSite.{u})
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS)
     (y : 𝒳.val.p.Fiber U)
-    {V W : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ}
+    {V W : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ}
     (f : V ⟶ W) (a : (isomSpace B S hS 𝒳 U y y).obj V) :
     (isomSpace B S hS 𝒳 U y y).map f (a⁻¹) =
       ((isomSpace B S hS 𝒳 U y y).map f a)⁻¹ := by
@@ -458,7 +458,7 @@ theorem isAlgebraicSpace_isomSpace
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (U : BigFppfOver B S hS)
     (x y : 𝒳.val.p.Fiber U) :
-    IsAlgebraicSpace B U.left.1 U.left.2
+    IsAlgebraicSpace B U.left.obj U.left.property
       (isomSpace B S hS 𝒳 U x y) := by
   rcases h𝒳 with ⟨hFib, _hStack, hDiag, _hAtlas⟩
   let 𝒳' := CatFiberedInGroupoids.mk 𝒳.val hFib
@@ -471,7 +471,7 @@ theorem isAlgebraicSpace_isomSpace
     isomSpace B S hS 𝒳 U x y :=
     Functor.isoWhiskerLeft (isomSpace B S hS 𝒳 U x y)
       uliftFunctorTrivial ≪≫ Functor.rightUnitor _
-  exact AlgebraicGeometry.isAlgebraicSpace_of_iso B U.left.1 U.left.2
+  exact AlgebraicGeometry.isAlgebraicSpace_of_iso B U.left.obj U.left.property
     (eF.symm ≪≫ e ≪≫ eG).symm hF
 
 /-- **The group object structure on `Isom_𝒳(y, y)`.** The multiplication is reverse composition
@@ -491,7 +491,7 @@ noncomputable def isomSpaceGrpObj (B : BigFppfSite.{u})
     { one := {
         app := fun V => TypeCat.ofHom (fun (_ :
           (MonoidalCategoryStruct.tensorUnit
-            ((BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)).obj V) =>
+            ((BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)).obj V) =>
             letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
             ⟨𝟙 _, by
               exact (Functor.mem_isomSubpresheaf_obj (p := 𝒳.val.p)
@@ -524,13 +524,13 @@ noncomputable def isomSpaceGrpObj (B : BigFppfSite.{u})
       inv := {
         app := fun V => TypeCat.ofHom (fun (z : (isomSpace B S hS 𝒳 U y y).obj V) => by
           letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
-          have hmem := z.2
-          change z.1 ∈ (𝒳.val.p.isomSubpresheaf y y).obj _ at hmem
-          letI : IsIso z.1 :=
+          have hmem := z.property
+          change z.val ∈ (𝒳.val.p.isomSubpresheaf y y).obj _ at hmem
+          letI : IsIso z.val :=
             (Functor.mem_isomSubpresheaf_obj (p := 𝒳.val.p) (U := U)
-              y y z.1).mp hmem
-          exact ⟨inv z.1, by
-            change IsIso (inv z.1)
+              y y z.val).mp hmem
+          exact ⟨inv z.val, by
+            change IsIso (inv z.val)
             infer_instance⟩)
         naturality := by
           intro V W f
@@ -542,32 +542,32 @@ noncomputable def isomSpaceGrpObj (B : BigFppfSite.{u})
         ext V z
         rcases z with ⟨⟨⟩, a⟩
         apply Subtype.ext
-        change a.1 ≫ 𝟙 _ = a.1
+        change a.val ≫ 𝟙 _ = a.val
         exact Category.comp_id _
       mul_one := by
         ext V z
         rcases z with ⟨a, ⟨⟩⟩
         apply Subtype.ext
-        change 𝟙 _ ≫ a.1 = a.1
+        change 𝟙 _ ≫ a.val = a.val
         exact Category.id_comp _
       mul_assoc := by
         ext V z
         rcases z with ⟨⟨a, b⟩, c⟩
         apply Subtype.ext
-        change c.1 ≫ (b.1 ≫ a.1) = (c.1 ≫ b.1) ≫ a.1
+        change c.val ≫ (b.val ≫ a.val) = (c.val ≫ b.val) ≫ a.val
         exact (Category.assoc _ _ _).symm
       left_inv := by
         ext V z
-        let : IsIso z.1 := isIso_isomSpace_coe B S hS 𝒳 U y V z
+        let : IsIso z.val := isIso_isomSpace_coe B S hS 𝒳 U y V z
         apply Subtype.ext
-        change z.1 ≫ inv z.1 = 𝟙 _
-        exact IsIso.hom_inv_id z.1
+        change z.val ≫ inv z.val = 𝟙 _
+        exact IsIso.hom_inv_id z.val
       right_inv := by
         ext V z
-        let : IsIso z.1 := isIso_isomSpace_coe B S hS 𝒳 U y V z
+        let : IsIso z.val := isIso_isomSpace_coe B S hS 𝒳 U y V z
         apply Subtype.ext
-        change inv z.1 ≫ z.1 = 𝟙 _
-        exact IsIso.inv_hom_id z.1 }
+        change inv z.val ≫ z.val = 𝟙 _
+        exact IsIso.inv_hom_id z.val }
 
 /-- **The action of `Isom_𝒳(y, y)` on `Isom_𝒳(x, y)` on the site of `T`.** A local automorphism
 of `y` acts on a local isomorphism `x ⟶ y` by postcomposition. -/
@@ -606,13 +606,13 @@ noncomputable def isomSpaceModObj
       ext V z
       rcases z with ⟨g, p⟩
       apply Subtype.ext
-      change p.1 ≫ 𝟙 _ = p.1
+      change p.val ≫ 𝟙 _ = p.val
       exact Category.comp_id _
     mul_smul := by
       ext V z
       rcases z with ⟨⟨g₁, g₂⟩, p⟩
       apply Subtype.ext
-      change p.1 ≫ (g₂.1 ≫ g₁.1) = (p.1 ≫ g₂.1) ≫ g₁.1
+      change p.val ≫ (g₂.val ≫ g₁.val) = (p.val ≫ g₂.val) ≫ g₁.val
       exact (Category.assoc _ _ _).symm
   }
 
@@ -641,14 +641,14 @@ private theorem isomSpaceOver_lift_map_section
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS)
     [(Over.equivalenceOfIsTerminal (isTerminal_siteTerminalSpace B S hS U)).inverse.Monoidal]
-    (F G : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
+    (F G : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
     (Q : Over (siteTerminalSpace B S hS U))
     (a : Q ⟶ (Over.equivalenceOfIsTerminal
       (isTerminal_siteTerminalSpace B S hS U)).inverse.obj F)
     (b : Q ⟶ (Over.equivalenceOfIsTerminal
       (isTerminal_siteTerminalSpace B S hS U)).inverse.obj G)
-    {H : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u} (m : (F ⊗ G) ⟶ H)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (t : Q.left.obj V) :
+    {H : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u} (m : (F ⊗ G) ⟶ H)
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (t : Q.left.obj V) :
     ((Over.equivalenceOfIsTerminal
         (isTerminal_siteTerminalSpace B S hS U)).inverse.map m).left.app V
       (((CartesianMonoidalCategory.lift a b).left ≫
@@ -661,7 +661,7 @@ private theorem isomSpaceOver_lift_map_section
         (Functor.LaxMonoidal.μ E.inverse F G).left).app V t =
         ((a.left.app V) t, (b.left.app V) t) := by
     apply Prod.ext
-    · show ((CartesianMonoidalCategory.lift a b).left ≫
+    · change ((CartesianMonoidalCategory.lift a b).left ≫
         (Functor.LaxMonoidal.μ E.inverse F G).left ≫
         (E.inverse.map (CartesianMonoidalCategory.fst F G)).left).app V t = _
       have hμ := congrArg Over.Hom.left (Functor.Monoidal.μ_fst E.inverse F G)
@@ -671,7 +671,7 @@ private theorem isomSpaceOver_lift_map_section
         _ = ((CartesianMonoidalCategory.lift a b ≫
           CartesianMonoidalCategory.fst _ _).left.app V) t := hμt
         _ = _ := by simp
-    · show ((CartesianMonoidalCategory.lift a b).left ≫
+    · change ((CartesianMonoidalCategory.lift a b).left ≫
         (Functor.LaxMonoidal.μ E.inverse F G).left ≫
         (E.inverse.map (CartesianMonoidalCategory.snd F G)).left).app V t = _
       have hμ := congrArg Over.Hom.left (Functor.Monoidal.μ_snd E.inverse F G)
@@ -697,7 +697,7 @@ theorem isomSpaceOverGrpObj_mul (B : BigFppfSite.{u})
     (y : 𝒳.val.p.Fiber U)
     (Q : Over (siteTerminalSpace B S hS U))
     (a b : Q ⟶ isomSpaceOver B S hS 𝒳 U y y)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (t : Q.left.obj V) :
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (t : Q.left.obj V) :
     (letI : GrpObj (isomSpaceOver B S hS 𝒳 U y y) :=
       isomSpaceOverGrpObj B S hS 𝒳 U y;
       ((CartesianMonoidalCategory.lift a b ≫
@@ -758,7 +758,7 @@ theorem isomSpaceOverModObj_smul
     (Q : Over (siteTerminalSpace B S hS U))
     (g : Q ⟶ isomSpaceOver B S hS 𝒳 U y y)
     (p : Q ⟶ isomSpaceOver B S hS 𝒳 U x y)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ) (t : Q.left.obj V) :
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ) (t : Q.left.obj V) :
     (letI : GrpObj (isomSpaceOver B S hS 𝒳 U y y) :=
       isomSpaceOverGrpObj B S hS 𝒳 U y;
       letI : ModObj (isomSpaceOver B S hS 𝒳 U y y)
@@ -783,23 +783,23 @@ private lemma isomSpaceSmul_existsUnique
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1}
       (BigFppfOver B S hS))
     (U : BigFppfOver B S hS) (x y : 𝒳.val.p.Fiber U)
-    (V : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ)
+    (V : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ)
     (p q : (isomSpace B S hS 𝒳 U x y).obj V) :
     ∃! g, isomSpaceSmul B S hS 𝒳 U x y V p g = q := by
   let : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
-  let : IsIso p.1 := p.2
-  let : IsIso q.1 := q.2
-  refine ⟨⟨inv p.1 ≫ q.1, ?_⟩, ?_, ?_⟩
-  · show IsIso (inv p.1 ≫ q.1)
+  let : IsIso p.val := p.property
+  let : IsIso q.val := q.property
+  refine ⟨⟨inv p.val ≫ q.val, ?_⟩, ?_, ?_⟩
+  · change IsIso (inv p.val ≫ q.val)
     infer_instance
   · apply Subtype.ext
-    show p.1 ≫ inv p.1 ≫ q.1 = q.1
+    change p.val ≫ inv p.val ≫ q.val = q.val
     simp
   · intro g hg
     apply Subtype.ext
     have h := congrArg Subtype.val hg
-    change p.1 ≫ g.1 = q.1 at h
-    show g.1 = inv p.1 ≫ q.1
+    change p.val ≫ g.val = q.val at h
+    change g.val = inv p.val ≫ q.val
     rw [← h]
     simp
 
@@ -831,7 +831,7 @@ theorem isomSpaceOver_isPseudoTorsor
     naturality := by
       intro V W f
       ext t
-      show g W (Q.left.map f t) = (isomSpace B S hS 𝒳 U y y).map f (g V t)
+      change g W (Q.left.map f t) = (isomSpace B S hS 𝒳 U y y).map f (g V t)
       apply (huniq W (Q.left.map f t) _ ?_).symm
       have hnat (r : Q ⟶ P) : r.left.app W (Q.left.map f t) =
           (isomSpace B S hS 𝒳 U x y).map f (r.left.app V t) :=
@@ -870,12 +870,12 @@ def automorphismGroupSpace (B : BigFppfSite.{u})
     (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (U : BigFppfOver B S hS) (y : 𝒳.val.p.Fiber U) :
-    Space.GroupAlgebraicSpace B U.left.1 U.left.2 (siteTerminalSpace B S hS U)
-      (isAlgebraicSpace_yoneda B U.left.1 U.left.2
-        (⊤_ (BigFppfOver B U.left.1 U.left.2))) := by
+    Space.GroupAlgebraicSpace B U.left.obj U.left.property (siteTerminalSpace B S hS U)
+      (isAlgebraicSpace_yoneda B U.left.obj U.left.property
+        (⊤_ (BigFppfOver B U.left.obj U.left.property))) := by
   letI : GrpObj (isomSpaceOver B S hS 𝒳 U y y) := isomSpaceOverGrpObj B S hS 𝒳 U y
   refine ⟨Grp.mk (isomSpaceOver B S hS 𝒳 U y y), ?_⟩
-  change IsAlgebraicSpace B U.left.1 U.left.2 (isomSpace B S hS 𝒳 U y y)
+  change IsAlgebraicSpace B U.left.obj U.left.property (isomSpace B S hS 𝒳 U y y)
   exact isAlgebraicSpace_isomSpace B S hS 𝒳 h𝒳 U y y
 
 /-- The underlying object over the base of

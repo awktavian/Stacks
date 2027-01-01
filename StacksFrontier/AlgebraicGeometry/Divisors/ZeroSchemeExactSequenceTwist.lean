@@ -309,7 +309,7 @@ private theorem isIso_unit_app_cokernel_tensorSection_of_essImage (X : Scheme.{u
   have ecok : cokernel ((ρ_ M).inv ≫ M ◁ L.unitHomEquiv.symm s) ≅
       M ⊗ (Scheme.Modules.pushforward (zeroScheme X L (s.eval (op ⊤))).subschemeι).obj
         ((Scheme.Modules.pullback (zeroScheme X L (s.eval (op ⊤))).subschemeι).obj L) :=
-    cokernelEpiComp (ρ_ M).inv (M ◁ L.unitHomEquiv.symm s) ≪≫
+    cokernelEpiComp _ (ρ_ M).inv ≪≫
       (PreservesCokernel.iso (tensorLeft M) (L.unitHomEquiv.symm s)).symm ≪≫
         (tensorLeft M).mapIso e
   have := Stacks.ClosedImmersion.full_pushforward

@@ -183,7 +183,8 @@ theorem sectionsToTotalCechDerived_comp_cechRefinementDerived :
       Stacks.Cech.Linear.sectionsToTotalCechDerived X (ringSheaf O) ⊤ V hV := by
   ext K
   exact (DerivedCategory.Q.map_comp _ _).symm.trans
-    (congrArg DerivedCategory.Q.map (sectionsToTotalCech_comp_cechRefinement O U hU V hV c hc K.1))
+    (congrArg DerivedCategory.Q.map
+        (sectionsToTotalCech_comp_cechRefinement O U hU V hV c hc K.obj))
 
 /-- **Refinement does not change the comparison with derived sections**: the comparison map of
 [Stacks, Tag 08BN] for `V`, precomposed with the refinement map, is the comparison map for

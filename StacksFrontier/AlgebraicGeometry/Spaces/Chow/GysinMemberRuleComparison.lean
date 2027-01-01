@@ -97,18 +97,19 @@ variable {Y : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u} (sY : Y �
 `Y`. -/
 theorem cycleClosedPushforward_cycleCoeffOfClosedSubspace_preimage_eq_inf
     (W : ClosedSubspaces D.site D.base D.base_mem Y) :
-    cycleClosedPushforward D hY.1 W.2.1 (D.isDecentSpace_of_isGood sY hY) W.2.2
-        (cycleCoeffOfClosedSubspace D (W.1.ι ≫ sY) (isGood_closedSubspace D sY hY W)
-          (F.1.preimage W.1.ι)
-          (isClosedSubspace_preimage D.site D.base D.base_mem W.1.ι F.1 hY.1 W.2.1 F.2) k
-          (canonicalGeometricPoint D.site D.base D.base_mem (F.1.preimage W.1.ι).toFunctor)) =
-      cycleCoeffOfClosedSubspace D sY hY (F.1 ⊓ W.1)
+    cycleClosedPushforward D hY.1 W.property.1 (D.isDecentSpace_of_isGood sY hY) W.property.2
+        (cycleCoeffOfClosedSubspace D (W.val.ι ≫ sY) (isGood_closedSubspace D sY hY W)
+          (F.val.preimage W.val.ι)
+          (isClosedSubspace_preimage D.site D.base D.base_mem W.val.ι F.val hY.1 W.property.1
+              F.property) k
+          (canonicalGeometricPoint D.site D.base D.base_mem (F.val.preimage W.val.ι).toFunctor)) =
+      cycleCoeffOfClosedSubspace D sY hY (F.val ⊓ W.val)
         (inf_isClosedSubspace D.site D.base D.base_mem Y hY.1 F W) k
-        (canonicalGeometricPoint D.site D.base D.base_mem (F.1 ⊓ W.1).toFunctor) :=
-  cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sY hY W.1 W.2
-    (isGood_closedSubspace D sY hY W) (F.1.preimage W.1.ι) _ (F.1 ⊓ W.1)
+        (canonicalGeometricPoint D.site D.base D.base_mem (F.val ⊓ W.val).toFunctor) :=
+  cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sY hY W.val W.property
+    (isGood_closedSubspace D sY hY W) (F.val.preimage W.val.ι) _ (F.val ⊓ W.val)
     (inf_isClosedSubspace D.site D.base D.base_mem Y hY.1 F W)
-    (preimageInfHom' F.1 W.1) (preimageInfHom'_comp_ι F.1 W.1) k
+    (preimageInfHom' F.val W.val) (preimageInfHom'_comp_ι F.val W.val) k
 
 variable (V : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor)
@@ -116,17 +117,17 @@ variable (V : IntegralClosedSubspace D.site D.base D.base_mem Y)
 /-- The comparison of `(F ∩ V) ⊓ T₀ ⊆ V` with `F ⊓ i_V(T₀) ⊆ Y`: a section of `V` lying in the
 inverse image of `F` and in `T₀` is, in `Y`, a section of `F` and of the image of `T₀`. -/
 def preimageInfImageHom :
-    ((F.1.preimage V.subspace.ι) ⊓ T₀.subspace).toFunctor ⟶
-      (F.1 ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace).toFunctor where
-  app U := ↾fun x => ⟨x.1.1, x.2.1, by
+    ((F.val.preimage V.subspace.ι) ⊓ T₀.subspace).toFunctor ⟶
+      (F.val ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace).toFunctor where
+  app U := ↾fun x => ⟨x.val.val, x.property.1, by
     have h := ConcreteCategory.congr_hom (NatTrans.congr_app
       (IntegralClosedSubspace.pushforwardIso_hom_comp_ι
         D.site D.base D.base_mem hY.1 V.isClosedSubspace.1 (D.isDecentSpace_of_isGood sY hY)
-        V.isClosedSubspace.2 T₀) U) ⟨x.1, x.2.2⟩
-    rw [show x.1.1 = (T₀.subspace.ι ≫ V.subspace.ι).app U ⟨x.1, x.2.2⟩ from rfl, ← h]
+        V.isClosedSubspace.2 T₀) U) ⟨x.val, x.property.2⟩
+    rw [show x.val.val = (T₀.subspace.ι ≫ V.subspace.ι).app U ⟨x.val, x.property.2⟩ from rfl, ← h]
     exact ((IntegralClosedSubspace.pushforwardIso D.site D.base D.base_mem hY.1
       V.isClosedSubspace.1 (D.isDecentSpace_of_isGood sY hY) V.isClosedSubspace.2 T₀).hom.app U
-        ⟨x.1, x.2.2⟩).2⟩
+        ⟨x.val, x.property.2⟩).property⟩
   naturality _ _ _ := rfl
 
 instance : IsIso (preimageInfImageHom D sY hY F V T₀) := by
@@ -134,26 +135,26 @@ instance : IsIso (preimageInfImageHom D sY hY F V T₀) := by
   intro U
   rw [isIso_iff_bijective]
   refine ⟨fun x y hxy => ?_, fun y => ?_⟩
-  · exact Subtype.ext (Subtype.ext (congrArg (fun z => z.1) hxy))
+  · exact Subtype.ext (Subtype.ext (congrArg (fun z => z.val) hxy))
   · set e := IntegralClosedSubspace.pushforwardIso D.site D.base D.base_mem hY.1
       V.isClosedSubspace.1 (D.isDecentSpace_of_isGood sY hY) V.isClosedSubspace.2 T₀
-    set z := e.inv.app U ⟨y.1, y.2.2⟩
-    have hz : z.1.1 = y.1 := by
+    set z := e.inv.app U ⟨y.val, y.property.2⟩
+    have hz : z.val.val = y.val := by
       have h := ConcreteCategory.congr_hom (NatTrans.congr_app
         (IntegralClosedSubspace.pushforwardIso_inv_comp_ι_comp
           D.site D.base D.base_mem hY.1 V.isClosedSubspace.1 (D.isDecentSpace_of_isGood sY hY)
-          V.isClosedSubspace.2 T₀) U) ⟨y.1, y.2.2⟩
+          V.isClosedSubspace.2 T₀) U) ⟨y.val, y.property.2⟩
       exact h
-    refine ⟨⟨z.1, ?_, z.2⟩, Subtype.ext hz⟩
-    change z.1.1 ∈ F.1.obj U
+    refine ⟨⟨z.val, ?_, z.property⟩, Subtype.ext hz⟩
+    change z.val.val ∈ F.val.obj U
     rw [hz]
-    exact y.2.1
+    exact y.property.1
 
 /-- The comparison is a morphism over `Y`. -/
 theorem preimageInfImageHom_comp_ι :
     preimageInfImageHom D sY hY F V T₀ ≫
-        (F.1 ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace).ι =
-      ((F.1.preimage V.subspace.ι) ⊓ T₀.subspace).ι ≫ V.subspace.ι :=
+        (F.val ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace).ι =
+      ((F.val.preimage V.subspace.ι) ⊓ T₀.subspace).ι ≫ V.subspace.ι :=
   rfl
 
 /-- The cycle of `(F ∩ V) ⊓ T₀` formed in `V` and pushed forward to `Y` is the cycle of
@@ -162,21 +163,21 @@ theorem cycleClosedPushforward_cycleCoeffOfClosedSubspace_preimage_inf_eq_inf_im
     cycleClosedPushforward D hY.1 V.isClosedSubspace.1 (D.isDecentSpace_of_isGood sY hY)
         V.isClosedSubspace.2
         (cycleCoeffOfClosedSubspace D (V.subspace.ι ≫ sY)
-          (isGood_integralClosedSubspace D sY hY V) ((F.1.preimage V.subspace.ι) ⊓ T₀.subspace)
+          (isGood_integralClosedSubspace D sY hY V) ((F.val.preimage V.subspace.ι) ⊓ T₀.subspace)
           (inf_isClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor
             V.isClosedSubspace.1
-            ⟨F.1.preimage V.subspace.ι, isClosedSubspace_preimage D.site D.base D.base_mem
-              V.subspace.ι F.1 hY.1 V.isClosedSubspace.1 F.2⟩
+            ⟨F.val.preimage V.subspace.ι, isClosedSubspace_preimage D.site D.base D.base_mem
+              V.subspace.ι F.val hY.1 V.isClosedSubspace.1 F.property⟩
             ⟨T₀.subspace, T₀.isClosedSubspace⟩) k
           (canonicalGeometricPoint D.site D.base D.base_mem
-            ((F.1.preimage V.subspace.ι) ⊓ T₀.subspace).toFunctor)) =
+            ((F.val.preimage V.subspace.ι) ⊓ T₀.subspace).toFunctor)) =
       cycleCoeffOfClosedSubspace D sY hY
-        (F.1 ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace)
+        (F.val ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace)
         (inf_isClosedSubspace D.site D.base D.base_mem Y hY.1 F
           ⟨(integralClosedSubspaceImage D sY hY V T₀).subspace,
             (integralClosedSubspaceImage D sY hY V T₀).isClosedSubspace⟩) k
         (canonicalGeometricPoint D.site D.base D.base_mem
-          (F.1 ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace).toFunctor) :=
+          (F.val ⊓ (integralClosedSubspaceImage D sY hY V T₀).subspace).toFunctor) :=
   cycleClosedPushforward_cycleCoeffOfClosedSubspace_eq D sY hY V.subspace V.isClosedSubspace
     (isGood_integralClosedSubspace D sY hY V) _ _ _ _
     (preimageInfImageHom D sY hY F V T₀) (preimageInfImageHom_comp_ι D sY hY F V T₀) k
@@ -225,16 +226,17 @@ theorem le_vanishingLocus_member_iff
     (T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor) :
     T₀.subspace ≤ (vanishingLocus D (V.subspace.ι ≫ p) (isGood_integralClosedSubspace D p hp V)
         (integralClosedSubspaceRestrict D p hp L V)
-        (integralClosedSubspaceRestrictSection D p hp L σ V)).1 ↔
-      (integralClosedSubspaceImage D p hp V T₀).subspace ≤ (vanishingLocus D p hp L σ).1 := by
+        (integralClosedSubspaceRestrictSection D p hp L σ V)).val ↔
+      (integralClosedSubspaceImage D p hp V T₀).subspace ≤ (vanishingLocus D p hp L σ).val := by
   rw [vanishingLocus_integralClosedSubspaceRestrictSection D p hp L σ hL V]
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · refine le_of_subspacePointSet_subset_of_integral D hp.1 _ (vanishingLocus D p hp L σ).2 _ ?_
+  · refine le_of_subspacePointSet_subset_of_integral D hp.1 _ (vanishingLocus D p hp L
+      σ).property _ ?_
     rw [IntegralClosedSubspace.subspacePointSet_pushforward, Set.image_subset_iff]
     refine (subspacePointSet_mono_of_le D h).trans ?_
     rw [subspacePointSet_preimage]
   · refine le_of_subspacePointSet_subset_of_integral D V.isClosedSubspace.1 _
-      (interOnClosedSubspace D p hp L σ ⟨V.subspace, V.isClosedSubspace⟩).2 _ ?_
+      (interOnClosedSubspace D p hp L σ ⟨V.subspace, V.isClosedSubspace⟩).property _ ?_
     rw [subspacePointSet_preimage, ← Set.image_subset_iff,
       ← IntegralClosedSubspace.subspacePointSet_pushforward D.site D.base D.base_mem hp.1
         V.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp) V.isClosedSubspace.2 T₀]
@@ -262,7 +264,7 @@ theorem closedSubspaceChernRule_restrictedSectionChernRule_eq_memberGeneratorChe
     (hT₀ : deltaDimension D (V.subspace.ι ≫ p) T₀ = k + 1)
     (hT₀E : ¬ T₀.subspace ≤ (vanishingLocus D (V.subspace.ι ≫ p)
       (isGood_integralClosedSubspace D p hp V) (integralClosedSubspaceRestrict D p hp L V)
-      (integralClosedSubspaceRestrictSection D p hp L σ V)).1) :
+      (integralClosedSubspaceRestrictSection D p hp L σ V)).val) :
     closedSubspaceChernRule D p hp V.subspace V.isClosedSubspace k
         (restrictedSectionChernRule D p hp L σ hL k chern) T₀ hT₀ =
       memberGeneratorChernRule D p hp L σ hL k V hVdim T₀ hT₀ := by
@@ -270,20 +272,20 @@ theorem closedSubspaceChernRule_restrictedSectionChernRule_eq_memberGeneratorChe
   have hT : deltaDimension D p (integralClosedSubspaceImage D p hp V T₀) = k + 1 :=
     (deltaDimension_integralClosedSubspaceImage D p hp V T₀).trans hT₀
   have hTE : ¬ (integralClosedSubspaceImage D p hp V T₀).subspace ≤
-      (vanishingLocus D p hp L σ).1 := fun h =>
+      (vanishingLocus D p hp L σ).val := fun h =>
     hT₀E ((le_vanishingLocus_member_iff D p hp L σ hL V T₀).2 h)
   have h₁ : cycleClosedPushforward D hp.1 V.isClosedSubspace.1 (D.isDecentSpace_of_isGood p hp)
       V.isClosedSubspace.2
       (firstChernComponentCycle D (V.subspace.ι ≫ p) hV k
         (closedSubspaceChernRule D p hp V.subspace V.isClosedSubspace k
-          (restrictedSectionChernRule D p hp L σ hL k chern)) T₀).1 =
+          (restrictedSectionChernRule D p hp L σ hL k chern)) T₀).val =
       cycleCoeffOfClosedSubspace D p hp
-        ((vanishingLocus D p hp L σ).1 ⊓ (integralClosedSubspaceImage D p hp V T₀).subspace)
+        ((vanishingLocus D p hp L σ).val ⊓ (integralClosedSubspaceImage D p hp V T₀).subspace)
         (inf_isClosedSubspace D.site D.base D.base_mem X hp.1 (vanishingLocus D p hp L σ)
           ⟨(integralClosedSubspaceImage D p hp V T₀).subspace,
             (integralClosedSubspaceImage D p hp V T₀).isClosedSubspace⟩) k
         (canonicalGeometricPoint D.site D.base D.base_mem
-          ((vanishingLocus D p hp L σ).1 ⊓
+          ((vanishingLocus D p hp L σ).val ⊓
             (integralClosedSubspaceImage D p hp V T₀).subspace).toFunctor) := by
     rw [cycleClosedPushforward_firstChernComponentCycle_closedSubspaceChernRule D p hp
         V.subspace V.isClosedSubspace k _ T₀,
@@ -343,7 +345,7 @@ theorem isPrincipalDivisorCycleOfGood_canonicalFirstChernRule_sub_memberGenerato
   have hcod := codimension_integralClosedSubspaceSupport_eq_one D (V.subspace.ι ≫ p)
     (isGood_integralClosedSubspace D p hp V) V.isIntegralSpace
     (deltaDimensionClosed_member D p hp k V hVdim) hT₀
-  rw [show memberGeneratorChernRule D p hp L σ hL k V hVdim T₀ hT₀ = _ from dif_pos hcod]
+  rw [show memberGeneratorChernRule D p hp L σ hL k V hVdim T₀ hT₀ = _ from dite_eq_left hcod]
   exact isPrincipalDivisorCycleOfGood_canonicalDivisorCycleAt_sub D _ _ T₀.isIntegralSpace
     _ _ _ _ _ _ _
 
@@ -361,7 +363,7 @@ On `T` the Gysin value and the canonical rule on `X` are two Weil divisors of re
 theorem isPrincipalDivisorCycleOfGood_closedSubspaceChernRule_sub_canonicalFirstChernRule
     (T₀ : IntegralClosedSubspace D.site D.base D.base_mem V.subspace.toFunctor)
     (hT₀ : deltaDimension D (V.subspace.ι ≫ p) T₀ = k + 1)
-    (hTE : (integralClosedSubspaceImage D p hp V T₀).subspace ≤ (vanishingLocus D p hp L σ).1) :
+    (hTE : (integralClosedSubspaceImage D p hp V T₀).subspace ≤ (vanishingLocus D p hp L σ).val) :
     IsPrincipalDivisorCycleOfGood D (T₀.subspace.ι ≫ V.subspace.ι ≫ p)
       (isGood_integralClosedSubspace D (V.subspace.ι ≫ p)
         (isGood_integralClosedSubspace D p hp V) T₀)

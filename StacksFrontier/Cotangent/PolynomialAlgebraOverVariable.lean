@@ -70,11 +70,11 @@ theorem isPolynomialAlgebra_polynomial_of_X {A : Type u} [CommRing A] {ι : Type
     IsScalarTower.of_algebraMap_eq fun a => by rw [hmap]; simp
   refine ⟨{i : ι // i ≠ i₀}, ⟨?_⟩⟩
   let f : MvPolynomial {i : ι // i ≠ i₀} (Polynomial A) →ₐ[Polynomial A] MvPolynomial ι A :=
-    MvPolynomial.aeval fun j => MvPolynomial.X j.1
+    MvPolynomial.aeval fun j => MvPolynomial.X j.val
   let g₀ : MvPolynomial ι A →ₐ[A] MvPolynomial {i : ι // i ≠ i₀} (Polynomial A) :=
     MvPolynomial.aeval fun i =>
       if h : i = i₀ then MvPolynomial.C Polynomial.X else MvPolynomial.X ⟨i, h⟩
-  have hfX : ∀ j : {i : ι // i ≠ i₀}, f (MvPolynomial.X j) = MvPolynomial.X j.1 := fun j => by
+  have hfX : ∀ j : {i : ι // i ≠ i₀}, f (MvPolynomial.X j) = MvPolynomial.X j.val := fun j => by
     simp [f]
   have hfC : ∀ p : Polynomial A, f (MvPolynomial.C p) =
       Polynomial.aeval (MvPolynomial.X i₀ : MvPolynomial ι A) p := fun p =>
@@ -112,7 +112,7 @@ theorem isPolynomialAlgebra_polynomial_of_X {A : Type u} [CommRing A] {ι : Type
       · rw [dite_eq_right h, hfX]
   · refine MvPolynomial.algHom_ext fun j => ?_
     change g (f (MvPolynomial.X j)) = MvPolynomial.X j
-    rw [hfX, hgX, dite_eq_right j.2]
+    rw [hfX, hgX, dite_eq_right j.property]
 
 /-- **The same, for an algebra presented as a polynomial algebra by a chosen equivalence.** If
 `e : A[ι] ≃ₐ[A] P` and `i₀ : ι`, then `P` read over `A[x]` by `x ↦ e (X i₀)` is a polynomial

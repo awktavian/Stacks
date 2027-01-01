@@ -102,7 +102,7 @@ theorem exists_finite_affine_etale_refinement {T : Scheme.{u}} [IsAffine T]
     simpa only [g, Scheme.Hom.comp_apply, hh'] using hy t
   obtain ⟨s, hsU⟩ := CompactSpace.elim_nhds_subcover
     (fun t : T => Set.range (g t)) (fun t => (hopen t).mem_nhds (hmem t))
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
+  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.val) := by
     intro t
     have ht : t ∈ (⊤ : Set T) := trivial
     rw [← hsU, Set.mem_iUnion] at ht
@@ -110,18 +110,18 @@ theorem exists_finite_affine_etale_refinement {T : Scheme.{u}} [IsAffine T]
     exact ⟨⟨q, hq⟩, hqt⟩
   let V : T.AffineCover.{u} (@Etale.{u}) :=
     { I₀ := s
-      X q := Γ(U.X (i q.1), W q.1)
-      f q := g q.1
+      X q := Γ(U.X (i q.val), W q.val)
+      f q := g q.val
       idx t := (hs t).choose
       covers t := (hs t).choose_spec
       map_prop q := by
         dsimp only [g]
         infer_instance }
-  refine ⟨V, { s₀ q := i q.1
-               h₀ q := (hW q.1).fromSpec
+  refine ⟨V, { s₀ q := i q.val
+               h₀ q := (hW q.val).fromSpec
                w₀ q := rfl }, ?_, ?_⟩
   · exact inferInstanceAs (Finite s)
-  · exact fun q => (inferInstance : IsOpenImmersion ((hW q.1).fromSpec))
+  · exact fun q => (inferInstance : IsOpenImmersion ((hW q.val).fromSpec))
 
 /-- **Stacks Project, Tag 036H, étale case.** A property of morphisms of schemes which is
 Zariski local on the source and on the target, which is preserved by precomposition with étale

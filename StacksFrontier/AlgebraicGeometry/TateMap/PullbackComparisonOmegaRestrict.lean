@@ -50,32 +50,32 @@ variable {X Y X' Y' : Scheme.{u}} {f : Y ⟶ X} {f' : Y' ⟶ X'} (hf : IsQuasiFi
 a section of `b^* ω_{Y/X}` over `V'` is the restriction of its comparison over `V'`, for any chart
 base change data and factorizations on the two quadruples. -/
 theorem omegaChartPullbackEquiv_restrict (U : X.affineOpens) (V : Y.affineOpens)
-    (U' : X'.affineOpens) (V' : Y'.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
-    (hU'U : U'.1 ≤ sq.base ⁻¹ᵁ U.1) (hV'U' : V'.1 ≤ f' ⁻¹ᵁ U'.1)
-    (hV'V : V'.1 ≤ sq.cover ⁻¹ᵁ V.1) (a : Γ(X, U.1)) (b : Γ(Y, V.1)) (a' : Γ(X', U'.1))
-    (b' : Γ(Y', V'.1)) (hba : Y.basicOpen b ≤ f ⁻¹ᵁ X.basicOpen a)
+    (U' : X'.affineOpens) (V' : Y'.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
+    (hU'U : U'.val ≤ sq.base ⁻¹ᵁ U.val) (hV'U' : V'.val ≤ f' ⁻¹ᵁ U'.val)
+    (hV'V : V'.val ≤ sq.cover ⁻¹ᵁ V.val) (a : Γ(X, U.val)) (b : Γ(Y, V.val)) (a' : Γ(X', U'.val))
+    (b' : Γ(Y', V'.val)) (hba : Y.basicOpen b ≤ f ⁻¹ᵁ X.basicOpen a)
     (ha'a : X'.basicOpen a' ≤ sq.base ⁻¹ᵁ X.basicOpen a)
     (hb'a' : Y'.basicOpen b' ≤ f' ⁻¹ᵁ X'.basicOpen a')
     (hb'b : Y'.basicOpen b' ≤ sq.cover ⁻¹ᵁ Y.basicOpen b) :
-    let Ua : X.affineOpens := ⟨X.basicOpen a, U.2.basicOpen a⟩
-    let Vb : Y.affineOpens := ⟨Y.basicOpen b, V.2.basicOpen b⟩
-    let Ua' : X'.affineOpens := ⟨X'.basicOpen a', U'.2.basicOpen a'⟩
-    let Vb' : Y'.affineOpens := ⟨Y'.basicOpen b', V'.2.basicOpen b'⟩
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    letI : Algebra Γ(X, U.1) Γ(X', U'.1) := (sq.base.appLE U.1 U'.1 hU'U).hom.toAlgebra
-    letI : Algebra Γ(X', U'.1) Γ(Y', V'.1) := (f'.appLE U'.1 V'.1 hV'U').hom.toAlgebra
-    letI : Algebra Γ(Y, V.1) Γ(Y', V'.1) := (sq.cover.appLE V.1 V'.1 hV'V).hom.toAlgebra
-    letI : Algebra Γ(X, Ua.1) Γ(Y, Vb.1) := (f.appLE Ua.1 Vb.1 hba).hom.toAlgebra
-    letI : Algebra Γ(X, Ua.1) Γ(X', Ua'.1) := (sq.base.appLE Ua.1 Ua'.1 ha'a).hom.toAlgebra
-    letI : Algebra Γ(X', Ua'.1) Γ(Y', Vb'.1) := (f'.appLE Ua'.1 Vb'.1 hb'a').hom.toAlgebra
-    letI : Algebra Γ(Y, Vb.1) Γ(Y', Vb'.1) := (sq.cover.appLE Vb.1 Vb'.1 hb'b).hom.toAlgebra
-    ∀ (D : ChartBaseChange Γ(X, U.1) Γ(Y, V.1) Γ(X', U'.1) Γ(Y', V'.1))
-      (D₀ : ChartBaseChange Γ(X, Ua.1) Γ(Y, Vb.1) Γ(X', Ua'.1) Γ(Y', Vb'.1))
-      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1))
-      (G : FiniteOpenFactorization.{u, u, u} Γ(X', U'.1) Γ(Y', V'.1))
-      (F₀ : FiniteOpenFactorization.{u, u, u} Γ(X, Ua.1) Γ(Y, Vb.1))
-      (G₀ : FiniteOpenFactorization.{u, u, u} Γ(X', Ua'.1) Γ(Y', Vb'.1))
-      (s : Γ((Scheme.Modules.pullback sq.cover).obj (omega f hf), V'.1)),
+    let Ua : X.affineOpens := ⟨X.basicOpen a, U.property.basicOpen a⟩
+    let Vb : Y.affineOpens := ⟨Y.basicOpen b, V.property.basicOpen b⟩
+    let Ua' : X'.affineOpens := ⟨X'.basicOpen a', U'.property.basicOpen a'⟩
+    let Vb' : Y'.affineOpens := ⟨Y'.basicOpen b', V'.property.basicOpen b'⟩
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    letI : Algebra Γ(X, U.val) Γ(X', U'.val) := (sq.base.appLE U.val U'.val hU'U).hom.toAlgebra
+    letI : Algebra Γ(X', U'.val) Γ(Y', V'.val) := (f'.appLE U'.val V'.val hV'U').hom.toAlgebra
+    letI : Algebra Γ(Y, V.val) Γ(Y', V'.val) := (sq.cover.appLE V.val V'.val hV'V).hom.toAlgebra
+    letI : Algebra Γ(X, Ua.val) Γ(Y, Vb.val) := (f.appLE Ua.val Vb.val hba).hom.toAlgebra
+    letI : Algebra Γ(X, Ua.val) Γ(X', Ua'.val) := (sq.base.appLE Ua.val Ua'.val ha'a).hom.toAlgebra
+    letI : Algebra Γ(X', Ua'.val) Γ(Y', Vb'.val) := (f'.appLE Ua'.val Vb'.val hb'a').hom.toAlgebra
+    letI : Algebra Γ(Y, Vb.val) Γ(Y', Vb'.val) := (sq.cover.appLE Vb.val Vb'.val hb'b).hom.toAlgebra
+    ∀ (D : ChartBaseChange Γ(X, U.val) Γ(Y, V.val) Γ(X', U'.val) Γ(Y', V'.val))
+      (D₀ : ChartBaseChange Γ(X, Ua.val) Γ(Y, Vb.val) Γ(X', Ua'.val) Γ(Y', Vb'.val))
+      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val))
+      (G : FiniteOpenFactorization.{u, u, u} Γ(X', U'.val) Γ(Y', V'.val))
+      (F₀ : FiniteOpenFactorization.{u, u, u} Γ(X, Ua.val) Γ(Y, Vb.val))
+      (G₀ : FiniteOpenFactorization.{u, u, u} Γ(X', Ua'.val) Γ(Y', Vb'.val))
+      (s : Γ((Scheme.Modules.pullback sq.cover).obj (omega f hf), V'.val)),
       omegaChartPullbackEquiv hf hf' sq Ua Vb Ua' Vb' hba ha'a hb'a' hb'b D₀ F₀ G₀
           (((Scheme.Modules.pullback sq.cover).obj (omega f hf)).presheaf.map
             (homOfLE (Y'.basicOpen_le b')).op s) =
@@ -88,89 +88,95 @@ theorem omegaChartPullbackEquiv_restrict (U : X.affineOpens) (V : Y.affineOpens)
   let := hf'.1
   have : Flat f := AlgebraicGeometry.flat hf.2
   have : Flat f' := AlgebraicGeometry.flat hf'.2
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-  let : Algebra Γ(X, U.1) Γ(X', U'.1) := (sq.base.appLE U.1 U'.1 hU'U).hom.toAlgebra
-  let : Algebra Γ(X', U'.1) Γ(Y', V'.1) := (f'.appLE U'.1 V'.1 hV'U').hom.toAlgebra
-  let : Algebra Γ(Y, V.1) Γ(Y', V'.1) := (sq.cover.appLE V.1 V'.1 hV'V).hom.toAlgebra
-  let : Algebra Γ(X, Ua.1) Γ(Y, Vb.1) := (f.appLE Ua.1 Vb.1 hba).hom.toAlgebra
-  let : Algebra Γ(X, Ua.1) Γ(X', Ua'.1) := (sq.base.appLE Ua.1 Ua'.1 ha'a).hom.toAlgebra
-  let : Algebra Γ(X', Ua'.1) Γ(Y', Vb'.1) := (f'.appLE Ua'.1 Vb'.1 hb'a').hom.toAlgebra
-  let : Algebra Γ(Y, Vb.1) Γ(Y', Vb'.1) := (sq.cover.appLE Vb.1 Vb'.1 hb'b).hom.toAlgebra
-  have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : IsNoetherianRing Γ(X', U'.1) := IsLocallyNoetherian.component_noetherian U'
-  have : IsNoetherianRing Γ(X, Ua.1) := IsLocallyNoetherian.component_noetherian Ua
-  have : IsNoetherianRing Γ(X', Ua'.1) := IsLocallyNoetherian.component_noetherian Ua'
-  have : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  have : Module.Flat Γ(X', U'.1) Γ(Y', V'.1) :=
-    RingHom.flat_algebraMap_iff.mp (f'.flat_appLE U'.2 V'.2 hV'U')
-  have : Module.Flat Γ(X, Ua.1) Γ(Y, Vb.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE Ua.2 Vb.2 hba)
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(X', U'.val) := (sq.base.appLE U.val U'.val hU'U).hom.toAlgebra
+  let : Algebra Γ(X', U'.val) Γ(Y', V'.val) := (f'.appLE U'.val V'.val hV'U').hom.toAlgebra
+  let : Algebra Γ(Y, V.val) Γ(Y', V'.val) := (sq.cover.appLE V.val V'.val hV'V).hom.toAlgebra
+  let : Algebra Γ(X, Ua.val) Γ(Y, Vb.val) := (f.appLE Ua.val Vb.val hba).hom.toAlgebra
+  let : Algebra Γ(X, Ua.val) Γ(X', Ua'.val) := (sq.base.appLE Ua.val Ua'.val ha'a).hom.toAlgebra
+  let : Algebra Γ(X', Ua'.val) Γ(Y', Vb'.val) := (f'.appLE Ua'.val Vb'.val hb'a').hom.toAlgebra
+  let : Algebra Γ(Y, Vb.val) Γ(Y', Vb'.val) := (sq.cover.appLE Vb.val Vb'.val hb'b).hom.toAlgebra
+  have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : IsNoetherianRing Γ(X', U'.val) := IsLocallyNoetherian.component_noetherian U'
+  have : IsNoetherianRing Γ(X, Ua.val) := IsLocallyNoetherian.component_noetherian Ua
+  have : IsNoetherianRing Γ(X', Ua'.val) := IsLocallyNoetherian.component_noetherian Ua'
+  have : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  have : Module.Flat Γ(X', U'.val) Γ(Y', V'.val) :=
+    RingHom.flat_algebraMap_iff.mp (f'.flat_appLE U'.property V'.property hV'U')
+  have : Module.Flat Γ(X, Ua.val) Γ(Y, Vb.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE Ua.property Vb.property hba)
   -- reduction to pulled-back sections
-  have hkey : ∀ t : Γ(omega f hf, V.1),
+  have hkey : ∀ t : Γ(omega f hf, V.val),
       omegaChartPullbackEquiv hf hf' sq Ua Vb Ua' Vb' hba ha'a hb'a' hb'b D₀ F₀ G₀
           (((Scheme.Modules.pullback sq.cover).obj (omega f hf)).presheaf.map
             (homOfLE (Y'.basicOpen_le b')).op
-            (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.1 V'.1 hV'V t)) =
+            (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.val V'.val hV'V t)) =
         (omega f' hf').presheaf.map (homOfLE (Y'.basicOpen_le b')).op
           (omegaChartPullbackEquiv hf hf' sq U V U' V' hVU hU'U hV'U' hV'V D F G
-            (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.1 V'.1 hV'V t)) := by
+            (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.val V'.val hV'V t)) := by
     intro t
     have h₁ : ((Scheme.Modules.pullback sq.cover).obj (omega f hf)).presheaf.map
         (homOfLE (Y'.basicOpen_le b')).op
-          (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.1 V'.1 hV'V t) =
-        Scheme.Modules.pullbackSection sq.cover (omega f hf) Vb.1 Vb'.1 hb'b
+          (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.val V'.val hV'V t) =
+        Scheme.Modules.pullbackSection sq.cover (omega f hf) Vb.val Vb'.val hb'b
           ((omega f hf).presheaf.map (homOfLE (Y.basicOpen_le b)).op t) :=
-      (Stacks.Conormal.pullbackSection_restrict_target sq.cover (omega f hf) V.1 V'.1 Vb'.1 hV'V
+      (Stacks.Conormal.pullbackSection_restrict_target sq.cover (omega f hf) V.val V'.val
+          Vb'.val hV'V
         (Y'.basicOpen_le b') t).trans
-        (Stacks.Conormal.pullbackSection_restrict_source sq.cover (omega f hf) V.1 Vb.1
-          (Y.basicOpen_le b) Vb'.1 hb'b t)
+        (Stacks.Conormal.pullbackSection_restrict_source sq.cover (omega f hf) V.val Vb.val
+          (Y.basicOpen_le b) Vb'.val hb'b t)
     apply ((omegaData f' hf').localEquiv Ua' Vb' hb'a' G₀).injective
     rw [h₁, omegaChartPullbackEquiv_pullbackSection]
-    let DY := chartBaseChangeBasicOpen f U V hVU Ua.1 Vb.1 a b rfl rfl (X.basicOpen_le a)
+    let DY := chartBaseChangeBasicOpen f U V hVU Ua.val Vb.val a b rfl rfl (X.basicOpen_le a)
       (Y.basicOpen_le b) hba
-    let DY' := chartBaseChangeBasicOpen f' U' V' hV'U' Ua'.1 Vb'.1 a' b' rfl rfl
+    let DY' := chartBaseChangeBasicOpen f' U' V' hV'U' Ua'.val Vb'.val a' b' rfl rfl
       (X'.basicOpen_le a') (Y'.basicOpen_le b') hb'a'
     have hY := localEquiv_restrict_eq_omegaBaseChange (omegaData f hf) U V hVU a b hba DY F F₀ t
     have hY' := localEquiv_restrict_eq_omegaBaseChange (omegaData f' hf') U' V' hV'U' a' b' hb'a'
       DY' G G₀ (omegaChartPullbackEquiv hf hf' sq U V U' V' hVU hU'U hV'U' hV'V D F G
-        (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.1 V'.1 hV'V t))
+        (Scheme.Modules.pullbackSection sq.cover (omega f hf) V.val V'.val hV'V t))
     have hD := omegaChartPullbackEquiv_pullbackSection hf hf' sq U V U' V' hVU hU'U hV'U' hV'V
       D F G t
-    show omegaBaseChange D₀ F₀ G₀ (1 ⊗ₜ (omegaData f hf).localEquiv Ua Vb hba F₀
+    change omegaBaseChange D₀ F₀ G₀ (1 ⊗ₜ (omegaData f hf).localEquiv Ua Vb hba F₀
       (restrictₗ (omegaData f hf).sheaf (Y.basicOpen_le b) t)) = (omegaData f' hf').localEquiv
         Ua' Vb' hb'a' G₀ (restrictₗ (omegaData f' hf').sheaf (Y'.basicOpen_le b') _)
     rw [hY, hY', hD]
     -- the two paths around the square of chart base changes
-    have hUa' : Ua'.1 ≤ sq.base ⁻¹ᵁ U.1 := ha'a.trans (sq.base.preimage_mono (X.basicOpen_le a))
-    have hVb' : Vb'.1 ≤ sq.cover ⁻¹ᵁ V.1 := hb'b.trans (sq.cover.preimage_mono (Y.basicOpen_le b))
-    let : Algebra Γ(X, U.1) Γ(X', Ua'.1) := (sq.base.appLE U.1 Ua'.1 hUa').hom.toAlgebra
-    let : Algebra Γ(Y, V.1) Γ(Y', Vb'.1) := (sq.cover.appLE V.1 Vb'.1 hVb').hom.toAlgebra
-    let : Algebra Γ(X, U.1) Γ(X, Ua.1) :=
+    have hUa' : Ua'.val ≤ sq.base ⁻¹ᵁ U.val := ha'a.trans (sq.base.preimage_mono (X.basicOpen_le a))
+    have hVb' : Vb'.val ≤ sq.cover ⁻¹ᵁ V.val := hb'b.trans (sq.cover.preimage_mono
+        (Y.basicOpen_le b))
+    let : Algebra Γ(X, U.val) Γ(X', Ua'.val) := (sq.base.appLE U.val Ua'.val hUa').hom.toAlgebra
+    let : Algebra Γ(Y, V.val) Γ(Y', Vb'.val) := (sq.cover.appLE V.val Vb'.val hVb').hom.toAlgebra
+    let : Algebra Γ(X, U.val) Γ(X, Ua.val) :=
       (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom.toAlgebra
-    let : Algebra Γ(Y, V.1) Γ(Y, Vb.1) :=
+    let : Algebra Γ(Y, V.val) Γ(Y, Vb.val) :=
       (Y.presheaf.map (homOfLE (Y.basicOpen_le b)).op).hom.toAlgebra
-    let : Algebra Γ(X', U'.1) Γ(X', Ua'.1) :=
+    let : Algebra Γ(X', U'.val) Γ(X', Ua'.val) :=
       (X'.presheaf.map (homOfLE (X'.basicOpen_le a')).op).hom.toAlgebra
-    let : Algebra Γ(Y', V'.1) Γ(Y', Vb'.1) :=
+    let : Algebra Γ(Y', V'.val) Γ(Y', Vb'.val) :=
       (Y'.presheaf.map (homOfLE (Y'.basicOpen_le b')).op).hom.toAlgebra
-    have : IsScalarTower Γ(X, U.1) Γ(X, Ua.1) Γ(X', Ua'.1) := IsScalarTower.of_algebraMap_eq' (by
-      show (sq.base.appLE U.1 Ua'.1 hUa').hom = (sq.base.appLE Ua.1 Ua'.1 ha'a).hom.comp
+    have : IsScalarTower Γ(X, U.val) Γ(X, Ua.val) Γ(X',
+        Ua'.val) := IsScalarTower.of_algebraMap_eq' (by
+      change (sq.base.appLE U.val Ua'.val hUa').hom = (sq.base.appLE Ua.val Ua'.val ha'a).hom.comp
         (X.presheaf.map (homOfLE (X.basicOpen_le a)).op).hom
       rw [← CommRingCat.hom_comp, Scheme.Hom.map_appLE])
-    have : IsScalarTower Γ(Y, V.1) Γ(Y, Vb.1) Γ(Y', Vb'.1) := IsScalarTower.of_algebraMap_eq' (by
-      show (sq.cover.appLE V.1 Vb'.1 hVb').hom = (sq.cover.appLE Vb.1 Vb'.1 hb'b).hom.comp
+    have : IsScalarTower Γ(Y, V.val) Γ(Y, Vb.val) Γ(Y',
+        Vb'.val) := IsScalarTower.of_algebraMap_eq' (by
+      change (sq.cover.appLE V.val Vb'.val hVb').hom = (sq.cover.appLE Vb.val Vb'.val hb'b).hom.comp
         (Y.presheaf.map (homOfLE (Y.basicOpen_le b)).op).hom
       rw [← CommRingCat.hom_comp, Scheme.Hom.map_appLE])
-    have : IsScalarTower Γ(X, U.1) Γ(X', U'.1) Γ(X', Ua'.1) := IsScalarTower.of_algebraMap_eq' (by
-      show (sq.base.appLE U.1 Ua'.1 hUa').hom =
+    have : IsScalarTower Γ(X, U.val) Γ(X', U'.val) Γ(X',
+        Ua'.val) := IsScalarTower.of_algebraMap_eq' (by
+      change (sq.base.appLE U.val Ua'.val hUa').hom =
         (X'.presheaf.map (homOfLE (X'.basicOpen_le a')).op).hom.comp
-          (sq.base.appLE U.1 U'.1 hU'U).hom
+          (sq.base.appLE U.val U'.val hU'U).hom
       rw [← CommRingCat.hom_comp, Scheme.Hom.appLE_map])
-    have : IsScalarTower Γ(Y, V.1) Γ(Y', V'.1) Γ(Y', Vb'.1) := IsScalarTower.of_algebraMap_eq' (by
-      show (sq.cover.appLE V.1 Vb'.1 hVb').hom =
+    have : IsScalarTower Γ(Y, V.val) Γ(Y', V'.val) Γ(Y',
+        Vb'.val) := IsScalarTower.of_algebraMap_eq' (by
+      change (sq.cover.appLE V.val Vb'.val hVb').hom =
         (Y'.presheaf.map (homOfLE (Y'.basicOpen_le b')).op).hom.comp
-          (sq.cover.appLE V.1 V'.1 hV'V).hom
+          (sq.cover.appLE V.val V'.val hV'V).hom
       rw [← CommRingCat.hom_comp, Scheme.Hom.appLE_map])
     let D₃ := D₀.comp DY
     have h₃ : omegaBaseChange D₃ F G₀ (1 ⊗ₜ (omegaData f hf).localEquiv U V hVU F t) =
@@ -187,18 +193,17 @@ theorem omegaChartPullbackEquiv_restrict (U : X.affineOpens) (V : Y.affineOpens)
   -- sections of the pullback are combinations of pulled-back sections
   obtain ⟨z, rfl⟩ :=
     (pullbackSectionsTensorEquiv sq.cover (omega f hf) V V' hV'V).surjective s
-  induction z using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction z using TensorProduct.inductionOn with
   | add z w hz hw => simp only [map_add, hz, hw]
   | tmul y t =>
       have h1 : pullbackSectionsTensorEquiv sq.cover (omega f hf) V V' hV'V
-          ((1 : Γ(Y', V'.1)) ⊗ₜ t) =
-          Scheme.Modules.pullbackSection sq.cover (omega f hf) V.1 V'.1 hV'V t :=
+          ((1 : Γ(Y', V'.val)) ⊗ₜ t) =
+          Scheme.Modules.pullbackSection sq.cover (omega f hf) V.val V'.val hV'V t :=
         pullbackSectionsTensorEquiv_one_tmul sq.cover (omega f hf) V V' hV'V t
-      rw [show y ⊗ₜ[Γ(Y, V.1)] t = y • ((1 : Γ(Y', V'.1)) ⊗ₜ t) by
+      rw [show y ⊗ₜ[Γ(Y, V.val)] t = y • ((1 : Γ(Y', V'.val)) ⊗ₜ t) by
         rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one], map_smul, h1]
-      set p : Γ((Scheme.Modules.pullback sq.cover).obj (omega f hf), V'.1) :=
-        Scheme.Modules.pullbackSection sq.cover (omega f hf) V.1 V'.1 hV'V t
+      set p : Γ((Scheme.Modules.pullback sq.cover).obj (omega f hf), V'.val) :=
+        Scheme.Modules.pullbackSection sq.cover (omega f hf) V.val V'.val hV'V t
       have e₁ := Scheme.Modules.map_smul ((Scheme.Modules.pullback sq.cover).obj (omega f hf))
         (homOfLE (Y'.basicOpen_le b')) y p
       have e₂ := (omegaChartPullbackEquiv hf hf' sq U V U' V' hVU hU'U hV'U' hV'V D F G).map_smul
@@ -224,29 +229,32 @@ theorem omegaChartPullbackEquiv_restrict (U : X.affineOpens) (V : Y.affineOpens)
 quadruple `(U₀, V₀, U'₀, V'₀)` given by equations `U₀ = D(a)`, `V₀ = D(b)`, `U'₀ = D(a')`,
 `V'₀ = D(b')`. -/
 theorem omegaChartPullbackEquiv_restrict_of_eq (U : X.affineOpens) (V : Y.affineOpens)
-    (U' : X'.affineOpens) (V' : Y'.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1)
-    (hU'U : U'.1 ≤ sq.base ⁻¹ᵁ U.1) (hV'U' : V'.1 ≤ f' ⁻¹ᵁ U'.1)
-    (hV'V : V'.1 ≤ sq.cover ⁻¹ᵁ V.1) (U₀ : X.affineOpens) (V₀ : Y.affineOpens)
-    (U'₀ : X'.affineOpens) (V'₀ : Y'.affineOpens) (hV₀U₀ : V₀.1 ≤ f ⁻¹ᵁ U₀.1)
-    (hU'₀U₀ : U'₀.1 ≤ sq.base ⁻¹ᵁ U₀.1) (hV'₀U'₀ : V'₀.1 ≤ f' ⁻¹ᵁ U'₀.1)
-    (hV'₀V₀ : V'₀.1 ≤ sq.cover ⁻¹ᵁ V₀.1) (a : Γ(X, U.1)) (b : Γ(Y, V.1)) (a' : Γ(X', U'.1))
-    (b' : Γ(Y', V'.1)) (ha : U₀.1 = X.basicOpen a) (hb : V₀.1 = Y.basicOpen b)
-    (ha' : U'₀.1 = X'.basicOpen a') (hb' : V'₀.1 = Y'.basicOpen b') (hle : V'₀.1 ≤ V'.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-    letI : Algebra Γ(X, U.1) Γ(X', U'.1) := (sq.base.appLE U.1 U'.1 hU'U).hom.toAlgebra
-    letI : Algebra Γ(X', U'.1) Γ(Y', V'.1) := (f'.appLE U'.1 V'.1 hV'U').hom.toAlgebra
-    letI : Algebra Γ(Y, V.1) Γ(Y', V'.1) := (sq.cover.appLE V.1 V'.1 hV'V).hom.toAlgebra
-    letI : Algebra Γ(X, U₀.1) Γ(Y, V₀.1) := (f.appLE U₀.1 V₀.1 hV₀U₀).hom.toAlgebra
-    letI : Algebra Γ(X, U₀.1) Γ(X', U'₀.1) := (sq.base.appLE U₀.1 U'₀.1 hU'₀U₀).hom.toAlgebra
-    letI : Algebra Γ(X', U'₀.1) Γ(Y', V'₀.1) := (f'.appLE U'₀.1 V'₀.1 hV'₀U'₀).hom.toAlgebra
-    letI : Algebra Γ(Y, V₀.1) Γ(Y', V'₀.1) := (sq.cover.appLE V₀.1 V'₀.1 hV'₀V₀).hom.toAlgebra
-    ∀ (D : ChartBaseChange Γ(X, U.1) Γ(Y, V.1) Γ(X', U'.1) Γ(Y', V'.1))
-      (D₀ : ChartBaseChange Γ(X, U₀.1) Γ(Y, V₀.1) Γ(X', U'₀.1) Γ(Y', V'₀.1))
-      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1))
-      (G : FiniteOpenFactorization.{u, u, u} Γ(X', U'.1) Γ(Y', V'.1))
-      (F₀ : FiniteOpenFactorization.{u, u, u} Γ(X, U₀.1) Γ(Y, V₀.1))
-      (G₀ : FiniteOpenFactorization.{u, u, u} Γ(X', U'₀.1) Γ(Y', V'₀.1))
-      (s : Γ((Scheme.Modules.pullback sq.cover).obj (omega f hf), V'.1)),
+    (U' : X'.affineOpens) (V' : Y'.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val)
+    (hU'U : U'.val ≤ sq.base ⁻¹ᵁ U.val) (hV'U' : V'.val ≤ f' ⁻¹ᵁ U'.val)
+    (hV'V : V'.val ≤ sq.cover ⁻¹ᵁ V.val) (U₀ : X.affineOpens) (V₀ : Y.affineOpens)
+    (U'₀ : X'.affineOpens) (V'₀ : Y'.affineOpens) (hV₀U₀ : V₀.val ≤ f ⁻¹ᵁ U₀.val)
+    (hU'₀U₀ : U'₀.val ≤ sq.base ⁻¹ᵁ U₀.val) (hV'₀U'₀ : V'₀.val ≤ f' ⁻¹ᵁ U'₀.val)
+    (hV'₀V₀ : V'₀.val ≤
+        sq.cover ⁻¹ᵁ V₀.val) (a : Γ(X, U.val)) (b : Γ(Y, V.val)) (a' : Γ(X', U'.val))
+    (b' : Γ(Y', V'.val)) (ha : U₀.val = X.basicOpen a) (hb : V₀.val = Y.basicOpen b)
+    (ha' : U'₀.val = X'.basicOpen a') (hb' : V'₀.val = Y'.basicOpen b') (hle : V'₀.val ≤ V'.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+    letI : Algebra Γ(X, U.val) Γ(X', U'.val) := (sq.base.appLE U.val U'.val hU'U).hom.toAlgebra
+    letI : Algebra Γ(X', U'.val) Γ(Y', V'.val) := (f'.appLE U'.val V'.val hV'U').hom.toAlgebra
+    letI : Algebra Γ(Y, V.val) Γ(Y', V'.val) := (sq.cover.appLE V.val V'.val hV'V).hom.toAlgebra
+    letI : Algebra Γ(X, U₀.val) Γ(Y, V₀.val) := (f.appLE U₀.val V₀.val hV₀U₀).hom.toAlgebra
+    letI : Algebra Γ(X, U₀.val) Γ(X',
+        U'₀.val) := (sq.base.appLE U₀.val U'₀.val hU'₀U₀).hom.toAlgebra
+    letI : Algebra Γ(X', U'₀.val) Γ(Y', V'₀.val) := (f'.appLE U'₀.val V'₀.val hV'₀U'₀).hom.toAlgebra
+    letI : Algebra Γ(Y, V₀.val) Γ(Y',
+        V'₀.val) := (sq.cover.appLE V₀.val V'₀.val hV'₀V₀).hom.toAlgebra
+    ∀ (D : ChartBaseChange Γ(X, U.val) Γ(Y, V.val) Γ(X', U'.val) Γ(Y', V'.val))
+      (D₀ : ChartBaseChange Γ(X, U₀.val) Γ(Y, V₀.val) Γ(X', U'₀.val) Γ(Y', V'₀.val))
+      (F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val))
+      (G : FiniteOpenFactorization.{u, u, u} Γ(X', U'.val) Γ(Y', V'.val))
+      (F₀ : FiniteOpenFactorization.{u, u, u} Γ(X, U₀.val) Γ(Y, V₀.val))
+      (G₀ : FiniteOpenFactorization.{u, u, u} Γ(X', U'₀.val) Γ(Y', V'₀.val))
+      (s : Γ((Scheme.Modules.pullback sq.cover).obj (omega f hf), V'.val)),
       omegaChartPullbackEquiv hf hf' sq U₀ V₀ U'₀ V'₀ hV₀U₀ hU'₀U₀ hV'₀U'₀ hV'₀V₀ D₀ F₀ G₀
           (((Scheme.Modules.pullback sq.cover).obj (omega f hf)).presheaf.map
             (homOfLE hle).op s) =

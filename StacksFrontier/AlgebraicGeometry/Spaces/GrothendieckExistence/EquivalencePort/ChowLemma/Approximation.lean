@@ -197,22 +197,22 @@ private theorem exists_forall_ge_isAbsolutelySeparated_system_obj {I : Type u} [
 finite presentation of algebraic spaces over `Spec ℤ`, with `Y` quasi-compact and separated and
 `X` separated, quasi-compact and locally Noetherian. Then `f` has a Chow datum. -/
 theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ}
-    (f : X.1 ⟶ Y.1) (hfp : IsFinitePresentation B (⊤_ Scheme.{u}) hZ f)
-    (hYqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ Y.1)
-    (hYsep : IsAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ Y.1)
-    (hXsep : IsAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ X.1)
-    (hXqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.1)
-    (hXN : HasEtaleLocalProperty B (⊤_ Scheme.{u}) hZ X.1
+    (f : X.obj ⟶ Y.obj) (hfp : IsFinitePresentation B (⊤_ Scheme.{u}) hZ f)
+    (hYqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ Y.obj)
+    (hYsep : IsAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ Y.obj)
+    (hXsep : IsAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ X.obj)
+    (hXqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X.obj)
+    (hXN : HasEtaleLocalProperty B (⊤_ Scheme.{u}) hZ X.obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
     Nonempty (ChowDatum X f) := by
   classical
-  have hYqs := isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ Y.1
+  have hYqs := isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ Y.obj
     hYsep
-  obtain ⟨A, hconv⟩ : HasConventionalNoetherianApproximation B hZ Y.1 := by
+  obtain ⟨A, hconv⟩ : HasConventionalNoetherianApproximation B hZ Y.obj := by
     obtain ⟨A₀, a, -, has, hae⟩ :=
-      (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B (⊤_ Scheme.{u}) hZ Y.1
-        Y.2).mp hYqc
-    exact hasConventionalNoetherianApproximation_of_etaleAtlas Y.2 hYqc hYqs A₀ a has hae
+      (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B (⊤_ Scheme.{u}) hZ Y.obj
+        Y.property).mp hYqc
+    exact hasConventionalNoetherianApproximation_of_etaleAtlas Y.property hYqc hYqs A₀ a has hae
   let := A.preorder
   let := A.nonempty
   let := A.isDirected
@@ -223,14 +223,14 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
     A.isAbsolutelyQuasiSeparated
   have hAff : ∀ {j j' : A.Iᵒᵖ} (g : j ⟶ j'), IsAffineHom B (⊤_ Scheme.{u}) hZ (A.diagram.map g) :=
     fun g => A.isAffineHom_map g
-  let e : Y.1 ≅ limit A.diagram := A.isLimit.conePointUniqueUpToIso (limit.isLimit A.diagram)
+  let e : Y.obj ≅ limit A.diagram := A.isLimit.conePointUniqueUpToIso (limit.isLimit A.diagram)
   have hlim : IsAlgebraicSpace B (⊤_ Scheme.{u}) hZ (limit A.diagram) :=
-    IsAlgebraicSpace.of_iso Y.2 e
+    IsAlgebraicSpace.of_iso Y.property e
   have hfp' : IsFinitePresentation B (⊤_ Scheme.{u}) hZ (f ≫ e.hom) :=
-    isFinitePresentation_of_arrowIso B _ hZ f (f ≫ e.hom) (𝟙 X.1) e.hom (by simp) hfp
+    isFinitePresentation_of_arrowIso B _ hZ f (f ≫ e.hom) (𝟙 X.obj) e.hom (by simp) hfp
   obtain ⟨i, X₀, hX₀, hX₀fp, ⟨eX⟩⟩ :=
     exists_model_of_finitePresentation_of_siteContainsBaseChangeLimits B (⊤_ Scheme.{u}) hZ hZ
-      A.diagram hD hAff hQc hQs hconv hlim (Over.mk (f ≫ e.hom)) X.2 hfp'
+      A.diagram hD hAff hQc hQs hconv hlim (Over.mk (f ≫ e.hom)) X.property hfp'
   let M : MorphismDescentSituation B (⊤_ Scheme.{u}) hZ hZ A.I :=
     { base := A.diagram
       base_isAlgebraicSpace := fun k => hD (op k)
@@ -255,10 +255,10 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
           hX₀fp.2.2
       target₀_quasiCompact := hQc i
       target₀_quasiSeparated := hQs i }
-  let α : M.sourceLimit ≅ X.1 :=
+  let α : M.sourceLimit ≅ X.obj :=
     pullbackSymmetry (limit.π A.diagram i) X₀.hom ≪≫ (Over.forget _).mapIso eX.symm
   have hαf : α.inv ≫ pullback.fst (limit.π A.diagram i) X₀.hom = f ≫ e.hom := by
-    show (eX.hom.left ≫ (pullbackSymmetry (limit.π A.diagram i) X₀.hom).inv) ≫ _ = _
+    change (eX.hom.left ≫ (pullbackSymmetry (limit.π A.diagram i) X₀.hom).inv) ≫ _ = _
     rw [Category.assoc, pullbackSymmetry_inv_comp_fst]
     exact Over.w eX.hom
   set Ysys := M.baseDescentSituation with hYsys
@@ -275,20 +275,22 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
     isAbsolutelySeparated_of_isSeparated B (⊤_ Scheme.{u}) hZ hZ hXsep
       (isSeparated_of_isIso B (⊤_ Scheme.{u}) hZ α.hom)
   obtain ⟨jX, hjX⟩ := exists_forall_ge_isAbsolutelySeparated_system_obj hZ Xsys hconvX hXlimsep
-  let := pointTopology B (⊤_ Scheme.{u}) hZ X.1
+  let := pointTopology B (⊤_ Scheme.{u}) hZ X.obj
   let := pointTopology B (⊤_ Scheme.{u}) hZ (limit Xsys.system)
-  have hXqs := isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ X.1
+  have hXqs := isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B (⊤_ Scheme.{u}) hZ hZ X.obj
     hXsep
-  have hdec := isDecentSpace_of_isAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ X.1 X.2 hXqs
-  have : NoetherianSpace (points B (⊤_ Scheme.{u}) hZ X.1) :=
-    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B (⊤_ Scheme.{u}) hZ X.1 X.2 hXqc hXN
-  have : QuasiSober (points B (⊤_ Scheme.{u}) hZ X.1) :=
-    quasiSober_points_of_isDecentSpace B (⊤_ Scheme.{u}) hZ X.2 hdec
-  have : T0Space (points B (⊤_ Scheme.{u}) hZ X.1) :=
-    t0Space_points_of_isDecentSpace B (⊤_ Scheme.{u}) hZ X.2 hdec
-  set E := genericPoints (points B (⊤_ Scheme.{u}) hZ X.1) with hE
+  have hdec := isDecentSpace_of_isAbsolutelyQuasiSeparated B (⊤_
+      Scheme.{u}) hZ X.obj X.property hXqs
+  have : NoetherianSpace (points B (⊤_ Scheme.{u}) hZ X.obj) :=
+    noetherianSpace_of_isQuasiCompact_of_isLocallyNoetherian B (⊤_
+        Scheme.{u}) hZ X.obj X.property hXqc hXN
+  have : QuasiSober (points B (⊤_ Scheme.{u}) hZ X.obj) :=
+    quasiSober_points_of_isDecentSpace B (⊤_ Scheme.{u}) hZ X.property hdec
+  have : T0Space (points B (⊤_ Scheme.{u}) hZ X.obj) :=
+    t0Space_points_of_isDecentSpace B (⊤_ Scheme.{u}) hZ X.property hdec
+  set E := genericPoints (points B (⊤_ Scheme.{u}) hZ X.obj) with hE
   have hEf : E.Finite := genericPoints.finite NoetherianSpace.finite_irreducibleComponents
-  let β : X.1 ≅ limit Xsys.system :=
+  let β : X.obj ≅ limit Xsys.system :=
     α.symm ≪≫ Xsys.isLimit.conePointUniqueUpToIso (limit.isLimit _)
   let H := pointsHomeomorphOfIso B (⊤_ Scheme.{u}) hZ β
   obtain ⟨kD, hkDinc⟩ := exists_stage_pointsMap_incomparable Xsys.system hconvX
@@ -302,8 +304,8 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
   have hYk := hjY k (hk₁Y.trans hk₁)
   have hXk := hjX k (hk₁X.trans hk₁)
   set fk : Xsys.system.obj (op k) ⟶ Ysys.system.obj (op k) := pullback.fst _ _ with hfk
-  set pk : X.1 ⟶ Xsys.system.obj (op k) := β.hom ≫ limit.π Xsys.system (op k) with hpk
-  set qk : Y.1 ⟶ Ysys.system.obj (op k) := e.hom ≫ limit.π A.diagram (op k.1) with hqk
+  set pk : X.obj ⟶ Xsys.system.obj (op k) := β.hom ≫ limit.π Xsys.system (op k) with hpk
+  set qk : Y.obj ⟶ Ysys.system.obj (op k) := e.hom ≫ limit.π A.diagram (op k.val) with hqk
   have hpk' : pk = α.inv ≫ Xsys.limitCone.π.app (op k) :=
     (Category.assoc _ _ _).trans (congrArg (α.inv ≫ ·)
       (Xsys.isLimit.conePointUniqueUpToIso_hom_comp (limit.isLimit _) (op k)))
@@ -329,11 +331,11 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
   have hqkaff : IsAffineHom B (⊤_ Scheme.{u}) hZ qk :=
     isAffineHom_iso_comp e.hom
       (isAffineHom_limitπ_of_siteContainsBaseChangeLimits B (⊤_ Scheme.{u}) hZ A.diagram hconv hAff
-        (op k.1))
+        (op k.val))
   set Xb := schemeTheoreticImageSubfunctor B (⊤_ Scheme.{u}) hZ pk with hXb
   have hXbcl : IsClosedSubspace B (⊤_ Scheme.{u}) hZ Xb :=
     isClosedSubspace_schemeTheoreticImageSubfunctor B (⊤_ Scheme.{u}) hZ pk hXkalg
-  set p' : X.1 ⟶ Xb.toFunctor := toSchemeTheoreticImage B (⊤_ Scheme.{u}) hZ pk with hp'
+  set p' : X.obj ⟶ Xb.toFunctor := toSchemeTheoreticImage B (⊤_ Scheme.{u}) hZ pk with hp'
   have hp'ι : p' ≫ Xb.ι = pk := toSchemeTheoreticImage_ι B (⊤_ Scheme.{u}) hZ pk
   have hsq' : IsPullback p' f (Xb.ι ≫ fk) qk :=
     IsPullback.C1573.of_comp_mono (by rw [hp'ι]; exact hsq)
@@ -342,24 +344,24 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
   let := pointTopology B (⊤_ Scheme.{u}) hZ Xb.toFunctor
   let := pointTopology B (⊤_ Scheme.{u}) hZ (Xsys.system.obj (op k))
   have hpkqc : IsQuasiCompact B (⊤_ Scheme.{u}) hZ pk :=
-    isQuasiCompact_of_isAffineHom' B (⊤_ Scheme.{u}) hZ pk X.2 hXkalg hpkaff
-  have hqd : DenseRange (pointsMap B (⊤_ Scheme.{u}) hZ X.1 p') :=
-    denseRange_pointsMap_toSchemeTheoreticImage_of_isQuasiCompact B (⊤_ Scheme.{u}) hZ pk X.2
+    isQuasiCompact_of_isAffineHom' B (⊤_ Scheme.{u}) hZ pk X.property hXkalg hpkaff
+  have hqd : DenseRange (pointsMap B (⊤_ Scheme.{u}) hZ X.obj p') :=
+    denseRange_pointsMap_toSchemeTheoreticImage_of_isQuasiCompact B (⊤_ Scheme.{u}) hZ pk X.property
       hXkalg hpkqc
   have hdense : ∀ O : Set (points B (⊤_ Scheme.{u}) hZ Xb.toFunctor), IsOpen O → Dense O →
-      Dense (pointsMap B (⊤_ Scheme.{u}) hZ X.1 p' ⁻¹' O) := by
+      Dense (pointsMap B (⊤_ Scheme.{u}) hZ X.obj p' ⁻¹' O) := by
     intro O hO hOd
     refine dense_preimage_of_finite_of_closure_eq_univ (continuous_pointsMap _ _ _ p') hqd hEf
       genericPoints.closure ?_ hO hOd
     intro a ha b hb h
-    have h1 : pointsMap B (⊤_ Scheme.{u}) hZ X.1 pk a ∈
-        closure {pointsMap B (⊤_ Scheme.{u}) hZ X.1 pk b} := by
+    have h1 : pointsMap B (⊤_ Scheme.{u}) hZ X.obj pk a ∈
+        closure {pointsMap B (⊤_ Scheme.{u}) hZ X.obj pk b} := by
       rw [← hp'ι, pointsMap_comp]
       exact specializes_iff_mem_closure.1
         ((specializes_iff_mem_closure.2 h).map (continuous_pointsMap _ _ _ Xb.ι))
     have h2 := hkDinc (op k) (homOfLE hkD).op (H a) ⟨a, ha, rfl⟩ (H b) ⟨b, hb, rfl⟩
     have hHk : ∀ x, pointsMap B (⊤_ Scheme.{u}) hZ (limit Xsys.system)
-        (limit.π Xsys.system (op k)) (H x) = pointsMap B (⊤_ Scheme.{u}) hZ X.1 pk x := by
+        (limit.π Xsys.system (op k)) (H x) = pointsMap B (⊤_ Scheme.{u}) hZ X.obj pk x := by
       intro x
       rw [hpk, pointsMap_comp]
       rfl
@@ -388,7 +390,7 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
   have hfkfp : IsFinitePresentation B (⊤_ Scheme.{u}) hZ fk := hfkfp'
   have hYkLFT : IsLocallyOfFiniteType B (⊤_ Scheme.{u}) hZ (tZ.from (Ysys.system.obj (op k))) := by
     have h := isLocallyOfFiniteType_terminal_of_isFiniteTypeOverIntegers
-      (A.isFiniteTypeOverIntegers (op k.1))
+      (A.isFiniteTypeOverIntegers (op k.val))
     let := isLocallyOfFiniteType_respectsIso B (⊤_ Scheme.{u}) hZ
     have he : tZ.from (Ysys.system.obj (op k)) =
         terminal.from _ ≫ (terminalIsTerminal.uniqueUpToIso tZ).hom := tZ.hom_ext _ _
@@ -411,10 +413,10 @@ theorem C1573.exists_chowDatum_of_isFinitePresentation {X Y : AlgebraicSpaces B 
   obtain ⟨d₀⟩ := exists_chowDatum_of_isAffine (S := ⊤_ Scheme.{u})
     (⟨Xb.toFunctor, hXbcl.1⟩ : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ) (tZ.from _) hXbsep hXbft
     (Xb.ι ≫ fk) hYksep
-  have hpair := ((isAffineHom_tfae_of_isAlgebraicSpace B (⊤_ Scheme.{u}) hZ p' X.2
+  have hpair := ((isAffineHom_tfae_of_isAlgebraicSpace B (⊤_ Scheme.{u}) hZ p' X.property
     hXbcl.1).out 2 1).mp hp'aff
   exact d₀.baseChange f p' qk hsq' hpair.2
-    (isSeparated_terminal_of_isAbsolutelySeparated hZ X.2 hXsep) hXN hdense
+    (isSeparated_terminal_of_isAbsolutelySeparated hZ X.property hXsep) hXN hdense
 
 end Integers
 

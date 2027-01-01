@@ -160,11 +160,11 @@ public theorem isFinite_fromNormalization_of_locallyOfFiniteType_over_field
     let : IsNoetherian U := AlgebraicGeometry.IsNoetherian.mk
     exact finite_irreducibleComponents_of_isNoetherian
   · intro x
-    let := (f.residueFieldMap x.1).hom.toAlgebra
+    let := (f.residueFieldMap x.val).hom.toAlgebra
     rw [IntermediateField.fg_top_iff]
-    apply RingHom.EssFiniteType.of_comp (pX.residueFieldMap (f x.1)).hom
+    apply RingHom.EssFiniteType.of_comp (pX.residueFieldMap (f x.val)).hom
     rw [← CommRingCat.hom_comp, ← Scheme.residueFieldMap_comp]
-    exact (LocallyOfFiniteType.stalkMap (f ≫ pX) x.1).residueFieldMap
+    exact (LocallyOfFiniteType.stalkMap (f ≫ pX) x.val).residueFieldMap
 
 end AlgebraicGeometry
 

@@ -125,7 +125,7 @@ theorem map_kernelVal_mem_ker {a b : SiteAlgebra B S hS} (s : DeformationSituati
     (ψ' : s.top.carrier →+* t.top.carrier)
     (comm : t.hom.ringMap.comp ψ' = ψ.comp s.hom.ringMap) (z : (s.kernelObj : Type u)) :
     ψ' (s.kernelVal z) ∈ RingHom.ker t.hom.ringMap := by
-  have hz : s.hom.ringMap (s.kernelVal z) = 0 := RingHom.mem_ker.mp z.2
+  have hz : s.hom.ringMap (s.kernelVal z) = 0 := RingHom.mem_ker.mp z.property
   exact RingHom.mem_ker.mpr ((RingHom.congr_fun comm (s.kernelVal z)).trans
     (by rw [RingHom.comp_apply, hz, map_zero]))
 

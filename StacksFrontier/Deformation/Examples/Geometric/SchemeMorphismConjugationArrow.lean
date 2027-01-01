@@ -187,7 +187,7 @@ theorem schemeMorphismConjugationArrow_spec
     (Stacks.Thickenings.derivationActionGlobalEquivOfBase hsq sq ci comm_f hf
         (schemeMorphismDerivationsEquivHom f pY i e
           (schemeMorphismConjugationArrow f pY e hsq hsqj sq ci f' comm_f hf comm_i comm_j
-            uv))).1 =
+            uv))).val =
       Stacks.Thickenings.conjugateBaseLift hsq hsqj f' uv.1 uv.2 comm_i comm_j := by
   rw [schemeMorphismConjugationArrow, AddEquiv.apply_symm_apply,
     Stacks.Thickenings.derivationActionGlobalEquivOfBase_conjugationDerivation]
@@ -198,7 +198,7 @@ theorem eq_schemeMorphismConjugationArrow
     (uv : SchemeMorphismSelfMapPair (i := i) (j := j) (h' := h') (g' := g'))
     (D : schemeMorphismDerivations f pY)
     (hD : (Stacks.Thickenings.derivationActionGlobalEquivOfBase hsq sq ci comm_f hf
-        (schemeMorphismDerivationsEquivHom f pY i e D)).1 =
+        (schemeMorphismDerivationsEquivHom f pY i e D)).val =
       Stacks.Thickenings.conjugateBaseLift hsq hsqj f' uv.1 uv.2 comm_i comm_j) :
     D = schemeMorphismConjugationArrow f pY e hsq hsqj sq ci f' comm_f hf comm_i comm_j uv := by
   rw [schemeMorphismConjugationArrow, ← AddEquiv.symm_apply_apply

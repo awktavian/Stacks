@@ -72,7 +72,7 @@ theorem torsionSheafProperty_of_nsmul_id {Y : Scheme.{u}}
 theorem universalHomeomorphism_pullback_snd {X Y S : Scheme.{u}} (s : X ⟶ S) (π : Y ⟶ S)
     [hs : UniversalHomeomorphism s] : UniversalHomeomorphism (pullback.snd s π) :=
   ⟨MorphismProperty.universally_isStableUnderBaseChange _ |>.of_isPullback
-    (IsPullback.of_hasPullback s π) hs.1⟩
+    (IsPullback.of_hasPullback s π) hs.universally_isHomeomorph⟩
 
 /-- `Spec L ⟶ Spec K` is a universal homeomorphism for the algebraic closure `L` of a separably
 closed field `K`. -/

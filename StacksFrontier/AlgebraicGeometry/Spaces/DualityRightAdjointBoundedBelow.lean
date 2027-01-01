@@ -29,19 +29,22 @@ The proof is the source's: by Stacks 08FA, `Rf_*` raises upper bounds by at most
 * [Stacks Project, Tag 08FA](https://stacks.math.columbia.edu/tag/08FA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] hasProductsOfShape_nat_modules_ringUniverse
   enoughInjectives_modules_ringUniverse isGrothendieckAbelian_modules_ringUniverse
 
@@ -52,8 +55,9 @@ quasi-separated morphism of algebraic spaces with `Y` quasi-compact. There is an
 such that `Rf_*E` lies in degrees `≤ c + N` for every `E` in `D_QCoh(𝒪_X)` in degrees `≤ c`. -/
 theorem exists_isLE_derivedModulePushforward_obj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsQuasiCompactSpace B S hS Y.1) :
-    ∃ N : ℤ, ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), QcohDerived B S hS X E →
+    (hY : IsQuasiCompactSpace B S hS Y.obj) :
+    ∃ N : ℤ, ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj
+        X.property), QcohDerived B S hS X E →
       ∀ c : ℤ, E.IsLE c → ((derivedModulePushforward B S hS f).obj E).IsLE (c + N) := by
   obtain ⟨N, hN⟩ := exists_pushforwardRaisesBoundBy_baseChange B S hS f hfqc hfqs hY
   refine ⟨N, fun E hE c hEc => ?_⟩
@@ -69,22 +73,22 @@ theorem exists_isLE_derivedModulePushforward_obj {X Y : AlgebraicSpaces B S hS} 
     ((derivedModulePushforward B S hS f).mapIso e ≪≫ e').symm (c + N)
 
 variable (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-  (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+  (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+  (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
 
 /-- **The right adjoint of `Rf_*` lowers lower bounds by at most `N`**, for `N` a bound by which
 `Rf_*` raises upper bounds on `D_QCoh(𝒪_X)`. -/
 theorem isGE_quasicoherentDerivedRightAdjoint_obj (N : ℤ)
-    (hN : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), QcohDerived B S hS X E →
+    (hN : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property), QcohDerived B S hS X E →
       ∀ c : ℤ, E.IsLE c → ((derivedModulePushforward B S hS f).obj E).IsLE (c + N))
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (c : ℤ) (hK : K.obj.IsGE c) :
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) (c : ℤ) (hK : K.obj.IsGE c) :
     ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj.IsGE (c - N) := by
-  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom
-  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom
+  have hfqc := isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom
+  have hfqs := isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom
   let a := quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs
   let adj := quasicoherentDerivedRightAdjointAdjunction hZ f hXqc hXqs hYqs hfqc hfqs
   obtain ⟨d, hd⟩ : ∃ d : ℤ, c - N = d + 1 := ⟨c - N - 1, by omega⟩
-  let T : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+  let T : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
     ⟨(DerivedCategory.TStructure.t.truncLE d).obj (a.obj K).obj,
       qcohDerived_truncLE _ d (a.obj K).property⟩
   have hRLE : ((derivedModulePushforward B S hS f).obj T.obj).IsLE (d + N) :=
@@ -110,19 +114,19 @@ theorem isGE_quasicoherentDerivedRightAdjoint_obj (N : ℤ)
 algebraic spaces and `a` the right adjoint of `Rf_* : D_QCoh(𝒪_X) ⥤ D_QCoh(𝒪_Y)`. Then `a` maps
 `D^+_QCoh(𝒪_Y)` into `D^+_QCoh(𝒪_X)`. In fact there is an integer `N` such that `H^i(K) = 0`
 for `i ≤ c` implies `H^i(a(K)) = 0` for `i ≤ c - N`. -/
-theorem quasicoherentDerivedRightAdjoint_boundedBelow (hYqc : IsQuasiCompactSpace B S hS Y.1) :
-    (∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2,
+theorem quasicoherentDerivedRightAdjoint_boundedBelow (hYqc : IsQuasiCompactSpace B S hS Y.obj) :
+    (∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property,
       DerivedCategoryB.IsBoundedBelow K.obj →
         DerivedCategoryB.IsBoundedBelow
           ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj) ∧
-    ∃ N : ℤ, ∀ (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (c : ℤ),
+    ∃ N : ℤ, ∀ (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) (c : ℤ),
       (∀ i : ℤ, i ≤ c → IsZero ((DerivedCategory.homologyFunctor _ i).obj K.obj)) →
         ∀ i : ℤ, i ≤ c - N → IsZero ((DerivedCategory.homologyFunctor _ i).obj
           ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj) := by
   obtain ⟨N, hN⟩ := exists_isLE_derivedModulePushforward_obj f
-    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hXqc f.hom)
-    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.2 hXqs f.hom) hYqc
-  have key : ∀ (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.1 Y.2) (c : ℤ),
+    (isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hXqc f.hom)
+    (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ X.property hXqs f.hom) hYqc
+  have key : ∀ (K : QuasicoherentDerivedCategory.{u, u} B S hS Y.obj Y.property) (c : ℤ),
       (∀ i : ℤ, i < c → IsZero ((DerivedCategory.homologyFunctor _ i).obj K.obj)) →
         ∀ i : ℤ, i < c - N → IsZero ((DerivedCategory.homologyFunctor _ i).obj
           ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj K).obj) := by

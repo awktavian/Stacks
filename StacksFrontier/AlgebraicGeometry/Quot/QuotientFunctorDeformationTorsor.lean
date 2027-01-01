@@ -37,6 +37,16 @@ ideal (`AlgebraicGeometry.Space.QuotientSituation.relativeSquareBasePullbackIdea
 * [Stacks Project, Tag 0CZV](https://stacks.math.columbia.edu/tag/0CZV)
 -/
 
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.mono_restrictBaseChangeModuleIso_inv
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseTop_hasSheafCompose_forget
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseTop_hasWeakSheafify
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseTop_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,7 +74,6 @@ attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 -- The import closure carries sheafification instances at a free module universe, on which the
 -- instance searches below stall.
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 -- The groups of morphisms are `SheafOfModules.instAddCommGroupHom`, as in the statements of the
 -- topos layer, rather than those of the abelian structure above.
@@ -77,7 +86,7 @@ universe e u
 namespace AlgebraicGeometry.Space.QuotientSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  (D : QuotientSituation B S hS) (hF : IsFlatOver B S hS D.X.2 D.f.hom D.F)
+  (D : QuotientSituation B S hS) (hF : IsFlatOver B S hS D.X.property D.f.hom D.F)
   {T T' : SchemesOver D.Y} (h : T ⟶ T')
   (hh : Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map h.left))
 

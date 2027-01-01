@@ -331,17 +331,17 @@ restriction of a quasi-coherent module, with no hypothesis.  Stacks 03DX for the
 ringed site of `X` presents `M` globally on an affine chart, and a globally presented module on a
 represented algebraic space comes from a quasi-coherent module on the representing scheme. -/
 theorem exists_isQuasicoherent_iso_etaleModulePullback_of_isAffine
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (W : SmallEtale B S hS X.1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W))) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W))) :
     ∃ G : ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj W)).Modules, G.IsQuasicoherent ∧
+        ((SmallEtale.toOver B S hS X.obj).obj W)).Modules, G.IsQuasicoherent ∧
       Nonempty ((representedAssociatedModule B S hS
-          ((SmallEtale.toOver B S hS X.1).obj W) (chartSpace B S hS X W).2).obj G ≅
+          ((SmallEtale.toOver B S hS X.obj).obj W) (chartSpace B S hS X W).property).obj G ≅
         (etaleModulePullback B S hS (chartToSpace B S hS X W)
           (isEtale_chartToSpace B S hS X W)).obj M) :=
   exists_isQuasicoherent_iso_representedAssociatedModule B S hS
-    ((SmallEtale.toOver B S hS X.1).obj W) (chartSpace B S hS X W).2 _
+    ((SmallEtale.toOver B S hS X.obj).obj W) (chartSpace B S hS X W).property _
     (hasGlobalPresentation_etaleModulePullback_chartToSpace B S hS X M W
       (hasGlobalPresentation_over_of_isAffine B S hS X M hM W hW))
 
@@ -354,13 +354,13 @@ This is `AlgebraicGeometry.Space.exists_isQuasicoherent_iso_etaleModulePullback_
 the pullback to the chart space replaced by the restriction to the slice; the two agree by
 `AlgebraicGeometry.Space.chartSmallEtaleRestriction`, which is the pullback on the nose. -/
 theorem exists_isQuasicoherent_iso_over_of_isAffine
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
-    (W : SmallEtale B S hS X.1)
-    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W))) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
+    (W : SmallEtale B S hS X.obj)
+    (hW : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W))) :
     ∃ G : ((BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS X.1).obj W)).Modules, G.IsQuasicoherent ∧
+        ((SmallEtale.toOver B S hS X.obj).obj W)).Modules, G.IsQuasicoherent ∧
       Nonempty ((representedAssociatedModule B S hS
-          ((SmallEtale.toOver B S hS X.1).obj W) (chartSpace B S hS X W).2).obj G ≅
+          ((SmallEtale.toOver B S hS X.obj).obj W) (chartSpace B S hS X W).property).obj G ≅
         chartSmallEtaleRestriction B S hS X M W) :=
   exists_isQuasicoherent_iso_etaleModulePullback_of_isAffine B S hS X M hM W hW
 

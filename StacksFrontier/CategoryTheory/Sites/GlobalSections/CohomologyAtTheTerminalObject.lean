@@ -50,7 +50,7 @@ a statement of the Stacks project.
 The isomorphism of presheaves of types is proved by `NatIso.ofComponents` with naturality
 `rfl`: the target is constant with value `PUnit`, so both sides of every naturality square are
 maps into a subsingleton. The free-abelian-group step is Mathlib's
-`FreeAbelianGroup.uniqueEquiv` composed with `AddEquiv.ulift.symm`, since the coefficient group
+`FreeAddCommGroup.uniqueEquiv` composed with `AddEquiv.ulift.symm`, since the coefficient group
 of `Sheaf.H` is `ULift ℤ` and not `ℤ`.
 
 `Sheaf.H` is stated for coefficients in `AddCommGrpCat.{w}` and `Sheaf.H'` for coefficients in
@@ -84,7 +84,7 @@ def yonedaObjIsoConstPUnit (U : C) (hU : IsTerminal U) :
 `CategoryTheory.Sheaf.H`. -/
 def freeObjPUnitIsoULiftInt :
     AddCommGrpCat.free.obj (PUnit.{v + 1}) ≅ AddCommGrpCat.of (ULift.{v} ℤ) :=
-  ((FreeAbelianGroup.uniqueEquiv PUnit.{v + 1}).trans AddEquiv.ulift.symm).toAddCommGrpIso
+  ((FreeAddCommGroup.uniqueEquiv PUnit.{v + 1}).trans AddEquiv.ulift.symm).toAddCommGrpIso
 
 /-- For a terminal object `U` the free abelian presheaf on `yoneda.obj U` is the constant
 presheaf with value `ULift ℤ`. -/

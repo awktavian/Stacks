@@ -119,7 +119,7 @@ theorem nonempty_fundamentalVertex₂_iso_fundamentalVertex₃_henselization_unc
     [IsLocalRing A] (L : Type v) [Field L] [Algebra (ResidueField A) L]
     (Ah : Type u) [CommRing Ah] [IsLocalRing Ah] [Algebra A Ah] [IsHenselization A L Ah]
     (C : Type u) [CommRing C] [Algebra A C] [Algebra Ah C] [IsScalarTower A Ah C] :
-    Nonempty (fundamentalVertex₂.{u, u} A C ≅ fundamentalVertex₃.{u, u} Ah C) := by
+    Nonempty (fundamentalVertex₂.{u, u} A C ≅ fundamentalVertex₃.{u} Ah C) := by
   obtain ⟨_, _, _, hT⟩ := exists_distTriang_fundamentalVertex.{u} A Ah C
   exact nonempty_fundamentalVertex₂_iso_fundamentalVertex₃_henselization A L Ah C
     (hasEtaleDiagonalTriangle A) hT
@@ -179,7 +179,7 @@ theorem nonempty_fundamentalVertex₁_iso_fundamentalVertex₃_henselization_unc
     (Ah : Type u) [CommRing Ah] [IsLocalRing Ah] [Algebra A Ah] [IsHenselization A LA Ah]
     (Bh : Type u) [CommRing Bh] [IsLocalRing Bh] [Algebra B Bh] [IsHenselization B LB Bh]
     [Algebra A Bh] [IsScalarTower A B Bh] [Algebra Ah Bh] [IsScalarTower A Ah Bh] :
-    Nonempty (fundamentalVertex₁.{u, u} A B Bh ≅ fundamentalVertex₃.{u, u} Ah Bh) := by
+    Nonempty (fundamentalVertex₁.{u, u} A B Bh ≅ fundamentalVertex₃.{u} Ah Bh) := by
   obtain ⟨e₁⟩ :=
     nonempty_fundamentalVertex₁_iso_fundamentalVertex₂_henselization_unconditional A B LB Bh
   obtain ⟨e₂⟩ :=

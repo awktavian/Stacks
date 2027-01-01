@@ -162,31 +162,31 @@ public theorem restrictDown_comp_restrictDown {X : Scheme.{u}} {U W : X.Opens} (
 
 /-- The affine opens of a scheme cover it, as images of their inclusions. -/
 public theorem iSup_affineOpens_ι_image_top (X : Scheme.{u}) :
-    ⨆ i : X.affineOpens, i.1.ι ''ᵁ (⊤ : i.1.toScheme.Opens) = ⊤ := by
+    ⨆ i : X.affineOpens, i.val.ι ''ᵁ (⊤ : i.val.toScheme.Opens) = ⊤ := by
   simpa only [Scheme.Opens.ι_image_top] using iSup_affineOpens_eq_top X
 
 /-- **A morphism of sheaves of modules is determined by its restrictions to the affine opens.** -/
 public theorem hom_ext_of_affineOpens {X : Scheme.{u}} {M N : X.Modules} (u v : M ⟶ N)
-    (h : ∀ i : X.affineOpens, (Scheme.Modules.restrictFunctor i.1.ι).map u =
-      (Scheme.Modules.restrictFunctor i.1.ι).map v) : u = v :=
-  Stacks.Coherent.hom_ext_of_restrictCover (fun i : X.affineOpens => i.1.ι)
+    (h : ∀ i : X.affineOpens, (Scheme.Modules.restrictFunctor i.val.ι).map u =
+      (Scheme.Modules.restrictFunctor i.val.ι).map v) : u = v :=
+  Stacks.Coherent.hom_ext_of_restrictCover (fun i : X.affineOpens => i.val.ι)
     (iSup_affineOpens_ι_image_top X) u v h
 
 /-- **A family of morphisms of the restrictions to the affine opens, compatible with carrying down
 to a smaller affine open, is the family of restrictions of one morphism.** -/
 public theorem exists_hom_of_restrictDown {X : Scheme.{u}} {M N : X.Modules}
-    (ψ : ∀ i : X.affineOpens, M.restrict i.1.ι ⟶ N.restrict i.1.ι)
-    (hψ : ∀ (i j k : X.affineOpens) (hki : k.1 ≤ i.1) (hkj : k.1 ≤ j.1),
+    (ψ : ∀ i : X.affineOpens, M.restrict i.val.ι ⟶ N.restrict i.val.ι)
+    (hψ : ∀ (i j k : X.affineOpens) (hki : k.val ≤ i.val) (hkj : k.val ≤ j.val),
       (restrictDownIso hki M).hom ≫ (Scheme.Modules.restrictFunctor (X.homOfLE hki)).map (ψ i) ≫
           (restrictDownIso hki N).inv =
         (restrictDownIso hkj M).hom ≫ (Scheme.Modules.restrictFunctor (X.homOfLE hkj)).map (ψ j) ≫
           (restrictDownIso hkj N).inv) :
-    ∃ φ : M ⟶ N, ∀ i : X.affineOpens, (Scheme.Modules.restrictFunctor i.1.ι).map φ = ψ i := by
+    ∃ φ : M ⟶ N, ∀ i : X.affineOpens, (Scheme.Modules.restrictFunctor i.val.ι).map φ = ψ i := by
   obtain ⟨φ, hφ, -⟩ := Stacks.Coherent.existsUnique_hom_of_affineComparison
     (iSup_affineOpens_eq_top X) ψ fun i j k hki hkj =>
       localAppOpen_eq_of_restrictDown_eq hki hkj (ψ i) (ψ j) (hψ i j k hki hkj)
-  exact ⟨φ, fun i => restrictHom_ext_of_localAppOpen i.1 _ _ fun V hV =>
-    (Stacks.Coherent.localAppOpen_restrictFunctor_map i.1 φ hV).trans (hφ i V hV)⟩
+  exact ⟨φ, fun i => restrictHom_ext_of_localAppOpen i.val _ _ fun V hV =>
+    (Stacks.Coherent.localAppOpen_restrictFunctor_map i.val φ hV).trans (hφ i V hV)⟩
 
 /-! ### The uniqueness clause -/
 
@@ -222,36 +222,36 @@ public theorem unique_algebraization_dual {X : Scheme.{u}} [IsLocallyNoetherian 
     fun n => completionProjection X I F n ≫ β.hom.app (op n)
   set y : ∀ n : ℕ, F'.obj ⟶ Fsys.obj.obj (op n) :=
     fun n => completionProjection X I F' n ≫ β'.hom.app (op n)
-  have hloc : ∀ i : X.affineOpens, ∃! d : restrictCoherentModules i.1.ι F ≅
-      restrictCoherentModules i.1.ι F',
-      restrictCoherentModulesMap i.1.ι a ≫ d.hom = restrictCoherentModulesMap i.1.ι a' ∧
-        ((completionFunctor i.1.toScheme (I.comap i.1.ι)).map d.hom).hom ≫
-            (restrictedAlgebraizationIsoDual i.1.ι I Fsys F' β').hom =
-          (restrictedAlgebraizationIsoDual i.1.ι I Fsys F β).hom := fun i =>
+  have hloc : ∀ i : X.affineOpens, ∃! d : restrictCoherentModules i.val.ι F ≅
+      restrictCoherentModules i.val.ι F',
+      restrictCoherentModulesMap i.val.ι a ≫ d.hom = restrictCoherentModulesMap i.val.ι a' ∧
+        ((completionFunctor i.val.toScheme (I.comap i.val.ι)).map d.hom).hom ≫
+            (restrictedAlgebraizationIsoDual i.val.ι I Fsys F' β').hom =
+          (restrictedAlgebraizationIsoDual i.val.ι I Fsys F β).hom := fun i =>
     unique_local_algebraization_dual I G Fsys α i _ _ _ _ _ _
-      (restrictedSystemMapDual_eq_of_algebraization i.1.ι I G Fsys α F a β hα)
-      (restrictedSystemMapDual_eq_of_algebraization i.1.ι I G Fsys α F' a' β' hα')
-      (isPowerAnnihilated_kernel_restrictCoherentModulesMap i.1.ι I a hKa)
-      (isPowerAnnihilated_cokernel_restrictCoherentModulesMap i.1.ι I a hCa)
-      (isPowerAnnihilated_kernel_restrictCoherentModulesMap i.1.ι I a' hKa')
-      (isPowerAnnihilated_cokernel_restrictCoherentModulesMap i.1.ι I a' hCa')
+      (restrictedSystemMapDual_eq_of_algebraization i.val.ι I G Fsys α F a β hα)
+      (restrictedSystemMapDual_eq_of_algebraization i.val.ι I G Fsys α F' a' β' hα')
+      (isPowerAnnihilated_kernel_restrictCoherentModulesMap i.val.ι I a hKa)
+      (isPowerAnnihilated_cokernel_restrictCoherentModulesMap i.val.ι I a hCa)
+      (isPowerAnnihilated_kernel_restrictCoherentModulesMap i.val.ι I a' hKa')
+      (isPowerAnnihilated_cokernel_restrictCoherentModulesMap i.val.ι I a' hCa')
   choose dl hdl huniq using hloc
   have hLS : ∀ i : X.affineOpens,
-      (Scheme.Modules.restrictFunctor i.1.ι).map a.hom ≫ (dl i).hom.hom =
-          (Scheme.Modules.restrictFunctor i.1.ι).map a'.hom ∧
-        ∀ n : ℕ, (dl i).hom.hom ≫ (Scheme.Modules.restrictFunctor i.1.ι).map (y n) =
-          (Scheme.Modules.restrictFunctor i.1.ι).map (x n) := fun i =>
-    (restrictedAlgebraizationDual_iff i.1.ι I Fsys a a' β β' (dl i).hom).1 (hdl i)
-  have key : ∀ (i k : X.affineOpens) (hki : k.1 ≤ i.1),
+      (Scheme.Modules.restrictFunctor i.val.ι).map a.hom ≫ (dl i).hom.hom =
+          (Scheme.Modules.restrictFunctor i.val.ι).map a'.hom ∧
+        ∀ n : ℕ, (dl i).hom.hom ≫ (Scheme.Modules.restrictFunctor i.val.ι).map (y n) =
+          (Scheme.Modules.restrictFunctor i.val.ι).map (x n) := fun i =>
+    (restrictedAlgebraizationDual_iff i.val.ι I Fsys a a' β β' (dl i).hom).1 (hdl i)
+  have key : ∀ (i k : X.affineOpens) (hki : k.val ≤ i.val),
       (restrictDownIso hki F.obj).hom ≫
           (Scheme.Modules.restrictFunctor (X.homOfLE hki)).map (dl i).hom.hom ≫
             (restrictDownIso hki F'.obj).inv = (dl k).hom.hom := by
     intro i k hki
-    let T : restrictCoherentModules k.1.ι F ≅ restrictCoherentModules k.1.ι F' :=
+    let T : restrictCoherentModules k.val.ι F ≅ restrictCoherentModules k.val.ι F' :=
       ObjectProperty.isoMk _ (restrictDownIso hki F.obj ≪≫
         (Scheme.Modules.restrictFunctor (X.homOfLE hki)).mapIso (Stacks.underlyingObjIso (dl i)) ≪≫
           (restrictDownIso hki F'.obj).symm)
-    have hT := (restrictedAlgebraizationDual_iff k.1.ι I Fsys a a' β β' T.hom).2
+    have hT := (restrictedAlgebraizationDual_iff k.val.ι I Fsys a a' β β' T.hom).2
       ⟨restrictFunctor_map_comp_restrictDown hki (dl i).hom.hom a.hom a'.hom (hLS i).1,
         fun n => restrictDown_comp_restrictFunctor_map hki (dl i).hom.hom (x n) (y n)
           ((hLS i).2 n)⟩
@@ -260,29 +260,29 @@ public theorem unique_algebraization_dual {X : Scheme.{u}} [IsLocallyNoetherian 
     fun i j k hki hkj => (key i k hki).trans (key j k hkj).symm
   have hiso : IsIso φ := by
     refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_restrict φ
-      (fun i : X.affineOpens => i.1) (IsOpenCover.mk (iSup_affineOpens_eq_top X)) fun i => ?_
+      (fun i : X.affineOpens => i.val) (IsOpenCover.mk (iSup_affineOpens_eq_top X)) fun i => ?_
     rw [hφ i]
     exact (inferInstance : IsIso (Stacks.underlyingObjIso (dl i)).hom)
   refine ⟨ObjectProperty.isoMk _ (@asIso _ _ _ _ φ hiso), ⟨ObjectProperty.hom_ext _ ?_, ?_⟩, ?_⟩
   · refine hom_ext_of_affineOpens (a.hom ≫ φ) a'.hom fun i => ?_
-    exact ((Scheme.Modules.restrictFunctor i.1.ι).map_comp _ _).trans
+    exact ((Scheme.Modules.restrictFunctor i.val.ι).map_comp _ _).trans
       ((congrArg (_ ≫ ·) (hφ i)).trans (hLS i).1)
   · refine (completionMap_comp_eq_iff I _ β.hom β'.hom).2 fun n => ?_
     refine hom_ext_of_affineOpens (φ ≫ y n) (x n) fun i => ?_
-    exact ((Scheme.Modules.restrictFunctor i.1.ι).map_comp _ _).trans
+    exact ((Scheme.Modules.restrictFunctor i.val.ι).map_comp _ _).trans
       ((congrArg (· ≫ _) (hφ i)).trans ((hLS i).2 n))
   · rintro d ⟨hda, hdβ⟩
     refine Iso.ext (ObjectProperty.hom_ext _ (hom_ext_of_affineOpens _ φ fun i => ?_))
     rw [hφ i]
-    let Ti : restrictCoherentModules i.1.ι F ≅ restrictCoherentModules i.1.ι F' :=
+    let Ti : restrictCoherentModules i.val.ι F ≅ restrictCoherentModules i.val.ι F' :=
       ObjectProperty.isoMk _
-        ((Scheme.Modules.restrictFunctor i.1.ι).mapIso (Stacks.underlyingObjIso d))
-    have hTi := (restrictedAlgebraizationDual_iff i.1.ι I Fsys a a' β β' Ti.hom).2
-      ⟨((Scheme.Modules.restrictFunctor i.1.ι).map_comp _ _).symm.trans
-          (congrArg (fun t => (Scheme.Modules.restrictFunctor i.1.ι).map
+        ((Scheme.Modules.restrictFunctor i.val.ι).mapIso (Stacks.underlyingObjIso d))
+    have hTi := (restrictedAlgebraizationDual_iff i.val.ι I Fsys a a' β β' Ti.hom).2
+      ⟨((Scheme.Modules.restrictFunctor i.val.ι).map_comp _ _).symm.trans
+          (congrArg (fun t => (Scheme.Modules.restrictFunctor i.val.ι).map
             (InducedCategory.Hom.hom t)) hda),
-        fun n => ((Scheme.Modules.restrictFunctor i.1.ι).map_comp _ _).symm.trans
-          (congrArg (Scheme.Modules.restrictFunctor i.1.ι).map
+        fun n => ((Scheme.Modules.restrictFunctor i.val.ι).map_comp _ _).symm.trans
+          (congrArg (Scheme.Modules.restrictFunctor i.val.ι).map
             ((completionMap_comp_eq_iff I d.hom β.hom β'.hom).1 hdβ n))⟩
     exact congrArg (fun e => e.hom.hom) (huniq i Ti hTi)
 
@@ -312,17 +312,17 @@ public theorem exists_algebraization_dual {X : Scheme.{u}} [IsLocallyNoetherian 
       (β : ((completionFunctor X I).obj F).obj ≅ Fsys.obj),
       α = ((completionFunctor X I).map a).hom ≫ β.hom ∧
         ∀ i : X.affineOpens,
-          IsPowerAnnihilated (I.comap i.1.ι)
-              ((Scheme.Modules.restrictFunctor i.1.ι).obj (kernel (C := X.Modules) a.hom)) ∧
-            IsPowerAnnihilated (I.comap i.1.ι)
-              ((Scheme.Modules.restrictFunctor i.1.ι).obj (cokernel (C := X.Modules) a.hom)) := by
+          IsPowerAnnihilated (I.comap i.val.ι)
+              ((Scheme.Modules.restrictFunctor i.val.ι).obj (kernel (C := X.Modules) a.hom)) ∧
+            IsPowerAnnihilated (I.comap i.val.ι)
+              ((Scheme.Modules.restrictFunctor i.val.ι).obj (cokernel (C := X.Modules) a.hom)) := by
   choose Fl b β h using fun i : X.affineOpens => exists_local_algebraization_dual I G Fsys α hα i
   obtain ⟨M, chart, e, hd, he⟩ := exists_glued_completionIso_of_localAlgebraizations I G Fsys α
     Fl b β (fun i => (h i).1) (fun i => (h i).2.1) fun i => (h i).2.2
   have hci : ∀ i : X.affineOpens, (chart i).inv.hom ≫ (chart i).hom.hom = 𝟙 _ :=
     fun i => ObjectProperty.isoInv_hom_id_hom (chart i)
   set ψ : ∀ i : X.affineOpens,
-      Scheme.Modules.restrict G.obj i.1.ι ⟶ Scheme.Modules.restrict M.obj i.1.ι :=
+      Scheme.Modules.restrict G.obj i.val.ι ⟶ Scheme.Modules.restrict M.obj i.val.ι :=
     fun i => (b i).hom ≫ (chart i).inv.hom
   have hψc : ∀ i : X.affineOpens, ψ i ≫ (chart i).hom.hom = (b i).hom := fun i =>
     (Category.assoc _ _ _).trans ((congrArg ((b i).hom ≫ ·) (hci i)).trans (Category.comp_id _))
@@ -344,39 +344,39 @@ public theorem exists_algebraization_dual {X : Scheme.{u}} [IsLocallyNoetherian 
           (restrictedAlgebraizationMapOfLE_hom_eq_restrictDown hkj (chart j).hom).symm))
       (congrArg InducedCategory.Hom.hom hdb)
   have hφc : ∀ i : X.affineOpens,
-      (Scheme.Modules.restrictFunctor i.1.ι).map φ ≫ (chart i).hom.hom = (b i).hom :=
+      (Scheme.Modules.restrictFunctor i.val.ι).map φ ≫ (chart i).hom.hom = (b i).hom :=
     fun i => (congrArg (· ≫ (chart i).hom.hom) (hφ i)).trans (hψc i)
   let a : G ⟶ M := ObjectProperty.homMk φ
   refine ⟨M, a, Stacks.underlyingObjIso e,
     ((completionMap_comp_eq_iff I a α (Stacks.underlyingObjIso e).hom).2 fun n => ?_).symm,
     fun i => ?_⟩
   · refine hom_ext_of_affineOpens _ _ fun i => ?_
-    have hei : (Scheme.Modules.restrictFunctor i.1.ι).map (e.hom.hom.app (op n)) =
-        (completionRestrictChartIso I i.1 M Fsys (Fl i) (chart i) (β i)).hom.hom.app (op n) :=
+    have hei : (Scheme.Modules.restrictFunctor i.val.ι).map (e.hom.hom.app (op n)) =
+        (completionRestrictChartIso I i.val M Fsys (Fl i) (chart i) (β i)).hom.hom.app (op n) :=
       congrArg (fun t => t.hom.app (op n)) (he i)
-    have hP := completionProjection_comp_completionRestrictChartIso I i.1 M Fsys (Fl i) (chart i)
+    have hP := completionProjection_comp_completionRestrictChartIso I i.val M Fsys (Fl i) (chart i)
       (β i) n
     have hb := (completionMap_comp_eq_iff _ (b i) _ _).1 (h i).1.symm n
-    refine ((Scheme.Modules.restrictFunctor i.1.ι).map_comp _ _).trans ?_
-    refine (congrArg (_ ≫ ·) ((Scheme.Modules.restrictFunctor i.1.ι).map_comp _ _)).trans ?_
+    refine ((Scheme.Modules.restrictFunctor i.val.ι).map_comp _ _).trans ?_
+    refine (congrArg (_ ≫ ·) ((Scheme.Modules.restrictFunctor i.val.ι).map_comp _ _)).trans ?_
     refine (congrArg (fun t => _ ≫ _ ≫ t) hei).trans ?_
     refine (congrArg (_ ≫ ·) hP).trans ?_
     refine (Category.assoc _ _ _).symm.trans ?_
     refine (congrArg (· ≫ _) (hφc i)).trans ?_
-    exact hb.trans (completionProjection_comp_restrictedSystemMapDual i.1.ι I G Fsys α n)
-  · have hfl : PreservesFiniteLimits (Scheme.Modules.restrictFunctor i.1.ι) :=
-      AlgebraicGeometry.Modules.preservesFiniteLimits_restrictFunctor i.1.ι
+    exact hb.trans (completionProjection_comp_restrictedSystemMapDual i.val.ι I G Fsys α n)
+  · have hfl : PreservesFiniteLimits (Scheme.Modules.restrictFunctor i.val.ι) :=
+      AlgebraicGeometry.Modules.preservesFiniteLimits_restrictFunctor i.val.ι
     have hpl : PreservesLimitsOfShape WalkingParallelPair
-        (Scheme.Modules.restrictFunctor i.1.ι) := hfl.preservesFiniteLimits _
+        (Scheme.Modules.restrictFunctor i.val.ι) := hfl.preservesFiniteLimits _
     have hc : IsIso (chart i).hom.hom := (ObjectProperty.isIso_hom_iff _).2 inferInstance
     obtain ⟨nK, hnK⟩ := (h i).2.1
     obtain ⟨nC, hnC⟩ := (h i).2.2
-    refine ⟨⟨nK, idealPowerMultiple_eq_bot_of_iso (I.comap i.1.ι) ?_ nK hnK⟩,
-      ⟨nC, idealPowerMultiple_eq_bot_of_iso (I.comap i.1.ι) ?_ nC hnC⟩⟩
-    · exact PreservesKernel.iso (Scheme.Modules.restrictFunctor i.1.ι) φ ≪≫
+    refine ⟨⟨nK, idealPowerMultiple_eq_bot_of_iso (I.comap i.val.ι) ?_ nK hnK⟩,
+      ⟨nC, idealPowerMultiple_eq_bot_of_iso (I.comap i.val.ι) ?_ nC hnC⟩⟩
+    · exact PreservesKernel.iso (Scheme.Modules.restrictFunctor i.val.ι) φ ≪≫
         (kernelCompMono _ (chart i).hom.hom).symm ≪≫ kernelIsoOfEq (hφc i)
-    · exact PreservesCokernel.iso (Scheme.Modules.restrictFunctor i.1.ι) φ ≪≫
-        (cokernelCompIsIso _ (chart i).hom.hom).symm ≪≫ cokernelIsoOfEq (hφc i)
+    · exact PreservesCokernel.iso (Scheme.Modules.restrictFunctor i.val.ι) φ ≪≫
+        (cokernelCompIsIso (chart i).hom.hom _).symm ≪≫ cokernelIsoOfEq (hφc i)
 
 /-! ### Stacks 0889 (2) -/
 

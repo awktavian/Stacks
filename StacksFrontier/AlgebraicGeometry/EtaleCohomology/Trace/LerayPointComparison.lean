@@ -54,22 +54,22 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime] {U W : B.Scheme} (g
 `≥ 0`**: `Hⁿ(C K) = Rⁿ g_! K` vanishes for `n < 0` and is killed by the power of `ℓ` killing
 `K`. -/
 def LAdicSheaf.lerayComplexLift
-    (C : (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤
-      CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] W.1))
+    (C : (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤
+      CochainComplex.Plus (EtaleModules.{u, 0} ℤ_[ℓ] W.obj))
     (ψ : C ⋙ DerivedCategory.Plus.Q ≅ LAdicSheaf.torsionLowerShriek B ℓ g jg) :
-    (IsLPowerTorsion ℓ U.1).FullSubcategory ⥤
-      (torsionHomologyNonneg ℤ_[ℓ] W.1).FullSubcategory :=
+    (IsLPowerTorsion ℓ U.obj).FullSubcategory ⥤
+      (torsionHomologyNonneg ℤ_[ℓ] W.obj).FullSubcategory :=
   ObjectProperty.lift _ C fun K => by
     refine ⟨isGE_lerayComplex B ℓ g jg C ψ K, fun n => ?_⟩
-    obtain ⟨N, hN⟩ := K.2
+    obtain ⟨N, hN⟩ := K.property
     refine ⟨ℓ ^ N, pow_pos (Fact.out : ℓ.Prime).pos N, ?_⟩
     refine nsmul_id_eq_zero_of_iso ((lerayComplexHomologyIso B ℓ g jg C ψ n).app K).symm ?_
-    change ℓ ^ N • 𝟙 ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg n).obj K.1) = 0
+    change ℓ ^ N • 𝟙 ((lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg n).obj K.obj) = 0
     rw [← (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg n).map_id, ← Functor.map_nsmul, hN,
       Functor.map_zero]
 
-variable {k : Type u} [Field k] [Fintype k] (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW]
-  [QuasiCompact fW] [IsSeparated fW] (jW : CompactificationOf (Over.mk fW))
+variable {k : Type u} [Field k] [Fintype k] (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW]
+  [QuasiCompact fW] (jW : CompactificationOf (Over.mk fW))
   (kbar : Type u) [Field kbar] [IsAlgClosed kbar] [Algebra k kbar] (p q : ℕ) [Fact p.Prime]
   [CharP k p] (hcard : Fintype.card k = p ^ q)
 
@@ -79,21 +79,21 @@ a compactification `j_U` of `U` over `k` such that for every `r`,
 `H⁰_c(W_k̄, Rʳ g_! K) ≅ Hʳ_c(U_k̄, K)` naturally in the ℓ-power torsion sheaf `K`, commuting with
 the geometric Frobenius. -/
 theorem LAdicSheaf.exists_lowerShriekHomology_compactSupportSheafCohomology_iso
-    (hdim : topologicalKrullDim W.1 ≤ 0)
+    (hdim : topologicalKrullDim W.obj ≤ 0)
     (hL : LAdicSheaf.LerayFrobeniusComparison B ℓ g jg fW jW kbar p q hcard) :
     ∃ jU : CompactificationOf (Over.mk (B.inclusion.map g ≫ fW)), ∀ r : ℕ,
-      ∃ Ψ : (IsLPowerTorsion ℓ U.1).ι ⋙ lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r ⋙
+      ∃ Ψ : (IsLPowerTorsion ℓ U.obj).ι ⋙ lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r ⋙
           compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0 ≅
-        (IsLPowerTorsion ℓ U.1).ι ⋙
+        (IsLPowerTorsion ℓ U.obj).ι ⋙
           compactSupportSheafCohomology ℤ_[ℓ] (B.inclusion.map g ≫ fW) jU kbar r,
-        Functor.whiskerLeft (IsLPowerTorsion ℓ U.1).ι (Functor.whiskerLeft
+        Functor.whiskerLeft (IsLPowerTorsion ℓ U.obj).ι (Functor.whiskerLeft
             (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r)
             (compactSupportSheafFrobenius ℤ_[ℓ] fW jW kbar p q hcard 0)) ≫ Ψ.hom =
-          Ψ.hom ≫ Functor.whiskerLeft (IsLPowerTorsion ℓ U.1).ι
+          Ψ.hom ≫ Functor.whiskerLeft (IsLPowerTorsion ℓ U.obj).ι
             (compactSupportSheafFrobenius ℤ_[ℓ] (B.inclusion.map g ≫ fW) jU kbar p q hcard r) := by
   obtain ⟨jU, C, ψ, φ, hφ⟩ := hL
   refine ⟨jU, fun r => ?_⟩
-  let e₁ : (IsLPowerTorsion ℓ U.1).ι ⋙
+  let e₁ : (IsLPowerTorsion ℓ U.obj).ι ⋙
       compactSupportSheafCohomology ℤ_[ℓ] (B.inclusion.map g ≫ fW) jU kbar r ≅
       C ⋙ compactSupportFrobeniusFunctor.{u, 0} ℤ_[ℓ] fW jW kbar ⋙
         DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} ℤ_[ℓ]) r :=
@@ -103,7 +103,7 @@ theorem LAdicSheaf.exists_lowerShriekHomology_compactSupportSheafCohomology_iso
   let e₃ : (C ⋙ CochainComplex.Plus.ι _ ⋙
         HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) r) ⋙
         compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0 ≅
-      (IsLPowerTorsion ℓ U.1).ι ⋙ lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r ⋙
+      (IsLPowerTorsion ℓ U.obj).ι ⋙ lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg r ⋙
         compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0 :=
     Functor.isoWhiskerRight (lerayComplexHomologyIso B ℓ g jg C ψ r)
       (compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0)
@@ -114,11 +114,11 @@ theorem LAdicSheaf.exists_lowerShriekHomology_compactSupportSheafCohomology_iso
       (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} ℤ_[ℓ]) r))) _
     (NatTrans.ext (funext fun K => ?_)) (comp_trans_hom_eq_of_comm _ _ _
     (Functor.whiskerLeft (LAdicSheaf.lerayComplexLift B ℓ g jg C ψ)
-      (Functor.whiskerLeft (torsionHomologyNonneg ℤ_[ℓ] W.1).ι
-      (Functor.whiskerLeft (CochainComplex.Plus.ι (EtaleModules.{u, 0} ℤ_[ℓ] W.1) ⋙
+      (Functor.whiskerLeft (torsionHomologyNonneg ℤ_[ℓ] W.obj).ι
+      (Functor.whiskerLeft (CochainComplex.Plus.ι (EtaleModules.{u, 0} ℤ_[ℓ] W.obj) ⋙
           HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) r)
         (compactSupportFrobeniusAlong ℤ_[ℓ] fW jW kbar p q hcard
-          ((Stacks.DerivedIndexing.cplusSingleFunctors (EtaleModules.{u, 0} ℤ_[ℓ] W.1)).functor 0)
+          ((Stacks.DerivedIndexing.cplusSingleFunctors (EtaleModules.{u, 0} ℤ_[ℓ] W.obj)).functor 0)
           0)))) _
     (NatTrans.ext (funext fun K => ?_)) (NatTrans.ext (funext fun K => ?_))))
   · have h := congrArg (DerivedCategory.Plus.homologyFunctor (ModuleCat.{u + 1} ℤ_[ℓ]) (r : ℤ)).map

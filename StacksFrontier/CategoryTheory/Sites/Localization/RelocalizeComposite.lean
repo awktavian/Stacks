@@ -81,23 +81,23 @@ def relocalizeCompIso (F : (Over A')ᵒᵖ ⥤ Type v) :
       (relocalizePresheafFunctor (b ≫ a)).obj F :=
   NatIso.ofComponents (fun W => Equiv.toIso
     { toFun := fun x =>
-        relocalizeMk (W := W) (b ≫ a) F x.1.2.1.1 x.1.2.1.2 (by
-          have hy : x.1.2.1.1 ≫ b = x.1.1 := relocalizeFactors b F x.1.2
-          have hz : x.1.1 ≫ a = (unop W).hom :=
+        relocalizeMk (W := W) (b ≫ a) F x.val.2.val.1 x.val.2.val.2 (by
+          have hy : x.val.2.val.1 ≫ b = x.val.1 := relocalizeFactors b F x.val.2
+          have hz : x.val.1 ≫ a = (unop W).hom :=
             relocalizeFactors a ((relocalizePresheafFunctor b).obj F) x
           rw [← Category.assoc, hy]
           exact hz)
       invFun := fun y =>
-        relocalizeMk (W := W) a ((relocalizePresheafFunctor b).obj F) (y.1.1 ≫ b)
-          (relocalizeMk (W := op (Over.mk (y.1.1 ≫ b))) b F y.1.1 y.1.2 rfl) (by
-            have hy : y.1.1 ≫ b ≫ a = (unop W).hom := relocalizeFactors (b ≫ a) F y
+        relocalizeMk (W := W) a ((relocalizePresheafFunctor b).obj F) (y.val.1 ≫ b)
+          (relocalizeMk (W := op (Over.mk (y.val.1 ≫ b))) b F y.val.1 y.val.2 rfl) (by
+            have hy : y.val.1 ≫ b ≫ a = (unop W).hom := relocalizeFactors (b ≫ a) F y
             rw [Category.assoc]
             exact hy)
       left_inv := by
         intro x
-        have hw : x.1.2.1.1 ≫ b = x.1.1 := relocalizeFactors b F x.1.2
+        have hw : x.val.2.val.1 ≫ b = x.val.1 := relocalizeFactors b F x.val.2
         apply Subtype.ext
-        refine Sigma.subtype_ext (x₀ := ⟨x.1.2.1.1 ≫ b, ⟨x.1.2.1, rfl⟩⟩) (x₁ := x.1) hw ?_
+        refine Sigma.subtype_ext (x₀ := ⟨x.val.2.val.1 ≫ b, ⟨x.val.2.val, rfl⟩⟩) (x₁ := x.val) hw ?_
         rfl
       right_inv := fun _ => rfl })
     (by intro W W' f; ext x; rfl)
@@ -116,17 +116,17 @@ def relocalizeYonedaComp :
             have hk : k.left ≫ b ≫ a = (unop W).hom := Over.w k
             rw [Category.assoc]
             exact hk)
-      invFun := fun x => Over.homMk x.1.2.left (by
-        have hw : x.1.2.left ≫ b = x.1.1 := Over.w x.1.2
-        have hx : x.1.1 ≫ a = (unop W).hom :=
+      invFun := fun x => Over.homMk x.val.2.left (by
+        have hw : x.val.2.left ≫ b = x.val.1 := Over.w x.val.2
+        have hx : x.val.1 ≫ a = (unop W).hom :=
           relocalizeFactors a (yoneda.obj (Over.mk b)) x
-        have hgoal : x.1.2.left ≫ b ≫ a = (unop W).hom := by
+        have hgoal : x.val.2.left ≫ b ≫ a = (unop W).hom := by
           rw [← Category.assoc, hw]
           exact hx
         exact hgoal)
       left_inv := fun _ => Over.OverMorphism.ext rfl
       right_inv := fun x =>
-        Subtype.ext (overSlice_sigma_ext b (Over.w x.1.2) x.1.2 _ rfl) })
+        Subtype.ext (overSlice_sigma_ext b (Over.w x.val.2) x.val.2 _ rfl) })
     (by
       intro W W' f
       ext k

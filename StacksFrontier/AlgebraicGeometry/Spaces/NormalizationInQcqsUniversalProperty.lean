@@ -46,7 +46,8 @@ This file proves all of it for the normalization of Stacks 0822.
 
 Property (2) is the criterion
 `AlgebraicGeometry.Space.isRelativeNormalization_of_pushforwardAlgebraMap_eq` of
-`StacksFrontier.AlgebraicGeometry.Spaces.RelativeNormalizationAlgebraCriterion`, which is the source's
+`StacksFrontier.AlgebraicGeometry.Spaces.RelativeNormalizationAlgebraCriterion`, which is the
+source's
 proof: the algebra `π_* 𝒪_Z` of a test object is integral, so its map to `f_* 𝒪_Y`
 lands in `𝒪'` (Stacks 0820), and the mapping property of a space affine over `X`
 (`AlgebraicGeometry.Space.overHomEquivPushforwardAlgebraHom`, the form of Stacks 081V the source
@@ -150,8 +151,8 @@ factorization `f = ν'' ∘ f''` through an algebraic space with properties (1) 
 the normalization `f = ν ∘ f'` by a unique isomorphism compatible with both factorizations. -/
 theorem existsUnique_iso_normalizationInQcqs_of_isRelativeNormalization
     {X'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX'' : IsAlgebraicSpace B S hS X'')
-    {ν'' : X'' ⟶ X.1} {f'' : Y.1 ⟶ X''} (h : IsRelativeNormalization B S hS f.hom ν'' f'') :
-    ∃! e : (normalizationInQcqs B S hS f hfqc hfqs).1 ≅ X'',
+    {ν'' : X'' ⟶ X.obj} {f'' : Y.obj ⟶ X''} (h : IsRelativeNormalization B S hS f.hom ν'' f'') :
+    ∃! e : (normalizationInQcqs B S hS f hfqc hfqs).obj ≅ X'',
       (toNormalizationInQcqs f hfqc hfqs).hom ≫ e.hom = f'' ∧
         e.hom ≫ ν'' = (normalizationInQcqsHom B S hS f hfqc hfqs).hom :=
   (isRelativeNormalization_normalizationInQcqs f hfqc hfqs).existsUnique_iso h
@@ -167,9 +168,9 @@ the isomorphism is then unique, by
 @[stacks 0823 "the factorization through the normalization is characterized by (1) and (2)"]
 theorem isRelativeNormalization_iff_exists_iso_normalizationInQcqs
     {X'' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX'' : IsAlgebraicSpace B S hS X'')
-    (ν'' : X'' ⟶ X.1) (f'' : Y.1 ⟶ X'') :
+    (ν'' : X'' ⟶ X.obj) (f'' : Y.obj ⟶ X'') :
     IsRelativeNormalization B S hS f.hom ν'' f'' ↔
-      ∃ e : (normalizationInQcqs B S hS f hfqc hfqs).1 ≅ X'',
+      ∃ e : (normalizationInQcqs B S hS f hfqc hfqs).obj ≅ X'',
         (toNormalizationInQcqs f hfqc hfqs).hom ≫ e.hom = f'' ∧
           e.hom ≫ ν'' = (normalizationInQcqsHom B S hS f hfqc hfqs).hom :=
   ⟨fun h => (existsUnique_iso_normalizationInQcqs_of_isRelativeNormalization f hfqc hfqs hX''
@@ -192,8 +193,8 @@ theorem isRelativeNormalization_comparison_normalizationInQcqs {Z : AlgebraicSpa
     (hhπ : h ≫ π = normalizationInQcqsHom B S hS f hfqc hfqs) :
     IsRelativeNormalization B S hS g.hom h.hom (toNormalizationInQcqs f hfqc hfqs).hom ∧
       ∃ (hgqc : IsQuasiCompact B S hS g.hom) (hgqs : IsQuasiSeparated B S hS g.hom),
-        ∃! e : (normalizationInQcqs B S hS g hgqc hgqs).1 ≅
-            (normalizationInQcqs B S hS f hfqc hfqs).1,
+        ∃! e : (normalizationInQcqs B S hS g hgqc hgqs).obj ≅
+            (normalizationInQcqs B S hS f hfqc hfqs).obj,
           (toNormalizationInQcqs g hgqc hgqs).hom ≫ e.hom =
               (toNormalizationInQcqs f hfqc hfqs).hom ∧
             e.hom ≫ h.hom = (normalizationInQcqsHom B S hS g hgqc hgqs).hom := by

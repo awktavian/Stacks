@@ -48,9 +48,9 @@ and a quasi-coherent `𝒪_X`-submodule `ℱ ⊆ 𝒜_d` of finite type such tha
 closed subspaces of `Proj_X(𝒜)`. -/
 @[stacks 085M]
 theorem exists_finiteType_iso_quotientProjHom (s : RelativeProjSituation.{u, u})
-    (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1)
+    (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj)
     (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase
-      (BigFppfSite.contains_terminal s.site) s.space.1)
+      (BigFppfSite.contains_terminal s.site) s.space.obj)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom)
     {Z : AlgebraicSpaces s.site s.base s.containsBase} (i : Z ⟶ s.Proj)
     (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)

@@ -73,6 +73,9 @@ on complexes, it carries a strictly perfect model along an arrow of the site.
 * [Stacks Project, Tag 0CRU](https://stacks.math.columbia.edu/tag/0CRU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

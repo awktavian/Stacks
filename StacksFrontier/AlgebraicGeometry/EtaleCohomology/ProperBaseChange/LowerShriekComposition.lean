@@ -75,6 +75,10 @@ compactifications (the objectwise content of [Stacks, Tag 0F7I]) and composes th
 * [Stacks Project, Tag 0GK0](https://stacks.math.columbia.edu/tag/0GK0)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

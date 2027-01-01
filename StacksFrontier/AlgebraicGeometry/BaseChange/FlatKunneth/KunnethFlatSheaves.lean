@@ -223,7 +223,7 @@ theorem isIso_kunnethMapOfSheavesSchemeCanonical_of_isFlatOver [IsAffine S]
         (modulePullback (pullback.snd a b).toLRSHom.toShHom) (ComplexShape.up ℤ) 0).app
           G)).isIso_hom
   -- Tor vanishing against `q^*𝒢`
-  have : SheafOfModules.IsQuasicoherent
+  have : SheafOfModules.IsQuasicoherent.{u, u, u}
       (show SheafOfModules.{u} (structureSheafRing Y.toRingedSpace) from G) :=
     inferInstanceAs G.IsQuasicoherent
   have h4 := isIso_derivedTensor_pullbackSingleComparison_toTensor_fibre a b G hG F

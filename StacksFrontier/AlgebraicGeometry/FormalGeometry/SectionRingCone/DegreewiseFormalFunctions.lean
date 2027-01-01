@@ -140,12 +140,13 @@ theorem exists_sum_mem_kerDegree (x : LinearMap.ker (Cech.cechD fam (P : Type u)
         (fun e => Cech.cechD fam (P : Type u) 1 (w e))
         (fun e _ => Cech.cechD_mem_gradedCechTerm 𝒜 𝒢 fam hc e 1 (hw e)) ?_ he
       rw [← map_sum, hwsum]
-      exact x.2
+      exact x.property
     · rw [hwzero e he]
       exact zero_mem _
   refine ⟨t, fun e => ⟨w e, hker e⟩, fun e => hw e, fun e he => Subtype.ext (hwzero e he), ?_⟩
   exact Subtype.ext (by rw [Submodule.coe_sum]; exact hwsum)
 
+omit [Decomposition 𝒢] in
 include hc in
 /-- **A homogeneous scalar shifts the degree of a Čech section.** -/
 theorem smul_mem_kerDegree {i : ℕ} {e : ℤ} {a : S} (ha : a ∈ 𝒜 i)
@@ -228,7 +229,7 @@ theorem cechTermMap_mem_gradedCechTerm (g : P ⟶ P')
   refine AddSubgroup.sum_mem _ fun s _ => ?_
   rw [← DirectSum.lof_eq_of S, cechTermMap_lof]
   exact Cech.lof_mem_gradedCechTerm s
-    (cechModMap_mem_gradedPiece 𝒜 fam hc 𝒢 𝒢' g hg s.1 (Cech.mem_gradedCechTerm.1 hz s))
+    (cechModMap_mem_gradedPiece 𝒜 fam hc 𝒢 𝒢' g hg s.val (Cech.mem_gradedCechTerm.1 hz s))
 
 include hc in
 /-- **A module map preserving degrees preserves the degrees of the Čech sections.** -/
@@ -263,8 +264,8 @@ theorem cechRes_mem_kerDegree {e : ℤ} {m : P} (hm : m ∈ 𝒢 e) :
   refine Cech.cechD_mem_gradedCechTerm 𝒜 𝒢 fam hc e 0 ?_
   rw [cechTermZeroEquiv_symm_apply]
   refine Cech.lof_mem_gradedCechTerm _ ?_
-  have hfs : (∏ i ∈ (default : ExtendedAlternatingCech.Idx r 0).1, fam i) ∈
-      𝒜 (∑ i ∈ (default : ExtendedAlternatingCech.Idx r 0).1, c i) :=
+  have hfs : (∏ i ∈ (default : ExtendedAlternatingCech.Idx r 0).val, fam i) ∈
+      𝒜 (∑ i ∈ (default : ExtendedAlternatingCech.Idx r 0).val, c i) :=
     SetLike.prod_mem_graded 𝒜 c fam fun i _ => hc i
   have h := Stacks.GradedLocalization.mk_mem_gradedPiece 𝒜 𝒢 hfs (n := 0) (e := e) (x := m)
     (by simpa using hm)
@@ -309,7 +310,7 @@ theorem exists_forall_lt_eq_zero_of_finite [Module.Finite S M] :
         refine Finset.sum_eq_zero fun p _ => ?_
         have h := DirectSum.coe_decompose_smul_of_mem_graded 𝒜 𝒨
           (fun i d b y hb hy => SetLike.GradedSMul.smul_mem (A := 𝒜) (B := 𝒨) hb hy)
-          (decompose 𝒜 a p).2 (j - p) x
+          (decompose 𝒜 a p).property (j - p) x
         rw [show (p : ℤ) + (j - p) = j by ring] at h
         rw [h, show ((decompose 𝒨 x (j - p)) : M) = 0 from hx _ (by omega), smul_zero] }
   have hgN : (g : Set M) ⊆ N := by
@@ -370,10 +371,10 @@ theorem exists_mem_cechRes_eq {e : ℤ} {m : P}
     (hm : cechRes fam P m ∈ kerDegree 𝒜 fam P 𝒢 e) :
     ∃ m' ∈ 𝒢 e, cechRes fam P m' = cechRes fam P m := by
   classical
-  refine ⟨decompose 𝒢 m e, (decompose 𝒢 m e).2, ?_⟩
+  refine ⟨decompose 𝒢 m e, (decompose 𝒢 m e).property, ?_⟩
   refine eq_of_sum_mem_kerDegree 𝒜 fam hc P 𝒢 (DFinsupp.support (decompose 𝒢 m))
     (fun j => cechRes fam P (decompose 𝒢 m j)) (fun j => cechRes_mem_kerDegree 𝒜 fam hc 𝒢
-      (decompose 𝒢 m j).2) (fun j hj => by rw [DFinsupp.notMem_support_iff.1 hj]; simp) hm ?_
+      (decompose 𝒢 m j).property) (fun j hj => by rw [DFinsupp.notMem_support_iff.1 hj]; simp) hm ?_
   rw [← map_sum, sum_support_decompose 𝒢 m]
 
 variable {P' : ModuleCat.{u} S} {τ₂ : Type*} [SetLike τ₂ P'] [AddSubgroupClass τ₂ P']

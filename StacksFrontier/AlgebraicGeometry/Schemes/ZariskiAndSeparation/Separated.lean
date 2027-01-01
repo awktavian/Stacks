@@ -265,10 +265,10 @@ private lemma surjective_affineChartSectionMap
   let : IsAffine V.toScheme := hV
   let : IsAffine W.toScheme := hW
   let : IsAffine (pullback u v) := Scheme.Pullback.isAffine_of_isAffine_isAffine_isAffine u v
-  let A := (Γ(U.toScheme, ⊤)).1
-  let B := (Γ(V.toScheme, ⊤)).1
-  let R := (Γ(W.toScheme, ⊤)).1
-  let C := (Γ(pullback u v, ⊤)).1
+  let A := (Γ(U.toScheme, ⊤)).carrier
+  let B := (Γ(V.toScheme, ⊤)).carrier
+  let R := (Γ(W.toScheme, ⊤)).carrier
+  let C := (Γ(pullback u v, ⊤)).carrier
   algebraize [u.appTop.hom, v.appTop.hom,
     (pullback.fst u v).appTop.hom, (pullback.snd u v).appTop.hom]
   have hcat : u.appTop ≫ (pullback.fst u v).appTop =

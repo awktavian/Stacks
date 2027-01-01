@@ -211,7 +211,7 @@ public theorem restrictOpen_strHom (W : X.Opens) (V : W.toScheme.Opens)
 Zariski site of `X`. -/
 public def affineImage (W : X.Opens) (V : W.toScheme.AffineZariskiSite) :
     X.AffineZariskiSite :=
-  ⟨W.ι ''ᵁ V.toOpens, V.2.image_of_isOpenImmersion W.ι⟩
+  ⟨W.ι ''ᵁ V.toOpens, V.property.image_of_isOpenImmersion W.ι⟩
 
 /-- The open underlying `affineImage W V` is the image of `V` in `X`. -/
 @[simp]

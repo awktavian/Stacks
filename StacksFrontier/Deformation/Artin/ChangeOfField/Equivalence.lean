@@ -137,19 +137,19 @@ cartesian lifts of a commutative square in the base. -/
 private theorem fiberSquareComparison_iso_fac (x : q.Fiber Z) :
     Fiber.fiberInclusion.map ((fiberSquareComparison q c f g i j w).obj x).iso.hom ≫
       c.map g (c.obj j x) ≫ c.map j x = c.map f (c.obj i x) ≫ c.map i x := by
-  show Fiber.fiberInclusion.map (((c.objCompIso f i x).symm ≪≫
+  change Fiber.fiberInclusion.map (((c.objCompIso f i x).symm ≪≫
     (eqToIso (congrArg c.pullbackFunctor w)).app x ≪≫ c.objCompIso g j x).hom) ≫ _ = _
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.map_comp, Category.assoc]
   rw [c.objCompIso_hom_fac, pullbackFunctorEqToIso_app_fac q c _ _ w]
   rw [← c.objCompIso_hom_fac f i x]
   simp only [← Category.assoc, ← Functor.map_comp, Iso.inv_hom_id]
-  show (𝟙 _ ≫ _) ≫ _ = _
+  change (𝟙 _ ≫ _) ≫ _ = _
   simp only [Category.id_comp]
 
 /-- When `q` is fibred in groupoids, two lifts of one arrow with domains in the same fibre differ
 by an isomorphism of that fibre. -/
 private theorem exists_fiberIso_fac (hq : q.IsFiberedInGroupoids) (b : U ⟶ V) {a : Y}
-    {z z' : q.Fiber U} (φ : z.1 ⟶ a) (φ' : z'.1 ⟶ a) [q.IsHomLift b φ] [q.IsHomLift b φ'] :
+    {z z' : q.Fiber U} (φ : z.val ⟶ a) (φ' : z'.val ⟶ a) [q.IsHomLift b φ] [q.IsHomLift b φ'] :
     ∃ e : z ≅ z', Fiber.fiberInclusion.map e.hom ≫ φ' = φ ∧
       Fiber.fiberInclusion.map e.inv ≫ φ = φ' :=
   have hc := (hq.isStronglyCartesian_homLift b φ).isCartesian_of_isStronglyCartesian
@@ -167,10 +167,10 @@ private theorem fiberSquareComparison_hom_ext
       c.map j s ≫ Fiber.fiberInclusion.map β) : α = β := by
   apply (fiberSquareComparison q c f g i j w).map_injective
   apply CategoricalPullback.hom_ext
-  · show c.homMap i α = c.homMap i β
+  · change c.homMap i α = c.homMap i β
     apply fiber_hom_ext_of_cartesian i (c.map i t) inferInstance
     simpa only [c.homMap_fac] using hi
-  · show c.homMap j α = c.homMap j β
+  · change c.homMap j α = c.homMap j β
     apply fiber_hom_ext_of_cartesian j (c.map j t) inferInstance
     simpa only [c.homMap_fac] using hj
 
@@ -252,7 +252,7 @@ private theorem fiberSquareComparison_glue
           c.map g z ≫ Fiber.fiberInclusion.map e.inv.snd ≫ c.map j t := hw
     _ = Fiber.fiberInclusion.map eV.hom ≫ β ≫
           Fiber.fiberInclusion.map e.inv.snd ≫ c.map j t := by
-      show Fiber.fiberInclusion.map (eV.hom ≫ eW.hom) ≫ _ = _
+      change Fiber.fiberInclusion.map (eV.hom ≫ eW.hom) ≫ _ = _
       rw [Functor.map_comp, Category.assoc,
         ← Category.assoc (Fiber.fiberInclusion.map eW.hom), heW]
 
@@ -459,7 +459,7 @@ condition (RS) quantifies over. -/
 theorem overIsArtinianLocal_spec (R : Type u) [CommRing R] [IsLocalRing R] [IsArtinianRing R]
     (b : Spec (CommRingCat.of R) ⟶ S) :
     OverIsArtinianLocal (Over.mk b) := by
-  show IsAffine (Spec (CommRingCat.of R)) ∧ IsLocalRing Γ(Spec (CommRingCat.of R), ⊤) ∧
+  change IsAffine (Spec (CommRingCat.of R)) ∧ IsLocalRing Γ(Spec (CommRingCat.of R), ⊤) ∧
     IsArtinianRing Γ(Spec (CommRingCat.of R), ⊤)
   refine ⟨inferInstance, ?_, ?_⟩
   · exact (Scheme.ΓSpecIso (CommRingCat.of R)).commRingCatIsoToRingEquiv.symm.isLocalRing
@@ -470,7 +470,7 @@ private theorem residueMap_comp_algebraMap_aux {Λ κ : Type u} [CommRing Λ] [F
     (A : ArtinianLocalAlgCat.{u, u, u} Λ κ) :
     (residueMap A).comp (algebraMap Λ A) = algebraMap Λ κ := by
   ext a
-  show A.residueEquiv (IsLocalRing.residue A (algebraMap Λ A a)) = algebraMap Λ κ a
+  change A.residueEquiv (IsLocalRing.residue A (algebraMap Λ A a)) = algebraMap Λ κ a
   rw [← ResidueField.algebraMap_eq, ← IsScalarTower.algebraMap_apply Λ A (ResidueField A) a]
   exact A.residueEquiv.commutes a
 
@@ -498,7 +498,7 @@ theorem spec_finiteType_of_residueField_point {Λ κ : Type u} [CommRing Λ] [Fi
     apply congrArg Spec.map
     apply CommRingCat.hom_ext
     ext a
-    show A.residueEquiv.symm (A.residueEquiv (IsLocalRing.residue A a)) = _
+    change A.residueEquiv.symm (A.residueEquiv (IsLocalRing.residue A a)) = _
     exact A.residueEquiv.symm_apply_apply _
   have hcanonical : Spec.map (CommRingCat.ofHom (IsLocalRing.residue A)) ≫ f =
       eSpec.hom ≫ g := by
@@ -725,7 +725,7 @@ theorem specResidueBaseMap_comp {A B : ArtinianLocalAlgCat.{u, u, u} T.Λ T.k} (
   congr 1
   apply CommRingCat.hom_ext
   ext a
-  show B.residueEquiv (IsLocalRing.residue B (h.hom a)) =
+  change B.residueEquiv (IsLocalRing.residue B (h.hom a)) =
     A.residueEquiv (IsLocalRing.residue A a)
   exact h.residue_comm a
 
@@ -1110,7 +1110,7 @@ public theorem changeOfFieldFunctor_full
     (changeOfFieldRestriction T iΛ c (D.objects a.fst) (changeOfFieldIso T iΛ D a))
     (algebraBaseMap T iΛ fsnd) ?_
   rw [changeOfFieldMorphismArrow_fac]
-  show _ ≫ (D.morphisms a.fst b.fst ffst).arrow = _
+  change _ ≫ (D.morphisms a.fst b.fst ffst).arrow = _
   rw [hffst, ← hγ₂]
 
 /-! #### Essential surjectivity -/
@@ -1181,13 +1181,13 @@ theorem conj_eq_id_of_eq {C : Type*} [Category C] {W Z Y : C}
 /-- The reversed arrow underlying a morphism of a fibre of `q` lies over the identity of the
 base object of that fibre. -/
 theorem fiberHom_arrow_base {Zobj : Over S} {s t : q.Fiber Zobj} (m : s ⟶ t) :
-    eqToHom (congrArg Over.left s.property).symm ≫ (q.map m.1).left ≫
+    eqToHom (congrArg Over.left s.property).symm ≫ (q.map m.val).left ≫
         eqToHom (congrArg Over.left t.property) = 𝟙 Zobj.left := by
   have := m.property
-  have hfac : q.map m.1 = eqToHom s.property ≫ eqToHom t.property.symm := by
-    rw [CategoryTheory.IsHomLift.fac' q (𝟙 Zobj) m.1]
+  have hfac : q.map m.val = eqToHom s.property ≫ eqToHom t.property.symm := by
+    rw [CategoryTheory.IsHomLift.fac' q (𝟙 Zobj) m.val]
     simp only [Category.id_comp]
-  have hfacleft : (q.map m.1).left =
+  have hfacleft : (q.map m.val).left =
       eqToHom (congrArg Over.left s.property) ≫
         eqToHom (congrArg Over.left t.property).symm := by
     rw [hfac, Over.comp_left, Over.eqToHom_left, Over.eqToHom_left]
@@ -1197,17 +1197,17 @@ theorem fiberHom_arrow_base {Zobj : Over S} {s t : q.Fiber Zobj} (m : s ⟶ t) :
 theorem specMap_id_ringHom (C : ArtinianLocalAlgCat.{u, u, u} T.Λ T.l) :
     Spec.map (CommRingCat.ofHom (ArtinianLocalAlgCat.Hom.hom (𝟙 C)).toRingHom) =
       𝟙 (Spec (CommRingCat.of (C : Type u))) := by
-  show Spec.map (CommRingCat.ofHom (RingHom.id C)) = _
+  change Spec.map (CommRingCat.ofHom (RingHom.id C)) = _
   rw [CommRingCat.ofHom_id, Spec.map_id]
 
 /-- Postcomposing a lift with a morphism of a fibre again gives a lift of the same base
 morphism. -/
 theorem isHomLift_comp_fiberHom {Zobj : Over S} {A : X} {s t : q.Fiber Zobj}
     {R : Over S} (f : R ⟶ Zobj) (φ : A ⟶ s.val) (hφ : q.IsHomLift f φ) (m : s ⟶ t) :
-    q.IsHomLift f (φ ≫ m.1) := by
+    q.IsHomLift f (φ ≫ m.val) := by
   have := hφ
   have := m.property
-  exact CategoryTheory.IsHomLift.comp_lift_id_right' q f φ Zobj m.1
+  exact CategoryTheory.IsHomLift.comp_lift_id_right' q f φ Zobj m.val
 
 include hη in
 /-- A deformation of `x_{l,0}` mapping to a deformation of `x₀` over the base map of a change
@@ -1236,30 +1236,30 @@ theorem exists_isIso_restrictionDeformation
     ⟨ee.point, ee.base⟩
   obtain ⟨eiso, hνR, hν'δ⟩ := exists_fiberIso_fac q hq (changeOfFieldRestrictionBaseMap T iΛ d e)
     (z := zz) (z' := restrictionFiberObj T iΛ c d e) δ (changeOfFieldRestriction T iΛ c d e)
-  change eiso.hom.1 ≫ _ = _ at hνR
-  change eiso.inv.1 ≫ _ = _ at hν'δ
+  change eiso.hom.val ≫ _ = _ at hνR
+  change eiso.inv.val ≫ _ = _ at hν'δ
   have hν : q.IsHomLift (𝟙 (Over.mk
       (Spec.map (CommRingCat.ofHom (algebraMap T.Λ ee.algebra)) ≫ iΛ) : Over S))
-      (eiso.hom.1) := eiso.hom.property
+      (eiso.hom.val) := eiso.hom.property
   have hν' : q.IsHomLift (𝟙 (Over.mk
       (Spec.map (CommRingCat.ofHom (algebraMap T.Λ ee.algebra)) ≫ iΛ) : Over S))
-      (eiso.inv.1) := eiso.inv.property
+      (eiso.inv.val) := eiso.inv.property
   have harr : q.IsHomLift (specResidueFieldMap T iΛ ee.algebra)
       (changeOfFieldArrow T iΛ hxₗ hη c d e) :=
     deformationObject_arrow_isHomLift_l T iΛ hxₗ (restrictionDeformation T iΛ hxₗ hη c d e)
   have hee : q.IsHomLift (specResidueFieldMap T iΛ ee.algebra) ee.arrow :=
     deformationObject_arrow_isHomLift_l T iΛ hxₗ ee
   refine ⟨{ ringHom := 𝟙 ee.algebra
-            arrow := eiso.hom.1
+            arrow := eiso.hom.val
             triangle := ?_
             arrow_base := ?_ },
           { ringHom := 𝟙 ee.algebra
-            arrow := eiso.inv.1
+            arrow := eiso.inv.val
             triangle := ?_
             arrow_base := ?_ }, Category.comp_id _, Category.comp_id _, ?_, ?_⟩
   · rw [restrictionDeformation_arrow]
     have : q.IsHomLift (specResidueFieldMap T iΛ ee.algebra)
-        (ee.arrow ≫ eiso.hom.1) :=
+        (ee.arrow ≫ eiso.hom.val) :=
       isHomLift_comp_fiberHom (specResidueFieldMap T iΛ ee.algebra) ee.arrow hee eiso.hom
     refine Functor.IsStronglyCartesian.ext q (changeOfFieldRestrictionBaseMap T iΛ d e)
       (changeOfFieldRestriction T iΛ c d e) (specResidueFieldMap T iΛ ee.algebra) ?_
@@ -1268,7 +1268,7 @@ theorem exists_isIso_restrictionDeformation
   · rw [restrictionDeformation_arrow]
     have : q.IsHomLift (specResidueFieldMap T iΛ ee.algebra)
         (changeOfFieldArrow T iΛ hxₗ hη c d e ≫
-          eiso.inv.1) :=
+          eiso.inv.val) :=
       isHomLift_comp_fiberHom (specResidueFieldMap T iΛ ee.algebra)
         (changeOfFieldArrow T iΛ hxₗ hη c d e) harr eiso.inv
     refine Functor.IsStronglyCartesian.ext q (changeOfFieldRestrictionBaseMap T iΛ d e) δ
@@ -1276,8 +1276,8 @@ theorem exists_isIso_restrictionDeformation
     rw [Category.assoc, hν'δ, changeOfFieldArrow_fac, hcomm]
   · exact (fiberHom_arrow_base eiso.inv).trans (specMap_id_ringHom T ee.algebra).symm
   · exact congrArg (fun z : restrictionFiberObj T iΛ c d e ⟶
-      restrictionFiberObj T iΛ c d e => z.1) eiso.inv_hom_id
-  · exact congrArg (fun z : zz ⟶ zz => z.1) eiso.hom_inv_id
+      restrictionFiberObj T iΛ c d e => z.val) eiso.inv_hom_id
+  · exact congrArg (fun z : zz ⟶ zz => z.val) eiso.hom_inv_id
 
 include hη in
 /-- **Where (RS) enters, essential surjectivity.** The canonical functor of Tag 07WX is
@@ -1299,7 +1299,7 @@ public theorem changeOfFieldFunctor_essSurj
     ⟨a₀, (E.objects t).algebra, eqToIso ((D.object_projection a₀).trans hA)⟩
   have hcfi : changeOfFieldIso T iΛ D a = eqToHom hA := by
     rw [changeOfFieldIso_eq]
-    show eqToHom (D.object_projection a₀).symm ≫
+    change eqToHom (D.object_projection a₀).symm ≫
       eqToHom ((D.object_projection a₀).trans hA) = _
     rw [eqToHom_trans]
   rw [← hcfi] at hδ

@@ -134,34 +134,35 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) (F : X.Modules)
 
 This is the shape in which [Stacks, Tag 02O8] is stated: a scheme over the spectrum of a ring,
 the ring carrying the ideal. -/
-public def affineBaseChart (V : Y.affineOpens) : Over (Spec (.of ↥Γ(Y, V.1))) :=
-  Over.mk ((f ∣_ V.1) ≫ V.2.isoSpec.hom)
+public def affineBaseChart (V : Y.affineOpens) : Over (Spec (.of ↥Γ(Y, V.val))) :=
+  Over.mk ((f ∣_ V.val) ≫ V.property.isoSpec.hom)
 
 /-- The scheme underlying the chart over an affine open `V` of `Y` is `f⁻¹(V)`. -/
 public theorem affineBaseChart_left (V : Y.affineOpens) :
-    (affineBaseChart f V).left = (f ⁻¹ᵁ V.1).toScheme := rfl
+    (affineBaseChart f V).left = (f ⁻¹ᵁ V.val).toScheme := rfl
 
 /-- The restriction of `ℱ` to `f⁻¹(V)`, the coherent module on the chart. -/
 public def affineBaseChartModule (V : Y.affineOpens) : (affineBaseChart f V).left.Modules :=
-  (Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V.1).ι).obj F
+  (Scheme.Modules.restrictFunctor (f ⁻¹ᵁ V.val).ι).obj F
 
 /-- The structure morphism of the chart is proper when `f` is: it is `f ∣_ V` followed by the
 isomorphism `V ≅ Spec Γ(Y, V)`, and properness is preserved by both. -/
 public instance isProper_affineBaseChart_hom [IsProper f] (V : Y.affineOpens) :
     IsProper (affineBaseChart f V).hom :=
-  MorphismProperty.RespectsIso.postcomp (P := @IsProper) V.2.isoSpec.hom (f ∣_ V.1) inferInstance
+  MorphismProperty.RespectsIso.postcomp (P :=
+      @IsProper) V.property.isoSpec.hom (f ∣_ V.val) inferInstance
 
 /-- The restriction of a coherent module to the chart is coherent. The ambient local
 Noetherianness is the hypothesis of `isCoherent_restrict_of_isOpenImmersion`; for a proper `f`
 it follows from that of `Y`. -/
 public instance isCoherent_affineBaseChartModule [IsLocallyNoetherian X] [F.IsCoherent]
     (V : Y.affineOpens) : (affineBaseChartModule f F V).IsCoherent :=
-  isCoherent_restrict_of_isOpenImmersion (f ⁻¹ᵁ V.1).ι F
+  isCoherent_restrict_of_isOpenImmersion (f ⁻¹ᵁ V.val).ι F
 
 /-- The ring of functions on an affine open of a locally Noetherian scheme is Noetherian; this
 is the Noetherian hypothesis of [Stacks, Tag 02O8] on a chart. -/
 public instance isNoetherianRing_sections_affineOpens [IsLocallyNoetherian Y]
-    (V : Y.affineOpens) : IsNoetherianRing ↥Γ(Y, V.1) :=
+    (V : Y.affineOpens) : IsNoetherianRing ↥Γ(Y, V.val) :=
   IsLocallyNoetherian.component_noetherian V
 
 /-! ### [Stacks, Tag 02O8] on a chart -/

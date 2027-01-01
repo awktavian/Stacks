@@ -144,7 +144,7 @@ theorem isTotallyAcyclic_of_injective {C : Type u} [SmallCategory C]
   have hTF : ∀ U, Module.IsTorsionFree ℤ
       (((Presheaf.freeAbelianSheaf J).obj K.obj).obj.obj U) := fun U ↦
     ModuleSheafCohomology.isTorsionFree_sheafify J (K.obj ⋙ AddCommGrpCat.free) (fun V ↦ by
-      change Module.IsTorsionFree ℤ (FreeAbelianGroup (K.obj.obj V))
+      change Module.IsTorsionFree ℤ (FreeAddCommGroup (K.obj.obj V))
       exact Module.Flat.isTorsionFree) U
   have : HasExt.{u} (Sheaf J AddCommGrpCat.{u}) := inferInstance
   have : Subsingleton (Ext.{u} ((Presheaf.freeAbelianSheaf J).obj K.obj)
@@ -198,7 +198,7 @@ lemma splitEpi_moduleSheafFunctor {C : Type u} [SmallCategory C]
 
 section DirectImage
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

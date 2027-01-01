@@ -33,6 +33,7 @@ of the square submatrices `A.submatrix r id` picking out one row of `A` for each
 def minorIdeal (A : Matrix n m R) : Ideal R :=
   Ideal.span (Set.range fun r : m → n => (A.submatrix r id).det)
 
+/-- The determinant of each square submatrix `A.submatrix r id` lies in `A.minorIdeal`. -/
 theorem det_submatrix_mem_minorIdeal (A : Matrix n m R) (r : m → n) :
     (A.submatrix r id).det ∈ A.minorIdeal :=
   Ideal.subset_span ⟨r, rfl⟩
@@ -41,12 +42,10 @@ theorem det_submatrix_mem_minorIdeal (A : Matrix n m R) (r : m → n) :
 the minors of `A` proper. -/
 theorem minorIdeal_eq_span_range_embedding (A : Matrix n m R) :
     A.minorIdeal = Ideal.span (Set.range fun r : m ↪ n => (A.submatrix r id).det) := by
-  refine le_antisymm (Ideal.span_le.2 ?_) (Ideal.span_le.2 ?_)
-  · rintro _ ⟨r, rfl⟩
-    by_cases hr : Function.Injective r
+  refine le_antisymm (Ideal.span_le.2 (Set.range_subset_iff.2 fun r ↦ ?_)) (Ideal.span_le.2 ?_)
+  · by_cases hr : Function.Injective r
     · exact Ideal.subset_span ⟨⟨r, hr⟩, rfl⟩
     · obtain ⟨j, k, hjk, hne⟩ := Function.not_injective_iff.1 hr
-      change (A.submatrix r id).det ∈ _
       rw [det_zero_of_row_eq hne (funext fun c => by simp [hjk])]
       exact Ideal.zero_mem _
   · rintro _ ⟨r, rfl⟩
@@ -62,7 +61,7 @@ terms are collected according to the image of `r`. -/
 theorem det_mul_eq_sum_prod_mul_det_submatrix (B : Matrix m n R) (A : Matrix n m R) :
     (B * A).det = ∑ r : m → n, (∏ j, B j (r j)) * (A.submatrix r id).det := by
   have hBA : ((B * A) : Matrix m m R) = fun j => ∑ i : n, B j i • A i := by
-    ext j k; simp [mul_apply]
+    ext j k; simp [Matrix.mul_apply]
   rw [show (B * A).det
       = (detRowAlternating : (m → R) [⋀^m]→ₗ[R] R).toMultilinearMap (B * A) from rfl, hBA,
     MultilinearMap.map_sum]
@@ -79,7 +78,7 @@ theorem exists_mul_eq_smul_one_of_mem_minorIdeal {A : Matrix n m R} {f : R}
   refine Submodule.span_induction ?_ ⟨0, by simp⟩ ?_ ?_ hf
   · rintro _ ⟨r, rfl⟩
     have hE : ((1 : Matrix n n R).submatrix r id) * A = A.submatrix r id := by
-      ext j k; simp [mul_apply, one_apply]
+      ext j k; simp [Matrix.mul_apply, Matrix.one_apply]
     exact ⟨adjugate (A.submatrix r id) * (1 : Matrix n n R).submatrix r id, by
       rw [Matrix.mul_assoc, hE, adjugate_mul]⟩
   · rintro x y - - ⟨B₁, h₁⟩ ⟨B₂, h₂⟩

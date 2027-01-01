@@ -54,20 +54,20 @@ theorem exists_admissibleBlowup_flat_finitePresentation_closedSubstack
     ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ ⟨Y, hY⟩),
       Space.IsAdmissibleBlowup B S hS ⟨V, hV⟩ b ∧
         ∃ P : ObjectProperty (twoFibreProductSquare B S hS
-            (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).pt.val.val.obj,
+            (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).pt.val.val.obj,
           IsClosedSubstack _ P ∧
           (∀ x, ((twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                 x).fiber.as ∈ (V.preimage b.hom).obj (Opposite.op ((twoFibreProductSquare B S hS
-                  (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst.hom.hom.obj
+                  (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst.hom.hom.obj
                     x).base) →
             P x) ∧
           ∀ hP : IsAlgebraicStack.{u, w} B S hS (fullSubcategoryBased _ P),
             IsFlat B S hS (fullSubcategoryInclusion _ P hP ≫ (twoFibreProductSquare B S hS
-              (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) ∧
+              (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) ∧
             IsFinitePresentation B S hS (fullSubcategoryInclusion _ P hP ≫
               (twoFibreProductSquare B S hS
-                (algebraicSpaceStackMap.{u, w} B S hS Y'.2 hY b.hom) f).fst) :=
+                (algebraicSpaceStackMap.{u, w} B S hS Y'.property hY b.hom) f).fst) :=
   exists_isAdmissibleBlowup_isClosedSubstack_isFlat_isFinitePresentation B S hS
     (fun g U h1 h2 h3 h4 h5 h6 h7 =>
       Space.exists_isBlowupAlong_isFlat_isFinitePresentation_strictTransform_of_isFiniteType

@@ -51,8 +51,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- Transposes along the étale module adjunction and along the module adjunction of Stacks 03D7
 agree on sections. -/
 theorem etaleModuleAdjunction_homEquiv_val_app {X Y : AlgebraicSpaces B S hS} (h : X ⟶ Y)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {G : Modules.{u, u} B S hS X.1 X.2}
-    (f : (modulePullback B S hS h).obj M ⟶ G) (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {G : Modules.{u, u} B S hS X.obj X.property}
+    (f : (modulePullback B S hS h).obj M ⟶ G) (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : M.val.obj W) :
     (((smallEtaleRingedToposHom B S hS h).pullbackAdjPushforwardModulesViaComparison.homEquiv _ _
       f).val.app W s) =
@@ -62,7 +62,7 @@ theorem etaleModuleAdjunction_homEquiv_val_app {X Y : AlgebraicSpaces B S hS} (h
 /-- The transpose along the étale module adjunction of the identification `φ^*𝒪 ≅ 𝒪` is the
 structure map, on sections. -/
 theorem etaleModuleAdjunction_homEquiv_modulePullbackUnitIso_val_app
-    {X Y : AlgebraicSpaces B S hS} (h : X ⟶ Y) (W : (SmallEtale B S hS Y.1)ᵒᵖ)
+    {X Y : AlgebraicSpaces B S hS} (h : X ⟶ Y) (W : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : (SheafOfModules.unit (structureRingSheaf B S hS Y)).val.obj W) :
     (((smallEtaleRingedToposHom B S hS h).pullbackAdjPushforwardModulesViaComparison.homEquiv _ _
       (modulePullbackUnitIso B S hS h).hom).val.app W s) =

@@ -54,6 +54,10 @@ the base change of the final object.
 * [Stacks Project, Tag 0EZK](https://stacks.math.columbia.edu/tag/0EZK)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme
@@ -137,7 +141,8 @@ theorem isIso_etaleAbelianInverseImage_unit_app_final {X Y : Scheme.{u}} (p : Y 
     IsIso (((Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
       (smallEtaleBaseChange p) AddCommGrpCat.{max (u + 1) v}
       X.smallEtaleTopology Y.smallEtaleTopology).unit.app F).hom.app
-        (Opposite.op (MorphismProperty.Over.mk ⊤ (𝟙 X) (by infer_instance)))) := by
+        (Opposite.op (MorphismProperty.Over.mk ⊤ (𝟙 X) (by infer_instance)))) :=
+  by
   let V : X.Etale := MorphismProperty.Over.mk ⊤ (𝟙 X) (by infer_instance)
   let a : (smallEtaleBaseChange p).obj V ⟶ (smallEtaleBaseChange p).obj V := 𝟙 _
   have hid : a.left ≫ pullback.fst V.hom p =
@@ -187,10 +192,13 @@ for abelian sheaves, read in degree `0` of `Ext`-cohomology. -/
 theorem bijective_etaleCohomologyRestrictionMap_zero {X Y : Scheme.{u}} (p : Y ⟶ X)
     (hsub : (topologically @Topology.IsQuotientMap : MorphismProperty Scheme.{u}).universally p)
     [GeometricallyConnected p]
-    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+      HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} p F 0) := by
+    Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} p F 0) :=
+  by
   let : MorphismProperty.ContainsIdentities (@Etale : MorphismProperty Scheme.{u}) :=
     AlgebraicGeometry.Etale.instIsMultiplicativeScheme.toContainsIdentities
   let T : X.Etale := MorphismProperty.Over.mk ⊤ (𝟙 X) (by infer_instance)
@@ -224,9 +232,11 @@ geometrically connected over the separably closed field `k`. -/
 theorem bijective_etaleCohomologyRestrictionMap_scalarExtensionFst_zero
     (k k' : Type u) [Field k] [IsSepClosed k] [Field k'] [Algebra k k']
     {X : Scheme.{u}} (π : X ⟶ Spec (.of k))
-    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [HasExt.{w} (Sheaf (scalarExtension k k' π).smallEtaleTopology
-      AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (scalarExtension k k' π);
+      HasExt.{w} (Sheaf (scalarExtension k k' π).smallEtaleTopology
+        AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
     Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w}
       (scalarExtensionFst k k' π) F 0) :=

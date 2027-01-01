@@ -83,7 +83,7 @@ The projection `V ×_Y X ⟶ V` is a finite morphism of schemes by
 affine scheme is affine. -/
 theorem isAffine_chartScheme_baseChangeChart_of_isFinite (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (hf : IsFinite B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) [IsAffine (chartScheme V)] :
+    (V : SmallEtale B S hS Y.obj) [IsAffine (chartScheme V)] :
     IsAffine (chartScheme (baseChangeChart B S hS f hrep V)) :=
   have := isFinite_baseChangeChartHom B S hS f hrep hf V
   isAffine_of_isAffineHom
@@ -107,7 +107,7 @@ Artinian, hence a product of the function fields of the components of `V ×_Y X`
 branch. -/
 theorem finite_appTop_baseChangeChartHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (hf : IsFinite B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) [IsAffine (chartScheme V)] :
+    (V : SmallEtale B S hS Y.obj) [IsAffine (chartScheme V)] :
     RingHom.Finite
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartHom B S hS f hrep V)).appTop.hom :=
   have := isFinite_baseChangeChartHom B S hS f hrep hf V

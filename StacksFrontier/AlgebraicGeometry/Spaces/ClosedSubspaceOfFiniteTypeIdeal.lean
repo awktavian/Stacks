@@ -60,9 +60,9 @@ Over every affine étale chart, the sections of a finite type quasi-coherent ide
 finitely generated ideal.  That is the hypothesis of
 `AlgebraicGeometry.Space.isFinitePresentation_ι_of_fg_definingIdealAt`. -/
 theorem isFinitePresentation_ι_of_isFiniteTypeOnSite_definingIdealSheaf
-    (Z : ClosedSubspaces B S hS X.1)
+    (Z : ClosedSubspaces B S hS X.obj)
     (hft : SheafOfModules.IsFiniteTypeOnSite (definingIdealSheaf B S hS X Z).toSheafOfModules) :
-    IsFinitePresentation B S hS Z.1.ι :=
+    IsFinitePresentation B S hS Z.val.ι :=
   isFinitePresentation_ι_of_fg_definingIdealAt B S hS X Z fun W hW =>
     fg_chartIdeal_definingIdealSheaf_of_isFiniteTypeOnSite B S hS X Z hft W hW
 
@@ -80,9 +80,9 @@ locus of its defining ideal sheaf, and finite presentation is
 theorem exists_closedSubspace_isFinitePresentation_ι_of_isFiniteTypeQuasicoherentIdeal
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS X I) :
-    ∃ Z : ClosedSubspaces B S hS X.1, definingIdealSheaf B S hS X Z = I ∧
-      Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι) = idealZeroLocus B S hS X I ∧
-      IsFinitePresentation B S hS Z.1.ι := by
+    ∃ Z : ClosedSubspaces B S hS X.obj, definingIdealSheaf B S hS X Z = I ∧
+      Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι) = idealZeroLocus B S hS X I ∧
+      IsFinitePresentation B S hS Z.val.ι := by
   obtain ⟨Z, hZ⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X I hI.1
   refine ⟨Z, hZ, ?_, ?_⟩
   · rw [range_pointsMap_ι_eq_idealZeroLocus B S hS X Z, hZ]

@@ -149,7 +149,7 @@ public lemma exists_linearMap_of_cross_relations {ι : Type w} [Finite ι] (a : 
   have hmemT : ∀ (y : M), (∀ i, a i ^ k • y = 0) → y ∈ T := by
     intro y hy
     rw [hT, Submodule.mem_torsionBySet_iff]
-    exact fun b => smul_eq_zero_of_pow_smul_eq_zero a k y hy b b.2
+    exact fun b => smul_eq_zero_of_pow_smul_eq_zero a k y hy b b.property
   have hkey : ∀ (c : ι → A) i, a i ^ k • ∑ j, c j • m j = (∑ j, c j * a j ^ k) • m i := by
     intro c i
     rw [Finset.smul_sum, Finset.sum_smul]
@@ -166,13 +166,13 @@ public lemma exists_linearMap_of_cross_relations {ι : Type w} [Finite ι] (a : 
     (f.quotKerEquivRange.symm.toLinearMap.comp
       (LinearEquiv.ofEq _ _ hrange.symm).toLinearMap), ?_⟩
   intro i x
-  obtain ⟨c, hc⟩ : ∃ c : ι → A, f c = (x : A) := hrange.symm.le x.2
+  obtain ⟨c, hc⟩ : ∃ c : ι → A, f c = (x : A) := hrange.symm.le x.property
   have hstep : ((LinearMap.ker f).liftQ g hker).comp
       (f.quotKerEquivRange.symm.toLinearMap.comp
         (LinearEquiv.ofEq _ _ hrange.symm).toLinearMap) x = g c := by
     have h1 : (LinearEquiv.ofEq (powerSpan a k) (LinearMap.range f) hrange.symm) x =
         ⟨f c, LinearMap.mem_range_self f c⟩ := Subtype.ext hc.symm
-    show ((LinearMap.ker f).liftQ g hker)
+    change ((LinearMap.ker f).liftQ g hker)
       (f.quotKerEquivRange.symm
         ((LinearEquiv.ofEq (powerSpan a k) (LinearMap.range f) hrange.symm) x)) = g c
     rw [h1, LinearMap.quotKerEquivRange_symm_apply_image]
@@ -213,7 +213,7 @@ public lemma exists_idealPow_linearMap_of_cross_relations {ι : Type w} [Finite 
         ((Finset.image a Finset.univ).card * (k - 1) + 1) : Ideal A) : Set A)).mkQ y :=
     fun _ => rfl
   have hcoe' : ((Submodule.inclusion hle x : ↥(powerSpan a k)) : A) = (x : A) := rfl
-  show a i ^ k •
+  change a i ^ k •
     (Submodule.mapQ _ _ LinearMap.id hTle) (φ (Submodule.inclusion hle x)) = _
   rw [← map_smul, hφ i (Submodule.inclusion hle x), hcoe', map_smul, hq]
 
@@ -236,7 +236,7 @@ public lemma exists_linearMap_of_cross_relations_of_torsionFree {ι : Type w} [F
         ((Submodule.torsionBySet A M (powerSpan a k : Set A)).mkQ y) = y := fun _ => rfl
   refine ⟨(Submodule.quotEquivOfEqBot (Submodule.torsionBySet A M
     (powerSpan a k : Set A)) hbot).toLinearMap.comp φ, fun i x => ?_⟩
-  show a i ^ k • (Submodule.quotEquivOfEqBot (Submodule.torsionBySet A M
+  change a i ^ k • (Submodule.quotEquivOfEqBot (Submodule.torsionBySet A M
     (powerSpan a k : Set A)) hbot) (φ x) = (x : A) • m i
   rw [← LinearEquiv.map_smul, hφ i x, LinearEquiv.map_smul, he]
 
@@ -334,7 +334,7 @@ public lemma eq_of_pow_smul_eq_of_basicOpen (F : X.Modules) [F.IsQuasicoherent]
     isLocalizedModule_restrictₗ F hU a hV hVU
   refine (IsLocalizedModule.smul_inj (restrictₗ F hVU)
     (⟨a ^ k, (Submonoid.mem_powers_iff _ _).mpr ⟨k, rfl⟩⟩ : Submonoid.powers a) x y).mp ?_
-  show (X.presheaf.map (homOfLE hVU).op (a ^ k)) • x =
+  change (X.presheaf.map (homOfLE hVU).op (a ^ k)) • x =
     (X.presheaf.map (homOfLE hVU).op (a ^ k)) • y
   rwa [map_pow]
 
@@ -361,14 +361,14 @@ public lemma exists_section_of_compatible_family (I : X.IdealSheafData)
         F.presheaf.map (homOfLE (X.basicOpen_le (a i))).op (m i) := by
   classical
   choose t ht using fun i =>
-    exists_pow_smul_eq_restrict_of_basicOpen F U.2 (a i) k (m i)
+    exists_pow_smul_eq_restrict_of_basicOpen F U.property (a i) k (m i)
   have hcpt : TopCat.Presheaf.IsCompatible F.presheaf (fun i => X.basicOpen (a i)) t := by
     intro i j
     have hWU : X.basicOpen (a i) ⊓ X.basicOpen (a j) ≤ (U : X.Opens) :=
       le_trans inf_le_left (X.basicOpen_le _)
     have hri : X.basicOpen (a i) ⊓ X.basicOpen (a j) ≤ X.basicOpen (a i) := inf_le_left
     have hrj : X.basicOpen (a i) ⊓ X.basicOpen (a j) ≤ X.basicOpen (a j) := inf_le_right
-    show F.presheaf.map (homOfLE hri).op (t i) = F.presheaf.map (homOfLE hrj).op (t j)
+    change F.presheaf.map (homOfLE hri).op (t i) = F.presheaf.map (homOfLE hrj).op (t j)
     have hres : ∀ (l : ι) {W : X.Opens} (hr : W ≤ X.basicOpen (a l)) (hW : W ≤ (U : X.Opens)),
         (X.presheaf.map (homOfLE hW).op (a l)) ^ k • F.presheaf.map (homOfLE hr).op (t l) =
           F.presheaf.map (homOfLE hW).op (m l) := by
@@ -383,7 +383,7 @@ public lemma exists_section_of_compatible_family (I : X.IdealSheafData)
         (X.presheaf.map (homOfLE hWU).op (a i)) ^ k •
           F.presheaf.map (homOfLE hWU).op (m j) := by
       rw [← map_pow, ← F.map_smul, ← map_pow, ← F.map_smul, hrel i j]
-    refine eq_of_pow_smul_eq_of_basicOpen F U.2 (a i * a j) k
+    refine eq_of_pow_smul_eq_of_basicOpen F U.property (a i * a j) k
       (X.basicOpen_mul (a i) (a j)).symm hWU _ _ ?_
     rw [map_mul, mul_pow]
     calc ((X.presheaf.map (homOfLE hWU).op (a i)) ^ k *
@@ -428,7 +428,7 @@ public lemma eq_of_pow_smul_restrict_eq (I : X.IdealSheafData)
   intro y hy
   obtain ⟨i, hyi⟩ := exists_mem_basicOpen_of_span I U a hspan hy.1 hy.2
   refine ⟨X.basicOpen (a i), basicOpen_le_inf_idealComplement I U (ha i), hyi, ?_⟩
-  exact eq_of_pow_smul_eq_of_basicOpen F U.2 (a i) k rfl (X.basicOpen_le (a i)) _ _ (h i)
+  exact eq_of_pow_smul_eq_of_basicOpen F U.property (a i) k rfl (X.basicOpen_le (a i)) _ _ (h i)
 
 end ChartSections
 

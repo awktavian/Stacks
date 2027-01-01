@@ -72,10 +72,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- There is at most one morphism to an object of the big fppf site of `U` whose structure
 morphism is an open immersion, that morphism being a monomorphism. -/
 theorem subsingleton_hom_of_isOpenImmersion (U : BigFppfOver B S hS)
-    (V : BigFppfOver B U.left.1 U.left.2) (hV : IsOpenImmersion V.hom.hom)
-    (T : BigFppfOver B U.left.1 U.left.2) : Subsingleton (T ⟶ V) := by
+    (V : BigFppfOver B U.left.obj U.left.property) (hV : IsOpenImmersion V.hom.hom)
+    (T : BigFppfOver B U.left.obj U.left.property) : Subsingleton (T ⟶ V) := by
   have : Mono V.hom := B.inclusion.mono_of_mono_map (by
-    show Mono V.hom.hom
+    change Mono V.hom.hom
     infer_instance)
   exact ⟨fun a b ↦ Over.OverMorphism.ext <|
     (cancel_mono V.hom).mp ((Over.w a).trans (Over.w b).symm)⟩
@@ -98,19 +98,20 @@ theorem relocalizeToYoneda_yoneda {C : Type*} [Category C] {X Y : C} (a : X ⟶ 
         yoneda.map (Over.homMk V.hom rfl : (Over.map a).obj V ⟶ Over.mk a) =
       OverShriek.relocalizeToYoneda a (yoneda.obj V) := by
   ext W s
-  exact Over.OverMorphism.ext (Over.w s.1.2)
+  exact Over.OverMorphism.ext (Over.w s.val.2)
 
 /-- **An algebraic space over `U` isomorphic to an open subscheme of `U` has open immersion
 structural morphism over `S`.** This is the structural morphism of Stacks 04SG, the one the
 open-immersion condition of Stacks 04XB tests. -/
 theorem isOpenImmersion_algebraicSpaceMap_of_iso_yoneda (U : BigFppfOver B S hS)
-    (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hP : IsAlgebraicSpace B U.left.1 U.left.2 P)
-    (V : BigFppfOver B U.left.1 U.left.2) (e : P ≅ yoneda.obj V)
+    (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hP : IsAlgebraicSpace B U.left.obj U.left.property P)
+    (V : BigFppfOver B U.left.obj U.left.property) (e : P ≅ yoneda.obj V)
     (hV : IsOpenImmersion V.hom.hom) :
     Space.IsOpenImmersion B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨P, hP⟩)).hom := by
   refine (prop_algebraicSpaceMap_iff B S hS (Space.openImmersionProperty B S hS) U P hP).mpr ?_
   let k : (Over.map U.hom).obj V ⟶ Over.mk U.hom := Over.homMk V.hom rfl
   let j : (OverShriek.relocalizePresheafFunctor U.hom).obj P ≅
@@ -127,7 +128,7 @@ theorem isOpenImmersion_algebraicSpaceMap_of_iso_yoneda (U : BigFppfOver B S hS)
   have hk : Space.IsOpenImmersion B S hS (yoneda.map k) :=
     MorphismProperty.relative_map (P := MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsOpenImmersion.{u}) (BigFppfOver.toScheme B S hS)) hV
-  show Space.IsOpenImmersion B S hS (OverShriek.relocalizeToYoneda U.hom P)
+  change Space.IsOpenImmersion B S hS (OverShriek.relocalizeToYoneda U.hom P)
   rw [← hj]
   exact (MorphismProperty.cancel_left_of_respectsIso
     (MorphismProperty.presheaf (MorphismProperty.inverseImage

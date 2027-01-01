@@ -79,8 +79,8 @@ abbrev FinitePresentationOver (F : X.Modules) :=
 
 /-- The tautological diagram of finitely presented modules over `F`. -/
 def finitePresentationOverDiagram (F : X.Modules) : FinitePresentationOver F ⥤ X.Modules where
-  obj i := i.1.left
-  map f := f.1.left
+  obj i := i.obj.left
+  map f := f.hom.left
   map_id _ := rfl
   map_comp _ _ := rfl
 
@@ -89,8 +89,8 @@ legs are the structural morphisms to `F`. -/
 def finitePresentationOverCocone (F : X.Modules) : Cocone (finitePresentationOverDiagram F) where
   pt := F
   ι :=
-    { app := fun i => i.1.hom
-      naturality := fun _ _ f => Over.w f.1 }
+    { app := fun i => i.obj.hom
+      naturality := fun _ _ f => Over.w f.hom }
 
 /-- The category of finitely presented modules over `F` is filtered. -/
 instance isFiltered_finitePresentationOver (F : X.Modules) :
@@ -99,31 +99,31 @@ instance isFiltered_finitePresentationOver (F : X.Modules) :
   have : IsFilteredOrEmpty (FinitePresentationOver F) :=
     { cocone_objs := by
         intro A B
-        have : A.1.left.IsFinitePresentation := A.2
-        have : B.1.left.IsFinitePresentation := B.2
-        have hsum : (A.1.left ⊞ B.1.left).IsFinitePresentation :=
+        have : A.obj.left.IsFinitePresentation := A.property
+        have : B.obj.left.IsFinitePresentation := B.property
+        have hsum : (A.obj.left ⊞ B.obj.left).IsFinitePresentation :=
           isFinitePresentation_biprod _ _
-        exact ⟨⟨Over.mk (biprod.desc A.1.hom B.1.hom), hsum⟩,
+        exact ⟨⟨Over.mk (biprod.desc A.obj.hom B.obj.hom), hsum⟩,
           ObjectProperty.homMk (Over.homMk biprod.inl),
           ObjectProperty.homMk (Over.homMk biprod.inr), trivial⟩
       cocone_maps := by
         intro A B f g
-        let d : A.1.left ⟶ B.1.left := f.1.left - g.1.left
-        have hd : d ≫ B.1.hom = 0 := by
+        let d : A.obj.left ⟶ B.obj.left := f.hom.left - g.hom.left
+        have hd : d ≫ B.obj.hom = 0 := by
           dsimp [d]
-          rw [Preadditive.sub_comp, Over.w f.1, Over.w g.1, sub_self]
-        have : B.1.left.IsFinitePresentation := B.2
-        have : A.1.left.IsFinitePresentation := A.2
-        have : A.1.left.IsFiniteType :=
-          SheafOfModules.instIsFiniteTypeOfIsFinitePresentation A.1.left
+          rw [Preadditive.sub_comp, Over.w f.hom, Over.w g.hom, sub_self]
+        have : B.obj.left.IsFinitePresentation := B.property
+        have : A.obj.left.IsFinitePresentation := A.property
+        have : A.obj.left.IsFiniteType :=
+          SheafOfModules.instIsFiniteTypeOfIsFinitePresentation A.obj.left
         have : (cokernel d).IsFinitePresentation :=
           Stacks.SheafOfModules.isFinitePresentation_cokernel d
-        refine ⟨⟨Over.mk (cokernel.desc d B.1.hom hd),
+        refine ⟨⟨Over.mk (cokernel.desc d B.obj.hom hd),
             show (cokernel d).IsFinitePresentation from inferInstance⟩,
           ObjectProperty.homMk (Over.homMk (cokernel.π d)), ?_⟩
         apply ObjectProperty.hom_ext
         apply Over.OverMorphism.ext
-        change f.1.left ≫ cokernel.π d = g.1.left ≫ cokernel.π d
+        change f.hom.left ≫ cokernel.π d = g.hom.left ≫ cokernel.π d
         apply sub_eq_zero.mp
         rw [← Preadditive.sub_comp]
         exact cokernel.condition d }
@@ -144,8 +144,8 @@ theorem essentiallySmall_finitePresentationOver (F : X.Modules) :
       fun M h => have : M.IsFinitePresentation := h
         SheafOfModules.instIsFiniteTypeOfIsFinitePresentation M
   let T : FinitePresentationOver F ⥤ CostructuredArrow P.ι F :=
-    { obj A := CostructuredArrow.mk (Y := (⟨A.1.left, A.2⟩ : P.FullSubcategory)) A.1.hom
-      map f := CostructuredArrow.homMk (ObjectProperty.homMk f.1.left) (Over.w f.1) }
+    { obj A := CostructuredArrow.mk (Y := (⟨A.obj.left, A.property⟩ : P.FullSubcategory)) A.obj.hom
+      map f := CostructuredArrow.homMk (ObjectProperty.homMk f.hom.left) (Over.w f.hom) }
   have : T.Full := ⟨fun f => ⟨ObjectProperty.homMk (Over.homMk f.left.hom f.w), rfl⟩⟩
   have : T.Faithful := ⟨fun h => ObjectProperty.hom_ext _
     (Over.OverMorphism.ext (congrArg (fun t => t.left.hom) h))⟩
@@ -182,7 +182,7 @@ lemma homFromUnit_app_one (M : X.Modules) (s : Γ(M, ⊤)) :
 /-- Taking the stalk at a point commutes with all colimits of `𝒪_X`-modules. -/
 lemma preservesColimits_stalkAbelianFunctor (x : X) :
     PreservesColimits (stalkAbelianFunctor x) := by
-  show PreservesColimits
+  change PreservesColimits
     (AlgebraicGeometry.SheafOfModules.stalkFunctor X.ringCatSheaf x ⋙
       forget₂ (ModuleCat (TopCat.Presheaf.stalk (C := RingCat) X.ringCatSheaf.obj x))
         AddCommGrpCat)
@@ -230,10 +230,10 @@ lemma exists_isFinitePresentation_stalk_preimage [CompactSpace X] [QuasiSeparate
       (1 : U.toScheme.ringCatSheaf.obj.obj (op ⊤))
   let t := (stalkAbelianFunctor y).map e.inv one
   refine ⟨G, hG, p, (restrictStalkNatIso U.ι y).hom.app G t, ?_⟩
-  show (stalkAbelianFunctor (U.ι y)).map p
+  change (stalkAbelianFunctor (U.ι y)).map p
     ((restrictStalkNatIso U.ι y).hom.app G t) = s
   rw [← ConcreteCategory.comp_apply, ← NatTrans.naturality]
-  show (restrictStalkNatIso U.ι y).hom.app F
+  change (restrictStalkNatIso U.ι y).hom.app F
     ((stalkAbelianFunctor y).map ((restrictFunctor U.ι).map p) t) = s
   have hcomp : e.inv ≫ (restrictFunctor U.ι).map p = homFromUnit N b :=
     (congrArg (fun m => e.inv ≫ m) he.symm).trans (e.inv_hom_id_assoc (homFromUnit N b))
@@ -274,34 +274,34 @@ lemma exists_isFinitePresentation_stalk_preimage [CompactSpace X] [QuasiSeparate
 the diagram. -/
 lemma exists_hom_stalkAbelianFunctor_map_eq_zero [CompactSpace X] [QuasiSeparatedSpace X]
     (F : X.Modules) [F.IsQuasicoherent] (x : X) (i : FinitePresentationOver F)
-    (s : (stalkAbelianFunctor x).obj i.1.left)
-    (hs : (stalkAbelianFunctor x).map i.1.hom s = 0) :
+    (s : (stalkAbelianFunctor x).obj i.obj.left)
+    (hs : (stalkAbelianFunctor x).map i.obj.hom s = 0) :
     ∃ (j : FinitePresentationOver F) (f : i ⟶ j),
-      (stalkAbelianFunctor x).map f.1.left s = 0 := by
-  have : i.1.left.IsFinitePresentation := i.2
-  have : i.1.left.IsQuasicoherent := _root_.isQuasicoherent_of_isFinitePresentation _
-  have : (kernel i.1.hom).IsQuasicoherent :=
-    Stacks.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel i.1.hom
+      (stalkAbelianFunctor x).map f.hom.left s = 0 := by
+  have : i.obj.left.IsFinitePresentation := i.property
+  have : i.obj.left.IsQuasicoherent := _root_.isQuasicoherent_of_isFinitePresentation _
+  have : (kernel i.obj.hom).IsQuasicoherent :=
+    Stacks.AlgebraicGeometry.QcohLimits.isQuasicoherent_kernel i.obj.hom
   have hex := (AlgebraicGeometry.SheafOfModules.exact_iff_stalkShortComplex_exact
-    X.ringCatSheaf (ShortComplex.kernelSequence i.1.hom)).mp
-    (ShortComplex.kernelSequence_exact i.1.hom) x
+    X.ringCatSheaf (ShortComplex.kernelSequence i.obj.hom)).mp
+    (ShortComplex.kernelSequence_exact i.obj.hom) x
   obtain ⟨t, ht⟩ := (ShortComplex.ab_exact_iff _).mp hex s hs
   obtain ⟨G, hG, q, v, hv⟩ :=
-    exists_isFinitePresentation_stalk_preimage (kernel i.1.hom) x t
+    exists_isFinitePresentation_stalk_preimage (kernel i.obj.hom) x t
   have : G.IsFinitePresentation := hG
-  let d : G ⟶ i.1.left := q ≫ kernel.ι i.1.hom
-  have hd : d ≫ i.1.hom = 0 := by simp [d]
+  let d : G ⟶ i.obj.left := q ≫ kernel.ι i.obj.hom
+  have hd : d ≫ i.obj.hom = 0 := by simp [d]
   have : G.IsFiniteType := SheafOfModules.instIsFiniteTypeOfIsFinitePresentation G
   have : (cokernel d).IsFinitePresentation :=
     Stacks.SheafOfModules.isFinitePresentation_cokernel d
-  let j : FinitePresentationOver F := ⟨Over.mk (cokernel.desc d i.1.hom hd),
+  let j : FinitePresentationOver F := ⟨Over.mk (cokernel.desc d i.obj.hom hd),
     show (cokernel d).IsFinitePresentation from inferInstance⟩
   let f : i ⟶ j := ObjectProperty.homMk (Over.homMk (cokernel.π d))
   refine ⟨j, f, ?_⟩
   have hds : (stalkAbelianFunctor x).map d v = s := by
     rwa [Functor.map_comp, ConcreteCategory.comp_apply, hv]
   rw [← hds]
-  show (stalkAbelianFunctor x).map (cokernel.π d) ((stalkAbelianFunctor x).map d v) = 0
+  change (stalkAbelianFunctor x).map (cokernel.π d) ((stalkAbelianFunctor x).map d v) = 0
   rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, cokernel.condition, Functor.map_zero]
   rfl
 
@@ -316,17 +316,17 @@ noncomputable def isColimitStalkMapCoconeFinitePresentationOver [CompactSpace X]
     obtain ⟨G, hG, p, t, ht⟩ := exists_isFinitePresentation_stalk_preimage F x s
     exact ⟨⟨Over.mk p, hG⟩, t, ht.symm⟩
   · intro i a b h
-    change (stalkAbelianFunctor x).obj i.1.left at a b
-    change (stalkAbelianFunctor x).map i.1.hom a = (stalkAbelianFunctor x).map i.1.hom b at h
+    change (stalkAbelianFunctor x).obj i.obj.left at a b
+    change (stalkAbelianFunctor x).map i.obj.hom a = (stalkAbelianFunctor x).map i.obj.hom b at h
     obtain ⟨j, f, hf⟩ := exists_hom_stalkAbelianFunctor_map_eq_zero F x i (a - b)
       (by
-        change ((stalkAbelianFunctor x).map i.1.hom).hom (a - b) = 0
+        change ((stalkAbelianFunctor x).map i.obj.hom).hom (a - b) = 0
         rw [map_sub]
         exact sub_eq_zero.mpr h)
     refine ⟨j, f, ?_⟩
-    change (stalkAbelianFunctor x).map f.1.left a = (stalkAbelianFunctor x).map f.1.left b
+    change (stalkAbelianFunctor x).map f.hom.left a = (stalkAbelianFunctor x).map f.hom.left b
     apply sub_eq_zero.mp
-    change ((stalkAbelianFunctor x).map f.1.left).hom (a - b) = 0 at hf
+    change ((stalkAbelianFunctor x).map f.hom.left).hom (a - b) = 0 at hf
     rwa [map_sub] at hf
 
 /-! ### The two colimit presentations -/
@@ -367,7 +367,7 @@ theorem exists_filtered_diagram_of_isFinitePresentation (X : Scheme.{u}) [Compac
           (h₁.fac ((stalkAbelianFunctor x).mapCocone c) i).symm
     rw [heq]
     exact h₁.nonempty_isColimit_iff_isIso_desc.mp ⟨h₂⟩
-  exact ⟨I, inferInstance, inferInstance, D, c.ι, fun i => (e.functor.obj i).2,
+  exact ⟨I, inferInstance, inferInstance, D, c.ι, fun i => (e.functor.obj i).property,
     (colimit.isColimit D).nonempty_isColimit_iff_isIso_desc.mpr hq⟩
 
 /-- A quasi-coherent module on a quasi-compact, quasi-separated scheme is a directed colimit of
@@ -420,7 +420,7 @@ morphism `φ : G ⟶ F` with `G` of finite presentation, `φ` surjective, and `�
 isomorphism. -/
 @[stacks 080V]
 theorem exists_finitePresentation_epi_isIso_restrict [CompactSpace X] [QuasiSeparatedSpace X]
-    (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (U : X.Opens) (hU : IsCompact U.1)
+    (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType] (U : X.Opens) (hU : IsCompact U.carrier)
     [(F.restrict U.ι).IsFinitePresentation] :
     ∃ (G : X.Modules) (_ : G.IsFinitePresentation) (φ : G ⟶ F),
       Epi φ ∧ IsIso ((Scheme.Modules.restrictFunctor U.ι).map φ) := by

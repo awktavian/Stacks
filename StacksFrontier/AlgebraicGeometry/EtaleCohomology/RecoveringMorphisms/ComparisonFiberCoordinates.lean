@@ -92,7 +92,7 @@ theorem geometricPointFiberEquivEtaleLocalSolutions_coe (V : SmallEtale B S hS)
     (pres : StandardPresentationOver ((SmallEtale.toScheme B S hS).obj V)
       (schemeStructureHom B S hS V) P)
     (u : (geometricPointSitePoint B S hS s).fiber.obj V) (i : Fin n) :
-    (geometricPointFiberEquivEtaleLocalSolutions B S hS s V pres u).1 i =
+    (geometricPointFiberEquivEtaleLocalSolutions B S hS s V pres u).val i =
       etaleLocalRingGerm B S hS s V u (presCoord B hS V pres i) := by
   have hsymm := yonedaCompEtaleStalkPresheafFunctorIso_app_toEquiv_symm B S hS s V u
   have hval : (geometricPointFiberEquivEtaleLocalSolutions B S hS s V pres u) =
@@ -103,14 +103,14 @@ theorem geometricPointFiberEquivEtaleLocalSolutions_coe (V : SmallEtale B S hS)
   rw [hval, hsymm,
     (geometricPointSitePoint B S hS s).toPresheafFiber_naturality_apply
       (representableIsoSolutionPresheaf B S hS V pres).hom V u (CategoryStruct.id V)]
-  refine (congrArg (fun z : EtaleLocalSolutions B S hS s P => z.1 i)
+  refine (congrArg (fun z : EtaleLocalSolutions B S hS s P => z.val i)
     (geometricFiberSolutionsDesc_toPresheafFiber B S hS s P V u
       (siteHomEquivSolutions B S hS V pres V (CategoryStruct.id V)))).trans ?_
   refine congrArg (etaleLocalRingGerm B S hS s V u) ?_
   change (homOverEquivSolutions ((SmallEtale.toScheme B S hS).obj V)
       ((SmallEtale.toScheme B S hS).obj V) (schemeStructureHom B S hS V)
       (schemeStructureHom B S hS V) P pres
-      (homEquivOver B S hS V V (CategoryStruct.id V))).1 i = _
+      (homEquivOver B S hS V V (CategoryStruct.id V))).val i = _
   rw [homOverEquivSolutions_apply_coe, homEquivOver_apply_coe, CategoryTheory.Functor.map_id,
     Scheme.Hom.id_appTop, Category.comp_id]
   rfl
@@ -144,25 +144,25 @@ theorem baseChangeGeometricPointFiberEquivSolutions_coe
     (x : GeometricPoint X.obj)
     (v : (geometricPointSitePoint B X.obj X.property x).fiber.obj
       ((smallEtaleBaseChange B f).obj V)) (i : Fin n) :
-    (baseChangeGeometricPointFiberEquivSolutions B f V pres x v).1 i =
+    (baseChangeGeometricPointFiberEquivSolutions B f V pres x v).val i =
       etaleLocalRingGerm B X.obj X.property x ((smallEtaleBaseChange B f).obj V) v
         ((SmallEtale.baseChangeProj B f V).appTop.hom (presCoord B Y.property V pres i)) := by
   have hsymm := yonedaCompEtaleStalkPresheafFunctorIso_app_toEquiv_symm B X.obj X.property x
     ((smallEtaleBaseChange B f).obj V) v
-  have hval : (baseChangeGeometricPointFiberEquivSolutions B f V pres x v).1 =
+  have hval : (baseChangeGeometricPointFiberEquivSolutions B f V pres x v).val =
       (geometricFiberSolutionsEquiv B X.obj X.property x
         (baseChangePresentationSystem B f (P := P))
         ((geometricPointSitePoint B X.obj X.property x).presheafFiber.map
           (baseChangeRepresentableIsoSolutionPresheaf B f V pres).hom
           (((yonedaCompEtaleStalkPresheafFunctorIso B X.obj X.property x).app
-            ((smallEtaleBaseChange B f).obj V)).toEquiv.symm v))).1 := rfl
+            ((smallEtaleBaseChange B f).obj V)).toEquiv.symm v))).val := rfl
   rw [hval, hsymm,
     (geometricPointSitePoint B X.obj X.property x).toPresheafFiber_naturality_apply
       (baseChangeRepresentableIsoSolutionPresheaf B f V pres).hom
       ((smallEtaleBaseChange B f).obj V) v
       (CategoryStruct.id ((smallEtaleBaseChange B f).obj V))]
   refine (congrArg (fun z : EtaleLocalSolutions B X.obj X.property x
-      (baseChangePresentationSystem B f (P := P)) => z.1 i)
+      (baseChangePresentationSystem B f (P := P)) => z.val i)
     (geometricFiberSolutionsDesc_toPresheafFiber B X.obj X.property x
       (baseChangePresentationSystem B f (P := P)) ((smallEtaleBaseChange B f).obj V) v
       (baseChangeSiteHomEquivSolutions B f V pres ((smallEtaleBaseChange B f).obj V)
@@ -170,10 +170,10 @@ theorem baseChangeGeometricPointFiberEquivSolutions_coe
   refine congrArg (etaleLocalRingGerm B X.obj X.property x
     ((smallEtaleBaseChange B f).obj V) v) ?_
   change (SmallEtale.baseChangeHomEquivSolutions B f V ((smallEtaleBaseChange B f).obj V) pres
-      (CategoryStruct.id ((smallEtaleBaseChange B f).obj V))).1 i = _
+      (CategoryStruct.id ((smallEtaleBaseChange B f).obj V))).val i = _
   change (homOverEquivSolutions _ _ _ _ P pres
       (SmallEtale.baseChangeHomEquiv B f V ((smallEtaleBaseChange B f).obj V)
-        (CategoryStruct.id ((smallEtaleBaseChange B f).obj V)))).1 i = _
+        (CategoryStruct.id ((smallEtaleBaseChange B f).obj V)))).val i = _
   rw [homOverEquivSolutions_apply_coe, SmallEtale.baseChangeHomEquiv_apply_coe,
     CategoryTheory.Functor.map_id, Category.id_comp, CommRingCat.hom_comp, RingHom.comp_apply]
   rfl

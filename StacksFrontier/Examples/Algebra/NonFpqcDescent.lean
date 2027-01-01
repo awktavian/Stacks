@@ -103,7 +103,7 @@ private theorem maskDenominators_mono {subset otherSubset : Set ℕ} (hst : subs
 private theorem maskDenominators_mul_self {subset : Set ℕ}
     (denominator : maskDenominators.{u} subset) :
     (denominator : SequenceRing) * denominator = denominator := by
-  obtain ⟨_, _, equality⟩ := denominator.2
+  obtain ⟨_, _, equality⟩ := denominator.property
   rw [equality, complementIdempotent_mul_self]
 
 private abbrev MaskLocalization (subset : Set ℕ) := Localization (maskDenominators.{u} subset)
@@ -153,7 +153,7 @@ private theorem localizationTensorMap_eq_iff {moduleType : Type*}
   rw [IsLocalizedModule.eq_iff_exists (maskDenominators subset) (localizationTensorMap subset)]
   constructor
   · rintro ⟨denominator, hr⟩
-    obtain ⟨supportFinset, hF, equality⟩ := denominator.2
+    obtain ⟨supportFinset, hF, equality⟩ := denominator.property
     exact ⟨supportFinset, hF, by
       simpa [Submonoid.smul_def, equality, smul_sub] using sub_eq_zero.mpr hr⟩
   · rintro ⟨supportFinset, hF, equality⟩
@@ -166,7 +166,7 @@ private noncomputable def localizationMap {subset otherSubset : Set ℕ}
     MaskLocalization.{u} subset →ₐ[SequenceRing] MaskLocalization otherSubset :=
   IsLocalization.liftAlgHom (f := Algebra.ofId SequenceRing (MaskLocalization otherSubset))
     (fun denominator => IsLocalization.map_units (MaskLocalization otherSubset)
-      ⟨denominator.1, maskDenominators_mono hst denominator.2⟩)
+      ⟨denominator.val, maskDenominators_mono hst denominator.property⟩)
 
 private noncomputable def pairLocalizationMap (subset otherSubset : Set ℕ) :
     MaskLocalization.{u} subset ⊗[SequenceRing] MaskLocalization otherSubset →ₐ[SequenceRing]
@@ -327,10 +327,10 @@ private theorem coordinateIdempotent_smul_eq_of_compatible {moduleType : Type*}
     [AddCommGroup moduleType] [Module SequenceRing.{u} moduleType]
     (element : DescentIndex.{v} → moduleType)
     (hm : ∀ index otherIndex,
-      localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element index) =
-        localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element otherIndex))
+      localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element index) =
+        localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element otherIndex))
     (index otherIndex : DescentIndex.{v}) (coordinate : ℕ)
-    (hi : coordinate ∉ index.down.1) (hj : coordinate ∉ otherIndex.down.1) :
+    (hi : coordinate ∉ index.down.val) (hj : coordinate ∉ otherIndex.down.val) :
     coordinateIdempotent coordinate • element index =
       coordinateIdempotent coordinate • element otherIndex := by
   obtain ⟨supportFinset, hF, equality⟩ :=
@@ -343,9 +343,9 @@ private theorem coordinateIdempotent_smul_sub_universalIndex_eq {moduleType : Ty
     [AddCommGroup moduleType] [Module SequenceRing.{u} moduleType]
     (element : DescentIndex.{v} → moduleType)
     (hm : ∀ index otherIndex,
-      localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element index) =
-        localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element otherIndex))
-    (index : DescentIndex.{v}) (coordinate : ℕ) (hn : coordinate ∉ index.down.1) :
+      localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element index) =
+        localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element otherIndex))
+    (index : DescentIndex.{v}) (coordinate : ℕ) (hn : coordinate ∉ index.down.val) :
     coordinateIdempotent coordinate •
         (element (complementSingletonIndex coordinate) - element universalIndex) =
       coordinateIdempotent coordinate • (element index - element universalIndex) := by
@@ -358,8 +358,8 @@ private theorem finite_setOf_coordinateIdempotent_smul_sub_ne_zero {moduleType :
     [AddCommGroup moduleType] [Module SequenceRing.{u} moduleType]
     (element : DescentIndex.{v} → moduleType)
     (hm : ∀ index otherIndex,
-      localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element index) =
-        localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element otherIndex)) :
+      localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element index) =
+        localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element otherIndex)) :
     {coordinate | coordinateIdempotent coordinate •
       (element (complementSingletonIndex coordinate) - element universalIndex) ≠ 0}.Finite := by
   apply finite_of_finite_inter_compl_mem_ultrafilter
@@ -375,17 +375,17 @@ private theorem exists_gluing_of_compatible_representatives {moduleType : Type*}
     [AddCommGroup moduleType] [Module SequenceRing.{u} moduleType]
     (element : DescentIndex.{v} → moduleType)
     (hm : ∀ index otherIndex,
-      localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element index) =
-        localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element otherIndex)) :
+      localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element index) =
+        localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element otherIndex)) :
     ∃ sectionValue : moduleType, ∀ index,
-      localizationTensorMap index.down.1 sectionValue =
-        localizationTensorMap index.down.1 (element index) := by
+      localizationTensorMap index.down.val sectionValue =
+        localizationTensorMap index.down.val (element index) := by
   classical
   let gap : ℕ → moduleType := fun coordinate =>
     element (complementSingletonIndex coordinate) - element universalIndex
   let difference : ℕ → moduleType := fun coordinate =>
     coordinateIdempotent coordinate • gap coordinate
-  have hd : ∀ index coordinate, coordinate ∉ index.down.1 →
+  have hd : ∀ index coordinate, coordinate ∉ index.down.val →
       difference coordinate =
         coordinateIdempotent coordinate • (element index - element universalIndex) :=
     coordinateIdempotent_smul_sub_universalIndex_eq element hm
@@ -411,7 +411,7 @@ private theorem exists_gluing_of_compatible_representatives {moduleType : Type*}
     convert complementIdempotent_union_smul_sub_eq_zero hcorrection hF using 1
     abel_nf
   refine (localizationTensorMap_eq_iff _ _ _).mpr
-    ⟨(supportSet ∪ supportFinset).filter (fun coordinate => coordinate ∈ index.down.1),
+    ⟨(supportSet ∪ supportFinset).filter (fun coordinate => coordinate ∈ index.down.val),
       fun coordinate hn => (Finset.mem_filter.mp hn).2, ?_⟩
   apply complementIdempotent_filter_smul_eq_zero hfinite
   intro coordinate hn
@@ -422,7 +422,8 @@ private theorem exists_gluing_of_compatible_representatives {moduleType : Type*}
 private theorem eq_of_localizationTensorMap_eq {moduleType : Type*}
     [AddCommGroup moduleType] [Module SequenceRing.{u} moduleType]
     {element coordinate : moduleType} (equality : ∀ index : DescentIndex.{v},
-      localizationTensorMap index.down.1 element = localizationTensorMap index.down.1 coordinate) :
+      localizationTensorMap index.down.val element =
+          localizationTensorMap index.down.val coordinate) :
     element = coordinate := by
   obtain ⟨supportFinset, -, hf⟩ :=
     (localizationTensorMap_eq_iff _ _ _).mp (equality universalIndex)
@@ -440,19 +441,19 @@ private theorem descentIndex_infinite : Infinite DescentIndex.{v} := by
   apply Infinite.of_injective complementSingletonIndex.{v}
   intro element coordinate equality
   have hs : ({element}ᶜ : Set ℕ) = {coordinate}ᶜ :=
-    congrArg (fun index : DescentIndex.{v} => index.down.1) equality
+    congrArg (fun index : DescentIndex.{v} => index.down.val) equality
   exact Set.singleton_injective (compl_injective hs)
 
 private theorem exists_mem_of_finite_subfamily (J : Set DescentIndex.{v}) (hJ : J.Finite) :
-    ∃ coordinate : ℕ, ∀ index ∈ J, coordinate ∈ index.down.1 := by
+    ∃ coordinate : ℕ, ∀ index ∈ J, coordinate ∈ index.down.val := by
   classical
-  have hinter : {coordinate : ℕ | ∀ index ∈ hJ.toFinset, coordinate ∈ index.down.1} ∈
+  have hinter : {coordinate : ℕ | ∀ index ∈ hJ.toFinset, coordinate ∈ index.down.val} ∈
       cofiniteUltrafilter := by
-    change ∀ᶠ coordinate in cofiniteUltrafilter, ∀ index ∈ hJ.toFinset, coordinate ∈ index.down.1
+    change ∀ᶠ coordinate in cofiniteUltrafilter, ∀ index ∈ hJ.toFinset, coordinate ∈ index.down.val
     induction hJ.toFinset using Finset.induction_on with
     | empty => simp
     | @insert index J hi ih =>
-      filter_upwards [index.down.2, ih] with coordinate hn hJ
+      filter_upwards [index.down.property, ih] with coordinate hn hJ
       intro otherIndex hj
       rcases Finset.mem_insert.mp hj with rfl | hj
       · exact hn
@@ -462,29 +463,29 @@ private theorem exists_mem_of_finite_subfamily (J : Set DescentIndex.{v}) (hJ : 
 
 private noncomputable def descentAlgebras :
     DescentIndex.{v} → CommAlgCat.{u} (CommRingCat.of SequenceRing.{u}) :=
-  fun index => CommAlgCat.of SequenceRing (MaskLocalization index.down.1)
+  fun index => CommAlgCat.of SequenceRing (MaskLocalization index.down.val)
 
 private theorem descentAlgebras_flat (index : DescentIndex.{v}) :
     Module.Flat (CommRingCat.of SequenceRing.{u}) (descentAlgebras index) := by
-  change Module.Flat SequenceRing (MaskLocalization index.down.1)
-  exact IsLocalization.flat _ (maskDenominators index.down.1)
+  change Module.Flat SequenceRing (MaskLocalization index.down.val)
+  exact IsLocalization.flat _ (maskDenominators index.down.val)
 
 /-- The canonical map from each module to the compatible families of its base changes along a
 subfamily of algebras is bijective. -/
 public def IsModuleDescentEqualizer {I : Type v} (A : CommRingCat.{u})
     (B : I → CommAlgCat.{u} A) (J : Set I) : Prop :=
   ∀ (M : Type u) [AddCommGroup M] [Module A M],
-    ∀ (s : ∀ i : J, M ⊗[A] (B i.1)),
+    ∀ (s : ∀ i : J, M ⊗[A] (B i.val)),
       (∀ i j : J,
         (TensorProduct.map (LinearMap.id : M →ₗ[A] M)
-          (Algebra.TensorProduct.includeLeft (R := A) (A := B i.1)
-            (B := B j.1)).toLinearMap (s i) :
-              M ⊗[A] (B i.1 ⊗[A] B j.1)) =
+          (Algebra.TensorProduct.includeLeft (R := A) (A := B i.val)
+            (B := B j.val)).toLinearMap (s i) :
+              M ⊗[A] (B i.val ⊗[A] B j.val)) =
         (TensorProduct.map (LinearMap.id : M →ₗ[A] M)
-          (Algebra.TensorProduct.includeRight (R := A) (A := B i.1)
-            (B := B j.1)).toLinearMap (s j) :
-              M ⊗[A] (B i.1 ⊗[A] B j.1))) →
-      ∃! m : M, ∀ i : J, TensorProduct.tmul A m (1 : B i.1) = s i
+          (Algebra.TensorProduct.includeRight (R := A) (A := B i.val)
+            (B := B j.val)).toLinearMap (s j) :
+              M ⊗[A] (B i.val ⊗[A] B j.val))) →
+      ∃! m : M, ∀ i : J, TensorProduct.tmul A m (1 : B i.val) = s i
 
 private theorem descentAlgebras_moduleDescentEqualizer :
     IsModuleDescentEqualizer (CommRingCat.of SequenceRing.{u})
@@ -492,23 +493,23 @@ private theorem descentAlgebras_moduleDescentEqualizer :
   classical
   intro moduleType _ _ subset hs
   have hrep : ∀ index : DescentIndex.{v}, ∃ element : moduleType,
-      localizationTensorMap index.down.1 element = subset ⟨index, Set.mem_univ index⟩ :=
-    fun index => localizationTensorMap_surjective index.down.1 _
+      localizationTensorMap index.down.val element = subset ⟨index, Set.mem_univ index⟩ :=
+    fun index => localizationTensorMap_surjective index.down.val _
   choose element hm using hrep
   have hcompat : ∀ index otherIndex,
-      localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element index) =
-        localizationTensorMap (index.down.1 ∪ otherIndex.down.1) (element otherIndex) := by
+      localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element index) =
+        localizationTensorMap (index.down.val ∪ otherIndex.down.val) (element otherIndex) := by
     intro index otherIndex
     apply localizationTensorMap_union_eq
     rw [hm index, hm otherIndex]
     exact hs ⟨index, Set.mem_univ index⟩ ⟨otherIndex, Set.mem_univ otherIndex⟩
   obtain ⟨sectionValue, hx⟩ := exists_gluing_of_compatible_representatives element hcompat
   refine ⟨sectionValue, fun index =>
-    (localizationTensorMap_apply _ _).symm.trans ((hx index.1).trans (hm index.1)), ?_⟩
+    (localizationTensorMap_apply _ _).symm.trans ((hx index.val).trans (hm index.val)), ?_⟩
   intro otherSectionValue hy
   apply eq_of_localizationTensorMap_eq
   intro index
-  have hyi : localizationTensorMap index.down.1 otherSectionValue =
+  have hyi : localizationTensorMap index.down.val otherSectionValue =
       subset ⟨index, Set.mem_univ index⟩ := hy ⟨index, Set.mem_univ index⟩
   exact hyi.trans ((hx index).trans (hm index)).symm
 
@@ -518,34 +519,34 @@ private theorem not_moduleDescentEqualizer_of_finite (J : Set DescentIndex.{v}) 
   obtain ⟨coordinate, hn⟩ := exists_mem_of_finite_subfamily J hJ
   intro hdescent
   let subset : ∀ index : J,
-    SequenceRing ⊗[SequenceRing] MaskLocalization index.1.down.1 := fun _ => 0
+    SequenceRing ⊗[SequenceRing] MaskLocalization index.val.down.val := fun _ => 0
   have hs : ∀ index otherIndex : J,
       TensorProduct.map (LinearMap.id : SequenceRing →ₗ[SequenceRing] SequenceRing)
         (Algebra.TensorProduct.includeLeft (R := SequenceRing)
-          (A := MaskLocalization index.1.down.1)
-          (B := MaskLocalization otherIndex.1.down.1)).toLinearMap (subset index) =
+          (A := MaskLocalization index.val.down.val)
+          (B := MaskLocalization otherIndex.val.down.val)).toLinearMap (subset index) =
       TensorProduct.map (LinearMap.id : SequenceRing →ₗ[SequenceRing] SequenceRing)
         (Algebra.TensorProduct.includeRight (R := SequenceRing)
-          (A := MaskLocalization index.1.down.1)
-          (B := MaskLocalization otherIndex.1.down.1)).toLinearMap (subset otherIndex) :=
+          (A := MaskLocalization index.val.down.val)
+          (B := MaskLocalization otherIndex.val.down.val)).toLinearMap (subset otherIndex) :=
     fun _ _ => (TensorProduct.map _ _).map_zero.trans (TensorProduct.map _ _).map_zero.symm
   obtain ⟨element, hm, hu⟩ := hdescent SequenceRing subset hs
   have hp : ∀ index : J,
       coordinateIdempotent coordinate ⊗ₜ[SequenceRing]
-        (1 : MaskLocalization index.1.down.1) = subset index := by
+        (1 : MaskLocalization index.val.down.val) = subset index := by
     intro index
     change coordinateIdempotent coordinate ⊗ₜ[SequenceRing]
-      (1 : MaskLocalization index.1.down.1) = 0
+      (1 : MaskLocalization index.val.down.val) = 0
     rw [← localizationTensorMap_apply,
-      ← (localizationTensorMap (moduleType := SequenceRing) index.1.down.1).map_zero]
+      ← (localizationTensorMap (moduleType := SequenceRing) index.val.down.val).map_zero]
     apply (localizationTensorMap_eq_iff _ _ _).mpr
     refine ⟨{coordinate}, ?_, ?_⟩
-    · simpa using hn index.1 index.2
+    · simpa using hn index.val index.property
     · rw [sub_zero, smul_eq_mul, mul_comm, coordinateIdempotent_mul_complementIdempotent]
       simp
   have hzero : ∀ index : J,
       (0 : SequenceRing) ⊗ₜ[SequenceRing]
-        (1 : MaskLocalization index.1.down.1) = subset index :=
+        (1 : MaskLocalization index.val.down.val) = subset index :=
     fun _ => by simp [subset]
   have equality : coordinateIdempotent coordinate = (0 : SequenceRing) :=
     (hu _ hp).trans (hu _ hzero).symm

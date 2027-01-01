@@ -57,7 +57,7 @@ variable {S : Scheme.{u}} (T : BigFppfSpaceSite S)
 
 /-- The big fppf site of an algebraic space together with its sheaf of global regular functions,
 as a ringed topos. -/
-noncomputable abbrev bigFppfRingedTopos (X : T.Spaces) : RingedTopos where
+noncomputable abbrev bigFppfRingedTopos (X : T.Spaces) : RingedSite where
   C := Over X
   J := BigFppfSpaceOver.topology T X
   O := structureSheaf T X

@@ -173,7 +173,7 @@ The pullback of `ω` to `V` is the dualizing sheaf `ω_V`, and `V` is a proper n
 ampleness (Stacks 01VT, `AlgebraicGeometry.Scheme.Modules.isRelativelyAmple_iff_isAmple`). -/
 theorem hasGenusTwoNoRationalTailNoRationalBridge_fibre_iff {G : CurveFamily B hZ}
     (hG : IsPrestableCurveFamily B hZ G)
-    {ω : Space.Modules.{u, u} B integerBase hZ G.total.1 G.total.2}
+    {ω : Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property}
     (hω : G.IsRelativeDualizingSheaf B hZ ω)
     {p : Space.FieldValuedPoint B integerBase hZ (schemeSpace G.base).obj}
     {V : BigFppfOver B integerBase hZ} {v : V ⟶ p.siteObject} {q : yoneda.obj V ⟶ G.total.obj}
@@ -229,7 +229,7 @@ are then compared by
 `AlgebraicGeometry.CurveFamily.hasGenusTwoNoRationalTailNoRationalBridge_fibre_iff`. -/
 theorem exists_fibre_hasGenusTwo_iff_exists_fibre_isRelativelyAmple {F G : CurveFamily B hZ}
     (hG : IsPrestableCurveFamily B hZ G)
-    {ω : Space.Modules.{u, u} B integerBase hZ G.total.1 G.total.2}
+    {ω : Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property}
     (hω : G.IsRelativeDualizingSheaf B hZ ω) (a : F ⟶ G)
     (t : Space.FieldValuedPoint B integerBase hZ (schemeSpace F.base).obj) :
     (∃ (V : BigFppfOver B integerBase hZ) (v : V ⟶ t.siteObject)
@@ -311,7 +311,7 @@ Stacks 0E74). -/
 theorem isOpenCurvesLocus_isStableCurveFamily_of_dualizing
     (h0E6I : IsOpenCurvesLocus B hZ (IsH01CurveFamily B hZ))
     (hω : ∀ X : CurveFamily B hZ, IsPrestableCurveFamily B hZ X →
-      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2,
+      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property,
         X.IsRelativeDualizingSheaf B hZ ω) :
     IsOpenCurvesLocus B hZ (IsStableCurveFamily B hZ) := by
   refine IsOpenCurvesLocus.of_points_of_isOpenCurvesLocus
@@ -340,7 +340,7 @@ and (3) of Stacks 0E1J, `h2` and `h3`), a stable family being in `Curves^{h0,1}`
 theorem isOpenCurvesLocus_isStableCurveFamilyOfGenus_of_dualizing (g : ℕ)
     (h0E6I : IsOpenCurvesLocus B hZ (IsH01CurveFamily B hZ))
     (hω : ∀ X : CurveFamily B hZ, IsPrestableCurveFamily B hZ X →
-      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2,
+      ∃ ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property,
         X.IsRelativeDualizingSheaf B hZ ω)
     (h2 : ∀ X : CurveFamily B hZ, X.HasResidueFieldGlobalFunctions →
       X.HasFiniteLocallyFreeFirstHigherDirectImage)

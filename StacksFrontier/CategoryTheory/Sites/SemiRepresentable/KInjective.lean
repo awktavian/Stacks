@@ -134,7 +134,7 @@ semi-representable object is abelian, for the index-by-index preadditive structu
 equivalent to the category of abelian sheaves on the localized site. -/
 noncomputable instance componentSheaves_abelian :
     Abelian ((i : K.I) → Sheaf (J.over (K.obj i)) AddCommGrpCat.{max u v w}) := by
-  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{max u v w}).1
+  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{max u v w}).val
   have : HasFiniteProducts ((i : K.I) → Sheaf (J.over (K.obj i)) AddCommGrpCat.{max u v w}) :=
     ⟨fun _ => Adjunction.hasLimitsOfShape_of_equivalence e.inverse⟩
   have : (e.inverse.inv).PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_full _
@@ -176,7 +176,7 @@ K-injective complex of abelian sheaves to a K-injective complex. -/
 theorem isKInjective_localizationInverseImage_mapHomologicalComplex
     (I : CochainComplex (Sheaf J AddCommGrpCat.{max u v w}) ℤ) [I.IsKInjective] :
     ((localizationInverseImageMapHomologicalComplex J K).obj I).IsKInjective := by
-  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{max u v w}).1
+  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{max u v w}).val
   have hzero : e.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_full _
   have hfun : e.functor.Additive := Functor.additive_of_preserves_binary_products _
   have hP := isKInjective_componentInverseImage_mapHomologicalComplex_obj J K I

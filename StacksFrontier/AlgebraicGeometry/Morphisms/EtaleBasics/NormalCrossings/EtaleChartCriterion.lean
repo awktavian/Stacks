@@ -153,7 +153,8 @@ public theorem isStrictNormalCrossingsDivisor_comap_of_etale_of_forall_normal_fa
       L hfsreg hsop hsgen hsle hprod
   refine ⟨hA, fs ++ ts, fs.length, htsop, htsgen, hfs1, by simp, ?_⟩
   obtain ⟨W, huW⟩ := exists_affineOpens_mem u
-  have hstalk := AlgebraicGeometry.stalk_ker_eq_of_affine_target (D.comap g).subschemeι y W.1 W.2
+  have hstalk := AlgebraicGeometry.stalk_ker_eq_of_affine_target (D.comap
+      g).subschemeι y W.val W.property
     huW
   rw [Scheme.IdealSheafData.ker_subschemeι] at hstalk
   rw [List.take_left, ← hstalk, hfsgen]

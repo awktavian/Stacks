@@ -172,7 +172,6 @@ theorem sheafHomSection_ext_v {Z : RingedSite.{u, u, u}}
   exact congrArg (fun m => (m.val.app W) x) (h p q hpq)
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

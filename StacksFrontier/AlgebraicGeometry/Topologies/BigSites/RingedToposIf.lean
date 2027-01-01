@@ -21,7 +21,7 @@ This file carries out both halves of that sentence, for both topologies.
 `i_f` is presented by the functor `V/T ↦ V/S` from the small `τ`-site of `T` to the big
 `τ`-site over `S`, which is cocontinuous (Stacks 020Y, 021F) *and* continuous.  The library's
 morphism of topoi is at `Type (u + 1)`, the universe of the objects of the sites; a
-`AlgebraicGeometry.RingedTopos` declares its topos at the universe of the sections of its
+`AlgebraicGeometry.RingedSite` declares its topos at the universe of the sections of its
 structure sheaf, which here is `u`.  `CategoryTheory.Functor.morphismOfTopoi_of_isCocontinuous`
 supplies `i_f` there, and because that construction takes *restriction* as the inverse image —
 which Stacks 00XR (1) identifies with the sheafified pullback — the identity `i_f^{-1}𝒪 = 𝒪`
@@ -96,8 +96,8 @@ section Zariski
 variable (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
 
 private instance essentiallySmall_bigZariskiOver :
-    EssentiallySmall.{u} (BigZariskiOver B S.1 S.property) :=
-  essentiallySmall_overBase (τ := .zariski) B S.1 S.property
+    EssentiallySmall.{u} (BigZariskiOver B S.obj S.property) :=
+  essentiallySmall_overBase (τ := .zariski) B S.obj S.property
 
 /-- **Stacks 020Y at the universe of the structure rings.**  The morphism of topoi
 `i_f : \mathrm{Sh}(T_{Zar}) ⟶ \mathrm{Sh}((\Sch/S)_{Zar})` on sheaves of sets in `Type u`.
@@ -108,18 +108,18 @@ topos at the universe of the sections of its structure sheaf, so that one cannot
 morphism of ringed topoi. -/
 @[stacks 020Y "the morphism of topoi, at the universe of the structure rings"]
 public noncomputable def smallZariskiToBigZariskiToposHom :
-    MorphismOfTopoi (Sheaf (SmallZariski.topology B T.1 T.property) (Type u))
-      (Sheaf (BigZariskiOver.topology B S.1 S.property) (Type u)) :=
+    MorphismOfTopoi (Sheaf (SmallZariski.topology B T.obj T.property) (Type u))
+      (Sheaf (BigZariskiOver.topology B S.obj S.property) (Type u)) :=
   Functor.morphismOfTopoi_of_isCocontinuous (smallZariskiToBigZariskiFunctor B T S f)
-    (SmallZariski.topology B T.1 T.property) (BigZariskiOver.topology B S.1 S.property)
+    (SmallZariski.topology B T.obj T.property) (BigZariskiOver.topology B S.obj S.property)
 
 /-- The inverse image of `i_f` is restriction along `V/T ↦ V/S`, on the nose. -/
 @[simp]
 public theorem smallZariskiToBigZariskiToposHom_inverseImage :
     (smallZariskiToBigZariskiToposHom B f).inverseImage =
       (smallZariskiToBigZariskiFunctor B T S f).sheafPushforwardContinuous (Type u)
-        (SmallZariski.topology B T.1 T.property)
-        (BigZariskiOver.topology B S.1 S.property) := rfl
+        (SmallZariski.topology B T.obj T.property)
+        (BigZariskiOver.topology B S.obj S.property) := rfl
 
 /-- **`i_f^{-1}𝒪 = 𝒪` for the Zariski sites**, as an isomorphism of sheaves of commutative
 rings.  The inverse image of `i_f` is restriction, and restricting the structure sheaf of the
@@ -129,11 +129,11 @@ site of `T` — which is `AlgebraicGeometry.smallZariskiToBig_structureSheaf`, a
 @[stacks 070R "`i_f^{-1}𝒪 = 𝒪` for the Zariski sites, as an isomorphism of ring sheaves"]
 public noncomputable def smallZariskiToBigZariski_inverseImageStructureIso :
     (inverseImageCommRingFunctor (smallZariskiToBigZariskiToposHom B f)).obj
-        (bigSiteRingedSite (τ := .zariski) B S.1 S.property).O ≅
-      (smallZariskiRingedSite B T.1 T.property).O :=
-  restrictionCommRingIso (SmallZariski.topology B T.1 T.property)
-    (BigZariskiOver.topology B S.1 S.property) (smallZariskiToBigZariskiFunctor B T S f)
-    (bigSiteRingedSite (τ := .zariski) B S.1 S.property).O
+        (bigSiteRingedSite (τ := .zariski) B S.obj S.property).O ≅
+      (smallZariskiRingedSite B T.obj T.property).O :=
+  restrictionCommRingIso (SmallZariski.topology B T.obj T.property)
+    (BigZariskiOver.topology B S.obj S.property) (smallZariskiToBigZariskiFunctor B T S f)
+    (bigSiteRingedSite (τ := .zariski) B S.obj S.property).O
 
 /-- **Stacks 070R for `i_f` on the Zariski sites.**  The morphism of topoi
 `i_f : \mathrm{Sh}(T_{Zar}) ⟶ \mathrm{Sh}((\Sch/S)_{Zar})` of Topologies, Lemma 020Y, as a
@@ -146,11 +146,11 @@ morphism of ringed topoi
 in the sense of Stacks 01D3.  Its structure map is the one determined by `i_f^{-1}𝒪 = 𝒪`. -/
 @[stacks 070R "`i_f` on the Zariski sites, as a morphism of ringed topoi"]
 public noncomputable def smallZariskiToBigZariskiRingedToposHom :
-    RingedToposHom (smallZariskiRingedSite B T.1 T.property).toRingedTopos
-      (bigSiteRingedSite (τ := .zariski) B S.1 S.property).toRingedTopos :=
+    RingedToposHom (smallZariskiRingedSite B T.obj T.property).toRingedTopos
+      (bigSiteRingedSite (τ := .zariski) B S.obj S.property).toRingedTopos :=
   RingedToposHom.ofInverseImageIso
-    (X := (smallZariskiRingedSite B T.1 T.property).toRingedTopos)
-    (Y := (bigSiteRingedSite (τ := .zariski) B S.1 S.property).toRingedTopos)
+    (X := (smallZariskiRingedSite B T.obj T.property).toRingedTopos)
+    (Y := (bigSiteRingedSite (τ := .zariski) B S.obj S.property).toRingedTopos)
     (smallZariskiToBigZariskiToposHom B f)
     (smallZariskiToBigZariski_inverseImageStructureIso B f)
 
@@ -167,19 +167,22 @@ public theorem smallZariskiToBigZariskiRingedToposHom_fSharpInverseImage :
     (smallZariskiToBigZariskiRingedToposHom B f).fSharpInverseImage =
       (smallZariskiToBigZariski_inverseImageStructureIso B f).hom :=
   RingedToposHom.ofInverseImageIso_fSharpInverseImage
-    (X := (smallZariskiRingedSite B T.1 T.property).toRingedTopos)
-    (Y := (bigSiteRingedSite (τ := .zariski) B S.1 S.property).toRingedTopos) _ _
+    (X := (smallZariskiRingedSite B T.obj T.property).toRingedTopos)
+    (Y := (bigSiteRingedSite (τ := .zariski) B S.obj S.property).toRingedTopos) _ _
 
 /-- **The formal content of "because `i_f^{-1}𝒪 = 𝒪`":** the structure map of `i_f` in
 inverse-image form is an isomorphism. -/
 @[stacks 070R "`i_f` is a morphism of ringed topoi because `i_f^{-1}𝒪 = 𝒪`, Zariski case"]
-public instance isIso_smallZariskiToBigZariskiRingedToposHom_fSharpInverseImage :
+public theorem isIso_smallZariskiToBigZariskiRingedToposHom_fSharpInverseImage :
     IsIso (smallZariskiToBigZariskiRingedToposHom B f).fSharpInverseImage :=
   RingedToposHom.isIso_fSharpInverseImage_ofInverseImageIso
-    (X := (smallZariskiRingedSite B T.1 T.property).toRingedTopos)
-    (Y := (bigSiteRingedSite (τ := .zariski) B S.1 S.property).toRingedTopos) _ _
+    (X := (smallZariskiRingedSite B T.obj T.property).toRingedTopos)
+    (Y := (bigSiteRingedSite (τ := .zariski) B S.obj S.property).toRingedTopos) _ _
 
 end Zariski
+
+attribute [local instance]
+  AlgebraicGeometry.isIso_smallZariskiToBigZariskiRingedToposHom_fSharpInverseImage
 
 /-! ### The small étale site inside the big étale site -/
 
@@ -252,7 +255,7 @@ public theorem smallEtaleToBigEtaleRingedToposHom_fSharpInverseImage :
 /-- **The formal content of "because `i_f^{-1}𝒪 = 𝒪`":** the structure map of `i_f` in
 inverse-image form is an isomorphism. -/
 @[stacks 070R "`i_f` is a morphism of ringed topoi because `i_f^{-1}𝒪 = 𝒪`, étale case"]
-public instance isIso_smallEtaleToBigEtaleRingedToposHom_fSharpInverseImage :
+public theorem isIso_smallEtaleToBigEtaleRingedToposHom_fSharpInverseImage :
     IsIso (smallEtaleToBigEtaleRingedToposHom B f).fSharpInverseImage :=
   RingedToposHom.isIso_fSharpInverseImage_ofInverseImageIso
     (X := (smallEtaleRingedSite B T.obj T.property).toRingedTopos)

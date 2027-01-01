@@ -87,14 +87,14 @@ theorem bigFppfPrecoverage_eq_comap (B : BigFppfSite.{u}) :
   · rintro ⟨E, rfl, hE⟩
     exact Precoverage.mem_comap_iff.1 hE.1
   · intro hR
-    let E : PreZeroHypercover.{u + 1} X := ⟨R.uncurry, fun i => i.1.1, fun i => i.1.2⟩
+    let E : PreZeroHypercover.{u + 1} X := ⟨R.uncurry, fun i => i.val.1, fun i => i.val.2⟩
     have hE : E.presieve₀ = R := by
       funext Y g
       refine propext ⟨?_, fun hg => Presieve.ofArrows.mk (⟨⟨Y, g⟩, hg⟩ : R.uncurry)⟩
       rintro ⟨i⟩
-      exact i.2
+      exact i.property
     have hEt : IsFppfCovering ⟨X, E⟩ := by
-      show E.presieve₀ ∈ (Scheme.fppfPrecoverage.comap B.inclusion).coverings X
+      change E.presieve₀ ∈ (Scheme.fppfPrecoverage.comap B.inclusion).coverings X
       rwa [Precoverage.mem_comap_iff, hE]
     obtain ⟨V, hV, hXV, hcomb⟩ := B.fppf_has_representative ⟨X, E⟩ hEt
     cases hXV

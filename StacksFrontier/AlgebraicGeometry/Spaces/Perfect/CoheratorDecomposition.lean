@@ -49,6 +49,10 @@ of Stacks 0CR4 that moves decomposability along an étale morphism `j : W ⟶ X`
 * [Stacks Project, Tag 08F4](https://stacks.math.columbia.edu/tag/08F4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.ObjectProperty
@@ -70,7 +74,7 @@ property of the objects of `D(𝒪_X)`. -/
 abbrev qcohDerivedProp (X : AlgebraicSpaces B S hS) :=
   DerivedCategoryB.derivedCategoryB
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
 
 /-- The objects `K` of `D(𝒪_X)` sitting in a distinguished triangle `E' ⟶ K ⟶ Q ⟶ E'[1]` with
 `E'` in `D_QCoh(𝒪_X)` and `Q` right orthogonal to `D_QCoh(𝒪_X)`. -/
@@ -101,24 +105,24 @@ to a distinguished triangle, and `R Q` is right orthogonal to `D_QCoh(𝒪_X)` b
 theorem coheratorDecomposable_derivedPushforward {W X : AlgebraicSpaces B S hS} (j : W ⟶ X)
     [(qcohDerivedProp B S hS W).IsTriangulated] (hj : IsEtale B S hS j.hom)
     (hW : (qcohDerivedProp B S hS W).ι.IsLeftAdjoint)
-    (R : DerivedCategory (Modules.{u, u} B S hS W.1 W.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (R : DerivedCategory (Modules.{u, u} B S hS W.obj W.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (α : (modulePushforward B S hS j).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ))]
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ))]
     (hR : ∀ L, qcohDerivedProp B S hS W L → qcohDerivedProp B S hS X (R.obj L))
-    (L : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (L : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     coheratorDecomposable B S hS X (R.obj L) := by
   have hL : coheratorDecomposable B S hS W L := by
     rw [(coheratorDecomposable_eq_top_iff B S hS W).2 hW]; trivial
   obtain ⟨E, Q, a, b, c, hT, hE, hQ⟩ := hL
-  have hres := exists_quasiIso_isKInjective_modules B S hS W.1 W.2
+  have hres := exists_quasiIso_isKInjective_modules B S hS W.obj W.property
   let adj : (etaleModulePullback.{u, u} B S hS j hj).mapDerivedCategory ⊣ R :=
     Stacks.Cohomology.SupportedComplexes.derivedAdjunctionOfExactLeftAdjoint
       (etaleModulePullbackAdjunction B S hS j hj) R α hres
   let := Functor.IsRightDerivedFunctor.commShift R α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)) ℤ
   have : R.IsTriangulated :=
     Stacks.DerivedFunctor.isTriangulated_of_isRightDerivedFunctor hres _ R α
   refine ⟨_, _, _, _, _, R.map_distinguished _ hT, hR E hE, ?_⟩

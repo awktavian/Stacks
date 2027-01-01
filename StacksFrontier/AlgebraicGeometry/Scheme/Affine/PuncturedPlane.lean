@@ -155,7 +155,7 @@ lemma coe_basicOpen_X_sup :
     by_contra hcon
     push Not at hcon
     exact hp (PrimeSpectrum.ext
-      ((isMaximal_affinePlaneOrigin k).eq_of_le p.2.ne_top
+      ((isMaximal_affinePlaneOrigin k).eq_of_le p.isPrime.ne_top
         (affinePlaneOrigin_le_of_forall_X_mem k (Fin.forall_fin_two.2 hcon))).symm)
 
 end Coordinates

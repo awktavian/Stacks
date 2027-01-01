@@ -85,9 +85,6 @@ morphism, hypotheses the tag does not carry. So no Stacks attribute is attached 
 
 @[expose] public section
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 open Stacks.SheafOfModules.TensorStalkRingedSpace
 open Stacks.RingedSpace

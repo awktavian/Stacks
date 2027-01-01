@@ -69,7 +69,7 @@ site.** -/
 theorem schemeSizeBelow_of_locallyOfFiniteType (B : BigEtaleSite.{u}) {T S : Scheme.{u}}
     [IsAffine T] (f : T ⟶ S) [LocallyOfFiniteType f] (hS : schemeSizeBelow B.cutoff S) :
     schemeSizeBelow B.cutoff T := by
-  have hcov : (⨆ _ : ULift.{u} Unit, (⟨⊤, isAffineOpen_top T⟩ : T.affineOpens).1) = ⊤ := by
+  have hcov : (⨆ _ : ULift.{u} Unit, (⟨⊤, isAffineOpen_top T⟩ : T.affineOpens).val) = ⊤ := by
     ext x
     simp
   have hI : Cardinal.mk (ULift.{u} Unit) ≤ S.size ^ Cardinal.aleph0 :=
@@ -110,6 +110,7 @@ section Model
 variable (K : Type u) [Field K] [Algebra k K] {V : Scheme.{u}} (jV : V ⟶ Spec (.of k[X]))
   [IsOpenImmersion jV]
 
+omit [Fintype k] [IsOpenImmersion jV] in
 /-- **The model `𝔸¹_K ×_{𝔸¹_k} V` is nonempty**: `𝔸¹_K ⟶ 𝔸¹_k` is onto. -/
 theorem nonempty_fourierTwistModel [Nonempty V] :
     Nonempty ↥(pullback (fourierTwistModelMap k K) jV : Scheme.{u}) := by
@@ -125,6 +126,7 @@ theorem nonempty_fourierTwistModel [Nonempty V] :
     exact ⟨v, hz.symm⟩
   exact ⟨c⟩
 
+omit [Fintype k] in
 /-- `Spec Γ(Y) ⟶ 𝔸¹_K` is an open immersion. -/
 theorem isOpenImmersion_specMap_fourierTwistModelRingHom :
     IsOpenImmersion (Spec.map (CommRingCat.ofHom (fourierTwistModelRingHom k K jV))) := by
@@ -182,7 +184,7 @@ theorem nonempty_inverseImage_aeval_C_mul_X_tensor_iso {A : Type u} [CommRing A]
     (k := k) (A := k[X]) (Λ := Λ) (ψ := ψ) (B := B) (hX := schemeSizeBelow_spec_polynomial k B)
     (hX' := hA) (e := 𝟙 _) (Φ.comp (aeval (C a * Polynomial.X)))
     (Φ.comp (aeval (C b * Polynomial.X))) (Φ.comp (aeval (C (a + b) * Polynomial.X)))
-    (by simp only [AlgHom.comp_apply, aeval_X, ← map_add, ← add_mul, ← C_add])
+    (by simp only [AlgHom.comp_apply, aeval_X, ← map_add, ← add_mul])
     (Category.id_comp _).symm (Category.id_comp _).symm (Category.id_comp _).symm p₀ p₀ p₀
 
 /-- **`L_ψ(0 x)` is the unit** on a connected `Spec A` over `𝔸¹_K`. -/
@@ -225,7 +227,7 @@ theorem isSimpleModule_monodromyAction_constantSheaf_tensor_inverseImage {A : Ty
     (c := AdjoinRoot.root (poly k g))
     (h := Stacks.ArtinSchreier.coverHom k A g ≫ Spec.map (CommRingCat.ofHom φ.toRingHom))
     (by
-      show algebraMap A (Ring k g) g = _
+      change algebraMap A (Ring k g) g = _
       rw [root_pow_card]
       ring)
     (by
@@ -315,19 +317,21 @@ theorem finite_setOf_ne_zero_of_isOpenImmersion (hψ : ∑ a : k, ψ a = 0)
       exact isSimpleModule_monodromyAction_constantSheaf_tensor_inverseImage k Λ ψ B p₀ hU hA
         (φ (-σ)) x₀ E
   let ι := {σ : K // σ ≠ 0 ∧ ∃ φ : N ⊗ L σ ⟶ Ec, φ ≠ 0}
-  have horth : ∀ i j : ι, i ≠ j → ∀ g : F i.1 ⟶ F j.1, g = 0 := fun i j hij g => by
+  have horth : ∀ i j : ι, i ≠ j → ∀ g : F i.val ⟶ F j.val, g = 0 := fun i j hij g => by
     by_contra hg
-    have := hconn (-j.1 + i.1) fun h => hij (Subtype.ext (neg_add_eq_zero.1 h).symm)
-    refine invertibleTwist_ne_zero Λ (hLfree (-i.1)) (e₂ i.1) (e₁ i.1) hg
-      ((cancel_mono (α_ _ _ _ ≪≫ whiskerLeftIso Ec (htens (-j.1) i.1).some).hom).1 ?_)
+    have := hconn (-j.val + i.val) fun h => hij (Subtype.ext (neg_add_eq_zero.1 h).symm)
+    refine invertibleTwist_ne_zero Λ (hLfree (-i.val)) (e₂ i.val) (e₁ i.val) hg
+      ((cancel_mono (α_ _ _ _ ≪≫ whiskerLeftIso Ec (htens (-j.val) i.val).some).hom).1 ?_)
     rw [Limits.zero_comp]
-    exact eq_zero_of_hom_constantSheaf_tensor_inverseImage k Λ ψ B p₀ hψ hq hA (φ (-j.1 + i.1))
+    exact eq_zero_of_hom_constantSheaf_tensor_inverseImage k Λ ψ B p₀ hψ hq hA (φ (-j.val + i.val))
       x₀ E _
-  have : Finite ι := finite_of_ne_zero_hom_of_orthogonal hU x₀ N hN (fun i : ι => F i.1)
-    (fun i => ftlcProperty_etaleModuleConstantSheaf_tensor Λ E _ (hLfree (-i.1)))
-    (fun i => hsimple i.1 i.2.1) (fun i => invertibleTwist Λ (e₁ i.1) i.2.2.choose)
-    (fun i => invertibleTwist_ne_zero Λ (hLfree i.1) (e₁ i.1) (e₂ i.1) i.2.2.choose_spec) horth
-  refine ((Set.finite_range (fun i : ι => i.1)).insert 0).subset fun σ hσ => ?_
+  have : Finite ι := finite_of_ne_zero_hom_of_orthogonal hU x₀ N hN (fun i : ι => F i.val)
+    (fun i => ftlcProperty_etaleModuleConstantSheaf_tensor Λ E _ (hLfree (-i.val)))
+    (fun i => hsimple i.val i.property.1)
+    (fun i => invertibleTwist Λ (e₁ i.val) i.property.2.choose)
+    (fun i => invertibleTwist_ne_zero Λ (hLfree i.val) (e₁ i.val) (e₂ i.val)
+      i.property.2.choose_spec) horth
+  refine ((Set.finite_range (fun i : ι => i.val)).insert 0).subset fun σ hσ => ?_
   by_cases h0 : σ = 0
   · exact Or.inl h0
   · exact Or.inr ⟨⟨σ, h0, hσ⟩, rfl⟩

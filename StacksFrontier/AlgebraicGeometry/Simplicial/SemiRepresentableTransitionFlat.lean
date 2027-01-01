@@ -79,7 +79,7 @@ open Stacks.Cohomology.DerivedPushforward in
 attribute [local instance] HasDerivedCategory.standard in
 /-- The derived pullbacks `Lf_φ^*` exist for `O = a⁻¹O_C`: pullback along a flat `f_φ` is exact,
 so degreewise pullback followed by localization inverts quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_transition (m n : SimplexCategory) (φ : m ⟶ n) :
+theorem hasLeftDerivedFunctor_transition (m n : SimplexCategory) (φ : m ⟶ n) :
     (pullbackOnHomotopy ((situation X.J K).transitionRingedToposHom (structureSheaf X K)
       φ)).HasLeftDerivedFunctor
       (targetQuasiIso ((situation X.J K).componentRingedTopos (structureSheaf X K) m)) := by

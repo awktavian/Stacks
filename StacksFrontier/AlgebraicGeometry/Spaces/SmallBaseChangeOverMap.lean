@@ -137,7 +137,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 base-changed charts.  This is the companion of
 `AlgebraicGeometry.Space.smallBaseChange_map_snd` for the other projection. -/
 theorem smallBaseChange_map_fst {Xx Yy : AlgebraicSpaces B S hS} (f : Xx ⟶ Yy)
-    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Yy.1} (k : V ⟶ W) :
+    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Yy.obj} (k : V ⟶ W) :
     yoneda.map ((smallBaseChange B S hS f hf).map k).hom.left ≫ hf.fst W.obj.hom =
       hf.fst V.obj.hom :=
   hf.lift_fst _ _ _
@@ -150,7 +150,7 @@ variable {Y Z : Over X}
 projection `Y ×_X V ⟶ Y` followed by `f` and the structure morphism of `Z` is the cartesian
 projection `Y ×_X V ⟶ V` followed by the chart. -/
 theorem smallBaseChangeOverMap_cond (f : Y ⟶ Z)
-    (hY : yoneda.relativelyRepresentable Y.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hY : yoneda.relativelyRepresentable Y.hom.hom) (V : SmallEtale B S hS X.obj) :
     (hY.fst V.obj.hom ≫ f.left.hom) ≫ Z.hom.hom =
       yoneda.map (hY.snd V.obj.hom) ≫ V.obj.hom := by
   have hw : f.left.hom ≫ Z.hom.hom = Y.hom.hom :=
@@ -175,7 +175,7 @@ This is the morphism of which the chart value of
 `StacksFrontier.AlgebraicGeometry.Spaces.SmallBaseChangeOverMapPushforward`. -/
 def smallBaseChangeOverMap (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
     hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom :=
   hZ.lift (hY.fst V.obj.hom ≫ f.left.hom) (hY.snd V.obj.hom)
     (smallBaseChangeOverMap_cond B S hS f hY V)
@@ -184,7 +184,7 @@ def smallBaseChangeOverMap (f : Y ⟶ Z)
 @[simp]
 theorem smallBaseChangeOverMap_snd (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
     smallBaseChangeOverMap B S hS f hY hZ V ≫ hZ.snd V.obj.hom = hY.snd V.obj.hom :=
   hZ.lift_snd _ _ _
 
@@ -192,7 +192,7 @@ theorem smallBaseChangeOverMap_snd (f : Y ⟶ Z)
 @[simp]
 theorem yoneda_map_smallBaseChangeOverMap_fst (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
     yoneda.map (smallBaseChangeOverMap B S hS f hY hZ V) ≫ hZ.fst V.obj.hom =
       hY.fst V.obj.hom ≫ f.left.hom :=
   hZ.lift_fst _ _ _
@@ -202,7 +202,7 @@ covering `f` is a definite description: `Z ×_X V` is a fibre product, so a morp
 determined by its two projections. -/
 theorem eq_smallBaseChangeOverMap (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (g : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom)
     (hfst : yoneda.map g ≫ hZ.fst V.obj.hom = hY.fst V.obj.hom ≫ f.left.hom)
     (hsnd : g ≫ hZ.snd V.obj.hom = hY.snd V.obj.hom) :
@@ -215,7 +215,7 @@ theorem eq_smallBaseChangeOverMap (f : Y ⟶ Z)
 /-- **The base change of an identity is an identity.** -/
 @[simp]
 theorem smallBaseChangeOverMap_id (Y : Over X)
-    (hY : yoneda.relativelyRepresentable Y.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hY : yoneda.relativelyRepresentable Y.hom.hom) (V : SmallEtale B S hS X.obj) :
     smallBaseChangeOverMap B S hS (𝟙 Y) hY hY V = 𝟙 _ := by
   refine (eq_smallBaseChangeOverMap B S hS (𝟙 Y) hY hY V (𝟙 _) ?_ ?_).symm
   · rw [yoneda.map_id, Category.id_comp]
@@ -230,7 +230,7 @@ source space of the morphism it base changes along. -/
 theorem smallBaseChangeOverMap_comp {Y Z W : Over X} (f : Y ⟶ Z) (g : Z ⟶ W)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.hom.hom)
-    (hW : yoneda.relativelyRepresentable W.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hW : yoneda.relativelyRepresentable W.hom.hom) (V : SmallEtale B S hS X.obj) :
     smallBaseChangeOverMap B S hS (f ≫ g) hY hW V =
       smallBaseChangeOverMap B S hS f hY hZ V ≫ smallBaseChangeOverMap B S hS g hZ hW V :=
   (eq_smallBaseChangeOverMap B S hS (f ≫ g) hY hW V _
@@ -260,7 +260,7 @@ restriction morphisms are handed in. -/
 theorem smallBaseChangeOverMap_naturality (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.hom.hom)
-    {V W : SmallEtale B S hS X.1} (k : V ⟶ W)
+    {V W : SmallEtale B S hS X.obj} (k : V ⟶ W)
     (a : hY.pullback V.obj.hom ⟶ hY.pullback W.obj.hom)
     (ha₁ : yoneda.map a ≫ hY.fst W.obj.hom = hY.fst V.obj.hom)
     (ha₂ : a ≫ hY.snd W.obj.hom = hY.snd V.obj.hom ≫ k.hom.left)
@@ -281,7 +281,7 @@ theorem smallBaseChangeOverMap_naturality (f : Y ⟶ Z)
 regular functions. -/
 theorem smallBaseChangeOverMap_appTop_comp_cartesianProjectionAppTop (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
     ((BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)).appTop ≫
         ((BigFppfOver.toScheme B S hS).map
           (smallBaseChangeOverMap B S hS f hY hZ V)).appTop =
@@ -314,7 +314,7 @@ square is `AlgebraicGeometry.Space.pushforwardRingMap_app_eq` of
 `StacksFrontier.AlgebraicGeometry.Spaces.SmallBaseChangeOverMapPushforward`. -/
 theorem cartesianProjectionAppTop_comp_pushforwardRingMap_app_eq (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj) :
     ((BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)).appTop ≫
         (pushforwardAlgebraSectionsIso B S hS Z hZ V).inv ≫
         (pushforwardRingMap B S hS f).hom.app (op V) ≫
@@ -339,7 +339,7 @@ triangle gives on its own; the square with no hypothesis on `Z` is
 of `AlgebraicGeometry.Space.pushforwardRingMap` instead. -/
 theorem pushforwardRingMap_app_eq_of_surjective (f : Y ⟶ Z)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (hsurj : Function.Surjective
       ((BigFppfOver.toScheme B S hS).map (hZ.snd V.obj.hom)).appTop) :
     (pushforwardAlgebraSectionsIso B S hS Z hZ V).inv ≫

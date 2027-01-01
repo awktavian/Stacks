@@ -41,8 +41,8 @@ theorem mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme {X : Scheme.{u}} 
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
   obtain ⟨g, hxg, -, ⟨e⟩⟩ := exists_basicOpen_linearEquiv L U x hxU
   rw [Scheme.IdealSheafData.mem_supportSet_iff_of_mem
-      (U := ⟨X.basicOpen g, U.2.basicOpen g⟩) hxg,
-    zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.2.basicOpen g⟩ e _ rfl,
+      (U := ⟨X.basicOpen g, U.property.basicOpen g⟩) hxg,
+    zeroScheme_ideal_of_trivialization X L s ⟨X.basicOpen g, U.property.basicOpen g⟩ e _ rfl,
     Scheme.zeroLocus_span, Scheme.zeroLocus_singleton, Set.mem_compl_iff, not_not] at hx
   set a : Γ(X, X.basicOpen g) := e (L.presheaf.map (homOfLE le_top).op s) with ha
   have hunit := (X.mem_basicOpen a x hxg).mp hx
@@ -57,9 +57,9 @@ theorem mem_nonvanishingLocus_iff_notMem_supportSet_zeroScheme {X : Scheme.{u}} 
       (i := homOfLE (le_top : X.basicOpen g ≤ ⊤)) L.presheaf x hxg s, hsW,
       Stacks.ModuleStalk.germ_smul]
   have hgen := Stacks.PicSurjectiveOpen.notMem_maximalIdeal_smul_top_germ_of_bijective_smul L
-    (U.2.basicOpen g) (e.symm 1) (by
+    (U.property.basicOpen g) (e.symm 1) (by
       rw [funext hsmul]; exact e.symm.bijective) hxg
-  show x ∈ Stacks.NonvanishingOpen.nonvanishingOpen X L s
+  change x ∈ Stacks.NonvanishingOpen.nonvanishingOpen X L s
   rw [Stacks.NonvanishingSpelling.mem_nonvanishingOpen_iff, hgerm,
     Stacks.ModuleStalk.smul_mem_maximalSmul_iff]
   rintro (h | h)

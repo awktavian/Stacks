@@ -57,28 +57,34 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The small étale site of `X_{T'}`, read as the site of the base `(X_{T'}, f'⁻¹t_*𝒪_T)` of the
 relative square, has sheaf composition with the forgetful functor of abelian groups. -/
-instance (priority := 10000) relBaseBottom_hasSheafCompose_forget :
+theorem relBaseBottom_hasSheafCompose_forget :
     (relBaseBottom (smallEtaleRingedToposHom B S hS ((schemeSpaceFunctor B S hS).map h.left))
       (smallEtaleRingedToposHom B S hS (D.projection T'))).J.HasSheafCompose
         (forget AddCommGrpCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').1).HasSheafCompose
+  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').obj).HasSheafCompose
     (forget AddCommGrpCat.{u}))
+
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseBottom_hasSheafCompose_forget
 
 /-- Sheafification of abelian presheaves on the small étale site of `X_{T'}`, read as the site of
 the base of the relative square. -/
-instance (priority := 10000) relBaseBottom_hasWeakSheafify :
+theorem relBaseBottom_hasWeakSheafify :
     HasWeakSheafify (relBaseBottom
       (smallEtaleRingedToposHom B S hS ((schemeSpaceFunctor B S hS).map h.left))
       (smallEtaleRingedToposHom B S hS (D.projection T'))).J AddCommGrpCat.{u} :=
-  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS (D.space T').1) AddCommGrpCat.{u})
+  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS (D.space T').obj) AddCommGrpCat.{u})
+
+attribute [local instance 10000]
+  AlgebraicGeometry.Space.QuotientSituation.relBaseBottom_hasWeakSheafify
 
 /-- Local bijectivity of the weak equivalences of abelian presheaves on the small étale site of
 `X_{T'}`, read as the site of the base of the relative square. -/
-instance (priority := 10000) relBaseBottom_wEqualsLocallyBijective :
+theorem relBaseBottom_wEqualsLocallyBijective :
     (relBaseBottom (smallEtaleRingedToposHom B S hS ((schemeSpaceFunctor B S hS).map h.left))
       (smallEtaleRingedToposHom B S hS (D.projection T'))).J.WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
-  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').1).WEqualsLocallyBijective
+  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').obj).WEqualsLocallyBijective
     AddCommGrpCat.{u})
 
 /-- **`f_T^*𝒥` read through the relative square**: the module
@@ -158,7 +164,7 @@ include hh in
 in the presentation of the relative square: the tensor product of two quasi-coherent modules
 is quasi-coherent (Stacks 03L6). -/
 theorem isQuasicoherentOnSite_baseIdealTensor_relativeSquare
-    (Q : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) [Q.IsQuasicoherentOnSite] :
+    (Q : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) [Q.IsQuasicoherentOnSite] :
     haveI := D.relBaseBottom_hasSheafCompose_forget h
     haveI := D.relBaseBottom_hasWeakSheafify h
     haveI := D.relBaseBottom_wEqualsLocallyBijective h

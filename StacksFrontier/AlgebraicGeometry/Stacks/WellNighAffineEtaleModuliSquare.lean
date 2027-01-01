@@ -159,15 +159,15 @@ theorem moduliSquare_comm (fU : W ⟶ U)
       (PresheafOfCategories.sliceElementsEquivalenceOver U) (chartMap h x eK))
     (q : U ⟶ M) (q' : W ⟶ M')
     (hq : BasedFunctor.comp x.hom.hom f.hom = BasedFunctor.comp (sliceElementsComparison B S hS U)
-      (associatedMap B S hS (yoneda.map q)).1.hom)
+      (associatedMap B S hS (yoneda.map q)).val.hom)
     (hq' : BasedFunctor.comp (chart' h x eK).hom f'.hom =
       BasedFunctor.comp (sliceElementsComparison B S hS W)
-        (associatedMap B S hS (yoneda.map q')).1.hom)
+        (associatedMap B S hS (yoneda.map q')).val.hom)
     (hw : fU ≫ q = q' ≫ gM)
     (huniq : ∀ D₁ D₂ : 𝒳'.val.val ⥤ᵇ (fibredCategory B S hS (yoneda.obj M)).val,
       BasedFunctor.comp (chart' h x eK).hom D₁ = BasedFunctor.comp (chart' h x eK).hom D₂ →
         D₁ = D₂) :
-    f' ≫ (associatedMap B S hS (yoneda.map gM)).1 = h.hom ≫ f := by
+    f' ≫ (associatedMap B S hS (yoneda.map gM)).val = h.hom ≫ f := by
   have hset : (fibredCategory B S hS (yoneda.obj M)).val.p.IsFiberedInSets :=
     inferInstanceAs (PresheafOfCategories.discreteProjection (yoneda.obj M)).IsFiberedInSets
   let K := eK.hom.functor
@@ -178,17 +178,17 @@ theorem moduliSquare_comm (fU : W ⟶ U)
   refine BasedCategory.BasedFunctor.ext' ?_
   refine Functor.IsFiberedInSets.eq_of_obj_eq _ _ _ _
     (BasedFunctor.comp (chart' h x eK).hom
-      (f' ≫ (associatedMap B S hS (yoneda.map gM)).1).hom).w
+      (f' ≫ (associatedMap B S hS (yoneda.map gM)).val).hom).w
     (BasedFunctor.comp (chart' h x eK).hom (h.hom ≫ f).hom).w (fun o => ?_)
   -- the left side, through `x' ≫ f' = q'`
   have e₁ : f'.hom.obj ((chart' h x eK).hom.obj o) =
       ⟨o.left, Discrete.mk ((yoneda.map q').app (op o.left) o.hom)⟩ :=
     (congrArg (fun L => L.obj o) hq').trans (comp_sliceElementsComparison_obj _ o)
-  have eL : (associatedMap B S hS (yoneda.map gM)).1.hom.obj
+  have eL : (associatedMap B S hS (yoneda.map gM)).val.hom.obj
       (f'.hom.obj ((chart' h x eK).hom.obj o)) =
       ⟨o.left, Discrete.mk ((yoneda.map gM).app (op o.left)
         ((yoneda.map q').app (op o.left) o.hom))⟩ :=
-    (congrArg (associatedMap B S hS (yoneda.map gM)).1.hom.obj e₁).trans
+    (congrArg (associatedMap B S hS (yoneda.map gM)).val.hom.obj e₁).trans
       (associatedMap_obj B S hS _ _)
   -- the right side, through the comparison `h ∘ x' ≅ x ∘ f` and `x ≫ f = q`
   have e₂ : f.hom.obj (h.hom.hom.obj ((chart' h x eK).hom.obj o)) =
@@ -251,7 +251,7 @@ theorem exists_isTwoFibreProduct_moduliSpace_of_isEtale_of_inducesIsomorphismAt
       (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS (yoneda.obj M) (isAlgebraicSpace_yoneda B S hS M))
       (f' : 𝒳' ⟶
         algebraicSpaceStack.{u, w} B S hS (yoneda.obj M') (isAlgebraicSpace_yoneda B S hS M'))
-      (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).1 = h.hom ≫ f.hom),
+      (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).val = h.hom ≫ f.hom),
       Etale ((BigFppfOver.toScheme B S hS).map g) ∧
       Nonempty (Bicategory.IsTwoFibreProduct
         (ChartBaseChange.moduliSquare h g f.hom f'.hom hcomm)) ∧

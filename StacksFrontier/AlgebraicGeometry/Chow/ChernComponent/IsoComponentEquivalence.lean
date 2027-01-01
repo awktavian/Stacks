@@ -90,9 +90,9 @@ theorem rationallyEquivalentToZero_properPushforward_sub_chernComponentCycle
     (hA : schemeDeltaDimension C qA = ((j + 1 : ℤ) : EInt))
     (hB : schemeDeltaDimension C qB = ((j + 1 : ℤ) : EInt))
     (M₁ : B.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible B.presheaf B.ringCatSheaf.2 M₁]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible B.presheaf B.ringCatSheaf.property M₁]
     (M₂ : A.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.2 M₂]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible A.presheaf A.ringCatSheaf.property M₂]
     (ψ : (Scheme.Modules.pullback ε.hom).obj M₁ ≅ M₂)
     {σ : M₂.presheaf.stalk (genericPoint A)} (hσ : σ ≠ 0)
     (c : CycleGroup C qB j)
@@ -131,8 +131,8 @@ theorem rationallyEquivalentToZero_properPushforward_sub_chernComponentCycle
     (residueDegree_eq_one_of_iso ε (genericPoint A))
   have hpf := properPushforward_meromorphicDivisorCycle C qA qB hA hB ε.hom hε hL₁ t₁ ht₁
   have hcoef : ∀ a : A,
-      ((meromorphicDivisorCycle C qA hA hLp τ).val.1 : AlgebraicCycle A ℤ) a =
-        ((meromorphicDivisorCycle C qB hB hL₁ t₁).val.1 : AlgebraicCycle B ℤ) (ε.hom.base a) := by
+      ((meromorphicDivisorCycle C qA hA hLp τ).val.val : AlgebraicCycle A ℤ) a =
+        ((meromorphicDivisorCycle C qB hB hL₁ t₁).val.val : AlgebraicCycle B ℤ) (ε.hom.base a) := by
     intro a
     have h1 := properPushforward_apply_of_isIso C qA qB ε.hom hε (j + 1 - 1)
       (meromorphicDivisorCycle C qA hA hLp τ).val a

@@ -74,23 +74,24 @@ Let `(U, A, f, M^•)` be an affine chart for `(X, D, M)` and let `x ∈ U`.  Th
 `E` of `𝒪_X`-modules representing `M` the bounded complex `M^• ⊗_A 𝒪_{X,x}` and the derived
 stalk of `E` at `x` are isomorphic in `D(𝒪_{X,x})`. -/
 theorem nonempty_q_baseChange_iso_derivedStalk (C : AffineChart S) (x : S.X)
-    (hx : x ∈ (C.U.1 : Set S.X)) (E : CochainComplex S.X.Modules ℤ)
+    (hx : x ∈ (C.U.val : Set S.X)) (E : CochainComplex S.X.Modules ℤ)
     (hE : Nonempty ((@DerivedCategory.Q _ _ _ S.hasDerivedCategory).obj E ≅ S.M)) :
     Nonempty (DerivedCategory.Q.obj
         (C.complex.baseChange
-          (Stacks.Duality.affineGermRingHom C.U.2 x hx)).toCochainComplex ≅
+          (Stacks.Duality.affineGermRingHom C.U.property x hx)).toCochainComplex ≅
       Stacks.Duality.derivedStalkOfComplex x E) := by
-  let := (Stacks.Duality.affineGermRingHom C.U.2 x hx).toAlgebra
+  let := (Stacks.Duality.affineGermRingHom C.U.property x hx).toAlgebra
   let : PreservesFiniteLimits (ModuleCat.extendScalars.{u, u, u}
-      (Stacks.Duality.affineGermRingHom C.U.2 x hx)) :=
-    preservesFiniteLimits_extendScalars_affineGermRingHom C.U.2 x hx
-  obtain ⟨e⟩ := Stacks.Duality.nonempty_derivedStalkOfComplex_iso_extendScalars E hE C.U.2 x hx
+      (Stacks.Duality.affineGermRingHom C.U.property x hx)) :=
+    preservesFiniteLimits_extendScalars_affineGermRingHom C.U.property x hx
+  obtain ⟨e⟩ := Stacks.Duality.nonempty_derivedStalkOfComplex_iso_extendScalars E hE
+    C.U.property x hx
     (DerivedCategory.Q.obj C.complex.toCochainComplex) ⟨C.representsDerivedIso⟩
   exact ⟨(DerivedCategory.Q.mapIso
       (BoundedComplex.extendScalarsIso
-        (Stacks.Duality.affineGermRingHom C.U.2 x hx) C.complex)).symm ≪≫
+        (Stacks.Duality.affineGermRingHom C.U.property x hx) C.complex)).symm ≪≫
     ((ModuleCat.extendScalars.{u, u, u}
-        (Stacks.Duality.affineGermRingHom C.U.2 x hx)).mapDerivedCategoryFactors.app
+        (Stacks.Duality.affineGermRingHom C.U.property x hx)).mapDerivedCategoryFactors.app
       C.complex.toCochainComplex).symm ≪≫ e.symm⟩
 
 end AffineChart

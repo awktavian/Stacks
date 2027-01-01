@@ -115,7 +115,7 @@ the individual values of this map carry no meaning; what is well defined is whet
 zero, which is `AlgebraicGeometry.notMem_nonvanishingLocus_of_sectionEvaluation_eq_zero`. -/
 public noncomputable def sectionEvaluation (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) (P : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P] (x : X) :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P] (x : X) :
     (restrictScalarsOverBase k f).obj
         ((SheafOfModules.evaluation X.ringCatSheaf (Opposite.op (⊤ : X.Opens))).obj P) →ₗ[k]
       residueFieldOverBase k f x :=
@@ -143,7 +143,7 @@ public noncomputable def sectionEvaluation (k : Type u) [Field k] {X : Scheme.{u
 `𝔪_x 𝓛_x` — that is, `x` lies outside the nonvanishing locus of [Stacks, Tag 01CY]. -/
 public theorem notMem_nonvanishingLocus_of_sectionEvaluation_eq_zero (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) (P : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P] (x : X)
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P] (x : X)
     (s : (restrictScalarsOverBase k f).obj
       ((SheafOfModules.evaluation X.ringCatSheaf (Opposite.op (⊤ : X.Opens))).obj P))
     (hs : sectionEvaluation k f P x s = 0) :
@@ -156,7 +156,7 @@ public theorem notMem_nonvanishingLocus_of_sectionEvaluation_eq_zero (k : Type u
   set z := (P.presheaf.Γgerm x).hom s
   have hker : e z ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk x) :=
     (IsLocalRing.residue_eq_zero_iff _).mp (by
-      show X.residue x (e z) = 0
+      change X.residue x (e z) = 0
       exact hs)
   have hgen : z = e z • e.symm 1 := by
     apply e.injective

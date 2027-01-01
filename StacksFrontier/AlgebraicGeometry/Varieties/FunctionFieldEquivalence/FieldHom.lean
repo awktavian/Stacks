@@ -151,12 +151,9 @@ lemma fieldHomOfRationalMap_surjective {k : Type u} [Field k]
   obtain ⟨q, hq⟩ :=
     (GenericPointMapContext.bijective_genericPointMapForRationalMaps_of_locallyOfFinitePresentation
       C).2 d
-  let : C.X.Over C.S := ⟨C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  have : q.1.IsOver C.S := (Scheme.RationalMap.isOver_iff).2 q.2
-  obtain ⟨g, hg, hrepr⟩ := q.1.exists_partialMap_over C.S
-  have hbase : g.hom ≫ Y.structureMap = g.domain.ι ≫ X.structureMap :=
-    (Scheme.PartialMap.isOver_iff).mp hg
+  have : q.val.IsOver C.toBaseSource C.toBaseTarget := Scheme.RationalMap.isOver_iff.2 q.property
+  obtain ⟨g, hg, hrepr⟩ := q.val.exists_partialMap_over C.toBaseSource C.toBaseTarget
+  have hbase : g.hom ≫ Y.structureMap = g.domain.ι ≫ X.structureMap := hg.over
   have : IsIntegral C.X := show IsIntegral X.toScheme from inferInstance
   have : IrreducibleSpace C.X := inferInstance
   have hmem : C.genericPoint i ∈ g.domain :=
@@ -173,17 +170,13 @@ lemma fieldHomOfRationalMap_surjective {k : Type u} [Field k]
   have hgdom : IsDominant g.hom :=
     ⟨(dense_iff_closure_eq.mpr (genericPoint_spec Y.toScheme)).mono
       (Set.singleton_subset_iff.mpr ⟨⟨C.genericPoint i, hmem⟩, hpoint'⟩)⟩
-  have hdom : q.1.IsDominant := hrepr ▸ (g.toRationalMap.isDominant_iff).2 hgdom
-  let : C.X.Over (Spec (.of k)) := ⟨C.toBaseSource⟩
-  let : C.Y.Over (Spec (.of k)) := ⟨C.toBaseTarget⟩
-  let : X.toScheme.Over (Spec (.of k)) := ⟨X.structureMap⟩
-  let : Y.toScheme.Over (Spec (.of k)) := ⟨Y.structureMap⟩
-  have hqover : Scheme.RationalMap.IsOver (Spec (.of k))
-      (q.1 : X.toScheme ⤏ Y.toScheme) := (Scheme.RationalMap.isOver_iff).2 q.2
-  refine ⟨@Variety.Hom.mk k ‹Field k› X Y q.1 hdom hqover, ?_⟩
+  have hdom : q.val.IsDominant := hrepr ▸ (g.toRationalMap.isDominant_iff).2 hgdom
+  have hqover : (q.val : X.toScheme ⤏ Y.toScheme).IsOver X.structureMap Y.structureMap :=
+    Scheme.RationalMap.isOver_iff.2 q.property
+  refine ⟨@Variety.Hom.mk k ‹Field k› X Y q.val hdom hqover, ?_⟩
   have hi : G q i = genericPointLocalMapOfFieldHom X Y φ := by
     simpa [d] using congrFun hq i
-  show fieldHomOfGenericPointLocalMap X Y (G q i) _ = φ
+  change fieldHomOfGenericPointLocalMap X Y (G q i) _ = φ
   simpa only [hi] using fieldHomOfGenericPointLocalMapOfFieldHom X Y φ
 
 /-- The `k`-algebra map extracted from a generic-point datum at the generic point of the target is,
@@ -222,8 +215,8 @@ lemma fieldHomOfRationalMap_specMap {k : Type u} [Field k]
     Spec.map (CommRingCat.ofHom (fieldHomOfRationalMap X Y f).toRingHom) ≫
       Y.toScheme.fromSpecStalk (genericPoint Y.toScheme) =
         f.toRationalMap.fromFunctionField := by
-  obtain ⟨g, hg, hrep⟩ := f.toRationalMap.exists_partialMap_over (Spec (.of k))
-  have hbase := Scheme.PartialMap.isOver_iff.mp hg
+  obtain ⟨g, hg, hrep⟩ := f.toRationalMap.exists_partialMap_over X.structureMap Y.structureMap
+  have hbase := hg.over
   have hmem := genericPoint_mem_of_dense g.domain g.dense_domain
   let z : g.domain := ⟨genericPoint X.toScheme, hmem⟩
   have hpoint : genericPoint Y.toScheme = g.hom z :=
@@ -245,7 +238,7 @@ lemma fieldHomOfRationalMap_specMap {k : Type u} [Field k]
       have : IsIso (g.domain.ι.stalkMap z) := by
         rw [← Scheme.Opens.stalkIso_inv]
         exact (g.domain.stalkIso z).isIso_inv
-      show Spec.map (g.domain.stalkIso z).hom ≫
+      change Spec.map (g.domain.stalkIso z).hom ≫
         (g.domain.toScheme.fromSpecStalk z ≫ g.hom) =
           (Spec.map (inv (g.domain.ι.stalkMap z)) ≫
             g.domain.toScheme.fromSpecStalk z) ≫ g.hom
@@ -256,14 +249,14 @@ lemma fieldHomOfRationalMap_comp {k : Type u} [Field k]
     (X Y Z : Variety k) (f : X ⟶ Y) (g : Y ⟶ Z) :
     fieldHomOfRationalMap X Z (f ≫ g) =
       (fieldHomOfRationalMap X Y f).comp (fieldHomOfRationalMap Y Z g) := by
-  apply AlgHom.coe_ringHom_injective
+  apply AlgHom.toRingHom_injective
   suffices h : CommRingCat.ofHom (fieldHomOfRationalMap X Z (f ≫ g)).toRingHom =
       CommRingCat.ofHom ((fieldHomOfRationalMap X Y f).comp
         (fieldHomOfRationalMap Y Z g)).toRingHom from congrArg CommRingCat.Hom.hom h
   apply Spec.map_injective
   apply (cancel_mono (Z.toScheme.fromSpecStalk (genericPoint Z.toScheme))).mp
   rw [fieldHomOfRationalMap_specMap]
-  show (f.toRationalMap.comp g.toRationalMap).fromFunctionField = _
+  change (f.toRationalMap.comp g.toRationalMap).fromFunctionField = _
   have hp := fieldHomOfRationalMap_specMap X Y f
   rw [← g.toRationalMap.toRationalMap_representative,
     Scheme.RationalMap.comp_def,

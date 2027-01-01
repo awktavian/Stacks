@@ -95,11 +95,11 @@ theorem fundamentalChowClass_eq_zero_of_forall (C : ChowSituation.{u}) {T : Sche
     apply Subtype.ext
     apply Function.locallyFinsuppWithin.ext
     intro y
-    change (cycleAssociatedToClosedSubscheme C sT (𝟙 T) n).1 y = 0
+    change (cycleAssociatedToClosedSubscheme C sT (𝟙 T) n).val y = 0
     refine cycleAssociatedToClosedSubscheme_apply_eq_zero C sT (𝟙 T) n y ?_
     rintro ⟨ξ, hξ, hd⟩
     have hy : (ξ : T) = y := hξ
-    exact h ξ ((mem_genericPoints_iff_coheight_eq_zero _).1 ξ.2) (hy ▸ hd)
+    exact h ξ ((mem_genericPoints_iff_coheight_eq_zero _).1 ξ.property) (hy ▸ hd)
   rw [fundamentalChowClass, h0, map_zero]
 
 /-- A bound on the δ-dimension of every point bounds the δ-dimension of the scheme. -/
@@ -120,7 +120,7 @@ private theorem schemeDeltaDimension_opens_le (C : ChowSituation.{u}) {T : Schem
     rw [relativeDimension_comp_isOpenImmersion]
     obtain ⟨η, hη, hsp⟩ := exists_coheight_eq_zero_specializes (V.ι z)
     exact (relativeDimension_le_of_specializes C s hsp).trans
-      (hm η hη ((specializes_iff_forall_open.1 hsp) _ V.isOpen z.2))
+      (hm η hη ((specializes_iff_forall_open.1 hsp) _ V.isOpen z.property))
 
 /-- **The fundamental class of an open subscheme vanishes in a degree** that is not the
 δ-dimension of a generic point of an irreducible component of the ambient scheme meeting it. -/
@@ -336,11 +336,12 @@ omit [LocallyOfFiniteType sX] in
 closed subschemes. -/
 theorem isClopenDecomposition_dimensionPiece_connectedComponents (n : ℤ) :
     IsClopenDecomposition fun i : {k : _root_.ConnectedComponents X //
-        X.connectedComponentOpens k ≤ dimensionPiece C sX hX n} => (X.homOfLE i.2).opensRange := by
+        X.connectedComponentOpens k ≤ dimensionPiece C sX hX n} => (X.homOfLE
+            i.property).opensRange := by
   refine isClopenDecomposition_of_isOpenImmersion_cover _ (fun x => ?_) fun i l hil => ?_
   · have hle := connectedComponentOpens_le_dimensionPiece C sX hX
-      (j := ConnectedComponents.mk x.1) (y := x.1) rfl x.2
-    exact ⟨⟨_, hle⟩, ⟨⟨x.1, rfl⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩⟩
+      (j := ConnectedComponents.mk x.val) (y := x.val) rfl x.property
+    exact ⟨⟨_, hle⟩, ⟨⟨x.val, rfl⟩, Subtype.ext (Scheme.homOfLE_apply _ _)⟩⟩
   · refine Set.disjoint_left.2 ?_
     rintro _ ⟨⟨a, ha⟩, rfl⟩ ⟨⟨b, hb⟩, h⟩
     rw [Scheme.homOfLE_apply', Scheme.homOfLE_apply'] at h
@@ -357,10 +358,10 @@ def degreeZeroAssemble (γ : ∀ (k : _root_.ConnectedComponents X) (n : ℤ),
   fun n => (chowGroupClopenRestrictEquiv C ((dimensionPiece C sX hX n).ι ≫ sX)
     (fun i : {k : _root_.ConnectedComponents X //
       X.connectedComponentOpens k ≤ dimensionPiece C sX hX n} =>
-        (X.connectedComponentOpens i.1).ι ≫ sX)
-    (fun i => X.homOfLE i.2) (fun i => homOfLE_comp_dimensionPiece C sX hX i.2)
+        (X.connectedComponentOpens i.val).ι ≫ sX)
+    (fun i => X.homOfLE i.property) (fun i => homOfLE_comp_dimensionPiece C sX hX i.property)
     (isClopenDecomposition_dimensionPiece_connectedComponents C sX hX n) n).symm
-    (fun i => γ i.1 n)
+    (fun i => γ i.val n)
 
 /-- **`[X]` read on the connected components is the family of their fundamental classes.** -/
 theorem degreeZeroComponentRestrict_fundamentalClass :
@@ -376,7 +377,7 @@ theorem degreeZeroComponentRestrict_fundamentalClass :
       ((X.connectedComponentOpens k).ι t)
     rw [relativeDimension_eq_of_mem_dimensionPiece C sX hX ht hn']
     rintro rfl
-    exact h (connectedComponentOpens_le_dimensionPiece C sX hX t.2 hn')
+    exact h (connectedComponentOpens_le_dimensionPiece C sX hX t.property hn')
 
 /-- **The family of fundamental classes of the connected components assembles to `[X]`.** -/
 theorem degreeZeroAssemble_componentFundamentalClass :
@@ -530,7 +531,7 @@ theorem completedCap_regularSmooth_componentFundamentalClass
         ((Y.connectedComponentOpens ((i ≫ g).continuous.connectedComponentsMap k)).ι ≫ sY)) N =
           0 :=
       fundamentalChowClass_eq_zero_of_mem_connectedComponentOpens C sY _ m hm _
-        (fun t => by rw [← Scheme.Hom.connectedComponentsMap_comp]; exact t.2) _
+        (fun t => by rw [← Scheme.Hom.connectedComponentsMap_comp]; exact t.property) _
         (Category.id_comp _).symm hN
     have h0R : fundamentalChowClass C (pullback.fst ((i ≫ g).resConnectedComponent k) (𝟙 _) ≫
         ((X.connectedComponentOpens k).ι ≫ sX)) (N - ((r : ℤ) + -(d : ℤ))) = 0 :=
@@ -538,7 +539,7 @@ theorem completedCap_regularSmooth_componentFundamentalClass
         (pullback.fst ((i ≫ g).resConnectedComponent k) (𝟙 _) ≫ (X.connectedComponentOpens k).ι)
         (fun t => by
           rw [Scheme.Hom.comp_apply]
-          exact (pullback.fst ((i ≫ g).resConnectedComponent k) (𝟙 _) t).2) _
+          exact (pullback.fst ((i ≫ g).resConnectedComponent k) (𝟙 _) t).property) _
         (Category.assoc _ _ _) (by omega)
     rw [h0L, map_zero, h0R]
 

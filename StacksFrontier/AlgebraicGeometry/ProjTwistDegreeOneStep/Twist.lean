@@ -44,9 +44,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistDegreeOneStep
 
 universe u w
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
@@ -114,7 +112,7 @@ theorem exists_sum_homogeneousScalar_twistingSheaf
     (mem_twistGrading_zero_iff 𝒮 (by push_cast; omega) cv).1 hcv
   obtain ⟨r, a, b, hsum⟩ := exists_sum_degreeOne_mul 𝒮 hgen ((e + d).toNat) hcmem
   have hbmem : ∀ j, (b j : S) ∈ twistGrading (S := S) 𝒮 (e + d) 0 := fun j =>
-    (mem_twistGrading_zero_iff 𝒮 (by omega) _).2 (b j).2
+    (mem_twistGrading_zero_iff 𝒮 (by omega) _).2 (b j).property
   choose t ht using fun j : Fin r => hbij.surjective
     (degreeZeroToGlobalSections 𝒮 (twistGrading (S := S) 𝒮 (e + d)) ⟨(b j : S), hbmem j⟩)
   have hnat : ∀ (j : Fin r) (z : twistedSectionsComponent 𝒮 (twistingSheaf 𝒮 e) d),

@@ -92,18 +92,15 @@ by the associativity coherence of the inverse images of Stacks 03LU.
 * [Stacks Project, Tag 03H4](https://stacks.math.columbia.edu/tag/03H4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_preservesEpimorphisms
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
--- The `𝒪_{X_T}`-modules here have their sections in the universe of the schemes, which the
--- ambient-universe abelian structure on modules over a site cannot describe; left in place it
--- is selected ahead of `SheafOfModules.instAbelian` and leaves the module universe of every
--- subobject and cokernel below unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- The quotients of Stacks 082M are cokernels in the abelian structure; the separately
 -- constructed cokernels of `𝒪`-modules are equal to them only through an expensive unfolding.
-attribute [-instance] AlgebraicGeometry.Space.hasCokernel_modules
 
 /-- Conjugating by a comparison whiskered on the left is conjugating at the image object. -/
 theorem CategoryTheory.Functor.conjSubobject_isoWhiskerLeft {C' C D₁ D₂ : Type*} [Category* C']
@@ -165,7 +162,7 @@ structure QuotOpenSubspaceSituation (B : BigFppfSite.{u}) (S : Scheme.{u})
   /-- The open immersion is a morphism over the base. -/
   comp : j ≫ structureY = structureX
   /-- The module on the ambient space. -/
-  G : Modules.{u, u} B S hS Y.1 Y.2
+  G : Modules.{u, u} B S hS Y.obj Y.property
   /-- It is quasi-coherent. -/
   quasicoherent : G.IsQuasicoherentOnSite
   /-- The morphism is an open immersion. -/
@@ -186,7 +183,7 @@ variable (D : QuotOpenSubspaceSituation B S hS)
 /-! ### The two quotient situations -/
 
 /-- The module `F = j^*G` on the open subspace. -/
-abbrev F : Modules.{u, u} B S hS D.X.1 D.X.2 := (modulePullback B S hS D.j).obj D.G
+abbrev F : Modules.{u, u} B S hS D.X.obj D.X.property := (modulePullback B S hS D.j).obj D.G
 
 /-- The quotient situation `F/X/B` of Stacks 09TR. -/
 abbrev sourceSituation : QuotSituation B S hS where
@@ -253,11 +250,11 @@ theorem relativeMap_comp_baseChangeOfMap {T' T : SchemesOver D.base} (h : T' ⟶
     D.sourceSituation.relativeMap h ≫ D.baseChangeOfMap T =
       D.baseChangeOfMap T' ≫ D.targetSituation.relativeMap h := by
   refine baseChange_hom_ext D.structureY ?_ ?_
-  · show _ ≫ D.baseChangeOfMap T ≫ D.targetSituation.sourceProjection T =
+  · change _ ≫ D.baseChangeOfMap T ≫ D.targetSituation.sourceProjection T =
       _ ≫ D.targetSituation.relativeMap h ≫ D.targetSituation.sourceProjection T
     rw [D.baseChangeOfMap_comp_projection, baseChangeMap_comp_projection,
       baseChangeMap_comp_projection_assoc, D.baseChangeOfMap_comp_projection]
-  · show _ ≫ D.baseChangeOfMap T ≫ D.targetSituation.projection T =
+  · change _ ≫ D.baseChangeOfMap T ≫ D.targetSituation.projection T =
       _ ≫ D.targetSituation.relativeMap h ≫ D.targetSituation.projection T
     rw [D.baseChangeOfMap_comp_inclusion, baseChangeMap_comp_inclusion,
       baseChangeMap_comp_inclusion, D.baseChangeOfMap_comp_inclusion_assoc]
@@ -321,11 +318,11 @@ Stacks 0CZG: it is proper over `T` and `Y_T` is separated over `T`. -/
 theorem isClosed_image_support_of_mem (T : SchemesOver D.base)
     {K : Subobject (D.sourceSituation.baseChangeModule T)}
     (hK : K ∈ D.sourceSituation.properlySupportedQuotients T) :
-    IsClosed (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom ''
+    IsClosed (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom ''
       D.sourceSituation.support T (D.sourceSituation.quotientModule T K)) := by
   obtain ⟨hcl, hproper⟩ := hK.2
-  exact isClosed_image_of_isProperOver B S hS (D.sourceSituation.space T).2
-    (D.targetSituation.space T).2 ((schemeSpaceFunctor B S hS).obj T.left).2
+  exact isClosed_image_of_isProperOver B S hS (D.sourceSituation.space T).property
+    (D.targetSituation.space T).property ((schemeSpaceFunctor B S hS).obj T.left).property
     (D.baseChangeOfMap T).hom (D.sourceSituation.projection T).hom
     (D.targetSituation.projection T).hom
     (congrArg (fun k => k.hom) (D.baseChangeOfMap_comp_inclusion T))
@@ -337,7 +334,7 @@ theorem isClosed_image_support_of_mem (T : SchemesOver D.base)
 the quotient has closed image in `Y_T`. -/
 theorem restrictQuotient_extendQuotient (T : SchemesOver D.base)
     (K : Subobject (D.sourceSituation.baseChangeModule T))
-    (hcl : IsClosed (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom ''
+    (hcl : IsClosed (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom ''
       D.sourceSituation.support T (D.sourceSituation.quotientModule T K))) :
     D.restrictQuotient T (D.extendQuotient T K) = K :=
   (conjSubobject_extendSubobject B S hS (D.baseChangeOfMap T)
@@ -350,7 +347,7 @@ theorem extendQuotient_restrictQuotient (T : SchemesOver D.base)
     (L : Subobject (D.targetSituation.baseChangeModule T))
     (hcl : IsClosed (D.targetSituation.support T (D.targetSituation.quotientModule T L)))
     (hsub : D.targetSituation.support T (D.targetSituation.quotientModule T L) ⊆
-      Set.range (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom)) :
+      Set.range (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom)) :
     D.extendQuotient T (D.restrictQuotient T L) = L := by
   have hη := isIso_modulePullbackAdjunction_unit_of_supportOfSheaf_subset B S hS
     (D.baseChangeOfMap T) (D.isOpenImmersion_baseChangeOfMap (T := T)) _ hcl hsub
@@ -439,7 +436,7 @@ theorem support_extendQuotient_subset (T : SchemesOver D.base)
     {K : Subobject (D.sourceSituation.baseChangeModule T)}
     (hK : K ∈ D.sourceSituation.properlySupportedQuotients T) :
     D.targetSituation.support T (D.targetSituation.quotientModule T (D.extendQuotient T K)) ⊆
-      Set.range (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom) := by
+      Set.range (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom) := by
   have h := supportOfSheaf_cokernel_extendSubobject B S hS
     (D.baseChangeOfMap T) (D.isOpenImmersion_baseChangeOfMap (T := T)) (D.restrictionComparison T)
     (D.sourceSituation.quotientProjection T K) (D.isClosed_image_support_of_mem T hK)
@@ -451,7 +448,7 @@ theorem restrictQuotient_mem (T : SchemesOver D.base)
     {L : Subobject (D.targetSituation.baseChangeModule T)}
     (hL : L ∈ D.targetSituation.properlySupportedQuotients T)
     (hsub : D.targetSituation.support T (D.targetSituation.quotientModule T L) ⊆
-      Set.range (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom)) :
+      Set.range (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom)) :
     D.restrictQuotient T L ∈ D.sourceSituation.properlySupportedQuotients T := by
   have hj := D.isOpenImmersion_baseChangeOfMap (T := T)
   refine (D.sourceSituation.mem_properlySupportedQuotients_iff T _).mpr
@@ -526,9 +523,9 @@ theorem restrictQuotient_quotientPullback {T' T : SchemesOver D.base} (h : T' �
 
 /-- The points of `X_{T'}` in `Y_{T'}` are the inverse image of the points of `X_T` in `Y_T`. -/
 theorem range_pointsMap_baseChangeOfMap {T' T : SchemesOver D.base} (h : T' ⟶ T) :
-    Set.range (pointsMap B S hS (D.sourceSituation.space T').1 (D.baseChangeOfMap T').hom) =
-      pointsMap B S hS (D.targetSituation.space T').1 (D.targetSituation.relativeMap h).hom ⁻¹'
-        Set.range (pointsMap B S hS (D.sourceSituation.space T).1 (D.baseChangeOfMap T).hom) := by
+    Set.range (pointsMap B S hS (D.sourceSituation.space T').obj (D.baseChangeOfMap T').hom) =
+      pointsMap B S hS (D.targetSituation.space T').obj (D.targetSituation.relativeMap h).hom ⁻¹'
+        Set.range (pointsMap B S hS (D.sourceSituation.space T).obj (D.baseChangeOfMap T).hom) := by
   have h₁ := preimage_image_pointsMap_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_hom B S hS (D.isPullback_relativeMap h)) Set.univ
   rw [Set.image_univ, Set.preimage_univ, Set.image_univ] at h₁
@@ -541,7 +538,7 @@ private theorem support_quotientPullback_eq {T' T : SchemesOver D.base} (h : T' 
     (hL : L ∈ D.targetSituation.properlySupportedQuotients T) :
     D.targetSituation.support T'
         (D.targetSituation.quotientModule T' (D.targetSituation.quotientPullback h L)) =
-      pointsMap B S hS (D.targetSituation.space T').1 (D.targetSituation.relativeMap h).hom ⁻¹'
+      pointsMap B S hS (D.targetSituation.space T').obj (D.targetSituation.relativeMap h).hom ⁻¹'
         D.targetSituation.support T (D.targetSituation.quotientModule T L) := by
   have hft : SheafOfModules.IsFiniteTypeOnSite (D.targetSituation.quotientModule T L) :=
     @SheafOfModules.isFiniteTypeOnSite_of_isFinitePresentationOnSite _ _ _ _ _ hL.1.2
@@ -561,7 +558,7 @@ theorem extendQuotient_quotientPullback {T' T : SchemesOver D.base} (h : T' ⟶ 
   have hsub : D.targetSituation.support T'
       (D.targetSituation.quotientModule T' (D.targetSituation.quotientPullback h
         (D.extendQuotient T K))) ⊆
-      Set.range (pointsMap B S hS (D.sourceSituation.space T').1 (D.baseChangeOfMap T').hom) := by
+      Set.range (pointsMap B S hS (D.sourceSituation.space T').obj (D.baseChangeOfMap T').hom) := by
     rw [D.support_quotientPullback_eq h (D.extendQuotient_mem T hK),
       D.range_pointsMap_baseChangeOfMap h]
     exact Set.preimage_mono (D.support_extendQuotient_subset T hK)
@@ -575,11 +572,11 @@ theorem extendQuotient_quotientPullback {T' T : SchemesOver D.base} (h : T' ⟶ 
 /-- **Stacks 0DP3, the morphism of Quot functors.**  The morphism
 `Quot_{F/X/B} ⟶ Quot_{G/Y/B}` sending a quotient `F_T ⟶ Q` to `G_T ⟶ j_{T,*}Q`. -/
 def quotFunctorMap : D.sourceSituation.quotFunctor ⟶ D.targetSituation.quotFunctor where
-  app T := ↾fun K ↦ ⟨D.extendQuotient T.unop K.1, D.extendQuotient_mem T.unop K.2⟩
+  app T := ↾fun K ↦ ⟨D.extendQuotient T.unop K.val, D.extendQuotient_mem T.unop K.property⟩
   naturality {T T'} m := by
     apply ConcreteCategory.hom_ext
     intro K
-    exact Subtype.ext (D.extendQuotient_quotientPullback m.unop K.2)
+    exact Subtype.ext (D.extendQuotient_quotientPullback m.unop K.property)
 
 /-- The direct image of a quotient over a scheme of the site. -/
 def quotFamilyOverExtend (T : BigFppfOver B S hS) (x : QuotFamilyOver D.sourceSituation T) :
@@ -594,7 +591,7 @@ theorem quotFamilyOverExtend_subobject (T : BigFppfOver B S hS)
     (x : QuotFamilyOver D.sourceSituation T) :
     (D.quotFamilyOverExtend T x).subobject =
       ((D.quotFunctorMap.app (Opposite.op (CostructuredArrow.mk x.toBase)))
-        ⟨x.subobject, x.mem⟩).1 :=
+        ⟨x.subobject, x.mem⟩).val :=
   rfl
 
 /-- Taking the direct image of a quotient commutes with base change. -/
@@ -641,7 +638,7 @@ theorem quotFamilyOverExtend_injective (T : BigFppfOver B S hS) :
 def SupportedInOpen {T : BigFppfOver B S hS} (y : QuotFamilyOver D.targetSituation T) : Prop :=
   D.targetSituation.support (CostructuredArrow.mk y.toBase)
       (D.targetSituation.quotientModule _ y.subobject) ⊆
-    Set.range (pointsMap B S hS (D.sourceSituation.space (CostructuredArrow.mk y.toBase)).1
+    Set.range (pointsMap B S hS (D.sourceSituation.space (CostructuredArrow.mk y.toBase)).obj
       (D.baseChangeOfMap (CostructuredArrow.mk y.toBase)).hom)
 
 /-- **A quotient of `G_T` is the direct image of a quotient of `F_T` exactly when its support
@@ -673,11 +670,11 @@ theorem exists_quotFamilyOverExtend_eq_iff {T : BigFppfOver B S hS}
 outside `X_T`. -/
 def supportLocus {T : BigFppfOver B S hS} (y : QuotFamilyOver D.targetSituation T) :
     Set (points B S hS (yoneda.obj T)) :=
-  (pointsMap B S hS (D.targetSituation.space (CostructuredArrow.mk y.toBase)).1
+  (pointsMap B S hS (D.targetSituation.space (CostructuredArrow.mk y.toBase)).obj
       (D.targetSituation.projection (CostructuredArrow.mk y.toBase)).hom ''
     (D.targetSituation.support (CostructuredArrow.mk y.toBase)
         (D.targetSituation.quotientModule _ y.subobject) \
-      Set.range (pointsMap B S hS (D.sourceSituation.space (CostructuredArrow.mk y.toBase)).1
+      Set.range (pointsMap B S hS (D.sourceSituation.space (CostructuredArrow.mk y.toBase)).obj
         (D.baseChangeOfMap (CostructuredArrow.mk y.toBase)).hom)))ᶜ
 
 /-- **The locus is open.**  The part of the support of `Q` outside `X_T` is closed in the support,
@@ -686,19 +683,19 @@ theorem isOpen_supportLocus {T : BigFppfOver B S hS} (y : QuotFamilyOver D.targe
     IsOpen (D.supportLocus y) := by
   obtain ⟨hZcl, hZproper⟩ := y.mem.2
   have hR : IsOpen (Set.range (pointsMap B S hS
-      (D.sourceSituation.space (CostructuredArrow.mk y.toBase)).1
+      (D.sourceSituation.space (CostructuredArrow.mk y.toBase)).obj
       (D.baseChangeOfMap (CostructuredArrow.mk y.toBase)).hom)) :=
     isOpen_range_pointsMap_of_isOpenImmersion B S hS _
       (D.isOpenImmersion_baseChangeOfMap (T := CostructuredArrow.mk y.toBase))
   have hCcl := hZcl.inter hR.isClosed_compl
   have hCproper := isProperOver_of_subset B S hS
-    (D.targetSituation.space (CostructuredArrow.mk y.toBase)).2
-    ((schemeSpaceFunctor B S hS).obj T).2 _
+    (D.targetSituation.space (CostructuredArrow.mk y.toBase)).property
+    ((schemeSpaceFunctor B S hS).obj T).property _
     (D.targetSituation.isLocallyOfFiniteType_projection (CostructuredArrow.mk y.toBase)) _ _
     hCcl hZcl Set.inter_subset_left hZproper
   exact (isClosed_image_of_universallyClosed_ι_comp B S hS
-    (D.targetSituation.space (CostructuredArrow.mk y.toBase)).2
-    ((schemeSpaceFunctor B S hS).obj T).2 _ _ hCcl hCproper.2.2).isOpen_compl
+    (D.targetSituation.space (CostructuredArrow.mk y.toBase)).property
+    ((schemeSpaceFunctor B S hS).obj T).property _ _ hCcl hCproper.2.2).isOpen_compl
 
 /-- **The support condition after base change is the locus.**  For `g : U ⟶ T`, the base change
 of a quotient of `G_T` to `U` is supported in `X_U` exactly when `g` lands in the locus: the
@@ -715,12 +712,12 @@ theorem supportedInOpen_baseChange_iff {T U : BigFppfOver B S hS}
   have h03H4 := preimage_image_pointsMap_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_hom B S hS (isPullback_baseChangeMap D.structureY m))
     (D.targetSituation.support _ (D.targetSituation.quotientModule _ L) \
-      Set.range (pointsMap B S hS (D.sourceSituation.space (CostructuredArrow.mk b)).1
+      Set.range (pointsMap B S hS (D.sourceSituation.space (CostructuredArrow.mk b)).obj
         (D.baseChangeOfMap (CostructuredArrow.mk b)).hom))
-  show D.targetSituation.support _
+  change D.targetSituation.support _
       (D.targetSituation.quotientModule _ (D.targetSituation.quotientPullback m L)) ⊆
     Set.range (pointsMap B S hS _ (D.baseChangeOfMap _).hom) ↔ _
-  rw [hsupp, D.range_pointsMap_baseChangeOfMap m, ← Set.diff_eq_empty, ← Set.preimage_diff,
+  rw [hsupp, D.range_pointsMap_baseChangeOfMap m, ← Set.sdiff_eq_empty, ← Set.preimage_sdiff,
     ← Set.image_eq_empty (f := pointsMap B S hS _ (baseChangeInclusion D.structureY _).hom),
     ← h03H4]
   unfold supportLocus
@@ -779,7 +776,7 @@ theorem quotModelMap_comp_toBase (MX : QuotSitePresheafModel D.sourceSituation)
     D.quotModelMap MX MY ≫ MY.toBase = MX.toBase := by
   ext T z
   have h := D.familyEquiv_quotModelMap MX MY T.unop z
-  show (D.targetSituation.quotSitePresheafToBase.app T
+  change (D.targetSituation.quotSitePresheafToBase.app T
       (MY.iso.hom.app T ⟨(D.quotModelMap MX MY).app T z⟩)).down =
     (D.sourceSituation.quotSitePresheafToBase.app T (MX.iso.hom.app T ⟨z⟩)).down
   rw [QuotSituation.quotSitePresheafToBase_app_apply,
@@ -817,7 +814,7 @@ theorem isOpenImmersion_quotModelMap (MX : QuotSitePresheafModel D.sourceSituati
       have hnat := NatTrans.naturality_apply q (Quiver.Hom.op g) (𝟙 T)
       rw [yonedaEquiv_apply]
       simpa using hnat
-    show q.app U g ∈ Set.range ((D.quotModelMap MX MY).app U) ↔
+    change q.app U g ∈ Set.range ((D.quotModelMap MX MY).app U) ↔
       g ∈ (openSubspaceOfPoints B S hS (yoneda.obj T) (D.supportLocus y)).obj U
     rw [hqg, D.mem_range_quotModelMap_iff MX MY, QuotSitePresheafModel.familyEquiv_map,
       D.exists_quotFamilyOverExtend_eq_iff, D.supportedInOpen_baseChange_iff,
@@ -859,7 +856,7 @@ separated and of finite presentation, an open immersion `j : X ⟶ Y` over `B`, 
 `𝒪_Y`-module `G`. -/
 def ofOpenImmersion (base X Y : AlgebraicSpaces B S hS) (j : X ⟶ Y)
     (structureX : X ⟶ base) (structureY : Y ⟶ base) (comp : j ≫ structureY = structureX)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (quasicoherent : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (quasicoherent : G.IsQuasicoherentOnSite)
     (openImmersion : IsOpenImmersion B S hS j.hom)
     (separatedX : IsSeparated B S hS structureX.hom)
     (separatedY : IsSeparated B S hS structureY.hom)
@@ -901,7 +898,7 @@ conjunct says it is a morphism over `B`. -/
 theorem isOpenImmersion_quotSitePresheafModelMap_ofOpenImmersion
     (base X Y : AlgebraicSpaces B S hS) (j : X ⟶ Y)
     (structureX : X ⟶ base) (structureY : Y ⟶ base) (comp : j ≫ structureY = structureX)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (quasicoherent : G.IsQuasicoherentOnSite)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (quasicoherent : G.IsQuasicoherentOnSite)
     (openImmersion : IsOpenImmersion B S hS j.hom)
     (separatedX : IsSeparated B S hS structureX.hom)
     (separatedY : IsSeparated B S hS structureY.hom)

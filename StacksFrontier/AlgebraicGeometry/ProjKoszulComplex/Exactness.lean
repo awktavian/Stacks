@@ -76,8 +76,6 @@ open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] MvPolynomial.gradedAlgebra
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (A : Type u) [CommRing A] (n : ℕ)
 
@@ -232,19 +230,19 @@ theorem twistStalkEquivX_stalkMap_koszulCoeff (j : ℤ) (s : koszulIndex (n + 1)
         twistStalkEquivX A n x i hx (a + j) y := by
   classical
   have hdeg : (1 : ℤ) + (a + j) = a + (j + 1) := by ring
-  by_cases hex : ∃ k : Fin (n + 1), k ∉ s.1 ∧ t.1 = insert k s.1
+  by_cases hex : ∃ k : Fin (n + 1), k ∉ s.val ∧ t.val = insert k s.val
   · obtain ⟨k, hk, ht⟩ := hex
     have hsm : _root_.AlgebraicGeometry.SheafOfModules.stalkMap
           (projRingSheaf (polyGrading A n)) x
-          (koszulSign k s.1 • twistMulX A n k (a + j) (a + (j + 1)) hdeg) =
-        koszulSign k s.1 • _root_.AlgebraicGeometry.SheafOfModules.stalkMap
+          (koszulSign k s.val • twistMulX A n k (a + j) (a + (j + 1)) hdeg) =
+        koszulSign k s.val • _root_.AlgebraicGeometry.SheafOfModules.stalkMap
           (projRingSheaf (polyGrading A n)) x
           (twistMulX A n k (a + j) (a + (j + 1)) hdeg) :=
       _root_.CategoryTheory.Functor.map_zsmul
         (_root_.AlgebraicGeometry.SheafOfModules.stalkFunctor
           (projRingSheaf (polyGrading A n)) x)
     have hcoeff : koszulRatioCoeff (coordRatioStalk A n x i hx) s t =
-        ((koszulSign k s.1 : ℤ) : koszulStalkRing A n x) * coordRatioStalk A n x i hx k :=
+        ((koszulSign k s.val : ℤ) : koszulStalkRing A n x) * coordRatioStalk A n x i hx k :=
       koszulRatioCoeff_eq _ s t hk ht
     refine Eq.trans (congrArg (fun Φ =>
       twistStalkEquivX A n x i hx (a + (j + 1)) (ModuleCat.Hom.hom Φ y))
@@ -252,12 +250,12 @@ theorem twistStalkEquivX_stalkMap_koszulCoeff (j : ℤ) (s : koszulIndex (n + 1)
         (projRingSheaf (polyGrading A n)) x)
         (koszulCoeff_eq A n a j s t hk ht)).trans hsm)) ?_
     refine Eq.trans ((congrArg (twistStalkEquivX A n x i hx (a + (j + 1)))
-      (map_zsmul (evalModuleHom y) (koszulSign k s.1) _)).trans
-      (map_zsmul _ (koszulSign k s.1) _)) ?_
-    refine Eq.trans (congrArg (fun b : koszulStalkRing A n x => koszulSign k s.1 • b)
+      (map_zsmul (evalModuleHom y) (koszulSign k s.val) _)).trans
+      (map_zsmul _ (koszulSign k s.val) _)) ?_
+    refine Eq.trans (congrArg (fun b : koszulStalkRing A n x => koszulSign k s.val • b)
       (twistStalkEquivX_stalkMap_twistMulX A n x i hx (a + j) (a + (j + 1)) hdeg k y)) ?_
     rw [hcoeff, zsmul_eq_mul, mul_assoc]
-  · have hzero : ∀ k : Fin (n + 1), k ∉ s.1 → t.1 ≠ insert k s.1 :=
+  · have hzero : ∀ k : Fin (n + 1), k ∉ s.val → t.val ≠ insert k s.val :=
       fun k hk ht => hex ⟨k, hk, ht⟩
     have hsm : _root_.AlgebraicGeometry.SheafOfModules.stalkMap
           (projRingSheaf (polyGrading A n)) x

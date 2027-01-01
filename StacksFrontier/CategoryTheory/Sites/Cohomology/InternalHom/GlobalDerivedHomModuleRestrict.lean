@@ -102,13 +102,6 @@ universe v
 
 namespace ModuleCat
 
-/-- **The forgetful functor from modules to abelian groups preserves finite colimits.** Mathlib
-states its preservation of all colimits at a module universe of the form `max w w'`; for finite
-shapes no size hypothesis is needed, and the instance is assembled shape by shape. -/
-instance preservesFiniteColimits_forget₂AddCommGrpCat {R : Type*} [Ring R] :
-    Limits.PreservesFiniteColimits (forget₂ (ModuleCat.{v} R) AddCommGrpCat.{v}) :=
-  ⟨fun _ _ _ => inferInstance⟩
-
 end ModuleCat
 
 namespace CochainComplex

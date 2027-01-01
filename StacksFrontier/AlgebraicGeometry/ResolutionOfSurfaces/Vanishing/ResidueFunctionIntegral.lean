@@ -73,7 +73,7 @@ lemma isIntegralElem_of_forall_valuationSubring {A K : Type u} [CommRing A] [Fie
   classical
   have hmem : γ ∈ (integralClosure (Subring.closure (Set.range φ)) K).toSubring := by
     rw [← iInf_valuationSubring_superset]
-    exact Subring.mem_iInf.mpr fun V => hγ V.1 V.2
+    exact Subring.mem_iInf.mpr fun V => hγ V.val V.property
   have hcl : Subring.closure (Set.range φ) = φ.range := by
     rw [← RingHom.coe_range, Subring.closure_eq]
   obtain ⟨p, hpm, hp⟩ := (hmem : _root_.IsIntegral (Subring.closure (Set.range φ)) γ)
@@ -135,7 +135,7 @@ theorem isIntegralElem_residue_of_forall_specializes (y : X) (γ : X.residueFiel
     rw [← ht]
     exact congrArg (fun g => g.hom t) heq
   rw [← hval]
-  exact (ψ t).2
+  exact (ψ t).property
 
 omit [UniversallyClosed f] in
 /-- The map from the base ring to a residue field factors through every stalk at a specialization
@@ -202,7 +202,7 @@ theorem isUnit_of_residue_eq [IsLocalRing R] (y : X) (hy : f y = closedPoint R)
     rintro _ ⟨a, rfl⟩
     exact ⟨_, (residueAlgebraMap_apply f h a).symm⟩
   let SA : Subalgebra ρ.range (X.residueField y) :=
-    { S with algebraMap_mem' := fun r => hRS r.2 }
+    { S with algebraMap_mem' := fun r => hRS r.property }
   have hint : _root_.IsIntegral ρ.range γ := by
     obtain ⟨p, hpm, hp⟩ := isIntegralElem_residue_of_forall_specializes f y γ hγ
     refine ⟨p.map ρ.rangeRestrict, hpm.map _, ?_⟩

@@ -115,14 +115,15 @@ theorem range_pointsMap_eq_preimage_of_definingIdealSheaf_eq_fittingIdeal
     {X Ub W : AlgebraicSpaces B S hS} (g : Ub ⟶ X) (hg : IsAffineHom B S hS g.hom)
     (ι : W ⟶ X) (hFqc : (pushforwardStructureModule B S hS g).IsQuasicoherentOnSite)
     (hFft : SheafOfModules.IsFiniteTypeOnSite (pushforwardStructureModule B S hS g))
-    (hfaff : IsAffineHom B S hS (pullback.snd g ι).hom) (k : ℕ) (Zk : ClosedSubspaces B S hS X.1)
+    (hfaff : IsAffineHom B S hS (pullback.snd g ι).hom) (k : ℕ) (Zk : ClosedSubspaces B S hS X.obj)
     (hZk : definingIdealSheaf B S hS X Zk =
-      fittingIdeal B S hS X.1 X.2 (pushforwardStructureModule B S hS g) k)
-    (C : ClosedSubspaces B S hS W.1)
+      fittingIdeal B S hS X.obj X.property (pushforwardStructureModule B S hS g) k)
+    (C : ClosedSubspaces B S hS W.obj)
     (hC : definingIdealSheaf B S hS W C =
-      fittingIdeal B S hS W.1 W.2 (pushforwardStructureModule B S hS (pullback.snd g ι)) k) :
-    Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) =
-      pointsMap B S hS W.1 ι.hom ⁻¹' Set.range (pointsMap B S hS Zk.1.toFunctor Zk.1.ι) := by
+      fittingIdeal B S hS W.obj W.property
+          (pushforwardStructureModule B S hS (pullback.snd g ι)) k) :
+    Set.range (pointsMap B S hS C.val.toFunctor C.val.ι) =
+      pointsMap B S hS W.obj ι.hom ⁻¹' Set.range (pointsMap B S hS Zk.val.toFunctor Zk.val.ι) := by
   -- `(f_Z)_*𝒪 ≅ ι^*F`
   obtain ⟨e⟩ := nonempty_iso_pushforwardStructureModule_pullback_snd_aux B S hS g hg ι hfaff
   rw [range_pointsMap_ι_eq_idealZeroLocus B S hS W C, hC, fittingIdeal_eq_of_iso B S hS e k,
@@ -142,13 +143,14 @@ theorem nonempty_iso_pushforwardStructureModule_pullback_snd {X Ub W : Algebraic
 
 /-- The points of an open complement `X ∖ Z` are the points of `X` outside `|Z|`. -/
 theorem range_pointsMap_ι_openComplementOfClosedSubspace (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS X Z).1.toFunctor
-      (openComplementOfClosedSubspace B S hS X Z).1.ι) =
-        (Set.range (pointsMap B S hS Z.1.toFunctor Z.1.ι))ᶜ := by
-  rw [← openSubspacesOrderIso_apply B S hS X.1 X.2 (openComplementOfClosedSubspace B S hS X Z)]
+    (Z : ClosedSubspaces B S hS X.obj) :
+    Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS X Z).val.toFunctor
+      (openComplementOfClosedSubspace B S hS X Z).val.ι) =
+        (Set.range (pointsMap B S hS Z.val.toFunctor Z.val.ι))ᶜ := by
+  rw [← openSubspacesOrderIso_apply B S hS X.obj X.property
+      (openComplementOfClosedSubspace B S hS X Z)]
   exact congrArg TopologicalSpace.Opens.carrier
-    ((openSubspacesOrderIso B S hS X.1 X.2).apply_symm_apply _)
+    ((openSubspacesOrderIso B S hS X.obj X.property).apply_symm_apply _)
 
 /-- **Step 2 of Stacks 0ADE on one Fitting stratum.**  Let `g : U ⟶ X` be a finite surjective
 morphism to a locally Noetherian algebraic space, let `Z_0 ⊇ Z_1 ⊇ ⋯` be the closed subspaces cut
@@ -159,44 +161,44 @@ the dense open `O ⊆ X'` of points not over `|Z_{r+1}|`, together with a surjec
 free `q : Y' ⟶ X'` (the strict transform, Stacks 0D0Q, 0866, 0864) and a morphism `σ : Y' ⟶ U`
 over `X`. -/
 theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
-    (hnoeth : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hnoeth : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (g : Ub ⟶ X) (hg : IsFinite B S hS g.hom) (hgs : IsSurjective B S hS g.hom)
-    (Zc : ℕ → ClosedSubspaces B S hS X.1)
+    (Zc : ℕ → ClosedSubspaces B S hS X.obj)
     (hZc : ∀ r, definingIdealSheaf B S hS X (Zc r) =
-      fittingIdeal B S hS X.1 X.2 (pushforwardStructureModule B S hS g) r) (r : ℕ) :
+      fittingIdeal B S hS X.obj X.property (pushforwardStructureModule B S hS g) r) (r : ℕ) :
     ∃ (X' Y' : AlgebraicSpaces B S hS) (p : X' ⟶ X) (q : Y' ⟶ X') (σ : Y' ⟶ Ub)
-      (O : Subfunctor X'.1),
+      (O : Subfunctor X'.obj),
       IsProper B S hS p.hom ∧ IsOpenSubspace B S hS O ∧
       Dense (Set.range (pointsMap B S hS O.toFunctor O.ι)) ∧
-      (∀ a, pointsMap B S hS X'.1 p.hom a ∈
-        Set.range (pointsMap B S hS (Zc r).1.toFunctor (Zc r).1.ι)) ∧
+      (∀ a, pointsMap B S hS X'.obj p.hom a ∈
+        Set.range (pointsMap B S hS (Zc r).val.toFunctor (Zc r).val.ι)) ∧
       (∀ a, a ∈ Set.range (pointsMap B S hS O.toFunctor O.ι) ↔
-        pointsMap B S hS X'.1 p.hom a ∉
-          Set.range (pointsMap B S hS (Zc (r + 1)).1.toFunctor (Zc (r + 1)).1.ι)) ∧
+        pointsMap B S hS X'.obj p.hom a ∉
+          Set.range (pointsMap B S hS (Zc (r + 1)).val.toFunctor (Zc (r + 1)).val.ι)) ∧
       Mono (O.ι ≫ p.hom) ∧ IsLocallyOfFiniteType B S hS (O.ι ≫ p.hom) ∧
-      (∀ y ∈ Set.range (pointsMap B S hS (Zc r).1.toFunctor (Zc r).1.ι),
-        y ∉ Set.range (pointsMap B S hS (Zc (r + 1)).1.toFunctor (Zc (r + 1)).1.ι) →
-          ∃ a, pointsMap B S hS X'.1 p.hom a = y) ∧
+      (∀ y ∈ Set.range (pointsMap B S hS (Zc r).val.toFunctor (Zc r).val.ι),
+        y ∉ Set.range (pointsMap B S hS (Zc (r + 1)).val.toFunctor (Zc (r + 1)).val.ι) →
+          ∃ a, pointsMap B S hS X'.obj p.hom a = y) ∧
       IsFiniteLocallyFree B S hS q ∧ IsSurjective B S hS q.hom ∧ σ ≫ g = q ≫ p := by
   classical
   set F := pushforwardStructureModule B S hS g with hFdef
   have hgaff : IsAffineHom B S hS g.hom := hg.isAffineHom
-  have hUnoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Ub.2 X.2 g.hom
-    (isLocallyOfFiniteType_of_isFinite B S hS Ub.2 X.2 hg) hnoeth
-  have hFcoh : IsCoherent B S hS X.1 X.2 F := by
-    have : Fact (HasEtaleLocalProperty B S hS Ub.1
+  have hUnoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Ub.property X.property g.hom
+    (isLocallyOfFiniteType_of_isFinite B S hS Ub.property X.property hg) hnoeth
+  have hFcoh : IsCoherent B S hS X.obj X.property F := by
+    have : Fact (HasEtaleLocalProperty B S hS Ub.obj
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) := ⟨hUnoeth⟩
     exact isCoherent_modulePushforward_of_isFinite' B S hS g hg hnoeth _
-      (isCoherent_structureSheaf B S hS Ub.1 Ub.2)
+      (isCoherent_structureSheaf B S hS Ub.obj Ub.property)
   have hFqc : F.IsQuasicoherentOnSite := hFcoh.toIsQuasicoherentOnSite
   have := SheafOfModules.isFinitePresentationOnSite_of_isCoherentOnSite F hFcoh.toIsCoherentOnSite
   have hFft : SheafOfModules.IsFiniteTypeOnSite F := inferInstance
   -- the closed subspace `Z_r`
-  set Bsp := closedSubfunctorSpace B S hS (Zc r).2 with hBsp
-  set ι := closedSubfunctorι B S hS (Zc r).2 with hι
-  have hιci : IsClosedImmersion B S hS ι.hom := (Zc r).2.2
-  have : Mono ι.hom := inferInstanceAs (Mono (Zc r).1.ι)
-  have hBnoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Bsp.2 X.2 ι.hom
+  set Bsp := closedSubfunctorSpace B S hS (Zc r).property with hBsp
+  set ι := closedSubfunctorι B S hS (Zc r).property with hι
+  have hιci : IsClosedImmersion B S hS ι.hom := (Zc r).property.2
+  have : Mono ι.hom := inferInstanceAs (Mono (Zc r).val.ι)
+  have hBnoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS Bsp.property X.property ι.hom
     (isLocallyOfFiniteType_of_isImmersion B S hS ι.hom
       (isImmersion_of_isClosedImmersion B S hS hιci))
     hnoeth
@@ -206,14 +208,15 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
   have hf : IsFinite B S hS f.hom :=
     isFinite_of_isPullback B S hS (AlgebraicSpaces.isPullback_hom B S hS sq) hg
   have hfaff : IsAffineHom B S hS f.hom := hf.isAffineHom
-  have hUknoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (pullback g ι).2 Bsp.2 f.hom
-    (isLocallyOfFiniteType_of_isFinite B S hS (pullback g ι).2 Bsp.2 hf) hBnoeth
+  have hUknoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (pullback g
+      ι).property Bsp.property f.hom
+    (isLocallyOfFiniteType_of_isFinite B S hS (pullback g ι).property Bsp.property hf) hBnoeth
   set Fk := pushforwardStructureModule B S hS f with hFkdef
-  have hFkcoh : IsCoherent B S hS Bsp.1 Bsp.2 Fk := by
-    have : Fact (HasEtaleLocalProperty B S hS (pullback g ι).1
+  have hFkcoh : IsCoherent B S hS Bsp.obj Bsp.property Fk := by
+    have : Fact (HasEtaleLocalProperty B S hS (pullback g ι).obj
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) := ⟨hUknoeth⟩
     exact isCoherent_modulePushforward_of_isFinite' B S hS f hf hBnoeth _
-      (isCoherent_structureSheaf B S hS (pullback g ι).1 (pullback g ι).2)
+      (isCoherent_structureSheaf B S hS (pullback g ι).obj (pullback g ι).property)
   have hFkqc : Fk.IsQuasicoherentOnSite := hFkcoh.toIsQuasicoherentOnSite
   have hFkfp := SheafOfModules.isFinitePresentationOnSite_of_isCoherentOnSite Fk
     hFkcoh.toIsCoherentOnSite
@@ -222,35 +225,36 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
   obtain ⟨eFk⟩ := nonempty_iso_pushforwardStructureModule_pullback_snd B S hS g hgaff ι hfaff
   -- the centre `C`, cut out by `Fit_{r+1}`
   obtain ⟨C, hC⟩ := exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS Bsp
-    (fittingIdeal B S hS Bsp.1 Bsp.2 Fk (r + 1))
+    (fittingIdeal B S hS Bsp.obj Bsp.property Fk (r + 1))
     (isQuasicoherentOnSite_fittingIdeal_of_isFiniteTypeOnSite B S hS Bsp Fk hFkqc hFkft (r + 1))
   have hCpts := range_pointsMap_eq_preimage_of_definingIdealSheaf_eq_fittingIdeal B S hS g hgaff
     ι hFqc hFft hfaff (r + 1) (Zc (r + 1)) (hZc (r + 1)) C hC
-  have hCfp : IsFinitePresentation B S hS C.1.ι :=
+  have hCfp : IsFinitePresentation B S hS C.val.ι :=
     isFinitePresentation_fittingClosedSubspace B S hS Bsp Fk hFkqc hFkfp C (r + 1) hC
   obtain ⟨X', b, hb⟩ := exists_isBlowupAlong_of_isFinitePresentation C hCfp
   have hbproper : IsProper B S hS b.hom :=
     isProper_of_isBlowupAlong_of_isFinitePresentation B S hS C b hCfp hb
   -- the rank of `F_k` on the complement of the centre: that complement lands in the stratum
   have hrank : RingedSite.IsFiniteLocallyFreeOfRank
-      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Bsp C).1
-        (openComplementSpace B S hS Bsp C).2)
+      (smallEtaleRingedSite B S hS (openComplementSpace B S hS Bsp C).obj
+        (openComplementSpace B S hS Bsp C).property)
       ((modulePullback B S hS (openComplementHom B S hS Bsp C)).obj Fk) (r + 1) := by
     set j := openComplementHom B S hS Bsp C with hj
     have hjrange : ∀ a, pointsMap B S hS _ j.hom a ∉
-        Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) := by
+        Set.range (pointsMap B S hS C.val.toFunctor C.val.ι) := by
       intro a ha
       have hmem : pointsMap B S hS _ j.hom a ∈
-          Set.range (pointsMap B S hS (openComplement B S hS C.1).toFunctor
-            (openComplement B S hS C.1).ι) := ⟨a, rfl⟩
+          Set.range (pointsMap B S hS (openComplement B S hS C.val).toFunctor
+            (openComplement B S hS C.val).ι) := ⟨a, rfl⟩
       rw [range_pointsMap_ι_openComplement] at hmem
       exact hmem ha
     have hle : Subfunctor.range (j ≫ ι).hom ≤ fittingRankStratum B S hS X Zc (r + 1) := by
       refine le_inf ?_ ?_
       · exact (Subfunctor.range_comp_le _ _).trans (Subfunctor.range_ι _).le
-      · obtain ⟨φ, hφ⟩ := (factorsThrough_openSubspace_iff_points B S hS X.2
-          (openComplementSpace B S hS Bsp C).2 (openComplement B S hS (Zc (r + 1)).1)
-          (isOpenSubspace_openComplement B S hS X.2 _ (Zc (r + 1)).2) (j ≫ ι).hom).2 (by
+      · obtain ⟨φ, hφ⟩ := (factorsThrough_openSubspace_iff_points B S hS X.property
+          (openComplementSpace B S hS Bsp C).property (openComplement B S hS (Zc (r + 1)).val)
+          (isOpenSubspace_openComplement B S hS X.property _ (Zc (r + 1)).property)
+              (j ≫ ι).hom).2 (by
             rintro _ ⟨a, rfl⟩
             rw [range_pointsMap_ι_openComplement]
             intro hz
@@ -259,7 +263,7 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
             exact hz)
         rw [← hφ]
         exact (Subfunctor.range_comp_le _ _).trans (Subfunctor.range_ι _).le
-    have hlift : ∃! y : (openComplementSpace B S hS Bsp C).1 ⟶
+    have hlift : ∃! y : (openComplementSpace B S hS Bsp C).obj ⟶
         (fittingRankStratum B S hS X Zc (r + 1)).toFunctor,
         y ≫ (fittingRankStratum B S hS X Zc (r + 1)).ι = (j ≫ ι).hom :=
       ⟨Subfunctor.lift (j ≫ ι).hom hle, Subfunctor.lift_ι _ _, fun y hy =>
@@ -274,7 +278,7 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
   have hflf := isFiniteLocallyFreeOfRank_strictTransform_of_fittingIdeal B S hS f hfaff (r + 1) C hC
     hb hFkqc hFkfin hrank
   set E := preimageClosedSubspace b C with hEdef
-  set ιst := strictTransformSpaceι B S hS (f ≫ 𝟙 Bsp) b E.1 with hιst
+  set ιst := strictTransformSpaceι B S hS (f ≫ 𝟙 Bsp) b E.val with hιst
   set g' := strictTransformPullbackMap B S hS f (𝟙 Bsp) b with hg'
   set tb := strictTransformPullbackToBlowUp B S hS (𝟙 Bsp) b with htb
   have hfp1 := AlgebraicSpaces.isPullback_fiberProduct B S hS (𝟙 Bsp) b
@@ -294,18 +298,20 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
   set p := b ≫ ι with hpdef
   -- the open `O` off the exceptional divisor
   set Uo := openComplementOfClosedSubspace B S hS Bsp C with hUo
-  set O := Uo.1.preimage b.hom with hOdef
-  have hO : IsOpenSubspace B S hS O := isOpenSubspace_preimage B S hS b.hom Uo.1 Bsp.2 X'.2 Uo.2
+  set O := Uo.val.preimage b.hom with hOdef
+  have hO : IsOpenSubspace B S hS O :=
+    isOpenSubspace_preimage B S hS b.hom Uo.val Bsp.property X'.property Uo.property
   have hOrange : Set.range (pointsMap B S hS O.toFunctor O.ι) =
-      pointsMap B S hS X'.1 b.hom ⁻¹' (Set.range (pointsMap B S hS C.1.toFunctor C.1.ι))ᶜ := by
+      pointsMap B S hS X'.obj b.hom ⁻¹' (Set.range
+          (pointsMap B S hS C.val.toFunctor C.val.ι))ᶜ := by
     rw [hOdef, pointsRange_preimage, range_pointsMap_ι_openComplementOfClosedSubspace]
   have hOiff : ∀ a, a ∈ Set.range (pointsMap B S hS O.toFunctor O.ι) ↔
-      pointsMap B S hS X'.1 p.hom a ∉
-        Set.range (pointsMap B S hS (Zc (r + 1)).1.toFunctor (Zc (r + 1)).1.ι) := by
+      pointsMap B S hS X'.obj p.hom a ∉
+        Set.range (pointsMap B S hS (Zc (r + 1)).val.toFunctor (Zc (r + 1)).val.ι) := by
     intro a
     rw [hOrange, Set.mem_preimage, Set.mem_compl_iff, hCpts, Set.mem_preimage,
       show p.hom = b.hom ≫ ι.hom from rfl, pointsMap_comp_apply]
-  have hOp : O.ι ≫ p.hom = Uo.1.fromPreimage b.hom ≫ Uo.1.ι ≫ ι.hom := by
+  have hOp : O.ι ≫ p.hom = Uo.val.fromPreimage b.hom ≫ Uo.val.ι ≫ ι.hom := by
     rw [← Category.assoc, Subfunctor.fromPreimage_ι]
     rfl
   have hfromiso := isIso_fromPreimage_openComplement hb
@@ -317,24 +323,27 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
     rw [subspacePointSet, range_pointsMap_ι_openComplement, hOrange, pointsRange_preimage,
       Set.preimage_compl]
   have hpproper : IsProper B S hS p.hom :=
-    isProper_comp B S hS X'.2 Bsp.2 X.2 b.hom ι.hom hbproper
-      (isProper_of_isClosedImmersion B S hS Bsp.2 X.2 ι.hom hιci)
-  refine ⟨X', strictTransformSpace B S hS (f ≫ 𝟙 Bsp) b E.1, p, q, σ, O, hpproper, hO, hOdense,
-    fun a => ⟨pointsMap B S hS X'.1 b.hom a, (pointsMap_comp_apply B S hS _ _ _).symm⟩, hOiff,
+    isProper_comp B S hS X'.property Bsp.property X.property b.hom ι.hom hbproper
+      (isProper_of_isClosedImmersion B S hS Bsp.property X.property ι.hom hιci)
+  refine ⟨X', strictTransformSpace B S hS (f ≫ 𝟙 Bsp) b E.val, p, q, σ, O, hpproper, hO, hOdense,
+    fun a => ⟨pointsMap B S hS X'.obj b.hom a, (pointsMap_comp_apply B S hS _ _ _).symm⟩, hOiff,
     ?_, ?_, ?_, hq, ?_, ?_⟩
   · rw [hOp]
-    infer_instance
-  · exact isLocallyOfFiniteType_comp' B S hS O.ι p.hom X'.2 X.2
+    have hm1 : Mono (Uo.val.fromPreimage b.hom) := @IsIso.mono_of_iso _ _ _ _ _ hfromiso
+    have hm2 : Mono (Uo.val.ι ≫ ι.hom) := @mono_comp _ _ _ _ _ _ (by infer_instance) _
+      (inferInstanceAs (Mono (Zc r).val.ι))
+    exact @mono_comp _ _ _ _ _ _ hm1 _ hm2
+  · exact isLocallyOfFiniteType_comp' B S hS O.ι p.hom X'.property X.property
       (isLocallyOfFiniteType_of_isEtale' B S hS O.ι (isEtale_of_isOpenImmersion B S hS hO.2))
       hpproper.2.1.1
   · rintro y ⟨y', rfl⟩ hy
-    have hy'C : y' ∉ Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) := by
+    have hy'C : y' ∉ Set.range (pointsMap B S hS C.val.toFunctor C.val.ι) := by
       rw [hCpts]
       exact hy
-    obtain ⟨u, rfl⟩ : y' ∈ Set.range (pointsMap B S hS Uo.1.toFunctor Uo.1.ι) := by
+    obtain ⟨u, rfl⟩ : y' ∈ Set.range (pointsMap B S hS Uo.val.toFunctor Uo.val.ι) := by
       rw [range_pointsMap_ι_openComplementOfClosedSubspace]
       exact hy'C
-    refine ⟨pointsMap B S hS _ O.ι (pointsMap B S hS _ (inv (Uo.1.fromPreimage b.hom)) u), ?_⟩
+    refine ⟨pointsMap B S hS _ O.ι (pointsMap B S hS _ (inv (Uo.val.fromPreimage b.hom)) u), ?_⟩
     rw [← pointsMap_comp_apply, hOp, ← pointsMap_comp_apply, IsIso.inv_hom_id_assoc,
       pointsMap_comp_apply]
     rfl
@@ -342,21 +351,21 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
     have hqfin : IsFinite B S hS q.hom := (isFinite_and_isFlat_of_isFiniteLocallyFree B S hS q hq).1
     have hcl : IsClosed (Set.range (pointsMap B S hS _ q.hom)) := by
       rw [← Set.image_univ]
-      exact isClosed_of_universallyClosed B S hS X'.2 q.hom
+      exact isClosed_of_universallyClosed B S hS X'.property q.hom
         ((isFinite_iff_isAffineHom_and_isProper B S hS (strictTransformSpace B S hS (f ≫ 𝟙 Bsp)
-          b E.1).2 X'.2 q.hom).1 hqfin).2.universallyClosed _ isClosed_univ
+          b E.val).property X'.property q.hom).1 hqfin).2.universallyClosed _ isClosed_univ
     have hsub : Set.range (pointsMap B S hS O.toFunctor O.ι) ⊆
         Set.range (pointsMap B S hS _ q.hom) := by
       rintro _ ⟨o, rfl⟩
       set a := pointsMap B S hS O.toFunctor O.ι o with ha
-      have haC : pointsMap B S hS X'.1 b.hom a ∉
-          Set.range (pointsMap B S hS C.1.toFunctor C.1.ι) := by
+      have haC : pointsMap B S hS X'.obj b.hom a ∉
+          Set.range (pointsMap B S hS C.val.toFunctor C.val.ι) := by
         have : a ∈ Set.range (pointsMap B S hS O.toFunctor O.ι) := ⟨o, rfl⟩
         rw [hOrange] at this
         exact this
-      obtain ⟨u₀, hu₀⟩ := hgs (pointsMap B S hS _ ι.hom (pointsMap B S hS X'.1 b.hom a))
+      obtain ⟨u₀, hu₀⟩ := hgs (pointsMap B S hS _ ι.hom (pointsMap B S hS X'.obj b.hom a))
       obtain ⟨w, -, hw2⟩ := exists_point_of_isPullback_presheaf B S hS
-        (AlgebraicSpaces.isPullback_hom B S hS sq) u₀ (pointsMap B S hS X'.1 b.hom a) hu₀
+        (AlgebraicSpaces.isPullback_hom B S hS sq) u₀ (pointsMap B S hS X'.obj b.hom a) hu₀
       obtain ⟨z, -, hz2⟩ := exists_point_of_isPullback_presheaf B S hS
         (AlgebraicSpaces.isPullback_hom B S hS
           (AlgebraicSpaces.isPullback_fiberProduct B S hS (f ≫ 𝟙 Bsp) b)) w a (by
@@ -364,7 +373,7 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
             exact hw2)
       have hle := preimage_openComplement_le_strictTransformSubfunctor B S hS (f ≫ 𝟙 Bsp) b E hD
       have hzpre : z ∈ Set.range (pointsMap B S hS _
-          ((openComplementOfClosedSubspace B S hS X' E).1.preimage
+          ((openComplementOfClosedSubspace B S hS X' E).val.preimage
             (strictTransformPullbackToBlowUp B S hS (f ≫ 𝟙 Bsp) b).hom).ι) := by
         rw [pointsRange_preimage, range_pointsMap_ι_openComplementOfClosedSubspace,
           Set.mem_preimage, Set.mem_compl_iff, hEdef]
@@ -381,7 +390,7 @@ theorem exists_blowup_fittingStratum {X Ub : AlgebraicSpaces B S hS}
         rw [← pointsMap_comp_apply, ← strictTransformPullbackMap_toBlowUp B S hS f (𝟙 Bsp) b]
         rfl
       have hst : pointsMap B S hS _ ιst.hom (pointsMap B S hS _ (Subfunctor.homOfLe hle) z') =
-          pointsMap B S hS _ ((openComplementOfClosedSubspace B S hS X' E).1.preimage
+          pointsMap B S hS _ ((openComplementOfClosedSubspace B S hS X' E).val.preimage
             (strictTransformPullbackToBlowUp B S hS (f ≫ 𝟙 Bsp) b).hom).ι z' := by
         rw [← pointsMap_comp_apply]
         exact congrArg (fun φ => pointsMap B S hS _ φ z') (Subfunctor.homOfLe_ι hle)

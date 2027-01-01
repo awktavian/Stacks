@@ -125,7 +125,8 @@ theorem isDMOver_of_isDMOver_changeBase
       (Stack.changeBaseAlgebraicStack B S S' hS hS' g 𝒳)).hom.hom.w
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
   have hprop := h𝒳.2 (Over.mk (U.hom ≫ g)) y' hy' F hF he'
-  exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.1 S U.left.2 hS
+  exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.obj S
+      U.left.property hS
     U.hom S' hS' g _ rfl _ F hF).mp hprop
 
 /-- **Being quasi-DM over a larger base implies being quasi-DM over the base.** If Construction A
@@ -150,7 +151,8 @@ theorem isQuasiDMOver_of_isQuasiDMOver_changeBase
       (Stack.changeBaseAlgebraicStack B S S' hS hS' g 𝒳)).hom.hom.w
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
   have hprop := h𝒳 (Over.mk (U.hom ≫ g)) y' hy' F hF he'
-  exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.1 S U.left.2 hS
+  exact (Space.holdsOnEveryEtaleChart_spacesOverSmallerBaseFunctor_iff B U.left.obj S
+      U.left.property hS
     U.hom S' hS' g _ rfl _ F hF).mp hprop
 
 /-- **Being separated over a larger base implies being separated over the base.** If
@@ -175,7 +177,7 @@ theorem isSeparatedOver_of_isSeparatedOver_changeBase
       (Stack.changeBaseAlgebraicStack B S S' hS hS' g 𝒳)).hom.hom.w
     y hy (presheafOfCategories (F ⋙ typeToCat)).p e
   have hprop := h𝒳 (Over.mk (U.hom ≫ g)) y' hy' F hF he'
-  exact Space.isProper_spacesOverSmallerBaseFunctor_of B U.left.1 S U.left.2 hS
+  exact Space.isProper_spacesOverSmallerBaseFunctor_of B U.left.obj S U.left.property hS
     U.hom S' hS' g _ rfl F hF hprop
 
 /-- **A DM algebraic stack is DM over its base.** This is part (5) of Stacks 050D implying

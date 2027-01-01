@@ -382,7 +382,7 @@ theorem epi_pullback_theta_app {d : ℕ} (hd : 0 < d) {f : A} (hf : f ∈ 𝒜 d
     congrFun (congrArg (fun m : V.toScheme ⟶ T => (ConcreteCategory.hom m.base).toFun)
       (T.homOfLE_ι hVU)) z
   rw [hpt]
-  exact hy (hVc z.2)
+  exact hy (hVc z.property)
 
 /-- **One open serves every integer multiple of one degree**: on an open `V` inside the single
 non-vanishing open `T_{ψ(f)}` of a homogeneous `f` of degree `d ≥ 1`, the degree-`d m` component

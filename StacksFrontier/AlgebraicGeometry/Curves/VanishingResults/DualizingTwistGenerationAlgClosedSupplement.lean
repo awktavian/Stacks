@@ -55,7 +55,7 @@ Coherence of `ω_X` and of `ω_X ⊗ ℒ` comes from `hFft` by
 `isCoherent_dualizingSheafOverField_of_isFiniteType_tensorSheaf` and
 `isCoherent_tensorSheaf_dualizingSheafOverField_of_isFiniteType`. -/
 public def vanishingSectionData_dualizing_tensorSheaf [IsAlgClosed S.k] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hFft : ((((Stacks.SheafOfModules.Tensor.sheafTensor
                 ⟨S.X.presheaf, CategoryTheory.Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf
@@ -127,7 +127,7 @@ Cf. Stacks Tag 0B5H; not registered because it carries the hypothesis `hFft`, fi
 L` (the coherence assertion of clause (2) of Stacks Tag 0BS2), and is stated over an algebraically
 closed field only. -/
 public theorem nonempty_generatingSections_dualizing_tensorSheaf_of_isAlgClosed [IsAlgClosed S.k]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple S.f L)
     (hFft : ((((Stacks.SheafOfModules.Tensor.sheafTensor
                 ⟨S.X.presheaf, CategoryTheory.Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf

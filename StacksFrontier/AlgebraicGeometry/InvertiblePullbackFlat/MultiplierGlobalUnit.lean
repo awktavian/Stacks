@@ -83,15 +83,16 @@ theorem exists_units_mul_eq_of_forall_isUnit_germ {A' : Y.Opens}
       a = (Y.toTotalQuotientSheaf.hom.app (op A')).hom w.val * b := by
   classical
   choose B hyB hBA w hwu hwe using hloc
-  have hcover : A' ≤ ⨆ i : {y : Y // y ∈ A'}, B i.1 i.2 :=
+  have hcover : A' ≤ ⨆ i : {y : Y // y ∈ A'}, B i.val i.property :=
     fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hyB y hy⟩
   have hKext : ∀ p q : Y.totalQuotientSheaf.presheaf.obj (op A'),
       (∀ (y : Y) (hy : y ∈ A'),
         Y.totalQuotientSheaf.presheaf.map (homOfLE (hBA y hy)).op p
           = Y.totalQuotientSheaf.presheaf.map (homOfLE (hBA y hy)).op q) → p = q :=
     fun p q h => TopCat.Sheaf.eq_of_locally_eq' Y.totalQuotientSheaf
-      (fun i : {y : Y // y ∈ A'} => B i.1 i.2) A' (fun i => homOfLE (hBA i.1 i.2)) hcover p q
-      fun i => h i.1 i.2
+      (fun i : {y : Y // y ∈ A'} => B i.val i.property) A' (fun i =>
+          homOfLE (hBA i.val i.property)) hcover p q
+      fun i => h i.val i.property
   have hOext : ∀ (U : Y.Opens) (p q : Γ(Y, U)),
       (∀ (v : Y) (hv : v ∈ U), Y.presheaf.germ U v hv p = Y.presheaf.germ U v hv q) → p = q :=
     fun U p q h => TopCat.Presheaf.section_ext Y.sheaf U p q h
@@ -117,9 +118,9 @@ theorem exists_units_mul_eq_of_forall_isUnit_germ {A' : Y.Opens}
       Y.totalQuotientSheaf.presheaf.germ A' v hv b ≠ 0 := fun v hv h0 =>
     hb (injective_totalQuotientSheaf_germ Y A' v hv (h0.trans (map_zero _).symm))
   have hcompat : TopCat.Presheaf.IsCompatible Y.presheaf
-      (fun i : {y : Y // y ∈ A'} => B i.1 i.2) (fun i => w i.1 i.2) := by
+      (fun i : {y : Y // y ∈ A'} => B i.val i.property) (fun i => w i.val i.property) := by
     intro i j
-    refine hOext (B i.1 i.2 ⊓ B j.1 j.2) _ _ fun v hv => ?_
+    refine hOext (B i.val i.property ⊓ B j.val j.property) _ _ fun v hv => ?_
     rw [TopCat.Presheaf.germ_res_apply, TopCat.Presheaf.germ_res_apply]
     refine toTotalQuotientStalk_injective Y v ?_
     let : Algebra ↑(Y.presheaf.stalk v) ↑(Y.totalQuotientSheaf.presheaf.stalk v) :=
@@ -127,13 +128,14 @@ theorem exists_units_mul_eq_of_forall_isUnit_germ {A' : Y.Opens}
     have := isFractionRing_stalk_totalQuotientSheaf Y v
     let : Field ↑(Y.totalQuotientSheaf.presheaf.stalk v) :=
       IsFractionRing.toField ↑(Y.presheaf.stalk v)
-    exact mul_right_cancel₀ (hbne v (hBA i.1 i.2 hv.1))
-      ((hgerm i.1 i.2 v hv.1).symm.trans (hgerm j.1 j.2 v hv.2))
+    exact mul_right_cancel₀ (hbne v (hBA i.val i.property hv.1))
+      ((hgerm i.val i.property v hv.1).symm.trans (hgerm j.val j.property v hv.2))
   obtain ⟨wg, hwg⟩ : ∃ wg : Γ(Y, A'), ∀ (y : Y) (hy : y ∈ A'),
       Y.presheaf.map (homOfLE (hBA y hy)).op wg = w y hy := by
     obtain ⟨wg, hwg, -⟩ := TopCat.Sheaf.existsUnique_gluing' Y.sheaf
-      (fun i : {y : Y // y ∈ A'} => B i.1 i.2) A' (fun i => homOfLE (hBA i.1 i.2)) hcover
-      (fun i => w i.1 i.2) hcompat
+      (fun i : {y : Y // y ∈ A'} => B i.val i.property) A' (fun i =>
+          homOfLE (hBA i.val i.property)) hcover
+      (fun i => w i.val i.property) hcompat
     exact ⟨wg, fun y hy => hwg ⟨y, hy⟩⟩
   have hunit : IsUnit wg := by
     refine RingedSpace.isUnit_of_isUnit_germ Y.toRingedSpace A' wg fun v hv => ?_

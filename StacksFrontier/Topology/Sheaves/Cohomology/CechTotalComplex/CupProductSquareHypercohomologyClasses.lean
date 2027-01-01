@@ -30,7 +30,6 @@ common covering, where
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory ComplexShape
 open TopologicalSpace AlgebraicGeometry
@@ -73,13 +72,15 @@ theorem cupPairing_hypercohomologyToCohomologyModule_homologyπ (hK : CechComput
     (hM : CechComputes S.sheaf M) {J : Type u} (W : J → Opens S.carrier)
     (hW : (⊤ : Opens S.carrier) = ⨆ j, W j) {i j : ℤ} (zc : (totalCechBase S W hW K).cycles i)
     (wc : (totalCechBase S W hW M).cycles j) :
-    (Stacks.Cohomology.DerivedGlobalCupProduct.totalCupPairing K.1 M.1 i j).hom
+    (Stacks.Cohomology.DerivedGlobalCupProduct.totalCupPairing K.obj M.obj i j).hom
       (hypercohomologyToCohomologyModule S K i (cechClass S.sheaf W hW K i
           ((totalCechBase S W hW K).homologyπ i zc)) ⊗ₜ
         hypercohomologyToCohomologyModule S M j (cechClass S.sheaf W hW M j
           ((totalCechBase S W hW M).homologyπ j wc))) =
-      hypercohomologyToCohomologyModule S (tensorPlusOf S.sheaf K M (tensorPlus S K M).2) (i + j)
-        (cup S.sheaf hK hM (sheafTensorPairingOf S.sheaf K M (tensorPlus S K M).2) i j (i + j) rfl
+      hypercohomologyToCohomologyModule S (tensorPlusOf S.sheaf K M
+          (tensorPlus S K M).property) (i + j)
+        (cup S.sheaf hK hM (sheafTensorPairingOf S.sheaf K M (tensorPlus S K M).property) i j
+            (i + j) rfl
         (cechClass S.sheaf W hW K i ((totalCechBase S W hW K).homologyπ i zc))
         (cechClass S.sheaf W hW M j ((totalCechBase S W hW M).homologyπ j wc))) := by
   obtain ⟨z₀, hz₀⟩ := exists_tensorCycles_totalCechBase S K M W hW i j
@@ -91,11 +92,13 @@ theorem cupPairing_hypercohomologyToCohomologyModule_cechClass_homology
     (W : J → Opens S.carrier) (hW : (⊤ : Opens S.carrier) = ⨆ j, W j) (i j : ℤ)
     (x : ((cech S.sheaf W hW).obj K.obj).homology i)
     (y : ((cech S.sheaf W hW).obj M.obj).homology j) :
-    (Stacks.Cohomology.DerivedGlobalCupProduct.totalCupPairing K.1 M.1 i j).hom
+    (Stacks.Cohomology.DerivedGlobalCupProduct.totalCupPairing K.obj M.obj i j).hom
       (hypercohomologyToCohomologyModule S K i (cechClass S.sheaf W hW K i x) ⊗ₜ
         hypercohomologyToCohomologyModule S M j (cechClass S.sheaf W hW M j y)) =
-      hypercohomologyToCohomologyModule S (tensorPlusOf S.sheaf K M (tensorPlus S K M).2) (i + j)
-        (cup S.sheaf hK hM (sheafTensorPairingOf S.sheaf K M (tensorPlus S K M).2) i j (i + j) rfl
+      hypercohomologyToCohomologyModule S (tensorPlusOf S.sheaf K M
+          (tensorPlus S K M).property) (i + j)
+        (cup S.sheaf hK hM (sheafTensorPairingOf S.sheaf K M (tensorPlus S K M).property) i j
+            (i + j) rfl
           (cechClass S.sheaf W hW K i x) (cechClass S.sheaf W hW M j y)) := by
   obtain ⟨zc, rfl⟩ := exists_homologyπ_totalCechBase S K W hW i x
   obtain ⟨wc, rfl⟩ := exists_homologyπ_totalCechBase S M W hW j y
@@ -108,10 +111,12 @@ computes, under the identification `θ` of the two models of hypercohomology. -/
 theorem cupPairing_hypercohomologyToCohomologyModule (hK : CechComputes S.sheaf K)
     (hM : CechComputes S.sheaf M) (i j : ℤ) (a : hypercohomology S.sheaf K i)
     (b : hypercohomology S.sheaf M j) :
-    (Stacks.Cohomology.DerivedGlobalCupProduct.totalCupPairing K.1 M.1 i j).hom
+    (Stacks.Cohomology.DerivedGlobalCupProduct.totalCupPairing K.obj M.obj i j).hom
       (hypercohomologyToCohomologyModule S K i a ⊗ₜ hypercohomologyToCohomologyModule S M j b) =
-      hypercohomologyToCohomologyModule S (tensorPlusOf S.sheaf K M (tensorPlus S K M).2) (i + j)
-        (cup S.sheaf hK hM (sheafTensorPairingOf S.sheaf K M (tensorPlus S K M).2) i j (i + j) rfl
+      hypercohomologyToCohomologyModule S (tensorPlusOf S.sheaf K M
+          (tensorPlus S K M).property) (i + j)
+        (cup S.sheaf hK hM (sheafTensorPairingOf S.sheaf K M (tensorPlus S K M).property) i j
+            (i + j) rfl
           a b) := by
   obtain ⟨J, W, hW, x, -, y, rfl, -, rfl⟩ := exists_common_cechClass S.sheaf hK hM i j a a b
   exact cupPairing_hypercohomologyToCohomologyModule_cechClass_homology S K M hK hM W hW i j x y

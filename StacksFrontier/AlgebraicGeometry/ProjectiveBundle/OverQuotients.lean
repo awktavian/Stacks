@@ -78,6 +78,28 @@ universe u
 
 namespace Stacks.Modules
 
+/-- The component of the inverse of a natural isomorphism is an epimorphism; stated directly so
+that instance search does not wander into the functor category's (co)limits. -/
+local instance (priority := high) epi_inv_app_overQuotients {C D : Type*} [Category C]
+    [Category D] {F G : C ⥤ D} (e : F ≅ G) (X : C) : Epi (e.inv.app X) :=
+  IsIso.epi_of_iso _
+
+/-- The component of a natural isomorphism is an epimorphism; stated directly so that instance
+search does not wander into the functor category's (co)limits. -/
+local instance (priority := high) epi_hom_app_overQuotients {C D : Type*} [Category C]
+    [Category D] {F G : C ⥤ D} (e : F ≅ G) (X : C) : Epi (e.hom.app X) :=
+  IsIso.epi_of_iso _
+
+/-- The component of the inverse of a natural isomorphism is a monomorphism. -/
+local instance (priority := high) mono_inv_app_overQuotients {C D : Type*} [Category C]
+    [Category D] {F G : C ⥤ D} (e : F ≅ G) (X : C) : Mono (e.inv.app X) :=
+  IsIso.mono_of_iso _
+
+/-- The component of a natural isomorphism is a monomorphism. -/
+local instance (priority := high) mono_hom_app_overQuotients {C D : Type*} [Category C]
+    [Category D] {F G : C ⥤ D} (e : F ≅ G) (X : C) : Mono (e.hom.app X) :=
+  IsIso.mono_of_iso _
+
 section Coherence
 
 variable {A B C D : Scheme.{u}}
@@ -403,11 +425,11 @@ compatibility with the quotient maps is
 `Stacks.Modules.section_quotient_comparison`. -/
 theorem pullbackQuotient_isEquivalent_overQuotient (h : T ⟶ projectiveBundle X F)
     (hh : h ≫ projectiveBundleToBase X F = f) :
-    ((tautologicalDatum F').pullbackQuotient (overMorphismEquivSection F' hF ⟨h, hh⟩).1
-        (overMorphismEquivSection F' hF ⟨h, hh⟩).2).IsEquivalent
+    ((tautologicalDatum F').pullbackQuotient (overMorphismEquivSection F' hF ⟨h, hh⟩).val
+        (overMorphismEquivSection F' hF ⟨h, hh⟩).property).IsEquivalent
       ((tautologicalDatum F).overQuotient F' hF h hh) := by
   set σ := overMorphismEquivSection F' hF ⟨h, hh⟩
-  have hσb : σ.1 ≫ projectiveBundleBaseChange f F F' hF = h :=
+  have hσb : σ.val ≫ projectiveBundleBaseChange f F F' hF = h :=
     (isPullback_projectiveBundleBaseChange f F F' hF).lift_fst _ _ _
   have hb := projectiveBundleBaseChange_comp_projectiveBundleToBase f F F' hF
   have hβ : (Scheme.Modules.pullback (projectiveBundleBaseChange f F F' hF)).map
@@ -420,12 +442,13 @@ theorem pullbackQuotient_isEquivalent_overQuotient (h : T ⟶ projectiveBundle X
         tautologicalDatumUniv F' := by
     rw [tautologicalDatumTwistBaseChangeIso_spec', tautologicalBaseChangeIso_hom]
     simp only [Category.assoc]
-  exact ⟨(Scheme.Modules.pullback σ.1).mapIso
+  exact ⟨(Scheme.Modules.pullback σ.val).mapIso
       (tautologicalDatumTwistBaseChangeIso f F F' hF).symm ≪≫
-    (Scheme.Modules.pullbackComp σ.1 (projectiveBundleBaseChange f F F' hF)).app _ ≪≫
+    (Scheme.Modules.pullbackComp σ.val (projectiveBundleBaseChange f F F' hF)).app _ ≪≫
     (Scheme.Modules.pullbackCongr hσb).app _,
     section_quotient_comparison F' hF _ _ _ hb (tautologicalDatumUniv F)
-      (tautologicalDatumUniv F') (tautologicalDatumTwistBaseChangeIso f F F' hF) hβ σ.1 σ.2 h
+      (tautologicalDatumUniv F') (tautologicalDatumTwistBaseChangeIso f F F' hF) hβ σ.val
+          σ.property h
       hσb hh⟩
 
 /-- **The bijection is normalised by the tautological quotient**: a morphism `h : T ⟶ 𝐏(F)` over
@@ -435,8 +458,8 @@ theorem projectiveBundleOverEquiv_apply
     (h : { h : T ⟶ projectiveBundle X F // h ≫ projectiveBundleToBase X F = f }) :
     projectiveBundleOverEquiv F' hF h =
       Quotient.mk (invertibleQuotientSetoid T F')
-        ((tautologicalDatum F).overQuotient F' hF h.1 h.2) :=
-  Quotient.sound (pullbackQuotient_isEquivalent_overQuotient F' hF h.1 h.2)
+        ((tautologicalDatum F).overQuotient F' hF h.val h.property) :=
+  Quotient.sound (pullbackQuotient_isEquivalent_overQuotient F' hF h.val h.property)
 
 /-- **The bijection, spelled out**: `h` goes to the class of `Q` exactly when there is an
 isomorphism `h^*𝒪(1) ≅ Q.L` carrying the pulled-back tautological quotient to `Q.q`. -/
@@ -444,8 +467,8 @@ theorem projectiveBundleOverEquiv_eq_iff
     (h : { h : T ⟶ projectiveBundle X F // h ≫ projectiveBundleToBase X F = f })
     (Q : InvertibleQuotient T F') :
     projectiveBundleOverEquiv F' hF h = Quotient.mk (invertibleQuotientSetoid T F') Q ↔
-      ∃ α : (Scheme.Modules.pullback h.1).obj (tautologicalDatumTwist F) ≅ Q.L,
-        hF.hom ≫ (tautologicalDatum F).overQuotientMap h.1 h.2 ≫ α.hom = Q.q := by
+      ∃ α : (Scheme.Modules.pullback h.val).obj (tautologicalDatumTwist F) ≅ Q.L,
+        hF.hom ≫ (tautologicalDatum F).overQuotientMap h.val h.property ≫ α.hom = Q.q := by
   rw [projectiveBundleOverEquiv_apply]
   exact Quotient.eq.trans (exists_congr fun α =>
     Iff.of_eq (congrArg (· = Q.q) (Category.assoc _ _ _)))
@@ -464,14 +487,14 @@ theorem projectiveBundleOverEquiv_comp
     projectiveBundleOverEquiv F''
         (hF'' ≪≫ (Scheme.Modules.pullback k).mapIso hF ≪≫
           (Scheme.Modules.pullbackComp k f).app F)
-        ⟨k ≫ h.1, by rw [Category.assoc, h.2]⟩ =
+        ⟨k ≫ h.val, by rw [Category.assoc, h.property]⟩ =
       Stacks.ProjectiveBundleQuotients.baseChangeClass k hF''
         (projectiveBundleOverEquiv F' hF h) := by
   rw [projectiveBundleOverEquiv_apply, projectiveBundleOverEquiv_apply,
     Stacks.ProjectiveBundleQuotients.baseChangeClass_mk]
-  exact Quotient.sound ⟨((Scheme.Modules.pullbackComp k h.1).app _).symm,
+  exact Quotient.sound ⟨((Scheme.Modules.pullbackComp k h.val).app _).symm,
     quotientMapAlong_comp_baseChange (projectiveBundleToBase X F) (tautologicalDatum F).univ F'
-      hF k F'' hF'' h.1 h.2 _⟩
+      hF k F'' hF'' h.val h.property _⟩
 
 end Naturality
 
@@ -482,10 +505,10 @@ comparison `Stacks.RelativeProj.bundlePresentationIso`. -/
 def symGradedOverMorphismEquiv :
     { g : T ⟶ (symGradedBundle F).scheme // g ≫ (symGradedBundle F).toBase = f } ≃
       { h : T ⟶ projectiveBundle X F // h ≫ projectiveBundleToBase X F = f } where
-  toFun g := ⟨g.1 ≫ (bundlePresentationIso F).hom, by
-    rw [Category.assoc, bundlePresentationIso_hom_comp_toBase, g.2]⟩
-  invFun h := ⟨h.1 ≫ (bundlePresentationIso F).inv, by
-    rw [Category.assoc, bundlePresentationIso_inv_comp_toBase, h.2]⟩
+  toFun g := ⟨g.val ≫ (bundlePresentationIso F).hom, by
+    rw [Category.assoc, bundlePresentationIso_hom_comp_toBase, g.property]⟩
+  invFun h := ⟨h.val ≫ (bundlePresentationIso F).inv, by
+    rw [Category.assoc, bundlePresentationIso_inv_comp_toBase, h.property]⟩
   left_inv g := Subtype.ext (by simp)
   right_inv h := Subtype.ext (by simp)
 
@@ -493,7 +516,7 @@ def symGradedOverMorphismEquiv :
 `(bundlePresentationIso F).hom`. -/
 @[simp] theorem symGradedOverMorphismEquiv_apply_coe
     (g : { g : T ⟶ (symGradedBundle F).scheme // g ≫ (symGradedBundle F).toBase = f }) :
-    (symGradedOverMorphismEquiv g).1 = g.1 ≫ (bundlePresentationIso F).hom :=
+    (symGradedOverMorphismEquiv g).val = g.val ≫ (bundlePresentationIso F).hom :=
   rfl
 
 /-- **The invertible quotient of `F'` that a morphism `g : T ⟶ Proj_X(Sym F)` over the base pulls
@@ -519,7 +542,8 @@ def symGradedOverQuotient (g : T ⟶ (symGradedBundle F).scheme)
     haveI : Epi (Stacks.ProjectiveBundleSplitting.tautologicalMap F
         (isQuasicoherentPieces_of_isQuasicoherent F)) :=
       Stacks.ProjectiveBundleSplitting.epi_tautologicalMap F _
-    inferInstance
+    epi_comp' (IsIso.epi_of_iso _)
+      (epi_comp' (epi_inv_app_overQuotients _ _) (epi_quotientMapAlong _ _ _))
 
 /-- **The morphisms `T ⟶ Proj_X(Sym F)` over `f : T ⟶ X` are the invertible quotients of
 `f^*F`, up to isomorphism**, on the `SheafGradedAlgebra` presentation of the projective bundle. -/
@@ -534,9 +558,10 @@ the class of the quotient `Stacks.RelativeProj.symGradedOverQuotient` it pulls b
 theorem symGradedOverEquiv_apply
     (g : { g : T ⟶ (symGradedBundle F).scheme // g ≫ (symGradedBundle F).toBase = f }) :
     symGradedOverEquiv F' hF g =
-      Quotient.mk (invertibleQuotientSetoid T F') (symGradedOverQuotient F' hF g.1 g.2) := by
+      Quotient.mk (invertibleQuotientSetoid T F') (symGradedOverQuotient F' hF g.val
+          g.property) := by
   refine (projectiveBundleOverEquiv_apply F' hF _).trans (Quotient.sound ?_)
-  have e : (g.1 ≫ (bundlePresentationIso F).hom) ≫ (bundlePresentationIso F).inv = g.1 := by
+  have e : (g.val ≫ (bundlePresentationIso F).hom) ≫ (bundlePresentationIso F).inv = g.val := by
     simp
   exact ⟨(Scheme.Modules.pullbackComp _ (bundlePresentationIso F).inv).app _ ≪≫
       (Scheme.Modules.pullbackCongr e).app _,
@@ -544,7 +569,7 @@ theorem symGradedOverEquiv_apply
       (Stacks.ProjectiveBundleSplitting.tautologicalMap F
         (isQuasicoherentPieces_of_isQuasicoherent F))
       (bundlePresentationIso F).inv (bundlePresentationIso_inv_comp_toBase F) _
-      (symGradedOverMorphismEquiv g).2 g.1 e g.2⟩
+      (symGradedOverMorphismEquiv g).property g.val e g.property⟩
 
 /-- **The bijection on the `SheafGradedAlgebra` presentation, spelled out**: `g` goes to the
 class of `Q` exactly when there is an isomorphism `g^*𝒪(1) ≅ Q.L` carrying the quotient map that
@@ -553,13 +578,13 @@ theorem symGradedOverEquiv_eq_iff
     (g : { g : T ⟶ (symGradedBundle F).scheme // g ≫ (symGradedBundle F).toBase = f })
     (Q : InvertibleQuotient T F') :
     symGradedOverEquiv F' hF g = Quotient.mk (invertibleQuotientSetoid T F') Q ↔
-      ∃ α : (Scheme.Modules.pullback g.1).obj
+      ∃ α : (Scheme.Modules.pullback g.val).obj
           (Stacks.ProjectiveBundleSplitting.tautologicalTwist F
             (isQuasicoherentPieces_of_isQuasicoherent F)) ≅ Q.L,
-        hF.hom ≫ (Scheme.Modules.pullbackCongr g.2).inv.app F ≫
+        hF.hom ≫ (Scheme.Modules.pullbackCongr g.property).inv.app F ≫
             quotientMapAlong (symGradedBundle F).toBase
               (Stacks.ProjectiveBundleSplitting.tautologicalMap F
-                (isQuasicoherentPieces_of_isQuasicoherent F)) g.1 ≫ α.hom = Q.q := by
+                (isQuasicoherentPieces_of_isQuasicoherent F)) g.val ≫ α.hom = Q.q := by
   rw [symGradedOverEquiv_apply]
   exact Quotient.eq.trans (exists_congr fun α =>
     Iff.of_eq (congrArg (· = Q.q) ((Category.assoc _ _ _).trans
@@ -576,12 +601,13 @@ theorem symGradedOverEquiv_comp
     symGradedOverEquiv F''
         (hF'' ≪≫ (Scheme.Modules.pullback k).mapIso hF ≪≫
           (Scheme.Modules.pullbackComp k f).app F)
-        ⟨k ≫ g.1, by rw [Category.assoc, g.2]⟩ =
+        ⟨k ≫ g.val, by rw [Category.assoc, g.property]⟩ =
       Stacks.ProjectiveBundleQuotients.baseChangeClass k hF''
         (symGradedOverEquiv F' hF g) := by
-  have h1 : symGradedOverMorphismEquiv (f := k ≫ f) ⟨k ≫ g.1, by rw [Category.assoc, g.2]⟩ =
-      ⟨k ≫ (symGradedOverMorphismEquiv g).1, by
-        rw [Category.assoc, (symGradedOverMorphismEquiv g).2]⟩ :=
+  have h1 : symGradedOverMorphismEquiv (f := k ≫ f)
+        ⟨k ≫ g.val, by rw [Category.assoc, g.property]⟩ =
+      ⟨k ≫ (symGradedOverMorphismEquiv g).val, by
+        rw [Category.assoc, (symGradedOverMorphismEquiv g).property]⟩ :=
     Subtype.ext (Category.assoc _ _ _)
   have h2 := projectiveBundleOverEquiv_comp F' hF k F'' hF'' (symGradedOverMorphismEquiv g)
   rwa [← h1] at h2

@@ -29,7 +29,6 @@ variable {X : Scheme.{u}} (𝒞 : X.Modules)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} 𝒞] {V : X.Opens}
   (hV : IsAffineOpen V)
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The pullback `π^*x` of a section `x` of `𝒞 ⊕ 𝒪_X` over `V`, restricted to an open
 `Q ⊆ π⁻¹V`. -/

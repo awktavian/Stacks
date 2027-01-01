@@ -51,14 +51,14 @@ theorem exists_isImmediateSpecialization_mem_of_isLocallyClosed
   have htm : t ≠ m := fun e => hne (ht.symm.trans ((congrArg f e).trans hm))
   let V : Set S := Subtype.val ⁻¹' (f ⁻¹' E)
   have hVlc : IsLocallyClosed V :=
-    (hE.preimage f.continuous).preimage continuous_subtype_val
+    (hE.preimage f.continuous).preimage continuous_subtypeVal
   have hVne : V.Nonempty := by
     refine ⟨⟨t, htm⟩, ?_⟩
-    show f t ∈ E
+    change f t ∈ E
     exact ht ▸ hw
   obtain ⟨z, hzV, hzclosed⟩ := nonempty_inter_closedPoints (X := ↥S) hVne hVlc
-  let z₀ : PrimeSpectrum R := z.1
-  have hzS : z₀ ∈ S := z.2
+  let z₀ : PrimeSpectrum R := z.val
+  have hzS : z₀ ∈ S := z.property
   have hzm : z₀ ≠ m := hzS
   have hzclosed' : IsClosed ({z} : Set S) := hzclosed
   have hzE : f z₀ ∈ E := hzV

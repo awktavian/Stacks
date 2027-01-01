@@ -103,18 +103,12 @@ itself together with `StacksDraft.PseudoCoherence.pseudoCoherent_iff_of_ringEqui
 * [Stacks Project, Tag 03ED](https://stacks.math.columbia.edu/tag/03ED)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
--- Removed as instances for this file for the reason recorded in the implementation notes of
--- `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleSliceKInjective.lean`: they answer
--- `Abelian (SheafOfModules …)` and `IsGrothendieckAbelian (SheafOfModules …)` with the module
--- universe fixed to the join of the universes of the site and the rings, and a search reaching
--- one of them first ends in a universe constraint with no solution rather than in a recoverable
--- failure.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -153,7 +147,7 @@ attribute [local instance] additive_chartSliceReindex isEquivalence_chartSliceRe
   additive_chartSectionsCrossed
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- The standard derived category of the modules of sections of `𝒪_X` at an étale chart of `X`.
 
@@ -164,10 +158,11 @@ at a goal whose universe is already fixed to `u + 1`, and it is stated at the
 `AlgebraicGeometry.Space.chartOfComparison` produces; the two are keyed apart through the type
 argument of `Opposite.op`, as recorded at
 `AlgebraicGeometry.Space.additive_chartSectionsCrossedSlice`. -/
-local instance hasDerivedCategoryStandard_spaceChartSections (W : SmallEtale B S hS X.1) :
+local instance hasDerivedCategoryStandard_spaceChartSections (W : SmallEtale B S hS X.obj) :
     HasDerivedCategory.{u + 1}
       (ModuleCat.{u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
           (op W))) :=
   HasDerivedCategory.standard _
 
@@ -175,9 +170,9 @@ local instance hasDerivedCategoryStandard_spaceChartSections (W : SmallEtale B S
 `Z` at which the chart that the two comparison equivalences attach to `Z` is the chart `U` itself,
 by `AlgebraicGeometry.Space.openChartOfComparisonTopIso`. -/
 abbrev chartSchemeTopObject : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C :=
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C :=
   AlgebraicGeometry.SmallEtale.opensObj (associatedBigEtaleSite B) (chartScheme U)
-    ((SmallEtale.toOver B S hS X.1).obj U).left.property ⊤
+    ((SmallEtale.toOver B S hS X.obj).obj U).left.property ⊤
 
 /-- **Derived sections over an étale chart are the derived chart transport, on objects.**  Let
 `U` be an étale scheme chart of an algebraic space `X`, let `Z` be an object of the small étale
@@ -193,22 +188,24 @@ This is `Stacks.Cohomology.HypercohomologyEdge.derivedSectionsRestrictIso` at `e
 and not on functors; see "Where the cost sits" in the module documentation for why the
 functor form is out of reach and this one is cheap. -/
 def derivedChartSectionsTransportAppIso
-    (Z : (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U)).C)
+    (Z : (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).C)
     (e : chartOfComparison B S hS X U Z ≅ U)
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))) :
     (Stacks.Cohomology.HypercohomologyEdge.derivedSections
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U).obj E ≅
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+            U).obj E ≅
       (Stacks.Cohomology.HypercohomologyEdge.restrictScalarsDerived
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           e.hom).obj
         ((chartTransportDerived B S hS X U Z).obj E) :=
-  haveI : IsIso (C := (smallEtaleRingedSite B S hS X.1 X.2).C) e.hom := Iso.isIso_hom _
+  haveI : IsIso (C := (smallEtaleRingedSite B S hS X.obj X.property).C) e.hom := Iso.isIso_hom _
   (Stacks.Cohomology.HypercohomologyEdge.derivedSectionsRestrictIso
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
       e.hom).app E ≪≫
     (Stacks.Cohomology.HypercohomologyEdge.restrictScalarsDerived
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) e.hom).mapIso
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+          e.hom).mapIso
         (((derivedChartSectionsCrossedIso B S hS X U Z).symm ≪≫
           derivedChartTransportSectionsChartIso B S hS X U Z).app E)
 
@@ -225,10 +222,11 @@ This is `AlgebraicGeometry.Space.derivedChartSectionsTransportAppIso` at
 `Z = AlgebraicGeometry.Space.chartSchemeTopObject` and at that isomorphism of charts, applied and
 not re-elaborated: `AlgebraicGeometry.Space.openChartOfComparison … ⊤` is `chartOfComparison …`
 at `chartSchemeTopObject` by construction, both being reducible abbreviations. -/
-def chartDerivedSectionsTransportTopIso (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
-    chartDerivedSections B S hS X.1 X.2 U E ≅
+def chartDerivedSectionsTransportTopIso (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj
+    X.property) :
+    chartDerivedSections B S hS X.obj X.property U E ≅
       (Stacks.Cohomology.HypercohomologyEdge.restrictScalarsDerived
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
           (openChartOfComparisonTopIso B S hS X U).hom).obj
         ((chartTransportDerived B S hS X U (chartSchemeTopObject B S hS X U)).obj E.obj) :=
   derivedChartSectionsTransportAppIso B S hS X U (chartSchemeTopObject B S hS X U)

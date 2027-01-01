@@ -79,6 +79,8 @@ the open subspace on the inverse image of the point set: the cartesian square
 * [Stacks Project, Tag 07TZ](https://stacks.math.columbia.edu/tag/07TZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -107,10 +109,10 @@ theorem supportOfSheaf_eq_of_isoSheaf (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u
 `AlgebraicGeometry.Space.supportOfSheaf_eq_of_isoSheaf` at the image of the isomorphism under
 `SheafOfModules.toSheaf`. -/
 theorem supportOfSheaf_eq_of_iso (X : AlgebraicSpaces B S hS)
-    {F G : Modules.{u, m} B S hS X.1 X.2} (e : F ≅ G) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) =
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) :=
-  supportOfSheaf_eq_of_isoSheaf B S hS X.1 X.property ((SheafOfModules.toSheaf _).mapIso e)
+    {F G : Modules.{u, m} B S hS X.obj X.property} (e : F ≅ G) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) =
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) :=
+  supportOfSheaf_eq_of_isoSheaf B S hS X.obj X.property ((SheafOfModules.toSheaf _).mapIso e)
 
 /-! ### Pullback preserves finite type -/
 
@@ -127,7 +129,7 @@ It is also the finite-type conclusion of Stacks 07TZ part (3), which the source 
 way, by citing the pullback clause of Stacks 03DO; the support conclusion of that part is
 `AlgebraicGeometry.Space.supportOfSheaf_modulePullback_eq`. -/
 theorem isFiniteTypeOnSite_modulePullback (g : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFiniteTypeOnSite F) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : SheafOfModules.IsFiniteTypeOnSite F) :
     SheafOfModules.IsFiniteTypeOnSite ((modulePullback B S hS g).obj F) :=
   Stacks.Sheaves.FiniteType.pullbackModules_isFiniteTypeOnSite
     (smallEtaleRingedToposModulesHom B S hS g) F hF
@@ -141,11 +143,11 @@ Stacks 03LW identifies that pullback with restriction of sections along postcomp
 charts, for which the statement is
 `AlgebraicGeometry.Space.supportOfSheaf_toSheaf_etaleModulePullback`. -/
 theorem supportOfSheaf_modulePullback_of_isEtale (g : X' ⟶ X) (hg : IsEtale B S hS g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    supportOfSheaf B S hS X'.1
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    supportOfSheaf B S hS X'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F)) =
-      pointsMap B S hS X'.1 g.hom ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
+      pointsMap B S hS X'.obj g.hom ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
   rw [supportOfSheaf_eq_of_iso B S hS X'
     ((modulePullbackIsoEtaleModulePullback B S hS g hg).app F)]
   exact supportOfSheaf_toSheaf_etaleModulePullback B S hS g hg F
@@ -157,11 +159,11 @@ Stacks 07TZ.
 This is what makes the base-change statement of Stacks 0CZJ expressible:
 `AlgebraicGeometry.Space.IsProperOver` takes a proof that its subset is closed. -/
 theorem isClosed_supportOfSheaf_modulePullback (g : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFiniteTypeOnSite F) :
-    IsClosed (supportOfSheaf B S hS X'.1
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : SheafOfModules.IsFiniteTypeOnSite F) :
+    IsClosed (supportOfSheaf B S hS X'.obj
       ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F))) :=
   have := isFiniteTypeOnSite_modulePullback B S hS g F hF
-  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X'.1 X'.property _
+  isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X'.obj X'.property _
 
 /-! ### The support of a pullback along an arbitrary morphism -/
 
@@ -177,48 +179,48 @@ inclusion of `U`, so the support of `g^*F` meets the point set of `W` in the sup
 zero module; and the point set of `W` is the inverse image of the complement of the support of
 `F`. -/
 theorem supportOfSheaf_modulePullback_subset (g : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : SheafOfModules.IsFiniteTypeOnSite F) :
-    supportOfSheaf B S hS X'.1
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : SheafOfModules.IsFiniteTypeOnSite F) :
+    supportOfSheaf B S hS X'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F)) ⊆
-      pointsMap B S hS X'.1 g.hom ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) := by
-  have hT : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) :=
+      pointsMap B S hS X'.obj g.hom ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) := by
+  have hT : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) :=
     have := hF
-    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.property F
+    isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property F
   obtain ⟨UA, WA, j, gU, j', hjet, hj'et, hcomm, hUrange, hWrange⟩ :
       ∃ (UA WA : AlgebraicSpaces B S hS) (j : UA ⟶ X) (gU : WA ⟶ UA) (j' : WA ⟶ X'),
         IsEtale B S hS j.hom ∧ IsEtale B S hS j'.hom ∧ j' ≫ g = gU ≫ j ∧
-        Set.range (pointsMap B S hS UA.1 j.hom) =
-          (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))ᶜ ∧
-        Set.range (pointsMap B S hS WA.1 j'.hom) = pointsMap B S hS X'.1 g.hom ⁻¹'
-          (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))ᶜ := by
-    have hUos : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X.1
-        (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))ᶜ) :=
+        Set.range (pointsMap B S hS UA.obj j.hom) =
+          (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))ᶜ ∧
+        Set.range (pointsMap B S hS WA.obj j'.hom) = pointsMap B S hS X'.obj g.hom ⁻¹'
+          (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))ᶜ := by
+    have hUos : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X.obj
+        (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))ᶜ) :=
       isOpenSubspace_openSubspaceOfPoints B S hS X.property _ hT.isOpen_compl
     have hsqW : IsPullback
-        ((openSubspaceOfPoints B S hS X.1
-          (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))ᶜ).fromPreimage g.hom)
-        ((openSubspaceOfPoints B S hS X.1
-          (supportOfSheaf B S hS X.1
+        ((openSubspaceOfPoints B S hS X.obj
+          (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))ᶜ).fromPreimage g.hom)
+        ((openSubspaceOfPoints B S hS X.obj
+          (supportOfSheaf B S hS X.obj
             ((SheafOfModules.toSheaf _).obj F))ᶜ).preimage g.hom).ι
-        (openSubspaceOfPoints B S hS X.1
-          (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))ᶜ).ι g.hom :=
+        (openSubspaceOfPoints B S hS X.obj
+          (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))ᶜ).ι g.hom :=
       Subfunctor.isPullback_preimage g.hom _
-    have hWalg : IsAlgebraicSpace B S hS ((openSubspaceOfPoints B S hS X.1
-        (supportOfSheaf B S hS X.1
+    have hWalg : IsAlgebraicSpace B S hS ((openSubspaceOfPoints B S hS X.obj
+        (supportOfSheaf B S hS X.obj
           ((SheafOfModules.toSheaf _).obj F))ᶜ).preimage g.hom).toFunctor :=
       isAlgebraicSpace_of_isPullback hUos.1 X'.property X.property.isSheaf
         X.property.diagonal_representable hsqW
     have hpull : IsPullback
-        (ObjectProperty.homMk ((openSubspaceOfPoints B S hS X.1
-            (supportOfSheaf B S hS X.1
+        (ObjectProperty.homMk ((openSubspaceOfPoints B S hS X.obj
+            (supportOfSheaf B S hS X.obj
               ((SheafOfModules.toSheaf _).obj F))ᶜ).fromPreimage g.hom) :
           (⟨_, hWalg⟩ : AlgebraicSpaces B S hS) ⟶ ⟨_, hUos.1⟩)
-        (ObjectProperty.homMk ((openSubspaceOfPoints B S hS X.1
-          (supportOfSheaf B S hS X.1
+        (ObjectProperty.homMk ((openSubspaceOfPoints B S hS X.obj
+          (supportOfSheaf B S hS X.obj
             ((SheafOfModules.toSheaf _).obj F))ᶜ).preimage g.hom).ι)
-        (ObjectProperty.homMk (openSubspaceOfPoints B S hS X.1
-          (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F))ᶜ).ι) g :=
+        (ObjectProperty.homMk (openSubspaceOfPoints B S hS X.obj
+          (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F))ᶜ).ι) g :=
       IsPullback.of_map_of_faithful
         (F := ObjectProperty.ι (fun P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
           IsAlgebraicSpace B S hS P)) hsqW
@@ -226,7 +228,7 @@ theorem supportOfSheaf_modulePullback_subset (g : X' ⟶ X)
       isEtale_of_isPullback B S hS _ _ _ g hpull (isEtale_ι_of_isOpenSubspace hUos),
       hpull.w.symm, range_pointsMap_ι_openSubspaceOfPoints B S hS _, ?_⟩
     exact (range_pointsMap_ι_preimage' B S hS g.hom _).trans
-      (congrArg (fun s => pointsMap B S hS X'.1 g.hom ⁻¹' s)
+      (congrArg (fun s => pointsMap B S hS X'.obj g.hom ⁻¹' s)
         (range_pointsMap_ι_openSubspaceOfPoints B S hS _))
   -- the restriction of `F` to the open subspace is zero
   have hjzero : IsZero ((modulePullback B S hS j).obj F) := by
@@ -235,7 +237,7 @@ theorem supportOfSheaf_modulePullback_subset (g : X' ⟶ X)
       Set.eq_empty_iff_forall_notMem]
     intro v hv
     exact (hUrange ▸ Set.mem_range_self v :
-      pointsMap B S hS UA.1 j.hom v ∈ (supportOfSheaf B S hS X.1
+      pointsMap B S hS UA.obj j.hom v ∈ (supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj F))ᶜ) hv
   -- the restriction of `g^*F` to the inverse image is the pullback of that, hence zero
   have hiso : (modulePullback B S hS j').obj ((modulePullback B S hS g).obj F) ≅
@@ -248,14 +250,14 @@ theorem supportOfSheaf_modulePullback_subset (g : X' ⟶ X)
   have hzero : IsZero ((modulePullback B S hS j').obj ((modulePullback B S hS g).obj F)) :=
     (Functor.map_isZero (modulePullback B S hS gU) hjzero).of_iso hiso
   -- hence the support of `g^*F` misses the point set of the inverse image
-  have hempty : pointsMap B S hS WA.1 j'.hom ⁻¹'
-      supportOfSheaf B S hS X'.1
+  have hempty : pointsMap B S hS WA.obj j'.hom ⁻¹'
+      supportOfSheaf B S hS X'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj F)) = ∅ := by
     rw [← supportOfSheaf_modulePullback_of_isEtale B S hS j' hj'et]
     exact (supportOfSheaf_eq_empty_iff_isZero B S hS WA _).2 hzero
   intro x hx
   by_contra hxT
-  obtain ⟨w, hw⟩ : x ∈ Set.range (pointsMap B S hS WA.1 j'.hom) := hWrange ▸ hxT
+  obtain ⟨w, hw⟩ : x ∈ Set.range (pointsMap B S hS WA.obj j'.hom) := hWrange ▸ hxT
   refine Set.eq_empty_iff_forall_notMem.1 hempty w ?_
   rw [Set.mem_preimage, hw]
   exact hx

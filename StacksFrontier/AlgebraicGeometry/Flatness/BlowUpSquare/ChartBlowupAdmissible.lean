@@ -121,8 +121,8 @@ affine open subscheme `U`** rather than as an ideal of `Γ(X, U)`.  The product 
 degrees in which `M^•` is nonzero is the centre
 `AlgebraicGeometry.ComplexAndDivisorSituation.AffineChart.blowupCentreIdealSheaf` in which Stacks
 tag 0GTY blows the chart up. -/
-def determinantalIdealSheaf (C : AffineChart S) (i : ℤ) : C.U.1.toScheme.IdealSheafData :=
-  Scheme.IdealSheafData.ofIdealTop ((C.determinantalIdeal i).map C.U.1.topIso.inv.hom)
+def determinantalIdealSheaf (C : AffineChart S) (i : ℤ) : C.U.val.toScheme.IdealSheafData :=
+  Scheme.IdealSheafData.ofIdealTop ((C.determinantalIdeal i).map C.U.val.topIso.inv.hom)
 
 /-- **The centre of the blowup of an affine chart is the product of the ideal sheaves of its
 determinantal ideals.**  Taking the ideal sheaf on `U` of an ideal of `Γ(X, U)` is multiplicative,
@@ -149,7 +149,7 @@ and the inverse image of `D` to `U` is cut out by `f`. -/
 theorem pow_comap_D_le_blowupCentreIdealSheaf (C : AffineChart S) :
     S.D.comap (C.U : S.X.Opens).ι ^ ((∑ i ∈ C.complex.bounded.toFinset, C.complex.rank i) + 1) ≤
       C.blowupCentreIdealSheaf := by
-  let : IsAffine (C.U : S.X.Opens).toScheme := C.U.2
+  let : IsAffine (C.U : S.X.Opens).toScheme := C.U.property
   refine Scheme.IdealSheafData.le_of_isAffine ?_
   have hpow : C.f ^ ((∑ i ∈ C.complex.bounded.toFinset, C.complex.rank i) + 1) ∈
       C.blowupCentre := by
@@ -316,7 +316,7 @@ pullback to `U`, which is defined because the inclusion of an open subscheme is 
 the pullback along the blowup morphism, which is defined by Stacks tag 0809. -/
 theorem isPullbackDefined_chartBlowupToBase (C : AffineChart S) :
     Stacks.Divisors.IsPullbackDefined C.chartBlowupToBase S.D := by
-  show Stacks.Divisors.IsEffectiveCartierDivisor (S.D.comap C.chartBlowupToBase)
+  change Stacks.Divisors.IsEffectiveCartierDivisor (S.D.comap C.chartBlowupToBase)
   rw [chartBlowupToBase, Scheme.IdealSheafData.comap_comp]
   exact isPullbackDefined_blowUpToBase C.blowupCentreIdealSheaf
     (S.D.comap (C.U : S.X.Opens).ι) (S.isPullbackDefined_ι (C.U : S.X.Opens))
@@ -341,7 +341,7 @@ theorem ideal_comap_ofIdealTop_map_topIso (C : AffineChart S) {Z : Scheme.{u}}
         (J.map (C.U : S.X.Opens).topIso.inv.hom)).comap b).ideal V
       = Ideal.map ((b ≫ (C.U : S.X.Opens).ι).appLE
           (C.U : S.X.Opens) (V : Z.Opens) hV).hom J := by
-  let : IsAffine (C.U : S.X.Opens).toScheme := C.U.2
+  let : IsAffine (C.U : S.X.Opens).toScheme := C.U.property
   rw [Stacks.IdealSheaf.ideal_comap_appLE _ b ⟨⊤, isAffineOpen_top _⟩ V (by simp),
     ofIdealTop_ideal_top, Ideal.map_map,
     comp_ι_appLE C b (V : Z.Opens) hV (by simp), CommRingCat.hom_comp]

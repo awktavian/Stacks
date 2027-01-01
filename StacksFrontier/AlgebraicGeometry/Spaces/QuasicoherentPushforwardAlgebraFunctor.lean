@@ -54,7 +54,7 @@ quasi-coherent sheaves of commutative `𝒪_X`-algebras. -/
 noncomputable def quasicoherentPushforwardAlgebraFunctor :
     (AffineOver B S hS X)ᵒᵖ ⥤ QuasicoherentAlgebra B S hS X :=
   ObjectProperty.lift
-    (AlgebraSheaf.IsQuasicoherent : ObjectProperty (AlgebraSheaf.{u, u} B S hS X.1 X.2))
+    (AlgebraSheaf.IsQuasicoherent : ObjectProperty (AlgebraSheaf.{u, u} B S hS X.obj X.property))
     (affinePushforwardAlgebraFunctor B S hS X)
     fun Y => by
       obtain ⟨⟨Z, hZ⟩⟩ := Y
@@ -63,13 +63,14 @@ noncomputable def quasicoherentPushforwardAlgebraFunctor :
           (modulePushforward B S hS Z.hom).obj
             (SheafOfModules.unit (structureRingSheaf B S hS Z.left)) :=
         congrArg
-          (fun G : Modules.{u, u} B S hS Z.left.1 Z.left.2 ⥤ Modules.{u, u} B S hS X.1 X.2 =>
+          (fun G : Modules.{u, u} B S hS Z.left.obj Z.left.property ⥤ Modules.{u, u} B S hS X.obj
+              X.property =>
             G.obj (SheafOfModules.unit (structureRingSheaf B S hS Z.left)))
           (pushforwardModules_eq_modulePushforward B S hS Z.hom)
       rw [AlgebraSheaf.IsQuasicoherent, heq]
       exact isQuasicoherentOnSite_modulePushforward_of_qcqs B S hS Z.hom
-        (isQuasiCompact_of_isAffineHom' B S hS Z.hom.hom Z.left.2 X.2 hZ)
-        (isQuasiSeparated_of_isAffineHom B S hS Z.hom.hom Z.left.2 X.2 hZ) _
+        (isQuasiCompact_of_isAffineHom' B S hS Z.hom.hom Z.left.property X.property hZ)
+        (isQuasiSeparated_of_isAffineHom B S hS Z.hom.hom Z.left.property X.property hZ) _
         (_root_.SheafOfModules.isQuasicoherentOnSite_unit (structureRingSheaf B S hS Z.left))
 
 /-- Composed with the inclusion of the quasi-coherent algebras into all algebra sheaves,

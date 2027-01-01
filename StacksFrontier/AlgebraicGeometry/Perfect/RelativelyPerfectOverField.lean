@@ -363,17 +363,17 @@ private theorem locallyHasFiniteTorDimension_iff_isBounded (Z : RingedSpace.{u, 
       exact Set.mem_iUnion.2 ⟨j, hj⟩
     obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
       (fun j : I => (U j : Set Z.carrier)) (fun j => (U j).isOpen) hcov
-    have hsub : (iSup fun j : { j : I // j ∈ s } => U j.1) = ⊤ := by
+    have hsub : (iSup fun j : { j : I // j ∈ s } => U j.val) = ⊤ := by
       refine eq_top_iff.mpr fun x _ => ?_
       obtain ⟨j, hj, hx⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ x))
       exact Opens.mem_iSup.mpr ⟨⟨j, hj⟩, hx⟩
-    obtain ⟨lo, hlo⟩ := (Set.finite_range fun j : { j : I // j ∈ s } => a j.1).bddBelow
-    obtain ⟨up, hup⟩ := (Set.finite_range fun j : { j : I // j ∈ s } => b j.1).bddAbove
+    obtain ⟨lo, hlo⟩ := (Set.finite_range fun j : { j : I // j ∈ s } => a j.val).bddBelow
+    obtain ⟨up, hup⟩ := (Set.finite_range fun j : { j : I // j ∈ s } => b j.val).bddAbove
     refine ⟨⟨lo, fun i hi => ?_⟩, ⟨up, fun i hi => ?_⟩⟩
-    · exact isZero_of_isZero_restrictModules Z (fun j : { j : I // j ∈ s } => U j.1) hsub _
-        fun j => hab j.1 i (Or.inl (lt_of_lt_of_le hi (hlo (Set.mem_range_self j))))
-    · exact isZero_of_isZero_restrictModules Z (fun j : { j : I // j ∈ s } => U j.1) hsub _
-        fun j => hab j.1 i (Or.inr (lt_of_le_of_lt (hup (Set.mem_range_self j)) hi))
+    · exact isZero_of_isZero_restrictModules Z (fun j : { j : I // j ∈ s } => U j.val) hsub _
+        fun j => hab j.val i (Or.inl (lt_of_lt_of_le hi (hlo (Set.mem_range_self j))))
+    · exact isZero_of_isZero_restrictModules Z (fun j : { j : I // j ∈ s } => U j.val) hsub _
+        fun j => hab j.val i (Or.inr (lt_of_le_of_lt (hup (Set.mem_range_self j)) hi))
   · intro hE
     exact ⟨Opens Z.carrier, id, le_antisymm le_top (le_iSup (fun U : Opens Z.carrier => U) ⊤),
       fun U => (hloc U).2 (isBounded_mapDerivedCategory _ E hE)⟩

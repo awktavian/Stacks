@@ -81,8 +81,6 @@ open Stacks.SheafOfModules
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.RelativeProj.Situation
 
@@ -97,14 +95,14 @@ followed by the base-change morphism is the pullback of the chart twist over `W`
 composite factors through the chart over `W`; there the comparison is the absolute one. -/
 public def twistSheafBaseChangeChartHom (p : (baseChangeCover g).I₀) :
     (Scheme.Modules.pullback
-        (relativeProjChart s' p.1.1 ≫ relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n)
-      ⟶ twistChart s' n p.1.1 :=
-  (twistSheafPullbackChartIso s n p.1.2
-      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ p.1.2.1 p.1.1.1 p.2)
-        (irrelevant_le_gradedBaseChange g Φ p.1.2 p.1.1 p.2 hΦ))
+        (relativeProjChart s' p.val.1 ≫ relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n)
+      ⟶ twistChart s' n p.val.1 :=
+  (twistSheafPullbackChartIso s n p.val.2
+      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ p.val.2.val p.val.1.val p.property)
+        (irrelevant_le_gradedBaseChange g Φ p.val.2 p.val.1 p.property hΦ))
       (relativeProjChart_comp_relativeProjBaseChange_eq g Φ hΦ p)).hom
-    ≫ Stacks.ProjTwistComparison.twistMap (gradedBaseChange g Φ p.1.2.1 p.1.1.1 p.2)
-        (irrelevant_le_gradedBaseChange g Φ p.1.2 p.1.1 p.2 hΦ) n
+    ≫ Stacks.ProjTwistComparison.twistMap (gradedBaseChange g Φ p.val.2.val p.val.1.val p.property)
+        (irrelevant_le_gradedBaseChange g Φ p.val.2 p.val.1 p.property hΦ) n
 
 /-- **The chart component of `θ` is an isomorphism.** It is an isomorphism of chart
 identifications followed by Tag 01MY's comparison for the base change of graded section rings,
@@ -113,9 +111,9 @@ and that is invertible by
 public instance isIso_twistSheafBaseChangeChartHom (p : (baseChangeCover g).I₀) :
     IsIso (twistSheafBaseChangeChartHom g Φ hΦ n p) := by
   have : IsIso (Stacks.ProjTwistComparison.twistMap
-      (gradedBaseChange g Φ p.1.2.1 p.1.1.1 p.2)
-      (irrelevant_le_gradedBaseChange g Φ p.1.2 p.1.1 p.2 hΦ) n) :=
-    isIso_twistMap_gradedBaseChange g Φ hΦ p.1.2 p.1.1 p.2 n
+      (gradedBaseChange g Φ p.val.2.val p.val.1.val p.property)
+      (irrelevant_le_gradedBaseChange g Φ p.val.2 p.val.1 p.property hΦ) n) :=
+    isIso_twistMap_gradedBaseChange g Φ hΦ p.val.2 p.val.1 p.property n
   exact IsIso.comp_isIso
 
 /-- **The chart component of `θ` read as a morphism of the restrictions to the chart over `W'`.**
@@ -128,14 +126,14 @@ This is the shape a gluing of the chart components consumes: it is the family `�
 `Stacks.RelativeProj.Situation.baseChangeCover` of `Proj_{S'}(𝒜')`. -/
 public def twistSheafBaseChangeRestrictHom (p : (baseChangeCover g).I₀) :
     ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj
-        (twistSheaf s n)).restrict (relativeProjChart s' p.1.1)
-      ⟶ (twistSheaf s' n).restrict (relativeProjChart s' p.1.1) :=
-  ((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s' p.1.1)).app
+        (twistSheaf s n)).restrict (relativeProjChart s' p.val.1)
+      ⟶ (twistSheaf s' n).restrict (relativeProjChart s' p.val.1) :=
+  ((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart s' p.val.1)).app
       ((Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (twistSheaf s n))).hom
-    ≫ ((Scheme.Modules.pullbackComp (relativeProjChart s' p.1.1)
+    ≫ ((Scheme.Modules.pullbackComp (relativeProjChart s' p.val.1)
         (relativeProjBaseChange g Φ hΦ)).app (twistSheaf s n)).hom
     ≫ twistSheafBaseChangeChartHom g Φ hΦ n p
-    ≫ (twistSheafChartIso s' n p.1.1).inv
+    ≫ (twistSheafChartIso s' n p.val.1).inv
 
 /-- **The chart component of `θ`, read on the restrictions, is an isomorphism.** -/
 public instance isIso_twistSheafBaseChangeRestrictHom (p : (baseChangeCover g).I₀) :

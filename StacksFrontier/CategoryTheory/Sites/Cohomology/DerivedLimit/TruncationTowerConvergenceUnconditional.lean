@@ -23,9 +23,6 @@ all beyond the model of the derived category.
 
 ## Main results
 
-* `Stacks.Cohomology.hasSheafifyMax`, `Stacks.Cohomology.wEqualsLocallyBijectiveMax` -- the
-  first two of the four facts, at the module universe `max u v r w`.  The other two are
-  instances, listed in the implementation notes.
 * `Stacks.Cohomology.isIso_to_isDerivedLimit_truncGETower_of_vanishing` -- **[Stacks, Tag
   0D6M]**, with the site's own category structure as its only class hypothesis.
 
@@ -45,13 +42,16 @@ countable products of its derived category cannot be obtained from [Stacks, Tag 
 instead from termwise products of K-injective complexes, [Stacks, Tag 0BK6].
 
 The first two are *not* registered as instances, and are instead applied by hand through `@` in
-the statement below.  Their types mention the ring universe `r` and the extra module universe
-`w` only inside the coefficient universe `max u v r w`, so instance search meets them with those
-two universes undetermined and the resulting level constraints are the ones Lean reports as
+the statement below, at the universe `max r w`.  Their types mention the extra module universe
+only inside the coefficient universe `max u v w`, so instance search meets them with that
+universe undetermined and the resulting level constraints are the ones Lean reports as
 `stuck at solving universe constraint`.  The other two name the structure sheaf, which pins `r`,
 and have a four-element `max` chain that matches the goal's structurally, so they are usable as
 instances; `hasProductsOfShape_derivedCategory_sheafOfModules` is made a local one here, and
-`moduleSheavesEnoughInjectives` already is a global one.
+`moduleSheavesEnoughInjectives` already is a global one. The abelian structure of
+`SheafOfModules.{max u v r w} O` itself is Mathlib's, fed by
+`Stacks.SheafOfModules.coefficientSheafification` and
+`Stacks.SheafOfModules.coefficientLocallyBijective`, which the statement supplies by `haveI`.
 
 ## References
 
@@ -75,17 +75,6 @@ section Unconditional
 
 variable {C : Type u} [instC : Category.{v} C] {J : GrothendieckTopology C}
 
-/-- Sheafification of abelian presheaves on an arbitrary site, in the module universe
-`max u v r w` of the statement below. -/
-theorem hasSheafifyMax : HasSheafify J AddCommGrpCat.{max u v r w} :=
-  SiteModules.site_hasSheafify_addCommGrp.{u, v, max r w}
-
-/-- Sheafification of abelian presheaves inverts exactly the locally bijective maps, in the
-module universe `max u v r w` of the statement below. -/
-theorem wEqualsLocallyBijectiveMax :
-    J.WEqualsLocallyBijective AddCommGrpCat.{max u v r w} :=
-  SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w}
-
 /-- **Stacks Project, Tag 0D6M.** Let `O` be a sheaf of rings on a site `C`, let `E` be an
 object of the derived category of sheaves of `O`-modules, and let `B` be a set of objects of
 `C` large enough that every object is covered by members of `B`.  Suppose each `V ∈ B` carries
@@ -94,27 +83,31 @@ a degree bound `p(V, -) : ℤ → ℤ` and a cofinal system of coverings of `V` 
 derived limit of the truncation tower `n ↦ τ_{≥ -n} E` is an isomorphism.
 
 Nothing is assumed: sheafification, enough injectives and the countable products presenting the
-derived limit are all theorems at this module universe, and are supplied as instances above. -/
+derived limit are all theorems at this module universe, and are supplied above and in the
+statement. -/
 @[stacks 0D6M,
   stacks 0D6N "the constant-bound case, by taking the degree bound at V to be max d_V m"]
 theorem isIso_to_isDerivedLimit_truncGETower_of_vanishing
-    (O : Sheaf J RingCat.{r})
-    (E : DerivedCategory (SheafOfModules.{max u v r w} O))
+    (O : Sheaf J RingCat.{r}) :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+    ∀ (E : DerivedCategory (SheafOfModules.{max u v r w} O))
     (B : Set C)
-    (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
-    (degreeBound : ∀ V : C, B V → ℤ → ℤ)
-    (Cov : ∀ V : C, B V → Set (PreZeroHypercover.{max u v} V))
-    (Cov_isCover : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
-      Cov V hV 𝒰 → 𝒰.sieve₀ ∈ J V)
-    (Cov_cofinal : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
+    (_ : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
+    (degreeBound : ∀ V : C, V ∈ B → ℤ → ℤ)
+    (Cov : ∀ V : C, V ∈ B → Set (PreZeroHypercover.{max u v} V))
+    (_ : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
+      𝒰 ∈ Cov V hV → 𝒰.sieve₀ ∈ J V)
+    (_ : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
       𝒰.sieve₀ ∈ J V →
-        ∃ 𝒱 : PreZeroHypercover.{max u v} V, Cov V hV 𝒱 ∧ Nonempty (𝒱.Hom 𝒰))
-    (vanishing : ∀ (V : C) (hV : B V) (𝒰 : PreZeroHypercover.{max u v} V),
-      Cov V hV 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
+        ∃ 𝒱 : PreZeroHypercover.{max u v} V, 𝒱 ∈ Cov V hV ∧ Nonempty (𝒱.Hom 𝒰))
+    (_ : ∀ (V : C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{max u v} V),
+      𝒰 ∈ Cov V hV → ∀ (i : 𝒰.I₀) (p : ℕ) (m : ℤ),
         degreeBound V hV m < (p : ℤ) →
-          IsZero (@moduleCohomology C instC J O hasSheafifyMax.{u, v, r, w}
-            wEqualsLocallyBijectiveMax.{u, v, r, w}
+          IsZero (@moduleCohomology C instC J O
+            SiteModules.site_hasSheafify_addCommGrp.{u, v, max r w}
+            SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w}
             (SiteModules.moduleSheavesEnoughInjectives.{u, v, r, w} O)
             (𝒰.X i) p
             ((DerivedCategory.homologyFunctor (SheafOfModules.{max u v r w} O)
@@ -126,7 +119,7 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_vanishing
     (δ : (∏ᶜ fun n : ℕ ↦
       (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩) ⟶
         L⟦(1 : ℤ)⟧)
-    (hL : Triangle.mk q (Pi.lift fun n : ℕ ↦
+    (_ : Triangle.mk q (Pi.lift fun n : ℕ ↦
       Pi.π (fun n : ℕ ↦
         (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩) n -
         Pi.π (fun n : ℕ ↦
@@ -135,13 +128,17 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_vanishing
           (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).map
             (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (DerivedCategory (SheafOfModules.{max u v r w} O)))
-    (hc : ∀ n : ℕ, c ≫ q ≫
+    (_ : ∀ n : ℕ, c ≫ q ≫
       Pi.π (fun n : ℕ ↦
         (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩) n =
-        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E) :
+        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E),
     IsIso c :=
-  @isIso_to_isDerivedLimit_truncationGETower C instC J O hasSheafifyMax.{u, v, r, w}
-    wEqualsLocallyBijectiveMax.{u, v, r, w}
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+  fun E B basisCover degreeBound Cov Cov_isCover Cov_cofinal vanishing L c q δ hL hc =>
+  @isIso_to_isDerivedLimit_truncationGETower C instC J O
+    SiteModules.site_hasSheafify_addCommGrp.{u, v, max r w}
+    SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w}
     (SiteModules.moduleSheavesEnoughInjectives.{u, v, r, w} O) E B basisCover degreeBound Cov
     Cov_isCover Cov_cofinal vanishing inferInstance L c q δ hL hc
 

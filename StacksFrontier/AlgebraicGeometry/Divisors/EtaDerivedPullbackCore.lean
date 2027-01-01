@@ -41,10 +41,13 @@ members of open covers of the source and of the target.
   `isIso_derivedPullbackEtaCore_comp_iff_right`: the two invertibility transfers it gives.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local instance_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
   Stacks.SheafOfModules.Tensor.ringSheaf
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits

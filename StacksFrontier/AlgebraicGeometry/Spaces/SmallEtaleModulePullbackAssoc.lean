@@ -144,7 +144,7 @@ structure ModulePullbackCompIsoAssoc (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) : Prop where
   /-- The two comparisons of `h^* ∘ g^* ∘ f^*` with `(f ≫ g ≫ h)^*` agree. -/
   hom_app : ∀ {W X Y Z : AlgebraicSpaces B S hS} (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2),
+    (M : Modules.{u, u} B S hS Z.obj Z.property),
     (modulePullback B S hS f).map ((modulePullbackCompIso B S hS g h).hom.app M) ≫
         (modulePullbackCompIso B S hS f (g ≫ h)).hom.app M =
       (modulePullbackCompIso B S hS f g).hom.app ((modulePullback B S hS h).obj M) ≫
@@ -152,7 +152,7 @@ structure ModulePullbackCompIsoAssoc (B : BigFppfSite.{u}) (S : Scheme.{u})
 
 /-- The associativity coherence, read on the inverse comparisons. -/
 theorem ModulePullbackCompIsoAssoc.inv_app (hassoc : ModulePullbackCompIsoAssoc B S hS)
-    (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackCompIso B S hS f (g ≫ h)).inv.app M ≫
         (modulePullback B S hS f).map ((modulePullbackCompIso B S hS g h).inv.app M) =
       (modulePullbackCompIso B S hS (f ≫ g) h).inv.app M ≫
@@ -166,7 +166,7 @@ theorem ModulePullbackCompIsoAssoc.inv_app (hassoc : ModulePullbackCompIsoAssoc 
 /-- Reindexing a morphism between the inverse images of a module along two morphisms `a` and
 `b`: its inverse image along a further morphism `f`, read as a morphism between the inverse
 images along `f ≫ a` and `f ≫ b` through the comparisons of Stacks 03LU. -/
-def modulePullbackReindex (f : X ⟶ Y) {a b : Y ⟶ Z} {M : Modules.{u, u} B S hS Z.1 Z.2}
+def modulePullbackReindex (f : X ⟶ Y) {a b : Y ⟶ Z} {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) :
     (modulePullback B S hS (f ≫ a)).obj M ⟶ (modulePullback B S hS (f ≫ b)).obj M :=
   (modulePullbackCompIso B S hS f a).inv.app M ≫ (modulePullback B S hS f).map α ≫
@@ -175,7 +175,7 @@ def modulePullbackReindex (f : X ⟶ Y) {a b : Y ⟶ Z} {M : Modules.{u, u} B S 
 /-- A morphism between the inverse images along two morphisms `a` and `b` of the inverse image
 of a module along `f`, read through the comparisons of Stacks 03LU as a morphism between the
 inverse images of the module along `a ≫ f` and `b ≫ f`. -/
-def modulePullbackFlatten (f : Y ⟶ Z) {a b : X ⟶ Y} {M : Modules.{u, u} B S hS Z.1 Z.2}
+def modulePullbackFlatten (f : Y ⟶ Z) {a b : X ⟶ Y} {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS f).obj M)) :
     (modulePullback B S hS (a ≫ f)).obj M ⟶ (modulePullback B S hS (b ≫ f)).obj M :=
@@ -192,7 +192,7 @@ This is the two-sided inverse of `AlgebraicGeometry.Space.modulePullbackFlatten`
 a morphism between inverse images of an inverse image without writing a chain of `≫`, which in
 the category `AlgebraicGeometry.Space.Modules` is the difference between a definition that can
 be unfolded and one that cannot. -/
-def modulePullbackUnflatten (f : Y ⟶ Z) {a b : X ⟶ Y} {M : Modules.{u, u} B S hS Z.1 Z.2}
+def modulePullbackUnflatten (f : Y ⟶ Z) {a b : X ⟶ Y} {M : Modules.{u, u} B S hS Z.obj Z.property}
     (φ : (modulePullback B S hS (a ≫ f)).obj M ⟶ (modulePullback B S hS (b ≫ f)).obj M) :
     (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS f).obj M) :=
@@ -201,14 +201,14 @@ def modulePullbackUnflatten (f : Y ⟶ Z) {a b : X ⟶ Y} {M : Modules.{u, u} B 
 
 /-- Flattening undoes unflattening. -/
 theorem modulePullbackFlatten_unflatten (f : Y ⟶ Z) {a b : X ⟶ Y}
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (φ : (modulePullback B S hS (a ≫ f)).obj M ⟶ (modulePullback B S hS (b ≫ f)).obj M) :
     modulePullbackFlatten f (modulePullbackUnflatten f φ) = φ := by
   simp [modulePullbackFlatten, modulePullbackUnflatten]
 
 /-- Unflattening undoes flattening. -/
 theorem modulePullbackUnflatten_flatten (f : Y ⟶ Z) {a b : X ⟶ Y}
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS f).obj M)) :
     modulePullbackUnflatten f (modulePullbackFlatten f α) = α := by
@@ -216,7 +216,7 @@ theorem modulePullbackUnflatten_flatten (f : Y ⟶ Z) {a b : X ⟶ Y}
 
 /-- Reindexing is compatible with composition of the morphisms being reindexed. -/
 theorem modulePullbackReindex_comp_morphism (f : X ⟶ Y) {a b c : Y ⟶ Z}
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M)
     (β : (modulePullback B S hS b).obj M ⟶ (modulePullback B S hS c).obj M) :
     modulePullbackReindex f (α ≫ β) =
@@ -225,7 +225,7 @@ theorem modulePullbackReindex_comp_morphism (f : X ⟶ Y) {a b c : Y ⟶ Z}
 
 /-- Flattening is compatible with composition of the morphisms being flattened. -/
 theorem modulePullbackFlatten_comp_morphism (f : Y ⟶ Z) {a b c : X ⟶ Y}
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS f).obj M))
     (β : (modulePullback B S hS b).obj ((modulePullback B S hS f).obj M) ⟶
@@ -236,7 +236,7 @@ theorem modulePullbackFlatten_comp_morphism (f : Y ⟶ Z) {a b c : X ⟶ Y}
 
 /-- Flattening is injective: it conjugates by two comparison isomorphisms. -/
 theorem modulePullbackFlatten_injective (f : Y ⟶ Z) {a b : X ⟶ Y}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} :
+    {M : Modules.{u, u} B S hS Z.obj Z.property} :
     Function.Injective
       (modulePullbackFlatten (B := B) (S := S) (hS := hS) f (a := a) (b := b) (M := M)) := by
   intro α β h
@@ -245,7 +245,7 @@ theorem modulePullbackFlatten_injective (f : Y ⟶ Z) {a b : X ⟶ Y}
 /-- Reindexing the canonical identification of the inverse images along two equal morphisms is
 the identification along the two composites. -/
 theorem modulePullbackReindex_eqToHom (f : X ⟶ Y) {a b : Y ⟶ Z}
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (h : a = b) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (h : a = b) :
     modulePullbackReindex f
         (eqToHom (congrArg (fun k : Y ⟶ Z => (modulePullback B S hS k).obj M) h)) =
       eqToHom (congrArg (fun k : X ⟶ Z => (modulePullback B S hS k).obj M)
@@ -256,7 +256,7 @@ theorem modulePullbackReindex_eqToHom (f : X ⟶ Y) {a b : Y ⟶ Z}
 /-- Flattening the canonical identification of the inverse images along two equal morphisms is
 the identification along the two composites. -/
 theorem modulePullbackFlatten_eqToHom (f : Y ⟶ Z) {a b : X ⟶ Y}
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (h : a = b) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (h : a = b) :
     modulePullbackFlatten f
         (eqToHom (congrArg (fun k : X ⟶ Y =>
           (modulePullback B S hS k).obj ((modulePullback B S hS f).obj M)) h)) =
@@ -269,7 +269,7 @@ theorem modulePullbackFlatten_eqToHom (f : Y ⟶ Z) {a b : X ⟶ Y}
 `f ≫ g`.  This is the associativity coherence of the comparison of inverse images. -/
 theorem ModulePullbackCompIsoAssoc.modulePullbackReindex_comp
     (hassoc : ModulePullbackCompIsoAssoc B S hS) (f : V ⟶ W) (g : W ⟶ X) {a b : X ⟶ Y}
-    {M : Modules.{u, u} B S hS Y.1 Y.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) :
     modulePullbackReindex f (modulePullbackReindex g α) =
       modulePullbackReindex (f ≫ g) α := by
@@ -283,7 +283,7 @@ theorem ModulePullbackCompIsoAssoc.modulePullbackReindex_comp
 comparison of inverse images. -/
 theorem ModulePullbackCompIsoAssoc.modulePullbackFlatten_reindex
     (hassoc : ModulePullbackCompIsoAssoc B S hS) (f : V ⟶ W) (g : Y ⟶ Z) {a b : W ⟶ Y}
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj ((modulePullback B S hS g).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS g).obj M)) :
     modulePullbackFlatten g (modulePullbackReindex f α) =

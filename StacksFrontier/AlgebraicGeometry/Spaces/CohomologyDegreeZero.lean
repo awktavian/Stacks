@@ -72,10 +72,10 @@ of the structure rings, and it is likewise specialised at `w := max u v r w`.
 hypotheses, since they are what give `CategoryTheory.Sheaf.Γ` a meaning, and a user may have
 them from a terminal object of the site rather than from sheafification.  At the module
 universe of cohomology both are automatic — sheafification of abelian presheaves is
-`Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp`, which holds for every site, and
+`Stacks.SheafOfModules.coefficientSheafification`, which holds for every site, and
 the global-sections functor then exists because `AddCommGrpCat` has limits of the required
-size — so `globalModuleCohomologyZeroIso` is unconditional.  The `have` is mandatory there:
-`site_hasSheafify_addCommGrp` is a theorem, not an instance.
+size — so `globalModuleCohomologyZeroIso` is unconditional.  The `haveI`s are mandatory there:
+`coefficientSheafification` and `coefficientLocallyBijective` are theorems, not instances.
 
 **What this generalises, and the deduplication it owes.**  Four of the declarations below
 already exist in the library with all four universes equal, which is exactly why they could
@@ -268,13 +268,16 @@ theorem preservesFiniteLimits_globalSectionsFunctor (R : Sheaf J RingCat.{r})
 This is `CategoryTheory.Functor.rightDerivedZeroIsoSelf` for
 `Stacks.Cohomology.SiteModules.globalSectionsFunctor`, whose left exactness is
 `Stacks.Cohomology.SiteModules.preservesFiniteLimits_globalSectionsFunctor`.  There are no
-hypotheses: sheafification of abelian presheaves in the module universe of cohomology is
-supplied by `Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp`, which holds for every
-site. -/
+hypotheses: sheafification of abelian presheaves in the module universe of cohomology, and the
+abelian structure on the sheaves of modules there, come from
+`Stacks.SheafOfModules.coefficientSheafification` and
+`Stacks.SheafOfModules.coefficientLocallyBijective`, which hold for every site and which the
+proof names, as `Stacks.Cohomology.SiteModules.globalModuleCohomology` does. -/
 def globalModuleCohomologyZeroIso (O : Sheaf J RingCat.{r}) :
     globalModuleCohomology.{u, v, r, w} O 0 ≅
       globalSectionsFunctor.{u, v, r, max u v r w} O := by
-  have hs := site_hasSheafify_addCommGrp.{u, v, max r w} (J := J)
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
   have := preservesFiniteLimits_globalSectionsFunctor.{u, v, r, max v r w} O
   exact Functor.rightDerivedZeroIsoSelf _
 
@@ -305,9 +308,9 @@ def unitULiftSectionsEquiv (R : Sheaf J RingCat.{r}) :
   toFun s := ⟨fun U => (s.eval U).down, by
     intro U V f
     exact congrArg ULift.down ((unitULift.{u, v, r, w} R).val.sections_property s f)⟩
-  invFun s := ⟨fun U => ULift.up (s.1 U), by
+  invFun s := ⟨fun U => ULift.up (s.val U), by
     intro _ _ f
-    exact ULift.ext _ _ (s.2 f)⟩
+    exact ULift.ext (s.property f)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

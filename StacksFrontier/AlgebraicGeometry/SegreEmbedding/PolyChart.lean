@@ -169,7 +169,7 @@ public noncomputable def toAway :
       HomogeneousLocalization.Away (homogeneousSubmodule ι R) (MvPolynomial.X i) :=
   MvPolynomial.eval₂Hom
     ((HomogeneousLocalization.fromZeroRingHom _ _).comp (constHom R (ι := ι)))
-    (fun k => chartVar R i k.1)
+    (fun k => chartVar R i k.val)
 
 omit [GradedAlgebra (MvPolynomial.homogeneousSubmodule ι R)] in
 /-- Dehomogenisation at `i` sends `X i` to a unit. -/
@@ -313,7 +313,7 @@ public theorem fromAway_comp_toAway :
       HomogeneousLocalization.algebraMap_apply, val_toAway_C]
     rw [IsLocalization.Away.lift_eq, dehom_C]
   · simp only [RingHom.comp_apply, RingHom.id_apply, toAway, MvPolynomial.eval₂Hom_X', chartVar]
-    rw [fromAway_mk, dehom_X_of_ne R i k.2]
+    rw [fromAway_mk, dehom_X_of_ne R i k.property]
 
 /-- Every element of the chart ring is the image of its own dehomogenisation. -/
 public theorem toAway_fromAway

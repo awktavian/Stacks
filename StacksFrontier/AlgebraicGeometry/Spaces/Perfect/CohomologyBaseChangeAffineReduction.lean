@@ -27,6 +27,15 @@ condition in each variable, which gives two reductions used in the proof of Stac
 * `AlgebraicGeometry.Space.isPerfect_derivedModulePushforward_derivedTensor_of_affineHom`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.perfectProperty_isStableUnderRetracts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -35,8 +44,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : AlgebraicSpaces B S hS}
@@ -47,21 +54,21 @@ theorem isPerfect_derivedModulePushforward_derivedTensor_of_single (f : X ⟶ Y)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite)
-    (h : ∀ n : ℤ, RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (h : ∀ n : ℤ, RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj
           ((DerivedCategory.singleFunctor _ n).obj (G.X n))))) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) := by
-  let T : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+  let T : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
     (smallEtaleDerivedTensor B S hS X).obj E
-  let R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
+  let R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) :=
     derivedModulePushforward B S hS f
-  let Φ : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) := T ⋙ R
+  let Φ : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) := T ⋙ R
   let : T.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShift_right E
   let : T.IsTriangulated := (smallEtaleDerivedTensorProduct B S hS X).exact_right E
   let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f
@@ -86,31 +93,31 @@ and `X₀` quasi-compact and quasi-separated. If `Rf_*(Lg'^*P₀ ⊗^L 𝒢^•)
 perfect `P₀` on `X₀`, then `Rf_*(E ⊗^L 𝒢^•)` is perfect for every perfect `E` on `X`. -/
 theorem isPerfect_derivedModulePushforward_derivedTensor_of_affineHom {X₀ : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (g' : X ⟶ X₀) (hg' : IsAffineHom B S hS g'.hom)
-    (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (hX₀qc : IsQuasiCompactSpace B S hS X₀.1)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X₀.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (hX₀qc : IsQuasiCompactSpace B S hS X₀.obj)
+    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X₀.obj)
     (G : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
     (h : ∀ P₀ : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X₀)),
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X₀.1 X₀.2) P₀ →
-        RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X₀.obj X₀.property) P₀ →
+        RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
           ((derivedModulePushforward B S hS f).obj
             (((smallEtaleDerivedTensor B S hS X).obj
               ((smallEtaleDerivedModulePullback B S hS g').obj P₀)).obj G)))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj G)) := by
-  let T : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+  let T : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
     (smallEtaleDerivedTensor B S hS X).flip.obj G
-  let R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) :=
+  let R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) :=
     derivedModulePushforward B S hS f
   let ι := ObjectProperty.ι (QcohDerived B S hS X)
-  let Φ : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) := ι ⋙ T ⋙ R
+  let Φ : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) := ι ⋙ T ⋙ R
   let : T.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShift_left G
   let : T.IsTriangulated := (smallEtaleDerivedTensorProduct B S hS X).exact_left G
   let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f

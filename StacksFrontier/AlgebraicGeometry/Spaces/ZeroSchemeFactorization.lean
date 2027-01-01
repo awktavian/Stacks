@@ -108,17 +108,17 @@ Stacks 03MB: it applies the affine-chart factorization criterion of Stacks 03MB 
 subspace in the family whose intersection is `Z(s)`, where the bound on the defining ideal
 holds by definition. -/
 theorem exists_comp_eq_zeroScheme_of_sectionEvaluationIdealAt_le
-    (X Y : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (X Y : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (f : Y ⟶ X)
-    (hs : ∀ U : SmallEtale B S hS X.1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
-        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.1.left) (y : yoneda.obj a ⟶ Y.1),
-          yoneda.map k ≫ U.1.hom = y ≫ f.hom →
+    (hs : ∀ U : SmallEtale B S hS X.obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
+        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.obj.left) (y : yoneda.obj a ⟶ Y.obj),
+          yoneda.map k ≫ U.obj.hom = y ≫ f.hom →
             sectionEvaluationIdealAt B S hS X L s U ≤
               RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom) :
-    ∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).1.toFunctor,
-        (zeroScheme B S hS X L s).2.1⟩ : AlgebraicSpaces B S hS),
-      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).1.ι = f := by
+    ∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).val.toFunctor,
+        (zeroScheme B S hS X L s).property.1⟩ : AlgebraicSpaces B S hS),
+      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).val.ι = f := by
   have hrange : Subfunctor.range f.hom ≤ zeroSchemeSubfunctor B S hS X L s := by
     rw [zeroSchemeSubfunctor_eq_sInf]
     refine le_sInf ?_
@@ -130,16 +130,16 @@ theorem exists_comp_eq_zeroScheme_of_sectionEvaluationIdealAt_le
     intro T x hx
     obtain ⟨x₀, rfl⟩ := hx
     rw [← hgι]
-    exact (g.hom.app T x₀).2
+    exact (g.hom.app T x₀).property
   exact ⟨ObjectProperty.homMk (Subfunctor.lift f.hom hrange),
     ObjectProperty.hom_ext _ (Subfunctor.lift_ι f.hom hrange)⟩
 
 /-- The evaluation ideal of a section whose value on every étale chart of `X` is zero is the
 zero ideal, every linear functional sending the zero section to zero. -/
 theorem sectionEvaluationIdealAt_eq_bot (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
-    (hs : ∀ U : SmallEtale B S hS X.1, s.eval (op U) = 0)
-    (U : SmallEtale B S hS X.1) :
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
+    (hs : ∀ U : SmallEtale B S hS X.obj, s.eval (op U) = 0)
+    (U : SmallEtale B S hS X.obj) :
     sectionEvaluationIdealAt B S hS X L s U = ⊥ := by
   rw [sectionEvaluationIdealAt, hs U, Ideal.span_eq_bot]
   rintro x ⟨l, rfl⟩
@@ -148,8 +148,8 @@ theorem sectionEvaluationIdealAt_eq_bot (X : AlgebraicSpaces B S hS)
 /-- A section of an `𝒪_X`-module whose value on every étale chart of `X` is zero exists: the
 zero section, which is compatible with restriction because the restriction maps are linear. -/
 theorem exists_sections_eval_eq_zero (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) :
-    ∃ s : L.sections, ∀ U : SmallEtale B S hS X.1, s.eval (op U) = 0 :=
+    (L : Modules.{u, u} B S hS X.obj X.property) :
+    ∃ s : L.sections, ∀ U : SmallEtale B S hS X.obj, s.eval (op U) = 0 :=
   ⟨PresheafOfModules.sectionsMk (fun _ => 0)
       (fun _ _ f => map_zero (ConcreteCategory.hom (L.val.map f))), fun _ => rfl⟩
 
@@ -159,17 +159,17 @@ pullback of regular functions along the identity is injective.  Together with
 `AlgebraicGeometry.Space.exists_comp_eq_zeroScheme_of_eval_eq_zero`, which exhibits a section
 satisfying it, this shows the hypothesis is neither unsatisfiable nor automatic. -/
 theorem sectionEvaluationIdealAt_eq_bot_of_id (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
-    (hs : ∀ U : SmallEtale B S hS X.1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
-        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.1.left) (y : yoneda.obj a ⟶ X.1),
-          yoneda.map k ≫ U.1.hom = y ≫ (𝟙 X : X ⟶ X).hom →
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
+    (hs : ∀ U : SmallEtale B S hS X.obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
+        ∀ (a : BigFppfOver B S hS) (k : a ⟶ U.obj.left) (y : yoneda.obj a ⟶ X.obj),
+          yoneda.map k ≫ U.obj.hom = y ≫ (𝟙 X : X ⟶ X).hom →
             sectionEvaluationIdealAt B S hS X L s U ≤
               RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom)
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)) :
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)) :
     sectionEvaluationIdealAt B S hS X L s U = ⊥ := by
-  have h := hs U hU U.1.left (𝟙 _) U.1.hom (by simp)
+  have h := hs U hU U.obj.left (𝟙 _) U.obj.hom (by simp)
   refine le_bot_iff.mp (h.trans (le_of_eq ?_))
   simp only [Functor.comp_obj, Over.forget_obj, ObjectProperty.ι_obj, Scheme.Γ_obj,
     Functor.comp_map, Over.forget_map, Over.id_left, ObjectProperty.ι_map,
@@ -183,11 +183,11 @@ a section exists by `AlgebraicGeometry.Space.exists_sections_eval_eq_zero`.  Thi
 hypothesis of `AlgebraicGeometry.Space.exists_comp_eq_zeroScheme_of_sectionEvaluationIdealAt_le`
 instantiated at a section for which it holds. -/
 theorem exists_comp_eq_zeroScheme_of_eval_eq_zero
-    (X Y : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
-    (hs : ∀ U : SmallEtale B S hS X.1, s.eval (op U) = 0) (f : Y ⟶ X) :
-    ∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).1.toFunctor,
-        (zeroScheme B S hS X L s).2.1⟩ : AlgebraicSpaces B S hS),
-      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).1.ι = f :=
+    (X Y : AlgebraicSpaces B S hS) (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
+    (hs : ∀ U : SmallEtale B S hS X.obj, s.eval (op U) = 0) (f : Y ⟶ X) :
+    ∃ g : Y ⟶ (⟨(zeroScheme B S hS X L s).val.toFunctor,
+        (zeroScheme B S hS X L s).property.1⟩ : AlgebraicSpaces B S hS),
+      g ≫ ObjectProperty.homMk (zeroScheme B S hS X L s).val.ι = f :=
   exists_comp_eq_zeroScheme_of_sectionEvaluationIdealAt_le B S hS X Y L s f
     fun U _ _ _ _ _ => (sectionEvaluationIdealAt_eq_bot B S hS X L s hs U).le.trans bot_le
 

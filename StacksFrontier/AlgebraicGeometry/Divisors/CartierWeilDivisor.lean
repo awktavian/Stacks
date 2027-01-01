@@ -4,6 +4,7 @@ public import StacksFrontier.AlgebraicGeometry.Divisors.CartierDivisor
 public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.Stalks
 public import StacksFrontier.AlgebraicGeometry.Divisors.EffectiveCartierWeilDivisor
 public import StacksFrontier.Topology.Sheaves.OpenImmersion.ExtensionByInitial
+public import Mathlib.Topology.Sheaves.LocallySurjective
 import StacksCore.Tactic.EgaSgaAttribute
 
 /-!
@@ -76,8 +77,8 @@ generic point lies in such a subset.  That lemma generalises the corresponding s
 Cartier divisors in
 `AlgebraicGeometry.effectiveCartierMultiplicity_support_finite`, which could be derived from it.
 
-A Weil divisor is the library's `AlgebraicGeometry.WeilDivisor`, a locally finite coefficient family;
-`AlgebraicGeometry.weilDivisorEquivFinsupp` identifies it with the finite formal linear
+A Weil divisor is the library's `AlgebraicGeometry.WeilDivisor`, a locally finite coefficient
+family; `AlgebraicGeometry.weilDivisorEquivFinsupp` identifies it with the finite formal linear
 combinations, and `weilDivisorEquivFinsupp_cartierWeilDivisor` reads the construction below in
 that form.
 
@@ -114,15 +115,15 @@ def unitGroupStalkMap (F : TopCat.Sheaf CommRingCat.{u} X) (x : X) :
   colimit.desc ((OpenNhds.inclusion x).op ⋙ unitGroupPresheaf F)
     { pt := unitsAddCommGrpFunctor.obj (F.presheaf.stalk x)
       ι :=
-        { app := fun U => unitsAddCommGrpFunctor.map (F.presheaf.germ U.unop.1 x U.unop.2)
+        { app := fun U => unitsAddCommGrpFunctor.map (F.presheaf.germ U.unop.val x U.unop.property)
           naturality := by
             intro U V i
             change unitsAddCommGrpFunctor.map
                 (F.presheaf.map ((OpenNhds.inclusion x).op.map i)) ≫
-              unitsAddCommGrpFunctor.map (F.presheaf.germ V.unop.1 x V.unop.2) = _
+              unitsAddCommGrpFunctor.map (F.presheaf.germ V.unop.val x V.unop.property) = _
             exact (unitsAddCommGrpFunctor.map_comp _ _).symm.trans
               (congrArg unitsAddCommGrpFunctor.map
-                (F.presheaf.germ_res' ((OpenNhds.inclusion x).op.map i) x V.unop.2)) } }
+                (F.presheaf.germ_res' ((OpenNhds.inclusion x).op.map i) x V.unop.property)) } }
 
 /-- `AlgebraicGeometry.unitGroupStalkMap` sends the germ of a unit of the sections over `U` to
 the unit of the stalk it determines. -/
@@ -271,11 +272,7 @@ theorem totalQuotientStalkToFunctionField_germ_apply [IsIntegral X] [IsLocallyNo
 def functionFieldUnitOrder [IsIntegral X] [IsLocallyNoetherian X] (x : X) :
     Additive X.functionFieldˣ →+ ℤ where
   toFun v := X.ord v.toMul.val x
-  map_zero' := by
-    have h := X.ord_mul (x := x) (f := 1) (g := 1) one_ne_zero one_ne_zero
-    simp only [mul_one] at h
-    change X.ord 1 x = 0
-    omega
+  map_zero' := by simp
   map_add' a b := X.ord_mul a.toMul.ne_zero b.toMul.ne_zero
 
 /-- The order of vanishing, read on the stalk of the unit-group presheaf of the sheaf of total
@@ -312,7 +309,7 @@ theorem totalQuotientUnitOrder_kills_units [IsIntegral X] [IsLocallyNoetherian X
           (X.toTotalQuotientSheaf.hom.app (op U) c)) =
       algebraMap (X.presheaf.stalk x) X.functionField (X.presheaf.germ U x hx c) := fun c =>
     totalQuotientStalkToFunctionField_germ_apply x U hx c
-  show X.ord ((totalQuotientStalkToFunctionField x)
+  change X.ord ((totalQuotientStalkToFunctionField x)
       (TopCat.Presheaf.germ X.totalQuotientSheaf.obj U x hx
         (X.toTotalQuotientSheaf.hom.app (op U) (Additive.toMul v).val))) x = 0
   rw [hge]
@@ -388,7 +385,7 @@ theorem cartierMultiplicity_eq_zero_of_germ_eq_zero [IsIntegral X] [IsLocallyNoe
     (τ : X.CartierDivisor) (x : X)
     (hτ : (unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.Γgerm x τ = 0) :
     cartierMultiplicity τ x = 0 := by
-  show ((cartierStalkOrder x)
+  change ((cartierStalkOrder x)
     ((unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.Γgerm x τ)).down = 0
   rw [hτ]
   simp
@@ -415,10 +412,10 @@ theorem cartierMultiplicity_local [IsIntegral X] [IsLocallyNoetherian X] (τ : X
   have h3' : (unitGroupStalkMap X.totalQuotientSheaf x)
         (TopCat.Presheaf.germ (unitGroupPresheaf X.totalQuotientSheaf) U x hx v) =
       (unitsAddCommGrpFunctor.map (X.totalQuotientSheaf.presheaf.germ U x hx)) v := h3
-  show ((cartierStalkOrder x)
+  change ((cartierStalkOrder x)
     ((unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.Γgerm x τ)).down = _
   rw [← h1, hτ, h2']
-  show ((AddCommGrpCat.ofHom ((AddEquiv.ulift : ULift.{u} ℤ ≃+ ℤ).symm.toAddMonoidHom.comp
+  change ((AddCommGrpCat.ofHom ((AddEquiv.ulift : ULift.{u} ℤ ≃+ ℤ).symm.toAddMonoidHom.comp
         (functionFieldUnitOrder x)))
       ((unitsAddCommGrpFunctor.map (totalQuotientStalkToFunctionField x))
         ((unitGroupStalkMap X.totalQuotientSheaf x)
@@ -439,8 +436,8 @@ theorem ord_algebraMap_stalk [IsIntegral X] [IsLocallyNoetherian X] (x : X)
   have : Ring.KrullDimLE 1 (X.presheaf.stalk x) := krullDimLE_of_coheight_le hx.le
   have ha' := mem_nonZeroDivisors_iff_ne_zero.mpr ha
   rw [X.ord_eq_iff hx ((map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr ha)]
-  show Ring.ordFrac (X.presheaf.stalk x) (algebraMap _ _ a) = _
-  rw [Ring.ordFrac_eq_ord (X.presheaf.stalk x) ha]
+  change Ring.ordFrac (X.presheaf.stalk x) (algebraMap _ _ a) = _
+  rw [Ring.ordFrac_eq_ord (X.presheaf.stalk x)]
   exact Ring.ordMonoidWithZeroHom_eq_coe (X.presheaf.stalk x) ha'
     (ENat.natCast_toNat (Ring.ord_ne_top ha')).symm
 
@@ -591,8 +588,8 @@ theorem exists_affineOpen_local_representation [IsIntegral X] [IsLocallyNoetheri
     (TopCat.Presheaf.isLocallySurjective_iff _).mp
       (isLocallySurjective_toSheafify_commRingCat X.presheaf.totalQuotientPresheaf)
       V (Additive.toMul v).val x hxV
-  let V' : X.Opens := ⟨V.1, V.2⟩
-  let W' : X.Opens := ⟨W.1, W.2⟩
+  let V' : X.Opens := ⟨V.carrier, V.is_open'⟩
+  let W' : X.Opens := ⟨W.carrier, W.is_open'⟩
   have hWV' : W' ≤ V' := hWV
   obtain ⟨U, hU, hxU, hUW⟩ := exists_isAffineOpen_mem_and_subset (show x ∈ W' from hxW)
   let vU := (unitGroupPresheaf X.totalQuotientSheaf).map (homOfLE (hUW.trans hWV')).op v
@@ -607,14 +604,14 @@ theorem exists_affineOpen_local_representation [IsIntegral X] [IsLocallyNoetheri
       (X.presheaf.totalQuotientPresheaf.obj (op U)) :=
     isLocalization_totalQuotientPresheaf_obj_of_isAffineOpen X U hU
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj (nonZeroDivisors Γ(X, U)) rU
-  refine ⟨U, hU, hxU, a, b, nonZeroDivisors.ne_zero b.2, vU, ?_, ?_⟩
+  refine ⟨U, hU, hxU, a, b, nonZeroDivisors.ne_zero b.property, vU, ?_, ?_⟩
   · have hm := ConcreteCategory.congr_arg
       ((toSheafify (Opens.grothendieckTopology X)
         X.presheaf.totalQuotientPresheaf).app (op U)) hab
     rwa [map_mul, hrU] at hm
   · have hv' : (cokernel.π (unitGroupMap X.toTotalQuotientSheaf)).app (op V') v = c := hv
     refine (rawUnitGroupQuotientMap_app_map_eq (hUW.trans hWV') τ ?_).symm
-    show (toSheafify (Opens.grothendieckTopology X)
+    change (toSheafify (Opens.grothendieckTopology X)
         (cokernel (unitGroupMap X.toTotalQuotientSheaf))).app (op V')
       ((cokernel.π (unitGroupMap X.toTotalQuotientSheaf)).app (op V') v) = _
     rw [hv']
@@ -642,13 +639,13 @@ theorem PrimeDivisor.finite_setOf_genericPoint_mem [IsNoetherian X] [IsIntegral 
   have : Finite (irreducibleComponents D) := NoetherianSpace.finite_irreducibleComponents
   set S : Type u := {Z : PrimeDivisor X // Z.genericPoint ∈ D} with hS
   have key (Z : S) : ∃ C : irreducibleComponents D,
-      Subtype.val '' (C.1 : Set D) = (Z.1.support : Set X) := by
+      Subtype.val '' (C.val : Set D) = (Z.val.support : Set X) := by
     obtain ⟨C, hC, hyC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
-      (closure ({(⟨Z.1.genericPoint, Z.2⟩ : D)} : Set D))
+      (closure ({(⟨Z.val.genericPoint, Z.property⟩ : D)} : Set D))
       (isIrreducible_iff_closure.mpr isIrreducible_singleton)
     have hCclosed : IsClosed C := isClosed_of_mem_irreducibleComponents _ hC
     have hiClosed := hDclosed.isClosedEmbedding_subtypeVal
-    refine ⟨⟨C, hC⟩, (Z.1.support_eq_of_isIrreducible (hiClosed.isClosedMap _ hCclosed)
+    refine ⟨⟨C, hC⟩, (Z.val.support_eq_of_isIrreducible (hiClosed.isClosedMap _ hCclosed)
       (IsIrreducible.image hC.1 _ hiClosed.continuous.continuousOn)
       (D := D) (fun y hy => by obtain ⟨z, -, rfl⟩ := hy; exact z.property)
       ⟨_, hyC (subset_closure rfl), rfl⟩ hDproper)⟩
@@ -705,10 +702,10 @@ theorem finite_cartierMultiplicity_support [IsNoetherian X] [IsIntegral X]
   intro Z hZ
   obtain ⟨y, hyt, hyZ⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ Z.genericPoint))
   refine Set.mem_iUnion₂.mpr ⟨y, hyt, ?_⟩
-  show Z.genericPoint ∈ (((X.basicOpen (a y) ⊓ X.basicOpen (b y) : X.Opens) : Set X)ᶜ)
+  change Z.genericPoint ∈ (((X.basicOpen (a y) ⊓ X.basicOpen (b y) : X.Opens) : Set X)ᶜ)
   intro hmem
   apply hZ
-  show cartierMultiplicity τ Z.genericPoint = 0
+  change cartierMultiplicity τ Z.genericPoint = 0
   rw [cartierMultiplicity_eq_sub_of_local τ Z.genericPoint
       Z.coheight_genericPoint_eq_one (U y) hyZ (a y) (b y) (hb y) (v y) (hab y) (hτ y),
     length_quotient_span_germ_eq_zero_of_mem_basicOpen (a y) hyZ hmem.1,
@@ -729,7 +726,7 @@ def cartierWeilDivisor [IsNoetherian X] [IsIntegral X] (τ : X.CartierDivisor) :
 @[stacks 02AR "cartier_weil_divisor"]
 theorem cartierWeilDivisor_apply [IsNoetherian X] [IsIntegral X] (τ : X.CartierDivisor)
     (Z : PrimeDivisor X) :
-    (cartierWeilDivisor τ).1 Z = cartierMultiplicity τ Z.genericPoint :=
+    (cartierWeilDivisor τ).val Z = cartierMultiplicity τ Z.genericPoint :=
   rfl
 
 /-- **Stacks 02AR part (8), clause (a).** The coefficient of `[τ]` vanishes at a prime divisor at
@@ -738,7 +735,7 @@ whose generic point the germ of `τ` is zero. -/
 theorem cartierWeilDivisor_apply_of_germ_eq_zero [IsNoetherian X] [IsIntegral X]
     (τ : X.CartierDivisor) (Z : PrimeDivisor X)
     (hτ : (unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.Γgerm Z.genericPoint τ = 0) :
-    (cartierWeilDivisor τ).1 Z = 0 :=
+    (cartierWeilDivisor τ).val Z = 0 :=
   cartierMultiplicity_eq_zero_of_germ_eq_zero τ Z.genericPoint hτ
 
 /-- **Stacks 02AR part (8), clause (b).** The coefficient of `[τ]` at a prime divisor computed
@@ -752,7 +749,7 @@ theorem cartierWeilDivisor_apply_of_local_eq [IsNoetherian X] [IsIntegral X]
       X.toTotalQuotientSheaf.hom.app (op U) a)
     (hτ : (unitGroupQuotientSheaf X.toTotalQuotientSheaf).presheaf.map (homOfLE le_top).op τ =
       (rawUnitGroupQuotientMap X.toTotalQuotientSheaf).app (op U) v) :
-    (cartierWeilDivisor τ).1 Z =
+    (cartierWeilDivisor τ).val Z =
       ((Module.length (X.presheaf.stalk Z.genericPoint)
         ((X.presheaf.stalk Z.genericPoint) ⧸
           Ideal.span {X.presheaf.germ U Z.genericPoint hξ a})).toNat : ℤ) -

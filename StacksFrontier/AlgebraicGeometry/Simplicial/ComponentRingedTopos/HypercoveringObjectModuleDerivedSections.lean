@@ -155,12 +155,12 @@ def moduleSectionsAtIdIso :
   NatIso.ofComponents (fun M => (sectionsAtIdLinearEquiv P OC M).toModuleIso) (fun _ => by ext; rfl)
 
 /-- The ringed topos `(Sh((C/K)_total), O)` of the total site of `K`. -/
-abbrev totalTopos : RingedTopos.{u, u, u} :=
+abbrev totalTopos : RingedSite.{u, u, u} :=
   (situation (P.toGrothendieck.over X) K).totalRingedTopos
     (hypercoveringObjectRingedAugmentation P K OC).O
 
 /-- The ringed topos `(Sh(C/X), O_X)` of the slice site. -/
-abbrev sliceTopos : RingedTopos.{u, u, u} :=
+abbrev sliceTopos : RingedSite.{u, u, u} :=
   (hypercoveringObjectRingedAugmentation P K OC).augmentationRingedTopos
 
 /-- The ringed augmentation `a : (Sh((C/K)_total), O) ⟶ (Sh(C/X), O_X)`. -/

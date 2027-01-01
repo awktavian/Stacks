@@ -113,13 +113,13 @@ theorem isFinite_subschemeι_comp_of_coe_support_eq_pair [IsProper f] (I : X.Ide
     have : T1Space ({x, x'} : Set X) := by
       refine ⟨fun z => ?_⟩
       have hz : IsClosed ({(z : X)} : Set X) := by
-        rcases z.2 with h | h
+        rcases z.property with h | h
         · rw [h]; exact hx
         · rw [Set.eq_of_mem_singleton h]; exact hx'
       have hpre : ({z} : Set ({x, x'} : Set X)) = Subtype.val ⁻¹' ({(z : X)} : Set X) := by
         ext w; simp [Subtype.ext_iff]
       rw [hpre]
-      exact hz.preimage continuous_subtype_val
+      exact hz.preimage continuous_subtypeVal
     have : Nonempty ({x, x'} : Set X) := ⟨⟨x, Set.mem_insert _ _⟩⟩
     exact topologicalKrullDim_eq_zero_of_discreteTopology_nonempty
   refine AlgebraicGeometry.isFinite_of_isProper_of_topologicalKrullDim_le_zero _ ?_

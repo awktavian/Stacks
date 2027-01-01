@@ -37,7 +37,7 @@ open AlgebraicGeometry CategoryTheory
 
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
   CategoryTheory.Functor.Fiber.fiberInclusion
-  CategoryTheory.Under.post CategoryTheory.BasedCategory.ofFunctor
+  CategoryTheory.BasedCategory.ofFunctor
   Deformation.Artin.predeformationCategory
 
 universe u v w
@@ -65,7 +65,7 @@ private theorem isIso_residueMorphism_dualPointObj :
   ArtinianLocalAlgCat.isIso_of_bijective_hom _
     ⟨fun _ _ h => (bijective_residueMap_dualPointObj Λ k).1 (congrArg ULift.down h),
       fun b => ⟨(bijective_residueMap_dualPointObj Λ k).2 b.down |>.choose,
-        ULift.ext _ _ ((bijective_residueMap_dualPointObj Λ k).2 b.down).choose_spec⟩⟩
+        ULift.ext ((bijective_residueMap_dualPointObj Λ k).2 b.down).choose_spec⟩⟩
 
 /-- **The pushforward of a point to the dual numbers is the trivial deformation.** For a point
 `y` of the predeformation category over the residue field and a choice `P` of its pushforwards,
@@ -78,36 +78,36 @@ private theorem exists_iso_trivialDeformationFib
     (y : (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection.Fiber
       (residueFieldObject.{u, u, u} Λ k))
     (P : ChosenPushforwardsAt
-      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.1) :
+      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.val) :
     ∃ ι : (P.obj (dualNumbersUnder (p := (predeformationCategory iΛ
-          (p ⋙ Over.post B.inclusion) x₀ hx₀).projection) (x := y.1))).1 ≅
-        (trivialDeformationFib B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k k)).1,
+          (p ⋙ Over.post B.inclusion) x₀ hx₀).projection) (x := y.val))).val ≅
+        (trivialDeformationFib B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k k)).val,
       (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection.IsHomLift
         (dualNumbersUnderHom (p := (predeformationCategory iΛ
-          (p ⋙ Over.post B.inclusion) x₀ hx₀).projection) (x := y.1)) ι.hom := by
+          (p ⋙ Over.post B.inclusion) x₀ hx₀).projection) (x := y.val)) ι.hom := by
   let π := (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection
   let z₀ := trivialDeformationFib B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k PUnit.{u + 1})
   let zε := trivialDeformationFib B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k k)
-  let i : z₀.1 ⟶ zε.1 := trivialDeformationMorphism B S hS iΛ toS hk p hp x₀ hx₀ hx
+  let i : z₀.val ⟶ zε.val := trivialDeformationMorphism B S hS iΛ toS hk p hp x₀ hx₀ hx
     (0 : FGModuleCat.of k PUnit.{u + 1} ⟶ FGModuleCat.of k k)
   have hi : π.IsHomLift ((artinianSquareZeroExtensionFunctor Λ k).map 0) i :=
     trivialDeformationMorphism_isHomLift B S hS iΛ toS hk p hp x₀ hx₀ hx 0
-  have : IsIso (residueMorphism.{u, u, u} (π.obj z₀.1)) :=
+  have : IsIso (residueMorphism.{u, u, u} (π.obj z₀.val)) :=
     isIso_residueMorphism_dualPointObj (Λ := Λ) (k := k)
-  obtain ⟨j⟩ := nonempty_iso_of_isIso_residueMorphism hpre y z₀.1
-  let Uε := dualNumbersUnder (p := π) (x := y.1)
-  let σ : Uε.right ⟶ π.obj zε.1 := dualNumbersUnderHom (p := π) (x := y.1)
+  obtain ⟨j⟩ := nonempty_iso_of_isIso_residueMorphism hpre y z₀.val
+  let Uε := dualNumbersUnder (p := π) (x := y.val)
+  let σ : Uε.right ⟶ π.obj zε.val := dualNumbersUnderHom (p := π) (x := y.val)
   have hsq : π.map (j.hom ≫ i) = Uε.hom ≫ σ := by
     have hmi : π.map i = (artinianSquareZeroExtensionFunctor Λ k).map 0 := rfl
     rw [π.map_comp, hmi]
-    exact (dualNumbersUnder_hom_comp_dualNumbersUnderHom (p := π) (x := y.1) (π.map j.hom)).symm
+    exact (dualNumbersUnder_hom_comp_dualNumbersUnderHom (p := π) (x := y.val) (π.map j.hom)).symm
   have := P.inclusion_cocartesian Uε
-  let ιhom : (P.obj Uε).1 ⟶ zε.1 :=
+  let ιhom : (P.obj Uε).val ⟶ zε.val :=
     IsStronglyCocartesian.map π Uε.hom (P.inclusion Uε) (g := σ) hsq (j.hom ≫ i)
   have hι : π.IsHomLift σ ιhom := IsStronglyCocartesian.map_isHomLift π _ _ hsq _
   have : π.IsStronglyCocartesian σ ιhom :=
     isStronglyCocartesian_of_isCofiberedInGroupoids hpre.cofibered σ ιhom hι
-  have : IsIso σ := inferInstanceAs (IsIso (dualNumbersUnderHom (p := π) (x := y.1)))
+  have : IsIso σ := inferInstanceAs (IsIso (dualNumbersUnderHom (p := π) (x := y.val)))
   have : IsIso ιhom := IsStronglyCocartesian.isIso_of_base_isIso π σ ιhom
   exact ⟨asIso ιhom, hι⟩
 
@@ -115,7 +115,7 @@ include hx₀ in
 /-- The trivial deformation of the point over `k[V]` lives on the spectrum of `k[V]`. -/
 public theorem trivialDeformation_right_post (V : FGModuleCat.{u} k) :
     (p ⋙ Over.post B.inclusion).obj
-        (trivialDeformation k B S hS toS hk p x₀ hx hp ((fgSiteModule B hk).obj V)).1.right =
+        (trivialDeformation k B S hS toS hk p x₀ hx hp ((fgSiteModule B hk).obj V)).val.right =
       Over.mk (Spec.map (CommRingCat.ofHom
         (algebraMap Λ ((artinianSquareZeroExtensionFunctor Λ k).obj V))) ≫ iΛ) :=
   lift_base B S hS iΛ toS hk p x₀ hx₀ hx V (trivialLift B S hS toS hk p hp x₀ hx V)
@@ -134,26 +134,26 @@ public theorem exists_trivialLift_conjugation
     (y : (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection.Fiber
       (residueFieldObject.{u, u, u} Λ k))
     (P : ChosenPushforwardsAt
-      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.1) :
+      (predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀).projection y.val) :
     let D := predeformationCategory iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀
-    let yε := P.obj (dualNumbersUnder (p := D.projection) (x := y.1))
+    let yε := P.obj (dualNumbersUnder (p := D.projection) (x := y.val))
     let t := trivialDeformation k B S hS toS hk p x₀ hx hp
       ((fgSiteModule B hk).obj (FGModuleCat.of k k))
-    ∃ η : (D.objects yε.1).point ≅ t.1.right,
-      (D.objects yε.1).arrow ≫ η.hom = t.1.hom ∧
-      (∀ hb : (p ⋙ Over.post B.inclusion).obj t.1.right = Over.mk (Spec.map (CommRingCat.ofHom
+    ∃ η : (D.objects yε.val).point ≅ t.val.right,
+      (D.objects yε.val).arrow ≫ η.hom = t.val.hom ∧
+      (∀ hb : (p ⋙ Over.post B.inclusion).obj t.val.right = Over.mk (Spec.map (CommRingCat.ofHom
           (algebraMap Λ ((artinianSquareZeroExtensionFunctor Λ k).obj (FGModuleCat.of k k))))
             ≫ iΛ),
-        eqToHom (congrArg Over.left (D.objects yε.1).base).symm ≫
+        eqToHom (congrArg Over.left (D.objects yε.val).base).symm ≫
             ((p ⋙ Over.post B.inclusion).map η.hom).left ≫ eqToHom (congrArg Over.left hb) =
           Spec.map (CommRingCat.ofHom (CategoryTheory.inv
-            (dualNumbersUnderHom (p := D.projection) (x := y.1)) ≫
-              eqToHom (yε.2.symm.trans (D.object_projection yε.1))).hom.toRingHom)) ∧
+            (dualNumbersUnderHom (p := D.projection) (x := y.val)) ≫
+              eqToHom (yε.property.symm.trans (D.object_projection yε.val))).hom.toRingHom)) ∧
       ∃ Ψ : Aut yε ≃ (t ⟶ t),
-        (∀ a, (Ψ a).1.right = η.inv ≫ (D.morphisms yε.1 yε.1 a.hom.1).arrow ≫ η.hom) ∧
+        (∀ a, (Ψ a).val.right = η.inv ≫ (D.morphisms yε.val yε.val a.asIso.hom.val).arrow ≫ η.hom) ∧
         ∀ c : k, ∃ δ : t ⟶ t,
-          δ.1.right ≫ η.inv ≫ (D.morphisms yε.1 yε.1
-              (P.map (tangentScaling (p := D.projection) (x := y.1) c))).arrow ≫ η.hom =
+          δ.val.right ≫ η.inv ≫ (D.morphisms yε.val yε.val
+              (P.map (tangentScaling (p := D.projection) (x := y.val) c))).arrow ≫ η.hom =
             (letI := underPost_isFibered p hp x₀; Functor.pullbackFiberMap (Under.post p)
               (liftId k B S hS toS hk p x₀ hx) (liftBaseOverMap k B S hS toS hk p x₀ hx
                 ((fgSiteModule B hk).map (c • 𝟙 (FGModuleCat.of k k))))).right := by
@@ -164,38 +164,38 @@ public theorem exists_trivialLift_conjugation
       (D.morphisms b a g).arrow ≫ (D.morphisms a b f).arrow = 𝟙 (D.objects a).point :=
     fun f g h => (D.reversed_composition f g).symm.trans
       ((congrArg (fun f => (D.morphisms _ _ f).arrow) h).trans (D.reversed_identity _))
-  let η : (D.objects yε.1).point ≅ t.1.right :=
-    { hom := (D.morphisms zε.1 yε.1 ι.inv).arrow
-      inv := (D.morphisms yε.1 zε.1 ι.hom).arrow
+  let η : (D.objects yε.val).point ≅ t.val.right :=
+    { hom := (D.morphisms zε.val yε.val ι.inv).arrow
+      inv := (D.morphisms yε.val zε.val ι.hom).arrow
       hom_inv_id := arrow_comp_eq_id _ _ ι.hom_inv_id
       inv_hom_id := arrow_comp_eq_id _ _ ι.inv_hom_id }
-  refine ⟨η, (D.morphisms zε.1 yε.1 ι.inv).triangle, fun hb => ?_, ?_⟩
+  refine ⟨η, (D.morphisms zε.val yε.val ι.inv).triangle, fun hb => ?_, ?_⟩
   · have : D.projection.IsHomLift
-        (asIso (dualNumbersUnderHom (p := D.projection) (x := y.1))).hom ι.hom := hι
+        (asIso (dualNumbersUnderHom (p := D.projection) (x := y.val))).hom ι.hom := hι
     have : D.projection.IsHomLift
-        (CategoryTheory.inv (dualNumbersUnderHom (p := D.projection) (x := y.1))) ι.inv :=
+        (CategoryTheory.inv (dualNumbersUnderHom (p := D.projection) (x := y.val))) ι.inv :=
       IsHomLift.inv_lift_inv D.projection (asIso _) ι
     have hinv : D.projection.map ι.inv = CategoryTheory.inv
-        (dualNumbersUnderHom (p := D.projection) (x := y.1)) ≫ eqToHom yε.2.symm := by
+        (dualNumbersUnderHom (p := D.projection) (x := y.val)) ≫ eqToHom yε.property.symm := by
       rw [IsHomLift.fac' D.projection (CategoryTheory.inv
-        (dualNumbersUnderHom (p := D.projection) (x := y.1))) ι.inv]
+        (dualNumbersUnderHom (p := D.projection) (x := y.val))) ι.inv]
       exact Category.id_comp _
-    have h := (D.morphisms zε.1 yε.1 ι.inv).arrow_base
+    have h := (D.morphisms zε.val yε.val ι.inv).arrow_base
     change _ = Spec.map (CommRingCat.ofHom (D.projection.map ι.inv).hom.toRingHom) at h
     rwa [hinv] at h
   refine ⟨(fiberAutMulEquivOfIso ι).toEquiv.trans
     ((trivialAutEndEquiv B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k k)).trans
       (trivialEndEquiv B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k k))), ?_, ?_⟩
   · intro a
-    show (D.morphisms zε.1 zε.1 (ι.inv ≫ a.hom.1 ≫ ι.hom)).arrow = _
+    change (D.morphisms zε.val zε.val (ι.inv ≫ a.asIso.hom.val ≫ ι.hom)).arrow = _
     rw [D.reversed_composition, D.reversed_composition, Category.assoc]
     rfl
   · intro c
     let π := D.projection
-    let s := tangentScaling (p := π) (x := y.1) c
-    let σ := dualNumbersUnderHom (p := π) (x := y.1)
+    let s := tangentScaling (p := π) (x := y.val) c
+    let σ := dualNumbersUnderHom (p := π) (x := y.val)
     let gc := (artinianSquareZeroExtensionFunctor Λ k).map (c • 𝟙 (FGModuleCat.of k k))
-    let τ : zε.1 ⟶ zε.1 := trivialDeformationMorphism B S hS iΛ toS hk p hp x₀ hx₀ hx
+    let τ : zε.val ⟶ zε.val := trivialDeformationMorphism B S hS iΛ toS hk p hp x₀ hx₀ hx
       (c • 𝟙 (FGModuleCat.of k k))
     have : π.IsHomLift gc τ :=
       trivialDeformationMorphism_isHomLift B S hS iΛ toS hk p hp x₀ hx₀ hx _
@@ -204,24 +204,24 @@ public theorem exists_trivialLift_conjugation
     have h1 : π.IsHomLift (s.right ≫ σ) (P.map s ≫ ι.hom) := inferInstance
     have : π.IsStronglyCocartesian (s.right ≫ σ) (P.map s ≫ ι.hom) :=
       isStronglyCocartesian_of_isCofiberedInGroupoids hpre.cofibered _ _ h1
-    have hf' : σ ≫ gc = (s.right ≫ σ) ≫ 𝟙 (π.obj zε.1) :=
-      (tangentScaling_right_comp_dualNumbersUnderHom (p := π) (x := y.1) c).symm.trans
+    have hf' : σ ≫ gc = (s.right ≫ σ) ≫ 𝟙 (π.obj zε.val) :=
+      (tangentScaling_right_comp_dualNumbersUnderHom (p := π) (x := y.val) c).symm.trans
         (Category.comp_id _).symm
-    let δD : zε.1 ⟶ zε.1 :=
+    let δD : zε.val ⟶ zε.val :=
       IsStronglyCocartesian.map π (s.right ≫ σ) (P.map s ≫ ι.hom) hf' (ι.hom ≫ τ)
-    have hδ : π.IsHomLift (𝟙 (π.obj zε.1)) δD :=
+    have hδ : π.IsHomLift (𝟙 (π.obj zε.val)) δD :=
       IsStronglyCocartesian.map_isHomLift π _ _ hf' _
     have hfac : (P.map s ≫ ι.hom) ≫ δD = ι.hom ≫ τ :=
       IsStronglyCocartesian.fac π _ _ hf' _
     refine ⟨trivialEndEquiv B S hS iΛ toS hk p hp x₀ hx₀ hx (FGModuleCat.of k k) ⟨δD, hδ⟩, ?_⟩
-    have harr : (D.morphisms zε.1 zε.1 δD).arrow ≫ (D.morphisms yε.1 zε.1 ι.hom).arrow ≫
-        (D.morphisms yε.1 yε.1 (P.map s)).arrow =
-          (D.morphisms zε.1 zε.1 τ).arrow ≫ (D.morphisms yε.1 zε.1 ι.hom).arrow := by
+    have harr : (D.morphisms zε.val zε.val δD).arrow ≫ (D.morphisms yε.val zε.val ι.hom).arrow ≫
+        (D.morphisms yε.val yε.val (P.map s)).arrow =
+          (D.morphisms zε.val zε.val τ).arrow ≫ (D.morphisms yε.val zε.val ι.hom).arrow := by
       simpa only [D.reversed_composition] using
-        congrArg (fun f => (D.morphisms yε.1 zε.1 f).arrow) hfac
-    have hgoal : (D.morphisms zε.1 zε.1 δD).arrow ≫ (D.morphisms yε.1 zε.1 ι.hom).arrow ≫
-        (D.morphisms yε.1 yε.1 (P.map s)).arrow ≫ (D.morphisms zε.1 yε.1 ι.inv).arrow =
-          (D.morphisms zε.1 zε.1 τ).arrow := by
+        congrArg (fun f => (D.morphisms yε.val zε.val f).arrow) hfac
+    have hgoal : (D.morphisms zε.val zε.val δD).arrow ≫ (D.morphisms yε.val zε.val ι.hom).arrow ≫
+        (D.morphisms yε.val yε.val (P.map s)).arrow ≫ (D.morphisms zε.val yε.val ι.inv).arrow =
+          (D.morphisms zε.val zε.val τ).arrow := by
       rw [reassoc_of% harr, arrow_comp_eq_id _ _ ι.inv_hom_id, Category.comp_id]
     exact hgoal
 

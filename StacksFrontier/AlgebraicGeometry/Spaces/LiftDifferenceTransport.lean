@@ -165,7 +165,7 @@ theorem descend_eq_transport [Sheaf.IsLocallySurjective q] [HasSheafify J AddCom
     (Presheaf.imageSieve_mem J q.hom t) _ _ ?_
   intro Y g hg
   obtain ⟨x, hx⟩ := hg
-  show M'.val.map g.op _ = M'.val.map g.op _
+  change M'.val.map g.op _ = M'.val.map g.op _
   rw [← QuotientDerivation.descend_map, ← hx, QuotientDerivation.descend_app,
     ← PresheafOfModules.naturality_apply, ← QuotientDerivation.descend_map, ← hx,
     QuotientDerivation.descend_app, toQuotientDerivation_d, toQuotientDerivation_d]
@@ -181,21 +181,21 @@ open Stacks.Sites
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {Y T : AlgebraicSpaces B S hS} (b : Y ⟶ T)
-  {A : Sheaf (SmallEtale.topology B S hS Y.1) RingCat.{u}}
+  {A : Sheaf (SmallEtale.topology B S hS Y.obj) RingCat.{u}}
   {q : A ⟶ structureRingSheaf B S hS Y} [hq : Sheaf.IsLocallySurjective q]
   {X X₂ : AlgebraicSpaces B S hS} (a : X ⟶ Y) (a₂ : X₂ ⟶ Y)
-  (C : Modules B S hS X.1 X.2) (C₂ : Modules B S hS X₂.1 X₂.2)
+  (C : Modules B S hS X.obj X.property) (C₂ : Modules B S hS X₂.obj X₂.property)
   {E : SquareZeroValues ((modulePushforward B S hS a).obj C)}
   {E₂ : SquareZeroValues ((modulePushforward B S hS a₂).obj C₂)}
   (τ : E.ambient ⟶ E₂.ambient) (L : LiftDifferenceData q E) (L₂ : LiftDifferenceData q E₂)
-  (hz : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+  (hz : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS b).obj.obj V),
     L.toQuotientDerivation.descend ((structureSharpInverseImage B S hS b).hom.app V s) = 0)
-  (hz₂ : ∀ (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+  (hz₂ : ∀ (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS b).obj.obj V),
     L₂.toQuotientDerivation.descend ((structureSharpInverseImage B S hS b).hom.app V s) = 0)
   (κ : (modulePushforward B S hS a).obj C ⟶ (modulePushforward B S hS a₂).obj C₂)
-  (hκ : ∀ {V : (SmallEtale B S hS Y.1)ᵒᵖ} (m : ((modulePushforward B S hS a).obj C).val.obj V),
+  (hκ : ∀ {V : (SmallEtale B S hS Y.obj)ᵒᵖ} (m : ((modulePushforward B S hS a).obj C).val.obj V),
     E₂.ι (κ.val.app V m) = τ.hom.app V (E.ι m))
   (hf : L₂.f = L.f ≫ τ) (hg : L₂.g = L.g ≫ τ)
 

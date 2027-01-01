@@ -71,29 +71,6 @@ open Stacks.Divisors
 attribute [local instance] isIntegral_integralComponentAt
 attribute [local instance] isLocallyNoetherian_integralComponentSubscheme
 
-/-! ### Orders of vanishing of products, powers and inverses -/
-
-section Ord
-
-variable {Y : Scheme.{u}} [IsIntegral Y] [IsLocallyNoetherian Y] {y : Y}
-
-/-- The order of vanishing of the constant `1` is zero. -/
-private theorem ord_one_eq_zero : Y.ord 1 y = 0 := by
-  have h : Y.ord ((1 : Y.functionField) * 1) y =
-      Y.ord (1 : Y.functionField) y + Y.ord (1 : Y.functionField) y :=
-    Scheme.ord_mul one_ne_zero one_ne_zero
-  rw [mul_one] at h
-  omega
-
-/-- The order of vanishing of an inverse is the negative of the order of vanishing. -/
-private theorem ord_inv_eq_neg {f : Y.functionField} (hf : f ≠ 0) :
-    Y.ord f⁻¹ y = -Y.ord f y := by
-  have h : Y.ord (f * f⁻¹) y = Y.ord f y + Y.ord f⁻¹ y := Scheme.ord_mul hf (inv_ne_zero hf)
-  rw [mul_inv_cancel₀ hf, ord_one_eq_zero] at h
-  omega
-
-end Ord
-
 /-! ### The residue field at a codimension-one point and the component through it -/
 
 section Residue
@@ -197,8 +174,8 @@ private theorem orderOfVanishing_restrictStalk_germ_eq_zero [IsIntegral X]
       (ht _ hYV).pullbackStalk, by
         rw [one_smul]
         exact restrictStalk_germ W L hξ V hξV t Y.genericPoint hYV⟩
-  rw [orderOfVanishing_eq (isTrivializedNear_restrictModule W L Y.genericPoint) hcoord]
-  exact ord_one_eq_zero
+  rw [orderOfVanishing_eq (isTrivializedNear_restrictModule W L Y.genericPoint) hcoord,
+    Scheme.ord_one, Pi.zero_apply]
 
 /-- **The divisor of the restricted generator is minus the divisor of the correcting unit.**
 If the chosen generator `s` of `L_ξ` and the germ at `ξ` of a section trivializing `L` near a
@@ -267,7 +244,7 @@ private theorem ordAt_inv (ξ : X) {x : X} (hmem : x ∈ closure ({ξ} : Set X))
     (T : (IsLocalRing.ResidueField (X.presheaf.stalk ξ))ˣ) :
     ordAt ξ hmem T⁻¹ = -ordAt ξ hmem T := by
   simp only [ordAt, Units.val_inv_eq_inv_val, map_inv₀]
-  exact ord_inv_eq_neg (functionFieldIntegralComponentEquiv_symm_ne_zero ξ T)
+  exact Scheme.ord_inv _ _
 
 omit [IsIntegral X] in
 /-- The order of vanishing on `Z_ξ` of a power is the multiple of the order of vanishing. -/
@@ -275,7 +252,7 @@ private theorem ordAt_pow (ξ : X) {x : X} (hmem : x ∈ closure ({ξ} : Set X))
     (T : (IsLocalRing.ResidueField (X.presheaf.stalk ξ))ˣ) (n : ℕ) :
     ordAt ξ hmem (T ^ n) = n * ordAt ξ hmem T := by
   simp only [ordAt, Units.val_pow_eq_pow_val, map_pow]
-  exact Scheme.ord_pow (functionFieldIntegralComponentEquiv_symm_ne_zero ξ T) n _
+  exact Scheme.ord_pow _ _ n
 
 omit [IsIntegral X] in
 /-- Away from codimension one on `Z_ξ` the order of vanishing is zero. -/
@@ -381,7 +358,7 @@ private theorem ordAt_tameSymbolAtCoheightOne_isUnit_left {ξ : X} (hξ1 : cohei
   have hsym : tameSymbolAtCoheightOne hξ1 U G =
       Units.map (IsLocalRing.residue (X.presheaf.stalk ξ)).toMonoidHom hu.unit ^ m *
         (Units.map (IsLocalRing.residue (X.presheaf.stalk ξ)).toMonoidHom hu.unit ^ k)⁻¹ := by
-    show (regularTameSymbolOfKrullDimOne hdim1).extend X.functionField U G = _
+    change (regularTameSymbolOfKrullDimOne hdim1).extend X.functionField U G = _
     rw [RegularTameSymbol.extend_eq _ X.functionField ⟨u, hu.mem_nonZeroDivisors⟩ 1
         ⟨b, hbmem⟩ ⟨c, hcmem⟩ hUpres hGpres,
       RegularTameSymbol.one_left, RegularTameSymbol.one_left, inv_one, mul_one, mul_one,
@@ -408,7 +385,7 @@ variable {X : Scheme.{u}} [IsIntegral X] [IsLocallyNoetherian X]
 subtype. -/
 theorem finsum_eq_finsum_subtype {ι : Type u} {P : ι → Prop} (h : ι → ℤ)
     (hvanish : ∀ i, ¬ P i → h i = 0) :
-    ∑ᶠ i : ι, h i = ∑ᶠ j : {i : ι // P i}, h j.1 := by
+    ∑ᶠ i : ι, h i = ∑ᶠ j : {i : ι // P i}, h j.val := by
   rw [finsum_subtype_eq_finsum_cond]
   exact finsum_congr fun i ↦ by by_cases hP : P i <;> simp [hP, hvanish]
 
@@ -489,7 +466,7 @@ finite. -/
 private theorem finite_componentPoint_specializes (x : X) :
     Finite {i : ℱ.Index // ℱ.componentPoint i ⤳ x} := by
   have hfin := ℱ.locallyFinite_component.point_finite x
-  refine (hfin.subset ?_).to_subtype
+  refine (hfin.subset (t := {i | ℱ.componentPoint i ⤳ x}) ?_).to_subtype
   intro i hi
   rw [Set.mem_ofPred_eq, (ℱ.component i).support_eq_closure]
   exact specializes_iff_mem_closure.mp hi
@@ -522,7 +499,7 @@ private theorem mk0_eq_mk0_mul_unit {ξ : X} {s w : L.presheaf.stalk ξ}
   have hinv := isInvertible_presheaf L
   have hval : r = a * algebraMap (X.presheaf.stalk ξ) X.functionField u := by
     refine (hs.toGenericStalk (isTrivializedNear_of_isInvertible L ξ)).injective ?_
-    show r • toGenericStalk L ξ s = _
+    change r • toGenericStalk L ξ s = _
     rw [hr, ha, hw, toGenericStalk_smul, mul_smul]
   exact Units.ext (by rw [Units.val_mul, Units.val_mk0, Units.val_mk0, hU, hval])
 
@@ -536,7 +513,7 @@ private theorem tameSymbol_eq_mul {i : ℱ.Index} (hξ1 : coheight (ℱ.componen
     ℱ.tameSymbol i =
       tameSymbolAtCoheightOne hξ1 A B * tameSymbolAtCoheightOne hξ1 A V *
         (tameSymbolAtCoheightOne hξ1 U B * tameSymbolAtCoheightOne hξ1 U V) := by
-  show tameSymbolAtCoheightOne hξ1 (Units.mk0 (ℱ.ratioL i) (ℱ.ratioL_ne_zero i))
+  change tameSymbolAtCoheightOne hξ1 (Units.mk0 (ℱ.ratioL i) (ℱ.ratioL_ne_zero i))
     (Units.mk0 (ℱ.ratioN i) (ℱ.ratioN_ne_zero i)) = _
   rw [hL, hN, (tameSymbolAtCoheightOne hξ1).map_mul_left,
     (tameSymbolAtCoheightOne hξ1).map_mul_right, (tameSymbolAtCoheightOne hξ1).map_mul_right]
@@ -551,7 +528,7 @@ private theorem ordAt_tameSymbolAtCoheightOne_isUnit_isUnit {ξ : X} (hξ1 : coh
     {x : X} (hmem : x ∈ closure ({ξ} : Set X)) :
     ordAt ξ hmem (tameSymbolAtCoheightOne hξ1 U V) = 0 := by
   rw [ordAt_tameSymbolAtCoheightOne_isUnit_left hξ1 hu hU hmem, hV,
-    Scheme.ord_algebraMap_of_isUnit hξ1 hv, zero_mul]
+    Scheme.ord_algebraMap_eq_zero_of_isUnit hv, zero_mul]
 
 /-- **The order of vanishing of a correcting tame symbol, the unit on the left.** For a unit `u`
 of `B_ξ` relating the chosen generator `s` of `L_ξ` to the germ of a section trivializing `L`
@@ -691,23 +668,23 @@ ord_{B_i}(g_i) div_{L|Z_i}(s_i|Z_i)` is the sum of their coefficients at `x`, re
 private theorem leftCoeff_eq_finsum_componentDifference (x : X) :
     (ℱ.toKeyFormulaData C p).leftCoeff C p x =
       ∑ᶠ j : {i : ℱ.Index // ℱ.componentPoint i ⤳ x},
-        (ℱ.toKeyFormulaData C p).componentDifference j.1
-          (pointClosurePoint (ℱ.componentPoint j.1)
-            (specializes_iff_mem_closure.mp j.2)) := by
+        (ℱ.toKeyFormulaData C p).componentDifference j.val
+          (pointClosurePoint (ℱ.componentPoint j.val)
+            (specializes_iff_mem_closure.mp j.property)) := by
   have h1 : (ℱ.toKeyFormulaData C p).leftCoeff C p x =
       ∑ᶠ i : ℱ.Index, closedSubschemeCyclePushforward C p
         ((ℱ.toKeyFormulaData C p).component i)
         ((ℱ.toKeyFormulaData C p).componentDifference i) x := rfl
   rw [h1, finsum_eq_finsum_subtype (P := fun i ↦ ℱ.componentPoint i ⤳ x) _ fun i hi ↦ ?_]
   · refine finsum_congr fun j ↦ ?_
-    have hxj : ((ℱ.toKeyFormulaData C p).component j.1).subschemeι.base
-        (pointClosurePoint (ℱ.componentPoint j.1)
-          (specializes_iff_mem_closure.mp j.2)) = x :=
+    have hxj : ((ℱ.toKeyFormulaData C p).component j.val).subschemeι.base
+        (pointClosurePoint (ℱ.componentPoint j.val)
+          (specializes_iff_mem_closure.mp j.property)) = x :=
       subschemeι_pointClosurePoint _ _
     have h := closedSubschemeCyclePushforward_apply C p
-      ((ℱ.toKeyFormulaData C p).component j.1)
-      ((ℱ.toKeyFormulaData C p).componentDifference j.1)
-      (pointClosurePoint (ℱ.componentPoint j.1) (specializes_iff_mem_closure.mp j.2))
+      ((ℱ.toKeyFormulaData C p).component j.val)
+      ((ℱ.toKeyFormulaData C p).componentDifference j.val)
+      (pointClosurePoint (ℱ.componentPoint j.val) (specializes_iff_mem_closure.mp j.property))
     rw [hxj] at h
     exact h
   · exact closedSubschemeCyclePushforward_eq_zero_of_not_specializes C p _ _ hi
@@ -719,8 +696,8 @@ those symbols on them. -/
 private theorem tameSymbolCoeff_eq_finsum_ordAt {x : X} (hx2 : coheight x = 2) :
     (ℱ.toKeyFormulaData C p).tameSymbolCoeff C p x =
       ∑ᶠ j : {i : ℱ.Index // ℱ.componentPoint i ⤳ x},
-        ordAt (ℱ.componentPoint j.1) (specializes_iff_mem_closure.mp j.2)
-          (ℱ.tameSymbol j.1) := by
+        ordAt (ℱ.componentPoint j.val) (specializes_iff_mem_closure.mp j.property)
+          (ℱ.tameSymbol j.val) := by
   have h1 : (ℱ.toKeyFormulaData C p).tameSymbolCoeff C p x =
       ∑ᶠ i : ℱ.Index, principalDivisorPushforward C p
         ((ℱ.toKeyFormulaData C p).component i)
@@ -733,8 +710,8 @@ private theorem tameSymbolCoeff_eq_finsum_ordAt {x : X} (hx2 : coheight x = 2) :
       (ringKrullDim_stalk_eq_two_of_coheight_eq_two hx2) j,
       fracTameSymbolOrderAt_canonical_eq_ord_tameSymbolAtCoheightOne
         (ringKrullDim_stalk_eq_two_of_coheight_eq_two hx2) (ℱ.componentHeightOnePrime j)
-        (ℱ.pointOfHeightOnePrime_componentHeightOnePrime j) (ℱ.coheight_componentPoint j.1)
-        (specializes_iff_mem_closure.mp j.2)]
+        (ℱ.pointOfHeightOnePrime_componentHeightOnePrime j) (ℱ.coheight_componentPoint j.val)
+        (specializes_iff_mem_closure.mp j.property)]
     rfl
   · rw [principalDivisorPushforward_eq]
     exact closedSubschemeCyclePushforward_eq_zero_of_not_specializes C p _ _ hi
@@ -747,8 +724,8 @@ private theorem finsum_ordAt_tameSymbolAtCoheightOne_eq_zero {x : X} (hx2 : cohe
     (hcoordL : ∀ y : X, y ⤳ x → IsCoordinateAt L y ℱ.sectionL a)
     (hcoordN : ∀ y : X, y ⤳ x → IsCoordinateAt N y ℱ.sectionN b) :
     ∑ᶠ j : {i : ℱ.Index // ℱ.componentPoint i ⤳ x},
-        ordAt (ℱ.componentPoint j.1) (specializes_iff_mem_closure.mp j.2)
-          (tameSymbolAtCoheightOne (ℱ.coheight_componentPoint j.1) (Units.mk0 a ha0)
+        ordAt (ℱ.componentPoint j.val) (specializes_iff_mem_closure.mp j.property)
+          (tameSymbolAtCoheightOne (ℱ.coheight_componentPoint j.val) (Units.mk0 a ha0)
             (Units.mk0 b hb0)) = 0 := by
   have hreci := ℱ.finsum_fracTameSymbolOrderAt_component_eq_zero hx2 hcoordL hcoordN
     (F := Units.map ((functionFieldEquivFractionRing x).toRingEquiv :
@@ -760,8 +737,8 @@ private theorem finsum_ordAt_tameSymbolAtCoheightOne_eq_zero {x : X} (hx2 : cohe
   refine finsum_congr fun j ↦ ?_
   exact (fracTameSymbolOrderAt_canonical_eq_ord_tameSymbolAtCoheightOne
     (ringKrullDim_stalk_eq_two_of_coheight_eq_two hx2) (ℱ.componentHeightOnePrime j)
-    (ℱ.pointOfHeightOnePrime_componentHeightOnePrime j) (ℱ.coheight_componentPoint j.1)
-    (specializes_iff_mem_closure.mp j.2) (Units.mk0 a ha0) (Units.mk0 b hb0)).symm
+    (ℱ.pointOfHeightOnePrime_componentHeightOnePrime j) (ℱ.coheight_componentPoint j.val)
+    (specializes_iff_mem_closure.mp j.property) (Units.mk0 a ha0) (Units.mk0 b hb0)).symm
 
 /-- **The two coefficients of the key formula agree at a codimension-two point.** -/
 private theorem leftCoeff_eq_tameSymbolCoeff {x : X} (hx2 : coheight x = 2) :
@@ -783,11 +760,11 @@ private theorem leftCoeff_eq_tameSymbolCoeff {x : X} (hx2 : coheight x = 2) :
     ℱ.tameSymbolCoeff_eq_finsum_ordAt C p hx2]
   -- the local identity at each member, and the reciprocity law of Stacks 0EAX
   rw [finsum_congr fun j ↦ ℱ.ordAt_tameSymbol_eq C p
-      (specializes_iff_mem_closure.mp j.2) hxVL htL ha0 ha hxVN htN hb0 hb]
+      (specializes_iff_mem_closure.mp j.property) hxVL htL ha0 ha hxVN htN hb0 hb]
   rw [finsum_add_distrib (Set.toFinite _) (Set.toFinite _),
     ℱ.finsum_ordAt_tameSymbolAtCoheightOne_eq_zero hx2 ha0 hb0 hcoordL hcoordN, add_zero]
-  exact finsum_congr fun j ↦ ℱ.componentDifference_toKeyFormulaData C p j.1
-    (pointClosurePoint (ℱ.componentPoint j.1) (specializes_iff_mem_closure.mp j.2))
+  exact finsum_congr fun j ↦ ℱ.componentDifference_toKeyFormulaData C p j.val
+    (pointClosurePoint (ℱ.componentPoint j.val) (specializes_iff_mem_closure.mp j.property))
 
 /-- **Stacks 0AYC for the situation of Stacks 0AYB.** The key formula holds for the cycle-level
 data of the sheaf-level situation: the difference of the two Chern-class cycles is the locally

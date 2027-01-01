@@ -53,11 +53,11 @@ sections.** On an affine open carrying local equations `e_1, …, e_N` for the d
 sections of `Fⁱ` are the local increasing filtration `Stacks.FittingFiltration.incr` of
 `Γ(ℱ, V)`, namely the multiples of `e_{i+1} ⋯ e_N`. -/
 theorem sectionsSubmodule_fittingIncr [F.IsQuasicoherent] {D : ℕ → X.IdealSheafData}
-    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.1)}
+    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.val)}
     (hlow : ∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)})
     (htop : ∀ j, N ≤ j → (D j).ideal V = ⊤) (i : ℕ) :
-    sectionsSubmodule (fittingIncr D F i) V.1
-      = Stacks.FittingFiltration.incr Γ(F, V.1) e N i := by
+    sectionsSubmodule (fittingIncr D F i) V.val
+      = Stacks.FittingFiltration.incr Γ(F, V.val) e N i := by
   refine Submodule.ext fun s => ?_
   rw [mem_sectionsSubmodule, mem_fittingIncr_iff F hD V hlow htop i s]
   exact ⟨fun ⟨t, ht⟩ => ⟨t, ht⟩, fun ⟨t, ht⟩ => ⟨t, ht⟩⟩
@@ -67,11 +67,11 @@ sections.** On an affine open carrying local equations `e_1, …, e_N` for the d
 sections of `F_{i+1}` are the local decreasing filtration `Stacks.FittingFiltration.decr` of
 `Γ(ℱ, V)`, namely the sections killed by `e_{i+1} ⋯ e_N`. -/
 theorem sectionsSubmodule_fittingDecr [F.IsQuasicoherent] {D : ℕ → X.IdealSheafData}
-    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.1)}
+    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.val)}
     (hlow : ∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)})
     (htop : ∀ j, N ≤ j → (D j).ideal V = ⊤) (i : ℕ) :
-    sectionsSubmodule (fittingDecr D F (i + 1)) V.1
-      = Stacks.FittingFiltration.decr Γ(F, V.1) e N (i + 1) := by
+    sectionsSubmodule (fittingDecr D F (i + 1)) V.val
+      = Stacks.FittingFiltration.decr Γ(F, V.val) e N (i + 1) := by
   refine Submodule.ext fun s => ?_
   rw [mem_sectionsSubmodule, mem_fittingDecr_iff F hD V hlow htop i s]
   exact ⟨fun h => h, fun h => h⟩

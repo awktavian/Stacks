@@ -225,17 +225,17 @@ variable {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 /-- The functor `𝒮_F ⥤ 𝒮_G` attached to a transformation `a : F ⟶ G` is faithful: morphisms of
 `𝒮_F` are determined by their image in the site, which the functor preserves. -/
 theorem faithful_homFunctor_associatedMap (a : F ⟶ G) :
-    (CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).1).Faithful :=
+    (CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).val).Faithful :=
   ⟨fun {_ _} f g h => fibredCategory_hom_ext f g <| map_eq_map_of_comp_eq
-    (CatFiberedInGroupoids.homFunctor_comp_p (Stack.associatedMap B S hS a).1) h⟩
+    (CatFiberedInGroupoids.homFunctor_comp_p (Stack.associatedMap B S hS a).val) h⟩
 
 /-- The functor `𝒮_F ⥤ 𝒮_G` attached to an injective transformation `a : F ⟶ G` is full: a
 morphism between the images of `(U, x)` and `(V, y)` over `f : U ⟶ V` says `a(x) = a(F(f)(y))`,
 hence `x = F(f)(y)`. -/
 theorem full_homFunctor_associatedMap (a : F ⟶ G) (ha : ∀ U, Function.Injective (a.app U)) :
-    (CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).1).Full := by
+    (CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).val).Full := by
   refine ⟨fun {x y} ψ => ?_⟩
-  let φ := CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).1
+  let φ := CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).val
   have hx := Stack.associatedMap_obj B S hS a x
   have hy := Stack.associatedMap_obj B S hS a y
   let ψ' : (⟨x.base, Discrete.mk (a.app (op x.base) x.fiber.as)⟩ :
@@ -249,7 +249,7 @@ theorem full_homFunctor_associatedMap (a : F ⟶ G) (ha : ∀ U, Function.Inject
   let f : x ⟶ y := ⟨ψ'.base, Discrete.eqToHom hfib⟩
   have key : eqToHom hx.symm ≫ φ.map f ≫ eqToHom hy = ψ' :=
     fibredCategory_hom_ext _ _ <| (map_eqToHom_comp_map_comp_eqToHom
-      (CatFiberedInGroupoids.homFunctor_comp_p (Stack.associatedMap B S hS a).1) hx hy rfl rfl
+      (CatFiberedInGroupoids.homFunctor_comp_p (Stack.associatedMap B S hS a).val) hx hy rfl rfl
         f).trans (by simp; rfl)
   refine ⟨f, ?_⟩
   rw [← eqToHom_comp_conj_comp_eqToHom hx hy (φ.map f), key]
@@ -285,7 +285,7 @@ theorem finiteDimensional_tangentSpaceArtinian_of_injective [IsLocallyNoetherian
         letI : Fact (IsPredeformationCategory (BasedCategory.ofFunctor
             (predeformationCategory iΛ ((Stack.fibredCategory B S hS F).val.p ⋙
               Over.post B.inclusion) x₀ hx₀).projection).p) := ⟨hD.predeformation⟩
-        letI : Fact (SchlessingerConditionS2 (CategoryOfElements.π (isomorphismClasses
+        letI : Fact (SchlessingerConditionS2 (Functor.Elements.π (isomorphismClasses
             (BasedCategory.ofFunctor (predeformationCategory iΛ
               ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) x₀
                 hx₀).projection)
@@ -308,9 +308,9 @@ theorem finiteDimensional_tangentSpaceArtinian_of_injective [IsLocallyNoetherian
       𝒳 := Stack.algebraicSpaceStack.{u, u} B S hS G hG
       locallyFiniteType :=
         Stack.isLocallyOfFiniteType_structureMorphism_algebraicSpaceStack B S hS G hG hGft }
-  let φ := CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).1
+  let φ := CatFiberedInGroupoids.homFunctor (Stack.associatedMap B S hS a).val
   have hφ : φ ⋙ qG = qF := congrArg (fun H => H ⋙ Over.post B.inclusion)
-    (CatFiberedInGroupoids.homFunctor_comp_p (Stack.associatedMap B S hS a).1)
+    (CatFiberedInGroupoids.homFunctor_comp_p (Stack.associatedMap B S hS a).val)
   have := full_homFunctor_associatedMap a ha
   have := faithful_homFunctor_associatedMap a
   let T := mapPredeformationCategory iΛ qF qG φ hφ x₀ hx₀
@@ -321,7 +321,7 @@ theorem finiteDimensional_tangentSpaceArtinian_of_injective [IsLocallyNoetherian
     inferInstance (φ.obj x₀) y₀ ⟨hLFT, hQC⟩
   let : Fact (IsPredeformationCategory (BasedCategory.ofFunctor Cy.projection).p) :=
     ⟨hDG.predeformation⟩
-  let : Fact (SchlessingerConditionS2 (CategoryOfElements.π (isomorphismClasses
+  let : Fact (SchlessingerConditionS2 (Functor.Elements.π (isomorphismClasses
       (BasedCategory.ofFunctor Cy.projection) hDG.predeformation.cofibered))) :=
     ⟨tangentConditionS2 hDG⟩
   have hTG' : FiniteDimensional k ↥(tangentModuleAt (BasedCategory.ofFunctor Cy.projection) hDG
@@ -369,7 +369,7 @@ theorem isAlgebraicSpace_of_injective_of_artinAxioms [IsLocallyNoetherian S]
         (hx : ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion).obj x = U)
         (u₀ : U.left), IsFiniteTypePoint u₀ →
         IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u₀ x hx →
-        ∃ W : U.left.Opens, u₀ ∈ W.1 ∧ ∀ u : U.left, u ∈ W.1 → IsFiniteTypePoint u →
+        ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧ ∀ u : U.left, u ∈ W.carrier → IsFiniteTypePoint u →
           IsVersalAt U ((Stack.fibredCategory B S hS F).val.p ⋙ Over.post B.inclusion) u x hx)
     (hGring : ∀ s : S, IsFiniteTypePoint s → IsGRing (S.presheaf.stalk s))
     (hG : IsAlgebraicSpace B S hS G)

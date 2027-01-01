@@ -121,13 +121,24 @@ three maps in the naturality square of the unit at the given quasi-isomorphism a
 isomorphisms, and so is the fourth, the localization of a quasi-isomorphism; the degreewise
 direct image is the remaining one. -/
 theorem quasiIso_etaleAbelianDirectImage_map_of_isIso_unit
-    {M N : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ} (g : M ⟶ N) (hg : QuasiIso g)
-    (hM : IsIso ((etaleAbelianDerivedDirectImageUnit.{u, r} f).app
+    {M N : CochainComplex (EtaleAbelianSheaves.{u, r} X) ℤ} (g : M ⟶ N)
+    (hg : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      QuasiIso g)
+    (hM : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+      IsIso ((etaleAbelianDerivedDirectImageUnit.{u, r} f).app
       ((HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (ComplexShape.up ℤ)).obj M)))
-    (hN : IsIso ((etaleAbelianDerivedDirectImageUnit.{u, r} f).app
+    (hN : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+      IsIso ((etaleAbelianDerivedDirectImageUnit.{u, r} f).app
       ((HomotopyCategory.quotient (EtaleAbelianSheaves.{u, r} X) (ComplexShape.up ℤ)).obj N))) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
     QuasiIso (((etaleAbelianDirectImage.{u, r} f).mapHomologicalComplex
-      (ComplexShape.up ℤ)).map g) := by
+      (ComplexShape.up ℤ)).map g) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  by
   have := hg
   have := hM
   have := hN
@@ -170,7 +181,10 @@ theorem isIso_etaleModuleDerivedDirectImageUnboundedUnit_app_restrictScalars
     (I : CochainComplex (EtaleModules.{u, r} Λ₂ X) ℤ) (hI : I.IsKInjective) :
     IsIso ((etaleModuleDerivedDirectImageUnboundedUnit.{u, r} Λ₁ f).app
       (((etaleModuleRestrictScalarsUniv.{u, r} φ X).mapHomologicalComplex
-        (ComplexShape.up ℤ)).obj I)) := by
+        (ComplexShape.up ℤ)).obj I)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  by
   have := hI
   obtain ⟨NR⟩ := Stacks.Injectives.FunctorialEnlargement.exists_functorial_quasiIso_isKInjective
     (EtaleModules.{u, r} Λ₁ X)
@@ -182,7 +196,7 @@ theorem isIso_etaleModuleDerivedDirectImageUnboundedUnit_app_restrictScalars
     DerivedCategory.Q _ _
     (Stacks.Injectives.KInjectiveResolution.invertsQuasiIso_mapHomologicalComplex_comp_Q
       (etaleModuleDirectImage.{u, r} Λ₁ f)) (NR.inclusion.app Z) hJ hq ?_
-  show IsIso (DerivedCategory.Q.map
+  change IsIso (DerivedCategory.Q.map
     (((etaleModuleDirectImage.{u, r} Λ₁ f).mapHomologicalComplex (ComplexShape.up ℤ)).map
       (NR.inclusion.app Z)))
   rw [DerivedCategory.isIso_Q_map_iff_quasiIso]

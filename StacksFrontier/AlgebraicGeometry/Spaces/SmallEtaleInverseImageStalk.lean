@@ -69,7 +69,7 @@ private def representedSpace (t : BigFppfOver B S hS) : AlgebraicSpaces B S hS :
 /-- A section of an algebraic space over an object `t` of the big fppf site is a morphism of
 algebraic spaces out of the one `t` represents. -/
 private def representedSpaceHom (t : BigFppfOver B S hS) (Z : AlgebraicSpaces B S hS) :
-    Z.1.obj (Opposite.op t) ≃ (representedSpace B S hS t ⟶ Z) where
+    Z.obj.obj (Opposite.op t) ≃ (representedSpace B S hS t ⟶ Z) where
   toFun a := ObjectProperty.homMk (yonedaEquiv.symm a)
   invFun g := yonedaEquiv g.hom
   left_inv a := yonedaEquiv.apply_symm_apply a
@@ -80,19 +80,19 @@ private def representedSpaceHom (t : BigFppfOver B S hS) (Z : AlgebraicSpaces B 
 /-- The identification of sections with morphisms is natural: the image of a section under a
 morphism of algebraic spaces corresponds to the composite. -/
 private theorem representedSpaceHom_comp (t : BigFppfOver B S hS)
-    {Z W : AlgebraicSpaces B S hS} (g : Z ⟶ W) (a : Z.1.obj (Opposite.op t)) :
+    {Z W : AlgebraicSpaces B S hS} (g : Z ⟶ W) (a : Z.obj.obj (Opposite.op t)) :
     representedSpaceHom B S hS t W (g.hom.app (Opposite.op t) a) =
       representedSpaceHom B S hS t Z a ≫ g := by
   apply ObjectProperty.hom_ext
-  show yonedaEquiv.symm (g.hom.app (Opposite.op t) a) = yonedaEquiv.symm a ≫ g.hom
+  change yonedaEquiv.symm (g.hom.app (Opposite.op t) a) = yonedaEquiv.symm a ≫ g.hom
   apply yonedaEquiv.injective
   rw [Equiv.apply_symm_apply, yonedaEquiv_comp, Equiv.apply_symm_apply]
 
 /-- Two composites of sections with morphisms of algebraic spaces agree exactly when the
 corresponding sections agree. -/
 private theorem representedSpaceHom_comp_eq_comp_iff (t : BigFppfOver B S hS)
-    {Z Z' W : AlgebraicSpaces B S hS} (g : Z ⟶ W) (g' : Z' ⟶ W) (a : Z.1.obj (Opposite.op t))
-    (a' : Z'.1.obj (Opposite.op t)) :
+    {Z Z' W : AlgebraicSpaces B S hS} (g : Z ⟶ W) (g' : Z' ⟶ W) (a : Z.obj.obj (Opposite.op t))
+    (a' : Z'.obj.obj (Opposite.op t)) :
     representedSpaceHom B S hS t Z a ≫ g = representedSpaceHom B S hS t Z' a' ≫ g' ↔
       g.hom.app (Opposite.op t) a = g'.hom.app (Opposite.op t) a' := by
   rw [← representedSpaceHom_comp, ← representedSpaceHom_comp, Equiv.apply_eq_iff_eq]
@@ -102,22 +102,22 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- Base change of algebraic spaces étale over `Y` along `f : X ⟶ Y` takes a lift of a geometric
 point `x` of `X` into the base change of `V` to a lift of the image of `x` into `V`, by composing
 with the cartesian projection. -/
-def spacesBaseChangeFiberMap (f : X ⟶ Y) (x : GeometricPoint B S hS X.1) :
+def spacesBaseChangeFiberMap (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj) :
     (spacesBaseChange B S hS f).functor ⋙ spacesGeometricFiber x ⟶
       spacesGeometricFiber (geometricPointMap f.hom x) where
   app V := TypeCat.ofHom fun a =>
     ⟨((spacesBaseChange B S hS f).projection.app V).hom.app
-      (Opposite.op x.val.siteObject) a.1, by
-      have hw := congrArg (fun k => k.hom.app (Opposite.op x.val.siteObject) a.1)
+      (Opposite.op x.val.siteObject) a.val, by
+      have hw := congrArg (fun k => k.hom.app (Opposite.op x.val.siteObject) a.val)
         ((spacesBaseChange B S hS f).isPullback V).w
-      exact hw.trans (congrArg (f.hom.app (Opposite.op x.val.siteObject)) a.2)⟩
+      exact hw.trans (congrArg (f.hom.app (Opposite.op x.val.siteObject)) a.property)⟩
   naturality {V W} g := by
     ext a
-    exact Subtype.ext <| congrArg (fun k => k.hom.app (Opposite.op x.val.siteObject) a.1)
+    exact Subtype.ext <| congrArg (fun k => k.hom.app (Opposite.op x.val.siteObject) a.val)
       ((spacesBaseChange B S hS f).projection.naturality g)
 
 /-- The map on lifts induced by base change is bijective. -/
-theorem spacesBaseChangeFiberMap_bijective (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+theorem spacesBaseChangeFiberMap_bijective (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
     (V : SpacesEtale B S hS Y) :
     Function.Bijective ((spacesBaseChangeFiberMap B S hS f x).app V) := by
   have hp := (spacesBaseChange B S hS f).isPullback V
@@ -130,11 +130,11 @@ theorem spacesBaseChangeFiberMap_bijective (f : X ⟶ Y) (x : GeometricPoint B S
     · exact (representedSpaceHom_comp_eq_comp_iff B S hS _ _ _ _ _).2 (ha.trans hb.symm)
   · rintro ⟨b, hb⟩
     have h : representedSpaceHom B S hS x.val.siteObject
-          ((SpacesEtale.toSpaces B S hS Y).obj V) b ≫ V.1.hom =
+          ((SpacesEtale.toSpaces B S hS Y).obj V) b ≫ V.obj.hom =
         representedSpaceHom B S hS x.val.siteObject X x.val.value ≫ f :=
       (representedSpaceHom_comp_eq_comp_iff B S hS _ _ _ _ _).2 hb
     obtain ⟨a, ha⟩ : ∃ a : ((SpacesEtale.toSpaces B S hS X).obj
-        ((spacesBaseChange B S hS f).functor.obj V)).1.obj (Opposite.op x.val.siteObject),
+        ((spacesBaseChange B S hS f).functor.obj V)).obj.obj (Opposite.op x.val.siteObject),
         representedSpaceHom B S hS x.val.siteObject
             ((SpacesEtale.toSpaces B S hS X).obj
               ((spacesBaseChange B S hS f).functor.obj V)) a =
@@ -143,8 +143,8 @@ theorem spacesBaseChangeFiberMap_bijective (f : X ⟶ Y) (x : GeometricPoint B S
     refine ⟨⟨a, ?_⟩, Subtype.ext ?_⟩
     · apply (representedSpaceHom B S hS x.val.siteObject X).injective
       exact (representedSpaceHom_comp B S hS x.val.siteObject
-          ((spacesBaseChange B S hS f).functor.obj V).1.hom a).trans
-        ((congrArg (fun k => k ≫ ((spacesBaseChange B S hS f).functor.obj V).1.hom) ha).trans
+          ((spacesBaseChange B S hS f).functor.obj V).obj.hom a).trans
+        ((congrArg (fun k => k ≫ ((spacesBaseChange B S hS f).functor.obj V).obj.hom) ha).trans
           (hp.lift_snd _ _ h))
     · apply (representedSpaceHom B S hS x.val.siteObject
         ((SpacesEtale.toSpaces B S hS Y).obj V)).injective
@@ -155,7 +155,7 @@ theorem spacesBaseChangeFiberMap_bijective (f : X ⟶ Y) (x : GeometricPoint B S
 
 /-- The fibre functor of a geometric point of `X` on the spaces-étale site, composed with base
 change along `f`, is the fibre functor of the image geometric point of `Y`. -/
-def spacesBaseChangeFiberIso (f : X ⟶ Y) (x : GeometricPoint B S hS X.1) :
+def spacesBaseChangeFiberIso (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj) :
     (spacesBaseChange B S hS f).functor ⋙ spacesGeometricFiber x ≅
       spacesGeometricFiber (geometricPointMap f.hom x) :=
   haveI (V : SpacesEtale B S hS Y) : IsIso ((spacesBaseChangeFiberMap B S hS f x).app V) :=
@@ -167,47 +167,47 @@ def spacesBaseChangeFiberIso (f : X ⟶ Y) (x : GeometricPoint B S hS X.1) :
 restriction along the comparison functor of Stacks 03G1, that is, the geometric stalk of Stacks
 04JY on the small étale site. -/
 def spacesEtaleSitePointSheafFiberIso (Z : AlgebraicSpaces B S hS)
-    (z : GeometricPoint B S hS Z.1) :
+    (z : GeometricPoint B S hS Z.obj) :
     (spacesEtaleSitePoint z).sheafFiber (A := Type (u + 1)) ≅
       (comparisonFunctor B S hS Z).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z) ⋙
-        (etaleSitePoint B S hS Z.1 z Z.2).sheafFiber :=
+          (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z) ⋙
+        (etaleSitePoint B S hS Z.obj z Z.property).sheafFiber :=
   let cZ := comparisonFunctor B S hS Z
   let ePresheaf : (spacesEtaleSitePoint z).presheafFiber (A := Type (u + 1)) ≅
-      (Functor.whiskeringLeft (SmallEtale B S hS Z.1)ᵒᵖ (SpacesEtale B S hS Z)ᵒᵖ
+      (Functor.whiskeringLeft (SmallEtale B S hS Z.obj)ᵒᵖ (SpacesEtale B S hS Z)ᵒᵖ
           (Type (u + 1))).obj cZ.op ⋙
-        (etaleSitePoint B S hS Z.1 z Z.2).presheafFiber :=
+        (etaleSitePoint B S hS Z.obj z Z.property).presheafFiber :=
     spacesEtaleSitePointStalkIso z ≪≫ (stalkSpacesEtaleIso z).symm ≪≫
-      Functor.isoWhiskerLeft _ (etaleSitePointStalkIso B S hS Z.1 z Z.2).symm
+      Functor.isoWhiskerLeft _ (etaleSitePointStalkIso B S hS Z.obj z Z.property).symm
   Functor.isoWhiskerLeft (sheafToPresheaf (SpacesEtale.topology B S hS Z) (Type (u + 1)))
       ePresheaf ≪≫
     (Functor.associator ..).symm ≪≫
     Functor.isoWhiskerRight (cZ.sheafPushforwardContinuousCompSheafToPresheafIso (Type (u + 1))
-      (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).symm _ ≪≫
+      (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).symm _ ≪≫
     Functor.associator ..
 
 /-- **Stacks 04K2, part (4).** For a morphism `f : X ⟶ Y` of algebraic spaces over `S` and a
 geometric point `x` of `X`, the stalk at `x` of the small étale inverse image of a sheaf on `Y`
 is the stalk of that sheaf at the image geometric point `f ∘ x`, naturally in the sheaf. -/
 @[stacks 04K2 "stalk_pullback"]
-def smallEtaleInverseImageStalkIso (f : X ⟶ Y) (x : GeometricPoint B S hS X.1) :
+def smallEtaleInverseImageStalkIso (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj) :
     (smallToposMorphism B S hS f).inverseImage ⋙
-        sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⋙ stalkSetFunctor x ≅
-      sheafToPresheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)) ⋙
+        sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⋙ stalkSetFunctor x ≅
+      sheafToPresheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)) ⋙
         stalkSetFunctor (geometricPointMap f.hom x) := by
   let A := Type (u + 1)
   let KX := SpacesEtale.topology B S hS X
   let KY := SpacesEtale.topology B S hS Y
   let u := (spacesBaseChange B S hS f).functor
   let y := geometricPointMap f.hom x
-  let q := etaleSitePoint B S hS X.1 x X.2
-  let p := etaleSitePoint B S hS Y.1 y Y.2
+  let q := etaleSitePoint B S hS X.obj x X.property
+  let p := etaleSitePoint B S hS Y.obj y Y.property
   let Px := spacesEtaleSitePoint x
   let Py := spacesEtaleSitePoint y
   let cXstar := (comparisonFunctor B S hS X).sheafPushforwardContinuous A
-    (SmallEtale.topology B S hS X.1) KX
+    (SmallEtale.topology B S hS X.obj) KX
   let cYstar := (comparisonFunctor B S hS Y).sheafPushforwardContinuous A
-    (SmallEtale.topology B S hS Y.1) KY
+    (SmallEtale.topology B S hS Y.obj) KY
   haveI : PreservesLimitsOfShape (Discrete PEmpty.{1}) u :=
     Functor.preservesLimitsOfShape_pempty_of_isTerminal u
       (SpacesEtale.isTerminal_idObj B S hS Y)
@@ -260,11 +260,11 @@ def smallEtaleInverseImageStalkIso (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
     (conjugateIsoEquiv ((smallToposMorphism B S hS f).adj.comp q.skyscraperSheafAdjunction)
       p.skyscraperSheafAdjunction).symm eSky
   exact Functor.isoWhiskerLeft (smallToposMorphism B S hS f).inverseImage
-      (Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS X.1) A)
-        (etaleSitePointStalkIso B S hS X.1 x X.2).symm) ≪≫
+      (Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS X.obj) A)
+        (etaleSitePointStalkIso B S hS X.obj x X.property).symm) ≪≫
     eStalk.symm ≪≫
-    Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS Y.1) A)
-      (etaleSitePointStalkIso B S hS Y.1 y Y.2)
+    Functor.isoWhiskerLeft (sheafToPresheaf (SmallEtale.topology B S hS Y.obj) A)
+      (etaleSitePointStalkIso B S hS Y.obj y Y.property)
 
 end AlgebraicGeometry.Space
 

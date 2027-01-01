@@ -104,10 +104,10 @@ def IsUnion (𝒳 : AlgebraicStacks.{u, w} B S hS) {I : Type*} (𝒰 : I → Ope
     (P : ObjectProperty 𝒳.val.val.obj) : Prop :=
   haveI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   (∀ i, (𝒰 i).property ≤ P) ∧
-    ∀ (T : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber T), P x.1 →
+    ∀ (T : BigFppfOver B S hS) (x : 𝒳.val.val.p.Fiber T), P x.val →
       ∃ R ∈ BigFppfOver.topology B S hS T,
         ∀ ⦃V : BigFppfOver B S hS⦄ (f : V ⟶ T), R.arrows f →
-          ∃ i, (𝒰 i).property (Functor.pullbackFiber 𝒳.val.val.p x f).1
+          ∃ i, (𝒰 i).property (Functor.pullbackFiber 𝒳.val.val.p x f).val
 
 /-- An open substack whose objects are the union of a family of open substacks contains every
 open substack with the same two properties: the objects of the latter lie locally in members of
@@ -234,14 +234,14 @@ theorem isUnion_iUnion {𝒳 : AlgebraicStacks.{u, w} B S hS} {I : Type*}
   · intro t
     have hc := B.residueField_spec_contains T.left.property t
     let r := Space.residueFieldMap B S hS T t hc
-    let T' : BigFppfOver B T.left.1 T.left.2 := Over.mk r.left
+    let T' : BigFppfOver B T.left.obj T.left.property := Over.mk r.left
     let p₀ : FieldValuedPoint B S hS 𝒳.val.val :=
-      { carrier := T.left.1.residueField t
+      { carrier := T.left.obj.residueField t
         base := (Over.map T.hom).obj T'
         isSpec := Iso.refl _
         obj := y.obj T'
         «over» := Functor.congr_obj hy T' }
-    have hφ : Nonempty (p₀.obj ⟶ x.1) :=
+    have hφ : Nonempty (p₀.obj ⟶ x.val) :=
       ⟨(Functor.TwoYoneda.chosenLift 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids T x
         ((Over.iteratedSliceBackward T).obj T')).φ⟩
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 (hx p₀ hφ)
@@ -253,8 +253,8 @@ theorem isUnion_iUnion {𝒳 : AlgebraicStacks.{u, w} B S hS} {I : Type*}
       rwa [hqp]
     obtain ⟨k⟩ := (hVy i T').2 hT'
     have hk : k.left ≫ (V i).hom = r.left := Over.w k
-    have ht : t ∈ Set.range (T.left.1.fromSpecResidueField t) :=
-      ⟨IsLocalRing.closedPoint _, T.left.1.fromSpecResidueField_apply t _⟩
+    have ht : t ∈ Set.range (T.left.obj.fromSpecResidueField t) :=
+      ⟨IsLocalRing.closedPoint _, T.left.obj.fromSpecResidueField_apply t _⟩
     change t ∈ Set.range r.left.hom at ht
     rw [← hk] at ht
     obtain ⟨z, hz⟩ := ht
@@ -263,7 +263,7 @@ theorem isUnion_iUnion {𝒳 : AlgebraicStacks.{u, w} B S hS} {I : Type*}
     refine ⟨i, ?_⟩
     rw [property_eq_pointsInProperty (𝒰 i)]
     let f' := g ≫ (Over.homMk (V i).hom : (Over.map T.hom).obj (V i) ⟶ T)
-    let T'' : BigFppfOver B T.left.1 T.left.2 := Over.mk f'.left
+    let T'' : BigFppfOver B T.left.obj T.left.property := Over.mk f'.left
     have hT'' := (hVy i T'').1 ⟨Over.homMk g.left⟩
     let c := Functor.TwoYoneda.chosenLift 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids T x
       ((Over.iteratedSliceBackward T).obj T'')
@@ -273,10 +273,10 @@ theorem isUnion_iUnion {𝒳 : AlgebraicStacks.{u, w} B S hS} {I : Type*}
       Over.OverMorphism.ext (Category.id_comp f'.left).symm
     have hc : 𝒳.val.val.p.IsStronglyCartesian ((Over.iteratedSliceBackward T).obj T'').hom c.φ :=
       c.isStronglyCartesian
-    let a : (Functor.pullbackFiber 𝒳.val.val.p x f').1 ⟶ c.y :=
+    let a : (Functor.pullbackFiber 𝒳.val.val.p x f').val ⟶ c.y :=
       @Functor.IsStronglyCartesian.map _ _ _ _ 𝒳.val.val.p _ _ _ _
         ((Over.iteratedSliceBackward T).obj T'').hom c.φ hc _ _ _ _ hm
-        (Functor.IsPreFibered.pullbackMap x.2 f') _
+        (Functor.IsPreFibered.pullbackMap x.property f') _
     exact pointsInProperty_of_hom hT'' a
 
 /-- **Stacks 05UQ.** Let `𝒳` be an algebraic stack and `𝒳ᵢ ⊆ 𝒳`, `i ∈ I`, a collection of open

@@ -79,29 +79,29 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 
 /-- **The finite-support direct image is additive.** -/
 public theorem finiteSupportPushforward_additive :
-    (finiteSupportPushforward.{u, v} B f hsmall).1.Additive := by
+    (finiteSupportPushforward.{u, v} B f hsmall).val.Additive := by
   refine ⟨fun {F G φ ψ} => NatTrans.ext (funext fun V => ?_)⟩
-  have spec := (finiteSupportPushforward.{u, v} B f hsmall).2
+  have spec := (finiteSupportPushforward.{u, v} B f hsmall).property
   let := hsmall V.unop
   have key :
       eqToHom (spec.obj_eq F V.unop).symm ≫
-          ((finiteSupportPushforward.{u, v} B f hsmall).1.map (φ + ψ)).app (op V.unop) ≫
+          ((finiteSupportPushforward.{u, v} B f hsmall).val.map (φ + ψ)).app (op V.unop) ≫
             eqToHom (spec.obj_eq G V.unop) =
         eqToHom (spec.obj_eq F V.unop).symm ≫
-          (((finiteSupportPushforward.{u, v} B f hsmall).1.map φ).app (op V.unop) +
-            ((finiteSupportPushforward.{u, v} B f hsmall).1.map ψ).app (op V.unop)) ≫
+          (((finiteSupportPushforward.{u, v} B f hsmall).val.map φ).app (op V.unop) +
+            ((finiteSupportPushforward.{u, v} B f hsmall).val.map ψ).app (op V.unop)) ≫
             eqToHom (spec.obj_eq G V.unop) := by
     refine colimit.hom_ext fun E => ?_
     rw [spec.map_sheaf (φ + ψ) V.unop E, Preadditive.add_comp, Preadditive.comp_add,
       Preadditive.comp_add, spec.map_sheaf φ V.unop E, spec.map_sheaf ψ V.unop E]
     have hadd :
         AddCommGrpCat.ofHom (supportedSectionsSheafMap B X.obj X.property (φ + ψ)
-            (baseChange B f V.unop) E.1 (finiteSupport_isLocallyClosed B f V.unop E)) =
+            (baseChange B f V.unop) E.val (finiteSupport_isLocallyClosed B f V.unop E)) =
           AddCommGrpCat.ofHom (supportedSectionsSheafMap B X.obj X.property φ
-              (baseChange B f V.unop) E.1 (finiteSupport_isLocallyClosed B f V.unop E)) +
+              (baseChange B f V.unop) E.val (finiteSupport_isLocallyClosed B f V.unop E)) +
             AddCommGrpCat.ofHom (supportedSectionsSheafMap B X.obj X.property ψ
-              (baseChange B f V.unop) E.1 (finiteSupport_isLocallyClosed B f V.unop E)) := by
-      rw [supportedSectionsSheafMap_add B X.obj X.property φ ψ (baseChange B f V.unop) E.1
+              (baseChange B f V.unop) E.val (finiteSupport_isLocallyClosed B f V.unop E)) := by
+      rw [supportedSectionsSheafMap_add B X.obj X.property φ ψ (baseChange B f V.unop) E.val
         (finiteSupport_isLocallyClosed B f V.unop E)]
       rfl
     exact (congrArg (fun m => m ≫ colimit.ι (finiteSupportDiagram B f G V.unop) E) hadd).trans
@@ -125,14 +125,14 @@ public def modFiniteSupportPresheaf :
   letI := finiteSupportPushforward_additive.{u, max (u + 1) v r} B f (fun _ => inferInstance)
   Stacks.ModuleCatLift.presheafLift.{max (u + 1) v r, r, _, _, _, _} Λ
     (SmallEtale.topology B X.obj X.property)
-    (finiteSupportPushforward.{u, max (u + 1) v r} B f (fun _ => inferInstance)).1
+    (finiteSupportPushforward.{u, max (u + 1) v r} B f (fun _ => inferInstance)).val
 
 /-- **The `Λ`-linear finite-support direct image lifts `f_{p!}`.** Forgetting the `Λ`-module
 structure gives the `f_{p!}` of Stacks 0F6M on the underlying abelian sheaf, on the nose. -/
 public theorem modFiniteSupportPresheaf_obj_comp_forget₂ (F : ModuleSheaf.{u, v, r} B X Λ) :
     (modFiniteSupportPresheaf.{u, v, r} B Λ f).obj F ⋙
         forget₂ (ModuleCat.{max (u + 1) v r} Λ) AddCommGrpCat.{max (u + 1) v r} =
-      (finiteSupportPushforward.{u, max (u + 1) v r} B f (fun _ => inferInstance)).1.obj
+      (finiteSupportPushforward.{u, max (u + 1) v r} B f (fun _ => inferInstance)).val.obj
         ((forgetModuleSheaf.{u, v, r} B X Λ).obj F) :=
   rfl
 
@@ -141,9 +141,9 @@ image under `f_{p!}` of multiplication by that scalar. -/
 public theorem modFiniteSupportPresheaf_obj_smul (F : ModuleSheaf.{u, v, r} B X Λ)
     (V : (SmallEtale B Y.obj Y.property)ᵒᵖ) (a : Λ) :
     (((modFiniteSupportPresheaf.{u, v, r} B Λ f).obj F).obj V).smul a =
-      ((finiteSupportPushforward.{u, max (u + 1) v r} B f (fun _ => inferInstance)).1.map
+      End.of (((finiteSupportPushforward.{u, max (u + 1) v r} B f (fun _ => inferInstance)).val.map
         (Stacks.ModuleCatLift.sheafScalarEnd Λ
-          (SmallEtale.topology B X.obj X.property) F a)).app V :=
+          (SmallEtale.topology B X.obj X.property) F a).asHom).app V) :=
   rfl
 
 end ModuleLift

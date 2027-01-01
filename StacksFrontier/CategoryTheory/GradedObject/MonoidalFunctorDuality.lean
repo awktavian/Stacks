@@ -136,7 +136,7 @@ theorem bijective_gradedMul_right {T : D} {s : ℤ}
   have hμ : Function.Bijective ((LaxMonoidal.μ G X T) n).hom :=
     ((Pi.isoApp (Monoidal.μIso G X T) n).toLinearEquiv).bijective
   let ee : F ≃ₗ[F] G.obj T s := LinearEquiv.ofBijective (LinearMap.toSpanSingleton F _ e)
-    ⟨fun a b hab ↦ smul_left_injective F he hab, (finrank_eq_one_iff_of_nonzero' e he).1 hrank⟩
+    ⟨fun a b hab ↦ smul_left_injective F he hab, (finrank_eq_one_iff_of_ne_zero' e he).1 hrank⟩
   let te : G.obj X p ≃ₗ[F] G.obj X p ⊗[F] G.obj T s :=
     (TensorProduct.rid F _).symm.trans (TensorProduct.congr (LinearEquiv.refl F _) ee)
   have hte : ∀ x, te x = x ⊗ₜ[F] e := fun x ↦ by

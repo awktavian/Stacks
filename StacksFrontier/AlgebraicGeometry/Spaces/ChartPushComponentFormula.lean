@@ -81,7 +81,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The sections identification of the direct-image spelling of the chart restriction is the
 transport along `AlgebraicGeometry.Space.chartPush_obj`. -/
-theorem chartPushEquiv_eq_eqToHom_apply (A : SmallEtale B S hS X.1)
+theorem chartPushEquiv_eq_eqToHom_apply (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) (w : (chartPush B S hS X M A).val.obj (op V)) :
     chartPushEquiv B S hS X M A V w = (eqToHom (chartPush_obj B S hS X M A V)).hom w :=
   Stacks.ModuleCat.eqToIso_toLinearEquiv_apply (chartPush_obj B S hS X M A V) w
@@ -94,7 +94,7 @@ The target sheaf of modules, the equality and the two sections identifications a
 source spelling of the chart restriction is written out, because it is what the chart data
 determines and leaving it a variable makes the instantiation pay for the definitional collapse of
 the fourfold pushforward. -/
-theorem eqToHom_chartPush_obj_eqToIso_hom_val_app_apply (A : SmallEtale B S hS X.1)
+theorem eqToHom_chartPush_obj_eqToIso_hom_val_app_apply (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens)
     {P : SheafOfModules.{u} (chartScheme A).ringCatSheaf}
     (h : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -119,7 +119,7 @@ theorem eqToHom_chartPush_obj_eqToIso_hom_val_app_apply (A : SmallEtale B S hS X
 
 /-- **The chart sections identification is the sections identification of the direct-image
 spelling, read through the pinned equality of the two spellings of the chart restriction.** -/
-theorem chartPushEquiv_eqToIso_apply (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
+theorem chartPushEquiv_eqToIso_apply (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens)
     (z : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
         (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
           (chartSchemeEtaleModule B S hS X M hM A)).val.obj (op V)) :
@@ -142,7 +142,7 @@ section.  The second factor is a variable: with it written out, matching the com
 `AlgebraicGeometry.Space.restrictModule_chartSchemeEtaleModule_eq_chartPush` and the heartbeat
 budget is gone. -/
 theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_comp_val_app_apply
-    (A : SmallEtale B S hS X.1) (V : (chartScheme A).Opens)
+    (A : SmallEtale B S hS X.obj) (V : (chartScheme A).Opens)
     (b : ((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
           (chartScheme A) (chartFppfObject B S hS X A).left.property).obj
             (chartSchemeEtaleModule B S hS X M hM A) :
@@ -156,7 +156,7 @@ theorem chartSchemeModuleIsoRestrictModuleSheaf_hom_comp_val_app_apply
 
 /-- The component of `AlgebraicGeometry.Space.chartSchemeModuleIsoChartPush` on a section, split
 into its two pinned factors. -/
-theorem chartSchemeModuleIsoChartPush_hom_val_app_apply (A : SmallEtale B S hS X.1)
+theorem chartSchemeModuleIsoChartPush_hom_val_app_apply (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     ((chartSchemeModuleIsoChartPush B S hS X M hM A).hom.val.app (op V)).hom x =
       ((eqToIso (restrictModule_chartSchemeEtaleModule_eq_chartPush
@@ -180,7 +180,7 @@ section of the chosen spelling through
 direct-image spelling is reading it through
 `AlgebraicGeometry.Space.chartSchemeModuleIsoRestrictModule` and the chart sections
 identification. -/
-theorem chartPushEquiv_chartSchemeModuleIsoChartPush_apply (A : SmallEtale B S hS X.1)
+theorem chartPushEquiv_chartSchemeModuleIsoChartPush_apply (A : SmallEtale B S hS X.obj)
     (V : (chartScheme A).Opens) (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     chartPushEquiv B S hS X M A V
         (((chartSchemeModuleIsoChartPush B S hS X M hM A).hom.val.app (op V)).hom x) =
@@ -197,7 +197,7 @@ theorem chartPushEquiv_chartSchemeModuleIsoChartPush_apply (A : SmallEtale B S h
 direct-image spelling.**  This is
 `AlgebraicGeometry.Space.chartSectionsLinearEquiv_chartSchemeModuleHomEquiv_apply` with both
 sections identifications respelled through `AlgebraicGeometry.Space.chartPushEquiv`. -/
-theorem chartPushEquiv_chartSchemeModuleHomEquiv_apply (A : SmallEtale B S hS X.1)
+theorem chartPushEquiv_chartSchemeModuleHomEquiv_apply (A : SmallEtale B S hS X.obj)
     (α : M.over A ⟶ N.over A) (V : (chartScheme A).Opens)
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :
     chartPushEquiv B S hS X N A V
@@ -215,7 +215,7 @@ theorem chartPushEquiv_chartSchemeModuleHomEquiv_apply (A : SmallEtale B S hS X.
 /-- **The component formula at the direct-image spelling, read backwards.**  This is
 `AlgebraicGeometry.Space.chartSectionsLinearEquiv_chartSchemeModuleHomEquiv_symm_apply` with both
 sections identifications respelled through `AlgebraicGeometry.Space.chartPushEquiv`. -/
-theorem chartPushEquiv_chartSchemeModuleHomEquiv_symm_apply (A : SmallEtale B S hS X.1)
+theorem chartPushEquiv_chartSchemeModuleHomEquiv_symm_apply (A : SmallEtale B S hS X.obj)
     (β : chartSchemeModule B S hS X M hM A ⟶ chartSchemeModule B S hS X N hN A)
     (V : (chartScheme A).Opens)
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op V)) :

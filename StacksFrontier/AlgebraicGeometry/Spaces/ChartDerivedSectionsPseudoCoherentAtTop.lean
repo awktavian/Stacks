@@ -65,9 +65,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 -- The data of the small étale ringed site of an algebraic space, of its slices, and the
@@ -95,7 +92,7 @@ attribute [local instance] smallEtaleRingedSite_essentiallySmall
   hasDerivedCategoryStandard_spaceChartSections
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- **The restriction map of `𝒪_X` along an isomorphism of étale charts is a bijection.**  For an
 isomorphism `e : U' ≅ U` of étale scheme charts of `X`, the induced map
@@ -104,14 +101,14 @@ isomorphism `e : U' ≅ U` of étale scheme charts of `X`, the induced map
 The `CategoryTheory.IsIso` it is read off is supplied as `CategoryTheory.Iso.isIso_hom` of the
 image of `CategoryTheory.Iso.op e` under the structure sheaf rather than by instance search; see
 "How the restriction of scalars is absorbed" in the module documentation. -/
-theorem bijective_structureSheafMap_of_iso {U' : SmallEtale B S hS X.1} (e : U' ≅ U) :
+theorem bijective_structureSheafMap_of_iso {U' : SmallEtale B S hS X.obj} (e : U' ≅ U) :
     Function.Bijective
       (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map e.hom.op).hom) := by
+        (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map e.hom.op).hom) := by
   have : IsIso ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).obj.map e.hom.op) :=
+      (smallEtaleRingedSite B S hS X.obj X.property).O).obj.map e.hom.op) :=
     Iso.isIso_hom ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O).obj.mapIso (Iso.op e))
+      (smallEtaleRingedSite B S hS X.obj X.property).O).obj.mapIso (Iso.op e))
   exact ConcreteCategory.bijective_of_isIso _
 
 /-- **Derived sections over an étale chart are `m`-pseudo-coherent exactly when the derived chart
@@ -125,14 +122,14 @@ This is `AlgebraicGeometry.Space.derivedChartSectionsTransportAppIso` with its r
 scalars absorbed by `StacksDraft.PseudoCoherence.pseudoCoherent_iff_of_ringEquiv` at
 `RingEquiv.ofBijective` of `AlgebraicGeometry.Space.bijective_structureSheafMap_of_iso`. -/
 theorem isPseudoCoherentFrom_derivedChartSections_iff_chartTransportDerived
-    (Z : (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U)).C)
+    (Z : (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).C)
     (e : chartOfComparison B S hS X U Z ≅ U)
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
     (m : ℤ) :
     StacksDraft.PseudoCoherence.IsPseudoCoherentFrom
         ((Stacks.Cohomology.HypercohomologyEdge.derivedSections
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
             U).obj E) m ↔
       StacksDraft.PseudoCoherence.IsPseudoCoherentFrom
         ((chartTransportDerived B S hS X U Z).obj E) m :=
@@ -155,13 +152,13 @@ asks for **one** bounded-above complex of finite free modules, and
 `StacksDraft.PseudoCoherence.pseudoCoherent_iff_of_ringEquiv` supplies that clause itself, beside
 the fixed-degree one. -/
 theorem isPseudoCoherent_derivedChartSections_iff_chartTransportDerived
-    (Z : (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.1).obj U)).C)
+    (Z : (representedSchemeRingedSite B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).C)
     (e : chartOfComparison B S hS X U Z ≅ U)
     (E : DerivedCategory (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
         ((Stacks.Cohomology.HypercohomologyEdge.derivedSections
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
             U).obj E) ↔
       StacksDraft.PseudoCoherence.IsPseudoCoherent
         ((chartTransportDerived B S hS X U Z).obj E) :=
@@ -183,9 +180,9 @@ This is `AlgebraicGeometry.Space`
 at `Z = AlgebraicGeometry.Space.chartSchemeTopObject` and at
 `AlgebraicGeometry.Space.openChartOfComparisonTopIso`, applied and not re-elaborated. -/
 theorem isPseudoCoherentFrom_chartDerivedSections_iff_chartTransportTop
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (m : ℤ) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (m : ℤ) :
     @StacksDraft.PseudoCoherence.IsPseudoCoherentFrom _ _ (_)
-        (chartDerivedSections B S hS X.1 X.2 U E) m ↔
+        (chartDerivedSections B S hS X.obj X.property U E) m ↔
       StacksDraft.PseudoCoherence.IsPseudoCoherentFrom
         ((chartTransportDerived B S hS X U (chartSchemeTopObject B S hS X U)).obj E.obj) m :=
   isPseudoCoherentFrom_derivedChartSections_iff_chartTransportDerived B S hS X U
@@ -194,9 +191,9 @@ theorem isPseudoCoherentFrom_chartDerivedSections_iff_chartTransportTop
 /-- **The all-degrees companion of
 `AlgebraicGeometry.Space.isPseudoCoherentFrom_chartDerivedSections_iff_chartTransportTop`.** -/
 theorem isPseudoCoherent_chartDerivedSections_iff_chartTransportTop
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) :
     @StacksDraft.PseudoCoherence.IsPseudoCoherent _ _ (_)
-        (chartDerivedSections B S hS X.1 X.2 U E) ↔
+        (chartDerivedSections B S hS X.obj X.property U E) ↔
       StacksDraft.PseudoCoherence.IsPseudoCoherent
         ((chartTransportDerived B S hS X U (chartSchemeTopObject B S hS X U)).obj E.obj) :=
   isPseudoCoherent_derivedChartSections_iff_chartTransportDerived B S hS X U

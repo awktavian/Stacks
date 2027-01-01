@@ -165,27 +165,27 @@ public def realizationFiber :
 /-- The base of the realizing point of the fibre is the square-zero extension `k ⊕ V` of
 Stacks 06IB, on the nose. -/
 public lemma realizationFiber_base :
-    (realizationFiber (Λ := Λ) E).1.left.base = (squareZeroExtensionArtinian Λ k).obj W := rfl
+    (realizationFiber (Λ := Λ) E).val.left.base = (squareZeroExtensionArtinian Λ k).obj W := rfl
 
 /-- The flat algebra of the realizing point of the fibre is the middle ring of `E`. -/
 public lemma realizationFiber_fiber :
-    (realizationFiber (Λ := Λ) E).1.left.fiber = E.B' := rfl
+    (realizationFiber (Λ := Λ) E).val.left.fiber = E.B' := rfl
 
 /-- The structural map of the realizing point of the fibre is
 `Deformation.Examples.realizationHom`. -/
 public lemma realizationFiber_algebraMap (a : TrivSqZeroExt k W.obj) :
-    algebraMap ((realizationFiber (Λ := Λ) E).1.left.base : Type w)
-      (realizationFiber (Λ := Λ) E).1.left.fiber a = realizationHom E a := rfl
+    algebraMap ((realizationFiber (Λ := Λ) E).val.left.base : Type w)
+      (realizationFiber (Λ := Λ) E).val.left.fiber a = realizationHom E a := rfl
 
 /-- The augmentation of the base of the realizing point of the fibre is the first
 projection. -/
 public lemma realizationFiber_aug (a : TrivSqZeroExt k W.obj) :
-    (realizationFiber (Λ := Λ) E).1.hom.base.hom a = a.fst :=
+    (realizationFiber (Λ := Λ) E).val.hom.base.hom a = a.fst :=
   squareZeroAugHom_hom W a
 
 /-- The reduction of the realizing point of the fibre is the reduction of `E`. -/
 public lemma realizationFiber_red (z : E.B') :
-    (realizationFiber (Λ := Λ) E).1.hom.map.hom z = toRed E z := rfl
+    (realizationFiber (Λ := Λ) E).val.hom.map.hom z = toRed E z := rfl
 
 /-- The canonical presentation of the base of the realizing point of the fibre is the identity:
 that base *is* the square-zero extension `k ⊕ V` of Stacks 06IB, so the equality of objects the
@@ -213,7 +213,7 @@ stated for an arbitrary `k`-algebra structure on `E.B'` compatible with `hstr`, 
 trying to identify them. -/
 public lemma squareZeroFiberExtClass_realizationFiber :
     squareZeroFiberExtClass W (realizationFiber (Λ := Λ) E) = extClass E := by
-  let F := (realizationFiber (Λ := Λ) E).1.left.fiber
+  let F := (realizationFiber (Λ := Λ) E).val.left.fiber
   let e := fiberSquareZeroEquiv W (realizationFiber (Λ := Λ) E)
   let : Algebra (TrivSqZeroExt k W.obj) E.B' := algebraOfBaseEquiv F e
   let : Algebra k E.B' := baseAlgebraOfBaseEquiv F e

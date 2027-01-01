@@ -124,7 +124,7 @@ noncomputable abbrev pullbackDiagramAlong [HasPullbacks C] (F : K ⥤ C) {T Y : 
   map_id k := by apply pullback.hom_ext <;> simp
   map_comp f g := by
     apply pullback.hom_ext <;>
-      simp [pullback.lift_fst, pullback.lift_snd, pullback.lift_fst_assoc]
+      simp
 
 /-- The transition maps of `pullbackDiagramAlong` commute with the first projections. -/
 theorem pullbackDiagramAlong_map_fst [HasPullbacks C] (F : K ⥤ C) {T Y : C}
@@ -229,9 +229,9 @@ theorem Scheme.isIso_of_mono_of_iSup_eq_top {X Y : Scheme.{u}} (f : X ⟶ Y) [Mo
   have hle : Set.range (s i) ⊆ Set.range (f ⁻¹ᵁ U i).ι := by
     rintro _ ⟨y, rfl⟩
     rw [Scheme.Opens.range_ι]
-    show f ((s i) y) ∈ U i
+    change f ((s i) y) ∈ U i
     rw [← Scheme.Hom.comp_apply, hs]
-    exact y.2
+    exact y.property
   let t := IsOpenImmersion.lift (f ⁻¹ᵁ U i).ι (s i) hle
   have ht : t ≫ f ∣_ U i = 𝟙 _ := by
     rw [← cancel_mono (U i).ι, Category.assoc, morphismRestrict_ι, IsOpenImmersion.lift_fac_assoc,
@@ -276,7 +276,7 @@ theorem BigFppfOver.contains_of_isPullback_of_limitInSite {J : Type u} [Category
   have ha : ∀ {k l : Over i₀} (f : k ⟶ l),
       (underlyingDiagram C.siteDiagram).map f ≫ a l = a k ≫ (Over.forget i₀ ⋙ D').map f := by
     intro k l f
-    show (BigFppfOver.toScheme B S hS).map (C.siteDiagram.map f) ≫ _ =
+    change (BigFppfOver.toScheme B S hS).map (C.siteDiagram.map f) ≫ _ =
       _ ≫ (BigFppfOver.toScheme B S hS).map (E.map f.left)
     simp only [a, ← Functor.map_comp]
     congr 1
@@ -286,7 +286,7 @@ theorem BigFppfOver.contains_of_isPullback_of_limitInSite {J : Type u} [Category
   have hb : ∀ {k l : Over i₀} (f : k ⟶ l),
       (underlyingDiagram C.siteDiagram).map f ≫ b l = b k := by
     intro k l f
-    show (BigFppfOver.toScheme B S hS).map (C.siteDiagram.map f) ≫ _ = _
+    change (BigFppfOver.toScheme B S hS).map (C.siteDiagram.map f) ≫ _ = _
     simp only [b, ← Functor.map_comp]
     congr 1
     apply yoneda.map_injective
@@ -333,23 +333,23 @@ noncomputable def isLimitMapConeToSchemeOfIsLimitMapConeYoneda
       fun f => Space.isAffineHom_of_presheaf
         ((Space.presheaf_yoneda_map_iff B S hS (P := @_root_.AlgebraicGeometry.IsAffineHom)
           inferInstance (E.map f)).mpr (hAffine f))
-    have key : ∀ U : (D'.obj i₀).affineOpens, B.Contains (limit.π D' i₀ ⁻¹ᵁ U.1 : Scheme) := by
+    have key : ∀ U : (D'.obj i₀).affineOpens, B.Contains (limit.π D' i₀ ⁻¹ᵁ U.val : Scheme) := by
       intro U
-      have hU : B.Contains (U.1 : Scheme) :=
-        Scheme.size_lt_of_isOpenImmersion U.1.ι (E.obj i₀).left.property
+      have hU : B.Contains (U.val : Scheme) :=
+        Scheme.size_lt_of_isOpenImmersion U.val.ι (E.obj i₀).left.property
       let Zs : BigAffineFppf B S hS :=
-        ⟨siteObject B S hS hU (U.1.ι ≫ B.inclusion.map (E.obj i₀).hom), U.2⟩
+        ⟨siteObject B S hS hU (U.val.ι ≫ B.inclusion.map (E.obj i₀).hom), U.property⟩
       let ιs : (BigAffineFppf.inclusion B S hS).obj Zs ⟶ E.obj i₀ :=
-        Over.homMk (ObjectProperty.homMk U.1.ι) (ObjectProperty.hom_ext _ rfl)
+        Over.homMk (ObjectProperty.homMk U.val.ι) (ObjectProperty.hom_ext _ rfl)
       let Ch := Space.affineChartSystem B S hS i₀ (E ⋙ yoneda) Zs (yoneda.map ιs) hAffSp
       exact BigFppfOver.contains_of_isPullback_of_limitInSite Ch
         (hconv i₀ Zs (yoneda.map ιs) Ch.diagram Ch.iso) (limit.isLimit D')
-        (limit.π D' i₀ ⁻¹ᵁ U.1).ι (limit.π D' i₀ ∣_ U.1) (isPullback_morphismRestrict _ _).flip
-    have hsec : ∀ U : (D'.obj i₀).affineOpens, ∃ s : (limit.π D' i₀ ⁻¹ᵁ U.1 : Scheme) ⟶
-        (BigFppfOver.toScheme B S hS).obj c.pt, s ≫ φ = (limit.π D' i₀ ⁻¹ᵁ U.1).ι := by
+        (limit.π D' i₀ ⁻¹ᵁ U.val).ι (limit.π D' i₀ ∣_ U.val) (isPullback_morphismRestrict _ _).flip
+    have hsec : ∀ U : (D'.obj i₀).affineOpens, ∃ s : (limit.π D' i₀ ⁻¹ᵁ U.val : Scheme) ⟶
+        (BigFppfOver.toScheme B S hS).obj c.pt, s ≫ φ = (limit.π D' i₀ ⁻¹ᵁ U.val).ι := by
       intro U
       obtain ⟨s, hs⟩ := BigFppfOver.exists_toScheme_lift_of_isLimit hcs (key U)
-        (fun j => (limit.π D' i₀ ⁻¹ᵁ U.1).ι ≫ limit.π D' j)
+        (fun j => (limit.π D' i₀ ⁻¹ᵁ U.val).ι ≫ limit.π D' j)
         (fun f => by
           rw [Category.assoc]
           exact congrArg (_ ≫ ·) (limit.w D' f))
@@ -357,7 +357,7 @@ noncomputable def isLimitMapConeToSchemeOfIsLimitMapConeYoneda
       rw [Category.assoc, limit.lift_π]
       exact hs j
     exact Scheme.isIso_of_mono_of_iSup_eq_top φ
-      (fun U : (D'.obj i₀).affineOpens => limit.π D' i₀ ⁻¹ᵁ U.1)
+      (fun U : (D'.obj i₀).affineOpens => limit.π D' i₀ ⁻¹ᵁ U.val)
       ((limit.π D' i₀).iSup_preimage_eq_top (iSup_affineOpens_eq_top _))
       (fun U => (hsec U).choose) (fun U => (hsec U).choose_spec)
   have : IsIso ((limit.isLimit D').lift ((BigFppfOver.toScheme B S hS).mapCone c)) := this
@@ -469,7 +469,7 @@ theorem Space.AffineChartSystem.limitInSite_of_isPullback_pullbackDiagramAlong
   have lim₁ := isLimitConeOfIsPullbackStages (G := Q ⋙ T)
     (F := underlyingDiagram C.siteDiagram) (fun k => T.map (pullback.fst (wk k) p))
     (fun f => by
-      show T.map (Q.map f) ≫ _ = _ ≫ T.map (C.siteDiagram.map f)
+      change T.map (Q.map f) ≫ _ = _ ≫ T.map (C.siteDiagram.map f)
       rw [← T.map_comp, pullbackDiagramAlong_map_fst, T.map_comp])
     (fun k => T.map (wk k)) (T.map p) (fun k => T.map (pullback.snd (wk k) p)) hγ
     (fun k => (IsPullback.of_hasPullback (wk k) p).map T) e t₁ ht₁
@@ -477,7 +477,7 @@ theorem Space.AffineChartSystem.limitInSite_of_isPullback_pullbackDiagramAlong
   have lim₂ := isLimitConeOfIsPullbackStages (G := Q ⋙ T)
     (F := Over.forget i ⋙ V ⋙ T) (fun k => T.map (β k))
     (fun f => by
-      show T.map (Q.map f) ≫ _ = _ ≫ T.map (V.map f.left)
+      change T.map (Q.map f) ≫ _ = _ ≫ T.map (V.map f.left)
       rw [← T.map_comp, hβnat, T.map_comp])
     (fun k => T.map (V.map k.hom)) (T.map q) (fun k => T.map (pullback.snd (wk k) p)) hγ
     (fun k => (hβpb k).map T) (c.whisker (Over.forget i)) (c.π.app i) (fun k => c.w k.hom)
@@ -486,7 +486,7 @@ theorem Space.AffineChartSystem.limitInSite_of_isPullback_pullbackDiagramAlong
   have hsz := Scheme.size_congr (lim₁.conePointUniqueUpToIso lim₂)
   rw [coneOfIsPullbackStages_pt, coneOfIsPullbackStages_pt] at hsz
   have hsz₁ : B.Contains (pullback t₁ (T.map p)) := by
-    show Scheme.size _ < _
+    change Scheme.size _ < _
     rw [hsz]
     exact Scheme.size_pullback_lt _ _ hsize Z'.left.property
   exact Scheme.size_lt_of_flat_of_surjective_of_isStrongPrelimit B.cutoff_isStrongPrelimit

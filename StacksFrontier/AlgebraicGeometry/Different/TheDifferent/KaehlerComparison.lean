@@ -140,11 +140,11 @@ theorem noetherDifferent_eq_span_det_of_square_presentation [Algebra.QuasiFinite
           (localizedCompleteIntersection A n 1 P.relation) p := rfl
     have heS : eS.symm (Ideal.Quotient.mk (Ideal.span (Set.range P.relation)) p) =
         MvPolynomial.aeval P.val p := by
-      show (((P.quotientEquiv.restrictScalars A).symm.trans
+      change (((P.quotientEquiv.restrictScalars A).symm.trans
         (Ideal.quotientEquivAlgOfEq A P.span_range_relation_eq_ker.symm)).symm
           (Ideal.Quotient.mk (Ideal.span (Set.range P.relation)) p)) = _
       simp [Ideal.quotientEquivAlgOfEq]
-    show E (eS (MvPolynomial.aeval P.val p)) = _
+    change E (eS (MvPolynomial.aeval P.val p)) = _
     rw [← heS, eS.apply_symm_apply, hEmk]
   have hqf : Algebra.QuasiFinite A (localizedCompleteIntersection A n 1 P.relation) :=
     (Algebra.QuasiFinite.iff_of_algEquiv E').mp inferInstance
@@ -239,18 +239,19 @@ omit [IsLocallyNoetherian X] [IsLocallyNoetherian Y] in
 /-- The ideal of the Kähler different of a morphism locally of finite type over an affine chart
 is the Kähler different of the chart algebra, the zeroth Fitting ideal of `Ω_{B/A}`. -/
 theorem kaehlerDifferent_ideal_eq_fittingIdeal [LocallyOfFiniteType f]
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    letI := moduleFinite_kaehlerDifferential_appLE f V.2 U.2 hVU
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    letI := moduleFinite_kaehlerDifferential_appLE f V.property U.property hVU
     (kaehlerDifferent f).ideal V =
-      _root_.fittingIdeal (R := Γ(Y, V.1)) (M := Ω[Γ(Y, V.1)⁄Γ(X, U.1)]) 0 := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  have := moduleFinite_kaehlerDifferential_appLE f V.2 U.2 hVU
-  have hfin : Module.Finite Γ(Y, V.1) Γ(Scheme.Hom.relativeDifferentials f, V.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections _ V.2
+      _root_.fittingIdeal (R := Γ(Y, V.val)) (M := Ω[Γ(Y, V.val)⁄Γ(X, U.val)]) 0 := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  have := moduleFinite_kaehlerDifferential_appLE f V.property U.property hVU
+  have hfin : Module.Finite Γ(Y, V.val) Γ(Scheme.Hom.relativeDifferentials f, V.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections _ V.property
   rw [kaehlerDifferent_eq_fittingIdeal_relativeDifferentials f,
     AlgebraicGeometry.fittingIdeal_ideal (Scheme.Hom.relativeDifferentials f) 0 V]
-  exact fittingIdeal_eq_of_linearEquiv (sectionsRelativeDifferentialsEquiv f V.2 U.2 hVU) 0
+  exact fittingIdeal_eq_of_linearEquiv (sectionsRelativeDifferentialsEquiv f V.property
+      U.property hVU) 0
 
 variable [Flat f] [LocallyQuasiFinite f]
 
@@ -260,7 +261,7 @@ sections there. -/
 theorem ideal_annihilatorIdeal_traceCoker (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) (V : Y.affineOpens) :
     (annihilatorIdeal' (traceCoker ω τ)).ideal V =
-      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) := by
+      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) := by
   have := isCoherent_traceCoker ω τ
   obtain ⟨hqc, hft⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent
@@ -291,20 +292,21 @@ theorem annihilatorIdeal_traceCoker_eq_kaehlerDifferent (hf : Syntomic f) :
   let : Flat f := AlgebraicGeometry.flat hf
   let : LocallyOfFinitePresentation f := AlgebraicGeometry.locallyOfFinitePresentation hf
   intro ω τ
-  have key : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.1 ∧
+  have key : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.val ∧
       (annihilatorIdeal' (traceCoker ω τ)).ideal V = (kaehlerDifferent f).ideal V := by
     intro y
     obtain ⟨V, U, hyV, hVU, n, P, -⟩ :=
       hasLocalSquareRelativeGlobalCompleteIntersection_of_locallyQuasiFinite_syntomic
         inferInstance hf y
     refine ⟨V, hyV, ?_⟩
-    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-    let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+          V.property hVU)
+    let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
     obtain ⟨F⟩ := nonempty_relativeDualizingChartFactorization f U V hVU
     rw [ideal_annihilatorIdeal_traceCoker ω τ V,
       different_sections_eq_noetherDifferent ω τ U V hVU F
@@ -331,7 +333,7 @@ theorem different_sections_eq_kaehlerDifferent_ideal (hf : Syntomic f) :
     letI : Flat f := AlgebraicGeometry.flat hf
     letI : LocallyOfFinitePresentation f := AlgebraicGeometry.locallyOfFinitePresentation hf
     ∀ (ω : RelativeDualizingModuleData f) (τ : RelativeTraceSection ω) (V : Y.affineOpens),
-      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
+      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
         (kaehlerDifferent f).ideal V := by
   let : Flat f := AlgebraicGeometry.flat hf
   let : LocallyOfFinitePresentation f := AlgebraicGeometry.locallyOfFinitePresentation hf

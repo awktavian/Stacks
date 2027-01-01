@@ -267,16 +267,16 @@ def resolutionFiberPresheaf (H : TopCat.Sheaf AddCommGrpCat.{max u v} X)
     (J : InjectiveResolution H) (c : (J.cocomplex.X 1).presheaf.obj (op (⊤ : Opens X))) :
     Stacks.SpaceTorsor.PresheafOfSets.{u, max u v} X where
   obj V := resolutionFiberSections H J c V
-  res {V W} h s := ⟨(J.cocomplex.X 0).presheaf.map (homOfLE h).op s.1, by
-    have hnat := NatTrans.naturality_apply (J.cocomplex.d 0 1).hom (homOfLE h).op s.1
+  res {V W} h s := ⟨(J.cocomplex.X 0).presheaf.map (homOfLE h).op s.val, by
+    have hnat := NatTrans.naturality_apply (J.cocomplex.d 0 1).hom (homOfLE h).op s.val
     have hc : (J.cocomplex.X 1).presheaf.map (homOfLE h).op
         ((J.cocomplex.X 1).presheaf.map (homOfLE (le_top : V ≤ ⊤)).op c) =
         (J.cocomplex.X 1).presheaf.map (homOfLE (le_top : W ≤ ⊤)).op c := by
       rw [← ConcreteCategory.comp_apply, ← (J.cocomplex.X 1).presheaf.map_comp]
       congr 1
     change (J.cocomplex.d 0 1).hom.app (op W)
-        ((J.cocomplex.X 0).presheaf.map (homOfLE h).op s.1) + _ = 0
-    rw [hnat, ← hc, ← map_add, s.2]
+        ((J.cocomplex.X 0).presheaf.map (homOfLE h).op s.val) + _ = 0
+    rw [hnat, ← hc, ← map_add, s.property]
     simp⟩
   res_self := by
     intro V s
@@ -286,14 +286,14 @@ def resolutionFiberPresheaf (H : TopCat.Sheaf AddCommGrpCat.{max u v} X)
     intro U V W hWV hVU s
     apply Subtype.ext
     change ((J.cocomplex.X 0).presheaf.map (homOfLE hWV).op)
-        ((J.cocomplex.X 0).presheaf.map (homOfLE hVU).op s.1) = _
+        ((J.cocomplex.X 0).presheaf.map (homOfLE hVU).op s.val) = _
     calc
       _ = ((J.cocomplex.X 0).presheaf.map (homOfLE hVU).op ≫
-          (J.cocomplex.X 0).presheaf.map (homOfLE hWV).op) s.1 := by
+          (J.cocomplex.X 0).presheaf.map (homOfLE hWV).op) s.val := by
             rw [← ConcreteCategory.comp_apply]
-      _ = (J.cocomplex.X 0).presheaf.map ((homOfLE hVU).op ≫ (homOfLE hWV).op) s.1 := by
+      _ = (J.cocomplex.X 0).presheaf.map ((homOfLE hVU).op ≫ (homOfLE hWV).op) s.val := by
             rw [← (J.cocomplex.X 0).presheaf.map_comp]
-      _ = (J.cocomplex.X 0).presheaf.map (homOfLE (hWV.trans hVU)).op s.1 := by
+      _ = (J.cocomplex.X 0).presheaf.map (homOfLE (hWV.trans hVU)).op s.val := by
             congr 1
 
 /-- If a section `x` of `J⁰` glues a family of local solutions of `d x + c = 0`, then its defect
@@ -302,7 +302,7 @@ lemma isGluing_zero_resolutionFiber_defect (H : TopCat.Sheaf AddCommGrpCat.{max 
     (J : InjectiveResolution H) (c : (J.cocomplex.X 1).presheaf.obj (op (⊤ : Opens X)))
     {ι : Type*} (V : ι → Opens X) (loc : ∀ i, resolutionFiberSections H J c (V i))
     (x : (J.cocomplex.X 0).presheaf.obj (op (⨆ i, V i)))
-    (hxglue : (J.cocomplex.X 0).presheaf.IsGluing V (fun i => (loc i).1) x) :
+    (hxglue : (J.cocomplex.X 0).presheaf.IsGluing V (fun i => (loc i).val) x) :
     (J.cocomplex.X 1).presheaf.IsGluing V (fun _ => 0)
       ((J.cocomplex.d 0 1).hom.app (op (⨆ i, V i)) x +
         (J.cocomplex.X 1).presheaf.map (homOfLE (le_top : (⨆ i, V i) ≤ ⊤)).op c) := by
@@ -316,13 +316,13 @@ lemma isGluing_zero_resolutionFiber_defect (H : TopCat.Sheaf AddCommGrpCat.{max 
         (J.cocomplex.d 0 1).hom.app (op (V i))
           ((J.cocomplex.X 0).presheaf.map (homOfLE (le_iSup V i)).op x) :=
     (NatTrans.naturality_apply (J.cocomplex.d 0 1).hom (homOfLE (le_iSup V i)).op x).symm
-  have hxi : (J.cocomplex.X 0).presheaf.map (homOfLE (le_iSup V i)).op x = (loc i).1 := by
+  have hxi : (J.cocomplex.X 0).presheaf.map (homOfLE (le_iSup V i)).op x = (loc i).val := by
     convert hxglue i using 1
     congr 1
   have hc := map_homOfLE_map_homOfLE_apply (J.cocomplex.X 1).presheaf
     (le_top : (⨆ i, V i) ≤ ⊤) (le_iSup V i) (le_top : V i ≤ ⊤) c
   rw [hnat', hxi, hc]
-  exact (loc i).2
+  exact (loc i).property
 
 /-- The fibre of the resolution differential is a sheaf: `J⁰` and `J¹` are sheaves, so a
 compatible family of local solutions glues to a section of `J⁰` whose defect glues to zero. -/
@@ -340,27 +340,27 @@ lemma resolutionFiberPresheaf_isSheaf (H : TopCat.Sheaf AddCommGrpCat.{max u v} 
   constructor
   · intro a b hab
     obtain ⟨x, _, huniq⟩ := h₀.isSheafUniqueGluing V
-      (fun i => (F.res (le_iSup V i) a).1) (by
+      (fun i => (F.res (le_iSup V i) a).val) (by
         intro i j
         dsimp [F, resolutionFiberPresheaf]
         change P₀.presheaf.map (homOfLE (inf_le_left : V i ⊓ V j ≤ V i)).op
-            (P₀.presheaf.map (homOfLE (le_iSup V i)).op a.1) =
+            (P₀.presheaf.map (homOfLE (le_iSup V i)).op a.val) =
           P₀.presheaf.map (homOfLE (inf_le_right : V i ⊓ V j ≤ V j)).op
-            (P₀.presheaf.map (homOfLE (le_iSup V j)).op a.1)
+            (P₀.presheaf.map (homOfLE (le_iSup V j)).op a.val)
         rw [map_homOfLE_map_homOfLE_apply P₀.presheaf _ _ ((inf_le_left : V i ⊓ V j ≤ V i).trans
             (le_iSup V i)), map_homOfLE_map_homOfLE_apply P₀.presheaf _ _
             ((inf_le_right : V i ⊓ V j ≤ V j).trans (le_iSup V j))])
-    have hb : P₀.presheaf.IsGluing V (fun i => (F.res (le_iSup V i) a).1) b.1 := by
+    have hb : P₀.presheaf.IsGluing V (fun i => (F.res (le_iSup V i) a).val) b.val := by
       intro i
-      have hi := congrArg (fun f : F.CompatibleFamily V => f.1 i) hab
-      change (F.res (le_iSup V i) b).1 = (F.res (le_iSup V i) a).1
+      have hi := congrArg (fun f : F.CompatibleFamily V => f.val i) hab
+      change (F.res (le_iSup V i) b).val = (F.res (le_iSup V i) a).val
       exact (congrArg Subtype.val hi).symm
-    exact Subtype.ext ((huniq a.1 fun _ => rfl).trans (huniq b.1 hb).symm)
+    exact Subtype.ext ((huniq a.val fun _ => rfl).trans (huniq b.val hb).symm)
   · intro a
-    let loc : ∀ i, resolutionFiberSections H J c (V i) := a.1
-    obtain ⟨x, hxglue, -⟩ := h₀.isSheafUniqueGluing V (fun i => (loc i).1) (by
+    let loc : ∀ i, resolutionFiberSections H J c (V i) := a.val
+    obtain ⟨x, hxglue, -⟩ := h₀.isSheafUniqueGluing V (fun i => (loc i).val) (by
       intro i j
-      exact congrArg Subtype.val (a.2 i j (V i ⊓ V j) inf_le_left inf_le_right))
+      exact congrArg Subtype.val (a.property i j (V i ⊓ V j) inf_le_left inf_le_right))
     let y : P₁.presheaf.obj (op (⨆ i, V i)) :=
       (J.cocomplex.d 0 1).hom.app (op (⨆ i, V i)) x +
         P₁.presheaf.map (homOfLE (le_top : (⨆ i, V i) ≤ ⊤)).op c
@@ -392,36 +392,36 @@ def resolutionFiberAction (H : TopCat.Sheaf AddCommGrpCat.{max u v} X)
     (J : InjectiveResolution H) (c : (J.cocomplex.X 1).presheaf.obj (op (⊤ : Opens X))) :
     Stacks.SpaceTorsor.Action (underlyingPresheafOfGroups X H)
       (resolutionFiberPresheaf H J c) where
-  act {U} g s := ⟨s.1 + (J.ι.f 0).hom.app (op U) g.toAdd, by
+  act {U} g s := ⟨s.val + (J.ι.f 0).hom.app (op U) g.toAdd, by
     change (J.cocomplex.d 0 1).hom.app (op U)
-        (s.1 + (J.ι.f 0).hom.app (op U) g.toAdd) + _ = 0
+        (s.val + (J.ι.f 0).hom.app (op U) g.toAdd) + _ = 0
     rw [map_add, CechOne.ι_d_app X H J U g.toAdd]
-    simpa only [add_zero] using s.2⟩
+    simpa only [add_zero] using s.property⟩
   one_act {U} s := by
     apply Subtype.ext
-    change s.1 + (J.ι.f 0).hom.app (op U) 0 = s.1
+    change s.val + (J.ι.f 0).hom.app (op U) 0 = s.val
     rw [map_zero, add_zero]
   mul_act {U} g h s := by
     let : AddCommGroup (H.presheaf.obj (op U) : Type _) := (H.presheaf.obj (op U)).str
     change Multiplicative (H.presheaf.obj (op U) : Type _) at g h
     apply Subtype.ext
-    change s.1 + (J.ι.f 0).hom.app (op U) (g * h).toAdd =
-      (s.1 + (J.ι.f 0).hom.app (op U) h.toAdd) + (J.ι.f 0).hom.app (op U) g.toAdd
+    change s.val + (J.ι.f 0).hom.app (op U) (g * h).toAdd =
+      (s.val + (J.ι.f 0).hom.app (op U) h.toAdd) + (J.ι.f 0).hom.app (op U) g.toAdd
     rw [toAdd_mul g h]
-    change s.1 + (AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U)))
+    change s.val + (AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U)))
         (g.toAdd + h.toAdd) =
-      (s.1 + (AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U))) h.toAdd) +
+      (s.val + (AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U))) h.toAdd) +
         (AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U))) g.toAdd
     calc
-      _ = s.1 + ((AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U))) g.toAdd +
+      _ = s.val + ((AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U))) g.toAdd +
           (AddCommGrpCat.Hom.hom ((J.ι.f 0).hom.app (op U))) h.toAdd) :=
-            congrArg (fun x => s.1 + x)
+            congrArg (fun x => s.val + x)
               ((J.ι.f 0).hom.app (op U) |>.hom.map_add g.toAdd h.toAdd)
       _ = _ := by abel
   res_act {U V} hVU g s := by
     apply Subtype.ext
     change (J.cocomplex.X 0).presheaf.map (homOfLE hVU).op
-        (s.1 + (J.ι.f 0).hom.app (op U) g.toAdd) = _
+        (s.val + (J.ι.f 0).hom.app (op U) g.toAdd) = _
     rw [map_add, (NatTrans.naturality_apply (J.ι.f 0).hom (homOfLE hVU).op g.toAdd).symm]
     rfl
 
@@ -479,7 +479,7 @@ lemma resolutionFiberLocalSection_restrict (J : InjectiveResolution H)
     (r : CechOne.CechOneResolutionRepresentative X ⊤ Ui hUi H J z) (i : I) {V : Opens X}
     (hV : V ≤ Ui i) :
     (J.cocomplex.X 0).presheaf.map (homOfLE hV).op
-        (resolutionFiberLocalSection H Ui hUi J z r i).1 =
+        (resolutionFiberLocalSection H Ui hUi J z r i).val =
       (J.cocomplex.X 0).presheaf.map
         (homOfLE (hV.trans (CechCochains.le_inter_const Ui i))).op (r.b (fun _ : Fin 1 => i)) := by
   let f : (op (CechCochains.inter Ui (fun _ : Fin 1 => i))) ⟶ op (Ui i) :=
@@ -518,16 +518,16 @@ lemma resolutionFiberAction_isTorsor (J : InjectiveResolution H)
   · rintro U ⟨s⟩
     refine ⟨⟨s⟩, fun s t => ?_⟩
     let d := (J.cocomplex.d 0 1).hom.app (op U)
-    have hdt : d t.1 = d s.1 :=
-      (eq_neg_of_add_eq_zero_left t.2).trans (eq_neg_of_add_eq_zero_left s.2).symm
-    have hd : d (t.1 - s.1) = 0 := by rw [map_sub, hdt, sub_self]
-    obtain ⟨g, hg⟩ := resolution_kernel_preimage H J U (t.1 - s.1) hd
-    have hg' : s.1 + (J.ι.f 0).hom.app (op U) g = t.1 := by
+    have hdt : d t.val = d s.val :=
+      (eq_neg_of_add_eq_zero_left t.property).trans (eq_neg_of_add_eq_zero_left s.property).symm
+    have hd : d (t.val - s.val) = 0 := by rw [map_sub, hdt, sub_self]
+    obtain ⟨g, hg⟩ := resolution_kernel_preimage H J U (t.val - s.val) hd
+    have hg' : s.val + (J.ι.f 0).hom.app (op U) g = t.val := by
       rw [hg]
       abel
     refine ⟨Multiplicative.ofAdd g, Subtype.ext hg', fun h hh => ?_⟩
     have hh' := congrArg Subtype.val hh
-    change s.1 + (J.ι.f 0).hom.app (op U) h.toAdd = t.1 at hh'
+    change s.val + (J.ι.f 0).hom.app (op U) h.toAdd = t.val at hh'
     exact congrArg Multiplicative.ofAdd
       (injectiveResolution_ι_app_injective H J U (add_left_cancel (hh'.trans hg'.symm)))
   · intro x
@@ -561,7 +561,7 @@ lemma map_resolutionFiberLocalSections_eq_restr (J : InjectiveResolution H)
     (r : CechOne.CechOneResolutionRepresentative X ⊤ Ui hUi H J z) (i : Fin 2 → I)
     (m k : Fin 2) (hidx : i ∘ Fin.succAbove k = fun _ : Fin 1 => i m) :
     (J.cocomplex.X 0).presheaf.map (homOfLE (CechCochains.inter_le Ui i m)).op
-        (resolutionFiberLocalSections H Ui hUi J z r (i m)).1 =
+        (resolutionFiberLocalSections H Ui hUi J z r (i m)).val =
       CechCochains.restr (J.cocomplex.X 0).presheaf (CechCochains.inter_le_omit Ui i k)
         (r.b (i ∘ Fin.succAbove k)) := by
   have hlocal := resolutionFiberLocalSection_restrict H Ui hUi J z r (i m)
@@ -588,10 +588,10 @@ lemma resolutionFiberTorsor_isTransitionCocycle (J : InjectiveResolution H)
   intro i
   apply Subtype.ext
   change (J.cocomplex.X 0).presheaf.map (homOfLE (CechCochains.inter_le Ui i 0)).op
-      (resolutionFiberLocalSections H Ui hUi J z r (i 0)).1 +
+      (resolutionFiberLocalSections H Ui hUi J z r (i 0)).val +
         (J.ι.f 0).hom.app (op (CechCochains.inter Ui i)) (z.val i) =
     (J.cocomplex.X 0).presheaf.map (homOfLE (CechCochains.inter_le Ui i 1)).op
-      (resolutionFiberLocalSections H Ui hUi J z r (i 1)).1
+      (resolutionFiberLocalSections H Ui hUi J z r (i 1)).val
   have hcb := r.coboundary i
   rw [CechCochains.cechD_apply, Fin.sum_univ_two] at hcb
   norm_num at hcb
@@ -658,7 +658,7 @@ def cocycleToLocallyTrivialClass (z : CechCochains.cocycles1 Ui H.presheaf) :
 /-- The class of the torsor attached to a Čech cocycle is the comparison image of the
 cocycle's Čech class. -/
 lemma cocycleToLocallyTrivialClass_cohomology (z : CechCochains.cocycles1 Ui H.presheaf) :
-    torsorClassEquivSheafCohomologyOne X H (cocycleToLocallyTrivialClass H Ui hUi z).1 =
+    torsorClassEquivSheafCohomologyOne X H (cocycleToLocallyTrivialClass H Ui hUi z).val =
       CechOne.cechH1ToRightDerivedSections X ⊤ Ui hUi H (CechCochains.cls Ui H.presheaf z) :=
   torsorClassEquivSheafCohomologyOne_resolutionFiberTorsor H Ui hUi (injectiveResolution H) z
     (chosenResolutionRepresentative H Ui hUi z)
@@ -676,7 +676,7 @@ def cechH1ToLocallyTrivialClass :
 /-- The locally trivial class attached to a Čech cohomology class has that class's comparison
 image as its cohomology class. -/
 lemma cechH1ToLocallyTrivialClass_cohomology (z : CechCochains.CechH1 Ui H.presheaf) :
-    torsorClassEquivSheafCohomologyOne X H (cechH1ToLocallyTrivialClass H Ui hUi z).1 =
+    torsorClassEquivSheafCohomologyOne X H (cechH1ToLocallyTrivialClass H Ui hUi z).val =
       CechOne.cechH1ToRightDerivedSections X ⊤ Ui hUi H z :=
   Quotient.inductionOn z (cocycleToLocallyTrivialClass_cohomology H Ui hUi)
 
@@ -686,8 +686,8 @@ cocycle of any family of local sections of any representative. -/
 def locallyTrivialClassToCechH1
     (c : {c : TorsorClass X H // IsLocallyTrivialOn H Ui c}) : CechCochains.CechH1 Ui H.presheaf :=
   CechCochains.cls Ui H.presheaf
-    (torsorTransitionCocycle (Classical.choose c.2) Ui
-      (fun i => Classical.choice ((Classical.choose_spec c.2).2 i)))
+    (torsorTransitionCocycle (Classical.choose c.property) Ui
+      (fun i => Classical.choice ((Classical.choose_spec c.property).2 i)))
 
 /-- Passing from a locally trivial torsor class to its Čech class and back is the identity. -/
 @[ega "IV 16.5.15" "partial"]
@@ -695,10 +695,10 @@ lemma cechH1ToLocallyTrivialClass_locallyTrivialClassToCechH1
     (c : {c : TorsorClass X H // IsLocallyTrivialOn H Ui c}) :
     cechH1ToLocallyTrivialClass H Ui hUi (locallyTrivialClassToCechH1 H Ui c) = c := by
   classical
-  set F := Classical.choose c.2
-  set s : ∀ i, F.F.obj (Ui i) := fun i => Classical.choice ((Classical.choose_spec c.2).2 i)
+  set F := Classical.choose c.property
+  set s : ∀ i, F.F.obj (Ui i) := fun i => Classical.choice ((Classical.choose_spec c.property).2 i)
   apply Subtype.ext
-  rw [← (Classical.choose_spec c.2).1]
+  rw [← (Classical.choose_spec c.property).1]
   apply (torsorClassEquivSheafCohomologyOne X H).injective
   rw [cechH1ToLocallyTrivialClass_cohomology]
   exact (torsorClassEquivSheafCohomologyOne_of_cocycle X H F Ui hUi s
@@ -713,15 +713,15 @@ lemma locallyTrivialClassToCechH1_cechH1ToLocallyTrivialClass
   classical
   refine Quotient.inductionOn z fun z => ?_
   set c := cocycleToLocallyTrivialClass H Ui hUi z
-  set F := Classical.choose c.2
-  set s : ∀ i, F.F.obj (Ui i) := fun i => Classical.choice ((Classical.choose_spec c.2).2 i)
+  set F := Classical.choose c.property
+  set s : ∀ i, F.F.obj (Ui i) := fun i => Classical.choice ((Classical.choose_spec c.property).2 i)
   set r := chosenResolutionRepresentative H Ui hUi z
   set Fz := resolutionFiberTorsor H Ui hUi (injectiveResolution H) z r
   set sz := resolutionFiberLocalSections H Ui hUi (injectiveResolution H) z r
   have hrel : Relation.EqvGen (fun F G : Torsor X H => F.action.Iso G.action) F Fz :=
-    Quotient.exact (Classical.choose_spec c.2).1
+    Quotient.exact (Classical.choose_spec c.property).1
   have hclass := cls_torsorTransitionCocycle_eq_of_eqvGen Ui hrel
-    ((Classical.choose_spec c.2).2) (fun i => ⟨sz i⟩) s sz
+    ((Classical.choose_spec c.property).2) (fun i => ⟨sz i⟩) s sz
   have hcanonical : torsorTransitionCocycle Fz Ui sz = z :=
     torsorTransitionCocycle_eq_of_isTransitionCocycle Fz Ui sz z
       (resolutionFiberTorsor_isTransitionCocycle H Ui hUi (injectiveResolution H) z r)
@@ -747,7 +747,7 @@ sheaf cohomology and the classification of torsors of Tag 02FQ. -/
 @[stacks 0B8R "identification with locally trivial torsors"]
 theorem torsorClassEquivSheafCohomologyOne_cechH1Equiv (z : CechCochains.CechH1 Ui H.presheaf) :
     torsorClassEquivSheafCohomologyOne X H
-        (cechH1EquivLocallyTrivialTorsorClass H Ui hUi z).1 =
+        (cechH1EquivLocallyTrivialTorsorClass H Ui hUi z).val =
       CechOne.cechH1ToRightDerivedSections X ⊤ Ui hUi H z :=
   cechH1ToLocallyTrivialClass_cohomology H Ui hUi z
 

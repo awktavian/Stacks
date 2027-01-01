@@ -196,7 +196,8 @@ theorem one_le_topologicalKrullDim_component (V : VanishingSituation.{u})
       V.modification.subsingleton_fiber_of_isOpen_singleton_fiber η hopen
     rw [topologicalKrullDim] at hfib
     obtain ⟨A, B, hAB⟩ := Order.one_le_krullDim_iff.mp hfib
-    exact hAB.ne (IrreducibleCloseds.ext (A.2.nonempty.eq_univ.trans B.2.nonempty.eq_univ.symm))
+    exact hAB.ne (IrreducibleCloseds.ext
+        (A.isIrreducible'.nonempty.eq_univ.trans B.isIrreducible'.nonempty.eq_univ.symm))
 
 /-- **The observation following Situation 54.7.1: every irreducible component of the special
 fibre has dimension one** — in its corrected form, which excludes the zero-dimensional special

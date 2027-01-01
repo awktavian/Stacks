@@ -63,7 +63,7 @@ theorem exists_isCoherent_extension_associatedPoints_subset {X : Scheme.{u}} [Is
   · have : IsIso ((Scheme.Modules.restrictFunctor W.ι).map g) := by
       refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_of_isIso_stalk _ fun w => ?_
       exact (NatIso.isIso_map_iff (Scheme.Modules.restrictStalkNatIso W.ι w) g).mpr
-        (hspec.2.2.1 (W.ι w) fun hw => hw w.2)
+        (hspec.2.2.1 (W.ι w) fun hw => hw w.property)
     exact (asIso ((Scheme.Modules.restrictFunctor W.ι).map g)).symm ≪≫ e
   · intro x hx
     by_contra hxW

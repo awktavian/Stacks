@@ -175,11 +175,11 @@ abbrev presentationDescendedTensorObj : QuasicoherentSheaves.{u, u} B S hS X.obj
   ⟨(presentationDescendedModule P M τ hc hu).obj ⊗ (presentationDescendedModule P N σ hc' hu').obj,
     haveI := isQuasicoherentOnSite_presentationDescendedModule P M τ hc hu
     haveI := isQuasicoherentOnSite_presentationDescendedModule P N σ hc' hu'
-    isQuasicoherentOnSite_tensorObj B S hS X.1 X.2 _ _⟩
+    isQuasicoherentOnSite_tensorObj B S hS X.obj X.property _ _⟩
 
 variable (μ : MonoidalCategoryStruct.tensorObj
-      (C := Modules.{u, u} B S hS (presentationGroupoid P).objects.1
-        (presentationGroupoid P).objects.2)
+      (C := Modules.{u, u} B S hS (presentationGroupoid P).objects.obj
+        (presentationGroupoid P).objects.property)
       ((representedQuasicoherentSchemeEquivalence B S hS P.U).functor.obj M).obj
       ((representedQuasicoherentSchemeEquivalence B S hS P.U).functor.obj N).obj ⟶
       ((representedQuasicoherentSchemeEquivalence B S hS P.U).functor.obj K).obj)

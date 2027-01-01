@@ -74,16 +74,17 @@ theorem isOpenSubspace_and_isRepresentable_schematicLocus_of_isAlgebraicSpace
   let e := (equivShrink {G : Subfunctor X //
     IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable}).symm
   have hcof : ∀ G : Subfunctor X, IsOpenSubspace B S hS G → G.toFunctor.IsRepresentable →
-      G ≤ ⨆ i, (e i).1 := fun G h1 h2 =>
+      G ≤ ⨆ i, (e i).val := fun G h1 h2 =>
     le_iSup_of_le (e.symm ⟨G, h1, h2⟩) (le_of_eq (by rw [e.apply_symm_apply]))
   have hι : Cardinal.mk (Shrink.{u} {G : Subfunctor X //
       IsOpenSubspace B S hS G ∧ G.toFunctor.IsRepresentable}) < B.cutoff :=
     mk_lt_cutoff_of_injective_points B S hS hX
-      (fun i => Set.range (pointsMap B S hS (e i).1.toFunctor (e i).1.ι)) fun a b h =>
-      e.injective (Subtype.ext (eq_of_range_pointsMap_ι_eq B S hS (e a).2.1 (e b).2.1 h))
+      (fun i => Set.range (pointsMap B S hS (e i).val.toFunctor (e i).val.ι)) fun a b h =>
+      e.injective (Subtype.ext
+          (eq_of_range_pointsMap_ι_eq B S hS (e a).property.1 (e b).property.1 h))
   exact isOpenSubspace_and_isRepresentable_schematicLocus_of_size_le
-    B S hS hX (fun i => (e i).1) (fun i => (e i).2.1) (fun i => (e i).2.2) hcof
-    hι hμ (fun i T hT => hbound T _ (e i).2.1 hT)
+    B S hS hX (fun i => (e i).val) (fun i => (e i).property.1) (fun i => (e i).property.2) hcof
+    hι hμ (fun i T hT => hbound T _ (e i).property.1 hT)
 
 /-- An algebraic space `X` over a scheme `S` has a largest open subspace which is a scheme: the
 set of open subspaces of `X` that are represented by a scheme over `S` has a greatest element. -/

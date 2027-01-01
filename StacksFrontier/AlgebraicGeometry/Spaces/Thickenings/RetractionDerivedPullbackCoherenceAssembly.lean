@@ -34,9 +34,11 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance] AlgebraicGeometry.Space.modulePullbackDataTopos_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedToposHom_pullbackModules_additive
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule Stacks.Cohomology.DerivedPullbackOfToposHom
@@ -121,28 +123,30 @@ attribute [local instance 20000] SmallEtale.instHasSheafify SmallEtale.instWEqua
 
 variable {k : Type u} [CommRing k] {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {toS : Spec (.of k) ⟶ S} {hk : B.Contains (Spec (.of k))} {V W : SiteModule k B}
-  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.1 ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
+  {X X'V X'W : AlgebraicSpaces B S hS} {p : X.obj ⟶ yoneda.obj (algebraOver k B S hS toS hk)}
   {iW : X ⟶ X'W} (hiW : IsThickeningHom B S hS iW)
   {qW : X'W ⟶ X} (hW : iW ≫ qW = 𝟙 X) {hqW : yoneda.relativelyRepresentable qW.hom}
-  {p'W : X'W.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
+  {p'W : X'W.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS W)}
   {τW : squareZeroOver k B S hS toS W ⟶ algebraOver k B S hS toS hk}
   (hipW : iW.hom ≫ p'W = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk W))
   (hpbW : IsPullback qW.hom p'W p (yoneda.map τW))
   (hβτW : squareZeroArrow k B S hS toS hk W ≫ τW = 𝟙 _)
   {H : X'W ⟶ X'V} (hiV : IsThickeningHom B S hS (iW ≫ H))
   {qV : X'V ⟶ X} (hV : (iW ≫ H) ≫ qV = 𝟙 X) {hqV : yoneda.relativelyRepresentable qV.hom}
-  {p'V : X'V.1 ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
+  {p'V : X'V.obj ⟶ yoneda.obj (squareZeroOver k B S hS toS V)}
   {τV : squareZeroOver k B S hS toS V ⟶ algebraOver k B S hS toS hk}
   (hipV : (iW ≫ H).hom ≫ p'V = p ≫ yoneda.map (squareZeroArrow k B S hS toS hk V))
   (hpbV : IsPullback qV.hom p'V p (yoneda.map τV))
   (hβτV : squareZeroArrow k B S hS toS hk V ≫ τV = 𝟙 _)
   [hDV : HasDerivedCategory.{d} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+      (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)
       (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))]
       [hDW : HasDerivedCategory.{d'} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-      (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+      (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)
       (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))))]
 
 /-- `AlgebraicGeometry.Space.squareZeroDerivedComparison` is
@@ -164,8 +168,9 @@ comparison, read through
 `AlgebraicGeometry.Space.app_comp_precompDerivedEquivalenceComparison_app`. -/
 theorem squareZero_triangle_inv_app_comp_squareZeroDerivedComparison_app
     (M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-    (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2) ((tensorByBaseModuleOfHom k
-    (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+    (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property) ((tensorByBaseModuleOfHom k
+    (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+        (SheafOfModules.unit _)
     (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ℤ) :
     ((smallEtaleDerivedPullbackData B S hS).triangle (rfl : iW ≫ H = iW ≫ H)).inv.app
         ((squareZeroDerivedEquivalence (hq := hqV) hiV hV hipV hpbV hβτV).functor.obj
@@ -188,10 +193,13 @@ theorem squareZero_triangle_inv_app_comp_squareZeroDerivedComparison_app
     (squareZeroComplexPullbackIso (hq := hqV) hiV hV hipV hpbV hβτV) M
 
 variable (hH : yoneda.relativelyRepresentable H.hom) {g : (sqZeroExtSheafAnySite
-    (structureSheaf B S hS X.1 X.2) ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-    (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS
-    hk p)).obj V.obj)) ⟶ (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-    ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+    (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+    (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
+        (squareZeroCoefficientMap k B S hS toS
+    hk p)).obj V.obj)) ⟶ (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+    ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property)
     (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))}
 
 attribute [local instance] isContinuous_smallBaseChange
@@ -207,23 +215,25 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_app_Q (hg :
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (hgp : g ≫ (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k
-        (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+            (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)) =
-        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
         (hMC : ∀ (M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+        (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property)
         (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ℤ),
       (squareZeroComplexPullbackIso (hq := hqW) hiW hW hipW hpbW hβτW).hom.app
-          ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.1) g).obj M) ≫
-        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+          ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.obj) g).obj M) ≫
+        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
             ((((modulePullbackDataTopos B S hS).pull iW).mapHomologicalComplex
             (ComplexShape.up ℤ)).map
           ((squareZeroComplexPullbackNaturalityIso hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH
               rfl hg).inv.app M)) ≫
-        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
             ((NatTrans.mapHomologicalComplex ((RingedToposHom.pullbackModulesCompIso
             (smallEtaleRingedToposHom B S hS iW) (smallEtaleRingedToposHom B S hS H)).symm ≪≫
             pullbackModulesCompTransport B S hS iW H).hom (ComplexShape.up ℤ)).app
@@ -233,14 +243,14 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_app_Q (hg :
       DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
         (extensionOfScalarsCompIso g hgp) (ComplexShape.up ℤ)).hom.app M))
             (M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-            (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ℤ) :
     ((squareZeroDerivedPullbackIso (hq := hqW) hiW hW hipW hpbW hβτW
         (derivedExtensionOfScalarsData.{d', u + 1} (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))).hom.app
             ((derivedExtensionOfScalars.{d, d'} g).obj (DerivedCategory.Q.obj M)) ≫
       (derivedPull B S hS (hasDerivedModulePullbacks B S hS) iW).map
@@ -253,8 +263,8 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_app_Q (hg :
     ((derivedExtensionOfScalarsCompIso.{d, d', u + 1} g hgp).hom.app (DerivedCategory.Q.obj M) ≫
         (squareZeroDerivedPullbackIso (hq := hqV) hiV hV hipV hpbV hβτV
         (derivedExtensionOfScalarsData.{d, u + 1} (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))).hom.app
             (DerivedCategory.Q.obj M)) ≫
         (squareZeroDerivedComparison (hq := hqV) hiV hV hipV hpbV hβτV).app M := by
@@ -272,7 +282,7 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_app_Q (hg :
         (((modulePullbackDataTopos B S hS).pull H).mapHomologicalComplex (ComplexShape.up ℤ))
     (derivedPullComparison B S hS H) (isLeftDerivedFunctor_derivedPullComparison B S hS H)
     (derivedExtensionOfScalars.{d, d'} g) (extensionOfScalarsCochainComplex
-        (SmallEtale.topology B S hS X.1) g) (derivedExtensionOfScalarsCounit.{d, d'} g)
+        (SmallEtale.topology B S hS X.obj) g) (derivedExtensionOfScalarsCounit.{d, d'} g)
     (isLeftDerivedFunctor_derivedExtensionOfScalarsCounit.{d, d'} g)
         (squareZeroComplexPullbackNaturalityIso hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH rfl
         hg) M
@@ -282,14 +292,14 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_app_Q (hg :
     (comp_eq_comp_of_id_comp_comp_id _ _ _ _ _ _ hchi0)
   have hc2 := ((squareZeroDerivedPullbackIso (hq := hqW) hiW hW hipW hpbW hβτW
         (derivedExtensionOfScalarsData.{d', u + 1} (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))).hom.naturality
             ((derivedExtensionOfScalarsCounit.{d, d'} g).app M)).symm
   have hdpc := (comp_naturality_comp _ _ _ _ (derivedPullComparison B S hS iW)
     (X := ((squareZeroModuleEquivalence (hq := hqW) hiW hW hipW hpbW
         hβτW).functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj
-        ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.1) g).obj M))
+        ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.obj) g).obj M))
     (Y := (((modulePullbackDataTopos B S hS).pull H).mapHomologicalComplex (ComplexShape.up ℤ)).obj
       (((squareZeroModuleEquivalence (hq := hqV) hiV hV hipV hpbV
           hβτV).functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj M))
@@ -297,13 +307,14 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_app_Q (hg :
           rfl hg).inv.app M))
   have hfacW := squareZeroDerivedPullbackIso_hom_app_Q_comp (hq := hqW) hiW hW hipW hpbW hβτW
     (derivedExtensionOfScalarsData.{d', u + 1} (sqZeroExtSheafAnySiteProj
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property)
         (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))
-        ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.1) g).obj M)
+        ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.obj) g).obj M)
   have hL := derivedExtensionOfScalarsCompIso_hom_app_comp_counit.{d, d', u + 1} g hgp M
   have hfacV := NatTrans.congr_app (baseChangeIso_fac _ (derivedExtensionOfScalarsData.{d, u + 1}
-      (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-      (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+      (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+      (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
       (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
     (squareZeroDerivedExtensionOfScalars (hq := hqV) hiV hV hipV hpbV hβτV)) M
   have hMCM := hMC M
@@ -326,23 +337,25 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_of_degreewise
       thickeningPushforwardRingMap (hqV := hqV) hiV hV hiW hW hH rfl
         (squareZeroStructureSheafIso (hq := hqW) hiW hW hipW hpbW hβτW).hom)
     (hgp : g ≫ (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k
-        (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        (SmallEtale.topology B S hS X.obj) (structureSheaf B S hS X.obj X.property)
+            (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)) =
-        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))
         (hMC : ∀ (M : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-        (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+        (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+        ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property)
         (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))) ℤ),
       (squareZeroComplexPullbackIso (hq := hqW) hiW hW hipW hpbW hβτW).hom.app
-          ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.1) g).obj M) ≫
-        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+          ((extensionOfScalarsCochainComplex (SmallEtale.topology B S hS X.obj) g).obj M) ≫
+        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
             ((((modulePullbackDataTopos B S hS).pull iW).mapHomologicalComplex
             (ComplexShape.up ℤ)).map
           ((squareZeroComplexPullbackNaturalityIso hiV hV hipV hpbV hβτV hiW hW hipW hpbW hβτW hH
               rfl hg).inv.app M)) ≫
-        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.1 X.2)).map
+        (DerivedCategory.Q (C := Modules.{u, u} B S hS X.obj X.property)).map
             ((NatTrans.mapHomologicalComplex ((RingedToposHom.pullbackModulesCompIso
             (smallEtaleRingedToposHom B S hS iW) (smallEtaleRingedToposHom B S hS H)).symm ≪≫
             pullbackModulesCompTransport B S hS iW H).hom (ComplexShape.up ℤ)).app
@@ -352,14 +365,14 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_of_degreewise
       DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
         (extensionOfScalarsCompIso g hgp) (ComplexShape.up ℤ)).hom.app M))
             (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
-            (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))) :
     (squareZeroDerivedPullbackIso (hq := hqW) hiW hW hipW hpbW hβτW
         (derivedExtensionOfScalarsData.{d', u + 1} (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))).hom.app
             ((derivedExtensionOfScalars.{d, d'} g).obj K) ≫
       (derivedPull B S hS (hasDerivedModulePullbacks B S hS) iW).map
@@ -370,26 +383,28 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_of_degreewise
     (derivedExtensionOfScalarsCompIso.{d, d', u + 1} g hgp).hom.app K ≫
         (squareZeroDerivedPullbackIso (hq := hqV) hiV hV hipV hpbV hβτV
         (derivedExtensionOfScalarsData.{d, u + 1} (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))).hom.app K := by
   have := (squareZeroDerivedExtensionOfScalars (hq := hqV) hiV hV hipV hpbV hβτV).isLeftDerived
   have h := Functor.leftDerived_ext (squareZeroDerivedExtensionOfScalars (hq := hqV) hiV hV hipV
       hpbV hβτV).baseChange (squareZeroDerivedExtensionOfScalars (hq := hqV) hiV hV hipV hpbV
       hβτV).comparison (HomologicalComplex.quasiIso (SheafOfModules.{u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (sqZeroExtSheafAnySite (structureSheaf B S hS X.1 X.2)
-      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1) (structureSheaf B S hS X.1 X.2)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (sqZeroExtSheafAnySite (structureSheaf B S hS X.obj X.property)
+      ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+          (structureSheaf B S hS X.obj X.property)
       (SheafOfModules.unit _) (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj))))
       (ComplexShape.up ℤ))
     ((derivedExtensionOfScalars.{d, d'} g) ⋙ (derivedExtensionOfScalars.{d', u + 1}
-        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-        (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+        (sqZeroExtSheafAnySiteProj ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+        (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
         (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj))))
     (Functor.whiskerLeft (derivedExtensionOfScalars.{d, d'} g)
         (squareZeroDerivedPullbackIso (hq := hqW) hiW hW hipW hpbW hβτW
         (derivedExtensionOfScalarsData.{d', u + 1} (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj W.obj)))).hom ≫
             (Functor.associator _ _ _).inv ≫
       Functor.whiskerRight (squareZeroDerivedPullbackNaturality hiV hV hipV hpbV hβτV hiW hW hipW
@@ -400,8 +415,8 @@ theorem squareZeroDerivedPullbackIso_comp_coherence_of_degreewise
     ((derivedExtensionOfScalarsCompIso.{d, d', u + 1} g hgp).hom ≫
         (squareZeroDerivedPullbackIso (hq := hqV) hiV hV hipV hpbV hβτV
         (derivedExtensionOfScalarsData.{d, u + 1} (sqZeroExtSheafAnySiteProj
-            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.1)
-            (structureSheaf B S hS X.1 X.2) (SheafOfModules.unit _)
+            ((tensorByBaseModuleOfHom k (SmallEtale.topology B S hS X.obj)
+            (structureSheaf B S hS X.obj X.property) (SheafOfModules.unit _)
             (squareZeroCoefficientMap k B S hS toS hk p)).obj V.obj)))).hom) (by
       ext M
       exact comp_id_comp_id_comp_eq _ _ _ _

@@ -35,9 +35,10 @@ proper ideal, so those standard opens alone cannot cover `Spec R`.
 This is the countable form of the first of the two examples of the source section, the one whose
 summands have rank between zero and one: `εₙ R` has rank one at the primes avoiding `εₙ` and
 rank zero at the others, so the summands are finite locally free but not of constant rank one.
-The source's second example, whose summands are invertible, is a different construction — a
-colimit of tensor products of coordinate rings of punctured curves over `ℚ`, with the failure of
-local freeness read off from Chern classes and zero-cycles — and is not formalized here.
+The source's second example, whose summands are invertible, is a colimit of tensor products of
+coordinate rings of punctured curves over `ℚ`. The rank-one statement uses the punctured conic
+`u² + v² = 1` for every factor, and replaces the Chern classes of the source by a mod-two Euler
+characteristic; see `StacksFrontier.Examples.Algebra.RankOneSumNotLocallyFree.Reduction`.
 
 ## References
 
@@ -94,7 +95,7 @@ private lemma countable_evSeq : Countable EvSeq.{u} := by
     refine Subtype.ext (funext fun k => ?_)
     by_cases hk : k ∈ p.1
     · exact congrFun h ⟨k, hk⟩
-    · rw [f1.2 k hk, f2.2 k hk]
+    · rw [f1.property k hk, f2.property k hk]
   exact hcount.to_subtype
 
 private lemma pow_ne_zero_of_ne_zero {a : ULift.{u} (ZMod 2)} (ha : a ≠ 0) (k : ℕ) :
@@ -202,7 +203,7 @@ private lemma projective_summandIdeal (n : ℕ) :
       map_add' := fun a b => Subtype.ext (by simp [mul_add])
       map_smul' := fun a b => Subtype.ext (by simp [smul_eq_mul, mul_left_comm]) }
   refine Module.Projective.of_split (Submodule.subtype _) s ?_
-  exact LinearMap.ext fun x => Subtype.ext (unitIdem_mul_of_mem x.2)
+  exact LinearMap.ext fun x => Subtype.ext (unitIdem_mul_of_mem x.property)
 
 /-- A finite projective module is finite locally free; this is Stacks 00NX. -/
 private theorem isFiniteLocallyFree_of_finite_projective {R : Type u} [CommRing R] (M : Type u)
@@ -211,7 +212,7 @@ private theorem isFiniteLocallyFree_of_finite_projective {R : Type u} [CommRing 
   have h2 : Module.Finite R M ∧ Module.Projective R M := ⟨inferInstance, inferInstance⟩
   obtain ⟨s, hs, hfree⟩ := ((Module.finite_projective_tfae R M).out 2 7).mp h2
   unfold Module.IsFiniteLocallyFree
-  exact ⟨s, Subtype.val, by simpa using hs, fun f => hfree f.1 f.2⟩
+  exact ⟨s, Subtype.val, by simpa using hs, fun f => hfree f.val f.property⟩
 
 /-! ### Failure of local freeness -/
 
@@ -246,7 +247,7 @@ private lemma unitIdem_smul_eq_zero {m : totalModule.{u}} {n : ℕ} (hn : m n = 
   by_cases h : j = n
   · subst h; rw [hn, smul_zero]
   · refine Subtype.ext ?_
-    simpa [smul_eq_mul] using unitIdem_mul_of_mem_ne (Ne.symm h) (m j).2
+    simpa [smul_eq_mul] using unitIdem_mul_of_mem_ne (Ne.symm h) (m j).property
 
 private theorem not_free_localization {g : EvSeq.{u}} (hg : g ∉ evZeroIdeal.{u}) :
     ¬ Module.Free (Localization.Away g)
@@ -267,7 +268,7 @@ private theorem not_free_localization {g : EvSeq.{u}} (hg : g ∉ evZeroIdeal.{u
     rw [DirectSum.component.lof_self, map_zero] at hz
     have hz' : (u : EvSeq.{u}) * unitIdem.{u} n = 0 := by
       simpa [smul_eq_mul] using congrArg Subtype.val hz
-    exact mul_unitIdem_ne_zero_of_mem_powers hn u.2 hz'
+    exact mul_unitIdem_ne_zero_of_mem_powers hn u.property hz'
   refine not_free_of_forall_exists_smul_eq_zero fun x => ?_
   induction x using LocalizedModule.induction_on with
   | _ m s =>
@@ -275,7 +276,7 @@ private theorem not_free_localization {g : EvSeq.{u}} (hg : g ∉ evZeroIdeal.{u
     refine ⟨algebraMap EvSeq.{u} (Localization.Away g) (unitIdem.{u} n), ?_, ?_⟩
     · rw [Ne, IsLocalization.map_eq_zero_iff (Submonoid.powers g)]
       rintro ⟨u, hu⟩
-      exact mul_unitIdem_ne_zero_of_mem_powers hn u.2 hu
+      exact mul_unitIdem_ne_zero_of_mem_powers hn u.property hu
     · rw [algebraMap_smul, LocalizedModule.smul'_mk,
         unitIdem_smul_eq_zero (not_not.mp hmn), LocalizedModule.zero_mk]
 
@@ -295,27 +296,12 @@ private theorem not_isLocallyFree_totalModule :
 
 /-! ### The example -/
 
-/-- **Stacks 05WL, with finite locally free summands in place of rank one.** There is a countable
-ring `R` and a projective `R`-module which is a direct sum of countably many finite locally free
-modules but is not itself locally free.
+/-- There is a countable ring `R` and a projective `R`-module which is a direct sum of countably
+many finite locally free modules but is not itself locally free.
 
 The summands `εₙ R` have rank one at the primes avoiding `εₙ` and rank zero at the others, so
-they are finite locally free but not of rank one as the tag asks; the rank-one case belongs to the
-source's second construction and is not formalized here. See the implementation notes of
-`StacksFrontier.Examples.Algebra.CountableProjectiveNotLocallyFree`. -/
-@[stacks 05WL "the summands are finite locally free but NOT of rank one, which is the one way \
-this is weaker than the tag; the countability of the ring and the direct-sum presentation are as \
-the tag states them. The rank-one case is unreachable from this construction: the summands \
-`εₙ R` localize to zero at every prime containing `εₙ`, a Boolean ring of 𝔽₂-sequences has no \
-invertible ideals at all, and the mechanism that defeats local freeness here — every element of \
-a localization of the direct sum is annihilated by a nonzero scalar — is incompatible with \
-rank-one summands, which are faithful at every prime; by Bass's theorem on big projective \
-modules a rank-one example needs a non-noetherian ring of unbounded dimension. It therefore \
-requires the source's own second construction, `B_∞ = colim (A_1 ⊗_ℚ ⋯ ⊗_ℚ A_n)` with the \
-invertible `L_i = Γ(U_i, ℒ_i)`, whose failure of local freeness is read off from the vanishing \
-of higher Chern classes of a direct sum of invertible sheaves on a product of curves — the \
-machinery of Stacks 02TA, 02TH, 02TJ and 02TM, of which only 02TH is available unconditionally \
-in this repository"]
+they are finite locally free but not of rank one. The rank-one statement of Stacks 05WL is in
+`StacksFrontier.Examples.Algebra.RankOneSumNotLocallyFree.Reduction`. -/
 theorem exists_countable_projective_directSum_isFiniteLocallyFree_not_isLocallyFree :
     ∃ (R : Type u) (hR : CommRing R),
       letI : CommRing R := hR

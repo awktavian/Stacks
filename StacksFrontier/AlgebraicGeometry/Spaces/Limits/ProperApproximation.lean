@@ -88,7 +88,7 @@ theorem relocalizeToYoneda_yoneda_eq {W : Scheme.{u}} (hW : B.Contains W)
       (relocalizedYonedaIso B (B.obj hW) (B.obj hS) g V).hom ≫
         yoneda.map (Over.homMk V.hom rfl : (Over.map g).obj V ⟶ Over.mk g) := by
   ext T x
-  exact Over.OverMorphism.ext (Over.w x.1.2).symm
+  exact Over.OverMorphism.ext (Over.w x.val.2).symm
 
 /-- **Chow's lemma over an affine object of the site, with the projective embedding.** Let
 `q : Q ⟶ h_U` be a separated morphism of finite type from an algebraic space over `S` to the
@@ -148,20 +148,20 @@ theorem exists_projectiveSchemeCover_toAffine
   let Qt : AlgebraicSpaces B (Spec A) hA := eqv.inverse.obj Qobj
   let cIso : (spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt ≅ Qobj :=
     eqv.counitIso.app Qobj
-  let cOver : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1 ≅ (Over.mk q' :
+  let cOver : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj ≅ (Over.mk q' :
       Over (yoneda.obj U' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)) :=
     (ObjectProperty.ι P₀).mapIso cIso
-  let cLeft : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.left ≅ Q :=
+  let cLeft : ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.left ≅ Q :=
     (Over.forget (yoneda.obj U' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)).mapIso cOver
   have hcw : cLeft.hom ≫ q' =
-      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.hom := Over.w cOver.hom
-  let fIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ≅
-      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).1.left :=
+      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.hom := Over.w cOver.hom
+  let fIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ≅
+      ((spacesOverSmallerBaseFunctor B (Spec A) S hA hS g₀).obj Qt).obj.left :=
     ((spacesOverSmallerBaseFunctorForgetIso B (Spec A) S hA hS g₀).app Qt).symm
-  let lamIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ≅ Q := fIso ≪≫ cLeft
-  let lam : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.1 ⟶ Q := lamIso.hom
+  let lamIso : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ≅ Q := fIso ≪≫ cLeft
+  let lam : (OverShriek.relocalizePresheafFunctor g₀).obj Qt.obj ⟶ Q := lamIso.hom
   have : IsIso lam := ⟨lamIso.inv, lamIso.hom_inv_id, lamIso.inv_hom_id⟩
-  have hlam : lam ≫ q' = OverShriek.relocalizeToYoneda g₀ Qt.1 :=
+  have hlam : lam ≫ q' = OverShriek.relocalizeToYoneda g₀ Qt.obj :=
     (Category.assoc fIso.hom cLeft.hom q').trans
       ((congrArg (fun z ↦ fIso.hom ≫ z) hcw).trans
         (relocalizeToYoneda_eq B (Spec A) S hA hS g₀ Qt))
@@ -169,24 +169,24 @@ theorem exists_projectiveSchemeCover_toAffine
   have : IsIso (OverShriek.relocalizeToYoneda g₀
       (yoneda.obj (Over.mk (𝟙 (B.obj hA))) : (BigFppfOver B (Spec A) hA)ᵒᵖ ⥤ Type u)) :=
     isIso_relocalizeToYoneda_yonedaId B (Spec A) S hA hS g₀
-  have hRel := relocalizeToYoneda_eq_map_toYonedaId B (Spec A) S hA hS g₀ Qt.1
-  have hw : 𝟙 _ ≫ (OverShriek.relocalizePresheafFunctor g₀).map (toYonedaId B (Spec A) hA Qt.1) =
+  have hRel := relocalizeToYoneda_eq_map_toYonedaId B (Spec A) S hA hS g₀ Qt.obj
+  have hw : 𝟙 _ ≫ (OverShriek.relocalizePresheafFunctor g₀).map (toYonedaId B (Spec A) hA Qt.obj) =
       (lam ≫ q') ≫ inv (OverShriek.relocalizeToYoneda g₀
         (yoneda.obj (Over.mk (𝟙 (B.obj hA))) : (BigFppfOver B (Spec A) hA)ᵒᵖ ⥤ Type u)) := by
     rw [hlam, ← hRel]
     simp
-  have hstructSep : IsSeparated B (Spec A) hA (toYonedaId B (Spec A) hA Qt.1) :=
+  have hstructSep : IsSeparated B (Spec A) hA (toYonedaId B (Spec A) hA Qt.obj) :=
     isSeparated_of_relocalizeMap B (Spec A) S hA hS g₀ _ <|
       isSeparated_of_arrowIso B S hS (lam ≫ q') _ _ _ hw <|
         isSeparated_of_arrowIso B S hS q' (lam ≫ q') (inv lam) (𝟙 _) (by simp) hsep'
-  have hstructFt : IsFiniteType B (Spec A) hA (toYonedaId B (Spec A) hA Qt.1) :=
+  have hstructFt : IsFiniteType B (Spec A) hA (toYonedaId B (Spec A) hA Qt.obj) :=
     (isFiniteType_relocalize_iff B (Spec A) hA S hS g₀ _).mp <|
       isFiniteType_of_arrowIso B S hS (lam ≫ q') _ _ _ hw <|
         isFiniteType_of_arrowIso B S hS q' (lam ≫ q') (inv lam) (𝟙 _) (by simp) hft'
   -- Chow's lemma over `Spec A`.
   obtain ⟨V', p₁, hpProper, hpSurj, hqp⟩ :=
-    hasChowSchemeCover_of_isSeparated_isFiniteType B A hA Qt.1 Qt.2
-      (toYonedaId B (Spec A) hA Qt.1) hstructSep hstructFt
+    hasChowSchemeCover_of_isSeparated_isFiniteType B A hA Qt.obj Qt.property
+      (toYonedaId B (Spec A) hA Qt.obj) hstructSep hstructFt
   obtain ⟨n, i, hi, -, hicomp⟩ := hqp
   -- The projective space over `Spec A`, as an object of the site over `S`.
   let P₀s : Scheme.{u} := projectiveSpaceOver n (Spec A)
@@ -213,7 +213,7 @@ theorem exists_projectiveSchemeCover_toAffine
   · exact (isProper_isIso_comp_iff B S hS yIso.inv _).mpr
       ((isProper_comp_isIso_iff B S hS _ lam).mpr
         ((isProper_relocalize_iff B (Spec A) hA S hS g₀
-          (isAlgebraicSpace_yoneda B (Spec A) hA V') Qt.2 p₁).mpr hpProper))
+          (isAlgebraicSpace_yoneda B (Spec A) hA V') Qt.property p₁).mpr hpProper))
   · exact isSurjective_comp B S hS (isSurjective_of_isIso B S hS yIso.inv)
       (isSurjective_comp B S hS (isSurjective_relocalize B (Spec A) hA S hS g₀ p₁ hpSurj)
         (isSurjective_of_isIso B S hS lam))
@@ -300,9 +300,9 @@ theorem exists_isProper_closedSubspace_toAffine
     (hMqc : IsQuasiCompactSpace B S hS M) (hMqs : IsAbsolutelyQuasiSeparated B S hS hZ M)
     (q : M ⟶ yoneda.obj U) (hsep : IsSeparated B S hS q) (hft : IsFiniteType B S hS q)
     {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]
-    (Z : I → ClosedSubspaces B S hS M) (hanti : ∀ ⦃i j : I⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
-    (W : ClosedSubspaces B S hS M) (hle : ∀ i, W.1 ≤ (Z i).1) (hge : (⨅ i, (Z i).1) ≤ W.1)
-    (hW : IsProper B S hS (W.1.ι ≫ q))
+    (Z : I → ClosedSubspaces B S hS M) (hanti : ∀ ⦃i j : I⦄, i ≤ j → (Z j).val ≤ (Z i).val)
+    (W : ClosedSubspaces B S hS M) (hle : ∀ i, W.val ≤ (Z i).val) (hge : (⨅ i, (Z i).val) ≤ W.val)
+    (hW : IsProper B S hS (W.val.ι ≫ q))
     (h0A0T : ∀ {I : Type u} [Preorder I] [IsDirected I (· ≤ ·)] [Nonempty I]
       {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       (D : Iᵒᵖ ⥤ (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
@@ -319,7 +319,7 @@ theorem exists_isProper_closedSubspace_toAffine
       (∀ i, IsLocallyOfFiniteType B S hS (t.app (op i))) →
       IsClosedImmersion B S hS f →
       ∀ᶠ i in atTop, IsClosedImmersion B S hS (t.app (op i))) :
-    ∃ i, IsProper B S hS ((Z i).1.ι ≫ q) := by
+    ∃ i, IsProper B S hS ((Z i).val.ι ≫ q) := by
   classical
   obtain ⟨V, ρ, P, j, p, hρp, hρs, hρq, hj, hp⟩ :=
     exists_projectiveSchemeCover_toAffine B S hS U hU hM q hsep hft
@@ -328,32 +328,33 @@ theorem exists_isProper_closedSubspace_toAffine
   have hUa : IsAlgebraicSpace B S hS (yoneda.obj U) := isAlgebraicSpace_yoneda B S hS U
   -- the inverse images in `V`
   let Z' : I → ClosedSubspaces B S hS (yoneda.obj V) := fun i =>
-    ⟨(Z i).1.preimage ρ, isClosedSubspace_preimage B S hS ρ (Z i).1 hM hV (Z i).2⟩
+    ⟨(Z i).val.preimage ρ, isClosedSubspace_preimage B S hS ρ (Z i).val hM hV (Z i).property⟩
   let W' : ClosedSubspaces B S hS (yoneda.obj V) :=
-    ⟨W.1.preimage ρ, isClosedSubspace_preimage B S hS ρ W.1 hM hV W.2⟩
-  have hanti' : ∀ ⦃i j : I⦄, i ≤ j → (Z' j).1 ≤ (Z' i).1 := fun _ _ h T _ hx => hanti h T hx
-  have hle' : ∀ i, W'.1 ≤ (Z' i).1 := fun i T _ hx => hle i T hx
-  have hge' : (⨅ i, (Z' i).1) ≤ W'.1 := iInf_preimage_le_preimage B S hS _ W.1 ρ hge
+    ⟨W.val.preimage ρ, isClosedSubspace_preimage B S hS ρ W.val hM hV W.property⟩
+  have hanti' : ∀ ⦃i j : I⦄, i ≤ j → (Z' j).val ≤ (Z' i).val := fun _ _ h T _ hx => hanti h T hx
+  have hle' : ∀ i, W'.val ≤ (Z' i).val := fun i T _ hx => hle i T hx
+  have hge' : (⨅ i, (Z' i).val) ≤ W'.val := iInf_preimage_le_preimage B S hS _ W.val ρ hge
   obtain ⟨i₀⟩ := ‹Nonempty I›
-  let D := closedSubspaceDiagram B S hS (fun i => (Z' i).1) hanti'
-  let t := closedSubspaceDiagramToConst B S hS (fun i => (Z' i).1) hanti' (yoneda.map j)
-  let c := closedSubspaceCone B S hS (fun i => (Z' i).1) hanti' W'.1 hle'
-  have hc : IsLimit c := isLimitClosedSubspaceCone B S hS i₀ _ hanti' W'.1 hle' hge'
-  have hcomm : c.π ≫ t = (Functor.const Iᵒᵖ).map (W'.1.ι ≫ yoneda.map j) := by
+  let D := closedSubspaceDiagram B S hS (fun i => (Z' i).val) hanti'
+  let t := closedSubspaceDiagramToConst B S hS (fun i => (Z' i).val) hanti' (yoneda.map j)
+  let c := closedSubspaceCone B S hS (fun i => (Z' i).val) hanti' W'.val hle'
+  have hc : IsLimit c := isLimitClosedSubspaceCone B S hS i₀ _ hanti' W'.val hle' hge'
+  have hcomm : c.π ≫ t = (Functor.const Iᵒᵖ).map (W'.val.ι ≫ yoneda.map j) := by
     ext a : 2
-    exact closedSubspaceCone_π_app_comp B S hS _ hanti' W'.1 hle' _ a
+    exact closedSubspaceCone_π_app_comp B S hS _ hanti' W'.val hle' _ a
   -- the inverse images of closed subspaces of `M` over their images
   have hjpq : yoneda.map j ≫ yoneda.map p = ρ ≫ q := by rw [hρq, Functor.map_comp]
   have hfrom : ∀ Y : ClosedSubspaces B S hS M,
-      IsProper B S hS (Y.1.fromPreimage ρ) ∧ IsSurjective B S hS (Y.1.fromPreimage ρ) := by
+      IsProper B S hS (Y.val.fromPreimage ρ) ∧ IsSurjective B S hS (Y.val.fromPreimage ρ) := by
     intro Y
-    have sq := Subfunctor.isPullback_preimage ρ Y.1
+    have sq := Subfunctor.isPullback_preimage ρ Y.val
     exact ⟨(isProper_isStableUnderBaseChange B S hS).of_isPullback
-        (isPullback_homMk B S hS hV Y.2.1 hM
-          (isClosedSubspace_preimage B S hS ρ Y.1 hM hV Y.2).1 sq.flip) hρp,
+        (isPullback_homMk B S hS hV Y.property.1 hM
+          (isClosedSubspace_preimage B S hS ρ Y.val hM hV Y.property).1 sq.flip) hρp,
       surjective_pointsMap_of_isPullback B S hS sq.flip hρs⟩
   have hcompEq : ∀ Y : ClosedSubspaces B S hS M,
-      ((Y.1.preimage ρ).ι ≫ yoneda.map j) ≫ yoneda.map p = Y.1.fromPreimage ρ ≫ Y.1.ι ≫ q := by
+      ((Y.val.preimage ρ).ι ≫
+          yoneda.map j) ≫ yoneda.map p = Y.val.fromPreimage ρ ≫ Y.val.ι ≫ q := by
     intro Y
     rw [Category.assoc, hjpq, ← Category.assoc, ← Subfunctor.fromPreimage_ι, Category.assoc]
   -- the inverse image of `W` is a closed subspace of `h_P`
@@ -361,16 +362,16 @@ theorem exists_isProper_closedSubspace_toAffine
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS
       (@_root_.AlgebraicGeometry.IsImmersion) j).2 hj
   have hpP : IsProper B S hS (yoneda.map p) := isProper_yoneda_map B S hS p hp
-  have hWprop : IsProper B S hS (W'.1.ι ≫ yoneda.map j) := by
-    refine isProper_of_comp_of_isSeparated B S hS W'.2.1 hPa hUa _ (yoneda.map p) ?_ hpP.1
+  have hWprop : IsProper B S hS (W'.val.ι ≫ yoneda.map j) := by
+    refine isProper_of_comp_of_isSeparated B S hS W'.property.1 hPa hUa _ (yoneda.map p) ?_ hpP.1
     rw [hcompEq W]
-    exact isProper_comp B S hS W'.2.1 W.2.1 hUa _ _ (hfrom W).1 hW
-  have hWclosed : IsClosedImmersion B S hS (W'.1.ι ≫ yoneda.map j) := by
+    exact isProper_comp B S hS W'.property.1 W.property.1 hUa _ _ (hfrom W).1 hW
+  have hWclosed : IsClosedImmersion B S hS (W'.val.ι ≫ yoneda.map j) := by
     refine (isClosedImmersion_iff_isClosed_range_pointsMap B S hS hPa _
-      (isImmersion_comp B S hS _ _ (isImmersion_of_isClosedImmersion B S hS W'.2.2)
+      (isImmersion_comp B S hS _ _ (isImmersion_of_isClosedImmersion B S hS W'.property.2)
         hjimm)).mpr ?_
     have hcm := isClosed_of_universallyClosed B S hS hPa _ hWprop.2.2
-    let := pointTopology B S hS W'.1.toFunctor
+    let := pointTopology B S hS W'.val.toFunctor
     let := pointTopology B S hS (yoneda.obj P)
     exact hcm.isClosed_range
   -- quasi-compactness and quasi-separatedness
@@ -387,32 +388,32 @@ theorem exists_isProper_closedSubspace_toAffine
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ hV hMqs
       (isQuasiSeparated_of_isSeparated B S hS hρp.1)
   -- Stacks 0A0T
-  have hZft : ∀ a, IsFiniteType B S hS ((Z a).1.ι ≫ q) := fun a =>
-    isFiniteType_comp B S hS (Z a).2.1 hM hUa _ _
-      (isFiniteType_of_isClosedImmersion B S hS _ (Z a).2.2) hft
-  have hev := h0A0T D t c hc (W'.1.ι ≫ yoneda.map j) hcomm hPa W'.2.1
-    (fun a => (Z' a).2.1) hPqc hPqs
-    (fun a => isQuasiCompactSpace_of_isClosedImmersion B S hS hVqc _ (Z' a).2.2)
-    (fun a => isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (Z' a).2.1 hVqs
+  have hZft : ∀ a, IsFiniteType B S hS ((Z a).val.ι ≫ q) := fun a =>
+    isFiniteType_comp B S hS (Z a).property.1 hM hUa _ _
+      (isFiniteType_of_isClosedImmersion B S hS _ (Z a).property.2) hft
+  have hev := h0A0T D t c hc (W'.val.ι ≫ yoneda.map j) hcomm hPa W'.property.1
+    (fun a => (Z' a).property.1) hPqc hPqs
+    (fun a => isQuasiCompactSpace_of_isClosedImmersion B S hS hVqc _ (Z' a).property.2)
+    (fun a => isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (Z' a).property.1 hVqs
       (isQuasiSeparated_of_isSeparated B S hS
-        (isSeparated_of_isClosedImmersion B S hS _ (Z' a).2.2)))
+        (isSeparated_of_isClosedImmersion B S hS _ (Z' a).property.2)))
     (fun φ => isClosedImmersion_closedSubspaceDiagram_map B S hS Z' hanti' φ)
     (fun a => by
-      refine isLocallyOfFiniteType_of_comp B S hS (Z' a).2.1 hPa hUa _ (yoneda.map p) ?_
+      refine isLocallyOfFiniteType_of_comp B S hS (Z' a).property.1 hPa hUa _ (yoneda.map p) ?_
       change IsLocallyOfFiniteType B S hS
-        ((((Z a).1.preimage ρ).ι ≫ yoneda.map j) ≫ yoneda.map p)
+        ((((Z a).val.preimage ρ).ι ≫ yoneda.map j) ≫ yoneda.map p)
       rw [hcompEq (Z a)]
-      exact (isFiniteType_comp B S hS (Z' a).2.1 (Z a).2.1 hUa _ _ (hfrom (Z a)).1.2.1
+      exact (isFiniteType_comp B S hS (Z' a).property.1 (Z a).property.1 hUa _ _ (hfrom (Z a)).1.2.1
         (hZft a)).1)
     hWclosed
   obtain ⟨a, ha⟩ := hev.exists
-  refine ⟨a, isProper_of_isSurjective_comp B S hS (Z' a).2.1 (Z a).2.1 hUa
-    ((Z a).1.fromPreimage ρ) ((Z a).1.ι ≫ q) ?_ (hfrom (Z a)).2
-    (isSeparated_comp B S hS _ _ (isSeparated_of_isClosedImmersion B S hS _ (Z a).2.2) hsep)
+  refine ⟨a, isProper_of_isSurjective_comp B S hS (Z' a).property.1 (Z a).property.1 hUa
+    ((Z a).val.fromPreimage ρ) ((Z a).val.ι ≫ q) ?_ (hfrom (Z a)).2
+    (isSeparated_comp B S hS _ _ (isSeparated_of_isClosedImmersion B S hS _ (Z a).property.2) hsep)
     (hZft a)⟩
   rw [← hcompEq (Z a)]
-  exact (isProper_comp B S hS (Z' a).2.1 hPa hUa _ _
-    (isProper_of_isClosedImmersion B S hS (Z' a).2.1 hPa _ ha) hpP).2.2
+  exact (isProper_comp B S hS (Z' a).property.1 hPa hUa _ _
+    (isProper_of_isClosedImmersion B S hS (Z' a).property.1 hPa _ ha) hpP).2.2
 
 /-! ### Stacks 0A0W -/
 
@@ -434,8 +435,8 @@ theorem iInf_le_of_isLimit_closedSubspaceCone {ι : Type u} [Preorder ι] [Nonem
     have := congrArg (fun φ => φ ≫ (Z i₀).ι) (hc.fac c (op i₀))
     simp only [c, closedSubspaceCone, Category.assoc, Subfunctor.homOfLe_ι] at this
     rw [this]
-  rw [show x = ((hc.lift c).app T y).1 from h.symm]
-  exact ((hc.lift c).app T y).2
+  rw [show x = ((hc.lift c).app T y).val from h.symm]
+  exact ((hc.lift c).app T y).property
 
 /-- **Stacks 0A0W, from the staged Stacks 0872 and 0A0U and from Stacks 0A0T.** Let `f : X ⟶ Y`
 be a proper morphism of algebraic spaces over `S` with `Y` quasi-compact and quasi-separated. Then
@@ -508,11 +509,11 @@ theorem exists_properApproximation_of_steps
   let := A.indexPreorder
   let := A.indexDirected
   have : Nonempty A.index := ⟨A.point⟩
-  have hge : (⨅ a, (A.stage a).1) ≤ Xc.1 :=
-    iInf_le_of_isLimit_closedSubspaceCone B S hS _ A.stage_antitone Xc.1 A.le_stage A.isLimit
-  have hXcf : IsProper B S hS (Xc.1.ι ≫ f') := by
-    have hei : e.inv ≫ i = Xc.1.ι := by rw [Iso.inv_comp_eq, he]
-    have : Xc.1.ι ≫ f' = e.inv ≫ f := by
+  have hge : (⨅ a, (A.stage a).val) ≤ Xc.val :=
+    iInf_le_of_isLimit_closedSubspaceCone B S hS _ A.stage_antitone Xc.val A.le_stage A.isLimit
+  have hXcf : IsProper B S hS (Xc.val.ι ≫ f') := by
+    have hei : e.inv ≫ i = Xc.val.ι := by rw [Iso.inv_comp_eq, he]
+    have : Xc.val.ι ≫ f' = e.inv ≫ f := by
       rw [← hei, Category.assoc, hif]
     rw [this]
     exact (isProper_isIso_comp_iff B S hS e.inv f).mpr hf
@@ -536,45 +537,45 @@ theorem exists_properApproximation_of_steps
       isQuasiCompact_pullback_fst_of_snd B S hS f' g
         (isQuasiCompact_pullback_snd_of_isQuasiCompact B S hS hf'fp.2.1 V g)⟩
   let pre : ClosedSubspaces B S hS X' → ClosedSubspaces B S hS M := fun Y' =>
-    ⟨Y'.1.preimage (pullback.snd g f'),
-      isClosedSubspace_preimage B S hS (pullback.snd g f') Y'.1 hX'alg hM Y'.2⟩
-  have hsq : ∀ Y' : ClosedSubspaces B S hS X', IsPullback (Y'.1.fromPreimage (pullback.snd g f'))
-      ((pre Y').1.ι ≫ pullback.fst g f') (Y'.1.ι ≫ f') g := fun Y' =>
-    (Subfunctor.isPullback_preimage (pullback.snd g f') Y'.1).paste_vert
+    ⟨Y'.val.preimage (pullback.snd g f'),
+      isClosedSubspace_preimage B S hS (pullback.snd g f') Y'.val hX'alg hM Y'.property⟩
+  have hsq : ∀ Y' : ClosedSubspaces B S hS X', IsPullback (Y'.val.fromPreimage (pullback.snd g f'))
+      ((pre Y').val.ι ≫ pullback.fst g f') (Y'.val.ι ≫ f') g := fun Y' =>
+    (Subfunctor.isPullback_preimage (pullback.snd g f') Y'.val).paste_vert
       (IsPullback.of_hasPullback g f').flip
   -- properness over the chart
-  have hWM : IsProper B S hS ((pre Xc).1.ι ≫ pullback.fst g f') :=
+  have hWM : IsProper B S hS ((pre Xc).val.ι ≫ pullback.fst g f') :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback
-      (isPullback_homMk B S hS Xc.2.1 hV hY (pre Xc).2.1 (hsq Xc)) hXcf
+      (isPullback_homMk B S hS Xc.property.1 hV hY (pre Xc).property.1 (hsq Xc)) hXcf
   obtain ⟨a₀, ha₀⟩ := exists_isProper_closedSubspace_toAffine B S hS hZ V hVaff hM hMqc hMqs
     (pullback.fst g f') hqsep hqft (fun a => pre (A.stage a))
     (fun a b h T x hx => A.stage_antitone h T hx) (pre Xc)
     (fun a T x hx => A.le_stage a T hx)
-    (iInf_preimage_le_preimage B S hS _ Xc.1 _ hge)
+    (iInf_preimage_le_preimage B S hS _ Xc.val _ hge)
     hWM h0A0T
   -- properness descends along the chart (Stacks 083R)
-  have hprop₀ : IsProper B S hS ((A.stage a₀).1.ι ≫ f') := by
-    have h41 := (isProper_tfae B S hS (A.stage a₀).2.1 hY ((A.stage a₀).1.ι ≫ f')).out 4 1
+  have hprop₀ : IsProper B S hS ((A.stage a₀).val.ι ≫ f') := by
+    have h41 := (isProper_tfae B S hS (A.stage a₀).property.1 hY ((A.stage a₀).val.ι ≫ f')).out 4 1
     refine h41.mp ⟨V, g, isSurjective_of_presheafSurjective B S hS g hgS, hgE, ?_⟩
     rw [← (hsq (A.stage a₀)).flip.isoPullback_inv_fst]
     exact (isProper_isIso_comp_iff B S hS _ _).mpr ha₀
   -- the system on the tail above `a₀`
   let J := {a : A.index // a₀ ≤ a}
   have : IsDirected J (· ≤ ·) := ⟨fun a b => by
-    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.1 b.1
-    exact ⟨⟨c, a.2.trans hac⟩, hac, hbc⟩⟩
+    obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a.val b.val
+    exact ⟨⟨c, a.property.trans hac⟩, hac, hbc⟩⟩
   have : Nonempty J := ⟨⟨a₀, le_rfl⟩⟩
-  let Zt : J → ClosedSubspaces B S hS X' := fun a => A.stage a.1
-  have hantit : ∀ ⦃a b : J⦄, a ≤ b → (Zt b).1 ≤ (Zt a).1 := fun a b h => A.stage_antitone h
-  have hlet : ∀ a : J, Xc.1 ≤ (Zt a).1 := fun a => A.le_stage a.1
-  have hget : (⨅ a : J, (Zt a).1) ≤ Xc.1 := by
+  let Zt : J → ClosedSubspaces B S hS X' := fun a => A.stage a.val
+  have hantit : ∀ ⦃a b : J⦄, a ≤ b → (Zt b).val ≤ (Zt a).val := fun a b h => A.stage_antitone h
+  have hlet : ∀ a : J, Xc.val ≤ (Zt a).val := fun a => A.le_stage a.val
+  have hget : (⨅ a : J, (Zt a).val) ≤ Xc.val := by
     refine le_trans (le_iInf fun a => ?_) hge
     obtain ⟨c, hac, hbc⟩ := directed_of (· ≤ ·) a a₀
-    exact (iInf_le (fun b : J => (Zt b).1) ⟨c, hbc⟩).trans (A.stage_antitone hac)
-  let D := closedSubspaceDiagram B S hS (fun a : J => (Zt a).1) hantit
-  let t := closedSubspaceDiagramToConst B S hS (fun a : J => (Zt a).1) hantit f'
-  let c₀ := closedSubspaceCone B S hS (fun a : J => (Zt a).1) hantit Xc.1 hlet
-  have hc₀ : IsLimit c₀ := isLimitClosedSubspaceCone B S hS ⟨a₀, le_rfl⟩ _ hantit Xc.1 hlet hget
+    exact (iInf_le (fun b : J => (Zt b).val) ⟨c, hbc⟩).trans (A.stage_antitone hac)
+  let D := closedSubspaceDiagram B S hS (fun a : J => (Zt a).val) hantit
+  let t := closedSubspaceDiagramToConst B S hS (fun a : J => (Zt a).val) hantit f'
+  let c₀ := closedSubspaceCone B S hS (fun a : J => (Zt a).val) hantit Xc.val hlet
+  have hc₀ : IsLimit c₀ := isLimitClosedSubspaceCone B S hS ⟨a₀, le_rfl⟩ _ hantit Xc.val hlet hget
   let π : (Functor.const Jᵒᵖ).obj X ⟶ D :=
     { app := fun a => e.hom ≫ c₀.π.app a
       naturality := fun a b φ => by
@@ -586,17 +587,18 @@ theorem exists_properApproximation_of_steps
   · ext a : 2
     simp only [NatTrans.comp_app, Functor.const_map_app, π, Category.assoc]
     rw [closedSubspaceCone_π_app_comp, ← Category.assoc, he, hif]
-  · exact fun a => (Zt a).2.1
+  · exact fun a => (Zt a).property.1
   · intro a
-    refine ⟨?_, (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS (Zt a).2.1 hX'alg hY
-      _ f' (Zt a).2.2 hf'fp).mpr (A.stage_isFinitePresentation a.1)⟩
-    have : (Zt a).1.ι ≫ f' = Subfunctor.homOfLe (A.stage_antitone a.2) ≫
-        (A.stage a₀).1.ι ≫ f' := by
+    refine ⟨?_,
+        (isFinitePresentation_comp_iff_of_isClosedImmersion B S hS (Zt a).property.1 hX'alg hY
+      _ f' (Zt a).property.2 hf'fp).mpr (A.stage_isFinitePresentation a.val)⟩
+    have : (Zt a).val.ι ≫ f' = Subfunctor.homOfLe (A.stage_antitone a.property) ≫
+        (A.stage a₀).val.ι ≫ f' := by
       rw [← Category.assoc, Subfunctor.homOfLe_ι]
-    change IsProper B S hS ((Zt a).1.ι ≫ f')
+    change IsProper B S hS ((Zt a).val.ι ≫ f')
     rw [this]
-    exact isProper_comp B S hS (Zt a).2.1 (A.stage a₀).2.1 hY _ _
-      (isProper_of_isClosedImmersion B S hS (Zt a).2.1 (A.stage a₀).2.1 _
+    exact isProper_comp B S hS (Zt a).property.1 (A.stage a₀).property.1 hY _ _
+      (isProper_of_isClosedImmersion B S hS (Zt a).property.1 (A.stage a₀).property.1 _
         (isClosedImmersion_homOfLe B S hS (Zt a) _)) hprop₀
   · exact fun φ => isClosedImmersion_closedSubspaceDiagram_map B S hS Zt hantit φ
   · intro a

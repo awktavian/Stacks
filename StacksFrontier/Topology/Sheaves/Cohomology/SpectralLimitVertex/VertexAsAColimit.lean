@@ -73,6 +73,10 @@ as a named `have` through `Functor.mapIso`.
 * [Stacks Project, Tag 0A37](https://stacks.math.columbia.edu/tag/0A37)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry
@@ -133,7 +137,7 @@ This is the quasi-compactness hypothesis of abelian Stacks 01FF at the open `p�
 the open cone of the stage clause of Tag 0A37. -/
 theorem isCompact_legPreimage (c : Cone S.E) (hc : IsLimit c) (i : J)
     (U : Opens (S.E.obj i)) (hU : IsCompact (U : Set (S.E.obj i))) :
-    IsCompact ((Opens.map (c.π.app i).hom.base).obj U).1 :=
+    IsCompact ((Opens.map (c.π.app i).hom.base).obj U).carrier :=
   (isSpectralMap_projFun S c hc i).isCompact_preimage_of_isOpen U.isOpen hU
 
 /-- **Step 2 of the Stacks factorization, over the vertex of an abstract cone, in every degree
@@ -147,9 +151,9 @@ two space hypotheses come from `spectralSpace_conePoint`, and the index `Jᵒᵖ
 `SheafedSpaceLimit.isColimitPullCocone` supplies the system of sheaves on the abstract vertex
 that 01FF is applied to. -/
 theorem isIso_colimit_post_H'functor_pullSystem (c : Cone S.E) (hc : IsLimit c)
-    (U : Opens ((c.pt : TopCat.{u}) : Type u)) (hU : IsCompact U.1) (q : ℕ) :
+    (U : Opens ((c.pt : TopCat.{u}) : Type u)) (hU : IsCompact U.carrier) (q : ℕ) :
     IsIso (colimit.post (SheafedSpaceLimit.pullSystem c)
-      (AbelianColimit.H'functor U q)) :=
+      (AbelianColimit.H'functor.{u} U q)) :=
   have : SpectralSpace ((c.pt : TopCat.{u}) : Type u) := spectralSpace_conePoint S c hc
   AbelianSpectral.isIso_colimit_post_H'functor_of_isCompact U hU
     (SheafedSpaceLimit.pullSystem c) q
@@ -167,16 +171,16 @@ def vertexColimitIso (c : Cone S.E) (hc : IsLimit c) :
 identification of `colimₖ pₖ⁻¹Fₖ` with the sheaf on the vertex. -/
 def vertexComparison (c : Cone S.E) (hc : IsLimit c)
     (U : Opens ((c.pt : TopCat.{u}) : Type u)) (q : ℕ) :
-    colimit (SheafedSpaceLimit.pullSystem c ⋙ AbelianColimit.H'functor U q) ⟶
+    colimit (SheafedSpaceLimit.pullSystem c ⋙ AbelianColimit.H'functor.{u} U q) ⟶
       Sheaf.H'.{u, u, u} c.pt.sheaf q U :=
-  colimit.post (SheafedSpaceLimit.pullSystem c) (AbelianColimit.H'functor U q) ≫
+  colimit.post (SheafedSpaceLimit.pullSystem c) (AbelianColimit.H'functor.{u} U q) ≫
     (AbelianColimit.H'functor U q).map (vertexColimitIso S c hc).hom
 
 /-- **The comparison of step 2 on the abstract vertex is an isomorphism** over every
 quasi-compact open of the vertex and in every degree: a composite of
 `isIso_colimit_post_H'functor_pullSystem` with the image of an isomorphism. -/
 theorem isIso_vertexComparison (c : Cone S.E) (hc : IsLimit c)
-    (U : Opens ((c.pt : TopCat.{u}) : Type u)) (hU : IsCompact U.1) (q : ℕ) :
+    (U : Opens ((c.pt : TopCat.{u}) : Type u)) (hU : IsCompact U.carrier) (q : ℕ) :
     IsIso (vertexComparison S c hc U q) := by
   have := isIso_colimit_post_H'functor_pullSystem S c hc U hU q
   have : IsIso ((AbelianColimit.H'functor U q).map (vertexColimitIso S c hc).hom) :=
@@ -202,14 +206,14 @@ abbrev pullSpace (c : Cone S.E) (k : J) :
     SheafedSpace.{u + 1, u, u} AddCommGrpCat.{u} where
   carrier := (c.pt : TopCat.{u})
   presheaf := (SheafedSpaceLimit.pullSheaf c k).presheaf
-  IsSheaf := (SheafedSpaceLimit.pullSheaf c k).2
+  IsSheaf := (SheafedSpaceLimit.pullSheaf c k).property
 
 /-- **Base change to the vertex, as a morphism of abelian sheafed spaces**
 `(c.pt, pₖ⁻¹Fₖ) ⟶ (Xₖ, Fₖ)`: the base map is the `k`-th cone projection and the sheaf component
 is the unit of the germ model. -/
 def pullProj (c : Cone S.E) (k : J) : pullSpace S c k ⟶ S.E.obj k :=
   SheafedSpaceLimit.leg c (SheafedSpaceLimit.pullSheaf c k).presheaf
-    (SheafedSpaceLimit.pullSheaf c k).2 k
+    (SheafedSpaceLimit.pullSheaf c k).property k
     (GermPullback.toPushforwardPresheaf (c.π.app k).hom.base (S.E.obj k).presheaf)
 
 /-- **The `k`-th leg of the comparison cocone, as a morphism of abelian sheafed spaces**

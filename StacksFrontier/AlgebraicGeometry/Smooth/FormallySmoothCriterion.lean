@@ -240,7 +240,7 @@ theorem smooth_of_formallySmooth {X S : Scheme.{u}} (f : X ⟶ S)
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (f x)) isOpen_univ
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, e⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.2.preimage f.continuous)
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxU (U.is_open'.preimage f.continuous)
   have hUa : IsAffine _ := hU
   have hVa : IsAffine _ := hV
   exact ⟨U, V, hxV, e, (smooth_iff_of_isAffine _).mpr

@@ -104,7 +104,7 @@ theorem isInducing_of_isInducing_fibreProduct [TopologicalSpace B] [TopologicalS
     (hp : Topology.IsInducing fun z : {z : B × C // b z.1 = q z.2} ↦ z.val.1) :
     Topology.IsInducing q :=
   isInducing_of_isInducing_comm_of_isOpenMap_surjective
-    (fun z ↦ z.property) hb hbsurj continuous_subtype_val.snd hq
+    (fun z ↦ z.property) hb hbsurj continuous_subtypeVal.snd hq
     (fun y c h ↦ ⟨⟨(y, c), h⟩, rfl, rfl⟩) hp
 
 end

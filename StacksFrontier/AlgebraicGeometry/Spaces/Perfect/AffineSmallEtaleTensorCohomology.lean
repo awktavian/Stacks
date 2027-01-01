@@ -59,6 +59,9 @@ boundary morphism of `0 → M₁~ → M₂~ → M₃~ → 0` is the image under 
 * [Stacks Project, Tag 0D3F](https://stacks.math.columbia.edu/tag/0D3F)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -67,8 +70,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 -- One standard-model line, scoped to this file: the base declarations
 -- `Deformation.Artin.derivedCohomology`, `Deformation.Artin.boundaryMap`,
 -- `AlgebraicGeometry.Space.smallEtaleTensorCohomology` and
@@ -76,7 +77,6 @@ attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- `HasDerivedCategory.standard`.
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] pointTopology
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- The universe-`u` sheafification of the small étale site, ahead of universe-polymorphic
 -- candidates whose universe constraints are left stuck.
 attribute [local instance 100000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective

@@ -28,6 +28,8 @@ universe v₁ v₂ u₁ u₂
 
 variable {𝒞 : Type u₁} [Category.{v₁} 𝒞]
 
+-- `checkUnivs` reads only the type: the value uses `v₂` and `u₂` separately (its objects
+-- are categories `BasedCategory.{v₂, u₂} 𝒞`), as for Mathlib's `Cat`.
 set_option linter.checkUnivs false in
 /-- The 2-category of categories fibred in setoids over `𝒞`: the full sub-2-category of the
 2-category `BasedCategory 𝒞` of categories over `𝒞` spanned by the categories fibred in setoids.
@@ -57,7 +59,7 @@ abbrev mk (𝒳 : BasedCategory.{v₂, u₂} 𝒞) (h : 𝒳.p.IsFiberedInSetoid
 is fibred in setoids. -/
 instance isFiberedInSetoids (𝒳 : CatFiberedInSetoids.{v₁, v₂, u₁, u₂} 𝒞) :
     𝒳.val.p.IsFiberedInSetoids :=
-  𝒳.2
+  𝒳.property
 
 
 /-- A category fibred in setoids, as an object of the 2-category of categories fibred in

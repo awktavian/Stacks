@@ -89,20 +89,20 @@ public lemma geometricallyIrreducible_tfae_of_isSepClosure
           (AlgebraicClosure k)).out 2 5).mp ?_
         intro k' _ _ _ _
         have hq : Spec.map (ofHom (algebraMap k Γ(X, U))) =
-            U.2.fromSpec ≫ f := by
+            U.property.fromSpec ≫ f := by
           calc
             _ = Spec.map (f.appLE ⊤ U (by simp)) ≫
                 (isAffineOpen_top (Spec (.of k))).fromSpec := by
               rw [IsAffineOpen.fromSpec_top, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
               congr 1
-            _ = _ := IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) U.2 (by simp)
-        let : Nonempty (Spec Γ(X, U)) := ⟨U.2.isoSpec.hom ⟨w, hw⟩⟩
-        let : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+            _ = _ := IsAffineOpen.SpecMap_appLE_fromSpec f (isAffineOpen_top _) U.property (by simp)
+        let : Nonempty (Spec Γ(X, U)) := ⟨U.property.isoSpec.hom ⟨w, hw⟩⟩
+        let : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
         have hi : IrreducibleSpace ↥(pullback
             (Spec.map (ofHom (algebraMap k Γ(X, U))))
             (Spec.map (ofHom (algebraMap k k')))) := by
           rw [hq]
-          exact irreducibleSpace_pullback_comp_open f U.2.fromSpec _
+          exact irreducibleSpace_pullback_comp_open f U.property.fromSpec _
         exact (pullbackSpecIso k Γ(X, U) k').schemeIsoToHomeo.irreducibleSpace_iff.mp hi
     exact hf.geometrically_irreducibleSpace _ _ _ (.of_hasPullback _ _)
   tfae_have 3 → 1 := by

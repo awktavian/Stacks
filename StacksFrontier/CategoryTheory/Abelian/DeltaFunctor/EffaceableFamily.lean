@@ -91,14 +91,14 @@ variable [Balanced B]
 descent of `η_{I/X} ≫ δ_G` along the cokernel `δ_F : Fⁿ(I/X) ⟶ Fⁿ⁺¹(X)`. -/
 noncomputable def lift : (F.functor (n + 1)).obj X ⟶ (G.functor (n + 1)).obj X :=
   (CokernelCofork.IsColimit.desc' e.δIsCokernel (η.app (cokernel e.ι) ≫ G.δ e.sc_shortExact n)
-    (by rw [η.naturality_assoc, G.map_g_δ e.sc_shortExact n, comp_zero])).1
+    (by rw [η.naturality_assoc, G.map_g_δ e.sc_shortExact n, comp_zero])).val
 
 /-- The characterising property of `lift`: `δ_F ≫ lift η = η ≫ δ_G`. -/
 @[reassoc]
 lemma δ_comp_lift :
     F.δ e.sc_shortExact n ≫ G.lift e η = η.app (cokernel e.ι) ≫ G.δ e.sc_shortExact n :=
   (CokernelCofork.IsColimit.desc' e.δIsCokernel _
-    (by rw [η.naturality_assoc, G.map_g_δ e.sc_shortExact n, comp_zero])).2
+    (by rw [η.naturality_assoc, G.map_g_δ e.sc_shortExact n, comp_zero])).property
 
 /-- Naturality of the lift against a morphism `φ` from a short exact sequence `S` to the
 sequence of an effacement. -/

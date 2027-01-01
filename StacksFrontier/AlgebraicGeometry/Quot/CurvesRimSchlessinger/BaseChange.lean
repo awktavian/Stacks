@@ -41,14 +41,14 @@ namespace AlgebraicGeometry
 
 variable (B : BigFppfSite.{u}) (hZ : B.Contains integerBase)
 
-private theorem pointsMap_id_local {S : Scheme.{u}} (hS : B.Contains S)
+theorem pointsMap_id_local {S : Scheme.{u}} (hS : B.Contains S)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} :
     Space.pointsMap B S hS F (𝟙 F) = id := by
   funext x
   induction x using Quot.inductionOn with
   | _ p => rfl
 
-private theorem pointsMap_comp_local {S : Scheme.{u}} (hS : B.Contains S)
+theorem pointsMap_comp_local {S : Scheme.{u}} (hS : B.Contains S)
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (f : F ⟶ G) (g : G ⟶ H) :
     Space.pointsMap B S hS F (f ≫ g) =
@@ -128,13 +128,13 @@ private noncomputable def properBaseChangeOnBounded
     (bc : Space.ProperPushoutBaseChange B integerBase hZ
       (siteLiftMap B hZ f)) : BoundedProperCore B hZ V ⥤
         BoundedProperCore B hZ U where
-  obj Z := ⟨⟨bc.functor.obj Z.1.1⟩,
-    properBaseChange_relativeDimensionLE B hZ bc Z.1.1 Z.2⟩
+  obj Z := ⟨⟨bc.functor.obj Z.obj.obj⟩,
+    properBaseChange_relativeDimensionLE B hZ bc Z.obj.obj Z.property⟩
   map α := by
-    letI : IsIso α.1.1 :=
-      (MorphismProperty.isomorphisms.iff α.1.1).mp α.1.2
+    letI : IsIso α.hom.hom :=
+      (MorphismProperty.isomorphisms.iff α.hom.hom).mp α.hom.property
     refine ObjectProperty.homMk ?_
-    refine ⟨bc.functor.map α.1.1, ?_⟩
+    refine ⟨bc.functor.map α.hom.hom, ?_⟩
     exact MorphismProperty.isomorphisms.infer_property _
   map_id Z := by
     apply ObjectProperty.hom_ext
@@ -220,7 +220,7 @@ private noncomputable def curveBaseChangeComparisonHomOfProper
       (siteLiftMap B hZ f))
     (Z : (curvesProjection B hZ).Fiber V) :
     CurveFamily.Hom B hZ
-      ((curveBaseChangeFunctorOfProper B hZ f bc).obj Z).1 Z.1 := by
+      ((curveBaseChangeFunctorOfProper B hZ f bc).obj Z).val Z.val := by
   let Y := (curveBaseChangeFunctorOfProper B hZ f bc).obj Z
   let Pobj := curveFiberAsProperOver B hZ Z
   let eBover := curveFiberAsProperOver_iso B hZ Z
@@ -244,14 +244,14 @@ private noncomputable def curveBaseChangeComparisonHomOfProper
     (by
       change (bc.functor.obj Pobj).obj.hom ≫
           schemeSpaceMap eYU.inv =
-        eAover.hom.left ≫ Y.1.toBase
+        eAover.hom.left ≫ Y.val.toBase
       have h := congrArg (fun k => k ≫ (schemeSpaceMapIso B hZ eYU.symm).hom)
         eAover.hom.w
       simpa [eAalg, eAover, eYU, schemeSpaceMapIso, curveObjectAsOver,
         schemeSpaceMap_comp_local, schemeSpaceMap_id_local, Category.assoc] using h.symm)
     (by
       change Pobj.obj.hom ≫ schemeSpaceMap eZV.inv =
-        eBover.hom.left ≫ Z.1.toBase
+        eBover.hom.left ≫ Z.val.toBase
       have h := congrArg (fun k => k ≫ (schemeSpaceMapIso B hZ eZV.symm).hom)
         eBover.hom.w
       simpa [eBalg, eBover, eZV, schemeSpaceMapIso, curveObjectAsOver,
@@ -280,7 +280,7 @@ private noncomputable def curvesBaseChangeOfProper
       let E_V := curveFiberEquivalence B hZ V
       let E_U := curveFiberEquivalence B hZ U
       let γ := E_V.functor.map α
-      let γP := γ.1.1
+      let γP := γ.hom.hom
       have hT := (curveBaseChange_transportIso B hZ f bc).hom.naturality α
       have hTOver := congrArg (fun k => (boundedCoreToOver B hZ U).map k) hT
       have hφ := curveFiberAsProperOver_iso_naturality B hZ V α
@@ -289,25 +289,25 @@ private noncomputable def curvesBaseChangeOfProper
       apply CurveFamily.Hom.ext
       · have hβ := fiberBaseIso_naturality B hZ β
         have hα := fiberBaseIso_naturality B hZ α
-        change β.1.baseMap ≫
+        change β.val.baseMap ≫
             ((fiberBaseIso B hZ
               ((curveBaseChangeFunctorOfProper B hZ f bc).obj Z')).hom ≫
               siteLiftMap B hZ f ≫ (fiberBaseIso B hZ Z').inv) =
           ((fiberBaseIso B hZ
             ((curveBaseChangeFunctorOfProper B hZ f bc).obj Z)).hom ≫
-            siteLiftMap B hZ f ≫ (fiberBaseIso B hZ Z).inv) ≫ α.1.baseMap
-        have hz : (fiberBaseIso B hZ Z).inv ≫ α.1.baseMap =
+            siteLiftMap B hZ f ≫ (fiberBaseIso B hZ Z).inv) ≫ α.val.baseMap
+        have hz : (fiberBaseIso B hZ Z).inv ≫ α.val.baseMap =
             (fiberBaseIso B hZ Z').inv := by
           apply (cancel_mono (fiberBaseIso B hZ Z').hom).1
           calc
-            ((fiberBaseIso B hZ Z).inv ≫ α.1.baseMap) ≫
+            ((fiberBaseIso B hZ Z).inv ≫ α.val.baseMap) ≫
                 (fiberBaseIso B hZ Z').hom =
               (fiberBaseIso B hZ Z).inv ≫ (fiberBaseIso B hZ Z).hom := by
                 rw [Category.assoc, hα]
             _ = (fiberBaseIso B hZ Z').inv ≫
                 (fiberBaseIso B hZ Z').hom := by simp
         calc
-          β.1.baseMap ≫
+          β.val.baseMap ≫
               ((fiberBaseIso B hZ
                 ((curveBaseChangeFunctorOfProper B hZ f bc).obj Z')).hom ≫
                 siteLiftMap B hZ f ≫
@@ -319,7 +319,7 @@ private noncomputable def curvesBaseChangeOfProper
                 rw [← Category.assoc, hβ]
           _ = ((fiberBaseIso B hZ
               ((curveBaseChangeFunctorOfProper B hZ f bc).obj Z)).hom ≫
-              siteLiftMap B hZ f ≫ (fiberBaseIso B hZ Z).inv) ≫ α.1.baseMap := by
+              siteLiftMap B hZ f ≫ (fiberBaseIso B hZ Z).inv) ≫ α.val.baseMap := by
                 rw [← hz]
                 simp only [Category.assoc]
       · dsimp [curveBaseChangeComparisonHomOfProper]
@@ -359,14 +359,14 @@ private noncomputable def curvesBaseChangeOfProper
         have hcoreY' : (boundedCoreToOver B hZ U).obj (E_U.functor.obj Y') =
             (curveFiberAsProperOver B hZ Y').obj := by
           rfl
-        let eA : Q.1.1.obj ≅ curveObjectAsOver B hZ Y :=
+        let eA : Q.obj.obj.obj ≅ curveObjectAsOver B hZ Y :=
           (boundedCoreIsoToOver (B := B) (hZ := hZ) eT).symm ≪≫
             (eqToIso hcoreY ≪≫ bY)
         let Pobj : Space.FpFlatProperOver B integerBase hZ
             (siteLift B hZ V) := curveFiberAsProperOver B hZ Z
         let Pobj' : Space.FpFlatProperOver B integerBase hZ
             (siteLift B hZ V) := curveFiberAsProperOver B hZ Z'
-        have hqobj' : Q'.1.1.obj = (bc.functor.obj Pobj').obj := by
+        have hqobj' : Q'.obj.obj.obj = (bc.functor.obj Pobj').obj := by
           rfl
         let eA' : (bc.functor.obj Pobj').obj ≅ curveObjectAsOver B hZ Y' :=
           eqToIso hqobj'.symm ≪≫
@@ -436,21 +436,21 @@ private noncomputable def curvesBaseChangeOfProper
                   Over.Hom.left pαOver) :=
                   congrArg (fun k => Over.Hom.left bY.inv ≫ k) hTMap'
             _ = _ := by cat_disch
-        change β.1.totalMap ≫ (eAalg'.inv ≫ cmp' ≫ eBalg'.hom) =
-          (eAalg.inv ≫ cmp ≫ eBalg.hom) ≫ α.1.totalMap
+        change β.val.totalMap ≫ (eAalg'.inv ≫ cmp' ≫ eBalg'.hom) =
+          (eAalg.inv ≫ cmp ≫ eBalg.hom) ≫ α.val.totalMap
         let cα := (boundedCoreToOver B hZ V).map (E_V.functor.map α)
         have hAcompMap := congrArg Over.Hom.left hAcomp
-        change β.1.totalMap ≫ eAalg'.inv =
+        change β.val.totalMap ≫ eAalg'.inv =
           eAalg.inv ≫ Over.Hom.left pαOver at hAcompMap
         change Over.Hom.left pαOver ≫ cmp' =
           cmp ≫ Over.Hom.left cα at hcmp
         change Over.Hom.left cα ≫ Over.Hom.left eB'.hom =
-          Over.Hom.left eB.hom ≫ α.1.totalMap at hφ'
+          Over.Hom.left eB.hom ≫ α.val.totalMap at hφ'
         have hφMap' : Over.Hom.left cα ≫ eBalg'.hom =
-            eBalg.hom ≫ α.1.totalMap := by
+            eBalg.hom ≫ α.val.totalMap := by
           simpa [eBalg, eBalg'] using hφ'
-        have step : β.1.totalMap ≫ eAalg'.inv ≫ cmp' ≫ eBalg'.hom =
-            eAalg.inv ≫ cmp ≫ eBalg.hom ≫ α.1.totalMap :=
+        have step : β.val.totalMap ≫ eAalg'.inv ≫ cmp' ≫ eBalg'.hom =
+            eAalg.inv ≫ cmp ≫ eBalg.hom ≫ α.val.totalMap :=
           ((Category.assoc _ _ _).symm.trans
               (congrArg (fun k => k ≫ cmp' ≫ eBalg'.hom) hAcompMap)).trans
             (((Category.assoc _ _ _).trans
@@ -465,7 +465,7 @@ private noncomputable def curvesBaseChangeOfProper
     let Y := (curveBaseChangeFunctorOfProper B hZ f bc).obj Z
     let H := curveBaseChangeComparisonHomOfProper B hZ f bc Z
     refine IsHomLift.of_fac (p := curvesProjection B hZ)
-      f H Y.2 Z.2 ?_
+      f H Y.property Z.property ?_
     change f = (fiberBaseIso B hZ Y).inv.left ≫
       (fiberBaseIso B hZ Y).hom.left ≫ (siteLiftMap B hZ f).left ≫
       (fiberBaseIso B hZ Z).inv.left ≫ (fiberBaseIso B hZ Z).hom.left

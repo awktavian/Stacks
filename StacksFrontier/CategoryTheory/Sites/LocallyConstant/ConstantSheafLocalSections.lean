@@ -63,25 +63,22 @@ universe v u w m
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] constantSheaf Functor.sheafPushforwardContinuous
-  HomologicalComplex.homologyFunctor HomologicalComplex.homology
-  ShortComplex.LeftHomologyData.map
+attribute [local implicit_reducible] Functor.sheafPushforwardContinuous
 
-set_option linter.checkUnivs false in
-/-- The free `Λ`-module of rank `n`, as an object of the module universe `max u v w`. -/
-abbrev freeMod (Λ : Type w) [CommRing Λ] (n : ℕ) : ModuleCat.{max u v w} Λ :=
-  ModuleCat.of Λ (ULift.{max u v} (Fin n →₀ Λ))
+/-- The free `Λ`-module of rank `n`, as an object of the module universe `max u w`. -/
+abbrev freeMod (Λ : Type w) [CommRing Λ] (n : ℕ) : ModuleCat.{max u w} Λ :=
+  ModuleCat.of Λ (ULift.{u} (Fin n →₀ Λ))
 
 /-- `freeMod Λ n` is the free `Λ`-module on `Fin n`, up to the universe lift. -/
 def freeModEquiv (Λ : Type w) [CommRing Λ] (n : ℕ) :
-    (freeMod.{v, u, w} Λ n : Type (max u v w)) ≃ₗ[Λ] (Fin n →₀ Λ) :=
+    (freeMod.{u, w} Λ n : Type (max u w)) ≃ₗ[Λ] (Fin n →₀ Λ) :=
   ULift.moduleEquiv
 
 /-- `freeMod Λ n` is a finitely generated `Λ`-module. -/
 theorem isFG_freeMod (Λ : Type w) [CommRing Λ] (n : ℕ) :
-    ModuleCat.isFG Λ (freeMod.{v, u, w} Λ n) := by
+    ModuleCat.isFG Λ (freeMod.{u, w} Λ n) := by
   rw [ModuleCat.isFG_iff]
-  exact Module.Finite.equiv (freeModEquiv.{v, u, w} Λ n).symm
+  exact Module.Finite.equiv (freeModEquiv.{u, w} Λ n).symm
 
 /-- Refining every member of a covering family by a covering family again gives a covering
 family: the composites `V i j ⟶ U i ⟶ X` generate a covering sieve of `X`. -/
@@ -428,17 +425,17 @@ private lemma constantSheaf_map_epi
   exact Functor.map_epi _ g
 
 /-- A finitely generated module receives an epimorphism from a finite free module. -/
-private lemma exists_freeMod_epi {Λ : Type w} [CommRing Λ] (E : ModuleCat.{max u v w} Λ)
-    [Module.Finite Λ E] : ∃ (n : ℕ) (g : freeMod.{v, u, w} Λ n ⟶ E), Epi g := by
+private lemma exists_freeMod_epi {Λ : Type w} [CommRing Λ] (E : ModuleCat.{max u w} Λ)
+    [Module.Finite Λ E] : ∃ (n : ℕ) (g : freeMod.{u, w} Λ n ⟶ E), Epi g := by
   obtain ⟨n, s, hs⟩ := Submodule.fg_iff_exists_fin_generating_family.mp
     (Module.Finite.fg_top : (⊤ : Submodule Λ E).FG)
   refine ⟨n, ModuleCat.ofHom (Finsupp.linearCombination Λ s ∘ₗ
-    (freeModEquiv.{v, u, w} Λ n).toLinearMap), (ModuleCat.epi_iff_surjective _).2 fun x => ?_⟩
+    (freeModEquiv.{u, w} Λ n).toLinearMap), (ModuleCat.epi_iff_surjective _).2 fun x => ?_⟩
   have hx : x ∈ Submodule.span Λ (Set.range s) := by
     rw [hs]
     exact Submodule.mem_top
   obtain ⟨a, ha⟩ := Finsupp.mem_span_range_iff_exists_finsupp.mp hx
-  exact ⟨(freeModEquiv.{v, u, w} Λ n).symm a, by
+  exact ⟨(freeModEquiv.{u, w} Λ n).symm a, by
     simpa [ModuleCat.hom_ofHom, Finsupp.linearCombination_apply] using ha⟩
 
 /-- Over a covering family trivializing a locally constant sheaf of finite type, the trivializing
@@ -456,14 +453,14 @@ lemma exists_cover_constantFree_epi
       ∀ i, ∃ (E : ModuleCat.{max u v w} Λ)
         (_e : (constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj E ≅
           (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).obj F)
-        (n : ℕ) (g : freeMod.{v, u, w} Λ n ⟶ E),
+        (n : ℕ) (g : freeMod.{max u v, w} Λ n ⟶ E),
         Epi g ∧ Module.Finite Λ (LinearMap.ker g.hom) ∧
           Epi ((constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).map g) := by
   obtain ⟨I, U, f, hcov, hloc⟩ := hF X
   refine ⟨I, U, f, hcov, fun i => ?_⟩
   obtain ⟨E, hE, ⟨e⟩⟩ := hloc i
   have : Module.Finite Λ E := (ModuleCat.isFG_iff E).mp hE
-  obtain ⟨n, g, hg⟩ := exists_freeMod_epi.{v, u, w} E
+  obtain ⟨n, g, hg⟩ := exists_freeMod_epi.{max u v, w} E
   exact ⟨E, e, n, g, hg, Module.Finite.of_fg (Submodule.FG.of_le Module.Finite.fg_top le_top),
     constantSheaf_map_epi (J.over (U i)) Λ g⟩
 
@@ -474,8 +471,8 @@ private lemma exists_ofArrows_mem_of_mem {C : Type u} [Category.{v} C]
       Sieve.ofArrows U f ∈ J X ∧ ∀ i, S (f i) := by
   let I := Σ V : C, {f : V ⟶ X // S f}
   let U : I → C := fun i => i.1
-  let f : ∀ i : I, U i ⟶ X := fun i => i.2.1
-  refine ⟨I, U, f, J.superset_covering ?_ hS, fun i => i.2.2⟩
+  let f : ∀ i : I, U i ⟶ X := fun i => i.2.val
+  refine ⟨I, U, f, J.superset_covering ?_ hS, fun i => i.2.property⟩
   intro V g hg
   exact Sieve.ofArrows_mk U f ⟨V, g, hg⟩
 
@@ -541,19 +538,19 @@ private lemma exists_cover_lift_free_sections
     {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
     {Λ : Type w} [CommRing Λ] {F G : Cᵒᵖ ⥤ ModuleCat.{max u v w} Λ}
     (φ : F ⟶ G) [Presheaf.IsLocallySurjective J φ]
-    (X : C) (n : ℕ) (s : freeMod.{v, u, w} Λ n ⟶ G.obj (Opposite.op X)) :
+    (X : C) (n : ℕ) (s : freeMod.{max u v, w} Λ n ⟶ G.obj (Opposite.op X)) :
     ∃ (I : Type (max u v)) (U : I → C) (f : ∀ i, U i ⟶ X),
       Sieve.ofArrows U f ∈ J X ∧
-        ∀ i, ∃ t : freeMod.{v, u, w} Λ n ⟶ F.obj (Opposite.op (U i)),
+        ∀ i, ∃ t : freeMod.{max u v, w} Λ n ⟶ F.obj (Opposite.op (U i)),
           t ≫ φ.app (Opposite.op (U i)) = s ≫ G.map (f i).op := by
   set s' : (Fin n →₀ Λ) →ₗ[Λ] (G.obj (Opposite.op X) : Type (max u v w)) :=
-    s.hom ∘ₗ (freeModEquiv.{v, u, w} Λ n).symm.toLinearMap with hs'
+    s.hom ∘ₗ (freeModEquiv.{max u v, w} Λ n).symm.toLinearMap with hs'
   obtain ⟨I, U, f, hcov, ht⟩ :=
     exists_cover_lift_sections J φ X n (fun j => s' (Finsupp.single j 1))
   refine ⟨I, U, f, hcov, fun i => ?_⟩
   obtain ⟨t, ht⟩ := ht i
   refine ⟨ModuleCat.ofHom (Finsupp.linearCombination Λ t ∘ₗ
-    (freeModEquiv.{v, u, w} Λ n).toLinearMap), ?_⟩
+    (freeModEquiv.{max u v, w} Λ n).toLinearMap), ?_⟩
   have key : (φ.app (Opposite.op (U i))).hom ∘ₗ Finsupp.linearCombination Λ t =
       (G.map (f i).op).hom ∘ₗ s' := by
     apply Finsupp.lhom_ext
@@ -564,7 +561,7 @@ private lemma exists_cover_lift_free_sections
     exact congrArg (fun y => c • y) (ht j)
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun z => ?_
-  obtain ⟨a, rfl⟩ := (freeModEquiv.{v, u, w} Λ n).symm.surjective z
+  obtain ⟨a, rfl⟩ := (freeModEquiv.{max u v, w} Λ n).symm.surjective z
   simpa [hs'] using congrArg (fun L => L a) key
 
 /-- A morphism from a finite free constant module sheaf has fixed module coordinates
@@ -576,17 +573,17 @@ private lemma exists_cover_fixed_constant_map_free
     [∀ U : C, HasWeakSheafify (J.over U) (ModuleCat.{max u v w} Λ)]
     (B : ModuleCat.{max u v w} Λ) (n : ℕ)
     (φ : (constantSheaf J (ModuleCat.{max u v w} Λ)).obj
-        (freeMod.{v, u, w} Λ n) ⟶
+        (freeMod.{max u v, w} Λ n) ⟶
       (constantSheaf J (ModuleCat.{max u v w} Λ)).obj B) (X : C) :
     ∃ (I : Type (max u v)) (U : I → C) (f : ∀ i, U i ⟶ X),
       Sieve.ofArrows U f ∈ J X ∧ ∀ i,
-        ∃ t : freeMod.{v, u, w} Λ n ⟶ B,
+        ∃ t : freeMod.{max u v, w} Λ n ⟶ B,
           (constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).map t ≫
               (constantSheafOverIso J (U i) B).hom =
             (constantSheafOverIso J (U i)
-              (freeMod.{v, u, w} Λ n)).hom ≫
+              (freeMod.{max u v, w} Λ n)).hom ≫
               (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).map φ := by
-  let A := freeMod.{v, u, w} Λ n
+  let A := freeMod.{max u v, w} Λ n
   let ηA := toSheafify J ((Functor.const Cᵒᵖ).obj A)
   let ηB := toSheafify J ((Functor.const Cᵒᵖ).obj B)
   let s : A ⟶ ((constantSheaf J (ModuleCat.{max u v w} Λ)).obj B).obj.obj (op X) :=
@@ -664,7 +661,7 @@ lemma exists_cover_fixed_constant_map
             (constantSheafOverIso J (U i) A).hom ≫
               (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).map φ := by
   have : Module.Finite Λ A := (ModuleCat.isFG_iff A).mp hA
-  obtain ⟨n, g, hg⟩ := exists_freeMod_epi.{v, u, w} A
+  obtain ⟨n, g, hg⟩ := exists_freeMod_epi.{max u v, w} A
   let ψ := (constantSheaf J (ModuleCat.{max u v w} Λ)).map g ≫ φ
   obtain ⟨I, U, f, hf, ht⟩ := exists_cover_fixed_constant_map_free J B n ψ X
   choose t ht using ht
@@ -704,16 +701,16 @@ private lemma exists_cover_lift_free_sheaf
     {Λ : Type w} [CommRing Λ]
     [∀ U : C, HasWeakSheafify (J.over U) (ModuleCat.{max u v w} Λ)]
     {F G : Sheaf J (ModuleCat.{max u v w} Λ)} (φ : F ⟶ G) [Epi φ]
-    (X : C) (n : ℕ) (s : freeMod.{v, u, w} Λ n ⟶ G.obj.obj (Opposite.op X)) :
+    (X : C) (n : ℕ) (s : freeMod.{max u v, w} Λ n ⟶ G.obj.obj (Opposite.op X)) :
     ∃ (I : Type (max u v)) (U : I → C) (f : ∀ i, U i ⟶ X),
       Sieve.ofArrows U f ∈ J X ∧ ∀ i,
         ∃ t : (constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj
-            (freeMod.{v, u, w} Λ n) ⟶
+            (freeMod.{max u v, w} Λ n) ⟶
           (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).obj F,
           t ≫ (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).map φ =
             ((constantSheafAdj (J.over (U i)) (ModuleCat.{max u v w} Λ)
               (Over.mkIdTerminal (X := U i))).homEquiv
-                (freeMod.{v, u, w} Λ n)
+                (freeMod.{max u v, w} Λ n)
                 ((J.overPullback (ModuleCat.{max u v w} Λ) (U i)).obj G)).symm
                 (s ≫ G.obj.map (f i).op) := by
   have : Sheaf.IsLocallySurjective φ :=
@@ -743,22 +740,22 @@ private lemma exists_cover_lift_homology_generators
     [∀ U : C, HasWeakSheafify (J.over U) (ModuleCat.{max u v w} Λ)]
     (T : CochainComplex (Sheaf J (ModuleCat.{max u v w} Λ)) ℤ)
     (b : ℤ) (X : C) (n : ℕ)
-    (s : freeMod.{v, u, w} Λ n ⟶ (T.homology b).obj.obj (op X)) :
+    (s : freeMod.{max u v, w} Λ n ⟶ (T.homology b).obj.obj (op X)) :
     ∃ (I : Type (max u v)) (U : I → C) (f : ∀ i, U i ⟶ X),
       Sieve.ofArrows U f ∈ J X ∧ ∀ i,
         ∃ (t : (constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj
-            (freeMod.{v, u, w} Λ n) ⟶
+            (freeMod.{max u v, w} Λ n) ⟶
           (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).obj (T.cycles b))
           (α : (HomologicalComplex.single _ (.up ℤ) b).obj
               ((constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj
-                (freeMod.{v, u, w} Λ n)) ⟶
+                (freeMod.{max u v, w} Λ n)) ⟶
             ((J.overPullback (ModuleCat.{max u v w} Λ) (U i)).mapHomologicalComplex (.up ℤ)).obj T),
           α.f b = (HomologicalComplex.singleObjXSelf _ _ _).hom ≫ t ≫
             (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).map (T.iCycles b) ∧
           t ≫ (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).map (T.homologyπ b) =
             ((constantSheafAdj (J.over (U i)) (ModuleCat.{max u v w} Λ)
               (Over.mkIdTerminal (X := U i))).homEquiv
-                (freeMod.{v, u, w} Λ n)
+                (freeMod.{max u v, w} Λ n)
                 ((J.overPullback (ModuleCat.{max u v w} Λ) (U i)).obj (T.homology b))).symm
                   (s ≫ (T.homology b).obj.map (f i).op) := by
   obtain ⟨I, U, f, hcov, ht⟩ :=
@@ -867,16 +864,16 @@ lemma exists_cover_lift_constantFree
     [∀ U : C, HasWeakSheafify (J.over U) (ModuleCat.{max u v w} Λ)]
     {F G : Sheaf J (ModuleCat.{max u v w} Λ)} (φ : F ⟶ G) [Epi φ]
     (n : ℕ) (g : (constantSheaf J (ModuleCat.{max u v w} Λ)).obj
-      (freeMod.{v, u, w} Λ n) ⟶ G) (X : C) :
+      (freeMod.{max u v, w} Λ n) ⟶ G) (X : C) :
     ∃ (I : Type (max u v)) (U : I → C) (f : ∀ i, U i ⟶ X),
       Sieve.ofArrows U f ∈ J X ∧ ∀ i,
         ∃ t : (constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj
-            (freeMod.{v, u, w} Λ n) ⟶
+            (freeMod.{max u v, w} Λ n) ⟶
           (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).obj F,
           t ≫ (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).map φ =
-            (constantSheafOverIso J (U i) (freeMod.{v, u, w} Λ n)).hom ≫
+            (constantSheafOverIso J (U i) (freeMod.{max u v, w} Λ n)).hom ≫
               (J.overPullback (ModuleCat.{max u v w} Λ) (U i)).map g := by
-  let η := toSheafify J ((Functor.const Cᵒᵖ).obj (freeMod.{v, u, w} Λ n))
+  let η := toSheafify J ((Functor.const Cᵒᵖ).obj (freeMod.{max u v, w} Λ n))
   obtain ⟨I, U, f, hf, ht⟩ := exists_cover_lift_free_sheaf J φ X n
     (η.app (op X) ≫ g.hom.app (op X))
   refine ⟨I, U, f, hf, fun i => ?_⟩

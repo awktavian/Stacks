@@ -67,11 +67,11 @@ theorem eq_of_appTop_eq_of_mem_topology {Q : BigFppfOver B S hS} {R : Sieve Q}
     f = g :=
   (isSheaf_gammaBigFppfOver B S hS R hR).isSeparatedFor.ext fun _ k hk => h k hk
 
-variable {X : AlgebraicSpaces B S hS} {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+variable {X : AlgebraicSpaces B S hS} {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
 
 /-- A morphism `α` of `𝒪_X`-algebras commutes with restriction along `κ : Vⱼ ⟶ V`. -/
-private theorem hom_app_map_restrict {Y : AlgebraSheaf.{u, u} B S hS X.1 X.2}
-    {V Vj : SmallEtale B S hS X.1} (κ : Vj ⟶ V) (α : A ⟶ Y) (a : A.right.obj.obj (op V)) :
+private theorem hom_app_map_restrict {Y : AlgebraSheaf.{u, u} B S hS X.obj X.property}
+    {V Vj : SmallEtale B S hS X.obj} (κ : Vj ⟶ V) (α : A ⟶ Y) (a : A.right.obj.obj (op V)) :
     α.right.hom.app (op Vj) (A.right.obj.map κ.op a) =
       Y.right.obj.map κ.op (α.right.hom.app (op V) a) := by
   have h := ConcreteCategory.congr_hom (α.right.hom.naturality κ.op) a
@@ -79,8 +79,8 @@ private theorem hom_app_map_restrict {Y : AlgebraSheaf.{u, u} B S hS X.1 X.2}
   exact h
 
 /-- The projections of `T ×_X Vⱼ` satisfy the square condition for any `κ : Vⱼ ⟶ V`. -/
-private theorem fst_comp_eq_snd_comp_chart {V Vj : SmallEtale B S hS X.1} (κ : Vj ⟶ V)
-    {T : BigFppfOver B S hS} (x : X.1.obj (op T)) :
+private theorem fst_comp_eq_snd_comp_chart {V Vj : SmallEtale B S hS X.obj} (κ : Vj ⟶ V)
+    {T : BigFppfOver B S hS} (x : X.obj.obj (op T)) :
     (relativelyRepresentable_specPointOver B S hS T x).fst Vj.obj.hom ≫
       (specPointOver B S hS T x).hom.hom =
       yoneda.map ((relativelyRepresentable_specPointOver B S hS T x).snd Vj.obj.hom ≫
@@ -93,8 +93,8 @@ private theorem fst_comp_eq_snd_comp_chart {V Vj : SmallEtale B S hS X.1} (κ : 
 back along `c` the value of `α` at `Vⱼ` on a product `b · a|_{Vⱼ}`, with `b ∈ 𝒪(Vⱼ)` and
 `a ∈ 𝒜(V)`, gives the pullback of `b` times the pullback along `e` of the reading of `α` at
 `a`. -/
-theorem appTop_pointSectionsIso_algebraMap_mul_map {V Vj : SmallEtale B S hS X.1} (κ : Vj ⟶ V)
-    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
+theorem appTop_pointSectionsIso_algebraMap_mul_map {V Vj : SmallEtale B S hS X.obj} (κ : Vj ⟶ V)
+    {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) {T' : BigFppfOver B S hS}
     (c : T' ⟶ (relativelyRepresentable_specPointOver B S hS T x).pullback Vj.obj.hom) (e : T' ⟶ T)
@@ -102,7 +102,7 @@ theorem appTop_pointSectionsIso_algebraMap_mul_map {V Vj : SmallEtale B S hS X.1
       yoneda.map e)
     (hc₂ : c ≫ (relativelyRepresentable_specPointOver B S hS T x).snd Vj.obj.hom ≫ κ.hom.left =
       e ≫ v)
-    (b : (structureSheaf B S hS X.1 X.2).obj.obj (op Vj)) (a : A.right.obj.obj (op V)) :
+    (b : (structureSheaf B S hS X.obj X.property).obj.obj (op Vj)) (a : A.right.obj.obj (op V)) :
     ((BigFppfOver.toScheme B S hS).map c).appTop ((pointSectionsIso B S hS T x Vj).hom
         (α.right.hom.app (op Vj) (A.algebraMap (op Vj) b * A.right.obj.map κ.op a))) =
       ((BigFppfOver.toScheme B S hS).map
@@ -143,9 +143,9 @@ By quasi-coherence of `𝒜` every section over `Vⱼ` is a sum of products `b �
 which `AlgebraicGeometry.Space.appTop_pointSectionsIso_algebraMap_mul_map` computes both sides
 from the readings. -/
 theorem appTop_pointSectionsIso_eq_of_chartEval_eq (hA : A.IsQuasicoherent)
-    {V Vj : SmallEtale B S hS X.1} (hV : IsAffineChart B S hS X.1 V)
-    (hVj : IsAffineChart B S hS X.1 Vj) (κ : Vj ⟶ V) {T : BigFppfOver B S hS}
-    (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
+    {V Vj : SmallEtale B S hS X.obj} (hV : IsAffineChart B S hS X.obj V)
+    (hVj : IsAffineChart B S hS X.obj Vj) (κ : Vj ⟶ V) {T : BigFppfOver B S hS}
+    (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     {α α' : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)}
     (h : chartEval B S hS A V v x hxv α = chartEval B S hS A V v x hxv α')
@@ -162,11 +162,7 @@ theorem appTop_pointSectionsIso_eq_of_chartEval_eq (hA : A.IsQuasicoherent)
         ((pointSectionsIso B S hS T x Vj).hom (α'.right.hom.app (op Vj) s)) := by
   obtain ⟨t, rfl⟩ :=
     (AlgebraSheaf.bijective_sectionsBaseChange_of_isQuasicoherent A hA hV hVj κ).2 s
-  induction t using TensorProduct.induction_on with
-  | zero =>
-    have e : sectionsBaseChange A.underlyingModule κ 0 = (0 : A.right.obj.obj (op Vj)) :=
-      map_zero _
-    rw [e, map_zero, map_zero, map_zero, map_zero, map_zero, map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul b a =>
     rw [← AlgebraSheaf.sectionsBaseChange_tmul_eq A κ b a,
       appTop_pointSectionsIso_algebraMap_mul_map B S hS κ v x hxv α c e hc₁ hc₂ b a,
@@ -189,9 +185,9 @@ compared after pullback along the members of a covering sieve of the big fppf si
 map `T ×_X W ⟶ V ×_X W` factors through affine charts, where
 `AlgebraicGeometry.Space.appTop_pointSectionsIso_eq_of_chartEval_eq` applies.  See the
 implementation notes. -/
-theorem algebraHom_ext_of_chartEval (hA : A.IsQuasicoherent) {V : SmallEtale B S hS X.1}
-    (hV : IsAffineChart B S hS X.1 V) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
-    (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
+theorem algebraHom_ext_of_chartEval (hA : A.IsQuasicoherent) {V : SmallEtale B S hS X.obj}
+    (hV : IsAffineChart B S hS X.obj V) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
+    (x : X.obj.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     {α α' : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)}
     (h : chartEval B S hS A V v x hxv α = chartEval B S hS A V v x hxv α') :
     α = α' := by

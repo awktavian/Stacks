@@ -29,6 +29,9 @@ many sections lie in one of them, and if `𝒜` is integral that subalgebra is f
 * [Stacks Project, Tag 07V9](https://stacks.math.columbia.edu/tag/07V9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -43,15 +46,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 quasi-coherent subalgebra, given a filtered presentation `φ` of its underlying module by modules
 of finite presentation. -/
 theorem exists_finiteTypeSubalgebra_mem_of_presentation
-    (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2)
+    (Y : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property)
     (hA : A.IsQuasicoherent) {K : Type (u + 1)} [Category.{u} K] [IsFiltered K]
-    {D : K ⥤ Modules.{u, u} B S hS Y.1 Y.2}
+    {D : K ⥤ Modules.{u, u} B S hS Y.obj Y.property}
     (φ : D ⟶ (Functor.const K).obj (AlgebraSheaf.underlyingModule A))
     (hfp : ∀ k, (D.obj k).IsFinitePresentation) (hc : IsColimit (Cocone.mk _ φ))
-    {U : SmallEtale B S hS Y.1}
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj U)))
+    {U : SmallEtale B S hS Y.obj}
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj U)))
     (x : A.right.obj.obj (op U)) :
-    ∃ C : FiniteTypeSubalgebra B S hS Y.1 Y.2 A,
+    ∃ C : FiniteTypeSubalgebra B S hS Y.obj Y.property A,
       x ∈ Set.range (C.obj.arrow.right.hom.app (op U)) := by
   have hD : ∀ k, (D.obj k).IsQuasicoherentOnSite := fun k =>
     have := hfp k
@@ -78,8 +81,8 @@ theorem exists_finiteTypeSubalgebra_mem_of_presentation
 
 /-- The sections of a subalgebra over a chart grow with the subalgebra. -/
 theorem range_arrow_app_subset_of_le {Y : AlgebraicSpaces B S hS}
-    {A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2} {C C' : Subobject A} (h : C ≤ C')
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) :
+    {A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property} {C C' : Subobject A} (h : C ≤ C')
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) :
     Set.range (C.arrow.right.hom.app U) ⊆ Set.range (C'.arrow.right.hom.app U) := by
   rintro _ ⟨z, rfl⟩
   refine ⟨(Subobject.ofLE C C' h).right.hom.app U z, ?_⟩
@@ -91,17 +94,17 @@ theorem range_arrow_app_subset_of_le {Y : AlgebraicSpaces B S hS}
 /-- On a quasi-compact quasi-separated algebraic space, finitely many sections of an integral
 quasi-coherent algebra over an affine chart lie in a finite quasi-coherent subalgebra. -/
 theorem exists_finiteSubalgebra_forall_mem (Y : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hA : A.IsQuasicoherent) (hint : A.IsIntegral)
-    {U : SmallEtale B S hS Y.1}
-    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj U)))
+    (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (hA : A.IsQuasicoherent) (hint : A.IsIntegral)
+    {U : SmallEtale B S hS Y.obj}
+    (hU : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj U)))
     (G : Finset (A.right.obj.obj (op U))) :
-    ∃ C : FiniteSubalgebra B S hS Y.1 Y.2 A,
+    ∃ C : FiniteSubalgebra B S hS Y.obj Y.property A,
       ∀ x ∈ G, x ∈ Set.range (C.obj.arrow.right.hom.app (op U)) := by
   classical
   obtain ⟨K, inst, hK, D, φ, hfp, ⟨hc⟩⟩ :=
-    exists_isFilteredColimit_isFinitePresentation B S hS B.contains_terminal Y.2 hqc hqs
+    exists_isFilteredColimit_isFinitePresentation B S hS B.contains_terminal Y.property hqc hqs
       (AlgebraSheaf.underlyingModule A) hA
   let _ := inst
   choose Cx hCx using fun x : A.right.obj.obj (op U) =>
@@ -112,7 +115,8 @@ theorem exists_finiteSubalgebra_forall_mem (Y : AlgebraicSpaces B S hS)
     range_arrow_app_subset_of_le B S hS (leOfHom (hC (Finset.mem_image_of_mem Cx hx)).some.hom)
       (op U) (hCx x)
   exact ⟨⟨C.obj, C.property.1,
-    (isFinite_subobject_iff_isFiniteType' B S hS Y.1 Y.2 A hint C.obj).2 C.property.2⟩, hC'⟩
+    (isFinite_subobject_iff_isFiniteType' B S hS Y.obj Y.property A hint C.obj).2
+        C.property.2⟩, hC'⟩
 
 end AlgebraicGeometry.Space
 

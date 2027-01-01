@@ -53,7 +53,7 @@ private theorem homeomorph_fiber_apply {X Y : Scheme.{u}} (f : X ⟶ Y) (y : Y) 
       f.asFiber (f.fiberι y z) := by
   apply (f.fiberι (f.base (f.fiberι y z))).isEmbedding.injective
   rw [Scheme.Hom.fiberι_asFiber]
-  show f.fiberι _ ((f.fiberHomeo _).symm _) = _
+  change f.fiberι _ ((f.fiberHomeo _).symm _) = _
   rw [Scheme.Hom.fiberι_fiberHomeo_symm]
   rfl
 
@@ -109,7 +109,7 @@ coefficient one. -/
 theorem cycleAssociatedToClosedSubscheme_eq_single (C : ChowSituation.{u}) {X Z : Scheme.{u}}
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (i : Z ⟶ X) [IsClosedImmersion i] [IsIntegral Z]
     (k : ℤ) (hk : relativeDimension C.dimensionFunction p (i.base (genericPoint Z)) = k) :
-    (cycleAssociatedToClosedSubscheme C p i k).1 =
+    (cycleAssociatedToClosedSubscheme C p i k).val =
       @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
         (i.base (genericPoint Z)) (1 : ℤ) := by
   classical
@@ -127,7 +127,7 @@ theorem cycleAssociatedToClosedSubscheme_eq_single (C : ChowSituation.{u}) {X Z 
       have hζgen : (ζ : Z) = genericPoint Z := by
         have : (ζ : Z) ∈ ({genericPoint Z} : Set Z) := by
           rw [← genericPoints_eq_singleton]
-          exact ζ.2
+          exact ζ.property
         exact this
       rw [← hζ, hζgen]
 
@@ -158,11 +158,11 @@ theorem exists_properPushforward_eq_nsmul_fundamentalCycle (C : ChowSituation.{u
       (genericPoint (integralComponentAt x).subscheme) = x :=
     genericPointOf_integralComponentAt x
   have hαsingle : (cycleAssociatedToClosedSubscheme C sX
-      (integralComponentAt x).subschemeι k).1 =
+      (integralComponentAt x).subschemeι k).val =
       @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _ x (1 : ℤ) := by
     rw [cycleAssociatedToClosedSubscheme_eq_single C sX (integralComponentAt x).subschemeι k
       (by rw [hgen]; exact hxdim), hgen]
-  have hβsingle : (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) k).1 =
+  have hβsingle : (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) k).val =
       @Function.locallyFinsuppWithin.single Y _ ℤ (Classical.decEq Y) _ (genericPoint Y)
         (1 : ℤ) :=
     cycleAssociatedToClosedSubscheme_eq_single C sY (𝟙 Y) k hk
@@ -171,7 +171,7 @@ theorem exists_properPushforward_eq_nsmul_fundamentalCycle (C : ChowSituation.{u
     exact Module.finrank_pos
   refine ⟨integralComponentAt x, hW, f.residueDegree x, hdegpos.ne', Subtype.ext ?_⟩
   rw [properPushforward_single C sX sY f hf k x _ hαsingle, hxη, ite_eq_left hk]
-  show _ = f.residueDegree x • (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) k).1
+  change _ = f.residueDegree x • (cycleAssociatedToClosedSubscheme C sY (𝟙 Y) k).val
   rw [hβsingle]
   refine Function.locallyFinsuppWithin.ext fun y ↦ ?_
   by_cases hy : y = genericPoint Y <;> simp [hy]

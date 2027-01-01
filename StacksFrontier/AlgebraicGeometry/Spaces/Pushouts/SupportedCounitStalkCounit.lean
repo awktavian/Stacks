@@ -75,7 +75,7 @@ theorem counit_app_eq_conjugateIso {L₁ L₂ : C ⥤ D} {R₁ R₂ : D ⥤ C} (
     adj₁.counit.app d = L₁.map (e.hom.app d) ≫
       ((conjugateIsoEquiv adj₂ adj₁).symm e.symm).hom.app (R₂.obj d) ≫ adj₂.counit.app d := by
   have h := conjugateEquiv_counit_symm adj₂ adj₁ e.inv d
-  show _ = _ ≫ ((conjugateEquiv adj₂ adj₁).symm e.inv).app (R₂.obj d) ≫ adj₂.counit.app d
+  change _ = _ ≫ ((conjugateEquiv adj₂ adj₁).symm e.inv).app (R₂.obj d) ≫ adj₂.counit.app d
   rw [← h, ← Functor.map_comp_assoc, Iso.hom_inv_id_app, Functor.map_id, Category.id_comp]
 
 end CategoryTheory.Adjunction
@@ -112,9 +112,6 @@ namespace AlgebraicGeometry.Space
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Counit
@@ -134,7 +131,7 @@ def ringedToposPullbackIsoModulePullback :
 /-- **The counit of the ringed-topos adjunction `f^* ⊣ f_*` is the counit of
 `AlgebraicGeometry.Space.modulePullbackAdjunction`**, up to the identifications of the two
 direct images and of the two pullbacks. -/
-theorem ringedToposCounit_app_eq (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem ringedToposCounit_app_eq (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (RingedToposHom.pullbackAdjPushforwardModules
         (smallEtaleRingedToposHom B S hS f)).counit.app M =
       (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.map
@@ -146,14 +143,14 @@ theorem ringedToposCounit_app_eq (M : Modules.{u, u} B S hS Y.1 Y.2) :
 
 /-- The fibre at a geometric point `ȳ` of `f^*f_*M`, for the pullback of the ringed topoi, is
 `𝒪_{Y,ȳ} ⊗ (f_*M)_x̄`, naturally in `M` (Stacks 05V5). -/
-def counitFiberIso (y : GeometricPoint B S hS Y.1) :
+def counitFiberIso (y : GeometricPoint B S hS Y.obj) :
     (smallEtaleRingedToposHom B S hS f).pushforwardModules ⋙
         (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules ⋙
-          Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+          Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
             (smallEtaleRingedTopos B S hS Y).O ≅
       modulePushforward B S hS f ⋙
         Stacks.sheafModuleFiberOfCommRing
-            (etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2)
+            (etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property)
             (smallEtaleRingedTopos B S hS X).O ⋙
           ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f y) :=
   Functor.isoWhiskerRight (pushforwardModulesIsoModulePushforward B S hS f) _ ≪≫
@@ -162,14 +159,14 @@ def counitFiberIso (y : GeometricPoint B S hS Y.1) :
         modulePullbackFiberIso B S hS f y)
 
 /-- The component of `AlgebraicGeometry.Space.counitFiberIso`, written out. -/
-theorem counitFiberIso_hom_app (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem counitFiberIso_hom_app (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (counitFiberIso B S hS f y).hom.app M =
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
           (smallEtaleRingedTopos B S hS Y).O).map
           ((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.map
             ((pushforwardModulesIsoModulePushforward B S hS f).hom.app M)) ≫
-        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
           (smallEtaleRingedTopos B S hS Y).O).map
           ((ringedToposPullbackIsoModulePullback B S hS f).hom.app
             ((modulePushforward B S hS f).obj M)) ≫
@@ -178,41 +175,41 @@ theorem counitFiberIso_hom_app (y : GeometricPoint B S hS Y.1)
 
 /-- The fibre at `ȳ` of the three factors of the counit of the ringed-topos adjunction
 (`AlgebraicGeometry.Space.ringedToposCounit_app_eq`). -/
-theorem sheafModuleFiber_map_ringedToposCounit_app_eq_comp (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
-    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+theorem sheafModuleFiber_map_ringedToposCounit_app_eq_comp (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
+    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((RingedToposHom.pullbackAdjPushforwardModules
           (smallEtaleRingedToposHom B S hS f)).counit.app M) =
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.map
           ((pushforwardModulesIsoModulePushforward B S hS f).hom.app M)) ≫
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((ringedToposPullbackIsoModulePullback B S hS f).hom.app
           ((modulePushforward B S hS f).obj M)) ≫
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((modulePullbackAdjunction B S hS f).counit.app M) :=
-  (congrArg (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+  (congrArg (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
     (smallEtaleRingedTopos B S hS Y).O).map (ringedToposCounit_app_eq B S hS f M)).trans
     ((Functor.map_comp _ _ _).trans (congrArg (_ ≫ ·) (Functor.map_comp _ _ _)))
 
 /-- `AlgebraicGeometry.Space.counitFiberIso` followed by the transpose of `θ` is the fibre of
 the three factors of the counit of the ringed-topos adjunction. -/
-theorem counitFiberIso_hom_app_comp_directImageFiberMapTranspose (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
+theorem counitFiberIso_hom_app_comp_directImageFiberMapTranspose (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (counitFiberIso B S hS f y).hom.app M ≫ directImageFiberMapTranspose B S hS f y M =
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules.map
           ((pushforwardModulesIsoModulePushforward B S hS f).hom.app M)) ≫
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((ringedToposPullbackIsoModulePullback B S hS f).hom.app
           ((modulePushforward B S hS f).obj M)) ≫
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((modulePullbackAdjunction B S hS f).counit.app M) := by
   rw [counitFiberIso_hom_app, directImageFiberMapTranspose_eq]
@@ -220,9 +217,9 @@ theorem counitFiberIso_hom_app_comp_directImageFiberMapTranspose (y : GeometricP
 
 /-- **The fibre of the counit `f^*f_*M ⟶ M` at `ȳ` is `𝒪_{Y,ȳ} ⊗ θ` followed by the action
 map**, read through `AlgebraicGeometry.Space.counitFiberIso`. -/
-theorem sheafModuleFiber_map_ringedToposCounit_app (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) :
-    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+theorem sheafModuleFiber_map_ringedToposCounit_app (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) :
+    (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map
         ((RingedToposHom.pullbackAdjPushforwardModules
           (smallEtaleRingedToposHom B S hS f)).counit.app M) =
@@ -254,9 +251,9 @@ attribute [local instance] additive_smallEtalePushforwardModules
 
 /-- The comparison `(f^*f_*J)_ȳ ⟶ 𝒪_{Y,ȳ} ⊗ J_ȳ` of complexes: degreewise the identification
 `AlgebraicGeometry.Space.counitFiberIso` followed by `𝒪_{Y,ȳ} ⊗ θ`. -/
-def counitFiberComplexMap (y : GeometricPoint B S hS Y.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
-    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+def counitFiberComplexMap (y : GeometricPoint B S hS Y.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) :
+    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
         ((((smallEtaleRingedToposHom B S hS f).pushforwardModules ⋙
           (smallEtaleRingedToposHom B S hS f).toModulesHom.pullbackModules).mapHomologicalComplex
@@ -264,7 +261,7 @@ def counitFiberComplexMap (y : GeometricPoint B S hS Y.1)
       ((ModuleCat.restrictScalars (smallEtaleStalkPullbackRingMap B S hS f y) ⋙
         ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f y)).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj
-        (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+        (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
           (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
             J) where
   f n := (counitFiberIso B S hS f y).hom.app (J.X n) ≫
@@ -280,8 +277,8 @@ def counitFiberComplexMap (y : GeometricPoint B S hS Y.1)
         (Category.assoc _ _ _))))
 
 /-- The components of `AlgebraicGeometry.Space.counitFiberComplexMap`. -/
-theorem counitFiberComplexMap_f (y : GeometricPoint B S hS Y.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (n : ℤ) :
+theorem counitFiberComplexMap_f (y : GeometricPoint B S hS Y.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (n : ℤ) :
     (counitFiberComplexMap B S hS f y J).f n = (counitFiberIso B S hS f y).hom.app (J.X n) ≫
       (ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS f y)).map
         ((directImageFiberMap B S hS f y).app (J.X n)) :=
@@ -289,8 +286,8 @@ theorem counitFiberComplexMap_f (y : GeometricPoint B S hS Y.1)
 
 /-- `AlgebraicGeometry.Space.counitFiberComplexMap` is an isomorphism of complexes when `θ` is
 invertible in every degree. -/
-theorem isIso_counitFiberComplexMap (y : GeometricPoint B S hS Y.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+theorem isIso_counitFiberComplexMap (y : GeometricPoint B S hS Y.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
     (hθ : ∀ n, IsIso ((directImageFiberMap B S hS f y).app (J.X n))) :
     IsIso (counitFiberComplexMap B S hS f y J) := by
   have : ∀ n, IsIso ((counitFiberComplexMap B S hS f y J).f n) := fun n ↦ by
@@ -302,7 +299,7 @@ theorem isIso_counitFiberComplexMap (y : GeometricPoint B S hS Y.1)
 
 /-- The components of the degreewise counit of the ringed-topos adjunction. -/
 theorem mapHomologicalComplex_ringedToposCounit_app_f
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (n : ℤ) :
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (n : ℤ) :
     ((NatTrans.mapHomologicalComplex (RingedToposHom.pullbackAdjPushforwardModules
         (smallEtaleRingedToposHom B S hS f)).counit (ComplexShape.up ℤ)).app J).f n =
       (RingedToposHom.pullbackAdjPushforwardModules
@@ -311,29 +308,29 @@ theorem mapHomologicalComplex_ringedToposCounit_app_f
 
 /-- The components of the fibre at `ȳ` of the degreewise counit of the ringed-topos
 adjunction. -/
-theorem sheafModuleFiber_mapHomologicalComplex_ringedToposCounit_f (y : GeometricPoint B S hS Y.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (n : ℤ) :
-    (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+theorem sheafModuleFiber_mapHomologicalComplex_ringedToposCounit_f (y : GeometricPoint B S hS Y.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (n : ℤ) :
+    (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).map
       ((NatTrans.mapHomologicalComplex (RingedToposHom.pullbackAdjPushforwardModules
         (smallEtaleRingedToposHom B S hS f)).counit (ComplexShape.up ℤ)).app J)).f n =
-      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).map ((RingedToposHom.pullbackAdjPushforwardModules
         (smallEtaleRingedToposHom B S hS f)).counit.app (J.X n)) :=
-  congrArg (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+  congrArg (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
     (smallEtaleRingedTopos B S hS Y).O).map
       (mapHomologicalComplex_ringedToposCounit_app_f B S hS f J n)
 
 /-- The components of `AlgebraicGeometry.Space.counitFiberComplexMap` followed by the degreewise
 action map. -/
-theorem counitFiberComplexMap_comp_f (y : GeometricPoint B S hS Y.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) (n : ℤ) :
+theorem counitFiberComplexMap_comp_f (y : GeometricPoint B S hS Y.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) (n : ℤ) :
     (counitFiberComplexMap B S hS f y J ≫
         (NatTrans.mapHomologicalComplex
           (ModuleCat.extendRestrictScalarsAdj.{u}
             (smallEtaleStalkPullbackRingMap B S hS f y)).counit
           (ComplexShape.up ℤ)).app
-          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
             (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj
               J)).f n =
       ((counitFiberIso B S hS f y).hom.app (J.X n) ≫
@@ -346,9 +343,9 @@ theorem counitFiberComplexMap_comp_f (y : GeometricPoint B S hS Y.1)
 /-- **The fibre at `ȳ` of the degreewise counit `f^*f_*J ⟶ J`** is
 `AlgebraicGeometry.Space.counitFiberComplexMap` followed by the degreewise action map
 `𝒪_{Y,ȳ} ⊗ J_ȳ ⟶ J_ȳ`. -/
-theorem sheafModuleFiber_mapHomologicalComplex_ringedToposCounit (y : GeometricPoint B S hS Y.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :
-    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+theorem sheafModuleFiber_mapHomologicalComplex_ringedToposCounit (y : GeometricPoint B S hS Y.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) :
+    ((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).map
       ((NatTrans.mapHomologicalComplex (RingedToposHom.pullbackAdjPushforwardModules
         (smallEtaleRingedToposHom B S hS f)).counit (ComplexShape.up ℤ)).app J) =
@@ -357,7 +354,7 @@ theorem sheafModuleFiber_mapHomologicalComplex_ringedToposCounit (y : GeometricP
           (ModuleCat.extendRestrictScalarsAdj.{u}
             (smallEtaleStalkPullbackRingMap B S hS f y)).counit
           (ComplexShape.up ℤ)).app
-          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+          (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
             (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj J) :=
   HomologicalComplex.hom_ext _ _ fun n ↦
     (sheafModuleFiber_mapHomologicalComplex_ringedToposCounit_f B S hS f y J n).trans
@@ -367,14 +364,14 @@ theorem sheafModuleFiber_mapHomologicalComplex_ringedToposCounit (y : GeometricP
 /-- **The fibre at `ȳ` of the degreewise counit `f^*f_*J ⟶ J` is a quasi-isomorphism** when
 the comparison `θ : (f_*Jⁿ)_x̄ ⟶ Jⁿ_ȳ` is invertible in every degree and the degreewise action map
 `𝒪_{Y,ȳ} ⊗ J_ȳ ⟶ J_ȳ` is a quasi-isomorphism. -/
-theorem quasiIso_sheafModuleFiber_ringedToposCounit (y : GeometricPoint B S hS Y.1)
-    (J : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+theorem quasiIso_sheafModuleFiber_ringedToposCounit (y : GeometricPoint B S hS Y.obj)
+    (J : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
     (hθ : ∀ n, IsIso ((directImageFiberMap B S hS f y).app (J.X n)))
     (hc : QuasiIso ((NatTrans.mapHomologicalComplex (ModuleCat.extendRestrictScalarsAdj.{u}
         (smallEtaleStalkPullbackRingMap B S hS f y)).counit (ComplexShape.up ℤ)).app
-      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj J))) :
-    QuasiIso (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.1 y Y.2)
+    QuasiIso (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS Y.obj y Y.property)
         (smallEtaleRingedTopos B S hS Y).O).mapHomologicalComplex (ComplexShape.up ℤ)).map
       ((NatTrans.mapHomologicalComplex (RingedToposHom.pullbackAdjPushforwardModules
         (smallEtaleRingedToposHom B S hS f)).counit (ComplexShape.up ℤ)).app J)) := by

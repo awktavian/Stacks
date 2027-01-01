@@ -72,7 +72,7 @@ theorem isUniversalFirstOrderThickening_scheme_of_etaleChart
     (hj : Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map j))
     (y : schemeSpace W ⟶ X')
     (huniv : IsUniversalFirstOrderThickening B S hS (Subfunctor.range (yoneda.map j)) y)
-    (v : yoneda.obj V' ⟶ X'.1)
+    (v : yoneda.obj V' ⟶ X'.obj)
     (hv : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf v)
     (b : WV ⟶ W) (gV : WV ⟶ V') (hWV : IsPullback (yoneda.map b) (yoneda.map gV) y.hom v)

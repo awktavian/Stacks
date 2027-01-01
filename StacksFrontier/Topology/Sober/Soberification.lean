@@ -163,13 +163,13 @@ instance topologicalSpace : TopologicalSpace (Soberification X) where
   isOpen_sUnion := by
     intro S hS
     choose U hU hUeq using hS
-    refine ⟨⋃ (V : S), U V V.2, isOpen_iUnion (fun V => hU V V.2), ?_⟩
+    refine ⟨⋃ (V : S), U V V.property, isOpen_iUnion (fun V => hU V V.property), ?_⟩
     rw [openOf_iUnion]
     ext Z
     simp only [mem_sUnion, mem_iUnion]
-    refine ⟨fun ⟨V, hVS, hZ⟩ => ⟨⟨V, hVS⟩, ?_⟩, fun ⟨V, hZ⟩ => ⟨V.1, V.2, ?_⟩⟩
+    refine ⟨fun ⟨V, hVS, hZ⟩ => ⟨⟨V, hVS⟩, ?_⟩, fun ⟨V, hZ⟩ => ⟨V.val, V.property, ?_⟩⟩
     · rwa [← hUeq V hVS]
-    · rwa [hUeq V.1 V.2]
+    · rwa [hUeq V.val V.property]
 
 /-- A subset of `Soberification X` is open exactly when it is `openOf U` for some open
 `U ⊆ X`. -/
@@ -455,7 +455,7 @@ lemma continuous_of_comp_c (hf : Continuous f)
     ext ⟨z, x, rfl⟩
     simp [hf' x, c_mem_openOf_iff (hV.preimage hf)]
   rw [h]
-  exact (isOpen_openOf (hV.preimage hf)).preimage continuous_subtype_val
+  exact (isOpen_openOf (hV.preimage hf)).preimage continuous_subtypeVal
 
 /-- Universal property of `c : X → c(X)` among Kolmogorov spaces: a continuous map from `X` to a
 `T0` space factors uniquely through the image of `c`. -/
@@ -466,7 +466,7 @@ lemma exists_unique_lift_image (hf : Continuous f) :
         (∀ x : X, g ⟨c x, ⟨x, rfl⟩⟩ = f x) → g = f' := by
   have hc : ∀ x : X, f (⟨x, rfl⟩ : ∃ y, c y = c x).choose = f x := fun x =>
     eq_of_c_eq f hf (⟨x, rfl⟩ : ∃ y, c y = c x).choose_spec
-  refine ⟨fun z => f z.2.choose, continuous_of_comp_c f hf hc, hc, fun g _ hgc => funext ?_⟩
+  refine ⟨fun z => f z.property.choose, continuous_of_comp_c f hf hc, hc, fun g _ hgc => funext ?_⟩
   rintro ⟨z, x, rfl⟩
   exact (hgc x).trans (hc x).symm
 

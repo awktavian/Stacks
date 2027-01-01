@@ -167,6 +167,8 @@ public def supportedCohomologyAssociatedSheafULiftIso
         (((supportedSectionsFunctor X.obj.toRingedSpace Z).rightDerived q).obj F) ≅
       ((supportedSectionsPushforward B i).rightDerived q).obj
         ((SmallEtale.associatedSheafULift B X).obj F) :=
+  haveI : (SmallEtale.associatedSheafULift B X).PreservesZeroMorphisms :=
+    inferInstanceAs (SmallEtale.associatedSheafULiftAux B X).PreservesZeroMorphisms
   mapRightDerivedIsoOfShortExactOnInjectives _ _ _
     (supportedSectionsShortComplex_shortExact_on_injectives X.obj.toRingedSpace Z hZ)
     (supportedSectionsPushforwardInclusion B i) (complementRestriction B i)

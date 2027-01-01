@@ -114,23 +114,23 @@ condition.
 This is Stacks 0GWK applied to the small étale site, which is possible because
 `CategoryTheory.SiteGlueing.canonicalEquivalence` carries no smallness hypothesis. -/
 noncomputable def smallEtaleGlueingEquivalence :
-    Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ≌
-      SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.1) :=
-  SiteGlueing.canonicalEquivalence (SmallEtale.topology B S hS X.1)
+    Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ≌
+      SiteGlueing.GlueingData.{u + 1} (SmallEtale.topology B S hS X.obj) :=
+  SiteGlueing.canonicalEquivalence (SmallEtale.topology B S hS X.obj)
 
 /-- The glueing equivalence of the small étale site is the canonical one: the datum attached to a
 sheaf carries, on the slice at a chart `U`, the restriction of that sheaf to the slice. -/
 theorem smallEtaleGlueingEquivalence_functor_obj_sheaf
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-    (U : SmallEtale B S hS X.1) :
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+    (U : SmallEtale B S hS X.obj) :
     ((smallEtaleGlueingEquivalence B S hS X).functor.obj F).sheaf U = F.over U := rfl
 
 /-- On morphisms, the glueing equivalence of the small étale site is restriction to the slices. -/
 theorem smallEtaleGlueingEquivalence_functor_map_app
-    {F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (ψ : F ⟶ G)
-    (U : SmallEtale B S hS X.1) :
+    {F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (ψ : F ⟶ G)
+    (U : SmallEtale B S hS X.obj) :
     ((smallEtaleGlueingEquivalence B S hS X).functor.map ψ).app U =
-      ((SmallEtale.topology B S hS X.1).overPullback (Type (u + 1)) U).map ψ := rfl
+      ((SmallEtale.topology B S hS X.obj).overPullback (Type (u + 1)) U).map ψ := rfl
 
 /-! ### Chartwise glueing data -/
 
@@ -142,14 +142,14 @@ subject to the cocycle condition `c_g ∘ g^{-1}c_f = c_{g ≫ f}` read through 
 comparison `AlgebraicGeometry.Space.chartInverseImageComp`. -/
 structure ChartGlueingData where
   /-- the sheaf on the small étale site of the chart `U` -/
-  sheaf (U : SmallEtale B S hS X.1) :
-    Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).1) (Type (u + 1))
+  sheaf (U : SmallEtale B S hS X.obj) :
+    Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) (Type (u + 1))
   /-- the transition isomorphism `f^{-1}F_U ≅ F_V` for a morphism of charts `f : V ⟶ U` -/
-  transition {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+  transition {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartInverseImage B S hS X f).obj (sheaf U) ≅ sheaf V
   /-- the cocycle condition, stated through the canonical comparison of successive chartwise
   inverse images with the inverse image along the composite -/
-  transition_comp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+  transition_comp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     (chartInverseImage B S hS X g).map (transition f).hom ≫ (transition g).hom =
       (chartInverseImageComp B S hS X f g).hom.app (sheaf U) ≫ (transition (g ≫ f)).hom
 
@@ -160,9 +160,9 @@ with the transition isomorphisms. -/
 @[ext]
 structure Hom (D E : ChartGlueingData B S hS X) where
   /-- the morphism `F_U ⟶ G_U` on the small étale site of the chart `U` -/
-  app (U : SmallEtale B S hS X.1) : D.sheaf U ⟶ E.sheaf U
+  app (U : SmallEtale B S hS X.obj) : D.sheaf U ⟶ E.sheaf U
   /-- compatibility with the transition isomorphisms -/
-  w {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+  w {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartInverseImage B S hS X f).map (app U) ≫ (E.transition f).hom =
       (D.transition f).hom ≫ app V
 
@@ -179,12 +179,12 @@ instance : Category (ChartGlueingData B S hS X) where
         rw [Functor.map_comp, Category.assoc, Hom.w, ← Category.assoc, Hom.w, Category.assoc] }
 
 /-- The identity morphism of a chartwise glueing datum is the identity on every chart. -/
-@[simp] lemma id_app (D : ChartGlueingData B S hS X) (U : SmallEtale B S hS X.1) :
+@[simp] lemma id_app (D : ChartGlueingData B S hS X) (U : SmallEtale B S hS X.obj) :
     Hom.app (𝟙 D) U = 𝟙 (D.sheaf U) := rfl
 
 /-- Morphisms of chartwise glueing data compose chart by chart. -/
 @[simp] lemma comp_app {D E F : ChartGlueingData B S hS X} (α : D ⟶ E) (β : E ⟶ F)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     Hom.app (α ≫ β) U = α.app U ≫ β.app U := rfl
 
 /-- Two morphisms of chartwise glueing data that agree on every chart are equal. -/

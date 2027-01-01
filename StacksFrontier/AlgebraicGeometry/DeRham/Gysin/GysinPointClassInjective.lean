@@ -44,8 +44,9 @@ namespace Stacks.DeRham.CohomologicalGysin
 
 universe u
 
-attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
-  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 attribute [local instance] moduleSheavesHasDerivedCategory
 
@@ -106,13 +107,13 @@ theorem injective_gysinCohomologyMap_zero_of_duality {k : Type u} [Field k] {X :
         ((shiftFunctorZero (DerivedCategory X.Modules) ℤ).app ω).symm).hom = 0 from h)
   have hs : (A.unitHomEquiv v).val (op ⊤) ≠ 0 := fun h0 => hv0 <| A.unitHomEquiv.injective <|
     (bijective_sections_eval_top X.toRingedSpace A.val).1 (by
-      show (A.unitHomEquiv v).val (op ⊤) = (A.unitHomEquiv 0).val (op ⊤)
+      change (A.unitHomEquiv v).val (op ⊤) = (A.unitHomEquiv 0).val (op ⊤)
       rw [h0, _root_.SheafOfModules.unitHomEquiv_apply_coe]
       rfl)
   apply Stacks.Duality.singleFunctor_map_comp_ne_zero π (show X.Modules from A) hdim v hs α hα
   have h1 : (DerivedCategory.singleFunctor X.Modules 0).map v ≫ E'.hom = 0 :=
     (Stacks.DerivedCategoryExt.mk₀_comp_eq_zero_iff (C := X.Modules) v E').1 hcomp
   simp only [α, ← Category.assoc]
-  exact (congrArg (fun t => ((t ≫ _) ≫ _) ≫ _) h1).trans (by simp only [zero_comp]; rfl)
+  exact (congrArg (fun t => ((t ≫ _) ≫ _) ≫ _) h1).trans (by simp only [zero_comp])
 
 end Stacks.DeRham.CohomologicalGysin

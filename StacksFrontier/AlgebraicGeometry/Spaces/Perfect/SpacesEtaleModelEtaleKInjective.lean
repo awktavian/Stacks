@@ -26,6 +26,8 @@ complexes to K-injective complexes.
   K-injective complexes on the models.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+
 @[expose] public noncomputable section
 
 universe u
@@ -69,21 +71,28 @@ def spacesEtaleModelLowerShriekAdjunction :
     (spacesEtaleModelPullbackIsoOfEtale B S hS j hj).symm
 
 /-- Extension by zero on the spaces-étale models preserves finite limits. -/
-instance preservesFiniteLimits_spacesEtaleModelLowerShriek :
+theorem preservesFiniteLimits_spacesEtaleModelLowerShriek :
     PreservesFiniteLimits (spacesEtaleModelLowerShriek B S hS j hj) := by
   unfold spacesEtaleModelLowerShriek
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_spacesEtaleModelLowerShriek
+
 /-- Extension by zero on the spaces-étale models preserves finite colimits. -/
-instance preservesFiniteColimits_spacesEtaleModelLowerShriek :
+theorem preservesFiniteColimits_spacesEtaleModelLowerShriek :
     PreservesFiniteColimits (spacesEtaleModelLowerShriek B S hS j hj) := by
   unfold spacesEtaleModelLowerShriek
   infer_instance
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_spacesEtaleModelLowerShriek
+
 /-- Extension by zero on the spaces-étale models is additive. -/
-instance spacesEtaleModelLowerShriek_additive :
+theorem spacesEtaleModelLowerShriek_additive :
     (spacesEtaleModelLowerShriek B S hS j hj).Additive :=
   Functor.additive_of_preserves_binary_products _
+
+attribute [local instance] AlgebraicGeometry.Space.spacesEtaleModelLowerShriek_additive
 
 include hj in
 /-- **Restriction along an étale morphism preserves K-injective complexes on the spaces-étale

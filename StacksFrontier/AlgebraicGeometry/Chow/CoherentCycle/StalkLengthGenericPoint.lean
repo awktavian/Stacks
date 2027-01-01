@@ -62,7 +62,7 @@ theorem length_stalk_ne_top_iff_mem_genericPoints {X : Scheme.{u}} [IsLocallyNoe
     Set.eq_univ_of_forall (mem_supp_structureSheaf X)
   have hgen : (∃ Z : irreducibleComponents
         (SheafOfModules.supp (SheafOfModules.unit X.ringCatSheaf) : Set X),
-      IsGenericPoint u (Subtype.val '' Z.1 : Set X)) ↔ u ∈ genericPoints X := by
+      IsGenericPoint u (Subtype.val '' Z.val : Set X)) ↔ u ∈ genericPoints X := by
     rw [TopologicalSpace.exists_isGenericPoint_irreducibleComponents_iff
         (SheafOfModules.isClosed_supp _) u, hsupp,
       TopologicalSpace.mem_genericPoints_iff_forall_specializes_eq]

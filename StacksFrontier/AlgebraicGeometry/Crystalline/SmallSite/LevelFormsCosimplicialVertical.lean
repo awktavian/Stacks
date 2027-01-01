@@ -125,6 +125,13 @@ either.
 * [Stacks Project, Tag 07L1](https://stacks.math.columbia.edu/tag/07L1)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.MonoidalCategory Opposite AlgebraicGeometry Simplicial
@@ -195,7 +202,7 @@ theorem levelEnvelopeReindex_isDPMorphism :
        letI := wholeSpaceLevelEnvelopeAlgebra hp m.len
        (levelEnvelopeReindex hp φ).toRingHom) :=
   (_root_.Crystalline.envelopeReindex (affineSituation S hp)
-    (_root_.Crystalline.canonicalPresentation (affineSituation S hp)) φ).1.isDPMorphism
+    (_root_.Crystalline.canonicalPresentation (affineSituation S hp)) φ).val.isDPMorphism
 
 /-- **The transition map `Ω_{D(n)} ⟶ Ω_{D(m)}` of the cosimplicial module `Ω_{D(*)}`**, as an
 additive map between the degrees written `Ω_{D(*)}(op (op n))`.  The renaming is what lets a

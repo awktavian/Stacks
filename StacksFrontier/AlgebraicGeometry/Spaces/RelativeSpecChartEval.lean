@@ -52,15 +52,15 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- The structure morphism of `specPointOver T x` is representable, `X` being an algebraic
 space. -/
-theorem relativelyRepresentable_specPointOver (T : BigFppfOver B S hS) (x : X.1.obj (op T)) :
+theorem relativelyRepresentable_specPointOver (T : BigFppfOver B S hS) (x : X.obj.obj (op T)) :
     yoneda.relativelyRepresentable (specPointOver B S hS T x).hom.hom :=
-  (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X.1)).1
-    X.2.diagonal_representable _
+  (Functor.relativelyRepresentable.diag_iff (F := yoneda) (X := X.obj)).1
+    X.property.diagonal_representable _
 
 /-- **The graph of `v : T ⟶ V`** as a morphism `T ⟶ T ×_X V` into the fibre product of the point
 `x` of `X` with the chart `V`, when `x` is the composite of `v` with the chart. -/
-def chartGraph (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
-    (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
+def chartGraph (V : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
+    (x : X.obj.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
     T ⟶ (relativelyRepresentable_specPointOver B S hS T x).pullback V.obj.hom :=
   (relativelyRepresentable_specPointOver B S hS T x).lift (𝟙 _) v (by
     rw [Category.id_comp]
@@ -68,16 +68,16 @@ def chartGraph (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V
 
 /-- The graph of `v` followed by the first projection `T ×_X V ⟶ T` is the identity. -/
 @[reassoc (attr := simp)]
-theorem chartGraph_fst (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
-    (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
+theorem chartGraph_fst (V : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
+    (x : X.obj.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
     yoneda.map (chartGraph B S hS V v x hxv) ≫
         (relativelyRepresentable_specPointOver B S hS T x).fst V.obj.hom = 𝟙 _ :=
   Functor.relativelyRepresentable.lift_fst _ _ _ _
 
 /-- The graph of `v` followed by the second projection `T ×_X V ⟶ V` is `v`. -/
 @[reassoc (attr := simp)]
-theorem chartGraph_snd (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
-    (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
+theorem chartGraph_snd (V : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
+    (x : X.obj.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom) :
     chartGraph B S hS V v x hxv ≫ (relativelyRepresentable_specPointOver B S hS T x).snd V.obj.hom =
       v :=
   Functor.relativelyRepresentable.lift_snd _ _ _ _
@@ -91,9 +91,9 @@ theorem appTop_map_comp_appTop_map {T₁ T₂ T₃ : BigFppfOver B S hS} (f : T�
 
 /-- The component of `compPushforwardAlgebraMap α f` at a chart is the component of `α` followed by
 that of the map of direct images. -/
-theorem compPushforwardAlgebraMap_right_app {A : AlgebraSheaf.{u, u} B S hS X.1 X.2}
+theorem compPushforwardAlgebraMap_right_app {A : AlgebraSheaf.{u, u} B S hS X.obj X.property}
     {P Q : Over X} (α : A ⟶ pushforwardAlgebra B S hS P) (f : Q ⟶ P)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     (compPushforwardAlgebraMap B S hS α f).right.hom.app U =
       α.right.hom.app U ≫ (pushforwardRingMap B S hS f).hom.app U :=
   rfl
@@ -101,7 +101,7 @@ theorem compPushforwardAlgebraMap_right_app {A : AlgebraSheaf.{u, u} B S hS X.1 
 /-- **The sections of `x_* 𝒪_T` over a chart `V` are the regular functions on `T ×_X V`**, with
 the fibre product written as the representing object `hx.pullback V` of the representable morphism
 `x`. -/
-def pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (op T)) (V : SmallEtale B S hS X.1) :
+def pointSectionsIso (T : BigFppfOver B S hS) (x : X.obj.obj (op T)) (V : SmallEtale B S hS X.obj) :
     (pushforwardAlgebra B S hS (specPointOver B S hS T x)).right.obj.obj (op V) ≅
       Γ((BigFppfOver.toScheme B S hS).obj
         ((relativelyRepresentable_specPointOver B S hS T x).pullback V.obj.hom), ⊤) :=
@@ -111,37 +111,37 @@ def pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (op T)) (V : SmallEta
 /-- The map of direct images induced by `specPointOverMap g x`, read through `pointSectionsIso`, is
 pullback of functions along the base-changed morphism `T' ×_X V ⟶ T ×_X V`. -/
 theorem pointSectionsIso_inv_comp_pushforwardRingMap {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
-    (x : X.1.obj (op T)) (V : SmallEtale B S hS X.1) :
+    (x : X.obj.obj (op T)) (V : SmallEtale B S hS X.obj) :
     (pushforwardRingMap B S hS (specPointOverMap B S hS g x)).hom.app (op V) ≫
-        (pointSectionsIso B S hS T' (X.1.map g.op x) V).hom =
+        (pointSectionsIso B S hS T' (X.obj.map g.op x) V).hom =
       (pointSectionsIso B S hS T x V).hom ≫
         ((BigFppfOver.toScheme B S hS).map
           (smallBaseChangeOverMap B S hS (specPointOverMap B S hS g x)
-            (relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x))
+            (relativelyRepresentable_specPointOver B S hS T' (X.obj.map g.op x))
             (relativelyRepresentable_specPointOver B S hS T x) V)).appTop :=
   (Iso.inv_comp_eq _).1 (pushforwardRingMap_app_eq B S hS (specPointOverMap B S hS g x)
-    (relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x))
+    (relativelyRepresentable_specPointOver B S hS T' (X.obj.map g.op x))
     (relativelyRepresentable_specPointOver B S hS T x) V)
 
 /-- `pointSectionsIso_inv_comp_pushforwardRingMap`, followed by a further morphism `h`. -/
 theorem pointSectionsIso_inv_comp_pushforwardRingMap_assoc {T T' : BigFppfOver B S hS}
-    (g : T' ⟶ T) (x : X.1.obj (op T)) (V : SmallEtale B S hS X.1) {Z : CommRingCat.{u}}
+    (g : T' ⟶ T) (x : X.obj.obj (op T)) (V : SmallEtale B S hS X.obj) {Z : CommRingCat.{u}}
     (h : Γ((BigFppfOver.toScheme B S hS).obj
-        ((relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x)).pullback V.obj.hom),
+        ((relativelyRepresentable_specPointOver B S hS T' (X.obj.map g.op x)).pullback V.obj.hom),
           ⊤) ⟶ Z) :
     (pushforwardRingMap B S hS (specPointOverMap B S hS g x)).hom.app (op V) ≫
-        (pointSectionsIso B S hS T' (X.1.map g.op x) V).hom ≫ h =
+        (pointSectionsIso B S hS T' (X.obj.map g.op x) V).hom ≫ h =
       (pointSectionsIso B S hS T x V).hom ≫
         ((BigFppfOver.toScheme B S hS).map
           (smallBaseChangeOverMap B S hS (specPointOverMap B S hS g x)
-            (relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x))
+            (relativelyRepresentable_specPointOver B S hS T' (X.obj.map g.op x))
             (relativelyRepresentable_specPointOver B S hS T x) V)).appTop ≫ h := by
   rw [← Category.assoc, pointSectionsIso_inv_comp_pushforwardRingMap, Category.assoc]
 
 /-- `pointSectionsIso` is natural in the chart: for `k : V₁ ⟶ V₂` the restriction of `x_* 𝒪_T` is
 pullback along the base change of `k`. -/
-theorem map_comp_pointSectionsIso {T : BigFppfOver B S hS} (x : X.1.obj (op T))
-    {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V₂)
+theorem map_comp_pointSectionsIso {T : BigFppfOver B S hS} (x : X.obj.obj (op T))
+    {V₁ V₂ : SmallEtale B S hS X.obj} (k : V₁ ⟶ V₂)
     (a : (relativelyRepresentable_specPointOver B S hS T x).pullback V₁.obj.hom ⟶
       (relativelyRepresentable_specPointOver B S hS T x).pullback V₂.obj.hom)
     (ha₁ : yoneda.map a ≫ (relativelyRepresentable_specPointOver B S hS T x).fst V₂.obj.hom =
@@ -155,8 +155,8 @@ theorem map_comp_pointSectionsIso {T : BigFppfOver B S hS} (x : X.1.obj (op T))
     (relativelyRepresentable_specPointOver B S hS T x) k a ha₁ ha₂
 
 /-- `map_comp_pointSectionsIso`, followed by a further morphism `h`. -/
-theorem map_comp_pointSectionsIso_assoc {T : BigFppfOver B S hS} (x : X.1.obj (op T))
-    {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V₂)
+theorem map_comp_pointSectionsIso_assoc {T : BigFppfOver B S hS} (x : X.obj.obj (op T))
+    {V₁ V₂ : SmallEtale B S hS X.obj} (k : V₁ ⟶ V₂)
     (a : (relativelyRepresentable_specPointOver B S hS T x).pullback V₁.obj.hom ⟶
       (relativelyRepresentable_specPointOver B S hS T x).pullback V₂.obj.hom)
     (ha₁ : yoneda.map a ≫ (relativelyRepresentable_specPointOver B S hS T x).fst V₂.obj.hom =
@@ -173,8 +173,8 @@ theorem map_comp_pointSectionsIso_assoc {T : BigFppfOver B S hS} (x : X.1.obj (o
 
 /-- On the image of the structure sheaf, `pointSectionsIso` is pullback along the projection
 `T ×_X V ⟶ V`. -/
-theorem fSharp_app_comp_pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (op T))
-    (V : SmallEtale B S hS X.1) :
+theorem fSharp_app_comp_pointSectionsIso (T : BigFppfOver B S hS) (x : X.obj.obj (op T))
+    (V : SmallEtale B S hS X.obj) :
     (smallEtaleRingedToposHom B S hS (specPointOver B S hS T x).hom).fSharp.hom.app (op V) ≫
         (pointSectionsIso B S hS T x V).hom =
       ((BigFppfOver.toScheme B S hS).map
@@ -182,13 +182,13 @@ theorem fSharp_app_comp_pointSectionsIso (T : BigFppfOver B S hS) (x : X.1.obj (
   fSharp_app_comp_pushforwardAlgebraSectionsIso B S hS (specPointOver B S hS T x)
     (relativelyRepresentable_specPointOver B S hS T x) V
 
-variable (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+variable (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
 
 /-- **The reading of `α : 𝒜 ⟶ x_* 𝒪_T` at a chart `V` along `v : T ⟶ V`**: the ring map
 `𝒜(V) ⟶ Γ(T, 𝒪_T)` obtained from `α` at `V`, the identification of the sections of `x_* 𝒪_T` over
 `V` with the regular functions on `T ×_X V`, and pullback along the graph of `v`. -/
-def chartEval (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
-    (x : X.1.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
+def chartEval (V : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS} (v : T ⟶ V.obj.left)
+    (x : X.obj.obj (op T)) (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) :
     A.right.obj.obj (op V) ⟶ Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
   α.right.hom.app (op V) ≫ (pointSectionsIso B S hS T x V).hom ≫
@@ -199,25 +199,25 @@ variable {A}
 /-- **Naturality of the chart reading in the test object.**  Pulling `α` back along
 `g : T' ⟶ T` and reading at `V` along `g ≫ v` is reading `α` along `v` and then pulling the
 functions back along `g`. -/
-theorem chartEval_compPushforwardAlgebraMap (V : SmallEtale B S hS X.1)
-    {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
+theorem chartEval_compPushforwardAlgebraMap (V : SmallEtale B S hS X.obj)
+    {T T' : BigFppfOver B S hS} (g : T' ⟶ T) (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
-    (hxv' : yonedaEquiv.symm (X.1.map g.op x) = yoneda.map (g ≫ v) ≫ V.obj.hom)
+    (hxv' : yonedaEquiv.symm (X.obj.map g.op x) = yoneda.map (g ≫ v) ≫ V.obj.hom)
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) :
-    chartEval B S hS A V (g ≫ v) (X.1.map g.op x) hxv'
+    chartEval B S hS A V (g ≫ v) (X.obj.map g.op x) hxv'
         (compPushforwardAlgebraMap B S hS α (specPointOverMap B S hS g x)) =
       chartEval B S hS A V v x hxv α ≫ ((BigFppfOver.toScheme B S hS).map g).appTop := by
-  have hgr : chartGraph B S hS V (g ≫ v) (X.1.map g.op x) hxv' ≫
+  have hgr : chartGraph B S hS V (g ≫ v) (X.obj.map g.op x) hxv' ≫
       smallBaseChangeOverMap B S hS (specPointOverMap B S hS g x)
-        (relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x))
+        (relativelyRepresentable_specPointOver B S hS T' (X.obj.map g.op x))
         (relativelyRepresentable_specPointOver B S hS T x) V =
         g ≫ chartGraph B S hS V v x hxv := by
     refine (relativelyRepresentable_specPointOver B S hS T x).hom_ext ?_ ?_
     · have hf : yoneda.map (smallBaseChangeOverMap B S hS (specPointOverMap B S hS g x)
-          (relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x))
+          (relativelyRepresentable_specPointOver B S hS T' (X.obj.map g.op x))
           (relativelyRepresentable_specPointOver B S hS T x) V) ≫
           (relativelyRepresentable_specPointOver B S hS T x).fst V.obj.hom =
-            (relativelyRepresentable_specPointOver B S hS T' (X.1.map g.op x)).fst V.obj.hom ≫
+            (relativelyRepresentable_specPointOver B S hS T' (X.obj.map g.op x)).fst V.obj.hom ≫
               (specPointOverMap B S hS g x).left.hom :=
         Functor.relativelyRepresentable.lift_fst _ _ _ _
       rw [Functor.map_comp, Functor.map_comp, Category.assoc, Category.assoc, chartGraph_fst,
@@ -233,8 +233,8 @@ theorem chartEval_compPushforwardAlgebraMap (V : SmallEtale B S hS X.1)
 /-- **Naturality of the chart reading in the chart.**  For a morphism of charts `k : V₁ ⟶ V₂`,
 restricting a section of `𝒜` from `V₂` to `V₁` and reading along `v₁` is reading along
 `v₁ ≫ k`. -/
-theorem map_comp_chartEval {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V₂)
-    {T : BigFppfOver B S hS} (v₁ : T ⟶ V₁.obj.left) (x : X.1.obj (op T))
+theorem map_comp_chartEval {V₁ V₂ : SmallEtale B S hS X.obj} (k : V₁ ⟶ V₂)
+    {T : BigFppfOver B S hS} (v₁ : T ⟶ V₁.obj.left) (x : X.obj.obj (op T))
     (h₁ : yonedaEquiv.symm x = yoneda.map v₁ ≫ V₁.obj.hom)
     (h₂ : yonedaEquiv.symm x = yoneda.map (v₁ ≫ k.hom.left) ≫ V₂.obj.hom)
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x)) :
@@ -265,11 +265,11 @@ theorem map_comp_chartEval {V₁ V₂ : SmallEtale B S hS X.1} (k : V₁ ⟶ V�
 /-- **The chart reading is compatible with the structure maps**: on a function `r ∈ Γ(V)`, read as
 a section of `𝒪_X` over the chart `V` and mapped into `𝒜(V)`, the reading of `α` is the pullback of
 `r` along `v`. -/
-theorem chartEval_algebraMap (V : SmallEtale B S hS X.1) {T : BigFppfOver B S hS}
-    (v : T ⟶ V.obj.left) (x : X.1.obj (op T))
+theorem chartEval_algebraMap (V : SmallEtale B S hS X.obj) {T : BigFppfOver B S hS}
+    (v : T ⟶ V.obj.left) (x : X.obj.obj (op T))
     (hxv : yonedaEquiv.symm x = yoneda.map v ≫ V.obj.hom)
     (α : A ⟶ pushforwardAlgebra B S hS (specPointOver B S hS T x))
-    (r : (structureSheaf B S hS X.1 X.2).obj.obj (op V)) :
+    (r : (structureSheaf B S hS X.obj X.property).obj.obj (op V)) :
     chartEval B S hS A V v x hxv α (A.algebraMap (op V) r) =
       ((BigFppfOver.toScheme B S hS).map v).appTop r := by
   have hα : α.right.hom.app (op V) (A.algebraMap (op V) r) =

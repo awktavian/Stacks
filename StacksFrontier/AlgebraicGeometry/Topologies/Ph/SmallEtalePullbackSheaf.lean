@@ -82,7 +82,8 @@ The big ph and big étale sites share their slice over `X` and the direct image 
 restriction along the identity functor, so the statement is
 `Stacks.Sites.isIso_sheafAdjunctionContinuousId_unit_app_iff`. -/
 public theorem isIso_phToBigEtale_unit_app_iff (B : BigPHSite.{u}) (X : B.Schemes)
-    (G : Sheaf (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.1 X.2) (Type (u + 1))) :
+    (G : Sheaf (BigEtaleOver.topology (phAssociatedBigEtaleSite B) X.obj X.property)
+        (Type (u + 1))) :
     IsIso ((phToBigEtaleMorphism B X).adj.unit.app G) ↔
       Presheaf.IsSheaf (B.topology.over X) G.obj :=
   Stacks.Sites.isIso_sheafAdjunctionContinuousId_unit_app_iff _ _ G

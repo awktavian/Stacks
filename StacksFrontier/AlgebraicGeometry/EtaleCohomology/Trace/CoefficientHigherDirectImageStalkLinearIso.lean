@@ -51,43 +51,45 @@ public def CoefficientHigherDirectImageStalkLinearIsoInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [Fact ℓ.Prime]
-    (k : Type u) [Field k] [Fintype k] (U W : B.Scheme) [IsNoetherian U.1] [IsNoetherian W.1]
+    (k : Type u) [Field k] [Fintype k] (U W : B.Scheme) [IsNoetherian U.obj] [IsNoetherian W.obj]
     (g : U ⟶ W) [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
-    (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW] (w : closedPoints W.1)
-    [Fintype (W.1.residueField w.1)] (kbar : Type u) [Field kbar]
-    [Algebra (W.1.residueField w.1) kbar] [IsAlgClosure (W.1.residueField w.1) kbar] (p n : ℕ)
-    [Fact p.Prime] [CharP (W.1.residueField w.1) p]
-    (hcard : Fintype.card (W.1.residueField w.1) = p ^ n) (C : Prop),
-    (∀ (Y : B.Scheme) [IsNoetherian Y.1] (i : Y ⟶ U) (fY : Y.1 ⟶ Spec (.of (W.1.residueField w.1)))
+    (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW] (w : closedPoints W.obj)
+    [Fintype (W.obj.residueField w.val)] (kbar : Type u) [Field kbar]
+    [Algebra (W.obj.residueField w.val) kbar] [IsAlgClosure (W.obj.residueField w.val)
+        kbar] (p n : ℕ)
+    [Fact p.Prime] [CharP (W.obj.residueField w.val) p]
+    (hcard : Fintype.card (W.obj.residueField w.val) = p ^ n) (C : Prop),
+    (∀ (Y : B.Scheme) [IsNoetherian Y.obj] (i : Y ⟶ U)
+        (fY : Y.obj ⟶ Spec (.of (W.obj.residueField w.val)))
       [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY],
-      IsPullback (B.inclusion.map i) fY (B.inclusion.map g) (W.1.fromSpecResidueField w.1) →
+      IsPullback (B.inclusion.map i) fY (B.inclusion.map g) (W.obj.fromSpecResidueField w.val) →
       ∀ jY : CompactificationOf (Over.mk fY),
       (∀ {O : Type} [CommRing O] [Algebra ℤ_[ℓ] O] (F : LAdicSheaf.CoefficientSheaf B U ℓ O)
         (r : ℕ) (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [Algebra O E]
         [IsLocalization (Submonoid.powers (ℓ : O)) E]
         (_hOE : ∀ c : ℤ_[ℓ], algebraMap O E (algebraMap ℤ_[ℓ] O c) = algebraMap ℚ_[ℓ] E c)
         [FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalStalkLeft B W ℓ
-          (F.higherDirectImageShriek B ℓ g jg r).toLAdicSheaf (geometricPointAt W.1 w.1))],
+          (F.higherDirectImageShriek B ℓ g jg r).toLAdicSheaf (geometricPointAt W.obj w.val))],
         letI := (F.higherDirectImageShriek B ℓ g jg r).rationalStalkModule
-          (geometricPointAt W.1 w.1) E
+          (geometricPointAt W.obj w.val) E
         letI := (LAdicSheaf.CoefficientSheaf.inverseImage i F).rationalCohomologyModule fY jY
           kbar r E
         ∃ Θ : LAdicSheaf.rationalGeometricCompactlySupportedCohomology B Y ℓ fY jY kbar
             (LAdicSheaf.CoefficientSheaf.inverseImage i F).toLAdicSheaf r ≃ₗ[E]
             LAdicSheaf.rationalStalkLeft B W ℓ (F.higherDirectImageShriek B ℓ g jg r).toLAdicSheaf
-              (geometricPointAt W.1 w.1),
+              (geometricPointAt W.obj w.val),
           Θ.toLinearMap ∘ₗ (LAdicSheaf.CoefficientSheaf.inverseImage i
               F).rationalGeometricCompactlySupportedFrobenius fY jY kbar r E p n hcard =
-            (F.higherDirectImageShriek B ℓ g jg r).rationalStalkFrobenius E w.1
-              (finite_residueField fW w.1 w.2) ∘ₗ Θ.toLinearMap) →
+            (F.higherDirectImageShriek B ℓ g jg r).rationalStalkFrobenius E w.val
+              (finite_residueField fW w.val w.property) ∘ₗ Θ.toLinearMap) →
       C) → C
 
 /-- **Conjugate endomorphisms have the same characteristic polynomial**: if `e : M ≃ N` carries
@@ -117,9 +119,9 @@ public theorem coefficientHigherDirectImageStalkLinearInput_of_iso
   refine hC Y i fY hpb jY ?_
   intro O _ _ F r E _ _ _ _ hOE _
   obtain ⟨Θ, hΘ⟩ := hY F r E hOE
-  let := (F.higherDirectImageShriek B ℓ g jg r).rationalStalkModule (geometricPointAt W.1 w.1) E
+  let := (F.higherDirectImageShriek B ℓ g jg r).rationalStalkModule (geometricPointAt W.obj w.val) E
   have := (F.higherDirectImageShriek B ℓ g jg r).rationalStalkModule_isScalarTower
-    (geometricPointAt W.1 w.1) E hOE
+    (geometricPointAt W.obj w.val) E hOE
   let := (LAdicSheaf.CoefficientSheaf.inverseImage i F).rationalCohomologyModule fY jY kbar r E
   have := (LAdicSheaf.CoefficientSheaf.inverseImage i F).rationalCohomologyModule_isScalarTower
     fY jY kbar r E hOE
@@ -129,7 +131,7 @@ public theorem coefficientHigherDirectImageStalkLinearInput_of_iso
     LinearEquiv.finiteDimensional (Θ.restrictScalars ℚ_[ℓ]).symm
   refine ⟨hY', ?_⟩
   have : Module.Finite E (LAdicSheaf.rationalStalkLeft B W ℓ
-      (F.higherDirectImageShriek B ℓ g jg r).toLAdicSheaf (geometricPointAt W.1 w.1)) :=
+      (F.higherDirectImageShriek B ℓ g jg r).toLAdicSheaf (geometricPointAt W.obj w.val)) :=
     Module.Finite.of_restrictScalars_finite ℚ_[ℓ] E _
   have : Module.Finite E (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B Y ℓ
       fY jY kbar (LAdicSheaf.CoefficientSheaf.inverseImage i F).toLAdicSheaf r) :=

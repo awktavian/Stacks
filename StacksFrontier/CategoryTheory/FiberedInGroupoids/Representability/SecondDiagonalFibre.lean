@@ -105,14 +105,14 @@ variable (hG : G ⋙ p𝒮' = p𝒮) (Y : 𝒯 ⥤ DiagonalFibreProduct hG) (a :
 /-- A section over `a` of the presheaf attached to the second diagonal is the first component of
 the comparison isomorphism of `Y a`. -/
 lemma val_eq_isoFst_hom (m : RelativeDiagonalFibre.RelVertHom p𝒯 Y a) :
-    m.1.1 = (isoFst hG (Y.obj a)).hom := by
-  simpa only [diagonal_map_a, isoFst_hom] using congrArg Hom.a m.2
+    m.val.val = (isoFst hG (Y.obj a)).hom := by
+  simpa only [diagonal_map_a, isoFst_hom] using congrArg Hom.a m.property
 
 /-- A section over `a` of the presheaf attached to the second diagonal is also the second
 component of the comparison isomorphism of `Y a`. -/
 lemma val_eq_isoSnd_hom (m : RelativeDiagonalFibre.RelVertHom p𝒯 Y a) :
-    m.1.1 = (isoSnd hG (Y.obj a)).hom := by
-  simpa only [diagonal_map_b, isoSnd_hom] using congrArg Hom.b m.2
+    m.val.val = (isoSnd hG (Y.obj a)).hom := by
+  simpa only [diagonal_map_b, isoSnd_hom] using congrArg Hom.b m.property
 
 /-- The presheaf attached to the second diagonal has at most one section over each object: a
 section is forced to be the first component of the comparison isomorphism. -/

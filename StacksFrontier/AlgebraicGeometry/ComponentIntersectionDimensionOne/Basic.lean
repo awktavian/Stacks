@@ -63,7 +63,7 @@ public theorem discreteTopology_of_finite_of_isClosed {s : Set X} (hs : s.Finite
       ext y
       simp [Subtype.ext_iff]
     rw [hx]
-    exact (hcl x.1 x.2).preimage continuous_subtype_val⟩
+    exact (hcl x.val x.property).preimage continuous_subtypeVal⟩
   infer_instance
 
 variable [T0Space X] [QuasiSober X] {ι : Type*} [Finite ι] {Z : ι → Set X}
@@ -146,7 +146,7 @@ public theorem finite_compl_disjointLocus_irreducibleComponents
   have : Finite (irreducibleComponents (X : Type u)) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
   have _ : NoetherianSpace (X : Type u) := IsNoetherian.noetherianSpace
-  exact finite_compl_disjointLocus hdim (fun C ↦ C.2) Subtype.val_injective
+  exact finite_compl_disjointLocus hdim (fun C ↦ C.property) Subtype.val_injective
     fun W hW ↦ ⟨⟨W, hW⟩, rfl⟩
 
 /-- **A point of a Noetherian scheme of dimension at most one lying on two distinct irreducible
@@ -157,7 +157,7 @@ public theorem isClosed_singleton_of_notMem_disjointLocus_irreducibleComponents
     IsClosed ({x} : Set X) := by
   have : Finite (irreducibleComponents (X : Type u)) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
-  exact isClosed_singleton_of_notMem_disjointLocus hdim (fun C ↦ C.2) Subtype.val_injective
+  exact isClosed_singleton_of_notMem_disjointLocus hdim (fun C ↦ C.property) Subtype.val_injective
     (fun W hW ↦ ⟨⟨W, hW⟩, rfl⟩) hx
 
 /-- **Two distinct irreducible components of a Noetherian scheme of dimension at most one meet
@@ -169,7 +169,7 @@ public theorem finite_inter_irreducibleComponents
   have : Finite (irreducibleComponents (X : Type u)) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
   have _ : NoetherianSpace (X : Type u) := IsNoetherian.noetherianSpace
-  exact finite_inter_of_ne hdim (fun C ↦ C.2) Subtype.val_injective
+  exact finite_inter_of_ne hdim (fun C ↦ C.property) Subtype.val_injective
     (fun W hW ↦ ⟨⟨W, hW⟩, rfl⟩) (i := ⟨V, hV⟩) (j := ⟨W, hW⟩) (Subtype.coe_ne_coe.mp hVW)
 
 /-- **Two distinct irreducible components of a Noetherian scheme of dimension at most one meet in a
@@ -182,7 +182,7 @@ public theorem discreteTopology_inter_irreducibleComponents
   have : Finite (irreducibleComponents (X : Type u)) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
   have _ : NoetherianSpace (X : Type u) := IsNoetherian.noetherianSpace
-  exact discreteTopology_inter_of_ne hdim (fun C ↦ C.2) Subtype.val_injective
+  exact discreteTopology_inter_of_ne hdim (fun C ↦ C.property) Subtype.val_injective
     (fun W hW ↦ ⟨⟨W, hW⟩, rfl⟩) (i := ⟨V, hV⟩) (j := ⟨W, hW⟩) (Subtype.coe_ne_coe.mp hVW)
 
 /-- **On a Noetherian scheme of dimension at most one the whole locus where the irreducible
@@ -194,7 +194,7 @@ public theorem discreteTopology_compl_disjointLocus_irreducibleComponents
   have : Finite (irreducibleComponents (X : Type u)) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
   have _ : NoetherianSpace (X : Type u) := IsNoetherian.noetherianSpace
-  exact discreteTopology_compl_disjointLocus hdim (fun C ↦ C.2) Subtype.val_injective
+  exact discreteTopology_compl_disjointLocus hdim (fun C ↦ C.property) Subtype.val_injective
     fun W hW ↦ ⟨⟨W, hW⟩, rfl⟩
 
 end Scheme

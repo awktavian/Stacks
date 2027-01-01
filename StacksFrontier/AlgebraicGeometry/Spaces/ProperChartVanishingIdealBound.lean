@@ -40,10 +40,6 @@ from Stacks 08AX).
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u v w
 
 namespace Stacks.SheafOfModules
@@ -61,7 +57,7 @@ theorem mem_range_of_locally {M N : _root_.SheafOfModules.{w} R} (ι : N ⟶ M) 
   have hcomp : fam.Compatible := by
     intro V₁ V₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hw
     apply injective_app_of_mono ι (op Z)
-    show ι.val.app (op Z) (N.val.map g₁.op (n f₁ h₁)) =
+    change ι.val.app (op Z) (N.val.map g₁.op (n f₁ h₁)) =
       ι.val.app (op Z) (N.val.map g₂.op (n f₂ h₂))
     rw [PresheafOfModules.naturality_apply, PresheafOfModules.naturality_apply, hn, hn,
       ← PresheafOfModules.map_comp_apply, ← PresheafOfModules.map_comp_apply, ← op_comp,
@@ -81,17 +77,18 @@ attribute [local instance] hasInjectiveResolutions_modules
 
 section Bound
 
-variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (U : SmallEtale B S hS X.1)
+variable {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X) (U : SmallEtale B S hS X.obj)
 
 /-- The projection `Y ×_X U ⟶ U`, to the algebraic space represented by `U`. -/
 abbrev chartBaseChangeToScheme :
-    chartBaseChangeSpace B S hS g U ⟶ schemeSpace U.1.left :=
+    chartBaseChangeSpace B S hS g U ⟶ schemeSpace U.obj.left :=
   chartBaseChangeProjection B S hS g U
 
 /-- Membership in the image of a monomorphism of `𝒪`-modules on an algebraic space is local. -/
 theorem mem_range_of_locally_smallEtale {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (ι : N ⟶ M) [Mono ι] {W : SmallEtale B S hS Z.1}
-    (m : M.val.obj (op W)) (Sv : Sieve W) (hSv : Sv ∈ SmallEtale.topology B S hS Z.1 W)
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (ι : N ⟶
+        M) [Mono ι] {W : SmallEtale B S hS Z.obj}
+    (m : M.val.obj (op W)) (Sv : Sieve W) (hSv : Sv ∈ SmallEtale.topology B S hS Z.obj W)
     (h : ∀ ⦃V⦄ (f : V ⟶ W), Sv f → M.val.map f.op m ∈ Set.range (ι.val.app (op V))) :
     m ∈ Set.range (ι.val.app (op W)) :=
   Stacks.SheafOfModules.mem_range_of_locally ι m Sv hSv h
@@ -99,10 +96,10 @@ theorem mem_range_of_locally_smallEtale {Z : AlgebraicSpaces B S hS}
 /-- Membership in the sections of `J 𝒪_X` is local. -/
 theorem mem_range_idealMultipleι_of_locally {Z : AlgebraicSpaces B S hS} {A : Type u}
     [CommRing A] (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O))))
-    (J : Ideal A) {W : SmallEtale B S hS Z.1}
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O))))
+    (J : Ideal A) {W : SmallEtale B S hS Z.obj}
     (m : (oModule Z).val.obj (op W)) (Sv : Sieve W)
-    (hSv : Sv ∈ SmallEtale.topology B S hS Z.1 W)
+    (hSv : Sv ∈ SmallEtale.topology B S hS Z.obj W)
     (h : ∀ ⦃V⦄ (f : V ⟶ W), Sv f →
       (oModule Z).val.map f.op m ∈
         Set.range ((idealMultipleι φ (oModule Z) J).val.app (op V))) :
@@ -111,15 +108,15 @@ theorem mem_range_idealMultipleι_of_locally {Z : AlgebraicSpaces B S hS} {A : T
 
 /-- Restriction of a global function, read as a section of `𝒪_X` over a chart. -/
 theorem oModule_map_globalFunctions {Z : AlgebraicSpaces B S hS}
-    (x : globalFunctions B S hS Z.1) {V W : SmallEtale B S hS Z.1} (f : V ⟶ W) :
-    (oModule Z).val.map f.op (x.1 (op W)) = x.1 (op V) :=
-  x.2 f.op
+    (x : globalFunctions B S hS Z.obj) {V W : SmallEtale B S hS Z.obj} (f : V ⟶ W) :
+    (oModule Z).val.map f.op (x.val (op W)) = x.val (op V) :=
+  x.property f.op
 
 /-- The sections of `J 𝒪_X` are stable under restriction. -/
 theorem map_mem_range_idealMultipleι {Z : AlgebraicSpaces B S hS} {A : Type u}
     [CommRing A] (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O))))
-    (J : Ideal A) {V W : SmallEtale B S hS Z.1} (f : V ⟶ W) {m : (oModule Z).val.obj (op W)}
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O))))
+    (J : Ideal A) {V W : SmallEtale B S hS Z.obj} (f : V ⟶ W) {m : (oModule Z).val.obj (op W)}
     (hm : m ∈ Set.range ((idealMultipleι φ (oModule Z) J).val.app (op W))) :
     (oModule Z).val.map f.op m ∈
       Set.range ((idealMultipleι φ (oModule Z) J).val.app (op V)) := by
@@ -132,35 +129,35 @@ charts. -/
 theorem forall_mem_range_idealMultipleι_of_forall_isAffine {Z : AlgebraicSpaces B S hS}
     {A : Type u} [CommRing A]
     (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O))))
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O))))
     (J : Ideal A) (x : (oModule Z).sections)
-    (h : ∀ V : SmallEtale B S hS Z.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Z.1).obj V)) →
+    (h : ∀ V : SmallEtale B S hS Z.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Z.obj).obj V)) →
       x.eval (op V) ∈ Set.range ((idealMultipleι φ (oModule Z) J).val.app (op V)))
-    (W : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    (W : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     x.eval W ∈ Set.range ((idealMultipleι φ (oModule Z) J).val.app W) := by
   obtain ⟨W⟩ := W
-  obtain ⟨ι, Yj, aj, hYaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS Z.1 W
+  obtain ⟨ι, Yj, aj, hYaff, hcov, -⟩ := SmallEtale.exists_affine_etale_ofArrows B S hS Z.obj W
   refine mem_range_of_locally_smallEtale _ (x.eval (op W)) _ hcov ?_
   rintro V f ⟨-, e, -, ⟨j⟩, rfl⟩
   have h3 := map_mem_range_idealMultipleι φ J e (h (Yj j) (hYaff j))
-  have e : ∀ {V W : SmallEtale B S hS Z.1} (f : V ⟶ W),
-      (oModule Z).val.map f.op (x.eval (op W)) = x.eval (op V) := fun f => x.2 f.op
+  have e : ∀ {V W : SmallEtale B S hS Z.obj} (f : V ⟶ W),
+      (oModule Z).val.map f.op (x.eval (op W)) = x.eval (op V) := fun f => x.property f.op
   rw [e] at h3
   rwa [e]
 
 /-- Pullback of functions along `Y ×_X U ⟶ U`. -/
 abbrev chartBaseChangePullback :=
-  pullbackToGlobalFunctions B S hS (chartBaseChangeSpace B S hS g U) U.1.left
+  pullbackToGlobalFunctions B S hS (chartBaseChangeSpace B S hS g U) U.obj.left
     (chartBaseChangeToScheme g U)
 
 /-- On an étale chart `W` of `Y ×_X U`, the pullback of a function on `U` is its pullback along
 `W ⟶ U`. -/
 theorem pullbackToGlobalFunctions_chartBaseChange_val
-    (W : SmallEtale B S hS (chartBaseChangeSpace B S hS g U).1)
-    (r : Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤)) :
-    (pullbackToGlobalFunctions B S hS (chartBaseChangeSpace B S hS g U) U.1.left
-        (chartBaseChangeToScheme g U) r).1 (op W) =
+    (W : SmallEtale B S hS (chartBaseChangeSpace B S hS g U).obj)
+    (r : Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤)) :
+    (pullbackToGlobalFunctions B S hS (chartBaseChangeSpace B S hS g U) U.obj.left
+        (chartBaseChangeToScheme g U) r).val (op W) =
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (chartBaseChangeChartMap g U W)).op).hom
         r := by
   simp only [pullbackToGlobalFunctions]
@@ -168,17 +165,18 @@ theorem pullbackToGlobalFunctions_chartBaseChange_val
 
 /-- The unit section of `𝒪_X` over a chart, as a section of the structure sheaf read as a
 module over itself. -/
-abbrev oModuleOne {Z : AlgebraicSpaces B S hS} (W : (SmallEtale B S hS Z.1)ᵒᵖ) :
+abbrev oModuleOne {Z : AlgebraicSpaces B S hS} (W : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     (oModule Z).val.obj W :=
-  (1 : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj.obj W)
+  (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj.obj W)
 
 /-- Evaluation of a global function on a chart, as a ring homomorphism. -/
-def globalSectionEval {Z : AlgebraicSpaces B S hS} (W : (SmallEtale B S hS Z.1)ᵒᵖ) :
+def globalSectionEval {Z : AlgebraicSpaces B S hS} (W : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O))) →+*
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O))) →+*
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj.obj W where
-  toFun a := a.1 W
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj.obj W where
+  toFun a := a.val W
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -187,23 +185,24 @@ def globalSectionEval {Z : AlgebraicSpaces B S hS} (W : (SmallEtale B S hS Z.1)�
 /-- The image of `1` under `𝒪_X ⟶ J 𝒪_X ⟶ 𝒪_X`, multiplication by `φ r`, is `φ r`. -/
 theorem idealMultipleι_idealMultipleFactor_one {Z : AlgebraicSpaces B S hS} {A : Type u}
     [CommRing A] (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O))))
-    (J : Ideal A) {r : A} (hr : r ∈ J) (W : (SmallEtale B S hS Z.1)ᵒᵖ) :
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O))))
+    (J : Ideal A) {r : A} (hr : r ∈ J) (W : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     (idealMultipleι φ (oModule Z) J).val.app W
         ((idealMultipleFactor φ (oModule Z) J hr).val.app W (oModuleOne W)) =
-      (φ r).1 W := by
+      (φ r).val W := by
   have h := congrArg (fun ψ => (ψ.val.app W).hom (oModuleOne W))
     (idealMultipleFactor_ι φ (oModule Z) J hr)
   refine h.trans ?_
-  show (φ r).1 W * 1 = _
+  change (φ r).val W * 1 = _
   rw [mul_one]
 
 /-- On a chart, the ideal generated by the values of `φ (J)` lies in the sections of `J 𝒪`. -/
 theorem mem_range_idealMultipleι_of_mem_map {Z : AlgebraicSpaces B S hS} {A : Type u}
     [CommRing A] (φ : A →+* ↥(GlobalSectionRing ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O))))
-    (J : Ideal A) (W : (SmallEtale B S hS Z.1)ᵒᵖ)
-    {x : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj.obj W}
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O))))
+    (J : Ideal A) (W : (SmallEtale B S hS Z.obj)ᵒᵖ)
+    {x : (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj.obj W}
     (hx : x ∈ Ideal.map ((globalSectionEval W).comp φ) J) :
     x ∈ Set.range ((idealMultipleι φ (oModule Z) J).val.app W) := by
   refine Submodule.span_induction (p := fun x _ =>
@@ -222,42 +221,42 @@ locally Noetherian, `I ⊆ Γ(U)` an ideal and `P = Y ×_X U`. There is a `c` su
 function on `P` vanishing at every point of `P` over `Z` lies in the ideal generated by the
 pullback of `Iᵐ⁻ᶜ`. -/
 theorem exists_mem_map_pow_of_forall_eq_zero (hg : IsProper B S hS g.hom)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left)]
-    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U.1.left)]
-    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤)) :
-    ∃ c : ℕ, ∀ m : ℕ, c ≤ m → ∀ Z : ClosedSubspaces B S hS X.1,
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left)]
+    [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U.obj.left)]
+    (I : Ideal Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤)) :
+    ∃ c : ℕ, ∀ m : ℕ, c ≤ m → ∀ Z : ClosedSubspaces B S hS X.obj,
       definingIdealAt B S hS X Z (op U) ≤ I ^ m →
-      ∀ x : globalFunctions B S hS (chartBaseChangeSpace B S hS g U).1,
-        (∀ (a : BigFppfOver B S hS) (y : yoneda.obj a ⟶ (chartBaseChangeSpace B S hS g U).1)
-          (z : yoneda.obj a ⟶ Z.1.toFunctor),
-          z ≫ Z.1.ι = y ≫ (chartBaseChangeInclusion B S hS g U).hom ≫ g.hom →
+      ∀ x : globalFunctions B S hS (chartBaseChangeSpace B S hS g U).obj,
+        (∀ (a : BigFppfOver B S hS) (y : yoneda.obj a ⟶ (chartBaseChangeSpace B S hS g U).obj)
+          (z : yoneda.obj a ⟶ Z.val.toFunctor),
+          z ≫ Z.val.ι = y ≫ (chartBaseChangeInclusion B S hS g U).hom ≫ g.hom →
             ((globalFunctionsChartEquiv B S hS (chartBaseChangeSpace B S hS g U)).val x).val
               (op (CostructuredArrow.mk y)) = 0) →
-        x ∈ Ideal.map (pullbackToGlobalFunctions B S hS (chartBaseChangeSpace B S hS g U) U.1.left
+        x ∈ Ideal.map (pullbackToGlobalFunctions B S hS (chartBaseChangeSpace B S hS g U) U.obj.left
           (chartBaseChangeToScheme g U)) (I ^ (m - c)) := by
   have hp : IsProper B S hS (chartBaseChangeToScheme g U).hom :=
-    isProper_of_isPullback B S hS (chartBaseChangeSpace B S hS g U).2 Y.2
-      (isAlgebraicSpace_yoneda B S hS U.1.left) X.2
+    isProper_of_isPullback B S hS (chartBaseChangeSpace B S hS g U).property Y.property
+      (isAlgebraicSpace_yoneda B S hS U.obj.left) X.property
       (isPullback_chartBaseChangeProjection B S hS g U).flip hg
-  have hP : HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS g U).1
+  have hP : HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS g U).obj
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (chartBaseChangeSpace B S hS g U).2
-      (isAlgebraicSpace_yoneda B S hS U.1.left)
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (chartBaseChangeSpace B S hS g U).property
+      (isAlgebraicSpace_yoneda B S hS U.obj.left)
       (chartBaseChangeToScheme g U).hom hp.2.1.1
       (hasEtaleLocalProperty_of_representable B S hS _ _ _ (Iso.refl _) inferInstance)
-  have : Fact (HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS g U).1
+  have : Fact (HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS g U).obj
       (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)) := ⟨hP⟩
-  have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj U.1.left, ⊤) :=
+  have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj U.obj.left, ⊤) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
   obtain ⟨c, hc⟩ := exists_mem_map_pow_of_isProper (chartBaseChangeToScheme g U) hp I
-  refine ⟨c, fun m hm Z hZ x hx => hc m hm ⟨x.1, x.2⟩
+  refine ⟨c, fun m hm Z hZ x hx => hc m hm ⟨x.val, x.property⟩
     (forall_mem_range_idealMultipleι_of_forall_isAffine _ _ _ fun V hV => ?_)⟩
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hV
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hV
   have h3 := mem_map_definingIdealAt_of_forall_eq_zero g U Z V
     ((globalFunctionsChartEquiv B S hS (chartBaseChangeSpace B S hS g U)).val x) hx
   have hval : ((globalFunctionsChartEquiv B S hS (chartBaseChangeSpace B S hS g U)).val x).val
-      (op (CostructuredArrow.mk V.1.hom)) = x.1 (op V) :=
-    congrArg (fun s => s.1 (op V))
+      (op (CostructuredArrow.mk V.obj.hom)) = x.val (op V) :=
+    congrArg (fun s => s.val (op V))
       ((globalFunctionsChartEquiv B S hS (chartBaseChangeSpace B S hS g U)).property x)
   rw [hval] at h3
   have hψ : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map

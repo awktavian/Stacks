@@ -71,19 +71,19 @@ variable {X : Scheme.{u}} (A : FiniteEtaleOver X) {κ : Type u} [Field κ]
 def liftsEquivFieldValuedPoints (L : Type u) [Field L] [Algebra κ L] :
     A.lifts (Spec.map (CommRingCat.ofHom (algebraMap κ L)) ≫ j) ≃
       fieldValuedPoints (pullback.snd A.hom j) L where
-  toFun a := ⟨pullback.lift a.1 (Spec.map (CommRingCat.ofHom (algebraMap κ L))) a.2,
+  toFun a := ⟨pullback.lift a.val (Spec.map (CommRingCat.ofHom (algebraMap κ L))) a.property,
     pullback.lift_snd _ _ _⟩
-  invFun b := ⟨b.1 ≫ pullback.fst A.hom j, by
-    rw [Category.assoc, pullback.condition, ← Category.assoc, b.2]⟩
+  invFun b := ⟨b.val ≫ pullback.fst A.hom j, by
+    rw [Category.assoc, pullback.condition, ← Category.assoc, b.property]⟩
   left_inv a := Subtype.ext (pullback.lift_fst _ _ _)
   right_inv b := Subtype.ext <| pullback.hom_ext (pullback.lift_fst _ _ _)
-    ((pullback.lift_snd _ _ _).trans b.2.symm)
+    ((pullback.lift_snd _ _ _).trans b.property.symm)
 
 /-- The lift corresponding to an `L`-valued point `b` of the fibre `A ×_X Spec κ` is `b` followed
 by the first projection `A ×_X Spec κ ⟶ A`. -/
 theorem liftsEquivFieldValuedPoints_symm_apply (L : Type u) [Field L] [Algebra κ L]
     (b : fieldValuedPoints (pullback.snd A.hom j) L) :
-    ((liftsEquivFieldValuedPoints A j L).symm b).1 = b.1 ≫ pullback.fst A.hom j :=
+    ((liftsEquivFieldValuedPoints A j L).symm b).val = b.val ≫ pullback.fst A.hom j :=
   rfl
 
 /-- **Lifts over a finite field from Frobenius-fixed geometric lifts.** Let `κ` be a finite
@@ -94,7 +94,7 @@ theorem natCard_lifts_eq_of_forall_fixed [Fintype κ] (Ω : Type u) [Field Ω] [
     [IsAlgClosed Ω] [Algebra.IsAlgebraic κ Ω]
     (hfix : ∀ q : A.lifts (Spec.map (CommRingCat.ofHom (algebraMap κ Ω)) ≫ j),
       Spec.map (CommRingCat.ofHom
-        (FiniteField.frobeniusAlgEquivOfAlgebraic κ Ω : Ω →+* Ω)) ≫ q.1 = q.1) :
+        (FiniteField.frobeniusAlgEquivOfAlgebraic κ Ω : Ω →+* Ω)) ≫ q.val = q.val) :
     Nat.card (A.lifts j) =
       Nat.card (A.lifts (Spec.map (CommRingCat.ofHom (algebraMap κ Ω)) ≫ j)) := by
   set φ := FiniteField.frobeniusAlgEquivOfAlgebraic κ Ω
@@ -112,12 +112,12 @@ theorem natCard_lifts_eq_of_forall_fixed [Fintype κ] (Ω : Type u) [Field Ω] [
     set q := (liftsEquivFieldValuedPoints A j Ω).symm t
     rw [← (liftsEquivFieldValuedPoints A j Ω).apply_symm_apply t]
     refine Subtype.ext (pullback.hom_ext ?_ ?_)
-    · show (Spec.map _ ≫ pullback.lift q.1 _ _) ≫ pullback.fst A.hom j =
-        pullback.lift q.1 _ _ ≫ pullback.fst A.hom j
+    · change (Spec.map _ ≫ pullback.lift q.val _ _) ≫ pullback.fst A.hom j =
+        pullback.lift q.val _ _ ≫ pullback.fst A.hom j
       rw [Category.assoc, pullback.lift_fst]
       exact hfix q
-    · show (Spec.map _ ≫ pullback.lift q.1 _ _) ≫ pullback.snd A.hom j =
-        pullback.lift q.1 _ _ ≫ pullback.snd A.hom j
+    · change (Spec.map _ ≫ pullback.lift q.val _ _) ≫ pullback.snd A.hom j =
+        pullback.lift q.val _ _ ≫ pullback.snd A.hom j
       rw [Category.assoc, pullback.lift_snd, ← Spec.map_comp]
       congr 2
       ext a
@@ -135,14 +135,14 @@ variable {X : Scheme.{u}} [ConnectedSpace X] {base : GeometricPoint X} {x : clos
 element `c.element` acts trivially on the fibre of `A` at the base point, then the lifts
 `Spec κ(x) ⟶ A` of the canonical point `Spec κ(x) ⟶ X` are as many as the points of that fibre. -/
 theorem natCard_lifts_fromSpecResidueField (c : FrobeniusData base x) (A : FiniteEtaleOver X)
-    (h : ∀ z : (finiteEtaleFiberFunctor base).obj A, ((c.element.app A).hom z) = z) :
-    Nat.card (A.lifts (X.fromSpecResidueField x.1)) =
+    (h : ∀ z : (finiteEtaleFiberFunctor base).obj A, ((c.element.asIso.app A).hom z) = z) :
+    Nat.card (A.lifts (X.fromSpecResidueField x.val)) =
       Nat.card ((finiteEtaleFiberFunctor base).obj A) := by
-  have : Finite (X.residueField x.1) := c.finite_residueField
-  let _ : Fintype (X.residueField x.1) := Fintype.ofFinite _
-  exact (natCard_lifts_eq_of_forall_fixed (κ := X.residueField x.1) A
-    (X.fromSpecResidueField x.1) c.closure
-    (fun q => specMap_frobenius_comp_eq c A h ⟨q.1, q.2⟩)).trans
+  have : Finite (X.residueField x.val) := c.finite_residueField
+  let _ : Fintype (X.residueField x.val) := Fintype.ofFinite _
+  exact (natCard_lifts_eq_of_forall_fixed (κ := X.residueField x.val) A
+    (X.fromSpecResidueField x.val) c.closure
+    (fun q => specMap_frobenius_comp_eq c A h ⟨q.val, q.property⟩)).trans
     (Nat.card_congr (c.path.app A).toEquiv)
 
 end FrobeniusData
@@ -157,12 +157,14 @@ omit [Finite k] [ConnectedSpace X] [LocallyOfFiniteType f] [QuasiCompact f] in
 /-- A lift of a `K`-valued point of `X` to `A` is a `K`-valued point of `A`, and distinct lifts
 of distinct points are distinct. -/
 theorem injective_sigmaLifts (K : Type u) [Field K] [Algebra k K] :
-    Function.Injective (fun b : Σ t : fieldValuedPoints f K, A.lifts t.1 =>
-      (⟨b.2.1, (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ f) b.2.2).trans b.1.2)⟩ :
+    Function.Injective (fun b : Σ t : fieldValuedPoints f K, A.lifts t.val =>
+      (⟨b.2.val,
+          (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ f) b.2.property).trans b.1.property)⟩ :
         fieldValuedPoints (A.hom ≫ f) K)) := by
   rintro ⟨t, a⟩ ⟨t', a'⟩ h
-  have h1 : a.1 = a'.1 := congrArg Subtype.val h
-  obtain rfl : t = t' := Subtype.ext (a.2.symm.trans ((congrArg (· ≫ A.hom) h1).trans a'.2))
+  have h1 : a.val = a'.val := congrArg Subtype.val h
+  obtain rfl : t = t' := Subtype.ext (a.property.symm.trans
+      ((congrArg (· ≫ A.hom) h1).trans a'.property))
   exact Sigma.ext rfl (heq_of_eq (Subtype.ext h1))
 
 /-- **Counting points of a cover in which every point splits.** Let `A` be a finite étale cover of
@@ -172,18 +174,19 @@ trivially on the fibre of `A` at the base point. Then `d · #X(K) ≤ #A(K)`. -/
 theorem card_mul_le_natCard_fieldValuedPoints [IsFinite A.hom] (K : Type u) [Field K]
     [Algebra k K] [Finite K]
     (hsplit : ∀ t : fieldValuedPoints f K, ∃ hx : IsClosed
-      ({(Scheme.SpecToEquivOfField K X t.1).1} : Set X),
+      ({(Scheme.SpecToEquivOfField K X t.val).1} : Set X),
       ∃ c : FrobeniusData base ⟨_, hx⟩,
-        ∀ z : (finiteEtaleFiberFunctor base).obj A, ((c.element.app A).hom z) = z) :
+        ∀ z : (finiteEtaleFiberFunctor base).obj A, ((c.element.asIso.app A).hom z) = z) :
     Nat.card ((finiteEtaleFiberFunctor base).obj A) * Nat.card (fieldValuedPoints f K) ≤
       Nat.card (fieldValuedPoints (A.hom ≫ f) K) := by
   have : Finite (fieldValuedPoints f K) := Stacks.BombieriStepanov.finite_fieldValuedPoints f K
   have hfinA : Finite (fieldValuedPoints (A.hom ≫ f) K) :=
     Stacks.BombieriStepanov.finite_fieldValuedPoints (A.hom ≫ f) K
-  have : Finite (Σ t : fieldValuedPoints f K, A.lifts t.1) :=
+  have : Finite (Σ t : fieldValuedPoints f K, A.lifts t.val) :=
     @Finite.of_injective _ _ hfinA _ (injective_sigmaLifts f A K)
-  have : ∀ t : fieldValuedPoints f K, Finite (A.lifts t.1) := fun t =>
-    Finite.of_injective (fun a : A.lifts t.1 => (⟨t, a⟩ : Σ t : fieldValuedPoints f K, A.lifts t.1))
+  have : ∀ t : fieldValuedPoints f K, Finite (A.lifts t.val) := fun t =>
+    Finite.of_injective (fun a : A.lifts t.val =>
+        (⟨t, a⟩ : Σ t : fieldValuedPoints f K, A.lifts t.val))
       (fun a b hab => eq_of_heq (Sigma.mk.inj hab).2)
   have := Fintype.ofFinite (fieldValuedPoints f K)
   refine le_trans ?_ (@Nat.card_le_card_of_injective _ _ hfinA _ (injective_sigmaLifts f A K))
@@ -194,12 +197,13 @@ theorem card_mul_le_natCard_fieldValuedPoints [IsFinite A.hom] (K : Type u) [Fie
           mul_comm]
     _ ≤ _ := Finset.sum_le_sum fun t _ => ?_
   obtain ⟨hx, c, hc⟩ := hsplit t
-  set xι := Scheme.SpecToEquivOfField K X t.1
-  have ht : Spec.map xι.2 ≫ X.fromSpecResidueField xι.1 = t.1 := by
+  set xι := Scheme.SpecToEquivOfField K X t.val
+  have ht : Spec.map xι.2 ≫ X.fromSpecResidueField xι.1 = t.val := by
     rw [← Scheme.SpecToEquivOfField_symm_apply, Equiv.symm_apply_apply]
   rw [← FrobeniusData.natCard_lifts_fromSpecResidueField c A hc]
   exact Nat.card_le_card_of_injective
-    (fun b => ⟨Spec.map xι.2 ≫ b.1, (Category.assoc _ _ _).trans ((congrArg _ b.2).trans ht)⟩)
+    (fun b =>
+        ⟨Spec.map xι.2 ≫ b.val, (Category.assoc _ _ _).trans ((congrArg _ b.property).trans ht)⟩)
     fun a b hab => Subtype.ext <|
       specMap_comp_injective (Y := A.left) xι.2.hom (congrArg Subtype.val hab)
 

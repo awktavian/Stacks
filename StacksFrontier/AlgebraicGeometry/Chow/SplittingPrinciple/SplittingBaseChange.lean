@@ -99,12 +99,12 @@ private theorem injective_flatPullbackChow_pullbackFst_projectiveBundleStep
       (m + 1 + 1)
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       ((Scheme.Modules.pullback f).obj E) :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _
       (m + 1 + 1)
   have : E.IsQuasicoherent :=
     Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree E
   have : ((Scheme.Modules.pullback f).obj E).IsQuasicoherent :=
-    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree _
+    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree.{u} _
   obtain ⟨e₀, he₀⟩ := projectiveBundleBaseChangeComparison f E (bundlePieces E)
     ((Scheme.Modules.pullback f).obj E) (bundlePieces _) (Iso.refl _)
   -- the base change of the bottom layer

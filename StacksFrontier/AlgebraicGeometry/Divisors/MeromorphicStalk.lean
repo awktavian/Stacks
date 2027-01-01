@@ -219,7 +219,7 @@ theorem germ_mem_regularGerms (x : X) (W : Opens X) (hx : x ∈ W)
       O.presheaf.germ W y hy b ∈ nonZeroDivisors ↑(O.presheaf.stalk y)) :
     O.presheaf.germ W x hx b ∈ regularGerms O x :=
   Submonoid.mem_iSup_of_mem W (Submonoid.mem_iSup_of_mem hx
-    (Submonoid.mem_map_of_mem _ (Submonoid.mem_iInf.mpr fun y => hb y y.2)))
+    (Submonoid.mem_map_of_mem _ (Submonoid.mem_iInf.mpr fun y => hb y y.property)))
 
 /-- A regular germ is a nonzerodivisor in the local ring. The converse can fail: the source
 warns that `S_x` need not be all of the nonzerodivisors of `𝒪_x`. -/
@@ -250,18 +250,20 @@ theorem exists_germ_eq_of_mem_regularGerms (x : X) {c : ↑(O.presheaf.stalk x)}
     exact ⟨(O.presheaf.map (homOfLE h).op).hom b, S.map (homOfLE h).op hb,
       O.presheaf.germ_res_apply (homOfLE h) x hxW' b⟩
   have hdir : Directed (· ≤ ·) (fun V : {U : Opens X // x ∈ U} =>
-      (S.obj (op V.1)).map (O.presheaf.germ V.1 x V.2).hom) := fun V₁ V₂ =>
-    ⟨⟨V₁.1 ⊓ V₂.1, V₁.2, V₂.2⟩, key V₁.1 _ inf_le_left _, key V₂.1 _ inf_le_right _⟩
+      (S.obj (op V.val)).map (O.presheaf.germ V.val x V.property).hom) := fun V₁ V₂ =>
+    ⟨⟨V₁.val ⊓ V₂.val, V₁.property, V₂.property⟩, key V₁.val _ inf_le_left _,
+        key V₂.val _ inf_le_right _⟩
   have hne : Nonempty {U : Opens X // x ∈ U} := ⟨⟨⊤, trivial⟩⟩
   have hle : (⨆ (U : Opens X) (hxU : x ∈ U),
       (S.obj (op U)).map (O.presheaf.germ U x hxU).hom) ≤
-      ⨆ V : {U : Opens X // x ∈ U}, (S.obj (op V.1)).map (O.presheaf.germ V.1 x V.2).hom :=
+      ⨆ V : {U : Opens X // x ∈ U}, (S.obj (op V.val)).map (O.presheaf.germ V.val x
+          V.property).hom :=
     iSup_le fun U => iSup_le fun hxU =>
       le_iSup (fun V : {U : Opens X // x ∈ U} =>
-        (S.obj (op V.1)).map (O.presheaf.germ V.1 x V.2).hom) ⟨U, hxU⟩
+        (S.obj (op V.val)).map (O.presheaf.germ V.val x V.property).hom) ⟨U, hxU⟩
   obtain ⟨V, hV⟩ := (Submonoid.mem_iSup_of_directed hdir).mp (hle hc)
   obtain ⟨b, hb, hbc⟩ := Submonoid.mem_map.mp hV
-  exact ⟨V.1, V.2, b, fun y hy => Submonoid.mem_iInf.mp hb ⟨y, hy⟩, hbc⟩
+  exact ⟨V.val, V.property, b, fun y hy => Submonoid.mem_iInf.mp hb ⟨y, hy⟩, hbc⟩
 
 /-- **The stalk of the sheaf of meromorphic sections is a localization.** At every point `x` the
 canonical map `F_x → 𝒦(F)_x` exhibits the stalk of the sheaf of meromorphic sections of `F` as
@@ -292,7 +294,7 @@ theorem exists_regularGerm_smul_eq (x : X)
   have := isLocalizedModule_toMeromorphicSectionStalk O F
   obtain ⟨⟨a, b⟩, hb⟩ := IsLocalizedModule.surj (regularGerms O x)
     (toMeromorphicSectionStalk O F x) z
-  exact ⟨b.1, b.2, a, hb⟩
+  exact ⟨b.val, b.property, a, hb⟩
 
 /-- **The local normal form of a meromorphic section.** Let `s` be a section of `𝒦(F)` over an
 open set `U` and let `x ∈ U`. Then on some open neighbourhood `V ≤ U` of `x` there are a section

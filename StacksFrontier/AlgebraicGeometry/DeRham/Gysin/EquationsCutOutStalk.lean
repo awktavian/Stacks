@@ -51,7 +51,7 @@ the target.** A closed embedding is inducing, so the topology of `Z` is the one 
 theorem exists_preimage_eq (i : Z ⟶ X) [IsClosedImmersion i] (W : Z.Opens) :
     ∃ V : X.Opens, i ⁻¹ᵁ V = W := by
   obtain ⟨V, hV, hVW⟩ :=
-    (i.isClosedEmbedding.isInducing.isOpen_iff (s := (W : Set Z))).1 W.2
+    (i.isClosedEmbedding.isInducing.isOpen_iff (s := (W : Set Z))).1 W.is_open'
   exact ⟨⟨V, hV⟩, Opens.ext hVW⟩
 
 /-- Restriction maps of the structure sheaf only depend on the pair of opens. -/

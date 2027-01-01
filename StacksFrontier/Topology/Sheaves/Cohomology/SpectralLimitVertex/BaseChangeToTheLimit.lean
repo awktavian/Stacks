@@ -4,6 +4,7 @@ public import StacksFrontier.Topology.Sheaves.Cohomology.SheafedSpaceLimits.Limi
 public import StacksFrontier.Topology.Sheaves.Limits.DescendOpensAbelian
 public import StacksFrontier.Topology.Sheaves.Limits.GermPullbackAdjunction
 import StacksCore.Tactic.EgaSgaAttribute
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Base change to the limit space, and abelian Stacks 01FF applied to the pullback system
@@ -114,6 +115,10 @@ remaining statements of this file are about `S.invLim` and `colimit S.abelianPul
 * [Stacks Project, Tag 0A37](https://stacks.math.columbia.edu/tag/0A37)
 * [Stacks Project, Tag 01FF](https://stacks.math.columbia.edu/tag/01FF)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -230,7 +235,7 @@ This is the target of base change from the stage `j`: the space is `X = limⱼ X
 def pullbackSpace (j : J) : SheafedSpace.{u + 1, u, u} AddCommGrpCat.{u} where
   carrier := S.invLim
   presheaf := (S.abelianPullback j).presheaf
-  IsSheaf := (S.abelianPullback j).2
+  IsSheaf := (S.abelianPullback j).property
 
 /-- The underlying space of `pullbackSpace` is the limit of the stages. -/
 lemma pullbackSpace_carrier (j : J) : ((S.pullbackSpace j) : TopCat.{u}) = S.invLim := rfl
@@ -288,7 +293,7 @@ Stacks 0A37 and is not an instance of that induction. -/
 theorem isIso_colimit_post_H'functor_abelianPullbackSystem
     (hU : IsCompact (U : Set (S.E.obj i))) (q : ℕ) :
     IsIso (colimit.post S.abelianPullbackSystem
-      (AbelianColimit.H'functor (S.limOpen U) q)) :=
+      (AbelianColimit.H'functor.{u} (S.limOpen U) q)) :=
   S.typeSystem.diagram.isIso_colimit_post_H'functor_comapProj i U hU S.abelianPullbackSystem q
 
 /-- The degree-zero case of `isIso_colimit_post_H'functor_abelianPullbackSystem` is abelian

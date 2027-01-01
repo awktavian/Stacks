@@ -34,8 +34,9 @@ situation for schemes.
 * `AlgebraicGeometry.Space.QuasicoherentSheavesAt`: the quasi-coherent `𝒪_{Xₙ}`-modules on the
   infinitesimal base change at a level, and `AlgebraicGeometry.Space.supportAt` the support of
   such a module as a subset of the points of that base change.
-* `AlgebraicGeometry.Space.InverseSystemExistenceSituation`: **Stacks 0CX4**, the rings, the
-  and the compatible family of finitely presented flat modules with proper support.
+* `AlgebraicGeometry.Space.InverseSystemExistenceSituation`: the data of Stacks 0CX4, the rings,
+  the space and the compatible family of finitely presented flat modules with proper support,
+  together with three consequences of those data carried as fields (see below).
 
 ## Implementation notes
 
@@ -100,23 +101,28 @@ variable (A : ℕᵒᵖ ⥤ CommRingCat.{u}) (B : BigFppfSite.{u})
 algebraic space over the inverse-limit base, that is, the category `QCoh(𝒪_{Xₙ})` of Tag 03G9 of
 `AlgebraicGeometry.Space.spaceAt`. -/
 abbrev QuasicoherentSheavesAt (n : ℕ) :=
-  QuasicoherentSheaves.{u, u} B (limitBase A) hS (spaceAt A B hS hSn X n).1
-    (spaceAt A B hS hSn X n).2
+  QuasicoherentSheaves.{u, u} B (limitBase A) hS (spaceAt A B hS hSn X n).obj
+    (spaceAt A B hS hSn X n).property
 
 /-- The support of a quasi-coherent module on the infinitesimal base change at level `n`, as a
 subset of the points of that base change: the support of Tag 04KA of the underlying abelian
 sheaf. -/
 abbrev supportAt (n : ℕ) (G : QuasicoherentSheavesAt A B hS hSn X n) :
-    Set (points B (limitBase A) hS (spaceAt A B hS hSn X n).1) :=
-  supportOfSheaf B (limitBase A) hS (spaceAt A B hS hSn X n).1
+    Set (points B (limitBase A) hS (spaceAt A B hS hSn X n).obj) :=
+  supportOfSheaf B (limitBase A) hS (spaceAt A B hS hSn X n).obj
     ((SheafOfModules.toSheaf _).obj G.obj)
 
-/-- **Stacks 0CX4.** The standing data of Grothendieck's existence theorem for algebraic spaces:
+/-- The standing data of Grothendieck's existence theorem for algebraic spaces (Stacks 0CX4):
 an inverse system of rings with surjective, locally nilpotent transitions, a separated algebraic
 space of finite presentation over the inverse-limit ring, and a compatible system of finitely
 presented quasi-coherent modules on its infinitesimal base changes which are flat over, and have
-support proper over, the affine base at their level. -/
-@[stacks 0CX4]
+support proper over, the affine base at their level.
+
+Besides the source's data and hypotheses this structure carries three fields that follow from
+them: `closedSpaceProjection` (the projection `Xₙ ⟶ X` is a closed immersion, which follows from
+the surjectivity of the transitions), `closed_support` (part of support proper over `Aₙ`) and
+`locallyOfFiniteType` (which follows from the finite presentation of `X`). The Situation exactly
+as stated is `AlgebraicGeometry.Space.FlatSheafExistenceSituation`. -/
 structure InverseSystemExistenceSituation where
   /-- The inverse system of rings `(Aₙ)`. -/
   system : ℕᵒᵖ ⥤ CommRingCat.{u}
@@ -136,7 +142,7 @@ structure InverseSystemExistenceSituation where
   X : Over (schemeSpace
     (limitBaseObject system B containsLimitBase))
   /-- `X` is separated over `Spec A`: its diagonal is a closed immersion. -/
-  separated : IsSeparatedOver B (limitBase system) containsLimitBase X.left.1
+  separated : IsSeparatedOver B (limitBase system) containsLimitBase X.left.obj
   /-- `X` is of finite presentation over `Spec A`. -/
   finitePresentation :
     IsFinitePresentation B (limitBase system) containsLimitBase X.hom.hom
@@ -154,7 +160,7 @@ structure InverseSystemExistenceSituation where
   `Xₙ ⟶ Spec Aₙ`. -/
   flat_sheaf (n : ℕ) :
     IsFlatOver B (limitBase system) containsLimitBase
-      (spaceAt system B containsLimitBase containsBaseAt X n).2
+      (spaceAt system B containsLimitBase containsBaseAt X n).property
       (spaceBaseProjection system B containsLimitBase containsBaseAt X n).hom (sheaf n).obj
   /-- The support of each `Fₙ` is a closed subset of the points of `Xₙ`. -/
   closed_support (n : ℕ) :
@@ -168,9 +174,9 @@ structure InverseSystemExistenceSituation where
   it carries is proper over `Spec Aₙ`. -/
   properSupport (n : ℕ) :
     IsProperOver B (limitBase system) containsLimitBase
-      (spaceAt system B containsLimitBase containsBaseAt X n).2
+      (spaceAt system B containsLimitBase containsBaseAt X n).property
       (schemeSpace
-        (baseObjectAt system B containsLimitBase containsBaseAt n)).2
+        (baseObjectAt system B containsLimitBase containsBaseAt n)).property
       (spaceBaseProjection system B containsLimitBase containsBaseAt X n).hom
       (locallyOfFiniteType n)
       (supportAt system B containsLimitBase containsBaseAt X n (sheaf n))

@@ -128,9 +128,9 @@ public theorem exists_isZero_Hgroup_piece_tensorPowModule_of_devissage_over
     {I : X.IdealSheafData} {D : AssociatedGradedAlgebraData I}
     {P : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
     (φ : SheafOfModules.GradedAlgebra.UnitalHom P D.algebra)
-    (hφ : ∀ (U : X.affineOpens) (i : ℤ) (b : (D.algebra.piece i).val.obj (op U.1)),
-      ∃ a : (P.piece i).val.obj (op U.1), (φ.app i).val.app (op U.1) a = b)
-    (hPfin : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1) Γ(algPiece P m, U.1))
+    (hφ : ∀ (U : X.affineOpens) (i : ℤ) (b : (D.algebra.piece i).val.obj (op U.val)),
+      ∃ a : (P.piece i).val.obj (op U.val), (φ.app i).val.app (op U.val) a = b)
+    (hPfin : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val) Γ(algPiece P m, U.val))
     (hdev : ∀ N : SheafOfModules.GradedModule P,
       (∀ n : ℤ, (N.piece n).IsQuasicoherent) → IsFiniteTypeOnAffine N → ∀ p : ℕ, 0 < p →
       ∃ (R : SheafOfModules.GradedModule P) (S : ℤ → ShortComplex X.Modules),
@@ -161,9 +161,9 @@ public theorem exists_isZero_Hgroup_piece_tensorPowModule_of_epi_over
     {I : X.IdealSheafData} {D : AssociatedGradedAlgebraData I}
     {P : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
     (φ : SheafOfModules.GradedAlgebra.UnitalHom P D.algebra)
-    (hφ : ∀ (U : X.affineOpens) (i : ℤ) (b : (D.algebra.piece i).val.obj (op U.1)),
-      ∃ a : (P.piece i).val.obj (op U.1), (φ.app i).val.app (op U.1) a = b)
-    (hPfin : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1) Γ(algPiece P m, U.1))
+    (hφ : ∀ (U : X.affineOpens) (i : ℤ) (b : (D.algebra.piece i).val.obj (op U.val)),
+      ∃ a : (P.piece i).val.obj (op U.val), (φ.app i).val.app (op U.val) a = b)
+    (hPfin : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val) Γ(algPiece P m, U.val))
     (hepi : ∀ N : SheafOfModules.GradedModule P,
       (∀ n : ℤ, (N.piece n).IsQuasicoherent) → IsFiniteTypeOnAffine N → ∀ p : ℕ, 0 < p →
       ∃ (Q : SheafOfModules.GradedModule P) (π : Q ⟶ N),
@@ -202,9 +202,9 @@ public theorem hasAssociatedGradedTwistVanishing_of_presentation
         (Stacks.Cohomology.FormalFunctions.baseIdealSheaf A I f),
       ∃ (P : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf)
         (φ : SheafOfModules.GradedAlgebra.UnitalHom P D.algebra),
-        (∀ (U : X.affineOpens) (i : ℤ) (b : (D.algebra.piece i).val.obj (op U.1)),
-          ∃ a : (P.piece i).val.obj (op U.1), (φ.app i).val.app (op U.1) a = b) ∧
-        (∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1) Γ(algPiece P m, U.1)) ∧
+        (∀ (U : X.affineOpens) (i : ℤ) (b : (D.algebra.piece i).val.obj (op U.val)),
+          ∃ a : (P.piece i).val.obj (op U.val), (φ.app i).val.app (op U.val) a = b) ∧
+        (∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val) Γ(algPiece P m, U.val)) ∧
         ∀ N : SheafOfModules.GradedModule P,
           (∀ n : ℤ, (N.piece n).IsQuasicoherent) → IsFiniteTypeOnAffine N → ∀ p : ℕ, 0 < p →
           ∃ (Q : SheafOfModules.GradedModule P) (π : Q ⟶ N),

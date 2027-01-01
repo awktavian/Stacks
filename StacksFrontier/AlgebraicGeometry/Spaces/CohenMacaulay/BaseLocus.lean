@@ -94,15 +94,15 @@ theorem isOpen_cohenMacaulayBaseLocus_of_isProper
 cartesian square over it, the Cohen–Macaulay locus of the second projection is the inverse image
 of the Cohen–Macaulay locus of `f` under the first projection. -/
 theorem setOf_isCohenMacaulayAt_of_isPullback {X Y Y' : AlgebraicSpaces B S hS}
-    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.1} {q : W ⟶ Y'.1} (f : X ⟶ Y)
+    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.obj} {q : W ⟶ Y'.obj} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom) (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom) :
     {w : points B S hS W | IsCohenMacaulayAt B S hS q w} =
-      pointsMap B S hS W p ⁻¹' {x : points B S hS X.1 | IsCohenMacaulayAt B S hS f.hom x} := by
-  have hcomm : sq.isoPullback.hom ≫ pullback.snd f.hom g.hom = q ≫ (Iso.refl Y'.1).hom := by
+      pointsMap B S hS W p ⁻¹' {x : points B S hS X.obj | IsCohenMacaulayAt B S hS f.hom x} := by
+  have hcomm : sq.isoPullback.hom ≫ pullback.snd f.hom g.hom = q ≫ (Iso.refl Y'.obj).hom := by
     rw [sq.isoPullback_hom_snd, Iso.refl_hom, Category.comp_id]
   ext w
-  rw [Set.mem_ofPred_eq, isCohenMacaulayAt_iso_iff B S hS sq.isoPullback (Iso.refl Y'.1) q
+  rw [Set.mem_ofPred_eq, isCohenMacaulayAt_iso_iff B S hS sq.isoPullback (Iso.refl Y'.obj) q
     (pullback.snd f.hom g.hom) hcomm w]
   refine (Set.ext_iff.mp (isCohenMacaulayAt_pullback_locus B S hS f g hf_flat hf_lfp) _).trans ?_
   rw [Set.mem_preimage, ← pointsMap_comp_apply, sq.isoPullback_hom_fst, Set.mem_preimage]
@@ -113,10 +113,10 @@ cartesian square over it, the Cohen–Macaulay locus in `Y'` of the second proje
 inverse image under `g : Y' ⟶ Y` of the Cohen–Macaulay locus in `Y` of `f`. -/
 @[ega "IV 6.8.2" "partial"]
 theorem preimage_cohenMacaulayBaseLocus_of_isPullback {X Y Y' : AlgebraicSpaces B S hS}
-    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.1} {q : W ⟶ Y'.1} (f : X ⟶ Y)
+    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.obj} {q : W ⟶ Y'.obj} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom) (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom) :
-    pointsMap B S hS Y'.1 g.hom ⁻¹' cohenMacaulayBaseLocus B S hS f.hom =
+    pointsMap B S hS Y'.obj g.hom ⁻¹' cohenMacaulayBaseLocus B S hS f.hom =
       cohenMacaulayBaseLocus B S hS q := by
   have hlocus := Set.ext_iff.mp
     (setOf_isCohenMacaulayAt_of_isPullback B S hS f g sq hf_flat hf_lfp)
@@ -133,7 +133,7 @@ commutes with the canonical base change. -/
 theorem preimage_cohenMacaulayBaseLocus {X Y Y' : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom) :
-    pointsMap B S hS Y'.1 g.hom ⁻¹' cohenMacaulayBaseLocus B S hS f.hom =
+    pointsMap B S hS Y'.obj g.hom ⁻¹' cohenMacaulayBaseLocus B S hS f.hom =
       cohenMacaulayBaseLocus B S hS (pullback.snd f.hom g.hom) :=
   preimage_cohenMacaulayBaseLocus_of_isPullback B S hS f g
     (IsPullback.of_hasPullback f.hom g.hom) hf_flat hf_lfp
@@ -144,11 +144,11 @@ change of `f` along any morphism whose image on points lies in the Cohen–Macau
 in `Y` is Cohen–Macaulay. -/
 @[ega "IV 6.8.2" "partial"]
 theorem isCohenMacaulay_of_range_subset_cohenMacaulayBaseLocus
-    {X Y Y' : AlgebraicSpaces B S hS} {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.1}
-    {q : W ⟶ Y'.1} (f : X ⟶ Y) (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom)
+    {X Y Y' : AlgebraicSpaces B S hS} {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.obj}
+    {q : W ⟶ Y'.obj} (f : X ⟶ Y) (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom)
     (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hg : Set.range (pointsMap B S hS Y'.1 g.hom) ⊆ cohenMacaulayBaseLocus B S hS f.hom) :
+    (hg : Set.range (pointsMap B S hS Y'.obj g.hom) ⊆ cohenMacaulayBaseLocus B S hS f.hom) :
     IsCohenMacaulay B S hS q := fun w ↦
   (Set.ext_iff.mp (setOf_isCohenMacaulayAt_of_isPullback B S hS f g sq hf_flat hf_lfp) w).2
     (hg ⟨pointsMap B S hS W q w, rfl⟩ _ (pointsMap_apply_comm B S hS sq.w w))
@@ -157,7 +157,7 @@ theorem isCohenMacaulay_of_range_subset_cohenMacaulayBaseLocus
 locally of finite presentation is Cohen–Macaulay. -/
 @[ega "IV 6.8.2" "partial"]
 theorem isCohenMacaulay_of_isPullback {X Y Y' : AlgebraicSpaces B S hS}
-    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.1} {q : W ⟶ Y'.1} (f : X ⟶ Y)
+    {W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p : W ⟶ X.obj} {q : W ⟶ Y'.obj} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (sq : IsPullback p q f.hom g.hom) (hf_flat : IsFlat B S hS f.hom)
     (hf_lfp : IsLocallyOfFinitePresentation B S hS f.hom)
     (hf : IsCohenMacaulay B S hS f.hom) :

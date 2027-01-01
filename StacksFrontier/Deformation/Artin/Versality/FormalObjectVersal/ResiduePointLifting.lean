@@ -44,7 +44,6 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
-attribute [local implicit_reducible] CategoryTheory.Functor.Elements
 attribute [local implicit_reducible] Deformation.Artin.baseOver
 attribute [local implicit_reducible] Deformation.Artin.truncationOver
 
@@ -105,12 +104,12 @@ public theorem factor_through_cartesian_schemeMap
     have h2 := congrArg (fun t => t ≫ eqToHom (congrArg Over.left hx).symm) h'
     simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] at h2
     apply Over.OverMorphism.ext
-    show f ≫ (q.map r).left = (q.map a).left
+    change f ≫ (q.map r).left = (q.map a).left
     exact h2
   obtain ⟨l, hl, hu⟩ := factor_through_cartesian_comp_fullyFaithful
     p (Over.post B.inclusion) r (hp.isStronglyCartesian r) f' a hf'
   refine ⟨l, ⟨?_, hl.2⟩, ?_⟩
-  · show eqToHom _ ≫ (q.map l).left ≫ eqToHom _ = f
+  · change eqToHom _ ≫ (q.map l).left ≫ eqToHom _ = f
     rw [hl.1]
     simp [f']
   · intro l' hl'
@@ -267,7 +266,7 @@ public theorem schemeMap_id_isIso
     apply schemeMap_injective hy hz
     simpa [schemeMap] using hi
   have hq : IsIso ((Over.post B.inclusion).map (p.map i)) := by
-    show IsIso ((p ⋙ Over.post B.inclusion).map i)
+    change IsIso ((p ⋙ Over.post B.inclusion).map i)
     rw [he]
     infer_instance
   have := hq
@@ -298,18 +297,18 @@ public theorem associatedMorphismRestriction_base
         (Ideal.Quotient.mk (Deformation.AdicTruncation.ideal η.base n))) ≫ g)
     (α : (Deformation.restrictedCoyoneda η.base).Elements) :
     eqToHom (congrArg Over.left (deformationPointBase C (H.toBasedFunctor.obj α)
-        α.1 (H.toBasedFunctor.w_obj α))).symm ≫
+        α.obj (H.toBasedFunctor.w_obj α))).symm ≫
       (q.map ((associatedMorphismRestriction η H (deformationForget C) r hr).app
         (.op α))).left ≫ eqToHom (congrArg Over.left hx) =
-      Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g := by
+      Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g := by
   let n := H.level α
   let ha := deformationPointBase C (η.level n)
     (Deformation.AdicTruncation.obj η.base n) (η.level_eq n)
-  let hb := deformationPointBase C (H.toBasedFunctor.obj α) α.1
+  let hb := deformationPointBase C (H.toBasedFunctor.obj α) α.obj
     (H.toBasedFunctor.w_obj α)
   have hinc := deformationMorphism_base C (H.factor α) (H.pointInclusion α)
     (associatedMorphism_pointInclusion_isHomLift η H α) ha hb
-  show eqToHom (congrArg Over.left hb).symm ≫
+  change eqToHom (congrArg Over.left hb).symm ≫
     (q.map ((C.morphisms _ _ (H.pointInclusion α)).arrow ≫ r n)).left ≫
       eqToHom (congrArg Over.left hx) = _
   rw [q.map_comp, Over.comp_left]
@@ -347,7 +346,7 @@ public theorem associatedMorphismRestriction_closedPoint
     (α : (Deformation.restrictedCoyoneda η.base).Elements) :
     (C.objects (H.toBasedFunctor.obj α)).arrow ≫
       (associatedMorphismRestriction η H (deformationForget C) r hr).app (.op α) = r₀ := by
-  show (C.objects (H.toBasedFunctor.obj α)).arrow ≫
+  change (C.objects (H.toBasedFunctor.obj α)).arrow ≫
       ((C.morphisms _ _ (H.pointInclusion α)).arrow ≫ r (H.level α)) = r₀
   rw [← Category.assoc, (C.morphisms _ _ (H.pointInclusion α)).triangle, hclosed]
 
@@ -468,7 +467,7 @@ theorem isVersalAt_iff_liftsAtCompletionResiduePoint
     simpa only [hg] using completionResidueEquiv_spec U.left u₀ e
   have hc : E.toRingHom.comp (algebraMap Λ (U.left.residueField u₀)) =
       algebraMap Λ (ResidueField R) := by
-    show (CommRingCat.ofHom (E.toRingHom.comp
+    change (CommRingCat.ofHom (E.toRingHom.comp
       (algebraMap Λ (U.left.residueField u₀)))).hom =
       (CommRingCat.ofHom (algebraMap Λ (ResidueField R))).hom
     apply congrArg CommRingCat.Hom.hom
@@ -505,14 +504,14 @@ public theorem restriction_lifts_deformationObject
     (C : Deformation.Artin.PredeformationConstruction iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀)
     (R : Deformation.CompleteLocalAlgCat.{u, u, u} Λ k)
     (H : BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (Deformation.restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (Functor.Elements.π (Deformation.restrictedCoyoneda R)))
       (BasedCategory.ofFunctor C.projection))
     {x : F} (U : Over S) (hx : (p ⋙ Over.post B.inclusion).obj x = U)
     (r : H.toFunctor.op ⋙ deformationForget C ⟶ (Functor.const _).obj x)
     (r₀ : x₀ ⟶ x) (g : Spec (.of R) ⟶ U.left)
     (hbase : ∀ α, schemeMap (p ⋙ Over.post B.inclusion)
-      (deformationPointBase C (H.obj α) α.1 (H.w_obj α)) hx (r.app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g)
+      (deformationPointBase C (H.obj α) α.obj (H.w_obj α)) hx (r.app (.op α)) =
+        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g)
     (hclosed : ∀ α, (C.objects (H.obj α)).arrow ≫ r.app (.op α) = r₀)
     (hpoints : ∀ (A : Deformation.ArtinianLocalAlgCat.{u, u, u} Λ k)
       (f : Spec (.of A) ⟶ U.left),
@@ -535,7 +534,7 @@ public theorem restriction_lifts_deformationObject
     rw [← deformationObject_residueMap C y A rfl,
       ← schemeMap_comp q hx₀ hy hx, hb]
   obtain ⟨α, hα⟩ := hpoints A f (schemeMap_over q hy hx b) hf
-  let β : (Deformation.restrictedCoyoneda R).Elements := ⟨A, α⟩
+  let β : (Deformation.restrictedCoyoneda R).Elements := Functor.elementsMk _ A α
   let hβ := deformationPointBase C (H.obj β) A (H.w_obj β)
   obtain ⟨l, hl, _⟩ := factor_through_cartesian_schemeMap B S hS p hp hy hβ hx
     (r.app (.op β)) b (𝟙 _) (by simp) (by
@@ -549,7 +548,7 @@ public theorem restriction_lifts_deformationObject
   obtain ⟨a, ha, he⟩ := exists_deformationMorphism C (𝟙 A) (H.w_obj β) rfl l ht (by
     simpa using hl.1)
   refine ⟨β, a, ha, ?_⟩
-  show (C.morphisms _ _ a).arrow ≫ r.app (.op β) = b
+  change (C.morphisms _ _ a).arrow ≫ r.app (.op β) = b
   rw [he, hl.2]
 
 /-- A morphism between two values of the associated morphism compatible with the induced
@@ -565,14 +564,14 @@ private theorem restriction_lifts_deformationMorphism
     (C : Deformation.Artin.PredeformationConstruction iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀)
     (R : Deformation.CompleteLocalAlgCat.{u, u, u} Λ k)
     (H : BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (Deformation.restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (Functor.Elements.π (Deformation.restrictedCoyoneda R)))
       (BasedCategory.ofFunctor C.projection))
     {x : F} (U : Over S) (hx : (p ⋙ Over.post B.inclusion).obj x = U)
     (r : H.toFunctor.op ⋙ deformationForget C ⟶ (Functor.const _).obj x)
     (g : Spec (.of R) ⟶ U.left)
     (hbase : ∀ α, schemeMap (p ⋙ Over.post B.inclusion)
-      (deformationPointBase C (H.obj α) α.1 (H.w_obj α)) hx (r.app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g)
+      (deformationPointBase C (H.obj α) α.obj (H.w_obj α)) hx (r.app (.op α)) =
+        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g)
     (hinj : ∀ (A : Deformation.ArtinianLocalAlgCat.{u, u, u} Λ k)
       (α β : R ⟶ Deformation.artinianToComplete.obj A),
       Spec.map (CommRingCat.ofHom α.hom.toRingHom) ≫ g =
@@ -582,23 +581,23 @@ private theorem restriction_lifts_deformationMorphism
     (hj : (deformationForget C).map j.op ≫ r.app (.op β) = r.app (.op α)) :
     ∃ h : β ⟶ α, H.map h = j := by
   let q := p ⋙ Over.post B.inclusion
-  let hα := deformationPointBase C (H.obj α) α.1 (H.w_obj α)
-  let hβ := deformationPointBase C (H.obj β) β.1 (H.w_obj β)
-  let f : β.1 ⟶ α.1 :=
+  let hα := deformationPointBase C (H.obj α) α.obj (H.w_obj α)
+  let hβ := deformationPointBase C (H.obj β) β.obj (H.w_obj β)
+  let f : β.obj ⟶ α.obj :=
     eqToHom (H.w_obj β).symm ≫ C.projection.map j ≫ eqToHom (H.w_obj α)
   have hf : C.projection.IsHomLift f j :=
     IsHomLift.of_fac C.projection f j (H.w_obj β) (H.w_obj α) rfl
   change (C.morphisms _ _ j).arrow ≫ r.app (.op β) = r.app (.op α) at hj
   have hjbase := deformationMorphism_base C f j hf hβ hα
-  have he : (Deformation.restrictedCoyoneda R).map f β.2 = α.2 := by
-    apply hinj α.1
-    show Spec.map (CommRingCat.ofHom (f.hom.comp β.2.hom).toRingHom) ≫ g = _
-    have hsplit : CommRingCat.ofHom (f.hom.comp β.2.hom).toRingHom =
-        CommRingCat.ofHom β.2.hom.toRingHom ≫ CommRingCat.ofHom f.hom.toRingHom := rfl
+  have he : (Deformation.restrictedCoyoneda R).map f β.val = α.val := by
+    apply hinj α.obj
+    change Spec.map (CommRingCat.ofHom (f.hom.comp β.val.hom).toRingHom) ≫ g = _
+    have hsplit : CommRingCat.ofHom (f.hom.comp β.val.hom).toRingHom =
+        CommRingCat.ofHom β.val.hom.toRingHom ≫ CommRingCat.ofHom f.hom.toRingHom := rfl
     rw [hsplit, Spec.map_comp, Category.assoc, ← hbase β, ← hjbase,
       ← schemeMap_comp q hα hβ hx, hj, hbase α]
   let h : β ⟶ α := ⟨f, he⟩
-  have : (CategoryOfElements.π (Deformation.restrictedCoyoneda R)).IsHomLift f h :=
+  have : (Functor.Elements.π (Deformation.restrictedCoyoneda R)).IsHomLift f h :=
     IsHomLift.map _ h
   have hh : C.projection.IsHomLift f (H.map h) :=
     (H.isHomLift_iff f h).mpr (IsHomLift.map _ h)
@@ -625,14 +624,14 @@ private theorem isSmooth_iff_restriction_lifts
     (C : Deformation.Artin.PredeformationConstruction iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀)
     (R : Deformation.CompleteLocalAlgCat.{u, u, u} Λ k)
     (H : BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (Deformation.restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (Functor.Elements.π (Deformation.restrictedCoyoneda R)))
       (BasedCategory.ofFunctor C.projection))
     {x : F} (U : Over S) (hx : (p ⋙ Over.post B.inclusion).obj x = U)
     (r : H.toFunctor.op ⋙ deformationForget C ⟶ (Functor.const _).obj x)
     (g : Spec (.of R) ⟶ U.left)
     (hbase : ∀ α, schemeMap (p ⋙ Over.post B.inclusion)
-      (deformationPointBase C (H.obj α) α.1 (H.w_obj α)) hx (r.app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g)
+      (deformationPointBase C (H.obj α) α.obj (H.w_obj α)) hx (r.app (.op α)) =
+        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g)
     (r₀ : x₀ ⟶ x)
     (hclosed : ∀ α, (C.objects (H.obj α)).arrow ≫ r.app (.op α) = r₀)
     (hpoints : ∀ (A : Deformation.ArtinianLocalAlgCat.{u, u, u} Λ k)
@@ -667,7 +666,7 @@ private theorem isSmooth_iff_restriction_lifts
       obtain ⟨b, hb⟩ := hl f hf y α i hi
       refine ⟨b, ?_, hb⟩
       rw [← (C.morphisms _ _ i).triangle, Category.assoc]
-      show (C.objects (H.obj α)).arrow ≫ ((deformationForget C).map i.op ≫ b) = _
+      change (C.objects (H.obj α)).arrow ≫ ((deformationForget C).map i.op ≫ b) = _
       rw [hb, hclosed]
 
 /-- The lifting property at the residue point implies smoothness of the associated
@@ -683,14 +682,14 @@ theorem isSmooth_of_liftsAtResiduePoint
     (C : Deformation.Artin.PredeformationConstruction iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀)
     (R : Deformation.CompleteLocalAlgCat.{u, u, u} Λ k)
     (H : BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (Deformation.restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (Functor.Elements.π (Deformation.restrictedCoyoneda R)))
       (BasedCategory.ofFunctor C.projection))
     {x : F} (U : Over S) (hx : (p ⋙ Over.post B.inclusion).obj x = U)
     (r : H.toFunctor.op ⋙ deformationForget C ⟶ (Functor.const _).obj x)
     (g : Spec (.of R) ⟶ U.left)
     (hbase : ∀ α, schemeMap (p ⋙ Over.post B.inclusion)
-      (deformationPointBase C (H.obj α) α.1 (H.w_obj α)) hx (r.app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g)
+      (deformationPointBase C (H.obj α) α.obj (H.w_obj α)) hx (r.app (.op α)) =
+        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g)
     (r₀ : x₀ ⟶ x)
     (hclosed : ∀ α, (C.objects (H.obj α)).arrow ≫ r.app (.op α) = r₀)
     (hpoints : ∀ (A : Deformation.ArtinianLocalAlgCat.{u, u, u} Λ k)
@@ -710,13 +709,13 @@ theorem isSmooth_of_liftsAtResiduePoint
     r₀ hclosed hpoints hinj).mpr
   intro A A' f hf y α i hi
   have : C.projection.IsHomLift f i := hi
-  have hA : α.1 = A := (H.w_obj α).symm.trans (IsHomLift.codomain_eq C.projection f i)
+  have hA : α.obj = A := (H.w_obj α).symm.trans (IsHomLift.codomain_eq C.projection f i)
   subst A
-  let hα := deformationPointBase C (H.obj α) α.1 (H.w_obj α)
+  let hα := deformationPointBase C (H.obj α) α.obj (H.w_obj α)
   let hy := deformationPointBase C y A' (IsHomLift.domain_eq C.projection f i)
-  apply hl α.1 A' f hf (C.objects (H.obj α)).point (C.objects y).point hα hy
+  apply hl α.obj A' f hf (C.objects (H.obj α)).point (C.objects y).point hα hy
     (C.morphisms _ _ i).arrow (deformationMorphism_base C f i hi hy hα) (r.app (.op α))
-  rw [← deformationObject_residueMap C (H.obj α) α.1 (H.w_obj α),
+  rw [← deformationObject_residueMap C (H.obj α) α.obj (H.w_obj α),
     ← schemeMap_comp (p ⋙ Over.post B.inclusion) hx₀ hα hx, hclosed]
 
 /-- Smoothness of the associated morphism implies the lifting property at the residue
@@ -732,14 +731,14 @@ public theorem liftsAtResiduePoint_of_isSmooth
     (C : Deformation.Artin.PredeformationConstruction iΛ (p ⋙ Over.post B.inclusion) x₀ hx₀)
     (R : Deformation.CompleteLocalAlgCat.{u, u, u} Λ k)
     (H : BasedFunctor
-      (BasedCategory.ofFunctor (CategoryOfElements.π (Deformation.restrictedCoyoneda R)))
+      (BasedCategory.ofFunctor (Functor.Elements.π (Deformation.restrictedCoyoneda R)))
       (BasedCategory.ofFunctor C.projection))
     {x : F} (U : Over S) (hx : (p ⋙ Over.post B.inclusion).obj x = U)
     (r : H.toFunctor.op ⋙ deformationForget C ⟶ (Functor.const _).obj x)
     (g : Spec (.of R) ⟶ U.left)
     (hbase : ∀ α, schemeMap (p ⋙ Over.post B.inclusion)
-      (deformationPointBase C (H.obj α) α.1 (H.w_obj α)) hx (r.app (.op α)) =
-        Spec.map (CommRingCat.ofHom α.2.hom.toRingHom) ≫ g)
+      (deformationPointBase C (H.obj α) α.obj (H.w_obj α)) hx (r.app (.op α)) =
+        Spec.map (CommRingCat.ofHom α.val.hom.toRingHom) ≫ g)
     (r₀ : x₀ ⟶ x)
     (hpoints : ∀ (A : Deformation.ArtinianLocalAlgCat.{u, u, u} Λ k)
       (f : Spec (.of A) ⟶ U.left),
@@ -754,7 +753,7 @@ public theorem liftsAtResiduePoint_of_isSmooth
   intro A A' f hf y z hy hz i hi a ha
   let q := p ⋙ Over.post B.inclusion
   obtain ⟨α, hα⟩ := hpoints A (schemeMap q hy hx a) (schemeMap_over q hy hx a) ha
-  let β : (Deformation.restrictedCoyoneda R).Elements := ⟨A, α⟩
+  let β : (Deformation.restrictedCoyoneda R).Elements := Functor.elementsMk _ A α
   let hβ := deformationPointBase C (H.obj β) A (H.w_obj β)
   obtain ⟨v, hv, _⟩ := factor_through_cartesian_schemeMap B S hS p hp hβ hy hx
     a (r.app (.op β)) (𝟙 _) (by simp) (by
@@ -766,7 +765,7 @@ public theorem liftsAtResiduePoint_of_isSmooth
     arrow := (C.objects (H.obj β)).arrow ≫ v ≫ i
     base := hz
     arrow_base := by
-      show schemeMap q hx₀ hz ((C.objects (H.obj β)).arrow ≫ v ≫ i) = _
+      change schemeMap q hx₀ hz ((C.objects (H.obj β)).arrow ≫ v ≫ i) = _
       rw [schemeMap_comp q hx₀ hβ hz, schemeMap_comp q hβ hy hz,
         hv.1, Category.id_comp, hi, deformationObject_residueMap C (H.obj β) A (H.w_obj β),
         ← Spec.map_comp]

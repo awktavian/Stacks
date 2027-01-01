@@ -105,7 +105,7 @@ The reverse implication is `AlgebraicGeometry.Space.isCoherentOnSite_of_over_of_
 the forward one is `Stacks.SheafOfModules.isCoherentOnSite_over` and needs no surjectivity.
 The module universe is free. -/
 theorem isCoherentOnSite_iff_over_of_isSurjective (M : Modules.{u, m} B S hS F hF)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom) :
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom) :
     SheafOfModules.IsCoherentOnSite M ↔
       SheafOfModules.IsCoherentOnSite
         (R := (Stacks.SheafOfModules.Tensor.ringSheaf
@@ -167,7 +167,7 @@ The module universe is the universe of the structure rings, which
 @[stacks 07UB "conditions (1) and (5)"]
 theorem isCoherent_iff_exists_surjective_over (M : Modules.{u, u} B S hS F hF) :
     IsCoherent B S hS F hF M ↔
-      ∃ U : (smallEtaleRingedSite B S hS F hF).C, IsSurjective B S hS U.1.hom ∧
+      ∃ U : (smallEtaleRingedSite B S hS F hF).C, IsSurjective B S hS U.obj.hom ∧
         SheafOfModules.IsCoherentOnSite
           (R := (Stacks.SheafOfModules.Tensor.ringSheaf
             ((smallEtaleRingedSite B S hS F hF).over U).O)) (M.over U) :=
@@ -192,7 +192,7 @@ theorem forall_over_iff_exists_surjective_over (M : Modules.{u, m} B S hS F hF) 
         SheafOfModules.IsCoherentOnSite
           (R := (Stacks.SheafOfModules.Tensor.ringSheaf
             ((smallEtaleRingedSite B S hS F hF).over U).O)) (M.over U)) ↔
-      ∃ U : (smallEtaleRingedSite B S hS F hF).C, IsSurjective B S hS U.1.hom ∧
+      ∃ U : (smallEtaleRingedSite B S hS F hF).C, IsSurjective B S hS U.obj.hom ∧
         SheafOfModules.IsCoherentOnSite
           (R := (Stacks.SheafOfModules.Tensor.ringSheaf
             ((smallEtaleRingedSite B S hS F hF).over U).O)) (M.over U) :=

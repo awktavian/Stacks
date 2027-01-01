@@ -48,9 +48,8 @@ open Stacks.AlgebraicGeometry.ProjTwistCompare
 
 namespace Stacks.AlgebraicGeometry.ProjTwistEpi
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w w'
 
@@ -66,17 +65,17 @@ denominator does not vanish, given by one homogeneous fraction `β / c` with `β
 degree `K` and `c` of degree `K`. -/
 public def fractionSection (n : ℤ) {K : ℕ} {β c : A}
     (hβ : β ∈ twistGrading (S := A) 𝒜 n (K : ℤ)) (hc : c ∈ 𝒜 K)
-    {V : Opens (ProjectiveSpectrum.top 𝒜)} (hV : ∀ w : V, c ∉ w.1.asHomogeneousIdeal) :
+    {V : Opens (ProjectiveSpectrum.top 𝒜)} (hV : ∀ w : V, c ∉ w.val.asHomogeneousIdeal) :
     (twistingSheaf 𝒜 n).val.obj (.op V) :=
   ⟨fun w => LocalizedModule.mk β ⟨c, hV w⟩,
-    fun w => ⟨V, w.2, 𝟙 _, K, β, c, hβ, hc, hV, fun _ => rfl⟩⟩
+    fun w => ⟨V, w.property, 𝟙 _, K, β, c, hβ, hc, hV, fun _ => rfl⟩⟩
 
 /-- The value of `fractionSection` at a point is the fraction it was built from. -/
 public theorem fractionSection_val (n : ℤ) {K : ℕ} {β c : A}
     (hβ : β ∈ twistGrading (S := A) 𝒜 n (K : ℤ)) (hc : c ∈ 𝒜 K)
-    {V : Opens (ProjectiveSpectrum.top 𝒜)} (hV : ∀ w : V, c ∉ w.1.asHomogeneousIdeal)
+    {V : Opens (ProjectiveSpectrum.top 𝒜)} (hV : ∀ w : V, c ∉ w.val.asHomogeneousIdeal)
     (w : V) :
-    (fractionSection 𝒜 n hβ hc hV).1 w = LocalizedModule.mk β ⟨c, hV w⟩ := rfl
+    (fractionSection 𝒜 n hβ hc hV).val w = LocalizedModule.mk β ⟨c, hV w⟩ := rfl
 
 /-! ### The local lifting step -/
 
@@ -94,16 +93,16 @@ public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
     ∃ V : Opens (ProjectiveSpectrum.top 𝒜), V ≤ U ∧ (mapHom 𝒜 ℬ ψ).base y ∈ V ∧
       ∃ s : (twistingSheaf 𝒜 n).val.obj (.op V),
         ∀ (z : ↥((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V)))
-          (hz : (z.1 : ProjectiveSpectrum ℬ) ∈
+          (hz : (z.val : ProjectiveSpectrum ℬ) ∈
             (mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ U)),
           twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)
-              (s.1 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) =
-            t.1 ⟨(z.1 : ProjectiveSpectrum ℬ), hz⟩ := by
+              (s.val ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) =
+            t.val ⟨(z.val : ProjectiveSpectrum ℬ), hz⟩ := by
   obtain ⟨V₀, hz₀V₀, i₀, k, b, s₀, hb, hs₀, hns₀, heq⟩ :=
-    t.2 ⟨(y.1 : ProjectiveSpectrum ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩
+    t.property ⟨(y.val : ProjectiveSpectrum ℬ), mem_image_of_mem 𝒜 ℬ ψ y hyU⟩
   obtain ⟨m, g, hm, hg, hgy⟩ := exists_homogeneous_pos_notMem ℬ (ambientPoint 𝒜 ℬ ψ y)
   have hs₀y : s₀ ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal :=
-    hns₀ ⟨(y.1 : ProjectiveSpectrum ℬ), hz₀V₀⟩
+    hns₀ ⟨(y.val : ProjectiveSpectrum ℬ), hz₀V₀⟩
   obtain ⟨j, K, β, c, hβ, hc, hβe, hce⟩ :=
     exists_lift_twistGrading 𝒜 ℬ ψ hN n hb hs₀ hm hg
   have hψc : ψ c ∉ (ambientPoint 𝒜 ℬ ψ y).asHomogeneousIdeal := by
@@ -118,22 +117,22 @@ public theorem exists_fractionSection_eq (ψ : 𝒜 →+*ᵍ ℬ) {N : ℕ}
     ((mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀)
   have hyW₀ : y ∈ mapHom 𝒜 ℬ ψ ⁻¹ᵁ W₀ := by rw [hW₀]; exact hz₀V₀
   have hnv : ∀ w : (W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c : Opens (ProjectiveSpectrum.top 𝒜)),
-      c ∉ w.1.asHomogeneousIdeal := fun w => (Proj.mem_basicOpen 𝒜 c w.1).mp w.2.2
+      c ∉ w.val.asHomogeneousIdeal := fun w => (Proj.mem_basicOpen 𝒜 c w.val).mp w.property.2
   refine ⟨W₀ ⊓ U ⊓ Proj.basicOpen 𝒜 c, inf_le_left.trans inf_le_right,
     ⟨⟨hyW₀, hyU⟩, (Proj.mem_basicOpen 𝒜 c _).mpr hcnm⟩,
     fractionSection 𝒜 n hβ hc hnv, fun z hz => ?_⟩
-  have hzV₀ : (z.1 : ProjectiveSpectrum ℬ) ∈ V₀ := by
-    obtain ⟨wz, hwz, hwe⟩ := z.2
+  have hzV₀ : (z.val : ProjectiveSpectrum ℬ) ∈ V₀ := by
+    obtain ⟨wz, hwz, hwe⟩ := z.property
     have hw : wz ∈ (mapDomain 𝒜 ℬ ψ).ι ⁻¹ᵁ V₀ := by rw [← hW₀]; exact hwz.1.1
     exact hwe ▸ hw
   have hψcz : ψ c ∉ (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal :=
     notMem_of_notMem 𝒜 ℬ ψ hc (liftPt 𝒜 ℬ ψ z)
       (hnv ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩)
   rw [fractionSection_val, twistFibreMap_mk 𝒜 ℬ ψ _ β c _ hψcz]
-  refine Eq.trans ?_ (heq ⟨(z.1 : ProjectiveSpectrum ℬ), hzV₀⟩).symm
+  refine Eq.trans ?_ (heq ⟨(z.val : ProjectiveSpectrum ℬ), hzV₀⟩).symm
   refine LocalizedModule.mk_eq.mpr ⟨1, ?_⟩
   simp only [one_smul]
-  show s₀ • ψ β = ψ c • b
+  change s₀ • ψ β = ψ c • b
   rw [hβe, hce, smul_eq_mul, smul_eq_mul]
   ring
 
@@ -163,7 +162,7 @@ public theorem isLocallySurjective_twistPushforwardMap (ψ : 𝒜 →+*ᵍ ℬ) 
   · refine ⟨U ⊓ ⟨(Set.range (mapHom 𝒜 ℬ ψ).base)ᶜ, hrange.isOpen_compl⟩, inf_le_left,
       ⟨0, ?_⟩, hx, hxim⟩
     refine Subtype.ext (funext fun z => ?_)
-    obtain ⟨wz, hwz, -⟩ := z.2
+    obtain ⟨wz, hwz, -⟩ := z.property
     exact absurd ⟨wz, rfl⟩ hwz.2
 
 /-! ### Tag 01N0: the comparison maps on twists are epimorphisms -/
@@ -197,7 +196,8 @@ public theorem epi_twistMap_of_eventually_surjective (ψ : 𝒜 →+*ᵍ ℬ)
 
 /-- If `ψ` is surjective on homogeneous components of all sufficiently large degree, then the
 twist maps of the bundle `projMapData 𝒜 ℬ ψ` are epimorphisms of sheaves of modules. -/
-@[stacks 01N0 "twist_surjective"]
+@[stacks 01N0 "part (3), first half: θ : r_ψ^* 𝒪(n) ⟶ 𝒪(n) is surjective for every n when \
+A_d → B_d is surjective for all d ≫ 0"]
 public theorem epi_projMapData_twistMap_of_eventually_surjective (ψ : 𝒜 →+*ᵍ ℬ)
     (hψ : ∀ᶠ d : ℕ in atTop, Function.Surjective (GradedRingHom.gradedAddHom ψ d))
     (n : ℤ) : Epi ((projMapData 𝒜 ℬ ψ).twistMap n) := by

@@ -109,10 +109,6 @@ section
 
 variable [EssentiallySmall.{u} X]
 
-/-- A full subcategory of an essentially small category is essentially small. -/
-instance essentiallySmall_subsite : EssentiallySmall.{u} P.FullSubcategory :=
-  essentiallySmall_fullSubcategory P
-
 /-- Sheaves of sets on the essentially small site `associatedTopology` admit sheafification. -/
 noncomputable instance hasSheafify_associatedTopology :
     HasSheafify (associatedTopology B S hS p τ) (Type u) :=
@@ -141,13 +137,13 @@ noncomputable def subsiteStructureSheaf :
 
 /-- The site of **Stacks 06TP** with the structure sheaf of **Stacks 06TV**, as a ringed
 topos. -/
-noncomputable abbrev associatedRingedTopos : RingedTopos.{w, v, u} where
+noncomputable abbrev associatedRingedTopos : RingedSite.{v, w, u} where
   C := X
   J := associatedTopology B S hS p τ
   O := structureSheaf B S hS p hp τ hτ
 
 /-- The full subsite with the restricted structure sheaf, as a ringed topos. -/
-noncomputable abbrev subsiteRingedTopos : RingedTopos.{w, v, u} where
+noncomputable abbrev subsiteRingedTopos : RingedSite.{v, w, u} where
   C := P.FullSubcategory
   J := subsiteTopology B S hS p τ P
   O := subsiteStructureSheaf B S hS p hp τ hτ P

@@ -203,17 +203,17 @@ namespace RelativeProjSituation
 
 variable {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
 
@@ -221,9 +221,9 @@ variable {X : AlgebraicSpaces B S hS}
 surjective for `d ≫ 0`: Tag 07ZG's `θ_n` for `ψ|_U` is, by Stacks 07ZI (3). This is the chart
 form of the surjectivity in Stacks 085H (3). -/
 theorem epi_equivalence_map_twistChartMap
-    (hsurj : ∀ᶠ d : ℕ in atTop, Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (hsurj : ∀ᶠ d : ℕ in atTop, Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       ((PresheafOfModules.toPresheaf _).map (ψ.app (d : ℤ)).val))
-    (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.1) (n : ℤ) :
+    (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.obj) (n : ℤ) :
     Epi ((representedQuasicoherentSchemeEquivalence B S hS _).functor.map
       (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ U u n)).hom :=
   RelativeProjHomPoints.epi_equivalence_map_chartTwistMap _ U u n _ _ _ _ _ _
@@ -239,10 +239,10 @@ local notation "𝒢" => relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h�
 `ψ_d` is surjective for `d ≫ 0`, every morphism `r_ψ^*𝒪_P(n) ⟶ ι^*𝒪_Q(n)` which is Tag 07ZG's
 `θ_n` on the chart `U(ψ)_U` (in particular the glued `θ_n` of Stacks 085F) is an epimorphism. -/
 theorem epi_of_isDescendedChartHom_twistChartMap
-    (hsurj : ∀ᶠ d : ℕ in atTop, Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (hsurj : ∀ᶠ d : ℕ in atTop, Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       ((PresheafOfModules.toPresheaf _).map (ψ.app (d : ℤ)).val))
-    (Px : Presentation B S hS X.1 X.2) (n : ℤ) {χ}
-    (hχ : (𝔥).IsDescendedChartHom Px (𝒢).2 (𝔰₁).isAlgebraicSpace_relativeProjFunctor
+    (Px : Presentation B S hS X.obj X.property) (n : ℤ) {χ}
+    (hχ : (𝔥).IsDescendedChartHom Px (𝒢).property (𝔰₁).isAlgebraicSpace_relativeProjFunctor
       (𝔰₂).isAlgebraicSpace_relativeProjFunctor ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n)
       ((𝔰₁).twistTransition Px n) ((𝔰₁).presentationSchemeCocycle_twistTransition Px n)
       ((𝔰₁).presentationSchemeUnit_twistTransition Px n)

@@ -109,11 +109,11 @@ theorem isPHCovering_of_mem_fppfPrecoverage (H : FppfHasFiniteDomination.{u, v})
     (isCompact_univ : IsCompact (Set.univ : Set U.toScheme)).elim_finite_subcover
       (fun i ↦ Set.range (pullback.snd (f i) U.ι)) hopen fun x _ ↦
         Set.mem_iUnion.mpr (hdataE.1 x)
-  have hmemfin : Presieve.ofArrows (fun i : {i : I // i ∈ s} ↦ pullback (f i.1) U.ι)
-      (fun i : {i : I // i ∈ s} ↦ pullback.snd (f i.1) U.ι) ∈
+  have hmemfin : Presieve.ofArrows (fun i : {i : I // i ∈ s} ↦ pullback (f i.val) U.ι)
+      (fun i : {i : I // i ∈ s} ↦ pullback.snd (f i.val) U.ι) ∈
       Scheme.fppfPrecoverage U.toScheme := by
     refine (Scheme.ofArrows_mem_precoverage_iff
-      (P := @Flat ⊓ @LocallyOfFinitePresentation)).mpr ⟨fun x ↦ ?_, fun i ↦ hdataE.2 i.1⟩
+      (P := @Flat ⊓ @LocallyOfFinitePresentation)).mpr ⟨fun x ↦ ?_, fun i ↦ hdataE.2 i.val⟩
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (hs (Set.mem_univ x))
     obtain ⟨his, hx⟩ := Set.mem_iUnion.mp hi
     exact ⟨⟨i, his⟩, hx⟩

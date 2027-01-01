@@ -84,7 +84,7 @@ theorem isPullback_incR :
 attribute [local instance] hasSheafify_bigFppfOver
 
 /-- The quotient map of the thickened presentation. -/
-abbrev ambQuot : yoneda.obj (ambU E C hcU) ⟶ (ambient E C hcU hcR).1 :=
+abbrev ambQuot : yoneda.obj (ambU E C hcU) ⟶ (ambient E C hcU hcR).obj :=
   quotientMap B S hS (ambSource E C hcU hcR) (ambTarget E C hcU hcR)
 
 /-- The thickened relation chart is the fibre product of the thickened presenting chart with
@@ -97,19 +97,19 @@ theorem ambQuot_isPullback :
 /-- **The morphism `X ⟶ X'`** exists: the composite of the inclusion of the presenting chart into
 its thickening with the quotient map descends along the atlas of `X`. -/
 theorem exists_ambientMap :
-    ∃ φ : X.1 ⟶ (ambient E C hcU hcR).1,
+    ∃ φ : X.obj ⟶ (ambient E C hcU hcR).obj,
       C.P.toSpace ≫ φ = yoneda.map (incU E C hcU) ≫ ambQuot E C hcU hcR := by
   obtain ⟨hRsh, hUsh, ⟨hc⟩⟩ := isCoequalizer_of_surjectiveEtale B S hS C.P.toSpace
-    C.P.source C.P.target C.P.isPullback.flip X.2 C.P.surjective C.P.etale
+    C.P.source C.P.target C.P.isPullback.flip X.property C.P.surjective C.P.etale
   let g : (⟨yoneda.obj C.P.U, hUsh⟩ : Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶
-      ⟨(ambient E C hcU hcR).1, (ambient E C hcU hcR).2.isSheaf⟩ :=
+      ⟨(ambient E C hcU hcR).obj, (ambient E C hcU hcR).property.isSheaf⟩ :=
     ⟨yoneda.map (incU E C hcU) ≫ ambQuot E C hcU hcR⟩
   have hw : (⟨yoneda.map C.P.source⟩ : (⟨yoneda.obj C.P.R, hRsh⟩ :
       Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ ⟨yoneda.obj C.P.U, hUsh⟩) ≫ g =
       (⟨yoneda.map C.P.target⟩ : (⟨yoneda.obj C.P.R, hRsh⟩ :
       Sheaf (BigFppfOver.topology B S hS) (Type u)) ⟶ ⟨yoneda.obj C.P.U, hUsh⟩) ≫ g := by
     apply Sheaf.hom_ext
-    show yoneda.map C.P.source ≫ yoneda.map (incU E C hcU) ≫ ambQuot E C hcU hcR =
+    change yoneda.map C.P.source ≫ yoneda.map (incU E C hcU) ≫ ambQuot E C hcU hcR =
       yoneda.map C.P.target ≫ yoneda.map (incU E C hcU) ≫ ambQuot E C hcU hcR
     rw [← Functor.map_comp_assoc, ← Functor.map_comp_assoc, ← incR_comp_ambSource E C hcU hcR,
       ← incR_comp_ambTarget E C hcU hcR, Functor.map_comp_assoc, Functor.map_comp_assoc,
@@ -124,7 +124,8 @@ include hi in
 /-- **The presenting chart of `X` is the base change of the thickened chart along `X ⟶ X'`.** -/
 theorem isPullback_chart_ambient :
     IsPullback (yoneda.map (incU E C hcU)) C.P.toSpace (ambQuot E C hcU hcR) i.hom :=
-  isPullback_chart_of_isPullback_source B S hS X.2.isSheaf (ambient E C hcU hcR).2.isSheaf
+  isPullback_chart_of_isPullback_source B S hS X.property.isSheaf (ambient E C hcU
+      hcR).property.isSheaf
     C.P.toSpace (ambQuot E C hcU hcR) i.hom C.P.surjective C.P.etale
     (quotientMap_surjective_unconditional B S hS _ _)
     (quotientMap_etale_unconditional B S hS _ _)
@@ -169,9 +170,9 @@ theorem isThickeningHom_ambientMap : IsThickeningHom B S hS i := by
       (isAlgebraicSpace_yoneda B S hS (ambU E C hcU)) C.P.U (yoneda.map (incU E C hcU))).mp hbS
   have hqmPts : Function.Surjective
       (pointsMap B S hS (yoneda.obj (ambU E C hcU)) (ambQuot E C hcU hcR)) :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS (ambient E C hcU hcR).1
+    (presheafSurjective_iff_isSurjective_yoneda B S hS (ambient E C hcU hcR).obj
       (ambient E C hcU hcR).property (ambU E C hcU) (ambQuot E C hcU hcR)).mp hqmS
-  have hbSurj : Function.Surjective (pointsMap B S hS X.1 i.hom) := by
+  have hbSurj : Function.Surjective (pointsMap B S hS X.obj i.hom) := by
     intro e
     obtain ⟨z, hz⟩ := hqmPts e
     obtain ⟨v, hv⟩ := hbPts z
@@ -206,7 +207,7 @@ theorem isFirstOrderThickening_range_ambientMap :
   refine ⟨hthick.2, fun U => ?_⟩
   have hqmE := quotientMap_etale_unconditional B S hS
     (ambSource E C hcU hcR) (ambTarget E C hcU hcR)
-  let g := U.1.hom
+  let g := U.obj.hom
   let a := hqmE.rep.snd g
   have hpb := hqmE.rep.isPullback g
   have ha_et : Etale ((BigFppfOver.toScheme B S hS).map a) := hqmE.property g _ _ hpb
@@ -216,8 +217,8 @@ theorem isFirstOrderThickening_range_ambientMap :
   have hpb' : IsPullback (yoneda.map a) (yoneda.map b') g (ambQuot E C hcU hcR) := by
     rw [Functor.map_preimage]
     exact hpb.flip
-  have hb'et : Etale ((BigFppfOver.toScheme B S hS).map b') := U.2.property _ _ _ hpb'
-  let V' : SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj (ambU E C hcU)).1 :=
+  have hb'et : Etale ((BigFppfOver.toScheme B S hS).map b') := U.property.property _ _ _ hpb'
+  let V' : SmallEtale B S hS ((schemeSpaceFunctor B S hS).obj (ambU E C hcU)).obj :=
     ⟨CostructuredArrow.mk (yoneda.map b'),
       (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ b').2 hb'et⟩
   let φ : (schemeSpaceFunctor B S hS).obj (ambU E C hcU) ⟶ ambient E C hcU hcR :=
@@ -226,7 +227,7 @@ theorem isFirstOrderThickening_range_ambientMap :
   let W := (smallEtalePostcomp B S hS φ hφ).obj V'
   let k : W ⟶ U := ObjectProperty.homMk (CostructuredArrow.homMk a hpb'.w)
   have hcov : Sieve.ofArrows (fun _ : PUnit.{u + 1} => W) (fun _ => k) ∈
-      SmallEtale.topology B S hS (ambient E C hcU hcR).1 U :=
+      SmallEtale.topology B S hS (ambient E C hcU hcR).obj U :=
     SmallEtale.ofArrows_mem_topology B S hS _ _ _ ((Scheme.ofArrows_mem_precoverage_iff @Etale).2
       ⟨fun x => ⟨⟨⟩, ha_su.surj x⟩, fun _ => ha_et⟩)
   refine definingIdealAt_pow_eq_bot_of_ofArrows B S hS (ambient E C hcU hcR) _ 1 U
@@ -235,9 +236,9 @@ theorem isFirstOrderThickening_range_ambientMap :
     (isFirstOrderThickening_chartImmersion B S hS E (presentationChart C.P))
   rw [← definingIdealAt_preimage_eq_definingIdealAt_postcomp B S hS φ hφ _ V']
   have hsub : (⟨(Subfunctor.range i.hom).preimage φ.hom,
-      isClosedSubspace_preimage B S hS φ.hom _ (ambient E C hcU hcR).2
-        ((schemeSpaceFunctor B S hS).obj (ambU E C hcU)).2 hthick.2.1⟩ :
-        ClosedSubspaces B S hS ((schemeSpaceFunctor B S hS).obj (ambU E C hcU)).1) =
+      isClosedSubspace_preimage B S hS φ.hom _ (ambient E C hcU hcR).property
+        ((schemeSpaceFunctor B S hS).obj (ambU E C hcU)).property hthick.2.1⟩ :
+        ClosedSubspaces B S hS ((schemeSpaceFunctor B S hS).obj (ambU E C hcU)).obj) =
       ⟨Subfunctor.range (yoneda.map (incU E C hcU)), hfo.1.1⟩ :=
     Subtype.ext (preimage_range_ambientMap i hi)
   rw [hsub]

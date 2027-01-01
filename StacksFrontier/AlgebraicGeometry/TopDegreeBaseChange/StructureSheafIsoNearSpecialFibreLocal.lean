@@ -60,12 +60,13 @@ theorem injective_of_surjective_of_flat_of_fg_ker
   set K := LinearMap.ker u
   let g : K.restrictScalars R →ₗ[R] M := (K.restrictScalars R).subtype
   have hinj := LinearMap.lTensor_injective_of_exact_of_flat (u.restrictScalars R) hu g
-    (Submodule.injective_subtype _) (fun a => ⟨fun h => ⟨⟨a, h⟩, rfl⟩, fun ⟨k, hk⟩ => hk ▸ k.2⟩)
+    (Submodule.injective_subtype _) (fun a =>
+        ⟨fun h => ⟨⟨a, h⟩, rfl⟩, fun ⟨k, hk⟩ => hk ▸ k.property⟩)
     (R ⧸ I)
   have hle : ∀ k : K.restrictScalars R, k ∈ I • (⊤ : Submodule R (K.restrictScalars R)) := by
     intro k
     have hk : (k : M) ∈ I • (⊤ : Submodule R M) := hbar _ (by
-      rw [show u (k : M) = 0 from k.2]
+      rw [show u (k : M) = 0 from k.property]
       exact Submodule.zero_mem _)
     have h2 : g.lTensor (R ⧸ I) (Ideal.Quotient.mk I 1 ⊗ₜ[R] k) = 0 := by
       rw [LinearMap.lTensor_tmul]
@@ -84,8 +85,8 @@ theorem injective_of_surjective_of_flat_of_fg_ker
       ← Ideal.smul_restrictScalars] at h1
     exact Submodule.smul_mono_left hmap h1
   exact LinearMap.ker_eq_bot.mp <|
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot (maximalIdeal A) K hK hKle
-      (IsLocalRing.maximalIdeal_le_jacobson _)
+    Submodule.eq_bot_of_le_smul_of_le_jacobson (maximalIdeal A) K hK hKle
+      (IsLocalRing.ringJacobson_eq_maximalIdeal A).ge
 
 /-- Let `A → C` be a surjection whose kernel is `I A` for an ideal `I` of `R`. If `u : M → B` is
 `A`-linear and `C ⊗[A] u` is injective, then every `a : M` with `u a ∈ I B` lies in `I M`. -/

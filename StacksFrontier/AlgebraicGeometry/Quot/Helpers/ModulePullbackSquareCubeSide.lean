@@ -95,8 +95,8 @@ namespace Stacks.Sheaves.RingedToposModules
 
 universe v u w v' u' w'
 
-variable {X : AlgebraicGeometry.RingedTopos.{v, u, w}}
-  {Y : AlgebraicGeometry.RingedTopos.{v', u', w'}}
+variable {X : AlgebraicGeometry.RingedSite.{u, v, w}}
+  {Y : AlgebraicGeometry.RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -154,7 +154,7 @@ object: it is the comparison of left adjoints of the adjunctions
 `AlgebraicGeometry.Space.spaceModuleAdj`, between the identifications of the two spellings of
 the iterated inverse images. -/
 theorem modulePullbackCompIso_hom_app_eq_leftAdjointCompIso_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    (N : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackCompIso B S hS f g).hom.app N =
       eqToHom (congrArg (fun F => F.obj N)
           (congrArg₂ (· ⋙ ·) (pullbackModules_toModulesHom_eq_modulePullback g)
@@ -177,7 +177,7 @@ theorem modulePullbackCompIso_hom_app_eq_leftAdjointCompIso_hom_app (f : X ⟶ Y
 /-- **The comparison `k^* ≅ g^* ⋙ f^*` of Stacks 03LU for `f ≫ g = k` in the two spellings**, at an
 object. -/
 theorem modulePullbackTriangle_inv_app_eq_leftAdjointCompIso_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (k : X ⟶ Z) (hk : f ≫ g = k) (N : Modules.{u, u} B S hS Z.1 Z.2) :
+    (k : X ⟶ Z) (hk : f ≫ g = k) (N : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackTriangle B S hS hk).inv.app N =
       eqToHom (congrArg (fun F => F.obj N)
           (congrArg₂ (· ⋙ ·) (pullbackModules_toModulesHom_eq_modulePullback g)
@@ -197,7 +197,7 @@ theorem modulePullbackTriangle_inv_app_eq_leftAdjointCompIso_hom_app (f : X ⟶ 
 triangles. -/
 theorem modulePullbackSquare_hom_app_eq_comp {V W T T' : AlgebraicSpaces B S hS}
     {p : V ⟶ T} {i : V ⟶ W} {f : W ⟶ T'} {t : T ⟶ T'} {kk : V ⟶ T'} (hf : i ≫ f = kk)
-    (ht : p ≫ t = kk) (N : Modules.{u, u} B S hS T'.1 T'.2) :
+    (ht : p ≫ t = kk) (N : Modules.{u, u} B S hS T'.obj T'.property) :
     (modulePullbackSquare B S hS hf ht).hom.app N =
       (modulePullbackTriangle B S hS hf).inv.app N ≫ (modulePullbackTriangle B S hS ht).hom.app N :=
   rfl
@@ -209,7 +209,7 @@ in the two spellings**: `AlgebraicGeometry.Space.modulePullbackSquare` is
 between the identifications of the two spellings of the iterated inverse images. -/
 theorem modulePullbackSquare_hom_app_eq_cubeSideIso_hom_app {V W T T' : AlgebraicSpaces B S hS}
     (p : V ⟶ T) (i : V ⟶ W) (f : W ⟶ T') (t : T ⟶ T') (kk : V ⟶ T') (hf : i ≫ f = kk)
-    (ht : p ≫ t = kk) (N : Modules.{u, u} B S hS T'.1 T'.2) :
+    (ht : p ≫ t = kk) (N : Modules.{u, u} B S hS T'.obj T'.property) :
     (modulePullbackSquare B S hS hf ht).hom.app N =
       eqToHom (congrArg (fun F => F.obj N)
           (congrArg₂ (· ⋙ ·) (pullbackModules_toModulesHom_eq_modulePullback f)

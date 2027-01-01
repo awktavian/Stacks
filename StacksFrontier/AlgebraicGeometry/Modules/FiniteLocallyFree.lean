@@ -77,7 +77,7 @@ abbrev IsFiniteLocallyFree (M : SheafOfModules.{u} R) : Prop :=
 families. -/
 instance isFiniteType_shrink {M : SheafOfModules.{u} R} (q : M.LocalGeneratorsData)
     [h : q.IsFiniteType] : q.shrink.IsFiniteType where
-  isFiniteType i := h.isFiniteType i.2.choose
+  isFiniteType i := h.isFiniteType i.property.choose
 
 /-- Transport local generators data along an isomorphism of sheaves of modules, keeping the same
 covering and pushing each generating family forward. -/

@@ -97,19 +97,19 @@ in which a constructible set stable under generalization is open. -/
 theorem isOpen_of_isLocallyConstructible_of_stableUnderGeneralization
     {T : Scheme.{u}} {E : Set T} (hE : Topology.IsLocallyConstructible E)
     (hgen : StableUnderGeneralization E) : IsOpen E := by
-  have hcover : TopologicalSpace.IsOpenCover (fun U : T.affineOpens ↦ U.1) :=
+  have hcover : TopologicalSpace.IsOpenCover (fun U : T.affineOpens ↦ U.val) :=
     iSup_affineOpens_eq_top T
   apply hcover.isOpen_iff_coe_preimage.mpr
   intro U
-  let : PrespectralSpace (U.1 : Set T) :=
-    U.1.2.isOpenEmbedding_subtypeVal.prespectralSpace
-  let : QuasiSober (U.1 : Set T) := U.1.2.isOpenEmbedding_subtypeVal.quasiSober
-  let : CompactSpace (U.1 : Set T) := isCompact_iff_compactSpace.mp U.2.isCompact
-  let : QuasiSeparatedSpace (U.1 : Set T) := @quasiSeparatedSpace_of_isAffine _ U.2
-  let : SpectralSpace (U.1 : Set T) := ⟨⟩
+  let : PrespectralSpace (U.val : Set T) :=
+    U.val.is_open'.isOpenEmbedding_subtypeVal.prespectralSpace
+  let : QuasiSober (U.val : Set T) := U.val.is_open'.isOpenEmbedding_subtypeVal.quasiSober
+  let : CompactSpace (U.val : Set T) := isCompact_iff_compactSpace.mp U.property.isCompact
+  let : QuasiSeparatedSpace (U.val : Set T) := @quasiSeparatedSpace_of_isAffine _ U.property
+  let : SpectralSpace (U.val : Set T) := ⟨⟩
   have hcon := (AlgebraicGeometry.isLocallyConstructible_iff_forall_affineOpens E).mp hE U
   exact hcon.isOpen_of_stableUnderGeneralization
-    (hgen.preimage U.1.2.isOpenEmbedding_subtypeVal.continuous)
+    (hgen.preimage U.val.is_open'.isOpenEmbedding_subtypeVal.continuous)
 
 namespace Space
 
@@ -225,18 +225,18 @@ theorem stableUnderGeneralization_preimage_geometricallyReducedFibreLocus
       (isQuasiSeparated_of_isSeparated B S hS hproper'.1) (isDecentSpace_yoneda B S hS U)
   intro v v' hvv' hv
   change GeometricallyReduced (g.fiberToSpecResidueField v) at hv
-  show GeometricallyReduced (g.fiberToSpecResidueField v')
+  change GeometricallyReduced (g.fiberToSpecResidueField v')
   rw [geometricallyReduced_iff_forall_isGeometricallyReducedAt]
   intro z
   set a' := g.fiberι v' z with ha'
-  have hga' : g a' = v' := (g.fiberHomeo v' z).2
+  have hga' : g a' = v' := (g.fiberHomeo v' z).property
   set x' := pointsMap B S hS (yoneda.obj A) i (eA.symm a') with hx'
   -- `x'` specializes to a point over `v`
   obtain ⟨p, hpcl, hpv⟩ : ∃ p ∈ closure {x'}, eU (pointsMap B S hS _ f' p) = v := by
     have hcl := hclosed _ (isClosed_closure (s := {x'}))
     have hmem : v' ∈ (fun x => eU (pointsMap B S hS _ f' x)) '' closure {x'} :=
       ⟨x', subset_closure rfl, by
-        show eU (pointsMap B S hS _ f' x') = v'
+        change eU (pointsMap B S hS _ f' x') = v'
         rw [hx', hpts, Homeomorph.apply_symm_apply, hga']⟩
     exact hvv'.mem_closed hcl hmem
   obtain ⟨p₀, rfl⟩ := hiS p

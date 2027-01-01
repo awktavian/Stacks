@@ -71,7 +71,7 @@ theorem exists_affineSpaceBundle_of_isQuasiAffineSpace
                 Over.mk (AffineSpace.over (ULift.{u} (Fin n)) X').hom) := by
   obtain ⟨T, hTqa, hrep⟩ := hF
   have : Scheme.IsQuasiAffine ((BigFppfOver.toScheme B S hS).obj T) := hTqa
-  have hTc : B.Contains ((BigFppfOver.toScheme B S hS).obj T) := T.left.2
+  have hTc : B.Contains ((BigFppfOver.toScheme B S hS).obj T) := T.left.property
   obtain ⟨n, T₁, hT₁aff, hT₁c, f, hft, hAn⟩ :=
     exists_contains_affine_pullback_iso_affineSpace B
       ((BigFppfOver.toScheme B S hS).obj T) hTc

@@ -102,96 +102,97 @@ theorem idealPow_obj_eq_pow_of_isAffine (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
 /-- The `n`-th **infinitesimal neighbourhood** `Y⁽ⁿ⁾` of a closed subspace `Y` of an algebraic
 space `X`: the closed subspace cut out by the `n`-th power of the ideal sheaf of `Y`. -/
 noncomputable def infinitesimalNeighbourhood (X : AlgebraicSpaces B S hS)
-    (Y : ClosedSubspaces B S hS X.1) (n : ℕ) : ClosedSubspaces B S hS X.1 :=
+    (Y : ClosedSubspaces B S hS X.obj) (n : ℕ) : ClosedSubspaces B S hS X.obj :=
   (exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X
-    (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
       (definingIdealSheaf B S hS X Y) n)
-    (isQuasicoherentOnSite_idealPow B S hS X.1 X.2 _
+    (isQuasicoherentOnSite_idealPow B S hS X.obj X.property _
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Y) n)).choose
 
 /-- The ideal sheaf of `Y⁽ⁿ⁾` is the `n`-th power of the ideal sheaf of `Y`. -/
 theorem definingIdealSheaf_infinitesimalNeighbourhood (X : AlgebraicSpaces B S hS)
-    (Y : ClosedSubspaces B S hS X.1) (n : ℕ) :
+    (Y : ClosedSubspaces B S hS X.obj) (n : ℕ) :
     definingIdealSheaf B S hS X (infinitesimalNeighbourhood B S hS X Y n) =
-      Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
+      Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
       (definingIdealSheaf B S hS X Y) n :=
   (exists_definingIdealSheaf_eq_of_isQuasicoherentOnSite B S hS X
-    (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
       (definingIdealSheaf B S hS X Y) n)
-    (isQuasicoherentOnSite_idealPow B S hS X.1 X.2 _
+    (isQuasicoherentOnSite_idealPow B S hS X.obj X.property _
       (isQuasicoherentOnSite_definingIdealSheaf B S hS X Y) n)).choose_spec
 
 /-- The infinitesimal neighbourhoods of `Y` increase with `n`. -/
 theorem infinitesimalNeighbourhood_antitone (X : AlgebraicSpaces B S hS)
-    (Y : ClosedSubspaces B S hS X.1) {m n : ℕ} (h : m ≤ n) :
-    (infinitesimalNeighbourhood B S hS X Y m).1 ≤ (infinitesimalNeighbourhood B S hS X Y n).1 := by
+    (Y : ClosedSubspaces B S hS X.obj) {m n : ℕ} (h : m ≤ n) :
+    (infinitesimalNeighbourhood B S hS X Y m).val ≤ (infinitesimalNeighbourhood B S hS X Y
+        n).val := by
   refine le_of_definingIdealSheaf_le B S hS X _ _ ?_
   rw [definingIdealSheaf_infinitesimalNeighbourhood, definingIdealSheaf_infinitesimalNeighbourhood]
-  exact Stacks.Sites.idealPow_antitone (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
+  exact Stacks.Sites.idealPow_antitone (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
     (definingIdealSheaf B S hS X Y) h
 
 /-- A closed subspace lies in each of its infinitesimal neighbourhoods of positive order. -/
 theorem le_infinitesimalNeighbourhood (X : AlgebraicSpaces B S hS)
-    (Y : ClosedSubspaces B S hS X.1) {n : ℕ} (hn : 1 ≤ n) :
-    Y.1 ≤ (infinitesimalNeighbourhood B S hS X Y n).1 := by
+    (Y : ClosedSubspaces B S hS X.obj) {n : ℕ} (hn : 1 ≤ n) :
+    Y.val ≤ (infinitesimalNeighbourhood B S hS X Y n).val := by
   refine le_of_definingIdealSheaf_le B S hS X _ _ ?_
   rw [definingIdealSheaf_infinitesimalNeighbourhood]
-  exact (Stacks.Sites.idealPow_antitone (O := (smallEtaleRingedSite B S hS X.1 X.2).O)
+  exact (Stacks.Sites.idealPow_antitone (O := (smallEtaleRingedSite B S hS X.obj X.property).O)
     (definingIdealSheaf B S hS X Y) hn).trans_eq
-      (Stacks.Sites.idealPow_one (O := (smallEtaleRingedSite B S hS X.1 X.2).O) _)
+      (Stacks.Sites.idealPow_one (O := (smallEtaleRingedSite B S hS X.obj X.property).O) _)
 
 /-- **The ideal of the preimage of an infinitesimal neighbourhood.** For a morphism
 `f : Y ⟶ X` and a closed subspace `T ⊆ X`, the ideal sheaf of `f⁻¹(T⁽ⁿ⁾)` is contained in the
 `n`-th power of the ideal sheaf of `f⁻¹T`. On an affine chart of `Y` mapping to an affine chart
 of `X` both ideals are extended from `X`, and extension of ideals commutes with powers. -/
 theorem definingIdealSheaf_preimage_infinitesimalNeighbourhood_le {X Y : AlgebraicSpaces B S hS}
-    (f : Y ⟶ X) (T : ClosedSubspaces B S hS X.1) (n : ℕ) :
+    (f : Y ⟶ X) (T : ClosedSubspaces B S hS X.obj) (n : ℕ) :
     definingIdealSheaf B S hS Y (preimageClosedSubspace f (infinitesimalNeighbourhood B S hS X T n))
-      ≤ Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+      ≤ Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS Y.obj Y.property).O)
         (definingIdealSheaf B S hS Y (preimageClosedSubspace f T)) n := by
-  have key : ∀ (U : SmallEtale B S hS Y.1) (x : chartRing B S hS Y.1 Y.2 U),
+  have key : ∀ (U : SmallEtale B S hS Y.obj) (x : chartRing B S hS Y.obj Y.property U),
       x ∈ definingIdealAt B S hS Y
         (preimageClosedSubspace f (infinitesimalNeighbourhood B S hS X T n)) (op U) →
-      x ∈ chartSectionIdeal B S hS Y.1 Y.2 (Stacks.Sites.idealPow
-        (O := (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+      x ∈ chartSectionIdeal B S hS Y.obj Y.property (Stacks.Sites.idealPow
+        (O := (smallEtaleRingedSite B S hS Y.obj Y.property).O)
         (definingIdealSheaf B S hS Y (preimageClosedSubspace f T)) n) U := by
     intro U x hx
-    refine (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+    refine (Stacks.Sites.idealPow (O := (smallEtaleRingedSite B S hS Y.obj Y.property).O)
       (definingIdealSheaf B S hS Y (preimageClosedSubspace f T)) n).isSheaf x
       (mem_topology_of_hasAffineChartDiagram B S hS f U _ ?_)
     rintro W a ⟨hWaff, V, q, hq, hVaff⟩
-    have hxW : chartRestrict (hF := Y.2) a x ∈ definingIdealAt B S hS Y
+    have hxW : chartRestrict (hF := Y.property) a x ∈ definingIdealAt B S hS Y
         (preimageClosedSubspace f (infinitesimalNeighbourhood B S hS X T n)) (op W) :=
-      chartIdeal_map_mem B S hS Y.1 Y.2 (definingIdealSheaf B S hS Y _) a hx
+      chartIdeal_map_mem B S hS Y.obj Y.property (definingIdealSheaf B S hS Y _) a hx
     have hVaff' : IsAffine (chartScheme V) := hVaff
     have h1 := definingIdealAt_preimage_eq_map B S hS f
       (infinitesimalNeighbourhood B S hS X T n) V W q hq
     have h3 := definingIdealAt_preimage_eq_map B S hS f T V W q hq
-    have h2 : chartSectionIdeal B S hS X.1 X.2
+    have h2 : chartSectionIdeal B S hS X.obj X.property
         (definingIdealSheaf B S hS X (infinitesimalNeighbourhood B S hS X T n)) V =
-        chartSectionIdeal B S hS X.1 X.2 (definingIdealSheaf B S hS X T) V ^ n := by
+        chartSectionIdeal B S hS X.obj X.property (definingIdealSheaf B S hS X T) V ^ n := by
       rw [definingIdealSheaf_infinitesimalNeighbourhood]
-      exact idealPow_obj_eq_pow_of_isAffine B S hS X.1 X.2 _
+      exact idealPow_obj_eq_pow_of_isAffine B S hS X.obj X.property _
         (isQuasicoherentOnSite_definingIdealSheaf B S hS X T) n hVaff'
-    have e1 : chartSectionIdeal B S hS Y.1 Y.2 (definingIdealSheaf B S hS Y
+    have e1 : chartSectionIdeal B S hS Y.obj Y.property (definingIdealSheaf B S hS Y
         (preimageClosedSubspace f (infinitesimalNeighbourhood B S hS X T n))) W =
         Ideal.map ((BigFppfOver.toScheme B S hS).map q).appTop.hom
-          (chartSectionIdeal B S hS X.1 X.2
+          (chartSectionIdeal B S hS X.obj X.property
             (definingIdealSheaf B S hS X (infinitesimalNeighbourhood B S hS X T n)) V) := h1
-    have e3 : chartSectionIdeal B S hS Y.1 Y.2 (definingIdealSheaf B S hS Y
+    have e3 : chartSectionIdeal B S hS Y.obj Y.property (definingIdealSheaf B S hS Y
         (preimageClosedSubspace f T)) W =
         Ideal.map ((BigFppfOver.toScheme B S hS).map q).appTop.hom
-          (chartSectionIdeal B S hS X.1 X.2 (definingIdealSheaf B S hS X T) V) := h3
-    have hle : chartSectionIdeal B S hS Y.1 Y.2 (definingIdealSheaf B S hS Y
+          (chartSectionIdeal B S hS X.obj X.property (definingIdealSheaf B S hS X T) V) := h3
+    have hle : chartSectionIdeal B S hS Y.obj Y.property (definingIdealSheaf B S hS Y
         (preimageClosedSubspace f (infinitesimalNeighbourhood B S hS X T n))) W ≤
-        chartSectionIdeal B S hS Y.1 Y.2 (definingIdealSheaf B S hS Y
+        chartSectionIdeal B S hS Y.obj Y.property (definingIdealSheaf B S hS Y
           (preimageClosedSubspace f T)) W ^ n := by
       rw [e1, e3, h2]
       exact (Ideal.map_pow _ _ n).le
-    have hx2 : chartRestrict (hF := Y.2) a x ∈ chartSectionIdeal B S hS Y.1 Y.2
+    have hx2 : chartRestrict (hF := Y.property) a x ∈ chartSectionIdeal B S hS Y.obj Y.property
         (definingIdealSheaf B S hS Y (preimageClosedSubspace f T)) W ^ n := hle hxW
     have hx3 := Stacks.Sites.mem_idealPow_of_mem_pow
-      (O := (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+      (O := (smallEtaleRingedSite B S hS Y.obj Y.property).O)
       (definingIdealSheaf B S hS Y (preimageClosedSubspace f T)) n (X := op W) hx2
     exact hx3
   exact fun U x hx => key U.unop x hx
@@ -199,9 +200,9 @@ theorem definingIdealSheaf_preimage_infinitesimalNeighbourhood_le {X Y : Algebra
 /-- **The infinitesimal neighbourhood of a preimage lies in the preimage of the infinitesimal
 neighbourhood**: `(f⁻¹T)⁽ⁿ⁾ ⊆ f⁻¹(T⁽ⁿ⁾)` for a morphism `f : Y ⟶ X` of algebraic spaces. -/
 theorem infinitesimalNeighbourhood_preimage_le {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (T : ClosedSubspaces B S hS X.1) (n : ℕ) :
-    (infinitesimalNeighbourhood B S hS Y (preimageClosedSubspace f T) n).1 ≤
-      (preimageClosedSubspace f (infinitesimalNeighbourhood B S hS X T n)).1 := by
+    (T : ClosedSubspaces B S hS X.obj) (n : ℕ) :
+    (infinitesimalNeighbourhood B S hS Y (preimageClosedSubspace f T) n).val ≤
+      (preimageClosedSubspace f (infinitesimalNeighbourhood B S hS X T n)).val := by
   refine le_of_definingIdealSheaf_le B S hS Y _ _ ?_
   rw [definingIdealSheaf_infinitesimalNeighbourhood]
   exact definingIdealSheaf_preimage_infinitesimalNeighbourhood_le B S hS f T n
@@ -210,10 +211,10 @@ theorem infinitesimalNeighbourhood_preimage_le {X Y : AlgebraicSpaces B S hS} (f
 of a closed subspace `Z` lies in a closed subspace `Y`, then `Z` lies in some infinitesimal
 neighbourhood `Y⁽ⁿ⁾` of `Y`. -/
 theorem exists_le_infinitesimalNeighbourhood (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
-    (Z Y : ClosedSubspaces B S hS X.1)
-    (h : subspacePointSet B S hS X.1 Z.1 ⊆ subspacePointSet B S hS X.1 Y.1) :
-    ∃ n : ℕ, Z.1 ≤ (infinitesimalNeighbourhood B S hS X Y n).1 := by
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
+    (Z Y : ClosedSubspaces B S hS X.obj)
+    (h : subspacePointSet B S hS X.obj Z.val ⊆ subspacePointSet B S hS X.obj Y.val) :
+    ∃ n : ℕ, Z.val ≤ (infinitesimalNeighbourhood B S hS X Y n).val := by
   obtain ⟨n, hn⟩ := exists_idealPow_le_of_idealZeroLocus_subset B S hS hZ X hN
     (definingIdealSheaf B S hS X Z) (definingIdealSheaf B S hS X Y)
     (isQuasicoherentOnSite_definingIdealSheaf B S hS X Z)
@@ -227,11 +228,11 @@ theorem exists_le_infinitesimalNeighbourhood (hZ : B.Contains (⊤_ Scheme.{u}))
 Noetherian algebraic space, `T ⊆ X` a closed subspace and `Z ⊆ W` a closed subspace whose points
 all lie over `T`. Then `Z ⊆ p⁻¹(T⁽ⁿ⁾)` for some `n`. -/
 theorem exists_le_preimage_infinitesimalNeighbourhood (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X W : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ W.1) (p : W ⟶ X)
-    (Z : ClosedSubspaces B S hS W.1) (T : ClosedSubspaces B S hS X.1)
-    (h : subspacePointSet B S hS W.1 Z.1 ⊆
-      subspacePointSet B S hS W.1 (preimageClosedSubspace p T).1) :
-    ∃ n : ℕ, Z.1 ≤ (preimageClosedSubspace p (infinitesimalNeighbourhood B S hS X T n)).1 := by
+    {X W : AlgebraicSpaces B S hS} (hN : IsNoetherian B S hS hZ W.obj) (p : W ⟶ X)
+    (Z : ClosedSubspaces B S hS W.obj) (T : ClosedSubspaces B S hS X.obj)
+    (h : subspacePointSet B S hS W.obj Z.val ⊆
+      subspacePointSet B S hS W.obj (preimageClosedSubspace p T).val) :
+    ∃ n : ℕ, Z.val ≤ (preimageClosedSubspace p (infinitesimalNeighbourhood B S hS X T n)).val := by
   obtain ⟨n, hn⟩ := exists_le_infinitesimalNeighbourhood B S hS hZ W hN Z _ h
   exact ⟨n, hn.trans (infinitesimalNeighbourhood_preimage_le B S hS p T n)⟩
 

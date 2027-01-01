@@ -65,7 +65,7 @@ open RingedSpaceModuleAdjunction
 open scoped AlgebraicGeometry
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  PresheafOfModules.presheaf TopCat.Sheaf structureSheafRing Scheme.Modules
+  PresheafOfModules.presheaf structureSheafRing Scheme.Modules
 
 universe u
 
@@ -77,7 +77,7 @@ namespace Stacks.Discriminant
 which its sections form an invertible module. -/
 private theorem isInvertible_of_forall_exists_module_invertible {Y : Scheme.{u}} (L : Y.Modules)
     [L.IsQuasicoherent]
-    (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.1 ∧ Module.Invertible Γ(Y, V.1) Γ(L, V.1)) :
+    (h : ∀ y : Y, ∃ V : Y.affineOpens, y ∈ V.val ∧ Module.Invertible Γ(Y, V.val) Γ(L, V.val)) :
     Stacks.SheafOfModules.IsInvertible Y.presheaf
       (structureSheafRing Y.toRingedSpace).property L := by
   refine (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr ?_
@@ -99,7 +99,7 @@ theorem isInvertible_iff_forall_module_invertible {Y : Scheme.{u}} (L : Y.Module
     Stacks.SheafOfModules.IsInvertible Y.presheaf
         (structureSheafRing
           Y.toRingedSpace).property L ↔
-      ∀ V : Y.affineOpens, Module.Invertible Γ(Y, V.1) Γ(L, V.1) := by
+      ∀ V : Y.affineOpens, Module.Invertible Γ(Y, V.val) Γ(L, V.val) := by
   constructor
   · intro h V
     have hAG : AlgebraicGeometry.SheafOfModules.IsInvertible Y.sheaf.obj
@@ -108,12 +108,12 @@ theorem isInvertible_iff_forall_module_invertible {Y : Scheme.{u}} (L : Y.Module
     have hrank : Scheme.Modules.IsFiniteLocallyFreeOfRank L 1 :=
       (Scheme.Modules.isFiniteLocallyFreeOfRank_iff L 1).mpr
         (Stacks.ModuleDescent.isFiniteLocallyFreeOfRank_one_of_isInvertible Y L hAG)
-    have : IsOpenImmersion V.2.fromSpec := V.2.isOpenImmersion_fromSpec
+    have : IsOpenImmersion V.property.fromSpec := V.property.isOpenImmersion_fromSpec
     refine Module.invertible_of_isFiniteLocallyFreeOfRank_one ?_
-    refine (_root_.tilde_isFiniteLocallyFreeOfRank_iff Γ(Y, V.1) Γ(L, V.1) 1).mp ?_
+    refine (_root_.tilde_isFiniteLocallyFreeOfRank_iff Γ(Y, V.val) Γ(L, V.val) 1).mp ?_
     exact Scheme.Modules.IsFiniteLocallyFreeOfRank.of_iso
-      (Stacks.Modules.tildeIsoRestrictFromSpec L V.2).symm
-      (Scheme.Modules.IsFiniteLocallyFreeOfRank.restrict V.2.fromSpec hrank)
+      (Stacks.Modules.tildeIsoRestrictFromSpec L V.property).symm
+      (Scheme.Modules.IsFiniteLocallyFreeOfRank.restrict V.property.fromSpec hrank)
   · intro h
     refine isInvertible_of_forall_exists_module_invertible L fun y ↦ ?_
     obtain ⟨V, hyV⟩ := Stacks.Divisors.exists_affineOpens_mem y
@@ -134,7 +134,7 @@ theorem module_invertible_sections (ω : RelativeDualizingModuleData f)
     [hinv : Stacks.SheafOfModules.IsInvertible Y.presheaf
       (structureSheafRing
         Y.toRingedSpace).property ω.sheaf]
-    (V : Y.affineOpens) : Module.Invertible Γ(Y, V.1) Γ(ω.sheaf, V.1) :=
+    (V : Y.affineOpens) : Module.Invertible Γ(Y, V.val) Γ(ω.sheaf, V.val) :=
   have := ω.isQuasicoherent
   (isInvertible_iff_forall_module_invertible ω.sheaf).mp hinv V
 
@@ -145,11 +145,11 @@ theorem module_invertible_dualizingModule (ω : RelativeDualizingModuleData f)
     [Stacks.SheafOfModules.IsInvertible Y.presheaf
       (structureSheafRing
         Y.toRingedSpace).property ω.sheaf]
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
-      Module.Invertible Γ(Y, V.1) (dualizingModule F) := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
+      Module.Invertible Γ(Y, V.val) (dualizingModule F) := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
   intro F
   have := module_invertible_sections ω V
   exact Module.Invertible.congr (ω.localEquiv U V hVU F)
@@ -159,9 +159,9 @@ omit [IsLocallyNoetherian X] [IsLocallyNoetherian Y] [Flat f] [LocallyOfFiniteTy
 /-- Every point of the source of a morphism lies in an affine open of the source lying over an
 affine open of the base. -/
 theorem exists_chart (y : Y) :
-    ∃ (U : X.affineOpens) (V : Y.affineOpens) (_ : V.1 ≤ f ⁻¹ᵁ U.1), y ∈ V.1 := by
+    ∃ (U : X.affineOpens) (V : Y.affineOpens) (_ : V.val ≤ f ⁻¹ᵁ U.val), y ∈ V.val := by
   obtain ⟨U, hU⟩ := Stacks.Divisors.exists_affineOpens_mem (f.base y)
-  obtain ⟨V, hyV, hVU⟩ := exists_affine_subset y (f ⁻¹ᵁ U.1) hU
+  obtain ⟨V, hyV, hVU⟩ := exists_affine_subset y (f ⁻¹ᵁ U.val) hU
   exact ⟨U, V, hVU, hyV⟩
 
 omit [Flat f] in
@@ -179,10 +179,10 @@ theorem isInvertible_iff_exists_chart_dualizingModule_invertible
     Stacks.SheafOfModules.IsInvertible Y.presheaf
         (structureSheafRing
           Y.toRingedSpace).property ω.sheaf ↔
-      ∀ y : Y, ∃ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1), y ∈ V.1 ∧
-        letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-        ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
-          Module.Invertible Γ(Y, V.1) (dualizingModule F) := by
+      ∀ y : Y, ∃ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val), y ∈ V.val ∧
+        letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+        ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
+          Module.Invertible Γ(Y, V.val) (dualizingModule F) := by
   have := ω.isQuasicoherent
   constructor
   · intro h y
@@ -193,7 +193,7 @@ theorem isInvertible_iff_exists_chart_dualizingModule_invertible
     refine isInvertible_of_forall_exists_module_invertible ω.sheaf fun y ↦ ?_
     obtain ⟨U, V, hVU, hyV, hF⟩ := h y
     refine ⟨V, hyV, ?_⟩
-    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
     obtain ⟨F⟩ := nonempty_relativeDualizingChartFactorization f U V hVU
     have := hF F
     exact Module.Invertible.congr (ω.localEquiv U V hVU F).symm
@@ -218,7 +218,7 @@ For a quasi-finite Gorenstein morphism this is [Stacks, Tag 0C17 (1)], stated as
 `Stacks.Discriminant.exists_affineOpens_different_isPrincipal_of_isGorenstein`. -/
 theorem exists_affineOpens_different_isPrincipal (y : Y) :
     ∃ V : Y.affineOpens, y ∈ (V : Set Y) ∧
-      (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)).IsPrincipal :=
+      (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)).IsPrincipal :=
   isLocallyPrincipal_different ω τ y
 
 omit [LocallyOfFiniteType f] in
@@ -245,23 +245,25 @@ invertible, which is the hypothesis of [Stacks, Tag 0BW6].
 For a quasi-finite Gorenstein morphism this is [Stacks, Tag 0C17 (3)], stated as
 `Stacks.Discriminant.different_sections_eq_noetherDifferent_of_isGorenstein`. -/
 theorem different_sections_eq_noetherDifferent_of_isInvertible
-    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-    (show Ideal Γ(Y, V.1) from (different ω τ).toSubmodule.obj (op V.1)) =
-      noetherDifferent Γ(X, U.1) Γ(Y, V.1) := by
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+    (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+          V.property hVU)
+    (show Ideal Γ(Y, V.val) from (different ω τ).toSubmodule.obj (op V.val)) =
+      noetherDifferent Γ(X, U.val) Γ(Y, V.val) := by
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
   obtain ⟨F⟩ := nonempty_relativeDualizingChartFactorization f U V hVU
   exact different_sections_eq_noetherDifferent ω τ U V hVU F
     (module_invertible_dualizingModule ω U V hVU F)

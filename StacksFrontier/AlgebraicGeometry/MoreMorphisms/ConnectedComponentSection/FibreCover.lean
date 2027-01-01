@@ -113,7 +113,7 @@ theorem exists_open_fibers_disjoint_of_generic_disjoint
   obtain ⟨t, ht⟩ : f.fiberι y z ∈ Set.range I.subschemeι := by
     rw [I.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
     exact ⟨hzA, hzB⟩
-  have htg : g t = y := (congrArg f ht).trans (by simpa using (f.fiberHomeo y z).2)
+  have htg : g t = y := (congrArg f ht).trans (by simpa using (f.fiberHomeo y z).property)
   have htV : t ∈ g ⁻¹ᵁ V := show g t ∈ V from htg ▸ hy
   simp [hpre] at htV
 
@@ -146,7 +146,7 @@ theorem exists_open_fibers_covered_and_disjoint_by_closures
       (closure (f.fiberι η '' B)) isClosed_closure isClosed_closure
       (by rwa [hpre A hA, hpre B hB])
   refine ⟨VcoverO ⊓ Vdisj,
-    ⟨IsGenericPoint.mem_of_isOpen_of_nonempty hη VcoverO.2 hVcoverNe, hηdisj⟩, ?_⟩
+    ⟨IsGenericPoint.mem_of_isOpen_of_nonempty hη VcoverO.is_open' hVcoverNe, hηdisj⟩, ?_⟩
   rintro y ⟨hy₁, hy₂⟩
   refine ⟨fun x => ?_, hVdisj y hy₂⟩
   obtain ⟨b, hx⟩ := hVcover y hy₁ x

@@ -72,7 +72,7 @@ theorem mem_nonZeroDivisors_of_ideal_eq_span {X : Scheme.{u}} (D : X.IdealSheafD
     obtain ⟨V, hxV, h, hh, hV⟩ :=
       Stacks.CartierAffineLocal.exists_affineOpen_nonZeroDivisor D hD x
     obtain ⟨W, hxW, hWUV⟩ := Stacks.CartierAffineLocal.exists_affineOpens_le (x := (x : X))
-      ((U : X.Opens) ⊓ V) ⟨x.2, hxV⟩
+      ((U : X.Opens) ⊓ V) ⟨x.property, hxV⟩
     have hWU : W ≤ U := fun y hy => (hWUV hy).1
     have hWV : W ≤ V := fun y hy => (hWUV hy).2
     have e1 := D.map_ideal hWU
@@ -80,7 +80,7 @@ theorem mem_nonZeroDivisors_of_ideal_eq_span {X : Scheme.{u}} (D : X.IdealSheafD
     have e2 := D.map_ideal hWV
     rw [hV, Ideal.map_span, Set.image_singleton] at e2
     exact ⟨W, hxW, hWU, Stacks.Divisors.mem_nonZeroDivisors_of_span_singleton_eq
-      (e1.trans e2.symm) (Stacks.Divisors.mem_nonZeroDivisors_res V.2 hh hWV)⟩
+      (e1.trans e2.symm) (Stacks.Divisors.mem_nonZeroDivisors_res V.property hh hWV)⟩
   choose W hxW hWU hW using hloc
   have key : ∀ r : Γ(X, (U : X.Opens)), r * f = 0 → r = 0 := by
     intro r hr

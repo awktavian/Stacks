@@ -49,6 +49,10 @@ in the assertion that `i_*` preserves epimorphisms.
 * [Stacks Project, Tag 0A4K](https://stacks.math.columbia.edu/tag/0A4K)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -64,15 +68,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `i : Z ⟶ X`.  This is the companion of `AlgebraicGeometry.Space.mono_modulePushforward_map`,
 which is the injectivity half. -/
 theorem epi_modulePushforward_map (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) (hφ : Epi φ) :
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) (hφ : Epi φ) :
     Epi ((modulePushforward B S hS i).map φ) :=
   (preservesEpimorphisms_modulePushforward_of_isClosedImmersion B S hS i hi).preserves φ
 
 /-- The canonical comparison `coker(i_*φ) ⟶ i_*(coker φ)` for a closed immersion `i : Z ⟶ X` is
 an isomorphism: the direct image preserves the cokernel of `φ`. -/
 theorem isIso_cokernelComparison_modulePushforward_of_isClosedImmersion (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
-    IsIso (cokernelComparison (C := Modules.{u, u} B S hS Z.1 Z.2) φ
+    (hi : IsClosedImmersion B S hS
+        i.hom) {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
+    IsIso (cokernelComparison (C := Modules.{u, u} B S hS Z.obj Z.property) φ
       (modulePushforward B S hS i)) := by
   have h := preservesFiniteColimits_modulePushforward_of_isClosedImmersion B S hS i hi
   have h2 : PreservesColimitsOfShape WalkingParallelPair (modulePushforward B S hS i) :=
@@ -83,17 +88,18 @@ theorem isIso_cokernelComparison_modulePushforward_of_isClosedImmersion (i : Z �
 `φ : M ⟶ N` of `𝒪_Z`-modules the canonical comparison identifies `coker(i_*φ)` with
 `i_*(coker φ)`.  This is the form in which consumers use right exactness. -/
 def modulePushforwardCokernelIso (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ : M ⟶ N) :
-    cokernel (C := Modules.{u, u} B S hS X.1 X.2) ((modulePushforward B S hS i).map φ) ≅
-      (modulePushforward B S hS i).obj (cokernel (C := Modules.{u, u} B S hS Z.1 Z.2) φ) :=
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ : M ⟶ N) :
+    cokernel (C := Modules.{u, u} B S hS X.obj X.property) ((modulePushforward B S hS i).map φ) ≅
+      (modulePushforward B S hS i).obj (cokernel (C := Modules.{u, u} B S hS Z.obj Z.property) φ) :=
   have := isIso_cokernelComparison_modulePushforward_of_isClosedImmersion B S hS i hi φ
-  asIso (cokernelComparison (C := Modules.{u, u} B S hS Z.1 Z.2) φ (modulePushforward B S hS i))
+  asIso (cokernelComparison (C := Modules.{u, u} B S hS Z.obj Z.property) φ
+      (modulePushforward B S hS i))
 
 /-- **The direct image along a closed immersion carries a short exact sequence of `𝒪_Z`-modules
 to a short exact sequence of `𝒪_X`-modules**, the direct image being exact. -/
 theorem shortExact_map_modulePushforward_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (T : ShortComplex (Modules.{u, u} B S hS Z.1 Z.2)) (hT : T.ShortExact) :
+    (T : ShortComplex (Modules.{u, u} B S hS Z.obj Z.property)) (hT : T.ShortExact) :
     (T.map (modulePushforward B S hS i)).ShortExact := by
   have h2 : PreservesLimits (modulePushforward B S hS i) :=
     (modulePullbackAdjunction B S hS i).rightAdjoint_preservesLimits

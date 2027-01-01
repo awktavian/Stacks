@@ -313,7 +313,7 @@ public theorem affineLineCoordinate_map {T T' : (BigFppfOver B S hS)ᵒᵖ} (i :
     (f : (affineLineFunctor B S hS).obj T) :
     affineLineCoordinate B S hS T' ((affineLineFunctor B S hS).map i f) =
       ((BigFppfOver.toScheme B S hS).map i.unop).appTop (affineLineCoordinate B S hS T f) := by
-  show (((Over.post B.inclusion).map i.unop).left ≫ f.left).appTop _ = _
+  change (((Over.post B.inclusion).map i.unop).left ≫ f.left).appTop _ = _
   rw [Scheme.Hom.comp_appTop]
   rfl
 
@@ -339,7 +339,7 @@ private noncomputable def sectionsEquiv (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
     rw [← affineLineCoordinate_map]
     exact congrArg _ (NatTrans.naturality_apply ν i z)⟩
   invFun s :=
-    { app := fun T ↦ ↾fun z ↦ ofSection B S hS T (s.1 T z)
+    { app := fun T ↦ ↾fun z ↦ ofSection B S hS T (s.val T z)
       naturality := by
         intro T T' i
         refine ConcreteCategory.hom_ext _ _ fun z ↦ ?_
@@ -347,20 +347,20 @@ private noncomputable def sectionsEquiv (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
         refine affineLineCoordinate_injective B S hS T' ?_
         rw [affineLineCoordinate_ofSection, affineLineCoordinate_map,
           affineLineCoordinate_ofSection]
-        exact s.2 i z }
+        exact s.property i z }
   left_inv ν := by
     refine NatTrans.ext (funext fun T ↦ ConcreteCategory.hom_ext _ _ fun z ↦ ?_)
     exact ofSection_affineLineCoordinate B S hS T (ν.app T z)
   right_inv s := by
     refine Subtype.ext (funext fun T ↦ funext fun z ↦ ?_)
-    exact affineLineCoordinate_ofSection B S hS T (s.1 T z)
+    exact affineLineCoordinate_ofSection B S hS T (s.val T z)
 
 /-- Restriction of natural families of global sections along a containment of subfunctors. -/
 private def restrictSections {W U : Subfunctor X} (h : W ≤ U) :
     sectionsRing B S hS U.toFunctor →+* sectionsRing B S hS W.toFunctor where
-  toFun s := ⟨fun T z ↦ s.1 T ((Subfunctor.homOfLe h).app T z), by
+  toFun s := ⟨fun T z ↦ s.val T ((Subfunctor.homOfLe h).app T z), by
     intro T T' i z
-    exact s.2 i ((Subfunctor.homOfLe h).app T z)⟩
+    exact s.property i ((Subfunctor.homOfLe h).app T z)⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -556,8 +556,8 @@ theorem rationalFunctionsRing (hX : IsAlgebraicSpace B S hS X) :
     toDenseOpenLimit_toRationalMap B S hS
   have hsymm : ∀ (Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (s : sectionsRing B S hS Z)
       (T : (BigFppfOver B S hS)ᵒᵖ) (x : Z.obj T),
-      affineLineCoordinate B S hS T (((sectionsEquiv B S hS Z).symm s).app T x) = s.1 T x :=
-    fun Z s T x ↦ affineLineCoordinate_ofSection B S hS T (s.1 T x)
+      affineLineCoordinate B S hS T (((sectionsEquiv B S hS Z).symm s).app T x) = s.val T x :=
+    fun Z s T x ↦ affineLineCoordinate_ofSection B S hS T (s.val T x)
   refine ⟨R, fun U hU f g ↦ ?_, fun U hU ↦ ?_, fun U hU f ↦ ?_⟩
   · refine ⟨(sectionsEquiv B S hS U.toFunctor).symm
         (sectionsEquiv B S hS U.toFunctor f + sectionsEquiv B S hS U.toFunctor g),

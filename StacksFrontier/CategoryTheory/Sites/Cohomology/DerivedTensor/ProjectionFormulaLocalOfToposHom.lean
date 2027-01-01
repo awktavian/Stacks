@@ -54,7 +54,7 @@ attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance]
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -65,13 +65,18 @@ variable {X Y : RingedTopos.{u, u, u}}
   [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)]
   (f : RingedToposHom X Y)
 
+omit [Y.J.HasSheafCompose (forget RingCat.{u})]
+    [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The derived pullback along the localization of a ringed topos at a sheaf exists. Instance
 search does not find `hasLeftDerivedFunctor_pullbackOnHomotopy` at a localization morphism on
 its own. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_localizationMorphism (G : Y.Topos) :
-    (DerivedPullbackOfToposHom.pullbackOnHomotopy (Y.localizationMorphism G)).HasLeftDerivedFunctor
-      DerivedPullbackOfToposHom.quasiIsoTarget :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (Y.localizationMorphism G)
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_sheafLocalizationMorphism (G : Y.Topos) :
+    (DerivedPullbackOfToposHom.pullbackOnHomotopy
+      (Y.sheafLocalizationMorphism G)).HasLeftDerivedFunctor
+        DerivedPullbackOfToposHom.quasiIsoTarget :=
+  hasLeftDerivedFunctor_pullbackOnHomotopy (Y.sheafLocalizationMorphism G)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_sheafLocalizationMorphism
 
 /-- **Invertibility of Equation 21.50.0.1 is local on the target.** Let `G_k` be a family of
 sheaves on `𝒟` such that a morphism of `D(𝒪_𝒟)` is invertible as soon as its derived pullbacks
@@ -82,14 +87,15 @@ at `(E, K)` for every `E`. -/
 theorem isIso_projectionFormulaMap_of_localizations {ι : Type*} (G : ι → Y.Topos)
     (hcons : ∀ {A B : DerivedCategory (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))} (φ : A ⟶ B),
-      (∀ k, IsIso ((derivedPullback (Y.localizationMorphism (G k))).map φ)) → IsIso φ)
+      (∀ k, IsIso ((derivedPullback (Y.sheafLocalizationMorphism (G k))).map φ)) → IsIso φ)
     (hb : ∀ k E, IsIso (squareBaseChangeMap (RingedToposHom.localizedRingedToposSquare f (G k)) E))
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
     (hK : ∀ k, ∃ P : CochainComplex (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf (Y.localizedRingedTopos (G k)).O)) ℤ,
       IsStrictlyPerfect
           (Stacks.SheafOfModules.Tensor.ringSheaf (Y.localizedRingedTopos (G k)).O) P ∧
-        Nonempty ((derivedPullback (Y.localizationMorphism (G k))).obj K ≅ DerivedCategory.Q.obj P))
+        Nonempty ((derivedPullback (Y.sheafLocalizationMorphism (G k))).obj K ≅
+          DerivedCategory.Q.obj P))
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     IsIso (projectionFormulaMap f E K) := by
   refine hcons _ fun k => ?_

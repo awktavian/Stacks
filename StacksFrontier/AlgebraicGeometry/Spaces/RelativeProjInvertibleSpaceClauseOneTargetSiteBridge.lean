@@ -56,7 +56,8 @@ theorem targetSquare_of_site_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂
     {W₁ : BigFppfOver B₁ S₁ hS₁} {U₁ F₁ : AlgebraicSpaces B₁ S₁ hS₁}
     {p₁ : yonedaSpace B₁ S₁ hS₁ W₁ ⟶ U₁}
     {c₁ : (⟨yoneda.obj W₁, isAlgebraicSpace_yoneda B₁ S₁ hS₁ W₁⟩ : AlgebraicSpaces B₁ S₁ hS₁) ⟶ F₁}
-    {G₁ M₁ N₁ I₁ : Modules.{u, u} B₁ S₁ hS₁ U₁.1 U₁.2} {Z₁ Z₁' : Modules.{u, u} B₁ S₁ hS₁ F₁.1 F₁.2}
+    {G₁ M₁ N₁ I₁ : Modules.{u, u} B₁ S₁ hS₁ U₁.obj U₁.property}
+    {Z₁ Z₁' : Modules.{u, u} B₁ S₁ hS₁ F₁.obj F₁.property}
     {A₁ C₁ D₁ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₁ S₁ hS₁).obj W₁).ringCatSheaf).FullSubcategory}
     {e₁ : G₁ ⟶ M₁} {i₁ : M₁ ⟶ N₁}
@@ -76,7 +77,8 @@ theorem targetSquare_of_site_heq {B₁ B₂ : BigFppfSite.{u}} (hB : B₁ = B₂
     {W₂ : BigFppfOver B₂ S₂ hS₂} {U₂ F₂ : AlgebraicSpaces B₂ S₂ hS₂}
     {p₂ : yonedaSpace B₂ S₂ hS₂ W₂ ⟶ U₂}
     {c₂ : (⟨yoneda.obj W₂, isAlgebraicSpace_yoneda B₂ S₂ hS₂ W₂⟩ : AlgebraicSpaces B₂ S₂ hS₂) ⟶ F₂}
-    {G₂ M₂ N₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ U₂.1 U₂.2} {Z₂ Z₂' : Modules.{u, u} B₂ S₂ hS₂ F₂.1 F₂.2}
+    {G₂ M₂ N₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ U₂.obj U₂.property}
+    {Z₂ Z₂' : Modules.{u, u} B₂ S₂ hS₂ F₂.obj F₂.property}
     {A₂ C₂ D₂ : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B₂ S₂ hS₂).obj W₂).ringCatSheaf).FullSubcategory}
     {e₂ : G₂ ⟶ M₂} {i₂ : M₂ ⟶ N₂}

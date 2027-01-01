@@ -39,18 +39,20 @@ No declaration here carries a `stacks` attribute: these are steps of the proof o
 The derived categories are those of the standard model, fixed by `letI` inside the statements.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [-instance] SheafOfModules.hasBinBiprod
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -66,14 +68,14 @@ theorem
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hd : HasRelativeDimensionLE 1 B S hS f.hom) :
     letI := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
     StacksDraft.TorAmplitude.HasTorAmplitudeCanonical Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)
       ((representedAffineDerivedSections B S hS U).obj ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule X)))) 0 1 := by
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U))
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
@@ -105,15 +107,15 @@ theorem hasTorAmplitude_derivedModulePushforward_structureModule_of_hasRelativeD
     {X : AlgebraicSpaces B S hS} (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hd : HasRelativeDimensionLE 1 B S hS f.hom) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
-    Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
+    Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude.{u + 1, u, u, _}
       (smallEtaleDerivedTensorProduct B S hS ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
       ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj (structureModule X))) 0 1 := by
   let := HasDerivedCategory.standard (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤))
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
     (isAlgebraicSpace_yoneda B S hS U))
   let := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
@@ -135,14 +137,14 @@ theorem hasTorAmplitude_derivedModulePushforward_structureModule_of_hasRelativeD
 /-- **`Hⁱ(Rf_*𝒪_X ⊗^L K) = 0` for `i ≥ 2`** and every `𝒪_Y`-module `K`, for `f : X ⟶ Y` proper,
 flat, of finite presentation and of relative dimension at most one, with `Y` represented by an
 affine scheme. -/
-theorem isZero_homology_derivedTensor_derivedModulePushforward_structureModule_of_hasRelativeDimensionLE_one
+theorem isZero_homology_derivedTensor_pushforward_structureModule_of_hasRelativeDimensionLE_one
     (U : BigFppfOver B S hS) [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     {X : AlgebraicSpaces B S hS} (f : X ⟶ ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom) (hd : HasRelativeDimensionLE 1 B S hS f.hom)
     (K : Modules.{u, u} B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)) (i : ℤ)
     (hi : 2 ≤ i) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
     letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))
     letI := HasDerivedCategory.standard (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS

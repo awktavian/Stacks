@@ -228,14 +228,14 @@ conormal algebra's sections are computable — and the conclusion is
 the inverse image of the affine open `f⁻¹(V a)` of `Z` under the projection of a relative
 spectrum. -/
 theorem isClosedImmersion_normalConeMap {κ : Type*} (V : κ → Y.affineOpens)
-    (hV : ⨆ a, (V a).1 = ⊤) (haff : ∀ a, IsAffineOpen (f ⁻¹ᵁ (V a).1))
+    (hV : ⨆ a, (V a).val = ⊤) (haff : ∀ a, IsAffineOpen (f ⁻¹ᵁ (V a).val))
     (hsurj : ∀ (a : κ) (n : ℤ),
-      Function.Surjective (H.map n (f ⁻¹ᵁ (V a).1) (V a).1 le_rfl)) :
+      Function.Surjective (H.map n (f ⁻¹ᵁ (V a).val) (V a).val le_rfl)) :
     IsClosedImmersion (normalConeMap i i' f H) :=
   Stacks.RelativeSpec.isClosedImmersion_pairToHom (s := normalConeSituation i') _ V hV
     (fun a => Stacks.RelativeSpec.isAffineOpen_toBase_preimage (normalConeSituation i)
-      ⟨f ⁻¹ᵁ (V a).1, haff a⟩)
-    (fun a => surjective_normalConePushforwardHom_app i i' f H (V a).1 (haff a) (hsurj a))
+      ⟨f ⁻¹ᵁ (V a).val, haff a⟩)
+    (fun a => surjective_normalConePushforwardHom_app i i' f H (V a).val (haff a) (hsurj a))
 
 end Sections
 
@@ -253,18 +253,19 @@ section Nested
 variable {Z Y X : Scheme.{u}} (fZ : Z ⟶ Y) (g : Y ⟶ X)
   [IsClosedImmersion fZ] [IsClosedImmersion g]
 
+omit [IsClosedImmersion fZ] in
 /-- **On an affine chart `U` of `X` the `n`-th power of the ideal of `Z` in `X` surjects onto the
 `n`-th power of the ideal of `Z` in `Y`.** The ring map `Γ(X, U) ⟶ Γ(Y, g⁻¹U)` is surjective
 because `g` is a closed immersion, and it carries the one ideal onto the other because the two
 ideals are kernels of maps that compose; `Ideal.map_pow` passes to the powers. -/
-theorem exists_mem_chartIdealPow (U : X.affineOpens) (n : ℕ) (b : Γ(Y, g ⁻¹ᵁ U.1))
-    (hb : b ∈ chartIdeal fZ ⟨g ⁻¹ᵁ U.1, U.2.preimage g⟩ ^ n) :
-    ∃ a ∈ chartIdeal (fZ ≫ g) U ^ n, (g.app U.1).hom a = b := by
-  have hφ : Function.Surjective (g.app U.1).hom := Scheme.Hom.app_surjective g U.1 U.2
+theorem exists_mem_chartIdealPow (U : X.affineOpens) (n : ℕ) (b : Γ(Y, g ⁻¹ᵁ U.val))
+    (hb : b ∈ chartIdeal fZ ⟨g ⁻¹ᵁ U.val, U.property.preimage g⟩ ^ n) :
+    ∃ a ∈ chartIdeal (fZ ≫ g) U ^ n, (g.app U.val).hom a = b := by
+  have hφ : Function.Surjective (g.app U.val).hom := Scheme.Hom.app_surjective g U.val U.property
   have hker : chartIdeal (fZ ≫ g) U =
-      Ideal.comap (g.app U.1).hom (chartIdeal fZ ⟨g ⁻¹ᵁ U.1, U.2.preimage g⟩) := rfl
-  have hmap : Ideal.map (g.app U.1).hom (chartIdeal (fZ ≫ g) U ^ n) =
-      chartIdeal fZ ⟨g ⁻¹ᵁ U.1, U.2.preimage g⟩ ^ n := by
+      Ideal.comap (g.app U.val).hom (chartIdeal fZ ⟨g ⁻¹ᵁ U.val, U.property.preimage g⟩) := rfl
+  have hmap : Ideal.map (g.app U.val).hom (chartIdeal (fZ ≫ g) U ^ n) =
+      chartIdeal fZ ⟨g ⁻¹ᵁ U.val, U.property.preimage g⟩ ^ n := by
     rw [Ideal.map_pow, hker, Ideal.map_comap_of_surjective _ hφ]
   exact (Ideal.mem_map_iff_of_surjective _ hφ).1 (hmap ▸ hb)
 
@@ -281,17 +282,17 @@ element of the `n`-th power of the ideal of `Z` in the chart of `Y`; that elemen
 `Stacks.Conormal.ConormalAlgebraHom.IsCanonical` says the morphism carries the class of the lift
 to the class of the element. -/
 theorem surjective_nestedConormalHom_map_nat (U : X.affineOpens) (n : ℕ)
-    (hFU : fZ ⁻¹ᵁ (g ⁻¹ᵁ U.1) ≤ (𝟙 Z) ⁻¹ᵁ ((fZ ≫ g) ⁻¹ᵁ U.1)) :
+    (hFU : fZ ⁻¹ᵁ (g ⁻¹ᵁ U.val) ≤ (𝟙 Z) ⁻¹ᵁ ((fZ ≫ g) ⁻¹ᵁ U.val)) :
     Function.Surjective ((nestedConormalHom fZ g).map (n : ℤ)
-      (fZ ⁻¹ᵁ (g ⁻¹ᵁ U.1)) ((fZ ≫ g) ⁻¹ᵁ U.1) hFU) := by
+      (fZ ⁻¹ᵁ (g ⁻¹ᵁ U.val)) ((fZ ≫ g) ⁻¹ᵁ U.val) hFU) := by
   intro y
-  obtain ⟨b, hb⟩ := (conormalAlgebra fZ).localMap_surjective ⟨g ⁻¹ᵁ U.1, U.2.preimage g⟩
+  obtain ⟨b, hb⟩ := (conormalAlgebra fZ).localMap_surjective ⟨g ⁻¹ᵁ U.val, U.property.preimage g⟩
     (isClosedImmersion_resLE_self fZ _) n y
-  obtain ⟨a, ha, hab⟩ := exists_mem_chartIdealPow fZ g U n b.1 b.2
+  obtain ⟨a, ha, hab⟩ := exists_mem_chartIdealPow fZ g U n b.val b.property
   refine ⟨(conormalAlgebra (fZ ≫ g)).localMap U
     (isClosedImmersion_resLE_self (fZ ≫ g) _) n ⟨a, ha⟩, Eq.trans ?_ hb⟩
   refine (conormalAlgebraHom fZ (fZ ≫ g) (𝟙 Z) g (Category.id_comp _)).chart
-    ⟨g ⁻¹ᵁ U.1, U.2.preimage g⟩ U le_rfl (isClosedImmersion_resLE_self fZ _)
+    ⟨g ⁻¹ᵁ U.val, U.property.preimage g⟩ U le_rfl (isClosedImmersion_resLE_self fZ _)
     (isClosedImmersion_resLE_self (fZ ≫ g) _) hFU n ⟨a, ha⟩ b ?_
   rw [Stacks.RelativeSpec.map_homOfLE_self]
   exact hab.symm
@@ -300,12 +301,12 @@ theorem surjective_nestedConormalHom_map_nat (U : X.affineOpens) (n : ℕ)
 every degree.** In a negative degree the conormal algebra vanishes, so there is nothing to
 check. -/
 theorem surjective_nestedConormalHom_map (U : X.affineOpens) (n : ℤ)
-    (hFU : fZ ⁻¹ᵁ (g ⁻¹ᵁ U.1) ≤ (𝟙 Z) ⁻¹ᵁ ((fZ ≫ g) ⁻¹ᵁ U.1)) :
+    (hFU : fZ ⁻¹ᵁ (g ⁻¹ᵁ U.val) ≤ (𝟙 Z) ⁻¹ᵁ ((fZ ≫ g) ⁻¹ᵁ U.val)) :
     Function.Surjective ((nestedConormalHom fZ g).map n
-      (fZ ⁻¹ᵁ (g ⁻¹ᵁ U.1)) ((fZ ≫ g) ⁻¹ᵁ U.1) hFU) := by
+      (fZ ⁻¹ᵁ (g ⁻¹ᵁ U.val)) ((fZ ≫ g) ⁻¹ᵁ U.val) hFU) := by
   rcases lt_or_ge n 0 with hn | hn
   · have hsub := Stacks.subsingleton_of_isZero
-      ((conormalAlgebra fZ).negative_isZero n hn) (op (fZ ⁻¹ᵁ (g ⁻¹ᵁ U.1)))
+      ((conormalAlgebra fZ).negative_isZero n hn) (op (fZ ⁻¹ᵁ (g ⁻¹ᵁ U.val)))
     exact fun _ => ⟨0, Subsingleton.elim _ _⟩
   · lift n to ℕ using hn
     exact surjective_nestedConormalHom_map_nat fZ g U n hFU
@@ -322,9 +323,9 @@ theorem isClosedImmersion_normalConeMapOfSquare_comp :
     IsClosedImmersion
       (normalConeMapOfSquare fZ (fZ ≫ g) (𝟙 Z) g (Category.id_comp _)) :=
   isClosedImmersion_normalConeMap fZ (fZ ≫ g) (𝟙 Z) (nestedConormalHom fZ g)
-    (fun U : X.affineOpens => ⟨(fZ ≫ g) ⁻¹ᵁ U.1, (U.2.preimage g).preimage fZ⟩)
+    (fun U : X.affineOpens => ⟨(fZ ≫ g) ⁻¹ᵁ U.val, (U.property.preimage g).preimage fZ⟩)
     ((fZ ≫ g).iSup_preimage_eq_top (iSup_affineOpens_eq_top X))
-    (fun U => (U.2.preimage g).preimage fZ)
+    (fun U => (U.property.preimage g).preimage fZ)
     (fun U n => surjective_nestedConormalHom_map fZ g U n _)
 
 end Nested

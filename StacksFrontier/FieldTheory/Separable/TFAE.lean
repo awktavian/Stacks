@@ -9,8 +9,8 @@ public import StacksFrontier.RingTheory.GeometricallyReduced.TensorProduct
 /-!
 # Separability of a field extension: the `p`-th power criteria
 
-Proof of `Algebra.isSeparableExtension_tfae`: for a field `k` of exponential characteristic `p` and
-a field extension `K/k`, separability of `K/k` in the sense of [Stacks 030O], the criterion that
+Proof of `Algebra.isTranscendentalSeparable_tfae`: for a field `k` of exponential characteristic `p`
+and a field extension `K/k`, separability of `K/k` in the sense of [Stacks 030O], the criterion that
 raising to the `p`-th power carry every `k`-linearly independent subset of `K` to a `k`-linearly
 independent subset, reducedness of `K ⊗[k] k^{1/p}` and geometric reducedness of `K` over `k` are
 all equivalent.
@@ -93,14 +93,14 @@ geometrically reduced over `k`. -/
 public theorem solution (k K : Type*) [Field k] [Field K] [Algebra k K]
     (p : ℕ) [ExpChar k p] :
     List.TFAE
-      [Algebra.IsSeparableExtension k K,
+      [Algebra.IsTranscendentalSeparable k K,
         ∀ s : Set K, LinearIndepOn k _root_.id s → LinearIndepOn k (· ^ p) s,
         IsReduced (K ⊗[k] AdjoinPthRoots k),
         Algebra.IsGeometricallyReduced k K] := by
-  tfae_have 1 → 4 := fun _ ↦ isGeometricallyReduced_of_isSeparableExtension k K
+  tfae_have 1 → 4 := fun _ ↦ isGeometricallyReduced_of_isTranscendentalSeparable k K
   tfae_have 4 → 3 := fun _ ↦ isReduced_tensorProduct_adjoinPthRoots k K
   tfae_have 3 → 2 := fun h _ hs ↦ linearIndepOn_pow_of_isReduced p h hs
-  tfae_have 2 → 1 := fun H ↦ isSeparableExtension_of_forall_linearIndepOn_pow p H
+  tfae_have 2 → 1 := fun H ↦ isTranscendentalSeparable_of_forall_linearIndepOn_pow p H
   tfae_finish
 
 end Stacks.Separable.PthPowerCriteria
@@ -122,7 +122,7 @@ characteristic, which is `k^{1/p}` transported along its own Frobenius isomorphi
 
 ## Main results
 
-* `Algebra.isSeparableExtension_tfae`: separability of `K/k`, the `p`-th power criterion for
+* `Algebra.isTranscendentalSeparable_tfae`: separability of `K/k`, the `p`-th power criterion for
   `k`-linear independence, reducedness of `K ⊗_k k^{1/p}`, and geometric reducedness of `K` over
   `k` are equivalent.
 
@@ -149,7 +149,7 @@ applies without first extracting a finite subset. `LinearIndepOn k id s` is Math
 powers of elements of `s` is `k`-linearly independent", the family being indexed by `s`, so that it
 also records that distinct elements of `s` have distinct `p`-th powers.
 
-Separability of a not necessarily algebraic extension is `Algebra.IsSeparableExtension` of Tag
+Separability of a not necessarily algebraic extension is `Algebra.IsTranscendentalSeparable` of Tag
 030O. Mathlib's `Algebra.IsSeparable` is separability of an *algebraic* extension, strictly
 stronger here — `k(x)/k` is separable but not algebraic — and is not the source's condition (1).
 
@@ -191,10 +191,10 @@ subset `s` of `K` the set of `p`-th powers of elements of `s` is `k`-linearly in
 @[stacks 030W "Stated for the exponential characteristic, so that characteristic zero is the case
   `p = 1`, where all four conditions hold; the source assumes `p > 0`. Condition (2) quantifies over
   arbitrary, not just finite, linearly independent subsets. See the module docstring."]
-public theorem Algebra.isSeparableExtension_tfae (k K : Type*) [Field k] [Field K] [Algebra k K]
-    (p : ℕ) [ExpChar k p] :
+public theorem Algebra.isTranscendentalSeparable_tfae (k K : Type*) [Field k] [Field K]
+    [Algebra k K] (p : ℕ) [ExpChar k p] :
     List.TFAE
-      [Algebra.IsSeparableExtension k K,
+      [Algebra.IsTranscendentalSeparable k K,
         ∀ s : Set K, LinearIndepOn k _root_.id s → LinearIndepOn k (· ^ p) s,
         IsReduced (K ⊗[k] AdjoinPthRoots k),
         Algebra.IsGeometricallyReduced k K] := by apply Stacks.Separable.PthPowerCriteria.solution

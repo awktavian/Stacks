@@ -81,7 +81,7 @@ category of Stacks 085U, so any two blowups of `X` in `Z` are isomorphic over `X
 `AlgebraicGeometry.Space.IsBlowupAlong.exists_iso`; properness is invariant under precomposition
 with an isomorphism because `AlgebraicGeometry.Space.properProperty` is stable under base change,
 hence respects isomorphisms. -/
-theorem isProper_of_isBlowupAlong_of_exists_isProper (Z : ClosedSubspaces B S hS X.1)
+theorem isProper_of_isBlowupAlong_of_exists_isProper (Z : ClosedSubspaces B S hS X.obj)
     (b : X' ⟶ X) (hb : IsBlowupAlong B S hS Z b)
     (hsome : ∃ (X'' : AlgebraicSpaces B S hS) (b'' : X'' ⟶ X),
       IsBlowupAlong B S hS Z b'' ∧ IsProper B S hS b''.hom) :
@@ -109,7 +109,7 @@ Stacks 085Q (`AlgebraicGeometry.Space.blowUpAlong'`), its universal property, St
 (`AlgebraicGeometry.Space.exists_iso_proj_reesGrading_affineChart`) already take.  No part of
 any tag's statement enters it.  At a finitely presented centre it always holds, by
 `AlgebraicGeometry.Space.hasReesProjChartInSite_of_isFinitePresentation`. -/
-abbrev HasReesProjChartInSite (Z : ClosedSubspaces B S hS X.1) : Prop :=
+abbrev HasReesProjChartInSite (Z : ClosedSubspaces B S hS X.obj) : Prop :=
   ∃ (V : BigFppfOver B S hS) (a : schemeSpace V ⟶ X),
     IsEtale B S hS a.hom ∧ IsSurjective B S hS a.hom ∧
     B.Contains (reesChartSituation (centreIdeal (preimageClosedSubspace a Z))
@@ -129,9 +129,9 @@ relative `Proj`s which the construction of Stacks 085Q forms from the self-prese
 lie in the site by `AlgebraicGeometry.Space.contains_reesProj_of_isFinitePresentation`: the
 ideal they blow up is finitely generated over every affine open, so the blowup is proper, hence
 quasi-compact and locally of finite type, over a scheme of the site. -/
-theorem hasReesProjChartInSite_of_isFinitePresentation (Z : ClosedSubspaces B S hS X.1)
-    (hfp : IsFinitePresentation B S hS Z.1.ι) : HasReesProjChartInSite B S hS Z := by
-  let P := presentationOfIsAlgebraicSpace B S hS X.1 X.2
+theorem hasReesProjChartInSite_of_isFinitePresentation (Z : ClosedSubspaces B S hS X.obj)
+    (hfp : IsFinitePresentation B S hS Z.val.ι) : HasReesProjChartInSite B S hS Z := by
+  let P := presentationOfIsAlgebraicSpace B S hS X.obj X.property
   let a : schemeSpace P.U ⟶ X := ObjectProperty.homMk P.toSpace
   obtain ⟨hcU, hcR, hcRR⟩ := contains_reesProj_of_isFinitePresentation
     (preimageClosedSubspace a Z) (isFinitePresentation_ι_preimage a Z hfp)
@@ -150,8 +150,8 @@ surjective and étale; the inverse image of a finitely presented closed subspace
 finitely presented by `AlgebraicGeometry.Space.isFinitePresentation_ι_preimage` (Stacks 083Q),
 and the ideal the criterion produces is the Rees chart ideal by
 `AlgebraicGeometry.Space.ker_rep_snd_eq_reesChartIdeal`. -/
-theorem fg_ideal_reesChartIdeal_preimage (Z : ClosedSubspaces B S hS X.1)
-    (hfp : IsFinitePresentation B S hS Z.1.ι) (V : BigFppfOver B S hS)
+theorem fg_ideal_reesChartIdeal_preimage (Z : ClosedSubspaces B S hS X.obj)
+    (hfp : IsFinitePresentation B S hS Z.val.ι) (V : BigFppfOver B S hS)
     (a : schemeSpace V ⟶ X)
     (A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens) :
     ((reesChartIdeal (centreIdeal (preimageClosedSubspace a Z))
@@ -159,9 +159,9 @@ theorem fg_ideal_reesChartIdeal_preimage (Z : ClosedSubspaces B S hS X.1)
   rw [← ker_rep_snd_eq_reesChartIdeal B S hS (schemeSpace V) (preimageClosedSubspace a Z)
     (selfPresentation B S hS V)]
   refine (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
-    (Z := ⟨(preimageClosedSubspace a Z).1.toFunctor, (preimageClosedSubspace a Z).2.1⟩)
-    (X := schemeSpace V) (ObjectProperty.homMk (preimageClosedSubspace a Z).1.ι)
-    (preimageClosedSubspace a Z).2.2 (selfPresentation B S hS V).etale
+    (Z := ⟨(preimageClosedSubspace a Z).val.toFunctor, (preimageClosedSubspace a Z).property.1⟩)
+    (X := schemeSpace V) (ObjectProperty.homMk (preimageClosedSubspace a Z).val.ι)
+    (preimageClosedSubspace a Z).property.2 (selfPresentation B S hS V).etale
     (selfPresentation B S hS V).surjective).mp ?_ A
   exact isFinitePresentation_ι_preimage a Z hfp
 
@@ -188,9 +188,9 @@ gives properness of its Yoneda image, `AlgebraicGeometry.Space.isProper_yoneda_m
 properness is invariant under precomposition with an isomorphism.
 
 `hsite` supplies the chart; see `AlgebraicGeometry.Space.HasReesProjChartInSite`. -/
-theorem isProper_of_isBlowupAlong_of_hasReesProjChartInSite (Z : ClosedSubspaces B S hS X.1)
+theorem isProper_of_isBlowupAlong_of_hasReesProjChartInSite (Z : ClosedSubspaces B S hS X.obj)
     (b : X' ⟶ X)
-    (hfp : IsFinitePresentation B S hS Z.1.ι)
+    (hfp : IsFinitePresentation B S hS Z.val.ι)
     (hsite : HasReesProjChartInSite B S hS Z)
     (hb : IsBlowupAlong B S hS Z b) :
     IsProper B S hS b.hom := by
@@ -218,7 +218,7 @@ theorem isProper_of_isBlowupAlong_of_hasReesProjChartInSite (Z : ClosedSubspaces
     (isProper_yoneda_map B S hS
       (reesProjChartHom (centreIdeal (preimageClosedSubspace a Z))
         (isCartesianOnAffineCharts_centreIdeal _) (selfPresentation B S hS V) hcU) hscheme) he
-  refine ((isProper_tfae B S hS X'.2 X.2 b.hom).out 4 1).mp ?_
+  refine ((isProper_tfae B S hS X'.property X.property b.hom).out 4 1).mp ?_
   exact ⟨V, a.hom, hasurj, ha, h⟩
 
 /-- **Stacks 085Z.**  Let `X` be an algebraic space over a scheme `S` and let `Z ⊆ X` be a
@@ -241,8 +241,8 @@ construction of blowups of algebraic spaces (Stacks 085Q) and its chart descript
 closed immersion is of finite presentation (equivalently, whose quasi-coherent ideal sheaf is of \
 finite type) is a proper morphism, at the source's hypotheses: the relative Proj charts the \
 proof reads are shown to lie in the site by hasReesProjChartInSite_of_isFinitePresentation"]
-theorem isProper_of_isBlowupAlong_of_isFinitePresentation (Z : ClosedSubspaces B S hS X.1)
-    (b : X' ⟶ X) (hfp : IsFinitePresentation B S hS Z.1.ι) (hb : IsBlowupAlong B S hS Z b) :
+theorem isProper_of_isBlowupAlong_of_isFinitePresentation (Z : ClosedSubspaces B S hS X.obj)
+    (b : X' ⟶ X) (hfp : IsFinitePresentation B S hS Z.val.ι) (hb : IsBlowupAlong B S hS Z b) :
     IsProper B S hS b.hom :=
   isProper_of_isBlowupAlong_of_hasReesProjChartInSite B S hS Z b hfp
     (hasReesProjChartInSite_of_isFinitePresentation B S hS Z hfp) hb
@@ -255,8 +255,8 @@ The side condition `hsite` is the one of
 `AlgebraicGeometry.Space.isProper_of_isBlowupAlong_of_hasReesProjChartInSite`,
 quantified over the possible centres because admissibility leaves the centre existentially
 bound. -/
-theorem isProper_of_isAdmissibleBlowup_of_hasReesProjChartInSite (U : OpenSubspaces B S hS X.1)
-    (b : X' ⟶ X) (hsite : ∀ Z : ClosedSubspaces B S hS X.1, HasReesProjChartInSite B S hS Z)
+theorem isProper_of_isAdmissibleBlowup_of_hasReesProjChartInSite (U : OpenSubspaces B S hS X.obj)
+    (b : X' ⟶ X) (hsite : ∀ Z : ClosedSubspaces B S hS X.obj, HasReesProjChartInSite B S hS Z)
     (hb : IsAdmissibleBlowup B S hS U b) :
     IsProper B S hS b.hom := by
   obtain ⟨Z, hfp, -, hbl⟩ := hb
@@ -265,7 +265,7 @@ theorem isProper_of_isAdmissibleBlowup_of_hasReesProjChartInSite (U : OpenSubspa
 /-- **A `U`-admissible blowup is proper.**  A `U`-admissible blowup of Stacks 086B is a blowup
 of `X` in a closed subspace whose closed immersion is of finite presentation, so it is proper by
 Stacks 085Z, `AlgebraicGeometry.Space.isProper_of_isBlowupAlong_of_isFinitePresentation`. -/
-theorem IsAdmissibleBlowup.isProper {U : OpenSubspaces B S hS X.1} {b : X' ⟶ X}
+theorem IsAdmissibleBlowup.isProper {U : OpenSubspaces B S hS X.obj} {b : X' ⟶ X}
     (hb : IsAdmissibleBlowup B S hS U b) : IsProper B S hS b.hom := by
   obtain ⟨Z, hfp, -, hbl⟩ := hb
   exact isProper_of_isBlowupAlong_of_isFinitePresentation B S hS Z b hfp hbl

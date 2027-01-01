@@ -25,15 +25,15 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X U : AlgebraicSpaces B S hS} (u : U ⟶ X) (E : Modules.{u, u} B S hS X.1 X.2)
-  (hE : E.IsQuasicoherentOnSite) (d : ChartDiagram B S hS U.1 X.1 u.hom)
+  {X U : AlgebraicSpaces B S hS} (u : U ⟶ X) (E : Modules.{u, u} B S hS X.obj X.property)
+  (hE : E.IsQuasicoherentOnSite) (d : ChartDiagram B S hS U.obj X.obj u.hom)
   (w : representedSpaceMap B S hS d.g ≫ chartToSpace B S hS X d.V =
     chartToSpace B S hS U d.U ≫ u)
 
 /-- **θ of the value of `φ` on a chart section of an inverse image**: the reading of `φ` applied
 to the comparison of readings of the pulled-back reading of the section. -/
 theorem chartSectionsReadingEquiv_map_modulePullbackChartSection
-    {O' : Modules.{u, u} B S hS U.1 U.2} (φ : (modulePullback B S hS u).obj E ⟶ O')
+    {O' : Modules.{u, u} B S hS U.obj U.property} (φ : (modulePullback B S hS u).obj E ⟶ O')
     (x : E.val.obj (op d.V)) :
     chartSectionsReadingEquiv O' d.U
         (φ.val.app (op d.U) (modulePullbackChartSection B S hS u E d x)) =

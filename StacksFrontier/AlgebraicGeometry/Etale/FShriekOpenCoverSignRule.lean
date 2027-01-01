@@ -196,13 +196,13 @@ public theorem ι_comp_sheafFiber_cechComplexObj_d (s : GeometricPoint Y.obj)
         ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).obj
           ((openShriekPushforward.{u, v} B
-            (openSchemeι B (coverOpen B U fun k => (q k).1)) f).obj F))
+            (openSchemeι B (coverOpen B U fun k => (q k).val)) f).obj F))
     (hc : ∀ (n : ℕ) (x : GeometricFiberPoint B f s)
         (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x),
       c n x q ≫ ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).map
           ((openCovarianceShriekMap.{u, v} B
-            (openSchemeι B (coverOpen B U fun k => (q k).1)) f).app F) = δ x)
+            (openSchemeι B (coverOpen B U fun k => (q k).val)) f).app F) = δ x)
     (he : ∀ (n : ℕ) (x : GeometricFiberPoint B f s)
         (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x),
       Sigma.ι (fun t : Σ x : GeometricFiberPoint B f s,
@@ -210,7 +210,7 @@ public theorem ι_comp_sheafFiber_cechComplexObj_d (s : GeometricPoint Y.obj)
           fiberPointStalk.{u, v} B f s F t.1) ⟨x, q⟩ ≫ (e n).hom =
         c n x q ≫ ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).map
-          (cechObjTermι.{u, v} B f U F n fun k => (q k).1))
+          (cechObjTermι.{u, v} B f U F n fun k => (q k).val))
     (n : ℕ) (t : Σ x : GeometricFiberPoint B f s,
       Fin (n + 1) → fiberPointCoverIndex.{u, v} B f U s x) :
     Sigma.ι (fun t : Σ x : GeometricFiberPoint B f s,
@@ -228,15 +228,15 @@ public theorem ι_comp_sheafFiber_cechComplexObj_d (s : GeometricPoint Y.obj)
       (q : Fin (m + 1) → fiberPointCoverIndex.{u, v} B f U s x) (g : Fin (p + 1) → Fin (m + 1)),
       c (m + 1) x q ≫ ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).map
-          ((shriekLE.{u, v} B f (coverOpen_le_comp B U (fun k => (q k).1) g)).app F) =
+          ((shriekLE.{u, v} B f (coverOpen_le_comp B U (fun k => (q k).val) g)).app F) =
         c (p + 1) x (q ∘ g) := by
     intro m p x q g
     have hmono := mono_sheafFiber_openCovarianceShriekMap_app.{u, v} B
-      (openSchemeι B (coverOpen B U ((fun k => (q k).1) ∘ g))) f F s
+      (openSchemeι B (coverOpen B U ((fun k => (q k).val) ∘ g))) f F s
     refine (cancel_mono (((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
       (A := AddCommGrpCat.{max (u + 1) v})).map
         ((openCovarianceShriekMap.{u, v} B
-          (openSchemeι B (coverOpen B U ((fun k => (q k).1) ∘ g))) f).app F))).1 ?_
+          (openSchemeι B (coverOpen B U ((fun k => (q k).val) ∘ g))) f).app F))).1 ?_
     rw [Category.assoc, ← Functor.map_comp, ← NatTrans.comp_app,
       shriekLE_comp_openCovarianceShriekMap]
     exact (hc _ x _).trans (hc _ x _).symm
@@ -281,13 +281,13 @@ public theorem cechComplexObj_acyclic_of_stalkCoefficients (hU : (⨆ i, U i) = 
         ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).obj
           ((openShriekPushforward.{u, v} B
-            (openSchemeι B (coverOpen B U fun k => (q k).1)) f).obj F))
+            (openSchemeι B (coverOpen B U fun k => (q k).val)) f).obj F))
     (hc : ∀ (s : GeometricPoint Y.obj) (n : ℕ) (x : GeometricFiberPoint B f s)
         (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x),
       c s n x q ≫ ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).map
           ((openCovarianceShriekMap.{u, v} B
-            (openSchemeι B (coverOpen B U fun k => (q k).1)) f).app F) = δ s x)
+            (openSchemeι B (coverOpen B U fun k => (q k).val)) f).app F) = δ s x)
     (he : ∀ (s : GeometricPoint Y.obj) (n : ℕ) (x : GeometricFiberPoint B f s)
         (q : Fin n → fiberPointCoverIndex.{u, v} B f U s x),
       Sigma.ι (fun t : Σ x : GeometricFiberPoint B f s,
@@ -295,7 +295,7 @@ public theorem cechComplexObj_acyclic_of_stalkCoefficients (hU : (⨆ i, U i) = 
           fiberPointStalk.{u, v} B f s F t.1) ⟨x, q⟩ ≫ (e s n).hom =
         c s n x q ≫ ((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).map
-          (cechObjTermι.{u, v} B f U F n fun k => (q k).1)) :
+          (cechObjTermι.{u, v} B f U F n fun k => (q k).val)) :
     (cechComplexObj.{u, v} B f U F).Acyclic :=
   cechComplexObj_acyclic_of_stalkDecomposition.{u, v} B f U hU F e fun s n t =>
     ι_comp_sheafFiber_cechComplexObj_d.{u, v} B f U s F (e s) (δ s) (c s) (hc s) (he s) n t

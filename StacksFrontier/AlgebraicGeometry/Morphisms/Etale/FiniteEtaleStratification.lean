@@ -204,11 +204,11 @@ private theorem exists_finite_openCover_separated_restrictions
   let e := Scheme.OpenCover.fromAffineRefinement C
   refine ⟨𝒰, inferInstance, ?_, ?_⟩
   · intro i
-    let l := B.idx i.1
-    show IsAffine (B.X l)
+    let l := B.idx i.val
+    change IsAffine (B.X l)
     exact Scheme.isAffine_affineOpenCover _ A l
   · intro i
-    let l := B.idx i.1
+    let l := B.idx i.val
     let j : V.I₀ := e.s₀ l
     let h : B.X l ⟶ V.X j := e.h₀ l ≫ V.pullbackHom f j
     have hfactor : h ≫ V.f j = 𝒰.f i ≫ f := by
@@ -264,7 +264,7 @@ private theorem exists_common_intersection_immersion
     (j : ∀ i, Y i ⟶ X) (hj : ∀ i, IsImmersion (j i))
     (hrange : ∀ i, Set.range (j i).base = T i) (I : Finset ι) :
     ∃ (Z : Scheme.{u}) (k : Z ⟶ X), IsImmersion k ∧
-      Set.range k.base = Set.iInter (fun i : {i // i ∈ I} => T i.1) ∧
+      Set.range k.base = Set.iInter (fun i : {i // i ∈ I} => T i.val) ∧
       ∀ i, i ∈ I → ∃ h : Z ⟶ Y i, h ≫ j i = k := by
   classical
   induction I using Finset.induction_on with
@@ -278,20 +278,20 @@ private theorem exists_common_intersection_immersion
       let Z' := pullback k (j a)
       let k' : Z' ⟶ X := pullback.fst k (j a) ≫ k
       refine ⟨Z', k', inferInstance, ?_, ?_⟩
-      · show Set.range (pullback.fst k (j a) ≫ k).base = _
+      · change Set.range (pullback.fst k (j a) ≫ k).base = _
         rw [Scheme.Pullback.range_fst_comp, hr, hrange a]
         ext x
         simp only [Set.mem_inter_iff, Set.mem_iInter]
         constructor
         · rintro ⟨hxI, hxa⟩ i
-          rcases Finset.mem_insert.mp i.2 with hia | hi
+          rcases Finset.mem_insert.mp i.property with hia | hi
           · rw [hia]
             exact hxa
-          · exact hxI ⟨i.1, hi⟩
+          · exact hxI ⟨i.val, hi⟩
         · intro hx
           refine ⟨?_, hx ⟨a, Finset.mem_insert_self ..⟩⟩
           intro i
-          exact hx ⟨i.1, Finset.mem_insert_of_mem i.2⟩
+          exact hx ⟨i.val, Finset.mem_insert_of_mem i.property⟩
       · intro i hi
         by_cases hia : i = a
         · subst i
@@ -436,30 +436,30 @@ private lemma separated_of_pairwise_finite
       (pullback.fst k (((𝒰.f i).opensRange ⊓ (𝒰.f j).opensRange).ι ≫ f))) :
     IsSeparated (pullback.fst k f) := by
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top
-    (P := @IsSeparated) (fun W : T.affineOpens => W.1) (iSup_affineOpens_eq_top T)]
+    (P := @IsSeparated) (fun W : T.affineOpens => W.val) (iSup_affineOpens_eq_top T)]
   intro W
-  let kW := W.1.ι ≫ k
+  let kW := W.val.ι ≫ k
   have hfiniteW (i j : 𝒰.I₀) : IsFinite
       (pullback.fst kW (((𝒰.f i).opensRange ⊓ (𝒰.f j).opensRange).ι ≫ f)) := by
     let g := ((𝒰.f i).opensRange ⊓ (𝒰.f j).opensRange).ι ≫ f
     have : IsFinite (pullback.fst k g) := hfinite i j
-    exact isFinite_pullback_comp g k W.1.ι
+    exact isFinite_pullback_comp g k W.val.ι
   have hsep : IsSeparated (pullback.fst kW f) :=
     separated_of_pairwise_finite_affineTarget f kW 𝒰 hfiniteW
   let p := pullback.fst k f
   let q := pullback.snd k f
-  let e₁ : Arrow.mk (pullback.snd p W.1.ι) ≅ Arrow.mk (pullback.fst W.1.ι p) :=
-    Arrow.isoMk (pullbackSymmetry p W.1.ι) (Iso.refl _) (pullbackSymmetry_hom_comp_fst _ _)
-  have H : IsPullback (pullback.fst W.1.ι p) (pullback.snd W.1.ι p ≫ q) kW f :=
-    (IsPullback.of_hasPullback W.1.ι p).paste_vert (IsPullback.of_hasPullback k f)
-  let e₂ : Arrow.mk (pullback.fst W.1.ι p) ≅ Arrow.mk (pullback.fst kW f) :=
+  let e₁ : Arrow.mk (pullback.snd p W.val.ι) ≅ Arrow.mk (pullback.fst W.val.ι p) :=
+    Arrow.isoMk (pullbackSymmetry p W.val.ι) (Iso.refl _) (pullbackSymmetry_hom_comp_fst _ _)
+  have H : IsPullback (pullback.fst W.val.ι p) (pullback.snd W.val.ι p ≫ q) kW f :=
+    (IsPullback.of_hasPullback W.val.ι p).paste_vert (IsPullback.of_hasPullback k f)
+  let e₂ : Arrow.mk (pullback.fst W.val.ι p) ≅ Arrow.mk (pullback.fst kW f) :=
     Arrow.isoMk H.isoPullback (Iso.refl _) H.isoPullback_hom_fst
-  let e₃ := morphismRestrictOpensRange p W.1.ι
-  have hEq : W.1.ι.opensRange = W.1 := by
+  let e₃ := morphismRestrictOpensRange p W.val.ι
+  have hEq : W.val.ι.opensRange = W.val := by
     ext x
     simp
   let e₄ := morphismRestrictEq p hEq
-  have hlocalRange : IsSeparated (p ∣_ W.1.ι.opensRange) :=
+  have hlocalRange : IsSeparated (p ∣_ W.val.ι.opensRange) :=
     (MorphismProperty.arrow_mk_iso_iff (P := @IsSeparated)
       (e₃.trans (e₁.trans e₂))).mpr hsep
   exact (MorphismProperty.arrow_mk_iso_iff (P := @IsSeparated) e₄).mp hlocalRange
@@ -491,12 +491,12 @@ private theorem exists_pairwise_finite_partition
       CompactSpace (W a).toScheme ∧ QuasiSeparatedSpace (W a).toScheme ∧
         IsSeparated (g a) ∧ Etale (g a) := by
     have : CompactSpace (W a).toScheme := isCompact_iff_compactSpace.mp <|
-      QuasiSeparatedSpace.inter_isCompact _ _ (𝒰.f a.1).opensRange.2
-        (hcompactRange a.1) (𝒰.f a.2).opensRange.2 (hcompactRange a.2)
+      QuasiSeparatedSpace.inter_isCompact _ _ (𝒰.f a.1).opensRange.is_open'
+        (hcompactRange a.1) (𝒰.f a.2).opensRange.is_open' (hcompactRange a.2)
     have : QuasiSeparatedSpace (W a).toScheme := quasiSeparatedSpace_of_quasiSeparated (W a).ι
     have hrange : Set.range ((W a).ι).base ⊆ Set.range (𝒰.f a.1).base := by
       rintro y ⟨w, rfl⟩
-      exact Scheme.Hom.mem_opensRange.mp w.2.1
+      exact Scheme.Hom.mem_opensRange.mp w.property.1
     let h : (W a).toScheme ⟶ 𝒰.X a.1 := IsOpenImmersion.lift (𝒰.f a.1) (W a).ι hrange
     have hfac : h ≫ 𝒰.f a.1 = (W a).ι := IsOpenImmersion.lift_fac _ _ _
     have hg : g a = h ≫ (𝒰.f a.1 ≫ f) := by

@@ -88,6 +88,8 @@ small Zariski site, which are the same presheaf only up to unfolding `TopCat.She
 * [Stacks Project, Tag 08PN](https://stacks.math.columbia.edu/tag/08PN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Scheme.Hom.additive_sectionsOver
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace AlgebraicGeometry Opposite Simplicial

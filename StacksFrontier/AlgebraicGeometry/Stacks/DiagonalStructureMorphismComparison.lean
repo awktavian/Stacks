@@ -212,20 +212,20 @@ no representability witness is needed; it is the form in which the separation ax
 theorem relativeProperty_diagonal_iff_relativeDiagonal_structureMorphism
     (P : MorphismProperty (AlgebraicSpaces B S hS)) :
     (∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (CatFiberedInGroupoids.product 𝒳.val 𝒳.val).val.obj)
       (_hy : y ⋙ (CatFiberedInGroupoids.product 𝒳.val 𝒳.val).val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (CatFiberedInGroupoids.product 𝒳.val 𝒳.val).val.p y
             (CatFiberedInGroupoids.homFunctor (diagonal.{u, u, u + 1} B S hS 𝒳.val)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) ↔
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) ↔
       ∀ (U : BigFppfOver B S hS)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (y : BigFppfOver B U.left.obj U.left.property ⥤
           (twoFibreProduct B S hS (schemeStack.{u, w} B S hS (Over.mk (𝟙 (B.obj hS)))).val
             𝒳.val 𝒳.val (structureMorphism.{u, w} B S hS 𝒳).hom.hom
             (structureMorphism.{u, w} B S hS 𝒳).hom.hom).val.obj)
@@ -233,8 +233,8 @@ theorem relativeProperty_diagonal_iff_relativeDiagonal_structureMorphism
             (schemeStack.{u, w} B S hS (Over.mk (𝟙 (B.obj hS)))).val
             𝒳.val 𝒳.val (structureMorphism.{u, w} B S hS 𝒳).hom.hom
             (structureMorphism.{u, w} B S hS 𝒳).hom.hom).val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
           Nonempty (StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
               (twoFibreProduct B S hS
@@ -247,7 +247,7 @@ theorem relativeProperty_diagonal_iff_relativeDiagonal_structureMorphism
                   (structureMorphism.{u, w} B S hS 𝒳).hom)))
             (presheafOfCategories (F ⋙ typeToCat)).p) →
           P (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
   ⟨relativeProperty_of_equivalences_symm B S hS P
       (diagonal.{u, u, u + 1} B S hS 𝒳.val).hom
       (relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val

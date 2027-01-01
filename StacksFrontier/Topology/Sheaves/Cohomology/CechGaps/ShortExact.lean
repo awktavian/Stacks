@@ -1,6 +1,8 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.ShortComplex.ExactFunctor
 public import StacksFrontier.AlgebraicGeometry.AffineVanishing.Basic
 public import StacksFrontier.Topology.Sheaves.Cohomology.CechGaps.Decode
 public import StacksFrontier.AlgebraicGeometry.SectionsExact.Basic

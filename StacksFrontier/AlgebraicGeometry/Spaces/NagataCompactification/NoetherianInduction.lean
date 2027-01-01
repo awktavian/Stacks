@@ -57,10 +57,10 @@ theorem exists_maximal_isOpenSubspace_hasCompactification (hZ : B.Contains (⊤_
   let e := openSubspacesOrderIso B S hS X hX
   let s : Set (Opens (points B S hS X)) :=
     {V | ∃ W : {G : Subfunctor X // IsOpenSubspace B S hS G},
-      e W = V ∧ U₀ ≤ W.1 ∧ HasCompactification B S hS (W.1.ι ≫ f)}
+      e W = V ∧ U₀ ≤ W.val ∧ HasCompactification B S hS (W.val.ι ≫ f)}
   obtain ⟨V, ⟨W, rfl, hW₀, hWf⟩, hmax⟩ := (wellFounded_gt (α := Opens (points B S hS X))).has_min
     s ⟨e ⟨U₀, hU₀⟩, ⟨U₀, hU₀⟩, rfl, le_rfl, hU₀f⟩
-  exact ⟨W.1, W.2, hW₀, hWf, fun W' hW' hlt hW'f => hmax (e ⟨W', hW'⟩)
+  exact ⟨W.val, W.property, hW₀, hWf, fun W' hW' hlt hW'f => hmax (e ⟨W', hW'⟩)
     ⟨⟨W', hW'⟩, rfl, hW₀.trans hlt.le, hW'f⟩ (e.strictMono (show W < ⟨W', hW'⟩ from hlt))⟩
 
 end AlgebraicGeometry.Space

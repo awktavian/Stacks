@@ -97,13 +97,13 @@ theorem isEtaleCovering_of_isPullback_schemeSpaceMap {D : AlgebraicSpaces B inte
     (h : IsPullback j (schemeSpaceMap g) p (schemeSpaceMap e))
     [Etale ((BigFppfOver.toScheme B integerBase hZ).map e)]
     (he : Function.Surjective ((BigFppfOver.toScheme B integerBase hZ).map e)) :
-    Space.IsEtaleCovering B integerBase hZ (fun _ : PUnit.{u + 1} => (schemeSpace W).1)
+    Space.IsEtaleCovering B integerBase hZ (fun _ : PUnit.{u + 1} => (schemeSpace W).obj)
       (fun _ => j.hom) :=
   have hEt : Space.IsEtale B integerBase hZ (schemeSpaceMap e).hom :=
     Space.isEtale_of_presheaf_etale B integerBase hZ
       ((Space.presheaf_yoneda_map_etale_iff B integerBase hZ e).2 inferInstance)
-  { target_isAlgebraicSpace := D.2
-    source_isAlgebraicSpace := fun _ => (schemeSpace W).2
+  { target_isAlgebraicSpace := D.property
+    source_isAlgebraicSpace := fun _ => (schemeSpace W).property
     etale := fun _ => Space.isEtale_of_isPullback B integerBase hZ _ j _ p h.flip hEt
     jointly_surjective := Set.eq_univ_of_forall fun x => Set.mem_iUnion.2 ⟨PUnit.unit,
       Space.isSurjective_of_isPullback B integerBase hZ h.flip
@@ -268,7 +268,7 @@ theorem exists_isOpen_chart_of_fibreAcyclicAt {X Y : CurveFamily B hZ} (b : X.ba
     infer_instance
   have : IsProper (T.map f) := isProper_toScheme_map_of_isPullback_comp hX' hY hf
   have hκ : B.Contains (Spec ((T.obj U).residueField u)) :=
-    BigFppfSite.residueField_spec_contains B U.left.2 u
+    BigFppfSite.residueField_spec_contains B U.left.property u
   let ρ : BigFppfOver.siteObjectOver B integerBase hZ U hκ ((T.obj U).fromSpecResidueField u) ⟶ U :=
     BigFppfOver.siteMapOver B integerBase hZ U hκ ((T.obj U).fromSpecResidueField u)
   let P : Space.FieldValuedPoint B integerBase hZ (schemeSpace Y.base).obj :=
@@ -386,9 +386,9 @@ theorem exists_isOpen_isUniversallyAcyclic_of_fibre (h0E6F : HasEtaleLocalScheme
   obtain ⟨N₃, hu₃, hN₃⟩ := exists_isOpen_chart_of_fibreAcyclicAt b c hX hX' hY hf hfc hc u
     (hu ▸ hfib)
   have : Etale (T.map φ) := hφ
-  refine ⟨⟨T.map φ '' N₃, (T.map φ).isOpenMap _ N₃.2⟩, ⟨u, hu₃, hu⟩, ?_⟩
+  refine ⟨⟨T.map φ '' N₃, (T.map φ).isOpenMap _ N₃.is_open'⟩, ⟨u, hu₃, hu⟩, ?_⟩
   intro V v hv A' D' a' iA iD p' hD hA hcomm
-  have hN : B.Contains N₃.toScheme := B.contains_of_mono N₃.ι U.left.2
+  have hN : B.Contains N₃.toScheme := B.contains_of_mono N₃.ι U.left.property
   let ι₄ := BigFppfOver.siteMapOver B integerBase hZ U hN N₃.ι
   let φ₄ := ι₄ ≫ φ
   have : Etale (T.map φ₄) := by

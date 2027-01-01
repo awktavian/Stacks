@@ -266,7 +266,7 @@ theorem isQuasicoherentFiniteTypeModule_of_epi
     (hF : IsQuasicoherentFiniteTypeModule B S hS 𝒳 F)
     (hG : G.IsQuasicoherentOnSite) :
     IsQuasicoherentFiniteTypeModule B S hS 𝒳 G :=
-  ⟨hG, Stacks.SheafOfModules.isFiniteTypeOnSite_of_epi' φ hF.2⟩
+  ⟨hG, Stacks.SheafOfModules.isFiniteTypeOnSite_of_epi' (M := F) φ hF.2⟩
 
 /-- **The finite-type half of Stacks 0GRB, part (2).**  Let `𝒳` be a locally Noetherian
 algebraic stack and let `φ : ℱ ⟶ 𝒢` be a map of `𝒪_𝒳`-modules with `ℱ` coherent.  Then the image
@@ -283,7 +283,7 @@ theorem isFiniteTypeOnSite_image
       𝒳.val.isFiberedInGroupoids B.topology le_rfl)}
     (φ : F ⟶ G) (hF : IsQuasicoherentFiniteTypeModule B S hS 𝒳 F) :
     (image φ).IsFiniteTypeOnSite :=
-  Stacks.SheafOfModules.isFiniteTypeOnSite_of_epi' (factorThruImage φ) hF.2
+  Stacks.SheafOfModules.isFiniteTypeOnSite_of_epi' (M := F) (factorThruImage φ) hF.2
 
 /-- **Stacks 0GRB, part (2), over quasi-coherence of the image.**  Let `𝒳` be a locally
 Noetherian algebraic stack and let `φ : ℱ ⟶ 𝒢` be a map of quasi-coherent `𝒪_𝒳`-modules with `ℱ`

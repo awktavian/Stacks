@@ -233,8 +233,8 @@ theorem exists_finite_isAffine_covering_le (U : X.Etale) [CompactSpace U.left] (
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
     (fun x : U.left ↦ Set.range (h x).left) hopen
     (fun x _ ↦ Set.mem_iUnion.2 ⟨x, hmem x⟩)
-  refine ⟨{ I₀ := {x : U.left // x ∈ t}, X := fun i ↦ V i.1, f := fun i ↦ h i.1 },
-    inferInstance, fun i ↦ hWaff i.1, ?_, ?_⟩
+  refine ⟨{ I₀ := {x : U.left // x ∈ t}, X := fun i ↦ V i.val, f := fun i ↦ h i.val },
+    inferInstance, fun i ↦ hWaff i.val, ?_, ?_⟩
   · refine (Scheme.ofArrows_mem_smallEtaleTopology_iff _).2 ?_
     refine Set.eq_univ_of_subset ?_ (Set.eq_univ_of_univ_subset ht)
     simp only [Set.iUnion_subset_iff]
@@ -242,7 +242,7 @@ theorem exists_finite_isAffine_covering_le (U : X.Etale) [CompactSpace U.left] (
     exact Set.subset_iUnion_of_subset ⟨i, hi⟩ le_rfl
   · rw [Sieve.generate_le_iff]
     rintro Z u ⟨i⟩
-    exact R.downward_closed (hRg i.1) (a i.1)
+    exact R.downward_closed (hRg i.val) (a i.val)
 
 /-- **Cofinal finite affine refinement.** Over a quasi-compact and quasi-separated scheme `X`,
 every covering sieve of an object `U` of the small étale site which is quasi-compact and separated
@@ -283,6 +283,7 @@ theorem isIso_colimit_post_rightDerived_sheafSections_smallEtale
     [CompactSpace X] [QuasiSeparatedSpace X] (p : ℕ) (U : X.Etale)
     (hU : U ∈ qcSeparatedOver X) {I : Type (max (u + 1) v)} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso (colimit.post F (((sheafSections X.smallEtaleTopology
       AddCommGrpCat.{max (u + 1) v}).obj (op U)).rightDerived p)) :=
   Stacks.Cohomology.isIso_colimit_post_rightDerived_sheafSections_largeCoefficients.{v, u, u, u + 1}
@@ -306,8 +307,11 @@ theorem isIso_colimit_post_rightDerived_Γ_smallEtale (X : Scheme.{u})
     [CompactSpace X] [QuasiSeparatedSpace X] (p : ℕ)
     {I : Type (max (u + 1) v)} [SmallCategory I] [IsFiltered I]
     (F : I ⥤ Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     IsIso (colimit.post F
-      ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).rightDerived p)) := by
+      ((Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).rightDerived p)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   have := isIso_colimit_post_rightDerived_sheafSections_smallEtale.{v} p
     (Scheme.Etale.mk (𝟙 X)) (etaleMkId_mem_qcSeparatedOver X) F
   exact Stacks.Cohomology.isIso_colimit_post_of_natIso F _ _

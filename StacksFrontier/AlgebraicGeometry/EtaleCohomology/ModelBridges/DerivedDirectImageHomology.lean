@@ -43,12 +43,16 @@ variable (Λ : Type r) [Ring Λ] {X Y : Scheme.{u}} (f : X ⟶ Y)
 schemes `f : X ⟶ Y`, an object `K` of `D(X_étale, Λ)` and an integer `q`, the underlying abelian
 sheaf of `H^q(Rf_* K)` is `H^q(Rf_* K_ab)`, naturally in `K`. -/
 def etaleModuleForgetHomologyDerivedDirectImageIso (q : ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
     etaleModuleDerivedDirectImageUnbounded.{u, r} Λ f ⋙
         DerivedCategory.homologyFunctor (EtaleModules.{u, r} Λ Y) q ⋙
           etaleModuleForgetAb.{u, r} Λ Y ≅
       etaleModuleForgetDerived.{u, r} Λ X ⋙ etaleAbelianDerivedDirectImage.{u, r} f ⋙
         DerivedCategory.homologyFunctor
           (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}) q :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
   Functor.isoWhiskerLeft _
       ((etaleModuleForgetAb.{u, r} Λ Y).mapDerivedCategoryHomologyIso q).symm ≪≫
     (Functor.associator _ _ _).symm ≪≫

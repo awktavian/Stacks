@@ -149,7 +149,7 @@ theorem restrictionOfScalars_iso_of_iso_data {X X' Z Z' Q : AlgebraicSpaces B S 
   have hZ : IsPullback z'.hom (ObjectProperty.homMk eZ.hom : Z' ⟶ Z).hom
       (ObjectProperty.homMk (𝟙 Q.obj) : Q ⟶ Q).hom z.hom :=
     IsPullback.of_vert_isIso ⟨by
-      show z'.hom ≫ 𝟙 Q.obj = eZ.hom ≫ z.hom
+      change z'.hom ≫ 𝟙 Q.obj = eZ.hom ≫ z.hom
       rw [Category.comp_id, hz]⟩
   have hX : IsPullback x'.hom (ObjectProperty.homMk eX.hom : X' ⟶ X).hom
       (ObjectProperty.homMk eZ.hom : Z' ⟶ Z).hom x.hom :=
@@ -168,34 +168,35 @@ of the site of the scheme underlying `U` is a section `s` of `W` over `Λ V` who
 is the tautological morphism `Λ V ⟶ U`; its image in `Z_U`, read through the identification of
 `Z_U` with `h_{Λ Z₀}`, is therefore a morphism `Λ V ⟶ Λ Z₀` over `U`, that is a morphism
 `V ⟶ Z₀` of the site of the scheme underlying `U`. -/
-def relocalizedFibreTotalHom {U : BigFppfOver B S hS} (Z₀ : BigFppfOver B U.left.1 U.left.2)
+def relocalizedFibreTotalHom {U : BigFppfOver B S hS} (Z₀ : BigFppfOver B U.left.obj
+    U.left.property)
     {FW FZ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (wh : FW ⟶ FZ) (ζh : FZ ⟶ yoneda.obj U)
     (eZ : FZ ≅ yoneda.obj (relocalizedBase B S hS U Z₀))
     (heZ : eZ.hom ≫ yoneda.map (relocalizedBaseHom B S hS U Z₀) = ζh) :
     OverShriek.fibreOfSection U.hom (wh ≫ ζh) (𝟙 (yoneda.obj U)) ⟶ yoneda.obj Z₀ where
   app V := ↾fun s =>
-    Over.homMk (eZ.hom.app (op ((Over.map U.hom).obj V.unop)) (wh.app _ s.1)).left (by
+    Over.homMk (eZ.hom.app (op ((Over.map U.hom).obj V.unop)) (wh.app _ s.val)).left (by
       have h1 := types_congr_hom (NatTrans.congr_app heZ
-        (op ((Over.map U.hom).obj V.unop))) (wh.app (op ((Over.map U.hom).obj V.unop)) s.1)
-      have h2 : eZ.hom.app (op ((Over.map U.hom).obj V.unop)) (wh.app _ s.1) ≫
+        (op ((Over.map U.hom).obj V.unop))) (wh.app (op ((Over.map U.hom).obj V.unop)) s.val)
+      have h2 : eZ.hom.app (op ((Over.map U.hom).obj V.unop)) (wh.app _ s.val) ≫
           relocalizedBaseHom B S hS U Z₀ =
-            (wh ≫ ζh).app (op ((Over.map U.hom).obj V.unop)) s.1 := h1
+            (wh ≫ ζh).app (op ((Over.map U.hom).obj V.unop)) s.val := h1
       have h3 := congrArg Over.Hom.left h2
       rw [Over.comp_left, relocalizedBaseHom_left] at h3
       refine h3.trans ?_
-      rw [s.2]
+      rw [s.property]
       rfl)
   naturality V V' g := by
     ext s
     refine Over.OverMorphism.ext ?_
     have hn := NatTrans.naturality_apply (wh ≫ eZ.hom)
-      ((Over.map U.hom).map g.unop).op s.1
+      ((Over.map U.hom).map g.unop).op s.val
     have hn' : eZ.hom.app (op ((Over.map U.hom).obj V'.unop))
-          (wh.app _ (FW.map ((Over.map U.hom).map g.unop).op s.1)) =
+          (wh.app _ (FW.map ((Over.map U.hom).map g.unop).op s.val)) =
         (Over.map U.hom).map g.unop ≫
-          eZ.hom.app (op ((Over.map U.hom).obj V.unop)) (wh.app _ s.1) := hn
+          eZ.hom.app (op ((Over.map U.hom).obj V.unop)) (wh.app _ s.val) := hn
     change (eZ.hom.app (op ((Over.map U.hom).obj V'.unop))
-        (wh.app _ (FW.map ((Over.map U.hom).map g.unop).op s.1))).left = _
+        (wh.app _ (FW.map ((Over.map U.hom).map g.unop).op s.val))).left = _
     rw [hn']
     rfl
 
@@ -204,7 +205,7 @@ comparison `Λ (fibreOfSection …) ⟶ W` identifying the total space, followed
 `W ⟶ Z_U ≅ h_{Λ Z₀}`, is `Λ` of `AlgebraicGeometry.Space.relocalizedFibreTotalHom` read through
 Stacks 03I4 part (2), that is `AlgebraicGeometry.Space.relocalizedTotalHom`. -/
 theorem relocalizeFibreOfSectionMap_comp_eq_relocalizedTotalHom {U : BigFppfOver B S hS}
-    (Z₀ : BigFppfOver B U.left.1 U.left.2) {FW FZ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+    (Z₀ : BigFppfOver B U.left.obj U.left.property) {FW FZ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (wh : FW ⟶ FZ) (ζh : FZ ⟶ yoneda.obj U)
     (eZ : FZ ≅ yoneda.obj (relocalizedBase B S hS U Z₀))
     (heZ : eZ.hom ≫ yoneda.map (relocalizedBaseHom B S hS U Z₀) = ζh) :
@@ -214,18 +215,20 @@ theorem relocalizeFibreOfSectionMap_comp_eq_relocalizedTotalHom {U : BigFppfOver
         (relocalizedFibreTotalHom Z₀ wh ζh eZ heZ) := by
   refine NatTrans.ext (funext fun T => ConcreteCategory.hom_ext _ _ fun x => ?_)
   refine Over.OverMorphism.ext ?_
-  have hx : x.1.1 ≫ U.hom = T.unop.hom := x.2
+  have hx : x.val.1 ≫ U.hom = T.unop.hom := x.property
   have hmap : (OverShriek.relocalizeFibreOfSectionMap U.hom (wh ≫ ζh)
-        (𝟙 (yoneda.obj U))).app T x = FW.map (OverShriek.overMapMkIso U.hom hx).hom.op x.1.2.1 :=
+        (𝟙 (yoneda.obj U))).app T x = FW.map (OverShriek.overMapMkIso U.hom
+            hx).hom.op x.val.2.val :=
     OverShriek.relocalizeFibreOfSectionMap_app_apply U.hom (wh ≫ ζh) (𝟙 (yoneda.obj U)) x
   have hn := NatTrans.naturality_apply (wh ≫ eZ.hom)
-    (OverShriek.overMapMkIso U.hom hx).hom.op x.1.2.1
-  have hn' : eZ.hom.app T (wh.app T (FW.map (OverShriek.overMapMkIso U.hom hx).hom.op x.1.2.1)) =
+    (OverShriek.overMapMkIso U.hom hx).hom.op x.val.2.val
+  have hn' : eZ.hom.app T (wh.app T
+      (FW.map (OverShriek.overMapMkIso U.hom hx).hom.op x.val.2.val)) =
       (OverShriek.overMapMkIso U.hom hx).hom ≫
-        eZ.hom.app (op ((Over.map U.hom).obj (Over.mk x.1.1))) (wh.app _ x.1.2.1) := hn
-  show (eZ.hom.app T (wh.app T ((OverShriek.relocalizeFibreOfSectionMap U.hom (wh ≫ ζh)
+        eZ.hom.app (op ((Over.map U.hom).obj (Over.mk x.val.1))) (wh.app _ x.val.2.val) := hn
+  change (eZ.hom.app T (wh.app T ((OverShriek.relocalizeFibreOfSectionMap U.hom (wh ≫ ζh)
       (𝟙 (yoneda.obj U))).app T x))).left =
-    ((relocalizedFibreTotalHom Z₀ wh ζh eZ heZ).app (op (Over.mk x.1.1)) x.1.2).left
+    ((relocalizedFibreTotalHom Z₀ wh ζh eZ heZ).app (op (Over.mk x.val.1)) x.val.2).left
   rw [hmap, hn', Over.comp_left, OverShriek.overMapMkIso_hom_left, Category.id_comp]
   rfl
 
@@ -233,7 +236,7 @@ theorem relocalizeFibreOfSectionMap_comp_eq_relocalizedTotalHom {U : BigFppfOver
 site of the scheme underlying `U`, with a finite structural morphism of schemes, the restriction
 of scalars is an algebraic space étale over `U`. -/
 theorem isAlgebraicSpace_isEtale_restrictionOfScalars_of_relocalizedBase
-    (U : BigFppfOver B S hS) (Z₀ : BigFppfOver B U.left.1 U.left.2)
+    (U : BigFppfOver B S hS) (Z₀ : BigFppfOver B U.left.obj U.left.property)
     {ZU W : AlgebraicSpaces B S hS}
     (ζ : ZU ⟶ (schemeSpace U : AlgebraicSpaces B S hS))
     (w : W ⟶ ZU) (eZ : ZU.obj ≅ yoneda.obj (relocalizedBase B S hS U Z₀))
@@ -250,12 +253,12 @@ theorem isAlgebraicSpace_isEtale_restrictionOfScalars_of_relocalizedBase
     hpb.isoIsPullback _ _ IsPullback.of_id_fst
   have heWhom : eW.hom =
       OverShriek.relocalizeFibreOfSectionMap U.hom (w.hom ≫ ζ.hom) (𝟙 (yoneda.obj U)) := by
-    simpa using hpb.isoIsPullback_hom_fst _ _ IsPullback.of_id_fst
+    simpa only [Category.comp_id] using hpb.isoIsPullback_hom_fst _ _ IsPullback.of_id_fst
   have htotal : eW.hom ≫ w.hom ≫ eZ.hom = relocalizedTotalHom B S hS U Z₀ W₀ w₀ := by
     rw [heWhom]
     exact relocalizeFibreOfSectionMap_comp_eq_relocalizedTotalHom Z₀ w.hom ζ.hom eZ heZ
-  have hW₀ : IsAlgebraicSpace B U.left.1 U.left.2 W₀ :=
-    (isAlgebraicSpace_viewOver_iff B U.left.1 S U.left.2 hS U.hom W₀).1
+  have hW₀ : IsAlgebraicSpace B U.left.obj U.left.property W₀ :=
+    (isAlgebraicSpace_viewOver_iff B U.left.obj S U.left.property hS U.hom W₀).1
       (isAlgebraicSpace_of_iso B S hS eW.symm W.property)
   have hΛw₀ : IsEtale B S hS ((OverShriek.relocalizePresheafFunctor U.hom).map w₀) := by
     have h1 : IsEtale B S hS (relocalizedTotalHom B S hS U Z₀ W₀ w₀) := by
@@ -266,7 +269,7 @@ theorem isAlgebraicSpace_isEtale_restrictionOfScalars_of_relocalizedBase
         relocalizedTotalHom B S hS U Z₀ W₀ w₀ ≫
           ((OverShriek.relocalizeYonedaIso U.hom).app Z₀).inv := by
       rw [relocalizedTotalHom, Category.assoc]
-      show _ = _ ≫ (OverShriek.relocalizeYonedaIso U.hom).hom.app Z₀ ≫
+      change _ = _ ≫ (OverShriek.relocalizeYonedaIso U.hom).hom.app Z₀ ≫
         ((OverShriek.relocalizeYonedaIso U.hom).app Z₀).inv
       rw [show (OverShriek.relocalizeYonedaIso U.hom).hom.app Z₀ =
         ((OverShriek.relocalizeYonedaIso U.hom).app Z₀).hom from rfl,
@@ -274,13 +277,13 @@ theorem isAlgebraicSpace_isEtale_restrictionOfScalars_of_relocalizedBase
     rw [h2]
     exact isEtale_comp B S hS h1
       (isEtale_of_isIso B S hS ((OverShriek.relocalizeYonedaIso U.hom).app Z₀).inv)
-  have hw₀ : IsEtale B U.left.1 U.left.2 w₀ :=
-    isEtale_of_isEtale_relocalizePresheafFunctor_map B S hS U.left.1 U.left.2 U.hom w₀ hΛw₀
-  have hss : IsAlgebraicSpace B U.left.1 U.left.2
-      (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀) :=
+  have hw₀ : IsEtale B U.left.obj U.left.property w₀ :=
+    isEtale_of_isEtale_relocalizePresheafFunctor_map B S hS U.left.obj U.left.property U.hom w₀ hΛw₀
+  have hss : IsAlgebraicSpace B U.left.obj U.left.property
+      (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀) :=
     isAlgebraicSpace_sectionSpace_of_isEtale hW₀ hw₀ hZfin
-  have hsset : IsEtale B U.left.1 U.left.2
-      (terminal.from (sectionSpace B U.left.1 U.left.2 Z₀ W₀ w₀)) :=
+  have hsset : IsEtale B U.left.obj U.left.property
+      (terminal.from (sectionSpace B U.left.obj U.left.property Z₀ W₀ w₀)) :=
     isEtale_sectionSpace_of_isEtale hW₀ hw₀ hZfin
   have hA := isAlgebraicSpace_restrictionOfScalars_relocalize B S hS U Z₀ W₀ w₀ hW₀ hss
   have hE := isEtale_projection_restrictionOfScalars_relocalize B S hS U Z₀ W₀ w₀ hW₀ hss hsset
@@ -324,13 +327,13 @@ theorem isAlgebraicSpace_isEtale_restrictionOfScalars_of_isPullback
   let e : ZU.obj ≅ yoneda.obj (hrep.pullback a) := sq.isoIsPullback _ _ (hrep.isPullback a).flip
   have he : e.hom ≫ yoneda.map (hrep.snd a) = ζ.hom :=
     sq.isoIsPullback_hom_fst _ _ (hrep.isPullback a).flip
-  let iZ := asIso (relocalizeBaseHom B U.left.1 S U.left.2 hS U.hom (Over.w (hrep.snd a)))
+  let iZ := asIso (relocalizeBaseHom B U.left.obj S U.left.property hS U.hom (Over.w (hrep.snd a)))
   refine isAlgebraicSpace_isEtale_restrictionOfScalars_of_relocalizedBase U
     (Over.mk (hrep.snd a).left) ζ w (e ≪≫ yoneda.mapIso iZ) ?_ hw hfin
   rw [Iso.trans_hom, Functor.mapIso_hom, Category.assoc, ← yoneda.map_comp,
     show iZ.hom ≫ relocalizedBaseHom B S hS U (Over.mk (hrep.snd a).left) = hrep.snd a from
       Over.OverMorphism.ext (by
-        show (relocalizeBaseHom B U.left.1 S U.left.2 hS U.hom
+        change (relocalizeBaseHom B U.left.obj S U.left.property hS U.hom
           (Over.w (hrep.snd a))).left ≫ (hrep.snd a).left = (hrep.snd a).left
         rw [relocalizeBaseHom_left, Category.id_comp])]
   exact he
@@ -359,7 +362,7 @@ theorem isRepresentableByAlgebraicSpaces_restrictionOfScalarsMap_of_isFiniteLoca
     {X' X Z Q : AlgebraicSpaces B S hS} {x' : X' ⟶ Z} {x : X ⟶ Z} (g : X' ⟶ X)
     (hg : g ≫ x = x') (z : Z ⟶ Q) (hg_etale : IsEtale B S hS g.hom)
     (hz : IsFiniteLocallyFree B S hS z) :
-    IsRepresentableByAlgebraicSpaces B S hS (restrictionOfScalarsMap g hg z).1 :=
+    IsRepresentableByAlgebraicSpaces B S hS (restrictionOfScalarsMap g hg z).val :=
   isRepresentableByAlgebraicSpaces_restrictionOfScalarsMap g hg z hg_etale hz
     (isFibreSectionsAlgebraicEtale B S hS g z)
 
@@ -371,7 +374,7 @@ theorem hasProperty_isEtale_restrictionOfScalarsMap_of_isFiniteLocallyFree
     {X' X Z Q : AlgebraicSpaces B S hS} {x' : X' ⟶ Z} {x : X ⟶ Z} (g : X' ⟶ X)
     (hg : g ≫ x = x') (z : Z ⟶ Q) (hg_etale : IsEtale B S hS g.hom)
     (hz : IsFiniteLocallyFree B S hS z) :
-    HasProperty B S hS (fun _ _ f => IsEtale B S hS f.hom) (restrictionOfScalarsMap g hg z).1
+    HasProperty B S hS (fun _ _ f => IsEtale B S hS f.hom) (restrictionOfScalarsMap g hg z).val
       (isRepresentableByAlgebraicSpaces_restrictionOfScalarsMap_of_isFiniteLocallyFree B S hS g hg
         z hg_etale hz) :=
   hasProperty_isEtale_restrictionOfScalarsMap g hg z hg_etale hz

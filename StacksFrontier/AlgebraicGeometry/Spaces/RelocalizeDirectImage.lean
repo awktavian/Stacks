@@ -33,17 +33,17 @@ variable (B : BigFppfSite.{u}) {T S : Scheme.{u}} (hT : B.Contains T) (hS : B.Co
 /-- Restriction of sheaves of sets on the small étale site of `Λ X` along the equivalence of
 small étale sites `e_X`. -/
 abbrev relocalizeSheafRestriction (X : AlgebraicSpaces B T hT) :
-    Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1) (Type u) ⥤
-      Sheaf (SmallEtale.topology B T hT X.1) (Type u) :=
-  (SmallEtale.relocalize B hT hS g X.1 X.2).functor.sheafPushforwardContinuous (Type u)
-    (SmallEtale.topology B T hT X.1) (SmallEtale.topology B S hS _)
+    Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).obj) (Type u) ⥤
+      Sheaf (SmallEtale.topology B T hT X.obj) (Type u) :=
+  (SmallEtale.relocalize B hT hS g X.obj X.property).functor.sheafPushforwardContinuous (Type u)
+    (SmallEtale.topology B T hT X.obj) (SmallEtale.topology B S hS _)
 
 variable {X Y : AlgebraicSpaces B T hT} (f : X ⟶ Y)
 
 /-- The base change along `Λ f` of the chart of `Λ Y` attached to a relocalized chart of `Y` is
 `Λ` of the base change along `f` of the chart. -/
 def relocalizeChartBaseChangeIso :
-    (SmallEtale.relocalize B hT hS g Y.1 Y.2).functor ⋙
+    (SmallEtale.relocalize B hT hS g Y.obj Y.property).functor ⋙
         comparisonFunctor B S hS (relocalizeSpace B hT hS g Y) ⋙
           (spacesBaseChange B S hS (relocalizeHom B hT hS g f)).functor ≅
       comparisonFunctor B T hT Y ⋙ (spacesBaseChange B T hT f).functor ⋙
@@ -55,7 +55,7 @@ def relocalizeChartBaseChangeIso :
 
 /-- The comparison of direct images on underlying presheaves, for one sheaf of sets. -/
 def relocalizeDirectImageRanPresheafIso
-    (G : Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).1) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS (relocalizeSpace B hT hS g X).obj) (Type u)) :
     ((smallEtaleDirectImageRan B S hS (relocalizeHom B hT hS g f) ⋙
         relocalizeSheafRestriction B hT hS g Y).obj G).obj ≅
       ((relocalizeSheafRestriction B hT hS g X ⋙ smallEtaleDirectImageRan B T hT f).obj G).obj :=
@@ -83,7 +83,7 @@ def relocalizeDirectImageRanIso :
       have key : ((comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.map φ.hom).app
             (op ((spacesBaseChange B S hS (relocalizeHom B hT hS g f)).functor.obj
               ((comparisonFunctor B S hS (relocalizeSpace B hT hS g Y)).obj
-                ((SmallEtale.relocalize B hT hS g Y.1 Y.2).functor.obj V.unop)))) ≫
+                ((SmallEtale.relocalize B hT hS g Y.obj Y.property).functor.obj V.unop)))) ≫
           ((comparisonFunctor B S hS (relocalizeSpace B hT hS g X)).op.ran.obj G'.obj).map
             ((NatIso.op (relocalizeChartBaseChangeIso B hT hS g f)).symm.hom.app V) ≫
           (relocalizeRanIso B hT hS g X G'.obj).hom.app
@@ -95,7 +95,7 @@ def relocalizeDirectImageRanIso :
             (op ((spacesBaseChange B T hT f).functor.obj
               ((comparisonFunctor B T hT Y).obj V.unop)))) ≫
           ((comparisonFunctor B T hT X).op.ran.map (Functor.whiskerLeft
-            (SmallEtale.relocalize B hT hS g X.1 X.2).functor.op φ.hom)).app
+            (SmallEtale.relocalize B hT hS g X.obj X.property).functor.op φ.hom)).app
             (op ((spacesBaseChange B T hT f).functor.obj
               ((comparisonFunctor B T hT Y).obj V.unop))) := by
         rw [← NatTrans.naturality_assoc, Category.assoc]

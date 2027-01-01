@@ -103,6 +103,10 @@ ringed space, and reading it as `Stacks.DerivedQCoh.IsDQCoh` fits the budget fro
 * [Stacks Project, Tag 0E2K](https://stacks.math.columbia.edu/tag/0E2K)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated

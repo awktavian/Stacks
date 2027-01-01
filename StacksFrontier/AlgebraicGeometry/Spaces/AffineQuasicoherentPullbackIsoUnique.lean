@@ -41,6 +41,10 @@ The preservation of colimits is supplied as the composite of the two adjunctions
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

@@ -84,21 +84,21 @@ theorem exists_pow_eq_bot_of_fg_of_support_eq_top [CompactSpace X] {J : X.IdealS
   have hpow : ∀ U : X.affineOpens, ∃ n : ℕ, (J.ideal U) ^ (n + 1) = ⊥ := by
     intro U
     obtain ⟨n, hn⟩ := Ideal.exists_pow_le_of_le_radical_of_fg
-      (J := (⊥ : Ideal Γ(X, U.1))) (Scheme.IdealSheafData.le_def.mp hnil U) (hfg U)
+      (J := (⊥ : Ideal Γ(X, U.val))) (Scheme.IdealSheafData.le_def.mp hnil U) (hfg U)
     exact ⟨n, le_bot_iff.mp ((Ideal.pow_le_pow_right (Nat.le_succ n)).trans hn)⟩
   choose n hn using hpow
-  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U.1 : Set X))
-    (fun U ↦ U.1.2) fun x _ ↦ by
+  obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens ↦ (U.val : Set X))
+    (fun U ↦ U.val.is_open') fun x _ ↦ by
       obtain ⟨U, hU⟩ := Opens.mem_iSup.mp ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
       exact Set.mem_iUnion.mpr ⟨U, hU⟩
-  refine ⟨s.sup n, Scheme.IdealSheafData.ext_of_iSup_eq_top (fun U : s ↦ U.1) ?_ fun U ↦ ?_⟩
+  refine ⟨s.sup n, Scheme.IdealSheafData.ext_of_iSup_eq_top (fun U : s ↦ U.val) ?_ fun U ↦ ?_⟩
   · refine top_le_iff.mp fun x _ ↦ ?_
     obtain ⟨U, hU⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact Opens.mem_iSup.mpr ⟨⟨U, hU.1⟩, hU.2⟩
   · simp only [Scheme.IdealSheafData.ideal_pow, Pi.pow_apply, Scheme.IdealSheafData.ideal_bot,
       Pi.bot_apply]
     exact le_bot_iff.mp (((Ideal.pow_le_pow_right
-      (Nat.succ_le_succ (Finset.le_sup U.2))).trans (hn U.1).le))
+      (Nat.succ_le_succ (Finset.le_sup U.property))).trans (hn U.val).le))
 
 /-- **The closed subscheme cut out by a finitely generated ideal sheaf with full support is a
 finite-order thickening of the ambient scheme.**  The defining ideal sheaf of

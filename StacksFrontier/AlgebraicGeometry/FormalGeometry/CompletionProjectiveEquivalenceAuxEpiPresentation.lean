@@ -139,23 +139,23 @@ public theorem isFiniteTypeOnAffine_directSum [P.IsCommutative] {K : Type u} [Fi
   have := Fintype.ofFinite K
   intro U
   choose G hG using fun k => h k U
-  have hSfin : (⋃ k : K, (fun s : Σ d : ℤ, ((M k).piece d).val.obj (op U.1) =>
-      (⟨s.1, ((SheafOfModules.GradedModule.directSumι M k).app s.1).val.app (op U.1) s.2⟩ :
+  have hSfin : (⋃ k : K, (fun s : Σ d : ℤ, ((M k).piece d).val.obj (op U.val) =>
+      (⟨s.1, ((SheafOfModules.GradedModule.directSumι M k).app s.1).val.app (op U.val) s.2⟩ :
         Σ n : ℤ,
-          ((SheafOfModules.GradedModule.directSum M).piece n).val.obj (op U.1))) ''
-      (↑(G k) : Set (Σ d : ℤ, ((M k).piece d).val.obj (op U.1)))).Finite :=
+          ((SheafOfModules.GradedModule.directSum M).piece n).val.obj (op U.val))) ''
+      (↑(G k) : Set (Σ d : ℤ, ((M k).piece d).val.obj (op U.val)))).Finite :=
     Set.finite_iUnion fun k => Set.Finite.image _ (G k).finite_toSet
   refine ⟨hSfin.toFinset, fun n => top_unique fun y _ => ?_⟩
   obtain ⟨x, hx⟩ := exists_sum_app_of_cofanIsColimit
     (fun k => (SheafOfModules.GradedModule.directSumι M k).app n)
-    (SheafOfModules.GradedModule.directSumPieceIsColimit M n) (op U.1) y
+    (SheafOfModules.GradedModule.directSumPieceIsColimit M n) (op U.val) y
   rw [hx]
   refine AddSubgroup.sum_mem _ fun k _ => ?_
   have hsub : AddSubgroup.closure (generatedSet (M k) U (↑(G k)) n) ≤
       AddSubgroup.comap
         (ConcreteCategory.hom
             (((SheafOfModules.GradedModule.directSumι M k).app n).val.app
-              (op U.1))).toAddMonoidHom
+              (op U.val))).toAddMonoidHom
         (AddSubgroup.closure
           (generatedSet (SheafOfModules.GradedModule.directSum M) U
             (↑hSfin.toFinset) n)) := by
@@ -163,9 +163,9 @@ public theorem isFiniteTypeOnAffine_directSum [P.IsCommutative] {K : Type u} [Fi
     rintro t ⟨s, hs, m, a, hh, rfl⟩
     subst hh
     refine AddSubgroup.subset_closure ⟨⟨s.1,
-      ((SheafOfModules.GradedModule.directSumι M k).app s.1).val.app (op U.1) s.2⟩,
+      ((SheafOfModules.GradedModule.directSumι M k).app s.1).val.app (op U.val) s.2⟩,
       hSfin.mem_toFinset.2 (Set.mem_iUnion.2 ⟨k, ⟨s, hs, rfl⟩⟩), m, a, rfl, ?_⟩
-    exact (SheafOfModules.GradedModule.directSumι M k).map_smul s.1 m (op U.1) s.2 a
+    exact (SheafOfModules.GradedModule.directSumι M k).map_smul s.1 m (op U.val) s.2 a
   exact hsub ((hG k n).ge (AddSubgroup.mem_top (x k)))
 
 /-! ### Finite type on affine opens of the free graded module -/
@@ -180,17 +180,17 @@ piece of `F ⊗ 𝓟(-d)` is the sheafification of the sectionwise tensor produc
 open the sheafification unit is *surjective* on sections when both factors are quasi-coherent:
 the comparison `Γ(F, U) ⊗ Γ(𝓟_{n-d}, U) → Γ(F ⊗ 𝓟_{n-d}, U)` is bijective by
 `Stacks.SectionTensorFormula.bijective_tensorSectionLinear`, and it factors as the unit followed
-by the identification `Stacks.SectionTensorFormula.tensorSheafIsoTensorObj` of the sheafified
+by the identification `Stacks.SectionTensorFormula.sheafifyIsoTensorObj` of the sheafified
 sectionwise tensor product with the localized monoidal product. -/
 public theorem surjective_freeGradedMk (F : X.Modules) [F.IsQuasicoherent] (d n : ℤ)
     (hP : (P.piece (n + -d)).IsQuasicoherent) {U : X.Opens} (hU : IsAffineOpen U) :
     Function.Surjective (freeGradedMk (P := P) F d n (op U)) := by
   have := hP
   intro y
-  set e := Stacks.SectionTensorFormula.tensorSheafIsoTensorObj X.presheaf
+  set e := Stacks.SectionTensorFormula.sheafifyIsoTensorObj X.presheaf
     (isSheaf_structureRingPresheaf X) F (P.piece (n + -d))
   have hinv : ∀ a, e.inv.val.app (op U) (e.hom.val.app (op U) a) = a := fun a =>
-    congrArg (fun φ : tensorModules X F (P.piece (n + -d)) ⟶ _ => φ.val.app (op U) a)
+    congrArg (fun φ : (freeGradedModuleOn F P d).piece n ⟶ _ => φ.val.app (op U) a)
       e.hom_inv_id
   obtain ⟨t, ht⟩ := (Stacks.SectionTensorFormula.bijective_tensorSectionLinear F
     (P.piece (n + -d)) hU).2 (e.hom.val.app (op U) y)
@@ -224,20 +224,20 @@ public theorem freeGradedMk_one_smul (F : X.Modules) (d i : ℤ) (U : X.Opensᵒ
 /-- Membership of a pure tensor in the generated set of the free graded module: it is the
 generator `g ⊗ 1` acted on by a homogeneous section of `𝓟`. -/
 public theorem freeGradedMk_mem_generatedSet [P.IsCommutative] (F : X.Modules) (d m : ℤ)
-    (U : X.affineOpens) (G : Set (Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.1)))
-    (g : F.val.obj (op U.1))
-    (hg : (⟨d, freeGradedMk F d d (op U.1) (g ⊗ₜ shiftedOne P d (op U.1))⟩ :
-      Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.1)) ∈ G)
-    (b : (P.piece (d + m + -d)).val.obj (op U.1)) :
-    freeGradedMk F d (d + m) (op U.1) (g ⊗ₜ b) ∈
+    (U : X.affineOpens) (G : Set (Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.val)))
+    (g : F.val.obj (op U.val))
+    (hg : (⟨d, freeGradedMk F d d (op U.val) (g ⊗ₜ shiftedOne P d (op U.val))⟩ :
+      Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.val)) ∈ G)
+    (b : (P.piece (d + m + -d)).val.obj (op U.val)) :
+    freeGradedMk F d (d + m) (op U.val) (g ⊗ₜ b) ∈
       generatedSet (freeGradedModuleOn F P d) U G (d + m) := by
-  refine ⟨⟨d, freeGradedMk F d d (op U.1) (g ⊗ₜ shiftedOne P d (op U.1))⟩, hg, m,
-    SheafOfModules.castHom P.piece (show d + m + -d = m by omega) (op U.1) b, rfl, ?_⟩
+  refine ⟨⟨d, freeGradedMk F d d (op U.val) (g ⊗ₜ shiftedOne P d (op U.val))⟩, hg, m,
+    SheafOfModules.castHom P.piece (show d + m + -d = m by omega) (op U.val) b, rfl, ?_⟩
   refine Eq.symm ?_
   rw [freeGradedMk_one_smul]
-  refine congrArg (fun z => freeGradedMk F d (d + m) (op U.1) (g ⊗ₜ z)) ?_
-  exact (SheafOfModules.Cofree.castHom_castHom P.piece _ _ (op U.1) b).trans
-    (SheafOfModules.castHom_rfl P.piece (op U.1) b)
+  refine congrArg (fun z => freeGradedMk F d (d + m) (op U.val) (g ⊗ₜ z)) ?_
+  exact (SheafOfModules.Cofree.castHom_castHom P.piece _ _ (op U.val) b).trans
+    (SheafOfModules.castHom_rfl P.piece (op U.val) b)
 
 /-- **The free graded module `F ⊗ 𝓟(-d)` is of finite type on affine opens**, for a
 quasi-coherent `F` whose sections over each affine open form a finite module and a `𝓟` with
@@ -259,34 +259,33 @@ The homogeneous degree `n` is written `d + m` throughout, so that the degree boo
 action on the generator — which lands in `d + m` by construction — needs no transport. -/
 public theorem isFiniteTypeOnAffine_freeGradedModuleOn [P.IsCommutative] (F : X.Modules)
     [F.IsQuasicoherent] (hP : ∀ m : ℤ, (P.piece m).IsQuasicoherent)
-    (hF : ∀ U : X.affineOpens, Module.Finite Γ(X, U.1) Γ(F, U.1)) (d : ℤ) :
+    (hF : ∀ U : X.affineOpens, Module.Finite Γ(X, U.val) Γ(F, U.val)) (d : ℤ) :
     IsFiniteTypeOnAffine (freeGradedModuleOn F P d) := by
   classical
   intro U
   obtain ⟨sgen, hsgen⟩ := (hF U).fg_top
-  have hspan : ∀ z : Γ(F, U.1), ∃ c : Γ(F, U.1) → Γ(X, U.1), ∑ i ∈ sgen, c i • i = z := by
+  have hspan : ∀ z : Γ(F, U.val), ∃ c : Γ(F, U.val) → Γ(X, U.val), ∑ i ∈ sgen, c i • i = z := by
     intro z
     obtain ⟨c, -, hc⟩ :=
       Submodule.mem_span_finset.1 (hsgen ▸ Submodule.mem_top :
-        z ∈ Submodule.span Γ(X, U.1) (↑sgen : Set Γ(F, U.1)))
+        z ∈ Submodule.span Γ(X, U.val) (↑sgen : Set Γ(F, U.val)))
     exact ⟨c, hc⟩
   obtain ⟨Gf, hGf⟩ :
-      ∃ Gf : Finset (Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.1)),
-        ∀ g ∈ sgen, (⟨d, freeGradedMk F d d (op U.1) (g ⊗ₜ shiftedOne P d (op U.1))⟩ :
-          Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.1)) ∈ Gf :=
-    ⟨sgen.image fun g => ⟨d, freeGradedMk F d d (op U.1) (g ⊗ₜ shiftedOne P d (op U.1))⟩,
+      ∃ Gf : Finset (Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.val)),
+        ∀ g ∈ sgen, (⟨d, freeGradedMk F d d (op U.val) (g ⊗ₜ shiftedOne P d (op U.val))⟩ :
+          Σ k : ℤ, ((freeGradedModuleOn F P d).piece k).val.obj (op U.val)) ∈ Gf :=
+    ⟨sgen.image fun g => ⟨d, freeGradedMk F d d (op U.val) (g ⊗ₜ shiftedOne P d (op U.val))⟩,
       fun _ hg => Finset.mem_image_of_mem _ hg⟩
   refine ⟨Gf, fun n => ?_⟩
   obtain ⟨m, rfl⟩ : ∃ m : ℤ, n = d + m := ⟨n - d, by omega⟩
   refine top_unique ?_
   rintro y -
-  obtain ⟨t, rfl⟩ := surjective_freeGradedMk F d (d + m) (hP (d + m + -d)) U.2 y
-  induction t using TensorProduct.induction_on with
-  | zero => rw [map_zero]; exact AddSubgroup.zero_mem _
+  obtain ⟨t, rfl⟩ := surjective_freeGradedMk F d (d + m) (hP (d + m + -d)) U.property y
+  induction t using TensorProduct.inductionOn with
   | tmul g a =>
     obtain ⟨c, hc⟩ := hspan g
     refine map_tmul_mem_of_sum_smul X.presheaf (isSheaf_structureRingPresheaf X) F
-      (P.piece (d + m + -d)) (op U.1) (freeGradedMk F d (d + m) (op U.1)) _ sgen c g hc a
+      (P.piece (d + m + -d)) (op U.val) (freeGradedMk F d (d + m) (op U.val)) _ sgen c g hc a
       fun i hi => ?_
     exact AddSubgroup.subset_closure
       (freeGradedMk_mem_generatedSet (P := P) F d m U (↑Gf) i (Finset.mem_coe.2 (hGf i hi)) _)

@@ -152,13 +152,14 @@ theorem localizedTangentEquivSelfMaps_add
     letI := naturalLocalizedTangentAddCommGroup P hrs
     letI := naturalLocalizedTangentModule P hrs
     ∀ a b : localizedAutomorphismFunctorTangent P,
-      (localizedTangentEquivSelfMaps hp P (a + b)).1 =
-        (localizedTangentEquivSelfMaps hp P a).1 ≫ (localizedTangentEquivSelfMaps hp P b).1 := by
+      (localizedTangentEquivSelfMaps hp P (a + b)).val =
+        (localizedTangentEquivSelfMaps hp P a).val ≫ (localizedTangentEquivSelfMaps hp P
+            b).val := by
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
   intro a b
-  show (fiberAutEquivSelfMaps (firstOrderPushforward P)
-      (localizedTangentEquivFiberAut hp P (a + b))).1 = _
+  change (fiberAutEquivSelfMaps (firstOrderPushforward P)
+      (localizedTangentEquivFiberAut hp P (a + b))).val = _
   rw [localizedTangentEquivFiberAut_add hp hrs P a b]
   exact fiberAutEquivSelfMaps_mul (firstOrderPushforward P) _ _
 
@@ -172,11 +173,11 @@ theorem localizedTangentEquivSelfMaps_zero
       (schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) x₀) :
     letI := naturalLocalizedTangentAddCommGroup P hrs
     letI := naturalLocalizedTangentModule P hrs
-    (localizedTangentEquivSelfMaps hp P 0).1 = 𝟙 (firstOrderPushforward P).scheme := by
+    (localizedTangentEquivSelfMaps hp P 0).val = 𝟙 (firstOrderPushforward P).scheme := by
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
-  show (fiberAutEquivSelfMaps (firstOrderPushforward P)
-      (localizedTangentEquivFiberAut hp P 0)).1 = _
+  change (fiberAutEquivSelfMaps (firstOrderPushforward P)
+      (localizedTangentEquivFiberAut hp P 0)).val = _
   rw [localizedTangentEquivFiberAut_zero hp hrs P]
   rfl
 
@@ -210,7 +211,7 @@ theorem localizedTangentEquivFiberAut_smul
               (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (x := x₀)))
           (P.transportAutHom
             (tangentScaling (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X)
-              (x := x₀) c) (localizedTangentEquivKernel P a).1) := by
+              (x := x₀) c) (localizedTangentEquivKernel P a).val) := by
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
   intro c a
@@ -247,21 +248,22 @@ theorem localizedTangentEquivSelfMaps_smul_comp
     letI := naturalLocalizedTangentAddCommGroup P hrs
     letI := naturalLocalizedTangentModule P hrs
     ∀ (c : k) (a : localizedAutomorphismFunctorTangent P),
-      (localizedTangentEquivSelfMaps hp P (c • a)).1 ≫
+      (localizedTangentEquivSelfMaps hp P (c • a)).val ≫
           (P.map (tangentScaling
             (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (x := x₀) c)).map =
         (P.map (tangentScaling
             (p := schemeDeformationCategoryProjection (Λ := Λ) (k := k) X) (x := x₀) c)).map ≫
-          (localizedTangentEquivSelfMaps hp P a).1 := by
+          (localizedTangentEquivSelfMaps hp P a).val := by
   let := naturalLocalizedTangentAddCommGroup P hrs
   let := naturalLocalizedTangentModule P hrs
   intro c a
   -- the scalar action of the tangent space is the transport, whose defining square is
   -- `map_transportHom`, read on total spaces
-  rw [show (localizedTangentEquivSelfMaps hp P (c • a)).1 = (P.transportHom (tangentScaling c)
-    (localizedTangentEquivKernel P a).1).map from
-    congrArg (·.hom.val.map) ((naturalLocalizedTangentModule_spec P hrs).2 c a)]
-  exact congrArg (·.map) (P.map_transportHom (tangentScaling c) (localizedTangentEquivKernel P a).1)
+  rw [show (localizedTangentEquivSelfMaps hp P (c • a)).val = (P.transportHom (tangentScaling c)
+    (localizedTangentEquivKernel P a).val).map from
+    congrArg (·.asIso.hom.val.map) ((naturalLocalizedTangentModule_spec P hrs).2 c a)]
+  exact congrArg (·.map) (P.map_transportHom (tangentScaling c)
+      (localizedTangentEquivKernel P a).val)
 
 end Deformation.Examples
 

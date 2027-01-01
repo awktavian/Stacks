@@ -244,16 +244,16 @@ private theorem exists_mem_standardCovers_refines {V : X.Opens} (hV : IsAffineOp
   have hlocal : ∀ x : V, ∃ (i : W.ι) (f : Γ(X, V)),
       X.basicOpen f ≤ W.obj i ∧ (x : X) ∈ X.basicOpen f := by
     intro x
-    obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp (W.iSup_eq ▸ (hWV ▸ x.2 : (x : X) ∈ W.carrier))
+    obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp (W.iSup_eq ▸ (hWV ▸ x.property : (x : X) ∈ W.carrier))
     obtain ⟨A, hA, hxA, hAW⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hxi (W.obj i).isOpen
     obtain ⟨A', hA', rfl⟩ := hA
     obtain ⟨f, g, hfg, hxfb⟩ :=
-      exists_basicOpen_le_affine_inter hV hA' x.1 ⟨x.2, hxA⟩
+      exists_basicOpen_le_affine_inter hV hA' x.val ⟨x.property, hxA⟩
     exact ⟨i, f, hfg ▸ (X.basicOpen_le g).trans hAW, hxfb⟩
   choose i₀ f₀ hsub₀ hx₀ using hlocal
   obtain ⟨t, ht⟩ := hV.isCompact.elim_finite_subcover
-    (fun x : V => (X.basicOpen (f₀ x) : Set X)) (fun x => (X.basicOpen (f₀ x)).2)
+    (fun x : V => (X.basicOpen (f₀ x) : Set X)) (fun x => (X.basicOpen (f₀ x)).is_open')
     (fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hx₀ ⟨x, hx⟩⟩)
   let e : t ≃ Fin (Fintype.card t) := Fintype.equivFin t
   let f : Fin (Fintype.card t) → Γ(X, V) := fun j => f₀ (e.symm j)

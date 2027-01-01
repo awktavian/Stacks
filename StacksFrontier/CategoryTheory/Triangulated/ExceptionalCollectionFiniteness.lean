@@ -381,7 +381,7 @@ theorem prop_of_hasFiniteTotalHom_of_exceptional {r : ℕ} (G : Fin r → C)
     induction t with
     | zero =>
       intro _
-      exact ⟨M, id, hQM, fun b hb => absurd b.2 (by omega),
+      exact ⟨M, id, hQM, fun b hb => absurd b.isLt (by omega),
         fun a _ => (finTot_iff _ _).2 (hM a)⟩
     | succ t ih =>
       intro ht
@@ -390,10 +390,14 @@ theorem prop_of_hasFiniteTotalHom_of_exceptional {r : ℕ} (G : Fin r → C)
       have hs : (s : ℕ) = r - (t + 1) := rfl
       obtain ⟨X', hX', hPX', hQX', hHX', hFX'⟩ :=
         exists_orth_of_finTot (hexc₀ s) (orth_of_subsingleton_shift k (hexc₁ s)) P Q (hP s) (hQ s)
-          (fun b : {b : Fin r // r - t ≤ (b : ℕ)} => G b.1)
-          (fun b => (orth_iff k _ _).2 (hsemi s b.1 (Fin.lt_def.2 (lt_of_lt_of_le (by omega) b.2))))
-          (fun a : {a : Fin r // (a : ℕ) < r - (t + 1)} => G a.1)
-          (fun a => (finTot_iff _ _).2 (hfin a.1 s (Fin.lt_def.2 (lt_of_lt_of_le a.2 (by omega)))))
+          (fun b : {b : Fin r // r - t ≤ (b : ℕ)} => G b.val)
+          (fun b =>
+              (orth_iff k _ _).2
+              (hsemi s b.val (Fin.lt_def.2 (lt_of_lt_of_le (by omega) b.property))))
+          (fun a : {a : Fin r // (a : ℕ) < r - (t + 1)} => G a.val)
+          (fun a =>
+              (finTot_iff _ _).2
+              (hfin a.val s (Fin.lt_def.2 (lt_of_lt_of_le a.property (by omega)))))
           _ X rfl (hFX s (by omega))
       refine ⟨X', fun h => hPX (hPX' h), hQX' hQX, fun b hb => ?_, fun a ha => ?_⟩
       · by_cases hbs : (b : ℕ) = r - (t + 1)

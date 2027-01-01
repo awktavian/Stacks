@@ -66,16 +66,16 @@ theorem towerLimitProj_surjective (hf : ∀ n, Function.Surjective (f n)) (n : �
   | succ n ih =>
     intro x
     obtain ⟨y, hy⟩ := ih (R := fun k => R (k + 1)) (fun k => f (k + 1)) (fun k => hf (k + 1)) x
-    refine ⟨⟨fun k => Nat.rec (motive := fun k => R k) (f 0 (y.1 0)) (fun k _ => y.1 k) k,
+    refine ⟨⟨fun k => Nat.rec (motive := fun k => R k) (f 0 (y.val 0)) (fun k _ => y.val k) k,
       fun k => ?_⟩, hy⟩
     cases k with
     | zero => rfl
-    | succ k => exact y.2 k
+    | succ k => exact y.property k
 
 /-- The projections of the limit lie over `R₀`. -/
 theorem toBase_towerLimitProj (l : limit f) (n : ℕ) :
     toBase f n (towerLimitProj f n l) = towerLimitProj f 0 l :=
-  limit_le_sameBase f l.2 n
+  limit_le_sameBase f l.property n
 
 end Limit
 
@@ -97,7 +97,7 @@ def transitionLinearMap (n : ℕ) : R (n + 1) →ₗ[limit f] R n where
   map_smul' l x := by
     rw [RingHom.id_apply, smul_eq_towerLimitProj_mul hπ, smul_eq_towerLimitProj_mul hπ, map_mul]
     congr 1
-    exact l.2 n
+    exact l.property n
 
 /-- `AlgebraicGeometry.C1590Private.transitionLinearMap` is `f n` on elements. -/
 @[simp] theorem transitionLinearMap_apply (n : ℕ) (x : R (n + 1)) :
@@ -116,9 +116,9 @@ def kernelComponent (n : ℕ) :
     refine he n _ ?_
     simp only [LinearMap.coe_comp, Function.comp_apply, Submodule.coe_subtype,
       Algebra.linearMap_apply, transitionLinearMap_apply, hπ]
-    rw [show f n (towerLimitProj f (n + 1) x) = towerLimitProj f n x from x.1.2 n,
+    rw [show f n (towerLimitProj f (n + 1) x) = towerLimitProj f n x from x.val.property n,
       toBase_towerLimitProj]
-    exact x.2
+    exact x.property
 
 /-- The value of `AlgebraicGeometry.C1590Private.kernelComponent`. -/
 theorem coe_kernelComponent (n : ℕ) (x : RingHom.ker (towerLimitProj f 0)) :
@@ -138,11 +138,11 @@ theorem bijective_kernelComponent (hf : ∀ n, Function.Surjective (f n))
   · have h : ∀ n, towerLimitProj f n x = 0 := by
       intro n
       induction n with
-      | zero => exact x.2
+      | zero => exact x.property
       | succ n ih =>
         have hz : towerLimitProj f (n + 1) x ∈ RingHom.ker (f n) := by
           rw [RingHom.mem_ker]
-          exact (x.1.2 n).trans ih
+          exact (x.val.property n).trans ih
         have h1 := hV n _ hz
         have h2 := congrArg Subtype.val (congrFun hx n)
         rw [LinearMap.pi_apply, coe_kernelComponent] at h2
@@ -157,9 +157,9 @@ theorem bijective_kernelComponent (hf : ∀ n, Function.Surjective (f n))
       intro n hn
       change f n (σ n (u n) - towerLimitProj f (n + 1) (e n) * σ n (u n) + (v n : R (n + 1))) =
         u n
-      have hv : f n (v n : R (n + 1)) = 0 := (v n).2
+      have hv : f n (v n : R (n + 1)) = 0 := (v n).property
       rw [map_add, map_sub, map_mul, hσ, hv, show f n (towerLimitProj f (n + 1) (e n)) =
-        towerLimitProj f n (e n) from (e n).2 n, he n _ hn, sub_zero, add_zero]
+        towerLimitProj f n (e n) from (e n).property n, he n _ hn, sub_zero, add_zero]
     have hu0 : ∀ n, toBase f n (u n) = 0 := by
       intro n
       induction n with
@@ -170,7 +170,7 @@ theorem bijective_kernelComponent (hf : ∀ n, Function.Surjective (f n))
     rw [LinearMap.pi_apply, coe_kernelComponent]
     have hw : toBase f (n + 1) (σ n (u n)) = 0 := by rw [toBase_succ, hσ, hu0]
     have h1 := he' n _ hw
-    have h2 := hV n _ (v n).2
+    have h2 := hV n _ (v n).property
     simp only [map_sub, map_one, map_mul] at h1 h2
     change towerLimitProj f (n + 1) (e n) *
       (σ n (u n) - towerLimitProj f (n + 1) (e n) * σ n (u n) + (v n : R (n + 1))) = v n
@@ -195,8 +195,7 @@ def kernelTensorPi : C ⊗[limit f] RingHom.ker (towerLimitProj f 0) →ₗ[limi
 /-- The components of `AlgebraicGeometry.C1590Private.kernelTensorPi`. -/
 theorem kernelTensorPi_apply (t : C ⊗[limit f] RingHom.ker (towerLimitProj f 0)) (n : ℕ) :
     kernelTensorPi hπ e he C t n = (kernelComponent hπ e he n).lTensor C t := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul c x => rfl
   | add x y hx hy => rw [map_add, Pi.add_apply, hx, hy, map_add]
 
@@ -208,8 +207,7 @@ theorem lTensor_subtype_kernelTensorPi (t : C ⊗[limit f] RingHom.ker (towerLim
       e n • (Algebra.linearMap (limit f) (R (n + 1))).lTensor C
         ((RingHom.ker (towerLimitProj f 0)).subtype.lTensor C t) := by
   rw [kernelTensorPi_apply]
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul c x => simp [kernelComponent, TensorProduct.tmul_smul]
   | add x y hx hy => rw [map_add, map_add, hx, hy, map_add, map_add, smul_add]
 
@@ -218,13 +216,12 @@ theorem smul_tensor_kernel_eq_self
     (hV : ∀ n, ∀ z ∈ RingHom.ker (f n), towerLimitProj f (n + 1) (1 - e n) * z = 0) (n : ℕ)
     (w : C ⊗[limit f] LinearMap.ker (transitionLinearMap hπ n)) : e n • w = w := by
   have h : (1 - e n) • w = 0 := by
-    induction w using TensorProduct.induction_on with
-    | zero => simp
+    induction w using TensorProduct.inductionOn with
     | tmul c v =>
       have hv : (1 - e n) • v = 0 := by
         refine Subtype.ext ?_
         rw [Submodule.coe_smul, smul_eq_towerLimitProj_mul hπ]
-        exact hV n v.1 v.2
+        exact hV n v.val v.property
       rw [← TensorProduct.tmul_smul, hv, TensorProduct.tmul_zero]
     | add x y hx hy => rw [smul_add, hx, hy, add_zero]
   rwa [sub_smul, one_smul, sub_eq_zero, eq_comm] at h
@@ -238,7 +235,7 @@ theorem lTensor_transition_comp (n : ℕ) (y : C ⊗[limit f] limit f) :
   refine LinearMap.ext fun l => ?_
   simp only [LinearMap.coe_comp, Function.comp_apply, Algebra.linearMap_apply, hπ,
     transitionLinearMap_apply]
-  exact l.2 n
+  exact l.property n
 
 /-- An element of `C ⊗ lim Rₙ` dying in `C ⊗ Rₙ` dies in every `C ⊗ Rₖ`, `k ≤ n`. -/
 theorem lTensor_algebraMap_eq_zero_of_le {y : C ⊗[limit f] limit f} {n : ℕ}
@@ -264,7 +261,7 @@ theorem exact_lTensor_base (hf : ∀ n, Function.Surjective (f n)) :
       ((Algebra.linearMap (limit f) (R 0)).lTensor C) := by
   refine lTensor_exact C (fun y => ?_) (algebraLinearMap_surjective hπ hf 0)
   simp only [Algebra.linearMap_apply, hπ, Set.mem_range, Submodule.coe_subtype]
-  exact ⟨fun h => ⟨⟨y, h⟩, rfl⟩, by rintro ⟨x, rfl⟩; exact x.2⟩
+  exact ⟨fun h => ⟨⟨y, h⟩, rfl⟩, by rintro ⟨x, rfl⟩; exact x.property⟩
 
 /-- `C ⊗ Ker(Rₙ₊₁ → Rₙ) → C ⊗ Rₙ₊₁ → C ⊗ Rₙ` is exact. -/
 theorem exact_lTensor_transition (hf : ∀ n, Function.Surjective (f n)) (n : ℕ) :
@@ -406,7 +403,7 @@ theorem exists_towerIdempotents (hf : ∀ n, Function.Surjective (f n)) {𝔪 : 
         (fun a ha b hb => ?_) fun a b h1 h2 => ?_
       · have hz : towerLimitProj f (n + 1) a * x ∈ RingHom.ker (f n) := by
           rw [RingHom.mem_ker, map_mul,
-            show f n (towerLimitProj f (n + 1) a) = towerLimitProj f n a from a.2 n]
+            show f n (towerLimitProj f (n + 1) a) = towerLimitProj f n a from a.property n]
           exact ih a ha _ hx
         rw [map_mul, mul_comm (towerLimitProj f (n + 1) a), mul_assoc]
         exact h𝔫ker n b hb _ hz
@@ -444,8 +441,7 @@ theorem map_towerTransitionAlgHom_eq_lTensor (n : ℕ) (C : Type*) [CommRing C]
         (transitionLinearMap (fun _ => rfl) n).lTensor C x := by
   let := fun m => (towerLimitProj f m).toAlgebra
   intro x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul c r => rfl
   | add x y hx hy => rw [map_add, map_add, hx, hy]
 
@@ -463,8 +459,8 @@ theorem isEtaleCompatibleTower_of_isSpecialTower (hf : ∀ n, Function.Surjectiv
     fun n => h𝔫ker n _ (he1 n)
   have hQ := Stacks.C1590Private.bijective_piRightHom_of_etale
     (V := fun n => LinearMap.ker (transitionLinearMap hπ n)) 𝔫
-    (fun n l hl v => Subtype.ext ((smul_eq_towerLimitProj_mul hπ l v.1).trans
-      (h𝔫ker n l hl v.1 v.2))) C
+    (fun n l hl v => Subtype.ext ((smul_eq_towerLimitProj_mul hπ l v.val).trans
+      (h𝔫ker n l hl v.val v.property))) C
   have hΦ := bijective_kernelComponent hπ e he hf hV he'
   have hΨ : Function.Bijective (kernelTensorPi hπ e he C) :=
     hQ.comp (((LinearEquiv.ofBijective _ hΦ).lTensor C).bijective)

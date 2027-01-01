@@ -64,6 +64,10 @@ therefore takes it as the named argument `h03Q6` and is not registered.
 * [Stacks Project, Tag 09YZ](https://stacks.math.columbia.edu/tag/09YZ)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits AlgebraicGeometry
@@ -161,7 +165,7 @@ def EtaleCohomologyBaseChangeColimit : Prop :=
         ∃ (j : Iᵒᵖ) (a : j ⟶ i),
           etaleCohomologyRestrictionMap.{u, v, w}
             (pullback.map (s.app j) g (s.app i) g (D.map a) (𝟙 X) (𝟙 T)
-              (by simpa using (s.naturality a).symm) (by simp)) _ p ξ = 0)
+              (by simp) (by simp)) _ p ξ = 0)
 
 /-! ### Stacks 09ZD (2) -/
 

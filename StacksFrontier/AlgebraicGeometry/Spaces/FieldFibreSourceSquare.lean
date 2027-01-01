@@ -142,18 +142,18 @@ spaces over the base, where `Spec(K)` is `AlgebraicGeometry.Space.schemeSpace` o
 the site the point is a section over.  Its underlying morphism of presheaves is
 `AlgebraicGeometry.Space.fieldMorphism`. -/
 noncomputable def fieldPointSpaceHom {Y : AlgebraicSpaces B S hS}
-    (z : FieldValuedPoint B S hS Y.1) : schemeSpace (z.siteObject B S hS Y.1) ⟶ Y :=
+    (z : FieldValuedPoint B S hS Y.obj) : schemeSpace (z.siteObject B S hS Y.obj) ⟶ Y :=
   ObjectProperty.homMk (yonedaEquiv.symm z.value)
 
 /-- **The defining square of the field fibre of a morphism of algebraic spaces is cartesian.**
 For `f : X ⟶ Y` and a field-valued point `z` of `Y`, the square with corners `X_z`, `X`,
 `Spec(K)` and `Y` is cartesian in the category of algebraic spaces over the base. -/
-theorem isPullback_fieldFibreSpace_snd (f : X ⟶ Y) (z : FieldValuedPoint B S hS Y.1) :
+theorem isPullback_fieldFibreSpace_snd (f : X ⟶ Y) (z : FieldValuedPoint B S hS Y.obj) :
     IsPullback
       (ObjectProperty.homMk (pullback.fst f.hom (yonedaEquiv.symm z.value)) :
           fieldFibreSpace f z ⟶ X)
       (ObjectProperty.homMk (pullback.snd f.hom (yonedaEquiv.symm z.value)) :
-          fieldFibreSpace f z ⟶ schemeSpace (z.siteObject B S hS Y.1))
+          fieldFibreSpace f z ⟶ schemeSpace (z.siteObject B S hS Y.obj))
       f (fieldPointSpaceHom B S hS z) :=
   IsPullback.of_map (ObjectProperty.ι _)
     (ObjectProperty.hom_ext _ pullback.condition)
@@ -173,7 +173,7 @@ of algebraic spaces over the base is cartesian.  This is
 `AlgebraicGeometry.Space.isPullback_fieldFibreSourceMap` reflected along the fully faithful
 inclusion of the algebraic spaces into the presheaves on the site. -/
 theorem isPullback_fieldFibreSpace (f : X ⟶ Y) (h : Y ⟶ Z)
-    (z : FieldValuedPoint B S hS Z.1) :
+    (z : FieldValuedPoint B S hS Z.obj) :
     IsPullback
       (ObjectProperty.homMk
         (pullback.fst (f.hom ≫ h.hom) (yonedaEquiv.symm z.value)) :

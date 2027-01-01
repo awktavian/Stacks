@@ -40,11 +40,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Two morphisms into an étale chart whose structure morphism is a monomorphism agree. -/
 theorem SmallEtale.hom_ext_of_mono {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Y Z : SmallEtale B S hS F} (hZ : Mono Z.1.hom) (a b : Y ⟶ Z) : a = b := by
+    {Y Z : SmallEtale B S hS F} (hZ : Mono Z.obj.hom) (a b : Y ⟶ Z) : a = b := by
   apply ObjectProperty.hom_ext
   apply CostructuredArrow.hom_ext
   apply yoneda.map_injective
-  exact (cancel_mono Z.1.hom).1 ((CostructuredArrow.w a.hom).trans (CostructuredArrow.w b.hom).symm)
+  exact (cancel_mono Z.obj.hom).1 ((CostructuredArrow.w a.hom).trans
+      (CostructuredArrow.w b.hom).symm)
 
 /-- An isomorphism of presheaves is injective on points. -/
 theorem pointsMap_injective_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e : F ≅ G) :
@@ -59,15 +60,15 @@ theorem pointsMap_injective_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 points in the points of the open chart of `U ⊓ V`. -/
 theorem range_pointsMap_subset_openChart_inf {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (C : SmallEtale B S hS F)
-    (hinj : Function.Injective (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom))
+    (hinj : Function.Injective (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom))
     {U V : (chartScheme C).Opens} {Y : SmallEtale B S hS F}
     (a : Y ⟶ openChart B S hS F C U) (b : Y ⟶ openChart B S hS F C V) :
-    Set.range (pointsMap B S hS _ Y.1.hom) ⊆
-      Set.range (pointsMap B S hS _ (openChart B S hS F C (U ⊓ V)).1.hom) := by
+    Set.range (pointsMap B S hS _ Y.obj.hom) ⊆
+      Set.range (pointsMap B S hS _ (openChart B S hS F C (U ⊓ V)).obj.hom) := by
   rintro _ ⟨y, rfl⟩
   have key : ∀ {W : (chartScheme C).Opens} (c : Y ⟶ openChart B S hS F C W),
-      pointsMap B S hS _ Y.1.hom y ∈
-        Set.range (pointsMap B S hS _ (openChart B S hS F C W).1.hom) := fun c => by
+      pointsMap B S hS _ Y.obj.hom y ∈
+        Set.range (pointsMap B S hS _ (openChart B S hS F C W).obj.hom) := fun c => by
     rw [← CostructuredArrow.w c.hom, pointsMap_comp_apply]
     exact ⟨_, rfl⟩
   have h₁ := key a
@@ -98,14 +99,14 @@ theorem coversTop_openChart_isoChart {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
 /-- **A finite affine chart cover with affine overlaps of a representable space.** -/
 theorem nonempty_finiteAffineChartCover_of_iso (P : AlgebraicSpaces B S hS)
-    {O : BigFppfOver B S hS} (eP : P.1 ≅ yoneda.obj O)
+    {O : BigFppfOver B S hS} (eP : P.obj ≅ yoneda.obj O)
     (hO : CompactSpace ((BigFppfOver.toScheme B S hS).obj O))
     (hsep : ∀ U V : ((BigFppfOver.toScheme B S hS).obj O).Opens,
       IsAffineOpen U → IsAffineOpen V → IsAffineOpen (U ⊓ V)) :
     Nonempty (FiniteAffineChartCover B S hS P) := by
   classical
   let C := isoChart B S hS eP.symm
-  have hC : IsOpenImmersion B S hS C.1.hom := isOpenImmersion_of_isIso B S hS eP.inv
+  have hC : IsOpenImmersion B S hS C.obj.hom := isOpenImmersion_of_isIso B S hS eP.inv
   have : CompactSpace (chartScheme C) := hO
   have hcpt : IsCompact (X := chartScheme C)
       ((⊤ : (chartScheme C).Opens) : Set (chartScheme C)) := by
@@ -114,10 +115,10 @@ theorem nonempty_finiteAffineChartCover_of_iso (P : AlgebraicSpaces B S hS)
   obtain ⟨s, hs, htop⟩ := isCompact_iff_finite_and_eq_biUnion_affineOpens.1 hcpt
   have := hs.to_subtype
   obtain ⟨n, ⟨eqv⟩⟩ := Finite.exists_equiv_fin s
-  let U : Fin n → (chartScheme C).Opens := fun k => ((eqv.symm k).1 : (chartScheme C).Opens)
-  have hU : ∀ k, IsAffineOpen (U k) := fun k => (eqv.symm k).1.2
-  let T : Fin n → SmallEtale B S hS P.1 := fun k => openChart B S hS P.1 C (U k)
-  have hTimm : ∀ k, IsOpenImmersion B S hS (T k).1.hom := fun k =>
+  let U : Fin n → (chartScheme C).Opens := fun k => ((eqv.symm k).val : (chartScheme C).Opens)
+  have hU : ∀ k, IsAffineOpen (U k) := fun k => (eqv.symm k).val.property
+  let T : Fin n → SmallEtale B S hS P.obj := fun k => openChart B S hS P.obj C (U k)
+  have hTimm : ∀ k, IsOpenImmersion B S hS (T k).obj.hom := fun k =>
     isOpenImmersion_openChart C hC (U k)
   refine ⟨{
     ι := Fin n
@@ -130,14 +131,14 @@ theorem nonempty_finiteAffineChartCover_of_iso (P : AlgebraicSpaces B S hS)
       simp only [TopologicalSpace.Opens.mem_iSup] at hx
       obtain ⟨i, hi, hxi⟩ := hx
       exact ⟨eqv ⟨i, hi⟩, by simpa [U] using hxi⟩
-    T₂ := fun k l => openChart B S hS P.1 C (U k ⊓ U l)
-    p₁ := fun k l => openChartHomOfLE B S hS P.1 C inf_le_left
-    p₂ := fun k l => openChartHomOfLE B S hS P.1 C inf_le_right
+    T₂ := fun k l => openChart B S hS P.obj C (U k ⊓ U l)
+    p₁ := fun k l => openChartHomOfLE B S hS P.obj C inf_le_left
+    p₂ := fun k l => openChartHomOfLE B S hS P.obj C inf_le_right
     isAffine₂ := fun k l => hsep _ _ (hU k) (hU l)
     factor := ?_ }⟩
   intro k l Y a b
   obtain ⟨σ, hσ⟩ := exists_hom_of_range_pointsMap_subset _ (isOpenImmersion_openChart C hC _)
-    Y.1.hom (range_pointsMap_subset_openChart_inf B S hS C
+    Y.obj.hom (range_pointsMap_subset_openChart_inf B S hS C
       (pointsMap_injective_of_iso B S hS eP.symm) a b)
   exact ⟨ObjectProperty.homMk (CostructuredArrow.homMk σ hσ),
     SmallEtale.hom_ext_of_mono B S hS (mono_of_presheaf_isOpenImmersion (hTimm k)) _ _,

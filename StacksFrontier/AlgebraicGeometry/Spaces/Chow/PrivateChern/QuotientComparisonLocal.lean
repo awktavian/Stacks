@@ -23,6 +23,10 @@ needed: the epimorphisms make them unique.
   which are flat locally isomorphic are isomorphic.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
@@ -34,8 +38,8 @@ namespace AlgebraicGeometry.Space.PrivateChern
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {Z : AlgebraicSpaces B S hS} {I : Type*} {Z' : I → AlgebraicSpaces B S hS}
   (φ : ∀ i, Z' i ⟶ Z) (hφ : ∀ i, IsFlat B S hS (φ i).hom)
-  (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).1) fun i => (φ i).hom)
-  {M A A' : Modules.{u, u} B S hS Z.1 Z.2}
+  (hsurj : IsJointlySurjective B S hS (fun i => (Z' i).obj) fun i => (φ i).hom)
+  {M A A' : Modules.{u, u} B S hS Z.obj Z.property}
 
 include hφ hsurj in
 /-- **A factorization through an epimorphism exists as soon as it exists flat locally.** -/
@@ -45,7 +49,7 @@ theorem exists_comp_eq_of_modulePullback (χ : M ⟶ A) [Epi χ] (χ' : M ⟶ A'
     ∃ β : A ⟶ A', χ ≫ β = χ' := by
   have := fun i => preservesZeroMorphisms_modulePullback B S hS (φ i)
   have heff : EffectiveEpi χ := by
-    let : Abelian (Modules.{u, u} B S hS Z.1 Z.2) := SheafOfModules.instAbelian _
+    let : Abelian (Modules.{u, u} B S hS Z.obj Z.property) := SheafOfModules.instAbelian _
     have : IsRegularEpi χ := ⟨⟨(normalEpiOfEpi χ).regularEpi⟩⟩
     infer_instance
   refine ⟨EffectiveEpi.desc χ χ' fun {T} g₁ g₂ hg => ?_, EffectiveEpi.fac χ χ' _⟩

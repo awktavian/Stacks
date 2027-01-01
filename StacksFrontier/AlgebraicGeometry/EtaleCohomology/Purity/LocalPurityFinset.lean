@@ -217,7 +217,8 @@ theorem irreducibleSpace_inf_of_nonempty {T : Scheme.{u}} [IrreducibleSpace T] (
     IrreducibleSpace (O₁ ⊓ O₂ : T.Opens) := by
   have hirr : IsPreirreducible (Set.univ : Set T) := (IrreducibleSpace.isIrreducible_univ T).2
   have hne : ((O₁ ⊓ O₂ : T.Opens) : Set T).Nonempty := by
-    obtain ⟨x, -, hx⟩ := hirr O₁ O₂ O₁.isOpen O₂.isOpen (by simpa using h₁) (by simpa using h₂)
+    obtain ⟨x, -, hx⟩ := hirr O₁ O₂ O₁.isOpen O₂.isOpen (by rwa [Set.univ_inter])
+      (by rwa [Set.univ_inter])
     exact ⟨x, hx⟩
   exact Subtype.irreducibleSpace ⟨hne, hirr.open_subset (O₁ ⊓ O₂).isOpen (Set.subset_univ _)⟩
 

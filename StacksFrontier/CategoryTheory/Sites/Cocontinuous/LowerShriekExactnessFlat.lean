@@ -10,6 +10,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cocontinuous.LowerShriekTypeEx
 public import StacksFrontier.CategoryTheory.Sites.MorphismOfSitesLimits
 public import StacksFrontier.RingTheory.Ideal.AssociatedPrime.Colimits
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Exactness of lower shriek on abelian sheaves, from representable flatness

@@ -25,7 +25,7 @@ morphism of a ringed topos; the relocalization morphism of a ringed topos is in
 * `AlgebraicGeometry.RingedSite.relocalizationRingedToposHom_isLocallyRinged`: **Stacks 04IH
   (2)**, the relocalization morphism of Stacks 04IY along a morphism of objects of a ringed site
   is locally ringed.
-* `AlgebraicGeometry.RingedTopos.localizationMorphism_isLocallyRinged`: **Stacks 04IH (5),
+* `AlgebraicGeometry.RingedSite.sheafLocalizationMorphism_isLocallyRinged`: **Stacks 04IH (5),
   second assertion**, the localization of a ringed topos at a sheaf is locally ringed.
 
 ## Implementation notes
@@ -115,17 +115,17 @@ theorem relocalizationRingedToposHom_isLocallyRinged (f : V ⟶ U) :
 
 end AlgebraicGeometry.RingedSite
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
-variable (X : RingedTopos.{u, u, u}) (F : X.Topos)
+variable (X : RingedSite.{u, u, u}) (F : X.Topos)
 
 /-- The structure map of the localization of a ringed topos at a sheaf is the identity on
 underlying sheaves of sets. -/
-theorem fSharpSet_localizationMorphism :
-    RingedToposHom.fSharpSet (localizationMorphism X F) =
-      𝟙 ((localizationMorphism X F).toToposHom.inverseImage.obj (X.forgetRing.obj X.O)) :=
+theorem fSharpSet_sheafLocalizationMorphism :
+    RingedToposHom.fSharpSet (sheafLocalizationMorphism X F) =
+      𝟙 ((sheafLocalizationMorphism X F).toToposHom.inverseImage.obj (X.forgetRing.obj X.O)) :=
   (RingedToposHom.fSharpInverseImage_forget_homEquiv
-    (localizationMorphism X F)).symm.trans
+    (sheafLocalizationMorphism X F)).symm.trans
       ((congrArg (localizedRingedTopos X F).forgetRing.map
         (localization_fSharp_inverseImage X F)).trans rfl)
 
@@ -136,10 +136,10 @@ the structure map is the identity on underlying sheaves of sets and the units sq
 square of identities. -/
 @[stacks 04IH "(5), second assertion: the localization morphism `(j_F, j_F♯)` is a morphism of
 locally ringed topoi"]
-theorem localizationMorphism_isLocallyRinged :
-    (localizationMorphism X F).IsLocallyRinged :=
-  ⟨𝟙 _, fSharpSet_localizationMorphism X F ▸ .of_id_fst⟩
+theorem sheafLocalizationMorphism_isLocallyRinged :
+    (sheafLocalizationMorphism X F).IsLocallyRinged :=
+  ⟨𝟙 _, fSharpSet_sheafLocalizationMorphism X F ▸ .of_id_fst⟩
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

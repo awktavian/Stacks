@@ -56,8 +56,8 @@ theorem modulePullback_isInvertible {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 
 /-- The pullback of an invertible module along a morphism of schemes is invertible. -/
 theorem modulePullback_isInvertible_scheme {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)
-    [IsInvertible Y.presheaf Y.ringCatSheaf.2 L] :
-    IsInvertible X.presheaf X.ringCatSheaf.2
+    [IsInvertible Y.presheaf Y.ringCatSheaf.property L] :
+    IsInvertible X.presheaf X.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback f.toLRSHom.toShHom).obj L) :=
   modulePullback_isInvertible f.toLRSHom.toShHom L
 

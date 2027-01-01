@@ -196,7 +196,7 @@ theorem exists_scheme_lift_of_isFlat_isLfp_at_point
     ∃ (T : B.Schemes) (m : T ⟶ U.left),
       Flat (B.inclusion.map m) ∧ LocallyOfFinitePresentation (B.inclusion.map m) ∧
         pointsHomeomorphScheme B S hS U z ∈ Set.range (B.inclusion.map m) ∧
-        ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
+        ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
           𝒴.val.val.p.IsHomLift
             (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
   classical
@@ -257,7 +257,7 @@ theorem exists_scheme_lift_of_isFlat_isLfp_at_point
         (Over.mk (𝟙 U))).isStronglyCartesian.toIsHomLift)
       ((Bicategory.whiskerLeft c P.iso.inv).hom.hom ≫
         (Bicategory.whiskerRight e.hom Y).hom)
-    exact ⟨x.1, α, isHomLift_homMk_left B S hS 𝒴.val.val.p q α hα⟩
+    exact ⟨x.val, α, isHomLift_homMk_left B S hS 𝒴.val.val.p q α hα⟩
 
 /-- **Stacks 07AN.** Let `f j : 𝒳 j ⟶ 𝒴`, `j ∈ J`, be a family of 1-morphisms of algebraic stacks
 over `S` which are each flat and locally of finite presentation and which are jointly surjective,
@@ -285,7 +285,7 @@ theorem exists_fppfCovering_family_fibre_lift {J : Type v}
         (∀ i, LocallyOfFinitePresentation (B.inclusion.map (m i))) ∧
           (∀ x : (B.inclusion.obj U.left), ∃ i, x ∈ Set.range (B.inclusion.map (m i))) ∧
             ∀ i, ∃ (x : (𝒳 (a i)).val.val.obj)
-              (α : (CatFiberedInGroupoids.homFunctor (f (a i)).hom).obj x ⟶ y.1),
+              (α : (CatFiberedInGroupoids.homFunctor (f (a i)).hom).obj x ⟶ y.val),
               𝒴.val.val.p.IsHomLift
                 (Over.homMk (m i) rfl :
                   (Over.mk (m i ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
@@ -294,7 +294,7 @@ theorem exists_fppfCovering_family_fibre_lift {J : Type v}
       Flat (B.inclusion.map m) ∧ LocallyOfFinitePresentation (B.inclusion.map m) ∧
         x ∈ Set.range (B.inclusion.map m) ∧
         ∃ (x' : (𝒳 j).val.val.obj)
-          (α : (CatFiberedInGroupoids.homFunctor (f j).hom).obj x' ⟶ y.1),
+          (α : (CatFiberedInGroupoids.homFunctor (f j).hom).obj x' ⟶ y.val),
           𝒴.val.val.p.IsHomLift
             (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
     intro x
@@ -335,7 +335,7 @@ theorem exists_fppfCovering_fibre_lift_of_family {J : Type v}
     ∃ R ∈ BigFppfOver.topology B S hS U,
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
         ∃ (j : J) (x : (𝒳 j).val.val.obj)
-          (α : (CatFiberedInGroupoids.homFunctor (f j).hom).obj x ⟶ y.1),
+          (α : (CatFiberedInGroupoids.homFunctor (f j).hom).obj x ⟶ y.val),
           𝒴.val.val.p.IsHomLift k α := by
   obtain ⟨I, W, m, a, hmflat, hmlfp, hmcov, hmlift⟩ :=
     exists_fppfCovering_family_fibre_lift B S hS f hflat hlfp hjs U y

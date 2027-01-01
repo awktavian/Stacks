@@ -41,6 +41,10 @@ by the base change of projective space.
 * [Stacks Project, Tag 0CSL](https://stacks.math.columbia.edu/tag/0CSL)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -90,18 +94,18 @@ theorem isPseudoCoherent_derivedPushforward_fst_projectiveSpaceOver
       ((derivedPushforward (ofScheme (pullback.fst f
         (projectiveSpaceOver m (Spec (.of A)) ↘ Spec (.of A))))).obj F) := by
   refine isPseudoCoherent_derivedPushforward_of_local _ (fun x => ?_) F hF
-  set πA := projectiveSpaceOver m (Spec (.of A)) ↘ Spec (.of A)
-  set p := pullback.fst f πA
-  set q := pullback.snd f πA
   obtain ⟨⟨W, hW⟩, hxW⟩ : ∃ W : X.affineOpens, x ∈ (W : X.Opens) := by
     obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact ⟨⟨W, hW⟩, hxW⟩
+  let πA := projectiveSpaceOver m (Spec (.of A)) ↘ Spec (.of A)
+  let p := pullback.fst f πA
+  let q := pullback.snd f πA
   refine ⟨W, hxW, fun F' hF' => ?_⟩
-  set R : CommRingCat.{u} := Γ(X, W)
-  set h : W.toScheme ≅ Spec R := hW.isoSpec
-  set g : Spec R ⟶ Spec (.of A) := h.inv ≫ W.ι ≫ f
-  set e' := projectiveSpaceOverBaseChangeIso m g
+  let R : CommRingCat.{u} := Γ(X, W)
+  let h : W.toScheme ≅ Spec R := hW.isoSpec
+  let g : Spec R ⟶ Spec (.of A) := h.inv ≫ W.ι ≫ f
+  let e' := projectiveSpaceOverBaseChangeIso m g
   have H1 : IsPullback ((p ⁻¹ᵁ W).ι ≫ q) (p ∣_ W) πA (W.ι ≫ f) :=
     (isPullback_morphismRestrict p W).flip.paste_horiz
       (IsPullback.of_hasPullback f πA).flip
@@ -110,7 +114,7 @@ theorem isPseudoCoherent_derivedPushforward_fst_projectiveSpaceOver
     (IsPullback.of_hasPullback πA g).of_iso e' (Iso.refl _) h.symm (Iso.refl _)
       (by simp) (by rw [← Category.assoc, projectiveSpaceOverBaseChangeIso_hom_over]; rfl) (by simp)
       (by simp [g])
-  set e := H1.isoIsPullback _ _ H2
+  let e := H1.isoIsPullback _ _ H2
   have he : e.hom ≫ ((projectiveSpaceOver m (Spec R) ↘ Spec R) ≫ h.inv) = p ∣_ W :=
     H1.isoIsPullback_hom_snd _ _ H2
   refine isPseudoCoherent_derivedPushforward_of_iso (p ∣_ W)

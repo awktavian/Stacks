@@ -134,24 +134,25 @@ invertible. This is condition (4) of Stacks 0C16, which
 invertibility of `ω_{Y/X}` as a sheaf."]
 theorem exists_chart_dualizingModule_invertible_of_locallyQuasiFinite_syntomic
     (hf : Syntomic f) :
-    ∀ y : Y, ∃ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1), y ∈ V.1 ∧
-      letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-      ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
-        Module.Invertible Γ(Y, V.1) (dualizingModule F) := by
+    ∀ y : Y, ∃ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val), y ∈ V.val ∧
+      letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+      ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
+        Module.Invertible Γ(Y, V.val) (dualizingModule F) := by
   have : Flat f := AlgebraicGeometry.flat hf
   intro y
   obtain ⟨V, U, hyV, hVU, n, P, -⟩ :=
     hasLocalSquareRelativeGlobalCompleteIntersection_of_locallyQuasiFinite_syntomic
       inferInstance hf y
   refine ⟨U, V, hVU, hyV, ?_⟩
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
   intro F
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
   exact dualizingModule_invertible_of_squarePresentation P F
 
 /-- The relative dualizing module of a locally quasi-finite syntomic morphism of locally

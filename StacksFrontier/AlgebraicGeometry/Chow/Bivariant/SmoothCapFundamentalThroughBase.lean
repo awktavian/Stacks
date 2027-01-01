@@ -149,7 +149,7 @@ theorem chowPushforwardOfIso_cap_comp_structureFlatPullbackClass
   rw [hcap, chowPushforwardOfIso_comp_apply]
   refine heq_of_eq (chowPushforwardOfIso_congr_apply C _ _ _ _ ?_ _ _ (k - p) _)
   simp only [hh, pullbackBaseChangeOfTestIso_hom_fst, pullbackRightPullbackFstIso_hom_fst]
-  all_goals rfl
+  rfl
 
 /-- The composite `c ↦ c ∘ g^*`, `A^p(X) ⟶ A^{p-e}(X ⟶ S)`, read as a class for the structure
 morphism `g` itself rather than for `𝟙 X ≫ g`. This is the first arrow of the factorization of

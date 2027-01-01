@@ -29,7 +29,7 @@ square is supplied from flatness over the base.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor inverseImageCommRingFunctor
   commRingImageAdjunction)
 open Stacks.Sheaves.ToposPullback (pullbackCommRingSheafFunctorId)
@@ -38,7 +38,7 @@ universe v u w v' u' vS' uS'
 
 namespace Deformation.ToposThickening
 
-variable {X' : RingedTopos.{v', u', w}} {S' : RingedTopos.{vS', uS', w}}
+variable {X' : RingedSite.{u', v', w}} {S' : RingedSite.{uS', vS', w}}
   [X'.J.HasSheafCompose (forget RingCat.{w})] [S'.J.HasSheafCompose (forget RingCat.{w})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [S'.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

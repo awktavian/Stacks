@@ -448,8 +448,6 @@ section GlobalHom
 
 open Stacks.Cohomology.DerivedInternalHomPullback
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {R R' : CommRingCat.{u}} (φ : R ⟶ R') {X X' : Scheme.{u}} (f : X ⟶ Spec R)
   (f' : X' ⟶ Spec R') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ Spec.map φ)

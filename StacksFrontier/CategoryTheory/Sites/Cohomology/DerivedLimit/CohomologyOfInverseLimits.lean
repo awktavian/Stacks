@@ -275,7 +275,7 @@ private lemma preservesCokernel_of_isZero_R1_kernel_and_source
       rw [← F.map_comp, cokernel.condition, F.map_zero])) :=
     (ShortComplex.exact_and_epi_g_iff_g_is_cokernel (S₀.map F)).1 ⟨hex₀, hepi₂⟩ |>.some
   exact preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel f)
-    ((CokernelCofork.isColimitMapCoconeEquiv _ F).2 hcok)
+    ((CokernelCofork.isColimitMapCoconeEquiv _ F).invFun hcok)
 
 /-- Vanishing of the first derived limit on the first term and on the homology of a short
 complex implies vanishing on its cycles. -/

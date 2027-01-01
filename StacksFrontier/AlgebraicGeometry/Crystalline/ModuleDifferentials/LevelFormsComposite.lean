@@ -62,7 +62,7 @@ variable (c : ℕ)
 variable (hcontained : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c ≤
   DividedPowers.completionIdeal Jenv p hpn)
-variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1.IsSubDPIdeal
+variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c))
 variable (J : Ideal B) (delta : DividedPowers J)
@@ -74,7 +74,7 @@ noncomputable def completedLevelDividedPowers :
       (Ideal.Quotient.mk (DividedPowers.pAdicIdeal
         (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c))) :=
   DividedPowers.quotientDividedPowers (DividedPowers.completionIdeal Jenv p hpn)
-    (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hcontained hstable
+    (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hcontained hstable
 
 variable (f : B ≃ₐ[A] (AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E ⧸
     DividedPowers.pAdicIdeal
@@ -122,9 +122,9 @@ noncomputable def tensorFormsLevelComposite (i : ℕ) :
             (dividedPowerDifferentials (A := A) deltaenv))) :=
   ((tensorFormsEquivOfAlgEquiv delta
           (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable) f hf hJ hsm
-          i).1.trans
+          i).val.trans
         (tensorFormsLevelEquiv (DividedPowers.completionIdeal Jenv p hpn)
-          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hcontained hstable M
+          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hcontained hstable M
           i).toAddEquiv).trans
     (tensorFormsCompletionLevelEquivAt (A := A) Jenv deltaenv p hpn cmp e k hk M i).toAddEquiv
 
@@ -135,17 +135,18 @@ theorem tensorFormsLevelComposite_tmul (i : ℕ) (m : M)
         hk M hsm i (m ⊗ₜ[B] x) =
       tensorFormsCompletionLevelEquivAt (A := A) Jenv deltaenv p hpn cmp e k hk M i
         (tensorFormsLevelEquiv (DividedPowers.completionIdeal Jenv p hpn)
-          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hcontained hstable M i
+          (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hcontained hstable M i
           (m ⊗ₜ mapDifferentialFormsOfDPMorphism (A := A) (J := J) (delta := delta)
             (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable)
             f.toAlgHom hf i x)) :=
   congrArg
     (fun z ↦ tensorFormsCompletionLevelEquivAt (A := A) Jenv deltaenv p hpn cmp e k hk M i
       (tensorFormsLevelEquiv (DividedPowers.completionIdeal Jenv p hpn)
-        (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hcontained hstable M i
+        (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hcontained hstable M i
         z))
     ((tensorFormsEquivOfAlgEquiv delta
-      (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable) f hf hJ hsm i).2 m x)
+      (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable) f hf hJ hsm
+          i).property m x)
 
 end LevelComposite
 

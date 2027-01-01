@@ -81,8 +81,9 @@ private theorem exists_mem_unramified_comp_ι_iff {X S : Scheme.{u}} (f : X ⟶ 
   constructor
   · rintro ⟨C, hx, hC⟩
     obtain ⟨U, hxU, V, e, hQ⟩ := exists_appLE_of_comp_ι (@Unramified.{u}) f hC hx
-    let _ : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 e).hom.toAlgebra
-    exact ⟨U.1, U.2, hxU, V.1, V.2, e, ⟨RingHom.formallyUnramified_algebraMap.mp hQ.1,
+    let _ : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val e).hom.toAlgebra
+    exact ⟨U.val, U.property, hxU, V.val, V.property, e,
+        ⟨RingHom.formallyUnramified_algebraMap.mp hQ.1,
       RingHom.finiteType_algebraMap.mp hQ.2⟩⟩
   · rintro ⟨U, hU, hxU, V, hV, e, halg⟩
     let _ : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U e).hom.toAlgebra

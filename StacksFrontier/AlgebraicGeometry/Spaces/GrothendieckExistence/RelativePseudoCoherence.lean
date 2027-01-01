@@ -50,6 +50,12 @@ stated at the standard model.
 * [Stacks Project, Tag 0CSY](https://stacks.math.columbia.edu/tag/0CSY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -57,10 +63,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace FlatSheafExistenceSituation
 
@@ -79,7 +81,8 @@ abbrev coheratorObj
     (DQ : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left ⥤
       (spaceQuasicoherentProp D.B D.S D.containsLimitBase D.X.left).FullSubcategory)
     (L : spaceDerivedCategory D.B D.S D.containsLimitBase D.X.left) :
-    QuasicoherentDerivedCategory.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 :=
+    QuasicoherentDerivedCategory.{u, u} D.B D.S D.containsLimitBase D.X.left.obj
+      D.X.left.property :=
   ⟨(DQ.obj L).obj, (DQ.obj L).property⟩
 
 /-- **Relative pseudo-coherence from perfect sections.** Let `K` be an object of
@@ -89,33 +92,39 @@ product on `D(𝒪_X)`. Suppose that `RΓ(E ⊗ K)` is perfect for every perfect
 pseudo-coherent `E` (as in [Stacks, Tag 0CWH]); and that the latter makes `K` pseudo-coherent
 relative to `A` (as in [Stacks, Tag 0CTT]). Then `K` is pseudo-coherent relative to `A`. -/
 theorem isRelativelyPseudoCoherent_of_perfect_sections {R : Type u} [CommRing R]
-    (Γ : DerivedCategory (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) ⥤
+    (Γ : DerivedCategory
+        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property) ⥤
       DerivedCategory (ModuleCat.{u} R))
-    (T : DerivedCategory (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) ⥤
-      DerivedCategory (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2) ⥤
-        DerivedCategory (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2))
-    (K : QuasicoherentDerivedCategory.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2)
+    (T : DerivedCategory
+        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property) ⥤
+      DerivedCategory (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property) ⥤
+        DerivedCategory (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property))
+    (K : QuasicoherentDerivedCategory.{u, u} D.B D.S D.containsLimitBase D.X.left.obj
+        D.X.left.property)
     (h0CX6 : ∀ E : DerivedCategory
-        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2),
-      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2).IsPerfect
+        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property),
+      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property).IsPerfect
       E → StacksDraft.Perfect.IsPerfect (Γ.obj ((T.obj E).obj K.obj)))
     (h0CWH : (∀ E : DerivedCategory
-        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2),
-      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1
-        D.X.left.2).IsPerfect E →
+        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property),
+      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+        D.X.left.property).IsPerfect E →
           StacksDraft.PseudoCoherence.IsPseudoCoherent (Γ.obj ((T.obj E).obj K.obj))) →
-      ∀ E : DerivedCategory (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2),
-      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1
-        D.X.left.2).IsPseudoCoherent E →
+      ∀ E : DerivedCategory
+          (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property),
+      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+        D.X.left.property).IsPseudoCoherent E →
           StacksDraft.PseudoCoherence.IsPseudoCoherent (Γ.obj ((T.obj E).obj K.obj)))
     (h0CTT : (∀ E : DerivedCategory
-        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2),
-      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.1
-        D.X.left.2).IsPseudoCoherent E →
+        (Modules.{u, u} D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property),
+      (smallEtaleRingedSite D.B D.S D.containsLimitBase D.X.left.obj
+        D.X.left.property).IsPseudoCoherent E →
           StacksDraft.PseudoCoherence.IsPseudoCoherent (Γ.obj ((T.obj E).obj K.obj))) →
-      IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 D.X.hom.hom
+      IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property
+          D.X.hom.hom
         D.isLocallyOfFiniteType_structureMorphism K) :
-    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.1 D.X.left.2 D.X.hom.hom
+    IsRelativelyPseudoCoherent D.B D.S D.containsLimitBase D.X.left.obj D.X.left.property
+      D.X.hom.hom
       D.isLocallyOfFiniteType_structureMorphism K :=
   h0CTT (h0CWH fun E hE => StacksDraft.Perfect.isPseudoCoherent_of_isPerfect.{u, u} _ (h0CX6 E hE))
 

@@ -76,6 +76,7 @@ variable (f : X ⟶ S) [LocallyOfFiniteType f] {g : T ⟶ S} {a : P ⟶ X} {p : 
 with right-hand column `f : X ⟶ S`, bottom edge `g : T ⟶ S` and left-hand column `p : P ⟶ T`,
 the base change `g^*α`, read on the fibres of `p` through the canonical isomorphism
 `P ≅ X ×_S T` over `T`. -/
+@[stacks 0H4N "base change of a family of cycles on fibres through a cartesian square"]
 def baseChangeFamilyOfIsPullback (α : FamilyOfCycles f r) : FamilyOfCycles p r :=
   fun t => fiberCycleRestrict (pullback.snd f g) p sq.isoPullback.hom sq.isoPullback_hom_snd t r
     (baseChangeFamily f g r α t)
@@ -223,13 +224,13 @@ theorem cycleFamily_ofIsPullback [LocallyOfFinitePresentation f] [LocallyOfFinit
 /-- The cycle class map commutes with base change through a square. -/
 theorem cycleClassMap_map_ofIsPullback [LocallyOfFinitePresentation f]
     [LocallyOfFinitePresentation p] (sq : IsPullback a p f g)
-    (c : FreeAbelianGroup (HilbertCycleDatum f r)) :
-    cycleClassMap p r (FreeAbelianGroup.map (fun Z ↦ Z.ofIsPullback sq) c) =
+    (c : FreeAddCommGroup (HilbertCycleDatum f r)) :
+    cycleClassMap p r (FreeAddCommGroup.map (fun Z ↦ Z.ofIsPullback sq) c) =
       baseChangeFamilyOfIsPullback f sq r (cycleClassMap f r c) := by
-  have h := FreeAbelianGroup.lift_ext
-    ((cycleClassMap p r).comp (FreeAbelianGroup.map fun Z ↦ Z.ofIsPullback sq))
+  have h := FreeAddCommGroup.lift_ext
+    ((cycleClassMap p r).comp (FreeAddCommGroup.map fun Z ↦ Z.ofIsPullback sq))
     ((baseChangeFamilyOfIsPullbackHom f sq r).comp (cycleClassMap f r)) fun Z => by
-      simp only [AddMonoidHom.comp_apply, FreeAbelianGroup.map_of_apply, cycleClassMap_of]
+      simp only [AddMonoidHom.comp_apply, FreeAddCommGroup.map_of_apply, cycleClassMap_of]
       exact cycleFamily_ofIsPullback Z sq
   exact DFunLike.congr_fun h c
 

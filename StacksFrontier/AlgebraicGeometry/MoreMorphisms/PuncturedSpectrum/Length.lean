@@ -238,7 +238,7 @@ theorem length_ne_top_of_maximalIdeal_pow_smul_eq_zero (A : Type u) [CommRing A]
   have _ : IsArtinianRing (A ⧸ IsLocalRing.maximalIdeal A ^ n) :=
     IsLocalRing.quotient_artinian_of_mem_minimalPrimes_of_isLocalRing _ hmin
   have hT : Module.IsTorsionBySet A M ((IsLocalRing.maximalIdeal A ^ n : Ideal A) : Set A) :=
-    fun {x a} => h a.1 a.2 x
+    fun {x a} => h a.val a.property x
   let := hT.module
   have _ : Module.Finite (A ⧸ IsLocalRing.maximalIdeal A ^ n) M :=
     Module.Finite.of_restrictScalars_finite A (A ⧸ IsLocalRing.maximalIdeal A ^ n) M

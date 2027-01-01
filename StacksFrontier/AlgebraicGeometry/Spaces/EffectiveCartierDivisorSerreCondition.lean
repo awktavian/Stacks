@@ -153,7 +153,7 @@ private lemma isPullback_of_range_eq_preimage {C : Type u} [Category.{v} C]
   · intro x y hxy
     have hy : y ∈ (Subfunctor.range f).obj V := by
       rw [hr]
-      show a.app V y ∈ H.obj V
+      change a.app V y ∈ H.obj V
       exact hxy ▸ x.property
     obtain ⟨d, hd⟩ := hy
     refine ⟨d, ?_, hd⟩
@@ -177,18 +177,18 @@ the fibre product of `g` with the inclusion of `D`; base change makes it a surje
 chart of `D`, and the identification of `R` with the subscheme cut out by the ideal sheaf
 transports `P` to it. -/
 private theorem hasEtaleLocalProperty_of_isSchemeEffectiveCartierPullback
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
-    (m : ℕ) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.1)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
+    (m : ℕ) (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X.obj)
     (hgEtale : IsEtale B S hS g) (hgSurj : IsSurjective B S hS g)
     (hchart : IsSchemeEffectiveCartierPullback B S hS X D U g)
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U)]
     (hP : ∀ I : ((BigFppfOver.toScheme B S hS).obj U).IdealSheafData,
       Stacks.Divisors.IsEffectiveCartierDivisor I →
         ∀ [h : IsLocallyNoetherian I.subscheme], @HasPropertySk I.subscheme h m) :
-    HasEtaleLocalProperty B S hS D.1.toFunctor
+    HasEtaleLocalProperty B S hS D.val.toFunctor
       (fun T : Scheme.{u} => ∃ h : IsLocallyNoetherian T, @HasPropertySk T h m) := by
   obtain ⟨I, R, j, e, hI, hmap, hpre⟩ := hchart
-  have hrange : Subfunctor.range (yoneda.map j ≫ g) ≤ D.1 := by
+  have hrange : Subfunctor.range (yoneda.map j ≫ g) ≤ D.val := by
     rintro V _ ⟨y, rfl⟩
     exact hpre.ge V ⟨y, rfl⟩
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion
@@ -196,17 +196,18 @@ private theorem hasEtaleLocalProperty_of_isSchemeEffectiveCartierPullback
   have : Mono j := Functor.mono_of_mono_map (BigFppfOver.toScheme B S hS) inferInstance
   have : Mono (yoneda.map j) := Functor.map_mono yoneda j
   set d := Subfunctor.lift (yoneda.map j ≫ g) hrange
-  have hdι : d ≫ D.1.ι = yoneda.map j ≫ g := Subfunctor.lift_ι _ hrange
-  have hpb : IsPullback (yoneda.map j) d g D.1.ι :=
-    (isPullback_of_range_eq_preimage D.1 g (yoneda.map j) d hdι hpre.symm).flip
+  have hdι : d ≫ D.val.ι = yoneda.map j ≫ g := Subfunctor.lift_ι _ hrange
+  have hpb : IsPullback (yoneda.map j) d g D.val.ι :=
+    (isPullback_of_range_eq_preimage D.val g (yoneda.map j) d hdι hpre.symm).flip
   refine ⟨R, d, ?_,
     presheaf_etale_of_isEtale B S hS (isEtale_of_isPullback_yoneda B S hS hpb hgEtale),
     ObjectProperty.IsClosedUnderIsomorphisms.of_iso
       (P := fun T : Scheme.{u} => ∃ h : IsLocallyNoetherian T, @HasPropertySk T h m) e.symm
       (by have := LocallyOfFiniteType.isLocallyNoetherian I.subschemeι
           exact ⟨inferInstance, hP I hI⟩)⟩
-  refine (surjective_iff_surjective_pointsMap B S hS D.1.toFunctor D.2.1 R d).mpr fun x => ?_
-  obtain ⟨p, hp⟩ := hgSurj (pointsMap B S hS D.1.toFunctor D.1.ι x)
+  refine (surjective_iff_surjective_pointsMap B S hS D.val.toFunctor D.property.1 R
+      d).mpr fun x => ?_
+  obtain ⟨p, hp⟩ := hgSurj (pointsMap B S hS D.val.toFunctor D.val.ι x)
   obtain ⟨y, -, hy⟩ := exists_point_of_isPullback_presheaf B S hS hpb p x hp
   exact ⟨y, hy⟩
 
@@ -226,17 +227,17 @@ the vacuous condition `(S_0)` and is supplied by
 `AlgebraicGeometry.hasPropertySk_zero`, so no hypothesis `1 ≤ k` is required. -/
 @[stacks 0B4G]
 theorem isEffectiveCartierDivisor_hasPropertySk
-    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D) (k : ℕ)
-    (hX : HasEtaleLocalProperty B S hS X.1
+    (hX : HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} => ∃ h : IsLocallyNoetherian T, @HasPropertySk T h k)) :
-    HasEtaleLocalProperty B S hS D.1.toFunctor
+    HasEtaleLocalProperty B S hS D.val.toFunctor
       (fun T : Scheme.{u} => ∃ h : IsLocallyNoetherian T, @HasPropertySk T h (k - 1)) := by
   obtain ⟨U, g, hgEtale, hgSurj, hchart⟩ :=
     hasEffectiveCartierEtaleCover_of_isEffectiveCartier B S hS X D hD
   obtain ⟨hUnoeth, hUsk⟩ :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-        (fun T : Scheme.{u} => ∃ h : IsLocallyNoetherian T, @HasPropertySk T h k) X.2).mp
+    (exists_atlas_iff_forall_etale B S hS X.obj
+        (fun T : Scheme.{u} => ∃ h : IsLocallyNoetherian T, @HasPropertySk T h k) X.property).mp
       hX U g (presheaf_etale_of_isEtale B S hS hgEtale)
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) := hUnoeth
   refine hasEtaleLocalProperty_of_isSchemeEffectiveCartierPullback B S hS X D _ U g
@@ -259,20 +260,20 @@ surjective étale chart of `D`. -/
 @[stacks 0B4H]
 theorem isNormal_effectiveCartierDivisor_hasPropertySk_one
     (X : AlgebraicSpaces B S hS)
-    (hXnoeth : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hXnormal : IsNormal B S hS X.1) (D : ClosedSubspaces B S hS X.1)
+    (hXnoeth : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hXnormal : IsNormal B S hS X.obj) (D : ClosedSubspaces B S hS X.obj)
     (hD : IsEffectiveCartierDivisor B S hS X D) :
-    HasEtaleLocalProperty B S hS D.1.toFunctor
+    HasEtaleLocalProperty B S hS D.val.toFunctor
       (fun T : Scheme.{u} => ∃ h : IsLocallyNoetherian T, @HasPropertySk T h 1) := by
   obtain ⟨U, g, hgEtale, hgSurj, hchart⟩ :=
     hasEffectiveCartierEtaleCover_of_isEffectiveCartier B S hS X D hD
   have hgE := presheaf_etale_of_isEtale B S hS hgEtale
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U) :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-      (fun T : Scheme.{u} => IsLocallyNoetherian T) X.2).mp hXnoeth U g hgE
+    (exists_atlas_iff_forall_etale B S hS X.obj
+      (fun T : Scheme.{u} => IsLocallyNoetherian T) X.property).mp hXnoeth U g hgE
   have : _root_.AlgebraicGeometry.IsNormal ((BigFppfOver.toScheme B S hS).obj U) :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-      (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsNormal T) X.2).mp hXnormal U g hgE
+    (exists_atlas_iff_forall_etale B S hS X.obj
+      (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsNormal T) X.property).mp hXnormal U g hgE
   exact hasEtaleLocalProperty_of_isSchemeEffectiveCartierPullback B S hS X D _ U g
     hgEtale hgSurj hchart fun I hI _ =>
     _root_.AlgebraicGeometry.isNormal_effectiveCartierDivisor_hasPropertySk_one

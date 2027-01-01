@@ -232,7 +232,7 @@ public theorem squareZero_mem_site_of_finite (A : Type u) [CommRing A] (B : BigF
     B.Contains (Spec (squareZeroRing A M)) := by
   have : Module.Finite A M := hM
   have hfin : Module.Finite A (TrivSqZeroExt A M) := by
-    show Module.Finite A (A × (M : Type u))
+    change Module.Finite A (A × (M : Type u))
     infer_instance
   have : Algebra.FiniteType A (TrivSqZeroExt A M) := Module.Finite.finiteType _
   exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit A
@@ -419,7 +419,7 @@ a deformation situation. -/
 public theorem isDeformationSituation_infinitesimal (E : Algebra.Extension.{u} Λ A) :
     IsDeformationSituation (algebraMap E.infinitesimal.Ring A) := by
   refine ⟨E.infinitesimal.algebraMap_surjective, ?_⟩
-  show E.infinitesimal.ker ^ 2 = ⊥
+  change E.infinitesimal.ker ^ 2 = ⊥
   rw [E.ker_infinitesimal]
   exact Ideal.cotangentIdeal_square _
 
@@ -578,12 +578,12 @@ public theorem toKaehler_eq_zero_iff (E : Algebra.Extension.{u} Λ A)
 the image of the conormal module `J/J²`. -/
 private theorem exists_image_eq_iff (E : Algebra.Extension.{u} Λ A)
     (y : RingHom.ker (cotangentPushoutProj E)) :
-    (∃ z : RingHom.ker (cotangentPushoutImageProj E), (z.1 : cotangentPushout E) = y.1) ↔
-      ∃ c, E.cotangentComplex c = (y.1 : cotangentPushout E).snd := by
-  have hy : (y : cotangentPushout E).fst = 0 := y.2
+    (∃ z : RingHom.ker (cotangentPushoutImageProj E), (z.val : cotangentPushout E) = y.val) ↔
+      ∃ c, E.cotangentComplex c = (y.val : cotangentPushout E).snd := by
+  have hy : (y : cotangentPushout E).fst = 0 := y.property
   constructor
   · rintro ⟨z, hz⟩
-    obtain ⟨w, hw⟩ := RingHom.mem_range.1 z.1.2
+    obtain ⟨w, hw⟩ := RingHom.mem_range.1 z.val.property
     obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective w
     have hgy : cotangentPushoutFun E g = (y : cotangentPushout E) := by
       rw [← hz, ← hw, cotangentPushoutInfinitesimalMap_mk, cotangentPushoutMap_apply]
@@ -593,8 +593,8 @@ private theorem exists_image_eq_iff (E : Algebra.Extension.{u} Λ A)
       rw [Algebra.Extension.cotangentComplex_mk, ← cotangentPushoutFun_snd E g, hgy]⟩
   · rintro ⟨c, hc⟩
     obtain ⟨g, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective c
-    have hg : algebraMap E.Ring A g.1 = 0 := g.2
-    have hval : cotangentPushoutInfinitesimalMap E (Ideal.Quotient.mk (E.ker ^ 2) g.1) =
+    have hg : algebraMap E.Ring A g.val = 0 := g.property
+    have hval : cotangentPushoutInfinitesimalMap E (Ideal.Quotient.mk (E.ker ^ 2) g.val) =
         (y : cotangentPushout E) := by
       rw [cotangentPushoutInfinitesimalMap_mk, cotangentPushoutMap_apply]
       ext
@@ -620,12 +620,12 @@ public theorem isShortExactSequence_cotangentPushout (E : Algebra.Extension.{u} 
     RingHom.ext fun x => fst_cotangentPushoutHom E f x, rfl,
     fun z w h => Subtype.ext (Subtype.ext h), ?_, ?_⟩
   · intro y
-    have hy : (y : cotangentPushout E).fst = 0 := y.2
+    have hy : (y : cotangentPushout E).fst = 0 := y.property
     refine Iff.trans ?_ (exists_image_eq_iff E y).symm
     rw [← hfker, TrivSqZeroExt.ext_iff]
     simp [hy]
   · intro x
-    have hx : (x : squareZeroExt M).fst = 0 := x.2
+    have hx : (x : squareZeroExt M).fst = 0 := x.property
     obtain ⟨v, hv⟩ := hf (x : squareZeroExt M).snd
     refine ⟨⟨TrivSqZeroExt.inr v, ?_⟩, ?_⟩
     · rw [RingHom.mem_ker]
@@ -713,13 +713,13 @@ public theorem isShortExactSequence_cotangentPushoutToDifferentialsTwisted
     RingHom.ext fun x => fst_cotangentPushoutToDifferentialsTwisted E x, rfl,
     fun z w h => Subtype.ext (Subtype.ext h), ?_, ?_⟩
   · intro y
-    have hy : (y : cotangentPushout E).fst = 0 := y.2
+    have hy : (y : cotangentPushout E).fst = 0 := y.property
     refine Iff.trans ?_ (exists_image_eq_iff E y).symm
     rw [← toKaehler_eq_zero_iff, TrivSqZeroExt.ext_iff, fst_cotangentPushoutToDifferentialsTwisted,
       snd_cotangentPushoutToDifferentialsTwisted, hy, map_zero, TrivSqZeroExt.fst_zero,
       TrivSqZeroExt.snd_zero, zero_sub, neg_eq_zero, and_iff_right rfl]
   · intro x
-    have hx : (x : squareZeroExt (differentialsModule Λ A)).fst = 0 := x.2
+    have hx : (x : squareZeroExt (differentialsModule Λ A)).fst = 0 := x.property
     obtain ⟨v, hv⟩ := E.toKaehler_surjective
       (-(x : squareZeroExt (differentialsModule Λ A)).snd)
     refine ⟨⟨TrivSqZeroExt.inr v, ?_⟩, ?_⟩

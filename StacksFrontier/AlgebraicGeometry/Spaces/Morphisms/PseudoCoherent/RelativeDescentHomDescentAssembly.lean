@@ -71,6 +71,15 @@ universe `u`, that of Stacks 0DI7.
 * [Stacks Project, Tag 08HE](https://stacks.math.columbia.edu/tag/08HE)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -82,8 +91,6 @@ namespace AlgebraicGeometry.Space
 /-! ### Pseudo-coherence on the affine model -/
 
 section PseudoCoherence
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -122,11 +129,6 @@ namespace RelativeDescentSituation
 
 section Leaf
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -152,7 +154,7 @@ theorem homDescent_restrict_of_specModel
     (hD : D.IsSchemeLimit) {U₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hU₀ : IsAlgebraicSpace B S hS U₀) (g : U₀ ⟶ D.X₀)
     (hg : IsEtale B S hS g) (hgflat : IsFlat B S hS g) (hgfp : IsFinitePresentation B S hS g)
-    {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.1)
+    {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.obj)
     (hw : IsEtale B S hS w.hom) (ht : t ≫ w.hom = g ≫ D.p₀)
     {R : Type u} [CommRing R] {hR : B.Contains (Spec (CommRingCat.of R))}
     {gR : B.obj hR ⟶ B.obj hS} {A : Type u} [CommRing A] [Algebra R A]
@@ -160,7 +162,7 @@ theorem homDescent_restrict_of_specModel
     (wA : (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A))) :
       B.obj hA ⟶ B.obj hR) ≫ gR = gA)
     (e₀ : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (specAffineFppf hA gA)) ≅ U₀)
-    (eV : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (specAffineFppf hR gR)) ≅ V.1)
+    (eV : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj (specAffineFppf hR gR)) ≅ V.obj)
     (ht' : yoneda.map (specFppfOverMap B S hS hR gR hA gA wA) ≫ eV.hom = e₀.hom ≫ t)
     (K : (D.restrict hU₀ g hgflat hgfp).InitialDerived) (hK : IsPseudoCoherentObject K)
     (L₀ : D.InitialDerived) (hL₀ : IsInQuasicoherentDerived D.initialSource L₀)
@@ -191,8 +193,8 @@ theorem shiftedHomDescent_restrict_of_comparison
     (hL₀tor : HasLocallyFiniteTorDimensionAlong D.initialStructure L₀)
     {U₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hU₀ : IsAffineSpace B S hS U₀)
     (g : U₀ ⟶ D.X₀) (hg : IsEtale B S hS g)
-    {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.1)
-    (hV : IsAffineSpace B S hS V.1) (hw : IsEtale B S hS w.hom) (ht : t ≫ w.hom = g ≫ D.p₀) :
+    {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.obj)
+    (hV : IsAffineSpace B S hS V.obj) (hw : IsEtale B S hS w.hom) (ht : t ≫ w.hom = g ≫ D.p₀) :
     (D.restrict hU₀.isAlgebraicSpace g (D.isFlat_of_isEtale_affine hg)
         (D.isFinitePresentation_of_isEtale_affine hU₀ hg)).ShiftedHomDescent P
       ((smallEtaleDerivedModulePullback B S hS (D.restrictInitial hU₀.isAlgebraicSpace g

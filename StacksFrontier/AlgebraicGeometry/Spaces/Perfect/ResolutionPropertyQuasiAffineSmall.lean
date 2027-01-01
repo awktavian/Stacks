@@ -111,11 +111,11 @@ universe taken at the universe of the schemes, which is where this tree's
 hence any proof of Stacks 0GUT it can produce, live. -/
 def HasResolutionPropertyOfRelativelyAmpleSmall (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) (hZ : B.Contains (⊤_ Scheme.{u})) : Prop :=
-  ∀ (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.1 X.2),
-    IsRelativelyAmple B S hS f L → IsQuasiCompactSpace B S hS Y.1 →
-      IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
-        HasResolutionProperty.{u, u} B S hS Y.1 Y.2 →
-          HasResolutionProperty.{u, u} B S hS X.1 X.2
+  ∀ (X Y : AlgebraicSpaces B S hS) (f : X ⟶ Y) (L : Modules.{u, u} B S hS X.obj X.property),
+    IsRelativelyAmple B S hS f L → IsQuasiCompactSpace B S hS Y.obj →
+      IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
+        HasResolutionProperty.{u, u} B S hS Y.obj Y.property →
+          HasResolutionProperty.{u, u} B S hS X.obj X.property
 
 /-- The pinned form of Stacks 0GUT is the general form at the universe of the schemes: the free
 module universe of `AlgebraicGeometry.Space.HasResolutionPropertyOfRelativelyAmple` is a
@@ -139,9 +139,9 @@ of Stacks 0GUT, which this tree does not prove, so only the reduction is content
 theorem hasResolutionProperty_of_isQuasiAffineHom_small (hZ : B.Contains (⊤_ Scheme.{u}))
     (hGUT : HasResolutionPropertyOfRelativelyAmpleSmall B S hS hZ)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsQuasiAffineHom B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 :=
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property) :
+    HasResolutionProperty.{u, u} B S hS X.obj X.property :=
   hGUT X Y f _ (isRelativelyAmple_unit_of_isQuasiAffineHom f hf) hYqc hYqs hYres
 
 /-- **The reduction of the affine case of Stacks 0GUU to Stacks 0GUT, at the module universe of
@@ -155,9 +155,9 @@ carried**, for the same reason as there. -/
 theorem hasResolutionProperty_of_isAffineHom_small (hZ : B.Contains (⊤_ Scheme.{u}))
     (hGUT : HasResolutionPropertyOfRelativelyAmpleSmall B S hS hZ)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (hYres : HasResolutionProperty.{u, u} B S hS Y.1 Y.2) :
-    HasResolutionProperty.{u, u} B S hS X.1 X.2 :=
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (hYres : HasResolutionProperty.{u, u} B S hS Y.obj Y.property) :
+    HasResolutionProperty.{u, u} B S hS X.obj X.property :=
   hasResolutionProperty_of_isQuasiAffineHom_small hZ hGUT f
     (isQuasiAffineHom_of_isAffineHom hf) hYqc hYqs hYres
 

@@ -198,7 +198,7 @@ theorem productFibrePresheaf_eq_vertHomPresheaf
   VertHom.presheaf_comp_op (productFamilyCover P y hy)
     𝒴.isStackInGroupoids.isFiberedInGroupoids _ _ h₁ h₂
 
-variable (I : (BigFppfOver B P.Z.left.1 P.Z.left.2)ᵒᵖ ⥤ Type u)
+variable (I : (BigFppfOver B P.Z.left.obj P.Z.left.property)ᵒᵖ ⥤ Type u)
   (w : (OverShriek.relocalizePresheafFunctor P.q.left).obj I ⟶
     yoneda.obj (Over.mk P.q.left : BigFppfOver B (B.inclusion.obj P.U.left) P.U.left.property))
   (hw : ∀ (T : BigFppfOver B (B.inclusion.obj P.U.left) P.U.left.property)

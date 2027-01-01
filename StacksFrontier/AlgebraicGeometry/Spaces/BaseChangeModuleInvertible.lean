@@ -49,10 +49,11 @@ For an invertible `𝒪_X`-module `L`, a scheme `U` of the site and a morphism `
 space `U` represents to `X`, the `𝒪_U`-module `AlgebraicGeometry.Space.baseChangeModule L U p` is
 invertible. -/
 theorem isInvertibleModule_baseChangeModule {X : AlgebraicSpaces B S hS}
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) :
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) :
     Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
       (baseChangeModule B S hS L U p) := by
   let U' : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
@@ -62,11 +63,11 @@ theorem isInvertibleModule_baseChangeModule {X : AlgebraicSpaces B S hS}
     (f := smallEtaleRingedToposModulesHom B S hS f) (L := L) (hL := hL)
   obtain ⟨N₀, ⟨e⟩⟩ := (Stacks.SheafOfModules.Invertible.isInvertible_iff_exists_tensor_iso_unit
     _ _ _).1 hN
-  let N' : Modules.{u, u} B S hS U'.1 U'.2 := N₀
+  let N' : Modules.{u, u} B S hS U'.obj U'.property := N₀
   have hN' := Stacks.SheafOfModules.Invertible.isInvertible_of_tensor_iso_unit _
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS U').O).property (N := N)
     ((modulesTensorObjIso B S hS _ _ N' N).symm ≪≫
-      (modulesBraidedCategory B S hS U'.1 U'.2).braiding N' N ≪≫
+      (modulesBraidedCategory B S hS U'.obj U'.property).braiding N' N ≪≫
       modulesTensorObjIso B S hS _ _ N N' ≪≫ e)
   have qN : N.IsQuasicoherentOnSite := isQuasicoherentOnSite_modulePullback_of_isInvertible f L hL
   have qN' : N'.IsQuasicoherentOnSite :=

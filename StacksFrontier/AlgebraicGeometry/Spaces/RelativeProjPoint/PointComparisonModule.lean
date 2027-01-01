@@ -308,7 +308,7 @@ section PointComparison
 open Stacks.AlgebraicGeometry.RelativeProjQcohSheaf (ringedSpaceHom)
 
 variable (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.1) (n : ℤ)
+  {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X.obj) (n : ℤ)
 
 /-- The restriction map of the restricted algebras at a scheme point, in degree `n`. -/
 theorem pointGradedPullRestrictionApp_eq :

@@ -135,8 +135,8 @@ theorem bijective_sectionsRestrictKer (hW : ⨆ i, W i = ⊤) :
     refine eq_zero_of_sectionsOverFieldRestrict_eq_zero k f F hW (s - s') fun i => ?_
     rw [map_sub, sub_eq_zero]
     exact congrFun (congrArg Subtype.val hss) i
-  · obtain ⟨s, hs⟩ := exists_section_of_isCompatible F hW (fun i => v.1 i) fun i j =>
-      sub_eq_zero.mp (congrFun (LinearMap.mem_ker.mp v.2) (i, j))
+  · obtain ⟨s, hs⟩ := exists_section_of_isCompatible F hW (fun i => v.val i) fun i j =>
+      sub_eq_zero.mp (congrFun (LinearMap.mem_ker.mp v.property) (i, j))
     exact ⟨s, Subtype.ext (funext fun i => hs i)⟩
 
 /-- **The global sections, as a `k`-linear equivalence onto the kernel of the overlap
@@ -150,7 +150,7 @@ gives the component one started with. -/
 theorem sectionsKerEquiv_symm_apply_coe (hW : ⨆ i, W i = ⊤)
     (v : LinearMap.ker (sectionsOverlapDiff k f F W)) (i : ι) :
     sectionsOverFieldRestrict k f F (le_top (a := W i))
-        ((sectionsKerEquiv k f F W hW).symm v) = v.1 i :=
+        ((sectionsKerEquiv k f F W hW).symm v) = v.val i :=
   congrFun (congrArg Subtype.val ((sectionsKerEquiv k f F W hW).apply_symm_apply v)) i
 
 end AlgebraicGeometry

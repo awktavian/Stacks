@@ -76,7 +76,8 @@ theorem _root_.ZeroDivisorsNilpotent.eq_zero_of_forall_minimalPrimes {A : Type*}
     exact ha (eq_zero_of_localization a fun p hp => hne p hp)
   obtain ⟨q, hqp, hq⟩ := Ideal.exists_minimalPrimes_le (bot_le : ⊥ ≤ p)
   have hqmin : q ∈ minimalPrimes A := by
-    rwa [minimalPrimes, Ideal.minimalPrimes] at *
+    rw [minimalPrimes, Ideal.minimalPrimes] at *
+    assumption
   obtain ⟨g, hg, n, hgn⟩ := h q hqmin
   have hqprime : q.IsPrime := hqmin.1.1
   have hzd : algebraMap A (Localization.AtPrime p) (g ^ n) ∉
@@ -112,7 +113,7 @@ theorem isSchemeTheoreticallyDominant_ι_of_zeroDivisorsNilpotent {Y : Scheme.{u
   rw [Scheme.IdealSheafData.ideal_bot, Pi.bot_apply, le_bot_iff, ← RingHom.injective_iff_ker_eq_bot,
     injective_iff_map_eq_zero]
   intro s hs
-  have hW : IsAffineOpen (W : Y.Opens) := W.2
+  have hW : IsAffineOpen (W : Y.Opens) := W.property
   refine ZeroDivisorsNilpotent.eq_zero_of_forall_minimalPrimes (A := Γ(Y, (W : Y.Opens)))
     (fun p _ => ?_) s ?_
   · let y := hW.fromSpec ⟨p, inferInstance⟩
@@ -129,7 +130,7 @@ theorem isSchemeTheoreticallyDominant_ι_of_zeroDivisorsNilpotent {Y : Scheme.{u
     have hηW : η ∈ (W : Y.Opens) := hW.range_fromSpec.subset ⟨_, rfl⟩
     have hηmax : ∀ y : Y, y ⤳ η → y = η := by
       intro y hyη
-      have hyW : y ∈ (W : Y.Opens) := hyη.mem_open W.1.isOpen hηW
+      have hyW : y ∈ (W : Y.Opens) := hyη.mem_open W.val.isOpen hηW
       set y' := hW.primeIdealOf ⟨y, hyW⟩
       have hy' : hW.fromSpec y' = y := hW.fromSpec_primeIdealOf ⟨y, hyW⟩
       rw [← hy'] at hyη ⊢
@@ -177,7 +178,7 @@ theorem Scheme.Opens.isSchemeTheoreticallyDense_of_zeroDivisorsNilpotent {X : Sc
   · exact ZeroDivisorsNilpotent.of_ringEquiv
       (asIso (V.ι.stalkMap y)).symm.commRingCatIsoToRingEquiv (hX (V.ι y))
   · refine hU (V.ι η) fun y hy => ?_
-    have hyV : y ∈ V := hy.mem_open V.isOpen η.2
+    have hyV : y ∈ V := hy.mem_open V.isOpen η.property
     have hy' : (⟨y, hyV⟩ : V.toScheme) ⤳ η :=
       (V.ι.isOpenEmbedding.toIsInducing.specializes_iff).1 hy
     have := hη _ hy'

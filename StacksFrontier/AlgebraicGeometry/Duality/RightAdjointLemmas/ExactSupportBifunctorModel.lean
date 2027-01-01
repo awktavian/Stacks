@@ -1,7 +1,6 @@
 module
 
-public import
-  StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
+public import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor
 public import StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedTrace
 public import
   StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportHomComplexSingleSource
@@ -63,7 +62,7 @@ isomorphism of [Stacks, Tag 0A77] that
 ## Implementation notes
 
 The category of `𝒪_X`-modules carries two definitionally equal spellings here, as it does in
-`StacksFrontier.AlgebraicGeometry.Duality.RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor`:
+`RightAdjointLemmas.ExactSupportDerivedInternalHomBifunctor`:
 sheaf Hom with exact support and the derived adjunction of [Stacks, Tag 0A76] are stated over
 `structureSheafRing`, the internal Hom complex over
 `Stacks.SheafOfModules.StructureSheafModules`.  The two meet only once `sheafCompose` and
@@ -93,8 +92,6 @@ category, where `calc` and `rewrite` do work.
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 
 universe u
@@ -232,6 +229,7 @@ the other side. -/
 alias counit_app_eq_of_isKInjective :=
   derivedModulePushforwardSheafHomExactSupportAdjunction_counit_app_Q_of_isKInjective
 
+omit [I.IsKInjective] in
 /-- The degreewise trace identity of [Stacks, Tag 0A75], carried into the derived category. -/
 theorem Q_map_exactSupportHomComplexIso_comp
     (w : AlgebraicGeometry.RingedSite.structureSheafComplex (ringedSiteX S) ⟶
@@ -454,7 +452,7 @@ instance isKInjective_structureKInjective :
 in the derived category is invertible.  Like the K-injectivity instance above, it is stated in
 the spelling in which sheaf Hom with exact support is stated, the one in which the model
 identifications below are read. -/
-instance isIso_Q_map_structureKInjectiveAugmentation :
+theorem isIso_Q_map_structureKInjectiveAugmentation :
     IsIso ((DerivedCategory.Q (C := SheafOfModules.{u} (structureSheafRing S.X))).map
       (structureKInjectiveAugmentation S)) :=
   (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2
@@ -462,6 +460,8 @@ instance isIso_Q_map_structureKInjectiveAugmentation :
         (Stacks.SheafOfModules.Tensor.ringSheaf (ringedSiteX S).O))
       (structureKInjectiveAugmentation S) from
       Stacks.Injectives.kInjectiveResolutionInclusion_quasiIso _ _)
+
+attribute [local instance] isIso_Q_map_structureKInjectiveAugmentation
 
 /-- The class of the augmentation in the derived category, as an isomorphism out of the structure
 sheaf placed in degree zero. -/

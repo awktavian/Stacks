@@ -78,7 +78,7 @@ theorem isIntegralSpace_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (e 
     isDecentSpace_of_iso B S hS e hdec, ?_⟩
   have hs := pointsMap_surjective_of_isIso B S hS e.hom
   refine (irreducibleSpace_def _).2 ?_
-  show IsIrreducible Set.univ
+  change IsIrreducible Set.univ
   rw [← hs.range_eq, ← Set.image_univ]
   exact (IrreducibleSpace.isIrreducible_univ _).image _
     (continuous_pointsMap B S hS e.hom).continuousOn
@@ -119,15 +119,15 @@ theorem properCyclePushforward_integralCycle_of_isClosedImmersion
     IntegralClosedSubspace.degreeOverClosureImage_eq_one_of_isClosedImmersion D.site D.base
       D.base_mem hX.1 (D.isDecentSpace_of_isGood sX hX) (D.isDecentSpace_of_isGood sY hY) hf V
   have hdeg : properCycleDegree D sY hY sX hX f V = 1 := by
-    rw [properCycleDegree, if_pos hdim, hone, Nat.cast_one]
+    rw [properCycleDegree, ite_eq_left hdim, hone, Nat.cast_one]
   refine Subtype.ext (funext fun W => ?_)
   rw [properPushforward_apply, integralCycle_coe,
     finsum_eq_single _ V fun V' hV' => by rw [integralCycleCoeff_eq_zero D _ hV', zero_mul],
     integralCycleCoeff_self, one_mul, integralCycle_coe, properCycleMult, hdeg, hcl]
   by_cases hW : IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1 hY.1
       (D.isDecentSpace_of_isGood sX hX) hf V = W
-  · rw [if_pos hW, ← hW, integralCycleCoeff_self]
-  · rw [if_neg hW, integralCycleCoeff_eq_zero D _ (Ne.symm hW)]
+  · rw [ite_eq_left hW, ← hW, integralCycleCoeff_self]
+  · rw [ite_eq_right hW, integralCycleCoeff_eq_zero D _ (Ne.symm hW)]
 
 /-- Cycles of equal integral closed subspaces are equal. -/
 theorem integralCycle_congr {X : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
@@ -149,51 +149,52 @@ theorem properCyclePushforward_closedSubspaceCycle_of_iso
     (hπ : π ≫ sU = sP) (hπp : IsProper D.site D.base D.base_mem π)
     (C : ClosedSubspaces D.site D.base D.base_mem P)
     (Z' : IntegralClosedSubspace D.site D.base D.base_mem U)
-    (θ : C.1.toFunctor ≅ Z'.subspace.toFunctor) (hθ : θ.hom ≫ Z'.subspace.ι = C.1.ι ≫ π)
+    (θ : C.val.toFunctor ≅ Z'.subspace.toFunctor) (hθ : θ.hom ≫ Z'.subspace.ι = C.val.ι ≫ π)
     (k : ℤ) (hZ' : deltaDimension D sU Z' = k)
-    (hdim : deltaDimensionSubspace D sP hP C.1 C.2 ≤ (k : EInt)) :
+    (hdim : deltaDimensionSubspace D sP hP C.val C.property ≤ (k : EInt)) :
     properCyclePushforward D sP hP sU hU hπ hπp.2.1.2 k
-        (closedSubspaceCycle D sP hP C.1 C.2 k hdim) =
+        (closedSubspaceCycle D sP hP C.val C.property k hdim) =
       integralCycle D sU k Z' hZ' := by
   classical
-  have hInt : IsIntegralSpace D.site D.base D.base_mem C.1.toFunctor :=
+  have hInt : IsIntegralSpace D.site D.base D.base_mem C.val.toFunctor :=
     isIntegralSpace_of_iso D.site D.base D.base_mem θ.symm Z'.isIntegralSpace
-  let C' : IntegralClosedSubspace D.site D.base D.base_mem P := ⟨C.1, C.2, hInt⟩
-  have hgood : D.IsGood (C.1.ι ≫ sP) := isGood_integralClosedSubspace D sP hP C'
-  let Ub := integralClosedSubspaceUniv D (C.1.ι ≫ sP) hgood hInt
-  have hUb : subspacePointSet D.site D.base D.base_mem C.1.toFunctor Ub.subspace = Set.univ := by
-    have : QuasiSober (points D.site D.base D.base_mem C.1.toFunctor) :=
-      quasiSober_points_of_isDecentSpace D.site D.base D.base_mem C.2.1 hInt.2.1
-    have : IrreducibleSpace (points D.site D.base D.base_mem C.1.toFunctor) := hInt.2.2
+  let C' : IntegralClosedSubspace D.site D.base D.base_mem P := ⟨C.val, C.property, hInt⟩
+  have hgood : D.IsGood (C.val.ι ≫ sP) := isGood_integralClosedSubspace D sP hP C'
+  let Ub := integralClosedSubspaceUniv D (C.val.ι ≫ sP) hgood hInt
+  have hUb : subspacePointSet D.site D.base D.base_mem C.val.toFunctor Ub.subspace = Set.univ := by
+    have : QuasiSober (points D.site D.base D.base_mem C.val.toFunctor) :=
+      quasiSober_points_of_isDecentSpace D.site D.base D.base_mem C.property.1 hInt.2.1
+    have : IrreducibleSpace (points D.site D.base D.base_mem C.val.toFunctor) := hInt.2.2
     rw [subspacePointSet_integralClosedSubspaceOfPoint]
-    exact (genericPoint_spec (points D.site D.base D.base_mem C.1.toFunctor)).def
-  have hfι : IsClosedImmersion D.site D.base D.base_mem C.1.ι := C.2.2
-  have hf : IsClosedImmersion D.site D.base D.base_mem (C.1.ι ≫ π) := by
+    exact (genericPoint_spec (points D.site D.base D.base_mem C.val.toFunctor)).def
+  have hfι : IsClosedImmersion D.site D.base D.base_mem C.val.ι := C.property.2
+  have hf : IsClosedImmersion D.site D.base D.base_mem (C.val.ι ≫ π) := by
     rw [← hθ]
     exact isClosedImmersion_comp D.site D.base D.base_mem _ _
       (isClosedImmersion_of_isIso D.site D.base D.base_mem θ.hom) Z'.isClosedSubspace.2
-  have hpC : IntegralClosedSubspace.pushforward D.site D.base D.base_mem hP.1 C.2.1
+  have hpC : IntegralClosedSubspace.pushforward D.site D.base D.base_mem hP.1 C.property.1
       (D.isDecentSpace_of_isGood sP hP) hfι Ub = C' := by
     refine IntegralClosedSubspace.eq_of_subspacePointSet_eq D hP.1 ?_
     rw [IntegralClosedSubspace.subspacePointSet_pushforward, hUb, Set.image_univ]
-  have hpZ : IntegralClosedSubspace.pushforward D.site D.base D.base_mem hU.1 C.2.1
+  have hpZ : IntegralClosedSubspace.pushforward D.site D.base D.base_mem hU.1 C.property.1
       (D.isDecentSpace_of_isGood sU hU) hf Ub = Z' := by
     refine IntegralClosedSubspace.eq_of_subspacePointSet_eq D hU.1 ?_
     rw [IntegralClosedSubspace.subspacePointSet_pushforward, hUb, Set.image_univ, ← hθ,
       pointsMap_comp]
     rw [Set.range_comp, (pointsMap_surjective_of_isIso D.site D.base D.base_mem θ.hom).range_eq,
       Set.image_univ]
-  have hdimU : deltaDimension D (C.1.ι ≫ sP) Ub = k := by
-    have := IntegralClosedSubspace.deltaDimension_pushforward D sU hU.2.2 hU.1 C.2.1
+  have hdimU : deltaDimension D (C.val.ι ≫ sP) Ub = k := by
+    have := IntegralClosedSubspace.deltaDimension_pushforward D sU hU.2.2 hU.1 C.property.1
       (D.isDecentSpace_of_isGood sU hU) hf Ub
     rw [hpZ, hZ', Category.assoc, hπ] at this
     exact this.symm
   have hdimC : deltaDimension D sP C' = k := by
-    rw [← hpC, IntegralClosedSubspace.deltaDimension_pushforward D sP hP.2.2 hP.1 C.2.1
+    rw [← hpC, IntegralClosedSubspace.deltaDimension_pushforward D sP hP.2.2 hP.1 C.property.1
       (D.isDecentSpace_of_isGood sP hP) hfι Ub]
     exact hdimU
   -- the cycle of `C` is the cycle of the integral closed subspace `C'`
-  have hcyc : closedSubspaceCycle D sP hP C.1 C.2 k hdim = integralCycle D sP k C' hdimC := by
+  have hcyc :
+      closedSubspaceCycle D sP hP C.val C.property k hdim = integralCycle D sP k C' hdimC := by
     subst hdimC
     refine Subtype.ext (funext fun W => ?_)
     rw [integralCycle_coe]
@@ -203,16 +204,16 @@ theorem properCyclePushforward_closedSubspaceCycle_of_iso
       exact closedSubspaceCycle_integral_apply_self D sP hP C' hdim
     · rw [integralCycleCoeff_eq_zero D _ hW]
       exact closedSubspaceCycle_integral_apply_of_ne D sP hP C' W hdim hW
-  have hιp : IsProper D.site D.base D.base_mem C.1.ι :=
-    isProper_of_isClosedImmersion D.site D.base D.base_mem C.2.1 hP.1 _ hfι
+  have hιp : IsProper D.site D.base D.base_mem C.val.ι :=
+    isProper_of_isClosedImmersion D.site D.base D.base_mem C.property.1 hP.1 _ hfι
   rw [hcyc, integralCycle_congr D sP k hpC.symm hdimC (hpC ▸ hdimC),
-    ← properCyclePushforward_integralCycle_of_isClosedImmersion D sP hP (C.1.ι ≫ sP) hgood rfl hfι
+    ← properCyclePushforward_integralCycle_of_isClosedImmersion D sP hP (C.val.ι ≫ sP) hgood rfl hfι
       k Ub hdimU,
-    properCyclePushforward_comp D (C.1.ι ≫ sP) sP sU hgood hP hU rfl hπ hιp hπp,
-    properCyclePushforward_congr D (C.1.ι ≫ sP) hgood sU hU (rfl : C.1.ι ≫ π = C.1.ι ≫ π) _ _
+    properCyclePushforward_comp D (C.val.ι ≫ sP) sP sU hgood hP hU rfl hπ hιp hπp,
+    properCyclePushforward_congr D (C.val.ι ≫ sP) hgood sU hU (rfl : C.val.ι ≫ π = C.val.ι ≫ π) _ _
       (by rw [Category.assoc, hπ])
       (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem hf),
-    properCyclePushforward_integralCycle_of_isClosedImmersion D sU hU (C.1.ι ≫ sP) hgood
+    properCyclePushforward_integralCycle_of_isClosedImmersion D sU hU (C.val.ι ≫ sP) hgood
       (by rw [Category.assoc, hπ]) hf k Ub hdimU]
   exact integralCycle_congr D sU k hpZ _ hZ'
 
@@ -293,13 +294,13 @@ theorem rationallyEquivalentOn_topSegreCycle_of_isHyperplaneChain
     simp
   have := isIso_toRange_yoneda_map D.site D.base D.base_mem j0 hj0
   have := isIso_toRange_yoneda_map D.site D.base D.base_mem i hi
-  let θ : C0.1.toFunctor ≅ Z'.subspace.toFunctor :=
+  let θ : C0.val.toFunctor ≅ Z'.subspace.toFunctor :=
     eqToIso (congrArg Subfunctor.toFunctor hr0.symm) ≪≫
       (asIso (Subfunctor.toRange (yoneda.map j0))).symm ≪≫ yoneda.mapIso (asIso e') ≪≫
       asIso (Subfunctor.toRange (yoneda.map i)) ≪≫
       eqToIso (congrArg Subfunctor.toFunctor
         (hrange : Subfunctor.range (yoneda.map i) = Z'.subspace))
-  have hθ : θ.hom ≫ Z'.subspace.ι = C0.1.ι ≫ yoneda.map q := by
+  have hθ : θ.hom ≫ Z'.subspace.ι = C0.val.ι ≫ yoneda.map q := by
     have hinv : inv (Subfunctor.toRange (yoneda.map j0)) ≫ yoneda.map j0 =
         (Subfunctor.range (yoneda.map j0)).ι := by
       rw [IsIso.inv_comp_eq, Subfunctor.toRange_ι]

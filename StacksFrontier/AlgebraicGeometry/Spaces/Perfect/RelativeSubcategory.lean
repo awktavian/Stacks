@@ -82,6 +82,13 @@ for `𝒪_X`-modules; these are hypotheses of the statement.
 * [Stacks Project, Tag 05RB](https://stacks.math.columbia.edu/tag/05RB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedScalarRestriction_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedScalarRestriction_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -125,12 +132,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
 
 variable (f : X ⟶ Y)
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
 
 variable
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS X.1 X.2).J.over U) AddCommGrpCat.{u}]
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS X.obj X.property).J.over U) AddCommGrpCat.{u}]
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
@@ -171,7 +178,7 @@ def isPerfectRelativeTo
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U)) :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
   fun E => IsPerfectRelativeTo B S hS f hflat hlfp T E
 
 /-- An object of `D(𝒪_X)` satisfies `AlgebraicGeometry.Space.isPerfectRelativeTo` exactly when
@@ -182,20 +189,20 @@ theorem isPerfectRelativeTo_iff
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     isPerfectRelativeTo B S hS f hflat hlfp T E ↔
       IsPerfectRelativeTo B S hS f hflat hlfp T E :=
   Iff.rfl
 
 /-- Pseudo-coherence of an object of `D(𝒪_X)` transports along an isomorphism. -/
 private theorem isPseudoCoherent_of_iso
-    {E E' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (ε : E ≅ E')
-    (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E' := by
+    {E E' : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (ε : E ≅ E')
+    (h : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E' := by
   obtain ⟨K, hK, ⟨eK⟩⟩ := h
   exact ⟨K, hK, ⟨eK ≪≫ ε⟩⟩
 
-omit [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)] in
+omit [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)] in
 /-- Locally finite Tor dimension of an object of `D(f⁻¹𝒪_Y)` transports along an
 isomorphism. -/
 private theorem locallyHasFiniteTorDimension_of_iso
@@ -230,26 +237,27 @@ theorem isClosedUnderIsomorphisms_isPerfectRelativeTo
       ((derivedScalarRestriction B S hS f).mapIso ε) h.2⟩⟩
 
 variable
-    [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over U).WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-    [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-    [hDerX : ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
+    [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over U).WEqualsLocallyBijective
+          AddCommGrpCat.{u}]
+    [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+    [hDerX : ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
       HasDerivedCategory.{d}
         (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O).over U))]
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over U))]
 
 /-- Pseudo-coherence passes to both summands of a pseudo-coherent biproduct in `D(𝒪_X)`
 (Stacks 08FW). -/
 private theorem isPseudoCoherent_of_biprod
-    (K L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) [HasBinaryBiproduct K L]
-    (h : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent (K ⊞ L)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K ∧
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent L :=
+    (K L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) [HasBinaryBiproduct K L]
+    (h : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent (K ⊞ L)) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K ∧
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent L :=
   ⟨RingedSite.isPseudoCoherent_left_of_biprod_general _ K L h,
     RingedSite.isPseudoCoherent_right_of_biprod_general _ K L h⟩
 
-omit [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)] hDerX in
+omit [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)] hDerX in
 /-- Locally finite Tor dimension passes to both summands of a biproduct of `D(f⁻¹𝒪_Y)`. -/
 private theorem locallyHasFiniteTorDimension_of_biprod
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
@@ -296,7 +304,7 @@ theorem isSaturated_isPerfectRelativeTo
         ((inverseImageRingedSite B S hS f).over U)) :
     (isPerfectRelativeTo B S hS f hflat hlfp T).IsSaturated := by
   let _ := isClosedUnderIsomorphisms_isPerfectRelativeTo B S hS f hflat hlfp T
-  have key (K L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) [HasBinaryBiproduct K L]
+  have key (K L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) [HasBinaryBiproduct K L]
       (h : IsPerfectRelativeTo B S hS f hflat hlfp T (K ⊞ L)) :
       IsPerfectRelativeTo B S hS f hflat hlfp T K ∧
         IsPerfectRelativeTo B S hS f hflat hlfp T L := by
@@ -327,7 +335,7 @@ theorem containsZero_isPerfectRelativeTo
         ((inverseImageRingedSite B S hS f).over U)) :
     (isPerfectRelativeTo B S hS f hflat hlfp T).ContainsZero :=
   ⟨⟨0, isZero_zero _,
-    ⟨RingedSite.isPseudoCoherent_of_isZero_general (smallEtaleRingedSite B S hS X.1 X.2) 0
+    ⟨RingedSite.isPseudoCoherent_of_isZero_general (smallEtaleRingedSite B S hS X.obj X.property) 0
         (isZero_zero _),
       Stacks.SheafOfModules.DerivedTensorProduct.locallyHasFiniteTorDimension_of_isZero T
         ((derivedScalarRestriction B S hS f).map_isZero (isZero_zero _))⟩⟩⟩
@@ -345,7 +353,7 @@ theorem isStableUnderShift_isPerfectRelativeTo
     (isPerfectRelativeTo B S hS f hflat hlfp T).IsStableUnderShift ℤ := by
   let _ := isClosedUnderIsomorphisms_isPerfectRelativeTo B S hS f hflat hlfp T
   let _ := containsZero_isPerfectRelativeTo B S hS f hflat hlfp T
-  have hzeroTor (tri : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)))
+  have hzeroTor (tri : Triangle (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)))
       (hzero : IsZero tri.obj₂) (V : (inverseImageRingedSite B S hS f).C) :
       Stacks.SheafOfModules.DerivedTensorProduct.HasFiniteTorDimension (T V)
         ((RingedSite.derivedRestriction.{u + 1, u, u, e}
@@ -381,7 +389,7 @@ projection of `AlgebraicGeometry.Space.inverseImageRingedSite`, which instance s
 unfold. -/
 local instance essentiallySmall_inverseImageRingedSite :
     EssentiallySmall.{u} (inverseImageRingedSite B S hS f).C :=
-  inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.1))
+  inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS X.obj))
 
 omit hDerX in
 /-- For a morphism `f : X ⟶ Y` of algebraic spaces which is flat and locally of finite
@@ -404,7 +412,7 @@ theorem isTriangulated_isPerfectRelativeTo
   let _ := isClosedUnderIsomorphisms_isPerfectRelativeTo B S hS f hflat hlfp T
   let _ := containsZero_isPerfectRelativeTo B S hS f hflat hlfp T
   let _ := isStableUnderShift_isPerfectRelativeTo B S hS f hflat hlfp T
-  have key (tri : Triangle (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)))
+  have key (tri : Triangle (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)))
       (htri : tri ∈ distinguishedTriangles)
       (h₁ : IsPerfectRelativeTo B S hS f hflat hlfp T tri.obj₁)
       (h₃ : IsPerfectRelativeTo B S hS f hflat hlfp T tri.obj₃) :
@@ -434,7 +442,7 @@ finite Tor dimension, measured against
 abbrev IsPerfectRelativeToCanonical
     (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) : Prop :=
   IsPerfectRelativeTo B S hS f hflat hlfp (canonicalSliceDerivedTensorProduct B S hS f) E
 
 /-- The `Y`-perfect objects of `D(𝒪_X)`, as a property of the objects of `D(𝒪_X)`, with the
@@ -442,7 +450,7 @@ family of derived tensor products on the slices discharged by Stacks 06YU. -/
 def isPerfectRelativeToCanonical
     (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom) :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
   isPerfectRelativeTo B S hS f hflat hlfp (canonicalSliceDerivedTensorProduct B S hS f)
 
 omit hDerX [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}

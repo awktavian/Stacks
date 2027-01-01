@@ -206,7 +206,8 @@ theorem isRegularMeromorphicSection_pullbackMeromorphicSection {X Y : Scheme.{u}
     IsRegularMeromorphicSection X.sheaf
       ((RingedSpaceModuleAdjunction.modulePullback f.toLRSHom.toShHom).obj L)
       (pullbackMeromorphicSection f.toLRSHom hf L s) := by
-  have hLinst : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L := hL
+  have hLinst : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf
+      Y.ringCatSheaf.property L := hL
   have hNinv : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property
       ((RingedSpaceModuleAdjunction.modulePullback f.toLRSHom.toShHom).obj L) :=
     RingedSpaceModuleAdjunction.modulePullback_isInvertible_scheme f L

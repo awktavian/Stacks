@@ -82,7 +82,7 @@ public theorem transfer_eq_prod_orbitRel_pow (D : Subgroup G)
   -- `c` and `f` are constant on `D`-orbits.
   have horb : ∀ x y : G ⧸ H, y ∈ orbit D x → c y = c x ∧ f y = f x := by
     rintro x _ ⟨d, rfl⟩
-    exact hD d d.2 x
+    exact hD d d.property x
   -- The `D`-orbit of the `⟨σ⟩`-orbit `q`.
   let π : Quotient (orbitRel (zpowers σ) (G ⧸ H)) → Quotient (orbitRel D (G ⧸ H)) :=
     fun q => Quotient.mk'' q.out

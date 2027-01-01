@@ -90,13 +90,14 @@ above every point of `|Y|`. -/
 @[stacks 05VY]
 theorem relativeFlatnessPermanence_modulePullback (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) [G.IsQuasicoherentOnSite] (x : points B S hS X.1) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) [G.IsQuasicoherentOnSite] (x : points B S
+        hS X.obj) :
     (IsFlatAt B S hS f.hom x →
-        (IsFlatOverAtPoint B S hS Y.2 g.hom G (pointsMap B S hS X.1 f.hom x) ↔
-          IsFlatOverAtPoint B S hS X.2 (f ≫ g).hom ((modulePullback B S hS f).obj G) x)) ∧
+        (IsFlatOverAtPoint B S hS Y.property g.hom G (pointsMap B S hS X.obj f.hom x) ↔
+          IsFlatOverAtPoint B S hS X.property (f ≫ g).hom ((modulePullback B S hS f).obj G) x)) ∧
       (IsSurjective B S hS f.hom → IsFlat B S hS f.hom →
-        (IsFlatOver B S hS Y.2 g.hom G ↔
-          IsFlatOver B S hS X.2 (f ≫ g).hom ((modulePullback B S hS f).obj G))) :=
+        (IsFlatOver B S hS Y.property g.hom G ↔
+          IsFlatOver B S hS X.property (f ≫ g).hom ((modulePullback B S hS f).obj G))) :=
   ⟨fun hf => isFlatOverAtPoint_modulePullback_iff_of_isFlatAt B S hS f g G x hf,
     fun hsurj hflat =>
       isFlatOver_modulePullback_iff_of_isSurjective_of_isFlat B S hS f g G hsurj hflat⟩

@@ -201,7 +201,7 @@ theorem nonempty_iso_map_shift_one (F : C ⥤ C) [F.IsEquivalence] [F.Additive]
     intro hθ0
     obtain ⟨r, hr⟩ := Triangle.yoneda_exact₂ _ (inv_rot_of_distTriang _ hT'') (𝟙 (F.obj K))
       (by simp only [Triangle.invRotate_mor₁, Triangle.mk_mor₃, hθ0, Functor.map_zero,
-        zero_comp, neg_zero]; exact zero_comp)
+        zero_comp, neg_zero])
     change 𝟙 (F.obj K) = f' ≫ r at hr
     apply he
     obtain ⟨r₀, rfl⟩ := F.map_surjective r

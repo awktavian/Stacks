@@ -138,9 +138,9 @@ variable {C : Type*} {D : Type*} {E : Type*} {F : Type*} [Category* C] [Category
 comparisons of left adjoints. -/
 theorem mateEquiv_symm_app_eq_leftAdjointUniq (adj₁ : L₁ ⊣ R₁) (adj₁' : L₁' ⊣ R₁)
     (adj₂ : L₂ ⊣ R₂) (adj₂' : L₂' ⊣ R₂) (β : TwoSquare R₁ H G R₂) (c : C) :
-    ((mateEquiv adj₁ adj₂).symm β).natTrans.app c =
+    ((mateEquiv adj₁ adj₂).symm β).app c =
       (adj₂.leftAdjointUniq adj₂').hom.app (G.obj c) ≫
-        ((mateEquiv adj₁' adj₂').symm β).natTrans.app c ≫
+        ((mateEquiv adj₁' adj₂').symm β).app c ≫
           H.map ((adj₁'.leftAdjointUniq adj₁).hom.app c) := by
   refine (adj₂.homEquiv _ _).injective ?_
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
@@ -149,7 +149,7 @@ theorem mateEquiv_symm_app_eq_leftAdjointUniq (adj₁ : L₁ ⊣ R₁) (adj₁' 
     ← Category.assoc]
   refine Eq.trans ?_ (congrArg (· ≫ R₂.map (H.map ((adj₁'.leftAdjointUniq adj₁).hom.app c)))
     (unit_mateEquiv_symm adj₁' adj₂' β c))
-  have hn := β.natTrans.naturality ((adj₁'.leftAdjointUniq adj₁).hom.app c)
+  have hn := β.naturality ((adj₁'.leftAdjointUniq adj₁).hom.app c)
   dsimp at hn ⊢
   rw [Category.assoc, ← hn, ← Category.assoc, ← G.map_comp,
     Adjunction.unit_leftAdjointUniq_hom_app]
@@ -158,8 +158,8 @@ theorem mateEquiv_symm_app_eq_leftAdjointUniq (adj₁ : L₁ ⊣ R₁) (adj₁' 
 another. -/
 theorem isIso_mateEquiv_symm_of_leftAdjointUniq_general (adj₁ : L₁ ⊣ R₁) (adj₁' : L₁' ⊣ R₁)
     (adj₂ : L₂ ⊣ R₂) (adj₂' : L₂' ⊣ R₂) (β : TwoSquare R₁ H G R₂)
-    [IsIso ((mateEquiv adj₁' adj₂').symm β).natTrans] :
-    IsIso ((mateEquiv adj₁ adj₂).symm β).natTrans := by
+    [IsIso ((mateEquiv adj₁' adj₂').symm β)] :
+    IsIso ((mateEquiv adj₁ adj₂).symm β) := by
   rw [NatTrans.isIso_iff_isIso_app]
   intro c
   rw [mateEquiv_symm_app_eq_leftAdjointUniq adj₁ adj₁' adj₂ adj₂' β c]
@@ -293,7 +293,7 @@ def etaleModuleDirectImageForget :
 `Λ`-modules is the identity. -/
 @[simp]
 theorem etaleModuleDirectImageForget_app (c : EtaleModules.{u, r} Λ X) :
-    (etaleModuleDirectImageForget.{u, r} Λ f).natTrans.app c = 𝟙 _ :=
+    (etaleModuleDirectImageForget.{u, r} Λ f).app c = 𝟙 _ :=
   rfl
 
 /-- The image under any functor `G` of a component of
@@ -304,8 +304,8 @@ theorem map_etaleModuleDirectImageForget_app_comp {D : Type*} [Category* D]
     (y : G.obj ((etaleAbelianDirectImage.{u, r} f).obj
       ((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).obj c)) ⟶
       T) :
-    G.map ((etaleModuleDirectImageForget.{u, r} Λ f).natTrans.app c) ≫ y = y := by
-  show G.map (𝟙 _) ≫ y = y
+    G.map ((etaleModuleDirectImageForget.{u, r} Λ f).app c) ≫ y = y := by
+  change G.map (𝟙 _) ≫ y = y
   rw [G.map_id, Category.id_comp]
 
 /-- The identity square of `Stacks.EtaleCohomology.etaleModuleDirectImageForget`, read in the
@@ -335,21 +335,25 @@ theorem comp_etaleModuleDirectImageForgetInv_app (c : EtaleModules.{u, r} Λ X)
 
 /-- Inverse image versus forget: the mate of the identity. -/
 def etaleModuleInverseImageForget :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     TwoSquare (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y)
       (etaleModuleInverseImage.{u, r} Λ f)
       (etaleAbelianInverseImage.{u, r} f)
         (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
   (mateEquiv (etaleModuleInverseImageAdj.{u, r} Λ f)
     (etaleAbelianInverseImageDirectImageAdj.{u, r} f)).symm (etaleModuleDirectImageForget Λ f)
 
 /-- **Forgetting the module structure commutes with inverse image.** -/
 instance isIso_etaleModuleInverseImageForget :
-    IsIso (etaleModuleInverseImageForget.{u, r} Λ f).natTrans := by
-  haveI : IsIso ((mateEquiv
+    IsIso (etaleModuleInverseImageForget.{u, r} Λ f) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  by
+  have : IsIso ((mateEquiv
       (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (smallEtaleBaseChange f)
         (ModuleCat.{max (u + 1) r} Λ) Y.smallEtaleTopology X.smallEtaleTopology)
       (etaleAbelianInverseImageDirectImageAdj.{u, r} f)).symm
-        (etaleModuleDirectImageForget Λ f)).natTrans :=
+        (etaleModuleDirectImageForget Λ f)) :=
     isIso_coefficientPullbackTwoSquare (smallEtaleBaseChange f) Y.smallEtaleTopology
       X.smallEtaleTopology (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r})
   exact Stacks.CategoryTheory.isIso_mateEquiv_symm_of_leftAdjointUniq_general
@@ -368,9 +372,11 @@ variable {U X : Scheme.{u}} (j : U ⟶ X) [Etale j]
 /-- Extension by zero versus forgetting the module structure: the comparison of the two
 composites, built from the Kan extension and from sheafification. -/
 abbrev etaleModuleExtensionByZeroForget :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     TwoSquare (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ U)
       (etaleModuleExtensionByZero.{u, r} Λ j)
       (extensionByZero.{u, r} j) (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
   coefficientPullbackTwoSquare (Scheme.Etale.smallEtaleCompose j) U.smallEtaleTopology
     X.smallEtaleTopology (forget₂ (ModuleCat.{max (u + 1) r} Λ) AddCommGrpCat.{max (u + 1) r})
 
@@ -385,20 +391,26 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y)
 def etaleModuleDerivedInverseImageForgetIso :
     etaleModuleDerivedInverseImageGeneral.{u, r} Λ f ⋙ etaleModuleForgetDerived.{u, r} Λ X ≅
       etaleModuleForgetDerived.{u, r} Λ Y ⋙ etaleAbelianDerivedInverseImage.{u, r} f :=
-  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
-    (Functor.mapDerivedCategoryCompIso (asIso
-      (etaleModuleInverseImageForget.{u, r} Λ f).natTrans)).symm
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
+    (Functor.mapDerivedCategoryCompIsoOfCompIso (asIso
+      (etaleModuleInverseImageForget.{u, r} Λ f))).symm
 
 variable {U : Scheme.{u}} (j : U ⟶ X) [Etale j]
 
 /-- **Forgetting the module structure commutes with extension by zero applied degreewise.** -/
 def etaleModuleExtensionByZeroMapDerivedCategoryForgetIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} U
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
     (etaleModuleExtensionByZero.{u, r} Λ j).mapDerivedCategory ⋙
         etaleModuleForgetDerived.{u, r} Λ X ≅
       etaleModuleForgetDerived.{u, r} Λ U ⋙ (extensionByZero.{u, r} j).mapDerivedCategory :=
-  Functor.mapDerivedCategoryCompIso (Iso.refl _) ≪≫
-    (Functor.mapDerivedCategoryCompIso
-      (asIso (etaleModuleExtensionByZeroForget.{u, r} Λ j).natTrans)).symm
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} U
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  Functor.mapDerivedCategoryCompIsoOfCompIso (Iso.refl _) ≪≫
+    (Functor.mapDerivedCategoryCompIsoOfCompIso
+      (asIso (etaleModuleExtensionByZeroForget.{u, r} Λ j))).symm
 
 end Derived
 
@@ -449,20 +461,23 @@ def etaleModuleBaseChangeGeneral :
     etaleModuleDirectImage.{u, r} Λ f ⋙ etaleModuleInverseImage.{u, r} Λ g ⟶
       etaleModuleInverseImage.{u, r} Λ g' ⋙ etaleModuleDirectImage.{u, r} Λ f' :=
   ((mateEquiv (etaleModuleInverseImageAdj.{u, r} Λ g') (etaleModuleInverseImageAdj.{u, r} Λ g)).symm
-    (smallEtaleDirectImageSquare f g g' f' h (ModuleCat.{max (u + 1) r} Λ))).natTrans
+    (smallEtaleDirectImageSquare f g g' f' h (ModuleCat.{max (u + 1) r} Λ)))
 
 /-- **The base change map commutes with forgetting the module structure**: after forgetting, it
 is the base change map `Stacks.EtaleCohomology.etaleAbelianBaseChange` of the underlying abelian
 sheaves, up to the comparisons of the inverse images. -/
 theorem etaleModuleBaseChange_forget (c : EtaleModules.{u, r} Λ X) :
-    (etaleModuleInverseImageForget.{u, r} Λ g).natTrans.app
+    (etaleModuleInverseImageForget.{u, r} Λ g).app
       ((etaleModuleDirectImage.{u, r} Λ f).obj c) ≫
         (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y').map
           ((etaleModuleBaseChangeGeneral.{u, r} Λ f g g' f' h).app c) =
       (etaleAbelianBaseChange.{u, r} f g g' f' h).app
         ((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).obj c) ≫
         (etaleAbelianDirectImage.{u, r} f').map
-          ((etaleModuleInverseImageForget.{u, r} Λ g').natTrans.app c) := by
+          ((etaleModuleInverseImageForget.{u, r} Λ g').app c) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+  by
   rw [etaleAbelianBaseChange_eq_mateEquiv_symm_directImageCompIso.{u, r} f g g' f' h (g' ≫ f)
     rfl h]
   have key := Stacks.CategoryTheory.mateEquiv_symm_hComp_eq_app
@@ -470,17 +485,16 @@ theorem etaleModuleBaseChange_forget (c : EtaleModules.{u, r} Λ X) :
     (etaleAbelianInverseImageDirectImageAdj.{u, r} g')
     (etaleAbelianInverseImageDirectImageAdj.{u, r} g)
     (etaleModuleInverseImageForget.{u, r} Λ g') (etaleModuleInverseImageForget.{u, r} Λ g)
-    (etaleModuleDirectImageForget.{u, r} Λ f).natTrans
+    (etaleModuleDirectImageForget.{u, r} Λ f)
     (etaleModuleDirectImageForgetInv.{u, r} Λ f')
     (smallEtaleDirectImageSquare f g g' f' h (ModuleCat.{max (u + 1) r} Λ))
     (smallEtaleDirectImageSquare f g g' f' h AddCommGrpCat.{max (u + 1) r}) (by
       rw [etaleModuleInverseImageForget, etaleModuleInverseImageForget, Equiv.apply_symm_apply,
         Equiv.apply_symm_apply]
-      refine TwoSquare.ext _ _ fun d => ?_
+      refine NatTrans.ext (funext fun d => ?_)
       rw [ts_whiskerLeft_app, ts_whiskerRight_app, ts_vComp_app, ts_vComp_app]
-      simp only [etaleModuleDirectImageForget_app, etaleModuleDirectImageForgetInv_app,
-        NatTrans.id_app, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
-      show _ = (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y).map
+      simp only [etaleModuleDirectImageForget_app, etaleModuleDirectImageForgetInv_app]
+      change _ = (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y).map
         ((smallEtalePushforwardComp' g' f (g' ≫ f) rfl _).hom.app d ≫
           (smallEtalePushforwardComp' f' g (g' ≫ f) h _).inv.app _)
       rw [Functor.map_comp, sheafCompose_map_smallEtalePushforwardComp'_hom,
@@ -551,6 +565,7 @@ a complex, read as a square: forgetting the unit of `Rf_*` on sheaves of `Λ`-mo
 `Rf_*` on abelian sheaves at the underlying complex, up to the exactness comparisons. -/
 theorem etaleModuleDerivedDirectImageForget_unit_square {X₁ Y₁ : Scheme.{u}} (f₁ : X₁ ⟶ Y₁)
     (M : CochainComplex (EtaleModules.{u, r} Λ X₁) ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y₁
     (DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
         (Iso.refl (etaleModuleDirectImage.{u, r} Λ f₁ ⋙
           _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y₁))
@@ -571,7 +586,7 @@ theorem etaleModuleDerivedDirectImageForget_unit_square {X₁ Y₁ : Scheme.{u}}
   have := NatTrans.congr_app (etaleModuleDerivedDirectImageForgetIso_hom_fac.{u, r} Λ f₁) M
   simp only [etaleModuleDerivedDirectImageForgetUnit, forgetEtaleAbelianDerivedDirectImageUnit,
     NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
-    Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp, Category.comp_id,
+    Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp,
     Category.assoc] at this
   simp only [Category.assoc]
   exact this
@@ -584,13 +599,17 @@ no proof term unfolds the base change maps themselves. -/
 theorem forget_complex_square_of_comp_eq
     (β : etaleModuleDirectImage.{u, r} Λ f ⋙ etaleModuleInverseImage.{u, r} Λ g ⟶
       etaleModuleInverseImage.{u, r} Λ g' ⋙ etaleModuleDirectImage.{u, r} Λ f')
-    (α : etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
+    (α : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
       etaleAbelianInverseImage.{u, r} g' ⋙ etaleAbelianDirectImage.{u, r} f')
-    (τ : _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y ⋙
+    (τ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y ⋙
       etaleAbelianInverseImage.{u, r} g ≅
       etaleModuleInverseImage.{u, r} Λ g ⋙
         _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y')
-    (τ' : _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X ⋙
+    (τ' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X ⋙
       etaleAbelianInverseImage.{u, r} g' ≅
       etaleModuleInverseImage.{u, r} Λ g' ⋙
         _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X')
@@ -600,6 +619,10 @@ theorem forget_complex_square_of_comp_eq
         α.app ((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).obj c) ≫
           (etaleAbelianDirectImage.{u, r} f').map (τ'.hom.app c))
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
     ((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y').mapHomologicalComplex
       (ComplexShape.up ℤ)).map
           ((NatTrans.mapHomologicalComplex β (ComplexShape.up ℤ)).app I) ≫
@@ -623,9 +646,15 @@ theorem forget_complex_square_of_comp_eq
 /-- The degreewise comparison on homotopy categories built from a transformation `α`, at the class
 of a complex `K`, is the class of the degreewise comparison on `K`. Stated for a variable `α`. -/
 theorem homotopyComparison_app_quotient
-    (α : etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
+    (α : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
       etaleAbelianInverseImage.{u, r} g' ⋙ etaleAbelianDirectImage.{u, r} f')
     (K : CochainComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) r}) ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
     ((Functor.mapHomotopyCategoryCompIso
         (Iso.refl (etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g))
         (ComplexShape.up ℤ)).hom ≫
@@ -634,16 +663,20 @@ theorem homotopyComparison_app_quotient
         (Iso.refl (etaleAbelianInverseImage.{u, r} g' ⋙ etaleAbelianDirectImage.{u, r} f'))
         (ComplexShape.up ℤ)).inv).app ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K) =
       (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
-        ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℤ)).app K) := by
+        ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℤ)).app K) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+  by
   have e₁ : (Functor.mapHomologicalComplexCompIso
       (Iso.refl (etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g))
       (ComplexShape.up ℤ)).hom.app K = 𝟙 _ := by ext; simp
   have e₂ : (Functor.mapHomologicalComplexCompIso
       (Iso.refl (etaleAbelianInverseImage.{u, r} g' ⋙ etaleAbelianDirectImage.{u, r} f'))
       (ComplexShape.up ℤ)).inv.app K = 𝟙 _ := by ext; simp
-  simp only [Functor.mapHomotopyCategoryCompIso, NatTrans.comp_app, Quotient.natIsoLift_hom,
-    Quotient.natIsoLift_inv, NatTrans.mapHomotopyCategory_app]
-  show (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
+  simp only [Functor.mapHomotopyCategoryCompIso, NatTrans.comp_app]
+  change (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
       ((Functor.mapHomologicalComplexCompIso
         (Iso.refl (etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g))
         (ComplexShape.up ℤ)).hom.app K) ≫ _ ≫ (HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
@@ -661,13 +694,17 @@ the underlying complex of `I`, then so is the image of the degreewise `β` follo
 theorem isIso_forget_comparison_of_isIso
     (β : etaleModuleDirectImage.{u, r} Λ f ⋙ etaleModuleInverseImage.{u, r} Λ g ⟶
       etaleModuleInverseImage.{u, r} Λ g' ⋙ etaleModuleDirectImage.{u, r} Λ f')
-    (α : etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
+    (α : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
       etaleAbelianInverseImage.{u, r} g' ⋙ etaleAbelianDirectImage.{u, r} f')
-    (τ : _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y ⋙
+    (τ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y ⋙
       etaleAbelianInverseImage.{u, r} g ⟶
       etaleModuleInverseImage.{u, r} Λ g ⋙
         _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y') [IsIso τ]
-    (τ' : _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X ⋙
+    (τ' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X ⋙
       etaleAbelianInverseImage.{u, r} g' ⟶
       etaleModuleInverseImage.{u, r} Λ g' ⋙
         _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X') [IsIso τ']
@@ -677,7 +714,11 @@ theorem isIso_forget_comparison_of_isIso
         α.app ((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).obj c) ≫
           (etaleAbelianDirectImage.{u, r} f').map (τ'.app c))
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ)
-    (hα : IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
+    (hα : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
         ((NatTrans.mapHomologicalComplex α (ComplexShape.up ℤ)).app
           (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj I))) ≫
@@ -686,6 +727,10 @@ theorem isIso_forget_comparison_of_isIso
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
             (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj I))))) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
     IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
         (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y').mapHomologicalComplex
           (ComplexShape.up ℤ)).map
@@ -695,7 +740,12 @@ theorem isIso_forget_comparison_of_isIso
           (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X').mapHomologicalComplex
             (ComplexShape.up ℤ)).obj
             (((etaleModuleInverseImage.{u, r} Λ g').mapHomologicalComplex
-              (ComplexShape.up ℤ)).obj I)))) := by
+              (ComplexShape.up ℤ)).obj I)))) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+  by
   have hcx := forget_complex_square_of_comp_eq.{u, r} Λ f g g' f' β α (asIso τ) (asIso τ') hC I
   have hsq := (DerivedCategory.Qh.map_comp _ _).symm.trans
     ((congrArg DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map_comp
@@ -715,13 +765,17 @@ the kernel never compares the base change maps with their definitions. -/
 theorem isIso_forget_comparison_of_fac
     (β : etaleModuleDirectImage.{u, r} Λ f ⋙ etaleModuleInverseImage.{u, r} Λ g ⟶
       etaleModuleInverseImage.{u, r} Λ g' ⋙ etaleModuleDirectImage.{u, r} Λ f')
-    (α : etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
+    (α : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g ⟶
       etaleAbelianInverseImage.{u, r} g' ⋙ etaleAbelianDirectImage.{u, r} f')
-    (τ : _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y ⋙
+    (τ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y ⋙
       etaleAbelianInverseImage.{u, r} g ⟶
       etaleModuleInverseImage.{u, r} Λ g ⋙
         _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y') [IsIso τ]
-    (τ' : _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X ⋙
+    (τ' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X ⋙
       etaleAbelianInverseImage.{u, r} g' ⟶
       etaleModuleInverseImage.{u, r} Λ g' ⋙
         _root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X') [IsIso τ']
@@ -731,7 +785,8 @@ theorem isIso_forget_comparison_of_fac
         α.app ((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).obj c) ≫
           (etaleAbelianDirectImage.{u, r} f').map (τ'.app c))
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) [I.IsKInjective]
-    (bc : (etaleAbelianDerivedDirectImage.{u, r} f ⋙ etaleAbelianDerivedInverseImage.{u, r} g).obj
+    (bc : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      (etaleAbelianDerivedDirectImage.{u, r} f ⋙ etaleAbelianDerivedInverseImage.{u, r} g).obj
         (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
           (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj I))) ⟶
@@ -739,18 +794,30 @@ theorem isIso_forget_comparison_of_fac
         (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
           (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj I))))
-    (w : (etaleAbelianDirectImage.{u, r} f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
+    (w : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      (etaleAbelianDirectImage.{u, r} f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         (etaleAbelianInverseImage.{u, r} g).mapHomotopyCategory (ComplexShape.up ℤ) ⟶
       (etaleAbelianInverseImage.{u, r} g').mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         (etaleAbelianDirectImage.{u, r} f').mapHomotopyCategory (ComplexShape.up ℤ))
-    (hw : w = (Functor.mapHomotopyCategoryCompIso
+    (hw : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      w = (Functor.mapHomotopyCategoryCompIso
         (Iso.refl (etaleAbelianDirectImage.{u, r} f ⋙ etaleAbelianInverseImage.{u, r} g))
         (ComplexShape.up ℤ)).hom ≫
       NatTrans.mapHomotopyCategory α (ComplexShape.up ℤ) ≫
       (Functor.mapHomotopyCategoryCompIso
         (Iso.refl (etaleAbelianInverseImage.{u, r} g' ⋙ etaleAbelianDirectImage.{u, r} f'))
         (ComplexShape.up ℤ)).inv)
-    (hfac : (etaleAbelianInverseImage.{u, r} g).mapDerivedCategoryFactorsh.inv.app
+    (hfac : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+      haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+      (etaleAbelianInverseImage.{u, r} g).mapDerivedCategoryFactorsh.inv.app
         (((etaleAbelianDirectImage.{u, r} f).mapHomotopyCategory (ComplexShape.up ℤ)).obj
           ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
             (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
@@ -775,6 +842,10 @@ theorem isIso_forget_comparison_of_fac
             (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
               (ComplexShape.up ℤ)).obj I))))
     (hbc : IsIso bc) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
     IsIso (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map
         (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ Y').mapHomologicalComplex
           (ComplexShape.up ℤ)).map
@@ -796,6 +867,7 @@ the forgetful functor, the comparison of the two localizations, and invertible m
 target. -/
 theorem etaleModuleForgetDerived_map_unit {X₁ Y₁ : Scheme.{u}} (f₁ : X₁ ⟶ Y₁)
     (M : CochainComplex (EtaleModules.{u, r} Λ X₁) ℤ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y₁
     (etaleModuleForgetDerived.{u, r} Λ Y₁).map
         ((etaleModuleDerivedDirectImageUnboundedUnit.{u, r} Λ f₁).app M) =
       (_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r}
@@ -812,7 +884,10 @@ theorem etaleModuleForgetDerived_map_unit {X₁ Y₁ : Scheme.{u}} (f₁ : X₁ 
               (ComplexShape.up ℤ)).obj M)) ≫
         (forgetQuotientQhIso.{u, r} Λ f₁).hom.app M ≫
         (etaleModuleDerivedDirectImageForgetIsoUnconditional.{u, r} Λ f₁).inv.app
-          (DerivedCategory.Q.obj M) := by
+          (DerivedCategory.Q.obj M) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X₁
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y₁
+  by
   have hsq := etaleModuleDerivedDirectImageForget_unit_square.{u, r} Λ f₁ M
   have hc₀ : DerivedCategory.Q.map ((Functor.mapHomologicalComplexCompIso
       (Iso.refl (etaleModuleDirectImage.{u, r} Λ f₁ ⋙
@@ -873,7 +948,7 @@ theorem etaleModuleForgetDerived_map_unit {X₁ Y₁ : Scheme.{u}} (f₁ : X₁ 
       Λ Y₁).mapDerivedCategoryFactors.inv.app
       (((etaleModuleDirectImage.{u, r} Λ f₁).mapHomologicalComplex (ComplexShape.up ℤ)).obj M))]
   refine h2.trans ?_
-  simp only [Category.assoc, Iso.inv_hom_id_app, Iso.inv_hom_id_app_assoc, Category.comp_id]
+  simp only [Category.assoc, Iso.inv_hom_id_app_assoc]
   have e : ((etaleAbelianDerivedDirectImageUnit.{u, r} f₁).app
         ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
           (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X₁).mapHomologicalComplex
@@ -889,19 +964,25 @@ theorem etaleModuleForgetDerived_map_unit {X₁ Y₁ : Scheme.{u}} (f₁ : X₁ 
             (ComplexShape.up ℤ)).obj M)) ≫
       (forgetQuotientQhIso.{u, r} Λ f₁).hom.app M := by
     simp
-  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·) e.symm)
+  exact congrArg (_ ≫ ·) e.symm
 
 
 /-- **The base change map for sheaves of `Λ`-modules is invertible at a K-injective complex as
 soon as the base change map of the underlying abelian sheaves is.** -/
 theorem isIso_etaleModuleDerivedBaseChange_app_Q_of_isIso
     (I : CochainComplex (EtaleModules.{u, r} Λ X) ℤ) [I.IsKInjective]
-    (hI : IsIso ((etaleAbelianDerivedBaseChange.{u, r} f g g' f' h).app
+    (hI : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+      IsIso ((etaleAbelianDerivedBaseChange.{u, r} f g g' f' h).app
       (DerivedCategory.Qh.obj ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
         (((_root_.Stacks.EtaleCohomology.etaleModuleForgetAb.{u, r} Λ X).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj I))))) :
     IsIso ((etaleModuleDerivedBaseChangeGeneral.{u, r} Λ f g g' f' h).app
-      (DerivedCategory.Q.obj I)) := by
+      (DerivedCategory.Q.obj I)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} Y'
+  by
   rw [isIso_etaleModuleDerivedBaseChange_app_Q_iff,
     ← isIso_iff_of_reflects_iso _ (etaleModuleForgetDerived.{u, r} Λ Y'),
     CategoryTheory.Functor.map_comp, etaleModuleForgetDerived_map_unit]
@@ -954,8 +1035,8 @@ theorem isIso_etaleModuleDerivedBaseChange_app_Q_of_isIso
   refine (isIso_comp_left_iff _ _).mpr ?_
   exact isIso_forget_comparison_of_fac.{u, r} Λ f g g' f'
     (etaleModuleBaseChangeGeneral.{u, r} Λ f g g' f' h) (etaleAbelianBaseChange.{u, r} f g g' f' h)
-    (etaleModuleInverseImageForget.{u, r} Λ g).natTrans
-    (etaleModuleInverseImageForget.{u, r} Λ g').natTrans
+    (etaleModuleInverseImageForget.{u, r} Λ g)
+    (etaleModuleInverseImageForget.{u, r} Λ g')
     (etaleModuleBaseChange_forget.{u, r} Λ f g g' f' h) I _ _
     (by rw [etaleAbelianHomotopyBaseChange])
     (etaleAbelianDerivedBaseChange_fac.{u, r} f g g' f' h _) hI
@@ -969,7 +1050,9 @@ theorem isIso_etaleModuleDerivedBaseChange_app_of_isIso
     (K : DerivedCategory (EtaleModules.{u, r} Λ X))
     (hK : IsIso ((etaleAbelianDerivedBaseChange.{u, r} f g g' f' h).app
       ((etaleModuleForgetDerived.{u, r} Λ X).obj K))) :
-    IsIso ((etaleModuleDerivedBaseChangeGeneral.{u, r} Λ f g g' f' h).app K) := by
+    IsIso ((etaleModuleDerivedBaseChangeGeneral.{u, r} Λ f g g' f' h).app K) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) r} X
+  by
   obtain ⟨M, ⟨e₀⟩⟩ : ∃ M, Nonempty (DerivedCategory.Q.obj M ≅ K) :=
     ⟨_, ⟨(Localization.essSurj DerivedCategory.Q
       (HomologicalComplex.quasiIso (EtaleModules.{u, r} Λ X) (ComplexShape.up ℤ))).mem_essImage

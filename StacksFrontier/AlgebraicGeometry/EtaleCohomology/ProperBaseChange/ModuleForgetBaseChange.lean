@@ -41,12 +41,6 @@ kernel compares large terms built from both sides only when the spellings agree.
 open CategoryTheory CategoryTheory.Limits CategoryTheory.TwoSquare
 open AlgebraicGeometry AlgebraicGeometry.Scheme
 
-/- The abelian base change statements these are compared with find the sheafification of abelian
-presheaves on small étale sites through `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`;
-stating the results here with the same instance keeps the two spellings syntactically equal, which
-the kernel needs when it compares terms built from both. -/
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-
 universe u w
 
 namespace Stacks.EtaleCohomology
@@ -90,25 +84,30 @@ attribute [local instance] forget₂_preservesLeftKanExtensions_smallEtaleBaseCh
 `g^{-1}(U M) ≅ U(g^{-1} M)`, the inverse image of abelian sheaves being
 `Stacks.EtaleCohomology.etaleAbelianInverseImage`. -/
 def etaleModuleForgetInverseImageIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
     etaleModuleForgetAb.{u, w} Λ X ⋙ etaleAbelianInverseImage.{u, w} g ≅
       etaleModuleInverseImage.{u, w} Λ g ⋙ etaleModuleForgetAb.{u, w} Λ Y :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
   Functor.isoWhiskerLeft _ (Functor.sheafPullbackConstruction.sheafPullbackIso
       (smallEtaleBaseChange g) AddCommGrpCat.{max (u + 1) w} X.smallEtaleTopology
       Y.smallEtaleTopology).symm ≪≫
     asIso (coefficientSheafPullbackTwoSquare (smallEtaleBaseChange g) X.smallEtaleTopology
       Y.smallEtaleTopology
-      (forget₂ (ModuleCat.{max (u + 1) w} Λ) AddCommGrpCat.{max (u + 1) w})).natTrans
+      (forget₂ (ModuleCat.{max (u + 1) w} Λ) AddCommGrpCat.{max (u + 1) w}))
 
 /-- **The comparison matches the units**: `U` applied to the unit of `g^{-1} ⊣ g_*` on modules is
 the unit of `g^{-1} ⊣ g_*` on abelian sheaves followed by `g_*` of the comparison. -/
 theorem etaleModuleForgetInverseImageIso_unit (M : EtaleModules.{u, w} Λ X) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
     (etaleModuleForgetAb.{u, w} Λ X).map ((etaleModuleInverseImageAdj.{u, w} Λ g).unit.app M) =
       (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (smallEtaleBaseChange g)
           AddCommGrpCat.{max (u + 1) w} X.smallEtaleTopology Y.smallEtaleTopology).unit.app
           ((etaleModuleForgetAb.{u, w} Λ X).obj M) ≫
         ((smallEtaleBaseChange g).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) w}
           X.smallEtaleTopology Y.smallEtaleTopology).map
-          ((etaleModuleForgetInverseImageIso Λ g).hom.app M) := by
+          ((etaleModuleForgetInverseImageIso Λ g).hom.app M) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
+  by
   have h1 := coefficientSheafPullbackTwoSquare_unit (smallEtaleBaseChange g) X.smallEtaleTopology
     Y.smallEtaleTopology (forget₂ (ModuleCat.{max (u + 1) w} Λ) AddCommGrpCat.{max (u + 1) w}) M
   have h2 := Adjunction.unit_leftAdjointUniq_hom_app
@@ -129,12 +128,14 @@ theorem etaleModuleForgetInverseImageIso_unit (M : EtaleModules.{u, w} Λ X) :
 /-- `Stacks.EtaleCohomology.etaleModuleForgetInverseImageIso_unit`, for the
 inverse image adjunction `Stacks.EtaleCohomology.etaleAbelianInverseImageDirectImageAdj`. -/
 theorem etaleModuleForgetInverseImageIso_unit' (M : EtaleModules.{u, w} Λ X) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
     (etaleModuleForgetAb.{u, w} Λ X).map ((etaleModuleInverseImageAdj.{u, w} Λ g).unit.app M) =
       (etaleAbelianInverseImageDirectImageAdj.{u, w} g).unit.app
           ((etaleModuleForgetAb.{u, w} Λ X).obj M) ≫
         ((smallEtaleBaseChange g).sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) w}
           X.smallEtaleTopology Y.smallEtaleTopology).map
           ((etaleModuleForgetInverseImageIso Λ g).hom.app M) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
   etaleModuleForgetInverseImageIso_unit Λ g M
 
 
@@ -144,10 +145,13 @@ end Pullback
 comparison matches the units of the two inverse image adjunctions, and the unit followed by the
 direct image of the counit is the identity. -/
 theorem mateEquiv_etaleModuleForgetInverseImageIso {X Y : Scheme.{u}} (g : Y ⟶ X) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
     (mateEquiv (etaleModuleInverseImageAdj.{u, w} Λ g)
       (etaleAbelianInverseImageDirectImageAdj.{u, w} g)
-      (TwoSquare.mk _ _ _ _ (etaleModuleForgetInverseImageIso Λ g).hom)).natTrans =
-      𝟙 (etaleModuleDirectImage.{u, w} Λ g ⋙ etaleModuleForgetAb.{u, w} Λ X) := by
+      (TwoSquare.mk _ _ _ _ (etaleModuleForgetInverseImageIso Λ g).hom)) =
+      𝟙 (etaleModuleDirectImage.{u, w} Λ g ⋙ etaleModuleForgetAb.{u, w} Λ X) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
+  by
   ext N : 2
   have hu := etaleModuleForgetInverseImageIso_unit' Λ g
     ((etaleModuleDirectImage.{u, w} Λ g).obj N)
@@ -155,7 +159,7 @@ theorem mateEquiv_etaleModuleForgetInverseImageIso {X Y : Scheme.{u}} (g : Y ⟶
   simp only [mateEquiv_apply, NatTrans.comp_app, Functor.comp_obj,
     Functor.whiskerLeft_app, Functor.whiskerRight_app, Functor.rightUnitor_inv_app,
     Functor.leftUnitor_hom_app, Category.id_comp, NatTrans.id_app]
-  show (etaleAbelianInverseImageDirectImageAdj.{u, w} g).unit.app
+  change (etaleAbelianInverseImageDirectImageAdj.{u, w} g).unit.app
         ((etaleModuleForgetAb.{u, w} Λ X).obj ((etaleModuleDirectImage.{u, w} Λ g).obj N)) ≫
       (etaleAbelianDirectImage.{u, w} g).map
         ((etaleModuleForgetInverseImageIso Λ g).hom.app
@@ -170,14 +174,16 @@ theorem mateEquiv_etaleModuleForgetInverseImageIso {X Y : Scheme.{u}} (g : Y ⟶
 /-- `Stacks.EtaleCohomology.mateEquiv_etaleModuleForgetInverseImageIso`, as an
 equality of 2-squares. -/
 theorem mateEquiv_etaleModuleForgetInverseImageIso' {X Y : Scheme.{u}} (g : Y ⟶ X) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
     mateEquiv (etaleModuleInverseImageAdj.{u, w} Λ g)
       (etaleAbelianInverseImageDirectImageAdj.{u, w} g)
       (TwoSquare.mk _ _ _ _ (etaleModuleForgetInverseImageIso Λ g).hom) =
       TwoSquare.mk (etaleModuleDirectImage.{u, w} Λ g) (etaleModuleForgetAb.{u, w} Λ Y)
         (etaleModuleForgetAb.{u, w} Λ X) (etaleAbelianDirectImage.{u, w} g) (𝟙 _) :=
-  TwoSquare.ext _ _ fun N => by
-    have := congrArg (fun t => t.app N) (mateEquiv_etaleModuleForgetInverseImageIso Λ g)
-    exact this
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y
+  NatTrans.ext (funext fun N => by
+    have := congrArg (fun t => NatTrans.app t N) (mateEquiv_etaleModuleForgetInverseImageIso Λ g)
+    exact this)
 
 variable {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (f' : X' ⟶ Y') (g : Y' ⟶ Y) (g' : X' ⟶ X)
   (h : g' ≫ f = f' ≫ g)
@@ -194,7 +200,10 @@ theorem etaleModuleForgetInverseImageIso_comp_map_etaleModuleBaseChange
     (etaleAbelianBaseChange.{u, w} f g g' f' h).app
         ((etaleModuleForgetAb.{u, w} Λ X).obj M) ≫
       (etaleAbelianDirectImage.{u, w} f').map
-        ((etaleModuleForgetInverseImageIso Λ g').hom.app M) := by
+        ((etaleModuleForgetInverseImageIso Λ g').hom.app M) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) w} Y'
+  by
   have hcube := Stacks.CategoryTheory.mateEquiv_symm_hComp_eq
     (G := etaleModuleDirectImage.{u, w} Λ f) (H := etaleModuleDirectImage.{u, w} Λ f')
     (G' := etaleAbelianDirectImage.{u, w} f) (H' := etaleAbelianDirectImage.{u, w} f')
@@ -215,11 +224,11 @@ theorem etaleModuleForgetInverseImageIso_comp_map_etaleModuleBaseChange
       (etaleAbelianDirectImageCompIso'.{u, w} f' g (f' ≫ g) rfl).inv)) (by
         rw [mateEquiv_etaleModuleForgetInverseImageIso',
           mateEquiv_etaleModuleForgetInverseImageIso']
-        refine TwoSquare.ext _ _ fun M => ?_
+        refine NatTrans.ext (funext fun M => ?_)
         refine Sheaf.hom_ext ?_
         refine NatTrans.ext (funext fun U => ?_)
         rfl)
-  have h0 := congrArg (fun t => t.natTrans.app M) hcube
+  have h0 := congrArg (fun t => NatTrans.app t M) hcube
   simp only [TwoSquare.hComp, TwoSquare.whiskerTop, TwoSquare.whiskerBottom,
     NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,

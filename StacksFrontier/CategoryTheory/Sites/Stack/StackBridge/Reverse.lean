@@ -106,38 +106,39 @@ omit [p.IsFibered] in
 of `U`. This is `CategoryTheory.Functor.fibreHomMk` with its endpoints the given objects of the
 fibre rather than `CategoryTheory.Functor.Fiber.mk` of their structure equalities, so that it may
 be compared with the chosen pullbacks without an `eta` step. -/
-def fiberHomOfFibreHom {U : 𝒞} {x y : p.Fiber U} {g : x.1 ⟶ y.1}
-    (hg : FibreHom p x.1 y.1 x.2 y.2 g) : x ⟶ y :=
+def fiberHomOfFibreHom {U : 𝒞} {x y : p.Fiber U} {g : x.val ⟶ y.val}
+    (hg : FibreHom p x.val y.val x.property y.property g) : x ⟶ y :=
   ⟨g, by
-    have : p.IsHomLift (eqToHom x.2 ≫ eqToHom y.2.symm) g := hg
-    refine IsHomLift.of_fac' p (𝟙 U) g x.2 y.2 ?_
-    simpa using IsHomLift.fac' p (eqToHom x.2 ≫ eqToHom y.2.symm) g⟩
+    have : p.IsHomLift (eqToHom x.property ≫ eqToHom y.property.symm) g := hg
+    refine IsHomLift.of_fac' p (𝟙 U) g x.property y.property ?_
+    simpa using IsHomLift.fac' p (eqToHom x.property ≫ eqToHom y.property.symm) g⟩
 
 omit [p.IsFibered] in
 /-- The underlying morphism of the total category of
 `CategoryTheory.Functor.fiberHomOfFibreHom hg` is the morphism `hg` is about. -/
 @[simp]
-lemma fiberInclusion_map_fiberHomOfFibreHom {U : 𝒞} {x y : p.Fiber U} {g : x.1 ⟶ y.1}
-    (hg : FibreHom p x.1 y.1 x.2 y.2 g) :
+lemma fiberInclusion_map_fiberHomOfFibreHom {U : 𝒞} {x y : p.Fiber U} {g : x.val ⟶ y.val}
+    (hg : FibreHom p x.val y.val x.property y.property g) :
     Fiber.fiberInclusion.map (fiberHomOfFibreHom hg) = g := rfl
 
 /-- The chosen pullback of `x` along `f`, read as a restriction of `x` along `f`: the chosen
 cartesian lift is strongly cartesian over `f`. -/
 noncomputable def pullbackRestriction {U : 𝒞} (x : p.Fiber U) {V : 𝒞} (f : V ⟶ U) :
-    Restriction p f x.1 x.2 :=
-  Restriction.ofCartesian (pullbackFiber p x f).2 x.2 (IsPreFibered.pullbackMap x.2 f)
+    Restriction p f x.val x.property :=
+  Restriction.ofCartesian (pullbackFiber p x f).property x.property (IsPreFibered.pullbackMap
+      x.property f)
     inferInstance
 
 /-- The object of `CategoryTheory.Functor.pullbackRestriction` is the chosen pullback. -/
 @[simp]
 lemma pullbackRestriction_pt {U : 𝒞} (x : p.Fiber U) {V : 𝒞} (f : V ⟶ U) :
-    (pullbackRestriction x f).pt = (pullbackFiber p x f).1 := rfl
+    (pullbackRestriction x f).pt = (pullbackFiber p x f).val := rfl
 
 /-- The cartesian morphism of `CategoryTheory.Functor.pullbackRestriction` is the chosen cartesian
 lift. -/
 @[simp]
 lemma pullbackRestriction_hom {U : 𝒞} (x : p.Fiber U) {V : 𝒞} (f : V ⟶ U) :
-    (pullbackRestriction x f).hom = IsPreFibered.pullbackMap x.2 f := rfl
+    (pullbackRestriction x f).hom = IsPreFibered.pullbackMap x.property f := rfl
 
 /-- The canonical comparison of two chosen-pullback restrictions of one object is the contraction
 `CategoryTheory.Functor.pullbackFiberCompIso'` of the iterated chosen pullback followed by the
@@ -147,12 +148,12 @@ lemma compTo_pullbackRestriction {U V W : 𝒞} (x : p.Fiber U) (f : V ⟶ U) (g
     {m : W ⟶ U} (hm : m = g ≫ f) :
     Restriction.compTo p g f hm (pullbackRestriction x f) (pullbackRestriction x m) =
       Fiber.fiberInclusion.map (pullbackFiberCompIso' x f g m hm.symm).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p x f).2 g := by
+        IsPreFibered.pullbackMap (pullbackFiber p x f).property g := by
   refine (Restriction.eq_compTo g f hm (pullbackRestriction x f) (pullbackRestriction x m) _
     ?_ ?_).symm
   · have h0 : p.IsHomLift (𝟙 W ≫ g)
         (Fiber.fiberInclusion.map (pullbackFiberCompIso' x f g m hm.symm).inv ≫
-          IsPreFibered.pullbackMap (pullbackFiber p x f).2 g) := inferInstance
+          IsPreFibered.pullbackMap (pullbackFiber p x f).property g) := inferInstance
     exact isHomLift_of_eq h0 (by simp)
   · exact (Category.assoc _ _ _).trans (pullbackFiberCompIso'_inv_fac x f g m hm.symm)
 
@@ -175,9 +176,10 @@ lemma isRestrictionOf_pullbackRestriction {Ux Uy V W : 𝒞} {x : p.Fiber Ux} {y
     simp [baseChangeFiberMor]
   have key : Fiber.fiberInclusion.map (baseChangeFiberMor ψ g mx hmx.symm my hmy.symm) ≫
       (Fiber.fiberInclusion.map (pullbackFiberCompIso' y fy g my hmy.symm).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p y fy).2 g) =
+        IsPreFibered.pullbackMap (pullbackFiber p y fy).property g) =
       (Fiber.fiberInclusion.map (pullbackFiberCompIso' x fx g mx hmx.symm).inv ≫
-        IsPreFibered.pullbackMap (pullbackFiber p x fx).2 g) ≫ Fiber.fiberInclusion.map ψ := by
+        IsPreFibered.pullbackMap (pullbackFiber p x fx).property
+            g) ≫ Fiber.fiberInclusion.map ψ := by
     rw [← Category.assoc, ← Fiber.fiberInclusion.map_comp, hfib, Fiber.fiberInclusion.map_comp,
       Category.assoc, pullbackFiberHom_fac, Category.assoc]
   change _ ≫ Restriction.compTo p g fy hmy (pullbackRestriction y fy) (pullbackRestriction y my) =
@@ -190,13 +192,13 @@ cartesian, so the square determines the base change. -/
 lemma pullbackFiberHom_eq_iff_fac {U V : 𝒞} {x y : p.Fiber U} (f : V ⟶ U) (m : x ⟶ y)
     (ψ : pullbackFiber p x f ⟶ pullbackFiber p y f) :
     pullbackFiberHom m f = ψ ↔
-      IsPreFibered.pullbackMap x.2 f ≫ Fiber.fiberInclusion.map m =
-        Fiber.fiberInclusion.map ψ ≫ IsPreFibered.pullbackMap y.2 f := by
+      IsPreFibered.pullbackMap x.property f ≫ Fiber.fiberInclusion.map m =
+        Fiber.fiberInclusion.map ψ ≫ IsPreFibered.pullbackMap y.property f := by
   constructor
   · rintro rfl
     exact (pullbackFiberHom_fac m f).symm
   · intro hfac
-    refine fiber_hom_ext_of_cartesian f (IsPreFibered.pullbackMap y.2 f)
+    refine fiber_hom_ext_of_cartesian f (IsPreFibered.pullbackMap y.property f)
       (IsPreFibered.pullbackMap.IsCartesian _ _) _ _ ?_
     rw [pullbackFiberHom_fac, hfac]
 
@@ -282,7 +284,7 @@ theorem existsUnique_fiberHom_of_isStackInGroupoids [HasPullbacks 𝒞]
   have hVij : ∀ i j, IsPullback (Limits.pullback.fst (f i) (f j))
       (Limits.pullback.snd (f i) (f j)) (f i) (f j) :=
     fun i j => IsPullback.of_hasPullback (f i) (f j)
-  have hsh := h.isom_isSheaf (U := S) x.1 y.1 x.2 y.2 X f hf
+  have hsh := h.isom_isSheaf (U := S) x.val y.val x.property y.property X f hf
     (fun i j => Limits.pullback (f i) (f j))
     (fun i j => Limits.pullback.fst (f i) (f j))
     (fun i j => Limits.pullback.snd (f i) (f j)) hVij

@@ -134,11 +134,11 @@ consumers of that clause rather than an assertion of a tag.
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public section
 
 open CategoryTheory Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -155,7 +155,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- The vertical morphism of regular functions of a diagram of charts is the global sections of
 its vertical morphism of schemes.  This is what lets the scheme-side base change of global
 sections be read with the scalars of the diagram. -/
-theorem chartDiagramPullback_hom (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+theorem chartDiagramPullback_hom (f : X ⟶ Y) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (chartDiagramPullback B S hS f d).hom =
       (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map d.g)).hom := rfl
 
@@ -163,26 +163,27 @@ theorem chartDiagramPullback_hom (f : X ⟶ Y) (d : ChartDiagram B S hS X.1 Y.1 
 restriction of scalars along a commutative diagram of étale scheme charts.  Not an instance: it
 depends on the diagram. -/
 @[instance_reducible]
-noncomputable def chartDiagramSectionsModule (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
-    Module (chartRing B S hS Y.1 Y.2 d.V) (M.val.obj (op d.U)) :=
+noncomputable def chartDiagramSectionsModule (f : X ⟶
+    Y) (M : Modules.{u, u} B S hS X.obj X.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
+    Module (chartRing B S hS Y.obj Y.property d.V) (M.val.obj (op d.U)) :=
   Module.compHom _ (chartDiagramPullback B S hS f d).hom
 
 /-- An element of `𝒪_Y(V)` acts on the sections over `U` through its image in `𝒪_X(U)` under the
 vertical morphism of the diagram. -/
-theorem chartDiagramSectionsModule_smul (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (r : chartRing B S hS Y.1 Y.2 d.V)
+theorem chartDiagramSectionsModule_smul (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (r : chartRing B S hS Y.obj Y.property d.V)
     (x : M.val.obj (op d.U)) :
     letI := chartDiagramSectionsModule B S hS f M d
     r • x = (chartDiagramPullback B S hS f d).hom r • x := rfl
 
 /-- The two scalar actions on the sections over `U` are compatible: the `𝒪_Y(V)`-action is the
 `𝒪_X(U)`-action restricted along the vertical morphism of the diagram. -/
-theorem chartDiagramSections_isScalarTower (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.1 X.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+theorem chartDiagramSections_isScalarTower (f : X ⟶ Y) (M : Modules.{u, u} B S hS X.obj X.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     letI := chartDiagramAlgebra B S hS f d
     letI := chartDiagramSectionsModule B S hS f M d
-    IsScalarTower (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 d.U)
+    IsScalarTower (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X.obj X.property d.U)
       (M.val.obj (op d.U)) :=
   let := chartDiagramAlgebra B S hS f d
   let := chartDiagramSectionsModule B S hS f M d
@@ -198,23 +199,23 @@ Its values are the unit sections of
 `AlgebraicGeometry.Space.modulePullbackUnitSection`; packaging them this way is what supplies
 their additivity and their semilinearity over
 `AlgebraicGeometry.Space.chartDiagramPullback`. -/
-noncomputable def modulePullbackUnitFMap (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2) :
+noncomputable def modulePullbackUnitFMap (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property) :
     ModuleFMap B S hS f ((modulePullback B S hS f).obj G) G :=
   modulePullbackHomFMap B S hS f G ((modulePullback B S hS f).obj G) (𝟙 _)
 
 /-- The values of the canonical linear map of sections along `f` are the unit sections. -/
-theorem modulePullbackUnitFMap_app (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)) :
+theorem modulePullbackUnitFMap_app (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)) :
     (modulePullbackUnitFMap B S hS f G).app d s =
       modulePullbackUnitSection B S hS f G d s :=
   modulePullbackHomFMap_app B S hS f G ((modulePullback B S hS f).obj G) (𝟙 _) d s
 
 /-- The unit section at a commutative diagram of étale scheme charts, as an `𝒪_Y(V)`-linear map
 `G(V) ⟶ (f^*G)(U)`. -/
-noncomputable def modulePullbackUnitLinear (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+noncomputable def modulePullbackUnitLinear (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     letI := chartDiagramSectionsModule B S hS f ((modulePullback B S hS f).obj G) d
-    (G.val.obj (op d.V) : Type u) →ₗ[chartRing B S hS Y.1 Y.2 d.V]
+    (G.val.obj (op d.V) : Type u) →ₗ[chartRing B S hS Y.obj Y.property d.V]
       (((modulePullback B S hS f).obj G).val.obj (op d.U) : Type u) :=
   letI := chartDiagramSectionsModule B S hS f ((modulePullback B S hS f).obj G) d
   { toFun := (modulePullbackUnitFMap B S hS f G).app d
@@ -222,16 +223,16 @@ noncomputable def modulePullbackUnitLinear (f : X ⟶ Y) (G : Modules.{u, u} B S
     map_smul' := fun r s => (modulePullbackUnitFMap B S hS f G).map_smul d r s }
 
 /-- The values of the unit section, as an `𝒪_Y(V)`-linear map, are the unit sections. -/
-theorem modulePullbackUnitLinear_apply (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : G.val.obj (op d.V)) :
+theorem modulePullbackUnitLinear_apply (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : G.val.obj (op d.V)) :
     modulePullbackUnitLinear B S hS f G d s = modulePullbackUnitSection B S hS f G d s :=
   modulePullbackUnitFMap_app B S hS f G d s
 
 /-- The unit section is compatible with étale restriction of both charts of the diagram. -/
-theorem modulePullbackUnitLinear_naturality (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (d d' : ChartDiagram B S hS X.1 Y.1 f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
-    (h : (SmallEtale.toOver B S hS X.1).map i ≫ d.g =
-      d'.g ≫ (SmallEtale.toOver B S hS Y.1).map j)
+theorem modulePullbackUnitLinear_naturality (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (d d' : ChartDiagram B S hS X.obj Y.obj f.hom) (i : d'.U ⟶ d.U) (j : d'.V ⟶ d.V)
+    (h : (SmallEtale.toOver B S hS X.obj).map i ≫ d.g =
+      d'.g ≫ (SmallEtale.toOver B S hS Y.obj).map j)
     (s : G.val.obj (op d.V)) :
     modulePullbackUnitLinear B S hS f G d' (G.val.map j.op s) =
       ((modulePullback B S hS f).obj G).val.map i.op
@@ -248,10 +249,10 @@ This is the canonical comparison map, the unit section being the transpose of th
 that the two sides are isomorphic when `G` is quasi-coherent and both charts are affine, but see
 the implementation notes for why that result is not stated as bijectivity of this map. -/
 noncomputable def modulePullbackSectionsBaseChange (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     letI := chartDiagramAlgebra B S hS f d
-    TensorProduct (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 d.U)
-        (G.val.obj (op d.V)) →ₗ[chartRing B S hS X.1 X.2 d.U]
+    TensorProduct (chartRing B S hS Y.obj Y.property d.V) (chartRing B S hS X.obj X.property d.U)
+        (G.val.obj (op d.V)) →ₗ[chartRing B S hS X.obj X.property d.U]
       (((modulePullback B S hS f).obj G).val.obj (op d.U) : Type u) :=
   letI := chartDiagramAlgebra B S hS f d
   letI := chartDiagramSectionsModule B S hS f ((modulePullback B S hS f).obj G) d
@@ -259,8 +260,9 @@ noncomputable def modulePullbackSectionsBaseChange (f : X ⟶ Y)
   LinearMap.liftBaseChange _ (modulePullbackUnitLinear B S hS f G d)
 
 /-- The base change comparison sends `b ⊗ s` to `b` times the unit section of `s`. -/
-theorem modulePullbackSectionsBaseChange_tmul (f : X ⟶ Y) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (b : chartRing B S hS X.1 X.2 d.U)
+theorem modulePullbackSectionsBaseChange_tmul (f : X ⟶
+    Y) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (b : chartRing B S hS X.obj X.property d.U)
     (s : G.val.obj (op d.V)) :
     letI := chartDiagramAlgebra B S hS f d
     modulePullbackSectionsBaseChange B S hS f G d (TensorProduct.tmul _ b s) =
@@ -268,23 +270,23 @@ theorem modulePullbackSectionsBaseChange_tmul (f : X ⟶ Y) (G : Modules.{u, u} 
 
 /-- The base change comparison sends `1 ⊗ s` to the unit section of `s`. -/
 theorem modulePullbackSectionsBaseChange_one_tmul (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (s : G.val.obj (op d.V)) :
     letI := chartDiagramAlgebra B S hS f d
     modulePullbackSectionsBaseChange B S hS f G d
-        (TensorProduct.tmul _ (1 : chartRing B S hS X.1 X.2 d.U) s) =
+        (TensorProduct.tmul _ (1 : chartRing B S hS X.obj X.property d.U) s) =
       modulePullbackUnitSection B S hS f G d s :=
   let := chartDiagramAlgebra B S hS f d
-  (one_smul (chartRing B S hS X.1 X.2 d.U) (modulePullbackUnitLinear B S hS f G d s)).trans
+  (one_smul (chartRing B S hS X.obj X.property d.U) (modulePullbackUnitLinear B S hS f G d s)).trans
     (modulePullbackUnitLinear_apply B S hS f G d s)
 
 /-- The image of the base change comparison is the `𝒪_X(U)`-submodule generated by the unit
 sections. -/
 theorem range_modulePullbackSectionsBaseChange (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     letI := chartDiagramAlgebra B S hS f d
     LinearMap.range (modulePullbackSectionsBaseChange B S hS f G d) =
-      Submodule.span (chartRing B S hS X.1 X.2 d.U)
+      Submodule.span (chartRing B S hS X.obj X.property d.U)
         (Set.range fun s : G.val.obj (op d.V) => modulePullbackUnitLinear B S hS f G d s) :=
   let := chartDiagramAlgebra B S hS f d
   let := chartDiagramSectionsModule B S hS f ((modulePullback B S hS f).obj G) d
@@ -294,10 +296,10 @@ theorem range_modulePullbackSectionsBaseChange (f : X ⟶ Y)
 /-- The base change comparison is surjective exactly when the unit sections generate the sections
 of `f^*G` over `U`. -/
 theorem modulePullbackSectionsBaseChange_surjective_iff_span_eq_top (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     letI := chartDiagramAlgebra B S hS f d
     Function.Surjective (modulePullbackSectionsBaseChange B S hS f G d) ↔
-      Submodule.span (chartRing B S hS X.1 X.2 d.U)
+      Submodule.span (chartRing B S hS X.obj X.property d.U)
         (Set.range fun s : G.val.obj (op d.V) =>
           modulePullbackUnitLinear B S hS f G d s) = ⊤ := by
   let _ := chartDiagramAlgebra B S hS f d
@@ -308,17 +310,17 @@ theorem modulePullbackSectionsBaseChange_surjective_iff_span_eq_top (f : X ⟶ Y
 /-- The sections of a module over a chart are the global sections of its chart restriction to the
 chart scheme, linearly over the global functions on the chart scheme. -/
 private def sectionsLinearEquivRestrictToChartScheme (Z : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (A : SmallEtale B S hS Z.1) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (A : SmallEtale B S hS Z.obj) :
     (M.val.obj (op A) : Type u) ≃ₗ[Γ(chartScheme A, ⊤)]
-      ((restrictToChartScheme B S hS Z.1 Z.2 M A).val.obj
+      ((restrictToChartScheme B S hS Z.obj Z.property M A).val.obj
         (op (⊤ : (chartScheme A).Opens)) : Type u) :=
   (restrictToChartTopLinearEquiv B S hS Z M A).trans
-    (show ((restrictToChart B S hS Z.2 M A).val.obj
+    (show ((restrictToChart B S hS Z.property M A).val.obj
           (op (⊤ : (chartScheme A).Opens)) : Type u) ≃ₗ[Γ(chartScheme A, ⊤)]
-        ((restrictToChartScheme B S hS Z.1 Z.2 M A).val.obj
+        ((restrictToChartScheme B S hS Z.obj Z.property M A).val.obj
           (op (⊤ : (chartScheme A).Opens)) : Type u) from
       Stacks.SheafOfModules.sectionsLinearEquivOfIso
-        (restrictToChartIsoRestrictToChartScheme B S hS Z.2 M A) ⊤)
+        (restrictToChartIsoRestrictToChartScheme B S hS Z.property M A) ⊤)
 
 /-- **Module pullback is cartesian on affine charts.**  For a morphism `f : X ⟶ Y` of algebraic
 spaces, a quasi-coherent `𝒪_Y`-module `G` and a commutative diagram of étale scheme charts whose
@@ -341,19 +343,20 @@ is used exactly there.
 Only the existence of an isomorphism is asserted, because the Stacks 060S step provides only the
 existence of an isomorphism of chart restrictions; see the implementation notes. -/
 theorem nonempty_modulePullbackSectionsBaseChange_linearEquiv (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (hG : G.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (hG : G.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V)) :
     letI := chartDiagramAlgebra B S hS f d
-    Nonempty (TensorProduct (chartRing B S hS Y.1 Y.2 d.V) (chartRing B S hS X.1 X.2 d.U)
-        (G.val.obj (op d.V)) ≃ₗ[chartRing B S hS X.1 X.2 d.U]
+    Nonempty (TensorProduct (chartRing B S hS Y.obj Y.property d.V)
+        (chartRing B S hS X.obj X.property d.U)
+        (G.val.obj (op d.V)) ≃ₗ[chartRing B S hS X.obj X.property d.U]
       (((modulePullback B S hS f).obj G).val.obj (op d.U) : Type u)) := by
   let _ := chartDiagramAlgebra B S hS f d
   have := hU
   have := hV
   let : Algebra Γ(chartScheme d.V, ⊤) Γ(chartScheme d.U, ⊤) :=
     (Scheme.Hom.appTop ((BigFppfOver.toScheme B S hS).map d.g)).hom.toAlgebra
-  have : (restrictToChartScheme B S hS Y.1 Y.2 G d.V).IsQuasicoherent :=
+  have : (restrictToChartScheme B S hS Y.obj Y.property G d.V).IsQuasicoherent :=
     isQuasicoherent_restrictToChartScheme B S hS Y G hG d.V
   obtain ⟨e₁⟩ := nonempty_restrictToChartScheme_modulePullback_square B S hS f G hG
     d.U d.V d.g d.comm
@@ -363,27 +366,27 @@ theorem nonempty_modulePullbackSectionsBaseChange_linearEquiv (f : X ⟶ Y)
   let eU := sectionsLinearEquivRestrictToChartScheme B S hS X ((modulePullback B S hS f).obj G) d.U
   -- the base-change identity of Stacks 060S at the diagram
   let eP : ((((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map d.g)).obj
-        (restrictToChartScheme B S hS Y.1 Y.2 G d.V)).val.obj
+        (restrictToChartScheme B S hS Y.obj Y.property G d.V)).val.obj
           (op (⊤ : (chartScheme d.U).Opens))) : Type u) ≃ₗ[Γ(chartScheme d.U, ⊤)]
-      ((restrictToChartScheme B S hS X.1 X.2 ((modulePullback B S hS f).obj G) d.U).val.obj
+      ((restrictToChartScheme B S hS X.obj X.property ((modulePullback B S hS f).obj G) d.U).val.obj
         (op (⊤ : (chartScheme d.U).Opens)) : Type u) :=
     Stacks.SheafOfModules.sectionsLinearEquivOfIso e₁.symm ⊤
   -- the scheme-side base change of global sections between affine schemes
   let eBC : TensorProduct Γ(chartScheme d.V, ⊤) Γ(chartScheme d.U, ⊤)
-        ((restrictToChartScheme B S hS Y.1 Y.2 G d.V).val.obj
+        ((restrictToChartScheme B S hS Y.obj Y.property G d.V).val.obj
           (op (⊤ : (chartScheme d.V).Opens)) : Type u)
       ≃ₗ[Γ(chartScheme d.U, ⊤)]
         ((((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map d.g)).obj
-          (restrictToChartScheme B S hS Y.1 Y.2 G d.V)).val.obj
+          (restrictToChartScheme B S hS Y.obj Y.property G d.V)).val.obj
             (op (⊤ : (chartScheme d.U).Opens))) : Type u) :=
     (Stacks.AlgebraicGeometry.ModuleLimits.bcTop
       ((BigFppfOver.toScheme B S hS).map d.g)
-      (restrictToChartScheme B S hS Y.1 Y.2 G d.V)).toLinearEquiv
+      (restrictToChartScheme B S hS Y.obj Y.property G d.V)).toLinearEquiv
   let eT : TensorProduct Γ(chartScheme d.V, ⊤) Γ(chartScheme d.U, ⊤)
         (G.val.obj (op d.V) : Type u)
       ≃ₗ[Γ(chartScheme d.U, ⊤)]
         TensorProduct Γ(chartScheme d.V, ⊤) Γ(chartScheme d.U, ⊤)
-          ((restrictToChartScheme B S hS Y.1 Y.2 G d.V).val.obj
+          ((restrictToChartScheme B S hS Y.obj Y.property G d.V).val.obj
             (op (⊤ : (chartScheme d.V).Opens)) : Type u) :=
     TensorProduct.AlgebraTensorModule.congr
       (LinearEquiv.refl Γ(chartScheme d.U, ⊤) Γ(chartScheme d.U, ⊤)) eV

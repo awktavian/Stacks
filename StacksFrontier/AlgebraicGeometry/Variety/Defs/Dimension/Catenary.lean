@@ -111,17 +111,17 @@ theorem isCatenarySpace_of_locallyOfFiniteType_over_field
       apply Order.krullDim_eq_zero
     · exact support_eq_univ_of_smul_eq_zero_imp (1 : k) fun r h => by simpa [smul_eq_mul] using h
   apply CatenaryTopologicalSpace.isCatenary_of_hasOpenCoveringByCatenarySpaces
-  refine ⟨X.affineOpens, fun U => U.1, fun U => U.1.isOpen, ?_, fun U => ?_⟩
+  refine ⟨X.affineOpens, fun U => U.val, fun U => U.val.isOpen, ?_, fun U => ?_⟩
   · refine Set.eq_univ_of_forall fun x => Set.mem_iUnion.mpr ?_
     obtain ⟨U, hU, hxU, -⟩ := exists_isAffineOpen_mem_and_subset (x := x) (U := ⊤) trivial
     exact ⟨⟨U, hU⟩, hxU⟩
-  let : Algebra k Γ(X, U.1) :=
-    ((f.appLE ⊤ U.1 (by simp)).hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom).toAlgebra
-  have : Algebra.FiniteType k Γ(X, U.1) :=
-    (f.finiteType_appLE (isAffineOpen_top (Spec (.of k))) U.2 (by simp)).comp
+  let : Algebra k Γ(X, U.val) :=
+    ((f.appLE ⊤ U.val (by simp)).hom.comp (Scheme.ΓSpecIso (.of k)).inv.hom).toAlgebra
+  have : Algebra.FiniteType k Γ(X, U.val) :=
+    (f.finiteType_appLE (isAffineOpen_top (Spec (.of k))) U.property (by simp)).comp
       (RingHom.FiniteType.of_surjective _
         (Scheme.ΓSpecIso (.of k)).commRingCatIsoToRingEquiv.symm.surjective)
-  exact CatenaryTopologicalSpace.isCatenary_of_homeomorph U.2.isoSpec.symm.schemeIsoToHomeo
+  exact CatenaryTopologicalSpace.isCatenary_of_homeomorph U.property.isoSpec.symm.schemeIsoToHomeo
     (isCatenarySpace_of_ring_isCatenary (hk _))
 
 end AlgebraicGeometry

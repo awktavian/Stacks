@@ -110,7 +110,7 @@ that point. -/
 theorem cycleAssociatedToClosedSubscheme_integralComponentAt_apply {Z : Scheme.{u}}
     (q : Z ⟶ C.S) [LocallyOfFiniteType q] (m : ℤ) (w : Z)
     (hw : relativeDimension C.dimensionFunction q w = m) (z : Z) :
-    (cycleAssociatedToClosedSubscheme C q (integralComponentAt w).subschemeι m).1 z =
+    (cycleAssociatedToClosedSubscheme C q (integralComponentAt w).subschemeι m).val z =
       if z = w then 1 else 0 := by
   split_ifs with hz
   · subst hz
@@ -140,27 +140,27 @@ theorem gysinRule_extendCycleGroup_flatPullback (α : CycleGroup C sY (k + 1)) :
   refine Function.locallyFinsuppWithin.ext fun y ↦ ?_
   set β := flatPullback C sX sY p hbase (r + 1) hp (k + 1) α with hβ
   set wt := flatPullbackWeight C sX p (k + 1 + ((r + 1 : ℕ) : ℤ)) with hwt
-  set F : X → ℤ := fun x ↦ β.1 x * R.toComponentRule.cycle x y with hF
+  set F : X → ℤ := fun x ↦ β.val x * R.toComponentRule.cycle x y with hF
   have hFfin : (Function.support F).Finite :=
-    R.toComponentRule.finite_support_extendTerm β.1.locallyFiniteSupport y
-  have hLHS : (R.extendCycleGroup (hcast ▸ β)).1 y = ∑ᶠ x : X, F x := by
+    R.toComponentRule.finite_support_extendTerm β.val.locallyFiniteSupport y
+  have hLHS : (R.extendCycleGroup (hcast ▸ β)).val y = ∑ᶠ x : X, F x := by
     rw [IntegralComponentRule.extendCycleGroup_apply, ComponentRule.extend_apply,
       val_cycleGroup_cast C sX hcast β]
   -- the contribution of the fibre over a point `w` of `Y`
   have hfibre : ∀ w : Y, (∑ᶠ x ∈ p.base ⁻¹' {w}, F x) =
       if w = (i ≫ p).base y then
-        α.1 w * flatPullbackWeight C (i ≫ sX) (i ≫ p) (k + 1 + (r : ℤ)) y
+        α.val w * flatPullbackWeight C (i ≫ sX) (i ≫ p) (k + 1 + (r : ℤ)) y
       else 0 := by
     intro w
     have hfib : (∑ᶠ x ∈ p.base ⁻¹' {w}, F x) =
-        α.1 w * ∑ᶠ x ∈ p.base ⁻¹' {w}, wt x * R.toComponentRule.cycle x y := by
+        α.val w * ∑ᶠ x ∈ p.base ⁻¹' {w}, wt x * R.toComponentRule.cycle x y := by
       rw [mul_finsum_mem]
       refine finsum_mem_congr rfl fun x hx ↦ ?_
       simp only [hF, hβ, flatPullback_apply, Set.mem_singleton_iff.mp hx]
       ring
     by_cases hw : relativeDimension C.dimensionFunction sY w = k + 1
     · -- the prime cycle of the closure of `w`
-      have hprime := congrArg (fun c : CycleGroup C (i ≫ sX) (k + 1 + (r : ℤ)) ↦ c.1 y)
+      have hprime := congrArg (fun c : CycleGroup C (i ≫ sX) (k + 1 + (r : ℤ)) ↦ c.val y)
         (gysinRule_extendCycleGroup_flatPullback_primeCycle C sX sY p hbase r hp k L s hD hq
           hcast (integralComponentAt w) (isIntegral_integralComponentAt w)
           (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C sY w hw))
@@ -170,7 +170,7 @@ theorem gysinRule_extendCycleGroup_flatPullback (α : CycleGroup C sY (k + 1)) :
       -- the left side of `hprime` is a sum over the fibre over `w`
       have hleft : (∑ᶠ x : X, (flatPullback C sX sY p hbase (r + 1) hp (k + 1)
             (cycleAssociatedToClosedSubscheme C sY (integralComponentAt w).subschemeι
-              (k + 1))).1 x * R.toComponentRule.cycle x y) =
+              (k + 1))).val x * R.toComponentRule.cycle x y) =
           ∑ᶠ x ∈ p.base ⁻¹' {w}, wt x * R.toComponentRule.cycle x y := by
         rw [finsum_mem_def]
         refine finsum_congr fun x ↦ ?_
@@ -186,9 +186,9 @@ theorem gysinRule_extendCycleGroup_flatPullback (α : CycleGroup C sY (k + 1)) :
       · exact absurd h1.symm h2
       · exact absurd h2.symm h1
       · rw [zero_mul, mul_zero]
-    · have hαw : α.1 w = 0 := by
+    · have hαw : α.val w = 0 := by
         by_contra hne
-        exact hw ((mem_cyclesOfDimension_iff_forall_point C sY (k + 1) α.1).1 α.2 w hne)
+        exact hw ((mem_cyclesOfDimension_iff_forall_point C sY (k + 1) α.val).1 α.property w hne)
       rw [hfib, hαw, zero_mul, zero_mul, ite_self]
   rw [hLHS, ← finsum_finsum_mem_fiber p.base F hFfin, finsum_congr hfibre,
     finsum_eq_single _ ((i ≫ p).base y) fun w hw ↦ ite_eq_right hw,
@@ -207,7 +207,7 @@ theorem gysinHomomorphismOfInvertible_flatPullback_divisor
           ((Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι ≫ sX) sY
           ((Stacks.Divisors.zeroScheme X L (s.eval (.op ⊤))).subschemeι ≫ p)
           (by rw [Category.assoc, hbase]) r hq (k + 1) α) := by
-  show QuotientAddGroup.mk ((gysinRule C sX (k + 1 + (r : ℤ)) L (s.eval (.op ⊤))
+  change QuotientAddGroup.mk ((gysinRule C sX (k + 1 + (r : ℤ)) L (s.eval (.op ⊤))
     (firstChernComponentClass C sX (k + 1 + (r : ℤ)) L)).extendCycleGroup _) = _
   rw [gysinRule_extendCycleGroup_flatPullback C sX sY p hbase r hp k L s hD hq hcast α]
 

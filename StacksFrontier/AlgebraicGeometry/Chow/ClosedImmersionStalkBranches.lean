@@ -73,7 +73,7 @@ theorem comap_stalkMap_mem_minimalPrimes (h : T ⟶ V) [IsClosedImmersion h]
   set q : PrimeSpectrum (T.presheaf.stalk t) := ⟨J, hJp⟩ with hqdef
   obtain ⟨C, htC, hgen⟩ := exists_irreducibleComponents_fromSpecStalk_eq t q hJ
   -- the image of the component is a component of `V`, through `h t`
-  have hW : (h : T → V) '' (C : Set T) ∈ irreducibleComponents V := himg _ C.2
+  have hW : (h : T → V) '' (C : Set T) ∈ irreducibleComponents V := himg _ C.property
   have hmem : h t ∈ (h : T → V) '' (C : Set T) := ⟨t, htC, rfl⟩
   -- the image of the generic point of `C` is the generic point of the image of `C`
   have hgenim : IsGenericPoint ((h : T → V) (genericPoints.ofComponent C))

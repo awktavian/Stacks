@@ -206,8 +206,8 @@ theorem baseChangeSection_naturality {U T : s.SchemesOver} (g : U ⟶ T) :
 /-- **The restriction `σ_T^*` of modules along the section of a base change**: the inverse image
 of `𝒪_{X_T}`-modules along `σ_T : T ⟶ X_T`. -/
 abbrev sectionPullback (T : s.SchemesOver) :
-    Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2 ⥤
-      Modules.{u, u} B S hS (s.baseSpaceAt T).1 (s.baseSpaceAt T).2 :=
+    Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property ⥤
+      Modules.{u, u} B S hS (s.baseSpaceAt T).obj (s.baseSpaceAt T).property :=
   modulePullback B S hS (baseChangeSection σ hσ T)
 
 /-- **The comparison `σ_U^*(X_g)^* ≅ g^*σ_T^*`** attached to a morphism `g : U ⟶ T` of test
@@ -390,14 +390,14 @@ factorisation `a ≫ q = k` of morphisms of algebraic spaces, a homomorphism `q^
 restricts to a homomorphism `k^*M ⟶ k^*N`: its inverse image along `a`, read through the
 comparison `k^* ≅ a^*q^*` of Stacks 03LU. -/
 def moduleHomRefine {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q : V ⟶ Z} {k : W ⟶ Z}
-    (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.1 Z.2)
+    (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.obj Z.property)
     (v : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N) :
     (modulePullback B S hS k).obj M ⟶ (modulePullback B S hS k).obj N :=
   Functor.conjHom (modulePullbackTriangle B S hS hk) v
 
 /-- Restriction to a refinement is compatible with composition of homomorphisms. -/
 theorem moduleHomRefine_comp {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q : V ⟶ Z}
-    {k : W ⟶ Z} (hk : a ≫ q = k) (M N P : Modules.{u, u} B S hS Z.1 Z.2)
+    {k : W ⟶ Z} (hk : a ≫ q = k) (M N P : Modules.{u, u} B S hS Z.obj Z.property)
     (v : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N)
     (w : (modulePullback B S hS q).obj N ⟶ (modulePullback B S hS q).obj P) :
     moduleHomRefine hk M P (v ≫ w) = moduleHomRefine hk M N v ≫ moduleHomRefine hk N P w :=
@@ -405,13 +405,13 @@ theorem moduleHomRefine_comp {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q :
 
 /-- Restriction to a refinement carries an identity to an identity. -/
 theorem moduleHomRefine_id {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q : V ⟶ Z}
-    {k : W ⟶ Z} (hk : a ≫ q = k) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    {k : W ⟶ Z} (hk : a ≫ q = k) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     moduleHomRefine hk M M (𝟙 _) = 𝟙 _ :=
   by simpa [moduleHomRefine] using conjHom_map (modulePullbackTriangle B S hS hk) (𝟙 M)
 
 /-- Restriction to a refinement carries an isomorphism to an isomorphism. -/
 instance isIso_moduleHomRefine {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q : V ⟶ Z}
-    {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.1 Z.2)
+    {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.obj Z.property)
     (v : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N) [IsIso v] :
     IsIso (moduleHomRefine hk M N v) :=
   ⟨moduleHomRefine hk N M (inv v), by
@@ -421,7 +421,7 @@ instance isIso_moduleHomRefine {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q
 /-- Restriction to a refinement carries the inverse of an isomorphism to the inverse of its
 restriction. -/
 theorem moduleHomRefine_inv {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q : V ⟶ Z}
-    {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.1 Z.2)
+    {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.obj Z.property)
     (v : (modulePullback B S hS q).obj M ⟶ (modulePullback B S hS q).obj N) [IsIso v] :
     moduleHomRefine hk N M (inv v) = inv (moduleHomRefine hk M N v) :=
   IsIso.eq_inv_of_hom_inv_id <| by
@@ -431,7 +431,7 @@ theorem moduleHomRefine_inv {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q : 
 restriction to a refinement does not change a homomorphism that is already defined on the
 target. -/
 theorem moduleHomRefine_map {V W Z : AlgebraicSpaces B S hS} {a : W ⟶ V} {q : V ⟶ Z}
-    {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.1 Z.2) (v : M ⟶ N) :
+    {k : W ⟶ Z} (hk : a ≫ q = k) (M N : Modules.{u, u} B S hS Z.obj Z.property) (v : M ⟶ N) :
     moduleHomRefine hk M N ((modulePullback B S hS q).map v) =
       (modulePullback B S hS k).map v :=
   conjHom_map _ v
@@ -443,7 +443,7 @@ assertion that any two members agree after restriction to a common refinement: w
 `a` and of `α j` along `b` are the same homomorphism of inverse images along that common
 composite. -/
 def ModuleHomFamilyCompatible {Z : AlgebraicSpaces B S hS}
-    (M N : Modules.{u, u} B S hS Z.1 Z.2) {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
+    (M N : Modules.{u, u} B S hS Z.obj Z.property) {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
     (p : ∀ i, W i ⟶ Z)
     (α : ∀ i, (modulePullback B S hS (p i)).obj M ⟶ (modulePullback B S hS (p i)).obj N) :
     Prop :=
@@ -454,14 +454,14 @@ def ModuleHomFamilyCompatible {Z : AlgebraicSpaces B S hS}
 
 /-- The family of identities is compatible. -/
 theorem moduleHomFamilyCompatible_id {Z : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS Z.1 Z.2) {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
+    (M : Modules.{u, u} B S hS Z.obj Z.property) {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
     (p : ∀ i, W i ⟶ Z) :
     ModuleHomFamilyCompatible M M p (fun i ↦ 𝟙 ((modulePullback B S hS (p i)).obj M)) :=
   fun _ _ _ _ _ _ ↦ (moduleHomRefine_id _ M).trans (moduleHomRefine_id _ M).symm
 
 /-- The family of inverse images of a single homomorphism is compatible. -/
 theorem moduleHomFamilyCompatible_map {Z : AlgebraicSpaces B S hS}
-    (M N : Modules.{u, u} B S hS Z.1 Z.2) {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
+    (M N : Modules.{u, u} B S hS Z.obj Z.property) {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
     (p : ∀ i, W i ⟶ Z) (v : M ⟶ N) :
     ModuleHomFamilyCompatible M N p
       (fun i ↦ (modulePullback B S hS (p i)).map v) :=
@@ -470,7 +470,7 @@ theorem moduleHomFamilyCompatible_map {Z : AlgebraicSpaces B S hS}
 
 /-- The family of inverses of a compatible family of isomorphisms is compatible. -/
 theorem ModuleHomFamilyCompatible.inv {Z : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} {ι : Type*} {W : ι → AlgebraicSpaces B S hS}
     {p : ∀ i, W i ⟶ Z}
     {α : ∀ i, (modulePullback B S hS (p i)).obj M ⟶ (modulePullback B S hS (p i)).obj N}
     (hα : ModuleHomFamilyCompatible M N p α) (hiso : ∀ i, IsIso (α i)) :
@@ -494,8 +494,8 @@ corresponding statement is available for `AlgebraicGeometry.Scheme.Modules` but 
 modules on the small étale site of an algebraic space. -/
 def ModuleHomFppfDescent (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) : Prop :=
   ∀ (V : BigFppfOver B S hS)
-      (M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
-        ((schemeSpaceFunctor B S hS).obj V).2)
+      (M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
+        ((schemeSpaceFunctor B S hS).obj V).property)
       (ι : Type u) (U : ι → BigFppfOver B S hS) (r : ∀ i, U i ⟶ V),
     Sieve.generate (Presieve.ofArrows U r) ∈ BigFppfOver.topology B S hS V →
     ∀ α : ∀ i, (modulePullback B S hS ((schemeSpaceFunctor B S hS).map (r i))).obj M ⟶
@@ -510,8 +510,8 @@ modules.**  This is the uniqueness half of
 restrictions to the members of a covering family are equal. -/
 theorem ModuleHomFppfDescent.injective (hd : ModuleHomFppfDescent B S hS)
     (V : BigFppfOver B S hS)
-    (M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).1
-      ((schemeSpaceFunctor B S hS).obj V).2)
+    (M N : Modules.{u, u} B S hS ((schemeSpaceFunctor B S hS).obj V).obj
+      ((schemeSpaceFunctor B S hS).obj V).property)
     (ι : Type u) (U : ι → BigFppfOver B S hS) (r : ∀ i, U i ⟶ V)
     (hr : Sieve.generate (Presieve.ofArrows U r) ∈ BigFppfOver.topology B S hS V)
     (v w : M ⟶ N)
@@ -546,7 +546,7 @@ def trivializationHom (A : PicardObject s) {U : s.SchemesOver} (g : U ⟶ A.T)
     (sectionSquareIso σ hσ g).hom.app A.lineBundle
 
 /-- The homomorphism attached to a trivialisation is an isomorphism. -/
-instance isIso_trivializationHom (A : PicardObject s) {U : s.SchemesOver} (g : U ⟶ A.T)
+theorem isIso_trivializationHom (A : PicardObject s) {U : s.SchemesOver} (g : U ⟶ A.T)
     (α : structureModule (s.baseSpaceAt U) ⟶
       (sectionPullback σ hσ U).obj
         ((modulePullback B S hS (baseChangeMap s.f g)).obj A.lineBundle)) [IsIso α] :

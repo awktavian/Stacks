@@ -160,7 +160,7 @@ theorem mem_irrelevant_pow_of_mem_of_mul_le {ι : Type*} (g : ι → S) (e : ι 
       simp only [smul_eq_mul]
       rw [pow_succ]
       refine Ideal.sum_mem _ fun i _ ↦ ?_
-      obtain ⟨j, hj⟩ := (gg i).2
+      obtain ⟨j, hj⟩ := (gg i).property
       have hejd : e j ≤ d := Nat.le_of_dvd hd (hdvd j)
       rw [← hj, proj_mul_eq 𝒮 (c i) (g j) (e j) m (hg j) (hejd.trans hdm)]
       exact Ideal.mul_mem_mul
@@ -298,7 +298,7 @@ theorem forall_degreeSection_quotientGradingMk_eq_zero_iff [IsNoetherianRing S] 
   · rintro ⟨N, hN⟩ n
     refine (degreeSection_quotientGradingMk_eq_zero_iff_forall_mul_mem 𝒮 I g e he hg hgen hd
       hdvd (decompose 𝒮 x n)).mpr ⟨N, fun m hm y hy ↦ ?_⟩
-    have h := (Stacks.GradedRing.mul_mem_isHomogeneous_iff_forall_proj 𝒮 I.2 hy x).mp
+    have h := (Stacks.GradedRing.mul_mem_isHomogeneous_iff_forall_proj 𝒮 I.is_homogeneous' hy x).mp
       (hN m hm y hy) n
     rwa [GradedRing.proj_apply] at h
 

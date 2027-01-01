@@ -48,7 +48,7 @@ theorem comp_of_le {R M M₁ M₂ : Type u} [CommRing R] [AddCommGroup M] [Modul
     obtain ⟨⟨x₁, v⟩, hx₁⟩ := IsLocalizedModule.surj V h y
     obtain ⟨⟨x, t⟩, hx⟩ := IsLocalizedModule.surj T g x₁
     simp only [Submonoid.smul_def] at hx₁ hx
-    refine ⟨⟨x, ⟨(t : R) * v, V.mul_mem (hTV t.2) v.2⟩⟩, ?_⟩
+    refine ⟨⟨x, ⟨(t : R) * v, V.mul_mem (hTV t.property) v.property⟩⟩, ?_⟩
     simp only [Submonoid.smul_def, LinearMap.comp_apply]
     rw [← hx, map_smul, ← hx₁, smul_smul, mul_comm]
   · intro x₁ x₂ e
@@ -154,7 +154,7 @@ theorem iff_of_exists_mul_mem {R M N : Type u} [CommRing R] [AddCommGroup M] [Mo
     IsLocalizedModule S f ↔ IsLocalizedModule T f := by
   refine ⟨fun hf => IsLocalizedModule.of_exists_mul_mem S T hle h' f, fun hf => ?_⟩
   constructor
-  · exact fun s => IsLocalizedModule.map_units (S := T) f ⟨s, hle s.2⟩
+  · exact fun s => IsLocalizedModule.map_units (S := T) f ⟨s, hle s.property⟩
   · intro y
     obtain ⟨⟨x, t⟩, hx⟩ := IsLocalizedModule.surj T f y
     obtain ⟨m, hm⟩ := h' t
@@ -230,7 +230,7 @@ theorem isLocalization_tensorLocalizationMap (U : Submonoid R) [IsLocalization U
       rw [map_mul, ← ha, ← hv, ← mul_assoc, Units.mul_inv, one_mul]
     obtain ⟨w', hw'⟩ := IsLocalization.exists_of_eq (M := W) h1
     have hT : (w' * a : A) ⊗ₜ[R] (1 : C) * algebraMap R (A ⊗[R] C) u ∈ T := by
-      refine ⟨w' * w, W.mul_mem w'.2 w.2, 1, Z.one_mem, ?_⟩
+      refine ⟨w' * w, W.mul_mem w'.property w.property, 1, Z.one_mem, ?_⟩
       rw [Algebra.TensorProduct.algebraMap_apply, Algebra.TensorProduct.tmul_mul_tmul, mul_one]
       congr 1
       rw [mul_assoc, mul_comm a, ← hw', mul_comm]
@@ -245,10 +245,10 @@ theorem isLocalization_tensorLocalizationMap (U : Submonoid R) [IsLocalization U
       (algebraMap R (A ⊗[R] C))) hU r
   have hW : ∀ w : W, IsUnit (((algebraMap (A ⊗[R] C) L).comp
       Algebra.TensorProduct.includeLeftRingHom) (w : A)) := fun w =>
-    IsLocalization.map_units L (⟨_, w, w.2, 1, Z.one_mem, rfl⟩ : T)
+    IsLocalization.map_units L (⟨_, w, w.property, 1, Z.one_mem, rfl⟩ : T)
   have hZ : ∀ z : Z, IsUnit (((algebraMap (A ⊗[R] C) L).comp
       Algebra.TensorProduct.includeRight.toRingHom) (z : C)) := fun z =>
-    IsLocalization.map_units L (⟨_, 1, W.one_mem, z, z.2, rfl⟩ : T)
+    IsLocalization.map_units L (⟨_, 1, W.one_mem, z, z.property, rfl⟩ : T)
   let f₁ : A₁ →+* L := IsLocalization.lift (M := W) hW
   let g₁ : C₁ →+* L := IsLocalization.lift (M := Z) hZ
   have hf₁ : ∀ r : R₁, f₁ (algebraMap R₁ A₁ r) = algebraMap R₁ L r := by
@@ -301,7 +301,7 @@ theorem isLocalization_tensorLocalizationMap (U : Submonoid R) [IsLocalization U
     | tmul a₁ c₁ =>
       obtain ⟨⟨a, w⟩, ha⟩ := IsLocalization.surj W a₁
       obtain ⟨⟨c, z⟩, hc⟩ := IsLocalization.surj Z c₁
-      refine ⟨⟨a ⊗ₜ c, ⟨w ⊗ₜ z, w, w.2, z, z.2, rfl⟩⟩, ?_⟩
+      refine ⟨⟨a ⊗ₜ c, ⟨w ⊗ₜ z, w, w.property, z, z.property, rfl⟩⟩, ?_⟩
       change a₁ ⊗ₜ[R₁] c₁ * tensorLocalizationMap R R₁ A A₁ C C₁ ((w : A) ⊗ₜ (z : C)) =
         tensorLocalizationMap R R₁ A A₁ C C₁ (a ⊗ₜ c)
       rw [tensorLocalizationMap_tmul, tensorLocalizationMap_tmul,

@@ -132,7 +132,7 @@ lemma tuple_enum_subcover_exists
     exact mem_iInter.mpr fun a => hAcl (t a) (mem_iInter.mp hx a)
   obtain ⟨S, hS⟩ := hYcomp.elim_finite_subcover (fun k : K (f ∘ t) => W (f ∘ t) k)
     (fun k => hWopen _ k) hYcov
-  refine ⟨S.card, fun i => (S.equivFin.symm i).1, fun x hx => ?_⟩
+  refine ⟨S.card, fun i => (S.equivFin.symm i).val, fun x hx => ?_⟩
   obtain ⟨k, hkS, hxw⟩ := mem_iUnion₂.mp (hS (hYdef ▸ mem_iInter.mpr hx))
   exact ⟨S.equivFin ⟨k, hkS⟩, by simpa using hxw⟩
 
@@ -141,12 +141,12 @@ lemma tuple_enum_subcover_exists
 starting at `i0` a choice in `Fin (max (m t) 1)`. The use of `max (m t) 1`
 ensures `J` is inhabited whenever `n ≥ 1`, even when some `m t = 0`. -/
 def J_idx (n p : ℕ) (m : (Fin (p + 1) → Fin n) → ℕ) : Type :=
-  Σ i0 : Fin n, ∀ t : {t : Fin (p + 1) → Fin n // t 0 = i0}, Fin (max (m t.1) 1)
+  Σ i0 : Fin n, ∀ t : {t : Fin (p + 1) → Fin n // t 0 = i0}, Fin (max (m t.val) 1)
 
 /-- Auxiliary: cast `k : Fin (max (m t) 1)` to `Fin (m t)`, given `0 < m t`.
 This is a non-dependent helper so that uses of `vTerm` reduce cleanly. -/
 def finMaxCast {n : ℕ} (h : 0 < n) (k : Fin (max n 1)) : Fin n :=
-  ⟨k.1, by have hcast : k.1 < max n 1 := k.2; omega⟩
+  ⟨k.val, by have hcast : k.val < max n 1 := k.isLt; omega⟩
 
 /-- Non-dependent term used in the definition of `vSet`. For a tuple `t` with
 `m t ≥ 1`, it returns `(⋂_a closure (A (t a)))ᶜ ∪ W (...)`. For `m t = 0`, it
@@ -196,7 +196,7 @@ def vSet {X : Type*} [TopologicalSpace X] {I : Type*}
     (enum : ∀ t : Fin (p + 1) → Fin n, Fin (m t) → K (f ∘ t))
     (j : J_idx n p m) : Set X :=
   A j.1 ∩ ⋂ t : {t : Fin (p + 1) → Fin n // t 0 = j.1},
-    vTerm p n f A W m enum t.1 (j.2 t)
+    vTerm p n f A W m enum t.val (j.2 t)
 
 /-- The constructed map `J → I` sending `⟨i0, s⟩` to `f i0`. -/
 def α_map {I : Type*} (p n : ℕ) (f : Fin n → I)
@@ -232,7 +232,7 @@ lemma vSet_isOpen
     (enum : ∀ t : Fin (p + 1) → Fin n, Fin (m t) → K (f ∘ t)) :
     ∀ j : J_idx n p m, IsOpen (vSet p n f A W m enum j) := fun j =>
   (hAopen j.1).inter <| isOpen_iInter_of_finite fun t =>
-    vTerm_isOpen p n f A W hWopen m enum t.1 (j.2 t)
+    vTerm_isOpen p n f A W hWopen m enum t.val (j.2 t)
 
 /-- The open sets `V j` cover the whole space (when `X` is nonempty so that
 `n ≥ 1` and `A` is a shrinking of an open cover). -/
@@ -251,43 +251,43 @@ lemma vSet_covers
   refine eq_univ_of_forall fun x => ?_
   obtain ⟨i0, hxi0⟩ : ∃ i, x ∈ A i := mem_iUnion.mp (hAcov ▸ mem_univ x)
   -- Build `s`: for each starting tuple `t`, pick a witness in `Fin (max (m t) 1)`.
-  let s : ∀ t : {t : Fin (p + 1) → Fin n // t 0 = i0}, Fin (max (m t.1) 1) := fun t => by
-    by_cases h : 0 < m t.1
+  let s : ∀ t : {t : Fin (p + 1) → Fin n // t 0 = i0}, Fin (max (m t.val) 1) := fun t => by
+    by_cases h : 0 < m t.val
     · -- `m t ≥ 1`. Distinguish whether `x ∈ ⋂_a closure (A (t a))`.
-      by_cases hx : ∀ a, x ∈ closure (A (t.1 a))
+      by_cases hx : ∀ a, x ∈ closure (A (t.val a))
       · -- Use the henum witness.
-        refine ⟨(henum t.1 x hx).choose.1, ?_⟩
-        have := (henum t.1 x hx).choose.2
+        refine ⟨(henum t.val x hx).choose.val, ?_⟩
+        have := (henum t.val x hx).choose.isLt
         omega
       · exact ⟨0, by omega⟩
     · -- `m t = 0`. `max 0 1 = 1`; pick the unique element.
       exact ⟨0, by omega⟩
   refine mem_iUnion.mpr ⟨⟨i0, s⟩, hxi0, mem_iInter.mpr fun t => ?_⟩
-  by_cases h : 0 < m t.1
-  · have hVeq : vTerm p n f A W m enum t.1 (s t) =
-        (⋂ a, closure (A (t.1 a)))ᶜ ∪
-          W (f ∘ t.1) (enum t.1 (finMaxCast h (s t))) :=
-      vTerm_of_pos p n f A W m enum t.1 (s t) h
+  by_cases h : 0 < m t.val
+  · have hVeq : vTerm p n f A W m enum t.val (s t) =
+        (⋂ a, closure (A (t.val a)))ᶜ ∪
+          W (f ∘ t.val) (enum t.val (finMaxCast h (s t))) :=
+      vTerm_of_pos p n f A W m enum t.val (s t) h
     rw [hVeq]
-    by_cases hx : ∀ a, x ∈ closure (A (t.1 a))
+    by_cases hx : ∀ a, x ∈ closure (A (t.val a))
     · -- Use the henum witness.
-      have hxw : x ∈ W (f ∘ t.1) (enum t.1 (henum t.1 x hx).choose) :=
-        (henum t.1 x hx).choose_spec
-      have hsval : (s t).1 = (henum t.1 x hx).choose.1 := by
+      have hxw : x ∈ W (f ∘ t.val) (enum t.val (henum t.val x hx).choose) :=
+        (henum t.val x hx).choose_spec
+      have hsval : (s t).val = (henum t.val x hx).choose.val := by
         show (s t).val = _
         simp only [s]
         rw [dite_eq_left h, dite_eq_left hx]
-      have heq : finMaxCast h (s t) = (henum t.1 x hx).choose := Fin.ext hsval
-      have hxInW : x ∈ W (f ∘ t.1) (enum t.1 (finMaxCast h (s t))) := by
+      have heq : finMaxCast h (s t) = (henum t.val x hx).choose := Fin.ext hsval
+      have hxInW : x ∈ W (f ∘ t.val) (enum t.val (finMaxCast h (s t))) := by
         rw [heq]; exact hxw
       exact Set.mem_union_right _ hxInW
-    · have hxIn : x ∈ (⋂ a, closure (A (t.1 a)))ᶜ := by
+    · have hxIn : x ∈ (⋂ a, closure (A (t.val a)))ᶜ := by
         rw [mem_compl_iff, mem_iInter]
         exact hx
       exact Set.mem_union_left _ hxIn
   · -- vTerm reduces to univ in this branch.
-    have hVeq : vTerm p n f A W m enum t.1 (s t) = Set.univ :=
-      vTerm_of_nonpos p n f A W m enum t.1 (s t) h
+    have hVeq : vTerm p n f A W m enum t.val (s t) = Set.univ :=
+      vTerm_of_nonpos p n f A W m enum t.val (s t) h
     exact hVeq ▸ mem_univ x
 
 /-- For each `j`, `closure (V j) ⊆ U (α j)`. -/
@@ -337,7 +337,7 @@ lemma vSet_intersection
     left
     refine eq_empty_of_forall_notMem fun x hx => ?_
     obtain ⟨k, _⟩ := henum t x (hxcl hx)
-    have : k.1 < m t := k.2
+    have : k.val < m t := k.isLt
     omega
 
 /-- **Stacks 09UW**.

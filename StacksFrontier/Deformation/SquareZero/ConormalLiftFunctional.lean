@@ -75,9 +75,9 @@ abbrev canonicalExtension (A : Type uA) (B : Type uB) (N : Type uN)
 /-- Reducing the coefficients of a relation along `A → A` changes nothing: the lower row of
 the algebra extension problem is the identity of `A`. -/
 lemma reducedRelationOf_val (x : RingHom.ker (problemPresentationToB (prob A B N))) :
-    (reducedRelationOf (prob A B N) x).1 = x.1 := by
-  show MvPolynomial.map (RingHom.id A) x.1 = x.1
-  exact MvPolynomial.map_id x.1
+    (reducedRelationOf (prob A B N) x).val = x.val := by
+  change MvPolynomial.map (RingHom.id A) x.val = x.val
+  exact MvPolynomial.map_id x.val
 
 /-- A scalar of the base acts on the conormal module of an extension through any of its
 lifts. -/
@@ -125,7 +125,7 @@ def solutionExtension : Algebra.Extension.{v} (prob A B N).A (prob A B N).B :=
   Algebra.Extension.ofSurjective X.toB X.surjective
 
 /-- An element of the kernel of a solution, read in the kernel of its extension. -/
-def solKer (y : RingHom.ker X.toB.toRingHom) : (solutionExtension X).ker := ⟨y.1, y.2⟩
+def solKer (y : RingHom.ker X.toB.toRingHom) : (solutionExtension X).ker := ⟨y.val, y.property⟩
 
 /-- The class in the conormal module of a solution of the kernel element named by `n`. -/
 def solutionCotangentHom :
@@ -154,11 +154,11 @@ lemma solutionCotangentHom_apply (n : (prob A B N).N) :
 /-- The class map sends the element of `N` identified with a kernel element `y` to the class
 of `y`. -/
 lemma solutionCotangentHom_kernelEquiv_symm (y : (solutionExtension X).ker) :
-    solutionCotangentHom X (X.kernelEquiv.symm ⟨y.1, y.2⟩) =
+    solutionCotangentHom X (X.kernelEquiv.symm ⟨y.val, y.property⟩) =
       Algebra.Extension.Cotangent.mk y := by
   rw [solutionCotangentHom_apply]
   exact congrArg (Algebra.Extension.Cotangent.mk (P := solutionExtension X))
-    (Subtype.ext (congrArg Subtype.val (X.kernelEquiv.apply_symm_apply ⟨y.1, y.2⟩)))
+    (Subtype.ext (congrArg Subtype.val (X.kernelEquiv.apply_symm_apply ⟨y.val, y.property⟩)))
 
 /-- The class map from `N` to the conormal module of a solution is bijective. -/
 lemma solutionCotangentHom_bijective : Function.Bijective (solutionCotangentHom X) := by
@@ -198,7 +198,7 @@ lemma liftFunctional_apply (a : (canonicalExtension A B N).Hom (solutionExtensio
 element of `N` identified with `y`. -/
 lemma solutionCotangentEquiv_symm_mk (y : (solutionExtension X).ker) :
     (solutionCotangentEquiv X).symm (Algebra.Extension.Cotangent.mk y) =
-      X.kernelEquiv.symm ⟨y.1, y.2⟩ := by
+      X.kernelEquiv.symm ⟨y.val, y.property⟩ := by
   rw [LinearEquiv.symm_apply_eq, solutionCotangentEquiv_apply]
   exact (solutionCotangentHom_kernelEquiv_symm X y).symm
 
@@ -234,16 +234,16 @@ lemma liftFunctional_canonicalLift
     solutionCotangentEquiv_symm_mk]
   have hspec : ((X.kernelEquiv (solutionRelationEval X x) :
         RingHom.ker X.toB.toRingHom) : X.B') =
-      (presentationEval₁ (comparisonDiagram X X)) x.1 :=
+      (presentationEval₁ (comparisonDiagram X X)) x.val :=
     relationEval₁_spec (comparisonDiagram X X) x
   refine Eq.trans ?_ (X.kernelEquiv.symm_apply_apply (solutionRelationEval X x))
   refine congrArg X.kernelEquiv.symm (Subtype.ext ?_)
-  show @Eq X.B' ((canonicalLift X).toAlgHom (reducedRelationOf (prob A B N) x).1)
+  change @Eq X.B' ((canonicalLift X).toAlgHom (reducedRelationOf (prob A B N) x).val)
     ((X.kernelEquiv (solutionRelationEval X x) : RingHom.ker X.toB.toRingHom) : X.B')
   rw [hspec]
-  show (MvPolynomial.aeval (fun b : (prob A B N).B ↦ Classical.choose (X.surjective b)))
-      (reducedRelationOf (prob A B N) x).1 =
-    (presentationEval₁ (comparisonDiagram X X)) x.1
+  change (MvPolynomial.aeval (fun b : (prob A B N).B ↦ Classical.choose (X.surjective b)))
+      (reducedRelationOf (prob A B N) x).val =
+    (presentationEval₁ (comparisonDiagram X X)) x.val
   rw [reducedRelationOf_val]
   rfl
 
@@ -261,7 +261,7 @@ lemma liftClass_eq (a a' : (canonicalExtension A B N).Hom (solutionExtension X))
   refine LinearMap.ext fun z ↦ ?_
   have h := LinearMap.congr_fun (Algebra.Extension.Cotangent.map_sub_map a a') z
   simp only [LinearMap.sub_apply, LinearMap.coe_comp, Function.comp_apply] at h
-  show (solutionCotangentEquiv X).symm
+  change (solutionCotangentEquiv X).symm
       ((a.sub a') ((canonicalExtension A B N).cotangentComplex z)) =
     liftFunctional X a z - liftFunctional X a' z
   rw [← h, map_sub]

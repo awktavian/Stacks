@@ -63,7 +63,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `j : U ⟶ X` of algebraic spaces and every `𝒪_U`-module `F`, the counit `j^*j_*F ⟶ F` of the
 adjunction of Stacks 03LU is an isomorphism: the right adjoint `j_*` is fully faithful. -/
 theorem isIso_modulePullbackAdjunction_counit_of_isOpenImmersion (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (F : Modules.{u, u} B S hS U.1 U.2) :
+    (hj : IsOpenImmersion B S hS j.hom) (F : Modules.{u, u} B S hS U.obj U.property) :
     IsIso ((modulePullbackAdjunction B S hS j).counit.app F) :=
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj).full
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj).faithful
@@ -72,7 +72,7 @@ theorem isIso_modulePullbackAdjunction_counit_of_isOpenImmersion (j : U ⟶ X)
 /-- A module is a direct image along an open immersion exactly when the unit of the adjunction
 of Stacks 03LU is invertible at it, the direct image being fully faithful. -/
 theorem essImage_modulePushforward_iff_isIso_unit_of_isOpenImmersion (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS X.1 X.2) :
+    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS X.obj X.property) :
     (modulePushforward B S hS j).essImage G ↔
       IsIso ((modulePullbackAdjunction B S hS j).unit.app G) :=
   have := (fullyFaithfulModulePushforwardOfIsOpenImmersion B S hS j hj).full
@@ -84,20 +84,20 @@ open subspace.**  The inverse image of the unit is invertible, the fibre of an i
 the base change of the fibre at the image point along the homomorphism of stalk rings, and that
 homomorphism is bijective because `j` is étale. -/
 theorem isIso_sheafModuleFiber_map_unit_of_isOpenImmersion (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (y : GeometricPoint B S hS U.1) :
+    (hj : IsOpenImmersion B S hS j.hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (y : GeometricPoint B S hS U.obj) :
     IsIso ((Stacks.sheafModuleFiber
-      (etaleSitePoint B S hS X.1 (geometricPointMap j.hom y) X.2)
+      (etaleSitePoint B S hS X.obj (geometricPointMap j.hom y) X.property)
       (structureRingSheaf B S hS X)).map ((modulePullbackAdjunction B S hS j).unit.app M)) := by
   have htgt : IsIso ((ModuleCat.extendScalars (smallEtaleStalkPullbackRingMap B S hS j y)).map
       ((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap j.hom y) X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap j.hom y) X.property)
         (smallEtaleRingedTopos B S hS X).O).map
           ((modulePullbackAdjunction B S hS j).unit.app M))) :=
     Stacks.isIso_map_of_natIso_of_isIso (modulePullbackFiberIso B S hS j y)
       ((modulePullbackAdjunction B S hS j).unit.app M)
       (Stacks.isIso_functor_map
-        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS U.1 y U.2)
+        (Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS U.obj y U.property)
           (smallEtaleRingedTopos B S hS U).O)
         ((modulePullback B S hS j).map ((modulePullbackAdjunction B S hS j).unit.app M))
         (Stacks.isIso_leftAdjoint_map_unit_app (modulePullbackAdjunction B S hS j) M
@@ -115,9 +115,9 @@ theorem isIso_sheafModuleFiber_map_unit_of_isOpenImmersion (j : U ⟶ X)
 
 /-- The fibre at a geometric point of a module vanishes when the point lies off the support. -/
 theorem subsingleton_sheafModuleFiber_of_notMem_supportOfSheaf
-    (M : Modules.{u, u} B S hS X.1 X.2) (x : GeometricPoint B S hS X.1)
-    (hx : x.image ∉ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M)) :
-    Subsingleton ((Stacks.sheafModuleFiber (etaleSitePoint B S hS X.1 x X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property) (x : GeometricPoint B S hS X.obj)
+    (hx : x.image ∉ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M)) :
+    Subsingleton ((Stacks.sheafModuleFiber (etaleSitePoint B S hS X.obj x X.property)
       (structureRingSheaf B S hS X)).obj M) := by
   have hzero : Subsingleton (geometricModuleStalk B S hS X x M) := by
     rw [← not_nontrivial_iff_subsingleton]
@@ -125,7 +125,7 @@ theorem subsingleton_sheafModuleFiber_of_notMem_supportOfSheaf
     exact hx ((mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk B S hS X M x.image).mpr
       ⟨x, rfl, hnt⟩)
   refine ⟨fun c c' ↦ ?_⟩
-  refine (Stacks.moduleStalkLargeFiberAddEquiv (etaleSitePoint B S hS X.1 x X.2)
+  refine (Stacks.moduleStalkLargeFiberAddEquiv (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O M).symm.injective ?_
   refine (geometricModuleStalkAddEquiv B S hS X x M).injective ?_
   exact hzero.elim _ _
@@ -135,21 +135,21 @@ subspace.**  For an open immersion `j : U ⟶ X` of algebraic spaces and an `�
 support is a closed subset of `|X|` contained in the image of `|U|`, the unit `G ⟶ j_*j^*G` of
 the adjunction of Stacks 03LU is an isomorphism. -/
 theorem isIso_modulePullbackAdjunction_unit_of_supportOfSheaf_subset (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS X.1 X.2)
-    (hclosed : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G)))
-    (hsupp : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom)) :
+    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    (hclosed : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G)))
+    (hsupp : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom)) :
     IsIso ((modulePullbackAdjunction B S hS j).unit.app G) := by
-  refine isIso_of_isIso_geometricModuleStalk B S hS X.1 X.2 (structureRingSheaf B S hS X)
+  refine isIso_of_isIso_geometricModuleStalk B S hS X.obj X.property (structureRingSheaf B S hS X)
     ((modulePullbackAdjunction B S hS j).unit.app G) fun x ↦ ?_
-  by_cases hx : x.image ∈ Set.range (pointsMap B S hS U.1 j.hom)
+  by_cases hx : x.image ∈ Set.range (pointsMap B S hS U.obj j.hom)
   · obtain ⟨y, rfl⟩ := exists_geometricPoint_map_eq_of_mem_range_of_isOpenImmersion B S hS j hj x hx
     exact isIso_sheafModuleFiber_map_unit_of_isOpenImmersion B S hS j hj G y
-  · have hG : x.image ∉ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) :=
+  · have hG : x.image ∉ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) :=
       fun h ↦ hx (hsupp h)
-    have hjj : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+    have hjj : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
         ((modulePushforward B S hS j).obj ((modulePullback B S hS j).obj G))) ⊆
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) :=
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) :=
       supportOfSheaf_modulePushforward_subset_of_isClosed B S hS j _ _ hclosed
         (supportOfSheaf_modulePullback_subset_preimage B S hS j G)
     exact Stacks.isIso_of_subsingleton
@@ -161,10 +161,10 @@ theorem isIso_modulePullbackAdjunction_unit_of_supportOfSheaf_subset (j : U ⟶ 
 contained in the image of `|U|` is isomorphic to a direct image along `j`, namely to that of its
 restriction `j^*G`. -/
 theorem essImage_modulePushforward_of_supportOfSheaf_subset (j : U ⟶ X)
-    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS X.1 X.2)
-    (hclosed : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G)))
-    (hsupp : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj G) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom)) :
+    (hj : IsOpenImmersion B S hS j.hom) (G : Modules.{u, u} B S hS X.obj X.property)
+    (hclosed : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G)))
+    (hsupp : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj G) ⊆
+      Set.range (pointsMap B S hS U.obj j.hom)) :
     (modulePushforward B S hS j).essImage G :=
   (essImage_modulePushforward_iff_isIso_unit_of_isOpenImmersion B S hS j hj G).2
     (isIso_modulePullbackAdjunction_unit_of_supportOfSheaf_subset B S hS j hj G hclosed hsupp)
@@ -173,12 +173,12 @@ theorem essImage_modulePushforward_of_supportOfSheaf_subset (j : U ⟶ X)
 of the support is closed.**  For `j : U ⟶ X` and an `𝒪_U`-module `F` such that the image of the
 support of `F` in `|X|` is closed, the support of `j_*F` lies in the image of `|U|`. -/
 theorem supportOfSheaf_modulePushforward_subset_range_of_isClosed_image (j : U ⟶ X)
-    (F : Modules.{u, u} B S hS U.1 U.2)
-    (himage : IsClosed (pointsMap B S hS U.1 j.hom ''
-      supportOfSheaf B S hS U.1 ((SheafOfModules.toSheaf _).obj F))) :
-    supportOfSheaf B S hS X.1
+    (F : Modules.{u, u} B S hS U.obj U.property)
+    (himage : IsClosed (pointsMap B S hS U.obj j.hom ''
+      supportOfSheaf B S hS U.obj ((SheafOfModules.toSheaf _).obj F))) :
+    supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS j).obj F)) ⊆
-      Set.range (pointsMap B S hS U.1 j.hom) :=
+      Set.range (pointsMap B S hS U.obj j.hom) :=
   (supportOfSheaf_modulePushforward_subset_of_isClosed B S hS j F _ himage
     (Set.subset_preimage_image _ _)).trans (Set.image_subset_range _ _)
 

@@ -100,7 +100,7 @@ theorem exists_lift_divisorOnX_subschemeι_of_mem_support {K : Type u} [Field K]
       (tensorPowModule X L n) := (familyDivisorsOnX k f I (L := L) n).isInvertible
   exact AlgebraicGeometry.exists_lift_zeroScheme_of_mem_support_of_pullbackGlobalSections_eq_zero
     X (tensorPowModule X L n) ((familyDivisorsOnX k f I (L := L) n).sectionOf w) I
-    ((mem_vanishingSections_iff k f I L n w).mp w.2) g hg
+    ((mem_vanishingSections_iff k f I L n w).mp w.property) g hg
 
 /-- **The Bertini step of [Stacks, Tag 0FH7], with the two points on the divisor.** The
 hypotheses are those of

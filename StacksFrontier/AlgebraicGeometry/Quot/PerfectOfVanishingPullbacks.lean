@@ -32,6 +32,14 @@ cohomology in negative degrees.
 * [Stacks Project, Tag 068U](https://stacks.math.columbia.edu/tag/068U)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -42,9 +50,6 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -229,52 +234,60 @@ end Model
 
 /-- **The transport of modules from a chart to the slice at the chart** (Stacks 04M0), with its
 source spelled as the modules of the small étale ringed topos of the chart. -/
-abbrev chartSliceTransport {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.1) :
+abbrev chartSliceTransport {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.obj) :
     toposModules B S hS (chartSpace B S hS X W) ⥤
       SheafOfModules.{u} ((structureRingSheaf B S hS X).over W) :=
   (chartModuleSliceEquiv B S hS X W).inverse
 
 /-- The transport `chartSliceTransport W` of modules from a chart to the slice at the chart is an
 equivalence of categories. -/
-instance chartSliceTransport_isEquivalence {X : AlgebraicSpaces B S hS}
-    (W : SmallEtale B S hS X.1) : (chartSliceTransport W).IsEquivalence :=
+theorem chartSliceTransport_isEquivalence {X : AlgebraicSpaces B S hS}
+    (W : SmallEtale B S hS X.obj) : (chartSliceTransport W).IsEquivalence :=
   inferInstanceAs (chartModuleSliceEquiv B S hS X W).inverse.IsEquivalence
+
+attribute [local instance] AlgebraicGeometry.Space.chartSliceTransport_isEquivalence
 
 /-- The transport `chartSliceTransport W` of modules from a chart to the slice at the chart is an
 additive functor. -/
-instance chartSliceTransport_additive {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.1) :
+theorem chartSliceTransport_additive {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.obj) :
     (chartSliceTransport W).Additive :=
   Functor.additive_of_preserves_binary_products _
 
+attribute [local instance] AlgebraicGeometry.Space.chartSliceTransport_additive
+
 /-- **Restriction of `𝒪_X`-modules to the slice at a chart**, with its source spelled as the
 modules of the small étale ringed topos of `X`. -/
-abbrev sliceRestriction {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.1) :
+abbrev sliceRestriction {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.obj) :
     toposModules B S hS X ⥤ SheafOfModules.{u} ((structureRingSheaf B S hS X).over W) :=
   SheafOfModules.overFunctor.{u} (structureRingSheaf B S hS X) W
 
 /-- Restriction `sliceRestriction W` of `𝒪_X`-modules to the slice at a chart is an additive
 functor. -/
-instance sliceRestriction_additive {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.1) :
+instance sliceRestriction_additive {X : AlgebraicSpaces B S hS} (W : SmallEtale B S hS X.obj) :
     (sliceRestriction W).Additive :=
   ⟨rfl⟩
 
 /-- Restriction `sliceRestriction W` of `𝒪_X`-modules to the slice at a chart preserves finite
 limits. -/
-instance sliceRestriction_preservesFiniteLimits {X : AlgebraicSpaces B S hS}
-    (W : SmallEtale B S hS X.1) : PreservesFiniteLimits (sliceRestriction W) :=
+theorem sliceRestriction_preservesFiniteLimits {X : AlgebraicSpaces B S hS}
+    (W : SmallEtale B S hS X.obj) : PreservesFiniteLimits (sliceRestriction W) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits
     (R := structureRingSheaf B S hS X) W
 
+attribute [local instance] AlgebraicGeometry.Space.sliceRestriction_preservesFiniteLimits
+
 /-- Restriction `sliceRestriction W` of `𝒪_X`-modules to the slice at a chart preserves finite
 colimits. -/
-instance sliceRestriction_preservesFiniteColimits {X : AlgebraicSpaces B S hS}
-    (W : SmallEtale B S hS X.1) : PreservesFiniteColimits (sliceRestriction W) :=
+theorem sliceRestriction_preservesFiniteColimits {X : AlgebraicSpaces B S hS}
+    (W : SmallEtale B S hS X.obj) : PreservesFiniteColimits (sliceRestriction W) :=
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits.{u + 1, u, u, u}
     (R := structureRingSheaf B S hS X) W
 
+attribute [local instance] AlgebraicGeometry.Space.sliceRestriction_preservesFiniteColimits
+
 /-- The transport from the chart to the slice is exact, so it preserves quasi-isomorphisms. -/
 theorem quasiIso_map_chartSliceTransport {X : AlgebraicSpaces B S hS}
-    (W : SmallEtale B S hS X.1)
+    (W : SmallEtale B S hS X.obj)
     {A A' : CochainComplex (toposModules B S hS (chartSpace B S hS X W)) ℤ} (φ : A ⟶ A')
     (hφ : QuasiIso φ) :
     QuasiIso (((chartSliceTransport W).mapHomologicalComplex (ComplexShape.up ℤ)).map φ) :=
@@ -296,21 +309,22 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- The `𝒪_X`-modules on a slice of the small étale site form an abelian category. -/
 local instance (priority := high) perfectOfVanishing_sliceModules_abelian
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     Abelian (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over U)) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over U)) :=
   SheafOfModules.instAbelian _
 
 /-- The `𝒪_X`-modules on a slice of the small étale site, in the spelling of the structure ring
 sheaf, form an abelian category. -/
 local instance (priority := high) perfectOfVanishing_structureSliceModules_abelian
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     Abelian (SheafOfModules.{u} ((structureRingSheaf B S hS X).over U)) :=
   SheafOfModules.instAbelian _
 
 /-- The transport of the structure sheaf of a chart to the slice at the chart is the structure
 sheaf of the slice. -/
-def chartModuleSliceEquivInverseUnitIso (W : SmallEtale B S hS X.1) :
+def chartModuleSliceEquivInverseUnitIso (W : SmallEtale B S hS X.obj) :
     SheafOfModules.unit ((structureRingSheaf B S hS X).over W) ≅
       (chartModuleSliceEquiv B S hS X W).inverse.obj
         (SheafOfModules.unit (structureRingSheaf B S hS (chartSpace B S hS X W))) :=
@@ -329,7 +343,7 @@ perfect complex `P'` on the algebraic space of an étale chart `W` of `X`, conce
 `≥ 0` and joined to the pullback of `P₀` by two quasi-isomorphisms, is carried by the
 comparison of Stacks 04M0 to a strictly perfect complex on the slice `X_étale/W`, concentrated in
 degrees `≥ 0`, which represents the restriction `K|_W`. -/
-theorem exists_slice_model_of_chartSpace (W : SmallEtale B S hS X.1)
+theorem exists_slice_model_of_chartSpace (W : SmallEtale B S hS X.obj)
     (P' M : CochainComplex (toposModules B S hS (chartSpace B S hS X W)) ℤ) (α : P' ⟶ M)
     (β : (((toposModulePullbackData B S hS).pull (chartToSpace B S hS X W)).mapHomologicalComplex
       (ComplexShape.up ℤ)).obj P₀ ⟶ M)
@@ -371,7 +385,7 @@ theorem exists_slice_model_of_chartSpace (W : SmallEtale B S hS X.1)
 include e in
 /-- **A strictly perfect model on a chart is one on the slice at the chart**, for a chart given
 as an algebraic space `Y` over `X` equal to the algebraic space of the chart. -/
-theorem exists_slice_model_of_chart (W : SmallEtale B S hS X.1) {Y : AlgebraicSpaces B S hS}
+theorem exists_slice_model_of_chart (W : SmallEtale B S hS X.obj) {Y : AlgebraicSpaces B S hS}
     (g : Y ⟶ X) (hY : Y = chartSpace B S hS X W) (hg : HEq g (chartToSpace B S hS X W))
     (P' M : CochainComplex (toposModules B S hS Y) ℤ) (α : P' ⟶ M)
     (β : (((toposModulePullbackData B S hS).pull g).mapHomologicalComplex
@@ -408,9 +422,10 @@ variable {X : AlgebraicSpaces B S hS} (P₀ : CochainComplex (toposModules B S h
 
 /-- The `𝒪_X`-modules on a slice of the small étale site form an abelian category. -/
 local instance (priority := high) perfectOfVanishing_sliceModules_abelian'
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     Abelian (SheafOfModules.{u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over U)) :=
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).over U)) :=
   SheafOfModules.instAbelian _
 
 include hP₀ hK hvan e in
@@ -418,28 +433,29 @@ include hP₀ hK hvan e in
 object of the small étale site.**  Every étale chart `U` of `X` is covered by étale charts `V`
 over which the restriction `K|_V` is represented by a strictly perfect complex concentrated in
 degrees `≥ 0`. -/
-theorem exists_covering_slice_models (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    ∃ T : Presieve U, Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U ∧
-      ∀ ⦃V : (smallEtaleRingedSite B S hS X.1 X.2).C⦄ (f : V ⟶ U), T f →
+theorem exists_covering_slice_models (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+    ∃ T : Presieve U, Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.obj X.property).J U ∧
+      ∀ ⦃V : (smallEtaleRingedSite B S hS X.obj X.property).C⦄ (f : V ⟶ U), T f →
         ∃ P : CochainComplex (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O).over V)) ℤ,
+            (smallEtaleRingedSite B S hS X.obj X.property).O).over V)) ℤ,
           IsStrictlyPerfect ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O).over V) P ∧
+            (smallEtaleRingedSite B S hS X.obj X.property).O).over V) P ∧
             (∀ i : ℤ, i < 0 → IsZero (P.X i)) ∧
             Nonempty (DerivedCategory.Q.obj P ≅ (SheafOfModules.overFunctor.{u}
-              (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+              (Stacks.SheafOfModules.Tensor.ringSheaf
+                  (smallEtaleRingedSite B S hS X.obj X.property).O)
                 V).mapDerivedCategory.obj K) := by
-  let U' : SmallEtale B S hS X.1 := U
-  let Z : SchemesOver X := CostructuredArrow.mk (Y := U'.1.left) (chartToSpace B S hS X U')
+  let U' : SmallEtale B S hS X.obj := U
+  let Z : SchemesOver X := CostructuredArrow.mk (Y := U'.obj.left) (chartToSpace B S hS X U')
   choose d q hq hz P' M α β hP' hge hα hβ using fun z =>
     exists_etale_strictlyPerfect_model P₀ hP₀ hK hL hvan e Z z
-  let W : ∀ z, SmallEtale B S hS X.1 := fun z =>
-    ⟨CostructuredArrow.mk (yoneda.map (q z) ≫ U'.1.hom),
-      etale_comp_of_scheme B S hS (q z) U'.1.hom (hq z) U'.2⟩
+  let W : ∀ z, SmallEtale B S hS X.obj := fun z =>
+    ⟨CostructuredArrow.mk (yoneda.map (q z) ≫ U'.obj.hom),
+      etale_comp_of_scheme B S hS (q z) U'.obj.hom (hq z) U'.property⟩
   let a : ∀ z, W z ⟶ U' := fun z =>
     ObjectProperty.homMk (CostructuredArrow.homMk (q z) rfl)
   refine ⟨Presieve.ofArrows W a, ?_, ?_⟩
-  · refine SmallEtale.ofArrows_mem_topology B S hS X.1 W a ?_
+  · refine SmallEtale.ofArrows_mem_topology B S hS X.obj W a ?_
     exact (Scheme.ofArrows_mem_precoverage_iff _).2 ⟨fun z => ⟨z, hz z⟩, fun z => hq z⟩
   · rintro V f ⟨z⟩
     obtain ⟨P, hP, hPz, ⟨eP⟩⟩ := exists_slice_model_of_chart P₀ e (W z)
@@ -452,7 +468,7 @@ include hP₀ hK hvan e in
 and every `i < 0`, then the pseudo-coherent object `K` is perfect (Stacks 08G5): every étale
 chart is covered by charts over which `K` is represented by a strictly perfect complex. -/
 theorem isPerfect_of_hasVanishingNegativeDerivedPullback :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K :=
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K :=
   RingedSite.isPerfect_of_forall_coveringFamily_strictlyPerfect_general _ K fun U => by
     obtain ⟨T, hT, h⟩ := exists_covering_slice_models P₀ hP₀ hK hL hvan e U
     exact ⟨T, hT, fun V f hf => by
@@ -477,18 +493,19 @@ attribute [local instance] RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLo
   Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits
 
 variable {X : AlgebraicSpaces B S hS}
-  [∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
+  [∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
     (Stacks.SheafOfModules.Tensor.sheafTensor.{max (u + 1) u, u, u, u, u}
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).O).Additive]
-  [∀ (U : (smallEtaleRingedSite B S hS X.1 X.2).C) M,
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).O).Additive]
+  [∀ (U : (smallEtaleRingedSite B S hS X.obj X.property).C) M,
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{max (u + 1) u, u, u, u, u}
-      ((smallEtaleRingedSite B S hS X.1 X.2).over U).O).obj M).Additive]
-  [∀ (U : (smallEtaleRingedSite B S hS X.1 X.2).C)
+      ((smallEtaleRingedSite B S hS X.obj X.property).over U).O).obj M).Additive]
+  [∀ (U : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (K L : CochainComplex
-      (RingedSite.Modules.{max (u + 1) u, u, u} ((smallEtaleRingedSite B S hS X.1 X.2).over U)) ℤ),
+      (RingedSite.Modules.{max (u + 1) u, u, u}
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U)) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor.{max (u + 1) u, u, u, u, u}
-        ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)
+        ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)
       (ComplexShape.up ℤ)]
   (P₀ : CochainComplex (toposModules B S hS X) ℤ)
   (hP₀ : IsKFlat (Y := smallEtaleRingedTopos B S hS X)
@@ -504,11 +521,12 @@ for every scheme `g : T → X` and every `i < 0`, then every étale chart of `X`
 (Stacks 08FZ), against any derived tensor product on the slices: there `K|_V` is represented by
 a bounded complex of flat modules concentrated in degrees `≥ 0` (Stacks 08G1). -/
 theorem locally_hasTorAmplitude_of_hasVanishingNegativeDerivedPullback
-    (T : ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      DerivedTensorProduct.{u + 1, u, u, u + 1} ((smallEtaleRingedSite B S hS X.1 X.2).over U))
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) :
-    ∃ P : Presieve U, Sieve.generate P ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U ∧
-      ∀ ⦃V : (smallEtaleRingedSite B S hS X.1 X.2).C⦄ (f : V ⟶ U), P f →
+    (T : ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      DerivedTensorProduct.{u + 1, u, u, u + 1}
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U))
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) :
+    ∃ P : Presieve U, Sieve.generate P ∈ (smallEtaleRingedSite B S hS X.obj X.property).J U ∧
+      ∀ ⦃V : (smallEtaleRingedSite B S hS X.obj X.property).C⦄ (f : V ⟶ U), P f →
         ∃ b : ℤ, 0 ≤ b ∧ DerivedTensorProduct.HasTorAmplitude (T V)
           ((RingedSite.derivedRestriction.{u + 1, u, u, u + 1} _ V).obj K) 0 b := by
   obtain ⟨R, hR, h⟩ := exists_covering_slice_models P₀ hP₀ hK hL hvan e U
@@ -518,7 +536,7 @@ theorem locally_hasTorAmplitude_of_hasVanishingNegativeDerivedPullback
   refine ⟨max b 0, le_max_right _ _, ?_⟩
   refine DerivedTensorProduct.hasTorAmplitude_of_flatRepresentative (T V) _ 0 (max b 0) Pm
     (fun i => Stacks.SheafOfModules.isFlat_of_isDirectSummandOfFiniteFree'
-      (Y := (smallEtaleRingedSite B S hS X.1 X.2).over V) _ (hPm.termDirectSummand i))
+      (Y := (smallEtaleRingedSite B S hS X.obj X.property).over V) _ (hPm.termDirectSummand i))
     (fun i hi => ?_) eP
   simp only [Set.mem_Icc, not_and_or, not_le] at hi
   rcases hi with hi | hi
@@ -541,12 +559,13 @@ no cohomology in negative degrees
 @[stacks 08JX "part (2), the conclusions that K is perfect and locally has tor amplitude in \
 [0, b]"]
 theorem isPerfect_and_locally_hasTorAmplitude_of_hasVanishingNegativeDerivedPullback
-    (T : ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-      DerivedTensorProduct.{u + 1, u, u, u + 1} ((smallEtaleRingedSite B S hS X.1 X.2).over U)) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect K ∧
-      ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C,
-        ∃ P : Presieve U, Sieve.generate P ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U ∧
-          ∀ ⦃V : (smallEtaleRingedSite B S hS X.1 X.2).C⦄ (f : V ⟶ U), P f →
+    (T : ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+      DerivedTensorProduct.{u + 1, u, u, u + 1}
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U)) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect K ∧
+      ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C,
+        ∃ P : Presieve U, Sieve.generate P ∈ (smallEtaleRingedSite B S hS X.obj X.property).J U ∧
+          ∀ ⦃V : (smallEtaleRingedSite B S hS X.obj X.property).C⦄ (f : V ⟶ U), P f →
             ∃ b : ℤ, 0 ≤ b ∧ DerivedTensorProduct.HasTorAmplitude (T V)
               ((RingedSite.derivedRestriction.{u + 1, u, u, u + 1} _ V).obj K) 0 b := by
   obtain ⟨P₀, hP₀, ⟨e⟩⟩ := exists_isKFlat_representative K

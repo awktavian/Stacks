@@ -60,10 +60,6 @@ universe u w
 
 namespace Stacks.CoordinateDictionary
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 variable {A : Type u} {σ : Type w} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {X : Scheme.{u}} (α : X ⟶ AlgebraicGeometry.Proj 𝒜)
 
@@ -103,7 +99,7 @@ theorem coordSectionOn_eq_smul {q : A} (hq : q ∈ 𝒜 1) (p : 𝒜 1) :
     coordSectionOn 𝒜 q p =
       (AlgebraicGeometry.Proj.awayToSection 𝒜 q).hom (awayCoord 𝒜 hq p) •
         coordSectionOn 𝒜 q ⟨q, hq⟩ :=
-  Stacks.TwistPullbackRatio.degreeSection_res_eq 𝒜 p.2 hq
+  Stacks.TwistPullbackRatio.degreeSection_res_eq 𝒜 p.property hq
 
 /-- The restriction of `α⁎y` to an open inside `α⁻¹(D₊(q))` is the inverse image of the
 degree-one section of `y` read over `D₊(q)`. -/
@@ -148,13 +144,13 @@ theorem resO_ratio_eq_pullbackAwayCoord {ι : Type*} (e : pullbackTwistOne 𝒜 
     (y : ι → 𝒜 1) (s : ι → Γ(L, ⊤)) (hs : ∀ i, s i = e.hom.app ⊤ (coordSection 𝒜 α (y i)))
     (i k : ι) {W : X.Opens} (hW : W ≤ nvCover s i)
     (hle : W ≤ α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (y i : A)) :
-    resO hW (ratio s i k) = pullbackAwayCoord 𝒜 α (y i).2 hle (y k) := by
+    resO hW (ratio s i k) = pullbackAwayCoord 𝒜 α (y i).property hle (y k) := by
   refine (eq_of_smul_eq_smul (s i) hW ?_).symm
   rw [resO_ratio_smul s hW k]
   have h : ∀ j, resT W (s j) = e.hom.app W (resM (le_top : W ≤ ⊤) (coordSection 𝒜 α (y j))) :=
     fun j => by rw [hs j]; exact resM_app e.hom _ W
-  have hq : (⟨((y i : 𝒜 1) : A), (y i).2⟩ : 𝒜 1) = y i := rfl
-  rw [h k, h i, resM_coordSection_eq_smul 𝒜 α (y i).2 hle (y k), hq,
+  have hq : (⟨((y i : 𝒜 1) : A), (y i).property⟩ : 𝒜 1) = y i := rfl
+  rw [h k, h i, resM_coordSection_eq_smul 𝒜 α (y i).property hle (y k), hq,
     Scheme.Modules.Hom.app_smul]
 
 /-- The fraction `y_i/y_i` has inverse image `1` along `α`. -/
@@ -162,7 +158,7 @@ theorem pullbackAwayCoord_self {ι : Type*} (e : pullbackTwistOne 𝒜 α ≅ L)
     (y : ι → 𝒜 1) (s : ι → Γ(L, ⊤)) (hs : ∀ i, s i = e.hom.app ⊤ (coordSection 𝒜 α (y i)))
     (i : ι) {W : X.Opens} (hW : W ≤ nvCover s i)
     (hle : W ≤ α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (y i : A)) :
-    pullbackAwayCoord 𝒜 α (y i).2 hle (y i) = 1 := by
+    pullbackAwayCoord 𝒜 α (y i).property hle (y i) = 1 := by
   rw [← resO_ratio_eq_pullbackAwayCoord 𝒜 α e y s hs i i hW hle, ratio_self, resO_one]
 
 end Ratio

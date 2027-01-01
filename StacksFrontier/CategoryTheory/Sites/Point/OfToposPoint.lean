@@ -35,13 +35,11 @@ representables and both preserve colimits.
 
 Because the presheaves here take values in `Type w` while `C` is only assumed locally
 `w`-small, the Yoneda embedding used throughout is `CategoryTheory.shrinkYoneda`, and the
-density theorem "every presheaf is a colimit of representables" is proved for it in the first
-section.
+density theorem "every presheaf is a colimit of representables" is Mathlib's
+`CategoryTheory.Functor.Elements.isColimitShrinkYonedaCocone`.
 
 ## Main definitions
 
-* `CategoryTheory.Presheaf.shrinkCoconeOfRepresentable`: the tautological cocone on the
-  representables over a presheaf of `w`-types.
 * `PointOfTopos.presheafStalkFunctor`: the functor `Ψ : P ↦ p⁻¹(P^#)`.
 * `PointOfTopos.sitePointFiber`: the fibre functor `u : X ↦ p⁻¹(h_X^#)`.
 * `PointOfTopos.sitePoint`: the point of the site `(C, J)` attached to a point of the topos.
@@ -49,8 +47,6 @@ section.
 
 ## Main results
 
-* `CategoryTheory.Presheaf.shrinkColimitOfRepresentable`: the density theorem for
-  `shrinkYoneda`.
 * `PointOfTopos.exists_sitePointFiber_stalk`: the key covering lemma — every element of the
   stalk of a sheaf comes from a sheafified representable.
 * `PointOfTopos.isCofiltered_sitePointFiber_elements`: the category of elements of `u` is
@@ -70,105 +66,6 @@ section.
 open CategoryTheory Limits Opposite
 
 universe w v u
-
-namespace CategoryTheory.Presheaf
-
-variable {C : Type u} [Category.{v} C] [LocallySmall.{w} C]
-
-/-- The tautological cocone exhibiting a presheaf of `w`-types on a locally `w`-small category
-as a colimit of the representables `shrinkYoneda.obj X`, indexed by the opposite of the
-category of elements of the presheaf: the leg at an element `x` of `P(X)` is the morphism
-`shrinkYoneda.obj X ⟶ P` which Yoneda's lemma attaches to `x`.
-
-This is the `shrinkYoneda` form of `CategoryTheory.Presheaf.coconeOfRepresentable`, which is
-stated for `uliftYoneda` and therefore only for presheaves whose values are at least as large
-as the hom-sets of `C`. -/
-@[simps, sga "3 I 1.7.0", sga "3 I 1.7.1", sga "4 I 8.3.2"]
-noncomputable def shrinkCoconeOfRepresentable (P : Cᵒᵖ ⥤ Type w) :
-    Cocone ((Functor.Elements.π P).leftOp ⋙ shrinkYoneda.{w}) where
-  pt := P
-  ι :=
-    { app x := shrinkYonedaEquiv.symm x.unop.val
-      naturality {x₁ x₂} f := by
-        dsimp
-        rw [Category.comp_id]
-        exact (shrinkYonedaEquiv_symm_map f.unop.hom (unop x₂).val).symm.trans
-          (congrArg _ f.unop.map_val) }
-
-/-- The morphism out of a presheaf `P` induced by a cocone on the diagram of representables
-indexed by the category of elements of `P`: its value at an element `x` of `P(X)` is the
-section of the cocone point over `X` which Yoneda's lemma attaches to the leg of the cocone at
-`x`. It is the descent morphism of the density theorem
-`CategoryTheory.Presheaf.shrinkColimitOfRepresentable`. -/
-noncomputable def shrinkDescOfRepresentable {P : Cᵒᵖ ⥤ Type w}
-    (s : Cocone ((Functor.Elements.π P).leftOp ⋙ shrinkYoneda.{w})) : P ⟶ s.pt where
-  app X := ↾fun x ↦ shrinkYonedaEquiv (s.ι.app (op (Functor.elementsMk P X x)))
-  naturality X Y f := by
-    ext x
-    have h := s.w (Functor.Elements.homMk (x := P.elementsMk X x)
-      (y := P.elementsMk Y (P.map f x)) f rfl).op
-    dsimp at h ⊢
-    rw [← h, ← shrinkYonedaEquiv_naturality]
-    rfl
-
-/-- The value of `CategoryTheory.Presheaf.shrinkDescOfRepresentable` at an element. -/
-@[simp]
-theorem shrinkDescOfRepresentable_app_apply {P : Cᵒᵖ ⥤ Type w}
-    (s : Cocone ((Functor.Elements.π P).leftOp ⋙ shrinkYoneda.{w})) (X : Cᵒᵖ)
-    (x : P.obj X) :
-    (shrinkDescOfRepresentable s).app X x =
-      shrinkYonedaEquiv (s.ι.app (op (Functor.elementsMk P X x))) :=
-  rfl
-
-/-- Composing the morphism attached by Yoneda's lemma to a section with `g` is the morphism
-attached to the image of the section under `g`. -/
-private theorem shrinkYonedaEquiv_symm_comp_eq {X : C} {P Q : Cᵒᵖ ⥤ Type w} (x : P.obj (op X))
-    (g : P ⟶ Q) : shrinkYonedaEquiv.symm x ≫ g = shrinkYonedaEquiv.symm (g.app _ x) := by
-  apply shrinkYonedaEquiv.injective
-  rw [shrinkYonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-
-/-- The descent morphism of a cocone on the diagram of representables is compatible with the
-legs of the tautological cocone. -/
-theorem shrinkYonedaEquiv_symm_comp_shrinkDescOfRepresentable {P : Cᵒᵖ ⥤ Type w}
-    (s : Cocone ((Functor.Elements.π P).leftOp ⋙ shrinkYoneda.{w})) (X : Cᵒᵖ)
-    (x : P.obj X) :
-    shrinkYonedaEquiv.symm x ≫ shrinkDescOfRepresentable s =
-      s.ι.app (op (Functor.elementsMk P X x)) := by
-  rw [shrinkYonedaEquiv_symm_comp_eq, shrinkDescOfRepresentable_app_apply,
-    Equiv.symm_apply_apply]
-
-/-- The descent morphism of a cocone on the diagram of representables is the unique morphism
-compatible with the legs of the tautological cocone. -/
-theorem eq_shrinkDescOfRepresentable {P : Cᵒᵖ ⥤ Type w}
-    {s : Cocone ((Functor.Elements.π P).leftOp ⋙ shrinkYoneda.{w})} (m : P ⟶ s.pt)
-    (hm : ∀ (X : Cᵒᵖ) (x : P.obj X), shrinkYonedaEquiv.symm x ≫ m =
-      s.ι.app (op (Functor.elementsMk P X x))) :
-    m = shrinkDescOfRepresentable s := by
-  ext X x
-  have h := congrArg shrinkYonedaEquiv (hm X x)
-  rw [shrinkYonedaEquiv_comp, Equiv.apply_symm_apply] at h
-  exact h
-
-/-- **The density theorem for `shrinkYoneda`.** Every presheaf of `w`-types on a locally
-`w`-small category is the colimit of the representable presheaves `shrinkYoneda.obj X` indexed
-by the opposite of its category of elements, via the tautological cocone
-`CategoryTheory.Presheaf.shrinkCoconeOfRepresentable`.
-
-This is the `shrinkYoneda` form of `CategoryTheory.Presheaf.colimitOfRepresentable`, which is
-stated for `uliftYoneda` and therefore only for presheaves whose values are at least as large
-as the hom-sets of `C`. Note that the indexing category is not `w`-small in general, so the
-colimit itself need not exist in `Type w`; what is asserted is that this cocone is
-universal. -/
-@[sga "3 I 1.7.0", sga "3 I 1.7.1" "more general", sga "4 I 3.4", sga "4 I 8.3.2"]
-noncomputable def shrinkColimitOfRepresentable (P : Cᵒᵖ ⥤ Type w) :
-    IsColimit (shrinkCoconeOfRepresentable P) where
-  desc s := shrinkDescOfRepresentable s
-  fac s j :=
-    shrinkYonedaEquiv_symm_comp_shrinkDescOfRepresentable s (unop j).obj (unop j).val
-  uniq _ m hm :=
-    eq_shrinkDescOfRepresentable m fun X x ↦ hm (op (Functor.elementsMk P X x))
-
-end CategoryTheory.Presheaf
 
 namespace PointOfTopos
 
@@ -218,7 +115,7 @@ given element.
 
 This is the statement that the maps `u(X) → p⁻¹(P^#)` induced by the morphisms out of
 representables are jointly surjective. It holds because `P` is a colimit of representables
-(`CategoryTheory.Presheaf.shrinkColimitOfRepresentable`), because
+(`CategoryTheory.Functor.Elements.isColimitShrinkYonedaCocone`), because
 `PointOfTopos.presheafStalkFunctor` is a left adjoint and therefore preserves that colimit,
 and because an element of a colimit of types comes from one of the indices. -/
 @[sga "4 IV 6.8" "special case", sga "4 VIII 7.9.1" "partial"]
@@ -230,8 +127,8 @@ theorem exists_sitePointFiber_presheafStalk (P : Cᵒᵖ ⥤ Type w)
     p.presheafStalkAdjunction.leftAdjoint_preservesColimits
   obtain ⟨j, x, hx⟩ := Limits.Types.jointly_surjective_of_isColimit
     (isColimitOfPreserves p.presheafStalkFunctor
-      (Presheaf.shrinkColimitOfRepresentable P)) t
-  exact ⟨(unop j).obj.unop, (Presheaf.shrinkCoconeOfRepresentable P).ι.app j, x, hx⟩
+      (Functor.Elements.isColimitShrinkYonedaCocone P)) t
+  exact ⟨(unop j).obj.unop, (Functor.Elements.shrinkYonedaCocone P).ι.app j, x, hx⟩
 
 /-- **The key covering lemma.** Every element of the stalk `p⁻¹F` of a sheaf at a point `p` of
 the topos comes from a sheafified representable: there are an object `X`, an element `x` of
@@ -297,12 +194,12 @@ theorem sitePointFiber_jointly_surjective {X : C} (R : Sieve X) (hR : R ∈ J X)
     ?_⟩
   · have h₁ : shrinkYonedaObjObjEquiv.symm
         ((fullyFaithfulShrinkYoneda C).preimage (η ≫ (Sieve.shrinkFunctor.{w} R).ι)) =
-        (shrinkYonedaEquiv η).1 := by
+        (shrinkYonedaEquiv η).val := by
       have h := congrArg shrinkYonedaEquiv
         ((fullyFaithfulShrinkYoneda C).map_preimage (η ≫ (Sieve.shrinkFunctor.{w} R).ι))
       rw [shrinkYonedaEquiv_shrinkYoneda_map, shrinkYonedaEquiv_comp] at h
       simpa using h
-    have h₂ := (shrinkYonedaEquiv η).2
+    have h₂ := (shrinkYonedaEquiv η).property
     rw [← h₁] at h₂
     simpa using h₂
   · rw [p.sitePointFiber_map_preimage, hz, hy₀]
@@ -330,8 +227,8 @@ is an object of `C` because `shrinkYoneda` is fully faithful. -/
 theorem isCofiltered_sitePointFiber_elements : IsCofiltered p.sitePointFiber.Elements := by
   have hcof := p.isCofiltered_presheafStalkFunctor_elements
   have key : ∀ (W : p.presheafStalkFunctor.Elements),
-      ∃ (Z : C) (z : p.sitePointFiber.obj Z) (η : shrinkYoneda.{w}.obj Z ⟶ W.1),
-        p.presheafStalkFunctor.map η z = W.2 := by
+      ∃ (Z : C) (z : p.sitePointFiber.obj Z) (η : shrinkYoneda.{w}.obj Z ⟶ W.obj),
+        p.presheafStalkFunctor.map η z = W.val := by
     rintro @⟨P, t⟩
     obtain ⟨Z, η, z, hz⟩ := p.exists_sitePointFiber_presheafStalk P t
     exact ⟨Z, z, η, hz⟩
@@ -342,25 +239,25 @@ theorem isCofiltered_sitePointFiber_elements : IsCofiltered p.sitePointFiber.Ele
       (Functor.elementsMk p.presheafStalkFunctor (shrinkYoneda.{w}.obj Xb) xb)
     obtain ⟨Z, z, η, hη⟩ := key W
     exact ⟨Functor.elementsMk _ Z z,
-      ⟨(fullyFaithfulShrinkYoneda C).preimage (η ≫ φ.1),
-        by rw [p.sitePointFiber_map_preimage, hη]; exact φ.2⟩,
-      ⟨(fullyFaithfulShrinkYoneda C).preimage (η ≫ ψ.1),
-        by rw [p.sitePointFiber_map_preimage, hη]; exact ψ.2⟩, trivial⟩
+      ⟨(fullyFaithfulShrinkYoneda C).preimage (η ≫ φ.hom),
+        by rw [p.sitePointFiber_map_preimage, hη]; exact φ.map_val⟩,
+      ⟨(fullyFaithfulShrinkYoneda C).preimage (η ≫ ψ.hom),
+        by rw [p.sitePointFiber_map_preimage, hη]; exact ψ.map_val⟩, trivial⟩
   · rintro @⟨Xa, xa⟩ @⟨Xb, xb⟩ φ ψ
     obtain ⟨W, h, hh⟩ := IsCofilteredOrEmpty.cone_maps
       (show Functor.elementsMk p.presheafStalkFunctor (shrinkYoneda.{w}.obj Xa) xa ⟶
           Functor.elementsMk p.presheafStalkFunctor (shrinkYoneda.{w}.obj Xb) xb from
-        ⟨shrinkYoneda.{w}.map φ.1, φ.2⟩)
-      ⟨shrinkYoneda.{w}.map ψ.1, ψ.2⟩
+        ⟨shrinkYoneda.{w}.map φ.hom, φ.map_val⟩)
+      ⟨shrinkYoneda.{w}.map ψ.hom, ψ.map_val⟩
     replace hh : h.hom ≫ shrinkYoneda.{w}.map φ.hom = h.hom ≫ shrinkYoneda.{w}.map ψ.hom :=
       congrArg Functor.Elements.Hom.hom hh
     obtain ⟨Z, z, η, hη⟩ := key W
     refine ⟨Functor.elementsMk _ Z z,
-      ⟨(fullyFaithfulShrinkYoneda C).preimage (η ≫ h.1),
-        by rw [p.sitePointFiber_map_preimage, hη]; exact h.2⟩, ?_⟩
+      ⟨(fullyFaithfulShrinkYoneda C).preimage (η ≫ h.hom),
+        by rw [p.sitePointFiber_map_preimage, hη]; exact h.map_val⟩, ?_⟩
     refine Functor.Elements.hom_ext (shrinkYoneda.{w}.map_injective ?_)
-    change shrinkYoneda.{w}.map ((fullyFaithfulShrinkYoneda C).preimage (η ≫ h.1) ≫ φ.1) =
-      shrinkYoneda.{w}.map ((fullyFaithfulShrinkYoneda C).preimage (η ≫ h.1) ≫ ψ.1)
+    change shrinkYoneda.{w}.map ((fullyFaithfulShrinkYoneda C).preimage (η ≫ h.hom) ≫ φ.hom) =
+      shrinkYoneda.{w}.map ((fullyFaithfulShrinkYoneda C).preimage (η ≫ h.hom) ≫ ψ.hom)
     rw [Functor.map_comp, Functor.map_comp, (fullyFaithfulShrinkYoneda C).map_preimage,
       Category.assoc, Category.assoc]
     exact congrArg (fun g ↦ η ≫ g) hh
@@ -441,7 +338,7 @@ theorem presheafStalkSection_comp_map {X : C} (x : p.sitePointFiber.obj X)
   change p.presheafStalkFunctor.map g
       (p.presheafStalkFunctor.map (shrinkYonedaEquiv.symm z) x) =
     p.presheafStalkFunctor.map (shrinkYonedaEquiv.symm (g.app (op X) z)) x
-  rw [← Presheaf.shrinkYonedaEquiv_symm_comp_eq, Functor.map_comp]
+  rw [← shrinkYonedaEquiv_symm_comp, Functor.map_comp]
   rfl
 
 section EssentiallySmallSite
@@ -542,7 +439,7 @@ noncomputable def presheafFiberComparisonDiagramIsoOfEssentiallySmall (P : Cᵒ�
 /-- **The comparison transformation is an isomorphism at every presheaf.** Both functors
 preserve all colimits — they are left adjoints — both agree on representables, and every
 presheaf is a colimit of representables
-(`CategoryTheory.Presheaf.shrinkColimitOfRepresentable`). -/
+(`CategoryTheory.Functor.Elements.isColimitShrinkYonedaCocone`). -/
 instance isIso_presheafFiberComparisonAppOfEssentiallySmall (P : Cᵒᵖ ⥤ Type w) :
     IsIso (p.presheafFiberComparisonAppOfEssentiallySmall P) := by
   have h₀ : PreservesColimitsOfSize.{v, max u w}
@@ -551,16 +448,16 @@ instance isIso_presheafFiberComparisonAppOfEssentiallySmall (P : Cᵒᵖ ⥤ Typ
   have h₁ : PreservesColimitsOfSize.{v, max u w} p.presheafStalkFunctor :=
     p.presheafStalkAdjunction.leftAdjoint_preservesColimits
   have hA := isColimitOfPreserves (p.sitePointOfEssentiallySmall.presheafFiber (A := Type w))
-    (Presheaf.shrinkColimitOfRepresentable P)
+    (Functor.Elements.isColimitShrinkYonedaCocone P)
   have hB' := (IsColimit.precomposeHomEquiv
     (p.presheafFiberComparisonDiagramIsoOfEssentiallySmall P)
-    (p.presheafStalkFunctor.mapCocone (Presheaf.shrinkCoconeOfRepresentable P))).symm
+    (p.presheafStalkFunctor.mapCocone (Functor.Elements.shrinkYonedaCocone P))).symm
       (isColimitOfPreserves p.presheafStalkFunctor
-        (Presheaf.shrinkColimitOfRepresentable P))
+        (Functor.Elements.isColimitShrinkYonedaCocone P))
   let hcm : p.sitePointOfEssentiallySmall.presheafFiber.mapCocone
-        (Presheaf.shrinkCoconeOfRepresentable P) ⟶
+        (Functor.Elements.shrinkYonedaCocone P) ⟶
       (Cocone.precompose (p.presheafFiberComparisonDiagramIsoOfEssentiallySmall P).hom).obj
-        (p.presheafStalkFunctor.mapCocone (Presheaf.shrinkCoconeOfRepresentable P)) :=
+        (p.presheafStalkFunctor.mapCocone (Functor.Elements.shrinkYonedaCocone P)) :=
     { hom := p.presheafFiberComparisonAppOfEssentiallySmall P
       w := fun _ ↦ p.presheafFiberComparisonOfEssentiallySmall.naturality _ }
   have : IsIso hcm := IsColimit.hom_isIso hA hB' hcm
@@ -697,7 +594,7 @@ noncomputable def presheafFiberComparisonDiagramIso (P : Cᵒᵖ ⥤ Type w) :
 /-- **The comparison transformation is an isomorphism at every presheaf.** Both functors
 preserve all colimits — they are left adjoints — both agree on representables, and every
 presheaf is a colimit of representables
-(`CategoryTheory.Presheaf.shrinkColimitOfRepresentable`). -/
+(`CategoryTheory.Functor.Elements.isColimitShrinkYonedaCocone`). -/
 instance isIso_presheafFiberComparisonApp (P : Cᵒᵖ ⥤ Type w) :
     IsIso (p.presheafFiberComparisonApp P) :=
   p.isIso_presheafFiberComparisonAppOfEssentiallySmall P

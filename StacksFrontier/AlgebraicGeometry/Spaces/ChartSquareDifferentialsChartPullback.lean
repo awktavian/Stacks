@@ -117,24 +117,24 @@ def chartDifferentialsAssociatedCotangentIso (q : Y ⟶ Bb) (a : Z ⟶ Y)
     (w : schemeSpace W ⟶ Y) (v : schemeSpace V ⟶ Bb) (k : W ⟶ V)
     (hw : IsEtale B S hS w.hom) (hv : IsEtale B S hS v.hom)
     (hsq : w ≫ q = schemeSpaceMap k ≫ v)
-    (A : SmallEtale B S hS Z.1) (r : (SmallEtale.toOver B S hS Z.1).obj A ⟶ W)
+    (A : SmallEtale B S hS Z.obj) (r : (SmallEtale.toOver B S hS Z.obj).obj A ⟶ W)
     (hc : chartToSpace B S hS Z A ≫ a = schemeSpaceMap r ≫ w) :
     (modulePullback B S hS
           (chartToSpace B S hS Z A :
-            schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A) ⟶ Z)).obj
+            schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A) ⟶ Z)).obj
         ((modulePullback B S hS a).obj (sheafOfDifferentials B S hS q)) ≅
-      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.1).obj A)
-          (schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A)).property).obj
+      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.obj).obj A)
+          (schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A)).property).obj
         (Stacks.Smooth.pullbackCotangentSheaf ((BigFppfOver.toScheme B S hS).map k)
           ((BigFppfOver.toScheme B S hS).map r)) :=
   (modulePullbackCompIso B S hS
         (chartToSpace B S hS Z A :
-          schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A) ⟶ Z) a).app
+          schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A) ⟶ Z) a).app
       (sheafOfDifferentials B S hS q) ≪≫
     chartCompositeDifferentialsAssociatedIso B S hS q w v k hw hv hsq r
       (chartToSpace B S hS Z A ≫ a) hc ≪≫
-    (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.1).obj A)
-      (schemeSpace ((SmallEtale.toOver B S hS Z.1).obj A)).property).mapIso
+    (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS Z.obj).obj A)
+      (schemeSpace ((SmallEtale.toOver B S hS Z.obj).obj A)).property).mapIso
         ((Scheme.Modules.pullback ((BigFppfOver.toScheme B S hS).map r)).mapIso
           (Scheme.Hom.cotangentSheafIso ((BigFppfOver.toScheme B S hS).map k)))
 

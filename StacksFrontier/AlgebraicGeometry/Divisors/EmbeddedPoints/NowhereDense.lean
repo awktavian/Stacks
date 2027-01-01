@@ -53,18 +53,18 @@ the ambient space, so the two nested subspaces are homeomorphic. -/
 def subtypeCommHomeomorph {Y : Type*} [TopologicalSpace Y] (U S : Set Y) :
     {u : ↥U // (u : Y) ∈ S} ≃ₜ {x : ↥S // (x : Y) ∈ U} where
   toEquiv :=
-    { toFun := fun u ↦ ⟨⟨u.1.1, u.2⟩, u.1.2⟩
-      invFun := fun x ↦ ⟨⟨x.1.1, x.2⟩, x.1.2⟩
+    { toFun := fun u ↦ ⟨⟨u.val.val, u.property⟩, u.val.property⟩
+      invFun := fun x ↦ ⟨⟨x.val.val, x.property⟩, x.val.property⟩
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }
   continuous_toFun := by
     refine continuous_induced_rng.mpr (continuous_induced_rng.mpr ?_)
-    change Continuous fun z : {u : ↥U // (u : Y) ∈ S} ↦ (z.1.1 : Y)
-    exact continuous_subtype_val.comp continuous_subtype_val
+    change Continuous fun z : {u : ↥U // (u : Y) ∈ S} ↦ (z.val.val : Y)
+    exact continuous_subtypeVal.comp continuous_subtypeVal
   continuous_invFun := by
     refine continuous_induced_rng.mpr (continuous_induced_rng.mpr ?_)
-    change Continuous fun z : {x : ↥S // (x : Y) ∈ U} ↦ (z.1.1 : Y)
-    exact continuous_subtype_val.comp continuous_subtype_val
+    change Continuous fun z : {x : ↥S // (x : Y) ∈ U} ↦ (z.val.val : Y)
+    exact continuous_subtypeVal.comp continuous_subtypeVal
 
 /-- The image of the generic point of an irreducible component of a Noetherian space under an
 open embedding is not in a nowhere dense closed subset of the target.
@@ -129,7 +129,7 @@ lemma isNowhereDense_setOf_mem_closure_singleton {Y : Type*} [TopologicalSpace Y
   refine isNowhereDense_closure_singleton _ fun h ↦ hng ⟨_, h, ?_⟩
   refine isGenericPoint_def.mpr ?_
   have he := hS.isClosedEmbedding_subtypeVal.isClosedMap.closure_image_eq_of_continuous
-    continuous_subtype_val ({(⟨x, hx⟩ : S)} : Set S)
+    continuous_subtypeVal ({(⟨x, hx⟩ : S)} : Set S)
   simpa only [Set.image_singleton] using he
 
 end Stacks.AlgebraicGeometry.EmbeddedPoints

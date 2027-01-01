@@ -49,10 +49,10 @@ variable (s : RelativeProjSituation.{u, u}) (P : ∀ n : ℤ, (s.algebra.piece n
 
 /-- **Left multiplication preserves the closure of a family closed under left multiplication.** -/
 theorem mul_mem_sheafifySubmodule_left
-    (hmul_left : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (hmul_left : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
       (a : (s.algebra.piece i).val.obj V) {x : (s.algebra.piece j).val.obj V},
       x ∈ (P j).obj V → (s.algebra.mul i j).app V a x ∈ (P (i + j)).obj V)
-    (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (a : (s.algebra.piece i).val.obj V) {x : (s.algebra.piece j).val.obj V}
     (hx : x ∈ (Stacks.SheafOfModules.sheafifySubmodule (P j)).obj V) :
     (s.algebra.mul i j).app V a x ∈
@@ -65,10 +65,10 @@ theorem mul_mem_sheafifySubmodule_left
 /-- **Right multiplication preserves the closure of a family closed under right
 multiplication.** -/
 theorem mul_mem_sheafifySubmodule_right
-    (hmul_right : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (hmul_right : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
       {x : (s.algebra.piece i).val.obj V} (b : (s.algebra.piece j).val.obj V),
       x ∈ (P i).obj V → (s.algebra.mul i j).app V x b ∈ (P (i + j)).obj V)
-    (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {x : (s.algebra.piece i).val.obj V} (b : (s.algebra.piece j).val.obj V)
     (hx : x ∈ (Stacks.SheafOfModules.sheafifySubmodule (P i)).obj V) :
     (s.algebra.mul i j).app V x b ∈
@@ -79,15 +79,16 @@ theorem mul_mem_sheafifySubmodule_right
   exact hmul_right i j (op Y) _ (hxT g hg)
 
 variable
-  (hmul_left : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+  (hmul_left : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (a : (s.algebra.piece i).val.obj V) {x : (s.algebra.piece j).val.obj V},
     x ∈ (P j).obj V → (s.algebra.mul i j).app V a x ∈ (P (i + j)).obj V)
-  (hmul_right : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+  (hmul_right : ∀ (i j : ℤ) (V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     {x : (s.algebra.piece i).val.obj V} (b : (s.algebra.piece j).val.obj V),
     x ∈ (P i).obj V → (s.algebra.mul i j).app V x b ∈ (P (i + j)).obj V)
-  (hcart : ∀ (n : ℤ) {U V : SmallEtale s.site s.base s.containsBase s.space.1},
+  (hcart : ∀ (n : ℤ) {U V : SmallEtale s.site s.base s.containsBase s.space.obj},
     IsAffine (chartScheme U) → IsAffine (chartScheme V) → ∀ φ : V ⟶ U,
-    (P n).obj (op V) ≤ Submodule.span (chartRing s.site s.base s.containsBase s.space.1 s.space.2 V)
+    (P n).obj (op V) ≤
+        Submodule.span (chartRing s.site s.base s.containsBase s.space.obj s.space.property V)
       (chartRestrictLinear (s.algebra.piece n) φ ''
         ((P n).obj (op U) : Set ((s.algebra.piece n).val.obj (op U)))))
 
@@ -100,8 +101,8 @@ def gradedIdealOfCartesian : s.GradedIdeal where
   isQuasicoherent n :=
     isQuasicoherentOnSite_of_isCartesianOnAffineCharts _
       (isCartesianOnAffineCharts_sheafifySubmodule
-        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.1
-          s.space.2 _ (s.isQuasicoherent n))
+        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.obj
+          s.space.property _ (s.isQuasicoherent n))
         (P n) fun hU hV φ => hcart n hU hV φ)
 
 /-- The homogeneous pieces of `gradedIdealOfCartesian` are the closures of the `P_n`. -/
@@ -112,12 +113,12 @@ theorem gradedIdealOfCartesian_piece (n : ℤ) :
 
 /-- **Over an affine chart the sections of `gradedIdealOfCartesian` are those of `P_n`.** -/
 theorem gradedIdealOfCartesian_obj_of_isAffine (n : ℤ)
-    {U : SmallEtale s.site s.base s.containsBase s.space.1} (hU : IsAffine (chartScheme U)) :
+    {U : SmallEtale s.site s.base s.containsBase s.space.obj} (hU : IsAffine (chartScheme U)) :
     ((gradedIdealOfCartesian s P hmul_left hmul_right hcart).piece n).obj (op U) =
       (P n).obj (op U) :=
   sheafifySubmodule_obj_eq_of_isAffine
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.1
-      s.space.2 _ (s.isQuasicoherent n))
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite s.site s.base s.containsBase s.space.obj
+      s.space.property _ (s.isQuasicoherent n))
     (P n) (fun hU hV φ => hcart n hU hV φ) hU
 
 /-- **`gradedIdealOfCartesian` contains `P_n`** over every chart. -/
@@ -128,11 +129,11 @@ theorem le_gradedIdealOfCartesian (n : ℤ) :
 /-- **The sections of `gradedIdealOfCartesian` are the sections lying in `P_n` locally**: over any
 chart, those restricting into `P_n` along every arrow of some covering sieve. -/
 theorem mem_gradedIdealOfCartesian_iff (n : ℤ)
-    {V : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ}
+    {V : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ}
     {x : (s.algebra.piece n).val.obj V} :
     x ∈ ((gradedIdealOfCartesian s P hmul_left hmul_right hcart).piece n).obj V ↔
-      ∃ T : Sieve V.unop, T ∈ SmallEtale.topology s.site s.base s.containsBase s.space.1 V.unop ∧
-        ∀ ⦃W : SmallEtale s.site s.base s.containsBase s.space.1⦄ (f : W ⟶ V.unop), T f →
+      ∃ T : Sieve V.unop, T ∈ SmallEtale.topology s.site s.base s.containsBase s.space.obj V.unop ∧
+        ∀ ⦃W : SmallEtale s.site s.base s.containsBase s.space.obj⦄ (f : W ⟶ V.unop), T f →
           (s.algebra.piece n).val.map f.op x ∈ (P n).obj (op W) :=
   Stacks.SheafOfModules.mem_sheafifySubmodule_iff
 

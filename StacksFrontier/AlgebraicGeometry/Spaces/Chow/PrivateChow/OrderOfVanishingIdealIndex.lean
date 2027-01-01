@@ -83,7 +83,7 @@ theorem toNat_length_quotient_sub_toNat_length_quotient_eq_ordTotalFracInt (c : 
     · rintro ⟨x, hx, rfl⟩
       obtain ⟨y, hy⟩ := hcJ x hx
       exact ⟨y, (hJ' y).2 ⟨x, hx, hy⟩, (hrel x y).1 hy⟩
-  have h₁ := length_quotient_smul_eq_add_ord b.2 J'
+  have h₁ := length_quotient_smul_eq_add_ord b.property J'
   have h₂ := length_quotient_smul_eq_add_ord ha J
   rw [hsmul] at h₁
   obtain ⟨r, hrJ, hr⟩ := hJ
@@ -100,7 +100,7 @@ theorem toNat_length_quotient_sub_toNat_length_quotient_eq_ordTotalFracInt (c : 
     exact WithTop.add_ne_top.2 ⟨hJfin, hafin⟩
   have key : (Module.length R (R ⧸ J')).toNat + (Ring.ord R b).toNat =
       (Module.length R (R ⧸ J)).toNat + (Ring.ord R a).toNat := by
-    rw [← ENat.toNat_add (WithTop.add_ne_top.1 hsum).1 (Ring.ord_ne_top b.2),
+    rw [← ENat.toNat_add (WithTop.add_ne_top.1 hsum).1 (Ring.ord_ne_top b.property),
       ← ENat.toNat_add hJfin hafin, ← h₁, h₂]
   omega
 

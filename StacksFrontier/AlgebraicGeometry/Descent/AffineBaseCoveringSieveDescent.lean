@@ -164,7 +164,7 @@ theorem isEffectiveDescentAlongCoveringSieve_of_affineBase_of_isRegular
       (exists_isPullback_restrict_of_affineBase H f hX hY h hTmem hall)
   refine ⟨_, ⟨⟨⊥, isAffineOpen_bot _⟩⟩,
     ((BigFppfOver.toScheme B S hS).obj a).mk_affineOpens_le_size.trans_lt
-      (lt_of_lt_of_le a.left.property hreg.2),
+      (lt_of_lt_of_le a.left.property hreg.le_cof_ord),
     W, k, hk, hsurj⟩
 
 /-- **Affine-base reduction for effective descent along covering sieves, size-bounded

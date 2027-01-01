@@ -39,12 +39,12 @@ variable [LocallyOfFiniteType f] [QuasiCompact f]
 /-- The sum `∑_{x ∈ |X|, deg x ∣ n} deg x`, the number of points of `X` over the extension of
 degree `n` of `k` when `n ≥ 1`. -/
 def pointCountSum (n : ℕ) : ℕ :=
-  ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.1 ∣ n, residueDegree f x.1
+  ∑ x ∈ (closedPointsDegreeLE f n).filter fun x => residueDegree f x.val ∣ n, residueDegree f x.val
 
 /-- A closed point of degree at most `m` dividing `m` lies in the index set of `N m`. -/
 private theorem mem_filter_closedPointsDegreeLE {m : ℕ} {x : closedPoints X}
-    (hle : residueDegree f x.1 ≤ m) (hdvd : residueDegree f x.1 ∣ m) :
-    x ∈ (closedPointsDegreeLE f m).filter fun x => residueDegree f x.1 ∣ m := by
+    (hle : residueDegree f x.val ≤ m) (hdvd : residueDegree f x.val ∣ m) :
+    x ∈ (closedPointsDegreeLE f m).filter fun x => residueDegree f x.val ∣ m := by
   rw [Finset.mem_filter, closedPointsDegreeLE, Set.Finite.mem_toFinset]
   exact ⟨hle, hdvd⟩
 
@@ -96,18 +96,19 @@ theorem exists_lt_pointCountSum (C : ℕ) : ∃ m : ℕ, m ≠ 0 ∧ C < pointCo
     rw [Set.infinite_univ_iff]
     exact (infinite_closedPoints_of_isCurve f).to_subtype
   obtain ⟨T, hT⟩ := hinf.exists_subset_card_eq (C + 1)
-  set m := ∏ x ∈ T, residueDegree f x.1 with hm
-  have hpos : ∀ x : closedPoints X, 0 < residueDegree f x.1 := fun x =>
-    residueDegree_pos f x.1 x.2
+  set m := ∏ x ∈ T, residueDegree f x.val with hm
+  have hpos : ∀ x : closedPoints X, 0 < residueDegree f x.val := fun x =>
+    residueDegree_pos f x.val x.property
   have hm0 : m ≠ 0 := Finset.prod_ne_zero_iff.2 fun x _ => (hpos x).ne'
   refine ⟨m, hm0, ?_⟩
-  have hdvd : ∀ x ∈ T, residueDegree f x.1 ∣ m := fun x hx => Finset.dvd_prod_of_mem _ hx
-  have hsub : T ⊆ (closedPointsDegreeLE f m).filter fun x => residueDegree f x.1 ∣ m := fun x hx =>
+  have hdvd : ∀ x ∈ T, residueDegree f x.val ∣ m := fun x hx => Finset.dvd_prod_of_mem _ hx
+  have hsub : T ⊆ (closedPointsDegreeLE f
+      m).filter fun x => residueDegree f x.val ∣ m := fun x hx =>
     mem_filter_closedPointsDegreeLE f (Nat.le_of_dvd (Nat.pos_of_ne_zero hm0) (hdvd x hx))
       (hdvd x hx)
   calc C < C + 1 := Nat.lt_succ_self C
     _ = ∑ x ∈ T, 1 := by rw [Finset.sum_const, smul_eq_mul, mul_one, hT.2]
-    _ ≤ ∑ x ∈ T, residueDegree f x.1 := Finset.sum_le_sum fun x _ => hpos x
+    _ ≤ ∑ x ∈ T, residueDegree f x.val := Finset.sum_le_sum fun x _ => hpos x
     _ ≤ pointCountSum f m := Finset.sum_le_sum_of_subset hsub
 
 end Stacks.EtaleCohomology

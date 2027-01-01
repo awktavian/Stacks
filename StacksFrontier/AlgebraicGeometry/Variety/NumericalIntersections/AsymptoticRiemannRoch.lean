@@ -153,7 +153,7 @@ private theorem sumSubst_eval (d : ℕ) (p : Polynomial ℚ) (hp : p.natDegree <
   exact Finset.sum_congr rfl fun j _ => by simp
 
 private theorem sumSubst_coeff (d : ℕ) (p : Polynomial ℚ) :
-    MvPolynomial.coeff (Finsupp.equivFunOnFinite.symm fun _ : Fin d => 1) (sumSubst d p) =
+    (sumSubst d p).coeff (Finsupp.equivFunOnFinite.symm fun _ : Fin d => 1) =
       (d.factorial : ℚ) * p.coeff d := by
   classical
   set m : Fin d →₀ ℕ := Finsupp.equivFunOnFinite.symm fun _ : Fin d => 1 with hmdef
@@ -180,41 +180,41 @@ An isomorphism `M ≅ N` makes the two tensoring autoequivalences `- ⊗ M` and 
 isomorphic, and `Stacks.Equivalence.powIntertwineObj` carries that to every integer iterate,
 the negative ones through the quasi-inverses. -/
 private noncomputable def tensorPowerIsoOfIso {X : Scheme.{u}} (M N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] (e : M ≅ N) (m : ℤ) :
-    tensorPower X.presheaf X.ringCatSheaf.2 M m ≅
-      tensorPower X.presheaf X.ringCatSheaf.2 N m :=
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] (e : M ≅ N) (m : ℤ) :
+    tensorPower X.presheaf X.ringCatSheaf.property M m ≅
+      tensorPower X.presheaf X.ringCatSheaf.property N m :=
   Stacks.Equivalence.powIntertwineObj
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).flip.obj M).asEquivalence
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).flip.obj M).asEquivalence
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).flip.obj N).asEquivalence (𝟭 _)
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).flip.obj N).asEquivalence (𝟭 _)
     (fun A => ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
         ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
-          (forget₂ CommRingCat RingCat) X.ringCatSheaf.2⟩).obj A).mapIso e) m
+          (forget₂ CommRingCat RingCat) X.ringCatSheaf.property⟩).obj A).mapIso e) m
     (SheafOfModules.unit _)
 
 /-- The fold over a list of indices of a constant family of invertible modules, started at a
 tensor power, is the tensor power with the exponents added on. -/
 private noncomputable def twistListTensorPowerIso {X : Scheme.{u}} {r : ℕ}
     (M : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M i)]
-    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M i)]
+    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (e : ∀ i, M i ≅ N) (n : Fin r → ℤ) :
     ∀ (l : List (Fin r)) (m : ℤ),
-      twistList M n l (tensorPower X.presheaf X.ringCatSheaf.2 N m) ≅
-        tensorPower X.presheaf X.ringCatSheaf.2 N (l.foldl (fun z i => z + n i) m) := by
+      twistList M n l (tensorPower X.presheaf X.ringCatSheaf.property N m) ≅
+        tensorPower X.presheaf X.ringCatSheaf.property N (l.foldl (fun z i => z + n i) m) := by
   intro l
   induction l with
   | nil => exact fun m => Iso.refl _
   | cons i t ih =>
       exact fun m =>
         twistListIso M n t
-            (tensorProductIso X.presheaf X.ringCatSheaf.2 (Iso.refl _)
+            (tensorProductIso X.presheaf X.ringCatSheaf.property (Iso.refl _)
                 (tensorPowerIsoOfIso (M i) N (e i) (n i)) ≪≫
-              (tensorPowerCoherence X.presheaf X.ringCatSheaf.2 N).mulIso m (n i)) ≪≫
+              (tensorPowerCoherence X.presheaf X.ringCatSheaf.property N).mulIso m (n i)) ≪≫
           ih (m + n i)
 
 private theorem finRange_foldl_add {r : ℕ} (n : Fin r → ℤ) (z : ℤ) :
@@ -231,32 +231,32 @@ private theorem finRange_foldl_add {r : ℕ} (n : Fin r → ℤ) (z : ℤ) :
 isomorphic to `N`. -/
 private noncomputable def twistedSheafUnitIsoTensorPower {X : Scheme.{u}} {r : ℕ}
     (M : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M i)]
-    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M i)]
+    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (e : ∀ i, M i ≅ N) (n : Fin r → ℤ) :
     twistedSheaf (SheafOfModules.unit X.ringCatSheaf) M n ≅
-      tensorPower X.presheaf X.ringCatSheaf.2 N (∑ i, n i) :=
+      tensorPower X.presheaf X.ringCatSheaf.property N (∑ i, n i) :=
   have hunit : (SheafOfModules.unit X.ringCatSheaf : X.Modules) =
-      tensorPower X.presheaf X.ringCatSheaf.2 N 0 := rfl
+      tensorPower X.presheaf X.ringCatSheaf.property N 0 := rfl
   have hfold : (List.finRange r).foldl (fun z i => z + n i) 0 = ∑ i, n i := by
     rw [finRange_foldl_add]; ring
   twistListIso M n (List.finRange r) (eqToIso hunit) ≪≫
     twistListTensorPowerIso M N e n (List.finRange r) 0 ≪≫
-    eqToIso (congrArg (tensorPower X.presheaf X.ringCatSheaf.2 N) hfold)
+    eqToIso (congrArg (tensorPower X.presheaf X.ringCatSheaf.property N) hfold)
 
 /-- The Euler characteristic of a twist of the structure sheaf by a constant family is that of the
 corresponding tensor power. -/
 private theorem eulerCharacteristic_twistedSheaf_unit {k : Type u} [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ} (M : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (M i)]
-    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (M i)]
+    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
     (e : ∀ i, M i ≅ N) (n : Fin r → ℤ)
     [(twistedSheaf (SheafOfModules.unit X.ringCatSheaf) M n).IsCoherent] :
     eulerCharacteristic k f (twistedSheaf (SheafOfModules.unit X.ringCatSheaf) M n) =
-      @eulerCharacteristic k _ X f _ (tensorPower X.presheaf X.ringCatSheaf.2 N (∑ i, n i))
+      @eulerCharacteristic k _ X f _ (tensorPower X.presheaf X.ringCatSheaf.property N (∑ i, n i))
         (SheafOfModules.isCoherent_of_isInvertible k f _) :=
   have := SheafOfModules.isCoherent_of_isInvertible k f
-    (tensorPower X.presheaf X.ringCatSheaf.2 N (∑ i, n i))
+    (tensorPower X.presheaf X.ringCatSheaf.property N (∑ i, n i))
   eulerCharacteristic_eq_of_iso k f (twistedSheafUnitIsoTensorPower M N e n)
 
 /-! ### Tag 0BJ8 -/
@@ -265,7 +265,7 @@ section
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
   (d : ℕ) (hdim : topologicalKrullDim X = (d : WithBot ℕ∞)) (L : X.Modules)
-  [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+  [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
   (hL : Scheme.Modules.IsAmple X L)
 
 include hdim hL in
@@ -291,13 +291,13 @@ of the scheme.  This is [Stacks, Tag 0BEM] in one variable, read through
 private theorem exists_eulerPolynomial_tensorPower :
     ∃ p : Polynomial ℚ, p.degree ≤ (d : WithBot ℕ) ∧
       ∀ m : ℤ, p.eval (m : ℚ) =
-        ((@eulerCharacteristic k _ X f _ (tensorPower X.presheaf X.ringCatSheaf.2 L m)
+        ((@eulerCharacteristic k _ X f _ (tensorPower X.presheaf X.ringCatSheaf.property L m)
           (SheafOfModules.isCoherent_of_isInvertible k f
-            (tensorPower X.presheaf X.ringCatSheaf.2 L m)) : ℤ) : ℚ) := by
+            (tensorPower X.presheaf X.ringCatSheaf.property L m)) : ℤ) : ℚ) := by
   classical
   have hunit : (SheafOfModules.unit X.ringCatSheaf : X.Modules).IsCoherent :=
     Stacks.AlgebraicGeometry.CurveEulerBridge.isCoherent_unit k f
-  have : ∀ _ : Fin 1, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  have : ∀ _ : Fin 1, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     fun _ => inferInstance
   obtain ⟨q, hqdeg, hqeval⟩ := exists_eulerPolynomial_twistedSheaf_of_isProper k f
     (fun _ : Fin 1 => L) (SheafOfModules.unit X.ringCatSheaf) hunit
@@ -331,7 +331,7 @@ private theorem exists_eulerPolynomial_tensorPower :
     have : (twistedSheaf (SheafOfModules.unit X.ringCatSheaf) (fun _ : Fin 1 => L)
         (fun _ => m)).IsCoherent := twistedSheaf_isCoherent _ _ _
     have := SheafOfModules.isCoherent_of_isInvertible k f
-      (tensorPower X.presheaf X.ringCatSheaf.2 L m)
+      (tensorPower X.presheaf X.ringCatSheaf.property L m)
     have h := eulerCharacteristic_twistedSheaf_unit (k := k) f (fun _ : Fin 1 => L) L
       (fun _ => Iso.refl L) (fun _ => m)
     simp only [Finset.univ_unique, Finset.sum_singleton] at h
@@ -345,13 +345,13 @@ characteristics as its values and has total degree at most `d`, so [Stacks, Tag 
 private theorem selfIntersectionNumber_eq_factorial_mul_coeff (p : Polynomial ℚ)
     (hp : p.degree ≤ (d : WithBot ℕ))
     (hpeval : ∀ m : ℤ, p.eval (m : ℚ) =
-      ((@eulerCharacteristic k _ X f _ (tensorPower X.presheaf X.ringCatSheaf.2 L m)
+      ((@eulerCharacteristic k _ X f _ (tensorPower X.presheaf X.ringCatSheaf.property L m)
         (SheafOfModules.isCoherent_of_isInvertible k f
-          (tensorPower X.presheaf X.ringCatSheaf.2 L m)) : ℤ) : ℚ)) :
+          (tensorPower X.presheaf X.ringCatSheaf.property L m)) : ℤ) : ℚ)) :
     ((selfIntersectionNumber k f (𝟙 X) d hdim.le L : ℤ) : ℚ) =
       (d.factorial : ℚ) * p.coeff d := by
   classical
-  have : ∀ _ : Fin d, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+  have : ∀ _ : Fin d, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
     fun _ => inferInstance
   have hnat : p.natDegree < d + 1 :=
     Nat.lt_succ_of_le (Polynomial.natDegree_le_iff_degree_le.2 hp)
@@ -383,7 +383,7 @@ public theorem exists_degree_lt_eventually_finrank_globalSections_eq :
     ∃ P : Polynomial ℚ, P.degree < (d : WithBot ℕ) ∧
       ∀ᶠ n : ℕ in atTop,
         (Module.finrank k (globalSectionsOverField k f
-            (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) : ℚ) =
+            (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) : ℚ) =
           (degreeWithRespectTo k f (𝟙 X) d hdim L hL : ℚ) / (d.factorial : ℚ) * (n : ℚ) ^ d +
             P.eval (n : ℚ) := by
   classical
@@ -417,7 +417,7 @@ public theorem exists_degree_lt_eventually_finrank_globalSections_eq :
     refine ⟨N, fun n hn => ?_⟩
     have hvan : ∀ r : ℕ, 0 < r →
         IsZero (cohomologyOverField k f
-          (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ)) r) := by
+          (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ)) r) := by
       intro r hr
       have h := hN n r hn hr
       have hiso : ((((Stacks.SheafOfModules.Tensor.sheafTensor
@@ -425,22 +425,23 @@ public theorem exists_degree_lt_eventually_finrank_globalSections_eq :
             ((SheafOfModules.unit X.ringCatSheaf))).obj
             ((tensorPower X.toRingedSpace.presheaf (structureSheafRing X.toRingedSpace).property L
             (n : ℤ)))) : X.Modules) ≅
-          tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ) :=
-        Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor X.presheaf X.ringCatSheaf.2 _
+          tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ) :=
+        Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor X.presheaf
+          X.ringCatSheaf.property _
       have h2 : IsZero (((SheafOfModules.evaluation X.ringCatSheaf
           (op (⊤ : X.Opens))).rightDerived r).obj
-            (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) :=
+            (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) :=
         IsZero.of_iso h (((SheafOfModules.evaluation X.ringCatSheaf
           (op (⊤ : X.Opens))).rightDerived r).mapIso hiso.symm)
       exact (ModuleCat.restrictScalars
         ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ ⊤ (by simp)).hom).map_isZero h2
     have := SheafOfModules.isCoherent_of_isInvertible k f
-      (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))
+      (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))
     have hchi : (@eulerCharacteristic k _ X f _
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))
+        (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))
         (SheafOfModules.isCoherent_of_isInvertible k f _) : ℤ) =
         (Module.finrank k (cohomologyOverField k f
-          (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ)) 0) : ℤ) :=
+          (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ)) 0) : ℤ) :=
       finsum_alternating_finrank_cohomologyOverField_eq_finrank_zero k f _ hvan
     have hsplit : p.eval (n : ℚ) =
         (degreeWithRespectTo k f (𝟙 X) d hdim L hL : ℚ) / (d.factorial : ℚ) * (n : ℚ) ^ d +
@@ -448,7 +449,7 @@ public theorem exists_degree_lt_eventually_finrank_globalSections_eq :
       rw [← hlead]
       simp
     have hgoal : (Module.finrank k (globalSectionsOverField k f
-        (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) : ℚ) = p.eval (n : ℚ) := by
+        (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) : ℚ) = p.eval (n : ℚ) := by
       have h := hpeval (n : ℤ)
       rw [Int.cast_natCast, hchi] at h
       rw [h]
@@ -468,7 +469,7 @@ public theorem asymptotic_riemann_roch :
       ∃ P : Polynomial ℚ, P.degree < (d : WithBot ℕ) ∧
         ∀ᶠ n : ℕ in atTop,
           (Module.finrank k (globalSectionsOverField k f
-              (tensorPower X.presheaf X.ringCatSheaf.2 L (n : ℤ))) : ℚ) =
+              (tensorPower X.presheaf X.ringCatSheaf.property L (n : ℤ))) : ℚ) =
             (degreeWithRespectTo k f (𝟙 X) d hdim L hL : ℚ) / (d.factorial : ℚ) * (n : ℚ) ^ d +
               P.eval (n : ℚ) :=
   ⟨degreeWithRespectTo_div_factorial_pos k f d hdim L hL,

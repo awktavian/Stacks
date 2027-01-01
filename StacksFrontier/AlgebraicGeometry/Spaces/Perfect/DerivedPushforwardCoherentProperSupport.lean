@@ -50,6 +50,17 @@ Here `Rf_*` is `Stacks.DerivedFunctor.totalRightDerived` of
 * [Stacks Project, Tag 073G](https://stacks.math.columbia.edu/tag/073G)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_containsZero
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderCokernels
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderExtensions
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderKernels
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits DerivedCategoryB
@@ -60,8 +71,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
 attribute [local instance] isGrothendieckAbelian_modules
@@ -71,8 +80,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The coherent modules on an algebraic space form a weak Serre subcategory: they contain zero
 and are closed under isomorphisms, kernels, cokernels (Stacks 07UC, through Stacks 01BY) and
 extensions (Stacks 07UC). -/
-instance isCoherent_isWeakSerreClass (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
+theorem isCoherent_isWeakSerreClass (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hF : IsAlgebraicSpace B S hS F) : (isCoherent.{u, u} B S hS F hF).IsWeakSerreClass where
+
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isWeakSerreClass
 
 /-- The coherent modules on an algebraic space form a weak Serre subcategory in the sense of
 Stacks 02MO. -/
@@ -87,62 +98,69 @@ direct image of a coherent module with proper support, placed in degree zero, li
 `D^b_{Coh}(𝒪_Y)`. -/
 theorem derivedCategoryBBounded_derivedModulePushforward_single (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
-    (hsupp : HasProperSupport B S hS X.2 Y.2 f.hom hf ((SheafOfModules.toSheaf _).obj F)) :
-    derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.1 Y.2)
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
+    (hsupp : HasProperSupport B S hS X.property Y.property f.hom hf
+        ((SheafOfModules.toSheaf _).obj F)) :
+    derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.obj Y.property)
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F)) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F)) := by
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   obtain ⟨N, hN⟩ := exists_isZero_higherDirectImage_of_hasProperSupport B S hS f hf hY hYqc F hF
     hsupp
   have hneg : ∀ n : ℤ, n < 0 → IsZero ((DerivedCategory.homologyFunctor _ n).obj
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj F))) :=
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj F))) :=
     fun n hn => isZero_homology_derivedModulePushforward_single B S hS f F n hn
   refine ⟨⟨⟨0, hneg⟩, ⟨N, fun n hn => ?_⟩⟩, fun n => ?_⟩
   · exact IsZero.of_iso (hN n.toNat (by omega))
       (homologyDerivedModulePushforwardSingleIso B S hS f F 0 n n.toNat (by omega))
   · by_cases hn : n < 0
     · exact IsCoherent.of_isZero B S hS _ _ (hneg n hn)
-    · exact isCoherent_of_iso B S hS Y.2
+    · exact isCoherent_of_iso B S hS Y.property
         (homologyDerivedModulePushforwardSingleIso B S hS f F 0 n n.toNat (by omega)).symm
         (isCoherent_higherDirectImage_of_hasProperSupport B S hS f hf hY F hF hsupp n.toNat)
 
 /-- The objects of `D(𝒪_X)` whose derived direct image lies in `D^b_{Coh}(𝒪_Y)`. -/
 abbrev derivedPushforwardBoundedCoherent (f : X ⟶ Y) :
-    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :=
-  (derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.1 Y.2)).inverseImage
+    ObjectProperty (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :=
+  (derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.obj Y.property)).inverseImage
     (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f))
 
 /-- The objects whose derived direct image lies in `D^b_{Coh}(𝒪_Y)` are closed under
 isomorphisms. -/
-instance (f : X ⟶ Y) :
+theorem isClosedUnderIsomorphisms_derivedPushforwardBoundedCoherent (f : X ⟶ Y) :
     (derivedPushforwardBoundedCoherent B S hS f).IsClosedUnderIsomorphisms := by
   have := derivedCategoryBBounded_isClosedUnderIsomorphisms _
-    (isWeakSerre_isCoherent B S hS Y.1 Y.2)
+    (isWeakSerre_isCoherent B S hS Y.obj Y.property)
   infer_instance
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderIsomorphisms_derivedPushforwardBoundedCoherent
 
 /-- The objects whose derived direct image lies in `D^b_{Coh}(𝒪_Y)` are stable under shifts. -/
 instance (f : X ⟶ Y) :
     (derivedPushforwardBoundedCoherent B S hS f).IsStableUnderShift ℤ := by
-  have := derivedCategoryBBounded_isStableUnderShift _ (isWeakSerre_isCoherent B S hS Y.1 Y.2)
+  have := derivedCategoryBBounded_isStableUnderShift _ (isWeakSerre_isCoherent B S hS Y.obj
+      Y.property)
   refine ⟨fun a ↦ ⟨fun K hK ↦ ?_⟩⟩
   exact (derivedCategoryBBounded_isClosedUnderIsomorphisms _
-    (isWeakSerre_isCoherent B S hS Y.1 Y.2)).of_iso
+    (isWeakSerre_isCoherent B S hS Y.obj Y.property)).of_iso
     (((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).commShiftIso a).app
-      K).symm ((derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.1 Y.2)).le_shift a _ hK)
+      K).symm ((derivedCategoryBBounded
+          (isCoherent.{u, u} B S hS Y.obj Y.property)).le_shift a _ hK)
 
 /-- The objects whose derived direct image lies in `D^b_{Coh}(𝒪_Y)` are closed under
 extensions by distinguished triangles. -/
 instance (f : X ⟶ Y) :
     (derivedPushforwardBoundedCoherent B S hS f).IsTriangulatedClosed₂ := by
   have := derivedCategoryBBounded_isClosedUnderIsomorphisms _
-    (isWeakSerre_isCoherent B S hS Y.1 Y.2)
-  have := derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isCoherent B S hS Y.1 Y.2)
+    (isWeakSerre_isCoherent B S hS Y.obj Y.property)
+  have := derivedCategoryBBounded_isTriangulated _ (isWeakSerre_isCoherent B S hS Y.obj Y.property)
   refine ObjectProperty.IsTriangulatedClosed₂.mk' (fun T hT h₁ h₃ ↦ ?_)
-  exact (derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.1 Y.2)).ext_of_isTriangulatedClosed₂
+  exact (derivedCategoryBBounded
+      (isCoherent.{u, u} B S hS Y.obj Y.property)).ext_of_isTriangulatedClosed₂
     ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).mapTriangle.obj T)
     ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).map_distinguished
       T hT) h₁ h₃
@@ -153,13 +171,13 @@ of finite type, with `Y` Noetherian.  Let `E ∈ D^b_{Coh}(𝒪_X)` be such that
 @[stacks 08GK]
 theorem derivedCategoryBBounded_derivedModulePushforward_of_hasProperSupport
     (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : derivedCategoryBBounded (isCoherent.{u, u} B S hS X.1 X.2) E)
-    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.2 Y.2 f.hom hf
+    (hY : IsNoetherian B S hS hTop Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : derivedCategoryBBounded (isCoherent.{u, u} B S hS X.obj X.property) E)
+    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.property Y.property f.hom hf
       ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))) :
-    derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.1 Y.2)
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))) :
+    derivedCategoryBBounded (isCoherent.{u, u} B S hS Y.obj Y.property)
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) := by
   obtain ⟨⟨a, ha⟩, ⟨b, hb⟩⟩ := hE.1
   have hGE : E.IsGE a := (DerivedCategory.isGE_iff E a).2 ha
@@ -181,16 +199,16 @@ statement fails (the open immersion of one chart P^1 into the projective line wi
 over a field, with E = O_X), and Y is what the source's proof, through 08GK, uses"]
 theorem derivedCategoryBPlus_derivedModulePushforward_of_hasProperSupport
     (hTop : B.Contains (⊤_ Scheme.{u})) (f : X ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (hY : IsNoetherian B S hS hTop Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : derivedCategoryBPlus (isCoherent.{u, u} B S hS X.1 X.2) E)
-    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.2 Y.2 f.hom hf
+    (hY : IsNoetherian B S hS hTop Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : derivedCategoryBPlus (isCoherent.{u, u} B S hS X.obj X.property) E)
+    (hsupp : ∀ i : ℤ, HasProperSupport B S hS X.property Y.property f.hom hf
       ((SheafOfModules.toSheaf _).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj E))) :
-    derivedCategoryBPlus (isCoherent.{u, u} B S hS Y.1 Y.2)
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj E))) :
+    derivedCategoryBPlus (isCoherent.{u, u} B S hS Y.obj Y.property)
       ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj E) := by
   obtain ⟨a, ha⟩ := hE.1
-  refine derivedCategoryBPlus_map_obj_of_isGE _ _ (isWeakSerre_isCoherent B S hS Y.1 Y.2)
+  refine derivedCategoryBPlus_map_obj_of_isGE _ _ (isWeakSerre_isCoherent B S hS Y.obj Y.property)
     (fun L m hL => isGE_derivedModulePushforward_obj B S hS f L m hL) E a
     ((DerivedCategory.isGE_iff E a).2 ha) fun q => ?_
   have h := derivedCategoryBBounded_derivedModulePushforward_single B S hS f hf hY.2.2 hY.1 _

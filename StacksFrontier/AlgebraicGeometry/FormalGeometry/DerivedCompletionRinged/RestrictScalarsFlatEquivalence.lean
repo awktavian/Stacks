@@ -60,6 +60,9 @@ an isomorphism `𝒪/ℐ ≅ (𝒪 ⊗_𝒪 𝒪')/(ℐ ⊗_𝒪 𝒪')` compati
 * [Stacks Project, Tag 08J9](https://stacks.math.columbia.edu/tag/08J9)
 -/
 
+attribute [local instance]
+  Stacks.SheafOfModules.DerivedRestrictScalars.preservesFiniteColimits_overFunctor_ringedSite
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

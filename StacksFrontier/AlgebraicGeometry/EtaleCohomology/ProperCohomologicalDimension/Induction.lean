@@ -47,6 +47,10 @@ abelian sheaf `G` on `X_étale`, `H^q(X, G) = 0` for `q > 2N`. The proper base c
 * [Stacks Project, Tag 03SC](https://stacks.math.columbia.edu/tag/03SC)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace
@@ -326,8 +330,8 @@ private theorem exists_finset_closeds_isIrreducible_sup_eq_top (X : Type*) [Topo
   obtain ⟨S, hSfin, hScl, hSirr, hSU⟩ :=
     NoetherianSpace.exists_finite_set_isClosed_irreducible (isClosed_univ (X := X))
   let T : Finset (Closeds X) :=
-    hSfin.toFinset.attach.image fun t ↦ ⟨t.1, hScl t.1 (hSfin.mem_toFinset.1 t.2)⟩
-  refine ⟨T, Finset.forall_mem_image.2 fun t _ ↦ hSirr t.1 (hSfin.mem_toFinset.1 t.2),
+    hSfin.toFinset.attach.image fun t ↦ ⟨t.val, hScl t.val (hSfin.mem_toFinset.1 t.property)⟩
+  refine ⟨T, Finset.forall_mem_image.2 fun t _ ↦ hSirr t.val (hSfin.mem_toFinset.1 t.property),
     top_unique fun x _ ↦ ?_⟩
   obtain ⟨t, htS, hxt⟩ := Set.mem_sUnion.1 (hSU ▸ Set.mem_univ x : x ∈ ⋃₀ S)
   exact Finset.le_sup (f := id) (s := T)
@@ -385,7 +389,8 @@ private theorem subsingleton_sheafH_subscheme_sup_of_induction
     refine isIso_of_isClosedImmersion_of_surjective _ ?_
     rw [← Set.range_eq_univ, Scheme.Pullback.range_snd]
     exact Set.eq_univ_of_forall fun y ↦ (mem_range_iff_of_comp_subschemeι C iC hiC _).2
-      ((hcover _).resolve_right fun h ↦ y.2 ((mem_range_iff_of_comp_subschemeι A iA hiA _).2 h))
+      ((hcover _).resolve_right fun h ↦
+          y.property ((mem_range_iff_of_comp_subschemeι A iA hiA _).2 h))
   have : IsProper (IC.subschemeι ≫ π) := inferInstance
   have : AlgebraicGeometry.IsNoetherian IC.subscheme :=
     isNoetherian_of_isProper_over_field (IC.subschemeι ≫ π)

@@ -159,7 +159,7 @@ def Site.cechMap {X : C} {𝒰 : PreZeroHypercover.{u} X} (h : 𝒮.IsCov 𝒰)
 /-- The `i`-th component of `cechMap h G s` is the restriction `s|_{U_i}`. -/
 theorem Site.cechMap_coe {X : C} {𝒰 : PreZeroHypercover.{u} X} (h : 𝒮.IsCov 𝒰)
     (G : Cᵒᵖ ⥤ Type u) (s : G.obj (op X)) (i : 𝒰.I₀) :
-    (𝒮.cechMap h G s).1 i = G.map (𝒰.f i).op s :=
+    (𝒮.cechMap h G s).val i = G.map (𝒰.f i).op s :=
   rfl
 
 /-- A presheaf `G` satisfies the **Čech sheaf condition for the covering family `𝒰`** iff the
@@ -421,17 +421,17 @@ theorem Site.cechMap_surjective_colimit
   set G : β.ToType ⥤ (Cᵒᵖ ⥤ Type u) := F ⋙ 𝒮.sheafInclusion
   intro s
   obtain ⟨γ₀, a, ha⟩ :=
-    PointwiseColimit.exists_stage_lift G (hβ 𝒰 h) (fun i => op (𝒰.X i)) s.1
+    PointwiseColimit.exists_stage_lift G (hβ 𝒰 h) (fun i => op (𝒰.X i)) s.val
   obtain ⟨γ, f, hf⟩ := PointwiseColimit.exists_stage_map_eq_of_restrict G
     (cardinal_prod_lt_cof hcof (hβ 𝒰 h)) (V := fun p => op (𝒮.fiberObj h p.1 p.2))
     (fun p => (𝒮.fiberFst h p.1 p.2).op) (fun p => (𝒮.fiberSnd h p.1 p.2).op)
     (fun p => a p.1) (fun p => a p.2) fun p => by
       rw [ha p.1, ha p.2]
-      exact s.2 p.1 p.2
-  obtain ⟨b₀, hb₀⟩ := ((F.obj γ).2 𝒰 h).2
+      exact s.property p.1 p.2
+  obtain ⟨b₀, hb₀⟩ := ((F.obj γ).property 𝒰 h).2
     ⟨fun i => (G.map f).app (op (𝒰.X i)) (a i), fun i j => hf (i, j)⟩
   have hb₀i : ∀ i, (G.obj γ).map (𝒰.f i).op b₀ = (G.map f).app (op (𝒰.X i)) (a i) :=
-    fun i => congrArg (fun z => z.1 i) hb₀
+    fun i => congrArg (fun z => z.val i) hb₀
   refine ⟨(colimit.ι G γ).app (op X) b₀, Subtype.ext (funext fun i => ?_)⟩
   rw [Site.cechMap_coe, ← NatTrans.naturality_apply (colimit.ι G γ) (𝒰.f i).op b₀, hb₀i i,
     PointwiseColimit.ι_app_map_app]
@@ -454,9 +454,9 @@ theorem Site.cechMap_injective_colimit
   rw [← hp, ← hq] at hxy ⊢
   obtain ⟨γ, f, hf⟩ := PointwiseColimit.exists_stage_map_eq_of_restrict G (hβ 𝒰 h)
     (V := fun i => op (𝒰.X i)) (fun i => (𝒰.f i).op) (fun i => (𝒰.f i).op)
-    (fun _ => p₀) (fun _ => q₀) fun i => congrArg (fun z => z.1 i) hxy
+    (fun _ => p₀) (fun _ => q₀) fun i => congrArg (fun z => z.val i) hxy
   have hpq : (G.map f).app (op X) p₀ = (G.map f).app (op X) q₀ :=
-    ((F.obj γ).2 𝒰 h).1 (Subtype.ext (funext hf))
+    ((F.obj γ).property 𝒰 h).1 (Subtype.ext (funext hf))
   rw [← PointwiseColimit.ι_app_map_app G f _ p₀, ← PointwiseColimit.ι_app_map_app G f _ q₀, hpq]
 
 /-- **Lemma A (Stacks 0GS0, heart of the proof).** Under the large-cofinality hypothesis, the

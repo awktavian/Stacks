@@ -46,9 +46,10 @@ universe u
 namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS Y'.1)
+  {Y' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS Y'.obj)
 
-variable {Z} {X : AlgebraicSpaces B S hS} (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S
+variable {Z} {X : AlgebraicSpaces B S hS} (f : X ⟶
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S
     hS))
 
 /-- **A flat deformation of `f : X ⟶ Y` over `Y'`**: a flat morphism `f' : X' ⟶ Y'` of algebraic
@@ -184,7 +185,7 @@ abbrev Classes := Quotient (setoid f)
 
 /-! ### The extension problem -/
 
-variable (hZ : IsFirstOrderThickening B S hS Y' Z.1)
+variable (hZ : IsFirstOrderThickening B S hS Y' Z.val)
 
 include hZ in
 /-- The extension `0 → 𝒞_{Y/Y'} → t⁻¹𝒪_{Y'} → 𝒪_Y → 0` of the thickening `Y ⊂ Y'`. -/
@@ -193,7 +194,7 @@ abbrev baseExtension :=
 
 variable (f) in
 /-- `f^*𝒞_{Y/Y'}`, the prescribed module of the problem. -/
-abbrev pulledBackConormal : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev pulledBackConormal : Modules.{u, u} B S hS X.obj X.property :=
   (modulePullback B S hS f).obj (conormalModule B S hS Y' Z)
 
 variable (f) in
@@ -205,9 +206,10 @@ of scalars along `f^♯ : f⁻¹𝒪_Y ⟶ 𝒪_X`. This is the diagram displaye
 [Stacks Project, Tag 0D17]. -/
 def problem :
     Deformation.ToposThickening.RingedToposExtensionProblem (smallEtaleRingedTopos B S hS X)
-      (smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :=
+      (smallEtaleRingedTopos B S hS (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :=
   Deformation.ToposThickening.RingedToposExtensionProblem.ofBaseAlgebraExtension
-    (X := smallEtaleRingedTopos B S hS X) (D := smallEtaleRingedTopos B S hS (⟨Z.1.toFunctor, Z.2.1⟩
+    (X := smallEtaleRingedTopos B S hS X) (D :=
+        smallEtaleRingedTopos B S hS (⟨Z.val.toFunctor, Z.property.1⟩
         : AlgebraicSpaces B S hS))
     (smallEtaleRingedToposHom B S hS f) (baseExtension hZ)
     (pulledBackConormal f) ((extendScalarsFSharpAdjunction B S hS f).unit.app _)

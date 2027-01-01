@@ -44,7 +44,8 @@ Stacks tag 063I, so `i` is regular everywhere and `j` is regular at each point o
 * `Stacks.AlgebraicGeometry.RegularIdealSheaf.isRegularImmersion_of_perfect`: **Stacks tag 09RK**
   for `i`.
 * `Stacks.AlgebraicGeometry.RegularIdealSheaf.exists_opens_isRegularImmersion_comp_of_perfect`:
-  **Stacks tag 09RK** for `j`, in the neighbourhood form.
+  **Stacks tag 09RK** for `j`, corrected (a Stacks erratum): `j` is a regular immersion on an
+  open neighbourhood of the image of `i`.
 
 ## Implementation notes
 
@@ -259,10 +260,10 @@ private theorem exists_affineOpen_isGeneratedByOn_isRegular {Z W : Scheme.{u}} (
     [IsClosedImmersion m] [IsLocallyNoetherian W] (z : Z)
     (h : ∃ rs : List (W.presheaf.stalk (m.base z)), IsRegular (W.presheaf.stalk (m.base z)) rs ∧
       Ideal.ofList rs = RingHom.ker (m.stalkMap z).hom) :
-    ∃ (U : W.affineOpens) (_ : m.base z ∈ (U.1 : Set W)) (r : ℕ) (g : Fin r → Γ(W, U.1)),
+    ∃ (U : W.affineOpens) (_ : m.base z ∈ (U.val : Set W)) (r : ℕ) (g : Fin r → Γ(W, U.val)),
       IsGeneratedByOn W.toRingedSpace
-          (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom m) U.1 g ∧
-        IsRegular Γ(W, U.1) (List.ofFn g) := by
+          (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom m) U.val g ∧
+        IsRegular Γ(W, U.val) (List.ofFn g) := by
   obtain ⟨rs, hreg, hspan⟩ := h
   have hz : m.base z ∈ m.ker.support := m.range_subset_ker_support ⟨z, rfl⟩
   have hget : List.ofFn rs.get = rs := List.ofFn_get rs
@@ -273,7 +274,7 @@ private theorem exists_affineOpen_isGeneratedByOn_isRegular {Z W : Scheme.{u}} (
   obtain ⟨U, hzU, r, g, hgen, hregU⟩ := exists_affineOpen_span_eq_ideal_isRegular
     m.ker (m.base z) hz rs.get hstalk hregFn
   refine ⟨U, hzU, r, g, ?_, hregU⟩
-  exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span m U.2 g
+  exact isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span m U.property g
     ((Scheme.Hom.ker_apply m U).symm.trans hgen)
 
 /-- **The defining ideal sheaf of a closed immersion with regular stalk kernels is regular.**
@@ -326,8 +327,8 @@ theorem isRegularImmersion_of_exists_isRegular_ker_stalkMap {Z X : Scheme.{u}} (
       IsRegular (X.presheaf.stalk (f.base z)) rs ∧
         Ideal.ofList rs = RingHom.ker (f.stalkMap z).hom) :
     IsRegularImmersion f := by
-  show IsRegularIdealSheaf _ (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom
-  f.liftCoborder)
+  change IsRegularIdealSheaf _
+    (_root_.Stacks.AlgebraicGeometry.RegularIdealSheaf.definingIdealOfHom f.liftCoborder)
   refine isRegularIdealSheaf_definingIdealOfHom_of_exists_isRegular_ker_stalkMap
     f.liftCoborder fun z => ?_
   exact (exists_isRegular_ker_stalkMap_liftCoborder_iff f z).mp (h z)
@@ -355,13 +356,13 @@ theorem isOpen_regularStalkLocus {Z X : Scheme.{u}} (f : Z ⟶ X) [IsImmersion f
   intro z hz
   obtain ⟨U, hzU, r, g, hgen, hregU⟩ := exists_affineOpen_isGeneratedByOn_isRegular
     f.liftCoborder z ((exists_isRegular_ker_stalkMap_liftCoborder_iff f z).mp hz)
-  have hregSeq : IsRegularSequenceOn f.coborderRange.toScheme.toRingedSpace U.1 g :=
-    (isRegularSequenceOn_iff_isWeaklyRegular f.coborderRange.toScheme U.1 U.2 g).mpr
+  have hregSeq : IsRegularSequenceOn f.coborderRange.toScheme.toRingedSpace U.val g :=
+    (isRegularSequenceOn_iff_isWeaklyRegular f.coborderRange.toScheme U.val U.property g).mpr
       hregU.toIsWeaklyRegular
-  refine ⟨(f.liftCoborder ⁻¹ᵁ U.1 : Z.Opens), fun z' hz' => ?_,
-    (f.liftCoborder ⁻¹ᵁ U.1 : Z.Opens).isOpen, hzU⟩
+  refine ⟨(f.liftCoborder ⁻¹ᵁ U.val : Z.Opens), fun z' hz' => ?_,
+    (f.liftCoborder ⁻¹ᵁ U.val : Z.Opens).isOpen, hzU⟩
   refine (exists_isRegular_ker_stalkMap_liftCoborder_iff f z').mpr ?_
-  exact exists_isRegular_generating_ker_stalkMap_of_generators f.liftCoborder z' U.1 hz' g
+  exact exists_isRegular_generating_ker_stalkMap_of_generators f.liftCoborder z' U.val hz' g
     hregSeq hgen
 
 end StalkCriterion
@@ -488,10 +489,9 @@ theorem isRegularImmersion_of_perfect (hji : IsRegularImmersion (i ≫ j)) :
   exact isRegularImmersion_of_exists_isRegular_ker_stalkMap i fun z =>
     (exists_isRegular_ker_stalkMap_factors_of_perfect i j hji z).2
 
-/-- **Stacks tag 09RK for the outer factor, in its neighbourhood form — the corrected statement
-of a Stacks erratum.**  Under the same hypotheses there is an open
-`V ⊆ Y` containing the image of `i` such that the immersion `V.ι ≫ j` of that open subscheme
-into `X` is regular.
+/-- **Stacks tag 09RK for the outer factor, corrected statement (a Stacks erratum).**  Under the
+same hypotheses there is an open `V ⊆ Y` containing the image of `i` such that the immersion
+`V.ι ≫ j` of that open subscheme into `X` is regular.
 
 The source concludes instead that `j` itself is a regular immersion, and that is false.  Over a
 field `k`, take `Z = Spec k`, `Y = Spec k ⊔ Spec k`, `X = Spec k ⊔ Spec k[ε]/(ε²)`, let `i` be
@@ -503,10 +503,12 @@ regular immersion: on the second component its ideal is `(ε) ⊆ k[ε]/(ε²)`,
 sequence generates it, since every element of `(ε)` kills `ε ≠ 0`.  This is
 `Stacks.Examples.not_forall_isRegularImmersion_of_perfect_of_isRegularImmersion_comp`.
 
-The hypotheses control `j` only at the points of `i(Z)` — in the example the first component,
-where `j` is an isomorphism — and the neighbourhood form below is exactly what the source's own
-local-ring argument supplies.  See also the implementation notes of this file. -/
-@[stacks 09RK "j is a regular immersion near the image of i"]
+The hypotheses control `j` at the points of `i(Z)` and nowhere else — in the example `i(Z)` is
+the first component, where `j` is an isomorphism — and the neighbourhood statement below is
+exactly what the source's own local-ring argument supplies.  See also the implementation notes
+of this file. -/
+@[stacks 09RK "corrected statement (erratum): j is a regular immersion on an open neighbourhood \
+of i(Z); the source's claim that j itself is a regular immersion is false"]
 theorem exists_opens_isRegularImmersion_comp_of_perfect (hji : IsRegularImmersion (i ≫ j)) :
     ∃ V : Y.Opens, (∀ z : Z, i.base z ∈ V) ∧ IsRegularImmersion (V.ι ≫ j) := by
   refine ⟨⟨regularStalkLocus j, isOpen_regularStalkLocus j⟩,
@@ -520,7 +522,7 @@ theorem exists_opens_isRegularImmersion_comp_of_perfect (hji : IsRegularImmersio
       IsRegular (X.presheaf.stalk ((V.ι ≫ j).base v)) rs ∧
         Ideal.ofList rs = RingHom.ker ((V.ι ≫ j).stalkMap v).hom := by
     rw [ker_stalkMap_isOpenImmersion_comp V.ι j v]
-    exact v.2
+    exact v.property
   rw [← hj'] at h1
   exact (exists_isRegular_ker_stalkMap_comp_isOpenImmersion_iff j' W.ι v).mp h1
 

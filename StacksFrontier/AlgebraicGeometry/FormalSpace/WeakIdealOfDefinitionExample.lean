@@ -59,7 +59,8 @@ the subtype `{I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I}`: that s
 index of the diagram defining the formal spectrum, so this is what names the stage the
 thickening is about.
 
-Two private helpers here have counterparts elsewhere in the library that are not importable. That the transition
+Two private helpers here have counterparts elsewhere in the library that are not importable. That
+the transition
 morphism between two quotient stages is a thickening is proved inline, for the same diagram, in
 the proof of `AlgebraicGeometry.FormalSpace.isAffineFormalAlgebraicSpace_formalSpectrum`, and
 `StacksFrontier.Topology.Algebra.AdicTopology.PadicComplexInt` declares privately the converse of
@@ -119,16 +120,16 @@ whose elements are topologically nilpotent, hence nilpotent modulo the open idea
 private lemma isThickening_specMap_quotientFactor
     {A : Type u} [CommRing A] [TopologicalSpace A]
     {J L : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }}
-    (hJL : L.1 ≤ J.1) :
+    (hJL : L.val ≤ J.val) :
     Stacks.Thickenings.IsThickening
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJL))) := by
   let q := Ideal.Quotient.factor hJL
-  have hker : RingHom.ker q ≤ nilradical (A ⧸ L.1) := by
+  have hker : RingHom.ker q ≤ nilradical (A ⧸ L.val) := by
     rw [Ideal.Quotient.factor_ker hJL]
     refine Ideal.map_le_iff_le_comap.mpr fun x hx => ?_
     rw [Ideal.mem_comap, mem_nilradical]
-    obtain ⟨n, hn⟩ := (J.2.2 x hx).exists_pow_mem_of_mem_nhds
-      (L.2.1.mem_nhds (Ideal.zero_mem L.1))
+    obtain ⟨n, hn⟩ := (J.property.2 x hx).exists_pow_mem_of_mem_nhds
+      (L.property.1.mem_nhds (Ideal.zero_mem L.val))
     refine ⟨n, ?_⟩
     rw [← map_pow]
     exact Ideal.Quotient.eq_zero_iff_mem.mpr hn
@@ -153,7 +154,7 @@ private lemma isThickening_toScheme_map_diagram
     {i j : OrderDual { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I }} (f : i ⟶ j) :
     Stacks.Thickenings.IsThickening
       ((BigAffineFppf.toScheme B S hS).map ((QuotientSystem.diagram D).map f)) := by
-  have hJL : (OrderDual.ofDual j).1 ≤ (OrderDual.ofDual i).1 := leOfHom f
+  have hJL : (OrderDual.ofDual j).val ≤ (OrderDual.ofDual i).val := leOfHom f
   change Stacks.Thickenings.IsThickening
     (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJL)))
   exact isThickening_specMap_quotientFactor hJL
@@ -164,9 +165,9 @@ order. -/
 private lemma isDirected_weakIdealOfDefinition {A : Type u} [CommRing A] [TopologicalSpace A] :
     IsDirected (OrderDual { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
       (· ≤ ·) :=
-  ⟨fun i j => ⟨OrderDual.toDual ⟨i.1 ⊓ j.1,
-    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right i.2 j.2.1⟩,
-    (inf_le_left : i.1 ⊓ j.1 ≤ i.1), (inf_le_right : i.1 ⊓ j.1 ≤ j.1)⟩⟩
+  ⟨fun i j => ⟨OrderDual.toDual ⟨i.val ⊓ j.val,
+    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right i.property j.property.1⟩,
+    (inf_le_left : i.val ⊓ j.val ≤ i.val), (inf_le_right : i.val ⊓ j.val ≤ j.val)⟩⟩
 
 /-- A local domain which is a valuation ring in the sense of domination of local subrings of its
 fraction field is a valuation ring in Mathlib's sense: divisibility is total on it. -/
@@ -283,7 +284,7 @@ private theorem isAffineFormalAlgebraicSpace_of_isAdic
       fun _ _ => ⟨_, 𝟙 _, Subsingleton.elim _ _⟩
     let J₀ := OrderDual.ofDual J
     obtain ⟨n, hn⟩ := (isAdic_iff.mp hadic).2
-      (J₀.1 : Set A) (J₀.2.1.mem_nhds (Ideal.zero_mem J₀.1))
+      (J₀.val : Set A) (J₀.property.1.mem_nhds (Ideal.zero_mem J₀.val))
     exact ⟨ULift.up n, ⟨homOfLE fun x hx => hn (Ideal.pow_le_pow_right (Nat.le_succ n) hx)⟩⟩
   let d := F ⋙ QuotientSystem.diagram D
   have hd : ∀ ⦃i j : I⦄ (f : i ⟶ j),

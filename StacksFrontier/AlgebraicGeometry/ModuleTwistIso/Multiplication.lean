@@ -96,10 +96,6 @@ universe u w t
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-! ### A rank-one free left factor recognizes isomorphisms out of a tensor product -/
 
 section Abstract
@@ -139,7 +135,7 @@ piece `S_{i + c + m}`, which is the degree-`i` piece of `S(m + c)`. -/
 theorem shiftedGrading_twistGrading (m c : ℤ) :
     shiftedGrading (twistGrading (S := S) 𝒮 m) c = twistGrading (S := S) 𝒮 (m + c) := by
   funext i
-  show integerGrading (S := S) 𝒮 (i + c + m) = integerGrading (S := S) 𝒮 (i + (m + c))
+  change integerGrading (S := S) 𝒮 (i + c + m) = integerGrading (S := S) 𝒮 (i + (m + c))
   exact congrArg (integerGrading (S := S) 𝒮) (by ring)
 
 /-- Two equal gradings cut out the same sections. The predicate defining `moduleSections` is the
@@ -152,7 +148,7 @@ lemma mem_moduleSections_congr {M : Type u} [AddCommGroup M] [Module S M] {τ : 
     (𝒨 : ℤ → τ) [DirectSum.Decomposition 𝒨] [SetLike.GradedSMul 𝒮 𝒨]
     (𝒩 : ℤ → τ) [DirectSum.Decomposition 𝒩] [SetLike.GradedSMul 𝒮 𝒩] (h : 𝒨 = 𝒩)
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
-    (a : ∀ x : W, ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x.1) :
+    (a : ∀ x : W, ProjectiveSpectrum.Proj.ModuleFiber (M := M) 𝒮 x.val) :
     a ∈ ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒨 W ↔
       a ∈ ProjectiveSpectrum.Proj.moduleSections 𝒮 𝒩 W := by
   subst h
@@ -179,7 +175,7 @@ lemma ratioMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ} (hc
     (b : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (ϑ : ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W) :
-    (fun x => ratioFun 𝒮 n hW x • ϑ.1 x) ∈
+    (fun x => ratioFun 𝒮 n hW x • ϑ.val x) ∈
       ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 (c + b)) W :=
   (mem_moduleSections_congr 𝒮 (shiftedGrading (twistGrading (S := S) 𝒮 b) c)
       (twistGrading (S := S) 𝒮 (c + b)) (shiftedGrading_twistGrading' 𝒮 b c) _).mp
@@ -191,12 +187,12 @@ lemma ratioInvMul_mem (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c : ℤ} 
     (b : ℤ) {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q))
     (ϑ : ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 (c + b)) W) :
-    (fun x => ratioFunInv 𝒮 n hW x • ϑ.1 x) ∈
+    (fun x => ratioFunInv 𝒮 n hW x • ϑ.val x) ∈
       ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W :=
   ratioInvSMul_mem 𝒮 (twistGrading (S := S) 𝒮 b) hp hq hc hW
-    ⟨ϑ.1, (mem_moduleSections_congr 𝒮 (twistGrading (S := S) 𝒮 (c + b))
+    ⟨ϑ.val, (mem_moduleSections_congr 𝒮 (twistGrading (S := S) 𝒮 (c + b))
       (shiftedGrading (twistGrading (S := S) 𝒮 b) c)
-      (shiftedGrading_twistGrading' 𝒮 b c).symm _).mp ϑ.2⟩
+      (shiftedGrading_twistGrading' 𝒮 b c).symm _).mp ϑ.property⟩
 
 /-- **The arithmetic heart.** On every open `W ⊆ D₊(pq)`, multiplication by the trivializing
 value `(p/q)^n` is a bijection `Γ(W, 𝒪(m)) → Γ(W, 𝒪(nd + m))`, for an arbitrary integer `m`:
@@ -207,17 +203,17 @@ lemma bijective_ratioMulHom (hp : p ∈ 𝒮 (e + d)) (hq : q ∈ 𝒮 e) {n c :
     (hW : W ≤ ProjectiveSpectrum.basicOpen 𝒮 (p * q)) :
     Function.Bijective
       (fun ϑ : ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W =>
-        (⟨fun x => ratioFun 𝒮 n hW x • ϑ.1 x, ratioMul_mem 𝒮 hp hq hc b hW ϑ⟩ :
+        (⟨fun x => ratioFun 𝒮 n hW x • ϑ.val x, ratioMul_mem 𝒮 hp hq hc b hW ϑ⟩ :
           ProjectiveSpectrum.Proj.moduleSections 𝒮
             (twistGrading (S := S) 𝒮 (c + b)) W)) := by
   refine Function.bijective_iff_has_inverse.mpr
-    ⟨fun ϑ => ⟨fun x => ratioFunInv 𝒮 n hW x • ϑ.1 x, ratioInvMul_mem 𝒮 hp hq hc b hW ϑ⟩,
+    ⟨fun ϑ => ⟨fun x => ratioFunInv 𝒮 n hW x • ϑ.val x, ratioInvMul_mem 𝒮 hp hq hc b hW ϑ⟩,
       fun ς => ?_, fun ϑ => ?_⟩
   · refine Subtype.ext (funext fun x => ?_)
-    show ratioFunInv 𝒮 n hW x • ratioFun 𝒮 n hW x • ς.1 x = ς.1 x
+    change ratioFunInv 𝒮 n hW x • ratioFun 𝒮 n hW x • ς.val x = ς.val x
     rw [smul_smul, mul_comm, ratioFun_mul_inv, one_smul]
   · refine Subtype.ext (funext fun x => ?_)
-    show ratioFun 𝒮 n hW x • ratioFunInv 𝒮 n hW x • ϑ.1 x = ϑ.1 x
+    change ratioFun 𝒮 n hW x • ratioFunInv 𝒮 n hW x • ϑ.val x = ϑ.val x
     rw [smul_smul, ratioFun_mul_inv, one_smul]
 
 /-! ### Bijectivity on the sections of the presheaf tensor product -/
@@ -239,13 +235,13 @@ lemma bijective_twistMultiplicationMap_toTensorSheafSection_left
   refine bijective_of_tmul_left_generator
     (B := ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 b) W)
     (ratioEquiv 𝒮 hp hq hc hW) _
-    (fun ϑ => ⟨fun x => ratioFun 𝒮 n hW x • ϑ.1 x, ratioMul_mem 𝒮 hp hq hc b hW ϑ⟩)
+    (fun ϑ => ⟨fun x => ratioFun 𝒮 n hW x • ϑ.val x, ratioMul_mem 𝒮 hp hq hc b hW ϑ⟩)
     (fun ϑ => ?_) (bijective_ratioMulHom 𝒮 hp hq hc b hW)
   rw [hgen]
   refine Subtype.ext (funext fun x => ?_)
   refine (TwistTensor.twistMultiplicationMap_tmul 𝒮 c b W
     (ratioSection 𝒮 hp hq hc hW) ϑ x).trans ?_
-  exact (smul_eq_mul (ratioFun 𝒮 n hW x) (ϑ.1 x)).symm
+  exact (smul_eq_mul (ratioFun 𝒮 n hW x) (ϑ.val x)).symm
 
 /-! ### From sections over the opens of `D₊(pq)` to the stalks -/
 
@@ -282,8 +278,8 @@ lemma isIso_stalkFunctor_map_twistMultiplication_left
   rw [h4] at h3
   have hηiso : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
       (U.inclusion' ⟨x, hx⟩)).map (TwistTensor.twistUnitAb 𝒮 c b)) :=
-    Stacks.SheafOfModules.TensorStalkRingedSpace.stalkMap_sheafifyUnit_isIso (AlgebraicGeometry.Proj
-      𝒮).toRingedSpace _ _
+    isIso_stalkFunctor_map_sheafificationForgetAdjunction_unit
+      (AlgebraicGeometry.Proj 𝒮).toRingedSpace _ _
   exact (@isIso_comp_left_iff _ _ _ _ _ _ _ hηiso).mp h3
 
 /-- The multiplication map `𝒪(nd) ⊗ 𝒪(m) → 𝒪(nd+m)` is bijective on the sections over every

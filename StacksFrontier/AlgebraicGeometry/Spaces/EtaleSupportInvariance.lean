@@ -118,8 +118,8 @@ because `AlgebraicGeometry.Space.SmallEtaleNeighborhood.postcomp` is initial.
 This is `AlgebraicGeometry.Space.etaleLocalRingIsoOfIsEtale` with the structure presheaf
 replaced by an arbitrary presheaf of sets, and with no smallness hypothesis. -/
 theorem bijective_colimitTypePrecomp_smallEtaleNeighborhoodPostcomp
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (y : GeometricPoint B S hS X.1)
-    (P : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ Type w) :
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (y : GeometricPoint B S hS X.obj)
+    (P : (SmallEtale B S hS Y.obj)ᵒᵖ ⥤ Type w) :
     Function.Bijective (Functor.colimitTypePrecomp
       (SmallEtaleNeighborhood.postcomp B S hS f hf y).op
       (SmallEtaleNeighborhood.sections (x := geometricPointMap f.hom y) P)) :=
@@ -135,8 +135,8 @@ than given a name of its own: no consumer needs the map, only the criterion.  Th
 are spelled as `AlgebraicGeometry.Space.stalkSet`, which is the form in which the support of
 Stacks 04KA is defined. -/
 theorem subsingleton_stalkSet_smallEtalePostcomp_iff
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (y : GeometricPoint B S hS X.1)
-    (P : (SmallEtale B S hS Y.1)ᵒᵖ ⥤ Type w) :
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (y : GeometricPoint B S hS X.obj)
+    (P : (SmallEtale B S hS Y.obj)ᵒᵖ ⥤ Type w) :
     Subsingleton (stalkSet y ((smallEtalePostcomp B S hS f hf).op ⋙ P)) ↔
       Subsingleton (stalkSet (geometricPointMap f.hom y) P) :=
   (Equiv.ofBijective _
@@ -154,12 +154,12 @@ This is the small-étale-site form of the support statements of Stacks 07TY and 
 part (3); see the implementation notes of this file for what separates it from either. -/
 theorem supportOfSheaf_sheafPushforwardContinuous_smallEtalePostcomp
     (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{w}) :
-    supportOfSheaf B S hS X.1
+    (G : Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{w}) :
+    supportOfSheaf B S hS X.obj
         (((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous
-          AddCommGrpCat.{w} (SmallEtale.topology B S hS X.1)
-          (SmallEtale.topology B S hS Y.1)).obj G) =
-      pointsMap B S hS X.1 f.hom ⁻¹' supportOfSheaf B S hS Y.1 G := by
+          AddCommGrpCat.{w} (SmallEtale.topology B S hS X.obj)
+          (SmallEtale.topology B S hS Y.obj)).obj G) =
+      pointsMap B S hS X.obj f.hom ⁻¹' supportOfSheaf B S hS Y.obj G := by
   have key := fun p => subsingleton_stalkSet_smallEtalePostcomp_iff B S hS f hf p
     (G.obj ⋙ forget AddCommGrpCat.{w})
   ext x
@@ -169,7 +169,7 @@ theorem supportOfSheaf_sheafPushforwardContinuous_smallEtalePostcomp
     exact (geometricPointMap_image ..).trans (congrArg _ hp)
   · rintro ⟨q, hq, hn⟩
     obtain ⟨p, hp, hval⟩ :=
-      exists_geometricPoint_lift_of_isEtale B S hS X.2 Y.2 f.hom hf q x hq.symm
+      exists_geometricPoint_lift_of_isEtale B S hS X.property Y.property f.hom hf q x hq.symm
     obtain rfl : geometricPointMap f.hom p = q := Subtype.ext hval
     exact ⟨p, hp, hn ∘ (key p).mp⟩
 
@@ -181,11 +181,11 @@ The module universe is arbitrary, because `AlgebraicGeometry.Space.etaleModulePu
 restriction of sections and performs no change of scalars: the underlying abelian sheaf of the
 pullback is the restriction of the underlying abelian sheaf, on the nose. -/
 theorem supportOfSheaf_toSheaf_etaleModulePullback
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (M : Modules.{u, w} B S hS Y.1 Y.2) :
-    supportOfSheaf B S hS X.1
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (M : Modules.{u, w} B S hS Y.obj Y.property) :
+    supportOfSheaf B S hS X.obj
         ((SheafOfModules.toSheaf _).obj ((etaleModulePullback B S hS f hf).obj M)) =
-      pointsMap B S hS X.1 f.hom ⁻¹'
-        supportOfSheaf B S hS Y.1 ((SheafOfModules.toSheaf _).obj M) :=
+      pointsMap B S hS X.obj f.hom ⁻¹'
+        supportOfSheaf B S hS Y.obj ((SheafOfModules.toSheaf _).obj M) :=
   supportOfSheaf_sheafPushforwardContinuous_smallEtalePostcomp B S hS f hf
     ((SheafOfModules.toSheaf _).obj M)
 
@@ -200,13 +200,13 @@ as a quasi-coherent module on the scheme `U`.  It also discharges the étaleness
 `AlgebraicGeometry.Space.isEtale_chartToSpace`, for every algebraic space and every object of
 its small étale site; so that hypothesis is inhabited and the general statement is not
 vacuous. -/
-theorem supportOfSheaf_chartToSpace (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
-    (M : Modules.{u, w} B S hS X.1 X.2) :
-    supportOfSheaf B S hS (chartSpace B S hS X U).1
+theorem supportOfSheaf_chartToSpace (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
+    (M : Modules.{u, w} B S hS X.obj X.property) :
+    supportOfSheaf B S hS (chartSpace B S hS X U).obj
         ((SheafOfModules.toSheaf _).obj ((etaleModulePullback B S hS
           (chartToSpace B S hS X U) (isEtale_chartToSpace B S hS X U)).obj M)) =
-      pointsMap B S hS (chartSpace B S hS X U).1 (chartToSpace B S hS X U).hom ⁻¹'
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) :=
+      pointsMap B S hS (chartSpace B S hS X U).obj (chartToSpace B S hS X U).hom ⁻¹'
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) :=
   supportOfSheaf_toSheaf_etaleModulePullback B S hS _ _ M
 
 end AlgebraicGeometry.Space

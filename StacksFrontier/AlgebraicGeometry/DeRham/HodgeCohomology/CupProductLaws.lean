@@ -58,8 +58,7 @@ open scoped TensorProduct DirectSum Stacks.Topology.SheafTensorAdditiveOnOpens
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -220,21 +219,22 @@ noncomputable def reindexHodgeTotal {n n' : ℕ} (h : n = n') :
 
 /-- Reindexing the total degree on a class of pure bidegree. -/
 theorem reindexHodgeTotal_of {n n' : ℕ} (h : n = n') (i : HodgeBidegree n)
-    (x : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)) :
+    (x : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)) :
     reindexHodgeTotal B h (DirectSum.of (fun i : HodgeBidegree n =>
-        (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) i x) =
+        (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) i x) =
       DirectSum.of (fun i : HodgeBidegree n' =>
-        (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) ⟨i.1, i.2.trans h⟩ x := by
+        (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) ⟨i.val,
+            i.property.trans h⟩ x := by
   subst h; rfl
 
 /-- Two summand inclusions agree on heterogeneously equal classes in equal bidegrees. -/
-theorem hodgeOf_congr {n : ℕ} {i j : HodgeBidegree n} (h : i.1 = j.1)
-    {x : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)}
-    {y : hodgeCohomologyComponent B j.1.1 (j.1.2 : ℤ)} (hxy : HEq x y) :
+theorem hodgeOf_congr {n : ℕ} {i j : HodgeBidegree n} (h : i.val = j.val)
+    {x : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)}
+    {y : hodgeCohomologyComponent B j.val.1 (j.val.2 : ℤ)} (hxy : HEq x y) :
     DirectSum.of (fun i : HodgeBidegree n =>
-        (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) i x =
+        (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) i x =
       DirectSum.of (fun i : HodgeBidegree n =>
-        (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) j y := by
+        (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) j y := by
   obtain ⟨i, hi⟩ := i
   obtain ⟨j, hj⟩ := j
   subst h
@@ -269,14 +269,15 @@ theorem hodgeCupProduct_heq {p p' : ℕ} {q₁ q₂ q₁' q₂' : ℤ} (hq : q�
 
 /-- The summand of the total cup product at a pair of bidegrees. -/
 noncomputable def hodgeCupSummand {n m : ℕ} (i : HodgeBidegree n) (j : HodgeBidegree m) :
-    (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u) →+
-      (hodgeCohomologyComponent B j.1.1 (j.1.2 : ℤ) : Type u) →+ hodgeCohomology B (n + m) :=
+    (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u) →+
+      (hodgeCohomologyComponent B j.val.1 (j.val.2 : ℤ) : Type u) →+ hodgeCohomology B (n + m) :=
   AddMonoidHom.mk' (fun ξ => AddMonoidHom.mk' (fun ζ =>
       DirectSum.of (fun k : HodgeBidegree (n + m) =>
-          (hodgeCohomologyComponent B k.1.1 (k.1.2 : ℤ) : Type u))
-        ⟨(i.1.1 + j.1.1, i.1.2 + j.1.2), by have := i.2; have := j.2; dsimp only; omega⟩
-        (reindexHodgeDeg B (Nat.cast_add i.1.2 j.1.2).symm
-          (hodgeCohomologyCup B i.1.1 j.1.1 (i.1.2 : ℤ) (j.1.2 : ℤ) ξ ζ)))
+          (hodgeCohomologyComponent B k.val.1 (k.val.2 : ℤ) : Type u))
+        ⟨(i.val.1 + j.val.1, i.val.2 + j.val.2),
+            by have := i.property; have := j.property; dsimp only; omega⟩
+        (reindexHodgeDeg B (Nat.cast_add i.val.2 j.val.2).symm
+          (hodgeCohomologyCup B i.val.1 j.val.1 (i.val.2 : ℤ) (j.val.2 : ℤ) ξ ζ)))
       (fun ζ ζ' => by
         rw [hodgeCupProduct_add_right, reindexHodgeDeg_add, map_add]))
     (fun ξ ξ' => by
@@ -297,18 +298,19 @@ noncomputable def hodgeTotalCupProduct (n m : ℕ) :
 /-- On classes of pure bidegree the total cup product is the cup product of pure bidegrees:
 `ξ ∪ ξ' ∈ H^{q + q'}(X, Ω^{p + p'})` for `ξ ∈ H^q(X, Ω^p)` and `ξ' ∈ H^{q'}(X, Ω^{p'})`. -/
 theorem hodgeTotalCupProduct_of {n m : ℕ} (i : HodgeBidegree n) (j : HodgeBidegree m)
-    (ξ : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ))
-    (ζ : hodgeCohomologyComponent B j.1.1 (j.1.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ))
+    (ζ : hodgeCohomologyComponent B j.val.1 (j.val.2 : ℤ)) :
     hodgeTotalCupProduct B n m
         (DirectSum.of (fun i : HodgeBidegree n =>
-          (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) i ξ)
+          (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) i ξ)
         (DirectSum.of (fun j : HodgeBidegree m =>
-          (hodgeCohomologyComponent B j.1.1 (j.1.2 : ℤ) : Type u)) j ζ) =
+          (hodgeCohomologyComponent B j.val.1 (j.val.2 : ℤ) : Type u)) j ζ) =
       DirectSum.of (fun k : HodgeBidegree (n + m) =>
-          (hodgeCohomologyComponent B k.1.1 (k.1.2 : ℤ) : Type u))
-        ⟨(i.1.1 + j.1.1, i.1.2 + j.1.2), by have := i.2; have := j.2; dsimp only; omega⟩
-        (reindexHodgeDeg B (Nat.cast_add i.1.2 j.1.2).symm
-          (hodgeCohomologyCup B i.1.1 j.1.1 (i.1.2 : ℤ) (j.1.2 : ℤ) ξ ζ)) := by
+          (hodgeCohomologyComponent B k.val.1 (k.val.2 : ℤ) : Type u))
+        ⟨(i.val.1 + j.val.1, i.val.2 + j.val.2),
+            by have := i.property; have := j.property; dsimp only; omega⟩
+        (reindexHodgeDeg B (Nat.cast_add i.val.2 j.val.2).symm
+          (hodgeCohomologyCup B i.val.1 j.val.1 (i.val.2 : ℤ) (j.val.2 : ℤ) ξ ζ)) := by
   simp only [hodgeTotalCupProduct, DirectSum.toAddMonoid_of, AddMonoidHom.flip_apply]
   rfl
 
@@ -339,9 +341,9 @@ theorem hodgeTotalCupProduct_assoc (n m l : ℕ) (x : hodgeCohomology B n)
     hodgeTotalCupProduct_of, reindexHodgeTotal_of]
   refine hodgeOf_congr B (Prod.ext (add_assoc _ _ _) (add_assoc _ _ _)) ?_
   refine (reindexHodgeDeg_heq B _ _).trans (HEq.trans ?_ (reindexHodgeDeg_heq B _ _).symm)
-  refine (hodgeCupProduct_heq B (Nat.cast_add i.1.2 j.1.2) rfl
+  refine (hodgeCupProduct_heq B (Nat.cast_add i.val.2 j.val.2) rfl
     (reindexHodgeDeg_heq B _ _) HEq.rfl).trans (HEq.trans ?_
-      (hodgeCupProduct_heq B rfl (Nat.cast_add j.1.2 k.1.2) HEq.rfl
+      (hodgeCupProduct_heq B rfl (Nat.cast_add j.val.2 k.val.2) HEq.rfl
         (reindexHodgeDeg_heq B _ _)).symm)
   exact (reindexHodge_heq B _ _ _).symm.trans
     (heq_of_eq (hodgeCupProduct_assoc B (hodgeCohomologyCupProduct B) _ _ _ _ _ _ ξ ζ θ))
@@ -366,10 +368,10 @@ theorem hodgeTotalCupProduct_comm (n m : ℕ) (x : hodgeCohomology B n)
   | of j ζ =>
   rw [hodgeTotalCupProduct_of, hodgeTotalCupProduct_of, reindexHodgeTotal_of, ← map_zsmul]
   refine hodgeOf_congr B (Prod.ext (add_comm _ _) (add_comm _ _)) ?_
-  have hs : ((((i.1.1 : ℤ) + (i.1.2 : ℤ)) * ((j.1.1 : ℤ) + (j.1.2 : ℤ))).negOnePow : ℤ) =
+  have hs : ((((i.val.1 : ℤ) + (i.val.2 : ℤ)) * ((j.val.1 : ℤ) + (j.val.2 : ℤ))).negOnePow : ℤ) =
       ((((n : ℤ) * m).negOnePow : ℤ)) := by
-    rw [show ((i.1.1 : ℤ) + (i.1.2 : ℤ)) = n by exact_mod_cast i.2,
-      show ((j.1.1 : ℤ) + (j.1.2 : ℤ)) = m by exact_mod_cast j.2]
+    rw [show ((i.val.1 : ℤ) + (i.val.2 : ℤ)) = n by exact_mod_cast i.property,
+      show ((j.val.1 : ℤ) + (j.val.2 : ℤ)) = m by exact_mod_cast j.property]
   refine (reindexHodgeDeg_heq B _ _).trans ?_
   rw [hodgeCohomologyCup, hodgeCupProduct_comm B (hodgeCohomologyCupProduct B), hs]
   refine (zsmul_hodge_heq B (Nat.add_comm _ _) (add_comm _ _) _

@@ -68,14 +68,14 @@ structure FormalFunctionsSituation where
   /-- The algebraic space over the base. -/
   space : AlgebraicSpaces site (Spec (.of ring)) containsBase
   /-- The structure morphism to the base. -/
-  structureMorphism : space.1 ⟶ yoneda.obj (baseObject ring site containsBase)
+  structureMorphism : space.obj ⟶ yoneda.obj (baseObject ring site containsBase)
   /-- The structure morphism is proper. -/
   proper : IsProper site (Spec (.of ring)) containsBase structureMorphism
   /-- A module on the space. -/
-  coefficients : Modules.{u, m} site (Spec (.of ring)) containsBase space.1 space.2
+  coefficients : Modules.{u, m} site (Spec (.of ring)) containsBase space.obj space.property
   /-- The module is coherent. -/
   [coherent :
-    IsCoherent site (Spec (.of ring)) containsBase space.1 space.2 coefficients]
+    IsCoherent site (Spec (.of ring)) containsBase space.obj space.property coefficients]
 
 attribute [instance] FormalFunctionsSituation.commRing FormalFunctionsSituation.noetherian
   FormalFunctionsSituation.coherent

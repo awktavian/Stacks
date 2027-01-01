@@ -111,7 +111,7 @@ variable (p : X ⟶ D.space) (hp : D.IsGood p)
 /-- The restriction `ℒ|_Z` of a sheaf of modules on `X` to a closed subspace `Z ⊆ X`: its
 inverse image of Stacks 03LU along the inclusion `Z → X`. -/
 abbrev closedSubspaceRestrictSheaf :
-    Modules.{u, u} D.site D.base D.base_mem Z.1.toFunctor Z.2.1 :=
+    Modules.{u, u} D.site D.base D.base_mem Z.val.toFunctor Z.property.1 :=
   (modulePullback D.site D.base D.base_mem
     (closedSubspaceInclusion D.site D.base D.base_mem ⟨X, hp.1⟩ Z)).obj L
 
@@ -180,9 +180,9 @@ theorem isEffectiveCartierDivisor_interOnClosedSubspace_iff_isRegularSection
         (closedSubspaceToSpace D.site D.base D.base_mem ⟨X, hp.1⟩ Z)
         (interOnClosedSubspace D p hp L s Z) ↔
       AlgebraicGeometry.IsRegularSection
-        (structurePresheaf D.site D.base D.base_mem Z.1.toFunctor)
+        (structurePresheaf D.site D.base D.base_mem Z.val.toFunctor)
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite D.site D.base D.base_mem Z.1.toFunctor Z.2.1).O).property
+          (smallEtaleRingedSite D.site D.base D.base_mem Z.val.toFunctor Z.property.1).O).property
         (closedSubspaceRestrictSection D p hp L s Z) := by
   rw [interOnClosedSubspace_eq_zeroScheme D p hp L s Z hL]
   exact isEffectiveCartierDivisor_zeroScheme_iff_isRegularSection D.site D.base D.base_mem

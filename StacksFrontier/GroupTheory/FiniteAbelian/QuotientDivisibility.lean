@@ -135,20 +135,20 @@ theorem finite_nsmul_torsion_of_surjective_of_fg_ker (φ : A →+ B)
   let s := Function.surjInv hφ
   have hs : ∀ b, φ (s b) = b := Function.surjInv_eq hφ
   let ψ : {b : B // ℓ • b = 0} → Q := fun b =>
-    ((⟨ℓ • s b.1, by rw [AddMonoidHom.mem_ker, map_nsmul, hs, b.2]⟩ : K) : Q)
+    ((⟨ℓ • s b.val, by rw [AddMonoidHom.mem_ker, map_nsmul, hs, b.property]⟩ : K) : Q)
   let T : Set B := φ '' {a : A | ℓ • a = 0}
-  have hfib : ∀ b b' : {b : B // ℓ • b = 0}, ψ b = ψ b' → b.1 - b'.1 ∈ T := by
+  have hfib : ∀ b b' : {b : B // ℓ • b = 0}, ψ b = ψ b' → b.val - b'.val ∈ T := by
     intro b b' h
     obtain ⟨k, hk⟩ := QuotientAddGroup.eq.mp h.symm
-    have hk' : ℓ • (k : A) = -(ℓ • s b'.1) + ℓ • s b.1 := congrArg Subtype.val hk
-    refine ⟨s b.1 - s b'.1 - k, ?_, ?_⟩
-    · change ℓ • (s b.1 - s b'.1 - (k : A)) = 0
+    have hk' : ℓ • (k : A) = -(ℓ • s b'.val) + ℓ • s b.val := congrArg Subtype.val hk
+    refine ⟨s b.val - s b'.val - k, ?_, ?_⟩
+    · change ℓ • (s b.val - s b'.val - (k : A)) = 0
       rw [nsmul_sub, nsmul_sub, hk']
       abel
-    · rw [map_sub, map_sub, hs, hs, AddMonoidHom.mem_ker.mp k.2, sub_zero]
+    · rw [map_sub, map_sub, hs, hs, AddMonoidHom.mem_ker.mp k.property, sub_zero]
   have : Nonempty {b : B // ℓ • b = 0} := ⟨⟨0, nsmul_zero ℓ⟩⟩
   have : Finite T := ((Set.finite_coe_iff.mp hA).image φ).to_subtype
-  refine Finite.of_injective (fun b => (ψ b, (⟨b.1 - (Function.invFun ψ (ψ b)).1,
+  refine Finite.of_injective (fun b => (ψ b, (⟨b.val - (Function.invFun ψ (ψ b)).val,
     hfib _ _ (Function.invFun_eq ⟨b, rfl⟩).symm⟩ : T))) fun b b' h => ?_
   simp only [Prod.mk.injEq, Subtype.mk.injEq] at h
   obtain ⟨h1, h2⟩ := h

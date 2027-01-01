@@ -79,7 +79,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjTwistComparison
 
@@ -102,7 +101,7 @@ def fibreMap (y : ProjectiveSpectrum ℬ)
 @[simp] theorem fibreMap_mk (y : ProjectiveSpectrum ℬ) (m : A)
     (s : (ProjectiveSpectrum.comapFun φ hφ y).asHomogeneousIdeal.toIdeal.primeCompl) :
     fibreMap φ hφ y (LocalizedModule.mk m s) =
-      LocalizedModule.mk (φ m) ⟨φ s, s.2⟩ :=
+      LocalizedModule.mk (φ m) ⟨φ s, s.property⟩ :=
   Localization.localRingHom_mk ..
 
 omit [GradedRing 𝒜] [GradedRing ℬ] in
@@ -121,15 +120,15 @@ variable (n : ℤ)
 degree-`n` fraction family on an open of `Proj 𝒜` is carried to one on any open of `Proj ℬ`
 mapping into it. -/
 def sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜)) (V : Opens (ProjectiveSpectrum.top ℬ))
-    (hUV : V.1 ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.1)
-    (a : ∀ x : U, ModuleFiber (M := A) 𝒜 x.1) (y : V) : ModuleFiber (M := B) ℬ y.1 :=
-  fibreMap φ hφ y.1 (a ⟨ProjectiveSpectrum.comapFun φ hφ y.1, hUV y.2⟩)
+    (hUV : V.carrier ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.carrier)
+    (a : ∀ x : U, ModuleFiber (M := A) 𝒜 x.val) (y : V) : ModuleFiber (M := B) ℬ y.val :=
+  fibreMap φ hφ y.val (a ⟨ProjectiveSpectrum.comapFun φ hφ y.val, hUV y.property⟩)
 
 /-- The comparison carries degree-`n` fractions to degree-`n` fractions. -/
 theorem locallyModuleFraction_sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜))
     (V : Opens (ProjectiveSpectrum.top ℬ))
-    (hUV : V.1 ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.1)
-    (a : ∀ x : U, ModuleFiber (M := A) 𝒜 x.1)
+    (hUV : V.carrier ⊆ ProjectiveSpectrum.comap φ hφ ⁻¹' U.carrier)
+    (a : ∀ x : U, ModuleFiber (M := A) 𝒜 x.val)
     (ha : (locallyModuleFraction 𝒜 (twistGrading (S := A) 𝒜 n)).pred a) :
     (locallyModuleFraction ℬ (twistGrading (S := B) ℬ n)).pred
       (sectionFun φ hφ U V hUV a) := by
@@ -138,23 +137,23 @@ theorem locallyModuleFraction_sectionFun (U : Opens (ProjectiveSpectrum.top 𝒜
     ha ⟨ProjectiveSpectrum.comapFun φ hφ p, hUV hpV⟩
   exact ⟨W.comap (ProjectiveSpectrum.comap φ hφ) ⊓ V, ⟨hmemW, hpV⟩, Opens.infLERight _ _,
     k, φ m, φ s, map_mem_integerGrading φ hm, φ.map_mem hs,
-    fun y hmem => hns ⟨_, y.2.1⟩ hmem,
-    fun y => (congrArg (fibreMap φ hφ y.1) (hfrac ⟨_, y.2.1⟩)).trans
-      (fibreMap_mk φ hφ y.1 m ⟨s, hns ⟨_, y.2.1⟩⟩)⟩
+    fun y hmem => hns ⟨_, y.property.1⟩ hmem,
+    fun y => (congrArg (fibreMap φ hφ y.val) (hfrac ⟨_, y.property.1⟩)).trans
+      (fibreMap_mk φ hφ y.val m ⟨s, hns ⟨_, y.property.1⟩⟩)⟩
 
 /-- The comparison on the sections of the twisting sheaves over an open and its preimage. -/
 def sectionsMap (U : Opens (ProjectiveSpectrum.top 𝒜)) :
     moduleSections 𝒜 (twistGrading (S := A) 𝒜 n) U →
       moduleSections ℬ (twistGrading (S := B) ℬ n)
         (U.comap (ProjectiveSpectrum.comap φ hφ)) :=
-  fun a => ⟨sectionFun φ hφ U _ Set.Subset.rfl a.1,
-    locallyModuleFraction_sectionFun φ hφ n U _ Set.Subset.rfl a.1 a.2⟩
+  fun a => ⟨sectionFun φ hφ U _ Set.Subset.rfl a.val,
+    locallyModuleFraction_sectionFun φ hφ n U _ Set.Subset.rfl a.val a.property⟩
 
 /-- The value of the comparison of sections at a point. -/
 @[simp] theorem sectionsMap_apply (U : Opens (ProjectiveSpectrum.top 𝒜))
     (a : moduleSections 𝒜 (twistGrading (S := A) 𝒜 n) U)
     (y : U.comap (ProjectiveSpectrum.comap φ hφ)) :
-    (sectionsMap φ hφ n U a).1 y = fibreMap φ hφ y.1 (a.1 ⟨_, y.2⟩) := rfl
+    (sectionsMap φ hφ n U a).val y = fibreMap φ hφ y.val (a.val ⟨_, y.property⟩) := rfl
 
 /-- The fibre comparison is semilinear over the comparison of local rings. -/
 theorem fibreMap_smul (y : ProjectiveSpectrum ℬ)
@@ -173,17 +172,18 @@ scalar `c` acting over `U` acts, after comparison, as its image under the struct
 theorem fibreMap_val_smul (U : Opens (ProjectiveSpectrum.top 𝒜))
     (c : (ProjectiveSpectrum.Proj.structureSheaf 𝒜).obj.obj (op U))
     (y : U.comap (ProjectiveSpectrum.comap φ hφ))
-    (z : ModuleFiber (M := A) 𝒜 (ProjectiveSpectrum.comapFun φ hφ y.1)) :
-    fibreMap φ hφ y.1 (HomogeneousLocalization.val
-        (c.1 (⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩ : U)) • z) =
+    (z : ModuleFiber (M := A) 𝒜 (ProjectiveSpectrum.comapFun φ hφ y.val)) :
+    fibreMap φ hφ y.val (HomogeneousLocalization.val
+        (c.val (⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩ : U)) • z) =
       HomogeneousLocalization.val
         (HomogeneousLocalization.localRingHom φ
-          (ProjectiveSpectrum.comapFun φ hφ y.1).asHomogeneousIdeal.toIdeal
-          y.1.asHomogeneousIdeal.toIdeal rfl
-          (c.1 (⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩ : U))) • fibreMap φ hφ y.1 z := by
+          (ProjectiveSpectrum.comapFun φ hφ y.val).asHomogeneousIdeal.toIdeal
+          y.val.asHomogeneousIdeal.toIdeal rfl
+          (c.val (⟨ProjectiveSpectrum.comapFun φ hφ y.val,
+              y.property⟩ : U))) • fibreMap φ hφ y.val z := by
   rw [fibreMap_smul]
-  exact congrArg (· • fibreMap φ hφ y.1 z) (HomogeneousLocalization.val_localRingHom
-    (c.1 (⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩ : U))).symm
+  exact congrArg (· • fibreMap φ hφ y.val z) (HomogeneousLocalization.val_localRingHom
+    (c.val (⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩ : U))).symm
 
 /-- The comparison morphism `𝒪_{Proj 𝒜}(n) ⟶ r_* 𝒪_{Proj ℬ}(n)`. -/
 def pushforwardTwistMap :
@@ -208,7 +208,7 @@ def pushforwardTwistMap :
                 map_add (Localization.localRingHom _ _ φ.toRingHom rfl) _ _)
               map_smul' := fun c a => Subtype.ext (funext fun y =>
                 fibreMap_val_smul φ hφ U.unop c y
-                  (a.1 ⟨ProjectiveSpectrum.comapFun φ hφ y.1, y.2⟩)) }
+                  (a.val ⟨ProjectiveSpectrum.comapFun φ hφ y.val, y.property⟩)) }
           naturality := fun _ => rfl } }
 
 /-- **The canonical twist comparison** `θ : r^* 𝒪_{Proj 𝒜}(n) ⟶ 𝒪_{Proj ℬ}(n)`, where

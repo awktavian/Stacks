@@ -110,9 +110,9 @@ theorem schemeDeltaDimension_le_of_genericPoints_subset_range (C : ChowSituation
     schemeDeltaDimension C sW ≤ (k : EInt) := by
   rw [schemeDeltaDimension_eq_iSup]
   refine iSup_le fun Z => WithBotTop.coe_le_coe.mpr ?_
-  have hgp := Z.2.1.isGenericPoint_genericPoint
-    (isClosed_of_mem_irreducibleComponents (Z : Set W) Z.2)
-  obtain ⟨u, hu⟩ := hgen (genericPoint_mem_genericPoints_of_mem Z.2)
+  have hgp := Z.property.1.isGenericPoint_genericPoint
+    (isClosed_of_mem_irreducibleComponents (Z : Set W) Z.property)
+  obtain ⟨u, hu⟩ := hgen (genericPoint_mem_genericPoints_of_mem Z.property)
   rw [deltaDimension_eq_of_isGenericPoint C sW _ _ hgp, ← hu,
     ← relativeDimension_comp_isOpenImmersion, hv]
   exact relativeDimension_le_of_schemeDeltaDimension_le' C sU hU u

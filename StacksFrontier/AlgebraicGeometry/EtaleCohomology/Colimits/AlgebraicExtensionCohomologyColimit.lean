@@ -54,10 +54,10 @@ instance nonempty_fExt : Nonempty (FExt L Ω) :=
 and contains both `E` and `F`. -/
 instance isDirected_fExt : IsDirected (FExt L Ω) (· ≤ ·) where
   directed E F :=
-    have := E.2
-    have := F.2
-    ⟨⟨E.1 ⊔ F.1, IntermediateField.finiteDimensional_sup E.1 F.1⟩,
-      show E.1 ≤ E.1 ⊔ F.1 from le_sup_left, show F.1 ≤ E.1 ⊔ F.1 from le_sup_right⟩
+    have := E.property
+    have := F.property
+    ⟨⟨E.val ⊔ F.val, IntermediateField.finiteDimensional_sup E.val F.val⟩,
+      show E.val ≤ E.val ⊔ F.val from le_sup_left, show F.val ≤ E.val ⊔ F.val from le_sup_right⟩
 
 variable {Y : Scheme.{u}} (f : Y ⟶ Spec (.of L))
 
@@ -84,14 +84,14 @@ theorem quasiSeparatedSpace_pullback_spectrumMap [QuasiSeparatedSpace Y] (E : Ty
 `AlgebraicGeometry.fextPullbackDiagram`. -/
 instance compactSpace_fextPullbackDiagram_obj [CompactSpace Y] (E : (FExt L Ω)ᵒᵖ) :
     CompactSpace ((fextPullbackDiagram (k := L) (K := Ω) Y f).obj E) :=
-  compactSpace_pullback_spectrumMap f E.unop.1
+  compactSpace_pullback_spectrumMap f E.unop.val
 
 /-- If `Y` is quasi-separated, then so is each base change `Spec E ×_{Spec L} Y` in
 `AlgebraicGeometry.fextPullbackDiagram`. -/
 instance quasiSeparatedSpace_fextPullbackDiagram_obj [QuasiSeparatedSpace Y]
     (E : (FExt L Ω)ᵒᵖ) :
     QuasiSeparatedSpace ((fextPullbackDiagram (k := L) (K := Ω) Y f).obj E) :=
-  quasiSeparatedSpace_pullback_spectrumMap f E.unop.1
+  quasiSeparatedSpace_pullback_spectrumMap f E.unop.val
 
 /-- The transition morphisms of `AlgebraicGeometry.fextPullbackDiagram` are affine. -/
 instance isAffineHom_fextPullbackDiagram_map {E F : (FExt L Ω)ᵒᵖ} (a : E ⟶ F) :
@@ -116,12 +116,12 @@ theorem exists_finiteDimensional_restriction_eq_zero_of_isAlgebraic (p : ℕ)
         = 0 := by
   obtain ⟨E, hE⟩ := SmallEtaleLimitCohomology.exists_restriction_eq_zero_of_isLimit
     (D := fextPullbackDiagram (k := L) (K := Ω) Y f) G
-    (fun E => pullback.snd (spectrumMap L E.unop.1) f) (fun a => (Over.w ((Over.pullback f).map
+    (fun E => pullback.snd (spectrumMap L E.unop.val) f) (fun a => (Over.w ((Over.pullback f).map
       ((fextOverDiagram (k := L) (K := Ω)).map a))).symm)
     (fextPullbackConeIsLimit (k := L) (K := Ω) Y f) (pullback.snd (spectrumMap L Ω) f)
     (fun E => (Over.w ((Over.pullback f).map ((fextOverCone (k := L) (K := Ω)).π.app E))).symm)
     p ξ hξ
-  exact ⟨E.unop.1, E.unop.2, hE⟩
+  exact ⟨E.unop.val, E.unop.property, hE⟩
 
 /-- **Every class on the base change to an algebraic extension comes from a finite stage.** In
 the situation of `exists_finiteDimensional_restriction_eq_zero_of_isAlgebraic`, every class in
@@ -132,16 +132,16 @@ theorem exists_finiteDimensional_eq_etaleCohomologyMapTo_of_isAlgebraic (p : ℕ
     (y : Sheaf.H.{u + 1, u + 1}
       ((etaleAbelianInverseImage.{u, u + 1} (pullback.snd (spectrumMap L Ω) f)).obj G) p) :
     ∃ (E : FExt L Ω) (x : Sheaf.H.{u + 1, u + 1}
-        ((etaleAbelianInverseImage.{u, u + 1} (pullback.snd (spectrumMap L E.1) f)).obj G) p),
+        ((etaleAbelianInverseImage.{u, u + 1} (pullback.snd (spectrumMap L E.val) f)).obj G) p),
       etaleCohomologyMapTo ((fextPullbackCone (k := L) (K := Ω) Y f).π.app (op E))
         ((etaleAbelianInverseImageCompIso'.{u, u + 1}
           ((fextPullbackCone (k := L) (K := Ω) Y f).π.app (op E))
-          (pullback.snd (spectrumMap L E.1) f) (pullback.snd (spectrumMap L Ω) f)
+          (pullback.snd (spectrumMap L E.val) f) (pullback.snd (spectrumMap L Ω) f)
           (Over.w ((Over.pullback f).map ((fextOverCone (k := L) (K := Ω)).π.app (op E)))).symm
           ).inv.app G) p x = y := by
   obtain ⟨E, x, hx⟩ := SmallEtaleLimitCohomology.exists_eq_etaleCohomologyMapTo_of_isLimit
     (D := fextPullbackDiagram (k := L) (K := Ω) Y f) G
-    (fun E => pullback.snd (spectrumMap L E.unop.1) f) (fun a => (Over.w ((Over.pullback f).map
+    (fun E => pullback.snd (spectrumMap L E.unop.val) f) (fun a => (Over.w ((Over.pullback f).map
       ((fextOverDiagram (k := L) (K := Ω)).map a))).symm)
     (fextPullbackConeIsLimit (k := L) (K := Ω) Y f) (pullback.snd (spectrumMap L Ω) f)
     (fun E => (Over.w ((Over.pullback f).map ((fextOverCone (k := L) (K := Ω)).π.app E))).symm)

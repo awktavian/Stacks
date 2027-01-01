@@ -126,17 +126,17 @@ lemma injective_reesPullbackComparisonLinear (n : ℤ) (hn : 0 ≤ n) {U : X.Ope
 /-- **`Φ` is bijective on an affine chart** in nonnegative degrees, for a chart on which the map
 on functions is flat: injectivity needs that flatness, surjectivity holds for every `g`. -/
 lemma bijective_reesPullbackComparisonLinear (n : ℤ) (hn : 0 ≤ n) (U : X.affineOpens)
-    (V : Z.affineOpens) (hVU : V.1 ≤ g ⁻¹ᵁ U.1) (hflat : (g.appLE U.1 V.1 hVU).hom.Flat) :
-    Function.Bijective (reesPullbackComparisonLinear g I n V.1) :=
-  ⟨injective_reesPullbackComparisonLinear g I n hn U.2 V.2 hVU hflat,
+    (V : Z.affineOpens) (hVU : V.val ≤ g ⁻¹ᵁ U.val) (hflat : (g.appLE U.val V.val hVU).hom.Flat) :
+    Function.Bijective (reesPullbackComparisonLinear g I n V.val) :=
+  ⟨injective_reesPullbackComparisonLinear g I n hn U.property V.property hVU hflat,
     surjective_reesPullbackComparisonLinear g I n hn U V hVU⟩
 
 /-- The component of `Φ` on an affine chart with flat map on functions is invertible. -/
 lemma isIso_reesGradedPullbackHom_app_val_app (n : ℤ) (hn : 0 ≤ n) (U : X.affineOpens)
-    (V : Z.affineOpens) (hVU : V.1 ≤ g ⁻¹ᵁ U.1) (hflat : (g.appLE U.1 V.1 hVU).hom.Flat) :
-    IsIso (((reesGradedPullbackHom g I).app n).val.app (op V.1)) :=
+    (V : Z.affineOpens) (hVU : V.val ≤ g ⁻¹ᵁ U.val) (hflat : (g.appLE U.val V.val hVU).hom.Flat) :
+    IsIso (((reesGradedPullbackHom g I).app n).val.app (op V.val)) :=
   (ConcreteCategory.isIso_iff_bijective
-    (((reesGradedPullbackHom g I).app n).val.app (op V.1))).2
+    (((reesGradedPullbackHom g I).app n).val.app (op V.val))).2
       (bijective_reesPullbackComparisonLinear g I n hn U V hVU hflat)
 
 /-! ### Globalisation -/

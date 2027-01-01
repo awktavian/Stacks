@@ -68,7 +68,7 @@ public theorem exists_rationallyEquivalent_forall_intersectProperly_of_isQuasiPr
     {ι : Type*} [Finite ι] (s : ι → ℤ) (β : ∀ i, CycleGroup (fieldChowSituation k) sX (s i)) :
     ∃ α' : CycleGroup (fieldChowSituation k) sX r,
       RationallyEquivalent (fieldChowSituation k) sX r α' α ∧
-        ∀ i, AlgebraicCycle.IntersectProperly α'.1 (β i).1 := by
+        ∀ i, AlgebraicCycle.IntersectProperly α'.val (β i).val := by
   obtain ⟨N, Xb, iX, j₀, hiX, hvar, hj₀, hj₀s, hdim, hV⟩ :=
     exists_isOpenImmersion_projectiveSpaceOfModule_of_isQuasiProjectiveVariety k sX
   have := hiX
@@ -78,7 +78,7 @@ public theorem exists_rationallyEquivalent_forall_intersectProperly_of_isQuasiPr
     (iX ≫ projectiveSpaceOfModuleToSpec k (Fin (N + 1) → k))
   exact isMovableOff_of_isOpenImmersion k (Fin (N + 1) → k) hV iX hn j₀
     (range_subset_regularLocus_of_isRegular j₀ hX) sX hj₀s
-    (by rw [← hdim, hn]) (fun i ↦ (β i).1) r α
+    (by rw [← hdim, hn]) (fun i ↦ (β i).val) r α
 
 /-- **Stacks Project, Tag 0B1U, for a finite family of cycles.** Let `X` be a nonsingular
 projective variety over an algebraically closed field, let `α` be an `r`-cycle on `X` and let
@@ -100,7 +100,7 @@ public theorem exists_rationallyEquivalent_forall_intersectProperly (k : Type u)
     {ι : Type*} [Finite ι] (s : ι → ℤ) (β : ∀ i, CycleGroup (fieldChowSituation k) sX (s i)) :
     ∃ α' : CycleGroup (fieldChowSituation k) sX r,
       RationallyEquivalent (fieldChowSituation k) sX r α' α ∧
-        ∀ i, AlgebraicCycle.IntersectProperly α'.1 (β i).1 := by
+        ∀ i, AlgebraicCycle.IntersectProperly α'.val (β i).val := by
   have := IsProjectiveVariety.isQuasiProjectiveVariety k sX
   exact exists_rationallyEquivalent_forall_intersectProperly_of_isQuasiProjectiveVariety k sX hX
     α s β
@@ -118,7 +118,7 @@ public theorem exists_rationallyEquivalent_intersectProperly (k : Type u) [Field
     (β : CycleGroup (fieldChowSituation k) sX s) :
     ∃ α' : CycleGroup (fieldChowSituation k) sX r,
       RationallyEquivalent (fieldChowSituation k) sX r α' α ∧
-        AlgebraicCycle.IntersectProperly α'.1 β.1 := by
+        AlgebraicCycle.IntersectProperly α'.val β.val := by
   obtain ⟨α', hα', hp⟩ := exists_rationallyEquivalent_forall_intersectProperly k sX hX α
     (ι := Unit) (fun _ ↦ s) (fun _ ↦ β)
   exact ⟨α', hα', hp ()⟩

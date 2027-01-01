@@ -94,16 +94,16 @@ theorem isAlgebraicStack_of_flatPresentation_of_jointlySurjective_family
     (h𝒳 : IsRepresentableByAlgebraicSpace B S hS 𝒳)
     (hF : IsRepresentableByAlgebraicSpaces B S hS F.hom)
     (hFprops : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map V.hom)
-      (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B V.left.1 V.left.2 G),
+      (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B V.left.obj V.left.property G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor F))
         (presheafOfCategories (G ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)).hom
        Space.IsSurjective B S hS g ∧ Space.IsFlat B S hS g ∧
          Space.IsLocallyOfFinitePresentation B S hS g))
     {I : Type u} (hI : Cardinal.mk I < B.cutoff.ord.cof) (Z : I → BigFppfOver B S hS)
@@ -135,16 +135,16 @@ theorem isAlgebraicStack_of_flatPresentation_of_schemePointFamily
     (h𝒳 : IsRepresentableByAlgebraicSpace B S hS 𝒳)
     (hF : IsRepresentableByAlgebraicSpaces B S hS F.hom)
     (hFprops : ∀ (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map V.hom)
-      (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-      (hG : IsAlgebraicSpace B V.left.1 V.left.2 G),
+      (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+      (hG : IsAlgebraicSpace B V.left.obj V.left.property G),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor F))
         (presheafOfCategories (G ⋙ typeToCat)).p) →
       (let g := (algebraicSpaceMap B S hS V
-        ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)).hom
+        ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)).hom
        Space.IsSurjective B S hS g ∧ Space.IsFlat B S hS g ∧
          Space.IsLocallyOfFinitePresentation B S hS g))
     {I : Type u} (hI : Cardinal.mk I < B.cutoff.ord.cof) (Z : I → BigFppfOver B S hS)

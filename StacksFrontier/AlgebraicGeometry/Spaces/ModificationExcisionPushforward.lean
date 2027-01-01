@@ -103,6 +103,18 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_ModificationExcisionPushforward
+    (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ModificationExcisionPushforward
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {V W Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : V ⟶ W) (h : Y ⟶ V)
   (hV : IsAlgebraicSpace B S hS V) (hY : IsAlgebraicSpace B S hS Y)
@@ -185,7 +197,7 @@ hence covering. -/
 theorem sheafify_iSup_range_yoneda_map_eq_top (U : BigFppfOver B S hS) (R : Sieve U)
     (hR : R ∈ BigFppfOver.topology B S hS U) :
     (⨆ i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g},
-        Subfunctor.range (yoneda.map i.2.1)).sheafify (BigFppfOver.topology B S hS) = ⊤ := by
+        Subfunctor.range (yoneda.map i.2.val)).sheafify (BigFppfOver.topology B S hS) = ⊤ := by
   refine top_le_iff.1 ?_
   intro A' s _
   have hcov : R.pullback s ∈ BigFppfOver.topology B S hS A'.unop :=
@@ -194,7 +206,7 @@ theorem sheafify_iSup_range_yoneda_map_eq_top (U : BigFppfOver B S hS) (R : Siev
   intro Z k hk
   have hmem : (yoneda.obj U).map k.op s ∈
       (⨆ i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g},
-        Subfunctor.range (yoneda.map i.2.1)).obj (op Z) := by
+        Subfunctor.range (yoneda.map i.2.val)).obj (op Z) := by
     rw [Subfunctor.iSup_obj]
     refine Set.mem_iUnion.mpr ⟨⟨Z, ⟨k ≫ s, hk⟩⟩, 𝟙 Z, ?_⟩
     simp
@@ -235,14 +247,14 @@ over `V`. -/
 def excisionSections (T : BigFppfOver B S hS)
     (p : (excisionPushforward B S hS f h hV hY hW).obj (op T)) :
     RelativeMorphism B S hS V Y W f (h ≫ f) (yoneda.obj T) :=
-  relativeHomSections B S hS V Y W f (h ≫ f) hV hY hW T p.1
+  relativeHomSections B S hS V Y W f (h ≫ f) hV hY hW T p.val
 
 /-- A section of the pushforward lies over `V`. -/
 theorem excisionSections_comp (T : BigFppfOver B S hS)
     (p : (excisionPushforward B S hS f h hV hY hW).obj (op T)) :
     (excisionSections B S hS f h hV hY hW T p).morphism ≫ h =
       pullback.snd (excisionSections B S hS f h hV hY hW T p).base f :=
-  p.2
+  p.property
 
 /-- The projection of the pushforward reads off the first component of a pair. -/
 theorem excisionProjection_app (T : BigFppfOver B S hS)
@@ -258,7 +270,7 @@ theorem excisionSections_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
         ((excisionPushforward B S hS f h hV hY hW).map g.op p) =
       RelativeMorphism.restrict (yoneda.map g)
         (excisionSections B S hS f h hV hY hW T p) :=
-  relativeHomSections_map B S hS V Y W f (h ≫ f) hV hY hW g p.1
+  relativeHomSections_map B S hS V Y W f (h ≫ f) hV hY hW g p.val
 
 /-- Two sections of the pushforward over a test object with the same underlying pair agree. -/
 theorem excision_obj_ext (T : BigFppfOver B S hS)
@@ -284,30 +296,30 @@ theorem morphism_comp_eq_of_forall
     q.morphism ≫ h = pullback.snd q.base f := by
   have hcov₀ := sheafify_iSup_range_yoneda_map_eq_top B S hS U R hR
   have hcov₁ := sheafify_iSup_range_pullback_fst_eq_top B S hS
-    (fun i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g} => yoneda.map i.2.1)
+    (fun i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g} => yoneda.map i.2.val)
     hcov₀ (pullback.fst q.base f)
   have hle : (⨆ i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g},
-        Subfunctor.range (pullback.fst (pullback.fst q.base f) (yoneda.map i.2.1))) ≤
+        Subfunctor.range (pullback.fst (pullback.fst q.base f) (yoneda.map i.2.val))) ≤
       ⨆ i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g},
-        Subfunctor.range (pullback.mapFst (yoneda.map i.2.1) q.base f) := by
+        Subfunctor.range (pullback.mapFst (yoneda.map i.2.val) q.base f) := by
     refine iSup_le fun i => ?_
-    have hsq := (pullback.isPullback_mapFst (yoneda.map i.2.1) q.base f).flip
-    have hu : hsq.lift (pullback.fst (pullback.fst q.base f) (yoneda.map i.2.1))
-          (pullback.snd (pullback.fst q.base f) (yoneda.map i.2.1)) pullback.condition ≫
-        pullback.mapFst (yoneda.map i.2.1) q.base f =
-          pullback.fst (pullback.fst q.base f) (yoneda.map i.2.1) :=
+    have hsq := (pullback.isPullback_mapFst (yoneda.map i.2.val) q.base f).flip
+    have hu : hsq.lift (pullback.fst (pullback.fst q.base f) (yoneda.map i.2.val))
+          (pullback.snd (pullback.fst q.base f) (yoneda.map i.2.val)) pullback.condition ≫
+        pullback.mapFst (yoneda.map i.2.val) q.base f =
+          pullback.fst (pullback.fst q.base f) (yoneda.map i.2.val) :=
       hsq.lift_fst _ _ _
     rw [← hu]
     exact le_trans (Subfunctor.range_comp_le _ _)
       (le_iSup (fun j : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g} =>
-        Subfunctor.range (pullback.mapFst (yoneda.map j.2.1) q.base f)) i)
+        Subfunctor.range (pullback.mapFst (yoneda.map j.2.val) q.base f)) i)
   have hcov : (⨆ i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g},
-      Subfunctor.range (pullback.mapFst (yoneda.map i.2.1) q.base f)).sheafify
+      Subfunctor.range (pullback.mapFst (yoneda.map i.2.val) q.base f)).sheafify
         (BigFppfOver.topology B S hS) = ⊤ :=
     top_le_iff.1 (hcov₁.ge.trans (Subfunctor.sheafify_le_sheafify _ hle))
   refine Presheaf.hom_ext_of_sheafify_iSup_range_eq_top (BigFppfOver.topology B S hS)
     (fun i : Σ Z : BigFppfOver B S hS, {g : Z ⟶ U // R.arrows g} =>
-      pullback.mapFst (yoneda.map i.2.1) q.base f) hcov hVsheaf ?_
+      pullback.mapFst (yoneda.map i.2.val) q.base f) hcov hVsheaf ?_
   rintro ⟨Z, g, hg⟩
   have hmap : pullback.map (yoneda.map g ≫ q.base) f q.base f (yoneda.map g) (𝟙 V) (𝟙 W)
       (by simp) (by simp) = pullback.mapFst (yoneda.map g) q.base f :=
@@ -329,7 +341,7 @@ theorem isSheaf_excisionPushforward :
     (isSheaf_iff_isSheaf_of_type _ _).1
       (isSheaf_relativeHom B S hS V Y W f (h ≫ f) hV hY hW)
   rw [isSheaf_iff_isSheaf_of_type]
-  show Presieve.IsSheaf (BigFppfOver.topology B S hS)
+  change Presieve.IsSheaf (BigFppfOver.topology B S hS)
     (excisionSubfunctor B S hS f h hV hY hW).toFunctor
   refine (Subfunctor.isSheaf_iff _ hMor).2 ?_
   intro U s hs
@@ -415,7 +427,7 @@ theorem existsUnique_excision_app_of_mem (hY₀ : IsIso (pullback.snd h (W₀.pr
   have hbase : (excisionSections B S hS f h hV hY hW T p).base = yonedaEquiv.symm w :=
     congrArg RelativeMorphism.base hp
   refine ⟨p, ?_, ?_⟩
-  · show (excisionProjection B S hS f h hV hY hW).app (op T) p = w
+  · change (excisionProjection B S hS f h hV hY hW).app (op T) p = w
     rw [excisionProjection_app, hbase, Equiv.apply_symm_apply]
   · intro p' hp'
     have hp'' : (excisionProjection B S hS f h hV hY hW).app (op T) p' = w := hp'
@@ -436,7 +448,7 @@ theorem isIso_app_pullback_snd_excisionProjection
   have hcond : ∀ c : (pullback (excisionProjection B S hS f h hV hY hW) W₀.ι).obj (op T),
       (excisionProjection B S hS f h hV hY hW).app (op T)
           ((pullback.fst (excisionProjection B S hS f h hV hY hW) W₀.ι).app (op T) c) =
-        ((pullback.snd (excisionProjection B S hS f h hV hY hW) W₀.ι).app (op T) c).1 := by
+        ((pullback.snd (excisionProjection B S hS f h hV hY hW) W₀.ι).app (op T) c).val := by
     intro c
     have h₁ : (pullback.fst (excisionProjection B S hS f h hV hY hW) W₀.ι ≫
           excisionProjection B S hS f h hV hY hW).app (op T) c =
@@ -447,12 +459,12 @@ theorem isIso_app_pullback_snd_excisionProjection
   refine ⟨fun c₁ c₂ hc => ?_, fun w' => ?_⟩
   · refine pullback_obj_ext (excisionProjection B S hS f h hV hY hW) W₀.ι (op T) _ _ ?_ hc
     have hu := (existsUnique_excision_app_of_mem B S hS f h hV hY hW hY₀ T
-      ((pullback.snd (excisionProjection B S hS f h hV hY hW) W₀.ι).app (op T) c₁).1
-      ((pullback.snd (excisionProjection B S hS f h hV hY hW) W₀.ι).app (op T) c₁).2)
+      ((pullback.snd (excisionProjection B S hS f h hV hY hW) W₀.ι).app (op T) c₁).val
+      ((pullback.snd (excisionProjection B S hS f h hV hY hW) W₀.ι).app (op T) c₁).property)
     refine hu.unique (hcond c₁) ?_
     rw [hcond c₂, hc]
   · obtain ⟨p, hp, -⟩ :=
-      existsUnique_excision_app_of_mem B S hS f h hV hY hW hY₀ T w'.1 w'.2
+      existsUnique_excision_app_of_mem B S hS f h hV hY hW hY₀ T w'.val w'.property
     obtain ⟨c, -, hc⟩ := exists_pullback_obj B S hS
       (excisionProjection B S hS f h hV hY hW) W₀.ι p w' hp
     exact ⟨c, hc⟩
@@ -506,7 +518,7 @@ theorem iSup_range_diagonalCoverHom (C : Subfunctor (pullback f f)) :
     (⨆ b, Subfunctor.range (diagonalCoverHom B S hS f C b)) =
       Subfunctor.range (pullback.diagonal f) ⊔ C := by
   rw [iSup_bool_eq]
-  show Subfunctor.range C.ι ⊔ Subfunctor.range (pullback.diagonal f) =
+  change Subfunctor.range C.ι ⊔ Subfunctor.range (pullback.diagonal f) =
     Subfunctor.range (pullback.diagonal f) ⊔ C
   rw [Subfunctor.range_ι, sup_comm]
 
@@ -625,7 +637,7 @@ theorem excision_morphism_unique_of_diagSection (hf : IsEtale B S hS f)
   intro b
   cases b with
   | false =>
-    show pullback.fst (pullback.mapFst v f f) (pullback.diagonal f) ≫ m₁ =
+    change pullback.fst (pullback.mapFst v f f) (pullback.diagonal f) ≫ m₁ =
       pullback.fst (pullback.mapFst v f f) (pullback.diagonal f) ≫ m₂
     calc pullback.fst (pullback.mapFst v f f) (pullback.diagonal f) ≫ m₁
         = ((pullback.fst (pullback.mapFst v f f) (pullback.diagonal f) ≫
@@ -640,14 +652,14 @@ theorem excision_morphism_unique_of_diagSection (hf : IsEtale B S hS f)
       _ = pullback.fst (pullback.mapFst v f f) (pullback.diagonal f) ≫ m₂ := by
           rw [fst_mapFst_diagonal_fac]
   | true =>
-    show pullback.fst (pullback.mapFst v f f) C.ι ≫ m₁ =
+    change pullback.fst (pullback.mapFst v f f) C.ι ≫ m₁ =
       pullback.fst (pullback.mapFst v f f) C.ι ≫ m₂
     refine lift_eq_of_isIso_pullback_snd B S hS h hY₀
       (Subfunctor.lift _ (range_fst_mapFst_complement_le B S hS f C T hCsnd v)) _ _ ?_ ?_
-    · show (pullback.fst (pullback.mapFst v f f) C.ι ≫ m₁) ≫ h =
+    · change (pullback.fst (pullback.mapFst v f f) C.ι ≫ m₁) ≫ h =
         pullback.fst (pullback.mapFst v f f) C.ι ≫ pullback.snd (v ≫ f) f
       rw [Category.assoc, h₁]
-    · show (pullback.fst (pullback.mapFst v f f) C.ι ≫ m₂) ≫ h =
+    · change (pullback.fst (pullback.mapFst v f f) C.ι ≫ m₂) ≫ h =
         pullback.fst (pullback.mapFst v f f) C.ι ≫ pullback.snd (v ≫ f) f
       rw [Category.assoc, h₂]
 
@@ -692,7 +704,7 @@ theorem exists_excision_morphism_of_diagSection (hf : IsEtale B S hS f)
         exact fst_mapFst_diagonal_comp B S hS f v
       exact (congrArg (fun k => k ≫ h) hφfalse).trans e
     | true =>
-      show φ₀ true ≫ h =
+      change φ₀ true ≫ h =
         pullback.fst (pullback.mapFst v f f) C.ι ≫ pullback.snd (v ≫ f) f
       rw [hφtrue]
       exact hmC
@@ -905,12 +917,12 @@ theorem exists_iso_pullback_excisionProjection (hf : IsEtale B S hS f)
     have hb₁ : (RelativeMorphism.restrict (yonedaEquiv.symm y₁)
         (⟨h ≫ f, mY, hmYc⟩ : RelativeMorphism B S hS V Y W f (h ≫ f) Y)).base =
         (yonedaEquiv.symm y₁ ≫ h) ≫ f := by
-      show yonedaEquiv.symm y₁ ≫ (h ≫ f) = (yonedaEquiv.symm y₁ ≫ h) ≫ f
+      change yonedaEquiv.symm y₁ ≫ (h ≫ f) = (yonedaEquiv.symm y₁ ≫ h) ≫ f
       rw [Category.assoc]
     have hb₂ : (RelativeMorphism.restrict (yonedaEquiv.symm y₂)
         (⟨h ≫ f, mY, hmYc⟩ : RelativeMorphism B S hS V Y W f (h ≫ f) Y)).base =
         (yonedaEquiv.symm y₁ ≫ h) ≫ f := by
-      show yonedaEquiv.symm y₂ ≫ (h ≫ f) = (yonedaEquiv.symm y₁ ≫ h) ≫ f
+      change yonedaEquiv.symm y₂ ≫ (h ≫ f) = (yonedaEquiv.symm y₁ ≫ h) ≫ f
       rw [← Category.assoc, hvv]
     obtain ⟨d₁, hd₁f, hd₁s⟩ := exists_diag_of_base_eq B S hS f h (yonedaEquiv.symm y₁ ≫ h) _ hb₁
     obtain ⟨d₂, hd₂f, hd₂s⟩ := exists_diag_of_base_eq B S hS f h (yonedaEquiv.symm y₁ ≫ h) _ hb₂
@@ -960,7 +972,7 @@ theorem exists_iso_pullback_excisionProjection (hf : IsEtale B S hS f)
           (d ≫ (excisionSections B S hS f h hV hY hW D.unop p).morphism)
           (⟨h ≫ f, mY, hmYc⟩ : RelativeMorphism B S hS V Y W f (h ≫ f) Y)).base =
           yonedaEquiv.symm v₀ ≫ f := by
-        show (d ≫ (excisionSections B S hS f h hV hY hW D.unop p).morphism) ≫ (h ≫ f) =
+        change (d ≫ (excisionSections B S hS f h hV hY hW D.unop p).morphism) ≫ (h ≫ f) =
           yonedaEquiv.symm v₀ ≫ f
         rw [← Category.assoc, ht]
       obtain ⟨d₁, hd₁f, hd₁s⟩ :=
@@ -983,7 +995,7 @@ theorem exists_iso_pullback_excisionProjection (hf : IsEtale B S hS f)
     (isIso_iff_bijective _).2 ⟨hinj D, hsurj D⟩
   have : IsIso (pullback.lift Φ₁ h hcond) := NatIso.isIso_of_isIso_app _
   refine ⟨(asIso (pullback.lift Φ₁ h hcond)).symm, ?_⟩
-  show inv (pullback.lift Φ₁ h hcond) ≫ h =
+  change inv (pullback.lift Φ₁ h hcond) ≫ h =
     pullback.snd (excisionProjection B S hS f h hV hY hW) f
   rw [IsIso.inv_comp_eq, pullback.lift_snd]
 

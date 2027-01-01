@@ -321,7 +321,7 @@ theorem cechModuleDiff_comp (p : ℕ) :
 theorem alternatingModuleDiff_comp (p : ℕ) :
     alternatingModuleDiff V U hU I p ≫ alternatingModuleDiff V U hU I (p + 1) = 0 := by
   ext s
-  exact Subtype.ext (CechCochains.cechD_cechD (X := TopCat.of X) U (abSections I) p s.1)
+  exact Subtype.ext (CechCochains.cechD_cechD (X := TopCat.of X) U (abSections I) p s.val)
 
 /-- The usual explicit Čech complex of a sheaf of modules, as a complex of `R(V)`-modules. -/
 @[implicit_reducible]
@@ -386,10 +386,10 @@ tuplewise. -/
 def ordCochainModule (p : ℕ) :
     Module (SectionRing R V) (CechCochains.OrdCochain (X := TopCat.of X) U (abSections I) p) :=
   letI : ∀ i : CechCochains.OrdIndex (I := ι) p, Module (SectionRing R V)
-      (ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i.1)))) :=
-    fun i => sectionsModuleOfLE V I (cechInter_le_covered V U hU i.1)
+      (ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i.val)))) :=
+    fun i => sectionsModuleOfLE V I (cechInter_le_covered V U hU i.val)
   inferInstanceAs (Module _ (∀ i : CechCochains.OrdIndex (I := ι) p,
-    ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i.1)))))
+    ToType ((abSections I).obj (op (CechCochains.inter (X := TopCat.of X) U i.val)))))
 
 /-- The scalar action on an ordered Čech cochain is, at every strictly increasing tuple, the
 action of `R(V)` on the sections over the intersection selected by that tuple. -/
@@ -397,7 +397,7 @@ theorem ordCochain_smul_apply (p : ℕ) (a : SectionRing R V)
     (s : CechCochains.OrdCochain (X := TopCat.of X) U (abSections I) p)
     (i : CechCochains.OrdIndex (I := ι) p) :
     letI := ordCochainModule V U hU I p
-    letI := sectionsModuleOfLE V I (cechInter_le_covered V U hU i.1)
+    letI := sectionsModuleOfLE V I (cechInter_le_covered V U hU i.val)
     (a • s) i = a • s i := rfl
 
 /-- The ordered Čech differential is `R(V)`-linear. -/
@@ -410,10 +410,10 @@ theorem ordD_smul (p : ℕ) (a : SectionRing R V)
   let := ordCochainModule V U hU I p
   let := ordCochainModule V U hU I (p + 1)
   funext i
-  let := sectionsModuleOfLE V I (cechInter_le_covered V U hU i.1)
+  let := sectionsModuleOfLE V I (cechInter_le_covered V U hU i.val)
   rw [ordCochain_smul_apply V U hU I (p + 1) a _ i]
-  exact signed_sum_restr_smul V U hU I a i.1
-    fun j => s ⟨i.1 ∘ j.succAbove, CechCochains.strictMono_omit i.2 j⟩
+  exact signed_sum_restr_smul V U hU I a i.val
+    fun j => s ⟨i.val ∘ j.succAbove, CechCochains.strictMono_omit i.property j⟩
 
 /-- The ordered Čech differential as an `R(V)`-linear map. -/
 def ordDLinear (p : ℕ) :
@@ -474,7 +474,7 @@ def piLinear (p : ℕ) :
       CechCochains.OrdCochain (X := TopCat.of X) U (abSections I) p :=
   letI := cochainModule V U hU I p
   letI := ordCochainModule V U hU I p
-  { toFun := fun s => CechCochains.pi (X := TopCat.of X) U (abSections I) p s.1
+  { toFun := fun s => CechCochains.pi (X := TopCat.of X) U (abSections I) p s.val
     map_add' := fun _ _ => rfl
     map_smul' := fun _ _ => rfl }
 
@@ -505,7 +505,7 @@ def alternatingIsoOrderedModuleComplex :
       rw [orderedModuleComplex_d, alternatingModuleComplex_d]
       exact ModuleCat.hom_ext <| LinearMap.ext fun s =>
         (CechCochains.pi_cechD_of_isAlternating (Y := TopCat.of X) U (abSections I) i
-          s.1 s.2).symm)
+          s.val s.property).symm)
 
 /-- **Tag 01FJ, `R(V)`-linearly.** The ordered Čech complex of `R(V)`-modules is the alternating
 Čech complex of `R(V)`-modules. -/

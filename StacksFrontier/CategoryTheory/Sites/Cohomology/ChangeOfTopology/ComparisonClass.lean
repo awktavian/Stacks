@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.ComparisonSituation
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The comparison class of abelian sheaves on the finer site

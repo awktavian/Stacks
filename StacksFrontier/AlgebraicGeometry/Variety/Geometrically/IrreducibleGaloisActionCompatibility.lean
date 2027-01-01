@@ -100,13 +100,15 @@ public theorem galoisActionOnGeometricIrreducibleComponents_fixed_iff_and_compat
     (∀ Tbar : (galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).V,
       (∀ σ : MulOpposite (ksep ≃ₐ[k] ksep),
         ConcreteCategory.hom
-          ((galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).ρ σ) Tbar = Tbar) ↔
+          ((galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).ρ σ).asHom Tbar =
+            Tbar) ↔
         ∃ T : irreducibleComponents X,
           GeometricallyIrreducible
             ((Scheme.IdealSheafData.vanishingIdeal
-                ⟨(T : Set X), isClosed_of_mem_irreducibleComponents T.1 T.2⟩).subschemeι ≫ f) ∧
+                ⟨(T : Set X),
+                    isClosed_of_mem_irreducibleComponents T.val T.property⟩).subschemeι ≫ f) ∧
           (pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k ksep)))).base ⁻¹'
-            (T : Set X) = Tbar.1) ∧
+            (T : Set X) = Tbar.val) ∧
     ∀ (k' ksep' : Type u) [Field k'] [Field ksep']
       [Algebra k k'] [Algebra k' ksep'] [Algebra k ksep'] [Algebra ksep ksep']
       [IsScalarTower k k' ksep'] [IsScalarTower k ksep ksep'] [IsSepClosure k' ksep'],
@@ -121,11 +123,11 @@ public theorem galoisActionOnGeometricIrreducibleComponents_fixed_iff_and_compat
               IsSepClosure.sep_closed k) X f
             (ConcreteCategory.hom
               ((galoisActionOnGeometricIrreducibleComponents k ksep' (Over.mk f)).ρ
-                (MulOpposite.op (AlgEquiv.restrictScalars k σ.unop))) Z) =
+                (MulOpposite.op (AlgEquiv.restrictScalars k σ.unop))).asHom Z) =
           ConcreteCategory.hom
             ((galoisActionOnGeometricIrreducibleComponents k ksep (Over.mk f)).ρ
               (MulOpposite.op
-                ((AlgEquiv.restrictNormalHom ksep) (AlgEquiv.restrictScalars k σ.unop))))
+                ((AlgEquiv.restrictNormalHom ksep) (AlgEquiv.restrictScalars k σ.unop)))).asHom
             (irreducibleComponentsBaseChangeComparisonEquiv k ksep ksep' (hsep :=
               IsSepClosure.sep_closed k) X f Z) := by
   have : IsSepClosed ksep := IsSepClosure.sep_closed k

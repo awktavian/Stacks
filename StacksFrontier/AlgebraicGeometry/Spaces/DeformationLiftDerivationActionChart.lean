@@ -55,7 +55,7 @@ namespace AlgebraicGeometry.Space
 section ChartLiftBypass
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **Both clauses of the lifting condition hold for the morphism of charts attached to a
 solution of the lifting problem.** For a thickening `Z ⊆ X`, a morphism `c : X ⟶ W`, a solution
@@ -63,33 +63,33 @@ solution of the lifting problem.** For a thickening `Z ⊆ X`, a morphism `c : X
 and reducing to the comorphism of `c|_Z`, the morphism of charts which `a` attaches over an
 affine chart of `W` carrying an affine chart diagram over `r` is a section of the sheaf of lifts
 of [Stacks Project, Tag 061D]. -/
-theorem isChartLift_thickeningLiftChartHom (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem isChartLift_thickeningLiftChartHom (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c) (r : W ⟶ Bas)
-    (hbase : ∀ (V : SmallEtale B S hS W.1)
+    (hbase : ∀ (V : SmallEtale B S hS W.obj)
         (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj (op V))),
       a.hom.app (op V) ((structureSharpRingInverseImage B S hS r).hom.app (op V) s) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V)
           ((structureSharpRingInverseImage B S hS r).hom.app (op V) s))
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (p : X ⟶ Bas) (hp : c.hom ≫ r.hom = p.hom) (az : Z.1.toFunctor ⟶ W.1)
-    (haz : Z.1.ι ≫ c.hom = az) (V : SmallEtale B S hS W.1)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
+    (p : X ⟶ Bas) (hp : c.hom ≫ r.hom = p.hom) (az : Z.val.toFunctor ⟶ W.obj)
+    (haz : Z.val.ι ≫ c.hom = az) (V : SmallEtale B S hS W.obj)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V)
+    (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V)
     (hV : HasAffineChartDiagram B S hS r V)
     (hψ : (BigFppfOver.toScheme B S hS).map ψ =
       thickeningLiftChartHom B S hS Z hZ c a V j) :
-    IsChartLift B S hS p r az j.right.unop (yoneda.map ψ ≫ V.1.hom) := by
+    IsChartLift B S hS p r az j.right.unop (yoneda.map ψ ≫ V.obj.hom) := by
   obtain ⟨V', qq, hqq, hV'aff⟩ := hV.2
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Bas.1).obj V')) := hV'aff
-  let D : ChartDiagram B S hS W.1 Bas.1 r.hom := ⟨V, V', qq, hqq.symm⟩
+    ((SmallEtale.toOver B S hS Bas.obj).obj V')) := hV'aff
+  let D : ChartDiagram B S hS W.obj Bas.obj r.hom := ⟨V, V', qq, hqq.symm⟩
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS W.1).obj (indexOfChartDiagram B S hS r D).right.unop)) :=
+      ((SmallEtale.toOver B S hS W.obj).obj (indexOfChartDiagram B S hS r D).right.unop)) :=
     (inferInstance : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS W.1).obj V)))
+      ((SmallEtale.toOver B S hS W.obj).obj V)))
   refine ⟨?_, fun Ww k t hkt ↦ ?_⟩
   · refine (yoneda_map_comp_chart_hom_comp_eq B S hS Z hZ c a r V'
       (indexOfChartDiagram B S hS r D) j (fun s ↦ hbase _ s) ψ hψ).trans ?_
@@ -106,25 +106,25 @@ solution of the lifting problem which agrees with the comorphism of `c` on the r
 read from `Bas` (`hbase`) and whose reduction is the comorphism of `c|_Z` (`hred`). Then there is
 a morphism `ε : X ⟶ W` over `Bas` restricting to `c|_Z` on `Z`, whose restriction to any chart of
 `X` carrying an index over any affine chart of `W` is the morphism of charts attached to `a`. -/
-theorem exists_hom_of_thickeningLiftSolution (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem exists_hom_of_thickeningLiftSolution (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c) (r : W ⟶ Bas)
-    (hbase : ∀ (V : SmallEtale B S hS W.1)
+    (hbase : ∀ (V : SmallEtale B S hS W.obj)
         (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj (op V))),
       a.hom.app (op V) ((structureSharpRingInverseImage B S hS r).hom.app (op V) s) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V)
           ((structureSharpRingInverseImage B S hS r).hom.app (op V) s))
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (p : X ⟶ Bas) (hp : c.hom ≫ r.hom = p.hom) (az : Z.1.toFunctor ⟶ W.1)
-    (haz : Z.1.ι ≫ c.hom = az) :
-    ∃ ε : X.1 ⟶ W.1, ε ≫ r.hom = p.hom ∧ Z.1.ι ≫ ε = az ∧
-      ∀ (V : SmallEtale B S hS W.1)
-        [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
+    (p : X ⟶ Bas) (hp : c.hom ≫ r.hom = p.hom) (az : Z.val.toFunctor ⟶ W.obj)
+    (haz : Z.val.ι ≫ c.hom = az) :
+    ∃ ε : X.obj ⟶ W.obj, ε ≫ r.hom = p.hom ∧ Z.val.ι ≫ ε = az ∧
+      ∀ (V : SmallEtale B S hS W.obj)
+        [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
         (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-        (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-          (SmallEtale.toOver B S hS W.1).obj V),
+        (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+          (SmallEtale.toOver B S hS W.obj).obj V),
         (BigFppfOver.toScheme B S hS).map ψ = thickeningLiftChartHom B S hS Z hZ c a V j →
-        j.right.unop.1.hom ≫ ε = yoneda.map ψ ≫ V.1.hom :=
+        j.right.unop.obj.hom ≫ ε = yoneda.map ψ ≫ V.obj.hom :=
   exists_hom_eq_thickeningLiftChartSiteHom B S hS Z hZ c a r hbase p r az
     fun V _ j ψ hV hψ ↦
       isChartLift_thickeningLiftChartHom B S hS Z hZ c a r hbase hred p hp az haz V j ψ hV hψ
@@ -139,10 +139,10 @@ solution of the lifting problem which agrees with the comorphism of `c` on the r
 read from `Bas` (`hbase`) and whose reduction is the comorphism of `c|_Z` (`hred`). Then there is
 a morphism `c' : X ⟶ W` over `Bas`, agreeing with `c` on `Z`, whose comorphism read in the common
 target `(i ≫ c)_*(i^{-1}𝒪_X)` of the morphisms agreeing on the thickening *is* `a`. -/
-theorem exists_hom_structureSharpThroughThickeningAt_eq (hZ : IsThickening B S hS X Z.1)
+theorem exists_hom_structureSharpThroughThickeningAt_eq (hZ : IsThickening B S hS X Z.val)
     (c : X ⟶ W) (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (r : W ⟶ Bas)
-    (hbase : ∀ (V : SmallEtale B S hS W.1)
+    (hbase : ∀ (V : SmallEtale B S hS W.obj)
         (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj (op V))),
       a.hom.app (op V) ((structureSharpRingInverseImage B S hS r).hom.app (op V) s) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V)
@@ -157,7 +157,7 @@ theorem exists_hom_structureSharpThroughThickeningAt_eq (hZ : IsThickening B S h
           (subspaceInclusion B S hS X Z ≫ c) hcc = a := by
   obtain ⟨ε, hsrc, hres, hchart⟩ :=
     exists_hom_of_thickeningLiftSolution B S hS Z hZ c a r hbase hred p hp
-      (Z.1.ι ≫ c.hom) rfl
+      (Z.val.ι ≫ c.hom) rfl
   refine ⟨_, ObjectProperty.hom_ext _ hres, hsrc, ?_⟩
   exact structureSharpThroughThickeningAt_eq_of_thickeningLiftChartHom B S hS Z hZ c _ _ a hred r
     hbase fun Q hQaff j ψ hψ ↦ @hchart Q hQaff j ψ hψ
@@ -169,9 +169,9 @@ thickening. Given a solution `a` of the lifting problem which is a map of algebr
 is exactly one morphism `c' : X ⟶ W` over `Bas` agreeing with `c` on `Z` whose comorphism is
 `a`. -/
 theorem existsUnique_hom_structureSharpThroughThickeningAt_eq
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c) (r : W ⟶ Bas)
-    (hbase : ∀ (V : SmallEtale B S hS W.1)
+    (hbase : ∀ (V : SmallEtale B S hS W.obj)
         (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj (op V))),
       a.hom.app (op V) ((structureSharpRingInverseImage B S hS r).hom.app (op V) s) =
         (structureSharpThroughThickening B S hS Z c).hom.app (op V)
@@ -195,15 +195,15 @@ theorem existsUnique_hom_structureSharpThroughThickeningAt_eq
 subspace `W₀ ⊆ W` and a morphism `e₀ : Z ⟶ W₀` that `c` restricts to, a solution `g` of the
 lifting problem read on the small étale site of `W₀` is the transported comorphism of a morphism
 `c' : X ⟶ W` over `Bas` agreeing with `c` on `Z`. -/
-theorem exists_hom_restrictedSharpThroughThickening_eq (hZ : IsThickening B S hS X Z.1)
-    (c : X ⟶ W) (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+theorem exists_hom_restrictedSharpThroughThickening_eq (hZ : IsThickening B S hS X Z.val)
+    (c : X ⟶ W) (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (hce : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     (g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
       restrictedThickeningLiftRingSheaf B S hS Z W₀ e₀)
     (r : W ⟶ Bas)
-    (hbase : ∀ (V : SmallEtale B S hS W.1)
+    (hbase : ∀ (V : SmallEtale B S hS W.obj)
         (s : ToType ((structureRingSheafInverseImage B S hS r).obj.obj (op V))),
       (thickeningLiftOfIndex B S hS Z c (e₀ ≫ subspaceInclusion B S hS W W₀) hce
             (liftRestrictedSharpThroughThickening B S hS Z W₀ e₀ g)).hom.app (op V)
@@ -245,13 +245,13 @@ restricted spelling.  For a thickening `Z ⊆ X` of first order, a closed subspa
 of the source's proof of [Stacks Project, Tag 04D0], where `D = d_{W₀/Bas₀} ∘ θ` is the
 derivation attached to `θ` by Equation (0619).  It is
 `AlgebraicGeometry.Space.liftDifferenceDataOfHom` taken at the transported comorphism of `c`. -/
-noncomputable def restrictedLiftSolutionOfHom (hZ : IsFirstOrderThickening B S hS X Z.1)
-    (c : X ⟶ W) (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+noncomputable def restrictedLiftSolutionOfHom (hZ : IsFirstOrderThickening B S hS X Z.val)
+    (c : X ⟶ W) (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (hce : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     {Bas₀ : AlgebraicSpaces B S hS}
-    (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+    (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z) :
     structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
@@ -266,24 +266,24 @@ reduction**, so the solution still restricts to `e₀ ≫ j` on the thickening. 
 the two solutions takes its values in the ideal `(e₀)_*𝒞_{Z/X}`, which the reduction kills, by
 `AlgebraicGeometry.Space.app_reduction_restrictedSquareZeroValues_ι_eq_zero`. -/
 theorem restrictedLiftSolutionOfHom_comp_reduction
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (c : X ⟶ W)
-    (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (c : X ⟶ W)
+    (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (hce : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     {Bas₀ : AlgebraicSpaces B S hS}
-    (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+    (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z) :
     restrictedLiftSolutionOfHom B S hS Z hZ c W₀ e₀ hce b θ ≫
         pullbackRingSheafMap (SmallEtale.topology B S hS
-            (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (smallToposMorphismTypeU B S hS e₀).pushforward
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) =
       structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀) ≫
         structureSharp B S hS e₀ := by
   let := isLocallySurjective_structureSharpRingInverseImage B S hS
-    (subspaceInclusion B S hS W W₀) W₀.2.2
+    (subspaceInclusion B S hS W W₀) W₀.property.2
   exact (liftDifferenceDataOfHom_g_comp_eq B S hS b e₀ (conormalModule B S hS X Z)
       (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
       (restrictedSharpThroughThickening B S hS Z W₀ c e₀ hce)
@@ -299,18 +299,18 @@ functions read from `Bas` along `r` — the source's "`D` is an `𝒪_B`-derivat
 field `d_app` of Equation (0619) once the two readings of the pullback are identified by the
 square relating `r` to `b`. -/
 theorem inverseImage_comp_restrictedLiftSolutionOfHom_eq
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (c : X ⟶ W)
-    (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (c : X ⟶ W)
+    (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (hce : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     {Bas₀ : AlgebraicSpaces B S hS}
-    (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+    (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z)
     (r : W ⟶ Bas)
     (hD : ∀ (V : (SmallEtale B S hS
-          (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+          (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : ToType (((inverseImageRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS W W₀))).obj
           (structureRingSheafInverseImage B S hS r)).obj.obj V)),
@@ -329,7 +329,7 @@ theorem inverseImage_comp_restrictedLiftSolutionOfHom_eq
         (structureSharpRingInverseImage B S hS r) ≫
       restrictedSharpThroughThickening B S hS Z W₀ c e₀ hce := by
   let := isLocallySurjective_structureSharpRingInverseImage B S hS
-    (subspaceInclusion B S hS W W₀) W₀.2.2
+    (subspaceInclusion B S hS W W₀) W₀.property.2
   exact comp_liftDifferenceDataOfHom_g_eq B S hS b e₀ (conormalModule B S hS X Z)
     (E := restrictedSquareZeroValues B S hS Z W₀ e₀ hZ)
     (restrictedSharpThroughThickening B S hS Z W₀ c e₀ hce)
@@ -347,18 +347,18 @@ morphisms agreeing on the thickening is exactly the modification
 `c^♯ − ι ∘ (d_{W₀/Bas₀} ∘ θ) ∘ j^♯` of the comorphism of `c` by the derivation attached to `θ`.
 The uniqueness half of the tag is not claimed here. -/
 theorem exists_hom_restrictedSharpThroughThickening_eq_restrictedLiftSolutionOfHom
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (c : X ⟶ W)
-    (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (c : X ⟶ W)
+    (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (hce : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     {Bas₀ : AlgebraicSpaces B S hS}
-    (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+    (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z)
     (r : W ⟶ Bas)
     (hD : ∀ (V : (SmallEtale B S hS
-          (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+          (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
         (x : ToType (((inverseImageRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS W W₀))).obj
           (structureRingSheafInverseImage B S hS r)).obj.obj V)),
@@ -392,17 +392,17 @@ theorem exists_hom_restrictedSharpThroughThickening_eq_restrictedLiftSolutionOfH
 the base**, so the hypothesis `hD` above is not a standing assumption but a consequence of the
 geometry. -/
 theorem derivationFamilyOfHom_app_base_eq_zero
-    (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     {Bas₀ : AlgebraicSpaces B S hS}
-    (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+    (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z)
     (r : W ⟶ Bas) (ib : Bas₀ ⟶ Bas)
     (hsq : subspaceInclusion B S hS W W₀ ≫ r = b ≫ ib)
     (V : (SmallEtale B S hS
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing B S hS
         (subspaceInclusion B S hS W W₀)).obj
       (inverseImageStructureSheaf B S hS r)).obj.obj V)) :
@@ -450,13 +450,13 @@ theta is realized by a morphism over the base agreeing with the given one on the
 its comorphism being the modification of the given one by the derivation d o theta of \
 Equation 0619 -- with no appeal to Theorem 04KL. Uniqueness is not claimed here"]
 theorem exists_hom_restrictedSharpThroughThickening_eq_restrictedLiftSolutionOfHom_of_square
-    (hZ : IsFirstOrderThickening B S hS X Z.1) (c : X ⟶ W)
-    (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (hZ : IsFirstOrderThickening B S hS X Z.val) (c : X ⟶ W)
+    (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (hce : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
     {Bas₀ : AlgebraicSpaces B S hS}
-    (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+    (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
     (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
       conormalModule B S hS X Z)
     (r : W ⟶ Bas) (ib : Bas₀ ⟶ Bas)

@@ -42,28 +42,28 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The structure sheaf of `X'` on the small étale site of `X`**, through chart base change
 along the retraction `q`: its sections over an étale chart `U` of `X` are the global functions
 on `U ×_X X'`. -/
-abbrev thickeningRetractionRing : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u} :=
+abbrev thickeningRetractionRing : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u} :=
   letI := isContinuous_smallBaseChange B S hS q hq
   ((smallBaseChange B S hS q hq).sheafPushforwardContinuous CommRingCat.{u}
-    (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'.1)).obj
-    (structureSheaf B S hS X'.1 X'.2)
+    (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'.obj)).obj
+    (structureSheaf B S hS X'.obj X'.property)
 
 /-- The ring map `𝒪_X ⟶ q_* 𝒪_{X'}`: pullback of functions along the cartesian projection
 `U ×_X X' ⟶ U`. -/
 abbrev thickeningRetractionSection :
-    structureSheaf B S hS X.1 X.2 ⟶ thickeningRetractionRing B S hS hq :=
+    structureSheaf B S hS X.obj X.property ⟶ thickeningRetractionRing B S hS hq :=
   smallBaseChangeSharpCommRingCat B S hS q hq
 
 /-- The ring map `q_* 𝒪_{X'} ⟶ 𝒪_X`: restriction of functions on `U ×_X X'` to its base change
 `(U ×_X X') ×_{X'} X ≅ U` along `i`. -/
 abbrev thickeningRetractionRestriction :
-    thickeningRetractionRing B S hS hq ⟶ structureSheaf B S hS X.1 X.2 :=
+    thickeningRetractionRing B S hS hq ⟶ structureSheaf B S hS X.obj X.property :=
   letI := isContinuous_smallBaseChange B S hS q hq
   ((smallBaseChange B S hS q hq).sheafPushforwardContinuous CommRingCat.{u}
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS X'.1)).map
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS X'.obj)).map
       (smallBaseChangeSharpCommRingCat B S hS i hi.isClosedImmersion.rep) ≫
     (sheafPushforwardRetractionIso B S hS hi h hq CommRingCat.{u}).hom.app
-      (structureSheaf B S hS X.1 X.2)
+      (structureSheaf B S hS X.obj X.property)
 
 /-- Three morphisms of objects of the site composing to the identity give three maps of global
 functions composing to the identity. -/
@@ -83,8 +83,8 @@ theorem thickeningRetractionSection_comp_restriction :
       𝟙 _ := by
   ext U a
   have hτ : ((smallBaseChangeRetractionIso B S hS i q h hi.isClosedImmersion.rep hq).inv.app
-        U.unop).hom.left ≫ hi.isClosedImmersion.rep.snd (hq.fst U.unop.1.hom) ≫
-        hq.snd U.unop.1.hom = 𝟙 _ :=
+        U.unop).hom.left ≫ hi.isClosedImmersion.rep.snd (hq.fst U.unop.obj.hom) ≫
+        hq.snd U.unop.obj.hom = 𝟙 _ :=
     congrArg (fun g => g.hom.left)
       (smallBaseChangeRetractionInv_hom B S hS i q h hi.isClosedImmersion.rep hq U.unop)
   have key : (thickeningRetractionSection B S hS hq ≫
@@ -99,16 +99,16 @@ base-changed chart `W ×_X X'` is the fibre product `W ×_{T₀} T` of schemes, 
 projection to `W` and the map `w'` to `T`. In the proof of Stacks 0DLL, `T₀ = Spec k`,
 `T = Spec k[V]` and `X' = X_V`, so `W ×_X X_V = W ×_{Spec k} Spec k[V]`. -/
 theorem isPullback_toScheme_smallBaseChange_of_isPullback {T T₀ : BigFppfOver B S hS}
-    {τ : T ⟶ T₀} {p : X.1 ⟶ yoneda.obj T₀} {p' : X'.1 ⟶ yoneda.obj T}
-    (hpb : IsPullback q.hom p' p (yoneda.map τ)) (W : SmallEtale B S hS X.1)
-    {w' : hq.pullback W.1.hom ⟶ T} {w₀ : W.1.left ⟶ T₀}
-    (hw' : yoneda.map w' = hq.fst W.1.hom ≫ p') (hw₀ : yoneda.map w₀ = W.1.hom ≫ p) :
+    {τ : T ⟶ T₀} {p : X.obj ⟶ yoneda.obj T₀} {p' : X'.obj ⟶ yoneda.obj T}
+    (hpb : IsPullback q.hom p' p (yoneda.map τ)) (W : SmallEtale B S hS X.obj)
+    {w' : hq.pullback W.obj.hom ⟶ T} {w₀ : W.obj.left ⟶ T₀}
+    (hw' : yoneda.map w' = hq.fst W.obj.hom ≫ p') (hw₀ : yoneda.map w₀ = W.obj.hom ≫ p) :
     IsPullback ((BigFppfOver.toScheme B S hS).map w')
-      ((BigFppfOver.toScheme B S hS).map (hq.snd W.1.hom))
+      ((BigFppfOver.toScheme B S hS).map (hq.snd W.obj.hom))
       ((BigFppfOver.toScheme B S hS).map τ) ((BigFppfOver.toScheme B S hS).map w₀) := by
   refine AlgebraicGeometry.Stack.ChartBaseChange.isPullback_toScheme_of_isPullback_yoneda ?_
   rw [hw', hw₀]
-  exact IsPullback.paste_horiz (hq.isPullback W.1.hom) hpb.flip
+  exact IsPullback.paste_horiz (hq.isPullback W.obj.hom) hpb.flip
 
 end AlgebraicGeometry.Space
 

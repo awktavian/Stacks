@@ -154,7 +154,7 @@ private theorem exists_opens_etale_restrict_of_mem_genericPoints
       (yoneda.map (openSiteObjectHom B S hS U V)) g) w]
     refine (hmemV _).mp ?_
     rw [pointsToScheme_pointsMap B S hS (openSiteObjectHom B S hS U V) w, hiV]
-    exact (pointsToScheme B S hS (openSiteObject B S hS U V) w).2
+    exact (pointsToScheme B S hS (openSiteObject B S hS U V) w).property
   obtain ⟨gA, hgA⟩ :=
     (factorsThrough_openSubspace_iff_points B S hS hF
       (isAlgebraicSpace_yoneda B S hS (openSiteObject B S hS U V)) A hA

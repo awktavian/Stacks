@@ -198,23 +198,23 @@ public noncomputable def affinePreimageCover (X : Over S) : X.left.OpenCover :=
 /-- The morphism `X ⟶ Y` obtained by gluing the local morphisms attached to a morphism of
 pushed-forward structure sheaves. -/
 public noncomputable def gluedHom : X.left ⟶ Y.left :=
-  (affinePreimageCover X).glueMorphisms (fun V ↦ localHom ψ V.2)
+  (affinePreimageCover X).glueMorphisms (fun V ↦ localHom ψ V.property)
     fun _ _ ↦ localHom_comp_eq ψ _ _ Limits.pullback.condition
 
 /-- The restriction of the glued morphism to the preimage of an affine open `V` of the base is
 the local morphism attached to `V`. -/
 @[simp]
 public theorem ι_comp_gluedHom (V : S.affineOpens) :
-    (X.hom ⁻¹ᵁ (V : S.Opens)).ι ≫ gluedHom ψ = localHom ψ V.2 :=
+    (X.hom ⁻¹ᵁ (V : S.Opens)).ι ≫ gluedHom ψ = localHom ψ V.property :=
   (affinePreimageCover X).ι_glueMorphisms _ _ V
 
 /-- The glued morphism is a morphism over `S`. -/
 public theorem gluedHom_comp_hom : gluedHom ψ ≫ Y.hom = X.hom := by
   refine (affinePreimageCover X).hom_ext _ _ fun (V : S.affineOpens) ↦ ?_
-  show (X.hom ⁻¹ᵁ (V : S.Opens)).ι ≫ gluedHom ψ ≫ Y.hom
+  change (X.hom ⁻¹ᵁ (V : S.Opens)).ι ≫ gluedHom ψ ≫ Y.hom
     = (X.hom ⁻¹ᵁ (V : S.Opens)).ι ≫ X.hom
   rw [← Category.assoc, ι_comp_gluedHom]
-  exact localHom_comp_hom ψ V.2
+  exact localHom_comp_hom ψ V.property
 
 /-- The morphism of schemes over `S` attached to a morphism of pushed-forward structure
 sheaves. -/
@@ -256,7 +256,7 @@ public theorem pushforwardAlgebraMap_overHomOfAlgebraHom :
     (pushforwardAlgebra X.hom).right hbasis fun V ↦ ?_
   rw [pushforwardAlgebraMap_app (overHomOfAlgebraHom ψ) (V : S.Opens)
     (preimage_le_preimage_preimage (overHomOfAlgebraHom ψ) (V : S.Opens))]
-  exact gluedHom_appLE ψ V.2
+  exact gluedHom_appLE ψ V.property
 
 end
 

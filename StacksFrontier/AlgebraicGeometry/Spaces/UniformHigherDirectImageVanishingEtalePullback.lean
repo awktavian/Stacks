@@ -29,11 +29,13 @@ two reductions with it supplied.
 * [Stacks Project, Tag 03F3](https://stacks.math.columbia.edu/tag/03F3)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -53,9 +55,9 @@ theorem isZero_rightDerived_modulePushforward_of_schemeBase' {X Y : AlgebraicSpa
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
     (N : ℕ) (hscheme : SchemeBaseUniformVanishing B S hS f N)
     (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y')
-    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.1 X'.2)
+    (sq : IsPullback i' f' f g) (F' : Modules.{u, u} B S hS X'.obj X'.property)
     (hF' : F'.IsQuasicoherentOnSite) (q : ℕ) (hq : N ≤ q) :
-    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
     IsZero (((modulePushforward B S hS f').rightDerived q).obj F') :=
   isZero_rightDerived_modulePushforward_of_schemeBase B S hS f hfqc hfqs N
     (fun _ _ i hi ↦ preservesInjectiveObjects_etaleModulePullback B S hS i hi) hscheme
@@ -71,8 +73,8 @@ theorem exists_forall_isZero_rightDerived_modulePushforward' {X Y : AlgebraicSpa
     (hscheme : ∃ N : ℕ, SchemeBaseUniformVanishing B S hS f N) :
     ∃ N : ℕ, ∀ (Y' X' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y) (i' : X' ⟶ X) (f' : X' ⟶ Y'),
       IsPullback i' f' f g →
-      ∀ F' : Modules.{u, u} B S hS X'.1 X'.2, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
-        have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+      ∀ F' : Modules.{u, u} B S hS X'.obj X'.property, F'.IsQuasicoherentOnSite → ∀ q : ℕ, N ≤ q →
+        have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
         IsZero (((modulePushforward B S hS f').rightDerived q).obj F') :=
   exists_forall_isZero_rightDerived_modulePushforward B S hS f hfqc hfqs
     (fun _ _ i hi ↦ preservesInjectiveObjects_etaleModulePullback B S hS i hi) hscheme

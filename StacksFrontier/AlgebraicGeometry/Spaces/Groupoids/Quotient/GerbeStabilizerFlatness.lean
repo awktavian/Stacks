@@ -447,21 +447,21 @@ theorem isLocallySurjective_of_isGerbeOver_restrictedMorphism {Y : AlgebraicSpac
     ⟨β, Functor.IsCartesian.map_isHomLift p i (κ i b) l⟩
   obtain ⟨hff⟩ := fullyFaithful_pointwiseToQuotientStackFiber G V
   let rr := G.toGroupoidInFunctors.evaluationArrowEquiv (op V) a' b' (hff.preimage βf)
-  refine ⟨rr.1, ?_⟩
-  have hmor : yonedaEquiv.symm (lift.app (op V) rr.1) =
+  refine ⟨rr.val, ?_⟩
+  have hmor : yonedaEquiv.symm (lift.app (op V) rr.val) =
       yonedaEquiv.symm ((pullback ψ ψ).map i.op x) := by
-    rw [← yonedaEquiv_symm_naturality_right V lift rr.1, yonedaEquiv_symm_map]
+    rw [← yonedaEquiv_symm_naturality_right V lift rr.val, yonedaEquiv_symm_map]
     apply pullback.hom_ext
     · simp only [Category.assoc, lift, pullback.lift_fst]
-      rw [yonedaEquiv_symm_naturality_right V G.source.hom rr.1,
+      rw [yonedaEquiv_symm_naturality_right V G.source.hom rr.val,
         yonedaEquiv_symm_naturality_right T (pullback.fst _ _) x, Quiver.Hom.unop_op,
         yonedaEquiv_symm_naturality_left]
-      exact congrArg yonedaEquiv.symm rr.2.1
+      exact congrArg yonedaEquiv.symm rr.property.1
     · simp only [Category.assoc, lift, pullback.lift_snd]
-      rw [yonedaEquiv_symm_naturality_right V G.target.hom rr.1,
+      rw [yonedaEquiv_symm_naturality_right V G.target.hom rr.val,
         yonedaEquiv_symm_naturality_right T (pullback.snd _ _) x, Quiver.Hom.unop_op,
         yonedaEquiv_symm_naturality_left]
-      exact congrArg yonedaEquiv.symm rr.2.2
+      exact congrArg yonedaEquiv.symm rr.property.2
   exact yonedaEquiv.symm.injective hmor
 
 end AlgebraicGeometry.Stack

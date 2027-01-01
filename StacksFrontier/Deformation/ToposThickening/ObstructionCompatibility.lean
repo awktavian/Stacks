@@ -32,13 +32,13 @@ the square with `ℐ₂ ⊗ F ⟶ ℐ₁ ⊗ F` commute. Then the map
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v₂ u₂ w₂ e
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -47,7 +47,7 @@ attribute [local instance] PresheafOfModules.moduleMulOpposite
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, max v₂ u₂}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, max v₂ u₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{max v₂ u₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -161,7 +161,7 @@ noncomputable def twistedCompare (hc : dat.c₁ ≫ n = 0) :
       (dat.pushoutCompare E₂ cmp₂ n hn).val)
     (fun U r p ↦ dat.compareSection_smul_sqZero E₂ cmp₂ n hn hc U r p)⟩
 
-variable (hE₂ : (extensionActionMap D.second E₂).1 = dat.c₂)
+variable (hE₂ : (extensionActionMap D.second E₂).val = dat.c₂)
 
 /-- The comparison from the middle term of the extension over the first thickening to a module
 over the base: the descent along `q : T ⟶ O'₁` of the comparison from the pushout. -/
@@ -220,18 +220,18 @@ lemma middleCompare_extQuotOne (hc : dat.c₁ ≫ n = 0) (ng : N ⟶ dat.F)
 lemma extensionOne_actionMap_comp (P₂ : MonoActionPresentation D.second E₂)
     (proj₁ : dat.K₁ ⟶ P₂.C)
     (hz₁ : dat.c₁ ≫ proj₁ = 0) :
-    (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).1 ≫ proj₁ = 0 :=
+    (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).val ≫ proj₁ = 0 :=
   (congrArg (fun z ↦ z ≫ proj₁) (dat.extensionOne_actionMap E₂ hE₂)).trans hz₁
 
 /-- The defining sequence of the presentation for the first thickening is short exact. -/
 lemma extensionOne_shortExact (P₂ : MonoActionPresentation D.second E₂)
     (proj₁ : dat.K₁ ⟶ P₂.C)
     (hz₁ : dat.c₁ ≫ proj₁ = 0) (hSE₁ : (ShortComplex.mk dat.c₁ proj₁ hz₁).ShortExact) :
-    (ShortComplex.mk (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).1 proj₁
+    (ShortComplex.mk (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).val proj₁
       (dat.extensionOne_actionMap_comp E₂ hE₂ P₂ proj₁ hz₁)).ShortExact :=
   ShortComplex.shortExact_of_iso
     (show ShortComplex.mk dat.c₁ proj₁ hz₁ ≅
-        ShortComplex.mk (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).1 proj₁
+        ShortComplex.mk (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).val proj₁
           (dat.extensionOne_actionMap_comp E₂ hE₂ P₂ proj₁ hz₁) from
       ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
         ((Category.id_comp _).trans
@@ -305,8 +305,8 @@ lemma firstPresentation_comm₁₂
         (baseRing i)).map D.idealMap).app dat.F ≫ dat.c₁) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u₂, v₂, max v₂ u₂, max v₂ u₂, max v₂ u₂}
       (baseRing i)).map D.idealMap).app dat.F ≫
-        (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).1 =
-      (extensionActionMap D.second E₂).1 ≫ dat.kernelMap := by
+        (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).val =
+      (extensionActionMap D.second E₂).val ≫ dat.kernelMap := by
   rw [dat.extensionOne_actionMap E₂ hE₂, hE₂]
   exact hkm.symm
 
@@ -370,9 +370,8 @@ noncomputable def pushoutDataOfPushout
     have h := congrArg (fun z :
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u₂, v₂, max v₂ u₂, max v₂ u₂, max v₂ u₂}
           (baseRing i)).obj D.second.I).obj F ⟶ K₁ ↦
-      z.val.app U (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+      z.val.app U (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+        (baseRing i)).unit.app
         (PresheafOfModules.tensorObj D.second.I.val F.val)).app U
         (b ⊗ₜ[(baseRing i).obj.obj U] y))) hγ
     exact h.trans (congrArg (fun z ↦ c₁.val.app U z) ht)
@@ -385,7 +384,7 @@ end Deformation.ToposThickening
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w₂}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w₂} RingCat.{w₂})]
@@ -417,14 +416,15 @@ theorem existenceObstructionClass_first
   obtain ⟨Q₂, E₂, ⟨P₂⟩⟩ := exists_extension_monoActionPresentation D.second F
   obtain ⟨E₃, u₂, u₁, ⟨hu₂, hg₂⟩, hu₁, hg₁⟩ :=
     exists_extension_hom_pair_of_extensions E₂ (D.restrictedExtension E₁)
-  have hd₂ : (extensionActionMap D.second E₃).1 ≫ biprod.fst = (extensionActionMap D.second E₂).1 :=
+  have hd₂ : (extensionActionMap D.second E₃).val ≫ biprod.fst =
+      (extensionActionMap D.second E₂).val :=
     extensionActionMap_comp_of_hom D.second E₃ E₂ biprod.fst u₂ hu₂ hg₂
-  have : Mono (extensionActionMap D.second E₂).1 := P₂.shortExact.mono_f
+  have : Mono (extensionActionMap D.second E₂).val := P₂.shortExact.mono_f
   obtain ⟨P₃⟩ := exists_monoActionPresentation D.second E₃ (mono_of_mono_fac hd₂)
   have huniv := D.universalClass_first_eq_comp_of_hom P₃ P₁ biprod.snd u₁ hu₁ hg₁
   rw [existenceObstructionClass_eq_obstruction D.first F K₁ c₁ P₁,
     existenceObstructionClass_eq_obstruction D.second F K₂ c₂ P₃]
-  show P₁.universalClass.comp (Abelian.Ext.mk₀ c₁) (add_zero 2) =
+  change P₁.universalClass.comp (Abelian.Ext.mk₀ c₁) (add_zero 2) =
     (P₃.universalClass.comp (Abelian.Ext.mk₀ c₂) (add_zero 2)).comp
       (Abelian.Ext.mk₀ κ) (add_zero 2)
   rw [huniv, Abelian.Ext.comp_assoc_of_third_deg_zero,

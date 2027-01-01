@@ -131,9 +131,9 @@ theorem topologicalKrullDimAt_le_dimensionAtPoint_of_isImmersion
     obtain ⟨_, ⟨v', rfl⟩, rfl⟩ := hA ha
     obtain ⟨r', -, hr'⟩ := hlift v'
     exact ⟨_, hr'⟩
-  let g : A → (BigFppfOver.toScheme B S hS).obj R := fun a => (hAR a.1 a.2).choose
+  let g : A → (BigFppfOver.toScheme B S hS).obj R := fun a => (hAR a.val a.property).choose
   have hg : (BigFppfOver.toScheme B S hS).map j ∘ g = Subtype.val :=
-    funext fun a => (hAR a.1 a.2).choose_spec
+    funext fun a => (hAR a.val a.property).choose_spec
   have hgi : Topology.IsInducing g := by
     refine (he.isInducing.of_comp_iff).1 ?_
     rw [hg]

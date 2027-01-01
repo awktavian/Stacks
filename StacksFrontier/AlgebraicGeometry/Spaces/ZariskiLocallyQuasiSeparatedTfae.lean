@@ -473,14 +473,14 @@ theorem isZariskiLocallyQuasiSeparatedOver_of_isAbsolutelyZariskiLocallyQuasiSep
         η.app (Opposite.op T) (F.map k.op x) := by
       rw [hnat]
       exact (congrArg (fun m ↦ m.app (Opposite.op ((Over.map b).obj T)) z)
-        (Sigma.ι_desc (fun i ↦ (U i).ι) i)).symm.trans hy
+        (Sigma.ι_comp_desc (fun i ↦ (U i).ι) i)).symm.trans hy
     let z' : (V i).toFunctor.obj (Opposite.op T) :=
       ⟨F.map k.op x, by
         change η.app (Opposite.op T) (F.map k.op x) ∈ (U i).obj _
         rw [← hz]
         exact z.property⟩
     exact ⟨(Sigma.ι (fun i ↦ (V i).toFunctor) i).app (Opposite.op T) z',
-      congrArg (fun m ↦ m.app (Opposite.op T) z') (Sigma.ι_desc (fun i ↦ (V i).ι) i)⟩
+      congrArg (fun m ↦ m.app (Opposite.op T) z') (Sigma.ι_comp_desc (fun i ↦ (V i).ι) i)⟩
   · -- each preimage is quasi-separated over `S`
     have _ : Mono ((W i).fromPreimage η) := (hpb i).mono_fst_of_mono
     exact isQuasiSeparatedOver_of_mono B S hS ((W i).fromPreimage η)

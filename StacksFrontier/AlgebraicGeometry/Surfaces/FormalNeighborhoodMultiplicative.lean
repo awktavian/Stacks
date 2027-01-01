@@ -50,25 +50,26 @@ public theorem mul_eq_zero_of_appTop_inclusion_eq_zero (I J K : X.IdealSheafData
     (hu : (inclusion hIK).appTop u = 0) (hv : (inclusion hJK).appTop v = 0) :
     u * v = 0 := by
   refine K.subscheme.sheaf.eq_of_locally_eq'
-    (fun U : X.affineOpens => K.subschemeι ⁻¹ᵁ U.1) ⊤ (fun _ => homOfLE le_top)
+    (fun U : X.affineOpens => K.subschemeι ⁻¹ᵁ U.val) ⊤ (fun _ => homOfLE le_top)
     (le_of_eq (K.subschemeι.iSup_preimage_eq_top (iSup_affineOpens_eq_top X)).symm) _ 0 ?_
   intro U
   set res := (K.subscheme.presheaf.map
-    (homOfLE (le_top (a := K.subschemeι ⁻¹ᵁ U.1))).op).hom with hres
+    (homOfLE (le_top (a := K.subschemeι ⁻¹ᵁ U.val))).op).hom with hres
   have key : ∀ (L : X.IdealSheafData) (h : K ≤ L) (w : Γ(K.subscheme, ⊤)),
       ((inclusion h).app ⊤).hom w = 0 →
-      ((inclusion h).app (K.subschemeι ⁻¹ᵁ U.1)).hom (res w) = 0 := by
+      ((inclusion h).app (K.subschemeι ⁻¹ᵁ U.val)).hom (res w) = 0 := by
     intro L h w hw
     have hnat := congrArg (fun φ : Γ(K.subscheme, ⊤) ⟶ Γ(L.subscheme, _) =>
         (CommRingCat.Hom.hom φ) w)
-      (Scheme.Hom.naturality (inclusion h) (U' := ⊤) (U := K.subschemeι ⁻¹ᵁ U.1)
-        (homOfLE (le_top (a := K.subschemeι ⁻¹ᵁ U.1))).op)
+      (Scheme.Hom.naturality (inclusion h) (U' := ⊤) (U := K.subschemeι ⁻¹ᵁ U.val)
+        (homOfLE (le_top (a := K.subschemeι ⁻¹ᵁ U.val))).op)
     simp only [CommRingCat.comp_apply] at hnat
     rw [hres, hnat, hw, map_zero]
-  have mem : ∀ (L : X.IdealSheafData) (h : K ≤ L) (w : Γ(K.subscheme, ⊤)) (z : Γ(X, U.1)),
-      (K.subschemeι.app U.1).hom z = res w → ((inclusion h).app ⊤).hom w = 0 → z ∈ L.ideal U := by
+  have mem : ∀ (L : X.IdealSheafData) (h : K ≤ L) (w : Γ(K.subscheme, ⊤)) (z : Γ(X, U.val)),
+      (K.subschemeι.app U.val).hom z = res w → ((inclusion h).app ⊤).hom w = 0 → z ∈ L.ideal U := by
     intro L h w z hz hw
-    have happ : (K.subschemeι.app U.1 ≫ (inclusion h).app (K.subschemeι ⁻¹ᵁ U.1)).hom z = 0 := by
+    have happ : (K.subschemeι.app U.val ≫
+        (inclusion h).app (K.subschemeι ⁻¹ᵁ U.val)).hom z = 0 := by
       rw [CommRingCat.comp_apply, hz]
       exact key L h w hw
     rw [← ker_subschemeι_app L U, RingHom.mem_ker, ← inclusion_subschemeι h, Scheme.Hom.comp_app]
@@ -77,7 +78,7 @@ public theorem mul_eq_zero_of_appTop_inclusion_eq_zero (I J K : X.IdealSheafData
   obtain ⟨y, hy⟩ := K.subschemeι_app_surjective U (res v)
   have hxyK : x * y ∈ K.ideal U :=
     hmul U (Ideal.mul_mem_mul (mem I hIK u x hx hu) (mem J hJK v y hy hv))
-  show res (u * v) = res 0
+  change res (u * v) = res 0
   rw [map_zero, map_mul, ← hx, ← hy, ← map_mul]
   exact RingHom.mem_ker.mp ((ker_subschemeι_app K U).ge hxyK)
 

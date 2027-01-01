@@ -103,7 +103,7 @@ into the direct image is that morphism.**  This is
 starts from a linear map of sections, the two directions of the module chart correspondence of
 Stacks 03G4 being mutually inverse. -/
 theorem moduleSheafFunctor_map_moduleFMapHom (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     (ξ : ModuleFMap B S hS f F G) :
     (Sheaf.moduleSheafFunctor (structureRingSheaf B S hS Y)).map
         (moduleFMapHom B S hS f F G ξ) =
@@ -115,7 +115,7 @@ theorem moduleSheafFunctor_map_moduleFMapHom (f : X ⟶ Y)
 
 /-- The linear map of sections of the identity of the direct image is the counit of the chartwise
 universal property of Stacks 03LU. -/
-theorem modulePushforwardHomFMap_id (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
+theorem modulePushforwardHomFMap_id (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) :
     modulePushforwardHomFMap B S hS f F ((modulePushforward B S hS f).obj F)
         (𝟙 ((modulePushforward B S hS f).obj F)) =
       modulePushforwardCounit B S hS f F :=
@@ -123,7 +123,7 @@ theorem modulePushforwardHomFMap_id (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1
 
 /-- **The morphism of modules of the counit is the identity.** -/
 theorem moduleFMapHom_modulePushforwardCounit (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     moduleFMapHom B S hS f F ((modulePushforward B S hS f).obj F)
         (modulePushforwardCounit B S hS f F) =
       𝟙 ((modulePushforward B S hS f).obj F) :=
@@ -137,8 +137,8 @@ theorem moduleFMapHom_modulePushforwardCounit (f : X ⟶ Y)
 
 section Comp
 
-variable (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, u} B S hS X.1 X.2)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (H : Modules.{u, u} B S hS Z.1 Z.2)
+variable (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, u} B S hS X.obj X.property)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (H : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G)
     (ι : modulePushforward B S hS f ⋙ modulePushforward B S hS g ≅
       modulePushforward B S hS (f ≫ g))
@@ -233,13 +233,13 @@ end Comp
 section Factor
 
 variable (f : X ⟶ Y) (g : Y ⟶ Z)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (H : Modules.{u, u} B S hS Z.1 Z.2)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (H : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G)
     (ι : modulePushforward B S hS f ⋙ modulePushforward B S hS g ≅
       modulePushforward B S hS (f ≫ g))

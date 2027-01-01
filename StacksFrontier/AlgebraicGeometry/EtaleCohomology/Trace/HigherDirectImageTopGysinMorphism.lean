@@ -43,12 +43,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Gysin morphism of `R² g_!` along an étale divisor, surjective on stalks**: for
@@ -62,7 +62,7 @@ def LAdicSheaf.HigherDirectImageTopGysinMorphismInput
     (R : LAdicSheaf.HigherDirectImageFamily B ℓ) : Prop :=
   ∀ (k : Type u) [Field k] [Fintype k] (p n : ℕ) [Fact p.Prime] [CharP k p],
     Fintype.card k = p ^ n → ℓ ≠ p → ∀ (U V Z : B.Scheme)
-    [IsNoetherian U.1] [IsNoetherian V.1] [IsNoetherian Z.1] (g : U ⟶ V)
+    [IsNoetherian U.obj] [IsNoetherian V.obj] [IsNoetherian Z.obj] (g : U ⟶ V)
     [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map g)] [SmoothOfRelativeDimension 1 (B.inclusion.map g)]
     [IsAffineHom (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
@@ -75,20 +75,20 @@ def LAdicSheaf.HigherDirectImageTopGysinMorphismInput
         C ∈ irreducibleComponents _ → (∃ x ∈ C, ∃ y ∈ C, x ≠ y) →
         (C ∩ (Limits.pullback.fst (B.inclusion.map g) w).base ⁻¹'
           Set.range (B.inclusion.map i).base).Nonempty) →
-    ∀ (fV : V.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fV] [Smooth fV]
+    ∀ (fV : V.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fV] [Smooth fV]
       (G : LAdicSheaf.{u, u + 1} B U ℓ), G.IsLisse → (R g jg G 2).IsLisse →
     ∃ (A : LAdicSheaf.{u, u + 1} B V ℓ) (φ : A ⟶ R g jg G 2), A.IsLisse ∧
-      (∀ w : closedPoints V.1,
-        Function.Surjective (LAdicSheaf.rationalStalkMap φ (geometricPointAt V.1 w.1))) ∧
+      (∀ w : closedPoints V.obj,
+        Function.Surjective (LAdicSheaf.rationalStalkMap φ (geometricPointAt V.obj w.val))) ∧
       ∀ (hF : ∀ m, Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant (ZMod (ℓ ^ (m + 1)))
-          (SmallEtale.topology B Z.1 Z.property) ((LAdicSheaf.inverseImage i G).level m))
-        (w : closedPoints V.1) (m : ℕ), 1 ≤ m →
-        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V ℓ A w.1
-            (finite_residueField fV w.1 w.2) ^ m) =
-          (Nat.card (V.1.residueField w.1) : ℚ_[ℓ]) ^ m *
+          (SmallEtale.topology B Z.obj Z.property) ((LAdicSheaf.inverseImage i G).level m))
+        (w : closedPoints V.obj) (m : ℕ), 1 ≤ m →
+        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V ℓ A w.val
+            (finite_residueField fV w.val w.property) ^ m) =
+          (Nat.card (V.obj.residueField w.val) : ℚ_[ℓ]) ^ m *
             LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V ℓ
-              (SmallEtale.LAdicSheaf.directImage π (LAdicSheaf.inverseImage i G) hF) w.1
-              (finite_residueField fV w.1 w.2) ^ m)
+              (SmallEtale.LAdicSheaf.directImage π (LAdicSheaf.inverseImage i G) hF) w.val
+              (finite_residueField fV w.val w.property) ^ m)
 
 end Stacks.EtaleCohomology
 

@@ -116,7 +116,7 @@ theorem exists_isOpenImmersion_etale_surjective_comp_eq {X Y : BigFppfOver B S h
       (W' := @AlgebraicGeometry.Etale) h₀ O.ι inferInstance (by rwa [hh₀])
   · rw [hh]
     refine ⟨fun x => ?_⟩
-    obtain ⟨y, hy⟩ := x.2
+    obtain ⟨y, hy⟩ := x.property
     refine ⟨y, O.ι.isOpenEmbedding.injective ?_⟩
     rw [← Scheme.Hom.comp_apply, hh₀]
     exact hy.trans (Scheme.Opens.ι_apply O x).symm

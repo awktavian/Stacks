@@ -38,6 +38,13 @@ identifies the two spellings and composes the two statements.
 * [Stacks Project, Lemma 75.9.1 (Tag 08GN)](https://stacks.math.columbia.edu/tag/08GN)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -60,13 +67,12 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {W₀ : AlgebraicSpaces B S hS} {V₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {U₀ : Subfunctor W₀.1} {f₀ : V₀ ⟶ W₀.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W₀.2 U₀ f₀)
+  {U₀ : Subfunctor W₀.obj} {f₀ : V₀ ⟶ W₀.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W₀.property U₀ f₀)
   {Wb W W' : AlgebraicSpaces B S hS} (pb : Wb ⟶ W₀) (p : W ⟶ W₀) (p' : W' ⟶ W₀)
   (q : W ⟶ Wb) (q' : W' ⟶ W) (hq : q ≫ pb = p) (hq' : q' ≫ p = p')
   (Ab : DerivedCategory (SheafOfModules.{u}
@@ -146,10 +152,11 @@ the intersection whose image under the hom-level map of Stacks 09RI is the compa
 and `αV` (`hfac`).  Then there is a **perfect** object `F` of `D(𝒪_W)` with `F|_U ≅ A_b|_U`,
 `F|_V ≅ Bo_b|_V` and `Lq'^*F ≅ E`. -/
 theorem exists_glue_isPerfect_derivedPullback_iso_of_factorHom
-    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS (edsPreimage hsq p)).1
-      (edsOpen B S hS (edsPreimage hsq p)).2).IsPerfect (edsBridgeOpenObj hsq pb p q hq Ab))
-    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS (edsPreimage hsq p)).1
-      (edsEtale B S hS (edsPreimage hsq p)).2).IsPerfect (edsBridgeEtaleObj hsq pb p q hq Bb))
+    (hA : (smallEtaleRingedSite B S hS (edsOpen B S hS (edsPreimage hsq p)).obj
+      (edsOpen B S hS (edsPreimage hsq p)).property).IsPerfect (edsBridgeOpenObj hsq pb p q hq Ab))
+    (hBo : (smallEtaleRingedSite B S hS (edsEtale B S hS (edsPreimage hsq p)).obj
+      (edsEtale B S hS (edsPreimage hsq p)).property).IsPerfect
+          (edsBridgeEtaleObj hsq pb p q hq Bb))
     (hfac : ((edsBridgeInterComp hsq pb p p' q q' hq hq' s hs hsp).app
             (edsBridgeInterOpenObj hsq pb Ab)).inv ≫
           (smallEtaleDerivedModulePullback B S hS
@@ -163,7 +170,7 @@ theorem exists_glue_isPerfect_derivedPullback_iso_of_factorHom
         (edsOpenHom B S hS (edsPreimage hsq p))).obj F ≅ edsBridgeOpenObj hsq pb p q hq Ab)
       (_ : (smallEtaleDerivedModulePullback B S hS
         (edsEtaleHom B S hS (edsPreimage hsq p))).obj F ≅ edsBridgeEtaleObj hsq pb p q hq Bb),
-      (smallEtaleRingedSite B S hS W.1 W.2).IsPerfect F ∧
+      (smallEtaleRingedSite B S hS W.obj W.property).IsPerfect F ∧
         Nonempty ((smallEtaleDerivedModulePullback B S hS q').obj F ≅ E) :=
   have hc := hc_edsBridgeComparison_of_factorHom hsq pb p p' q q' hq hq' s hs hsp Ab Bb E c αU αV
     hfac

@@ -44,11 +44,11 @@ variable (X : Scheme.{u})
 forward along the canonical morphism `Spec 𝒪_{X, η} ⟶ X`. Its sections over `U` are the sections
 of `Spec 𝒪_{X, η}` over the preimage of `U`. -/
 noncomputable abbrev stalkPresheaf (η : genericPoints X) : TopCat.Presheaf CommRingCat.{u} X :=
-  (X.fromSpecStalk η.1).base _* (Spec (X.presheaf.stalk η.1)).presheaf
+  (X.fromSpecStalk η.val).base _* (Spec (X.presheaf.stalk η.val)).presheaf
 
 /-- Each factor of the generic-point product is a sheaf, being a pushforward of one. -/
 theorem isSheaf_stalkPresheaf (η : genericPoints X) : (stalkPresheaf X η).IsSheaf :=
-  TopCat.Sheaf.pushforward_sheaf_of_sheaf _ (Spec (X.presheaf.stalk η.1)).sheaf.property
+  TopCat.Sheaf.pushforward_sheaf_of_sheaf _ (Spec (X.presheaf.stalk η.val)).sheaf.property
 
 /-- One factor of the generic-point product, as a sheaf. -/
 noncomputable abbrev stalkSheaf (η : genericPoints X) : TopCat.Sheaf CommRingCat.{u} X :=
@@ -99,18 +99,18 @@ theorem piStalkSheaf_presheaf : (piStalkSheaf X).presheaf = piStalkPresheaf X :=
 /-- The canonical morphism from the structure sheaf of `X` to the generic-point product: a
 section is sent to the family of its pullbacks to the local schemes at the generic points. -/
 noncomputable abbrev toPiStalkPresheaf : X.presheaf ⟶ piStalkPresheaf X where
-  app U := CommRingCat.ofHom (RingHom.pi fun η ↦ ((X.fromSpecStalk η.1).c.app U).hom)
+  app U := CommRingCat.ofHom (RingHom.pi fun η ↦ ((X.fromSpecStalk η.val).c.app U).hom)
   naturality {U V} i := by
     refine CommRingCat.hom_ext (RingHom.ext fun r ↦ funext fun η ↦ ?_)
-    change ((X.fromSpecStalk η.1).c.app V).hom (X.presheaf.map i r) =
-      ((stalkPresheaf X η).map i).hom (((X.fromSpecStalk η.1).c.app U).hom r)
-    exact ConcreteCategory.congr_hom ((X.fromSpecStalk η.1).c.naturality i) r
+    change ((X.fromSpecStalk η.val).c.app V).hom (X.presheaf.map i r) =
+      ((stalkPresheaf X η).map i).hom (((X.fromSpecStalk η.val).c.app U).hom r)
+    exact ConcreteCategory.congr_hom ((X.fromSpecStalk η.val).c.naturality i) r
 
 /-- The component of `toPiStalkPresheaf X` at the generic point `η` is the pullback of sections
 along the canonical morphism `Spec 𝒪_{X, η} ⟶ X`. -/
 theorem toPiStalkPresheaf_app_apply (U : (Opens X)ᵒᵖ) (r : X.presheaf.obj U)
     (η : genericPoints X) :
-    (toPiStalkPresheaf X).app U r η = (X.fromSpecStalk η.1).c.app U r := rfl
+    (toPiStalkPresheaf X).app U r η = (X.fromSpecStalk η.val).c.app U r := rfl
 
 /-- The canonical morphism from the structure sheaf to the generic-point product, as a morphism
 of sheaves of commutative rings. -/

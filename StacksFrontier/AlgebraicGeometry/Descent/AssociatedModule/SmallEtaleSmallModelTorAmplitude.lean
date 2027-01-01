@@ -9,7 +9,7 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPullback.Der
 
 `AlgebraicGeometry.SmallEtale.toZariskiSmallModelHom` is the morphism `ε` of Stacks 08H7 read
 through the `Type u`-presented model of the small étale ringed topos, so that both its source
-and its target are `AlgebraicGeometry.RingedTopos.{u, u, u}`.  This file records that the whole
+and its target are `AlgebraicGeometry.RingedSite.{u, u, u}`.  This file records that the whole
 Stacks 06YY / 05VD / 07A4 / 08H5 chain applies to it, which is what the model was built for.
 
 Nothing here is new mathematics: each statement below is one library theorem instantiated at
@@ -58,7 +58,7 @@ Stacks 08HF is now carried, as an `iff`, in
 the converse half needs Stacks 08H8 for `ε` read on the model, which
 `StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleSmallModelPullbackExact.lean`
 supplies.  What remains open is a different statement: Stacks 05VD for `ε` on the
-`RingedTopos.{u, u + 1, u}` presentation rather than on the model.  Two
+`RingedSite.{u + 1, u, u}` presentation rather than on the model.  Two
 of the three transports that needs are available:
 `AlgebraicGeometry.SmallEtale.smallModelModulesEquiv` and
 `AlgebraicGeometry.SmallEtale.isFlat_iff_smallModelModuleRestriction` transport sheaves of
@@ -101,12 +101,15 @@ the whole of `D(𝒪_S)`.
 
 This is registered as an instance because it is the instance argument every clause of
 Stacks 06YY, 07A4 and 08H5 carries. -/
-public instance hasLeftDerivedFunctor_toZariskiSmallModel :
+public theorem hasLeftDerivedFunctor_toZariskiSmallModel :
     (pullbackOnHomotopy (toZariskiSmallModelHom B S hS)).HasLeftDerivedFunctor
-      (HomotopyCategory.quasiIso (_root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.zariskiRingedTopos.O))
+      (HomotopyCategory.quasiIso
+        (_root_.SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf S.zariskiRingedTopos.O))
         (ComplexShape.up ℤ)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy (toZariskiSmallModelHom B S hS)
     (isMorphismOfSites_toZariskiSmallModelHom_u B S hS)
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasLeftDerivedFunctor_toZariskiSmallModel
 
 /-- `Lε^*` on the model, named.
 
@@ -137,31 +140,31 @@ The arbitrariness of `T'` is inherited from Stacks 08H5: the direction of Stacks
 uses — a bounded complex of flat modules has Tor amplitude in its support interval — takes no
 input about the datum. -/
 public theorem hasTorAmplitude_derivedPullback_toZariskiSmallModel
-    (T : @Stacks.SheafOfModules.DerivedTensorProduct S.zariskiRingedTopos.toRingedSite
+    (T : @Stacks.SheafOfModules.DerivedTensorProduct S.zariskiRingedTopos
       inferInstance inferInstance inferInstance
-      (Stacks.SheafOfModules.Tensor.sheafTensor_additive S.zariskiRingedTopos.toRingedSite.O)
+      (Stacks.SheafOfModules.Tensor.sheafTensor_additive S.zariskiRingedTopos.O)
       (fun moduleSheaf => Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive
-        S.zariskiRingedTopos.toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance))
-    (T' : @Stacks.SheafOfModules.DerivedTensorProduct (smallModelRingedTopos B S hS).toRingedSite
+        S.zariskiRingedTopos.O moduleSheaf)
+      (fun _ _ _ => inferInstance))
+    (T' : @Stacks.SheafOfModules.DerivedTensorProduct (smallModelRingedTopos B S hS)
       inferInstance inferInstance inferInstance
-      (Stacks.SheafOfModules.Tensor.sheafTensor_additive (smallModelRingedTopos B S hS).toRingedSite.O)
+      (Stacks.SheafOfModules.Tensor.sheafTensor_additive (smallModelRingedTopos B S hS).O)
       (fun moduleSheaf => Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive
-        (smallModelRingedTopos B S hS).toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance))
-    (E : RingedSite.DerivedModules S.zariskiRingedTopos.toRingedSite) (a b : ℤ)
-    (hamp : @HasTorAmplitude S.zariskiRingedTopos.toRingedSite
+        (smallModelRingedTopos B S hS).O moduleSheaf)
+      (fun _ _ _ => inferInstance))
+    (E : RingedSite.DerivedModules S.zariskiRingedTopos) (a b : ℤ)
+    (hamp : @HasTorAmplitude S.zariskiRingedTopos
       inferInstance inferInstance inferInstance
-      (Tensor.sheafTensor_additive.{u, u, u, u, u} S.zariskiRingedTopos.toRingedSite.O)
+      (Tensor.sheafTensor_additive.{u, u, u, u, u} S.zariskiRingedTopos.O)
       (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
-        S.zariskiRingedTopos.toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance) T E a b) :
-    @HasTorAmplitude (smallModelRingedTopos B S hS).toRingedSite
+        S.zariskiRingedTopos.O moduleSheaf)
+      (fun _ _ _ => inferInstance) T E a b) :
+    @HasTorAmplitude (smallModelRingedTopos B S hS)
       inferInstance inferInstance inferInstance
-      (Tensor.sheafTensor_additive.{u, u, u, u, u} (smallModelRingedTopos B S hS).toRingedSite.O)
+      (Tensor.sheafTensor_additive.{u, u, u, u, u} (smallModelRingedTopos B S hS).O)
       (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
-        (smallModelRingedTopos B S hS).toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance)
+        (smallModelRingedTopos B S hS).O moduleSheaf)
+      (fun _ _ _ => inferInstance)
       T' ((derivedPullback (X := smallModelRingedTopos B S hS) (Y := S.zariskiRingedTopos)
       (toZariskiSmallModelHom B S hS)).obj E) a b :=
   @hasTorAmplitude_derivedPullback (smallModelRingedTopos B S hS) S.zariskiRingedTopos
@@ -169,11 +172,11 @@ public theorem hasTorAmplitude_derivedPullback_toZariskiSmallModel
     (Tensor.sheafTensor_additive.{u, u, u, u, u} (smallModelRingedTopos B S hS).O)
     (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
       (smallModelRingedTopos B S hS).O moduleSheaf)
-    (fun leftComplex rightComplex degree => inferInstance)
+    (fun _ _ _ => inferInstance)
     (Tensor.sheafTensor_additive.{u, u, u, u, u} S.zariskiRingedTopos.O)
     (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
       S.zariskiRingedTopos.O moduleSheaf)
-    (fun leftComplex rightComplex degree => inferInstance)
+    (fun _ _ _ => inferInstance)
     (toZariskiSmallModelHom B S hS) (isMorphismOfSites_toZariskiSmallModelHom_u B S hS)
     (hasLeftDerivedFunctor_toZariskiSmallModel B S hS) T T' E a b hamp
 
@@ -181,31 +184,31 @@ public theorem hasTorAmplitude_derivedPullback_toZariskiSmallModel
 dimension is preserved by the derived pullback along `ε_model`: an interval containing the Tor
 amplitude of `E` contains that of `Lε^*E`. -/
 public theorem hasFiniteTorDimension_derivedPullback_toZariskiSmallModel
-    (T : @Stacks.SheafOfModules.DerivedTensorProduct S.zariskiRingedTopos.toRingedSite
+    (T : @Stacks.SheafOfModules.DerivedTensorProduct S.zariskiRingedTopos
       inferInstance inferInstance inferInstance
-      (Stacks.SheafOfModules.Tensor.sheafTensor_additive S.zariskiRingedTopos.toRingedSite.O)
+      (Stacks.SheafOfModules.Tensor.sheafTensor_additive S.zariskiRingedTopos.O)
       (fun moduleSheaf => Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive
-        S.zariskiRingedTopos.toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance))
-    (T' : @Stacks.SheafOfModules.DerivedTensorProduct (smallModelRingedTopos B S hS).toRingedSite
+        S.zariskiRingedTopos.O moduleSheaf)
+      (fun _ _ _ => inferInstance))
+    (T' : @Stacks.SheafOfModules.DerivedTensorProduct (smallModelRingedTopos B S hS)
       inferInstance inferInstance inferInstance
-      (Stacks.SheafOfModules.Tensor.sheafTensor_additive (smallModelRingedTopos B S hS).toRingedSite.O)
+      (Stacks.SheafOfModules.Tensor.sheafTensor_additive (smallModelRingedTopos B S hS).O)
       (fun moduleSheaf => Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive
-        (smallModelRingedTopos B S hS).toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance))
-    (E : RingedSite.DerivedModules S.zariskiRingedTopos.toRingedSite)
-    (h : @HasFiniteTorDimension S.zariskiRingedTopos.toRingedSite
+        (smallModelRingedTopos B S hS).O moduleSheaf)
+      (fun _ _ _ => inferInstance))
+    (E : RingedSite.DerivedModules S.zariskiRingedTopos)
+    (h : @HasFiniteTorDimension S.zariskiRingedTopos
       inferInstance inferInstance inferInstance
-      (Tensor.sheafTensor_additive.{u, u, u, u, u} S.zariskiRingedTopos.toRingedSite.O)
+      (Tensor.sheafTensor_additive.{u, u, u, u, u} S.zariskiRingedTopos.O)
       (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
-        S.zariskiRingedTopos.toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance) T E) :
-    @HasFiniteTorDimension (smallModelRingedTopos B S hS).toRingedSite
+        S.zariskiRingedTopos.O moduleSheaf)
+      (fun _ _ _ => inferInstance) T E) :
+    @HasFiniteTorDimension (smallModelRingedTopos B S hS)
       inferInstance inferInstance inferInstance
-      (Tensor.sheafTensor_additive.{u, u, u, u, u} (smallModelRingedTopos B S hS).toRingedSite.O)
+      (Tensor.sheafTensor_additive.{u, u, u, u, u} (smallModelRingedTopos B S hS).O)
       (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
-        (smallModelRingedTopos B S hS).toRingedSite.O moduleSheaf)
-      (fun leftComplex rightComplex degree => inferInstance)
+        (smallModelRingedTopos B S hS).O moduleSheaf)
+      (fun _ _ _ => inferInstance)
       T' ((derivedPullback (X := smallModelRingedTopos B S hS) (Y := S.zariskiRingedTopos)
       (toZariskiSmallModelHom B S hS)).obj E) := by
   obtain ⟨a, b, hamp⟩ := h
@@ -235,7 +238,7 @@ public def derivedPullbackTensorIsoSmallModel :
             (Tensor.sheafTensor_additive.{u, u, u, u, u} S.zariskiRingedTopos.O)
             (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
               S.zariskiRingedTopos.O moduleSheaf)
-            (fun leftComplex rightComplex degree => inferInstance)) ⋙
+            (fun _ _ _ => inferInstance)) ⋙
         derivedPullbackSmallModel B S hS ≅
       (derivedPullbackSmallModel B S hS).prod (derivedPullbackSmallModel B S hS) ⋙
         Functor.uncurry.obj
@@ -246,7 +249,7 @@ public def derivedPullbackTensorIsoSmallModel :
             (Tensor.sheafTensor_additive.{u, u, u, u, u} (smallModelRingedTopos B S hS).O)
             (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
               (smallModelRingedTopos B S hS).O moduleSheaf)
-            (fun leftComplex rightComplex degree => inferInstance)) :=
+            (fun _ _ _ => inferInstance)) :=
   @Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso
     (smallModelRingedTopos B S hS) S.zariskiRingedTopos
     inferInstance inferInstance inferInstance inferInstance inferInstance inferInstance
@@ -256,8 +259,8 @@ public def derivedPullbackTensorIsoSmallModel :
     (Tensor.sheafTensor_additive.{u, u, u, u, u} S.zariskiRingedTopos.O)
     (fun moduleSheaf => Tensor.sheafTensor_obj_additive.{u, u, u, u, u}
       S.zariskiRingedTopos.O moduleSheaf)
-    (fun leftComplex rightComplex degree => inferInstance)
-    (fun leftComplex rightComplex degree => inferInstance)
+    (fun _ _ _ => inferInstance)
+    (fun _ _ _ => inferInstance)
     (toZariskiSmallModelHom B S hS) (hasLeftDerivedFunctor_toZariskiSmallModel B S hS)
     (isMorphismOfSites_toZariskiSmallModelHom_u B S hS)
 

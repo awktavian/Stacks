@@ -42,6 +42,14 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_FlatteningBlowupEtaleBase
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 variable {A X W A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (φ : W ⟶ A) (b : A' ⟶ A)
 
 /-- The base change `X_W = X ×_A W ⟶ W` of `f` along `φ`. -/
@@ -111,16 +119,17 @@ over `W'` gives flatness over `A'` because `m` is étale (Stacks 05VX), and fini
 and flatness descend along the cover. -/
 theorem isFlatteningBlowup_of_baseChange (hφ : IsEtale B S hS φ.hom)
     (hφs : IsSurjective B S hS φ.hom) (hsq : IsPullback v m φ b)
-    {F : Modules.{u, u} B S hS X.1 X.2}
-    {U : OpenSubspaces B S hS A.1} {Z : ClosedSubspaces B S hS A.1}
-    (hZ : IsFinitePresentation B S hS Z.1.ι)
-    (hUZ : Disjoint (subspacePointSet B S hS A.1 U.1) (subspacePointSet B S hS A.1 Z.1))
+    {F : Modules.{u, u} B S hS X.obj X.property}
+    {U : OpenSubspaces B S hS A.obj} {Z : ClosedSubspaces B S hS A.obj}
+    (hZ : IsFinitePresentation B S hS Z.val.ι)
+    (hUZ : Disjoint (subspacePointSet B S hS A.obj U.val) (subspacePointSet B S hS A.obj Z.val))
     (hb : IsBlowupAlong B S hS Z b)
-    (hfp : (strictTransformSheaf B S hS (baseChangeHom f φ) v ((Z.1.preimage b.hom).preimage m.hom)
+    (hfp : (strictTransformSheaf B S hS (baseChangeHom f φ) v
+        ((Z.val.preimage b.hom).preimage m.hom)
       ((modulePullback B S hS (baseChangeProj f φ)).obj F)).IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (strictTransformPullback B S hS (baseChangeHom f φ) v).2
+    (hflat : IsFlatOver B S hS (strictTransformPullback B S hS (baseChangeHom f φ) v).property
       (strictTransformPullbackToBlowUp B S hS (baseChangeHom f φ) v).hom
-      (strictTransformSheaf B S hS (baseChangeHom f φ) v ((Z.1.preimage b.hom).preimage m.hom)
+      (strictTransformSheaf B S hS (baseChangeHom f φ) v ((Z.val.preimage b.hom).preimage m.hom)
         ((modulePullback B S hS (baseChangeProj f φ)).obj F))) :
     IsFlatteningBlowup f F U Z b := by
   have hm : IsEtale B S hS m.hom := isEtale_of_isPullback B S hS _ _ _ _ hsq hφ
@@ -129,13 +138,14 @@ theorem isFlatteningBlowup_of_baseChange (hφ : IsEtale B S hS φ.hom)
     isEtale_of_isPullback B S hS _ _ _ _ sq.flip hm
   have hcans : IsSurjective B S hS (strictTransformPullbackMapBase f φ b v m hsq.w).hom :=
     isSurjective_of_isPullback B S hS sq.flip (isSurjective_of_isPullback B S hS hsq hφs)
-  have e := strictTransformSheafEtaleRestrictionIso B S hS f b (Z.1.preimage b.hom)
-    (baseChangeProj f φ) (baseChangeHom f φ) v ((Z.1.preimage b.hom).preimage m.hom) m
+  have e := strictTransformSheafEtaleRestrictionIso B S hS f b (Z.val.preimage b.hom)
+    (baseChangeProj f φ) (baseChangeHom f φ) v ((Z.val.preimage b.hom).preimage m.hom) m
     (strictTransformPullbackMapBase f φ b v m hsq.w) hcan
     (strictTransformPullbackMapBase_toSource hsq.w)
     (strictTransformPullbackMapBase_toBlowUp hsq.w)
-    (range_pointsMap_preimage_ι B S hS _ (Z.1.preimage b.hom)) F
-  have hfpX : (strictTransformSheaf B S hS f b (Z.1.preimage b.hom) F).IsFinitePresentationOnSite :=
+    (range_pointsMap_preimage_ι B S hS _ (Z.val.preimage b.hom)) F
+  have hfpX : (strictTransformSheaf B S hS f b (Z.val.preimage b.hom)
+      F).IsFinitePresentationOnSite :=
     isFinitePresentationOnSite_of_modulePullback_of_isEtale _ hcan hcans _
       (SheafOfModules.IsFinitePresentationOnSite.of_iso e.symm hfp)
   refine ⟨hZ, hUZ, hb, hfpX, ?_⟩

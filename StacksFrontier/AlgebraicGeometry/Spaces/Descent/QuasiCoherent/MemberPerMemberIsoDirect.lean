@@ -50,7 +50,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 
 section CoverDense
 
-variable [hcd : (memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [hcd : (memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 section Reading
 
@@ -66,18 +66,18 @@ variable (D : DescentDatum B S hS Yi f)
       (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
   (hsh : Presheaf.IsSheaf (memberTopology B S hS Yi f hf)
     (memberFunctorOfLawsV B S hS Yi f hf hL))
-  (M : Modules.{u, u} B S hS X.1 X.2)
+  (M : Modules.{u, u} B S hS X.obj X.property)
   (β : (memberRestriction B S hS Yi f hf).obj M ≅
     memberSheafOfLaws B S hS Yi f hf hL hM hsh)
   (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i)
-  (hτ : ∀ (i : I) (V : SmallEtale B S hS (Yi i).1),
+  (hτ : ∀ (i : I) (V : SmallEtale B S hS (Yi i).obj),
     (τ i).hom.val.app (Opposite.op V) =
       β.hom.val.app (Opposite.op (memberPair B S hS Yi f hf i V)))
 
 include hτ in
 /-- If the components of `τ i` are the components of `β` at the objects `(i, V)`, then `τ i` and
 `β` agree on every section over a chart `V` of the member `Y i`. -/
-theorem memberReading_app_apply (i : I) (V : SmallEtale B S hS (Yi i).1)
+theorem memberReading_app_apply (i : I) (V : SmallEtale B S hS (Yi i).obj)
     (t : ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).val.obj (Opposite.op V)) :
     (τ i).hom.val.app (Opposite.op V) t =
       β.hom.val.app (Opposite.op (memberPair B S hS Yi f hf i V)) t :=
@@ -87,7 +87,7 @@ include β hτ in
 /-- The readings of the per-member isomorphisms `τ i` agree over the charts of the pairwise fibre
 products `Y i ×_X Y j`. -/
 theorem memberReading_compat (i j : I)
-    (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+    (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
     (σ : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
       ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
         (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))) :
@@ -120,9 +120,9 @@ include hcd in
 are cover dense admits a quasi-coherent `𝒪_X`-module `M` and a family of isomorphisms
 `τ i : (f i)^*M ≅ D.F i` whose readings agree over the charts of the pairwise fibre products. -/
 theorem exists_memberReading (D : DescentDatum B S hS Yi f) :
-    ∃ (M : Modules.{u, u} B S hS X.1 X.2) (_ : M.IsQuasicoherentOnSite)
+    ∃ (M : Modules.{u, u} B S hS X.obj X.property) (_ : M.IsQuasicoherentOnSite)
       (τ : ∀ i, (etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M ≅ D.F i),
-      ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).1)
+      ∀ (i j : I) (Z : SmallEtale B S hS (pair B S hS Yi f i j).obj)
         (σ : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS (f i) (hf i)).obj
           ((smallEtalePostcomp B S hS (pairFst B S hS Yi f i j)
             (isEtale_pairFst B S hS Yi f hf i j)).obj Z)))),
@@ -153,11 +153,11 @@ end CoverDense
 /-- The canonical descent functor of a Zariski covering of an algebraic space is an
 equivalence. -/
 theorem isEquivalence_etaleCanonicalDescentFunctor_of_isZariskiCovering
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).IsEquivalence :=
   have := isCoverDense_memberFunctor_of_isZariskiCovering B S hS Yi f hf hcov
   isEquivalence_etaleCanonicalDescentFunctorOfIsZariskiCovering B S hS Yi f hf hcov
-    (exists_memberReading B S hS Yi f hf)
+    fun D => (exists_memberReading B S hS Yi f hf D).imp fun _ => exists_prop.mp
 
 /-! ### The two clauses of the tag -/
 
@@ -165,7 +165,7 @@ theorem isEquivalence_etaleCanonicalDescentFunctor_of_isZariskiCovering
 effective, and the canonical descent functor is fully faithful. -/
 @[stacks 04W6]
 theorem isEtaleEffective_and_fullyFaithful_of_isZariskiCovering
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (∀ D : DescentDatum B S hS Yi f, IsEtaleEffective B S hS Yi f hf D) ∧
       (etaleCanonicalDescentFunctor B S hS Yi f hf).Full ∧
         (etaleCanonicalDescentFunctor B S hS Yi f hf).Faithful :=

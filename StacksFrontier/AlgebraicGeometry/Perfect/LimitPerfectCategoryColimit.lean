@@ -108,25 +108,25 @@ theorem homTransition_comp (i j : D'.Stages) (h : i ≤ j) (g : stageObj E₀ i 
     (g' : stageObj F₀ i ⟶ stageObj G₀ i) :
     homTransition E₀ F₀ i j h g ≫ homTransition F₀ G₀ i j h g' =
       homTransition E₀ G₀ i j h (g ≫ g') :=
-  conj_comp (derivedPullback (D'.transition (show i.1 ≤ j.1 from h)).toLRSHom.toShHom)
+  conj_comp (derivedPullback (D'.transition (show i.val ≤ j.val from h)).toLRSHom.toShHom)
     ((stageComp h).app E₀) ((stageComp h).app F₀) ((stageComp h).app G₀) g g'
 
 /-- The transition map `homTransition` for `i ≤ j` sends an identity morphism to the identity. -/
 theorem homTransition_id (i j : D'.Stages) (h : i ≤ j) :
     homTransition E₀ E₀ i j h (𝟙 _) = 𝟙 _ :=
-  conj_id (derivedPullback (D'.transition (show i.1 ≤ j.1 from h)).toLRSHom.toShHom)
+  conj_id (derivedPullback (D'.transition (show i.val ≤ j.val from h)).toLRSHom.toShHom)
     ((stageComp h).app E₀)
 
 /-- The map `homProjection` at the stage `i` is compatible with composition of morphisms. -/
 theorem homProjection_comp (i : D'.Stages) (g : stageObj E₀ i ⟶ stageObj F₀ i)
     (g' : stageObj F₀ i ⟶ stageObj G₀ i) :
     homProjection E₀ F₀ i g ≫ homProjection F₀ G₀ i g' = homProjection E₀ G₀ i (g ≫ g') :=
-  conj_comp (derivedPullback (D'.projection i.1).toLRSHom.toShHom)
+  conj_comp (derivedPullback (D'.projection i.val).toLRSHom.toShHom)
     ((projComp i).app E₀) ((projComp i).app F₀) ((projComp i).app G₀) g g'
 
 /-- The map `homProjection` at the stage `i` sends an identity morphism to the identity. -/
 theorem homProjection_id (i : D'.Stages) : homProjection E₀ E₀ i (𝟙 _) = 𝟙 _ :=
-  conj_id (derivedPullback (D'.projection i.1).toLRSHom.toShHom) ((projComp i).app E₀)
+  conj_id (derivedPullback (D'.projection i.val).toLRSHom.toShHom) ((projComp i).app E₀)
 
 end HomColimit
 
@@ -179,7 +179,7 @@ theorem exists_transition_iso_of_projection_iso (i : I) (E F : DerivedCategory (
   have e₂ : homTransition (D := D.atStage i) F F k m (hl₂.trans hm₂) (b' ≫ a') = 𝟙 _ := by
     rw [← homTransition_homTransition (D := D.atStage i) F F k l₂ m hl₂ hm₂, h₂,
       homTransition_id, homTransition_id]
-  refine ⟨m.1, m.2, ⟨⟨homTransition (D := D.atStage i) E F k m (hl₁.trans hm₁) a',
+  refine ⟨m.val, m.property, ⟨⟨homTransition (D := D.atStage i) E F k m (hl₁.trans hm₁) a',
     homTransition (D := D.atStage i) F E k m (hl₁.trans hm₁) b', ?_, ?_⟩⟩⟩
   · exact (homTransition_comp (D' := D.atStage i) E F E k m _ a' b').trans e₁
   · exact (homTransition_comp (D' := D.atStage i) F E F k m _ b' a').trans e₂

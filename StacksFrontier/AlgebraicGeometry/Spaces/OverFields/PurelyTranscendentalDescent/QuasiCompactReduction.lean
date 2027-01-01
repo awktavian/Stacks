@@ -559,21 +559,21 @@ theorem isRepresentable_of_closedPoints_mem_schematicLocus
 
 private theorem mk_globalSections_le (A : Scheme.{u}) :
     Cardinal.mk Γ(A, ⊤) ≤ A.size ^ A.size := by
-  let f : Γ(A, ⊤) → ∀ V : A.affineOpens, Γ(A, V.1) :=
+  let f : Γ(A, ⊤) → ∀ V : A.affineOpens, Γ(A, V.val) :=
     fun x V => A.presheaf.map (homOfLE le_top).op x
   have hf : Function.Injective f := by
     intro x y h
     apply A.IsSheaf.section_ext
     intro p hp
-    have hp' : p ∈ (⨆ V : A.affineOpens, V.1) := by
+    have hp' : p ∈ (⨆ V : A.affineOpens, V.val) := by
       rw [iSup_affineOpens_eq_top]
       trivial
     obtain ⟨V, hpV⟩ := TopologicalSpace.Opens.mem_iSup.mp hp'
-    exact ⟨V.1, le_top, hpV, congrFun h V⟩
+    exact ⟨V.val, le_top, hpV, congrFun h V⟩
   calc
-    Cardinal.mk Γ(A, ⊤) ≤ Cardinal.mk (∀ V : A.affineOpens, Γ(A, V.1)) :=
+    Cardinal.mk Γ(A, ⊤) ≤ Cardinal.mk (∀ V : A.affineOpens, Γ(A, V.val)) :=
       Cardinal.mk_le_of_injective hf
-    _ = Cardinal.prod (fun V : A.affineOpens => Cardinal.mk Γ(A, V.1)) := by
+    _ = Cardinal.prod (fun V : A.affineOpens => Cardinal.mk Γ(A, V.val)) := by
       rw [Cardinal.mk_pi]
     _ ≤ Cardinal.prod (fun _ : A.affineOpens => A.size) :=
       Cardinal.prod_le_prod _ _ A.mk_sections_le_size

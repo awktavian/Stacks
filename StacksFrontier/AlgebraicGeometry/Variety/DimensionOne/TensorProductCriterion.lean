@@ -63,7 +63,7 @@ private theorem eq_top_of_le_of_isField {K : Type*} [Field K] {A C : Subring K}
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective A k
   have hb0 : (b : K) ≠ 0 := fun hz => nonZeroDivisors.ne_zero hb (Subtype.ext hz)
   rw [div_eq_mul_inv]
-  exact C.mul_mem (hAC a.2) (inv_mem_of_isField hC (hAC b.2) hb0)
+  exact C.mul_mem (hAC a.property) (inv_mem_of_isField hC (hAC b.property) hb0)
 
 /-- If two subrings of a field lie in a common discrete valuation subring, the multiplication
 map from their tensor product is not surjective. -/
@@ -78,7 +78,7 @@ private theorem not_surjective_tensorProduct_of_le_isDiscreteValuationRing {K : 
     intro z
     induction z with
     | tmul a b =>
-      simpa [Algebra.TensorProduct.lift_tmul] using O.mul_mem (hAO a.2) (hBO b.2)
+      simpa [Algebra.TensorProduct.lift_tmul] using O.mul_mem (hAO a.property) (hBO b.property)
     | add x y hx hy =>
       simpa only [map_add] using O.add_mem hx hy
   have hOtop : O = ⊤ := (Subring.eq_top_iff' O).2 fun x => by
@@ -122,7 +122,7 @@ public theorem not_surjective_tensorProduct_iff_exists_isDiscreteValuationRing
     have hNoeth : IsNoetherianRing (↥V.toSubring) := by
       refine krull_akizuki (↥A) K K h_dim V.toSubring ?_
       rintro _ ⟨a, rfl⟩
-      exact hAO a.2
+      exact hAO a.property
     have hDVR : IsDiscreteValuationRing V :=
       (valuation_ring_noetherian_iff_dvr_or_field V).mp hNoeth |>.resolve_right
         (V.not_isField_of_mem_nonunits (hI_nonunits ⟨c, hcI, rfl⟩) fun hz => hc0 (Subtype.ext hz))

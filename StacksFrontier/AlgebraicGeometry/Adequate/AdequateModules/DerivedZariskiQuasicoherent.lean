@@ -50,6 +50,9 @@ models, in which the derived functors of [Stacks, Tag 07A6] are formed.
 * [Stacks Project, Tag 07A6](https://stacks.math.columbia.edu/tag/07A6)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -57,9 +60,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace Stacks.Adequate
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 
 variable {τ : CoveringTopology} {S : Scheme.{u}} (B : BigSite τ S)
 

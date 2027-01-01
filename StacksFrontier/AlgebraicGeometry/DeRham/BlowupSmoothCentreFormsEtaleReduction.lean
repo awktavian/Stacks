@@ -177,7 +177,7 @@ theorem one_le_of_interior_range_eq_empty (hint : interior (Set.range i.base) = 
       rw [Scheme.Hom.resLE_comp_ι]
     rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply, hy] at h
     simp only [Scheme.Opens.ι_apply] at h
-    exact ⟨y.1, h.symm⟩
+    exact ⟨y.val, h.symm⟩
   have hU := interior_maximal hsub U.isOpen
   rw [hint] at hU
   exact hU hz
@@ -192,8 +192,8 @@ theorem isIso_blowUpToBase_restrictCentre_centreComplement :
     IsIso (Stacks.Blowup.blowUpToBase (restrictCentre i (centreComplement i)).ker) := by
   have hempty : IsEmpty ↥(i ⁻¹ᵁ centreComplement i) := by
     refine ⟨fun y => ?_⟩
-    have hy : i.base y.1 ∈ centreComplement i := y.2
-    exact hy ⟨y.1, rfl⟩
+    have hy : i.base y.val ∈ centreComplement i := y.property
+    exact hy ⟨y.val, rfl⟩
   have hIE : IsEmpty ↥(i ⁻¹ᵁ centreComplement i).toScheme := hempty
   exact isIso_blowUpToBase_of_ker_eq_top (restrictCentre i (centreComplement i))
     (AlgebraicGeometry.Scheme.ker_eq_top_of_isEmpty _)

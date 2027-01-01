@@ -50,11 +50,11 @@ theorem genericPoint_isMax {X : Type u} [TopologicalSpace X] [T0Space X]
 /-- On a locally Noetherian scheme the stalk at the generic point of an irreducible component
 is artinian. -/
 theorem generic_stalk_artinian {Z : Scheme.{u}} [IsLocallyNoetherian Z]
-    (ξ : genericPoints Z) : IsArtinianRing (Z.presheaf.stalk ξ.1) := by
+    (ξ : genericPoints Z) : IsArtinianRing (Z.presheaf.stalk ξ.val) := by
   let : PartialOrder Z := specializationOrder Z
-  have : Ring.KrullDimLE 0 (Z.presheaf.stalk ξ.1) := by
+  have : Ring.KrullDimLE 0 (Z.presheaf.stalk ξ.val) := by
     rw [Ring.krullDimLE_iff, AlgebraicGeometry.ringKrullDim_stalk_eq_coheight]
-    exact_mod_cast (Order.coheight_eq_zero.mpr (genericPoint_isMax ξ.1 ξ.2)).le
+    exact_mod_cast (Order.coheight_eq_zero.mpr (genericPoint_isMax ξ.val ξ.property)).le
   exact IsNoetherianRing.isArtinianRing_of_krullDimLE_zero
 
 /-- The multiplicity of an irreducible component of a closed subscheme of a locally Noetherian
@@ -64,11 +64,11 @@ theorem componentMultiplicity_ne_zero {X Z : Scheme.{u}}
     (i : Z ⟶ X) [IsClosedImmersion i] (ξ : genericPoints Z) :
     componentMultiplicity i ξ ≠ 0 := by
   unfold componentMultiplicity
-  let R := X.presheaf.stalk (i ξ.1)
-  let M := Z.presheaf.stalk ξ.1
-  let : Module R M := Module.compHom M (i.stalkMap ξ.1).hom
-  let : Algebra R M := (i.stalkMap ξ.1).hom.toAlgebra
-  have hsurj : Function.Surjective (algebraMap R M) := i.stalkMap_surjective ξ.1
+  let R := X.presheaf.stalk (i ξ.val)
+  let M := Z.presheaf.stalk ξ.val
+  let : Module R M := Module.compHom M (i.stalkMap ξ.val).hom
+  let : Algebra R M := (i.stalkMap ξ.val).hom.toAlgebra
+  have hsurj : Function.Surjective (algebraMap R M) := i.stalkMap_surjective ξ.val
   rw [Module.length_eq_of_surjective hsurj]
   let : IsArtinianRing M := generic_stalk_artinian ξ
   exact_mod_cast (ENat.toNat_pos Module.length_pos.ne' Module.length_ne_top).ne'
@@ -105,10 +105,10 @@ theorem flatPullbackCoeff_ne_zero_of_genericPoint
     (ξ : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({y} : Set Y))).comap h).subscheme))
     (hξ : (((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.1 = x)
+      (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.val = x)
     (hmap : h x = y)
     (hdim : relativeDimension C.dimensionFunction sT x = r + (e : ℤ))
-    (hβ : β.1 y ≠ 0) :
+    (hβ : β.val y ≠ 0) :
     flatPullbackCoeff C sT sY h e r β x ≠ 0 := by
   classical
   cases hmap
@@ -118,7 +118,7 @@ theorem flatPullbackCoeff_ne_zero_of_genericPoint
   let H : ∃ η : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({h x} : Set Y))).comap h).subscheme),
       (((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({h x} : Set Y))).comap h).subschemeι) η.1 = x ∧
+        (Closeds.closure ({h x} : Set Y))).comap h).subschemeι) η.val = x ∧
         relativeDimension C.dimensionFunction sT x = r + (e : ℤ) :=
     ⟨ξ, hξ, hdim⟩
   rw [dite_eq_left H]
@@ -143,9 +143,9 @@ theorem exists_comap_genericPoint_over
     ∃ ξ : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
         (Closeds.closure ({y} : Set Y))).comap h).subscheme),
       x ∈ closure ({(((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.1} : Set T) ∧
+        (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.val} : Set T) ∧
         h ((((Scheme.IdealSheafData.vanishingIdeal
-          (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.1) = y := by
+          (Closeds.closure ({y} : Set Y))).comap h).subschemeι) ξ.val) = y := by
   let I := Scheme.IdealSheafData.vanishingIdeal
     (Closeds.closure ({y} : Set Y))
   let J := I.comap h
@@ -157,12 +157,12 @@ theorem exists_comap_genericPoint_over
   let W : irreducibleComponents Z :=
     ⟨irreducibleComponent z, irreducibleComponent_mem_irreducibleComponents z⟩
   let ξ : genericPoints Z := genericPoints.ofComponent W
-  have hξz : ξ.1 ⤳ z := by
+  have hξz : ξ.val ⤳ z := by
     rw [specializes_iff_mem_closure, (genericPoints.isGenericPoint_ofComponent W).def]
     exact mem_irreducibleComponent
-  have hmap_gen : h (J.subschemeι ξ.1) ⤳ y := by
+  have hmap_gen : h (J.subschemeι ξ.val) ⤳ y := by
     simpa [hz, hxy] using hξz.map (h.continuous.comp J.subschemeι.continuous)
-  have hξpre := (hmem _).mp ⟨ξ.1, rfl⟩
+  have hξpre := (hmem _).mp ⟨ξ.val, rfl⟩
   refine ⟨ξ, ?_, (hmap_gen.antisymm (specializes_iff_mem_closure.mpr hξpre)).eq⟩
   rw [← hz]
   exact specializes_iff_mem_closure.mp (hξz.map J.subschemeι.continuous)

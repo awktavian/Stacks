@@ -21,6 +21,8 @@ each object of the site, the balanced tensor product `M ⊗_E K(U)` with its pur
 restriction maps and its functoriality in `M`.
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -34,14 +36,9 @@ section Sheafification
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- Sheafification exists in any section universe containing the site. -/
-public instance tensorHasSheafify [UnivLE.{u, r}] [UnivLE.{v, r}] :
-    HasSheafify J AddCommGrpCat.{r} :=
-  GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{r, v, u} J
-
 /-- In the ambient tensor universe, sheafification inverts precisely the
 locally bijective morphisms. -/
-public instance tensorWEqualsLocallyBijective
+public theorem tensorWEqualsLocallyBijective
     [UnivLE.{u, r}] [UnivLE.{v, r}] [UnivLE.{max r v, r}] :
     J.WEqualsLocallyBijective AddCommGrpCat.{r} := by
   have : HasLimitsOfSize.{r, max r v} AddCommGrpCat.{r} :=
@@ -49,6 +46,8 @@ public instance tensorWEqualsLocallyBijective
   exact GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v, r, u, r + 1, r} J
 
 end Sheafification
+
+attribute [local instance] AlgebraicGeometry.RingedSite.tensorWEqualsLocallyBijective
 
 variable (X : AlgebraicGeometry.RingedSite.{u, v, w})
 
@@ -64,6 +63,10 @@ attribute [local implicit_reducible] ModuleCat.restrictScalars ModuleCat.Restric
 /-- The category of `O`-modules whose sections lie in the universe `t`. -/
 public abbrev ModO := SheafOfModules.{t} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
 
+-- `checkUnivs` does not apply: like Mathlib's `GrpMax`, this is a category-valued alias of
+-- `SheafOfModules.{max u v w t s}` meant to be used with explicit universe arguments, and its
+-- users take `t` (the section universe of the complexes) and `s` (the size of the carriers of
+-- the differential graded modules) separately.
 set_option linter.checkUnivs false in
 /-- The ambient category of `O`-modules in which tensor products are formed. Its section
 universe contains the site, the structure ring, the sections of `K`, and an independent size
@@ -281,7 +284,7 @@ public structure TensorWithComplexData (K : CochainComplex (ModO.{u, v, w, t} X)
       (((((functor.map f).v (p + q) ((p + q) + n) (by omega)).val.app U)
         (pure L p q U x y)))
       (pure M (p + n) q U
-        ⟨f.1 x, f.2.1 p x x.property⟩ y)
+        ⟨f.val x, f.property.1 p x x.property⟩ y)
   /-- The tensor--Hom adjunction: `functor` is left adjoint to `Hom(K, -)` on complexes. -/
   adjunction : functor.onComp ⊣ (Rep.{u, v, w, t, s, o} X R K).functor.onComp
 
@@ -360,7 +363,7 @@ private abbrev TensorDegreeIndex (d : ℤ) := {pq : ℤ × ℤ // pq.1 + pq.2 = 
 
 private abbrev UnbalancedTensorDegree {S : Type*} [Ring S]
     (L : ℤ → ModuleCat.{r} S) (M : ℤ → ModuleCat.{s} ℤ) (d : ℤ) :=
-  DirectSum (TensorDegreeIndex d) (fun pq => TensorProduct ℤ (L pq.1.2) (M pq.1.1))
+  DirectSum (TensorDegreeIndex d) (fun pq => TensorProduct ℤ (L pq.val.2) (M pq.val.1))
 
 private noncomputable def unbalancedPure {S : Type*} [Ring S]
     (L : ℤ → ModuleCat.{r} S) (M : ℤ → ModuleCat.{s} ℤ)
@@ -369,7 +372,7 @@ private noncomputable def unbalancedPure {S : Type*} [Ring S]
   classical
   exact (TensorProduct.mk ℤ (L q) (M p)).flip.compr₂
     (DirectSum.lof ℤ (TensorDegreeIndex d) (fun pq : TensorDegreeIndex d => TensorProduct ℤ (L
-        pq.1.2) (M pq.1.1)) ⟨(p, q), h⟩)
+        pq.val.2) (M pq.val.1)) ⟨(p, q), h⟩)
 
 private lemma unbalancedPure_smul {S : Type*} [Ring S]
     (L : ℤ → ModuleCat.{r} S) (M : ℤ → ModuleCat.{s} ℤ)
@@ -378,11 +381,11 @@ private lemma unbalancedPure_smul {S : Type*} [Ring S]
       a • unbalancedPure L M d p q h x y := by
   classical
   change DirectSum.lof ℤ (TensorDegreeIndex d) (fun pq : TensorDegreeIndex d => TensorProduct ℤ (L
-      pq.1.2) (M pq.1.1)) ⟨(p, q), h⟩
+      pq.val.2) (M pq.val.1)) ⟨(p, q), h⟩
       ((a • y) ⊗ₜ[ℤ] x) = _
   rw [← TensorProduct.smul_tmul']
   exact (DirectSum.lof S (TensorDegreeIndex d) (fun pq : TensorDegreeIndex d => TensorProduct ℤ (L
-      pq.1.2) (M pq.1.1)) ⟨(p, q), h⟩).map_smul a _
+      pq.val.2) (M pq.val.1)) ⟨(p, q), h⟩).map_smul a _
 
 private noncomputable def unbalancedLiftInt {S : Type*} [Ring S]
     (L : ℤ → ModuleCat.{r} S) (M : ℤ → ModuleCat.{s} ℤ)
@@ -391,7 +394,7 @@ private noncomputable def unbalancedLiftInt {S : Type*} [Ring S]
     UnbalancedTensorDegree L M d →ₗ[ℤ] P := by
   classical
   exact DirectSum.toModule ℤ (TensorDegreeIndex d) P
-    (fun pq => TensorProduct.lift (b pq.1.1 pq.1.2 pq.2).flip)
+    (fun pq => TensorProduct.lift (b pq.val.1 pq.val.2 pq.property).flip)
 
 private lemma unbalancedLiftInt_pure {S : Type*} [Ring S]
     (L : ℤ → ModuleCat.{r} S) (M : ℤ → ModuleCat.{s} ℤ)
@@ -401,11 +404,11 @@ private lemma unbalancedLiftInt_pure {S : Type*} [Ring S]
     unbalancedLiftInt L M d b (unbalancedPure L M d p q h x y) = b p q h x y := by
   classical
   change DirectSum.toModule ℤ (TensorDegreeIndex d) P
-      (fun pq => TensorProduct.lift (b pq.1.1 pq.1.2 pq.2).flip)
+      (fun pq => TensorProduct.lift (b pq.val.1 pq.val.2 pq.property).flip)
       (DirectSum.lof ℤ (TensorDegreeIndex d)
-        (fun pq => TensorProduct ℤ (L pq.1.2) (M pq.1.1)) ⟨(p, q), h⟩ (y ⊗ₜ[ℤ] x)) = _
+        (fun pq => TensorProduct ℤ (L pq.val.2) (M pq.val.1)) ⟨(p, q), h⟩ (y ⊗ₜ[ℤ] x)) = _
   exact (DirectSum.toModule_lof (R := ℤ) (φ := fun pq : TensorDegreeIndex d =>
-    TensorProduct.lift (b pq.1.1 pq.1.2 pq.2).flip) ⟨(p, q), h⟩ (y ⊗ₜ[ℤ] x)).trans rfl
+    TensorProduct.lift (b pq.val.1 pq.val.2 pq.property).flip) ⟨(p, q), h⟩ (y ⊗ₜ[ℤ] x)).trans rfl
 
 private lemma unbalancedTensorDegree_induction {S : Type*} [Ring S]
     (L : ℤ → ModuleCat.{r} S) (M : ℤ → ModuleCat.{s} ℤ) (d : ℤ)
@@ -419,7 +422,7 @@ private lemma unbalancedTensorDegree_induction {S : Type*} [Ring S]
   | of pq z =>
     induction z using TensorProduct.inductionOn with
     | add z z' hz hz' => rw [map_add]; exact add _ _ hz hz'
-    | tmul y x => exact pure pq.1.1 pq.1.2 pq.2 x y
+    | tmul y x => exact pure pq.val.1 pq.val.2 pq.property x y
 
 private noncomputable def unbalancedLift {S : Type*} [Ring S]
     (L : ℤ → ModuleCat.{r} S) (M : ℤ → ModuleCat.{s} ℤ)
@@ -713,9 +716,9 @@ private def homogeneousGradedMap {S : Type o} [CommRing S]
     {L M : DifferentialGradedModule.{o, r, s} A} {n : ℤ}
     (f : HomogeneousMap A L M n) (p : ℤ) :
     L.grading p →ₗ[ℤ] M.grading (p + n) where
-  toFun x := ⟨f.1 x, f.2.1 p x x.property⟩
-  map_add' x y := Subtype.ext (f.1.toAddMonoidHom.map_add x y)
-  map_smul' a x := Subtype.ext (f.1.toAddMonoidHom.map_zsmul a x)
+  toFun x := ⟨f.val x, f.property.1 p x x.property⟩
+  map_add' x y := Subtype.ext (f.val.toAddMonoidHom.map_add x y)
+  map_smul' a x := Subtype.ext (f.val.toAddMonoidHom.map_zsmul a x)
 
 private noncomputable def tensorMapBalanced
     (K : CochainComplex (ModO.{u, v, w, t} X) ℤ)
@@ -736,9 +739,9 @@ private noncomputable def tensorMapBalanced
             L.smul_mem p a x z x.property z.property⟩) y = _
     refine (tensorDegreePure_congr.{u, v, w, t, s, o} X R K M U e
       ((p + a) + n) ((p + n) + a) q (by omega) (by omega) (by omega) _
-      ⟨MulOpposite.op (z : (Rep.{u, v, w, t, s, o} X R K).algebra.A) • f.1 x,
-        M.smul_mem (p + n) a (f.1 x) z (f.2.1 p x x.property) z.property⟩
-      (f.2.2 z x) y).trans ?_
+      ⟨MulOpposite.op (z : (Rep.{u, v, w, t, s, o} X R K).algebra.A) • f.val x,
+        M.smul_mem (p + n) a (f.val x) z (f.property.1 p x x.property) z.property⟩
+      (f.property.2 z x) y).trans ?_
     exact tensorDegreePure_balance.{u, v, w, t, s, o} X R K M U e
       (p + n) q a _ _ (homogeneousGradedMap f p x) z y
 
@@ -863,7 +866,7 @@ private lemma tensorDegreeMap_id
   have hx : homogeneousGradedMap ((dgCategory _).id M) p x =
       ⟨(x : M.M), by rw [add_zero]; exact x.property⟩ := by
     apply Subtype.ext
-    change (((dgCategory _).id M).1 (x : M.M)) = x
+    change (((dgCategory _).id M).val (x : M.M)) = x
     rw [dgCategory_id_val]
     rfl
   rw [hx]
@@ -886,8 +889,8 @@ private lemma tensorDegreeMap_comp
   simp only [LinearMap.comp_apply, tensorDegreeMap_pure.{u, v, w, t, s, o} X R K]
   apply tensorDegreePure_congr.{u, v, w, t, s, o} X R K N U j
     (p + k) ((p + n) + m) q (by omega) (by omega) (by omega)
-  change (((dgCategory _).comp hmn g f).1 : L.M →ₗ[ℤ] N.M) x =
-    (g.1 : M.M →ₗ[ℤ] N.M) (f.1 x)
+  change (((dgCategory _).comp hmn g f).val : L.M →ₗ[ℤ] N.M) x =
+    (g.val : M.M →ₗ[ℤ] N.M) (f.val x)
   rw [dgCategory_comp_val]
   rfl
 

@@ -57,8 +57,6 @@ open scoped Stacks.GradedLocalization
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.RelativeProj.Situation
@@ -78,8 +76,8 @@ quasi-coherent, by Tag 01MB for the `n`-th regrading of the graded ring of secti
 public instance isQuasicoherent_twistChart (W : s.base.affineOpens) :
     (twistChart s n W).IsQuasicoherent :=
   AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheaf_isQuasicoherent
-    (s.sectionRingGrading W.1)
-    (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistGrading (s.sectionRingGrading W.1) n)
+    (s.sectionRingGrading W.val)
+    (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistGrading (s.sectionRingGrading W.val) n)
 
 /-- **`𝒪_{Proj(s)}(n)` is quasi-coherent.** It is glued from the absolute twisting sheaves of the
 charts, each of which is quasi-coherent, and the charts cover the relative projective
@@ -98,7 +96,7 @@ Tag 01MB for the graded module of sections of `ℳ` over the affine open. -/
 public instance isQuasicoherent_moduleChart (W : s.base.affineOpens) :
     (moduleChart ℳ W).IsQuasicoherent :=
   AlgebraicGeometry.ProjectiveSpectrum.Proj.associatedModuleSheaf_isQuasicoherent
-    (s.sectionRingGrading W.1) (sectionModuleGrading ℳ W.1)
+    (s.sectionRingGrading W.val) (sectionModuleGrading ℳ W.val)
 
 /-- **`ℳ̃` is quasi-coherent.** It is glued from the sheaves attached to the graded modules of
 sections of `ℳ` over the affine opens of the base, each of which is quasi-coherent on its chart,

@@ -302,7 +302,7 @@ subscheme `D`, is supported over `W`. -/
 theorem support_gysinComponentCycleOfIdeal_subset (chern : FirstChernComponentClassRule C p k)
     (W : X.IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : schemeDeltaDimension C (W.subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)) :
-    Function.support (gysinComponentCycleOfIdeal C p k chern D W hW hDim).1 ⊆
+    Function.support (gysinComponentCycleOfIdeal C p k chern D W hW hDim).val ⊆
       D.subschemeι.base ⁻¹' (W.support : Set X) := by
   classical
   by_cases h : D ≤ W
@@ -381,13 +381,13 @@ theorem virtualNormalGysinOfIdeal_finsum {J : Type u} (W : J → X.IdealSheafDat
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite (fun j ↦ ((W j).support : Set X))) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
     ∃ β : CycleGroup C (D.subschemeι ≫ p) k,
       virtualNormalGysinOfIdeal C p k D N α = QuotientAddGroup.mk β ∧
-      ∀ x : D.subscheme, β.1 x = ∑ᶠ j : J, n j *
+      ∀ x : D.subscheme, β.val x = ∑ᶠ j : J, n j *
         (gysinComponentCycleOfIdeal C p k (virtualNormalChernRule C p k D N) D
-          (W j) (hW j) (hDim j)).1 x :=
+          (W j) (hW j) (hDim j)).val x :=
   ⟨(virtualNormalGysinRule C p k D N).extendCycleGroup α, rfl,
     (virtualNormalGysinRule C p k D N).extendCycleGroup_apply_of_presentation W hW hDim hLocal n
       α hα⟩
@@ -510,13 +510,13 @@ theorem gysin_finsum {J : Type u} (W : J → X.IdealSheafData)
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt))
     (hLocal : LocallyFinite (fun j ↦ ((W j).support : Set X))) (n : J → ℤ)
     (α : CycleGroup C p (k + 1))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, n j *
+      (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) :
     ∃ β : CycleGroup C (T.D.subschemeι ≫ p) k,
       T.gysin C p k α = QuotientAddGroup.mk β ∧
-      ∀ x : T.D.subscheme, β.1 x = ∑ᶠ j : J, n j *
+      ∀ x : T.D.subscheme, β.val x = ∑ᶠ j : J, n j *
         (gysinComponentCycleOfIdeal C p k (virtualNormalChernRule C p k T.D T.N) T.D
-          (W j) (hW j) (hDim j)).1 x :=
+          (W j) (hW j) (hDim j)).val x :=
   virtualNormalGysinOfIdeal_finsum C p k T.D T.N W hW hDim hLocal n α hα
 
 /-- **The footnote of Remark 0B70.** If `D` is an effective Cartier divisor, then
@@ -636,13 +636,13 @@ theorem virtualNormalTriple_remark (C : ChowSituation.{u}) {X : Scheme.{u}} (p :
       (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
       LocallyFinite (fun j ↦ ((W j).support : Set X)) → ∀ (n : J → ℤ)
       (α : CycleGroup C p (k + 1)),
-      (∀ x : X, α.1 x = ∑ᶠ j : J, n j *
-        (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).1 x) →
+      (∀ x : X, α.val x = ∑ᶠ j : J, n j *
+        (cycleAssociatedToClosedSubscheme C p (W j).subschemeι (k + 1)).val x) →
       ∃ β : CycleGroup C (T.D.subschemeι ≫ p) k,
         T.gysin C p k α = QuotientAddGroup.mk β ∧
-        ∀ x : T.D.subscheme, β.1 x = ∑ᶠ j : J, n j *
+        ∀ x : T.D.subscheme, β.val x = ∑ᶠ j : J, n j *
           (gysinComponentCycleOfIdeal C p k (virtualNormalChernRule C p k T.D T.N) T.D
-            (W j) (hW j) (hDim j)).1 x) ∧
+            (W j) (hW j) (hDim j)).val x) ∧
     (∀ (k : ℤ) (T : VirtualNormalTriple X) (L : X.Modules)
       [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
       (s : Γ(L, ⊤)), Stacks.Divisors.zeroScheme X L s = T.D →

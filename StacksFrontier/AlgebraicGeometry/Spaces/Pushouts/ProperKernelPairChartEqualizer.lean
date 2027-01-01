@@ -98,7 +98,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 pullback isomorphisms of a commuting square. -/
 private theorem globalFunctionsMapEquiv_symm_globalFunctionsMap
     {P Q P' Q' : AlgebraicSpaces B S hS} {k : P ⟶ Q} {k' : P' ⟶ Q'} (eQ : Q ≅ Q') (eP : P ≅ P')
-    (hk : k ≫ eQ.hom = eP.hom ≫ k') (x : globalFunctions' B S hS Q.1) :
+    (hk : k ≫ eQ.hom = eP.hom ≫ k') (x : globalFunctions' B S hS Q.obj) :
     (globalFunctionsMapEquiv B S hS eP).symm (globalFunctionsMap B S hS k x) =
       globalFunctionsMap B S hS k' ((globalFunctionsMapEquiv B S hS eQ).symm x) := by
   have hcomp : ∀ y, globalFunctionsMapEquiv B S hS eP (globalFunctionsMap B S hS k' y) =
@@ -138,7 +138,7 @@ variable {X' C₀ C₁ : AlgebraicSpaces B S hS} {p₀ : C₀ ⟶ X'} {p₁ : C�
 
 /-- **`Γ(W) ⟶ Γ(C₀ ×_{X'} W) ⇉ Γ(C₁ ×_{X'} W)` is an equalizer** at an étale chart `W` of `X'`,
 the two maps being pullback along the morphisms induced by `δ₀, δ₁`. -/
-def ChartGlobalFunctionsEqualizer (W : SmallEtale B S hS X'.1) : Prop :=
+def ChartGlobalFunctionsEqualizer (W : SmallEtale B S hS X'.obj) : Prop :=
   GlobalFunctionsEqualizer (chartBaseChangeProjection B S hS p₀ W)
     (chartBaseChangeSpaceMap B S hS δ₀.left (Over.w δ₀) W)
     (chartBaseChangeSpaceMap B S hS δ₁.left (Over.w δ₁) W)
@@ -152,7 +152,7 @@ abbrev chartEqualizerComparison :
 
 /-- On sections, the comparison `𝒪_{X'} ⟶ Eq(p₀_* 𝒪 ⇉ p₁_* 𝒪)` is the structure-algebra map
 of the equalizer. -/
-theorem bijective_chartEqualizerComparison_iff_algebraMap (W : SmallEtale B S hS X'.1) :
+theorem bijective_chartEqualizerComparison_iff_algebraMap (W : SmallEtale B S hS X'.obj) :
     Function.Bijective ((chartEqualizerComparison δ₀ δ₁).val.app (op W)) ↔
       Function.Bijective ((AlgebraSheaf.equalizerAlgebra (pushforwardAlgebraMap B S hS δ₀)
         (pushforwardAlgebraMap B S hS δ₁)).algebraMap (op W)) :=
@@ -161,7 +161,7 @@ theorem bijective_chartEqualizerComparison_iff_algebraMap (W : SmallEtale B S hS
 /-- The comparison `𝒪_{X'} ⟶ Eq(p₀_* 𝒪 ⇉ p₁_* 𝒪)` is bijective on the sections over `W` exactly
 when the structure-algebra map of `p₀_* 𝒪` over `W` is injective with image the equalizer of
 the two direct-image maps. -/
-theorem bijective_chartEqualizerComparison_iff (W : SmallEtale B S hS X'.1) :
+theorem bijective_chartEqualizerComparison_iff (W : SmallEtale B S hS X'.obj) :
     Function.Bijective ((chartEqualizerComparison δ₀ δ₁).val.app (op W)) ↔
       (Function.Injective ((pushforwardAlgebra B S hS (Over.mk p₀)).algebraMap (op W)) ∧
         ∀ a, ((pushforwardAlgebraMap B S hS δ₀).right.hom.app (op W)).hom a =
@@ -175,13 +175,13 @@ theorem bijective_chartEqualizerComparison_iff (W : SmallEtale B S hS X'.1) :
     exact ⟨r, congrArg Subtype.val hr⟩
   · rintro ⟨hinj, hex⟩
     refine ⟨fun x y hxy => hinj (congrArg Subtype.val hxy), fun y => ?_⟩
-    obtain ⟨r, hr⟩ := hex y.1 y.2
+    obtain ⟨r, hr⟩ := hex y.val y.property
     exact ⟨r, Subtype.ext hr⟩
 
 /-- At a chart, the diagram of global functions is an equalizer exactly when the
 structure-algebra map of `p₀_* 𝒪` over `W` is injective with image the equalizer of the two
 direct-image maps. -/
-theorem chartGlobalFunctionsEqualizer_iff (W : SmallEtale B S hS X'.1) :
+theorem chartGlobalFunctionsEqualizer_iff (W : SmallEtale B S hS X'.obj) :
     ChartGlobalFunctionsEqualizer δ₀ δ₁ W ↔
       (Function.Injective ((pushforwardAlgebra B S hS (Over.mk p₀)).algebraMap (op W)) ∧
         ∀ a, ((pushforwardAlgebraMap B S hS δ₀).right.hom.app (op W)).hom a =
@@ -201,7 +201,7 @@ theorem chartGlobalFunctionsEqualizer_iff (W : SmallEtale B S hS X'.1) :
 
 /-- **At a chart, the diagram of global functions is an equalizer exactly when the comparison
 `𝒪_{X'} ⟶ Eq(p₀_* 𝒪 ⇉ p₁_* 𝒪)` is bijective on sections.** -/
-theorem chartGlobalFunctionsEqualizer_iff_bijective (W : SmallEtale B S hS X'.1) :
+theorem chartGlobalFunctionsEqualizer_iff_bijective (W : SmallEtale B S hS X'.obj) :
     ChartGlobalFunctionsEqualizer δ₀ δ₁ W ↔
       Function.Bijective ((chartEqualizerComparison δ₀ δ₁).val.app (op W)) :=
   (chartGlobalFunctionsEqualizer_iff δ₀ δ₁ W).trans
@@ -214,7 +214,7 @@ direct images, Stacks 03M1 for the equalizer), so bijectivity on the sections ov
 passes to the affine charts above it (Stacks 03DX). -/
 theorem ChartGlobalFunctionsEqualizer.of_hom (hqc₀ : IsQuasiCompact B S hS p₀.hom)
     (hqs₀ : IsQuasiSeparated B S hS p₀.hom) (hqc₁ : IsQuasiCompact B S hS p₁.hom)
-    (hqs₁ : IsQuasiSeparated B S hS p₁.hom) {W W' : SmallEtale B S hS X'.1}
+    (hqs₁ : IsQuasiSeparated B S hS p₁.hom) {W W' : SmallEtale B S hS X'.obj}
     (hW : IsAffine (chartScheme W)) (hW' : IsAffine (chartScheme W')) (f : W' ⟶ W)
     (h : ChartGlobalFunctionsEqualizer δ₀ δ₁ W) : ChartGlobalFunctionsEqualizer δ₀ δ₁ W' := by
   rw [chartGlobalFunctionsEqualizer_iff_bijective] at h ⊢
@@ -222,11 +222,11 @@ theorem ChartGlobalFunctionsEqualizer.of_hom (hqc₀ : IsQuasiCompact B S hS p�
     (pushforwardAlgebraMap B S hS δ₁)
     (isQuasicoherent_pushforwardAlgebra_of_qcqs B S hS p₀ hqc₀ hqs₀)
     (isQuasicoherent_pushforwardAlgebra_of_qcqs B S hS p₁ hqc₁ hqs₁)
-  exact bijective_val_app_of_bijective_of_cartesian B S hS X'.1 X'.2
+  exact bijective_val_app_of_bijective_of_cartesian B S hS X'.obj X'.property
     (chartEqualizerComparison δ₀ δ₁)
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.1 X'.2 _
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.obj X'.property _
       (isQuasicoherent_unitAlgebra B S hS X'))
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.1 X'.2 _ hE) hW hW' f h
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X'.obj X'.property _ hE) hW hW' f h
 
 end Chart
 

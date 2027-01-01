@@ -66,16 +66,16 @@ theorem surjective_curveDivisorPicardHom : Function.Surjective (curveDivisorPica
 /-- The divisors with trivial class are the principal ones. -/
 theorem curveDivisorPicardHom_eq_zero_iff (D : closedPoints C →₀ ℤ) :
     curveDivisorPicardHom g D = 0 ↔ D ∈ (closedPointDivisorOfUnit C).range := by
-  show closedPointClassGroupAddEquivPicard g (QuotientAddGroup.mk D) = 0 ↔ _
+  change closedPointClassGroupAddEquivPicard g (QuotientAddGroup.mk D) = 0 ↔ _
   rw [AddEquiv.map_eq_zero_iff, QuotientAddGroup.eq_zero_iff]
 
 /-- **The class of a closed point** is the class of the reduced closed point. -/
 theorem curveDivisorPicardHom_single (x : closedPoints C) :
     haveI := isEffectiveCartierDivisor_closedPoint g x
     curveDivisorPicardHom g (Finsupp.single x 1) = Stacks.Divisors.picardClass
-      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set C))) := by
+      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set C))) := by
   have := isEffectiveCartierDivisor_closedPoint g x
-  show (Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace).symm
+  change (Stacks.GluePicard.picardModelAddEquiv C.toRingedSpace).symm
     (closedPointClassGroupAddEquivSchemePicard g (QuotientAddGroup.mk (Finsupp.single x 1))) = _
   rw [closedPointClassGroupAddEquivSchemePicard_single, ← picardModelAddEquiv_picardClass,
     AddEquiv.symm_apply_apply]
@@ -94,7 +94,7 @@ omit [IsLocallyNoetherian C] [AlgebraicGeometry.IsNoetherian C] [IsLocallyNoethe
 include g gS in
 /-- An open immersion of curves maps closed points to closed points. -/
 theorem isClosed_singleton_base_of_isOpenImmersion (x : closedPoints S) :
-    IsClosed ({j.base x.1} : Set C) := by
+    IsClosed ({j.base x.val} : Set C) := by
   have : IsDominant j := ⟨(j.isOpenMap.isOpen_range).dense (Set.range_nonempty _)⟩
   refine isClosed_singleton_of_coheight_eq_one g ?_
   rw [Stacks.Chow.coheight_eq_of_isDominant_of_isPreimmersion j]
@@ -102,7 +102,7 @@ theorem isClosed_singleton_base_of_isOpenImmersion (x : closedPoints S) :
 
 /-- The closed point `j x` of `C`, for a closed point `x` of an open subcurve `S`. -/
 def closedPointOfOpenImmersion (x : closedPoints S) : closedPoints C :=
-  ⟨j.base x.1, isClosed_singleton_base_of_isOpenImmersion g gS j x⟩
+  ⟨j.base x.val, isClosed_singleton_base_of_isOpenImmersion g gS j x⟩
 
 omit [IsLocallyNoetherian C] [AlgebraicGeometry.IsNoetherian C] [IsLocallyNoetherian S]
   [AlgebraicGeometry.IsNoetherian S] in
@@ -115,14 +115,14 @@ omit [IsLocallyNoetherian C] [AlgebraicGeometry.IsNoetherian C] [IsLocallyNoethe
   [AlgebraicGeometry.IsNoetherian S] in
 /-- A closed point of `C` lies in `S` exactly when it is the image of a closed point of `S`. -/
 theorem mem_range_closedPointOfOpenImmersion_iff (b : closedPoints C) :
-    b ∈ Set.range (closedPointOfOpenImmersion g gS j) ↔ b.1 ∈ Set.range j.base := by
-  refine ⟨fun ⟨x, hx⟩ => ⟨x.1, congrArg Subtype.val hx⟩, fun ⟨y, hy⟩ => ?_⟩
+    b ∈ Set.range (closedPointOfOpenImmersion g gS j) ↔ b.val ∈ Set.range j.base := by
+  refine ⟨fun ⟨x, hx⟩ => ⟨x.val, congrArg Subtype.val hx⟩, fun ⟨y, hy⟩ => ?_⟩
   have hyc : IsClosed ({y} : Set S) := by
-    have h : j.base ⁻¹' {b.1} = {y} := by
+    have h : j.base ⁻¹' {b.val} = {y} := by
       ext z
       simp only [Set.mem_preimage, Set.mem_singleton_iff, ← hy]
       exact j.isOpenEmbedding.injective.eq_iff
-    exact h ▸ b.2.preimage j.base.hom.continuous
+    exact h ▸ b.property.preimage j.base.hom.continuous
   exact ⟨⟨y, hyc⟩, Subtype.ext hy⟩
 
 /-- **Restriction of divisors** to an open subcurve: forget the points of the complement. -/
@@ -144,7 +144,7 @@ theorem restrictCurveDivisor_closedPointDivisorOfUnit (f : Additive C.functionFi
   have : IsDominant j := ⟨(j.isOpenMap.isOpen_range).dense (Set.range_nonempty _)⟩
   ext x
   rw [restrictCurveDivisor_apply, closedPointDivisorOfUnit_apply, closedPointDivisorOfUnit_apply]
-  exact (Stacks.Chow.ord_dominantFunctionFieldMap_of_isPreimmersion j _ x.1).symm
+  exact (Stacks.Chow.ord_dominantFunctionFieldMap_of_isPreimmersion j _ x.val).symm
 
 variable [Smooth g] [Smooth gS]
 
@@ -162,21 +162,21 @@ theorem schemePullbackClassHom_curveDivisorPicardHom (D : closedPoints C →₀ 
     congr 1
     have := isEffectiveCartierDivisor_closedPoint g x
     have hD : Stacks.Divisors.IsPullbackDefined j
-        (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set C))) :=
+        (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set C))) :=
       Stacks.Divisors.isPullbackDefined_of_flat j _ inferInstance
     have : Stacks.Divisors.IsEffectiveCartierDivisor
-        ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.1} : Set C))).comap j) := hD
-    show Stacks.Picard.schemePullbackClass j (curveDivisorPicardHom g (Finsupp.single x 1)) = _
+        ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x.val} : Set C))).comap j) := hD
+    change Stacks.Picard.schemePullbackClass j (curveDivisorPicardHom g (Finsupp.single x 1)) = _
     rw [curveDivisorPicardHom_single, Stacks.Zeta.schemePullbackClass_picardClass_comap j _ hD]
     by_cases hx : x ∈ Set.range (closedPointOfOpenImmersion g gS j)
     · obtain ⟨x', rfl⟩ := hx
       have := isEffectiveCartierDivisor_closedPoint gS x'
       have hcomap : (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure
-          ({(closedPointOfOpenImmersion g gS j x').1} : Set C))).comap j =
-          Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x'.1} : Set S)) := by
+          ({(closedPointOfOpenImmersion g gS j x').val} : Set C))).comap j =
+          Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({x'.val} : Set S)) := by
         refine Scheme.IdealSheafData.comap_vanishingIdeal_of_smooth j _ _ ?_
-        rw [Closeds.coe_closure, Closeds.coe_closure, x'.2.closure_eq,
-          (closedPointOfOpenImmersion g gS j x').2.closure_eq]
+        rw [Closeds.coe_closure, Closeds.coe_closure, x'.property.closure_eq,
+          (closedPointOfOpenImmersion g gS j x').property.closure_eq]
         ext y
         simp only [Set.mem_singleton_iff, Set.mem_preimage]
         exact ⟨fun h => h ▸ rfl, fun h => j.isOpenEmbedding.injective h⟩
@@ -184,16 +184,16 @@ theorem schemePullbackClassHom_curveDivisorPicardHom (D : closedPoints C →₀ 
         Finsupp.comapDomain.addMonoidHom_apply, Finsupp.comapDomain_single,
         curveDivisorPicardHom_single]
     · have hcomap : (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure
-          ({x.1} : Set C))).comap j = ⊤ := by
+          ({x.val} : Set C))).comap j = ⊤ := by
         rw [Scheme.IdealSheafData.comap_vanishingIdeal_of_smooth j _ ⊥ ?_,
           Scheme.IdealSheafData.vanishingIdeal_bot]
-        rw [Closeds.coe_closure, x.2.closure_eq, Closeds.coe_bot, eq_comm,
+        rw [Closeds.coe_closure, x.property.closure_eq, Closeds.coe_bot, eq_comm,
           Set.eq_empty_iff_forall_notMem]
         intro y hy
         exact hx ((mem_range_closedPointOfOpenImmersion_iff g gS j x).2 ⟨y, hy⟩)
       rw [Stacks.Divisors.picardClass_congr hcomap, Stacks.Divisors.picardClass_top,
         restrictCurveDivisor, Finsupp.comapDomain.addMonoidHom_apply,
-        Finsupp.comapDomain_single_of_not_mem_range hx, map_zero]
+        Finsupp.comapDomain_single_of_notMem_range hx, map_zero]
 
 include g gS in
 /-- **`Pic(C) → Pic(S)` is surjective** for an open subcurve `S ⊆ C`: a divisor on `S` extends
@@ -225,7 +225,7 @@ theorem exists_curveDivisorPicardHom_eq_of_schemePullbackClassHom_eq_zero
       (Additive.toMul f')) = f := by
     apply Additive.toMul.injective
     apply Units.ext
-    show dominantFunctionFieldMap j (e.symm _) = _
+    change dominantFunctionFieldMap j (e.symm _) = _
     rw [← Stacks.Chow.functionFieldEquiv_openImmersion_eq_dominantFunctionFieldMap,
       RingEquiv.apply_symm_apply]
   have hres : restrictCurveDivisor g gS j (D - closedPointDivisorOfUnit C f') = 0 := by
@@ -241,13 +241,13 @@ theorem exists_curveDivisorPicardHom_eq_of_schemePullbackClassHom_eq_zero
 fixes the class of each point of `C ∖ S`, `σ^*[𝒪(b)] = [𝒪(σ⁻¹ b)]`. -/
 theorem schemePullbackClass_eq_self_of_schemePullbackClassHom_eq_zero (σ : C ⟶ C) [IsIso σ]
     (hσ : ∀ b : closedPoints C, b ∉ Set.range (closedPointOfOpenImmersion g gS j) →
-      σ.base b.1 = b.1)
+      σ.base b.val = b.val)
     (l : Stacks.Picard.ofScheme C) (hl : Stacks.Picard.schemePullbackClassHom j l = 0) :
     Stacks.Picard.schemePullbackClass σ l = l := by
   classical
   obtain ⟨D, hD, rfl⟩ :=
     exists_curveDivisorPicardHom_eq_of_schemePullbackClassHom_eq_zero g gS j l hl
-  show Stacks.Picard.schemePullbackClassHom σ (curveDivisorPicardHom g D) = _
+  change Stacks.Picard.schemePullbackClassHom σ (curveDivisorPicardHom g D) = _
   conv_lhs => rw [← Finsupp.sum_single D]
   conv_rhs => rw [← Finsupp.sum_single D]
   rw [map_finsuppSum, map_finsuppSum]
@@ -256,19 +256,19 @@ theorem schemePullbackClass_eq_self_of_schemePullbackClassHom_eq_zero (σ : C �
   congr 1
   have := isEffectiveCartierDivisor_closedPoint g b
   have hpd : Stacks.Divisors.IsPullbackDefined σ
-      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.1} : Set C))) :=
+      (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.val} : Set C))) :=
     Stacks.Divisors.isPullbackDefined_of_flat σ _ inferInstance
   have : Stacks.Divisors.IsEffectiveCartierDivisor
-      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.1} : Set C))).comap σ) := hpd
-  have hcomap : (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.1} : Set C))).comap σ =
-      Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.1} : Set C)) := by
+      ((Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.val} : Set C))).comap σ) := hpd
+  have hcomap : (Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.val} : Set C))).comap σ =
+      Scheme.IdealSheafData.vanishingIdeal (Closeds.closure ({b.val} : Set C)) := by
     refine Scheme.IdealSheafData.comap_vanishingIdeal_of_smooth σ _ _ ?_
-    rw [Closeds.coe_closure, b.2.closure_eq]
+    rw [Closeds.coe_closure, b.property.closure_eq]
     ext y
     simp only [Set.mem_singleton_iff, Set.mem_preimage]
     refine ⟨fun h => h ▸ hσ b (hD b hb), fun h => σ.isOpenEmbedding.injective ?_⟩
     rw [h, hσ b (hD b hb)]
-  show Stacks.Picard.schemePullbackClass σ (curveDivisorPicardHom g (Finsupp.single b 1)) = _
+  change Stacks.Picard.schemePullbackClass σ (curveDivisorPicardHom g (Finsupp.single b 1)) = _
   rw [curveDivisorPicardHom_single, Stacks.Zeta.schemePullbackClass_picardClass_comap σ _ hpd,
     Stacks.Divisors.picardClass_congr hcomap]
 
@@ -278,18 +278,18 @@ to `σS` on `S` and fixing the points of `C ∖ S`. The `N`-torsion `Q`-eigenvec
 `Pic(S)` are at most those of `σ^*` on `Pic(C)` times `#(ℤ^{C ∖ S}/(Q - 1)) · #Pic(C)[Q - 1]`. -/
 theorem encard_torsion_eigen_le_of_isOpenImmersion (σ : C ⟶ C) [IsIso σ] (σS : S ⟶ S)
     (hcomm : σS ≫ j = j ≫ σ)
-    (hfix : ∀ b : closedPoints C, b.1 ∉ Set.range j.base → σ.base b.1 = b.1) (N Q : ℤ) :
+    (hfix : ∀ b : closedPoints C, b.val ∉ Set.range j.base → σ.base b.val = b.val) (N Q : ℤ) :
     {z : Stacks.Picard.ofScheme S | N • z = 0 ∧
         Stacks.Picard.schemePullbackClassHom σS z = Q • z}.encard ≤
       {w : Stacks.Picard.ofScheme C | N • w = 0 ∧
           Stacks.Picard.schemePullbackClassHom σ w = Q • w}.encard *
-        ((Set.univ : Set (({b : closedPoints C // b.1 ∉ Set.range j.base} →₀ ℤ) ⧸
-            (zsmulAddGroupHom (α := {b : closedPoints C // b.1 ∉ Set.range j.base} →₀ ℤ)
+        ((Set.univ : Set (({b : closedPoints C // b.val ∉ Set.range j.base} →₀ ℤ) ⧸
+            (zsmulAddGroupHom (α := {b : closedPoints C // b.val ∉ Set.range j.base} →₀ ℤ)
               (Q - 1)).range)).encard *
           {w : Stacks.Picard.ofScheme C | (Q - 1) • w = 0}.encard) := by
   classical
   have hBiff : ∀ b : closedPoints C,
-      b ∉ Set.range (closedPointOfOpenImmersion g gS j) ↔ b.1 ∉ Set.range j.base := fun b =>
+      b ∉ Set.range (closedPointOfOpenImmersion g gS j) ↔ b.val ∉ Set.range j.base := fun b =>
     not_congr (mem_range_closedPointOfOpenImmersion_iff g gS j b)
   have hsurj := surjective_schemePullbackClassHom_of_isOpenImmersion g gS j
   refine (Stacks.EigenvectorCount.encard_torsion_eigen_le_mul_of_surjective
@@ -297,16 +297,16 @@ theorem encard_torsion_eigen_le_of_isOpenImmersion (σ : C ⟶ C) [IsIso σ] (σ
     (Stacks.Picard.schemePullbackClassHom σ) (Stacks.Picard.schemePullbackClassHom σS)
     (Stacks.Picard.schemePullbackClassHom j) hsurj ?_ ?_ N Q).trans (mul_le_mul' le_rfl ?_)
   · intro w
-    show Stacks.Picard.schemePullbackClass j (Stacks.Picard.schemePullbackClass σ w) =
+    change Stacks.Picard.schemePullbackClass j (Stacks.Picard.schemePullbackClass σ w) =
       Stacks.Picard.schemePullbackClass σS (Stacks.Picard.schemePullbackClass j w)
     rw [Stacks.Picard.schemePullbackClass_comp, Stacks.Picard.schemePullbackClass_comp, hcomm]
   · exact schemePullbackClass_eq_self_of_schemePullbackClassHom_eq_zero g gS j σ
       fun b hb => hfix b ((hBiff b).1 hb)
-  let ψ : ({b : closedPoints C // b.1 ∉ Set.range j.base} →₀ ℤ) →+ Stacks.Picard.ofScheme C :=
+  let ψ : ({b : closedPoints C // b.val ∉ Set.range j.base} →₀ ℤ) →+ Stacks.Picard.ofScheme C :=
     (curveDivisorPicardHom g).comp (Finsupp.mapDomain.addMonoidHom Subtype.val)
   have hrψ : ∀ D, Stacks.Picard.schemePullbackClassHom j (ψ D) = 0 := by
     intro D
-    show Stacks.Picard.schemePullbackClassHom j (curveDivisorPicardHom g
+    change Stacks.Picard.schemePullbackClassHom j (curveDivisorPicardHom g
       (Finsupp.mapDomain Subtype.val D)) = 0
     rw [schemePullbackClassHom_curveDivisorPicardHom g gS]
     convert map_zero (curveDivisorPicardHom gS)
@@ -314,13 +314,13 @@ theorem encard_torsion_eigen_le_of_isOpenImmersion (σ : C ⟶ C) [IsIso σ] (σ
     rw [restrictCurveDivisor_apply, Finsupp.zero_apply]
     refine Finsupp.mapDomain_of_notMem_range _ _ ?_
     rintro ⟨b, hb⟩
-    exact (hBiff _).2 (hb ▸ b.2) ⟨x, rfl⟩
+    exact (hBiff _).2 (hb ▸ b.property) ⟨x, rfl⟩
   have hψ : ∀ l, Stacks.Picard.schemePullbackClassHom j l = 0 → ∃ D, ψ D = l := by
     intro l hl
     obtain ⟨D, hD, rfl⟩ :=
       exists_curveDivisorPicardHom_eq_of_schemePullbackClassHom_eq_zero g gS j l hl
     refine ⟨Finsupp.comapDomain Subtype.val D Subtype.val_injective.injOn, ?_⟩
-    show curveDivisorPicardHom g (Finsupp.mapDomain Subtype.val _) = _
+    change curveDivisorPicardHom g (Finsupp.mapDomain Subtype.val _) = _
     rw [Finsupp.mapDomain_comapDomain _ Subtype.val_injective]
     intro b hb
     exact ⟨⟨b, (hBiff b).1 (hD b hb)⟩, rfl⟩

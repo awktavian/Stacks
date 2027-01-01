@@ -80,30 +80,30 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The structure sheaf of the small étale ringed topos of an algebraic space, as a sheaf of
 (not necessarily commutative) rings. -/
 abbrev smallEtaleStructureRingSheaf (Z : AlgebraicSpaces B S hS) :
-    Sheaf (SmallEtale.topology B S hS Z.1) RingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS Z.obj) RingCat.{u} :=
   Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS Z).O
 
 /-- The sheaf of sets underlying the structure sheaf of the small étale ringed topos of an
 algebraic space. -/
 abbrev smallEtaleStructureSetSheaf (Z : AlgebraicSpaces B S hS) :
-    Sheaf (SmallEtale.topology B S hS Z.1) (Type u) :=
-  (sheafCompose (SmallEtale.topology B S hS Z.1) (forget RingCat.{u})).obj
+    Sheaf (SmallEtale.topology B S hS Z.obj) (Type u) :=
+  (sheafCompose (SmallEtale.topology B S hS Z.obj) (forget RingCat.{u})).obj
     (smallEtaleStructureRingSheaf B S hS Z)
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
 
 /-- The fibre at `x` of the sheaf of sets underlying the structure sheaf of `X`. -/
 abbrev smallEtaleStructureSetFiber :=
-  ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)).obj
+  ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)).obj
     (smallEtaleStructureSetSheaf B S hS X)
 
 /-- The unit of the skyscraper adjunction at `x` at the sheaf of sets underlying the structure
 sheaf: germ formation at `x`, read as a map into the skyscraper with value the fibre. -/
 abbrev smallEtaleStructureSetUnit :
     smallEtaleStructureSetSheaf B S hS X ⟶
-      (etaleSitePoint B S hS X.1 x X.2).skyscraperSheafFunctor.obj
+      (etaleSitePoint B S hS X.obj x X.property).skyscraperSheafFunctor.obj
         (smallEtaleStructureSetFiber B S hS x) :=
-  ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction (A := Type u)).homEquiv
+  ((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafAdjunction (A := Type u)).homEquiv
     (smallEtaleStructureSetSheaf B S hS X) (smallEtaleStructureSetFiber B S hS x) (𝟙 _)
 
 /-- The map out of the structure sheaf of `Y` whose transpose across the skyscraper adjunction
@@ -112,9 +112,10 @@ structure map of Stacks 03G8 on sheaves of sets, the direct image of germ format
 the skyscraper comparison of Stacks 03G8. -/
 abbrev smallEtaleStructureSetSkyscraperHom :
     smallEtaleStructureSetSheaf B S hS Y ⟶
-      (etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafFunctor.obj
+      (etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
+          Y.property).skyscraperSheafFunctor.obj
         (smallEtaleStructureSetFiber B S hS x) :=
-  (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+  (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
       (smallEtaleRingedToposModulesHom B S hS f).fSharp ≫
     (smallEtaleRingedToposHom B S hS f).toToposHom.pushforward.map
       (smallEtaleStructureSetUnit B S hS x) ≫
@@ -130,29 +131,30 @@ skyscraper comparison rather than an arbitrary isomorphism of the two functors. 
 theorem fiberIso_comp_setFSharpInverseImage :
     (smallEtaleInverseImageFiberIso B S hS f x).hom.app
           (smallEtaleStructureSetSheaf B S hS Y) ≫
-        ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)).map
-          ((sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+        ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)).map
+          ((sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
             (smallEtaleRingedToposModulesHom B S hS f).fSharpInverseImage) =
-      (((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction
+      (((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x)
+          Y.property).skyscraperSheafAdjunction
           (A := Type u)).homEquiv (smallEtaleStructureSetSheaf B S hS Y)
           (smallEtaleStructureSetFiber B S hS x)).symm
         (smallEtaleStructureSetSkyscraperHom B S hS f x) := by
   have hadj : ((smallEtaleRingedToposHom B S hS f).toToposHom.adj.homEquiv
         (smallEtaleStructureSetSheaf B S hS Y) (smallEtaleStructureSetSheaf B S hS X)).symm
-      ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+      ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharp) =
-      (sheafCompose (SmallEtale.topology B S hS X.1) (forget RingCat.{u})).map
+      (sheafCompose (SmallEtale.topology B S hS X.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharpInverseImage :=
     (Equiv.symm_apply_eq _).2 (smallEtaleRingedToposModulesHom B S hS f).fSharp_adjunct
   have hcc := Adjunction.conjugate_comp
     (A := smallEtaleStructureSetSheaf B S hS Y) (B := smallEtaleStructureSetSheaf B S hS X)
     (M := smallEtaleStructureSetFiber B S hS x)
     (smallEtaleRingedToposHom B S hS f).toToposHom.adj
-    ((etaleSitePoint B S hS X.1 x X.2).skyscraperSheafAdjunction (A := Type u))
-    ((etaleSitePoint B S hS Y.1 (geometricPointMap f.hom x) Y.2).skyscraperSheafAdjunction
+    ((etaleSitePoint B S hS X.obj x X.property).skyscraperSheafAdjunction (A := Type u))
+    ((etaleSitePoint B S hS Y.obj (geometricPointMap f.hom x) Y.property).skyscraperSheafAdjunction
       (A := Type u))
     (smallEtaleSkyscraperIso B S hS f x)
-    ((sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+    ((sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
       (smallEtaleRingedToposModulesHom B S hS f).fSharp) (𝟙 _) _
     (Equiv.apply_symm_apply _ _).symm
   rw [hadj, Category.comp_id] at hcc
@@ -167,7 +169,7 @@ Both are the adjunct of one and the same map of sheaves of sets, by
 `AlgebraicGeometry.RingedToposHom.ringSheafMap_ringFsharp` on one side and
 `AlgebraicGeometry.RingedToposHom.fSharpInverseImage_forget_homEquiv` on the other. -/
 theorem setFSharp_eq_forgetRing_fSharp :
-    (sheafCompose (SmallEtale.topology B S hS Y.1) (forget RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y.obj) (forget RingCat.{u})).map
         (smallEtaleRingedToposModulesHom B S hS f).fSharp =
       (smallEtaleRingedTopos B S hS Y).forgetRing.map
         (smallEtaleRingedToposHom B S hS f).fSharp := by

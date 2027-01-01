@@ -74,7 +74,7 @@ theorem exists_finite_affine_refinement_of_universallyOpen (Q : MorphismProperty
     simpa only [g, Scheme.Hom.comp_apply, hh'] using hy t
   obtain ⟨s, hsU⟩ := CompactSpace.elim_nhds_subcover
     (fun t : T => Set.range (g t)) (fun t => (hopen t).mem_nhds (hmem t))
-  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.1) := by
+  have hs : ∀ t : T, ∃ q : s, t ∈ Set.range (g q.val) := by
     intro t
     have ht : t ∈ (⊤ : Set T) := trivial
     rw [← hsU, Set.mem_iUnion] at ht
@@ -82,21 +82,21 @@ theorem exists_finite_affine_refinement_of_universallyOpen (Q : MorphismProperty
     exact ⟨⟨q, hq⟩, hqt⟩
   let V : T.AffineCover.{u} Q :=
     { I₀ := s
-      X q := Γ(U.X (i q.1), W q.1)
-      f q := g q.1
+      X q := Γ(U.X (i q.val), W q.val)
+      f q := g q.val
       idx t := (hs t).choose
       covers t := (hs t).choose_spec
       map_prop q := by
         dsimp only [g]
         exact MorphismProperty.RespectsLeft.precomp (P := Q) (Q := @IsOpenImmersion.{u})
-          ((hW q.1).fromSpec) inferInstance _ (U.map_prop (i q.1)) }
+          ((hW q.val).fromSpec) inferInstance _ (U.map_prop (i q.val)) }
   refine ⟨V,
-    { s₀ q := i q.1
-      h₀ q := (hW q.1).fromSpec
+    { s₀ q := i q.val
+      h₀ q := (hW q.val).fromSpec
       w₀ q := rfl }, ?_, ?_⟩
   · dsimp only [V]
     infer_instance
-  · exact fun q => (inferInstance : IsOpenImmersion ((hW q.1).fromSpec))
+  · exact fun q => (inferInstance : IsOpenImmersion ((hW q.val).fromSpec))
 
 /-- **Stacks 036U.** Smoothness of morphisms of schemes is local on the source for the smooth
 topology: a morphism is smooth exactly when its composites with the members of a smooth covering

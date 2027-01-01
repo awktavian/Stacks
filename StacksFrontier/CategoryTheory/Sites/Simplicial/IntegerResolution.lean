@@ -287,11 +287,11 @@ def stdSimplexPresheafAbMap' (S : SimplicialSiteSituation.{u})
 theorem stdSimplexPresheafAbMap_generator' (S : SimplicialSiteSituation.{u})
     {n m : SimplexCategory} (φ : n ⟶ m) (X : S.totalCategoryᵒᵖ)
     (x : (stdSimplexPresheaf' S m).obj X) :
-    ((stdSimplexPresheafAbMap' S φ).app X).hom (FreeAbelianGroup.of x) =
-      FreeAbelianGroup.of ((stdSimplexPresheafMap' S φ).app X x) := by
-  change FreeAbelianGroup.map
-    (fun y => (stdSimplexPresheafMap' S φ).app X y) (FreeAbelianGroup.of x) = _
-  exact FreeAbelianGroup.map_of_apply x
+    ((stdSimplexPresheafAbMap' S φ).app X).hom (FreeAddCommGroup.of x) =
+      FreeAddCommGroup.of ((stdSimplexPresheafMap' S φ).app X x) := by
+  change FreeAddCommGroup.map
+    (fun y => (stdSimplexPresheafMap' S φ).app X y) (FreeAddCommGroup.of x) = _
+  exact FreeAddCommGroup.map_of_apply x
 
 /-- The free abelian simplex presheaf map of an identity is the identity. -/
 theorem stdSimplexPresheafAbMap_id' (S : SimplicialSiteSituation.{u})
@@ -408,8 +408,8 @@ private theorem freeStandardSimplex_exact_zero (k : SimplexCategory) :
 /-- The free abelian group on a one-point set is the group of integers. -/
 noncomputable def freeUnitIntegerIso' :
     AddCommGrpCat.free.{u}.obj PUnit.{u + 1} ≅ AddCommGrpCat.of (ULift.{u} ℤ) := by
-  let e : FreeAbelianGroup PUnit.{u + 1} ≃+ ULift.{u} ℤ :=
-    (FreeAbelianGroup.uniqueEquiv PUnit.{u + 1}).trans AddEquiv.ulift.symm
+  let e : FreeAddCommGroup PUnit.{u + 1} ≃+ ULift.{u} ℤ :=
+    (FreeAddCommGroup.uniqueEquiv PUnit.{u + 1}).trans AddEquiv.ulift.symm
   refine ⟨AddCommGrpCat.ofHom e.toAddMonoidHom,
     AddCommGrpCat.ofHom e.symm.toAddMonoidHom, ?_, ?_⟩
   · ext x
@@ -420,10 +420,10 @@ noncomputable def freeUnitIntegerIso' :
 /-- The identification of the free abelian group on a point with the integers carries the basis
 element to `1`. -/
 private theorem freeUnitIntegerIso_generator' :
-    (freeUnitIntegerIso'.{u}).hom.hom (FreeAbelianGroup.of PUnit.unit) = ULift.up 1 := by
-  change ((FreeAbelianGroup.uniqueEquiv PUnit.{u + 1}).trans AddEquiv.ulift.symm)
-    (FreeAbelianGroup.of PUnit.unit) = _
-  simp [FreeAbelianGroup.uniqueEquiv, FreeAbelianGroup.lift_apply_of]
+    (freeUnitIntegerIso'.{u}).hom.hom (FreeAddCommGroup.of PUnit.unit) = ULift.up 1 := by
+  change ((FreeAddCommGroup.uniqueEquiv PUnit.{u + 1}).trans AddEquiv.ulift.symm)
+    (FreeAddCommGroup.of PUnit.unit) = _
+  simp [FreeAddCommGroup.uniqueEquiv, FreeAddCommGroup.lift_apply_of]
   rfl
 
 /-- The unique map from the presheaf of `n`-simplices to the constant presheaf with value a
@@ -442,8 +442,8 @@ noncomputable def freeAbPresheafConstIso' (C : Type u) [Category.{u} C] :
   NatIso.ofComponents (fun _ => Iso.refl _) (by
     intros X Y f
     ext x
-    change FreeAbelianGroup.map (fun y : PUnit.{u + 1} => y) x = x
-    exact FreeAbelianGroup.map_id_apply x)
+    change FreeAddCommGroup.map (fun y : PUnit.{u + 1} => y) x = x
+    exact FreeAddCommGroup.map_id_apply x)
 
 /-- The augmentation of the free abelian `n`-simplex presheaf to the constant integer presheaf,
 sending every simplex to `1`. -/
@@ -459,9 +459,9 @@ noncomputable def stdSimplexPresheafAbAugmentation'
 private theorem stdSimplexPresheafAbAugmentation_generator'
     (S : SimplicialSiteSituation.{u}) (n : SimplexCategory)
     (X : S.totalCategoryᵒᵖ) (x : (stdSimplexPresheaf' S n).obj X) :
-    ((stdSimplexPresheafAbAugmentation' S n).app X).hom (FreeAbelianGroup.of x) =
+    ((stdSimplexPresheafAbAugmentation' S n).app X).hom (FreeAddCommGroup.of x) =
       ULift.up 1 := by
-  change (freeUnitIntegerIso'.{u}).hom.hom (FreeAbelianGroup.of PUnit.unit) = _
+  change (freeUnitIntegerIso'.{u}).hom.hom (FreeAddCommGroup.of PUnit.unit) = _
   exact freeUnitIntegerIso_generator'
 
 /-- The augmentation of the free abelian simplex presheaf is an epimorphism. -/
@@ -476,12 +476,12 @@ private theorem stdSimplexPresheafAbAugmentation_epi'
     let x : (stdSimplexPresheaf' S n).obj X := by
       dsimp [stdSimplexPresheaf', k]
       exact SSet.stdSimplex.objEquiv.symm (SimplexCategory.const n k 0)
-    refine ⟨z.down • FreeAbelianGroup.of x, ?_⟩
+    refine ⟨z.down • FreeAddCommGroup.of x, ?_⟩
     apply ULift.ext
     change (((stdSimplexPresheafAbAugmentation' S n).app X).hom
-      (z.down • FreeAbelianGroup.of x)).down = z.down
+      (z.down • FreeAddCommGroup.of x)).down = z.down
     exact (congrArg ULift.down (((stdSimplexPresheafAbAugmentation' S n).app X).hom.map_zsmul
-      z.down (FreeAbelianGroup.of x))).trans
+      z.down (FreeAddCommGroup.of x))).trans
         (by rw [stdSimplexPresheafAbAugmentation_generator']; simp)
   exact NatTrans.epi_of_epi_app (stdSimplexPresheafAbAugmentation' S n)
 
@@ -494,11 +494,11 @@ private theorem stdSimplexPresheafAbMap_augmentation' (S : SimplicialSiteSituati
   apply NatTrans.ext
   funext X
   apply AddCommGrpCat.hom_ext
-  apply FreeAbelianGroup.lift_ext
+  apply FreeAddCommGroup.lift_ext
   intro x
   change ((stdSimplexPresheafAbAugmentation' S n).app X).hom
-      (((stdSimplexPresheafAbMap' S φ).app X).hom (FreeAbelianGroup.of x)) =
-    ((stdSimplexPresheafAbAugmentation' S m).app X).hom (FreeAbelianGroup.of x)
+      (((stdSimplexPresheafAbMap' S φ).app X).hom (FreeAddCommGroup.of x)) =
+    ((stdSimplexPresheafAbAugmentation' S m).app X).hom (FreeAddCommGroup.of x)
   rw [stdSimplexPresheafAbMap_generator', stdSimplexPresheafAbAugmentation_generator',
     stdSimplexPresheafAbAugmentation_generator']
 
@@ -626,7 +626,7 @@ private theorem presheafSimplicial_exact_zero' (S : SimplicialSiteSituation.{u})
       ?_ ?_) (freeStandardSimplex_exact_zero degree)
   · exact comparison.inv.comm 1 0
   · apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro simplex
     exact (stdSimplexPresheafAbAugmentation_generator' S ⦋0⦌ X simplex).symm
 
@@ -860,11 +860,11 @@ private theorem freeTerminalIntegerIso_hom_generator
   change (toSheafify J _ ≫ ((presheafToSheaf J Ab.{u}).map
     (freeAbPresheafConstIso' C ≪≫
       (Functor.const Cᵒᵖ).mapIso freeUnitIntegerIso').hom).hom).app object
-      (FreeAbelianGroup.of PUnit.unit) = _
+      (FreeAddCommGroup.of PUnit.unit) = _
   rw [← toSheafify_naturality]
   change (toSheafify J ((Functor.const Cᵒᵖ).obj
     (AddCommGrpCat.of (ULift.{u} ℤ)))).app object
-    ((freeUnitIntegerIso'.{u}).hom.hom (FreeAbelianGroup.of PUnit.unit)) = _
+    ((freeUnitIntegerIso'.{u}).hom.hom (FreeAddCommGroup.of PUnit.unit)) = _
   rw [freeUnitIntegerIso_generator']
 
 /-- The canonical restriction of constant integer sheaves carries the integer generator to the
@@ -1001,15 +1001,15 @@ private noncomputable def freeAbelianIntegerCofan {index : Type*}
     (generators : Type u) (equivalence : index ≃ generators) :
     Cofan (fun _ : index => AddCommGrpCat.of (ULift.{u} ℤ)) :=
   Cofan.mk (AddCommGrpCat.free.obj generators) (fun entry =>
-    AddCommGrpCat.ofHom ((zmultiplesHom (FreeAbelianGroup generators)
-      (FreeAbelianGroup.of (equivalence entry))).comp AddEquiv.ulift.toAddMonoidHom))
+    AddCommGrpCat.ofHom ((zmultiplesHom (FreeAddCommGroup generators)
+      (FreeAddCommGroup.of (equivalence entry))).comp AddEquiv.ulift.toAddMonoidHom))
 
 /-- A free abelian group is the coproduct of copies of the integers indexed by its basis. -/
 private noncomputable def freeAbelianIntegerCofanIsColimit {index : Type*}
     (generators : Type u) (equivalence : index ≃ generators) :
     IsColimit (freeAbelianIntegerCofan generators equivalence) := by
   refine Cofan.IsColimit.mk _ (fun cocone => AddCommGrpCat.ofHom
-    (FreeAbelianGroup.lift (fun generator =>
+    (FreeAddCommGroup.lift (fun generator =>
       (cocone.inj (equivalence.symm generator)).hom (ULift.up 1)))) ?_ ?_
   · intro cocone entry
     apply AddCommGrpCat.hom_ext
@@ -1018,34 +1018,34 @@ private noncomputable def freeAbelianIntegerCofanIsColimit {index : Type*}
     have equality := congrArg (fun morphism : ℤ →+ cocone.pt => morphism integer.down)
       (AddMonoidHom.ext_int (f :=
         (((freeAbelianIntegerCofan generators equivalence).inj entry ≫
-          AddCommGrpCat.ofHom (FreeAbelianGroup.lift (fun generator =>
+          AddCommGrpCat.ofHom (FreeAddCommGroup.lift (fun generator =>
             (cocone.inj (equivalence.symm generator)).hom (ULift.up 1)))).hom.comp
             AddEquiv.ulift.symm.toAddMonoidHom))
         (g := (cocone.inj entry).hom.comp AddEquiv.ulift.symm.toAddMonoidHom) (by
-          change FreeAbelianGroup.lift (fun generator =>
+          change FreeAddCommGroup.lift (fun generator =>
             (cocone.inj (equivalence.symm generator)).hom (ULift.up 1))
-              (1 • FreeAbelianGroup.of (equivalence entry)) =
+              (1 • FreeAddCommGroup.of (equivalence entry)) =
             (cocone.inj entry).hom (ULift.up 1)
-          simp [FreeAbelianGroup.lift_apply_of]))
+          simp [FreeAddCommGroup.lift_apply_of]))
     exact equality
   · intro cocone morphism equations
     apply AddCommGrpCat.hom_ext
-    apply FreeAbelianGroup.lift_ext
+    apply FreeAddCommGroup.lift_ext
     intro generator
     have equality := congrArg (fun arrow => arrow.hom (ULift.up 1))
       (equations (equivalence.symm generator))
-    change morphism.hom (FreeAbelianGroup.of generator) = _
-    change morphism.hom (1 • FreeAbelianGroup.of (equivalence
+    change morphism.hom (FreeAddCommGroup.of generator) = _
+    change morphism.hom (1 • FreeAddCommGroup.of (equivalence
       (equivalence.symm generator))) = _ at equality
-    change morphism.hom (FreeAbelianGroup.of generator) =
-      FreeAbelianGroup.lift (fun generator =>
+    change morphism.hom (FreeAddCommGroup.of generator) =
+      FreeAddCommGroup.lift (fun generator =>
         (cocone.inj (equivalence.symm generator)).hom (ULift.up 1))
-        (FreeAbelianGroup.of generator)
-    have scalar : (1 : ℤ) • FreeAbelianGroup.of generator =
-        FreeAbelianGroup.of generator := one_zsmul _
+        (FreeAddCommGroup.of generator)
+    have scalar : (1 : ℤ) • FreeAddCommGroup.of generator =
+        FreeAddCommGroup.of generator := one_zsmul _
     rw [Equiv.apply_symm_apply] at equality
     exact (congrArg morphism.hom scalar).symm.trans equality |>.trans
-      (FreeAbelianGroup.lift_apply_of _ _).symm
+      (FreeAddCommGroup.lift_apply_of _ _).symm
 
 /-- The comparison of constant integer sheaves along a simplicial transition is an isomorphism. -/
 @[no_expose] noncomputable def transitionIntegerIso' (S : SimplicialSiteSituation.{u})
@@ -1202,21 +1202,21 @@ theorem transitionIntegerIso_canonical' (S : SimplicialSiteSituation.{u}) :
 private theorem stdSimplexPresheafGenerator_generator' (S : SimplicialSiteSituation.{u})
     {n m : SimplexCategory} (φ : n ⟶ m) (object : (S.component m)ᵒᵖ) :
     (stdSimplexPresheafGenerator' S φ).app object (ULift.up 1) =
-      FreeAbelianGroup.of (show (stdSimplexPresheaf' S n).obj
+      FreeAddCommGroup.of (show (stdSimplexPresheaf' S n).obj
         ((componentFunctor S m).op.obj object) from by
           rcases S with ⟨C | C⟩ <;> exact SSet.stdSimplex.objEquiv.symm φ) := by
   rcases S with ⟨C | C⟩ <;>
-    change FreeAbelianGroup.map (fun _ : PUnit.{u + 1} =>
+    change FreeAddCommGroup.map (fun _ : PUnit.{u + 1} =>
       SSet.stdSimplex.objEquiv.symm φ)
       (freeUnitIntegerIso'.inv.hom (ULift.up 1)) = _
     <;> rw [← freeUnitIntegerIso_generator']
     <;> have equality := congrArg
       (fun morphism : AddCommGrpCat.free.obj PUnit.{u + 1} ⟶
           AddCommGrpCat.free.obj PUnit.{u + 1} =>
-        morphism.hom (FreeAbelianGroup.of PUnit.unit)) freeUnitIntegerIso'.hom_inv_id
+        morphism.hom (FreeAddCommGroup.of PUnit.unit)) freeUnitIntegerIso'.hom_inv_id
     <;> change freeUnitIntegerIso'.inv.hom
-      (freeUnitIntegerIso'.hom.hom (FreeAbelianGroup.of PUnit.unit)) =
-        FreeAbelianGroup.of PUnit.unit at equality
+      (freeUnitIntegerIso'.hom.hom (FreeAddCommGroup.of PUnit.unit)) =
+        FreeAddCommGroup.of PUnit.unit at equality
     <;> rw [equality]
     <;> rfl
 
@@ -1360,7 +1360,7 @@ private noncomputable def resolutionPresheafCofanIsColimit
           AddEquiv.ulift.symm.toAddMonoidHom) ?_)
     change ((stdSimplexPresheafGenerator' ⟨_⟩ entry.as).app object).hom (ULift.up 1) = _
     rw [stdSimplexPresheafGenerator_generator']
-    change _ = (1 : ℤ) • FreeAbelianGroup.of (equivalence entry.as)
+    change _ = (1 : ℤ) • FreeAddCommGroup.of (equivalence entry.as)
     rw [one_zsmul]
     rfl
 
@@ -2019,24 +2019,24 @@ private theorem resolutionFiberGenerator_inl
     (stdSimplexPresheafAb' ⟨Sum.inl C⟩ n)).naturality
       ((continuousInclusionTransition C φ).app object.unop).op
   have transported := congrArg (fun arrow => arrow.hom
-    (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) naturality
+    (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) naturality
   change (toSheafify (D := Ab.{u}) _ _).app _
     ((stdSimplexPresheafAb' ⟨Sum.inl C⟩ n).map
       ((continuousInclusionTransition C φ).app object.unop).op
-      (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) =
+      (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) =
     (((resolutionSimplicial' ⟨Sum.inl C⟩).obj (Opposite.op n)).obj.map
       ((continuousInclusionTransition C φ).app object.unop).op)
       ((toSheafify (D := Ab.{u}) _ _).app _
-        (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) at transported
+        (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) at transported
   have simplex :
       (stdSimplexPresheafGenerator' ⟨Sum.inl C⟩ φ).app
           ((C.underlying.map φ).toFunctor.op.obj object) (ULift.up 1) =
         (stdSimplexPresheafAb' ⟨Sum.inl C⟩ n).map
           ((continuousInclusionTransition C φ).app object.unop).op
-          (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n))) :=
+          (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n))) :=
     (stdSimplexPresheafGenerator_generator' ⟨Sum.inl C⟩ φ
         ((C.underlying.map φ).toFunctor.op.obj object)).trans
-      (congrArg FreeAbelianGroup.of (show _ =
+      (congrArg FreeAddCommGroup.of (show _ =
           (stdSimplexPresheaf' ⟨Sum.inl C⟩ n).map
             ((continuousInclusionTransition C φ).app object.unop).op
             (SSet.stdSimplex.objEquiv.symm (𝟙 n)) from by
@@ -2138,22 +2138,22 @@ private theorem resolutionFiberGenerator_inr
     (stdSimplexPresheafAb' ⟨Sum.inr C⟩ n)).naturality
       ((CategoryTheory.Grothendieck.ιNatTrans (F := C.underlying) φ.op).app object.unop).op
   have transported := congrArg (fun arrow => arrow.hom
-    (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) naturality
+    (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) naturality
   change (toSheafify (D := Ab.{u}) _ _).app _
     ((stdSimplexPresheafAb' ⟨Sum.inr C⟩ n).map
       ((CategoryTheory.Grothendieck.ιNatTrans (F := C.underlying) φ.op).app object.unop).op
-      (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) =
+      (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) =
     (((resolutionSimplicial' ⟨Sum.inr C⟩).obj (Opposite.op n)).obj.map
       ((CategoryTheory.Grothendieck.ιNatTrans (F := C.underlying) φ.op).app object.unop).op)
       ((toSheafify (D := Ab.{u}) _ _).app _
-        (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) at transported
+        (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n)))) at transported
   have simplex :
       (stdSimplexPresheafGenerator' ⟨Sum.inr C⟩ φ).app object (ULift.up 1) =
         (stdSimplexPresheafAb' ⟨Sum.inr C⟩ n).map
           ((CategoryTheory.Grothendieck.ιNatTrans (F := C.underlying) φ.op).app object.unop).op
-          (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n))) :=
+          (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n))) :=
     (stdSimplexPresheafGenerator_generator' ⟨Sum.inr C⟩ φ object).trans
-      (congrArg FreeAbelianGroup.of (show _ =
+      (congrArg FreeAddCommGroup.of (show _ =
           (stdSimplexPresheaf' ⟨Sum.inr C⟩ n).map
             ((CategoryTheory.Grothendieck.ιNatTrans (F := C.underlying) φ.op).app object.unop).op
             (SSet.stdSimplex.objEquiv.symm (𝟙 n)) from by
@@ -2180,7 +2180,7 @@ private theorem resolutionFiberGenerator_inr
         (((⟨Sum.inr C⟩ : SimplicialSiteSituation.{u}).componentFunctor n).op.obj
           (Opposite.op ((C.underlying.map φ.op).toFunctor.obj object.unop) :
             ((⟨Sum.inr C⟩ : SimplicialSiteSituation.{u}).component n)ᵒᵖ))
-        (FreeAbelianGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n))))) fibre).trans
+        (FreeAddCommGroup.of (SSet.stdSimplex.objEquiv.symm (𝟙 n))))) fibre).trans
     (transported.symm.trans
       ((congrArg (fun element => (toSheafify
           ((⟨Sum.inr C⟩ : SimplicialSiteSituation.{u}).totalTopology)

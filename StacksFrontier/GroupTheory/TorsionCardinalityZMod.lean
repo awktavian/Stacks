@@ -63,14 +63,14 @@ variable {H : Type*} [AddCommGroup H]
 /-- For `d ∣ n`, the `d`-torsion of the `n`-torsion subgroup of `H` is the `d`-torsion of `H`. -/
 def torsionByTorsionByAddEquiv {d n : ℤ} (hdn : d ∣ n) :
     Submodule.torsionBy ℤ (Submodule.torsionBy ℤ H n) d ≃+ Submodule.torsionBy ℤ H d where
-  toFun x := ⟨x.1.1, by
-    have h : d • (x.1 : Submodule.torsionBy ℤ H n) = 0 :=
-      (Submodule.mem_torsionBy_iff (R := ℤ) (a := d) x.1).mp x.2
-    exact (Submodule.mem_torsionBy_iff (R := ℤ) (a := d) (x.1.1 : H)).mpr
+  toFun x := ⟨x.val.val, by
+    have h : d • (x.val : Submodule.torsionBy ℤ H n) = 0 :=
+      (Submodule.mem_torsionBy_iff (R := ℤ) (a := d) x.val).mp x.property
+    exact (Submodule.mem_torsionBy_iff (R := ℤ) (a := d) (x.val.val : H)).mpr
       (congrArg (fun y : Submodule.torsionBy ℤ H n => (y : H)) h)⟩
-  invFun x := ⟨⟨x.1, Submodule.torsionBy_le_torsionBy_of_dvd d n hdn x.2⟩, by
+  invFun x := ⟨⟨x.val, Submodule.torsionBy_le_torsionBy_of_dvd d n hdn x.property⟩, by
     refine (Submodule.mem_torsionBy_iff (R := ℤ) (a := d) _).mpr (Subtype.ext ?_)
-    exact (Submodule.mem_torsionBy_iff (R := ℤ) (a := d) (x.1 : H)).mp x.2⟩
+    exact (Submodule.mem_torsionBy_iff (R := ℤ) (a := d) (x.val : H)).mp x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -369,24 +369,24 @@ theorem nonempty_addEquiv_pi_zmod_of_card_torsionBy (hn : n ≠ 0) (hG : ∀ x :
     (S := n.primeFactors) (q := q) hcop hM
   -- Each primary part is `(ℤ/p^{v_p(n)}ℤ)^r`.
   have hcomp : ∀ p : n.primeFactors,
-      Nonempty (Submodule.torsionBy ℤ G (q p.1) ≃+
+      Nonempty (Submodule.torsionBy ℤ G (q p.val) ≃+
         (Fin r → ZMod ((p : ℕ) ^ n.factorization (p : ℕ)))) := by
     intro p
-    have hp : ((p : ℕ)).Prime := Nat.prime_of_mem_primeFactors p.2
+    have hp : ((p : ℕ)).Prime := Nat.prime_of_mem_primeFactors p.property
     refine nonempty_addEquiv_pi_zmod_of_card_torsionBy_primePow hp ?_ ?_
     · intro y
-      have hy := Submodule.torsionBy_isTorsionBy (R := ℤ) (M := G) (q p.1) (x := y)
+      have hy := Submodule.torsionBy_isTorsionBy (R := ℤ) (M := G) (q p.val) (x := y)
       rw [← natCast_zsmul, ← hq ((p : ℕ))]
       exact hy
     · intro j hj
-      have hdvdq : ((((p : ℕ) ^ j : ℕ)) : ℤ) ∣ q p.1 := by
+      have hdvdq : ((((p : ℕ) ^ j : ℕ)) : ℤ) ∣ q p.val := by
         rw [hq ((p : ℕ))]
         exact_mod_cast pow_dvd_pow ((p : ℕ)) hj
       have hdn : ((p : ℕ) ^ j) ∣ n :=
         dvd_trans (pow_dvd_pow _ hj) (Nat.ordProj_dvd n (p : ℕ))
       rw [card_torsionBy_torsionBy hdvdq, hcard _ hdn, ← pow_mul]
   -- Assemble.
-  have E : (⨁ p : n.primeFactors, Submodule.torsionBy ℤ G (q p.1)) ≃ₗ[ℤ] G :=
+  have E : (⨁ p : n.primeFactors, Submodule.torsionBy ℤ G (q p.val)) ≃ₗ[ℤ] G :=
     LinearEquiv.ofBijective (DirectSum.coeLinearMap _) hInternal
   have e₄ : (∀ p : n.primeFactors, Fin r → ZMod ((p : ℕ) ^ n.factorization (p : ℕ))) ≃+
       (Fin r → ZMod n) :=
@@ -396,7 +396,7 @@ theorem nonempty_addEquiv_pi_zmod_of_card_torsionBy (hn : n ≠ 0) (hG : ∀ x :
       right_inv := fun w => by funext j; simp
       map_add' := fun z w => by funext j; exact map_add (ZMod.equivPi n hn).symm _ _ }
   exact ⟨((E.symm.toAddEquiv.trans
-    (DirectSum.addEquivProd fun p : n.primeFactors => Submodule.torsionBy ℤ G (q p.1))).trans
+    (DirectSum.addEquivProd fun p : n.primeFactors => Submodule.torsionBy ℤ G (q p.val))).trans
       (AddEquiv.piCongrRight fun p => Classical.choice (hcomp p))).trans e₄⟩
 
 /-- **The torsion-count criterion, with no hypothesis on the ambient group.** If for every

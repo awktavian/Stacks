@@ -32,7 +32,7 @@ instance arguments were found in other contexts.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
 universe v u w v' u' vS uS vS' uS'
@@ -73,8 +73,8 @@ namespace Deformation.ToposThickening
 
 section IdealMap
 
-variable {Y : RingedTopos.{v, u, w}} {X₁ : RingedTopos.{v', u', w}}
-  {S₁ : RingedTopos.{vS, uS, w}} {S'₁ : RingedTopos.{vS', uS', w}}
+variable {Y : RingedSite.{u, v, w}} {X₁ : RingedSite.{u', v', w}}
+  {S₁ : RingedSite.{uS, vS, w}} {S'₁ : RingedSite.{uS', vS', w}}
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget AddCommGrpCat.{w})]
@@ -112,8 +112,8 @@ end IdealMap
 
 section Transpose
 
-variable {Y : RingedTopos.{v, u, w}} {X₁ X₂ : RingedTopos.{v', u', w}}
-  {S₁ S₂ : RingedTopos.{vS, uS, w}} {S'₁ S'₂ : RingedTopos.{vS', uS', w}}
+variable {Y : RingedSite.{u, v, w}} {X₁ X₂ : RingedSite.{u', v', w}}
+  {S₁ S₂ : RingedSite.{uS, vS, w}} {S'₁ S'₂ : RingedSite.{uS', vS', w}}
   {iY₁ : Y.J.HasSheafCompose (forget RingCat.{w})}
   {iY₂ : Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})}
   {iY₃ : Y.J.HasSheafCompose (forget AddCommGrpCat.{w})}

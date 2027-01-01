@@ -165,7 +165,7 @@ theorem ker_eq_ker_projMap_quotientMk [CompactSpace (AlgebraicGeometry.Proj 𝒮
   have : IsClosedImmersion (Proj.map (quotientMk I) hq) :=
     AlgebraicGeometry.Proj.isClosedImmersion_map_quotientMk I
   obtain ⟨D, t, hD, ht, hcov⟩ := exists_equalDegree_finite_cover 𝒮
-  have hfam : ∀ j : {x : S // x ∈ t}, (j : S) ∈ 𝒮 D := fun j => ht _ j.2
+  have hfam : ∀ j : {x : S // x ∈ t}, (j : S) ∈ 𝒮 D := fun j => ht _ j.property
   have key : ∀ (k : {x : S // x ∈ t}) (z : Away 𝒮 (k : S)),
       (i.app (Proj.basicOpen 𝒮 (k : S))).hom ((Proj.awayToSection 𝒮 (k : S)).hom z) = 0 ↔
         ((Proj.map (quotientMk I) hq).app (Proj.basicOpen 𝒮 (k : S))).hom

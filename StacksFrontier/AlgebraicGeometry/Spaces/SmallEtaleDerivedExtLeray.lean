@@ -59,12 +59,14 @@ and the derived internal Hom `AlgebraicGeometry.Space.smallEtaleDerivedSheafHom`
 * [Stacks Project, Tag 0DLC](https://stacks.math.columbia.edu/tag/0DLC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -124,11 +126,11 @@ def structureHomShiftEquivPushforward (f : X ⟶ Y) (M : derivedModules B S hS X
 `𝒪_X ⊗^L P ≅ P`. -/
 def smallEtaleDerivedLeftUnitIso (P : derivedModules B S hS X) :
     ((smallEtaleDerivedTensor B S hS X).obj (structureObject B S hS X)).obj P ≅ P :=
-  letI := RingedSite.derivedTensorMonoidal (smallEtaleModelRingedSite B S hS X.1 X.2)
+  letI := RingedSite.derivedTensorMonoidal (smallEtaleModelRingedSite B S hS X.obj X.property)
   ((smallEtaleDerivedTensorRightIso B S hS X P).app (structureObject B S hS X)) ≪≫
     (smallEtaleModelDerivedEquivalence B S hS X).inverse.mapIso
       (((Stacks.SheafOfModules.derivedTensorProductFunctor
-          (smallEtaleModelRingedSite B S hS X.1 X.2)).flip.obj
+          (smallEtaleModelRingedSite B S hS X.obj X.property)).flip.obj
             ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj P)).mapIso
         (smallEtaleModelDerivedStructureSheafIso B S hS X) ≪≫
         (λ_ ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj P))) ≪≫

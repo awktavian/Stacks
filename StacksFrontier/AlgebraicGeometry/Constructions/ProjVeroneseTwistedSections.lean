@@ -122,8 +122,6 @@ open Stacks.AlgebraicGeometry.ProjTwistedSections (twistScalarSheafMap twistShea
 
 namespace Stacks.Veronese
 
-attribute [local instance_reducible] TopCat.Sheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u w u₁ v₁
 
@@ -170,7 +168,7 @@ public theorem bijective_modulesPullbackUnit {X Y : Scheme.{u}} (g : X ⟶ Y) [I
   · have h : Scheme.Modules.Hom.app (η ≫ inv η) W s = Scheme.Modules.Hom.app (η ≫ inv η) W t :=
       congrArg (Scheme.Modules.Hom.app (inv η) W) hst
     rwa [IsIso.hom_inv_id] at h
-  · show Scheme.Modules.Hom.app (inv η ≫ η) W s = s
+  · change Scheme.Modules.Hom.app (inv η ≫ η) W s = s
     rw [IsIso.inv_hom_id]
     rfl
 
@@ -313,14 +311,14 @@ public theorem multiplyTwistSections_degreeSection (i : ℕ) (n : ℤ) (a : 𝒮
       (twistScalarSheafMap 𝒮 i n ((i : ℤ) + n) rfl a).val.app (op U) c := by
   refine AlgebraicGeometry.ProjectiveSpectrum.Proj.twistSectionsOn_ext 𝒮 fun x => ?_
   have hval : ((twistingSheaf 𝒮 (i : ℤ)).val.map (homOfLE le_top).op
-      (degreeSection 𝒮 i a)).1 x =
-      LocalizedModule.mk (a : S) (1 : x.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
+      (degreeSection 𝒮 i a)).val x =
+      LocalizedModule.mk (a : S) (1 : x.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
     (AlgebraicGeometry.ProjectiveSpectrum.Proj.twistSections_restrict_top_apply 𝒮
       (degreeSection 𝒮 i a) U x).trans
       (Stacks.AlgebraicGeometry.ProjTwistSections.degreeSection_apply 𝒮 i a _)
   refine (multiplyTwistSections_apply 𝒮 (i : ℤ) n U _ c x).trans ?_
-  refine (congrArg (fun r => r * c.1 x) hval).trans ?_
-  exact mk_one_mul_eq_map (a : S) (c.1 x)
+  refine (congrArg (fun r => r * c.val x) hval).trans ?_
+  exact mk_one_mul_eq_map (a : S) (c.val x)
 
 variable (F : SheafOfModules.{u}
   ((sheafCompose (Opens.grothendieckTopology (ProjectiveSpectrum.top 𝒮))

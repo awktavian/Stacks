@@ -222,7 +222,8 @@ theorem locallyHasFiniteTorDimension_canonicalCertificate_of_iso {Y : RingedSpac
   obtain ⟨J, U, hU, hfin⟩ := h
   refine ⟨J, U, hU, fun i => ?_⟩
   obtain ⟨a, b, hab⟩ := hfin i
-  exact ⟨a, b, Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso hab
+  exact ⟨a, b, Stacks.Cohomology.TorAmplitude.FlatOpcycles.hasTorAmplitude_of_iso
+    (X := Y.restrict (U i).isOpenEmbedding) hab
     ((PseudoCoherence.restrictModules Y (U i)).mapDerivedCategory.mapIso e).symm⟩
 
 end AlgebraicGeometry.RingedSpace
@@ -272,9 +273,10 @@ theorem isPerfectRelativeTo_derivedPullback_iso_iff {X X' S S' : Scheme.{u}} (f 
     (E : DerivedCategory (OXMod.{u, u} X'.toRingedSpace))
     (hmatch : (derivedScalarRestriction f).obj ((derivedPullback α.hom).obj E) ≅
       (derivedPullback e.hom).obj ((derivedScalarRestriction f').obj E)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
-        ((derivedPullback α.hom).obj E) ↔
-      f'.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E := by
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base)) ((derivedPullback α.hom).obj E) ↔
+      f'.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S'.toRingedSpace f'.base)) E := by
   refine and_congr (RingedSpace.isPseudoCoherent_derivedPullback_iso_iff α E) ?_
   refine Iff.trans ⟨fun h =>
       RingedSpace.locallyHasFiniteTorDimension_canonicalCertificate_of_iso hmatch h,
@@ -297,10 +299,12 @@ theorem isPerfectRelativeTo_isoSpec_iff {X S : Scheme.{u}} (f : X ⟶ S) [IsAffi
         ((derivedPullback (Scheme.forgetToRingedSpace.mapIso X.isoSpec).hom).obj E) ≅
       (derivedPullback (inverseImageIsoSpec f).hom).obj
         ((derivedScalarRestriction (Spec.map f.appTop)).obj E)) :
-    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+    f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace f.base))
         ((derivedPullback (Scheme.forgetToRingedSpace.mapIso X.isoSpec).hom).obj E) ↔
       (Spec.map f.appTop).IsPerfectRelativeTo
-        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) E :=
+        (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+          (RingedSpace.inverseImage (Spec Γ(S, ⊤)).toRingedSpace (Spec.map f.appTop).base)) E :=
   isPerfectRelativeTo_derivedPullback_iso_iff f (Spec.map f.appTop)
     (Scheme.forgetToRingedSpace.mapIso X.isoSpec) (inverseImageIsoSpec f) E hmatch
 

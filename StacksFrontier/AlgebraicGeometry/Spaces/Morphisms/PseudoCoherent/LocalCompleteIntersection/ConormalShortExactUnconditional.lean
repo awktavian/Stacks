@@ -105,10 +105,10 @@ section Representable
 variable {T₀ T₁ T₂ U : BigFppfOver B S hS} (g₀ : T₀ ⟶ T₁) (g₁ : T₁ ⟶ T₂) (r₂ : T₂ ⟶ U)
   (W : ClosedSubspaces B S hS (yoneda.obj T₀)) (Z : ClosedSubspaces B S hS (yoneda.obj T₁))
   (Y : ClosedSubspaces B S hS (yoneda.obj T₂))
-  (f₀ : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-  (f₁ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+  (f₀ : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  (f₁ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
   (sq₀ : subspaceInclusion B S hS
       ⟨yoneda.obj T₀, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T₀⟩ W ≫
         representedSpaceMap B S hS g₀ =
@@ -135,8 +135,8 @@ first-order thickenings of schemes by
 `AlgebraicGeometry.Space.isUniversalFirstOrderThickening_representedClosedHom`, carried to
 algebraic spaces by `AlgebraicGeometry.Space.shortExact_idealForm_of_scheme`. -/
 theorem shortExact_representedIdealForm_of_isLocalCompleteIntersection
-    (hZ : IsUniversalFirstOrderThickening B S hS Z.1 (schemeSpaceMap (g₁ ≫ r₂)))
-    (hY : IsUniversalFirstOrderThickening B S hS Y.1 (schemeSpaceMap r₂))
+    (hZ : IsUniversalFirstOrderThickening B S hS Z.val (schemeSpaceMap (g₁ ≫ r₂)))
+    (hY : IsUniversalFirstOrderThickening B S hS Y.val (schemeSpaceMap r₂))
     (ρ : T₀ ⟶ representedClosedObj B S hS T₂ Y)
     (hF : IsPullback ρ g₀ (representedClosedHom B S hS T₂ Y) g₁) (hf₀ : IsIso f₀.hom)
     (hlci : IsLocalCompleteIntersectionMorphism
@@ -203,13 +203,13 @@ end Representable
 
 section Localization
 
-variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS X₀.1)
-  (Z : ClosedSubspaces B S hS X₁.1) (Y : ClosedSubspaces B S hS X₂.1)
+variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS X₀.obj)
+  (Z : ClosedSubspaces B S hS X₁.obj) (Y : ClosedSubspaces B S hS X₂.obj)
   (g₀ : X₀ ⟶ X₁) (g₁ : X₁ ⟶ X₂)
-  (f₀ : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-  (f₁ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+  (f₀ : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  (f₁ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
   (sq₀ : subspaceInclusion B S hS X₀ W ≫ g₀ = f₀ ≫ subspaceInclusion B S hS X₁ Z)
   (sq₁ : subspaceInclusion B S hS X₁ Z ≫ g₁ = f₁ ≫ subspaceInclusion B S hS X₂ Y)
   {T₀ T₁ T₂ : BigFppfOver B S hS}
@@ -221,13 +221,15 @@ variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS X
     AlgebraicSpaces B S hS) ⟶ X₂) (g₀' : T₀ ⟶ T₁) (g₁' : T₁ ⟶ T₂)
   (hc₀ : representedSpaceMap B S hS g₀' ≫ c₁ = c₀ ≫ g₀)
   (hc₁ : representedSpaceMap B S hS g₁' ≫ c₂ = c₁ ≫ g₁)
-  (f₀' : (⟨(preimageSubspace B S hS c₀ W).1.toFunctor, (preimageSubspace B S hS c₀ W).2.1⟩ :
+  (f₀' : (⟨(preimageSubspace B S hS c₀ W).val.toFunctor,
+      (preimageSubspace B S hS c₀ W).property.1⟩ :
       AlgebraicSpaces B S hS) ⟶
-    (⟨(preimageSubspace B S hS c₁ Z).1.toFunctor, (preimageSubspace B S hS c₁ Z).2.1⟩ :
+    (⟨(preimageSubspace B S hS c₁ Z).val.toFunctor, (preimageSubspace B S hS c₁ Z).property.1⟩ :
       AlgebraicSpaces B S hS))
-  (f₁' : (⟨(preimageSubspace B S hS c₁ Z).1.toFunctor, (preimageSubspace B S hS c₁ Z).2.1⟩ :
+  (f₁' : (⟨(preimageSubspace B S hS c₁ Z).val.toFunctor,
+      (preimageSubspace B S hS c₁ Z).property.1⟩ :
       AlgebraicSpaces B S hS) ⟶
-    (⟨(preimageSubspace B S hS c₂ Y).1.toFunctor, (preimageSubspace B S hS c₂ Y).2.1⟩ :
+    (⟨(preimageSubspace B S hS c₂ Y).val.toFunctor, (preimageSubspace B S hS c₂ Y).property.1⟩ :
       AlgebraicSpaces B S hS))
   (sq₀' : subspaceInclusion B S hS
       ⟨yoneda.obj T₀, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS T₀⟩
@@ -310,10 +312,10 @@ end Localization
 
 section General
 
-variable {X X₁ X₂ : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X₁.1)
-  (Y : ClosedSubspaces B S hS X₂.1) (p₁ : X₁ ⟶ X) (p₂ : X₂ ⟶ X) (g₁ : X₁ ⟶ X₂)
-  (f₁ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X₁ X₂ : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X₁.obj)
+  (Y : ClosedSubspaces B S hS X₂.obj) (p₁ : X₁ ⟶ X) (p₂ : X₂ ⟶ X) (g₁ : X₁ ⟶ X₂)
+  (f₁ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
   (sq₁ : subspaceInclusion B S hS X₁ Z ≫ g₁ = f₁ ≫ subspaceInclusion B S hS X₂ Y)
 
 /-- **Stacks 060D for a chart by a scheme.** If `Z ⊆ X₁` is the universal first-order thickening
@@ -321,15 +323,15 @@ of `Z` over `X` and `c` is an étale chart of `X₁` by a scheme lying over an �
 through `r`, then `c⁻¹Z` is the universal first-order thickening of `c⁻¹Z` over the chart of
 `X`. -/
 private theorem isUniversalFirstOrderThickening_preimageSubspace_of_isEtale
-    {U V : BigFppfOver B S hS} (hZ : IsUniversalFirstOrderThickening B S hS Z.1 p₁)
+    {U V : BigFppfOver B S hS} (hZ : IsUniversalFirstOrderThickening B S hS Z.val p₁)
     (φ : schemeSpace U ⟶ X) (hφe : IsEtale B S hS φ.hom)
     (c : (⟨yoneda.obj V, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V⟩ :
       AlgebraicSpaces B S hS) ⟶ X₁) (hce : IsEtale B S hS c.hom) (r : V ⟶ U)
     (hr : schemeSpaceMap r ≫ φ = c ≫ p₁) :
-    IsUniversalFirstOrderThickening B S hS (preimageSubspace B S hS c Z).1 (schemeSpaceMap r) :=
-  IsUniversalFirstOrderThickening.etaleLocalization B S hS (V' := schemeSpace V) Z.1 p₁ hZ φ
-    hφe c hce (schemeSpaceMap r) hr (Z.1.preimage c.hom) (Z.1.fromPreimage c.hom)
-    (Subfunctor.isPullback_preimage c.hom Z.1)
+    IsUniversalFirstOrderThickening B S hS (preimageSubspace B S hS c Z).val (schemeSpaceMap r) :=
+  IsUniversalFirstOrderThickening.etaleLocalization B S hS (V' := schemeSpace V) Z.val p₁ hZ φ
+    hφe c hce (schemeSpaceMap r) hr (Z.val.preimage c.hom) (Z.val.fromPreimage c.hom)
+    (Subfunctor.isPullback_preimage c.hom Z.val)
 
 /-- A chart `c₁` of `X₁` lying over a chart `c₂` of `X₂` through `l`, itself lying over a chart
 `φ` of `X` through `r₂`, lies over `φ` through `l ≫ r₂`. -/
@@ -356,10 +358,10 @@ private theorem preimageSubspace_comp_eq_preimage_yonedaMap {V₁ V₂ : BigFppf
     {c₂ : (⟨yoneda.obj V₂, AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS V₂⟩ :
       AlgebraicSpaces B S hS) ⟶ X₂} {l : V₁ ⟶ V₂}
     (hc₁ : representedSpaceMap B S hS l ≫ c₂ = c₁ ≫ g₁) :
-    (preimageSubspace B S hS c₁ (preimageSubspace B S hS g₁ Y)).1 =
-      (preimageSubspace B S hS c₂ Y).1.preimage (yoneda.map l) :=
+    (preimageSubspace B S hS c₁ (preimageSubspace B S hS g₁ Y)).val =
+      (preimageSubspace B S hS c₂ Y).val.preimage (yoneda.map l) :=
   (Subfunctor.preimage_comp _ _ _).symm.trans
-    ((congrArg Y.1.preimage (congrArg (fun k => k.hom) hc₁).symm).trans
+    ((congrArg Y.val.preimage (congrArg (fun k => k.hom) hc₁).symm).trans
       (Subfunctor.preimage_comp _ _ _))
 
 /-- The morphism of representing schemes induced by the chart square of `f₁ : Z ⟶ Y` is a local
@@ -409,14 +411,14 @@ of Stacks 06BD, read on `W`, is short exact: its first arrow is the inverse imag
 conormal map of the fibre product square of `W ⊆ F` over `Z ⊆ X₁`. -/
 @[stacks 06CC]
 theorem conormalSequence_shortExact_of_isLocalCompleteIntersection
-    (hZ : IsUniversalFirstOrderThickening B S hS Z.1 p₁)
-    (hY : IsUniversalFirstOrderThickening B S hS Y.1 p₂) (hg : g₁ ≫ p₂ = p₁)
+    (hZ : IsUniversalFirstOrderThickening B S hS Z.val p₁)
+    (hY : IsUniversalFirstOrderThickening B S hS Y.val p₂) (hg : g₁ ≫ p₂ = p₁)
     (hlci : IsLocalCompleteIntersection B S hS f₁.hom) :
     ∃ h : (modulePullback B S hS
           (X := ⟨(preimageSubspace B S hS (subspaceInclusion B S hS X₁
-                (preimageSubspace B S hS g₁ Y)) Z).1.toFunctor,
+                (preimageSubspace B S hS g₁ Y)) Z).val.toFunctor,
               (preimageSubspace B S hS (subspaceInclusion B S hS X₁
-                (preimageSubspace B S hS g₁ Y)) Z).2.1⟩)
+                (preimageSubspace B S hS g₁ Y)) Z).property.1⟩)
           (preimageProjection B S hS (subspaceInclusion B S hS X₁
             (preimageSubspace B S hS g₁ Y)) Z)).map (conormalMap B S hS Z Y g₁ f₁ sq₁) ≫
         conormalMap B S hS
@@ -434,11 +436,13 @@ theorem conormalSequence_shortExact_of_isLocalCompleteIntersection
     f₁ (conormalEtaleRestrictionSquare B S hS
       (subspaceInclusion B S hS X₁ (preimageSubspace B S hS g₁ Y)) Z) sq₁).mpr ?_
   -- étale charts `U ⟶ X`, `V₂ ⟶ X₂` over `U` and `V₁ ⟶ X₁` over `V₂`, the last surjective
-  have hA := X.2.exists_atlas
+  have hA := X.property.exists_atlas
   obtain ⟨U, a, haS, haE⟩ := hA
-  have hV₂ := exists_surjective_etale_presentation_lift B S hS X₂.2 X.2 p₂.hom U a haS haE
+  have hV₂ :=
+    exists_surjective_etale_presentation_lift B S hS X₂.property X.property p₂.hom U a haS haE
   obtain ⟨V₂, b₂, r₂, hb₂, hb₂S, hb₂E⟩ := hV₂
-  have hV₁ := exists_surjective_etale_presentation_lift B S hS X₁.2 X₂.2 g₁.hom V₂ b₂ hb₂S hb₂E
+  have hV₁ :=
+    exists_surjective_etale_presentation_lift B S hS X₁.property X₂.property g₁.hom V₂ b₂ hb₂S hb₂E
   obtain ⟨V₁, b₁, l, hb₁, hb₁S, hb₁E⟩ := hV₁
   have hφ : ∃ φ : schemeSpace U ⟶ X, φ.hom = a := ⟨ObjectProperty.homMk a, rfl⟩
   obtain ⟨φ, hφ⟩ := hφ

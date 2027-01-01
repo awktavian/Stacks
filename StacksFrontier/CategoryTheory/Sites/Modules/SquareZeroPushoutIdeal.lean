@@ -268,14 +268,14 @@ theorem mul_pushoutInr_restrictAlong (X : Cᵒᵖ)
 from. It is unique by `pushoutInr_injective`. -/
 noncomputable def idealSectionOf (X : Cᵒᵖ)
     (g : ↥(kernelIdeal (pushoutProj π (restrictAlong π G) c).hom X)) : ↥(G.val.obj X) :=
-  ((pushoutProj_app_eq_zero_iff π (restrictAlong π G) c X g.1).1 g.2).choose
+  ((pushoutProj_app_eq_zero_iff π (restrictAlong π G) c X g.val).1 g.property).choose
 
 /-- The defining property of `idealSectionOf`. -/
 theorem pushoutInr_idealSectionOf (X : Cᵒᵖ)
     (g : ↥(kernelIdeal (pushoutProj π (restrictAlong π G) c).hom X)) :
     pushoutInr π (restrictAlong π G) c X (idealSectionOf π G c X g) =
       (g : ↥((pushoutSheaf π (restrictAlong π G) c).obj.obj X)) :=
-  ((pushoutProj_app_eq_zero_iff π (restrictAlong π G) c X g.1).1 g.2).choose_spec
+  ((pushoutProj_app_eq_zero_iff π (restrictAlong π G) c X g.val).1 g.property).choose_spec
 
 /-- `idealSectionOf` is additive. -/
 theorem idealSectionOf_add (X : Cᵒᵖ)
@@ -308,7 +308,7 @@ theorem idealSectionOf_map {X Y : Cᵒᵖ} (f : X ⟶ Y)
     idealSectionOf π G c Y
         ⟨((pushoutSheaf π (restrictAlong π G) c).obj.map f).hom
             (g : ↥((pushoutSheaf π (restrictAlong π G) c).obj.obj X)),
-          Stacks.Sites.Conormal.map_kernel (pushoutProj π (restrictAlong π G) c).hom f g.2⟩ =
+          Stacks.Sites.Conormal.map_kernel (pushoutProj π (restrictAlong π G) c).hom f g.property⟩ =
       G.val.map f (idealSectionOf π G c X g) := by
   have hmap : ∀ n : ↥(G.val.obj X),
       pushoutInr π (restrictAlong π G) c Y (G.val.map f n) =

@@ -93,7 +93,7 @@ private lemma polynomial_binomial_irreducible_of_odd (k : Type*) [Field k]
     (IsFractionRing.injective (Polynomial k) (RatFunc k))
   rw [Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_C,
     map_pow, RatFunc.algebraMap_X, ← sub_neg_eq_add, ← map_neg]
-  apply X_pow_sub_C_irreducible_of_odd hr
+  apply irreducible_X_pow_sub_C_of_odd hr
   intro p hp hpr b hb
   have hd := congrArg RatFunc.intDegree hb
   rw [ratFunc_intDegree_pow b p, RatFunc.intDegree_neg,

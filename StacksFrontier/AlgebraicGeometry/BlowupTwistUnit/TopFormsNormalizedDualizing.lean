@@ -220,14 +220,14 @@ variable (D : NormalizedTopFormData p n T ω)
 /-- **The identification of `(Ω^n_{S/S₀})^{**}` with `ω_S`**, the base case of the construction:
 the canonical map to the reflexive hull is invertible and `ω_S` is `Ω^n_{S/S₀}`. -/
 def baseHom : hullForms p n (𝟙 S) ⟶ ω S (𝟙 S) :=
-  haveI : IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 :=
+  haveI : IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val :=
     (isReflexive_iff_isIso_toReflexiveHull
       (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).mp D.isReflexive_base
-  inv (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ D.baseIso.inv
+  inv (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ D.baseIso.inv
 
 /-- The canonical map to the reflexive hull of the base forms is invertible. -/
 private theorem isIso_toReflexiveHull_base (D : NormalizedTopFormData p n T ω) :
-    IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 :=
+    IsIso (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val :=
   (isReflexive_iff_isIso_toReflexiveHull
     (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).mp D.isReflexive_base
 
@@ -238,7 +238,7 @@ The normalized family `D` is named explicitly in the statement rather than taken
 section, since the identity holds for the normalized data of a chain of blowups in closed points
 and the same equation reads differently for a different family of dualizing modules. -/
 theorem toReflexiveHull_comp_baseHom (D : NormalizedTopFormData p n T ω) :
-    (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ D.baseHom =
+    (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ D.baseHom =
       D.baseIso.inv := by
   have := isIso_toReflexiveHull_base D
   exact IsIso.hom_inv_id_assoc _ _
@@ -328,7 +328,7 @@ inductive NormalizedTopFormData.ExtendsIdentification (D : NormalizedTopFormData
   /-- At the bottom stage the map restricts to the given identification of `ω_S` with
   `Ω^n_{S/S₀}` along the canonical map to the reflexive hull. -/
   | base {φ : hullForms p n (𝟙 S) ⟶ ω S (𝟙 S)}
-      (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ φ =
+      (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ φ =
         D.baseIso.inv) :
       D.ExtendsIdentification PointBlowupChain.refl φ
   /-- At a blowup in a closed point the map corresponds, under the duality bijection of that
@@ -354,7 +354,7 @@ restricting to the given identification along the canonical map to the reflexive
 being invertible by `isReflexive_base`. -/
 theorem eq_baseHom_of_toReflexiveHull_comp
     {φ : hullForms p n (𝟙 S) ⟶ ω S (𝟙 S)}
-    (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).1 ≫ φ =
+    (hφ : (toReflexiveHull (Scheme.Hom.relativeDifferentialForms (𝟙 S ≫ p) n)).val ≫ φ =
       D.baseIso.inv) :
     φ = D.baseHom := by
   have := isIso_toReflexiveHull_base D

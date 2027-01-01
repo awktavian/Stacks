@@ -221,14 +221,14 @@ theorem stageTowerPath_coordinate
     (z : inverseLimit (stageBaseTower hp hS1 ξ)
       (stageBaseTowerTransition hp hS1 ξ))
     (n m : ℕ) (h : n ≤ m) :
-    (stageTowerPath hp hS1 ξ n m h).hom (z.1 m) = z.1 n := by
+    (stageTowerPath hp hS1 ξ n m h).hom (z.val m) = z.val n := by
   induction m, h using Nat.le_induction with
   | base =>
       rw [stageTowerPath, Nat.leRecOn_self]
       rfl
   | succ m hm ih =>
       rw [stageTowerPath, Nat.leRecOn_succ, ArtinianLocalAlgCat.comp_hom,
-        AlgHom.comp_apply, z.2 m]
+        AlgHom.comp_apply, z.property m]
       exact ih
 
 /-- The projection of the `n`-th term of `stageBaseTower` onto its own `n`-th adic truncation is an

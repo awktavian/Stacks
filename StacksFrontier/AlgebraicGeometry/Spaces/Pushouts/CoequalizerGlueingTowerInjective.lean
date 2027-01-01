@@ -58,8 +58,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A section killed by a composite `f ≫ g ≫ k` whose last two factors are isomorphisms is
 killed by `f`. -/
 theorem app_eq_zero_of_comp_comp_app_eq_zero {Y : AlgebraicSpaces B S hS}
-    {A C D E : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}} (f : A ⟶ C) (g : C ⟶ D)
-    (k : D ⟶ E) (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : A.obj.obj V)
+    {A C D E : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}} (f : A ⟶ C) (g : C ⟶ D)
+    (k : D ⟶ E) (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : A.obj.obj V)
     (h : (f ≫ g ≫ k).hom.app V x = 0) (hg : IsIso g) (hk : IsIso k) : f.hom.app V x = 0 := by
   have h' : k.hom.app V (g.hom.app V (f.hom.app V x)) = 0 := h
   refine (ConcreteCategory.bijective_of_isIso (g.hom.app V)).1 ?_
@@ -68,8 +68,8 @@ theorem app_eq_zero_of_comp_comp_app_eq_zero {Y : AlgebraicSpaces B S hS}
 
 /-- A section killed by `f ≫ eqToHom e` is killed by `f`. -/
 theorem app_eq_zero_of_comp_eqToHom_app_eq_zero {Y : AlgebraicSpaces B S hS}
-    {A C D : Sheaf (SmallEtale.topology B S hS Y.1) CommRingCat.{u}} (f : A ⟶ C) (e : C = D)
-    (V : (SmallEtale B S hS Y.1)ᵒᵖ) (x : A.obj.obj V)
+    {A C D : Sheaf (SmallEtale.topology B S hS Y.obj) CommRingCat.{u}} (f : A ⟶ C) (e : C = D)
+    (V : (SmallEtale B S hS Y.obj)ᵒᵖ) (x : A.obj.obj V)
     (h : (f ≫ eqToHom e).hom.app V x = 0) : f.hom.app V x = 0 := by
   subst e
   simpa using h
@@ -80,12 +80,12 @@ structure map of `h` kills the regular function on the chart `Z ×_X V` of `Z` c
 `b` (Stacks 03G8). -/
 theorem structureSharpCommRing_app_eq_zero_of_pushforwardRingMap_app_eq_zero
     {X : AlgebraicSpaces B S hS} {Y Z : Over X} (h : Y ⟶ Z)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.1)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (V : SmallEtale B S hS X.obj)
     (b : (pushforwardAlgebra B S hS Z).right.obj.obj (op V))
     (hb : (pushforwardRingMap B S hS h).hom.app (op V) b = 0) :
     letI := (smallBaseChange_isMorphismOfSites B S hS Z.hom hZ).toIsContinuous
     (((smallBaseChange B S hS Z.hom hZ).sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.left.1)).map
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.left.obj)).map
           (smallEtaleRingedToposHom B S hS h.left).fSharp).hom.app (op V)
       (((smallEtaleRingedToposHom_representableRing B S hS Z.hom hZ).hom.app
         (smallEtaleRingedTopos B S hS Z.left).O).hom.app (op V) b) = 0 := by
@@ -123,9 +123,10 @@ theorem isQuasiCompact_of_comp_toTarget (n : ℕ) {A : AlgebraicSpaces T.B T.S T
 
 /-- The defining ideal of a closed subspace which is everything is zero. -/
 theorem _root_.AlgebraicGeometry.Space.definingIdealSheaf_obj_eq_bot_of_eq_top
-    {Y : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS Y.1) (hW : W.1 = ⊤)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) : (definingIdealSheaf B S hS Y W).obj U = ⊥ := by
-  let ι : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Y := ObjectProperty.homMk W.1.ι
+    {Y : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS Y.obj) (hW : W.val = ⊤)
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) : (definingIdealSheaf B S hS Y W).obj U = ⊥ := by
+  let ι : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S
+      hS) ⟶ Y := ObjectProperty.homMk W.val.ι
   have : IsIso ((ObjectProperty.ι _).map ι) := (Subfunctor.eq_top_iff_isIso _).1 hW
   have : IsIso ι := isIso_of_reflects_iso ι (ObjectProperty.ι _)
   exact kernelIdealSheaf_obj_eq_bot_of_isIso ι U
@@ -151,7 +152,7 @@ theorem kernelIdealSheaf_inl_inf_inr_eq_bot (n : ℕ) :
     (X := (D n).space) W (coprod.inl ≫ (D n).π)).2 (hW ▸ inf_le_left)
   obtain ⟨g2, hg2⟩ := (exists_comp_eq_iff_definingIdealSheaf_le_kernelIdealSheaf T.B T.S T.hS
     (X := (D n).space) W (coprod.inr ≫ (D n).π)).2 (hW ▸ inf_le_right)
-  have hπ : coprod.desc g1 g2 ≫ ObjectProperty.homMk W.1.ι = (D n).π := by
+  have hπ : coprod.desc g1 g2 ≫ ObjectProperty.homMk W.val.ι = (D n).π := by
     refine coprod.hom_ext ?_ ?_
     · rw [coprod.inl_desc_assoc, hg1]
     · rw [coprod.inr_desc_assoc, hg2]

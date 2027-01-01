@@ -18,7 +18,9 @@ unique-gluing condition written out, together with
 `TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types`, its equivalence with Mathlib's
 categorical sheaf condition, and `TopCat.Sheaf.existsUnique_gluing`, the unique gluing itself.
 Clause (2) is `TopCat.Sheaf.forget`, the fully faithful forgetful functor to presheaves. Clause
-(3) is `TopCat.Sheaf` with `TopCat.instCategorySheaf`; Mathlib has no notation `Sh(X)`.
+(3) is `TopCat.Sheaf`, an abbreviation for the category of sheaves on the site of opens of `X`:
+the full subcategory of presheaves satisfying the sheaf condition, with category structure
+`CategoryTheory.ObjectProperty.FullSubcategory.category`; Mathlib has no notation `Sh(X)`.
 -/
 
 @[expose] public section
@@ -48,5 +50,6 @@ add_to_stacks 006T "sheaves of sets on `X`, the objects of `Sh(X)`" TopCat.Sheaf
 add_to_sga "4½ Arcata 1.6.3" "topological site" TopCat.Sheaf
 add_to_sga "4 II 2.1" "opens of a space" TopCat.Sheaf
 add_to_ega "0 3.1.2" TopCat.Sheaf
-add_to_stacks 006T "the category `Sh(X)`" TopCat.instCategorySheaf
-add_to_sga "4 II 2.1" "opens of a space" TopCat.instCategorySheaf
+add_to_stacks 006T "the category `Sh(X)`: the full subcategory of presheaves satisfying the sheaf
+  condition" CategoryTheory.ObjectProperty.FullSubcategory.category
+add_to_sga "4 II 2.1" "opens of a space" CategoryTheory.ObjectProperty.FullSubcategory.category

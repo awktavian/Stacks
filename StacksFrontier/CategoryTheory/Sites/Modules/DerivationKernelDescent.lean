@@ -197,7 +197,7 @@ noncomputable def derivationKernelEquiv :
         ∀ (X : Cᵒᵖ) (x : A.obj.obj X), (φ.hom.app X) x = 0 → D.d x = 0} where
   toFun D := ⟨restrictDerivation J a φ M D,
     restrictDerivation_eq_zero_of_mem_kernel J a φ M D⟩
-  invFun D := (existsUnique_derivation_of_vanishing_on_kernel J a φ M D.1 D.2).choose
+  invFun D := (existsUnique_derivation_of_vanishing_on_kernel J a φ M D.val D.property).choose
   left_inv D := by
     refine derivation_ext_of_isLocallySurjective J a φ M _ D fun X x ↦ ?_
     exact (existsUnique_derivation_of_vanishing_on_kernel J a φ M _
@@ -205,7 +205,8 @@ noncomputable def derivationKernelEquiv :
   right_inv D := by
     refine Subtype.ext ?_
     ext X x
-    exact (existsUnique_derivation_of_vanishing_on_kernel J a φ M D.1 D.2).choose_spec.1 X x
+    exact (existsUnique_derivation_of_vanishing_on_kernel J a φ M D.val
+        D.property).choose_spec.1 X x
 
 end Stacks.Sites.Conormal
 

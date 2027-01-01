@@ -55,6 +55,9 @@ identity of the site.
 * [The Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -223,14 +226,17 @@ theorem coeffQuasiIso_mixedTensor_map
     ((isIso_map_iff_of_square DerivedCategory.Q (coeffMixedTotalExtendIso α K N)
       (coeffMixedTotalExtendIso α K N') (coeffMixedTotalExtendIso_hom_naturality α (𝟙 K) b)).2 hT)
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- The functor from the K-flat complexes of `R`-modules with flat terms to `D(R)` is a
 localization at the quasi-isomorphisms between them. -/
-instance coeffModelsRight_isLocalization :
+theorem coeffModelsRight_isLocalization :
     (CochainComplex.KFlatBifunctor.modelsRightQ
         (IsKFlat (Y := Stacks.Cohomology.ringedTopos J R))).IsLocalization
       (CochainComplex.KFlatBifunctor.modelsRightW
         (IsKFlat (Y := Stacks.Cohomology.ringedTopos J R))) :=
   flatKFlatModelsQ_isLocalization (Stacks.Cohomology.ringedTopos J R)
+
+attribute [local instance] Stacks.Cohomology.MixedDerivedTensor.coeffModelsRight_isLocalization
 
 /-- **The derived tensor product over `R`**, `D(O) ⥤ D(R) ⥤ D(O)`: the derived bifunctor of
 `(H, N) ↦ H ⊗_R N`, computed by K-flat resolutions with flat terms of the second factor

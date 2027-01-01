@@ -52,7 +52,9 @@ theorem Set.Finite.irreducibleComponents_of_isOpenEmbedding {X Y : Type*}
   have : Finite (genericPoints Y) := genericPoints.finite hY
   have : Finite (genericPoints X) :=
     Finite.of_injective (fun x : genericPoints X =>
-      (⟨f x.1, genericPoints_image_of_generalizingMap f hf.generalizingMap x.2⟩ : genericPoints Y))
+      (⟨f x.val,
+          genericPoints_image_of_generalizingMap f hf.generalizingMap
+          x.property⟩ : genericPoints Y))
       fun _ _ h => Subtype.ext (hf.injective (congrArg Subtype.val h))
   exact Finite.of_equiv (genericPoints X) (genericPoints.equiv (α := X))
 

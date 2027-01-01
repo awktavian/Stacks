@@ -70,27 +70,6 @@ namespace AlgebraicGeometry
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The small étale site of a scheme is locally small in the universe of its structure rings,
-stated for the projection of `AlgebraicGeometry.smallEtaleRingedSite`, which instance search
-does not unfold. -/
-instance smallEtaleRingedSite_locallySmall :
-    LocallySmall.{u} (smallEtaleRingedSite B S hS).C :=
-  inferInstanceAs (LocallySmall.{u} (SmallEtale B S hS))
-
-/-- Presheaves of abelian groups on the small étale site of a scheme admit sheafification,
-stated for the topology of `AlgebraicGeometry.smallEtaleRingedSite`, which instance search does
-not unfold. -/
-instance smallEtaleRingedSite_hasWeakSheafify :
-    HasWeakSheafify (smallEtaleRingedSite B S hS).J AddCommGrpCat.{u} :=
-  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS) AddCommGrpCat.{u})
-
-/-- The sheaf condition for `CommRingCat`-valued sheaves on the small étale site of a scheme is
-preserved by forgetting commutativity, stated for the topology of
-`AlgebraicGeometry.smallEtaleRingedSite`, which instance search does not unfold. -/
-instance smallEtaleRingedSite_hasSheafCompose :
-    (smallEtaleRingedSite B S hS).J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u}) :=
-  (smallEtaleRingedSite B S hS).hasSheafCompose_forget₂_ringCat
-
 variable {X Y : B.Scheme}
 
 /-- **Stacks 03D6 part (1) for the small étale sites of schemes.** The pushforward
@@ -132,13 +111,15 @@ def smallEtalePullbackAdjPushforwardModules (a : X ⟶ Y) :
   (smallEtaleRingedSiteHom B a).pullbackAdjPushforwardModulesGeneral
 
 /-- The pushforward of sheaves of modules along `f_small` is additive. -/
-instance smallEtalePushforwardModules_additive (a : X ⟶ Y) :
+theorem smallEtalePushforwardModules_additive (a : X ⟶ Y) :
     (smallEtalePushforwardModules B a).Additive :=
   RingedSite.HomGeneral.pushforwardModulesGeneral_additive (smallEtaleRingedSiteHom B a)
 
+attribute [local instance] AlgebraicGeometry.smallEtalePushforwardModules_additive
+
 /-- The pullback of sheaves of modules along `f_small` is additive, being a left adjoint of the
 additive pushforward. -/
-instance smallEtalePullbackModules_additive (a : X ⟶ Y) :
+theorem smallEtalePullbackModules_additive (a : X ⟶ Y) :
     (smallEtalePullbackModules B a).Additive :=
   RingedSite.HomGeneral.pullbackModulesGeneral_additive (smallEtaleRingedSiteHom B a)
 

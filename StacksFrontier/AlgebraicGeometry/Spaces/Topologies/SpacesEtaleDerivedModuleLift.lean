@@ -37,18 +37,17 @@ have sections which are not `u`-small.
   `D(𝒪_{X_étale})` lies in `D_QCoh` exactly when its transport does.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- No global `HasDerivedCategory` instance applies to modules on the small étale or spaces-étale
 -- sites, which are not `SmallCategory`; at low priority the standard model chooses nothing where
 -- a global one exists.
@@ -59,7 +58,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 
 /-- The universe lift of `𝒪_X`-modules on the small étale site of `X`, from sections in `Type u`
 to sections in `Type (u + 1)`. -/
-abbrev smallEtaleModuleULift : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u + 1} B S hS X.1 X.2 :=
+abbrev smallEtaleModuleULift :
+    Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u + 1} B S hS X.obj X.property :=
   Stacks.SheafOfModules.moduleULift.{u + 1, u} _
 
 /-- The equivalence of Stacks 03G1 between the `𝒪_X`-modules on `X_{spaces,étale}` and the
@@ -67,12 +67,12 @@ abbrev smallEtaleModuleULift : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u +
 abbrev spacesEtaleToSmallEtaleModulesEquivalence :
     SheafOfModules.{u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O) ≌
-      Modules.{u, u + 1} B S hS X.1 X.2 :=
+      Modules.{u, u + 1} B S hS X.obj X.property :=
   (comparisonModuleEquivalence B S hS X).trans
     (Stacks.Modules.sheafRingULiftEquiv.{u + 1, u, u, 0, u + 1}
       (isSheaf_structureRingPresheaf_smallEtaleRingedSite_spacesEtaleQuasicoherentWeakSerre
         B S hS X)
-      (isSheaf_structureRingPresheaf_forget B S hS X.1 X.2))
+      (isSheaf_structureRingPresheaf_forget B S hS X.obj X.property))
 
 /-- **`ι` is the universe lift followed by the inverse of the equivalence of Stacks 03G1**, on
 the nose: the lift of the coefficient ring sheaf changes neither the sections nor the maps. -/
@@ -82,17 +82,19 @@ theorem toSpacesEtaleModules_eq :
         (spacesEtaleToSmallEtaleModulesEquivalence B S hS X).inverse :=
   rfl
 
-/-- The universe lift of `𝒪_X`-modules on `X_étale` is additive. -/
-instance : (smallEtaleModuleULift B S hS X).Additive :=
-  inferInstanceAs (Stacks.SheafOfModules.moduleULift.{u + 1, u} _).Additive
-
 /-- The universe lift of `𝒪_X`-modules on `X_étale` preserves finite limits. -/
-instance : PreservesFiniteLimits (smallEtaleModuleULift B S hS X) :=
+theorem preservesFiniteLimits_smallEtaleModuleULift :
+    PreservesFiniteLimits (smallEtaleModuleULift B S hS X) :=
   Stacks.SheafOfModules.preservesFiniteLimits_moduleULift.{u + 1, u, u}
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_smallEtaleModuleULift
+
 /-- The universe lift of `𝒪_X`-modules on `X_étale` preserves finite colimits. -/
-instance : PreservesFiniteColimits (smallEtaleModuleULift B S hS X) :=
+theorem preservesFiniteColimits_smallEtaleModuleULift :
+    PreservesFiniteColimits (smallEtaleModuleULift B S hS X) :=
   Stacks.SheafOfModules.preservesFiniteColimits_moduleULift _
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_smallEtaleModuleULift
 
 /-- The inverse of the equivalence of Stacks 03G1 is additive. -/
 instance : (spacesEtaleToSmallEtaleModulesEquivalence B S hS X).inverse.Additive := by
@@ -101,19 +103,27 @@ instance : (spacesEtaleToSmallEtaleModulesEquivalence B S hS X).inverse.Additive
   exact Functor.additive_of_preserves_binary_products _
 
 /-- The transport `ι` of modules is additive. -/
-instance : (toSpacesEtaleModules B S hS X).Additive :=
+theorem additive_toSpacesEtaleModules_2 : (toSpacesEtaleModules B S hS X).Additive :=
   inferInstanceAs (smallEtaleModuleULift B S hS X ⋙
     (spacesEtaleToSmallEtaleModulesEquivalence B S hS X).inverse).Additive
 
+attribute [local instance] AlgebraicGeometry.Space.additive_toSpacesEtaleModules_2
+
 /-- The transport `ι` of modules preserves finite limits. -/
-instance : PreservesFiniteLimits (toSpacesEtaleModules B S hS X) :=
+theorem preservesFiniteLimits_toSpacesEtaleModules_2 :
+    PreservesFiniteLimits (toSpacesEtaleModules B S hS X) :=
   inferInstanceAs (PreservesFiniteLimits (smallEtaleModuleULift B S hS X ⋙
     (spacesEtaleToSmallEtaleModulesEquivalence B S hS X).inverse))
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_toSpacesEtaleModules_2
+
 /-- The transport `ι` of modules preserves finite colimits. -/
-instance : PreservesFiniteColimits (toSpacesEtaleModules B S hS X) :=
+theorem preservesFiniteColimits_toSpacesEtaleModules_2 :
+    PreservesFiniteColimits (toSpacesEtaleModules B S hS X) :=
   inferInstanceAs (PreservesFiniteColimits (smallEtaleModuleULift B S hS X ⋙
     (spacesEtaleToSmallEtaleModulesEquivalence B S hS X).inverse))
+
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_toSpacesEtaleModules_2
 
 /-- The standard model of the derived category of `𝒪_X`-modules on `X_{spaces,étale}`, the model
 at which the derived pullbacks of Stacks 06YY between spaces-étale ringed topoi are built. It is
@@ -126,7 +136,7 @@ abbrev spacesEtaleHasDerivedCategory :
 /-- **The derived transport `ι : D(𝒪_{X_étale}) ⥤ D(𝒪_{X_{spaces,étale}})`**, induced by the
 exact functor `AlgebraicGeometry.Space.toSpacesEtaleModules`. -/
 abbrev toSpacesEtaleDerivedModules :
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
       @DerivedCategory (SheafOfModules.{u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedSite B S hS X).O)) _ _
         (spacesEtaleHasDerivedCategory B S hS X) :=
@@ -144,7 +154,7 @@ abbrev toSpacesEtaleDerivedModulesHomologyIso (n : ℤ) :
 /-- **`ι` preserves and reflects `D_QCoh`**: an object of `D(𝒪_{X_étale})` has quasi-coherent
 cohomology sheaves exactly when its transport to `X_{spaces,étale}` has. -/
 theorem qcohDerived_iff_toSpacesEtaleDerivedModules_obj
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     QcohDerived B S hS X K ↔
       @DerivedCategoryB.derivedCategoryB _ _ _ (spacesEtaleHasDerivedCategory B S hS X)
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u + 1, u + 1, u + 1}

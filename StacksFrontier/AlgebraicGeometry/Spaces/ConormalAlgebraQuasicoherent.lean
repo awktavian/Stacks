@@ -65,36 +65,42 @@ defined by local membership in the sectionwise powers, is the product
 `AlgebraicGeometry.Space.idealPowSubmodule` of the power with the structure sheaf.  Both are the
 local-membership closure of `U ↦ 𝓘(U)ⁿ`. -/
 theorem idealSheafPow_eq_idealPowSubmodule_ringSheaf (Y : AlgebraicSpaces B S hS)
-    (I : IdealSheaves B S hS Y.1 Y.2) (n : ℕ) :
+    (I : IdealSheaves B S hS Y.obj Y.property) (n : ℕ) :
     SheafOfModules.idealSheafPow I n = idealPowSubmodule I n (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) := by
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)) := by
   refine le_antisymm (SheafOfModules.Submodule.le_iff.2 fun X x hx => ?_)
     (idealPowSubmodule_le I n fun X a ha z => ?_)
   · have hS' := (SheafOfModules.mem_idealSheafPow_iff I n x).1 hx
     refine (idealPowSubmodule I n _).isSheaf x
-      ((SmallEtale.topology B S hS Y.1).superset_covering (fun W f hf => ?_) hS')
+      ((SmallEtale.topology B S hS Y.obj).superset_covering (fun W f hf => ?_) hS')
     have h := smul_mem_idealPowSubmodule_of_mem_pow I n
       (M := SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
       (X := op W) hf (SheafOfModules.unitOf 1)
     rw [SheafOfModules.unit_smul, mul_one] at h
     exact h
   · obtain ⟨T, hT, hTa⟩ := Stacks.SheafOfModules.exists_sieve_of_mem_sheafifySubmodule ha
     refine (SheafOfModules.mem_idealSheafPow_iff I n _).2
-      ((SmallEtale.topology B S hS Y.1).superset_covering (fun W f hf => ?_) hT)
+      ((SmallEtale.topology B S hS Y.obj).superset_covering (fun W f hf => ?_) hT)
     have h1 := hTa f hf
     change _ ∈ Stacks.Sites.sectionIdeal I _ ^ n at h1
-    show (((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.map f.op).hom (a * SheafOfModules.unitVal z) ∈ _
-    have h2 := Ideal.mul_mem_right (α := (smallEtaleRingedSite B S hS Y.1 Y.2).O.obj.obj (op W))
+    change (((Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.map f.op).hom (a *
+          SheafOfModules.unitVal z) ∈ _
+    have h2 := Ideal.mul_mem_right (α :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O.obj.obj (op W))
       ((((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.map f.op).hom (SheafOfModules.unitVal z)) _ h1
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.map f.op).hom
+          (SheafOfModules.unitVal z)) _ h1
     have h3 : (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.map f.op).hom (a * SheafOfModules.unitVal z) =
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.map f.op).hom (a *
+            SheafOfModules.unitVal z) =
         (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.map f.op).hom a *
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.map f.op).hom a *
         (((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj.map f.op).hom (SheafOfModules.unitVal z) :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj.map
+            f.op).hom (SheafOfModules.unitVal z) :=
       RingHom.map_mul _ _ _
     rw [h3]
     exact h2
@@ -110,13 +116,14 @@ theorem isQuasicoherentOnSite_kernelIdealSheafZPow_natCast (i : Z ⟶ X)
     (kernelIdealSheafZPow B S hS i (n : ℤ)).toSheafOfModules.IsQuasicoherentOnSite := by
   have hpow : kernelIdealSheafZPow B S hS i (n : ℤ) =
       idealPowSubmodule (kernelIdealSheaf B S hS i) n (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)) := by
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) := by
     have h := SheafOfModules.idealSheafZPow_of_nonneg (kernelIdealSheaf B S hS i)
       (Int.natCast_nonneg n)
     rw [Int.toNat_natCast] at h
     exact h.trans (idealSheafPow_eq_idealPowSubmodule_ringSheaf B S hS X _ n)
   rw [hpow]
-  exact isQuasicoherentOnSite_idealPowSubmodule B S hS X.1 X.2 (kernelIdealSheaf B S hS i)
+  exact isQuasicoherentOnSite_idealPowSubmodule B S hS X.obj X.property (kernelIdealSheaf B S hS i)
     (SheafOfModules.unit (structureRingSheaf B S hS X))
     (SheafOfModules.isQuasicoherentOnSite_unit _) hI n
 

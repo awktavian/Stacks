@@ -17,13 +17,13 @@ See `StacksFrontier.Deformation.ToposThickening.ExtensionPushout` for the overvi
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v₂ u₂ t
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -32,7 +32,7 @@ attribute [local instance] PresheafOfModules.moduleMulOpposite
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, max v₂ u₂}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, max v₂ u₂}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{max v₂ u₂})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -225,10 +225,10 @@ noncomputable def twistedSheaf : SheafOfModules.{max v₂ u₂} D.sqZeroExt wher
 /-- Multiplication of a local section of the pushout by a section of the defining ideal of the
 second thickening is the twisting term at the image of that section under the induced map of
 defining ideals. This is what makes the kernel of `q` annihilate the twisted action. -/
-lemma inclTwo_smul_eq (hE₂ : (extensionActionMap D.second E₂).1 = dat.c₂)
+lemma inclTwo_smul_eq (hE₂ : (extensionActionMap D.second E₂).val = dat.c₂)
     (U : Y.Cᵒᵖ) (b : D.second.I.val.obj U) (p : (dat.pushoutModule E₂).val.obj U) :
     D.inclTwo U b • p = dat.twist E₂ U (D.idealMap.val.app U b) p := by
-  have hspec := (extensionActionMap D.second (dat.pushoutExtension E₂)).2 U b p
+  have hspec := (extensionActionMap D.second (dat.pushoutExtension E₂)).property U b p
   rw [dat.pushoutExtension_actionMap E₂ hE₂] at hspec
   exact hspec.symm.trans
     (congrArg (dat.inclSection E₂ U) (dat.comm U b (dat.quotSection E₂ U p)))
@@ -317,7 +317,7 @@ lemma twisted_shortExact :
 component a section of the defining ideal of the second thickening and ideal component its
 image under the induced map of defining ideals, and multiplication by such a ring component is
 exactly the twisting term by such an ideal component. -/
-lemma twistedSmul_eq_zero (hE₂ : (extensionActionMap D.second E₂).1 = dat.c₂)
+lemma twistedSmul_eq_zero (hE₂ : (extensionActionMap D.second E₂).val = dat.c₂)
     (U : Y.Cᵒᵖ) (s : D.sqZeroSections U) (hs : D.sqZeroProj.hom.app U s = 0)
     (p : (dat.pushoutModule E₂).val.obj U) : dat.twistedSmul E₂ U s p = 0 := by
   obtain ⟨b, hb, hm⟩ := D.exists_ideal_of_sqZeroProj_eq_zero U s hs
@@ -331,7 +331,7 @@ lemma twistedSmul_eq_zero (hE₂ : (extensionActionMap D.second E₂).1 = dat.c�
 /-- The `O'₁`-module structure on the pushout `F'₂ ⊔_{K₂} K₁`: the twisted `T`-module descends
 along the locally surjective `q : T ⟶ O'₁`, whose kernel annihilates it. This is the step the
 source omits. -/
-noncomputable def descendedModule (hE₂ : (extensionActionMap D.second E₂).1 = dat.c₂) :
+noncomputable def descendedModule (hE₂ : (extensionActionMap D.second E₂).val = dat.c₂) :
     Σ N : SheafOfModules.{max v₂ u₂} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O),
       (SheafOfModules.restrictScalars D.sqZeroProj).obj N ≅ dat.twistedSheaf E₂ :=
   letI : Presheaf.IsLocallySurjective Y.J D.sqZeroProj.hom := D.sqZeroProj_locallySurjective
@@ -346,7 +346,7 @@ lemma twistedSmul_mk_zero_neg (U : Y.Cᵒᵖ) (m : D.first.I.val.obj U)
   rw [dat.twistedSmul_eq, D.sqZeroFst_mk, D.sqZeroSnd_mk, zero_smul, dat.twist_neg_left,
     sub_neg_eq_add, zero_add]
 
-variable (hE₂ : (extensionActionMap D.second E₂).1 = dat.c₂)
+variable (hE₂ : (extensionActionMap D.second E₂).val = dat.c₂)
 
 /-- The middle term of the extension over the first thickening: the pushout `F'₂ ⊔_{K₂} K₁`
 with the `O'₁`-module structure descended along `q`. -/
@@ -478,9 +478,7 @@ lemma extensionOne_actionMap_spec (U : Y.Cᵒᵖ) (m : D.first.I.val.obj U)
     (x : (dat.extensionOne E₂ hE₂).Z.left.val.obj U) :
     (dat.extensionOne E₂ hE₂).f.val.app U
         (dat.c₁.val.app U
-          (((PresheafOfModules.sheafificationAdjunction
-            (R := Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))
-            (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i)).obj)).unit.app
+          (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction (baseRing i)).unit.app
             (PresheafOfModules.tensorObj D.first.I.val dat.F.val)).app U
             (m ⊗ₜ[(baseRing i).obj.obj U]
               (dat.extensionOne E₂ hE₂).g.val.app U x))) =
@@ -504,7 +502,7 @@ lemma extensionOne_actionMap_spec (U : Y.Cᵒᵖ) (m : D.first.I.val.obj U)
 first thickening is the prescribed `c₁`. -/
 @[stacks 08MJ "the action map of the pushed-out extension is c₁"]
 theorem extensionOne_actionMap :
-    (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).1 = dat.c₁ :=
+    (extensionActionMap D.first (dat.extensionOne E₂ hE₂)).val = dat.c₁ :=
   extensionActionMap_unique D.first (dat.extensionOne E₂ hE₂) dat.c₁
     (dat.extensionOne_actionMap_spec E₂ hE₂)
 

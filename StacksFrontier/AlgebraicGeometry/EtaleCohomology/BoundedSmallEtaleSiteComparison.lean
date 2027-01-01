@@ -71,6 +71,8 @@ model; that fixes the model in the last section only.
 * [Stacks Project, Tag 0F1G](https://stacks.math.columbia.edu/tag/0F1G)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.hasSheafify_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

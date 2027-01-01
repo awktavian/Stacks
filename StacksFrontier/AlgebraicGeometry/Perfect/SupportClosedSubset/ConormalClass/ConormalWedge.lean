@@ -158,7 +158,7 @@ theorem conormalClass_restrict {A' A : X.Opens} (h : A' ≤ A) (a : Γ(X, A))
 
 /-- The conormal class, as an additive map on the functions vanishing on `Z`. -/
 def conormalClassHom (A : X.Opens) : RingHom.ker (i.app A).hom →+ Γ(conormal i, i ⁻¹ᵁ A) where
-  toFun a := conormalClass i a.1 a.2
+  toFun a := conormalClass i a.val a.property
   map_zero' := by
     have h := conormalClass_add i (0 : Γ(X, A)) 0 (map_zero _) (map_zero _)
       (by rw [add_zero]; exact map_zero _)
@@ -166,7 +166,7 @@ def conormalClassHom (A : X.Opens) : RingHom.ker (i.app A).hom →+ Γ(conormal 
         conormalClass i 0 (map_zero _) := by congr 1; exact add_zero _
     rw [h0] at h
     exact add_left_cancel (h.symm.trans (add_zero _).symm)
-  map_add' a a' := conormalClass_add i a.1 a'.1 a.2 a'.2 (a + a').2
+  map_add' a a' := conormalClass_add i a.val a'.val a.property a'.property (a + a').property
 
 /-- The conormal class of `∑ₖ bₖ aₖ` is `∑ₖ i^♯ bₖ • [aₖ]`. -/
 theorem conormalClass_sum {A : X.Opens} {n : ℕ} (b a : Fin n → Γ(X, A))
@@ -211,7 +211,7 @@ theorem wedge_det {A : X.Opens} {c : ℕ} (f g : Fin c → Γ(X, A))
     wedge i g hg = (i.app A).hom a.det • wedge i f hf := by
   have hcl : ∀ j, conormalClass i (g j) (hg j) =
       ∑ k, (i.app A).hom (a j k) • conormalClass i (f k) (hf k) := fun j =>
-    (congrArg (fun x : {x : Γ(X, A) // (i.app A).hom x = 0} => conormalClass i x.1 x.2)
+    (congrArg (fun x : {x : Γ(X, A) // (i.app A).hom x = 0} => conormalClass i x.val x.property)
       (Subtype.ext (ha j) : (⟨g j, hg j⟩ : {x : Γ(X, A) // (i.app A).hom x = 0}) =
         ⟨∑ k, a j k * f k, (ha j) ▸ hg j⟩)).trans
       (conormalClass_sum i (a j) f hf _)

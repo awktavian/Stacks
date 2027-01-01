@@ -140,20 +140,20 @@ lemma overHomOfContinuous_left_apply {A B : Over X'}
 /-- The structure morphism of the open subobject `U` of an object `Y` of the site is an open
 embedding. -/
 lemma opensToSlice_isOpenEmbedding (Y : S.category) (U : Opens Y.obj) :
-    Topology.IsOpenEmbedding ⇑((S.opensToSlice Y).1.obj U).hom :=
-  ((S.opensToSlice Y).2 U).1
+    Topology.IsOpenEmbedding ⇑((S.opensToSlice Y).val.obj U).hom :=
+  ((S.opensToSlice Y).property U).1
 
 /-- The structure morphism of the open subobject `U` of an object `Y` of the site has image
 exactly `U`. -/
 lemma opensToSlice_range (Y : S.category) (U : Opens Y.obj) :
-    Set.range ⇑((S.opensToSlice Y).1.obj U).hom = (U : Set Y.obj) :=
-  ((S.opensToSlice Y).2 U).2
+    Set.range ⇑((S.opensToSlice Y).val.obj U).hom = (U : Set Y.obj) :=
+  ((S.opensToSlice Y).property U).2
 
 /-- A point of an open `U ⊆ Y` is the image of a point of the open subobject `U`. -/
 lemma opensLift_exists (Y : S.category) (U : Opens Y.obj) {A : TopCat.{u}}
     (t : A ⟶ (siteToTop S).obj Y) (ht : ∀ a, t a ∈ U) (a : A) :
-    ∃ z, ((S.opensToSlice Y).1.obj U).hom z = t a := by
-  have hmem : t a ∈ Set.range ⇑((S.opensToSlice Y).1.obj U).hom := by
+    ∃ z, ((S.opensToSlice Y).val.obj U).hom z = t a := by
+  have hmem : t a ∈ Set.range ⇑((S.opensToSlice Y).val.obj U).hom := by
     rw [opensToSlice_range S Y U]
     exact ht a
   exact hmem
@@ -161,13 +161,13 @@ lemma opensLift_exists (Y : S.category) (U : Opens Y.obj) {A : TopCat.{u}}
 /-- The underlying function of `opensLift`. -/
 def opensLiftFun (Y : S.category) (U : Opens Y.obj) {A : TopCat.{u}}
     (t : A ⟶ (siteToTop S).obj Y) (ht : ∀ a, t a ∈ U) (a : A) :
-    ((S.opensToSlice Y).1.obj U).left.obj :=
+    ((S.opensToSlice Y).val.obj U).left.obj :=
   (opensLift_exists S Y U t ht a).choose
 
 /-- The underlying function of `opensLift` is a section of the inclusion of the subobject. -/
 lemma opensLiftFun_spec (Y : S.category) (U : Opens Y.obj) {A : TopCat.{u}}
     (t : A ⟶ (siteToTop S).obj Y) (ht : ∀ a, t a ∈ U) (a : A) :
-    ((S.opensToSlice Y).1.obj U).hom (opensLiftFun S Y U t ht a) = t a :=
+    ((S.opensToSlice Y).val.obj U).hom (opensLiftFun S Y U t ht a) = t a :=
   (opensLift_exists S Y U t ht a).choose_spec
 
 /-- **Lifting a map through an open subobject.** A continuous map into the space of `Y` whose
@@ -175,12 +175,12 @@ image lies in an open `U ⊆ Y` factors through the open subobject `U`, because 
 morphism of that subobject is an open embedding with image exactly `U`. -/
 def opensLift (Y : S.category) (U : Opens Y.obj) {A : TopCat.{u}}
     (t : A ⟶ (siteToTop S).obj Y) (ht : ∀ a, t a ∈ U) :
-    A ⟶ (siteToTop S).obj ((S.opensToSlice Y).1.obj U).left :=
+    A ⟶ (siteToTop S).obj ((S.opensToSlice Y).val.obj U).left :=
   TopCat.ofHom
     { toFun := opensLiftFun S Y U t ht
       continuous_toFun := by
         refine (opensToSlice_isOpenEmbedding S Y U).isInducing.continuous_iff.mpr ?_
-        have hfun : ⇑((S.opensToSlice Y).1.obj U).hom ∘ opensLiftFun S Y U t ht = ⇑t :=
+        have hfun : ⇑((S.opensToSlice Y).val.obj U).hom ∘ opensLiftFun S Y U t ht = ⇑t :=
           funext (opensLiftFun_spec S Y U t ht)
         rw [hfun]
         exact (ConcreteCategory.hom t).continuous }
@@ -190,60 +190,60 @@ subobject. -/
 @[simp]
 lemma opensLift_spec (Y : S.category) (U : Opens Y.obj) {A : TopCat.{u}}
     (t : A ⟶ (siteToTop S).obj Y) (ht : ∀ a, t a ∈ U) (a : A) :
-    ((S.opensToSlice Y).1.obj U).hom (opensLift S Y U t ht a) = t a :=
+    ((S.opensToSlice Y).val.obj U).hom (opensLift S Y U t ht a) = t a :=
   opensLiftFun_spec S Y U t ht a
 
 /-- Two morphisms of the opposite localized site with an open subobject of `X'` as source are
 equal. -/
 lemma opensToSlice_op_hom_unique {A : Over X'} {U : Opens X'.obj}
-    (f f' : op ((S.opensToSlice X').1.obj U) ⟶ op A) : f = f' :=
+    (f f' : op ((S.opensToSlice X').val.obj U) ⟶ op A) : f = f' :=
   Quiver.Hom.unop_inj (over_hom_opensToSlice_ext S f.unop f'.unop)
 
 /-- Two morphisms of the site into an open subobject of `Y` agree as soon as their composites
 with the inclusion of that subobject agree, that inclusion being injective. -/
 lemma opensToSlice_left_hom_ext (Y : S.category) (A : Opens Y.obj) {Z : S.category}
-    {t t' : Z ⟶ ((S.opensToSlice Y).1.obj A).left}
-    (h : ∀ z, ((S.opensToSlice Y).1.obj A).hom (t z) =
-      ((S.opensToSlice Y).1.obj A).hom (t' z)) : t = t' :=
+    {t t' : Z ⟶ ((S.opensToSlice Y).val.obj A).left}
+    (h : ∀ z, ((S.opensToSlice Y).val.obj A).hom (t z) =
+      ((S.opensToSlice Y).val.obj A).hom (t' z)) : t = t' :=
   ConcreteCategory.hom_ext _ _ fun z => (opensToSlice_isOpenEmbedding S Y A).injective (h z)
 
 /-- **The open subobject of the localized site cut out by an open subset of an object over
 `X'`.** For `W : Over X'` and an open `A` of the space of `W`, this is the open subobject `A` of
 `W`, read as an object over `X'`. -/
 abbrev sliceOpen (W : Over X') (A : Opens W.left.obj) : Over X' :=
-  (Over.map W.hom).obj ((S.opensToSlice W.left).1.obj A)
+  (Over.map W.hom).obj ((S.opensToSlice W.left).val.obj A)
 
 /-- Two morphisms of the localized site into an open subobject of `W` agree as soon as their
 underlying maps to the space of `W` agree. -/
 lemma sliceOpen_hom_ext {Z W : Over X'} {A : Opens W.left.obj} {f f' : Z ⟶ sliceOpen S X' W A}
-    (h : ∀ z, ((S.opensToSlice W.left).1.obj A).hom (f.left z) =
-      ((S.opensToSlice W.left).1.obj A).hom (f'.left z)) : f = f' :=
+    (h : ∀ z, ((S.opensToSlice W.left).val.obj A).hom (f.left z) =
+      ((S.opensToSlice W.left).val.obj A).hom (f'.left z)) : f = f' :=
   Over.OverMorphism.ext (opensToSlice_left_hom_ext S W.left A h)
 
 /-- **The inclusion of an open subobject of `W` into `W`**, over `X'`. -/
 def sliceOpenIncl (W : Over X') (A : Opens W.left.obj) : sliceOpen S X' W A ⟶ W :=
   overHomOfContinuous S X'
-    ((siteToTop S).map ((S.opensToSlice W.left).1.obj A).hom) (fun _ => rfl)
+    ((siteToTop S).map ((S.opensToSlice W.left).val.obj A).hom) (fun _ => rfl)
 
 /-- The underlying map of the inclusion of an open subobject is the inclusion of the open. -/
 @[simp]
 lemma sliceOpenIncl_left_apply (W : Over X') (A : Opens W.left.obj)
     (z : (siteToTop S).obj (sliceOpen S X' W A).left) :
-    (sliceOpenIncl S X' W A).left z = ((S.opensToSlice W.left).1.obj A).hom z :=
+    (sliceOpenIncl S X' W A).left z = ((S.opensToSlice W.left).val.obj A).hom z :=
   overHomOfContinuous_left_apply S X' _ _ z
 
 /-- The inclusion of a smaller open subobject factors through a bigger one. -/
 lemma sliceOpen_map_comp_incl (W : Over X') {A B : Opens W.left.obj} (j : A ⟶ B) :
-    ((S.opensToSlice W.left).1 ⋙ Over.map W.hom).map j ≫ sliceOpenIncl S X' W B =
+    ((S.opensToSlice W.left).val ⋙ Over.map W.hom).map j ≫ sliceOpenIncl S X' W B =
       sliceOpenIncl S X' W A := by
   refine over_hom_ext S X' fun z => ?_
-  have h1 : (((S.opensToSlice W.left).1 ⋙ Over.map W.hom).map j ≫
+  have h1 : (((S.opensToSlice W.left).val ⋙ Over.map W.hom).map j ≫
       sliceOpenIncl S X' W B).left z =
-      ((S.opensToSlice W.left).1.obj B).hom (((S.opensToSlice W.left).1.map j).left z) := by
+      ((S.opensToSlice W.left).val.obj B).hom (((S.opensToSlice W.left).val.map j).left z) := by
     rw [Over.comp_left, ConcreteCategory.comp_apply]
     exact sliceOpenIncl_left_apply S X' W B _
   rw [h1, sliceOpenIncl_left_apply]
-  exact ConcreteCategory.congr_hom (Over.w ((S.opensToSlice W.left).1.map j)) z
+  exact ConcreteCategory.congr_hom (Over.w ((S.opensToSlice W.left).val.map j)) z
 
 /-- The inverse of the inclusion of the open subobject `⊤`. -/
 def sliceOpenTopInv (W : Over X') : W ⟶ sliceOpen S X' W ⊤ :=
@@ -285,8 +285,8 @@ lemma sliceOpenTopIso_hom (W : Over X') :
 structure morphism of `W` carries an open `A` of the space of `W` into an open `U` of `X'`, then
 the open subobject `A` of `W` maps to the open subobject `U` of `X'`, over `X'`. -/
 def sliceOpenToOpens (W : Over X') (A : Opens W.left.obj) (U : Opens X'.obj)
-    (hA : ∀ z : A, ((siteToTop S).map W.hom) z.1 ∈ U) :
-    sliceOpen S X' W A ⟶ (S.opensToSlice X').1.obj U :=
+    (hA : ∀ z : A, ((siteToTop S).map W.hom) z.val ∈ U) :
+    sliceOpen S X' W A ⟶ (S.opensToSlice X').val.obj U :=
   overHomOfContinuous S X'
     (opensLift S X' U ((siteToTop S).map (sliceOpen S X' W A).hom)
       (fun z => hA ⟨_, opensToSlice_hom_mem S (T := W.left) A z⟩))
@@ -294,9 +294,10 @@ def sliceOpenToOpens (W : Over X') (A : Opens W.left.obj) (U : Opens X'.obj)
 
 /-- The comparison morphisms of `sliceOpenToOpens` are natural in the open of `X'`. -/
 def sliceOpenNatTrans (W : Over X') :
-    Opens.map ((siteToTop S).map W.hom) ⋙ (S.opensToSlice W.left).1 ⋙ Over.map W.hom ⟶
-      (S.opensToSlice X').1 where
-  app U := sliceOpenToOpens S X' W ((Opens.map ((siteToTop S).map W.hom)).obj U) U fun z => z.2
+    Opens.map ((siteToTop S).map W.hom) ⋙ (S.opensToSlice W.left).val ⋙ Over.map W.hom ⟶
+      (S.opensToSlice X').val where
+  app U := sliceOpenToOpens S X' W ((Opens.map ((siteToTop S).map W.hom)).obj
+      U) U fun z => z.property
   naturality _ _ _ := over_hom_opensToSlice_ext S _ _
 
 /-! ### Restricting a sheaf on the localized site to the small site of an object -/
@@ -307,10 +308,10 @@ variable (F : Sheaf (Opens.grothendieckTopology X'.obj) (Type (max u t)))
 /-- The composite of the open-subset functor of `W` with `Over.map W.hom` is continuous from the
 small Zariski site of the space of `W` to the localized Zariski site of `X'`. -/
 lemma sliceOpen_isContinuous (W : Over X') :
-    ((S.opensToSlice W.left).1 ⋙ Over.map W.hom).IsContinuous
+    ((S.opensToSlice W.left).val ⋙ Over.map W.hom).IsContinuous
       (Opens.grothendieckTopology W.left.obj) (S.zariskiTopology.over X') :=
   let := S.opensToSlice_isContinuous W.left
-  Functor.isContinuous_comp (S.opensToSlice W.left).1 (Over.map W.hom)
+  Functor.isContinuous_comp (S.opensToSlice W.left).val (Over.map W.hom)
     (Opens.grothendieckTopology W.left.obj) (S.zariskiTopology.over W.left)
     (S.zariskiTopology.over X')
 
@@ -320,61 +321,62 @@ sections over an open `A` of the space of `W` are the sections of `H` over the o
 def sliceRestrictSheaf (W : Over X') :
     Sheaf (Opens.grothendieckTopology W.left.obj) (Type (max u t)) :=
   letI := sliceOpen_isContinuous S X' W
-  (((S.opensToSlice W.left).1 ⋙ Over.map W.hom).sheafPushforwardContinuous (Type (max u t))
+  (((S.opensToSlice W.left).val ⋙ Over.map W.hom).sheafPushforwardContinuous (Type (max u t))
     (Opens.grothendieckTopology W.left.obj) (S.zariskiTopology.over X')).obj H
 
 /-- The restriction of `H` to the small Zariski site of `W`, as a presheaf on the space of `W`. -/
 def sliceRestrict (W : Over X') : ((siteToTop S).obj W.left).Presheaf (Type (max u t)) :=
-  ((S.opensToSlice W.left).1 ⋙ Over.map W.hom).op ⋙ H.1
+  ((S.opensToSlice W.left).val ⋙ Over.map W.hom).op ⋙ H.obj
 
 /-- The sections of `sliceRestrict` over an open `A` are the sections of `H` over the open
 subobject `sliceOpen W A`. -/
 lemma sliceRestrict_obj (W : Over X') (A : Opens W.left.obj) :
-    (sliceRestrict S X' H W).obj (op A) = H.1.obj (op (sliceOpen S X' W A)) := rfl
+    (sliceRestrict S X' H W).obj (op A) = H.obj.obj (op (sliceOpen S X' W A)) := rfl
 
 /-- The restriction of `H` to the small Zariski site of `W` is a sheaf. -/
 lemma sliceRestrict_isSheaf (W : Over X') :
     TopCat.Presheaf.IsSheaf (sliceRestrict S X' H W) :=
-  (sliceRestrictSheaf S X' H W).2
+  (sliceRestrictSheaf S X' H W).property
 
 /-! ### The germ-model unit attached to `φ` -/
 
-variable (φ : F.1 ⟶ (S.opensToSlice X').1.op ⋙ H.1)
+variable (φ : F.obj ⟶ (S.opensToSlice X').val.op ⋙ H.obj)
 
 /-- **The unit of the germ model attached to `φ`.** For an object `W` over `X'` this is the
 morphism `F ⟶ q_{W*}(H|_W)` whose component at an open `U ⊆ X'` sends a section of `F` over `U`
 to the restriction of `φ_U` along the comparison `sliceOpenToOpens`. -/
 def sliceRestrictUnit (W : Over X') :
-    F.1 ⟶ (TopCat.Presheaf.pushforward (Type (max u t)) ((siteToTop S).map W.hom)).obj
+    F.obj ⟶ (TopCat.Presheaf.pushforward (Type (max u t)) ((siteToTop S).map W.hom)).obj
       (sliceRestrict S X' H W) :=
-  φ ≫ Functor.whiskerRight (NatTrans.op (sliceOpenNatTrans S X' W)) H.1
+  φ ≫ Functor.whiskerRight (NatTrans.op (sliceOpenNatTrans S X' W)) H.obj
 
 /-- The components of `sliceRestrictUnit`, by definition. -/
-lemma sliceRestrictUnit_app_apply (W : Over X') (U : Opens X'.obj) (s : F.1.obj (op U)) :
+lemma sliceRestrictUnit_app_apply (W : Over X') (U : Opens X'.obj) (s : F.obj.obj (op U)) :
     (sliceRestrictUnit S X' F H φ W).app (op U) s =
-      H.1.map (sliceOpenToOpens S X' W ((Opens.map ((siteToTop S).map W.hom)).obj U) U
-        (fun z => z.2)).op (φ.app (op U) s) := rfl
+      H.obj.map (sliceOpenToOpens S X' W ((Opens.map ((siteToTop S).map W.hom)).obj U) U
+        (fun z => z.property)).op (φ.app (op U) s) := rfl
 
 /-- Restricting a section of `H` along two morphisms from an open subobject of `X'` gives the same
 result. -/
 private lemma map_op_opensToSlice_ext {A : Over X'} {U : Opens X'.obj}
-    (f f' : A ⟶ (S.opensToSlice X').1.obj U) (x : H.1.obj (op ((S.opensToSlice X').1.obj U))) :
-    H.1.map f.op x = H.1.map f'.op x :=
-  congrArg (fun m => ConcreteCategory.hom (H.1.map m.op) x) (over_hom_opensToSlice_ext S f f')
+    (f f' : A ⟶
+        (S.opensToSlice X').val.obj U) (x : H.obj.obj (op ((S.opensToSlice X').val.obj U))) :
+    H.obj.map f.op x = H.obj.map f'.op x :=
+  congrArg (fun m => ConcreteCategory.hom (H.obj.map m.op) x) (over_hom_opensToSlice_ext S f f')
 
 /-- **The local value of `sliceRestrictUnit` is the restriction of `φ`.** -/
 lemma localValue_sliceRestrictUnit (W : Over X') (A : Opens W.left.obj) (U : Opens X'.obj)
-    (hA : ∀ z : A, ((siteToTop S).map W.hom) z.1 ∈ U) (s : F.1.obj (op U)) :
+    (hA : ∀ z : A, ((siteToTop S).map W.hom) z.val ∈ U) (s : F.obj.obj (op U)) :
     GermPullback.Sets.localValue (sliceRestrictUnit S X' F H φ W) hA s =
-      H.1.map (sliceOpenToOpens S X' W A U hA).op (φ.app (op U) s) := by
+      H.obj.map (sliceOpenToOpens S X' W A U hA).op (φ.app (op U) s) := by
   have h1 : GermPullback.Sets.localValue (sliceRestrictUnit S X' F H φ W) hA s =
-      H.1.map (((S.opensToSlice W.left).1 ⋙ Over.map W.hom).map
+      H.obj.map (((S.opensToSlice W.left).val ⋙ Over.map W.hom).map
           (homOfLE (fun z hz => hA ⟨z, hz⟩) :
             A ⟶ (Opens.map ((siteToTop S).map W.hom)).obj U)).op
-        (H.1.map (sliceOpenToOpens S X' W
-          ((Opens.map ((siteToTop S).map W.hom)).obj U) U (fun z => z.2)).op
+        (H.obj.map (sliceOpenToOpens S X' W
+          ((Opens.map ((siteToTop S).map W.hom)).obj U) U (fun z => z.property)).op
           (φ.app (op U) s)) := rfl
-  rw [h1, ← ConcreteCategory.comp_apply, ← H.1.map_comp]
+  rw [h1, ← ConcreteCategory.comp_apply, ← H.obj.map_comp]
   exact map_op_opensToSlice_ext S X' H _ _ _
 
 
@@ -383,49 +385,49 @@ lemma localValue_sliceRestrictUnit (W : Over X') (A : Opens W.left.obj) (U : Ope
 /-- **The mapping-out morphism of the germ model on the space of `W`**, attached to `φ` by the
 universal property of the germ model. -/
 def germMapOut (W : Over X') :
-    (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.1).presheaf ⟶ sliceRestrict S X' H W :=
+    (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.obj).presheaf ⟶ sliceRestrict S X' H W :=
   GermPullback.Sets.mapOut (sliceRestrictUnit S X' F H φ W) (sliceRestrict_isSheaf S X' H W)
 
 /-- **The value of the mapping-out morphism at an object over `X'`**: the global sections of the
 germ model on the space of `W` map to the sections of `H` over `W`, through the identification of
 `W` with its own open subobject `⊤`. -/
 def germSectionsMapOutApp (W : Over X') (σ : (germSectionsPresheaf S X' F).obj (op W)) :
-    H.1.obj (op W) :=
-  H.1.map (sliceOpenTopIso S X' W).inv.op ((germMapOut S X' F H φ W).app (op ⊤) σ)
+    H.obj.obj (op W) :=
+  H.obj.map (sliceOpenTopIso S X' W).inv.op ((germMapOut S X' F H φ W).app (op ⊤) σ)
 
 /-- Restriction of `H` along an isomorphism of the localized site is injective. -/
-lemma map_op_injective_of_iso {A B : Over X'} (e : A ≅ B) {a b : H.1.obj (op B)}
-    (h : H.1.map e.hom.op a = H.1.map e.hom.op b) : a = b := by
-  have hcancel : ∀ x : H.1.obj (op B), H.1.map e.inv.op (H.1.map e.hom.op x) = x := by
+lemma map_op_injective_of_iso {A B : Over X'} (e : A ≅ B) {a b : H.obj.obj (op B)}
+    (h : H.obj.map e.hom.op a = H.obj.map e.hom.op b) : a = b := by
+  have hcancel : ∀ x : H.obj.obj (op B), H.obj.map e.inv.op (H.obj.map e.hom.op x) = x := by
     intro x
-    rw [← ConcreteCategory.comp_apply, ← H.1.map_comp, ← op_comp, Iso.inv_hom_id, op_id,
-      H.1.map_id, ConcreteCategory.id_apply]
+    rw [← ConcreteCategory.comp_apply, ← H.obj.map_comp, ← op_comp, Iso.inv_hom_id, op_id,
+      H.obj.map_id, ConcreteCategory.id_apply]
   rw [← hcancel a, h, hcancel]
 
 /-- **Sections of `H` over `W` are determined by their restrictions to the open subobjects of an
 open covering of the space of `W`**: those restrictions are the restrictions of `sliceRestrict`,
 which is a sheaf on the space of `W`. -/
 lemma sliceOpen_section_ext (W : Over X') {ι : Type u} (A : ι → Opens W.left.obj)
-    (hcov : (⊤ : Opens ((siteToTop S).obj W.left)) ≤ iSup A) {a b : H.1.obj (op W)}
-    (h : ∀ i, H.1.map (sliceOpenIncl S X' W (A i)).op a =
-      H.1.map (sliceOpenIncl S X' W (A i)).op b) : a = b := by
+    (hcov : (⊤ : Opens ((siteToTop S).obj W.left)) ≤ iSup A) {a b : H.obj.obj (op W)}
+    (h : ∀ i, H.obj.map (sliceOpenIncl S X' W (A i)).op a =
+      H.obj.map (sliceOpenIncl S X' W (A i)).op b) : a = b := by
   refine map_op_injective_of_iso S X' H (sliceOpenTopIso S X' W) ?_
   refine TopCat.Sheaf.eq_of_locally_eq'
     (⟨sliceRestrict S X' H W, sliceRestrict_isSheaf S X' H W⟩ :
       ((siteToTop S).obj W.left).Sheaf (Type (max u t)))
     A ⊤ (fun i => homOfLE le_top) hcov _ _ fun i => ?_
-  have hcomp : ∀ x : H.1.obj (op W),
+  have hcomp : ∀ x : H.obj.obj (op W),
       (sliceRestrict S X' H W).map (homOfLE le_top : A i ⟶ ⊤).op
-          (H.1.map (sliceOpenTopIso S X' W).hom.op x) =
-        H.1.map (sliceOpenIncl S X' W (A i)).op x := by
+          (H.obj.map (sliceOpenTopIso S X' W).hom.op x) =
+        H.obj.map (sliceOpenIncl S X' W (A i)).op x := by
     intro x
     have h1 : (sliceRestrict S X' H W).map (homOfLE le_top : A i ⟶ ⊤).op
-          (H.1.map (sliceOpenTopIso S X' W).hom.op x) =
-        H.1.map ((((S.opensToSlice W.left).1 ⋙ Over.map W.hom).map
+          (H.obj.map (sliceOpenTopIso S X' W).hom.op x) =
+        H.obj.map ((((S.opensToSlice W.left).val ⋙ Over.map W.hom).map
             (homOfLE le_top : A i ⟶ ⊤)).op)
-          (H.1.map (sliceOpenTopIso S X' W).hom.op x) := rfl
-    rw [h1, ← ConcreteCategory.comp_apply, ← H.1.map_comp, ← op_comp]
-    refine congrArg (fun m => ConcreteCategory.hom (H.1.map (Opposite.op m)) x) ?_
+          (H.obj.map (sliceOpenTopIso S X' W).hom.op x) := rfl
+    rw [h1, ← ConcreteCategory.comp_apply, ← H.obj.map_comp, ← op_comp]
+    refine congrArg (fun m => ConcreteCategory.hom (H.obj.map (Opposite.op m)) x) ?_
     exact sliceOpen_map_comp_incl S X' W (homOfLE le_top : A i ⟶ (⊤ : Opens W.left.obj))
   rw [hcomp, hcomp]
   exact h i
@@ -436,41 +438,41 @@ the localized site: where `σ` is the family of germs of a section `s` of `F` ov
 of the mapping-out morphism restricts to the restriction of `φ_U s`. -/
 lemma map_sliceOpenIncl_germSectionsMapOutApp (W : Over X')
     (σ : (germSectionsPresheaf S X' F).obj (op W)) (A : Opens W.left.obj) (U : Opens X'.obj)
-    (hA : ∀ z : A, ((siteToTop S).map W.hom) z.1 ∈ U) (s : F.1.obj (op U))
-    (hσ : (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.1).presheaf.map
+    (hA : ∀ z : A, ((siteToTop S).map W.hom) z.val ∈ U) (s : F.obj.obj (op U))
+    (hσ : (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.obj).presheaf.map
         (homOfLE le_top : A ⟶ ⊤).op σ = GermPullback.ofSection hA s) :
-    H.1.map (sliceOpenIncl S X' W A).op (germSectionsMapOutApp S X' F H φ W σ) =
-      H.1.map (sliceOpenToOpens S X' W A U hA).op (φ.app (op U) s) := by
+    H.obj.map (sliceOpenIncl S X' W A).op (germSectionsMapOutApp S X' F H φ W σ) =
+      H.obj.map (sliceOpenToOpens S X' W A U hA).op (φ.app (op U) s) := by
   have hstep1 : sliceOpenIncl S X' W A ≫ (sliceOpenTopIso S X' W).inv =
-      ((S.opensToSlice W.left).1 ⋙ Over.map W.hom).map (homOfLE le_top : A ⟶ ⊤) := by
+      ((S.opensToSlice W.left).val ⋙ Over.map W.hom).map (homOfLE le_top : A ⟶ ⊤) := by
     refine sliceOpen_hom_ext S X' fun z => ?_
     have hleft : (sliceOpenIncl S X' W A ≫ (sliceOpenTopIso S X' W).inv).left z =
         opensLift S W.left ⊤ (𝟙 ((siteToTop S).obj W.left)) (fun _ => trivial)
-          (((S.opensToSlice W.left).1.obj A).hom z) := by
+          (((S.opensToSlice W.left).val.obj A).hom z) := by
       rw [Over.comp_left, ConcreteCategory.comp_apply, sliceOpenIncl_left_apply]
       exact sliceOpenTopInv_left_apply S X' W _
     rw [hleft]
     refine (opensLift_spec S W.left ⊤ (𝟙 ((siteToTop S).obj W.left))
       (fun _ => trivial) _).trans ?_
-    exact (ConcreteCategory.congr_hom (Over.w ((S.opensToSlice W.left).1.map
+    exact (ConcreteCategory.congr_hom (Over.w ((S.opensToSlice W.left).val.map
       (homOfLE le_top : A ⟶ (⊤ : Opens W.left.obj)))) z).symm
-  have e1 : H.1.map (sliceOpenIncl S X' W A).op (germSectionsMapOutApp S X' F H φ W σ) =
-      H.1.map ((sliceOpenIncl S X' W A ≫ (sliceOpenTopIso S X' W).inv).op)
+  have e1 : H.obj.map (sliceOpenIncl S X' W A).op (germSectionsMapOutApp S X' F H φ W σ) =
+      H.obj.map ((sliceOpenIncl S X' W A ≫ (sliceOpenTopIso S X' W).inv).op)
         ((germMapOut S X' F H φ W).app (op ⊤) σ) := by
-    rw [op_comp, H.1.map_comp]
+    rw [op_comp, H.obj.map_comp]
     rfl
-  have e2 : H.1.map ((sliceOpenIncl S X' W A ≫ (sliceOpenTopIso S X' W).inv).op)
+  have e2 : H.obj.map ((sliceOpenIncl S X' W A ≫ (sliceOpenTopIso S X' W).inv).op)
         ((germMapOut S X' F H φ W).app (op ⊤) σ) =
       (germMapOut S X' F H φ W).app (op A)
-        ((GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.1).presheaf.map
+        ((GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.obj).presheaf.map
           (homOfLE le_top : A ⟶ ⊤).op σ) := by
     rw [hstep1]
     exact (NatTrans.naturality_apply (germMapOut S X' F H φ W)
       (homOfLE le_top : A ⟶ (⊤ : Opens ((siteToTop S).obj W.left))).op σ).symm
   have e3 : (germMapOut S X' F H φ W).app (op A)
-        ((GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.1).presheaf.map
+        ((GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.obj).presheaf.map
           (homOfLE le_top : A ⟶ ⊤).op σ) =
-      H.1.map (sliceOpenToOpens S X' W A U hA).op (φ.app (op U) s) := by
+      H.obj.map (sliceOpenToOpens S X' W A U hA).op (φ.app (op U) s) := by
     rw [hσ]
     exact (GermPullback.Sets.appValue_ofSection (sliceRestrictUnit S X' F H φ W)
       (sliceRestrict_isSheaf S X' H W) hA s).trans
@@ -481,28 +483,28 @@ lemma map_sliceOpenIncl_germSectionsMapOutApp (W : Over X')
 carries an open `A` of the space of `W'` into an open `B` of the space of `W`, then it carries the
 open subobject `A` of `W'` to the open subobject `B` of `W`. -/
 def sliceOpenMap {W W' : Over X'} (k : W' ⟶ W) (A : Opens W'.left.obj) (B : Opens W.left.obj)
-    (hAB : ∀ z : A, ((siteToTop S).map k.left) z.1 ∈ B) :
+    (hAB : ∀ z : A, ((siteToTop S).map k.left) z.val ∈ B) :
     sliceOpen S X' W' A ⟶ sliceOpen S X' W B :=
   overHomOfContinuous S X'
     (opensLift S W.left B
-      ((siteToTop S).map ((S.opensToSlice W'.left).1.obj A).hom ≫ (siteToTop S).map k.left)
+      ((siteToTop S).map ((S.opensToSlice W'.left).val.obj A).hom ≫ (siteToTop S).map k.left)
       (fun z => hAB ⟨_, opensToSlice_hom_mem S (T := W'.left) A z⟩))
     (fun z => (congrArg (fun y => ((siteToTop S).map W.hom) y)
         (opensLift_spec S W.left B _ _ z)).trans
-      (siteToTop_hom_apply S k (((S.opensToSlice W'.left).1.obj A).hom z)).symm)
+      (siteToTop_hom_apply S k (((S.opensToSlice W'.left).val.obj A).hom z)).symm)
 
 /-- The underlying map of `sliceOpenMap` is the underlying map of `k`. -/
 lemma sliceOpenMap_incl {W W' : Over X'} (k : W' ⟶ W) (A : Opens W'.left.obj)
-    (B : Opens W.left.obj) (hAB : ∀ z : A, ((siteToTop S).map k.left) z.1 ∈ B)
+    (B : Opens W.left.obj) (hAB : ∀ z : A, ((siteToTop S).map k.left) z.val ∈ B)
     (z : (siteToTop S).obj (sliceOpen S X' W' A).left) :
-    ((S.opensToSlice W.left).1.obj B).hom ((sliceOpenMap S X' k A B hAB).left z) =
-      ((siteToTop S).map k.left) (((S.opensToSlice W'.left).1.obj A).hom z) := by
+    ((S.opensToSlice W.left).val.obj B).hom ((sliceOpenMap S X' k A B hAB).left z) =
+      ((siteToTop S).map k.left) (((S.opensToSlice W'.left).val.obj A).hom z) := by
   rw [sliceOpenMap, overHomOfContinuous_left_apply]
   exact opensLift_spec S W.left B _ _ z
 
 /-- `sliceOpenMap` is compatible with the inclusions of the two open subobjects. -/
 lemma sliceOpenMap_comp_incl {W W' : Over X'} (k : W' ⟶ W) (A : Opens W'.left.obj)
-    (B : Opens W.left.obj) (hAB : ∀ z : A, ((siteToTop S).map k.left) z.1 ∈ B) :
+    (B : Opens W.left.obj) (hAB : ∀ z : A, ((siteToTop S).map k.left) z.val ∈ B) :
     sliceOpenIncl S X' W' A ≫ k = sliceOpenMap S X' k A B hAB ≫ sliceOpenIncl S X' W B := by
   refine over_hom_ext S X' fun z => ?_
   rw [Over.comp_left, ConcreteCategory.comp_apply, sliceOpenIncl_left_apply, Over.comp_left,
@@ -519,7 +521,7 @@ obtained cover, and `H` restricted to the space of `W'` is a sheaf. -/
 lemma germSectionsMapOutApp_naturality {W W' : Over X'} (k : W' ⟶ W)
     (σ : (germSectionsPresheaf S X' F).obj (op W)) :
     germSectionsMapOutApp S X' F H φ W' ((germSectionsPresheaf S X' F).map k.op σ) =
-      H.1.map k.op (germSectionsMapOutApp S X' F H φ W σ) := by
+      H.obj.map k.op (germSectionsMapOutApp S X' F H φ W σ) := by
   classical
   choose A hmem ii V hV s hs using fun x' : (siteToTop S).obj W'.left =>
     GermPullback.exists_repr σ
@@ -529,42 +531,43 @@ lemma germSectionsMapOutApp_naturality {W W' : Over X'} (k : W' ⟶ W)
   have hcover : (⊤ : Opens ((siteToTop S).obj W'.left)) ≤ iSup B := fun x' _ =>
     Opens.mem_iSup.2 ⟨x', hmem x'⟩
   have hV' : ∀ (x' : (siteToTop S).obj W'.left) (z : B x'),
-      ((siteToTop S).map W'.hom) z.1 ∈ V x' := by
+      ((siteToTop S).map W'.hom) z.val ∈ V x' := by
     intro x' z
-    rw [siteToTop_hom_apply S k z.1]
-    exact hV x' ⟨_, z.2⟩
-  have hσ : ∀ x', (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.1).presheaf.map
+    rw [siteToTop_hom_apply S k z.val]
+    exact hV x' ⟨_, z.property⟩
+  have hσ : ∀ x', (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.obj).presheaf.map
       (homOfLE le_top : A x' ⟶ ⊤).op σ = GermPullback.ofSection (hV x') (s x') := by
     exact fun x' => GermPullback.ext (hs x')
-  have hσ' : ∀ x', (GermPullback.sheaf ⇑((siteToTop S).map W'.hom) F.1).presheaf.map
+  have hσ' : ∀ x', (GermPullback.sheaf ⇑((siteToTop S).map W'.hom) F.obj).presheaf.map
       (homOfLE le_top : B x' ⟶ ⊤).op ((germSectionsPresheaf S X' F).map k.op σ) =
       GermPullback.ofSection (hV' x') (s x') := by
-    exact fun x' => GermPullback.ext fun z => (hs x' ⟨_, z.2⟩).trans
-      (GermPullback.Germs.mk_eq_mk (s x') (siteToTop_hom_apply S k z.1).symm _ _)
+    exact fun x' => GermPullback.ext fun z => (hs x' ⟨_, z.property⟩).trans
+      (GermPullback.Germs.mk_eq_mk (s x') (siteToTop_hom_apply S k z.val).symm _ _)
   refine sliceOpen_section_ext S X' H W' B hcover fun x' => ?_
   rw [map_sliceOpenIncl_germSectionsMapOutApp S X' F H φ W'
     ((germSectionsPresheaf S X' F).map k.op σ) (B x') (V x') (hV' x') (s x') (hσ' x')]
-  have hr1 : H.1.map (sliceOpenIncl S X' W' (B x')).op
-        (H.1.map k.op (germSectionsMapOutApp S X' F H φ W σ)) =
-      H.1.map ((sliceOpenMap S X' k (B x') (A x') (fun z => z.2) ≫
+  have hr1 : H.obj.map (sliceOpenIncl S X' W' (B x')).op
+        (H.obj.map k.op (germSectionsMapOutApp S X' F H φ W σ)) =
+      H.obj.map ((sliceOpenMap S X' k (B x') (A x') (fun z => z.property) ≫
           sliceOpenIncl S X' W (A x')).op)
         (germSectionsMapOutApp S X' F H φ W σ) := by
-    rw [← sliceOpenMap_comp_incl S X' k (B x') (A x') (fun z => z.2), op_comp, H.1.map_comp]
+    rw [← sliceOpenMap_comp_incl S X' k (B x') (A x') (fun z => z.property), op_comp,
+        H.obj.map_comp]
     rfl
-  have hr2 : H.1.map (sliceOpenMap S X' k (B x') (A x') (fun z => z.2)).op
-        (H.1.map (sliceOpenToOpens S X' W (A x') (V x') (hV x')).op
+  have hr2 : H.obj.map (sliceOpenMap S X' k (B x') (A x') (fun z => z.property)).op
+        (H.obj.map (sliceOpenToOpens S X' W (A x') (V x') (hV x')).op
           (φ.app (op (V x')) (s x'))) =
-      H.1.map ((sliceOpenMap S X' k (B x') (A x') (fun z => z.2) ≫
+      H.obj.map ((sliceOpenMap S X' k (B x') (A x') (fun z => z.property) ≫
           sliceOpenToOpens S X' W (A x') (V x') (hV x')).op) (φ.app (op (V x')) (s x')) := by
-    rw [op_comp, H.1.map_comp]
+    rw [op_comp, H.obj.map_comp]
     rfl
-  rw [hr1, op_comp, H.1.map_comp, ConcreteCategory.comp_apply,
+  rw [hr1, op_comp, H.obj.map_comp, ConcreteCategory.comp_apply,
     map_sliceOpenIncl_germSectionsMapOutApp S X' F H φ W σ (A x') (V x') (hV x') (s x') (hσ x'),
     hr2]
   exact map_op_opensToSlice_ext S X' H _ _ _
 
 /-- **The mapping-out morphism of the germ-model sections presheaf.** -/
-def germSectionsMapOut : germSectionsPresheaf S X' F ⟶ H.1 where
+def germSectionsMapOut : germSectionsPresheaf S X' F ⟶ H.obj where
   app W := TypeCat.ofHom fun σ => germSectionsMapOutApp S X' F H φ W.unop σ
   naturality {W W'} k := by
     refine ConcreteCategory.hom_ext _ _ fun σ => ?_
@@ -574,41 +577,41 @@ def germSectionsMapOut : germSectionsPresheaf S X' F ⟶ H.1 where
 with the germ map, is `φ`. -/
 lemma germSectionsUnit_comp_germSectionsMapOut :
     germSectionsUnit S X' F ≫
-      Functor.whiskerLeft (S.opensToSlice X').1.op (germSectionsMapOut S X' F H φ) = φ := by
+      Functor.whiskerLeft (S.opensToSlice X').val.op (germSectionsMapOut S X' F H φ) = φ := by
   refine NatTrans.ext (funext fun U => ConcreteCategory.hom_ext _ _ fun s => ?_)
   induction U with
   | op U =>
-    have hval : ((Functor.whiskerLeft (S.opensToSlice X').1.op
+    have hval : ((Functor.whiskerLeft (S.opensToSlice X').val.op
           (germSectionsMapOut S X' F H φ)).app (op U))
           ((germSectionsUnit S X' F).app (op U) s) =
-        germSectionsMapOutApp S X' F H φ ((S.opensToSlice X').1.obj U)
+        germSectionsMapOutApp S X' F H φ ((S.opensToSlice X').val.obj U)
           (germSectionsOfSection S X' F U s) := rfl
     rw [NatTrans.comp_app, ConcreteCategory.comp_apply, hval]
-    have hA : ∀ z : (⊤ : Opens ((siteToTop S).obj ((S.opensToSlice X').1.obj U).left)),
-        ((siteToTop S).map ((S.opensToSlice X').1.obj U).hom) z.1 ∈ U :=
-      fun z => opensToSlice_hom_mem S (T := X') U z.1
+    have hA : ∀ z : (⊤ : Opens ((siteToTop S).obj ((S.opensToSlice X').val.obj U).left)),
+        ((siteToTop S).map ((S.opensToSlice X').val.obj U).hom) z.val ∈ U :=
+      fun z => opensToSlice_hom_mem S (T := X') U z.val
     have hσ : (GermPullback.sheaf
-        ⇑((siteToTop S).map ((S.opensToSlice X').1.obj U).hom) F.1).presheaf.map
+        ⇑((siteToTop S).map ((S.opensToSlice X').val.obj U).hom) F.obj).presheaf.map
         (homOfLE le_top :
-          (⊤ : Opens ((siteToTop S).obj ((S.opensToSlice X').1.obj U).left)) ⟶ ⊤).op
+          (⊤ : Opens ((siteToTop S).obj ((S.opensToSlice X').val.obj U).left)) ⟶ ⊤).op
         (germSectionsOfSection S X' F U s) = GermPullback.ofSection hA s :=
       GermPullback.ext fun _ => rfl
     refine map_op_injective_of_iso S X' H
-      (sliceOpenTopIso S X' ((S.opensToSlice X').1.obj U)) ?_
+      (sliceOpenTopIso S X' ((S.opensToSlice X').val.obj U)) ?_
     rw [sliceOpenTopIso_hom, map_sliceOpenIncl_germSectionsMapOutApp S X' F H φ
-      ((S.opensToSlice X').1.obj U) (germSectionsOfSection S X' F U s) ⊤ U hA s hσ]
+      ((S.opensToSlice X').val.obj U) (germSectionsOfSection S X' F U s) ⊤ U hA s hσ]
     exact map_op_opensToSlice_ext S X' H _ _ _
 
 /-- **`germSectionsMapOut` is the only solution of the mapping-out problem.** A solution `ψ` is
 determined on each object `W` over `X'` by its restrictions to the open subobjects on which the
 given germ-model section is a family of germs, and there naturality of `ψ` and the defining
 equation force the value. -/
-lemma germSectionsMapOut_unique {ψ : germSectionsPresheaf S X' F ⟶ H.1}
+lemma germSectionsMapOut_unique {ψ : germSectionsPresheaf S X' F ⟶ H.obj}
     (hψ : germSectionsUnit S X' F ≫
-      Functor.whiskerLeft (S.opensToSlice X').1.op ψ = φ) :
+      Functor.whiskerLeft (S.opensToSlice X').val.op ψ = φ) :
     ψ = germSectionsMapOut S X' F H φ := by
-  have hunit : ∀ (U : Opens X'.obj) (s : F.1.obj (op U)),
-      ψ.app (op ((S.opensToSlice X').1.obj U)) (germSectionsOfSection S X' F U s) =
+  have hunit : ∀ (U : Opens X'.obj) (s : F.obj.obj (op U)),
+      ψ.app (op ((S.opensToSlice X').val.obj U)) (germSectionsOfSection S X' F U s) =
         φ.app (op U) s := by
     intro U s
     have h := ConcreteCategory.congr_hom (NatTrans.congr_app hψ (op U)) s
@@ -622,7 +625,7 @@ lemma germSectionsMapOut_unique {ψ : germSectionsPresheaf S X' F ⟶ H.1}
         (show x ∈ (⊤ : Opens ((siteToTop S).obj W.left)) from trivial)
     have hcover : (⊤ : Opens ((siteToTop S).obj W.left)) ≤ iSup A := fun x _ =>
       Opens.mem_iSup.2 ⟨x, hmem x⟩
-    have hσ : ∀ x, (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.1).presheaf.map
+    have hσ : ∀ x, (GermPullback.sheaf ⇑((siteToTop S).map W.hom) F.obj).presheaf.map
         (homOfLE le_top : A x ⟶ ⊤).op σ = GermPullback.ofSection (hV x) (s x) := by
       exact fun x => GermPullback.ext (hs x)
     have hval : (germSectionsMapOut S X' F H φ).app (op W) σ =
@@ -635,16 +638,16 @@ lemma germSectionsMapOut_unique {ψ : germSectionsPresheaf S X' F ⟶ H.1}
           (sliceOpenToOpens S X' W (A x) (V x) (hV x)).op
           (germSectionsOfSection S X' F (V x) (s x)) := by
       refine GermPullback.ext fun z => ?_
-      have hmem2 : ((S.opensToSlice W.left).1.obj (A x)).hom z.1 ∈ A x :=
-        opensToSlice_hom_mem S (T := W.left) (A x) z.1
-      have e : ((S.opensToSlice X').1.obj (V x)).hom
-            ((sliceOpenToOpens S X' W (A x) (V x) (hV x)).left z.1) =
-          ((siteToTop S).map (sliceOpen S X' W (A x)).hom) z.1 := by
+      have hmem2 : ((S.opensToSlice W.left).val.obj (A x)).hom z.val ∈ A x :=
+        opensToSlice_hom_mem S (T := W.left) (A x) z.val
+      have e : ((S.opensToSlice X').val.obj (V x)).hom
+            ((sliceOpenToOpens S X' W (A x) (V x) (hV x)).left z.val) =
+          ((siteToTop S).map (sliceOpen S X' W (A x)).hom) z.val := by
         rw [sliceOpenToOpens, overHomOfContinuous_left_apply]
-        exact opensLift_spec S X' (V x) _ _ z.1
-      refine (congrArg (fun t => σ.1 t)
-        (Subtype.ext (sliceOpenIncl_left_apply S X' W (A x) z.1) :
-          (⟨(sliceOpenIncl S X' W (A x)).left z.1, trivial⟩ :
+        exact opensLift_spec S X' (V x) _ _ z.val
+      refine (congrArg (fun t => σ.val t)
+        (Subtype.ext (sliceOpenIncl_left_apply S X' W (A x) z.val) :
+          (⟨(sliceOpenIncl S X' W (A x)).left z.val, trivial⟩ :
             (⊤ : Opens ((siteToTop S).obj W.left))) = ii x ⟨_, hmem2⟩)).trans ?_
       exact (hs x ⟨_, hmem2⟩).trans (GermPullback.Germs.mk_eq_mk (s x) e.symm _ _)
     rw [← NatTrans.naturality_apply ψ (sliceOpenIncl S X' W (A x)).op σ, hrepr,
@@ -659,8 +662,8 @@ morphism `φ : F ⟶ H|_{Opens X'}` there is a *unique* morphism of presheaves
 `ψ : germSectionsPresheaf ⟶ H` whose restriction to opens, precomposed with the germ map, is
 `φ`. -/
 theorem existsUnique_germSectionsMapOut :
-    ∃! ψ : germSectionsPresheaf S X' F ⟶ H.1,
-      germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').1.op ψ = φ :=
+    ∃! ψ : germSectionsPresheaf S X' F ⟶ H.obj,
+      germSectionsUnit S X' F ≫ Functor.whiskerLeft (S.opensToSlice X').val.op ψ = φ :=
   ⟨germSectionsMapOut S X' F H φ, germSectionsUnit_comp_germSectionsMapOut S X' F H φ,
     fun _ hψ => germSectionsMapOut_unique S X' F H φ hψ⟩
 

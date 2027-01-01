@@ -77,13 +77,13 @@ No `AlgebraicGeometry.Space.ModulePushforwardCoherence` is needed; see the modul
 on `AlgebraicGeometry.Space.modulePullbackEquivalence`, which assumes one. -/
 theorem isEquivalence_modulePullback_of_iso {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y) :
     (modulePullback B S hS e.hom).IsEquivalence := by
-  let η : 𝟭 (Modules.{u, u} B S hS Y.1 Y.2) ≅
+  let η : 𝟭 (Modules.{u, u} B S hS Y.obj Y.property) ≅
       modulePullback B S hS e.hom ⋙ modulePullback B S hS e.inv :=
     (modulePullbackIdIso B S hS Y).symm ≪≫
       (eqToIso (congrArg (modulePullback B S hS) e.inv_hom_id)).symm ≪≫
         (modulePullbackCompIso B S hS e.inv e.hom).symm
   let ε : modulePullback B S hS e.inv ⋙ modulePullback B S hS e.hom ≅
-      𝟭 (Modules.{u, u} B S hS X.1 X.2) :=
+      𝟭 (Modules.{u, u} B S hS X.obj X.property) :=
     modulePullbackCompIso B S hS e.hom e.inv ≪≫
       eqToIso (congrArg (modulePullback B S hS) e.hom_inv_id) ≪≫
         modulePullbackIdIso B S hS X

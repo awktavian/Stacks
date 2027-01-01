@@ -135,8 +135,8 @@ is. -/
 private theorem bijective_pairBaseChange_of_lift
     (F : PresheafOfModules.{max (u + 1) v w m} (ringStructureSheafCore B S hS p hp τ hτ).obj)
     {x y : 𝒳} (φ : x ⟶ y)
-    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
-    {V' : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)}
+    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    {V' : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj V')
     (φ' : (etaleIndex B E h S hS p hp x).obj
         ((smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj V') ⟶
@@ -150,8 +150,8 @@ private theorem bijective_pairBaseChange_of_lift
       (R := (structureSheaf B S hS p hp τ hτ).obj) F
         ((etaleIndex B E h S hS p hp x).map a ≫ φ').op)) :
     Function.Bijective (pairBaseChange.{max (u + 1) v w m, u, u, u + 1, u + 1, u}
-      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.1 (contains_base B E h S hS p y))
-      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.obj (contains_base B E h S hS p y))
+      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)
       (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F) a).hom := by
   let f := smallEtaleBaseMorphism B E h S hS p φ
@@ -162,8 +162,8 @@ private theorem bijective_pairBaseChange_of_lift
   let ψx := localStructurePresheafIso B E h S hS p hp x τ hτ
   let O := (structureSheaf B S hS p hp τ hτ).obj
   let ρ := smallEtaleStructureComparison B E h S hS p hp φ τ hτ
-  let SV := SmallEtale.commStructurePresheaf E (p.obj y).left.1 (contains_base B E h S hS p y)
-  let RU := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x)
+  let SV := SmallEtale.commStructurePresheaf E (p.obj y).left.obj (contains_base B E h S hS p y)
+  let RU := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x)
   let yl := (etaleIndex B E h S hS p hp y).obj V'
   let xl := (etaleIndex B E h S hS p hp x).obj W
   let α : SV.obj (op V') ≃+* O.obj (op yl) := (ψy.app (op V')).ringCatIsoToRingEquiv
@@ -171,7 +171,7 @@ private theorem bijective_pairBaseChange_of_lift
   let rA : SV.obj (op V') →+* RU.obj (op W) := pairRingHom (S := SV) (R := RU) ρ a
   have hsq : ∀ t, β (rA t) = (O.map ψa.op).hom (α t) := by
     intro t
-    let t' : (SmallEtale.structureSheaf E (p.obj y).left.1
+    let t' : (SmallEtale.structureSheaf E (p.obj y).left.obj
       (contains_base B E h S hS p y)).obj.obj (op V') := t
     let z := (ρ.app (op V')).hom t'
     have e₁ : z = (ψx.inv.app (op ((smallEtaleBaseChange E f).obj V'))).hom
@@ -181,7 +181,7 @@ private theorem bijective_pairBaseChange_of_lift
     rw [hring] at e₁
     have e₂ := ConcreteCategory.congr_hom (ψx.hom.naturality a.op) z
     simp only [ConcreteCategory.comp_apply] at e₂
-    show (ψx.hom.app (op W)).hom ((RU.map a.op).hom z) = _
+    change (ψx.hom.app (op W)).hom ((RU.map a.op).hom z) = _
     refine e₂.trans ?_
     rw [e₁]
     have hcancel := ConcreteCategory.congr_hom
@@ -190,7 +190,7 @@ private theorem bijective_pairBaseChange_of_lift
     simp only [ConcreteCategory.comp_apply] at hcancel
     refine (congrArg (fun r => (ConcreteCategory.hom ((restrictToSmallEtale B E h S hS p hp x
       (ringStructureSheafCore B S hS p hp τ hτ).obj).map a.op)) r) hcancel).trans ?_
-    show (O.map ℓ.op).hom ((O.map φ'.op).hom (α t)) = (O.map ψa.op).hom (α t)
+    change (O.map ℓ.op).hom ((O.map φ'.op).hom (α t)) = (O.map ψa.op).hom (α t)
     rw [← ConcreteCategory.comp_apply, ← O.map_comp]
     rfl
   have hg : ∀ m : F.obj (op yl), ((pairGenerator.{max (u + 1) v w m, u, u, u + 1, u + 1, u}
@@ -199,7 +199,7 @@ private theorem bijective_pairBaseChange_of_lift
     intro m
     have hgm : ((restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F).app (op V')).hom m =
         F.map φ'.op m := ConcreteCategory.congr_hom hmod m
-    show F.map ℓ.op (((restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F).app
+    change F.map ℓ.op (((restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F).app
       (op V')).hom m) = _
     rw [hgm]
     exact (PresheafOfModules.map_comp_apply F φ'.op ℓ.op m).symm
@@ -221,14 +221,14 @@ theorem bijective_pairBaseChange_of_isCartesianOnFlatAffineArrows
     (F : PresheafOfModules.{max (u + 1) v w m} (ringStructureSheafCore B S hS p hp τ hτ).obj)
     (hF : IsCartesianOnFlatAffineArrows.{u, v, w, m} B S hS p hp τ hτ F) {x y : 𝒳} (φ : x ⟶ y)
     (hφ : Flat (B.inclusion.map (p.map φ).left))
-    {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
-    {V' : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)}
+    {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+    {V' : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)}
     (a : W ⟶ (smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ)).obj V')
     (hW : IsAffine ((SmallEtale.toScheme E _ _).obj W))
     (hV' : IsAffine ((SmallEtale.toScheme E _ _).obj V')) :
     Function.Bijective (pairBaseChange.{max (u + 1) v w m, u, u, u + 1, u + 1, u}
-      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.1 (contains_base B E h S hS p y))
-      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.obj (contains_base B E h S hS p y))
+      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)
       (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F) a).hom := by
   classical
@@ -284,23 +284,23 @@ theorem hasSheafFlatBaseChangePropertyUnivLE_of_isCartesianOnFlatAffineArrows
   intro x y φ hφ
   have : (PresheafOfModules.pushforward.{max (u + 1) v w m}
       (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))
-      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
         forget₂ CommRingCat RingCat)
-      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.1 (contains_base B E h S hS p y) ⋙
+      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.obj (contains_base B E h S hS p y) ⋙
         forget₂ CommRingCat RingCat)
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)).IsRightAdjoint :=
     isRightAdjoint_pushforward_smallEtaleStructureComparison_univLE.{u, v, w,
       max (u + 1) v w m} B E h S hS p hp φ τ hτ
   let f := smallEtaleBaseMorphism B E h S hS p φ
   let G := smallEtaleBaseChange E f
-  let J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
-  let Aff : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x) → Prop := fun W =>
+  let J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
+  let Aff : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x) → Prop := fun W =>
     IsAffine ((SmallEtale.toScheme E _ _).obj W)
-  let Good : ∀ {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
-      {V' : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)},
+  let Good : ∀ {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+      {V' : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)},
       (W ⟶ G.obj V') → Prop := fun {W V'} _ =>
     IsAffine ((SmallEtale.toScheme E _ _).obj W) ∧ IsAffine ((SmallEtale.toScheme E _ _).obj V')
-  have hterm : IsTerminal (G.obj (SmallEtale.final E (p.obj y).left.1
+  have hterm : IsTerminal (G.obj (SmallEtale.final E (p.obj y).left.obj
       (contains_base B E h S hS p y))) :=
     (SmallEtale.finalIsTerminal E _ _).isTerminalObj G
   have hG : GoodArrows J Aff Good :=
@@ -318,23 +318,23 @@ theorem hasSheafFlatBaseChangePropertyUnivLE_of_isCartesianOnFlatAffineArrows
         rintro _ _ ⟨Z, e, t, ⟨V₀, a₀, b₁, b₂, hg, hb, -⟩, rfl⟩
         exact ⟨Z, e, t, ⟨V₀, a₀, b₁, hg, hb.trans (Category.comp_id t)⟩, rfl⟩
       pair := fun a₁ a₂ _ _ => SmallEtale.generate_affinePairs_mem E f a₁ a₂ }
-  have hbij : ∀ {W : SmallEtale E (p.obj x).left.1 (contains_base B E h S hS p x)}
-      {V' : SmallEtale E (p.obj y).left.1 (contains_base B E h S hS p y)} (a : W ⟶ G.obj V'),
+  have hbij : ∀ {W : SmallEtale E (p.obj x).left.obj (contains_base B E h S hS p x)}
+      {V' : SmallEtale E (p.obj y).left.obj (contains_base B E h S hS p y)} (a : W ⟶ G.obj V'),
       Good a → Function.Bijective (pairBaseChange.{max (u + 1) v w m, u, u, u + 1, u + 1, u}
-        (S := SmallEtale.commStructurePresheaf E (p.obj y).left.1 (contains_base B E h S hS p y))
-        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+        (S := SmallEtale.commStructurePresheaf E (p.obj y).left.obj (contains_base B E h S hS p y))
+        (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
         (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)
         (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F) a).hom :=
     fun a ha => bijective_pairBaseChange_of_isCartesianOnFlatAffineArrows F hF φ hφ a ha.1 ha.2
   exact ⟨isLocallyInjective_transpose.{max (u + 1) v w m, u, u, u + 1, u + 1, u}
-      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.1 (contains_base B E h S hS p y))
-      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.obj (contains_base B E h S hS p y))
+      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)
       (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F) hG
       (fun a ha => (hbij a ha).1),
     isLocallySurjective_transpose.{max (u + 1) v w m, u, u, u + 1, u + 1, u}
-      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.1 (contains_base B E h S hS p y))
-      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+      (S := SmallEtale.commStructurePresheaf E (p.obj y).left.obj (contains_base B E h S hS p y))
+      (R := SmallEtale.commStructurePresheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ)
       (restrictModulePushforwardComparison B E h S hS p hp φ τ hτ F)
       (fun a ha => (hbij a ha).2) hG.cover⟩

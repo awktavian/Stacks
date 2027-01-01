@@ -6,7 +6,7 @@ public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizingComplexC
 public import StacksFrontier.AlgebraicGeometry.Perfect.RelativelyPerfectComposite
 public import StacksFrontier.AlgebraicGeometry.Perfect.RelativeStalkTensorBoundProof
 public import
-  StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedTensorHomDiagonalRelativeTorAmplitude
+StacksFrontier.Topology.Sheaves.Cohomology.InternalHom.DerivedTensorHomDiagonalRelativeTorAmplitude
 import StacksCore.Tactic.StacksAttribute
 
 /-!
@@ -79,7 +79,8 @@ attribute [local instance] DiagonalOpen.isOpenImmersion DiagonalOpen.isClosedImm
 theorem DiagonalOpen.locallyHasRelativeTorAmplitudeGE_compProd {X Y S : Scheme.{u}}
     {g : X ⟶ S} {f : Y ⟶ X} [Flat f] [LocallyOfFinitePresentation f] (Dg : DiagonalOpen g)
     (Df : DiagonalOpen f) (M : DerivedCategory Y.Modules)
-    (hM : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) M) :
+    (hM : f.IsPerfectRelativeTo (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage X.toRingedSpace f.base)) M) :
     Stacks.Cohomology.DerivedInternalHomPullback.LocallyHasRelativeTorAmplitudeGE
       (Dg.compProd Df).toLRSHom.toShHom ((Dg.comp Df).derivedPullbackProj M) :=
   Dg.exists_isGE_restrict_tensor_derivedPullbackProj Df M hM
@@ -98,14 +99,15 @@ theorem IsRelativeDualizingComplex.comp {X Y S : Scheme.{u}} (g : X ⟶ S) (f : 
     [Flat g] [LocallyOfFinitePresentation g] [Flat f] [LocallyOfFinitePresentation f]
     {Dg : DiagonalOpen g} {K : DerivedCategory X.Modules}
     {ξ : Dg.diagonalObject ⟶ Dg.derivedPullbackProj K}
-    (hK : IsRelativeDualizingComplex g (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
-      Dg K ξ)
+    (hK : IsRelativeDualizingComplex g (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage S.toRingedSpace g.base)) Dg K ξ)
     {Df : DiagonalOpen f} {M : DerivedCategory Y.Modules}
     {η : Df.diagonalObject ⟶ Df.derivedPullbackProj M}
-    (hM : IsRelativeDualizingComplex f (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
-      Df M η) :
+    (hM : IsRelativeDualizingComplex f (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+      (RingedSpace.inverseImage X.toRingedSpace f.base)) Df M η) :
     ∃ ζ, IsRelativeDualizingComplex (f ≫ g)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (Dg.comp Df)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage S.toRingedSpace (f ≫ g).base)) (Dg.comp Df)
       (((Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor
         Y.toRingedSpace.sheaf).obj M).obj
         ((derivedPullback f.toLRSHom.toShHom).obj K)) ζ := by

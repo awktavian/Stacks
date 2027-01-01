@@ -157,7 +157,8 @@ theorem exists_hom_over_comp_eq_toProjectiveSpaceOver {k : Type u} [Field k] {X 
     set rm := Scheme.RationalMap.ofFunctionField pY
       (projectiveSpaceOver n (Spec (CommRingCat.of k)) ↘ Spec (CommRingCat.of k)) q hqfst
       with hrm
-    have hrmOver : Scheme.RationalMap.IsOver (Spec (CommRingCat.of k)) rm :=
+    have hrmOver : rm.IsOver pY
+        (projectiveSpaceOver n (Spec (CommRingCat.of k)) ↘ Spec (CommRingCat.of k)) :=
       ⟨Scheme.PartialMap.ofFromSpecStalk pY
         (projectiveSpaceOver n (Spec (CommRingCat.of k)) ↘ Spec (CommRingCat.of k)) q hqfst,
         ⟨Scheme.PartialMap.ofFromSpecStalk_comp _ _ _ _⟩, rfl⟩

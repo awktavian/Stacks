@@ -98,7 +98,6 @@ universe ww vv uu vv' uu'
 
 variable {C : Type uu} [Category.{vv} C] {D : Type uu'} [Category.{vv'} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D)
-  [J.HasSheafCompose (CategoryTheory.forget RingCat.{ww})]
   [K.HasSheafCompose (CategoryTheory.forget RingCat.{ww})]
   (Φ : Sheaf K (Type ww) ⥤ Sheaf J (Type ww)) [PreservesFiniteProducts Φ]
 
@@ -170,7 +169,7 @@ private theorem comp_assoc_eq_of_comp_eq {Cc : Type*} [Category Cc] {A₁ A₂ A
   simp
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-! ### The comparison of iterated direct images, in the other direction -/
 
@@ -181,14 +180,14 @@ of rings.**  It is the inverse of
 across a two-sided inverse. -/
 theorem pushforwardRingSheafCompHom_naturality {V₁ V₂ V₃ : AlgebraicSpaces B S hS}
     (f : V₁ ⟶ V₂) (g : V₂ ⟶ V₃)
-    {O O' : Sheaf (SmallEtale.topology B S hS V₁.1) RingCat.{u}} (ρ : O ⟶ O') :
-    pullbackRingSheafMap (SmallEtale.topology B S hS V₃.1)
+    {O O' : Sheaf (SmallEtale.topology B S hS V₁.obj) RingCat.{u}} (ρ : O ⟶ O') :
+    pullbackRingSheafMap (SmallEtale.topology B S hS V₃.obj)
           (smallToposMorphismTypeU B S hS g).pushforward
-          (pullbackRingSheafMap (SmallEtale.topology B S hS V₂.1)
+          (pullbackRingSheafMap (SmallEtale.topology B S hS V₂.obj)
             (smallToposMorphismTypeU B S hS f).pushforward ρ) ≫
         pushforwardRingSheafCompHom B S hS f g O' =
       pushforwardRingSheafCompHom B S hS f g O ≫
-        pullbackRingSheafMap (SmallEtale.topology B S hS V₃.1)
+        pullbackRingSheafMap (SmallEtale.topology B S hS V₃.obj)
           (smallToposMorphismTypeU B S hS (f ≫ g)).pushforward ρ :=
   comp_hom_eq_of_comp_inv_eq _ (pushforwardRingSheafCompInv B S hS f g O) _
     (pushforwardRingSheafCompInv B S hS f g O') _ _
@@ -201,12 +200,12 @@ theorem pushforwardRingSheafCompHom_naturality {V₁ V₂ V₃ : AlgebraicSpaces
 rather than make the kernel unfold the definition inside a composite of this size:
 unifying the two spellings in place is a deterministic `whnf` timeout. -/
 theorem pushforwardRingSheafCompHom_eq {V₁ V₂ V₃ : AlgebraicSpaces B S hS} (f : V₁ ⟶ V₂)
-    (g : V₂ ⟶ V₃) (O : Sheaf (SmallEtale.topology B S hS V₁.1) RingCat.{u}) :
+    (g : V₂ ⟶ V₃) (O : Sheaf (SmallEtale.topology B S hS V₁.obj) RingCat.{u}) :
     pushforwardRingSheafCompHom B S hS f g O =
-      (pullbackRingSheafComp (SmallEtale.topology B S hS V₂.1)
-          (SmallEtale.topology B S hS V₃.1) (smallToposMorphismTypeU B S hS f).pushforward
+      (pullbackRingSheafComp (SmallEtale.topology B S hS V₂.obj)
+          (SmallEtale.topology B S hS V₃.obj) (smallToposMorphismTypeU B S hS f).pushforward
           (smallToposMorphismTypeU B S hS g).pushforward O).hom ≫
-        pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS V₃.1) O
+        pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS V₃.obj) O
           (smallToposMorphismTypeU_comp B S hS f g).hom := rfl
 
 /-- **The composition law of [Stacks Project, Tag 03G8] in the comparison spelling.**  This is
@@ -229,19 +228,19 @@ theorem structureSharp_comp_pushforwardRingSheafCompHom
 `e₀ ≫ j` for its reduction**, as soon as the solution itself has that reduction on the site of
 `W₀`. -/
 theorem liftRestrictedSharpThroughThickening_comp_reduction
-    (W₀ : ClosedSubspaces B S hS W.1)
-    (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+    (W₀ : ClosedSubspaces B S hS W.obj)
+    (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
     (g : structureRingSheafInverseImage B S hS (subspaceInclusion B S hS W W₀) ⟶
       restrictedThickeningLiftRingSheaf B S hS Z W₀ e₀)
     (hg : g ≫ pullbackRingSheafMap (SmallEtale.topology B S hS
-            (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (smallToposMorphismTypeU B S hS e₀).pushforward
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) =
         structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀) ≫
           structureSharp B S hS e₀) :
     liftRestrictedSharpThroughThickening B S hS Z W₀ e₀ g ≫
-        pullbackRingSheafMap (SmallEtale.topology B S hS W.1)
+        pullbackRingSheafMap (SmallEtale.topology B S hS W.obj)
           (smallToposMorphismTypeU B S hS
             (e₀ ≫ subspaceInclusion B S hS W W₀)).pushforward
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) =
@@ -251,7 +250,7 @@ theorem liftRestrictedSharpThroughThickening_comp_reduction
         (pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS W W₀))).map
           (pullbackRingSheafMap (SmallEtale.topology B S hS
-              (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)
+              (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)
             (smallToposMorphismTypeU B S hS e₀).pushforward
             (structureSharpRingInverseImage B S hS
               (subspaceInclusion B S hS X Z))) =
@@ -272,7 +271,7 @@ theorem liftRestrictedSharpThroughThickening_comp_reduction
               (subspaceInclusion B S hS W W₀))).map (structureSharp B S hS e₀)) ≫
         pushforwardRingSheafCompHom B S hS e₀ (subspaceInclusion B S hS W W₀)
           (structureRingSheaf B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) =
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) =
       structureSharp B S hS (e₀ ≫ subspaceInclusion B S hS W W₀) :=
     comp_assoc_eq_of_comp_eq _ _ _ _
       (structureSharp B S hS (subspaceInclusion B S hS W W₀)) _
@@ -289,11 +288,11 @@ theorem liftRestrictedSharpThroughThickening_comp_reduction
 image along `i ≫ c` of the structure map `i^♯ : i^{-1}𝒪_X ⟶ 𝒪_Z`. -/
 noncomputable abbrev thickeningLiftReduction (c : X ⟶ W) :
     thickeningLiftRingSheaf B S hS Z c ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
         (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z ≫ c)).pushforward
         (structureRingSheaf B S hS
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) :=
-  pullbackRingSheafMap (SmallEtale.topology B S hS W.1)
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) :=
+  pullbackRingSheafMap (SmallEtale.topology B S hS W.obj)
     (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z ≫ c)).pushforward
     (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))
 
@@ -305,58 +304,58 @@ the reduction, and the chart reading is the value of the morphism over `V` read 
 brought back along `η`; so `η` cancels and what is left is the chart reading of the reduction,
 the chart projection and the comparison of iterated direct images both being natural in the
 sheaf of rings. -/
-theorem app_structureSharp_thickeningLiftChartAppTop_eq (hZ : IsThickening B S hS X Z.1)
+theorem app_structureSharp_thickeningLiftChartAppTop_eq (hZ : IsThickening B S hS X Z.val)
     (c : X ⟶ W) (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
     (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app j.right
         (thickeningLiftChartAppTop B S hS Z hZ c a V j b) =
       (directImageChartProjection B S hS c V j).app
-        ((sheafCompose (SmallEtale.topology B S hS X.1)
+        ((sheafCompose (SmallEtale.topology B S hS X.obj)
             (CategoryTheory.forget RingCat.{u})).obj
           ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
             (subspaceInclusion B S hS X Z))).obj
             (structureRingSheaf B S hS
-              (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))))
+              (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))))
         ((pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
               (structureRingSheaf B S hS
-                (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).hom.app (op V)
+                (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).hom.app (op V)
           ((a ≫ thickeningLiftReduction B S hS Z c).hom.app (op V) b)) := by
   refine (ringSheafHom_congr_app_apply
     (thickeningRingUnit_comp_pullbackRingSheafMap B S hS Z) j.right
     (thickeningLiftChartAppTop B S hS Z hZ c a V j b)).symm.trans ?_
   refine (ringSheafHom_comp_app_apply (thickeningRingUnit B S hS Z)
-    (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+    (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward
       (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)))
     j.right (thickeningLiftChartAppTop B S hS Z hZ c a V j b)).trans ?_
   refine Eq.trans (congrArg
-    (fun z ↦ (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+    (fun z ↦ (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
         (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward
         (structureSharpRingInverseImage B S hS
           (subspaceInclusion B S hS X Z))).hom.app j.right z)
     (thickeningRingUnit_thickeningLiftChartAppTop B S hS Z hZ c a V j b)) ?_
-  refine (app_pullbackRingSheafMap_natTrans (SmallEtale.topology B S hS W.1)
-    (SmallEtale.topology B S hS X.1) (smallEtaleDirectImage B S hS c)
-    (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+  refine (app_pullbackRingSheafMap_natTrans (SmallEtale.topology B S hS W.obj)
+    (SmallEtale.topology B S hS X.obj) (smallEtaleDirectImage B S hS c)
+    (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
       (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward
       (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)))
     (op V) j.right (directImageChartProjection B S hS c V j) _).symm.trans ?_
   refine congrArg
     (fun z ↦ (directImageChartProjection B S hS c V j).app
-      ((sheafCompose (SmallEtale.topology B S hS X.1)
+      ((sheafCompose (SmallEtale.topology B S hS X.obj)
           (CategoryTheory.forget RingCat.{u})).obj
         ((pushforwardRingFunctor (smallToposMorphismTypeU B S hS
           (subspaceInclusion B S hS X Z))).obj
           (structureRingSheaf B S hS
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)))) z) ?_
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)))) z) ?_
   refine (ringSheafHom_comp_app_apply
     (pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
       (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
-    (pullbackRingSheafMap (SmallEtale.topology B S hS W.1)
+    (pullbackRingSheafMap (SmallEtale.topology B S hS W.obj)
       (smallEtaleDirectImage B S hS c)
-      (pullbackRingSheafMap (SmallEtale.topology B S hS X.1)
+      (pullbackRingSheafMap (SmallEtale.topology B S hS X.obj)
         (smallToposMorphismTypeU B S hS (subspaceInclusion B S hS X Z)).pushforward
         (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))))
     (op V) (a.hom.app (op V) b)).symm.trans ?_
@@ -367,22 +366,22 @@ theorem app_structureSharp_thickeningLiftChartAppTop_eq (hZ : IsThickening B S h
   refine (ringSheafHom_comp_app_apply (thickeningLiftReduction B S hS Z c)
     (pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
       (structureRingSheaf B S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)))
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)))
     (op V) (a.hom.app (op V) b)).trans ?_
   exact congrArg
     (fun z ↦ (pushforwardRingSheafCompInv B S hS (subspaceInclusion B S hS X Z) c
       (structureRingSheaf B S hS
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).hom.app (op V) z)
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).hom.app (op V) z)
     (ringSheafHom_comp_app_apply a (thickeningLiftReduction B S hS Z c) (op V) b).symm
 
 /-- **Two morphisms with the same reduction have chart readings which the structure map of `i`
 identifies.**  Their difference is therefore a section of the defining ideal of the thickening
 at the chart, by `AlgebraicGeometry.Space.definingIdealAt`. -/
-theorem app_structureSharp_thickeningLiftChartAppTop_congr (hZ : IsThickening B S hS X Z.1)
+theorem app_structureSharp_thickeningLiftChartAppTop_congr (hZ : IsThickening B S hS X Z.val)
     (c : X ⟶ W) (a a' : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       a' ≫ thickeningLiftReduction B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
     (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app j.right
@@ -400,13 +399,13 @@ lifting problem indexed by a morphism `e` out of the thickening with `i ≫ c = 
 index `i ≫ c` by `AlgebraicGeometry.Space.thickeningLiftOfIndex`, still has the comorphism of
 `i ≫ c` for its reduction. -/
 theorem thickeningLiftOfIndex_comp_reduction (c : X ⟶ W)
-    (e : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
+    (e : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ W)
     (h : subspaceInclusion B S hS X Z ≫ c = e)
     (a : structureRingSheaf B S hS W ⟶
-      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.1)
+      pullbackRingSheaf.{u, u, u, u + 1, u, u + 1} (SmallEtale.topology B S hS W.obj)
         (smallToposMorphismTypeU B S hS e).pushforward
         (structureRingSheafInverseImage B S hS (subspaceInclusion B S hS X Z)))
-    (hred : a ≫ pullbackRingSheafMap (SmallEtale.topology B S hS W.1)
+    (hred : a ≫ pullbackRingSheafMap (SmallEtale.topology B S hS W.obj)
           (smallToposMorphismTypeU B S hS e).pushforward
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) =
         structureSharp B S hS e) :
@@ -427,11 +426,11 @@ the comorphism of `c` read through the thickening, whose reduction is the comorp
 reading is the chartwise pullback
 (`AlgebraicGeometry.Space.thickeningLiftChartAppTop_structureSharpThroughThickening`). -/
 theorem app_structureSharp_thickeningLiftChartAppTop_eq_chartPullback
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
     (structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app j.right
@@ -458,11 +457,11 @@ two maps of regular functions `Γ(V, ⊤) ⟶ Γ(V', ⊤)` agree after restricti
 thickening, which is the second clause of the lifting condition
 `AlgebraicGeometry.Space.IsChartLift` over an affine chart `V`. -/
 theorem sub_thickeningLiftChartAppTop_mem_definingIdealAt
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
     (b : ToType ((structureRingSheaf B S hS W).obj.obj (op V))) :
     thickeningLiftChartAppTop B S hS Z hZ c a V j b -
@@ -486,29 +485,29 @@ their maps of regular functions agree after restriction along `Z ×_X V' ⟶ V'`
 For `c` a section of a morphism and `a` a solution of the lifting problem this is the second
 clause of the lifting condition `AlgebraicGeometry.Space.IsChartLift`: the attached morphism of
 charts restricts on the thickening to the restriction of `c`. -/
-theorem comp_rep_snd_thickeningLiftChartHom_eq (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem comp_rep_snd_thickeningLiftChartHom_eq (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))] :
-    (BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd j.right.unop.1.hom) ≫
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))] :
+    (BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd j.right.unop.obj.hom) ≫
         thickeningLiftChartHom B S hS Z hZ c a V j =
-      (BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd j.right.unop.1.hom) ≫
+      (BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd j.right.unop.obj.hom) ≫
         (BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS c V j) := by
   refine comp_eq_of_appTop_apply_eq _ fun b ↦ ?_
   have hker : thickeningLiftChartAppTop B S hS Z hZ c a V j b -
         chartPullbackRingHom B S hS c V j b ∈
       RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-        (Z.2.2.rep.snd j.right.unop.1.hom)).op).hom :=
+        (Z.property.2.rep.snd j.right.unop.obj.hom)).op).hom :=
     definingIdealAt_eq_ker B S hS X Z j.right.unop ▸
       sub_thickeningLiftChartAppTop_mem_definingIdealAt B S hS Z hZ c a hred V j b
   have hmem : (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          (Z.2.2.rep.snd j.right.unop.1.hom)).op).hom
+          (Z.property.2.rep.snd j.right.unop.obj.hom)).op).hom
           (thickeningLiftChartAppTop B S hS Z hZ c a V j b) =
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-          (Z.2.2.rep.snd j.right.unop.1.hom)).op).hom
+          (Z.property.2.rep.snd j.right.unop.obj.hom)).op).hom
         (chartPullbackRingHom B S hS c V j b) :=
     sub_eq_zero.mp ((map_sub _ _ _).symm.trans (RingHom.mem_ker.mp hker))
   rw [Scheme.Γ_map_op] at hmem
@@ -521,23 +520,23 @@ theorem comp_rep_snd_thickeningLiftChartHom_eq (hZ : IsThickening B S hS X Z.1) 
 /-- **The same for a morphism of the site lifting the attached morphism of charts.**  The
 functor from the big fppf category over `S` to schemes is faithful, so the equation of schemes is
 an equation of the site. -/
-theorem comp_rep_snd_eq_of_toScheme_map_eq (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem comp_rep_snd_eq_of_toScheme_map_eq (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
-    (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+    (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V)
     (hψ : (BigFppfOver.toScheme B S hS).map ψ =
       thickeningLiftChartHom B S hS Z hZ c a V j) :
-    Z.2.2.rep.snd j.right.unop.1.hom ≫ ψ =
-      Z.2.2.rep.snd j.right.unop.1.hom ≫ chartBaseChangeMap B S hS c V j :=
+    Z.property.2.rep.snd j.right.unop.obj.hom ≫ ψ =
+      Z.property.2.rep.snd j.right.unop.obj.hom ≫ chartBaseChangeMap B S hS c V j :=
   (BigFppfOver.toScheme B S hS).map_injective
     (((BigFppfOver.toScheme B S hS).map_comp _ ψ).trans
       (((congrArg (fun z ↦ (BigFppfOver.toScheme B S hS).map
-              (Z.2.2.rep.snd j.right.unop.1.hom) ≫ z) hψ).trans
+              (Z.property.2.rep.snd j.right.unop.obj.hom) ≫ z) hψ).trans
           (comp_rep_snd_thickeningLiftChartHom_eq B S hS Z hZ c a hred V j)).trans
         ((BigFppfOver.toScheme B S hS).map_comp _
           (chartBaseChangeMap B S hS c V j)).symm))
@@ -551,26 +550,26 @@ A point of `V'` lying in `Z` factors through the chart `Z ×_X V'` of the thicke
 thickening being representable over `X`, and there the attached morphism of charts is the one
 `c` induces, by
 `AlgebraicGeometry.Space.comp_rep_snd_eq_of_toScheme_map_eq`. -/
-theorem yoneda_map_comp_chart_hom_eq_restriction (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem yoneda_map_comp_chart_hom_eq_restriction (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
     (hred : a ≫ thickeningLiftReduction B S hS Z c =
       structureSharp B S hS (subspaceInclusion B S hS X Z ≫ c))
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
-    (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-      (SmallEtale.toOver B S hS W.1).obj V)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
+    (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+      (SmallEtale.toOver B S hS W.obj).obj V)
     (hψ : (BigFppfOver.toScheme B S hS).map ψ =
       thickeningLiftChartHom B S hS Z hZ c a V j)
-    (Ww : BigFppfOver B S hS) (k : Ww ⟶ (SmallEtale.toOver B S hS X.1).obj j.right.unop)
-    (t : yoneda.obj Ww ⟶ Z.1.toFunctor)
-    (hkt : yoneda.map k ≫ j.right.unop.1.hom = t ≫ Z.1.ι) :
-    yoneda.map k ≫ yoneda.map ψ ≫ V.1.hom = t ≫ Z.1.ι ≫ c.hom := by
+    (Ww : BigFppfOver B S hS) (k : Ww ⟶ (SmallEtale.toOver B S hS X.obj).obj j.right.unop)
+    (t : yoneda.obj Ww ⟶ Z.val.toFunctor)
+    (hkt : yoneda.map k ≫ j.right.unop.obj.hom = t ≫ Z.val.ι) :
+    yoneda.map k ≫ yoneda.map ψ ≫ V.obj.hom = t ≫ Z.val.ι ≫ c.hom := by
   have hk : k ≫ ψ = k ≫ chartBaseChangeMap B S hS c V j := by
-    rw [← Z.2.2.rep.lift_snd t k hkt.symm, Category.assoc, Category.assoc,
+    rw [← Z.property.2.rep.lift_snd t k hkt.symm, Category.assoc, Category.assoc,
       comp_rep_snd_eq_of_toScheme_map_eq B S hS Z hZ c a hred V j ψ hψ]
-  have hj : yoneda.map (chartBaseChangeMap B S hS c V j) ≫ V.1.hom =
-      j.right.unop.1.hom ≫ c.hom :=
+  have hj : yoneda.map (chartBaseChangeMap B S hS c V j) ≫ V.obj.hom =
+      j.right.unop.obj.hom ≫ c.hom :=
     (chartBaseChangeMap_comm B S hS c j.right.unop V j.hom.unop).symm
   rw [← Functor.map_comp_assoc, hk, Functor.map_comp_assoc, hj, reassoc_of% hkt]
 

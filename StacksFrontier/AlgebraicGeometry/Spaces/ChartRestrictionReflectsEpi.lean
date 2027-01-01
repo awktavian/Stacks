@@ -46,6 +46,8 @@ Zariski site of the scheme underlying the chart. The statements hold for an arbi
 * [Stacks Project, Tag 0B8M](https://stacks.math.columbia.edu/tag/0B8M)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -82,33 +84,39 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Sheafification of presheaves of abelian groups on every slice of the small étale site of an
 algebraic space, phrased for the projections of
 `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
-private instance hasSheafify_smallEtaleRingedSite_over :
+private theorem hasSheafify_smallEtaleRingedSite_over :
     ∀ X : (smallEtaleRingedSite B S hS F hF).C,
       HasSheafify ((smallEtaleRingedSite B S hS F hF).J.over X) AddCommGrpCat.{u} := by
   change ∀ X : SmallEtale B S hS F,
     HasSheafify ((SmallEtale.topology B S hS F).over X) AddCommGrpCat.{u}
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedSite_over
+
 /-- Sheafification of presheaves of abelian groups on the small étale site of an algebraic
 space, phrased for the projections of `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
-private instance hasSheafify_smallEtaleRingedSite :
+private theorem hasSheafify_smallEtaleRingedSite :
     HasSheafify (smallEtaleRingedSite B S hS F hF).J AddCommGrpCat.{u} := by
   change HasSheafify (SmallEtale.topology B S hS F) AddCommGrpCat.{u}
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedSite
+
 /-- Local equivalences of presheaves of abelian groups on the small étale site of an algebraic
 space are the locally bijective morphisms, phrased for the projections of
 `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
-private instance wEqualsLocallyBijective_smallEtaleRingedSite :
+private theorem wEqualsLocallyBijective_smallEtaleRingedSite :
     (smallEtaleRingedSite B S hS F hF).J.WEqualsLocallyBijective AddCommGrpCat.{u} := by
   change (SmallEtale.topology B S hS F).WEqualsLocallyBijective AddCommGrpCat.{u}
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedSite
 
 /-- **Restriction to a surjective étale chart reflects epimorphisms of `𝒪_F`-modules.**  A
 morphism of `𝒪_F`-modules whose restriction to the slice of the small étale site at an étale
 chart with surjective structure morphism is an epimorphism is itself an epimorphism. -/
 theorem epi_of_epi_over_of_isSurjective {M N : Modules.{u, u} B S hS F hF} (p : M ⟶ N)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom)
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom)
     (h : Epi (p.over U)) : Epi p :=
   Stacks.SheafOfModules.EpiMono.epi_of_coversTop_over p
     (SmallEtale.coversTop_of_isSurjective B S hS F hF U hsurj) fun _ => h
@@ -117,7 +125,7 @@ theorem epi_of_epi_over_of_isSurjective {M N : Modules.{u, u} B S hS F hF} (p : 
 morphism of `𝒪_F`-modules is an epimorphism if and only if its restriction to the slice of the
 small étale site at an étale chart with surjective structure morphism is one. -/
 theorem epi_over_iff_of_isSurjective {M N : Modules.{u, u} B S hS F hF} (p : M ⟶ N)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom) :
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom) :
     Epi p ↔ Epi (p.over U) :=
   ⟨fun _ => Stacks.SheafOfModules.EpiMono.epi_over p U,
     epi_of_epi_over_of_isSurjective B S hS F hF p U hsurj⟩
@@ -126,7 +134,7 @@ theorem epi_over_iff_of_isSurjective {M N : Modules.{u, u} B S hS F hF} (p : M �
 lying over a surjective étale chart is an epimorphism.** -/
 theorem modules_epi_of_surjective_val_app_over_of_isSurjective
     {M N : Modules.{u, u} B S hS F hF} (p : M ⟶ N)
-    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.1.hom)
+    (U : (smallEtaleRingedSite B S hS F hF).C) (hsurj : IsSurjective B S hS U.obj.hom)
     (h : ∀ (V : (smallEtaleRingedSite B S hS F hF).C), (V ⟶ U) →
       Function.Surjective (p.val.app (op V))) :
     Epi p := by

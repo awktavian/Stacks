@@ -45,7 +45,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The chart projection of a section of a direct-image algebra, read on the sheaf of sets
 underlying the structure sheaf of commutative rings. -/
 theorem directImageChartProjectionRingHom_apply_forgetCommRing {A : AlgebraicSpaces B S hS}
-    {p : A ⟶ X} (V : SmallEtale B S hS X.1)
+    {p : A ⟶ X} (V : SmallEtale B S hS X.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS p V)) (comparisonFunctor B S hS A).op)
     (x : ((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS p).toToposHom).obj
           (smallEtaleRingedTopos B S hS A).O).obj.obj (op V)) :

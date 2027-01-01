@@ -131,17 +131,17 @@ private theorem yoneda_map_yonedaEquiv {A U : BigFppfOver B S hS}
 over `S`: the chosen representability witness of `yoneda.map g` exhibits a fibre product of a
 chart with `T'` over `T` there, because `yoneda` is fully faithful. -/
 theorem isPullback_representedChart (V : SmallEtale B S hS (yoneda.obj T)) :
-    IsPullback (yonedaEquiv (hg.fst V.1.hom)) (hg.snd V.1.hom) g (yonedaEquiv V.1.hom) := by
+    IsPullback (yonedaEquiv (hg.fst V.obj.hom)) (hg.snd V.obj.hom) g (yonedaEquiv V.obj.hom) := by
   refine IsPullback.of_map_of_faithful yoneda ?_
   rw [yoneda_map_yonedaEquiv B S hS, yoneda_map_yonedaEquiv B S hS]
-  exact hg.isPullback V.1.hom
+  exact hg.isPullback V.obj.hom
 
 /-- `AlgebraicGeometry.Space.isPullback_representedChart` read in the bounded category of
 schemes, with the two projections exchanged so that the cospan is the one whose chosen fibre
 product base change in the associated big étale site takes. -/
 theorem isPullback_representedChart_schemes (V : SmallEtale B S hS (yoneda.obj T)) :
-    IsPullback (hg.snd V.1.hom).left (yonedaEquiv (hg.fst V.1.hom)).left
-      (yonedaEquiv V.1.hom).left g.left := by
+    IsPullback (hg.snd V.obj.hom).left (yonedaEquiv (hg.fst V.obj.hom)).left
+      (yonedaEquiv V.obj.hom).left g.left := by
   have : PreservesLimitsOfShape WalkingCospan (BigFppfOver.forget B S hS) := inferInstance
   exact ((isPullback_representedChart B S hS g hg V).map (BigFppfOver.forget B S hS)).flip
 
@@ -157,7 +157,7 @@ noncomputable def representedSmallEtaleBaseChangeComponent
         _root_.AlgebraicGeometry.smallEtaleBaseChange (associatedBigEtaleSite B) g.left).obj V :=
   ObjectProperty.isoMk _ (Over.isoMk
     ((isPullback_representedChart_schemes B S hS g hg V).isoIsPullback _ _
-      (IsPullback.of_hasPullback (yonedaEquiv V.1.hom).left g.left))
+      (IsPullback.of_hasPullback (yonedaEquiv V.obj.hom).left g.left))
     ((isPullback_representedChart_schemes B S hS g hg V).isoIsPullback_hom_snd _ _ _))
 
 /-- The comparison at a chart, read on underlying morphisms of the bounded category of
@@ -166,14 +166,14 @@ theorem representedSmallEtaleBaseChangeComponent_hom
     (V : SmallEtale B S hS (yoneda.obj T)) :
     (representedSmallEtaleBaseChangeComponent B S hS g hg V).hom.hom.left =
       ((isPullback_representedChart_schemes B S hS g hg V).isoIsPullback _ _
-        (IsPullback.of_hasPullback (yonedaEquiv V.1.hom).left g.left)).hom := rfl
+        (IsPullback.of_hasPullback (yonedaEquiv V.obj.hom).left g.left)).hom := rfl
 
 /-- Chart base change of a morphism of charts, read in the big fppf category over `S`: it is
 the morphism supplied by the universal property of the chosen representability witness. -/
 noncomputable abbrev representedChartHom
     {V W : SmallEtale B S hS (yoneda.obj T)} (k : V ⟶ W) :
-    hg.pullback V.1.hom ⟶ hg.pullback W.1.hom :=
-  hg.lift (hg.fst V.1.hom) (hg.snd V.1.hom ≫ k.hom.left)
+    hg.pullback V.obj.hom ⟶ hg.pullback W.obj.hom :=
+  hg.lift (hg.fst V.obj.hom) (hg.snd V.obj.hom ≫ k.hom.left)
     (representablePullback_lift_cond B S hS (representedSpaceMap B S hS g) hg k)
 
 /-- Chart base change along the represented morphism, followed by the identification of the
@@ -188,22 +188,22 @@ theorem representedSmallEtaleBaseChange_lhs_map
 /-- A morphism of étale charts of a representable algebraic space is a morphism over `T` on
 the underlying objects of the bounded category of schemes. -/
 theorem representedChart_w {V W : SmallEtale B S hS (yoneda.obj T)} (k : V ⟶ W) :
-    k.hom.left.left ≫ (yonedaEquiv W.1.hom).left = (yonedaEquiv V.1.hom).left := by
-  have h : k.hom.left ≫ yonedaEquiv W.1.hom = yonedaEquiv V.1.hom := yoneda.map_injective <| by
+    k.hom.left.left ≫ (yonedaEquiv W.obj.hom).left = (yonedaEquiv V.obj.hom).left := by
+  have h : k.hom.left ≫ yonedaEquiv W.obj.hom = yonedaEquiv V.obj.hom := yoneda.map_injective <| by
     rw [Functor.map_comp, yoneda_map_yonedaEquiv B S hS, yoneda_map_yonedaEquiv B S hS]
     exact CostructuredArrow.w k.hom
-  exact congrArg (fun z : V.1.left ⟶ T => z.left) h
+  exact congrArg (fun z : V.obj.left ⟶ T => z.left) h
 
 /-- Base change along `g` in the associated big étale site, read on the chosen fibre products
 of the bounded category of schemes: it is the canonical morphism of those fibre products. -/
 noncomputable abbrev representedPullbackMap
     {V W : SmallEtale B S hS (yoneda.obj T)} (k : V ⟶ W) :
-    pullback (yonedaEquiv V.1.hom).left g.left ⟶
-      pullback (yonedaEquiv W.1.hom).left g.left :=
-  pullback.lift (pullback.fst (yonedaEquiv V.1.hom).left g.left ≫ k.hom.left.left)
-    (pullback.snd (yonedaEquiv V.1.hom).left g.left)
+    pullback (yonedaEquiv V.obj.hom).left g.left ⟶
+      pullback (yonedaEquiv W.obj.hom).left g.left :=
+  pullback.lift (pullback.fst (yonedaEquiv V.obj.hom).left g.left ≫ k.hom.left.left)
+    (pullback.snd (yonedaEquiv V.obj.hom).left g.left)
     ((Category.assoc _ _ _).trans
-      ((congrArg (fun z => pullback.fst (yonedaEquiv V.1.hom).left g.left ≫ z)
+      ((congrArg (fun z => pullback.fst (yonedaEquiv V.obj.hom).left g.left ≫ z)
         (representedChart_w B S hS k)).trans pullback.condition))
 
 /-- The identification of the small étale site of a representable algebraic space, followed by
@@ -219,21 +219,21 @@ theorem representedSmallEtaleBaseChange_rhs_map
 /-- Chart base change is compatible with the cartesian projections to the original charts. -/
 theorem representedChartHom_comp_snd
     {V W : SmallEtale B S hS (yoneda.obj T)} (k : V ⟶ W) :
-    (representedChartHom B S hS g hg k).left ≫ (hg.snd W.1.hom).left =
-      (hg.snd V.1.hom).left ≫ k.hom.left.left :=
-  congrArg (fun z : hg.pullback V.1.hom ⟶ W.1.left => z.left)
+    (representedChartHom B S hS g hg k).left ≫ (hg.snd W.obj.hom).left =
+      (hg.snd V.obj.hom).left ≫ k.hom.left.left :=
+  congrArg (fun z : hg.pullback V.obj.hom ⟶ W.obj.left => z.left)
     (smallBaseChange_map_snd B S hS (representedSpaceMap B S hS g) hg k)
 
 /-- Chart base change is compatible with the cartesian projections to `T'`. -/
 theorem representedChartHom_comp_fst
     {V W : SmallEtale B S hS (yoneda.obj T)} (k : V ⟶ W) :
-    (representedChartHom B S hS g hg k).left ≫ (yonedaEquiv (hg.fst W.1.hom)).left =
-      (yonedaEquiv (hg.fst V.1.hom)).left := by
-  have h : representedChartHom B S hS g hg k ≫ yonedaEquiv (hg.fst W.1.hom) =
-      yonedaEquiv (hg.fst V.1.hom) := yoneda.map_injective <| by
+    (representedChartHom B S hS g hg k).left ≫ (yonedaEquiv (hg.fst W.obj.hom)).left =
+      (yonedaEquiv (hg.fst V.obj.hom)).left := by
+  have h : representedChartHom B S hS g hg k ≫ yonedaEquiv (hg.fst W.obj.hom) =
+      yonedaEquiv (hg.fst V.obj.hom) := yoneda.map_injective <| by
     rw [Functor.map_comp, yoneda_map_yonedaEquiv B S hS, yoneda_map_yonedaEquiv B S hS]
     exact hg.lift_fst _ _ _
-  exact congrArg (fun z : hg.pullback V.1.hom ⟶ T' => z.left) h
+  exact congrArg (fun z : hg.pullback V.obj.hom ⟶ T' => z.left) h
 
 /-- The naturality square of the comparison, read on underlying morphisms of the bounded
 category of schemes, where both sides are morphisms into a chosen fibre product. -/
@@ -241,9 +241,9 @@ theorem representedSmallEtaleBaseChange_naturality
     {V W : SmallEtale B S hS (yoneda.obj T)} (k : V ⟶ W) :
     (representedChartHom B S hS g hg k).left ≫
         ((isPullback_representedChart_schemes B S hS g hg W).isoIsPullback _ _
-          (IsPullback.of_hasPullback (yonedaEquiv W.1.hom).left g.left)).hom =
+          (IsPullback.of_hasPullback (yonedaEquiv W.obj.hom).left g.left)).hom =
       ((isPullback_representedChart_schemes B S hS g hg V).isoIsPullback _ _
-          (IsPullback.of_hasPullback (yonedaEquiv V.1.hom).left g.left)).hom ≫
+          (IsPullback.of_hasPullback (yonedaEquiv V.obj.hom).left g.left)).hom ≫
         representedPullbackMap B S hS g k := by
   refine pullback.hom_ext ?_ ?_
   · rw [Category.assoc, IsPullback.isoIsPullback_hom_fst, representedChartHom_comp_snd,

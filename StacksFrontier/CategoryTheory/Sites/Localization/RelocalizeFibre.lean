@@ -121,38 +121,38 @@ def fibreOfSection : (Over A)ᵒᵖ ⥤ Type v where
   obj W := {s : F.obj (op ((Over.map a).obj (unop W))) //
     α.app (op ((Over.map a).obj (unop W))) s =
       β.app (op ((Over.map a).obj (unop W))) (overMapTautHom a (unop W))}
-  map {W W'} g := ↾fun s => ⟨F.map ((Over.map a).map g.unop).op s.1, by
-    have h1 := NatTrans.naturality_apply α ((Over.map a).map g.unop).op s.1
+  map {W W'} g := ↾fun s => ⟨F.map ((Over.map a).map g.unop).op s.val, by
+    have h1 := NatTrans.naturality_apply α ((Over.map a).map g.unop).op s.val
     have h2 := NatTrans.naturality_apply β ((Over.map a).map g.unop).op
       (overMapTautHom a (unop W))
-    rw [h1, s.2, ← h2]
+    rw [h1, s.property, ← h2]
     exact congrArg (fun z => β.app (op ((Over.map a).obj (unop W'))) z)
       (overMap_map_comp_overMapTautHom a g.unop)⟩
   map_id W := by
     ext s
-    have key : F.map ((Over.map a).map (𝟙 (unop W))).op s.1 = s.1 := by
+    have key : F.map ((Over.map a).map (𝟙 (unop W))).op s.val = s.val := by
       rw [(Over.map a).map_id, op_id]
-      exact F.map_id_apply _ s.1
+      exact F.map_id_apply _ s.val
     exact key
   map_comp {W W' W''} g h := by
     ext s
-    have key : F.map ((Over.map a).map (h.unop ≫ g.unop)).op s.1 =
-        F.map ((Over.map a).map h.unop).op (F.map ((Over.map a).map g.unop).op s.1) := by
+    have key : F.map ((Over.map a).map (h.unop ≫ g.unop)).op s.val =
+        F.map ((Over.map a).map h.unop).op (F.map ((Over.map a).map g.unop).op s.val) := by
       rw [(Over.map a).map_comp, op_comp]
-      exact F.map_comp_apply _ _ s.1
+      exact F.map_comp_apply _ _ s.val
     exact key
 
 /-- Restriction in `CategoryTheory.OverShriek.fibreOfSection a α β` along `g` is restriction
 in `F` along `(Over.map a).map g.unop`, on underlying sections. -/
 @[simp] theorem fibreOfSection_map_val {W W' : (Over A)ᵒᵖ} (g : W ⟶ W')
     (s : (fibreOfSection a α β).obj W) :
-    ((fibreOfSection a α β).map g s).1 = F.map ((Over.map a).map g.unop).op s.1 :=
+    ((fibreOfSection a α β).map g s).val = F.map ((Over.map a).map g.unop).op s.val :=
   rfl
 
 /-- The inclusion of the fibre of `α` over `β` into the restriction of `F` along
 `CategoryTheory.Over.map a`. -/
 def fibreOfSectionι : fibreOfSection a α β ⟶ (relocalizeRestrict a).obj F where
-  app _ := ↾fun s => s.1
+  app _ := ↾fun s => s.val
   naturality _ _ _ := rfl
 
 /-- The comparison `Λ_a (fibreOfSection a α β) ⟶ F`, the image of the inclusion of the
@@ -166,7 +166,7 @@ def relocalizeFibreOfSectionMap :
 theorem relocalizeFibreOfSectionMap_app_apply {W : (Over X)ᵒᵖ}
     (x : ((relocalizePresheafFunctor a).obj (fibreOfSection a α β)).obj W) :
     (relocalizeFibreOfSectionMap a α β).app W x =
-      F.map (overMapMkIso a x.2).hom.op x.1.2.1 :=
+      F.map (overMapMkIso a x.property).hom.op x.val.2.val :=
   rfl
 
 /-- If `α s` is the section `β` restricted along `t`, then restricting `s` along `f` gives `α`
@@ -194,8 +194,8 @@ theorem isPullback_relocalizeFibreOfSectionMap :
   · ext x
     obtain ⟨⟨ψ, s⟩, hx⟩ := x
     have hψ : ψ ≫ a = (unop W).hom := hx
-    have hs : α.app (op ((Over.map a).obj (Over.mk ψ))) s.1 =
-        β.app (op ((Over.map a).obj (Over.mk ψ))) (overMapTautHom a (Over.mk ψ)) := s.2
+    have hs : α.app (op ((Over.map a).obj (Over.mk ψ))) s.val =
+        β.app (op ((Over.map a).obj (Over.mk ψ))) (overMapTautHom a (Over.mk ψ)) := s.property
     exact app_map_eq_of_comp_eq a α β _ _ _ hs (Over.OverMorphism.ext (Category.id_comp ψ))
   · rintro ⟨⟨ψ, s⟩, hx⟩ ⟨⟨ψ', s'⟩, hx'⟩ ⟨h1, h2⟩
     have hψ : ψ ≫ a = (unop W).hom := hx
@@ -206,10 +206,10 @@ theorem isPullback_relocalizeFibreOfSectionMap :
     subst hbase
     obtain rfl : s = s' := by
       refine Subtype.ext ?_
-      have h1' : F.map (overMapMkIso a hψ).hom.op s.1 =
-          F.map (overMapMkIso a hψ).hom.op s'.1 := h1
+      have h1' : F.map (overMapMkIso a hψ).hom.op s.val =
+          F.map (overMapMkIso a hψ).hom.op s'.val := h1
       have key := congrArg (fun z => F.map (overMapMkIso a hψ).inv.op z) h1'
-      rw [map_overMapMkIso_inv_hom a F hψ s.1, map_overMapMkIso_inv_hom a F hψ s'.1] at key
+      rw [map_overMapMkIso_inv_hom a F hψ s.val, map_overMapMkIso_inv_hom a F hψ s'.val] at key
       exact key
     rfl
   · rintro u v huv

@@ -53,12 +53,12 @@ variable {C : Type u} [Category.{v} C] [Abelian C] {Z : C}
 /-- The degree-zero component of the augmentation of a projective resolution, with its
 codomain spelled `Z` rather than `((ChainComplex.single₀ C).obj Z).X 0`. -/
 def aug0 (P : ProjectiveResolution Z) : P.complex.X 0 ⟶ Z :=
-  (ChainComplex.toSingle₀Equiv P.complex Z P.π).1
+  (ChainComplex.toSingle₀Equiv P.complex Z P.π).val
 
 /-- The augmentation kills the image of the differential out of degree one. -/
 @[reassoc (attr := simp)]
 lemma d_comp_aug0 (P : ProjectiveResolution Z) : P.complex.d 1 0 ≫ aug0 P = 0 :=
-  (ChainComplex.toSingle₀Equiv P.complex Z P.π).2
+  (ChainComplex.toSingle₀Equiv P.complex Z P.π).property
 
 /-- The augmentation of a projective resolution is an epimorphism in degree zero. -/
 lemma epi_aug0 (P : ProjectiveResolution Z) : Epi (aug0 P) :=
@@ -243,21 +243,21 @@ def sData : (n : ℕ) →
   | 0 => ⟨sbase PA PC hS, readyBase PA PC hS⟩
   | (n + 1) =>
     let prev := sData n
-    let nxt := stepLift PA PC n prev.1 prev.2
-    ⟨nxt.1, by
-      change (PC.complex.d (n + 3) (n + 2) ≫ nxt.1) ≫ PA.complex.d (n + 1) n = 0
-      rw [Category.assoc, nxt.2, comp_neg, ← Category.assoc, PC.complex.d_comp_d,
+    let nxt := stepLift PA PC n prev.val prev.property
+    ⟨nxt.val, by
+      change (PC.complex.d (n + 3) (n + 2) ≫ nxt.val) ≫ PA.complex.d (n + 1) n = 0
+      rw [Category.assoc, nxt.property, comp_neg, ← Category.assoc, PC.complex.d_comp_d,
         zero_comp, neg_zero]⟩
 
 /-- The shear family `sₙ : (PC)ₙ₊₁ ⟶ (PA)ₙ` of the horseshoe. -/
 def shear (n : ℕ) : PC.complex.X (n + 1) ⟶ PA.complex.X n :=
-  (sData PA PC hS n).1
+  (sData PA PC hS n).val
 
 /-- The cross-term identity satisfied by the shear family. -/
 lemma shear_cross (n : ℕ) :
     shear PA PC hS (n + 1) ≫ PA.complex.d (n + 1) n
       = -(PC.complex.d (n + 2) (n + 1) ≫ shear PA PC hS n) :=
-  (stepLift PA PC n (sData PA PC hS n).1 (sData PA PC hS n).2).2
+  (stepLift PA PC n (sData PA PC hS n).val (sData PA PC hS n).property).property
 
 /-- The shear family starts at `sbase`. -/
 lemma shear_zero : shear PA PC hS 0 = sbase PA PC hS := rfl

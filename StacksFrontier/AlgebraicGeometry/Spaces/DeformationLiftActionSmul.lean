@@ -41,8 +41,8 @@ attribute [local irreducible] modulePullback
 /-- Transport along two isomorphisms of a morphism followed by multiplication by `s` is the
 transport followed by multiplication by `s`. -/
 theorem homCongr_comp_globalFunctionsSmul {X : AlgebraicSpaces C S hS}
-    {A A' N N' : Modules.{u, u} C S hS X.1 X.2} (a : A ≅ A') (b : N ≅ N') (θ : A ⟶ N)
-    (s : globalFunctions' C S hS X.1) :
+    {A A' N N' : Modules.{u, u} C S hS X.obj X.property} (a : A ≅ A') (b : N ≅ N') (θ : A ⟶ N)
+    (s : globalFunctions' C S hS X.obj) :
     Iso.homCongr a b (θ ≫ globalFunctionsSmul C S hS s N) =
       Iso.homCongr a b θ ≫ globalFunctionsSmul C S hS s N' := by
   simp only [Iso.homCongr_apply, Category.assoc, comp_globalFunctionsSmul,
@@ -51,8 +51,8 @@ theorem homCongr_comp_globalFunctionsSmul {X : AlgebraicSpaces C S hS}
 /-- The inverse transport along two isomorphisms of a morphism followed by multiplication by `s`
 is the inverse transport followed by multiplication by `s`. -/
 theorem homCongr_symm_comp_globalFunctionsSmul {X : AlgebraicSpaces C S hS}
-    {A A' N N' : Modules.{u, u} C S hS X.1 X.2} (a : A ≅ A') (b : N ≅ N') (θ : A' ⟶ N')
-    (s : globalFunctions' C S hS X.1) :
+    {A A' N N' : Modules.{u, u} C S hS X.obj X.property} (a : A ≅ A') (b : N ≅ N') (θ : A' ⟶ N')
+    (s : globalFunctions' C S hS X.obj) :
     (Iso.homCongr a b).symm (θ ≫ globalFunctionsSmul C S hS s N') =
       (Iso.homCongr a b).symm θ ≫ globalFunctionsSmul C S hS s N := by
   rw [Iso.homCongr_symm]
@@ -62,9 +62,9 @@ theorem homCongr_symm_comp_globalFunctionsSmul {X : AlgebraicSpaces C S hS}
 reading `factorForm ∘ p^*` of `w ≫ s` is the reading of `w` followed by `p^*s`. -/
 theorem restrictForm_comp_globalFunctionsSmul {P Q A : AlgebraicSpaces C S hS} (p : P ⟶ Q)
     (hp : IsEtale C S hS p.hom) (k : Q ⟶ A) (r : P ⟶ A) (hr : p ≫ k = r)
-    {M N : Modules.{u, u} C S hS A.1 A.2}
+    {M N : Modules.{u, u} C S hS A.obj A.property}
     (w : (modulePullback C S hS k).obj M ⟶ (modulePullback C S hS k).obj N)
-    (s : globalFunctions' C S hS Q.1) :
+    (s : globalFunctions' C S hS Q.obj) :
     QuasiCoherentDescent.restrictForm C S hS p k r hr
         (w ≫ globalFunctionsSmul C S hS s ((modulePullback C S hS k).obj N)) =
       QuasiCoherentDescent.restrictForm C S hS p k r hr w ≫
@@ -80,24 +80,23 @@ theorem restrictForm_comp_globalFunctionsSmul {P Q A : AlgebraicSpaces C S hS} (
 étale: if `ψ ≫ (θ · c) = θ₂ · (ψ ≫ c)`, then `ψ ≫ ((θ s) · c) = (θ₂ (r^*s)) · (ψ ≫ c)` for every
 global regular function `s` on `ZU`, the products being multiplication on `𝒞`. -/
 theorem comp_derivationMove_smul_of_comp_derivationMove {X' Y' T W W₂ : AlgebraicSpaces C S hS}
-    (Z : ClosedSubspaces C S hS X'.1) (ZH : ClosedSubspaces C S hS Y'.1)
-    (ZU : ClosedSubspaces C S hS W.1) (ZV : ClosedSubspaces C S hS W₂.1)
+    (Z : ClosedSubspaces C S hS X'.obj) (ZH : ClosedSubspaces C S hS Y'.obj)
+    (ZU : ClosedSubspaces C S hS W.obj) (ZV : ClosedSubspaces C S hS W₂.obj)
     (ψ : W₂ ⟶ W) (φ : W ⟶ X') (φ₂ : W₂ ⟶ X') (hφ : ψ ≫ φ = φ₂)
-    (pU : (⟨ZU.1.toFunctor, ZU.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
-    (pV : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨Z.1.toFunctor, Z.2.1⟩)
-    (hsqU : subspaceInclusion C S hS W ZU ≫ φ = pU ≫ subspaceInclusion C S hS X' Z)
+    (pU : (⟨ZU.val.toFunctor, ZU.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
+    (pV : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨Z.val.toFunctor, Z.property.1⟩)
     (hsqV : subspaceInclusion C S hS W₂ ZV ≫ φ₂ = pV ≫ subspaceInclusion C S hS X' Z)
-    (α : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨ZH.1.toFunctor, ZH.2.1⟩ : AlgebraicSpaces C S hS))
+    (α : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨ZH.val.toFunctor, ZH.property.1⟩ : AlgebraicSpaces C S hS))
     (q : Y' ⟶ T) (pX' : X' ⟶ T)
-    (hZU : IsFirstOrderThickening C S hS W ZU.1) (hZV : IsFirstOrderThickening C S hS W₂ ZV.1)
-    (hW : IsFirstOrderThickening C S hS Y' ZH.1)
-    (r : (⟨ZV.1.toFunctor, ZV.2.1⟩ : AlgebraicSpaces C S hS) ⟶ ⟨ZU.1.toFunctor, ZU.2.1⟩)
+    (hZU : IsFirstOrderThickening C S hS W ZU.val) (hZV : IsFirstOrderThickening C S hS W₂ ZV.val)
+    (hW : IsFirstOrderThickening C S hS Y' ZH.val)
+    (r : (⟨ZV.val.toFunctor, ZV.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+        ⟨ZU.val.toFunctor, ZU.property.1⟩)
     (hr : subspaceInclusion C S hS W₂ ZV ≫ ψ = r ≫ subspaceInclusion C S hS W ZU)
     (hpr : r ≫ pU = pV)
-    (eU : (modulePullback C S hS pU).obj (conormalModule C S hS X' Z) ≅
-      conormalModule C S hS W ZU)
-    (heU : eU.hom = conormalMap C S hS ZU Z φ pU hsqU)
     (eV : (modulePullback C S hS pV).obj (conormalModule C S hS X' Z) ≅
       conormalModule C S hS W₂ ZV)
     (heV : eV.hom = conormalMap C S hS ZV Z φ₂ pV hsqV)
@@ -119,7 +118,7 @@ theorem comp_derivationMove_smul_of_comp_derivationMove {X' Y' T W W₂ : Algebr
         (@CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ pV α)).obj
         (sheafOfDifferentials C S hS (subspaceInclusion C S hS Y' ZH ≫ q)) ⟶
       conormalModule C S hS W₂ ZV)
-    (s : globalFunctions' C S hS ZU.1.toFunctor)
+    (s : globalFunctions' C S hS ZU.val.toFunctor)
     (h : ψ ≫ derivationMove C S hS ZU ZH
         (@CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ pU α) q hZU c hc θ (φ ≫ pX') hcq =
       derivationMove C S hS ZV ZH
@@ -127,11 +126,11 @@ theorem comp_derivationMove_smul_of_comp_derivationMove {X' Y' T W W₂ : Algebr
         (φ₂ ≫ pX') hcq₂) :
     ψ ≫ derivationMove C S hS ZU ZH
         (@CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ pU α) q hZU c hc
-        (θ ≫ globalFunctionsSmul C S hS (X := ⟨ZU.1.toFunctor, ZU.2.1⟩) s
+        (θ ≫ globalFunctionsSmul C S hS (X := ⟨ZU.val.toFunctor, ZU.property.1⟩) s
           (conormalModule C S hS W ZU)) (φ ≫ pX') hcq =
       derivationMove C S hS ZV ZH
         (@CategoryStruct.comp (AlgebraicSpaces C S hS) _ _ _ _ pV α) q hZV (ψ ≫ c) hc₂
-        (θ₂ ≫ globalFunctionsSmul C S hS (X := ⟨ZV.1.toFunctor, ZV.2.1⟩)
+        (θ₂ ≫ globalFunctionsSmul C S hS (X := ⟨ZV.val.toFunctor, ZV.property.1⟩)
           (globalFunctionsMap C S hS r s) (conormalModule C S hS W₂ ZV))
         (φ₂ ≫ pX') hcq₂ := by
   subst hφ
@@ -146,9 +145,10 @@ theorem comp_derivationMove_smul_of_comp_derivationMove {X' Y' T W W₂ : Algebr
   have u1 := derivationMove_injective C S hS ZV ZH _ q hZV hW _ hc₂ _ hcq₂ _ _
     (h.symm.trans (key θ _ rfl))
   refine key _ _ ?_
-  have k := modulePullback_map_globalFunctionsSmul C S hS (X := ⟨ZU.1.toFunctor, ZU.2.1⟩) r hret s
+  have k := modulePullback_map_globalFunctionsSmul C S hS (X :=
+      ⟨ZU.val.toFunctor, ZU.property.1⟩) r hret s
     (conormalModule C S hS W ZU)
-  have k' := comp_globalFunctionsSmul C S hS (X := ⟨ZV.1.toFunctor, ZV.2.1⟩)
+  have k' := comp_globalFunctionsSmul C S hS (X := ⟨ZV.val.toFunctor, ZV.property.1⟩)
     (globalFunctionsMap C S hS r s) (conormalMap C S hS ZV ZU ψ r hr)
   rw [u1, Functor.map_comp, k]
   simp only [Category.assoc, k']

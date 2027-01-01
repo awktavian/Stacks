@@ -36,6 +36,13 @@ Both inputs are intermediate steps of the formalization of Stacks 0CTM; nothing 
 registered.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -44,8 +51,6 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction
 universe u
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
@@ -70,11 +75,11 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_noetherianModel
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
           ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).Modules,
         (spacesEtaleModelRingedTopos B _ hZ
-          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).toRingedSite.IsPerfect E →
+          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).IsPerfect E →
         ∃ (i : I) (_ : D.base ≤ i) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (D.limitCone.π.app (op i)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -95,7 +100,7 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_noetherianModel
     (hf : IsProper B _ hZ f.hom) (hflat : IsFlat B _ hZ f.hom)
     (hfp : IsFinitePresentation B _ hZ f.hom)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B _ hZ X).toRingedSite.IsPerfect E) :
+    (hE : (spacesEtaleModelRingedTopos B _ hZ X).IsPerfect E) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((pointDerivedEquiv (R := baseRing B _ hZ T)).functor.obj
         ((derivedPushforward (spacesEtaleModelToBaseRing B _ hZ X (baseRingHomOfMap f))).obj
@@ -104,14 +109,15 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_noetherianModel
   refine isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_baseChangeModels hZ f hflat hT
     hXqcqs.1 hXqcqs.2 (fun P hP => ?_) E hE
   obtain ⟨I, _, _, D, π, Tsys, tπ, fsys, hlim, hb, -, hNoeth, hprops, hpb, -⟩ :=
-    exists_descentSituation_noetherianApproximation (B := B) ⟨T, hT⟩ X.1 X.2 f.hom hfp hflat hf
+    exists_descentSituation_noetherianApproximation (B := B) ⟨T,
+        hT⟩ X.obj X.property f.hom hfp hflat hf
   have key : ∀ c : Cone D.system, D.limitCone = c → ∀ hc : IsAlgebraicSpace B _ hZ c.pt,
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ ⟨c.pt, hc⟩).Modules,
-        (spacesEtaleModelRingedTopos B _ hZ ⟨c.pt, hc⟩).toRingedSite.IsPerfect E →
+        (spacesEtaleModelRingedTopos B _ hZ ⟨c.pt, hc⟩).IsPerfect E →
         ∃ (i : I) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (c.π.app (op i)) :
               (⟨c.pt, hc⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -119,7 +125,7 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_noetherianModel
     rintro c rfl hc E hE
     obtain ⟨i, -, Eᵢ, hEᵢ, eP⟩ := hdescent I D hb E hE
     exact ⟨i, Eᵢ, hEᵢ, eP⟩
-  obtain ⟨i, Eᵢ, hEᵢ, ⟨eP⟩⟩ := key _ hlim X.2 P hP
+  obtain ⟨i, Eᵢ, hEᵢ, ⟨eP⟩⟩ := key _ hlim X.property P hP
   let T₀ : BigFppfOver B (⊤_ Scheme.{u}) hZ := (BigAffineFppf.inclusion B _ _).obj (Tsys.obj (op i))
   let j : T ⟶ T₀ := (BigAffineFppf.inclusion B _ _).map (tπ.app (op i))
   have hT₀ : IsAffine ((BigFppfOver.toScheme B _ hZ).obj T₀) := (Tsys.obj (op i)).property
@@ -135,7 +141,8 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_noetherianModel
   have : IsNoetherianRing (baseRing B _ hZ T₀) := hNoeth i
   refine ⟨X₀, T₀, f₀, hflat₀, hT₀, hX₀.1, hX₀.2, g, baseRingMapOfHom T j, Eᵢ, hEᵢ, ⟨eP⟩,
     isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_isProper_of_isNoetherianRing B _ hZ
-      hZ hT₀ f₀ hpr₀ hfp₀ hflat₀ _ (RingedSite.isPerfect_derivedDual _ _ hEᵢ), ⟨?_⟩⟩
+      hZ hT₀ f₀ hpr₀ hfp₀ hflat₀ _
+      (RingedSite.isPerfect_derivedDual (spacesEtaleModelRingedTopos B _ hZ X₀) _ hEᵢ), ⟨?_⟩⟩
   exact derivedPushforwardPullbackSingleIso f hflat hT f₀ hflat₀ hT₀ g (baseRingMapOfHom T j)
     (singleDerivedPushforwardPullbackToBaseRingIso B _ hZ f g
       (IsAffineHom.of_isPullback (hpb i).flip hj))
@@ -157,11 +164,11 @@ theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_noetherianMod
       ∀ E : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
           ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).Modules,
         (spacesEtaleModelRingedTopos B _ hZ
-          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).toRingedSite.IsPerfect E →
+          ⟨D.limitCone.pt, D.limitAlgebraicSpace⟩).IsPerfect E →
         ∃ (i : I) (_ : D.base ≤ i) (Eᵢ : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ
             ⟨D.system.obj (op i), D.algebraicSpace i⟩).Modules),
           (spacesEtaleModelRingedTopos B _ hZ
-            ⟨D.system.obj (op i), D.algebraicSpace i⟩).toRingedSite.IsPerfect Eᵢ ∧
+            ⟨D.system.obj (op i), D.algebraicSpace i⟩).IsPerfect Eᵢ ∧
           Nonempty ((derivedPullback (spacesEtaleModelHom B _ hZ
             (ObjectProperty.homMk (D.limitCone.π.app (op i)) :
               (⟨D.limitCone.pt, D.limitAlgebraicSpace⟩ : AlgebraicSpaces B _ hZ) ⟶
@@ -182,8 +189,8 @@ theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_noetherianMod
     (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
     (hflat : IsFlat B S hS f.hom)
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E) :=
   isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_integers B S hS X hZ hT f hf hfp
     hflat (fun _ _ f' hT' hf' hflat' hfp' E' hE' =>

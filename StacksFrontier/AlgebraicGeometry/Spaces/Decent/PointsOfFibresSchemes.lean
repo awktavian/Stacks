@@ -277,7 +277,7 @@ noncomputable def pullbackFibreEquivSpecTensor {X Z Y : Scheme.{u}} (φ : X ⟶ 
 theorem pullbackFibreEquivSpecTensor_symm_coe {X Z Y : Scheme.{u}} (φ : X ⟶ Y) (ψ : Z ⟶ Y)
     (a : X) (b : Z) (hab : φ a = ψ b)
     (p : Spec (Scheme.Pullback.Triplet.mk' a b hab).tensor) :
-    ((pullbackFibreEquivSpecTensor φ ψ a b hab).symm p).1 =
+    ((pullbackFibreEquivSpecTensor φ ψ a b hab).symm p).val =
       (Scheme.Pullback.Triplet.mk' a b hab).SpecTensorTo p := by
   simp [pullbackFibreEquivSpecTensor, Equiv.sigmaSubtype, Scheme.Pullback.carrierEquiv]
 
@@ -379,7 +379,7 @@ theorem fibreSpectrumEquiv_symm_apply
     (p : Spec (Scheme.Pullback.Triplet.mk' ((D.schemePointsPresentation R).eX x)
       ((D.schemePointsPresentation R).eZ z)
       (schemeF_eq_schemeG_of_pointsMap_eq R x z h)).tensor) :
-    (D.schemePointsPresentation R).eW ((fibreSpectrumEquiv R x z h).symm p).1 =
+    (D.schemePointsPresentation R).eW ((fibreSpectrumEquiv R x z h).symm p).val =
       (Scheme.Pullback.Triplet.mk' ((D.schemePointsPresentation R).eX x)
         ((D.schemePointsPresentation R).eZ z)
         (schemeF_eq_schemeG_of_pointsMap_eq R x z h)).SpecTensorTo p := by

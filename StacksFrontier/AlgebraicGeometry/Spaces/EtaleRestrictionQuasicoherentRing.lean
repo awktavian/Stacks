@@ -35,11 +35,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **Restriction along an étale morphism preserves quasi-coherence, over any sheaf of rings.** -/
 theorem isQuasicoherentOnSite_postcompRestriction (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (R : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) (M : SheafOfModules.{u} R)
+    (R : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) (M : SheafOfModules.{u} R)
     (hM : M.IsQuasicoherentOnSite) :
     ((SheafOfModules.pushforward.{u} (F := smallEtalePostcomp B S hS f hf)
       (S := ((smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous RingCat.{u}
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)).obj R)
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)).obj R)
       (𝟙 _)).obj M).IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_restriction (smallEtalePostcomp B S hS f hf) R M hM
 

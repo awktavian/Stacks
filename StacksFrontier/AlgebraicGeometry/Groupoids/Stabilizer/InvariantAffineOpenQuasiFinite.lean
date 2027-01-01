@@ -71,7 +71,7 @@ omit [IsFiniteLocallyFree (Over.Hom.left G.source)]
 /-- An invariant open has the same inverse image under the source and the target maps. -/
 theorem source_preimage_eq_target_preimage_of_isInvariantOpen (V : G.objects.left.Opens)
     (hV : IsInvariantOpen G V) : G.source.left ⁻¹ᵁ V = G.target.left ⁻¹ᵁ V :=
-  Opens.ext ((isInvariantSet_iff_preimage_eq G V.1).1 hV)
+  Opens.ext ((isInvariantSet_iff_preimage_eq G V.carrier).1 hV)
 
 end AlgebraicGeometry.GroupoidScheme
 

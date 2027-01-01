@@ -33,6 +33,9 @@ Situation 0DNC.
 * [Stacks Project, Tag 0DP8](https://stacks.math.columbia.edu/tag/0DP8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -48,7 +51,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Every integer tensor power of an invertible module on an algebraic space is invertible
 (Tag 01CU), in the spelling `AlgebraicGeometry.Space.invertibleTensorPower` uses. -/
-instance isInvertible_invertibleTensorPower (L : Modules.{u, u} B S hS F hF)
+theorem isInvertible_invertibleTensorPower (L : Modules.{u, u} B S hS F hF)
     [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS F)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).property L]
     (n : ℤ) :
@@ -61,6 +64,8 @@ instance isInvertible_invertibleTensorPower (L : Modules.{u, u} B S hS F hF)
       (structurePresheaf B S hS F)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).property _ _ L
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L hL) n)
+
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
 
 /-- **Tensor powers of a tensor power** on an algebraic space: `(L^{⊗ n})^{⊗ m} ≅ L^{⊗ n m}`. -/
 def invertibleTensorPowerTensorPowerIso (L : Modules.{u, u} B S hS F hF)

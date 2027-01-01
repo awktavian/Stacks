@@ -150,12 +150,12 @@ lemma flat_stdCover_obj (N : PresheafOfModules.{u} (ringPresheaf R)) (X : Dᵒ�
   classical
   have e := Limits.PreservesCoproduct.iso (PresheafOfModules.evaluation (ringPresheaf R) X)
     (fun m : N.Elements => (PresheafOfModules.free (ringPresheaf R)).obj
-      (uliftYoneda.{u}.obj m.1.unop))
+      (uliftYoneda.{u}.obj m.obj.unop))
   have hflat : Module.Flat ↥((ringPresheaf R).obj X)
       ↥(∐ fun m : N.Elements => (PresheafOfModules.evaluation (ringPresheaf R) X).obj
-        ((PresheafOfModules.free (ringPresheaf R)).obj (uliftYoneda.{u}.obj m.1.unop))) :=
+        ((PresheafOfModules.free (ringPresheaf R)).obj (uliftYoneda.{u}.obj m.obj.unop))) :=
     Stacks.SimplicialModules.flat_sigma _
-      (fun m => flat_free_obj (uliftYoneda.{u}.obj m.1.unop) X)
+      (fun m => flat_free_obj (uliftYoneda.{u}.obj m.obj.unop) X)
   exact Module.Flat.of_linearEquiv e.toLinearEquiv
 
 /-- **An object of a resolution by standard covers has flat sections.** A zero object has

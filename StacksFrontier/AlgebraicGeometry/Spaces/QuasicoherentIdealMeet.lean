@@ -89,6 +89,9 @@ category of `𝒪_F`-modules is abelian and hence has the fibre product.
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -133,9 +136,9 @@ def submoduleInfLift (N₁ N₂ : M.Submodule) {Z : _root_.SheafOfModules.{w} R}
   ⟨_root_.Stacks.PresheafOfModules.Submodule.factor (N₁ ⊓ N₂).toSubmodule (a ≫ N₁.ι).val
     (fun U x => by
       change ((a ≫ N₁.ι).val.app U) x ∈ N₁.obj U ⊓ N₂.obj U
-      refine Submodule.mem_inf.mpr ⟨(a.val.app U x).2, ?_⟩
+      refine Submodule.mem_inf.mpr ⟨(a.val.app U x).property, ?_⟩
       rw [congrArg (fun φ : Z ⟶ M => (φ.val.app U) x) hab]
-      exact (b.val.app U x).2)⟩
+      exact (b.val.app U x).property)⟩
 
 /-- The lift into the meet recovers the given factorisation after the inclusion of the meet. -/
 theorem submoduleInfLift_ι (N₁ N₂ : M.Submodule) {Z : _root_.SheafOfModules.{w} R}
@@ -224,7 +227,7 @@ theorem isQuasicoherentOnSite_idealInf
     (h₁ : I₁.toSheafOfModules.IsQuasicoherentOnSite)
     (h₂ : I₂.toSheafOfModules.IsQuasicoherentOnSite) :
     (I₁ ⊓ I₂).toSheafOfModules.IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_inf B S hS X.1 X.2
+  isQuasicoherentOnSite_inf B S hS X.obj X.property
     (SheafOfModules.isQuasicoherentOnSite_unit (structureRingSheaf B S hS X)) I₁ I₂ h₁ h₂
 
 /-- **The meet of two quasi-coherent sheaves of ideals of `𝒪_X`**, as a quasi-coherent sheaf of
@@ -232,7 +235,7 @@ ideals: the meet of the two sheaves of submodules of `𝒪_X`, together with its
 from `AlgebraicGeometry.Space.isQuasicoherentOnSite_idealInf`. -/
 def quasicoherentIdealsInf (I₁ I₂ : QuasicoherentIdeals B S hS X) :
     QuasicoherentIdeals B S hS X :=
-  ⟨I₁.1 ⊓ I₂.1, isQuasicoherentOnSite_idealInf B S hS X I₁.1 I₂.1 I₁.2 I₂.2⟩
+  ⟨I₁.val ⊓ I₂.val, isQuasicoherentOnSite_idealInf B S hS X I₁.val I₂.val I₁.property I₂.property⟩
 
 /-- The quasi-coherent sheaves of ideals of `𝒪_X` are closed under meets, so they carry the
 `⊓` of `AlgebraicGeometry.Space.quasicoherentIdealsInf`. -/
@@ -243,7 +246,7 @@ instance quasicoherentIdealsMin : Min (QuasicoherentIdeals B S hS X) :=
 two underlying sheaves of ideals. -/
 @[simp]
 theorem coe_quasicoherentIdealsInf (I₁ I₂ : QuasicoherentIdeals B S hS X) :
-    (I₁ ⊓ I₂).1 = I₁.1 ⊓ I₂.1 := rfl
+    (I₁ ⊓ I₂).val = I₁.val ⊓ I₂.val := rfl
 
 /-- The meet of two quasi-coherent sheaves of ideals is contained in the first. -/
 theorem quasicoherentIdealsInf_le_left (I₁ I₂ : QuasicoherentIdeals B S hS X) : I₁ ⊓ I₂ ≤ I₁ :=

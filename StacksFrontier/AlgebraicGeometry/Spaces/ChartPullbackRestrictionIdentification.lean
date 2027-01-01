@@ -37,6 +37,9 @@ The two agree on the nose.
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -54,7 +57,7 @@ scheme chart `W` of `X` and the reindexing along the comparison equivalence of S
 restriction of the module to the slice at `W` are the same module on the small étale site of the
 chart space of `W`. -/
 theorem etaleModulePullback_chartToSpace_eq_chartSmallEtaleRestriction
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.obj) :
     (etaleModulePullback B S hS (chartToSpace B S hS X W)
         (isEtale_chartToSpace B S hS X W)).obj M =
       chartSmallEtaleRestriction B S hS X M W :=
@@ -63,7 +66,7 @@ theorem etaleModulePullback_chartToSpace_eq_chartSmallEtaleRestriction
 /-- The étale pullback of an `𝒪_X`-module to a chart space and the 04M0 reading of its
 restriction to the chart are isomorphic. -/
 noncomputable def etaleModulePullbackChartToSpaceIso
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.obj) :
     (etaleModulePullback B S hS (chartToSpace B S hS X W)
         (isEtale_chartToSpace B S hS X W)).obj M ≅
       chartSmallEtaleRestriction B S hS X M W :=
@@ -74,7 +77,7 @@ of an `𝒪_X`-module along the structure morphism of an étale scheme chart `W`
 presentation exactly when the restriction of the module to the slice of the small étale site at
 `W` is. -/
 theorem isFinitePresentation_etaleModulePullback_chartToSpace_iff
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (W : SmallEtale B S hS X.obj) :
     ((etaleModulePullback B S hS (chartToSpace B S hS X W)
         (isEtale_chartToSpace B S hS X W)).obj M).IsFinitePresentation ↔
       (M.over W).IsFinitePresentation :=

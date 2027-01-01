@@ -78,8 +78,8 @@ variable {J : Type u} [Preorder J] [IsDirected J (· ≤ ·)] (hZ : B.Contains (
   (T : Jᵒᵖ ⥤ BigFppfOver B S hS) [∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (T.obj i))]
   {c : Cone T} (hc : IsLimit c) (hcS : IsLimit ((BigFppfOver.toScheme B S hS).mapCone c))
   (X₀ : AlgebraicSpaces B S hS) (j₀ : J)
-  (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj (op j₀))).1)
-  (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj (op j₀))).1)
+  (hqc : IsQuasiCompactSpace B S hS (productSpace X₀ (T.obj (op j₀))).obj)
+  (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (productSpace X₀ (T.obj (op j₀))).obj)
 
 /-- **The situation of Stacks 084W attached to a base change along a limit of affine
 schemes.** The base is the system of the `h_{T j}`, whose limit `h_{c.pt}` is an algebraic space
@@ -92,13 +92,13 @@ noncomputable def productMorphismDescentData : MorphismDescentSituation B S hS h
   limit_isAlgebraicSpace := (isAlgebraicSpace_yoneda B S hS c.pt).of_iso
     ((isLimitOfPreserves yoneda hc).conePointUniqueUpToIso (limit.isLimit _))
   initial := j₀
-  source₀ := (productSpace X₀ (T.obj (op j₀))).1
+  source₀ := (productSpace X₀ (T.obj (op j₀))).obj
   target₀ := yoneda.obj (T.obj (op j₀))
   sourceToBase := (productSpaceFst X₀ (T.obj (op j₀))).hom
   targetToBase := 𝟙 _
   map₀ := (productSpaceFst X₀ (T.obj (op j₀))).hom
   map₀_over := Category.comp_id _
-  source₀_isAlgebraicSpace := (productSpace X₀ (T.obj (op j₀))).2
+  source₀_isAlgebraicSpace := (productSpace X₀ (T.obj (op j₀))).property
   target₀_isAlgebraicSpace := isAlgebraicSpace_yoneda B S hS _
   base₀_quasiCompact := isQuasiCompactSpace_yoneda_of_isAffine B S hS _ inferInstance
   base₀_quasiSeparated := isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS _ hZ
@@ -141,7 +141,7 @@ noncomputable def productSourceAtIso (i : J) (hi : j₀ ≤ i) :
     productSpace X₀ (T.obj (op i)) ≅
       (productMorphismDescentData hZ T hc X₀ j₀ hqc hqs).sourceAtSpace i hi :=
   ObjectProperty.isoMk _
-    (pullbackProdFstIsoProd (yoneda.map (T.map (homOfLE hi).op)) X₀.1).symm
+    (pullbackProdFstIsoProd (yoneda.map (T.map (homOfLE hi).op)) X₀.obj).symm
 
 /-- The identification `productSourceAtIso` of the stage `X_i` with `X_{T i}` is compatible with
 the maps to `X_{T j₀}`. -/
@@ -150,10 +150,10 @@ theorem productSourceAtIso_hom_comp (i : J) (hi : j₀ ≤ i) :
         (productMorphismDescentData hZ T hc X₀ j₀ hqc hqs).sourceAtToSource₀ i hi =
       productSpaceMap X₀ (T.map (homOfLE hi).op) := by
   apply ObjectProperty.hom_ext
-  show (pullbackProdFstIsoProd (yoneda.map (T.map (homOfLE hi).op)) X₀.1).inv ≫
+  change (pullbackProdFstIsoProd (yoneda.map (T.map (homOfLE hi).op)) X₀.obj).inv ≫
       pullback.snd (yoneda.map (T.map (homOfLE hi).op))
-        (prod.fst : yoneda.obj (T.obj (op j₀)) ⨯ X₀.1 ⟶ _) =
-    prod.map (yoneda.map (T.map (homOfLE hi).op)) (𝟙 X₀.1)
+        (prod.fst : yoneda.obj (T.obj (op j₀)) ⨯ X₀.obj ⟶ _) =
+    prod.map (yoneda.map (T.map (homOfLE hi).op)) (𝟙 X₀.obj)
   apply prod.hom_ext <;> simp
 
 /-- The section `h_{T i} ⟶ h_{T i} ×_{h_{T j₀}} h_{T j₀}` of the first projection. -/
@@ -198,11 +198,11 @@ theorem isPullback_productSourceAtIso (i : J) (hi : j₀ ≤ i) :
   refine pullback.hom_ext (f := yoneda.map (T.map (homOfLE hi).op))
     (g := 𝟙 (yoneda.obj (T.obj (op j₀)))) ?_ ?_
   · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (pullback.lift_fst _ _ _)).trans
-      ((pullbackProdFstIsoProd_inv_fst (yoneda.map (T.map (homOfLE hi).op)) X₀.1).trans
+      ((pullbackProdFstIsoProd_inv_fst (yoneda.map (T.map (homOfLE hi).op)) X₀.obj).trans
         ((Category.comp_id _).symm.trans ((congrArg (_ ≫ ·) (pullback.lift_fst _ _ _)).symm.trans
           (Category.assoc _ _ _).symm))))
   · exact (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (pullback.lift_snd _ _ _)).trans
-      ((pullbackProdFstIsoProd_inv_snd_fst (yoneda.map (T.map (homOfLE hi).op)) X₀.1).trans
+      ((pullbackProdFstIsoProd_inv_snd_fst (yoneda.map (T.map (homOfLE hi).op)) X₀.obj).trans
         ((congrArg (_ ≫ ·) (pullback.lift_snd _ _ _)).symm.trans (Category.assoc _ _ _).symm)))
 
 /-- The limit of the base system `h_{T j}` is `h_{c.pt}`. -/
@@ -229,7 +229,7 @@ noncomputable def productSourceLimitIso :
     (productMorphismDescentData hZ T hc X₀ j₀ hqc hqs).sourceLimitSpace ≅
       productSpace X₀ c.pt :=
   ObjectProperty.isoMk _
-    (pullbackProdFstIsoProd (limit.π (T ⋙ yoneda) (op j₀)) X₀.1 ≪≫
+    (pullbackProdFstIsoProd (limit.π (T ⋙ yoneda) (op j₀)) X₀.obj ≪≫
       prod.mapIso (productLimitIso T hc).symm (Iso.refl _))
 
 /-- The identification `productSourceLimitIso` of the limit `X` with `X_{c.pt}` is compatible with
@@ -239,11 +239,11 @@ theorem productSourceLimitIso_hom_comp :
         productSpaceMap X₀ (V := c.pt) (c.π.app (op j₀)) =
       (productMorphismDescentData hZ T hc X₀ j₀ hqc hqs).sourceLimitToSource₀ := by
   apply ObjectProperty.hom_ext
-  show ((pullbackProdFstIsoProd (limit.π (T ⋙ yoneda) (op j₀)) X₀.1).hom ≫
-      prod.map (productLimitIso T hc).inv (𝟙 X₀.1)) ≫
-        prod.map (yoneda.map (c.π.app (op j₀))) (𝟙 X₀.1) =
+  change ((pullbackProdFstIsoProd (limit.π (T ⋙ yoneda) (op j₀)) X₀.obj).hom ≫
+      prod.map (productLimitIso T hc).inv (𝟙 X₀.obj)) ≫
+        prod.map (yoneda.map (c.π.app (op j₀))) (𝟙 X₀.obj) =
       pullback.snd (limit.π (T ⋙ yoneda) (op j₀))
-        (prod.fst : yoneda.obj (T.obj (op j₀)) ⨯ X₀.1 ⟶ _)
+        (prod.fst : yoneda.obj (T.obj (op j₀)) ⨯ X₀.obj ⟶ _)
   apply prod.hom_ext
   · simp only [Category.assoc, prod.map_fst, prod.map_fst_assoc, productLimitIso_inv_map,
       pullbackProdFstIsoProd_hom_fst_assoc]
@@ -278,20 +278,21 @@ theorem isPullback_productSourceLimitIso :
     ObjectProperty.isoMk_hom, Iso.trans_hom, prod.mapIso_hom, Iso.symm_hom, Iso.refl_hom,
     ObjectProperty.homMk, ObjectProperty.isoMk]
   exact ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·)
-      (prod.map_fst (productLimitIso T hc).inv (𝟙 X₀.1))).trans ((Category.assoc _ _ _).symm.trans
+      (prod.map_fst (productLimitIso T hc).inv (𝟙 X₀.obj))).trans ((Category.assoc _ _ _).symm.trans
         (congrArg (· ≫ (productLimitIso T hc).inv)
-          (pullbackProdFstIsoProd_hom_fst (limit.π (T ⋙ yoneda) (op j₀)) X₀.1))))).trans
+          (pullbackProdFstIsoProd_hom_fst (limit.π (T ⋙ yoneda) (op j₀)) X₀.obj))))).trans
     ((Category.assoc _ _ _).symm.trans
       (congrArg (· ≫ (productLimitIso T hc).inv) (pullback.lift_fst _ _ _))).symm
 
 /-- The inverse image of the support of a pullback of `G` along `e` is the support of the pullback
 along the composite. -/
 private theorem preimage_supportOfSheaf_modulePullback_eq {A A' X : AlgebraicSpaces B S hS}
-    (e : A ⟶ A') (g : A' ⟶ X) (h : A ⟶ X) (he : e ≫ g = h) (G : Modules.{u, u} B S hS X.1 X.2)
+    (e : A ⟶ A') (g : A' ⟶ X) (h : A ⟶ X) (he : e ≫ g =
+        h) (G : Modules.{u, u} B S hS X.obj X.property)
     (hG : G.IsQuasicoherentOnSite) (hGft : SheafOfModules.IsFiniteTypeOnSite G) :
-    pointsMap B S hS _ e.hom ⁻¹' supportOfSheaf B S hS A'.1
+    pointsMap B S hS _ e.hom ⁻¹' supportOfSheaf B S hS A'.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS g).obj G)) =
-      supportOfSheaf B S hS A.1
+      supportOfSheaf B S hS A.obj
         ((SheafOfModules.toSheaf _).obj ((modulePullback B S hS h).obj G)) := by
   subst he
   rw [supportOfSheaf_modulePullback_eq B S hS g G hG hGft,
@@ -307,17 +308,17 @@ locally of finite type over `T j₀`, and `G` a quasi-coherent `𝒪`-module of 
 `j ≥ j₀` the pullback of `G` to `X_{T j}` has support proper over `T j`. -/
 theorem exists_hasProperSupport_productSpaceMap
     (hlft : IsLocallyOfFiniteType B S hS (productSpaceFst X₀ (T.obj (op j₀))).hom)
-    (G : Modules.{u, u} B S hS (productSpace X₀ (T.obj (op j₀))).1
-      (productSpace X₀ (T.obj (op j₀))).2)
+    (G : Modules.{u, u} B S hS (productSpace X₀ (T.obj (op j₀))).obj
+      (productSpace X₀ (T.obj (op j₀))).property)
     (hG : G.IsQuasicoherentOnSite) (hGft : SheafOfModules.IsFiniteTypeOnSite G)
     (hlftL : IsLocallyOfFiniteType B S hS (productSpaceFst X₀ c.pt).hom)
-    (hprop : HasProperSupport B S hS (productSpace X₀ c.pt).2 (schemeSpace c.pt).2
+    (hprop : HasProperSupport B S hS (productSpace X₀ c.pt).property (schemeSpace c.pt).property
       (productSpaceFst X₀ c.pt).hom hlftL ((SheafOfModules.toSheaf _).obj
         ((modulePullback B S hS (productSpaceMap X₀ (V := c.pt) (c.π.app (op j₀)))).obj G))) :
     ∃ (j : J) (h : j₀ ≤ j)
       (hlftj : IsLocallyOfFiniteType B S hS (productSpaceFst X₀ (T.obj (op j))).hom),
-      HasProperSupport B S hS (productSpace X₀ (T.obj (op j))).2
-        (schemeSpace (T.obj (op j))).2 (productSpaceFst X₀ (T.obj (op j))).hom hlftj
+      HasProperSupport B S hS (productSpace X₀ (T.obj (op j))).property
+        (schemeSpace (T.obj (op j))).property (productSpaceFst X₀ (T.obj (op j))).hom hlftj
         ((SheafOfModules.toSheaf _).obj
           ((modulePullback B S hS (productSpaceMap X₀ (T.map (homOfLE h).op))).obj G)) := by
   set D := productMorphismDescentData hZ T hc X₀ j₀ hqc hqs

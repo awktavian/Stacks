@@ -116,21 +116,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `AlgebraicGeometry.Space.conormalPullbackCompIso` at the defining ideal sheaf that it is by
 definition. -/
 theorem conormalPullbackComparison_eq
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z') :
     conormalPullbackComparison B S hS Z Z' g f hsq =
       (conormalPullbackCompIso B S hS Z Z' g f hsq).hom.app
         (definingIdealSheaf B S hS X' Z').toSheafOfModules :=
   rfl
 
-variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
     (hsq'' : subspaceInclusion B S hS X Z ≫ g ≫ g' =
@@ -140,7 +140,8 @@ variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
 along `i''` that it is, inside the dependent argument of `CategoryTheory.NatTrans.app`.  The
 transformation is left arbitrary; the implementation notes of this file record why. -/
 theorem app_conormalModule_eq {D : AlgebraicSpaces B S hS}
-    {F G : Modules.{u, u} B S hS Z''.1.toFunctor Z''.2.1 ⥤ Modules.{u, u} B S hS D.1 D.2}
+    {F G : Modules.{u, u} B S hS Z''.val.toFunctor Z''.property.1 ⥤
+      Modules.{u, u} B S hS D.obj D.property}
     (α : F ⟶ G) :
     α.app (conormalModule B S hS X'' Z'') =
       α.app ((modulePullback B S hS (subspaceInclusion B S hS X'' Z'')).obj
@@ -150,7 +151,7 @@ theorem app_conormalModule_eq {D : AlgebraicSpaces B S hS}
 /-- `AlgebraicGeometry.Space.conormalPullbackComparison_eq` under a functor.  The functor is left
 arbitrary; the implementation notes of this file record why. -/
 theorem map_conormalPullbackComparison_eq {E : Type*} [Category E]
-    (P : Modules.{u, u} B S hS Z'.1.toFunctor Z'.2.1 ⥤ E) :
+    (P : Modules.{u, u} B S hS Z'.val.toFunctor Z'.property.1 ⥤ E) :
     P.map (conormalPullbackComparison B S hS Z' Z'' g' f' hsq') =
       P.map ((conormalPullbackCompIso B S hS Z' Z'' g' f' hsq').hom.app
         (definingIdealSheaf B S hS X'' Z'').toSheafOfModules) :=

@@ -73,7 +73,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
 
 /-! ### The chart bundles are proper and lie in the site -/
 
@@ -83,7 +83,7 @@ variable (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 include hfree
 
 /-- The chart restriction of a finite locally free module is finite locally free. -/
-theorem isFiniteLocallyFree_chartBundleModule (V : SmallEtale B S hS X.1) :
+theorem isFiniteLocallyFree_chartBundleModule (V : SmallEtale B S hS X.obj) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (chartBundleModule E V) :=
   have := isFiniteLocallyFree_restrictToChartScheme B S hS X E hE hfree V
   AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.of_iso
@@ -92,7 +92,7 @@ theorem isFiniteLocallyFree_chartBundleModule (V : SmallEtale B S hS X.1) :
 /-- **Over an étale chart the projection of the chart bundle is proper**: the chart restriction
 is of finite type, and the projective bundle of a quasi-coherent module of finite type is proper
 (Stacks 0800). -/
-theorem isProper_chartBundleToChart (V : SmallEtale B S hS X.1) :
+theorem isProper_chartBundleToChart (V : SmallEtale B S hS X.obj) :
     _root_.AlgebraicGeometry.IsProper (chartBundleToChart E V) := by
   have := isFiniteLocallyFree_chartBundleModule E hfree V
   have : (chartBundleModule E V).IsFiniteType :=
@@ -102,10 +102,10 @@ theorem isProper_chartBundleToChart (V : SmallEtale B S hS X.1) :
 
 /-- **The chart bundle over an étale chart is an object of the site**: it is of finite type over
 the scheme of the chart, which is. -/
-theorem contains_chartBundle (V : SmallEtale B S hS X.1) : B.Contains (chartBundle E V) := by
+theorem contains_chartBundle (V : SmallEtale B S hS X.obj) : B.Contains (chartBundle E V) := by
   have := isProper_chartBundleToChart E hfree V
   exact Scheme.size_lt_of_locallyOfFiniteType_of_quasiCompact (chartBundleToChart E V)
-    ((SmallEtale.toOver B S hS X.1).obj V).left.property
+    ((SmallEtale.toOver B S hS X.obj).obj V).left.property
 
 /-- **The cartesian family of chart projective bundles** `V ↦ 𝐏(ℰ|_V)` of a finite locally free
 module. -/
@@ -124,15 +124,15 @@ end Chart
 /-- The presentation of `X` over which the projective bundle is glued. -/
 abbrev projectiveBundlePresentation (X : AlgebraicSpaces B S hS) :
     Presentation B S hS X.obj X.property :=
-  presentationOfIsAlgebraicSpace B S hS X.1 X.2
+  presentationOfIsAlgebraicSpace B S hS X.obj X.property
 
 /-- The relation chart of the presentation is the fibre product of the presenting chart with
 itself over `X`. -/
 theorem isPullback_projectiveBundlePresentation (X : AlgebraicSpaces B S hS) :
     IsPullback
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map
         (presentationRelationTargetHom (projectiveBundlePresentation X))))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map
         (presentationRelationSourceHom (projectiveBundlePresentation X))))
       (presentationChart (projectiveBundlePresentation X)).obj.hom
       (presentationChart (projectiveBundlePresentation X)).obj.hom :=
@@ -168,7 +168,7 @@ def projectiveBundleProj : projectiveBundle E hfree ⟶ X :=
 /-- The étale chart `𝐏(ℰ|_U) ⟶ 𝐏(ℰ)` of the projective bundle over the presenting chart `U`. -/
 def projectiveBundleChart :
     yoneda.obj ((projectiveBundleChartFamily E hfree).site
-        (presentationChart (projectiveBundlePresentation X))) ⟶ (projectiveBundle E hfree).1 :=
+        (presentationChart (projectiveBundlePresentation X))) ⟶ (projectiveBundle E hfree).obj :=
   Stacks.Groupoids.quotientChart (BigFppfOver.topology B S hS)
     (Over.post (X := B.obj hS) B.inclusion)
     ((projectiveBundleChartFamily E hfree).site

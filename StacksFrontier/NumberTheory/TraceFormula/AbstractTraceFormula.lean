@@ -105,7 +105,7 @@ public theorem isSmoothFor_ker (deg : Γ →* Multiplicative ProfiniteIntegers)
     ∃ U : OpenNormalSubgroup deg.ker, ∀ g ∈ U, ∀ m : M, g • m = m := by
   have := compactSpace_ker deg hdeg
   exact exists_openNormalSubgroup_smul_eq M fun m =>
-    (hM m).preimage continuous_subtype_val
+    (hM m).preimage continuous_subtypeVal
 
 end Setting
 

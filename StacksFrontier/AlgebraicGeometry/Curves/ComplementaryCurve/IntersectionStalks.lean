@@ -66,7 +66,7 @@ theorem IdealSheafData.stalk_vanishingIdeal_congr {X : Scheme.{u}} {S T : Closed
     IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal S) x =
       IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal T) x := by
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   have hideal : (Scheme.IdealSheafData.vanishingIdeal S).ideal ⟨U, hU⟩ =
       (Scheme.IdealSheafData.vanishingIdeal T).ideal ⟨U, hU⟩ := by
     simp only [Scheme.IdealSheafData.vanishingIdeal_ideal]
@@ -97,7 +97,7 @@ theorem exists_isOpen_mem_forall_mem_of_locallyFinite_irreducibleComponents
     {C | ((C : Set X) ∩ t).Nonempty ∧ x ∉ (C : Set X)}
   have hFfin : F.Finite := hfin.subset fun C hC => hC.1
   refine ⟨V₀ ∩ ⋂ C ∈ F, ((C : Set X))ᶜ, hV₀open.inter (hFfin.isOpen_biInter fun C _ =>
-      (isClosed_of_mem_irreducibleComponents (C : Set X) C.2).isOpen_compl), ?_, ?_⟩
+      (isClosed_of_mem_irreducibleComponents (C : Set X) C.property).isOpen_compl), ?_, ?_⟩
   · exact ⟨hxV₀, Set.mem_iInter₂.mpr fun C hC => hC.2⟩
   · rintro C hC ⟨z, hzC, hzV₀, hzI⟩
     by_contra hxC
@@ -123,18 +123,18 @@ theorem stalk_vanishingIdeal_ne_of_ne {X : Scheme.{u}} {x : X} {C D : Set X}
   have key : ∀ (W : Set X) (hW : W ∈ irreducibleComponents X) (hxW : x ∈ W),
       IdealSheafData.stalk (Scheme.IdealSheafData.vanishingIdeal
           ⟨W, isClosed_of_mem_irreducibleComponents W hW⟩) x =
-        (e ⟨⟨W, hW⟩, hxW⟩).1.asIdeal := by
+        (e ⟨⟨W, hW⟩, hxW⟩).val.asIdeal := by
     intro W hW hxW
     refine stalk_vanishingIdeal_eq_of_mem_minimalPrimes x ⟨W, hW⟩ hxW _
-      (e ⟨⟨W, hW⟩, hxW⟩).2 ?_
+      (e ⟨⟨W, hW⟩, hxW⟩).property ?_
     rw [he, fromSpecStalk_irreducibleComponentsEquivMinimalPrimes x ⟨⟨W, hW⟩, hxW⟩]
     have hgen := genericPoints.isGenericPoint_ofComponent (⟨W, hW⟩ : irreducibleComponents X)
     have hmem := subset_closure
-      (Set.mem_singleton (genericPoints.ofComponent (⟨W, hW⟩ : irreducibleComponents X)).1)
+      (Set.mem_singleton (genericPoints.ofComponent (⟨W, hW⟩ : irreducibleComponents X)).val)
     rwa [hgen] at hmem
   rw [key C hC hxC, key D hD hxD]
   exact fun hcontra => hCD (congrArg (fun W : {W : irreducibleComponents X // x ∈ (W : Set X)} =>
-    (W.1 : Set X)) (e.injective (Subtype.ext (PrimeSpectrum.ext hcontra))))
+    (W.val : Set X)) (e.injective (Subtype.ext (PrimeSpectrum.ext hcontra))))
 
 /-- **At a point of a scheme with exactly two minimal primes in its local ring, the minimal primes
 are the stalks of the vanishing ideals of two distinct components through the point.** Each of the
@@ -182,16 +182,16 @@ theorem compl_support_complementaryCurveIdeal_subset_support
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   let Zcomps := {C : Set X // C ∈ irreducibleComponents X ∧ ¬ C ⊆ (I.support : Set X)}
   have hZcomp : complementaryCurveIdeal I = Scheme.IdealSheafData.vanishingIdeal
-      (⨆ C : Zcomps, Closeds.closure C.1) :=
+      (⨆ C : Zcomps, Closeds.closure C.val) :=
     complementaryCurveIdeal_eq_union_irreducibleComponents hX_nodal I
   have hcomponents : LocallyFinite (fun C : irreducibleComponents X => (C : Set X)) := by
     simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
-  have hZcomps_closed : IsClosed (⋃ C : Zcomps, (C.1 : Set X)) :=
+  have hZcomps_closed : IsClosed (⋃ C : Zcomps, (C.val : Set X)) :=
     (locallyFinite_component_subfamily hcomponents _).isClosed_iUnion fun C =>
-      isClosed_of_mem_irreducibleComponents C.1 C.2.1
-  have hZsup : (↑(⨆ C : Zcomps, Closeds.closure C.1) : Set X) = ⋃ C : Zcomps, (C.1 : Set X) :=
-    coe_iSup_closure_eq_iUnion_of_isClosed (fun C : Zcomps => C.1)
-      (fun C => isClosed_of_mem_irreducibleComponents C.1 C.2.1) hZcomps_closed
+      isClosed_of_mem_irreducibleComponents C.val C.property.1
+  have hZsup : (↑(⨆ C : Zcomps, Closeds.closure C.val) : Set X) = ⋃ C : Zcomps, (C.val : Set X) :=
+    coe_iSup_closure_eq_iUnion_of_isClosed (fun C : Zcomps => C.val)
+      (fun C => isClosed_of_mem_irreducibleComponents C.val C.property.1) hZcomps_closed
   intro z hz
   by_contra hzI
   refine hz ?_

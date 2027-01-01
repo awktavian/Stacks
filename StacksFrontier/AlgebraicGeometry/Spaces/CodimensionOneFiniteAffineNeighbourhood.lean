@@ -291,21 +291,21 @@ theorem exists_isOpenSubspace_isFinite_isSurjective_affine_of_localRingDimension
   have hOpen := isOpen_image_pointsMap_of_isFinite_of_isSurjective B S hS hX hU g hgfin hgsurj
     A hAopen hAsat
   let H' := (openSubspacesOrderIso B S hS X hX).symm ⟨_, hOpen⟩
-  have hHrange : Set.range (pointsMap B S hS H'.1.toFunctor H'.1.ι) =
+  have hHrange : Set.range (pointsMap B S hS H'.val.toFunctor H'.val.ι) =
       pointsMap B S hS (yoneda.obj U) g '' A :=
     congrArg TopologicalSpace.Opens.carrier ((openSubspacesOrderIso B S hS X hX).apply_symm_apply _)
-  have hrange : Set.range (pointsMap B S hS H'.1.toFunctor H'.1.ι) =
+  have hrange : Set.range (pointsMap B S hS H'.val.toFunctor H'.val.ι) =
       Set.range (pointsMap B S hS (yoneda.obj Wo) (yoneda.map jW ≫ g)) := by
     rw [hHrange, pointsMap_comp, Set.range_comp]
   -- The restriction `W ⟶ H` of `g`: a base change of `g`.
-  obtain ⟨τ, hτ⟩ := (factorsThrough_openSubspace_iff_points B S hS hX hWo H'.1 H'.2
+  obtain ⟨τ, hτ⟩ := (factorsThrough_openSubspace_iff_points B S hS hX hWo H'.val H'.property
     (yoneda.map jW ≫ g)).2 hrange.symm.subset
-  have hpb : IsPullback (yoneda.map jW) τ g H'.1.ι :=
+  have hpb : IsPullback (yoneda.map jW) τ g H'.val.ι :=
     isPullback_of_isOpenImmersion_of_preimage_range B S hS hWo hU hX (yoneda.map jW)
       (isOpenImmersion_yoneda_map_openSubobjectHom B S hS U W.ι inferInstance) g
-      H'.1 H'.2 τ hτ.symm (by rw [hHrange, hAsat])
-  exact ⟨H'.1, Wo, τ, H'.2, hHrange ▸ ⟨y₀, by rwa [hA], hy₀⟩, hWaff,
-    isFinite_of_isPullback B S hS hpb hgfin, isSurjective_of_comp_ι_eq B S hS H'.1 τ _ hτ hrange⟩
+      H'.val H'.property τ hτ.symm (by rw [hHrange, hAsat])
+  exact ⟨H'.val, Wo, τ, H'.property, hHrange ▸ ⟨y₀, by rwa [hA], hy₀⟩, hWaff,
+    isFinite_of_isPullback B S hS hpb hgfin, isSurjective_of_comp_ι_eq B S hS H'.val τ _ hτ hrange⟩
 
 end AlgebraicGeometry.Space
 

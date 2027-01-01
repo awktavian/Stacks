@@ -40,10 +40,9 @@ flatness of the stalks over the stalks of `f⁻¹𝒪_Y`.
 * [Stacks Project, Tag 08M5](https://stacks.math.columbia.edu/tag/08M5)
 -/
 
-/- Instances that come into scope here only through the base versions of imported modules,
-and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtale_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -53,9 +52,6 @@ open scoped TensorProduct
 universe u
 
 attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
-  CategoryTheory.sheafCompose
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -68,21 +64,21 @@ variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 /-- **The stalk of a module flat over `Y` is flat over the stalk of `f⁻¹𝒪_Y`.** An `𝒪_X`-module
 flat over `Y` in the sense of Stacks 08M5 — flat as an `f⁻¹𝒪_Y`-module — has, at every point `x̄`
 of the small étale site of `X`, a stalk flat over `(f⁻¹𝒪_Y)_{x̄}` (Stacks 05VB). -/
-theorem flat_relativeStalk_of_ringedToposHom_isFlatOver (x : GeometricPoint B S hS X.1)
+theorem flat_relativeStalk_of_ringedToposHom_isFlatOver (x : GeometricPoint B S hS X.obj)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
     (hG : RingedToposHom.IsFlatOver (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f) G) :
     Module.Flat (relativeStalkRing f x)
       ((ModuleCat.restrictScalars (relativeStalkMap f x)).obj
-        (Stacks.moduleStalk (etaleSitePoint B S hS X.1 x X.2)
+        (Stacks.moduleStalk (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O G)) := by
-  have h : Stacks.IsFlatModuleStalk (etaleSitePoint B S hS X.1 x X.2)
+  have h : Stacks.IsFlatModuleStalk (etaleSitePoint B S hS X.obj x X.property)
       (inverseImageRingedSite B S hS f).O ((scalarRestriction B S hS f).obj G) :=
     Stacks.isFlatModuleStalk_of_isFlat_freeUniverse (inverseImageRingedSite B S hS f).O
-      ((scalarRestriction B S hS f).obj G) (etaleSitePoint B S hS X.1 x X.2) hG
+      ((scalarRestriction B S hS f).obj G) (etaleSitePoint B S hS X.obj x X.property) hG
   have : Module.Flat (relativeStalkRing f x)
       ((scalarRestriction B S hS f ⋙ Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 x X.2) (inverseImageRingedSite B S hS f).O).obj G) := h
+        (etaleSitePoint B S hS X.obj x X.property) (inverseImageRingedSite B S hS f).O).obj G) := h
   exact Module.Flat.of_linearEquiv
     ((scalarRestrictionStalkIso _ _ _ f x).app G).symm.toLinearEquiv
 
@@ -98,11 +94,11 @@ include hpb in
 `𝒪_X`-module `𝒢` whose stalk at every point `x̄` of the small étale site of `X` is flat over the
 stalk of `f⁻¹𝒪_Y`, the canonical comparison `L(g')^*𝒢 ⟶ (g')^*𝒢` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedModulePullbackComparison_of_forall_flat_relativeStalk
-    (htor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
+    (htor : TorIndependent X.property Y'.property Y.property f.hom g.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
     (hG : ∀ x, Module.Flat (relativeStalkRing f x)
       ((ModuleCat.restrictScalars (relativeStalkMap f x)).obj
-        (Stacks.moduleStalk (etaleSitePoint B S hS X.1 x X.2)
+        (Stacks.moduleStalk (etaleSitePoint B S hS X.obj x X.property)
           (smallEtaleRingedTopos B S hS X).O G))) :
     IsIso ((smallEtaleDerivedModulePullbackComparison B S hS g').app
       ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj
@@ -117,14 +113,14 @@ theorem isIso_smallEtaleDerivedModulePullbackComparison_of_forall_flat_relativeS
   refine (quasiIso_iff_of_arrow_mk_iso _ _ (Arrow.isoOfNatIso (pullbackStalkComplexNatIso g' x')
     (Arrow.mk q))).2 ?_
   let x := geometricPointMap g'.hom x'
-  let F := Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.1 x X.2)
+  let F := Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS X.obj x X.property)
     (smallEtaleRingedTopos B S hS X).O
   have : F.Additive := Stacks.instAdditiveSheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O
   have : PreservesFiniteLimits F := Stacks.preservesFiniteLimits_sheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O
   have : PreservesFiniteColimits F := Stacks.instPreservesFiniteColimitsSheafModuleFiberOfCommRing
-    (etaleSitePoint B S hS X.1 x X.2) (smallEtaleRingedTopos B S hS X).O
+    (etaleSitePoint B S hS X.obj x X.property) (smallEtaleRingedTopos B S hS X).O
   let E := ModuleCat.extendScalars.{u, u, u} (smallEtaleStalkPullbackRingMap B S hS g' x')
   let s := (HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) 0).app G
   let qL := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map q ≫ s.hom
@@ -147,7 +143,7 @@ include hpb in
 comparison `L(g')^*𝒢 ⟶ (g')^*𝒢` is an isomorphism. -/
 @[stacks 0DKD "part (2)"]
 theorem isIso_smallEtaleDerivedModulePullbackComparison_of_ringedToposHom_isFlatOver
-    (htor : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom)
+    (htor : TorIndependent X.property Y'.property Y.property f.hom g.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
     (hG : RingedToposHom.IsFlatOver (X := smallEtaleRingedTopos B S hS X)
       (Y := smallEtaleRingedTopos B S hS Y) (smallEtaleRingedToposHom B S hS f) G) :

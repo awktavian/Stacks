@@ -87,19 +87,6 @@ lemma supp_eq_setOf_nontrivial_stalk (F : X.Modules) :
   ext x
   exact SheafOfModules.mem_supp_iff_nontrivial_stalk F' x
 
-/-- A module over a ring whose underlying object is a zero object is a subsingleton. -/
-lemma subsingleton_of_isZero {R : Type u} [Ring R] {A : ModuleCat.{u} R} (hA : IsZero A) :
-    Subsingleton A := by
-  have hid : (𝟙 A : A ⟶ A) = 0 := (IsZero.iff_id_eq_zero A).mp hA
-  refine ⟨fun a b => ?_⟩
-  have ha : a = 0 := by
-    have h := congrArg (fun f : A ⟶ A => ConcreteCategory.hom f a) hid
-    simpa using h
-  have hb : b = 0 := by
-    have h := congrArg (fun f : A ⟶ A => ConcreteCategory.hom f b) hid
-    simpa using h
-  exact ha.trans hb.symm
-
 /-- A module is not nontrivial exactly when it is a zero object. -/
 private lemma not_nontrivial_iff_isZero {R : Type u} [Ring R] {A : ModuleCat.{u} R} :
     ¬ Nontrivial A ↔ IsZero A := by

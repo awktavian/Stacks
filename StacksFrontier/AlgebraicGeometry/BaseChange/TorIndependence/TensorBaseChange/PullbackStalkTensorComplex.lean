@@ -79,7 +79,6 @@ attribute [local instance] HasDerivedCategory.standard
   Stacks.Cohomology.DerivedPullbackTensor.modulePullback_preservesAntidiagonalCoproducts
 
 attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X X' : Scheme.{u}} (g' : X' ⟶ X) (x' : X')
 

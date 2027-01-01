@@ -35,7 +35,7 @@ namespace Stacks.Cohomology.DerivedPullbackOnRingedTopoi
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -72,7 +72,7 @@ def derivedPullbackObjIsoOfFiniteProjective {Λ : Type u} [Ring Λ]
     intro i hi
     exact Functor.map_isZero Φ (C.isZero_of_isStrictlyLE b i hi)
   derivedPullbackObjIsoOfFlat f hmos _ b hΦ
-    (Stacks.SheafOfModules.isFlat_X_of_isStrictlyPerfect (Y := Y.toRingedSite)
+    (Stacks.SheafOfModules.isFlat_X_of_isStrictlyPerfect (Y := Y)
       (Stacks.SheafOfModules.isStrictlyPerfect_mapHomologicalComplex_of_finite_projective Φ e
         hbd hfin hproj))
 

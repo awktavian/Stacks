@@ -76,8 +76,6 @@ public theorem isIso_of_isIso_restrictFunctor_map {X : Scheme.{u}} {M N : X.Modu
 
 end AlgebraicGeometry.Scheme.Modules
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.RelativeProj.Situation
@@ -104,27 +102,28 @@ include hΨ in
 /-- **The chart comparisons of the base change of `ℳ̃` are isomorphisms**, once the degreewise
 identification `Ψ` of `ℳ'` with the pullback of `ℳ` is. -/
 public theorem isIso_moduleChartBaseChangeHom (hΨiso : ∀ n : ℤ, IsIso (Ψ n))
-    (W : s.base.affineOpens) (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1) :
+    (W : s.base.affineOpens) (W' : s'.base.affineOpens) (h : W'.val ≤ g ⁻¹ᵁ W.val) :
     IsIso (moduleChartBaseChangeHom g Φ hΦ Ψ hΨ W W' h) := by
-  let aCD : Algebra ↥(s.sectionRingGrading W.1 0) ↥(s'.sectionRingGrading W'.1 0) :=
-    ((gradedBaseChange g Φ W.1 W'.1 h).gradedZeroRingHom).toAlgebra
-  have halgCD : ∀ a : ↥(s.sectionRingGrading W.1 0),
-      algebraMap ↥(s.sectionRingGrading W.1 0) ↥(s'.sectionRingGrading W'.1 0) a
-        = (gradedBaseChange g Φ W.1 W'.1 h).gradedZeroRingHom a := fun _ => rfl
-  have halgAB : ∀ r : ↥(s.sectionRingGrading W.1 0),
-      ((algebraMap ↥(s.sectionRingGrading W.1 0) ↥(s'.sectionRingGrading W'.1 0) r :
-          s'.sectionRing W'.1))
-        = gradedBaseChange g Φ W.1 W'.1 h (r : s.sectionRing W.1) := fun _ => rfl
-  exact isIso_moduleMap_of_isIso_extension (gradedBaseChange g Φ W.1 W'.1 h)
+  let aCD : Algebra ↥(s.sectionRingGrading W.val 0) ↥(s'.sectionRingGrading W'.val 0) :=
+    ((gradedBaseChange g Φ W.val W'.val h).gradedZeroRingHom).toAlgebra
+  have halgCD : ∀ a : ↥(s.sectionRingGrading W.val 0),
+      algebraMap ↥(s.sectionRingGrading W.val 0) ↥(s'.sectionRingGrading W'.val 0) a
+        = (gradedBaseChange g Φ W.val W'.val h).gradedZeroRingHom a := fun _ => rfl
+  have halgAB : ∀ r : ↥(s.sectionRingGrading W.val 0),
+      ((algebraMap ↥(s.sectionRingGrading W.val 0) ↥(s'.sectionRingGrading W'.val 0) r :
+          s'.sectionRing W'.val))
+        = gradedBaseChange g Φ W.val W'.val h (r : s.sectionRing W.val) := fun _ => rfl
+  exact isIso_moduleMap_of_isIso_extension (gradedBaseChange g Φ W.val W'.val h)
     (irrelevant_le_gradedBaseChange g Φ W W' h hΦ)
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W'.1 h)
-    (sectionModuleBaseChange_mem_grading g Ψ W.1 W'.1 h)
-    fun _ _ _ hb => isIso_moduleDegreeZeroExtension (gradedBaseChange g Φ W.1 W'.1 h)
-      (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W'.1 h)
-      (sectionModuleBaseChange_mem_grading g Ψ W.1 W'.1 h) halgAB hb
-      (fun i => isBaseChange_modulePieceMap_sectionModuleBaseChange g Φ Ψ hΨ hΨiso i W.2 W'.2 h
-        hΦ halgCD halgAB)
-      (fun n => isBaseChange_pieceMap_gradedBaseChange g Φ n W.2 W'.2 h hΦ halgCD halgAB)
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W'.val h)
+    (sectionModuleBaseChange_mem_grading g Ψ W.val W'.val h)
+    fun _ _ _ hb => isIso_moduleDegreeZeroExtension (gradedBaseChange g Φ W.val W'.val h)
+      (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W'.val h)
+      (sectionModuleBaseChange_mem_grading g Ψ W.val W'.val h) halgAB hb
+      (fun i => isBaseChange_modulePieceMap_sectionModuleBaseChange g Φ Ψ hΨ hΨiso i W.property
+        W'.property h hΦ halgCD halgAB)
+      (fun n => isBaseChange_pieceMap_gradedBaseChange g Φ n W.property W'.property h hΦ
+        halgCD halgAB)
 
 include hΨ in
 /-- **The base-change comparison `r^* ℳ̃ ⟶ ℳ̃'` is an isomorphism**, once the degreewise
@@ -134,10 +133,10 @@ of the base-change cover the comparison is the chart comparison
 public theorem isIso_moduleSheafBaseChangeHom (hΨiso : ∀ n : ℤ, IsIso (Ψ n)) :
     IsIso (moduleSheafBaseChangeHom g Φ hΦ Ψ hΨ) := by
   refine Scheme.Modules.isIso_of_isIso_restrictFunctor_map _
-    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.1.1)
+    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1)
     (fun x => ⟨(baseChangeCover g).idx x, (baseChangeCover g).covers x⟩) fun p => ?_
   rw [restrictFunctor_map_moduleSheafBaseChangeHom]
-  have := isIso_moduleChartBaseChangeHom g Φ hΦ Ψ hΨ hΨiso p.1.2 p.1.1 p.2
+  have := isIso_moduleChartBaseChangeHom g Φ hΦ Ψ hΨ hΨiso p.val.2 p.val.1 p.property
   unfold moduleSheafBaseChangeRestrictHom moduleSheafBaseChangeChartHom
   infer_instance
 

@@ -136,11 +136,11 @@ lemma plus_exists_meq_rep
 /-- `Meq` compatibility under restriction along a refinement arrow. -/
 lemma meq_restriction
     {F : Cᵒᵖ ⥤ Type u} {U : C} (𝒰 : J.Cover U) (mq : Meq F 𝒰)
-    {V W : C} (f : V ⟶ U) (hf : 𝒰.1 f) (g : W ⟶ V) :
+    {V W : C} (f : V ⟶ U) (hf : 𝒰.val f) (g : W ⟶ V) :
     F.map g.op (mq ⟨V, f, hf⟩) =
-      mq ⟨W, g ≫ f, 𝒰.1.downward_closed hf g⟩ := by
+      mq ⟨W, g ≫ f, 𝒰.val.downward_closed hf g⟩ := by
   let I₁ : 𝒰.Arrow := ⟨V, f, hf⟩
-  let I₂ : 𝒰.Arrow := ⟨W, g ≫ f, 𝒰.1.downward_closed hf g⟩
+  let I₂ : 𝒰.Arrow := ⟨W, g ≫ f, 𝒰.val.downward_closed hf g⟩
   let ar : I₁.Relation I₂ :=
     { Z := W, g₁ := g, g₂ := 𝟙 W, w := by simp [I₁, I₂] }
   let r : 𝒰.Relation := Cover.Relation.mk ar
@@ -163,7 +163,7 @@ lemma plusObj_map_mk_pullback {F : Cᵒᵖ ⥤ Type u} {U : C}
 /-- Class equality on common refinement. -/
 @[sga "4 II 3.1"]
 lemma mk_top_eq_mk_pullback (F : Cᵒᵖ ⥤ Type u) {U : C} (𝒰 : J.Cover U)
-    (mq : Meq F 𝒰) {V : C} (f : V ⟶ U) (hf : 𝒰.1 f) :
+    (mq : Meq F 𝒰) {V : C} (f : V ⟶ U) (hf : 𝒰.val f) :
     Plus.mk (Meq.mk (X := V) (P := F) ⊤ (mq ⟨V, f, hf⟩)) =
       Plus.mk (mq.pullback f) := by
   rw [Plus.eq_mk_iff_exists]
@@ -176,7 +176,7 @@ the pullback of `Plus.mk mq`. -/
 @[sga "3 IV 4.3.10", sga "4 II 3.1"]
 lemma toPlus_app_mq_arrow
     (F : Cᵒᵖ ⥤ Type u) {U : C} (𝒰 : J.Cover U) (mq : Meq F 𝒰)
-    {V : C} (f : V ⟶ U) (hf : 𝒰.1 f) :
+    {V : C} (f : V ⟶ U) (hf : 𝒰.val f) :
     (J.toPlus F).app (op V) (mq ⟨V, f, hf⟩) =
       (J.plusObj F).map f.op (Plus.mk mq) := by
   rw [toPlus_app_eq_mk J F V (mq ⟨V, f, hf⟩),
@@ -186,12 +186,12 @@ lemma toPlus_app_mq_arrow
 /-- A compatible family produces a sieve natural transformation realising the `Plus.mk` class. -/
 lemma exists_sieveNatTrans_of_meq
     (F : Cᵒᵖ ⥤ Type u) {U : C} (𝒰 : J.Cover U) (mq : Meq F 𝒰) :
-    ∃ φ : 𝒰.1.functor ⟶ F,
+    ∃ φ : 𝒰.val.functor ⟶ F,
       φ ≫ J.toPlus F =
-        𝒰.1.functorInclusion ≫
+        𝒰.val.functorInclusion ≫
           (CategoryTheory.yonedaEquiv.symm
             (Plus.mk mq : (J.plusObj F).obj (op U))) := by
-  refine ⟨{ app := fun V => ↾fun (f : 𝒰.1.functor.obj V) => mq ⟨V.unop, f.1, f.2⟩
+  refine ⟨{ app := fun V => ↾fun (f : 𝒰.val.functor.obj V) => mq ⟨V.unop, f.val, f.property⟩
             naturality := ?_ }, ?_⟩
   · intro V W g
     ext ⟨f, hf⟩
@@ -274,7 +274,7 @@ theorem statement5_local_representability
         S.functorInclusion ≫ (CategoryTheory.yonedaEquiv.symm s) := by
   obtain ⟨𝒰, mq, hmq⟩ := plus_exists_meq_rep J F U s
   obtain ⟨φ, hφ⟩ := exists_sieveNatTrans_of_meq J F 𝒰 mq
-  refine ⟨𝒰.1, 𝒰.2, φ, ?_⟩
+  refine ⟨𝒰.val, 𝒰.property, φ, ?_⟩
   rw [hφ]
   subst hmq
   rfl

@@ -198,6 +198,16 @@ attribute [local instance] Space.pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_UniversalTopologicalProperties :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_UniversalTopologicalProperties
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- A property of maps between the point spaces of this library, which all live in
 `Type (u + 1)`. -/
 abbrev PointMapProperty : Type (u + 2) :=
@@ -290,27 +300,27 @@ along a scheme-valued point of the target; this reads the test on
 private theorem relative_iff_forall_relocalize
     (𝓅 : MorphismProperty (AlgebraicSpaces B S hS)) [𝓅.RespectsIso]
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴) :
-    (∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+        (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hT : IsAlgebraicSpace B U.left.obj U.left.property T),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (T ⋙ typeToCat)).p) →
         𝓅 (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩))) ↔
-      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨T, hT⟩))) ↔
+      ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+        (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hT : IsAlgebraicSpace B U.left.obj U.left.property T),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (T ⋙ typeToCat)).p) →
         𝓅 (ObjectProperty.homMk (OverShriek.relocalizeToYoneda U.hom T) :
           (⟨(OverShriek.relocalizePresheafFunctor U.hom).obj T,
-              isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT⟩ :
+              isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT⟩ :
             AlgebraicSpaces B S hS) ⟶
           (schemeSpace U : AlgebraicSpaces B S hS)) := by
   constructor <;> intro H U y hy T hT he
@@ -408,16 +418,16 @@ morphism with `Q` after every further algebraic-space base change. -/
 abbrev RelativeUniversally (Q : PointMapProperty.{u})
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴) :
     Prop :=
-  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+  ∀ (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (T : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hT : IsAlgebraicSpace B U.left.1 U.left.2 T),
+    (T : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hT : IsAlgebraicSpace B U.left.obj U.left.property T),
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         (CatFiberedInGroupoids.homFunctor f))
       (presheafOfCategories (T ⋙ typeToCat)).p) →
     (pointMapProperty B S hS Q).universally (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨T, hT⟩))
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨T, hT⟩))
 
 /-- **The forward implication of the shared core.** Take a chart of `𝒵` by the slice of the site
 over a scheme `U`, open and surjective on points. The relative property at the scheme-valued
@@ -461,7 +471,7 @@ private theorem pointMapProperty_fst_of_relativeUniversally (Q : PointMapPropert
         Sq.fst.hom) := by
     refine (pointMapProperty_representingMap_iff B S hS Q hQconj Sq.pt
       (schemeSlice B S hS U) ((OverShriek.relocalizePresheafFunctor U.hom).obj T)
-      (yoneda.obj U) (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
+      (yoneda.obj U) (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
       (isAlgebraicSpace_yoneda B S hS U)
       (relocalizeFibreEquivalence B S hS U f.hom y T eT)
       (schemeSliceEquivalenceOver B S hS U) Sq.fst).mp ?_
@@ -557,7 +567,7 @@ private theorem relativeUniversally_of_pointMapProperty_fst (Q : PointMapPropert
       hZU.hom Sq.fst) hQrep (isRepresentableByAlgebraicSpace_fibredCategory B S hS Z hZ)
   have h3 := (pointMapProperty_representingMap_iff B S hS Q hQconj R.pt
     (fibredCategory B S hS Z) W Z hW hZ eW (spaceEquivalenceOver B S hS Z) R.fst).mpr h2
-  show Q (Space.points B S hS (pullback k (OverShriek.relocalizeToYoneda U.hom T)))
+  change Q (Space.points B S hS (pullback k (OverShriek.relocalizeToYoneda U.hom T)))
       (Space.points B S hS Z)
       (Space.pointTopology B S hS (pullback k (OverShriek.relocalizeToYoneda U.hom T)))
       (Space.pointTopology B S hS Z)
@@ -588,7 +598,7 @@ private theorem relativeUniversally_of_pointMapProperty_fst (Q : PointMapPropert
           (relocalizeFibreEquivalence B S hS U f.hom y T eT)
           (schemeSliceEquivalenceOver B S hS U) Sq.fst),
         isAlgebraicSpace_pullback B S hS _ _ hZ
-          (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
+          (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
           (isAlgebraicSpace_yoneda B S hS U)⟩ : AlgebraicSpaces B S hS) ⟶
       (⟨Z, hZ⟩ : AlgebraicSpaces B S hS)) ≅
       Arrow.mk (ObjectProperty.homMk (representingMap B S hS R.pt (fibredCategory B S hS Z) W Z
@@ -602,7 +612,7 @@ private theorem relativeUniversally_of_pointMapProperty_fst (Q : PointMapPropert
           (relocalizeFibreEquivalence B S hS U f.hom y T eT)
           (schemeSliceEquivalenceOver B S hS U) hZU.hom Sq.fst W eW)) (Iso.refl _) ?_
     apply ObjectProperty.hom_ext
-    show ((Presheaf.fibreProductIsoPullback _ _).symm ≪≫
+    change ((Presheaf.fibreProductIsoPullback _ _).symm ≪≫
         fibreProductIsoRepresenting B S hS (fibredCategory B S hS Z) Sq.pt
           (schemeSlice B S hS U) Z ((OverShriek.relocalizePresheafFunctor U.hom).obj T)
           (yoneda.obj U) (spaceEquivalenceOver B S hS Z)

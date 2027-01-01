@@ -196,8 +196,8 @@ theorem mul_mem_gradedPiece {i j : ℕ} {x y : TensorAlgebra R M} (hx : x ∈ gr
 `TensorAlgebra.mapₛₗ φ u` to the degree-`n` pieces, as a `φ`-semilinear map. -/
 noncomputable def powMapₛₗ (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     gradedPiece R n M →ₛₗ[φ] gradedPiece S n N where
-  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_pow_range_ι φ u n x.2⟩
-  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.1 y.1)
+  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_pow_range_ι φ u n x.property⟩
+  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.val y.val)
   map_smul' r x := Subtype.ext (mapₛₗ_smul φ u r x)
 
 /-- The underlying element of `powMapₛₗ n φ u x` is `mapₛₗ φ u x`. -/
@@ -430,8 +430,8 @@ theorem mul_mem_exteriorPower {i j : ℕ} {x y : ExteriorAlgebra R M} (hx : x �
 `⋀[R]^n M →ₛₗ[φ] ⋀[S]^n N`. -/
 noncomputable def powMapₛₗ (n : ℕ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     ⋀[R]^n M →ₛₗ[φ] ⋀[S]^n N where
-  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_exteriorPower φ u n x.2⟩
-  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.1 y.1)
+  toFun x := ⟨mapₛₗ φ u x, mapₛₗ_mem_exteriorPower φ u n x.property⟩
+  map_add' x y := Subtype.ext (map_add (mapₛₗ φ u) x.val y.val)
   map_smul' r x := Subtype.ext (mapₛₗ_smul φ u r x)
 
 /-- The underlying element of `powMapₛₗ n φ u x` is `mapₛₗ φ u x`. -/

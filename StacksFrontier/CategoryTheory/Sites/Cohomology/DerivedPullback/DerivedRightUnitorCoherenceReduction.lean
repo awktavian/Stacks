@@ -39,9 +39,8 @@ The essentially surjective functor along which the equation is reduced is
 `Stacks.Sheaves.DerivedPullback.flatKFlatModelsQ_isLocalization`; its value at a model is
 identified with `Q` of the underlying complex by `DerivedCategory.quotientCompQhIso`.
 
-The derived tensor product and its unitor are stated for an `AlgebraicGeometry.RingedSite`; they
-are used here at the ringed site `⟨X.C, X.J, X.O⟩` built from the three fields of the ringed
-topos.
+The derived tensor product and its unitor are stated for an `AlgebraicGeometry.RingedSite`. A
+ringed topos is the ringed site presenting it, so they are used here at `X` and `Y` themselves.
 
 ## References
 
@@ -65,7 +64,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -91,27 +90,25 @@ comparison of [Stacks, Tag 07A4] at `(Z, 𝒪_D[0])`, followed by `𝟙 ⊗ ν` 
 `ν : Lf^*(𝒪_D[0]) ≅ 𝒪_C[0]` and by the right unitor of `⊗^𝐋_{𝒪_C}`, is `Lf^*` of the right unitor
 of `⊗^𝐋_{𝒪_D}`. -/
 def DerivedRightUnitorCoherenceAt
-    (ν : (derivedPullback f).obj (unitObject ⟨Y.C, Y.J, Y.O⟩) ≅
-      unitObject ⟨X.C, X.J, X.O⟩)
+    (ν : (derivedPullback f).obj (unitObject Y) ≅ unitObject X)
     (Z : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
     Prop :=
-  (derivedPullbackTensorIso f hmos).hom.app (Z, unitObject ⟨Y.C, Y.J, Y.O⟩) ≫
+  (derivedPullbackTensorIso f hmos).hom.app (Z, unitObject Y) ≫
       (Functor.uncurry.obj (derivedTensorProductFunctor X.O)).map
         ((𝟙 ((derivedPullback f).obj Z) ×ₘ ν.hom) :
           (((derivedPullback f).obj Z,
-              (derivedPullback f).obj (unitObject ⟨Y.C, Y.J, Y.O⟩)) : _ × _) ⟶
-            ((derivedPullback f).obj Z, unitObject ⟨X.C, X.J, X.O⟩)) ≫
-        (((canonicalDerivedTensorProduct X.O).rightUnitorNatIso ⟨X.C, X.J, X.O⟩).app
+              (derivedPullback f).obj (unitObject Y)) : _ × _) ⟶
+            ((derivedPullback f).obj Z, unitObject X)) ≫
+        (((canonicalDerivedTensorProduct X.O).rightUnitorNatIso X).app
           ((derivedPullback f).obj Z)).hom =
     (derivedPullback f).map
-      (((canonicalDerivedTensorProduct Y.O).rightUnitorNatIso ⟨Y.C, Y.J, Y.O⟩).app Z).hom
+      (((canonicalDerivedTensorProduct Y.O).rightUnitorNatIso Y).app Z).hom
 
 /-- **The right-unitor coherence of [Stacks, Tag 07A4] needs checking on flat K-flat models
 only.** If the equation holds at `Q P` for every K-flat complex `P` of `𝒪_D`-modules with flat
 terms, it holds at every object of `D(𝒪_D)`. -/
 theorem derivedRightUnitorCoherence_of_flatKFlat
-    (ν : (derivedPullback f).obj (unitObject ⟨Y.C, Y.J, Y.O⟩) ≅
-      unitObject ⟨X.C, X.J, X.O⟩)
+    (ν : (derivedPullback f).obj (unitObject Y) ≅ unitObject X)
     (h : ∀ (P : CochainComplex
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ),
       CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) P →
@@ -122,17 +119,17 @@ theorem derivedRightUnitorCoherence_of_flatKFlat
   have hloc := flatKFlatModelsQ_isLocalization Y
   have hes := Localization.essSurj (flatKFlatModelsQ Y) (flatKFlatModelsW Y)
   have hnatY := fun {A B : DerivedModules Y.O} (u : A ⟶ B) =>
-    DerivedTensorProduct.rightUnitorNatIso_naturality_uncurry ⟨Y.C, Y.J, Y.O⟩
+    DerivedTensorProduct.rightUnitorNatIso_naturality_uncurry Y
       (canonicalDerivedTensorProduct Y.O) u
   have hnatX := fun {A B : DerivedModules X.O} (u : A ⟶ B) =>
-    DerivedTensorProduct.rightUnitorNatIso_naturality_uncurry ⟨X.C, X.J, X.O⟩
+    DerivedTensorProduct.rightUnitorNatIso_naturality_uncurry X
       (canonicalDerivedTensorProduct X.O) u
   exact Stacks.AlgebraicGeometry.ProjectionFormula.rightUnitorCoherence_of_essSurj
     (Functor.uncurry.obj (derivedTensorProductFunctor Y.O))
     (Functor.uncurry.obj (derivedTensorProductFunctor X.O))
     (derivedPullbackTensorIso f hmos).hom
-    (fun W => ((canonicalDerivedTensorProduct Y.O).rightUnitorNatIso ⟨Y.C, Y.J, Y.O⟩).app W)
-    (fun W => ((canonicalDerivedTensorProduct X.O).rightUnitorNatIso ⟨X.C, X.J, X.O⟩).app W)
+    (fun W => ((canonicalDerivedTensorProduct Y.O).rightUnitorNatIso Y).app W)
+    (fun W => ((canonicalDerivedTensorProduct X.O).rightUnitorNatIso X).app W)
     ν (flatKFlatModelsQ Y)
     hnatY hnatX
     (fun M => Stacks.AlgebraicGeometry.ProjectionFormula.rightUnitorCoherence_of_iso _ _ _ _ _ _

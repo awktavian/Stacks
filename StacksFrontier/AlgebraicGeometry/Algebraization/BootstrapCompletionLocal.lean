@@ -91,7 +91,7 @@ private theorem eq_closedPoint_of_comap_eq_closedPoint [IsLocalRing S.A]
     q = closedPoint (AdicCompletion S.I S.A) := by
   let := isLocalRing_adicCompletion_self S hT
   refine PrimeSpectrum.ext ((maximalIdeal.isMaximal (AdicCompletion S.I S.A)).eq_of_le
-    q.2.ne_top ?_).symm
+    q.isPrime.ne_top ?_).symm
   rw [← map_maximalIdeal_adicCompletion S hT]
   exact Ideal.map_le_iff_le_comap.mpr (congrArg PrimeSpectrum.asIdeal h).ge
 
@@ -152,7 +152,7 @@ public theorem depthOrDimensionBound_adicCompletion [IsLocalRing S.A]
     push Not at hcon
     have hmem : closedPoint A' ∈ PrimeSpectrum.zeroLocus (p'.asIdeal : Set A') ∩
         PrimeSpectrum.zeroLocus (I' : Set A') :=
-      ⟨closedPoint_mem_zeroLocus p'.2.ne_top, closedPoint_mem_zeroLocus hI'ne⟩
+      ⟨closedPoint_mem_zeroLocus p'.isPrime.ne_top, closedPoint_mem_zeroLocus hI'ne⟩
     exact hne (Set.Subset.antisymm (fun x hx ↦ hcon x hx) (Set.singleton_subset_iff.2 hmem))
   set r : PrimeSpectrum S.A := ⟨r'.asIdeal.comap f, Ideal.comap_isPrime _ _⟩
   have hpr : p.asIdeal ≤ r.asIdeal := Ideal.comap_mono (SetLike.coe_subset_coe.mp hr'.1)
@@ -160,7 +160,7 @@ public theorem depthOrDimensionBound_adicCompletion [IsLocalRing S.A]
     rw [PrimeSpectrum.mem_zeroLocus]
     exact SetLike.coe_subset_coe.mpr
       (Ideal.map_le_iff_le_comap.mp (SetLike.coe_subset_coe.mp hr'.2))
-  have hrm : r.asIdeal ≤ (closedPoint S.A).asIdeal := IsLocalRing.le_maximalIdeal r.2.ne_top
+  have hrm : r.asIdeal ≤ (closedPoint S.A).asIdeal := IsLocalRing.le_maximalIdeal r.isPrime.ne_top
   have hrT : r ∉ S.T := by
     rw [hT, Set.mem_singleton_iff]
     intro hreq

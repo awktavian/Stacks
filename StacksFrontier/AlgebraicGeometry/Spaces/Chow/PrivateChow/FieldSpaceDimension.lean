@@ -47,14 +47,14 @@ theorem fieldSpaceSituation_hasJacobson :
     (P := fun T : Scheme.{u} => JacobsonSpace T) (baseObject k B hk) (Iso.refl _)
     (inferInstanceAs (JacobsonSpace (Spec (.of k))))
 
-variable (X : AlgebraicSpaces B (Spec (.of k)) hk) {f : X.1 ⟶ yoneda.obj (baseObject k B hk)}
+variable (X : AlgebraicSpaces B (Spec (.of k)) hk) {f : X.obj ⟶ yoneda.obj (baseObject k B hk)}
     (hf : IsProper B (Spec (.of k)) hk f)
 
 include hf in
 /-- **The dimension of an integral closed subspace is its δ-dimension**, over `Spec k` with the
 zero dimension function (Stacks 0EDW, parts (1) and (2)). -/
 theorem dimension_integralClosedSubspace_eq_deltaDimension
-    (W : IntegralClosedSubspace B (Spec (.of k)) hk X.1) :
+    (W : IntegralClosedSubspace B (Spec (.of k)) hk X.obj) :
     0 ≤ deltaDimension (fieldSpaceSituation k B hk) f W ∧
       dimension B (Spec (.of k)) hk W.subspace.toFunctor W.isClosedSubspace.1 =
         (((deltaDimension (fieldSpaceSituation k B hk) f W).toNat : ℕ∞) : WithBot ℕ∞) := by
@@ -69,42 +69,45 @@ theorem dimension_integralClosedSubspace_eq_deltaDimension
 include hf in
 /-- **The δ-dimension of a closed subspace of dimension `d` is at most `d`**, over `Spec k` with
 the zero dimension function. -/
-theorem deltaDimensionSubspace_le_of_dimension_eq (Z : ClosedSubspaces B (Spec (.of k)) hk X.1)
-    {d : ℕ} (hd : dimension B (Spec (.of k)) hk Z.1.toFunctor Z.2.1 = d) :
+theorem deltaDimensionSubspace_le_of_dimension_eq (Z : ClosedSubspaces B (Spec (.of k)) hk X.obj)
+    {d : ℕ} (hd : dimension B (Spec (.of k)) hk Z.val.toFunctor Z.property.1 = d) :
     deltaDimensionSubspace (fieldSpaceSituation k B hk) f
-      (isGood_fieldSpaceSituation_of_isProper k B hk X hf) Z.1 Z.2 ≤ ((d : ℤ) : EInt) := by
+      (isGood_fieldSpaceSituation_of_isProper k B hk X hf) Z.val Z.property ≤ ((d : ℤ) : EInt) := by
   have hX := isGood_fieldSpaceSituation_of_isProper k B hk X hf
   have hdec := (fieldSpaceSituation k B hk).isDecentSpace_of_isGood f hX
   refine (deltaDimensionClosed_le_coe_iff (fieldSpaceSituation k B hk) f hX _ _ d).2 fun t ht => ?_
-  let C : IrreducibleCloseds (points B (Spec (.of k)) hk X.1) :=
+  let C : IrreducibleCloseds (points B (Spec (.of k)) hk X.obj) :=
     IrreducibleCloseds.closureSingleton t
-  let W := integralClosedSubspaceOfPoints B (Spec (.of k)) hk X.2 hdec C
-  have hW : subspacePointSet B (Spec (.of k)) hk X.1 W.subspace = closure {t} :=
-    subspacePointSet_integralClosedSubspaceOfPoints B (Spec (.of k)) hk X.2 hdec C
-  have hgen : IsGenericPoint t (subspacePointSet B (Spec (.of k)) hk X.1 W.subspace) :=
+  let W := integralClosedSubspaceOfPoints B (Spec (.of k)) hk X.property hdec C
+  have hW : subspacePointSet B (Spec (.of k)) hk X.obj W.subspace = closure {t} :=
+    subspacePointSet_integralClosedSubspaceOfPoints B (Spec (.of k)) hk X.property hdec C
+  have hgen : IsGenericPoint t (subspacePointSet B (Spec (.of k)) hk X.obj W.subspace) :=
     hW ▸ isGenericPoint_closure
   have hδ : deltaDimension (fieldSpaceSituation k B hk) f W =
       (fieldSpaceSituation k B hk).deltaValue f t :=
-    deltaDimension_eq_of_isGenericPoint (fieldSpaceSituation k B hk) f X.2 W t hgen
+    deltaDimension_eq_of_isGenericPoint (fieldSpaceSituation k B hk) f X.property W t hgen
   obtain ⟨h0, hdimW⟩ := dimension_integralClosedSubspace_eq_deltaDimension k B hk X hf W
-  have hT : IsClosed (Set.range (pointsMap B (Spec (.of k)) hk Z.1.toFunctor Z.1.ι)) :=
-    isClosed_range_pointsMap_of_isClosedImmersion B (Spec (.of k)) hk X.2 Z.1.ι Z.2.2
-  have hsub : closure {t} ⊆ Set.range (pointsMap B (Spec (.of k)) hk Z.1.toFunctor Z.1.ι) :=
+  have hT : IsClosed (Set.range (pointsMap B (Spec (.of k)) hk Z.val.toFunctor Z.val.ι)) :=
+    isClosed_range_pointsMap_of_isClosedImmersion B (Spec
+        (.of k)) hk X.property Z.val.ι Z.property.2
+  have hsub : closure {t} ⊆ Set.range (pointsMap B (Spec (.of k)) hk Z.val.toFunctor Z.val.ι) :=
     hT.closure_subset_iff.2 (Set.singleton_subset_iff.2 ht)
   have hle : dimension B (Spec (.of k)) hk W.subspace.toFunctor W.isClosedSubspace.1 ≤
-      dimension B (Spec (.of k)) hk Z.1.toFunctor Z.2.1 := by
-    rw [dimension_eq_topologicalKrullDim_range_of_isClosedImmersion B (Spec (.of k)) hk X.2 hdec
+      dimension B (Spec (.of k)) hk Z.val.toFunctor Z.property.1 := by
+    rw [dimension_eq_topologicalKrullDim_range_of_isClosedImmersion B (Spec (.of k)) hk
+        X.property hdec
         W.isClosedSubspace.1 W.subspace.ι W.isClosedSubspace.2,
-      dimension_eq_topologicalKrullDim_range_of_isClosedImmersion B (Spec (.of k)) hk X.2 hdec
-        Z.2.1 Z.1.ι Z.2.2]
+      dimension_eq_topologicalKrullDim_range_of_isClosedImmersion B (Spec (.of k)) hk
+          X.property hdec
+        Z.property.1 Z.val.ι Z.property.2]
     refine (Topology.IsEmbedding.inclusion ?_).isInducing.topologicalKrullDim_le
     intro x hx
-    have hx' : x ∈ subspacePointSet B (Spec (.of k)) hk X.1 W.subspace := hx
+    have hx' : x ∈ subspacePointSet B (Spec (.of k)) hk X.obj W.subspace := hx
     rw [hW] at hx'
     exact hsub hx'
   rw [hdimW, hd] at hle
   have : (deltaDimension (fieldSpaceSituation k B hk) f W).toNat ≤ d := by exact_mod_cast hle
-  show (fieldSpaceSituation k B hk).deltaValue f t ≤ d
+  change (fieldSpaceSituation k B hk).deltaValue f t ≤ d
   omega
 
 /-- **The dimension function of `Spec k` over itself vanishes**: the δ-value of the identity of

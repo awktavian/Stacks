@@ -40,8 +40,7 @@ open Stacks.AlgebraicGeometry.ProjInvertibleLocus
 open Stacks.AlgebraicGeometry.RelativeProjDegreeOne (unitSection)
 open Stacks.SymGraded
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable (V : X.Opens) (hV : IsAffineOpen V) (q : F ⟶ L)
   (e : L.over V ≅ SheafOfModules.unit (X.ringCatSheaf.over V))
@@ -228,22 +227,22 @@ open Stacks.ProjGlobalSectionsAppTop (resTop)
 open Stacks.ProjectiveFromSections (resT)
 open Stacks.SymGraded
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable (q : F ⟶ L) [Epi q] (Vt : TrivAffineOpens L)
-  (et : L.over Vt.1.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over Vt.1.1))
+  (et : L.over Vt.val.val ≅ SheafOfModules.unit (X.ringCatSheaf.over Vt.val.val))
 
 omit [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
   [Epi q] in
 /-- **The glued section restricted to a member of the cover is a section of `π` over that
 member**, as the inclusion of opens the pullback comparisons take as their hypothesis. -/
 public theorem preimage_self_le_localSection_preimage
-    (hq : Function.Surjective (q.val.app (op Vt.1.1))) :
-    Vt.1.1.ι ⁻¹ᵁ Vt.1.1 ≤
-      localSection Vt.1.1 q et Vt.1.2 hq ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ Vt.1.1) :=
-  (congrArg (fun k : Vt.1.1.toScheme ⟶ X => k ⁻¹ᵁ Vt.1.1)
-    (localSection_comp_projectiveBundleToBase Vt.1.1 q et Vt.1.2 hq)).ge
+    (hq : Function.Surjective (q.val.app (op Vt.val.val))) :
+    Vt.val.val.ι ⁻¹ᵁ Vt.val.val ≤
+      localSection Vt.val.val q et Vt.val.property hq ⁻¹ᵁ (projectiveBundleToBase X F ⁻¹ᵁ
+          Vt.val.val) :=
+  (congrArg (fun k : Vt.val.val.toScheme ⟶ X => k ⁻¹ᵁ Vt.val.val)
+    (localSection_comp_projectiveBundleToBase Vt.val.val q et Vt.val.property hq)).ge
 
 /-- **`Stacks.RelativeProj.globalSectionPullbackTwistIsoOnCover` is
 `…RelativeProj.restrictChartFactorisationPullbackTwistIso` at the glued section and the chart
@@ -252,16 +251,17 @@ identity: this is the one definitional crossing of the specialisation below, whi
 `Eq.trans` then takes for free. Read on a section instead, the same identity exhausts the
 200000-heartbeat budget — see this file's implementation notes. -/
 public theorem globalSectionPullbackTwistIsoOnCover_hom
-    (hq : Function.Surjective (q.val.app (op Vt.1.1))) {m₀ : Γ(F, Vt.1.1)}
-    (hg : localChartMap Vt.1.1 q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
+    (hq : Function.Surjective (q.val.app (op Vt.val.val))) {m₀ : Γ(F, Vt.val.val)}
+    (hg : localChartMap Vt.val.val q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F
-          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.1.1)
-        (localDegreeOne Vt.1.1 m₀).1 = ⊤) :
+          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.val.val)
+        (localDegreeOne Vt.val.val m₀).val = ⊤) :
     (globalSectionPullbackTwistIsoOnCover q Vt et hq hg).hom =
-      (restrictChartFactorisationPullbackTwistIso Vt.1.1 Vt.1.2 (globalSection q)
-        (localSection Vt.1.1 q et Vt.1.2 hq) (ι_comp_globalSection_eq_localSection q Vt et hq)
-        (localChartMap Vt.1.1 q et hq)
-        (localSection_comp_bundlePresentationIso_inv Vt.1.1 q et Vt.1.2 hq) hg).hom :=
+      (restrictChartFactorisationPullbackTwistIso Vt.val.val Vt.val.property (globalSection q)
+        (localSection Vt.val.val q et Vt.val.property hq)
+            (ι_comp_globalSection_eq_localSection q Vt et hq)
+        (localChartMap Vt.val.val q et hq)
+        (localSection_comp_bundlePresentationIso_inv Vt.val.val q et Vt.val.property hq) hg).hom :=
   rfl
 
 /-- **The object comparison over a member of the cover, read on the section the pulled-back
@@ -269,43 +269,46 @@ tautological map produces.** This is
 `restrictChartFactorisationPullbackTwistIso_hom_pullbackSection` at the glued section and the chart
 factorisation of `Stacks.RelativeProj.localSection`, over the open `V.ι ⁻¹ᵁ V`. -/
 public theorem globalSectionPullbackTwistIsoOnCover_hom_pullbackSection
-    (hq : Function.Surjective (q.val.app (op Vt.1.1))) {m₀ : Γ(F, Vt.1.1)}
-    (hg : localChartMap Vt.1.1 q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
+    (hq : Function.Surjective (q.val.app (op Vt.val.val))) {m₀ : Γ(F, Vt.val.val)}
+    (hg : localChartMap Vt.val.val q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F
-          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.1.1)
-        (localDegreeOne Vt.1.1 m₀).1 = ⊤) (x : Γ(F, Vt.1.1)) :
+          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.val.val)
+        (localDegreeOne Vt.val.val m₀).val = ⊤) (x : Γ(F, Vt.val.val)) :
     (globalSectionPullbackTwistIsoOnCover q Vt et hq hg).hom.val.app
-        (op (Vt.1.1.ι ⁻¹ᵁ Vt.1.1))
-        (Scheme.Modules.pullbackSection Vt.1.1.ι
+        (op (Vt.val.val.ι ⁻¹ᵁ Vt.val.val))
+        (Scheme.Modules.pullbackSection Vt.val.val.ι
           ((Scheme.Modules.pullback (globalSection q)).obj (tautologicalDatumTwist F))
-          Vt.1.1 (Vt.1.1.ι ⁻¹ᵁ Vt.1.1) le_rfl
+          Vt.val.val (Vt.val.val.ι ⁻¹ᵁ Vt.val.val) le_rfl
           (Scheme.Modules.pullbackSection (globalSection q) (tautologicalDatumTwist F)
-            (projectiveBundleToBase X F ⁻¹ᵁ Vt.1.1) Vt.1.1
+            (projectiveBundleToBase X F ⁻¹ᵁ Vt.val.val) Vt.val.val
             (preimage_preimage_of_comp_eq_id (projectiveBundleToBase X F) (globalSection q)
-              (globalSection_comp_projectiveBundleToBase q) Vt.1.1).ge
+              (globalSection_comp_projectiveBundleToBase q) Vt.val.val).ge
             (Scheme.Modules.pullbackSection (bundlePresentationIso F).inv
               (Stacks.ProjectiveBundleSplitting.tautologicalTwist F
                 (isQuasicoherentPieces_of_isQuasicoherent F))
-              ((symGradedBundle F).toBase ⁻¹ᵁ Vt.1.1)
-              (projectiveBundleToBase X F ⁻¹ᵁ Vt.1.1)
-              (preimage_bundlePresentationIso_inv_preimage_toBase Vt.1.1).ge
+              ((symGradedBundle F).toBase ⁻¹ᵁ Vt.val.val)
+              (projectiveBundleToBase X F ⁻¹ᵁ Vt.val.val)
+              (preimage_bundlePresentationIso_inv_preimage_toBase Vt.val.val).ge
               ((Stacks.ProjectiveBundleSplitting.tautologicalMap F
                   (isQuasicoherentPieces_of_isQuasicoherent F)).val.app
-                (op ((symGradedBundle F).toBase ⁻¹ᵁ Vt.1.1))
-                (unitSection (symGradedBundle F).toBase F Vt.1.1 x)))))
-      = resT (Vt.1.1.ι ⁻¹ᵁ Vt.1.1) (pullbackDegreeSection _
-          (chartFactor _ (localDegreeOne Vt.1.1 m₀).2 (localChartMap Vt.1.1 q et hq) hg)
-          (localDegreeOne Vt.1.1 x)) :=
+                (op ((symGradedBundle F).toBase ⁻¹ᵁ Vt.val.val))
+                (unitSection (symGradedBundle F).toBase F Vt.val.val x)))))
+      = resT (Vt.val.val.ι ⁻¹ᵁ Vt.val.val) (pullbackDegreeSection _
+          (chartFactor _ (localDegreeOne Vt.val.val m₀).property
+              (localChartMap Vt.val.val q et hq) hg)
+          (localDegreeOne Vt.val.val x)) :=
   (Stacks.AlgebraicGeometry.ChartCocycleRigidity.app_val_congr
       (globalSectionPullbackTwistIsoOnCover_hom q Vt et hq hg)
-      (op (Vt.1.1.ι ⁻¹ᵁ Vt.1.1)) _).trans
-    (restrictChartFactorisationPullbackTwistIso_hom_pullbackSection Vt.1.1 Vt.1.2 (globalSection q)
-      (localSection Vt.1.1 q et Vt.1.2 hq) (ι_comp_globalSection_eq_localSection q Vt et hq)
-      (localChartMap Vt.1.1 q et hq)
-      (localSection_comp_bundlePresentationIso_inv Vt.1.1 q et Vt.1.2 hq) hg
-      (Vt.1.1.ι ⁻¹ᵁ Vt.1.1) le_rfl
+      (op (Vt.val.val.ι ⁻¹ᵁ Vt.val.val)) _).trans
+    (restrictChartFactorisationPullbackTwistIso_hom_pullbackSection Vt.val.val Vt.val.property
+        (globalSection q)
+      (localSection Vt.val.val q et Vt.val.property hq)
+          (ι_comp_globalSection_eq_localSection q Vt et hq)
+      (localChartMap Vt.val.val q et hq)
+      (localSection_comp_bundlePresentationIso_inv Vt.val.val q et Vt.val.property hq) hg
+      (Vt.val.val.ι ⁻¹ᵁ Vt.val.val) le_rfl
       (preimage_preimage_of_comp_eq_id (projectiveBundleToBase X F) (globalSection q)
-        (globalSection_comp_projectiveBundleToBase q) Vt.1.1).ge
+        (globalSection_comp_projectiveBundleToBase q) Vt.val.val).ge
       (preimage_self_le_localSection_preimage q Vt et hq) x)
 
 omit [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
@@ -319,34 +322,35 @@ the frame isomorphism on such a multiple, returning the scalar; and
 `resTop_preimageSelfTopRingHom` cancels the two restrictions between `V` and `V.ι ⁻¹ᵁ V`, which
 is what puts the scalar in the spelling the `ℒ` side of the datum produces. -/
 public theorem pinnedFrameIso_inv_resT_pullbackDegreeSection
-    (hq : Function.Surjective (q.val.app (op Vt.1.1))) {m₀ : Γ(F, Vt.1.1)}
-    (hm₀ : ofPushforwardUnit Vt.1.1.ι
-      ((trivializedQuotientHom Vt.1.1 q et).val.app (op Vt.1.1) m₀) = 1)
-    (hg : localChartMap Vt.1.1 q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
+    (hq : Function.Surjective (q.val.app (op Vt.val.val))) {m₀ : Γ(F, Vt.val.val)}
+    (hm₀ : ofPushforwardUnit Vt.val.val.ι
+      ((trivializedQuotientHom Vt.val.val q et).val.app (op Vt.val.val) m₀) = 1)
+    (hg : localChartMap Vt.val.val q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F
-          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.1.1)
-        (localDegreeOne Vt.1.1 m₀).1 = ⊤) (x : Γ(F, Vt.1.1)) :
+          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.val.val)
+        (localDegreeOne Vt.val.val m₀).val = ⊤) (x : Γ(F, Vt.val.val)) :
     (pinnedFrameIso
           ((schemeSheafGradedAlgebra F
-            (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.1.1)
-          (localDegreeOne Vt.1.1 m₀) (localChartMap Vt.1.1 q et hq) hg).inv.val.app
-        (op (Vt.1.1.ι ⁻¹ᵁ Vt.1.1))
-        (resT (Vt.1.1.ι ⁻¹ᵁ Vt.1.1) (pullbackDegreeSection _
-          (chartFactor _ (localDegreeOne Vt.1.1 m₀).2 (localChartMap Vt.1.1 q et hq) hg)
-          (localDegreeOne Vt.1.1 x)))
-      = ofPushforwardUnit Vt.1.1.ι
-          ((trivializedQuotientHom Vt.1.1 q et).val.app (op Vt.1.1) x) :=
+            (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.val.val)
+          (localDegreeOne Vt.val.val m₀) (localChartMap Vt.val.val q et hq) hg).inv.val.app
+        (op (Vt.val.val.ι ⁻¹ᵁ Vt.val.val))
+        (resT (Vt.val.val.ι ⁻¹ᵁ Vt.val.val) (pullbackDegreeSection _
+          (chartFactor _ (localDegreeOne Vt.val.val m₀).property
+              (localChartMap Vt.val.val q et hq) hg)
+          (localDegreeOne Vt.val.val x)))
+      = ofPushforwardUnit Vt.val.val.ι
+          ((trivializedQuotientHom Vt.val.val q et).val.app (op Vt.val.val) x) :=
   (congrArg
       (fun z => (pinnedFrameIso
             ((schemeSheafGradedAlgebra F
-              (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.1.1)
-            (localDegreeOne Vt.1.1 m₀) (localChartMap Vt.1.1 q et hq) hg).inv.val.app
-          (op (Vt.1.1.ι ⁻¹ᵁ Vt.1.1)) z)
-      (resT_pullbackDegreeSection_localChartMap Vt.1.1 q et hq hm₀ hg x
-        (Vt.1.1.ι ⁻¹ᵁ Vt.1.1))).trans
-    ((pinnedFrameIso_inv_smul_resT _ (localDegreeOne Vt.1.1 m₀)
-          (localChartMap Vt.1.1 q et hq) hg (Vt.1.1.ι ⁻¹ᵁ Vt.1.1) _).trans
-      (resTop_preimageSelfTopRingHom Vt.1.1 _))
+              (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.val.val)
+            (localDegreeOne Vt.val.val m₀) (localChartMap Vt.val.val q et hq) hg).inv.val.app
+          (op (Vt.val.val.ι ⁻¹ᵁ Vt.val.val)) z)
+      (resT_pullbackDegreeSection_localChartMap Vt.val.val q et hq hm₀ hg x
+        (Vt.val.val.ι ⁻¹ᵁ Vt.val.val))).trans
+    ((pinnedFrameIso_inv_smul_resT _ (localDegreeOne Vt.val.val m₀)
+          (localChartMap Vt.val.val q et hq) hg (Vt.val.val.ι ⁻¹ᵁ Vt.val.val) _).trans
+      (resTop_preimageSelfTopRingHom Vt.val.val _))
 
 /-- **The `𝒪(1)` side of the local classifying datum, on a pulled-back section** — and it lands
 on the same trivialised quotient as the `ℒ` side.
@@ -357,24 +361,24 @@ the inverse image of the pulled-back tautological map,
 comparison onto the section the pinning match is stated on, and
 `pinnedFrameIso_inv_resT_pullbackDegreeSection` inverts the frame on it. -/
 public theorem pullbackQuotientMap_comp_pinnedFrameIso_inv_unitSection
-    (hq : Function.Surjective (q.val.app (op Vt.1.1))) {m₀ : Γ(F, Vt.1.1)}
-    (hm₀ : ofPushforwardUnit Vt.1.1.ι
-      ((trivializedQuotientHom Vt.1.1 q et).val.app (op Vt.1.1) m₀) = 1)
-    (hg : localChartMap Vt.1.1 q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
+    (hq : Function.Surjective (q.val.app (op Vt.val.val))) {m₀ : Γ(F, Vt.val.val)}
+    (hm₀ : ofPushforwardUnit Vt.val.val.ι
+      ((trivializedQuotientHom Vt.val.val q et).val.app (op Vt.val.val) m₀) = 1)
+    (hg : localChartMap Vt.val.val q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F
-          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.1.1)
-        (localDegreeOne Vt.1.1 m₀).1 = ⊤) (x : Γ(F, Vt.1.1)) :
-    ((Scheme.Modules.pullback Vt.1.1.ι).map
+          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.val.val)
+        (localDegreeOne Vt.val.val m₀).val = ⊤) (x : Γ(F, Vt.val.val)) :
+    ((Scheme.Modules.pullback Vt.val.val.ι).map
             ((tautologicalDatum F).pullbackQuotientMap (globalSection q)
               (globalSection_comp_projectiveBundleToBase q)) ≫
           (globalSectionPullbackTwistIsoOnCover q Vt et hq hg).hom ≫
-            (pinnedFrameIso _ (localDegreeOne Vt.1.1 m₀)
-              (localChartMap Vt.1.1 q et hq) hg).inv).val.app
-        (op (Vt.1.1.ι ⁻¹ᵁ Vt.1.1)) (unitSection Vt.1.1.ι F Vt.1.1 x)
-      = ofPushforwardUnit Vt.1.1.ι
-          ((trivializedQuotientHom Vt.1.1 q et).val.app (op Vt.1.1) x) := by
+            (pinnedFrameIso _ (localDegreeOne Vt.val.val m₀)
+              (localChartMap Vt.val.val q et hq) hg).inv).val.app
+        (op (Vt.val.val.ι ⁻¹ᵁ Vt.val.val)) (unitSection Vt.val.val.ι F Vt.val.val x)
+      = ofPushforwardUnit Vt.val.val.ι
+          ((trivializedQuotientHom Vt.val.val q et).val.app (op Vt.val.val) x) := by
   refine Eq.trans
-    (comp_val_app_apply_eq _ _ _ (pullback_map_pullbackQuotientMap_unitSection Vt.1.1
+    (comp_val_app_apply_eq _ _ _ (pullback_map_pullbackQuotientMap_unitSection Vt.val.val
       (globalSection q) (globalSection_comp_projectiveBundleToBase q) x)) ?_
   refine Eq.trans (comp_val_app_apply_eq _ _ _
     (globalSectionPullbackTwistIsoOnCover_hom_pullbackSection q Vt et hq hg x)) ?_
@@ -394,25 +398,25 @@ quantification the pinning match offers — and that is why the members of
 `pullback_map_comp_pullbackIsoUnitOfOverIsoUnit_hom_unitSection`, which land on the same
 trivialised quotient. -/
 public theorem pullbackQuotientMap_comp_pinnedFrameIso_inv
-    (hq : Function.Surjective (q.val.app (op Vt.1.1))) {m₀ : Γ(F, Vt.1.1)}
-    (hm₀ : ofPushforwardUnit Vt.1.1.ι
-      ((trivializedQuotientHom Vt.1.1 q et).val.app (op Vt.1.1) m₀) = 1)
-    (hg : localChartMap Vt.1.1 q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
+    (hq : Function.Surjective (q.val.app (op Vt.val.val))) {m₀ : Γ(F, Vt.val.val)}
+    (hm₀ : ofPushforwardUnit Vt.val.val.ι
+      ((trivializedQuotientHom Vt.val.val q et).val.app (op Vt.val.val) m₀) = 1)
+    (hg : localChartMap Vt.val.val q et hq ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen
         ((schemeSheafGradedAlgebra F
-          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.1.1)
-        (localDegreeOne Vt.1.1 m₀).1 = ⊤) :
-    (Scheme.Modules.pullback Vt.1.1.ι).map
+          (isQuasicoherentPieces_of_isQuasicoherent F)).grading Vt.val.val)
+        (localDegreeOne Vt.val.val m₀).val = ⊤) :
+    (Scheme.Modules.pullback Vt.val.val.ι).map
           ((tautologicalDatum F).pullbackQuotientMap (globalSection q)
             (globalSection_comp_projectiveBundleToBase q)) ≫
         (globalSectionPullbackTwistIsoOnCover q Vt et hq hg).hom ≫
-          (pinnedFrameIso _ (localDegreeOne Vt.1.1 m₀)
-            (localChartMap Vt.1.1 q et hq) hg).inv
-      = (Scheme.Modules.pullback Vt.1.1.ι).map q ≫
-          (pullbackIsoUnitOfOverIsoUnit Vt.1.1 L et).hom :=
-  Stacks.Chow.GenuineChern.pullback_hom_ext_of_isAffineOpen Vt.1.1.ι Vt.1.2
-    Vt.1.1.ι_preimage_self F fun x =>
+          (pinnedFrameIso _ (localDegreeOne Vt.val.val m₀)
+            (localChartMap Vt.val.val q et hq) hg).inv
+      = (Scheme.Modules.pullback Vt.val.val.ι).map q ≫
+          (pullbackIsoUnitOfOverIsoUnit Vt.val.val L et).hom :=
+  Stacks.Chow.GenuineChern.pullback_hom_ext_of_isAffineOpen Vt.val.val.ι Vt.val.property
+    Vt.val.val.ι_preimage_self F fun x =>
       (pullbackQuotientMap_comp_pinnedFrameIso_inv_unitSection q Vt et hq hm₀ hg x).trans
-        (pullback_map_comp_pullbackIsoUnitOfOverIsoUnit_hom_unitSection Vt.1.1 q et x).symm
+        (pullback_map_comp_pullbackIsoUnitOfOverIsoUnit_hom_unitSection Vt.val.val q et x).symm
 
 /-- **The local classifying datum over a member of the cover, with nothing left for the
 consumer.** Over a trivialising affine open the inverse image of the module the glued section
@@ -430,23 +434,25 @@ member's own `Nonempty`, the surjectivity on sections from
 `Stacks.RelativeProj.exists_app_trivializedQuotientHom_eq_one` and the standard-open hypothesis
 from `Stacks.RelativeProj.preimage_basicOpen_localDegreeOne_eq_top`. -/
 public theorem exists_classifyingIso_onCover :
-    ∃ α : (Scheme.Modules.pullback Vt.1.1.ι).obj
+    ∃ α : (Scheme.Modules.pullback Vt.val.val.ι).obj
           ((Scheme.Modules.pullback (globalSection q)).obj (tautologicalDatum F).twist) ≅
-        (Scheme.Modules.pullback Vt.1.1.ι).obj L,
-      (Scheme.Modules.pullback Vt.1.1.ι).map
+        (Scheme.Modules.pullback Vt.val.val.ι).obj L,
+      (Scheme.Modules.pullback Vt.val.val.ι).map
             ((tautologicalDatum F).pullbackQuotientMap (globalSection q)
               (globalSection_comp_projectiveBundleToBase q)) ≫ α.hom =
-        (Scheme.Modules.pullback Vt.1.1.ι).map q := by
-  have hq := surjective_app_of_isAffineOpen_of_epi q Vt.1.2
-  obtain ⟨m₀, hm₀⟩ := exists_app_trivializedQuotientHom_eq_one Vt.1.1 q Vt.2.some hq
-  have hg := preimage_basicOpen_localDegreeOne_eq_top Vt.1.1 q Vt.2.some hq hm₀
-  refine ⟨(globalSectionPullbackTwistIsoOnCover q Vt Vt.2.some hq hg ≪≫
-      (pinnedFrameIso _ (localDegreeOne Vt.1.1 m₀) (localChartMap Vt.1.1 q Vt.2.some hq)
+        (Scheme.Modules.pullback Vt.val.val.ι).map q := by
+  have hq := surjective_app_of_isAffineOpen_of_epi q Vt.val.property
+  obtain ⟨m₀, hm₀⟩ := exists_app_trivializedQuotientHom_eq_one Vt.val.val q Vt.property.some hq
+  have hg := preimage_basicOpen_localDegreeOne_eq_top Vt.val.val q Vt.property.some hq hm₀
+  refine ⟨(globalSectionPullbackTwistIsoOnCover q Vt Vt.property.some hq hg ≪≫
+      (pinnedFrameIso _ (localDegreeOne Vt.val.val m₀)
+          (localChartMap Vt.val.val q Vt.property.some hq)
         hg).symm) ≪≫
-    (pullbackIsoUnitOfOverIsoUnit Vt.1.1 L Vt.2.some).symm, ?_⟩
+    (pullbackIsoUnitOfOverIsoUnit Vt.val.val L Vt.property.some).symm, ?_⟩
   exact (Category.assoc _ _ _).symm.trans
-    ((CategoryTheory.Iso.comp_inv_eq (pullbackIsoUnitOfOverIsoUnit Vt.1.1 L Vt.2.some)).mpr
-      (pullbackQuotientMap_comp_pinnedFrameIso_inv q Vt Vt.2.some hq hm₀ hg))
+    ((CategoryTheory.Iso.comp_inv_eq
+        (pullbackIsoUnitOfOverIsoUnit Vt.val.val L Vt.property.some)).mpr
+      (pullbackQuotientMap_comp_pinnedFrameIso_inv q Vt Vt.property.some hq hm₀ hg))
 
 /-- **`exists_classifies` for one invertible quotient, at the tautological datum of `𝐏(ℰ)`.**
 Every epimorphism `q : ℰ ↠ ℒ` onto an invertible module is classified by a section of
@@ -457,11 +463,11 @@ of `X` by the trivialising affine opens — a cover by
 `Stacks.RelativeProj.exists_trivAffineOpen_mem_le` — fed with the local classifying datum
 `exists_classifyingIso_onCover`, which needs nothing of the consumer. -/
 public theorem exists_classifies_globalSection
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L) :
     ∃ σ : X ⟶ projectiveBundle X F, ∃ hσ : σ ≫ projectiveBundleToBase X F = 𝟙 X,
       (tautologicalDatum F).Classifies σ hσ ⟨L, hL, q, ‹Epi q›⟩ :=
   (tautologicalDatum F).exists_classifies_of_pullback_cover q hL
-    (fun Vt : TrivAffineOpens L => Vt.1.1)
+    (fun Vt : TrivAffineOpens L => Vt.val.val)
     (fun x => by
       obtain ⟨Vt, hxV, -⟩ := exists_trivAffineOpen_mem_le (L := L) (U := ⊤) (x := x) trivial
       exact ⟨Vt, hxV⟩)

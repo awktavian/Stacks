@@ -66,8 +66,8 @@ irreducible component. -/
 private theorem exists_mem_genericPoints_specializes {A : Type*} [TopologicalSpace A]
     [QuasiSober A] (x : A) : ∃ η ∈ genericPoints A, η ⤳ x := by
   refine ⟨(genericPoints.ofComponent
-      ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).1,
-    (genericPoints.ofComponent _).2, ?_⟩
+      ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).val,
+    (genericPoints.ofComponent _).property, ?_⟩
   rw [specializes_iff_mem_closure, genericPoints.isGenericPoint_ofComponent]
   exact mem_irreducibleComponent
 
@@ -84,7 +84,7 @@ private theorem injective_cycleGroupRestrict_of_surjective (C : ChowSituation.{u
   apply Function.locallyFinsuppWithin.ext
   intro y
   obtain ⟨z, rfl⟩ := hsurj y
-  have h := congrArg (fun e : CycleGroup C sU k ↦ e.1 z) hcd
+  have h := congrArg (fun e : CycleGroup C sU k ↦ e.val z) hcd
   simpa only [cycleGroupRestrict_apply] using h
 
 /-- **Stacks Project, Section 0H4E.** The base-change homomorphism

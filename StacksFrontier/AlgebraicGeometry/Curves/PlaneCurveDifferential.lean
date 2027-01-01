@@ -9,6 +9,7 @@ public import Mathlib.RingTheory.Etale.Kaehler
 public import Mathlib.RingTheory.Ideal.KrullsHeightTheorem
 public import Mathlib.RingTheory.Ideal.Quotient.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import StacksFrontier.AlgebraicGeometry.Curves.Models.PlaneCurveModel
 public import StacksFrontier.AlgebraicGeometry.Variety.Curve.Defs
 public import StacksFrontier.RingTheory.CompleteIntersection.AtPrime
 public import StacksFrontier.RingTheory.Kaehler.Basic
@@ -43,7 +44,7 @@ homogeneous `F` in three variables and the plane curve is the projective curve `
 * `AlgebraicGeometry.ProjectivePlaneCurve`: an irreducible projective plane curve `D = V(F)`
   together with the affine plane curve its standard chart cuts out, and
   `AlgebraicGeometry.ProjectivePlaneCurve.curve`,
-  `AlgebraicGeometry.ProjectivePlaneCurve.inclusion`: the reduced projective curve and its
+  `AlgebraicGeometry.ProjectivePlaneCurve.inclusion`: the projective curve `V(F)` and its
   closed immersion into the projective plane.
 
 ## Main results
@@ -81,9 +82,9 @@ denominator is nonzero, so no consumer need know which was chosen.
 That at least one partial derivative of an irreducible `f` is nonzero as a *polynomial* uses
 perfectness of `k`: in characteristic `p` a polynomial killed by both partial derivatives is
 a `p`-th power of a polynomial whose coefficients are the `p`-th roots of its own, hence is
-not irreducible. This is the only place where anything beyond `Field k` is used, so the
-hypothesis is `PerfectField k` and not algebraic closedness, which is what the source
-assumes. That the nonzero partial derivative survives in the function field is a degree
+not irreducible. This is the single place in this file where anything beyond `Field k` is
+used, so the assumption is `PerfectField k` and not algebraic closedness, which is what the
+source assumes. That the nonzero partial derivative survives in the function field is a degree
 count: `f` cannot divide a nonzero polynomial of smaller total degree.
 
 That `dx` and `dy` are nonzero in `Ω[K⁄k]` when the corresponding partial derivative is
@@ -99,11 +100,20 @@ basis `dX₀, dX₁` of `Ω[k[x,y]⁄k]` and pushed to `K` along
 `KaehlerDifferential.mapBaseChange`.
 
 Projective points are relevant homogeneous prime ideals of the standard graded polynomial
-ring in three variables; the projective plane curve is the reduced induced closed subscheme
-of the vanishing set of `F`, and its inclusion into the projective plane is the subscheme
-immersion. That the dehomogenization `F(1, x, y)` of an irreducible `F` not divisible by the
-first coordinate is itself irreducible is carried as a field of
-`AlgebraicGeometry.ProjectivePlaneCurve` rather than proved.
+ring in three variables; the projective plane curve is the closed subscheme
+`Proj (k[T₀, T₁, T₂]/(F))` of `Stacks.Models.PlaneCurveModel`, and its inclusion into the
+projective plane is the closed immersion induced by the quotient map.
+
+The rest of the situation of Stacks 09U0 — `D` as a projective curve over `k`, the
+identification of `K` with its function field, the abstract curve `C` of `K` with the
+surjection `C ⟶ D` (bijective over the nonsingular locus, an isomorphism if `D` is
+nonsingular) and the canonical divisor `K_C = div(ω)` on `C` — is constructed and proved in
+`StacksFrontier.AlgebraicGeometry.Curves.PlaneCurveSituation`, whose
+`AlgebraicGeometry.ProjectivePlaneCurve.situation` carries the full statement. There the
+irreducibility of the dehomogenization `F(1, x, y)` of an irreducible `F` with `T₀ ∤ F` is also
+proved (`AlgebraicGeometry.ProjectivePlaneCurve.irreducible_dehomCoeff`), and
+`AlgebraicGeometry.ProjectivePlaneCurve.ofEquation` builds a `ProjectivePlaneCurve` from `F`
+alone.
 
 ## References
 
@@ -213,8 +223,6 @@ instance isCurve_structureMap : IsCurve k C.structureMap := by
     RingHom.finiteType_algebraMap.mpr inferInstance
   have hfinite : (algebraMap k A).FiniteType := by
     convert RingHom.FiniteType.comp_surjective hfinitePoly hq using 1
-    ext r
-    exact q.commutes' r
   have hvariety : IsVariety k C.structureMap :=
     { toIsIntegral := inferInstance
       toIsSeparated := inferInstance
@@ -237,10 +245,10 @@ private theorem pderiv_totalDegree_lt (f : MvPolynomial (Fin 2) k) (i : Fin 2)
     exact h rfl
   apply (Finset.sup_lt_iff hpos).mpr
   intro m hm
-  have hc : MvPolynomial.coeff m (MvPolynomial.pderiv i f) ≠ 0 :=
+  have hc : (MvPolynomial.pderiv i f).coeff m ≠ 0 :=
     MvPolynomial.mem_support_iff.mp hm
   rw [MvPolynomial.coeff_pderiv] at hc
-  have hc' : MvPolynomial.coeff (m + Finsupp.single i 1) f ≠ 0 := by
+  have hc' : f.coeff (m + Finsupp.single i 1) ≠ 0 := by
     intro hz
     simp [hz] at hc
   have hs : m + Finsupp.single i 1 ∈ f.support := MvPolynomial.mem_support_iff.mpr hc'
@@ -255,8 +263,8 @@ private theorem natCast_exponent_eq_zero_of_pderiv_eq_zero
     (hderiv : MvPolynomial.pderiv i f = 0) (m : Fin 2 →₀ ℕ)
     (hm : m ∈ f.support) : (m i : k) = 0 := by
   by_cases hpos : 0 < m i
-  · have hz : MvPolynomial.coeff (m - Finsupp.single i 1)
-        (MvPolynomial.pderiv i f) = 0 := by simp [hderiv]
+  · have hz : (MvPolynomial.pderiv i f).coeff
+        (m - Finsupp.single i 1) = 0 := by simp [hderiv]
     have hidx : m - Finsupp.single i 1 + Finsupp.single i 1 = m :=
       Finsupp.sub_add_single_one_cancel (ne_of_gt hpos)
     have hcastEq : ((m i - 1 : ℕ) : k) + 1 = (m i : k) := by
@@ -305,14 +313,14 @@ private theorem pderivs_not_both_zero [PerfectField k] {f : MvPolynomial (Fin 2)
       fin_cases i
       · exact exponent_eq_zero_of_pderiv_eq_zero f 0 hdx m hm
       · exact exponent_eq_zero_of_pderiv_eq_zero f 1 hdy m hm
-    have hfC : f = MvPolynomial.C (MvPolynomial.coeff 0 f) := by
+    have hfC : f = MvPolynomial.C (f.coeff 0) := by
       ext m
       by_cases hm0 : m = 0
       · subst m
         simp
       · rw [MvPolynomial.notMem_support_iff.mp fun hm => hm0 (hconstant m hm),
           MvPolynomial.coeff_C_of_ne_zero hm0]
-    have hc : MvPolynomial.coeff 0 f ≠ 0 := fun hz => hf.ne_zero (by rw [hfC, hz, map_zero])
+    have hc : f.coeff 0 ≠ 0 := fun hz => hf.ne_zero (by rw [hfC, hz, map_zero])
     exact hf.not_isUnit (by
       rw [hfC]
       exact (isUnit_iff_ne_zero.mpr hc).map (MvPolynomial.C : k →+* MvPolynomial (Fin 2) k))
@@ -324,7 +332,7 @@ private theorem pderivs_not_both_zero [PerfectField k] {f : MvPolynomial (Fin 2)
       fin_cases i
       · exact exponent_dvd_of_pderiv_eq_zero f 0 hdx m hm
       · exact exponent_dvd_of_pderiv_eq_zero f 1 hdy m hm
-    let root (m : Fin 2 →₀ ℕ) := (frobeniusEquiv k p).symm (MvPolynomial.coeff m f)
+    let root (m : Fin 2 →₀ ℕ) := (frobeniusEquiv k p).symm (f.coeff m)
     let g : MvPolynomial (Fin 2) k :=
       ∑ m ∈ f.support, MvPolynomial.monomial (divideExponent p m) (root m)
     have hg : g ^ p = f := by
@@ -381,9 +389,9 @@ private theorem D_coordinate_ne_zero :
   have hkill (q : P) (hq : φ q = 0) : φ (dP q) = 0 := by
     obtain ⟨r, rfl⟩ := (Ideal.mem_span_singleton.mp (Ideal.Quotient.eq_zero_iff_mem.mp hq))
     rw [dP.leibniz, hdf, smul_zero, add_zero]
-    show φ C.equation * φ (dP r) = 0
+    change φ C.equation * φ (dP r) = 0
     have hf : φ C.equation = 0 := by
-      show Ideal.Quotient.mk I C.equation = 0
+      change Ideal.Quotient.mk I C.equation = 0
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.subset_span (by simp))
     simp [hf]
   let dA : Derivation k A A :=
@@ -400,32 +408,32 @@ private theorem D_coordinate_ne_zero :
   let Ψ : Ω[K⁄k] →ₗ[K] K := Λ.comp e.symm.toLinearMap
   have hdAx : dA (Ideal.Quotient.mk I (MvPolynomial.X (0 : Fin 2))) =
       φ (MvPolynomial.pderiv 1 C.equation) := by
-    show dA (φ (MvPolynomial.X (0 : Fin 2))) = _
+    change dA (φ (MvPolynomial.X (0 : Fin 2))) = _
     rw [hdA_apply]
-    simp only [Fin.isValue, Derivation.coe_sub, Derivation.coe_smul, Pi.sub_apply,
+    simp only [Fin.isValue, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
       Pi.smul_apply, smul_eq_mul, MvPolynomial.pderiv_X_of_ne (by decide : (0 : Fin 2) ≠ 1),
       mul_zero, sub_zero, map_mul, dP]
     rw [MvPolynomial.pderiv_X_self, map_one, mul_one]
   have hdAy : dA (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2))) =
       -φ (MvPolynomial.pderiv 0 C.equation) := by
-    show dA (φ (MvPolynomial.X (1 : Fin 2))) = _
+    change dA (φ (MvPolynomial.X (1 : Fin 2))) = _
     rw [hdA_apply]
-    simp only [Fin.isValue, Derivation.coe_sub, Derivation.coe_smul, Pi.sub_apply,
+    simp only [Fin.isValue, FunLike.coe_sub, FunLike.coe_smul, Pi.sub_apply,
       Pi.smul_apply, MvPolynomial.pderiv_X_of_ne (by decide : (1 : Fin 2) ≠ 0), smul_eq_mul,
       mul_zero, zero_sub, map_neg, map_mul, dP]
     rw [MvPolynomial.pderiv_X_self, map_one, mul_one]
   have hΛ (a : A) : Λ (1 ⊗ₜ[A] KaehlerDifferential.D k A a) = algebraMap A K (dA a) := by
     simp only [Λ, LinearMap.comp_apply, Algebra.TensorProduct.lmul'',
       LinearMap.baseChange_tmul, Lk, L, Derivation.liftKaehlerDifferential_comp_D]
-    show (1 : K) * algebraMap A K (dA a) = _
+    change (1 : K) * algebraMap A K (dA a) = _
     simp
   have hx : Ψ (KaehlerDifferential.D k K C.x) = C.partialY := by
-    show Λ (e.symm (KaehlerDifferential.D k K
+    change Λ (e.symm (KaehlerDifferential.D k K
       (algebraMap A K (Ideal.Quotient.mk I (MvPolynomial.X (0 : Fin 2)))))) = C.partialY
     rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap, hΛ, hdAx]
     rfl
   have hy : Ψ (KaehlerDifferential.D k K C.y) = -C.partialX := by
-    show Λ (e.symm (KaehlerDifferential.D k K
+    change Λ (e.symm (KaehlerDifferential.D k K
       (algebraMap A K (Ideal.Quotient.mk I (MvPolynomial.X (1 : Fin 2)))))) = -C.partialX
     rw [KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale_symm_D_algebraMap, hΛ, hdAy,
       map_neg]
@@ -553,13 +561,27 @@ end AffinePlaneCurve
 
 /-! ### The projective plane curve -/
 
-/-- **Stacks 09U0.** An irreducible projective plane curve `D = V(F)` over a field, together
-with the affine plane curve cut out on the standard chart `X₀ = 1` by the dehomogenization
-`f(x, y) = F(1, x, y)`.
+/-- **Stacks 09U0.** The data of the plane-curve situation: an irreducible homogeneous
+`F ∈ k[T₀, T₁, T₂]` of degree `d`, not a scalar multiple of `T₀`, together with the affine plane
+curve cut out on the standard chart `T₀ = 1` by the dehomogenization `f(x, y) = F(1, x, y)`,
+whose fraction field of `k[x, y]/(f)` is `K`.
 
-The irreducibility of the dehomogenization is carried as a field rather than deduced from the
-irreducibility of `F` and the assumption that `F` is not a scalar multiple of the first
-coordinate. -/
+This structure records the input data of the situation. The objects the source builds from it
+are constructed, and their properties proved, in
+`StacksFrontier.AlgebraicGeometry.Curves.PlaneCurveSituation`: the curve `D = V(F)`
+(`AlgebraicGeometry.ProjectivePlaneCurve.curve`), the abstract curve `C` of `K`
+(`AlgebraicGeometry.ProjectivePlaneCurve.abstractCurve`, the normalization of `D`) with
+`K ≃ₐ[k] C.functionField`, the surjection `C ⟶ D`
+(`AlgebraicGeometry.ProjectivePlaneCurve.abstractCurveMap`), bijective over the nonsingular
+locus and an isomorphism when `D` is nonsingular, the differential `ω`
+(`AlgebraicGeometry.ProjectivePlaneCurve.differential`) and `K_C = div(ω)` on `C`
+(`AlgebraicGeometry.ProjectivePlaneCurve.canonicalDivisor`); the complete statement is
+`AlgebraicGeometry.ProjectivePlaneCurve.situation`.
+
+The field `affineChart` is determined by `F` through `affineChart_equation`; its irreducibility
+is a consequence of the other fields, proved as
+`AlgebraicGeometry.ProjectivePlaneCurve.irreducible_dehomCoeff`, and
+`AlgebraicGeometry.ProjectivePlaneCurve.ofEquation` builds the structure from `F` alone. -/
 @[stacks 09U0 "the plane-curve situation"]
 structure ProjectivePlaneCurve (k : Type u) [Field k] where
   /-- The homogeneous equation `F` of the curve. -/
@@ -602,17 +624,22 @@ plane. -/
 def closedLocus : TopologicalSpace.Closeds D.projectivePlane :=
   ⟨D.zeroLocus, ProjectiveSpectrum.isClosed_zeroLocus _ _⟩
 
-/-- **Stacks 09U0.** The projective plane curve `D = V(F)`, as the reduced induced closed
-subscheme of the projective plane on the vanishing set of `F`. -/
+/-- **Stacks 09U0.** The projective plane curve `D = V(F)`, the closed subscheme
+`Proj (k[T₀, T₁, T₂]/(F))` of the projective plane cut out by the equation `F`. -/
 @[stacks 09U0 "the projective plane curve D = V(F)"]
-def curve : Scheme.{u} :=
-  (Scheme.IdealSheafData.vanishingIdeal D.closedLocus).subscheme
+abbrev curve : Scheme.{u} :=
+  Stacks.Models.PlaneCurveModel.scheme D.equation D.isHomogeneous_equation
 
 /-- **Stacks 09U0.** The closed immersion of the projective plane curve into the projective
 plane. -/
 @[stacks 09U0 "the closed immersion of D into the projective plane"]
 def inclusion : D.curve ⟶ D.projectivePlane :=
-  (Scheme.IdealSheafData.vanishingIdeal D.closedLocus).subschemeι
+  Stacks.Models.PlaneCurveModel.embedding D.equation D.isHomogeneous_equation
+
+/-- The inclusion of the projective plane curve into the projective plane is a closed
+immersion. -/
+instance isClosedImmersion_inclusion : IsClosedImmersion D.inclusion :=
+  Stacks.Models.PlaneCurveModel.isClosedImmersion_embedding _ _
 
 /-- **Stacks 09U0.** The distinguished rational differential `ω = dx/f_y = -dy/f_x` of the
 plane curve, taken on its standard affine chart. -/

@@ -107,22 +107,22 @@ private theorem finite_of_dedekind {B : Type u} [CommRing B] [IsDedekindDomain B
   refine ⟨P, ?_, rfl⟩
   rcases lt_or_gt_of_ne hP with h | h
   · right
-    show 1 < P.valuation K y⁻¹
+    change 1 < P.valuation K y⁻¹
     rw [map_inv₀]
-    exact one_lt_inv_iff₀.2 ⟨zero_lt_iff.2 ((_root_.map_ne_zero _).2 hy), h⟩
+    exact one_lt_inv_iff₀.2 ⟨pos_iff_ne_zero.2 ((_root_.map_ne_zero _).2 hy), h⟩
   · exact Or.inl h
 
 include k
 
 /-- Every place of `K` is discrete. -/
 public theorem isDiscrete (v : Place K) : v.IsDiscrete := by
-  rcases v.1.mem_or_inv_mem (gen k K) with h | h
+  rcases v.val.mem_or_inv_mem (gen k K) with h | h
   · exact isDiscrete_of_mem k _ v h
   · exact isDiscrete_of_mem k _ v h
 
 /-- Every residue field of `K` is finite. -/
-public theorem finite_residueField (v : Place K) : Finite (IsLocalRing.ResidueField v.1) := by
-  rcases v.1.mem_or_inv_mem (gen k K) with h | h
+public theorem finite_residueField (v : Place K) : Finite (IsLocalRing.ResidueField v.val) := by
+  rcases v.val.mem_or_inv_mem (gen k K) with h | h
   · exact finite_residueField_of_mem k _ v h
   · exact finite_residueField_of_mem k _ v h
 
@@ -138,7 +138,7 @@ public theorem one_lt_resCard (v : Place K) : 1 < v.resCard := by
 
 /-- A place does not contain `t` exactly when `t⁻¹` has positive order. -/
 public theorem gen_notMem_iff (v : Place K) :
-    gen k K ∉ v.1 ↔ (gen k K)⁻¹ ∈ v.1 ∧ v.normVal (gen k K)⁻¹ < 1 := by
+    gen k K ∉ v.val ↔ (gen k K)⁻¹ ∈ v.val ∧ v.normVal (gen k K)⁻¹ < 1 := by
   have hd := isDiscrete k v
   have h0 := gen_ne_zero k K
   rw [← Place.normVal_le_one_iff hd, ← Place.normVal_le_one_iff hd, map_inv₀, not_le]
@@ -146,11 +146,11 @@ public theorem gen_notMem_iff (v : Place K) :
   · intro h
     exact ⟨(inv_lt_one_of_one_lt₀ h).le, inv_lt_one_of_one_lt₀ h⟩
   · rintro ⟨-, h⟩
-    have hpos : 0 < v.normVal (gen k K) := zero_lt_iff.2 ((_root_.map_ne_zero _).2 h0)
+    have hpos : 0 < v.normVal (gen k K) := pos_iff_ne_zero.2 ((_root_.map_ne_zero _).2 h0)
     exact (inv_lt_one₀ hpos).1 h
 
 /-- The places of `K` not containing `t` are finitely many. -/
-public theorem finite_setOf_gen_notMem : {v : Place K | gen k K ∉ v.1}.Finite := by
+public theorem finite_setOf_gen_notMem : {v : Place K | gen k K ∉ v.val}.Finite := by
   refine (finite_of_dedekind (B := intClosure k (gen k K)⁻¹)
     (inv_ne_zero (gen_ne_zero k K))).subset ?_
   intro v hv
@@ -166,7 +166,7 @@ public theorem finite_setOf_ord_ne_zero {y : K} (hy : y ≠ 0) :
   refine ((finite_of_dedekind (B := intClosure k (gen k K)) hy).union
     (finite_setOf_gen_notMem k)).subset ?_
   intro v hv
-  by_cases ht : gen k K ∈ v.1
+  by_cases ht : gen k K ∈ v.val
   · left
     obtain ⟨P, rfl, -⟩ := exists_eq_ofHeightOneSpectrum_intClosure k _ v ht
     refine ⟨P, rfl, fun h => hv ?_⟩
@@ -174,7 +174,8 @@ public theorem finite_setOf_ord_ne_zero {y : K} (hy : y ≠ 0) :
   · exact Or.inr ht
 
 /-- At a place not containing `t`, a nonzero polynomial `f` in `t` has order `deg f · ord_v t`. -/
-public theorem ord_aeval_gen_of_notMem {v : Place K} (hv : gen k K ∉ v.1) {f : k[X]} (hf : f ≠ 0) :
+public theorem ord_aeval_gen_of_notMem {v : Place K} (hv : gen k K ∉
+    v.val) {f : k[X]} (hf : f ≠ 0) :
     v.ord (aeval (gen k K) f) = f.natDegree * v.ord (gen k K) := by
   have hd := isDiscrete k v
   set t := gen k K
@@ -186,7 +187,7 @@ public theorem ord_aeval_gen_of_notMem {v : Place K} (hv : gen k K ∉ v.1) {f :
     have h2 := (Place.normVal_le_one_iff hd).2 (algebraMap_mem_place v c⁻¹)
     rw [map_inv₀, map_inv₀] at h2
     have hpos : 0 < v.normVal (algebraMap k K c) :=
-      zero_lt_iff.2 ((_root_.map_ne_zero _).2 (by simpa using hc))
+      pos_iff_ne_zero.2 ((_root_.map_ne_zero _).2 (by simpa using hc))
     exact le_antisymm h1 ((inv_le_one₀ hpos).1 h2)
   have hle : ∀ i, v.normVal (algebraMap k K (f.coeff i) * t ^ i) ≤ v.normVal t ^ i := by
     intro i
@@ -224,26 +225,26 @@ public theorem ord_algebraMap (v : Place K) {c : k} (hc : c ≠ 0) :
 
 /-- At a place containing `t` with residue field of size at most `N`, some `t ^ j - t ^ i` with
 `i ≠ j` in `Fin (N + 1)` has positive order. -/
-private theorem exists_ord_pos_gen_pow_sub_gen_pow {v : Place K} (ht : gen k K ∈ v.1) (N : ℕ)
+private theorem exists_ord_pos_gen_pow_sub_gen_pow {v : Place K} (ht : gen k K ∈ v.val) (N : ℕ)
     (hv : v.resCard ≤ N) :
     ∃ i j : Fin (N + 1), i ≠ j ∧ 1 ≤ v.ord (gen k K ^ (j : ℕ) - gen k K ^ (i : ℕ)) := by
   set t := gen k K
   have hd := isDiscrete k v
   have := finite_residueField k v
-  let := Fintype.ofFinite (IsLocalRing.ResidueField v.1)
-  let r : Fin (N + 1) → IsLocalRing.ResidueField v.1 := fun i =>
-    IsLocalRing.residue v.1 ⟨t, ht⟩ ^ (i : ℕ)
+  let := Fintype.ofFinite (IsLocalRing.ResidueField v.val)
+  let r : Fin (N + 1) → IsLocalRing.ResidueField v.val := fun i =>
+    IsLocalRing.residue v.val ⟨t, ht⟩ ^ (i : ℕ)
   obtain ⟨i, j, hij, hr⟩ := Fintype.exists_ne_map_eq_of_card_lt r (by
     simpa [Place.resCard, Nat.card_eq_fintype_card] using Nat.lt_succ_of_le hv)
   refine ⟨i, j, hij, ?_⟩
-  have hmem : (⟨t, ht⟩ : v.1) ^ (j : ℕ) - (⟨t, ht⟩ : v.1) ^ (i : ℕ) ∈
-      IsLocalRing.maximalIdeal v.1 := by
+  have hmem : (⟨t, ht⟩ : v.val) ^ (j : ℕ) - (⟨t, ht⟩ : v.val) ^ (i : ℕ) ∈
+      IsLocalRing.maximalIdeal v.val := by
     rw [← IsLocalRing.residue_eq_zero_iff, map_sub, map_pow, map_pow]
     exact sub_eq_zero.2 hr.symm
   rw [ValuationSubring.valuation_lt_one_iff] at hmem
-  have he : v.normVal.IsEquiv v.1.valuation :=
+  have he : v.normVal.IsEquiv v.val.valuation :=
     (Valuation.isEquiv_iff_valuationSubring _ _).2
-      ((Place.normVal_spec hd).1.trans v.1.valuationSubring_valuation.symm)
+      ((Place.normVal_spec hd).1.trans v.val.valuationSubring_valuation.symm)
   have hlt : v.normVal (t ^ (j : ℕ) - t ^ (i : ℕ)) < 1 :=
     he.lt_one_iff_lt_one.2 (by simpa using hmem)
   have hne : v.normVal (t ^ (j : ℕ) - t ^ (i : ℕ)) ≠ 0 :=
@@ -253,7 +254,7 @@ private theorem exists_ord_pos_gen_pow_sub_gen_pow {v : Place K} (ht : gen k K �
   omega
 
 /-- At a place containing `t` some nonzero polynomial in `t` has positive order. -/
-public theorem exists_poly_ord_pos {v : Place K} (ht : gen k K ∈ v.1) :
+public theorem exists_poly_ord_pos {v : Place K} (ht : gen k K ∈ v.val) :
     ∃ P : k[X], P ≠ 0 ∧ 1 ≤ v.ord (aeval (gen k K) P) := by
   obtain ⟨i, j, hij, h⟩ := exists_ord_pos_gen_pow_sub_gen_pow k ht v.resCard le_rfl
   have h' : 1 ≤ v.ord (aeval (gen k K) (X ^ (j : ℕ) - X ^ (i : ℕ) : k[X])) := by simpa using h
@@ -267,7 +268,7 @@ public theorem finite_setOf_resCard_le (N : ℕ) : {v : Place K | v.resCard ≤ 
       (pow_sub_pow_ne_zero (gen_transcendental k K) fun h' => h (Fin.ext h'))).union
     (finite_setOf_gen_notMem k)).subset ?_
   intro v hv
-  by_cases ht : gen k K ∈ v.1
+  by_cases ht : gen k K ∈ v.val
   · left
     obtain ⟨i, j, hij, h⟩ := exists_ord_pos_gen_pow_sub_gen_pow k ht N hv
     simp only [Set.mem_iUnion, Set.mem_ofPred_eq]
@@ -294,7 +295,8 @@ public theorem nonempty_place : Nonempty (Place K) := by
   have hQ0 : Q ≠ ⊥ := by
     rintro rfl
     have h0 : Ideal.span {a} = ⊥ := by
-      rw [← hQ, ← RingHom.ker_eq_comap_bot, (RingHom.injective_iff_ker_eq_bot _).1 hinj]
+      rw [← hQ]
+      exact Ideal.comap_bot_of_injective _ hinj
     rw [Ideal.span_singleton_eq_bot] at h0
     exact haprime.ne_zero h0
   exact ⟨Place.ofHeightOneSpectrum (K := K) ⟨Q, hQmax.isPrime, hQ0⟩⟩
@@ -327,13 +329,13 @@ public theorem mem_polySubalg_gen_inter {z : K} (h₁ : z ∈ polySubalg k (gen 
     exact h1
   have hf0 : f.natDegree = 0 := by omega
   refine ⟨f.coeff 0, ?_⟩
-  show _ = aeval t f
+  change _ = aeval t f
   conv_rhs => rw [eq_C_of_natDegree_eq_zero hf0]
   rw [aeval_C]
 
 /-- The elements of `K` lying in every place are finitely many: they are the roots of nonzero
 polynomials over `k` of degree at most `[K : k(t)]`. -/
-public theorem finite_setOf_forall_mem : {y : K | ∀ v : Place K, y ∈ v.1}.Finite := by
+public theorem finite_setOf_forall_mem : {y : K | ∀ v : Place K, y ∈ v.val}.Finite := by
   classical
   set t := gen k K
   set n := degree k K
@@ -356,12 +358,12 @@ public theorem finite_setOf_forall_mem : {y : K | ∀ v : Place K, y ∈ v.1}.Fi
         have := hy (Place.ofHeightOneSpectrum P)
         rwa [Place.ofHeightOneSpectrum_val, Valuation.mem_valuationSubring_iff] at this
     rw [← hb]
-    exact b.2
+    exact b.property
   have hcoeff : ∀ (s : K) [FiniteDimensional k⟮s⟯ K] (i : ℕ),
       (((minpoly k⟮s⟯ y).coeff i : k⟮s⟯) : K) ∈ polySubalg k s := by
     intro s _ i
     rw [minpoly.isIntegrallyClosed_eq_field_fractions' k⟮s⟯ (hint s), coeff_map]
-    exact ((minpoly (polySubalg k s) y).coeff i).2
+    exact ((minpoly (polySubalg k s) y).coeff i).property
   have hsame : ∀ i, (((minpoly k⟮t⁻¹⟯ y).coeff i : k⟮t⁻¹⟯) : K) =
       (((minpoly k⟮t⟯ y).coeff i : k⟮t⟯) : K) := fun i =>
     congrArg (fun F : IntermediateField k K => (((minpoly F y).coeff i : F) : K))

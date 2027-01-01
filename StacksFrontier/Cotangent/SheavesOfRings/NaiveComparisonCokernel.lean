@@ -234,7 +234,7 @@ theorem faceDifference_kernelLift (U : Cᵒᵖ)
     faceDifference J f U (kernelLift J f U i) = i := by
   refine Subtype.ext ?_
   rw [faceDifference_coe, faceSections_zero_kernelLift,
-    faceSections_one_kernelLift J f U _ (RingHom.mem_ker.mp i.2), sub_zero]
+    faceSections_one_kernelLift J f U _ (RingHom.mem_ker.mp i.property), sub_zero]
 
 /-! ### Derivations of `P₁` annihilated by the alternating sum of the faces -/
 
@@ -278,7 +278,7 @@ theorem derivation_eq_of_faceDifference (U : Cᵒᵖ)
         faceSections J f 1 U x - faceSections J f 1 U
           (kernelLift J f U (faceDifference J f U x)) from map_sub _ _ _,
       faceSections_zero_kernelLift,
-      faceSections_one_kernelLift J f U _ (RingHom.mem_ker.mp (faceDifference J f U x).2),
+      faceSections_one_kernelLift J f U _ (RingHom.mem_ker.mp (faceDifference J f U x).property),
       faceDifference_coe]
     ring
   simpa only [map_sub, sub_eq_zero] using derivation_eq_zero_of_faceSections_eq D hD U _ hx
@@ -302,7 +302,8 @@ noncomputable def cocycleRestriction :
     rw [← derivation_eq_of_faceDifference D hD U
       (degeneracySections J f U r * kernelLift J f U g) (r • g) (by
         rw [faceDifference_mul, faceDifference_kernelLift, faceSections_degeneracySections,
-          faceSections_one_kernelLift J f U _ (RingHom.mem_ker.mp g.2), zero_smul, add_zero]),
+          faceSections_one_kernelLift J f U _ (RingHom.mem_ker.mp g.property), zero_smul,
+              add_zero]),
       D.d_mul, derivation_eq_zero_of_faceSections_eq D hD U (degeneracySections J f U r)
         ((faceSections_degeneracySections J f 0 U r).trans
           (faceSections_degeneracySections J f 1 U r).symm), smul_zero, add_zero]
@@ -381,7 +382,7 @@ theorem naiveComparisonNegOne_comp_desc
     naiveComparisonNegOne J f ≫ naiveComparisonNegOneDesc J f h hh = h := by
   refine hom_ext_of_derivationEquiv J f (op ⦋1⦌) fun U x => ?_
   refine (derivationEquiv_val_app J f (op ⦋1⦌) M _ U x).trans ?_
-  show (naiveComparisonNegOneDesc J f h hh).val.app U
+  change (naiveComparisonNegOneDesc J f h hh).val.app U
       ((naiveComparisonNegOne J f).val.app U
         (((cotangentSimplicialModule J f).universalDerivation (op ⦋1⦌)).d x)) = _
   rw [naiveComparisonNegOne_conormalClass, conormalClassSection]
@@ -419,7 +420,7 @@ noncomputable def isColimitNaiveComparisonNegOne :
       (naiveComparisonNegOne_faceSum J f)) :=
   CokernelCofork.IsColimit.ofπ _ _ (fun h hh => naiveComparisonNegOneDesc J f h hh)
     (fun h hh => naiveComparisonNegOne_comp_desc J f h hh)
-    (fun h hh m hm => naiveComparisonNegOne_cancel J f
+    (fun h hh m hm => naiveComparisonNegOne_cancel J f (m₁ := m)
       (hm.trans (naiveComparisonNegOne_comp_desc J f h hh).symm))
 
 /-! ### The degree-zero component is an isomorphism -/
@@ -482,7 +483,7 @@ theorem naiveComparisonZeroInv_tensorDifferential (U : Cᵒᵖ)
         (Stacks.Sites.Conormal.underlyingRingHomForPullback J (resolutionTerm J f (op ⦋0⦌)) B
           (resolutionAugmentation J f (op ⦋0⦌)))).homEquiv _ _).symm
         (differentialsToCotangentZero J f))).symm.trans (Equiv.apply_symm_apply _ _)
-  show (((SheafOfModules.pullbackPushforwardAdjunction
+  change (((SheafOfModules.pullbackPushforwardAdjunction
       (Stacks.Sites.Conormal.underlyingRingHomForPullback J (resolutionTerm J f (op ⦋0⦌)) B
         (resolutionAugmentation J f (op ⦋0⦌)))).homEquiv _ _).symm
       (differentialsToCotangentZero J f)).val.app U

@@ -49,7 +49,7 @@ transport locality along the two ring isomorphisms of Stacks 05VQ,
 `AlgebraicGeometry.Space.isFlat_iff_smallEtaleRingedToposHom_isFlat` makes for flatness.
 
 The passage from locality of that fibre to the cartesian units square is in two general steps:
-`AlgebraicGeometry.RingedTopos.reflectsUnitsObj_sheafFiber_of_isLocalHom` turns it into
+`AlgebraicGeometry.RingedSite.reflectsUnitsObj_sheafFiber_of_isLocalHom` turns it into
 reflection of units by the stalk functor of the point on sheaves of *sets*, which is the
 universe in which the units square is read, and
 `AlgebraicGeometry.RingedToposHom.isLocallyRinged_of_reflectsUnitsObj` assembles the square
@@ -73,7 +73,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.1)
+  {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (x : GeometricPoint B S hS X.obj)
 
 /-- **The fibre of the structure map at a geometric point is a local ring homomorphism.** It is
 the canonical map of étale local rings `𝒪_{Y, f(x̄)} ⟶ 𝒪_{X, x̄}` of Stacks 04NG read through
@@ -85,13 +85,13 @@ theorem isLocalHom_stalkStructureMap :
     isLocalHom_toRingHom (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x))
   have hX : IsLocalHom (pointStalkRingEquiv B S hS X x).symm.toRingHom :=
     isLocalHom_toRingHom (pointStalkRingEquiv B S hS X x).symm
-  have hmap : IsLocalHom (etaleLocalRingMap X.2 f.hom x) :=
-    isLocalHom_etaleLocalRingMap B S hS X.2 Y.2 f.hom x
-  have h1 : IsLocalHom ((etaleLocalRingMap X.2 f.hom x).comp
+  have hmap : IsLocalHom (etaleLocalRingMap X.property f.hom x) :=
+    isLocalHom_etaleLocalRingMap B S hS X.property Y.property f.hom x
+  have h1 : IsLocalHom ((etaleLocalRingMap X.property f.hom x).comp
       (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom) :=
     RingHom.isLocalHom_comp _ _
   have h2 : IsLocalHom ((pointStalkRingEquiv B S hS X x).symm.toRingHom.comp
-      ((etaleLocalRingMap X.2 f.hom x).comp
+      ((etaleLocalRingMap X.property f.hom x).comp
         (pointStalkRingEquiv B S hS Y (geometricPointMap f.hom x)).toRingHom)) :=
     RingHom.isLocalHom_comp _ _
   rw [← etaleLocalRingMapAsStalkMap_eq (B := B) (S := S) (hS := hS) (f := f) (x := x)]
@@ -101,11 +101,11 @@ theorem isLocalHom_stalkStructureMap :
 comparison of Stacks 04K2, is a local ring homomorphism: it differs from
 `AlgebraicGeometry.Space.stalkStructureMap` by that comparison, which is an isomorphism. -/
 theorem isLocalHom_sheafFiber_map_fSharpInverseImage :
-    IsLocalHom ((((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u})).map
+    IsLocalHom ((((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := CommRingCat.{u})).map
       (smallEtaleRingedToposHom B S hS f).fSharpInverseImage).hom) := by
   set e := (smallEtaleInverseImageFiberRingIso B S hS f x).app
     (smallEtaleRingedTopos B S hS Y).O with he
-  have hsplit : ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u})).map
+  have hsplit : ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := CommRingCat.{u})).map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage =
       e.inv ≫ stalkStructureMap B S hS f x :=
     (e.inv_hom_id_assoc _).symm
@@ -113,7 +113,7 @@ theorem isLocalHom_sheafFiber_map_fSharpInverseImage :
     isLocalHom_stalkStructureMap B S hS f x
   refine ⟨fun a ha ↦ ?_⟩
   have hc : (stalkStructureMap B S hS f x).hom (e.inv.hom a) =
-      (((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := CommRingCat.{u})).map
+      (((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := CommRingCat.{u})).map
         (smallEtaleRingedToposHom B S hS f).fSharpInverseImage).hom a :=
     (ConcreteCategory.congr_hom hsplit a).symm
   have h2 : IsUnit (e.inv.hom a) := hst.map_nonunit _ (hc ▸ ha)
@@ -130,21 +130,31 @@ each of them the fibre of `f⁻¹𝒪_Y ⟶ 𝒪_X` is the map of étale local r
 @[stacks 04KJ]
 theorem smallEtaleRingedToposHom_isLocallyRinged :
     (smallEtaleRingedToposHom B S hS f).IsLocallyRinged := by
+  have : HasLimitsOfShape WalkingCospan (Sheaf (smallEtaleRingedTopos B S hS X).J (Type u)) :=
+    HasFiniteLimits.out _
+  have : HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X).O)
+      (RingedSite.forgetRingMap (smallEtaleRingedToposHom B S hS f).fSharpInverseImage) :=
+    HasLimitsOfShape.has_limit _
+  have hP : ∀ Φ : (ObjectProperty.ofObj
+      (fun z : GeometricPoint B S hS X.obj =>
+          etaleSitePoint B S hS X.obj z X.property)).FullSubcategory,
+      PreservesFiniteLimits (Φ.obj.sheafFiber (A := Type u)) := fun _ => inferInstance
   refine RingedToposHom.isLocallyRinged_of_reflectsUnitsObj
     (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
     (smallEtaleRingedToposHom B S hS f)
     (ι := (ObjectProperty.ofObj
-      (fun z : GeometricPoint B S hS X.1 => etaleSitePoint B S hS X.1 z X.2)).FullSubcategory)
-    (fun Φ => Φ.obj.sheafFiber (A := Type u)) (fun _ => inferInstance)
+      (fun z : GeometricPoint B S hS X.obj =>
+          etaleSitePoint B S hS X.obj z X.property)).FullSubcategory)
+    (fun Φ => Φ.obj.sheafFiber (A := Type u)) hP
     (fun {F G} ψ hψ => by
-      have : ∀ Φ : (ObjectProperty.ofObj (fun z : GeometricPoint B S hS X.1 =>
-          etaleSitePoint B S hS X.1 z X.2)).FullSubcategory,
+      have : ∀ Φ : (ObjectProperty.ofObj (fun z : GeometricPoint B S hS X.obj =>
+          etaleSitePoint B S hS X.obj z X.property)).FullSubcategory,
           IsIso ((Φ.obj.sheafFiber (A := Type u)).map ψ) := hψ
-      exact (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.1
-        X.2).jointlyReflectIsomorphisms_type.isIso ψ) ?_
+      exact (isConservativeFamilyOfPoints_etaleSitePoint B S hS X.obj
+        X.property).jointlyReflectIsomorphisms_type.isIso ψ) ?_
   rintro ⟨p, hp⟩
   obtain ⟨z, rfl⟩ := (ObjectProperty.ofObj_iff _ _).1 hp
-  exact RingedTopos.reflectsUnitsObj_sheafFiber_of_isLocalHom _ _
+  exact RingedSite.reflectsUnitsObj_sheafFiber_of_isLocalHom _ _
     (isLocalHom_sheafFiber_map_fSharpInverseImage B S hS f z)
 
 end AlgebraicGeometry.Space

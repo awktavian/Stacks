@@ -61,8 +61,8 @@ theorem sectionWeilDivisor_eq_canonicalDivisorCycleAt
     (hs : IsRegularMeromorphicSection.{u, u} D.site D.base D.base_mem X hX.1 L s)
     (hs0 : s ≠ 0) {k : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt)) :
-    (sectionWeilDivisor D sX hX hint L hL hn s hs0).1 =
-      (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).1 :=
+    (sectionWeilDivisor D sX hX hint L hL hn s hs0).val =
+      (canonicalDivisorCycleAt D sX hX hint L hL s hs hn).val :=
   rfl
 
 /-- **`i_*[D]_{n-1} = div_ℒ(σ)`, with the right-hand side in the spelling of Section 0EQU.**  For
@@ -73,14 +73,14 @@ at the canonical ratios of Stacks 0EPR. -/
 theorem cycleGroupClosedPushforward_vanishingLocusTopCycle_eq_canonicalDivisorCycleAt
     (hL : IsInvertibleSheaf D sX hX L) {σ : L.sections} (hσ : σ ≠ 0) {k : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = ((k + 1 : ℤ) : EInt)) :
-    (cycleGroupClosedPushforward D hX.1 (vanishingLocus D sX hX L σ).2.1
-          (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L σ).2.2 sX hX.2.2
-          ((vanishingLocus D sX hX L σ).1.ι ≫ sX) rfl (k + 1 - 1)
-          (vanishingLocusTopCycle D sX hX hint L hL hσ hn)).1 =
+    (cycleGroupClosedPushforward D hX.1 (vanishingLocus D sX hX L σ).property.1
+          (D.isDecentSpace_of_isGood sX hX) (vanishingLocus D sX hX L σ).property.2 sX hX.2.2
+          ((vanishingLocus D sX hX L σ).val.ι ≫ sX) rfl (k + 1 - 1)
+          (vanishingLocusTopCycle D sX hX hint L hL hσ hn)).val =
       (canonicalDivisorCycleAt D sX hX hint L hL
         (globalSectionMeromorphic D.site D.base D.base_mem hX.1 L σ)
         (isRegularMeromorphicSection_of_ne_zero_of_isGood D sX hX hint L hL
-          (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hσ)) hn).1 :=
+          (globalSectionMeromorphic_ne_zero_of_isInvertibleSheaf D sX hX L hL hσ)) hn).val :=
   congrArg Subtype.val
     (cycleGroupClosedPushforward_vanishingLocusTopCycle_eq_sectionWeilDivisor D sX hX hint L hL
       hσ hn)

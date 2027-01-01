@@ -69,14 +69,14 @@ The sections are `I/I²` by [Stacks Project, Tag 01R3] part (2),
 theorem nonempty_conormalSectionsEquivCotangentKer {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (U : X.affineOpens) :
     Nonempty (((modulePushforward i.toLRSHom.toShHom).obj
-        (Stacks.Thickenings.immersionConormalSheaf i)).val.obj (op U.1)
-      ≃ₗ[Γ(X, U.1)] (i.ker.ideal U).Cotangent) := by
-  obtain ⟨I, e, he⟩ := exists_affineModel i U.1 U.2
+        (Stacks.Thickenings.immersionConormalSheaf i)).val.obj (op U.val)
+      ≃ₗ[Γ(X, U.val)] (i.ker.ideal U).Cotangent) := by
+  obtain ⟨I, e, he⟩ := exists_affineModel i U.val U.property
   have hI : i.ker.ideal U = I := by
-    rw [i.ker_apply U, ← Scheme.Hom.appLE_preimage_self i U.1]
-    exact ker_appLE_eq_of_affineModel i U.1 U.2 I e he
+    rw [i.ker_apply U, ← Scheme.Hom.appLE_preimage_self i U.val]
+    exact ker_appLE_eq_of_affineModel i U.val U.property I e he
   rw [hI]
-  exact ⟨(affineConormalIsoCotangent i U.1 U.2 I e he).toLinearEquiv⟩
+  exact ⟨(affineConormalIsoCotangent i U.val U.property I e he).toLinearEquiv⟩
 
 /-- **The defining ideal of a first-order thickening has vanishing square on every affine open.**
 This is the hypothesis `Ideal.toCotangentEquivOfSqZero` takes, and with it

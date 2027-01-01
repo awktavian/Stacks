@@ -192,8 +192,7 @@ theorem isFiniteLocallyFreeOfRank_one_sections (H : Modules.{u, u} B S hS F hF)
       map_smul' := fun b z => by
         funext i
         simp only [smul_eq_mul, RingHom.id_apply, Pi.mul_apply]
-        induction z using TensorProduct.induction_on with
-        | zero => simp
+        induction z using TensorProduct.inductionOn with
         | tmul b' x =>
           rw [TensorProduct.smul_tmul', hE, hE, show (b • b') i = b i • b' i from rfl,
             ← TensorProduct.smul_tmul', LinearEquiv.map_smul, smul_eq_mul]
@@ -227,45 +226,47 @@ subspace.**  There is an étale chart `C` of `X` with affine scheme whose struct
 open immersion with dense image, and a section `s` of `L` over `C` with `b ↦ b • s` a bijection
 `𝒪_X(C) ≅ L(C)`.  This is the first sentence of the proof of Stacks 0DMM. -/
 theorem exists_denseAffineOpenChart_bijective_smul (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.1)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (hN : IsNoetherian B S hS hZ X.obj)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
-    ∃ C : SmallEtale B S hS X.1, IsAffine (chartScheme C) ∧ IsOpenImmersion B S hS C.1.hom ∧
-      DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom) ∧
+    ∃ C : SmallEtale B S hS X.obj, IsAffine (chartScheme C) ∧ IsOpenImmersion B S hS C.obj.hom ∧
+      DenseRange (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom) ∧
       ∃ s : L.val.obj (op C),
-        Function.Bijective (fun b : chartRing B S hS X.1 X.2 C => b • s) := by
-  obtain ⟨W, u, hWaff, hu, hudense⟩ := exists_dense_affine_openImmersion_self B S hS hZ X.1 X.2 hN
-  let C₀ : SmallEtale B S hS X.1 :=
+        Function.Bijective (fun b : chartRing B S hS X.obj X.property C => b • s) := by
+  obtain ⟨W, u, hWaff, hu, hudense⟩ :=
+    exists_dense_affine_openImmersion_self B S hS hZ X.obj X.property hN
+  let C₀ : SmallEtale B S hS X.obj :=
     ⟨CostructuredArrow.mk u, presheaf_etale_of_isOpenImmersion B S hS hu⟩
   have hC₀aff : IsAffine (chartScheme C₀) := hWaff
   have : IsLocallyNoetherian (chartScheme C₀) :=
     isLocallyNoetherian_chartScheme B S hS X hN.2.2 C₀
-  have : IsNoetherianRing (chartRing B S hS X.1 X.2 C₀) :=
+  have : IsNoetherianRing (chartRing B S hS X.obj X.property C₀) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top (chartScheme C₀)⟩
   have hLq := isQuasicoherentOnSite_of_isInvertible B S hS X L hL
-  have hLc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 L hLq
-  have hflf := isFiniteLocallyFreeOfRank_one_sections X.2 L hLc
+  have hLc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property L hLq
+  have hflf := isFiniteLocallyFreeOfRank_one_sections X.property L hLc
     (isFiniteLocallyFreeOfRank_one_of_isInvertible B S hS X L hL) C₀ hC₀aff
   have := hflf.finite
   obtain ⟨f, hf, s, hs⟩ := Module.exists_isFreeGeneratorAway_forall_notMem_minimalPrimes
     (fun p hp => have := hp.1.1; hflf.exists_isFreeGeneratorAway p)
-  refine ⟨openChart B S hS X.1 C₀ ((chartScheme C₀).basicOpen f),
-    isAffine_chartScheme_openChart_basicOpen B S hS X.1 C₀ hC₀aff f,
+  refine ⟨openChart B S hS X.obj C₀ ((chartScheme C₀).basicOpen f),
+    isAffine_chartScheme_openChart_basicOpen B S hS X.obj C₀ hC₀aff f,
     isOpenImmersion_openChart C₀ hu _,
     denseRange_pointsMap_openChart C₀ hudense _
       (dense_basicOpen_of_forall_notMem_minimalPrimes (chartScheme C₀) f hf),
-    L.val.map (openChartInclusion B S hS X.1 C₀ ((chartScheme C₀).basicOpen f)).op s, ?_⟩
-  let _ := chartAlgebra (hF := X.2) (openChartInclusion B S hS X.1 C₀
+    L.val.map (openChartInclusion B S hS X.obj C₀ ((chartScheme C₀).basicOpen f)).op s, ?_⟩
+  let _ := chartAlgebra (hF := X.property) (openChartInclusion B S hS X.obj C₀
     ((chartScheme C₀).basicOpen f))
-  let _ := chartSectionsModule L (openChartInclusion B S hS X.1 C₀
+  let _ := chartSectionsModule L (openChartInclusion B S hS X.obj C₀
     ((chartScheme C₀).basicOpen f))
-  have := chartSections_isScalarTower L (openChartInclusion B S hS X.1 C₀
+  have := chartSections_isScalarTower L (openChartInclusion B S hS X.obj C₀
     ((chartScheme C₀).basicOpen f))
-  have := isLocalization_away_chartRing_openChart_basicOpen B S hS X.2 C₀ hC₀aff f
-  have := isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS X.2 L hLc C₀ hC₀aff f
+  have := isLocalization_away_chartRing_openChart_basicOpen B S hS X.property C₀ hC₀aff f
+  have :=
+    isLocalizedModule_chartRestrictLinear_openChart_basicOpen B S hS X.property L hLc C₀ hC₀aff f
   exact Module.isFreeGeneratorAway_bijective_smul
-    (chartRestrictLinear L (openChartInclusion B S hS X.1 C₀ ((chartScheme C₀).basicOpen f))) hs
+    (chartRestrictLinear L (openChartInclusion B S hS X.obj C₀ ((chartScheme C₀).basicOpen f))) hs
 
 /-! ### The trivialization over the complement of a sheaf of ideals -/
 
@@ -274,60 +275,62 @@ variable {B S hS}
 /-- Two morphisms of étale charts into a chart whose structure morphism is a monomorphism are
 equal. -/
 theorem hom_ext_of_mono_chart {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {V C : SmallEtale B S hS F}
-    (hC : Mono C.1.hom) (g g' : V ⟶ C) :
+    (hC : Mono C.obj.hom) (g g' : V ⟶ C) :
     g = g' := by
-  have h1 : yoneda.map g.hom.left ≫ C.1.hom = yoneda.map g'.hom.left ≫ C.1.hom :=
+  have h1 : yoneda.map g.hom.left ≫ C.obj.hom = yoneda.map g'.hom.left ≫ C.obj.hom :=
     (CostructuredArrow.w g.hom).trans (CostructuredArrow.w g'.hom).symm
   have h3 : g.hom.left = g'.hom.left := yoneda.map_injective ((cancel_mono _).mp h1)
   exact ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ h3)
 
-variable (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
-    (C : SmallEtale B S hS X.1) (hC : IsOpenImmersion B S hS C.1.hom)
+variable (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
+    (C : SmallEtale B S hS X.obj) (hC : IsOpenImmersion B S hS C.obj.hom)
     (hsub : idealUnitLocus B S hS X I ⊆
-      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom))
+      Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.obj.hom))
 
 include hC hsub in
 /-- **Every étale chart of `U = X ∖ V(ℐ)` maps to an open immersion chart `C` of `X` containing
 the unit locus of `ℐ`**, as a chart of `X`: its image lies in the unit locus, which is the point
 set of `U`, and a morphism from a representable presheaf factors through an open immersion
 chart as soon as it does so on point sets. -/
-theorem nonempty_pc_hom (P : SmallEtale B S hS (idealComplement B S hS X I).1) :
+theorem nonempty_pc_hom (P : SmallEtale B S hS (idealComplement B S hS X I).obj) :
     Nonempty (pc B S hS X I P ⟶ C) := by
   have hrange : Set.range (pointsMap B S hS (yoneda.obj (pc B S hS X I P).obj.left)
-      (pc B S hS X I P).1.hom) ⊆ Set.range (pointsMap B S hS (yoneda.obj C.obj.left) C.1.hom) := by
+      (pc B S hS X I P).obj.hom) ⊆ Set.range (pointsMap B S hS (yoneda.obj C.obj.left)
+          C.obj.hom) := by
     refine subset_trans ?_ hsub
     rw [← range_pointsMap_idealComplementι B S hS X I]
     rintro _ ⟨z, rfl⟩
-    exact ⟨pointsMap B S hS _ P.1.hom z,
-      (congrFun (pointsMap_comp B S hS _ P.1.hom (idealComplementι B S hS X I).hom) z).symm⟩
-  obtain ⟨σ, hσ⟩ := exists_hom_of_range_pointsMap_subset C hC (pc B S hS X I P).1.hom hrange
+    exact ⟨pointsMap B S hS _ P.obj.hom z,
+      (congrFun (pointsMap_comp B S hS _ P.obj.hom (idealComplementι B S hS X I).hom) z).symm⟩
+  obtain ⟨σ, hσ⟩ := exists_hom_of_range_pointsMap_subset C hC (pc B S hS X I P).obj.hom hrange
   exact ⟨ObjectProperty.homMk (CostructuredArrow.homMk σ hσ)⟩
 
 /-- The morphism of `AlgebraicGeometry.Space.nonempty_pc_hom`, chosen. -/
-noncomputable def pcHom (P : SmallEtale B S hS (idealComplement B S hS X I).1) :
+noncomputable def pcHom (P : SmallEtale B S hS (idealComplement B S hS X I).obj) :
     pc B S hS X I P ⟶ C :=
   (nonempty_pc_hom X I C hC hsub P).some
 
 /-- The restriction maps of an étale pullback are those of the module over the composite charts.
 Stated on variables, so that it is crossed in one definitional step. -/
 theorem etaleModulePullback_obj_val_map_apply {Y Z : AlgebraicSpaces B S hS} (w : Y ⟶ Z)
-    (hw : IsEtale B S hS w.hom) (M : Modules.{u, u} B S hS Z.1 Z.2)
-    {P Q : SmallEtale B S hS Y.1} (k : Q ⟶ P)
+    (hw : IsEtale B S hS w.hom) (M : Modules.{u, u} B S hS Z.obj Z.property)
+    {P Q : SmallEtale B S hS Y.obj} (k : Q ⟶ P)
     (m : M.val.obj (op ((smallEtalePostcomp B S hS w hw).obj P))) :
     ((etaleModulePullback B S hS w hw).obj M).val.map k.op m =
       M.val.map ((smallEtalePostcomp B S hS w hw).map k).op m := rfl
 
 /-- Restricting a section along two composable chart morphisms is restricting it along the
 composite.  Stated on variables. -/
-theorem val_map_val_map_of_comp_eq {Y : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS Y.1 Y.2)
-    {V W T : SmallEtale B S hS Y.1} (a : V ⟶ W) (b : W ⟶ T) (c : V ⟶ T) (h : a ≫ b = c)
+theorem val_map_val_map_of_comp_eq {Y : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS Y.obj
+    Y.property)
+    {V W T : SmallEtale B S hS Y.obj} (a : V ⟶ W) (b : W ⟶ T) (c : V ⟶ T) (h : a ≫ b = c)
     (m : M.val.obj (op T)) : M.val.map a.op (M.val.map b.op m) = M.val.map c.op m := by
   subst h
   exact (PresheafOfModules.map_comp_apply M.val b.op a.op m).symm
 
 /-- The section of `L|_U` obtained by restricting a section of `L` over `C` to every chart of `U`
 along `AlgebraicGeometry.Space.pcHom`. -/
-noncomputable def pcSection (L : Modules.{u, u} B S hS X.1 X.2) (s : L.val.obj (op C)) :
+noncomputable def pcSection (L : Modules.{u, u} B S hS X.obj X.property) (s : L.val.obj (op C)) :
     ((restrictToIdealComplement B S hS X I).obj L).sections :=
   PresheafOfModules.sectionsMk
     (fun P => (L.val.map (pcHom X I C hC hsub P.unop).op s :
@@ -347,35 +350,35 @@ the sections over every affine chart of `U`, by
 `AlgebraicGeometry.Space.bijective_smul_map_of_bijective_smul`, hence an isomorphism, the affine
 charts being cover dense. -/
 theorem isIso_unitHomEquiv_symm_pcSection (hCaff : IsAffine (chartScheme C))
-    (L : Modules.{u, u} B S hS X.1 X.2) (hLc : IsCartesianOnAffineCharts L)
+    (L : Modules.{u, u} B S hS X.obj X.property) (hLc : IsCartesianOnAffineCharts L)
     (s : L.val.obj (op C))
-    (hs : Function.Bijective (fun b : chartRing B S hS X.1 X.2 C => b • s)) :
+    (hs : Function.Bijective (fun b : chartRing B S hS X.obj X.property C => b • s)) :
     IsIso ((SheafOfModules.unitHomEquiv _).symm (pcSection X I C hC hsub L s)) := by
   set θ := (SheafOfModules.unitHomEquiv _).symm (pcSection X I C hC hsub L s)
-  have happ : ∀ (P : SmallEtale B S hS (idealComplement B S hS X I).1)
-      (b : chartRing B S hS X.1 X.2 (pc B S hS X I P)),
+  have happ : ∀ (P : SmallEtale B S hS (idealComplement B S hS X I).obj)
+      (b : chartRing B S hS X.obj X.property (pc B S hS X I P)),
       θ.val.app (op P) b = b • chartRestrictLinear L (pcHom X I C hC hsub P) s :=
     fun _ _ => rfl
-  have hbij : ∀ P : SmallEtale B S hS (idealComplement B S hS X I).1,
+  have hbij : ∀ P : SmallEtale B S hS (idealComplement B S hS X I).obj,
       IsAffine (chartScheme P) → Function.Bijective (θ.val.app (op P)) := by
     intro P hP
     have hP' : IsAffine (chartScheme (pc B S hS X I P)) := hP
     have := bijective_smul_map_of_bijective_smul L hLc hCaff hP' (pcHom X I C hC hsub P) hs
-    exact (show (fun b : chartRing B S hS X.1 X.2 (pc B S hS X I P) =>
+    exact (show (fun b : chartRing B S hS X.obj X.property (pc B S hS X I P) =>
       b • chartRestrictLinear L (pcHom X I C hC hsub P) s) = ⇑(θ.val.app (op P)) from
         funext fun b => (happ P b).symm) ▸ this
   have hdense := SmallEtale.isCoverDense_affineEtaleInclusion B S hS
-    (idealComplement B S hS X I).1 (idealComplement B S hS X I).2
+    (idealComplement B S hS X I).obj (idealComplement B S hS X I).property
   have : PresheafOfModules.IsLocallyInjective
-      (smallEtaleRingedSite B S hS (idealComplement B S hS X I).1
-        (idealComplement B S hS X I).2).J θ.val :=
+      (smallEtaleRingedSite B S hS (idealComplement B S hS X I).obj
+        (idealComplement B S hS X I).property).J θ.val :=
     isLocallyInjective_of_injective_of_isCoverDense _ (AffineEtale.inclusion B S hS _) hdense
-      _ fun V => (hbij _ V.2).injective
+      _ fun V => (hbij _ V.property).injective
   have : PresheafOfModules.IsLocallySurjective
-      (smallEtaleRingedSite B S hS (idealComplement B S hS X I).1
-        (idealComplement B S hS X I).2).J θ.val :=
+      (smallEtaleRingedSite B S hS (idealComplement B S hS X I).obj
+        (idealComplement B S hS X I).property).J θ.val :=
     Stacks.PresheafOfModules.isLocallySurjective_of_surjective_of_isCoverDense _
-      (AffineEtale.inclusion B S hS _) hdense _ fun V => (hbij _ V.2).surjective
+      (AffineEtale.inclusion B S hS _) hdense _ fun V => (hbij _ V.property).surjective
   exact Stacks.SheafOfModules.isIso_of_isLocallyBijective _
 
 end Space

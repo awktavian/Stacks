@@ -189,21 +189,21 @@ def componentDivisorCycleOn {k : ℤ} {η : X} (hη : η ∈ genericPoints X)
       (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f η hδ)
       ((Scheme.Modules.pullback (integralComponentAt η).subschemeι).obj L)
       (componentMeromorphicSection L s hη)
-      (isRegularMeromorphicSection_componentMeromorphicSection L s hL hs hη)).1,
+      (isRegularMeromorphicSection_componentMeromorphicSection L s hL hs hη)).val,
     by
       simpa only [add_sub_cancel_right] using
         (divisorOfMeromorphicSectionCycle C ((integralComponentAt η).subschemeι ≫ f) (k + 1)
           (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f η hδ)
           ((Scheme.Modules.pullback (integralComponentAt η).subschemeι).obj L)
           (componentMeromorphicSection L s hη)
-          (isRegularMeromorphicSection_componentMeromorphicSection L s hL hs hη)).2⟩
+          (isRegularMeromorphicSection_componentMeromorphicSection L s hL hs hη)).property⟩
 
 /-- **The coefficient of `div_{ℒ|_{Xη}}(sη)` at a point of codimension one of the component** is
 the order of vanishing of `sη` along the prime divisor that point generates. -/
 theorem componentDivisorCycleOn_apply_of_coheight_eq_one {k : ℤ} {η : X}
     (hη : η ∈ genericPoints X) (hδ : relativeDimension C.dimensionFunction f η = k + 1)
     (z : (integralComponentAt η).subscheme) (hco : Order.coheight z = 1) :
-    (componentDivisorCycleOn C f L s hL hs hη hδ).1 z =
+    (componentDivisorCycleOn C f L s hL hs hη hδ).val z =
       letI := isIntegral_integralComponentAt η
       letI := isInvertible_componentModule L hL η
       letI := LocallyOfFiniteType.isLocallyNoetherian
@@ -212,10 +212,10 @@ theorem componentDivisorCycleOn_apply_of_coheight_eq_one {k : ℤ} {η : X}
         ((Scheme.Modules.pullback (integralComponentAt η).subschemeι).obj L)
         (componentMeromorphicSection L s hη)
         (isRegularMeromorphicSection_componentMeromorphicSection L s hL hs hη)
-        (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco) := by
+        (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco) := by
   have := isIntegral_integralComponentAt η
   have := isInvertible_componentModule L hL η
-  have hgen := Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne z hco
+  have hgen := AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne z hco
   refine Eq.trans (congrArg _ hgen.symm) ?_
   exact divisorOfMeromorphicSectionCycle_genericPoint C
     ((integralComponentAt η).subschemeι ≫ f) (k + 1)
@@ -223,7 +223,7 @@ theorem componentDivisorCycleOn_apply_of_coheight_eq_one {k : ℤ} {η : X}
     ((Scheme.Modules.pullback (integralComponentAt η).subschemeι).obj L)
     (componentMeromorphicSection L s hη)
     (isRegularMeromorphicSection_componentMeromorphicSection L s hL hs hη)
-    (Stacks.Divisors.PrimeDivisor.ofCoheightOne z hco)
+    (AlgebraicGeometry.PrimeDivisor.ofCoheightOne z hco)
 
 /-- The coefficient of `div_{ℒ|_{Xη}}(sη)` vanishes at a point of the component which is not of
 codimension one there: it is a cycle of delta-dimension `k` on a scheme of delta-dimension
@@ -231,14 +231,14 @@ codimension one there: it is a cycle of delta-dimension `k` on a scheme of delta
 theorem componentDivisorCycleOn_apply_eq_zero_of_coheight_ne_one {k : ℤ} {η : X}
     (hη : η ∈ genericPoints X) (hδ : relativeDimension C.dimensionFunction f η = k + 1)
     (z : (integralComponentAt η).subscheme) (hco : Order.coheight z ≠ 1) :
-    (componentDivisorCycleOn C f L s hL hs hη hδ).1 z = 0 := by
+    (componentDivisorCycleOn C f L s hL hs hη hδ).val z = 0 := by
   have := isIntegral_integralComponentAt η
   by_contra hne
   refine hco ?_
   have hdimZ := schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f η hδ
   have hz := (mem_cyclesOfDimension_iff_forall_point C
     ((integralComponentAt η).subschemeι ≫ f) k _).1
-      (componentDivisorCycleOn C f L s hL hs hη hδ).2 z hne
+      (componentDivisorCycleOn C f L s hL hs hη hδ).property z hne
   exact (relativeDimension_eq_sub_one_iff_coheight_eq_one C
     ((integralComponentAt η).subschemeι ≫ f) hdimZ z).1 (by rw [hz]; ring)
 
@@ -260,9 +260,9 @@ preserves both the relative dimension and the residue field. -/
 theorem componentDivisorCycle_apply_image {k : ℤ} {η : X} (hη : η ∈ genericPoints X)
     (hδ : relativeDimension C.dimensionFunction f η = k + 1)
     (z : (integralComponentAt η).subscheme) :
-    (componentDivisorCycle C f L s hL hs hη hδ).1
+    (componentDivisorCycle C f L s hL hs hη hδ).val
         ((integralComponentAt η).subschemeι.base z) =
-      (componentDivisorCycleOn C f L s hL hs hη hδ).1 z :=
+      (componentDivisorCycleOn C f L s hL hs hη hδ).val z :=
   properPushforward_apply_image_of_isClosedImmersion C
     ((integralComponentAt η).subschemeι ≫ f) f (integralComponentAt η).subschemeι rfl k _ z
 
@@ -270,7 +270,7 @@ theorem componentDivisorCycle_apply_image {k : ℤ} {η : X} (hη : η ∈ gener
 theorem componentDivisorCycle_apply_eq_zero_of_notMem_range {k : ℤ} {η : X}
     (hη : η ∈ genericPoints X) (hδ : relativeDimension C.dimensionFunction f η = k + 1)
     {x : X} (hx : x ∉ Set.range (integralComponentAt η).subschemeι.base) :
-    (componentDivisorCycle C f L s hL hs hη hδ).1 x = 0 :=
+    (componentDivisorCycle C f L s hL hs hη hδ).val x = 0 :=
   properPushforward_apply_of_notMem_range C ((integralComponentAt η).subschemeι ≫ f) f
     (integralComponentAt η).subschemeι rfl k _ hx
 

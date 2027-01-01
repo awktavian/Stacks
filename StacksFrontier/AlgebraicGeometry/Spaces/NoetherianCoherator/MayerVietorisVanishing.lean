@@ -37,11 +37,13 @@ morphism is pulled out of the classical derived functors by
 preserving injective objects.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -60,27 +62,29 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 of the modules of an algebraic space, at a module placed in degree `0`, is its `n`-th classical
 right derived functor. -/
 def homologyTotalRightDerivedSingleModulesIso {X Z : AlgebraicSpaces B S hS}
-    (Φ : Modules.{u, u} B S hS X.1 X.2 ⥤ Modules.{u, u} B S hS Z.1 Z.2) [Φ.Additive]
-    (G : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
+    (Φ : Modules.{u, u} B S hS X.obj X.property ⥤ Modules.{u, u} B S hS Z.obj
+        Z.property) [Φ.Additive]
+    (G : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
     have := hasRightDerivedFunctor_mapMayerVietorisFunctor_modules B S hS Φ
-    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) n).obj
+    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.obj Z.property) n).obj
         (((Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
           DerivedCategory.Qh
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))).obj
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property)
+              (ComplexShape.up ℤ))).obj
           ((DerivedCategory.singleFunctor _ 0).obj G)) ≅
       (Φ.rightDerived n).obj G :=
   have := hasRightDerivedFunctor_mapMayerVietorisFunctor_modules B S hS Φ
   Stacks.DerivedFunctor.homologyTotalRightDerivedSingleShiftIso Φ _
     ((Φ.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
       DerivedCategory.Qh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)))
-    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) G 0 n n (by omega)
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)))
+    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) G 0 n n (by omega)
 
 /-- The classical right derived functors of `g_* ∘ (-)|_Y` are those of `g_*` applied after the
 restriction `(-)|_Y` along an étale morphism, restriction being exact and preserving injective
 objects. -/
 def rightDerivedRestrictPushforwardIso {X Y Z : AlgebraicSpaces B S hS} (i : Y ⟶ X)
-    (hi : IsEtale B S hS i.hom) (g : Y ⟶ Z) (G : Modules.{u, u} B S hS X.1 X.2) (n : ℕ) :
+    (hi : IsEtale B S hS i.hom) (g : Y ⟶ Z) (G : Modules.{u, u} B S hS X.obj X.property) (n : ℕ) :
     ((etaleModulePullback.{u, u} B S hS i hi ⋙ modulePushforward B S hS g).rightDerived n).obj G ≅
       ((modulePushforward B S hS g).rightDerived n).obj
         ((etaleModulePullback.{u, u} B S hS i hi).obj G) :=
@@ -100,8 +104,8 @@ theorem _root_.CategoryTheory.Functor.isZero_obj_biprod_of_isZero {C D : Type*} 
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
   {Z : AlgebraicSpaces B S hS} (f : W ⟶ Z)
 
 /-- **The inductive step of a higher-direct-image bound across an elementary distinguished
@@ -112,7 +116,7 @@ restrictions of `f` to the open subspace, the étale member and the intersection
 This is the exact segment `R^p c_* ⟶ R^{p+1} f_* ⟶ R^{p+1} a_* ⊕ R^{p+1} b_*` of the long exact
 cohomology sequence of the relative Mayer–Vietoris triangle of Stacks 08JK, at `G` placed in
 degree `0`. -/
-theorem isZero_rightDerived_succ_of_eds (G : Modules.{u, u} B S hS W.1 W.2) (p : ℕ)
+theorem isZero_rightDerived_succ_of_eds (G : Modules.{u, u} B S hS W.obj W.property) (p : ℕ)
     (hU : IsZero (((modulePushforward B S hS (edsOpenHom B S hS hsq ≫ f)).rightDerived (p + 1)).obj
         ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
           (isEtale_edsOpenHom B S hS hsq)).obj G)))
@@ -131,7 +135,7 @@ theorem isZero_rightDerived_succ_of_eds (G : Modules.{u, u} B S hS W.1 W.2) (p :
       (isEtale_edsEtaleHom B S hS hsq) ⋙ modulePushforward B S hS (edsEtaleHom B S hS hsq ≫ f)
   let ΦP := etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
       (isEtale_edsInterHom B S hS hsq) ⋙ modulePushforward B S hS (edsInterHom B S hS hsq ≫ f)
-  let WW := HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.1 W.2) (ComplexShape.up ℤ)
+  let WW := HomotopyCategory.quasiIso (Modules.{u, u} B S hS W.obj W.property) (ComplexShape.up ℤ)
   have := hasRightDerivedFunctor_mapMayerVietorisFunctor_modules B S hS ΦX
   have := hasRightDerivedFunctor_mapMayerVietorisFunctor_modules B S hS ΦU
   have := hasRightDerivedFunctor_mapMayerVietorisFunctor_modules B S hS ΦV
@@ -144,7 +148,7 @@ theorem isZero_rightDerived_succ_of_eds (G : Modules.{u, u} B S hS W.1 W.2) (p :
     DerivedCategory.Qh WW
   let RP := (ΦP.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerived
     DerivedCategory.Qh WW
-  let E := (DerivedCategory.singleFunctor (Modules.{u, u} B S hS W.1 W.2) 0).obj G
+  let E := (DerivedCategory.singleFunctor (Modules.{u, u} B S hS W.obj W.property) 0).obj G
   obtain ⟨fU, fV, gU, gV, δ, hT⟩ :=
     exists_mem_distTriang_edsRelativeMayerVietoris_unconditional B S hS hsq f RX RU RV RP
       ((ΦX.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
@@ -156,7 +160,7 @@ theorem isZero_rightDerived_succ_of_eds (G : Modules.{u, u} B S hS W.1 W.2) (p :
       ((ΦP.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh).totalRightDerivedUnit
         DerivedCategory.Qh WW)
       inferInstance inferInstance inferInstance inferInstance E
-  let H := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) 0
+  let H := DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.obj Z.property) 0
   have hex := H.homologySequence_exact₁ _ hT (p : ℤ) ((p + 1 : ℕ) : ℤ) (by push_cast; ring)
   have h₁ : IsZero ((H.shift (p : ℤ)).obj (RP.obj E)) :=
     hP.of_iso (homologyTotalRightDerivedSingleModulesIso B S hS ΦP G p ≪≫
@@ -168,7 +172,7 @@ theorem isZero_rightDerived_succ_of_eds (G : Modules.{u, u} B S hS W.1 W.2) (p :
     hV.of_iso (homologyTotalRightDerivedSingleModulesIso B S hS ΦV G (p + 1) ≪≫
       rightDerivedRestrictPushforwardIso B S hS _ _ _ G (p + 1))
   have h₃ : IsZero ((H.shift ((p + 1 : ℕ) : ℤ)).obj (RU.obj E ⊞ RV.obj E)) :=
-    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2)
+    (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.obj Z.property)
       ((p + 1 : ℕ) : ℤ)).isZero_obj_biprod_of_isZero hUz hVz
   have h₂ := hex.isZero_X₂ (h₁.eq_of_src _ _) (h₃.eq_of_tgt _ _)
   exact h₂.of_iso (homologyTotalRightDerivedSingleModulesIso B S hS ΦX G (p + 1)).symm

@@ -35,6 +35,13 @@ sheaf being locally a finite sum of local pure tensors.
 * [Stacks Project, Tag 07J3](https://stacks.math.columbia.edu/tag/07J3)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry MonoidalCategory Opposite
@@ -70,14 +77,11 @@ theorem tensor_sections_ext {W : X.Opens}
       φ V hV (Stacks.PullbackTensorCoherence.tmul X.toRingedSpace M N (op V) a b) =
         ψ V hV (Stacks.PullbackTensorCoherence.tmul X.toRingedSpace M N (op V) a b))
     (z : (M ⊗ N).val.obj (op W)) : φ W le_rfl z = ψ W le_rfl z := by
-  set u := (PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.RingedSpace.structureRingSheaf X.toRingedSpace)
-        (𝟙 (Stacks.RingedSpace.structureRingSheaf X.toRingedSpace).obj)).unit.app
-        (PresheafOfModules.tensorObj (O := X.toRingedSpace.presheaf) M.val N.val)
+  set u := PresheafOfModules.tensorSheafUnit (J := Opens.grothendieckTopology X)
+    (Osharp := X.sheaf) M N
   have : Presheaf.IsLocallySurjective (Opens.grothendieckTopology X)
       ((PresheafOfModules.toPresheaf _).map u) :=
-    Stacks.SheafOfModules.isLocallySurjective_tensorSheafificationUnit
-      (Opens.grothendieckTopology X) (Osharp := X.sheaf) M N
+    Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationAdjunction_unit_app _ _
   refine sub_eq_zero.1 (Stacks.SheafOfModules.eq_zero_of_locally_eq_zero
     (J := Opens.grothendieckTopology X) _ (Presheaf.imageSieve_mem _
       ((PresheafOfModules.toPresheaf _).map u) z) ?_)
@@ -89,8 +93,7 @@ theorem tensor_sections_ext {W : X.Opens}
     have he : (φ V hVW).comp (u.app (op V)).hom.toAddMonoidHom =
         (ψ V hVW).comp (u.app (op V)).hom.toAddMonoidHom := by
       refine AddMonoidHom.ext fun q ↦ ?_
-      induction q using TensorProduct.induction_on with
-      | zero => exact (map_zero _).trans (map_zero _).symm
+      induction q using TensorProduct.inductionOn with
       | tmul a b => exact htmul V hVW a b
       | add p q hp hq =>
         exact (map_add _ p q).trans ((congrArg₂ (· + ·) hp hq).trans (map_add _ p q).symm)
@@ -106,10 +109,7 @@ theorem tmul_restrict {V V' : X.Opens} (h : V' ≤ V) (a : M.val.obj (op V))
       Stacks.PullbackTensorCoherence.tmul X.toRingedSpace M N (op V')
         (M.val.map (homOfLE h).op a) (N.val.map (homOfLE h).op b) :=
   (PresheafOfModules.naturality_apply
-    ((PresheafOfModules.sheafificationAdjunction
-      (R := Stacks.RingedSpace.structureRingSheaf X.toRingedSpace)
-      (𝟙 (Stacks.RingedSpace.structureRingSheaf X.toRingedSpace).obj)).unit.app
-      (PresheafOfModules.tensorObj (O := X.toRingedSpace.presheaf) M.val N.val))
+    (PresheafOfModules.tensorSheafUnit (J := Opens.grothendieckTopology X) (Osharp := X.sheaf) M N)
     (homOfLE h).op (a ⊗ₜ b)).symm
 
 /-- **A local pure tensor is additive in its first factor.** -/
@@ -165,7 +165,7 @@ theorem firstOrderAmbientProjMap₀_idealScalar_smul (W : (Opens ↑A.obj.thicke
     (show FirstOrderRing A W.unop from
           firstOrderIdealScalar A.obj.thickening.target S.S.scheme A.obj.toBase.hom W ω) y
   refine h.trans ?_
-  show (0 : ↑(A.obj.thickening.target.scheme.ringCatSheaf.obj.obj
+  change (0 : ↑(A.obj.thickening.target.scheme.ringCatSheaf.obj.obj
       (op ((firstOrderThickeningCrysι S A).hom.targetHom.hom ⁻¹ᵁ
         ((firstOrderThickeningCrysP₀ S A).hom.targetHom.hom ⁻¹ᵁ W.unop))))) •
     (show (crysAmbientSchemeModules M A).val.obj

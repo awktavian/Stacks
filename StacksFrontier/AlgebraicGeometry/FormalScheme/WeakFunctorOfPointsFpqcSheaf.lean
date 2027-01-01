@@ -273,7 +273,7 @@ theorem isSheaf_fpqcTopology_mcQuillanFormalSchemePoints (X : McQuillanFormalSch
     (congrArg (fun c : C(Z, X.obj) => c w) (hg _ hf)).symm
   change (x _ hf).hom.toHom.base w ∈ U (g p)
   rw [hw']
-  exact ((f ≫ k).base w).2
+  exact ((f ≫ k).base w).property
 
 /-- **Stacks 0AI3**, the counterpart of Lemma 87.2.2 in McQuillan's setting for the functor of
 points on the schemes of size below `κ`: it satisfies the sheaf condition for every family of

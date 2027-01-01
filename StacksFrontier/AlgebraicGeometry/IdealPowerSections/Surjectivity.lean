@@ -81,13 +81,13 @@ variable {R : CommRingCat.{w}} (N : ModuleCat.{w} R)
 function. -/
 public lemma tilde_section_val_res {U V : Opens (PrimeSpectrum R)} (h : V ≤ U)
     (s : (modulesSpecToSheaf.obj (tilde N)).presheaf.obj (.op U)) (x : ↥V) :
-    ((modulesSpecToSheaf.obj (tilde N)).presheaf.map (homOfLE h).op s).1 x
-      = s.1 ⟨x.1, h x.2⟩ := rfl
+    ((modulesSpecToSheaf.obj (tilde N)).presheaf.map (homOfLE h).op s).val x
+      = s.val ⟨x.val, h x.property⟩ := rfl
 
 /-- Two sections of `Ñ` on the same open with the same underlying function are equal. -/
 public lemma tilde_section_ext {U : Opens (PrimeSpectrum R)}
     {s t : (modulesSpecToSheaf.obj (tilde N)).presheaf.obj (.op U)}
-    (h : ∀ x : ↥U, s.1 x = t.1 x) : s = t := Subtype.ext (funext h)
+    (h : ∀ x : ↥U, s.val x = t.val x) : s = t := Subtype.ext (funext h)
 
 /-- Restriction of sections of `Ñ` is transitive on the nose. -/
 public lemma tilde_section_res_res {U V W : Opens (PrimeSpectrum R)} (h₁ : V ≤ U) (h₂ : W ≤ V)
@@ -106,10 +106,10 @@ public lemma tilde_section_ext_of_cover {U : Opens (PrimeSpectrum R)} {ι : Type
       = (modulesSpecToSheaf.obj (tilde N)).presheaf.map (homOfLE (hVU i)).op t) :
     s = t := by
   refine tilde_section_ext N fun x => ?_
-  obtain ⟨i, hi⟩ := hcover x.1 x.2
-  exact (tilde_section_val_res N (hVU i) s ⟨x.1, hi⟩).symm.trans
-    ((congrFun (congrArg Subtype.val (h i)) ⟨x.1, hi⟩).trans
-      (tilde_section_val_res N (hVU i) t ⟨x.1, hi⟩))
+  obtain ⟨i, hi⟩ := hcover x.val x.property
+  exact (tilde_section_val_res N (hVU i) s ⟨x.val, hi⟩).symm.trans
+    ((congrFun (congrArg Subtype.val (h i)) ⟨x.val, hi⟩).trans
+      (tilde_section_val_res N (hVU i) t ⟨x.val, hi⟩))
 
 /-- Every section of `Ñ` on a basic open `D(f)` is a fraction `m / f ^ k`. -/
 public lemma exists_tildeBasicOpenFraction_eq (f : R)
@@ -204,7 +204,7 @@ public lemma exists_pow_smul_eq_of_restrict_eq {U : Opens (PrimeSpectrum R)} (f 
           ((congrArg (fun z => (f ^ k) • z) hB).trans (map_smul _ (f ^ k) b).symm)))
   obtain ⟨c, hc⟩ := (IsLocalizedModule.eq_iff_exists (Submonoid.powers (f * g))
     (tilde.toOpen N (PrimeSpectrum.basicOpen (f * g))).hom).mp hfinal
-  obtain ⟨q, hq⟩ := c.2
+  obtain ⟨q, hq⟩ := c.property
   exact ⟨q, by simpa only [Submonoid.smul_def, hq] using hc⟩
 
 /-- **The overlap match.** Let `s` be a section of `Ñ` over `U` restricting on `D(d)` to the
@@ -327,10 +327,10 @@ variable {R : Type w} [CommRing R] {N : Type w} [AddCommGroup N] [Module R N]
 /-- A section of `Ñ` over `U` is, near each point of `U`, the fraction `c / g` for a single
 pair `(c, g)` valid at *every* point of `D(g)`. -/
 public lemma exists_fraction_on_basicOpen (U : Opens (PrimeSpectrum R))
-    (s : (structureSheafInType R N).1.obj (Opposite.op U)) (x : PrimeSpectrum R) (hx : x ∈ U) :
+    (s : (structureSheafInType R N).obj.obj (Opposite.op U)) (x : PrimeSpectrum R) (hx : x ∈ U) :
     ∃ (g : R) (_ : x ∈ PrimeSpectrum.basicOpen g) (_ : PrimeSpectrum.basicOpen g ≤ U) (c : N),
       ∀ (p : PrimeSpectrum R) (hp : g ∉ p.asIdeal) (hpU : p ∈ U),
-        s.1 ⟨p, hpU⟩ = LocalizedModule.mk c ⟨g, hp⟩ := by
+        s.val ⟨p, hpU⟩ = LocalizedModule.mk c ⟨g, hp⟩ := by
   obtain ⟨g, hxg, igU, c, H⟩ := exists_const U s x hx
   exact ⟨g, hxg, igU, c, fun p hp _ => (congrFun (congrArg Subtype.val H) ⟨p, hp⟩).symm⟩
 
@@ -340,51 +340,51 @@ numerators and denominators satisfying the cross relations `b j • a i = b i �
 not merely after localizing. -/
 public lemma exists_normalizedFractionData (U : Opens (PrimeSpectrum R))
     (hU : IsCompact (↑U : Set (PrimeSpectrum R)))
-    (s : (structureSheafInType R N).1.obj (Opposite.op U)) :
+    (s : (structureSheafInType R N).obj.obj (Opposite.op U)) :
     ∃ (ι : Type w) (_ : Fintype ι) (a : ι → N) (b : ι → R),
       (∀ i, PrimeSpectrum.basicOpen (b i) ≤ U) ∧
       ((↑U : Set (PrimeSpectrum R)) ⊆
         ⋃ i, (↑(PrimeSpectrum.basicOpen (b i)) : Set (PrimeSpectrum R))) ∧
       (∀ i j, b j • a i = b i • a j) ∧
       (∀ (i : ι) (p : PrimeSpectrum R) (hb : b i ∉ p.asIdeal) (hp : p ∈ U),
-        s.1 ⟨p, hp⟩ = LocalizedModule.mk (a i) ⟨b i, hb⟩) := by
+        s.val ⟨p, hp⟩ = LocalizedModule.mk (a i) ⟨b i, hb⟩) := by
   classical
-  choose g hxg igU c key using fun x : U => exists_fraction_on_basicOpen U s x.1 x.2
+  choose g hxg igU c key using fun x : U => exists_fraction_on_basicOpen U s x.val x.property
   obtain ⟨T, hT⟩ := hU.elim_finite_subcover
     (fun x : U => (↑(PrimeSpectrum.basicOpen (g x)) : Set (PrimeSpectrum R)))
-    (fun _ => (PrimeSpectrum.basicOpen _).2)
+    (fun _ => (PrimeSpectrum.basicOpen _).is_open')
     (fun p hp => Set.mem_iUnion_of_mem (⟨p, hp⟩ : U) (hxg ⟨p, hp⟩))
   have hcross : ∀ i j : {x : U // x ∈ T}, ∃ mm : ℕ,
-      (g i.1 * g j.1) ^ mm • (g j.1 • c i.1 - g i.1 • c j.1) = 0 := by
+      (g i.val * g j.val) ^ mm • (g j.val • c i.val - g i.val • c j.val) = 0 := by
     intro i j
     apply exists_pow_smul_eq_zero_of_forall_prime
     intro p hp
-    have hpi : g i.1 ∉ p.asIdeal := fun h => hp (Ideal.mul_mem_right _ _ h)
-    have hpj : g j.1 ∉ p.asIdeal := fun h => hp (Ideal.mul_mem_left _ _ h)
-    have hpU : p ∈ U := igU i.1 hpi
+    have hpi : g i.val ∉ p.asIdeal := fun h => hp (Ideal.mul_mem_right _ _ h)
+    have hpj : g j.val ∉ p.asIdeal := fun h => hp (Ideal.mul_mem_left _ _ h)
+    have hpU : p ∈ U := igU i.val hpi
     obtain ⟨u, hu⟩ :=
-      LocalizedModule.mk_eq.mp ((key i.1 p hpi hpU).symm.trans (key j.1 p hpj hpU))
-    refine ⟨u.1, u.2, ?_⟩
+      LocalizedModule.mk_eq.mp ((key i.val p hpi hpU).symm.trans (key j.val p hpj hpU))
+    refine ⟨u.val, u.property, ?_⟩
     rw [smul_sub, sub_eq_zero]
     simpa [Submonoid.smul_def] using hu
   choose mfun hmfun using hcross
   set mm : ℕ := Finset.univ.sup (fun ij : {x : U // x ∈ T} × {x : U // x ∈ T} =>
     mfun ij.1 ij.2) with hmdef
   have hm : ∀ i j : {x : U // x ∈ T},
-      (g i.1 * g j.1) ^ mm • (g j.1 • c i.1 - g i.1 • c j.1) = 0 := by
+      (g i.val * g j.val) ^ mm • (g j.val • c i.val - g i.val • c j.val) = 0 := by
     intro i j
     have hle : mfun i j ≤ mm := Finset.le_sup
       (f := fun ij : {x : U // x ∈ T} × {x : U // x ∈ T} => mfun ij.1 ij.2)
       (Finset.mem_univ (i, j))
-    have hsplit : (g i.1 * g j.1) ^ mm
-        = (g i.1 * g j.1) ^ (mm - mfun i j) * (g i.1 * g j.1) ^ (mfun i j) := by
+    have hsplit : (g i.val * g j.val) ^ mm
+        = (g i.val * g j.val) ^ (mm - mfun i j) * (g i.val * g j.val) ^ (mfun i j) := by
       rw [← pow_add]; congr 1; omega
     rw [hsplit, mul_smul, hmfun i j, smul_zero]
   refine ⟨{x : U // x ∈ T}, inferInstance,
-    fun i => g i.1 ^ mm • c i.1, fun i => g i.1 ^ (mm + 1), ?_, ?_, ?_, ?_⟩
+    fun i => g i.val ^ mm • c i.val, fun i => g i.val ^ (mm + 1), ?_, ?_, ?_, ?_⟩
   · intro i
     rw [PrimeSpectrum.basicOpen_pow _ _ (Nat.succ_pos mm)]
-    exact igU i.1
+    exact igU i.val
   · intro p hp
     obtain ⟨x, hx, hpx⟩ := Set.mem_iUnion₂.mp (hT hp)
     exact Set.mem_iUnion_of_mem (⟨x, hx⟩ : {x : U // x ∈ T}) (by
@@ -395,8 +395,8 @@ public lemma exists_normalizedFractionData (U : Opens (PrimeSpectrum R))
     rw [smul_smul, smul_smul]
     convert h using 2 <;> ring
   · intro i p hb hp
-    have hgi : g i.1 ∉ p.asIdeal := fun h => hb (Ideal.pow_mem_of_mem _ h _ (Nat.succ_pos mm))
-    refine (key i.1 p hgi hp).trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
+    have hgi : g i.val ∉ p.asIdeal := fun h => hb (Ideal.pow_mem_of_mem _ h _ (Nat.succ_pos mm))
+    refine (key i.val p hgi hp).trans (LocalizedModule.mk_eq.mpr ⟨1, ?_⟩)
     simp only [Submonoid.smul_def, one_smul, smul_smul]
     congr 1
     ring
@@ -689,7 +689,6 @@ public lemma torsionBySet_idealPow_eq_bot
 /-- **Surjectivity in the torsion-free case.** If `I` is finitely generated and annihilates no
 nonzero element of `M`, the canonical map `colim_n Hom_A(I ^ n, M) ⟶ Γ(Spec(A) \ V(I), M̃)` is
 surjective. -/
-@[stacks 01PM "surjectivity when no nonzero element of M is annihilated by I"]
 public theorem canonicalMapToSections_surjective (hI : I.FG)
     (hM : ∀ y : M, (∀ a ∈ I, a • y = 0) → y = 0) :
     Function.Surjective (canonicalMapToSections A I M) := by

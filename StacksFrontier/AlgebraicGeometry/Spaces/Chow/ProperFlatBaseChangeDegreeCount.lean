@@ -195,7 +195,7 @@ theorem closedSubspaceCycle_integral_apply_self
     (hdimZ : deltaDimensionSubspace D sX hX Z.subspace Z.isClosedSubspace ≤
       ((deltaDimension D sX Z : ℤ) : EInt)) :
     (closedSubspaceCycle D sX hX Z.subspace Z.isClosedSubspace (deltaDimension D sX Z)
-        hdimZ).1 Z = 1 := by
+        hdimZ).val Z = 1 := by
   have hmemZ : Z.ambientGenericPoint D.site D.base D.base_mem ∈
       subspacePointSet D.site D.base D.base_mem X Z.subspace := ⟨_, rfl⟩
   obtain ⟨V, hV⟩ := exists_closedSubspaceComponentImage_eq_of_mem D sX hX Z.subspace
@@ -230,7 +230,7 @@ theorem closedSubspaceCycle_integral_apply_of_ne
     (hdimZ : deltaDimensionSubspace D sX hX Z.subspace Z.isClosedSubspace ≤
       ((deltaDimension D sX Z : ℤ) : EInt)) (hne : W ≠ Z) :
     (closedSubspaceCycle D sX hX Z.subspace Z.isClosedSubspace (deltaDimension D sX Z)
-        hdimZ).1 W = 0 := by
+        hdimZ).val W = 0 := by
   classical
   rw [closedSubspaceCycle_coe]
   by_cases hdimW : deltaDimension D sX W = deltaDimension D sX Z
@@ -563,10 +563,10 @@ theorem properCycleDegree_mul_flatPullbackMult_eq_finsum_of_isProper (sq : IsPul
         _] at h
     rw [← h, show properCyclePushforwardCoeff D sX hX sY hY f
           (closedSubspaceCycle D sX hX Z.subspace Z.isClosedSubspace
-            (deltaDimension D sX Z) hdimZ).1 Z' =
+            (deltaDimension D sX Z) hdimZ).val Z' =
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
           (closedSubspaceCycle D sX hX Z.subspace Z.isClosedSubspace
-            (deltaDimension D sX Z) hdimZ).1 W * properCycleMult D sX hX sY hY f W Z' from rfl,
+            (deltaDimension D sX Z) hdimZ).val W * properCycleMult D sX hX sY hY f W Z' from rfl,
       finsum_eq_single _ Z fun W hW => by
         rw [closedSubspaceCycle_integral_apply_of_ne D sX hX Z W hdimZ hW, zero_mul],
       closedSubspaceCycle_integral_apply_self D sX hX Z hdimZ, one_mul]
@@ -584,7 +584,7 @@ theorem properCycleDegree_mul_flatPullbackMult_eq_finsum_of_isProper (sq : IsPul
           (isClosedSubspace_preimage D.site D.base D.base_mem g' Z.subspace hX.1 hX'.1
             Z.isClosedSubspace) (deltaDimension D sX Z + (r : ℤ))
           (deltaDimensionSubspace_preimage_le D sX' hX' sX hX g' hg'base r hg'flat hg'r
-            (deltaDimension D sX Z) Z.subspace Z.isClosedSubspace hdimZ)).1 T' from rfl,
+            (deltaDimension D sX Z) Z.subspace Z.isClosedSubspace hdimZ)).val T' from rfl,
     hRHS, hLmult, hdeg,
     geometricLength_eq_of_image_eq D.site D.base D.base_mem hY'.1
       (canonicalGeometricPoint D.site D.base D.base_mem Y'

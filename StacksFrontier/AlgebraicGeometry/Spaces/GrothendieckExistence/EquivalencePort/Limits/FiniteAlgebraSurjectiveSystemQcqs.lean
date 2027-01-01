@@ -54,6 +54,11 @@ All names are in the namespace `AlgebraicGeometry.Space.C1573`.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 namespace AlgebraicGeometry.Space.C1573
 end AlgebraicGeometry.Space.C1573
 
@@ -74,8 +79,8 @@ variable {B S hS}
 theorem C1573.isFiniteTypeOnSite_underlyingModule_of_quasicoherentAlgebra_isFinite
     {Y : AlgebraicSpaces B S hS} (A : QuasicoherentAlgebra B S hS Y) (hA : A.obj.IsFinite) :
     SheafOfModules.IsFiniteTypeOnSite (AlgebraSheaf.underlyingModule A.obj) :=
-  isFiniteTypeOnSite_of_forall_affine_moduleFinite B S hS Y.1 Y.2 _
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _ A.property)
+  isFiniteTypeOnSite_of_forall_affine_moduleFinite B S hS Y.obj Y.property _
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _ A.property)
     fun C hC => hA C hC
 
 /-- **A finite quasi-coherent algebra on a quasi-compact quasi-separated algebraic space is a
@@ -83,15 +88,17 @@ quotient of a module of finite presentation** (Stacks 086Y). -/
 theorem C1573.exists_isFinitePresentationOnSite_epi_underlyingModule {Y : AlgebraicSpaces B S hS}
     (A : QuasicoherentAlgebra B S hS Y) (hqc : IsQuasiCompactSpace B S hS Y.obj)
     (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj) (hA : A.obj.IsFinite) :
-    ∃ (G : Modules.{u, u} B S hS Y.1 Y.2) (_ : G.IsQuasicoherentOnSite)
+    ∃ (G : Modules.{u, u} B S hS Y.obj Y.property) (_ : G.IsQuasicoherentOnSite)
       (_ : SheafOfModules.IsFinitePresentationOnSite G)
       (p : G ⟶ AlgebraSheaf.underlyingModule A.obj), Epi p := by
   have := isFiniteTypeOnSite_underlyingModule_of_quasicoherentAlgebra_isFinite A hA
-  obtain ⟨G, hG, p, hp⟩ := exists_isFinitePresentation_epi_of_isFiniteTypeOnSite B S hS Y.2 hqc
+  obtain ⟨G, hG, p, hp⟩ := exists_isFinitePresentation_epi_of_isFiniteTypeOnSite B S hS
+    Y.property hqc
     (AlgebraSheaf.underlyingModule A.obj)
-    (isLocallyFpGenerated_of_isQuasiCompactSpace B S hS B.contains_terminal Y.2 hqc hqs _
+    (isLocallyFpGenerated_of_isQuasiCompactSpace B S hS B.contains_terminal Y.property hqc hqs _
       A.property)
-  have hG' := AffineExtension.isFinitePresentationOnSite_of_isFinitePresentation B S hS Y.2 G hG
+  have hG' :=
+    AffineExtension.isFinitePresentationOnSite_of_isFinitePresentation B S hS Y.property G hG
   exact ⟨G, inferInstance, hG', p, hp⟩
 
 
@@ -134,10 +141,11 @@ theorem C1573.isIntegral_of_surjective_symmetricAlgebra {R C M : Type*} [CommRin
 section System
 
 variable {Y : AlgebraicSpaces B S hS} (A : QuasicoherentAlgebra B S hS Y)
-  {G : Modules.{u, u} B S hS Y.1 Y.2} (p : G ⟶ AlgebraSheaf.underlyingModule A.obj)
+  {G : Modules.{u, u} B S hS Y.obj Y.property} (p : G ⟶ AlgebraSheaf.underlyingModule A.obj)
 
 /-- The symmetric algebra `Sym(ℱ)` of `ℱ`, as a sheaf of algebras. -/
-abbrev C1573.symAlg : AlgebraSheaf.{u, u} B S hS Y.1 Y.2 := symmetricAlgebraSheaf B S hS Y G
+abbrev C1573.symAlg : AlgebraSheaf.{u, u} B S hS Y.obj Y.property :=
+  symmetricAlgebraSheaf B S hS Y G
 
 /-- The morphism `Sym(ℱ) ⟶ 𝒜` induced by `ℱ ⟶ 𝒜`. -/
 abbrev C1573.symLift : symAlg (G := G) ⟶ A.obj := SymAlgSheaf.algebraLift B S hS Y A.obj G p
@@ -146,10 +154,10 @@ abbrev C1573.symLift : symAlg (G := G) ⟶ A.obj := SymAlgSheaf.algebraLift B S 
 local section of `𝒜` is locally the image of a section of `ℱ`, and the morphism restricts to
 `ℱ ⟶ 𝒜` in degree one. -/
 theorem C1573.isLocallySurjective_symLift [Epi p] :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.1) (symLift A p).right.hom := by
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS Y.obj) (symLift A p).right.hom := by
   have hp := Stacks.SheafOfModules.EpiMono.isLocallySurjective_of_epi p
   refine ⟨fun {U} t => ?_⟩
-  refine (SmallEtale.topology B S hS Y.1).superset_covering ?_ (hp.imageSieve_mem t)
+  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_ (hp.imageSieve_mem t)
   rintro V g ⟨s, hs⟩
   refine ⟨(symmetricAlgebra B S hS Y G).ungradedIncl 1
     ((symmetricAlgebraGen B S hS Y G).val.app (op V) s), ?_⟩
@@ -161,7 +169,7 @@ abbrev C1573.symLiftMod : AlgebraSheaf.underlyingModule (symAlg (G := G)) ⟶
   AlgebraSheaf.underlyingModuleMap (symLift A p)
 
 /-- **A section of `Sym(ℱ)` killed by `Sym(ℱ) ⟶ 𝒜` comes from the kernel.** -/
-theorem C1573.exists_kernel_lift (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem C1573.exists_kernel_lift (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : (symAlg (G := G)).right.obj.obj U) (ha : ((symLift A p).right.hom.app U).hom a = 0) :
     ∃ k : (kernel (symLiftMod A p)).val.obj U,
       (((kernel.ι (symLiftMod A p)).val.app U k :
@@ -175,7 +183,7 @@ include hG
 /-- The underlying module of `Sym(ℱ)` is cartesian on affine charts when `ℱ` is quasi-coherent. -/
 theorem C1573.isCartesianOnAffineCharts_symAlg :
     IsCartesianOnAffineCharts (AlgebraSheaf.underlyingModule (symAlg (G := G))) :=
-  isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _
+  isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _
     (SymAlgSheaf.isQuasicoherent_symmetricAlgebraSheaf B S hS Y G hG)
 
 /-- The kernel of `Sym(ℱ) ⟶ 𝒜`, as a morphism of underlying modules, is cartesian on affine
@@ -183,7 +191,7 @@ charts. -/
 theorem C1573.isCartesianOnAffineCharts_kernel_symLiftMod :
     IsCartesianOnAffineCharts (kernel (symLiftMod A p)) :=
   isCartesianOnAffineCharts_kernel _ (isCartesianOnAffineCharts_symAlg hG)
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 _ A.property)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property _ A.property)
 
 variable (hqc : IsQuasiCompactSpace B S hS Y.obj)
   (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
@@ -198,7 +206,7 @@ abbrev C1573.kerIdeal (s : Finset (KernelIdealSystem.Gen (kernel (symLiftMod A p
 
 /-- **A section of `Sym(ℱ)` over an affine chart killed by `Sym(ℱ) ⟶ 𝒜` lies in one ideal of the
 system.** -/
-theorem C1573.exists_mem_kerIdeal {W : SmallEtale B S hS Y.1} (hW : IsAffine (chartScheme W))
+theorem C1573.exists_mem_kerIdeal {W : SmallEtale B S hS Y.obj} (hW : IsAffine (chartScheme W))
     (a : (symAlg (G := G)).right.obj.obj (op W))
     (ha : ((symLift A p).right.hom.app (op W)).hom a = 0) :
     ∃ x, a ∈ (kerIdeal A p hG hqc hqs {x}).obj (op W) := by
@@ -213,24 +221,24 @@ theorem C1573.exists_mem_kerIdeal {W : SmallEtale B S hS Y.1} (hW : IsAffine (ch
 
 /-- **Every section of `Sym(ℱ)` killed by `Sym(ℱ) ⟶ 𝒜` lies, locally, in one of the ideals of the
 system.** -/
-theorem C1573.memSieve_kerIdeal_mem (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem C1573.memSieve_kerIdeal_mem (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (a : (symAlg (G := G)).right.obj.obj U) (ha : ((symLift A p).right.hom.app U).hom a = 0) :
     Stacks.Sites.memSieve (O := (symAlg (G := G)).right) (kerIdeal A p hG hqc hqs) a ∈
-      SmallEtale.topology B S hS Y.1 U.unop := by
+      SmallEtale.topology B S hS Y.obj U.unop := by
   obtain ⟨U⟩ := U
-  refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
-    (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS Y.1 U)
+  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
+    (SmallEtale.ofArrows_openChart_affineOpens_mem B S hS Y.obj U)
   rintro V g hg
   obtain ⟨O, h, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
   refine (Stacks.Sites.memSieve (O := (symAlg (G := G)).right)
     (kerIdeal A p hG hqc hqs) a).downward_closed ?_ h
-  set i := openChartInclusion B S hS Y.1 U O.down.1 with hi
+  set i := openChartInclusion B S hS Y.obj U O.down.val with hi
   set a' := ((symAlg (G := G)).right.obj.map i.op).hom a with ha'
-  have hfa' : ((symLift A p).right.hom.app (op (openChart B S hS Y.1 U O.down.1))).hom a' = 0 :=
+  have hfa' : ((symLift A p).right.hom.app (op (openChart B S hS Y.obj U O.down.val))).hom a' = 0 :=
     (NatTrans.naturality_apply (symLift A p).right.hom i.op a).trans
       ((congrArg _ ha).trans (map_zero _))
   obtain ⟨x, hx⟩ := exists_mem_kerIdeal A p hG hqc hqs
-    (isAffine_chartScheme_openChart B S hS Y.1 U O.down) a' hfa'
+    (isAffine_chartScheme_openChart B S hS Y.obj U O.down) a' hfa'
   exact ⟨{x}, hx⟩
 
 
@@ -274,31 +282,31 @@ theorem C1573.exists_isIntegral_idealQuotient_kerIdeal (hA : A.obj.IsFinite)
     ∃ s, ((symAlg (G := G)).idealQuotient (kerIdeal A p hG hqc hqs s)).IsIntegral := by
   classical
   obtain ⟨U, q, hU, hqs', hqe⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).mp hqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.obj Y.property).mp hqc
   have hqe' := presheaf_etale_of_isEtale B S hS hqe
-  set W0 : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk q, hqe'⟩ with hW0def
-  have hW0 : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj W0) := hU
+  set W0 : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk q, hqe'⟩ with hW0def
+  have hW0 : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj W0) := hU
   have hW0c : IsAffine (chartScheme W0) := hU
   clear_value W0
-  have : Module.FinitePresentation (chartRing B S hS Y.1 Y.2 W0)
+  have : Module.FinitePresentation (chartRing B S hS Y.obj Y.property W0)
       ((SymAlgSheaf.FM B S hS Y G).val.obj (op W0)) :=
     module_finitePresentation_sections_of_isFinitePresentationOnSite G hG hGfp W0 hW0
-  obtain ⟨n, γ, hγ⟩ := Module.Finite.exists_fin (R := chartRing B S hS Y.1 Y.2 W0)
+  obtain ⟨n, γ, hγ⟩ := Module.Finite.exists_fin (R := chartRing B S hS Y.obj Y.property W0)
     (M := (SymAlgSheaf.FM B S hS Y G).val.obj (op W0))
   let σ := SymAlgSheaf.symSectionsRingHom B S hS Y G W0
-  have hcomp : ∀ {C : AlgebraSheaf.{u, u} B S hS Y.1 Y.2} (f : symAlg (G := G) ⟶ C),
-      ((f.right.hom.app (op W0)).hom.comp σ).comp (algebraMap (chartRing B S hS Y.1 Y.2 W0)
-        (SymmetricAlgebra (chartRing B S hS Y.1 Y.2 W0)
+  have hcomp : ∀ {C : AlgebraSheaf.{u, u} B S hS Y.obj Y.property} (f : symAlg (G := G) ⟶ C),
+      ((f.right.hom.app (op W0)).hom.comp σ).comp (algebraMap (chartRing B S hS Y.obj Y.property W0)
+        (SymmetricAlgebra (chartRing B S hS Y.obj Y.property W0)
           ((SymAlgSheaf.FM B S hS Y G).val.obj (op W0)))) = C.algebraMap (op W0) := fun f =>
     RingHom.ext fun r => (congrArg (f.right.hom.app (op W0)).hom
       (RingHom.congr_fun (SymAlgSheaf.symSectionsRingHom_comp_algebraMap B S hS Y G W0) r)).trans
       (f.comm (op W0) r)
   let ψ := ((symLift A p).right.hom.app (op W0)).hom.comp σ
-  have hAint : (ψ.comp (algebraMap (chartRing B S hS Y.1 Y.2 W0)
-      (SymmetricAlgebra (chartRing B S hS Y.1 Y.2 W0)
+  have hAint : (ψ.comp (algebraMap (chartRing B S hS Y.obj Y.property W0)
+      (SymmetricAlgebra (chartRing B S hS Y.obj Y.property W0)
         ((SymAlgSheaf.FM B S hS Y G).val.obj (op W0))))).IsIntegral := by
     rw [hcomp (symLift A p)]; exact RingHom.IsIntegral.of_finite (hA W0 hW0)
-  have hmon : ∀ k, ∃ P : Polynomial (chartRing B S hS Y.1 Y.2 W0), P.Monic ∧
+  have hmon : ∀ k, ∃ P : Polynomial (chartRing B S hS Y.obj Y.property W0), P.Monic ∧
       ψ (P.eval₂ (algebraMap _ _) (SymmetricAlgebra.ι _ _ (γ k))) = 0 := by
     intro k
     obtain ⟨P, hPm, hP⟩ := hAint (ψ (SymmetricAlgebra.ι _ _ (γ k)))
@@ -318,10 +326,11 @@ theorem C1573.exists_isIntegral_idealQuotient_kerIdeal (hA : A.obj.IsFinite)
     (AlgebraSheaf.surjective_toIdealQuotient_app _ _ (isQuasicoherent_symAlg hG)
       (isQuasicoherentOnSite_idealModule_kerIdeal A p hG hqc hqs s) W0 hW0).comp
       (SymAlgSheaf.symSectionsRingHom_bijective B S hS Y G hG W0 hW0).2
-  have hint0 : (θ.comp (algebraMap (chartRing B S hS Y.1 Y.2 W0)
-      (SymmetricAlgebra (chartRing B S hS Y.1 Y.2 W0)
+  have hint0 : (θ.comp (algebraMap (chartRing B S hS Y.obj Y.property W0)
+      (SymmetricAlgebra (chartRing B S hS Y.obj Y.property W0)
         ((SymAlgSheaf.FM B S hS Y G).val.obj (op W0))))).IsIntegral := by
-    refine isIntegral_of_surjective_symmetricAlgebra (R := chartRing B S hS Y.1 Y.2 W0) _ θ hθs
+    refine isIntegral_of_surjective_symmetricAlgebra (R :=
+        chartRing B S hS Y.obj Y.property W0) _ θ hθs
       rfl γ hγ fun k => ⟨P k, hPm k, ?_⟩
     refine AlgebraSheaf.toIdealQuotient_apply_eq_zero _ _ (op W0) _ ?_
     exact KernelIdealSystem.ideal_mono _ _ _ _

@@ -64,7 +64,7 @@ namespace AlgebraicGeometry.RingedToposHom.TwoIso
 
 universe v₁ u₁ w₁ v₂ u₂ w₂
 
-variable {A : RingedTopos.{v₁, u₁, w₁}} {B : RingedTopos.{v₂, u₂, w₂}}
+variable {A : RingedSite.{u₁, v₁, w₁}} {B : RingedSite.{u₂, v₂, w₂}}
   [A.J.HasSheafCompose (forget RingCat.{w₁})]
   [B.J.HasSheafCompose (forget RingCat.{w₂})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w₁} RingCat.{w₁})]
@@ -130,7 +130,7 @@ noncomputable section
 
 section TwoIsoCongr
 
-variable {X' : RingedTopos.{vC', uC', wC'}} {Y : RingedTopos.{vD, uD, wD}}
+variable {X' : RingedSite.{uC', vC', wC'}} {Y : RingedSite.{uD, vD, wD}}
   [X'.J.HasSheafCompose (forget RingCat.{wC'})] [Y.J.HasSheafCompose (forget RingCat.{wD})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{wC'} RingCat.{wC'})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{wD} RingCat.{wD})]
@@ -176,8 +176,8 @@ end TwoIsoCongr
 
 section Square
 
-variable {X' : RingedTopos.{vC', uC', wC'}} {X : RingedTopos.{vC, uC, wC}}
-  {Y' : RingedTopos.{vD', uD', wD'}} {Y : RingedTopos.{vD, uD, wD}}
+variable {X' : RingedSite.{uC', vC', wC'}} {X : RingedSite.{uC, vC, wC}}
+  {Y' : RingedSite.{uD', vD', wD'}} {Y : RingedSite.{uD, vD, wD}}
   [X'.J.HasSheafCompose (forget RingCat.{wC'})] [X.J.HasSheafCompose (forget RingCat.{wC})]
   [Y'.J.HasSheafCompose (forget RingCat.{wD'})] [Y.J.HasSheafCompose (forget RingCat.{wD})]
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{wC'} RingCat.{wC'})]

@@ -47,6 +47,9 @@ the field extension `κ(t') ⟶ κ(t)` (Stacks 073K, part (2)).
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -130,7 +133,7 @@ def fibreModuleIso (m : CoherentHom A A') (t : A.testScheme) :
 /-- **The twist pulled back to the fibre over `t` is the pullback of the twist pulled back to
 the fibre over `h(t)`**: `X_t ⟶ X_{h(t)} ⟶ X` is the projection `X_t ⟶ X`. -/
 def fibreTwistIso (m : CoherentHom A A') (t : A.testScheme)
-    (M : Modules.{u, u} B S hS D.X.1 D.X.2) :
+    (M : Modules.{u, u} B S hS D.X.obj D.X.property) :
     (modulePullback B S hS (baseChangeProjection D.f (A.pointTest t))).obj M ≅
       (modulePullback B S hS (m.fibreMap t)).obj
         ((modulePullback B S hS (baseChangeProjection D.f (A'.pointTest (m.baseScheme t)))).obj
@@ -143,23 +146,23 @@ fibre over `h(t)`**: `𝓕_t ⊗ (L^{⊗ n})_t ≅ (X_t ⟶ X_{h(t)})^*(𝓕'_{h
 by `fibreModuleIso`, `fibreTwistIso` and the compatibility of pullback with tensor products
 (Stacks 03EL). -/
 def fibreTwistedModuleIso (m : CoherentHom A A') (t : A.testScheme)
-    (M : Modules.{u, u} B S hS D.X.1 D.X.2) :
+    (M : Modules.{u, u} B S hS D.X.obj D.X.property) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
         (A.fibreModule t)).obj
       ((modulePullback B S hS (baseChangeProjection D.f (A.pointTest t))).obj M) ≅
     (modulePullback B S hS (m.fibreMap t)).obj
       (((Stacks.SheafOfModules.Tensor.sheafTensor
-        (smallEtaleRingedSite B S hS (A'.fibreSpace (m.baseScheme t)).1
-          (A'.fibreSpace (m.baseScheme t)).2).O).obj
+        (smallEtaleRingedSite B S hS (A'.fibreSpace (m.baseScheme t)).obj
+          (A'.fibreSpace (m.baseScheme t)).property).O).obj
           (A'.fibreModule (m.baseScheme t))).obj
         ((modulePullback B S hS
           (baseChangeProjection D.f (A'.pointTest (m.baseScheme t)))).obj M)) :=
   ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).mapIso
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).mapIso
         (m.fibreModuleIso t)).app _ ≪≫
     ((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj _).mapIso
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj _).mapIso
         (m.fibreTwistIso t M) ≪≫
     (modulePullbackSheafTensorIso B S hS (m.fibreMap t) _ _).symm
 

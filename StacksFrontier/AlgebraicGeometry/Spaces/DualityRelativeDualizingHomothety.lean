@@ -48,6 +48,18 @@ This file provides the space-level inputs that are not yet in the library: the b
 * [Stacks Project, Tag 0FPT](https://stacks.math.columbia.edu/tag/0FPT)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance] AlgebraicGeometry.Space.hasMapBifunctor_sheafTensor_smallEtaleModel
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
@@ -55,10 +67,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -72,16 +80,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 structure re-seated onto the derived tensor product of `X`. -/
 @[instance_reducible]
 def smallEtaleDerivedBraided (X : AlgebraicSpaces B S hS) :
-    @BraidedCategory (DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) _
+    @BraidedCategory (DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) _
       (smallEtaleDerivedMonoidal X) :=
   @reseatBraided _ _
     (Stacks.SheafOfModules.DerivedMonoidalGeneral.derivedMonoidal
-      (smallEtaleRingedSite B S hS X.1 X.2).O) _ _
+      (smallEtaleRingedSite B S hS X.obj X.property).O) _ _
     (Stacks.SheafOfModules.DerivedMonoidalGeneral.derivedSymmetric
-      (smallEtaleRingedSite B S hS X.1 X.2).O).toBraidedCategory
+      (smallEtaleRingedSite B S hS X.obj X.property).O).toBraidedCategory
     (smallEtaleDerivedTensorProduct B S hS X).monoidalTensorIso
     (Stacks.SheafOfModules.DerivedMonoidalGeneral.canonicalUnitIso
-      (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (smallEtaleRingedSite B S hS X.obj X.property).O)
 
 section Generic
 
@@ -138,24 +146,43 @@ theorem isIso_homEquiv_symm_smallEtaleDerivedHomothety (X : AlgebraicSpaces B S 
       (smallEtaleDerivedHomothety B S hS X K)) := by
   refine isIso_transportAdjunction_homEquiv_symm (smallEtaleModelDerivedEquivalence B S hS X)
     (smallEtaleDerivedTensor B S hS X)
-    (Stacks.SheafOfModules.derivedTensorProductFunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
+    (Stacks.SheafOfModules.derivedTensorProductFunctor
+        (smallEtaleModelRingedSite B S hS X.obj X.property))
     (smallEtaleModelDerivedTensorIso B S hS X)
-    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.1 X.2))
-    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2)) K
+    (RingedSite.derivedSheafHomBifunctor (smallEtaleModelRingedSite B S hS X.obj X.property))
+    (RingedSite.derivedTensorSheafHomAdjunction
+        (smallEtaleModelRingedSite B S hS X.obj X.property)) K
     (smallEtaleDerivedTensorRightIso B S hS X K) (smallEtaleDerivedTensorRightIso_hom_app X K)
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X K)
     (smallEtaleDerivedTensorSheafHomAdjunction_eq X K) _ K
     (smallEtaleDerivedHomothety B S hS X K) ?_
   have hM : IsIso (((RingedSite.derivedTensorSheafHomAdjunction
-      (smallEtaleModelRingedSite B S hS X.1 X.2)
+      (smallEtaleModelRingedSite B S hS X.obj X.property)
       ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K)).homEquiv _ _).symm
-        (RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.1 X.2)
+        (RingedSite.derivedHomothety (smallEtaleModelRingedSite B S hS X.obj X.property)
           ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K))) := by
-    rw [RingedSite.derivedTensorSheafHomAdjunction_homEquiv_symm_apply,
-      RingedSite.derivedCurryHomEquiv_derivedHomothety]
-    infer_instance
+    /- Stated over a ringed site with its sheafification data as hypotheses, so that the rewrite
+    runs at those hypotheses and the model site applies it at the instances of this goal. -/
+    have key : ∀ (Y : RingedSite.{u, u, u}) [HasSheafify Y.J AddCommGrpCat.{u}]
+        [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+        [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
+        [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj A).Additive]
+        [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u}
+            (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u, u} Y.O)) (ComplexShape.up ℤ)),
+          HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
+            (ComplexShape.up ℤ)]
+        (L : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))),
+        IsIso (((RingedSite.derivedTensorSheafHomAdjunction Y L).homEquiv _ _).symm
+          (RingedSite.derivedHomothety Y L)) := by
+      intro Y _ _ _ _ _ L
+      rw [RingedSite.derivedTensorSheafHomAdjunction_homEquiv_symm_apply,
+        RingedSite.derivedCurryHomEquiv_derivedHomothety]
+      infer_instance
+    exact key (smallEtaleModelRingedSite B S hS X.obj X.property)
+      ((smallEtaleModelDerivedEquivalence B S hS X).functor.obj K)
   exact isIso_homEquiv_symm_functor_map_comp_counit (smallEtaleModelDerivedEquivalence B S hS X)
-    (RingedSite.derivedTensorSheafHomAdjunction (smallEtaleModelRingedSite B S hS X.1 X.2)) _
+    (RingedSite.derivedTensorSheafHomAdjunction
+        (smallEtaleModelRingedSite B S hS X.obj X.property)) _
     (((smallEtaleModelModulesEquivalence B S hS X).functor.mapDerivedCategorySingleFunctor
       0).app (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X))) _ hM
 
@@ -167,16 +194,16 @@ flat and of finite presentation, with `X` and `Y` quasi-compact and quasi-separa
 `ω = a(𝒪_Y)`. For every perfect `E` in `D(𝒪_X)`, `φ ↦ φ ≫ h` is a bijection
 `Hom(E, 𝒪_X) ⟶ Hom(E, R𝓗om(ω, ω))`, for the homothety map `h : 𝒪_X ⟶ R𝓗om(ω, ω)`. -/
 theorem bijective_comp_smallEtaleDerivedHomothety_rightAdjoint
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (hYqc : IsQuasiCompactSpace B S hS Y.obj)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
     Function.Bijective fun φ : E ⟶ (DerivedCategory.singleFunctor _ 0).obj
         (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)) =>
       φ ≫ smallEtaleDerivedHomothety B S hS X ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs
-          hYqs).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj := by
+          hYqs).obj (derivedStructureSheaf B S hS Y.obj Y.property)).obj := by
   let : MonoidalCategory (DerivedCategory (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS X))) := smallEtaleDerivedMonoidal X
   let : MonoidalCategory (DerivedCategory (SheafOfModules.{u}
@@ -185,16 +212,16 @@ theorem bijective_comp_smallEtaleDerivedHomothety_rightAdjoint
       (ringedToposStructureRingSheaf B S hS X))) := smallEtaleDerivedBraided X
   set a := quasicoherentDerivedRightAdjointAdjunction hZ f hXqc hXqs hYqs hfp.2.1 hfp.2.2
   set ω := ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-    (derivedStructureSheaf B S hS Y.1 Y.2)).obj with hω
+    (derivedStructureSheaf B S hS Y.obj Y.property)).obj with hω
   have hN : ∀ (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-      (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E),
+      (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E),
       Function.Bijective (InternalHomTrace.dualityChainMap
         (smallEtaleDerivedModuleAdjunction B S hS f) (smallEtaleDerivedPullbackTensorIso f).hom
         (smallEtaleDerivedSheafHom B S hS X) (smallEtaleDerivedSheafHom B S hS Y)
         (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
         (smallEtaleDerivedTensorSheafHomAdjunction B S hS Y)
         (smallEtaleDerivedModulePullbackUnitIso f).hom
-        (a.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)).hom E) :=
+        (a.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)).hom E) :=
     fun E hE => by
       have hD := isPerfect_smallEtaleDerivedDual B S hS X E hE
       have hfD := (isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat f hf hfl hfp
@@ -204,32 +231,32 @@ theorem bijective_comp_smallEtaleDerivedHomothety_rightAdjoint
         (isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect X E E _ hE)
         (isIso_smallEtalePushforwardTrace_of_isPerfect hZ f hXqc hXqs hYqs
           (quasicoherentDerivedDual X ⟨E, derivedCategoryB_of_isPerfect B S hS X E hE⟩ hE)
-          (derivedStructureSheaf B S hS Y.1 Y.2) hYqc hD hfD)
+          (derivedStructureSheaf B S hS Y.obj Y.property) hYqc hD hfD)
         (isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect Y _ _ _ hfD)
   have hε : ∀ (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-      (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E),
+      (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E),
       Function.Bijective fun v : E ⊗ ω ⟶ ω => (derivedModulePushforward B S hS f).map v ≫
-        (a.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)).hom := fun E hE => by
-    let Z : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+        (a.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)).hom := fun E hE => by
+    let Z : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
       ⟨_, qcohDerived_smallEtaleDerivedTensor X _ _ (derivedCategoryB_of_isPerfect B S hS X E hE)
         ((quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj
-          (derivedStructureSheaf B S hS Y.1 Y.2)).property⟩
+          (derivedStructureSheaf B S hS Y.obj Y.property)).property⟩
     have key : (fun v : Z.obj ⟶ ω => (derivedModulePushforward B S hS f).map v ≫
-          (a.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)).hom) =
-        (fun w => w.hom) ∘ (a.homEquiv Z (derivedStructureSheaf B S hS Y.1 Y.2)).symm ∘
+          (a.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)).hom) =
+        (fun w => w.hom) ∘ (a.homEquiv Z (derivedStructureSheaf B S hS Y.obj Y.property)).symm ∘
           ((ObjectProperty.fullyFaithfulι (QcohDerived B S hS X)).homEquiv (X := Z)
             (Y := (quasicoherentDerivedRightAdjoint hZ f hXqc hXqs hYqs).obj (derivedStructureSheaf
-                B S hS Y.1 Y.2))).symm := by
+                B S hS Y.obj Y.property))).symm := by
       funext v
       simp only [Function.comp_apply, Adjunction.homEquiv_counit]
       rfl
     change Function.Bijective (fun v : Z.obj ⟶ ω => (derivedModulePushforward B S hS f).map v ≫
-      (a.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)).hom)
+      (a.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)).hom)
     rw [key]
     exact (ObjectProperty.fullyFaithfulι (QcohDerived B S hS Y)).homEquiv.bijective.comp
-      ((a.homEquiv Z (derivedStructureSheaf B S hS Y.1 Y.2)).symm.bijective.comp
+      ((a.homEquiv Z (derivedStructureSheaf B S hS Y.obj Y.property)).symm.bijective.comp
         (ObjectProperty.fullyFaithfulι (QcohDerived B S hS X)).homEquiv.symm.bijective)
-  have hO : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2)
+  have hO : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property)
       (𝟙_ (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))) :=
     isPerfect_unit X
   exact InternalHomTrace.bijective_comp_of_isIso_homEquiv_symm
@@ -238,7 +265,7 @@ theorem bijective_comp_smallEtaleDerivedHomothety_rightAdjoint
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS X)
     (smallEtaleDerivedTensorSheafHomAdjunction B S hS Y)
     (smallEtaleDerivedModulePullbackUnitIso f).hom
-    (a.counit.app (derivedStructureSheaf B S hS Y.1 Y.2)).hom
+    (a.counit.app (derivedStructureSheaf B S hS Y.obj Y.property)).hom
     (fun {_ _} u {_ _} θ =>
       smallEtaleDerivedTensorSheafHomAdjunction_homEquiv_symm_dinatural B S hS X _ _ u θ)
     (fun {_ _} u {_ _} θ =>
@@ -253,13 +280,14 @@ perfect `E` in `D(𝒪_X)`, `φ ↦ φ ≫ h` is a bijection `Hom(E, 𝒪_X) ⟶
 the homothety map `h : 𝒪_X ⟶ R𝓗om(ω, ω)`. -/
 theorem bijective_comp_smallEtaleDerivedHomothety_affineRightAdjoint (hf : IsProper B S hS f.hom)
     (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1)
+    (hY : IsAffineSpace B S hS Y.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
     Function.Bijective fun φ : E ⟶ (DerivedCategory.singleFunctor _ 0).obj
         (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS X)) =>
       φ ≫ smallEtaleDerivedHomothety B S hS X
-        ((affineRightAdjoint hZ f hfp hY).obj (derivedStructureSheaf B S hS Y.1 Y.2)).obj :=
+        ((affineRightAdjoint hZ f hfp hY).obj
+            (derivedStructureSheaf B S hS Y.obj Y.property)).obj :=
   bijective_comp_smallEtaleDerivedHomothety_rightAdjoint hZ f
     (isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfp.2.1 hY)
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS hZ f hfp.2.2 hY)

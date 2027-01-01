@@ -70,8 +70,9 @@ theorem presheaf_isFiniteLocallyFree_iff_of_flatDeformationDiagram
         (@Stacks.Morphisms.IsFiniteLocallyFree.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf D.f'.hom := by
   refine ⟨fun h ↦ ?_, isFiniteLocallyFree_presheaf_of_isPullback B S hS D.isPullback_f⟩
-  obtain ⟨h₁, h₂, -⟩ := (isFiniteLocallyFree_presheaf_iff B S hS D.X.2 D.Y.2 D.f.hom).mp h
-  exact (isFiniteLocallyFree_presheaf_iff B S hS D.X'.2 D.Y'.2 D.f'.hom).mpr
+  obtain ⟨h₁, h₂, -⟩ := (isFiniteLocallyFree_presheaf_iff B S hS D.X.property D.Y.property
+      D.f.hom).mp h
+  exact (isFiniteLocallyFree_presheaf_iff B S hS D.X'.property D.Y'.property D.f'.hom).mpr
     ⟨(isFinite_iff_of_flatDeformationDiagram B S hS D).mp h₁,
       (isFlat_iff_of_flatDeformationDiagram B S hS D).mp h₂, D.isLocallyOfFinitePresentation_f'⟩
 
@@ -95,7 +96,7 @@ private theorem presheaf_isFiniteLocallyFreeOfRank_f'_of_flatDeformationDiagram
     exists_thickening_chart_pullback B S hS D.iY D.iY_thickening a g
   let b₀ := hf.rep.pullback p
   let snd₀ : b₀ ⟶ a₀ := hf.rep.snd p
-  let fst₀ : yoneda.obj b₀ ⟶ D.X.1 := hf.rep.fst p
+  let fst₀ : yoneda.obj b₀ ⟶ D.X.obj := hf.rep.fst p
   have h0 : IsPullback fst₀ (yoneda.map snd₀) D.f.hom p := hf.rep.isPullback p
   have hrank : Stacks.Morphisms.IsFiniteLocallyFreeOfRank
       ((BigFppfOver.toScheme B S hS).map snd₀) d := hf.property p fst₀ snd₀ h0

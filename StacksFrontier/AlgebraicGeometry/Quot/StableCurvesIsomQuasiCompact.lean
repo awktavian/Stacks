@@ -151,10 +151,10 @@ private theorem obj_pol_eq_base (F : CurveFamily B hZ) (hF : IsStableCurveFamily
 
 /-- **The chosen pullbacks of canonical polarized families are canonical.** -/
 theorem isCanonical_pullbackFiber {U : BigFppfOver B integerBase hZ} (a : (𝒫).Fiber U)
-    {F : CurveFamily B hZ} (hF : IsStableCurveFamily B hZ F) (ha : a.1 = σ.pol F hF)
+    {F : CurveFamily B hZ} (hF : IsStableCurveFamily B hZ F) (ha : a.val = σ.pol F hF)
     {V : BigFppfOver B integerBase hZ} (g : V ⟶ U) :
-    σ.IsCanonical (Functor.pullbackFiber (𝒫) a g).1 := by
-  have hFU : F.base = U := (σ.obj_pol_eq_base F hF).symm.trans (ha ▸ a.2)
+    σ.IsCanonical (Functor.pullbackFiber (𝒫) a g).val := by
+  have hFU : F.base = U := (σ.obj_pol_eq_base F hF).symm.trans (ha ▸ a.property)
   subst hFU
   obtain ⟨F', φ, hb, hφ⟩ := CurveFamily.exists_hom_baseMap_eq F g
   subst hb
@@ -181,7 +181,7 @@ theorem isCanonical_pullbackFiber {U : BigFppfOver B integerBase hZ} (a : (𝒫)
       (siteIntegerBaseIsTerminal B hZ)).isStronglyCartesian_homLift g (ψ ≫ eqToHom ha.symm)
     inferInstance
   exact ⟨F', hF', ⟨(Functor.IsCartesian.domainUniqueUpToIso (𝒫) g
-    (Functor.IsPreFibered.pullbackMap a.2 g) (ψ ≫ eqToHom ha.symm)).symm⟩⟩
+    (Functor.IsPreFibered.pullbackMap a.property g) (ψ ≫ eqToHom ha.symm)).symm⟩⟩
 
 attribute [local instance] locallySmall_curveFamily
 
@@ -239,14 +239,14 @@ restrictions lifts. -/
 theorem isQuasiCompact_relocalizeToYoneda_isomSpace
     (h : Stack.IsAlgebraicStack.{u, w} B integerBase hZ (curvesFiberedCategory B hZ).val)
     {U : BigFppfOver B integerBase hZ} (y₁ y₂ : (curvesSmall B hZ).val.p.Fiber U)
-    (h₁ : IsStableCurveFamily B hZ (ShrinkHoms.fromShrinkHoms y₁.1 : CurveFamily B hZ))
-    (h₂ : IsStableCurveFamily B hZ (ShrinkHoms.fromShrinkHoms y₂.1 : CurveFamily B hZ)) :
+    (h₁ : IsStableCurveFamily B hZ (ShrinkHoms.fromShrinkHoms y₁.val : CurveFamily B hZ))
+    (h₂ : IsStableCurveFamily B hZ (ShrinkHoms.fromShrinkHoms y₂.val : CurveFamily B hZ)) :
     Space.IsQuasiCompact B integerBase hZ (OverShriek.relocalizeToYoneda U.hom
       (Stack.isomSpace B integerBase hZ (curvesSmall B hZ) U y₁ y₂)) := by
-  let F₁ : CurveFamily B hZ := ShrinkHoms.fromShrinkHoms y₁.1
-  let F₂ : CurveFamily B hZ := ShrinkHoms.fromShrinkHoms y₂.1
-  have hU₁ : F₁.base = U := y₁.2
-  have hU₂ : F₂.base = U := y₂.2
+  let F₁ : CurveFamily B hZ := ShrinkHoms.fromShrinkHoms y₁.val
+  let F₂ : CurveFamily B hZ := ShrinkHoms.fromShrinkHoms y₂.val
+  have hU₁ : F₁.base = U := y₁.property
+  have hU₂ : F₂.base = U := y₂.property
   have hp₁ : (𝒫).obj (σ.pol F₁ h₁) = U := (σ.obj_pol_eq_base F₁ h₁).trans hU₁
   have hp₂ : (𝒫).obj (σ.pol F₂ h₂) = U := (σ.obj_pol_eq_base F₂ h₂).trans hU₂
   let a₁ : (𝒫).Fiber U := ⟨σ.pol F₁ h₁, hp₁⟩
@@ -263,8 +263,8 @@ theorem isQuasiCompact_relocalizeToYoneda_isomSpace
   have : (curvesSmallToCartesianProperFlat (B := B) (hZ := hZ)).Faithful := hff.faithful
   let M₃ := @asIso _ _ _ _ (Stack.liftedMorPresheafMap.{_, _, _, _, _, u + 1} hC y₁ y₂)
     (Stack.isIso_liftedMorPresheafMap.{_, _, _, _, _, u + 1} hC y₁ y₂)
-  let e := Functor.morPresheafFiberIso (𝒮) (σ.fiberIso F₁ h₁ hU₁ hp₁ y₁.2)
-    (σ.fiberIso F₂ h₂ hU₂ hp₂ y₂.2)
+  let e := Functor.morPresheafFiberIso (𝒮) (σ.fiberIso F₁ h₁ hU₁ hp₁ y₁.property)
+    (σ.fiberIso F₂ h₂ hU₂ hp₂ y₂.property)
   let α := M₁ ≫ e.hom ≫ M₃.inv
   have hα : ∀ g, Function.Surjective (α.app g) := by
     intro g
@@ -303,17 +303,18 @@ theorem isQuasiCompact_relocalizeToYoneda_isomSpace
   obtain ⟨R, eR, -⟩ :=
     PolarizedAlgebraicity.exists_iso_yoneda_isAffineHom_polarizedIsomSpace B hZ
       (siteIntegerBaseIsTerminal B hZ) U a₁ a₂
-  have hA := isAlgebraicSpace_of_iso B U.left.1 U.left.2 eR
-    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 R)
+  have hA := isAlgebraicSpace_of_iso B U.left.obj U.left.property eR
+    (isAlgebraicSpace_yoneda B U.left.obj U.left.property R)
   have hB := Stack.isAlgebraicSpace_isomSpace B integerBase hZ (curvesSmall B hZ)
     ((isAlgebraicStack_curvesSmall_iff B hZ).2 h) U y₁ y₂
-  have hqcA := (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.1 integerBase U.left.2 hZ
-    U.hom _).1 (PolarizedAlgebraicity.isQuasiCompact_relocalizeToYoneda_polarizedIsomSpace B hZ
+  have hqcA := (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.obj integerBase
+    U.left.property hZ U.hom _).1
+    (PolarizedAlgebraicity.isQuasiCompact_relocalizeToYoneda_polarizedIsomSpace B hZ
       (siteIntegerBaseIsTerminal B hZ) U a₁ a₂)
-  refine (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.1 integerBase U.left.2 hZ
+  refine (Space.isQuasiCompact_relocalizeToYoneda_iff B U.left.obj integerBase U.left.property hZ
     U.hom _).2 ?_
-  refine Space.isQuasiCompact_of_surjective_app_comp B U.left.1 U.left.2 hA hB
-    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 _) β _ (fun g => hβ' _) ?_
+  refine Space.isQuasiCompact_of_surjective_app_comp B U.left.obj U.left.property hA hB
+    (isAlgebraicSpace_yoneda B U.left.obj U.left.property _) β _ (fun g => hβ' _) ?_
   convert hqcA using 1
   ext T x
   rfl

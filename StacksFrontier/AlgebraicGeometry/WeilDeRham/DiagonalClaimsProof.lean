@@ -37,6 +37,10 @@ Let `A` be a Noetherian ring and `f : X ⟶ Spec A` proper and smooth of relativ
 * `Stacks.WeilDeRham.topInjective`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

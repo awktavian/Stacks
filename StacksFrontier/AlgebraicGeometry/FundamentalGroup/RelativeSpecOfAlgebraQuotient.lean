@@ -57,9 +57,9 @@ public theorem exists_isPullback_of_algebraQuotient {S N C : Scheme.{u}} (z : N 
     [IsClosedImmersion z] (c : C ⟶ N) [IsAffineHom c] (G : S.Modules) [G.IsQuasicoherent]
     (d : ModuleAlgebraData G)
     (p : G ⟶ AlgebraSheaf.underlyingModule (pushforwardAlgebra (c ≫ z)))
-    (hsurj : ∀ U : S.affineOpens, Function.Surjective (p.app U.1))
-    (hker : ∀ (U : S.affineOpens) (s : Γ(G, U.1)), p.app U.1 s = 0 →
-      s ∈ z.ker.ideal U • (⊤ : Submodule Γ(S, U.1) Γ(G, U.1)))
+    (hsurj : ∀ U : S.affineOpens, Function.Surjective (p.app U.val))
+    (hker : ∀ (U : S.affineOpens) (s : Γ(G, U.val)), p.app U.val s = 0 →
+      s ∈ z.ker.ideal U • (⊤ : Submodule Γ(S, U.val) Γ(G, U.val)))
     (hunit : ∀ U : S.Opensᵒᵖ, p.val.app U (d.unit.val.app U (1 : Γ(S, U.unop))) =
       (1 : Γ(C, (c ≫ z) ⁻¹ᵁ U.unop)))
     (hmul : ∀ (U : S.Opensᵒᵖ) (x y : G.val.obj U),
@@ -77,17 +77,17 @@ public theorem exists_isPullback_of_algebraQuotient {S N C : Scheme.{u}} (z : N 
       AlgebraSheaf.underlyingModule (pushforwardAlgebra (c ≫ z)) := eB.hom ≫ p
   let φ : B ⟶ pushforwardAlgebra (c ≫ z) :=
     AlgebraSheaf.homOfMultiplicative φ0 (fun U => hunit U) (fun U x y => hmul U x y)
-  have hsurjB : ∀ U : S.affineOpens, Function.Surjective (φ.right.hom.app (op U.1)) :=
+  have hsurjB : ∀ U : S.affineOpens, Function.Surjective (φ.right.hom.app (op U.val)) :=
     fun U => hsurj U
-  have hkerB : ∀ U : S.affineOpens, RingHom.ker (φ.right.hom.app (op U.1)).hom ≤
-      Ideal.map (B.hom.hom.app (op U.1)).hom (z.ker.ideal U) := by
+  have hkerB : ∀ U : S.affineOpens, RingHom.ker (φ.right.hom.app (op U.val)).hom ≤
+      Ideal.map (B.hom.hom.app (op U.val)).hom (z.ker.ideal U) := by
     intro U x hx
-    let g : Γ(G, U.1) →+ B.right.obj.obj (op U.1) :=
+    let g : Γ(G, U.val) →+ B.right.obj.obj (op U.val) :=
       { toFun := fun x => x, map_zero' := rfl, map_add' := fun _ _ => rfl }
-    exact mem_map_of_mem_smul_top (R := Γ(S, U.1)) (M := Γ(G, U.1))
-      (B.hom.hom.app (op U.1)).hom (z.ker.ideal U) g
-      (fun r m => (@Algebra.smul_def _ _ _ (d.toPresheafAlgebraData.commRing (op U.1)).toSemiring
-        (d.toPresheafAlgebraData.algebra (op U.1)) r m))
+    exact mem_map_of_mem_smul_top (R := Γ(S, U.val)) (M := Γ(G, U.val))
+      (B.hom.hom.app (op U.val)).hom (z.ker.ideal U) g
+      (fun r m => (@Algebra.smul_def _ _ _ (d.toPresheafAlgebraData.commRing (op U.val)).toSemiring
+        (d.toPresheafAlgebraData.algebra (op U.val)) r m))
       (hker U x hx)
   let w := relativeSpecToBase B
   let P := pushforwardAlgebraIso B
@@ -97,16 +97,16 @@ public theorem exists_isPullback_of_algebraQuotient {S N C : Scheme.{u}} (z : N 
     (Stacks.AlgebraPullbackQcoh.overHomEquiv (Over.mk (c ≫ z)) (Over.mk w)).apply_symm_apply _
   have hk : kO.left ≫ w = c ≫ z := Over.w kO
   have happ : ∀ U : S.affineOpens,
-      kO.left.appLE (w ⁻¹ᵁ U.1) ((c ≫ z) ⁻¹ᵁ U.1)
-          (AdicFiniteAlgebra.preimage_le_of_comp hk U.1) =
-        P.hom.right.hom.app (op U.1) ≫ φ.right.hom.app (op U.1) := by
+      kO.left.appLE (w ⁻¹ᵁ U.val) ((c ≫ z) ⁻¹ᵁ U.val)
+          (AdicFiniteAlgebra.preimage_le_of_comp hk U.val) =
+        P.hom.right.hom.app (op U.val) ≫ φ.right.hom.app (op U.val) := by
     intro U
-    have h := pushforwardAlgebraMap_app kO U.1 (preimage_le_preimage_preimage kO U.1)
+    have h := pushforwardAlgebraMap_app kO U.val (preimage_le_preimage_preimage kO U.val)
     rw [hkO] at h
     exact h.symm
-  have hPb : ∀ U : S.affineOpens, Function.Bijective (P.hom.right.hom.app (op U.1)) := fun U =>
-    ⟨Function.LeftInverse.injective (AdicFiniteAlgebra.iso_inv_hom_app P U.1),
-      Function.RightInverse.surjective (AdicFiniteAlgebra.iso_hom_inv_app P U.1)⟩
+  have hPb : ∀ U : S.affineOpens, Function.Bijective (P.hom.right.hom.app (op U.val)) := fun U =>
+    ⟨Function.LeftInverse.injective (AdicFiniteAlgebra.iso_inv_hom_app P U.val),
+      Function.RightInverse.surjective (AdicFiniteAlgebra.iso_hom_inv_app P U.val)⟩
   have hpb : IsPullback kO.left c w z := by
     refine AdicFiniteAlgebra.isPullback_of_appLE z w (c ≫ z) c kO.left rfl hk
       (fun U => ?_) (fun U => ?_)
@@ -114,16 +114,17 @@ public theorem exists_isPullback_of_algebraQuotient {S N C : Scheme.{u}} (z : N 
       exact (hsurjB U).comp (hPb U).2
     · intro x hx
       rw [happ U, RingHom.mem_ker] at hx
-      have h1 : P.hom.right.hom.app (op U.1) x ∈ RingHom.ker (φ.right.hom.app (op U.1)).hom := hx
-      have h2 := Ideal.mem_map_of_mem (P.inv.right.hom.app (op U.1)).hom (hkerB U h1)
-      rw [AdicFiniteAlgebra.iso_inv_hom_app P U.1 x] at h2
-      have h4 : B.hom.hom.app (op U.1) ≫ P.inv.right.hom.app (op U.1) = w.app U.1 :=
-        congrArg (fun ψ => ψ.hom.app (op U.1)) (Under.w P.inv)
-      have h5 := Ideal.map_map (B.hom.hom.app (op U.1)).hom (P.inv.right.hom.app (op U.1)).hom
+      have h1 : P.hom.right.hom.app (op U.val) x ∈ RingHom.ker (φ.right.hom.app
+          (op U.val)).hom := hx
+      have h2 := Ideal.mem_map_of_mem (P.inv.right.hom.app (op U.val)).hom (hkerB U h1)
+      rw [AdicFiniteAlgebra.iso_inv_hom_app P U.val x] at h2
+      have h4 : B.hom.hom.app (op U.val) ≫ P.inv.right.hom.app (op U.val) = w.app U.val :=
+        congrArg (fun ψ => ψ.hom.app (op U.val)) (Under.w P.inv)
+      have h5 := Ideal.map_map (B.hom.hom.app (op U.val)).hom (P.inv.right.hom.app (op U.val)).hom
         (I := z.ker.ideal U)
-      have h7 : Ideal.map (P.inv.right.hom.app (op U.1)).hom
-          (Ideal.map (B.hom.hom.app (op U.1)).hom (z.ker.ideal U)) =
-            Ideal.map (w.app U.1).hom (z.ker.ideal U) :=
+      have h7 : Ideal.map (P.inv.right.hom.app (op U.val)).hom
+          (Ideal.map (B.hom.hom.app (op U.val)).hom (z.ker.ideal U)) =
+            Ideal.map (w.app U.val).hom (z.ker.ideal U) :=
         h5.trans (congrArg (fun φ => Ideal.map φ (z.ker.ideal U))
           (congrArg CommRingCat.Hom.hom h4))
       exact h7 ▸ h2
@@ -137,10 +138,10 @@ public theorem unit_comp_pushforward_surjective_ker {S N : Scheme.{u}} (z : N �
     (φ : (Scheme.Modules.pullback z).obj G ≅ M) (U : S.affineOpens) :
     Function.Surjective
         (((Scheme.Modules.pullbackPushforwardAdjunction z).unit.app G ≫
-          (Scheme.Modules.pushforward z).map φ.hom).app U.1) ∧
-      ∀ s : Γ(G, U.1), ((Scheme.Modules.pullbackPushforwardAdjunction z).unit.app G ≫
-          (Scheme.Modules.pushforward z).map φ.hom).app U.1 s = 0 →
-        s ∈ z.ker.ideal U • (⊤ : Submodule Γ(S, U.1) Γ(G, U.1)) := by
+          (Scheme.Modules.pushforward z).map φ.hom).app U.val) ∧
+      ∀ s : Γ(G, U.val), ((Scheme.Modules.pullbackPushforwardAdjunction z).unit.app G ≫
+          (Scheme.Modules.pushforward z).map φ.hom).app U.val s = 0 →
+        s ∈ z.ker.ideal U • (⊤ : Submodule Γ(S, U.val) Γ(G, U.val)) := by
   let e := Stacks.Algebraization.idealQuotientPushforwardIso z.ker 1 G z (by rw [pow_one])
   let π := cokernel.π (C := S.Modules) (Stacks.Algebraization.idealPowerMultiple z.ker 1 G).ι
   let ψ := e.hom ≫ (Scheme.Modules.pushforward z).map φ.hom
@@ -150,17 +151,17 @@ public theorem unit_comp_pushforward_surjective_ker {S N : Scheme.{u}} (z : N �
     ((congrArg (· ≫ (Scheme.Modules.pushforward z).map φ.hom)
       (Stacks.Algebraization.idealQuotientPushforwardMap_π z.ker 1 G z
         (by rw [pow_one]))).symm.trans (Category.assoc _ _ _))
-  have hπ : Function.Surjective (π.app U.1) :=
-    surjective_app_of_epi_of_isAffineOpen π U.2
-  have hbij := Stacks.Algebraization.bijective_app_of_isIso ψ U.1
+  have hπ : Function.Surjective (π.app U.val) :=
+    surjective_app_of_epi_of_isAffineOpen π U.property
+  have hbij := Stacks.Algebraization.bijective_app_of_isIso ψ U.val
   have happ : ∀ s, ((Scheme.Modules.pullbackPushforwardAdjunction z).unit.app G ≫
-      (Scheme.Modules.pushforward z).map φ.hom).app U.1 s = ψ.app U.1 (π.app U.1 s) :=
-    fun s => congrArg (fun χ : G ⟶ (Scheme.Modules.pushforward z).obj M => χ.app U.1 s) hfac
+      (Scheme.Modules.pushforward z).map φ.hom).app U.val s = ψ.app U.val (π.app U.val s) :=
+    fun s => congrArg (fun χ : G ⟶ (Scheme.Modules.pushforward z).obj M => χ.app U.val s) hfac
   refine ⟨fun y => ?_, fun s hs => ?_⟩
   · obtain ⟨s, hs⟩ := (hbij.2.comp hπ) y
     exact ⟨s, (happ s).trans hs⟩
-  have h0 : π.app U.1 s = 0 :=
-    hbij.1 (((happ s).symm.trans hs).trans (map_zero (ψ.app U.1).hom).symm)
+  have h0 : π.app U.val s = 0 :=
+    hbij.1 (((happ s).symm.trans hs).trans (map_zero (ψ.app U.val).hom).symm)
   have h1 := (Stacks.Algebraization.cokernel_π_app_eq_zero_iff _ _ _ s).1 h0
   rwa [Stacks.Algebraization.idealPowerMultiple_toSubmodule_obj_affine, pow_one] at h1
 

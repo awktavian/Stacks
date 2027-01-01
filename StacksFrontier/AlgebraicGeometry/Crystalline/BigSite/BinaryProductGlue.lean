@@ -67,7 +67,8 @@ scheme, and both sides of the identity may be checked on a basis.
 No tag attribute is placed in this file.  **This is not [Stacks, Tag 07I9]**: nothing here asserts
 that any limit exists in `CRIS(X/S)`.  What is proved is the descent statement that
 `StacksFrontier/AlgebraicGeometry/Crystalline/BigSite/FibreProduct.lean` and
-`StacksFrontier/AlgebraicGeometry/Crystalline/BigSite/AffineSections.lean` both record as missing: the
+`StacksFrontier/AlgebraicGeometry/Crystalline/BigSite/AffineSections.lean` both record as missing:
+the
 counterpart, for `Crystalline.SchemeThickening` and
 `Crystalline.GlobalCrystallineSituation.Thickening`, of the divided power *scheme* level gluing
 `Crystalline.DividedPowerScheme.DividedPowerOpenPresentation`.  It is infrastructure for
@@ -376,21 +377,21 @@ along the identification of sections; the glued divided power ideal does the sam
 theorem ker_ideal_basisOpen (i : J)
     (W : (P.functor.obj i).thickening.target.scheme.affineOpens) :
     P.gluedImmersion.ker.ideal ⟨P.ambientPresentation.basisOpen ⟨i, W⟩,
-        W.2.image_of_isOpenImmersion (colimit.ι P.ambient i)⟩ =
+        W.property.image_of_isOpenImmersion (colimit.ι P.ambient i)⟩ =
       P.ambientPresentation.ideal.obj (op (P.ambientPresentation.basisOpen ⟨i, W⟩)) := by
   have := P.isClosedImmersion_gluedImmersion
   refine ideal_eq_of_map_eq
-    ((colimit.ι P.ambient i).appIso W.1).commRingCatIsoToRingEquiv ?_
+    ((colimit.ι P.ambient i).appIso W.val).commRingCatIsoToRingEquiv ?_
   have h1 : (P.functor.obj i).thickening.immersion.ker.ideal W =
       (P.gluedImmersion.ker.ideal ⟨P.ambientPresentation.basisOpen ⟨i, W⟩,
-          W.2.image_of_isOpenImmersion (colimit.ι P.ambient i)⟩).comap
-        ((colimit.ι P.ambient i).appIso W.1).inv.hom :=
+          W.property.image_of_isOpenImmersion (colimit.ι P.ambient i)⟩).comap
+        ((colimit.ι P.ambient i).appIso W.val).inv.hom :=
     Scheme.ker_ideal_of_isPullback_of_isOpenImmersion P.gluedImmersion
       (P.functor.obj i).thickening.immersion (colimit.ι P.sourceDiagram i)
       (colimit.ι P.ambient i) (P.isPullback_chart i) W
   have e1 : (P.gluedImmersion.ker.ideal ⟨P.ambientPresentation.basisOpen ⟨i, W⟩,
-        W.2.image_of_isOpenImmersion (colimit.ι P.ambient i)⟩).map
-        ((colimit.ι P.ambient i).appIso W.1).hom.hom =
+        W.property.image_of_isOpenImmersion (colimit.ι P.ambient i)⟩).map
+        ((colimit.ι P.ambient i).appIso W.val).hom.hom =
       Crystalline.sectionIdeal (P.functor.obj i).thickening.target.scheme.sheaf
         (P.functor.obj i).thickening.target.ideal (op (W : _)) := by
     rw [DividedPowerScheme.map_hom_eq_comap_inv, ← h1,
@@ -413,7 +414,7 @@ theorem mem_ideal_basisOpen_iff (a : P.ambientPresentation.basisIndex)
     y ∈ P.ambientPresentation.ideal.obj (op (P.ambientPresentation.basisOpen a)) ↔
       (P.gluedImmersion.app (P.ambientPresentation.basisOpen a)).hom y = 0 := by
   have h := P.mem_ker_ideal_iff ⟨P.ambientPresentation.basisOpen ⟨a.1, a.2⟩,
-    a.2.2.image_of_isOpenImmersion (colimit.ι P.ambient a.1)⟩ y
+    a.2.property.image_of_isOpenImmersion (colimit.ι P.ambient a.1)⟩ y
   rwa [P.ker_ideal_basisOpen a.1 a.2] at h
 
 /-- **The glued divided power ideal is the defining ideal of the glued immersion.**  The images of

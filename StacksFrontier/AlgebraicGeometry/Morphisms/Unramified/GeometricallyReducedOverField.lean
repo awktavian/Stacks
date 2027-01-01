@@ -67,7 +67,7 @@ theorem geometricallyReduced_of_unramified_over_field (k : Type u) [Field k]
     have hcomp : ∀ i : 𝒰.I₀, IsReduced (𝒰.X i) := by
       intro i
       let : Field (L i) := hL i
-      show IsReduced (Spec (.of (L i)))
+      change IsReduced (Spec (.of (L i)))
       infer_instance
     exact IsReduced.of_openCover _ 𝒰
   exact isReduced_of_isOpenImmersion e.hom
@@ -99,7 +99,7 @@ theorem unramified_of_locallyQuasiFinite_of_geometricallyReduced (k : Type u) [F
       (P := @FormallyUnramified) (Q := @RingHom.FormallyUnramified)
   refine (IsZariskiLocalAtSource.iff_of_iSup_eq_top (P := @FormallyUnramified)
     (fun U : X.affineOpens ↦ (U : X.Opens)) (iSup_affineOpens_eq_top X)).mpr fun U ↦ ?_
-  have : IsAffine (U : X.Opens).toScheme := U.2
+  have : IsAffine (U : X.Opens).toScheme := U.property
   have : GeometricallyReduced ((U : X.Opens).ι ≫ f) :=
     ConnectedComponentSection.geometricallyReduced_comp_opens f U
   have : IsFinite ((U : X.Opens).ι ≫ f) := IsFinite.of_locallyQuasiFinite _

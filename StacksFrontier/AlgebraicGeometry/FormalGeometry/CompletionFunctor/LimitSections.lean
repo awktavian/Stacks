@@ -83,18 +83,18 @@ The bare `SheafOfModules.evaluation` lands in modules over `X.ringCatSheaf.obj.o
 restricting scalars along `RingHom.id Γ(X, U)` moves it to the `Γ(X, U)` spelling of that ring
 without changing its value. -/
 public noncomputable def affineSectionFunctor {X : Scheme.{u}} (U : X.affineOpens) :
-    X.Modules ⥤ ModuleCat.{u} Γ(X, U.1) :=
-  SheafOfModules.evaluation X.ringCatSheaf (op U.1) ⋙
-    ModuleCat.restrictScalars (RingHom.id Γ(X, U.1))
+    X.Modules ⥤ ModuleCat.{u} Γ(X, U.val) :=
+  SheafOfModules.evaluation X.ringCatSheaf (op U.val) ⋙
+    ModuleCat.restrictScalars (RingHom.id Γ(X, U.val))
 
 /-- Evaluation at an affine open preserves the limit of an inverse system of `𝒪_X`-modules indexed
 by `ℕᵒᵖ`. -/
 public theorem affineSectionFunctor_preservesLimit {X : Scheme.{u}} (U : X.affineOpens)
     (S : ℕᵒᵖ ⥤ X.Modules) : PreservesLimit S (affineSectionFunctor U) :=
   (preservesLimit_iff_of_natIso S (Functor.isoWhiskerLeft
-    (SheafOfModules.evaluation X.ringCatSheaf (op U.1))
-    (ModuleCat.restrictScalarsId Γ(X, U.1)).symm)).mp
-    (SheafOfModules.evaluationPreservesLimit S (op U.1))
+    (SheafOfModules.evaluation X.ringCatSheaf (op U.val))
+    (ModuleCat.restrictScalarsId Γ(X, U.val)).symm)).mp
+    (SheafOfModules.evaluationPreservesLimit S (op U.val))
 
 /-! ### The sections of the limit of the completion -/
 
@@ -102,7 +102,7 @@ public theorem affineSectionFunctor_preservesLimit {X : Scheme.{u}} (U : X.affin
 private noncomputable abbrev completionSectionsSystem (X : Scheme.{u}) [IsLocallyNoetherian X]
     (I : X.IdealSheafData)
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (U : X.affineOpens) :
-    ℕᵒᵖ ⥤ ModuleCat.{u} Γ(X, U.1) :=
+    ℕᵒᵖ ⥤ ModuleCat.{u} Γ(X, U.val) :=
   ((completionFunctor X I).obj F).obj ⋙ affineSectionFunctor U
 
 /-- The adic completion of `Γ(F, U)` is the limit of the affine sections of the completion of
@@ -142,7 +142,7 @@ public theorem completionSectionsEquiv_projection (X : Scheme.{u}) [IsLocallyNoe
     (I : X.IdealSheafData)
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (U : X.affineOpens)
     (n : ℕ) (x : AdicCompletion (I.ideal U) Γ(F.obj, U)) :
-    (limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj (op n)).val.app (op U.1)
+    (limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj (op n)).val.app (op U.val)
         (completionSectionsEquiv X I F U x) =
       completionQuotientSectionsEquiv X I F n U
         (AdicCompletion.eval (I.ideal U) Γ(F.obj, U) (n + 1) x) :=
@@ -159,15 +159,15 @@ public theorem completionSectionsEquiv_of (X : Scheme.{u}) [IsLocallyNoetherian 
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (U : X.affineOpens)
     (s : Γ(F.obj, U)) :
     completionSectionsEquiv X I F U (AdicCompletion.of (I.ideal U) Γ(F.obj, U) s) =
-      (completionToLimit X I F).val.app (op U.1) s := by
+      (completionToLimit X I F).val.app (op U.val) s := by
   refine Concrete.isLimit_ext _ (mapConeCompletionIsLimit X I F U) _ _ fun n => ?_
-  show (limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj n).val.app (op U.1) _ =
-    (limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj n).val.app (op U.1) _
+  change (limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj n).val.app (op U.val) _ =
+    (limit.π (C := X.Modules) ((completionFunctor X I).obj F).obj n).val.app (op U.val) _
   rw [completionSectionsEquiv_projection, AdicCompletion.eval_of]
-  show completionQuotientSectionsEquiv X I F n.unop U (Submodule.Quotient.mk s) = _
+  change completionQuotientSectionsEquiv X I F n.unop U (Submodule.Quotient.mk s) = _
   rw [completionQuotientSectionsEquiv_mk]
   exact (congrArg (fun f : F.obj ⟶ ((completionFunctor X I).obj F).obj.obj n =>
-    f.val.app (op U.1) s) (completionToLimit_projection X I F n)).symm
+    f.val.app (op U.val) s) (completionToLimit_projection X I F n)).symm
 
 end Stacks.Algebraization
 

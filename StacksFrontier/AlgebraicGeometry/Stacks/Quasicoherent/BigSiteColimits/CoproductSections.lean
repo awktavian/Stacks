@@ -132,7 +132,7 @@ lemma Submodule.mem_of_retraction {N : SheafOfModules.{m} R} (A : N.Submodule)
   obtain ⟨y, hy⟩ : ∃ y : A.obj X, (y : N.val.obj X) = n :=
     ⟨k.val.app X n, CategoryTheory.congr_fun
       (show (k ≫ A.ι).val.app X = (𝟙 N : N ⟶ N).val.app X by rw [hk]) n⟩
-  exact hy ▸ y.2
+  exact hy ▸ y.property
 
 /-- The sieve of arrows along which a section of `N` becomes an `R`-combination of the
 sections of `N` over a terminal object `T`.  It is a sieve because restriction carries that

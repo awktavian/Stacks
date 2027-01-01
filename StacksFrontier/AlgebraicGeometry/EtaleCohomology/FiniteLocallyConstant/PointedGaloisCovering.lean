@@ -178,8 +178,8 @@ covering with group its automorphism group.** -/
 def PointedGaloisCover.etaleGaloisCovering (A : PointedGaloisCover x) :
     EtaleGaloisCovering X (Aut A.obj) where
   cover := (PointedGaloisCover.toEtale x).obj A
-  act h := h.hom.left
-  act_comp_hom h := MorphismProperty.Over.w h.hom
+  act h := h.asIso.hom.left
+  act_comp_hom h := MorphismProperty.Over.w h.asIso.hom
   act_one := rfl
   act_mul _ _ := rfl
   surjective := surjective_hom_of_finiteEtaleOver A.obj
@@ -198,7 +198,7 @@ morphism underlying `h`. -/
 @[simp]
 theorem PointedGaloisCover.etaleGaloisCovering_actHom (A : PointedGaloisCover x)
     (h : Aut A.obj) :
-    (A.etaleGaloisCovering hX).actHom h = (finiteEtaleToEtale X).map h.hom :=
+    (A.etaleGaloisCovering hX).actHom h = (finiteEtaleToEtale X).map h.asIso.hom :=
   rfl
 
 variable (x) in
@@ -212,7 +212,7 @@ theorem exists_pointedGaloisCover_subset {U : Set (EtaleFundamentalGroup X x)}
   have hU' : e ⁻¹' U ∈ nhds (1 : Aut (finiteEtaleFiberFintypeFunctor X x)) := by
     refine e.continuous.continuousAt.preimage_mem_nhds ?_
     have h1 : e 1 = 1 := e.toMulEquiv.map_one
-    show U ∈ nhds (e 1)
+    change U ∈ nhds (e 1)
     rw [h1]
     exact hU
   obtain ⟨A, -, hA⟩ := (nhds_one_has_basis_stabilizers _).mem_iff.1 hU'

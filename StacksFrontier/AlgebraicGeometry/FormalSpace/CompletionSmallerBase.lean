@@ -71,7 +71,8 @@ noncomputable abbrev smallerBaseInverse : (BigFppfOver B V hV)ᵒᵖ ⥤ Type u 
   (smallerBasePresheafEquivalence B V S hV hS g).inverse.obj X
 
 /-- The inverse image `T_V ⊆ |X_V|` of `T ⊆ |X|`. -/
-abbrev smallerBaseInverseSet : Set (points B V hV (smallerBaseInverse B V S hV hS g X)) :=
+noncomputable abbrev smallerBaseInverseSet :
+    Set (points B V hV (smallerBaseInverse B V S hV hS g X)) :=
   pointsSmallerBaseInverseHomeomorph B V S hV hS g X ⁻¹' T
 
 /-- Having point-set image in `T` is invariant under restriction along an isomorphism of the big
@@ -84,8 +85,8 @@ theorem hasImageIn_map_iff_of_isIso {W W' : BigFppfOver B S hS} (f : W' ⟶ W) [
   have := (completionSubfunctor B S hS X.left T).map (inv f).op
     (a := ULift.up (X.left.map f.op y)) h
   change HasImageIn B S hS X.left T W (X.left.map (inv f).op (X.left.map f.op y)) at this
-  rwa [← FunctorToTypes.map_comp_apply, ← op_comp, IsIso.inv_hom_id, op_id,
-    FunctorToTypes.map_id_apply] at this
+  rwa [← Functor.map_comp_apply, ← op_comp, IsIso.inv_hom_id, op_id,
+    Functor.map_id_apply] at this
 
 /-- For `ψ : W ⟶ V` with `ψ ≫ g = W.hom`, the morphism
 `AlgebraicGeometry.Space.smallerBaseFactorHom` of the big fppf site of `S` is an isomorphism. -/
@@ -100,7 +101,7 @@ when the corresponding section of `X` has point-set image in `T` over `S`. -/
 theorem hasImageIn_smallerBaseInverseRelocalizeEquiv_iff {W : (BigFppfOver B S hS)ᵒᵖ}
     (y : ((OverShriek.relocalizePresheafFunctor g).obj
       (smallerBaseInverse B V S hV hS g X)).obj W) :
-    HasImageIn B V hV _ (smallerBaseInverseSet B V S hV hS g X T) (Over.mk y.1.1) y.1.2 ↔
+    HasImageIn B V hV _ (smallerBaseInverseSet B V S hV hS g X T) (Over.mk y.val.1) y.val.2 ↔
       HasImageIn B S hS X.left T W.unop
         (smallerBaseInverseRelocalizeEquiv B V S hV hS g X W y) := by
   rw [hasImageIn_smallerBaseInverse_iff]
@@ -126,26 +127,26 @@ noncomputable def completionSubfunctorSmallerBaseEquiv (W : (BigFppfOver B S hS)
           (smallerBaseInverseSet B V S hV hS g X T)).toFunctor).left.obj W ≃
       (completionSubfunctor B S hS X.left T).toFunctor.obj W where
   toFun p := ⟨ULift.up (smallerBaseInverseRelocalizeEquiv B V S hV hS g X W
-      ⟨⟨p.1.left, p.2.1.down⟩, Over.w p.1⟩),
+      ⟨⟨p.1.left, p.2.val.down⟩, Over.w p.1⟩),
     (hasImageIn_smallerBaseInverseRelocalizeEquiv_iff B V S hV hS g X T
-      ⟨⟨p.1.left, p.2.1.down⟩, Over.w p.1⟩).1 p.2.2⟩
+      ⟨⟨p.1.left, p.2.val.down⟩, Over.w p.1⟩).1 p.2.property⟩
   invFun t :=
-    let y := (smallerBaseInverseRelocalizeEquiv B V S hV hS g X W).symm t.1.down
-    ⟨Over.homMk y.1.1 (OverShriek.relocalizeFactors g _ y), ⟨ULift.up y.1.2, by
+    let y := (smallerBaseInverseRelocalizeEquiv B V S hV hS g X W).symm t.val.down
+    ⟨Over.homMk y.val.1 (OverShriek.relocalizeFactors g _ y), ⟨ULift.up y.val.2, by
       have := (hasImageIn_smallerBaseInverseRelocalizeEquiv_iff B V S hV hS g X T y).2
       rw [Equiv.apply_symm_apply] at this
-      exact this t.2⟩⟩
+      exact this t.property⟩⟩
   left_inv := by
     rintro ⟨φ, ⟨x⟩, hx⟩
     have key := (smallerBaseInverseRelocalizeEquiv B V S hV hS g X W).symm_apply_apply
       ⟨⟨φ.left, x⟩, Over.w φ⟩
     have hmk : ∀ (y y' : ((OverShriek.relocalizePresheafFunctor g).obj
         (smallerBaseInverse B V S hV hS g X)).obj W) (_ : y = y') hy hy',
-        (⟨Over.homMk y.1.1 (OverShriek.relocalizeFactors g _ y), ⟨ULift.up y.1.2, hy⟩⟩ :
+        (⟨Over.homMk y.val.1 (OverShriek.relocalizeFactors g _ y), ⟨ULift.up y.val.2, hy⟩⟩ :
           ((FormalSpace.smallerBasePresheafEquivalenceULift B V S hV hS g).functor.obj
             (completionSubfunctor B V hV (smallerBaseInverse B V S hV hS g X)
               (smallerBaseInverseSet B V S hV hS g X T)).toFunctor).left.obj W) =
-        ⟨Over.homMk y'.1.1 (OverShriek.relocalizeFactors g _ y'), ⟨ULift.up y'.1.2, hy'⟩⟩ := by
+        ⟨Over.homMk y'.val.1 (OverShriek.relocalizeFactors g _ y'), ⟨ULift.up y'.val.2, hy'⟩⟩ := by
       rintro y _ rfl _ _
       rfl
     exact (hmk _ _ key _ hx).trans rfl
@@ -169,12 +170,12 @@ theorem completionSubfunctorSmallerBaseEquiv_naturality {W W' : (BigFppfOver B S
   obtain ⟨φ, ⟨x⟩, hx⟩ := p
   apply Subtype.ext
   apply ULift.ext
-  show X.left.map _ (X.left.map _ x.1) = X.left.map f (X.left.map _ x.1)
-  refine (FunctorToTypes.map_comp_apply X.left _ _ x.1).symm.trans
-    (Eq.trans ?_ (FunctorToTypes.map_comp_apply X.left _ f x.1))
-  refine congrArg (fun k => X.left.map k x.1) (Quiver.Hom.unop_inj ?_)
+  change X.left.map _ (X.left.map _ x.val) = X.left.map f (X.left.map _ x.val)
+  refine (X.left.map_comp_apply _ _ x.val).symm.trans
+    (Eq.trans ?_ (X.left.map_comp_apply _ f x.val))
+  refine congrArg (fun k => X.left.map k x.val) (Quiver.Hom.unop_inj ?_)
   refine Over.OverMorphism.ext ?_
-  show 𝟙 _ ≫ f.unop.left = f.unop.left ≫ 𝟙 _
+  change 𝟙 _ ≫ f.unop.left = f.unop.left ≫ 𝟙 _
   rw [Category.id_comp, Category.comp_id]
 
 /-- The bijections `AlgebraicGeometry.Space.completionSubfunctorSmallerBaseEquiv` are compatible
@@ -192,11 +193,11 @@ theorem completionSubfunctorToSmallerBase_completionSubfunctorSmallerBaseEquiv
           (smallerBaseInverseSet B V S hV hS g X T)).toFunctor).hom.app W p := by
   obtain ⟨φ, ⟨x⟩, hx⟩ := p
   apply ULift.ext
-  show X.hom.app W (X.left.map _ x.1) = φ
-  refine (NatTrans.naturality_apply X.hom _ x.1).trans (Over.OverMorphism.ext ?_)
-  show 𝟙 _ ≫ (X.hom.app _ x.1).left = φ.left
+  change X.hom.app W (X.left.map _ x.val) = φ
+  refine (NatTrans.naturality_apply X.hom _ x.val).trans (Over.OverMorphism.ext ?_)
+  change 𝟙 _ ≫ (X.hom.app _ x.val).left = φ.left
   rw [Category.id_comp]
-  exact congrArg Over.Hom.left x.2
+  exact congrArg Over.Hom.left x.property
 
 /-- **Completion commutes with the change of base, on subfunctors.** The large-valued presheaf over
 `S` that `AlgebraicGeometry.FormalSpace.smallerBasePresheafEquivalenceULift` attaches to the

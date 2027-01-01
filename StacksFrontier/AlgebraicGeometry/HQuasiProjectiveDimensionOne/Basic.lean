@@ -133,7 +133,7 @@ private theorem isHQuasiProjective_of_exists_isAmple {k : Type u} [Field k] {X :
     (f : X ⟶ Spec (CommRingCat.of k)) [IsSeparated f] [LocallyOfFiniteType f] [QuasiCompact f]
     (h : ∀ [AlgebraicGeometry.IsNoetherian X] [X.IsSeparated],
       ∃ (L : X.Modules) (_ : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-        X.ringCatSheaf.2 L), AlgebraicGeometry.Scheme.Modules.IsAmple X L) :
+        X.ringCatSheaf.property L), AlgebraicGeometry.Scheme.Modules.IsAmple X L) :
     AlgebraicGeometry.IsHQuasiProjective f := by
   have : AlgebraicGeometry.IsNoetherian X := isNoetherian_of_finiteType_over_field f
   have : X.IsSeparated := isSeparated_of_isSeparated_over_field f

@@ -131,8 +131,8 @@ public theorem loc_comp (k : D.κ) (i j l : ι) (hi : D.L k ≤ U i) (hj : D.L k
     (hl : D.L k ≤ U l) (V : X.Opens) (hV : V ≤ D.L k)
     (s : (pushforwardVal (D.hom i) (D.sheaf i)).obj (op V)) :
     (D.loc k j l hj hl).app V hV ((D.loc k i j hi hj).app V hV s)
-      = (D.loc k i l hi hl).app V hV s :=
-  by simp
+      = (D.loc k i l hi hl).app V hV s := by
+  simp only [loc_app, LinearEquiv.apply_symm_apply]
 
 /-- **Shrinking a member of the refinement does not change the comparison.** Both identifications
 with the model over the smaller member factor through the model transition, which is independent

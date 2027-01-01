@@ -96,7 +96,7 @@ private instance jacobsonSpace_isLocal_zariski :
     (fun {X} U hX =>
       have : JacobsonSpace X := hX
       JacobsonSpace.of_isOpenEmbedding (X := U.toScheme) U.ι.isOpenEmbedding)
-    fun _ hU h => (jacobsonSpace_iff_of_isOpenCover hU).mpr h
+    fun _ hU h => (TopologicalSpace.IsOpenCover.jacobsonSpace_iff hU).mpr h
 
 /-- The ring of global sections of an affine Jacobson scheme is a Jacobson ring. -/
 @[ega "IV 10.4.2" "special case"]

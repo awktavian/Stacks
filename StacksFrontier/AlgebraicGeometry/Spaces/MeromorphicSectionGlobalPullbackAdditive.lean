@@ -77,11 +77,11 @@ holds over the members of a covering sieve of that chart.**  This is separatedne
 (`AlgebraicGeometry.Space.isSheaf_forget_meromorphicSectionSheaf`) applied to the two sides of
 the relation, the restriction maps carrying it from the source of an arrow of the sieve by
 `PresheafOfModules.sections_restrictₛₗ_eval_add`. -/
-theorem eval_add_of_sieve (X : AlgebraicSpaces B S hS) (N : Modules.{u, u} B S hS X.1 X.2)
-    (t t₁ t₂ : MeromorphicSection.{u, u} B S hS X.1 X.2 N)
-    (U : SmallEtale B S hS X.1) (T : Sieve U)
-    (hT : T ∈ SmallEtale.topology B S hS X.1 U)
-    (h : ∀ ⦃W : SmallEtale B S hS X.1⦄ (k : W ⟶ U), T k →
+theorem eval_add_of_sieve (X : AlgebraicSpaces B S hS) (N : Modules.{u, u} B S hS X.obj X.property)
+    (t t₁ t₂ : MeromorphicSection.{u, u} B S hS X.obj X.property N)
+    (U : SmallEtale B S hS X.obj) (T : Sieve U)
+    (hT : T ∈ SmallEtale.topology B S hS X.obj U)
+    (h : ∀ ⦃W : SmallEtale B S hS X.obj⦄ (k : W ⟶ U), T k →
       t.eval (op W) = t₁.eval (op W) + t₂.eval (op W)) :
     t.eval (op U) = t₁.eval (op U) + t₂.eval (op U) :=
   (isSheaf_forget_meromorphicSectionSheaf B S hS X N T hT).isSeparatedFor.ext
@@ -91,9 +91,9 @@ theorem eval_add_of_sieve (X : AlgebraicSpaces B S hS) (N : Modules.{u, u} B S h
 
 section Additive
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
   (hf : PullbacksMeromorphicSections B S hS f.hom)
-  (s₁ s₂ : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M)
+  (s₁ s₂ : MeromorphicSection.{u, u} B S hS Y.obj Y.property M)
 
 /-- **Stacks 0ENC, part (1) is additive.**  The canonical map on global meromorphic sections
 
@@ -122,8 +122,8 @@ meromorphic sections `Γ(Y, 𝒦_Y(M)) ⟶ Γ(X, 𝒦_X(f^*M))` of
 `AlgebraicGeometry.Space.pullbackMeromorphicSection`, bundled with its additivity
 (`AlgebraicGeometry.Space.pullbackMeromorphicSection_add`). -/
 noncomputable def pullbackMeromorphicSectionAddHom :
-    MeromorphicSection.{u, u} B S hS Y.1 Y.2 M →+
-      MeromorphicSection.{u, u} B S hS X.1 X.2 ((modulePullback B S hS f).obj M) :=
+    MeromorphicSection.{u, u} B S hS Y.obj Y.property M →+
+      MeromorphicSection.{u, u} B S hS X.obj X.property ((modulePullback B S hS f).obj M) :=
   AddMonoidHom.mk' (pullbackMeromorphicSection B S hS f M hf)
     (pullbackMeromorphicSection_add B S hS f M hf)
 
@@ -131,7 +131,7 @@ noncomputable def pullbackMeromorphicSectionAddHom :
 meromorphic section `s` to `AlgebraicGeometry.Space.pullbackMeromorphicSection` of `s`. -/
 @[simp]
 theorem pullbackMeromorphicSectionAddHom_apply
-    (s : MeromorphicSection.{u, u} B S hS Y.1 Y.2 M) :
+    (s : MeromorphicSection.{u, u} B S hS Y.obj Y.property M) :
     pullbackMeromorphicSectionAddHom B S hS f M hf s =
       pullbackMeromorphicSection B S hS f M hf s := rfl
 

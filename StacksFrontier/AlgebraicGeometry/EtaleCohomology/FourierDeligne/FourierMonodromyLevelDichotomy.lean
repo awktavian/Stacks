@@ -94,7 +94,7 @@ theorem fourier_subsheaf_level_dichotomy_of_basePoint (hψ : ∑ a : k, ψ a = 0
   have : IsNoetherianRing Λ := inferInstance
   obtain ⟨hT, T', hT', ⟨e⟩, ⟨e'⟩⟩ :=
     exists_invertible_homology_two_derivedLowerShriek_tensorUnit k Λ hq j
-  have : ConnectedSpace (B.obj _ (schemeSizeBelow_spec_polynomial k B)).1 :=
+  have : ConnectedSpace (B.obj _ (schemeSizeBelow_spec_polynomial k B)).obj :=
     inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k))))
   have : Mono α := hS.mono_f
   have hAc : IsConstructibleEtaleModule Λ A :=
@@ -120,9 +120,9 @@ theorem fourier_monodromy_level_dichotomy (hψ : ∑ a : k, ψ a = 0)
     (hq : IsUnit (Fintype.card k : Λ)) (j : CompactificationOf (Over.mk 𝔸f))
     (jQ : CompactificationOf (Over.mk (tripleProduct₂₃ 𝔸f 𝔸f 𝔸f ≫ pullback.snd 𝔸f 𝔸f)))
     (F : EtaleModules.{u, 0} Λ (Spec (.of (Polynomial k)))) (hF : IsLocallyFreeEtaleModule Λ F)
-    (VB : B.Scheme) [ConnectedSpace VB.1] (jV : VB.1 ⟶ Spec (.of (Polynomial k)))
-    [IsOpenImmersion jV] (v : GeometricPoint VB.1)
-    (hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ VB.1.smallEtaleTopology
+    (VB : B.Scheme) [ConnectedSpace VB.obj] (jV : VB.obj ⟶ Spec (.of (Polynomial k)))
+    [IsOpenImmersion jV] (v : GeometricPoint VB.obj)
+    (hG : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ VB.obj.smallEtaleTopology
       ((etaleModuleInverseImage.{u, 0} Λ jV).obj
         ((DerivedCategory.Plus.homologyFunctor _ 1).obj
           ((fourierTransform k Λ ψ B p₀ j).obj ((DerivedCategory.Plus.singleFunctor _ 0).obj F)))))
@@ -134,11 +134,11 @@ theorem fourier_monodromy_level_dichotomy (hψ : ∑ a : k, ψ a = 0)
     (W : Submodule Λ ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B VB v
       Λ).functor.obj ⟨_, hG⟩).obj.obj.obj.V)
     (hW : ∀ h, ∀ x ∈ W, (((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B VB v
-      Λ).functor.obj ⟨_, hG⟩).obj.obj.obj.ρ h).hom x ∈ W) :
+      Λ).functor.obj ⟨_, hG⟩).obj.obj.obj.ρ h).asHom.hom x ∈ W) :
     (∀ x ∈ W, ℓ ^ N • x = 0) ∨ (∀ x, ℓ ^ c₀ • x ∈ W) := by
   obtain ⟨A, Q, α, β, w, hS, hA, hQ, hQm, h₁, h₂⟩ :=
     exists_shortExact_of_monodromy_submodule B VB jV v _ hG W hW
-  have : Nonempty VB.1 := ⟨v.hom.base (IsLocalRing.closedPoint v.residueField)⟩
+  have : Nonempty VB.obj := ⟨v.hom.base (IsLocalRing.closedPoint v.residueField)⟩
   rcases fourier_subsheaf_level_dichotomy_of_basePoint k Λ ψ B p₀ hψ hq j jQ F hF α β w hS jV hA
     hQ hQm ℓ N c₀ x₀ hdich with h | h
   · exact Or.inl (nsmul_eq_zero_of_nsmul_finiteTypeContinuousModuleOfStableι

@@ -98,8 +98,8 @@ of covers over a morphism `i` of bases, the source cover read over the target ba
 target cover, by `g` itself. -/
 def coverComparisonOfSquare {U U' Z Z' : BigFppfOver B S hS} {q : Z ⟶ U} {q' : Z' ⟶ U'}
     {g : Z ⟶ Z'} {i : U ⟶ U'} (hg : g ≫ q' = q ≫ i) :
-    (Over.map i.left).obj (Over.mk q.left : BigFppfOver B U.left.1 U.left.2) ⟶
-      (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) :=
+    (Over.map i.left).obj (Over.mk q.left : BigFppfOver B U.left.obj U.left.property) ⟶
+      (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) :=
   Over.homMk g.left (by
     have h := congrArg Over.Hom.left hg
     simp only [Over.comp_left] at h
@@ -123,7 +123,7 @@ theorem coverComparison_comp_coverToBase (φ : P ⟶ Q) :
   refine Over.OverMorphism.ext ?_
   have h := congrArg Over.Hom.left φ.square.w
   simp only [Over.comp_left] at h
-  show P.q.left ≫ φ.f.left = φ.g.left ≫ Q.q.left
+  change P.q.left ≫ φ.f.left = φ.g.left ≫ Q.q.left
   exact h.symm
 
 /-! ### The base objects of the two slices -/
@@ -131,7 +131,7 @@ theorem coverComparison_comp_coverToBase (φ : P ⟶ Q) :
 /-- Reading the base of a quintuple over itself and then forgetting the base returns the base. -/
 theorem Object.overMap_baseOver (P : Object B S hS 𝒳 𝒴 F d) :
     (Over.map P.U.hom).obj P.baseOver = P.U := by
-  show Over.mk (𝟙 P.U.left ≫ P.U.hom) = P.U
+  change Over.mk (𝟙 P.U.left ≫ P.U.hom) = P.U
   exact PresheafOfCategories.over_mk_eq P.U (Category.id_comp P.U.hom)
 
 /-- The base of a quintuple, read over an object `U'` of the site that its base maps to and then
@@ -161,7 +161,7 @@ theorem Object.x_over_restrictCoverOver (P : Object B S hS 𝒳 𝒴 F d)
 /-- **The restriction of a scheme-valued point of `𝒴` along a morphism of base objects is a
 scheme-valued point over the source.** -/
 theorem restrictPoint_comp {U U' : BigFppfOver B S hS} (i : U ⟶ U')
-    {w : BigFppfOver B U'.left.1 U'.left.2 ⥤ 𝒴.toBasedCategory.obj}
+    {w : BigFppfOver B U'.left.obj U'.left.property ⥤ 𝒴.toBasedCategory.obj}
     (hw : w ⋙ 𝒴.toBasedCategory.p = Over.map U'.hom) :
     (Over.map i.left ⋙ w) ⋙ 𝒴.toBasedCategory.p = Over.map U.hom := by
   rw [Functor.assoc, hw]
@@ -201,7 +201,7 @@ theorem isHomLift_baseComparison (φ : P ⟶ Q) :
     (overMap_obj_base φ) (Object.overMap_baseOver Q) ?_
   refine PresheafOfCategories.over_hom_eq_conj (overMap_obj_base φ)
     (Object.overMap_baseOver Q) rfl rfl _ _ ?_
-  show φ.f.left = eqToHom rfl ≫ φ.f.left ≫ eqToHom rfl
+  change φ.f.left = eqToHom rfl ≫ φ.f.left ≫ eqToHom rfl
   simp
 
 /-- The cover comparison lies over the cover component of the morphism. -/
@@ -211,7 +211,7 @@ theorem isHomLift_coverComparison (φ : P ⟶ Q) :
     (overMap_obj_cover φ) (Object.overMap_coverOver Q) ?_
   refine PresheafOfCategories.over_hom_eq_conj (overMap_obj_cover φ)
     (Object.overMap_coverOver Q) rfl rfl _ _ ?_
-  show φ.g.left = eqToHom rfl ≫ φ.g.left ≫ eqToHom rfl
+  change φ.g.left = eqToHom rfl ≫ φ.g.left ≫ eqToHom rfl
   simp
 
 /-- **The structure morphism of the cover of a quintuple, read in the slice of its base, lies over
@@ -222,7 +222,7 @@ theorem isHomLift_coverToBase (P : Object B S hS 𝒳 𝒴 F d) :
     (Object.overMap_coverOver P) (Object.overMap_baseOver P) ?_
   refine PresheafOfCategories.over_hom_eq_conj (Object.overMap_coverOver P)
     (Object.overMap_baseOver P) rfl rfl _ _ ?_
-  show P.q.left = eqToHom rfl ≫ P.q.left ≫ eqToHom rfl
+  change P.q.left = eqToHom rfl ≫ P.q.left ≫ eqToHom rfl
   simp
 
 /-- The object `x` of the source quintuple lies over its cover read over the base of the target
@@ -240,7 +240,7 @@ theorem isHomLift_hom_a (φ : P ⟶ Q) :
     (Object.overMap_coverOver Q).symm ?_ φ.a_over
   refine PresheafOfCategories.over_hom_eq_conj (overMap_obj_cover φ)
     (Object.overMap_coverOver Q) rfl rfl _ _ ?_
-  show φ.g.left = eqToHom rfl ≫ φ.g.left ≫ eqToHom rfl
+  change φ.g.left = eqToHom rfl ≫ φ.g.left ≫ eqToHom rfl
   simp
 
 /-! ### The transported data -/
@@ -251,7 +251,7 @@ variable (φ : P ⟶ Q) (D : RelativeMapData Q)
 
 /-- The transported scheme-valued point: the point of the target quintuple restricted along the
 base component of the morphism. -/
-abbrev homPoint : BigFppfOver B P.U.left.1 P.U.left.2 ⥤ 𝒴.toBasedCategory.obj :=
+abbrev homPoint : BigFppfOver B P.U.left.obj P.U.left.property ⥤ 𝒴.toBasedCategory.obj :=
   Over.map φ.f.left ⋙ D.y
 
 /-- The transported point is a section of `𝒴` over the big fppf site of the base of the source
@@ -410,7 +410,7 @@ theorem homAlpha_comp :
   refine Functor.IsStronglyCartesian.ext 𝒴.toBasedCategory.p φ.f φ.b P.q ?_
   have hQα : D.α.hom ≫ Q.α = D.y.map Q.coverToBase ≫ D.yUnit := by
     rw [← D.α_comp, ← Category.assoc, Iso.hom_inv_id, Category.id_comp]
-  show (D.y.map ((Over.map φ.f.left).map P.coverToBase) ≫ homUnit φ D) ≫ φ.b = _
+  change (D.y.map ((Over.map φ.f.left).map P.coverToBase) ≫ homUnit φ D) ≫ φ.b = _
   rw [Category.assoc, homUnit_comp, ← D.y.map_comp_assoc, coverComparison_comp_coverToBase,
     D.y.map_comp_assoc, ← hQα, reassoc_of% homAlpha_square, φ.compatible, Category.assoc]
 
@@ -427,8 +427,9 @@ noncomputable def ofHom : RelativeMapData P where
   yUnit := homUnit φ D
   yUnit_over := isHomLift_homUnit φ D
   Xy := (OverShriek.relocalizeRestrict φ.f.left).obj D.Xy
-  isAlgebraicSpace := isAlgebraicSpace_relocalizeRestrict B P.U.left.1 Q.U.left.1 P.U.left.2
-    Q.U.left.2 φ.f.left D.Xy D.isAlgebraicSpace
+  isAlgebraicSpace :=
+    isAlgebraicSpace_relocalizeRestrict B P.U.left.obj Q.U.left.obj P.U.left.property
+      Q.U.left.property φ.f.left D.Xy D.isAlgebraicSpace
   e := relativeSpaceRestrictEquivalence F D.y D.e φ.f.left (hom_f_left_comp φ)
     𝒳.isStackInGroupoids.isFiberedInGroupoids 𝒴.isStackInGroupoids.isFiberedInGroupoids D.y_comp
   α := homAlpha φ D

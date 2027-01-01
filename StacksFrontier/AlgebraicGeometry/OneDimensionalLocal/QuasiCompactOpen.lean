@@ -115,18 +115,19 @@ theorem exists_flat_isLocalization_of_prime {X : Scheme.{u}} [IsAffine X]
       (letI := (φ.appLE ⊤ ⊤ (le_preimage_top φ ⊤)).hom.toAlgebra
        IsLocalization Q.asIdeal.primeCompl Γ(Spec O, ⊤)) := by
   obtain ⟨x, hx⟩ := exists_primeIdealOf_eq (isAffineOpen_top X) Q
-  refine ⟨X.presheaf.stalk x.1, X.fromSpecStalk x.1, flat_fromSpecStalk X x.1, hloc x.1, ?_⟩
-  let algST : Algebra Γ(X, ⊤) Γ(Spec (X.presheaf.stalk x.1), ⊤) :=
-    ((X.fromSpecStalk x.1).appLE ⊤ ⊤ (le_preimage_top (X.fromSpecStalk x.1) ⊤)).hom.toAlgebra
-  let algRO : Algebra Γ(X, ⊤) (X.presheaf.stalk x.1) := (X.presheaf.germ ⊤ x.1 x.2).hom.toAlgebra
-  have hlocO : IsLocalization Q.asIdeal.primeCompl (X.presheaf.stalk x.1) :=
+  refine ⟨X.presheaf.stalk x.val, X.fromSpecStalk x.val, flat_fromSpecStalk X x.val, hloc x.val, ?_⟩
+  let algST : Algebra Γ(X, ⊤) Γ(Spec (X.presheaf.stalk x.val), ⊤) :=
+    ((X.fromSpecStalk x.val).appLE ⊤ ⊤ (le_preimage_top (X.fromSpecStalk x.val) ⊤)).hom.toAlgebra
+  let algRO : Algebra Γ(X,
+      ⊤) (X.presheaf.stalk x.val) := (X.presheaf.germ ⊤ x.val x.property).hom.toAlgebra
+  have hlocO : IsLocalization Q.asIdeal.primeCompl (X.presheaf.stalk x.val) :=
     hx ▸ (isAffineOpen_top X).isLocalization_stalk x
   refine IsLocalization.isLocalization_of_algEquiv Q.asIdeal.primeCompl
     (AlgEquiv.ofRingEquiv
-      (f := (Scheme.ΓSpecIso (X.presheaf.stalk x.1)).symm.commRingCatIsoToRingEquiv) ?_)
+      (f := (Scheme.ΓSpecIso (X.presheaf.stalk x.val)).symm.commRingCatIsoToRingEquiv) ?_)
   intro r
   rw [RingHom.algebraMap_toAlgebra, RingHom.algebraMap_toAlgebra,
-    ← germ_comp_ΓSpecIso_inv_eq_appLE x.1 (le_preimage_top _ ⊤)]
+    ← germ_comp_ΓSpecIso_inv_eq_appLE x.val (le_preimage_top _ ⊤)]
   rfl
 
 /-! ### Affineness of a quasi-compact open -/
@@ -136,13 +137,13 @@ contained in `V` cover `V` because they form a basis
 (`AlgebraicGeometry.IsAffineOpen.exists_basicOpen_le`), and each of them is affine and is the
 basic open of the restriction to `V` of the function cutting it out. -/
 theorem iSup_basicOpen_isAffineOpen_eq {X : Scheme.{u}} [IsAffine X] (V : X.Opens) :
-    (⨆ f : {g : Γ(X, V) // IsAffineOpen (X.basicOpen g)}, X.basicOpen f.1) = V := by
-  refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.1) fun x hx ↦ ?_
+    (⨆ f : {g : Γ(X, V) // IsAffineOpen (X.basicOpen g)}, X.basicOpen f.val) = V := by
+  refine le_antisymm (iSup_le fun f ↦ X.basicOpen_le f.val) fun x hx ↦ ?_
   obtain ⟨r, hrV, hr⟩ := (isAffineOpen_top X).exists_basicOpen_le (V := V) ⟨x, hx⟩ (by trivial)
   have key : X.basicOpen (X.presheaf.map (homOfLE (le_top (a := V))).op r) = X.basicOpen r := by
     rw [Scheme.basicOpen_res]
     exact inf_eq_right.mpr hrV
-  exact le_iSup (fun f : {g : Γ(X, V) // IsAffineOpen (X.basicOpen g)} ↦ X.basicOpen f.1)
+  exact le_iSup (fun f : {g : Γ(X, V) // IsAffineOpen (X.basicOpen g)} ↦ X.basicOpen f.val)
     ⟨X.presheaf.map (homOfLE (le_top (a := V))).op r, key ▸ (isAffineOpen_top X).basicOpen r⟩
     (by rw [key]; exact hr)
 
@@ -161,7 +162,7 @@ generate the unit ideal; but the image of `𝔫` is prime by
 theorem span_eq_top_of_isCompact {X : Scheme.{u}} [IsAffine X]
     (hloc : ∀ x : X, ∀ W : (Spec (X.presheaf.stalk x)).Opens, IsAffineOpen W)
     (V : X.Opens) (hV : IsCompact (V : Set X))
-    (s : Set Γ(X, V)) (hcover : (⨆ g : s, X.basicOpen g.1) = V) :
+    (s : Set Γ(X, V)) (hcover : (⨆ g : s, X.basicOpen g.val) = V) :
     Ideal.span s = ⊤ := by
   classical
   by_contra hne
@@ -210,16 +211,16 @@ theorem span_eq_top_of_isCompact {X : Scheme.{u}} [IsAffine X]
       intro g
       simp only [RingHom.algebraMap_toAlgebra, Scheme.Hom.appLE_eq_app]
       exact (Scheme.preimage_basicOpen φ g).symm
-    have step : (⨆ f : ↥(algebraMap Γ(X, V) Γ(Spec O, φ ⁻¹ᵁ V) '' s), (Spec O).basicOpen f.1)
-        = ⨆ g : ↥s, φ ⁻¹ᵁ X.basicOpen g.1 := by
+    have step : (⨆ f : ↥(algebraMap Γ(X, V) Γ(Spec O, φ ⁻¹ᵁ V) '' s), (Spec O).basicOpen f.val)
+        = ⨆ g : ↥s, φ ⁻¹ᵁ X.basicOpen g.val := by
       refine le_antisymm (iSup_le ?_) (iSup_le ?_)
       · rintro ⟨y, g, hg, rfl⟩
         rw [himg g]
-        exact le_iSup (fun g : ↥s ↦ φ ⁻¹ᵁ X.basicOpen g.1) ⟨g, hg⟩
+        exact le_iSup (fun g : ↥s ↦ φ ⁻¹ᵁ X.basicOpen g.val) ⟨g, hg⟩
       · rintro ⟨g, hg⟩
         rw [← himg g]
         exact le_iSup (fun f : ↥(algebraMap Γ(X, V) Γ(Spec O, φ ⁻¹ᵁ V) '' s) ↦
-          (Spec O).basicOpen f.1) ⟨_, g, hg, rfl⟩
+          (Spec O).basicOpen f.val) ⟨_, g, hg, rfl⟩
     rw [step, ← Scheme.Hom.preimage_iSup, hcover]
   -- but the image of `𝔫` is prime, hence proper
   have hdisj : Disjoint

@@ -34,7 +34,7 @@ carries no mathematical content, so the equivalence proved is that of conditions
   conditions are equivalent.
 * `Stacks.Curves.isNodalAlgebra_stalk_of_isSplitNode` — the local ring at a split node is a
   nodal `k`-algebra, the residue field being `k` and hence separable over it.
-* `Stacks.Curves.isSeparableExtension_of_bijective_algebraMap` — a field extension with
+* `Stacks.Curves.isTranscendentalSeparable_of_bijective_algebraMap` — a field extension with
   bijective structure map is separable.
 
 ## Implementation notes
@@ -95,11 +95,11 @@ universe u v
 namespace Stacks.Curves
 
 /-- A field extension whose structure map is bijective is separable. -/
-public theorem isSeparableExtension_of_bijective_algebraMap (k : Type u) (K : Type v) [Field k]
+public theorem isTranscendentalSeparable_of_bijective_algebraMap (k : Type u) (K : Type v) [Field k]
     [Field K] [Algebra k K] (h : Function.Bijective (algebraMap k K)) :
-    Algebra.IsSeparableExtension k K := by
+    Algebra.IsTranscendentalSeparable k K := by
   have e : k ≃ₐ[k] K := AlgEquiv.ofBijective (Algebra.ofId k K) h
-  refine ((Algebra.isSeparableExtension_tfae k K (ringExpChar k)).out 3 1).mp ?_
+  refine ((Algebra.isTranscendentalSeparable_tfae k K (ringExpChar k)).out 3 1).mp ?_
   have f : K ⊗[k] AdjoinPthRoots k ≃ₐ[k] AdjoinPthRoots k :=
     (Algebra.TensorProduct.congr e.symm AlgEquiv.refl).trans
       (Algebra.TensorProduct.lid k (AdjoinPthRoots k))
@@ -117,8 +117,8 @@ private theorem isNodalAlgebra_stalk_of_isNode_of_bijective (k : Type u) [Field 
   let instK : Algebra k (X.residueField x) :=
     ((X.residue x).hom.comp ((Scheme.ΓSpecIso (.of k)).inv ≫
       (X ↘ Spec (.of k)).appTop ≫ X.presheaf.germ ⊤ x trivial).hom).toAlgebra
-  exact isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension k X hdim x
-    (isSeparableExtension_of_bijective_algebraMap k (X.residueField x) hbij) hnode
+  exact isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable k X hdim x
+    (isTranscendentalSeparable_of_bijective_algebraMap k (X.residueField x) hbij) hnode
 
 /-- The local ring at a split node is a nodal algebra over the base field. -/
 public theorem isNodalAlgebra_stalk_of_isSplitNode (k : Type u) [Field k] (X : Scheme.{u})
@@ -297,8 +297,8 @@ public theorem isSplitNode_of_nonempty_algEquiv_adicCompletion_quotient_X_mul_X
           MvPowerSeries.X 1}) :=
     eC.trans (splitNodeQuotientAlgEquiv
       (AlgEquiv.ofBijective (Algebra.ofId k (X.residueField x)) hbij))
-  have hsep : Algebra.IsSeparableExtension k (ResidueField A) :=
-    isSeparableExtension_of_bijective_algebraMap k (X.residueField x) hbij
+  have hsep : Algebra.IsTranscendentalSeparable k (ResidueField A) :=
+    isTranscendentalSeparable_of_bijective_algebraMap k (X.residueField x) hbij
   -- the presentation is a nodal completion, with the isotropic triple `(0, 1, 0)`
   have hNC : HasNodalCompletion k A := by
     refine ⟨0, 1, 0, by norm_num, ?_⟩
@@ -307,7 +307,7 @@ public theorem isSplitNode_of_nonempty_algEquiv_adicCompletion_quotient_X_mul_X
         simp [nodalBinaryQuadratic]]
     exact ⟨eK⟩
   have key : IsNodalAlgebra k A ↔
-      Algebra.IsSeparableExtension k (ResidueField A) ∧ HasNodalCompletion k A :=
+      Algebra.IsTranscendentalSeparable k (ResidueField A) ∧ HasNodalCompletion k A :=
     (isNodalAlgebra_tfae k A).out 1 3
   have hA : IsNodalAlgebra k A := key.mpr ⟨hsep, hNC⟩
   -- nodality, from clause (2) of the equivalences of Stacks 0C4D

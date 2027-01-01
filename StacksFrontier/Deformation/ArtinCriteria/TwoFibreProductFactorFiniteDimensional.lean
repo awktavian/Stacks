@@ -173,18 +173,18 @@ private theorem finiteDimensional_fst_twoFibreProduct_aux
   let := hlift'
   let w₀' : D𝒲.projection.Fiber (Deformation.residueFieldObject Λ k) :=
     (Classical.choice hD𝒲.predeformation.specialFiber).inverse.obj ⟨PUnit.unit⟩
-  let hw₀ : (mF.toFunctor ⋙ D𝒴.projection).obj (mA.toFunctor.obj w₀'.1) =
+  let hw₀ : (mF.toFunctor ⋙ D𝒴.projection).obj (mA.toFunctor.obj w₀'.val) =
       Deformation.residueFieldObject Λ k :=
-    (Functor.congr_obj mF.projection_comm (mA.toFunctor.obj w₀'.1)).trans
-      ((Functor.congr_obj mA.projection_comm w₀'.1).trans w₀'.2)
+    (Functor.congr_obj mF.projection_comm (mA.toFunctor.obj w₀'.val)).trans
+      ((Functor.congr_obj mA.projection_comm w₀'.val).trans w₀'.property)
   let PW := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hD𝒲.predeformation.cofibered w₀'.1
+    hD𝒲.predeformation.cofibered w₀'.val
   let QH := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.1)
+    hH'.predeformation.cofibered (mA.toFunctor.obj w₀'.val)
   let QG := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.1)
+    hG'.predeformation.cofibered (mB.toFunctor.obj w₀'.val)
   let PF := Deformation.chosenPushforwardsAtOfCofiberedInGroupoids
-    hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.1))
+    hD𝒴.predeformation.cofibered (mF.toFunctor.obj (mA.toFunctor.obj w₀'.val))
   let := Deformation.naturalLocalizedTangentAddCommGroup PW hD𝒲.satisfiesRS
   let := Deformation.naturalLocalizedTangentModule PW hD𝒲.satisfiesRS
   let := Deformation.naturalLocalizedTangentAddCommGroup QH hH'.satisfiesRS
@@ -218,10 +218,10 @@ private theorem finiteDimensional_fst_twoFibreProduct_aux
       finiteDimensional_tangentModuleAt_congr mF.projection_comm hH' hD𝒳] at hTH
   · have h2 := (sixTermExact_twoFibreProduct B S hS iΛ p𝒳 p𝒴 p𝒵 Φ Ψ hΦ hΨ h𝒳 h𝒴 h𝒵 hRS𝒳 hRS𝒴
       hRS𝒵 w₀ hw₀base hfinite hqc).2.1
-    have hxA : D𝒳.projection.obj (mA.toFunctor.obj w₀'.1) = residueFieldObject Λ k :=
-      (Functor.congr_obj mA.projection_comm w₀'.1).trans w₀'.2
+    have hxA : D𝒳.projection.obj (mA.toFunctor.obj w₀'.val) = residueFieldObject Λ k :=
+      (Functor.congr_obj mA.projection_comm w₀'.val).trans w₀'.property
     have hPW : FiniteDimensional k (localizedAutomorphismFunctorTangent PW) :=
-      hInf𝒲 hD𝒲 w₀'.1 w₀'.2 PW
+      hInf𝒲 hD𝒲 w₀'.val w₀'.property PW
     have hPF : FiniteDimensional k (localizedAutomorphismFunctorTangent PF) :=
       hInf𝒴 hD𝒴 _ hw₀ PF
     have hsum : FiniteDimensional k (localizedAutomorphismFunctorTangent QH ×
@@ -231,10 +231,10 @@ private theorem finiteDimensional_fst_twoFibreProduct_aux
       Module.Finite.of_surjective (LinearMap.fst k _ (localizedAutomorphismFunctorTangent QG))
         LinearMap.fst_surjective
     let PX := chosenPushforwardsAtOfCofiberedInGroupoids hD𝒳.predeformation.cofibered
-      (mA.toFunctor.obj w₀'.1)
+      (mA.toFunctor.obj w₀'.val)
     obtain ⟨j, -⟩ := existsUnique_pointIso hD𝒳.predeformation ⟨x, hxk⟩
-      ⟨mA.toFunctor.obj w₀'.1, hxA⟩
-    exact finiteDimensional_localizedAutomorphismFunctorTangent_of_hom hD.satisfiesRS j.hom.1
+      ⟨mA.toFunctor.obj w₀'.val, hxA⟩
+    exact finiteDimensional_localizedAutomorphismFunctorTangent_of_hom hD.satisfiesRS j.hom.val
       hxA P PX (finiteDimensional_localizedAutomorphismFunctorTangent_of_faithful (𝟭 _)
         ((Functor.id_comp _).trans mF.projection_comm) hD𝒳.satisfiesRS hH'.satisfiesRS PX QH hQH)
 
@@ -439,6 +439,6 @@ theorem finiteDimensional_tangentSpaceModuleOfSatisfiesRS_fst_twoFibreProduct
           hw₀base hΦ hΨ h𝒳 h𝒴 h𝒵 hRS𝒳 hRS𝒴 hRS𝒵 hfinite hqc hT𝒲 hT𝒴 hx hD))
   · exact finiteDimensional_infinitesimalAutomorphismLinearLift_of_localized hD.satisfiesRS P
       (finiteDimensional_inf_fst_twoFibreProduct B S hS iΛ p𝒳 p𝒴 p𝒵 Φ Ψ hΦ hΨ h𝒳 h𝒴 h𝒵
-        hRS𝒳 hRS𝒴 hRS𝒵 w₀ hw₀base hfinite hqc hInf𝒲 hInf𝒴 hx hD x.1 x.2 P)
+        hRS𝒳 hRS𝒴 hRS𝒵 w₀ hw₀base hfinite hqc hInf𝒲 hInf𝒴 hx hD x.val x.property P)
 
 end Deformation.Artin

@@ -89,7 +89,7 @@ independent global sections and degree `2g - 2`**: the dualizing sheaf `ω_X`. -
 theorem exists_isInvertible_finrank_eq_genus_invertibleCurveDegree_eq [IsCurve k f] [Smooth f]
     [IsProper f] [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)]
     (hdim : topologicalKrullDim X ≤ 1) :
-    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L),
+    ∃ (L : X.Modules) (_ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L),
       Module.finrank k (cohomologyOverField k f L 0) = genus f ∧
         invertibleCurveDegree k f hdim L = 2 * (genus f : ℤ) - 2 :=
   have := isInvertible_dualizingSheafOverField_of_isCurve f

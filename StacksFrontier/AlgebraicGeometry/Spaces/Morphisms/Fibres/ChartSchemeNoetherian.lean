@@ -40,8 +40,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 algebraic space is finitely generated: the chart scheme is locally Noetherian, so that local
 ring is Noetherian. -/
 theorem fg_maximalIdeal_stalk_chartScheme (X : AlgebraicSpaces B S hS)
-    (hLN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (V : SmallEtale B S hS X.1) (v : chartScheme V) :
+    (hLN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (V : SmallEtale B S hS X.obj) (v : chartScheme V) :
     (IsLocalRing.maximalIdeal ((chartScheme V).presheaf.stalk v)).FG :=
   have : IsLocallyNoetherian (chartScheme V) :=
     isLocallyNoetherian_chartScheme B S hS X hLN V
@@ -51,11 +51,12 @@ theorem fg_maximalIdeal_stalk_chartScheme (X : AlgebraicSpaces B S hS)
 locally of finite type is finitely generated: the fibre over any field-valued point of the
 target is locally Noetherian. -/
 theorem fg_maximalIdeal_stalk_chartScheme_fibre {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsLocallyOfFiniteType B S hS f.hom) (p : FieldValuedPoint B S hS Y.1)
-    (W : SmallEtale B S hS (fibreAtFieldValuedPoint B S hS f p).1) (w : chartScheme W) :
+    (hf : IsLocallyOfFiniteType B S hS f.hom) (p : FieldValuedPoint B S hS Y.obj)
+    (W : SmallEtale B S hS (fibreAtFieldValuedPoint B S hS f p).obj) (w : chartScheme W) :
     (IsLocalRing.maximalIdeal ((chartScheme W).presheaf.stalk w)).FG :=
   fg_maximalIdeal_stalk_chartScheme B S hS (fibreAtFieldValuedPoint B S hS f p)
-    (isLocallyNoetherianFiberAt_of_isLocallyOfFiniteType B S hS X.2 Y.2 f.hom hf p) W w
+    (isLocallyNoetherianFiberAt_of_isLocallyOfFiniteType B S hS X.property Y.property f.hom
+        hf p) W w
 
 end AlgebraicGeometry.Space
 

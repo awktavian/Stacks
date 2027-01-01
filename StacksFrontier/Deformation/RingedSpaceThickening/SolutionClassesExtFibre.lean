@@ -220,7 +220,7 @@ theorem equivOfCriterion_apply {T : Type*} (ρ : extOneNaiveCotangent (f ≫ t) 
     (hcrit : ∀ Q : SquareZeroAlgebraExtension (f ≫ t) G,
       Nonempty (CompatibleMorphism (baseExtension ht) Q c) ↔ ρ Q.extClass = ε)
     (s : IsomorphismClasses ht f G c) :
-    (equivOfCriterion ρ ε hcrit s).1 = classMap ht f G c s :=
+    (equivOfCriterion ρ ε hcrit s).val = classMap ht f G c s :=
   rfl
 
 end ExtensionSolution
@@ -258,14 +258,14 @@ def isomorphismClassesEquivExtFibre :
 image of the class of its extension of `f⁻¹𝒪_{S'}`-algebras under the bijection of
 **Stacks 0GPZ** for `X ⟶ S'`. -/
 theorem isomorphismClassesEquivExtFibre_mk (P : ExtensionSolution ht f G c) :
-    (isomorphismClassesEquivExtFibre ht f G c (Quotient.mk _ P)).1 =
+    (isomorphismClassesEquivExtFibre ht f G c (Quotient.mk _ P)).val =
       SquareZeroAlgebraExtension.isomorphismClassesEquivExt (f ≫ t) G
         (Quotient.mk _ P.extension) :=
   rfl
 
 /-- The bijection of **Stacks 0GQ3** is the class map. -/
 theorem isomorphismClassesEquivExtFibre_apply (s : ExtensionSolution.IsomorphismClasses ht f G c) :
-    (isomorphismClassesEquivExtFibre ht f G c s).1 = ExtensionSolution.classMap ht f G c s :=
+    (isomorphismClassesEquivExtFibre ht f G c s).val = ExtensionSolution.classMap ht f G c s :=
   rfl
 
 end AlgebraicGeometry.RingedSpaceThickening

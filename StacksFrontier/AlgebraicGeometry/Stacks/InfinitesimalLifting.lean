@@ -70,9 +70,9 @@ structure InfinitesimalLiftingDiagram
   /-- It is the one induced by the thickening. -/
   j_canonical : j.hom.toFunctor = Over.map i
   /-- The point of the source over the smaller scheme. -/
-  x : schemeFibredCategory B S hS T ⟶ 𝒳.1
+  x : schemeFibredCategory B S hS T ⟶ 𝒳.val
   /-- The point of the target over the larger scheme. -/
-  y : schemeFibredCategory B S hS T' ⟶ 𝒴.1
+  y : schemeFibredCategory B S hS T' ⟶ 𝒴.val
   /-- The 2-morphism witnessing 2-commutativity of the square. -/
   γ : (j ≫ y) ⟶ (x ≫ f.hom)
 

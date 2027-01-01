@@ -138,12 +138,12 @@ public theorem exists_isFinite_presentation_of_hasFiniteGlobalPresentation
   let dsc : ∀ {Z' : _root_.SheafOfModules.{max u v} R}
       (g' : _root_.SheafOfModules.free (ULift.{max u v} (Fin n)) ⟶ Z'),
       f ≫ g' = 0 → (N ⟶ Z') := fun {_} g' eq' =>
-    eN.inv ≫ (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g') (key g' eq')).1
+    eN.inv ≫ (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g') (key g' eq')).val
   have hb : ∀ {Z' : _root_.SheafOfModules.{max u v} R}
       (g' : _root_.SheafOfModules.free (ULift.{max u v} (Fin n)) ⟶ Z')
       (eq' : f ≫ g' = 0),
-      b ≫ (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g') (key g' eq')).1 = eP.inv ≫ g' :=
-    fun g' eq' => (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g') (key g' eq')).2
+      b ≫ (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g') (key g' eq')).val = eP.inv ≫ g' :=
+    fun g' eq' => (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g') (key g' eq')).property
   have H' : IsColimit (CokernelCofork.ofπ g H) := by
     refine CokernelCofork.IsColimit.ofπ _ _ dsc (fun {Z'} g' eq' => ?_)
       (fun {Z'} g' eq' m hm => ?_)

@@ -81,7 +81,7 @@ theorem degreeOneCover_reesGrading :
     Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.DegreeOneCover (Stacks.Blowup.reesGrading I) :=
   AlgebraicGeometry.Proj.iSup_basicOpen_eq_top' (Stacks.Blowup.reesGrading I)
     (fun f : Stacks.Blowup.reesGrading I 1 => (f : reesAlgebra I))
-    (fun f => ⟨1, f.2⟩)
+    (fun f => ⟨1, f.property⟩)
     (by rw [Subtype.range_coe_subtype]
         exact Stacks.Blowup.adjoin_reesGradingZero_reesGrading_one_eq_top I)
 
@@ -193,9 +193,9 @@ def blowupModuleSituationOfBound (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c 
   { blowupModuleSituationOf I q₀ h n c hcn with
     toSituation := blowupSituationOfBound I hvan q₀ h
     vanishing_H := fun M _ q hi =>
-      haveI : Module.Finite (A ⧸ I ^ n) M.1 := M.2.1
-      haveI := finite_resModule I n M.1
-      haveI := isCoherent_twistedGeometricFactor_obj I q (resModule I n M.1)
+      haveI : Module.Finite (A ⧸ I ^ n) M.val := M.property.1
+      haveI := finite_resModule I n M.val
+      haveI := isCoherent_twistedGeometricFactor_obj I q (resModule I n M.val)
       hvan _ hi
     vanishing_HG := fun M _ q hi =>
       haveI : Module.Finite (A ⧸ I ^ n) (ModuleCat.of (A ⧸ I ^ n)
@@ -208,7 +208,7 @@ def blowupModuleSituationOfBound (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c 
       hvan _ hi
     vanishing_HF := fun M _ q hi =>
       haveI : Module.Finite (A ⧸ I ^ n) (blowupANCPres I n c M).kernel :=
-        (blowupANCPres I n c M).kernelANC.2.1
+        (blowupANCPres I n c M).kernelANC.property.1
       haveI : Module.Finite A (blowupPresShortComplex I n c M).X₁ :=
         finite_resModule I n (blowupANCPres I n c M).kernel
       haveI := isCoherent_twistedPullbackSupported I q (S := blowupPresShortComplex I n c M)

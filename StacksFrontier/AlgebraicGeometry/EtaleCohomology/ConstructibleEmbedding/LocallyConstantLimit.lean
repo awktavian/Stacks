@@ -90,27 +90,28 @@ theorem exists_locallyConstant_comap_eq_of_isLimit [IsCofiltered I]
     (s.isLocallyConstant.isClosed_fiber m).isCompact
   choose i V hV hVi using fun m => exists_preimage_eq D c hc (C m) (hC m)
   obtain ⟨i₀, hi₀⟩ := IsCofiltered.inf_objs_exists (R.image i)
-  have hf : ∀ m : R, Nonempty (i₀ ⟶ i m) := fun m => hi₀ (Finset.mem_image_of_mem i m.2)
+  have hf : ∀ m : R, Nonempty (i₀ ⟶ i m) := fun m => hi₀ (Finset.mem_image_of_mem i m.property)
   let f : ∀ m : R, i₀ ⟶ i m := fun m => (hf m).some
   let V₀ : R → (D.obj i₀).Opens := fun m => D.map (f m) ⁻¹ᵁ V m
   have hV₀c : ∀ m, IsCompact (V₀ m : Set (D.obj i₀)) := fun m =>
-    QuasiCompact.isCompact_preimage (f := D.map (f m)) _ (V m).2 (hV m)
+    QuasiCompact.isCompact_preimage (f := D.map (f m)) _ (V m).is_open' (hV m)
   have hV₀ : ∀ m, c.π.app i₀ ⁻¹ᵁ V₀ m = C m := fun m => by
     rw [← hVi m, ← c.w (f m)]
     rfl
   -- the pairwise intersections and the union, as quasi-compact opens of the stage `i₀`
-  let UA : (D.obj i₀).Opens := ⨆ p : {p : R × R // p.1 ≠ p.2}, V₀ p.1.1 ⊓ V₀ p.1.2
+  let UA : (D.obj i₀).Opens := ⨆ p : {p : R × R // p.1 ≠ p.2}, V₀ p.val.1 ⊓ V₀ p.val.2
   let UB : (D.obj i₀).Opens := ⨆ m : R, V₀ m
   have hUAc : IsCompact (UA : Set (D.obj i₀)) := by
     simp only [UA, TopologicalSpace.Opens.coe_iSup, TopologicalSpace.Opens.coe_inf]
     exact isCompact_iUnion fun p =>
-      QuasiSeparatedSpace.inter_isCompact _ _ (V₀ p.1.1).2 (hV₀c _) (V₀ p.1.2).2 (hV₀c _)
+      QuasiSeparatedSpace.inter_isCompact _ _ (V₀ p.val.1).is_open' (hV₀c _) (V₀
+          p.val.2).is_open' (hV₀c _)
   have hUA : c.π.app i₀ ⁻¹ᵁ UA = ⊥ := by
     rw [Scheme.Hom.preimage_iSup]
     refine eq_bot_iff.2 (iSup_le fun p => ?_)
     rw [Scheme.Hom.preimage_inf, hV₀, hV₀]
     intro x ⟨hx₁, hx₂⟩
-    exact p.2 (Subtype.ext ((hx₁ : s x = _).symm.trans hx₂))
+    exact p.property (Subtype.ext ((hx₁ : s x = _).symm.trans hx₂))
   have hUB : c.π.app i₀ ⁻¹ᵁ UB = c.π.app i₀ ⁻¹ᵁ ⊤ := by
     rw [Scheme.Hom.preimage_top, Scheme.Hom.preimage_iSup]
     refine eq_top_iff.2 fun x _ => ?_
@@ -145,12 +146,12 @@ theorem exists_locallyConstant_comap_eq_of_isLimit [IsCofiltered I]
     obtain ⟨m, hm⟩ := hy
     exact ⟨m, (hW g₂ f₂ hg.symm _ _).2 hm⟩
   choose μ hμ using hcov
-  refine ⟨k, ⟨fun y => (μ y).1, ?_⟩, ?_⟩
-  · refine (IsLocallyConstant.iff_exists_open _).2 fun y => ⟨W (μ y), (W (μ y)).2, hμ y,
+  refine ⟨k, ⟨fun y => (μ y).val, ?_⟩, ?_⟩
+  · refine (IsLocallyConstant.iff_exists_open _).2 fun y => ⟨W (μ y), (W (μ y)).is_open', hμ y,
       fun y' hy' => ?_⟩
     rw [hdisj _ _ y' (hμ y') hy']
   · ext x
-    change (μ (c.π.app k x)).1 = s x
+    change (μ (c.π.app k x)).val = s x
     have hx : c.π.app k x ∈ W ⟨s x, hR x⟩ := by
       change x ∈ (c.π.app k ≫ D.map φ) ⁻¹ᵁ V₀ _
       rw [c.w, hV₀]

@@ -80,21 +80,21 @@ noncomputable def stageBaseInverseLimitMap
   let g : ∀ n, B (n + 1) ⟶ B n := fun n => p.map (ξ.transition n)
   let i : ∀ n, A n ⟶ B n := stageBaseTowerInclusion hp hS1 ξ
   refine
-    { toFun := fun x => ⟨fun n => (i n).hom (x.1 n), ?_⟩
+    { toFun := fun x => ⟨fun n => (i n).hom (x.val n), ?_⟩
       map_one' := ?_
       map_mul' := ?_
       map_zero' := ?_
       map_add' := ?_
       commutes' := ?_ }
   · intro n
-    have hfac := congrArg (fun q : A (n + 1) ⟶ B n => q.hom (x.1 (n + 1)))
+    have hfac := congrArg (fun q : A (n + 1) ⟶ B n => q.hom (x.val (n + 1)))
       (stageBaseTowerInclusion_fac hp hS1 ξ n)
     rw [ArtinianLocalAlgCat.comp_hom, AlgHom.comp_apply,
       ArtinianLocalAlgCat.comp_hom, AlgHom.comp_apply] at hfac
-    change (g n).hom ((i (n + 1)).hom (x.1 (n + 1))) =
-      (i n).hom (x.1 n)
+    change (g n).hom ((i (n + 1)).hom (x.val (n + 1))) =
+      (i n).hom (x.val n)
     rw [← hfac]
-    rw [x.2 n]
+    rw [x.property n]
   · apply Subtype.ext
     funext n
     simp
@@ -137,7 +137,7 @@ theorem formalInverseLimitCoordinate_fac
   intro x
   let z : inverseLimit (fun j => p.obj (ξ.level j))
       (fun j => p.map (ξ.transition j)) := x
-  have hcoord := z.2 n
+  have hcoord := z.property n
   change (p.map (ξ.transition n)).hom
       ((inverseLimitProj (fun j => p.obj (ξ.level j))
         (fun j => p.map (ξ.transition j)) (n + 1)) z) =
@@ -359,9 +359,9 @@ theorem stageBaseTowerBaseMap_injective
       (formalInverseLimitToBase ξ)) (stageBaseInverseLimitMap hp hS1 ξ y) at hq
   rw [formalInverseLimitToBase_quotient] at hq
   change (eqToHom (ξ.level_eq n)).hom
-      ((stageBaseTowerInclusion hp hS1 ξ n).hom (x.1 n)) =
+      ((stageBaseTowerInclusion hp hS1 ξ n).hom (x.val n)) =
     (eqToHom (ξ.level_eq n)).hom
-      ((stageBaseTowerInclusion hp hS1 ξ n).hom (y.1 n)) at hq
+      ((stageBaseTowerInclusion hp hS1 ξ n).hom (y.val n)) at hq
   exact artinianHom_injective_of_isIso (eqToHom (ξ.level_eq n)) hq
 
 end

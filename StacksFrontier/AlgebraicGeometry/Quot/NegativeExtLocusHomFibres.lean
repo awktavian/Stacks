@@ -69,11 +69,16 @@ are carried out here.  Nothing is registered.
 * [Stacks Project, Tag 064U](https://stacks.math.columbia.edu/tag/064U)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -122,13 +127,14 @@ other, which does not suffice: part (3) of Stacks 0DLC needs the natural form at
 the objectwise form shows `H^i(L) = 0` for `i > 0`. -/
 def RelativeDerivedHomDualExistsNaturalCompatible : Prop :=
   ∀ (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y),
-    IsQuasiCompactSpace B S hS Y.1 → IsAbsolutelyQuasiSeparated B S hS hZ Y.1 →
+    IsQuasiCompactSpace B S hS Y.obj → IsAbsolutelyQuasiSeparated B S hS hZ Y.obj →
     IsProper B S hS f.hom →
     ∀ (hflat : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
       (K E : derivedModules B S hS X),
       IsPerfectRelativeToCanonical B S hS f hflat hfp.1 E →
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
-      ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent L ∧
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
+      ∃ L : derivedModules B S hS Y, (smallEtaleRingedSite B S hS Y.obj
+          Y.property).IsPseudoCoherent L ∧
         (∀ {X' Y' : AlgebraicSpaces B S hS} (g' : X' ⟶ X) (f' : X' ⟶ Y') (g : Y' ⟶ Y),
           IsPullback g' f' f g →
           Nonempty ((spaceDerivedPushforward B S hS f').obj
@@ -178,7 +184,7 @@ variable (B S hS) in
 /-- The morphisms of algebraic spaces which are fppf coverings on their own: flat, locally of
 finite presentation and surjective (Stacks 03Y8 for a one-member family). -/
 def fppfCoveringMorphisms : MorphismProperty (AlgebraicSpaces B S hS) :=
-  fun X _ f => IsFppfCovering B S hS (fun _ : Unit => X.1) (fun _ => f.hom)
+  fun X _ f => IsFppfCovering B S hS (fun _ : Unit => X.obj) (fun _ => f.hom)
 
 variable (B S hS) in
 /-- **The content of Stacks 0DL9** (Stacks 0DL9, not yet proved here), as a proposition: let
@@ -201,8 +207,8 @@ def DerivedHomHypercoveringDescent : Prop :=
   ∀ (A : SimplicialObject.Augmented (AlgebraicSpaces B S hS)),
     (fppfCoveringMorphisms B S hS).IsHypercovering A →
     ∀ K E : derivedModules B S hS A.right,
-      (smallEtaleRingedSite B S hS A.right.1 A.right.2).IsPseudoCoherent K →
-      (smallEtaleRingedSite B S hS A.right.1 A.right.2).IsPseudoCoherent E →
+      (smallEtaleRingedSite B S hS A.right.obj A.right.property).IsPseudoCoherent K →
+      (smallEtaleRingedSite B S hS A.right.obj A.right.property).IsPseudoCoherent E →
       (∀ (n : ℕ) (i : ℤ), i < 0 →
         Subsingleton (((smallEtaleDerivedPullbackData B S hS).pull
             (A.hom.app (Opposite.op (SimplexCategory.mk n)))).obj K ⟶
@@ -233,8 +239,8 @@ For a covering `{T_i ⟶ T}` the source applies Stacks 0DL9 to the Čech hyperco
 def RelativeDerivedHomIsSheafOfDescent : Prop :=
   DerivedHomHypercoveringDescent B S hS →
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (K E : derivedModules B S hS X),
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent K →
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E →
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent K →
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E →
     (∀ (V : Over Y) (i : ℤ), i < 0 →
       Subsingleton (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj K ⟶
         (((smallEtaleDerivedPullbackData B S hS).pull (overProjection f V)).obj E)⟦i⟧)) →
@@ -252,7 +258,8 @@ linear map `𝐀^{m₀}_V ⟶ 𝐀^{m₁}_V` with the zero section. -/
 def RelHomStructureRepresentableOfIsLE : Prop :=
   ∀ (V : BigFppfOver B S hS), IsAffine ((BigFppfOver.toScheme B S hS).obj V) →
     ∀ L : derivedModules B S hS ((schemeSpaceFunctor B S hS).obj V),
-      (smallEtaleRingedSite B S hS _ ((schemeSpaceFunctor B S hS).obj V).2).IsPseudoCoherent L →
+      (smallEtaleRingedSite B S hS _
+          ((schemeSpaceFunctor B S hS).obj V).property).IsPseudoCoherent L →
       L.IsLE 0 →
       IsAffineFinitePresentationAlgebraicSpaceOver ((schemeSpaceFunctor B S hS).obj V)
         ((smallEtaleDerivedPullbackData B S hS).relHomFunctor
@@ -326,9 +333,9 @@ theorem relativeDerivedHomRepresentableOfFibres_of_steps
   have hrep : yoneda.relativelyRepresentable pV.hom :=
     (Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
       (AlgebraicSpaces.isPullback_hom B S hS hsq).flip
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS Y.2 V.hom.hom)
-  have hKV : (smallEtaleRingedSite B S hS (overBaseChange f V').1
-      (overBaseChange f V').2).IsPseudoCoherent
+      (relativelyRepresentable_of_isAlgebraicSpace B S hS Y.property V.hom.hom)
+  have hKV : (smallEtaleRingedSite B S hS (overBaseChange f V').obj
+      (overBaseChange f V').property).IsPseudoCoherent
       (((smallEtaleDerivedPullbackData B S hS).pull pV).obj K) :=
     isPseudoCoherent_smallEtaleDerivedModulePullback_of_representable B S hS pV hrep K hK
   have hEV :=

@@ -183,7 +183,7 @@ theorem puncturedSpectrum_eq_preimage_of_ringEquiv {R S : Type u} [CommRing R] [
     Stacks.puncturedSpectrum S =
       Spec.map e.toCommRingCatIso.hom ⁻¹ᵁ Stacks.puncturedSpectrum R := by
   ext x
-  show (x ∉ ({IsLocalRing.closedPoint S} : Set (PrimeSpectrum S))) ↔
+  change (x ∉ ({IsLocalRing.closedPoint S} : Set (PrimeSpectrum S))) ↔
     (Spec.map e.toCommRingCatIso.hom x ∉
       ({IsLocalRing.closedPoint R} : Set (PrimeSpectrum R)))
   apply not_congr
@@ -262,7 +262,7 @@ the original cover. -/
 theorem hasPurity_quotientRing_of_essSurj_U₀ToU
     (hess : (finiteEtaleBaseChange S.U₀ToU).EssSurj) (hpurity : HasPurity S.A) :
     HasPurity S.quotientRing := by
-  show (finiteEtaleBaseChange (Stacks.puncturedSpectrum S.quotientRing).ι).EssSurj
+  change (finiteEtaleBaseChange (Stacks.puncturedSpectrum S.quotientRing).ι).EssSurj
   rw [← S.U₀Open_eq_puncturedSpectrumOpen]
   exact essSurj_finiteEtaleBaseChange_of_commSq S.U₀ToU_comp_immersion hpurity hess
 
@@ -342,7 +342,7 @@ theorem hasPurity_quotientRing_of_forall_exists_open_of_hasPurity_away
     (h : ∀ W₀ : FiniteEtaleOver S.U₀, ∃ (W : S.U.Opens)
       (hW : Set.range S.U₀ToU.base ⊆ Set.range W.ι.base),
       (∀ x : S.U, x ∉ W → ∃ (p : Ideal (Localization.Away S.f)) (_ : p.IsMaximal),
-          x.1.asIdeal = p.comap (algebraMap S.A (Localization.Away S.f))) ∧
+          x.val.asIdeal = p.comap (algebraMap S.A (Localization.Away S.f))) ∧
         (finiteEtaleBaseChange (IsOpenImmersion.lift W.ι S.U₀ToU hW)).essImage W₀)
     (hpurity : HasPurity S.A) :
     HasPurity S.quotientRing := by
@@ -350,9 +350,9 @@ theorem hasPurity_quotientRing_of_forall_exists_open_of_hasPurity_away
   obtain ⟨W, hW, hpts, hW₀⟩ := h W₀
   refine ⟨W, hW, fun x hx => ?_, hW₀⟩
   obtain ⟨p, hpmax, hpc⟩ := hpts x hx
-  have : (x.1 : PrimeSpectrum S.A).asIdeal.IsPrime := x.1.isPrime
-  exact hasPurity_stalk_puncturedSpectrum x.1 x.2
-    (hasPurity_atPrime_of_eq_comap S.f p x.1.asIdeal hpc (haway p))
+  have : (x.val : PrimeSpectrum S.A).asIdeal.IsPrime := x.val.isPrime
+  exact hasPurity_stalk_puncturedSpectrum x.val x.property
+    (hasPurity_atPrime_of_eq_comap S.f p x.val.asIdeal hpc (haway p))
 
 end LocalLefschetzSituation
 

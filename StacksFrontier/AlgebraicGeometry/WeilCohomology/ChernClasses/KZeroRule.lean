@@ -298,7 +298,7 @@ theorem pull_coeff_chernSeriesOfModule (X X' : C) (f : X' ⟶ X) (E : (S.obj X).
       (Scheme.Modules.pullbackCongr (S.map_comp g f).symm).app E
   have hm2 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback (S.map (g ≫ f))).obj E) m :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso hiso hm
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} hiso hm
   rw [← RingHom.comp_apply, ← 𝔖.pull_comp g f,
     𝔖.pull_coeff_chernSeriesOfModule_of_rank X E hE n Z (g ≫ f) m hm2,
     𝔖.pull_coeff_chernSeriesOfModule_of_rank X' _ hE' n Z g m hm,

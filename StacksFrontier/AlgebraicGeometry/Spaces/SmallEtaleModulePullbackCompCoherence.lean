@@ -49,22 +49,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Restricting sections along `ψ` and then along `φ` is restricting along `ψ ≫ φ`; this is
 functoriality of the underlying presheaf of abelian groups. -/
 theorem compCoherence_val_map_comp_apply {W : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS W.1 W.2) {V₁ V₂ V₃ : SmallEtale B S hS W.1} (φ : V₂ ⟶ V₃)
+    (M : Modules.{u, u} B S hS W.obj W.property) {V₁ V₂ V₃ : SmallEtale B S hS W.obj} (φ : V₂ ⟶ V₃)
     (ψ : V₁ ⟶ V₂) (x : M.val.obj (op V₃)) :
     M.val.map ψ.op (M.val.map φ.op x) = M.val.map (ψ ≫ φ).op x :=
   (CategoryTheory.congr_fun (M.val.presheaf.map_comp φ.op ψ.op) x).symm
 
 /-- The underlying sheaf of sets of a module restricts sections the way the module does. -/
 theorem moduleSetSheaf_obj_map_apply {W : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS W.1 W.2) {V V' : SmallEtale B S hS W.1} (k : V' ⟶ V)
+    (M : Modules.{u, u} B S hS W.obj W.property) {V V' : SmallEtale B S hS W.obj} (k : V' ⟶ V)
     (x : M.val.obj (op V)) :
     (moduleSetSheaf B S hS W M).obj.map k.op x = M.val.map k.op x := rfl
 
 /-- Restricting a section of an étale restriction is restricting along the postcomposed chart
 morphism. -/
 theorem etaleRestriction_val_map_apply {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Y.1 Y.2)
-    {U U' : SmallEtale B S hS X.1} (k : U' ⟶ U)
+    (hf : IsEtale B S hS f.hom) (M : Modules.{u, u} B S hS Y.obj Y.property)
+    {U U' : SmallEtale B S hS X.obj} (k : U' ⟶ U)
     (m : ((etaleModulePullback.{u, u} B S hS f hf).obj M).val.obj (op U)) :
     ((etaleModulePullback.{u, u} B S hS f hf).obj M).val.map k.op m =
       M.val.map ((smallEtalePostcomp B S hS f hf).map k).op m := rfl
@@ -76,8 +76,8 @@ the underlying sheaf of sets.  Stated at a variable module: the two sides reconc
 of a direct image of modules with those of the direct image of the underlying sheaf of sets, and
 that reconciliation is affordable here and not at the concrete iterated restrictions below. -/
 theorem chartModProj_eq_chartSetProj {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj)
     (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f hrep N V z =
       chartSetProj B S hS f hrep (moduleSetSheaf B S hS X N) V z := rfl
@@ -97,8 +97,8 @@ the concrete composite of
 about the comparison of Stacks 03LU and about the comparison of Stacks 03G2, part (3), the same
 reconciliation exhausts the heartbeat budget. -/
 theorem chartModProj_eq_of_chartSetProj_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1)
+    (hrep : yoneda.relativelyRepresentable f.hom) (N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj)
     {z z' : ((modulePushforward B S hS f).obj N).val.obj (op V)}
     {r : N.val.obj (op ((smallBaseChange B S hS f hrep).obj V))} (hz : z = z')
     (hr : chartSetProj B S hS f hrep (moduleSetSheaf B S hS X N) V z' = r) :
@@ -110,7 +110,7 @@ theorem chartModProj_eq_of_chartSetProj_eq {X Y : AlgebraicSpaces B S hS} (f : X
 projection**, with the projection read on module sections. -/
 theorem chartModProj_etaleModulePullbackAdjunction_unit {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (hrep : yoneda.relativelyRepresentable f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS Y.1)
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS Y.obj)
     (x : M.val.obj (op V)) :
     chartModProj B S hS f hrep ((etaleModulePullback.{u, u} B S hS f hf).obj M) V
         (((etaleModulePullbackAdjunction B S hS f hf).unit.app M).val.app (op V) x) =
@@ -128,13 +128,13 @@ variable {A C D : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C)
     (hrephg : yoneda.relativelyRepresentable (h ≫ g).hom)
 
 /-- Postcomposition of charts composes strictly, read on a morphism of charts. -/
-theorem smallEtalePostcomp_map_comp {U U' : SmallEtale B S hS D.1} (k : U' ⟶ U) :
+theorem smallEtalePostcomp_map_comp {U U' : SmallEtale B S hS D.obj} (k : U' ⟶ U) :
     (smallEtalePostcomp B S hS g hg).map ((smallEtalePostcomp B S hS h hh).map k) =
       (smallEtalePostcomp B S hS (h ≫ g) hhg).map k := rfl
 
 /-- The direct image of modules along `h` of a variable module, read as the direct image of
 sheaves of sets of its underlying sheaf.  Stated at a variable module. -/
-theorem moduleSetSheaf_modulePushforward_eq (N : Modules.{u, u} B S hS D.1 D.2) :
+theorem moduleSetSheaf_modulePushforward_eq (N : Modules.{u, u} B S hS D.obj D.property) :
     moduleSetSheaf B S hS A ((modulePushforward B S hS h).obj N) =
       (smallEtaleDirectImage B S hS h).obj (moduleSetSheaf B S hS D N) := rfl
 
@@ -150,7 +150,7 @@ declaration exceeds the heartbeat budget. -/
 /-- The set-level computation `AlgebraicGeometry.Space.chartSetProj_smallToposMorphismTypeU_comp`
 at the underlying sheaf of sets of a variable module. -/
 theorem chartSetProj_smallToposMorphismTypeU_comp_moduleSetSheaf
-    (N : Modules.{u, u} B S hS D.1 D.2) (V : SmallEtale B S hS C.1)
+    (N : Modules.{u, u} B S hS D.obj D.property) (V : SmallEtale B S hS C.obj)
     (w : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     chartSetProj B S hS (h ≫ g) hrephg (moduleSetSheaf B S hS D N) V
         (((smallToposMorphismTypeU_comp B S hS h g).hom.app
@@ -166,8 +166,8 @@ theorem chartSetProj_smallToposMorphismTypeU_comp_moduleSetSheaf
 
 /-- The iterated set-level chart projection of the underlying sheaf of sets of a variable module
 is the iterated chart projection of the module. -/
-theorem chartSetProj_iterated_eq_chartModProj (N : Modules.{u, u} B S hS D.1 D.2)
-    (V : SmallEtale B S hS C.1)
+theorem chartSetProj_iterated_eq_chartModProj (N : Modules.{u, u} B S hS D.obj D.property)
+    (V : SmallEtale B S hS C.obj)
     (w : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     (moduleSetSheaf B S hS D N).obj.map
           (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V).op
@@ -182,7 +182,7 @@ theorem chartSetProj_iterated_eq_chartModProj (N : Modules.{u, u} B S hS D.1 D.2
 /-- The two previous steps composed: the set-level chart projection of the comparison of
 Stacks 03G2, part (3), is the iterated chart projection of modules. -/
 theorem chartSetProj_smallToposMorphismTypeU_comp_chartModProj
-    (N : Modules.{u, u} B S hS D.1 D.2) (V : SmallEtale B S hS C.1)
+    (N : Modules.{u, u} B S hS D.obj D.property) (V : SmallEtale B S hS C.obj)
     (w : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     chartSetProj B S hS (h ≫ g) hrephg (moduleSetSheaf B S hS D N) V
         (((smallToposMorphismTypeU_comp B S hS h g).hom.app
@@ -197,7 +197,7 @@ theorem chartSetProj_smallToposMorphismTypeU_comp_chartModProj
 /-- The bridge of the two chart projections, at the section the comparison of Stacks 03LU
 produces. -/
 theorem chartModProj_eq_chartSetProj_modulePushforwardCompIso
-    (N : Modules.{u, u} B S hS D.1 D.2) (V : SmallEtale B S hS C.1)
+    (N : Modules.{u, u} B S hS D.obj D.property) (V : SmallEtale B S hS C.obj)
     (w : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     chartModProj B S hS (h ≫ g) hrephg N V
         (((modulePushforwardCompIso B S hS h g).hom.app N).val.app (op V) w) =
@@ -222,8 +222,8 @@ site of the sheaf of modules, which is that definition unfolded.  Both spellings
 implicit arguments of every section occurring here, and identifying them exhausts the heartbeat
 budget; inferred from the type of `w`, the lemma arrives in the spelling this statement
 uses. -/
-theorem chartModProj_modulePushforwardCompIso (N : Modules.{u, u} B S hS D.1 D.2)
-    (V : SmallEtale B S hS C.1)
+theorem chartModProj_modulePushforwardCompIso (N : Modules.{u, u} B S hS D.obj D.property)
+    (V : SmallEtale B S hS C.obj)
     (w : ((modulePushforward B S hS h ⋙ modulePushforward B S hS g).obj N).val.obj (op V)) :
     chartModProj B S hS (h ≫ g) hrephg N V
         (((modulePushforwardCompIso B S hS h g).hom.app N).val.app (op V) w) =
@@ -238,8 +238,8 @@ theorem chartModProj_modulePushforwardCompIso (N : Modules.{u, u} B S hS D.1 D.2
 
 /-- The chart projection of the strict composition comparison of étale restrictions: it is the
 identity on sections, so the projection only retypes the chart module. -/
-theorem chartModProj_etaleModulePullbackComp (M : Modules.{u, u} B S hS C.1 C.2)
-    (V : SmallEtale B S hS C.1)
+theorem chartModProj_etaleModulePullbackComp (M : Modules.{u, u} B S hS C.obj C.property)
+    (V : SmallEtale B S hS C.obj)
     (z : ((modulePushforward B S hS (h ≫ g)).obj
       ((etaleModulePullback.{u, u} B S hS h hh).obj
         ((etaleModulePullback.{u, u} B S hS g hg).obj M))).val.obj (op V)) :

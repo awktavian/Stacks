@@ -322,7 +322,7 @@ public theorem val_eq_linearFunctionalPoint
     (linearFunctionalPoint_isClosed k _ _ (eval_ne_zero k V hg)) ?_
   rw [← span_range_ι_ker_eq k (Module.Dual k (V →ₗ[k] V)) _ (eval_ne_zero k V hg), Ideal.span_le]
   rintro _ ⟨w, rfl⟩
-  exact (hdeg (w : Module.Dual k (V →ₗ[k] V))).mpr (LinearMap.mem_ker.mp w.2)
+  exact (hdeg (w : Module.Dual k (V →ₗ[k] V))).mpr (LinearMap.mem_ker.mp w.property)
 
 /-- **The invertible locus is the non-vanishing locus of the determinant.** A closed point of
 `𝐏` lies in `G` exactly when any endomorphism representing it has nonzero determinant. -/
@@ -367,7 +367,7 @@ public theorem coe_mem_invertibleLocus_iff
     (p : projectiveSpaceOfModule k (Module.Dual k (V →ₗ[k] V))) ∈ invertibleLocus k V ↔
       ∃ q : InvertibleEndomorphismClasses k V, dualEndClosedPointsEquiv k V p = q.val := by
   set r := (dualEndClosedPointsEquiv k V p).rep with hr
-  have hrne : r ≠ 0 := Projectivization.rep_nonzero _
+  have hrne : r ≠ 0 := Projectivization.rep_ne_zero _
   have hpr : dualEndClosedPointsEquiv k V p = Projectivization.mk k r hrne :=
     (Projectivization.mk_rep _).symm
   rw [coe_mem_invertibleLocus_iff_det_ne_zero k V p r hrne hpr,

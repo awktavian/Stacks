@@ -90,20 +90,20 @@ generalization of `η`. Then at a geometric point `ȳ` over `η`
 
 `length_ȳ(g_*G) = ∑_{z ∈ g⁻¹(η)} length_z(G) · [κ(z) : κ(η)]`. -/
 theorem geometricLength_modulePushforward_toNat_eq_finsum {Z Y : AlgebraicSpaces B S hS}
-    (hZdec : IsDecentSpace B S hS Z.1) (hYdec : IsDecentSpace B S hS Y.1)
-    (hYLN : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (hZdec : IsDecentSpace B S hS Z.obj) (hYdec : IsDecentSpace B S hS Y.obj)
+    (hYLN : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (g : Z ⟶ Y) (hg : IsProper B S hS g.hom)
-    (G : Modules.{u, u} B S hS Z.1 Z.2) [IsCoherent B S hS Z.1 Z.2 G]
-    (η : points B S hS Y.1)
-    (hfin : {z : points B S hS Z.1 | pointsMap B S hS Z.1 g.hom z = η}.Finite)
-    (hmax : ∀ z ∈ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj G),
-      η ∈ closure {pointsMap B S hS Z.1 g.hom z} → pointsMap B S hS Z.1 g.hom z = η)
-    (ybar : GeometricPoint B S hS Y.1) (hybar : ybar.LiesOver η)
-    (γ : points B S hS Z.1 → GeometricPoint B S hS Z.1) (hγ : ∀ z, (γ z).LiesOver z) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) [IsCoherent B S hS Z.obj Z.property G]
+    (η : points B S hS Y.obj)
+    (hfin : {z : points B S hS Z.obj | pointsMap B S hS Z.obj g.hom z = η}.Finite)
+    (hmax : ∀ z ∈ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj G),
+      η ∈ closure {pointsMap B S hS Z.obj g.hom z} → pointsMap B S hS Z.obj g.hom z = η)
+    (ybar : GeometricPoint B S hS Y.obj) (hybar : ybar.LiesOver η)
+    (γ : points B S hS Z.obj → GeometricPoint B S hS Z.obj) (hγ : ∀ z, (γ z).LiesOver z) :
     (geometricLength B S hS Y ybar ((modulePushforward B S hS g).obj G)).toNat =
-      ∑ᶠ z ∈ {z : points B S hS Z.1 | pointsMap B S hS Z.1 g.hom z = η},
+      ∑ᶠ z ∈ {z : points B S hS Z.obj | pointsMap B S hS Z.obj g.hom z = η},
         (geometricLength B S hS Z (γ z) G).toNat *
-          residueFieldDegreeAt B S hS Y.2 hZdec hYdec g.hom z := by
+          residueFieldDegreeAt B S hS Y.property hZdec hYdec g.hom z := by
   classical
   obtain ⟨d, e, hd, hVaff, hUaff, hfinite, he, huniq, hmono⟩ :=
     exists_finite_affine_chartDiagram B S hS hZdec hYdec g hg η hfin
@@ -113,14 +113,14 @@ theorem geometricLength_modulePushforward_toNat_eq_finsum {Z Y : AlgebraicSpaces
       (isQuasiSeparated_of_isSeparated B S hS hg.1) G inferInstance
   -- the rings and the module
   set r := (BigFppfOver.toScheme B S hS).map d.g with hr
-  let A := chartRing B S hS Y.1 Y.2 d.V
-  let Bₗ := chartRing B S hS Z.1 Z.2 d.U
+  let A := chartRing B S hS Y.obj Y.property d.V
+  let Bₗ := chartRing B S hS Z.obj Z.property d.U
   let φ : A →+* Bₗ := (chartDiagramPullback B S hS g d).hom
   let : Algebra A Bₗ := φ.toAlgebra
   let N := G.val.obj (op d.U)
   let : Module A N := Module.compHom N φ
   have : IsScalarTower A Bₗ N := ⟨fun a b n => mul_smul (φ a) b n⟩
-  set p := chartPrimeAt B S hS Y.2 d.V e with hp
+  set p := chartPrimeAt B S hS Y.property d.V e with hp
   -- step 1: the length at ybar is the length of the localized sections over the chart
   have h1 := geometricLength_eq_length_localizedModule_chartPrimeAt B S hS Y
     ((modulePushforward B S hS g).obj G) ybar d.V hVaff e (he.trans hybar.symm)
@@ -142,38 +142,39 @@ theorem geometricLength_modulePushforward_toNat_eq_finsum {Z Y : AlgebraicSpaces
   have : IsAffine (chartScheme d.V) := hVaff
   have : IsAffine (chartScheme d.U) := hUaff
   have : Module.Finite A Bₗ := (Scheme.Hom.finite_appTop r : φ.Finite)
-  have : IsNoetherianRing A := isNoetherianRing_chartRing_of_isAffine (hX := Y.2) hYLN hVaff
+  have : IsNoetherianRing A := isNoetherianRing_chartRing_of_isAffine (hX := Y.property) hYLN hVaff
   have : Module.Finite Bₗ N :=
-    moduleFinite_sections_of_isCoherent B S hS Z.1 Z.2 G inferInstance hUaff
-  have hcomap : ∀ x, (chartPrimeAt B S hS Z.2 d.U x).comap (algebraMap A Bₗ) =
-      chartPrimeAt B S hS Y.2 d.V (r.base x) := fun x => comap_chartPrimeAt B S hS g d x
+    moduleFinite_sections_of_isCoherent B S hS Z.obj Z.property G inferInstance hUaff
+  have hcomap : ∀ x, (chartPrimeAt B S hS Z.property d.U x).comap (algebraMap A Bₗ) =
+      chartPrimeAt B S hS Y.property d.V (r.base x) := fun x => comap_chartPrimeAt B S hS g d x
   have hfibre : ∀ x, r.base x = e →
-      (chartPrimeAt B S hS Z.2 d.U x).comap (algebraMap A Bₗ) = p := fun x hx => by
+      (chartPrimeAt B S hS Z.property d.U x).comap (algebraMap A Bₗ) = p := fun x hx => by
     rw [hcomap x, hx]
-  have hbijU := bijective_chartPrimeAt B S hS Z.2 d.U hUaff
-  have hbijV := bijective_chartPrimeAt B S hS Y.2 d.V hVaff
+  have hbijU := bijective_chartPrimeAt B S hS Z.property d.U hUaff
+  have hbijV := bijective_chartPrimeAt B S hS Y.property d.V hVaff
   have hsupp : ∀ Q : PrimeSpectrum Bₗ, Q ∈ Module.support Bₗ N →
       Q.asIdeal.comap (algebraMap A Bₗ) ≤ p → Q.asIdeal.comap (algebraMap A Bₗ) = p := by
     intro Q hQs hQle
     obtain ⟨x, rfl⟩ := hbijU.2 Q
-    set z := chartSchemeToPoints B S hS Z.1 d.U x with hz
+    set z := chartSchemeToPoints B S hS Z.obj d.U x with hz
     have hlen := geometricLength_eq_length_localizedModule_chartPrimeAt B S hS Z G (γ z) d.U hUaff
       x (hγ z).symm
-    have hnt : Nontrivial (LocalizedModule (chartPrimeAt B S hS Z.2 d.U x).primeCompl N) :=
+    have hnt : Nontrivial (LocalizedModule (chartPrimeAt B S hS Z.property d.U x).primeCompl N) :=
       Module.mem_support_iff.mp hQs
     have hne : geometricLength B S hS Z (γ z) G ≠ 0 := by
       rw [hlen]
       intro h0
       exact not_subsingleton _ (Module.length_eq_zero_iff.mp h0)
-    have hzS : z ∈ supportOfSheaf B S hS Z.1 ((SheafOfModules.toSheaf _).obj G) := by
+    have hzS : z ∈ supportOfSheaf B S hS Z.obj ((SheafOfModules.toSheaf _).obj G) := by
       refine (mem_supportOfSheaf_iff_nontrivial_geometricModuleStalk_of_liesOver B S hS Z G
         (γ z) z (hγ z)).mpr ?_
       by_contra hc
       exact hne (Module.length_eq_zero_iff.mpr (not_nontrivial_iff_subsingleton.mp hc))
-    change (chartPrimeAt B S hS Z.2 d.U x).comap (algebraMap A Bₗ) ≤ p at hQle
+    change (chartPrimeAt B S hS Z.property d.U x).comap (algebraMap A Bₗ) ≤ p at hQle
     rw [hcomap x] at hQle
-    have hsp : r.base x ⤳ e := (chartPrimeAt_le_chartPrime_iff B S hS Y.2 d.V hVaff _ _).mp hQle
-    have hsp' : pointsMap B S hS Z.1 g.hom z ⤳ η := by
+    have hsp : r.base x ⤳ e := (chartPrimeAt_le_chartPrime_iff B S hS Y.property d.V hVaff _
+        _).mp hQle
+    have hsp' : pointsMap B S hS Z.obj g.hom z ⤳ η := by
       have := hsp.map (continuous_chartSchemeToPoints B S hS d.V)
       rwa [he, chartSchemeToPoints_map_chartDiagram B S hS d x] at this
     have hgz := hmax z hzS (specializes_iff_mem_closure.mp hsp')
@@ -183,9 +184,9 @@ theorem geometricLength_modulePushforward_toNat_eq_finsum {Z Y : AlgebraicSpaces
   have htop := Stacks.Length.length_localizedModule_ne_top_of_fibre p N hsupp
   -- step 4: primes of `Γ(U)` over `p` are the points of `U` over `e`
   set sU := {x : chartScheme d.U | r.base x = e} with hsU
-  set fib := {z : points B S hS Z.1 | pointsMap B S hS Z.1 g.hom z = η} with hfib
+  set fib := {z : points B S hS Z.obj | pointsMap B S hS Z.obj g.hom z = η} with hfib
   let Qof : chartScheme d.U → PrimeSpectrum Bₗ := fun x =>
-    ⟨chartPrimeAt B S hS Z.2 d.U x, inferInstance⟩
+    ⟨chartPrimeAt B S hS Z.property d.U x, inferInstance⟩
   let T : PrimeSpectrum Bₗ → ℕ∞ := fun Q =>
     (Stacks.Length.primeResidueDegree (algebraMap A Bₗ) p Q.asIdeal : ℕ∞) *
       Module.length (Localization.AtPrime Q.asIdeal) (LocalizedModule Q.asIdeal.primeCompl N)
@@ -198,21 +199,21 @@ theorem geometricLength_modulePushforward_toNat_eq_finsum {Z Y : AlgebraicSpaces
       refine ⟨x, ?_, rfl⟩
       exact hbijV.1 (PrimeSpectrum.ext ((hcomap x).symm.trans hQ))
   -- step 5: points of `U` over `e` are the points of the fibre of `g` over `η`
-  let degZ : points B S hS Z.1 → ℕ := fun z =>
-    let := (residueFieldHom B S hS Z.1 Y.1 Y.2 hZdec hYdec g.hom z).toAlgebra
-    Module.finrank (residueField B S hS Y.1 hYdec (pointsMap B S hS Z.1 g.hom z))
-      (residueField B S hS Z.1 hZdec z)
+  let degZ : points B S hS Z.obj → ℕ := fun z =>
+    let := (residueFieldHom B S hS Z.obj Y.obj Y.property hZdec hYdec g.hom z).toAlgebra
+    Module.finrank (residueField B S hS Y.obj hYdec (pointsMap B S hS Z.obj g.hom z))
+      (residueField B S hS Z.obj hZdec z)
   have h5 : ∑ᶠ x ∈ sU, T (Qof x) =
       ∑ᶠ z ∈ fib, (degZ z : ℕ∞) * geometricLength B S hS Z (γ z) G := by
-    refine finsum_mem_eq_of_bijOn (chartSchemeToPoints B S hS Z.1 d.U)
-      (bijOn_chartSchemeToPoints_fibre B S hS hZdec hYdec g d hd η e he huniq hmono)
+    refine finsum_mem_eq_of_bijOn (chartSchemeToPoints B S hS Z.obj d.U)
+      (bijOn_chartSchemeToPoints_fibre B S hS g d hd η e he huniq hmono)
       (fun x hx => ?_)
     have hdeg := primeResidueDegree_chartPrime_eq_finrank B S hS hZdec hYdec g d hd η e he huniq
       hmono x hx
     have hlen := geometricLength_eq_length_localizedModule_chartPrimeAt B S hS Z G
-      (γ (chartSchemeToPoints B S hS Z.1 d.U x)) d.U hUaff x (hγ _).symm
-    show (Stacks.Length.primeResidueDegree (chartDiagramPullback B S hS g d).hom
-        (chartPrimeAt B S hS Y.2 d.V e) (chartPrimeAt B S hS Z.2 d.U x) : ℕ∞) * _ = _
+      (γ (chartSchemeToPoints B S hS Z.obj d.U x)) d.U hUaff x (hγ _).symm
+    change (Stacks.Length.primeResidueDegree (chartDiagramPullback B S hS g d).hom
+        (chartPrimeAt B S hS Y.property d.V e) (chartPrimeAt B S hS Z.property d.U x) : ℕ∞) * _ = _
     rw [hdeg, hlen]
   have hmain : geometricLength B S hS Y ybar ((modulePushforward B S hS g).obj G) =
       ∑ᶠ z ∈ fib, (degZ z : ℕ∞) * geometricLength B S hS Z (γ z) G := by

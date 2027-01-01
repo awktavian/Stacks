@@ -113,7 +113,7 @@ private theorem uliftYonedaEquiv_inclIso_inv_comp_map {Z U : FormalCoproduct.{ma
     simp only [Functor.comp_obj, Over.forget_obj, Functor.comp_map, Over.forget_map,
       uliftYoneda_map_app, TypeCat.hom_ofHom, yoneda_obj_obj, TypeCat.Fun.coe_mk,
       Category.id_comp, uliftYoneda_obj_map, Quiver.Hom.unop_op, E, f, xZ, xB]
-    exact ULift.ext _ _ (Category.comp_id _).symm
+    exact ULift.ext (Category.comp_id _).symm
   have hsectionRight :
       (ConcreteCategory.hom ((E.map f ≫ eB.inv ≫ τ).app (Opposite.op (Z.obj p).left))) xZ =
         (ConcreteCategory.hom ((eB.inv ≫ τ).app (Opposite.op (Z.obj p).left)))
@@ -192,12 +192,12 @@ private theorem isCoveringOver_sigmaPresievesHom (J : Pretopology C)
   let Z := sigmaPresieves U R
   let v := sigmaPresievesHom U R
   change Presieve.ofArrows
-    (fun j : {p : Z.I // v.f p = i} => (Z.obj j.1).left)
-    (fun j => (v.φ j.1).left ≫ eqToHom (congrArg (fun k => (U.obj k).left) j.2)) ∈
+    (fun j : {p : Z.I // v.f p = i} => (Z.obj j.val).left)
+    (fun j => (v.φ j.val).left ≫ eqToHom (congrArg (fun k => (U.obj k).left) j.property)) ∈
       J (U.obj i).left
   have hEq : Presieve.ofArrows
-      (fun j : {p : Z.I // v.f p = i} => (Z.obj j.1).left)
-      (fun j => (v.φ j.1).left ≫ eqToHom (congrArg (fun k => (U.obj k).left) j.2)) =
+      (fun j : {p : Z.I // v.f p = i} => (Z.obj j.val).left)
+      (fun j => (v.φ j.val).left ≫ eqToHom (congrArg (fun k => (U.obj k).left) j.property)) =
       R i := by
     apply le_antisymm
     · intro Y f hf

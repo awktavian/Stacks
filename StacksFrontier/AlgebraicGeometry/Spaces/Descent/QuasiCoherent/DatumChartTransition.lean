@@ -129,8 +129,8 @@ variable {C₀ D₀ : AlgebraicSpaces B S hS}
 
 /-- Equal isomorphisms of `𝒪_Y`-modules agree on every local section.  Stated on variables, so
 that the two isomorphisms never have to be matched against a concrete term. -/
-theorem iso_hom_val_app_congr {P Q : Modules.{u, u} B S hS D₀.1 D₀.2} {e e' : P ≅ Q}
-    (h : e = e') (U : SmallEtale B S hS D₀.1) (m : P.val.obj (.op U)) :
+theorem iso_hom_val_app_congr {P Q : Modules.{u, u} B S hS D₀.obj D₀.property} {e e' : P ≅ Q}
+    (h : e = e') (U : SmallEtale B S hS D₀.obj) (m : P.val.obj (.op U)) :
     e.hom.val.app (.op U) m = e'.hom.val.app (.op U) m := by rw [h]
 
 /-- **Reading a section of an étale restriction back as a section of the inverse image commutes
@@ -138,7 +138,7 @@ with restriction along a morphism of charts.**  This is
 `AlgebraicGeometry.Space.QuasiCoherentDescent.etaleSect_restrict` in the inverse direction, which
 is the direction needed to read the *source* of a morphism out of an inverse image. -/
 theorem etaleSectInv_restrict (g : D₀ ⟶ C₀) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C₀.1 C₀.2) {U U' : SmallEtale B S hS D₀.1} (c : U' ⟶ U)
+    (M : Modules.{u, u} B S hS C₀.obj C₀.property) {U U' : SmallEtale B S hS D₀.obj} (c : U' ⟶ U)
     (s : ((etaleModulePullback.{u, u} B S hS g hg).obj M).val.obj (.op U)) :
     etaleSectInv B S hS g hg M U'
         (M.val.map ((smallEtalePostcomp B S hS g hg).map c).op s) =
@@ -155,9 +155,9 @@ theorem etaleSectInv_restrict (g : D₀ ⟶ C₀) (hg : IsEtale B S hS g.hom)
 morphism of charts.**  Stated on variables: the morphism, the two modules and the two charts are
 all opaque, so a use is substitution. -/
 theorem etaleSect_hom_restrict (w : D₀ ⟶ C₀) (hw : IsEtale B S hS w.hom)
-    {P : Modules.{u, u} B S hS D₀.1 D₀.2} {N : Modules.{u, u} B S hS C₀.1 C₀.2}
+    {P : Modules.{u, u} B S hS D₀.obj D₀.property} {N : Modules.{u, u} B S hS C₀.obj C₀.property}
     (ψ : P ⟶ (modulePullback B S hS w).obj N)
-    {U U' : SmallEtale B S hS D₀.1} (c : U' ⟶ U) (m : P.val.obj (.op U)) :
+    {U U' : SmallEtale B S hS D₀.obj} (c : U' ⟶ U) (m : P.val.obj (.op U)) :
     etaleSect B S hS w hw N U' (ψ.val.app (.op U') (P.val.map c.op m)) =
       N.val.map ((smallEtalePostcomp B S hS w hw).map c).op
         (etaleSect B S hS w hw N U (ψ.val.app (.op U) m)) :=
@@ -169,8 +169,8 @@ composite.**  Stated on variables, so that the middle module never has to be mat
 concrete term; this is the step through which the cocycle condition of a descent datum is meant
 to reach the sections. -/
 theorem etaleSect_comp_apply (w : D₀ ⟶ C₀) (hw : IsEtale B S hS w.hom)
-    {P Q : Modules.{u, u} B S hS D₀.1 D₀.2} {N : Modules.{u, u} B S hS C₀.1 C₀.2}
-    (α : P ⟶ Q) (β : Q ⟶ (modulePullback B S hS w).obj N) (U : SmallEtale B S hS D₀.1)
+    {P Q : Modules.{u, u} B S hS D₀.obj D₀.property} {N : Modules.{u, u} B S hS C₀.obj C₀.property}
+    (α : P ⟶ Q) (β : Q ⟶ (modulePullback B S hS w).obj N) (U : SmallEtale B S hS D₀.obj)
     (m : P.val.obj (.op U)) :
     etaleSect B S hS w hw N U (β.val.app (.op U) (α.val.app (.op U) m)) =
       etaleSect B S hS w hw N U ((α ≫ β).val.app (.op U) m) :=
@@ -198,7 +198,7 @@ def transitionSectRaw (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S hS
     (v : T ⟶ pair B S hS Yi f i j) (vi : T ⟶ Yi i) (vj : T ⟶ Yi j)
     (hvj : IsEtale B S hS vj.hom)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (m : ((modulePullback B S hS vi).obj (D.F i)).val.obj (.op U)) :
     (D.F j).val.obj (.op ((smallEtalePostcomp B S hS vj hvj).obj U)) :=
   etaleSect B S hS vj hvj (D.F j) U
@@ -213,7 +213,7 @@ def transitionSect (D : DescentDatum B S hS Yi f) {T : AlgebraicSpaces B S hS} (
     (v : T ⟶ pair B S hS Yi f i j) (vi : T ⟶ Yi i) (vj : T ⟶ Yi j)
     (hvi : IsEtale B S hS vi.hom) (hvj : IsEtale B S hS vj.hom)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS vi hvi).obj U))) :
     (D.F j).val.obj (.op ((smallEtalePostcomp B S hS vj hvj).obj U)) :=
   transitionSectRaw B S hS Yi f D i j v vi vj hvj hi hj U

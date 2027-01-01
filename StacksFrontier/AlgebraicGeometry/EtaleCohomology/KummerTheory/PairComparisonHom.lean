@@ -113,20 +113,20 @@ public theorem basePairTriv_tensor (P Q : TrivializedPower S n) :
     letI := basePairSheaf_isInvertible B S hS τ n P
     letI := basePairSheaf_isInvertible B S hS τ n Q
     letI : IsInvertible (BigFppfOver.baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
         ((BigFppfOver.baseAssociatedModule B S hS τ).obj
           ((((Stacks.SheafOfModules.Tensor.sheafTensor
             ⟨S.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ S.presheaf
               (forget₂ CommRingCat RingCat) (ringSheafCond S)⟩).obj P.sheaf).obj Q.sheaf))) :=
       basePairSheaf_isInvertible B S hS τ n (tensorPair S n P Q)
     letI : IsInvertible (BigFppfOver.baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
         (tensorSheafOfModules (BigFppfOver.baseRingedSite B S hS τ)
           ((BigFppfOver.baseAssociatedModule B S hS τ).obj P.sheaf)
           ((BigFppfOver.baseAssociatedModule B S hS τ).obj Q.sheaf)) :=
       Stacks.SheafOfModules.isInvertible_tensorSheaf
         (BigFppfOver.baseRingedSite B S hS τ).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+        (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
         (basePairSheaf B S hS τ n P) (basePairSheaf B S hS τ n Q)
     powerMap (BigFppfOver.baseRingedSite B S hS τ)
           (BigFppfOver.baseAssociatedModuleTensorIso' B S hS τ P.sheaf Q.sheaf) n ≪≫
@@ -179,7 +179,8 @@ public theorem basePairClass_tensor (hroot : LocalRoots (BigFppfOver.baseRingedS
             (basePairSheaf B S hS τ n P) (basePairSheaf B S hS τ n Q))
           (Stacks.SheafOfModules.isInvertible_tensorSheaf
             (BigFppfOver.baseRingedSite B S hS τ).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (BigFppfOver.baseRingedSite B S hS τ).O).property
             (basePairSheaf B S hS τ n P) (basePairSheaf B S hS τ n Q))
           (tensorTriv (BigFppfOver.baseRingedSite B S hS τ) (basePairSheaf B S hS τ n P)
             (basePairSheaf B S hS τ n Q) n (basePairTriv B S hS τ n P)
@@ -193,7 +194,7 @@ public theorem basePairClass_tensor (hroot : LocalRoots (BigFppfOver.baseRingedS
     (basePairSheaf_isInvertible B S hS τ n (tensorPair S n P Q))
     (Stacks.SheafOfModules.isInvertible_tensorSheaf
       (BigFppfOver.baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
       (basePairSheaf B S hS τ n P) (basePairSheaf B S hS τ n Q))
     (basePairTriv B S hS τ n (tensorPair S n P Q))
     (tensorTriv (BigFppfOver.baseRingedSite B S hS τ) (basePairSheaf B S hS τ n P)

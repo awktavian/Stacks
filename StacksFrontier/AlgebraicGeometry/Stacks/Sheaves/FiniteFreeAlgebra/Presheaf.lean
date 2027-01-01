@@ -76,7 +76,7 @@ structure Presheaf (B : BigFppfSite.{u}) (d : ℕ) [NeZero d] where
   functor : B.Schemesᵒᵖ ⥤ Grpd.{u, u}
   /-- Objects over `T` are free algebra structures over the global sections of `T`. -/
   objectEquiv (T : B.Schemesᵒᵖ) :
-    (functor.obj T : Type u) ≃ FiniteFreeAlgebra Γ(T.unop.1, ⊤) d
+    (functor.obj T : Type u) ≃ FiniteFreeAlgebra Γ(T.unop.obj, ⊤) d
   /-- Arrows are precisely algebra isomorphisms in the chosen standard bases. -/
   arrowEquiv (T : B.Schemesᵒᵖ) (x y : functor.obj T) :
     (x ⟶ y) ≃ StructureIso (objectEquiv T x) (objectEquiv T y)
@@ -89,7 +89,7 @@ structure Presheaf (B : BigFppfSite.{u}) (d : ℕ) [NeZero d] where
       (arrowEquiv T y z g).matrix * (arrowEquiv T x y f).matrix
   /-- Pullback extends the structure constants along the induced map on global sections. -/
   map_object {T U : B.Schemesᵒᵖ} (f : T ⟶ U)
-      (A : FiniteFreeAlgebra Γ(T.unop.1, ⊤) d) :
+      (A : FiniteFreeAlgebra Γ(T.unop.obj, ⊤) d) :
     objectEquiv U ((functor.map f).obj ((objectEquiv T).symm A)) =
       A.map (B.inclusion.map f.unop).appTop.hom
   /-- Pullback extends the entries of an algebra-isomorphism matrix along the same map on
@@ -289,9 +289,9 @@ isomorphisms. -/
 @[stacks 05YN]
 noncomputable def presheaf (B : BigFppfSite.{u}) (d : ℕ) [NeZero d] : Presheaf B d := by
   let F : B.Schemesᵒᵖ ⥤ Grpd.{u, u} := {
-    obj T := Grpd.of (FiniteFreeAlgebra Γ(T.unop.1, ⊤) d)
+    obj T := Grpd.of (FiniteFreeAlgebra Γ(T.unop.obj, ⊤) d)
     map f := baseChange (B.inclusion.map f.unop).appTop.hom
-    map_id T := by simpa using baseChange_id (R := Γ(T.unop.1, ⊤)) (d := d)
+    map_id T := by simpa using baseChange_id (R := Γ(T.unop.obj, ⊤)) (d := d)
     map_comp f g :=
       baseChange_comp (B.inclusion.map f.unop).appTop.hom (B.inclusion.map g.unop).appTop.hom }
   exact {

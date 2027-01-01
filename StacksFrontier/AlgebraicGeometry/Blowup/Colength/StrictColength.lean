@@ -173,7 +173,7 @@ public theorem nonempty_subscheme_of_ne_top {X : Scheme.{u}} (I : X.IdealSheafDa
     Nonempty I.subscheme := by
   have hs : I.support ≠ ⊥ := fun hb => h ((Scheme.IdealSheafData.support_eq_bot_iff I).mp hb)
   obtain ⟨x, hx⟩ : ((I.support : Set X)).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     exact fun he => hs (SetLike.ext' he)
   rw [← Scheme.IdealSheafData.range_subschemeι I] at hx
   exact ⟨hx.choose⟩

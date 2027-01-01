@@ -48,31 +48,31 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
 
 /-- **The projective completion `P = 𝐏(ℰ ⊕ 𝒪_X)` of the vector bundle of `ℰ`.** -/
 abbrev projectiveCompletion : AlgebraicSpaces B S hS :=
-  @projectiveBundle B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+  @projectiveBundle B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)
 
 /-- The projection `π : P = 𝐏(ℰ ⊕ 𝒪_X) ⟶ X`. -/
 abbrev projectiveCompletionProj : projectiveCompletion E hr ⟶ X :=
-  @projectiveBundleProj B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+  @projectiveBundleProj B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)
 
 /-- The twist `𝒪_P(1)` of the projective completion. -/
 abbrev projectiveCompletionTwist :
     QuasicoherentSheaves.{u, u} B S hS (projectiveCompletion E hr).obj
       (projectiveCompletion E hr).property :=
-  @projectiveBundleTwist B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+  @projectiveBundleTwist B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)
 
 /-- The tautological surjection `π^*(ℰ ⊕ 𝒪_X) ⟶ 𝒪_P(1)`. -/
 abbrev projectiveCompletionTautological :
-    (modulePullback B S hS (projectiveCompletionProj E hr)).obj (addUnit X.2 E) ⟶
+    (modulePullback B S hS (projectiveCompletionProj E hr)).obj (addUnit X.property E) ⟶
       (projectiveCompletionTwist E hr).obj :=
-  (@projectiveBundleTautological B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+  (@projectiveBundleTautological B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)).hom
 
 /-- **The section `s` of `𝒪_P(1)` given by `(0, 1)`**, as a map `𝒪_P ⟶ 𝒪_P(1)`: the composite
@@ -82,7 +82,7 @@ def projectiveCompletionSectionHom :
     SheafOfModules.unit (structureRingSheaf B S hS (projectiveCompletion E hr)) ⟶
       (projectiveCompletionTwist E hr).obj :=
   (modulePullbackUnitIso B S hS (projectiveCompletionProj E hr)).inv ≫
-    (modulePullback B S hS (projectiveCompletionProj E hr)).map (addUnitInr X.2 E) ≫
+    (modulePullback B S hS (projectiveCompletionProj E hr)).map (addUnitInr X.property E) ≫
     projectiveCompletionTautological E hr
 
 /-- **The global section `s ∈ Γ(P, 𝒪_P(1))` given by `(0, 1)`.** -/
@@ -98,26 +98,26 @@ theorem unitHomEquiv_symm_projectiveCompletionSection :
 /-- **The projection of the projective completion is flat of relative dimension `r`.** -/
 theorem isFlat_projectiveCompletionProj :
     IsFlat B S hS (projectiveCompletionProj E hr).hom :=
-  @isFlat_projectiveBundleProj B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr) r
+  @isFlat_projectiveBundleProj B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr) r
     (isFiniteLocallyFreeOfRank_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr)
 
 /-- **The projection of the projective completion has relative dimension `r`.** -/
 theorem hasRelativeDimension_projectiveCompletionProj :
     HasRelativeDimension r B S hS (projectiveCompletionProj E hr).hom :=
-  @hasRelativeDimension_projectiveBundleProj B S hS X (addUnit X.2 E)
+  @hasRelativeDimension_projectiveBundleProj B S hS X (addUnit X.property E)
     (isQuasicoherentOnSite_addUnit hr) r (isFiniteLocallyFreeOfRank_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)
 
 /-- **The projection of the projective completion is proper.** -/
 theorem isProper_projectiveCompletionProj :
     IsProper B S hS (projectiveCompletionProj E hr).hom :=
-  @isProper_projectiveBundleProj B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+  @isProper_projectiveBundleProj B S hS X (addUnit X.property E) (isQuasicoherentOnSite_addUnit hr)
     (isFiniteLocallyFreeOnSite_addUnit hr)
 
 /-- **The twist `𝒪_P(1)` of the projective completion is invertible.** -/
 theorem isInvertibleModule_projectiveCompletionTwist :
     IsInvertibleModule (projectiveCompletion E hr) (projectiveCompletionTwist E hr).obj :=
-  @isInvertibleModule_projectiveBundleTwist B S hS X (addUnit X.2 E)
+  @isInvertibleModule_projectiveBundleTwist B S hS X (addUnit X.property E)
     (isQuasicoherentOnSite_addUnit hr) (isFiniteLocallyFreeOnSite_addUnit hr)
 
 end AlgebraicGeometry.Space

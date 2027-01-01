@@ -50,10 +50,10 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ X) (p : Z ⟶ X) (τ : Z ⟶ Y)
     (hτ : τ ≫ f = p) (hp : yoneda.relativelyRepresentable p.hom)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (ι : A ⟶ pushforwardAlgebra B S hS (Over.mk f))
-    (V : SmallEtale B S hS X.1) (T : BigFppfOver B S hS)
-    (t : T ⟶ (SmallEtale.toOver B S hS X.1).obj V) (z : yoneda.obj T ⟶ Z.1)
+    (V : SmallEtale B S hS X.obj) (T : BigFppfOver B S hS)
+    (t : T ⟶ (SmallEtale.toOver B S hS X.obj).obj V) (z : yoneda.obj T ⟶ Z.obj)
     (hz : z ≫ p.hom = yoneda.map t ≫ V.obj.hom) (hA : A.IsQuasicoherent)
     (hV : B.Contains (chartRelativeSpec B S hS X A hA V))
 
@@ -65,7 +65,7 @@ It is `AlgebraicGeometry.Space.chartOverRelativeSpecLift` read through
 category has to satisfy is the statement that the lift lies over the chart,
 `AlgebraicGeometry.Space.chartOverRelativeSpecLift_comp`. -/
 def chartOverRelativeSpecSiteHom : T ⟶ chartRelativeSpecSite B S hS X A hA V hV :=
-  BigFppfOver.siteHomOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) hV
+  BigFppfOver.siteHomOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) hV
     (chartRelativeSpecToChart B S hS X A hA V) t
     (chartOverRelativeSpecLift B S hS f p τ hτ hp A ι V T t z hz hA).left
     (chartOverRelativeSpecLift_comp B S hS f p τ hτ hp A ι V T t z hz hA)
@@ -85,10 +85,10 @@ provides. -/
 @[simp]
 theorem chartOverRelativeSpecSiteHom_comp_siteMapOver :
     chartOverRelativeSpecSiteHom B S hS f p τ hτ hp A ι V T t z hz hA hV ≫
-        BigFppfOver.siteMapOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) hV
+        BigFppfOver.siteMapOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) hV
           (chartRelativeSpecToChart B S hS X A hA V) =
       t :=
-  BigFppfOver.siteHomOver_comp_siteMapOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) hV
+  BigFppfOver.siteHomOver_comp_siteMapOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) hV
     (chartRelativeSpecToChart B S hS X A hA V) t
     (chartOverRelativeSpecLift B S hS f p τ hτ hp A ι V T t z hz hA).left
     (chartOverRelativeSpecLift_comp B S hS f p τ hτ hp A ι V T t z hz hA)

@@ -24,6 +24,11 @@ Stacks 09MB (1) bounding the degrees from above.
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Pretriangulated
@@ -87,8 +92,6 @@ instance : (upHomVanishing Q).IsTriangulated where
 
 end CategoryTheory.Pretriangulated
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -111,23 +114,27 @@ def HomVanishingFarLeft (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlge
     L.IsLE (-N) → ∀ f : K ⟶ L, f = 0
 
 /-- The objects of `D(𝒪_X)` with quasi-coherent cohomology are stable under shifts. -/
-instance (X : AlgebraicSpaces B S hS) : (QcohDerived B S hS X).IsStableUnderShift ℤ where
+theorem isStableUnderShift_qcohDerived
+    (X : AlgebraicSpaces B S hS) : (QcohDerived B S hS X).IsStableUnderShift ℤ where
   isStableUnderShiftBy a := ⟨fun E hE => qcohDerived_shift E a hE⟩
+
+attribute [local instance] AlgebraicGeometry.Space.isStableUnderShift_qcohDerived
 
 /-- `HomVanishingFarLeft` is `upHomVanishing` for the objects with quasi-coherent cohomology. -/
 theorem homVanishingFarLeft_iff (X : AlgebraicSpaces B S hS)
-    (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
-    HomVanishingFarLeft X.1 X.2 K ↔ upHomVanishing (QcohDerived B S hS X) K :=
+    (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
+    HomVanishingFarLeft X.obj X.property K ↔ upHomVanishing (QcohDerived B S hS X) K :=
   ⟨fun ⟨N, h⟩ => ⟨N, fun L hL hLN => ⟨fun f g => (h L hL hLN f).trans (h L hL hLN g).symm⟩⟩,
     fun ⟨N, h⟩ => ⟨N, fun L hL hLN f => (h L hL hLN).elim f 0⟩⟩
 
 /-- **The affine case**: on an affine algebraic space every compact object of `D_QCoh(𝒪_X)` has the
 bound, `𝒪_X` having it with `N = 1`. -/
 theorem homVanishingFarLeft_of_isAffineSpace {X : AlgebraicSpaces B S hS}
-    (hXa : IsAffineSpace B S hS X.1) (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (hK : IsCompactObject.{u} K) : HomVanishingFarLeft X.1 X.2 K.obj := by
+    (hXa : IsAffineSpace B S hS X.obj) (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj
+        X.property)
+    (hK : IsCompactObject.{u} K) : HomVanishingFarLeft X.obj X.property K.obj := by
   obtain ⟨hOc, hOg⟩ := isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent
-    (hX := X.2) hXa
+    (hX := X.property) hXa
   have := isStableUnderRetracts_inverseImage (upHomVanishing (QcohDerived B S hS X))
     (QcohDerived B S hS X).ι
   rw [homVanishingFarLeft_iff]
@@ -135,14 +142,15 @@ theorem homVanishingFarLeft_of_isAffineSpace {X : AlgebraicSpaces B S hS}
     ((upHomVanishing (QcohDerived B S hS X)).inverseImage (QcohDerived B S hS X).ι) ?_ K hK
   obtain ⟨T₀, hT₀, ⟨i⟩⟩ := hXa
   have hT := isTerminalChartOfIso (B := B) (S := S) (hS := hS) T₀ i
-  have hTa : IsAffineChart B S hS X.1 (chartOfIso B S hS T₀ i) := hT₀
+  have hTa : IsAffineChart B S hS X.obj (chartOfIso B S hS T₀ i) := hT₀
   refine (homVanishingFarLeft_iff X _).1 ⟨1, fun L hL hLN f => ?_⟩
   exact homFromUnit_eq_zero_of_isLE _ hT hTa L hL hLN f
 
 /-- Restriction along an étale morphism preserves the vanishing of the cohomology sheaves above a
 degree. -/
 theorem isLE_etaleModulePullback_mapDerivedCategory_obj {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (n : ℤ)
+    (hf : IsEtale B S hS f.hom) (L : DerivedCategory
+        (Modules.{u, u} B S hS X.obj X.property)) (n : ℤ)
     (hL : L.IsLE n) :
     ((etaleModulePullback.{u, u} B S hS f hf).mapDerivedCategory.obj L).IsLE n := by
   rw [DerivedCategory.isLE_iff] at hL ⊢
@@ -160,23 +168,23 @@ private theorem isLE_shift_of_isLE_of_le {C : Type*} [Category C] [Abelian C] [H
 section Step
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
 
 /-- **The induction step.** Let `(U ⊆ W, V ⟶ W)` be an elementary distinguished square with `W`
 quasi-separated, `U` quasi-compact and `V` affine. If every compact object of `D_QCoh` on `U`, on
 `V` and on `U ×_W V` has the bound, then so does every compact object of `D_QCoh(𝒪_W)`. -/
 theorem homVanishingFarLeft_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV) (hVa : IsAffineSpace B S hS V)
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV) (hVa : IsAffineSpace B S hS V)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
-    (hU : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS (edsOpen B S hS hsq).1
-      (edsOpen B S hS hsq).2, IsCompactObject.{u} K → HomVanishingFarLeft _ _ K.obj)
-    (hV : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2, IsCompactObject.{u} K → HomVanishingFarLeft _ _ K.obj)
-    (hP : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS (edsInter B S hS hsq).1
-      (edsInter B S hS hsq).2, IsCompactObject.{u} K → HomVanishingFarLeft _ _ K.obj)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS W.1 W.2) (hK : IsCompactObject.{u} K) :
-    HomVanishingFarLeft W.1 W.2 K.obj := by
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+    (hU : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS (edsOpen B S hS hsq).obj
+      (edsOpen B S hS hsq).property, IsCompactObject.{u} K → HomVanishingFarLeft _ _ K.obj)
+    (hV : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property, IsCompactObject.{u} K → HomVanishingFarLeft _ _ K.obj)
+    (hP : ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS (edsInter B S hS hsq).obj
+      (edsInter B S hS hsq).property, IsCompactObject.{u} K → HomVanishingFarLeft _ _ K.obj)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS W.obj W.property) (hK : IsCompactObject.{u} K) :
+    HomVanishingFarLeft W.obj W.property K.obj := by
   have hVqc : IsQuasiCompactSpace B S hS V := hVa.isQuasiCompactSpace
   have hVqs := isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ hVa
   have hUq := isQuasiCompact_edsOpenHom B S hS hZ (hsq := hsq) hWqs hUqc
@@ -253,10 +261,10 @@ attribute [-instance] CategoryTheory.Limits.Types.instHasPushoutsType in
 `D_QCoh(𝒪_X)`. There is `N` such that every morphism `K ⟶ L` into an object `L` of `D_QCoh(𝒪_X)`
 with `H^i(L) = 0` for `i > -N` is zero. -/
 theorem exists_hom_eq_zero_of_isCompactObject (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2) (hK : IsCompactObject.{u} K) :
-    HomVanishingFarLeft X.1 X.2 K.obj :=
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property) (hK : IsCompactObject.{u} K) :
+    HomVanishingFarLeft X.obj X.property K.obj :=
   qcqs_induction_on_self B S hS B.contains_terminal X hqc hqs
     (fun Z _ => ∀ hZ' : IsAlgebraicSpace B S hS Z,
       ∀ K : QuasicoherentDerivedCategory.{u, u} B S hS Z hZ', IsCompactObject.{u} K →
@@ -264,8 +272,9 @@ theorem exists_hom_eq_zero_of_isCompactObject (X : AlgebraicSpaces B S hS)
     (fun _ hV hZ' K hK => homVanishingFarLeft_of_isAffineSpace (X := ⟨_, hZ'⟩) hV K hK)
     (fun _ _ _ _ _ hsq _ hWqs hUqc hVa hPU hPV hPP _ K hK =>
       homVanishingFarLeft_of_eds B.contains_terminal hsq hVa hUqc hWqs
-        (hPU hsq.isOpenSubspace.1) (hPV hsq.isAlgebraicSpace) (hPP (edsInter B S hS hsq).2) K hK)
-    X.2 K hK
+        (hPU hsq.isOpenSubspace.1) (hPV hsq.isAlgebraicSpace)
+            (hPP (edsInter B S hS hsq).property) K hK)
+    X.property K hK
 
 end AlgebraicGeometry.Space
 

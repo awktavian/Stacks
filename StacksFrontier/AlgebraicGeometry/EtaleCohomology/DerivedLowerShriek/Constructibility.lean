@@ -99,6 +99,10 @@ All names below are in the namespace `Stacks.EtaleCohomology`.
 * [Stacks Project, Tag 0G2A](https://stacks.math.columbia.edu/tag/0G2A)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -170,7 +174,7 @@ theorem isTorsionEtaleModule_homology_derivedLowerShriekUnbounded_single
       IsTorsionEtaleModule Λ j.space ((etaleModuleExtensionByZero.{u, r} Λ j.immersion).obj F) :=
     (isTorsionEtaleModule_iff_torsionSheafProperty_unconditional Λ _).2
       (Stacks.Torsion.torsionSheafProperty_of_iso _
-        (asIso ((etaleModuleExtensionByZeroForget.{u, r} Λ j.immersion).natTrans.app F))
+        (asIso ((etaleModuleExtensionByZeroForget.{u, r} Λ j.immersion).app F))
         (torsionSheafProperty_extensionByZero.{u, r} j.immersion
           ((etaleModuleForgetAb.{u, r} Λ X).obj F) hF))
   have h := isTorsionEtaleModule_homology_etaleModuleDerivedDirectImageUnbounded_single Λ
@@ -190,7 +194,7 @@ theorem isTorsionEtaleModule_etaleModuleInverseImage {X' X : Scheme.{u}} (g : X'
     IsTorsionEtaleModule Λ X' ((etaleModuleInverseImage.{u, r} Λ g).obj F) :=
   (isTorsionEtaleModule_iff_torsionSheafProperty_unconditional Λ _).2
     (Stacks.Torsion.torsionSheafProperty_of_iso _
-      (asIso ((etaleModuleInverseImageForget.{u, r} Λ g).natTrans.app F))
+      (asIso ((etaleModuleInverseImageForget.{u, r} Λ g).app F))
       (torsionSheafProperty_etaleAbelianInverseImage.{u, r} g _
         ((isTorsionEtaleModule_iff_torsionSheafProperty_unconditional Λ F).1 hF)))
 
@@ -436,7 +440,7 @@ theorem lowerShriekConstructibleOnSheaves_sup
   let U' : W.toScheme.Opens := W.ι ⁻¹ᵁ U
   let V' : W.toScheme.Opens := W.ι ⁻¹ᵁ V
   have hcov : U' ⊔ V' = ⊤ := by
-    show W.ι ⁻¹ᵁ U ⊔ W.ι ⁻¹ᵁ V = ⊤
+    change W.ι ⁻¹ᵁ U ⊔ W.ι ⁻¹ᵁ V = ⊤
     rw [← Scheme.Hom.preimage_sup]
     exact Scheme.Opens.ι_preimage_self W
   have hB := isWeakSerre_isConstructibleEtaleModule Λ Y
@@ -458,7 +462,8 @@ theorem lowerShriekConstructibleOnSheaves_sup
         (isTorsionEtaleModule_etaleModuleRestriction Λ A'.ι F ht))
   have hrange : ∀ (A : X.Opens), A ≤ W → Set.range ((W.ι ⁻¹ᵁ A).ι ≫ W.ι) = Set.range A.ι :=
     fun A hA ↦ Set.ext fun _ ↦
-      ⟨fun ⟨y, hy⟩ ↦ ⟨⟨_, y.2⟩, hy⟩, fun ⟨y, hy⟩ ↦ ⟨⟨⟨y.1, hA y.2⟩, y.2⟩, hy⟩⟩
+      ⟨fun ⟨y, hy⟩ ↦ ⟨⟨_, y.property⟩, hy⟩,
+          fun ⟨y, hy⟩ ↦ ⟨⟨⟨y.val, hA y.property⟩, y.property⟩, hy⟩⟩
   refine lowerShriekConstructibleOnSheaves_of_compactification Λ h095T (j.restrictOpen W.ι)
     fun F hc ht ↦ ?_
   obtain ⟨α, β, γ, hT⟩ := exists_distTriang_derivedLowerShriekUnbounded_cover.{u, r} Λ
@@ -510,7 +515,7 @@ theorem lowerShriekConstructibleOnSheaves_of_isAffineOpen_target
     ((DerivedCategory.singleFunctor _ 0).obj F) 0
     (torsionCohomologyProperty_etaleModuleForgetDerived_single Λ F ht)
   refine (IsConstructibleEtaleModule Λ).prop_of_iso ?_
-    (h (V : Y.Opens) V.2 (j.baseChange sq) _
+    (h (V : Y.Opens) V.property (j.baseChange sq) _
       (isConstructibleEtaleModule_etaleModuleInverseImage Λ (f ⁻¹ᵁ (V : Y.Opens)).ι F hc)
       (isTorsionEtaleModule_etaleModuleInverseImage Λ (f ⁻¹ᵁ (V : Y.Opens)).ι F ht) n)
   exact (DerivedCategory.homologyFunctor _ n).mapIso

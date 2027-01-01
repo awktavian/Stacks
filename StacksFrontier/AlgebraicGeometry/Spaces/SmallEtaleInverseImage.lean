@@ -63,8 +63,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The inverse image of ordinary sheaves of abelian groups along the morphism of small étale
 topoi induced by a morphism `f : X ⟶ Y` of algebraic spaces. -/
 noncomputable abbrev abelianPullback :
-    Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1} :=
+    Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1} ⥤
+      Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1} :=
   Sites.abelianInverseImage (smallToposMorphism B S hS f)
 
 /-- **Stacks 04K2.** Pullback of sheaves of abelian groups along a morphism of algebraic
@@ -72,8 +72,8 @@ spaces is exact on the small étale sites. -/
 @[stacks 04K2 "abelian_pullback_exact"]
 theorem abelianPullback_exact :
     exactFunctor
-      (Sheaf (SmallEtale.topology B S hS Y.1) AddCommGrpCat.{u + 1})
-      (Sheaf (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u + 1})
+      (Sheaf (SmallEtale.topology B S hS Y.obj) AddCommGrpCat.{u + 1})
+      (Sheaf (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u + 1})
       (abelianPullback B S hS f) :=
   Sites.abelianInverseImage_exact (smallToposMorphism B S hS f)
 
@@ -88,22 +88,22 @@ the comparison functor of Stacks 03G1. -/
 noncomputable def smallEtalePullbackRepresentableNatIso :
     (yoneda ⋙ presheafToSheaf (SpacesEtale.topology B S hS Y) (Type (u + 1)) ⋙
       (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) ⋙
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) ⋙
       (smallToposMorphism B S hS f).inverseImage) ≅
     ((spacesBaseChange B S hS f).functor ⋙ yoneda ⋙
       presheafToSheaf (SpacesEtale.topology B S hS X) (Type (u + 1)) ⋙
       (comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) := by
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) := by
   let cY := comparisonFunctor B S hS Y
   let cX := comparisonFunctor B S hS X
   let cYstar := cY.sheafPushforwardContinuous (Type (u + 1))
-    (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+    (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
   let cXstar := cX.sheafPushforwardContinuous (Type (u + 1))
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
   let cYpull := cY.sheafPullback (Type (u + 1))
-    (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+    (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
   let cXpull := cX.sheafPullback (Type (u + 1))
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
   let uBC := (spacesBaseChange B S hS f).functor
   have : uBC.IsContinuous (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X) :=
     (spacesBaseChange_isMorphismOfSites B S hS f).isContinuous
@@ -114,9 +114,9 @@ noncomputable def smallEtalePullbackRepresentableNatIso :
   have : cYstar.IsEquivalence := comparisonFunctor_sheafEquivalence B S hS Y (Type (u + 1))
   have : cXstar.IsEquivalence := comparisonFunctor_sheafEquivalence B S hS X (Type (u + 1))
   let adjY := cY.sheafAdjunctionContinuous (Type (u + 1))
-    (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+    (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
   let adjX := cX.sheafAdjunctionContinuous (Type (u + 1))
-    (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)
+    (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)
   let eqY := cYstar.asEquivalence
   let eqYInvIso : eqY.inverse ≅ cYpull :=
     Adjunction.leftAdjointUniq eqY.symm.toAdjunction adjY

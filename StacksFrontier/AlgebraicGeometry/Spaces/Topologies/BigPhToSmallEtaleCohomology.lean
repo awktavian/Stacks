@@ -72,7 +72,7 @@ abbrev phGlobalSections :
 /-- The final object of the small étale site of `X`, carried into the big ph slice at `X`, is
 final there. -/
 def finalImageIsTerminal :
-    IsTerminal ((Over.postEquiv (canonicalSpaceEquivalence P E h).1 (X := X)).inverse.obj
+    IsTerminal ((Over.postEquiv (canonicalSpaceEquivalence P E h).val (X := X)).inverse.obj
       ((Space.SpacesEtale.inclusion E.fppfSite S E.fppf_mem (etaleSpace P E h X)).obj
         (Space.SpacesEtale.final E.fppfSite S E.fppf_mem (etaleSpace P E h X)))) :=
   ((Space.SpacesEtale.final_isTerminal E.fppfSite S E.fppf_mem (etaleSpace P E h X)).isTerminalObj

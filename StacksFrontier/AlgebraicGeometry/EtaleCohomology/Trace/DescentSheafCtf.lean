@@ -75,12 +75,12 @@ public theorem isConstructibleFlatModuleSheaf_of_isFiniteProjectiveLocallyConsta
       (SmallEtale.topology B X.obj X.property) F) :
     IsConstructibleFlatModuleSheaf B X Λ F := by
   intro U
-  refine ⟨ConstructibleStratification.ofPartition B X U.1
-    (fun _ : Fin 1 => (U.1 : Set X.obj))
-    (fun _ => U.1.isOpen.isLocallyClosed) (fun _ => subset_rfl)
+  refine ⟨ConstructibleStratification.ofPartition B X U.val
+    (fun _ : Fin 1 => (U.val : Set X.obj))
+    (fun _ => U.val.isOpen.isLocallyClosed) (fun _ => subset_rfl)
     (fun _ => ?_) (fun i j hij => absurd (Subsingleton.elim i j) hij)
     (Set.iUnion_const _).symm, fun i => ?_⟩
-  · have h : U.1.ι.base ⁻¹' (U.1 : Set X.obj) = Set.univ :=
+  · have h : U.val.ι.base ⁻¹' (U.val : Set X.obj) = Set.univ :=
       Set.preimage_eq_univ_iff.2 (by rw [Scheme.Opens.range_ι])
     rw [h]
     exact Topology.IsConstructible.univ

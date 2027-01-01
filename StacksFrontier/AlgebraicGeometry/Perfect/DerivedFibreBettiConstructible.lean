@@ -107,19 +107,19 @@ public theorem isLocallyConstructible_derivedFiberBetti_preimage (X : Scheme.{u}
     IsLocallyConstructible (derivedFiberBetti X E hE i ⁻¹' {n}) := by
   refine (isLocallyConstructible_iff_forall_affineOpens _).2 fun U => ?_
   -- `Spec Γ(X, U)` is homeomorphic to the subspace `U` of `X`
-  have hoi : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
-  let e : ↥(Spec Γ(X, U.1)) ≃ₜ ↥((U.1 : Set X)) :=
-    (Scheme.Hom.isOpenEmbedding (f := U.2.fromSpec)).isEmbedding.toHomeomorph.trans
-      (Homeomorph.setCongr U.2.range_fromSpec)
+  have hoi : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
+  let e : ↥(Spec Γ(X, U.val)) ≃ₜ ↥((U.val : Set X)) :=
+    (Scheme.Hom.isOpenEmbedding (f := U.property.fromSpec)).isEmbedding.toHomeomorph.trans
+      (Homeomorph.setCongr U.property.range_fromSpec)
   refine (e.isConstructible_preimage_iff _).1 ?_
-  have hpre : e ⁻¹' ((U.1 : Set X) ↓∩ (derivedFiberBetti X E hE i ⁻¹' {n})) =
-      derivedFiberBetti (Spec Γ(X, U.1))
-        ((derivedPullback U.2.fromSpec.toLRSHom.toShHom).obj E)
-        (isPseudoCoherent_derivedPullback U.2.fromSpec E hE) i ⁻¹' {n} := by
-    rw [derivedFiberBetti_derivedPullback U.2.fromSpec E hE i]
+  have hpre : e ⁻¹' ((U.val : Set X) ↓∩ (derivedFiberBetti X E hE i ⁻¹' {n})) =
+      derivedFiberBetti (Spec Γ(X, U.val))
+        ((derivedPullback U.property.fromSpec.toLRSHom.toShHom).obj E)
+        (isPseudoCoherent_derivedPullback U.property.fromSpec E hE) i ⁻¹' {n} := by
+    rw [derivedFiberBetti_derivedPullback U.property.fromSpec E hE i]
     rfl
   rw [hpre]
-  exact isConstructible_derivedFiberBetti_spec_preimage Γ(X, U.1) _ _ i n
+  exact isConstructible_derivedFiberBetti_spec_preimage Γ(X, U.val) _ _ i n
 
 end AlgebraicGeometry.DerivedFibreBetti
 

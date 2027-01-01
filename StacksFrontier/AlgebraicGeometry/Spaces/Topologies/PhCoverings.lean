@@ -144,8 +144,8 @@ fibre product. -/
 theorem isPHCovering_baseChange
     {I : Type v} {X X' : AlgebraicSpaces B S hS} (Xᵢ : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Xᵢ i ⟶ X) (g : X' ⟶ X)
-    (hf : IsPHCovering B S hS (fun i ↦ (Xᵢ i).1) (fun i ↦ (f i).hom)) :
-    IsPHCovering B S hS (fun i ↦ (AlgebraicSpaces.fiberProduct B S hS g (f i)).1)
+    (hf : IsPHCovering B S hS (fun i ↦ (Xᵢ i).obj) (fun i ↦ (f i).hom)) :
+    IsPHCovering B S hS (fun i ↦ (AlgebraicSpaces.fiberProduct B S hS g (f i)).obj)
       (fun i ↦ pullback.fst g.hom (f i).hom) := by
   refine ⟨X'.property, fun i ↦ (AlgebraicSpaces.fiberProduct B S hS g (f i)).property,
     fun i ↦ (isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback

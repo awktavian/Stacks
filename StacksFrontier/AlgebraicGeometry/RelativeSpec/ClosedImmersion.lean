@@ -92,7 +92,7 @@ variable (s : RelativeSpecSituation.{u})
 /-- **The inverse image in the relative spectrum of an affine open `U` of the base is affine**:
 `Stacks.RelativeSpec.GluedSpectrum.chartIsoPreimage` identifies it with `Spec A(U)`. -/
 theorem isAffineOpen_toBase_preimage (U : s.base.affineOpens) :
-    IsAffineOpen ((gluedSpectrum s).toBase ⁻¹ᵁ U.1) :=
+    IsAffineOpen ((gluedSpectrum s).toBase ⁻¹ᵁ U.val) :=
   IsAffine.of_isIso ((gluedSpectrum s).chartIsoPreimage U).inv
 
 end Cover
@@ -110,15 +110,15 @@ of its sections, the spectrum of `φ(U)`, and the identification of `Spec A(U)` 
 That this really is the restriction of `Stacks.RelativeSpec.pairToHom` is
 `Stacks.RelativeSpec.isPullback_pairRestrict`. -/
 def pairRestrict (U : s.base.affineOpens) :
-    (p.1 ⁻¹ᵁ U.1).toScheme ⟶ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).toScheme :=
-  (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.1)) ≫
+    (p.1 ⁻¹ᵁ U.val).toScheme ⟶ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).toScheme :=
+  (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.val)) ≫
     ((gluedSpectrum s).chartIsoPreimage U).hom
 
 /-- `Stacks.RelativeSpec.pairRestrict` is a morphism of open subschemes over the morphism
 attached to the pair. -/
 theorem pairRestrict_comp_ι (U : s.base.affineOpens) :
-    pairRestrict p U ≫ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).ι =
-      (p.1 ⁻¹ᵁ U.1).ι ≫ pairToHom p := by
+    pairRestrict p U ≫ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).ι =
+      (p.1 ⁻¹ᵁ U.val).ι ≫ pairToHom p := by
   rw [ι_pairToHom, pairLocal]
   dsimp only [pairRestrict]
   rw [Category.assoc, Category.assoc, GluedSpectrum.chartIsoPreimage_hom_ι]
@@ -127,28 +127,29 @@ theorem pairRestrict_comp_ι (U : s.base.affineOpens) :
 pair: this is the chart square of the relative spectrum, read through the identification of the
 chart with `π⁻¹(U)`. -/
 theorem pairRestrict_comp_morphismRestrict (U : s.base.affineOpens) :
-    pairRestrict p U ≫ (gluedSpectrum s).toBase ∣_ U.1 = p.1 ∣_ U.1 := by
-  have hw : s.algebra.hom.hom.app (.op U.1) ≫ p.2.right.app (.op U.1) = p.1.app U.1 :=
-    congrArg (fun k => k.app (.op U.1)) (Under.w p.2)
-  calc pairRestrict p U ≫ (gluedSpectrum s).toBase ∣_ U.1
-      = (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.1)) ≫
+    pairRestrict p U ≫ (gluedSpectrum s).toBase ∣_ U.val = p.1 ∣_ U.val := by
+  have hw : s.algebra.hom.hom.app (.op U.val) ≫ p.2.right.app (.op U.val) = p.1.app U.val :=
+    congrArg (fun k => k.app (.op U.val)) (Under.w p.2)
+  calc pairRestrict p U ≫ (gluedSpectrum s).toBase ∣_ U.val
+      = (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.val)) ≫
           (((gluedSpectrum s).chartIsoPreimage U).hom ≫
-            (gluedSpectrum s).toBase ∣_ U.1) := by
+            (gluedSpectrum s).toBase ∣_ U.val) := by
         dsimp only [pairRestrict]
         rw [Category.assoc, Category.assoc]
-    _ = (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.1)) ≫
-          Spec.map (s.algebra.hom.hom.app (.op U.1)) ≫ U.2.isoSpec.inv :=
-        congrArg (fun k => (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.1)) ≫ k)
+    _ = (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.val)) ≫
+          Spec.map (s.algebra.hom.hom.app (.op U.val)) ≫ U.property.isoSpec.inv :=
+        congrArg (fun k => (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.2.right.app (.op U.val)) ≫ k)
           ((gluedSpectrum s).chartIsoPreimage_hom_comp_morphismRestrict U)
-    _ = (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ Spec.map (p.1.app U.1) ≫ U.2.isoSpec.inv :=
-        congrArg (fun k => (p.1 ⁻¹ᵁ U.1).toSpecΓ ≫ k)
-          ((Spec.map_comp_assoc (s.algebra.hom.hom.app (.op U.1)) (p.2.right.app (.op U.1))
-              U.2.isoSpec.inv).symm.trans
-            (congrArg (fun m => Spec.map m ≫ U.2.isoSpec.inv) hw))
-    _ = p.1 ∣_ U.1 ≫ U.1.toSpecΓ ≫ U.2.isoSpec.inv :=
-        Scheme.Opens.toSpecΓ_naturality_assoc p.1 U.1 U.2.isoSpec.inv
-    _ = p.1 ∣_ U.1 :=
-        (congrArg (fun k => p.1 ∣_ U.1 ≫ k) U.2.isoSpec.hom_inv_id).trans (Category.comp_id _)
+    _ = (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ Spec.map (p.1.app U.val) ≫ U.property.isoSpec.inv :=
+        congrArg (fun k => (p.1 ⁻¹ᵁ U.val).toSpecΓ ≫ k)
+          ((Spec.map_comp_assoc (s.algebra.hom.hom.app (.op U.val)) (p.2.right.app (.op U.val))
+              U.property.isoSpec.inv).symm.trans
+            (congrArg (fun m => Spec.map m ≫ U.property.isoSpec.inv) hw))
+    _ = p.1 ∣_ U.val ≫ U.val.toSpecΓ ≫ U.property.isoSpec.inv :=
+        Scheme.Opens.toSpecΓ_naturality_assoc p.1 U.val U.property.isoSpec.inv
+    _ = p.1 ∣_ U.val :=
+        (congrArg (fun k => p.1 ∣_ U.val ≫ k)
+            U.property.isoSpec.hom_inv_id).trans (Category.comp_id _)
 
 /-- **Over an affine open `U` of the base, the morphism attached to a pair `(g, φ)` is cartesian
 over the inclusion of `π⁻¹(U)`**: the square with `g⁻¹(U) ⟶ T` on top,
@@ -158,23 +159,23 @@ pullback square.
 It is the square defining `g⁻¹(U)` as the inverse image of `U` along `g`, with the chart square
 of the relative spectrum cancelled out of it. -/
 theorem isPullback_pairRestrict (U : s.base.affineOpens) :
-    IsPullback (p.1 ⁻¹ᵁ U.1).ι (pairRestrict p U) (pairToHom p)
-      ((gluedSpectrum s).toBase ⁻¹ᵁ U.1).ι := by
+    IsPullback (p.1 ⁻¹ᵁ U.val).ι (pairRestrict p U) (pairToHom p)
+      ((gluedSpectrum s).toBase ⁻¹ᵁ U.val).ι := by
   refine IsPullback.of_bot ?_ (pairRestrict_comp_ι p U).symm
-    (isPullback_morphismRestrict (gluedSpectrum s).toBase U.1).flip
+    (isPullback_morphismRestrict (gluedSpectrum s).toBase U.val).flip
   rw [pairRestrict_comp_morphismRestrict, pairToHom_toBase]
-  exact (isPullback_morphismRestrict p.1 U.1).flip
+  exact (isPullback_morphismRestrict p.1 U.val).flip
 
 /-- **Over an affine open `U` of the base, the restriction of the morphism attached to a pair is
 `Stacks.RelativeSpec.pairRestrict`**, up to the canonical identification of `g⁻¹(U)` with
 `(pairToHom p)⁻¹(π⁻¹(U))`. Both are pullbacks of `pairToHom p` along the inclusion of `π⁻¹(U)`,
 by `Stacks.RelativeSpec.isPullback_pairRestrict`. -/
 theorem exists_iso_morphismRestrict_pairToHom (U : s.base.affineOpens) :
-    ∃ e : (p.1 ⁻¹ᵁ U.1).toScheme ≅
-      (pairToHom p ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)).toScheme,
-      pairToHom p ∣_ ((gluedSpectrum s).toBase ⁻¹ᵁ U.1) = e.inv ≫ pairRestrict p U :=
+    ∃ e : (p.1 ⁻¹ᵁ U.val).toScheme ≅
+      (pairToHom p ⁻¹ᵁ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)).toScheme,
+      pairToHom p ∣_ ((gluedSpectrum s).toBase ⁻¹ᵁ U.val) = e.inv ≫ pairRestrict p U :=
   ⟨_, ((isPullback_pairRestrict p U).isoIsPullback_inv_snd _ _
-    (isPullback_morphismRestrict (pairToHom p) ((gluedSpectrum s).toBase ⁻¹ᵁ U.1)).flip).symm⟩
+    (isPullback_morphismRestrict (pairToHom p) ((gluedSpectrum s).toBase ⁻¹ᵁ U.val)).flip).symm⟩
 
 /-- **The criterion for the morphism attached to a pair `(g, φ)` to be a closed immersion**: for
 a family `V` of affine opens covering the base, the inverse image `g⁻¹(V a)` is affine and `φ` is
@@ -189,14 +190,14 @@ A family is asked for rather than all the affine opens of the base because surje
 sections is typically available only on the charts an algebra is presented on; take
 `V := id` and `AlgebraicGeometry.iSup_affineOpens_eq_top` for all of them. -/
 theorem isClosedImmersion_pairToHom {ι : Type*} (V : ι → s.base.affineOpens)
-    (hV : ⨆ a, (V a).1 = ⊤)
-    (haff : ∀ a, IsAffineOpen (p.1 ⁻¹ᵁ (V a).1))
-    (hsurj : ∀ a, Function.Surjective (p.2.right.app (.op (V a).1))) :
+    (hV : ⨆ a, (V a).val = ⊤)
+    (haff : ∀ a, IsAffineOpen (p.1 ⁻¹ᵁ (V a).val))
+    (hsurj : ∀ a, Function.Surjective (p.2.right.app (.op (V a).val))) :
     IsClosedImmersion (pairToHom p) := by
   refine IsZariskiLocalAtTarget.of_iSup_eq_top
-    (fun a => (gluedSpectrum s).toBase ⁻¹ᵁ (V a).1)
+    (fun a => (gluedSpectrum s).toBase ⁻¹ᵁ (V a).val)
     ((gluedSpectrum s).toBase.iSup_preimage_eq_top hV) fun a => ?_
-  have hiso : IsIso (p.1 ⁻¹ᵁ (V a).1).toSpecΓ := by
+  have hiso : IsIso (p.1 ⁻¹ᵁ (V a).val).toSpecΓ := by
     rw [← IsAffineOpen.isoSpec_hom (haff a)]
     infer_instance
   have hrestrict : IsClosedImmersion (pairRestrict p (V a)) := by
@@ -222,19 +223,19 @@ algebras on one base is a closed immersion.** Surjectivity is asked for on secti
 the morphism is `Spec B(V a) ⟶ Spec A(V a)`, the spectrum of `ψ(V a)`, so this is
 `AlgebraicGeometry.IsClosedImmersion.spec_of_surjective` glued over the base. -/
 theorem isClosedImmersion_relativeSpectrumMapOfAlgebraHom {ι : Type*}
-    (V : ι → s.base.affineOpens) (hV : ⨆ a, (V a).1 = ⊤)
-    (hψ : ∀ a, Function.Surjective (ψ.right.hom.app (op (V a).1))) :
+    (V : ι → s.base.affineOpens) (hV : ⨆ a, (V a).val = ⊤)
+    (hψ : ∀ a, Function.Surjective (ψ.right.hom.app (op (V a).val))) :
     IsClosedImmersion (relativeSpectrumMapOfAlgebraHom s B hB ψ) := by
   refine isClosedImmersion_pairToHom (s := s)
     ⟨(gluedSpectrum (s.withAlgebra B hB)).toBase,
       algebraHomAsUnder ψ ≫ (universalAlgebraMap (s.withAlgebra B hB))⟩
     V hV (fun a => isAffineOpen_toBase_preimage (s.withAlgebra B hB) (V a)) fun a y => ?_
   obtain ⟨z, hz⟩ := (ConcreteCategory.bijective_of_isIso
-    ((universalAlgebraMap (s.withAlgebra B hB)).right.app (op (V a).1))).2 y
+    ((universalAlgebraMap (s.withAlgebra B hB)).right.app (op (V a).val))).2 y
   obtain ⟨x, hx⟩ := hψ a z
   refine ⟨x, ?_⟩
-  show ((universalAlgebraMap (s.withAlgebra B hB)).right.app (op (V a).1))
-      ((ψ.right.hom.app (op (V a).1)) x) = y
+  change ((universalAlgebraMap (s.withAlgebra B hB)).right.app (op (V a).val))
+      ((ψ.right.hom.app (op (V a).val)) x) = y
   rw [hx, hz]
 
 /-- **The morphism of relative spectra attached to a locally surjective morphism of
@@ -249,7 +250,7 @@ theorem isClosedImmersion_relativeSpectrumMapOfAlgebraHom_of_isLocallySurjective
   isClosedImmersion_relativeSpectrumMapOfAlgebraHom s B hB ψ (fun U : s.base.affineOpens => U)
     (iSup_affineOpens_eq_top s.base) fun U =>
       Stacks.SectionEpiAffine.surjective_sections_of_isLocallySurjective ψ
-        s.isQuasicoherent hB hψ U.1 U.2
+        s.isQuasicoherent hB hψ U.val U.property
 
 end AlgebraHom
 

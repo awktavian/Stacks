@@ -202,11 +202,11 @@ def HasLocalFittingDescription (E : DerivedCategory X.Modules) (r : ℤ → ℕ)
     (U : X.Opens) : Prop :=
   ∃ J : ℤ → X.IdealSheafData,
     (∀ (p : ℤ) (V : X.affineOpens) (K : CochainComplex X.Modules ℤ),
-        Nonempty (DerivedCategory.Q.obj K ≅ E) → ∀ M : FreeModel K V.1,
+        Nonempty (DerivedCategory.Q.obj K ≅ E) → ∀ M : FreeModel K V.val,
           (J p).ideal V ≤ minorIdeal (M.matrix p)
             (M.toFreeData.minorSize p (alternatingRankSum r b p)).toNat) ∧
-      ∀ x ∈ U, ∃ (V : X.affineOpens) (K : CochainComplex X.Modules ℤ) (M : FreeModel K V.1),
-        x ∈ V.1 ∧ Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ M.rank = r ∧ M.top = b ∧
+      ∀ x ∈ U, ∃ (V : X.affineOpens) (K : CochainComplex X.Modules ℤ) (M : FreeModel K V.val),
+        x ∈ V.val ∧ Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ M.rank = r ∧ M.top = b ∧
           ∀ p : ℤ, minorIdeal (M.matrix p)
             (M.toFreeData.minorSize p (alternatingRankSum r b p)).toNat ≤ (J p).ideal V
 
@@ -219,8 +219,8 @@ open; so the hypothesis asks for nothing beyond the half of the local descriptio
 construction of the ideal sheaf does not give, and asks for it over `U` only. -/
 theorem hasLocalFittingDescription_of_minorIdeal_le
     (E : DerivedCategory X.Modules) {r : ℤ → ℕ} {b : ℤ} {U : X.Opens}
-    (h : ∀ x ∈ U, ∃ (V : X.affineOpens) (K : CochainComplex X.Modules ℤ) (M : FreeModel K V.1),
-      x ∈ V.1 ∧ Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ M.rank = r ∧ M.top = b ∧
+    (h : ∀ x ∈ U, ∃ (V : X.affineOpens) (K : CochainComplex X.Modules ℤ) (M : FreeModel K V.val),
+      x ∈ V.val ∧ Nonempty (DerivedCategory.Q.obj K ≅ E) ∧ M.rank = r ∧ M.top = b ∧
         ∀ p : ℤ, minorIdeal (M.matrix p)
             (M.toFreeData.minorSize p (alternatingRankSum r b p)).toNat ≤
           (fittingIdealSheaf E p (alternatingRankSum r b p)).ideal V) :

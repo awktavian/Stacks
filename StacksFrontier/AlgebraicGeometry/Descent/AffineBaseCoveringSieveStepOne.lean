@@ -163,18 +163,18 @@ theorem coveringSieveBody_affineBase_of_affineFlatSource {P : MorphismProperty S
     fun x _ => Set.mem_iUnion.2 ⟨x, hvmem x⟩
   obtain ⟨t, ht⟩ := (CompactSpace.isCompact_univ
     (X := ((BigFppfOver.toScheme B S hS).obj a))).elim_finite_subcover _ hopen hsub
-  have _ : ∀ x : {x // x ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (V x.1)) :=
-    fun x => hVaff x.1
+  have _ : ∀ x : {x // x ∈ t}, IsAffine ((BigFppfOver.toScheme B S hS).obj (V x.val)) :=
+    fun x => hVaff x.val
   obtain ⟨c, inj, e, he, hdesc⟩ :=
     BigFppfOver.exists_coproduct_of_mk_le_aleph0 (σ := {x // x ∈ t})
-      Cardinal.mk_le_aleph0 (fun x => V x.1)
-  obtain ⟨p, hp⟩ := hdesc (fun x => v x.1)
+      Cardinal.mk_le_aleph0 (fun x => V x.val)
+  obtain ⟨p, hp⟩ := hdesc (fun x => v x.val)
   have hcaff : IsAffine ((BigFppfOver.toScheme B S hS).obj c) := IsAffine.of_isIso e.inv
   have _ := hcaff
   have key : e.hom ≫ (BigFppfOver.toScheme B S hS).map p =
-      Sigma.desc fun x : {x // x ∈ t} => (BigFppfOver.toScheme B S hS).map (v x.1) := by
+      Sigma.desc fun x : {x // x ∈ t} => (BigFppfOver.toScheme B S hS).map (v x.val) := by
     refine Sigma.hom_ext _ _ fun x => ?_
-    rw [← Category.assoc, he x, Sigma.ι_desc, ← Functor.map_comp, hp x]
+    rw [← Category.assoc, he x, Sigma.ι_comp_desc, ← Functor.map_comp, hp x]
   have hinj : ∀ x : {x // x ∈ t}, _root_.AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (inj x)) := by
     intro x
@@ -184,9 +184,9 @@ theorem coveringSieveBody_affineBase_of_affineFlatSource {P : MorphismProperty S
       ∃ x, y ∈ Set.range ((BigFppfOver.toScheme B S hS).map (inj x)).base := by
     intro y
     obtain ⟨⟨x, w⟩, hxy⟩ : ∃ z : Σ x : {x // x ∈ t},
-        ((BigFppfOver.toScheme B S hS).obj (V x.1) : Type u),
+        ((BigFppfOver.toScheme B S hS).obj (V x.val) : Type u),
         AlgebraicGeometry.sigmaMk
-            (fun x : {x // x ∈ t} => (BigFppfOver.toScheme B S hS).obj (V x.1)) z =
+            (fun x : {x // x ∈ t} => (BigFppfOver.toScheme B S hS).obj (V x.val)) z =
           e.inv.base y :=
       ⟨_, (AlgebraicGeometry.sigmaMk _).apply_symm_apply _⟩
     refine ⟨x, w, ?_⟩
@@ -197,7 +197,7 @@ theorem coveringSieveBody_affineBase_of_affineFlatSource {P : MorphismProperty S
     have _ : MorphismProperty.RespectsIso (@Surjective.{u}) :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
     have hsurj : Surjective (Sigma.desc fun x : {x // x ∈ t} =>
-        (BigFppfOver.toScheme B S hS).map (v x.1)) := by
+        (BigFppfOver.toScheme B S hS).map (v x.val)) := by
       refine Surjective.sigmaDesc_of_union_range_eq_univ (Set.eq_univ_of_univ_subset ?_)
       refine ht.trans (Set.iUnion₂_subset fun x hx => ?_)
       exact Set.subset_iUnion_of_subset ⟨x, hx⟩ (le_refl _)
@@ -207,16 +207,16 @@ theorem coveringSieveBody_affineBase_of_affineFlatSource {P : MorphismProperty S
     have _ : MorphismProperty.RespectsIso (@Flat.{u}) :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
     have hfl : Flat (Sigma.desc fun x : {x // x ∈ t} =>
-        (BigFppfOver.toScheme B S hS).map (v x.1)) :=
-      IsZariskiLocalAtSource.sigmaDesc fun x => hvflat x.1
+        (BigFppfOver.toScheme B S hS).map (v x.val)) :=
+      IsZariskiLocalAtSource.sigmaDesc fun x => hvflat x.val
     rw [← key] at hfl
     exact (MorphismProperty.cancel_left_of_respectsIso (P := @Flat.{u}) e.hom _).mp hfl
   have hplfp : LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map p) := by
     have _ : MorphismProperty.RespectsIso (@LocallyOfFinitePresentation.{u}) :=
       MorphismProperty.IsStableUnderBaseChange.respectsIso
     have hfp : LocallyOfFinitePresentation (Sigma.desc fun x : {x // x ∈ t} =>
-        (BigFppfOver.toScheme B S hS).map (v x.1)) :=
-      IsZariskiLocalAtSource.sigmaDesc fun x => hvlfp x.1
+        (BigFppfOver.toScheme B S hS).map (v x.val)) :=
+      IsZariskiLocalAtSource.sigmaDesc fun x => hvlfp x.val
     rw [← key] at hfp
     exact (MorphismProperty.cancel_left_of_respectsIso
       (P := @LocallyOfFinitePresentation.{u}) e.hom _).mp hfp
@@ -228,14 +228,14 @@ theorem coveringSieveBody_affineBase_of_affineFlatSource {P : MorphismProperty S
       (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
         (pullback.snd f (yoneda.map (inj x) ≫ yoneda.map p ≫ h)) := by
     intro x
-    have key : ∀ g : yoneda.obj (V x.1) ⟶ Y, g = yoneda.map (inj x) ≫ yoneda.map p ≫ h →
+    have key : ∀ g : yoneda.obj (V x.val) ⟶ Y, g = yoneda.map (inj x) ≫ yoneda.map p ≫ h →
         (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd f g) →
         (P.inverseImage (BigFppfOver.toScheme B S hS)).presheaf
           (pullback.snd f (yoneda.map (inj x) ≫ yoneda.map p ≫ h)) := by
       intro g hg
       subst hg
       exact id
-    exact key _ (by rw [← Category.assoc, ← Functor.map_comp, hp x]) (hall (v x.1) (hvT x.1))
+    exact key _ (by rw [← Category.assoc, ← Functor.map_comp, hp x]) (hall (v x.val) (hvT x.val))
   choose W pr k hpb hPpr using fun x =>
     exists_isPullback_restrict_of_presheaf f (yoneda.map p ≫ h) (inj x) (hpieces x)
   have hFsheaf : Presheaf.IsSheaf (BigFppfOver.topology B S hS)

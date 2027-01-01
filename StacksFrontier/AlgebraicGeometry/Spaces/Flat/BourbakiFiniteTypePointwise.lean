@@ -105,6 +105,10 @@ hypothesis of Stacks 0CVL — gets it by `and_comm`.
 * [Stacks Project, Tag 03XF](https://stacks.math.columbia.edu/tag/03XF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory MonoidalCategory
@@ -143,12 +147,12 @@ further hypothesis. -/
 @[stacks 0CVK]
 theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_finiteType (f : X ⟶ Y)
     (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
     [F.IsQuasicoherentOnSite] [F.IsFiniteType] [G.IsQuasicoherentOnSite]
-    (x : points B S hS X.1)
-    (hflat : IsFlatOverAtPoint B S hS X.2 f.hom F x) :
+    (x : points B S hS X.obj)
+    (hflat : IsFlatOverAtPoint B S hS X.property f.hom F x) :
     IsWeaklyAssociatedPoint B S hS X (F ⊗ (modulePullback B S hS f).obj G) x ↔
-      (IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.1 f.hom x) ∧
+      (IsWeaklyAssociatedPoint B S hS Y G (pointsMap B S hS X.obj f.hom x) ∧
         x ∈ relativeWeaklyAssociatedPoints B S hS f F) := by
   obtain ⟨d, w, rfl⟩ := exists_chartDiagram_chartSchemeToPoints_eq B S hS f x
   have : (F ⊗ (modulePullback B S hS f).obj G).IsQuasicoherentOnSite :=
@@ -166,7 +170,7 @@ theorem isWeaklyAssociatedPoint_tensor_modulePullback_iff_of_finiteType (f : X �
     isQuasicoherent_restrictToChart B S hS Y G inferInstance d.V
   have hrel : w ∈ Stacks.Divisors.relativeAssassin (chartDiagramSchemeMap B S hS f d)
         (chartDiagramRestrictSource B S hS f F d) ↔
-      IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.1 d.U w) := by
+      IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.obj d.U w) := by
     refine ⟨isRelativeWeaklyAssociatedPoint_of_mem_relativeAssassin_chartDiagram B S hS f F
       inferInstance d w, fun hx => ?_⟩
     rw [← _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints_eq_relativeAssassin

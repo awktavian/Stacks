@@ -129,7 +129,7 @@ public structure LocalData (F G : X.Modules) (P : F.Submodule) where
 members of the cover over which the value of the glued morphism on `s` is assembled. -/
 public def SpanOpens (D : ∀ V : X.Opens, Submodule Γ(X, V) Γ(F, V)) (V : X.Opens)
     (s : Γ(F, V)) : Type u :=
-  { W : { W : X.Opens // W ≤ V } // F.presheaf.map (homOfLE W.2).op s ∈ D W.1 }
+  { W : { W : X.Opens // W ≤ V } // F.presheaf.map (homOfLE W.property).op s ∈ D W.val }
 
 namespace LocalData
 
@@ -142,7 +142,7 @@ public lemma μ_congr {V : X.Opens} {s t : Γ(F, V)} (hs : s ∈ E.D V) (ht : t 
   rfl
 
 /-- The open underlying a member of `Stacks.AlgebraicGeometry.SubmoduleHomGlue.SpanOpens`. -/
-public abbrev spanOpen {V : X.Opens} {s : Γ(F, V)} (W : SpanOpens E.D V s) : X.Opens := W.1.1
+public abbrev spanOpen {V : X.Opens} {s : Γ(F, V)} (W : SpanOpens E.D V s) : X.Opens := W.val.val
 
 /-- A section of `P` lies in `D` on a family of opens covering its domain. -/
 public lemma le_iSup_spanOpens {V : X.Opens} {s : Γ(F, V)}
@@ -156,18 +156,18 @@ public lemma le_iSup_spanOpens {V : X.Opens} {s : Γ(F, V)}
 the restricted section is the restriction from the original domain. -/
 public lemma map_mem_of_le {V : X.Opens} {s : Γ(F, V)} (W : SpanOpens E.D V s) {Z : X.Opens}
     (hZ : Z ≤ E.spanOpen W) :
-    F.presheaf.map (homOfLE (hZ.trans W.1.2)).op s ∈ E.D Z :=
-  presheaf_map_map W.1.2 hZ s ▸ E.map_mem hZ W.2
+    F.presheaf.map (homOfLE (hZ.trans W.val.property)).op s ∈ E.D Z :=
+  presheaf_map_map W.val.property hZ s ▸ E.map_mem hZ W.property
 
 /-- The local values of a section on two witnessing opens agree on their intersection. -/
 public lemma μ_inf_compat {V : X.Opens} {s : Γ(F, V)} (W W' : SpanOpens E.D V s) :
     G.presheaf.map (homOfLE (inf_le_left : E.spanOpen W ⊓ E.spanOpen W' ≤ E.spanOpen W)).op
-        (E.μ (E.spanOpen W) _ W.2) =
+        (E.μ (E.spanOpen W) _ W.property) =
       G.presheaf.map
         (homOfLE (inf_le_right : E.spanOpen W ⊓ E.spanOpen W' ≤ E.spanOpen W')).op
-        (E.μ (E.spanOpen W') _ W'.2) := by
-  rw [← E.μ_map (inf_le_left : E.spanOpen W ⊓ E.spanOpen W' ≤ E.spanOpen W) _ W.2,
-    ← E.μ_map (inf_le_right : E.spanOpen W ⊓ E.spanOpen W' ≤ E.spanOpen W') _ W'.2]
+        (E.μ (E.spanOpen W') _ W'.property) := by
+  rw [← E.μ_map (inf_le_left : E.spanOpen W ⊓ E.spanOpen W' ≤ E.spanOpen W) _ W.property,
+    ← E.μ_map (inf_le_right : E.spanOpen W ⊓ E.spanOpen W' ≤ E.spanOpen W') _ W'.property]
   exact E.μ_congr _ _ (by rw [presheaf_map_map, presheaf_map_map])
 
 /-! ### The glued value -/
@@ -177,8 +177,8 @@ over `V` restricting to `μ_W (s|_W)` on every open `W ≤ V` carrying `s` into 
 public def gluedValue (V : X.Opens) (s : Γ(F, V)) (hs : s ∈ P.toSubmodule.obj (op V)) :
     Γ(G, V) :=
   (TopCat.Sheaf.existsUnique_gluing_of_isSheafPresheaf G.isSheaf
-    (ι := SpanOpens E.D V s) (fun W => E.spanOpen W) (fun W => W.1.2)
-    (E.le_iSup_spanOpens hs) (fun W => E.μ (E.spanOpen W) _ W.2)
+    (ι := SpanOpens E.D V s) (fun W => E.spanOpen W) (fun W => W.val.property)
+    (E.le_iSup_spanOpens hs) (fun W => E.μ (E.spanOpen W) _ W.property)
     (fun W W' => E.μ_inf_compat W W')).choose
 
 /-- The glued value restricts to the prescribed value on every open carrying the section into
@@ -188,8 +188,8 @@ public lemma map_gluedValue {V : X.Opens} {s : Γ(F, V)} (hs : s ∈ P.toSubmodu
     G.presheaf.map (homOfLE hW).op (E.gluedValue V s hs) =
       E.μ W (F.presheaf.map (homOfLE hW).op s) hmem :=
   (TopCat.Sheaf.existsUnique_gluing_of_isSheafPresheaf G.isSheaf
-    (ι := SpanOpens E.D V s) (fun W => E.spanOpen W) (fun W => W.1.2)
-    (E.le_iSup_spanOpens hs) (fun W => E.μ (E.spanOpen W) _ W.2)
+    (ι := SpanOpens E.D V s) (fun W => E.spanOpen W) (fun W => W.val.property)
+    (E.le_iSup_spanOpens hs) (fun W => E.μ (E.spanOpen W) _ W.property)
     (fun W W' => E.μ_inf_compat W W')).choose_spec.1 ⟨⟨W, hW⟩, hmem⟩
 
 /-- Two sections of `G` over `V` agreeing on a cover of `V` are equal; stated with the index type
@@ -204,9 +204,9 @@ public lemma eq_of_locally_eq {V : X.Opens} {ι : Type u} (W : ι → X.Opens)
 equal. -/
 private lemma eq_of_spanOpens_eq {V : X.Opens} {s : Γ(F, V)}
     (hs : s ∈ P.toSubmodule.obj (op V)) {a b : Γ(G, V)}
-    (h : ∀ W : SpanOpens E.D V s, G.presheaf.map (homOfLE W.1.2).op a =
-      G.presheaf.map (homOfLE W.1.2).op b) : a = b :=
-  eq_of_locally_eq (ι := SpanOpens E.D V s) (fun W => E.spanOpen W) (fun W => W.1.2)
+    (h : ∀ W : SpanOpens E.D V s, G.presheaf.map (homOfLE W.val.property).op a =
+      G.presheaf.map (homOfLE W.val.property).op b) : a = b :=
+  eq_of_locally_eq (ι := SpanOpens E.D V s) (fun W => E.spanOpen W) (fun W => W.val.property)
     (E.le_iSup_spanOpens hs) h
 
 /-- On an open carrying the section into `D` the glued value *is* the prescribed value. -/
@@ -241,8 +241,8 @@ public lemma gluedValue_add (V : X.Opens) (s t : Γ(F, V))
       E.gluedValue V s hs + E.gluedValue V t ht := by
   refine eq_of_locally_eq (ι := SpanOpens E.D V s × SpanOpens E.D V t)
     (fun W => E.spanOpen W.1 ⊓ E.spanOpen W.2)
-    (fun W => le_trans inf_le_left W.1.1.2) (E.le_iSup_spanOpens_inf hs ht) fun W => ?_
-  have hZ : E.spanOpen W.1 ⊓ E.spanOpen W.2 ≤ V := le_trans inf_le_left W.1.1.2
+    (fun W => le_trans inf_le_left W.1.val.property) (E.le_iSup_spanOpens_inf hs ht) fun W => ?_
+  have hZ : E.spanOpen W.1 ⊓ E.spanOpen W.2 ≤ V := le_trans inf_le_left W.1.val.property
   have hsZ : F.presheaf.map (homOfLE hZ).op s ∈ E.D (E.spanOpen W.1 ⊓ E.spanOpen W.2) :=
     E.map_mem_of_le W.1 inf_le_left
   have htZ : F.presheaf.map (homOfLE hZ).op t ∈ E.D (E.spanOpen W.1 ⊓ E.spanOpen W.2) :=
@@ -263,15 +263,15 @@ public lemma gluedValue_smul (V : X.Opens) (r : Γ(X, V)) (s : Γ(F, V))
     (hs : s ∈ P.toSubmodule.obj (op V)) :
     E.gluedValue V (r • s) (Submodule.smul_mem _ r hs) = r • E.gluedValue V s hs := by
   refine E.eq_of_spanOpens_eq hs fun W => ?_
-  have hsmul : F.presheaf.map (homOfLE W.1.2).op (r • s) =
-      X.presheaf.map (homOfLE W.1.2).op r • F.presheaf.map (homOfLE W.1.2).op s :=
-    F.map_smul (homOfLE W.1.2) r s
-  have hrsZ : F.presheaf.map (homOfLE W.1.2).op (r • s) ∈ E.D (E.spanOpen W) := by
-    rw [hsmul]; exact Submodule.smul_mem _ _ W.2
-  refine (E.map_gluedValue (Submodule.smul_mem _ r hs) W.1.2 hrsZ).trans
-    (((E.μ_congr hrsZ (Submodule.smul_mem _ _ W.2) hsmul).trans
-      (E.μ_smul _ _ _ W.2)).trans ?_)
-  rw [G.map_smul (homOfLE W.1.2) r _, E.map_gluedValue hs W.1.2 W.2]
+  have hsmul : F.presheaf.map (homOfLE W.val.property).op (r • s) =
+      X.presheaf.map (homOfLE W.val.property).op r • F.presheaf.map (homOfLE W.val.property).op s :=
+    F.map_smul (homOfLE W.val.property) r s
+  have hrsZ : F.presheaf.map (homOfLE W.val.property).op (r • s) ∈ E.D (E.spanOpen W) := by
+    rw [hsmul]; exact Submodule.smul_mem _ _ W.property
+  refine (E.map_gluedValue (Submodule.smul_mem _ r hs) W.val.property hrsZ).trans
+    (((E.μ_congr hrsZ (Submodule.smul_mem _ _ W.property) hsmul).trans
+      (E.μ_smul _ _ _ W.property)).trans ?_)
+  rw [G.map_smul (homOfLE W.val.property) r _, E.map_gluedValue hs W.val.property W.property]
 
 /-- The glued value commutes with restriction. -/
 public lemma gluedValue_map {V W : X.Opens} (h : W ≤ V) (s : Γ(F, V))
@@ -279,27 +279,27 @@ public lemma gluedValue_map {V W : X.Opens} (h : W ≤ V) (s : Γ(F, V))
     E.gluedValue W (F.presheaf.map (homOfLE h).op s) (map_mem_P h hs) =
       G.presheaf.map (homOfLE h).op (E.gluedValue V s hs) := by
   refine E.eq_of_spanOpens_eq (map_mem_P h hs) fun Z => ?_
-  have hcomp : F.presheaf.map (homOfLE Z.1.2).op (F.presheaf.map (homOfLE h).op s) =
-      F.presheaf.map (homOfLE (Z.1.2.trans h)).op s :=
-    presheaf_map_map h Z.1.2 s
-  have hZV : F.presheaf.map (homOfLE (Z.1.2.trans h)).op s ∈ E.D (E.spanOpen Z) := by
-    rw [← hcomp]; exact Z.2
-  have e2 : G.presheaf.map (homOfLE Z.1.2).op
+  have hcomp : F.presheaf.map (homOfLE Z.val.property).op (F.presheaf.map (homOfLE h).op s) =
+      F.presheaf.map (homOfLE (Z.val.property.trans h)).op s :=
+    presheaf_map_map h Z.val.property s
+  have hZV : F.presheaf.map (homOfLE (Z.val.property.trans h)).op s ∈ E.D (E.spanOpen Z) := by
+    rw [← hcomp]; exact Z.property
+  have e2 : G.presheaf.map (homOfLE Z.val.property).op
         (G.presheaf.map (homOfLE h).op (E.gluedValue V s hs)) =
-      E.μ (E.spanOpen Z) (F.presheaf.map (homOfLE (Z.1.2.trans h)).op s) hZV := by
-    rw [presheaf_map_map h Z.1.2 (E.gluedValue V s hs)]
-    exact E.map_gluedValue hs (Z.1.2.trans h) hZV
-  exact (E.map_gluedValue (map_mem_P h hs) Z.1.2 Z.2).trans
-    ((E.μ_congr Z.2 hZV hcomp).trans e2.symm)
+      E.μ (E.spanOpen Z) (F.presheaf.map (homOfLE (Z.val.property.trans h)).op s) hZV := by
+    rw [presheaf_map_map h Z.val.property (E.gluedValue V s hs)]
+    exact E.map_gluedValue hs (Z.val.property.trans h) hZV
+  exact (E.map_gluedValue (map_mem_P h hs) Z.val.property Z.property).trans
+    ((E.μ_congr Z.property hZV hcomp).trans e2.symm)
 
 /-- The glued value as local morphism data on the whole of `X`, which is the shape the glueing of
 morphisms of sheaves of modules consumes. -/
 public def gluedLocal : TopCat.Sheaf.LocalModuleHom (asModules P).val G.val ⊤ where
   app V _ := ModuleCat.ofHom
-    { toFun := fun t => E.gluedValue V t.1 t.2
-      map_add' := fun t u => E.gluedValue_add V t.1 u.1 t.2 u.2
-      map_smul' := fun r t => E.gluedValue_smul V r t.1 t.2 }
-  naturality _ hWV t := E.gluedValue_map hWV t.1 t.2
+    { toFun := fun t => E.gluedValue V t.val t.property
+      map_add' := fun t u => E.gluedValue_add V t.val u.val t.property u.property
+      map_smul' := fun r t => E.gluedValue_smul V r t.val t.property }
+  naturality _ hWV t := E.gluedValue_map hWV t.val t.property
 
 /-- **The glued morphism out of `P`.** -/
 public def gluedHom : asModules P ⟶ G :=
@@ -309,7 +309,7 @@ public def gluedHom : asModules P ⟶ G :=
 
 /-- The glued morphism acts on sections by the glued value. -/
 public lemma gluedHom_app (V : X.Opens) (t : Γ(asModules P, V)) :
-    Scheme.Modules.Hom.app E.gluedHom V t = E.gluedValue V t.1 t.2 :=
+    Scheme.Modules.Hom.app E.gluedHom V t = E.gluedValue V t.val t.property :=
   congr($((Stacks.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_cover
     (M := asModules P) (N := G) (ι := PUnit.{u + 1}) (U := fun _ => (⊤ : X.Opens)) (by simp)
     (fun _ => E.gluedLocal) (fun _ _ _ _ _ => rfl)).choose_spec.1 PUnit.unit V le_top) t)
@@ -327,14 +327,14 @@ public lemma hom_ext (q q' : asModules P ⟶ G)
     q = q' := by
   refine Scheme.Modules.hom_ext q q' fun V => ?_
   ext t
-  refine E.eq_of_spanOpens_eq t.2 fun Z => ?_
+  refine E.eq_of_spanOpens_eq t.property fun Z => ?_
   have hn : ∀ Q : asModules P ⟶ G,
       Scheme.Modules.Hom.app Q (E.spanOpen Z)
-          ((asModules P).presheaf.map (homOfLE Z.1.2).op t) =
-        G.presheaf.map (homOfLE Z.1.2).op (Scheme.Modules.Hom.app Q V t) :=
-    fun Q => NatTrans.naturality_apply Q.mapPresheaf (homOfLE Z.1.2).op t
+          ((asModules P).presheaf.map (homOfLE Z.val.property).op t) =
+        G.presheaf.map (homOfLE Z.val.property).op (Scheme.Modules.Hom.app Q V t) :=
+    fun Q => NatTrans.naturality_apply Q.mapPresheaf (homOfLE Z.val.property).op t
   rw [← hn q, ← hn q']
-  exact h (E.spanOpen Z) _ Z.2
+  exact h (E.spanOpen Z) _ Z.property
 
 /-- **The morphism out of `P` prescribed by the local data, and the only one.** -/
 public theorem existsUnique_hom :

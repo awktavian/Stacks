@@ -5,6 +5,7 @@ public import StacksFrontier.Algebra.Homology.QuasiIsoOfShortExact
 public import StacksFrontier.Algebra.Homology.HomotopyCategory.Adjunction
 public import Mathlib.Algebra.Homology.DerivedCategory.TStructure
 public import Mathlib.Algebra.Category.Grp.AB
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 public import Mathlib.Algebra.Category.Grp.Zero
 public import Mathlib.Algebra.Category.Grp.Limits
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
@@ -91,10 +92,10 @@ private lemma mono_nsmul_mappingCone {A : Type*} [Category A] [Abelian A]
     Mono (n • 𝟙 ((CochainComplex.mappingCone f).X i)) := by
   apply Preadditive.mono_of_cancel_zero
   intro Z g hg
-  have h₁ : g ≫ (CochainComplex.mappingCone.fst f).1.v i (i+1) rfl = 0 := by
+  have h₁ : g ≫ (CochainComplex.mappingCone.fst f).val.v i (i+1) rfl = 0 := by
     apply (cancel_mono (n • 𝟙 (K.X (i+1)))).mp
     simpa [Preadditive.comp_nsmul, Preadditive.nsmul_comp] using
-      congrArg (fun t => t ≫ (CochainComplex.mappingCone.fst f).1.v i (i+1) rfl) hg
+      congrArg (fun t => t ≫ (CochainComplex.mappingCone.fst f).val.v i (i+1) rfl) hg
   have h₂ : g ≫ (CochainComplex.mappingCone.snd f).v i i (add_zero i) = 0 := by
     apply (cancel_mono (n • 𝟙 (L.X i))).mp
     simpa [Preadditive.comp_nsmul, Preadditive.nsmul_comp] using
@@ -396,7 +397,7 @@ private theorem torsionSubfunctorPresheaf_isSheaf (F : Sheaf J AddCommGrpCat.{w}
   change Presieve.IsSheaf J (locallyTorsionSubfunctor J F).toFunctor
   apply Subfunctor.sheafify_isSheaf
   rw [← isSheaf_iff_isSheaf_of_type]
-  exact GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.2
+  exact GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.property
 
 private def torsionSubsheaf (F : Sheaf J AddCommGrpCat.{w}) :
     Sheaf J AddCommGrpCat.{w} :=
@@ -485,11 +486,12 @@ private noncomputable def torsionSubsheafAdjunction :
     (torsionSheafProperty J).ι ⊣ torsionSubsheafFunctor J :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun X F =>
-        { toFun := fun f => ObjectProperty.homMk (torsionSubsheafLift J X.2 f)
+        { toFun := fun f => ObjectProperty.homMk (torsionSubsheafLift J X.property f)
           invFun := fun g => g.hom ≫ torsionSubsheafι J F
-          left_inv := torsionSubsheafLift_fac J X.2
+          left_inv := torsionSubsheafLift_fac J X.property
           right_inv := fun g => InducedCategory.hom_ext
-            (torsionSubsheafLift_unique J X.2 (g.hom ≫ torsionSubsheafι J F) g.hom rfl).symm }
+            (torsionSubsheafLift_unique J X.property (g.hom ≫ torsionSubsheafι J F) g.hom
+              rfl).symm }
       homEquiv_naturality_left_symm := fun _ _ => rfl
       homEquiv_naturality_right := fun _ _ => rfl }
 
@@ -672,7 +674,7 @@ private lemma section_eq_zero_of_locally_zero (F : Sheaf J AddCommGrpCat.{w})
     (U : C) (x : F.obj.obj (op U)) (R : Sieve U) (hR : R ∈ J U)
     (hx : ∀ (V : C) (f : V ⟶ U), R f → F.obj.map f.op x = 0) : x = 0 := by
   have hF := (isSheaf_iff_isSheaf_of_type J _).mp
-    (GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.2
+    (GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.property
       (F := forget AddCommGrpCat.{w}))
   apply (hF.isSeparated _ hR).ext
   intro V f hf

@@ -46,8 +46,8 @@ The vocabulary the two tags are stated in —
   quasi-compact relative Proj over an affine open of the base is quasi-compact.
 * `Stacks.AlgebraicGeometry.RelativeProjGradedIdeal.exists_finiteType_degreeQuotientPresentation`:
   the content of **Tag 0802**, with the relative case of Tag 0801 as an argument; the tag is
-  registered on the statement with that argument discharged, in
-  `StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/FiniteTypeDegreeQuotientPresentation.lean`.
+  registered on the statement with that argument discharged, in the module
+  `StacksFrontier.AlgebraicGeometry.RelativeProjGradedIdeal.FiniteTypeDegreeQuotientPresentation`.
 * `…RelativeProjGradedIdeal.exists_finiteType_presentation_supp_of_vanishingIdeal`:
   the content of **Tag 0803** — the submodule chosen so that `𝒜_d/ℱ` is supported away from an open
   of the base the closed subscheme misses — with the relative case of Tag 0801 as an argument;
@@ -83,7 +83,8 @@ relative Proj quasi-compact, which is the hypothesis the absolute case of Tag 08
 with, so the construction of the presentation is downstream of this file and the statements here
 cannot consume it.
 
-Two apparent obstructions are *not* among the inputs at all: the `Submodule`-versus-`AddSubgroup` grading mismatch has a bridge
+Two apparent obstructions are *not* among the inputs at all: the
+`Submodule`-versus-`AddSubgroup` grading mismatch has a bridge
 (`Stacks.ProjChartKerQuotient.ker_eq_ker_projMap_quotientMk` reproves the absolute case at an
 `AddSubgroup`-valued grading outright), and the chart-level comparison of the relative twists and
 of the relative section map with the absolute ones exists
@@ -324,8 +325,8 @@ variable {X : Scheme.{u}} [CompactSpace X] [QuasiSeparatedSpace X]
 of finite type: this is Tag 01PG, through the extension lemma Tag 01PF. -/
 private theorem exists_finiteTypeSubobject_section (F : X.Modules) [F.IsQuasicoherent]
     (W : X.Opens) (hW : IsAffineOpen W) (s : Γ(F, W)) :
-    ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.1 : X.Modules), W)),
-      G.1.arrow.app W z = s :=
+    ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.obj : X.Modules), W)),
+      G.obj.arrow.app W z = s :=
   exists_finiteTypeQuasicoherentSubobject_section_of_extension F W s fun G hqc hft => by
     have := hqc
     have := hft
@@ -341,19 +342,19 @@ private theorem exists_finiteTypeSubobject_sections (F : X.Modules) [F.IsQuasico
         ∀ x ∈ t, ∃ z, G.arrow.app x.1 z = x.2 := by
   classical
   have hlocal : ∀ x : t, ∃ G : FiniteTypeQuasicoherentSubobject F,
-      ∃ z, G.1.arrow.app x.1.1 z = x.1.2 :=
-    fun x => exists_finiteTypeSubobject_section F x.1.1 (ht x.1 x.2) x.1.2
+      ∃ z, G.obj.arrow.app x.val.1 z = x.val.2 :=
+    fun x => exists_finiteTypeSubobject_section F x.val.1 (ht x.val x.property) x.val.2
   choose G z hz using hlocal
-  refine ⟨(IsFiltered.sup (Finset.univ.image G) ∅).1,
-    (IsFiltered.sup (Finset.univ.image G) ∅).2.1,
-    (IsFiltered.sup (Finset.univ.image G) ∅).2.2, fun x hx => ?_⟩
-  have hle : (G ⟨x, hx⟩).1 ≤ (IsFiltered.sup (Finset.univ.image G) ∅).1 :=
+  refine ⟨(IsFiltered.sup (Finset.univ.image G) ∅).obj,
+    (IsFiltered.sup (Finset.univ.image G) ∅).property.1,
+    (IsFiltered.sup (Finset.univ.image G) ∅).property.2, fun x hx => ?_⟩
+  have hle : (G ⟨x, hx⟩).obj ≤ (IsFiltered.sup (Finset.univ.image G) ∅).obj :=
     leOfHom (IsFiltered.toSup (Finset.univ.image G) ∅
       (Finset.mem_image.mpr ⟨⟨x, hx⟩, Finset.mem_univ _, rfl⟩)).hom
-  have h1 : (G ⟨x, hx⟩).1.ofLE (IsFiltered.sup (Finset.univ.image G) ∅).1 hle ≫
-      (IsFiltered.sup (Finset.univ.image G) ∅).1.arrow = (G ⟨x, hx⟩).1.arrow :=
+  have h1 : (G ⟨x, hx⟩).obj.ofLE (IsFiltered.sup (Finset.univ.image G) ∅).obj hle ≫
+      (IsFiltered.sup (Finset.univ.image G) ∅).obj.arrow = (G ⟨x, hx⟩).obj.arrow :=
     Subobject.ofLE_arrow hle
-  refine ⟨((G ⟨x, hx⟩).1.ofLE _ hle).app x.1 (z ⟨x, hx⟩), ?_⟩
+  refine ⟨((G ⟨x, hx⟩).obj.ofLE _ hle).app x.1 (z ⟨x, hx⟩), ?_⟩
   rw [← ConcreteCategory.comp_apply, ← Scheme.Modules.Hom.comp_app, h1]
   exact hz ⟨x, hx⟩
 
@@ -549,7 +550,7 @@ private structure LocalKernelGenerators (A : SheafGradedAlgebra S) {Z : Scheme.{
   num_mem (w : ↥gens) : num w ∈ A.grading U (exp • e)
   /-- Each numerator represents its generator. -/
   num_mk (w : ↥gens) :
-    HomogeneousLocalization.Away.mk (A.grading U) f.2 exp (num w) (num_mem w) = w.val
+    HomogeneousLocalization.Away.mk (A.grading U) f.property exp (num w) (num_mem w) = w.val
   /-- Each numerator is homogeneous of degree `d`. -/
   num_deg (w : ↥gens) : num w ∈ A.grading U d
   /-- Each numerator dies in the quotient. -/
@@ -567,40 +568,41 @@ private theorem exists_uniform_degree_chart (A : SheafGradedAlgebra S) {Z : Sche
     {i : Z ⟶ (relativeProj A).scheme} [IsClosedImmersion i]
     [QuasiCompact (relativeProj A).toBase] (P : GradedQuotientPresentation A i)
     (hi : AlgebraicGeometry.LocallyOfFinitePresentation i) (U : S.affineOpens) :
-    ∃ D : ℕ, 0 < D ∧ ∃ Sg : Finset (Σ n : ℕ, A.grading U.1 n),
+    ∃ D : ℕ, 0 < D ∧ ∃ Sg : Finset (Σ n : ℕ, A.grading U.val n),
       (∀ x ∈ Sg, 0 < x.1) ∧
-      (⨆ x : ↥Sg, AlgebraicGeometry.Proj.basicOpen (A.grading U.1)
-        (x.1.2 : A.sectionRing U.1)) = ⊤ ∧
+      (⨆ x : ↥Sg, AlgebraicGeometry.Proj.basicOpen (A.grading U.val)
+        (x.val.2 : A.sectionRing U.val)) = ⊤ ∧
       ∀ D' : ℕ, D ∣ D' → 0 < D' → ∀ x : ↥Sg,
-        Nonempty (LocalKernelGenerators A P D' U.1 x.1.1 x.1.2) := by
+        Nonempty (LocalKernelGenerators A P D' U.val x.val.1 x.val.2) := by
   classical
   obtain ⟨tg, htgdeg, htgrad⟩ :=
-    (AlgebraicGeometry.Proj.compactSpace_iff (A.grading U.1)).mp
-      (compactSpace_proj_grading A U.1 U.2)
+    (AlgebraicGeometry.Proj.compactSpace_iff (A.grading U.val)).mp
+      (compactSpace_proj_grading A U.val U.property)
   obtain ⟨Sg, hSpos, hSsurj, -⟩ :=
     Stacks.RingTheory.UniformDegreeKernel.exists_homogeneous_finset_lift
-      (A.grading U.1) tg htgdeg
-  have hcov : (⨆ x : ↥Sg, AlgebraicGeometry.Proj.basicOpen (A.grading U.1)
-      (x.1.2 : A.sectionRing U.1)) = ⊤ := by
+      (A.grading U.val) tg htgdeg
+  have hcov : (⨆ x : ↥Sg, AlgebraicGeometry.Proj.basicOpen (A.grading U.val)
+      (x.val.2 : A.sectionRing U.val)) = ⊤ := by
     refine le_antisymm le_top ?_
     rw [← AlgebraicGeometry.Proj.iSup_basicOpen_eq_top_of_irrelevant_le_radical
-      (A.grading U.1) tg htgrad]
+      (A.grading U.val) tg htgrad]
     refine iSup₂_le fun f hf => ?_
     obtain ⟨x, hx, hxf⟩ := hSsurj f hf
-    have hle := le_iSup (fun c : ↥Sg => AlgebraicGeometry.Proj.basicOpen (A.grading U.1)
-      (c.1.2 : A.sectionRing U.1)) (⟨x, hx⟩ : ↥Sg)
+    have hle := le_iSup (fun c : ↥Sg => AlgebraicGeometry.Proj.basicOpen (A.grading U.val)
+      (c.val.2 : A.sectionRing U.val)) (⟨x, hx⟩ : ↥Sg)
     rwa [hxf] at hle
   obtain ⟨D, hDpos, hDdata⟩ :=
     Stacks.RingTheory.UniformDegreeKernel.exists_uniform_degree_kernel_generators_multiple
-      (A.grading U.1) (P.target.grading U.1) (P.hom.sectionHom U.1) Sg hSpos
-      (fun x hx => away_sectionHom_ker_fg P hi U.1 U.2 (x.2 : A.sectionRing U.1) x.1 x.2.2
+      (A.grading U.val) (P.target.grading U.val) (P.hom.sectionHom U.val) Sg hSpos
+      (fun x hx =>
+          away_sectionHom_ker_fg P hi U.val U.property (x.2 : A.sectionRing U.val) x.1 x.2.property
         (hSpos x hx))
   refine ⟨D, hDpos, Sg, hSpos, hcov, fun D' hdvd hD'pos x => ?_⟩
   obtain ⟨e', hde', T, aa, haa, hphi, hmkk, hspan⟩ := hDdata D' hdvd hD'pos x
-  have hdeg : ∀ w, aa w ∈ A.grading U.1 D' := by
+  have hdeg : ∀ w, aa w ∈ A.grading U.val D' := by
     intro w
     have h1 := haa w
-    have h2 : e' • x.1.1 = D' := by rw [hde']; simp
+    have h2 : e' • x.val.1 = D' := by rw [hde']; simp
     rwa [h2] at h1
   exact ⟨{ exp := e', gens := T, num := aa, num_mem := haa, num_mk := hmkk,
            num_deg := hdeg, num_zero := hphi, span_eq := hspan }⟩
@@ -612,33 +614,33 @@ private theorem exists_uniform_degree_cover (A : SheafGradedAlgebra S) {Z : Sche
     {i : Z ⟶ (relativeProj A).scheme} [CompactSpace S] [IsClosedImmersion i]
     [QuasiCompact (relativeProj A).toBase] (P : GradedQuotientPresentation A i)
     (hi : AlgebraicGeometry.LocallyOfFinitePresentation i) :
-    ∃ d : ℕ, 0 < d ∧ ∃ BC : Finset S.affineOpens, (⨆ V : ↥BC, (V.1.1 : S.Opens)) = ⊤ ∧
-      ∃ Sg : ∀ V : ↥BC, Finset (Σ n : ℕ, A.grading V.1.1 n),
+    ∃ d : ℕ, 0 < d ∧ ∃ BC : Finset S.affineOpens, (⨆ V : ↥BC, (V.val.val : S.Opens)) = ⊤ ∧
+      ∃ Sg : ∀ V : ↥BC, Finset (Σ n : ℕ, A.grading V.val.val n),
         (∀ (V : ↥BC), ∀ x ∈ Sg V, 0 < x.1) ∧
-        (∀ V : ↥BC, (⨆ x : ↥(Sg V), AlgebraicGeometry.Proj.basicOpen (A.grading V.1.1)
-          (x.1.2 : A.sectionRing V.1.1)) = ⊤) ∧
+        (∀ V : ↥BC, (⨆ x : ↥(Sg V), AlgebraicGeometry.Proj.basicOpen (A.grading V.val.val)
+          (x.val.2 : A.sectionRing V.val.val)) = ⊤) ∧
         ∀ (V : ↥BC) (x : ↥(Sg V)),
-          Nonempty (LocalKernelGenerators A P d V.1.1 x.1.1 x.1.2) := by
+          Nonempty (LocalKernelGenerators A P d V.val.val x.val.1 x.val.2) := by
   classical
   have htopcompact : IsCompact ((⊤ : S.Opens) : Set S) := by
     rw [TopologicalSpace.Opens.coe_top]
     exact isCompact_univ
   obtain ⟨baseCover, hbcFin, hbc⟩ :=
     (isCompact_iff_finite_and_eq_biUnion_affineOpens (U := (⊤ : S.Opens))).mp htopcompact
-  have hcov : (⨆ V : ↥hbcFin.toFinset, (V.1.1 : S.Opens)) = ⊤ := by
+  have hcov : (⨆ V : ↥hbcFin.toFinset, (V.val.val : S.Opens)) = ⊤ := by
     refine le_antisymm le_top ?_
     rw [hbc]
     refine iSup₂_le fun W hW => ?_
-    exact le_iSup (fun V : ↥hbcFin.toFinset => (V.1.1 : S.Opens))
+    exact le_iSup (fun V : ↥hbcFin.toFinset => (V.val.val : S.Opens))
       (⟨W, hbcFin.mem_toFinset.mpr hW⟩ : ↥hbcFin.toFinset)
   choose DD hDDpos Sgen hSpos hScov hDDdata using
     fun V : S.affineOpens => exists_uniform_degree_chart A P hi V
   obtain ⟨d, hdpos, hddvd⟩ := exists_common_positive_multiple
     (hbcFin.toFinset.image DD)
     (fun n hn => by obtain ⟨V, -, rfl⟩ := Finset.mem_image.mp hn; exact hDDpos V)
-  exact ⟨d, hdpos, hbcFin.toFinset, hcov, fun V => Sgen V.1, fun V => hSpos V.1,
-    fun V => hScov V.1,
-    fun V x => hDDdata V.1 d (hddvd _ (Finset.mem_image_of_mem DD V.2)) hdpos x⟩
+  exact ⟨d, hdpos, hbcFin.toFinset, hcov, fun V => Sgen V.val, fun V => hSpos V.val,
+    fun V => hScov V.val,
+    fun V x => hDDdata V.val d (hddvd _ (Finset.mem_image_of_mem DD V.property)) hdpos x⟩
 
 /-- **The degree and the finite type subobject of Tag 0802.** For a closed subscheme of finite
 presentation of a quasi-compact relative Proj over a quasi-compact quasi-separated base there is
@@ -657,54 +659,54 @@ private theorem exists_degreeSubobject (A : SheafGradedAlgebra S) {Z : Scheme.{u
             CutsOutOnCharts A (kernelSubobjectSubmodule A P.hom d H) P.hom := by
   classical
   obtain ⟨d, hdpos, BC, hcov, Sg, hSpos, hScov, hdata⟩ := exists_uniform_degree_cover A P hi
-  let GG : ∀ (V : ↥BC) (x : ↥(Sg V)), LocalKernelGenerators A P d V.1.1 x.1.1 x.1.2 :=
+  let GG : ∀ (V : ↥BC) (x : ↥(Sg V)), LocalKernelGenerators A P d V.val.val x.val.1 x.val.2 :=
     fun V x => (hdata V x).some
   have hKqc := isQuasicoherent_kernelModule A P.hom d
   have hsec : ∀ (V : ↥BC) (x : ↥(Sg V)) (w : ↥(GG V x).gens),
-      ∃ κ : Γ(kernelModule A P.hom d, V.1.1),
-        DirectSum.of (A.sectionPieces V.1.1) d ((kernelInclusion A P.hom d).app V.1.1 κ) =
+      ∃ κ : Γ(kernelModule A P.hom d, V.val.val),
+        DirectSum.of (A.sectionPieces V.val.val) d ((kernelInclusion A P.hom d).app V.val.val κ) =
           (GG V x).num w := by
     intro V x w
     obtain ⟨β, hβ⟩ := (GG V x).num_deg w
-    obtain ⟨κ, hκ⟩ := (mem_range_kernelInclusion_app_iff A P.hom d V.1.1 β).mpr
-      ((sectionHom_of_eq_zero_iff P.hom V.1.1 d β).mp (by rw [hβ]; exact (GG V x).num_zero w))
-    exact ⟨κ, (congrArg (DirectSum.of (A.sectionPieces V.1.1) d) hκ).trans hβ⟩
+    obtain ⟨κ, hκ⟩ := (mem_range_kernelInclusion_app_iff A P.hom d V.val.val β).mpr
+      ((sectionHom_of_eq_zero_iff P.hom V.val.val d β).mp (by rw [hβ]; exact (GG V x).num_zero w))
+    exact ⟨κ, (congrArg (DirectSum.of (A.sectionPieces V.val.val) d) hκ).trans hβ⟩
   choose κ hκ using hsec
   obtain ⟨G, hGqc, hGft, hGsec⟩ :=
     @exists_finiteTypeSubobject_sections S _ _ (kernelModule A P.hom d) hKqc
       (BC.attach.biUnion fun V => (Sg V).attach.biUnion fun x =>
         (GG V x).gens.attach.image fun w =>
-          (⟨V.1.1, κ V x w⟩ : (W : S.Opens) × Γ(kernelModule A P.hom d, W)))
+          (⟨V.val.val, κ V x w⟩ : (W : S.Opens) × Γ(kernelModule A P.hom d, W)))
       (by
         intro v hv
         obtain ⟨V, -, hv⟩ := Finset.mem_biUnion.mp hv
         obtain ⟨x, -, hv⟩ := Finset.mem_biUnion.mp hv
         obtain ⟨w, -, rfl⟩ := Finset.mem_image.mp hv
-        exact V.1.2)
+        exact V.val.property)
   refine ⟨d, hdpos, G, hGqc, hGft, fun H hGH => ?_⟩
   have hsections : ∀ (V : ↥BC) (x : ↥(Sg V)) (w : ↥(GG V x).gens),
-      ∃ a ∈ (kernelSubobjectSubmodule A P.hom d H).toSubmodule.obj (op V.1.1),
-        (GG V x).num w = DirectSum.of (A.sectionPieces V.1.1) d a := by
+      ∃ a ∈ (kernelSubobjectSubmodule A P.hom d H).toSubmodule.obj (op V.val.val),
+        (GG V x).num w = DirectSum.of (A.sectionPieces V.val.val) d a := by
     intro V x w
-    obtain ⟨a0, ha0⟩ := hGsec ⟨V.1.1, κ V x w⟩
+    obtain ⟨a0, ha0⟩ := hGsec ⟨V.val.val, κ V x w⟩
       (Finset.mem_biUnion.mpr ⟨V, Finset.mem_attach _ _,
         Finset.mem_biUnion.mpr ⟨x, Finset.mem_attach _ _,
           Finset.mem_image.mpr ⟨w, Finset.mem_attach _ _, rfl⟩⟩⟩)
-    refine ⟨(kernelInclusion A P.hom d).app V.1.1 (κ V x w), ?_, (hκ V x w).symm⟩
-    rw [kernelSubobjectSubmodule_obj A P.hom d H V.1.1]
-    exact ⟨(Subobject.ofLE G H hGH).val.app (op V.1.1) a0,
-      (kernelInclusion_app_ofLE A P.hom d hGH V.1.1 a0).trans
-        (congrArg ((kernelInclusion A P.hom d).val.app (op V.1.1)) ha0)⟩
+    refine ⟨(kernelInclusion A P.hom d).app V.val.val (κ V x w), ?_, (hκ V x w).symm⟩
+    rw [kernelSubobjectSubmodule_obj A P.hom d H V.val.val]
+    exact ⟨(Subobject.ofLE G H hGH).val.app (op V.val.val) a0,
+      (kernelInclusion_app_ofLE A P.hom d hGH V.val.val a0).trans
+        (congrArg ((kernelInclusion A P.hom d).val.app (op V.val.val)) ha0)⟩
   refine ⟨{ index := ↥BC
-            cover := fun V => V.1.1
-            isAffineOpen_cover := fun V => V.1.2
+            cover := fun V => V.val.val
+            isAffineOpen_cover := fun V => V.val.property
             iSup_cover := hcov
             chart := fun V =>
               { index := ↥(Sg V)
-                elt := fun x => (x.1.2 : A.sectionRing V.1.1)
-                deg := fun x => x.1.1
-                deg_pos := fun x => hSpos V x.1 x.2
-                elt_mem := fun x => x.1.2.2
+                elt := fun x => (x.val.2 : A.sectionRing V.val.val)
+                deg := fun x => x.val.1
+                deg_pos := fun x => hSpos V x.val x.property
+                elt_mem := fun x => x.val.2.property
                 cover := hScov V
                 ker_le := fun x => ?_ } }⟩
   rw [← (GG V x).span_eq]
@@ -749,8 +751,8 @@ The single-degree form of Tag 0801 that the statement concludes with is *not* a 
 The argument `P` is discharged downstream, by
 `Stacks.AlgebraicGeometry.RelativeProjTwists.gradedQuotientPresentation`, and the registration of
 Tag 0802 is on the resulting statement,
-`Stacks.AlgebraicGeometry.RelativeProjTwists.exists_finiteType_degreeQuotientPresentation` in
-`StacksFrontier/AlgebraicGeometry/RelativeProjGradedIdeal/FiniteTypeDegreeQuotientPresentation.lean`.
+`Stacks.AlgebraicGeometry.RelativeProjTwists.exists_finiteType_degreeQuotientPresentation` in module
+`StacksFrontier.AlgebraicGeometry.RelativeProjGradedIdeal.FiniteTypeDegreeQuotientPresentation`.
 -/
 public theorem exists_finiteType_degreeQuotientPresentation (A : SheafGradedAlgebra S)
     {Z : Scheme.{u}} (i : Z ⟶ (relativeProj A).scheme)
@@ -826,7 +828,7 @@ public theorem vanishesOver_of_disjoint_range (A : SheafGradedAlgebra S) {Z : Sc
     (AlgebraicGeometry.Scheme.Modules.pushforward_app_eq_zero_of_disjoint_range _ _ W
       (Set.eq_empty_iff_forall_notMem.2 fun x hx =>
         Set.eq_empty_iff_forall_notMem.1 hU x ⟨hW hx.1, hx.2⟩) a)
-  show (quotMkApp A P.ideal (n : ℤ)).app W a = 0
+  change (quotMkApp A P.ideal (n : ℤ)).app W a = 0
   rw [quotMkApp_app, (preQuotProj_app_eq_zero_iff A P.ideal (n : ℤ) W a).2 hmem]
   exact map_zero _
 
@@ -927,7 +929,7 @@ private theorem supp_cokernel_disjoint {M : S.Modules} (hM : M.IsQuasicoherent)
       RingedSpace.ModuleSheaf.{u} S.toRingedSpace).abPresheaf.exists_germ_eq a
   obtain ⟨-, ⟨W', hW'aff, rfl⟩, hxW', hW'sub⟩ :=
     S.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ ((W ⊓ V : S.Opens) : Set S) from ⟨hxW, hxV⟩) (W ⊓ V).2
+      (show x ∈ ((W ⊓ V : S.Opens) : Set S) from ⟨hxW, hxV⟩) (W ⊓ V).is_open'
   have hW'W : W' ≤ W := le_trans hW'sub inf_le_left
   have hW'V : W' ≤ V := le_trans hW'sub inf_le_right
   rw [← hs, ← TopCat.Presheaf.germ_res_apply _ (homOfLE hW'W) x hxW' s]
@@ -961,22 +963,22 @@ private theorem exists_finiteType_presentation_supp_aux (A : SheafGradedAlgebra 
   set T : Finset (FiniteTypeQuasicoherentSubobject (kernelModule A P.hom d)) :=
     {⟨G, hGqc, hGft⟩, ⟨G', hG'qc, hG'ft⟩} with hT
   set H := IsFiltered.sup T ∅
-  have hGH : G ≤ H.1 :=
+  have hGH : G ≤ H.obj :=
     leOfHom (IsFiltered.toSup T ∅ (by rw [hT]; exact Finset.mem_insert_self _ _)).hom
-  have hG'H : G' ≤ H.1 :=
+  have hG'H : G' ≤ H.obj :=
     leOfHom (IsFiltered.toSup T ∅
       (by rw [hT]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _))).hom
-  refine ⟨d, hdpos, kernelSubobjectSubmodule A P.hom d H.1,
-    isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.1 H.2.1,
-    isFiniteType_kernelSubobjectSubmodule A P.hom d H.1 H.2.2, ?_,
-    hP d hdpos _ (isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.1 H.2.1)
-      (isEquationSubmodule_kernelSubobjectSubmodule A P.hom d H.1) (hcut H.1 hGH)⟩
+  refine ⟨d, hdpos, kernelSubobjectSubmodule A P.hom d H.obj,
+    isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.obj H.property.1,
+    isFiniteType_kernelSubobjectSubmodule A P.hom d H.obj H.property.2, ?_,
+    hP d hdpos _ (isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.obj H.property.1)
+      (isEquationSubmodule_kernelSubobjectSubmodule A P.hom d H.obj) (hcut H.obj hGH)⟩
   refine supp_cokernel_disjoint (A.isQuasicoherent (d : ℤ)) _
-    (isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.1 H.2.1) U fun W hW a => ?_
-  rw [kernelSubobjectSubmodule_obj A P.hom d H.1 W]
+    (isQuasicoherent_kernelSubobjectSubmodule A P.hom d H.obj H.property.1) U fun W hW a => ?_
+  rw [kernelSubobjectSubmodule_obj A P.hom d H.obj W]
   obtain ⟨y, hy⟩ := (mem_range_kernelInclusion_app_iff A P.hom d W a).mpr (hvan d W hW a)
   obtain ⟨z, hz⟩ := hG'surj W hW y
-  exact ⟨(Subobject.ofLE G' H.1 hG'H).val.app (op W) z,
+  exact ⟨(Subobject.ofLE G' H.obj hG'H).val.app (op W) z,
     (kernelInclusion_app_ofLE A P.hom d hG'H W z).trans ((congrArg _ hz).trans hy)⟩
 
 /-- **Tag 0803, with the relative case of Tag 0801 as an argument.** Given a vanishing-ideal

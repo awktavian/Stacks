@@ -93,8 +93,6 @@ attribute [local instance 2000] HasDerivedCategory.standard
 -- same opt-in that
 -- `StacksFrontier.Topology.Sheaves.Cohomology.DerivedPushforward.InternalHomPullbackMap`, where
 -- these functors are built, carries for the same reason.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 /-! ### Stacks 08J8 for the derived internal Hom of the Zariski site of `S` -/
 

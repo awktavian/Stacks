@@ -99,7 +99,8 @@ forward along the first leg.  For the last, `.memberTransitionChart` is a reduci
 
 **The bridge from the bundled reading to the written-out one exists, and `rfl` is what fails.**
 The implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartBaseChange.lean` record that
+`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartBaseChange.lean`
+record that
 `(transitionEtaleForm …).val.app (.op U) s = etaleSect … ((transitionHom …).val.app (.op U)
 (etaleSectInv … s))` exhausts the elaborator's recursion depth.  What exhausts it is the proof
 `rfl`: the statement elaborates in milliseconds, and `.transitionEtaleForm_val_app_apply` proves
@@ -172,7 +173,8 @@ members** in that position.  The two print identically, and:
 * `rw`, `simp only` and `conv_lhs => rw` with the restriction half do not find their pattern at
   all, and `.apply_congr` with its equation left a hole times out at `whnf`.
 
-Three reshapings of `.memberDatumMap`'s **body** do not help against this: pinning the middle module by `show … from` (which leaves a `let` in the term, costs
+Three reshapings of `.memberDatumMap`'s **body** do not help against this:
+pinning the middle module by `show … from` (which leaves a `let` in the term, costs
 minutes in this file and makes the kernel time out downstream); pinning it with
 `@CategoryStruct.comp` and its three objects explicit (cheap, but the reduction still times
 out); and spelling the second factor's restriction of scalars through the member's own structure
@@ -240,7 +242,8 @@ Read on the sections over the identity chart of the test space the same statemen
 its two endpoints tried, although each of
 `memberChartMap V V (𝟙 …) = chartToSpace (Yi i) V` and
 `memberTransitionChart V V (𝟙 …) = V` is `rfl` in milliseconds.  That is the same wall
-`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartBaseChange.lean` records for the base change, met at the identity: an
+`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartBaseChange.lean`
+records for the base change, met at the identity: an
 identification of two charts is free, and is unaffordable inside the endpoints of a hom of modules
 of sections.
 
@@ -311,13 +314,13 @@ identified with the composite by a hypothesis, so that a consumer states the con
 spelling of it. -/
 theorem etaleConjugate_val_app_etaleSect {T C₁ C₂ : AlgebraicSpaces B S hS} (vi : T ⟶ C₁)
     (vj : T ⟶ C₂) (hvi : IsEtale B S hS vi.hom) (hvj : IsEtale B S hS vj.hom)
-    (Mi : Modules.{u, u} B S hS C₁.1 C₁.2) (Mj : Modules.{u, u} B S hS C₂.1 C₂.2)
+    (Mi : Modules.{u, u} B S hS C₁.obj C₁.property) (Mj : Modules.{u, u} B S hS C₂.obj C₂.property)
     (β : (modulePullback B S hS vi).obj Mi ⟶ (modulePullback B S hS vj).obj Mj)
     (θ : (etaleModulePullback.{u, u} B S hS vi hvi).obj Mi ⟶
       (etaleModulePullback.{u, u} B S hS vj hvj).obj Mj)
     (hθ : θ = (modulePullbackIsoEtaleModulePullback B S hS vi hvi).inv.app Mi ≫ β ≫
       (modulePullbackIsoEtaleModulePullback B S hS vj hvj).hom.app Mj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (m : ((modulePullback B S hS vi).obj Mi).val.obj (.op U)) :
     θ.val.app (.op U) (etaleSect B S hS vi hvi Mi U m) =
       etaleSect B S hS vj hvj Mj U (β.val.app (.op U) m) := by
@@ -332,13 +335,13 @@ comparison of Stacks 03LW, which is the form in which the written-out readings o
 `StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/DatumChartLaws.lean` are stated. -/
 theorem etaleConjugate_val_app_apply {T C₁ C₂ : AlgebraicSpaces B S hS} (vi : T ⟶ C₁)
     (vj : T ⟶ C₂) (hvi : IsEtale B S hS vi.hom) (hvj : IsEtale B S hS vj.hom)
-    (Mi : Modules.{u, u} B S hS C₁.1 C₁.2) (Mj : Modules.{u, u} B S hS C₂.1 C₂.2)
+    (Mi : Modules.{u, u} B S hS C₁.obj C₁.property) (Mj : Modules.{u, u} B S hS C₂.obj C₂.property)
     (β : (modulePullback B S hS vi).obj Mi ⟶ (modulePullback B S hS vj).obj Mj)
     (θ : (etaleModulePullback.{u, u} B S hS vi hvi).obj Mi ⟶
       (etaleModulePullback.{u, u} B S hS vj hvj).obj Mj)
     (hθ : θ = (modulePullbackIsoEtaleModulePullback B S hS vi hvi).inv.app Mi ≫ β ≫
       (modulePullbackIsoEtaleModulePullback B S hS vj hvj).hom.app Mj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : ((etaleModulePullback.{u, u} B S hS vi hvi).obj Mi).val.obj (.op U)) :
     θ.val.app (.op U) s =
       etaleSect B S hS vj hvj Mj U
@@ -359,7 +362,7 @@ theorem transitionEtaleForm_val_app_apply (D : DescentDatum B S hS Yi f)
     {T : AlgebraicSpaces B S hS} (i j : I) (v : T ⟶ pair B S hS Yi f i j) (vi : T ⟶ Yi i)
     (vj : T ⟶ Yi j) (hvi : IsEtale B S hS vi.hom) (hvj : IsEtale B S hS vj.hom)
     (hi : v ≫ pairFst B S hS Yi f i j = vi) (hj : v ≫ pairSnd B S hS Yi f i j = vj)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : ((etaleModulePullback.{u, u} B S hS vi hvi).obj (D.F i)).val.obj (.op U)) :
     (transitionEtaleForm B S hS Yi f D i j v vi vj hvi hvj hi hj).val.app (.op U) s =
       etaleSect B S hS vj hvj (D.F j) U
@@ -376,8 +379,8 @@ the identity on a section.  Stated on variables, and with the chart spelled as a
 small étale **ringed** site, which is the spelling the presheaf of modules of an `𝒪`-module
 indexes its sections by. -/
 theorem val_map_eq_id_hom_apply {C₀ : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS C₀.1 C₀.2)
-    {Z : (smallEtaleRingedSite B S hS C₀.1 C₀.2).Cᵒᵖ} (c : Z ⟶ Z) (hc : c = 𝟙 Z)
+    (M : Modules.{u, u} B S hS C₀.obj C₀.property)
+    {Z : (smallEtaleRingedSite B S hS C₀.obj C₀.property).Cᵒᵖ} (c : Z ⟶ Z) (hc : c = 𝟙 Z)
     (m : M.val.obj Z) :
     ModuleCat.Hom.hom (M.val.map c) m = m := by
   subst hc
@@ -398,7 +401,7 @@ theorem transitionEtaleForm_id_apply (D : DescentDatum B S hS Yi f)
     {T : AlgebraicSpaces B S hS} (i : I) (v : T ⟶ pair B S hS Yi f i i) (w : T ⟶ Yi i)
     (hw : IsEtale B S hS w.hom)
     (hi : v ≫ pairFst B S hS Yi f i i = w) (hj : v ≫ pairSnd B S hS Yi f i i = w)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : ((etaleModulePullback.{u, u} B S hS w hw).obj (D.F i)).val.obj (.op U)) :
     (transitionEtaleForm B S hS Yi f D i i v w w hw hw hi hj).val.app (.op U) s = s :=
   (transitionEtaleForm_val_app_apply B S hS Yi f D i i v w w hw hw hi hj U s).trans
@@ -412,7 +415,7 @@ theorem transitionEtaleForm_id_hom_apply (D : DescentDatum B S hS Yi f)
     {T : AlgebraicSpaces B S hS} (i : I) (v : T ⟶ pair B S hS Yi f i i) (w : T ⟶ Yi i)
     (hw : IsEtale B S hS w.hom)
     (hi : v ≫ pairFst B S hS Yi f i i = w) (hj : v ≫ pairSnd B S hS Yi f i i = w)
-    (U : SmallEtale B S hS T.1)
+    (U : SmallEtale B S hS T.obj)
     (s : (D.F i).val.obj (.op ((smallEtalePostcomp B S hS w hw).obj U))) :
     ModuleCat.Hom.hom
         ((transitionEtaleForm B S hS Yi f D i i v w w hw hw hi hj).val.app (.op U)) s = s :=
@@ -429,7 +432,7 @@ theorem transitionEtaleForm_id_app (D : DescentDatum B S hS Yi f)
     {T : AlgebraicSpaces B S hS} (i : I) (v : T ⟶ pair B S hS Yi f i i) (w : T ⟶ Yi i)
     (hw : IsEtale B S hS w.hom)
     (hi : v ≫ pairFst B S hS Yi f i i = w) (hj : v ≫ pairSnd B S hS Yi f i i = w)
-    (U : SmallEtale B S hS T.1) :
+    (U : SmallEtale B S hS T.obj) :
     (transitionEtaleForm B S hS Yi f D i i v w w hw hw hi hj).val.app (.op U) =
       𝟙 (((etaleModulePullback.{u, u} B S hS w hw).obj (D.F i)).val.obj (.op U)) := by
   rw [transitionEtaleForm_id B S hS Yi f D i v w hw hi hj]
@@ -446,7 +449,7 @@ theorem transitionEtaleForm_id_app' (D : DescentDatum B S hS Yi f)
     {T : AlgebraicSpaces B S hS} (i : I) (v : T ⟶ pair B S hS Yi f i i) (w : T ⟶ Yi i)
     (hw : IsEtale B S hS w.hom)
     (hi : v ≫ pairFst B S hS Yi f i i = w) (hj : v ≫ pairSnd B S hS Yi f i i = w)
-    (U : SmallEtale B S hS T.1) :
+    (U : SmallEtale B S hS T.obj) :
     (transitionEtaleForm B S hS Yi f D i i v w w hw hw hi hj).val.app (.op U) =
       𝟙 ((D.F i).val.obj (.op ((smallEtalePostcomp B S hS w hw).obj U))) :=
   transitionEtaleForm_id_app B S hS Yi f D i v w hw hi hj U
@@ -457,9 +460,9 @@ variable (hf : ∀ i, IsEtale B S hS (f i).hom)
 
 /-- The identity chart of the chart space of a chart: the chart space is represented by the
 scheme of the chart, and this is the identity of that scheme read as a chart of it. -/
-abbrev chartSpaceIdChart (Z : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Z.1) :
-    SmallEtale B S hS (chartSpace B S hS Z W).1 :=
-  idEtaleChart B S hS ((SmallEtale.toOver B S hS Z.1).obj W)
+abbrev chartSpaceIdChart (Z : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Z.obj) :
+    SmallEtale B S hS (chartSpace B S hS Z W).obj :=
+  idEtaleChart B S hS ((SmallEtale.toOver B S hS Z.obj).obj W)
 
 /-- The chart of the target member that a morphism of the site of the charts of the members
 induces: the identity chart of the chart space of the source chart, pushed forward along the
@@ -468,11 +471,11 @@ morphism to the target member.
 This is a reducible abbreviation because it has to be recognized as the chart over which the
 bundled reading of the transition reads its source, which the elaborator does only in the
 position of a type. -/
-abbrev memberTransitionChart {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+abbrev memberTransitionChart {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
-    SmallEtale B S hS (Yi i).1 :=
+    SmallEtale B S hS (Yi i).obj :=
   (smallEtalePostcomp B S hS (memberChartMap B S hS Yi f hf V V' k)
     (isEtale_memberChartMap B S hS Yi f hf V V' k)).obj (chartSpaceIdChart B S hS (Yi j) V')
 
@@ -480,27 +483,27 @@ abbrev memberTransitionChart {i j : I} (V : SmallEtale B S hS (Yi i).1)
 the members induces.**  It is the structure morphism that the equivalence of Stacks 04M0 attaches
 to the identity chart of the chart space of the source chart, pushed forward along the represented
 morphism of chart spaces. -/
-def memberTransitionHom {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+def memberTransitionHom {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     memberTransitionChart B S hS Yi f hf V V' k ⟶ V :=
-  ((SmallEtale.chartLocalization B S hS (Yi i).1 V).obj
+  ((SmallEtale.chartLocalization B S hS (Yi i).obj V).obj
     ((smallEtalePostcomp B S hS (chartMap B S hS X k) (isEtale_chartMap B S hS X k)).obj
       (chartSpaceIdChart B S hS (Yi j) V'))).hom
 
 /-- **The morphism of charts induced by a morphism of the site of the charts of the members has
 that morphism as its underlying morphism of the big fppf site.**  Postcomposition of charts leaves
 the underlying morphism alone, and the equivalence of Stacks 04M0 reads it off the chart. -/
-theorem memberTransitionHom_hom_left {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem memberTransitionHom_hom_left {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     (memberTransitionHom B S hS Yi f hf V V' k).hom.left = k.hom.left := rfl
 
 /-- The morphism of charts induced by an identity morphism of the site of the charts of the
 members is the identity. -/
-theorem memberTransitionHom_id {i : I} (V : SmallEtale B S hS (Yi i).1) :
+theorem memberTransitionHom_id {i : I} (V : SmallEtale B S hS (Yi i).obj) :
     memberTransitionHom B S hS Yi f hf V V
       (𝟙 ((smallEtalePostcomp B S hS (f i) (hf i)).obj V)) = 𝟙 V := rfl
 
@@ -512,7 +515,7 @@ the test space of an identity morphism of the site *syntactically* one morphism,
 `.memberTransitionApp_id` available: the legs are the arguments on which the types of the
 transition and of its bundled reading depend, and seeing two spellings of one of them as one
 inside those types is the operation this material does not support. -/
-abbrev memberSelfLeg {j : I} (V' : SmallEtale B S hS (Yi j).1) :
+abbrev memberSelfLeg {j : I} (V' : SmallEtale B S hS (Yi j).obj) :
     chartSpace B S hS (Yi j) V' ⟶ Yi j :=
   memberChartMap B S hS Yi f hf V' V'
     (𝟙 ((smallEtalePostcomp B S hS (f j) (hf j)).obj V'))
@@ -522,8 +525,8 @@ of the charts of the members reads its target: the identity chart of the test sp
 along `.memberSelfLeg`.  It is the source chart of that morphism on the nose.
 
 This is a reducible abbreviation for the same reason as `.memberTransitionChart`. -/
-abbrev memberTargetChart {j : I} (V' : SmallEtale B S hS (Yi j).1) :
-    SmallEtale B S hS (Yi j).1 :=
+abbrev memberTargetChart {j : I} (V' : SmallEtale B S hS (Yi j).obj) :
+    SmallEtale B S hS (Yi j).obj :=
   (smallEtalePostcomp B S hS (memberSelfLeg B S hS Yi f hf V')
     (isEtale_memberChartMap B S hS Yi f hf V' V'
       (𝟙 ((smallEtalePostcomp B S hS (f j) (hf j)).obj V')))).obj
@@ -540,7 +543,7 @@ The source and the target types are ascribed: the sections of an étale restrict
 are the sections of the module over the composite chart, which the elaborator recognizes only in
 the position of a type. -/
 def memberTransitionApp (D : DescentDatum B S hS Yi f) {i j : I}
-    (V : SmallEtale B S hS (Yi i).1) (V' : SmallEtale B S hS (Yi j).1)
+    (V : SmallEtale B S hS (Yi i).obj) (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     (D.F i).val.obj (.op (memberTransitionChart B S hS Yi f hf V V' k)) ⟶
@@ -565,7 +568,7 @@ It is stated as an equation of morphisms of the étale restrictions, where it is
 over the identity chart of the test space it is out of reach, as the implementation notes
 record. -/
 theorem memberTransitionForm_id (D : DescentDatum B S hS Yi f) {i : I}
-    (V : SmallEtale B S hS (Yi i).1) :
+    (V : SmallEtale B S hS (Yi i).obj) :
     transitionEtaleForm B S hS Yi f D i i
         (memberChartPair B S hS Yi f hf V V
           (𝟙 ((smallEtalePostcomp B S hS (f i) (hf i)).obj V)))
@@ -600,7 +603,7 @@ to an identity morphism of the site of the charts of the members.
 The two are the same morphism on the nose; the point of the statement is that the identity
 morphism is carried as a variable, so that a consumer gets the equation in **its own** spelling
 of that morphism. -/
-theorem chartToSpace_eq_memberChartMap {j : I} (V' : SmallEtale B S hS (Yi j).1)
+theorem chartToSpace_eq_memberChartMap {j : I} (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f j) (hf j)).obj V')
     (hk : k = 𝟙 ((smallEtalePostcomp B S hS (f j) (hf j)).obj V')) :
@@ -615,8 +618,8 @@ what the two laws of the presheaf need: the *type* of that compatibility is an a
 transition, so a compatibility whose type says `chartToSpace` makes every later statement about
 the transition unmatchable, which is the reason `.memberChartPair_snd` is not used
 directly below. -/
-theorem memberChartPair_snd' {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem memberChartPair_snd' {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V)
     (k' : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
@@ -631,7 +634,7 @@ theorem memberChartPair_snd' {i j : I} (V : SmallEtale B S hS (Yi i).1)
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- **The sections of a descent datum over an object of the site of the charts of the members**:
 the sections of the component module of that member over the chart which the **identity**
@@ -658,7 +661,7 @@ abbrev memberDatumObj (D : DescentDatum B S hS Yi f) (p : (MemberSite B S hS Yi 
           (memberHom B S hS Yi f hf (𝟙 p).unop))).obj
       (chartSpaceIdChart B S hS (Yi p.unop.1) p.unop.2)))
 
-omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)] in
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- The morphism of charts of `Y i` attached to an identity morphism of the site of the charts of
 the members is the identity, read in the opposite category.  It is `.memberTransitionHom_id` with
 the identity morphism of the site spelled as a consumer of `.memberDatumMap` meets it. -/

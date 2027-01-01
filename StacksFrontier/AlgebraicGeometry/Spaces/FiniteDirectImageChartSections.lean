@@ -238,8 +238,8 @@ theorem isFiniteType_of_forall_affine_moduleFinite (M : Modules.{u, m} B S hS F 
       Module.Finite (chartRing B S hS F hF A) (M.val.obj (op A))) :
     PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS F hF).J M.val :=
   isFiniteType_of_coversTop_affine_moduleFinite B S hS F hF M hMcart
-    (fun A : {A : SmallEtale B S hS F // IsAffine (chartScheme A)} ↦ A.1) (fun A ↦ A.2)
-    (SmallEtale.coversTop_affineCharts B S hS F) fun A ↦ hfin A.1 A.2
+    (fun A : {A : SmallEtale B S hS F // IsAffine (chartScheme A)} ↦ A.val) (fun A ↦ A.property)
+    (SmallEtale.coversTop_affineCharts B S hS F) fun A ↦ hfin A.val A.property
 
 /-- **A quasi-coherent module with finite sections over the affine charts of a locally
 Noetherian algebraic space is coherent.**
@@ -277,9 +277,9 @@ restriction of `f_*𝓕` to the slice at `V` is the localized direct image by St
 `AlgebraicGeometry.Space.modulePushforward_comp_overFunctorIso`; coherence on a site is
 invariant under isomorphism.  No hypothesis on `f`, on `𝓕` or on `V` is used. -/
 theorem isCoherentOnSite_chartLocalizedModulePushforward_of_isCoherentOnSite (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS X.1 X.2)
+    (G : Modules.{u, u} B S hS X.obj X.property)
     (h : SheafOfModules.IsCoherentOnSite ((modulePushforward B S hS f).obj G))
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     ((chartLocalizedModulePushforward B S hS f V).obj
       ((moduleChartBaseChangeRestriction B S hS f V).obj G)).IsCoherentOnSite :=
   Stacks.SheafOfModules.isCoherentOnSite_of_iso
@@ -303,17 +303,17 @@ implementation notes for what those hypotheses carry that this does not need, an
 left to prove. -/
 theorem isCoherentOnSite_chartLocalizedModulePushforward_of_forall_affine_moduleFinite
     (f : X ⟶ Y)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
-    (G : Modules.{u, u} B S hS X.1 X.2)
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T))
+    (G : Modules.{u, u} B S hS X.obj X.property)
     (hqc : ((modulePushforward B S hS f).obj G).IsQuasicoherentOnSite)
-    (hfin : ∀ A : SmallEtale B S hS Y.1, IsAffine (chartScheme A) →
-      Module.Finite (chartRing B S hS Y.1 Y.2 A)
+    (hfin : ∀ A : SmallEtale B S hS Y.obj, IsAffine (chartScheme A) →
+      Module.Finite (chartRing B S hS Y.obj Y.property A)
         (((modulePushforward B S hS f).obj G).val.obj (op A)))
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     ((chartLocalizedModulePushforward B S hS f V).obj
       ((moduleChartBaseChangeRestriction B S hS f V).obj G)).IsCoherentOnSite :=
   isCoherentOnSite_chartLocalizedModulePushforward_of_isCoherentOnSite B S hS f G
-    (isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Y.1 Y.2 hY
+    (isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Y.obj Y.property hY
       ((modulePushforward B S hS f).obj G) hqc hfin).toIsCoherentOnSite V
 
 end AlgebraicGeometry.Space

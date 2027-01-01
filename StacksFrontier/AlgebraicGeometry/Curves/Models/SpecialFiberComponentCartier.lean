@@ -143,26 +143,26 @@ variable (Z : irreducibleComponents S.specialFiber)
 
 /-- The image in the model of an irreducible component of the special fibre is closed. -/
 public theorem isClosed_image_specialFiberComponent :
-    IsClosed (S.specialFiberι.base '' (Z.1 : Set S.specialFiber)) :=
+    IsClosed (S.specialFiberι.base '' (Z.val : Set S.specialFiber)) :=
   S.specialFiberι.isClosedEmbedding.isClosedMap _
-    (isClosed_of_mem_irreducibleComponents _ Z.2)
+    (isClosed_of_mem_irreducibleComponents _ Z.property)
 
 /-- The image in the model of an irreducible component of the special fibre is irreducible. -/
 public theorem isIrreducible_image_specialFiberComponent :
-    IsIrreducible (S.specialFiberι.base '' (Z.1 : Set S.specialFiber)) :=
-  Z.2.1.image S.specialFiberι.base S.specialFiberι.continuous.continuousOn
+    IsIrreducible (S.specialFiberι.base '' (Z.val : Set S.specialFiber)) :=
+  Z.property.1.image S.specialFiberι.base S.specialFiberι.continuous.continuousOn
 
 /-- The reduced ideal sheaf of an irreducible component of the special fibre, regarded as a
 closed subscheme of the model: the vanishing ideal of the closure of its image in `X`. -/
 public abbrev specialFiberComponentIdeal : S.X.IdealSheafData :=
   Scheme.IdealSheafData.vanishingIdeal
-    (.closure (S.specialFiberι.base '' (Z.1 : Set S.specialFiber)))
+    (.closure (S.specialFiberι.base '' (Z.val : Set S.specialFiber)))
 
 /-- The closed set underlying the component ideal is the image of the component itself: the
 image is already closed, so taking its closure changes nothing. -/
 public theorem coe_closure_image_specialFiberComponent :
-    ((Closeds.closure (S.specialFiberι.base '' (Z.1 : Set S.specialFiber)) : Closeds S.X) :
-        Set S.X) = S.specialFiberι.base '' (Z.1 : Set S.specialFiber) :=
+    ((Closeds.closure (S.specialFiberι.base '' (Z.val : Set S.specialFiber)) : Closeds S.X) :
+        Set S.X) = S.specialFiberι.base '' (Z.val : Set S.specialFiber) :=
   (S.isClosed_image_specialFiberComponent Z).closure_eq
 
 /-- The reduced closed subscheme of the model supported on an irreducible component of the
@@ -177,7 +177,7 @@ public instance isIntegral_specialFiberComponentIdeal :
 /-- The support of the component ideal is the image of the component. -/
 public theorem coe_support_specialFiberComponentIdeal :
     (((S.specialFiberComponentIdeal Z).support : Closeds S.X) : Set S.X) =
-      S.specialFiberι.base '' (Z.1 : Set S.specialFiber) := by
+      S.specialFiberι.base '' (Z.val : Set S.specialFiber) := by
   rw [Scheme.IdealSheafData.coe_support_vanishingIdeal]
   exact S.coe_closure_image_specialFiberComponent Z
 
@@ -185,8 +185,8 @@ public theorem coe_support_specialFiberComponentIdeal :
 the closure of its singleton. -/
 public theorem closure_singleton_genericPoint_specialFiberComponent :
     closure ({(S.specialFiberComponentIdeal Z).subschemeι.base
-        (genericPoint (S.specialFiberComponentIdeal Z).subscheme)} : Set S.X) =
-      S.specialFiberι.base '' (Z.1 : Set S.specialFiber) := by
+                (genericPoint (S.specialFiberComponentIdeal Z).subscheme)} : Set S.X) =
+      S.specialFiberι.base '' (Z.val : Set S.specialFiber) := by
   rw [← Set.image_singleton,
     (S.specialFiberComponentIdeal Z).subschemeι.isClosedEmbedding.closure_image_eq,
     genericPoint_closure, Set.image_univ,
@@ -214,19 +214,19 @@ public theorem codimension_specialFiberComponent_eq_one :
         ((S.specialFiberComponentIdeal Z).subschemeι.base
           (genericPoint (S.specialFiberComponentIdeal Z).subscheme))) = 1 := by
   let _ : IsLocallyNoetherian S.X := S.isLocallyNoetherian_X
-  have hZcl : IsClosed (Z.1 : Set S.specialFiber) :=
-    isClosed_of_mem_irreducibleComponents _ Z.2
+  have hZcl : IsClosed (Z.val : Set S.specialFiber) :=
+    isClosed_of_mem_irreducibleComponents _ Z.property
   -- identify the special fibre with the closed subscheme it cuts out
   let e : S.specialFiber ≅ S.specialFiberIdeal.subscheme := asIso S.specialFiberι.toImage
   let h : S.specialFiber ≃ₜ S.specialFiberIdeal.subscheme := e.hom.homeomorph
   have hh : ∀ x : S.specialFiber, S.specialFiberIdeal.subschemeι.base (h x) =
       S.specialFiberι.base x := S.subschemeι_base_toImage_hom
   -- the corresponding component downstairs, and a generic point of it
-  have hZ' : h '' (Z.1 : Set S.specialFiber) ∈
+  have hZ' : h '' (Z.val : Set S.specialFiber) ∈
       irreducibleComponents S.specialFiberIdeal.subscheme :=
-    h.image_mem_irreducibleComponents Z.2
-  obtain ⟨ζ, hζ⟩ := QuasiSober.sober Z.2.1 hZcl
-  have hξgen : IsGenericPoint (h ζ) (h '' (Z.1 : Set S.specialFiber)) := by
+    h.image_mem_irreducibleComponents Z.property
+  obtain ⟨ζ, hζ⟩ := QuasiSober.sober Z.property.1 hZcl
+  have hξgen : IsGenericPoint (h ζ) (h '' (Z.val : Set S.specialFiber)) := by
     have himg := hζ.image (f := h) h.continuous
     rwa [(h.isClosedEmbedding.isClosedMap _ hZcl).closure_eq] at himg
   -- Tag 0BCN at that generic point
@@ -237,11 +237,11 @@ public theorem codimension_specialFiberComponent_eq_one :
       ⟨⟨_, hZ'⟩, hξgen⟩
   -- the two generic points in `X` agree
   have hclos : closure ({S.specialFiberIdeal.subschemeι.base (h ζ)} : Set S.X) =
-      S.specialFiberι.base '' (Z.1 : Set S.specialFiber) := by
+      S.specialFiberι.base '' (Z.val : Set S.specialFiber) := by
     rw [← Set.image_singleton,
       S.specialFiberIdeal.subschemeι.isClosedEmbedding.closure_image_eq, hξgen.def]
     rw [← Set.image_comp]
-    exact Set.image_congr' hh
+    exact Set.image_congr' rfl hh
   have hpteq : S.specialFiberIdeal.subschemeι.base (h ζ) =
       (S.specialFiberComponentIdeal Z).subschemeι.base
         (genericPoint (S.specialFiberComponentIdeal Z).subscheme) :=
@@ -333,14 +333,14 @@ theorem genericPoint_specialFiberComponent_notMem_support
   intro hmem
   apply h
   rw [S.coe_support_specialFiberComponentIdeal Z] at hmem
-  have hsub : S.specialFiberι.base '' (W.1 : Set S.specialFiber) ⊆
-      S.specialFiberι.base '' (Z.1 : Set S.specialFiber) := by
+  have hsub : S.specialFiberι.base '' (W.val : Set S.specialFiber) ⊆
+      S.specialFiberι.base '' (Z.val : Set S.specialFiber) := by
     rw [← S.closure_singleton_genericPoint_specialFiberComponent W]
     exact (closure_minimal (Set.singleton_subset_iff.2 hmem)
       (S.isClosed_image_specialFiberComponent Z))
-  have hWZ : (W.1 : Set S.specialFiber) ⊆ Z.1 :=
+  have hWZ : (W.val : Set S.specialFiber) ⊆ Z.val :=
     (Set.image_subset_image_iff S.specialFiberι.isClosedEmbedding.injective).1 hsub
-  exact (Subtype.ext (hWZ.antisymm (W.2.2 Z.2.1 hWZ))).symm
+  exact (Subtype.ext (hWZ.antisymm (W.property.2 Z.property.1 hWZ))).symm
 
 /-- The stalk of a finite product `∏ Cⱼ ^ aⱼ` of component ideals at the generic point of the
 component `Cᵢ` is the stalk of the single factor `Cᵢ ^ aᵢ`: the other components do not pass
@@ -434,7 +434,7 @@ public theorem specialFiberIdeal_eq_prod :
       obtain ⟨Z, hZ, hyZ⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
         ({y} : Set S.specialFiber) isIrreducible_singleton
       refine ⟨⟨Z, hZ⟩, ?_⟩
-      show S.specialFiberι.base y ∈
+      change S.specialFiberι.base y ∈
         (((S.specialFiberComponentIdeal ⟨Z, hZ⟩).support : Closeds S.X) : Set S.X)
       rw [S.coe_support_specialFiberComponentIdeal]
       exact ⟨y, hyZ rfl, rfl⟩)
@@ -474,7 +474,7 @@ public theorem specialFiberMultiplicity_pos (W : irreducibleComponents S.special
   apply hstalk
   rw [← SetLike.mem_coe, S.coe_support_specialFiberIdeal]
   have hmem : (S.specialFiberComponentPrimeDivisor W).genericPoint ∈
-      S.specialFiberι.base '' (W.1 : Set S.specialFiber) := by
+      S.specialFiberι.base '' (W.val : Set S.specialFiber) := by
     rw [← S.closure_singleton_genericPoint_specialFiberComponent W]
     exact subset_closure rfl
   obtain ⟨y, -, hy⟩ := hmem

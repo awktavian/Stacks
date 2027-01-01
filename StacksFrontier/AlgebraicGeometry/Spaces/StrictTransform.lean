@@ -142,6 +142,8 @@ either: the tag states part (1) for a quasi-coherent `F`, and the construction u
 * [Stacks Project, Tag 083Q](https://stacks.math.columbia.edu/tag/083Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -198,32 +200,32 @@ noncomputable abbrev strictTransformPullbackToBlowUp :
 
 /-- The subspace `pr_{A'}^{-1}E` of `X ×_A A'`, the preimage of a subspace `E` of `A'` along the
 projection `pr_{A'}`. -/
-noncomputable abbrev exceptionalPreimage (E : Subfunctor A'.1) :
-    Subfunctor (strictTransformPullback B S hS f b).1 :=
+noncomputable abbrev exceptionalPreimage (E : Subfunctor A'.obj) :
+    Subfunctor (strictTransformPullback B S hS f b).obj :=
   E.preimage (strictTransformPullbackToBlowUp B S hS f b).hom
 
 /-- The set of points `|pr_{A'}^{-1}E|` of `X ×_A A'` on which the sections cut out by the strict
 transform are supported. -/
-noncomputable abbrev exceptionalPreimageSet (E : Subfunctor A'.1) :
-    Set (points B S hS (strictTransformPullback B S hS f b).1) :=
+noncomputable abbrev exceptionalPreimageSet (E : Subfunctor A'.obj) :
+    Set (points B S hS (strictTransformPullback B S hS f b).obj) :=
   Set.range (pointsMap B S hS (exceptionalPreimage B S hS f b E).toFunctor
     (exceptionalPreimage B S hS f b E).ι)
 
 /-- The set of points `|pr_{A'}^{-1}E|` is the preimage of `|E|` under `|pr_{A'}|`, so the
 spelling of the supported set used in Stacks 0862 and the naive preimage spelling agree. -/
-theorem exceptionalPreimageSet_eq_preimage (E : Subfunctor A'.1) :
+theorem exceptionalPreimageSet_eq_preimage (E : Subfunctor A'.obj) :
     exceptionalPreimageSet B S hS f b E =
-      pointsMap B S hS (strictTransformPullback B S hS f b).1
+      pointsMap B S hS (strictTransformPullback B S hS f b).obj
           (strictTransformPullbackToBlowUp B S hS f b).hom ⁻¹'
         Set.range (pointsMap B S hS E.toFunctor E.ι) :=
   range_pointsMap_preimage_ι B S hS _ E
 
 /-- **Stacks 083Q.** The preimage `pr_{A'}^{-1}E` of a closed subspace `E ⊆ A'` is a closed
 subspace of `X ×_A A'`. -/
-theorem exceptionalPreimage_isClosedSubspace (E : Subfunctor A'.1)
+theorem exceptionalPreimage_isClosedSubspace (E : Subfunctor A'.obj)
     (hE : IsClosedSubspace B S hS E) :
     IsClosedSubspace B S hS (exceptionalPreimage B S hS f b E) :=
-  isClosedSubspace_preimage B S hS _ E A'.2 (strictTransformPullback B S hS f b).2 hE
+  isClosedSubspace_preimage B S hS _ E A'.property (strictTransformPullback B S hS f b).property hE
 
 end Ambient
 
@@ -249,12 +251,12 @@ locally principal, and that the complement of the latter has an affine inclusion
 is available for algebraic spaces, together with quasi-coherence of a cokernel on the small étale
 site.  See the module documentation. -/
 @[stacks 0862 "strict transform of a module"]
-noncomputable def strictTransformSheaf (E : Subfunctor A'.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    Modules.{u, u} B S hS (strictTransformPullback B S hS f b).1
-      (strictTransformPullback B S hS f b).2 :=
-  cokernel (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).1
-    (strictTransformPullback B S hS f b).2 (exceptionalPreimageSet B S hS f b E)
+noncomputable def strictTransformSheaf (E : Subfunctor A'.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    Modules.{u, u} B S hS (strictTransformPullback B S hS f b).obj
+      (strictTransformPullback B S hS f b).property :=
+  cokernel (supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).obj
+    (strictTransformPullback B S hS f b).property (exceptionalPreimageSet B S hS f b E)
     ((modulePullback B S hS (strictTransformPullbackToSource B S hS f b)).obj F)).ι
 
 end ModuleTransform
@@ -269,29 +271,29 @@ variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
 sheaf submodule of the structure sheaf on the small étale site of `X ×_A A'`.
 
 Quasi-coherence of this ideal is *not* asserted; see the module documentation. -/
-noncomputable abbrev strictTransformIdealSubmodule (E : Subfunctor A'.1) :
+noncomputable abbrev strictTransformIdealSubmodule (E : Subfunctor A'.obj) :
     (SheafOfModules.unit
       (structureRingSheaf B S hS (strictTransformPullback B S hS f b))).Submodule :=
-  supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).1
-    (strictTransformPullback B S hS f b).2 (exceptionalPreimageSet B S hS f b E)
+  supportedSectionsSubmodule B S hS (strictTransformPullback B S hS f b).obj
+    (strictTransformPullback B S hS f b).property (exceptionalPreimageSet B S hS f b E)
     (SheafOfModules.unit (structureRingSheaf B S hS (strictTransformPullback B S hS f b)))
 
 /-- The subfunctor of `X ×_A A'` underlying the strict transform of `X`: the intersection of
 those closed subspaces whose defining ideal is dominated, at every affine étale chart, by the
 ideal of sections supported on `|pr_{A'}^{-1}E|`. -/
-noncomputable def strictTransformSubfunctor (E : Subfunctor A'.1) :
-    Subfunctor (strictTransformPullback B S hS f b).1 :=
+noncomputable def strictTransformSubfunctor (E : Subfunctor A'.obj) :
+    Subfunctor (strictTransformPullback B S hS f b).obj :=
   sInf {Z | ∃ hZ : IsClosedSubspace B S hS Z,
-    ∀ U : SmallEtale B S hS (strictTransformPullback B S hS f b).1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
+    ∀ U : SmallEtale B S hS (strictTransformPullback B S hS f b).obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
       definingIdealAt B S hS (strictTransformPullback B S hS f b) ⟨Z, hZ⟩ (op U) ≤
         (strictTransformIdealSubmodule B S hS f b E).toSubmodule.obj (op U)}
 
 /-- The subfunctor underlying the strict transform of `X` is a closed subspace of `X ×_A A'`,
 by Stacks 0845 in the form `AlgebraicGeometry.Space.isClosedSubspace_sInf`. -/
-theorem strictTransformSubfunctor_isClosedSubspace (E : Subfunctor A'.1) :
+theorem strictTransformSubfunctor_isClosedSubspace (E : Subfunctor A'.obj) :
     IsClosedSubspace B S hS (strictTransformSubfunctor B S hS f b E) :=
-  isClosedSubspace_sInf B S hS (strictTransformPullback B S hS f b).2 _
+  isClosedSubspace_sInf B S hS (strictTransformPullback B S hS f b).property _
     fun _ hZ => hZ.elim fun h _ => h
 
 /-- **Stacks 0862, part (2).** The strict transform of an algebraic space `f : X ⟶ A` over `A`
@@ -313,8 +315,8 @@ section containing Stacks 0862 — that `E` is an effective Cartier divisor, tha
 locally principal, and that the complement of the latter has an affine inclusion — none of which
 is available for algebraic spaces.  See the module documentation. -/
 @[stacks 0862 "strict transform of a space"]
-noncomputable def strictTransform (E : Subfunctor A'.1) :
-    ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1 :=
+noncomputable def strictTransform (E : Subfunctor A'.obj) :
+    ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj :=
   ⟨strictTransformSubfunctor B S hS f b E,
     strictTransformSubfunctor_isClosedSubspace B S hS f b E⟩
 
@@ -327,12 +329,12 @@ One inclusion is that `Z₀` is a member of the intersected family.  The other i
 half of Stacks 03MB, `AlgebraicGeometry.Space.le_of_forall_definingIdealAt_le`: a member of the
 family has, at every affine étale chart, defining ideal inside that of `Z₀`, hence contains
 `Z₀`. -/
-theorem strictTransformSubfunctor_eq_of_definingIdealSheaf_eq (E : Subfunctor A'.1)
-    (Z₀ : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1)
+theorem strictTransformSubfunctor_eq_of_definingIdealSheaf_eq (E : Subfunctor A'.obj)
+    (Z₀ : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj)
     (hZ₀ : definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z₀ =
       strictTransformIdealSubmodule B S hS f b E) :
-    strictTransformSubfunctor B S hS f b E = Z₀.1 := by
-  refine le_antisymm (sInf_le ⟨Z₀.2, fun U _ => ?_⟩) (le_sInf ?_)
+    strictTransformSubfunctor B S hS f b E = Z₀.val := by
+  refine le_antisymm (sInf_le ⟨Z₀.property, fun U _ => ?_⟩) (le_sInf ?_)
   · rw [← hZ₀]
     exact le_rfl
   · rintro Z ⟨hZ, hZle⟩
@@ -351,10 +353,10 @@ The hypothesis is the only one left: the passage from a sheaf of ideals to a clo
 unconditional in everything else, and for a sheaf of ideals cartesianity on affine charts is
 surjectivity of the base change comparison there, by
 `AlgebraicGeometry.Space.isCartesianOnAffineCharts_submodule_unit_of_surjective`. -/
-theorem strictTransform_exists_of_cartesian (E : Subfunctor A'.1)
+theorem strictTransform_exists_of_cartesian (E : Subfunctor A'.obj)
     (h : IsCartesianOnAffineCharts
       (strictTransformIdealSubmodule B S hS f b E).toSheafOfModules) :
-    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).1,
+    ∃ Z : ClosedSubspaces B S hS (strictTransformPullback B S hS f b).obj,
       definingIdealSheaf B S hS (strictTransformPullback B S hS f b) Z =
         strictTransformIdealSubmodule B S hS f b E :=
   exists_definingIdealSheaf_eq_of_isCartesianOnAffineCharts B S hS

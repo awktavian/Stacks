@@ -170,7 +170,7 @@ theorem smul_cotangent (b : B) (m : (augmentationIdeal A : Ideal B).Cotangent) :
     b • m = algebraMap B A b • m := by
   calc b • m = (algebraMap A B (algebraMap B A b) + (augmentationProj A b : B)) • m := by simp
     _ = algebraMap B A b • m := by
-        rw [add_smul, Ideal.Cotangent.smul_eq_zero_of_mem (augmentationProj A b).2, add_zero,
+        rw [add_smul, Ideal.Cotangent.smul_eq_zero_of_mem (augmentationProj A b).property, add_zero,
           IsScalarTower.algebraMap_smul]
 
 /-- The Leibniz rule for the projection onto the ideal of the unit, read in `I/I²`: the
@@ -191,7 +191,7 @@ theorem toCotangent_augmentationProj_mul (b b' : B) :
   have hz : (augmentationIdeal A : Ideal B).toCotangent
       (augmentationProj A b * augmentationProj A b') = 0 := by
     rw [Ideal.toCotangent_eq_zero, pow_two]
-    exact Ideal.mul_mem_mul (augmentationProj A b).2 (augmentationProj A b').2
+    exact Ideal.mul_mem_mul (augmentationProj A b).property (augmentationProj A b').property
   rw [key, map_add, map_add, map_neg, hz, neg_zero, add_zero, map_smul, map_smul,
     smul_cotangent, smul_cotangent]
 
@@ -224,8 +224,8 @@ omit [IsScalarTower A B A] in
 /-- An infinitesimal section carries the ideal of the unit into `K`, the retraction vanishing
 there. -/
 theorem InfinitesimalSection.map_mem (δ : InfinitesimalSection A B K) {x : B}
-    (hx : x ∈ (augmentationIdeal A : Ideal B)) : δ.1 x ∈ K := by
-  have h := δ.2 x
+    (hx : x ∈ (augmentationIdeal A : Ideal B)) : δ.val x ∈ K := by
+  have h := δ.property x
   rwa [show algebraMap B A x = 0 from hx, sub_zero] at h
 
 /-- The restriction of an infinitesimal section to the ideal of the unit, as a `B`-linear map
@@ -233,14 +233,14 @@ into `K`.  It is `B`-linear and not merely `A`-linear because the difference bet
 retraction already lands in `K`, which annihilates the values of `δ` on the ideal. -/
 def restrictToAugmentation (hK : K ^ 2 = ⊥) (δ : InfinitesimalSection A B K) :
     ↥(augmentationIdeal A : Ideal B) →ₗ[B] ↥K where
-  toFun x := ⟨δ.1 x, δ.map_mem x.2⟩
-  map_add' x y := Subtype.ext (map_add δ.1 _ _)
+  toFun x := ⟨δ.val x, δ.map_mem x.property⟩
+  map_add' x y := Subtype.ext (map_add δ.val _ _)
   map_smul' b x := by
     apply Subtype.ext
     simp only [RingHom.id_apply, SetLike.val_smul, Submodule.coe_smul_of_tower, Algebra.smul_def,
       Algebra.algebraMap_self_apply]
-    have h2 : (δ.1 b - algebraMap B A b) * δ.1 (x : B) = 0 :=
-      mul_eq_zero_of_sq_eq_bot hK (δ.2 b) (δ.map_mem x.2)
+    have h2 : (δ.val b - algebraMap B A b) * δ.val (x : B) = 0 :=
+      mul_eq_zero_of_sq_eq_bot hK (δ.property b) (δ.map_mem x.property)
     rw [sub_mul, sub_eq_zero] at h2
     rw [map_mul, h2]
 
@@ -251,9 +251,9 @@ theorem restrictToAugmentation_ker_le (hK : K ^ 2 = ⊥) (δ : InfinitesimalSect
     ((augmentationIdeal A : Ideal B) • ⊤ : Submodule B ↥(augmentationIdeal A : Ideal B)) ≤
       LinearMap.ker (restrictToAugmentation hK δ) := by
   refine Submodule.smul_le.mpr fun b hb x _ ↦ LinearMap.mem_ker.mpr (Subtype.ext ?_)
-  change δ.1 (b * (x : B)) = 0
+  change δ.val (b * (x : B)) = 0
   rw [map_mul]
-  exact mul_eq_zero_of_sq_eq_bot hK (δ.map_mem hb) (δ.map_mem x.2)
+  exact mul_eq_zero_of_sq_eq_bot hK (δ.map_mem hb) (δ.map_mem x.property)
 
 /-- The `A`-linear map `I/I² → K` induced by an infinitesimal section: on the class of `x` in the
 ideal of the unit it is the value `δ x`. -/
@@ -268,7 +268,7 @@ elements of the ideal of the unit. -/
 @[simp] theorem cotangentHomOfSection_toCotangent (hK : K ^ 2 = ⊥)
     (δ : InfinitesimalSection A B K) (x : ↥(augmentationIdeal A : Ideal B)) :
     (cotangentHomOfSection hK δ ((augmentationIdeal A : Ideal B).toCotangent x) : A) =
-      δ.1 (x : B) := by
+      δ.val (x : B) := by
   rfl
 
 /-- The `K`-valued derivation `B → A` attached to an `A`-linear map `θ : I/I² → K`: the value at
@@ -279,7 +279,7 @@ def cotangentDerivation (θ : (augmentationIdeal A : Ideal B).Cotangent →ₗ[A
 /-- The derivation attached to `θ` takes values in `K`. -/
 theorem cotangentDerivation_mem (θ : (augmentationIdeal A : Ideal B).Cotangent →ₗ[A] ↥K) (b : B) :
     cotangentDerivation θ b ∈ K :=
-  (θ _).2
+  (θ _).property
 
 /-- The derivation attached to `θ` vanishes at `1`. -/
 @[simp] theorem cotangentDerivation_one
@@ -333,7 +333,7 @@ def sectionOfCotangentHom (hK : K ^ 2 = ⊥)
 /-- The infinitesimal section attached to `θ` is the retraction plus the derivation of `θ`. -/
 @[simp] theorem sectionOfCotangentHom_apply (hK : K ^ 2 = ⊥)
     (θ : (augmentationIdeal A : Ideal B).Cotangent →ₗ[A] ↥K) (b : B) :
-    (sectionOfCotangentHom hK θ).1 b = algebraMap B A b + cotangentDerivation θ b := rfl
+    (sectionOfCotangentHom hK θ).val b = algebraMap B A b + cotangentDerivation θ b := rfl
 
 /-- **Stacks 0CKE in the local model.**  Let `A → B → A` be a retraction of commutative rings,
 `I = ker (B → A)` the ideal of the unit, and `K` a square-zero ideal of `A`.  Then the map
@@ -354,13 +354,13 @@ noncomputable def infinitesimalSectionEquiv (hK : K ^ 2 = ⊥) :
     obtain ⟨x, rfl⟩ := (augmentationIdeal A : Ideal B).toCotangent_surjective m
     apply Subtype.ext
     rw [cotangentHomOfSection_toCotangent, sectionOfCotangentHom_apply,
-      show algebraMap B A (x : B) = 0 from x.2, zero_add, cotangentDerivation,
-      augmentationProj_of_mem A x.2]
+      show algebraMap B A (x : B) = 0 from x.property, zero_add, cotangentDerivation,
+      augmentationProj_of_mem A x.property]
   right_inv δ := by
     apply Subtype.ext
     refine AlgHom.ext fun b => ?_
     rw [sectionOfCotangentHom_apply, cotangentDerivation, cotangentHomOfSection_toCotangent,
-      augmentationProj_coe, map_sub, δ.1.commutes, Algebra.algebraMap_self_apply]
+      augmentationProj_coe, map_sub, δ.val.commutes, Algebra.algebraMap_self_apply]
     ring
 
 end Bijection

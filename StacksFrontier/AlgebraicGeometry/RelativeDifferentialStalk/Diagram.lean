@@ -73,12 +73,12 @@ public abbrev nhdDiagram (O : X.Presheaf CommRingCat.{u}) (x : X) :
 
 /-- The open neighbourhood of `x` indexed by `i`. -/
 public abbrev nhdOpen {x : X} (i : OrderDual (TopologicalSpace.OpenNhds x)) : Opens X :=
-  (OrderDual.ofDual i).1
+  (OrderDual.ofDual i).val
 
 /-- `x` lies in the open neighbourhood indexed by `i`. -/
 public theorem mem_nhdOpen {x : X} (i : OrderDual (TopologicalSpace.OpenNhds x)) :
     x ∈ nhdOpen i :=
-  (OrderDual.ofDual i).2
+  (OrderDual.ofDual i).property
 
 /-- The sections of a presheaf of commutative rings over the open neighbourhood indexed by `i`. -/
 public abbrev nhdRing (O : X.Presheaf CommRingCat.{u}) {x : X}

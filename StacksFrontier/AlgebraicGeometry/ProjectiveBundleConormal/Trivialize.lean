@@ -89,7 +89,7 @@ such a `U` and such a `t` around every point, this is the trivialisation that
 
 The affineness hypothesis cannot be dropped: see the implementation notes of this file. -/
 def restrictIsoUnitOfSpanEqTop (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (U : X.Opens) (hU : IsAffineOpen U) (t : Γ(L, U))
     (ht : Submodule.span Γ(X, U) {t} = ⊤) :
     (Scheme.Modules.restrictFunctor U.ι).obj L ≅ 𝟙_ _ := by

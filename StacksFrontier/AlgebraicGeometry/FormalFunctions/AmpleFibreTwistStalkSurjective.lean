@@ -226,10 +226,10 @@ public theorem exists_pullbackSection_fromSpecStalk_eq {Y : Scheme.{u}} (ℱ : Y
   have : IsLocalization.AtPrime (Y.presheaf.stalk y) (hU.primeIdealOf ⟨y, hyU⟩).asIdeal :=
     hU.isLocalization_stalk ⟨y, hyU⟩
   have hunit : IsUnit (((Y.fromSpecStalk y).appLE U ⊤
-      (le_preimage_fromSpecStalk_of_mem y U hyU)).hom s.1) := by
+      (le_preimage_fromSpecStalk_of_mem y U hyU)).hom s.val) := by
     rw [fromSpecStalk_appLE_top_apply]
     exact ((IsLocalization.AtPrime.isUnit_to_map_iff (Y.presheaf.stalk y)
-      (hU.primeIdealOf ⟨y, hyU⟩).asIdeal s.1).mpr s.2).map
+      (hU.primeIdealOf ⟨y, hyU⟩).asIdeal s.val).mpr s.property).map
         (Scheme.ΓSpecIso (Y.presheaf.stalk y)).inv.hom
   obtain ⟨v, hv⟩ := hunit
   obtain ⟨V, hyV, s', hs'⟩ := TopCat.Presheaf.exists_germ_eq Y.presheaf
@@ -556,12 +556,12 @@ public def fiberSectionsCocone (f : X ⟶ Y) (y : Y) (G : X.Modules) :
     Cocone ((OpenNhds.inclusion y).op ⋙ ((Scheme.Modules.pushforward f).obj G).presheaf) where
   pt := Γ((Scheme.Modules.pullback (f.fiberι y)).obj G, ⊤)
   ι :=
-    { app U := pullbackSectionHom (f.fiberι y) G (f ⁻¹ᵁ U.unop.1) ⊤
-        (top_le_preimage_fiberι f y U.unop.1 U.unop.2)
+    { app U := pullbackSectionHom (f.fiberι y) G (f ⁻¹ᵁ U.unop.val) ⊤
+        (top_le_preimage_fiberι f y U.unop.val U.unop.property)
       naturality := fun U V i => by
         refine (Category.comp_id _).symm.trans ?_ |>.symm
         exact AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x =>
-          (pullbackSectionHom_fiberι_map f y G i.unop.le V.unop.2 x).symm) }
+          (pullbackSectionHom_fiberι_map f y G i.unop.le V.unop.property x).symm) }
 
 /-- **The canonical map `(f_* G)_y ⟶ Γ(X_y, (f.fiberι y) ^* G)`**: the germ at `y` of a section of
 `G` over `f ⁻¹ U` goes to its restriction to the fibre. It exists for every `f`, with no

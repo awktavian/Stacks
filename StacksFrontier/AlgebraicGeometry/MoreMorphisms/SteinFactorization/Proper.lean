@@ -7,7 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.MoreMorphisms.SteinFactorization.
 
 Let `f : X ⟶ S` be a proper morphism of schemes.  Being proper, `f` is universally closed and
 separated, so the factorization `X ⟶ f.normalization ⟶ S` of
-`Stacks.SteinFactorization.toNormalization_fromNormalization` is available.  Here we record that
+`AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization` is available.  Here we record that
 its first factor is again proper.
 
 ## Main results
@@ -19,7 +19,7 @@ its first factor is again proper.
 
 The factorization itself and the integrality of its second factor are not restated for a proper
 morphism: a proper morphism is quasi-compact and quasi-separated, so
-`Stacks.SteinFactorization.toNormalization_fromNormalization` and
+`AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization` and
 `Stacks.SteinFactorization.isIntegralHom_fromNormalization` already apply to it, and they carry
 the corresponding clauses of [Stacks Project, Tag 03H2].
 

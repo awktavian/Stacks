@@ -41,16 +41,16 @@ those two bases, and the canonical section is the Jacobian determinant times tha
 syntomic morphism; the presentation is chosen by Tag 0BWE part (5)"]
 theorem exists_square_presentation_hasJacobianDelta {Y X : Scheme.{u}} {f : Y ⟶ X}
     (hqf : LocallyQuasiFinite f) (hf : Syntomic f) (y : Y) :
-    ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.1) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
-      letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
-      ∃ (n : ℕ) (P : Algebra.Presentation Γ(X, U.1) Γ(Y, V.1) (Fin n) (Fin n))
+    ∃ (V : Y.affineOpens) (U : X.affineOpens) (_ : y ∈ V.val) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+      letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
+      ∃ (n : ℕ) (P : Algebra.Presentation Γ(X, U.val) Γ(Y, V.val) (Fin n) (Fin n))
           (hP : P.IsRelativeGlobalCompleteIntersection),
         letI := hP
         P.HasJacobianDelta := by
   obtain ⟨V, U, hyV, hVU, n, P, hP⟩ :=
     hasLocalSquareRelativeGlobalCompleteIntersection_of_locallyQuasiFinite_syntomic hqf hf y
   refine ⟨V, U, hyV, hVU, n, P, hP, ?_⟩
-  let _ : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U.1 V.1 hVU).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U.val V.val hVU).hom.toAlgebra
   let _ := hP
   exact P.hasJacobianDelta
 

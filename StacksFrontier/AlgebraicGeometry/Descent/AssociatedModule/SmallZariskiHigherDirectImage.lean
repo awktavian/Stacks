@@ -85,14 +85,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u w₁ w₂ w₃ w₄
 
--- With the module-universe-`max u v r w` instances of
--- `StacksFrontier.CategoryTheory.Sites.Cohomology.Modules.CohomologyOfModules` in the import
--- closure, instance search for `Abelian` on the modules at module universe `u` commits to them
--- and then fails on the universe constraint. The priority raise is the one documented in
--- `StacksFrontier/AlgebraicGeometry/Spaces/ModuleHigherPushforwardEtaleBaseChange.lean`; it is
--- `local`, so no global instance is declared.
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.SmallZariski
 
 /-! ### The abelian structure on modules over the small Zariski site -/
@@ -141,13 +133,13 @@ public instance pushforward_structureMapRing_additive :
 /-- The unit of the associated-module adjunction of the small Zariski site is an isomorphism of
 functors, not merely at each object. -/
 public instance isIso_unit_associatedModuleAdjunction' :
-    IsIso (associatedModuleAdjunction B S.1 S.property).unit :=
+    IsIso (associatedModuleAdjunction B S.obj S.property).unit :=
   NatIso.isIso_of_isIso_app _
 
 /-- The counit of the associated-module adjunction of the small Zariski site is an isomorphism
 of functors. -/
 public instance isIso_counit_associatedModuleAdjunction' :
-    IsIso (associatedModuleAdjunction B S.1 S.property).counit :=
+    IsIso (associatedModuleAdjunction B S.obj S.property).counit :=
   NatIso.isIso_of_isIso_app _
 
 /-- **The degree-zero comparison `f_{small, *}(𝓕^a) ≅ (f_* 𝓕)^a` as an isomorphism of
@@ -156,19 +148,19 @@ counit of the adjunction of `S_Zar`, the square of direct images
 `AlgebraicGeometry.SmallZariski.restrictModulePushforwardSquareIso`, and the unit of the
 adjunction of `T_Zar`. -/
 public noncomputable def pushforwardAssociatedModuleSquareIso :
-    associatedModule B T.1 T.property ⋙
+    associatedModule B T.obj T.property ⋙
         SheafOfModules.pushforward.{u} (structureMapRing B f) ≅
-      Scheme.Modules.pushforward (schemeHom B f) ⋙ associatedModule B S.1 S.property :=
+      Scheme.Modules.pushforward (schemeHom B f) ⋙ associatedModule B S.obj S.property :=
   Functor.isoWhiskerLeft
-      (associatedModule B T.1 T.property ⋙
+      (associatedModule B T.obj T.property ⋙
         SheafOfModules.pushforward.{u} (structureMapRing B f))
-      (asIso (associatedModuleAdjunction B S.1 S.property).counit).symm ≪≫
-    Functor.isoWhiskerLeft (associatedModule B T.1 T.property)
+      (asIso (associatedModuleAdjunction B S.obj S.property).counit).symm ≪≫
+    Functor.isoWhiskerLeft (associatedModule B T.obj T.property)
       (Functor.isoWhiskerRight (restrictModulePushforwardSquareIso B f)
-        (associatedModule B S.1 S.property)) ≪≫
+        (associatedModule B S.obj S.property)) ≪≫
     Functor.isoWhiskerRight
-      (asIso (associatedModuleAdjunction B T.1 T.property).unit).symm
-      (Scheme.Modules.pushforward (schemeHom B f) ⋙ associatedModule B S.1 S.property)
+      (asIso (associatedModuleAdjunction B T.obj T.property).unit).symm
+      (Scheme.Modules.pushforward (schemeHom B f) ⋙ associatedModule B S.obj S.property)
 
 /-- **The Zariski half of [Stacks, Tag 071N].**  For a morphism `f : T ⟶ S` of schemes of a big
 Zariski site and every degree `i`, the `i`-th higher direct image along `f_small` of the
@@ -183,25 +175,25 @@ No hypothesis is placed on `f` or on `𝓕`: at `τ = Zariski` the associated-mo
 equivalence, hence exact and injective-preserving, so base change for right derived functors
 applies to the degree-zero square with nothing further assumed. -/
 public noncomputable def higherDirectImageAssociatedModuleIso (i : ℕ) :
-    associatedModule B T.1 T.property ⋙
+    associatedModule B T.obj T.property ⋙
         (SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerived i ≅
       (Scheme.Modules.pushforward (schemeHom B f)).rightDerived i ⋙
-        associatedModule B S.1 S.property :=
+        associatedModule B S.obj S.property :=
   StacksTag03LR.rightDerivedBaseChangeIso
-    (associatedModule B T.1 T.property)
+    (associatedModule B T.obj T.property)
     (Scheme.Modules.pushforward (schemeHom B f))
     (SheafOfModules.pushforward.{u} (structureMapRing B f))
-    (associatedModule B S.1 S.property)
+    (associatedModule B S.obj S.property)
     (pushforwardAssociatedModuleSquareIso B f) i
 
 /-! ### The derived-category convention -/
 
 section DerivedPlus
 
-variable [HasDerivedCategory.{w₁} T.1.Modules]
-  [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheaf B T.1 T.property))]
-  [HasDerivedCategory.{w₃} S.1.Modules]
-  [HasDerivedCategory.{w₄} (SheafOfModules.{u} (structureSheaf B S.1 S.property))]
+variable [HasDerivedCategory.{w₁} T.obj.Modules]
+  [HasDerivedCategory.{w₂} (SheafOfModules.{u} (structureSheaf B T.obj T.property))]
+  [HasDerivedCategory.{w₃} S.obj.Modules]
+  [HasDerivedCategory.{w₄} (SheafOfModules.{u} (structureSheaf B S.obj S.property))]
 
 /-- **The Zariski half of [Stacks, Tag 071N], in the `ℤ`-indexed derived-category convention.**
 For a morphism `f : T ⟶ S` of schemes of a big Zariski site and every degree `i : ℕ`,
@@ -218,15 +210,15 @@ This is `StacksTag03LR.rightDerivedPlusBaseChangeIso` applied to the degree-zero
 injective-resolution variant applied to the same square.  No hypothesis is placed on `f` or on
 `𝓕`, for the reason recorded in the module documentation. -/
 public noncomputable def higherDirectImageAssociatedModulePlusIso (i : ℕ) :
-    associatedModule B T.1 T.property ⋙
+    associatedModule B T.obj T.property ⋙
         (SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus (i : ℤ) ≅
       (Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus (i : ℤ) ⋙
-        associatedModule B S.1 S.property :=
+        associatedModule B S.obj S.property :=
   StacksTag03LR.rightDerivedPlusBaseChangeIso
-    (associatedModule B T.1 T.property)
+    (associatedModule B T.obj T.property)
     (Scheme.Modules.pushforward (schemeHom B f))
     (SheafOfModules.pushforward.{u} (structureMapRing B f))
-    (associatedModule B S.1 S.property)
+    (associatedModule B S.obj S.property)
     (pushforwardAssociatedModuleSquareIso B f) i
 
 /-- **The Zariski half of [Stacks, Tag 071N] at one module.**  For an `𝒪_T`-module `𝓕` and a
@@ -241,10 +233,10 @@ in the `ℤ`-indexed convention.  This is the component at `𝓕` of
 
 [Stacks, Tag 071N] asks for this with `f` quasi-compact and quasi-separated and `𝓕`
 quasi-coherent; neither is needed on the Zariski side, so neither is assumed. -/
-public noncomputable def higherDirectImageAssociatedModulePlusObjIso (i : ℕ) (𝓕 : T.1.Modules) :
+public noncomputable def higherDirectImageAssociatedModulePlusObjIso (i : ℕ) (𝓕 : T.obj.Modules) :
     ((SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus (i : ℤ)).obj
-        ((associatedModule B T.1 T.property).obj 𝓕) ≅
-      (associatedModule B S.1 S.property).obj
+        ((associatedModule B T.obj T.property).obj 𝓕) ≅
+      (associatedModule B S.obj S.property).obj
         (((Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus (i : ℤ)).obj 𝓕) :=
   (higherDirectImageAssociatedModulePlusIso B f i).app 𝓕
 
@@ -252,12 +244,12 @@ public noncomputable def higherDirectImageAssociatedModulePlusObjIso (i : ℕ) (
 comparison commutes with the associated module of every morphism `α : 𝓕 ⟶ 𝓖` of
 `𝒪_T`-modules. -/
 public theorem higherDirectImageAssociatedModulePlusObjIso_naturality (i : ℕ)
-    {𝓕 𝓖 : T.1.Modules} (α : 𝓕 ⟶ 𝓖) :
+    {𝓕 𝓖 : T.obj.Modules} (α : 𝓕 ⟶ 𝓖) :
     ((SheafOfModules.pushforward.{u} (structureMapRing B f)).rightDerivedPlus (i : ℤ)).map
-          ((associatedModule B T.1 T.property).map α) ≫
+          ((associatedModule B T.obj T.property).map α) ≫
         (higherDirectImageAssociatedModulePlusObjIso B f i 𝓖).hom =
       (higherDirectImageAssociatedModulePlusObjIso B f i 𝓕).hom ≫
-        (associatedModule B S.1 S.property).map
+        (associatedModule B S.obj S.property).map
           (((Scheme.Modules.pushforward (schemeHom B f)).rightDerivedPlus (i : ℤ)).map α) :=
   (higherDirectImageAssociatedModulePlusIso B f i).hom.naturality α
 

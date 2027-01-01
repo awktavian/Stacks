@@ -52,12 +52,13 @@ theorem _root_.CategoryTheory.Functor.eq_iso_comp_comp_iso_of_chain {C₀ C₁ :
     Iso.symm_hom, Category.assoc, Iso.inv_hom_id_assoc]
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- The reading on the presenting chart bundle along the atlas, written out. -/
 theorem schemeReadingMap_projectiveBundleAtlas_eq
-    {N N' : Modules.{u, u} B S hS (projectiveBundle E hfree).1 (projectiveBundle E hfree).2}
+    {N N' : Modules.{u, u} B S hS (projectiveBundle E hfree).obj (projectiveBundle E
+        hfree).property}
     (φ : N ⟶ N') :
     schemeReadingMap (T := (projectiveBundleChartPresentation E hfree).U)
         (projectiveBundleAtlas E hfree) φ =
@@ -71,7 +72,8 @@ theorem schemeReadingMap_projectiveBundleAtlas_eq
 
 section Spelling
 
-variable {N₁ N₂ : Modules.{u, u} B S hS (projectiveBundle E hfree).1 (projectiveBundle E hfree).2}
+variable {N₁ N₂ : Modules.{u, u} B S hS (projectiveBundle E hfree).obj (projectiveBundle E
+    hfree).property}
   {Z₁ Z₂ :
     ((BigFppfOver.toScheme B S hS).obj (projectiveBundleChartPresentation E hfree).U).Modules}
 
@@ -135,7 +137,8 @@ on `A` along `A ⟶ P_U ⟶ P` of a morphism of modules on `P` is the pullback a
 reading on `P_U`, up to the comparison isomorphisms of readings. -/
 theorem schemeReadingMap_comp_projectiveBundleAtlas_eq {A : BigFppfOver B S hS}
     (k : A ⟶ (projectiveBundleChartPresentation E hfree).U)
-    {N N' : Modules.{u, u} B S hS (projectiveBundle E hfree).1 (projectiveBundle E hfree).2}
+    {N N' : Modules.{u, u} B S hS (projectiveBundle E hfree).obj (projectiveBundle E
+        hfree).property}
     (hN : N.IsQuasicoherentOnSite) (hN' : N'.IsQuasicoherentOnSite) (φ : N ⟶ N') :
     schemeReadingMap (representedSpaceMap B S hS k ≫ projectiveBundleAtlas E hfree) φ =
       (schemeReadingPullbackIso N hN k (ψ := projectiveBundleAtlas E hfree) rfl).inv ≫
@@ -154,7 +157,7 @@ attribute [local implicit_reducible] AlgebraicGeometry.Space.CartesianChartFamil
   AlgebraicGeometry.Space.CartesianChartFamily.siteToChart
   AlgebraicGeometry.BigFppfOver.siteMapOver
 
-variable {V : SmallEtale B S hS X.1} (m : V ⟶ bundleBaseChart X) {A : BigFppfOver B S hS}
+variable {V : SmallEtale B S hS X.obj} (m : V ⟶ bundleBaseChart X) {A : BigFppfOver B S hS}
   (h : A ⟶ (projectiveBundleChartFamily E hfree).site V)
 
 /-- The morphism of schemes `A ⟶ 𝐏(ℰ|_V)` of `h`. -/
@@ -183,7 +186,7 @@ theorem exists_schemeReadingMap_chartBundle_tautological_eq :
         schemeReading (projectiveBundleTwist E hfree).obj
           (representedSpaceMap B S hS (chartBundleHomOfSiteToPresenting E hfree m h) ≫
             projectiveBundleAtlas E hfree),
-      ∀ (M : Modules.{u, u} B S hS X.1 X.2) (_ : M.IsQuasicoherentOnSite) (σ₀ : M ⟶ E),
+      ∀ (M : Modules.{u, u} B S hS X.obj X.property) (_ : M.IsQuasicoherentOnSite) (σ₀ : M ⟶ E),
         ∃ Src : schemeReading ((modulePullback B S hS (projectiveBundleProj E hfree)).obj M)
               (representedSpaceMap B S hS (chartBundleHomOfSiteToPresenting E hfree m h) ≫
                 projectiveBundleAtlas E hfree) ≅

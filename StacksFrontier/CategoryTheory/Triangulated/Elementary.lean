@@ -811,8 +811,6 @@ section
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 open CategoryTheory CategoryTheory.Pretriangulated CategoryTheory.Limits
 
 universe v u
@@ -841,8 +839,6 @@ end
 section
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CategoryTheory.Pretriangulated CategoryTheory.Limits
 
@@ -957,8 +953,6 @@ end
 section
 
 @[expose] public section
-
-set_option backward.isDefEq.respectTransparency false
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 

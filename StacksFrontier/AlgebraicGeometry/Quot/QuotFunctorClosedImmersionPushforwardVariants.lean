@@ -7,7 +7,8 @@ public import StacksFrontier.AlgebraicGeometry.Quot.QuotFunctorPushforwardSupple
 # Variants of the Quot functor results for pushforward along a closed immersion
 
 The declarations below extend
-`StacksFrontier.AlgebraicGeometry.Quot.QuotFunctorClosedImmersionPushforward` and are kept in a module
+`StacksFrontier.AlgebraicGeometry.Quot.QuotFunctorClosedImmersionPushforward` and are kept in a
+module
 of their own so that that module stays unchanged. A primed name `X'` is a variant of the declaration
 `X` there.
 
@@ -18,6 +19,9 @@ of their own so that that module stays unchanged. A primed name `X'` is a varian
 * `exists_pushforwardQuotient_eq'`
 * `isIso_quotFunctorMap'`
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -62,7 +66,8 @@ structure ClosedImmersionQuotInputs' (D : QuotPushforwardSituation B S hS) where
   /-- **Stacks 0DN9 for the situation, in the reverse direction**: a module whose direct image
   along `π_T` satisfies the four conditions of Stacks 09TR over `T` satisfies them itself. -/
   isQuotModule_of_pushforward : ∀ (T : SchemesOver D.base)
-      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).1 (D.sourceSituation.space T).2),
+      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).obj
+          (D.sourceSituation.space T).property),
     D.targetSituation'.IsQuotModule T
         ((modulePushforward B S hS (D.baseChangeOfMap T)).obj Q) →
       D.sourceSituation.IsQuotModule T Q
@@ -107,7 +112,7 @@ theorem isIso_quotFunctorMap' (I : D.AffinePushforwardQuotInputs')
     refine ⟨fun x y hxy => Subtype.ext
       (D.pushforwardQuotient_injective' I.comparison hπ T.unop (congrArg Subtype.val hxy)),
       fun y => ?_⟩
-    obtain ⟨K, hK, hconj⟩ := D.exists_pushforwardQuotient_eq' I J hπ T.unop y.1 y.2
+    obtain ⟨K, hK, hconj⟩ := D.exists_pushforwardQuotient_eq' I J hπ T.unop y.val y.property
     exact ⟨⟨K, hK⟩, Subtype.ext hconj⟩
   exact NatIso.isIso_of_isIso_app _
 

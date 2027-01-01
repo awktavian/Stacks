@@ -58,7 +58,7 @@ variable (s : RelativeProjSituation.{u, m})
       (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O.obj
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedTopos s.shrink.site s.shrink.base s.shrink.containsBase X).O).property L))
-  {W : BigFppfOver s.site s.base s.containsBase} (x : yoneda.obj W ⟶ X.1)
+  {W : BigFppfOver s.site s.base s.containsBase} (x : yoneda.obj W ⟶ X.obj)
   (hx : (ofUnitalHom s f L ψ).locusOpen W x = ⊤)
 
 /-- The section `c_w`, read on schemes and followed by the identification of
@@ -88,8 +88,8 @@ variable {s f L ψ} {W : BigFppfOver s.shrink.site s.shrink.base s.shrink.contai
 
 /-- The scheme point of `X` underlying a scheme point `w : W ⟶ U(ψ)`. -/
 abbrev locusPoint (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) :
-    yoneda.obj W ⟶ X.1 :=
-  yonedaEquiv.symm (yonedaEquiv w).1
+    yoneda.obj W ⟶ X.obj :=
+  yonedaEquiv.symm (yonedaEquiv w).val
 
 /-- The inclusion `U(ψ) ⊆ X` at a scheme point `w` of `U(ψ)`, as morphisms of algebraic spaces. -/
 theorem pointHom_locusPoint (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) :
@@ -123,7 +123,7 @@ def chartTargetIso (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) (
 `a^*(b^*M) ≅ (a ≫ b)^*M = (a' ≫ b')^*M ≅ a'^*(b'^*M)`. -/
 def modulePullbackCompTransportIso {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {A Y Z P : AlgebraicSpaces B S hS} (a : A ⟶ Y) (b : Y ⟶ P) (a' : A ⟶ Z) (b' : Z ⟶ P)
-    (h : a ≫ b = a' ≫ b') (M : Modules.{u, u} B S hS P.1 P.2) :
+    (h : a ≫ b = a' ≫ b') (M : Modules.{u, u} B S hS P.obj P.property) :
     (modulePullback B S hS a).obj ((modulePullback B S hS b).obj M) ≅
       (modulePullback B S hS a').obj ((modulePullback B S hS b').obj M) :=
   (modulePullbackCompIso B S hS a b).app M ≪≫
@@ -134,7 +134,7 @@ def modulePullbackCompTransportIso {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : 
 theorem comp_invertibleMorphism (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj)
     (hw : (ofUnitalHom s f L ψ).locusOpen W (locusPoint w) = ⊤) :
     w ≫ (ofUnitalHom s f L ψ).invertibleMorphism =
-      ((ofUnitalHom s f L ψ).point (locusPoint w) hw).1 :=
+      ((ofUnitalHom s f L ψ).point (locusPoint w) hw).val :=
   yonedaEquiv.injective rfl
 
 variable (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
@@ -170,7 +170,7 @@ def chartSourceIso (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj)
 /-- A scheme point of `U(ψ)` lies in `U(ψ)`. -/
 theorem locusOpen_locusPoint (w : yoneda.obj W ⟶ (locusSpaceOfUnitalHom s f L ψ).obj) :
     (ofUnitalHom s f L ψ).locusOpen W (locusPoint w) = ⊤ :=
-  (ofUnitalHom s f L ψ).locusOpen_eq_top_of_mem (yonedaEquiv w).2
+  (ofUnitalHom s f L ψ).locusOpen_eq_top_of_mem (yonedaEquiv w).property
 
 /-- **The chart map `χ_w` of `θ` at a scheme point `w : W ⟶ U(ψ)`**, in degree `d`: the map
 `w^*(r^*𝒪(d)) ⟶ w^*(ℒ^{⊗ d}|_{U(ψ)})` of `𝒪`-modules on the represented algebraic space of `W`

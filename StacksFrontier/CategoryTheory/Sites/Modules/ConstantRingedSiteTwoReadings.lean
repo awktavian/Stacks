@@ -115,18 +115,22 @@ def constantRingedSiteRingMap :
   constantRingMap Λ J ≫ (constantRingSheafIso_general J Λ).inv.hom
 
 /-- The map `constantRingedSiteRingMap` is locally injective. -/
-instance isLocallyInjective_constantRingedSiteRingMap :
+theorem isLocallyInjective_constantRingedSiteRingMap :
     Presheaf.IsLocallyInjective J (constantRingedSiteRingMap J Λ) := by
   rw [show constantRingedSiteRingMap J Λ =
     constantRingMap Λ J ≫ (constantRingSheafIso_general J Λ).inv.hom from rfl]
   infer_instance
 
+attribute [local instance] Stacks.ConstantRingModules.isLocallyInjective_constantRingedSiteRingMap
+
 /-- The map `constantRingedSiteRingMap` is locally surjective. -/
-instance isLocallySurjective_constantRingedSiteRingMap :
+theorem isLocallySurjective_constantRingedSiteRingMap :
     Presheaf.IsLocallySurjective J (constantRingedSiteRingMap J Λ) := by
   rw [show constantRingedSiteRingMap J Λ =
     constantRingMap Λ J ≫ (constantRingSheafIso_general J Λ).inv.hom from rfl]
   infer_instance
+
+attribute [local instance] Stacks.ConstantRingModules.isLocallySurjective_constantRingedSiteRingMap
 
 variable (U : C) [HasWeakSheafify (J.over U) RingCat.{u}]
 

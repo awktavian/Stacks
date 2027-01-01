@@ -32,10 +32,20 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_EtaleHomLift :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_EtaleHomLift
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- Let `f` be a monomorphism and let `π : H ⟶ F` be a base change of it along `v : F ⟶ Y`. Then
 `H` is isomorphic over `F` to the inverse image along `v` of the range of `f`. -/
 theorem exists_isIso_comp_preimage_ι {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) [Mono f.hom]
-    {F H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1}
+    {F H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj}
     (hpb : IsPullback π q v f.hom) :
     ∃ θ : H ⟶ ((Subfunctor.range f.hom).preimage v).toFunctor,
       IsIso θ ∧ θ ≫ ((Subfunctor.range f.hom).preimage v).ι = π := by
@@ -43,7 +53,7 @@ theorem exists_isIso_comp_preimage_ι {X Y : AlgebraicSpaces B S hS} (f : X ⟶ 
     (cancel_epi (Subfunctor.toRange f.hom)).1 (by
       rw [IsIso.hom_inv_id_assoc, Subfunctor.toRange_ι])
   have hiso : IsPullback (inv (Subfunctor.toRange f.hom)) (Subfunctor.range f.hom).ι f.hom
-      (𝟙 Y.1) :=
+      (𝟙 Y.obj) :=
     IsPullback.of_horiz_isIso ⟨by rwa [Category.comp_id]⟩
   have hpaste := (Subfunctor.isPullback_preimage v (Subfunctor.range f.hom)).paste_horiz hiso
   rw [Category.comp_id] at hpaste
@@ -60,8 +70,8 @@ theorem existsUnique_hom_presheaf_of_isThickening
     (hT : IsThickening B S hS Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : IsEtale B S hS w)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : IsEtale B S hS w)
     (d : H ⟶ G) (hd : d ≫ w = π ≫ v) :
     ∃! α : F ⟶ G, π ≫ α = d ∧ α ≫ w = v := by
   obtain ⟨θ, _, hθ⟩ := exists_isIso_comp_preimage_ι B S hS f hpb
@@ -114,8 +124,8 @@ theorem hom_ext_presheaf_of_isThickening_range
     (hT : IsThickening B S hS Y (Subfunctor.range f.hom))
     {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
-    {v : F ⟶ Y.1} {π : H ⟶ F} {q : H ⟶ X.1} (hpb : IsPullback π q v f.hom)
-    (w : G ⟶ Y.1) (hw : IsEtale B S hS w) (α β : F ⟶ G)
+    {v : F ⟶ Y.obj} {π : H ⟶ F} {q : H ⟶ X.obj} (hpb : IsPullback π q v f.hom)
+    (w : G ⟶ Y.obj) (hw : IsEtale B S hS w) (α β : F ⟶ G)
     (hα : α ≫ w = v) (hβ : β ≫ w = v) (h : π ≫ α = π ≫ β) : α = β := by
   obtain ⟨α₀, -, huniq⟩ := existsUnique_hom_presheaf_of_isThickening B S hS f hT hF hG
     hpb w hw (π ≫ α) (by rw [Category.assoc, hα])

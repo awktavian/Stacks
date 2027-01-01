@@ -106,6 +106,10 @@ in both of those situations.
 * [Stacks Project, Tag 0913](https://stacks.math.columbia.edu/tag/0913)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -122,30 +126,22 @@ open scoped IsMulCommutative
 attribute [local instance] HasDerivedCategory.standard hasFiniteBiproducts_sheafOfModules
   hasSheafCompose_forget₂_ringCat
 
+/- The declarations that take neither `[HasSheafify X.J AddCommGrpCat.{u}]` nor the tensor and
+`CommRingCat` variables of the section `Pinned` are stated in a section of their own, without
+those variables. An `omit` of them does not suffice: the abelian structure of `𝒪`-modules is
+Mathlib's `SheafOfModules.instAbelian`, whose `HasSheafify` argument instance search reads off
+the section variable while it is in scope. -/
+section Towers
+
 variable (X : RingedSite.{u, u, u})
-  [HasSheafify X.J AddCommGrpCat.{u}]
   [HasWeakSheafify X.J AddCommGrpCat.{u}]
-  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u} X.O).Additive]
-  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u,
-    u} X.O))
-      (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
-      (ComplexShape.up ℤ)]
-  [HasWeakSheafify X.J CommRingCat.{u}] {r : ℕ}
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}] {r : ℕ}
   (f : Fin r → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
   (ℱ : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
 
 /-! ### The hypothesis of [Stacks, Tag 0G3D], degree by degree -/
 
-omit [HasSheafify X.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (ComplexShape.up ℤ)),
-    K₁.HasMapBifunctor K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
+omit [HasWeakSheafify X.J AddCommGrpCat.{u}] in
 /-- The Koszul side of the comparison has no cohomology outside the degrees `0, …, r`, read in
 the derived category. -/
 theorem isZero_homologyFunctor_koszulDualSystemOn_Q (i : ℤ) (hi : i < 0 ∨ (r : ℤ) < i)
@@ -160,13 +156,7 @@ theorem isZero_homologyFunctor_koszulDualSystemOn_Q (i : ℤ) (hi : i < 0 ∨ (r
   · exact isZero_homology_koszulPowerComplexOn_of_neg X f n.unop ℱ hi
   · exact isZero_homology_koszulPowerComplexOn_of_gt X f n.unop ℱ hi
 
-omit [HasSheafify X.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (ComplexShape.up ℤ)),
-    K₁.HasMapBifunctor K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)]
-  [HasWeakSheafify X.J CommRingCat.{u}] in
+omit [HasWeakSheafify X.J AddCommGrpCat.{u}] in
 /-- The single-complex side of the comparison has no cohomology outside the top degree, read in
 the derived category. -/
 theorem isZero_homologyFunctor_koszulTopSingleSystem_Q (i : ℤ) (hi : i ≠ (r : ℤ)) (n : ℕᵒᵖ) :
@@ -182,12 +172,6 @@ theorem isZero_homologyFunctor_koszulTopSingleSystem_Q (i : ℤ) (hi : i ≠ (r 
             (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
           (ComplexShape.up ℤ) (r : ℤ)).obj n) i hi)
 
-omit [HasSheafify X.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (ComplexShape.up ℤ)),
-    K₁.HasMapBifunctor K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)] in
 /-- **The comparison of the dual Koszul tower with the tower of its top cohomology sheaves is a
 pro-isomorphism on cohomology in every degree**, which is the hypothesis of [Stacks, Tag 0G3D].
 
@@ -251,12 +235,6 @@ theorem hasProInverse_homology_koszulToTopSingle
       exact ((isZero_homologyFunctor_koszulTopSingleSystem_Q X f ℱ i (by omega) j).eq_of_src
         _ _).symm
 
-omit [HasSheafify X.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (ComplexShape.up ℤ)),
-    K₁.HasMapBifunctor K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)] in
 /-- **[Stacks, Tag 0G3D] on a ringed site**: the comparison of the dual Koszul tower with the
 tower of its top cohomology sheaves has eventual inverses in `D(𝒪)`, given the pro-vanishing of
 the Koszul cohomology sheaves below the top degree.
@@ -333,12 +311,6 @@ private theorem hasEventualInverses_iso_hom {C : Type*} [Category C] {F G : ℕ�
     (e : F ≅ G) : NoetherianAdicCompletion.HasEventualInverses e.hom :=
   fun n => ⟨n, le_rfl, e.inv.app (op n), by simp, by simp⟩
 
-omit [HasSheafify X.J AddCommGrpCat.{u}]
-  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
-  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj A).Additive]
-  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
-      (ComplexShape.up ℤ)),
-    K₁.HasMapBifunctor K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)] in
 /-- **The comparison across the shift has eventual inverses.** The two identifications of
 functors are isomorphisms, so they have eventual inverses at the same level; the comparison
 itself has them by `AlgebraicGeometry.RingedSite.hasEventualInverses_koszulToTopSingleDerived`,
@@ -350,6 +322,25 @@ theorem hasEventualInverses_koszulShiftedDualToTopSingle
   exact (hasEventualInverses_iso_hom _).comp
     (((hasEventualInverses_koszulToTopSingleDerived X f ℱ hpz).whiskerRight _).comp
       (hasEventualInverses_iso_hom _))
+
+end Towers
+
+section Pinned
+
+variable (X : RingedSite.{u, u, u})
+  [HasSheafify X.J AddCommGrpCat.{u}]
+  [HasWeakSheafify X.J AddCommGrpCat.{u}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u} X.O).Additive]
+  [∀ A, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u} X.O).obj A).Additive]
+  [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u,
+    u} X.O))
+      (ComplexShape.up ℤ)),
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+      (ComplexShape.up ℤ)]
+  [HasWeakSheafify X.J CommRingCat.{u}] {r : ℕ}
+  (f : Fin r → Presheaf.globalSections (X.O.obj ⋙ forget CommRingCat.{u}))
+  (ℱ : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
 
 /-! ### The pinned derived-limit presentation over the tower of top cohomology sheaves -/
 
@@ -513,6 +504,8 @@ theorem completionUnit_app_comp_koszulTopSingleProjection (n : ℕ) :
   rw [koszulTopSingleProjection, ← Category.assoc, ← Category.assoc,
     completionUnit_app_comp_tensorDerivedDualSystem_π, Category.assoc]
 
+end Pinned
+
 end SiteChain
 
 section Slice
@@ -540,21 +533,21 @@ Noetherian. -/
 theorem hasEventualInverses_koszulToTopSingleDerived_over_affineOpen :
     NoetherianAdicCompletion.HasEventualInverses
       (Functor.whiskerRight
-        (koszulToTopSingle ((Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.1)
-          (fun i => globalSectionOver (Stacks.SheafOfModules.opensRingedSite Y.sheaf) U.1 (f i))
+        (koszulToTopSingle ((Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.val)
+          (fun i => globalSectionOver (Stacks.SheafOfModules.opensRingedSite Y.sheaf) U.val (f i))
           ((SheafOfModules.overFunctor.{u}
               (Stacks.SheafOfModules.Tensor.ringSheaf
-                (Stacks.SheafOfModules.opensRingedSite Y.sheaf).O) U.1).obj
+                (Stacks.SheafOfModules.opensRingedSite Y.sheaf).O) U.val).obj
             (show SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
                 (Stacks.SheafOfModules.opensRingedSite Y.sheaf).O)
               from ℱ)))
         DerivedCategory.Q) :=
   hasEventualInverses_koszulToTopSingleDerived
-    ((Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.1)
-    (fun i => globalSectionOver (Stacks.SheafOfModules.opensRingedSite Y.sheaf) U.1 (f i))
+    ((Stacks.SheafOfModules.opensRingedSite Y.sheaf).over U.val)
+    (fun i => globalSectionOver (Stacks.SheafOfModules.opensRingedSite Y.sheaf) U.val (f i))
     ((SheafOfModules.overFunctor.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          (Stacks.SheafOfModules.opensRingedSite Y.sheaf).O) U.1).obj
+          (Stacks.SheafOfModules.opensRingedSite Y.sheaf).O) U.val).obj
       (show SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
           (Stacks.SheafOfModules.opensRingedSite Y.sheaf).O)
         from ℱ))

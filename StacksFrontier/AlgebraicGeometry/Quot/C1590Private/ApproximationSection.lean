@@ -52,7 +52,7 @@ theorem exists_approximationSection {Λ : Type u} [CommRing Λ] [HenselianLocalR
   have hf : ∀ j, MvPolynomial.aeval gens (f j) = 0 := fun j => by
     have hmem : f j ∈ RingHom.ker φ.toRingHom := by
       rw [← ht]
-      exact Ideal.subset_span (t.equivFin.symm j).2
+      exact Ideal.subset_span (t.equivFin.symm j).property
     rw [hgens, show φ (f j) = 0 from hmem, map_zero]
   -- the approximate solution
   obtain ⟨b, hb, hsol⟩ := Stacks.Smoothing.exists_approximate_solution_of_henselian_isGRing hG f

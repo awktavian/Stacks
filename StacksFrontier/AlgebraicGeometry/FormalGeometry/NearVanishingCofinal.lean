@@ -45,7 +45,7 @@ def OpensNearVanishing.ofIdeal (A : Type u) [CommRing A] (I a J : Ideal A)
     OpensNearVanishing A I a where
   openSet := (complementZeroLocus A a).ι ⁻¹ᵁ complementZeroLocus A J
   contains_vanishing x hx hxJ :=
-    x.2 (hJ ⟨hxJ, (PrimeSpectrum.mem_zeroLocus _ _).2 hx⟩)
+    x.property (hJ ⟨hxJ, (PrimeSpectrum.mem_zeroLocus _ _).2 hx⟩)
 
 /-- The open set of `OpensNearVanishing.ofIdeal A I a J hJ` is the preimage in `U` of
 `Spec(A) ∖ V(J)`. -/
@@ -70,12 +70,12 @@ theorem OpensNearVanishing.exists_ofIdeal_le {A : Type u} [CommRing A] {I a : Id
         PrimeSpectrum.zeroLocus (a : Set A)),
       Nonempty (V ⟶ OpensNearVanishing.ofIdeal A I a J hJ.le) := by
   let W : (Spec (CommRingCat.of A)).Opens := (complementZeroLocus A a).ι ''ᵁ V.openSet
-  let C : Set (PrimeSpectrum A) := fun p => p ∉ (W : Set (Spec (CommRingCat.of A)))
+  let C : Set (PrimeSpectrum A) := {p | p ∉ (W : Set (Spec (CommRingCat.of A)))}
   let K : Ideal A := PrimeSpectrum.vanishingIdeal C
   have hK : PrimeSpectrum.zeroLocus (K : Set A) = C := by
     rw [PrimeSpectrum.zeroLocus_vanishingIdeal_eq_closure]
     exact W.isOpen.isClosed_compl.closure_eq
-  have hmemC : ∀ x : (complementZeroLocus A a : Scheme), x.1 ∈ C ↔ x ∉ V.openSet := by
+  have hmemC : ∀ x : (complementZeroLocus A a : Scheme), x.val ∈ C ↔ x ∉ V.openSet := by
     intro x
     refine not_congr ⟨fun ⟨y, hy, hyx⟩ => ?_, fun hx => ⟨x, hx, rfl⟩⟩
     exact (Subtype.ext hyx : y = x) ▸ hy
@@ -88,7 +88,7 @@ theorem OpensNearVanishing.exists_ofIdeal_le {A : Type u} [CommRing A] {I a : Id
     rintro p ⟨hpK, hpI⟩
     by_contra hpa
     let x : (complementZeroLocus A a : Scheme) := ⟨p, hpa⟩
-    exact (hmemC x).1 (hK ▸ hpK : x.1 ∈ C)
+    exact (hmemC x).1 (hK ▸ hpK : x.val ∈ C)
       (V.contains_vanishing x ((PrimeSpectrum.mem_zeroLocus _ _).1 hpI))
   have hJI : PrimeSpectrum.zeroLocus (J : Set A) ∩ PrimeSpectrum.zeroLocus (I : Set A) =
       PrimeSpectrum.zeroLocus (a : Set A) := by
@@ -97,7 +97,7 @@ theorem OpensNearVanishing.exists_ofIdeal_le {A : Type u} [CommRing A] {I a : Id
   refine ⟨J, inf_le_right, hJI, ⟨⟨?_⟩⟩⟩
   intro x hx
   by_contra hxV
-  have hxK : x.1 ∈ PrimeSpectrum.zeroLocus (K : Set A) := hK ▸ (hmemC x).2 hxV
+  have hxK : x.val ∈ PrimeSpectrum.zeroLocus (K : Set A) := hK ▸ (hmemC x).2 hxV
   exact hx (hJzero ▸ Or.inl hxK)
 
 end Stacks.Algebraization

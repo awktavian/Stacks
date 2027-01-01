@@ -54,9 +54,7 @@ universe v u w m
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] constantSheaf Functor.sheafPushforwardContinuous
-  HomologicalComplex.homologyFunctor HomologicalComplex.homology
-  ShortComplex.LeftHomologyData.map
+attribute [local implicit_reducible] Functor.sheafPushforwardContinuous
 
 attribute [local instance] overPullback_preservesFiniteLimits
   overPullback_preservesFiniteColimits overPullback_preservesZeroMorphisms
@@ -151,12 +149,12 @@ lemma exists_cover_homology_epi_of_constantFree_epi
     (T : CochainComplex (Sheaf J (ModuleCat.{max u v w} Λ)) ℤ)
     (b : ℤ) (n : ℕ)
     (g : (constantSheaf J (ModuleCat.{max u v w} Λ)).obj
-      (freeMod.{v, u, w} Λ n) ⟶ T.homology b) [Epi g] (X : C) :
+      (freeMod.{max u v, w} Λ n) ⟶ T.homology b) [Epi g] (X : C) :
     ∃ (I : Type (max u v)) (U : I → C) (f : ∀ i, U i ⟶ X),
       Sieve.ofArrows U f ∈ J X ∧ ∀ i,
         ∃ α : (HomologicalComplex.single _ (.up ℤ) b).obj
             ((constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj
-              (freeMod.{v, u, w} Λ n)) ⟶
+              (freeMod.{max u v, w} Λ n)) ⟶
             ((J.overPullback (ModuleCat.{max u v w} Λ) (U i)).mapHomologicalComplex (.up ℤ)).obj T,
           Epi (HomologicalComplex.homologyMap α b) := by
   obtain ⟨I, U, f, hf, ht⟩ := exists_cover_lift_constantFree J (T.homologyπ b) n g X
@@ -169,7 +167,7 @@ lemma exists_cover_homology_epi_of_constantFree_epi
     rw [Category.assoc, ← F.map_comp, T.iCycles_d, F.map_zero, comp_zero]
   let α : (HomologicalComplex.single _ (.up ℤ) b).obj
       ((constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj
-        (freeMod.{v, u, w} Λ n)) ⟶
+        (freeMod.{max u v, w} Λ n)) ⟶
       (F.mapHomologicalComplex (.up ℤ)).obj T :=
     HomologicalComplex.mkHomFromSingle (t ≫ F.map (T.iCycles b)) hz
   refine ⟨α, epi_homologyMap_from_single F T b _ t α ?_⟩
@@ -441,7 +439,7 @@ lemma exists_cover_constantFree_epi_homology
     ∃ (I : Type (max u v)) (U : I → C) (f : ∀ i, U i ⟶ X),
       Sieve.ofArrows U f ∈ J X ∧ ∀ i,
         ∃ (n : ℕ) (g : (constantSheaf (J.over (U i)) (ModuleCat.{max u v w} Λ)).obj
-          (freeMod.{v, u, w} Λ n) ⟶
+          (freeMod.{max u v, w} Λ n) ⟶
           ((((J.overPullback (ModuleCat.{max u v w} Λ) (U i)).mapHomologicalComplex
             (.up ℤ)).obj T).homology b)), Epi g := by
   obtain ⟨I, U, f, hf, h⟩ := exists_cover_constantFree_epi J Λ (T.homology b) hT X

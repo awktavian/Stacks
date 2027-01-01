@@ -14,8 +14,8 @@ Let `(S, δ)` be the base situation of chapter 42 and `p : X ⟶ S` locally of f
 `⨁'_{δ(x) = k + 2} K₂ᴹ(κ(x)) ⟶ ⨁'_{δ(x) = k + 1} K₁ᴹ(κ(x)) ⟶ ⨁'_{δ(x) = k} K₀ᴹ(κ(x))`
 
 and asserts that they form a complex. The second differential is the divisor differential
-`Stacks.Chow.pointwiseDivisorDifferential` of Stacks 0GU3, already in the library. This file builds the
-first group and the first differential.
+`Stacks.Chow.pointwiseDivisorDifferential` of Stacks 0GU3, already in the library. This file builds
+the first group and the first differential.
 
 The first differential is the one the tag describes as sending a family `ξ = ∑ₓ αₓ` to the family
 whose coefficient at `x'` is
@@ -52,8 +52,8 @@ identification transports the target.
 * **Nothing here asserts Stacks 0GUA**, and nothing here asserts that the three groups form a
   complex. The composite of the first differential with the divisor differential of Stacks 0GU3
   is not computed; in particular the first higher Chow group of Stacks 0GUA, which is the
-  homology of that complex in the middle, is not defined. What is constructed here is the first chain
-  group, the first differential, and the two finiteness statements which make the differential
+  homology of that complex in the middle, is not defined. What is constructed here is the first
+  chain group, the first differential, and the two finiteness statements which make the differential
   well defined.
 
 ## Main definitions
@@ -129,7 +129,7 @@ functions on an integral scheme are its function field, and for the integral clo
 spanned by `x` they are also the residue field of `X` at `x`, by Stacks 01RV. -/
 def pointClosureFunctionFieldEquiv (x : X) :
     ↥((integralComponentAt x).subscheme.functionField) ≃+* ↥(X.residueField x) :=
-  (rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).1.symm.trans
+  (rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).val.symm.trans
     (rationalFunctionsEquivResidueFieldOfGenericPoint (integralComponentAt x)
       (isIntegral_integralComponentAt x) (genericPointOf_integralComponentAt x))
 
@@ -193,7 +193,7 @@ theorem pointClosureMilnorBoundary_eq_zero_of_stalkMilnorBoundary_eq_zero (x : X
     pointClosureMilnorBoundary C p x h hdim α = 0 := by
   let _ : IsLocallyNoetherian (integralComponentAt x).subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x).subschemeι ≫ p)
-  show milnorKOneTransport (pointClosureResidueFieldEquiv x h)
+  change milnorKOneTransport (pointClosureResidueFieldEquiv x h)
     (stalkMilnorBoundary (pointClosureFunctionFieldEquiv x) (pointClosurePoint x h) hdim α) = 0
   rw [hα, map_zero]
 
@@ -203,7 +203,7 @@ theorem pointClosureMilnorBoundary_eq_zero_of_stalkMilnorBoundary_eq_zero (x : X
 points of relative dimension `k + 2`: the source of the first differential. -/
 abbrev PointwiseKTwoGroup (k : ℤ) : Type u :=
   ↥(locallyFiniteDirectSum X (pointsOfDimension C p (k + 2))
-    fun x ↦ MilnorKTheory (X.residueField x.1) 2)
+    fun x ↦ MilnorKTheory (X.residueField x.val) 2)
 
 omit [LocallyOfFiniteType p] in
 /-- The closures of the points at which a Milnor K-chain is nonzero form a locally finite family:
@@ -212,18 +212,18 @@ finitely many of those points, and the closure of a point meets an open set only
 itself does. Neither the relative dimension nor the degree plays any role. -/
 theorem locallyFinite_closure_milnorChainSupport (m : ℤ) (n : ℕ)
     (ξ : ↥(locallyFiniteDirectSum X (pointsOfDimension C p m)
-      fun x ↦ MilnorKTheory (X.residueField x.1) n)) :
-    LocallyFinite fun j : {x : pointsOfDimension C p m // ξ.1 x ≠ 0} ↦
-      closure ({j.1.1} : Set X) := by
+      fun x ↦ MilnorKTheory (X.residueField x.val) n)) :
+    LocallyFinite fun j : {x : pointsOfDimension C p m // ξ.val x ≠ 0} ↦
+      closure ({j.val.val} : Set X) := by
   intro z
   obtain ⟨_, ⟨U, hUaff, rfl⟩, hzU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ z) isOpen_univ
-  refine ⟨(U : Set X), U.2.mem_nhds hzU, ?_⟩
+  refine ⟨(U : Set X), U.is_open'.mem_nhds hzU, ?_⟩
   refine Set.Finite.of_finite_image
-    (f := fun j : {x : pointsOfDimension C p m // ξ.1 x ≠ 0} ↦ j.1)
-    ((ξ.2 U hUaff.isCompact).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
+    (f := fun j : {x : pointsOfDimension C p m // ξ.val x ≠ 0} ↦ j.val)
+    ((ξ.property U hUaff.isCompact).subset ?_) (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨j, ⟨w, hwcl, hwU⟩, rfl⟩
-  exact ⟨(specializes_iff_mem_closure.mpr hwcl).mem_open U.2 hwU, j.2⟩
+  exact ⟨(specializes_iff_mem_closure.mpr hwcl).mem_open U.is_open' hwU, j.property⟩
 
 omit [LocallyOfFiniteType p] in
 /-- The closures of the points at which a degree-two Milnor K-chain is nonzero form a locally
@@ -231,8 +231,8 @@ finite family: every point of `X` has an affine, hence quasi-compact, open neigh
 containing only finitely many of those points, and the closure of a point meets an open set only
 if the point itself does. -/
 theorem locallyFinite_closure_pointwiseKTwoSupport (k : ℤ) (ξ : PointwiseKTwoGroup C p k) :
-    LocallyFinite fun j : {x : pointsOfDimension C p (k + 2) // ξ.1 x ≠ 0} ↦
-      closure ({j.1.1} : Set X) :=
+    LocallyFinite fun j : {x : pointsOfDimension C p (k + 2) // ξ.val x ≠ 0} ↦
+      closure ({j.val.val} : Set X) :=
   locallyFinite_closure_milnorChainSupport C p (k + 2) 2 ξ
 
 /-! ### The first differential -/
@@ -244,18 +244,19 @@ open Classical in
 to `x'`. -/
 def pointwiseMilnorBoundaryTerm (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (x : pointsOfDimension C p (k + 2)) (x' : pointsOfDimension C p (k + 1)) :
-    MilnorKTheory ↥(X.residueField x'.1) 1 :=
-  if h : (x.1 : X) ⤳ (x'.1 : X) then
-    pointClosureMilnorBoundary C p x.1 (specializes_iff_mem_closure.mp h)
+    MilnorKTheory ↥(X.residueField x'.val) 1 :=
+  if h : (x.val : X) ⤳ (x'.val : X) then
+    pointClosureMilnorBoundary C p x.val (specializes_iff_mem_closure.mp h)
       (ringKrullDim_pointClosureStalk_eq_one_of_relativeDimension_sub_eq_one C p h
-        (by rw [(mem_pointsOfDimension C p).mp x.2, (mem_pointsOfDimension C p).mp x'.2]; ring))
-      (ξ.1 x)
+        (by rw [(mem_pointsOfDimension C p).mp x.property,
+            (mem_pointsOfDimension C p).mp x'.property]; ring))
+      (ξ.val x)
   else 0
 
 open Classical in
 /-- Where the chain vanishes, the point contributes nothing. -/
 theorem pointwiseMilnorBoundaryTerm_of_eq_zero (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
-    {x : pointsOfDimension C p (k + 2)} (hx : ξ.1 x = 0)
+    {x : pointsOfDimension C p (k + 2)} (hx : ξ.val x = 0)
     (x' : pointsOfDimension C p (k + 1)) :
     pointwiseMilnorBoundaryTerm C p k ξ x x' = 0 := by
   rw [pointwiseMilnorBoundaryTerm]
@@ -267,7 +268,7 @@ open Classical in
 /-- A point which does not specialize to `x'` contributes nothing to the coefficient there. -/
 theorem pointwiseMilnorBoundaryTerm_of_not_specializes (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (x : pointsOfDimension C p (k + 2)) (x' : pointsOfDimension C p (k + 1))
-    (hx : ¬ (x.1 : X) ⤳ (x'.1 : X)) :
+    (hx : ¬ (x.val : X) ⤳ (x'.val : X)) :
     pointwiseMilnorBoundaryTerm C p k ξ x x' = 0 := by
   rw [pointwiseMilnorBoundaryTerm]
   split
@@ -280,11 +281,11 @@ open Classical in
 class of the chain at `x`. -/
 theorem pointwiseMilnorBoundaryTerm_of_specializes (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (x : pointsOfDimension C p (k + 2)) (x' : pointsOfDimension C p (k + 1))
-    (hx : (x.1 : X) ⤳ (x'.1 : X))
-    (hdim : ringKrullDim ((integralComponentAt x.1).subscheme.presheaf.stalk
-      (pointClosurePoint x.1 (specializes_iff_mem_closure.mp hx))) = 1) :
+    (hx : (x.val : X) ⤳ (x'.val : X))
+    (hdim : ringKrullDim ((integralComponentAt x.val).subscheme.presheaf.stalk
+      (pointClosurePoint x.val (specializes_iff_mem_closure.mp hx))) = 1) :
     pointwiseMilnorBoundaryTerm C p k ξ x x' =
-      pointClosureMilnorBoundary C p x.1 (specializes_iff_mem_closure.mp hx) hdim (ξ.1 x) := by
+      pointClosureMilnorBoundary C p x.val (specializes_iff_mem_closure.mp hx) hdim (ξ.val x) := by
   rw [pointwiseMilnorBoundaryTerm]
   split
   · rfl
@@ -299,14 +300,14 @@ theorem pointwiseMilnorBoundaryTerm_add (k : ℤ) (ξ η : PointwiseKTwoGroup C 
       pointwiseMilnorBoundaryTerm C p k ξ x x' + pointwiseMilnorBoundaryTerm C p k η x x' := by
   rw [pointwiseMilnorBoundaryTerm, pointwiseMilnorBoundaryTerm, pointwiseMilnorBoundaryTerm]
   split
-  · rw [show (ξ + η).1 x = ξ.1 x + η.1 x from rfl, map_add]
+  · rw [show (ξ + η).val x = ξ.val x + η.val x from rfl, map_add]
   · rw [add_zero]
 
 /-- A point contributing a nonzero term carries a nonzero class and specializes to `x'`. -/
 private theorem ne_zero_and_specializes_of_pointwiseMilnorBoundaryTerm_ne_zero (k : ℤ)
     (ξ : PointwiseKTwoGroup C p k) {x : pointsOfDimension C p (k + 2)}
     {x' : pointsOfDimension C p (k + 1)} (hx : pointwiseMilnorBoundaryTerm C p k ξ x x' ≠ 0) :
-    ξ.1 x ≠ 0 ∧ (x.1 : X) ⤳ (x'.1 : X) :=
+    ξ.val x ≠ 0 ∧ (x.val : X) ⤳ (x'.val : X) :=
   ⟨fun h ↦ hx (pointwiseMilnorBoundaryTerm_of_eq_zero C p k ξ h x'),
     not_imp_comm.mp (pointwiseMilnorBoundaryTerm_of_not_specializes C p k ξ x x') hx⟩
 
@@ -318,18 +319,18 @@ theorem finite_support_pointwiseMilnorBoundaryTerm (k : ℤ) (ξ : PointwiseKTwo
     (x' : pointsOfDimension C p (k + 1)) :
     (Function.support fun x : pointsOfDimension C p (k + 2) ↦
       pointwiseMilnorBoundaryTerm C p k ξ x x').Finite := by
-  obtain ⟨t, ht, hfin⟩ := locallyFinite_closure_milnorChainSupport C p (k + 2) 2 ξ x'.1
+  obtain ⟨t, ht, hfin⟩ := locallyFinite_closure_milnorChainSupport C p (k + 2) 2 ξ x'.val
   refine (Set.Finite.image
-    (fun j : {x : pointsOfDimension C p (k + 2) // ξ.1 x ≠ 0} ↦ j.1) hfin).subset ?_
+    (fun j : {x : pointsOfDimension C p (k + 2) // ξ.val x ≠ 0} ↦ j.val) hfin).subset ?_
   intro x hx
   obtain ⟨hax, hspec⟩ := ne_zero_and_specializes_of_pointwiseMilnorBoundaryTerm_ne_zero C p k ξ hx
-  exact ⟨⟨x, hax⟩, ⟨x'.1, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
+  exact ⟨⟨x, hax⟩, ⟨x'.val, specializes_iff_mem_closure.mp hspec, mem_of_mem_nhds ht⟩, rfl⟩
 
 /-- The coefficient at `x'` of the first differential of Stacks 0GU9: the locally finite sum,
 over the points `x` of relative dimension `k + 2`, of the local tame-symbol boundaries of the
 classes of the chain. -/
 def pointwiseMilnorBoundaryCoeff (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
-    (x' : pointsOfDimension C p (k + 1)) : MilnorKTheory ↥(X.residueField x'.1) 1 :=
+    (x' : pointsOfDimension C p (k + 1)) : MilnorKTheory ↥(X.residueField x'.val) 1 :=
   ∑ᶠ x : pointsOfDimension C p (k + 2), pointwiseMilnorBoundaryTerm C p k ξ x x'
 
 /-- The coefficients of the first differential are additive in the chain. -/
@@ -354,34 +355,36 @@ intersection of `U` with `closure {x}` is a quasi-compact open of the integral l
 scheme `closure {x}`, so `Stacks.Chow.finite_stalkMilnorBoundary_ne_zero` applies there. -/
 theorem finite_pointwiseMilnorBoundaryTerm_ne_zero (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (x : pointsOfDimension C p (k + 2)) (U : X.Opens) (hU : IsCompact (U : Set X)) :
-    {x' : pointsOfDimension C p (k + 1) | (x'.1 : X) ∈ (U : Set X) ∧
+    {x' : pointsOfDimension C p (k + 1) | (x'.val : X) ∈ (U : Set X) ∧
       pointwiseMilnorBoundaryTerm C p k ξ x x' ≠ 0}.Finite := by
   classical
-  let _ : IsLocallyNoetherian (integralComponentAt x.1).subscheme :=
-    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.1).subschemeι ≫ p)
-  have hVcompact : IsCompact ((((integralComponentAt x.1).subschemeι ⁻¹ᵁ U) :
-      Set (integralComponentAt x.1).subscheme) : Set (integralComponentAt x.1).subscheme) :=
-    ((integralComponentAt x.1).subschemeι.isClosedEmbedding.isInducing.isCompact_preimage
-      (integralComponentAt x.1).subschemeι.isClosedEmbedding.isClosed_range hU)
-  have hfin := finite_stalkMilnorBoundary_ne_zero (pointClosureFunctionFieldEquiv x.1)
-    ((integralComponentAt x.1).subschemeι ⁻¹ᵁ U) hVcompact (ξ.1 x)
-  refine Set.Finite.of_finite_image (f := fun x' : pointsOfDimension C p (k + 1) ↦ (x'.1 : X))
-    ((hfin.image fun z ↦ ((integralComponentAt x.1).subschemeι z.1 : X)).subset ?_)
+  let _ : IsLocallyNoetherian (integralComponentAt x.val).subscheme :=
+    LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x.val).subschemeι ≫ p)
+  have hVcompact : IsCompact ((((integralComponentAt x.val).subschemeι ⁻¹ᵁ U) :
+      Set (integralComponentAt x.val).subscheme) : Set (integralComponentAt x.val).subscheme) :=
+    ((integralComponentAt x.val).subschemeι.isClosedEmbedding.isInducing.isCompact_preimage
+      (integralComponentAt x.val).subschemeι.isClosedEmbedding.isClosed_range hU)
+  have hfin := finite_stalkMilnorBoundary_ne_zero (pointClosureFunctionFieldEquiv x.val)
+    ((integralComponentAt x.val).subschemeι ⁻¹ᵁ U) hVcompact (ξ.val x)
+  refine Set.Finite.of_finite_image (f := fun x' : pointsOfDimension C p (k + 1) ↦ (x'.val : X))
+    ((hfin.image fun z ↦ ((integralComponentAt x.val).subschemeι z.val : X)).subset ?_)
     (Set.injOn_of_injective Subtype.val_injective)
   rintro _ ⟨x', ⟨hx'U, hx'ne⟩, rfl⟩
-  by_cases hspec : (x.1 : X) ⤳ (x'.1 : X)
-  · have hmem : (x'.1 : X) ∈ closure ({(x.1 : X)} : Set X) := specializes_iff_mem_closure.mp hspec
+  by_cases hspec : (x.val : X) ⤳ (x'.val : X)
+  · have hmem : (x'.val : X) ∈ closure ({(x.val : X)} : Set X) :=
+      specializes_iff_mem_closure.mp hspec
     have hdim := ringKrullDim_pointClosureStalk_eq_one_of_relativeDimension_sub_eq_one C p hspec
-      (by rw [(mem_pointsOfDimension C p).mp x.2, (mem_pointsOfDimension C p).mp x'.2]; ring)
-    refine ⟨⟨pointClosurePoint x.1 hmem, hdim⟩, ⟨?_, ?_⟩, subschemeι_pointClosurePoint x.1 hmem⟩
-    · show (integralComponentAt x.1).subschemeι (pointClosurePoint x.1 hmem) ∈ (U : Set X)
-      rw [subschemeι_pointClosurePoint x.1 hmem]
+      (by rw [(mem_pointsOfDimension C p).mp x.property,
+          (mem_pointsOfDimension C p).mp x'.property]; ring)
+    refine ⟨⟨pointClosurePoint x.val hmem, hdim⟩, ⟨?_, ?_⟩, subschemeι_pointClosurePoint x.val hmem⟩
+    · change (integralComponentAt x.val).subschemeι (pointClosurePoint x.val hmem) ∈ (U : Set X)
+      rw [subschemeι_pointClosurePoint x.val hmem]
       exact hx'U
     · intro hzero
       refine hx'ne ?_
       rw [pointwiseMilnorBoundaryTerm_of_specializes C p k ξ x x' hspec hdim]
-      exact pointClosureMilnorBoundary_eq_zero_of_stalkMilnorBoundary_eq_zero C p x.1 hmem hdim
-        (ξ.1 x) hzero
+      exact pointClosureMilnorBoundary_eq_zero_of_stalkMilnorBoundary_eq_zero C p x.val hmem hdim
+        (ξ.val x) hzero
   · exact absurd (pointwiseMilnorBoundaryTerm_of_not_specializes C p k ξ x x' hspec) hx'ne
 
 /-- **The family of coefficients of the first differential is locally finite.** On a
@@ -392,11 +395,11 @@ chain is nonzero can contribute, and each of them contributes at only finitely m
 closure {x}` of `closure {x}`. -/
 theorem finite_pointwiseMilnorBoundaryCoeff_ne_zero (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (U : X.Opens) (hU : IsCompact (U : Set X)) :
-    {x' : pointsOfDimension C p (k + 1) | (x'.1 : X) ∈ (U : Set X) ∧
+    {x' : pointsOfDimension C p (k + 1) | (x'.val : X) ∈ (U : Set X) ∧
       pointwiseMilnorBoundaryCoeff C p k ξ x' ≠ 0}.Finite := by
   classical
-  have hF : {x : pointsOfDimension C p (k + 2) | (x.1 : X) ∈ (U : Set X) ∧
-      ξ.1 x ≠ 0}.Finite := ξ.2 U hU
+  have hF : {x : pointsOfDimension C p (k + 2) | (x.val : X) ∈ (U : Set X) ∧
+      ξ.val x ≠ 0}.Finite := ξ.property U hU
   refine (hF.biUnion (fun x _ ↦ finite_pointwiseMilnorBoundaryTerm_ne_zero C p k ξ x U hU)).subset
     ?_
   rintro x' ⟨hx'U, hx'ne⟩
@@ -409,7 +412,7 @@ theorem finite_pointwiseMilnorBoundaryCoeff_ne_zero (k : ℤ) (ξ : PointwiseKTw
     exact finsum_zero
   obtain ⟨x, hx⟩ := hsupp
   obtain ⟨hax, hspec⟩ := ne_zero_and_specializes_of_pointwiseMilnorBoundaryTerm_ne_zero C p k ξ hx
-  exact Set.mem_biUnion (x := x) ⟨hspec.mem_open U.2 hx'U, hax⟩ ⟨hx'U, hx⟩
+  exact Set.mem_biUnion (x := x) ⟨hspec.mem_open U.is_open' hx'U, hax⟩ ⟨hx'U, hx⟩
 
 /-- **Stacks 0GU9.** The first differential of the complex of the tag: the homomorphism from the
 locally finite direct sum of the degree-two Milnor K-groups at the points of relative dimension
@@ -443,7 +446,7 @@ tame-symbol boundaries. -/
 @[simp]
 theorem pointwiseMilnorBoundary_apply (k : ℤ) (ξ : PointwiseKTwoGroup C p k)
     (x' : pointsOfDimension C p (k + 1)) :
-    (pointwiseMilnorBoundary C p k ξ).1 x' = pointwiseMilnorBoundaryCoeff C p k ξ x' := rfl
+    (pointwiseMilnorBoundary C p k ξ).val x' = pointwiseMilnorBoundaryCoeff C p k ξ x' := rfl
 
 end Stacks.Chow
 

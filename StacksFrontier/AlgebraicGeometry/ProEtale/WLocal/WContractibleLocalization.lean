@@ -153,7 +153,7 @@ theorem isWContractible_localizationRing
             (Submonoid.powers (f (gen i)))
         exact ⟨h.flat, h.flat_lmul'⟩) j
   have hspecBase : ∀ (B : Type (max u v)) [CommRing B] [Algebra A' B] (r : PrimeSpectrum B),
-      (ProetaleWContractible.specMapOf A' B).base (⟨r.asIdeal, r.2⟩ :
+      (ProetaleWContractible.specMapOf A' B).base (⟨r.asIdeal, r.isPrime⟩ :
         AlgebraicGeometry.Spec (CommRingCat.of B)) = PrimeSpectrum.comap (algebraMap A' B) r := by
     intro B _ _ r
     rfl
@@ -167,7 +167,7 @@ theorem isWContractible_localizationRing
         rw [localization_comap_range]
         refine ⟨p, ?_, ?_⟩
         · exact ⟨hpI, by
-            simpa [locallyClosedPoints] using p.2.one_notMem⟩
+            simpa [locallyClosedPoints] using p.isPrime.one_notMem⟩
         · exact specializes_refl p
       obtain ⟨pB, hpB⟩ := hpB
       have hffLT : RingHom.FaithfullyFlat (algebraMap L T) :=
@@ -190,7 +190,7 @@ theorem isWContractible_localizationRing
                 change PrimeSpectrum.comap g (PrimeSpectrum.comap f q) = q
                 rw [← PrimeSpectrum.comap_comp_apply]
                 simp [f, g, e₀]
-      exact ⟨0, ⟨r.asIdeal, r.2⟩, (hspecBase T r).trans hmap⟩
+      exact ⟨0, ⟨r.asIdeal, r.isPrime⟩, (hspecBase T r).trans hmap⟩
     · obtain ⟨a, haGen, haNot⟩ : ∃ a ∈ Igens, a ∉ p.asIdeal := by
         by_contra h
         push Not at h
@@ -213,7 +213,7 @@ theorem isWContractible_localizationRing
           (Localization.Away (f (gen i))) (f (gen i))]
         exact (PrimeSpectrum.mem_basicOpen _ _).2 hfi
       obtain ⟨r, hrAway⟩ := hmemAway
-      exact ⟨Fin.succ i, ⟨r.asIdeal, r.2⟩, (hspecBase _ r).trans hrAway⟩
+      exact ⟨Fin.succ i, ⟨r.asIdeal, r.isPrime⟩, (hspecBase _ r).trans hrAway⟩
   obtain ⟨hweakProd, hffProd⟩ :=
     ProetaleWContractible.product_isFaithfullyFlat_weaklyEtale A' (n + 1) D hweakD hsurjD
   let C := ∀ j, D j

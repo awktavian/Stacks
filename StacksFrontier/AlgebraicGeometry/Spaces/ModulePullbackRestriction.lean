@@ -132,7 +132,7 @@ module.** -/
 theorem modulePullbackTriangle_comp_app {V W X Z : AlgebraicSpaces B S hS}
     {f : V ⟶ W} {g : W ⟶ X} {p : X ⟶ Z} {k : V ⟶ X} {q : W ⟶ Z} {r : V ⟶ Z}
     (hk : f ≫ g = k) (hq : g ≫ p = q) (hr : f ≫ q = r) (hkr : k ≫ p = r)
-    (K : Modules.{u, u} B S hS Z.1 Z.2) :
+    (K : Modules.{u, u} B S hS Z.obj Z.property) :
     (modulePullbackTriangle B S hS hkr).hom.app K ≫
         (modulePullbackTriangle B S hS hk).hom.app ((modulePullback B S hS p).obj K) =
       (modulePullbackTriangle B S hS hr).hom.app K ≫
@@ -148,8 +148,8 @@ theorem modulePullbackTriangle_comp_app {V W X Z : AlgebraicSpaces B S hS}
 `a^*M ⟶ b^*N` of modules on `Z`, for `a : Z ⟶ A` and `b : Z ⟶ B'`, restricts along `φ : Z' ⟶ Z`
 to a homomorphism `a'^*M ⟶ b'^*N` for any `a'`, `b'` equal to the composites, read through the
 comparisons of Stacks 03LU. -/
-def secRestrict {A B' Z Z' : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS B'.1 B'.2} {a : Z ⟶ A} {b : Z ⟶ B'} {a' : Z' ⟶ A}
+def secRestrict {A B' Z Z' : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS B'.obj B'.property} {a : Z ⟶ A} {b : Z ⟶ B'} {a' : Z' ⟶ A}
     {b' : Z' ⟶ B'} (φ : Z' ⟶ Z) (ha : φ ≫ a = a') (hb : φ ≫ b = b')
     (s : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N) :
     (modulePullback B S hS a').obj M ⟶ (modulePullback B S hS b').obj N :=
@@ -157,16 +157,20 @@ def secRestrict {A B' Z Z' : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS 
     (modulePullbackTriangle B S hS hb) s
 
 /-- The restriction of an isomorphism between inverse images is an isomorphism. -/
-instance isIso_secRestrict {A B' Z Z' : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A.1 A.2} {N : Modules.{u, u} B S hS B'.1 B'.2} {a : Z ⟶ A}
+theorem isIso_secRestrict {A B' Z Z' : AlgebraicSpaces B S hS}
+    {M : Modules.{u, u} B S hS A.obj A.property} {N : Modules.{u, u} B S hS B'.obj B'.property}
+    {a : Z ⟶ A}
     {b : Z ⟶ B'} {a' : Z' ⟶ A} {b' : Z' ⟶ B'} (φ : Z' ⟶ Z) (ha : φ ≫ a = a') (hb : φ ≫ b = b')
     (s : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N) [IsIso s] :
     IsIso (secRestrict φ ha hb s) :=
   CategoryTheory.Functor.isIso_secMap _ _ s
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_secRestrict
+
 /-- **Restriction composes.** -/
 theorem secRestrict_secRestrict {A B' Z Z' Z'' : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A.1 A.2} {N : Modules.{u, u} B S hS B'.1 B'.2} {a : Z ⟶ A}
+    {M : Modules.{u, u} B S hS A.obj A.property} {N : Modules.{u, u} B S hS B'.obj B'.property}
+    {a : Z ⟶ A}
     {b : Z ⟶ B'} {a' : Z' ⟶ A} {b' : Z' ⟶ B'} {a'' : Z'' ⟶ A} {b'' : Z'' ⟶ B'}
     (φ : Z' ⟶ Z) (ha : φ ≫ a = a') (hb : φ ≫ b = b') (φ' : Z'' ⟶ Z') (ha' : φ' ≫ a' = a'')
     (hb' : φ' ≫ b' = b'') (ha'' : (φ' ≫ φ) ≫ a = a'') (hb'' : (φ' ≫ φ) ≫ b = b'')
@@ -179,8 +183,9 @@ theorem secRestrict_secRestrict {A B' Z Z' Z'' : AlgebraicSpaces B S hS}
 
 /-- Restriction depends on the morphism and not on how its equality with the composites is
 proved; equal morphisms restrict equally. -/
-theorem secRestrict_congr {A B' Z Z' : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS A.1 A.2}
-    {N : Modules.{u, u} B S hS B'.1 B'.2} {a : Z ⟶ A} {b : Z ⟶ B'} {a' : Z' ⟶ A}
+theorem secRestrict_congr {A B' Z Z' : AlgebraicSpaces B S hS}
+    {M : Modules.{u, u} B S hS A.obj A.property}
+    {N : Modules.{u, u} B S hS B'.obj B'.property} {a : Z ⟶ A} {b : Z ⟶ B'} {a' : Z' ⟶ A}
     {b' : Z' ⟶ B'} {φ φ' : Z' ⟶ Z} (hφ : φ = φ') (ha : φ ≫ a = a') (hb : φ ≫ b = b')
     (ha' : φ' ≫ a = a') (hb' : φ' ≫ b = b')
     (s : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N) :
@@ -190,8 +195,9 @@ theorem secRestrict_congr {A B' Z Z' : AlgebraicSpaces B S hS} {M : Modules.{u, 
 
 /-- A homomorphism of the inverse images of `f^*M` and `g^*N` along `a` and `b`, read as a
 homomorphism of the inverse images of `M` and `N` along the composites. -/
-def secPush {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS A₀.1 A₀.2}
-    {N : Modules.{u, u} B S hS B₀.1 B₀.2} (a : Z ⟶ A₁) (f : A₁ ⟶ A₀) (b : Z ⟶ B₁) (g : B₁ ⟶ B₀)
+def secPush {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS A₀.obj A₀.property}
+    {N : Modules.{u, u} B S hS B₀.obj B₀.property} (a : Z ⟶ A₁) (f : A₁ ⟶ A₀) (b : Z ⟶
+        B₁) (g : B₁ ⟶ B₀)
     (s : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS g).obj N)) :
     (modulePullback B S hS (a ≫ f)).obj M ⟶ (modulePullback B S hS (b ≫ g)).obj N :=
@@ -199,19 +205,23 @@ def secPush {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS} {M : Modules.{u, u}
     (modulePullbackTriangle B S hS (rfl : b ≫ g = _)).inv.app N
 
 /-- Reading an isomorphism along the composites gives an isomorphism. -/
-instance isIso_secPush {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A₀.1 A₀.2}
-    {N : Modules.{u, u} B S hS B₀.1 B₀.2} (a : Z ⟶ A₁) (f : A₁ ⟶ A₀) (b : Z ⟶ B₁) (g : B₁ ⟶ B₀)
+theorem isIso_secPush {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
+    {M : Modules.{u, u} B S hS A₀.obj A₀.property}
+    {N : Modules.{u, u} B S hS B₀.obj B₀.property} (a : Z ⟶ A₁) (f : A₁ ⟶ A₀) (b : Z ⟶
+        B₁) (g : B₁ ⟶ B₀)
     (s : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS g).obj N)) [IsIso s] :
     IsIso (secPush a f b g s) := by
   unfold secPush
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_secPush
+
 /-- **Restriction commutes with reading a homomorphism of inverse images of inverse images as one
 of inverse images along the composites.** -/
 theorem secPush_secRestrict {Z Z' A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A₀.1 A₀.2} {N : Modules.{u, u} B S hS B₀.1 B₀.2} {a : Z ⟶ A₁}
+    {M : Modules.{u, u} B S hS A₀.obj A₀.property} {N : Modules.{u, u} B S hS B₀.obj B₀.property}
+    {a : Z ⟶ A₁}
     {b : Z ⟶ B₁} {a' : Z' ⟶ A₁} {b' : Z' ⟶ B₁} (f : A₁ ⟶ A₀) (g : B₁ ⟶ B₀) (φ : Z' ⟶ Z)
     (ha : φ ≫ a = a') (hb : φ ≫ b = b') (ha' : φ ≫ (a ≫ f) = a' ≫ f)
     (hb' : φ ≫ (b ≫ g) = b' ≫ g)
@@ -224,7 +234,8 @@ theorem secPush_secRestrict {Z Z' A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
 
 /-- Reading homomorphisms of inverse images along the composites is bijective. -/
 theorem secPush_bijective {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A₀.1 A₀.2} {N : Modules.{u, u} B S hS B₀.1 B₀.2} (a : Z ⟶ A₁)
+    {M : Modules.{u, u} B S hS A₀.obj A₀.property} {N : Modules.{u, u} B S hS B₀.obj B₀.property}
+    (a : Z ⟶ A₁)
     (f : A₁ ⟶ A₀) (b : Z ⟶ B₁) (g : B₁ ⟶ B₀) :
     Function.Bijective (secPush a f b g (M := M) (N := N)) := by
   refine ⟨fun u v h => ?_, fun w => ⟨(modulePullbackTriangle B S hS (rfl : a ≫ f = _)).inv.app M ≫
@@ -237,7 +248,8 @@ theorem secPush_bijective {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
 /-- A homomorphism of inverse images is an isomorphism once its reading along the composites is
 one. -/
 theorem isIso_of_isIso_secPush {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A₀.1 A₀.2} {N : Modules.{u, u} B S hS B₀.1 B₀.2} (a : Z ⟶ A₁)
+    {M : Modules.{u, u} B S hS A₀.obj A₀.property} {N : Modules.{u, u} B S hS B₀.obj B₀.property}
+    (a : Z ⟶ A₁)
     (f : A₁ ⟶ A₀) (b : Z ⟶ B₁) (g : B₁ ⟶ B₀)
     (s : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS g).obj N))
@@ -250,7 +262,8 @@ theorem isIso_of_isIso_secPush {Z A₀ B₀ A₁ B₁ : AlgebraicSpaces B S hS}
 /-- Restriction followed by the identification of the inverse images along two equal morphisms is
 restriction for the other morphism. -/
 theorem secRestrict_comp_eqToHom {A B' Z Z' : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS A.1 A.2} {N : Modules.{u, u} B S hS B'.1 B'.2} {a : Z ⟶ A}
+    {M : Modules.{u, u} B S hS A.obj A.property} {N : Modules.{u, u} B S hS B'.obj B'.property}
+    {a : Z ⟶ A}
     {b : Z ⟶ B'} {a' : Z' ⟶ A} {b' b'' : Z' ⟶ B'} (φ : Z' ⟶ Z) (ha : φ ≫ a = a')
     (hb : φ ≫ b = b') (hbb : b' = b'')
     (s : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N) :

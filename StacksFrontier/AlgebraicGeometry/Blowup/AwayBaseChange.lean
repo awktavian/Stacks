@@ -220,10 +220,10 @@ variable (ha : a ∈ 𝒜 d)
 /-- The fraction `y / aⁿ`, as an `R`-linear map from the degree-`n • d` part of `𝒜` to the chart
 `Away 𝒜 a`. -/
 def divPow (n : ℕ) : ↥(𝒜 (n • d)) →ₗ[R] Away 𝒜 a where
-  toFun y := Away.mk 𝒜 ha n y y.2
-  map_add' y z := awayMk_add 𝒜 ha n y.2 z.2
+  toFun y := Away.mk 𝒜 ha n y y.property
+  map_add' y z := awayMk_add 𝒜 ha n y.property z.property
   map_smul' r y := by
-    refine Eq.trans ?_ (Algebra.smul_def r (Away.mk 𝒜 ha n (y : A) y.2)).symm
+    refine Eq.trans ?_ (Algebra.smul_def r (Away.mk 𝒜 ha n (y : A) y.property)).symm
     apply HomogeneousLocalization.val_injective
     rw [HomogeneousLocalization.val_mul, HomogeneousLocalization.algebraMap_base_apply,
       show (fromZeroRingHom 𝒜 (Submonoid.powers a) (algebraMap R ↥(𝒜 0) r)).val =
@@ -236,14 +236,14 @@ def divPow (n : ℕ) : ↥(𝒜 (n • d)) →ₗ[R] Away 𝒜 a where
 /-- `divPow 𝒜 ha n y` is the fraction `y / aⁿ`. -/
 @[simp]
 theorem divPow_apply (n : ℕ) (y : ↥(𝒜 (n • d))) :
-    divPow 𝒜 ha n y = Away.mk 𝒜 ha n y y.2 := rfl
+    divPow 𝒜 ha n y = Away.mk 𝒜 ha n y y.property := rfl
 
 /-- Multiplication of a numerator by `a ^ k`, as an `R`-linear map from the degree-`n • d` part
 of `𝒜` to the degree-`(n + k) • d` part. -/
 def mulPowNum (k n : ℕ) : ↥(𝒜 (n • d)) →ₗ[R] ↥(𝒜 ((n + k) • d)) where
   toFun y := ⟨a ^ k * y, by
     rw [add_smul, add_comm]
-    exact SetLike.mul_mem_graded (SetLike.pow_mem_graded k ha) y.2⟩
+    exact SetLike.mul_mem_graded (SetLike.pow_mem_graded k ha) y.property⟩
   map_add' y z := Subtype.ext (by simpa using mul_add (a ^ k) (y : A) (z : A))
   map_smul' r y := Subtype.ext (by simp)
 
@@ -267,7 +267,7 @@ def tensorDivPow (n : ℕ) : S ⊗[R] ↥(𝒜 (n • d)) →ₗ[R] S ⊗[R] Awa
 /-- `tensorDivPow 𝒜 S ha n` sends `s ⊗ₜ y` to `s ⊗ₜ (y / aⁿ)`. -/
 @[simp]
 theorem tensorDivPow_tmul (n : ℕ) (s : S) (y : ↥(𝒜 (n • d))) :
-    tensorDivPow 𝒜 S ha n (s ⊗ₜ[R] y) = s ⊗ₜ[R] Away.mk 𝒜 ha n y y.2 := by
+    tensorDivPow 𝒜 S ha n (s ⊗ₜ[R] y) = s ⊗ₜ[R] Away.mk 𝒜 ha n y y.property := by
   rw [tensorDivPow, LinearMap.lTensor_tmul, divPow_apply]
 
 /-- Raising the denominator by `a ^ k` does not change the element of the base change. -/
@@ -317,14 +317,14 @@ same numerator, read in `S ⊗[R] A`, and denominator `(1 ⊗ₜ a)ⁿ`. -/
 theorem awayBaseChange_tensorDivPow (n : ℕ) (u : S ⊗[R] ↥(𝒜 (n • d))) :
     awayBaseChange 𝒜 S (tensorDivPow 𝒜 S ha n u) =
       Away.mk (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n
-        ((𝒜 (n • d)).toBaseChange S u : S ⊗[R] A) ((𝒜 (n • d)).toBaseChange S u).2 := by
+        ((𝒜 (n • d)).toBaseChange S u : S ⊗[R] A) ((𝒜 (n • d)).toBaseChange S u).property := by
   induction u with
   | tmul s y =>
       have hnum : (s ⊗ₜ[R] (1 : A)) * ((1 : S) ⊗ₜ[R] (y : A)) =
           ((𝒜 (n • d)).toBaseChange S (s ⊗ₜ[R] y) : S ⊗[R] A) := by
         rw [Algebra.TensorProduct.tmul_mul_tmul, Submodule.coe_toBaseChange_tmul]
         simp
-      rw [tensorDivPow_tmul, awayBaseChange_tmul, awayMap_mk 𝒜 S ha n (y : A) y.2]
+      rw [tensorDivPow_tmul, awayBaseChange_tmul, awayMap_mk 𝒜 S ha n (y : A) y.property]
       apply HomogeneousLocalization.val_injective
       rw [HomogeneousLocalization.val_mul, Away.val_mk, Away.val_mk,
         val_fromZeroRingHom, Localization.mk_mul, one_mul]
@@ -332,7 +332,7 @@ theorem awayBaseChange_tensorDivPow (n : ℕ) (u : S ⊗[R] ↥(𝒜 (n • d)))
   | add u v hu hv =>
       rw [map_add, map_add, hu, hv,
         ← awayMk_add (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n
-          ((𝒜 (n • d)).toBaseChange S u).2 ((𝒜 (n • d)).toBaseChange S v).2]
+          ((𝒜 (n • d)).toBaseChange S u).property ((𝒜 (n • d)).toBaseChange S v).property]
       exact awayMk_congr (grading 𝒜 S) (tmul_one_mem 𝒜 S ha) n
         (by rw [map_add, Submodule.coe_add]) _ _
 

@@ -108,7 +108,8 @@ theorem chartToOpen_eq (U : S.affineOpens) :
     Stacks.RelativeProj.chartToOpen (fun W : S.affineOpens ↦ reesGrading (ℐ.ideal W)) U
         (reesBase ℐ U) =
       toSpec (ℐ.ideal U) ≫ (Stacks.RelativeProj.isAffineOpen U).isoSpec.inv :=
-  rfl
+  (Category.assoc (Proj.toSpecZero (reesGrading (ℐ.ideal U))) (Spec.map (reesBase ℐ U))
+    (Stacks.RelativeProj.isAffineOpen U).isoSpec.inv).symm
 
 /-- **A morphism property which is Zariski-local on the target holds for the blowup morphism as
 soon as it holds for every affine model.** The chart square `Stacks.Blowup.isPullback_blowUpChart`
@@ -143,7 +144,7 @@ scheme every sheaf of ideals is of finite type. -/
 @[ega "IV 19.4.10" "more general"]
 instance instIsProperBlowUpToBase [IsLocallyNoetherian S] : IsProper (blowUpToBase ℐ) :=
   isProper_blowUpToBase ℐ fun U ↦
-    have : IsNoetherianRing Γ(S, U.1) := IsLocallyNoetherian.component_noetherian U
+    have : IsNoetherianRing Γ(S, U.val) := IsLocallyNoetherian.component_noetherian U
     IsNoetherian.noetherian _
 
 end Stacks.Blowup

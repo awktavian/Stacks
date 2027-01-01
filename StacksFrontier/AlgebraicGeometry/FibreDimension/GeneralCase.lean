@@ -159,7 +159,7 @@ public theorem isUnit_algebraMap_fiber_bot {A B : Type u} [CommRing A] [CommRing
   have hmem : algebraMap B ((⊥ : PrimeSpectrum A).asIdeal.Fiber B) g ∈ q.asIdeal :=
     hq (Set.mem_singleton _)
   set point := (PrimeSpectrum.preimageHomeomorphFiber A B (⊥ : PrimeSpectrum A)).symm q with hpoint
-  refine hgeneric point.1 ?_ point.2
+  refine hgeneric point.val ?_ point.property
   exact hmem
 
 end AlgebraicGeometry
@@ -324,7 +324,7 @@ public theorem fiber_support_eq_union_irreducibleComponents_integral {X S : Sche
   obtain ⟨W, hmemW, hprincipalW⟩ := hI (f.fiberι s x)
   obtain ⟨U, hU, hmemU, hsubset⟩ :=
     exists_isAffineOpen_mem_and_subset
-      (show f.fiberι s x ∈ W.1 ⊓ f ⁻¹ᵁ V from
+      (show f.fiberι s x ∈ W.val ⊓ f ⁻¹ᵁ V from
         ⟨hmemW, by change f (f.fiberι s x) ∈ V; rwa [hambient]⟩)
   have : Nonempty U := ⟨⟨f.fiberι s x, hmemU⟩⟩
   have : (I.ideal W).IsPrincipal := hprincipalW

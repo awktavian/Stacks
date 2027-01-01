@@ -180,10 +180,10 @@ theorem mul_assoc (i j k : ℤ) (U : (S.Opens)ᵒᵖ) (x : (piece A i).val.obj U
       first
       | exact mul_app_apply_eq_zero_of_neg_right A _ _ U _ _
       | exact mul_app_apply_eq_zero_of_neg_left A _ _ U _ _
-      | (rw [mul_app_apply_eq_zero_of_neg_right A _ _ U _ _, map_zero]
-         try rw [AddMonoidHom.zero_apply])
-      | (rw [mul_app_apply_eq_zero_of_neg_left A _ _ U _ _, map_zero]
-         try rw [AddMonoidHom.zero_apply])
+      | rw [mul_app_apply_eq_zero_of_neg_right A _ _ U _ _, map_zero, AddMonoidHom.zero_apply]
+      | rw [mul_app_apply_eq_zero_of_neg_left A _ _ U _ _, map_zero, AddMonoidHom.zero_apply]
+      | rw [mul_app_apply_eq_zero_of_neg_right A _ _ U _ _, map_zero]
+      | rw [mul_app_apply_eq_zero_of_neg_left A _ _ U _ _, map_zero]
 
 /-- **The unit is a left identity for the truncated multiplication.** -/
 theorem one_mul (i : ℤ) (U : (S.Opens)ᵒᵖ) (x : (piece A i).val.obj U) :

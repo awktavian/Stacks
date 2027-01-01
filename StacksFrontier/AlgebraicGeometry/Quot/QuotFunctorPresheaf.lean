@@ -76,8 +76,8 @@ theorem hasProperSupport_congr_support {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
 /-- Having support proper over the base is an invariant of the isomorphism class of a
 module. -/
 theorem hasProperSupport_of_iso {X : AlgebraicSpaces B S hS}
-    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (g : X.1 ⟶ Y)
-    (hg : IsLocallyOfFiniteType B S hS g) {M N : Modules.{u, u} B S hS X.1 X.2} (e : M ≅ N)
+    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (g : X.obj ⟶ Y)
+    (hg : IsLocallyOfFiniteType B S hS g) {M N : Modules.{u, u} B S hS X.obj X.property} (e : M ≅ N)
     (h : HasProperSupport B S hS X.property hY g hg ((SheafOfModules.toSheaf _).obj M)) :
     HasProperSupport B S hS X.property hY g hg ((SheafOfModules.toSheaf _).obj N) :=
   hasProperSupport_congr_support X.property hY g hg (supportOfSheaf_eq_of_iso B S hS X e) h
@@ -89,7 +89,7 @@ variable (D : QuotSituation B S hS)
 /-- The proper-support condition on a module over a test scheme is an invariant of its
 isomorphism class. -/
 theorem isProperlySupportedOver_of_iso {T : SchemesOver D.Y}
-    {M N : Modules.{u, u} B S hS (D.space T).1 (D.space T).2} (e : M ≅ N)
+    {M N : Modules.{u, u} B S hS (D.space T).obj (D.space T).property} (e : M ≅ N)
     (h : D.IsProperlySupportedOver T M) : D.IsProperlySupportedOver T N :=
   hasProperSupport_of_iso ((schemeSpaceFunctor B S hS).obj T.left).property
     (D.projection T).hom (D.isLocallyOfFiniteType_projection T) e h
@@ -119,13 +119,13 @@ action on a morphism of test schemes is pullback of quotients. -/
 def quotFunctor : (SchemesOver D.Y)ᵒᵖ ⥤ Type (u + 1) where
   obj T := D.properlySupportedQuotients T.unop
   map {_ _} m := ↾fun K ↦
-    ⟨D.quotientPullback m.unop K.1,
-      D.quotientPullback_mem_properlySupportedQuotients m.unop K.1 K.2⟩
+    ⟨D.quotientPullback m.unop K.val,
+      D.quotientPullback_mem_properlySupportedQuotients m.unop K.val K.property⟩
   map_id T := congrArg TypeCat.ofHom (funext fun K ↦
-    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.1))
+    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.val))
   map_comp m n := congrArg TypeCat.ofHom (funext fun K ↦
     Subtype.ext (D.quotientPullback_comp (modulePushforwardCoherence B S hS)
-      n.unop m.unop K.1))
+      n.unop m.unop K.val))
 
 /-- The value of the Quot functor at a test scheme over `B` is the set
 `Quot_{F/X/B}(T)`. -/
@@ -138,7 +138,7 @@ quotients. -/
 theorem quotFunctor_map {T' T : SchemesOver D.Y} (h : T' ⟶ T)
     (K : Subobject (D.baseChangeModule T)) (hK : K ∈ D.properlySupportedQuotients T) :
     (D.quotFunctor.map (Opposite.op h)
-      ⟨K, hK⟩ : D.properlySupportedQuotients T').1 = D.quotientPullback h K :=
+      ⟨K, hK⟩ : D.properlySupportedQuotients T').val = D.quotientPullback h K :=
   rfl
 
 /-- The Quot functor is a subfunctor of the functor of finitely presented quotients: at every
@@ -147,7 +147,8 @@ test scheme its value is a subset of the value of
 actions agree. -/
 def quotFunctorToFinitePresentationQuotientsFunctor :
     D.quotFunctor ⟶ D.toQuotientSituation.finitePresentationQuotientsFunctor where
-  app T := ↾fun K ↦ ⟨K.1, D.properlySupportedQuotients_subset_finitePresentation T.unop K.2⟩
+  app T := ↾fun K ↦ ⟨K.val,
+      D.properlySupportedQuotients_subset_finitePresentation T.unop K.property⟩
 
 end QuotSituation
 

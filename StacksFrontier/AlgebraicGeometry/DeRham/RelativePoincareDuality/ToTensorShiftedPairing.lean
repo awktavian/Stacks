@@ -47,9 +47,7 @@ universe u
 
 namespace Stacks.Cohomology.DerivedPullbackTensor
 
-attribute [local implicit_reducible] structureSheafRing
-  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing StacksDraft.KFlat.modulePullback
 
 variable (Z : RingedSpace.{u, u})
   [HasSheafify (Opens.grothendieckTopology Z.carrier) AddCommGrpCat.{u}]

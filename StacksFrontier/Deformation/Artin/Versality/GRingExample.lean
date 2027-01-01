@@ -156,9 +156,9 @@ private theorem isSmoothAt_of_truncMap [IsNoetherianRing Λ] [Algebra.FiniteType
     Algebra.IsSmoothAt Λ p := by
   refine ((Algebra.isSmoothAt_tfae (R := Λ) (S := A) p).out 4 1).mp ?_
   intro B' B _ _ _ _ _ _ _ _ f hf _ g hq _
-  obtain ⟨N₁, hN₁⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := B')
-  obtain ⟨N₂, hN₂⟩ := IsArtinianRing.isNilpotent_jacobson_bot (R := B)
-  rw [IsLocalRing.jacobson_eq_maximalIdeal ⊥ bot_ne_top] at hN₁ hN₂
+  obtain ⟨N₁, hN₁⟩ := IsArtinianRing.isNilpotent_jacobson B'
+  obtain ⟨N₂, hN₂⟩ := IsArtinianRing.isNilpotent_jacobson B
+  rw [IsLocalRing.ringJacobson_eq_maximalIdeal] at hN₁ hN₂
   set N := max N₁ N₂ with hNdef
   have hmB' : maximalIdeal B' ^ N = ⊥ := pow_eq_zero_of_le (le_max_left N₁ N₂) hN₁
   have hmB : maximalIdeal B ^ N = ⊥ := pow_eq_zero_of_le (le_max_right N₁ N₂) hN₂
@@ -371,7 +371,7 @@ private theorem exists_completedLocalRing_equiv
     (ξ : Deformation.Artin.FormalObject B S hS p)
     (xR : Deformation.Artin.CompleteLocalObjects B S hS p)
     (e : ξ ≅ (Deformation.Artin.approximationFunctor B S hS p hp).obj xR)
-    (r : xR.obj.1 ⟶ x)
+    (r : xR.obj.obj ⟶ x)
     (eR : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+*
       (Deformation.Artin.chosenBase B S hS p xR.obj).R)
     (hrbase : ((eqToHom (Deformation.Artin.chosenBase_eq B S hS p xR.obj).symm ≫
@@ -928,7 +928,7 @@ public theorem exists_algHom_henselian_of_isGRing (hφ : RingHom.FiniteType φ)
   have hvers := isVersal_formalObject_stalk m C φ B hS ψ hψ hR
   refine ⟨fun T => ⟨inferInstance, ⟨fun z => z.some.down.down,
     fun h => ⟨ULift.up (PLift.up h)⟩⟩⟩, hlimit, heff, hvers, ?_⟩
-  obtain ⟨U, u₀, V, -, x, hx, hfin, hqc, hu₀ft, -, -, xR, e, r, eR, -, hrbase⟩ :=
+  obtain ⟨U, u₀, V, -, x, hx, hfin, hqc, hu₀ft, -, -, xR, ⟨e⟩, r, eR, -, hrbase⟩ :=
     @Deformation.Artin.exists_finiteType_versal_approximation B (Spec (CommRingCat.of Λ)) hS _
       (stack m C φ B hS) (formalObject m C φ B hS ψ hψ hR) heff (point m)
       (base_toS_closedPoint m C φ B hS ψ hψ hR) hG hlimit
@@ -939,7 +939,7 @@ public theorem exists_algHom_henselian_of_isGRing (hφ : RingHom.FiniteType φ)
   have : QuasiCompact U.hom := hqc
   have : IsLocallyNoetherian U.left := LocallyOfFiniteType.isLocallyNoetherian U.hom
   obtain ⟨Ψ₀, hΨ₀⟩ := exists_completedLocalRing_equiv
-    ((stack m C φ B hS).isFiberedInGroupoids) U x.1 hx u₀
+    ((stack m C φ B hS).isFiberedInGroupoids) U x.val hx u₀
     (formalObject m C φ B hS ψ hψ hR) xR e r eR hrbase
   let Ψ : AlgebraicGeometry.Scheme.completedLocalRing U.left u₀ ≃+* completion m := Ψ₀
   have hΨ' : Spec.map (CommRingCat.ofHom (algebraMap Λ (completion m))) =
@@ -990,7 +990,7 @@ public theorem exists_algHom_henselian_of_isGRing (hφ : RingHom.FiniteType φ)
       (IsLocalRing.closedPoint (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))
     rw [hleft, e1, e2, hp1, e3, hp2, Scheme.fromSpecStalk_closedPoint] at h
     exact h.symm
-  obtain ⟨g, hg⟩ := exists_factorization_of_object m C φ B hS U x.1 hx
+  obtain ⟨g, hg⟩ := exists_factorization_of_object m C φ B hS U x.val hx
   have hrange : g u₀ ∈ Set.range (auxInr m C) := by
     have hcompl := AlgebraicGeometry.isCompl_range_inl_inr
       (openComplement m).toScheme (Spec (CommRingCat.of C))
@@ -998,7 +998,7 @@ public theorem exists_algHom_henselian_of_isGRing (hφ : RingHom.FiniteType φ)
     rcases hall with hl | hr
     · exfalso
       obtain ⟨w, hw⟩ := hl
-      have hval : U.hom u₀ = w.1 := by
+      have hval : U.hom u₀ = w.val := by
         have h1 : (g ≫ auxMap m C φ) u₀ = U.hom u₀ := by rw [hg]
         have h2 : (g ≫ auxMap m C φ) u₀ = auxMap m C φ (g u₀) :=
           Scheme.Hom.comp_apply _ _ _
@@ -1008,15 +1008,15 @@ public theorem exists_algHom_henselian_of_isGRing (hφ : RingHom.FiniteType φ)
               (auxInl_auxMap m C φ))
         rw [← h1, h2, ← hw]
         exact h3
-      exact w.2 (by rw [← hval, hu₀pt]; rfl)
+      exact w.property (by rw [← hval, hu₀pt]; rfl)
     · exact hr
   have : IsOpenImmersion (auxInr m C) :=
     inferInstanceAs (IsOpenImmersion (Limits.coprod.inr :
       Spec (CommRingCat.of C) ⟶ (openComplement m).toScheme ⨿ Spec (CommRingCat.of C)))
   obtain ⟨-, ⟨W, hW, rfl⟩, hu₀W, hWsub⟩ :=
     U.left.isBasis_affineOpens.exists_subset_of_mem_open
-      (show u₀ ∈ (g ⁻¹ᵁ (auxInr m C).opensRange : U.left.Opens).1 from hrange)
-      (g ⁻¹ᵁ (auxInr m C).opensRange).2
+      (show u₀ ∈ (g ⁻¹ᵁ (auxInr m C).opensRange : U.left.Opens).carrier from hrange)
+      (g ⁻¹ᵁ (auxInr m C).opensRange).is_open'
   obtain ⟨algA, hft, hspecA, hpmax, hsurj, hker⟩ :=
     exists_chart_truncations U u₀ Ψ hΨ' hW hu₀W
   let := algA

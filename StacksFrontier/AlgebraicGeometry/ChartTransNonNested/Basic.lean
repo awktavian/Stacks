@@ -125,7 +125,7 @@ of a fibre contains no inverse image of a nonempty open of the base at all. What
 and all that is used, is that it refines each chart open and each pairwise meet of its own
 members. -/
 public def IsRefinedBy {X : Scheme.{u}} {κ : Type u} (L : κ → X.Opens) (T : X.Opens) : Prop :=
-  T ≤ ⨆ m : {m : κ // L m ≤ T}, L m.1
+  T ≤ ⨆ m : {m : κ // L m ≤ T}, L m.val
 
 /-- **A family refining its own pairwise meets refines the meet of any two opens it refines.**
 
@@ -140,8 +140,8 @@ public theorem IsRefinedBy.inf {X : Scheme.{u}} {κ : Type u} {L : κ → X.Open
   rintro x ⟨hxT, hxT'⟩
   obtain ⟨m, hm⟩ := Opens.mem_iSup.mp (hT hxT)
   obtain ⟨m', hm'⟩ := Opens.mem_iSup.mp (hT' hxT')
-  obtain ⟨n, hn⟩ := Opens.mem_iSup.mp (hL m.1 m'.1 ⟨hm, hm'⟩)
-  exact Opens.mem_iSup.mpr ⟨⟨n.1, n.2.trans (inf_le_inf m.2 m'.2)⟩, hn⟩
+  obtain ⟨n, hn⟩ := Opens.mem_iSup.mp (hL m.val m'.val ⟨hm, hm'⟩)
+  exact Opens.mem_iSup.mpr ⟨⟨n.val, n.property.trans (inf_le_inf m.property m'.property)⟩, hn⟩
 
 /-- **The inverse images of the affine opens of the base refine every inverse image.** For a
 morphism of schemes `f : X ⟶ S` and an open `T` of `S`, the family of inverse images of the
@@ -155,7 +155,7 @@ the base (`Stacks.AlgebraicGeometry.RelativeProjTwistGlue.chart_image_top`), and
 such inverse images is not a basis of the topology of the relative Proj — which is why the
 refinement hypothesis is assumed only where it is. -/
 public theorem isRefinedBy_preimage_affineOpens {X S : Scheme.{u}} (f : X ⟶ S) (T : S.Opens) :
-    IsRefinedBy (fun W : S.affineOpens => f ⁻¹ᵁ (W.1 : S.Opens)) (f ⁻¹ᵁ T) := by
+    IsRefinedBy (fun W : S.affineOpens => f ⁻¹ᵁ (W.val : S.Opens)) (f ⁻¹ᵁ T) := by
   intro x hx
   obtain ⟨W, hWmem, hxW, hWT⟩ :=
     Opens.isBasis_iff_nbhd.mp S.isBasis_affineOpens (show f.base x ∈ T from hx)
@@ -165,10 +165,10 @@ public theorem isRefinedBy_preimage_affineOpens {X S : Scheme.{u}} (f : X ⟶ S)
 image of the meet of the two affine opens. -/
 public theorem isRefinedBy_inf_preimage_affineOpens {X S : Scheme.{u}} (f : X ⟶ S)
     (W W' : S.affineOpens) :
-    IsRefinedBy (fun W : S.affineOpens => f ⁻¹ᵁ (W.1 : S.Opens))
-      (f ⁻¹ᵁ (W.1 : S.Opens) ⊓ f ⁻¹ᵁ (W'.1 : S.Opens)) :=
-  (isRefinedBy_preimage_affineOpens f ((W.1 : S.Opens) ⊓ (W'.1 : S.Opens)) :
-    IsRefinedBy _ (f ⁻¹ᵁ ((W.1 : S.Opens) ⊓ (W'.1 : S.Opens))))
+    IsRefinedBy (fun W : S.affineOpens => f ⁻¹ᵁ (W.val : S.Opens))
+      (f ⁻¹ᵁ (W.val : S.Opens) ⊓ f ⁻¹ᵁ (W'.val : S.Opens)) :=
+  (isRefinedBy_preimage_affineOpens f ((W.val : S.Opens) ⊓ (W'.val : S.Opens)) :
+    IsRefinedBy _ (f ⁻¹ᵁ ((W.val : S.Opens) ⊓ (W'.val : S.Opens))))
 
 /-- **Chart data together with comparison isomorphisms over a refinement.**
 
@@ -227,8 +227,8 @@ public abbrev pairIndex (i j : ι) : Type u := {m : G.κ // G.L m ≤ U i ⊓ U 
 /-- The comparison isomorphisms over the members of the refinement below both `U i` and `U j`. -/
 public noncomputable def pairLoc (i j : ι) (m : G.pairIndex i j) :
     TopCat.Sheaf.LocalModuleEquiv (pushforwardVal (G.hom i) (G.sheaf i))
-      (pushforwardVal (G.hom j) (G.sheaf j)) (G.L m.1) :=
-  G.loc m.1 i j (m.2.trans inf_le_left) (m.2.trans inf_le_right)
+      (pushforwardVal (G.hom j) (G.sheaf j)) (G.L m.val) :=
+  G.loc m.val i j (m.property.trans inf_le_left) (m.property.trans inf_le_right)
 
 /-- The refinement refines the meet of two chart opens. -/
 public theorem isRefinedBy_inf_chartOpens (i j : ι) : IsRefinedBy G.L (U i ⊓ U j) :=
@@ -236,7 +236,7 @@ public theorem isRefinedBy_inf_chartOpens (i j : ι) : IsRefinedBy G.L (U i ⊓ 
 
 /-- Those members cover `U i ⊓ U j`. -/
 public theorem le_iSup_pairIndex (i j : ι) :
-    U i ⊓ U j ≤ ⨆ m : G.pairIndex i j, G.L m.1 :=
+    U i ⊓ U j ≤ ⨆ m : G.pairIndex i j, G.L m.val :=
   G.isRefinedBy_inf_chartOpens i j
 
 /-- **The comparisons over two members of the refinement agree on any open below both.**
@@ -247,20 +247,20 @@ open is covered by its meets with those, and over such a meet both comparisons a
 own comparison by `loc_mono`. The target being a sheaf then promotes the agreement from the cover
 to the open itself. -/
 public theorem pairLoc_app_eq (i j : ι) (m m' : G.pairIndex i j) (V : X.Opens)
-    (hm : V ≤ G.L m.1) (hm' : V ≤ G.L m'.1)
+    (hm : V ≤ G.L m.val) (hm' : V ≤ G.L m'.val)
     (s : (pushforwardVal (G.hom i) (G.sheaf i)).obj (op V)) :
     (G.pairLoc i j m).app V hm s = (G.pairLoc i j m').app V hm' s := by
   -- over `V ⊓ L n` with `L n ≤ L m`, the restriction of the comparison for `m` is `loc n`
-  have key := fun (m : G.pairIndex i j) (hm : V ≤ G.L m.1) (n : G.κ) (hn : G.L n ≤ G.L m.1) =>
+  have key := fun (m : G.pairIndex i j) (hm : V ≤ G.L m.val) (n : G.κ) (hn : G.L n ≤ G.L m.val) =>
     ((G.pairLoc i j m).naturality hm (inf_le_left : V ⊓ G.L n ≤ V) s).symm.trans
-      (G.loc_mono n m.1 i j hn (m.2.trans inf_le_left) (m.2.trans inf_le_right)
+      (G.loc_mono n m.val i j hn (m.property.trans inf_le_left) (m.property.trans inf_le_right)
         (V ⊓ G.L n) inf_le_right _).symm
   exact TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (G.isSheaf_pushforwardVal j)
-    (fun n : {n : G.κ // G.L n ≤ G.L m.1 ⊓ G.L m'.1} => V ⊓ G.L n.1)
+    (fun n : {n : G.κ // G.L n ≤ G.L m.val ⊓ G.L m'.val} => V ⊓ G.L n.val)
     (fun _ => inf_le_left)
-    (TopCat.Sheaf.le_iSup_inf_of_le ((le_inf hm hm').trans (G.isRefinedBy_inf m.1 m'.1)))
-    fun n => (key m hm n.1 (n.2.trans inf_le_left)).trans
-      (key m' hm' n.1 (n.2.trans inf_le_right)).symm
+    (TopCat.Sheaf.le_iSup_inf_of_le ((le_inf hm hm').trans (G.isRefinedBy_inf m.val m'.val)))
+    fun n => (key m hm n.val (n.property.trans inf_le_left)).trans
+      (key m' hm' n.val (n.property.trans inf_le_right)).symm
 
 /-! ### The non-nested comparison -/
 
@@ -313,24 +313,24 @@ public theorem trans_trans (i j l : ι) {V : X.Opens} (hi : V ≤ U i) (hj : V �
     (s : (pushforwardVal (G.hom i) (G.sheaf i)).obj (op V)) :
     G.trans j l hj hl (G.trans i j hi hj s) = G.trans i l hi hl s :=
   TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (G.isSheaf_pushforwardVal l)
-    (fun n : {n : G.κ // G.L n ≤ U i ⊓ U j ⊓ U l} => V ⊓ G.L n.1) (fun _ => inf_le_left)
+    (fun n : {n : G.κ // G.L n ≤ U i ⊓ U j ⊓ U l} => V ⊓ G.L n.val) (fun _ => inf_le_left)
     (TopCat.Sheaf.le_iSup_inf_of_le ((le_inf (le_inf hi hj) hl).trans
       ((G.isRefinedBy_inf_chartOpens i j).inf G.isRefinedBy_inf (G.isRefinedBy_chartOpen l))))
     fun n => by
-      have hVn : V ⊓ G.L n.1 ≤ V := inf_le_left
-      have hnL : V ⊓ G.L n.1 ≤ G.L n.1 := inf_le_right
-      have hni : G.L n.1 ≤ U i := n.2.trans (inf_le_left.trans inf_le_left)
-      have hnj : G.L n.1 ≤ U j := n.2.trans (inf_le_left.trans inf_le_right)
-      have hnl : G.L n.1 ≤ U l := n.2.trans inf_le_right
+      have hVn : V ⊓ G.L n.val ≤ V := inf_le_left
+      have hnL : V ⊓ G.L n.val ≤ G.L n.val := inf_le_right
+      have hni : G.L n.val ≤ U i := n.property.trans (inf_le_left.trans inf_le_left)
+      have hnj : G.L n.val ≤ U j := n.property.trans (inf_le_left.trans inf_le_right)
+      have hnl : G.L n.val ≤ U l := n.property.trans inf_le_right
       refine Eq.trans (G.trans_map j l hj hl hVn _).symm
         (Eq.trans ?_ (G.trans_map i l hi hl hVn s))
       refine Eq.trans (congrArg (G.trans j l (hVn.trans hj) (hVn.trans hl))
         (Eq.trans (G.trans_map i j hi hj hVn s).symm
-          (G.trans_app_of_le i j (hVn.trans hi) (hVn.trans hj) n.1 (le_inf hni hnj) hnL _))) ?_
-      refine Eq.trans (G.trans_app_of_le j l (hVn.trans hj) (hVn.trans hl) n.1
+          (G.trans_app_of_le i j (hVn.trans hi) (hVn.trans hj) n.val (le_inf hni hnj) hnL _))) ?_
+      refine Eq.trans (G.trans_app_of_le j l (hVn.trans hj) (hVn.trans hl) n.val
         (le_inf hnj hnl) hnL _) ?_
-      refine Eq.trans (G.loc_comp n.1 i j l hni hnj hnl (V ⊓ G.L n.1) hnL _) ?_
-      exact (G.trans_app_of_le i l (hVn.trans hi) (hVn.trans hl) n.1 (le_inf hni hnl) hnL _).symm
+      refine Eq.trans (G.loc_comp n.val i j l hni hnj hnl (V ⊓ G.L n.val) hnL _) ?_
+      exact (G.trans_app_of_le i l (hVn.trans hi) (hVn.trans hl) n.val (le_inf hni hnl) hnL _).symm
 
 /-! ### The glueing datum -/
 

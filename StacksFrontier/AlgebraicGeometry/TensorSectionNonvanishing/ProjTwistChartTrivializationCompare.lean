@@ -50,10 +50,6 @@ namespace Stacks.AlgebraicGeometry.ProjTrivialization
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 /-- The underlying ideal of the homogeneous prime ideal of a point of `Proj 𝒮` is prime. -/
 local instance (x : ProjectiveSpectrum.top 𝒮) : x.asHomogeneousIdeal.toIdeal.IsPrime :=
   x.isPrime
@@ -68,18 +64,18 @@ theorem trivializingSection_eq_pow_smul {g : S} (hf : f ∈ 𝒮 d) (hg : g ∈ 
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hWf : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (hWg : W ≤ ProjectiveSpectrum.basicOpen 𝒮 g)
     (c : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W))
-    (hc : ∀ x : W, HomogeneousLocalization.val (c.1 x) =
-      Localization.mk f ⟨g, hWg x.2⟩) :
+    (hc : ∀ x : W, HomogeneousLocalization.val (c.val x) =
+      Localization.mk f ⟨g, hWg x.property⟩) :
     trivializingSection 𝒮 hf (n : ℤ) hWf = c ^ n • trivializingSection 𝒮 hg (n : ℤ) hWg := by
   apply Subtype.ext
   funext x
   have hn : ((n : ℤ)).toNat = n := by omega
   have hn' : (-(n : ℤ)).toNat = 0 := by omega
-  show trivializingFun 𝒮 (n : ℤ) hWf x =
-    HomogeneousLocalization.val ((c ^ n).1 x) * trivializingFun 𝒮 (n : ℤ) hWg x
-  have hcn : HomogeneousLocalization.val ((c ^ n).1 x) =
-      (Localization.mk f ⟨g, hWg x.2⟩) ^ n := by
-    rw [show ((c ^ n).1 x) = (c.1 x) ^ n from rfl,
+  change trivializingFun 𝒮 (n : ℤ) hWf x =
+    HomogeneousLocalization.val ((c ^ n).val x) * trivializingFun 𝒮 (n : ℤ) hWg x
+  have hcn : HomogeneousLocalization.val ((c ^ n).val x) =
+      (Localization.mk f ⟨g, hWg x.property⟩) ^ n := by
+    rw [show ((c ^ n).val x) = (c.val x) ^ n from rfl,
       HomogeneousLocalization.val_pow, hc x]
   rw [hcn, trivializingFun, trivializingFun, Localization.mk_pow, Localization.mk_mul]
   refine Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq ?_)
@@ -94,10 +90,6 @@ namespace Stacks.AlgebraicGeometry.ProjTwistRestriction
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
-
 variable {f : S} {d : ℕ}
 
 /-- **Multiplication by `f ^ n` and by `g ^ n` differ by `(f / g) ^ n`**, for `f` and `g`
@@ -108,7 +100,7 @@ theorem mulTrivSection_eq_pow_smul {g : S} (hf : f ∈ 𝒮 d) (hg : g ∈ 𝒮 
     {W : Opens (ProjectiveSpectrum.top 𝒮)}
     (hWf : W ≤ ProjectiveSpectrum.basicOpen 𝒮 f) (hWg : W ≤ ProjectiveSpectrum.basicOpen 𝒮 g)
     (c : (ProjectiveSpectrum.Proj.structureSheaf 𝒮).obj.obj (op W))
-    (hc : ∀ x : W, HomogeneousLocalization.val (c.1 x) = Localization.mk f ⟨g, hWg x.2⟩)
+    (hc : ∀ x : W, HomogeneousLocalization.val (c.val x) = Localization.mk f ⟨g, hWg x.property⟩)
     (t : F.val.obj (op W)) :
     mulTrivSection 𝒮 hf (n : ℤ) F hWf t = mulTrivSection 𝒮 hg (n : ℤ) F hWg (c ^ n • t) := by
   refine Eq.trans (congrArg (fun y => toTensorSheafSection

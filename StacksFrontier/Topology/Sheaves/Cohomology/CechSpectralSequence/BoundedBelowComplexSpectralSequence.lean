@@ -182,7 +182,7 @@ variable (X : TopCat.{u}) (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u})
 global sections of `K^•`, through any quasi-isomorphism `f : K^• ⟶ L^•`. -/
 def cechDerivedIsoDerivedGlobalSections {I : Type u} (U : I → Opens X) (hU : ⊤ = iSup U)
     (K L : CochainComplex.Plus (SheafOfModules.{u} R)) (f : K ⟶ L) [QuasiIso f.hom]
-    (hLinj : ∀ n : ℤ, Injective (L.1.X n)) :
+    (hLinj : ∀ n : ℤ, Injective (L.obj.X n)) :
     (cechDerivedFunctor X R U).obj L ≅ (derivedGlobalSectionsFunctor X R).obj K :=
   haveI := isIso_globalSectionsToCechDerived_of_injective X R U hU L hLinj
   haveI := isIso_globalSectionsToDerived_of_injective X R L hLinj
@@ -214,13 +214,13 @@ theorem exists_cechSpectralSequence {I : Type u} (U : I → Opens X) (hU : ⊤ =
         Nonempty ((E.page 2).X (p, q) ≅
           ((cechTotalComplexFunctor U).obj
             ((((underlyingPresheafFunctor X R).rightDerivedPlus q).mapHomologicalComplex
-              (up ℤ)).obj K.1)).homology p)) ∧
+              (up ℤ)).obj K.obj)).homology p)) ∧
       SpectralSequence.AbutsTo E (fun n =>
         (DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).obj
           ((derivedGlobalSectionsFunctor X R).obj K)) := by
   classical
-  obtain ⟨a, ha⟩ := K.2
-  obtain ⟨CE, hCE⟩ := K.1.exists_cartanEilenbergResolution a
+  obtain ⟨a, ha⟩ := K.property
+  obtain ⟨CE, hCE⟩ := K.obj.exists_cartanEilenbergResolution a
   obtain ⟨i₀, hneg, -⟩ := StacksDraft.CartanEilenbergResolutions.exists_bounds_bicomplex CE
   have := StacksDraft.CartanEilenbergResolutions.hasTotal_bicomplex CE
   have hCEfin := StacksDraft.CartanEilenbergResolutions.finite_not_isZero_bicomplex CE
@@ -243,7 +243,7 @@ theorem exists_cechSpectralSequence {I : Type u} (U : I → Opens X) (hU : ⊤ =
   · intro p q
     obtain ⟨e⟩ :=
       CochainComplex.CartanEilenbergResolution.nonempty_rowHomologyIso_rightDerivedPlus
-        (underlyingPresheafFunctor X R) K.2 CE q
+        (underlyingPresheafFunctor X R) K.property CE q
     exact ⟨cechCartanEilenbergBicomplexPageTwoIso U Lb p q hTfin ≪≫
       (HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (up ℤ) p).mapIso
         ((cechTotalComplexFunctor U).mapIso e)⟩
@@ -254,9 +254,9 @@ theorem exists_cechSpectralSequence {I : Type u} (U : I → Opens X) (hU : ⊤ =
     set f : K ⟶ Lp :=
       ObjectProperty.homMk (StacksDraft.CartanEilenbergResolutions.totalAugmentation CE)
     have : QuasiIso f.hom :=
-      StacksDraft.CartanEilenbergResolutions.quasiIso_totalAugmentation CE K.2
+      StacksDraft.CartanEilenbergResolutions.quasiIso_totalAugmentation CE K.property
     have θ : (cechCartanEilenbergBicomplex U Lb).total (up ℤ) ≅
-        (cechTotalComplexFunctor U).obj ((underlyingPresheafComplexFunctor X R).obj Lp.1) :=
+        (cechTotalComplexFunctor U).obj ((underlyingPresheafComplexFunctor X R).obj Lp.obj) :=
       cechCartanEilenbergTotalIso U Lb hLfin ≪≫
         (cechTotalComplexFunctor U).mapIso
           (HomologicalComplex₂.TotalMap.totalIsoOfFinite (underlyingPresheafFunctor X R)
@@ -267,14 +267,14 @@ theorem exists_cechSpectralSequence {I : Type u} (U : I → Opens X) (hU : ⊤ =
       (HomologicalComplex.homologyFunctor AddCommGrpCat.{u} (up ℤ) n).mapIso θ ≪≫
         ((DerivedCategory.homologyFunctorFactors AddCommGrpCat.{u} n).app
           ((cechTotalComplexFunctor U).obj
-            ((underlyingPresheafComplexFunctor X R).obj Lp.1))).symm ≪≫
+            ((underlyingPresheafComplexFunctor X R).obj Lp.obj))).symm ≪≫
         (DerivedCategory.homologyFunctor AddCommGrpCat.{u} n).mapIso
           (cechDerivedIsoDerivedGlobalSections X R U hU K Lp f hJinj)
     have heq : (HomologicalComplex₂.e₂SpectralSequence₂Functor AddCommGrpCat.{u}).obj
           (cechCartanEilenbergBicomplex U Lb) =
         ((Stacks.Cohomology.CechSpectral.totalSpectralSequence₂Functor AddCommGrpCat.{u}).obj
           (cechCartanEilenbergBicomplex U Lb)).shiftStart (by omega : (0 : ℤ) ≤ 2) := by
-      show (Stacks.Cohomology.CechSpectral.restrictR₀ (by omega : (0 : ℤ) ≤ 2)).obj
+      change (Stacks.Cohomology.CechSpectral.restrictR₀ (by omega : (0 : ℤ) ≤ 2)).obj
         ((HomologicalComplex₂.spectralSequence₂Functor AddCommGrpCat.{u}).obj
           (cechCartanEilenbergBicomplex U Lb)) = _
       rw [HomologicalComplex₂.spectralSequence₂Functor_obj]

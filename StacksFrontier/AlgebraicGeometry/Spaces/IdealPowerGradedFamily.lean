@@ -36,6 +36,10 @@ degree zero" over `Gr_𝔪(A)`; the generators of `𝔪` act through the structu
   degree `0`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -46,14 +50,12 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
 
 /-- **`Iⁿ⁺¹ N = I · (Iⁿ N)`**, the factor of the ideal split off on the left; the base
 `Stacks.Sites.idealPowSmul_succ` splits it off on the right. -/
-theorem idealPowSmul_succ_eq_idealSmul (I : IdealSheaves B S hS X.1 X.2)
-    {M : Modules.{u, u} B S hS X.1 X.2} (n : ℕ) (N : M.Submodule) :
+theorem idealPowSmul_succ_eq_idealSmul (I : IdealSheaves B S hS X.obj X.property)
+    {M : Modules.{u, u} B S hS X.obj X.property} (n : ℕ) (N : M.Submodule) :
     Stacks.Sites.idealPowSmul (M := M) I (n + 1) N =
       Stacks.Sites.idealSmul (M := M) I (Stacks.Sites.idealPowSmul (M := M) I n N) := by
   induction n generalizing N with
@@ -68,16 +70,16 @@ theorem idealPowSmul_succ_eq_idealSmul (I : IdealSheaves B S hS X.1 X.2)
 
 section Smul
 
-variable (I : IdealSheaves B S hS X.1 X.2)
-  (a : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-  (ha : ∀ W : SmallEtale B S hS X.1, a.1 (op W) ∈ I.obj (op W))
-  {M : Modules.{u, u} B S hS X.1 X.2}
+variable (I : IdealSheaves B S hS X.obj X.property)
+  (a : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+  (ha : ∀ W : SmallEtale B S hS X.obj, a.val (op W) ∈ I.obj (op W))
+  {M : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **Multiplication by a global function of `I`, from `N` to `I N`.** -/
 def idealSmulHom (N : M.Submodule) (P : M.Submodule)
     (hP : Stacks.Sites.idealSmul I N ≤ P) : N.toSheafOfModules ⟶ P.toSheafOfModules :=
   P.factorThru (N.ι ≫ globalSmul _ a M) fun W x => hP W
-    (Stacks.Sites.smul_mem_idealSmul I (ha W.unop) x.2)
+    (Stacks.Sites.smul_mem_idealSmul I (ha W.unop) x.property)
 
 /-- `idealSmulHom I a ha N P hP` followed by the inclusion of `P` is the inclusion of `N` followed
 by multiplication by `a`. -/
@@ -88,8 +90,8 @@ theorem idealSmulHom_ι (N P : M.Submodule) (hP : Stacks.Sites.idealSmul I N ≤
 
 /-- On sections, `idealSmulHom I a ha N P hP` sends `x` to `a • x`. -/
 theorem idealSmulHom_val_app (N P : M.Submodule) (hP : Stacks.Sites.idealSmul I N ≤ P)
-    (W : (SmallEtale B S hS X.1)ᵒᵖ) (x : N.toSheafOfModules.val.obj W) :
-    ((idealSmulHom I a ha N P hP).val.app W x).1 = a.1 W • x.1 :=
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ) (x : N.toSheafOfModules.val.obj W) :
+    ((idealSmulHom I a ha N P hP).val.app W x).val = a.val W • x.val :=
   rfl
 
 /-- Multiplication by `a` commutes with the inclusions `N₁ ≤ N₂` and `P₁ ≤ P₂`. -/
@@ -104,8 +106,8 @@ theorem homOfLE_comp_idealSmulHom {N₁ N₂ P₁ P₂ : M.Submodule} (hN : N₁
 /-- Multiplications by two global functions `a`, `b` of `I` commute: `N₁ ⟶ N₂ ⟶ N₃` by `a` then `b`
 equals `b` then `a`. -/
 theorem idealSmulHom_comm (b : RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-    (hb : ∀ W : SmallEtale B S hS X.1, b.1 (op W) ∈ I.obj (op W)) {N₁ N₂ N₃ : M.Submodule}
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (hb : ∀ W : SmallEtale B S hS X.obj, b.val (op W) ∈ I.obj (op W)) {N₁ N₂ N₃ : M.Submodule}
     (h₁ : Stacks.Sites.idealSmul I N₁ ≤ N₂) (h₂ : Stacks.Sites.idealSmul I N₂ ≤ N₃) :
     idealSmulHom I a ha N₁ N₂ h₁ ≫ idealSmulHom I b hb N₂ N₃ h₂ =
       idealSmulHom I b hb N₁ N₂ h₁ ≫ idealSmulHom I a ha N₂ N₃ h₂ := by
@@ -120,20 +122,22 @@ end Smul
 `a₁, …, a_r` be global functions of `X` in `I` which generate `I(A)` as a left ideal on every
 affine étale chart `A`.  A morphism out of `I N` which vanishes after each multiplication
 `aᵢ : N ⟶ I N` is zero. -/
-theorem eq_zero_of_comp_idealSmulHom_eq_zero (I : IdealSheaves B S hS X.1 X.2) {r : ℕ}
-    (a : Fin r → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-    (ha : ∀ i (W : SmallEtale B S hS X.1), (a i).1 (op W) ∈ I.obj (op W))
-    (hgen : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
-      ∀ b ∈ I.obj (op A), ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
-        (op A), b = ∑ i, c i * (a i).1 (op A))
-    {M : Modules.{u, u} B S hS X.1 X.2} (N P : M.Submodule)
-    (hP : Stacks.Sites.idealSmul I N = P) {Q : Modules.{u, u} B S hS X.1 X.2}
+theorem eq_zero_of_comp_idealSmulHom_eq_zero (I : IdealSheaves B S hS X.obj X.property) {r : ℕ}
+    (a : Fin r →
+        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (ha : ∀ i (W : SmallEtale B S hS X.obj), (a i).val (op W) ∈ I.obj (op W))
+    (hgen : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
+      ∀ b ∈ I.obj (op A),
+          ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+        (op A), b = ∑ i, c i * (a i).val (op A))
+    {M : Modules.{u, u} B S hS X.obj X.property} (N P : M.Submodule)
+    (hP : Stacks.Sites.idealSmul I N = P) {Q : Modules.{u, u} B S hS X.obj X.property}
     (h : P.toSheafOfModules ⟶ Q) (hh : ∀ i, idealSmulHom I (a i) (ha i) N P hP.le ≫ h = 0) :
     h = 0 := by
   subst hP
-  have key : ∀ (A : (smallEtaleRingedSite B S hS X.1 X.2).C),
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
+  have key : ∀ (A : (smallEtaleRingedSite B S hS X.obj X.property).C),
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
       ∀ x, x ∈ (Stacks.Sites.presheafIdealSmul I N.toSubmodule).obj (op A) →
       ∀ hx : x ∈ (Stacks.Sites.idealSmul I N).obj (op A),
         h.val.app (op A) ⟨x, hx⟩ = 0 := by
@@ -146,7 +150,7 @@ theorem eq_zero_of_comp_idealSmulHom_eq_zero (I : IdealSheaves B S hS X.1 X.2) {
       obtain ⟨b, hb, m, hm, rfl⟩ := hx
       intro hx'
       obtain ⟨c, rfl⟩ := hgen A hA b hb
-      have hsum : (⟨(∑ i, c i * (a i).1 (op A)) • m, hx'⟩ :
+      have hsum : (⟨(∑ i, c i * (a i).val (op A)) • m, hx'⟩ :
           (Stacks.Sites.idealSmul I N).toSheafOfModules.val.obj (op A)) =
           ∑ i, c i • (idealSmulHom I (a i) (ha i) N _ le_rfl).val.app (op A) ⟨m, hm⟩ := by
         refine (fun y z (hyz : ((Stacks.Sites.idealSmul I N).ι.val.app (op A)) y =
@@ -155,9 +159,9 @@ theorem eq_zero_of_comp_idealSmulHom_eq_zero (I : IdealSheaves B S hS X.1 X.2) {
         simp only [map_smul]
         have hι : ∀ i, ((Stacks.Sites.idealSmul I N).ι.val.app (op A))
             ((idealSmulHom I (a i) (ha i) N _ le_rfl).val.app (op A) ⟨m, hm⟩) =
-              (a i).1 (op A) • m := fun i => rfl
+              (a i).val (op A) • m := fun i => rfl
         simp only [hι]
-        show (∑ i, c i * (a i).1 (op A)) • m = _
+        change (∑ i, c i * (a i).val (op A)) • m = _
         rw [Finset.sum_smul]
         simp only [mul_smul]
       rw [hsum, map_sum]
@@ -183,16 +187,16 @@ theorem eq_zero_of_comp_idealSmulHom_eq_zero (I : IdealSheaves B S hS X.1 X.2) {
         (by rw [ih (hmem hx), smul_zero])
   refine SheafOfModules.hom_ext ?_
   ext W y
-  obtain ⟨S₁, hS₁, h₁⟩ := Stacks.SheafOfModules.exists_sieve_of_mem_sheafifySubmodule y.2
+  obtain ⟨S₁, hS₁, h₁⟩ := Stacks.SheafOfModules.exists_sieve_of_mem_sheafifySubmodule y.property
   refine Stacks.SheafOfModules.eq_zero_of_locally_eq_zero _ hS₁ fun V g hg => ?_
   refine Stacks.SheafOfModules.eq_zero_of_locally_eq_zero _
-    (coverByImage_affineEtaleInclusion_mem B S hS X.1 X.2 V) fun V' g' hg' => ?_
+    (coverByImage_affineEtaleInclusion_mem B S hS X.obj X.property V) fun V' g' hg' => ?_
   obtain ⟨⟨A', g₁, g₂, hfac⟩⟩ := hg'
   have hz : Q.val.map g₂.op (Q.val.map g.op (h.val.app W y)) = 0 := by
     have e1 := PresheafOfModules.naturality_apply h.val g.op y
     have e2 := PresheafOfModules.naturality_apply h.val g₂.op
       ((Stacks.Sites.idealSmul I N).toSheafOfModules.val.map g.op y)
-    exact (congrArg _ e1.symm).trans (e2.symm.trans (key _ A'.2 _
+    exact (congrArg _ e1.symm).trans (e2.symm.trans (key _ A'.property _
       ((Stacks.Sites.presheafIdealSmul I N.toSubmodule).map g₂.op (h₁ g hg)) _))
   subst hfac
   have e3 : Q.val.map (g₁ ≫ g₂).op (Q.val.map g.op (h.val.app W y)) =
@@ -204,7 +208,7 @@ theorem eq_zero_of_comp_idealSmulHom_eq_zero (I : IdealSheaves B S hS X.1 X.2) {
 
 section Graded
 
-variable (I : IdealSheaves B S hS X.1 X.2) (F : Modules.{u, u} B S hS X.1 X.2)
+variable (I : IdealSheaves B S hS X.obj X.property) (F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- `I (Iⁿ F) = Iⁿ⁺¹ F`. -/
 theorem idealSmul_idealPowSubmodule (n : ℕ) :
@@ -212,7 +216,7 @@ theorem idealSmul_idealPowSubmodule (n : ℕ) :
   (idealPowSmul_succ_eq_idealSmul I n ⊤).symm
 
 /-- **The graded piece `IⁿF/Iⁿ⁺¹F`.** -/
-abbrev idealPowGradedPiece (n : ℕ) : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev idealPowGradedPiece (n : ℕ) : Modules.{u, u} B S hS X.obj X.property :=
   cokernel (Stacks.SheafOfModules.Submodule.homOfLE (idealPowSubmodule_succ_le I n F))
 
 /-- The projection `IⁿF ⟶ IⁿF/Iⁿ⁺¹F`. -/
@@ -221,14 +225,15 @@ abbrev idealPowGradedπ (n : ℕ) :
   cokernel.π _
 
 /-- **The sections of `I` kill the graded pieces.** -/
-theorem smul_idealPowGradedPiece_eq_zero (n : ℕ) (W : (SmallEtale B S hS X.1)ᵒᵖ)
-    (b : (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj W) (hb : b ∈ I.obj W)
+theorem smul_idealPowGradedPiece_eq_zero (n : ℕ) (W : (SmallEtale B S hS X.obj)ᵒᵖ)
+    (b : (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj W) (hb : b ∈ I.obj W)
     (g : (idealPowGradedPiece I F n).val.obj W) : b • g = 0 :=
-  Stacks.Sites.smul_cokernel_homOfLE_eq_zero (X := smallEtaleRingedSite B S hS X.1 X.2) I
+  Stacks.Sites.smul_cokernel_homOfLE_eq_zero (X := smallEtaleRingedSite B S hS X.obj X.property) I
     (idealPowSubmodule_succ_le I n F) (idealSmul_idealPowSubmodule I F n).le W b hb g
 
-variable (a : RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-  (ha : ∀ W : SmallEtale B S hS X.1, a.1 (op W) ∈ I.obj (op W))
+variable (a : RingCat.sectionsSubring
+    (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+  (ha : ∀ W : SmallEtale B S hS X.obj, a.val (op W) ∈ I.obj (op W))
 
 /-- Multiplication by a global function of `I`, `IⁿF ⟶ Iⁿ⁺¹F`. -/
 abbrev idealPowSmulHom (n : ℕ) :
@@ -260,8 +265,8 @@ theorem idealPowGradedπ_comp_idealPowGradedSmul (n : ℕ) :
 
 /-- Multiplications by two global functions `a`, `b` of `I`, `IⁿF ⟶ Iⁿ⁺²F`, commute. -/
 theorem idealPowSmulHom_comm (b : RingCat.sectionsSubring
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-    (hb : ∀ W : SmallEtale B S hS X.1, b.1 (op W) ∈ I.obj (op W)) (n : ℕ) :
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (hb : ∀ W : SmallEtale B S hS X.obj, b.val (op W) ∈ I.obj (op W)) (n : ℕ) :
     idealPowSmulHom I F a ha n ≫ idealPowSmulHom I F b hb (n + 1) =
       idealPowSmulHom I F b hb n ≫ idealPowSmulHom I F a ha (n + 1) :=
   idealSmulHom_comm I a ha b hb _ _
@@ -269,9 +274,10 @@ theorem idealPowSmulHom_comm (b : RingCat.sectionsSubring
 /-- **The commuting family `n ↦ IⁿF/Iⁿ⁺¹F`** with the multiplications by global functions
 `a₁, …, a_r` of `I`. -/
 def idealPowGradedFamily {r : ℕ}
-    (a : Fin r → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-    (ha : ∀ i (W : SmallEtale B S hS X.1), (a i).1 (op W) ∈ I.obj (op W)) :
-    Stacks.CommutingFamily (Modules.{u, u} B S hS X.1 X.2) r where
+    (a : Fin r →
+        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (ha : ∀ i (W : SmallEtale B S hS X.obj), (a i).val (op W) ∈ I.obj (op W)) :
+    Stacks.CommutingFamily (Modules.{u, u} B S hS X.obj X.property) r where
   obj := idealPowGradedPiece I F
   act i := idealPowGradedSmul I F (a i) (ha i)
   comm i j n := by
@@ -284,12 +290,14 @@ def idealPowGradedFamily {r : ℕ}
 /-- **The graded pieces are generated in degree `0`** when the `aᵢ` generate `I` on the affine
 étale charts. -/
 theorem generatedFrom_idealPowGradedFamily {r : ℕ}
-    (a : Fin r → RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj)
-    (ha : ∀ i (W : SmallEtale B S hS X.1), (a i).1 (op W) ∈ I.obj (op W))
-    (hgen : ∀ A : SmallEtale B S hS X.1,
-      IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj A) →
-      ∀ b ∈ I.obj (op A), ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).obj.obj
-        (op A), b = ∑ i, c i * (a i).1 (op A)) :
+    (a : Fin r →
+        RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj)
+    (ha : ∀ i (W : SmallEtale B S hS X.obj), (a i).val (op W) ∈ I.obj (op W))
+    (hgen : ∀ A : SmallEtale B S hS X.obj,
+      IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj A) →
+      ∀ b ∈ I.obj (op A),
+          ∃ c : Fin r → (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).obj.obj
+        (op A), b = ∑ i, c i * (a i).val (op A)) :
     (idealPowGradedFamily I F a ha).GeneratedFrom 0 := by
   intro n _ Q g hg
   have h0 : idealPowGradedπ I F (n + 1) ≫ g = 0 := by

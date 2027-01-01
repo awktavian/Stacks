@@ -54,7 +54,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 /-- The chart of the small étale site of `X` attached to a member `i` of a family of algebraic
 spaces étale over `X` together with a chart of that member: the chart postcomposed with
 `f i`. -/
-def memberChart (p : Σ i : I, SmallEtale B S hS (Yi i).1) : SmallEtale B S hS X.1 :=
+def memberChart (p : Σ i : I, SmallEtale B S hS (Yi i).obj) : SmallEtale B S hS X.obj :=
   (smallEtalePostcomp B S hS (f p.1) (hf p.1)).obj p.2
 
 /-- **The charts of the members of an étale covering cover the final object of the small étale
@@ -62,24 +62,25 @@ site of `X`.**  Every chart of `X` is refined by charts of the members, so every
 whose source lies in the refining family — a fortiori the sieve of objects of the family — is
 covering. -/
 theorem coversTop_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom)) :
-    (SmallEtale.topology B S hS X.1).CoversTop
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom)) :
+    (SmallEtale.topology B S hS X.obj).CoversTop
       (memberChart B S hS Yi f hcov.etale) := by
   intro W
   obtain ⟨V, q, hcover⟩ := exists_refinement_of_isEtaleCovering B S hS Yi f hcov W
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ hcover
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ hcover
   rintro Z r ⟨_, b, _, ⟨i⟩, rfl⟩
   exact ⟨⟨i, V i⟩, ⟨b⟩⟩
 
 /-- **The charts of the members of a Zariski covering cover the final object of the small étale
 site of `X`**, a Zariski covering being an étale covering by Stacks 0DF1. -/
 theorem coversTop_of_isZariskiCovering
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
-    (SmallEtale.topology B S hS X.1).CoversTop
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
+    (SmallEtale.topology B S hS X.obj).CoversTop
       (memberChart B S hS Yi f
-        (isEtaleCovering_of_isZariskiCovering B S hS X.2 (fun i => (Yi i).2) hcov).etale) :=
+        (isEtaleCovering_of_isZariskiCovering B S hS X.property (fun i => (Yi i).property)
+            hcov).etale) :=
   coversTop_of_isEtaleCovering B S hS Yi f
-    (isEtaleCovering_of_isZariskiCovering B S hS X.2 (fun i => (Yi i).2) hcov)
+    (isEtaleCovering_of_isZariskiCovering B S hS X.property (fun i => (Yi i).property) hcov)
 
 end AlgebraicGeometry.Space
 

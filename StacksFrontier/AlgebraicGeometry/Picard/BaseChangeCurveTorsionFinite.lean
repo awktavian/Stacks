@@ -40,7 +40,7 @@ theorem finite_torsionBy_ofScheme_of_isCurve {k : Type u} [Field k] [IsAlgClosed
   have h := Stacks.EtaleCohomology.finite_nsmul_torsion_of_addEquiv
     (Stacks.GluePicard.picardModelAddEquiv Y.toRingedSpace) (finite_schemePicard_torsion q hn)
   refine Finite.of_injective (fun c : Submodule.torsionBy ℤ (ofScheme Y) (n : ℤ) =>
-    (⟨c.1, by rw [← natCast_zsmul]; exact c.2⟩ : {c : ofScheme Y // n • c = 0})) ?_
+    (⟨c.val, by rw [← natCast_zsmul]; exact c.property⟩ : {c : ofScheme Y // n • c = 0})) ?_
   intro c c' hc
   exact Subtype.ext (congrArg Subtype.val hc)
 

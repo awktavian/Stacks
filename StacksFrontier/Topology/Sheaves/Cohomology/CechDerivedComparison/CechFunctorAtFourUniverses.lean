@@ -114,14 +114,14 @@ abbrev cechDeltaFunctor :
     DeltaFunctor (PresheafOfModules.{max u r v w} O.obj)
       (ModuleCat.{max u r v w} (O.obj.obj (op 𝒰.U))) :=
   (CechCohomologyDelta.presheafCechCohomologyDeltaFunctor.{u, r, max u r v w, w}
-    O.obj 𝒰.U 𝒰.obj 𝒰.le).1
+    O.obj 𝒰.U 𝒰.obj 𝒰.le).val
 
 /-- The degree-`p` component of the Čech δ-functor of [Stacks, Tag 01EK] is degree-`p` Čech
 cohomology of the covering. -/
 theorem cechDeltaFunctor_functor (p : ℕ) :
     (cechDeltaFunctor.{u, r, v, w} O 𝒰).functor p = cechCohomologyFunctor.{u, r, v, w} O 𝒰 p :=
   (CechCohomologyDelta.presheafCechCohomologyDeltaFunctor.{u, r, max u r v w, w}
-    O.obj 𝒰.U 𝒰.obj 𝒰.le).2 p
+    O.obj 𝒰.U 𝒰.obj 𝒰.le).property p
 
 /-- With all four universes equal, the Čech cohomology functor of this file is, on the nose, the
 one of `Stacks.Cohomology.CechComparison`, over which the derived-functor

@@ -156,7 +156,7 @@ theorem isInvertible_dualizingSheafOverField_of_isAtWorstNodal {X : CurveFamily 
     (hsq : IsPullback q (yoneda.map v) X.toBase.hom (yonedaEquiv.symm p.value))
     [IsProper ((𝒯).map v)] [Nonempty ((𝒯).obj V)] :
     AlgebraicGeometry.SheafOfModules.IsInvertible ((𝒯).obj V).presheaf
-        ((𝒯).obj V).ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField ((𝒯).map v)) ∧
+        ((𝒯).obj V).ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField ((𝒯).map v)) ∧
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         (Stacks.Duality.dualizingSheafOverField ((𝒯).map v)) 1 := by
   obtain ⟨-, hequi, hdim, -⟩ := fibre_nodal_of_isAtWorstNodal hX hsq

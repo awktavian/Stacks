@@ -74,7 +74,7 @@ where the section takes a prescribed value. -/
 public theorem genericPoint_mem_image_of_universallyOpen {X Y : Scheme.{u}} (f : Y ⟶ X)
     [UniversallyOpen f] [IrreducibleSpace X] (W : Y.Opens) (hW : (W : Set Y).Nonempty) :
     genericPoint X ∈ f.base '' (W : Set Y) := by
-  refine ((genericPoint_spec X).mem_open_set_iff (f.isOpenMap _ W.2)).2 ?_
+  refine ((genericPoint_spec X).mem_open_set_iff (f.isOpenMap _ W.is_open')).2 ?_
   obtain ⟨y, hy⟩ := hW
   exact ⟨f.base y, Set.mem_univ _, y, hy, rfl⟩
 

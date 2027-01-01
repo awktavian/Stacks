@@ -98,11 +98,12 @@ abbrev mk (𝒳 : BasedCategory.{v₂, u₂} 𝒮) (h : 𝒳.p.IsFibered) : CatF
   ⟨𝒳, h⟩
 
 /-- The category over `𝒮` underlying an object of the 2-category of fibred categories over `𝒮`. -/
-abbrev val (𝒳 : CatFibered.{v₁, v₂, u₁, u₂} 𝒮) : BasedCategory.{v₂, u₂} 𝒮 := 𝒳.1
+abbrev val (𝒳 : CatFibered.{v₁, v₂, u₁, u₂} 𝒮) : BasedCategory.{v₂, u₂} 𝒮 := 𝒳.toBasedCategory
 
 /-- The structure functor of an object of the 2-category of fibred categories over `𝒮` is a
 fibred category. -/
-instance isFibered (𝒳 : CatFibered.{v₁, v₂, u₁, u₂} 𝒮) : 𝒳.val.p.IsFibered := 𝒳.2
+instance isFibered (𝒳 : CatFibered.{v₁, v₂, u₁, u₂}
+    𝒮) : 𝒳.val.p.IsFibered := 𝒳.toBasedCategory_isFibered
 
 /-- A 1-morphism of the 2-category of fibred categories over `𝒮`: a functor over `𝒮` preserving
 strongly cartesian morphisms. -/
@@ -119,7 +120,8 @@ identity 1-morphism is the identity functor. -/
 instance categoryStruct : CategoryStruct (CatFibered.{v₁, v₂, u₁, u₂} 𝒮) where
   Hom 𝒳 𝒴 := Hom 𝒳 𝒴
   id 𝒳 := ⟨BasedFunctor.id 𝒳.val, BasedFunctor.preservesStronglyCartesian_id⟩
-  comp u v := ⟨BasedFunctor.comp u.hom v.hom, u.2.comp v.2⟩
+  comp u v := ⟨BasedFunctor.comp u.hom v.hom,
+      u.preservesStronglyCartesian.comp v.preservesStronglyCartesian⟩
 
 /-- Extensionality for 1-morphisms: a 1-morphism is determined by its underlying functor over
 `𝒮`. -/

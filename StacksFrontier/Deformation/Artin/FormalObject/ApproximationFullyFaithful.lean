@@ -66,8 +66,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 category over the big fppf site written through its structure functor. -/
 abbrev IsAlgebraicSpaceIsom (p : F ⥤ BigFppfOver B S hS) [p.IsFibered] : Prop :=
   ∀ (U : BigFppfOver B S hS) (x y : p.Fiber U),
-    ∃ Fsp : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 Fsp ∧
+    ∃ Fsp : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property Fsp ∧
         Nonempty (Fsp ⋙ uliftFunctor.{w, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙ p.isomPresheaf x y) ⋙ uliftFunctor.{u, w})
 
@@ -97,7 +97,7 @@ from a unique morphism `x ⟶ y` over the identity. -/
 theorem existsUnique_hom_of_isApproximationFunctor [p.IsFibered] (hp : p.IsFiberedInGroupoids)
     (hI : IsAlgebraicSpaceIsom p)
     {G : CompleteLocalObjects B S hS p ⥤ FormalObject B S hS p}
-    (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.1)
+    (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.obj)
     (hb : ∀ x, (G.obj x).base = chosenBase B S hS p x.obj)
     (htrans : ∀ x n, (G.obj x).transition n ≫ r x (n + 1) = r x n)
     (hι : ∀ x n,
@@ -107,13 +107,13 @@ theorem existsUnique_hom_of_isApproximationFunctor [p.IsFibered] (hp : p.IsFiber
         adicThickeningι (G.obj x).base.R
           (maximalIdeal (G.obj x).base.R) n ≫
           eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb x)))
-    (x : CompleteLocalObjects B S hS p) {y : F} (hy : p.obj y = p.obj x.obj.1)
+    (x : CompleteLocalObjects B S hS p) {y : F} (hy : p.obj y = p.obj x.obj.obj)
     (m : ∀ n, (G.obj x).level n ⟶ y) [∀ n, p.IsHomLift (p.map (r x n)) (m n)]
     (hm : ∀ n, (G.obj x).transition n ≫ m (n + 1) = m n) :
-    ∃! φ : x.obj.1 ⟶ y, p.IsHomLift (𝟙 (p.obj x.obj.1)) φ ∧ ∀ n, r x n ≫ φ = m n := by
+    ∃! φ : x.obj.obj ⟶ y, p.IsHomLift (𝟙 (p.obj x.obj.obj)) φ ∧ ∀ n, r x n ≫ φ = m n := by
   let A := (G.obj x).base
   have hR : IsNoetherianCompleteLocalRing A.R := ⟨A.noetherian, inferInstance, A.complete⟩
-  have hT : (BigFppfOver.toScheme B S hS).obj (p.obj x.obj.1) = Spec (.of A.R) :=
+  have hT : (BigFppfOver.toScheme B S hS).obj (p.obj x.obj.obj) = Spec (.of A.R) :=
     (congrArg (BigFppfOver.toScheme B S hS).obj (chosenBase_eq B S hS p x.obj)).trans
       (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb x).symm)
   have hW : ∀ n, (BigFppfOver.toScheme B S hS).obj (p.obj ((G.obj x).level n)) =
@@ -127,7 +127,7 @@ theorem existsUnique_hom_of_isApproximationFunctor [p.IsFibered] (hp : p.IsFiber
     toScheme_map_eq_adicThickeningι (hb x) (chosenContains B S hS p x.obj)
       (G.obj x).contains n (chosenBase_eq B S hS p x.obj) ((G.obj x).level_eq n)
       (p.map (r x n)) (hι x n)
-  exact Stack.existsUnique_hom_of_compatible_truncations p hp (p.obj x.obj.1) ⟨x.obj.1, rfl⟩
+  exact Stack.existsUnique_hom_of_compatible_truncations p hp (p.obj x.obj.obj) ⟨x.obj.obj, rfl⟩
     ⟨y, hy⟩ (hI _ _ _) hR (fun n => maximalIdeal A.R ^ (n + 1))
     (fun n => Ideal.pow_le_self n.succ_ne_zero) (fun n => Ideal.pow_le_pow_right (Nat.le_succ _))
     (fun n => ⟨n + 1, le_rfl⟩) (fun k => ⟨k, Ideal.pow_le_pow_right (Nat.le_succ k)⟩) eT
@@ -195,7 +195,7 @@ the functor fully faithful, which is
 `Deformation.Artin.faithful_of_isApproximationFunctor_of_hasUniqueExtensions` and
 `Deformation.Artin.full_of_isApproximationFunctor_of_hasUniqueExtensions`. -/
 def HasUniqueExtensions (G : CompleteLocalObjects B S hS p ⥤ FormalObject B S hS p) : Prop :=
-  ∀ (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.1)
+  ∀ (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.obj)
     (hb : ∀ x, (G.obj x).base = chosenBase B S hS p x.obj),
     (∀ x n, (G.obj x).transition n ≫ r x (n + 1) = r x n) →
     (∀ x n,
@@ -205,10 +205,10 @@ def HasUniqueExtensions (G : CompleteLocalObjects B S hS p ⥤ FormalObject B S 
         adicThickeningι (G.obj x).base.R
           (maximalIdeal (G.obj x).base.R) n ≫
           eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb x))) →
-    ∀ (x : CompleteLocalObjects B S hS p) {y : F} (_ : p.obj y = p.obj x.obj.1)
+    ∀ (x : CompleteLocalObjects B S hS p) {y : F} (_ : p.obj y = p.obj x.obj.obj)
       (m : ∀ n, (G.obj x).level n ⟶ y), (∀ n, p.IsHomLift (p.map (r x n)) (m n)) →
       (∀ n, (G.obj x).transition n ≫ m (n + 1) = m n) →
-      ∃! φ : x.obj.1 ⟶ y, p.IsHomLift (𝟙 (p.obj x.obj.1)) φ ∧ ∀ n, r x n ≫ φ = m n
+      ∃! φ : x.obj.obj ⟶ y, p.IsHomLift (𝟙 (p.obj x.obj.obj)) φ ∧ ∀ n, r x n ≫ φ = m n
 
 /-- The isomorphism presheaves of `p` being algebraic spaces, every approximation functor of `p`
 has unique extensions. -/
@@ -228,35 +228,36 @@ theorem faithful_of_isApproximationFunctor_of_hasUniqueExtensions [p.IsFibered]
   obtain ⟨r, hb, -, htrans, hnat, hι⟩ := hG
   constructor
   intro x y f g hfg
-  have hrfg : ∀ n, r x n ≫ f.1.1 = r x n ≫ g.1.1 := fun n => by
+  have hrfg : ∀ n, r x n ≫ f.hom.hom = r x n ≫ g.hom.hom := fun n => by
     rw [← hnat x y f n, ← hnat x y g n, hfg]
-  have hpfg : p.map f.1.1 = p.map g.1.1 := by
+  have hpfg : p.map f.hom.hom = p.map g.hom.hom := by
     have key : ∀ n, (eqToHom ((G.obj x).level_eq n).symm ≫ p.map (r x n) ≫
         eqToHom (chosenBase_eq B S hS p x.obj)) ≫
-          (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map f.1.1) =
+          (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map f.hom.hom) =
         (eqToHom ((G.obj x).level_eq n).symm ≫ p.map (r x n) ≫
           eqToHom (chosenBase_eq B S hS p x.obj)) ≫
-          (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map g.1.1) := by
+          (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map g.hom.hom) := by
       intro n
       simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
       rw [← p.map_comp, ← p.map_comp, hrfg n]
     exact (cancel_epi (eqToHom _)).1
       (toScheme_restriction B S hS p (G := G) (r := r) (hb := hb) hι x _ _ key)
-  have hg : p.IsHomLift (p.map f.1.1) g.1.1 := by
+  have hg : p.IsHomLift (p.map f.hom.hom) g.hom.hom := by
     rw [hpfg]
     infer_instance
-  let φ := hp.fill (f := p.map f.1.1) (g := 𝟙 _) (f' := p.map f.1.1) (by simp) f.1.1 g.1.1
+  let φ := hp.fill (f := p.map f.hom.hom) (g := 𝟙 _) (f' :=
+      p.map f.hom.hom) (by simp) f.hom.hom g.hom.hom
   have hφ : p.IsHomLift (𝟙 _) φ := hp.fill_isHomLift _ _ _
-  have hφc : φ ≫ f.1.1 = g.1.1 := hp.fill_fac _ _ _
+  have hφc : φ ≫ f.hom.hom = g.hom.hom := hp.fill_fac _ _ _
   obtain ⟨_, -, huniq⟩ := hU r hb htrans hι x rfl (fun n => r x n) (fun _ => inferInstance)
     (htrans x)
   have h1 := huniq (𝟙 _) ⟨inferInstance, fun n => Category.comp_id _⟩
   have h2 := huniq φ ⟨hφ, fun n => by
-    refine hp.hom_ext (f := p.map f.1.1) (p.map (r x n)) f.1.1 ?_
+    refine hp.hom_ext (f := p.map f.hom.hom) (p.map (r x n)) f.hom.hom ?_
     rw [Category.assoc, hφc, hrfg n]⟩
   refine (wideSubcategoryInclusion (localBaseMaps B S hS p)).map_injective ?_
   refine ObjectProperty.hom_ext (P := IsCompleteLocalObject B S hS p) ?_
-  change f.1.1 = g.1.1
+  change f.hom.hom = g.hom.hom
   rw [← hφc, h2, ← h1, Category.id_comp]
 
 /-- **Faithfulness of the approximation functor** (Stacks 07X8, Case III), for a category
@@ -323,7 +324,7 @@ approximation functor lies over a morphism `b` of the bases of `x` and `y`, comp
 restriction maps, such that every morphism `x ⟶ y` over `b` preserves the closed points. -/
 private lemma exists_base_hom_of_formalObject_hom
     {G : CompleteLocalObjects B S hS p ⥤ FormalObject B S hS p}
-    (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.1)
+    (r : ∀ (x : CompleteLocalObjects B S hS p) (n : ℕ), (G.obj x).level n ⟶ x.obj.obj)
     (hb : ∀ x, (G.obj x).base = chosenBase B S hS p x.obj)
     (hι : ∀ x n,
       (BigFppfOver.toScheme B S hS).map
@@ -333,9 +334,9 @@ private lemma exists_base_hom_of_formalObject_hom
           (maximalIdeal (G.obj x).base.R) n ≫
           eqToHom (congrArg (fun A : FormalBase S ↦ Spec (.of A.R)) (hb x)))
     {x y : CompleteLocalObjects B S hS p} (Φ : G.obj x ⟶ G.obj y) :
-    ∃ b : p.obj x.obj.1 ⟶ p.obj y.obj.1,
+    ∃ b : p.obj x.obj.obj ⟶ p.obj y.obj.obj,
       (∀ n, p.map (r x n) ≫ b = p.map (Φ.app n) ≫ p.map (r y n)) ∧
-        ∀ f : x.obj ⟶ y.obj, p.map f.1 = b → localBaseMaps B S hS p f := by
+        ∀ f : x.obj ⟶ y.obj, p.map f.hom = b → localBaseMaps B S hS p f := by
   obtain ⟨ab, hab⟩ := exists_baseOver_hom_toScheme_map_eq Φ (hb x) (hb y)
   have hψ : ∀ n, (BigFppfOver.toScheme B S hS).map
         (eqToHom ((G.obj x).level_eq n).symm ≫ p.map (Φ.app n) ≫
@@ -367,7 +368,7 @@ private lemma exists_base_hom_of_formalObject_hom
         z ≫ eqToHom (chosenBase_eq B S hS p y.obj).symm) (hρab n)
   have hbm : baseMap B S hS p f = (BigFppfOver.toScheme B S hS).map ab := by
     change (BigFppfOver.toScheme B S hS).map
-      (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map f.1 ≫
+      (eqToHom (chosenBase_eq B S hS p x.obj).symm ≫ p.map f.hom ≫
         eqToHom (chosenBase_eq B S hS p y.obj)) = _
     rw [hf]
     simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
@@ -396,8 +397,8 @@ theorem full_of_isApproximationFunctor_of_hasUniqueExtensions [p.IsFibered]
   constructor
   intro x y Φ
   obtain ⟨b, hcompat, hloc⟩ := exists_base_hom_of_formalObject_hom r hb hι Φ
-  obtain ⟨y', c, hc⟩ := hp.exists_lift' b y.obj.1 rfl
-  have hy' : p.obj y' = p.obj x.obj.1 := IsHomLift.domain_eq p b c
+  obtain ⟨y', c, hc⟩ := hp.exists_lift' b y.obj.obj rfl
+  have hy' : p.obj y' = p.obj x.obj.obj := IsHomLift.domain_eq p b c
   have hlift : ∀ n, p.IsHomLift (p.map (r x n) ≫ b) (Φ.app n ≫ r y n) := fun n => by
     rw [hcompat n, ← p.map_comp]
     infer_instance
@@ -446,9 +447,9 @@ theorem fullyFaithful_approximationFunctor_of_isAlgebraicSpaceIsomPresheaf
       (approximationFunctor B S hS 𝒳.val.p 𝒳.isFiberedInGroupoids).Faithful := by
   have : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   exact ⟨full_of_isApproximationFunctor_of_isAlgebraicSpaceIsom 𝒳.isFiberedInGroupoids h𝒳
-      (approximationFunctorData B S hS _ _).2,
+      (approximationFunctorData B S hS _ _).property,
     faithful_of_isApproximationFunctor_of_isAlgebraicSpaceIsom 𝒳.isFiberedInGroupoids h𝒳
-      (approximationFunctorData B S hS _ _).2⟩
+      (approximationFunctorData B S hS _ _).property⟩
 
 /-- **Stacks 07X8, full faithfulness, for an algebraic stack**: the approximation functor of
 Stacks 07X6 of an algebraic stack over `S` is fully faithful. -/

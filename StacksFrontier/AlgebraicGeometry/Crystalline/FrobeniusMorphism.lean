@@ -108,10 +108,10 @@ quasi-coherent, hence an `AlgebraicGeometry.Scheme.IdealSheafData`, for which th
 `AlgebraicGeometry.Scheme.IdealSheafData.map_ideal` applied to `V ≤ ⊤`. -/
 theorem map_ideal_top (X : DividedPowerScheme.{u}) [IsAffine X.scheme]
     (V : X.scheme.affineOpens) :
-    Ideal.map (X.scheme.presheaf.map (homOfLE (show V.1 ≤ ⊤ from le_top)).op).hom
-        (X.ideal.obj (op ⊤)) = X.ideal.obj (op V.1) := by
+    Ideal.map (X.scheme.presheaf.map (homOfLE (show V.val ≤ ⊤ from le_top)).op).hom
+        (X.ideal.obj (op ⊤)) = X.ideal.obj (op V.val) := by
   have h := (Stacks.Divisors.idealSheafDataOfSubmodule X.ideal).map_ideal
-    (U := V) (V := ⟨⊤, isAffineOpen_top X.scheme⟩) (show V.1 ≤ ⊤ from le_top)
+    (U := V) (V := ⟨⊤, isAffineOpen_top X.scheme⟩) (show V.val ≤ ⊤ from le_top)
   rw [Stacks.Divisors.ideal_idealSheafDataOfSubmodule,
     Stacks.Divisors.ideal_idealSheafDataOfSubmodule] at h
   exact h
@@ -137,25 +137,24 @@ theorem specSigmaScheme_appTop :
   refine (cancel_mono T.global.S.scheme.isoSpec.inv).1 ?_
   rw [h, specSigmaScheme]
   simp only [Iso.inv_hom_id_assoc]
-  rfl
 
 /-- Over an affine open of the base, `Spec(σ)` preserves the divided power ideal and commutes
 with the divided powers: the ideal over an affine open is the image of the ideal of global
 sections, so the assertion descends from the one over `Γ(S, ⊤)`, which is the hypothesis that `σ`
 is a divided power endomorphism. -/
 theorem specSigmaScheme_isDPMorphism_affine (V : T.global.S.scheme.affineOpens) :
-    DividedPowers.IsDPMorphism (T.global.S.dividedPowers.dividedPowers (op V.1))
-      (T.global.S.dividedPowers.dividedPowers (op (T.specSigmaScheme ⁻¹ᵁ V.1)))
-      (T.specSigmaScheme.app V.1).hom := by
+    DividedPowers.IsDPMorphism (T.global.S.dividedPowers.dividedPowers (op V.val))
+      (T.global.S.dividedPowers.dividedPowers (op (T.specSigmaScheme ⁻¹ᵁ V.val)))
+      (T.specSigmaScheme.app V.val).hom := by
   apply DividedPowers.IsDPMorphism.of_comp
-    (f := (T.global.S.scheme.presheaf.map (homOfLE (show V.1 ≤ ⊤ from le_top)).op).hom)
+    (f := (T.global.S.scheme.presheaf.map (homOfLE (show V.val ≤ ⊤ from le_top)).op).hom)
   · exact (DividedPowerScheme.map_ideal_top T.global.S V).symm
-  · exact T.global.S.dividedPowers.naturality (homOfLE (show V.1 ≤ ⊤ from le_top)).op
+  · exact T.global.S.dividedPowers.naturality (homOfLE (show V.val ≤ ⊤ from le_top)).op
   · refine isDPMorphism_of_eq (congrArg CommRingCat.Hom.hom
-      (T.specSigmaScheme.naturality (homOfLE (show V.1 ≤ ⊤ from le_top)).op)).symm ?_
+      (T.specSigmaScheme.naturality (homOfLE (show V.val ≤ ⊤ from le_top)).op)).symm ?_
     refine DividedPowers.IsDPMorphism.comp _
       (T.global.S.dividedPowers.naturality
-        (homOfLE (show T.specSigmaScheme ⁻¹ᵁ V.1 ≤ ⊤ from le_top)).op) ?_
+        (homOfLE (show T.specSigmaScheme ⁻¹ᵁ V.val ≤ ⊤ from le_top)).op) ?_
     exact isDPMorphism_of_eq
       (congrArg CommRingCat.Hom.hom T.specSigmaScheme_appTop).symm T.sigma.isDPMorphism
 
@@ -175,7 +174,7 @@ theorem specSigmaScheme_isDPMorphism (U : T.global.S.scheme.Opens) :
         f.app V (T.global.S.scheme.presheaf.map (homOfLE h).op a) :=
     (ConcreteCategory.congr_hom (f.naturality (homOfLE h).op) a).symm
   have local_affine (z : T.global.S.scheme) (hz : z ∈ f ⁻¹ᵁ U) :
-      ∃ V : T.global.S.scheme.affineOpens, V.1 ≤ U ∧ z ∈ f ⁻¹ᵁ V.1 := by
+      ∃ V : T.global.S.scheme.affineOpens, V.val ≤ U ∧ z ∈ f ⁻¹ᵁ V.val := by
     obtain ⟨V, hV, hzV, hVU⟩ := Opens.isBasis_iff_nbhd.mp
       T.global.S.scheme.isBasis_affineOpens (show f.base z ∈ U from hz)
     exact ⟨⟨V, hV⟩, hVU, hzV⟩
@@ -184,9 +183,9 @@ theorem specSigmaScheme_isDPMorphism (U : T.global.S.scheme.Opens) :
     apply I.isSheaf
     intro z hz
     obtain ⟨V, hVU, hzV⟩ := local_affine z hz
-    refine ⟨f ⁻¹ᵁ V.1, homOfLE (f.preimage_mono hVU), ?_, hzV⟩
+    refine ⟨f ⁻¹ᵁ V.val, homOfLE (f.preimage_mono hVU), ?_, hzV⟩
     change T.global.S.scheme.presheaf.map (homOfLE (f.preimage_mono hVU)).op (f.app U a) ∈
-      I.obj (op (f ⁻¹ᵁ V.1))
+      I.obj (op (f ⁻¹ᵁ V.val))
     rw [app_res hVU a]
     exact (T.specSigmaScheme_isDPMorphism_affine V).ideal_comp
       (Ideal.mem_map_of_mem _ (I.map_mem (homOfLE hVU).op ha))
@@ -195,28 +194,28 @@ theorem specSigmaScheme_isDPMorphism (U : T.global.S.scheme.Opens) :
   apply TopCat.Presheaf.IsSheaf.section_ext T.global.S.scheme.sheaf.property
   intro z hz
   obtain ⟨V, hVU, hzV⟩ := local_affine z hz
-  refine ⟨f ⁻¹ᵁ V.1, f.preimage_mono hVU, hzV, ?_⟩
+  refine ⟨f ⁻¹ᵁ V.val, f.preimage_mono hVU, hzV, ?_⟩
   have e₁ : T.global.S.scheme.presheaf.map (homOfLE (f.preimage_mono hVU)).op
         ((gamma.dividedPowers (op (f ⁻¹ᵁ U))).dpow n (f.app U a)) =
-      (gamma.dividedPowers (op (f ⁻¹ᵁ V.1))).dpow n
+      (gamma.dividedPowers (op (f ⁻¹ᵁ V.val))).dpow n
         (T.global.S.scheme.presheaf.map (homOfLE (f.preimage_mono hVU)).op (f.app U a)) :=
     ((gamma.naturality (homOfLE (f.preimage_mono hVU)).op).dpow_comp _ (app_mem a ha)).symm
-  have e₂ : (gamma.dividedPowers (op (f ⁻¹ᵁ V.1))).dpow n
+  have e₂ : (gamma.dividedPowers (op (f ⁻¹ᵁ V.val))).dpow n
         (T.global.S.scheme.presheaf.map (homOfLE (f.preimage_mono hVU)).op (f.app U a)) =
-      (gamma.dividedPowers (op (f ⁻¹ᵁ V.1))).dpow n
-        (f.app V.1 (T.global.S.scheme.presheaf.map (homOfLE hVU).op a)) :=
+      (gamma.dividedPowers (op (f ⁻¹ᵁ V.val))).dpow n
+        (f.app V.val (T.global.S.scheme.presheaf.map (homOfLE hVU).op a)) :=
     congrArg _ (app_res hVU a)
-  have e₃ : (gamma.dividedPowers (op (f ⁻¹ᵁ V.1))).dpow n
-        (f.app V.1 (T.global.S.scheme.presheaf.map (homOfLE hVU).op a)) =
-      f.app V.1 ((gamma.dividedPowers (op V.1)).dpow n
+  have e₃ : (gamma.dividedPowers (op (f ⁻¹ᵁ V.val))).dpow n
+        (f.app V.val (T.global.S.scheme.presheaf.map (homOfLE hVU).op a)) =
+      f.app V.val ((gamma.dividedPowers (op V.val)).dpow n
         (T.global.S.scheme.presheaf.map (homOfLE hVU).op a)) :=
     (T.specSigmaScheme_isDPMorphism_affine V).dpow_comp _ (I.map_mem (homOfLE hVU).op ha)
-  have e₄ : f.app V.1 ((gamma.dividedPowers (op V.1)).dpow n
+  have e₄ : f.app V.val ((gamma.dividedPowers (op V.val)).dpow n
         (T.global.S.scheme.presheaf.map (homOfLE hVU).op a)) =
-      f.app V.1 (T.global.S.scheme.presheaf.map (homOfLE hVU).op
+      f.app V.val (T.global.S.scheme.presheaf.map (homOfLE hVU).op
         ((gamma.dividedPowers (op U)).dpow n a)) :=
     congrArg _ ((gamma.naturality (homOfLE hVU).op).dpow_comp a ha)
-  have e₅ : f.app V.1 (T.global.S.scheme.presheaf.map (homOfLE hVU).op
+  have e₅ : f.app V.val (T.global.S.scheme.presheaf.map (homOfLE hVU).op
         ((gamma.dividedPowers (op U)).dpow n a)) =
       T.global.S.scheme.presheaf.map (homOfLE (f.preimage_mono hVU)).op
         (f.app U ((gamma.dividedPowers (op U)).dpow n a)) :=

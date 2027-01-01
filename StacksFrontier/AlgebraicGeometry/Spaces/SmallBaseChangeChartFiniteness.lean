@@ -122,18 +122,18 @@ It is the second projection of the chosen representability witness of `f`, which
 `AlgebraicGeometry.Space.smallBaseChange` is built from, so the source really is the object of
 the big fppf category underlying the chart `AlgebraicGeometry.Space.baseChangeChart`. -/
 noncomputable abbrev baseChangeChartHom (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
-    (SmallEtale.toOver B S hS X.1).obj (baseChangeChart B S hS f hrep V) ⟶
-      (SmallEtale.toOver B S hS Y.1).obj V :=
-  hrep.snd V.1.hom
+    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    (SmallEtale.toOver B S hS X.obj).obj (baseChangeChart B S hS f hrep V) ⟶
+      (SmallEtale.toOver B S hS Y.obj).obj V :=
+  hrep.snd V.obj.hom
 
 /-- The chart base change is cartesian: the square exhibiting `V ×_Y X` as the fibre product of
 the chart `V ⟶ Y` and `f`, which is the representability witness of `f` at `V`. -/
 theorem isPullback_baseChangeChartHom (f : X ⟶ Y)
-    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
-    IsPullback (hrep.fst V.1.hom) (yoneda.map (baseChangeChartHom B S hS f hrep V))
-      f.hom V.1.hom :=
-  hrep.isPullback V.1.hom
+    (hrep : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    IsPullback (hrep.fst V.obj.hom) (yoneda.map (baseChangeChartHom B S hS f hrep V))
+      f.hom V.obj.hom :=
+  hrep.isPullback V.obj.hom
 
 /-- **The chart base change of a finite morphism is a finite morphism of schemes.**  For `f`
 finite and `V` an étale scheme chart of `Y`, the projection `ψ : V ×_Y X ⟶ V` carries
@@ -144,7 +144,7 @@ change along the cartesian square; the passage to the underlying morphism of sch
 Stacks 03ZQ. -/
 theorem isFinite_baseChangeChartHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom) (hf : IsFinite B S hS f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     _root_.AlgebraicGeometry.IsFinite
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartHom B S hS f hrep V)) :=
   (presheaf_yoneda_map_iff B S hS (P := @_root_.AlgebraicGeometry.IsFinite.{u})
@@ -164,12 +164,12 @@ underlying morphism of schemes is
 `AlgebraicGeometry.Space.finitePresentation_of_isFinitePresentation_yoneda_map`. -/
 theorem finitePresentation_baseChangeChartHom (f : X ⟶ Y)
     (hrep : yoneda.relativelyRepresentable f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (V : SmallEtale B S hS Y.1) :
+    (hfp : IsFinitePresentation B S hS f.hom) (V : SmallEtale B S hS Y.obj) :
     FinitePresentation
       ((BigFppfOver.toScheme B S hS).map (baseChangeChartHom B S hS f hrep V)) :=
   finitePresentation_of_isFinitePresentation_yoneda_map B S hS _
     (IsFinitePresentation.of_isPullback B S hS
-      (isAlgebraicSpace_yoneda B S hS _) X.2 (isAlgebraicSpace_yoneda B S hS _) Y.2
+      (isAlgebraicSpace_yoneda B S hS _) X.property (isAlgebraicSpace_yoneda B S hS _) Y.property
       (isPullback_baseChangeChartHom B S hS f hrep V) hfp)
 
 end AlgebraicGeometry.Space

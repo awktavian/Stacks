@@ -267,10 +267,10 @@ theorem tensorConstComparison_naturality_left {F F' : Sh X} (f : F ⟶ F')
     Functor.whiskerLeft (const X) (Functor.whiskerRight ((curriedTensor (Sh X)).map f) (Γm X))
   dsimp only [tensorConstComparison]
   rw [Category.assoc]
-  show _ = _ ≫ wattsMap (tensorConstΓ X F) M ≫ θ.app M
+  change _ = _ ≫ wattsMap (tensorConstΓ X F) M ≫ θ.app M
   rw [wattsMap_natTrans θ M, ← comp_whiskerRight_assoc, ← comp_whiskerRight_assoc]
   congr 2
-  show (Γm X).map f ≫ (Γm X).map (tensorConstUnitIso X F').inv =
+  change (Γm X).map f ≫ (Γm X).map (tensorConstUnitIso X F').inv =
     (Γm X).map (tensorConstUnitIso X F).inv ≫ (Γm X).map (f ▷ _)
   rw [← Functor.map_comp, ← Functor.map_comp]
   exact congrArg (Γm X).map (rightUnitor_inv_naturality f)
@@ -350,7 +350,7 @@ theorem rightAcyclic_tensor_const (F : Sh X) (hF : (Γm X).rightAcyclic F)
     (hF p hp).of_iso (((Γm X).rightDerived p).mapIso (tensorConstUnitIso X F))
   refine IsZero.of_iso ?_ (asIso (wattsMap (tensorConstH X F p) M)).symm
   refine (IsZero.iff_id_eq_zero _).2 ?_
-  show 𝟙 (((tensorConstH X F p).obj (ModuleCat.of (ULift.{u + 1} ℤ) (ULift.{u + 1} ℤ))) ⊗ M) = 0
+  change 𝟙 (((tensorConstH X F p).obj (ModuleCat.of (ULift.{u + 1} ℤ) (ULift.{u + 1} ℤ))) ⊗ M) = 0
   rw [← id_whiskerRight, h0.eq_of_src (𝟙 _) 0, MonoidalPreadditive.zero_whiskerRight]
 
 end Flat
@@ -470,7 +470,9 @@ of complexes (`totalTensorIso`), and `Γ(X, I ⊗ P̲) ⟶ RΓ(X, I ⊗ P̲)` is
 `X` is quasi-compact and quasi-separated, through the commutation of étale cohomology with
 filtered colimits (Stacks 03Q5): a flat module is the filtered colimit of free modules of finite
 rank (Stacks 058G), for which `Hᵖ(X, F ⊗ M̲) = Hᵖ(X, F) ⊗ M` is additivity. -/
-@[stacks 0F0E]
+@[stacks 0F0E "abelian sheaves on `X_étale` are sheaves of `ULift ℤ`-modules, `RΓ(X, -)` is any
+right derived functor of global sections on the unbounded derived category, and the identification
+is stated as the existence of an isomorphism in `D(ℤ)`"]
 theorem nonempty_derivedSections_tensor_derivedConstantSheaf_iso
     (RΓ : DerivedCategory (Sh X) ⥤ DerivedCategory (ModuleCat.{u + 1} (ULift.{u + 1} ℤ)))
     (α : (Γm X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶

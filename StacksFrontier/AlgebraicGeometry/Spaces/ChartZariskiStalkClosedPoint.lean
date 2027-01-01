@@ -68,7 +68,7 @@ def isInitialOpenNhdsTop {X : TopCat.{v}} (x : X)
     (h : ∀ V : Opens X, x ∈ V → V = ⊤) : IsInitial (⊤ : OpenNhds x) :=
   IsInitial.ofUniqueHom (fun V => homOfLE (by
       rw [OpenNhds.le_def]
-      exact le_of_eq (h V.1 V.2).symm))
+      exact le_of_eq (h V.val V.property).symm))
     (fun _ _ => Subsingleton.elim _ _)
 
 /-- **The germ of the global sections is an isomorphism at a point whose only open
@@ -96,7 +96,7 @@ namespace TopCat.Presheaf
 /-- A point to which every point of the space specializes lies in no proper open. -/
 theorem forall_eq_top_of_specializes {X : TopCat.{v}} (x : X)
     (hx : ∀ z : X, z ⤳ x) (V : Opens X) (hV : x ∈ V) : V = ⊤ :=
-  eq_top_iff.mpr fun z _ => (hx z).mem_open V.2 hV
+  eq_top_iff.mpr fun z _ => (hx z).mem_open V.is_open' hV
 
 end TopCat.Presheaf
 

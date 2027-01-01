@@ -252,7 +252,7 @@ theorem isEmpty_toScheme_cone_pt (hF : B.cutoff ≤ #F) (s : Cone (siteDiagram F
     IsEmpty ((BigFppfOver.toScheme B _ _).obj s.pt) :=
   isEmpty_of_cone F hF (G := siteDiagram F B ⋙ BigFppfOver.toScheme B _ _)
     (Functor.whiskerLeft (stageFunctor F).op toSpec)
-    ((BigFppfOver.toScheme B _ _).mapCone s) s.pt.left.2
+    ((BigFppfOver.toScheme B _ _).mapCone s) s.pt.left.property
 
 /-- **The limit of the system in the site is the empty scheme**, as soon as `κ ≤ #F`. -/
 def isLimitEmptySiteCone (hF : B.cutoff ≤ #F) : IsLimit (emptySiteCone F B) where

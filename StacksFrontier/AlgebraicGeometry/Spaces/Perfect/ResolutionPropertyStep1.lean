@@ -163,19 +163,19 @@ space over `Spec ℤ`, so Stacks 0GV6 for a general base does not follow from th
 documentation for the five transport results that move needs and does not have. -/
 theorem isResolutionBlowupStratified_top_of_isQuasiCompactSpace_overIntegers
     (h0GV5 : ∀ X : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal,
-      IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.1 →
-      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal X.1 →
-      (irreducibleComponents (points B (⊤_ Scheme.{u}) B.contains_terminal X.1)).Finite →
-      ∃ U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal X.1,
-        IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal U.1.toFunctor ∧
-        Dense (subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.1 U.1) ∧
+      IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.obj →
+      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal X.obj →
+      (irreducibleComponents (points B (⊤_ Scheme.{u}) B.contains_terminal X.obj)).Finite →
+      ∃ U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal X.obj,
+        IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal U.val.toFunctor ∧
+        Dense (subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.obj U.val) ∧
           ∃ (X' : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal) (b : X' ⟶ X),
             IsAdmissibleBlowup B (⊤_ Scheme.{u}) B.contains_terminal U b ∧
-            HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal X'.1 X'.2)
+            HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal X'.obj X'.property)
     (X : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal)
-    (hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.1)
+    (hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.obj)
     (hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal
-      B.contains_terminal X.1) :
+      B.contains_terminal X.obj) :
     IsResolutionBlowupStratified B (⊤_ Scheme.{u}) B.contains_terminal X ⊤ := by
   obtain ⟨X₀, a, hX₀N, ha⟩ :=
     exists_isAffineHom_isNoetherian_algebraicSpaces B B.contains_terminal X hqc hqs
@@ -197,20 +197,20 @@ the tag's own; the base being `Spec ℤ` is the source's first move, which is no
 this library.  See the module documentation. -/
 theorem exists_closedFiltration_admissibleBlowups_resolutionProperty_overIntegers
     (h0GV5 : ∀ X : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal,
-      IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.1 →
-      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal X.1 →
-      (irreducibleComponents (points B (⊤_ Scheme.{u}) B.contains_terminal X.1)).Finite →
-      ∃ U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal X.1,
-        IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal U.1.toFunctor ∧
-        Dense (subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.1 U.1) ∧
+      IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.obj →
+      IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal B.contains_terminal X.obj →
+      (irreducibleComponents (points B (⊤_ Scheme.{u}) B.contains_terminal X.obj)).Finite →
+      ∃ U : OpenSubspaces B (⊤_ Scheme.{u}) B.contains_terminal X.obj,
+        IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal U.val.toFunctor ∧
+        Dense (subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.obj U.val) ∧
           ∃ (X' : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal) (b : X' ⟶ X),
             IsAdmissibleBlowup B (⊤_ Scheme.{u}) B.contains_terminal U b ∧
-            HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal X'.1 X'.2)
+            HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal X'.obj X'.property)
     (X : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal)
-    (hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.1)
+    (hqc : IsQuasiCompactSpace B (⊤_ Scheme.{u}) B.contains_terminal X.obj)
     (hqs : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) B.contains_terminal
-      B.contains_terminal X.1) :
-    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.1)
+      B.contains_terminal X.obj) :
+    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.obj)
       (hZ : ∀ i, IsClosedSubspace B (⊤_ Scheme.{u}) B.contains_terminal (Z i)),
       (∀ i, IsFinitePresentation B (⊤_ Scheme.{u}) B.contains_terminal (Z i).ι) ∧
       (∀ i, Z (i + 1) ≤ Z i) ∧
@@ -220,12 +220,12 @@ theorem exists_closedFiltration_admissibleBlowups_resolutionProperty_overInteger
           (Y : AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal)
           (f : Y ⟶ (⟨(Z i).toFunctor, (hZ i).1⟩ :
             AlgebraicSpaces B (⊤_ Scheme.{u}) B.contains_terminal)),
-        Set.range (pointsMap B (⊤_ Scheme.{u}) B.contains_terminal U.1.toFunctor
-            (U.1.ι ≫ (Z i).ι)) =
-            subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.1 (Z i) \
-              subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.1 (Z (i + 1)) ∧
+        Set.range (pointsMap B (⊤_ Scheme.{u}) B.contains_terminal U.val.toFunctor
+            (U.val.ι ≫ (Z i).ι)) =
+            subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.obj (Z i) \
+              subspacePointSet B (⊤_ Scheme.{u}) B.contains_terminal X.obj (Z (i + 1)) ∧
           IsAdmissibleBlowup B (⊤_ Scheme.{u}) B.contains_terminal U f ∧
-          HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal Y.1 Y.2 :=
+          HasResolutionProperty.{u, u} B (⊤_ Scheme.{u}) B.contains_terminal Y.obj Y.property :=
   exists_thickening_filtration_of_isResolutionBlowupStratified_top
     (isResolutionBlowupStratified_top_of_isQuasiCompactSpace_overIntegers B h0GV5 X hqc hqs)
 

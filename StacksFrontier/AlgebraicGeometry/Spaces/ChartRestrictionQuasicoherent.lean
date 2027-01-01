@@ -116,54 +116,54 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
 
 /-- The comparison functor of Stacks 04M0 is cocontinuous: a dense subsite inclusion is. -/
-instance isCocontinuous_chartLocalizationEquivalence_functor (U : SmallEtale B S hS X.1) :
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.IsCocontinuous
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
+instance isCocontinuous_chartLocalizationEquivalence_functor (U : SmallEtale B S hS X.obj) :
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.IsCocontinuous
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
   @Functor.IsDenseSubsite.instIsCocontinuous _ _ _ _ _ _ _
     (isDenseSubsite_chartLocalization_chartSpace B S hS X U)
 
 /-- The inverse of the comparison equivalence of Stacks 04M0 is cocontinuous: through the
 adjunction it provides, this is cover preservation of the comparison functor. -/
-instance isCocontinuous_chartLocalizationEquivalence_inverse (U : SmallEtale B S hS X.1) :
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.IsCocontinuous
-      ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+instance isCocontinuous_chartLocalizationEquivalence_inverse (U : SmallEtale B S hS X.obj) :
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.IsCocontinuous
+      ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
   (Adjunction.isCocontinuous_iff_coverPreserving
-      ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).symm.toAdjunction).2
+      ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).symm.toAdjunction).2
     (@Functor.IsDenseSubsite.coverPreserving _ _ _ _ _ _ _
       (isDenseSubsite_chartLocalization_chartSpace B S hS X U))
 
 /-- The inverse of the comparison equivalence of Stacks 04M0 is a dense subsite inclusion of the
 localization of the small étale site of `X` at a chart into the small étale site of the chart. -/
-instance isDenseSubsite_chartLocalizationEquivalence_inverse (U : SmallEtale B S hS X.1) :
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.IsDenseSubsite
-      ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+instance isDenseSubsite_chartLocalizationEquivalence_inverse (U : SmallEtale B S hS X.obj) :
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.IsDenseSubsite
+      ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
   @Equivalence.isDenseSubsite_inverse_of_isCocontinuous _ _
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1) _ _
-    ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) _ _
+    ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isCocontinuous_chartLocalizationEquivalence_functor B S hS X U)
     (isCocontinuous_chartLocalizationEquivalence_inverse B S hS X U)
 
 /-- The structure sheaf of the small étale site of an étale scheme chart of `X`, with
 commutativity forgotten. -/
-noncomputable abbrev chartStructureRingSheaf (U : SmallEtale B S hS X.1) :
-    Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).1) RingCat.{u} :=
+noncomputable abbrev chartStructureRingSheaf (U : SmallEtale B S hS X.obj) :
+    Sheaf (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) RingCat.{u} :=
   (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-    (chartSpace B S hS X U).1 (chartSpace B S hS X U).2).O)
+    (chartSpace B S hS X U).obj (chartSpace B S hS X U).property).O)
 
 /-- **The two structure sheaves of Stacks 04M0 agree.**  The direct image along the comparison
 functor of the restriction of `𝒪_X` to an étale scheme chart is the structure sheaf of the small
 étale site of that chart: the comparison followed by the slice projection leaves the underlying
 object of the big fppf site unchanged, and the structure sheaf is the global functions on it. -/
-theorem reindexRing_chartLocalizationEquivalence (U : SmallEtale B S hS X.1) :
+theorem reindexRing_chartLocalizationEquivalence (U : SmallEtale B S hS X.obj) :
     @Stacks.SheafOfModules.reindexRing _ _ _ _ _
-        (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-        (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+        (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+        (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
         (isContinuous_chartLocalization_chartSpace B S hS X U)
         ((structureRingSheaf B S hS X).over U) =
       chartStructureRingSheaf B S hS X U := rfl
@@ -175,12 +175,12 @@ This is the identification which Stacks 03M0 invokes as the abuse of notation of
 Equation 03LW; it is available because the two structure sheaves agree, by
 `AlgebraicGeometry.Space.reindexRing_chartLocalizationEquivalence`. -/
 noncomputable def chartSmallEtaleRestriction
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj) :
     SheafOfModules.{u} (chartStructureRingSheaf B S hS X U) :=
   (@SheafOfModules.pushforward _ _ _ _
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor
     (chartStructureRingSheaf B S hS X U)
     ((structureRingSheaf B S hS X).over U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
@@ -193,13 +193,13 @@ quasi-coherent exactly when the restriction to the slice of the small étale sit
 This is `Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff` — Stacks 03DM for clause (6)
 of Stacks 03DL — at the equivalence of ringed sites of Stacks 04M0. -/
 theorem isQuasicoherentOnSite_chartSmallEtaleRestriction_iff
-    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.1) :
+    (M : SheafOfModules.{u} (structureRingSheaf B S hS X)) (U : SmallEtale B S hS X.obj) :
     (chartSmallEtaleRestriction B S hS X M U).IsQuasicoherentOnSite ↔
       (M.over U).IsQuasicoherentOnSite :=
   @Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff _ _ _ _
-    ((SmallEtale.topology B S hS X.1).over U)
-    (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-    (SmallEtale.chartLocalizationEquivalence B S hS X.1 U)
+    ((SmallEtale.topology B S hS X.obj).over U)
+    (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+    (SmallEtale.chartLocalizationEquivalence B S hS X.obj U)
     (isContinuous_chartLocalization_chartSpace B S hS X U)
     ((structureRingSheaf B S hS X).over U)
     (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS X U)
@@ -213,7 +213,7 @@ the small étale site of the chart as a *ringed* site, by
 `AlgebraicGeometry.Space.reindexRing_chartLocalizationEquivalence`. -/
 theorem isQuasicoherentOnSite_chartSmallEtaleRestriction
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
-    (hM : M.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1) :
+    (hM : M.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.obj) :
     (chartSmallEtaleRestriction B S hS X M U).IsQuasicoherentOnSite :=
   (isQuasicoherentOnSite_chartSmallEtaleRestriction_iff B S hS X M U).2
     (Stacks.SheafOfModules.isQuasicoherent_over M hM U)

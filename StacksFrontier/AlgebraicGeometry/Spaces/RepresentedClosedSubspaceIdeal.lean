@@ -77,8 +77,8 @@ noncomputable def closedSubspaceRange {R V : BigFppfOver B S hS} (j : R ⟶ V)
 noncomputable abbrev closedSubspaceRangeSpace {R V : BigFppfOver B S hS} (j : R ⟶ V)
     (hj : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map j)) :
     AlgebraicSpaces B S hS :=
-  ⟨(closedSubspaceRange B S hS j hj).1.toFunctor,
-    (closedSubspaceRange B S hS j hj).2.1⟩
+  ⟨(closedSubspaceRange B S hS j hj).val.toFunctor,
+    (closedSubspaceRange B S hS j hj).property.1⟩
 
 /-- **The presheaf represented by `R` is the range of `yoneda.map j`.**  The comparison
 `CategoryTheory.Subfunctor.toRange` is an isomorphism because `yoneda.map j` is a

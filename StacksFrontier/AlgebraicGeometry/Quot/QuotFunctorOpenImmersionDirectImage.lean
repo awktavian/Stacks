@@ -79,6 +79,9 @@ proved here from the inverse-image presentations the situation carries.
 * [Stacks Project, Tag 09TR](https://stacks.math.columbia.edu/tag/09TR)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -115,7 +118,7 @@ structure QuotOpenImmersionSituation (B : BigFppfSite.{u}) (S : Scheme.{u})
   /-- The open immersion is a morphism over the base. -/
   comp : j ≫ structureY = structureX
   /-- The module on the ambient space. -/
-  G : Modules.{u, u} B S hS Y.1 Y.2
+  G : Modules.{u, u} B S hS Y.obj Y.property
   /-- It is quasi-coherent (Stacks 03G9). -/
   quasicoherent : G.IsQuasicoherentOnSite
   /-- The morphism is an open immersion. -/
@@ -139,7 +142,7 @@ variable (D : QuotOpenImmersionSituation B S hS)
 /-! ### The two quotient situations -/
 
 /-- The module `F = j^*G`, the restriction of `G` to the open subspace. -/
-def pullbackModule : Modules.{u, u} B S hS D.X.1 D.X.2 :=
+def pullbackModule : Modules.{u, u} B S hS D.X.obj D.X.property :=
   (modulePullback B S hS D.j).obj D.G
 
 /-- **Stacks 03GA for the open immersion of the situation**: the restriction `F = j^*G` is
@@ -243,10 +246,13 @@ def directImageProjection (ν : DirectImageInputs D) (T : SchemesOver D.base)
     (D.sourceSituation.quotientProjection T K)
 
 /-- The morphism `G_T ⟶ j_{T,*}(F_T/K)` is an epimorphism. -/
-instance epi_directImageProjection (ν : DirectImageInputs D) (T : SchemesOver D.base)
+theorem epi_directImageProjection (ν : DirectImageInputs D) (T : SchemesOver D.base)
     (K : Subobject (D.sourceSituation.baseChangeModule T)) :
     Epi (D.directImageProjection ν T K) :=
   ν.epi T K
+
+attribute [local instance]
+  AlgebraicGeometry.Space.QuotOpenImmersionSituation.epi_directImageProjection
 
 /-- **Stacks 0DP3, the direct image of a quotient.**  The quotient `G_T ⟶ j_{T,*}(F_T/K)` of
 `G_T`, recorded — as the quotients themselves are — by its kernel. -/
@@ -280,7 +286,8 @@ structure QuotDirectImageInputs (D : QuotOpenImmersionSituation B S hS) where
   /-- **Stacks 0DN9 for the situation**: the direct image along `j_T` of a module satisfying the
   four conditions of Stacks 09TR over `T` again satisfies them. -/
   pushforwardMem : ∀ (T : SchemesOver D.base)
-      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).1 (D.sourceSituation.space T).2),
+      (Q : Modules.{u, u} B S hS (D.sourceSituation.space T).obj
+          (D.sourceSituation.space T).property),
     D.sourceSituation.IsQuotModule T Q →
       D.targetSituation.IsQuotModule T
         ((modulePushforward B S hS (D.baseChangeOfMap T)).obj Q)
@@ -322,10 +329,10 @@ schemes, part (b) of the proof of Stacks 0DN9. -/
 def quotFunctorMap (I : QuotDirectImageInputs D) :
     D.sourceSituation.quotFunctor ⟶ D.targetSituation.quotFunctor where
   app T := ↾fun K ↦
-    ⟨D.directImageQuotient I.projections T.unop K.1,
-      D.directImageQuotient_mem I T.unop K.1 K.2⟩
+    ⟨D.directImageQuotient I.projections T.unop K.val,
+      D.directImageQuotient_mem I T.unop K.val K.property⟩
   naturality _ _ m := ConcreteCategory.hom_ext _ _ fun K ↦
-    Subtype.ext (I.directImageQuotient_quotientPullback m.unop K.1)
+    Subtype.ext (I.directImageQuotient_quotientPullback m.unop K.val)
 
 end QuotOpenImmersionSituation
 

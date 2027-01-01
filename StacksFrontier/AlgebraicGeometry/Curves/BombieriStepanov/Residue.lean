@@ -47,7 +47,7 @@ theorem algebraMap_functionFieldAlgebra (x : X) (c : k) :
     @algebraMap k X.functionField _ _ (functionFieldAlgebra p) c =
       algebraMap (X.presheaf.stalk x) X.functionField ((fieldToStalk p x).hom c) := by
   rw [RingHom.algebraMap_toAlgebra, RingHom.algebraMap_toAlgebra]
-  show (fieldToStalk p (genericPoint X)).hom c =
+  change (fieldToStalk p (genericPoint X)).hom c =
     ((fieldToStalk p x) ≫ X.presheaf.stalkSpecializes _).hom c
   have h : X.presheaf.germ ⊤ x trivial ≫
       X.presheaf.stalkSpecializes ((genericPoint_spec X).specializes trivial) =
@@ -89,11 +89,10 @@ theorem isResidueRational_schemeVal
   have hd0' : algebraMap (X.presheaf.stalk x) X.functionField d ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 hd0
   rw [schemeVal_apply x (mul_ne_zero hd0' hg), Scheme.ord_mul hd0' hg]
-  have h1 := one_le_ord_algebraMap hx hd0 hdm
+  have h1 := (Scheme.mem_maximalIdeal_iff_one_le_ord hd0).mp hdm
   have h2 := WithTop.coe_injective hfg
   exact WithTop.coe_lt_coe.2 (by omega)
 
-include hx in
 /-- **The Frobenius congruence at a place.** If every element of the residue field satisfies
 `c ^ Q = c`, then `y ≡ y ^ Q` modulo the maximal ideal for every `y` regular at `x`. -/
 theorem one_le_schemeVal_sub_pow (Q : ℕ)
@@ -109,7 +108,7 @@ theorem one_le_schemeVal_sub_pow (Q : ℕ)
     · simp
     · rw [schemeVal_apply x hy0] at hy
       exact_mod_cast hy
-  obtain ⟨a, rfl⟩ := exists_algebraMap_eq_of_ord_nonneg hx hord
+  obtain ⟨a, rfl⟩ := (Scheme.exists_algebraMap_eq_iff_ord_nonneg y).mpr hord
   rw [← map_pow, ← map_sub]
   rcases eq_or_ne (a - a ^ Q) 0 with h0 | h0
   · rw [h0, map_zero, AddValuation.map_zero]
@@ -117,7 +116,7 @@ theorem one_le_schemeVal_sub_pow (Q : ℕ)
   have h0' : algebraMap (X.presheaf.stalk x) X.functionField (a - a ^ Q) ≠ 0 :=
     (map_ne_zero_iff _ (IsFractionRing.injective _ _)).2 h0
   rw [schemeVal_apply x h0']
-  refine WithTop.coe_le_coe.2 (one_le_ord_algebraMap hx h0 ?_)
+  refine WithTop.coe_le_coe.2 ((Scheme.mem_maximalIdeal_iff_one_le_ord h0).mp ?_)
   rw [← IsLocalRing.residue_eq_zero_iff, map_sub, map_pow, hQ, sub_self]
 
 end Stacks.BombieriStepanov

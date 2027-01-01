@@ -75,9 +75,9 @@ theorem locallyEqual_pullbackFiberHom
   have hn : ∀ m : Comma.fiberObj p u W a ψ ⟶ Comma.fiberObj p u W b ω,
       (Comma.pullbackProj p u).map (Functor.Fiber.fiberInclusion.map m) = 𝟙 W := fun m ↦ by
     have : (Comma.pullbackProj p u).IsHomLift (𝟙 W)
-      (Functor.Fiber.fiberInclusion.map m) := m.2
+      (Functor.Fiber.fiberInclusion.map m) := m.property
     exact (IsHomLift.eq_of_isHomLift (Comma.pullbackProj p u)
-      (a := (Comma.fiberObj p u W a ψ).1) (b := (Comma.fiberObj p u W b ω).1) (𝟙 W)
+      (a := (Comma.fiberObj p u W a ψ).val) (b := (Comma.fiberObj p u W b ω).val) (𝟙 W)
       (Functor.Fiber.fiberInclusion.map m)).symm
   have hΨn : (pullbackLocalizationMap u hGG).map (Functor.Fiber.fiberInclusion.map m₁) =
       (pullbackLocalizationMap u hGG).map (Functor.Fiber.fiberInclusion.map m₂) :=
@@ -209,19 +209,19 @@ theorem localEssSurj_pullbackLocalizationMap
   set b : p'.Fiber U₁ := Functor.pullbackFiber p' (Functor.Fiber.mk (rfl : p'.obj a = _)) d
     with hbdef
   obtain ⟨y, ⟨θ⟩⟩ := hRess hd
-  set α : b.1 ⟶ a :=
-    Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk (rfl : p'.obj a = _)).2 d with hαdef
+  set α : b.val ⟶ a :=
+    Functor.IsPreFibered.pullbackMap (Functor.Fiber.mk (rfl : p'.obj a = _)).property d with hαdef
   have hαcart : p'.IsStronglyCartesian d α := inferInstance
   have hα : stronglyCartesianOver p' α :=
     Comma.stronglyCartesianOver_of_isStronglyCartesian p' hαcart
-  set θ' : G.obj y.1 ⟶ b.1 := Functor.Fiber.fiberInclusion.map θ.hom with hθdef
+  set θ' : G.obj y.val ⟶ b.val := Functor.Fiber.fiberInclusion.map θ.hom with hθdef
   have hθiso : IsIso θ' := by rw [hθdef]; infer_instance
-  have hθlift : p'.IsHomLift (𝟙 U₁) θ' := θ.hom.2
-  set χb : V₁ ⟶ u.obj (p'.obj b.1) := χ ≫ eqToHom (congrArg u.obj b.2.symm) with hχb
-  set χG : V₁ ⟶ u.obj (p'.obj (G.obj y.1)) :=
-    χ ≫ eqToHom (congrArg u.obj ((Functor.fiberFunctorOfCompEq hGG.comp_eq U₁).obj y).2.symm)
+  have hθlift : p'.IsHomLift (𝟙 U₁) θ' := θ.hom.property
+  set χb : V₁ ⟶ u.obj (p'.obj b.val) := χ ≫ eqToHom (congrArg u.obj b.property.symm) with hχb
+  set χG : V₁ ⟶ u.obj (p'.obj (G.obj y.val)) :=
+    χ ≫ eqToHom (congrArg u.obj ((Functor.fiberFunctorOfCompEq hGG.comp_eq U₁).obj y).property.symm)
     with hχG
-  set χy : V₁ ⟶ u.obj (p.obj y.1) := χ ≫ eqToHom (congrArg u.obj y.2.symm) with hχy
+  set χy : V₁ ⟶ u.obj (p.obj y.val) := χ ≫ eqToHom (congrArg u.obj y.property.symm) with hχy
   have hE1 : β ≫ ψ = χb ≫ (p' ⋙ u).map α := by
     rw [hχb, Category.assoc, show (p' ⋙ u).map α = u.map (p'.map α) from rfl,
       IsHomLift.fac' p' d α]
@@ -233,9 +233,9 @@ theorem localEssSurj_pullbackLocalizationMap
     rw [hχb, hχG, Category.assoc, show (p' ⋙ u).map θ' = u.map (p'.map θ') from rfl,
       IsHomLift.fac' p' (𝟙 U₁) θ']
     simp [eqToHom_map]
-  have hE3 : χy ≫ eqToHom (comp_obj_eq u p p' hGG.comp_eq y.1) = χG := by
+  have hE3 : χy ≫ eqToHom (comp_obj_eq u p p' hGG.comp_eq y.val) = χG := by
     rw [hχy, hχG, Category.assoc, eqToHom_trans]
-  refine ⟨Comma.fiberObj p u V₁ y.1 χy, ⟨?_⟩⟩
+  refine ⟨Comma.fiberObj p u V₁ y.val χy, ⟨?_⟩⟩
   rw [fiberFunctorOfCompEq_obj_fiberObj u p p' hGG, hE3]
   refine ?_ ≪≫ (Comma.pullbackFiberObjIso p' u hu V₀ a ψ β).symm
   rw [hE1]

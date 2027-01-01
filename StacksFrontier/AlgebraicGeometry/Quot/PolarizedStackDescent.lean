@@ -127,19 +127,20 @@ image under the Yoneda embedding. -/
 theorem PolarizedFamily.isPullback_of_forgetPolarization_hom {x : PolarizedFamily B}
     {y : CartesianProperFlatSpaces B integerBase B.contains_integerBase}
     (φ : (forgetPolarization B).obj x ⟶ y) {Z : BigFppfOver B integerBase B.contains_integerBase}
-    (e : yoneda.obj Z ≅ y.obj.obj.left.1) :
+    (e : yoneda.obj Z ≅ y.obj.obj.left.obj) :
     IsPullback
       ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map
-        (Yoneda.fullyFaithful.preimage (φ.1.hom.left.hom ≫ e.inv)))
+        (Yoneda.fullyFaithful.preimage (φ.hom.hom.left.hom ≫ e.inv)))
       x.toBase
       ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map
         (Yoneda.fullyFaithful.preimage (e.hom ≫ y.obj.obj.hom)))
-      ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map φ.1.hom.right) := by
-  have h := isPullback_toScheme_preimage_of_isStronglyCartesian φ.1.hom φ.2
+      ((BigFppfOver.toScheme B integerBase B.contains_integerBase).map φ.hom.hom.right) := by
+  have h := isPullback_toScheme_preimage_of_isStronglyCartesian φ.hom.hom φ.property
     (Iso.refl (yoneda.obj ((schemeOverIntegers B).obj x.totalObj))) e
   have h₁ : Yoneda.fullyFaithful.preimage
       ((Iso.refl (yoneda.obj ((schemeOverIntegers B).obj x.totalObj))).hom ≫
-        φ.1.hom.left.hom ≫ e.inv) = Yoneda.fullyFaithful.preimage (φ.1.hom.left.hom ≫ e.inv) := by
+        φ.hom.hom.left.hom ≫ e.inv) = Yoneda.fullyFaithful.preimage (φ.hom.hom.left.hom ≫
+            e.inv) := by
     rw [Iso.refl_hom, Category.id_comp]
   have h₂ : (BigFppfOver.toScheme B integerBase B.contains_integerBase).map
       (Yoneda.fullyFaithful.preimage

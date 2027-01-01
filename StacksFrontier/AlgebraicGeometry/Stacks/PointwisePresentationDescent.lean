@@ -101,52 +101,52 @@ variable {U V : AlgebraicSpaces B S hS}
   (p : 𝒰 ⥤ BigFppfOver B S hS) (q : 𝒱 ⥤ BigFppfOver B S hS) (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids) (hr : r.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
   (f : 𝒰 ⥤ 𝒳) (g : 𝒱 ⥤ 𝒳)
   (hf : p.IsFibredOneMorphism r f) (hg : q.IsFibredOneMorphism r g) (aSpace : U ⟶ V)
 
 /-- The morphism of charts underlying the comparison morphism lies over the vertical morphism of
 the chart diagram. -/
 theorem isHomLift_comparisonChartHom_ofUniv (a : 𝒰 ⥤ 𝒱)
-    (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
-    (hab : ∀ Z : CostructuredArrow yoneda U.1,
-      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+    (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+    (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
         (ha.hom.app Z))
-    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom) :
+    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom) :
     q.IsHomLift d.g (comparisonChartHom B S hS p q eU eV a aSpace ha d) := by
-  have : (CostructuredArrow.proj yoneda V.1).IsHomLift d.g
+  have : (CostructuredArrow.proj yoneda V.obj).IsHomLift d.g
       (chartDiagramChartHom B S hS aSpace d) :=
-    IsHomLift.map (CostructuredArrow.proj yoneda V.1) (chartDiagramChartHom B S hS aSpace d)
-  have : q.IsHomLift d.g ((schemeChartFunctor B S hS V.1 q eV).map
+    IsHomLift.map (CostructuredArrow.proj yoneda V.obj) (chartDiagramChartHom B S hS aSpace d)
+  have : q.IsHomLift d.g ((schemeChartFunctor B S hS V.obj q eV).map
       (chartDiagramChartHom B S hS aSpace d)) :=
-    Functor.isHomLift_map_of_comp_eq (schemeChartFunctor_comp B S hS V.1 q eV) d.g _
-  have := hab d.U.1
+    Functor.isHomLift_map_of_comp_eq (schemeChartFunctor_comp B S hS V.obj q eV) d.g _
+  have := hab d.U.obj
   exact IsHomLift.comp_lift_id_left' q
-    (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj d.U.1)))
-    (ha.hom.app d.U.1) d.g
-    ((schemeChartFunctor B S hS V.1 q eV).map (chartDiagramChartHom B S hS aSpace d))
+    (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj d.U.obj)))
+    (ha.hom.app d.U.obj) d.g
+    ((schemeChartFunctor B S hS V.obj q eV).map (chartDiagramChartHom B S hS aSpace d))
 
 /-- **The comparison map of equation 076R depends only on its comparison morphisms.**  Two
 comparison maps between the same modules whose comparison morphisms agree at every diagram of
 étale scheme charts are equal. -/
 theorem comparisonAlgebraicSpacesModules_congr (a a' : 𝒰 ⥤ 𝒱) (φ : a ⋙ g ≅ f) (φ' : a' ⋙ g ≅ f)
-    (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
-    (ha' : schemeChartFunctor B S hS U.1 p eU ⋙ a' ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+    (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+    (ha' : schemeChartFunctor B S hS U.obj p eU ⋙ a' ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
     (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
     (hφ' : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ'.inv.app X))
-    (hab : ∀ Z : CostructuredArrow yoneda U.1,
-      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+    (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
         (ha.hom.app Z))
-    (hab' : ∀ Z : CostructuredArrow yoneda U.1,
-      q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+    (hab' : ∀ Z : CostructuredArrow yoneda U.obj,
+      q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
         (ha'.hom.app Z))
     (ℱ : inheritedEtaleModules B S hS r hr)
-    (hm : ∀ d : ChartDiagram B S hS U.1 V.1 aSpace.hom,
+    (hm : ∀ d : ChartDiagram B S hS U.obj V.obj aSpace.hom,
       comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d =
         comparisonMorphism B S hS p q eU eV a' f g φ' aSpace ha' d) :
     comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ hab
@@ -169,17 +169,17 @@ whose 2-morphisms agree up to the transport along `a = a'` are equal. -/
 theorem comparisonAlgebraicSpacesModules_congr_of_faithful [q.Faithful] (a a' : 𝒰 ⥤ 𝒱)
     (e : a = a') (φ : a ⋙ g ≅ f) (φ' : a' ⋙ g ≅ f)
     (hφφ' : ∀ X : 𝒰, φ.inv.app X = φ'.inv.app X ≫ g.map (eqToHom (Functor.congr_obj e X).symm))
-    (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
-    (ha' : schemeChartFunctor B S hS U.1 p eU ⋙ a' ≅
-      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+    (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+    (ha' : schemeChartFunctor B S hS U.obj p eU ⋙ a' ≅
+      CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
     (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
     (hφ' : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ'.inv.app X))
-    (hab : ∀ Z : CostructuredArrow yoneda U.1,
-      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+    (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+      q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
         (ha.hom.app Z))
-    (hab' : ∀ Z : CostructuredArrow yoneda U.1,
-      q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+    (hab' : ∀ Z : CostructuredArrow yoneda U.obj,
+      q.IsHomLift (𝟙 (q.obj (a'.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
         (ha'.hom.app Z))
     (ℱ : inheritedEtaleModules B S hS r hr) :
     comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha hr hφ hab
@@ -231,18 +231,18 @@ theorem isFiberedInGroupoids_spaceProj (X : AlgebraicSpaces C S hS) :
 /-- The tautological presentation of `𝒮_X` by the algebraic space `X`. -/
 abbrev spacePresentation (X : AlgebraicSpaces C S hS) :
     StacksRepresentableCFG.EquivalenceOver (spaceProj X)
-      (presheafOfCategories (X.1 ⋙ typeToCat)).p :=
+      (presheafOfCategories (X.obj ⋙ typeToCat)).p :=
   StacksRepresentableCFG.EquivalenceOver.refl _
 
 /-- The 1-morphism `𝒮_X ⥤ 𝒮_Y` associated with a morphism of algebraic spaces (Stacks 0458). -/
 abbrev spaceFunctor (h : X ⟶ Y) : spaceCat X ⥤ spaceCat Y :=
-  (associatedMap C S hS h.hom).1.hom.toFunctor
+  (associatedMap C S hS h.hom).val.hom.toFunctor
 
 /-- The 1-morphism `𝒮_X ⥤ 𝒮_Y` attached to `h : X ⟶ Y` is a 1-morphism of categories over
 `(Sch/S)_{fppf}`. -/
 theorem isFibredOneMorphism_spaceFunctor (h : X ⟶ Y) :
     (spaceProj X).IsFibredOneMorphism (spaceProj Y) (spaceFunctor h) :=
-  (isFiberedInGroupoids_spaceProj Y).isFibredOneMorphism (associatedMap C S hS h.hom).1.hom.w
+  (isFiberedInGroupoids_spaceProj Y).isFibredOneMorphism (associatedMap C S hS h.hom).val.hom.w
 
 /-- The structure functor `𝒮_X ⥤ (Sch/S)_{fppf}` is faithful. -/
 instance (X : AlgebraicSpaces C S hS) : (spaceProj X).Faithful :=
@@ -329,7 +329,7 @@ theorem isHomLift_comparisonChartFunctorIsoComp (h : X ⟶ Y) (k : Y ⟶ Z)
 
 /-- The 1-morphism associated with an identity is the identity. -/
 theorem spaceFunctor_id (X : AlgebraicSpaces C S hS) : spaceFunctor (𝟙 X) = 𝟭 _ := by
-  have h : (associatedMap C S hS (InducedCategory.Hom.hom (𝟙 X))).1 = 𝟙 _ :=
+  have h : (associatedMap C S hS (InducedCategory.Hom.hom (𝟙 X))).val = 𝟙 _ :=
     hom_ext_of_obj C S hS fun x => by rw [associatedMap_obj]; rfl
   exact congrArg (fun F => F.hom.toFunctor) h
 
@@ -376,7 +376,7 @@ theorem isFibredOneMorphism_pointwisePresentationSource (hp : p.IsFiberedInGroup
     (spaceProj G.arrows).IsFibredOneMorphism p (pointwisePresentationSource F) :=
   hp.isFibredOneMorphism (by
     rw [Functor.assoc, pointwisePresentationObject_comp F hF]
-    exact (associatedMap C S hS G.source.hom).1.hom.w)
+    exact (associatedMap C S hS G.source.hom).val.hom.w)
 
 /-- The components of the identity 2-morphism of `x ∘ s` lie over identities. -/
 theorem isHomLift_pointwisePresentationSource_refl (Y : spaceCat G.arrows) :
@@ -427,7 +427,7 @@ theorem isHomLift_pointwisePresentationTwoIso_inv_app (Y : spaceCat G.arrows) :
 /-- **`ℱ ↦ x^*ℱ|_{U_étale}`.**  The restriction to the small étale site of the object space of
 the inverse image of an `𝒪_𝒳`-module along `x : 𝒮_U ⥤ 𝒳`. -/
 abbrev pointwisePresentationRestriction (ℱ : Space.inheritedEtaleModules.{u, v, w, u} C S hS p hp) :
-    Space.Modules.{u, u} C S hS G.objects.1 G.objects.2 :=
+    Space.Modules.{u, u} C S hS G.objects.obj G.objects.property :=
   Space.etaleRestrictedModuleInverseImage C S hS (U := G.objects) (spaceProj G.objects) p
     (isFiberedInGroupoids_objects G) hp (spacePresentation G.objects)
     (pointwisePresentationObject F) (isFibredOneMorphism_pointwisePresentationObject F hF hp) ℱ
@@ -630,7 +630,7 @@ theorem isFibredOneMorphism_pointwisePresentationReindex (hp : p.IsFiberedInGrou
     (spaceProj X).IsFibredOneMorphism p (pointwisePresentationReindex F y) :=
   hp.isFibredOneMorphism (by
     rw [Functor.assoc, (isFibredOneMorphism_pointwisePresentationSource F hF hp).comp_eq]
-    exact (associatedMap C S hS y.hom).1.hom.w)
+    exact (associatedMap C S hS y.hom).val.hom.w)
 
 /-- The components of the identity 2-morphism of `y ⋙ x ∘ s` lie over identities. -/
 theorem isHomLift_pointwisePresentationReindex_refl (Z : spaceCat X) :
@@ -1095,7 +1095,7 @@ theorem pointwisePresentationTwoArrow_app_identityArrow (Z : spaceCat G.objects)
         ((GroupoidInAlgebraicSpaces.identityArrow G).hom.app (op Z.base) Z.fiber.as) :=
     hs1.symm.trans (hs.trans (ht.symm.trans ht1))
   refine ⟨congrArg F.obj (congrArg (fun z => (⟨Z.base, z⟩ : PointwiseFibration G)) E), ?_⟩
-  show F.map (vertHom G Z.base
+  change F.map (vertHom G Z.base
     ((GroupoidInAlgebraicSpaces.identityArrow G).hom.app (op Z.base) Z.fiber.as) rfl rfl) = _
   rw [vertHom_congr' Z.base hid rfl rfl hs1 ht1,
     vertHom_identity G Z.base Z.fiber.as hs1 ht1 E]
@@ -1118,9 +1118,9 @@ theorem comp_hom_app_eq_compose (T : BigFppfOver C S hS)
     (pullbackToComposable_comp_composableFst G.source.hom G.target.hom)
   have h2 := congrArg (fun m => m.app (op T) pt)
     (pullbackToComposable_comp_composableSnd G.source.hom G.target.hom)
-  change ((pullbackToComposable G.source.hom G.target.hom).app (op T) pt).1.1 = _ at h1
-  change ((pullbackToComposable G.source.hom G.target.hom).app (op T) pt).1.2 = _ at h2
-  show G.comp.hom.app (op T) pt = G.comp.hom.app (op T)
+  change ((pullbackToComposable G.source.hom G.target.hom).app (op T) pt).val.1 = _ at h1
+  change ((pullbackToComposable G.source.hom G.target.hom).app (op T) pt).val.2 = _ at h2
+  change G.comp.hom.app (op T) pt = G.comp.hom.app (op T)
     ((composableToPullback G.source.hom G.target.hom).app (op T) ⟨(_, _), _⟩)
   conv_lhs => rw [← key]
   congr 2
@@ -1165,7 +1165,7 @@ theorem pointwisePresentationTwoArrow_app_comp
   refine ⟨congrArg F.obj (congrArg (fun z => (⟨Z.base, z⟩ : PointwiseFibration G)) e₁),
     congrArg F.obj (congrArg (fun z => (⟨Z.base, z⟩ : PointwiseFibration G)) h.symm),
     congrArg F.obj (congrArg (fun z => (⟨Z.base, z⟩ : PointwiseFibration G)) e₃), ?_⟩
-  show F.map (vertHom G Z.base (G.comp.hom.app (op Z.base) Z.fiber.as) rfl rfl) =
+  change F.map (vertHom G Z.base (G.comp.hom.app (op Z.base) Z.fiber.as) rfl rfl) =
     eqToHom _ ≫ F.map (vertHom G Z.base
       ((GroupoidInAlgebraicSpaces.secondArrow G).hom.app (op Z.base) Z.fiber.as) rfl rfl) ≫
       eqToHom _ ≫ F.map (vertHom G Z.base
@@ -1292,7 +1292,7 @@ omit [Category.{w} 𝒳] in
 the space of composable pairs is the threefold composite of these reindexings with the transports
 along the endpoint equations of the composition diagram. -/
 theorem _root_.AlgebraicGeometry.Space.groupoidTransitionComposite_eq_comp₃
-    (M : Space.Modules.{u, u} C S hS G.objects.1 G.objects.2)
+    (M : Space.Modules.{u, u} C S hS G.objects.obj G.objects.property)
     (α : (Space.modulePullback C S hS G.target).obj M ⟶
       (Space.modulePullback C S hS G.source).obj M) :
     Space.groupoidTransitionComposite C S hS G M α =

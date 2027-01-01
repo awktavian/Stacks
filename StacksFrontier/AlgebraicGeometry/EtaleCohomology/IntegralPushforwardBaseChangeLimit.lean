@@ -33,7 +33,7 @@ isomorphisms is an isomorphism.
   is an isomorphism; this is Stacks 0959 read on the stage.
 * **Stacks 0EYP** itself is
   `AlgebraicGeometry.isIso_smallEtaleBaseChangeNatTrans_of_isIntegralHom_univ`, proved in
-  `StacksFrontier.AlgebraicGeometry.EtaleCohomology.IntegralPushforwardBaseChangeLimitUnconditional`.
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.IntegralPushforwardBaseChangeLimitUnconditional`.
 
 ## Implementation notes
 
@@ -96,20 +96,20 @@ public structure FiniteBaseChangeStage (g : Y' ⟶ Y) where
   /-- The square commutes in the underlying category of the big étale site. -/
   w : across ≫ down = downBase ≫ g
   /-- The sheaf of sets on the small étale site of the upper right corner. -/
-  sheaf : Sheaf (SmallEtale.topology B upper.1 upper.property) (Type (u + 1))
+  sheaf : Sheaf (SmallEtale.topology B upper.obj upper.property) (Type (u + 1))
 
 namespace FiniteBaseChangeStage
 
 variable {B} {g : Y' ⟶ Y} (s : FiniteBaseChangeStage B g)
 
 /-- The source `g⁻¹ f_* F` of the comparison at a stage. -/
-public abbrev pullbackPushforward : Sheaf (SmallEtale.topology B Y'.1 Y'.property)
+public abbrev pullbackPushforward : Sheaf (SmallEtale.topology B Y'.obj Y'.property)
     (Type (u + 1)) :=
   (B.smallPushforward s.down (Type (u + 1)) ⋙
     B.smallInverseImage g (Type (u + 1))).obj s.sheaf
 
 /-- The target `f'_* (g')⁻¹ F` of the comparison at a stage. -/
-public abbrev pushforwardPullback : Sheaf (SmallEtale.topology B Y'.1 Y'.property)
+public abbrev pushforwardPullback : Sheaf (SmallEtale.topology B Y'.obj Y'.property)
     (Type (u + 1)) :=
   (B.smallInverseImage s.across (Type (u + 1)) ⋙
     B.smallPushforward s.downBase (Type (u + 1))).obj s.sheaf
@@ -139,13 +139,13 @@ stagewise comparisons as a morphism of diagrams, and colimit cocones on the two 
 comparison for `f` compatible with it. -/
 public structure IntegralBaseChangeColimitPresentation {J : Type w} [Category.{v} J]
     (h : g' ≫ f = f' ≫ g)
-    (F : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1))) where
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) where
   /-- The finite stage at an index. -/
   stage : J → FiniteBaseChangeStage B g
   /-- The diagram of the sources of the stagewise comparisons. -/
-  src : J ⥤ Sheaf (SmallEtale.topology B Y'.1 Y'.property) (Type (u + 1))
+  src : J ⥤ Sheaf (SmallEtale.topology B Y'.obj Y'.property) (Type (u + 1))
   /-- The diagram of the targets of the stagewise comparisons. -/
-  tgt : J ⥤ Sheaf (SmallEtale.topology B Y'.1 Y'.property) (Type (u + 1))
+  tgt : J ⥤ Sheaf (SmallEtale.topology B Y'.obj Y'.property) (Type (u + 1))
   /-- At each index the first diagram is `g⁻¹ f_{j,*} F_j`. -/
   srcIso : ∀ j, src.obj j ≅ (stage j).pullbackPushforward
   /-- At each index the second diagram is `f'_{j,*} (g'_j)⁻¹ F_j`. -/

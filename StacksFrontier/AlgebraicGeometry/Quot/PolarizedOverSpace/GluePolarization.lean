@@ -105,8 +105,8 @@ theorem relativelyRepresentable_glueToBase :
 and ample on `U' / U`**: `U'` is the family `Z` of `G` at `(U, t)`, and the restriction of `L` is
 the restriction of the module of `G` there (by `σ`), carried along the isomorphism `U' ≅ Z`
 (Stacks 0893). -/
-theorem isRelativelyAmple_baseChange_glueModule (U U' : Site B) (g : yoneda.obj U ⟶ T.1)
-    (p : yoneda.obj U' ⟶ (glueTotal G).1) (q : U' ⟶ U)
+theorem isRelativelyAmple_baseChange_glueModule (U U' : Site B) (g : yoneda.obj U ⟶ T.obj)
+    (p : yoneda.obj U' ⟶ (glueTotal G).obj) (q : U' ⟶ U)
     (hsq : IsPullback p (yoneda.map q) (SpacesOverSpace.glueSpaceMap (glueFamilies G)).hom g) :
     ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B integerBase (hZ B)).obj U')
         (Space.baseChangeModule B integerBase (hZ B) (glueModule G) U' p),

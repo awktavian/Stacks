@@ -144,7 +144,7 @@ theorem isLocalizedModule_restrictₗ_of_colon {X : Scheme.{u}} (N : X.Modules)
     fun d => hnat U (X.basicOpen a) (X.basicOpen_le a) d
   refine ⟨?_, ?_, ?_⟩
   · intro x
-    obtain ⟨n, hn⟩ := x.2
+    obtain ⟨n, hn⟩ := x.property
     have hua : IsUnit (algebraMap Γ(X, U) Γ(X, X.basicOpen a) (x : Γ(X, U))) := by
       rw [← hn, map_pow]
       exact (X.toRingedSpace.isUnit_res_basicOpen a).pow n

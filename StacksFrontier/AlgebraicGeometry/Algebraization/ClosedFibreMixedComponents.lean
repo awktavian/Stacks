@@ -280,7 +280,7 @@ public theorem exists_specializes_krullDimToEInt_le_of_mixed_irreducibleComponen
     (hmixed :
       let W : Set (PrimeSpectrum (A ⧸ p)) :=
         PrimeSpectrum.zeroLocus ((I.map (Ideal.Quotient.mk p) : Ideal (A ⧸ p)) : Set (A ⧸ p))
-      let Zc : Set W := {w | a.map (Ideal.Quotient.mk p) ≤ w.1.asIdeal}
+      let Zc : Set W := {w | a.map (Ideal.Quotient.mk p) ≤ w.val.asIdeal}
       (∃ C, C ∈ irreducibleComponents W ∧ C ⊆ Zc) ∧
         ∃ C, C ∈ irreducibleComponents W ∧ ¬ C ⊆ Zc) :
     ∃ z η : PrimeSpectrum (A ⧸ p),
@@ -303,21 +303,21 @@ public theorem exists_specializes_krullDimToEInt_le_of_mixed_irreducibleComponen
   have hfin : (irreducibleComponents V).Finite := NoetherianSpace.finite_irreducibleComponents
   obtain ⟨F₀, G₀, hF₀, hG₀, hcover, hF₀Z, hG₀cover, hneF₀, hneG₀, hdisc₀⟩ :=
     exists_closed_cover_of_mixed_irreducibleComponents
-      (W := V) {w | abar ≤ w.1.asIdeal} hfin hmixed.1 hmixed.2
+      (W := V) {w | abar ≤ w.val.asIdeal} hfin hmixed.1 hmixed.2
   set Fset : Set (PrimeSpectrum B) := Subtype.val '' F₀
   set Gset : Set (PrimeSpectrum B) := Subtype.val '' G₀
-  have hFmem (w : V) : w.1 ∈ Fset ↔ w ∈ F₀ := Subtype.val_injective.mem_set_image
-  have hGmem (w : V) : w.1 ∈ Gset ↔ w ∈ G₀ := Subtype.val_injective.mem_set_image
+  have hFmem (w : V) : w.val ∈ Fset ↔ w ∈ F₀ := Subtype.val_injective.mem_set_image
+  have hGmem (w : V) : w.val ∈ Gset ↔ w ∈ G₀ := Subtype.val_injective.mem_set_image
   have hF : IsClosed Fset :=
     hVclosed.isClosedEmbedding_subtypeVal.isClosedMap F₀ hF₀
   have hG : IsClosed Gset :=
     hVclosed.isClosedEmbedding_subtypeVal.isClosedMap G₀ hG₀
   have hmeetF : (V ∩ (Fset \ Gset)).Nonempty := by
     obtain ⟨w, hwF, hwG⟩ := hneF₀
-    exact ⟨w.1, w.2, (hFmem w).mpr hwF, fun hw => hwG ((hGmem w).mp hw)⟩
+    exact ⟨w.val, w.property, (hFmem w).mpr hwF, fun hw => hwG ((hGmem w).mp hw)⟩
   have himage : Subtype.val '' ((Set.univ : Set V) \ (F₀ ∩ G₀)) = V \ (Fset ∩ Gset) := by
     ext q
-    refine ⟨fun ⟨w, hw, heq⟩ => heq ▸ ⟨w.2, fun hq =>
+    refine ⟨fun ⟨w, hw, heq⟩ => heq ▸ ⟨w.property, fun hq =>
       hw.2 ⟨(hFmem w).mp (heq ▸ hq.1), (hGmem w).mp (heq ▸ hq.2)⟩⟩, fun hq => ?_⟩
     refine ⟨⟨q, hq.1⟩, ⟨Set.mem_univ _, fun hw => hq.2 ⟨(hFmem ⟨q, hq.1⟩).mpr hw.1,
       (hGmem ⟨q, hq.1⟩).mpr hw.2⟩⟩, rfl⟩
@@ -336,14 +336,14 @@ public theorem exists_specializes_krullDimToEInt_le_of_mixed_irreducibleComponen
   obtain ⟨C, hC, hCZ, hzC⟩ := hG₀cover zV ((hGmem zV).mp hz.2)
   have : QuasiSober V := hVclosed.isClosedEmbedding_subtypeVal.quasiSober
   obtain ⟨η, hη⟩ := QuasiSober.sober hC.1 (isClosed_of_mem_irreducibleComponents C hC)
-  have hZclosed : IsClosed {w : V | abar ≤ w.1.asIdeal} :=
-    (PrimeSpectrum.isClosed_zeroLocus (abar : Set B)).preimage continuous_subtype_val
-  have hηZ : ¬ abar ≤ η.1.asIdeal := fun hmem =>
+  have hZclosed : IsClosed {w : V | abar ≤ w.val.asIdeal} :=
+    (PrimeSpectrum.isClosed_zeroLocus (abar : Set B)).preimage continuous_subtypeVal
+  have hηZ : ¬ abar ≤ η.val.asIdeal := fun hmem =>
     hCZ ((hη.mem_closed_set_iff hZclosed).mp hmem)
-  have hηz : η.1.asIdeal ≤ zV.1.asIdeal :=
-    (PrimeSpectrum.le_iff_specializes η.1 zV.1).mpr
-      ((hη.specializes hzC).map continuous_subtype_val)
-  refine ⟨z, η.1, (PrimeSpectrum.mem_zeroLocus _ _).mp η.2, hηZ, hηz,
+  have hηz : η.val.asIdeal ≤ zV.val.asIdeal :=
+    (PrimeSpectrum.le_iff_specializes η.val zV.val).mpr
+      ((hη.specializes hzC).map continuous_subtypeVal)
+  refine ⟨z, η.val, (PrimeSpectrum.mem_zeroLocus _ _).mp η.property, hηZ, hηz,
     hF₀Z ((hFmem zV).mp hz.1.2), hzdim.trans ?_⟩
   have hcdB : cohomologicalDimension B Ibar Ibar.fg_of_isNoetherianRing ≤ d :=
     (cohomologicalDimension_map_le (Ideal.Quotient.mk p) I I.fg_of_isNoetherianRing).trans hcd

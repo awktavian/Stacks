@@ -121,7 +121,7 @@ variable [AlgebraicGeometry.IsIntegral X] [AlgebraicGeometry.IsLocallyNoetherian
 
 /-- **The order of vanishing is unchanged by an isomorphism of modules.** -/
 theorem orderOfVanishing_map_iso (φ : L ≅ L') (s : L.presheaf.stalk (genericPoint X))
-    {Z : PrimeDivisor X} (hL : IsTrivializedNear L Z.genericPoint) :
+    {Z : AlgebraicGeometry.PrimeDivisor X} (hL : IsTrivializedNear L Z.genericPoint) :
     orderOfVanishing L' (φ.hom.stalkMap (genericPoint X) s) Z = orderOfVanishing L s Z := by
   obtain ⟨a, m, hm, hs⟩ := exists_isCoordinateAt hL s
   rw [orderOfVanishing_eq hL ⟨m, hm, hs⟩]
@@ -163,11 +163,11 @@ theorem exists_genericStalk_canonicalDivisorCycleAt_eq
       (∀ x, Stacks.Divisors.IsTrivializedNear
         (representedChartRestrictionSheaf D.site D.base D.base_mem R L) x) ∧
       ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem (yoneda.obj R),
-        (canonicalDivisorCycleAt D sR hR (isIntegralSpace_yoneda _ _ _ R) L hL t ht hk).1 Z =
+        (canonicalDivisorCycleAt D sR hR (isIntegralSpace_yoneda _ _ _ R) L hL t ht hk).val Z =
           if h : coheight (Z.schemeGenericPoint D.site D.base D.base_mem R) = 1 then
             Stacks.Divisors.orderOfVanishing
               (representedChartRestrictionSheaf D.site D.base D.base_mem R L) θ
-              (Stacks.Divisors.PrimeDivisor.ofCoheightOne _ h)
+              (AlgebraicGeometry.PrimeDivisor.ofCoheightOne _ h)
           else 0 := by
   have := isLocallyNoetherian_of_isGood_yoneda D sR hR
   obtain ⟨θ, hθ, htriv, hord⟩ := exists_genericStalk_orderOfVanishing_eq D.site D.base
@@ -187,7 +187,7 @@ theorem exists_genericStalk_canonicalDivisorCycleAt_eq
       rfl
     refine (hord P).trans ?_
     congr 1
-    exact Stacks.Divisors.PrimeDivisor.genericPoint_injective (by simp [hgen])
+    exact AlgebraicGeometry.PrimeDivisor.genericPoint_injective (by simp [hgen])
   · have hdec := isDecentSpace_of_isGood D sR hR
     have het := hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sR hR
     have := fun W : PrimeDivisor D.site D.base D.base_mem (yoneda.obj R) =>
@@ -216,7 +216,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppf
 the site over `U`. -/
 def idealSheafSubschemeObject : BigFppfOver B S hS :=
   Over.mk (⟨V.subschemeι ≫ U.hom.hom⟩ :
-    B.obj (Scheme.size_lt_of_isClosedImmersion V.subschemeι U.left.2) ⟶ B.obj hS)
+    B.obj (Scheme.size_lt_of_isClosedImmersion V.subschemeι U.left.property) ⟶ B.obj hS)
 
 /-- The inclusion of the closed subscheme cut out by an ideal sheaf, as a morphism of the site. -/
 def idealSheafSubschemeObjectι : idealSheafSubschemeObject B S hS U V ⟶ U :=
@@ -264,7 +264,7 @@ theorem exists_iso_yoneda_idealSheafSubschemeObject [hV : IsIntegral V.subscheme
   let εs : R ≅ idealSheafSubschemeObject B S hS U V :=
     Over.isoMk (ObjectProperty.isoMk _ ε) (by
       apply ObjectProperty.hom_ext
-      show ε.hom ≫ V.subschemeι ≫ U.hom.hom = R.hom.hom
+      change ε.hom ≫ V.subschemeι ≫ U.hom.hom = R.hom.hom
       rw [← Category.assoc, hε]
       exact congrArg (fun f => f.hom) (Over.w j))
   have hεs : εs.hom ≫ idealSheafSubschemeObjectι B S hS U V = j := by
@@ -311,10 +311,10 @@ theorem exists_rationallyEquivalent_firstChernComponentCycleRule
           (representedZariskiModule D.site D.base D.base_mem U M) V hV hDim) ∧
       ∀ x, AlgebraicCycle.map V.subschemeι
           (Stacks.Chow.relativeDimension C.dimensionFunction (V.subschemeι ≫ s₀))
-          (Stacks.Chow.relativeDimension C.dimensionFunction s₀) c.1 x =
+          (Stacks.Chow.relativeDimension C.dimensionFunction s₀) c.val x =
         (firstChernComponentCycle D sQ hQ k (canonicalFirstChernRule D sQ hQ M hM k)
           ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm
-            (Stacks.Chow.genericPointOf V hV))).1
+            (Stacks.Chow.genericPointOf V hV))).val
           ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm x) := by
   set W := (IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm
     (Stacks.Chow.genericPointOf V hV) with hWdef
@@ -398,18 +398,18 @@ theorem exists_rationallyEquivalent_firstChernComponentCycleRule
     rfl
   · intro x
     have hβ : ∀ y, (canonicalDivisorCycleAt D (yoneda.map j₀ ≫ sQ) hR₀
-        (isIntegralSpace_yoneda _ _ _ R₀) L₀ hL₀ t₀ ht₀ hk₀).1
+        (isIntegralSpace_yoneda _ _ _ R₀) L₀ hL₀ t₀ ht₀ hk₀).val
         ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem R₀).symm y) =
         (Stacks.Chow.chernComponentCycle C (V.subschemeι ≫ s₀) hDim htriv'
-          (φ.hom.stalkMap _ θ)).1 y := by
+          (φ.hom.stalkMap _ θ)).val y := by
       intro y
       rw [hdiv, IntegralClosedSubspace.schemeGenericPoint_equivSchemePoints_symm]
       split_ifs with h
       · have h1 := Stacks.Chow.chernComponentCycle_genericPoint C (V.subschemeι ≫ s₀) hDim htriv'
-          (φ.hom.stalkMap _ θ) (Stacks.Divisors.PrimeDivisor.ofCoheightOne y h)
+          (φ.hom.stalkMap _ θ) (AlgebraicGeometry.PrimeDivisor.ofCoheightOne y h)
         rw [← Stacks.Divisors.orderOfVanishing_map_iso φ θ (htriv _)]
         exact h1.symm.trans
-          (congrArg _ (Stacks.Divisors.PrimeDivisor.genericPoint_ofCoheightOne y h))
+          (congrArg _ (AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne y h))
       · refine (Stacks.Chow.chernComponentCycle_eq_zero C (V.subschemeι ≫ s₀) hDim htriv'
           (φ.hom.stalkMap _ θ) y fun Z hZ => h ?_).symm
         rw [← hZ]
@@ -423,7 +423,7 @@ theorem exists_rationallyEquivalent_firstChernComponentCycleRule
       (D.isDecentSpace_of_isGood sQ hQ) (isDecentSpace_of_isGood D _ hgW) he₀
       (isClosedImmersion_of_isIso D.site D.base D.base_mem e₀.hom) W.isClosedSubspace.2 hj₀
       (canonicalDivisorCycleAt D (yoneda.map j₀ ≫ sQ) hR₀ (isIntegralSpace_yoneda _ _ _ R₀) L₀
-        hL₀ t₀ ht₀ hk₀).1
+        hL₀ t₀ ht₀ hk₀).val
     exact (congrFun hcc _).symm.trans (congrFun (congrArg _ hB₂) _)
 
 /-- **The component rule of the scheme cap product read off the cap product on `h_U`**: at an
@@ -458,10 +458,10 @@ theorem representedFirstChernRule_spec
       ∀ x, AlgebraicCycle.map V.subschemeι
           (Stacks.Chow.relativeDimension C.dimensionFunction (V.subschemeι ≫ s₀))
           (Stacks.Chow.relativeDimension C.dimensionFunction s₀)
-          (representedFirstChernRule D sQ hQ s₀ hδ M hM k V hV hDim).1 x =
+          (representedFirstChernRule D sQ hQ s₀ hδ M hM k V hV hDim).val x =
         (firstChernComponentCycle D sQ hQ k (canonicalFirstChernRule D sQ hQ M hM k)
           ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm
-            (Stacks.Chow.genericPointOf V hV))).1
+            (Stacks.Chow.genericPointOf V hV))).val
           ((IntegralClosedSubspace.equivSchemePoints D.site D.base D.base_mem U).symm x) :=
   (exists_rationallyEquivalent_firstChernComponentCycleRule D sQ hQ s₀ hδ M hM V
     hDim).choose_spec
@@ -492,7 +492,7 @@ theorem mk_cycleGroupEquivScheme_firstChernCapCycleMap
     (fun V hV hDim => have := hV; (representedFirstChernRule_spec D sQ hQ s₀ hδ M hM V hDim).1)
     (cycleGroupEquivScheme sQ s₀ hδ (k + 1) β)
   refine Eq.trans ?_ hcongr
-  show _ = QuotientAddGroup.mk ((Stacks.Chow.firstChernCapRule C s₀ k
+  change _ = QuotientAddGroup.mk ((Stacks.Chow.firstChernCapRule C s₀ k
     (representedFirstChernRule D sQ hQ s₀ hδ M hM k)).extendCycleGroup
       (cycleGroupEquivScheme sQ s₀ hδ (k + 1) β))
   congr 1
@@ -503,10 +503,10 @@ theorem mk_cycleGroupEquivScheme_firstChernCapCycleMap
     firstChernCapCycleMap_apply, ← finsum_comp_equiv e.symm]
   refine finsum_congr fun x => ?_
   rw [cycleGroupEquivScheme_apply]
-  by_cases hβx : β.1 (e.symm x) = 0
+  by_cases hβx : β.val (e.symm x) = 0
   · rw [hβx, zero_mul, zero_mul]
   · congr 1
-    have hWd : deltaDimension D sQ (e.symm x) = k + 1 := β.2.2 _ hβx
+    have hWd : deltaDimension D sQ (e.symm x) = k + 1 := β.property.2 _ hβx
     have hDim : Stacks.Chow.schemeDeltaDimension C
         ((Stacks.Chow.integralComponentAt x).subschemeι ≫ s₀) = ((k + 1 : ℤ) : EInt) := by
       have h := hδ.deltaDimension_eq (e.symm x)
@@ -514,7 +514,7 @@ theorem mk_cycleGroupEquivScheme_firstChernCapCycleMap
       rw [Stacks.Chow.schemeDeltaDimension_integralComponentAt, ← h, hWd]
     have := Stacks.Chow.isIntegral_integralComponentAt x
     symm
-    show (Stacks.Chow.firstChernCapRule C s₀ k
+    change (Stacks.Chow.firstChernCapRule C s₀ k
         (representedFirstChernRule D sQ hQ s₀ hδ M hM k)).totalize
           (Stacks.Chow.integralComponentAt x) y = _
     rw [Stacks.Chow.IntegralComponentRule.totalize_eq _ _ inferInstance hDim]

@@ -43,7 +43,7 @@ target**: for `(r₀, r₁)` with a common target, `β` at `r₁` is `β` at `r�
 morphisms `r₀`, `r₀⁻¹ ∘ r₁` and `r₁` are given with equations identifying them, so that a caller
 can name them as it pleases. -/
 theorem modulePullbackReindex_targetPairs_cocycle
-    (F : Modules.{u, u} B S hS G.objects.1 G.objects.2)
+    (F : Modules.{u, u} B S hS G.objects.obj G.objects.property)
     (β : (modulePullback B S hS G.target).obj F ⟶ (modulePullback B S hS G.source).obj F)
     (hcocycle : groupoidPullbackTransition B S hS G F β G.comp =
       groupoidTransitionComposite B S hS G F β)
@@ -80,25 +80,25 @@ expensive, whereas for a variable family the identification is immediate. -/
 
 variable
   (P : ∀ (X Y : AlgebraicSpaces B S hS), (X ⟶ Y) →
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2)
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property)
   (cmp : ∀ (X Y Z : AlgebraicSpaces B S hS) (f : X ⟶ Y) (g : Y ⟶ Z),
     P Y Z g ⋙ P X Y f ≅ P X Z (f ≫ g))
 
 /-- `AlgebraicGeometry.Space.modulePullbackFlatten` for an abstract inverse-image calculus. -/
 def absFlatten {X Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z) {a b : X ⟶ Y}
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (P _ _ a).obj ((P _ _ f).obj M) ⟶ (P _ _ b).obj ((P _ _ f).obj M)) :
     (P _ _ (a ≫ f)).obj M ⟶ (P _ _ (b ≫ f)).obj M :=
   (cmp _ _ _ a f).inv.app M ≫ α ≫ (cmp _ _ _ b f).hom.app M
 
 /-- `AlgebraicGeometry.Space.modulePullbackReindex` for an abstract inverse-image calculus. -/
 def absReindex {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) {a b : Y ⟶ Z}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} (α : (P _ _ a).obj M ⟶ (P _ _ b).obj M) :
+    {M : Modules.{u, u} B S hS Z.obj Z.property} (α : (P _ _ a).obj M ⟶ (P _ _ b).obj M) :
     (P _ _ (f ≫ a)).obj M ⟶ (P _ _ (f ≫ b)).obj M :=
   (cmp _ _ _ f a).inv.app M ≫ (P _ _ f).map α ≫ (cmp _ _ _ f b).hom.app M
 
 /-- `AlgebraicGeometry.Space.pullbackTransport` for an abstract inverse-image calculus. -/
-def absTransport {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
+def absTransport {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
     {f g : T ⟶ X} (h : f = g) : (P _ _ f).obj M ⟶ (P _ _ g).obj M :=
   (eqToIso (congrArg (fun k : T ⟶ X => (P _ _ k).obj M) h)).hom
 
@@ -110,7 +110,7 @@ If `A` flattens to `β` reindexed along `f` between two canonical identification
 a canonical identification, and the reindexing of `β` along `b` is that along `a` followed by
 that along `f`, then `β'` intertwines `A` and `D`. -/
 theorem abs_comp_map_inv_eq {V U X : AlgebraicSpaces B S hS} (a b f : V ⟶ U)
-    (s t : U ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2)
+    (s t : U ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property)
     (β : (P _ _ t).obj F ⟶ (P _ _ s).obj F) (β' : (P _ _ s).obj F ⟶ (P _ _ t).obj F)
     (hββ' : β ≫ β' = 𝟙 _) (hβ'β : β' ≫ β = 𝟙 _)
     (A : (P _ _ a).obj ((P _ _ s).obj F) ⟶ (P _ _ b).obj ((P _ _ s).obj F))
@@ -155,7 +155,7 @@ descent datum over `U₁`, the cocycle condition over `U₂`. -/
 theorem abs_comp_map_inv_eq₂ {V U₁ U₂ X : AlgebraicSpaces B S hS} (hU : U₁ = U₂)
     (a₁ b₁ : V ⟶ U₁) (s₁ t₁ : U₁ ⟶ X) (a₂ b₂ f : V ⟶ U₂) (s₂ t₂ : U₂ ⟶ X)
     (ha : HEq a₁ a₂) (hb : HEq b₁ b₂) (hsX : HEq s₁ s₂) (htX : HEq t₁ t₂)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (β₂ : (P _ _ t₂).obj F ⟶ (P _ _ s₂).obj F) (β₁ : (P _ _ t₁).obj F ⟶ (P _ _ s₁).obj F)
     (hβ : HEq β₁ β₂) (β' : (P _ _ s₁).obj F ⟶ (P _ _ t₁).obj F)
     (hββ' : β₁ ≫ β' = 𝟙 _) (hβ'β : β' ≫ β₁ = 𝟙 _)
@@ -185,7 +185,7 @@ end Abstract
 /-- `AlgebraicGeometry.Space.modulePullbackFlatten` is the flattening of the abstract calculus at
 the inverse image of modules. -/
 theorem modulePullbackFlatten_eq_absFlatten {X Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
-    {a b : X ⟶ Y} {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {a b : X ⟶ Y} {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj ((modulePullback B S hS f).obj M) ⟶
       (modulePullback B S hS b).obj ((modulePullback B S hS f).obj M)) :
     modulePullbackFlatten f α =
@@ -194,7 +194,7 @@ theorem modulePullbackFlatten_eq_absFlatten {X Y Z : AlgebraicSpaces B S hS} (f 
 /-- `AlgebraicGeometry.Space.modulePullbackReindex` is the reindexing of the abstract calculus at
 the inverse image of modules. -/
 theorem modulePullbackReindex_eq_absReindex {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {a b : Y ⟶ Z} {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {a b : Y ⟶ Z} {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) :
     modulePullbackReindex f α =
       absReindex (@modulePullback B S hS) (@modulePullbackCompIso B S hS) f α := rfl
@@ -202,7 +202,7 @@ theorem modulePullbackReindex_eq_absReindex {X Y Z : AlgebraicSpaces B S hS} (f 
 /-- `AlgebraicGeometry.Space.pullbackTransport` is the transport of the abstract calculus at the
 inverse image of modules. -/
 theorem pullbackTransport_eq_absTransport {T X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) {f g : T ⟶ X} (h : f = g) :
+    (M : Modules.{u, u} B S hS X.obj X.property) {f g : T ⟶ X} (h : f = g) :
     pullbackTransport M h = absTransport (@modulePullback B S hS) M h := rfl
 
 variable (M : QuasicoherentModule B S hS G)
@@ -220,8 +220,10 @@ abbrev targetPairsAlpha :
 
 /-- The transition morphism `β`, read on the space of objects of the groupoid of pairs with a
 common target, is an isomorphism. -/
-instance isIso_targetPairsAlpha : IsIso (targetPairsAlpha G M) :=
+theorem isIso_targetPairsAlpha : IsIso (targetPairsAlpha G M) :=
   QuasicoherentModule.isIso_alpha M
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_targetPairsAlpha
 
 /-- The inverse `β⁻¹ : s^*ℱ ⟶ t^*ℱ` of the transition morphism, which exists by Stacks 077W,
 read on the space of objects of the groupoid of pairs with a common target. -/

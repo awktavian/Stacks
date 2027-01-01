@@ -149,7 +149,7 @@ public theorem isIso_derivedBaseChangeComp_single_of_isFlatOver {X X' S S' : Sch
     hGqcoh
     (fun U V hU hV hUV => kFlat_sectionsComplex_pullback_fromSpec f hU hV hUV
       (ProperFlatBaseChange.singleDegreeComplex F)
-      ((CochainComplex.minus_iff _).2 ⟨0, inferInstance⟩) hGqcoh
+      ((CochainComplex.minus_iff _ _).2 ⟨0, inferInstance⟩) hGqcoh
       (ProperFlatBaseChange.isFlatOver_singleDegreeComplex f F hflat))
   -- `Tot(𝒪_X[0] ⊗ 𝒢^•) ≅ 𝒢^•`: the Koszul flip of complexes followed by the right unit law of
   -- the ordinary total tensor complex. Both are isomorphisms of complexes with no coherence

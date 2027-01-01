@@ -200,9 +200,9 @@ theorem derivedPushforward_eqToHom_shift {A B : RingedSpace.{u, u}} {k k' : A �
     {K : DerivedCategory (SheafOfModules.{u} (structureSheafRing A))}
     (c : M ⟶ (derivedPushforward k).obj K) (n : ℤ) (φ : K ⟶ K⟦n⟧) :
     Eq (c ≫ (derivedPushforward k).map φ ≫ ((derivedPushforward k).commShiftIso n).hom.app K ≫
-        (eqToHom (congrArg (fun k => (derivedPushforward k).obj K) h))⟦n⟧' :
+        (eqToHom (congrArg (fun k : A ⟶ B => (derivedPushforward k).obj K) h))⟦n⟧' :
           M ⟶ ((derivedPushforward k').obj K)⟦n⟧)
-      ((c ≫ eqToHom (congrArg (fun k => (derivedPushforward k).obj K) h)) ≫
+      ((c ≫ eqToHom (congrArg (fun k : A ⟶ B => (derivedPushforward k).obj K) h)) ≫
         (derivedPushforward k').map φ ≫ ((derivedPushforward k').commShiftIso n).hom.app K :
           M ⟶ ((derivedPushforward k').obj K)⟦n⟧) := by
   subst h
@@ -276,16 +276,18 @@ image along the outer square. -/
 abbrev restrictCompX :=
   (derivedPushforwardCompIso (restrictMapX f g V W hVW) (baseMap f g)).hom.app
       (deRhamObject (f ∣_ V ≫ g.resLE W V hVW)) ≫
-    eqToHom (congrArg (fun k => (derivedPushforward k).obj
-      (deRhamObject (f ∣_ V ≫ g.resLE W V hVW))) (restrictMapX_comp f g V W hVW))
+    eqToHom (congrArg (fun k : inverseImageBase (f ∣_ V ≫ g.resLE W V hVW) ⟶ inverseImageBase g =>
+      (derivedPushforward k).obj (deRhamObject (f ∣_ V ≫ g.resLE W V hVW)))
+        (restrictMapX_comp f g V W hVW))
 
 /-- The composition isomorphism along `f⁻¹V ⟶ V ⟶ Y`, at `Ω^•_{f⁻¹V/W}`, landing in the direct
 image along the outer square. -/
 abbrev restrictCompY :=
   (derivedPushforwardCompIso (baseMap (f ∣_ V) (g.resLE W V hVW)) (restrictMapY g V W hVW)).hom.app
       (deRhamObject (f ∣_ V ≫ g.resLE W V hVW)) ≫
-    eqToHom (congrArg (fun k => (derivedPushforward k).obj
-      (deRhamObject (f ∣_ V ≫ g.resLE W V hVW))) (baseMap_comp_restrictMapY f g V W hVW))
+    eqToHom (congrArg (fun k : inverseImageBase (f ∣_ V ≫ g.resLE W V hVW) ⟶ inverseImageBase g =>
+      (derivedPushforward k).obj (deRhamObject (f ∣_ V ≫ g.resLE W V hVW)))
+        (baseMap_comp_restrictMapY f g V W hVW))
 
 /-- The canonical maps of `f` and of `(f⁻¹V ⟶ X, W ⟶ S)` compose to that of the outer square. -/
 theorem deRhamDirectImageMap_comp_restrictComparisonX :

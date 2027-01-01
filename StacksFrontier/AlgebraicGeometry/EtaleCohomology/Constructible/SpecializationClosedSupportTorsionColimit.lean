@@ -31,6 +31,10 @@ which `AlgebraicGeometry.exists_isFilteredColimit_isConstructibleAbelianSheaf_of
 * [Stacks Project, Tag 03SA](https://stacks.math.columbia.edu/tag/03SA)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

@@ -155,8 +155,11 @@ public theorem torsionSheafProperty_rightDerived_smallPushforward
   have := smallEtaleSheaf_isGrothendieckAbelian B T
   let ΨT := SmallEtale.sheafEquiv B T.obj T.property AddCommGrpCat.{u + 1}
   let ΨS := SmallEtale.sheafEquiv B S.obj S.property AddCommGrpCat.{u + 1}
-  have : ΨT.functor.Additive := ΨT.functor.additive_of_preserves_binary_products
-  have : ΨS.inverse.Additive := ΨS.inverse.additive_of_preserves_binary_products
+  -- restriction along the comparison of sites is additive by `rfl`, and `ΨT.functor` is its
+  -- inverse
+  have : ΨT.symm.functor.Additive := ⟨by intros; rfl⟩
+  have : ΨT.functor.Additive := Equivalence.inverse_additive ΨT.symm
+  have : ΨS.inverse.Additive := ⟨by intros; rfl⟩
   let D := Stacks.EtaleCohomology.smallEtaleDirectImageAb.{u + 1} (B.inclusion.map f)
   have hD : Stacks.Torsion.torsionSheafProperty.{u + 1} S.obj.smallEtaleTopology
       ((D.rightDerived n).obj (ΨT.functor.obj F)) :=

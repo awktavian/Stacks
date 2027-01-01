@@ -52,7 +52,7 @@ theorem addMonoidHom_rootsOfUnity_ext {K : Type*} [Field K] {n : ℕ} [NeZero n]
     g₁ = g₂ :=
   (rootsOfUnityHomEvalEquiv hζ R hM).injective h
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar]
   (Λ : Type) [Ring Λ] [Fintype Λ]
@@ -64,7 +64,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 on coinvariants. -/
 theorem compactSupportGeometricTwistEquiv_naturality (j : CompactificationOf (Over.mk f))
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ')
     (x : letI := connectedSpace_of_isCurve B X f
@@ -112,7 +112,7 @@ root-of-unity free (ζ-independent) Λ-linear identification, M(-1) being Hom(μ
 functoriality in ρ is properCurveCompactSupportTwoEquiv_naturality"]
 def properCurveCompactSupportTwoEquiv [IsProper f]
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -130,7 +130,7 @@ the map induced by `v` on coinvariants. -/
 @[stacks 03VL "H²_c(X_k̄, ℱ_ρ) = M_{π₁(X_k̄,η̄)}(-1) is functorial in ρ"]
 theorem properCurveCompactSupportTwoEquiv_naturality [IsProper f]
     {ρ ρ' : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))} (v : ρ ⟶ ρ')
     (x : letI := connectedSpace_of_isCurve B X f

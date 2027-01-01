@@ -211,7 +211,7 @@ def restrictedDivisorCycle (hL : IsInvertibleSheaf D p hp L)
 @[simp]
 theorem restrictedDivisorCycle_coe (hL : IsInvertibleSheaf D p hp L)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) (hW : deltaDimension D p W = k + 1) :
-    (restrictedDivisorCycle D p hp L k hL W hW).1 = restrictedDivisorCoefficients D p hp L hL W :=
+    (restrictedDivisorCycle D p hp L k hL W hW).val = restrictedDivisorCoefficients D p hp L hL W :=
   rfl
 
 end Restriction
@@ -248,11 +248,11 @@ of Stacks 0EE9 of the scheme-theoretic intersection and clause (1)(b) the pushfo
 div_{L|_W}(t_W) for the regular meromorphic section of Stacks 0EPQ, every ingredient constructed"]
 def sectionRefinedGysin (hL : IsInvertibleSheaf D p hp L) :
     CycleGroup D p (k + 1) →+
-      chowGroup.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+      chowGroup.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k :=
   refinedGysin D p hp L s k (isGood_vanishingLocus D p hp L s) hL
     (sectionGysinRule D p hp L s k hL)
-    (chowTarget.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+    (chowTarget.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p)
       (isGood_vanishingLocus D p hp L s) k)
 
 /-- For an integral closed subspace `W ⊆ X` of δ-dimension `k + 1` with `W ⊄ E`, `i^*[W]` is the
@@ -260,9 +260,9 @@ class of the cycle `[E ∩ W]_k` of the scheme-theoretic intersection `E ∩ W`.
 theorem sectionRefinedGysin_integralCycle_of_not_le (hL : IsInvertibleSheaf D p hp L)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     sectionRefinedGysin.{v} D p hp L s k hL (integralCycle D p (k + 1) W hW) =
-      chowClass.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+      chowClass.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
         (gysinIntersectionCycle D p hp (vanishingLocus D p hp L s)
           (isGood_vanishingLocus D p hp L s) k W hW hWE) :=
@@ -275,9 +275,9 @@ Weil divisor `div_{ℒ|_W}(t_W)`. -/
 theorem sectionRefinedGysin_integralCycle_of_le (hL : IsInvertibleSheaf D p hp L)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val) :
     sectionRefinedGysin.{v} D p hp L s k hL (integralCycle D p (k + 1) W hW) =
-      chowClass.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+      chowClass.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
         (containedPushforward D p (vanishingLocus D p hp L s)
           (isGood_vanishingLocus D p hp L s) k hWE (restrictedDivisorCycle D p hp L k hL W hW)) :=
@@ -289,16 +289,16 @@ sum `∑_W n_W · (i^*[W])_Z` of the coefficients of the component cycles. -/
 theorem sectionRefinedGysin_apply (hL : IsInvertibleSheaf D p hp L)
     (α : CycleGroup D p (k + 1)) :
     sectionRefinedGysin.{v} D p hp L s k hL α =
-      chowClass.{v} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+      chowClass.{v} D ((vanishingLocus D p hp L s).val.ι ≫ p)
         (isGood_vanishingLocus D p hp L s) k
         (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
           (sectionGysinRule D p hp L s k hL) α) ∧
-    ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D p hp L s).1.toFunctor,
+    ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem (vanishingLocus D p hp L s).val.toFunctor,
       (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
-          (sectionGysinRule D p hp L s k hL) α).1 Z =
+          (sectionGysinRule D p hp L s k hL) α).val Z =
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
-          α.1 W * (gysinComponentCycle D p (vanishingLocus D p hp L s)
-            (isGood_vanishingLocus D p hp L s) k (sectionGysinRule D p hp L s k hL) W).1 Z :=
+          α.val W * (gysinComponentCycle D p (vanishingLocus D p hp L s)
+            (isGood_vanishingLocus D p hp L s) k (sectionGysinRule D p hp L s k hL) W).val Z :=
   ⟨rfl, fun Z ↦ gysinCycleMap_apply D p (vanishingLocus D p hp L s)
     (isGood_vanishingLocus D p hp L s) k (sectionGysinRule D p hp L s k hL) α Z⟩
 
@@ -325,9 +325,9 @@ theorem sectionCartierIntersection_apply (hL : IsInvertibleSheaf D p hp L)
     (α : CycleGroup D p (k + 1)) :
     sectionCartierIntersection.{v} D p hp L s k hL hCartier α =
       chowClass.{v} D p hp k
-        (cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L s).2.1
-          (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).2.2 p hp.2.2
-          ((vanishingLocus D p hp L s).1.ι ≫ p) rfl k
+        (cycleGroupClosedPushforward D hp.1 (vanishingLocus D p hp L s).property.1
+          (D.isDecentSpace_of_isGood p hp) (vanishingLocus D p hp L s).property.2 p hp.2.2
+          ((vanishingLocus D p hp L s).val.ι ≫ p) rfl k
           (gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k
             (sectionGysinRule D p hp L s k hL) α)) :=
   rfl

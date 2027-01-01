@@ -41,6 +41,13 @@ connection on `M(b)` for which `β_b` is horizontal.
 * [Stacks Project, Remark 60.17.6, Tag 07KJ](https://stacks.math.columbia.edu/tag/07KJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 universe u v w

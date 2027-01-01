@@ -41,6 +41,11 @@ Finite presentation is Stacks 03DL (7), `SheafOfModules.IsFinitePresentationOnSi
   **Stacks 08KV (b).**
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -59,7 +64,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **Finite type is preserved by the pullback of modules of algebraic spaces** (Stacks 03DO),
 for Mathlib's `SheafOfModules.IsFiniteType`. -/
 theorem isFiniteType_modulePullback {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (hM : M.IsFiniteType) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (hM : M.IsFiniteType) :
     ((modulePullback B S hS k).obj M).IsFiniteType :=
   Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite _
     (isFiniteTypeOnSite_modulePullback B S hS k M
@@ -68,23 +73,24 @@ theorem isFiniteType_modulePullback {Z Z' : AlgebraicSpaces B S hS} (k : Z' ⟶ 
 /-- The sections of a quasi-coherent module of finite type over an affine étale chart are a
 finite module. -/
 theorem module_finite_sections_of_isFiniteType {Z : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (hq : M.IsQuasicoherentOnSite) (hM : M.IsFiniteType)
-    (W : SmallEtale B S hS Z.1) (hW : IsAffine (chartScheme W)) :
-    Module.Finite (chartRing B S hS Z.1 Z.2 W) (M.val.obj (op W)) :=
+    (M : Modules.{u, u} B S hS Z.obj
+        Z.property) (hq : M.IsQuasicoherentOnSite) (hM : M.IsFiniteType)
+    (W : SmallEtale B S hS Z.obj) (hW : IsAffine (chartScheme W)) :
+    Module.Finite (chartRing B S hS Z.obj Z.property W) (M.val.obj (op W)) :=
   module_finite_sections_of_isCartesianOnAffineCharts_of_isFiniteTypeOnSite M
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.1 Z.2 M hq)
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Z.obj Z.property M hq)
     (Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType M hM) W hW
 
 include hi hf in
 /-- **Over an affine chart of `V'` carrying a Milnor cube, the sections of a quasi-coherent module
 flat over `Y'` whose two restrictions are of finite type form a finite module.** -/
-theorem module_finite_sections_of_restrict (M : Modules.{u, u} B S hS V'.1 V'.2)
+theorem module_finite_sections_of_restrict (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : FlatQuasicoherentOver g M)
     (hG : ((modulePullback B S hS (targetRestriction i f g)).obj M).IsFiniteType)
     (hF : ((modulePullback B S hS (ambientRestriction i f g)).obj M).IsFiniteType)
-    (d : ChartDiagram B S hS V'.1 (pushout i f).1 g.hom) (hU : IsAffine (chartScheme d.U))
+    (d : ChartDiagram B S hS V'.obj (pushout i f).obj g.hom) (hU : IsAffine (chartScheme d.U))
     (hV : IsAffine (chartScheme d.V)) :
-    Module.Finite (chartRing B S hS V'.1 V'.2 d.U) (M.val.obj (op d.U)) := by
+    Module.Finite (chartRing B S hS V'.obj V'.property d.U) (M.val.obj (op d.U)) := by
   have hWV := isAffine_smallBaseChange_obj B S hS _ (rep_targetRestriction i f g hi hf)
     (isAffineHom_targetRestriction i f g hi hf) d.U hU
   have hWU' := isAffine_smallBaseChange_obj B S hS _ (rep_ambientRestriction i f g hi hf)
@@ -99,14 +105,14 @@ theorem module_finite_sections_of_restrict (M : Modules.{u, u} B S hS V'.1 V'.2)
   have hcube := isMilnorCube_chart i f g hi hf d hU hV
   have hbij := bijective_squareUnit_app_of_isMilnorCube (commonToTarget i f g)
     (targetRestriction i f g) (commonToAmbient i f g) (ambientRestriction i f g)
-    (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hi hf)
-    (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi hf)
+    (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hf)
+    (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi)
     (rep_ambientRestriction i f g hi hf) (rep_commonTargetComp i f g hi hf)
     (rep_commonAmbientComp i f g hi hf) d.U hWV hWU' hWU M hM.1 hU hcube hflat
   have hfin := finite_glue_of_isMilnorCube (commonToTarget i f g) (targetRestriction i f g)
     (commonToAmbient i f g) (ambientRestriction i f g) (commonToAmbient_comp_eq i f g)
-    (rep_commonToTarget i f g hi hf) (rep_targetRestriction i f g hi hf)
-    (rep_commonToAmbient i f g hi hf) (rep_ambientRestriction i f g hi hf)
+    (rep_commonToTarget i f g hf) (rep_targetRestriction i f g hi hf)
+    (rep_commonToAmbient i f g hi) (rep_ambientRestriction i f g hi hf)
     (rep_commonTargetComp i f g hi hf) (rep_commonAmbientComp i f g hi hf) d.U
     ((TripleGluing.restrictFunctor (squareOverlap (commonToTarget i f g)
       (targetRestriction i f g) (commonToAmbient i f g) (ambientRestriction i f g)
@@ -118,18 +124,19 @@ theorem module_finite_sections_of_restrict (M : Modules.{u, u} B S hS V'.1 V'.2)
 /-- Every object of the small étale site of `V'` is covered by affine charts `d.U` of chart
 diagrams of `g` with `d.V` affine, so a property holding on all of these holds on a cover. -/
 private theorem exists_cover_of_forall_affine_chartDiagram
-    (U : (smallEtaleRingedSite B S hS V'.1 V'.2).C)
-    (P : (smallEtaleRingedSite B S hS V'.1 V'.2).C → Prop)
-    (hP : ∀ d : ChartDiagram B S hS V'.1 (pushout i f).1 g.hom,
+    (U : (smallEtaleRingedSite B S hS V'.obj V'.property).C)
+    (P : (smallEtaleRingedSite B S hS V'.obj V'.property).C → Prop)
+    (hP : ∀ d : ChartDiagram B S hS V'.obj (pushout i f).obj g.hom,
       IsAffine (chartScheme d.U) → IsAffine (chartScheme d.V) → P d.U) :
-    ∃ (I : Type (u + 1)) (V : I → (smallEtaleRingedSite B S hS V'.1 V'.2).C) (k : ∀ i, V i ⟶ U),
-      Sieve.ofArrows V k ∈ (smallEtaleRingedSite B S hS V'.1 V'.2).J U ∧ ∀ i, P (V i) := by
-  refine ⟨Σ Z : SmallEtale B S hS V'.1, {k : Z ⟶ U //
-      IsAffine ((SmallEtale.toOver B S hS V'.1 ⋙ BigFppfOver.toScheme B S hS).obj Z) ∧
-      ∃ d : ChartDiagram B S hS V'.1 (pushout i f).1 g.hom, ∃ _ : d.U = Z,
-        IsAffine ((SmallEtale.toOver B S hS (pushout i f).1 ⋙
+    ∃ (I : Type (u + 1)) (V : I → (smallEtaleRingedSite B S hS V'.obj V'.property).C) (k : ∀ i,
+        V i ⟶ U),
+      Sieve.ofArrows V k ∈ (smallEtaleRingedSite B S hS V'.obj V'.property).J U ∧ ∀ i, P (V i) := by
+  refine ⟨Σ Z : SmallEtale B S hS V'.obj, {k : Z ⟶ U //
+      IsAffine ((SmallEtale.toOver B S hS V'.obj ⋙ BigFppfOver.toScheme B S hS).obj Z) ∧
+      ∃ d : ChartDiagram B S hS V'.obj (pushout i f).obj g.hom, ∃ _ : d.U = Z,
+        IsAffine ((SmallEtale.toOver B S hS (pushout i f).obj ⋙
           BigFppfOver.toScheme B S hS).obj d.V) ∧ True},
-    fun x => x.1, fun x => x.2.1, ?_, fun x => ?_⟩
+    fun x => x.1, fun x => x.2.val, ?_, fun x => ?_⟩
   · refine GrothendieckTopology.superset_covering _ ?_
       (generate_affineChartDiagram_mem_topology B S hS g (fun _ => True) (fun _ _ => trivial) U)
     rintro Z k ⟨Z', a, b, hb, rfl⟩
@@ -140,21 +147,21 @@ private theorem exists_cover_of_forall_affine_chartDiagram
 include hi hf in
 /-- **The converse half of Stacks 08KV (a)**: a quasi-coherent module flat over `Y'` whose two
 restrictions are of finite type is of finite type. -/
-theorem isFiniteType_of_restrict (M : Modules.{u, u} B S hS V'.1 V'.2)
+theorem isFiniteType_of_restrict (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : FlatQuasicoherentOver g M)
     (hG : ((modulePullback B S hS (targetRestriction i f g)).obj M).IsFiniteType)
     (hF : ((modulePullback B S hS (ambientRestriction i f g)).obj M).IsFiniteType) :
     M.IsFiniteType := by
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS V'.1 V'.2 M hM.1
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS V'.obj V'.property M hM.1
   exact Stacks.SheafOfModules.isFiniteType_of_isFiniteTypeOnSite M ⟨fun U =>
     exists_cover_of_forall_affine_chartDiagram i f g U
       (fun Z => SheafOfModules.HasFiniteGlobalGenerators (M.over Z)) fun d hZ hV =>
-      hasFiniteGlobalGenerators_over_of_moduleFinite B S hS V'.1 V'.2 M hcart d.U hZ
+      hasFiniteGlobalGenerators_over_of_moduleFinite B S hS V'.obj V'.property M hcart d.U hZ
         (module_finite_sections_of_restrict i f g hi hf M hM hG hF d hZ hV)⟩
 
 include hi hf in
 /-- **Stacks 08KV (a), with the pushout given.** -/
-theorem isFiniteType_iff_restrict_of_hasPushout (M : Modules.{u, u} B S hS V'.1 V'.2)
+theorem isFiniteType_iff_restrict_of_hasPushout (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : FlatQuasicoherentOver g M) :
     M.IsFiniteType ↔
       ((TripleGluing.restrictFunctor (squareOverlap (commonToTarget i f g)
@@ -204,15 +211,15 @@ include hi hf in
 presentation, the sections of a quasi-coherent module flat over `Y'` whose two restrictions are of
 finite presentation form a finitely presented module.** -/
 theorem module_finitePresentation_sections_of_restrict
-    (hg : IsLocallyOfFinitePresentation B S hS g.hom) (M : Modules.{u, u} B S hS V'.1 V'.2)
+    (hg : IsLocallyOfFinitePresentation B S hS g.hom) (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : FlatQuasicoherentOver g M)
     (hG : SheafOfModules.IsFinitePresentationOnSite
       ((modulePullback B S hS (targetRestriction i f g)).obj M))
     (hF : SheafOfModules.IsFinitePresentationOnSite
       ((modulePullback B S hS (ambientRestriction i f g)).obj M))
-    (d : ChartDiagram B S hS V'.1 (pushout i f).1 g.hom) (hU : IsAffine (chartScheme d.U))
+    (d : ChartDiagram B S hS V'.obj (pushout i f).obj g.hom) (hU : IsAffine (chartScheme d.U))
     (hV : IsAffine (chartScheme d.V)) :
-    Module.FinitePresentation (chartRing B S hS V'.1 V'.2 d.U) (M.val.obj (op d.U)) := by
+    Module.FinitePresentation (chartRing B S hS V'.obj V'.property d.U) (M.val.obj (op d.U)) := by
   have hWV := isAffine_smallBaseChange_obj B S hS _ (rep_targetRestriction i f g hi hf)
     (isAffineHom_targetRestriction i f g hi hf) d.U hU
   have hWU' := isAffine_smallBaseChange_obj B S hS _ (rep_ambientRestriction i f g hi hf)
@@ -231,23 +238,23 @@ theorem module_finitePresentation_sections_of_restrict
   have hflat := (isFlatOverOnChartDiagram_iff_flat_sections B S hS g M hM.1 d hU hV).1 (hM.2 d)
   have hσ : (chartDiagramRestrict B S hS g d).FinitePresentation := by
     have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS V'.1).obj d.U)) := hU
+      ((SmallEtale.toOver B S hS V'.obj).obj d.U)) := hU
     have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((SmallEtale.toOver B S hS (pushout i f).1).obj d.V)) := hV
-    show ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom.FinitePresentation
+      ((SmallEtale.toOver B S hS (pushout i f).obj).obj d.V)) := hV
+    change ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom.FinitePresentation
     exact HasRingHomProperty.appTop (P := @LocallyOfFinitePresentation) _
       (locallyOfFinitePresentation_chartDiagram B S hS hg d)
   have hcube := isMilnorCube_chart i f g hi hf d hU hV
   have hbij := bijective_squareUnit_app_of_isMilnorCube (commonToTarget i f g)
     (targetRestriction i f g) (commonToAmbient i f g) (ambientRestriction i f g)
-    (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hi hf)
-    (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi hf)
+    (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hf)
+    (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi)
     (rep_ambientRestriction i f g hi hf) (rep_commonTargetComp i f g hi hf)
     (rep_commonAmbientComp i f g hi hf) d.U hWV hWU' hWU M hM.1 hU hcube hflat
   have hfp := finitePresentation_glue_of_isMilnorCube (commonToTarget i f g)
     (targetRestriction i f g) (commonToAmbient i f g) (ambientRestriction i f g)
-    (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hi hf)
-    (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi hf)
+    (commonToAmbient_comp_eq i f g) (rep_commonToTarget i f g hf)
+    (rep_targetRestriction i f g hi hf) (rep_commonToAmbient i f g hi)
     (rep_ambientRestriction i f g hi hf) (rep_commonTargetComp i f g hi hf)
     (rep_commonAmbientComp i f g hi hf) d.U
     ((TripleGluing.restrictFunctor (squareOverlap (commonToTarget i f g)
@@ -263,23 +270,23 @@ include hi hf in
 quasi-coherent module flat over `Y'` whose two restrictions are of finite presentation is of
 finite presentation. -/
 theorem isFinitePresentationOnSite_of_restrict
-    (hg : IsLocallyOfFinitePresentation B S hS g.hom) (M : Modules.{u, u} B S hS V'.1 V'.2)
+    (hg : IsLocallyOfFinitePresentation B S hS g.hom) (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : FlatQuasicoherentOver g M)
     (hG : SheafOfModules.IsFinitePresentationOnSite
       ((modulePullback B S hS (targetRestriction i f g)).obj M))
     (hF : SheafOfModules.IsFinitePresentationOnSite
       ((modulePullback B S hS (ambientRestriction i f g)).obj M)) :
     SheafOfModules.IsFinitePresentationOnSite M := by
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS V'.1 V'.2 M hM.1
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS V'.obj V'.property M hM.1
   exact ⟨fun U => exists_cover_of_forall_affine_chartDiagram i f g U
     (fun Z => SheafOfModules.HasFiniteGlobalPresentation (M.over Z)) fun d hZ hV =>
-    hasFiniteGlobalPresentation_over_of_moduleFinitePresentation B S hS V'.1 V'.2 M hcart
+    hasFiniteGlobalPresentation_over_of_moduleFinitePresentation B S hS V'.obj V'.property M hcart
       d.U hZ (module_finitePresentation_sections_of_restrict i f g hi hf hg M hM hG hF d hZ hV)⟩
 
 include hi hf in
 /-- **Stacks 08KV (b), with the pushout given.** -/
 theorem isFinitePresentationOnSite_iff_restrict_of_hasPushout
-    (hg : IsLocallyOfFinitePresentation B S hS g.hom) (M : Modules.{u, u} B S hS V'.1 V'.2)
+    (hg : IsLocallyOfFinitePresentation B S hS g.hom) (M : Modules.{u, u} B S hS V'.obj V'.property)
     (hM : FlatQuasicoherentOver g M) :
     SheafOfModules.IsFinitePresentationOnSite M ↔
       SheafOfModules.IsFinitePresentationOnSite

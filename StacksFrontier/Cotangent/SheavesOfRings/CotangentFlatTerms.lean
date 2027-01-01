@@ -83,8 +83,12 @@ theorem standardResolution_obj_free (n : ℕ) :
 /-- **The sheaf of relative differentials of a term of the standard resolution is flat.** The
 term is a free `A`-algebra sheaf, so its differentials are free on its sheaf of generators. -/
 theorem isFlat_resolutionDifferentials (n : ℕ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, max u v w, max u v w}
       (O := resolutionTerm J f (op ⦋n⦌)) (resolutionDifferentials J f (op ⦋n⦌)) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have key : ∀ (X : Under A) (E : Sheaf J (Type (max u v w))),
       X = (freeAlgebraSheaf J A).obj E →
       AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, max u v w, max u v w} (O := X.right)
@@ -114,15 +118,21 @@ noncomputable def cotangentSimplicialModuleCorepresentableBy (n : SimplexCategor
 same derivations**: that is the universal property of `Ω_{P_n/A} ⊗_{P_n} B`, obtained by
 composing the extension–restriction adjunction with the corepresentation of the derivations. -/
 noncomputable def extendScalarsDifferentialsCorepresentableBy (n : SimplexCategoryᵒᵖ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (resolutionDerivationsFunctor J f n).CorepresentableBy
       ((Stacks.FlatChangeOfRings.extendScalars (resolutionAugmentation J f n)).obj
         (resolutionDifferentials J f n)) where
   homEquiv {M} :=
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     ((Stacks.FlatChangeOfRings.extendScalarsAdjunction
         (resolutionAugmentation J f n)).homEquiv (resolutionDifferentials J f n) M).trans
       (derivationsFunctor.{max u v w} A (resolutionTerm J f n)
         (resolutionBase J f n)).corepresentableBy.homEquiv
   homEquiv_comp {M N} g k := by
+    have := hasSheafifyAddCommGrpCat.{u, v, w} J
+    have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     refine Eq.trans (congrArg (fun z => (derivationsFunctor.{max u v w} A
         (resolutionTerm J f n) (resolutionBase J f n)).corepresentableBy.homEquiv z)
       (Adjunction.homEquiv_naturality_right
@@ -135,6 +145,8 @@ noncomputable def extendScalarsDifferentialsCorepresentableBy (n : SimplexCatego
 the differentials of `P_n` along the augmentation**, both corepresenting the `A`-derivations
 of `P_n`. -/
 noncomputable def cotangentSimplicialModuleObjIso (n : SimplexCategoryᵒᵖ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (cotangentSimplicialModule.{u, v, w} J f).object.obj n ≅
       (Stacks.FlatChangeOfRings.extendScalars (resolutionAugmentation J f n)).obj
         (resolutionDifferentials J f n) :=
@@ -145,8 +157,12 @@ noncomputable def cotangentSimplicialModuleObjIso (n : SimplexCategoryᵒᵖ) :
 differentials of a term of the standard resolution are free on its sheaf of generators, and
 extension of scalars preserves flatness. -/
 theorem isFlat_cotangentSimplicialModule_obj (n : ℕ) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     AlgebraicGeometry.SheafOfModules.IsFlat.{v, u, max u v w, max u v w} (O := B)
       ((cotangentSimplicialModule.{u, v, w} J f).object.obj (op ⦋n⦌)) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   Stacks.SheafOfModules.FlatRetract.isFlat_of_iso B
     (cotangentSimplicialModuleObjIso J f (op ⦋n⦌)).symm
     (Stacks.FlatChangeOfRings.isFlat_extendScalars (resolutionAugmentation J f (op ⦋n⦌)) _

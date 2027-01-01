@@ -3,6 +3,7 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.SheafifiedHigherDirectImage
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.HigherDirectImage.CohomologyViaSectionComplex
 import StacksCore.Tactic.StacksAttribute
+import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The induction step for the vanishing condition under a change of topology
@@ -174,10 +175,10 @@ theorem exists_coarseCover_restrict_eq_zero (S : CohomologyComparison C) (m : �
   -- and hence on a fine covering family of `U.left`
   obtain ⟨R₀, hR₀mem, hR₀le⟩ :=
     S.fineCoverage.mem_toGrothendieck_iff_of_isStableUnderComposition.mp
-      ((S.fineCoverage.toGrothendieck.mem_over_iff R₁.1).1 R₁.2)
+      ((S.fineCoverage.toGrothendieck.mem_over_iff R₁.val).1 R₁.property)
   have hR₀E : ∀ ⦃Y : C⦄ (r : Y ⟶ U.left), R₀ r →
       E (Over.homMk r : Over.mk (r ≫ U.hom) ⟶ U) :=
-    fun _ r hr => hR₁ ⟨_, _, (Sieve.overEquiv_iff R₁.1 r).1 (hR₀le _ r hr)⟩
+    fun _ r hr => hR₁ ⟨_, _, (Sieve.overEquiv_iff R₁.val r).1 (hR₀le _ r hr)⟩
   -- the three-stage refinement of that family
   obtain ⟨T, hTmem, hT⟩ := S.covering_refinement U.left R₀ hR₀mem
   have key : ∀ ⦃V : C⦄ (v : V ⟶ U.left), T v →
@@ -210,7 +211,7 @@ theorem exists_coarseCover_restrict_eq_zero (S : CohomologyComparison C) (m : �
           (Over.homMk (b ≫ i) hbie : g.Y ⟶ Over.mk (e ≫ U.hom)) ≫
             (Over.homMk e : Over.mk (e ≫ U.hom) ⟶ U) := by
         ext
-        show (g.f.left ≫ f) ≫ v = (b ≫ i) ≫ e
+        change (g.f.left ≫ f) ≫ v = (b ≫ i) ≫ e
         rw [Category.assoc, ← h1]
         simp
       rw [← Stacks.sheafCohomologyRestriction_comp]
@@ -220,9 +221,9 @@ theorem exists_coarseCover_restrict_eq_zero (S : CohomologyComparison C) (m : �
       exact hmem
     obtain ⟨R'', hR''⟩ := hdesc X F hF Vo Wo fv hPf hfcov
       (Stacks.sheafCohomologyRestriction Jf wv m F ξ) hinput
-    refine Jc.superset_covering ?_ R''.2
+    refine Jc.superset_covering ?_ R''.property
     intro Z h hh
-    show Stacks.sheafCohomologyRestriction Jf (h ≫ wv) m F ξ = 0
+    change Stacks.sheafCohomologyRestriction Jf (h ≫ wv) m F ξ = 0
     rw [Stacks.sheafCohomologyRestriction_comp]
     exact hR'' ⟨Z, h, hh⟩
   -- transitivity of the coarser topology along the first stage of the refinement
@@ -232,13 +233,13 @@ theorem exists_coarseCover_restrict_eq_zero (S : CohomologyComparison C) (m : �
     intro Z w hw
     obtain ⟨Y₀, a, v, hTv, hav⟩ : Sieve.generate T w.left := hw
     have hav' : a ≫ (Over.mk (v ≫ U.hom) : Over X).hom = Z.hom := by
-      show a ≫ v ≫ U.hom = Z.hom
+      change a ≫ v ≫ U.hom = Z.hom
       rw [← Category.assoc, hav]
       exact Over.w w
     have hfacw : (Over.homMk a hav' : Z ⟶ Over.mk (v ≫ U.hom)) ≫
         (Over.homMk v : Over.mk (v ≫ U.hom) ⟶ U) = w := by
       ext
-      show a ≫ v = w.left
+      change a ≫ v = w.left
       exact hav
     rw [← hfacw, Sieve.pullback_comp]
     exact Jc.pullback_stable _ (key v hTv)

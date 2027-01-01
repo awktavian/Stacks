@@ -75,8 +75,8 @@ of `T` on which `x` restricts into `Z`. -/
 def IsEtaleLocalOnSource (Z : Subfunctor X) : Prop :=
   ∀ (T : BigFppfOver B S hS) (x : X.obj (op T)),
     (∀ y : points B S hS (yoneda.obj T), ∃ W : SmallEtale B S hS (yoneda.obj T),
-      y ∈ Set.range (pointsMap B S hS (yoneda.obj W.1.left) W.1.hom) ∧
-        X.map (yonedaEquiv W.1.hom).op x ∈ Z.obj (op W.1.left)) →
+      y ∈ Set.range (pointsMap B S hS (yoneda.obj W.obj.left) W.obj.hom) ∧
+        X.map (yonedaEquiv W.obj.hom).op x ∈ Z.obj (op W.obj.left)) →
       x ∈ Z.obj (op T)
 
 /-- On the scheme chart `w : W ⟶ X`, the subfunctor `Z` is *cut out by the ideals `I, J`* of
@@ -124,10 +124,10 @@ theorem IsEtaleLocalOnSource.mem_of_family {Z : Subfunctor X} (hZ : IsEtaleLocal
   obtain ⟨i, hi⟩ := hcov (pointsEquivScheme B S hS T y)
   refine ⟨⟨CostructuredArrow.mk (yoneda.map (w i)),
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ (w i)).2 (hw i)⟩, ?_, ?_⟩
-  · show y ∈ Set.range (pointsMap B S hS (yoneda.obj (W i)) (yoneda.map (w i)))
+  · change y ∈ Set.range (pointsMap B S hS (yoneda.obj (W i)) (yoneda.map (w i)))
     rw [range_pointsMap_yoneda_map]
     exact ⟨_, hi, (pointsEquivScheme B S hS T).symm_apply_apply y⟩
-  · show X.map (yonedaEquiv (yoneda.map (w i))).op x ∈ _
+  · change X.map (yonedaEquiv (yoneda.map (w i))).op x ∈ _
     rw [yonedaEquiv_yoneda_map]
     exact hmem i
 
@@ -155,7 +155,7 @@ theorem exists_affine_open_family (T : BigFppfOver B S hS) :
     ((iSup_affineOpens_eq_top _).ge (Set.mem_univ p))
   refine ⟨i, ?_⟩
   have := hrange i
-  show p ∈ Set.range ((BigFppfOver.toScheme B S hS).map (π i))
+  change p ∈ Set.range ((BigFppfOver.toScheme B S hS).map (π i))
   rw [this]
   exact hi
 
@@ -236,7 +236,7 @@ theorem preimage_eq_subschemePoints_of_isCutOutBy {Z : Subfunctor X}
   · obtain ⟨ι, V', π, hV', hπ, hcov⟩ := exists_affine_open_family T.unop
     rw [mem_preimage_iff_map]
     refine hZ.mem_of_family _ π (fun k => by have := hπ k; infer_instance) hcov fun k => ?_
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp, ← mem_preimage_iff_map]
+    rw [← Functor.map_comp_apply, ← op_comp, ← mem_preimage_iff_map]
     exact (haff _ (hV' k) _).2 ((subschemePoints B S hS _).map (π k).op ht)
 
 /-! ### The sheaf property -/
@@ -247,8 +247,8 @@ which lies in the subfunctor fppf locally lies in it on the base change of every
 theorem isSheaf_of_isCutOutBy (hX : IsAlgebraicSpace B S hS X) {Z : Subfunctor X}
     (hZ : IsEtaleLocalOnSource Z)
     (hchart : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I J) :
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I J) :
     Presheaf.IsSheaf (BigFppfOver.topology B S hS) Z.toFunctor := by
   rw [isSheaf_iff_isSheaf_of_type,
     Subfunctor.isSheaf_iff _ ((isSheaf_iff_isSheaf_of_type _ _).1 hX.isSheaf)]
@@ -256,33 +256,33 @@ theorem isSheaf_of_isCutOutBy (hX : IsAlgebraicSpace B S hS X) {Z : Subfunctor X
   refine hZ T.unop x fun y => ?_
   set xT : yoneda.obj T.unop ⟶ X := yonedaEquiv.symm x with hxT
   obtain ⟨V, ⟨v, hv⟩, hVaff, I, J, hcut⟩ := hchart (pointsMap B S hS (yoneda.obj T.unop) xT y)
-  have hrep := V.2.rep
-  have hsq : IsPullback (hrep.fst xT) (yoneda.map (hrep.snd xT)) V.1.hom xT := hrep.isPullback xT
-  have hq : Etale ((BigFppfOver.toScheme B S hS).map (hrep.snd xT)) := V.2.property_snd xT
+  have hrep := V.property.rep
+  have hsq : IsPullback (hrep.fst xT) (yoneda.map (hrep.snd xT)) V.obj.hom xT := hrep.isPullback xT
+  have hq : Etale ((BigFppfOver.toScheme B S hS).map (hrep.snd xT)) := V.property.property_snd xT
   obtain ⟨p, -, hp2⟩ := exists_points_of_isPullback B S hS hsq v y hv
   refine ⟨⟨CostructuredArrow.mk (yoneda.map (hrep.snd xT)),
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS _ _).2 hq⟩, ⟨p, hp2⟩, ?_⟩
-  show X.map (yonedaEquiv (yoneda.map (hrep.snd xT))).op x ∈ _
+  change X.map (yonedaEquiv (yoneda.map (hrep.snd xT))).op x ∈ _
   rw [yonedaEquiv_yoneda_map]
-  set f : hrep.pullback xT ⟶ V.1.left := yoneda.preimage (hrep.fst xT) with hf
-  have hfq : yoneda.map (hrep.snd xT) ≫ xT = yoneda.map f ≫ V.1.hom := by
+  set f : hrep.pullback xT ⟶ V.obj.left := yoneda.preimage (hrep.fst xT) with hf
+  have hfq : yoneda.map (hrep.snd xT) ≫ xT = yoneda.map f ≫ V.obj.hom := by
     rw [hf, Functor.map_preimage]
     exact hsq.w.symm
   have hx' : ∀ {W : BigFppfOver B S hS} (k : W ⟶ hrep.pullback xT),
-      X.map (k ≫ hrep.snd xT).op x = X.map (k ≫ f).op (yonedaEquiv V.1.hom) := by
+      X.map (k ≫ hrep.snd xT).op x = X.map (k ≫ f).op (yonedaEquiv V.obj.hom) := by
     intro W k
     have h1 : x = yonedaEquiv xT := by rw [hxT, Equiv.apply_symm_apply]
     rw [h1, map_op_yonedaEquiv, map_op_yonedaEquiv]
     have h2 := congrArg (fun φ => yonedaEquiv (yoneda.map k ≫ φ)) hfq
     simp only [yonedaEquiv_comp, yonedaEquiv_yoneda_map] at h2
     simpa using h2
-  have hmem : f ∈ (Z.preimage V.1.hom).obj (op (hrep.pullback xT)) := by
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left) := hVaff
+  have hmem : f ∈ (Z.preimage V.obj.hom).obj (op (hrep.pullback xT)) := by
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left) := hVaff
     rw [preimage_eq_subschemePoints_of_isCutOutBy hZ hcut] at ⊢
     refine mem_subschemePoints_mk_of_sieve _ f
       ((BigFppfOver.topology B S hS).pullback_stable (hrep.snd xT) hx) ?_
     intro W k hk
-    show k ≫ f ∈ _
+    change k ≫ f ∈ _
     rw [← preimage_eq_subschemePoints_of_isCutOutBy hZ hcut, mem_preimage_iff_map, ← hx' k]
     exact hk
   have := hx' (𝟙 _)
@@ -405,13 +405,13 @@ theorem preimage_eq_subschemePoints_sigma {Z : Subfunctor X} (hZ : IsEtaleLocalO
     obtain ⟨h, hh⟩ := hsk
     rw [mem_subschemePoints_mk_iff]
     refine ⟨h ≫ Sigma.ι _ k, ?_⟩
-    rw [Category.assoc, Sigma.ι_desc, ← Category.assoc, hh, ← Functor.map_comp, hs k]
+    rw [Category.assoc, Sigma.ι_comp_desc, ← Category.assoc, hh, ← Functor.map_comp, hs k]
   · obtain ⟨h, hh⟩ := (mem_subschemePoints_mk_iff _ t).1 ht
     obtain ⟨T', π, s, hπ, hπcov, hs⟩ := exists_restrict_family j hj hcov t
-    show g.app T t ∈ Z.obj T
+    change g.app T t ∈ Z.obj T
     rw [← map_op_yonedaEquiv]
     refine hZ.mem_of_family _ π (fun k => by have := hπ k; infer_instance) hπcov fun k => ?_
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp, ← mem_preimage_iff_map, ← hs k,
+    rw [← Functor.map_comp_apply, ← op_comp, ← mem_preimage_iff_map, ← hs k,
       ← mem_preimage_comp_iff, hY k, mem_subschemePoints_mk_iff]
     have hpb := sigmaMap_component_pullback Y (fun i => (BigFppfOver.toScheme B S hS).obj (W i))
       f k
@@ -419,7 +419,7 @@ theorem preimage_eq_subschemePoints_sigma {Z : Subfunctor X} (hZ : IsEtaleLocalO
         Sigma.ι (fun i => (BigFppfOver.toScheme B S hS).obj (W i)) k =
         ((BigFppfOver.toScheme B S hS).map (π k) ≫ h) ≫ Limits.Sigma.map f := by
       rw [← cancel_mono (Sigma.desc fun i => (BigFppfOver.toScheme B S hS).map (j i)),
-        Category.assoc, Sigma.ι_desc, Category.assoc, Category.assoc, ← sigmaSubschemeι_eq, hh,
+        Category.assoc, Sigma.ι_comp_desc, Category.assoc, Category.assoc, ← sigmaSubschemeι_eq, hh,
         ← Functor.map_comp, ← Functor.map_comp, hs k]
     exact ⟨hpb.lift _ _ hw, hpb.lift_fst _ _ _⟩
 
@@ -473,25 +473,25 @@ variable (R : ∀ {W : BigFppfOver B S hS},
 satisfying `R`. -/
 theorem exists_affine_etale_cutOut (_hX : IsAlgebraicSpace B S hS X) {Z : Subfunctor X}
     (hchart : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I J ∧
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I J ∧
         R I J)
     {U₀ : BigFppfOver B S hS} (φ₀ : yoneda.obj U₀ ⟶ X) (u : (BigFppfOver.toScheme B S hS).obj U₀) :
-    ∃ (A : BigFppfOver B S hS) (a : A ⟶ U₀) (V : SmallEtale B S hS X) (m : A ⟶ V.1.left)
-      (I J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)),
+    ∃ (A : BigFppfOver B S hS) (a : A ⟶ U₀) (V : SmallEtale B S hS X) (m : A ⟶ V.obj.left)
+      (I J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)),
       IsAffine ((BigFppfOver.toScheme B S hS).obj A) ∧
       Etale ((BigFppfOver.toScheme B S hS).map a) ∧
       u ∈ Set.range ((BigFppfOver.toScheme B S hS).map a) ∧
-      yoneda.map m ≫ V.1.hom = yoneda.map a ≫ φ₀ ∧ IsCutOutBy Z V.1.hom I J ∧ R I J := by
+      yoneda.map m ≫ V.obj.hom = yoneda.map a ≫ φ₀ ∧ IsCutOutBy Z V.obj.hom I J ∧ R I J := by
   obtain ⟨y, hy⟩ := (bijective_pointsToScheme B S hS U₀).2 u
   obtain ⟨V, ⟨v, hv⟩, -, I, J, hcut, hR⟩ := hchart (pointsMap B S hS (yoneda.obj U₀) φ₀ y)
-  have hrep := V.2.rep
-  have hsq : IsPullback (hrep.fst φ₀) (yoneda.map (hrep.snd φ₀)) V.1.hom φ₀ := hrep.isPullback φ₀
-  have hq : Etale ((BigFppfOver.toScheme B S hS).map (hrep.snd φ₀)) := V.2.property_snd φ₀
+  have hrep := V.property.rep
+  have hsq : IsPullback (hrep.fst φ₀) (yoneda.map (hrep.snd φ₀)) V.obj.hom φ₀ := hrep.isPullback φ₀
+  have hq : Etale ((BigFppfOver.toScheme B S hS).map (hrep.snd φ₀)) := V.property.property_snd φ₀
   obtain ⟨p, -, hp2⟩ := exists_points_of_isPullback B S hS hsq v y hv
   let P := hrep.pullback φ₀
-  let f : P ⟶ V.1.left := yoneda.preimage (hrep.fst φ₀)
-  have hfq : yoneda.map f ≫ V.1.hom = yoneda.map (hrep.snd φ₀) ≫ φ₀ := by
+  let f : P ⟶ V.obj.left := yoneda.preimage (hrep.fst φ₀)
+  have hfq : yoneda.map f ≫ V.obj.hom = yoneda.map (hrep.snd φ₀) ≫ φ₀ := by
     rw [Functor.map_preimage]
     exact hsq.w
   obtain ⟨_, ⟨O, hO, rfl⟩, hpO, -⟩ :=
@@ -508,7 +508,7 @@ theorem exists_affine_etale_cutOut (_hX : IsAlgebraicSpace B S hS X) {Z : Subfun
     have ho : (BigFppfOver.toScheme B S hS).map o = Scheme.Opens.ι O :=
       toScheme_map_openSubHom B S hS P O
     refine ⟨q, ?_⟩
-    show ((BigFppfOver.toScheme B S hS).map (hrep.snd φ₀))
+    change ((BigFppfOver.toScheme B S hS).map (hrep.snd φ₀))
       (((BigFppfOver.toScheme B S hS).map o) q) = u
     rw [ho]
     refine (congrArg ((BigFppfOver.toScheme B S hS).map (hrep.snd φ₀)) hq).trans ?_
@@ -526,8 +526,8 @@ theorem exists_chart_presheaf_snd (hX : IsAlgebraicSpace B S hS X) {Z : Subfunct
       R I J → R (I.map ((BigFppfOver.toScheme B S hS).map m).appTop.hom)
         (J.map ((BigFppfOver.toScheme B S hS).map m).appTop.hom))
     (hchart : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I J ∧
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I J ∧
         R I J) :
     ∃ (U : BigFppfOver B S hS) (g : yoneda.obj U ⟶ X),
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -542,13 +542,13 @@ theorem exists_chart_presheaf_snd (hX : IsAlgebraicSpace B S hS X) {Z : Subfunct
   obtain ⟨U₀, φ₀, hs₀, he₀⟩ := hX.exists_atlas
   let T₀ := (BigFppfOver.toScheme B S hS).obj U₀
   let Q : T₀.affineOpens → Prop := fun O =>
-    ∃ (A : BigFppfOver B S hS) (a : A ⟶ U₀) (V : SmallEtale B S hS X) (m : A ⟶ V.1.left)
-      (I J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.1.left, ⊤)),
+    ∃ (A : BigFppfOver B S hS) (a : A ⟶ U₀) (V : SmallEtale B S hS X) (m : A ⟶ V.obj.left)
+      (I J : Ideal Γ((BigFppfOver.toScheme B S hS).obj V.obj.left, ⊤)),
       IsAffine ((BigFppfOver.toScheme B S hS).obj A) ∧
       Etale ((BigFppfOver.toScheme B S hS).map a) ∧
-      (O.1 : Set T₀) ⊆ Set.range ((BigFppfOver.toScheme B S hS).map a) ∧
-      yoneda.map m ≫ V.1.hom = yoneda.map a ≫ φ₀ ∧ IsCutOutBy Z V.1.hom I J ∧ R I J
-  choose A a V m I J hAaff hAet hAsub hm hcut hRk using fun k : {O // Q O} => k.2
+      (O.val : Set T₀) ⊆ Set.range ((BigFppfOver.toScheme B S hS).map a) ∧
+      yoneda.map m ≫ V.obj.hom = yoneda.map a ≫ φ₀ ∧ IsCutOutBy Z V.obj.hom I J ∧ R I J
+  choose A a V m I J hAaff hAet hAsub hm hcut hRk using fun k : {O // Q O} => k.property
   have hK : Cardinal.mk {O // Q O} ≤ T₀.size :=
     (Cardinal.mk_subtype_le _).trans (Scheme.mk_affineOpens_le_size T₀)
   have hAcov : ∀ x : T₀, ∃ k, x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (a k)) := by
@@ -586,7 +586,7 @@ theorem exists_chart_presheaf_snd (hX : IsAlgebraicSpace B S hS X) {Z : Subfunct
       subschemePoints B S hS (Subobject.mk (f k)) := by
     intro k
     have _ := hAaff k
-    have e : yoneda.map (jj k) ≫ yoneda.map q ≫ φ₀ = yoneda.map (m k) ≫ (V k).1.hom := by
+    have e : yoneda.map (jj k) ≫ yoneda.map q ≫ φ₀ = yoneda.map (m k) ≫ (V k).obj.hom := by
       rw [← Category.assoc, ← Functor.map_comp, hjq k, hm k]
     rw [e]
     exact preimage_eq_subschemePoints_of_isCutOutBy hZ ((hcut k).comp (m k))
@@ -611,8 +611,8 @@ locally closed subspace**: it is an algebraic space and its inclusion is an imme
 theorem isAlgebraicSpace_and_isImmersion_of_isCutOutBy (hX : IsAlgebraicSpace B S hS X)
     (hZ : IsEtaleLocalOnSource Z)
     (hchart : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I J) :
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I J) :
     IsAlgebraicSpace B S hS Z.toFunctor ∧ IsImmersion B S hS Z.ι := by
   obtain ⟨U, g, hs, he, hP⟩ := exists_chart_presheaf_snd (fun _ _ => True) hX hZ
     (fun _ _ _ _ => trivial) fun x => by
@@ -627,12 +627,12 @@ immersion. -/
 theorem isClosedImmersion_ι_of_isCutOutBy (hX : IsAlgebraicSpace B S hS X)
     (hZ : IsEtaleLocalOnSource Z)
     (hchart : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I ⊤) :
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I ⊤) :
     IsClosedImmersion B S hS Z.ι := by
   have hchart' : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I J ∧
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I J ∧
         J = ⊤ := fun x => by
     obtain ⟨V, hV, hA, I, h⟩ := hchart x
     exact ⟨V, hV, hA, I, ⊤, h, rfl⟩
@@ -649,13 +649,13 @@ theorem isClosedImmersion_ι_of_isCutOutBy (hX : IsAlgebraicSpace B S hS X)
 theorem isFinitePresentation_ι_of_isCutOutBy (hX : IsAlgebraicSpace B S hS X)
     (hZ : IsEtaleLocalOnSource Z)
     (hchart : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I J ∧
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I J ∧
         I.FG ∧ J.FG) :
     IsFinitePresentation B S hS Z.ι := by
   have hchart₀ : ∀ x : points B S hS X, ∃ V : SmallEtale B S hS X,
-      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
-      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.1.hom I J :=
+      x ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
+      IsAffine (chartScheme V) ∧ ∃ I J : Ideal Γ(chartScheme V, ⊤), IsCutOutBy Z V.obj.hom I J :=
     fun x => by
       obtain ⟨V, hV, hA, I, J, h, -⟩ := hchart x
       exact ⟨V, hV, hA, I, J, h⟩

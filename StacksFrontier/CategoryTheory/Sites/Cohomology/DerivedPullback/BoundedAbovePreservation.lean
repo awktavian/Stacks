@@ -120,7 +120,7 @@ end FlatRepresentative
 
 section Pullback
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -188,7 +188,7 @@ theorem isLE_derivedPullback_obj_of_isMorphismOfSites
     (n : ℤ) (hE : E.IsLE n) :
     ((derivedPullback f).obj E).IsLE n := by
   obtain ⟨K, hflat, hKLE, ⟨e⟩⟩ :=
-    exists_flatRepresentative_of_isLE Y.toRingedSite E n hE
+    exists_flatRepresentative_of_isLE Y E n hE
   have hpLE : ((pullbackComplex f).obj K).IsStrictlyLE n := by
     rw [CochainComplex.isStrictlyLE_iff]
     exact fun i hi => Functor.map_isZero f.pullbackTopos (K.isZero_of_isStrictlyLE n i hi)
@@ -270,7 +270,7 @@ end Approximation
 
 section TwoIso
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

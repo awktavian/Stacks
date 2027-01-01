@@ -64,62 +64,62 @@ given one and still avoiding the fibre over the image of `t`. -/
 theorem exists_affine_locallyFinitePresentation_separation
     {X S T : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] (g : T ⟶ S)
     (t : T) (I : (pullback f g).IdealSheafData)
-    (ht : t ∉ Set.image (pullback.snd f g) I.support.1) :
-    ∃ (V : T.affineOpens) (htV : t ∈ V.1)
+    (ht : t ∉ Set.image (pullback.snd f g) I.support.carrier) :
+    ∃ (V : T.affineOpens) (htV : t ∈ V.val)
       (T' : Scheme.{u}) (_ : IsAffine T') (b : T' ⟶ S)
-      (_ : LocallyOfFinitePresentation b) (a : V.1.toScheme ⟶ T')
-      (_ : V.1.ι ≫ g = a ≫ b)
+      (_ : LocallyOfFinitePresentation b) (a : V.val.toScheme ⟶ T')
+      (_ : V.val.ι ≫ g = a ≫ b)
       (I' : (pullback f b).IdealSheafData)
-      (p : pullback f (V.1.ι ≫ g) ⟶ pullback f g)
-      (q : pullback f (V.1.ι ≫ g) ⟶ pullback f b),
-      (p ≫ pullback.fst f g = pullback.fst f (V.1.ι ≫ g)) ∧
-      (p ≫ pullback.snd f g = pullback.snd f (V.1.ι ≫ g) ≫ V.1.ι) ∧
-      (q ≫ pullback.fst f b = pullback.fst f (V.1.ι ≫ g)) ∧
-      (q ≫ pullback.snd f b = pullback.snd f (V.1.ι ≫ g) ≫ a) ∧
-      (a ⟨t, htV⟩ ∉ Set.image (pullback.snd f b) I'.support.1) ∧
+      (p : pullback f (V.val.ι ≫ g) ⟶ pullback f g)
+      (q : pullback f (V.val.ι ≫ g) ⟶ pullback f b),
+      (p ≫ pullback.fst f g = pullback.fst f (V.val.ι ≫ g)) ∧
+      (p ≫ pullback.snd f g = pullback.snd f (V.val.ι ≫ g) ≫ V.val.ι) ∧
+      (q ≫ pullback.fst f b = pullback.fst f (V.val.ι ≫ g)) ∧
+      (q ≫ pullback.snd f b = pullback.snd f (V.val.ι ≫ g) ≫ a) ∧
+      (a ⟨t, htV⟩ ∉ Set.image (pullback.snd f b) I'.support.carrier) ∧
       (I'.comap q ≤ I.comap p) := by
   classical
   obtain ⟨U, V, htV, gV, hgV⟩ := exists_affine_neighborhood_lift g t
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine V.1.toScheme := V.2
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine V.val.toScheme := V.property
   obtain ⟨J, _, _, D, c, hc, e, b, hD, hb, he⟩ :=
     exists_affine_limit_presentation gV
   have (j : J) : IsAffine (D.obj j) := hD j
   let bS : D ⟶ (Functor.const J).obj S :=
-    { app j := b.app j ≫ U.1.ι
+    { app j := b.app j ≫ U.val.ι
       naturality i j h := by simp }
-  have hfac (j : J) : V.1.ι ≫ g = e.hom ≫ c.π.app j ≫ bS.app j := by
+  have hfac (j : J) : V.val.ι ≫ g = e.hom ≫ c.π.app j ≫ bS.app j := by
     rw [← hgV, he j]
     simp [bS]
-  let p := pullback.map f (V.1.ι ≫ g) f g (𝟙 X) V.1.ι (𝟙 S) (by simp) (by simp)
-  have hp₂ : p ≫ pullback.snd f g = pullback.snd f (V.1.ι ≫ g) ≫ V.1.ι := by
+  let p := pullback.map f (V.val.ι ≫ g) f g (𝟙 X) V.val.ι (𝟙 S) (by simp) (by simp)
+  have hp₂ : p ≫ pullback.snd f g = pullback.snd f (V.val.ι ≫ g) ≫ V.val.ι := by
     simp [p, pullback.map]
   let K := I.comap p
-  have hKt : (pullback.snd f (V.1.ι ≫ g)) ⁻¹' {⟨t, htV⟩} ⊆
-      (K.support : Set ↑(pullback f (V.1.ι ≫ g)))ᶜ := by
+  have hKt : (pullback.snd f (V.val.ι ≫ g)) ⁻¹' {⟨t, htV⟩} ⊆
+      (K.support : Set ↑(pullback f (V.val.ι ≫ g)))ᶜ := by
     intro x hx hKx
     refine ht ⟨p x, ?_, ?_⟩
     · simpa [K, Scheme.IdealSheafData.support_comap] using hKx
-    · change pullback.snd f (V.1.ι ≫ g) x = ⟨t, htV⟩ at hx
+    · change pullback.snd f (V.val.ι ≫ g) x = ⟨t, htV⟩ at hx
       rw [← Scheme.Hom.comp_apply, hp₂, Scheme.Hom.comp_apply, hx]
       rfl
   obtain ⟨W₀, hWc, hWo, hKW, hWK⟩ :=
     PrespectralSpace.exists_isCompact_and_isOpen_between
-      ((pullback.snd f (V.1.ι ≫ g)).isCompact_preimage_singleton ⟨t, htV⟩)
-      K.support.2.isOpen_compl hKt
-  obtain ⟨j, W', hW'⟩ := exists_open_baseChange_of_isLimit f (V.1.ι ≫ g)
+      ((pullback.snd f (V.val.ι ≫ g)).isCompact_preimage_singleton ⟨t, htV⟩)
+      K.support.isClosed'.isOpen_compl hKt
+  obtain ⟨j, W', hW'⟩ := exists_open_baseChange_of_isLimit f (V.val.ι ≫ g)
     D c hc e bS hfac ⟨W₀, hWo⟩ hWc
   let a := e.hom ≫ c.π.app j
-  have hcomm : V.1.ι ≫ g = a ≫ bS.app j := by simpa [a] using hfac j
-  let q := pullback.map f (V.1.ι ≫ g) f (bS.app j) (𝟙 X) a (𝟙 S) (by simp) (by simpa using hcomm)
-  have hqpb := isPullback_baseChangeMap f (V.1.ι ≫ g) (bS.app j) a hcomm
+  have hcomm : V.val.ι ≫ g = a ≫ bS.app j := by simpa [a] using hfac j
+  let q := pullback.map f (V.val.ι ≫ g) f (bS.app j) (𝟙 X) a (𝟙 S) (by simp) (by simpa using hcomm)
+  have hqpb := isPullback_baseChangeMap f (V.val.ι ≫ g) (bS.app j) a hcomm
   have : IsAffineHom q := MorphismProperty.of_isPullback hqpb.flip inferInstance
   have hclosed : closure (q '' K.support) ⊆ (W' : Set ↑(pullback f (bS.app j)))ᶜ := by
-    refine W'.2.isClosed_compl.closure_subset_iff.mpr ?_
+    refine W'.is_open'.isClosed_compl.closure_subset_iff.mpr ?_
     rintro _ ⟨x, hx, rfl⟩ hxW
     exact hWK (hW'.le hxW) hx
   let I' := K.map q
-  have havoid : a ⟨t, htV⟩ ∉ Set.image (pullback.snd f (bS.app j)) I'.support.1 := by
+  have havoid : a ⟨t, htV⟩ ∉ Set.image (pullback.snd f (bS.app j)) I'.support.carrier := by
     rintro ⟨y, hy, hyt⟩
     obtain ⟨x, hxy, hxt⟩ := Scheme.exists_preimage_of_isPullback hqpb y ⟨t, htV⟩ hyt
     exact hclosed (by simpa [I'] using hy) (by rw [← hxy]; exact hW'.ge (hKW hxt))

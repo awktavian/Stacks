@@ -43,18 +43,6 @@ section Source
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-add_to_stacks 0AJK "part (1), the conclusion that `Y` is McQuillan: the source of a closed \
-immersion of formal algebraic spaces whose target is a McQuillan affine formal algebraic space \
-is again a McQuillan affine formal algebraic space. Part (1)'s three conclusions about the \
-presenting homomorphism `φ : A → B` — that it is taut, that its kernel `K` is closed and that \
-its image is dense — are tagged separately on \
-`AlgebraicGeometry.FormalSpace.isTaut_of_isClosedImmersion_formalSpectrumMap`, \
-`AlgebraicGeometry.FormalSpace.isClosed_ker_toRingHom` and \
-`AlgebraicGeometry.FormalSpace.denseRange_of_isClosedImmersion_formalSpectrumMap`. The question \
-part (1) raises, which conditions on `A` force `B = (A/K)^∧`, is a question and is asserted \
-nowhere."
-  hasSomeSurjectivePresentation_of_isClosedImmersion
-
 end Source
 
 section Sheaves
@@ -68,18 +56,6 @@ section Rings
 end Rings
 
 section Spectrum
-
-add_to_stacks 0AJK "part (1), the conclusion that the kernel `K ⊂ A` of the homomorphism \
-`φ : A → B` presenting a closed immersion is a closed ideal. It is proved here in the stronger \
-form that needs only continuity of the homomorphism and separatedness of its target, so no \
-closed-immersion hypothesis appears."
-  isClosed_ker_toRingHom
-
-add_to_stacks 0AJK "part (1), the conclusion that the image `φ(A)` of the homomorphism \
-`φ : A → B` presenting a closed immersion is dense in `B`. Whether `φ` is moreover surjective \
-and open, equivalently whether `B` is the quotient `A/K` itself, is the question part (2) of \
-the remark raises and is asserted nowhere."
-  denseRange_of_isClosedImmersion_formalSpectrumMap
 
 /-- **Stacks 0ANQ**, the tautness assertion. The continuous homomorphism presenting a closed
 immersion of formal spectra of weakly admissible topological rings over `S` is taut. A closed
@@ -146,8 +122,8 @@ private theorem exists_formalSpectrum_iso_of_hasSurjectiveSectionProjections
       proj := fun i ↦ TopologicalRing.DirectedLimit.proj t i.down
       proj_surjective := fun i x ↦
         let ⟨s, hs⟩ := hEproj i x
-        ⟨⟨fun w' ↦ s.1 (Opposite.op (ULift.up w')), fun w₁ w₂ h ↦
-          s.2 (ι h).op⟩, hs⟩
+        ⟨⟨fun w' ↦ s.val (Opposite.op (ULift.up w')), fun w₁ w₂ h ↦
+          s.property (ι h).op⟩, hs⟩
       proj_comp := fun {i j} h ↦ RingHom.ext fun a ↦
         TopologicalRing.DirectedLimit.t_proj t (show i.down ≤ j.down from h) a
       isWeakIdealOfDefinition_ker := fun i ↦
@@ -185,8 +161,8 @@ theorem exists_formalSpectrumMap_of_isClosedImmersion
   let W := OrderDual I₀
   let _ : Nonempty W := ⟨⟨hA.1.choose, hA.1.choose_spec⟩⟩
   let _ : IsDirected W (· ≤ ·) := ⟨fun w w' ↦
-    ⟨(⟨w.1 ⊓ w'.1, ⟨w.2.1.inter w'.2.1, fun x hx ↦ w.2.2 x hx.1⟩⟩ : I₀),
-      (inf_le_left : w.1 ⊓ w'.1 ≤ w.1), (inf_le_right : w.1 ⊓ w'.1 ≤ w'.1)⟩⟩
+    ⟨(⟨w.val ⊓ w'.val, ⟨w.property.1.inter w'.property.1, fun x hx ↦ w.property.2 x hx.1⟩⟩ : I₀),
+      (inf_le_left : w.val ⊓ w'.val ≤ w.val), (inf_le_right : w.val ⊓ w'.val ≤ w'.val)⟩⟩
   let I := ULift.{u + 1} W
   let eOrder : W ≃o I :=
     { toEquiv := Equiv.ulift.symm

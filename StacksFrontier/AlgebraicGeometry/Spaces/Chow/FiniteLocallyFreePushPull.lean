@@ -197,12 +197,12 @@ it. -/
 abbrev FiniteLocallyFreeRankChartComparison : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
     (hg : yoneda.relativelyRepresentable g.hom) (r : ℕ)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C),
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C),
     (RingedSite.IsFiniteLocallyFreeOfRank
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).over V)
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).over V)
         ((pushforwardStructureModule B S hS g).over V) r ↔
       Stacks.Morphisms.IsFiniteLocallyFreeOfRank
-        ((BigFppfOver.toScheme B S hS).map (hg.snd V.1.hom)) r)
+        ((BigFppfOver.toScheme B S hS).map (hg.snd V.obj.hom)) r)
 
 /-- A finite locally free morphism of degree `d` of algebraic spaces over `S` is finite, flat
 and locally of finite presentation.
@@ -319,8 +319,8 @@ theorem eq_of_mem_subspacePointSet_ambientGenericPoint (sY : Y ⟶ D.space) (hY 
     Subtype.irreducibleSpace T.isIrreducible
   have hTsober : QuasiSober (subspacePointSet D.site D.base D.base_mem Y W.subspace) :=
     hTcl.isClosedEmbedding_subtypeVal.quasiSober
-  have hCuniv : C.1 = (Set.univ : Set (subspacePointSet D.site D.base D.base_mem Y W.subspace)) :=
-    irreducibleComponents_eq_singleton.subset C.2
+  have hCuniv : C.val = (Set.univ : Set (subspacePointSet D.site D.base D.base_mem Y W.subspace)) :=
+    irreducibleComponents_eq_singleton.subset C.property
   have himg := hTcl.isClosedEmbedding_subtypeVal.closure_image_eq
     ({⟨W'.ambientGenericPoint D.site D.base D.base_mem, hmem⟩} :
       Set (subspacePointSet D.site D.base D.base_mem Y W.subspace))
@@ -407,13 +407,13 @@ theorem properPushforward_flatCyclePullback
   -- only the term of the flat pullback at `W'` itself contributes
   have hterm : ∀ T : IntegralClosedSubspace D.site D.base D.base_mem X.obj,
       cycleImageSubspace D sY hY f.hom T = W' →
-      (pb.map k k h0 α).1 T * properPushforwardWeight D sX hX sY hY f.hom T =
-        α.1 W' * (pb.mult W' T * properPushforwardWeight D sX hX sY hY f.hom T) := by
+      (pb.map k k h0 α).val T * properPushforwardWeight D sX hX sY hY f.hom T =
+        α.val W' * (pb.mult W' T * properPushforwardWeight D sX hX sY hY f.hom T) := by
     intro T hT
     by_cases hweight : properPushforwardWeight D sX hX sY hY f.hom T = 0
     · rw [hweight, mul_zero, mul_zero, mul_zero]
     · have hsingle : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y.obj, W ≠ W' →
-          α.1 W * pb.mult W T = 0 := by
+          α.val W * pb.mult W T = 0 := by
         intro W hW
         by_cases hmult : pb.mult W T = 0
         · rw [hmult, mul_zero]
@@ -423,13 +423,13 @@ theorem properPushforward_flatCyclePullback
   calc _
       = ∑ᶠ T ∈ {T : IntegralClosedSubspace D.site D.base D.base_mem X.obj |
           cycleImageSubspace D sY hY f.hom T = W'},
-          α.1 W' * (pb.mult W' T * properPushforwardWeight D sX hX sY hY f.hom T) :=
+          α.val W' * (pb.mult W' T * properPushforwardWeight D sX hX sY hY f.hom T) :=
         finsum_mem_congr rfl hterm
-    _ = α.1 W' * ∑ᶠ T ∈ {T : IntegralClosedSubspace D.site D.base D.base_mem X.obj |
+    _ = α.val W' * ∑ᶠ T ∈ {T : IntegralClosedSubspace D.site D.base D.base_mem X.obj |
           cycleImageSubspace D sY hY f.hom T = W'},
           pb.mult W' T * properPushforwardWeight D sX hX sY hY f.hom T :=
         (mul_finsum_mem _ _).symm
-    _ = ((d : ℤ) • α).1 W' := by
+    _ = ((d : ℤ) • α).val W' := by
         rw [AddSubgroup.coe_zsmul, Pi.smul_apply, zsmul_eq_mul]
         by_cases hk : deltaDimension D sY W' = k
         · have hsum : (∑ᶠ T ∈ {T : IntegralClosedSubspace D.site D.base D.base_mem X.obj |
@@ -438,9 +438,9 @@ theorem properPushforward_flatCyclePullback
             (finsum_mem_congr rfl hweq).trans (hdeg W' hk)
           rw [hsum, mul_comm]
           norm_cast
-        · have hαW' : α.1 W' = 0 := by
+        · have hαW' : α.val W' = 0 := by
             by_contra hne
-            exact hk (α.2.2 W' hne)
+            exact hk (α.property.2 W' hne)
           rw [hαW', zero_mul, mul_zero]
 
 end Formula

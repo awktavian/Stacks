@@ -116,8 +116,8 @@ of `SymmetricAlgebra.mapₛₗ φ u` to the degree-`n` pieces. For `n` a natural
 `SymPow.symMapₛₗ`. -/
 def gradedMapₛₗ (n : ℤ) (φ : R →+* S) (u : M →ₛₗ[φ] N) :
     gradedPiece (R := R) M n →ₛₗ[φ] gradedPiece (R := S) N n where
-  toFun x := ⟨SymmetricAlgebra.mapₛₗ φ u x, mapₛₗ_mem_gradedPiece φ u n x.2⟩
-  map_add' x y := Subtype.ext (map_add (SymmetricAlgebra.mapₛₗ φ u) x.1 y.1)
+  toFun x := ⟨SymmetricAlgebra.mapₛₗ φ u x, mapₛₗ_mem_gradedPiece φ u n x.property⟩
+  map_add' x y := Subtype.ext (map_add (SymmetricAlgebra.mapₛₗ φ u) x.val y.val)
   map_smul' r x := Subtype.ext (SymmetricAlgebra.mapₛₗ_smul φ u r x)
 
 /-- The underlying element of `gradedMapₛₗ n φ u x` is `SymmetricAlgebra.mapₛₗ φ u x`. -/
@@ -305,7 +305,7 @@ theorem siteMul_comm (i j : ℤ) (X : Cᵒᵖ) (x : (siteGradedPiece F i).obj X)
 theorem siteGradedPiece_eq_zero_of_neg {n : ℤ} (hn : n < 0) (X : Cᵒᵖ)
     (x : (siteGradedPiece F n).obj X) : x = 0 := by
   match n, hn with
-  | .negSucc _, _ => exact Subtype.ext (eq_zero_of_mem_gradedPiece_negSucc x.2)
+  | .negSucc _, _ => exact Subtype.ext (eq_zero_of_mem_gradedPiece_negSucc x.property)
 
 /-! ### The degree-one generator -/
 

@@ -64,18 +64,18 @@ of the given ideal sheaf there, read through the isomorphism of global sections 
 immersion. -/
 public theorem isPrincipal_comap_ideal_top_of_isPrincipal {X : Scheme.{u}}
     (I : X.IdealSheafData) (U : X.affineOpens) (hprin : (I.ideal U).IsPrincipal) :
-    letI : IsAffine (U.1 : Scheme.{u}) := U.2
-    ((I.comap U.1.ι).ideal ⟨⊤, isAffineOpen_top _⟩).IsPrincipal := by
-  let : IsAffine (U.1 : Scheme.{u}) := U.2
-  have himg : (U.1.ι ''ᵁ (⊤ : (U.1 : Scheme.{u}).Opens)) = U.1 := U.1.ι_image_top
-  have hU : (⟨U.1.ι ''ᵁ (⊤ : (U.1 : Scheme.{u}).Opens),
-      (isAffineOpen_top _).image_of_isOpenImmersion U.1.ι⟩ : X.affineOpens) = U :=
+    letI : IsAffine (U.val : Scheme.{u}) := U.property
+    ((I.comap U.val.ι).ideal ⟨⊤, isAffineOpen_top _⟩).IsPrincipal := by
+  let : IsAffine (U.val : Scheme.{u}) := U.property
+  have himg : (U.val.ι ''ᵁ (⊤ : (U.val : Scheme.{u}).Opens)) = U.val := U.val.ι_image_top
+  have hU : (⟨U.val.ι ''ᵁ (⊤ : (U.val : Scheme.{u}).Opens),
+      (isAffineOpen_top _).image_of_isOpenImmersion U.val.ι⟩ : X.affineOpens) = U :=
     Subtype.ext himg
-  have hprin' : (I.ideal ⟨U.1.ι ''ᵁ (⊤ : (U.1 : Scheme.{u}).Opens),
-      (isAffineOpen_top _).image_of_isOpenImmersion U.1.ι⟩).IsPrincipal :=
+  have hprin' : (I.ideal ⟨U.val.ι ''ᵁ (⊤ : (U.val : Scheme.{u}).Opens),
+      (isAffineOpen_top _).image_of_isOpenImmersion U.val.ι⟩).IsPrincipal :=
     Eq.mpr (congrArg (fun V : X.affineOpens => (I.ideal V).IsPrincipal) hU) hprin
-  rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion I U.1.ι ⟨⊤, isAffineOpen_top _⟩]
-  exact Ideal.isPrincipal_comap_of_commRingCatIso (U.1.ι.appIso _).symm hprin'
+  rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion I U.val.ι ⟨⊤, isAffineOpen_top _⟩]
+  exact Ideal.isPrincipal_comap_of_commRingCatIso (U.val.ι.appIso _).symm hprin'
 
 /-- **An almost blowup square with a closed-immersion modification and a locally principal centre
 is affine locally a square of Example 0EVG.** Every point of the base has an affine open
@@ -87,14 +87,14 @@ appealing to condition (3). -/
 public theorem exists_affineOpen_isOneGeneratorAlmostBlowUpModel {X X' : Scheme.{u}}
     (I : X.IdealSheafData) (b : X' ⟶ X) [IsClosedImmersion b]
     (h : IsAlmostBlowUpSquare I b) (hI : Stacks.Divisors.IsLocallyPrincipal I) (x : X) :
-    ∃ U : X.affineOpens, x ∈ (U.1 : Set X) ∧
-      IsOneGeneratorAlmostBlowUpModel (pullback.fst U.1.ι b) (I.comap U.1.ι).subschemeι := by
+    ∃ U : X.affineOpens, x ∈ (U.val : Set X) ∧
+      IsOneGeneratorAlmostBlowUpModel (pullback.fst U.val.ι b) (I.comap U.val.ι).subschemeι := by
   obtain ⟨U, hxU, hprin⟩ := hI x
-  let : IsAffine (U.1 : Scheme.{u}) := U.2
-  let : IsClosedImmersion (pullback.fst U.1.ι b) := inferInstance
+  let : IsAffine (U.val : Scheme.{u}) := U.property
+  let : IsClosedImmersion (pullback.fst U.val.ι b) := inferInstance
   obtain ⟨t, ht⟩ := isPrincipal_comap_ideal_top_of_isPrincipal I U hprin
-  exact ⟨U, hxU, isOneGeneratorAlmostBlowUpModel_of_isAlmostBlowUpSquare (I.comap U.1.ι)
-    (pullback.fst U.1.ι b) (isAlmostBlowUpSquare_baseChange I b U.1.ι h) t ht⟩
+  exact ⟨U, hxU, isOneGeneratorAlmostBlowUpModel_of_isAlmostBlowUpSquare (I.comap U.val.ι)
+    (pullback.fst U.val.ι b) (isAlmostBlowUpSquare_baseChange I b U.val.ι h) t ht⟩
 
 end AlgebraicGeometry
 

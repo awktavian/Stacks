@@ -145,17 +145,17 @@ theorem prop_identityPresentation
       (⟨yoneda.obj X, isAlgebraicSpace_yoneda B S hS X⟩ : AlgebraicSpaces B S hS) ⟶
         ⟨yoneda.obj X, isAlgebraicSpace_yoneda B S hS X⟩))
     (V : BigFppfOver B S hS)
-    (y : BigFppfOver B V.left.1 V.left.2 ⥤ (schemeFibredCategory B S hS X).val.obj)
+    (y : BigFppfOver B V.left.obj V.left.property ⥤ (schemeFibredCategory B S hS X).val.obj)
     (hy : y ⋙ (schemeFibredCategory B S hS X).val.p = Over.map V.hom)
-    (G : (BigFppfOver B V.left.1 V.left.2)ᵒᵖ ⥤ Type u)
-    (hG : IsAlgebraicSpace B V.left.1 V.left.2 G)
+    (G : (BigFppfOver B V.left.obj V.left.property)ᵒᵖ ⥤ Type u)
+    (hG : IsAlgebraicSpace B V.left.obj V.left.property G)
     (he : Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map V.hom) (schemeFibredCategory B S hS X).val.p
         (schemeFibredCategory B S hS X).val.p y
         (BasedFunctor.id (schemeFibredCategory B S hS X).val).toFunctor)
       (presheafOfCategories (G ⋙ typeToCat)).p)) :
     P (algebraicSpaceMap B S hS V
-      ((spacesOverSmallerBaseFunctor B V.left.1 S V.left.2 hS V.hom).obj ⟨G, hG⟩)) := by
+      ((spacesOverSmallerBaseFunctor B V.left.obj S V.left.property hS V.hom).obj ⟨G, hG⟩)) := by
   have : Functor.IsEquivalence (sliceToElements X) :=
     (sliceElementsEquivalenceOver X).isEquivalence_hom_functor
   have := isEquivalence_elementsMap_id (yoneda.obj X)

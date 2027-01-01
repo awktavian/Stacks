@@ -232,8 +232,7 @@ them. -/
 @[stacks 0887 "right exactness"]
 public theorem coherentAdicPullback_rightExact {X Y : Scheme.{u}} [IsNoetherian X]
     [IsNoetherian Y] (f : X ⟶ Y) (J : Y.IdealSheafData) :
-    rightExactFunctor _ _ (coherentAdicPullback f J) := by
-  rw [rightExactFunctor_iff]
+    PreservesFiniteColimits (coherentAdicPullback f J) := by
   set ιP := ObjectProperty.ι (IsCoherentAdicSystem J)
   set ιQ := ObjectProperty.ι (IsCoherentAdicSystem (J.comap f))
   set Wh : (ℕᵒᵖ ⥤ Y.Modules) ⥤ (ℕᵒᵖ ⥤ X.Modules) :=
@@ -353,7 +352,7 @@ public theorem coherentAdicPullback_exact {X Y : Scheme.{u}} [IsNoetherian X] [I
     exactFunctor _ _ (coherentAdicPullback f J) := by
   rw [exactFunctor_iff]
   have hcolim : PreservesFiniteColimits (coherentAdicPullback f J) :=
-    (rightExactFunctor_iff _).mp (coherentAdicPullback_rightExact f J)
+    coherentAdicPullback_rightExact f J
   have _ := coherentAdicPullback_preservesMonomorphisms f J
   exact ⟨preservesFiniteLimits_of_preservesMonos_of_rightExact _, hcolim⟩
 

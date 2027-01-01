@@ -202,10 +202,12 @@ The content is `AlgebraicGeometry.Space.SmallEtale.instHasSheafify`; this restat
 topology projection of `AlgebraicGeometry.Space.smallEtaleRingedSite`, which instance search
 does not unfold. `AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat` is
 the same restatement for presheaves of abelian groups. -/
-instance smallEtaleRingedSite_hasWeakSheafify_commRingCat (hF : IsAlgebraicSpace B S hS F) :
+theorem smallEtaleRingedSite_hasWeakSheafify_commRingCat (hF : IsAlgebraicSpace B S hS F) :
     HasWeakSheafify (smallEtaleRingedSite B S hS F hF).J CommRingCat.{u} := by
   change HasWeakSheafify (SmallEtale.topology B S hS F) CommRingCat.{u}
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
 
 /-- **Stacks 0EN3.** The *sheaf of meromorphic functions* `𝒦_F` on the algebraic space `F`: the
 sheaf on the small étale site of `F` associated to the presheaf of sectionwise localizations
@@ -224,7 +226,7 @@ noncomputable def toMeromorphicFunctionSheaf (hF : IsAlgebraicSpace B S hS F) :
 /-- **Stacks 0EN3.** A *meromorphic function* on the algebraic space `F` is a global section of
 its sheaf of meromorphic functions `𝒦_F`. -/
 @[stacks 0EN3 "meromorphic functions"]
-abbrev MeromorphicFunction (hF : IsAlgebraicSpace B S hS F) :=
+noncomputable abbrev MeromorphicFunction (hF : IsAlgebraicSpace B S hS F) :=
   ((meromorphicFunctionSheaf B S hS F hF).obj ⋙ CategoryTheory.forget CommRingCat.{u}).sections
 
 /-- The meromorphic functions on `F` form a commutative ring, with the operations computed on

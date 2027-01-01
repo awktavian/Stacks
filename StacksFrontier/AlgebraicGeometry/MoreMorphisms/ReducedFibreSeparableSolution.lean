@@ -135,7 +135,7 @@ theorem exists_finite_extension_isSeparableSolution_stalk (hA : IsNagataRing A) 
     (hg : f.asFiber x ∈ genericPoints (f.fiber (f.base x)))
     (hsep : letI : (f.base x).asIdeal.IsPrime := (f.base x).isPrime
       letI := algebraStalkFractionRing K f x
-      Algebra.IsSeparableExtension K (FractionRing (X.presheaf.stalk x))) :
+      Algebra.IsTranscendentalSeparable K (FractionRing (X.presheaf.stalk x))) :
     ∃ (K₁ : Type u) (_ : Field K₁) (_ : Algebra K K₁) (_ : Module.Finite K K₁),
       IsSeparableSolutionForStalk K f x hs hg K₁ := by
   let : (f.base x).asIdeal.IsPrime := (f.base x).isPrime
@@ -182,7 +182,7 @@ theorem exists_finite_extension_forall_isSeparableSolution_stalk (hA : IsNagataR
     (hg : ∀ i, f.asFiber (x i) ∈ genericPoints (f.fiber (f.base (x i))))
     (hsep : ∀ i, letI : (f.base (x i)).asIdeal.IsPrime := (f.base (x i)).isPrime
       letI := algebraStalkFractionRing K f (x i)
-      Algebra.IsSeparableExtension K (FractionRing (X.presheaf.stalk (x i)))) :
+      Algebra.IsTranscendentalSeparable K (FractionRing (X.presheaf.stalk (x i)))) :
     ∃ (K₁ : Type u) (_ : Field K₁) (_ : Algebra K K₁) (_ : Module.Finite K K₁)
       (_ : Algebra.IsSeparable K K₁),
       ∀ i, IsSeparableSolutionForStalk K f (x i) (hs i) (hg i) K₁ := by

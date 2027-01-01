@@ -54,18 +54,18 @@ variable {B S hS T}
 
 /-- The morphism of the site from the scheme underlying an étale chart of `X` to `T` induced by a
 morphism `f : X ⟶ T` of algebraic spaces. -/
-def chartToBaseOfMap (f : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.1) : U.obj.left ⟶ T :=
+def chartToBaseOfMap (f : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.obj) : U.obj.left ⟶ T :=
   yoneda.preimage (U.obj.hom ≫ f.hom)
 
 /-- The image of `chartToBaseOfMap f U` under the Yoneda embedding is the composite of the chart
 `U ⟶ X` with `f`. -/
-theorem yoneda_map_chartToBaseOfMap (f : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.1) :
+theorem yoneda_map_chartToBaseOfMap (f : X ⟶ schemeSpace T) (U : SmallEtale B S hS X.obj) :
     yoneda.map (chartToBaseOfMap f U) = U.obj.hom ≫ f.hom :=
   yoneda.map_preimage _
 
 /-- The morphisms `chartToBaseOfMap f U` are compatible with morphisms `U ⟶ V` of étale charts
 of `X`. -/
-theorem chartToBaseOfMap_naturality (f : X ⟶ schemeSpace T) {U V : SmallEtale B S hS X.1}
+theorem chartToBaseOfMap_naturality (f : X ⟶ schemeSpace T) {U V : SmallEtale B S hS X.obj}
     (m : U ⟶ V) : m.hom.left ≫ chartToBaseOfMap f V = chartToBaseOfMap f U := by
   apply yoneda.map_injective
   rw [yoneda.map_comp, yoneda_map_chartToBaseOfMap, yoneda_map_chartToBaseOfMap]
@@ -74,7 +74,7 @@ theorem chartToBaseOfMap_naturality (f : X ⟶ schemeSpace T) {U V : SmallEtale 
 /-- **The global functions of `T` pulled back along `f : X ⟶ T`**: a regular function on `T`
 gives, on every étale chart `U` of `X`, its pullback along `U ⟶ T`. -/
 def globalFunctionsOfMap (f : X ⟶ schemeSpace T) :
-    baseRing B S hS T →+* GlobalFunctionRing (structureSheaf B S hS X.1 X.2) where
+    baseRing B S hS T →+* GlobalFunctionRing (structureSheaf B S hS X.obj X.property) where
   toFun r := ⟨fun U => (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       (chartToBaseOfMap f U.unop)).op).hom r, fun {U V} m => by
     change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map m.unop.hom.left).op).hom
@@ -96,7 +96,7 @@ def baseRingHomOfMap (f : X ⟶ schemeSpace T) :
 /-- For a flat morphism `f : X ⟶ T` of algebraic spaces, the morphism of schemes from every
 étale chart of `X` to `T` is flat. -/
 theorem flat_chartToBaseOfMap (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     Flat ((BigFppfOver.toScheme B S hS).map (chartToBaseOfMap f U)) :=
   hflat U.obj.left T U.obj.hom (yoneda.map (𝟙 T)) (chartToBaseOfMap f U) U.property
     (presheaf_yoneda_map_id_etale B S hS T)
@@ -105,8 +105,8 @@ theorem flat_chartToBaseOfMap (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f
 /-- **Over an affine `T`, the sections of `𝒪_X` over every affine étale chart of `X` are flat
 over `Γ(T, 𝒪_T)` when `f : X ⟶ T` is flat**, for the algebra structure given by `f`. -/
 theorem flat_appTop_chartToBaseOfMap (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
-    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (U : SmallEtale B S hS X.1)
-    (hU : IsAffineChart B S hS X.1 U) :
+    (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffineChart B S hS X.obj U) :
     ((BigFppfOver.toScheme B S hS).map (chartToBaseOfMap f U)).appTop.hom.Flat :=
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) := hU
   (HasRingHomProperty.iff_of_isAffine (P := @Flat)).1 (flat_chartToBaseOfMap f hflat U)
@@ -123,26 +123,26 @@ structure sheaf is flat over `Γ(T, 𝒪_T)`, when `f : X ⟶ T` is flat and `T`
 images of the affine étale charts of `X`. -/
 theorem exists_ofArrows_mem_modelTopology_flat (f : X ⟶ schemeSpace T)
     (hflat : IsFlat B S hS f.hom) (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (W : SmallModel.{u} (SmallEtale B S hS X.1)) :
-    ∃ (I : Type u) (Vi : I → SmallModel.{u} (SmallEtale B S hS X.1)) (g : ∀ i, Vi i ⟶ W),
-      Sieve.ofArrows Vi g ∈ smallEtaleModelTopology B S hS X.1 W ∧
+    (W : SmallModel.{u} (SmallEtale B S hS X.obj)) :
+    ∃ (I : Type u) (Vi : I → SmallModel.{u} (SmallEtale B S hS X.obj)) (g : ∀ i, Vi i ⟶ W),
+      Sieve.ofArrows Vi g ∈ smallEtaleModelTopology B S hS X.obj W ∧
         ∀ i, letI := baseRingSectionAlgebra (baseRingHomOfMap f) (op (Vi i))
           Module.Flat (baseRing B S hS T)
             ((smallEtaleModelStructureSheaf B S hS X).obj.obj (op (Vi i))) := by
   let e := smallEtaleModelEquiv B S hS X
-  obtain ⟨I, Ui, fi, hcov, haff⟩ := hasEnoughObjects_isAffineChart B S hS X.1 (e.inverse.obj W)
+  obtain ⟨I, Ui, fi, hcov, haff⟩ := hasEnoughObjects_isAffineChart B S hS X.obj (e.inverse.obj W)
   refine ⟨I, fun i => e.functor.obj (Ui i), fun i => e.functor.map (fi i) ≫ e.counit.app W,
     ?_, fun i => ?_⟩
   · rw [Functor.mem_inducedTopology_iff_of_isCoverDense]
-    refine (SmallEtale.topology B S hS X.1).superset_covering ?_ hcov
+    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ hcov
     rw [Sieve.ofArrows, Sieve.generate_le_iff]
     rintro _ _ ⟨i⟩
     exact ⟨_, e.functor.map (fi i) ≫ e.counit.app W, e.unit.app (Ui i),
       Sieve.ofArrows_mk _ _ i, (unit_app_comp_inverse_map_functor_map_comp_counit e (fi i)).symm⟩
-  · have hV : IsAffineChart B S hS X.1 (e.inverse.obj (e.functor.obj (Ui i))) := by
-      have : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
+  · have hV : IsAffineChart B S hS X.obj (e.inverse.obj (e.functor.obj (Ui i))) := by
+      have : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
           ((𝟭 _).obj (Ui i))) := haff i
-      exact IsAffine.of_isIso ((SmallEtale.toOver B S hS X.1 ⋙
+      exact IsAffine.of_isIso ((SmallEtale.toOver B S hS X.obj ⋙
         BigFppfOver.toScheme B S hS).map (e.unitInv.app (Ui i)))
     exact flat_appTop_chartToBaseOfMap f hflat hT _ hV
 

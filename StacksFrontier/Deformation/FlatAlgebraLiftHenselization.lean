@@ -12,7 +12,10 @@ public import StacksFrontier.RingTheory.Rig.HenselizationDescent
 Let `A' → A` be a surjection of Noetherian rings with nilpotent kernel, let `B` be a finite
 type flat `A`-algebra and let `𝔟 ⊆ B` be an ideal such that `A → B_h` is syntomic for every
 `h ∈ 𝔟`. Stacks 0DZB says that `B` has a flat lift to `A'` if and only if the henselization
-`Bʰ` of the pair `(B, 𝔟)` does. This file proves that equivalence.
+`Bʰ` of the pair `(B, 𝔟)` does. This file derives that equivalence from Stacks 0DZ2, which is
+false, so the derivation is vacuous; Stacks 0DZB is proved without it as
+`Deformation.hasFlatAlgebraLift_iff_hasFlatAlgebraLift_henselization` in
+`StacksFrontier.Deformation.FlatAlgebraLiftHenselizationNilpotent`.
 
 The proof is the source's, and runs along the proof of the completion analogue Stacks 0DZ3.
 Choose a surjection `P = A[x_1, …, x_n] → B`, let `P'` be the polynomial algebra over `A'` and
@@ -29,8 +32,8 @@ supplied by Stacks 07M8 exactly as in Stacks 0DZ3.
   `B` to its henselization, assuming Stacks 0DZ2.
 * `Deformation.hasFlatAlgebraLift_of_hasFlatAlgebraLift_henselization`: the implication from
   the henselization back to `B`, assuming Stacks 0DZ2.
-* `Deformation.hasFlatAlgebraLift_henselization_iff`: **Stacks 0DZB**, the equivalence,
-  assuming Stacks 0DZ2.
+* `Deformation.hasFlatAlgebraLift_henselization_iff`: the equivalence of Stacks 0DZB, assuming
+  Stacks 0DZ2 (vacuous; see below).
 
 ## Implementation notes
 
@@ -39,12 +42,10 @@ supplied by Stacks 07M8 exactly as in Stacks 0DZ3.
 restricted to a finite module — is refuted by
 `StacksFrontier.Deformation.Examples.Linear.NodalArtinSchreierLift`, whose counterexample module is
 finite and cyclic, so the finiteness restriction does not save it. Everything below that takes
-`h0DZ2` as a hypothesis is therefore vacuously true and establishes nothing; the registrations
-say so. The `_of_sqZero` variants are not the repair, because Stacks 0DZB (Lemma 93.14.1) says
-`nilpotent kernel`. What is left open is the route through the consumers: there `M` comes from a
-syntomic `B_h`, where the higher `Ext` carrying the obstruction vanishes, so the obstruction
-cannot arise — extra vanishing that 0DZ2's own hypotheses do not supply. Settling those three
-tags by that route is not done here.
+`h0DZ2` as a hypothesis is therefore vacuously true and establishes nothing, and none of it
+carries a Stacks registration. Stacks 0DZB at a nilpotent kernel is proved without `h0DZ2` in
+`StacksFrontier.Deformation.FlatAlgebraLiftHenselizationNilpotent`, using that `M` comes from a
+syntomic `B_h`, where the obstruction is power torsion along `𝔟`.
 
 **The hypothesis `h0DZ2`.** `Deformation.FlatModuleLiftBaseChangeStatement` is Stacks 0DZ2
 written out and restricted to a finite module, which is all the proof uses; it is the same
@@ -122,10 +123,10 @@ private theorem exists_ringEquiv_tensorHenselization
       ((Algebra.TensorProduct.comm P' B Q').toRingEquiv.trans
         (RingEquiv.ofBijective _ hbij))), fun p => ?_⟩
   rw [RingEquiv.trans_apply, RingEquiv.trans_apply, RingEquiv.trans_apply]
-  simp only [AlgEquiv.coe_ringEquiv, Algebra.TensorProduct.comm_tmul,
+  simp only [AlgEquiv.coe_toRingEquiv, Algebra.TensorProduct.comm_tmul,
     Algebra.TensorProduct.cancelBaseChange_tmul]
   rw [Algebra.smul_def, mul_one]
-  show Algebra.TensorProduct.lift g (IsScalarTower.toAlgHom P' B Bh)
+  change Algebra.TensorProduct.lift g (IsScalarTower.toAlgHom P' B Bh)
     (fun _ _ => Commute.all _ _) ((1 : Q') ⊗ₜ[P'] (algebraMap P B p)) = _
   rw [Algebra.TensorProduct.lift_tmul, map_one, one_mul]
   rfl
@@ -172,7 +173,7 @@ private theorem exists_algHom_henselization_of_algebraLift
     intro x hx
     rw [hc'def, Ideal.mem_comap]
     have hx0 : rho x = 0 := hx
-    show rho x ∈ c
+    change rho x ∈ c
     rw [hx0]
     exact Ideal.zero_mem c
   set eρ : (C' ⧸ RingHom.ker rho) ≃ₐ[A'] C :=
@@ -196,12 +197,12 @@ private theorem exists_algHom_henselization_of_algebraLift
     rw [h1, Ideal.map_comap_of_surjective _ Ideal.Quotient.mk_surjective]
     refine le_antisymm (Ideal.map_le_iff_le_comap.mpr fun x hx => ?_) fun y hy => ?_
     · rw [Ideal.mem_comap]
-      show eρ (eρ.symm x) ∈ c
+      change eρ (eρ.symm x) ∈ c
       rw [eρ.apply_symm_apply]
       exact hx
     · rw [Ideal.mem_comap] at hy
       have hyval : y = algebraMap C (C' ⧸ RingHom.ker rho) (eρ y) := by
-        show y = eρ.symm (eρ y)
+        change y = eρ.symm (eρ y)
         rw [eρ.symm_apply_apply]
       rw [hyval]
       exact Ideal.mem_map_of_mem _ hy
@@ -217,7 +218,7 @@ private theorem exists_algHom_henselization_of_algebraLift
   have hJc' : J' ≤ c'.comap η₀.toRingHom := by
     intro x hx
     rw [Ideal.mem_comap, hc'def, Ideal.mem_comap]
-    show rho (η₀ x) ∈ c
+    change rho (η₀ x) ∈ c
     rw [hη₀ x]
     exact hJc x hx
   obtain ⟨η, ⟨hη1, hη2⟩, -⟩ :=
@@ -227,19 +228,19 @@ private theorem exists_algHom_henselization_of_algebraLift
     { η with
       commutes' := fun a => by
         rw [IsScalarTower.algebraMap_apply A' P' Q']
-        show η (algebraMap P' Q' (algebraMap A' P' a)) = algebraMap A' C' a
+        change η (algebraMap P' Q' (algebraMap A' P' a)) = algebraMap A' C' a
         rw [hηP (algebraMap A' P' a)]
         exact η₀.commutes a }
   -- the extension agrees with the structure map of `C`, by uniqueness
   have hJcC : J' ≤ c.comap (algebraMap P' C) := fun x hx => hJc x hx
   have hcond1 : (rho.toRingHom.comp η).comp (algebraMap P' Q') = algebraMap P' C := by
     refine RingHom.ext fun p => ?_
-    show rho (η (algebraMap P' Q' p)) = algebraMap P' C p
+    change rho (η (algebraMap P' Q' p)) = algebraMap P' C p
     rw [hηP p, hη₀ p]
   have hcond2 : J'.map (algebraMap P' Q') ≤ c.comap (rho.toRingHom.comp η) := by
     intro x hx
     rw [Ideal.mem_comap]
-    show rho (η x) ∈ c
+    change rho (η x) ∈ c
     exact hη2 hx
   have hcond1' : (algebraMap Q' C).comp (algebraMap P' Q') = algebraMap P' C :=
     (IsScalarTower.algebraMap_eq P' Q' C).symm
@@ -356,28 +357,17 @@ private theorem hasFlatAlgebraLift_henselization_iff_of_presentation
   exact exists_algHom_henselization_of_algebraLift A' A P' Q' C C' hsurjA hnilA J' hunivQ
     c hc hJcC eCa
 
-/-! ### Stacks 0DZB -/
+/-! ### The equivalence from Stacks 0DZ2 -/
 
-/-- **Stacks 0DZB.** For a surjection `A' → A` of Noetherian rings with nilpotent kernel and a
-finite type flat `A`-algebra `B` with `A → B_h` syntomic for every `h` in an ideal `𝔟`, flat
-lifts of `B` to `A'` exist exactly when flat lifts of the henselization `Bʰ` of the pair
-`(B, 𝔟)` do. -/
-@[stacks 0DZB "VACUOUS: `h0DZ2` cannot be satisfied, so nothing below is evidence for the tag. \
-That hypothesis is `Deformation.FlatModuleLiftBaseChangeStatement` - Stacks 0DZ2 with the \
-source's hypotheses and `M` restricted to be finite over `P` - and it is refuted outright, at \
-universe zero by `Deformation.Examples.ArtinSchreier.not_flatModuleLiftBaseChangeStatement` of \
-`StacksFrontier.Deformation.Examples.Linear.NodalCubicRefutation` and at an arbitrary universe by \
-`Deformation.Examples.ArtinSchreier.not_flatModuleLiftBaseChangeStatement_ulift` of \
-`StacksFrontier.Deformation.Examples.Linear.NodalCubicRefutationUniverse`; the second covers the \
-universe parameter `u` appearing below, so the vacuity here is unconditional. Read the module \
-documentation of `NodalCubicRefutation` for the counterexample; it is stated there and nowhere \
-else. A square-zero variant would not rescue 0DZB, whose hypothesis on `A' -> A` is nilpotence \
-of the kernel. The open route for 0DZB is its own: Stacks 0DZD's henselization functor, which \
-consumes this lemma, and where the module being lifted comes from a syntomic `B_h` whose higher \
-`Ext` kills the obstruction - vanishing that 0DZ2 never assumes. Independently of all that, the \
-henselization of the pair `(B, b)` is described here by the henselian-pair condition `hhens` \
-together with its universal property `huniv`, as in Stacks 0DZC, rather than by a chosen model, \
-and the syntomic hypothesis is the affine reading. See the implementation notes"]
+/-- **Stacks 0DZB from Stacks 0DZ2 (vacuous).** For a surjection `A' → A` of Noetherian rings
+with nilpotent kernel and a finite type flat `A`-algebra `B` with `A → B_h` syntomic for every
+`h` in an ideal `𝔟`, flat lifts of `B` to `A'` exist exactly when flat lifts of the
+henselization `Bʰ` of the pair `(B, 𝔟)` do, *provided* `h0DZ2` holds. That hypothesis,
+`Deformation.FlatModuleLiftBaseChangeStatement`, is refuted
+(`Deformation.Examples.ArtinSchreier.not_flatModuleLiftBaseChangeStatement` and its `_ulift`
+form at every universe), so this theorem is vacuous. Stacks 0DZB itself is
+`Deformation.hasFlatAlgebraLift_iff_hasFlatAlgebraLift_henselization`, proved without `h0DZ2`
+in `StacksFrontier.Deformation.FlatAlgebraLiftHenselizationNilpotent`. -/
 public theorem hasFlatAlgebraLift_henselization_iff
     (h0DZ2 : FlatModuleLiftBaseChangeStatement.{u})
     (A' A B : Type u) [CommRing A'] [CommRing A] [CommRing B]
@@ -412,7 +402,7 @@ public theorem hasFlatAlgebraLift_henselization_iff
     MvPolynomial.ker_map (algebraMap A' A)
   have : IsScalarTower A' (MvPolynomial (Fin n) A') (MvPolynomial (Fin n) A) := by
     refine IsScalarTower.of_algebraMap_eq fun a' => ?_
-    show MvPolynomial.C (algebraMap A' A a') =
+    change MvPolynomial.C (algebraMap A' A a') =
       MvPolynomial.map (algebraMap A' A) (MvPolynomial.C a')
     rw [MvPolynomial.map_C]
   let : Algebra (MvPolynomial (Fin n) A) B := f.toRingHom.toAlgebra
@@ -503,7 +493,7 @@ public theorem hasFlatAlgebraLift_henselization_iff
       (MvPolynomial (Fin n) A') (MvPolynomial (Fin n) A) B hsurjA hnilA hsurjP hkerP b hsyn
       g hg)
     (b.map (algebraMap B Bh)) hhens e (fun a => ?_) hJc
-  show algebraMap A Bh a = e (((algebraMap A (MvPolynomial (Fin n) A) a)
+  change algebraMap A Bh a = e (((algebraMap A (MvPolynomial (Fin n) A) a)
     ⊗ₜ[MvPolynomial (Fin n) A'] (1 : Q')) ⊗ₜ[MvPolynomial (Fin n) A] (1 : B))
   rw [he (algebraMap A (MvPolynomial (Fin n) A) a),
     ← IsScalarTower.algebraMap_apply A (MvPolynomial (Fin n) A) B,

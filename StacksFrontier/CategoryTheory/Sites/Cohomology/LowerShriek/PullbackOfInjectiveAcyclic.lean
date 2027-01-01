@@ -113,16 +113,16 @@ theorem subsingleton_ext_inverseImage_of_cechCohomology_isZero
   have hzero : IsZero (Sheaf.H'.{w, w, w} F p U) := by
     refine Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero.{w, w, w, w}
       J Set.univ
-      (fun V => { E | (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.1.f j) g) ∧
-        (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.1.f j) g) u) })
-      (fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 q i)
+      (fun V => { E | (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.val.f j) g) ∧
+        (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.val.f j) g) u) })
+      (fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.val hE.1 q i)
       (fun E hE => ⟨Set.mem_univ _, fun i => Set.mem_univ _, fun q i => Set.mem_univ _⟩)
       ?_ F ?_ U (Set.mem_univ U) p hp
     · intro V _ S hS
       obtain ⟨E, hJ, hle, hpb, hpr⟩ := Stacks.Sites.exists_preZeroHypercover_le J u S hS
       exact ⟨⟨E, hJ⟩, ⟨hpb, hpr⟩, hle⟩
     · intro V E hE q hq
-      exact hCech V E.1 E.2 hE.1 hE.2 q hq
+      exact hCech V E.val E.property hE.1 hE.2 q hq
   have hsub : Subsingleton (Abelian.Ext
       ((presheafToSheaf J AddCommGrpCat.{w}).obj (yoneda.obj U ⋙ AddCommGrpCat.free)) F p) :=
     AddCommGrpCat.subsingleton_of_isZero hzero

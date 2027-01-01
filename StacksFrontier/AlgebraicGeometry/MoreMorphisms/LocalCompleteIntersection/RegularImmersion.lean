@@ -54,7 +54,7 @@ theorem isLocalCompleteIntersectionMorphism_of_isKoszulRegularImmersion {X S : S
   · obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ (i.base x)) isOpen_univ
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open hxU (i ⁻¹ᵁ U).2
+      X.isBasis_affineOpens.exists_subset_of_mem_open hxU (i ⁻¹ᵁ U).is_open'
     exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hxV, hVU, i.finiteType_appLE hU hV hVU⟩
   refine ⟨i ⁻¹ᵁ ⊤, by simp, _, i.resLE ⊤ (i ⁻¹ᵁ ⊤) le_rfl, (⊤ : S.Opens).ι, by infer_instance,
     ?_, ?_, ?_⟩

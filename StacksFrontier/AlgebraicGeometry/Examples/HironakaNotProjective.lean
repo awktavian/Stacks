@@ -177,14 +177,14 @@ inductive ModelFacts : Prop where
       (eA : IA.subscheme ≅ AlgebraicGeometry.Proj (polyGrading k 1))
       (eA_hom : eA.hom ≫ projToSpecCoeff k 1 = IA.subschemeι ≫ gO)
       (famI : ∀ (H : (modelSpace k).Modules)
-        [SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.2 H]
+        [SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.property H]
         (c : Fin 3 → k), c 0 = 0 → c 1 = 0 →
         ∀ {Z : Scheme.{u}} (q : Z ⟶ modelSpace k) (g : Z ⟶ Spec (.of k)),
           IsPullback q g (modelTower k) (modelKPoint k c) →
           eulerSum k g ((Scheme.Modules.pullback q).obj H) =
             eulerSum k gO ((Scheme.Modules.pullback qO).obj H))
       (famJ : ∀ (H : (modelSpace k).Modules)
-        [SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.2 H]
+        [SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.property H]
         (d : Fin 3 → k), d 0 = d 1 ^ 2 → d 2 = 0 → d 1 ≠ 0 →
         ∀ {Z : Scheme.{u}} (q : Z ⟶ modelSpace k) (g : Z ⟶ Spec (.of k)),
           IsPullback q g (modelTower k) (modelKPoint k d) →
@@ -313,16 +313,16 @@ theorem not_isProjective_hironakaMorphism_of_modelFacts (h : ModelFacts k) :
   intro H _
   rw [eulerSum_pullback_pullback_comp, eulerSum_pullback_pullback_comp]
   -- the restrictions of `H` to the two copies of the model
-  have hP : SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.2
+  have hP : SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.property
       ((Scheme.Modules.pullback (towerToVP k)).obj H) :=
     Stacks.AlgebraicGeometry.AmpleLimit.algebraicGeometryIsInvertible_pullback _ _
-  have hQ : SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.2
+  have hQ : SheafOfModules.IsInvertible (modelSpace k).presheaf (modelSpace k).ringCatSheaf.property
       ((Scheme.Modules.pullback (towerToVQ k)).obj H) :=
     Stacks.AlgebraicGeometry.AmpleLimit.algebraicGeometryIsInvertible_pullback _ _
-  have : SheafOfModules.IsInvertible ZO.presheaf ZO.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible ZO.presheaf ZO.ringCatSheaf.property
       ((Scheme.Modules.pullback qO).obj ((Scheme.Modules.pullback (towerToVP k)).obj H)) :=
     Stacks.AlgebraicGeometry.AmpleLimit.algebraicGeometryIsInvertible_pullback _ _
-  have : SheafOfModules.IsInvertible ZO.presheaf ZO.ringCatSheaf.2
+  have : SheafOfModules.IsInvertible ZO.presheaf ZO.ringCatSheaf.property
       ((Scheme.Modules.pullback qO).obj ((Scheme.Modules.pullback (towerToVQ k)).obj H)) :=
     Stacks.AlgebraicGeometry.AmpleLimit.algebraicGeometryIsInvertible_pullback _ _
   -- the nodal decompositions of the fibres over `P` and over `Q`

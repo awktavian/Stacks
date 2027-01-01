@@ -90,7 +90,7 @@ namespace AlgebraicGeometry
 to the prime ideal of the sections corresponding to that point. -/
 lemma IsAffineOpen.comap_maximalIdeal_germ {Z : Scheme.{u}} {U : Z.Opens} (hU : IsAffineOpen U)
     (z : U) :
-    (maximalIdeal (Z.presheaf.stalk z)).comap (Z.presheaf.germ U z z.2).hom =
+    (maximalIdeal (Z.presheaf.stalk z)).comap (Z.presheaf.germ U z z.property).hom =
       (hU.primeIdealOf z).asIdeal := by
   let : Algebra Γ(Z, U) (Z.presheaf.stalk z) := TopCat.Presheaf.algebra_section_stalk Z.presheaf z
   have : IsLocalization.AtPrime (Z.presheaf.stalk z) (hU.primeIdealOf z).asIdeal :=
@@ -291,7 +291,8 @@ lemma isMaximal_ker_fiberResidueOfEq [IsIntegralHom f] {y : Y} (x : X) (hx : f x
 /-- The maximal ideal of `(f_* 𝒪_X)_y` cut out by a point of the fibre of `f` over `y`. -/
 def fiberMaximalIdeal [IsIntegralHom f] {y : Y} (x : {x : X // f x = y}) :
     MaximalSpectrum (f.pushforwardStalk y) :=
-  ⟨RingHom.ker (f.fiberResidueOfEq x.1 x.2).hom, f.isMaximal_ker_fiberResidueOfEq x.1 x.2⟩
+  ⟨RingHom.ker (f.fiberResidueOfEq x.val x.property).hom,
+      f.isMaximal_ker_fiberResidueOfEq x.val x.property⟩
 
 /-- The maximal ideal cut out by a point of the fibre pulls back, along the germ into the
 pushforward stalk over an affine open `V ∋ y`, to the prime of `Γ(X, f⁻¹V)` cut out by that
@@ -343,24 +344,24 @@ lemma bijective_fiberMaximalIdeal [IsIntegralHom f] (y : Y) :
       exact hV.comap_maximalIdeal_germ ⟨y, hy⟩
     obtain ⟨z, hz⟩ := hU.primeIdealOf_surjective
       ⟨q.asIdeal.comap (f.pushforwardGerm V y hy).hom, Ideal.comap_isPrime _ _⟩
-    have h2 : hV.primeIdealOf ⟨f z.1, z.2⟩ = hV.primeIdealOf ⟨y, hy⟩ := by
-      rw [← IsAffineOpen.comap_primeIdealOf_appLE (f := f) V hV (f ⁻¹ᵁ V) hU le_rfl z.2]
+    have h2 : hV.primeIdealOf ⟨f z.val, z.property⟩ = hV.primeIdealOf ⟨y, hy⟩ := by
+      rw [← IsAffineOpen.comap_primeIdealOf_appLE (f := f) V hV (f ⁻¹ᵁ V) hU le_rfl z.property]
       apply PrimeSpectrum.ext
       rw [Scheme.Hom.appLE_eq_app]
       change (hU.primeIdealOf z).asIdeal.comap (f.app V).hom = _
       rw [hz]
       exact hq₀comap
-    have hfz : f z.1 = y := congrArg Subtype.val (hV.primeIdealOf_injective h2)
-    refine ⟨⟨z.1, hfz⟩, ?_⟩
-    have hcc : (RingHom.ker (f.fiberResidueOfEq z.1 hfz).hom).comap
+    have hfz : f z.val = y := congrArg Subtype.val (hV.primeIdealOf_injective h2)
+    refine ⟨⟨z.val, hfz⟩, ?_⟩
+    have hcc : (RingHom.ker (f.fiberResidueOfEq z.val hfz).hom).comap
         (f.pushforwardGerm V y hy).hom = q.asIdeal.comap (f.pushforwardGerm V y hy).hom := by
-      rw [f.comap_ker_fiberResidueOfEq hV hy z.1 hfz z.2]
+      rw [f.comap_ker_fiberResidueOfEq hV hy z.val hfz z.property]
       exact congrArg PrimeSpectrum.asIdeal hz
     have hone := (IsLocalization.orderIsoOfPrime
       ((hV.primeIdealOf ⟨y, hy⟩).asIdeal.primeCompl.map (f.app V).hom)
       (f.pushforwardStalk y)).injective
-      (a₁ := ⟨RingHom.ker (f.fiberResidueOfEq z.1 hfz).hom,
-        (f.isMaximal_ker_fiberResidueOfEq z.1 hfz).isPrime⟩)
+      (a₁ := ⟨RingHom.ker (f.fiberResidueOfEq z.val hfz).hom,
+        (f.isMaximal_ker_fiberResidueOfEq z.val hfz).isPrime⟩)
       (a₂ := ⟨q.asIdeal, inferInstance⟩) (Subtype.ext hcc)
     exact MaximalSpectrum.ext (congrArg Subtype.val hone)
 
@@ -376,13 +377,13 @@ residue field. -/
 @[simp]
 lemma fiberEquivMaximalSpectrum_asIdeal [IsIntegralHom f] {y : Y} (x : {x : X // f x = y}) :
     (f.fiberEquivMaximalSpectrum y x).asIdeal =
-      RingHom.ker (f.fiberResidueOfEq x.1 x.2).hom := rfl
+      RingHom.ker (f.fiberResidueOfEq x.val x.property).hom := rfl
 
 /-- The residue field of a point of the fibre is the quotient of the stalk of the pushforward
 by the corresponding maximal ideal. -/
 def residueFieldEquivQuotient [IsIntegralHom f] {y : Y} (x : {x : X // f x = y}) :
-    X.residueField x.1 ≃+* (f.pushforwardStalk y ⧸ (f.fiberEquivMaximalSpectrum y x).asIdeal) :=
-  (RingHom.quotientKerEquivOfSurjective (f.surjective_fiberResidueOfEq x.1 x.2)).symm
+    X.residueField x.val ≃+* (f.pushforwardStalk y ⧸ (f.fiberEquivMaximalSpectrum y x).asIdeal) :=
+  (RingHom.quotientKerEquivOfSurjective (f.surjective_fiberResidueOfEq x.val x.property)).symm
 
 /-- The identification of the residue field of a point of the fibre with the quotient of the
 pushforward stalk is compatible with the residue field of the base point: both ways round the
@@ -390,7 +391,7 @@ square from `𝒪_{Y,y}` agree. -/
 lemma residueFieldEquivQuotient_comp_residueFieldMap [IsIntegralHom f] {y : Y}
     (x : {x : X // f x = y}) :
     (((f.residueFieldEquivQuotient x).toRingHom.comp
-          ((f.residueFieldMap x.1).hom.comp (Y.residueFieldCongr x.2.symm).hom.hom)).comp
+          ((f.residueFieldMap x.val).hom.comp (Y.residueFieldCongr x.property.symm).hom.hom)).comp
         (Y.residue y).hom) =
       (Ideal.Quotient.mk (f.fiberEquivMaximalSpectrum y x).asIdeal).comp
         (algebraMap (Y.presheaf.stalk y) (f.pushforwardStalk y)) := by

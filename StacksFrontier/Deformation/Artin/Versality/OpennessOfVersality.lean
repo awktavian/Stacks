@@ -51,7 +51,6 @@ namespace Deformation.Artin
 universe u v w
 
 attribute [local implicit_reducible] CategoryTheory.Bicategory.InducedBicategory
-  CategoryTheory.Over.post
 
 variable (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (𝒳 : CatFiberedInGroupoids.{u, v, u + 1, w} (AlgebraicGeometry.BigFppfOver B S hS))
@@ -155,26 +154,27 @@ theorem exists_descended_thickening
       (Stacks.CompatibleTuples.surjective_limitFst hf)).symm
   obtain ⟨Asub, x'f, δ, hδ, -⟩ := exists_finiteTypeCover_thickening_descent B S hS 𝒳 hlim iΛ hΛ
     hRlim I hI ⟨ξ, hξ⟩
-  let : Algebra.FiniteType Λ Asub.1 := (Subalgebra.fg_iff_finiteType Asub.1).1 Asub.2.1
-  have hR' : B.Contains (Spec (.of Asub.1)) := contains_stage B hΛ Asub.1 Asub.2.1
-  have hx' : p.obj x'f.1 =
-      siteObject B S hS hR' (Spec.map (CommRingCat.ofHom (algebraMap Λ Asub.1)) ≫ iΛ) := x'f.2
-  have hδ' : p.IsHomLift (specAlgSiteHom B S hS iΛ hRlim hR' Asub.1.val) δ := hδ
-  let gU : Asub.1 →ₐ[Λ] R₀ :=
-    (Stacks.CompatibleTuples.limitFst (towerφ P) (towerf P)).comp Asub.1.val
-  let gZ : ∀ n, Asub.1 →ₐ[Λ] (P n).A' := fun n =>
-    (Stacks.CompatibleTuples.limitEval (towerφ P) (towerf P) n).comp Asub.1.val
+  let : Algebra.FiniteType Λ Asub.val := (Subalgebra.fg_iff_finiteType Asub.val).1 Asub.property.1
+  have hR' : B.Contains (Spec (.of Asub.val)) := contains_stage B hΛ Asub.val Asub.property.1
+  have hx' : p.obj x'f.val =
+      siteObject B S hS hR' (Spec.map (CommRingCat.ofHom (algebraMap Λ Asub.val)) ≫
+          iΛ) := x'f.property
+  have hδ' : p.IsHomLift (specAlgSiteHom B S hS iΛ hRlim hR' Asub.val.val) δ := hδ
+  let gU : Asub.val →ₐ[Λ] R₀ :=
+    (Stacks.CompatibleTuples.limitFst (towerφ P) (towerf P)).comp Asub.val.val
+  let gZ : ∀ n, Asub.val →ₐ[Λ] (P n).A' := fun n =>
+    (Stacks.CompatibleTuples.limitEval (towerφ P) (towerf P) n).comp Asub.val.val
   have hgU : Function.Surjective gU := by
     intro r₀
     obtain ⟨t, ht⟩ := Stacks.CompatibleTuples.surjective_limitFst hf r₀
-    obtain ⟨b, hb⟩ := Asub.2.2 (Ideal.Quotient.mk I t)
+    obtain ⟨b, hb⟩ := Asub.property.2 (Ideal.Quotient.mk I t)
     refine ⟨b, ?_⟩
     have : (b : Stacks.CompatibleTuples.limit (towerφ P) (towerf P)) - t ∈ I :=
       Ideal.Quotient.eq.1 hb
     have h0 : Stacks.CompatibleTuples.limitFst (towerφ P) (towerf P)
         ((b : Stacks.CompatibleTuples.limit (towerφ P) (towerf P)) - t) = 0 := this
     rw [_root_.map_sub, sub_eq_zero] at h0
-    show Stacks.CompatibleTuples.limitFst (towerφ P) (towerf P)
+    change Stacks.CompatibleTuples.limitFst (towerφ P) (towerf P)
       (b : Stacks.CompatibleTuples.limit (towerφ P) (towerf P)) = r₀
     rw [h0, ht]
   have hcomm : ∀ n, (P n).φ.comp gU = (P n).f.comp (gZ n) := by
@@ -182,7 +182,8 @@ theorem exists_descended_thickening
     ext b
     exact congrArg (fun g : Stacks.CompatibleTuples.limit (towerφ P) (towerf P) →ₐ[Λ] (P n).A =>
       g (b : _)) (Stacks.CompatibleTuples.comp_limitEval (towerφ P) (towerf P) n)
-  refine ⟨Asub.1, inferInstance, inferInstance, inferInstance, hR', gU, gZ, hgU, hcomm, x'f.1, hx',
+  refine ⟨Asub.val, inferInstance, inferInstance, inferInstance, hR', gU, gZ, hgU, hcomm,
+      x'f.val, hx',
     κL ≫ δ, fun n => ζL n ≫ δ, isHomLift_specAlgSiteHom_comp B S hS p iΛ hκL hδ',
     fun n => isHomLift_specAlgSiteHom_comp B S hS p iΛ (hζL n) hδ', fun n => ?_⟩
   rw [← Category.assoc, hcompatL n, Category.assoc]
@@ -227,7 +228,7 @@ theorem false_of_failedLifts [IsLocallyNoetherian S]
   let gS : UaS ⟶ U'S := specAlgSiteHom B S hS iΛ hR₀ hR' gU
   have hgmono : Mono (B.inclusion.map gS.left) := by
     have := IsClosedImmersion.spec_of_surjective (CommRingCat.ofHom gU.toRingHom) hgU
-    show Mono (Spec.map (CommRingCat.ofHom gU.toRingHom))
+    change Mono (Spec.map (CommRingCat.ofHom gU.toRingHom))
     infer_instance
   obtain ⟨F, hF, e, s₀, Z₀, hZ₀, hsmZ, hsec, V, hV, hu₀V, hfac⟩ :=
     exists_smooth_openSubspace_isOpen_of_isVersalAt B S hS 𝒳 hΔ hRS hlim gS hgmono hx hx' κ hκ
@@ -278,7 +279,7 @@ theorem exists_failedLift_of_not_isVersalAt
   simp only [not_exists] at hfail
   obtain ⟨y, z, hy, hz, i, hi, a, ha, hno⟩ := hfail
   have hcont : ∀ (w : 𝒳.val.obj) (X : Scheme), B.inclusion.obj (p.obj w).left = X →
-      B.Contains X := fun w X h => h ▸ (p.obj w).left.2
+      B.Contains X := fun w X h => h ▸ (p.obj w).left.property
   have hA : B.Contains (Spec (.of A)) := hcont y _ (congrArg Over.left hy)
   have hA' : B.Contains (Spec (.of A')) := hcont z _ (congrArg Over.left hz)
   have hyS := eq_siteObject_of_post B S hS hA _ (p.obj y) hy
@@ -450,27 +451,28 @@ public theorem isOpenVersality_of_isSquareZeroEffective [IsLocallyNoetherian S]
     (hx : (𝒳.val.p ⋙ Over.post B.inclusion).obj x = U) (u₀ : U.left)
     (hu₀ : AlgebraicGeometry.IsFiniteTypePoint u₀)
     (hversal : IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u₀ x hx) :
-    ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-      ∀ u ∈ V.1, AlgebraicGeometry.IsFiniteTypePoint u →
+    ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+      ∀ u ∈ V.carrier, AlgebraicGeometry.IsFiniteTypePoint u →
         IsVersalAt U (𝒳.val.p ⋙ Over.post B.inclusion) u x hx := by
   classical
   subst hx
   let p := 𝒳.val.p
   have hp := 𝒳.isFiberedInGroupoids
   have : LocallyOfFiniteType (B.inclusion.map (p.obj x).hom) := hUft
-  obtain ⟨D, w₀, hw₀, -⟩ := exists_chartedData B S hS p x (p.obj x).left.2 u₀ hu₀
+  obtain ⟨D, w₀, hw₀, -⟩ := exists_chartedData B S hS p x (p.obj x).left.property u₀ hu₀
   obtain ⟨obj, ρ, hρ⟩ := exists_restrictedLift B S hS p x D.mem D.immersion hp
   let iΛ := D.chart.immersion
   have hΛ : B.Contains (Spec (.of D.chart.ring)) :=
     contains_of_isOpenImmersion B iΛ inferInstance hS
-  have hxa : p.obj obj.1 = siteObject B S hS D.mem
+  have hxa : p.obj obj.val = siteObject B S hS D.mem
       (Spec.map (CommRingCat.ofHom (algebraMap D.chart.ring D.ring)) ≫ iΛ) := by
-    refine obj.2.trans (eq_siteObject_of_post B S hS D.mem _ _ ?_)
-    show Over.mk (restrictedSiteAlgebra B S hS p x D.mem D.immersion).toScheme = _
+    refine obj.property.trans (eq_siteObject_of_post B S hS D.mem _ _ ?_)
+    change Over.mk (restrictedSiteAlgebra B S hS p x D.mem D.immersion).toScheme = _
     rw [toScheme_restrictedSiteAlgebra, ← D.factorization]
     rfl
   let U' : Over S := Over.mk (Spec.map (CommRingCat.ofHom (algebraMap D.chart.ring D.ring)) ≫ iΛ)
-  have hx' : (p ⋙ Over.post B.inclusion).obj obj.1 = U' := congrArg (Over.post B.inclusion).obj hxa
+  have hx' : (p ⋙ Over.post B.inclusion).obj obj.val = U' :=
+    congrArg (Over.post B.inclusion).obj hxa
   have hρ' : schemeMap (p ⋙ Over.post B.inclusion) hx' rfl ρ = D.immersion := hρ
   have hrange : ∀ t : Spec (CommRingCat.of D.ring),
       (B.inclusion.map (p.obj x).hom).base (D.immersion.base t) ∈ Set.range iΛ.base := fun t =>
@@ -487,18 +489,18 @@ public theorem isOpenVersality_of_isSquareZeroEffective [IsLocallyNoetherian S]
     refine range_residuePoint_subset S U'.hom t iΛ ?_
     exact ⟨_, rfl⟩
   have hiff : ∀ t : Spec (CommRingCat.of D.ring),
-      IsVersalAt U' (p ⋙ Over.post B.inclusion) t obj.1 hx' ↔
+      IsVersalAt U' (p ⋙ Over.post B.inclusion) t obj.val hx' ↔
         IsVersalAt ((p ⋙ Over.post B.inclusion).obj x) (p ⋙ Over.post B.inclusion)
           (D.immersion.base t) x rfl := fun t =>
     isVersalAt_iff_restrict B S hS p hp iΛ rfl hx' ρ D.immersion D.isOpenImmersion hρ' t
       (hH t) (hH' t)
   have hw₀ft : AlgebraicGeometry.IsFiniteTypePoint w₀ :=
     isFiniteTypePoint_of_isOpenImmersion D.immersion w₀ (by rw [hw₀]; exact hu₀)
-  have hversal' : IsVersalAt U' (p ⋙ Over.post B.inclusion) w₀ obj.1 hx' := by
+  have hversal' : IsVersalAt U' (p ⋙ Over.post B.inclusion) w₀ obj.val hx' := by
     rw [hiff w₀, hw₀]
     exact hversal
   obtain ⟨V', hV'open, hw₀V', hV'⟩ := exists_isOpen_isVersalAt_chart B S hS 𝒳 hΔ hRS hlim heff
-    iΛ hΛ D.mem obj.1 hxa w₀ hw₀ft hversal'
+    iΛ hΛ D.mem obj.val hxa w₀ hw₀ft hversal'
   refine ⟨⟨D.immersion.base '' V', D.immersion.isOpenEmbedding.isOpenMap V' hV'open⟩,
     ⟨w₀, hw₀V', hw₀⟩, ?_⟩
   rintro u ⟨t, htV', rfl⟩ hft

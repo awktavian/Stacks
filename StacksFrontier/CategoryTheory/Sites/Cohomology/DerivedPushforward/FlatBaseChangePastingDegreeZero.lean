@@ -95,8 +95,8 @@ universe w v₁ u₁ v₂ u₂ v₃ u₃ v₄ u₄ v₅ u₅ v₆ u₆
 
 section Square
 
-variable {C : RingedTopos.{v₁, u₁, w}} {C' : RingedTopos.{v₂, u₂, w}}
-  {D : RingedTopos.{v₃, u₃, w}} {D' : RingedTopos.{v₄, u₄, w}}
+variable {C : RingedSite.{u₁, v₁, w}} {C' : RingedSite.{u₂, v₂, w}}
+  {D : RingedSite.{u₃, v₃, w}} {D' : RingedSite.{u₄, v₄, w}}
   [C.J.HasSheafCompose (forget RingCat.{w})] [C'.J.HasSheafCompose (forget RingCat.{w})]
   [D.J.HasSheafCompose (forget RingCat.{w})] [D'.J.HasSheafCompose (forget RingCat.{w})]
   [C.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -142,9 +142,9 @@ end Square
 
 section PasteDegreeZero
 
-variable {C : RingedTopos.{v₁, u₁, w}} {C' : RingedTopos.{v₂, u₂, w}}
-  {C'' : RingedTopos.{v₃, u₃, w}} {D : RingedTopos.{v₄, u₄, w}}
-  {D' : RingedTopos.{v₅, u₅, w}} {D'' : RingedTopos.{v₆, u₆, w}}
+variable {C : RingedSite.{u₁, v₁, w}} {C' : RingedSite.{u₂, v₂, w}}
+  {C'' : RingedSite.{u₃, v₃, w}} {D : RingedSite.{u₄, v₄, w}}
+  {D' : RingedSite.{u₅, v₅, w}} {D'' : RingedSite.{u₆, v₆, w}}
   [C.J.HasSheafCompose (forget RingCat.{w})] [C'.J.HasSheafCompose (forget RingCat.{w})]
   [C''.J.HasSheafCompose (forget RingCat.{w})] [D.J.HasSheafCompose (forget RingCat.{w})]
   [D'.J.HasSheafCompose (forget RingCat.{w})] [D''.J.HasSheafCompose (forget RingCat.{w})]

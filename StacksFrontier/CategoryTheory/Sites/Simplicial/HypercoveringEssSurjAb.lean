@@ -104,14 +104,14 @@ theorem coe_ranSubgroupAb (X : C) :
 def ranPresheafAb : Cᵒᵖ ⥤ Ab.{u} where
   obj X := AddCommGrpCat.of (ranSubgroupAb J K G X.unop)
   map {_ _} f := ConcreteCategory.ofHom
-    { toFun s := ⟨fun W φ => s.1 W (φ ≫ f.unop), fun {_ _} θ φ =>
-        (s.2 θ (φ ≫ f.unop)).trans (congrArg (s.1 _) (Category.assoc _ _ _).symm)⟩
+    { toFun s := ⟨fun W φ => s.val W (φ ≫ f.unop), fun {_ _} θ φ =>
+        (s.property θ (φ ≫ f.unop)).trans (congrArg (s.val _) (Category.assoc _ _ _).symm)⟩
       map_zero' := Subtype.ext rfl
       map_add' _ _ := Subtype.ext rfl }
   map_id _ := ConcreteCategory.hom_ext _ _ fun s =>
-    Subtype.ext (funext fun W => funext fun φ => congrArg (s.1 W) (Category.comp_id φ))
+    Subtype.ext (funext fun W => funext fun φ => congrArg (s.val W) (Category.comp_id φ))
   map_comp _ _ := ConcreteCategory.hom_ext _ _ fun s =>
-    Subtype.ext (funext fun W => funext fun _ => congrArg (s.1 W) (Category.assoc _ _ _).symm)
+    Subtype.ext (funext fun W => funext fun _ => congrArg (s.val W) (Category.assoc _ _ _).symm)
 
 /-- The abelian Kan extension has the set-valued Kan extension as underlying presheaf of types. -/
 theorem ranPresheafAb_comp_forget :
@@ -130,13 +130,13 @@ theorem isSheaf_ranPresheafAb : Presheaf.IsSheaf J (ranPresheafAb J K G) :=
 evaluation of a section of the Kan extension over `j_total(W)` at the identity chart of `W`. -/
 def ranEvAb : (totalForget K).op ⋙ ranPresheafAb J K G ⟶ G.obj where
   app W := ConcreteCategory.ofHom
-    { toFun s := s.1 W.unop (𝟙 _)
+    { toFun s := s.val W.unop (𝟙 _)
       map_zero' := rfl
       map_add' _ _ := rfl }
   naturality {_ W'} θ := ConcreteCategory.hom_ext _ _ fun s =>
-    (congrArg (s.1 W'.unop) ((Category.id_comp ((totalForget K).map θ.unop)).trans
+    (congrArg (s.val W'.unop) ((Category.id_comp ((totalForget K).map θ.unop)).trans
       (Category.comp_id ((totalForget K).map θ.unop)).symm)).trans
-      (s.2 θ.unop (𝟙 _)).symm
+      (s.property θ.unop (𝟙 _)).symm
 
 /-! ### A rigid abelian sheaf is an inverse image -/
 

@@ -119,7 +119,7 @@ unit. -/
 def unitalHomEquivSubtype :
     UnitalHom A B ≃ {f : Hom A B // SheafOfModules.sectionsMap (f.app 0) A.one = B.one} where
   toFun g := ⟨g.toHom, g.sectionsMap_one⟩
-  invFun f := UnitalHom.ofHom f.1 f.2
+  invFun f := UnitalHom.ofHom f.val f.property
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -127,7 +127,7 @@ def unitalHomEquivSubtype :
 `unitalHomEquivSubtype` is `g.toHom`. -/
 @[simp]
 theorem unitalHomEquivSubtype_apply_coe (g : UnitalHom A B) :
-    (unitalHomEquivSubtype g).1 = g.toHom :=
+    (unitalHomEquivSubtype g).val = g.toHom :=
   rfl
 
 /-- The degree-`n` component of the unital homomorphism attached by `unitalHomEquivSubtype.symm`
@@ -135,7 +135,7 @@ to a unit-preserving homomorphism `f` is the degree-`n` component of `f`. -/
 @[simp]
 theorem unitalHomEquivSubtype_symm_app
     (f : {f : Hom A B // SheafOfModules.sectionsMap (f.app 0) A.one = B.one}) (n : ℤ) :
-    (unitalHomEquivSubtype.symm f).app n = f.1.app n :=
+    (unitalHomEquivSubtype.symm f).app n = f.val.app n :=
   rfl
 
 /-- The universal properties of Section 17.21 read over either presentation of a unital
@@ -145,7 +145,7 @@ theorem existsUnique_unitalHom_iff {M : SheafOfModules.{a} R} (ι : M ⟶ A.piec
     (κ : M ⟶ B.piece 1) :
     (∃! g : UnitalHom A B, ι ≫ g.app 1 = κ) ↔
       ∃! f : {f : Hom A B // SheafOfModules.sectionsMap (f.app 0) A.one = B.one},
-        ι ≫ f.1.app 1 = κ :=
+        ι ≫ f.val.app 1 = κ :=
   unitalHomEquivSubtype.existsUnique_congr fun _ => Iff.rfl
 
 end GradedAlgebra

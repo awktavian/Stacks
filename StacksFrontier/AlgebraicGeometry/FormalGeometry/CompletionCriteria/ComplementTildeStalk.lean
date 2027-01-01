@@ -223,11 +223,11 @@ theorem complementTildeStalkAddEquiv_smul (r : S.U.toScheme.presheaf.stalk y)
     (z : (Stacks.ModuleSkyscraper.modulesStalkFunctor S.U.toScheme y).obj
       (Stacks.LocalCohomology.complementTilde S.A S.a N)) :
     complementTildeStalkAddEquiv S N y (r • z) =
-      openStalkRingEquiv S y r • complementTildeStalkAddEquiv S N y z := by
-  have key := Scheme.Modules.restrictStalkAddEquiv_smul S.U.ι
-    (AlgebraicGeometry.tilde (R := CommRingCat.of S.A) N) y (openStalkRingEquiv S y r) z
-  rw [stalkMap_openStalkRingEquiv] at key
-  exact key
+      openStalkRingEquiv S y r • complementTildeStalkAddEquiv S N y z :=
+  (congrArg (fun t => complementTildeStalkAddEquiv S N y (t • z))
+    (stalkMap_openStalkRingEquiv S y r)).symm.trans
+      (Scheme.Modules.restrictStalkAddEquiv_smul S.U.ι
+        (AlgebraicGeometry.tilde (R := CommRingCat.of S.A) N) y (openStalkRingEquiv S y r) z)
 
 /-- **The stalk of `Ñ|_U` at a point `y` of `U` is the localization of `N` at the prime under
 `y`**, as an additive equivalence. -/

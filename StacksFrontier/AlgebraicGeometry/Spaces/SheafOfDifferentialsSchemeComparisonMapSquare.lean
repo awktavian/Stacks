@@ -86,10 +86,10 @@ morphism `f : X ⟶ Y` and an étale chart `V` of `Y`, the chart projection of t
 `f♯` applied to a regular function `x` on `V` is the pullback of `x` along the cartesian
 projection `X ×_Y V ⟶ V`. -/
 theorem chartSetProj_structureSharpSet (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1) (x : (structureSetSheaf B S hS Y).obj.obj (op V)) :
+    (V : SmallEtale B S hS Y.obj) (x : (structureSetSheaf B S hS Y).obj.obj (op V)) :
     chartSetProj B S hS f hf (structureSetSheaf B S hS X) V
         ((structureSharpSet B S hS f).hom.app (op V) x) =
-      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op).hom x := by
+      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op).hom x := by
   have h1 : (structureSharpSet B S hS f).hom.app (op V) x =
       ((smallEtaleDirectImageRanIso B S hS f).inv.app (structureSetSheaf B S hS X)).hom.app
         (op V) (structureMapApp B S hS f V x) := by
@@ -115,7 +115,7 @@ variable {U V W : BigFppfOver B S hS}
 /-- Sections of the direct image along `ψ` of the Zariski restriction of `M`, over `O`, are
 sections of the Zariski restriction over `ψ^{-1}O`. -/
 theorem eq_of_eq_preimage (ψ : U ⟶ V)
-    (M : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (M : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (O : ((BigFppfOver.toScheme B S hS).obj V).Opens)
     (x y : Γ(((((representedModuleSiteEquivalence B S hS U).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -129,7 +129,7 @@ theorem eq_of_eq_preimage (ψ : U ⟶ V)
 /-- Sections of the Zariski restriction of `M` over `P` are sections of `M` over the chart `P`
 cuts out. -/
 theorem eq_of_eq_representedOpensObj_preimage (ψ : U ⟶ V)
-    (M : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (M : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (O : ((BigFppfOver.toScheme B S hS).obj V).Opens)
     (x y : Γ((((representedModuleSiteEquivalence B S hS U).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -141,7 +141,7 @@ theorem eq_of_eq_representedOpensObj_preimage (ψ : U ⟶ V)
 /-- Sections of the direct image along `ψ` of the Zariski restriction of `M` over `O` agree as soon
 as they agree read over the chart `ψ^{-1}O` cuts out. -/
 theorem eq_of_eq_representedOpensObj_pushforward (ψ : U ⟶ V)
-    (M : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (M : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (O : ((BigFppfOver.toScheme B S hS).obj V).Opens)
     (x y : Γ(((((representedModuleSiteEquivalence B S hS U).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -155,7 +155,7 @@ theorem eq_of_eq_representedOpensObj_pushforward (ψ : U ⟶ V)
 on variables: both sides read over the chart the preimage open cuts out, the spaces side reached
 through an equation in the spelling of the factors of `γ⁻¹`. -/
 theorem eq_of_representedOpensObj_preimage_join (ψ : U ⟶ V)
-    (M : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (M : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (O : ((BigFppfOver.toScheme B S hS).obj V).Opens)
     (x y : Γ(((((representedModuleSiteEquivalence B S hS U).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -178,7 +178,7 @@ theorem eq_of_representedOpensObj_preimage_join (ψ : U ⟶ V)
 /-- `AlgebraicGeometry.Space.eq_of_representedOpensObj_preimage_join` with the spaces chain given
 as an `HEq`. -/
 theorem eq_of_representedOpensObj_preimage_join_heq (ψ : U ⟶ V)
-    (M : Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    (M : Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
     (O : ((BigFppfOver.toScheme B S hS).obj V).Opens)
     (x y : Γ(((((representedModuleSiteEquivalence B S hS U).inverse ⋙
           _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -198,7 +198,7 @@ theorem eq_of_representedOpensObj_preimage_join_heq (ψ : U ⟶ V)
 /-- The chart factor of `γ⁻¹` over an open is the morphism itself over the chart the open cuts
 out, on variables. -/
 theorem restrictModule_inverse_map_app_eq (C : BigFppfOver B S hS)
-    {N₁ N₂ : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2} (h : N₁ ⟶ N₂)
+    {N₁ N₂ : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property} (h : N₁ ⟶ N₂)
     (O : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     (v : N₁.val.obj (op (representedOpensObj B S hS C O))) :
     (((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
@@ -212,7 +212,7 @@ theorem restrictModule_inverse_map_app_eq (C : BigFppfOver B S hS)
 variables: the one crossing between the Zariski and the space-side spelling is paid here, where
 the target module is a variable. -/
 theorem heq_restrictModule_inverse_map_app (C : BigFppfOver B S hS)
-    {N₁ N₂ : Modules.{u, u} B S hS (schemeSpace C).1 (schemeSpace C).2} (h : N₁ ⟶ N₂)
+    {N₁ N₂ : Modules.{u, u} B S hS (schemeSpace C).obj (schemeSpace C).property} (h : N₁ ⟶ N₂)
     (O : ((BigFppfOver.toScheme B S hS).obj C).Opens)
     (v : N₁.val.obj (op (representedOpensObj B S hS C O))) {T : Type u} {r : T}
     (hr : HEq (h.val.app (op (representedOpensObj B S hS C O)) v) r) :
@@ -284,7 +284,7 @@ function along the cartesian projection, restricted along that arrow.  Stacks 03
 naturality of the chart projection. -/
 theorem map_chartSetProj_directImage_representedUniversalDerivation {D : BigFppfOver B S hS}
     (α : U ⟶ D) (ψ : U ⟶ V) (O : ((BigFppfOver.toScheme B S hS).obj V).Opens)
-    {A' : SmallEtale B S hS (schemeSpace U).1}
+    {A' : SmallEtale B S hS (schemeSpace U).obj}
     (u : A' ⟶ (smallBaseChange B S hS (representedSpaceMap B S hS ψ)
       (relativelyRepresentable_yoneda_map B S hS ψ)).obj (representedOpensObj B S hS V O))
     (x : (structureSetSheaf B S hS (schemeSpace V)).obj.obj (op (representedOpensObj B S hS V O))) :
@@ -302,7 +302,7 @@ theorem map_chartSetProj_directImage_representedUniversalDerivation {D : BigFppf
         ((structureSetSheaf B S hS (schemeSpace U)).obj.map u.op
           ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
             ((relativelyRepresentable_yoneda_map B S hS ψ).snd
-              (representedOpensObj B S hS V O).1.hom)).op).hom x)) := by
+              (representedOpensObj B S hS V O).obj.hom)).op).hom x)) := by
   have h1 := chartSetProj_naturality B S hS (representedSpaceMap B S hS ψ)
     (relativelyRepresentable_yoneda_map B S hS ψ) (representedUniversalDerivationHom B S hS α)
     (representedOpensObj B S hS V O)
@@ -313,7 +313,7 @@ theorem map_chartSetProj_directImage_representedUniversalDerivation {D : BigFppf
   have h3 := (representedUniversalDerivation B S hS α).d_map u.op
     ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       ((relativelyRepresentable_yoneda_map B S hS ψ).snd
-        (representedOpensObj B S hS V O).1.hom)).op).hom x)
+        (representedOpensObj B S hS V O).obj.hom)).op).hom x)
   exact (congrArg ((representedRelativeDifferentials B S hS α).val.map u.op) (h1.trans
     (congrArg ((representedUniversalDerivationHom B S hS α).hom.app
       (op ((smallBaseChange B S hS (representedSpaceMap B S hS ψ)
@@ -323,7 +323,7 @@ theorem map_chartSetProj_directImage_representedUniversalDerivation {D : BigFppf
 /-- The structure morphism, in the big fppf category, of the chart an open cuts out. -/
 abbrev representedOpensObjHom (C : BigFppfOver B S hS)
     (O : ((BigFppfOver.toScheme B S hS).obj C).Opens) :
-    (representedOpensObj B S hS C O).1.left ⟶ C :=
+    (representedOpensObj B S hS C O).obj.left ⟶ C :=
   ((Over.iteratedSliceEquiv C).inverse.obj
       ((BigEtaleOver.IsEtaleOver (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj C) C.left.property).ι.obj
@@ -341,15 +341,17 @@ theorem representedOpensObjHom_comp_of_smallBaseChange (ψ : U ⟶ V)
           (representedSpaceMap B S hS ψ) (relativelyRepresentable_yoneda_map B S hS ψ)).obj
             (representedOpensObj B S hS V O)) :
     u.hom.left ≫ (relativelyRepresentable_yoneda_map B S hS ψ).snd
-        (representedOpensObj B S hS V O).1.hom ≫ representedOpensObjHom B S hS V O =
+        (representedOpensObj B S hS V O).obj.hom ≫ representedOpensObjHom B S hS V O =
       representedOpensObjHom B S hS U ((BigFppfOver.toScheme B S hS).map ψ ⁻¹ᵁ O) ≫ ψ := by
   apply yoneda.map_injective
-  have hw := (relativelyRepresentable_yoneda_map B S hS ψ).w (representedOpensObj B S hS V O).1.hom
+  have hw := (relativelyRepresentable_yoneda_map B S hS ψ).w (representedOpensObj B S hS V
+      O).obj.hom
   have hu := CostructuredArrow.w u.hom
   simp only [Functor.map_comp]
   change yoneda.map u.hom.left ≫ yoneda.map ((relativelyRepresentable_yoneda_map B S hS ψ).snd
-      (representedOpensObj B S hS V O).1.hom) ≫ (representedOpensObj B S hS V O).1.hom =
-    (representedOpensObj B S hS U ((BigFppfOver.toScheme B S hS).map ψ ⁻¹ᵁ O)).1.hom ≫ yoneda.map ψ
+      (representedOpensObj B S hS V O).obj.hom) ≫ (representedOpensObj B S hS V O).obj.hom =
+    (representedOpensObj B S hS U
+        ((BigFppfOver.toScheme B S hS).map ψ ⁻¹ᵁ O)).obj.hom ≫ yoneda.map ψ
   exact (congrArg (yoneda.map u.hom.left ≫ ·) hw.symm).trans
     ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ yoneda.map ψ) hu))
 
@@ -393,7 +395,7 @@ theorem structureSetSheaf_map_cartesianProjection_eq (ψ : U ⟶ V)
     (structureSetSheaf B S hS (schemeSpace U)).obj.map u.op
         ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
           ((relativelyRepresentable_yoneda_map B S hS ψ).snd
-            (representedOpensObj B S hS V O).1.hom)).op).hom
+            (representedOpensObj B S hS V O).obj.hom)).op).hom
           ((_root_.AlgebraicGeometry.SmallEtale.commRingStructureSheaf (associatedBigEtaleSite B)
           ((BigFppfOver.toScheme B S hS).obj V) V.left.property).obj.map
             ((representedSmallEtaleEquivalence B S hS V).counit.app
@@ -423,12 +425,12 @@ theorem structureSetSheaf_map_cartesianProjection_eq (ψ : U ⟶ V)
   simp only [Functor.map_comp] at hsq
   have key := Scheme.Opens.Γ_map_topIso_inv_of_comp ((BigFppfOver.toScheme B S hS).map ψ) O
     ((BigFppfOver.toScheme B S hS).map u.hom.left ≫ (BigFppfOver.toScheme B S hS).map
-      ((relativelyRepresentable_yoneda_map B S hS ψ).snd (representedOpensObj B S hS V O).1.hom))
+      ((relativelyRepresentable_yoneda_map B S hS ψ).snd (representedOpensObj B S hS V O).obj.hom))
     (𝟙 _) ((Category.assoc _ _ _).trans (hsq.trans (Category.id_comp _).symm)) a
   exact (congrArg (fun z => (structureSetSheaf B S hS (schemeSpace U)).obj.map u.op
       ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_yoneda_map B S hS ψ).snd
-          (representedOpensObj B S hS V O).1.hom)).op).hom z)) c1).trans (key.trans c2.symm)
+          (representedOpensObj B S hS V O).obj.hom)).op).hom z)) c1).trans (key.trans c2.symm)
 
 /-- **The spaces side of the sections identity of Stacks 04CS past `γ⁻¹`, evaluated**: on the
 direct image of `d^a` of `α` applied to `ψ̃♯ x`, the chart factor and the tail give `d^a` of `α` on
@@ -445,7 +447,7 @@ theorem heq_tail_chart_representedUniversalDerivation {D : BigFppfOver B S hS} (
       (structureSetSheaf B S hS (schemeSpace U)).obj.map u.op
         ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
           ((relativelyRepresentable_yoneda_map B S hS ψ).snd
-            (representedOpensObj B S hS V O).1.hom)).op).hom x) = z₀) :
+            (representedOpensObj B S hS V O).obj.hom)).op).hom x) = z₀) :
     HEq ((((_root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
               ((BigFppfOver.toScheme B S hS).obj V) V.left.property).map
             ((representedSmallEtaleModuleEquivalence B S hS V).inverse.map
@@ -566,7 +568,8 @@ The first map is a monomorphism étale locally: on compatible étale charts `U �
 spaces by Stacks 04CU and 04CS
 (`AlgebraicGeometry.Space.pullbackDifferentialsMapSchemeSpaceComparison`); exactness at the other
 two terms is Stacks 05Z8. -/
-@[stacks 06BI]
+@[stacks 06BI "for f formally smooth, 0 → f^*Ω_{Y/Z} → Ω_{X/Z} → Ω_{X/Y} → 0 is short exact; \
+unconditional"]
 theorem triangleDifferentials_shortExact_of_formallySmooth (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : FormallySmooth f.hom) :
     ∃ h : pullbackDifferentialsMap B S hS f g ≫ toRelativeDifferentials B S hS f g = 0,

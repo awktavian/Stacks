@@ -151,24 +151,24 @@ theorem exists_chowSchemeCover_over_isAffine (W : BigFppfOver B S hS)
 /-- Let `p : h_{X'} ⟶ X` be a chart lying over `ψ : X' ⟶ T` along `g : X ⟶ h_W` and `θ : T ≅ W`.
 For a closed subspace `D ⊆ X`, the base change of `D ⟶ h_W` along `p` is proper exactly when the
 closed subscheme of `X'` cut out by the chart ideal of `D` is proper over `T`. -/
-private theorem isProper_rep_fst_comp_iff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+theorem isProper_rep_fst_comp_iff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) {W T X' : BigFppfOver B S hS} (g : X ⟶ yoneda.obj W)
     (θ : T ≅ W) (ψ : X' ⟶ T) (p : yoneda.obj X' ⟶ X)
     (hpψ : p ≫ g ≫ yoneda.map θ.inv = yoneda.map ψ) (D : ClosedSubspaces B S hS X) :
-    IsProper B S hS (D.2.2.rep.fst p ≫ D.1.ι ≫ g) ↔
+    IsProper B S hS (D.property.2.rep.fst p ≫ D.val.ι ≫ g) ↔
       _root_.AlgebraicGeometry.IsProper
         ((chartKer B S hS ⟨X, hX⟩ D p).subschemeι ≫ (BigFppfOver.toScheme B S hS).map ψ) := by
   -- Comparison of the closed subscheme cut out by a chart ideal with the base change.
-  have hcomp : yoneda.map (D.2.2.rep.snd p ≫ ψ) =
-      D.2.2.rep.fst p ≫ (D.1.ι ≫ g) ≫ yoneda.map θ.inv := by
-    rw [Functor.map_comp, ← hpψ, ← Category.assoc, ← (D.2.2.rep.isPullback p).w]
+  have hcomp : yoneda.map (D.property.2.rep.snd p ≫ ψ) =
+      D.property.2.rep.fst p ≫ (D.val.ι ≫ g) ≫ yoneda.map θ.inv := by
+    rw [Functor.map_comp, ← hpψ, ← Category.assoc, ← (D.property.2.rep.isPullback p).w]
     simp only [Category.assoc]
-  have hsub : (BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p ≫ ψ) =
-      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p)).toImage ≫
+  have hsub : (BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p ≫ ψ) =
+      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p)).toImage ≫
         (chartKer B S hS ⟨X, hX⟩ D p).subschemeι ≫ (BigFppfOver.toScheme B S hS).map ψ := by
     rw [Functor.map_comp]
     exact (congrArg (· ≫ (BigFppfOver.toScheme B S hS).map ψ)
-      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p)).toImage_imageι.symm).trans
+      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p)).toImage_imageι.symm).trans
       (Category.assoc _ _ _)
   have hstab : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.IsProper.{u} : MorphismProperty Scheme.{u})
@@ -176,14 +176,14 @@ private theorem isProper_rep_fst_comp_iff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     ⟨fun hsq hg ↦ MorphismProperty.IsStableUnderBaseChange.of_isPullback
       (P := @_root_.AlgebraicGeometry.IsProper)
       (hsq.map (BigFppfOver.toScheme B S hS)) hg⟩
-  have hy : IsProper B S hS (D.2.2.rep.fst p ≫ D.1.ι ≫ g) ↔
-      IsProper B S hS (yoneda.map (D.2.2.rep.snd p ≫ ψ)) :=
+  have hy : IsProper B S hS (D.property.2.rep.fst p ≫ D.val.ι ≫ g) ↔
+      IsProper B S hS (yoneda.map (D.property.2.rep.snd p ≫ ψ)) :=
     (isProper_comp_isIso_iff B S hS _ (yoneda.map θ.inv)).symm.trans (by
       rw [hcomp]
       simp only [Category.assoc])
-  have hs : IsProper B S hS (yoneda.map (D.2.2.rep.snd p ≫ ψ)) ↔
+  have hs : IsProper B S hS (yoneda.map (D.property.2.rep.snd p ≫ ψ)) ↔
       _root_.AlgebraicGeometry.IsProper
-        ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p ≫ ψ)) :=
+        ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p ≫ ψ)) :=
     -- Properness of the represented morphism is `IsProper` of the schemes of its represented
     -- base changes (Stacks 03ZM), and the identity square is one of them.
     ⟨fun h => (MorphismProperty.relative_map_iff (F := yoneda)
@@ -194,36 +194,37 @@ private theorem isProper_rep_fst_comp_iff {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
         (isAlgebraicSpace_yoneda B S hS _) (Functor.relativelyRepresentable.map yoneda _)).mp h),
       isProper_yoneda_map B S hS _⟩
   have : _root_.AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (D.2.2.rep.snd p)) := D.2.2.property_snd p
+      ((BigFppfOver.toScheme B S hS).map (D.property.2.rep.snd p)) := D.property.2.property_snd p
   rw [hy, hs, hsub]
   exact MorphismProperty.cancel_left_of_respectsIso @_root_.AlgebraicGeometry.IsProper _ _
 
 /-- **Stacks 08AJ for a closed subspace.** Let `g : X ⟶ h_W` be separated of finite type and let
 `p : h_{X'} ⟶ X` be surjective. If the base change of `D ⟶ h_W` along `p` is proper for a closed
 subspace `D ⊆ X`, then `D ⟶ h_W` is proper. -/
-private theorem isProper_ι_comp_of_isProper_rep_fst {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+theorem isProper_ι_comp_of_isProper_rep_fst {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) {W X' : BigFppfOver B S hS} (g : X ⟶ yoneda.obj W)
     (hsep : IsSeparated B S hS g) (hft : IsFiniteType B S hS g) (p : yoneda.obj X' ⟶ X)
     (hps : IsSurjective B S hS p) (D : ClosedSubspaces B S hS X)
-    (h : IsProper B S hS (D.2.2.rep.fst p ≫ D.1.ι ≫ g)) :
-    IsProper B S hS (D.1.ι ≫ g) :=
-  isProper_of_isSurjective_comp B S hS (isAlgebraicSpace_yoneda B S hS _) D.2.1
+    (h : IsProper B S hS (D.property.2.rep.fst p ≫ D.val.ι ≫ g)) :
+    IsProper B S hS (D.val.ι ≫ g) :=
+  isProper_of_isSurjective_comp B S hS (isAlgebraicSpace_yoneda B S hS _) D.property.1
     (isAlgebraicSpace_yoneda B S hS W) _ _ h.2.2
     (isSurjective_of_isPullback B S hS
       (isPullback_algebraicSpaces_homMk B S hS (isAlgebraicSpace_yoneda B S hS _)
-        (isAlgebraicSpace_yoneda B S hS X') D.2.1 hX (D.2.2.rep.isPullback p).flip) hps)
-    (isSeparated_comp B S hS _ _ (isSeparated_of_isClosedImmersion B S hS _ D.2.2) hsep)
-    (isFiniteType_comp B S hS D.2.1 hX (isAlgebraicSpace_yoneda B S hS W) _ _
-      (isFiniteType_of_isClosedImmersion B S hS _ D.2.2) hft)
+        (isAlgebraicSpace_yoneda B S hS X') D.property.1 hX
+            (D.property.2.rep.isPullback p).flip) hps)
+    (isSeparated_comp B S hS _ _ (isSeparated_of_isClosedImmersion B S hS _ D.property.2) hsep)
+    (isFiniteType_comp B S hS D.property.1 hX (isAlgebraicSpace_yoneda B S hS W) _ _
+      (isFiniteType_of_isClosedImmersion B S hS _ D.property.2) hft)
 
 /-- The chart ideal along `p` of a closed subspace is antitone in the subspace. -/
 private theorem chartKer_le_chartKer_of_le {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) {X' : BigFppfOver B S hS} (p : yoneda.obj X' ⟶ X)
-    {D E : ClosedSubspaces B S hS X} (h : D.1 ≤ E.1) :
+    {D E : ClosedSubspaces B S hS X} (h : D.val ≤ E.val) :
     chartKer B S hS ⟨X, hX⟩ E p ≤ chartKer B S hS ⟨X, hX⟩ D p :=
   (le_chartKer_iff B S hS ⟨X, hX⟩ D p _).2 (by
-    have hE : idealPoints B S hS (chartKer B S hS ⟨X, hX⟩ E p) = E.1.preimage p :=
-      idealPoints_ker_rep_snd E.2.2 p
+    have hE : idealPoints B S hS (chartKer B S hS ⟨X, hX⟩ E p) = E.val.preimage p :=
+      idealPoints_ker_rep_snd E.property.2 p
     rw [hE]
     exact fun _ _ hx => h _ hx)
 
@@ -232,11 +233,11 @@ of a closed subspace `C` contained in every `Z_i` and containing their intersect
 private theorem iSup_chartKer_eq_of_iInf_le {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) {X' : BigFppfOver B S hS} (p : yoneda.obj X' ⟶ X)
     {ι : Type u} (Z : ι → ClosedSubspaces B S hS X) (C : ClosedSubspaces B S hS X)
-    (hCZ : ∀ i, C.1 ≤ (Z i).1) (hC : (⨅ i, (Z i).1) ≤ C.1) :
+    (hCZ : ∀ i, C.val ≤ (Z i).val) (hC : (⨅ i, (Z i).val) ≤ C.val) :
     ⨆ i, chartKer B S hS ⟨X, hX⟩ (Z i) p = chartKer B S hS ⟨X, hX⟩ C p := by
   have hpts : ∀ D : ClosedSubspaces B S hS X,
-      idealPoints B S hS (chartKer B S hS ⟨X, hX⟩ D p) = D.1.preimage p :=
-    fun D => idealPoints_ker_rep_snd D.2.2 p
+      idealPoints B S hS (chartKer B S hS ⟨X, hX⟩ D p) = D.val.preimage p :=
+    fun D => idealPoints_ker_rep_snd D.property.2 p
   refine le_antisymm (iSup_le fun i => chartKer_le_chartKer_of_le B S hS hX p (hCZ i)) ?_
   · refine idealPoints_le_iff.mp ?_
     rw [hpts C]
@@ -260,18 +261,19 @@ private theorem isClosedImmersion_of_isProper_comp {X Y T : Scheme.{u}} (f : X �
 /-- Let `p : h_{X'} ⟶ X` be a proper chart lying over `ψ : X' ⟶ T` along `g : X ⟶ h_W` and
 `θ : T ≅ W`. If `C ⟶ h_W` is proper for a closed subspace `C ⊆ X`, then the closed subscheme of
 `X'` cut out by the chart ideal of `C` is proper over `T`. -/
-private theorem isProper_chartKer_subschemeι_comp {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
+theorem isProper_chartKer_subschemeι_comp {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) {W T X' : BigFppfOver B S hS} (g : X ⟶ yoneda.obj W)
     (θ : T ≅ W) (ψ : X' ⟶ T) (p : yoneda.obj X' ⟶ X) (hp : IsProper B S hS p)
     (hpψ : p ≫ g ≫ yoneda.map θ.inv = yoneda.map ψ) (C : ClosedSubspaces B S hS X)
-    (hCp : IsProper B S hS (C.1.ι ≫ g)) :
+    (hCp : IsProper B S hS (C.val.ι ≫ g)) :
     _root_.AlgebraicGeometry.IsProper
       ((chartKer B S hS ⟨X, hX⟩ C p).subschemeι ≫ (BigFppfOver.toScheme B S hS).map ψ) :=
   (isProper_rep_fst_comp_iff B S hS hX g θ ψ p hpψ C).1
-    (isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS _) C.2.1
+    (isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS _) C.property.1
       (isAlgebraicSpace_yoneda B S hS W) _ _
       (isProper_of_isPullback B S hS (isAlgebraicSpace_yoneda B S hS _)
-        (isAlgebraicSpace_yoneda B S hS X') C.2.1 hX (C.2.2.rep.isPullback p).flip hp) hCp)
+        (isAlgebraicSpace_yoneda B S hS X') C.property.1 hX
+            (C.property.2.rep.isPullback p).flip hp) hCp)
 
 /-! ### The claim over an affine object of the site -/
 
@@ -294,10 +296,10 @@ theorem exists_forall_ge_isProper_closedSubspace_comp_of_isAffine (W : BigFppfOv
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (g : X ⟶ yoneda.obj W) (hsep : IsSeparated B S hS g) (hft : IsFiniteType B S hS g)
     {ι : Type u} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (Z : ι → ClosedSubspaces B S hS X) (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
-    (C : ClosedSubspaces B S hS X) (hCZ : ∀ i, C.1 ≤ (Z i).1) (hC : (⨅ i, (Z i).1) ≤ C.1)
-    (hCp : IsProper B S hS (C.1.ι ≫ g)) :
-    ∃ i₀ : ι, ∀ i, i₀ ≤ i → IsProper B S hS ((Z i).1.ι ≫ g) := by
+    (Z : ι → ClosedSubspaces B S hS X) (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).val ≤ (Z i).val)
+    (C : ClosedSubspaces B S hS X) (hCZ : ∀ i, C.val ≤ (Z i).val) (hC : (⨅ i, (Z i).val) ≤ C.val)
+    (hCp : IsProper B S hS (C.val.ι ≫ g)) :
+    ∃ i₀ : ι, ∀ i, i₀ ≤ i → IsProper B S hS ((Z i).val.ι ≫ g) := by
   classical
   obtain ⟨T, θ, X', ψ, p, hT, hp, hps, hpψ, n, j, hj, hjqc, hjψ⟩ :=
     exists_chowSchemeCover_over_isAffine B S hS W hW hX g hsep hft
@@ -369,10 +371,10 @@ theorem exists_forall_ge_isProper_closedSubspace_comp
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hX : IsAlgebraicSpace B S hS X)
     (g : X ⟶ Y) (hsep : IsSeparated B S hS g) (hft : IsFiniteType B S hS g)
     {ι : Type u} [Preorder ι] [IsDirected ι (· ≤ ·)] [Nonempty ι]
-    (Z : ι → ClosedSubspaces B S hS X) (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).1 ≤ (Z i).1)
-    (C : ClosedSubspaces B S hS X) (hCZ : ∀ i, C.1 ≤ (Z i).1) (hC : (⨅ i, (Z i).1) ≤ C.1)
-    (hCp : IsProper B S hS (C.1.ι ≫ g)) :
-    ∃ i₀ : ι, ∀ i, i₀ ≤ i → IsProper B S hS ((Z i).1.ι ≫ g) := by
+    (Z : ι → ClosedSubspaces B S hS X) (hZ : ∀ ⦃i j : ι⦄, i ≤ j → (Z j).val ≤ (Z i).val)
+    (C : ClosedSubspaces B S hS X) (hCZ : ∀ i, C.val ≤ (Z i).val) (hC : (⨅ i, (Z i).val) ≤ C.val)
+    (hCp : IsProper B S hS (C.val.ι ≫ g)) :
+    ∃ i₀ : ι, ∀ i, i₀ ≤ i → IsProper B S hS ((Z i).val.ι ≫ g) := by
   obtain ⟨V, φ, hVaff, hφs, hφe⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y hY).1 hYqc
   have hyV := isAlgebraicSpace_yoneda B S hS V
@@ -383,13 +385,13 @@ theorem exists_forall_ge_isProper_closedSubspace_comp
     isFiniteType_of_isPullback_of_isAlgebraicSpace B S hS hXV hX hyV hY
       (IsPullback.of_hasPullback g φ) hft
   let base : ClosedSubspaces B S hS X → ClosedSubspaces B S hS (pullback g φ) := fun D =>
-    ⟨D.1.preimage (pullback.fst g φ),
-      isClosedSubspace_preimage B S hS (pullback.fst g φ) D.1 hX hXV D.2⟩
-  have hbase : ∀ D : ClosedSubspaces B S hS X, IsPullback (D.1.fromPreimage (pullback.fst g φ))
-      ((base D).1.ι ≫ pullback.snd g φ) (D.1.ι ≫ g) φ :=
-    fun D => isPullback_preimage_ι_comp_pullbackSnd B S hS g φ D.1
-  have hCVp : IsProper B S hS ((base C).1.ι ≫ pullback.snd g φ) :=
-    isProper_of_isPullback B S hS (base C).2.1 C.2.1 hyV hY (hbase C) hCp
+    ⟨D.val.preimage (pullback.fst g φ),
+      isClosedSubspace_preimage B S hS (pullback.fst g φ) D.val hX hXV D.property⟩
+  have hbase : ∀ D : ClosedSubspaces B S hS X, IsPullback (D.val.fromPreimage (pullback.fst g φ))
+      ((base D).val.ι ≫ pullback.snd g φ) (D.val.ι ≫ g) φ :=
+    fun D => isPullback_preimage_ι_comp_pullbackSnd B S hS g φ D.val
+  have hCVp : IsProper B S hS ((base C).val.ι ≫ pullback.snd g φ) :=
+    isProper_of_isPullback B S hS (base C).property.1 C.property.1 hyV hY (hbase C) hCp
   obtain ⟨i₀, hi₀⟩ := exists_forall_ge_isProper_closedSubspace_comp_of_isAffine B S hS V hVaff
     hXV (pullback.snd g φ) hsepV hftV (fun i => base (Z i))
     (fun i j h _ x hx => hZ h _ hx) (base C) (fun i _ x hx => hCZ i _ hx)
@@ -400,10 +402,10 @@ theorem exists_forall_ge_isProper_closedSubspace_comp
       exact fun i => hx i)
     hCVp
   refine ⟨i₀, fun i hi => ?_⟩
-  have hfst : IsProper B S hS (pullback.fst φ ((Z i).1.ι ≫ g)) := by
+  have hfst : IsProper B S hS (pullback.fst φ ((Z i).val.ι ≫ g)) := by
     rw [← (hbase (Z i)).flip.isoPullback_inv_fst]
     exact (isProper_isIso_comp_iff B S hS _ _).2 (hi₀ i hi)
-  have h41 := (isProper_tfae B S hS (Z i).2.1 hY ((Z i).1.ι ≫ g)).out 4 1
+  have h41 := (isProper_tfae B S hS (Z i).property.1 hY ((Z i).val.ι ≫ g)).out 4 1
   exact h41.mp ⟨V, φ, isSurjective_of_presheafSurjective B S hS φ hφs, hφe, hfst⟩
 
 end AlgebraicGeometry.Space

@@ -41,17 +41,17 @@ public theorem laumonFamily_isPure_restrictScalarsRep'
     [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+    [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))] [Fact ℓ.Prime]
-    (k : Type u) [Field k] [Finite k] (U : B.Scheme) [ConnectedSpace U.1] [IsNoetherian U.1]
-    (e : U.1 ⟶ Spec (.of (Polynomial k))) [IsIso e] (x : GeometricPoint U.1)
+    (k : Type u) [Field k] [Finite k] (U : B.Scheme) [ConnectedSpace U.obj] [IsNoetherian U.obj]
+    (e : U.obj ⟶ Spec (.of (Polynomial k))) [IsIso e] (x : GeometricPoint U.obj)
     (E : Type) [Field E] [Algebra ℚ_[ℓ] E] [FiniteDimensional ℚ_[ℓ] E] {d : ℕ}
-    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.1 x →* GL (Fin m) E)
+    (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ} (σ : EtaleFundamentalGroup U.obj x →* GL (Fin m) E)
     (ι' : E →+* ℂ) (β : ℤ) (ψ : AddChar k E) (n₀ : ℕ) (D : MvPolynomial (Fin 2) k)
     (hfib : LaumonFibrePure B U ℓ k e x E b σ ι' β ψ n₀ D)
     (k' : Type u) [Field k'] [Fintype k'] [Algebra k k'] (c : k')
@@ -68,7 +68,7 @@ public theorem laumonFamily_isPure_restrictScalarsRep'
     (f : Polynomial k')
     (hDf : MvPolynomial.aeval ![(Polynomial.X : Polynomial k'), Polynomial.C c * Polynomial.X] D ∣
       f)
-    (V' U' : B.Scheme) [IsNoetherian V'.1] [IsNoetherian U'.1] [ConnectedSpace V'.1]
+    (V' U' : B.Scheme) [IsNoetherian V'.obj] [IsNoetherian U'.obj] [ConnectedSpace V'.obj]
     (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL)
     (jU : U' ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS) (g' : U' ⟶ V')
     [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
@@ -78,9 +78,9 @@ public theorem laumonFamily_isPure_restrictScalarsRep'
       (PrimeSpectrum.basicOpen f : Set (PrimeSpectrum (Polynomial k'))))
     (hpb : IsPullback (B.inclusion.map jU) (B.inclusion.map g')
       (B.inclusion.map (laumonFamilyProjection k' B hS hL)) (B.inclusion.map jV'))
-    (fV : V'.1 ⟶ Spec (.of k')) [LocallyOfFiniteType fV] (p n' : ℕ) [Fact p.Prime] [CharP k' p]
-    (hcard' : Fintype.card k' = p ^ n') (xV : GeometricPoint V'.1) {r : ℕ}
-    (ρ : EtaleFundamentalGroup V'.1 xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
+    (fV : V'.obj ⟶ Spec (.of k')) [LocallyOfFiniteType fV] (p n' : ℕ) [Fact p.Prime] [CharP k' p]
+    (hcard' : Fintype.card k' = p ^ n') (xV : GeometricPoint V'.obj) {r : ℕ}
+    (ρ : EtaleFundamentalGroup V'.obj xV →* GL (Fin r) ℚ_[ℓ]) (hρ : Continuous ρ)
     (φ : (laumonFamilyRestrictedHigherDirectImage k' B hS ℓ b
         (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n₀ c z p₀ _ hσ₁ jU g'
           jg').toLAdicSheaf ⟶ LAdicSheaf.representationSheaf B V' xV ρ hρ)
@@ -89,7 +89,7 @@ public theorem laumonFamily_isPure_restrictScalarsRep'
         (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n₀ c z p₀ _ hσ₁ jU g'
           jg').toLAdicSheaf) (N : ℕ)
     (hφψ : φ ≫ ψ₀ = (ℓ ^ N) • 𝟙 _) (hψφ : ψ₀ ≫ φ = (ℓ ^ N) • 𝟙 _) {mτ : ℕ}
-    (τ : EtaleFundamentalGroup V'.1 xV →* GL (Fin mτ) E)
+    (τ : EtaleFundamentalGroup V'.obj xV →* GL (Fin mτ) E)
     (P : Matrix (Fin r) (Fin (mτ * d)) ℚ_[ℓ]) (Q : Matrix (Fin (mτ * d)) (Fin r) ℚ_[ℓ])
     (hPQ : P * Q = 1)
     (hα : ∀ e' : E, Q * isogenyCoefficientAlgHom B V' xV
@@ -97,14 +97,14 @@ public theorem laumonFamily_isPure_restrictScalarsRep'
         (ψ.compAddMonoidHom (Algebra.trace k k').toAddMonoidHom) n₀ c z p₀ _ hσ₁ jU g' jg')
       ρ hρ φ ψ₀ N E hφψ hψφ (algebraMap_conjIntegralSubring_algebraMap _ _) e' * P =
         restrictScalarsMatrix b (Matrix.scalar (Fin mτ) e'))
-    (hτ : ∀ g : EtaleFundamentalGroup V'.1 xV,
-      haveI := compactSpace_etaleFundamentalGroup V'.1 xV
+    (hτ : ∀ g : EtaleFundamentalGroup V'.obj xV,
+      haveI := compactSpace_etaleFundamentalGroup V'.obj xV
       Q * (Matrix.GeneralLinearGroup.map (PadicInt.Coe.ringHom (p := ℓ))
         (integralModel ρ hρ g)).val * P = (restrictScalarsRep b τ g).val)
     (hQP : Q * P = 1) :
-    ∀ (v : closedPoints V'.1) (z' : ℂ),
+    ∀ (v : closedPoints V'.obj) (z' : ℂ),
       ((τ (geometricFrobeniusFamily fV xV v)).val.charpoly.map ι').IsRoot z' →
-      ‖z'‖ = ((p ^ n' : ℕ) : ℝ) ^ (((residueDegree fV v.1 : ℤ) * ((β + 1 : ℤ) : ℝ) : ℝ) / 2) :=
+      ‖z'‖ = ((p ^ n' : ℕ) : ℝ) ^ (((residueDegree fV v.val : ℤ) * ((β + 1 : ℤ) : ℝ) : ℝ) / 2) :=
   laumonFamily_isPure_restrictScalarsRep coefficientHigherDirectImageStalkLinearInput hc B ℓ k U e
     x E b σ ι' β ψ n₀ D hfib k' c hS hL z hz p₀ hσ₁ f hDf V' U' jV' jU g' jg' hjV' hrange hpb fV p
     n' hcard' xV ρ hρ φ ψ₀ N hφψ hψφ τ P Q hPQ hα hτ hQP

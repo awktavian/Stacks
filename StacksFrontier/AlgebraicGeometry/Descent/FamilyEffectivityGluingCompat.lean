@@ -172,19 +172,19 @@ attribute [local implicit_reducible] MorphismOfSchemeFamilies.ofRestrictBase
 variable {𝒰 : PreZeroHypercover.{u} S}
   (h𝒰 : Presieve.ofArrows 𝒰.X 𝒰.f ∈ Scheme.fpqcPrecoverage S) (D : DescentData 𝒰.f)
   (hD : ∀ U : S.affineOpens, ((MorphismOfSchemeFamilies.pullbackFunctor
-    (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.1)).functor.obj D).IsFamilyEffective)
+    (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.val)).functor.obj D).IsFamilyEffective)
   {X : Scheme.{u}}
   (c : ∀ U : S.affineOpens, (affineChart D hD U).base.left ⟶ X)
-  (hcres : ∀ {V U : S.affineOpens} (h : V.1 ≤ U.1), res h𝒰 D hD h ≫ c U = c V)
+  (hcres : ∀ {V U : S.affineOpens} (h : V.val ≤ U.val), res h𝒰 D hD h ≫ c U = c V)
 
 /-- The open cover of the source of a gluing isomorphism of the datum by the sources of the
 gluing isomorphisms of the data restricted to the affine opens of the base. -/
 def gluingSourceCover (i j : 𝒰.I₀) :
     (pullback ((D.obj i).hom ≫ 𝒰.f i) (𝒰.f j)).OpenCover where
   I₀ := S.affineOpens
-  X U := pullback (((pulledBackDatum (ofRestrictBase 𝒰 U.1) D).obj i).hom ≫
-    (PreZeroHypercover.restrictBase 𝒰 U.1).f i) ((PreZeroHypercover.restrictBase 𝒰 U.1).f j)
-  f U := srcMapRestrictBase 𝒰 D U.1 i j
+  X U := pullback (((pulledBackDatum (ofRestrictBase 𝒰 U.val) D).obj i).hom ≫
+    (PreZeroHypercover.restrictBase 𝒰 U.val).f i) ((PreZeroHypercover.restrictBase 𝒰 U.val).f j)
+  f U := srcMapRestrictBase 𝒰 D U.val i j
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
     refine ⟨fun z ↦ ?_, fun U ↦ ?_⟩
@@ -195,7 +195,7 @@ def gluingSourceCover (i j : 𝒰.I₀) :
         (isPullback_sourceMap_restrictBase 𝒰 D V i j) z ⟨_, hzV⟩ rfl
       exact ⟨⟨V, hV⟩, ⟨w, hw⟩⟩
     · exact MorphismProperty.of_isPullback
-        (isPullback_sourceMap_restrictBase 𝒰 D U.1 i j).flip inferInstance
+        (isPullback_sourceMap_restrictBase 𝒰 D U.val i j).flip inferInstance
 
 include hcres hD h𝒰 in
 /-- **The gluing isomorphisms of the datum preserve the projection onto the glued scheme.** -/
@@ -204,22 +204,22 @@ lemma compat_globalProj (i j : 𝒰.I₀) :
         pullback.snd (𝒰.f i) ((D.obj j).hom ≫ 𝒰.f j) ≫ globalProj h𝒰 D hD c hcres j =
       pullback.fst ((D.obj i).hom ≫ 𝒰.f i) (𝒰.f j) ≫ globalProj h𝒰 D hD c hcres i := by
   refine Scheme.Cover.hom_ext (gluingSourceCover D i j) _ _ fun U ↦ ?_
-  have hcompat : ((pulledBackDatum (ofRestrictBase 𝒰 U.1) D).gluingPullbackIso i j).hom ≫
-      pullback.snd ((PreZeroHypercover.restrictBase 𝒰 U.1).f i)
-          (((pulledBackDatum (ofRestrictBase 𝒰 U.1) D).obj j).hom ≫
-            (PreZeroHypercover.restrictBase 𝒰 U.1).f j) ≫
+  have hcompat : ((pulledBackDatum (ofRestrictBase 𝒰 U.val) D).gluingPullbackIso i j).hom ≫
+      pullback.snd ((PreZeroHypercover.restrictBase 𝒰 U.val).f i)
+          (((pulledBackDatum (ofRestrictBase 𝒰 U.val) D).obj j).hom ≫
+            (PreZeroHypercover.restrictBase 𝒰 U.val).f j) ≫
         (affineChart D hD U).proj j =
-      pullback.fst (((pulledBackDatum (ofRestrictBase 𝒰 U.1) D).obj i).hom ≫
-          (PreZeroHypercover.restrictBase 𝒰 U.1).f i)
-          ((PreZeroHypercover.restrictBase 𝒰 U.1).f j) ≫
+      pullback.fst (((pulledBackDatum (ofRestrictBase 𝒰 U.val) D).obj i).hom ≫
+          (PreZeroHypercover.restrictBase 𝒰 U.val).f i)
+          ((PreZeroHypercover.restrictBase 𝒰 U.val).f j) ≫
         (affineChart D hD U).proj i := (affineChart D hD U).compat i j
-  have hf : (gluingSourceCover D i j).f U = srcMapRestrictBase 𝒰 D U.1 i j := rfl
+  have hf : (gluingSourceCover D i j).f U = srcMapRestrictBase 𝒰 D U.val i j := rfl
   rw [hf]
   refine (Category.assoc _ _ _).symm.trans ?_
-  refine ((gluing_restrictBase 𝒰 D U.1 i j).symm =≫ _).trans ?_
+  refine ((gluing_restrictBase 𝒰 D U.val i j).symm =≫ _).trans ?_
   refine (Category.assoc _ _ _).trans ?_
   refine (_ ≫= (Category.assoc _ _ _).symm).trans ?_
-  refine (_ ≫= (targetMap_restrictBase_comp_snd 𝒰 D U.1 i j =≫ _)).trans ?_
+  refine (_ ≫= (targetMap_restrictBase_comp_snd 𝒰 D U.val i j =≫ _)).trans ?_
   refine (_ ≫= Category.assoc _ _ _).trans ?_
   refine (_ ≫= (_ ≫= fst_comp_globalProj h𝒰 D hD c hcres U j)).trans ?_
   refine (_ ≫= (Category.assoc _ _ _).symm).trans ?_
@@ -228,7 +228,7 @@ lemma compat_globalProj (i j : 𝒰.I₀) :
   refine (Category.assoc _ _ _).trans ?_
   refine (_ ≫= (fst_comp_globalProj h𝒰 D hD c hcres U i).symm).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
-  refine ((sourceMap_restrictBase_comp_fst 𝒰 D U.1 i j).symm =≫ _).trans ?_
+  refine ((sourceMap_restrictBase_comp_fst 𝒰 D U.val i j).symm =≫ _).trans ?_
   exact Category.assoc _ _ _
 
 end Step8

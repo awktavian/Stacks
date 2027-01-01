@@ -74,7 +74,7 @@ theorem nonempty_proj (R : Type u) [CommRing R] [Nontrivial R] (n : ℕ) :
   obtain ⟨x⟩ : Nonempty
       (PrimeSpectrum (Stacks.ProjectiveChart.ChartRing R n (0 : Fin (n + 1)))) := inferInstance
   exact ⟨((Proj.basicOpenIsoSpec (polyGrading R n) (MvPolynomial.X (0 : Fin (n + 1)))
-    (Stacks.ProjectiveChart.X_mem_degree_one R 0) one_pos).inv.base x).1⟩
+    (Stacks.ProjectiveChart.X_mem_degree_one R 0) one_pos).inv.base x).val⟩
 
 /-! ### The upper bound -/
 
@@ -104,7 +104,7 @@ private theorem nontrivial_negativeTwistPart (R : Type u) [CommRing R] [Nontrivi
     Nontrivial (negativeTwistPart R n (-(n + 1 : ℤ))) := by
   have hmem : (Finsupp.single (fun _ : Fin (n + 1) => (-1 : ℤ)) (1 : R)) ∈
       negativeTwistPart R n (-(n + 1 : ℤ)) := by
-    show _ ∈ Finsupp.supported R R (negativeLaurentMonomials n (-(n + 1 : ℤ)))
+    change _ ∈ Finsupp.supported R R (negativeLaurentMonomials n (-(n + 1 : ℤ)))
     rw [Finsupp.mem_supported]
     intro x hx
     have hx' : x ∈ ({(fun _ : Fin (n + 1) => (-1 : ℤ))} : Finset (Fin (n + 1) → ℤ)) :=

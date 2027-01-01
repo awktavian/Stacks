@@ -305,10 +305,10 @@ place of `(AlgebraicGeometry.Stack.schemeFibredCategory B S hS U).val.p`, the tw
 definitionally equal only after unfolding `CategoryTheory.BasedCategory.ofFunctor`. -/
 private theorem exists_isAlgebraicSpace_equivalenceOver_fst_pairFunctor
     (h₄ : HasAlgebraicSpaceSchemePointProducts B S hS 𝒳) (U : BigFppfOver B S hS)
-    (Z₁ Z₂ : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.obj)
+    (Z₁ Z₂ : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.obj)
     (h₁ : Z₁ ⋙ 𝒳.val.p = Over.map U.hom) (h₂ : Z₂ ⋙ 𝒳.val.p = Over.map U.hom) :
-    ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+    ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property F ∧
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p (ProdP 𝒳.val.p)
             (pairFunctor h₁ h₂) (Diag 𝒳.val.p))
@@ -372,11 +372,11 @@ private theorem exists_isAlgebraicSpace_equivalenceOver_fst_pairFunctor
     (e₀₂.trans eP).inv.functor hc (e₀₂.trans eP).isEquivalence_inv_functor
     (eSP.inv.functor ⋙ sliceToElements (U ⨯ U)) hb hbE
   -- the three inputs to Stacks 04T9
-  have hH := isAlgebraicSpace_relocalizeRestrict B U.left.1 S U.left.2 hS U.hom
+  have hH := isAlgebraicSpace_relocalizeRestrict B U.left.obj S U.left.property hS U.hom
     (yoneda.obj (U ⨯ U)) (isAlgebraicSpace_yoneda B S hS (U ⨯ U))
   exact ⟨F, isAlgebraicSpace_of_isPullback
-    (isAlgebraicSpace_relocalizeRestrict B U.left.1 S U.left.2 hS U.hom GP hGP)
-    (isAlgebraicSpace_yoneda B U.left.1 U.left.2 (Over.mk (𝟙 U.left)))
+    (isAlgebraicSpace_relocalizeRestrict B U.left.obj S U.left.property hS U.hom GP hGP)
+    (isAlgebraicSpace_yoneda B U.left.obj U.left.property (Over.mk (𝟙 U.left)))
     hH.isSheaf hH.diagonal_representable hPB, hE⟩
 
 /-- **Stacks 045G, condition (4) implies condition (2).** If the 2-fibre product over `𝒳` of any

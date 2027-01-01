@@ -50,17 +50,17 @@ theorem exists_affine_locallyFinitePresentation_separation_isClosed
     {X S T : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] (g : T ⟶ S)
     (t : T) (E : Set ↥(pullback f g)) (hE : IsClosed E)
     (ht : t ∉ Set.image (pullback.snd f g) E) :
-    ∃ (V : T.affineOpens) (htV : t ∈ V.1)
+    ∃ (V : T.affineOpens) (htV : t ∈ V.val)
       (T' : Scheme.{u}) (_ : IsAffine T') (b : T' ⟶ S)
-      (_ : LocallyOfFinitePresentation b) (a : V.1.toScheme ⟶ T')
-      (_ : V.1.ι ≫ g = a ≫ b)
+      (_ : LocallyOfFinitePresentation b) (a : V.val.toScheme ⟶ T')
+      (_ : V.val.ι ≫ g = a ≫ b)
       (E' : Set ↥(pullback f b)) (_ : IsClosed E')
-      (p : pullback f (V.1.ι ≫ g) ⟶ pullback f g)
-      (q : pullback f (V.1.ι ≫ g) ⟶ pullback f b),
-      (p ≫ pullback.fst f g = pullback.fst f (V.1.ι ≫ g)) ∧
-      (p ≫ pullback.snd f g = pullback.snd f (V.1.ι ≫ g) ≫ V.1.ι) ∧
-      (q ≫ pullback.fst f b = pullback.fst f (V.1.ι ≫ g)) ∧
-      (q ≫ pullback.snd f b = pullback.snd f (V.1.ι ≫ g) ≫ a) ∧
+      (p : pullback f (V.val.ι ≫ g) ⟶ pullback f g)
+      (q : pullback f (V.val.ι ≫ g) ⟶ pullback f b),
+      (p ≫ pullback.fst f g = pullback.fst f (V.val.ι ≫ g)) ∧
+      (p ≫ pullback.snd f g = pullback.snd f (V.val.ι ≫ g) ≫ V.val.ι) ∧
+      (q ≫ pullback.fst f b = pullback.fst f (V.val.ι ≫ g)) ∧
+      (q ≫ pullback.snd f b = pullback.snd f (V.val.ι ≫ g) ≫ a) ∧
       (a ⟨t, htV⟩ ∉ Set.image (pullback.snd f b) E') ∧
       (p ⁻¹' E ⊆ q ⁻¹' E') := by
   classical

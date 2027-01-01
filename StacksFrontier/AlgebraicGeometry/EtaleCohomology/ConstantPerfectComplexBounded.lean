@@ -144,18 +144,18 @@ theorem isZero_of_isZero_overPullback_of_connected
       exists_iso_of_constantModels_of_point J (ModuleCat.{m} Λ) F p a b (M i) (M j)
         (e i).some (e j).some)
   have hM : IsZero (M i₀) := by
-    obtain ⟨i, hi⟩ : ∃ i : {i : I // Nonempty (M i ≅ M i₀)}, z₀ ∈ img (U i.1) := by
+    obtain ⟨i, hi⟩ : ∃ i : {i : I // Nonempty (M i ≅ M i₀)}, z₀ ∈ img (U i.val) := by
       simpa only [← hi₀, Set.mem_iUnion] using Set.mem_univ z₀
-    obtain ⟨p, ⟨a⟩, ⟨b⟩⟩ := hpoint (U i.1) V z₀ hi hz₀
+    obtain ⟨p, ⟨a⟩, ⟨b⟩⟩ := hpoint (U i.val) V z₀ hi hz₀
     obtain ⟨eM⟩ := exists_iso_of_constantModels_of_point J (ModuleCat.{m} Λ) F p a b
-      (M i.1) 0 (e i.1).some ((hzero V (isZero_zero _)).iso hV)
+      (M i.val) 0 (e i.val).some ((hzero V (isZero_zero _)).iso hV)
     exact ((isZero_zero (ModuleCat.{m} Λ)).of_iso eM).of_iso i.property.some.symm
   refine isZero_of_isZero_overPullback_of_coversTop J (ModuleCat.{m} Λ) F
-    (fun i : {i : I // Nonempty (M i ≅ M i₀)} => U i.1) ?_ fun i => ?_
+    (fun i : {i : I // Nonempty (M i ≅ M i₀)} => U i.val) ?_ fun i => ?_
   · rw [J.coversTop_iff_of_isTerminal X hX]
     exact J.superset_covering (Sieve.ofArrows_le_ofObjects _ _)
-      ((himgCover (fun i : {i : I // Nonempty (M i ≅ M i₀)} => U i.1) fun i => f i.1).mpr hi₀)
-  · exact (hzero (U i.1) (hM.of_iso i.property.some)).of_iso (e i.1).some.symm
+      ((himgCover (fun i : {i : I // Nonempty (M i ≅ M i₀)} => U i.val) fun i => f i.val).mpr hi₀)
+  · exact (hzero (U i.val) (hM.of_iso i.property.some)).of_iso (e i.val).some.symm
 
 end Stacks.ConstantSheaf
 
@@ -182,7 +182,7 @@ theorem isZero_of_isZero_overPullback_of_connectedSpace
     (SmallEtale.topology B S hS) Λ (SmallEtale.final B S hS)
     (SmallEtale.finalIsTerminal B S hS)
     (fun U => (siteEtaleImageOpen B S hS U : Set S))
-    (fun U => (siteEtaleImageOpen B S hS U).2)
+    (fun U => (siteEtaleImageOpen B S hS U).is_open')
     (fun U g => SmallEtale.ofArrows_mem_topology_final_iff B S hS U g)
     (exists_sitePoint_fiber_nonempty B S hS) F hF V z hz hV
 

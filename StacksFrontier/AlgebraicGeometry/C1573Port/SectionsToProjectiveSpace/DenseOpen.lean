@@ -63,7 +63,7 @@ theorem C1573.exists_glue_of_pairwise_disjoint {Y : Scheme.{u}} {ι : Type u} {m
     ∃ s : Fin m → Γ(Y, ⨆ C, O C),
       (∀ C l, (Y.homOfLE (le_iSup O C)).appTop ((⨆ C, O C).topIso.inv (s l)) = r C l) ∧
         Ideal.span (Set.range fun l => (⨆ C, O C).topIso.inv (s l)) = ⊤ := by
-  have hcompat (sf : ∀ C, Γ(Y, O C)) : TopCat.Presheaf.IsCompatible Y.sheaf.1 O sf := by
+  have hcompat (sf : ∀ C, Γ(Y, O C)) : TopCat.Presheaf.IsCompatible Y.sheaf.obj O sf := by
     intro C D
     by_cases hCD : C = D
     · subst hCD
@@ -80,7 +80,7 @@ theorem C1573.exists_glue_of_pairwise_disjoint {Y : Scheme.{u}} {ι : Type u} {m
   have hsum : ∑ l, a l * s l = 1 := by
     refine Y.sheaf.eq_of_locally_eq O _ _ fun C => ?_
     have e : Opens.leSupr O C = homOfLE (le_iSup O C) := rfl
-    show Y.presheaf.map (Opens.leSupr O C).op _ = Y.presheaf.map (Opens.leSupr O C).op _
+    change Y.presheaf.map (Opens.leSupr O C).op _ = Y.presheaf.map (Opens.leSupr O C).op _
     rw [e, map_one, map_sum]
     simp only [map_mul, a, s, hglue]
     rw [Finset.sum_eq_single (j C)]
@@ -109,10 +109,10 @@ theorem C1573.exists_dense_eq_toProjectiveSpaceAtUniverse {Y : Scheme.{u}}
   classical
   set ι := irreducibleComponents Y
   have hclosed : ∀ C : ι, IsClosed (C : Set Y) := fun C =>
-    isClosed_of_mem_irreducibleComponents _ C.2
-  let η : ι → Y := fun C => (C.2.1).genericPoint
+    isClosed_of_mem_irreducibleComponents _ C.property
+  let η : ι → Y := fun C => (C.property.1).genericPoint
   have hη : ∀ C : ι, closure {η C} = (C : Set Y) := fun C =>
-    C.2.1.isGenericPoint_genericPoint_closure.def.trans (hclosed C).closure_eq
+    C.property.1.isGenericPoint_genericPoint_closure.def.trans (hclosed C).closure_eq
   have hchart (C : ι) : ∃ j, φ.base (η C) ∈ chartOpen.{u} j :=
     Opens.mem_iSup.mp (by rw [iSup_chartOpen_eq_top]; trivial)
   choose j hj using hchart
@@ -133,11 +133,11 @@ theorem C1573.exists_dense_eq_toProjectiveSpaceAtUniverse {Y : Scheme.{u}}
     obtain ⟨D, hD, hηD⟩ := Set.mem_iUnion₂.mp hmem
     have hCD : (C : Set Y) ⊆ D :=
       (hη C).ge.trans (closure_minimal (Set.singleton_subset_iff.mpr hηD) (hclosed D))
-    exact hD (Subtype.ext (le_antisymm hCD (C.2.2 D.2.1 hCD)).symm)⟩
+    exact hD (Subtype.ext (le_antisymm hCD (C.property.2 D.property.1 hCD)).symm)⟩
   have hloc : ∀ C : ι, ∃ (r : Fin (n + 1) → Γ((O C).toScheme, ⊤))
       (hr : Ideal.span (Set.range r) = ⊤), r (j C) = 1 ∧
         (O C).ι ≫ φ = toProjectiveSpaceAtUniverse r hr := fun C =>
-    exists_eq_toProjectiveSpaceAtUniverse _ (j C) (by rintro _ ⟨x, rfl⟩; exact x.2.1)
+    exists_eq_toProjectiveSpaceAtUniverse _ (j C) (by rintro _ ⟨x, rfl⟩; exact x.property.1)
   choose r hr hrj hrφ using hloc
   set U : Y.Opens := ⨆ C, O C
   obtain ⟨s, hs_res, hs⟩ := exists_glue_of_pairwise_disjoint O hdisj r j hrj
@@ -145,10 +145,10 @@ theorem C1573.exists_dense_eq_toProjectiveSpaceAtUniverse {Y : Scheme.{u}}
   refine ⟨U, s, hs, dense_of_genericPoint_mem fun D hD => hle ⟨D, hD⟩ (hηO ⟨D, hD⟩), ?_⟩
   let 𝒰 : U.toScheme.OpenCover := Scheme.Cover.mkOfCovers ι (fun C => (O C).toScheme)
     (fun C => Y.homOfLE (hle C)) (fun x => by
-      obtain ⟨C, hC⟩ := (Opens.mem_iSup).mp x.2
-      exact ⟨C, ⟨x.1, hC⟩, Subtype.ext (by simp)⟩)
+      obtain ⟨C, hC⟩ := (Opens.mem_iSup).mp x.property
+      exact ⟨C, ⟨x.val, hC⟩, Subtype.ext (by simp)⟩)
   refine Scheme.Cover.hom_ext 𝒰 _ _ fun C => ?_
-  show Y.homOfLE (hle C) ≫ U.ι ≫ φ = Y.homOfLE (hle C) ≫ _
+  change Y.homOfLE (hle C) ≫ U.ι ≫ φ = Y.homOfLE (hle C) ≫ _
   rw [Scheme.homOfLE_ι_assoc, hrφ C,
     Stacks.ProjGlobalSectionsAppTop.hasPullbackNaturality (Y.homOfLE (hle C)) _ hs
       (span_range_comp _ _ hs)]

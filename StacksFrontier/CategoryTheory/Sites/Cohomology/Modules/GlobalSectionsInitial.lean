@@ -74,8 +74,8 @@ def globalSectionRingEquivInitial (X : Cᵒᵖ) (hX : IsInitial X) :
     constructor
     · intro s t hst
       refine Subtype.ext (funext fun Y => ?_)
-      have hs := s.2 (hX.to Y)
-      have ht := t.2 (hX.to Y)
+      have hs := s.property (hX.to Y)
+      have ht := t.property (hX.to Y)
       exact hs.symm.trans ((congrArg (O.obj.map (hX.to Y)).hom hst).trans ht)
     · intro a
       refine ⟨⟨fun Y => (O.obj.map (hX.to Y)).hom a, ?_⟩, ?_⟩
@@ -103,8 +103,8 @@ def globalSectionsEquivInitial (M : SheafOfModules.{u} O) (X : Cᵒᵖ) (hX : Is
   constructor
   · intro s t hst
     refine Subtype.ext (funext fun Y => ?_)
-    have hs := s.2 (hX.to Y)
-    have ht := t.2 (hX.to Y)
+    have hs := s.property (hX.to Y)
+    have ht := t.property (hX.to Y)
     exact hs.symm.trans ((congrArg (M.val.map (hX.to Y)) hst).trans ht)
   · intro a
     refine ⟨⟨fun Y => M.val.map (hX.to Y) a, ?_⟩, ?_⟩

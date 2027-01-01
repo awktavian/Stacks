@@ -86,6 +86,10 @@ from the library's Stacks 0959 for abelian sheaves and for sheaves of modules on
 * [Stacks Project, Tag 03SI](https://stacks.math.columbia.edu/tag/03SI)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -139,7 +143,7 @@ variable [(B.smallPushforward f A).IsRightAdjoint]
 
 /-- Along a universal homeomorphism, the unit `F ⟶ f_* f⁻¹ F` is an isomorphism. -/
 theorem isIso_smallPullbackAdjunction_unit_app_of_universalHomeomorphism
-    (F : Sheaf (SmallEtale.topology B S.1 S.property) A) :
+    (F : Sheaf (SmallEtale.topology B S.obj S.property) A) :
     IsIso ((B.smallPullbackAdjunction f A).unit.app F) := by
   have := isEquivalence_smallPushforward_of_universalHomeomorphism B f A
   exact (B.smallPullbackAdjunction f A).isIso_unit_app_of_iso
@@ -147,7 +151,7 @@ theorem isIso_smallPullbackAdjunction_unit_app_of_universalHomeomorphism
 
 /-- Along a universal homeomorphism, the counit `f⁻¹ f_* G ⟶ G` is an isomorphism. -/
 theorem isIso_smallPullbackAdjunction_counit_app_of_universalHomeomorphism
-    (G : Sheaf (SmallEtale.topology B T.1 T.property) A) :
+    (G : Sheaf (SmallEtale.topology B T.obj T.property) A) :
     IsIso ((B.smallPullbackAdjunction f A).counit.app G) := by
   have := isEquivalence_smallPushforward_of_universalHomeomorphism B f A
   infer_instance
@@ -180,7 +184,7 @@ theorem nonempty_smallInverseImage_smallPushforward_iso_of_etaleSite (A : Type u
         A S.obj.smallEtaleTopology T.obj.smallEtaleTopology).obj F) ≅
       ((Stacks.EtaleCohomology.smallEtaleBaseChange (B.inclusion.map f')).sheafPushforwardContinuous
         A S'.obj.smallEtaleTopology T'.obj.smallEtaleTopology).obj (LUg'.obj F)))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) A) :
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) A) :
     Nonempty ((B.smallInverseImage g A).obj ((B.smallPushforward f A).obj F) ≅
       (B.smallPushforward f' A).obj ((B.smallInverseImage g' A).obj F)) := by
   let ES' := SmallEtale.sheafEquiv B S'.obj S'.property A
@@ -188,7 +192,8 @@ theorem nonempty_smallInverseImage_smallPushforward_iso_of_etaleSite (A : Type u
   have pg := SmallEtale.sheafEquivPullbackBaseChangeIso B g A adjUg (B.smallPullbackAdjunction g A)
   have pg' :=
     SmallEtale.sheafEquivPullbackBaseChangeIso B g' A adjUg' (B.smallPullbackAdjunction g' A)
-  have hpush : ∀ {X Y : B.Scheme} (u : Y ⟶ X) (G : Sheaf (SmallEtale.topology B Y.1 Y.property) A),
+  have hpush : ∀ {X Y : B.Scheme} (u : Y ⟶
+      X) (G : Sheaf (SmallEtale.topology B Y.obj Y.property) A),
       (SmallEtale.sheafEquiv B X.obj X.property A).functor.obj ((B.smallPushforward u A).obj G) ≅
         ((Stacks.EtaleCohomology.smallEtaleBaseChange
           (B.inclusion.map u)).sheafPushforwardContinuous
@@ -213,32 +218,32 @@ section Generic
 
 variable (A : Type u') [Category.{v'} A] [HasLimitsOfSize.{u, u} A] [HasLimitsOfSize.{u, u + 1} A]
   [∀ (S T : B.Scheme) (f : T ⟶ S), (B.smallPushforward f A).IsRightAdjoint]
-  (P : ∀ X : B.Scheme, Sheaf (SmallEtale.topology B X.1 X.property) A → Prop)
-  (hiso : ∀ (X : B.Scheme) {F G : Sheaf (SmallEtale.topology B X.1 X.property) A},
+  (P : ∀ X : B.Scheme, Sheaf (SmallEtale.topology B X.obj X.property) A → Prop)
+  (hiso : ∀ (X : B.Scheme) {F G : Sheaf (SmallEtale.topology B X.obj X.property) A},
     (F ≅ G) → P X F → P X G)
-  (hpull : ∀ {X Y : B.Scheme} (f : X ⟶ Y) (F : Sheaf (SmallEtale.topology B Y.1 Y.property) A),
+  (hpull : ∀ {X Y : B.Scheme} (f : X ⟶ Y) (F : Sheaf (SmallEtale.topology B Y.obj Y.property) A),
     P Y F → P X ((B.smallInverseImage f A).obj F))
-  (hopen : ∀ (X : B.Scheme) (F : Sheaf (SmallEtale.topology B X.1 X.property) A) {I : Type u}
+  (hopen : ∀ (X : B.Scheme) (F : Sheaf (SmallEtale.topology B X.obj X.property) A) {I : Type u}
     (U : I → B.Scheme) (j : ∀ k, U k ⟶ X), (∀ k, IsOpenImmersion (B.inclusion.map (j k))) →
     Set.univ = ⋃ k, Set.range (B.inclusion.map (j k)).base →
     (∀ k, P (U k) ((B.smallInverseImage (j k) A).obj F)) → P X F)
   (himm : ∀ (X : B.Scheme), CompactSpace X.obj → QuasiSeparatedSpace X.obj →
-    ∀ (F : Sheaf (SmallEtale.topology B X.1 X.property) A) {n : ℕ} (T : Fin n → B.Scheme)
+    ∀ (F : Sheaf (SmallEtale.topology B X.obj X.property) A) {n : ℕ} (T : Fin n → B.Scheme)
       (j : ∀ i, T i ⟶ X), (∀ i, IsImmersion (B.inclusion.map (j i))) →
       (∀ i, Topology.IsConstructible (Set.range (B.inclusion.map (j i)).base)) →
       (Set.univ : Set X.obj) = ⋃ i, Set.range (B.inclusion.map (j i)).base →
       (∀ i, P (T i) ((B.smallInverseImage (j i) A).obj F)) → P X F)
   (hdesc : ∀ {X Y : B.Scheme} (f : X ⟶ Y), Function.Surjective (B.inclusion.map f).base →
     CompactSpace X.obj → QuasiSeparatedSpace X.obj → CompactSpace Y.obj →
-    QuasiSeparatedSpace Y.obj → ∀ G : Sheaf (SmallEtale.topology B Y.1 Y.property) A,
+    QuasiSeparatedSpace Y.obj → ∀ G : Sheaf (SmallEtale.topology B Y.obj Y.property) A,
       P X ((B.smallInverseImage f A).obj G) → P Y G)
   (hetale : ∀ {T S : B.Scheme} (p : T ⟶ S), IsFinite (B.inclusion.map p) →
-    Etale (B.inclusion.map p) → ∀ F : Sheaf (SmallEtale.topology B T.1 T.property) A,
+    Etale (B.inclusion.map p) → ∀ F : Sheaf (SmallEtale.topology B T.obj T.property) A,
       P T F → P S ((B.smallPushforward p A).obj F))
   (hbc : ∀ {S S' T T' : B.Scheme} (f : T ⟶ S) (g : S' ⟶ S) (f' : T' ⟶ S') (g' : T' ⟶ T),
     IsPullback (B.inclusion.map g') (B.inclusion.map f') (B.inclusion.map f)
       (B.inclusion.map g) → IsFinite (B.inclusion.map f) →
-    ∀ F : Sheaf (SmallEtale.topology B T.1 T.property) A,
+    ∀ F : Sheaf (SmallEtale.topology B T.obj T.property) A,
       Nonempty ((B.smallInverseImage g A).obj ((B.smallPushforward f A).obj F) ≅
         (B.smallPushforward f' A).obj ((B.smallInverseImage g' A).obj F)))
 
@@ -257,7 +262,7 @@ theorem prop_smallPushforward_of_split_reduction {T' S' : B.Scheme} (f' : T' ⟶
     (hq : q ≫ (B.inclusion.obj S').nilradical.subschemeι =
       (B.inclusion.obj T').nilradical.subschemeι ≫ B.inclusion.map f')
     (he : e.hom ≫ Sigma.desc (fun _ : Fin m ↦ 𝟙 (B.inclusion.obj S').nilradical.subscheme) = q)
-    (G : Sheaf (SmallEtale.topology B T'.1 T'.property) A) (hG : P T' G) :
+    (G : Sheaf (SmallEtale.topology B T'.obj T'.property) A) (hG : P T' G) :
     P S' ((B.smallPushforward f' A).obj G) := by
   have hZ : B.Contains (B.inclusion.obj T').nilradical.subscheme :=
     Scheme.size_lt_of_isClosedImmersion (B.inclusion.obj T').nilradical.subschemeι T'.property
@@ -313,7 +318,7 @@ is split. By Stacks 09YR, 095Q and 0959 it suffices that the direct image along 
 `T ×_S S'_i ⟶ S'_i` preserves `P`, which is `prop_smallPushforward_of_split_reduction`. -/
 theorem prop_smallPushforward_of_isAffine {T S : B.Scheme} (f : T ⟶ S)
     [IsFinite (B.inclusion.map f)] (hfp : FinitePresentation (B.inclusion.map f))
-    [IsAffine (B.inclusion.obj S)] (F : Sheaf (SmallEtale.topology B T.1 T.property) A)
+    [IsAffine (B.inclusion.obj S)] (F : Sheaf (SmallEtale.topology B T.obj T.property) A)
     (hF : P T F) : P S ((B.smallPushforward f A).obj F) := by
   classical
   have : IsAffine (B.inclusion.obj T) := isAffine_of_isAffineHom (B.inclusion.map f)
@@ -370,7 +375,7 @@ an affine open covering of the base, it suffices to treat an affine base, which 
 `prop_smallPushforward_of_isAffine`. -/
 theorem prop_smallPushforward_of_isFinite_of_finitePresentation {T S : B.Scheme} (f : T ⟶ S)
     [IsFinite (B.inclusion.map f)] (hfp : FinitePresentation (B.inclusion.map f))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) A) (hF : P T F) :
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) A) (hF : P T F) :
     P S ((B.smallPushforward f A).obj F) := by
   have : LocallyOfFinitePresentation (B.inclusion.map f) := hfp.1
   have : QuasiCompact (B.inclusion.map f) := hfp.2.1
@@ -431,7 +436,7 @@ is a constructible abelian sheaf on `S_étale`. -/
 @[stacks 095R "abelian groups"]
 theorem isConstructibleAbelianSheaf_pushforward_of_isFinite_of_finitePresentation {T S : B.Scheme}
     (f : T ⟶ S) [IsFinite (B.inclusion.map f)] (hfp : FinitePresentation (B.inclusion.map f))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) AddCommGrpCat.{u + 1})
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) AddCommGrpCat.{u + 1})
     (hF : IsConstructibleAbelianSheaf B T F) :
     IsConstructibleAbelianSheaf B S ((B.smallPushforward f AddCommGrpCat.{u + 1}).obj F) :=
   prop_smallPushforward_of_isFinite_of_finitePresentation B AddCommGrpCat.{u + 1}
@@ -508,7 +513,7 @@ constructible sheaf of `Λ`-modules on `T_étale`, then `f_*ℱ` is a constructi
   sga "5 I 1.14" "b)"]
 theorem isConstructibleModuleSheaf_pushforward_of_isFinite_of_finitePresentation {T S : B.Scheme}
     (f : T ⟶ S) [IsFinite (B.inclusion.map f)] (hfp : FinitePresentation (B.inclusion.map f))
-    (F : Sheaf (SmallEtale.topology B T.1 T.property) (ModuleCat.{u + 1} Λ))
+    (F : Sheaf (SmallEtale.topology B T.obj T.property) (ModuleCat.{u + 1} Λ))
     (hF : IsConstructibleModuleSheaf B T Λ F) :
     IsConstructibleModuleSheaf B S Λ ((B.smallPushforward f (ModuleCat.{u + 1} Λ)).obj F) :=
   prop_smallPushforward_of_isFinite_of_finitePresentation B (ModuleCat.{u + 1} Λ)

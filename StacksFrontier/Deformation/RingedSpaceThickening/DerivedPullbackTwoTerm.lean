@@ -51,6 +51,10 @@ its compatibility with the shift comes from the instances.
 * [Stacks Project, Tag 06YJ](https://stacks.math.columbia.edu/tag/06YJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -750,22 +754,27 @@ theorem eq_zero_of_derivedPullbackComparisonOnComplex_comp
   have := isIso_kSingle g hB
   have hcancel : DerivedCategory.Q.map (mapDoubleIso g d).hom ≫
       DerivedCategory.Q.map (mapDoubleIso g d).inv ≫ x = x := by
-    rw [← Functor.map_comp_assoc, Iso.hom_inv_id, CategoryTheory.Functor.map_id, Category.id_comp]
+    simp only [← Functor.map_comp_assoc, Iso.hom_inv_id, CategoryTheory.Functor.map_id,
+      Category.id_comp]
   have hinj : ∀ w : ((DerivedCategory.singleFunctor (ModuleSheaves Y) 0).obj
       ((modulePullback g).obj C))⟦(1 : ℤ)⟧ ⟶
         ((DerivedCategory.singleFunctor (ModuleSheaves Y) 0).obj G)⟦(1 : ℤ)⟧,
       (kSingle g C)⟦(1 : ℤ)⟧' ≫ w = 0 → w = 0 := by
     intro w hw
-    obtain ⟨z, rfl⟩ := exists_eq_shift_map (DerivedCategory.singleFunctor (ModuleSheaves Y) 0) w
+    refine (exists_eq_shift_map (DerivedCategory.singleFunctor (ModuleSheaves Y) 0) w).elim
+      fun z hzw => ?_
+    subst hzw
     have hz : kSingle g C ≫ DerivedCategory.Q.map
         ((single (ModuleSheaves Y) (ComplexShape.up ℤ) 0).map z) = 0 := by
       apply (CategoryTheory.shiftFunctor (DerivedCategory (ModuleSheaves Y)) (1 : ℤ)).map_injective
       rwa [Functor.map_comp, Functor.map_zero]
-    rw [eq_zero_of_kSingle_comp g z hz, Functor.map_zero, Functor.map_zero]
+    simp only [eq_zero_of_kSingle_comp g z hz, Functor.map_zero]
   have hx' : (derivedPullbackComparisonOnComplex g (double d ComplexShape.upIntRelNegOneZero) ≫
       DerivedCategory.Q.map (mapDoubleIso g d).hom) ≫
-        (DerivedCategory.Q.map (mapDoubleIso g d).inv ≫ x) = 0 := by
-    rw [Category.assoc, hcancel, hx]
+        (DerivedCategory.Q.map (mapDoubleIso g d).inv ≫ x) = 0 :=
+    (Category.assoc _ _ _).trans ((congrArg
+      (derivedPullbackComparisonOnComplex g (double d ComplexShape.upIntRelNegOneZero) ≫ ·)
+        hcancel).trans hx)
   have key := eq_zero_of_comp_eq_zero_of_triangle
     (derivedPullback_double_triangle_distinguished g d)
     (double_triangle_distinguished ((modulePullback g).map d))
@@ -774,7 +783,8 @@ theorem eq_zero_of_derivedPullbackComparisonOnComplex_comp
       DerivedCategory.Q.map (mapDoubleIso g d).hom)
     (kSingle_naturality g d) (map_incl_comp_derivedPullbackComparisonOnComplex g d)
     rfl rfl (map_proj_comp_kSingle_unsplit g d) hinj _ hx'
-  rw [← hcancel, key, comp_zero]
+  exact hcancel.symm.trans ((congrArg (DerivedCategory.Q.map (mapDoubleIso g d).hom ≫ ·)
+    key).trans comp_zero)
 
 end InjectivityExt
 

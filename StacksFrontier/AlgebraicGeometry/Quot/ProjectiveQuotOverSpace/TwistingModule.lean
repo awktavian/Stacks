@@ -56,7 +56,7 @@ local notation "𝒯" => BigFppfOver.toScheme B integerBase B.contains_integerBa
 /-- **`𝒪(1)` on the algebraic space `h_{ℙⁿ_ℤ}`**: the twisting sheaf of `ℙⁿ_ℤ`, carried to the
 small étale site of the algebraic space it represents. -/
 def twistingModuleBase : Space.Modules.{u, u} B integerBase B.contains_integerBase
-    (quotSituation B n 0).X.1 (quotSituation B n 0).X.2 :=
+    (quotSituation B n 0).X.obj (quotSituation B n 0).X.property :=
   (Space.representedSmallEtaleModuleEquivalence B integerBase B.contains_integerBase
       (projectiveSiteBase B n)).functor.obj
     ((_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
@@ -67,32 +67,35 @@ def twistingModuleBase : Space.Modules.{u, u} B integerBase B.contains_integerBa
 /-- **`𝒪(1)` on `h_{ℙⁿ_ℤ}` is invertible**: the twisting sheaf of `ℙⁿ_ℤ` is
 (`Stacks.TwistInvertibleOverBase.isInvertibleModule_projectiveSpaceTwistingSheaf`), and the
 functor of Stacks 03DX preserves invertible modules. -/
-instance isInvertible_twistingModuleBase :
+theorem isInvertible_twistingModuleBase :
     Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
-      B.contains_integerBase (quotSituation B n 0).X.1)
+      B.contains_integerBase (quotSituation B n 0).X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase (quotSituation B n 0).X.1 (quotSituation B n 0).X.2).O)).property
+        B.contains_integerBase (quotSituation B n 0).X.obj
+            (quotSituation B n 0).X.property).O)).property
       (twistingModuleBase B n) :=
   Space.isInvertible_representedSmallEtaleModuleEquivalence_functor_obj_associatedModule B
     integerBase B.contains_integerBase (projectiveSiteBase B n) _
     (_root_.Stacks.TwistInvertibleOverBase.isInvertibleModule_projectiveSpaceTwistingSheaf n
       ((𝒯).obj (siteBase B)))
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModuleBase
+
 variable {B n} {D : Space.QuotSituation B integerBase B.contains_integerBase}
 
 /-- **The pullback `𝓛` of `𝒪(1)` to `X`** along the projection `X ⟶ ℙⁿ_ℤ` of a projective frame
 `X = B × ℙⁿ_ℤ`. -/
 def twistingModule (E : ProjectiveFrame B n D) :
-    Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.1 D.X.2 :=
+    Space.Modules.{u, u} B integerBase B.contains_integerBase D.X.obj D.X.property :=
   (Space.modulePullback B integerBase B.contains_integerBase E.toProjective).obj
     (twistingModuleBase B n)
 
 /-- **`𝓛` is invertible** (Stacks 0B8P). -/
-instance isInvertible_twistingModule (E : ProjectiveFrame B n D) :
+theorem isInvertible_twistingModule (E : ProjectiveFrame B n D) :
     Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase
-      B.contains_integerBase D.X.1)
+      B.contains_integerBase D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf (Space.smallEtaleRingedSite B integerBase
-        B.contains_integerBase D.X.1 D.X.2).O)).property
+        B.contains_integerBase D.X.obj D.X.property).O)).property
       (twistingModule E) :=
   Space.stacksIsInvertible_modulePullback_obj B integerBase B.contains_integerBase
     E.toProjective (twistingModuleBase B n)

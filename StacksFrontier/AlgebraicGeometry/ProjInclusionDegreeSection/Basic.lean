@@ -61,25 +61,30 @@ immediate.
 is spelled `(f^* ⋙ g^*) M` — it is a component of
 `AlgebraicGeometry.Scheme.Modules.pullbackComp`, whose type mentions the composite functor —
 while the target of the third factor is spelled `g^* (f^* M)`, the third factor being a functor
-image. The two are definitionally equal by one unfolding of `CategoryTheory.Functor.comp`, and
-the kernel accepts the identification without complaint. The *elaborator* does not: at the
-junction where the composite-functor spelling has to be matched against a metavariable already
-assigned the iterated-image spelling, unification abandons the cheap unfolding and starts
-reducing `AlgebraicGeometry.Scheme.Modules.pullback`, which is a left adjoint produced by a
-choice principle; the diagnostic counter shows 368374 unfoldings of
+image. The two are definitionally equal by one unfolding of `CategoryTheory.Functor.comp`, but
+the identification must not be requested at the concrete morphisms of the comparison. In the
+*elaborator*, at the junction where the composite-functor spelling has to be matched against a
+metavariable already assigned the iterated-image spelling, unification abandons the cheap
+unfolding and starts reducing `AlgebraicGeometry.Scheme.Modules.pullback`, which is a left
+adjoint produced by a choice principle; the diagnostic counter shows 368374 unfoldings of
 `CategoryTheory.SheafOfModules.pullback` and 414942 of `Classical.indefiniteDescription` before
 the budget is gone. The *other* junction, where the composite-functor spelling is matched against
-a metavariable that has been assigned nothing yet, costs nothing. Hence: the two halves are
-separate declarations, each proved by a chain of single-factor steps, and they are joined by one
-application of `Stacks.AlgebraicGeometry.ProjInclusionDegreeSection.comp_app_of` in which the
-junction is a single assignment. Doing it in one chain, and doing it with a bespoke assembly
-lemma carrying both spellings at the level of functor variables, both
-fail — the first in the elaborator, the second in the kernel.
+a metavariable that has been assigned nothing yet, costs nothing to elaborate, but the *kernel*'s
+check of the joining step at the concrete morphisms exceeds its budget. Hence: the two halves are
+separate declarations, each proved by a chain of single-factor steps, and they are joined by
+`Stacks.AlgebraicGeometry.ProjInclusionDegreeSection.comp_app_of_pullback_comp`, an assembly
+lemma stated for variable morphisms of schemes, where the identification is free; instantiating
+it requests no conversion. Doing it in one chain fails in the elaborator.
 
 **No step is a `rfl` at these types.** Each factor is handled by applying one of the general
 lemmas of the companion file, and the composite is decomposed by
 `Stacks.AlgebraicGeometry.ProjInclusionDegreeSection.comp_app_of`, which is a `congrArg` proved
-at the level of variables. `rw` is not used.
+at the level of variables, and by its two specialisations
+`Stacks.AlgebraicGeometry.ProjInclusionDegreeSection.pullbackCongr_inv_comp_app` (the
+congruence factor, whose source and target the kernel would otherwise check by evaluating the
+`eqToIso` behind `AlgebraicGeometry.Scheme.Modules.pullbackCongr`) and
+`Stacks.AlgebraicGeometry.ProjInclusionDegreeSection.comp_app_of_pullback_comp` (the junction),
+both also proved at the level of variables. `rw` is not used.
 
 ## What this does not give
 
@@ -126,7 +131,7 @@ open Stacks.AlgebraicGeometry.PullbackUnit
 
 namespace Stacks.AlgebraicGeometry.ProjInclusionDegreeSection
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 universe u
 
@@ -138,6 +143,33 @@ public theorem comp_app_of {W : Scheme.{u}} {M₀ M₁ M₂ : W.Modules} (a : M�
     (he : a.val.app (op V) x = y) :
     (a ≫ b).val.app (op V) x = b.val.app (op V) y :=
   congrArg (b.val.app (op V)) he
+
+/-- **A congruence factor followed by the rest of a composite, on a pulled-back global section:**
+the composite is the rest applied to the section pulled back along the other morphism. Proved at
+the level of variables: at the concrete morphisms of the comparison, the kernel checks the
+congruence factor's source and target by evaluating the `eqToIso` behind
+`AlgebraicGeometry.Scheme.Modules.pullbackCongr`, which unfolds the pullback functors. -/
+public theorem pullbackCongr_inv_comp_app {X Y : Scheme.{u}} {f g : X ⟶ Y} (hf : f = g)
+    (M : Y.Modules) (s : M.val.obj (op ⊤)) {M₂ : X.Modules}
+    (b : (Scheme.Modules.pullback f).obj M ⟶ M₂) :
+    ((Scheme.Modules.pullbackCongr hf).inv.app M ≫ b).val.app (op ⊤) (pullbackSection g M s) =
+      b.val.app (op ⊤) (pullbackSection f M s) :=
+  comp_app_of _ _ ⊤ (pullbackCongr_inv_pullbackSection hf M s)
+
+/-- **Joining two halves of a composite at a pseudofunctoriality junction**, read on a section:
+the first half ends at `f^* (g^* N)` and the second starts at `(g^* ⋙ f^*) N`, which is the same
+object by one unfolding of `CategoryTheory.Functor.comp`. Proved at the level of variables,
+where that identification is free; at the concrete morphisms of the comparison the kernel would
+otherwise check it by unfolding the pullback functors. -/
+public theorem comp_app_of_pullback_comp {X Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z)
+    {N : Z.Modules} {M₀ M₃ : X.Modules}
+    (a : M₀ ⟶ (Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj N))
+    (b : (Scheme.Modules.pullback g ⋙ Scheme.Modules.pullback f).obj N ⟶ M₃)
+    {x : M₀.val.obj (op ⊤)}
+    {y : ((Scheme.Modules.pullback f).obj ((Scheme.Modules.pullback g).obj N)).val.obj (op ⊤)}
+    (he : a.val.app (op ⊤) x = y) :
+    (a ≫ b).val.app (op ⊤) x = b.val.app (op ⊤) y :=
+  comp_app_of a b ⊤ he
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (U V : S.Opens) (h : U ≤ V)
   (hU : IsAffineOpen U) (hV : IsAffineOpen V) (k : ℕ)
@@ -162,7 +194,7 @@ public theorem factor₃_degreeSection (c : (A.grading V) k) :
           (twistingSheaf (A.grading U) (k : ℤ)))
         (pullbackSection (mapDomain (A.grading V) (A.grading U) (A.res h)).ι
           (twistingSheaf (A.grading U) (k : ℤ))
-          (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩)) :=
+          (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩)) :=
   (pullback_map_pullbackSection (projInclusionTopSection A U V h hU hV)
       ((projMapData (A.grading V) (A.grading U) (A.res h)).twistMap (k : ℤ)) _).trans
     (congrArg (pullbackSection (projInclusionTopSection A U V h hU hV) _)
@@ -187,10 +219,8 @@ public theorem head_degreeSection (c : (A.grading V) k) :
           (twistingSheaf (A.grading U) (k : ℤ)))
         (pullbackSection (mapDomain (A.grading V) (A.grading U) (A.res h)).ι
           (twistingSheaf (A.grading U) (k : ℤ))
-          (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩)) := by
-  refine Eq.trans (comp_app_of _ _ ⊤
-    (pullbackCongr_inv_pullbackSection (projInclusionMap_eq_comp A U V h hU hV)
-      (twistingSheaf (A.grading V) (k : ℤ)) (degreeSection (A.grading V) k c))) ?_
+          (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩)) := by
+  refine Eq.trans (pullbackCongr_inv_comp_app (projInclusionMap_eq_comp A U V h hU hV) _ _ _) ?_
   refine Eq.trans (comp_app_of _ _ ⊤
     (pullbackComp_inv_pullbackSection (projInclusionTopSection A U V h hU hV)
       (projMapData (A.grading V) (A.grading U) (A.res h)).hom
@@ -216,20 +246,20 @@ public theorem tail_degreeSection (c : (A.grading V) k) :
             (twistingSheaf (A.grading U) (k : ℤ)))
           (pullbackSection (mapDomain (A.grading V) (A.grading U) (A.res h)).ι
             (twistingSheaf (A.grading U) (k : ℤ))
-            (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩))) =
-      degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩ := by
+            (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩))) =
+      degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩ := by
   refine Eq.trans (comp_app_of _ _ ⊤
     (pullbackComp_hom_pullbackSection (projInclusionTopSection A U V h hU hV)
       (mapDomain (A.grading V) (A.grading U) (A.res h)).ι
       (twistingSheaf (A.grading U) (k : ℤ))
-      (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩))) ?_
+      (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩))) ?_
   refine Eq.trans (comp_app_of _ _ ⊤
     (pullbackCongr_hom_pullbackSection (projInclusionTopSection_ι A U V h hU hV)
       (twistingSheaf (A.grading U) (k : ℤ))
-      (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩))) ?_
+      (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩))) ?_
   exact pullbackId_hom_pullbackSection (AlgebraicGeometry.Proj (A.grading U))
     (twistingSheaf (A.grading U) (k : ℤ))
-    (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩)
+    (degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩)
 
 /-- **Tag 01NO's twist comparison carries the pulled-back homogeneous global section to the
 homogeneous global section of the restricted element.**
@@ -259,8 +289,10 @@ public theorem composite_degreeSection (c : (A.grading V) k) :
               (twistingSheaf (A.grading U) (k : ℤ)))).val.app (op ⊤)
         (pullbackSection (projInclusionMap A U V h hU hV)
           (twistingSheaf (A.grading V) (k : ℤ)) (degreeSection (A.grading V) k c)) =
-      degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩ := by
-  refine Eq.trans (comp_app_of _ _ ⊤ (head_degreeSection A U V h hU hV k c)) ?_
+      degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩ := by
+  refine Eq.trans (comp_app_of_pullback_comp (projInclusionTopSection A U V h hU hV)
+    (mapDomain (A.grading V) (A.grading U) (A.res h)).ι _ _
+    (head_degreeSection A U V h hU hV k c)) ?_
   exact tail_degreeSection A U V h hU hV k c
 
 /-- **Tag 01NO's *named* comparison morphism carries the pulled-back homogeneous global section to
@@ -277,7 +309,7 @@ public theorem projInclusionTwistMap_degreeSection (c : (A.grading V) k) :
     (ProjInclusionTwist.projInclusionTwistMap A U V h hU hV (k : ℤ)).val.app (op ⊤)
         (pullbackSection (projInclusionMap A U V h hU hV)
           (twistingSheaf (A.grading V) (k : ℤ)) (degreeSection (A.grading V) k c)) =
-      degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.2⟩ := by
+      degreeSection (A.grading U) k ⟨A.res h c, (A.res h).map_mem c.property⟩ := by
   rw [ProjInclusionTwist.projInclusionTwistMap_eq_split]
   exact composite_degreeSection A U V h hU hV k c
 

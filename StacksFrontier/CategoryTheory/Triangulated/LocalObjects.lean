@@ -94,6 +94,7 @@ theorem rightOrthogonal_localizingClosure :
   ext Y
   exact P.rightOrthogonal_localizingClosure_apply Y
 
+omit [HasZeroObject C] [Pretriangulated C] in
 /-- For objects `X` and `Y` of a category with a shift by `ℤ` indexed by an additive group, the
 morphisms out of all the shifts of `X` into `Y` vanish exactly when the morphisms from `X` into
 all the shifts of `Y` vanish: the two families correspond under the adjunctions given by the

@@ -56,7 +56,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-- **Section 05ZJ: the ideal of a thickening is locally nilpotent.** Let `G ⊂ X` be a
 thickening of algebraic spaces over `S`, with ideal sheaf `𝓘 = Ker(i^♯) ⊆ 𝒪_X` on the small
@@ -70,19 +70,19 @@ by Stacks 04JS; on an affine chart the section is nilpotent by
 @[stacks 05ZJ "any local section of the kernel I = Ker(i_X^#) of a thickening i_X : X -> X' is \
 locally nilpotent (the paragraph after Lemma 05ZP), on the small etale site of X'"]
 theorem exists_sieve_isNilpotent_of_mem_definingIdealAt (hG : IsThickening B S hS X G)
-    (U : SmallEtale B S hS X.1)
+    (U : SmallEtale B S hS X.obj)
     (s : ToType ((structureRingSheaf B S hS X).obj.obj (op U)))
     (hs : s ∈ definingIdealAt B S hS X ⟨G, hG.1⟩ (op U)) :
-    ∃ T : Sieve U, T ∈ SmallEtale.topology B S hS X.1 U ∧
-      ∀ (V : SmallEtale B S hS X.1) (m : V ⟶ U), T m →
+    ∃ T : Sieve U, T ∈ SmallEtale.topology B S hS X.obj U ∧
+      ∀ (V : SmallEtale B S hS X.obj) (m : V ⟶ U), T m →
         IsNilpotent (((structureRingSheaf B S hS X).obj.map m.op).hom s) := by
-  have : (AffineEtale.inclusion B S hS X.1).IsCoverDense (SmallEtale.topology B S hS X.1) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.1 X.2).2.isCoverDense'
-  refine ⟨_, (AffineEtale.inclusion B S hS X.1).is_cover_of_isCoverDense
-    (SmallEtale.topology B S hS X.1) U, ?_⟩
+  have : (AffineEtale.inclusion B S hS X.obj).IsCoverDense (SmallEtale.topology B S hS X.obj) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS X.obj X.property).2.isCoverDense'
+  refine ⟨_, (AffineEtale.inclusion B S hS X.obj).is_cover_of_isCoverDense
+    (SmallEtale.topology B S hS X.obj) U, ?_⟩
   rintro V f ⟨⟨A, l, m, rfl⟩⟩
-  have hA : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
-      ((AffineEtale.inclusion B S hS X.1).obj A)) := A.property
+  have hA : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
+      ((AffineEtale.inclusion B S hS X.obj).obj A)) := A.property
   have hmem := definingIdealAt_map B S hS X ⟨G, hG.1⟩ m.op s hs
   have hnil := isNilpotent_of_mem_definingIdealAt_of_isThickening B S hS hG _ hA _ hmem
   have hcomp : ((structureRingSheaf B S hS X).obj.map (l ≫ m).op).hom s =

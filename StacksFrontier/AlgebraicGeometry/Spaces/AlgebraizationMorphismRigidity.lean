@@ -124,7 +124,7 @@ theorem Scheme.Hom.flat_stalkMap_of_mul_eq_zero {Y X : Scheme.{u}} (f : Y ⟶ X)
 Jacobson radical is empty.** On `Spec R` a closed set is `V(K)`; if `V(K) ∩ V(J) = ∅` then
 `K + J = R`, so some `k ∈ K` is `1 - j` with `j ∈ J ⊆ rad(R)`, hence a unit. -/
 theorem Scheme.eq_empty_of_isClosed_of_disjoint_zeroLocus {X : Scheme.{u}} [IsAffine X]
-    {J : Ideal Γ(X, ⊤)} (hJ : J ≤ Ideal.jacobson ⊥) {C : Set X} (hC : IsClosed C)
+    {J : Ideal Γ(X, ⊤)} (hJ : J ≤ Ring.jacobson Γ(X, ⊤)) {C : Set X} (hC : IsClosed C)
     (hdisj : Disjoint C (X.zeroLocus (U := ⊤) (J : Set Γ(X, ⊤)))) : C = ∅ := by
   set C' : Set (PrimeSpectrum Γ(X, ⊤)) := X.isoSpec.hom '' C
   obtain ⟨K, hK⟩ :=
@@ -139,7 +139,7 @@ theorem Scheme.eq_empty_of_isClosed_of_disjoint_zeroLocus {X : Scheme.{u}} [IsAf
     Submodule.mem_sup.1 (hKJ ▸ Submodule.mem_top : (1 : Γ(X, ⊤)) ∈ K ⊔ J)
   have hunit : IsUnit k := by
     rw [show k = j * -1 + 1 by linear_combination hkj]
-    exact Ideal.mem_jacobson_bot.1 (hJ hj) (-1)
+    exact Ring.mem_jacobson_iff.1 (hJ hj) (-1)
   have hC'empty : C' = ∅ := by
     rw [hK, Ideal.eq_top_of_isUnit_mem K hk hunit, Submodule.top_coe,
       PrimeSpectrum.zeroLocus_univ]
@@ -181,36 +181,37 @@ the closed fibre.** Let `Z ⊆ X` be a closed subspace containing `X ×_V Spec (
 `n`. On an affine étale chart `Spec B` of `X` with `B` Noetherian the ideal of `Z` lies in
 `⋂ₙ (I B)ⁿ`, so by Krull's intersection theorem it is killed by `1 - r` for some `r ∈ I B`; at a
 point over `V(I)` the function `1 - r` is invertible, so the chart of `Z ⟶ X` is flat there. -/
-theorem isFlatAt_ι_of_forall_le_fibreThickening (Z : ClosedSubspaces B S hS X.1)
-    (hZ : ∀ n, (fibreThickening V I fX n).1 ≤ Z.1)
-    (hN : ∀ (W : BigFppfOver B S hS) (b : yoneda.obj W ⟶ X.1),
+theorem isFlatAt_ι_of_forall_le_fibreThickening (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ n, (fibreThickening V I fX n).val ≤ Z.val)
+    (hN : ∀ (W : BigFppfOver B S hS) (b : yoneda.obj W ⟶ X.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
-      IsEtaleChart B S hS X.1 (CostructuredArrow.mk b) →
+      IsEtaleChart B S hS X.obj (CostructuredArrow.mk b) →
       IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
-    (z : points B S hS Z.1.toFunctor)
-    (hz : pointsMap B S hS _ (Z.1.ι ≫ fX.hom) z ∈ Set.range (pointsMap B S hS _
+    (z : points B S hS Z.val.toFunctor)
+    (hz : pointsMap B S hS _ (Z.val.ι ≫ fX.hom) z ∈ Set.range (pointsMap B S hS _
       (yoneda.map (adicCompletionQuotientObjHom B S hS V I 1)))) :
-    IsFlatAt B S hS Z.1.ι z := by
+    IsFlatAt B S hS Z.val.ι z := by
   classical
   obtain ⟨W, b, hWaff, hb, w, hw⟩ :=
-    exists_affine_etale_chart_at_point B S hS X.1 X.2 (pointsMap B S hS _ Z.1.ι z)
-  let U : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk b, hb⟩
+    exists_affine_etale_chart_at_point B S hS X.obj X.property (pointsMap B S hS _ Z.val.ι z)
+  let U : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk b, hb⟩
   have := hN W b hWaff hb
-  have hsq := Z.2.2.rep.isPullback b
+  have hsq := Z.property.2.rep.isPullback b
   obtain ⟨q, hqz, hqw⟩ := exists_point_of_isPullback_presheaf B S hS hsq z w hw.symm
   obtain ⟨p, rfl⟩ := Quot.exists_rep q
   have ha : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS)))
-      (Z.2.2.rep.fst b) :=
+      (Z.property.2.rep.fst b) :=
     (MorphismProperty.relative_isStableUnderBaseChange (MorphismProperty.inverseImage
       (@Etale.{u}) (BigFppfOver.toScheme B S hS))).of_isPullback hsq.flip hb
-  have hiff := isFlatAt_chart_iff B S hS Z.1.ι _ W (Z.2.2.rep.fst b) b (Z.2.2.rep.snd b) ha hb
+  have hiff := isFlatAt_chart_iff B S hS Z.val.ι _ W (Z.property.2.rep.fst
+      b) b (Z.property.2.rep.snd b) ha hb
     hsq.w p (IsLocalRing.closedPoint p.carrier)
   rw [← hqz]
   refine hiff.1 ?_
   rw [isFlatAt_yoneda_iff]
-  set g := (BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd b)
-  have : _root_.AlgebraicGeometry.IsClosedImmersion g := Z.2.2.property_snd b
+  set g := (BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd b)
+  have : _root_.AlgebraicGeometry.IsClosedImmersion g := Z.property.2.property_snd b
   set h := yoneda.preimage (b ≫ fX.hom)
   let φ := ((BigFppfOver.toScheme B S hS).map h).appTop.hom
   obtain ⟨r, hrK, hr⟩ := Ideal.exists_mem_forall_mul_eq_self_of_mem_iInf_pow (Ideal.map φ I)
@@ -226,7 +227,7 @@ theorem isFlatAt_ι_of_forall_le_fibreThickening (Z : ClosedSubspaces B S hS X.1
       rw [← hqw, pointsToScheme_pointsMap_yoneda]
       rfl
     have hbf : b ≫ fX.hom = yoneda.map h := (Functor.map_preimage yoneda _).symm
-    have hzw : pointsMap B S hS _ (Z.1.ι ≫ fX.hom) z =
+    have hzw : pointsMap B S hS _ (Z.val.ι ≫ fX.hom) z =
         pointsMap B S hS _ (yoneda.map h) w := by
       rw [pointsMap_comp_apply, ← hw, ← pointsMap_comp_apply, hbf]
       rfl
@@ -250,7 +251,7 @@ theorem eq_empty_of_isClosed_of_disjoint_range_adicCompletionQuotientObjHom
     (hdisj : Disjoint D (Set.range (pointsMap B S hS _
       (yoneda.map (adicCompletionQuotientObjHom B S hS V I 1))))) : D = ∅ := by
   have hempty := Scheme.eq_empty_of_isClosed_of_disjoint_zeroLocus
-    (IsAdicComplete.le_jacobson_bot I) ((schemePointsHomeomorph B S hS V).isClosedMap D hD)
+    (IsAdicComplete.le_jacobson I) ((schemePointsHomeomorph B S hS V).isClosedMap D hD)
     (Set.disjoint_left.2 ?_)
   · exact Set.image_eq_empty.1 hempty
   · rintro _ ⟨d, hd, rfl⟩ hzl
@@ -264,23 +265,23 @@ is flat at the points over `V(I)`, and the image in `|V|` of the closed non-flat
 `V(I)`, hence is empty. -/
 theorem isFlat_ι_of_forall_le_fibreThickening
     [IsAdicComplete I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
-    (hX : IsProper B S hS fX.hom) (Z : ClosedSubspaces B S hS X.1)
-    (hZ : ∀ n, (fibreThickening V I fX n).1 ≤ Z.1)
-    (hN : ∀ (W : BigFppfOver B S hS) (b : yoneda.obj W ⟶ X.1),
+    (hX : IsProper B S hS fX.hom) (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ n, (fibreThickening V I fX n).val ≤ Z.val)
+    (hN : ∀ (W : BigFppfOver B S hS) (b : yoneda.obj W ⟶ X.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
-      IsEtaleChart B S hS X.1 (CostructuredArrow.mk b) →
+      IsEtaleChart B S hS X.obj (CostructuredArrow.mk b) →
       IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj W, ⊤))
-    (hιlfp : IsLocallyOfFinitePresentation B S hS Z.1.ι) : IsFlat B S hS Z.1.ι := by
+    (hιlfp : IsLocallyOfFinitePresentation B S hS Z.val.ι) : IsFlat B S hS Z.val.ι := by
   have hV : IsAlgebraicSpace B S hS (yoneda.obj V) := isAlgebraicSpace_yoneda B S hS V
   rw [isFlat_iff_forall_isFlatAt]
   by_contra hne
   push Not at hne
   obtain ⟨z0, hz0⟩ := hne
-  have hC : IsClosed {z | ¬ IsFlatAt B S hS Z.1.ι z} :=
-    (isOpen_setOf_isFlatAt B S hS Z.2.1 X.2 Z.1.ι hιlfp).isClosed_compl
-  have hp : IsClosedMap (pointsMap B S hS _ (Z.1.ι ≫ fX.hom)) :=
-    isClosed_of_universallyClosed B S hS hV _ (universallyClosed_comp B S hS X.2 hV _ _
-      (universallyClosed_of_isClosedImmersion B S hS Z.2.1 X.2 _ Z.2.2) hX.2.2)
+  have hC : IsClosed {z | ¬ IsFlatAt B S hS Z.val.ι z} :=
+    (isOpen_setOf_isFlatAt B S hS Z.property.1 X.property Z.val.ι hιlfp).isClosed_compl
+  have hp : IsClosedMap (pointsMap B S hS _ (Z.val.ι ≫ fX.hom)) :=
+    isClosed_of_universallyClosed B S hS hV _ (universallyClosed_comp B S hS X.property hV _ _
+      (universallyClosed_of_isClosedImmersion B S hS Z.property.1 X.property _ Z.property.2) hX.2.2)
   have hempty := eq_empty_of_isClosed_of_disjoint_range_adicCompletionQuotientObjHom V I
     (hp _ hC) (Set.disjoint_left.2 ?_)
   · exact (Set.image_eq_empty.1 hempty).subset hz0
@@ -292,9 +293,9 @@ theorem isFlat_ι_of_forall_le_fibreThickening
 empty. -/
 theorem isSurjective_ι_of_forall_le_fibreThickening
     [IsAdicComplete I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
-    (hX : IsProper B S hS fX.hom) (Z : ClosedSubspaces B S hS X.1)
-    (hZ : ∀ n, (fibreThickening V I fX n).1 ≤ Z.1)
-    (hopen : IsOpen (Set.range (pointsMap B S hS _ Z.1.ι))) : IsSurjective B S hS Z.1.ι := by
+    (hX : IsProper B S hS fX.hom) (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ n, (fibreThickening V I fX n).val ≤ Z.val)
+    (hopen : IsOpen (Set.range (pointsMap B S hS _ Z.val.ι))) : IsSurjective B S hS Z.val.ι := by
   have hempty := eq_empty_of_isClosed_of_disjoint_range_adicCompletionQuotientObjHom V I
     ((isClosed_of_universallyClosed B S hS (isAlgebraicSpace_yoneda B S hS V) fX.hom hX.2.2) _
       hopen.isClosed_compl) (Set.disjoint_left.2 ?_)
@@ -304,9 +305,9 @@ theorem isSurjective_ι_of_forall_le_fibreThickening
     apply hx
     have : Mono (adicCompletionQuotientObjHom B S hS V I 1) :=
       (BigFppfOver.toScheme B S hS).mono_of_mono_map inferInstance
-    have hx1 : x ∈ Set.range (pointsMap B S hS _ (fibreThickening V I fX 1).1.ι) := by
+    have hx1 : x ∈ Set.range (pointsMap B S hS _ (fibreThickening V I fX 1).val.ι) := by
       rw [range_pointsMap_preimage_ι, Set.mem_preimage]
-      change pointsMap B S hS X.1 fX.hom x ∈ Set.range (pointsMap B S hS
+      change pointsMap B S hS X.obj fX.hom x ∈ Set.range (pointsMap B S hS
         (Subfunctor.range (yoneda.map (adicCompletionQuotientObjHom B S hS V I 1))).toFunctor
         (Subfunctor.range (yoneda.map (adicCompletionQuotientObjHom B S hS V I 1))).ι)
       rwa [range_pointsMap_ι_range]
@@ -327,39 +328,40 @@ surjective flat closed immersion is an isomorphism. -/
 theorem eq_top_of_forall_fibreThickening_le
     [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)]
     [IsAdicComplete I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)]
-    (hX : IsProper B S hS fX.hom) (Z : ClosedSubspaces B S hS X.1)
-    (hZ : ∀ n, (fibreThickening V I fX n).1 ≤ Z.1) : Z.1 = ⊤ := by
+    (hX : IsProper B S hS fX.hom) (Z : ClosedSubspaces B S hS X.obj)
+    (hZ : ∀ n, (fibreThickening V I fX n).val ≤ Z.val) : Z.val = ⊤ := by
   classical
   have hV : IsAlgebraicSpace B S hS (yoneda.obj V) := isAlgebraicSpace_yoneda B S hS V
   have hVnoeth : HasEtaleLocalProperty B S hS (yoneda.obj V)
       (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian T) :=
     hasEtaleLocalProperty_of_representable B S hS _ _ V (Iso.refl _) inferInstance
-  have hXnoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 hV fX.hom
+  have hXnoeth := isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property hV fX.hom
     hX.2.1.1 hVnoeth
-  have hN : ∀ (W : BigFppfOver B S hS) (b : yoneda.obj W ⟶ X.1),
+  have hN : ∀ (W : BigFppfOver B S hS) (b : yoneda.obj W ⟶ X.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
-      IsEtaleChart B S hS X.1 (CostructuredArrow.mk b) →
+      IsEtaleChart B S hS X.obj (CostructuredArrow.mk b) →
       IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) := by
     intro W b hW hb
-    have := (exists_atlas_iff_forall_etale B S hS X.1 _ X.2).1 hXnoeth W b hb
+    have := (exists_atlas_iff_forall_etale B S hS X.obj _ X.property).1 hXnoeth W b hb
     exact _root_.AlgebraicGeometry.IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
-  have hιlfp : IsLocallyOfFinitePresentation B S hS Z.1.ι :=
-    isLocallyOfFinitePresentation_of_isLocallyOfFiniteType B S hS Z.2.1 X.2 Z.1.ι hXnoeth
-      (isLocallyOfFiniteType_of_isClosedImmersion B S hS Z.1.ι Z.2.2)
+  have hιlfp : IsLocallyOfFinitePresentation B S hS Z.val.ι :=
+    isLocallyOfFinitePresentation_of_isLocallyOfFiniteType B S hS Z.property.1 X.property Z.val.ι
+      hXnoeth (isLocallyOfFiniteType_of_isClosedImmersion B S hS Z.val.ι Z.property.2)
   have hflat := isFlat_ι_of_forall_le_fibreThickening V I fX hX Z hZ hN hιlfp
-  have hopen : IsOpen (Set.range (pointsMap B S hS _ Z.1.ι)) := by
+  have hopen : IsOpen (Set.range (pointsMap B S hS _ Z.val.ι)) := by
     rw [← Set.image_univ]
-    exact isOpen_of_universallyOpen B S hS X.2 Z.1.ι
-      (universallyOpen_of_isFlat_of_isLocallyOfFinitePresentation B S hS Z.2.1 X.2 Z.1.ι
+    exact isOpen_of_universallyOpen B S hS X.property Z.val.ι
+      (universallyOpen_of_isFlat_of_isLocallyOfFinitePresentation B S hS Z.property.1
+          X.property Z.val.ι
         hflat hιlfp) _ isOpen_univ
-  have hiso : IsIso Z.1.ι :=
-    isIso_of_isClosedImmersion_of_isFlat_of_isSurjective B S hS Z.2.1 X.2 Z.1.ι Z.2.2 hflat
-      (isSurjective_ι_of_forall_le_fibreThickening V I fX hX Z hZ hopen)
+  have hiso : IsIso Z.val.ι :=
+    isIso_of_isClosedImmersion_of_isFlat_of_isSurjective B S hS Z.property.1 X.property Z.val.ι
+      Z.property.2 hflat (isSurjective_ι_of_forall_le_fibreThickening V I fX hX Z hZ hopen)
   refine le_antisymm le_top fun T x _ => ?_
-  have hx : Z.1.ι.app T ((inv Z.1.ι).app T x) = x := by
+  have hx : Z.val.ι.app T ((inv Z.val.ι).app T x) = x := by
     rw [← NatTrans.comp_app_apply, IsIso.inv_hom_id, NatTrans.id_app, types_id_apply]
   rw [← hx]
-  exact ((inv Z.1.ι).app T x).2
+  exact ((inv Z.val.ι).app T x).property
 
 end Rigidity
 

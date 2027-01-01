@@ -221,11 +221,11 @@ private theorem exact_mono_of_isColimit (T : J ⥤ ShortComplex C) {c : Cocone T
     apply Limits.evaluationJointlyReflectsLimits
     intro j
     have : Mono (T.obj j).f := (hT j).2
-    exact (KernelFork.isLimitMapConeEquiv _ _).2 (hT j).1.fIsKernel
+    exact (KernelFork.isLimitMapConeEquiv _ _).invFun (hT j).1.fIsKernel
   have hK' := (KernelFork.isLimitMapConeEquiv
     (KernelFork.ofι ((ShortComplex.functorEquivalence J C).inverse.obj T).f
       ((ShortComplex.functorEquivalence J C).inverse.obj T).zero)
-    (colim (J := J) (C := C))).1 (isLimitOfPreserves (colim (J := J) (C := C)) hK)
+    (colim (J := J) (C := C))).toFun (isLimitOfPreserves (colim (J := J) (C := C)) hK)
   have e := coconePtIso hc
   refine ⟨ShortComplex.exact_of_iso e.symm (ShortComplex.exact_of_f_is_kernel _ hK'), ?_⟩
   have : Mono (((ShortComplex.functorEquivalence J C).inverse.obj T).map
@@ -245,11 +245,11 @@ private theorem exact_epi_of_isColimit (T : J ⥤ ShortComplex C) {c : Cocone T}
     apply Limits.evaluationJointlyReflectsColimits
     intro j
     have : Epi (T.obj j).g := (hT j).2
-    exact (CokernelCofork.isColimitMapCoconeEquiv _ _).2 (hT j).1.gIsCokernel
+    exact (CokernelCofork.isColimitMapCoconeEquiv _ _).invFun (hT j).1.gIsCokernel
   have hC' := (CokernelCofork.isColimitMapCoconeEquiv
     (CokernelCofork.ofπ ((ShortComplex.functorEquivalence J C).inverse.obj T).g
       ((ShortComplex.functorEquivalence J C).inverse.obj T).zero)
-    (colim (J := J) (C := C))).1 (isColimitOfPreserves (colim (J := J) (C := C)) hC)
+    (colim (J := J) (C := C))).toFun (isColimitOfPreserves (colim (J := J) (C := C)) hC)
   have e := coconePtIso hc
   refine ⟨ShortComplex.exact_of_iso e.symm (ShortComplex.exact_of_g_is_cokernel _ hC'), ?_⟩
   have : Epi (((ShortComplex.functorEquivalence J C).inverse.obj T).map
@@ -429,7 +429,7 @@ private theorem extension_exact_mono [IsNoetherian X] [IsNoetherian Y]
       Mono ((T ⋙ Functor.mapShortComplex (F ⋙ coherentToQuasicoherent Y)).obj j).f := by
     intro j
     have hK := (KernelFork.isLimitMapConeEquiv (KernelFork.ofι (T.obj j).f (T.obj j).zero)
-      (F ⋙ coherentToQuasicoherent Y)).1
+      (F ⋙ coherentToQuasicoherent Y)).toFun
       (isLimitOfPreserves (F ⋙ coherentToQuasicoherent Y) (hT j).1.some)
     exact ⟨ShortComplex.exact_of_f_is_kernel _ hK, mono_of_isLimit_fork hK⟩
   obtain ⟨hExact, hMono⟩ := exact_mono_of_isColimit _ hd hTerms
@@ -454,7 +454,7 @@ private theorem extension_exact_epi [IsNoetherian X] [IsNoetherian Y]
     intro j
     have hC := (CokernelCofork.isColimitMapCoconeEquiv
       (CokernelCofork.ofπ (T.obj j).g (T.obj j).zero)
-      (F ⋙ coherentToQuasicoherent Y)).1
+      (F ⋙ coherentToQuasicoherent Y)).toFun
       (isColimitOfPreserves (F ⋙ coherentToQuasicoherent Y) (hT j).2.some)
     exact ⟨ShortComplex.exact_of_g_is_cokernel _ hC, epi_of_isColimit_cofork hC⟩
   obtain ⟨hExact, hEpi⟩ := exact_epi_of_isColimit _ hd hTerms

@@ -91,12 +91,12 @@ This is the third factor of `AlgebraicGeometry.Stack.liftedSmallEtaleSheafInv`, 
 which `AlgebraicGeometry.Stack.sheafifiedRestrictModulePullbackComparison_comp` states
 **Stacks 075D (1)** for it. -/
 noncomputable def sheafifiedRestrictComparison {x z : 𝒳} (φ : z ⟶ x)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf) :
     (PresheafOfModules.sheafification
-        (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
+        (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
           (contains_base B E h S hS p z)).obj)).obj
         ((PresheafOfModules.pullback.{u}
             (smallEtaleStructureComparison B E h S hS p hp φ (etaleTopology B)
@@ -106,7 +106,7 @@ noncomputable def sheafifiedRestrictComparison {x z : 𝒳} (φ : z ⟶ x)
       restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F z hMz :=
   ((PresheafOfModules.sheafificationAdjunction
-      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
+      (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
         (contains_base B E h S hS p z)).obj)).homEquiv _
       (restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F z hMz)).symm
@@ -126,20 +126,20 @@ Taking `e` to be the identification of hypothesis (a) of **Stacks 076T** and `c_
 morphism of presheaves is inverse to `AlgebraicGeometry.Stack.liftedSmallEtaleIso`.  No
 invertibility is needed to *state* it, and none is assumed here. -/
 noncomputable def liftedSmallEtaleSheafInv {x z : 𝒳} (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.1.Modules)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (e : (SmallEtale.associatedModule E (p.obj x).left.1
+    (e : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ⟶
       restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F x hMx) :
-    (SmallEtale.associatedModule E (p.obj z).left.1 (contains_base B E h S hS p z)).obj
+    (SmallEtale.associatedModule E (p.obj z).left.obj (contains_base B E h S hS p z)).obj
         ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕) ⟶
       restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F z hMz :=
@@ -156,16 +156,16 @@ functor `AlgebraicGeometry.Stack.sheafifiedPullbackComparison` those compose int
 The two are definitionally equal; the spelling is recorded because the adjunction calculus
 rewrites against the sheafification functor and not against the composite. -/
 theorem liftedSmallEtaleSheafInv_eq {x z : 𝒳} (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.1.Modules)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (e : (SmallEtale.associatedModule E (p.obj x).left.1
+    (e : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ⟶
       restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F x hMx) :
@@ -195,16 +195,16 @@ Both sides are morphisms out of a sheafification, so the equation is proved by t
 the composite of the two is the adjunct of `ζ_φ⁻¹ ≫ ζ_φ = 𝟙`, where `ζ_φ` is the Stacks 06WC
 pullback of the identification of hypothesis (a) followed by the comparison map `c_φ`. -/
 theorem liftedSmallEtaleIso_hom_comp_sheafInv {x z : 𝒳} (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.1.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules) (h𝓕 : 𝓕.IsQuasicoherent)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (eU : (SmallEtale.associatedModule E (p.obj x).left.1
+    (eU : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ≅
       restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F x hMx)
@@ -219,7 +219,7 @@ theorem liftedSmallEtaleIso_hom_comp_sheafInv {x z : 𝒳} (φ : z ⟶ x)
   set ζ : (PresheafOfModules.pullback.{u}
         (smallEtaleStructureComparison B E h S hS p hp φ (etaleTopology B)
           (etaleTopology_le_topology B))).obj
-        ((SmallEtale.associatedModule E (p.obj x).left.1
+        ((SmallEtale.associatedModule E (p.obj x).left.obj
           (contains_base B E h S hS p x)).obj 𝓕).val ≅
       restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F :=
@@ -228,7 +228,7 @@ theorem liftedSmallEtaleIso_hom_comp_sheafInv {x z : 𝒳} (φ : z ⟶ x)
   have key : (liftedSmallEtaleIso B E h S hS p hp F hlqc φ 𝓕 h𝓕 hMx eU hiso).hom =
       (PresheafOfModules.toPresheaf _).map
         ((PresheafOfModules.sheafificationAdjunction
-            (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
+            (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
               (contains_base B E h S hS p z)).obj)).unit.app
             (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
               (etaleTopology_le_topology B) F) ≫
@@ -248,7 +248,7 @@ theorem liftedSmallEtaleIso_hom_comp_sheafInv {x z : 𝒳} (φ : z ⟶ x)
           (etaleTopology_le_topology B) φ 𝓕).hom) ≫
       liftedSmallEtaleSheafInv B E h S hS p hp F φ 𝓕 hMx hMz eU.hom =
       ((PresheafOfModules.sheafificationAdjunction
-          (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.1
+          (𝟙 (SmallEtale.structureSheaf E (p.obj z).left.obj
             (contains_base B E h S hS p z)).obj)).homEquiv _
           (restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
             (etaleTopology_le_topology B) F z hMz)).symm
@@ -261,7 +261,7 @@ theorem liftedSmallEtaleIso_hom_comp_sheafInv {x z : 𝒳} (φ : z ⟶ x)
     rw [← hpull]
     exact Eq.trans (congrArg (CategoryStruct.comp _) (Adjunction.homEquiv_naturality_left_symm
       _ _ _)).symm (Adjunction.homEquiv_naturality_left_symm _ _ _).symm
-  have hmerge := congrArg (SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj z).left.1
+  have hmerge := congrArg (SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj z).left.obj
     (contains_base B E h S hS p z)) ⋙ PresheafOfModules.restrictScalars (𝟙 _)).map halg
   rw [Functor.map_comp] at hmerge
   have main := (Category.assoc _ _ _).trans

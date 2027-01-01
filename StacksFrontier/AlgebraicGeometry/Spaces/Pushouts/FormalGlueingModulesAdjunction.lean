@@ -121,6 +121,9 @@ adjunction are `CategoryTheory.ObjectProperty.lift`s of the two ambient ones.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -477,7 +480,7 @@ theorem conjugateEquiv_modulePullbackCompIso_overlap_inv :
 
 /-- The overlap comparison of Stacks 0AEW, factored through the inverse image along `f ∘ j'`. -/
 theorem overlapPullbackComparison_hom_app
-    (M : Modules.{u, u} B S hS D.spaceX.1 D.spaceX.2) :
+    (M : Modules.{u, u} B S hS D.spaceX.obj D.spaceX.property) :
     D.overlapPullbackComparison.hom.app M =
       D.overlapPullbackCompIso.hom.app M ≫
         (modulePullbackCompIso B S hS D.openImmersionOver D.ambientMorphism).inv.app M :=

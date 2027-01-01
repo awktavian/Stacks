@@ -77,7 +77,7 @@ theorem range_sectionsLinearMap_ι (N : F.Submodule) (U : X.Opens) :
   Submodule.ext fun s => by
     refine ⟨?_, fun hs => ⟨⟨s, hs⟩, rfl⟩⟩
     rintro ⟨t, rfl⟩
-    exact t.2
+    exact t.property
 
 /-- **Over an affine open the sections of a quotient by a quasi-coherent subsheaf are the
 quotient of the sections.** For `U` affine and `ℱ`, `𝒩` quasi-coherent,
@@ -87,8 +87,8 @@ This is `AlgebraicGeometry.sectionsCokernelEquivOfAffineOpen` for the inclusion 
 sections have range `𝒩(U)` by `AlgebraicGeometry.range_sectionsLinearMap_ι`. -/
 def sectionsSubmoduleQuotientEquivOfAffineOpen (N : F.Submodule) [F.IsQuasicoherent]
     [N.toSheafOfModules.IsQuasicoherent] (U : X.affineOpens) :
-    (Γ(F, U.1) ⧸ sectionsSubmodule N U.1) ≃ₗ[Γ(X, U.1)] Γ(cokernel N.ι, U.1) :=
-  (Submodule.quotEquivOfEq _ _ (range_sectionsLinearMap_ι N U.1).symm).trans
+    (Γ(F, U.val) ⧸ sectionsSubmodule N U.val) ≃ₗ[Γ(X, U.val)] Γ(cokernel N.ι, U.val) :=
+  (Submodule.quotEquivOfEq _ _ (range_sectionsLinearMap_ι N U.val).symm).trans
     (sectionsCokernelEquivOfAffineOpen N.ι U)
 
 end AlgebraicGeometry

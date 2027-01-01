@@ -75,8 +75,8 @@ images of `I ^ (1 + n) = I · Iⁿ`, hence sums of products of a degree-one sect
 one. -/
 theorem ConormalAlgebraData.isGeneratedInDegreeOne {Z X : Scheme.{u}} {i : Z ⟶ X}
     (A : ConormalAlgebraData i) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) :
-    SheafOfModules.GradedAlgebra.IsGeneratedInDegreeOne A.algebra (op (i ⁻¹ᵁ U.1)) := by
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) :
+    SheafOfModules.GradedAlgebra.IsGeneratedInDegreeOne A.algebra (op (i ⁻¹ᵁ U.val)) := by
   intro n P hP
   rw [AddSubgroup.eq_top_iff']
   -- Every representative in `I ^ (1 + n)` has its class in `P`.
@@ -119,9 +119,9 @@ which the immersion restricts to a closed immersion. No `@[stacks]` attribute is
 is not one of the assertions of Tag 0630, it is a consequence of the local presentations that
 tag asserts. -/
 theorem isGeneratedInDegreeOne_conormalAlgebra {Z X : Scheme.{u}} (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) :
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) :
     SheafOfModules.GradedAlgebra.IsGeneratedInDegreeOne
-      (conormalAlgebra i).algebra (op (i ⁻¹ᵁ U.1)) :=
+      (conormalAlgebra i).algebra (op (i ⁻¹ᵁ U.val)) :=
   (conormalAlgebra i).isGeneratedInDegreeOne U hU
 
 end Stacks.Conormal

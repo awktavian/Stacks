@@ -78,14 +78,14 @@ theorem exists_pointInfinityGraphFamilyMember_or_eq_zero (C : ChowSituation.{u})
       ∃ W : (projectiveLineProduct f).IdealSheafData,
         IsIntegral W.subscheme ∧
         (∀ ξ : genericPoints W.subscheme,
-          relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1) ∧
+          relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1) ∧
         ¬ Set.range W.subschemeι ⊆ Set.range (pointSection f t) ∧
         ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f) ∧
         ((W.support : Set (projectiveLineProduct f)) ⊆
           pullback.fst f (relativeProjectiveLine C.S ↘ C.S) ⁻¹' (V.support : Set X)) ∧
         (∀ x : X, principalDivisorPushforward C f V hV gg x =
-          (cycleAssociatedToClosedSubscheme C f (pointFiber f t W).subschemeι k).1 x -
-            (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).1 x) := by
+          (cycleAssociatedToClosedSubscheme C f (pointFiber f t W).subschemeι k).val x -
+            (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).val x) := by
   have hVint : IsIntegral V.subscheme := hV
   have : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
@@ -160,8 +160,8 @@ def pointInfinityFamilyFibreDifferenceCoefficient (C : ChowSituation.{u}) {X : S
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ) (t : Γ(C.S, ⊤))
     {J : Type u} (W : J → (projectiveLineProduct f).IdealSheafData) (x : X) : ℤ :=
   ∑ᶠ j : J,
-    ((cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).1 x -
-      (cycleAssociatedToClosedSubscheme C f (infinityFiber f (W j)).subschemeι k).1 x)
+    ((cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).val x -
+      (cycleAssociatedToClosedSubscheme C f (infinityFiber f (W j)).subschemeι k).val x)
 
 /-- **Tag 02S4 part (4) at the pair `(t, ∞)`.** A `k`-cycle rationally equivalent to zero is the
 total fibre difference, at the pair `(t, ∞)`, of a locally finite family of integral closed
@@ -181,26 +181,27 @@ theorem exists_pointInfinityFamilyFibreDifferences (C : ChowSituation.{u}) {X : 
     ∃ (J : Type u) (W : J → (projectiveLineProduct f).IdealSheafData)
       (_ : ∀ j, IsIntegral (W j).subscheme)
       (_ : ∀ j, ∀ ξ : genericPoints (W j).subscheme,
-        relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.1 = k + 1),
+        relativeDimension C.dimensionFunction (familyBase f (W j)) ξ.val = k + 1),
       (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (pointSection f t)) ∧
       (∀ j, ¬ Set.range (W j).subschemeι ⊆ Set.range (infinitySection f)) ∧
       LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f))) ∧
-      (∀ x : X, α.1 x = pointInfinityFamilyFibreDifferenceCoefficient C f k t W x) := by
+      (∀ x : X, α.val x = pointInfinityFamilyFibreDifferenceCoefficient C f k t W x) := by
   classical
   obtain ⟨J, V, hV, hdim, hLocal, g, hg⟩ := hα
   have hstep := fun j ↦
     exists_pointInfinityGraphFamilyMember_or_eq_zero C f k (V j) (hV j) (hdim j) (g j) t hbase
   set N : Set J := {j | ¬ ∀ x : X, principalDivisorPushforward C f (V j) (hV j) (g j) x = 0}
-  choose W hWint hWdim hWT hWInf hWsupp hWcoeff using fun j : N ↦ (hstep j.1).resolve_left j.2
+  choose W hWint hWdim hWT hWInf hWsupp hWcoeff using fun j : N ↦ (hstep
+      j.val).resolve_left j.property
   refine ⟨N, W, hWint, hWdim, hWT, hWInf, ?_, fun x ↦ ?_⟩
   · exact LocallyFinite.subset
       ((hLocal.preimage_continuous
         (pullback.fst f (relativeProjectiveLine C.S ↘ C.S)).continuous).comp_injective
           Subtype.val_injective) hWsupp
   · have hWc : ∀ j : N,
-        (cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).1 x -
-            (cycleAssociatedToClosedSubscheme C f (infinityFiber f (W j)).subschemeι k).1 x =
-          principalDivisorPushforward C f (V j.1) (hV j.1) (g j.1) x :=
+        (cycleAssociatedToClosedSubscheme C f (pointFiber f t (W j)).subschemeι k).val x -
+            (cycleAssociatedToClosedSubscheme C f (infinityFiber f (W j)).subschemeι k).val x =
+          principalDivisorPushforward C f (V j.val) (hV j.val) (g j.val) x :=
       fun j ↦ (hWcoeff j x).symm
     have hmem : ∀ j ∈ Function.support
         (fun j : J ↦ principalDivisorPushforward C f (V j) (hV j) (g j) x), j ∈ N :=
@@ -223,7 +224,7 @@ def pointInfinityFibreDifferences (C : ChowSituation.{u}) {X : Scheme.{u}} (p : 
   {γ | ∃ W : (projectiveLineProduct p).IdealSheafData,
     IsIntegral W.subscheme ∧
     (∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1) ∧
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1) ∧
     (¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t)) ∧
     (¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p)) ∧
     γ = cycleAssociatedToClosedSubscheme C p (pointFiber p t W).subschemeι k -
@@ -234,7 +235,7 @@ theorem sub_cycleAssociatedToPointInfinityFibres_mem_closure (C : ChowSituation.
     {X : Scheme.{u}} (p : X ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ) (t : Γ(C.S, ⊤))
     (W : (projectiveLineProduct p).IdealSheafData) (hW : IsIntegral W.subscheme)
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t))
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection p)) :
     cycleAssociatedToClosedSubscheme C p (pointFiber p t W).subschemeι k -
@@ -282,9 +283,9 @@ theorem rationalEquivalences_eq_closure_pointInfinityFibreDifferences (Kf : Type
       refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
       have hrhs : ((∑ j, γ j : CycleGroup C p k) : AlgebraicCycle X ℤ) x =
           ∑ j, ((cycleAssociatedToClosedSubscheme C p
-              (pointFiber p t (W j)).subschemeι k).1 x -
+              (pointFiber p t (W j)).subschemeι k).val x -
             (cycleAssociatedToClosedSubscheme C p
-              (infinityFiber p (W j)).subschemeι k).1 x) := by
+              (infinityFiber p (W j)).subschemeι k).val x) := by
         simp [hγdef]
       rw [hrhs, hCoeff x, pointInfinityFamilyFibreDifferenceCoefficient,
         finsum_eq_sum_of_support_subset _ (s := Finset.univ) (by intro j _; simp)]

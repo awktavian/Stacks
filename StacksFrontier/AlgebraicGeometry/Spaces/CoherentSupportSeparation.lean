@@ -62,6 +62,10 @@ The module universe is pinned to the universe of the schemes because that is whe
 * [Stacks Project, Tag 03BZ](https://stacks.math.columbia.edu/tag/03BZ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -79,15 +83,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- **The support of a section over a chart lies in the preimage of the support of the
 module.**  The support of the module is the union of the images of the supports of all its
 sections. -/
-theorem supportOfSection_subset_preimage_supportOfSheaf (F : Modules.{u, u} B S hS X.1 X.2)
-    (W : SmallEtale B S hS X.1) (s : F.val.obj (op W)) :
-    supportOfSection B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) W s ⊆
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.obj.hom ⁻¹'
-        supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) := by
+theorem supportOfSection_subset_preimage_supportOfSheaf (F : Modules.{u, u} B S hS X.obj X.property)
+    (W : SmallEtale B S hS X.obj) (s : F.val.obj (op W)) :
+    supportOfSection B S hS X.obj (moduleAddSheaf B S hS X.obj X.property F) W s ⊆
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom ⁻¹'
+        supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property F) := by
   intro y hy
   rw [Set.mem_preimage,
-    supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.1 X.2
-      (moduleAddSheaf B S hS X.1 X.2 F)]
+    supportOfSheaf_eq_iUnion_image_supportOfSection B S hS X.obj X.property
+      (moduleAddSheaf B S hS X.obj X.property F)]
   exact Set.mem_iUnion.2 ⟨W, Set.mem_iUnion.2 ⟨s, ⟨y, hy, rfl⟩⟩⟩
 
 /-! ### Sections over a chart missing one piece of the support -/
@@ -96,13 +100,13 @@ theorem supportOfSection_subset_preimage_supportOfSheaf (F : Modules.{u, u} B S 
 support of a section lies in the preimage of `Supp F = Z ∪ Z'`, and the preimage of `Z` is
 empty because the image of the chart misses `Z`. -/
 theorem mem_supportedSectionsSubmodule_of_range_subset_compl
-    (F : Modules.{u, u} B S hS X.1 X.2) (Z Z' : Set (points B S hS X.1))
-    (hF : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) = Z ∪ Z')
-    (W : SmallEtale B S hS X.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (Z Z' : Set (points B S hS X.obj))
+    (hF : supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property F) = Z ∪ Z')
+    (W : SmallEtale B S hS X.obj)
     (hW : Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) W.obj.hom) ⊆ Zᶜ)
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) W.obj.hom) ⊆ Zᶜ)
     (s : F.val.obj (op W)) :
-    s ∈ (supportedSectionsSubmodule B S hS X.1 X.2 Z' F).toSubmodule.obj (op W) := by
+    s ∈ (supportedSectionsSubmodule B S hS X.obj X.property Z' F).toSubmodule.obj (op W) := by
   rw [mem_supportedSectionsSubmodule_iff]
   intro y hy
   have hmem := supportOfSection_subset_preimage_supportOfSheaf B S hS X F W s hy
@@ -117,23 +121,23 @@ theorem mem_supportedSectionsSubmodule_of_range_subset_compl
 below a given one has no sections over that chart.**  A section of the quotient is locally the
 image of a section of the module, which lies in the submodule and therefore dies in the
 quotient; the quotient is a sheaf, so the section itself is zero. -/
-theorem subsingleton_cokernel_val_obj_of_forall_mem (F : Modules.{u, u} B S hS X.1 X.2)
-    (N : F.Submodule) (W : SmallEtale B S hS X.1)
-    (h : ∀ (W' : SmallEtale B S hS X.1), (W' ⟶ W) →
+theorem subsingleton_cokernel_val_obj_of_forall_mem (F : Modules.{u, u} B S hS X.obj X.property)
+    (N : F.Submodule) (W : SmallEtale B S hS X.obj)
+    (h : ∀ (W' : SmallEtale B S hS X.obj), (W' ⟶ W) →
       ∀ s : F.val.obj (op W'), s ∈ N.toSubmodule.obj (op W')) :
-    Subsingleton ((cokernel (C := Modules.{u, u} B S hS X.1 X.2) N.ι).val.obj (op W)) := by
-  have hzero : ∀ t : (cokernel (C := Modules.{u, u} B S hS X.1 X.2) N.ι).val.obj (op W),
+    Subsingleton ((cokernel (C := Modules.{u, u} B S hS X.obj X.property) N.ι).val.obj (op W)) := by
+  have hzero : ∀ t : (cokernel (C := Modules.{u, u} B S hS X.obj X.property) N.ι).val.obj (op W),
       t = 0 := by
     intro t
     obtain ⟨Sv, hSv, hcov⟩ :=
       Stacks.SheafOfModules.EpiMono.exists_covering_of_epi
-        (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) N.ι) t
+        (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) N.ι) t
     refine (Presheaf.IsSheaf.isSeparated
-      (cokernel (C := Modules.{u, u} B S hS X.1 X.2) N.ι).isSheaf) W Sv hSv t 0 ?_
+      (cokernel (C := Modules.{u, u} B S hS X.obj X.property) N.ι).isSheaf) W Sv hSv t 0 ?_
     intro Y f hf
     obtain ⟨s, hs⟩ := hcov f hf
-    have hz : (cokernel.π (C := Modules.{u, u} B S hS X.1 X.2) N.ι).val.app (op Y) s = 0 :=
-      (cokernel_π_app_eq_zero_iff B S hS X.1 X.2 N (op Y) s).2 (h Y f s)
+    have hz : (cokernel.π (C := Modules.{u, u} B S hS X.obj X.property) N.ι).val.app (op Y) s = 0 :=
+      (cokernel_π_app_eq_zero_iff B S hS X.obj X.property N (op Y) s).2 (h Y f s)
     rw [map_zero]
     exact hs.symm.trans hz
   exact ⟨fun a b => by rw [hzero a, hzero b]⟩
@@ -145,11 +149,12 @@ A chart carrying the unit ideal of the sheaf of ideals cutting out `Z` has image
 and so does every chart below it; over such charts every section of `F` is supported in `Z'`,
 so the quotient has no sections there. -/
 theorem supportOfSheaf_cokernel_supportedSections_subset
-    (F : Modules.{u, u} B S hS X.1 X.2) (Z Z' : Set (points B S hS X.1)) (hZ : IsClosed Z)
-    (hF : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) = Z ∪ Z') :
-    supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2
-        (cokernel (C := Modules.{u, u} B S hS X.1 X.2)
-          (supportedSectionsSubmodule B S hS X.1 X.2 Z' F).ι)) ⊆ Z := by
+    (F : Modules.{u, u} B S hS X.obj X.property) (Z Z' : Set
+        (points B S hS X.obj)) (hZ : IsClosed Z)
+    (hF : supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property F) = Z ∪ Z') :
+    supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property
+        (cokernel (C := Modules.{u, u} B S hS X.obj X.property)
+          (supportedSectionsSubmodule B S hS X.obj X.property Z' F).ι)) ⊆ Z := by
   have hI := idealZeroLocus_reducedIdealSheaf B S hS X Z hZ
   rw [← hI]
   refine supportOfSheaf_subset_idealZeroLocus_of_forall_subsingleton B S hS X _
@@ -161,8 +166,8 @@ theorem supportOfSheaf_cokernel_supportedSections_subset
   intro hcon
   obtain ⟨y, hy⟩ := hx
   exact hcon V hV
-    ⟨pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS X.1).map (g' ≫ g))) y,
-      (pointsMap_chart_hom B S hS X.1 (g' ≫ g) y).trans hy⟩
+    ⟨pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS X.obj).map (g' ≫ g))) y,
+      (pointsMap_chart_hom B S hS X.obj (g' ≫ g) y).trans hy⟩
 
 /-! ### Stacks 07UP -/
 
@@ -178,34 +183,34 @@ and its inclusion is quasi-compact, `X` being Noetherian; `𝒢'` is then cohere
 and `𝒢` by Stacks 07UC. -/
 @[stacks 07UP]
 theorem exists_shortExact_coherent_supportOfSheaf_subset
-    (hTop : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hTop X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F)
-    (Z Z' : Set (points B S hS X.1)) (hZ : IsClosed Z) (hZ' : IsClosed Z')
-    (hsupp : supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 F) = Z ∪ Z') :
-    ∃ (G' G : Modules.{u, u} B S hS X.1 X.2) (i : G' ⟶ F) (p : F ⟶ G) (w : i ≫ p = 0),
-      (ShortComplex.mk i p w).ShortExact ∧ IsCoherent B S hS X.1 X.2 G' ∧
-        IsCoherent B S hS X.1 X.2 G ∧
-        supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 G') ⊆ Z' ∧
-        supportOfSheaf B S hS X.1 (moduleAddSheaf B S hS X.1 X.2 G) ⊆ Z := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+    (hTop : B.Contains (⊤_ Scheme.{u})) (hN : IsNoetherian B S hS hTop X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property F)
+    (Z Z' : Set (points B S hS X.obj)) (hZ : IsClosed Z) (hZ' : IsClosed Z')
+    (hsupp : supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property F) = Z ∪ Z') :
+    ∃ (G' G : Modules.{u, u} B S hS X.obj X.property) (i : G' ⟶ F) (p : F ⟶ G) (w : i ≫ p = 0),
+      (ShortComplex.mk i p w).ShortExact ∧ IsCoherent B S hS X.obj X.property G' ∧
+        IsCoherent B S hS X.obj X.property G ∧
+        supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property G') ⊆ Z' ∧
+        supportOfSheaf B S hS X.obj (moduleAddSheaf B S hS X.obj X.property G) ⊆ Z := by
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
-  have hO : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X.1 Z'ᶜ) :=
-    isOpenSubspace_openSubspaceOfPoints B S hS X.2 Z'ᶜ hZ'.isOpen_compl
-  have hqc := isQuasicoherentOnSite_supportedSectionsSubmodule B S hS X.2 F
+  have hO : IsOpenSubspace B S hS (openSubspaceOfPoints B S hS X.obj Z'ᶜ) :=
+    isOpenSubspace_openSubspaceOfPoints B S hS X.property Z'ᶜ hZ'.isOpen_compl
+  have hqc := isQuasicoherentOnSite_supportedSectionsSubmodule B S hS X.property F
     hF.toIsQuasicoherentOnSite hZ' hO (range_pointsMap_ι_openSubspaceOfPoints B S hS Z'ᶜ)
-    (isQuasiCompact_ι_of_isNoetherian B S hS hTop X.2 hN hO)
-  have hG' := isCoherent_of_mono_of_isQuasicoherentOnSite B S hS X.1 X.2
-    (supportedSectionsSubmodule B S hS X.1 X.2 Z' F).ι hqc hF
-  exact ⟨(supportedSectionsSubmodule B S hS X.1 X.2 Z' F).toSheafOfModules,
-    cokernel (C := Modules.{u, u} B S hS X.1 X.2)
-      (supportedSectionsSubmodule B S hS X.1 X.2 Z' F).ι,
-    (supportedSectionsSubmodule B S hS X.1 X.2 Z' F).ι,
-    cokernel.π (C := Modules.{u, u} B S hS X.1 X.2)
-      (supportedSectionsSubmodule B S hS X.1 X.2 Z' F).ι,
+    (isQuasiCompact_ι_of_isNoetherian B S hS hTop X.property hN hO)
+  have hG' := isCoherent_of_mono_of_isQuasicoherentOnSite B S hS X.obj X.property
+    (supportedSectionsSubmodule B S hS X.obj X.property Z' F).ι hqc hF
+  exact ⟨(supportedSectionsSubmodule B S hS X.obj X.property Z' F).toSheafOfModules,
+    cokernel (C := Modules.{u, u} B S hS X.obj X.property)
+      (supportedSectionsSubmodule B S hS X.obj X.property Z' F).ι,
+    (supportedSectionsSubmodule B S hS X.obj X.property Z' F).ι,
+    cokernel.π (C := Modules.{u, u} B S hS X.obj X.property)
+      (supportedSectionsSubmodule B S hS X.obj X.property Z' F).ι,
     cokernel.condition _,
     shortExact_submoduleQuotientShortComplex B S hS X F
-      (supportedSectionsSubmodule B S hS X.1 X.2 Z' F),
-    hG', isCoherent_cokernel B S hS X.1 X.2 hG' hF _,
+      (supportedSectionsSubmodule B S hS X.obj X.property Z' F),
+    hG', isCoherent_cokernel B S hS X.obj X.property hG' hF _,
     supportOfSheaf_supportedSectionsSubmodule_subset B S hS X Z' F,
     supportOfSheaf_cokernel_supportedSections_subset B S hS X F Z Z' hZ hsupp⟩
 

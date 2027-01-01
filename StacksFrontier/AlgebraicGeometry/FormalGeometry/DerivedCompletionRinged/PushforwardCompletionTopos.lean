@@ -52,12 +52,14 @@ The adjunction is `CategoryTheory.Adjunction.restrictReflective` applied to the 
 `Stacks.Cohomology.DerivedPushforward.derivedPullbackPushforwardAdjunctionOfToposHom`: this is
 the source's chain `Hom(K, Rf_*M) = Hom(Lf^*K, M) = Hom(Lf^*_comp K, M)`.
 
-The derived-complete objects are those of the ringed site `RingedTopos.toRingedSite` presenting
-each ringed topos; its sheaf of rings is the one `Rf_*` and `Lf^*` are built over, by definition.
+The derived-complete objects are those of the ringed site presenting each ringed topos, which
+is the ringed topos itself; its sheaf of rings is the one `Rf_*` and `Lf^*` are built over, by
+definition. [Stacks, Tag 099F]'s reflector is therefore the instance
+`AlgebraicGeometry.RingedSite.isRightAdjoint_ι_isDerivedComplete` of `FiniteTypeReflector.lean`.
 
 The source asks both ideals to be of finite type. Only `ℐ'` is: Tag 099J, which is all that is
 used about `ℐ`, holds for an arbitrary sheaf of ideals. The ringed topoi are
-`AlgebraicGeometry.RingedTopos.{u, u, u}`, presented by sites small in the universe of the
+`AlgebraicGeometry.RingedSite.{u, u, u}`, presented by sites small in the universe of the
 sections of their structure sheaves, which is the generality of [Stacks, Tag 03CR] through which
 Tag 099J is proved for a morphism of ringed topoi.
 
@@ -79,48 +81,48 @@ namespace AlgebraicGeometry.RingedToposHom
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y)
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y)
   (I : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))))
   (I' : SheafOfModules.Submodule
-    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))))
+    (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
 
 section Pushforward
 
 variable (hRf : ∀ M : ObjectProperty.FullSubcategory
-      (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I'),
-    RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I
-      ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj M.1))
+      (RingedSite.IsDerivedComplete.{u, u, u, u} X I'),
+    RingedSite.IsDerivedComplete.{u, u, u, u} Y I
+      ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj M.obj))
 
 /-- `Rf_*` as a functor `D_comp(𝒪', ℐ') ⥤ D_comp(𝒪, ℐ)`, given that it carries derived-complete
 objects to derived-complete objects. -/
 def derivedCompletePushforwardOfPreserves :
-    ObjectProperty.FullSubcategory (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I') ⥤
+    ObjectProperty.FullSubcategory (RingedSite.IsDerivedComplete.{u, u, u, u} X I') ⥤
       ObjectProperty.FullSubcategory
-        (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I) :=
+        (RingedSite.IsDerivedComplete.{u, u, u, u} Y I) :=
   ObjectProperty.lift _
     (ObjectProperty.ι _ ⋙ DerivedPushforward.derivedPushforward (X := X) (Y := Y) f)
     hRf
 
 variable
-  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I')).IsRightAdjoint]
+  [(ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X I')).IsRightAdjoint]
 
 /-- `Lf^*_comp : D_comp(𝒪, ℐ) ⥤ D_comp(𝒪', ℐ')`, the derived pullback `Lf^*` of
 [Stacks, Tag 06YY] followed by the derived completion along `ℐ'`, for an `ℐ'` whose
 derived-complete objects are reflective in `D(𝒪')`. -/
 def derivedCompletePullback :
-    ObjectProperty.FullSubcategory (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I) ⥤
+    ObjectProperty.FullSubcategory (RingedSite.IsDerivedComplete.{u, u, u, u} Y I) ⥤
       ObjectProperty.FullSubcategory
-        (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I') :=
+        (RingedSite.IsDerivedComplete.{u, u, u, u} X I') :=
   ObjectProperty.ι _ ⋙ DerivedPullbackOfToposHom.derivedPullback (X := X) (Y := Y) f ⋙
-    (ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I')).leftAdjoint
+    (ObjectProperty.ι (RingedSite.IsDerivedComplete.{u, u, u, u} X I')).leftAdjoint
 
 /-- `Lf^*_comp` read in `D(𝒪')` is `Lf^*` followed by the derived completion functor
 `K ↦ K^∧` of `ReflectorCompletion.lean`, on the nose. -/
 theorem derivedCompletePullback_comp_ι :
     derivedCompletePullback f I I' ⋙ ObjectProperty.ι _ =
       ObjectProperty.ι _ ⋙ DerivedPullbackOfToposHom.derivedPullback (X := X) (Y := Y) f ⋙
-        RingedSite.derivedCompletion X.toRingedSite I' :=
+        RingedSite.derivedCompletion X I' :=
   rfl
 
 /-- `Lf^*_comp ⊣ Rf_*` on the derived-complete objects, for an `ℐ'` whose derived-complete
@@ -143,25 +145,15 @@ of the inclusion `ℐ ↪ 𝒪` followed by `f^♯` factors through `ℐ' ↪ �
 abbrev IdealCompatible : Prop :=
   ∃ φ : f.toToposHom.inverseImage.obj
         ((Sheaf.moduleSheafFunctor
-          ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))).obj I.toSheafOfModules) ⟶
+          ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).obj I.toSheafOfModules) ⟶
         (Sheaf.moduleSheafFunctor
-          ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))).obj I'.toSheafOfModules,
+          ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))).obj I'.toSheafOfModules,
       f.toToposHom.inverseImage.map
           ((Sheaf.moduleSheafFunctor
-            ((Stacks.SheafOfModules.Tensor.ringSheaf Y.toRingedSite.O))).map I.ι) ≫
+            ((Stacks.SheafOfModules.Tensor.ringSheaf Y.O))).map I.ι) ≫
         X.forgetRing.map f.fSharpInverseImage =
           φ ≫ (Sheaf.moduleSheafFunctor
-            ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))).map I'.ι
-
-
-/-- [Stacks, Tag 099F] for the ringed site presenting a ringed topos: for `ℐ'` of finite type the
-inclusion `D_comp(𝒪', ℐ') ⥤ D(𝒪')` has a left adjoint. This is
-`AlgebraicGeometry.RingedSite.isRightAdjoint_ι_isDerivedComplete` at `X.toRingedSite`, restated
-because instance search does not find that instance at a ringed site of this form. -/
-instance isRightAdjoint_ι_isDerivedComplete_toRingedSite [I'.toSheafOfModules.IsFiniteType] :
-    (ObjectProperty.ι
-      (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I')).IsRightAdjoint :=
-  RingedSite.isRightAdjoint_ι_isDerivedComplete X.toRingedSite I'
+            ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))).map I'.ι
 
 /-- **[Stacks, Tag 099K], first statement.** Let `f : (Sh(𝒟), 𝒪') ⟶ (Sh(𝒞), 𝒪)` be a morphism
 of ringed topoi and let `ℐ ⊆ 𝒪`, `ℐ' ⊆ 𝒪'` be sheaves of ideals such that `f^♯` sends `f^{-1}ℐ`
@@ -175,9 +167,9 @@ read in the variables of Tag 099K, as the source's proof says. -/
   finite-type hypotheses on `ℐ` and `ℐ'` are not needed"]
 theorem isDerivedComplete_derivedPushforward (hI : IdealCompatible f I I')
     (K : DerivedCategory
-      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSite.O))))
-    (hK : RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I' K) :
-    RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I
+      (SheafOfModules.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
+    (hK : RingedSite.IsDerivedComplete.{u, u, u, u} X I' K) :
+    RingedSite.IsDerivedComplete.{u, u, u, u} Y I
       ((DerivedPushforward.derivedPushforward (X := X) (Y := Y) f).obj K) :=
   derivedPushforward_isDerivedComplete f I I' hI K hK
 
@@ -186,11 +178,11 @@ statement of [Stacks, Tag 099K], `isDerivedComplete_derivedPushforward`, read as
 the right adjoint of `derivedCompletePullbackPushforwardAdjunction`. -/
 def derivedCompletePushforward
     (hI : IdealCompatible f I I') :
-    ObjectProperty.FullSubcategory (RingedSite.IsDerivedComplete.{u, u, u, u} X.toRingedSite I') ⥤
+    ObjectProperty.FullSubcategory (RingedSite.IsDerivedComplete.{u, u, u, u} X I') ⥤
       ObjectProperty.FullSubcategory
-        (RingedSite.IsDerivedComplete.{u, u, u, u} Y.toRingedSite I) :=
+        (RingedSite.IsDerivedComplete.{u, u, u, u} Y I) :=
   derivedCompletePushforwardOfPreserves f I I'
-    (fun M ↦ isDerivedComplete_derivedPushforward f I I' hI M.1 M.2)
+    (fun M ↦ isDerivedComplete_derivedPushforward f I I' hI M.obj M.property)
 
 /-- **[Stacks, Tag 099K], second statement.** Let `f : (Sh(𝒟), 𝒪') ⟶ (Sh(𝒞), 𝒪)` be a
 morphism of ringed topoi and let `ℐ ⊆ 𝒪`, `ℐ' ⊆ 𝒪'` be sheaves of ideals such that `f^♯` sends

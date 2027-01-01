@@ -80,7 +80,11 @@ is an isomorphism; the universe lift of the sections is undone by
 `SheafOfModules.uliftForPresentationSelfIso`, the module universe being the universe of the
 schemes.  That is
 `AlgebraicGeometry.Space.restrictToChartSchemeIsoPushforward`, and it holds at any étale chart
-whose index functor is continuous.
+whose index functor is continuous.  The sheafification functor and adjunction there are written
+with their module universe, `.{u}`, which their explicit argument does not determine: left to
+unification, it is elaborated as `max u u`, the sheafification instances are found at that
+spelling, and the elaborator meets the definition of `AlgebraicGeometry.Space.restrictToChartScheme`
+by unfolding both sides rather than by comparing arguments.
 
 **Continuity of the index functor at the identity chart** comes from the identification of
 `AlgebraicGeometry.Space.openChartFunctor` with
@@ -194,10 +198,10 @@ schemes, and the restricted presheaf is already a sheaf, so the sheafification i
 def restrictToChartSchemeIsoPushforward (N : Modules.{u, u} B S hS F hF) :
     restrictToChartScheme B S hS F hF N A ≅
       (SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS hF A)).obj N :=
-  (PresheafOfModules.sheafification (𝟙 (chartScheme A).ringCatSheaf.obj)).mapIso
+  (PresheafOfModules.sheafification.{u} (𝟙 (chartScheme A).ringCatSheaf.obj)).mapIso
       ((PresheafOfModules.pushforward (chartSchemeRestrictionRingHom B S hS F A)).mapIso
         ((SheafOfModules.forget _).mapIso (SheafOfModules.uliftForPresentationSelfIso N))) ≪≫
-    (asIso (PresheafOfModules.sheafificationAdjunction
+    (asIso (PresheafOfModules.sheafificationAdjunction.{u}
       (𝟙 (chartScheme A).ringCatSheaf.obj)).counit).app
       ((SheafOfModules.pushforward.{u} (chartSchemeRestrictionSheafHom B S hS hF A)).obj N)
 
@@ -229,7 +233,7 @@ because the inclusion is faithful. -/
 theorem selfOpensFunctor_obj (O : (chartScheme (idEtaleChart B S hS U)).Opens) :
     (selfOpensFunctor B S hS U).obj O =
       (openChartFunctor B S hS (yoneda.obj U) (idEtaleChart B S hS U)).obj O :=
-  Stacks.CategoryTheory.fullSubcategory_eq_of_obj_eq
+  CategoryTheory.ObjectProperty.FullSubcategory.ext
     (congrArg (fun g => CostructuredArrow.mk
         (yoneda.map (Over.homMk (V := U) (U := Over.mk (g ≫ U.hom)) g (w := rfl)) ≫
           𝟙 (yoneda.obj U)))
@@ -608,10 +612,10 @@ The inverse image of an invertible module along a morphism of ringed topoi is in
 Stacks 0B8P, and an invertible module on the small étale site of an algebraic space is
 quasi-coherent. -/
 theorem isQuasicoherentOnSite_modulePullback_of_isInvertible
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.1 Y.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (L : Modules.{u, u} B S hS Y.obj Y.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS Y.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O)).property L) :
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O)).property L) :
     ((modulePullback B S hS f).obj L).IsQuasicoherentOnSite :=
   isQuasicoherentOnSite_of_isInvertible B S hS X _
     ((Stacks.SheafOfModules.isInvertible_pullbackModules_obj
@@ -631,10 +635,11 @@ pulling back along `p` and then along `r`, by
 quasi-coherent because `L` is invertible, and for a quasi-coherent module the restriction
 commutes with base change. -/
 theorem nonempty_baseChangeModule_baseChange_of_isInvertible
-    {X : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS X.1 X.2)
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property L)
-    (U U' : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) (r : U' ⟶ U) :
+    {X : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS X.obj X.property)
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L)
+    (U U' : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) (r : U' ⟶ U) :
     Nonempty (baseChangeModule B S hS L U' (yoneda.map r ≫ p) ≅
       pullbackModule ((BigFppfOver.toScheme B S hS).map r)
         (baseChangeModule B S hS L U p)) := by

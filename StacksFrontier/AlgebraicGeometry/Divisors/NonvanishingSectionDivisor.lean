@@ -42,12 +42,12 @@ its zero scheme `D` is an effective Cartier divisor and `𝒪_X(D) ≅ 𝓛`
 ([Stacks, Tag 02OR] (4) and [Stacks, Tag 01X0]). -/
 @[sga "6 XIII 7.1.2" "(ii)⇒(i)"]
 theorem exists_isEffectiveCartierDivisor_iso_of_mem_nonvanishingLocus (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (s : Γ(L, ⊤)) {x : X}
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (s : Γ(L, ⊤)) {x : X}
     (hx : x ∈ Stacks.Ample.nonvanishingLocus L s) :
     ∃ D : X.IdealSheafData, Stacks.Divisors.IsEffectiveCartierDivisor D ∧
       Nonempty (Stacks.Divisors.invertibleSheaf' D ≅ L) := by
   have : SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L :=
-    ‹SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L›
+    ‹SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L›
   have hs : s ≠ 0 := by
     rintro rfl
     rw [Stacks.Ample.nonvanishingLocus_zero] at hx

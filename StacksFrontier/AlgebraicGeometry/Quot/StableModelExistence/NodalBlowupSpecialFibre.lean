@@ -124,11 +124,11 @@ a uniformizer.** -/
 theorem exists_eq_chartHom_mul {W : X.Opens} (s : Γ(X, W))
     (hs : (pullback.fst q (closedPoint R)).app W s = 0) :
     ∃ b : Γ(X, W), s = (Stacks.Models.chartHom q W).hom π * b := by
-  have hloc : ∀ V : X.affineOpens, ∀ hVW : V.1 ≤ W, ∃ b : Γ(X, V.1),
-      X.presheaf.map (homOfLE hVW).op s = (Stacks.Models.chartHom q V.1).hom π * b := by
+  have hloc : ∀ V : X.affineOpens, ∀ hVW : V.val ≤ W, ∃ b : Γ(X, V.val),
+      X.presheaf.map (homOfLE hVW).op s = (Stacks.Models.chartHom q V.val).hom π * b := by
     intro V hVW
     have hker : X.presheaf.map (homOfLE hVW).op s ∈
-        RingHom.ker ((pullback.fst q (closedPoint R)).app V.1).hom := by
+        RingHom.ker ((pullback.fst q (closedPoint R)).app V.val).hom := by
       rw [RingHom.mem_ker]
       refine (congrArg (fun φ => φ.hom s)
         ((pullback.fst q (closedPoint R)).naturality (homOfLE hVW).op)).trans ?_
@@ -138,16 +138,16 @@ theorem exists_eq_chartHom_mul {W : X.Opens} (s : Γ(X, W))
     rw [← Scheme.Hom.ker_apply] at hker
     have hker' : X.presheaf.map (homOfLE hVW).op s ∈ (pullback.fst q (Spec.map
         (CommRingCat.ofHom (algebraMap R (IsLocalRing.ResidueField R))))).ker.ideal
-          ⟨V.1, V.2⟩ := hker
+          ⟨V.val, V.property⟩ := hker
     rw [Stacks.Models.specialFiberIdeal_ideal_eq_span
-      (AlgEquiv.refl : IsLocalRing.ResidueField R ≃ₐ[R] IsLocalRing.ResidueField R) q hπ V.1
-      V.2] at hker'
+      (AlgEquiv.refl : IsLocalRing.ResidueField R ≃ₐ[R] IsLocalRing.ResidueField R) q hπ V.val
+      V.property] at hker'
     obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hker'
     exact ⟨a, by rw [← ha, mul_comm]⟩
   choose b hb using hloc
-  let ι := {V : X.affineOpens // V.1 ≤ W}
-  let U : ι → X.Opens := fun i => i.1.1
-  let sf : ∀ i : ι, Γ(X, U i) := fun i => b i.1 i.2
+  let ι := {V : X.affineOpens // V.val ≤ W}
+  let U : ι → X.Opens := fun i => i.val.val
+  let sf : ∀ i : ι, Γ(X, U i) := fun i => b i.val i.property
   have hcover : W ≤ iSup U := by
     intro x hx
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
@@ -155,12 +155,13 @@ theorem exists_eq_chartHom_mul {W : X.Opens} (s : Γ(X, W))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
   have hrestr : ∀ (i : ι) {V' : X.Opens} (h : V' ≤ U i),
       (Stacks.Models.chartHom q V').hom π * X.presheaf.map (homOfLE h).op (sf i) =
-        X.presheaf.map (homOfLE (h.trans i.2)).op s := by
+        X.presheaf.map (homOfLE (h.trans i.property)).op s := by
     intro i V' h
     rw [← map_chartHom_apply q h, ← map_mul]
-    change X.presheaf.map (homOfLE h).op ((Stacks.Models.chartHom q (U i)).hom π * b i.1 i.2) = _
-    rw [← hb i.1 i.2, Stacks.Blowup.presheaf_map_map]
-  have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.1 U sf := by
+    change X.presheaf.map (homOfLE h).op ((Stacks.Models.chartHom q (U i)).hom π *
+        b i.val i.property) = _
+    rw [← hb i.val i.property, Stacks.Blowup.presheaf_map_map]
+  have hcompat : TopCat.Presheaf.IsCompatible X.sheaf.obj U sf := by
     intro i j
     have key : X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U j ≤ U i)).op (sf i) =
         X.presheaf.map (homOfLE (inf_le_right : U i ⊓ U j ≤ U j)).op (sf j) := by
@@ -168,15 +169,15 @@ theorem exists_eq_chartHom_mul {W : X.Opens} (s : Γ(X, W))
       rw [mul_sub, sub_eq_zero]
       exact (hrestr i inf_le_left).trans (hrestr j inf_le_right).symm
     exact key
-  obtain ⟨g, hg, -⟩ := X.sheaf.existsUnique_gluing' U W (fun i => homOfLE i.2) hcover sf
+  obtain ⟨g, hg, -⟩ := X.sheaf.existsUnique_gluing' U W (fun i => homOfLE i.property) hcover sf
     hcompat
   let g' : Γ(X, W) := g
-  have hg' : ∀ i : ι, X.presheaf.map (homOfLE i.2).op g' = sf i := hg
-  refine ⟨g', X.sheaf.eq_of_locally_eq' U W (fun i => homOfLE i.2) hcover s
+  have hg' : ∀ i : ι, X.presheaf.map (homOfLE i.property).op g' = sf i := hg
+  refine ⟨g', X.sheaf.eq_of_locally_eq' U W (fun i => homOfLE i.property) hcover s
     ((Stacks.Models.chartHom q W).hom π * g') fun i => ?_⟩
-  change X.presheaf.map (homOfLE i.2).op s =
-    X.presheaf.map (homOfLE i.2).op ((Stacks.Models.chartHom q W).hom π * g')
-  rw [map_mul, map_chartHom_apply, hg' i, hb i.1 i.2]
+  change X.presheaf.map (homOfLE i.property).op s =
+    X.presheaf.map (homOfLE i.property).op ((Stacks.Models.chartHom q W).hom π * g')
+  rw [map_mul, map_chartHom_apply, hg' i, hb i.val i.property]
 
 /-- A uniformizer vanishes on the special fibre of any scheme over `Spec R`. -/
 theorem chartHom_comp_app_pullbackFst_closedPoint {Y : Scheme.{u}} (pY : Y ⟶ Spec (.of R))
@@ -236,8 +237,9 @@ theorem mono_unitToPushforwardUnit_specialMap {Y : Scheme.{u}} (pY : Y ⟶ Spec 
   have := isClosedImmersion_closedPoint (R := R)
   set j := pullback.fst pY (closedPoint R)
   refine SheafOfModules.mono_of_injective_app_of_cover _ fun W => ?_
-  refine ⟨{U : Y.affineOpens // j ⁻¹ᵁ U.1 ≤ W}, fun i => j ⁻¹ᵁ i.1.1, fun i => homOfLE i.2,
-    ?_, fun i => injective_app_specialMap q hπ pY c hc hO i.1.1 i.1.2⟩
+  refine ⟨{U : Y.affineOpens // j ⁻¹ᵁ U.val ≤ W}, fun i => j ⁻¹ᵁ i.val.val,
+      fun i => homOfLE i.property,
+    ?_, fun i => injective_app_specialMap q hπ pY c hc hO i.val.val i.val.property⟩
   intro x hx
   obtain ⟨W', hW', hWW'⟩ := (j.isEmbedding.isInducing.isOpen_iff).mp W.isOpen
   have hjx : j x ∈ W' := show x ∈ j ⁻¹' W' by rwa [hWW']
@@ -246,8 +248,8 @@ theorem mono_unitToPushforwardUnit_specialMap {Y : Scheme.{u}} (pY : Y ⟶ Spec 
   have hle : j ⁻¹ᵁ U ≤ W := fun z hz ↦ by
     have : z ∈ j ⁻¹' W' := hUW' hz
     rwa [hWW'] at this
-  exact ⟨j ⁻¹ᵁ U, homOfLE hle, Sieve.ofArrows_mk (I := {U : Y.affineOpens // j ⁻¹ᵁ U.1 ≤ W})
-    (fun i => j ⁻¹ᵁ i.1.1) (fun i => homOfLE i.2) ⟨⟨U, hU⟩, hle⟩, hxU⟩
+  exact ⟨j ⁻¹ᵁ U, homOfLE hle, Sieve.ofArrows_mk (I := {U : Y.affineOpens // j ⁻¹ᵁ U.val ≤ W})
+    (fun i => j ⁻¹ᵁ i.val.val) (fun i => homOfLE i.property) ⟨⟨U, hU⟩, hle⟩, hxU⟩
 
 end Injectivity
 
@@ -330,7 +332,7 @@ theorem isStructurallyAcyclic_specialMap_of_flat {X Y : Scheme.{u}} (q : X ⟶ S
     have hsq : IsPullback ((cs ⁻¹ᵁ W).ι ≫ pullback.fst q (closedPoint R)) (cs ∣_ W) c
         (W.ι ≫ j) :=
       (isPullback_morphismRestrict cs W).flip.paste_horiz sq
-    have hz := huniv hsq (by rintro _ ⟨w, rfl⟩; exact w.2)
+    have hz := huniv hsq (by rintro _ ⟨w, rfl⟩; exact w.property)
     open Stacks.AlgebraicGeometry.SchemeHigherDirectImage in
     exact isZero_stalk_of_isZero_rightDerivedPlus_restrict
       cs W y hyV _ (p := 1) zero_le_one (IsZero.of_iso hz (Functor.mapIso _

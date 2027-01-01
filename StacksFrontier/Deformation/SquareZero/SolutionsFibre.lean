@@ -86,8 +86,8 @@ public theorem mem_ker_baseReduction {x : thickenedBase S} :
 
 /-- The kernel of `baseReduction` is additively the ideal `I`. -/
 public def kernelAddEquiv : (RingHom.ker (baseReduction S).toRingHom) ≃+ S.I where
-  toFun x := ⟨x.1.down, (mem_ker_baseReduction S).1 x.2⟩
-  invFun i := ⟨ULift.up i.1, (mem_ker_baseReduction S).2 i.2⟩
+  toFun x := ⟨x.val.down, (mem_ker_baseReduction S).1 x.property⟩
+  invFun i := ⟨ULift.up i.val, (mem_ker_baseReduction S).2 i.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl
@@ -109,7 +109,7 @@ public def baseExtension :
         have h : r.down * s.down ∈ S.I ^ 2 := pow_two S.I ▸
           Ideal.mul_mem_mul ((mem_ker_baseReduction S).1 hr) ((mem_ker_baseReduction S).1 hs)
         rw [S.sq_zero] at h
-        exact Ideal.mem_bot.2 (ULift.ext _ _ (by simpa using h))
+        exact Ideal.mem_bot.2 (ULift.ext (by simpa using h))
       toB_smul_kernel := by
         intro b' x
         apply (kernelAddEquiv S).injective
@@ -121,7 +121,7 @@ public def baseExtension :
         exact S.algebraMap_smul_I b'.down (kernelAddEquiv S x)
       kernelEquiv := ((kernelAddEquiv S).linearEquiv S.A).symm
       map_I i := by
-        obtain rfl : i = 0 := Subtype.ext i.2
+        obtain rfl : i = 0 := Subtype.ext i.property
         simp only [map_zero, Submodule.coe_zero] }
 
 /-- The canonical class `ξ ∈ Ext¹_A(NL_{A/A'}, I)` of the square-zero thickening `A'`: the
@@ -137,7 +137,7 @@ comparing the split extension `A ⋉ I` with `A'`. -/
 public theorem baseExtClass_eq_obstructionClass :
     baseExtClass S =
       (obstructionClass (comparisonDiagram (splitAlgebraExtension S.A' S.A S.I)
-        (baseExtension S))).1 := by
+        (baseExtension S))).val := by
   have h := squareZeroAlgebraExtensionClassesEquivExtOne_sub S.A' S.A S.I
     (splitAlgebraExtension S.A' S.A S.I) (baseExtension S)
   rwa [squareZeroAlgebraExtensionClassesEquivExtOne_split_eq_zero, sub_zero] at h
@@ -177,7 +177,7 @@ public def forgetMapOnIdeal (P : S.CompatibleExtension.{max u₃ u₄}) :
       toB_smul_kernel := P.toB_smul_kernel
       kernelEquiv := P.kernelEquiv
       map_I i := by
-        obtain rfl : i = 0 := Subtype.ext i.2
+        obtain rfl : i = 0 := Subtype.ext i.property
         simp only [map_zero, Submodule.coe_zero] }
 
 /-- The class in `Ext¹_B(NL_{B/A'}, N)` of the square-zero extension of the `A'`-algebra `B`
@@ -212,7 +212,7 @@ public theorem towerMap_eq_iff_mapOnIdeal
     rfl
   · refine fun hmap ↦ ⟨thickenedBaseHom S Y.B', fun z ↦ ?_, fun i ↦ ?_⟩
     · exact (Y.toB.commutes z.down).trans (IsScalarTower.algebraMap_apply S.A' S.A S.B z.down)
-    · exact ((hmap i).trans (thickenedBaseHom_apply S Y.B' (ULift.up i.1)).symm).symm
+    · exact ((hmap i).trans (thickenedBaseHom_apply S Y.B' (ULift.up i.val)).symm).symm
 
 /-- A square-zero extension of the `A'`-algebra `B` by `N` whose structure map `A' → B'`
 induces the prescribed map `c` on ideals is a solution of the extension problem. -/
@@ -294,7 +294,7 @@ public def solutionClassMap :
 extension. -/
 public lemma solutionClassMap_mk (P : S.CompatibleExtension.{max u₃ u₄}) :
     (solutionClassMap S (Quotient.mk
-      (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid S) P)).1
+      (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid S) P)).val
       = solutionExtClass S P := rfl
 
 /-- Two solutions whose underlying extensions have the same class are isomorphic. -/
@@ -346,7 +346,7 @@ public def solutionsEquivFibre :
 @[stacks 0GPX "the bijection sends a solution to the class of its underlying extension"]
 public lemma solutionsEquivFibre_apply (P : S.CompatibleExtension.{max u₃ u₄}) :
     (solutionsEquivFibre S (Quotient.mk
-      (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid S) P)).1
+      (SquareZeroExtensionProblem.CompatibleExtension.isomorphicSetoid S) P)).val
       = solutionExtClass S P := rfl
 
 end Stacks.Deformation

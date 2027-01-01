@@ -150,14 +150,13 @@ theorem range_eval_eq_annihilator_quotient_span [Module.Invertible B ω] (τ : �
     have hmem : ∀ t : Module.Dual B ω ⊗[B] ω,
         b * contractLeft B ω t ∈ LinearMap.range ev := by
       intro t
-      induction t using TensorProduct.induction_on with
-      | zero => simp
+      induction t using TensorProduct.inductionOn with
       | tmul ψ z =>
         obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.mp (hspan z)
         refine ⟨a • ψ, ?_⟩
         have hψ := congrArg (fun y : ω ↦ ψ y) ha
         simp only [map_smul, smul_eq_mul] at hψ
-        show a * ψ τ = b * contractLeft B ω (ψ ⊗ₜ[B] z)
+        change a * ψ τ = b * contractLeft B ω (ψ ⊗ₜ[B] z)
         simpa using hψ
       | add s t hs ht =>
         simpa [mul_add] using Submodule.add_mem (LinearMap.range ev) hs ht
@@ -252,18 +251,19 @@ structure RelativeTraceSection (ω : RelativeDualizingModuleData f) where
   sect : Γ(ω.sheaf, ⊤)
   /-- On every affine chart the section becomes the algebraic trace element. -/
   isTraceElement_localEquiv :
-    ∀ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.1 ≤ f ⁻¹ᵁ U.1),
-      letI : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-      letI : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-      letI : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-      letI : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-        RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-      letI : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-        RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
-      letI := moduleOfLE ω.sheaf (show V.1 ≤ ⊤ from le_top)
-      ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.1) Γ(Y, V.1),
+    ∀ (U : X.affineOpens) (V : Y.affineOpens) (hVU : V.val ≤ f ⁻¹ᵁ U.val),
+      letI : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+      letI : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+      letI : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+      letI : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+        RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+      letI : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+        RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+            V.property hVU)
+      letI := moduleOfLE ω.sheaf (show V.val ≤ ⊤ from le_top)
+      ∀ F : FiniteOpenFactorization.{u, u, u} Γ(X, U.val) Γ(Y, V.val),
         IsTraceElement.{u, u, u, u, u, u} F
-          (ω.localEquiv U V hVU F (restrictₗ ω.sheaf (show V.1 ≤ ⊤ from le_top) sect))
+          (ω.localEquiv U V hVU F (restrictₗ ω.sheaf (show V.val ≤ ⊤ from le_top) sect))
 
 /-- **The trace element of a relative dualizing module datum**, [Stacks, Tag 0BVJ]: the global
 section `Stacks.Discriminant.relativeTraceSection ω`, which restricts on every affine chart to
@@ -272,13 +272,14 @@ def RelativeTraceSection.canonical (ω : RelativeDualizingModuleData f) :
     RelativeTraceSection ω where
   sect := relativeTraceSection ω
   isTraceElement_localEquiv U V hVU F := by
-    let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-    let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-    let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-    let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+    let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+    let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+    let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+    let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+      RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+          V.property hVU)
     exact (isTraceElement_iff_eq_traceCandidate F _).mpr
       (localEquiv_relativeTraceSection ω U V hVU F)
 
@@ -288,13 +289,14 @@ theorem RelativeTraceSection.sect_eq (ω : RelativeDualizingModuleData f)
     (τ : RelativeTraceSection ω) : τ.sect = relativeTraceSection ω := by
   obtain ⟨σ, -, hσ⟩ := existsUnique_relativeTraceSection ω
   refine (hσ τ.sect fun U V hVU F => ?_).trans (hσ _ (localEquiv_relativeTraceSection ω)).symm
-  let : Algebra Γ(X, U.1) Γ(Y, V.1) := (f.appLE U V hVU).hom.toAlgebra
-  let : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-  let : IsNoetherianRing Γ(Y, V.1) := IsLocallyNoetherian.component_noetherian V
-  let : Module.Flat Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 V.2 hVU)
-  let : Algebra.QuasiFinite Γ(X, U.1) Γ(Y, V.1) :=
-    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.2 V.2 hVU)
+  let : Algebra Γ(X, U.val) Γ(Y, V.val) := (f.appLE U V hVU).hom.toAlgebra
+  let : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+  let : IsNoetherianRing Γ(Y, V.val) := IsLocallyNoetherian.component_noetherian V
+  let : Module.Flat Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property V.property hVU)
+  let : Algebra.QuasiFinite Γ(X, U.val) Γ(Y, V.val) :=
+    RingHom.quasiFinite_algebraMap.mp (LocallyQuasiFinite.quasiFinite_appLE U.property
+        V.property hVU)
   exact (isTraceElement_iff_eq_traceCandidate F _).mp (τ.isTraceElement_localEquiv U V hVU F)
 
 /-- A relative dualizing module datum has exactly one trace element. -/

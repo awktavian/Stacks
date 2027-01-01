@@ -37,7 +37,7 @@ open Stacks.Divisors
 /-- **Two invertible quotients of an invertible module are equivalent**: both quotient maps are
 surjections between invertible modules, hence isomorphisms. -/
 theorem invertibleQuotient_isEquivalent_of_isInvertible {T : Scheme.{u}} {M : T.Modules}
-    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 M)
+    (hM : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property M)
     (Q R : InvertibleQuotient T M) : Q.IsEquivalent R := by
   have := Q.epi
   have := R.epi
@@ -49,12 +49,12 @@ theorem invertibleQuotient_isEquivalent_of_isInvertible {T : Scheme.{u}} {M : T.
 isomorphism, with inverse the section classified by the invertible quotient `𝟙 : F ⟶ F`. -/
 theorem isIso_projectiveBundleToBase_of_isInvertible {X : Scheme.{u}} (F : X.Modules)
     [F.IsQuasicoherent]
-    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 F) :
+    (hF : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property F) :
     IsIso (projectiveBundleToBase X F) := by
   obtain ⟨s, hs⟩ := (tautologicalDatum F).classifyingMorphismOver F
     ((Scheme.Modules.pullbackId X).app F).symm ⟨F, hF, 𝟙 F, inferInstance⟩
   have hπ : AlgebraicGeometry.SheafOfModules.IsInvertible (projectiveBundle X F).presheaf
-      (projectiveBundle X F).ringCatSheaf.2
+      (projectiveBundle X F).ringCatSheaf.property
       ((Scheme.Modules.pullback (projectiveBundleToBase X F)).obj F) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
       (@Stacks.Modules.isInvertible_pullback _ _ (projectiveBundleToBase X F) F

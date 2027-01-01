@@ -214,7 +214,7 @@ public theorem isIso_fromNormalization_of_isNormal (f : X ⟶ S) [IsProper f] [I
     obtain ⟨w⟩ := hne
     exact ⟨_, (genericPoints.ofComponent (⟨irreducibleComponent w,
       irreducibleComponent_mem_irreducibleComponents w⟩ :
-        irreducibleComponents f.normalization)).2⟩
+        irreducibleComponents f.normalization)).property⟩
   have hsingle : genericPoints f.normalization = {z₀} := hgpsub.eq_singleton_of_mem hz₀
   -- so `S'` is irreducible, and being reduced it is integral
   have : IrreducibleSpace f.normalization := by

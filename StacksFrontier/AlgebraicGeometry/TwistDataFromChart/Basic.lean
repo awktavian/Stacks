@@ -55,9 +55,7 @@ namespace Stacks.AlgebraicGeometry.TwistDataFromChart
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
   {algebra : SchemeGradedAlgebra (relativeProj A).scheme}
@@ -89,7 +87,7 @@ variable {R : Type u} {σ : Type u} [CommRing R] [SetLike σ R] [AddSubgroupClas
 values. -/
 public theorem eqRec_val {k l : ℤ} (e : k = l) {V : (AlgebraicGeometry.Proj 𝒜).Opens}
     (s : (twistingSheaf 𝒜 k).val.obj (op V)) :
-    (e ▸ s : (twistingSheaf 𝒜 l).val.obj (op V)).1 = s.1 := by
+    (e ▸ s : (twistingSheaf 𝒜 l).val.obj (op V)).val = s.val := by
   subst e
   rfl
 
@@ -118,8 +116,8 @@ is the homogeneous section attached to `a * b`, transported along `Int.natCast_a
 public theorem absoluteTwistProduct_degreeSection (n m : ℕ) (a : 𝒜 n) (b : 𝒜 m) :
     absoluteTwistProduct 𝒜 (n : ℤ) (m : ℤ) ⊤ (degreeSection 𝒜 n a) (degreeSection 𝒜 m b) =
       Int.natCast_add n m ▸ degreeSection 𝒜 (n + m)
-        ⟨(a : R) * (b : R), SetLike.mul_mem_graded a.2 b.2⟩ := by
-  set c : 𝒜 (n + m) := ⟨(a : R) * (b : R), SetLike.mul_mem_graded a.2 b.2⟩
+        ⟨(a : R) * (b : R), SetLike.mul_mem_graded a.property b.property⟩ := by
+  set c : 𝒜 (n + m) := ⟨(a : R) * (b : R), SetLike.mul_mem_graded a.property b.property⟩
   refine Subtype.ext (funext fun x => ?_)
   refine Eq.trans (TwistRigidity.absoluteTwistProduct_apply 𝒜 (n : ℤ) (m : ℤ) ⊤ _ _ x) ?_
   refine Eq.trans (congrArg₂ (· * ·) (degreeSection_apply 𝒜 n a x)
@@ -236,18 +234,18 @@ public theorem mul_comm_of_isGradedChartIso {D : ChartData A algebra} (hD : IsGr
     HEq ((algebra.mul i j).app V a b) ((algebra.mul j i).app V b a) := by
   refine heq_of_eqRec_eq (add_comm i j) ?_
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (algebra.piece (j + i)).isSheaf
-    (fun m : S.affineOpens => V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens))
+    (fun m : S.affineOpens => V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens))
     (fun _ => inf_le_left)
     (TopCat.Sheaf.le_iSup_inf
       (RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)) V.unop) fun m => ?_
-  have hle : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens) ≤ V.unop := inf_le_left
+  have hle : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens) ≤ V.unop := inf_le_left
   refine Eq.trans (piece_resLE_eqRec (add_comm i j) hle _) ?_
   refine Eq.trans (congrArg (fun z => (add_comm i j ▸ z :
       (algebra.piece (j + i)).val.obj
-        (op (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens)))))
+        (op (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens)))))
     ((algebra.mul i j).naturality (homOfLE hle).op a b)) ?_
-  refine Eq.trans (mul_comm_of_le hD (m.1 : S.Opens) m.2 i j
-    (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens)) inf_le_right _ _) ?_
+  refine Eq.trans (mul_comm_of_le hD (m.val : S.Opens) m.property i j
+    (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens)) inf_le_right _ _) ?_
   exact ((algebra.mul j i).naturality (homOfLE hle).op b a).symm
 
 /-! ### The reduced constructor -/

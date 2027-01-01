@@ -79,7 +79,7 @@ private theorem exists_small_cofinal_set_mem {I : Type v} [Preorder I] [FinallyS
 private theorem isDirected_of_cofinal {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)]
     {s : Set I} (hs : ∀ x : I, ∃ y ∈ s, x ≤ y) : IsDirected {x : I // x ∈ s} (· ≤ ·) := by
   refine ⟨fun a b => ?_⟩
-  obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.1 b.1
+  obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.val b.val
   obtain ⟨l, hl, hkl⟩ := hs k
   exact ⟨⟨l, hl⟩, hak.trans hkl, hbk.trans hkl⟩
 
@@ -168,7 +168,7 @@ public theorem exists_morphism_after_baseChange_of_finallySmall
       (c.whisker (subtypeInclusion s).op)
       hlim ⟨i, hi⟩ Xᵢ Yᵢ
       hXqc hXqs hYqc hYqs hX hY f
-  exact ⟨j₀.1, hij₀, g₀, α₀, β₀, hα₀, hβ₀, heq₀⟩
+  exact ⟨j₀.val, hij₀, g₀, α₀, β₀, hα₀, hβ₀, heq₀⟩
 
 /-! ### Faithfulness -/
 
@@ -206,6 +206,6 @@ public theorem eventually_eq_of_baseChange_eq_of_finallySmall
       (c.whisker (subtypeInclusion s).op)
       hlim ⟨i, hi⟩ Xᵢ Yᵢ
       hXqc hXqs hYqc hYqs hX hY f g hfg
-  exact ⟨j₀.1, hij₀, hres⟩
+  exact ⟨j₀.val, hij₀, hres⟩
 
 end AlgebraicGeometry.LimitDescent

@@ -130,15 +130,15 @@ public theorem isFinitePresentation_twist_of_charts (D : TwistData A) (t : ℤ)
   let p := (relativeProj A).toBase
   let F : (relativeProj A).scheme.Modules := D.algebra.piece t
   let _ : F.IsQuasicoherent := D.isQuasicoherent t
-  let chart (V : S.affineOpens) := (relativeProj A).chart (V : S.Opens) V.2
+  let chart (V : S.affineOpens) := (relativeProj A).chart (V : S.Opens) V.property
   let _ (V : S.affineOpens) : IsOpenImmersion (chart V) :=
-    D.chartData.chart_isOpenImmersion (V : S.Opens) V.2
+    D.chartData.chart_isOpenImmersion (V : S.Opens) V.property
   let std (V : S.affineOpens) (c : Σ m : ℕ+, A.grading (V : S.Opens) (m : ℕ)) :
       (AlgebraicGeometry.Proj (A.grading (V : S.Opens))).Opens :=
     Proj.basicOpen (A.grading (V : S.Opens)) (c.2 : A.sectionRing (V : S.Opens))
   have hstd (V : S.affineOpens) (c : Σ m : ℕ+, A.grading (V : S.Opens) (m : ℕ)) :
       IsAffineOpen (std V c) :=
-    Proj.isAffineOpen_basicOpen (A.grading (V : S.Opens)) _ c.2.2 c.1.2
+    Proj.isAffineOpen_basicOpen (A.grading (V : S.Opens)) _ c.2.property c.1.property
   let _ (V : S.affineOpens) (c : Σ m : ℕ+, A.grading (V : S.Opens) (m : ℕ)) :
       IsAffine (std V c).toScheme := hstd V c
   let g (i : Σ V : S.affineOpens, Σ m : ℕ+, A.grading (V : S.Opens) (m : ℕ)) :
@@ -149,7 +149,7 @@ public theorem isFinitePresentation_twist_of_charts (D : TwistData A) (t : ℤ)
       IsAffineOpen (O i) := isAffineOpen_opensRange (g i)
   have himg (V : S.affineOpens) : (chart V).opensRange = p ⁻¹ᵁ (V : S.Opens) := by
     rw [← Scheme.Hom.image_top_eq_opensRange]
-    exact D.chartData.chart_range (V : S.Opens) V.2
+    exact D.chartData.chart_range (V : S.Opens) V.property
   have hcov : IsOpenCover O := by
     refine IsOpenCover.mk (eq_top_iff.mpr fun y _ => TopologicalSpace.Opens.mem_iSup.mpr ?_)
     obtain ⟨V, hV, hyV, -⟩ :=
@@ -167,14 +167,14 @@ public theorem isFinitePresentation_twist_of_charts (D : TwistData A) (t : ℤ)
     twistingSheaf (A.grading (i.1 : S.Opens)) t
   have h1 : (T.restrict (std i.1 i.2).ι).IsFinitePresentation :=
     Stacks.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_restrict
-      (std i.1 i.2).ι T (habs (i.1 : S.Opens) i.1.2)
+      (std i.1 i.2).ι T (habs (i.1 : S.Opens) i.1.property)
   have hrange : Set.range (g i).base = Set.range (O i).ι.base := by
     rw [Scheme.Opens.range_ι]; rfl
   let e := AlgebraicGeometry.IsOpenImmersion.isoOfRangeEq (g i) (O i).ι hrange
   have h3 : ((F.restrict (O i).ι).restrict e.hom).IsFinitePresentation :=
     (SheafOfModules.isFinitePresentation.{u, u, u} (std i.1 i.2).toScheme.ringCatSheaf).prop_of_iso
       ((((Scheme.Modules.restrictFunctor (std i.1 i.2).ι).mapIso
-          (D.chartData.chartIso (i.1 : S.Opens) i.1.2 t)).symm ≪≫
+          (D.chartData.chartIso (i.1 : S.Opens) i.1.property t)).symm ≪≫
         ((Scheme.Modules.restrictFunctorComp (std i.1 i.2).ι (chart i.1)).app F).symm) ≪≫
         (Scheme.Modules.restrictFunctorCongr
           (IsOpenImmersion.isoOfRangeEq_hom_fac (g i) (O i).ι hrange).symm).app F ≪≫

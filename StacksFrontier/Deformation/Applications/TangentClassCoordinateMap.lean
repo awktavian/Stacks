@@ -106,7 +106,7 @@ of carriers `Deformation.associatedTangentLift_carrier`. -/
 theorem tangentModuleMapAt_tangentClassAt {M N : FGModuleCat.{max v w} k} (φ : M ⟶ N)
     (x : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
     (y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj N))
-    (a : x.1 ⟶ y.1)
+    (a : x.val ⟶ y.val)
     (ha : 𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).map φ) a) :
     tangentModuleMapAt.{u, v, w} 𝓕 h𝓕 φ (tangentClassAt.{u, v, w} 𝓕 h𝓕 M x) =
       tangentClassAt.{u, v, w} 𝓕 h𝓕 N y := by
@@ -179,7 +179,7 @@ cheaper: a scaling of the coordinate module is a single endomorphism of `M`, so 
 coordinate module and no second pushforward is needed. -/
 theorem tangentClassAt_smul_of_isHomLift {M : FGModuleCat.{max v w} k} (c : k)
     (x y : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-    (a : x.1 ⟶ y.1)
+    (a : x.val ⟶ y.val)
     (ha : 𝓕.p.IsHomLift
       ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).map (c • 𝟙 M)) a) :
     tangentClassAt.{u, v, w} 𝓕 h𝓕 M y = c • tangentClassAt.{u, v, w} 𝓕 h𝓕 M x := by
@@ -246,11 +246,11 @@ elements of `T𝓕(N)` arises this way. -/
 theorem tangentClassAt_add_of_isHomLift {M N : FGModuleCat.{max v w} k} (φ ψ : M ⟶ N)
     (z : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
     (xφ xψ xs : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj N))
-    (aφ : z.1 ⟶ xφ.1)
+    (aφ : z.val ⟶ xφ.val)
     (haφ : 𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).map φ) aφ)
-    (aψ : z.1 ⟶ xψ.1)
+    (aψ : z.val ⟶ xψ.val)
     (haψ : 𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).map ψ) aψ)
-    (as : z.1 ⟶ xs.1)
+    (as : z.val ⟶ xs.val)
     (has : 𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).map (φ + ψ)) as) :
     tangentClassAt.{u, v, w} 𝓕 h𝓕 N xs =
       tangentClassAt.{u, v, w} 𝓕 h𝓕 N xφ + tangentClassAt.{u, v, w} 𝓕 h𝓕 N xψ := by

@@ -248,7 +248,7 @@ end Properties
 coefficient function have the same class in either of two equal degrees. -/
 public theorem chowGroupDegreeEquiv_mk_eq_mk_of_val (C : ChowSituation.{u}) {X : Scheme.{u}}
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] {d e : ℤ} (hde : d = e) (a : CycleGroup C sX d)
-    (b : CycleGroup C sX e) (hab : a.1 = b.1) :
+    (b : CycleGroup C sX e) (hab : a.val = b.val) :
     chowGroupDegreeEquiv C sX hde (QuotientAddGroup.mk a) = QuotientAddGroup.mk b := by
   subst hde
   obtain rfl : a = b := Subtype.ext hab

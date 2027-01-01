@@ -98,7 +98,7 @@ theorem exists_fin_of_isQcCovering {ι : Type*} {X : ι → Type*} {Y : Type*}
     cases hjy
     exact hz
   refine ⟨s.card, fun j => (s.equivFin.symm j : ι), fun j => K _, fun j => ?_, ?_⟩
-  · exact hK _ (s.equivFin.symm j).2
+  · exact hK _ (s.equivFin.symm j).property
   · refine Filter.mem_of_superset hnhds ?_
     intro z hz
     simp only [Set.mem_iUnion] at hz ⊢
@@ -135,12 +135,12 @@ noncomputable def opensObj (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ 
 /-- The open immersion of an open subset of an object of the site. -/
 noncomputable def opensHom (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     (T : S.category) (O : Opens T.obj) : S.opensObj T O ⟶ T :=
-  ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtype_val⟩⟩⟩
+  ⟨⟨TopCat.ofHom ⟨Subtype.val, continuous_subtypeVal⟩⟩⟩
 
 /-- The open immersion of an open subset is the inclusion of the subtype, on points. -/
 theorem opensHom_apply (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     (T : S.category) (O : Opens T.obj) (z : (S.opensObj T O).obj) :
-    (S.opensHom T O : (S.opensObj T O).obj → T.obj) z = z.1 := rfl
+    (S.opensHom T O : (S.opensObj T O).obj → T.obj) z = z.val := rfl
 
 /-- The open immersion of an open subset has that subset as its range. -/
 theorem range_opensHom (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
@@ -152,7 +152,7 @@ theorem range_opensHom (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Boun
 theorem isOpenEmbedding_opensHom (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     (T : S.category) (O : Opens T.obj) :
     Topology.IsOpenEmbedding (S.opensHom T O : (S.opensObj T O).obj → T.obj) :=
-  O.2.isOpenEmbedding_subtypeVal
+  O.is_open'.isOpenEmbedding_subtypeVal
 
 /-- The underlying map of a morphism of the site is continuous. -/
 private theorem continuous_coe (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
@@ -165,17 +165,17 @@ theorem opens_ofArrows_mem_zariskiPrecoverage
     (O : ι → Opens T.obj) (hcov : ∀ x : T.obj, ∃ i, x ∈ O i) :
     Presieve.ofArrows (fun i => S.opensObj T (O i)) (fun i => S.opensHom T (O i))
       ∈ S.zariskiPrecoverage T := by
-  show _ ∈ (TopCat.precoverage.comap
+  change _ ∈ (TopCat.precoverage.comap
     (S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop)) T
   rw [Precoverage.mem_comap_iff]
   simp only [Presieve.map_ofArrows]
-  show _ ∧ _
+  change _ ∧ _
   refine ⟨?_, ?_⟩
   · rw [Presieve.ofArrows_mem_comap_jointlySurjectivePrecoverage_iff]
     intro y
     obtain ⟨i, hi⟩ := hcov y
     refine ⟨i, ?_⟩
-    show y ∈ Set.range (S.opensHom T (O i) : (S.opensObj T (O i)).obj → T.obj)
+    change y ∈ Set.range (S.opensHom T (O i) : (S.opensObj T (O i)).obj → T.obj)
     rw [S.range_opensHom T (O i)]
     exact hi
   · rw [MorphismProperty.ofArrows_mem_precoverage]
@@ -205,12 +205,12 @@ theorem exists_properMorphisms_refinement_of_pieces
   let Yob : S.category :=
     ⟨LocallyQuasiCompactHausdorff.of ((j : Fin m) × (E j)) inferInstance, hYsize⟩
   have hycont : Continuous
-      (fun p : (j : Fin m) × (E j) => (a (idx p.1) : (A (idx p.1)).obj → U.obj) p.2.1) :=
+      (fun p : (j : Fin m) × (E j) => (a (idx p.1) : (A (idx p.1)).obj → U.obj) p.2.val) :=
     continuous_sigma fun j =>
-      (S.continuous_coe (a (idx j))).comp continuous_subtype_val
+      (S.continuous_coe (a (idx j))).comp continuous_subtypeVal
   let yU : Yob ⟶ U := ⟨⟨TopCat.ofHom ⟨_, hycont⟩⟩⟩
   have hyapp : ∀ p : (j : Fin m) × (E j),
-      (yU : Yob.obj → U.obj) p = (a (idx p.1) : (A (idx p.1)).obj → U.obj) p.2.1 := fun _ => rfl
+      (yU : Yob.obj → U.obj) p = (a (idx p.1) : (A (idx p.1)).obj → U.obj) p.2.val := fun _ => rfl
   have : CompactSpace ((siteToTop S).obj Yob) :=
     inferInstanceAs (CompactSpace ((j : Fin m) × (E j)))
   have : T2Space ((siteToTop S).obj U) := U.obj.property.1
@@ -284,22 +284,22 @@ theorem exists_properMorphisms_refinement_of_pieces
           (j : Fin m) × (E j)) = ⟨j, x⟩ := fun _ => rfl
     have hifun : Continuous
         (fun z : (S.opensObj Z (O j)).obj =>
-          ((ej.symm ⟨(q : Z.obj → Yob.obj) z.1, z.2⟩ : (E j)) : (A (idx j)).obj)) :=
+          ((ej.symm ⟨(q : Z.obj → Yob.obj) z.val, z.property⟩ : (E j)) : (A (idx j)).obj)) :=
       (ej.symm.continuous.comp
-        ((hqcont.comp continuous_subtype_val).subtype_mk _)).subtype_val
+        ((hqcont.comp continuous_subtypeVal).subtype_mk _)).subtypeVal
     refine ⟨A (idx j), ⟨⟨TopCat.ofHom ⟨_, hifun⟩⟩⟩, a (idx j), hA (idx j), ?_⟩
     refine ConcreteCategory.hom_ext _ _ fun z => ?_
-    show (a (idx j) : (A (idx j)).obj → U.obj)
-        ((ej.symm ⟨(q : Z.obj → Yob.obj) z.1, z.2⟩ : (E j)) : (A (idx j)).obj)
-      = (vU : Vob.obj → U.obj) ((p : Z.obj → Vob.obj) z.1)
-    have hgoal : ∀ x : (E j), (⟨j, x⟩ : (j : Fin m) × (E j)) = (q : Z.obj → Yob.obj) z.1 →
+    change (a (idx j) : (A (idx j)).obj → U.obj)
+        ((ej.symm ⟨(q : Z.obj → Yob.obj) z.val, z.property⟩ : (E j)) : (A (idx j)).obj)
+      = (vU : Vob.obj → U.obj) ((p : Z.obj → Vob.obj) z.val)
+    have hgoal : ∀ x : (E j), (⟨j, x⟩ : (j : Fin m) × (E j)) = (q : Z.obj → Yob.obj) z.val →
         (a (idx j) : (A (idx j)).obj → U.obj) (x : (A (idx j)).obj)
-          = (vU : Vob.obj → U.obj) ((p : Z.obj → Vob.obj) z.1) := fun x hx =>
+          = (vU : Vob.obj → U.obj) ((p : Z.obj → Vob.obj) z.val) := fun x hx =>
       (hyapp ⟨j, x⟩).symm.trans
-        ((congrArg (fun t : Yob.obj => (yU : Yob.obj → U.obj) t) hx).trans (hcondpt z.1).symm)
+        ((congrArg (fun t : Yob.obj => (yU : Yob.obj → U.obj) t) hx).trans (hcondpt z.val).symm)
     refine hgoal _ ?_
-    exact (hej (ej.symm ⟨(q : Z.obj → Yob.obj) z.1, z.2⟩)).symm.trans
-      (congrArg Subtype.val (ej.apply_symm_apply ⟨(q : Z.obj → Yob.obj) z.1, z.2⟩))
+    exact (hej (ej.symm ⟨(q : Z.obj → Yob.obj) z.val, z.property⟩)).symm.trans
+      (congrArg Subtype.val (ej.apply_symm_apply ⟨(q : Z.obj → Yob.obj) z.val, z.property⟩))
 
 /-- **Stacks 0EZI**, the refinement condition. Every quasi-compact covering of an object `U` of the
 site is refined in three stages: by a Zariski covering `{V ⟶ U}`, then over each `V` by a single

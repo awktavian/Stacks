@@ -138,6 +138,9 @@ adjunction `AlgebraicGeometry.Space.etaleModuleLowerShriek` and
 * [Stacks Project, Tag 0149](https://stacks.math.columbia.edu/tag/0149)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -287,9 +290,9 @@ variable {X U V P : AlgebraicSpaces B S hS}
   (jU : U ⟶ X) (hjU : IsEtale B S hS jU.hom)
   (jV : V ⟶ X) (hjV : IsEtale B S hS jV.hom)
   (jP : P ⟶ X) (hjP : IsEtale B S hS jP.hom)
-  {shriekU : Modules.{u, u} B S hS U.1 U.2 ⥤ Modules.{u, u} B S hS X.1 X.2}
-  {shriekV : Modules.{u, u} B S hS V.1 V.2 ⥤ Modules.{u, u} B S hS X.1 X.2}
-  {shriekP : Modules.{u, u} B S hS P.1 P.2 ⥤ Modules.{u, u} B S hS X.1 X.2}
+  {shriekU : Modules.{u, u} B S hS U.obj U.property ⥤ Modules.{u, u} B S hS X.obj X.property}
+  {shriekV : Modules.{u, u} B S hS V.obj V.property ⥤ Modules.{u, u} B S hS X.obj X.property}
+  {shriekP : Modules.{u, u} B S hS P.obj P.property ⥤ Modules.{u, u} B S hS X.obj X.property}
   [shriekU.Additive] [PreservesFiniteLimits shriekU] [PreservesFiniteColimits shriekU]
   [shriekV.Additive] [PreservesFiniteLimits shriekV] [PreservesFiniteColimits shriekV]
   [shriekP.Additive] [PreservesFiniteLimits shriekP] [PreservesFiniteColimits shriekP]
@@ -314,7 +317,7 @@ theorem exists_mayerVietoris_derivedHom_longExactSequence
     (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS jU hjU)
     (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS jV hjV)
     (adjP : shriekP ⊣ etaleModulePullback.{u, u} B S hS jP hjP)
-    (E F : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (E F : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (a : shriekP.mapDerivedCategory.obj
           ((etaleModulePullback.{u, u} B S hS jP hjP).mapDerivedCategory.obj E) ⟶
         shriekU.mapDerivedCategory.obj
@@ -330,7 +333,7 @@ theorem exists_mayerVietoris_derivedHom_longExactSequence
     (d : E ⟶ (shriekP.mapDerivedCategory.obj
       ((etaleModulePullback.{u, u} B S hS jP hjP).mapDerivedCategory.obj E))⟦(1 : ℤ)⟧)
     (hT : Triangle.mk (biprod.lift a b) (biprod.desc cU cV) d ∈
-      distTriang (DerivedCategory (Modules.{u, u} B S hS X.1 X.2))) :
+      distTriang (DerivedCategory (Modules.{u, u} B S hS X.obj X.property))) :
     ∃ (restriction : ∀ n : ℤ, (E ⟶ F⟦n⟧) →+
           (((etaleModulePullback.{u, u} B S hS jU hjU).mapDerivedCategory.obj E ⟶
               ((etaleModulePullback.{u, u} B S hS jU hjU).mapDerivedCategory.obj F)⟦n⟧) ×
@@ -357,16 +360,16 @@ end Etale
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -414,7 +417,7 @@ theorem exists_mayerVietoris_derivedHom_longExactSequence_of_square
       biprod.desc (adjU.counit.app M) (adjV.counit.app M) = 0)
     (hMV : ∀ M, (ShortComplex.mk (biprod.lift (a.app M) (-(b.app M)))
       (biprod.desc (adjU.counit.app M) (adjV.counit.app M)) (hzero M)).ShortExact)
-    (E F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (E F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ (restriction : ∀ n : ℤ, (E ⟶ F⟦n⟧) →+
           (((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
                 (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E ⟶

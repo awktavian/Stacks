@@ -35,7 +35,7 @@ theorem eq_empty_of_isClopen_of_subset_range_of_isAffine {K : Type u} [Field K] 
     [IsOpenImmersion o] [IsAffine V] (Z : Set Y) (hZ : IsClopen Z)
     (hZV : Z ⊆ Set.range o) : Z = ∅ := by
   by_contra hne
-  obtain ⟨z, hz⟩ := Set.nonempty_iff_ne_empty.2 hne
+  obtain ⟨z, hz⟩ := Set.ne_empty_iff_nonempty.1 hne
   let W : Y.Opens := ⟨Z, hZ.isOpen⟩
   have : Nonempty W := ⟨⟨z, hz⟩⟩
   have : SmoothOfRelativeDimension 1 (W.ι ≫ g) := SmoothOfRelativeDimension.etale_comp 1 W.ι g
@@ -52,9 +52,9 @@ theorem eq_empty_of_isClopen_of_subset_range_of_isAffine {K : Type u} [Field K] 
     ext v
     constructor
     · rintro ⟨w, rfl⟩
-      show o (l w) ∈ Z
+      change o (l w) ∈ Z
       rw [← Scheme.Hom.comp_apply, hl]
-      exact w.2
+      exact w.property
     · intro hv
       obtain ⟨w, hw⟩ : o v ∈ Set.range W.ι := by rwa [Scheme.Opens.range_ι]
       refine ⟨w, o.isOpenEmbedding.injective ?_⟩
@@ -67,7 +67,7 @@ theorem eq_empty_of_isClopen_of_subset_range_of_isAffine {K : Type u} [Field K] 
     exact ⟨inferInstance, inferInstance⟩
   have h0 := topologicalKrullDim_le_of_isIntegralHom (W.ι ≫ g)
   have hK : topologicalKrullDim (Spec (.of K)) = 0 := by
-    show topologicalKrullDim (PrimeSpectrum K) = 0
+    change topologicalKrullDim (PrimeSpectrum K) = 0
     rw [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim, ringKrullDim_eq_zero_of_field]
   rw [h1, hK] at h0
   exact absurd h0 (by decide)

@@ -68,12 +68,12 @@ section Comp
 
 variable {X Y Z : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) (g : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS Z.1 Z.2)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
+    (M : Modules.{u, u} B S hS Z.obj Z.property)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
 
 /-- The comparison of Stacks 03LU on a chart section of a chart section, at the composed chart
 diagram `AlgebraicGeometry.Space.ChartDiagram.comp`, through
@@ -98,7 +98,7 @@ theorem modulePullbackCompIso_hom_chartSection_comp (s : M.val.obj (op W)) :
 /-- The composed chart diagram is the chart diagram with the composite vertical morphism, on chart
 sections.  Stated separately so that the kernel meets the two spellings only here. -/
 theorem modulePullbackChartSection_comp_eq_mk
-    (hk : U.1.hom ≫ (f ≫ g).hom = yoneda.map (a ≫ b) ≫ W.1.hom) (s : M.val.obj (op W)) :
+    (hk : U.obj.hom ≫ (f ≫ g).hom = yoneda.map (a ≫ b) ≫ W.obj.hom) (s : M.val.obj (op W)) :
     modulePullbackChartSection B S hS (f ≫ g) M (ChartDiagram.comp B S hS f g a b ha hb) s =
       modulePullbackChartSection B S hS (f ≫ g) M ⟨U, W, a ≫ b, hk⟩ s :=
   rfl
@@ -106,7 +106,7 @@ theorem modulePullbackChartSection_comp_eq_mk
 /-- **The comparison of Stacks 03LU carries a chart section of a chart section to the chart
 section along the composite**, at an explicit chart diagram. -/
 theorem modulePullbackCompIso_hom_chartSection
-    (hk : U.1.hom ≫ (f ≫ g).hom = yoneda.map (a ≫ b) ≫ W.1.hom) (s : M.val.obj (op W)) :
+    (hk : U.obj.hom ≫ (f ≫ g).hom = yoneda.map (a ≫ b) ≫ W.obj.hom) (s : M.val.obj (op W)) :
     ((modulePullbackCompIso B S hS f g).hom.app M).val.app (op U)
       (modulePullbackChartSection B S hS f ((modulePullback B S hS g).obj M) ⟨U, V, a, ha⟩
         (modulePullbackChartSection B S hS g M ⟨V, W, b, hb⟩ s)) =
@@ -121,12 +121,12 @@ sections.**  For `f ≫ g = k`, the chart section map of
 `AlgebraicGeometry.Space.modulePullbackCompComparison` along a chart diagram `d` carries the chart
 section along `b` of `s` to the chart section of `s` along any `c = d.g ≫ b`. -/
 theorem chartPullbackSectionMap_compComparison {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k) (M : Modules.{u, u} B S hS Z.1 Z.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) {W : SmallEtale B S hS Z.1}
-    (b : (SmallEtale.toOver B S hS Y.1).obj d.V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (hb : d.V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
-    (c : (SmallEtale.toOver B S hS X.1).obj d.U ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (hc : d.U.1.hom ≫ k.hom = yoneda.map c ≫ W.1.hom) (e : d.g ≫ b = c) (s : M.val.obj (op W)) :
+    (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (w : f ≫ g = k) (M : Modules.{u, u} B S hS Z.obj Z.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) {W : SmallEtale B S hS Z.obj}
+    (b : (SmallEtale.toOver B S hS Y.obj).obj d.V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (hb : d.V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
+    (c : (SmallEtale.toOver B S hS X.obj).obj d.U ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (hc : d.U.obj.hom ≫ k.hom = yoneda.map c ≫ W.obj.hom) (e : d.g ≫ b = c) (s : M.val.obj (op W)) :
     chartPullbackSectionMap B S hS f ((modulePullback B S hS g).obj M)
         ((modulePullback B S hS k).obj M) (modulePullbackCompComparison B S hS f g k w M) d
         (modulePullbackChartSection B S hS g M ⟨d.V, W, b, hb⟩ s) =
@@ -172,7 +172,7 @@ theorem limitChartDiagram_g_comp (LC : AffineChartSystem.LimitBridge C)
     (A.limitChartDiagram C hf₀ LC hX i).g ≫ (A.baseChartDiagram C hf₀ i).g =
       (A.limitChartDiagram C hf₀ LC hX (⟨A.base, le_rfl⟩ : A.Stages)).g :=
   LC.cone.w ((stagesOverEquivalence A).functor.map
-    (homOfLE (show (⟨A.base, le_rfl⟩ : A.Stages) ≤ i from i.2)).op)
+    (homOfLE (show (⟨A.base, le_rfl⟩ : A.Stages) ≤ i from i.property)).op)
 
 /-- **The cocycle identity at the limit**: the chart section map `ℱᵢ(Vᵢ) → ℱ(V)` carries the chart
 section along `Vᵢ → V₀` of a section `m` of `ℱ₀` over `V₀` to its chart section along `V → V₀`. -/
@@ -180,15 +180,15 @@ theorem chartLimitInclusion_baseChartSection (LC : AffineChartSystem.LimitBridge
     (hX : IsAlgebraicSpace B S hS X) (i : A.Stages)
     (m : F₀.val.obj (op (A.stagesEtaleChart C hf₀ A.baseStage))) :
     A.chartLimitInclusion C hf₀ F₀ LC hX i
-        (modulePullbackChartSection B S hS (A.transition i.2) F₀
+        (modulePullbackChartSection B S hS (A.transition i.property) F₀
           ⟨(A.limitChartDiagram C hf₀ LC hX i).V, A.stagesEtaleChart C hf₀ A.baseStage,
             (A.baseChartDiagram C hf₀ i).g, (A.baseChartDiagram C hf₀ i).comm⟩ m) =
       modulePullbackChartSection B S hS (A.projection hX A.base) F₀
           ⟨(A.limitChartDiagram C hf₀ LC hX i).U, A.stagesEtaleChart C hf₀ A.baseStage,
             (A.limitChartDiagram C hf₀ LC hX A.baseStage).g,
             (A.limitChartDiagram C hf₀ LC hX A.baseStage).comm⟩ m :=
-  chartPullbackSectionMap_compComparison (A.projection hX i.1) (A.transition i.2)
-    (A.projection hX A.base) (A.projection_comp_transition hX i.2) F₀
+  chartPullbackSectionMap_compComparison (A.projection hX i.val) (A.transition i.property)
+    (A.projection hX A.base) (A.projection_comp_transition hX i.property) F₀
     (A.limitChartDiagram C hf₀ LC hX i)
     (A.baseChartDiagram C hf₀ i).g (A.baseChartDiagram C hf₀ i).comm
     (A.limitChartDiagram C hf₀ LC hX A.baseStage).g
@@ -201,14 +201,15 @@ to its chart section along `Vⱼ → V₀`. -/
 theorem chartStageTransition_baseChartSection {i j : A.Stages} (h : i ≤ j)
     (m : F₀.val.obj (op (A.stagesEtaleChart C hf₀ A.baseStage))) :
     A.chartStageTransition C hf₀ F₀ h
-        (modulePullbackChartSection B S hS (A.transition i.2) F₀
+        (modulePullbackChartSection B S hS (A.transition i.property) F₀
           ⟨(A.stagesChartDiagram C hf₀ h).V, A.stagesEtaleChart C hf₀ A.baseStage,
             (A.baseChartDiagram C hf₀ i).g, (A.baseChartDiagram C hf₀ i).comm⟩ m) =
-      modulePullbackChartSection B S hS (A.transition j.2) F₀
+      modulePullbackChartSection B S hS (A.transition j.property) F₀
           ⟨(A.stagesChartDiagram C hf₀ h).U, A.stagesEtaleChart C hf₀ A.baseStage,
             (A.baseChartDiagram C hf₀ j).g, (A.baseChartDiagram C hf₀ j).comm⟩ m :=
-  chartPullbackSectionMap_compComparison (A.transition h) (A.transition i.2) (A.transition j.2)
-    (A.transition_comp i.2 h j.2) F₀ (A.stagesChartDiagram C hf₀ h)
+  chartPullbackSectionMap_compComparison (A.transition h) (A.transition i.property) (A.transition
+      j.property)
+    (A.transition_comp i.property h j.property) F₀ (A.stagesChartDiagram C hf₀ h)
     (A.baseChartDiagram C hf₀ i).g (A.baseChartDiagram C hf₀ i).comm
     (A.baseChartDiagram C hf₀ j).g (A.baseChartDiagram C hf₀ j).comm
     (A.baseChartDiagram_g_comp C hf₀ h) m

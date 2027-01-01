@@ -39,8 +39,8 @@ hypotheses, in this order:
   `G : CategoryTheory.Grp (Over (Spec k))` — this is representability of the Picard functor,
   [Stacks, Tag 0B9Z], together with the fact that the Picard functor is group-valued;
 * the degree-zero component as an open subgroup scheme of it, carried as `H` — Tag 0BA0,
-  clause (3), in the shape `StacksFrontier/AlgebraicGeometry/GroupScheme/Subgroups/Clopen.lean` already
-  uses;
+  clause (3), in the shape `StacksFrontier/AlgebraicGeometry/GroupScheme/Subgroups/Clopen.lean`
+  already uses;
 * properness, smoothness and connectedness of `Pic⁰`, carried as `hproper`, `hsmooth` and
   `hconn` — the unproved half of Tag 0BA0, clause (1).  Connectedness, not just the dimension
   count, is what Remark 0H2U needs, and the dimension `g` itself is not needed at all.  These
@@ -88,7 +88,8 @@ It does **not** discharge the divisibility hypotheses of
 `StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.RootsOfUnityDegreeTwo`. Those are stated
 for `Sheaf.H.{u + 1, u + 1} (Stacks.Kummer.multiplicativeSheaf.{u, u + 1} X) 1`, on Mathlib's
 small étale site at coefficient universe `AddCommGrpCat.{max (u + 1) v}`; what identifies such a
-group with `Pic(X)` is [Stacks, Tag 03P8], and the library proves it only as
+group with `Pic(X)` is [Stacks, Tag 03P8], which the library proves in that form as
+`Stacks.Kummer.etaleH1MultiplicativeAddEquivPicard` (not used in this file), and also as
 `Stacks.Picard.SmallEtaleSite.etaleH1UnitsAddEquivZariskiPicardGroup`, on
 `AlgebraicGeometry.SmallEtale.topology` at coefficient universe `AddCommGrpCat.{u}`.  Since
 `Stacks.Kummer.multiplicativePresheaf` ends in `AddCommGrpCat.uliftFunctor` and
@@ -102,16 +103,16 @@ two coefficient universes never agree and do not have to, because restriction al
 coefficient-universe lift of the middle term of `AlgebraicGeometry.kummerSmallEtale`
 definitionally, and
 `Stacks.Cohomology.CoefficientLift.subsingleton_cohomology_of_ulift` then descends the
-universe.  What remains true of the Tag 03P8 half is only that it has not been carried across:
-that comparison is an *isomorphism* and not a vanishing, so the descent above does not apply to
-it verbatim — `Stacks.Cohomology.CoefficientLift.sheafHUliftAddEquiv` is the shape it would need
-— and no such transport has been built here.
+universe.  The Tag 03P8 half needs no such transport either: that comparison is an
+*isomorphism* and not a vanishing, so the descent above does not apply to it verbatim, but
+`Stacks.Kummer.etaleH1MultiplicativeAddEquivPicard` states it directly on Mathlib's small étale
+site at coefficient universe `AddCommGrpCat.{max (u + 1) v}`.
 
 ## Main results
 
 * `AlgebraicGeometry.OpenSubgroupScheme.isAbelianVariety_carrier` (in
-  `StacksFrontier.AlgebraicGeometry.Picard.Jacobian.AbelianVariety.AbelMapCriterion`, used here): the
-  degree-zero component of the Picard scheme is an abelian variety.
+  `StacksFrontier.AlgebraicGeometry.Picard.Jacobian.AbelianVariety.AbelMapCriterion`, used here):
+  the degree-zero component of the Picard scheme is an abelian variety.
 * `AlgebraicGeometry.OpenSubgroupScheme.smooth_carrier_of_smooth_surjective`,
   `AlgebraicGeometry.OpenSubgroupScheme.isProper_carrier_of_isProper_surjective` and
   `AlgebraicGeometry.OpenSubgroupScheme.connectedSpace_carrier_of_connectedSpace_surjective`:
@@ -353,12 +354,15 @@ its `hdvd` replaced by the geometric input it stands for: that the degree-zero c
 Picard scheme is an abelian variety whose rational points are `Pic⁰(X)`, and that `[n]` on it is
 flat.
 
-The remaining three hypotheses of that theorem — `hGm`, which is [Stacks, Tag 03RM] on this site
-and is universe-blocked, `hdeg`, the surjectivity of the degree, and `hgenus`, clause (7) of
-[Stacks, Tag 03RP] — are carried unchanged; they are discussed where they are carried. Of those
-three only `hGm` and `hgenus` are open: `hdeg` is `AlgebraicGeometry.surjective_curvePicardDegree`
-and is discharged as well on
-`etaleCohomology_rootsOfUnity_smoothProjectiveCurve_allDegrees_of_jacobian_of_closedPoint` below.
+The remaining three hypotheses of that theorem — `hGm`, which is [Stacks, Tag 03RM] on this site,
+`hdeg`, the surjectivity of the degree, and `hgenus`, clause (7) of [Stacks, Tag 03RP] — are
+carried unchanged; they are discussed where they are carried. None of the three is open: `hGm` is
+`AlgebraicGeometry.subsingleton_sheafH_kummerSmallEtale_X₂_smoothCurve`, `hdeg` is
+`AlgebraicGeometry.surjective_curvePicardDegree` and is discharged as well on
+`etaleCohomology_rootsOfUnity_smoothProjectiveCurve_allDegrees_of_jacobian_of_closedPoint` below,
+and `hgenus` is derived from the Jacobian on
+`etaleCohomology_rootsOfUnity_smoothProjectiveCurve_allDegrees_of_jacobian_of_rank` (in
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Curves.RootsOfUnityJacobianTorsion`).
 
 This is a partial form of [Stacks, Tag 03RQ](https://stacks.math.columbia.edu/tag/03RQ); the full
 statement is `AlgebraicGeometry.etaleCohomology_rootsOfUnity_smoothProjectiveCurve_of_genus`. -/
@@ -470,6 +474,7 @@ theorem exists_nsmul_eq_schemePicard_of_jacobian
 variable [HasExt.{t} (Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u})]
 
 include f in
+omit [Smooth f] in
 /-- **Clauses (2) and (3) of [Stacks, Tag 03RR] with the divisibility of `Pic(X)` discharged.**
 This is `AlgebraicGeometry.etaleCohomology_rootsOfUnity_affineSmoothCurve` with its `hdvd`
 replaced by the geometric input it stands for: an abelian variety — the degree-zero Picard scheme
@@ -489,8 +494,8 @@ statement is
 `AlgebraicGeometry.etaleCohomology_rootsOfUnity_affineSmoothCurve_of_compactification`. -/
 theorem etaleCohomology_rootsOfUnity_affineSmoothCurve_of_jacobian (hn : IsUnit (n : k))
     {Xbar : Scheme.{u}} (fbar : Xbar ⟶ Spec (.of k)) [IsCurve k fbar] [Smooth fbar]
-    [IsProjectiveVariety k fbar] (j : X ⟶ Xbar) [IsOpenImmersion j] (hj : j ≫ fbar = f)
-    (r : ℕ) (hr : Nat.card ↥(Set.range j.base)ᶜ = r) {a b : ℕ}
+    [IsProjectiveVariety k fbar] (j : X ⟶ Xbar) [IsOpenImmersion j]
+    (r : ℕ) {a b : ℕ}
     (hunits : Nonempty (↥(etaleH1RootsOfUnityToPicard X B hX n).ker ≃+ (Fin a → ZMod n)))
     (htors : Nonempty (↥(picardNTorsion X n) ≃+ (Fin b → ZMod n)))
     (hrank : a + b = 2 * genus fbar + r - 1)
@@ -504,8 +509,7 @@ theorem etaleCohomology_rootsOfUnity_affineSmoothCurve_of_jacobian (hn : IsUnit 
       Nonempty (Sheaf.H (kummerSmallEtale B X hX n).X₁ 1 ≃+
         (Fin (2 * genus fbar + r - 1) → ZMod n)) ∧
       ∀ q, 2 ≤ q → Subsingleton (Sheaf.H (kummerSmallEtale B X hX n).X₁ q) :=
-  etaleCohomology_rootsOfUnity_affineSmoothCurve k X f B hX n hn fbar j hj r hr hunits htors
-    hrank hGm
+  etaleCohomology_rootsOfUnity_affineSmoothCurve k X f B hX n hn fbar j r hunits htors hrank hGm
     (exists_nsmul_eq_schemePicard_of_jacobian k X n H hproper hsmooth hconn
       (H.flat_zpow_carrier_of_isUnit hproper hsmooth hconn n hn) φ hmul hsurj)
 

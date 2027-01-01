@@ -99,11 +99,11 @@ This is the composite that the module documentation of
 `V` only up to isomorphism. -/
 noncomputable def splitFiberTwoFibreProductComparisonApp_evaluationIso
     (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     splitFiberTwoFibreProductComparisonApp B S hS 𝒳 𝒴 𝒵 p q V ⋙
         CategoricalPullback.map (splitFiberMap B S hS p V) (splitFiberMap B S hS q V)
           (Deformation.Artin.evaluateSplitFiber 𝒳.val.p V)
@@ -118,14 +118,14 @@ noncomputable def splitFiberTwoFibreProductComparisonApp_evaluationIso
           (CatFiberedInGroupoids.homFunctor p) (CatFiberedInGroupoids.homFunctor q)
           (CatFiberedInGroupoids.homFunctor_comp_p p)
           (CatFiberedInGroupoids.homFunctor_comp_p q) V := by
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   letI : (TwoFibreProductOver.structureFunctor 𝒳.val.p 𝒵.val.p 𝒴.val.p
       (CatFiberedInGroupoids.homFunctor p) (CatFiberedInGroupoids.homFunctor q)).IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   refine NatIso.ofComponents (fun o => CategoricalPullback.mkIso
     (TwoFibreProductOver.pullbackFiberFstIsoOfFiberedInGroupoids 𝒳.val.p 𝒵.val.p 𝒴.val.p
       (CatFiberedInGroupoids.homFunctor p) (CatFiberedInGroupoids.homFunctor q)
@@ -179,20 +179,20 @@ composition with the functor induced on 2-fibre products by the three evaluation
 and the comparison of Stacks 02XI. That induced functor is itself an equivalence by Stacks
 02XB (3), so the componentwise reading is one. -/
 lemma isEquivalence_splitFiberTwoFibreProductComparisonApp (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     (splitFiberTwoFibreProductComparisonApp B S hS 𝒳 𝒴 𝒵 p q V).IsEquivalence := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let : (TwoFibreProductOver.structureFunctor 𝒳.val.p 𝒵.val.p 𝒴.val.p
       (CatFiberedInGroupoids.homFunctor p) (CatFiberedInGroupoids.homFunctor q)).IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   have : (Deformation.Artin.evaluateSplitFiber 𝒳.val.p V).IsEquivalence :=
     inferInstanceAs ((Functor.SplitFiber.evaluation 𝒳.val.p V).IsEquivalence)
   have : (Deformation.Artin.evaluateSplitFiber 𝒵.val.p V).IsEquivalence :=

@@ -78,7 +78,7 @@ theorem existsUnique_descend_of_globalFunctionsEqualizer {V W : BigFppfOver B S 
   let e := RingEquiv.ofBijective qs.rangeRestrict
     ⟨fun a b h => hG.1 (congrArg Subtype.val h), qs.rangeRestrict_surjective⟩
   have he : ∀ x, qs (e.symm x) = x.val := fun x => congrArg Subtype.val (e.apply_symm_apply x)
-  let φ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) →+* globalFunctions B S hS U.1 :=
+  let φ : Γ((BigFppfOver.toScheme B S hS).obj W, ⊤) →+* globalFunctions B S hS U.obj :=
     e.symm.toRingHom.comp (φ₀.codRestrict qs.range hφ₀)
   have hqφ : qs.comp φ = φ₀ := RingHom.ext fun s => he ⟨φ₀ s, hφ₀ s⟩
   have hφw : φ.comp (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map w).op).hom =
@@ -92,9 +92,9 @@ theorem existsUnique_descend_of_globalFunctionsEqualizer {V W : BigFppfOver B S 
     have h4 := congrArg (fun k => k ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map w).op).hom
       s)) hqφ
     exact h4.trans (h2.symm.trans (h3.trans h1))
-  obtain ⟨⟨f, hfw⟩, hf⟩ := ((morphismToAffineOverEquiv B S hS U w u).1).surjective ⟨φ, hφw⟩
+  obtain ⟨⟨f, hfw⟩, hf⟩ := ((morphismToAffineOverEquiv B S hS U w u).val).surjective ⟨φ, hφw⟩
   have hfφ : pullbackToGlobalFunctions B S hS U W f = φ :=
-    ((morphismToAffineOverEquiv B S hS U w u).2 ⟨f, hfw⟩).symm.trans
+    ((morphismToAffineOverEquiv B S hS U w u).property ⟨f, hfw⟩).symm.trans
       (congrArg Subtype.val hf)
   have hqf : q ≫ f = f₀ := by
     refine pullbackToGlobalFunctions_injective B S hS E₀ W ?_
@@ -129,9 +129,9 @@ functions**: if for every affine realization `r` of a compatible étale diagram 
 nerve lying over an affine `B'` étale over `B₀`, `Γ(r.U) ⟶ Γ(E₀) ⇉ Γ(E₁)` is an equalizer, then
 morphisms to affine targets descend. -/
 theorem cechAffineDescent_of_globalFunctionsEqualizer
-    (hG : ∀ (B' : AlgebraicSpaces B S hS) (b : B' ⟶ B₀), IsAffineSpace B S hS B'.1 →
+    (hG : ∀ (B' : AlgebraicSpaces B S hS) (b : B' ⟶ B₀), IsAffineSpace B S hS B'.obj →
       IsEtale B S hS b.hom → ∀ (E : CompatibleEtaleDiagram B S hS (cechDiagram p ν))
-      (r : EtaleRealization B S hS (cechCocone p ν) E), IsAffineSpace B S hS r.U.1 →
+      (r : EtaleRealization B S hS (cechCocone p ν) E), IsAffineSpace B S hS r.U.obj →
       ∀ (u : r.U ⟶ B'), r.toX ≫ ν = u ≫ b →
         GlobalFunctionsEqualizer (r.baseChange.app (op ⦋0⦌))
           (E.U.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op)
@@ -189,13 +189,13 @@ def KernelPairSpecGlobalFunctionsEqualizer : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (g : Y ⟶ X),
     HasEtaleLocalProperty B S hS X.obj (fun W : Scheme.{u} => IsLocallyNoetherian W) →
     ∀ hg : IsProper B S hS g.hom,
-    ∀ (B' : AlgebraicSpaces B S hS) (b : B' ⟶ X), IsAffineSpace B S hS B'.1 →
+    ∀ (B' : AlgebraicSpaces B S hS) (b : B' ⟶ X), IsAffineSpace B S hS B'.obj →
       IsEtale B S hS b.hom →
       ∀ (E : CompatibleEtaleDiagram B S hS
           (cechDiagram (kernelPairSpecπ hg) (kernelPairSpecToTarget hg)))
         (r : EtaleRealization B S hS
           (cechCocone (kernelPairSpecπ hg) (kernelPairSpecToTarget hg)) E),
-        IsAffineSpace B S hS r.U.1 →
+        IsAffineSpace B S hS r.U.obj →
         ∀ (u : r.U ⟶ B'), r.toX ≫ kernelPairSpecToTarget hg = u ≫ b →
           GlobalFunctionsEqualizer (r.baseChange.app (op ⦋0⦌))
             (E.U.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op)

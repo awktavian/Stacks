@@ -342,9 +342,8 @@ theorem isRationalDoublePointStageNoetherian_blowUp
   have hsing_on : ∀ x : X, (ψ x ∈ singularLocus (blowUp I) ↔ x ∈ singularLocus X) :=
     fun x => have := hψiso x; mem_singularLocus_iff_of_isIso_stalkMap ψ x
   have hfin' : (singularLocus (blowUp I)).Finite := by
-    refine ((Set.Finite.preimage (f := b.base)
-      (fun z₁ hz₁ z₂ _ h => blowUpToBase_injective_of_ne w hwc hz₁.2 h)
-        (hfin.sdiff : (singularLocus W \ {w}).Finite)).union
+    refine ((Set.Finite.preimage (f := b.base) (s := singularLocus W \ {w})
+      (fun z₁ hz₁ z₂ _ h => blowUpToBase_injective_of_ne w hwc hz₁.2 h) hfin.sdiff).union
         (hLfin.image ψ.base)).subset fun z hz => ?_
     by_cases hzw : b z = w
     · obtain ⟨x, rfl⟩ := hψsurj z hzw
@@ -492,9 +491,9 @@ theorem isRationalDoublePointStageNoetherian_spec (A : Type u) [CommRing A] [IsL
     [IsNormalDomain A] (hN : IsNagataRing A) (hdim : ringKrullDim A = 2)
     (hrat : DefinesRationalSingularity A)
     (hcompl : IsNormalRing (AdicCompletion (maximalIdeal A) A))
-    (hgor : letI := hN.1; Dualizing.IsGorensteinLocalRing A) :
+    (hgor : letI := hN.isNoetherianRing; Dualizing.IsGorensteinLocalRing A) :
     IsRationalDoublePointStageNoetherian (Spec (.of A)) := by
-  have : IsNoetherianRing A := hN.1
+  have : IsNoetherianRing A := hN.isNoetherianRing
   have hcd : IsNormalDomain (AdicCompletion (maximalIdeal A) A) := by
     obtain ⟨hD, hIC⟩ := hcompl.of_isLocalRing
     exact ⟨hD, hIC⟩
@@ -516,7 +515,7 @@ theorem exists_chains_isRegular_of_blowUpProperties
     (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A] (hN : IsNagataRing A)
     (hdim : ringKrullDim A = 2) (hrat : DefinesRationalSingularity A)
     (hcompl : IsNormalRing (AdicCompletion (maximalIdeal A) A))
-    (hgor : letI := hN.1; Dualizing.IsGorensteinLocalRing A) :
+    (hgor : letI := hN.isNoetherianRing; Dualizing.IsGorensteinLocalRing A) :
     ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
       SingularPointBlowupChain IsRationalDoublePointStageNoetherian (Spec (.of A)) Y f ∧
         IsRegular Y :=

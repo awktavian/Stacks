@@ -61,6 +61,10 @@ of Stacks 0H0K.
 * [Stacks Project, Tag 00X6](https://stacks.math.columbia.edu/tag/00X6)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -69,10 +73,6 @@ open Stacks.ModulesOnACategory.QuasiCoherentEquivalence
 open Stacks.ModulesOnACategory.ChaoticComparison
 open Stacks.ModulesOnACategory.PullbackQuasiCoherentBaseChange (baseChangeDataOfComm)
 open Stacks.Cohomology.SubsiteQuasiCoherentEquivalence
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 namespace AlgebraicGeometry.Stack
 
@@ -88,9 +88,11 @@ abbrev affineLiftedToScheme : (affineLiftedSite.{u, v, w, t} B S hS p hp).C ⥤ 
   AsSmall.down ⋙ AffineCategory.toScheme B S hS p
 
 /-- The underlying schemes of the objects of the lifted affine site are affine. -/
-instance isAffine_affineLiftedToScheme_obj (x : (affineLiftedSite.{u, v, w, t} B S hS p hp).C) :
+theorem isAffine_affineLiftedToScheme_obj (x : (affineLiftedSite.{u, v, w, t} B S hS p hp).C) :
     IsAffine ((affineLiftedToScheme.{u, v, w, t} B S hS p hp).obj x) :=
   AffineCategory.isAffine_toScheme_obj B S hS p _
+
+attribute [local instance] AlgebraicGeometry.Stack.isAffine_affineLiftedToScheme_obj
 
 /-- The lifted affine site has fibre products. -/
 theorem hasPullbacks_affineLiftedSite :
@@ -144,7 +146,7 @@ section EtaleSlice
 variable (x : (affineLiftedSite.{u, v, w, t} B S hS p hp).C)
 
 /-- The inclusion of the small étale site into the slice is continuous. -/
-instance affineLiftedEtaleSlice_isContinuous :
+theorem affineLiftedEtaleSlice_isContinuous :
     (etaleOver (affineLiftedToScheme.{u, v, w, t} B S hS p hp) x).ι.IsContinuous
       (topology (affineLiftedToScheme.{u, v, w, t} B S hS p hp)
         (affineLiftedSite.{u, v, w, t} B S hS p hp).J x)
@@ -153,12 +155,14 @@ instance affineLiftedEtaleSlice_isContinuous :
   haveI := preservesPullbacks_affineLiftedToScheme.{u, v, w, t} B S hS p hp
   isContinuous_ι x (isEtaleCofinal_affineLiftedSite.{u, v, w, t} B S hS p hp)
 
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSlice_isContinuous
+
 /-- **The small étale site of an object `x` of the lifted affine site, as a ringed site**: the
 full subcategory of the slice `X↑/x` on the objects lying over an étale morphism of affine schemes
-(`Stacks.EtaleSlice.EtaleSlice`), with the topology inherited from the slice and the restriction
+(`Stacks.EtaleSlice`), with the topology inherited from the slice and the restriction
 of the structure sheaf of the slice. -/
 abbrev affineLiftedEtaleSlice : RingedSite.{max v w u t, max v w u t, max v w u t} where
-  C := EtaleSlice (affineLiftedToScheme.{u, v, w, t} B S hS p hp) x
+  C := Stacks.EtaleSlice (affineLiftedToScheme.{u, v, w, t} B S hS p hp) x
   J := topology (affineLiftedToScheme.{u, v, w, t} B S hS p hp)
     (affineLiftedSite.{u, v, w, t} B S hS p hp).J x
   O := ⟨(etaleOver (affineLiftedToScheme.{u, v, w, t} B S hS p hp) x).ι.op ⋙
@@ -172,18 +176,22 @@ abbrev affineLiftedEtaleSlice : RingedSite.{max v w u t, max v w u t, max v w u 
         ((affineLiftedSite.{u, v, w, t} B S hS p hp).over x).O⟩
 
 /-- The inclusion of the small étale site into the slice is cocontinuous. -/
-instance affineLiftedEtaleSlice_isCocontinuous :
+theorem affineLiftedEtaleSlice_isCocontinuous :
     (etaleOver (affineLiftedToScheme.{u, v, w, t} B S hS p hp) x).ι.IsCocontinuous
       (affineLiftedEtaleSlice.{u, v, w, t} B S hS p hp x).J
       ((affineLiftedSite.{u, v, w, t} B S hS p hp).over x).J :=
   isCocontinuous_ι x (isEtaleCofinal_affineLiftedSite.{u, v, w, t} B S hS p hp)
 
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSlice_isCocontinuous
+
 /-- The small étale site of an object of the lifted affine site has fibre products. -/
-instance affineLiftedEtaleSlice_hasPullbacks :
+theorem affineLiftedEtaleSlice_hasPullbacks :
     HasPullbacks (affineLiftedEtaleSlice.{u, v, w, t} B S hS p hp x).C :=
   haveI := hasPullbacks_affineLiftedSite.{u, v, w, t} B S hS p hp
   haveI := preservesPullbacks_affineLiftedToScheme.{u, v, w, t} B S hS p hp
   Stacks.EtaleSlice.hasPullbacks _ x
+
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSlice_hasPullbacks
 
 /-- **The inclusion of the small étale site into the slice, as a morphism of ringed sites**
 `X↑/x ⟶ X↑_{x, ét}`. It defines a morphism of sites by Stacks 00X6: the small étale site has fibre
@@ -210,9 +218,11 @@ theorem affineLiftedEtaleSliceHom_u :
   rfl
 
 /-- The structure map of the morphism of ringed sites `X↑/x ⟶ X↑_{x, ét}` is an isomorphism. -/
-instance affineLiftedEtaleSliceHom_fsharp_isIso :
+theorem affineLiftedEtaleSliceHom_fsharp_isIso :
     IsIso (affineLiftedEtaleSliceHom.{u, v, w, t} B S hS p hp x).fsharp :=
   inferInstanceAs (IsIso (𝟙 _))
+
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSliceHom_fsharp_isIso
 
 /-- The underlying scheme functor of the small étale site of an object of the lifted affine
 site. -/
@@ -312,6 +322,14 @@ theorem isSheaf_of_isCartesianPresheaf_affineLiftedEtaleSlice_over
 
 end EtaleSlice
 
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSliceHom_fsharp_isIso
+
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSlice_hasPullbacks
+
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSlice_isCocontinuous
+
+attribute [local instance] AlgebraicGeometry.Stack.affineLiftedEtaleSlice_isContinuous
+
 /-! ### Descent of the cartesian condition along a finite étale covering -/
 
 section Descent
@@ -374,7 +392,7 @@ theorem isIso_comparison_of_etaleCover (x : (affineLiftedSite.{u, v, w, t} B S h
   have : g.u.IsCocontinuous Sm.J (X.over x).J :=
     affineLiftedEtaleSlice_isCocontinuous.{u, v, w, t} B S hS p hp x
   let ts : I → Sm.C := fun i => ⟨Over.mk (π i ≫ (Over.mk (𝟙 x)).hom), by
-    show Etale (Lx.map (π i ≫ 𝟙 x))
+    change Etale (Lx.map (π i ≫ 𝟙 x))
     rw [Category.comp_id]
     exact het i⟩
   let q : ∀ i, ts i ⟶ terminal Lx x := fun i => ObjectProperty.homMk (Over.homMk (π i))

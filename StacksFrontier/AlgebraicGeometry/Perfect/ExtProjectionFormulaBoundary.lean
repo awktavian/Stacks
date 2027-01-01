@@ -56,10 +56,8 @@ universe u
 namespace Stacks.Cohomology.ExtProjectionFormulaBoundary
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing
-  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
+attribute [local implicit_reducible] structureSheafRing StrictlyPerfect.structureSheafOfRings
   Stacks.SheafOfModules.Tensor.ringSheaf
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X S : Scheme.{u}} (f : X ⟶ S) (E : DerivedCategory (OXMod.{u, u} X.toRingedSpace))
   (G : CochainComplex (OXMod.{u, u} X.toRingedSpace) ℤ)
@@ -177,7 +175,8 @@ connecting morphisms. -/
 compatibility with the boundary maps of every short exact sequence of quasi-coherent modules; \
 H^i(S, -) = H^i of unbounded RΓ(S, -), H^i(X, -) as a Γ(S, O_S)-module along f^♯, boundary maps \
 the connecting morphisms of H^0 at the image under RΓ(S, -) of K ⊗^L (triangle of the sequence) \
-and at the image under RΓ(X, E ⊗^L -) of the triangle of 0 → G ⊗ f^*F₁ → G ⊗ f^*F₂ → G ⊗ f^*F₃ → 0; \
+and at the image under RΓ(X, E ⊗^L -) of the triangle of 0 → G ⊗ f^*F₁ → G ⊗ f^*F₂ → G ⊗ f^*F₃ \
+→ 0; \
 no hypothesis beyond those of Tag 0DJQ"]
 theorem extCohomologyIso_qcoh_boundary [IsNoetherian S] [LocallyOfFiniteType f]
     (hE : RingedSpace.IsPerfect (X := X.toRingedSpace) E)

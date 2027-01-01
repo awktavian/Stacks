@@ -91,7 +91,7 @@ theorem eulerSum_twist_closedSubschemeStructureSheaf (K : X.IdealSheafData) (H :
   (eulerSum_congr k g (twistClosedSubschemeStructureSheafIso K H)).trans
     (eulerSum_pushforward_of_isClosedImmersion k g K.subschemeι _)
 
-variable (H : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 H]
+variable (H : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property H]
 
 include H in
 /-- The cohomology of the twist of the structure sheaf of a closed subscheme proper over `k` is
@@ -211,7 +211,7 @@ omit H in
 structure morphism `e : Z ⟶ Spec k` is an isomorphism, every invertible `𝒪_Z`-module `ℳ` is
 trivial ([Stacks, Tag 0AYT] at rank one: `Z` is a point) and `χ(Z, ℳ) = h⁰(Z, 𝒪_Z) = 1`. -/
 theorem eulerSum_eq_one_of_isIso {Z : Scheme.{u}} (e : Z ⟶ Spec (.of k)) [IsIso e]
-    (M : Z.Modules) [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 M] :
+    (M : Z.Modules) [SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property M] :
     eulerSum k e M = 1 := by
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian e
   have : (SheafOfModules.unit Z.ringCatSheaf).IsCoherent :=

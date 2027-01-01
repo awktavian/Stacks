@@ -68,8 +68,8 @@ hypothesis mentioning cohomological vanishing, carries the tag separately as
 
 **`hdim` is an explicit argument** because `AlgebraicGeometry.invertibleCurveDegree` takes the
 dimension bound as an argument. On a curve it is `le_of_eq (IsCurve.topologicalKrullDim_eq_one
-f)`, which is the instantiation the statement of Tag 0B5X uses; no separate declaration is needed for
-it.
+f)`, which is the instantiation the statement of Tag 0B5X uses; no separate declaration is needed
+for it.
 
 **Quasi-compactness is not a hypothesis.** `IsProper f` gives `QuasiCompact f`, and
 `Spec (.of k)` is quasi-compact, so `AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace`
@@ -139,7 +139,7 @@ public theorem isAmple_iff_degree_pos [IsCurve k f] [IsProper f]
     (hunit : ∀ m,
       FiniteDimensional k (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) m))
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hpos : ∀ n : ℕ, 1 ≤ n → ∀ s : (tensorPower X.toRingedSpace.presheaf
           (structureSheafRing X.toRingedSpace).property L (n : ℤ)).sections,
         (∃ x : X, x ∈ nonvanishingLocus (X := X.toLocallyRingedSpace.toRingedSpace)

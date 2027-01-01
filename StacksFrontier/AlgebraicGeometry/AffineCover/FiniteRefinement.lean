@@ -64,8 +64,8 @@ theorem exists_finite_affine_subcover {X : Scheme.{u}} [CompactSpace X] {I : Typ
   obtain ⟨t, ht⟩ := CompactSpace.isCompact_univ.elim_finite_subcover
     (fun x : X ↦ (WW x : Set X)) (fun x ↦ (WW x).isOpen)
     (fun x _ ↦ Set.mem_iUnion.mpr ⟨x, hWmem x⟩)
-  refine ⟨(t : Finset X), inferInstance, fun k ↦ WW k.1, fun k ↦ ii k.1,
-    fun k ↦ hWaff k.1, fun k ↦ hWU k.1, ?_⟩
+  refine ⟨(t : Finset X), inferInstance, fun k ↦ WW k.val, fun k ↦ ii k.val,
+    fun k ↦ hWaff k.val, fun k ↦ hWU k.val, ?_⟩
   refine TopologicalSpace.Opens.ext (Set.eq_univ_of_univ_subset ?_)
   intro x hx
   obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp (ht hx)

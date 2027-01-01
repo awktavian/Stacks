@@ -125,7 +125,7 @@ theorem exists_component_subset_support_of_mem
   obtain ⟨C, hC, hEC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible E hEirr
   have hCdim := topologicalKrullDim_irreducibleComponent_eq_one fX hXeq hXdim C hC
   let A : Set C := {z | (z : X) ∈ E}
-  have hAclosed : IsClosed A := hEclosed.preimage continuous_subtype_val
+  have hAclosed : IsClosed A := hEclosed.preimage continuous_subtypeVal
   have hErange : E ⊆ Set.range (fun z : C => (z : X)) := fun z hz => ⟨⟨z, hEC hz⟩, rfl⟩
   let eA : A ≃ₜ E := Topology.IsEmbedding.subtypeVal.homeomorphOfSubsetRange hErange
   have hAdim : topologicalKrullDim A = 1 :=
@@ -145,19 +145,19 @@ theorem exists_component_subset_support_of_mem
 /-- Any union of irreducible components of a locally noetherian scheme is closed. -/
 private theorem isClosed_iUnion_irreducibleComponents {X : Scheme.{u}} [IsLocallyNoetherian X]
     (P : Set X → Prop) :
-    IsClosed (⋃ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, (C.1 : Set X)) := by
+    IsClosed (⋃ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, (C.val : Set X)) := by
   have hcomponents : LocallyFinite (fun C : irreducibleComponents X => (C : Set X)) := by
     simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
   exact (locallyFinite_component_subfamily hcomponents P).isClosed_iUnion fun C =>
-    isClosed_of_mem_irreducibleComponents C.1 C.2.1
+    isClosed_of_mem_irreducibleComponents C.val C.property.1
 
 /-- The supremum of the closures of a family of irreducible components is their union. -/
 private theorem coe_iSup_closure_irreducibleComponents {X : Scheme.{u}} [IsLocallyNoetherian X]
     (P : Set X → Prop) :
-    (↑(⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, Closeds.closure C.1) : Set X) =
-      ⋃ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, (C.1 : Set X) :=
+    (↑(⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, Closeds.closure C.val) : Set X) =
+      ⋃ C : {C : Set X // C ∈ irreducibleComponents X ∧ P C}, (C.val : Set X) :=
   coe_iSup_closure_eq_iUnion_of_isClosed _
-    (fun C => isClosed_of_mem_irreducibleComponents C.1 C.2.1)
+    (fun C => isClosed_of_mem_irreducibleComponents C.val C.property.1)
     (isClosed_iUnion_irreducibleComponents P)
 
 /-- **A reduced closed subcurve of a one-dimensional equidimensional curve is
@@ -174,20 +174,20 @@ theorem eq_union_irreducibleComponents
     (hY_dimension : topologicalKrullDim I.subscheme = 1) :
     I = Scheme.IdealSheafData.vanishingIdeal
       (⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧ C ⊆ (I.support : Set X)},
-        Closeds.closure C.1) := by
+        Closeds.closure C.val) := by
   classical
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   let Csub := {C : Set X // C ∈ irreducibleComponents X ∧ C ⊆ (I.support : Set X)}
-  have hsupport : (I.support : Set X) = (↑(⨆ C : Csub, Closeds.closure C.1) : Set X) := by
+  have hsupport : (I.support : Set X) = (↑(⨆ C : Csub, Closeds.closure C.val) : Set X) := by
     rw [coe_iSup_closure_irreducibleComponents]
-    refine Set.Subset.antisymm (fun x hx => ?_) (Set.iUnion_subset fun C => C.2.2)
+    refine Set.Subset.antisymm (fun x hx => ?_) (Set.iUnion_subset fun C => C.property.2)
     obtain ⟨C, hC, hxC, hCI⟩ := exists_component_subset_support_of_mem
       (k := k) (X := X) hX_equidimensional hX_dimension I hY_equidimensional hY_dimension hx
     exact Set.mem_iUnion.mpr ⟨⟨C, hC, hCI⟩, hxC⟩
   calc
     I = Scheme.IdealSheafData.vanishingIdeal I.support :=
       Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme I I.support rfl
-    _ = Scheme.IdealSheafData.vanishingIdeal (⨆ C : Csub, Closeds.closure C.1) :=
+    _ = Scheme.IdealSheafData.vanishingIdeal (⨆ C : Csub, Closeds.closure C.val) :=
       congrArg Scheme.IdealSheafData.vanishingIdeal (SetLike.coe_injective hsupport)
 
 /-- **The scheme-theoretic closure of the complement of a closed subscheme of a reduced curve is
@@ -201,14 +201,14 @@ theorem complementaryCurveIdeal_eq_union_irreducibleComponents
     let U : X.Opens := ⟨I.supportᶜ, I.support.isClosed.isOpen_compl⟩
     U.ι.ker = Scheme.IdealSheafData.vanishingIdeal
       (⨆ C : {C : Set X // C ∈ irreducibleComponents X ∧ ¬ C ⊆ (I.support : Set X)},
-        Closeds.closure C.1) := by
+        Closeds.closure C.val) := by
   classical
   intro U
   have : IsReduced X := isReduced_of_hasAtWorstNodalSingularities k X hX_nodal
   let Zcomps := {C : Set X // C ∈ irreducibleComponents X ∧ ¬ C ⊆ (I.support : Set X)}
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   have hclosure : closure (I.supportᶜ : Set X) =
-      (↑(⨆ C : Zcomps, Closeds.closure C.1) : Set X) := by
+      (↑(⨆ C : Zcomps, Closeds.closure C.val) : Set X) := by
     rw [coe_iSup_closure_irreducibleComponents]
     refine Set.Subset.antisymm
       (closure_minimal (fun x hx => ?_) (isClosed_iUnion_irreducibleComponents _))
@@ -218,9 +218,9 @@ theorem complementaryCurveIdeal_eq_union_irreducibleComponents
           k X (X ↘ Spec (.of k)) x
       exact Set.mem_iUnion.mpr ⟨⟨C, hC, fun hCsub => hx (hCsub hxC)⟩, hxC⟩
     · obtain ⟨C, hxC⟩ := Set.mem_iUnion.mp hx
-      obtain ⟨y, hyC, hyU⟩ := Set.not_subset.mp C.2.2
-      have hCclosure : C.1 ⊆ closure (C.1 ∩ (I.support : Set X)ᶜ) :=
-        subset_closure_inter_of_isPreirreducible_of_isOpen C.2.1.1.2 U.isOpen ⟨y, hyC, hyU⟩
+      obtain ⟨y, hyC, hyU⟩ := Set.not_subset.mp C.property.2
+      have hCclosure : C.val ⊆ closure (C.val ∩ (I.support : Set X)ᶜ) :=
+        subset_closure_inter_of_isPreirreducible_of_isOpen C.property.1.1.2 U.isOpen ⟨y, hyC, hyU⟩
       exact closure_mono Set.inter_subset_right (hCclosure hxC)
   have hkerAsVanishing : U.ι.ker =
       Scheme.IdealSheafData.vanishingIdeal (Closeds.closure (Set.range U.ι)) := by
@@ -239,7 +239,7 @@ theorem complementaryCurveIdeal_eq_union_irreducibleComponents
   calc
     (↑(Closeds.closure (Set.range U.ι)) : Set X) = closure (I.supportᶜ : Set X) := by
       simp [U, Scheme.Opens.range_ι]
-    _ = (↑(⨆ C : Zcomps, Closeds.closure C.1) : Set X) := hclosure
+    _ = (↑(⨆ C : Zcomps, Closeds.closure C.val) : Set X) := hclosure
 
 /-- **The closure of the complement of the closure of the complement of a subcurve is the
 subcurve.** Let `X` be a reduced equidimensional curve of dimension one, locally of finite type
@@ -264,7 +264,7 @@ theorem complementaryCurveIdeal_complementaryCurveIdeal
     exact congrArg (fun T : Closeds X => (T : Set X)) h
   -- the closure of `S` is covered by the components meeting `S`
   have hclosure : closure S ⊆
-      ⋃ D : {D : Set X // D ∈ irreducibleComponents X ∧ (D ∩ S).Nonempty}, D.1 := by
+      ⋃ D : {D : Set X // D ∈ irreducibleComponents X ∧ (D ∩ S).Nonempty}, D.val := by
     refine closure_minimal (fun z hz => ?_) (isClosed_iUnion_irreducibleComponents _)
     exact Set.mem_iUnion.mpr ⟨⟨irreducibleComponent z,
       irreducibleComponent_mem_irreducibleComponents z, z, mem_irreducibleComponent, hz⟩,

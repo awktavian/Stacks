@@ -183,7 +183,7 @@ theorem exists_isTwoFibreProduct_moduliSpace_of_isEtale_of_isSeparated
       (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS (yoneda.obj M) (isAlgebraicSpace_yoneda B S hS M))
       (f' : 𝒳' ⟶
         algebraicSpaceStack.{u, w} B S hS (yoneda.obj M') (isAlgebraicSpace_yoneda B S hS M'))
-      (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).1 = h.hom ≫ f.hom),
+      (g : M' ⟶ M) (hcomm : f'.hom ≫ (associatedMap B S hS (yoneda.map g)).val = h.hom ≫ f.hom),
       Etale ((BigFppfOver.toScheme B S hS).map g) ∧
       _root_.AlgebraicGeometry.IsSeparated ((BigFppfOver.toScheme B S hS).map g) ∧
       Nonempty (Bicategory.IsTwoFibreProduct
@@ -322,10 +322,10 @@ theorem exists_isTwoFibreProduct_moduliSpace_of_isEtale_of_isSeparated
       simpa only [Over.comp_left, Over.homMk_left, Category.assoc] using hr.symm)
     simpa only [Over.comp_left, Over.homMk_left] using (congrArg CommaMorphism.left e).symm
   -- a cover of `W` by `R'`-invariant affine opens (Stacks 07S0, 03JE)
-  let I := {Q : G'.objects.left.affineOpens // Stacks.Groupoids.IsInvariantOpen G' Q.1}
-  let Q : I → G'.objects.left.Opens := fun i => i.1.1
-  have hQ : ∀ i, Stacks.Groupoids.IsInvariantOpen G' (Q i) := fun i => i.2
-  have hQa : ∀ i, IsAffineOpen (Q i) := fun i => i.1.2
+  let I := {Q : G'.objects.left.affineOpens // Stacks.Groupoids.IsInvariantOpen G' Q.val}
+  let Q : I → G'.objects.left.Opens := fun i => i.val.val
+  have hQ : ∀ i, Stacks.Groupoids.IsInvariantOpen G' (Q i) := fun i => i.property
+  have hQa : ∀ i, IsAffineOpen (Q i) := fun i => i.val.property
   have hcov : ∀ w, ∃ i, w ∈ Q i := fun w => by
     obtain ⟨Q₀, hQ₀, hQ₀a, hw⟩ :=
       GroupoidScheme.exists_isInvariantOpen_isAffineOpen_mem_of_etale G' F.mapObjects.left w
@@ -335,9 +335,9 @@ theorem exists_isTwoFibreProduct_moduliSpace_of_isEtale_of_isSeparated
     glueData G' Q hQ hQa F hsource htarget hsrc
   have hJ : Cardinal.mk D.J < B.cutoff :=
     lt_of_le_of_lt ((Cardinal.mk_subtype_le _).trans
-      (Scheme.mk_affineOpens_le_size G'.objects.left)) W.left.2
-  let Y := D.siteObj hJ W.left.2 (size_pieceSpec_le G' Q hQ hQa)
-  let gM : Y ⟶ K.moduliObject := D.siteToBase hJ W.left.2 (size_pieceSpec_le G' Q hQ hQa)
+      (Scheme.mk_affineOpens_le_size G'.objects.left)) W.left.property
+  let Y := D.siteObj hJ W.left.property (size_pieceSpec_le G' Q hQ hQa)
+  let gM : Y ⟶ K.moduliObject := D.siteToBase hJ W.left.property (size_pieceSpec_le G' Q hQ hQa)
   have hgM : (BigFppfOver.toScheme B S hS).map gM = D.toBase := rfl
   have hpbS := isPullback_gluedQuot G' Q hQ hQa F hsource htarget hsrc hcov
   let qO : (Space.siteToOver B hS).obj W ⟶ (Space.siteToOver B hS).obj Y :=

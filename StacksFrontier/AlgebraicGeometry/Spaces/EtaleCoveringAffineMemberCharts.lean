@@ -48,33 +48,33 @@ are refined by finitely many affine charts of `X`
 (`AlgebraicGeometry.Space.SmallEtale.exists_finite_affine_refinement`), each of which is read as a
 chart of a member through its factorization. -/
 theorem exists_finite_affine_member_charts_covering (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hsurj : ∀ x : points B S hS X.1, ∃ i, ∃ y : points B S hS (Yi i).1,
-      pointsMap B S hS (Yi i).1 (f i).hom y = x)
-    (T : SmallEtale B S hS X.1)
-    (hT : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj T)) :
-    ∃ (κ : Type) (_ : Finite κ) (b : κ → I) (E : ∀ k, SmallEtale B S hS (Yi (b k)).1)
+    (hsurj : ∀ x : points B S hS X.obj, ∃ i, ∃ y : points B S hS (Yi i).obj,
+      pointsMap B S hS (Yi i).obj (f i).hom y = x)
+    (T : SmallEtale B S hS X.obj)
+    (hT : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj T)) :
+    ∃ (κ : Type) (_ : Finite κ) (b : κ → I) (E : ∀ k, SmallEtale B S hS (Yi (b k)).obj)
       (g : ∀ k, (smallEtalePostcomp B S hS (f (b k)) (hf (b k))).obj (E k) ⟶ T),
-      (∀ k, IsAffine ((SmallEtale.toOver B S hS (Yi (b k)).1 ⋙
+      (∀ k, IsAffine ((SmallEtale.toOver B S hS (Yi (b k)).obj ⋙
         BigFppfOver.toScheme B S hS).obj (E k))) ∧
       Sieve.ofArrows (fun k => (smallEtalePostcomp B S hS (f (b k)) (hf (b k))).obj (E k)) g ∈
-        SmallEtale.topology B S hS X.1 T := by
+        SmallEtale.topology B S hS X.obj T := by
   obtain ⟨V, q, hcov⟩ := exists_refinement_of_jointlySurjective B S hS Yi f hf hsurj T
   obtain ⟨κ, hκ, A, r, hA, hle, hAcov⟩ :=
-    SmallEtale.exists_finite_affine_refinement B S hS X.1 T hT _ hcov
+    SmallEtale.exists_finite_affine_refinement B S hS X.obj T hT _ hcov
   have hfac : ∀ k, ∃ (i : I) (h : A k ⟶ (smallEtalePostcomp B S hS (f i) (hf i)).obj (V i)),
       r k = h ≫ q i := fun k => by
     obtain ⟨i, h, e⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 (hle _ (Sieve.ofArrows_mk _ _ k))
     exact ⟨i, h, e⟩
   choose b h hh using hfac
-  let E : ∀ k, SmallEtale B S hS (Yi (b k)).1 := fun k =>
-    ⟨CostructuredArrow.mk (yoneda.map (h k).hom.left ≫ (V (b k)).1.hom),
-      etale_comp_of_scheme B S hS _ _ (etale_toScheme_toOver_map B S hS X.1 (h k))
+  let E : ∀ k, SmallEtale B S hS (Yi (b k)).obj := fun k =>
+    ⟨CostructuredArrow.mk (yoneda.map (h k).hom.left ≫ (V (b k)).obj.hom),
+      etale_comp_of_scheme B S hS _ _ (etale_toScheme_toOver_map B S hS X.obj (h k))
         (V (b k)).property⟩
-  have hw : ∀ k, yoneda.map (h k).hom.left ≫ (V (b k)).1.hom ≫ (f (b k)).hom = (A k).1.hom :=
+  have hw : ∀ k, yoneda.map (h k).hom.left ≫ (V (b k)).obj.hom ≫ (f (b k)).hom = (A k).obj.hom :=
     fun k => CostructuredArrow.w (h k).hom
   let ι : ∀ k, (smallEtalePostcomp B S hS (f (b k)) (hf (b k))).obj (E k) ⟶ A k := fun k =>
     ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _)
-      ((congrArg (· ≫ (A k).1.hom) (yoneda.map_id _)).trans
+      ((congrArg (· ≫ (A k).obj.hom) (yoneda.map_id _)).trans
         ((Category.id_comp _).trans (hw k).symm)))
   let ι' : ∀ k, A k ⟶ (smallEtalePostcomp B S hS (f (b k)) (hf (b k))).obj (E k) := fun k =>
     ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 _)
@@ -83,7 +83,7 @@ theorem exists_finite_affine_member_charts_covering (hf : ∀ i, IsEtale B S hS 
   have hιι : ∀ k, ι' k ≫ ι k = 𝟙 _ := fun k =>
     ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (Category.comp_id _))
   refine ⟨κ, hκ, b, E, fun k => ι k ≫ r k, hA, ?_⟩
-  refine (SmallEtale.topology B S hS X.1).superset_covering ?_ hAcov
+  refine (SmallEtale.topology B S hS X.obj).superset_covering ?_ hAcov
   rw [Sieve.ofArrows, Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
   intro k
   refine (Sieve.mem_ofArrows_iff _ _ _).2 ⟨k, ι' k, ?_⟩
@@ -94,15 +94,15 @@ section `s` of `M` over a chart `T` lies in a submodule `G ⊆ M` when, for a fa
 `E k` of members whose postcomposites `g k : f_{b k}(E k) ⟶ T` generate a covering sieve, every
 restriction `s|_{E k}` lies in the restriction `f_{b k}^* G`. -/
 theorem mem_of_forall_mem_etaleSubmoduleRestrict (hf : ∀ i, IsEtale B S hS (f i).hom)
-    {M : Modules.{u, u} B S hS X.1 X.2} (G : M.Submodule) {T : SmallEtale B S hS X.1}
-    {κ : Type*} (b : κ → I) (E : ∀ k, SmallEtale B S hS (Yi (b k)).1)
+    {M : Modules.{u, u} B S hS X.obj X.property} (G : M.Submodule) {T : SmallEtale B S hS X.obj}
+    {κ : Type*} (b : κ → I) (E : ∀ k, SmallEtale B S hS (Yi (b k)).obj)
     (g : ∀ k, (smallEtalePostcomp B S hS (f (b k)) (hf (b k))).obj (E k) ⟶ T)
     (hcov : Sieve.ofArrows (fun k => (smallEtalePostcomp B S hS (f (b k)) (hf (b k))).obj (E k))
-      g ∈ SmallEtale.topology B S hS X.1 T) (s : M.val.obj (Opposite.op T))
+      g ∈ SmallEtale.topology B S hS X.obj T) (s : M.val.obj (Opposite.op T))
     (hs : ∀ k, M.val.map (g k).op s ∈
       (etaleSubmoduleRestrict B S hS (f (b k)) (hf (b k)) G).obj (Opposite.op (E k))) :
     s ∈ G.obj (Opposite.op T) := by
-  refine G.isSheaf s ((SmallEtale.topology B S hS X.1).superset_covering ?_ hcov)
+  refine G.isSheaf s ((SmallEtale.topology B S hS X.obj).superset_covering ?_ hcov)
   rintro Z _ ⟨Y, h, _, ⟨k⟩, rfl⟩
   have hk := G.map_mem h.op
     ((mem_etaleSubmoduleRestrict_obj B S hS (f (b k)) (hf (b k)) G (E k) _).1 (hs k))

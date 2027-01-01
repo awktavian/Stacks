@@ -52,7 +52,7 @@ sheaf `F` on the small étale site of `Y`.
 It is the composite of the identification `(f_*F)_{x̄} = (f^{-1}f_*F)_ȳ` of Stacks 04K2
 part (4) with the stalk at `ȳ` of the counit `f^{-1}f_*F ⟶ F`. -/
 def smallEtaleAbelianPushforwardStalkMap (f : Y ⟶ X)
-    (hf : yoneda.relativelyRepresentable f.hom) (y : GeometricPoint B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (y : GeometricPoint B S hS Y.obj) :
     smallEtaleAbelianPushforward.{u + 1} B S hS f hf ⋙
         smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y) ⟶
       smallEtaleAbelianStalk B S hS y :=
@@ -69,7 +69,7 @@ immersion is fully faithful, so the counit of the adjunction is invertible, Stac
 part (2). -/
 instance isIso_smallEtaleAbelianPushforwardStalkMap_of_isClosedImmersion
     {Z : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom)
-    (z : GeometricPoint B S hS Z.1) :
+    (z : GeometricPoint B S hS Z.obj) :
     IsIso (smallEtaleAbelianPushforwardStalkMap B S hS i hi.rep z) := by
   have := (fullyFaithfulSmallEtaleAbelianPushforwardOfIsClosedImmersion.{u + 1} B S hS i hi).full
   have :=
@@ -84,7 +84,7 @@ instance isIso_smallEtaleAbelianPushforwardStalkMap_of_isClosedImmersion
 `AlgebraicGeometry.Space.smallEtaleAbelianPushforwardStalkIso` of a closed immersion is the
 canonical map `(i_*F)_{i(z̄)} ⟶ F_{z̄}` on stalks. -/
 theorem smallEtaleAbelianPushforwardStalkIso_hom {Z : AlgebraicSpaces B S hS} (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (z : GeometricPoint B S hS Z.1) :
+    (hi : IsClosedImmersion B S hS i.hom) (z : GeometricPoint B S hS Z.obj) :
     (smallEtaleAbelianPushforwardStalkIso B S hS i hi z
         (geometricPointMap i.hom z) rfl).hom =
       smallEtaleAbelianPushforwardStalkMap B S hS i hi.rep z :=

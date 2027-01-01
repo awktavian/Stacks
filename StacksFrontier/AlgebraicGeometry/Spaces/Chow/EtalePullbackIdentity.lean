@@ -208,7 +208,7 @@ theorem IntegralClosedSubspace.exists_topComponentSubspaces_closedSubspaceCompon
         (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f Z)
         (deltaDimension D sY Z),
       closedSubspaceComponentImage D sX hX (Z.subspace.preimage f)
-        (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f Z) V.1 = T) ↔
+        (isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f Z) V.val = T) ↔
       ∃ C : irreducibleComponents (Z.preimagePointSet D.site D.base D.base_mem f),
         Z.preimageComponent D.site D.base D.base_mem f hX.1 (D.isDecentSpace_of_isGood sX hX)
           hY.1 C = T := by
@@ -273,7 +273,7 @@ private theorem eq_of_specializes_of_isGenericPoint_image_val {α : Type*} [Topo
     exact specializes_iff_closure_subset.mp hspec
   have heq : closure ({(⟨y, hy⟩ : T)} : Set T) = closure ({(⟨x, hxT⟩ : T)} : Set T) := by
     rw [← hC]
-    exact Set.Subset.antisymm (C.2.2 isIrreducible_singleton.closure hsub) hsub
+    exact Set.Subset.antisymm (C.property.2 isIrreducible_singleton.closure hsub) hsub
   exact congrArg Subtype.val (inseparable_iff_closure_eq.2 heq).eq
 
 variable (D : BaseSpaceDimensionSituation.{u})
@@ -487,7 +487,7 @@ theorem IntegralClosedSubspace.flatPullbackMap_integralCycle_eq_preimageComponen
     (flatPullbackMap D sX hX sY hY f hfc 0
           (isFlat_of_isEtale D.site D.base D.base_mem hf)
           (hasRelativeDimension_zero_of_isEtale D.site D.base D.base_mem f hY.1 hf) m n hmn
-        (integralCycle D sY m Z hm)).1 =
+        (integralCycle D sY m Z hm)).val =
       Z.preimageComponentsCycle D sX hX sY hY f := by
   funext T
   rw [flatPullbackMap_integralCycle D sX hX sY hY f hfc 0

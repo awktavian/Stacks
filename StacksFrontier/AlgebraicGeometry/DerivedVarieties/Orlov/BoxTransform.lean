@@ -39,6 +39,10 @@ morphism from the right-hand side, natural in `E` and in `B`, which is how the c
 * [Stacks Project, Section 0G07](https://stacks.math.columbia.edu/tag/0G07)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory

@@ -75,11 +75,11 @@ theorem isZero_restrict_pushforward_of_disjoint {U W : Y.Opens} (h : Disjoint U 
   refine Stacks.SheafOfModules.isZero_of_forall_subsingleton_sections _ fun T => ?_
   refine subsingleton_presheaf_obj_of_eq_bot F (W := U.ι ⁻¹ᵁ (W.ι ''ᵁ T.unop)) ?_
   refine eq_bot_iff.mpr fun x hx => ?_
-  have hxU : (U.ι x : Y) ∈ (U : Set Y) := x.2
+  have hxU : (U.ι x : Y) ∈ (U : Set Y) := x.property
   obtain ⟨t, -, ht⟩ := hx
   have hxW : (U.ι x : Y) ∈ (W : Set Y) := by
     rw [← ht]
-    exact t.2
+    exact t.property
   exact (Set.disjoint_left.mp (by simpa using h)) hxU hxW
 
 /-! ### Extension by the structure sheaf -/
@@ -207,7 +207,7 @@ theorem surjective_schemePullbackClass_pi_of_pairwise_disjoint {ι : Type*} [Fin
   have := Fintype.ofFinite ι
   intro x
   have hV : ∀ i, Disjoint (U i) (⨆ j : {j // j ≠ i}, U j) := fun i =>
-    disjoint_iSup_iff.mpr fun j => hdisj j.2.symm
+    disjoint_iSup_iff.mpr fun j => hdisj j.property.symm
   have hcov : ∀ i, U i ⊔ (⨆ j : {j // j ≠ i}, U j) = ⊤ := fun i => by
     refine top_le_iff.mp fun y _ => ?_
     have hy : y ∈ (⨆ j, U j) := by simp [hcover.iSup_eq_top]
@@ -217,12 +217,12 @@ theorem surjective_schemePullbackClass_pi_of_pairwise_disjoint {ι : Type*} [Fin
     · exact Or.inr (Opens.mem_iSup.mpr ⟨⟨j, hji⟩, hj⟩)
   choose y hyU hyV using fun i => exists_schemePullbackClass_eq_and_eq_zero (hV i) (hcov i) (x i)
   refine ⟨∑ i, y i, funext fun j => ?_⟩
-  show schemePullbackClassHom (U j).ι (∑ i, y i) = x j
+  change schemePullbackClassHom (U j).ι (∑ i, y i) = x j
   rw [map_sum, Finset.sum_eq_single j]
   · exact hyU j
   · intro i _ hij
     have hle : U j ≤ ⨆ k : {k // k ≠ i}, U k := le_iSup (fun k : {k // k ≠ i} => U k) ⟨j, hij.symm⟩
-    show schemePullbackClass (U j).ι (y i) = 0
+    change schemePullbackClass (U j).ι (y i) = 0
     rw [schemePullbackClass_ι_of_le hle, hyV i]
     exact map_zero (schemePullbackClassHom (Y.homOfLE hle))
   · exact absurd (Finset.mem_univ j)
@@ -263,9 +263,9 @@ theorem bijective_zmodTorsionRestrictPi_picard {Y : Scheme.{u}} {ι : Type*} [Fi
     refine AddSubgroup.torsionBy.nsmul_iff.mpr (hb.1 ?_)
     funext i
     have hi : schemePullbackClassHom (U i).ι x = z i := congrFun hx i
-    show schemePullbackClassHom (U i).ι (ℓ • x) = schemePullbackClassHom (U i).ι 0
+    change schemePullbackClassHom (U i).ι (ℓ • x) = schemePullbackClassHom (U i).ι 0
     rw [map_nsmul, hi, map_zero]
-    exact AddSubgroup.torsionBy.nsmul_iff.mp (z i).2
+    exact AddSubgroup.torsionBy.nsmul_iff.mp (z i).property
   exact ⟨⟨x, hxt⟩, funext fun i => Subtype.ext (congrFun hx i)⟩
 
 /-- **`dim_{F_ℓ} Pic(Y)[ℓ] = ∑ᵢ dim_{F_ℓ} Pic(U i)[ℓ]`**, as cardinals, for a finite pairwise

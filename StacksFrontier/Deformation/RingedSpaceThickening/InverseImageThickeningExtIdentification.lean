@@ -36,6 +36,10 @@ if `ξ` and `ζ` have the same image in `Ext¹_{𝒪_Y}(Lg^*𝖭𝖫_{X/S}, 𝒢
 * [Stacks Project, Tag 0GQ2](https://stacks.math.columbia.edu/tag/0GQ2)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace

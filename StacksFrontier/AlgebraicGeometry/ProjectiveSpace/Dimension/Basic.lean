@@ -157,7 +157,7 @@ theorem topologicalKrullDim_le (K : Type u) [Field K] (σ : Type v) [Finite σ] 
   obtain ⟨i, hi⟩ := exists_mem_basicOpen_X (R := K) x
   refine le_trans ?_ (topologicalKrullDim_basicOpen (K := K) i).le
   exact iInf_le_of_le ((Proj.basicOpen (homogeneousSubmodule σ K) (X i) : Set _))
-    (iInf_le_of_le (Proj.basicOpen (homogeneousSubmodule σ K) (X i)).2 (iInf_le _ hi))
+    (iInf_le_of_le (Proj.basicOpen (homogeneousSubmodule σ K) (X i)).is_open' (iInf_le _ hi))
 
 /-- Projective space has dimension at least one less than the number of variables: a chart is a
 subspace of it. -/
@@ -201,7 +201,7 @@ theorem basicOpen_subset_of_mem_irreducibleComponents
   have hemb : Topology.IsOpenEmbedding
       (Subtype.val : ((Proj.basicOpen (homogeneousSubmodule σ K) (X i) :
         Set (Proj (homogeneousSubmodule σ K)))) → Proj (homogeneousSubmodule σ K)) :=
-    (Proj.basicOpen (homogeneousSubmodule σ K) (X i)).2.isOpenEmbedding_subtypeVal
+    (Proj.basicOpen (homogeneousSubmodule σ K) (X i)).is_open'.isOpenEmbedding_subtypeVal
   have hpre := preimage_mem_irreducibleComponents hZ hemb (by rwa [Subtype.range_val])
   rw [irreducibleComponents_eq_singleton, Set.mem_singleton_iff] at hpre
   intro y hy

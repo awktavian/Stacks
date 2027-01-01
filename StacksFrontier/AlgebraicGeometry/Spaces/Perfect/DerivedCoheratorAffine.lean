@@ -42,13 +42,16 @@ model of `D(𝒪_T)`, and on its small étale site.
 * [Stacks Project, Tag 0CR0](https://stacks.math.columbia.edu/tag/0CR0)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_etaleModulePullbackEquivalenceOfIso_functor
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderIsomorphisms_derivedCategoryB_isQuasicoherentOnSite
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -140,8 +143,6 @@ namespace AlgebraicGeometry.Space
 
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 attribute [local instance] HasDerivedCategory.standard
@@ -158,17 +159,17 @@ variable {X Y : AlgebraicSpaces B S hS}
 inclusion `D_QCoh(𝒪_Y) ⥤ D(𝒪_Y)` has a right adjoint, then so does `D_QCoh(𝒪_X) ⥤ D(𝒪_X)`. -/
 theorem isLeftAdjoint_ι_of_iso (e : X ≅ Y)
     (hY : (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))).ι.IsLeftAdjoint) :
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))).ι.IsLeftAdjoint) :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι.IsLeftAdjoint := by
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι.IsLeftAdjoint := by
   let E := Stacks.DerivedQCoh.Equivalence.mapDerivedCategory
     (etaleModulePullbackEquivalenceOfIso B S hS e)
   have := hY
   refine ObjectProperty.isLeftAdjoint_ι_of_equivalence E
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)))
     (fun M => ⟨fun hM => ?_, fun hM => ?_⟩)
   · exact derivedQuasicoherent_etaleModulePullback B S hS e.hom (isEtale_hom_of_isIso B S hS e.hom)
       M hM
@@ -222,9 +223,9 @@ theorem isLeftAdjoint_ι_yoneda_of_isAffine (U : BigFppfOver B S hS)
 /-- **The coherator of an affine algebraic space**: the inclusion `D_QCoh(𝒪_X) ⥤ D(𝒪_X)` has a
 right adjoint when `X` is an affine algebraic space. -/
 theorem isLeftAdjoint_ι_of_isAffineSpace (X : AlgebraicSpaces B S hS)
-    (hX : IsAffineSpace B S hS X.1) :
+    (hX : IsAffineSpace B S hS X.obj) :
     (DerivedCategoryB.derivedCategoryB (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).ι.IsLeftAdjoint := by
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))).ι.IsLeftAdjoint := by
   obtain ⟨U, hU, ⟨e⟩⟩ := hX
   let Y' : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
   exact isLeftAdjoint_ι_of_iso B S hS

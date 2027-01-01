@@ -111,7 +111,7 @@ private theorem isCompact_inf_finset {α : Type*} {T : Type*} [TopologicalSpace 
   | empty => simpa using isCompact_univ (X := T)
   | @insert i s his ih =>
       rw [Finset.inf_insert]
-      exact QuasiSeparatedSpace.inter_isCompact _ _ (V i).2 (hV i) (s.inf V).2 ih
+      exact QuasiSeparatedSpace.inter_isCompact _ _ (V i).is_open' (hV i) (s.inf V).is_open' ih
 
 /-- Ampleness on a complement, recognized through any open identified with that complement. -/
 private theorem isAmpleOnComplement_of_support_compl_eq {Y : Scheme.{u}} {D : Y.IdealSheafData}
@@ -142,7 +142,7 @@ theorem isEffectiveCartierDivisor_comap_blowUpToBase_of_eq_mul {I A B : X.IdealS
   have e : Over.mk (blowUpToBase (B.comap (blowUpToBase A)) ≫ blowUpToBase A) ≅
       Over.mk (blowUpToBase (A * B)) := AlgebraicGeometry.blowUpMulIso A B
   have : IsIso e.inv.left := by
-    show IsIso ((Over.forget X).map e.inv)
+    change IsIso ((Over.forget X).map e.inv)
     infer_instance
   have hpull := Stacks.Divisors.isPullbackDefined_of_flat e.inv.left _ hseq
   have hmap : e.inv.left ≫ (blowUpToBase (B.comap (blowUpToBase A)) ≫ blowUpToBase A) =
@@ -162,7 +162,7 @@ witness, the form consumed by the ampleness-on-a-complement predicate. -/
 theorem exists_isRelativelyAmple_twist (I : X.IdealSheafData) (hI : I.IsFiniteType)
     (t : (reesSituation I).TwistTransition 1) :
     ∃ (L : (blowUp I).Modules) (hL : AlgebraicGeometry.SheafOfModules.IsInvertible
-        (blowUp I).presheaf (blowUp I).ringCatSheaf.2 L),
+        (blowUp I).presheaf (blowUp I).ringCatSheaf.property L),
       @Stacks.RelativeAmple.IsRelativelyAmple _ _ (blowUpToBase I) L hL := by
   have hinv : Stacks.Ample.IsInvertibleModule (blowUp I)
       (Stacks.RelativeProj.Situation.twist t) :=
@@ -200,12 +200,12 @@ theorem exists_admissibleBlowup_effectiveCartierCover_of_genericPoints (X : Sche
       X Z hZ hinj η hη x
   choose V hVaff hxV hVη using htarget
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
-    (fun x : X => (V x : Set X)) (fun x => (V x).2)
+    (fun x : X => (V x : Set X)) (fun x => (V x).is_open')
     (fun x _ => Set.mem_iUnion.mpr ⟨x, hxV x⟩)
   let m := s.card
   let eS : Fin m ≃ s := s.equivFin.symm
-  let W : Fin m → X.Opens := fun i => V (eS i).1
-  have hWaff : ∀ i, IsAffineOpen (W i) := fun i => hVaff (eS i).1
+  let W : Fin m → X.Opens := fun i => V (eS i).val
+  have hWaff : ∀ i, IsAffineOpen (W i) := fun i => hVaff (eS i).val
   have hWcompact : ∀ i, IsCompact (W i : Set X) := fun i => (hWaff i).isCompact
   have hWcover : ∀ x : X, ∃ i, x ∈ W i := by
     intro x
@@ -216,7 +216,7 @@ theorem exists_admissibleBlowup_effectiveCartierCover_of_genericPoints (X : Sche
   have hUle : ∀ i, U ≤ W i := fun i => Finset.inf_le (Finset.mem_univ i)
   have hUcompact : IsCompact (U : Set X) := isCompact_inf_finset Finset.univ W hWcompact
   have hηU : ∀ i, η i ∈ U := fun i =>
-    (mem_inf_finset Finset.univ W (η i)).2 fun j _ => hVη (eS j).1 i
+    (mem_inf_finset Finset.univ W (η i)).2 fun j _ => hVη (eS j).val i
   -- The finite type ideals cutting out the complements of the `W i`, by Tag 01PH.
   have hAex (i : Fin m) : ∃ K : X.IdealSheafData, K.IsFiniteType ∧
       (K.support : Set X) = (W i : Set X)ᶜ :=
@@ -249,7 +249,7 @@ theorem exists_admissibleBlowup_effectiveCartierCover_of_genericPoints (X : Sche
 /-- An open of a scheme with finitely many irreducible components that contains the generic point
 of each of them is dense. -/
 theorem dense_of_forall_genericPoint_mem [Finite (irreducibleComponents X)] (U : X.Opens)
-    (hU : ∀ c : irreducibleComponents X, c.2.1.genericPoint ∈ (U : Set X)) :
+    (hU : ∀ c : irreducibleComponents X, c.property.1.genericPoint ∈ (U : Set X)) :
     Dense (U : Set X) := by
   rw [dense_iff_closure_eq, Set.eq_univ_iff_forall]
   intro x
@@ -259,9 +259,9 @@ theorem dense_of_forall_genericPoint_mem [Finite (irreducibleComponents X)] (U :
   obtain ⟨C, hC, hxC⟩ := Set.mem_sUnion.mp hxall
   let c : irreducibleComponents X := ⟨C, hC⟩
   have hxC' : x ∈ (c : Set X) := hxC
-  have hgen : closure ({c.2.1.genericPoint} : Set X) = (c : Set X) :=
-    (c.2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ c.2)).def
+  have hgen : closure ({c.property.1.genericPoint} : Set X) = (c : Set X) :=
+    (c.property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ c.property)).def
   refine closure_mono (fun y hy => ?_) (hgen ▸ hxC' : x ∈ closure _)
   simpa [Set.mem_singleton_iff.mp hy] using hU c
 
@@ -275,10 +275,10 @@ private theorem exists_genericPoints_forall_mem_dense (X : Scheme.{u})
   have : Fintype (irreducibleComponents X) := Fintype.ofFinite _
   let e : Fin (Fintype.card (irreducibleComponents X)) ≃ irreducibleComponents X :=
     (Fintype.equivFin _).symm
-  refine ⟨_, fun i => (e i : Set X), fun i => (e i).2,
-    fun i j hij => e.injective (Subtype.ext hij), fun i => (e i).2.1.genericPoint,
-    fun i => (e i).2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents _ (e i).2), fun U hU => ?_⟩
+  refine ⟨_, fun i => (e i : Set X), fun i => (e i).property,
+    fun i j hij => e.injective (Subtype.ext hij), fun i => (e i).property.1.genericPoint,
+    fun i => (e i).property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents _ (e i).property), fun U hU => ?_⟩
   exact dense_of_forall_genericPoint_mem U fun c => by simpa using hU (e.symm c)
 
 /-- **The construction behind [Stacks, Tag 0GTT].** A quasi-compact quasi-separated scheme with

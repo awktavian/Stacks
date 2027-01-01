@@ -53,7 +53,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S S' : Scheme.{u}) (hS : B.Contains S) (hS' : B.Contains S')
   (h : B.obj hS ⟶ B.obj hS') (X : AlgebraicSpaces B S hS)
-  (hX' : IsAlgebraicSpace B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.1))
+  (hX' : IsAlgebraicSpace B S' hS' ((OverShriek.relocalizePresheafFunctor h).obj X.obj))
   {T : BigFppfOver B S hS}
 
 /-- The identification `Λ_h h_T ≅ h_{T/S'}` of Stacks 03I4 (2), as an isomorphism of presheaves on
@@ -67,7 +67,7 @@ def relocalizeYonedaSchemeIso (T : BigFppfOver B S hS) :
 /-- **A morphism to a scheme viewed over a larger base.** The lower shriek of `f : X ⟶ h_T`,
 followed by the identification `Λ_h h_T ≅ h_{T/S'}` of Stacks 03I4 (2). -/
 def relocalizeSchemeSpaceMap (f : X ⟶ schemeSpace T) :
-    (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ : AlgebraicSpaces B S' hS') ⟶
+    (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ : AlgebraicSpaces B S' hS') ⟶
       schemeSpace ((Over.map h).obj T) :=
   ObjectProperty.homMk ((OverShriek.relocalizePresheafFunctor h).map f.hom ≫
     (relocalizeYonedaSchemeIso B S S' hS hS' h T).hom)
@@ -75,9 +75,9 @@ def relocalizeSchemeSpaceMap (f : X ⟶ schemeSpace T) :
 /-- On the chart of `Λ_h X` extended from a chart `U` of `X`, the relocalized morphism is the
 morphism `U ⟶ T` induced by `f`, viewed over `S'`. -/
 theorem chartToBaseOfMap_relocalizeSchemeSpaceMap (f : X ⟶ schemeSpace T)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     chartToBaseOfMap (relocalizeSchemeSpaceMap B S S' hS hS' h X hX' f)
-        ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor.obj V) =
+        ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.obj).functor.obj V) =
       (Over.map h).map (chartToBaseOfMap f V) := by
   apply yoneda.map_injective
   rw [yoneda_map_chartToBaseOfMap]
@@ -105,13 +105,14 @@ theorem chartToBaseOfMap_relocalizeSchemeSpaceMap (f : X ⟶ schemeSpace T)
 /-- The relocalized morphism pulls back the same functions of `T` to the charts as `f` does: the
 compatibility under which `AlgebraicGeometry.Space.relocalizeGlobalSectionsIso` applies. -/
 theorem globalFunctionsOfMap_relocalizeSchemeSpaceMap (f : X ⟶ schemeSpace T)
-    (r : baseRing B S hS T) (V : SmallEtale B S hS X.1) :
-    (globalFunctionsOfMap (relocalizeSchemeSpaceMap B S S' hS hS' h X hX' f) r).1
-        (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor.obj V)) =
-      (globalFunctionsOfMap f r).1 (op V) := by
+    (r : baseRing B S hS T) (V : SmallEtale B S hS X.obj) :
+    (globalFunctionsOfMap (relocalizeSchemeSpaceMap B S S' hS hS' h X hX' f) r).val
+        (op ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.obj).functor.obj V)) =
+      (globalFunctionsOfMap f r).val (op V) := by
   have hc := chartToBaseOfMap_relocalizeSchemeSpaceMap B S S' hS hS' h X hX' f V
   let r' : baseRing B S' hS' ((Over.map h).obj T) := r
-  have key := congrArg (fun (c : ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.1).functor.obj
+  have key := congrArg (fun
+      (c : ((SmallEtale.relocalizeEquivalence B S S' hS hS' h X.obj).functor.obj
       V).obj.left ⟶ (Over.map h).obj T) =>
     (Scheme.Γ.map ((BigFppfOver.toScheme B S' hS').map c).op).hom r') hc
   exact key
@@ -123,7 +124,7 @@ theorem isProper_relocalizeSchemeSpaceMap (f : X ⟶ schemeSpace T) (hf : IsProp
     (relocalizeSchemeSpaceMap B S S' hS hS' h X hX' f).hom (𝟙 _)
     (relocalizeYonedaSchemeIso B S S' hS hS' h T).hom inferInstance (Iso.isIso_hom _)
     (Category.id_comp _)
-    ((isProper_relocalize_iff B S hS S' hS' h X.2 (schemeSpace T).2 f.hom).2 hf)
+    ((isProper_relocalize_iff B S hS S' hS' h X.property (schemeSpace T).property f.hom).2 hf)
 
 /-- **Flatness survives viewing the morphism over a larger base.** -/
 theorem isFlat_relocalizeSchemeSpaceMap (f : X ⟶ schemeSpace T) (hf : IsFlat B S hS f.hom) :
@@ -159,16 +160,16 @@ theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_relocalize
     (hfp : IsFinitePresentation B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (H : ∀ E' : DerivedCategory (spacesEtaleModelRingedTopos B S' hS'
-        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.1, hX'⟩ :
+        (⟨(OverShriek.relocalizePresheafFunctor h).obj X.obj, hX'⟩ :
           AlgebraicSpaces B S' hS')).Modules,
-      (spacesEtaleModelRingedTopos B S' hS' _).toRingedSite.IsPerfect E' →
+      (spacesEtaleModelRingedTopos B S' hS' _).IsPerfect E' →
       StacksDraft.PseudoCoherence.IsPseudoCoherent
         ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
           ((derivedPushforward (spacesEtaleModelToBaseRing B S' hS' _
             (baseRingHomOfMap (relocalizeSchemeSpaceMap B S S' hS hS' h X hX' f)))).obj E')))
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E) := by
   have hqcqs := qcqs_of_isFinitePresentation_schemeSpace hZ f hT hfp
   exact isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_isPseudoCoherent B S hS hZ
@@ -191,17 +192,17 @@ theorem isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_integers
       (f' : X' ⟶ schemeSpace T'), IsAffine ((BigFppfOver.toScheme B _ hZ).obj T') →
       IsProper B _ hZ f'.hom → IsFlat B _ hZ f'.hom → IsFinitePresentation B _ hZ f'.hom →
       ∀ E' : DerivedCategory (spacesEtaleModelRingedTopos B _ hZ X').Modules,
-        (spacesEtaleModelRingedTopos B _ hZ X').toRingedSite.IsPerfect E' →
+        (spacesEtaleModelRingedTopos B _ hZ X').IsPerfect E' →
         StacksDraft.PseudoCoherence.IsPseudoCoherent
           ((pointDerivedEquiv (R := baseRing B _ hZ T')).functor.obj
             ((derivedPushforward (spacesEtaleModelToBaseRing B _ hZ X'
               (baseRingHomOfMap f'))).obj E')))
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite.IsPerfect
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).IsPerfect
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj E) := by
   let h : B.obj hS ⟶ B.obj hZ := ⟨terminal.from S⟩
-  have hX' := isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ h X.1 X.2
+  have hX' := isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ h X.obj X.property
   exact isPerfect_derivedPushforward_spacesEtaleModelToBaseRing_of_relocalize B S (⊤_ Scheme.{u})
     hS hZ h X hX' hZ f hflat hfp hT
     (Hℤ _ _ (relocalizeSchemeSpaceMap B S (⊤_ Scheme.{u}) hS hZ h X hX' f) hT

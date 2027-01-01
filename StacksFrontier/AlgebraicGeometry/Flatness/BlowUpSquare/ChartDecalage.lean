@@ -73,8 +73,8 @@ include hD in
 affine chart, read in the global sections of `Spec Γ(X, U)`. -/
 theorem ideal_comap_fromSpec_top_eq_span (C : AffineChart
       { X := X, D := D, isEffectiveCartierDivisor := hD, M := M, isPerfect := hM }) :
-    (D.comap C.U.2.fromSpec).ideal ⟨⊤, isAffineOpen_top _⟩ =
-      Ideal.span {algebraMap Γ(X, C.U.1) (Stacks.Divisors.Eta.GammaTop Γ(X, C.U.1)) C.f} := by
+    (D.comap C.U.property.fromSpec).ideal ⟨⊤, isAffineOpen_top _⟩ =
+      Ideal.span {algebraMap Γ(X, C.U.val) (Stacks.Divisors.Eta.GammaTop Γ(X, C.U.val)) C.f} := by
   rw [Stacks.Blowup.ideal_comap_fromSpec_top D C.U, C.divisor_ideal, Ideal.map_span,
     Set.image_singleton]
   rfl
@@ -82,9 +82,9 @@ theorem ideal_comap_fromSpec_top_eq_span (C : AffineChart
 /-- The inverse image of the divisor along `Spec Γ(X, U) ⟶ X`, pulled back along
 `U ≅ Spec Γ(X, U)`, is the inverse image of the divisor on `U`. -/
 theorem comap_fromSpec_comap_isoSpec_hom (U : X.affineOpens) :
-    (D.comap U.2.fromSpec).comap U.2.isoSpec.hom = D.comap U.1.ι := by
+    (D.comap U.property.fromSpec).comap U.property.isoSpec.hom = D.comap U.val.ι := by
   rw [← Scheme.IdealSheafData.comap_comp]
-  exact congrArg D.comap U.2.isoSpec_hom_fromSpec
+  exact congrArg D.comap U.property.isoSpec_hom_fromSpec
 
 include hD in
 /-- **The derived décalage on an affine chart** (the second assertion of Stacks tag 0GTV read
@@ -92,39 +92,40 @@ at an affine open): on an affine chart `(U, A, f, M^•)` of `(X, D, M)`, the re
 `Lη_I M` to `U` is the complex of `𝒪_U`-modules attached to `η_f M^•`. -/
 def chartDerivedEtaIso (C : AffineChart
       { X := X, D := D, isEffectiveCartierDivisor := hD, M := M, isPerfect := hM }) :
-    (RingedSpace.PseudoCoherence.restrictModules X.toRingedSpace C.U.1).mapDerivedCategory.obj
+    (RingedSpace.PseudoCoherence.restrictModules X.toRingedSpace C.U.val).mapDerivedCategory.obj
         ((derivedEtaData D).functor.obj M) ≅
       DerivedCategory.Q.obj C.specEtaComplex :=
   haveI := hD
-  haveI : IsOpenImmersion C.U.2.fromSpec := IsAffineOpen.isOpenImmersion_fromSpec C.U.2
-  haveI : Stacks.Divisors.IsEffectiveCartierDivisor (D.comap C.U.2.fromSpec) :=
-    Stacks.Divisors.Eta.isEffectiveCartierDivisor_comap_of_isOpenImmersion D C.U.2.fromSpec
-  let j := C.U.2.isoSpec.hom
+  haveI : IsOpenImmersion C.U.property.fromSpec :=
+    IsAffineOpen.isOpenImmersion_fromSpec C.U.property
+  haveI : Stacks.Divisors.IsEffectiveCartierDivisor (D.comap C.U.property.fromSpec) :=
+    Stacks.Divisors.Eta.isEffectiveCartierDivisor_comap_of_isOpenImmersion D C.U.property.fromSpec
+  let j := C.U.property.isoSpec.hom
   let E := C.represents.choose
   let eM : DerivedCategory.Q.obj E ≅ M := C.represents.choose_spec.1.some
   let eU := C.represents.choose_spec.2.some
-  Stacks.Divisors.Eta.derivedEtaRestrictModulesObjIso D C.U.1 M ≪≫
-    (derivedEtaData (D.comap C.U.1.ι)).functor.mapIso
+  Stacks.Divisors.Eta.derivedEtaRestrictModulesObjIso D C.U.val M ≪≫
+    (derivedEtaData (D.comap C.U.val.ι)).functor.mapIso
       ((RingedSpace.PseudoCoherence.restrictModules X.toRingedSpace
-          C.U.1).mapDerivedCategory.mapIso eM.symm ≪≫
-        (RingedSpace.derivedRestrictModulesIsoRestrictFunctor X C.U.1).app _ ≪≫
-        (Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategoryFactors.app E ≪≫ eU ≪≫
+          C.U.val).mapDerivedCategory.mapIso eM.symm ≪≫
+        (RingedSpace.derivedRestrictModulesIsoRestrictFunctor X C.U.val).app _ ≪≫
+        (Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategoryFactors.app E ≪≫ eU ≪≫
         DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso
-          (Iso.refl (tilde.functor Γ(X, C.U.1) ⋙ Scheme.Modules.restrictFunctor j))
+          (Iso.refl (tilde.functor Γ(X, C.U.val) ⋙ Scheme.Modules.restrictFunctor j))
           (ComplexShape.up ℤ)).app C.complex.toCochainComplex).symm ≪≫
         ((Scheme.Modules.restrictFunctor j).mapDerivedCategoryFactors.app _).symm) ≪≫
     (nonempty_derivedEtaData_obj_iso_of_eq (comap_fromSpec_comap_isoSpec_hom D C.U).symm
       _).some ≪≫
-    (Stacks.Divisors.Eta.derivedEtaRestrictOpenObjIso (D.comap C.U.2.fromSpec) j _).symm ≪≫
+    (Stacks.Divisors.Eta.derivedEtaRestrictOpenObjIso (D.comap C.U.property.fromSpec) j _).symm ≪≫
     (Scheme.Modules.restrictFunctor j).mapDerivedCategory.mapIso
-      (Stacks.Divisors.Eta.derivedEtaTildeChartIso Γ(X, C.U.1) (D.comap C.U.2.fromSpec) C.f
+      (Stacks.Divisors.Eta.derivedEtaTildeChartIso Γ(X, C.U.val) (D.comap C.U.property.fromSpec) C.f
         C.complex (ideal_comap_fromSpec_top_eq_span D hD M hM C)) ≪≫
     (Scheme.Modules.restrictFunctor j).mapDerivedCategoryFactors.app _ ≪≫
     DerivedCategory.Q.mapIso ((Functor.mapHomologicalComplexCompIso
-      (Iso.refl (tilde.functor Γ(X, C.U.1) ⋙ Scheme.Modules.restrictFunctor j))
+      (Iso.refl (tilde.functor Γ(X, C.U.val) ⋙ Scheme.Modules.restrictFunctor j))
       (ComplexShape.up ℤ)).app C.etaComplex) ≪≫
     DerivedCategory.Q.mapIso
-      (Stacks.AffineTilde.transportTildeComplexIsoRestrict Γ(X, C.U.1) C.U.2.isoSpec.symm
+      (Stacks.AffineTilde.transportTildeComplexIsoRestrict Γ(X, C.U.val) C.U.property.isoSpec.symm
         C.etaComplex).symm
 
 include hD in

@@ -59,7 +59,7 @@ algebraic spaces along which the inverse image of `Z` is an effective Cartier di
 then there is exactly one morphism `l : Y ⟶ X'` with `l ≫ b = y`.
 
 This is finality of `b` in the category `𝒞` of Stacks 085U read on objects and morphisms. -/
-theorem IsBlowupAlong.existsUnique_lift {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X}
+theorem IsBlowupAlong.existsUnique_lift {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b) {Y : AlgebraicSpaces B S hS} (y : Y ⟶ X)
     (hy : IsPullbackDefined B S hS y Z) :
     ∃! l : Y ⟶ X', l ≫ b = y := by
@@ -75,22 +75,22 @@ A morphism `b : X' ⟶ X` along which the inverse image of the closed subspace `
 Cartier divisor, and through which every morphism to `X` with that same property factors
 uniquely, is the blowup of `X` in `Z`: it is a final object of the category `𝒞` of
 Stacks 085U. -/
-theorem isBlowupAlong_of_existsUnique_lift {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X}
+theorem isBlowupAlong_of_existsUnique_lift {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X}
     (hb : IsPullbackDefined B S hS b Z)
     (H : ∀ (Y : AlgebraicSpaces B S hS) (y : Y ⟶ X), IsPullbackDefined B S hS y Z →
       ∃! l : Y ⟶ X', l ≫ b = y) :
     IsBlowupAlong B S hS Z b := by
   refine ⟨hb, ⟨IsTerminal.ofUniqueHom (fun W => ObjectProperty.homMk
-    (Over.homMk (H W.1.left W.1.hom W.2).choose
-      (H W.1.left W.1.hom W.2).choose_spec.1)) ?_⟩⟩
+    (Over.homMk (H W.obj.left W.obj.hom W.property).choose
+      (H W.obj.left W.obj.hom W.property).choose_spec.1)) ?_⟩⟩
   intro W m
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)
-  exact (H W.1.left W.1.hom W.2).choose_spec.2 m.hom.left (Over.w m.hom)
+  exact (H W.obj.left W.obj.hom W.property).choose_spec.2 m.hom.left (Over.w m.hom)
 
 /-- **Stacks 085U, in the form its consumers use.** A morphism `b : X' ⟶ X` is the blowup of `X`
 in a closed subspace `Z` exactly when the inverse image of `Z` is an effective Cartier divisor on
 `X'` and every morphism to `X` with that property factors uniquely through `b`. -/
-theorem isBlowupAlong_iff_existsUnique_lift {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X} :
+theorem isBlowupAlong_iff_existsUnique_lift {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X} :
     IsBlowupAlong B S hS Z b ↔
       IsPullbackDefined B S hS b Z ∧
         ∀ (Y : AlgebraicSpaces B S hS) (y : Y ⟶ X), IsPullbackDefined B S hS y Z →

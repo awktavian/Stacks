@@ -66,7 +66,7 @@ theorem finite_irreducibleComponents_opens {X : Scheme.{u}}
   have hUgen : Finite (genericPoints U.toScheme) := by
     refine Finite.of_injective
       (fun η : genericPoints U.toScheme =>
-        (⟨U.ι η.1, hU.mem_genericPoints η.2⟩ : genericPoints X)) ?_
+        (⟨U.ι η.val, hU.mem_genericPoints η.property⟩ : genericPoints X)) ?_
     intro a b hab
     exact Subtype.ext (hU.injective (congrArg (fun z : genericPoints X => (z : X)) hab))
   exact Finite.of_equiv _ (genericPoints.equiv (α := U.toScheme))

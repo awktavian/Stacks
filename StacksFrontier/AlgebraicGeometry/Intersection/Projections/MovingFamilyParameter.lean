@@ -132,7 +132,7 @@ public theorem representsParameterPoint_lineEnd [IsAlgClosed k]
       apply_lineEnd]
     rfl
   have hrne : (Module.evalEquiv k (V →ₗ[k] V)) (dualEndClosedPointsEquiv k V p).rep ≠ 0 :=
-    fun h => (dualEndClosedPointsEquiv k V p).rep_nonzero
+    fun h => (dualEndClosedPointsEquiv k V p).rep_ne_zero
       ((Module.evalEquiv k (V →ₗ[k] V)).map_eq_zero_iff.1 h)
   obtain ⟨c, hc⟩ := Module.Dual.exists_units_smul_eq_of_forall_eq_zero_iff hrne hzero
   have hcr : (c : k) • (dualEndClosedPointsEquiv k V p).rep = lineEnd k V L μ := by
@@ -141,9 +141,9 @@ public theorem representsParameterPoint_lineEnd [IsAlgClosed k]
   refine ⟨hne, ?_⟩
   have h3 : Projectivization.mk k (lineEnd k V L μ) hne =
       Projectivization.mk k (dualEndClosedPointsEquiv k V p).rep
-        (dualEndClosedPointsEquiv k V p).rep_nonzero :=
+        (dualEndClosedPointsEquiv k V p).rep_ne_zero :=
     (Projectivization.mk_eq_mk_iff k (lineEnd k V L μ) (dualEndClosedPointsEquiv k V p).rep hne
-      (dualEndClosedPointsEquiv k V p).rep_nonzero).mpr ⟨c, by rw [Units.smul_def]; exact hcr⟩
+      (dualEndClosedPointsEquiv k V p).rep_ne_zero).mpr ⟨c, by rw [Units.smul_def]; exact hcr⟩
   rw [h3, Projectivization.mk_rep]
 
 end AlgebraicGeometry.ProjectiveSpaceOfModule

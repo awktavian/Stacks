@@ -232,24 +232,24 @@ instance uliftFreeYonedaProjective (X : C) :
 universe-lifted representables. At `C = Δ` the summands are the free presheaves of modules on
 the standard simplices, `SSet.stdSimplex` being `CategoryTheory.uliftYoneda` by definition. -/
 abbrev stdCover (M : PresheafOfModules.{u} R) : PresheafOfModules.{u} R :=
-  ∐ (fun m : M.Elements => (free R).obj (uliftYoneda.{u}.obj m.1.unop))
+  ∐ (fun m : M.Elements => (free R).obj (uliftYoneda.{u}.obj m.obj.unop))
 
 /-- The canonical map `PresheafOfModules.stdCover M ⟶ M`, given on the summand indexed by a
 section by the map that section corresponds to under
 `PresheafOfModules.freeUliftYonedaEquiv`. -/
 def fromStdCover (M : PresheafOfModules.{u} R) : M.stdCover ⟶ M :=
-  Sigma.desc (fun m => freeUliftYonedaEquiv.symm m.2)
+  Sigma.desc (fun m => freeUliftYonedaEquiv.symm m.val)
 
 /-- **`PresheafOfModules.fromStdCover` is an epimorphism**: the summand indexed by a section
 already hits that section. -/
 instance epi_fromStdCover (M : PresheafOfModules.{u} R) : Epi M.fromStdCover := by
   refine epi_of_surjective (fun X x => ⟨?_, ?_⟩)
   · exact (Sigma.ι (fun m : M.Elements =>
-      (free R).obj (uliftYoneda.{u}.obj m.1.unop)) (M.elementsMk X x)).app X
+      (free R).obj (uliftYoneda.{u}.obj m.obj.unop)) (M.elementsMk X x)).app X
       (ModuleCat.freeMk (ULift.up (𝟙 X.unop)))
   · have h := ConcreteCategory.congr_hom
       ((evaluation R X ⋙ forget _).congr_map
-        (Sigma.ι_comp_desc (fun m : M.Elements => freeUliftYonedaEquiv.symm m.2)
+        (Sigma.ι_comp_desc (fun m : M.Elements => freeUliftYonedaEquiv.symm m.val)
           (M.elementsMk X x))) (ModuleCat.freeMk (ULift.up (𝟙 X.unop)))
     exact h.trans (freeUliftYonedaEquiv_symm_app M X.unop x)
 
@@ -919,7 +919,7 @@ theorem quasiIso_mooreCochainBaseChange_app_stdCover (M : SMod O)
     (hφ : QuasiIso ((alternatingFaceMapCochainComplex AddCommGrpCat.{u}).map (unitMap φ))) :
     QuasiIso ((mooreCochainBaseChange φ).app M.stdCover) :=
   CochainComplex.quasiIso_app_sigma (mooreCochainBaseChange φ) _
-    (fun m => quasiIso_mooreCochainBaseChange_app_freeStdSimplex φ m.1.unop hφ)
+    (fun m => quasiIso_mooreCochainBaseChange_app_freeStdSimplex φ m.obj.unop hφ)
 
 end Stacks.SimplicialModules
 
@@ -980,24 +980,24 @@ instance uliftFreeYonedaProjective' (X : C) :
 universe-lifted representables. At `C = Δ` the summands are the free presheaves of modules on
 the standard simplices, `SSet.stdSimplex` being `CategoryTheory.uliftYoneda` by definition. -/
 abbrev stdCover' (M : PresheafOfModules.{max u₀ u} R) : PresheafOfModules.{max u₀ u} R :=
-  ∐ (fun m : M.Elements => (free R).obj (uliftYoneda.{u}.obj m.1.unop))
+  ∐ (fun m : M.Elements => (free R).obj (uliftYoneda.{u}.obj m.obj.unop))
 
 /-- The canonical map `PresheafOfModules.stdCover' M ⟶ M`, given on the summand indexed by a
 section by the map that section corresponds to under
 `PresheafOfModules.freeUliftYonedaEquiv'`. -/
 def fromStdCover' (M : PresheafOfModules.{max u₀ u} R) : M.stdCover' ⟶ M :=
-  Sigma.desc (fun m => freeUliftYonedaEquiv'.symm m.2)
+  Sigma.desc (fun m => freeUliftYonedaEquiv'.symm m.val)
 
 /-- **`PresheafOfModules.fromStdCover'` is an epimorphism**: the summand indexed by a section
 already hits that section. -/
 instance epi_fromStdCover' (M : PresheafOfModules.{max u₀ u} R) : Epi M.fromStdCover' := by
   refine epi_of_surjective (fun X x => ⟨?_, ?_⟩)
   · exact (Sigma.ι (fun m : M.Elements =>
-      (free R).obj (uliftYoneda.{u}.obj m.1.unop)) (M.elementsMk X x)).app X
+      (free R).obj (uliftYoneda.{u}.obj m.obj.unop)) (M.elementsMk X x)).app X
       (ModuleCat.freeMk (ULift.up (𝟙 X.unop)))
   · have h := ConcreteCategory.congr_hom
       ((evaluation R X ⋙ forget _).congr_map
-        (Sigma.ι_comp_desc (fun m : M.Elements => freeUliftYonedaEquiv'.symm m.2)
+        (Sigma.ι_comp_desc (fun m : M.Elements => freeUliftYonedaEquiv'.symm m.val)
           (M.elementsMk X x))) (ModuleCat.freeMk (ULift.up (𝟙 X.unop)))
     exact h.trans (freeUliftYonedaEquiv_symm_app' M X.unop x)
 
@@ -1375,7 +1375,7 @@ theorem quasiIso_mooreCochainBaseChange_app_stdCover' (M : SMod O)
     (hφ : QuasiIso ((alternatingFaceMapCochainComplex AddCommGrpCat.{u}).map (unitMap' φ))) :
     QuasiIso ((mooreCochainBaseChange' φ).app M.stdCover') :=
   CochainComplex.quasiIso_app_sigma (mooreCochainBaseChange' φ) _
-    (fun m => quasiIso_mooreCochainBaseChange_app_freeStdSimplex' φ m.1.unop hφ)
+    (fun m => quasiIso_mooreCochainBaseChange_app_freeStdSimplex' φ m.obj.unop hφ)
 
 end Stacks.SimplicialModules
 

@@ -106,7 +106,7 @@ lemma univ_subset_preimage_homTargetMap :
       restrictOpenHom_hom_left]
     rfl
   rw [Set.mem_preimage, Set.mem_preimage, hz]
-  exact hWE ((pullback.snd f ((D.restrictOpen W hWinv).over.hom ≫ f)) z).2
+  exact hWE ((pullback.snd f ((D.restrictOpen W hWinv).over.hom ≫ f)) z).property
 
 variable (h₁ : (⇑(pullback.fst (D.over.hom ≫ f) f) ⁻¹' E) ⊆
       ⇑D.transitionPullbackIso.hom ⁻¹' (⇑(pullback.snd f (D.over.hom ≫ f)) ⁻¹' E))

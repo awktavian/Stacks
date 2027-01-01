@@ -69,6 +69,10 @@ the negative degrees `n`; the components of every `c(Z ⟶ X, E)` there vanish
 * [Stacks Project, Tag 0GUE](https://stacks.math.columbia.edu/tag/0GUE)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -163,13 +167,13 @@ theorem supportedTotalLocalizedChern_fst (E : supportedPerfectDerivedCategory i)
     (supportedTotalLocalizedChern C a hX E).1 =
       (1 : localizedBivariantGrading C (gysinSystemOfInvertible C) (i ≫ a) a i rfl 1).1 := by
   have key : ∀ (c : TotalChowClass C a), c 0 = (1 : TotalChowClass C a) 0 →
-      ∀ n : {n : ℤ // n < ((1 : ℕ) : ℤ)}, c.intComponent C a n.1 =
+      ∀ n : {n : ℤ // n < ((1 : ℕ) : ℤ)}, c.intComponent C a n.val =
         (1 : localizedBivariantGrading C (gysinSystemOfInvertible C) (i ≫ a) a i rfl 1).1 n := by
     rintro c hc ⟨n, hn⟩
     by_cases h0 : n = 0
     · subst h0
       rw [localizedGrading_one_fst_of_eq rfl, TotalChowClass.intComponent, dite_eq_left le_rfl]
-      show bivariantClassDegreeCongr C _ a a (𝟙 X) (Category.id_comp a) _ (c 0) = _
+      change bivariantClassDegreeCongr C _ a a (𝟙 X) (Category.id_comp a) _ (c 0) = _
       rw [hc, TotalChowClass.one_apply_zero, bivariantClassDegreeCongr_bivariantClassDegreeCongr]
     · rw [localizedGrading_one_fst_of_ne h0,
         TotalChowClass.intComponent_of_neg _ (show n < 0 by push_cast at hn; omega)]
@@ -203,11 +207,12 @@ theorem supportedTotalLocalizedChern_triangle (T : Triangle (supportedPerfectDer
     (hT : T ∈ distTriang (supportedPerfectDerivedCategory i)) :
     supportedTotalLocalizedChern C a hX T.obj₂ =
       supportedTotalLocalizedChern C a hX T.obj₁ * supportedTotalLocalizedChern C a hX T.obj₃ := by
+  obtain ⟨E₁, E₂, E₃, f, g, h⟩ := T
   rw [localizedGrading_mul_def]
-  exact (supportedPerfectData C a i T.obj₁).totalLocalizedChern_triangle_eq_cutoffMul
-    T.obj₁.property.1 T.obj₂.property.1 T.obj₃.property.1 (p₁ := 1) (p₃ := 1) (r := 1) le_rfl
-    _ _ _ hT (exists_isFiniteLocallyFreeOfRankLT_one_of_supportedPerfect T.obj₁)
-    (exists_isFiniteLocallyFreeOfRankLT_one_of_supportedPerfect T.obj₃)
+  exact (supportedPerfectData C a i E₁).totalLocalizedChern_triangle_eq_cutoffMul
+    E₁.property.1 E₂.property.1 E₃.property.1 (p₁ := 1) (p₃ := 1) (r := 1) le_rfl
+    _ _ _ hT (exists_isFiniteLocallyFreeOfRankLT_one_of_supportedPerfect E₁)
+    (exists_isFiniteLocallyFreeOfRankLT_one_of_supportedPerfect E₃)
     (Or.inr (Or.inr (Or.inl hX)))
 
 end Class

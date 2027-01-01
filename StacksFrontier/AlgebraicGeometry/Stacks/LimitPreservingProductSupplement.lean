@@ -65,11 +65,11 @@ theorem isLimitPreservingOverTerminal_of_descentObj
       (((BigAffineFppf.inclusion B S hS).mapCone c).π.app k) δ :=
     𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift _ _
   have hβ : 𝒴.val.p.IsHomLift
-      (𝟙 ((BigAffineFppf.inclusion B S hS).mapCone c).pt) (𝟙 x.1) :=
-    IsHomLift.of_fac' 𝒴.val.p _ _ x.2 x.2 (by simp)
+      (𝟙 ((BigAffineFppf.inclusion B S hS).mapCone c).pt) (𝟙 x.val) :=
+    IsHomLift.of_fac' 𝒴.val.p _ _ x.property x.property (by simp)
   exact exists_descent_datum_of_descent 𝒴.val.p
     (D ⋙ BigAffineFppf.inclusion B S hS)
-    ((BigAffineFppf.inclusion B S hS).mapCone c) i y x γ hγ k s xk x δ (𝟙 x.1)
+    ((BigAffineFppf.inclusion B S hS).mapCone c) i y x γ hγ k s xk x δ (𝟙 x.val)
     hδSC hβ inferInstance
 
 /-- **The structure morphism of the self-product of a limit preserving category fibred in

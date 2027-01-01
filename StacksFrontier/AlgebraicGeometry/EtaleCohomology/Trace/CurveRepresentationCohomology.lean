@@ -55,22 +55,22 @@ universe u r
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f]
   (K : Type u) [Field K] [Algebra k K] [Algebra.IsAlgebraic k K] (Λ : Type r) [Ring Λ] [Finite Λ]
 
 omit [Smooth f] [GeometricallyConnected f] in
 include f in
 /-- A curve is connected, being integral. -/
-theorem connectedSpace_of_isCurve : ConnectedSpace X.1 :=
-  have : IsIntegral X.1 := (inferInstance : IsCurve k f).toIsIntegral
+theorem connectedSpace_of_isCurve : ConnectedSpace X.obj :=
+  have : IsIntegral X.obj := (inferInstance : IsCurve k f).toIsIntegral
   inferInstance
 
 omit [Smooth f] [GeometricallyConnected f] in
 include f in
 /-- A curve is nonempty, being integral. -/
-theorem nonempty_of_isCurve : Nonempty X.1 :=
-  have : IsIntegral X.1 := (inferInstance : IsCurve k f).toIsIntegral
+theorem nonempty_of_isCurve : Nonempty X.obj :=
+  have : IsIntegral X.obj := (inferInstance : IsCurve k f).toIsIntegral
   inferInstance
 
 omit [Smooth f] [GeometricallyConnected f] in
@@ -78,7 +78,7 @@ omit [Smooth f] [GeometricallyConnected f] in
 containing the curve. -/
 theorem contains_fieldBaseChange_of_isCurve : B.Contains (fieldBaseChange (Over.mk f) K) :=
   have := nonempty_of_isCurve B X f
-  contains_fieldBaseChange f K B X.2
+  contains_fieldBaseChange f K B X.property
 
 /-- **Stacks Project, Tag 03VL, first identification: `H⁰(X_K, ℱ_ρ) = M^{π₁(X_K, η̄)}`,
 functorially in `ρ`.** For a geometrically connected smooth curve `X` over `k`, an algebraic
@@ -113,7 +113,7 @@ theorem not_isProper_fieldBaseChange_of_not_isProjective (hnp : ¬ IsProjective 
   intro hK
   have hf : IsProper f := isProper_of_isProper_fieldBaseChange f K hK
   refine hnp ?_
-  have hdim : topologicalKrullDim (X.1 : Type u) ≤ 1 :=
+  have hdim : topologicalKrullDim (X.obj : Type u) ≤ 1 :=
     (IsCurve.topologicalKrullDim_eq_one (k := k) (f := f)).le
   open Stacks.HQuasiProjectiveDimensionOne in
   exact (isProjectiveMorphism_of_isProper_of_topologicalKrullDim_le_one f hdim).isProjective
@@ -132,7 +132,7 @@ theorem isZero_curveCompactlySupportedCohomologyZero_of_not_isProjective
     (jbar : CompactificationOf (Over.mk (pullback.snd (Over.mk f).hom (specAlgebraMap k K))))
     (y : GeometricPoint (fieldBaseChange (Over.mk f) K))
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K
           (contains_fieldBaseChange_of_isCurve B X f K)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -150,7 +150,7 @@ theorem isZero_curveCompactlySupportedCohomologyZero_of_not_isProjective
   have : QuasiCompact (Over.mk f).hom := inferInstanceAs (QuasiCompact f)
   have : IsSeparated (Over.mk f).hom := inferInstanceAs (IsSeparated f)
   let : ConnectedSpace (fieldBaseChangeObj B X f K
-      (contains_fieldBaseChange_of_isCurve B X f K)).1 :=
+      (contains_fieldBaseChange_of_isCurve B X f K)).obj :=
     connectedSpace_fieldBaseChange f K
   have e : (geometricRepresentationSheaf B X (y.map (fieldBaseChangeObjProj B X f K
         (contains_fieldBaseChange_of_isCurve B X f K)).hom) Λ f K).obj M ≅

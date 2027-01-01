@@ -59,11 +59,11 @@ theorem curvesPlusSmallProperty_of_hom {x y : ShrinkHoms (CurveFamily B hZ)} (f 
 /-- Over a scheme-valued point of the small-hom model of the stack of curves, the families in
 `Curves⁺` are those over an open subscheme of the base. -/
 theorem exists_open_over_curvesSmall (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ ShrinkHoms (CurveFamily B hZ))
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ ShrinkHoms (CurveFamily B hZ))
     (hy : y ⋙ curvesSmallProjection B hZ = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.1 U.left.2,
+    ∃ V : BigFppfOver B U.left.obj U.left.property,
       _root_.AlgebraicGeometry.IsOpenImmersion (B.inclusion.map V.hom) ∧
-      ∀ T : BigFppfOver B U.left.1 U.left.2,
+      ∀ T : BigFppfOver B U.left.obj U.left.property,
         curvesPlusSmallProperty B hZ (y.obj T) ↔ Nonempty (T ⟶ V) :=
   exists_open_over_iff_of_exists_isOpenSubspace B hZ (IsFiniteNonSmoothLocus B hZ)
     (CurveFamily.exists_isOpenSubspace_finiteNonSmoothLocus B hZ) U
@@ -94,7 +94,7 @@ theorem exists_openSubstack_curvesPlus
                 Stack.fullSubcategoryBased (curvesShrinkHomsAlgebraicStack B hZ hCurvesAlgebraic)
                   V.property,
               Nonempty (g.comp (Stack.fullSubcategoryBasedInclusion _ V.property) ≅ y)) ↔
-            ∃ Z : Subfunctor X.total.1, Space.IsClosedSubspace B integerBase hZ Z ∧
+            ∃ Z : Subfunctor X.total.obj, Space.IsClosedSubspace B integerBase hZ Z ∧
               Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
                 CurveFamily.nonSmoothLocus B hZ X ∧
               Space.IsFinite B integerBase hZ (Z.ι ≫ X.toBase.hom)) ∧
@@ -102,7 +102,7 @@ theorem exists_openSubstack_curvesPlus
                 Stack.fullSubcategoryBased (curvesShrinkHomsAlgebraicStack B hZ hCurvesAlgebraic)
                   V.property,
               Nonempty (g.comp (Stack.fullSubcategoryBasedInclusion _ V.property) ≅ y)) ↔
-            ∀ Z : Subfunctor X.total.1, Space.IsClosedSubspace B integerBase hZ Z →
+            ∀ Z : Subfunctor X.total.obj, Space.IsClosedSubspace B integerBase hZ Z →
               Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
                 CurveFamily.nonSmoothLocus B hZ X →
               Space.IsFinite B integerBase hZ (Z.ι ≫ X.toBase.hom))) ∧
@@ -130,7 +130,7 @@ theorem exists_openSubstack_curvesPlus
     dsimp only
     intro y hy
     obtain ⟨V, hV, hchar⟩ := exists_open_over_curvesSmall B hZ U y hy
-    exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.1 U.left.2 V,
+    exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.obj U.left.property V,
       nonempty_equivalenceOver_baseChange_of_open (curvesSmallProjection B hZ) P hP
         (curvesSmallProjection_isFiberedInGroupoids B hZ) U y hy V hV hchar⟩
   have hopen : Stack.IsOpenImmersion B integerBase hZ

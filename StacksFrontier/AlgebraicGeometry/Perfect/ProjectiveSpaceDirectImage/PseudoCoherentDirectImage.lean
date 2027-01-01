@@ -209,7 +209,7 @@ theorem exists_singleFunctor_twists_epi
       IsTwistLike n M ∧
         Epi ((DerivedCategory.homologyFunctor (projectiveSpaceOver n (Spec (.of A))).Modules j).map
           β) := by
-  have hft : SheafOfModules.IsFiniteType ((DerivedCategory.homologyFunctor
+  have hft : SheafOfModules.IsFiniteType.{u, u, u} ((DerivedCategory.homologyFunctor
       (projectiveSpaceOver n (Spec (.of A))).Modules j).obj C) :=
     RingedSpace.isFiniteType_homology_of_isPseudoCoherentFrom
       (X := (projectiveSpaceOver n (Spec (.of A))).toRingedSpace) C j (hC j)
@@ -228,7 +228,8 @@ theorem exists_singleFunctor_twists_epi
   obtain ⟨S, hS⟩ := exists_finiteTypeQuasicoherentSubobject_epi_comp_of_qcqs hft
     (K.homologyπ j ≫ eH.hom)
   obtain ⟨r, d, b, hb, p, hp, -⟩ := Stacks.ProjectiveSpace.exists_epi_biproduct_tensorPowModule
-    n (Spec (.of A)) 0 (S.obj : (projectiveSpaceOver n (Spec (.of A))).Modules) S.2.1 S.2.2
+    n (Spec (.of A)) 0 (S.obj : (projectiveSpaceOver n
+        (Spec (.of A))).Modules) S.property.1 S.property.2
   have hM : IsTwistLike n b.pt :=
     (isTwistLike_biproduct r _ fun i => isTwistLike_tensorPowModule (d i)).of_iso
       (biproduct.uniqueUpToIso _ hb).symm
@@ -247,7 +248,8 @@ theorem exists_singleFunctor_twists_epi
       (DerivedCategory.homologyFunctorFactors (projectiveSpaceOver n (Spec (.of A))).Modules j)
       ψ).2 (epi_homologyMap_mkHomFromSingle φ hφ)
   rw [Functor.map_comp, Functor.map_comp]
-  infer_instance
+  exact @epi_comp _ _ _ _ _ _ (IsIso.epi_of_iso _) _
+    (@epi_comp _ _ _ _ _ _ hQ _ (IsIso.epi_of_iso _))
 
 /-! ### The induction -/
 

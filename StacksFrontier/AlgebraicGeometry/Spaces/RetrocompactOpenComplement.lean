@@ -94,15 +94,15 @@ private theorem retroIsRetrocompact_of_affine_local {V' : Scheme.{u}} {E : Set V
   intro K hKcompact hKopen
   let A : V'.Opens := ⟨K, hKopen⟩
   let ι := {W : V'.Opens // IsAffineOpen W ∧ (W : Set V') ⊆ K}
-  let O : ι → Set V' := fun W => W.1
+  let O : ι → Set V' := fun W => W.val
   have hcover : K ⊆ ⋃ W : ι, O W := by
     intro s hs
     obtain ⟨W, hWa, hsW, hWA⟩ := exists_isAffineOpen_mem_and_subset (U := A) hs
     exact Set.mem_iUnion.mpr ⟨⟨W, hWa, hWA⟩, hsW⟩
-  obtain ⟨T, hT⟩ := hKcompact.elim_finite_subcover O (fun W => W.1.2) hcover
+  obtain ⟨T, hT⟩ := hKcompact.elim_finite_subcover O (fun W => W.val.is_open') hcover
   have hcompact (W : ι) : IsCompact (O W ∩ E) := by
     simpa [O, Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι, Set.inter_comm]
-      using (haff W.1 W.2.1).image W.1.ι.continuous
+      using (haff W.val W.property.1).image W.val.ι.continuous
   have heq : E ∩ K = ⋃ W ∈ T, O W ∩ E := by
     ext s
     constructor
@@ -111,7 +111,7 @@ private theorem retroIsRetrocompact_of_affine_local {V' : Scheme.{u}} {E : Set V
       exact Set.mem_iUnion₂.mpr ⟨W, hWT, hsW, hsE⟩
     · intro hs
       obtain ⟨W, -, hsW, hsE⟩ := Set.mem_iUnion₂.mp hs
-      exact ⟨hsE, W.2.2 hsW⟩
+      exact ⟨hsE, W.property.2 hsW⟩
   rw [heq]
   exact T.isCompact_biUnion fun W _ => hcompact W
 

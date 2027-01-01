@@ -109,7 +109,7 @@ theorem cycleGroupRestrict_cap (C : ChowSituation.{u}) {X Y U V : Scheme.{u}}
     cycleGroupRestrict C (f ≫ sY) (fU ≫ sV) j
         (by rw [← Category.assoc, h, Category.assoc, hi]) ((r : ℤ) + e)
         (cap C sY f α β) =
-      cap C sV fU (restrictedFamily f fU j i h r α).1
+      cap C sV fU (restrictedFamily f fU j i h r α).val
         (cycleGroupRestrict C sY sV i hi e β) := by
   let : LocallyOfFiniteType fU := by
     let : LocallyOfFiniteType (fU ≫ i) := h ▸ inferInstance
@@ -121,17 +121,17 @@ theorem cycleGroupRestrict_cap (C : ChowSituation.{u}) {X Y U V : Scheme.{u}}
   rw [cycleGroupRestrict_apply, cap_apply, cap_apply]
   simp only [capCoeff]
   have hpoint : f (j x) = i (fU x) := congrArg (fun g : U ⟶ Y => g x) h
-  change β.1 (f (j x)) *
+  change β.val (f (j x)) *
       (α (f (j x)) : AlgebraicCycle (f.fiber (f (j x))) ℤ) (f.asFiber (j x)) =
-    (cycleGroupRestrict C sY sV i hi e β).1 (fU x) *
-      ((restrictedFamily f fU j i h r α).1 (fU x) :
+    (cycleGroupRestrict C sY sV i hi e β).val (fU x) *
+      ((restrictedFamily f fU j i h r α).val (fU x) :
         AlgebraicCycle (fU.fiber (fU x)) ℤ) (fU.asFiber x)
   rw [cycleGroupRestrict_apply]
   have hCoeff :=
     (familyCoefficient_eq_of_fiberPoint_eq f α hpoint (f.asFiber (j x))).trans
       (congrArg (fun z => (α (i (fU x)) : AlgebraicCycle (f.fiber (i (fU x))) ℤ) z)
         (restrictedFiberMap_asFiber f fU j i h x).symm)
-  rw [hCoeff, (restrictedFamily f fU j i h r α).2 (fU x) (fU.asFiber x)]
+  rw [hCoeff, (restrictedFamily f fU j i h r α).property (fU x) (fU.asFiber x)]
   congr 2
 
 end Stacks.Chow

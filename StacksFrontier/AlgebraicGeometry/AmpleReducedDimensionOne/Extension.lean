@@ -120,15 +120,15 @@ instance is generic in the two ideal sheaves, because the codomain of that morph
 With the closed set spelled out on both sides the instance is found as a
 `def`, and with the codomain spelled through `componentScheme` it is found only as an `abbrev`. -/
 abbrev componentCloseds (C : irreducibleComponents (X : Type u)) : Closeds (X : Type u) :=
-  ⟨C.1, isClosed_of_mem_irreducibleComponents C.1 C.2⟩
+  ⟨C.val, isClosed_of_mem_irreducibleComponents C.val C.property⟩
 
 /-- The union of the irreducible components other than `C` is closed: a Noetherian space has
 finitely many irreducible components, and each is closed. -/
 theorem isClosed_iUnion_ne (C : irreducibleComponents (X : Type u)) :
-    IsClosed (⋃ D : {D : irreducibleComponents (X : Type u) // D ≠ C}, (D.1.1 : Set X)) :=
+    IsClosed (⋃ D : {D : irreducibleComponents (X : Type u) // D ≠ C}, (D.val.val : Set X)) :=
   have : Finite (irreducibleComponents (X : Type u)) :=
     TopologicalSpace.NoetherianSpace.finite_irreducibleComponents.to_subtype
-  isClosed_iUnion_of_finite fun D => isClosed_of_mem_irreducibleComponents D.1.1 D.1.2
+  isClosed_iUnion_of_finite fun D => isClosed_of_mem_irreducibleComponents D.val.val D.val.property
 
 /-- The union of the irreducible components other than `C`, as a closed set.  This is the `Z` of
 the last paragraph of the proof of Tag 09NX. -/
@@ -147,7 +147,7 @@ theorem mem_otherComponents_iff {C : irreducibleComponents (X : Type u)} (x : X)
   constructor
   · intro hmem
     obtain ⟨D, hD⟩ := Set.mem_iUnion.mp hmem
-    exact ⟨D.1, D.2, hD⟩
+    exact ⟨D.val, D.property, hD⟩
   · rintro ⟨D, hD, hx⟩
     exact Set.mem_iUnion.mpr ⟨⟨D, hD⟩, hx⟩
 
@@ -294,7 +294,7 @@ theorem unit_app_eq_zero_of_hom {Z W : Scheme.{u}} (g : W ⟶ Z) {A B : Z.Module
     congrArg (fun ψ : A ⟶ _ => AlgebraicGeometry.Scheme.Modules.Hom.app ψ V y) hnat
   refine h1.trans ?_
   rw [AlgebraicGeometry.Scheme.Modules.Hom.comp_app]
-  show AlgebraicGeometry.Scheme.Modules.Hom.app
+  change AlgebraicGeometry.Scheme.Modules.Hom.app
     ((Scheme.Modules.pullback g ⋙ Scheme.Modules.pushforward g).map φ) V
       (AlgebraicGeometry.Scheme.Modules.Hom.app
         ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app A) V y) = 0
@@ -371,7 +371,7 @@ end Crossing
 restriction, and that restriction is the zero section. -/
 theorem notMem_nonvanishingLocus_of_unit_app_top_eq_zero {Y Z : Scheme.{u}} (j : Z ⟶ Y)
     (N : Y.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N]
     (c : Γ(N, ⊤))
     (hc : ((Scheme.Modules.pullbackPushforwardAdjunction j).unit.app N).app ⊤ c = 0) (z : Z) :
     j z ∉ nonvanishingLocus (X := Y.toRingedSpace) N (sectionsOfTop N c) := by
@@ -503,7 +503,7 @@ theorem exists_isAmple_of_isReduced_of_topologicalKrullDim_le_one (Y : Scheme.{u
     [AlgebraicGeometry.IsNoetherian Y] [AlgebraicGeometry.IsReduced Y] [Y.IsSeparated]
     (hdim : topologicalKrullDim (Y : Type u) ≤ 1) :
     ∃ (M : Y.Modules)
-      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M),
+      (_ : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M),
       AlgebraicGeometry.Scheme.Modules.IsAmple Y M := by
   obtain ⟨M, hM, t, htaff, hT, hcomp⟩ :=
     exists_isAffineOpen_nonvanishingOpen_componentOverlap_subset Y hdim

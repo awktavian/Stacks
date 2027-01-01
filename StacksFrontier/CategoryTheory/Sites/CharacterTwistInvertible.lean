@@ -129,18 +129,18 @@ theorem mem_characterSections_twistSelfSection :
       characterSections W act χ (characterTwist W act χ J).obj := by
   intro g
   have hnat := NatTrans.naturality_apply
-    (toSheafify J (characterTwistPresheaf W act χ)) ((act g).hom).op
+    (toSheafify J (characterTwistPresheaf W act χ)) ((act g).asIso.hom).op
     (twistedGenerator W act χ (𝟙 W))
-  have hgen : (characterTwistPresheaf W act χ).map ((act g).hom).op
+  have hgen : (characterTwistPresheaf W act χ).map ((act g).asIso.hom).op
       (twistedGenerator W act χ (𝟙 W)) = (χ g : ℤ) • twistedGenerator W act χ (𝟙 W) := by
     rw [characterTwistPresheaf_map_twistedGenerator, Category.comp_id]
     have hid := twistedGenerator_act W act χ (𝟙 W) g
     rwa [Category.id_comp] at hid
-  have h2 : (characterTwist W act χ J).obj.map ((act g).hom).op
+  have h2 : (characterTwist W act χ J).obj.map ((act g).asIso.hom).op
         ((toSheafify J (characterTwistPresheaf W act χ)).app (op W)
           (twistedGenerator W act χ (𝟙 W))) =
       (toSheafify J (characterTwistPresheaf W act χ)).app (op W)
-        ((characterTwistPresheaf W act χ).map ((act g).hom).op
+        ((characterTwistPresheaf W act χ).map ((act g).asIso.hom).op
           (twistedGenerator W act χ (𝟙 W))) := hnat.symm
   rw [twistSelfSection, h2, hgen, map_zsmul]
   rfl
@@ -170,7 +170,7 @@ it is `[φ] ⊗ [φ]`. It is the global section attached by Stacks 0727 to the c
 `W`. -/
 def twistTensorSelfSection :
     (characterTwistTensor (characterTwist W act χ J).obj act χ J).obj.obj (op T) :=
-  h.twistTensorGlobalSection χ hT
+  h.twistTensorGlobalSection (T := T) χ
     ⟨twistSelfSection χ, mem_characterSections_twistSelfSection χ⟩
 
 
@@ -179,7 +179,7 @@ omit [J.WEqualsLocallyBijective AddCommGrpCat.{u + 1}] in
 `W`.** Over an object carrying `φ : V ⟶ W` the global section is `[φ] ⊗ [φ]`. -/
 theorem twistTensorSelfSection_map {V : C} (φ : V ⟶ W) :
     (characterTwistTensor (characterTwist W act χ J).obj act χ J).obj.map (hT.from V).op
-        (h.twistTensorSelfSection χ hT) =
+        (h.twistTensorSelfSection (T := T) χ) =
       twistTensorGenSection act χ
         ((toSheafify J (characterTwistPresheaf W act χ)).app (op V)
           (twistedGenerator W act χ φ)) φ := by
@@ -202,7 +202,7 @@ the tensor square: over `V` it sends `n` to `n` times the restriction of that se
 def twistTensorUnit :
     (Functor.const Cᵒᵖ).obj (AddCommGrpCat.of (ULift.{u + 1} ℤ)) ⟶
       (characterTwistTensor (characterTwist W act χ J).obj act χ J).obj :=
-  constPresheafOfGlobalSection hT (h.twistTensorSelfSection χ hT)
+  constPresheafOfGlobalSection hT (h.twistTensorSelfSection (T := T) χ)
 
 omit [J.WEqualsLocallyBijective AddCommGrpCat.{u + 1}] in
 /-- Over an object carrying a morphism `φ : V ⟶ W` the unit sends `n` to `n • ([φ] ⊗ [φ])`. -/
@@ -231,7 +231,7 @@ theorem imageSieve_twistTensorUnit_mem {V : C} (φ : V ⟶ W)
       (toSheafify J
         (characterTwistTensorPresheaf (characterTwist W act χ J).obj act χ)).app (op V₁) x :=
     hx.symm
-  obtain ⟨S', hS', hfam⟩ := h.exists_sieve_twistTensorGen χ hT (f ≫ φ) x
+  obtain ⟨S', hS', hfam⟩ := h.exists_sieve_twistTensorGen χ (f ≫ φ) x
   refine J.transitive hS' _ ?_
   intro V₂ k hk
   obtain ⟨t, ht⟩ := hfam k hk
@@ -298,7 +298,7 @@ theorem isLocallyInjective_twistTensorUnit :
   · rw [hne, Presheaf.equalizerSieve_self_eq_top]
     exact J.top_mem _
   refine J.superset_covering bot_le ?_
-  have hmne : n₁.down - n₂.down ≠ 0 := sub_ne_zero.mpr fun hm => hne (ULift.ext _ _ hm)
+  have hmne : n₁.down - n₂.down ≠ 0 := sub_ne_zero.mpr fun hm => hne (ULift.ext hm)
   have hrestrict : ∀ {V₁ : C} (f : V₁ ⟶ V.unop),
       (h.twistTensorUnit χ hT).app (op V₁) n₁ =
         (h.twistTensorUnit χ hT).app (op V₁) n₂ := by
@@ -324,7 +324,7 @@ theorem isLocallyInjective_twistTensorUnit :
     have hvan : (n₁.down - n₂.down) •
         (toSheafify J (characterTwistPresheaf W act χ)).app (op V₁)
           (twistedGenerator W act χ φ) = 0 := by
-      refine h.twistTensorGenSection_injective χ hT φ ?_
+      refine h.twistTensorGenSection_injective χ φ ?_
       dsimp only
       exact (twistTensorGenSection_zsmul (F := characterTwist W act χ J) act χ
         (n₁.down - n₂.down) _ φ).trans (hgs.trans hzero.symm)

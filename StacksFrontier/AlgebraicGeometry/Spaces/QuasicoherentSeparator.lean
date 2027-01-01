@@ -95,6 +95,10 @@ categorical `AlgebraicGeometry.Space.comparisonTransportBack_comm`.
 * [Stacks Project, Tag 0263](https://stacks.math.columbia.edu/tag/0263)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -175,8 +179,8 @@ def restrictedQuasicoherentModule : QuasicoherentModule B S hS G where
     rw [← groupoidPullbackTransition_naturality B S hS G (M := E.obj) (N := Y.F.obj) ι hβ
         (GroupoidInAlgebraicSpaces.identityArrow G),
       Y.unit,
-      ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2),
-      ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.1 G.objects.2)]
+      ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property),
+      ← comp₂_eq (C := Modules.{u, u} B S hS G.objects.obj G.objects.property)]
     exact (pullbackTransport_naturality₂ (M := E.obj) (N := Y.F.obj) ι
       ((GroupoidInAlgebraicSpaces.identityArrow_comp_target G).trans
         (GroupoidInAlgebraicSpaces.identityArrow_comp_source G).symm)).symm
@@ -222,6 +226,24 @@ theorem presentationSpaceRelation_source :
     (presentationSpaceRelation P).source =
       Over.homMk (yoneda.map P.source) (isTerminal_realizationBase_obj.hom_ext _ _) :=
   prod.lift_snd _ _
+
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_quasicoherentSeparator :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_quasicoherentSeparator
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+local instance hasPullbacks_over_presheaf_quasicoherentSeparator
+    (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) : HasPullbacks (Over X) := inferInstance
+
+local instance (priority := high) hasPullback_over_presheaf_quasicoherentSeparator
+    {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {Y Z W : Over X} (f : Y ⟶ W) (g : Z ⟶ W) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- The pre-relation of a presentation is an equivalence relation: its two projections are the
 kernel pair of the atlas `U ⟶ X`. -/
@@ -334,7 +356,7 @@ theorem presentationGroupoid_isPullback :
 /-- The atlas of a presentation, as a one-member family, is an étale covering in the sense of
 Stacks 041E. -/
 theorem presentationAtlas_isEtaleCovering :
-    IsEtaleCovering B S hS (fun _ : Unit => (presentationGroupoid P).objects.1)
+    IsEtaleCovering B S hS (fun _ : Unit => (presentationGroupoid P).objects.obj)
       (fun _ => (presentationAtlas P).hom) := by
   refine ⟨hF, fun _ => isAlgebraicSpace_yoneda B S hS P.U, fun _ => presentationAtlas_isEtale P,
     ?_⟩
@@ -381,7 +403,7 @@ theorem comm_of_transportedTransition_eq {Y Y' : QuasicoherentModule B S hS G}
     (modulePullback B S hS G.source).map e'.inv) h
   dsimp only [transportedTransition] at hh
   simp only [Category.assoc] at hh
-  rw [Iso.map_hom_inv_id_assoc, Iso.map_hom_inv_id, Category.comp_id] at hh
+  rw [Iso.hom_inv_id_map_assoc, Iso.hom_inv_id_map, Category.comp_id] at hh
   rw [Functor.map_comp, Functor.map_comp, Category.assoc, hh]
 
 /-- Two quasi-coherent modules on a groupoid in algebraic spaces whose underlying modules are
@@ -445,8 +467,9 @@ theorem mono_modulePullback_map_of_isFlat {X' X : AlgebraicSpaces B S hS} (f : X
 composition with the source. -/
 theorem isFlat_comp_comp_source (hs : IsFlat B S hS G.source.hom) :
     IsFlat B S hS (G.comp ≫ G.source).hom :=
-  isFlat_comp B S hS (AlgebraicSpaces.fiberProduct B S hS G.source G.target).2 G.arrows.2
-    G.objects.2 G.comp.hom G.source.hom
+  isFlat_comp B S hS (AlgebraicSpaces.fiberProduct B S hS G.source
+      G.target).property G.arrows.property
+    G.objects.property G.comp.hom G.source.hom
     ((isFlat_isStableUnderBaseChange B S hS).of_isPullback (Space.isPullback_comp_source G).flip
       hs) hs
 
@@ -455,7 +478,7 @@ the identity. -/
 theorem isFlat_identityArrow_comp_source :
     IsFlat B S hS (GroupoidInAlgebraicSpaces.identityArrow G ≫ G.source).hom := by
   rw [GroupoidInAlgebraicSpaces.identityArrow_comp_source]
-  exact isFlat_id B S hS G.objects.2
+  exact isFlat_id B S hS G.objects.property
 
 end Flatness
 
@@ -494,7 +517,7 @@ theorem comparisonTransportBack_comm {Z FZ : C} {M : D} (εM : LU.obj FZ ≅ M)
   simp only [comparisonTransportBack, Functor.map_comp, Category.assoc]
   rw [← reassoc_of% ns, ← Functor.map_comp_assoc LR, hβ, Functor.map_comp, Category.assoc, hαZ]
   simp only [comparisonTransport, Category.assoc, Iso.hom_inv_id_app_assoc]
-  rw [← reassoc_of% nt, Iso.hom_inv_id_app_assoc, Iso.map_inv_hom_id, Category.comp_id]
+  rw [← reassoc_of% nt, Iso.hom_inv_id_app_assoc, Iso.inv_hom_id_map, Category.comp_id]
 
 /-- Two morphisms of `𝒪_X`-modules on a scheme agreeing on every section are equal. -/
 theorem scheme_modules_hom_ext_of_app_apply {X : Scheme.{u}} {M N : X.Modules} (f g : M ⟶ N)
@@ -811,7 +834,7 @@ theorem exists_isSeparating_quasicoherentSheaves :
   have := hQsmall
   let W : Subtype Q → Modules.{u, u} B S hS (presentationGroupoid P).objects.obj
       (presentationGroupoid P).objects.property :=
-    fun z => (presentationObjectsFunctor P).obj z.1
+    fun z => (presentationObjectsFunctor P).obj z.val
   have : LocallySmall.{u} (Modules.{u, u} B S hS (presentationGroupoid P).arrows.obj
       (presentationGroupoid P).arrows.property) :=
     locallySmall_modules_smallEtale B S hS _ _
@@ -823,13 +846,13 @@ theorem exists_isSeparating_quasicoherentSheaves :
   let Ind := Σ z : Subtype Q, Aset z
   have : Small.{u} Ind := inferInstance
   let rep : Ind → QuasicoherentModule B S hS (presentationGroupoid P) :=
-    fun i => Classical.choose i.2.2
+    fun i => Classical.choose i.2.property
   have hrep : ∀ (Y : QuasicoherentModule B S hS (presentationGroupoid P)) (z : Subtype Q)
       (e : Y.F.obj ≅ W z),
       ∃ i : Ind, Nonempty (rep i ≅ Y) := by
     intro Y z e
     let i : Ind := ⟨z, ⟨transportedTransition Y e, Y, e, rfl⟩⟩
-    obtain ⟨e₀, h₀⟩ := Classical.choose_spec i.2.2
+    obtain ⟨e₀, h₀⟩ := Classical.choose_spec i.2.property
     exact ⟨i, ⟨isoOfTransportedTransitionEq e₀ e h₀⟩⟩
   let fG : Shrink.{u} Ind → QuasicoherentModule B S hS (presentationGroupoid P) :=
     fun b => rep ((equivShrink Ind).symm b)

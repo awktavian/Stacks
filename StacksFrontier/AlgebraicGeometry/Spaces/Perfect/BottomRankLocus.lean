@@ -254,8 +254,8 @@ theorem isUniversallyFreeBottom_of_forall_representable {Y : AlgebraicSpaces B S
   intro Y' g
   refine (isFiniteLocallyFreeOfIntRank_homology_iff_forall_chart B S hS (g ≫ f) E a r).2
     fun y => ?_
-  obtain ⟨V, hV⟩ := exists_smallEtale_mem_range B S hS Y'.2 y
-  have hV' := h V.1.left (chartToSpace B S hS Y' V ≫ g)
+  obtain ⟨V, hV⟩ := exists_smallEtale_mem_range B S hS Y'.property y
+  have hV' := h V.obj.left (chartToSpace B S hS Y' V ≫ g)
   have e : (chartToSpace B S hS Y' V ≫ g) ≫ f = chartToSpace B S hS Y' V ≫ g ≫ f :=
     Category.assoc _ _ _
   exact ⟨V, hV, isFiniteLocallyFreeOfIntRank_of_iso B S hS
@@ -377,16 +377,16 @@ theorem factorsThrough_iff_isFiniteLocallyFreeOfRank (hbc : BottomRankBaseChange
 /-! ### The subfunctor of points universally of bottom rank `r` -/
 
 /-- The morphism of algebraic spaces from a represented space given by a section. -/
-abbrev sectionMap (T : BigFppfOver B S hS) (x : X.1.obj (Opposite.op T)) :
+abbrev sectionMap (T : BigFppfOver B S hS) (x : X.obj.obj (Opposite.op T)) :
     (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS) ⟶ X :=
   ObjectProperty.homMk (yonedaEquiv.symm x)
 
 /-- The morphism given by the restriction of a section `x` along `i : T' ⟶ T` is the composite of
 the represented morphism `h_{T'} ⟶ h_T` with the morphism given by `x`. -/
-theorem sectionMap_map {T T' : BigFppfOver B S hS} (i : T' ⟶ T) (x : X.1.obj (Opposite.op T)) :
-    sectionMap T' (X.1.map i.op x) = representedSpaceMap B S hS i ≫ sectionMap T x :=
+theorem sectionMap_map {T T' : BigFppfOver B S hS} (i : T' ⟶ T) (x : X.obj.obj (Opposite.op T)) :
+    sectionMap T' (X.obj.map i.op x) = representedSpaceMap B S hS i ≫ sectionMap T x :=
   InducedCategory.hom_ext (yonedaEquiv.injective (by
-    show yonedaEquiv (yonedaEquiv.symm (X.1.map i.op x)) =
+    change yonedaEquiv (yonedaEquiv.symm (X.obj.map i.op x)) =
       yonedaEquiv (yoneda.map i ≫ yonedaEquiv.symm x)
     rw [Equiv.apply_symm_apply, yonedaEquiv_comp, yonedaEquiv_yoneda_map,
       yonedaEquiv_symm_app_apply]
@@ -395,20 +395,20 @@ theorem sectionMap_map {T T' : BigFppfOver B S hS} (i : T' ⟶ T) (x : X.1.obj (
 /-- The morphism given by the image of a section `y` of `Y` under `f : Y ⟶ X` is the composite of
 the morphism given by `y` with `f`. -/
 theorem sectionMap_app {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) {T : BigFppfOver B S hS}
-    (y : Y.1.obj (Opposite.op T)) :
+    (y : Y.obj.obj (Opposite.op T)) :
     sectionMap T (f.hom.app _ y) = sectionMap T y ≫ f :=
   InducedCategory.hom_ext (yonedaEquiv.injective (by
-    show yonedaEquiv (yonedaEquiv.symm (f.hom.app _ y)) =
+    change yonedaEquiv (yonedaEquiv.symm (f.hom.app _ y)) =
       yonedaEquiv (yonedaEquiv.symm y ≫ f.hom)
     rw [Equiv.apply_symm_apply, yonedaEquiv_comp, Equiv.apply_symm_apply]))
 
 variable (E a r) in
 /-- **The candidate stratum.** The subfunctor of `X` of the points `x : h_T ⟶ X` which are
 universally of bottom rank `r` for `E` in degree `a`. -/
-def bottomRankSubfunctor : Subfunctor X.1 where
+def bottomRankSubfunctor : Subfunctor X.obj where
   obj U := {x | IsUniversallyFreeBottom E a r (sectionMap U.unop x)}
   map {U V} i x hx := by
-    change IsUniversallyFreeBottom E a r (sectionMap V.unop (X.1.map i.unop.op x))
+    change IsUniversallyFreeBottom E a r (sectionMap V.unop (X.obj.map i.unop.op x))
     rw [sectionMap_map]
     exact hx.comp _
 
@@ -416,15 +416,15 @@ def bottomRankSubfunctor : Subfunctor X.1 where
 rank `r`.** This is description (2) of [stacks 0D21] for the subfunctor
 `bottomRankSubfunctor`, whatever `E` is. -/
 theorem exists_lift_bottomRankSubfunctor_iff {Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
-    (∃ g : Y.1 ⟶ (bottomRankSubfunctor E a r).toFunctor,
+    (∃ g : Y.obj ⟶ (bottomRankSubfunctor E a r).toFunctor,
         g ≫ (bottomRankSubfunctor E a r).ι = f.hom) ↔
       IsUniversallyFreeBottom E a r f := by
   constructor
   · rintro ⟨g, hg⟩
     refine isUniversallyFreeBottom_of_forall_representable f fun T t => ?_
     have hx : IsUniversallyFreeBottom E a r
-        (sectionMap T (g.app _ (yonedaEquiv t.hom)).1) := (g.app _ (yonedaEquiv t.hom)).2
-    have heq : (g.app _ (yonedaEquiv t.hom)).1 = f.hom.app _ (yonedaEquiv t.hom) := by
+        (sectionMap T (g.app _ (yonedaEquiv t.hom)).val) := (g.app _ (yonedaEquiv t.hom)).property
+    have heq : (g.app _ (yonedaEquiv t.hom)).val = f.hom.app _ (yonedaEquiv t.hom) := by
       rw [← hg]
       rfl
     have ht : sectionMap T (yonedaEquiv t.hom) = t :=
@@ -434,7 +434,7 @@ theorem exists_lift_bottomRankSubfunctor_iff {Y : AlgebraicSpaces B S hS} (f : Y
   · intro h
     refine ⟨Subfunctor.lift f.hom ?_, Subfunctor.lift_ι _ _⟩
     rintro U _ ⟨y, rfl⟩
-    show IsUniversallyFreeBottom E a r (sectionMap U.unop (f.hom.app U y))
+    change IsUniversallyFreeBottom E a r (sectionMap U.unop (f.hom.app U y))
     rw [sectionMap_app]
     exact h.comp _
 

@@ -97,11 +97,11 @@ family `Subtype Ac → C.Obj`. Its three arguments are free: the family enumerat
 because a triangulated subcategory contains a zero object. The index type lies in `Type v`
 because `C.Obj` does. -/
 theorem yonedaInverseImage_subtypeVal_eq_of_isTriangulated :
-    yonedaInverseImage C (fun X : Subtype Ac ↦ (X.1 : C.Obj)) = Ac := by
+    yonedaInverseImage C (fun X : Subtype Ac ↦ (X.val : C.Obj)) = Ac := by
   obtain ⟨X, hX⟩ := Ac.exists_prop_of_nonempty
   have : Nonempty (Subtype Ac) := ⟨⟨X, hX⟩⟩
   exact yonedaInverseImage_eq_of_isTriangulated C _ Ac
-    (fun Y hY ↦ ⟨⟨Y, hY⟩, ⟨Iso.refl _⟩⟩) fun i ↦ i.2
+    (fun Y hY ↦ ⟨⟨Y, hY⟩, ⟨Iso.refl _⟩⟩) fun i ↦ i.property
 
 /-- **The chain `(*)` of [Stacks, Tag 09LK] against a localization at a thick subcategory.** Let
 `C` be a differential graded category whose objects and morphism modules lie in one universe and

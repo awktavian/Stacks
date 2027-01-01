@@ -284,7 +284,7 @@ private theorem isFiniteType_modulePullback {X Y : RingedSpace.{u, u}} (f : X ‚ü
   let q := p.shrink
   have hq : ‚àÄ i : q.I, (q.generators i).IsFiniteType := fun i => by
     dsimp [q]
-    exact hp.isFiniteType i.2.choose
+    exact hp.isFiniteType i.property.choose
   let gen := fun i : ULift q.I =>
     @pullbackGeneratorsOver _ _ f G (q.X i.down) (q.generators i.down) (hq i.down)
   let data : _root_.SheafOfModules.LocalGeneratorsData.{u, u, u, u}
@@ -292,11 +292,11 @@ private theorem isFiniteType_modulePullback {X Y : RingedSpace.{u, u}} (f : X ‚ü
     { I := ULift q.I
       X := fun i => (Opens.map f.hom.base).obj (q.X i.down)
       coversTop := coversTop_preimage f q.X q.coversTop
-      generators := fun i => (gen i).1 }
+      generators := fun i => (gen i).val }
   have hdata : data.IsFiniteType := by
     constructor
     intro i
-    exact (gen i).2
+    exact (gen i).property
   exact _root_.SheafOfModules.IsFiniteType.mk.{u, u, u} ‚ü®data, hdata‚ü©
 
 /-- **Stacks Project, Tag 01B6.** The pullback of a finite type module along a morphism of

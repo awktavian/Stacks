@@ -77,7 +77,7 @@ private theorem isPullback (T : Over S) (x : P.obj (op T)) (U : T.left.Opens)
     exact (cancel_mono (overOpenι T U)).mp h
   · intro (β : F.toFunctor.obj W) (α : W.unop ⟶ T) h
     change (β : P.obj W) = P.map α.op x at h
-    have hmem : P.map α.op x ∈ F.obj W := h ▸ β.2
+    have hmem : P.map α.op x ∈ F.obj W := h ▸ β.property
     have hrange : Set.range α.left ⊆ Set.range U.ι.base := by
       simpa using (hU W.unop α).mp hmem
     let c : W.unop.left ⟶ U := IsOpenImmersion.lift U.ι α.left hrange
@@ -87,7 +87,7 @@ private theorem isPullback (T : Over S) (x : P.obj (op T)) (U : T.left.Opens)
     have hcO : cO ≫ overOpenι T U = α := Over.OverMorphism.ext hc
     refine ⟨cO, ?_, hcO⟩
     apply Subtype.ext
-    show P.map cO.op (z : P.obj _) = (β : P.obj W)
+    change P.map cO.op (z : P.obj _) = (β : P.obj W)
     rw [hz, h, ← Functor.map_comp_apply, ← op_comp, hcO]
 
 /-- **The inclusion of an open subfunctor is representable by open immersions.** -/

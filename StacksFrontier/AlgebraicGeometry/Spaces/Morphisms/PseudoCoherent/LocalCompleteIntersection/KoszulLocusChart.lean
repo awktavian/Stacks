@@ -86,7 +86,7 @@ theorem koszulAt_iff_exists_opens {X Y : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFin
   constructor
   · intro hx
     refine ⟨⟨{z : X | KoszulAt f z}, isOpen_koszulAt f⟩, hx, fun z => ?_⟩
-    exact koszulAt_precomp_openImmersion f _ z z.2
+    exact koszulAt_precomp_openImmersion f _ z z.property
   · rintro ⟨U, hxU, hU⟩
     obtain ⟨-, V, hzV, P, i, π, hi, hK, hπ, hfac⟩ := hU ⟨x, hxU⟩
     have : IsImmersion i := hi
@@ -220,7 +220,7 @@ theorem hasRepresentativeWithProperty_ofSchemeHom_iff (P : MorphismProperty Sche
               mem_source := hxU
               hom := U.ι ≫ g
               map_point := rfl }, mk_eq_mk_iff.mpr ⟨U, hxU, le_rfl, le_top, ?_⟩, hPU⟩
-    show X.homOfLE (le_refl U) ≫ U.ι ≫ g = X.homOfLE (le_top (a := U)) ≫ X.topIso.hom ≫ g
+    change X.homOfLE (le_refl U) ≫ U.ι ≫ g = X.homOfLE (le_top (a := U)) ≫ X.topIso.hom ≫ g
     rw [htop U, show X.homOfLE (le_refl U) = 𝟙 _ by simp, Category.id_comp]
 
 end MorphismOfGerms

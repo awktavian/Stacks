@@ -54,7 +54,7 @@ theorem specializationCycle_cycleFamily {r : ℕ} {R : Type u} [CommRing R] [IsD
 cycle classes of members of `Hilb(X/S, r)` is its closed member. -/
 theorem specializationCycle_cycleClassMap {r : ℕ} {R : Type u} [CommRing R] [IsDomain R]
     [IsDiscreteValuationRing R] {X : Scheme.{u}} (f : X ⟶ Spec (.of R))
-    [LocallyOfFinitePresentation f] (b : FreeAbelianGroup (HilbertCycleDatum f r)) :
+    [LocallyOfFinitePresentation f] (b : FreeAddCommGroup (HilbertCycleDatum f r)) :
     specializationCycle f r (cycleClassMap f r b (genericPoint (Spec (.of R)))) =
       cycleClassMap f r b (IsLocalRing.closedPoint R) := by
   have key : ((specializationCycleHom f r).comp
@@ -62,7 +62,7 @@ theorem specializationCycle_cycleClassMap {r : ℕ} {R : Type u} [CommRing R] [I
         (cycleClassMap f r))) =
       (Pi.evalAddMonoidHom (fun t ↦ FiberCycleGroup f t r) (IsLocalRing.closedPoint R)).comp
         (cycleClassMap f r) :=
-    FreeAbelianGroup.lift_ext _ _ fun Z => by
+    FreeAddCommGroup.lift_ext _ _ fun Z => by
       simp only [AddMonoidHom.comp_apply, cycleClassMap_of]
       exact specializationCycle_cycleFamily f Z
   exact DFunLike.congr_fun key b

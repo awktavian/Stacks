@@ -57,6 +57,9 @@ presentation giving finite type.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -330,26 +333,27 @@ conclusion of Stacks 07V9, the hypothesis `h07V9` here.  For an integral quasi-c
 The colimit assertion of Stacks 0829, which clause (2) uses on the kernels `J_k`, is derived from
 `h07V9` by `AlgebraicGeometry.Space.isColimit_finiteTypeQuasicoherentSubobjectCocone_of_07V9`. -/
 theorem isFiltered_isColimit_finiteSubalgebra_and_exists_directed_finite_of_presentation
-    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
-    (h07V9 : ∀ G : Modules.{u, u} B S hS Y.1 Y.2, G.IsQuasicoherentOnSite →
+    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
+    (h07V9 : ∀ G : Modules.{u, u} B S hS Y.obj Y.property, G.IsQuasicoherentOnSite →
       ∃ (K : Type u) (inst : SmallCategory K),
         let _ := inst
-        ∃ (_ : IsFiltered K) (D : K ⥤ Modules.{u, u} B S hS Y.1 Y.2)
+        ∃ (_ : IsFiltered K) (D : K ⥤ Modules.{u, u} B S hS Y.obj Y.property)
           (φ : D ⟶ (Functor.const K).obj G),
           (∀ k, (D.obj k).IsFinitePresentation) ∧ Nonempty (IsColimit (Cocone.mk G φ)))
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hA : A.IsQuasicoherent) (hint : A.IsIntegral) :
-    (IsFiltered (FiniteSubalgebra B S hS Y.1 Y.2 A) ∧
-        Nonempty (IsColimit (finiteSubalgebraCocone B S hS Y.1 Y.2 A))) ∧
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj
+        Y.property) (hA : A.IsQuasicoherent) (hint : A.IsIntegral) :
+    (IsFiltered (FiniteSubalgebra B S hS Y.obj Y.property A) ∧
+        Nonempty (IsColimit (finiteSubalgebraCocone B S hS Y.obj Y.property A))) ∧
       ∃ (I : Type u) (_ : Preorder I) (_ : Nonempty I) (_ : IsDirected I (· ≤ ·))
-        (D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (t : D ⟶ (Functor.const I).obj A)
+        (D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (t : D ⟶ (Functor.const I).obj A)
         (_ : IsColimit (Cocone.mk A t)),
         ∀ i, (D.obj i).IsQuasicoherent ∧ (D.obj i).IsFinite ∧ (D.obj i).IsFinitePresentation := by
-  have h0829 : ∀ G : Modules.{u, u} B S hS Y.1 Y.2, G.IsQuasicoherentOnSite →
-      Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.1 Y.2 G)) :=
+  have h0829 : ∀ G : Modules.{u, u} B S hS Y.obj Y.property, G.IsQuasicoherentOnSite →
+      Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.obj Y.property G)) :=
     fun G hG => by
       have := hG
-      refine ⟨isColimit_finiteTypeQuasicoherentSubobjectCocone_of_07V9 B S hS Y.1 Y.2
+      refine ⟨isColimit_finiteTypeQuasicoherentSubobjectCocone_of_07V9 B S hS Y.obj Y.property
         B.contains_terminal hqc hqs (fun _ _ G' hG' => ?_) G⟩
       obtain ⟨K, inst, hK, D, φ, hfp, hc⟩ := h07V9 G' hG'
       exact ⟨K, inst, hK, D, φ, fun k =>
@@ -359,7 +363,8 @@ theorem isFiltered_isColimit_finiteSubalgebra_and_exists_directed_finite_of_pres
   let _ := inst
   exact ⟨isFiltered_and_nonempty_isColimit_finiteSubalgebraCocone_of_presentation B S hS Y A hA
       hint φ hfp hc,
-    exists_directed_isColimit_isFinite_isFinitePresentation_of_presentation B S hS Y.1 Y.2 hqc A
+    exists_directed_isColimit_isFinite_isFinitePresentation_of_presentation B S hS Y.obj
+        Y.property hqc A
       hA hint φ hfp hc h0829⟩
 
 end AlgebraicGeometry.Space

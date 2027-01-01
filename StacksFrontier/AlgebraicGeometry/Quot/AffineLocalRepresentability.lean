@@ -102,6 +102,21 @@ def IsAffineFinitePresentationRepresentedOver (R : (SchemesOver Y)ᵒᵖ ⥤ Typ
 
 attribute [local instance] preservesLimitsOfShape_walkingCospan_toScheme
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_affineLocalRepresentability :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Small products of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasProducts_presheaf_affineLocalRepresentability (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_affineLocalRepresentability
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The test scheme over `Y` obtained by composing a morphism `q : c ⟶ Z.left` of the big fppf
 site with the structure morphism of the test scheme `Z`. -/
 abbrev precompTest (Z : SchemesOver Y) {c : BigFppfOver B S hS} (q : c ⟶ Z.left) :
@@ -178,7 +193,7 @@ theorem isAffineFinitePresentation_of_sieveLocal (R : (SchemesOver Y)ᵒᵖ ⥤ 
       IsFinitePresentation B S hS p.hom ∧ Nonempty (spacePointsOver p ≅ R) := by
   classical
   let H₀ := totalSpace R
-  let p₀ : H₀ ⟶ Y.1 := totalSpaceProj R
+  let p₀ : H₀ ⟶ Y.obj := totalSpaceProj R
   let e₀ : presheafPointsOver p₀ ≅ R := presheafPointsOverTotalSpaceIso R
   have hH₀ : Presheaf.IsSheaf (BigFppfOver.topology B S hS) H₀ :=
     isSheaf_of_isSheaf_presheafPointsOver p₀ ((Presheaf.isSheaf_of_iso_iff e₀).2 hR)
@@ -194,7 +209,7 @@ theorem isAffineFinitePresentation_of_sieveLocal (R : (SchemesOver Y)ᵒᵖ ⥤ 
     have hP : (affineLocallyOfFinitePresentation.{u}.inverseImage
         (BigFppfOver.toScheme B S hS)).presheaf (pullback.snd p₀ Z.hom.hom) := by
       refine isEffectiveDescentAlongCoveringSieve_affineLocallyOfFinitePresentation B S hS
-        p₀ hH₀ Y.2.isSheaf Z.hom.hom _ hT fun c' q' hq' => ?_
+        p₀ hH₀ Y.property.isSheaf Z.hom.hom _ hT fun c' q' hq' => ?_
       obtain ⟨c, u', q, hq, rfl⟩ := hq'
       obtain ⟨W, w, hwa, hw, ⟨φ⟩⟩ := hTloc q hq
       let φ' := φ ≪≫ Functor.isoWhiskerLeft _ e₀.symm
@@ -248,7 +263,7 @@ theorem isAffineFinitePresentation_of_sieveLocal (R : (SchemesOver Y)ᵒᵖ ⥤ 
     intro T g
     have hpbT : IsPullback (pullback.fst p₀ g) (pullback.snd p₀ g) p₀ g :=
       IsPullback.of_hasPullback p₀ g
-    have hF := BigFppfOver.isSheaf_pullback_yoneda_obj p₀ g hH₀ Y.2.isSheaf
+    have hF := BigFppfOver.isSheaf_pullback_yoneda_obj p₀ g hH₀ Y.property.isSheaf
     choose V u hu hurange hVaff using fun U => BigFppfOver.exists_affineOpen_restrict B S hS T U
     choose W w q hW hw hpb using fun U => hsq (CostructuredArrow.mk (Y := V U)
       ((schemeSpaceFunctor B S hS).map (u U) ≫ (ObjectProperty.homMk g :
@@ -269,7 +284,7 @@ theorem isAffineFinitePresentation_of_sieveLocal (R : (SchemesOver Y)ᵒᵖ ⥤ 
         ⟨⟨⊥, isAffineOpen_bot _⟩⟩
       have := hk
       refine B.contains_of_openCover_of_size_le (μ := ((BigFppfOver.toScheme B S hS).obj T).size)
-        T.left.2 (Scheme.mk_affineOpens_le_size _) k hkcov fun U => ?_
+        T.left.property (Scheme.mk_affineOpens_le_size _) k hkcov fun U => ?_
       have := hw U
       have := hVaff U
       have := hW U
@@ -286,20 +301,20 @@ theorem isAffineFinitePresentation_of_sieveLocal (R : (SchemesOver Y)ᵒᵖ ⥤ 
       hpbT.of_iso' e.symm (Iso.refl _) (Iso.refl _) (Iso.refl _)
         (by simp) (by simpa using hP) (by simp) (by simp), hQP⟩
   have hH₀alg : IsAlgebraicSpace B S hS H₀ :=
-    IsAlgebraicSpace.of_relativelyRepresentable hH₀ Y.2 hrep.rep
+    IsAlgebraicSpace.of_relativelyRepresentable hH₀ Y.property hrep.rep
   let H : AlgebraicSpaces B S hS := ⟨H₀, hH₀alg⟩
   let p : H ⟶ Y := ObjectProperty.homMk p₀
   have haff : IsAffineHom B S hS p₀ := by
     intro Z g
     obtain ⟨W, w, q, hW, -, hpb⟩ := hsq
       (CostructuredArrow.mk (Y := (BigAffineFppf.inclusion B S hS).obj Z)
-        (ObjectProperty.homMk g : (schemeSpaceFunctor B S hS).obj _ ⟶ Y)) Z.2
+        (ObjectProperty.homMk g : (schemeSpaceFunctor B S hS).obj _ ⟶ Y)) Z.property
     exact ⟨⟨W, hW⟩, q, w, hpb⟩
   refine ⟨H, p, haff, ⟨?_, ?_, ?_⟩, ⟨spacePointsOverIsoPresheafPointsOver p ≪≫ e₀⟩⟩
-  · exact (isLocallyOfFinitePresentation_iff_presheaf B S hS hH₀alg Y.2 hrep.rep).2 hrep
-  · exact isQuasiCompact_of_isAffineHom' B S hS p₀ hH₀alg Y.2 haff
+  · exact (isLocallyOfFinitePresentation_iff_presheaf B S hS hH₀alg Y.property hrep.rep).2 hrep
+  · exact isQuasiCompact_of_isAffineHom' B S hS p₀ hH₀alg Y.property haff
   · exact isQuasiSeparated_of_isSeparated B S hS
-      (isSeparated_of_isAffineHom B S hS p₀ hH₀alg Y.2 haff)
+      (isSeparated_of_isAffineHom B S hS p₀ hH₀alg Y.property haff)
 
 /-- **The representability criterion, at a presheaf with values in `Type u`, from étale-local
 representability.** -/
@@ -413,22 +428,22 @@ theorem isAffineFinitePresentationAlgebraicSpaceOver_of_sieveLocal
       fun x _ => Set.mem_iUnion.2 ⟨x, hvmem x⟩
     obtain ⟨t, ht⟩ := (CompactSpace.isCompact_univ
       (X := ((BigFppfOver.toScheme B S hS).obj Z.left))).elim_finite_subcover _ hopen hsub
-    let TU : {x // x ∈ t} → SchemesOver Y := fun x => precompTest Z (v x.1)
-    let ι : ∀ x, TU x ⟶ Z := fun x => precompTestHom Z (v x.1)
+    let TU : {x // x ∈ t} → SchemesOver Y := fun x => precompTest Z (v x.val)
+    let ι : ∀ x, TU x ⟶ Z := fun x => precompTestHom Z (v x.val)
     have hcov :
         Presieve.ofArrows TU ι ∈ (Scheme.fpqcPrecoverage.comap (testSchemeFunctor Y)) Z := by
       rw [Precoverage.mem_comap_iff, Presieve.map_ofArrows]
       refine Scheme.fppfPrecoverage_le_fpqcPrecoverage _ ?_
       rw [Scheme.fppfPrecoverage, Scheme.ofArrows_mem_precoverage_iff]
-      refine ⟨fun y => ?_, fun x => ⟨hvflat x.1, hvlfp x.1⟩⟩
+      refine ⟨fun y => ?_, fun x => ⟨hvflat x.val, hvlfp x.val⟩⟩
       obtain ⟨x, hx, hyx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ y))
       exact ⟨⟨x, hx⟩, hyx⟩
     have hsmall : ∀ x, Small.{u} (R.obj (op (TU x))) := by
       intro x
-      obtain ⟨c, u', q, hq, huq⟩ := hvT x.1
+      obtain ⟨c, u', q, hq, huq⟩ := hvT x.val
       obtain ⟨W, w, -, -, ⟨ψ⟩⟩ := hTloc q hq
       let A : SchemesOver ((schemeSpaceFunctor B S hS).obj c) :=
-        CostructuredArrow.mk (Y := V x.1) ((schemeSpaceFunctor B S hS).map u')
+        CostructuredArrow.mk (Y := V x.val) ((schemeSpaceFunctor B S hS).map u')
       have eA : (CostructuredArrow.map (precompTest Z q).hom).obj A ≅ TU x :=
         CostructuredArrow.isoMk (Iso.refl _) (by
           simp only [TU, precompTest, A, CostructuredArrow.map_obj_hom,

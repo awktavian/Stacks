@@ -51,8 +51,6 @@ universe u
 
 namespace Stacks.Chow.FreeTower
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The pullback of a global section is the value of the unit of the pullback--pushforward
 adjunction at it. -/
@@ -60,7 +58,7 @@ theorem pullbackGlobalSections_eq_unitSection {X Y : Scheme.{u}} (f : X ⟶ Y) (
     (s : Γ(F, ⊤)) :
     pullbackGlobalSections f F s =
       Stacks.AlgebraicGeometry.RelativeProjDegreeOne.unitSection f F ⊤ s := by
-  show ((Scheme.Modules.pullback f).obj F).presheaf.map
+  change ((Scheme.Modules.pullback f).obj F).presheaf.map
       (eqToHom (by simp : (⊤ : X.Opens) = f ⁻¹ᵁ ⊤)).op
       (Scheme.Modules.Hom.app
         ((Scheme.Modules.pullbackPushforwardAdjunction f).unit.app F) ⊤ s) = _
@@ -78,7 +76,7 @@ theorem twistMap_degreeSection (a : 𝒜 1) :
     (Stacks.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ)).val.app (op ⊤)
       (pullbackGlobalSections (AlgebraicGeometry.Proj.map φ hφ)
         (twistingSheaf 𝒜 ((1 : ℕ) : ℤ)) (degreeSection 𝒜 1 a)) =
-      degreeSection ℬ 1 ⟨φ a, φ.map_mem a.2⟩ := by
+      degreeSection ℬ 1 ⟨φ a, φ.map_mem a.property⟩ := by
   refine (congrArg (CategoryTheory.ConcreteCategory.hom
     ((Stacks.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ)).val.app (op ⊤)))
     (pullbackGlobalSections_eq_unitSection (AlgebraicGeometry.Proj.map φ hφ)
@@ -87,10 +85,10 @@ theorem twistMap_degreeSection (a : 𝒜 1) :
     (AlgebraicGeometry.Proj.map φ hφ)
     (Stacks.ProjTwistComparison.pushforwardTwistMap φ hφ ((1 : ℕ) : ℤ)) ⊤ _).trans ?_
   refine Subtype.ext (funext fun y => ?_)
-  show Stacks.ProjTwistComparison.fibreMap φ hφ y.1 ((degreeSection 𝒜 1 a).1 ⟨_, trivial⟩) = _
+  change Stacks.ProjTwistComparison.fibreMap φ hφ y.val ((degreeSection 𝒜 1 a).val ⟨_, trivial⟩) = _
   rw [degreeSection_apply]
-  refine (Stacks.ProjTwistComparison.fibreMap_mk φ hφ y.1 (a : A) 1).trans ?_
-  refine Eq.trans ?_ (degreeSection_apply ℬ 1 ⟨φ a, φ.map_mem a.2⟩ ⟨y.1, trivial⟩).symm
+  refine (Stacks.ProjTwistComparison.fibreMap_mk φ hφ y.val (a : A) 1).trans ?_
+  refine Eq.trans ?_ (degreeSection_apply ℬ 1 ⟨φ a, φ.map_mem a.property⟩ ⟨y.val, trivial⟩).symm
   congr 1
   exact Subtype.ext (map_one φ)
 
@@ -107,12 +105,12 @@ theorem epi_twistMap_of_cover
   have hVb : V ≤ ProjectiveSpectrum.basicOpen ℬ (φ a) := fun _ h => h.2
   have hVU : V ≤ U := inf_le_left
   obtain ⟨r, hr⟩ := (Stacks.AlgebraicGeometry.ProjDegreeOneTriv.bijective_smul_degreeOneSection
-    ℬ (φ.map_mem a.2) hVb).2 ((twistingSheaf ℬ ((1 : ℕ) : ℤ)).val.map (homOfLE hVU).op t)
+    ℬ (φ.map_mem a.property) hVb).2 ((twistingSheaf ℬ ((1 : ℕ) : ℤ)).val.map (homOfLE hVU).op t)
   set M := (Scheme.Modules.pullback (AlgebraicGeometry.Proj.map φ hφ)).obj
     (twistingSheaf 𝒜 ((1 : ℕ) : ℤ))
   set s₀ := pullbackGlobalSections (AlgebraicGeometry.Proj.map φ hφ)
     (twistingSheaf 𝒜 ((1 : ℕ) : ℤ)) (degreeSection 𝒜 1 a)
-  refine ⟨V, hVU, ⟨hx, ha⟩, (M.smul r).hom (M.val.map (homOfLE (le_top : V ≤ ⊤)).op s₀), ?_⟩
+  refine ⟨V, hVU, ⟨hx, ha⟩, (M.smul r).asHom.hom (M.val.map (homOfLE (le_top : V ≤ ⊤)).op s₀), ?_⟩
   refine (Stacks.AlgebraicGeometry.RelativeProjDegreeOne.app_smul_map
     (Stacks.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ)) (le_top : V ≤ ⊤) s₀ r).trans ?_
   rwa [twistMap_degreeSection]
@@ -121,14 +119,14 @@ theorem epi_twistMap_of_cover
 of degree-one elements cover `Proj ℬ` and `𝒪_{Proj ℬ}(1)` and `𝒪_{Proj 𝒜}(1)` are invertible. -/
 theorem isIso_twistMap_of_cover
     [AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
-      (AlgebraicGeometry.Proj ℬ).ringCatSheaf.2 (twistingSheaf ℬ ((1 : ℕ) : ℤ))]
+      (AlgebraicGeometry.Proj ℬ).ringCatSheaf.property (twistingSheaf ℬ ((1 : ℕ) : ℤ))]
     [AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj 𝒜).presheaf
-      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.2 (twistingSheaf 𝒜 ((1 : ℕ) : ℤ))]
+      (AlgebraicGeometry.Proj 𝒜).ringCatSheaf.property (twistingSheaf 𝒜 ((1 : ℕ) : ℤ))]
     (hcov : ∀ x : AlgebraicGeometry.Proj ℬ, ∃ a : 𝒜 1,
       x ∈ AlgebraicGeometry.Proj.basicOpen ℬ (φ a)) :
     IsIso (Stacks.ProjTwistComparison.twistMap φ hφ ((1 : ℕ) : ℤ)) :=
   have : AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
-      (AlgebraicGeometry.Proj ℬ).ringCatSheaf.2
+      (AlgebraicGeometry.Proj ℬ).ringCatSheaf.property
       ((Scheme.Modules.pullback (AlgebraicGeometry.Proj.map φ hφ)).obj
         (twistingSheaf 𝒜 ((1 : ℕ) : ℤ))) :=
     @Stacks.Divisors.pullback_isInvertible _ _ (AlgebraicGeometry.Proj.map φ hφ)
@@ -168,7 +166,7 @@ theorem exists_mem_basicOpen_map_X (x : AlgebraicGeometry.Proj ℬ) :
   exact ⟨i, hi⟩
 
 variable [AlgebraicGeometry.SheafOfModules.IsInvertible (AlgebraicGeometry.Proj ℬ).presheaf
-  (AlgebraicGeometry.Proj ℬ).ringCatSheaf.2 (twistingSheaf ℬ ((1 : ℕ) : ℤ))]
+  (AlgebraicGeometry.Proj ℬ).ringCatSheaf.property (twistingSheaf ℬ ((1 : ℕ) : ℤ))]
 
 /-- The pullback of `𝒪(1)` along `Proj.map φ` is `𝒪(1)`. -/
 def projMapTwistIso :
@@ -176,7 +174,7 @@ def projMapTwistIso :
         (twistingSheafAtUniverse.{u} m) ≅ twistingSheaf ℬ ((1 : ℕ) : ℤ) :=
   have : AlgebraicGeometry.SheafOfModules.IsInvertible
       (AlgebraicGeometry.Proj (coordGrading.{u} m)).presheaf
-      (AlgebraicGeometry.Proj (coordGrading.{u} m)).ringCatSheaf.2
+      (AlgebraicGeometry.Proj (coordGrading.{u} m)).ringCatSheaf.property
       (twistingSheaf (coordGrading.{u} m) ((1 : ℕ) : ℤ)) :=
     isInvertible_twistingSheafAtUniverse m
   have := isIso_twistMap_of_cover φ hφ fun x => by
@@ -216,7 +214,7 @@ variable {L s g}
 theorem pullbackGlobalSections_eq_nonvanishingPullback {X Y : Scheme.{u}} (f : X ⟶ Y)
     (M : Y.Modules) (t : Γ(M, ⊤)) :
     pullbackGlobalSections f M t = Stacks.NonvanishingPullback.pullbackGlobalSection f M t := by
-  show ((Scheme.Modules.pullback f).obj M).presheaf.map
+  change ((Scheme.Modules.pullback f).obj M).presheaf.map
       (eqToHom (show f ⁻¹ᵁ (⊤ : Y.Opens) = ⊤ from rfl)).op
       (Stacks.NonvanishingPullback.pullbackGlobalSection f M t) = _
   exact Functor.map_id_apply _ _ _

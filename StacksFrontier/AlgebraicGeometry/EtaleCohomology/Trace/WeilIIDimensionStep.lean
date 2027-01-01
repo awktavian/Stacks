@@ -53,17 +53,17 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- Pointwise mixedness only depends on the structure morphism. -/
-theorem LAdicSheaf.IsPointwiseMixedOfWeightLE.congr {X : B.Scheme} [IsNoetherian X.1]
-    {k : Type u} [Field k] [Finite k] {f f' : X.1 ⟶ Spec (.of k)} [LocallyOfFiniteType f]
+theorem LAdicSheaf.IsPointwiseMixedOfWeightLE.congr {X : B.Scheme} [IsNoetherian X.obj]
+    {k : Type u} [Field k] [Finite k] {f f' : X.obj ⟶ Spec (.of k)} [LocallyOfFiniteType f]
     [LocallyOfFiniteType f'] (h : f = f') {F : LAdicSheaf B X ℓ} {q : ℕ} {ι : ℚ_[ℓ] →+* ℂ}
     {w : ℤ} (hF : LAdicSheaf.IsPointwiseMixedOfWeightLE B X ℓ f F q ι w) :
     LAdicSheaf.IsPointwiseMixedOfWeightLE B X ℓ f' F q ι w := by
@@ -82,11 +82,11 @@ theorem LAdicSheaf.isPointwiseMixedOfWeightLE_higherDirectImage
     (hS1 : LAdicSheaf.WeightBoundInDimension B ℓ 1)
     {k : Type u} [Field k] [Fintype k] {p q : ℕ} [Fact p.Prime] [CharP k p]
     (hcard : Fintype.card k = p ^ q) (hℓ : ℓ ≠ p) (ι : ℚ_[ℓ] →+* ℂ)
-    {U W : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] (g : U ⟶ W)
+    {U W : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] (g : U ⟶ W)
     [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
-    (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW]
-    (hdim : ∀ y : W.1, topologicalKrullDim ↥((B.inclusion.map g).base ⁻¹' ({y} : Set W.1)) ≤
+    (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW]
+    (hdim : ∀ y : W.obj, topologicalKrullDim ↥((B.inclusion.map g).base ⁻¹' ({y} : Set W.obj)) ≤
       (1 : WithBot ℕ∞))
     {G : LAdicSheaf.{u, u + 1} B U ℓ} {w : ℤ} (hl : G.IsLisse)
     (hm : LAdicSheaf.IsPointwiseMixedOfWeightLE B U ℓ (B.inclusion.map g ≫ fW) G (p ^ q) ι w)
@@ -94,91 +94,95 @@ theorem LAdicSheaf.isPointwiseMixedOfWeightLE_higherDirectImage
     LAdicSheaf.IsPointwiseMixedOfWeightLE B W ℓ fW (R g jg G r) (p ^ q) ι (w + r) := by
   intro y z hz
   -- the residue field at `y`, a finite extension of degree `d` of `k`
-  have : Finite (W.1.residueField y.1) := finite_residueField fW y.1 y.2
-  let : Fintype (W.1.residueField y.1) := Fintype.ofFinite _
-  let : Algebra k (W.1.residueField y.1) := (fieldToResidue fW y.1).hom.toAlgebra
-  have : CharP (W.1.residueField y.1) p :=
-    charP_of_injective_algebraMap (algebraMap k (W.1.residueField y.1)).injective p
-  have hcardκ : Fintype.card (W.1.residueField y.1) =
-      p ^ (q * Module.finrank k (W.1.residueField y.1)) := by
+  have : Finite (W.obj.residueField y.val) := finite_residueField fW y.val y.property
+  let : Fintype (W.obj.residueField y.val) := Fintype.ofFinite _
+  let : Algebra k (W.obj.residueField y.val) := (fieldToResidue fW y.val).hom.toAlgebra
+  have : CharP (W.obj.residueField y.val) p :=
+    charP_of_injective_algebraMap (algebraMap k (W.obj.residueField y.val)).injective p
+  have hcardκ : Fintype.card (W.obj.residueField y.val) =
+      p ^ (q * Module.finrank k (W.obj.residueField y.val)) := by
     rw [Module.card_eq_pow_finrank (K := k), hcard, pow_mul]
   -- the fibre `U_y` over `κ(y)`
-  have hSpec : B.Contains (Spec (W.1.residueField y.1)) :=
+  have hSpec : B.Contains (Spec (W.obj.residueField y.val)) :=
     Scheme.size_lt_of_mono_of_isStrongPrelimit B.cutoff_isStrongPrelimit
-      (W.1.fromSpecResidueField y.1) W.property
-  have hB : B.Contains ((B.inclusion.map g).fiber y.1) :=
+      (W.obj.fromSpecResidueField y.val) W.property
+  have hB : B.Contains ((B.inclusion.map g).fiber y.val) :=
     Scheme.size_pullback_lt _ _ U.property hSpec
-  have : IsClosedImmersion ((B.inclusion.obj W).fromSpecResidueField y.1) :=
-    isClosed_singleton_iff_isClosedImmersion.mp y.2
-  have : IsClosedImmersion ((B.inclusion.map g).fiberι y.1) :=
+  have : IsClosedImmersion ((B.inclusion.obj W).fromSpecResidueField y.val) :=
+    isClosed_singleton_iff_isClosedImmersion.mp y.property
+  have : IsClosedImmersion ((B.inclusion.map g).fiberι y.val) :=
     inferInstanceAs (IsClosedImmersion (pullback.fst _ _))
-  have : LocallyOfFiniteType ((B.inclusion.map g).fiberToSpecResidueField y.1) :=
+  have : LocallyOfFiniteType ((B.inclusion.map g).fiberToSpecResidueField y.val) :=
     inferInstanceAs (LocallyOfFiniteType (pullback.snd _ _))
-  have : QuasiCompact ((B.inclusion.map g).fiberToSpecResidueField y.1) :=
+  have : QuasiCompact ((B.inclusion.map g).fiberToSpecResidueField y.val) :=
     inferInstanceAs (QuasiCompact (pullback.snd _ _))
-  have : IsSeparated ((B.inclusion.map g).fiberToSpecResidueField y.1) :=
+  have : IsSeparated ((B.inclusion.map g).fiberToSpecResidueField y.val) :=
     inferInstanceAs (IsSeparated (pullback.snd _ _))
-  have : IsNoetherian ((B.inclusion.map g).fiber y.1) :=
-    isNoetherian_of_locallyOfFiniteType_over_field (k := W.1.residueField y.1)
-      ((B.inclusion.map g).fiberToSpecResidueField y.1)
-  let Fb : B.Scheme := B.obj ((B.inclusion.map g).fiber y.1) hB
-  have : IsNoetherian Fb.1 := ‹IsNoetherian ((B.inclusion.map g).fiber y.1)›
-  let ιF : Fb ⟶ U := ObjectProperty.homMk ((B.inclusion.map g).fiberι y.1)
+  have : IsNoetherian ((B.inclusion.map g).fiber y.val) :=
+    isNoetherian_of_locallyOfFiniteType_over_field (k := W.obj.residueField y.val)
+      ((B.inclusion.map g).fiberToSpecResidueField y.val)
+  let Fb : B.Scheme := B.obj ((B.inclusion.map g).fiber y.val) hB
+  have : IsNoetherian Fb.obj := ‹IsNoetherian ((B.inclusion.map g).fiber y.val)›
+  let ιF : Fb ⟶ U := ObjectProperty.homMk ((B.inclusion.map g).fiberι y.val)
   have : IsClosedImmersion (B.inclusion.map ιF) :=
-    ‹IsClosedImmersion ((B.inclusion.map g).fiberι y.1)›
-  have hcl : ∀ x : closedPoints Fb.1, (B.inclusion.map ιF).base x.1 ∈ closedPoints U.1 :=
+    ‹IsClosedImmersion ((B.inclusion.map g).fiberι y.val)›
+  have hcl : ∀ x : closedPoints Fb.obj, (B.inclusion.map ιF).base x.val ∈ closedPoints U.obj :=
     mem_closedPoints_of_isClosedImmersion (B.inclusion.map ιF)
   -- the restriction of `G` to the fibre is lisse, mixed over `κ(y)` and realizable
   have heq : B.inclusion.map ιF ≫ B.inclusion.map g ≫ fW =
-      (B.inclusion.map g).fiberToSpecResidueField y.1 ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k (W.1.residueField y.1))) := by
-    show (B.inclusion.map g).fiberι y.1 ≫ B.inclusion.map g ≫ fW = _
+      (B.inclusion.map g).fiberToSpecResidueField y.val ≫
+      Spec.map (CommRingCat.ofHom (algebraMap k (W.obj.residueField y.val))) := by
+    change (B.inclusion.map g).fiberι y.val ≫ B.inclusion.map g ≫ fW = _
     rw [Scheme.Hom.fiber_fac_assoc, fromSpecResidueField_comp_eq_specMap_algebraMap]
     rfl
-  have : LocallyOfFiniteType ((B.inclusion.map g).fiberToSpecResidueField y.1 ≫
-      Spec.map (CommRingCat.ofHom (algebraMap k (W.1.residueField y.1)))) := by
+  have : LocallyOfFiniteType (B.inclusion.map ιF) :=
+    AlgebraicGeometry.instLocallyOfFiniteTypeOfIsClosedImmersion _
+  have : LocallyOfFiniteType (B.inclusion.map g ≫ fW) :=
+    locallyOfFiniteType_comp (B.inclusion.map g) fW
+  have : LocallyOfFiniteType ((B.inclusion.map g).fiberToSpecResidueField y.val ≫
+      Spec.map (CommRingCat.ofHom (algebraMap k (W.obj.residueField y.val)))) := by
     rw [← heq]
-    infer_instance
+    exact locallyOfFiniteType_comp (B.inclusion.map ιF) (B.inclusion.map g ≫ fW)
   have hmF := (LAdicSheaf.IsPointwiseMixedOfWeightLE.inverseImage U ℓ ιF (B.inclusion.map g ≫ fW)
     hm hcl).congr
     heq
   have hmκ := LAdicSheaf.IsPointwiseMixedOfWeightLE.of_comp_specMap B Fb ℓ
-    (k' := W.1.residueField y.1)
-    ((B.inclusion.map g).fiberToSpecResidueField y.1) hmF
+    (k' := W.obj.residueField y.val)
+    ((B.inclusion.map g).fiberToSpecResidueField y.val) hmF
   rw [← pow_mul] at hmκ
-  have hrF : LAdicSheaf.IsIotaRealizable (k := W.1.residueField y.1) B Fb ℓ
-      ((B.inclusion.map g).fiberToSpecResidueField y.1)
+  have hrF : LAdicSheaf.IsIotaRealizable (k := W.obj.residueField y.val) B Fb ℓ
+      ((B.inclusion.map g).fiberToSpecResidueField y.val)
       (LAdicSheaf.inverseImage ιF G) ι :=
     LAdicSheaf.IsIotaRealizable.inverseImage ℓ (B.inclusion.map g ≫ fW) ιF hr hcl
   -- the fibre has dimension at most one
-  have hdF : topologicalKrullDim Fb.1 ≤ 1 :=
-    ((B.inclusion.map g).fiberHomeo y.1).isInducing.topologicalKrullDim_le.trans (hdim y.1)
+  have hdF : topologicalKrullDim Fb.obj ≤ 1 :=
+    ((B.inclusion.map g).fiberHomeo y.val).isInducing.topologicalKrullDim_le.trans (hdim y.val)
   -- the weight bound in dimension one over `κ(y)`, and the stalk of `Rʳ g_! G` at `y`
-  have hSF := hS1 (W.1.residueField y.1) (AlgebraicClosure (W.1.residueField y.1)) p
-    (q * Module.finrank k (W.1.residueField y.1)) hcardκ hℓ ι Fb
-    ((B.inclusion.map g).fiberToSpecResidueField y.1) hdF
-  obtain ⟨jw, hjw⟩ := hstalk k U W g jg fW y hB (AlgebraicClosure (W.1.residueField y.1)) p
-    (q * Module.finrank k (W.1.residueField y.1)) hcardκ
-  have := (hfin (W.1.residueField y.1) (AlgebraicClosure (W.1.residueField y.1)) p
-    (q * Module.finrank k (W.1.residueField y.1)) hcardκ hℓ Fb
-    ((B.inclusion.map g).fiberToSpecResidueField y.1)
+  have hSF := hS1 (W.obj.residueField y.val) (AlgebraicClosure (W.obj.residueField y.val)) p
+    (q * Module.finrank k (W.obj.residueField y.val)) hcardκ hℓ ι Fb
+    ((B.inclusion.map g).fiberToSpecResidueField y.val) hdF
+  obtain ⟨jw, hjw⟩ := hstalk k U W g jg fW y hB (AlgebraicClosure (W.obj.residueField y.val)) p
+    (q * Module.finrank k (W.obj.residueField y.val)) hcardκ
+  have := (hfin (W.obj.residueField y.val) (AlgebraicClosure (W.obj.residueField y.val)) p
+    (q * Module.finrank k (W.obj.residueField y.val)) hcardκ hℓ Fb
+    ((B.inclusion.map g).fiberToSpecResidueField y.val)
     jw (LAdicSheaf.inverseImage ιF G) r).1
   have hbound := hSF jw (LAdicSheaf.inverseImage ιF G) w (hl.inverseImage ιF) hmκ hrF r
   obtain ⟨w', hw', hz'⟩ := hbound z (by rw [← hjw G r]; exact hz)
   refine ⟨w', hw', ?_⟩
   rw [hz']
-  show ((p ^ (q * Module.finrank k (W.1.residueField y.1)) : ℕ) : ℝ) ^ ((w' : ℝ) / 2) =
-    ((p ^ q : ℕ) : ℝ) ^ (((Module.finrank k (W.1.residueField y.1) : ℤ) * w' : ℝ) / 2)
+  change ((p ^ (q * Module.finrank k (W.obj.residueField y.val)) : ℕ) : ℝ) ^ ((w' : ℝ) / 2) =
+    ((p ^ q : ℕ) : ℝ) ^ (((Module.finrank k (W.obj.residueField y.val) : ℤ) * w' : ℝ) / 2)
   rw [pow_mul]
   push_cast
   rw [← Real.rpow_natCast ((p : ℝ) ^ q), ← Real.rpow_mul (by positivity)]
   ring_nf
 
 /-- The weight bound for one sheaf only depends on the structure morphism. -/
-theorem LAdicSheaf.CompactSupportWeightLE.congr {X : B.Scheme} [IsNoetherian X.1]
+theorem LAdicSheaf.CompactSupportWeightLE.congr {X : B.Scheme} [IsNoetherian X.obj]
     {k : Type u} [Field k] [Fintype k] {kbar : Type u} [Field kbar] [Algebra k kbar]
     {p q : ℕ} [Fact p.Prime] [CharP k p] {hcard : Fintype.card k = p ^ q} {ι : ℚ_[ℓ] →+* ℂ}
-    {f f' : X.1 ⟶ Spec (.of k)} [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
+    {f f' : X.obj ⟶ Spec (.of k)} [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
     [LocallyOfFiniteType f'] [QuasiCompact f'] [IsSeparated f'] (h : f = f')
     {F : LAdicSheaf.{u, u + 1} B X ℓ} {w : ℤ}
     (hF : LAdicSheaf.CompactSupportWeightLE B ℓ kbar p q hcard ι X f F w) :
@@ -201,12 +205,12 @@ theorem LAdicSheaf.compactSupportWeightLE_of_higherDirectImage
     {k : Type u} [Field k] [Fintype k] (kbar : Type u) [Field kbar] [Algebra k kbar]
     [IsAlgClosure k kbar] {p q : ℕ} [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
     (hℓ : ℓ ≠ p) (ι : ℚ_[ℓ] →+* ℂ)
-    {U W : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] (g : U ⟶ W)
+    {U W : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] (g : U ⟶ W)
     [LocallyOfFiniteType (B.inclusion.map g)] [QuasiCompact (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map g)] (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
-    (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW]
-    (hdimW : topologicalKrullDim W.1 ≤ n)
-    (hdim : ∀ y : W.1, topologicalKrullDim ↥((B.inclusion.map g).base ⁻¹' ({y} : Set W.1)) ≤
+    (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW]
+    (hdimW : topologicalKrullDim W.obj ≤ n)
+    (hdim : ∀ y : W.obj, topologicalKrullDim ↥((B.inclusion.map g).base ⁻¹' ({y} : Set W.obj)) ≤
       (1 : WithBot ℕ∞))
     {G : LAdicSheaf.{u, u + 1} B U ℓ} {w : ℤ} (hl : G.IsLisse)
     (hm : LAdicSheaf.IsPointwiseMixedOfWeightLE B U ℓ (B.inclusion.map g ≫ fW) G (p ^ q) ι w)
@@ -238,7 +242,7 @@ theorem le_or_eq_add_one_of_le_add_one {d : WithBot ℕ∞} {n : ℕ} (hd : d �
       exfalso
       have h : ((⊤ : ℕ∞) : WithBot ℕ∞) ≤ (((n + 1 : ℕ) : ℕ∞) : WithBot ℕ∞) := by
         exact_mod_cast hd
-      exact (ENat.coe_lt_top (n + 1)).not_ge (WithBot.coe_le_coe.1 h)
+      exact (ENat.natCast_lt_top (n + 1)).not_ge (WithBot.coe_le_coe.1 h)
     | coe m =>
       have hm : m ≤ n + 1 := by exact_mod_cast hd
       rcases Nat.lt_or_ge m (n + 1) with h | h

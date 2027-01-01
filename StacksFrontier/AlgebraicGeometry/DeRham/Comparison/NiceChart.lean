@@ -163,7 +163,7 @@ theorem projective_Γ_twistedPullbackForms (hφ : Syntomic (hom σ h)) (p : ℕ)
     .of_equiv' (Scheme.pullbackFormsSectionsEquiv (isAffineOpen_top _) (hom σ h)
       (isAffineOpen_top _) e p).symm
   let c : (hom σ h).chartIndex.ι := ⟨(⟨⊤, isAffineOpen_top _⟩, ⟨⊤, isAffineOpen_top _⟩), e⟩
-  have := (hom σ h).syntomic_chartAlgebra hφ c.1.1 c.1.2 c.2
+  have := (hom σ h).syntomic_chartAlgebra hφ c.val.1 c.val.2 c.property
   have : Module.Projective Γ(Spec (.of (Localization.Away h)), ⊤)
       Γ((hom σ h).detNL hφ, ⊤) :=
     .of_equiv' ((hom σ h).detNLSectionsEquiv hφ c).symm

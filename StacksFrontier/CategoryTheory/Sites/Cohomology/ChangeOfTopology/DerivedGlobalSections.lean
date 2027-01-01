@@ -4,6 +4,8 @@ public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.Co
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.DerivedSquareCommutes
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.HigherDirectImages
 public import StacksFrontier.Homology.DerivedIndexing.Composite
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-! # Cohomology is computed after the derived change-of-topology direct image
 
@@ -32,6 +34,10 @@ as functors `D(Ab(C_τ/X)) ⥤ D(Ab)`, an instance of Stacks 0D6H for abelian sh
 * [Stacks Project, Tag 0EZB](https://stacks.math.columbia.edu/tag/0EZB)
 * [Stacks Project, Tag 08BJ](https://stacks.math.columbia.edu/tag/08BJ)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -104,7 +110,7 @@ def derivedGlobalSectionsComparisonIso (S : CohomologyComparison C) (X : C)
       rightDerivedUnit_isIso_app_of_isKInjective _ RΓcoarse αΓcoarse
         ((εX.mapHomologicalComplex (ComplexShape.up ℤ)).obj I)
         (abelianComparisonPushforward_map_isKInjective S X I hI)
-    dsimp [derivedCompositeUnit]
+    rw [derivedCompositeUnit_app]
     infer_instance
   exact Functor.rightDerivedNatIso (RεX ⋙ RΓcoarse) RΓfine αleft αΓfine W (Iso.refl _)
 

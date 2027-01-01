@@ -120,12 +120,12 @@ structure CycleCapRule : Type (u + 1) where
       MorphismProperty.of_isPullback (isPullback_bivariantBaseChangeMap p g h) (P := @Flat)
         inferInstance
     (cap (h ≫ g) (e + d)
-        (flatPullback C ((h ≫ g) ≫ sY) (g ≫ sY) h (Category.assoc h g sY).symm d hd e β)).1 =
+        (flatPullback C ((h ≫ g) ≫ sY) (g ≫ sY) h (Category.assoc h g sY).symm d hd e β)).val =
       (flatPullback C (pullback.fst p (h ≫ g) ≫ p ≫ sY) (pullback.fst p g ≫ p ≫ sY)
         (bivariantBaseChangeMap p g h) (bivariantBaseChangeMap_comp_structure sY p g h) d
         (AlgebraicGeometry.RelativeDimension.of_isPullback
           (isPullback_bivariantBaseChangeMap p g h) hd)
-        ((r : ℤ) + e) (cap g e β)).1
+        ((r : ℤ) + e) (cap g e β)).val
 /-- **The hypothesis of Stacks 0H6G.** A rule `c` that to every morphism `g : Y' ⟶ Y` locally of
 finite type and every `e ∈ ℤ` associates an operation `c ∩ - : Z_e(Y') ⟶ Z_{r + e}(X')`, where
 `X' = Y' ×_Y X`, compatible with proper pushforward, flat pullback, and Gysin maps as in
@@ -164,8 +164,8 @@ variable {C sY p r} in
 cycles are. -/
 theorem CycleCapRule.cap_val_congr (c : CycleCapRule C sY p r) {T : Scheme.{u}} (g : T ⟶ Y)
     [LocallyOfFiniteType g] {e e' : ℤ} (he : e = e') (β : CycleGroup C (g ≫ sY) e)
-    (β' : CycleGroup C (g ≫ sY) e') (hβ : β.1 = β'.1) :
-    (c.cap g e β).1 = (c.cap g e' β').1 := by
+    (β' : CycleGroup C (g ≫ sY) e') (hβ : β.val = β'.val) :
+    (c.cap g e β).val = (c.cap g e' β').val := by
   subst he
   rw [Subtype.ext hβ]
 

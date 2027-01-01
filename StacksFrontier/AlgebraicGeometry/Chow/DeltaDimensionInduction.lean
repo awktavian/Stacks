@@ -85,7 +85,7 @@ theorem schemeDeltaDimension_lt_of_range_eq_compl (C : ChowSituation.{u})
   refine schemeDeltaDimension_lt_of_notMem_range C p i hn ?_
   obtain ⟨v, hv⟩ := hV
   have hmem : genericPoint Y ∈ (V : Set Y) :=
-    (specializes_iff_forall_open.mp (genericPoint_specializes v)) _ V.2 hv
+    (specializes_iff_forall_open.mp (genericPoint_specializes v)) _ V.is_open' hv
   rw [hcomplement, Scheme.Opens.range_ι]
   exact fun h => h hmem
 

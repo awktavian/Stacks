@@ -80,7 +80,7 @@ theorem moduleMap_equalizerAlgebraι_comp :
     moduleMap (equalizerAlgebraι φ ψ) ≫ moduleMap φ =
       moduleMap (equalizerAlgebraι φ ψ) ≫ moduleMap ψ := by
   ext U x
-  exact x.2
+  exact x.property
 
 /-- Equal morphisms of `𝒪_X`-modules agree on sections. -/
 private theorem app_apply_congr {M N : X.Modules} {f g : M ⟶ N} (h : f = g) (U : (Opens X)ᵒᵖ)

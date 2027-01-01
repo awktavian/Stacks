@@ -49,10 +49,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 The underlying map is `AlgebraicGeometry.Space.globalSectionsChartEval`. Its target is the ring
 of regular functions on a single scheme, so it lies in the universe of the schemes. -/
-def globalSectionsChartRingEquiv (X : AlgebraicSpaces B S hS) {V : SmallEtale B S hS X.1}
+def globalSectionsChartRingEquiv (X : AlgebraicSpaces B S hS) {V : SmallEtale B S hS X.obj}
     (hV : IsTerminal V) :
     RingCat.sectionsSubring (structureRingSheaf B S hS X).obj ≃+*
-      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V), ⊤) :=
+      Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V), ⊤) :=
   RingEquiv.ofBijective (globalSectionsChartEval B S hS X V)
     (bijective_globalSectionsChartEval_of_isTerminal B S hS X hV)
 
@@ -60,16 +60,16 @@ def globalSectionsChartRingEquiv (X : AlgebraicSpaces B S hS) {V : SmallEtale B 
 `AlgebraicGeometry.Space.globalSectionsChartEval` at the terminal chart. -/
 @[simp]
 theorem globalSectionsChartRingEquiv_apply (X : AlgebraicSpaces B S hS)
-    {V : SmallEtale B S hS X.1} (hV : IsTerminal V)
+    {V : SmallEtale B S hS X.obj} (hV : IsTerminal V)
     (a : RingCat.sectionsSubring (structureRingSheaf B S hS X).obj) :
     globalSectionsChartRingEquiv B S hS X hV a = globalSectionsChartEval B S hS X V a :=
   rfl
 
 /-- **An affine algebraic space has a terminal étale chart whose scheme is affine.** -/
 theorem exists_isTerminal_isAffine_chart (X : AlgebraicSpaces B S hS)
-    (hX : IsAffineSpace B S hS X.1) :
-    ∃ V : SmallEtale B S hS X.1, Nonempty (IsTerminal V) ∧
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj V)) := by
+    (hX : IsAffineSpace B S hS X.obj) :
+    ∃ V : SmallEtale B S hS X.obj, Nonempty (IsTerminal V) ∧
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj V)) := by
   obtain ⟨T, hT, ⟨e⟩⟩ := hX
   exact ⟨etaleChartOfIso B S hS e, ⟨isTerminalEtaleChartOfIso B S hS e⟩, hT⟩
 

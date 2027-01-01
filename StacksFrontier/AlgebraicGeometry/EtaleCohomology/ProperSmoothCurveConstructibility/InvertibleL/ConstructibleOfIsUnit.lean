@@ -184,7 +184,7 @@ theorem isConstructibleEtaleModule_homology_derivedDirectImage_zmod_of_isUnit
   have hsq := IsPullback.of_hasPullback f (V : S.Opens).ι
   obtain ⟨hVp, hVs, hVg, hVd⟩ :=
     isProper_smooth_geometricallyConnected_fiber_le_of_isPullback hsq hd
-  have : IsAffine (V : S.Opens) := V.2
+  have : IsAffine (V : S.Opens) := V.property
   have hVu : IsUnit ((ℓ : ℕ) : Γ((V : S.Opens), ⊤)) := by
     have := hℓ.map (V : S.Opens).ι.appTop.hom
     rwa [map_natCast] at this

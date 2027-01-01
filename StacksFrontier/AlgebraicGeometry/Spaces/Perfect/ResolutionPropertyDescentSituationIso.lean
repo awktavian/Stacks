@@ -66,7 +66,7 @@ variable {X X' : AlgebraicSpaces B S hS}
 /-- The equivalence of module categories induced by an isomorphism of algebraic spaces, with
 functor the inverse image along `e⁻¹`. -/
 private def moduleEquivOfIso (e : X ≅ X') :
-    Modules.{u, u} B S hS X.1 X.2 ≌ Modules.{u, u} B S hS X'.1 X'.2 :=
+    Modules.{u, u} B S hS X.obj X.property ≌ Modules.{u, u} B S hS X'.obj X'.property :=
   CategoryTheory.Equivalence.mk (modulePullback B S hS e.inv) (modulePullback B S hS e.hom)
     ((modulePullbackIdIso B S hS X).symm ≪≫
       eqToIso (congrArg (modulePullback B S hS) e.hom_inv_id.symm) ≪≫
@@ -84,14 +84,15 @@ end ModuleIso
 
 namespace ResolutionPropertyDescentSituation
 
-variable {B S hS hZ} {X X' : AlgebraicSpaces B S hS} {hqc : IsQuasiCompactSpace B S hS X.1}
-    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1}
+variable {B S hS hZ} {X X' : AlgebraicSpaces B S hS} {hqc : IsQuasiCompactSpace B S hS X.obj}
+    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj}
 
 /-- **The situation of Stacks 0GUY carried along an isomorphism `e : X ≅ X'`.**  The chart `V`,
 the space `Y`, the open immersion `j` and the ideal `ℐ` are kept; `φ` and `π` are composed with
 `e`. -/
 def ofIso (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs) (e : X ≅ X')
-    (hqc' : IsQuasiCompactSpace B S hS X'.1) (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ X'.1) :
+    (hqc' : IsQuasiCompactSpace B S hS X'.obj) (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ
+        X'.obj) :
     ResolutionPropertyDescentSituation B S hS hZ X' hqc' hqs' where
   V := sit.V
   isAffine_V := sit.isAffine_V
@@ -110,7 +111,7 @@ def ofIso (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs) (e : X 
   idealZeroLocus_I := sit.idealZeroLocus_I
 
 variable (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs) (e : X ≅ X')
-    (hqc' : IsQuasiCompactSpace B S hS X'.1) (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ X'.1)
+    (hqc' : IsQuasiCompactSpace B S hS X'.obj) (hqs' : IsAbsolutelyQuasiSeparated B S hS hZ X'.obj)
 
 /-- The finite morphism `π` of the situation carried along `e` is `π ≫ e`. -/
 @[simp] theorem ofIso_π : (sit.ofIso e hqc' hqs').π = sit.π ≫ e.hom.hom := rfl
@@ -128,7 +129,8 @@ private theorem isFinitePresentation_of_isIso' {F G : (BigFppfOver B S hS)ᵒᵖ
 /-- `π` stays of finite presentation along an isomorphism. -/
 theorem isFinitePresentation_π_ofIso (h : IsFinitePresentation B S hS sit.π) :
     IsFinitePresentation B S hS (sit.ofIso e hqc' hqs').π :=
-  isFinitePresentation_comp B S hS sit.Y.2 X.2 X'.2 _ _ h (isFinitePresentation_of_isIso' e.hom.hom)
+  isFinitePresentation_comp B S hS sit.Y.property X.property X'.property _ _ h
+    (isFinitePresentation_of_isIso' e.hom.hom)
 
 /-- The direct image `π_*ℐ` of the situation carried along `e` is the direct image along `e` of
 `π_*ℐ`, read as the inverse image along `e⁻¹`. -/
@@ -148,9 +150,11 @@ private def idealDirectImageOfIsoIso :
 /-- **A surjection from a finite locally free module onto `π_*ℐ` carries along an isomorphism**:
 its inverse image along `e⁻¹` is a surjection onto `π_*ℐ` for the situation carried along `e`. -/
 theorem exists_epi_idealDirectImage_ofIso
-    (h : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (h : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ sit.idealDirectImage B S hS hZ), Epi p) :
-    ∃ (E : Modules.{u, u} B S hS X'.1 X'.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    ∃ (E : Modules.{u, u} B S hS X'.obj
+        X'.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ (sit.ofIso e hqc' hqs').idealDirectImage B S hS hZ), Epi p := by
   obtain ⟨E, hE, p, hp⟩ := h
   refine ⟨(modulePullback B S hS e.inv).obj E,

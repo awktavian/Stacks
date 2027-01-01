@@ -57,13 +57,18 @@ proof of Stacks 07V9.
 * [Stacks Project, Tag 07V9](https://stacks.math.columbia.edu/tag/07V9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -73,20 +78,20 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `ψ : G_P ⟶ F|_P` is quasi-coherent when `F` is quasi-coherent and `G_P` is of finite
 presentation. -/
 theorem isQuasicoherentOnSite_graphKernel_of_isAffineSpace
-    {V P : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.1) (j : P ⟶ V)
-    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.1)
-    (F : Modules.{u, u} B S hS V.1 V.2) (hF : F.IsQuasicoherentOnSite)
-    (GP : Modules.{u, u} B S hS P.1 P.2) (hGP : GP.IsFinitePresentation)
+    {V P : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.obj) (j : P ⟶ V)
+    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.obj)
+    (F : Modules.{u, u} B S hS V.obj V.property) (hF : F.IsQuasicoherentOnSite)
+    (GP : Modules.{u, u} B S hS P.obj P.property) (hGP : GP.IsFinitePresentation)
     (ψ : GP ⟶ (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj)).obj F) :
     (Stacks.GraphKernel.graphKernel
       (etaleModulePullbackAdjunction B S hS j (isEtale_of_isOpenImmersion B S hS hj)) F ψ
       ).IsQuasicoherentOnSite := by
   have hje : IsEtale B S hS j.hom := isEtale_of_isOpenImmersion B S hS hj
   have hjqc : IsQuasiCompact B S hS j.hom :=
-    AffineExtension.isQuasiCompact_of_isAffineSpace B S hS P.2 hP hV j.hom
+    AffineExtension.isQuasiCompact_of_isAffineSpace B S hS P.property hP hV j.hom
   have hjqs : IsQuasiSeparated B S hS j.hom :=
     isQuasiSeparated_of_mono B S hS j.hom (mono_of_presheaf_isOpenImmersion hj)
-  exact (isQuasicoherentOnSite_kernel_and_cokernel B S hS V.1 V.2
+  exact (isQuasicoherentOnSite_kernel_and_cokernel B S hS V.obj V.property
     (Stacks.GraphKernel.graphKernelMap
       (etaleModulePullbackAdjunction B S hS j hje) F ψ)
     (SheafOfModules.IsQuasicoherentOnSite.biprod
@@ -99,13 +104,14 @@ theorem isQuasicoherentOnSite_graphKernel_of_isAffineSpace
 /-- Along an open immersion `j : P ⟶ V` with `P` quasi-compact, the restriction of the unit module
 of `V` is identified with the unit module of `P`, compatibly with restricting global sections. -/
 theorem exists_isIso_unit_comparison {V P : AlgebraicSpaces B S hS} (j : P ⟶ V)
-    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.1) :
+    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.obj) :
     ∃ κ : SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS P.1 P.2).O) ⟶
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS P.obj P.property).O) ⟶
         (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj)).obj
           (SheafOfModules.unit
-            (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O)),
-      IsIso κ ∧ ∀ (M : Modules.{u, u} B S hS V.1 V.2) (s : M.val.sections),
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS V.obj V.property).O)),
+      IsIso κ ∧ ∀ (M : Modules.{u, u} B S hS V.obj V.property) (s : M.val.sections),
         ((etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj)).obj
           M).unitHomEquiv (κ ≫ (etaleModulePullback.{u, u} B S hS j
             (isEtale_of_isOpenImmersion B S hS hj)).map (M.unitHomEquiv.symm s)) =
@@ -113,30 +119,30 @@ theorem exists_isIso_unit_comparison {V P : AlgebraicSpaces B S hS} (j : P ⟶ V
   have hje : IsEtale B S hS j.hom := isEtale_of_isOpenImmersion B S hS hj
   let L := etaleModulePullback.{u, u} B S hS j hje
   obtain ⟨U, a, -, hasurj, haet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.1 P.2).mp hP
-  have hWcov := SmallEtale.coversTop_of_isSurjective B S hS P.1 P.2
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.obj P.property).mp hP
+  have hWcov := SmallEtale.coversTop_of_isSurjective B S hS P.obj P.property
     ⟨CostructuredArrow.mk a, presheaf_etale_of_isEtale B S hS haet⟩
     (isSurjective_of_presheafSurjective B S hS a hasurj)
   let OV := SheafOfModules.unit
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O)
   let κ := (L.obj OV).unitHomEquiv.symm (restrictSections B S hS j hje (OV.unitHomEquiv (𝟙 OV)))
   refine ⟨κ, ?_, fun M s => ?_⟩
-  · refine AffineExtension.isIso_of_bijective_app_of_coversTop B S hS P.2 hWcov κ
+  · refine AffineExtension.isIso_of_bijective_app_of_coversTop B S hS P.property hWcov κ
       fun A _ _ => ?_
     have hid : ∀ b, κ.val.app (op A) b = b := fun b =>
       (AffineExtension.unitHomEquiv_symm_val_app _ _ (op A) b).trans
-        (mul_one (M := chartRing B S hS P.1 P.2 A) b)
+        (mul_one (M := chartRing B S hS P.obj P.property A) b)
     exact ⟨fun b b' hbb => by rwa [hid, hid] at hbb, fun b => ⟨b, hid b⟩⟩
   · rw [SheafOfModules.unitHomEquiv_comp_apply, Equiv.apply_symm_apply]
-    show restrictSections B S hS j hje (M.unitHomEquiv (𝟙 OV ≫ M.unitHomEquiv.symm s)) = _
+    change restrictSections B S hS j hje (M.unitHomEquiv (𝟙 OV ≫ M.unitHomEquiv.symm s)) = _
     rw [Category.id_comp, Equiv.apply_symm_apply]
 
 /-- Along an open immersion `j : P ⟶ V` with `P` quasi-compact, a global section `m` of `F` whose
 restriction to `P` is the image of a global section of `G_P` under `ψ : G_P ⟶ F|_P` lifts to a
 global section of the graph kernel of `ψ`. -/
 theorem exists_graphKernel_sections_lift {V P : AlgebraicSpaces B S hS} (j : P ⟶ V)
-    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.1)
-    (F : Modules.{u, u} B S hS V.1 V.2) (GP : Modules.{u, u} B S hS P.1 P.2)
+    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.obj)
+    (F : Modules.{u, u} B S hS V.obj V.property) (GP : Modules.{u, u} B S hS P.obj P.property)
     (ψ : GP ⟶ (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj)).obj F)
     (m : F.val.sections) (g : GP.val.sections)
     (hg : PresheafOfModules.sectionsMap ψ.val g =
@@ -169,10 +175,10 @@ theorem exists_graphKernel_sections_lift {V P : AlgebraicSpaces B S hS} (j : P �
       rw [Stacks.GraphKernel.graphKernelMap, biprod.lift_desc, Preadditive.comp_neg, hx,
         add_neg_cancel])
   have hqp : qh ≫ p = mh := by
-    show kernel.lift _ _ _ ≫ kernel.ι _ ≫ biprod.fst = mh
+    change kernel.lift _ _ _ ≫ kernel.ι _ ≫ biprod.fst = mh
     rw [kernel.lift_ι_assoc, biprod.lift_fst]
   refine ⟨Q.unitHomEquiv qh, ?_⟩
-  show F.unitHomEquiv (qh ≫ p) = m
+  change F.unitHomEquiv (qh ≫ p) = m
   rw [hqp, Equiv.apply_symm_apply]
 
 /-- **Extension of a module of finite presentation from a quasi-compact open subspace of an
@@ -184,15 +190,15 @@ Then there is an `𝒪_V`-module `H` of finite presentation with `ψ_V : H ⟶ F
 `H|_P ≅ G_P` under which `ψ_V|_P` is `ψ`, and a global section of `H` mapping to `m`. -/
 @[sga "6 0 2.5" "special case"]
 theorem exists_isFinitePresentation_extension_of_isAffineSpace
-    {V P : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.1) (j : P ⟶ V)
-    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.1)
-    (F : Modules.{u, u} B S hS V.1 V.2) (hF : F.IsQuasicoherentOnSite)
-    (GP : Modules.{u, u} B S hS P.1 P.2) (hGP : GP.IsFinitePresentation)
+    {V P : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.obj) (j : P ⟶ V)
+    (hj : IsOpenImmersion B S hS j.hom) (hP : IsQuasiCompactSpace B S hS P.obj)
+    (F : Modules.{u, u} B S hS V.obj V.property) (hF : F.IsQuasicoherentOnSite)
+    (GP : Modules.{u, u} B S hS P.obj P.property) (hGP : GP.IsFinitePresentation)
     (ψ : GP ⟶ (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj)).obj F)
     (m : F.val.sections) (g : GP.val.sections)
     (hg : PresheafOfModules.sectionsMap ψ.val g =
       restrictSections B S hS j (isEtale_of_isOpenImmersion B S hS hj) m) :
-    ∃ (H : Modules.{u, u} B S hS V.1 V.2) (_ : H.IsFinitePresentation) (ψV : H ⟶ F)
+    ∃ (H : Modules.{u, u} B S hS V.obj V.property) (_ : H.IsFinitePresentation) (ψV : H ⟶ F)
       (θ : (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj)).obj H ≅ GP)
       (h : H.val.sections),
       θ.hom ≫ ψ = (etaleModulePullback.{u, u} B S hS j
@@ -215,33 +221,33 @@ theorem exists_isFinitePresentation_extension_of_isAffineSpace
     isQuasicoherentOnSite_graphKernel_of_isAffineSpace B S hS hV j hj hP F hF GP hGP ψ
   obtain ⟨q, hq⟩ := exists_graphKernel_sections_lift B S hS j hj hP F GP ψ m g hg
   obtain ⟨U, a, hUaff, hasurj, haet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.1 P.2).mp hP
-  let W : SmallEtale B S hS P.1 := ⟨CostructuredArrow.mk a, presheaf_etale_of_isEtale B S hS haet⟩
-  have hWcov := SmallEtale.coversTop_of_isSurjective B S hS P.1 P.2 W
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS P.obj P.property).mp hP
+  let W : SmallEtale B S hS P.obj := ⟨CostructuredArrow.mk a, presheaf_etale_of_isEtale B S hS haet⟩
+  have hWcov := SmallEtale.coversTop_of_isSurjective B S hS P.obj P.property W
     (isSurjective_of_presheafSurjective B S hS a hasurj)
   let Φ := smallEtalePostcomp B S hS j hje
-  have hW'a : IsAffine ((SmallEtale.toOver B S hS V.1 ⋙ BigFppfOver.toScheme B S hS).obj
+  have hW'a : IsAffine ((SmallEtale.toOver B S hS V.obj ⋙ BigFppfOver.toScheme B S hS).obj
     (Φ.obj W)) := hUaff
   have hLQfp : (L.obj Q).IsFinitePresentation :=
     (SheafOfModules.isFinitePresentation _).prop_of_iso e₀.symm hGP
-  have hfpW : Module.FinitePresentation (chartRing B S hS V.1 V.2 (Φ.obj W))
+  have hfpW : Module.FinitePresentation (chartRing B S hS V.obj V.property (Φ.obj W))
       (Q.val.obj (op (Φ.obj W))) :=
     module_finitePresentation_sections_of_isFinitePresentationOnSite (L.obj Q)
       (Stacks.SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentation (L.obj Q))
-      (AffineExtension.isFinitePresentationOnSite_of_isFinitePresentation B S hS P.2 _ hLQfp)
+      (AffineExtension.isFinitePresentationOnSite_of_isFinitePresentation B S hS P.property _ hLQfp)
       W hUaff
   obtain ⟨T, hTaff, ⟨e⟩⟩ := hV
-  have hT₀a : IsAffine ((SmallEtale.toOver B S hS V.1 ⋙ BigFppfOver.toScheme B S hS).obj
+  have hT₀a : IsAffine ((SmallEtale.toOver B S hS V.obj ⋙ BigFppfOver.toScheme B S hS).obj
     (AffineExtension.affineChart B S hS e)) := hTaff
   obtain ⟨H, hH, ψQ, h, hh, hbij⟩ :=
-    AffineExtension.exists_isFinitePresentation_bijective_of_isTerminal B S hS V.2
+    AffineExtension.exists_isFinitePresentation_bijective_of_isTerminal B S hS V.property
       (AffineExtension.isTerminal_affineChart B S hS e) hT₀a Q hQqc hW'a hfpW q
   have hiso : IsIso (L.map ψQ) :=
-    AffineExtension.isIso_of_bijective_app_of_coversTop B S hS P.2 hWcov (L.map ψQ)
+    AffineExtension.isIso_of_bijective_app_of_coversTop B S hS P.property hWcov (L.map ψQ)
       fun A hA ⟨f⟩ => hbij (Φ.obj A) hA ⟨Φ.map f⟩
   refine ⟨H, hH, ψQ ≫ p, asIso (L.map ψQ) ≪≫ e₀, h, ?_, ?_⟩
   · rw [Iso.trans_hom, asIso_hom, Category.assoc, he₀, ← Functor.map_comp]
-  · show PresheafOfModules.sectionsMap p.val (PresheafOfModules.sectionsMap ψQ.val h) = m
+  · change PresheafOfModules.sectionsMap p.val (PresheafOfModules.sectionsMap ψQ.val h) = m
     rw [hh, hq]
 
 end AlgebraicGeometry.Space

@@ -55,7 +55,7 @@ of every affine open is seminormal.
 This is `Stacks.AlgebraicGeometry.Seminormal.isSeminormal_iff_forall_affineOpens` restated at
 the spelling of seminormality that the `WeakNormalization` development uses. -/
 theorem isSeminormal_iff_forall_affineOpens (X : Scheme.{u}) :
-    IsSeminormal X ↔ ∀ U : X.affineOpens, IsSeminormalRing Γ(X, U.1) :=
+    IsSeminormal X ↔ ∀ U : X.affineOpens, IsSeminormalRing Γ(X, U.val) :=
   Stacks.AlgebraicGeometry.Seminormal.isSeminormal_iff_forall_affineOpens
 
 /-- Seminormality of a scheme transports along an isomorphism. -/
@@ -63,11 +63,11 @@ theorem isSeminormal_of_isIso {P Q : Scheme.{u}} (f : P ⟶ Q) [IsIso f]
     (hP : IsSeminormal P) : IsSeminormal Q := by
   rw [isSeminormal_iff_forall_affineOpens]
   intro U
-  have hV : IsSeminormalRing Γ(P, (f ⁻¹ᵁ U.1 : P.Opens)) :=
-    (isSeminormal_iff_forall_affineOpens P).mp hP ⟨f ⁻¹ᵁ U.1, IsAffineOpen.preimage U.2 f⟩
+  have hV : IsSeminormalRing Γ(P, (f ⁻¹ᵁ U.val : P.Opens)) :=
+    (isSeminormal_iff_forall_affineOpens P).mp hP ⟨f ⁻¹ᵁ U.val, IsAffineOpen.preimage U.property f⟩
   exact Stacks.RingTheory.Seminormal.IsSeminormalRing.of_ringEquiv
-    (RingEquiv.ofBijective (f.app U.1).hom
-      ((ConcreteCategory.isIso_iff_bijective (f.app U.1)).mp inferInstance)).symm hV
+    (RingEquiv.ofBijective (f.app U.val).hom
+      ((ConcreteCategory.isIso_iff_bijective (f.app U.val)).mp inferInstance)).symm hV
 
 end AlgebraicGeometry
 

@@ -40,7 +40,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The global sections of the chart restriction of a quasi-coherent module, read as its sections
 over the étale chart that the whole chart scheme cuts out. -/
-abbrev chartTopSections (A : SmallEtale B S hS X.1)
+abbrev chartTopSections (A : SmallEtale B S hS X.obj)
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op ⊤)) :
     M.val.obj (op (openChartOfComparison B S hS X A ⊤)) :=
   chartPushEquiv B S hS X M A ⊤
@@ -48,7 +48,7 @@ abbrev chartTopSections (A : SmallEtale B S hS X.1)
 
 /-- The identification `AlgebraicGeometry.Space.chartTopSections` of the global sections of the
 chart restriction with the sections over the whole chart is a bijection. -/
-theorem chartTopSections_bijective (A : SmallEtale B S hS X.1) :
+theorem chartTopSections_bijective (A : SmallEtale B S hS X.obj) :
     Function.Bijective (chartTopSections B S hS X M hM A) :=
   (chartPushEquiv B S hS X M A ⊤).bijective.comp
     (SheafOfModules.bijective_hom_val_app_of_iso
@@ -56,7 +56,7 @@ theorem chartTopSections_bijective (A : SmallEtale B S hS X.1) :
 
 /-- The identification of the global sections of the chart restriction with the sections over
 the whole chart is semilinear over `AlgebraicGeometry.Space.chartSectionsRingHom`. -/
-theorem chartTopSections_smul (A : SmallEtale B S hS X.1)
+theorem chartTopSections_smul (A : SmallEtale B S hS X.obj)
     (r : (chartScheme A).ringCatSheaf.obj.obj (op ⊤))
     (x : (chartSchemeModule B S hS X M hM A).val.obj (op ⊤)) :
     chartTopSections B S hS X M hM A (r • x) =
@@ -68,7 +68,7 @@ theorem chartTopSections_smul (A : SmallEtale B S hS X.1)
 include hM hN in
 /-- **A morphism of quasi-coherent modules over an affine étale chart is determined by its
 component over the whole chart.** -/
-theorem eq_of_app_openChartOfComparisonOver_top (A : SmallEtale B S hS X.1)
+theorem eq_of_app_openChartOfComparisonOver_top (A : SmallEtale B S hS X.obj)
     [IsAffine (chartScheme A)] {α α' : M.over A ⟶ N.over A}
     (h : ∀ x : (chartSchemeModule B S hS X M hM A).val.obj (op ⊤),
       (α.val.app (op (openChartOfComparisonOver B S hS X A ⊤))).hom
@@ -96,7 +96,7 @@ include hM hN in
 /-- **Every linear map of the global sections of the chart restrictions is read off a morphism of
 the restrictions of quasi-coherent modules to the slice at an affine étale chart**: its component
 over the whole chart. -/
-theorem exists_app_openChartOfComparisonOver_top (A : SmallEtale B S hS X.1)
+theorem exists_app_openChartOfComparisonOver_top (A : SmallEtale B S hS X.obj)
     [IsAffine (chartScheme A)]
     (g : (chartSchemeModule B S hS X M hM A).val.obj (op ⊤)
       →ₗ[(chartScheme A).ringCatSheaf.obj.obj (op ⊤)]

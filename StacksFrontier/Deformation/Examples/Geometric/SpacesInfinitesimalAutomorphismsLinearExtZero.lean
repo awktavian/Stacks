@@ -27,6 +27,11 @@ to the global functions `Γ(X, 𝒪_X)`.
 * [Stacks Project, Tag 0E41](https://stacks.math.columbia.edu/tag/0E41)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivationAddCommGroupModules
+attribute [local instance] AlgebraicGeometry.Space.derivationGlobalSectionModule
+attribute [local instance] AlgebraicGeometry.Space.modulesGlobalSectionLinear
+attribute [local instance] AlgebraicGeometry.Space.structureRingSheaf_isMulCommutative
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Cohomology.SiteModules
@@ -77,7 +82,7 @@ theorem naiveCotangentExtZeroAddEquiv_smul (r : R)
     (ξ : naiveCotangentExt.{v, u, w, z, t} J A B a G 0) :
     naiveCotangentExtZeroAddEquiv.{v, u, w, z, t} J A B a G (r • ξ) =
       r • naiveCotangentExtZeroAddEquiv.{v, u, w, z, t} J A B a G ξ := by
-  show (canonicalConormalCokernelIsoDifferentials.{v, u, w, z} J A B a).inv ≫
+  change (canonicalConormalCokernelIsoDifferentials.{v, u, w, z} J A B a).inv ≫
       StacksDraft.TwoTermExt.twoTermExtZeroHom _ G (r • ξ) =
     r • ((canonicalConormalCokernelIsoDifferentials.{v, u, w, z} J A B a).inv ≫
       StacksDraft.TwoTermExt.twoTermExtZeroHom _ G ξ)
@@ -86,22 +91,12 @@ theorem naiveCotangentExtZeroAddEquiv_smul (r : R)
 
 end Stacks.SheafOfModules
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.Space
 
 universe w u
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {X Y : AlgebraicSpaces B S hS}
-
-/-- The sections of the structure sheaf of the small étale ringed topos commute, in the shape
-the global-section constructions of `Stacks.Cohomology.SiteModules` take as a hypothesis. -/
-instance smallEtaleRingedTopos_isMulCommutative (X : AlgebraicSpaces B S hS)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
-    IsMulCommutative
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).obj.obj U) :=
-  structureRingSheaf_isMulCommutative B S hS X U
 
 variable [HasDerivedCategory.{w} (NaiveCotangentModules B S hS X)]
   {R : Type*} [CommRing R] (ψ : R →+* GlobalSectionRing (structureRingSheaf B S hS X))
@@ -116,10 +111,11 @@ def naiveCotangentModulesLinear : Linear R (NaiveCotangentModules B S hS X) :=
     (S := GlobalSectionRing
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O)) ψ
 
+omit [HasDerivedCategory.{w} (NaiveCotangentModules B S hS X)] in
 /-- Reading a map out of the module of differentials of Stacks 04BN at the universe of `NL_{X/Y}`
 as a derivation into `F` is linear over the global functions. -/
 theorem derivationULiftAddEquiv_siteDifferentialsHomAddEquiv_smul (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (r : R)
+    (F : Modules.{u, u} B S hS X.obj X.property) (r : R)
     (g : AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsOfSite.{u, u + 1, u, u}
         (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
         (structureSharpInverseImage B S hS f) ⟶ naiveCotangentCoefficient B S hS F) :
@@ -132,13 +128,13 @@ theorem derivationULiftAddEquiv_siteDifferentialsHomAddEquiv_smul (f : X ⟶ Y)
     (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
     (structureSharpInverseImage B S hS f)).d x
   let c : (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedTopos B S hS X).O).obj.obj U :=
-    (ψ r).1 U
+    (ψ r).val U
   exact (congrArg ULift.down ((g.val.app U).hom.map_smul c dX) :)
 
 /-- **The degree `0` identification of Stacks 0D0Y is `R`-linear**, for a ring `R` acting on
 `𝒪_X`-modules through `ψ : R →+* Γ(X, 𝒪_X)`. -/
 theorem naiveCotangentExtZeroAddEquivDifferentialsHom_smul (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (r : R)
+    (F : Modules.{u, u} B S hS X.obj X.property) (r : R)
     (ξ : DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
         ((DerivedCategory.singleFunctor _ 0).obj (naiveCotangentCoefficient B S hS F)) 0) :
     letI := naiveCotangentModulesLinear B S hS ψ
@@ -150,12 +146,12 @@ theorem naiveCotangentExtZeroAddEquivDifferentialsHom_smul (f : X ⟶ Y)
   have key : naiveCotangentExtZeroAddEquivDerivations B S hS f F (r • ξ) =
       ψ r • naiveCotangentExtZeroAddEquivDerivations B S hS f F ξ := by
     let E := Stacks.SheafOfModules.naiveCotangentExtZeroAddEquiv.{u, u + 1, u, u, w}
-      (SmallEtale.topology B S hS X.1) (inverseImageStructureSheaf B S hS f)
+      (SmallEtale.topology B S hS X.obj) (inverseImageStructureSheaf B S hS f)
       (smallEtaleRingedTopos B S hS X).O (structureSharpInverseImage B S hS f)
       (naiveCotangentCoefficient B S hS F)
     have h : E (r • ξ) = r • E ξ :=
       Stacks.SheafOfModules.naiveCotangentExtZeroAddEquiv_smul.{w, u, u, u, u + 1}
-        (SmallEtale.topology B S hS X.1) (inverseImageStructureSheaf B S hS f)
+        (SmallEtale.topology B S hS X.obj) (inverseImageStructureSheaf B S hS f)
         (smallEtaleRingedTopos B S hS X).O (structureSharpInverseImage B S hS f)
         (naiveCotangentCoefficient B S hS F) r ξ
     exact ((congrArg (fun g => derivationULiftAddEquiv B S hS f F
@@ -171,7 +167,7 @@ theorem naiveCotangentExtZeroAddEquivDifferentialsHom_smul (f : X ⟶ Y)
 /-- **`Ext⁰_{𝒪_X}(NL_{X/Y}, F) = Hom_{𝒪_X}(Ω_{X/Y}, F)` as `R`-modules**, for a ring `R` acting on
 `𝒪_X`-modules through `ψ : R →+* Γ(X, 𝒪_X)`: the degree `0` identification of Stacks 0D0Y. -/
 def naiveCotangentExtZeroLinearEquivDifferentialsHom (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     letI := naiveCotangentModulesLinear B S hS ψ
     letI := modulesLinearOfRingHom B S hS ψ
     DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
@@ -185,7 +181,7 @@ def naiveCotangentExtZeroLinearEquivDifferentialsHom (f : X ⟶ Y)
 /-- The `R`-linear identification of Stacks 0D0Y has the underlying map
 `AlgebraicGeometry.Space.naiveCotangentExtZeroAddEquivDifferentialsHom`. -/
 theorem naiveCotangentExtZeroLinearEquivDifferentialsHom_apply (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (ξ : DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
         ((DerivedCategory.singleFunctor _ 0).obj (naiveCotangentCoefficient B S hS F)) 0) :
     naiveCotangentExtZeroLinearEquivDifferentialsHom B S hS ψ f F ξ =

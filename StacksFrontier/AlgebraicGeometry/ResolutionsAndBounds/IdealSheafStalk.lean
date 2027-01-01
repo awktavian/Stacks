@@ -57,7 +57,7 @@ variable {X Y S : Scheme.{u}}
 
 /-- An affine open contained in a given open and containing a given point of it. -/
 private theorem exists_affineOpen_mem_le (V : X.Opens) (x : X) (hx : x ∈ V) :
-    ∃ (U : X.affineOpens), x ∈ U.1 ∧ U.1 ≤ V := by
+    ∃ (U : X.affineOpens), x ∈ U.val ∧ U.val ≤ V := by
   obtain ⟨W, hW, hxW, hWV⟩ := exists_isAffineOpen_mem_and_subset hx
   exact ⟨⟨W, hW⟩, hxW, hWV⟩
 
@@ -85,9 +85,9 @@ under the induced map of local rings. -/
 theorem stalk_comap (I : Y.IdealSheafData) (f : X ⟶ Y) (x : X) :
     stalk (I.comap f) x = Ideal.map (f.stalkMap x).hom (stalk I (f.base x)) := by
   obtain ⟨V, hfx, -⟩ := exists_affineOpen_mem_le ⊤ (f.base x) trivial
-  obtain ⟨U, hxU, hUV⟩ := exists_affineOpen_mem_le (f ⁻¹ᵁ V.1) x hfx
-  have happ : (f.appLE V.1 U.1 hUV) ≫ X.presheaf.germ U.1 x hxU =
-      Y.presheaf.germ V.1 (f.base x) hfx ≫ f.stalkMap x := by
+  obtain ⟨U, hxU, hUV⟩ := exists_affineOpen_mem_le (f ⁻¹ᵁ V.val) x hfx
+  have happ : (f.appLE V.val U.val hUV) ≫ X.presheaf.germ U.val x hxU =
+      Y.presheaf.germ V.val (f.base x) hfx ≫ f.stalkMap x := by
     rw [Scheme.Hom.germ_stalkMap, Scheme.Hom.appLE, Category.assoc,
       X.presheaf.germ_res (homOfLE hUV) x hxU]
   rw [stalk_eq_map_germ _ x U hxU,

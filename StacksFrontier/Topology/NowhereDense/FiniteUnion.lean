@@ -36,14 +36,13 @@ public import Mathlib.Topology.Sheaves.Init
 # Finite unions of nowhere dense sets
 
 The union of a finite collection of nowhere dense subsets of a topological space is nowhere
-dense, in binary, `Finset`-indexed and unindexed form.
+dense, in binary, `Finset`-indexed and unindexed form. The empty and binary cases are Mathlib's
+`isNowhereDense_empty` and `IsNowhereDense.union`.
 
 ## Main results
 
 * `isNowhereDense_iff_interior_closure_eq_empty`: `IsNowhereDense A` is equivalent to
   `interior (closure A) = ∅`.
-* `isNowhereDense_empty_union`: the empty set is nowhere dense.
-* `isNowhereDense_union`: the union of two nowhere dense sets is nowhere dense.
 * `isNowhereDense_finite_union`: `⋃ i ∈ s, A i` is nowhere dense for a `Finset` `s` when each
   `A i` is.
 * `isNowhereDense_sUnion_of_finite`: `⋃₀ S` is nowhere dense for a finite family `S` of
@@ -58,17 +57,6 @@ theorem isNowhereDense_iff_interior_closure_eq_empty
     {X : Type*} [TopologicalSpace X] (A : Set X) :
     IsNowhereDense A ↔ interior (closure A) = ∅ :=
   Iff.rfl
-
-/-- The empty set is nowhere dense. -/
-theorem isNowhereDense_empty_union {X : Type*} [TopologicalSpace X] :
-    IsNowhereDense (∅ : Set X) := by
-  simp [IsNowhereDense]
-
-/-- The union of two nowhere dense sets is nowhere dense. -/
-theorem isNowhereDense_union {X : Type*} [TopologicalSpace X]
-    {A B : Set X} (hA : IsNowhereDense A) (hB : IsNowhereDense B) :
-    IsNowhereDense (A ∪ B) := by
-  exact hA.union hB
 
 /-- Indexed finite union: if each `A i` for `i ∈ s` is nowhere dense, then
 `⋃ i ∈ s, A i` is nowhere dense. -/
@@ -96,6 +84,6 @@ theorem StacksLemmaCompactSubsetSpectral :
         (∀ i ∈ s, IsNowhereDense (A i)) → IsNowhereDense (⋃ i ∈ s, A i)) ∧
     (∀ {X : Type*} [TopologicalSpace X] {S : Set (Set X)},
         S.Finite → (∀ A ∈ S, IsNowhereDense A) → IsNowhereDense (⋃₀ S)) :=
-  ⟨fun hA hB => isNowhereDense_union hA hB,
+  ⟨fun hA hB => hA.union hB,
    fun s A h => isNowhereDense_finite_union s A h,
    fun hS h => isNowhereDense_sUnion_of_finite hS h⟩

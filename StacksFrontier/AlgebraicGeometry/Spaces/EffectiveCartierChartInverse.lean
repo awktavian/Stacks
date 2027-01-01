@@ -58,16 +58,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The étale chart of `X` given by an étale morphism from a scheme of the site. -/
 abbrev etaleChartOfHom {X : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    (c : yoneda.obj U ⟶ X.1)
+    (c : yoneda.obj U ⟶ X.obj)
     (hc : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS))) c) : SmallEtale B S hS X.1 :=
+      (BigFppfOver.toScheme B S hS))) c) : SmallEtale B S hS X.obj :=
   ⟨CostructuredArrow.mk c, hc⟩
 
 /-- The base change of the ideal sheaf of a closed subspace to an étale chart is the ideal sheaf
 of the induced sheaf of ideals on that chart. -/
-def baseChangeModuleIdealSheafIso {X : AlgebraicSpaces B S hS} (D : ClosedSubspaces B S hS X.1)
-    {U : BigFppfOver B S hS} (c : yoneda.obj U ⟶ X.1)
+def baseChangeModuleIdealSheafIso {X : AlgebraicSpaces B S hS} (D : ClosedSubspaces B S hS X.obj)
+    {U : BigFppfOver B S hS} (c : yoneda.obj U ⟶ X.obj)
     (hc : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) c) :
@@ -92,8 +92,8 @@ divisor on that chart.**  For an effective Cartier divisor `D` on an algebraic s
 
 where `𝓘_{D ×_X U}` is the ideal sheaf of the sheaf of ideals that `𝓘_D` induces on `U`. -/
 theorem nonempty_tensor_baseChangeModule_negativeTwist_iso_unit {X : AlgebraicSpaces B S hS}
-    (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D)
-    {U : BigFppfOver B S hS} (c : yoneda.obj U ⟶ X.1)
+    (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D)
+    {U : BigFppfOver B S hS} (c : yoneda.obj U ⟶ X.obj)
     (hc : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) c) :
@@ -122,7 +122,8 @@ theorem nonempty_tensor_baseChangeModule_negativeTwist_iso_unit {X : AlgebraicSp
   have e1 := restrictToChartSchemeIdEtaleChartTensorIso B S hS U _ _ hLq hJq
   have e2 := r.mapIso (modulePullbackTensorIso B S hS p L J)
   have e3 := r.mapIso ((modulePullback B S hS p).mapIso
-    (modulesTensorObjIso B S hS X.1 X.2 L J ≪≫ associatedInvertibleSheafEvaluation B S hS X D hD))
+    (modulesTensorObjIso B S hS X.obj X.property L J ≪≫
+        associatedInvertibleSheafEvaluation B S hS X D hD))
   have e4 := r.mapIso (modulePullbackUnitIso B S hS p) ≪≫
     restrictToChartSchemeUnitIso B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
       (idEtaleChart B S hS U)

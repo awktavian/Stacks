@@ -107,15 +107,15 @@ theorem eq_thetaPush_of_laws (φ : ∀ n : ℤ, Otw A n ⟶ P.pushK n)
   refine P.eq_thetaPush n fun V hV => ?_
   refine Scheme.Modules.hom_ext _ _ fun W₁ => ?_
   refine ConcreteCategory.hom_ext _ _ fun s => ?_
-  show (φ n).app ((relativeProj A).chart V hV ''ᵁ W₁) s =
+  change (φ n).app ((relativeProj A).chart V hV ''ᵁ W₁) s =
     localApp ((relativeProj A).chart V hV) (P.thetaLoc V hV n) rfl s
   let ι := {p : Stacks.AlgebraicGeometry.ProjChartGradedThetaBuild.Idx (A.grading V) //
-    AlgebraicGeometry.Proj.basicOpen (A.grading V) (p.1.2 : A.sectionRing V) ≤ W₁}
+    AlgebraicGeometry.Proj.basicOpen (A.grading V) (p.val.2 : A.sectionRing V) ≤ W₁}
   let U : ι → (relativeProj A).scheme.Opens := fun k =>
     (relativeProj A).chart V hV ''ᵁ
-      AlgebraicGeometry.Proj.basicOpen (A.grading V) (k.1.1.2 : A.sectionRing V)
+      AlgebraicGeometry.Proj.basicOpen (A.grading V) (k.val.val.2 : A.sectionRing V)
   have hUO : ∀ k, U k ≤ (relativeProj A).chart V hV ''ᵁ W₁ := fun k =>
-    Scheme.Hom.image_mono _ k.2
+    Scheme.Hom.image_mono _ k.property
   have hcov : (relativeProj A).chart V hV ''ᵁ W₁ ≤ ⨆ k, U k := by
     rintro _ ⟨z, hz, rfl⟩
     obtain ⟨d, g, hd, hg, hzg, hgW⟩ :=
@@ -125,7 +125,7 @@ theorem eq_thetaPush_of_laws (φ : ∀ n : ℤ, Otw A n ⟶ P.pushK n)
     fun k => ?_
   refine (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (φ n) (hUO k) s).trans ?_
   refine Eq.trans ?_ (localApp_map _ _ rfl rfl (hUO k) s)
-  refine P.eq_localApp_of_laws V hV k.1.1.2.2 k.1.2 (fun m => (φ m).app (U k))
+  refine P.eq_localApp_of_laws V hV k.val.val.2.property k.val.property (fun m => (φ m).app (U k))
     (fun i j s t => hM i j (U k) s t) (fun d p => ?_) n _
   have hle : U k ≤ (relativeProj A).toBase ⁻¹ᵁ V := chart_image_le V hV _
   refine (Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (φ d) hle _).symm.trans ?_

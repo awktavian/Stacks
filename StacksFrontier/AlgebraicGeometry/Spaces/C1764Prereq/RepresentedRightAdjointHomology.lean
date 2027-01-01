@@ -30,6 +30,14 @@ schemes (Stacks 0A9E), by Stacks 0E6E and the equivalence of Stacks 071Q.
 * [Stacks Project, Tag 0A9E](https://stacks.math.columbia.edu/tag/0A9E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -41,9 +49,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.C1764Prereq
 
 open Space
@@ -53,8 +58,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   RingedSite.sliceHasSheafify RingedSite.sliceWEqualsLocallyBijective
 
-attribute [local instance 5000] SmallEtale.instHasSheafify SmallEtale.instWEqualsLocallyBijective
-  SheafOfModules.instAbelian
+attribute [local instance 5000] SmallEtale.instHasSheafify
+  SmallEtale.instWEqualsLocallyBijective
 
 section
 
@@ -66,7 +71,8 @@ def representedDualityStructureSheafIso (T : BigFppfOver B S hS) :
     (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj
         (Stacks.Duality.DerivedPushforward.derivedStructureSheaf
           (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) ≅
-      Space.derivedStructureSheaf B S hS (representedSpace T).1 (representedSpace T).2 := by
+      Space.derivedStructureSheaf B S hS (representedSpace T).obj (representedSpace
+          T).property := by
   refine ObjectProperty.isoMk _ ?_
   let O₀ := SheafOfModules.unit
     (representedSchemeRepresentedZariskiRingedToposHom B S hS T).ringCatSheaf
@@ -95,7 +101,7 @@ def representedDualityHomologyIso (T : BigFppfOver B S hS)
     (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules
   letI := HasDerivedCategory.standard (SheafOfModules
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B S hS (representedSpace T).1 (representedSpace T).2).O))
+      (Space.smallEtaleRingedSite B S hS (representedSpace T).obj (representedSpace T).property).O))
   let C := (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules
   let N := (Stacks.Injectives.grothendieckModelEquiv C).inverse.obj M.obj
   let e₀ : (DerivedCategory.homologyFunctor C i).obj N ≅
@@ -133,7 +139,8 @@ def homologyRightAdjointStructureSheafIso
     (@DerivedCategory.homologyFunctor _ _ _ (HasDerivedCategory.standard _) i).obj
         ((Space.quasicoherentDerivedRightAdjoint hZ (representedSpaceMap B S hS g) hXqc hXqs
             hYqs).obj
-          (Space.derivedStructureSheaf B S hS (representedSpace T).1 (representedSpace T).2)).obj ≅
+          (Space.derivedStructureSheaf B S hS (representedSpace T).obj
+              (representedSpace T).property)).obj ≅
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T').obj
         ((DerivedCategory.homologyFunctor
           (representedSchemeRepresentedZariskiRingedToposHom B S hS T').Modules i).obj

@@ -62,6 +62,16 @@ universe u w
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ReducedStackClosedSubstack :
+    Limits.HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ReducedStackClosedSubstack
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    Limits.HasLimit (Limits.cospan f g) :=
+  Limits.HasLimitsOfShape.has_limit _
+
 /-- **A substack property is inherited by the domain of a morphism over the base.** Every
 morphism of a category fibred in groupoids is strongly cartesian, and the full subcategory cut
 out by the property is again fibred in groupoids, so a morphism to an object of the substack
@@ -125,14 +135,14 @@ theorem prop_of_isReduced_fiber {𝒳 : AlgebraicStacks.{u, w} B S hS}
       (Space.surjectiveMorphismProperty B S hS) (fullSubcategoryInclusion 𝒳 P hP).hom hrep)
     {U : BigFppfOver B S hS} (hU : IsReduced ((BigFppfOver.toScheme B S hS).obj U))
     (x : 𝒳.val.val.p.Fiber U) :
-    P x.1 := by
+    P x.val := by
   classical
   have hyc := fibrePoint_comp B S hS 𝒳.val U x
   obtain ⟨F, hF, e⟩ := hrep U (fibrePoint B S hS 𝒳.val U x) hyc
   have hciU := hci U (fibrePoint B S hS 𝒳.val U x) hyc F hF e
   have hsurjU := hsurj U (fibrePoint B S hS 𝒳.val U x) hyc F hF e
-  set X : AlgebraicSpaces B U.left.1 U.left.2 := ⟨F, hF⟩
-  set G := (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj X
+  set X : AlgebraicSpaces B U.left.obj U.left.property := ⟨F, hF⟩
+  set G := (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj X
   set h := (algebraicSpaceMap B S hS U G).hom
   have hhG : h = G.obj.hom := rfl
   -- The base change of the structural morphism along the tautological point of `U`.
@@ -140,7 +150,8 @@ theorem prop_of_isReduced_fiber {𝒳 : AlgebraicStacks.{u, w} B S hS}
   set q := hciU.rep.snd g₀
   set pr := hciU.rep.fst g₀
   have hsq := hciU.rep.isPullback g₀
-  have hprw : pr ≫ h = yoneda.map q := by simpa [hg₀] using hsq.w
+  have hprw : pr ≫ h = yoneda.map q := by
+    simpa only [hg₀, Category.id_comp, Category.comp_id] using hsq.w
   have hpriso : IsIso pr := hsq.isIso_fst_of_isIso
   -- It is a closed immersion of schemes, and it is surjective.
   have hqCI : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map q) :=
@@ -164,17 +175,18 @@ theorem prop_of_isReduced_fiber {𝒳 : AlgebraicStacks.{u, w} B S hS}
   have hsh : s ≫ G.obj.hom = 𝟙 _ := by
     rw [hs, ← hhG, Category.assoc, hprw, ← yoneda.map_comp, IsIso.inv_hom_id, yoneda.map_id]
   -- Read the section as a factorization through `U` together with a section of `F`.
-  set I := spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom
+  set I := spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom
   set t := (I.hom.app X).app (op (Over.mk U.hom)) (yonedaEquiv s) with ht
-  have hm : yonedaEquiv (s ≫ G.obj.hom) = Over.homMk t.1.1 t.2 := by
+  have hm : yonedaEquiv (s ≫ G.obj.hom) = Over.homMk t.val.1 t.property := by
     rw [yonedaEquiv_comp]
     have hround : (I.inv.app X).app (op (Over.mk U.hom)) t = yonedaEquiv s :=
       ((I.app X).app (op (Over.mk U.hom))).toEquiv.symm_apply_apply _
     rw [ht] at hround ⊢
     rw [← hround]
-    exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.1 S U.left.2 hS U.hom
+    exact spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app B U.left.obj S
+      U.left.property hS U.hom
       X (op (Over.mk U.hom)) _
-  have ht1 : t.1.1 = 𝟙 U.left := by
+  have ht1 : t.val.1 = 𝟙 U.left := by
     rw [hsh] at hm
     have hid : (yonedaEquiv (𝟙 (yoneda.obj (Over.mk U.hom)))) = 𝟙 (Over.mk U.hom) := by
       simpa using yonedaEquiv_yoneda_map (𝟙 (Over.mk U.hom))
@@ -182,15 +194,15 @@ theorem prop_of_isReduced_fiber {𝒳 : AlgebraicStacks.{u, w} B S hS}
     exact (congrArg (fun k => Over.Hom.left k) hm).symm
   -- The section names a lift of `x` to the substack over an isomorphism of the site.
   obtain ⟨Pt, hPt, -⟩ := PresheafOfCategories.exists_sectionOfObj e.some
-    (W := (Over.mk t.1.1 : BigFppfOver B U.left.1 U.left.2)) t.1.2
+    (W := (Over.mk t.val.1 : BigFppfOver B U.left.obj U.left.property)) t.val.2
   obtain ⟨z, φ, hφ⟩ :=
     exists_lift_of_fst_obj B S hS (fullSubcategoryInclusion 𝒳 P hP).hom U x Pt hPt
-  have hkIso : IsIso (Over.homMk (Over.mk t.1.1).hom rfl :
-      (Over.mk ((Over.mk t.1.1).hom ≫ U.hom) : BigFppfOver B S hS) ⟶ U) := by
+  have hkIso : IsIso (Over.homMk (Over.mk t.val.1).hom rfl :
+      (Over.mk ((Over.mk t.val.1).hom ≫ U.hom) : BigFppfOver B S hS) ⟶ U) := by
     have h₁ : IsIso ((BigFppfOver.forget B S hS).map
-        (Over.homMk (Over.mk t.1.1).hom rfl :
-          (Over.mk ((Over.mk t.1.1).hom ≫ U.hom) : BigFppfOver B S hS) ⟶ U)) := by
-      show IsIso t.1.1
+        (Over.homMk (Over.mk t.val.1).hom rfl :
+          (Over.mk ((Over.mk t.val.1).hom ≫ U.hom) : BigFppfOver B S hS) ⟶ U)) := by
+      change IsIso t.val.1
       rw [ht1]
       exact IsIso.id _
     exact isIso_of_reflects_iso _ (BigFppfOver.forget B S hS)

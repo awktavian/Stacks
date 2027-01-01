@@ -32,6 +32,8 @@ base change of the Segre operations applies
 * [Stacks Project, Tag 01O3](https://stacks.math.columbia.edu/tag/01O3)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.PrivateChern.isQuasicoherentOnSite_pullbackModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits

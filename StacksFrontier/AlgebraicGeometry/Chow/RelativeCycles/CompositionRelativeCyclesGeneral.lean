@@ -138,8 +138,8 @@ theorem fiberCycleRestrict_compFamily {X Y S U V : Scheme.{u}} (f : X ⟶ Y)
     (β : FamilyOfCycles g e) :
     (fun s ↦ fiberCycleRestrict (f ≫ g) (fU ≫ i ≫ g) j h' s (r + e)
         (compFamily f g r e α β s)) =
-      compFamily fU (i ≫ g) r e (restrictedFamily f fU j i h r α).1
-        (restrictedFamily g (i ≫ g) i (𝟙 S) (by simp) e β).1 := by
+      compFamily fU (i ≫ g) r e (restrictedFamily f fU j i h r α).val
+        (restrictedFamily g (i ≫ g) i (𝟙 S) (by simp) e β).val := by
   funext s
   rw [← restrictedFamily_id_apply (f ≫ g) (fU ≫ i ≫ g) j (by rw [Category.comp_id]; exact h') h'
     (r + e) (compFamily f g r e α β) s]
@@ -234,13 +234,13 @@ def compRelativeCycles {X Y S : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f
     relativeCycles f r →+ relativeCycles g e →+ relativeCycles (f ≫ g) (r + e) :=
   letI : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian g
   { toFun := fun α ↦
-      { toFun := fun β ↦ ⟨compFamily f g r e α.1 β.1,
-          isRelativeCycle_compFamily f g r e α.1 β.1 α.2 β.2⟩
-        map_zero' := Subtype.ext (compFamily_zero_right f g r e α.1)
-        map_add' := fun β₁ β₂ ↦ Subtype.ext (compFamily_add_right f g r e α.1 β₁.1 β₂.1) }
-    map_zero' := AddMonoidHom.ext fun β ↦ Subtype.ext (compFamily_zero_left f g r e β.1)
+      { toFun := fun β ↦ ⟨compFamily f g r e α.val β.val,
+          isRelativeCycle_compFamily f g r e α.val β.val α.property β.property⟩
+        map_zero' := Subtype.ext (compFamily_zero_right f g r e α.val)
+        map_add' := fun β₁ β₂ ↦ Subtype.ext (compFamily_add_right f g r e α.val β₁.val β₂.val) }
+    map_zero' := AddMonoidHom.ext fun β ↦ Subtype.ext (compFamily_zero_left f g r e β.val)
     map_add' := fun α₁ α₂ ↦ AddMonoidHom.ext fun β ↦
-      Subtype.ext (compFamily_add_left f g r e α₁.1 α₂.1 β.1) }
+      Subtype.ext (compFamily_add_left f g r e α₁.val α₂.val β.val) }
 
 /-- The underlying family of cycles of `compRelativeCycles f g r e α β` is the composition
 `compFamily f g r e α β` of the underlying families of `α` and `β`. -/
@@ -248,7 +248,7 @@ def compRelativeCycles {X Y S : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f
 theorem compRelativeCycles_val {X Y S : Scheme.{u}} (f : X ⟶ Y) [LocallyOfFiniteType f]
     (g : Y ⟶ S) [LocallyOfFiniteType g] [IsLocallyNoetherian S] (r e : ℕ)
     [IsLocallyNoetherian Y] (α : relativeCycles f r) (β : relativeCycles g e) :
-    (compRelativeCycles f g r e α β).1 = compFamily f g r e α.1 β.1 :=
+    (compRelativeCycles f g r e α β).val = compFamily f g r e α.val β.val :=
   rfl
 
 end Stacks.Chow

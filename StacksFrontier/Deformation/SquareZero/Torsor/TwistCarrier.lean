@@ -393,7 +393,7 @@ public lemma twistValue_C_of_mem_I (i : S.I) :
   have hA : algebraMap S.A' S.A (i : S.A') = 0 := by
     have hi : (i : S.A') ∈ RingHom.ker (algebraMap S.A' S.A) := by
       rw [S.kernel_eq]
-      exact i.2
+      exact i.property
     exact RingHom.mem_ker.mp hi
   have hB : problemPresentationToB S (MvPolynomial.C (i : S.A')) = 0 := by
     rw [problemPresentationToB_C, IsScalarTower.algebraMap_apply S.A' S.A S.B, hA, map_zero]
@@ -438,7 +438,7 @@ public lemma solutionEval_C (a : S.A') :
 /-- On a relation, the kernel inclusion of the relation evaluation is the evaluation in `X`. -/
 public lemma kernelInclusion_solutionRelationEval
     (x : RingHom.ker (problemPresentationToB S)) :
-    kernelInclusion X (solutionRelationEval X x) = solutionEval X x.1 :=
+    kernelInclusion X (solutionRelationEval X x) = solutionEval X x.val :=
   relationEval₁_spec (comparisonDiagram X X) x
 
 variable (δ : (Algebra.Generators.self S.A S.B).toExtension.Cotangent →ₗ[S.B] S.N)
@@ -493,10 +493,10 @@ public lemma toB_twistEval (p : MvPolynomial S.B S.A') :
 /-- On a relation, the twisted evaluation differs from the original one by the value of the
 functional. -/
 public lemma twistEval_of_mem_ker (x : RingHom.ker (problemPresentationToB S)) :
-    twistEval X δ x.1 =
+    twistEval X δ x.val =
       TwistCarrier.mk (kernelInclusion X
-        (solutionRelationEval X x + relationValue δ x.1 x.2)) := by
-  rw [twistEval_apply, twistValue_of_mem_ker δ x.2, map_add,
+        (solutionRelationEval X x + relationValue δ x.val x.property)) := by
+  rw [twistEval_apply, twistValue_of_mem_ker δ x.property, map_add,
     kernelInclusion_solutionRelationEval]
 
 end TwistEval

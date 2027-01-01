@@ -129,7 +129,7 @@ hypothesis of `Stacks.Chow.meromorphicDivisorCycle` is discharged by
 
 No Stacks attribute is attached; see the module documentation. -/
 def meromorphicDivisorCycleOfInvertible (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (s : L.presheaf.stalk (genericPoint X)) :
     { c : CycleGroup C p (n - 1) //
       IsWeilDivisorCycle C p n (fun Z : PrimeDivisor X => orderOfVanishing L s Z) c } :=

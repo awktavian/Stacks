@@ -64,7 +64,7 @@ attribute [local irreducible] AlgebraicGeometry.Space.modulePullback
   AlgebraicGeometry.Space.modulePullbackCompIso
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
 
 /-- The reading bundle over the presenting chart lies over `X` as the presenting chart bundle
@@ -315,7 +315,7 @@ theorem exists_iso_readingBundleSpaceMap_quotient {T : BigFppfOver B S hS}
     isFlat_of_isEtale B S hS ((isEtale_iff_presheaf_of_yoneda B S hS _).2
       (presheaf_etale_bundleCover ψ E hfree))
   have hsurj : IsJointlySurjective B S hS (fun _ : Unit =>
-      (representedAlgebraicSpace B S hS (readingBundleSite E hfree (chartBaseChangeToSpace ψ))).1)
+      (representedAlgebraicSpace B S hS (readingBundleSite E hfree (chartBaseChangeToSpace ψ))).obj)
       (fun _ => (bundleCoverMap E hfree ψ).hom) :=
     (isJointlySurjective_const_iff B S hS _).2
       ((surjective_iff_surjective_pointsMap B S hS _ (isAlgebraicSpace_yoneda B S hS _) _ _).1
@@ -323,7 +323,7 @@ theorem exists_iso_readingBundleSpaceMap_quotient {T : BigFppfOver B S hS}
   have hepi : Epi ((Iso.refl _).inv ≫ readingBundleQuotient E hfree ψ hv) := by
     refine epi_of_epi_representedZariski_map (isQuasicoherentOnSite_readingBundleTwist E hfree ψ)
       _ ?_
-    show Epi ((readingFunctor (readingBundleSite E hfree ψ)).map _)
+    change Epi ((readingFunctor (readingBundleSite E hfree ψ)).map _)
     rw [readingFunctor_map_inv_comp_readingBundleQuotient E hfree ψ hv]
     exact epi_comp' (epi_comp' (epi_inv_of_iso _)
       (Stacks.RelativeProj.epi_tautologicalDatumUniv _)) (epi_inv_of_iso _)

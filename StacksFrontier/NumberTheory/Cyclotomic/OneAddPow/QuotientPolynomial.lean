@@ -316,7 +316,7 @@ theorem quotChar_of_isNilpotent (hw : IsNilpotent (wElt f)) (P : A[X]) : quotCha
   have : Subsingleton (Localization.Away (wElt f)) :=
     subsingleton_of_zero_eq_one (isUnit_zero_iff.mp hzero)
   unfold quotChar
-  exact Polynomial.ext fun k => Subsingleton.elim _ _
+  exact AddMonoidAlgebra.ext <| Finsupp.ext fun k => Subsingleton.elim _ _
 
 /-- Contrast with `quotChar_of_isNilpotent`: `intProp` has content exactly where `quotChar`
 has none. If `w ^ (p - 1) = 0` — e.g. if `w = 0` — then `intProp f P` forces `(p : A) = 0`,
@@ -529,7 +529,7 @@ theorem prod_zmod_X_add_C_eq (p : ℕ) [Fact p.Prime] :
     exact (monic_X_pow _).sub_of_left h
   have hsplits : (Polynomial.X ^ Fintype.card (ZMod p) - Polynomial.X : (ZMod p)[X]).Splits := by
     rw [Polynomial.splits_iff_card_roots, FiniteField.roots_X_pow_card_sub_X,
-        FiniteField.X_pow_card_sub_X_natDegree_eq _ hcard1]
+        Polynomial.natDegree_X_pow_sub_X hcard1]
     rfl
   have heq := hsplits.eq_prod_roots_of_monic hmonic
   rw [FiniteField.roots_X_pow_card_sub_X, hcard] at heq
@@ -642,7 +642,7 @@ Therefore:
 maps `(w_D)` into `(w)` (image of a span; `map_wElt_id`), so `a i ∈ (w)` for `0 < i < p`.
 
 **Step D (reconstruction).** With these `a i`, prove
-`Pcand f = X^p - X + ∑_{i ∈ Ioo 0 p} C (a i) X^i` by `Polynomial.ext`/coefficient matching:
+`Pcand f = X^p - X + ∑_{i ∈ Ioo 0 p} C (a i) X^i` by `AddMonoidAlgebra.ext`/coefficient matching:
   * coeff `p`: LHS `c_p = 1`; RHS `1 - 0 + 0 = 1` (the `Ioo 0 p` sum omits `i = p`).
   * coeff `0`: LHS `c_0 = 0`; RHS `0 - 0 + 0 = 0`.
   * coeff `1`: LHS `c_1`; RHS `0 - 1 + a 1 = -1 + (c_1 + 1) = c_1`.
@@ -690,11 +690,11 @@ theorem shapeProp_Pcand : shapeProp f (Pcand f) := by
       (by simpa [hdeg] using hmonic.coeff_natDegree)⟩
   intro i hi0 hip
   rw [← Ideal.Quotient.eq_zero_iff_mem]
-  show q _ = 0
+  change q _ = 0
   simp only []
   by_cases h1 : i = 1
   · subst h1
-    rw [ite_eq_left rfl, map_add, map_one, hqcoeff]
+    rw [ite_eq_left rfl, map_add q, map_one q, hqcoeff]
     have hp1 : (1 : ℕ) ≠ p := by omega
     simp [hp1]
   · rw [ite_eq_right h1, hqcoeff]

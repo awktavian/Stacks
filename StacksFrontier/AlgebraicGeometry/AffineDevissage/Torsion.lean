@@ -93,8 +93,8 @@ public theorem exists_forall_smul_eq_zero_imp_eq_zero [IsNoetherianRing A] [Modu
   refine ⟨m, fun y hy => ?_⟩
   have h1 : (y : M) ∈ (I ^ m • (⊤ : Submodule A M)) ⊓
       Submodule.torsionBySet A M (↑(I ^ 1) : Set A) := by
-    refine ⟨y.2, (Submodule.mem_torsionBySet_iff _ _).mpr fun a => ?_⟩
-    have ha : (a : A) ∈ I := by simpa using a.2
+    refine ⟨y.property, (Submodule.mem_torsionBySet_iff _ _).mpr fun a => ?_⟩
+    have ha : (a : A) ∈ I := by simpa using a.property
     exact congrArg Subtype.val (hy (a : A) ha)
   rw [hm 1] at h1
   exact Subtype.ext ((Submodule.mem_bot A).mp h1)

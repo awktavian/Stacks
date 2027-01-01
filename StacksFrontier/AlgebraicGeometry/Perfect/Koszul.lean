@@ -118,7 +118,7 @@ noncomputable def koszulIdealComplexSystem {r : ℕ} (f : Fin r → A) :
           ← map_contractLeft_pow (coordinatewiseMul f)
             (Koszul.seqDual (fun i ↦ f i ^ (e + 1))) (j + 2) x]
         · rw [hdual e]
-        · exact x.2 }
+        · exact x.property }
   exact
     { transition := tr
       transition_f _ _ := rfl }

@@ -75,6 +75,8 @@ theorem isAffineHom_of_comp_of_isAffineHom {F G H : (BigFppfOver B S hS)ᵒᵖ �
   have : IsAffine (T.obj ((BigAffineFppf.inclusion B S hS).obj Z)) := Z.property
   have : AlgebraicGeometry.IsAffineHom (T.map t) :=
     AlgebraicGeometry.IsAffineHom.of_comp (T.map t) (terminal.from _)
+  have : HasLimit (cospan t s) :=
+    (AlgebraicGeometry.hasPullbacks_bigFppfOver B S hS).has_limit (cospan t s)
   have hP : IsAffine (T.obj (pullback t s)) :=
     IsAffine.of_isIso (PreservesPullback.iso T t s).hom
   refine ⟨⟨pullback t s, hP⟩, yoneda.map (pullback.fst t s) ≫ pF, pullback.snd t s, ?_⟩
@@ -87,32 +89,35 @@ variable {hZ : B.Contains (⊤_ Scheme.{u})} {I : Type v} [Preorder I] [IsDirect
   (D : RelativeDescentSituation B S hS hZ I)
 
 /-- A stage at or beyond a later stage `i` is at or beyond the chosen one. -/
-theorem le_of_laterIndex_le (i : D.LaterIndex) {j : I} (hj : i.1 ≤ j) : D.i₀ ≤ j :=
-  i.2.trans hj
+theorem le_of_laterIndex_le (i : D.LaterIndex) {j : I} (hj : i.val ≤ j) : D.i₀ ≤ j :=
+  i.property.trans hj
 
 /-- The base change `Xⱼ ⟶ Xᵢ` of the transition `Yⱼ ⟶ Yᵢ` along `Xᵢ ⟶ Yᵢ` is cartesian. -/
-theorem isPullback_transition (i : D.LaterIndex) (j : I) (hj : i.1 ≤ j) :
-    IsPullback (D.toYᵢ j (D.le_of_laterIndex_le i hj)) (D.fᵢⱼ i.1 j i.2 _ hj)
-      (D.Y.map (homOfLE hj).op) (D.toYᵢ i.1 i.2) := by
-  refine IsPullback.of_bot ?_ (D.fᵢⱼ_toYᵢ i.1 j i.2 _ hj).symm (D.stage_isPullback i.1 i.2)
+theorem isPullback_transition (i : D.LaterIndex) (j : I) (hj : i.val ≤ j) :
+    IsPullback (D.toYᵢ j (D.le_of_laterIndex_le i hj)) (D.fᵢⱼ i.val j i.property _ hj)
+      (D.Y.map (homOfLE hj).op) (D.toYᵢ i.val i.property) := by
+  refine IsPullback.of_bot ?_ (D.fᵢⱼ_toYᵢ i.val j i.property _ hj).symm (D.stage_isPullback i.val
+      i.property)
   rw [D.fᵢⱼ_toX₀, ← D.Y.map_comp]
   exact D.stage_isPullback j _
 
 /-- The base change `X ⟶ Xᵢ` of the projection `Y ⟶ Yᵢ` along `Xᵢ ⟶ Yᵢ` is cartesian. -/
 theorem isPullback_projection (i : D.LaterIndex) :
-    IsPullback D.toLimit (D.fᵢ i.1 i.2) (D.limitCone.π.app (op i.1)) (D.toYᵢ i.1 i.2) := by
-  refine IsPullback.of_bot ?_ (D.fᵢ_toYᵢ i.1 i.2).symm (D.stage_isPullback i.1 i.2)
+    IsPullback D.toLimit (D.fᵢ i.val i.property) (D.limitCone.π.app (op i.val)) (D.toYᵢ i.val
+        i.property) := by
+  refine IsPullback.of_bot ?_ (D.fᵢ_toYᵢ i.val i.property).symm (D.stage_isPullback i.val
+      i.property)
   rw [D.fᵢ_toX₀, D.limitCone.w]
   exact D.limit_isPullback
 
 /-- The cartesian square of a later stage, read in the category of algebraic spaces. -/
 theorem stage_isPullback_algebraicSpaces (i : D.LaterIndex) :
-    IsPullback (ObjectProperty.homMk (D.toYᵢ i.1 i.2) :
-        D.stageSource i ⟶ ⟨_, D.stage_isAlgebraicSpace i.1⟩) (D.stageToInitial i)
-      (ObjectProperty.homMk (D.Y.map (homOfLE i.2).op) :
-        (⟨_, D.stage_isAlgebraicSpace i.1⟩ : AlgebraicSpaces B S hS) ⟶ D.initialTarget)
+    IsPullback (ObjectProperty.homMk (D.toYᵢ i.val i.property) :
+        D.stageSource i ⟶ ⟨_, D.stage_isAlgebraicSpace i.val⟩) (D.stageToInitial i)
+      (ObjectProperty.homMk (D.Y.map (homOfLE i.property).op) :
+        (⟨_, D.stage_isAlgebraicSpace i.val⟩ : AlgebraicSpaces B S hS) ⟶ D.initialTarget)
       D.initialStructure :=
-  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (D.stage_isPullback i.1 i.2)
+  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (D.stage_isPullback i.val i.property)
 
 /-- The cartesian square of the limit, read in the category of algebraic spaces. -/
 theorem limit_isPullback_algebraicSpaces :
@@ -124,14 +129,14 @@ theorem limit_isPullback_algebraicSpaces :
   IsPullback.of_map_of_faithful (ObjectProperty.ι _) D.limit_isPullback
 
 /-- The base change `Xᵢ ⟶ Yᵢ` of the chosen flat morphism is flat (Stacks 03MO). -/
-theorem stage_isFlat (i : D.LaterIndex) : IsFlat B S hS (D.toYᵢ i.1 i.2) :=
+theorem stage_isFlat (i : D.LaterIndex) : IsFlat B S hS (D.toYᵢ i.val i.property) :=
   (isFlat_isStableUnderBaseChange B S hS).of_isPullback
     (D.stage_isPullback_algebraicSpaces i).flip D.initial_isFlat
 
 /-- The base change `Xᵢ ⟶ Yᵢ` of the chosen morphism of finite presentation is of finite
 presentation (Stacks 03XR). -/
 theorem stage_isFinitePresentation (i : D.LaterIndex) :
-    IsFinitePresentation B S hS (D.toYᵢ i.1 i.2) :=
+    IsFinitePresentation B S hS (D.toYᵢ i.val i.property) :=
   (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback
     (D.stage_isPullback_algebraicSpaces i).flip D.initial_isFinitePresentation
 
@@ -151,33 +156,33 @@ theorem limit_isFinitePresentation : IsFinitePresentation B S hS D.toLimit :=
 /-- The stage `Yᵢ` of the inverse system at a later stage, as an object of the category of
 algebraic spaces. -/
 abbrev stageTarget (i : D.LaterIndex) : AlgebraicSpaces B S hS :=
-  ⟨D.Y.obj (op i.1), D.stage_isAlgebraicSpace i.1⟩
+  ⟨D.Y.obj (op i.val), D.stage_isAlgebraicSpace i.val⟩
 
 /-- The limit `Y` of the inverse system, as an object of the category of algebraic spaces. -/
 abbrev limitTarget : AlgebraicSpaces B S hS := ⟨D.limitCone.pt, D.limit_isAlgebraicSpace⟩
 
 /-- The base change `Xᵢ ⟶ Yᵢ` of the chosen flat morphism, as a morphism of algebraic spaces. -/
 abbrev stageStructure (i : D.LaterIndex) : D.stageSource i ⟶ D.stageTarget i :=
-  ObjectProperty.homMk (D.toYᵢ i.1 i.2)
+  ObjectProperty.homMk (D.toYᵢ i.val i.property)
 
 /-- The base change `X ⟶ Y` of the chosen flat morphism, as a morphism of algebraic spaces. -/
 abbrev limitStructure : D.limitSource ⟶ D.limitTarget := ObjectProperty.homMk D.toLimit
 
 /-- The transition `Yⱼ ⟶ Yᵢ` of the inverse system, for `i ≤ j`, as a morphism of algebraic
 spaces. -/
-abbrev targetTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+abbrev targetTransition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.stageTarget j ⟶ D.stageTarget i :=
   ObjectProperty.homMk (D.Y.map (homOfLE h).op)
 
 /-- The projection `Y ⟶ Yᵢ` of the limit, as a morphism of algebraic spaces. -/
 abbrev targetProjection (i : D.LaterIndex) : D.limitTarget ⟶ D.stageTarget i :=
-  ObjectProperty.homMk (D.limitCone.π.app (op i.1))
+  ObjectProperty.homMk (D.limitCone.π.app (op i.val))
 
 /-- The square of algebraic spaces exhibiting `Xⱼ` as `Yⱼ ×_{Yᵢ} Xᵢ` is cartesian. -/
-theorem isPullback_sourceTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem isPullback_sourceTransition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     IsPullback (D.sourceTransition h) (D.stageStructure j) (D.stageStructure i)
       (D.targetTransition h) :=
-  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (D.isPullback_transition i j.1 h).flip
+  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (D.isPullback_transition i j.val h).flip
 
 /-- The square of algebraic spaces exhibiting `X` as `Y ×_{Yᵢ} Xᵢ` is cartesian. -/
 theorem isPullback_sourceProjection (i : D.LaterIndex) :
@@ -199,28 +204,28 @@ abbrev reindex (i : D.LaterIndex) : RelativeDescentSituation B S hS hZ I where
   stage_isQuasiCompact := D.stage_isQuasiCompact
   stage_isQuasiSeparated := D.stage_isQuasiSeparated
   transition_isAffine := D.transition_isAffine
-  i₀ := i.1
-  X₀ := D.Xᵢ i.1 i.2
-  p₀ := D.toYᵢ i.1 i.2
-  initial_isAlgebraicSpace := D.stageX_isAlgebraicSpace i.1 i.2
+  i₀ := i.val
+  X₀ := D.Xᵢ i.val i.property
+  p₀ := D.toYᵢ i.val i.property
+  initial_isAlgebraicSpace := D.stageX_isAlgebraicSpace i.val i.property
   initial_isFlat := D.stage_isFlat i
   initial_isFinitePresentation := D.stage_isFinitePresentation i
   Xᵢ j hj := D.Xᵢ j (D.le_of_laterIndex_le i hj)
   stageX_isAlgebraicSpace j _ := D.stageX_isAlgebraicSpace j _
-  toX₀ j hj := D.fᵢⱼ i.1 j i.2 _ hj
+  toX₀ j hj := D.fᵢⱼ i.val j i.property _ hj
   toYᵢ j _ := D.toYᵢ j _
   stage_isPullback j hj := D.isPullback_transition i j hj
   fᵢⱼ j k _ _ hjk := D.fᵢⱼ j k _ _ hjk
   fᵢⱼ_toYᵢ j k _ _ hjk := D.fᵢⱼ_toYᵢ j k _ _ hjk
-  fᵢⱼ_toX₀ _ _ hj _ hjk := D.transition_comp_transition i.2 _ _ hj hjk
+  fᵢⱼ_toX₀ _ _ hj _ hjk := D.transition_comp_transition i.property _ _ hj hjk
   X := D.X
   X_isAlgebraicSpace := D.X_isAlgebraicSpace
-  toInitial := D.fᵢ i.1 i.2
+  toInitial := D.fᵢ i.val i.property
   toLimit := D.toLimit
   limit_isPullback := D.isPullback_projection i
   fᵢ j _ := D.fᵢ j _
   fᵢ_toYᵢ j _ := D.fᵢ_toYᵢ j _
-  fᵢ_toX₀ _ hj := D.projection_comp_transition i.2 _ hj
+  fᵢ_toX₀ _ hj := D.projection_comp_transition i.property _ hj
 
 variable (i : D.LaterIndex)
 
@@ -228,7 +233,7 @@ variable (i : D.LaterIndex)
 
 /-- A stage at or beyond `i`, read as a stage at or beyond the chosen one. -/
 abbrev reindexLaterIndex (j : (D.reindex i).LaterIndex) : D.LaterIndex :=
-  ⟨j.1, D.le_of_laterIndex_le i j.2⟩
+  ⟨j.val, D.le_of_laterIndex_le i j.property⟩
 
 /-- The inverse system of the reindexed situation is that of the original one. -/
 theorem reindex_Y : (D.reindex i).Y = D.Y := rfl
@@ -237,13 +242,13 @@ theorem reindex_Y : (D.reindex i).Y = D.Y := rfl
 theorem reindex_limitCone : (D.reindex i).limitCone = D.limitCone := rfl
 
 /-- The chosen stage of the reindexed situation is `i`. -/
-theorem reindex_i₀ : (D.reindex i).i₀ = i.1 := rfl
+theorem reindex_i₀ : (D.reindex i).i₀ = i.val := rfl
 
 /-- The initial space of the reindexed situation is the base change `Xᵢ`. -/
-theorem reindex_X₀ : (D.reindex i).X₀ = D.Xᵢ i.1 i.2 := rfl
+theorem reindex_X₀ : (D.reindex i).X₀ = D.Xᵢ i.val i.property := rfl
 
 /-- The initial morphism of the reindexed situation is the base change `Xᵢ ⟶ Yᵢ`. -/
-theorem reindex_p₀ : (D.reindex i).p₀ = D.toYᵢ i.1 i.2 := rfl
+theorem reindex_p₀ : (D.reindex i).p₀ = D.toYᵢ i.val i.property := rfl
 
 /-- The base change to the limit in the reindexed situation is `X`. -/
 theorem reindex_X : (D.reindex i).X = D.X := rfl
@@ -252,14 +257,14 @@ theorem reindex_X : (D.reindex i).X = D.X := rfl
 theorem reindex_toLimit : (D.reindex i).toLimit = D.toLimit := rfl
 
 /-- The projection of `X` to the initial space of the reindexed situation is `fᵢ : X ⟶ Xᵢ`. -/
-theorem reindex_toInitial : (D.reindex i).toInitial = D.fᵢ i.1 i.2 := rfl
+theorem reindex_toInitial : (D.reindex i).toInitial = D.fᵢ i.val i.property := rfl
 
 /-- The initial space of the reindexed situation, as an algebraic space, is `Xᵢ`. -/
 theorem reindex_initialSource : (D.reindex i).initialSource = D.stageSource i := rfl
 
 /-- The initial base of the reindexed situation, as an algebraic space, is `Yᵢ`. -/
 theorem reindex_initialTarget : (D.reindex i).initialTarget =
-    ⟨D.Y.obj (op i.1), D.stage_isAlgebraicSpace i.1⟩ := rfl
+    ⟨D.Y.obj (op i.val), D.stage_isAlgebraicSpace i.val⟩ := rfl
 
 /-- The base change to the limit in the reindexed situation, as an algebraic space, is `X`. -/
 theorem reindex_limitSource : (D.reindex i).limitSource = D.limitSource := rfl
@@ -273,14 +278,14 @@ theorem reindex_stageSource (j : (D.reindex i).LaterIndex) :
 `f_{ji}` of the original one. -/
 theorem reindex_stageToInitial (j : (D.reindex i).LaterIndex) :
     (D.reindex i).stageToInitial j =
-      D.sourceTransition (i := i) (j := D.reindexLaterIndex i j) j.2 :=
+      D.sourceTransition (i := i) (j := D.reindexLaterIndex i j) j.property :=
   rfl
 
 /-- The projection `X ⟶ Xᵢ` to the initial space of the reindexed situation is `fᵢ`. -/
 theorem reindex_limitToInitial : (D.reindex i).limitToInitial = D.sourceProjection i := rfl
 
 /-- The transitions `Xₖ ⟶ Xⱼ` of the reindexed situation are those of the original one. -/
-theorem reindex_sourceTransition {j k : (D.reindex i).LaterIndex} (h : j.1 ≤ k.1) :
+theorem reindex_sourceTransition {j k : (D.reindex i).LaterIndex} (h : j.val ≤ k.val) :
     (D.reindex i).sourceTransition h =
       D.sourceTransition (i := D.reindexLaterIndex i j) (j := D.reindexLaterIndex i k) h :=
   rfl
@@ -321,7 +326,7 @@ theorem isPullback_map {j k : D.LaterIndex} (h : j ≤ k) :
 /-- The square formed by a leg of the cone of a representation of the base changes and the
 projection of the limit is cartesian. -/
 theorem isPullback_π (j : D.LaterIndex) :
-    IsPullback R.pc (yoneda.map (R.c.π.app (op j))) (D.limitCone.π.app (op j.1)) (R.p j) := by
+    IsPullback R.pc (yoneda.map (R.c.π.app (op j))) (D.limitCone.π.app (op j.val)) (R.p j) := by
   refine IsPullback.of_bot ?_ (R.π_p j).symm (R.isPullback j)
   rw [← Functor.map_comp, R.π_q j, D.limitCone_π_comp j]
   exact R.isPullback_pt
@@ -331,9 +336,9 @@ end AffineBaseChangeRepresentation
 section Reindex
 
 variable {D i} {Z : BigAffineFppf B S hS}
-  {z : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj Z) ⟶ D.Y.obj (op i.1)}
+  {z : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj Z) ⟶ D.Y.obj (op i.val)}
   (R : (D.reindex i).AffineBaseChangeRepresentation Z z)
-  (R' : D.AffineBaseChangeRepresentation Z (z ≫ D.Y.map (homOfLE i.2).op))
+  (R' : D.AffineBaseChangeRepresentation Z (z ≫ D.Y.map (homOfLE i.property).op))
 
 /-- The graph section `Z ⟶ Yᵢ ×_{Y₀} Z` of the chart `z : Z ⟶ Yᵢ`. -/
 def reindexSection : (BigAffineFppf.inclusion B S hS).obj Z ⟶ R'.W.obj (op i) :=
@@ -350,14 +355,15 @@ theorem reindexSection_q : reindexSection (z := z) R' ≫ R'.q i = 𝟙 _ := by
 
 /-- The two morphisms `Yⱼ ×_{Yᵢ} Z ⟶ Y₀`, through `Yⱼ` and through `Z ⟶ Yᵢ`, agree. -/
 theorem reindex_stage_w (j : (D.reindex i).LaterIndex) :
-    R.p j ≫ D.Y.map (homOfLE (D.reindexLaterIndex i j).2).op =
-      yoneda.map (R.q j) ≫ z ≫ D.Y.map (homOfLE i.2).op := by
-  have e : D.Y.map (homOfLE (D.reindexLaterIndex i j).2).op =
-      D.Y.map (homOfLE (show i.1 ≤ j.1 from j.2)).op ≫ D.Y.map (homOfLE i.2).op := by
+    R.p j ≫ D.Y.map (homOfLE (D.reindexLaterIndex i j).property).op =
+      yoneda.map (R.q j) ≫ z ≫ D.Y.map (homOfLE i.property).op := by
+  have e : D.Y.map (homOfLE (D.reindexLaterIndex i j).property).op =
+      D.Y.map (homOfLE (show i.val ≤ j.val from j.property)).op ≫ D.Y.map (homOfLE
+          i.property).op := by
     rw [← Functor.map_comp]
     rfl
   rw [e, ← Category.assoc, ← Category.assoc]
-  exact congrArg (· ≫ D.Y.map (homOfLE i.2).op) (R.isPullback j).w
+  exact congrArg (· ≫ D.Y.map (homOfLE i.property).op) (R.isPullback j).w
 
 /-- The comparison `Yⱼ ×_{Yᵢ} Z ⟶ Yⱼ ×_{Y₀} Z`. -/
 def reindexComparison (j : (D.reindex i).LaterIndex) :
@@ -378,9 +384,9 @@ theorem reindexComparison_q (j : (D.reindex i).LaterIndex) :
 
 /-- The two morphisms `Y ×_{Yᵢ} Z ⟶ Y₀`, through `Y` and through `Z ⟶ Yᵢ`, agree. -/
 theorem reindex_limit_w :
-    R.pc ≫ D.limitCone.π.app (op D.i₀) = yoneda.map R.qc ≫ z ≫ D.Y.map (homOfLE i.2).op := by
+    R.pc ≫ D.limitCone.π.app (op D.i₀) = yoneda.map R.qc ≫ z ≫ D.Y.map (homOfLE i.property).op := by
   rw [← D.limitCone_π_comp i, ← Category.assoc, ← Category.assoc]
-  exact congrArg (· ≫ D.Y.map (homOfLE i.2).op) R.isPullback_pt.w
+  exact congrArg (· ≫ D.Y.map (homOfLE i.property).op) R.isPullback_pt.w
 
 /-- The comparison `Y ×_{Yᵢ} Z ⟶ Y ×_{Y₀} Z`. -/
 def reindexComparisonPt : R.c.pt ⟶ R'.c.pt :=
@@ -419,10 +425,10 @@ private theorem isPullback_of_section_of_isPullback {C E : Type*} [Category C] [
 graph section. -/
 theorem isPullback_reindexComparison (j : (D.reindex i).LaterIndex) :
     IsPullback (reindexComparison R R' j) (R.q j)
-      (R'.W.map (homOfLE (show i ≤ D.reindexLaterIndex i j from j.2)).op)
+      (R'.W.map (homOfLE (show i ≤ D.reindexLaterIndex i j from j.property)).op)
       (reindexSection R') :=
   isPullback_of_section_of_isPullback yoneda (R'.isPullback i)
-    (R'.isPullback_map (show i ≤ D.reindexLaterIndex i j from j.2)) (R.isPullback j)
+    (R'.isPullback_map (show i ≤ D.reindexLaterIndex i j from j.property)) (R.isPullback j)
     (reindexComparison_p R R' j) (reindexSection_p R') (reindexSection_q R')
     (by rw [R'.map_q, reindexComparison_q])
 
@@ -468,7 +474,7 @@ instance final_reindexInclusion : (D.reindexInclusion i).Final := by
   have := (D.reindex i).nonempty_laterIndex
   refine Functor.final_of_exists_of_isFiltered _ (fun d => ?_)
     (fun {_ c} _ _ => ⟨c, 𝟙 _, Subsingleton.elim _ _⟩)
-  obtain ⟨k, hk, hk'⟩ := directed_of (· ≤ ·) d.1 i.1
+  obtain ⟨k, hk, hk'⟩ := directed_of (· ≤ ·) d.val i.val
   exact ⟨⟨k, hk'⟩, ⟨homOfLE hk⟩⟩
 
 /-- **A representation of the base changes along a chart of a later stage is a limit of
@@ -481,7 +487,7 @@ def isLimitReindex (hR' : IsLimit ((BigFppfOver.toScheme B S hS).mapCone R'.c)) 
   let hL : IsLimit ((T.mapCone R'.c).whisker ι.op) :=
     (Functor.Initial.isLimitWhiskerEquiv ι.op (T.mapCone R'.c)).symm hR'
   exact isLimitOfIsPullbackOfIsLimit (Y' := ι.op ⋙ R'.W ⋙ T) (D.reindex i).initialLaterIndex
-    (fun k => k.2) hL (T.map (reindexSection R')) (T.mapCone R.c)
+    (fun k => k.property) hL (T.map (reindexSection R')) (T.mapCone R.c)
     (fun k => T.map (reindexComparison R R' k)) (fun k => T.map (R.q k))
     (fun k => (isPullback_reindexComparison R R' k).map T)
     (fun j k h => by
@@ -510,11 +516,11 @@ and a representation of the base changes along a chart `z : Z ⟶ Yᵢ` is the f
 `Z`, along the graph section, of a representation along `Z ⟶ Yᵢ ⟶ Y₀`. -/
 theorem isSchemeLimit_reindex (hD : D.IsSchemeLimit) : (D.reindex i).IsSchemeLimit := by
   refine ⟨?_, fun Z z R => ?_⟩
-  · refine isAffineHom_of_comp_of_isAffineHom (D.limitCone.π.app (op i.1))
-      (D.Y.map (homOfLE i.2).op) ?_ (D.transition_isAffine _ _ i.2)
+  · refine isAffineHom_of_comp_of_isAffineHom (D.limitCone.π.app (op i.val))
+      (D.Y.map (homOfLE i.property).op) ?_ (D.transition_isAffine _ _ i.property)
     rw [D.limitCone_π_comp i]
     exact hD.1
-  · let R' := D.affineBaseChangeRepresentation Z (z ≫ D.Y.map (homOfLE i.2).op) hD.1
+  · let R' := D.affineBaseChangeRepresentation Z (z ≫ D.Y.map (homOfLE i.property).op) hD.1
     obtain ⟨hR'⟩ := hD.2 Z _ R'
     exact ⟨isLimitReindex R R' hR'⟩
 

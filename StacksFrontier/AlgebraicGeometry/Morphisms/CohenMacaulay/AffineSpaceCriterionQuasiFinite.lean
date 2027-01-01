@@ -27,7 +27,8 @@ import all StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.AffineSpaceC
 /-!
 # Further results
 
-Results complementing `StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.AffineSpaceCriterion`.
+Results complementing
+`StacksFrontier.AlgebraicGeometry.Morphisms.CohenMacaulay.AffineSpaceCriterion`.
 -/
 
 @[expose] public section
@@ -98,9 +99,9 @@ public theorem exists_locallyQuasiFinite_affineSpace {X S : Scheme.{u}} (f : X �
     exists_affineOpen_quasiFinite_affineSpace_factorization f x V hxV n hn
   have : LocallyOfFiniteType π := hprops.1.1
   have : LocallyQuasiFinite π := hprops.2
-  exact ⟨U.1, hxU, _, (affineSpace_map_ι_comp_over _ V.1 π).trans hfac,
-    (locallyOfFiniteType_and_locallyQuasiFinite_comp_affineSpace_map _ V.1 π).1,
-    (locallyOfFiniteType_and_locallyQuasiFinite_comp_affineSpace_map _ V.1 π).2⟩
+  exact ⟨U.val, hxU, _, (affineSpace_map_ι_comp_over _ V.val π).trans hfac,
+    (locallyOfFiniteType_and_locallyQuasiFinite_comp_affineSpace_map _ V.val π).1,
+    (locallyOfFiniteType_and_locallyQuasiFinite_comp_affineSpace_map _ V.val π).2⟩
 
 /-- If `π : U₀ ⟶ Y` is locally of finite presentation and flat at `x`, then inside any open
 `G ∋ x` there is an affine open `U₁ ∋ x` contained in `U₀` on which `π` restricts to a flat
@@ -119,14 +120,14 @@ private theorem exists_affineOpen_flat_homOfLE_comp {X Y : Scheme.{u}} {U₀ : X
       (U₀.ι ''ᵁ W ⊓ G).isOpen
   have hle : U₁ ≤ U₀ := fun z hz => by
     obtain ⟨w, -, rfl⟩ := (hU₁sub hz).1
-    exact w.2
+    exact w.property
   refine ⟨U₁, hU₁, hle, hxU₁, fun z hz => (hU₁sub hz).2, ?_⟩
   refine (Flat.iff_flat_stalkMap _).mpr fun z =>
     (flatAt_precomp_openImmersion_iff (X.homOfLE hle) π z).mp ?_
-  obtain ⟨w, hw, hwz⟩ := (hU₁sub z.2).1
+  obtain ⟨w, hw, hwz⟩ := (hU₁sub z.property).1
   have : X.homOfLE hle z = w := by
     apply U₀.ι.isOpenEmbedding.injective
-    show (X.homOfLE hle ≫ U₀.ι) z = U₀.ι w
+    change (X.homOfLE hle ≫ U₀.ι) z = U₀.ι w
     rw [Scheme.homOfLE_ι]
     exact hwz.symm
   rwa [this]
@@ -157,19 +158,19 @@ public theorem exists_affine_flat_quasiFinite_mvPolynomial {X S : Scheme.{u}} (f
   let V' : S.affineOpens := ⟨V, hV⟩
   obtain ⟨U₀, hxU₀, hU₀V, π, hfac, hprops⟩ :=
     exists_affineOpen_quasiFinite_affineSpace_factorization f x V' hxV n hn
-  let j : AffineSpace (ULift.{u} (Fin n)) V'.1.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S :=
-    AffineSpace.map (ULift.{u} (Fin n)) V'.1.ι
+  let j : AffineSpace (ULift.{u} (Fin n)) V'.val.toScheme ⟶ AffineSpace (ULift.{u} (Fin n)) S :=
+    AffineSpace.map (ULift.{u} (Fin n)) V'.val.ι
   have : IsOpenImmersion j := affineSpace_map_isOpenImmersion _ _
   have : LocallyOfFiniteType π := hprops.1.1
   have : LocallyQuasiFinite π := hprops.2
   let g := π ≫ j
-  have hfacS : g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U₀.1.ι ≫ f :=
-    (affineSpace_map_ι_comp_over _ V'.1 π).trans hfac
+  have hfacS : g ≫ (AffineSpace (ULift.{u} (Fin n)) S ↘ S) = U₀.val.ι ≫ f :=
+    (affineSpace_map_ι_comp_over _ V'.val π).trans hfac
   obtain ⟨hLFTg, hLQFg⟩ :=
-    locallyOfFiniteType_and_locallyQuasiFinite_comp_affineSpace_map (ULift.{u} (Fin n)) V'.1 π
+    locallyOfFiniteType_and_locallyQuasiFinite_comp_affineSpace_map (ULift.{u} (Fin n)) V'.val π
   have hflatx : AlgebraicGeometry.IsFlatAt π.toLRSHom.toShHom ⟨x, hxU₀⟩ := by
     have h4 := ((isCohenMacaulayAt_tfae f x n hn).out 1 4).mp hx
-    exact (flatAt_postcomp_openImmersion_iff π j ⟨x, hxU₀⟩).mpr (h4 U₀.1 hxU₀ g hfacS
+    exact (flatAt_postcomp_openImmersion_iff π j ⟨x, hxU₀⟩).mpr (h4 U₀.val hxU₀ g hfacS
       (((AlgebraicGeometry.forall_quasiFiniteAt_iff g).mpr ⟨hLFTg, hLQFg⟩) ⟨x, hxU₀⟩))
   have : LocallyOfFinitePresentation π := by
     have : LocallyOfFinitePresentation g := by
@@ -181,9 +182,9 @@ public theorem exists_affine_flat_quasiFinite_mvPolynomial {X S : Scheme.{u}} (f
     exact AlgebraicGeometry.locallyOfFinitePresentation_of_comp π j
   obtain ⟨U₁, hU₁, hle, hxU₁, hU₁G, hflat⟩ :=
     exists_affineOpen_flat_homOfLE_comp π hxU₀ hflatx hxG
-  have hU₁V : U₁ ≤ f ⁻¹ᵁ V'.1 := hle.trans hU₀V
+  have hU₁V : U₁ ≤ f ⁻¹ᵁ V'.val := hle.trans hU₀V
   let π₁ := X.homOfLE hle ≫ π
-  have hfac₁ : π₁ ≫ (AffineSpace.over (ULift.{u} (Fin n)) V'.1.toScheme).hom ≫ V'.1.ι =
+  have hfac₁ : π₁ ≫ (AffineSpace.over (ULift.{u} (Fin n)) V'.val.toScheme).hom ≫ V'.val.ι =
       U₁.ι ≫ f := by
     dsimp [π₁]
     rw [Category.assoc, hfac, ← Category.assoc, Scheme.homOfLE_ι]
@@ -193,8 +194,8 @@ public theorem exists_affine_flat_quasiFinite_mvPolynomial {X S : Scheme.{u}} (f
   have hflat₁ : Flat π₁ := hflat
   obtain ⟨θ, hθ, hbase, hqf⟩ := affineFactorizationAlgHom f V' ⟨U₁, hU₁⟩ hU₁V n π₁ hfac₁ hLQF₁
   refine ⟨U₁, hU₁, hU₁V, hxU₁, hU₁G, θ, hbase, hqf, ?_⟩
-  have : IsIso (AffineSpace.map (ULift.{u} (Fin n)) V'.2.isoSpec.hom) :=
-    ⟨⟨AffineSpace.map (ULift.{u} (Fin n)) V'.2.isoSpec.inv,
+  have : IsIso (AffineSpace.map (ULift.{u} (Fin n)) V'.property.isoSpec.hom) :=
+    ⟨⟨AffineSpace.map (ULift.{u} (Fin n)) V'.property.isoSpec.inv,
       by rw [← AffineSpace.map_comp, Iso.hom_inv_id, AffineSpace.map_id],
       by rw [← AffineSpace.map_comp, Iso.inv_hom_id, AffineSpace.map_id]⟩⟩
   have hcomp : Flat (hU₁.isoSpec.hom ≫ Spec.map (CommRingCat.ofHom θ)) := by
@@ -209,31 +210,31 @@ Cohen–Macaulay local ring, then `f` is Cohen–Macaulay at the point of `U` gi
 public theorem isCohenMacaulayAt_fromSpec_of_isCohenMacaulayLocalRing {X S : Scheme.{u}}
     (f : X ⟶ S) [Flat f] [LocallyOfFinitePresentation f]
     (hf : ∀ s : S, IsLocallyNoetherian (f.fiber s)) (V : S.affineOpens) (U : X.affineOpens)
-    (e : U.1 ≤ f ⁻¹ᵁ V.1) (z : PrimeSpectrum Γ(X, U.1)) :
-    letI : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 e).hom.toAlgebra
-    ∀ (Q : Ideal ((z.asIdeal.under Γ(S, V.1)).Fiber Γ(X, U.1))) [Q.IsPrime]
+    (e : U.val ≤ f ⁻¹ᵁ V.val) (z : PrimeSpectrum Γ(X, U.val)) :
+    letI : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val e).hom.toAlgebra
+    ∀ (Q : Ideal ((z.asIdeal.under Γ(S, V.val)).Fiber Γ(X, U.val))) [Q.IsPrime]
       (_ : Q.comap (Algebra.TensorProduct.includeRight :
-        Γ(X, U.1) →ₐ[Γ(S, V.1)] (z.asIdeal.under Γ(S, V.1)).Fiber Γ(X, U.1)).toRingHom =
+        Γ(X, U.val) →ₐ[Γ(S, V.val)] (z.asIdeal.under Γ(S, V.val)).Fiber Γ(X, U.val)).toRingHom =
           z.asIdeal) [IsNoetherianRing (Localization.AtPrime Q)],
       IsCohenMacaulayLocalRing (Localization.AtPrime Q) →
-        Scheme.Hom.IsCohenMacaulayAt f hf (U.2.fromSpec z) := by
-  let : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 e).hom.toAlgebra
+        Scheme.Hom.IsCohenMacaulayAt f hf (U.property.fromSpec z) := by
+  let : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val e).hom.toAlgebra
   intro Q _ hQ _ hCM
-  have : Algebra.FiniteType Γ(S, V.1) Γ(X, U.1) := f.finiteType_appLE V.2 U.2 e
-  let m := Spec.map (f.appLE V.1 U.1 e)
+  have : Algebra.FiniteType Γ(S, V.val) Γ(X, U.val) := f.finiteType_appLE V.property U.property e
+  let m := Spec.map (f.appLE V.val U.val e)
   have : LocallyOfFiniteType m :=
     (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)).mpr
-      (f.finiteType_appLE V.2 U.2 e)
-  have : IsLocallyNoetherian (f.fiber (f (U.2.fromSpec z))) := hf _
+      (f.finiteType_appLE V.property U.property e)
+  have : IsLocallyNoetherian (f.fiber (f (U.property.fromSpec z))) := hf _
   have : IsLocallyNoetherian (m.fiber (m z)) :=
     isLocallyNoetherian_fiber_of_locallyOfFiniteType m _
-  have : IsNoetherianRing (((affineSpecMap Γ(S, V.1) Γ(X, U.1)).fiber
-      ((affineSpecMap Γ(S, V.1) Γ(X, U.1)) z)).presheaf.stalk
-        ((affineSpecMap Γ(S, V.1) Γ(X, U.1)).asFiber z)) :=
+  have : IsNoetherianRing (((affineSpecMap Γ(S, V.val) Γ(X, U.val)).fiber
+      ((affineSpecMap Γ(S, V.val) Γ(X, U.val)) z)).presheaf.stalk
+        ((affineSpecMap Γ(S, V.val) Γ(X, U.val)).asFiber z)) :=
     noetherianStalk_of_locallyNoetherian _ inferInstance
   exact ⟨(Flat.iff_flat_stalkMap f).mp inferInstance _,
     (fiberCM_iff_fromSpec f V U e z).mpr <|
-      (maxCM_fiberChart_iff_CohenMacaulayLocalRing (R := Γ(S, V.1)) (A := Γ(X, U.1)) z).1.mp <|
+      (maxCM_fiberChart_iff_CohenMacaulayLocalRing (R := Γ(S, V.val)) (A := Γ(X, U.val)) z).1.mp <|
         (isMaximalCohenMacaulay_fiber_localization_iff z.asIdeal Q hQ).mpr <|
           (maxCM_self_iff_CohenMacaulayLocalRing (Localization.AtPrime Q)).mpr hCM⟩
 

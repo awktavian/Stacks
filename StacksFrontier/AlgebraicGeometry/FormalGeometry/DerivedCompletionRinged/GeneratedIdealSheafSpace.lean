@@ -98,7 +98,7 @@ theorem generatedIdealSheaf_eq_generatedIdeal :
   · rw [globalSectionVal_siteGenerators]
     refine key _ U _ ?_
     rintro N ⟨I, rfl⟩
-    exact I.1.map_mem _ (I.2 i)
+    exact I.val.map_mem _ (I.property i)
   · refine sInf_le ⟨⟨𝓚, fun i ↦ ?_⟩, rfl⟩
     have h := h𝓚 i (op (⊤ : Opens X))
     rw [globalSectionVal_siteGenerators,

@@ -373,10 +373,11 @@ theorem isPrincipalDivisorCycle_zsmul_canonicalFirstChernRule_sub_of_iso
 finite family. -/
 theorem locallyFinite_cycleSupport {k : ℤ} (α : CycleGroup D sX k) :
     LocallyFinite fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X //
-        α.1 W ≠ 0} =>
+        α.val W ≠ 0} =>
       subspacePointSet D.site D.base D.base_mem X
         (i : IntegralClosedSubspace D.site D.base D.base_mem X).subspace :=
-  (α.2.1.comp_injective Subtype.val_injective).subset fun i => le_of_eq (ite_eq_right i.2).symm
+  (α.property.1.comp_injective Subtype.val_injective).subset fun i => le_of_eq (ite_eq_right
+      i.property).symm
 
 /-- **The cap product of Stacks 0EQJ as a sum of Stacks 0EQ6 part (1).**  The cap product at the
 canonical choices, evaluated on a `(k+1)`-cycle `α`, is the class of the locally finite sum
@@ -389,13 +390,14 @@ theorem canonicalFirstChernCap_eq_chowClass_cycleFamilySum
     canonicalFirstChernCap.{u, u + 1} D sX hX M hM k α =
       chowClass.{u + 1} D sX hX k (cycleFamilySum D sX hX Subtype.val
         (locallyFinite_cycleSupport α) k
-        fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} =>
-          α.1 i.1 • canonicalFirstChernRule D sX hX M hM k i.1 (α.2.2 i.1 i.2)) := by
+        fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} =>
+          α.val i.val •
+              canonicalFirstChernRule D sX hX M hM k i.val (α.property.2 i.val i.property)) := by
   rw [canonicalFirstChernCap, AddMonoidHom.comp_apply,
     firstChernCapCycleMap_eq_cycleFamilySum D sX hX k (canonicalFirstChernRule D sX hX M hM k)
       α Subtype.val Subtype.val_injective (locallyFinite_cycleSupport α)
-      (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} =>
-        α.2.2 i.1 i.2) fun W hW => ⟨⟨W, hW⟩, rfl⟩]
+      (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} =>
+        α.property.2 i.val i.property) fun W hW => ⟨⟨W, hW⟩, rfl⟩]
 
 /-- *Additivity of the first Chern class cap product.* For
 invertible `𝒪_X`-modules `ℒ` and `𝒩` on a good algebraic space `X/B` and every `α ∈ Z_{k+1}(X)`,
@@ -431,10 +433,10 @@ theorem canonicalFirstChernCap_picardTensorModule
     sub_add_eq_sub_sub, ← map_sub, ← map_sub, ← cycleFamilySum_sub, ← cycleFamilySum_sub]
   refine chowClass_cycleFamilySum_eq_zero.{u + 1} D sX hX k Subtype.val
     (locallyFinite_cycleSupport α) _
-    (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} =>
-      α.2.2 i.1 i.2) fun i => ?_
+    (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} =>
+      α.property.2 i.val i.property) fun i => ?_
   have h := isPrincipalDivisorCycle_zsmul_canonicalFirstChernRule_picardTensorModule_sub hX L N hL
-    hN k i.1 (α.2.2 i.1 i.2) (α.1 i.1)
+    hN k i.val (α.property.2 i.val i.property) (α.val i.val)
   rwa [smul_sub, smul_add, ← sub_sub] at h
 
 /-- **The cap product of Stacks 0EQJ depends on the invertible module only through its
@@ -451,10 +453,10 @@ theorem canonicalFirstChernCap_congr_iso
     ← cycleFamilySum_sub]
   refine chowClass_cycleFamilySum_eq_zero.{u + 1} D sX hX k Subtype.val
     (locallyFinite_cycleSupport α) _
-    (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} =>
-      α.2.2 i.1 i.2) fun i => ?_
+    (fun i : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} =>
+      α.property.2 i.val i.property) fun i => ?_
   have h := isPrincipalDivisorCycle_zsmul_canonicalFirstChernRule_sub_of_iso hX M' M hM' hM
-    e.symm k i.1 (α.2.2 i.1 i.2) (α.1 i.1)
+    e.symm k i.val (α.property.2 i.val i.property) (α.val i.val)
   rwa [smul_sub] at h
 
 /-- **The structure sheaf is an invertible `𝒪_X`-module.**  The tensor unit of

@@ -140,9 +140,9 @@ theorem sheafify_iSup_range_coverHom_eq_top :
       (Discrete.functor fun a ↦ (pieces a).toFunctor) T t
     have hcomp : (Sigma.desc fun a ↦ (pieces a).ι).app T
         ((Sigma.ι (fun a ↦ (pieces a).toFunctor) a).app T s) = (pieces a).ι.app T s := by
-      rw [← NatTrans.comp_app_apply, Sigma.ι_desc]
+      rw [← NatTrans.comp_app_apply, Sigma.ι_comp_desc]
     rw [Subfunctor.iSup_obj, ← ht, hcomp]
-    exact Set.mem_iUnion.mpr ⟨a, s.2⟩
+    exact Set.mem_iUnion.mpr ⟨a, s.property⟩
   -- each member of the Zariski covering lies locally in the image of the étale covering
   have hG : ∀ a, pieces a ≤
       (⨆ a, Subfunctor.range (D.coverHom a)).sheafify (BigFppfOver.topology B S hS) := by

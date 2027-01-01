@@ -66,14 +66,14 @@ map `χ` into the restriction of `F'₁` — as hypotheses.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -154,7 +154,7 @@ lemma whole_idealMap : S.whole.idealMap = S.idealMap₃₂ ≫ S.idealMap₂₁ 
   calc S.whole.inclOne U (S.whole.idealMap.val.app U b)
       = S.whole.ringMapH.hom.app U (S.whole.inclTwo U b) := S.whole.inclOne_idealMap U b
     _ = S.lower.ringMapH.hom.app U (S.upper.ringMapH.hom.app U (S.upper.inclTwo U b)) := by
-        show ((sheafCompose Y.J (forget₂ CommRingCat RingCat)).map
+        change ((sheafCompose Y.J (forget₂ CommRingCat RingCat)).map
           (S.h₃₂ ≫ S.lower.hSharp)).hom.app U (S.upper.inclTwo U b) = _
         rw [CategoryTheory.Functor.map_comp]
         rfl
@@ -213,15 +213,15 @@ theorem boundary_underlyingExtensionClass (_hS : S.IsComplex) (π : Trivializati
     (E₂ : Abelian.YonedaExtension ((structureRestrict (reshapeHom i S.lower.O₂
         S.lower.fSharp₂)).obj F)
       ((structureRestrict (reshapeHom i S.lower.O₂ S.lower.fSharp₂)).obj K₂) 0)
-    (_hE₂ : (extensionActionMap S.lower.second E₂).1 = c₂)
+    (_hE₂ : (extensionActionMap S.lower.second E₂).val = c₂)
     (E₁ : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj K₁) 0)
-    (_hE₁ : (extensionActionMap S.lower.first E₁).1 = c₁)
+    (_hE₁ : (extensionActionMap S.lower.first E₁).val = c₁)
     {Q₃ : SheafOfModules.{w'} (Stacks.SheafOfModules.Tensor.ringSheaf (baseRing i))}
     {E₃ : Abelian.YonedaExtension ((structureRestrict S.thirdHom).obj F)
       ((structureRestrict S.thirdHom).obj Q₃) 0}
     (presentation : MonoActionPresentation S.third E₃) (w : Q₃ ⟶ K₂)
-    (hw : (extensionActionMap S.third E₃).1 ≫ w =
+    (hw : (extensionActionMap S.third E₃).val ≫ w =
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u', v', w', w', w'}
         (baseRing i)).map S.idealMap₃₂).app F ≫ c₂)
     (χ : E₃.Z.left ⟶
@@ -240,7 +240,7 @@ theorem boundary_underlyingExtensionClass (_hS : S.IsComplex) (π : Trivializati
   have hff := S.third.restrictScalarsFullyFaithful
   have hfull : (structureRestrict S.thirdHom).Full := hff.full
   have hfaith : (structureRestrict S.thirdHom).Faithful := hff.faithful
-  have hzero : (extensionActionMap S.third E₃).1 ≫ (w ≫ k₂₁) = 0 := by
+  have hzero : (extensionActionMap S.third E₃).val ≫ (w ≫ k₂₁) = 0 := by
     rw [← Category.assoc, hw, ← hc₃₂, Category.assoc, hk, comp_zero]
   obtain ⟨v, hv⟩ : ∃ v : presentation.C ⟶ K₁, presentation.proj ≫ v = w ≫ k₂₁ :=
     ⟨presentation.shortExact.gIsCokernel.desc (CokernelCofork.ofπ (w ≫ k₂₁) hzero),

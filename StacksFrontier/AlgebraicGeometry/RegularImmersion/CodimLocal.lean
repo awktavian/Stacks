@@ -68,8 +68,8 @@ theorem isRegularClosedImmersionOfCodim_iff_kerGeneratedBy {Z X : Scheme.{u}} (j
   · intro h x hx
     obtain ⟨U, hxU, r, f, hker, rfl, hwr⟩ :=
       h x ((mem_idealQuotientSupport_definingIdealOfHom_iff j x).mp hx)
-    exact ⟨U.1, hxU, f, isRegularSequenceOn_of_isWeaklyRegular X U.1 U.2 f hwr,
-      isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U.2 f hker⟩
+    exact ⟨U.val, hxU, f, isRegularSequenceOn_of_isWeaklyRegular X U.val U.property f hwr,
+      isGeneratedByOn_definingIdealOfHom_of_ker_app_eq_span j U.property f hker⟩
 
 /-- **A regular closed immersion of codimension `c` stays one after an isomorphism of the
 source.** -/

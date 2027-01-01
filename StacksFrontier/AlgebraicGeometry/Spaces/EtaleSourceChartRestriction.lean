@@ -71,17 +71,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- An étale scheme chart of `X'`, read as an étale scheme chart of `X` along an étale morphism
 `a : X' ⟶ X`: the composite of the chart's structure morphism with `a` is étale. -/
-def chartOfEtaleSource (ha : IsEtale B S hS a.hom) (W : SmallEtale B S hS Xs'.1) :
-    SmallEtale B S hS Xs.1 :=
+def chartOfEtaleSource (ha : IsEtale B S hS a.hom) (W : SmallEtale B S hS Xs'.obj) :
+    SmallEtale B S hS Xs.obj :=
   etaleChartOfIsEtale B S hS (W.obj.hom ≫ a.hom)
     (isEtale_comp B S hS ((isEtale_iff_presheaf_of_yoneda B S hS W.obj.hom).2 W.property) ha)
 
 /-- The point of `|X|` cut out by a point of a chart of `X'`, read as a chart of `X`, is the
 image in `|X|` of the point of `|X'|` that it cuts out. -/
 theorem pointOfEtaleChart_chartOfEtaleSource (ha : IsEtale B S hS a.hom)
-    (W : SmallEtale B S hS Xs'.1) (w : etaleChartScheme B S hS W) :
+    (W : SmallEtale B S hS Xs'.obj) (w : etaleChartScheme B S hS W) :
     pointOfEtaleChart B S hS (chartOfEtaleSource B S hS ha W) w =
-      pointsMap B S hS Xs'.1 a.hom (pointOfEtaleChart B S hS W w) :=
+      pointsMap B S hS Xs'.obj a.hom (pointOfEtaleChart B S hS W w) :=
   congrFun (pointsMap_comp B S hS (yoneda.obj W.obj.left) W.obj.hom a.hom) _
 
 /-- **The chart restriction of the inverse image along an étale morphism.**  For an étale
@@ -92,12 +92,12 @@ chart of `X`.
 Both are chart restrictions on one and the same scheme, and the comparison is the base change of
 the chart restriction along the identity of that scheme. -/
 def restrictToChartEtaleSourceIso (ha : IsEtale B S hS a.hom)
-    (F : Modules.{u, u} B S hS Xs.1 Xs.2) (hF : F.IsQuasicoherentOnSite)
-    (W : SmallEtale B S hS Xs'.1) :
-    restrictToChart B S hS Xs.2 F (chartOfEtaleSource B S hS ha W) ≅
-      restrictToChart B S hS Xs'.2 ((modulePullback B S hS a).obj F) W :=
+    (F : Modules.{u, u} B S hS Xs.obj Xs.property) (hF : F.IsQuasicoherentOnSite)
+    (W : SmallEtale B S hS Xs'.obj) :
+    restrictToChart B S hS Xs.property F (chartOfEtaleSource B S hS ha W) ≅
+      restrictToChart B S hS Xs'.property ((modulePullback B S hS a).obj F) W :=
   (pullbackToSchemeMapIdIso B S hS W.obj.left
-      (restrictToChart B S hS Xs.2 F (chartOfEtaleSource B S hS ha W))).symm ≪≫
+      (restrictToChart B S hS Xs.property F (chartOfEtaleSource B S hS ha W))).symm ≪≫
     restrictToChartBaseChangeIso B S hS a F hF (chartOfEtaleSource B S hS ha W) W
       (𝟙 W.obj.left)
       (by exact (congrArg (fun φ : yoneda.obj W.obj.left ⟶ yoneda.obj W.obj.left =>
@@ -108,8 +108,8 @@ morphism `f : X ⟶ Y` of algebraic spaces, read as a commuting square of étale
 `f`: the chart of `X'` becomes a chart of `X` and the vertical morphism of schemes is
 unchanged. -/
 def chartDiagramOfEtaleSource (ha : IsEtale B S hS a.hom) (f : Xs ⟶ Ys)
-    (d : ChartDiagram B S hS Xs'.1 Ys.1 (a.hom ≫ f.hom)) :
-    ChartDiagram B S hS Xs.1 Ys.1 f.hom where
+    (d : ChartDiagram B S hS Xs'.obj Ys.obj (a.hom ≫ f.hom)) :
+    ChartDiagram B S hS Xs.obj Ys.obj f.hom where
   U := chartOfEtaleSource B S hS ha d.U
   V := d.V
   g := d.g

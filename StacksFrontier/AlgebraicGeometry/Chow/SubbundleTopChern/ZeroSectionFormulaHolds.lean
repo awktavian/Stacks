@@ -47,11 +47,12 @@ theorem isFiniteLocallyFreeOfRank_zero_of_isZero {X : Scheme.{u}} (M : X.Modules
       (SheafOfModules.freeHomEquiv _).injective (funext fun i => i.elim)
   have hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (SheafOfModules.free (R := X.ringCatSheaf) PEmpty.{u + 1}) 0 := by
-    refine ⟨⟨(SheafOfModules.free.generatingSections
-      (R := X.ringCatSheaf) PEmpty.{u + 1}).localGeneratorsData, inferInstance, fun _ => ?_⟩⟩
-    show Nonempty (PEmpty.{u + 1} ≃ Fin 0)
+    constructor
+    refine ⟨(SheafOfModules.free.generatingSections
+      (R := X.ringCatSheaf) PEmpty.{u + 1}).localGeneratorsData, inferInstance, fun _ => ?_⟩
+    change Nonempty (PEmpty.{u + 1} ≃ Fin 0)
     exact ⟨Equiv.equivOfIsEmpty _ _⟩
-  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso (hZ.iso hM) hF
+  exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} (hZ.iso hM) hF
 
 /-- **The zero section formula in rank one.** -/
 theorem zeroSectionFormula_of_rank_one {X : Scheme.{u}} (sX : X ⟶ C.S) [LocallyOfFiniteType sX]

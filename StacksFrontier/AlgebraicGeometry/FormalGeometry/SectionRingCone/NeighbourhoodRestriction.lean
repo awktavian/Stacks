@@ -73,11 +73,11 @@ public theorem mem_nonvanishingOpen_of_notMem_support_zeroScheme (s : Γ(L, ⊤)
     (hx : x ∉ (zeroScheme X L s).supportSet) :
     x ∈ Stacks.NonvanishingOpen.nonvanishingOpen X L s := by
   obtain ⟨V, hV, htriv⟩ := Stacks.SheafRankOne.exists_cover_trivialization_of_isInvertible
-    (X := X.toRingedSpace) X.ringCatSheaf.2 L
+    (X := X.toRingedSpace) X.ringCatSheaf.property L
   obtain ⟨z, hz⟩ : ∃ z : X, x ∈ V z := Opens.mem_iSup.mp (hV ▸ Opens.mem_top x)
   obtain ⟨t⟩ := htriv z
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hz (V z).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hz (V z).is_open'
   let h : U ⟶ V z := homOfLE hUV
   let e : Γ(L, U) ≃ₗ[Γ(X, U)] Γ(X, U) := t.θ U h
   have he : e (L.presheaf.map (homOfLE le_top).op s) =
@@ -108,7 +108,7 @@ public theorem isClosed_singleton_of_notMem_neighbourhood (k : Type u) [Field k]
     Stacks.AmpleNonvanishingUniversallyClosed.isAffineOpen_nonvanishingOpen_of_isAmple L hL
       (Stacks.SectionRingProjIso.universallyClosed_toSpecΓ g) s
   have hcl : closure ({x} : Set X) ⊆ (W : Set X)ᶜ :=
-    closure_minimal (Set.singleton_subset_iff.2 hx) W.2.isClosed_compl
+    closure_minimal (Set.singleton_subset_iff.2 hx) W.is_open'.isClosed_compl
   exact Stacks.EnriquesSeveriZariski.isClosed_singleton_of_closure_subset_of_isAffineOpen k g hU
     fun y hy => mem_nonvanishingOpen_of_notMem_support_zeroScheme L s fun hys => hcl hy (hW hys)
 

@@ -77,8 +77,6 @@ namespace Stacks.AlgebraicGeometry.TwistExistence
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
@@ -88,18 +86,18 @@ variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 base. -/
 public def cmpFamily (D E : TwistData A) (n : ℤ) (i : S.affineOpens) :
     TopCat.Sheaf.LocalModuleEquiv (D.algebra.piece n).val (E.algebra.piece n).val
-      ((relativeProj A).toBase ⁻¹ᵁ (i.1 : S.Opens)) :=
-  cmp D E (i.1 : S.Opens) i.2 n
+      ((relativeProj A).toBase ⁻¹ᵁ (i.val : S.Opens)) :=
+  cmp D E (i.val : S.Opens) i.property n
 
 /-- The family agrees on all overlaps, which is
 `Stacks.AlgebraicGeometry.TwistExistence.cmp_agreeOn`. -/
 public theorem cmpFamily_agree (D E : TwistData A) (n : ℤ) (i j : S.affineOpens)
     (V : (relativeProj A).scheme.Opens)
-    (hVi : V ≤ (relativeProj A).toBase ⁻¹ᵁ (i.1 : S.Opens))
-    (hVj : V ≤ (relativeProj A).toBase ⁻¹ᵁ (j.1 : S.Opens))
+    (hVi : V ≤ (relativeProj A).toBase ⁻¹ᵁ (i.val : S.Opens))
+    (hVj : V ≤ (relativeProj A).toBase ⁻¹ᵁ (j.val : S.Opens))
     (x : (D.algebra.piece n).val.obj (op V)) :
     (cmpFamily D E n i).app V hVi x = (cmpFamily D E n j).app V hVj x :=
-  cmp_agreeOn D E (i.1 : S.Opens) (j.1 : S.Opens) i.2 j.2 n V hVi hVj x
+  cmp_agreeOn D E (i.val : S.Opens) (j.val : S.Opens) i.property j.property n V hVi hVj x
 
 /-- **The glued comparison**, as a local isomorphism on the whole relative Proj. -/
 public def glueLoc (D E : TwistData A) (n : ℤ) :
@@ -154,20 +152,20 @@ public theorem glueIso_mul (D E : TwistData A) (i j : ℤ)
       (E.algebra.mul i j).app V ((glueIso D E i).hom.val.app V x)
         ((glueIso D E j).hom.val.app V y) := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (E.algebra.piece (i + j)).isSheaf
-    (fun m : S.affineOpens => V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens))
+    (fun m : S.affineOpens => V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens))
     (fun _ => inf_le_left)
     (TopCat.Sheaf.le_iSup_inf
       (RelativeProjTwistGlue.iSup_toBase_preimage_eq_top (relativeProj A)) V.unop) fun m => ?_
-  have hWV : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens) ≤ V.unop := inf_le_left
-  have hWU : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens) ≤
-    (relativeProj A).toBase ⁻¹ᵁ (m.1 : S.Opens) := inf_le_right
-  refine (resLE_glueIso_hom_app D E _ m.2 _ hWV hWU _).trans ?_
-  refine Eq.trans (congrArg ((cmp D E _ m.2 (i + j)).app _ hWU)
+  have hWV : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens) ≤ V.unop := inf_le_left
+  have hWU : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens) ≤
+    (relativeProj A).toBase ⁻¹ᵁ (m.val : S.Opens) := inf_le_right
+  refine (resLE_glueIso_hom_app D E _ m.property _ hWV hWU _).trans ?_
+  refine Eq.trans (congrArg ((cmp D E _ m.property (i + j)).app _ hWU)
     ((D.algebra.mul i j).naturality (homOfLE hWV).op x y)) ?_
-  refine (cmp_mul D E _ m.2 i j _ hWU _ _).trans ?_
+  refine (cmp_mul D E _ m.property i j _ hWU _ _).trans ?_
   refine Eq.trans (TwistRigidity.mul_app_congr E.algebra i j _
-    (resLE_glueIso_hom_app D E _ m.2 i hWV hWU x).symm
-    (resLE_glueIso_hom_app D E _ m.2 j hWV hWU y).symm) ?_
+    (resLE_glueIso_hom_app D E _ m.property i hWV hWU x).symm
+    (resLE_glueIso_hom_app D E _ m.property j hWV hWU y).symm) ?_
   exact ((E.algebra.mul i j).naturality (homOfLE hWV).op _ _).symm
 
 /-- **The glued isomorphism commutes with the homogeneous-section maps.** Checked on the covering
@@ -179,17 +177,17 @@ public theorem glueIso_psi (D E : TwistData A) (k : ℕ) :
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V =>
     ModuleCat.hom_ext (LinearMap.ext fun s => ?_))
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (E.algebra.piece (k : ℤ)).isSheaf
-    (fun m : {m : S.affineOpens // (m.1 : S.Opens) ≤ V.unop} =>
-      (relativeProj A).toBase ⁻¹ᵁ (m.1.1 : S.Opens))
-    (fun m => preimage_le_preimage (m.1.1 : S.Opens) V.unop m.2)
+    (fun m : {m : S.affineOpens // (m.val : S.Opens) ≤ V.unop} =>
+      (relativeProj A).toBase ⁻¹ᵁ (m.val.val : S.Opens))
+    (fun m => preimage_le_preimage (m.val.val : S.Opens) V.unop m.property)
     (ChartTransRelativeProj.le_iSup_preimage_affine_le A V.unop) fun m => ?_
-  refine (resLE_glueIso_hom_app D E (m.1.1 : S.Opens) m.1.2 (k : ℤ)
-    (preimage_le_preimage (m.1.1 : S.Opens) V.unop m.2) le_rfl _).trans ?_
-  refine Eq.trans (congrArg ((cmp D E (m.1.1 : S.Opens) m.1.2 (k : ℤ)).app _ le_rfl)
-    (PresheafOfModules.app_resLE (D.ψ k).val m.2 s).symm) ?_
-  refine Eq.trans (cmp_psi D E (m.1.1 : S.Opens) m.1.2 k
-    ((A.piece (k : ℤ)).val.resLE m.2 s)) ?_
-  exact PresheafOfModules.app_resLE (E.ψ k).val m.2 s
+  refine (resLE_glueIso_hom_app D E (m.val.val : S.Opens) m.val.property (k : ℤ)
+    (preimage_le_preimage (m.val.val : S.Opens) V.unop m.property) le_rfl _).trans ?_
+  refine Eq.trans (congrArg ((cmp D E (m.val.val : S.Opens) m.val.property (k : ℤ)).app _ le_rfl)
+    (PresheafOfModules.app_resLE (D.ψ k).val m.property s).symm) ?_
+  refine Eq.trans (cmp_psi D E (m.val.val : S.Opens) m.val.property k
+    ((A.piece (k : ℤ)).val.resLE m.property s)) ?_
+  exact PresheafOfModules.app_resLE (E.ψ k).val m.property s
 
 /-! ### The isomorphism of graded algebras -/
 

@@ -39,7 +39,7 @@ so `π^*ℱ = k^*(ι^{-1})^*ℱ = k^*ι_*ℱ`, and `k^*` is left adjoint to rest
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -47,8 +47,8 @@ universe v u v₂ u₂ w vB uB wB vB' uB' wB' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v₂, u₂, w}}
-  {B : RingedTopos.{vB, uB, wB}} {B' : RingedTopos.{vB', uB', wB'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u₂, v₂, w}}
+  {B : RingedSite.{uB, vB, wB}} {B' : RingedSite.{uB', vB', wB'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{wB})] [B'.J.HasSheafCompose (forget RingCat.{wB'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -159,7 +159,7 @@ theorem fixedActionExtensionClass_trivialLift
     [HasExt.{e} (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))] :
     (D.trivialLift.fixedActionExtensionClass i t D.f D.f₁
         D.upper.lower.first D.lower.lower.first D.restrict₁ D.F D.isStrictPullbackIdealMap₁
-        D.isFlat_reducedBaseModule₁).1 =
+        D.isFlat_reducedBaseModule₁).val =
       extensionClass D.F (((Stacks.SheafOfModules.Tensor.sheafTensor (baseRing i)).flip.obj D.F).obj
           D.upper.lower.first.I)
         (trivialExtension D.upper.lower.first D.π D.F

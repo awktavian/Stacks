@@ -19,6 +19,10 @@ In Situation [Stacks, Tag 0CX4] the identification
   through `Aₙ₊₁`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -27,9 +31,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 
 /-- The interchange law for a horizontal pair of natural transformations: whiskering
@@ -45,7 +46,7 @@ private theorem whiskerRight_comp_whiskerLeft_eq {K D' C : Type*} [Category K] [
 namespace FlatSheafExistenceSituation
 
 variable (D : FlatSheafExistenceSituation.{u}) (n : ℕ)
-  {H H' : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).1 (D.stage n).2}
+  {H H' : Modules.{u, u} D.B D.S D.containsLimitBase (D.stage n).obj (D.stage n).property}
   (hH : H.IsQuasicoherentOnSite) (hH' : H'.IsQuasicoherentOnSite) (w : H ⟶ H')
 
 omit hH hH' in

@@ -71,9 +71,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistDegreeOneStep
 
 universe u w
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 attribute [local instance] ProjectiveSpectrum.isPrime
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
@@ -99,11 +97,11 @@ theorem mul_comp_twistMultiplicationMap
   have hL : (((twistSheafScalarMap 𝒮 (twistingSheaf 𝒮 e) i d k hk a ≫
           twistMultiplicationMap 𝒮 e k).val.app (op W)).hom
       (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-        (twistingSheaf 𝒮 e) (twistingSheaf 𝒮 d) (op W) (x ⊗ₜ[_] y))).1 p =
-      x.1 p * (((twistScalarSheafMap 𝒮 i d k hk a).val.app (op W)).hom y).1 p := by
+        (twistingSheaf 𝒮 e) (twistingSheaf 𝒮 d) (op W) (x ⊗ₜ[_] y))).val p =
+      x.val p * (((twistScalarSheafMap 𝒮 i d k hk a).val.app (op W)).hom y).val p := by
     refine Eq.trans (congrArg
       (fun s : ProjectiveSpectrum.Proj.moduleSections 𝒮 (twistGrading (S := S) 𝒮 (e + k)) W =>
-        s.1 p) ?_)
+        s.val p) ?_)
       (twistMultiplicationMap_tmul 𝒮 e k W x
         (((twistScalarSheafMap 𝒮 i d k hk a).val.app (op W)).hom y) p)
     exact congrArg ((twistMultiplicationMap 𝒮 e k).val.app (op W)).hom
@@ -112,20 +110,20 @@ theorem mul_comp_twistMultiplicationMap
         (twistingSheaf 𝒮 e) (twistingSheaf 𝒮 k) (𝟙 (twistingSheaf 𝒮 e))
         (twistScalarSheafMap 𝒮 i d k hk a) W x y)
   have hmap : ∀ (c c' : ℤ) (h : (i : ℤ) + c = c') (s : (twistingSheaf 𝒮 c).val.obj (op W)),
-      (((twistScalarSheafMap 𝒮 i c c' h a).val.app (op W)).hom s).1 p = (a : S) • s.1 p := by
+      (((twistScalarSheafMap 𝒮 i c c' h a).val.app (op W)).hom s).val p = (a : S) • s.val p := by
     intro c c' h s
     refine (ProjStalkGlobalSections.associatedModuleSheafMap_app_apply 𝒮
       (twistGrading (S := S) 𝒮 c) (twistGrading (S := S) 𝒮 c') (LinearMap.mul S S (a : S))
       (homogeneousMul_mem_twistGrading 𝒮 i c c' h a) W s p).trans ?_
-    induction s.1 p using LocalizedModule.induction_on with
+    induction s.val p using LocalizedModule.induction_on with
     | _ n t =>
       rw [LocalizedModule.map_mk, LocalizedModule.smul'_mk]
       exact congrArg (fun z => LocalizedModule.mk z t) (by simp)
   have hR : (((twistMultiplicationMap 𝒮 e d ≫
         twistScalarSheafMap 𝒮 i (e + d) (e + k) hek a).val.app (op W)).hom
       (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-        (twistingSheaf 𝒮 e) (twistingSheaf 𝒮 d) (op W) (x ⊗ₜ[_] y))).1 p =
-      (a : S) • (x.1 p * y.1 p) :=
+        (twistingSheaf 𝒮 e) (twistingSheaf 𝒮 d) (op W) (x ⊗ₜ[_] y))).val p =
+      (a : S) • (x.val p * y.val p) :=
     (hmap _ _ hek _).trans (congrArg _ (twistMultiplicationMap_tmul 𝒮 e d W x y p))
   refine hL.trans (Eq.trans ?_ hR.symm)
   rw [hmap d k hk y, mul_smul_comm]

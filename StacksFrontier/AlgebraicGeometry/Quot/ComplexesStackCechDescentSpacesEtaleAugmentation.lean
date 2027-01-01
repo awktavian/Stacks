@@ -29,6 +29,24 @@ one 2-isomorphism each.
 * [Stacks Project, Tag 04IC](https://stacks.math.columbia.edu/tag/04IC)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_degreeRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictRingedToposHom
+  strictComponentRingedToposHom_pushforward_isEquivalence
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+open CategoryTheory.SimplicialSiteSituation in
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_componentRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -83,9 +101,6 @@ namespace AlgebraicGeometry.Space.SimplicialSpacesEtaleSite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 open Stacks.Cohomology.DerivedPullbackOfToposHom Stacks.CategoryTheory.Hypercovering
 open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 open Stacks.Cohomology.DerivedBaseChangeOfToposHom
@@ -108,10 +123,13 @@ abbrev strictComponentDegreeHom (k : SimplexCategory) :
 
 /-- The pullback on homotopy categories along `strictComponentDegreeHom k` has a left derived
 functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentDegreeHom (k : SimplexCategory) :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentDegreeHom (k : SimplexCategory) :
     (pullbackOnHomotopy (strictComponentDegreeHom (X := X) k)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := strictRingedTopos X)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictComponentDegreeHom (X := X) k)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictComponentDegreeHom (X := X) k)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentDegreeHom
 
 /-- The degree-`k` composite `b ∘ (g_k ∘ r_k)`. -/
 abbrev strictAugmentationComponentDegreeHom (k : SimplexCategory) :
@@ -123,11 +141,15 @@ abbrev strictAugmentationComponentDegreeHom (k : SimplexCategory) :
 
 /-- The pullback on homotopy categories along `strictAugmentationComponentDegreeHom a k` has a left
 derived functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentDegreeHom
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentDegreeHom
     (k : SimplexCategory) :
     (pullbackOnHomotopy (strictAugmentationComponentDegreeHom a k)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictAugmentationComponentDegreeHom a k)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictAugmentationComponentDegreeHom a k)
+
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentDegreeHom
 
 /-- `b ∘ (g_k ∘ r_k) ≅ a_k`: the degree-`k` 2-isomorphism of Stacks 0DE7 for the augmentation
 `b = a ∘ e⁻¹` of the strict total site, through `e ∘ d_k ≅ g_k ∘ r_k`, `b ∘ e ≅ a` and
@@ -198,13 +220,6 @@ abbrev strictComponentTransitionHom :
     ((strictSituation X).componentRingedToposHom (strictStructureSheaf X) m)
     ((strictSituation X).transitionRingedToposHom (strictStructureSheaf X) φ)
 
-/-- The pullback on homotopy categories along `strictComponentTransitionHom φ` has a left derived
-functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentTransitionHom :
-    (pullbackOnHomotopy (strictComponentTransitionHom (X := X) φ)).HasLeftDerivedFunctor
-      (quasiIsoTarget (Y := strictRingedTopos X)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictComponentTransitionHom (X := X) φ)
-
 /-- `b ∘ (g_m ∘ f_φ)`. -/
 abbrev strictAugmentationComponentTransitionHom :
     RingedToposHom ((strictSituation X).componentRingedTopos (strictStructureSheaf X) n)
@@ -215,10 +230,14 @@ abbrev strictAugmentationComponentTransitionHom :
 
 /-- The pullback on homotopy categories along `strictAugmentationComponentTransitionHom a φ` has a
 left derived functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionHom :
     (pullbackOnHomotopy (strictAugmentationComponentTransitionHom a φ)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictAugmentationComponentTransitionHom a φ)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictAugmentationComponentTransitionHom a φ)
+
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionHom
 
 /-- `b ∘ g_n`. -/
 abbrev strictAugmentationComponentHom (k : SimplexCategory) :
@@ -231,11 +250,14 @@ abbrev strictAugmentationComponentHom (k : SimplexCategory) :
 
 /-- The pullback on homotopy categories along `strictAugmentationComponentHom a k` has a left
 derived functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentHom
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentHom
     (k : SimplexCategory) :
     (pullbackOnHomotopy (strictAugmentationComponentHom a k)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictAugmentationComponentHom a k)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictAugmentationComponentHom a k)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentHom
 
 /-- `(b ∘ (g_m ∘ f_φ)) ∘ r_n`. -/
 abbrev strictAugmentationComponentTransitionRealizeHom :
@@ -248,10 +270,14 @@ abbrev strictAugmentationComponentTransitionRealizeHom :
 
 /-- The pullback on homotopy categories along `strictAugmentationComponentTransitionRealizeHom a φ`
 has a left derived functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionRealizeHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionRealizeHom :
     (pullbackOnHomotopy (strictAugmentationComponentTransitionRealizeHom a φ)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictAugmentationComponentTransitionRealizeHom a φ)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictAugmentationComponentTransitionRealizeHom a φ)
+
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionRealizeHom
 
 /-- `f_φ ∘ r_n`. -/
 abbrev strictTransitionRealizeHom :
@@ -265,10 +291,13 @@ abbrev strictTransitionRealizeHom :
 
 /-- The pullback on homotopy categories along `strictTransitionRealizeHom φ` has a left derived
 functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictTransitionRealizeHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictTransitionRealizeHom :
     (pullbackOnHomotopy (strictTransitionRealizeHom (X := X) φ)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := (strictSituation X).componentRingedTopos (strictStructureSheaf X) m)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictTransitionRealizeHom (X := X) φ)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictTransitionRealizeHom (X := X) φ)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictTransitionRealizeHom
 
 /-- `r_m ∘ X(φ)`. -/
 abbrev strictRealizeTransitionHom :
@@ -281,10 +310,13 @@ abbrev strictRealizeTransitionHom :
 
 /-- The pullback on homotopy categories along `strictRealizeTransitionHom φ` has a left derived
 functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_strictRealizeTransitionHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_strictRealizeTransitionHom :
     (pullbackOnHomotopy (strictRealizeTransitionHom (X := X) φ)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := (strictSituation X).componentRingedTopos (strictStructureSheaf X) m)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (strictRealizeTransitionHom (X := X) φ)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (strictRealizeTransitionHom (X := X) φ)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictRealizeTransitionHom
 
 /-- `a_m ∘ X(φ)`. -/
 abbrev augmentationTransitionHom :
@@ -296,10 +328,13 @@ abbrev augmentationTransitionHom :
 
 /-- The pullback on homotopy categories along `augmentationTransitionHom a φ` has a left derived
 functor with respect to quasi-isomorphisms. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationTransitionHom :
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationTransitionHom :
     (pullbackOnHomotopy (augmentationTransitionHom a φ)).HasLeftDerivedFunctor
       (quasiIsoTarget (Y := spacesEtaleRingedTopos B S hS Z)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (augmentationTransitionHom a φ)
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
+    (augmentationTransitionHom a φ)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationTransitionHom
 
 /-- The square of the derived transition, read at an object: the composition isomorphisms and the
 derived pullback isomorphism of `strictComponentTransitionTwoIso`. -/
@@ -326,6 +361,20 @@ theorem strictComponentDerivedTransitionIso_hom_app_eq
   exact congrArg₂ (· ≫ ·) ((derivedPullback (strictComponentRingedToposHom X n)).map_id _) rfl
 
 end Transition
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_augmentationTransitionHom
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentHom
+
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionHom
+
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationComponentTransitionRealizeHom
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictRealizeTransitionHom
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_strictTransitionRealizeHom
 
 section Coherent
 

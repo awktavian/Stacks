@@ -63,7 +63,7 @@ def baseIdeal (p : U ⟶ Spec (CommRingCat.of A)) (I : Ideal A) : U.IdealSheafDa
 composite `A → Γ(Spec A, ⊤) → Γ(U, V)`. -/
 theorem baseIdeal_ideal (p : U ⟶ Spec (CommRingCat.of A)) (I : Ideal A) (V : U.affineOpens) :
     (baseIdeal p I).ideal V =
-      I.map ((p.appLE ⊤ V.1 le_top).hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom) := by
+      I.map ((p.appLE ⊤ V.val le_top).hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom) := by
   have htop : (Scheme.IdealSheafData.ofIdealTop
         (I.map (Scheme.ΓSpecIso (.of A)).inv.hom)).ideal
         ⟨⊤, isAffineOpen_top (Spec (CommRingCat.of A))⟩ =
@@ -84,7 +84,7 @@ theorem map_baseScalarMap (p : U ⟶ Spec (CommRingCat.of A)) {V : U.Opens} (a :
 opens in the `k`-th power of the ideal of `I 𝒪_U` there. -/
 theorem restrictMemIdealPow_baseScalarMap (p : U ⟶ Spec (CommRingCat.of A)) {I : Ideal A}
     (k : ℕ) {a : A} (ha : a ∈ I ^ k) (V : U.affineOpens) :
-    (U.presheaf.map (homOfLE (le_top (a := V.1))).op).hom (baseScalarMap p a) ∈
+    (U.presheaf.map (homOfLE (le_top (a := V.val))).op).hom (baseScalarMap p a) ∈
       (baseIdeal p I).ideal V ^ k := by
   rw [baseIdeal_ideal, ← Ideal.map_pow, map_baseScalarMap]
   exact Ideal.mem_map_of_mem _ ha
@@ -145,7 +145,7 @@ theorem stalk_baseIdeal (p : U ⟶ Spec (CommRingCat.of A)) (I : Ideal A) (x : U
   obtain ⟨V, hxV, -⟩ := exists_affineOpen_mem_le x ⊤ trivial
   rw [IdealSheafData.stalk_eq_map_germ _ _ V hxV, baseIdeal_ideal, Ideal.map_map]
   refine congrArg (Ideal.map · I) (RingHom.ext fun a => ?_)
-  let := sectionsAlgebra p V.1
+  let := sectionsAlgebra p V.val
   exact germ_algebraMap p hxV a
 
 /-- The `n`-th power of the stalk of `I 𝒪_U` is the image of `Iⁿ`. -/
@@ -161,14 +161,15 @@ theorem stalk_baseIdeal_pow (p : U ⟶ Spec (CommRingCat.of A)) (I : Ideal A) (n
 `A`-algebra. -/
 theorem flat_sections_of_flat (p : U ⟶ Spec (CommRingCat.of A)) [AlgebraicGeometry.Flat p]
     (V : U.affineOpens) :
-    letI := sectionsAlgebra p V.1
-    Module.Flat A Γ(U, V.1) := by
-  let := sectionsAlgebra p V.1
-  have hflat : (p.appLE ⊤ V.1 le_top).hom.Flat :=
-    AlgebraicGeometry.Flat.flat_appLE p (isAffineOpen_top (Spec (CommRingCat.of A))) V.2 le_top
-  have halg : (RingHom.Flat (algebraMap A Γ(U, V.1))) := by
-    have hcomp : (algebraMap A Γ(U, V.1)) =
-        (p.appLE ⊤ V.1 le_top).hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom := rfl
+    letI := sectionsAlgebra p V.val
+    Module.Flat A Γ(U, V.val) := by
+  let := sectionsAlgebra p V.val
+  have hflat : (p.appLE ⊤ V.val le_top).hom.Flat :=
+    AlgebraicGeometry.Flat.flat_appLE p (isAffineOpen_top (Spec (CommRingCat.of A)))
+        V.property le_top
+  have halg : (RingHom.Flat (algebraMap A Γ(U, V.val))) := by
+    have hcomp : (algebraMap A Γ(U, V.val)) =
+        (p.appLE ⊤ V.val le_top).hom.comp (Scheme.ΓSpecIso (.of A)).inv.hom := rfl
     rw [hcomp]
     exact RingHom.Flat.comp
       (RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso _)) hflat
@@ -180,18 +181,18 @@ theorem flat_stalk_of_flat (p : U ⟶ Spec (CommRingCat.of A)) [AlgebraicGeometr
     Module.Flat A (U.presheaf.stalk x) := by
   let := stalkAlgebra p x
   obtain ⟨V, hxV, -⟩ := exists_affineOpen_mem_le x ⊤ trivial
-  let := sectionsAlgebra p V.1
+  let := sectionsAlgebra p V.val
   have hVflat := flat_sections_of_flat p V
-  let : Algebra Γ(U, V.1) (U.presheaf.stalk x) :=
-    (U.presheaf.germ V.1 x hxV).hom.toAlgebra
-  have : IsScalarTower A Γ(U, V.1) (U.presheaf.stalk x) :=
+  let : Algebra Γ(U, V.val) (U.presheaf.stalk x) :=
+    (U.presheaf.germ V.val x hxV).hom.toAlgebra
+  have : IsScalarTower A Γ(U, V.val) (U.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_eq fun a => (germ_algebraMap p hxV a).symm
-  have : IsLocalization (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl
+  have : IsLocalization (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl
       (U.presheaf.stalk x) :=
-    V.2.isLocalization_stalk ⟨x, hxV⟩
-  have : Module.Flat Γ(U, V.1) (U.presheaf.stalk x) :=
-    IsLocalization.flat (U.presheaf.stalk x) (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl
-  exact Module.Flat.trans A Γ(U, V.1) (U.presheaf.stalk x)
+    V.property.isLocalization_stalk ⟨x, hxV⟩
+  have : Module.Flat Γ(U, V.val) (U.presheaf.stalk x) :=
+    IsLocalization.flat (U.presheaf.stalk x) (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal.primeCompl
+  exact Module.Flat.trans A Γ(U, V.val) (U.presheaf.stalk x)
 
 end Stacks.BaseAdicFiltration
 

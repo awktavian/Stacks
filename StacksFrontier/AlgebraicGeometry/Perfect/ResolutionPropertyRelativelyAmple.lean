@@ -382,7 +382,7 @@ quasi-separated base along a quasi-compact morphism is compact. -/
 private theorem isCompact_inter_preimage (f : X ⟶ Y) [QuasiSeparatedSpace Y] [QuasiCompact f]
     (A : X.affineOpens) (V : Y.Opens) (hV : IsCompact (V : Set Y)) :
     IsCompact (((A : X.Opens) : Set X) ∩ ((f ⁻¹ᵁ V : X.Opens) : Set X)) := by
-  have hA := A.2
+  have hA := A.property
   have hcs : CompactSpace (A : X.Opens).toScheme := inferInstance
   have h1 : IsCompact (((A : X.Opens).ι ≫ f).base ⁻¹' (V : Set Y)) :=
     QuasiCompact.isCompact_preimage (f := (A : X.Opens).ι ≫ f) _ V.isOpen hV
@@ -396,7 +396,7 @@ private theorem isCompact_inter_preimage (f : X ⟶ Y) [QuasiSeparatedSpace Y] [
     ext w
     simp only [Set.mem_preimage, Set.mem_inter_iff, Scheme.Hom.comp_base, TopCat.comp_app,
       SetLike.mem_coe, TopologicalSpace.Opens.map_coe, and_iff_right_iff_imp]
-    exact fun _ => w.2
+    exact fun _ => w.property
   have h2 := ((A : X.Opens).ι.isOpenEmbedding.isEmbedding.isCompact_iff
     (s := (A : X.Opens).ι.base ⁻¹'
       (((A : X.Opens) : Set X) ∩ ((f ⁻¹ᵁ V : X.Opens) : Set X)))).mp (by rw [hpre]; exact h1)
@@ -420,7 +420,7 @@ private theorem quasiSeparatedSpace_of_forall_preimage (f : X ⟶ Y) [CompactSpa
     constructor
     · rintro ⟨hzA, hzB⟩
       obtain ⟨V, hV⟩ := ht.exists_mem (f.base z)
-      exact ⟨V.1, V.2, ⟨hzA, hV⟩, ⟨hzB, hV⟩⟩
+      exact ⟨V.val, V.property, ⟨hzA, hV⟩, ⟨hzB, hV⟩⟩
     · rintro ⟨V, -, ⟨hzA, -⟩, ⟨hzB, -⟩⟩
       exact ⟨hzA, hzB⟩
   rw [hcov]
@@ -428,9 +428,9 @@ private theorem quasiSeparatedSpace_of_forall_preimage (f : X ⟶ Y) [CompactSpa
   refine (isQuasiSeparated_iff_quasiSeparatedSpace _
     (f ⁻¹ᵁ (V : Y.Opens) : X.Opens).isOpen).mpr (h V) _ _ Set.inter_subset_right
     ((A : X.Opens).isOpen.inter (f ⁻¹ᵁ (V : Y.Opens) : X.Opens).isOpen)
-    (isCompact_inter_preimage f A _ V.2.isCompact) Set.inter_subset_right
+    (isCompact_inter_preimage f A _ V.property.isCompact) Set.inter_subset_right
     ((B : X.Opens).isOpen.inter (f ⁻¹ᵁ (V : Y.Opens) : X.Opens).isOpen)
-    (isCompact_inter_preimage f B _ V.2.isCompact)
+    (isCompact_inter_preimage f B _ V.property.isCompact)
 
 /-- A morphism of schemes carrying a relatively ample invertible module onto a quasi-compact,
 quasi-separated scheme is quasi-separated. -/
@@ -440,7 +440,7 @@ private theorem quasiSeparated_of_isRelativelyAmple (f : X ⟶ Y) [CompactSpace 
   haveI : QuasiCompact f := Stacks.RelativeAmple.IsRelativelyAmple.quasiCompact f L hL
   haveI := quasiSeparatedSpace_of_forall_preimage f fun V =>
     (Stacks.AmpleLocalGeneration.quasiSeparatedSpace_and_isEventuallyGloballyGenerated_of_isAmple
-      _ (Stacks.RelativeAmple.IsRelativelyAmple.isAmple_preimage f L hL V.1 V.2)).1
+      _ (Stacks.RelativeAmple.IsRelativelyAmple.isAmple_preimage f L hL V.val V.property)).1
   QuasiSeparated.of_quasiSeparatedSpace f
 
 /-- **Stacks Tag 0FDD.** If `f : X ⟶ Y` is a morphism of schemes, `Y` is quasi-compact,
@@ -457,8 +457,8 @@ theorem hasResolutionProperty_of_isRelativelyAmple {X Y : Scheme.{u}} (f : X ⟶
   intro F _ _
   obtain ⟨t, ht⟩ := Y.isBasis_affineOpens.isOpenCover.exists_finite_of_compactSpace
   set J := {i : Y.affineOpens // i ∈ t}
-  set V : J → Y.affineOpens := fun i => i.1
-  choose n₀ hn₀ using fun j : J => exists_generatingSections f L hL F (V j).1 (V j).2
+  set V : J → Y.affineOpens := fun i => i.val
+  choose n₀ hn₀ using fun j : J => exists_generatingSections f L hL F (V j).val (V j).property
   obtain ⟨m, hm⟩ := Finite.exists_le n₀
   set k : ℕ := (max m 0).toNat
   have hkz : ((k : ℤ)) = max m 0 := Int.toNat_of_nonneg (le_max_right m 0)
@@ -471,7 +471,7 @@ theorem hasResolutionProperty_of_isRelativelyAmple {X Y : Scheme.{u}} (f : X ⟶
     Stacks.Tag07RMSectionLift.exists_hom_forall_mem_range_pushforward f
       (F ⊗ tensorPowModule X L (k : ℤ)) (fun p : (j : J) × (σ j).I => V p.1)
       (fun p => (F ⊗ tensorPowModule X L (k : ℤ)).presheaf.map
-        (eqToHom (Scheme.Opens.ι_image_top (f ⁻¹ᵁ (V p.1).1)).symm).op
+        (eqToHom (Scheme.Opens.ι_image_top (f ⁻¹ᵁ (V p.1).val)).symm).op
         (((σ p.1).s p.2).eval (Opposite.op ⊤)))
   have := hEqc
   have := hEft
@@ -481,12 +481,12 @@ theorem hasResolutionProperty_of_isRelativelyAmple {X Y : Scheme.{u}} (f : X ⟶
       (F ⊗ tensorPowModule X L (k : ℤ))).symm (q ≫ e)) := by
     refine epi_of_forall_open_generators _ fun x => ?_
     obtain ⟨j, hj⟩ := ht.exists_mem (f.base x)
-    refine ⟨f ⁻¹ᵁ (V j).1, hj, σ j, fun i => ?_⟩
+    refine ⟨f ⁻¹ᵁ (V j).val, hj, σ j, fun i => ?_⟩
     obtain ⟨a, ha⟩ := hrange ⟨j, i⟩
-    have hmem := mem_range_stalk_pushforward f q e (V j).1 a x hj
+    have hmem := mem_range_stalk_pushforward f q e (V j).val a x hj
     rw [ha] at hmem
     exact TopCat.Presheaf.germ_res_apply (F ⊗ tensorPowModule X L (k : ℤ)).presheaf
-      (eqToHom (Scheme.Opens.ι_image_top (f ⁻¹ᵁ (V j).1)).symm) x hj
+      (eqToHom (Scheme.Opens.ι_image_top (f ⁻¹ᵁ (V j).val)).symm) x hj
       (((σ j).s i).eval (Opposite.op ⊤)) ▸ hmem
   exact ⟨(Scheme.Modules.pullback f).obj E' ⊗ tensorPowModule X L (-(k : ℤ)),
     isFiniteLocallyFree_pullbackTensor f E' hE'flf L (-(k : ℤ)),

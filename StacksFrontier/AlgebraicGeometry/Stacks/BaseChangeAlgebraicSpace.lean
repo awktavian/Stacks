@@ -46,33 +46,34 @@ theorem exists_algebraicSpace_over_baseChange
       (BigFppfOver B S hS)} (f : 𝒳 ⟶ 𝒴)
     (hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom) :
-    ∃ (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
-      (Fy : SpacesOverSmallerBase B U.left.1 S U.left.2 hS U.hom),
+    ∃ (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+      (Fy : SpacesOverSmallerBase B U.left.obj S U.left.property hS U.hom),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) ∧
-      Fy = (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩ ∧
-      ∃ (ι : Fy.1.left ≅ (OverShriek.relocalizePresheafFunctor U.hom).obj F),
-        ∀ (W : BigFppfOver B S hS) (s : Fy.1.left.obj (op W)),
-          (Fy.1.hom.app (op W) s).left = (ι.hom.app (op W) s).1.1 := by
+      Fy = (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩ ∧
+      ∃ (ι : Fy.obj.left ≅ (OverShriek.relocalizePresheafFunctor U.hom).obj F),
+        ∀ (W : BigFppfOver B S hS) (s : Fy.obj.left.obj (op W)),
+          (Fy.obj.hom.app (op W) s).left = (ι.hom.app (op W) s).val.1 := by
   obtain ⟨F, hF, hEquiv⟩ := hf U y hy
-  let X : AlgebraicSpaces B U.left.1 U.left.2 := ⟨F, hF⟩
-  let Fy : SpacesOverSmallerBase B U.left.1 S U.left.2 hS U.hom :=
-    (spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj X
+  let X : AlgebraicSpaces B U.left.obj U.left.property := ⟨F, hF⟩
+  let Fy : SpacesOverSmallerBase B U.left.obj S U.left.property hS U.hom :=
+    (spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj X
   refine ⟨F, hF, Fy, hEquiv, rfl,
-    (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app X, fun W s => ?_⟩
-  let ι := (spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom).app X
+    (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app X,
+        fun W s => ?_⟩
+  let ι := (spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom).app X
   let t := ι.hom.app (op W) s
   have hback : (ι.inv.app (op W)) t = s :=
     congrArg (fun g => g s) (ι.hom_inv_id_app (op W))
-  have hcompat : (Fy.1.hom.app (op W)) ((ι.inv.app (op W)) t) =
-      Over.homMk t.1.1 t.2 :=
+  have hcompat : (Fy.obj.hom.app (op W)) ((ι.inv.app (op W)) t) =
+      Over.homMk t.val.1 t.property :=
     spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      B U.left.1 S U.left.2 hS U.hom X (op W) t
+      B U.left.obj S U.left.property hS U.hom X (op W) t
   rw [hback] at hcompat
   simpa [Fy, t, ι] using congrArg (fun z => z.left) hcompat
 

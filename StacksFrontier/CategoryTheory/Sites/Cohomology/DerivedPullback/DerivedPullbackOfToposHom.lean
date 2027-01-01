@@ -22,7 +22,7 @@ part (2) — a morphism of the underlying *topoi* together with the structure ma
 between the underlying sites is asked for.
 
 Both generalizations are needed by the small étale ringed topos of an algebraic space.  That
-ringed topos is `AlgebraicGeometry.RingedTopos.{u, u + 1, u}`: its objects (the étale scheme
+ringed topos is `AlgebraicGeometry.RingedSite.{u + 1, u, u}`: its objects (the étale scheme
 charts) live in `Type (u + 1)`, while its morphisms and the sections of its structure sheaf live
 in `Type u`.  And a morphism of algebraic spaces induces no functor between the small étale
 sites — the base change of an étale *scheme* chart along a non-representable morphism is an
@@ -57,13 +57,13 @@ not an `AlgebraicGeometry.RingedToposSiteHom`.
 *Where the universe collapse of the existing construction comes from, and why it is not needed.*
 `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.derivedPullback`
 (`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/AdjunctionForRingedTopoi.lean`)
-is stated at `AlgebraicGeometry.RingedTopos.{w, w, w}` for an
+is stated at `AlgebraicGeometry.RingedSite.{w, w, w}` for an
 `AlgebraicGeometry.RingedToposSiteHom`.  Three separate things pin it there, and only the first
 is about the derived pullback itself.
 
 1. Its degreewise pullback is `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos`, which
    `StacksFrontier/CategoryTheory/Sites/Modules/RingedToposHom.lean` declares inside a section whose
-   `variable` line reads `{X Y : RingedTopos.{w, w, w}}`.  The reason is that it is Mathlib's
+   `variable` line reads `{X Y : RingedSite.{w, w, w}}`.  The reason is that it is Mathlib's
    `SheafOfModules.pullback`, whose existence hypothesis
    `(SheafOfModules.pushforward φ).IsRightAdjoint` Mathlib discharges only for two sites that are
    `CategoryTheory.SmallCategory` in the universe of the rings.  That is pure convenience twice
@@ -123,7 +123,7 @@ open AlgebraicGeometry AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -206,7 +206,7 @@ degreewise pullback followed by localization.
 
 The two ringed topoi have all six of their universes free, and the geometric datum is the
 two-field morphism of ringed topoi of Stacks 01D3, part (2); in particular this applies to the
-small étale ringed topos `AlgebraicGeometry.RingedTopos.{u, u + 1, u}` of an algebraic space,
+small étale ringed topos `AlgebraicGeometry.RingedSite.{u + 1, u, u}` of an algebraic space,
 which `Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.derivedPullback` does not.
 
 The instance argument is `Prop`-valued and is supplied by

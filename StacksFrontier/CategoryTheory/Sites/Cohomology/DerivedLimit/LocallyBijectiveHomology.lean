@@ -86,7 +86,7 @@ The cofinal systems are those of Stacks 0D6R, used in the proof of Stacks 0D6T. 
 lemma CofinalCoveringSystem.exists_cov_arrows_mem
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {V : C}
     (Cov : Stacks.Cohomology.CofinalCoveringSystem J V) (R : Sieve V) (hR : R ∈ J V) :
-    ∃ 𝒰, Cov.cov 𝒰 ∧ ∀ i, R (𝒰.f i) := by
+    ∃ 𝒰 ∈ Cov.cov, ∀ i, R (𝒰.f i) := by
   have h : R.arrows.preZeroHypercover.sieve₀ = R := by
     change Sieve.generate R.arrows.preZeroHypercover.presieve₀ = R
     simp
@@ -167,7 +167,7 @@ theorem isIso_presheaf_homologyMap_app_of_evaluation
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     {M N : CochainComplex (SheafOfModules.{wModule} R) ℤ} (f : M ⟶ N) (j : ℤ) (U : Cᵒᵖ)
     (hf : IsIso ((HomologicalComplex.homologyFunctor _ (.up ℤ) j).map
-      (((SheafOfModules.evaluation R U).mapHomologicalComplex (.up ℤ)).map f))) :
+      (((SheafOfModules.evaluation.{wModule} R U).mapHomologicalComplex (.up ℤ)).map f))) :
     IsIso ((((SheafOfModules.forget R).mapHomologicalComplex (.up ℤ) ⋙
       HomologicalComplex.homologyFunctor _ (.up ℤ) j ⋙
       PresheafOfModules.toPresheaf R.obj).map f).app U) := by
@@ -183,7 +183,7 @@ distinguished covering whose members lie in `R`. -/
 private theorem mem_of_forall_cov_arrows_mem
     {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {V : C}
     (Cov : Stacks.Cohomology.CofinalCoveringSystem J V) {R : Sieve V} (hR : R ∈ J V)
-    (S : Sieve V) (h : ∀ 𝒰, Cov.cov 𝒰 → (∀ i, R (𝒰.f i)) → ∀ i, S (𝒰.f i)) : S ∈ J V := by
+    (S : Sieve V) (h : ∀ 𝒰 ∈ Cov.cov, (∀ i, R (𝒰.f i)) → ∀ i, S (𝒰.f i)) : S ∈ J V := by
   obtain ⟨𝒰, h𝒰, he⟩ := CofinalCoveringSystem.exists_cov_arrows_mem Cov R hR
   apply J.superset_covering _ (Cov.isCover 𝒰 h𝒰)
   rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
@@ -207,12 +207,12 @@ theorem w_of_cofinal_local_isomorphisms
     [J.WEqualsLocallyBijective AddCommGrpCat.{wModule}]
     (B : Set C)
     (hB : ∀ U, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
-    (Cov : ∀ V, B V → Stacks.Cohomology.CofinalCoveringSystem J V)
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
+    (Cov : ∀ V, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem J V)
     {P Q : Cᵒᵖ ⥤ AddCommGrpCat.{wModule}} (φ : P ⟶ Q)
-    (hφ : ∀ V (hV : B V), ∃ (R : Cᵒᵖ ⥤ AddCommGrpCat.{wModule})
+    (hφ : ∀ V (hV : V ∈ B), ∃ (R : Cᵒᵖ ⥤ AddCommGrpCat.{wModule})
       (ψ : P ⟶ R) (τ : R ⟶ Q), ψ ≫ τ = φ ∧ J.W τ ∧
-      ∀ 𝒰, (Cov V hV).cov 𝒰 → ∀ i, IsIso (ψ.app (.op (𝒰.X i)))) : J.W φ := by
+      ∀ 𝒰 ∈ (Cov V hV).cov, ∀ i, IsIso (ψ.app (.op (𝒰.X i)))) : J.W φ := by
   apply (J.W_iff_isLocallyBijective φ).2
   constructor
   · constructor

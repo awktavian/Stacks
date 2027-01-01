@@ -44,7 +44,7 @@ variable {X : TopCat.{u}} (O : Sheaf (Opens.grothendieckTopology X) CommRingCat.
 complex. -/
 def truncLEPlus (p : ℤ) : CochainComplex.Plus (SheafOfModules.{u} (ringSheaf O)) :=
   ⟨K.obj.stupidTrunc (embeddingUpIntLE p), by
-    obtain ⟨n, hn⟩ := K.2
+    obtain ⟨n, hn⟩ := K.property
     refine ⟨n, (CochainComplex.isStrictlyGE_iff _ n).2 fun j hj => ?_⟩
     by_cases hjp : j ≤ p
     · exact (CochainComplex.isZero_of_isStrictlyGE K.obj n j hj).of_iso

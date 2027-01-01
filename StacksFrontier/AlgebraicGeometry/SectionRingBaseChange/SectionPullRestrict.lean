@@ -69,7 +69,7 @@ variable {X₁ X₂ : Scheme.{u}} (q : X₁ ⟶ X₂) (L₂ : X₂.Modules)
 include h in
 /-- The whole of `V₁` lies in the preimage of `V₂` under `V₁ ⟶ X₁ ⟶ X₂`. -/
 theorem top_le_preimage_comp : (⊤ : V₁.toScheme.Opens) ≤ (V₁.ι ≫ q) ⁻¹ᵁ V₂ :=
-  fun x _ => h x.2
+  fun x _ => h x.property
 
 /-- The isomorphism `(ℒ₁|_{V₁})^{⊗ n} ≅ (V₁ ⟶ X₂)^*(ℒ₂^{⊗ n})` composed of the comparisons of
 tensor powers with inverse images of [Stacks, Tag 01CU] and of `ε^{⊗ n}`. -/

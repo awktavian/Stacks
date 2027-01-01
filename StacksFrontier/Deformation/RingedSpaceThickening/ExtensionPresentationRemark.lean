@@ -42,8 +42,6 @@ open Stacks.Sites.FreeAlgebra (underlyingPresheaf)
 
 universe u
 
-attribute [local instance 5000] _root_.SheafOfModules.instAbelian
-
 namespace AlgebraicGeometry.RingedSpaceThickening.AlgebraSquareZeroExtension
 
 variable {X S : RingedSpace.{u, u}} {f : X ⟶ S}

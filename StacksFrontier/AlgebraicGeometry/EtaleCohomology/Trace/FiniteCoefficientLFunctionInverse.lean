@@ -49,7 +49,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (Λ : Type r) [CommRing Λ]
 every degree inverts the L-function.** -/
 theorem mul_lFunctionOfFiniteProjectiveStalks_eq_one [QuasiCompact f] (c : PowerSeries Λ)
     (hc : ∀ N : ℕ, ∃ t : Finset (closedPoints X.obj),
-      (∀ x : closedPoints X.obj, residueDegree f x.1 ≤ N → x ∈ t) ∧
+      (∀ x : closedPoints X.obj, residueDegree f x.val ≤ N → x ∈ t) ∧
       ∀ j ≤ N, PowerSeries.coeff j c = PowerSeries.coeff j
         (∏ x ∈ t, finiteProjectiveLocalCharSeries B X Λ F f hfin hproj x)) :
     c * lFunctionOfFiniteProjectiveStalks B X Λ F f hfin hproj = 1 := by
@@ -75,7 +75,7 @@ every degree inverts the L-function of a constructible flat sheaf.** -/
 theorem mul_constructibleFlatLFunction_eq_one [QuasiCompact f]
     (hF : IsConstructibleFlatModuleSheaf B X Λ F) (c : PowerSeries Λ)
     (hc : ∀ N : ℕ, ∃ t : Finset (closedPoints X.obj),
-      (∀ x : closedPoints X.obj, residueDegree f x.1 ≤ N → x ∈ t) ∧
+      (∀ x : closedPoints X.obj, residueDegree f x.val ≤ N → x ∈ t) ∧
       ∀ j ≤ N, PowerSeries.coeff j c = PowerSeries.coeff j
         (∏ x ∈ t, finiteProjectiveLocalCharSeries B X Λ F f
           (finite_etaleModuleStalk_of_isConstructibleFlatModuleSheaf B X Λ F hF)

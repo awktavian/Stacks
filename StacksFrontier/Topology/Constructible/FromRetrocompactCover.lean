@@ -86,7 +86,7 @@ theorem main_theorem053W
     (hVcover : ⋃ j, V j = Set.univ)
     (E : Set X) :
     IsConstructibleIn E ↔ ∀ j, IsConstructibleInSubspace E (V j) := by
-  refine ⟨fun hE j => IsConstructible.preimage continuous_subtype_val
+  refine ⟨fun hE j => IsConstructible.preimage continuous_subtypeVal
     (fun _ _ hs => hs.preimage_of_isOpenEmbedding (hVopen j).isOpenEmbedding_subtypeVal) hE,
     fun h => ?_⟩
   -- Reverse: write `E = ⋃ j, E ∩ V j` and push each piece forward.

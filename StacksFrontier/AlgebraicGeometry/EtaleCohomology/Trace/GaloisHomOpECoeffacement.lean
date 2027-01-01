@@ -51,7 +51,7 @@ local instance (priority := 3000) etaleModules_hasSheafify_galoisHomOpECoeffacem
     [Ring Λ] (Y : Scheme.{u}) : HasSheafify Y.smallEtaleTopology (ModuleCat.{u + 1} Λ) :=
   etaleModules_hasSheafify.{u, 0} Λ Y
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]
@@ -73,24 +73,24 @@ private theorem map_eq_zero_of_iso_of_map_eq_zero {C D : Type*} [Category C] [Ca
 /-- **Coeffacements of `M ↦ Hᵐ(Γ^Gal(X̄, ℋom^•_ℤ(I_M, K)))` for `m ≥ 1`**, given the
 naturality in `M` of `E ≅ RΓ^Gal(X, ℋom_ℤ(ℱ_M, ℱ_μ))` and the elementwise effaceability of
 `P ↦ H^*(X_k̄, ℱ_P)` over `Λᵐᵒᵖ`, for `n = #Λ` invertible in `k`. -/
-theorem galoisHomOpE_coeffacement [ConnectedSpace X.1] (hn : Nat.card Λ = n)
+theorem galoisHomOpE_coeffacement [ConnectedSpace X.obj] (hn : Nat.card Λ = n)
     (hΛ : IsUnit ((Nat.card Λ : ℕ) : k))
     (hEff : (geometricRepresentationCohomology.{u, 0} B X
         (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λᵐᵒᵖ f kbar).ElementwiseEffaceable)
     [K₀.cocomplex.IsStrictlyGE 0]
-    (hG' : ∀ M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    (hG' : ∀ M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom)),
-      IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.1.smallEtaleTopology
-        (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.1).obj
+      IsFinitePresentationLocallyConstantModuleSheaf.{u + 1, u, 0, 0} X.obj.smallEtaleTopology
+        (ZMod n) ((etaleModuleRestrictScalars (algebraMap (ZMod n) Λ) X.obj).obj
             ((representationSheaf B X
             (y.map (fieldBaseChangeObjProj B X f kbar
             (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λ).obj M)))
     (hω : letI := connectedSpace_of_isCurve B X f
-      Stacks.ModuleInternalHom.IsLocallyConstantInjective X.1.smallEtaleTopology (ZMod n)
+      Stacks.ModuleInternalHom.IsLocallyConstantInjective X.obj.smallEtaleTopology (ZMod n)
         ((representationSheaf B X _ (ZMod n)).obj (cyclotomicContinuousModule B X f kbar y n)))
-    (hnat : ∀ (M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    (hnat : ∀ (M N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) (π : N ⟶ M)
         (IM : CochainComplex.InjectiveResolution
@@ -125,13 +125,13 @@ theorem galoisHomOpE_coeffacement [ConnectedSpace X.1] (hn : Nat.card Λ = n)
               (contains_fieldBaseChange_of_isCurve B X f kbar)).hom) Λ n
               (cyclotomicContinuousModule B X f kbar y n)).map π.op))
     (m : ℕ) (hm : 1 ≤ m) (N : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-        (EtaleFundamentalGroup X.1
+        (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) :
-    ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+    ∃ (N' : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f kbar
         (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) (π' : N' ⟶ N), Epi π' ∧
-      ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      ∀ (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
           (y.map (fieldBaseChangeObjProj B X f kbar
           (contains_fieldBaseChange_of_isCurve B X f kbar)).hom))) (π : N ⟶ M)
           (IM : CochainComplex.InjectiveResolution

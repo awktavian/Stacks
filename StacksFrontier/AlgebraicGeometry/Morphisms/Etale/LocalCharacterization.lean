@@ -60,14 +60,14 @@ coverings of the target and of the preimages of their members, or on affine such
 theorem etale_tfae (f : X ⟶ S) :
     List.TFAE [
       Etale f,
-      ∀ (U : X.affineOpens) (V : S.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (U : X.affineOpens) (V : S.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.Etale,
       ∃ (J : Type u) (V : J → S.Opens) (I : J → Type u) (U : ∀ j, I j → X.Opens),
         ⨆ j, V j = ⊤ ∧ (∀ j, ⨆ i, U j i = f ⁻¹ᵁ V j) ∧
           ∀ j i, ∃ e : U j i ≤ f ⁻¹ᵁ V j, Etale (f.resLE (V j) (U j i) e),
       ∃ (J : Type u) (V : J → S.affineOpens) (I : J → Type u) (U : ∀ j, I j → X.affineOpens),
-        ⨆ j, (V j).1 = ⊤ ∧ (∀ j, ⨆ i, (U j i).1 = f ⁻¹ᵁ (V j).1) ∧
-          ∀ j i, ∃ e : (U j i).1 ≤ f ⁻¹ᵁ (V j).1, (f.appLE (V j) (U j i) e).hom.Etale] := by
+        ⨆ j, (V j).val = ⊤ ∧ (∀ j, ⨆ i, (U j i).val = f ⁻¹ᵁ (V j).val) ∧
+          ∀ j i, ∃ e : (U j i).val ≤ f ⁻¹ᵁ (V j).val, (f.appLE (V j) (U j i) e).hom.Etale] := by
   have : IsZariskiLocalAtSource @Etale.{u} :=
     HasRingHomProperty.instIsZariskiLocalAtSource (Q := RingHom.Etale)
   have : IsZariskiLocalAtTarget @Etale.{u} :=
@@ -77,9 +77,10 @@ theorem etale_tfae (f : X ⟶ S) :
   tfae_have 1 → 2 := fun hf U V e ↦ HasRingHomProperty.appLE @Etale f hf V U e
   tfae_have 2 → 4 := by
     intro h
-    refine ⟨S.affineOpens, id, fun V ↦ {U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ V.1},
-      fun _ U ↦ U.1, iSup_affineOpens_eq_top S, fun V ↦ ?_, fun V U ↦ ⟨U.2, h U.1 V U.2⟩⟩
-    refine le_antisymm (iSup_le fun U ↦ U.2) fun x hx ↦ ?_
+    refine ⟨S.affineOpens, id, fun V ↦ {U : X.affineOpens // U.val ≤ f ⁻¹ᵁ V.val},
+      fun _ U ↦ U.val, iSup_affineOpens_eq_top S, fun V ↦ ?_,
+          fun V U ↦ ⟨U.property, h U.val V U.property⟩⟩
+    refine le_antisymm (iSup_le fun U ↦ U.property) fun x hx ↦ ?_
     obtain ⟨U, hU, hxU, hUV⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
     exact Opens.mem_iSup.mpr ⟨⟨⟨U, hU⟩, hUV⟩, hxU⟩
   tfae_have 4 → 1 := by
@@ -88,9 +89,9 @@ theorem etale_tfae (f : X ⟶ S) :
       (RingHom.Etale.stableUnderComposition.stableUnderCompositionWithLocalizationAway
         (RingHom.Etale.propertyIsLocal.HoldsForLocalizationAway
           RingHom.Etale.containsIdentities)).1).mpr fun x ↦ ?_
-    obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (show f x ∈ ⨆ j, (V j).1 by rw [hV]; trivial)
+    obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (show f x ∈ ⨆ j, (V j).val by rw [hV]; trivial)
     obtain ⟨i, hi⟩ := Opens.mem_iSup.mp
-      (show x ∈ ⨆ i, (U j i).1 by rw [hU j]; exact hj)
+      (show x ∈ ⨆ i, (U j i).val by rw [hU j]; exact hj)
     obtain ⟨e, he⟩ := H j i
     exact ⟨V j, U j i, hi, e, he⟩
   tfae_have 1 → 3 := fun hf ↦ ⟨PUnit, fun _ ↦ ⊤, fun _ ↦ PUnit, fun _ _ ↦ f ⁻¹ᵁ ⊤,
@@ -110,14 +111,14 @@ restrictions to open subschemes. -/
 theorem etale_tfae_and_resLE (f : X ⟶ S) :
     List.TFAE [
       Etale f,
-      ∀ (U : X.affineOpens) (V : S.affineOpens) (e : U.1 ≤ f ⁻¹ᵁ V.1),
+      ∀ (U : X.affineOpens) (V : S.affineOpens) (e : U.val ≤ f ⁻¹ᵁ V.val),
         (f.appLE V U e).hom.Etale,
       ∃ (J : Type u) (V : J → S.Opens) (I : J → Type u) (U : ∀ j, I j → X.Opens),
         ⨆ j, V j = ⊤ ∧ (∀ j, ⨆ i, U j i = f ⁻¹ᵁ V j) ∧
           ∀ j i, ∃ e : U j i ≤ f ⁻¹ᵁ V j, Etale (f.resLE (V j) (U j i) e),
       ∃ (J : Type u) (V : J → S.affineOpens) (I : J → Type u) (U : ∀ j, I j → X.affineOpens),
-        ⨆ j, (V j).1 = ⊤ ∧ (∀ j, ⨆ i, (U j i).1 = f ⁻¹ᵁ (V j).1) ∧
-          ∀ j i, ∃ e : (U j i).1 ≤ f ⁻¹ᵁ (V j).1, (f.appLE (V j) (U j i) e).hom.Etale] ∧
+        ⨆ j, (V j).val = ⊤ ∧ (∀ j, ⨆ i, (U j i).val = f ⁻¹ᵁ (V j).val) ∧
+          ∀ j i, ∃ e : (U j i).val ≤ f ⁻¹ᵁ (V j).val, (f.appLE (V j) (U j i) e).hom.Etale] ∧
     (Etale f → ∀ (U : X.Opens) (V : S.Opens) (e : U ≤ f ⁻¹ᵁ V), Etale (f.resLE V U e)) :=
   ⟨etale_tfae f, fun hf U V e ↦ etale_resLE hf U V e⟩
 

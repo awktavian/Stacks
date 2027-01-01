@@ -91,9 +91,7 @@ theorem exists_realization_closedFibre_hom
     (hξ : ξ = (Deformation.Artin.approximationFunctor D.B D.S D.hS D.𝒳.val.val.p
       D.𝒳.val.property).obj xR)
     (Λ : Type u) [CommRing Λ] [Algebra Λ ξ.base.R] (iΛ : Spec (.of Λ) ⟶ D.S)
-    (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS)
-    (hversal : Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p
-      D.𝒳.val.property ξ Λ iΛ hΛ) :
+    (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS) :
     ∃ (hA : D.B.Contains (Spec (.of (ξ.predeformationFormalObject Λ iΛ hΛ).base)))
       (y : D.𝒳.val.val.obj)
       (hy : D.𝒳.val.val.p.obj y = Deformation.Artin.baseOver D.B D.S D.hS
@@ -104,7 +102,7 @@ theorem exists_realization_closedFibre_hom
         (ξ.level 0) (ξ.basePoint Λ iΛ hΛ)
         (locallyOfFiniteType_and_quasiCompact_residueField_formalBase D ξ Λ iΛ hΛ)
         (ξ.predeformationFormalObject Λ iΛ hΛ)).Realization hA y hy) ∧
-      ∃ m : y ⟶ xR.obj.1, Flat (D.B.inclusion.map (D.𝒳.val.val.p.map m).left) := by
+      ∃ m : y ⟶ xR.obj.obj, Flat (D.B.inclusion.map (D.𝒳.val.val.p.map m).left) := by
   classical
   let hp := D.𝒳.val.property
   let G := Deformation.Artin.approximationFunctor D.B D.S D.hS D.𝒳.val.val.p hp
@@ -118,9 +116,9 @@ theorem exists_realization_closedFibre_hom
   have heff : Deformation.Artin.FormalObject.IsEffective D.B D.S D.hS D.𝒳.val.val.p hp ζ :=
     ⟨xR, ⟨eqToIso hξ.symm ≪≫ J.symm⟩⟩
   obtain ⟨-, hbase, -⟩ := (Deformation.Artin.approximationFunctorData D.B D.S D.hS
-    D.𝒳.val.val.p hp).2
+    D.𝒳.val.val.p hp).property
   have hA : D.B.Contains (Spec (.of ζ.base.R)) := by
-    show D.B.Contains (Spec (.of ξ.base.R))
+    change D.B.Contains (Spec (.of ξ.base.R))
     rw [hξ, hbase xR]
     exact Deformation.Artin.chosenContains D.B D.S D.hS D.𝒳.val.val.p xR.obj
   obtain ⟨y, hy, ⟨Ry⟩⟩ := Deformation.Artin.FormalObject.exists_realization_of_isEffective
@@ -131,15 +129,16 @@ theorem exists_realization_closedFibre_hom
     D.𝒳.val D.𝒳.property
   let L := (Functor.FullyFaithful.ofFullyFaithful G).preimageIso
     (I ≪≫ J ≪≫ eqToIso hξ : G.obj Ry.completeLocalObject ≅ G.obj xR)
-  let m : y ⟶ xR.obj.1 := L.hom.1.1
+  let m : y ⟶ xR.obj.obj := L.hom.hom.hom
   have hm : IsIso m :=
-    ⟨L.inv.1.1, congrArg (fun f => f.1.1) L.hom_inv_id, congrArg (fun f => f.1.1) L.inv_hom_id⟩
+    ⟨L.inv.hom.hom, congrArg (fun f => f.hom.hom) L.hom_inv_id,
+        congrArg (fun f => f.hom.hom) L.inv_hom_id⟩
   have hmflat : Flat (D.B.inclusion.map (D.𝒳.val.val.p.map m).left) := by
     have h₁ : IsIso (D.𝒳.val.val.p.map m) := inferInstance
     have h₂ : IsIso ((Over.forget _).map (D.𝒳.val.val.p.map m)) := inferInstance
     have : IsIso (D.B.inclusion.map ((Over.forget _).map (D.𝒳.val.val.p.map m))) :=
       inferInstance
-    show Flat (D.B.inclusion.map ((Over.forget _).map (D.𝒳.val.val.p.map m)))
+    change Flat (D.B.inclusion.map ((Over.forget _).map (D.𝒳.val.val.p.map m)))
     infer_instance
   exact ⟨hA, y, hy, ⟨Ry⟩, m, hmflat⟩
 
@@ -156,14 +155,12 @@ its realization over its own base is isomorphic to `xR` by full faithfulness of 
 approximation functor (Stacks 07X8), so it is flat. -/
 theorem exists_flat_realization_closedFibre
     (xR : Deformation.Artin.CompleteLocalObjects D.B D.S D.hS D.𝒳.val.val.p)
-    (hxR : flatObject D.B D.S D.hS D.𝒳.val xR.obj.1)
+    (hxR : flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj)
     (ξ : Deformation.Artin.FormalObject D.B D.S D.hS D.𝒳.val.val.p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor D.B D.S D.hS D.𝒳.val.val.p
       D.𝒳.val.property).obj xR)
     (Λ : Type u) [CommRing Λ] [Algebra Λ ξ.base.R] (iΛ : Spec (.of Λ) ⟶ D.S)
-    (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS)
-    (hversal : Deformation.Artin.FormalObject.IsVersal D.B D.S D.hS D.𝒳.val.val.p
-      D.𝒳.val.property ξ Λ iΛ hΛ) :
+    (hΛ : Spec.map (CommRingCat.ofHom (algebraMap Λ ξ.base.R)) ≫ iΛ = ξ.base.toS) :
     ∃ (hA : D.B.Contains (Spec (.of (ξ.predeformationFormalObject Λ iΛ hΛ).base)))
       (y : D.𝒳.val.val.obj)
       (hy : D.𝒳.val.val.p.obj y = Deformation.Artin.baseOver D.B D.S D.hS
@@ -175,7 +172,7 @@ theorem exists_flat_realization_closedFibre
         (locallyOfFiniteType_and_quasiCompact_residueField_formalBase D ξ Λ iΛ hΛ)
         (ξ.predeformationFormalObject Λ iΛ hΛ)).Realization hA y hy) ∧
       flatObject D.B D.S D.hS D.𝒳.val y := by
-  obtain ⟨hA, y, hy, Ry, m, hm⟩ := exists_realization_closedFibre_hom D xR ξ hξ Λ iΛ hΛ hversal
+  obtain ⟨hA, y, hy, Ry, m, hm⟩ := exists_realization_closedFibre_hom D xR ξ hξ Λ iΛ hΛ
   exact ⟨hA, y, hy, Ry, flatObject_of_flat D.B D.S D.hS D.𝒳 m hm hxR⟩
 
 /-- **Stacks 0DR2 at the closed fibre of a versal approximation of a flat complete local
@@ -188,7 +185,7 @@ Stacks 0DR2 (`AlgebraicGeometry.Stack.realizationsFlatAt_of_flatObject`) spreads
 the others. -/
 theorem realizationsFlatAt_closedFibre
     (xR : Deformation.Artin.CompleteLocalObjects D.B D.S D.hS D.𝒳.val.val.p)
-    (hxR : flatObject D.B D.S D.hS D.𝒳.val xR.obj.1)
+    (hxR : flatObject D.B D.S D.hS D.𝒳.val xR.obj.obj)
     (ξ : Deformation.Artin.FormalObject D.B D.S D.hS D.𝒳.val.val.p)
     (hξ : ξ = (Deformation.Artin.approximationFunctor D.B D.S D.hS D.𝒳.val.val.p
       D.𝒳.val.property).obj xR)
@@ -199,7 +196,7 @@ theorem realizationsFlatAt_closedFibre
       D.𝒳.val.property ξ Λ iΛ hΛ) :
     RealizationsFlatAt D (ξ.level 0) (ResidueField ξ.base.R) := by
   obtain ⟨_, _, _, ⟨Ry⟩, hflat⟩ :=
-    exists_flat_realization_closedFibre D xR hxR ξ hξ Λ iΛ hΛ hversal
+    exists_flat_realization_closedFibre D xR hxR ξ hξ Λ iΛ hΛ
   exact realizationsFlatAt_of_flatObject D (ξ.level 0) iΛ hiΛ (ξ.basePoint Λ iΛ hΛ) _
     _ hversal Ry hflat
 

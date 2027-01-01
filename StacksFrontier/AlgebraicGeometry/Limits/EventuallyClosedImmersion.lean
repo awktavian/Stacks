@@ -301,12 +301,12 @@ theorem exists_isClosedImmersion_app_of_isLimit (D : I ⥤ Scheme.{u})
       S.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact ⟨⟨V, hV⟩, hxV⟩
   obtain ⟨σ, hσ⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : S.affineOpens ↦ (V : Set S)) (fun V ↦ V.1.2)
+    (fun V : S.affineOpens ↦ (V : Set S)) (fun V ↦ V.val.is_open')
     fun x _ ↦ Set.mem_iUnion.2 (hmem x)
   -- A stage for each member of the cover, then one stage for all of them.
   have key : ∀ V : S.affineOpens, ∃ (j : I) (_ : j ⟶ i₁),
       Function.Surjective ((t.app j : D.obj j ⟶ S).app (V : S.Opens)).hom :=
-    fun V ↦ exists_app_surjective_of_isAffineOpen D t c hc f hf i₁ (V : S.Opens) V.2
+    fun V ↦ exists_app_surjective_of_isAffineOpen D t c hc f hf i₁ (V : S.Opens) V.property
   choose jx gx hjx using key
   obtain ⟨k, hk⟩ := IsCofiltered.inf_objs_exists (insert i₁ (σ.image jx))
   have hki₁ : k ⟶ i₁ := (hk (Finset.mem_insert_self _ _)).some
@@ -317,7 +317,7 @@ theorem exists_isClosedImmersion_app_of_isLimit (D : I ⥤ Scheme.{u})
       Function.Surjective ((t.app k : D.obj k ⟶ S).app (V : S.Opens)).hom := by
     intro V hV
     have := isAffineHom_app_of_hom D t (gx V)
-    exact app_surjective_of_hom D t (V : S.Opens) V.2 (hkj V hV) (hjx V)
+    exact app_surjective_of_hom D t (V : S.Opens) V.property (hkj V hV) (hjx V)
   -- Being a closed immersion is local on the target.
   have hcover : ⨆ V : σ, ((V : S.affineOpens) : S.Opens) = ⊤ := by
     rw [eq_top_iff]
@@ -328,12 +328,12 @@ theorem exists_isClosedImmersion_app_of_isLimit (D : I ⥤ Scheme.{u})
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @IsClosedImmersion)
     (fun V : σ ↦ ((V : S.affineOpens) : S.Opens)) hcover]
   intro V
-  have h₁ : IsAffine ((V : S.affineOpens) : S.Opens).toScheme := V.1.2
+  have h₁ : IsAffine ((V : S.affineOpens) : S.Opens).toScheme := V.val.property
   have h₂ : IsAffine ((t.app k : D.obj k ⟶ S) ⁻¹ᵁ
       ((V : S.affineOpens) : S.Opens)).toScheme :=
-    V.1.2.preimage (t.app k : D.obj k ⟶ S)
+    V.val.property.preimage (t.app k : D.obj k ⟶ S)
   refine IsClosedImmersion.of_surjective_of_isAffine _ ?_
-  exact surjective_appTop_morphismRestrict _ _ (hsurj V.1 V.2)
+  exact surjective_appTop_morphismRestrict _ _ (hsurj V.val V.property)
 
 /-- **Stacks Tag 0A0N.** Let `lim D` be a cofiltered limit of quasi-compact and quasi-separated
 schemes over a quasi-compact and quasi-separated scheme `S`, with transition morphisms closed

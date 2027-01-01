@@ -53,7 +53,7 @@ private lemma transport_summand_chase {C : Type*} [Category C] {P₁ P₂ P₃ Q
     ι ≫ θT ≫ tψ = ι ≫ tφ ≫ m := by
   rw [reassoc_of% hnat, hψ, reassoc_of% hθ, reassoc_of% hφ, hm]
 
-variable {X : RingedTopos.{v₁, u₁, w}} {Y : RingedTopos.{v₂, u₂, w}}
+variable {X : RingedSite.{u₁, v₁, w}} {Y : RingedSite.{u₂, v₂, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
@@ -125,7 +125,7 @@ attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
 attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
 
-variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
+variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -199,8 +199,8 @@ private lemma tensorComparison_transport_of_models
 
 section Spelled
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
 
 omit [X.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -254,8 +254,8 @@ private lemma derivedPullbackTensorIso_hom_app_comp_comparison_mapBifunctor
 
 end Spelled
 
-variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X.toRingedSite)
-  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y.toRingedSite)
+variable (TX : Stacks.SheafOfModules.DerivedTensorProduct.{c, u, u} X)
+  (TY : Stacks.SheafOfModules.DerivedTensorProduct.{c', u, u} Y)
   (hθ : ∀ A B : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O),
       θ.hom.app ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)).obj
           (A, B)) ≫ (Stacks.SheafOfModules.pullbackTensorIso ψ.toModulesHom).hom.app (A, B) =
@@ -285,7 +285,7 @@ theorem derivedPullbackTensorIso_transport_app_model
           ((derivedPullbackIsoOfPullbackModulesIso θ).hom.app (DerivedCategory.Q.obj K) ×ₘ
             (derivedPullbackIsoOfPullbackModulesIso θ).hom.app (DerivedCategory.Q.obj L)) := by
   have hiKL : (derivedPullbackIsoOfPullbackModulesIso θ).hom.app (DerivedCategory.Q.obj
-        (((Stacks.SheafOfModules.Tensor.tensorComplex Y.toRingedSite.O).obj K).obj L)) ≫
+        (((Stacks.SheafOfModules.Tensor.tensorComplex Y.O).obj K).obj L)) ≫
         (flatPullbackIso ψ (HomologicalComplex.mapBifunctor K L
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))
           (kFlat_mapBifunctor hK hL) (isFlat_mapBifunctor_X K L hflatK hflatL)).hom =

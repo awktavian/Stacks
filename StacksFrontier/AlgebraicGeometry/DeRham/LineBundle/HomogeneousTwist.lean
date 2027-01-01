@@ -190,15 +190,15 @@ def Situation.laurentFunctionOfOpen (n : ℤ) (U : D.X.Opens)
 /-- Over an affine open of `X` the universal map is the comparison of the affine local model of
 `L^⋆`. -/
 theorem Situation.laurentFunctionHom_affine (U : D.X.affineOpens) :
-    D.laurentFunctionHom U.1 = (D.laurentSectionsIso U).hom :=
+    D.laurentFunctionHom U.val = (D.laurentSectionsIso U).hom :=
   Stacks.RelativeSpec.universalAlgebraMap_app D.laurentRelativeSpecSituation U
 
 /-- **Over an affine open of `X` the homogeneous function over an arbitrary open is the
 homogeneous function of the affine local model**, so the two agree wherever both are defined
 and the homogeneous generators of `Ω^p_{L^⋆/S, n}` are unchanged. -/
 theorem Situation.laurentFunctionOfOpen_affine (n : ℤ) (U : D.X.affineOpens)
-    (x : (D.laurentAlgebra.piece n).val.obj (op U.1)) :
-    D.laurentFunctionOfOpen n U.1 x = D.laurentFunction n U x := by
+    (x : (D.laurentAlgebra.piece n).val.obj (op U.val)) :
+    D.laurentFunctionOfOpen n U.val x = D.laurentFunction n U x := by
   rw [Situation.laurentFunctionOfOpen, D.laurentFunctionHom_affine U]
   rfl
 
@@ -225,32 +225,32 @@ a homogeneous form of degree `m + n`.** The induction follows the recursion defi
 homogeneous forms: with no wedge factors the two functions multiply by adding degrees, and each
 further factor lets the scalar pass by linearity of the graded multiplication. -/
 theorem Situation.isHomogeneousLaurentForm_smul (U : D.X.affineOpens) (m : ℤ)
-    (y : (D.laurentAlgebra.piece m).val.obj (op U.1)) :
+    (y : (D.laurentAlgebra.piece m).val.obj (op U.val)) :
     ∀ (p : ℕ) (n : ℤ)
       (ω : (D.laurentFormsAlgebra.piece (p : ℤ)).val.obj
-        (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))),
+        (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))),
       D.IsHomogeneousLaurentForm U p n ω →
         D.IsHomogeneousLaurentForm U p (m + n) (D.laurentFunction m U y • ω) := by
   intro p
   induction p with
   | zero =>
       rintro n ω ⟨x, rfl⟩
-      refine ⟨(D.laurentAlgebra.mul m n).app (op U.1) y x, ?_⟩
+      refine ⟨(D.laurentAlgebra.mul m n).app (op U.val) y x, ?_⟩
       rw [← mul_smul, D.laurentFunction_mul m n U y x]
   | succ q ih =>
       rintro n ω ⟨i, j, hij, η, x, hη, rfl⟩
       refine ⟨m + i, j, by omega, _, x, ih i η hη, ?_⟩
       exact ((D.laurentFormsAlgebra.mul (q : ℤ) 1).map_smul_left
-        (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)) (D.laurentFunction m U y) η _).symm
+        (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)) (D.laurentFunction m U y) η _).symm
 
 /-- **A homogeneous form of degree `n` multiplied by a homogeneous function of degree `m` is a
 section of `Ω^p_{L^⋆/S, m + n}`** over the affine open of `X` it is defined on. -/
 theorem Situation.smul_mem_gradedLaurentForms {p : ℕ} {n : ℤ} (U : D.X.affineOpens) (m : ℤ)
-    (y : (D.laurentAlgebra.piece m).val.obj (op U.1))
+    (y : (D.laurentAlgebra.piece m).val.obj (op U.val))
     {ω : (D.laurentFormsAlgebra.piece (p : ℤ)).val.obj
-      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))}
+      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))}
     (hω : D.IsHomogeneousLaurentForm U p n ω) :
-    D.laurentFunction m U y • ω ∈ (D.gradedLaurentForms p (m + n)).obj (op U.1) :=
+    D.laurentFunction m U y • ω ∈ (D.gradedLaurentForms p (m + n)).obj (op U.val) :=
   D.mem_gradedLaurentForms U (D.isHomogeneousLaurentForm_smul U m y p n ω hω)
 
 /-- **A form whose product with a homogeneous function of degree `m` is homogeneous of degree
@@ -258,11 +258,11 @@ theorem Situation.smul_mem_gradedLaurentForms {p : ℕ} {n : ℤ} (U : D.X.affin
 again a homogeneous function. Over an open of `X` trivializing `L` the degree-`m` functions
 contain such a pair, which is why the twist of clause (1) of Tag 0FUH is invertible there. -/
 theorem Situation.isHomogeneousLaurentForm_of_smul {p : ℕ} {n : ℤ} (U : D.X.affineOpens) (m : ℤ)
-    (y : (D.laurentAlgebra.piece m).val.obj (op U.1))
-    (y' : (D.laurentAlgebra.piece (-m)).val.obj (op U.1))
+    (y : (D.laurentAlgebra.piece m).val.obj (op U.val))
+    (y' : (D.laurentAlgebra.piece (-m)).val.obj (op U.val))
     (hy : D.laurentFunction (-m) U y' * D.laurentFunction m U y = 1)
     {ω : (D.laurentFormsAlgebra.piece (p : ℤ)).val.obj
-      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))}
+      (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))}
     (hω : D.IsHomogeneousLaurentForm U p (m + n) (D.laurentFunction m U y • ω)) :
     D.IsHomogeneousLaurentForm U p n ω := by
   have h := D.isHomogeneousLaurentForm_smul U (-m) y' p (m + n) _ hω
@@ -309,8 +309,8 @@ theorem Situation.laurentFunctionOfOpen_map (n : ℤ) {U U' : D.X.Opens} (h : U'
 
 /-- **Restricting a homogeneous function attached to an affine open gives the homogeneous
 function of the restricted section**, the two descriptions agreeing over an affine open. -/
-theorem Situation.laurentFunction_map (n : ℤ) {U U' : D.X.affineOpens} (h : U'.1 ≤ U.1)
-    (x : (D.laurentAlgebra.piece n).val.obj (op U.1)) :
+theorem Situation.laurentFunction_map (n : ℤ) {U U' : D.X.affineOpens} (h : U'.val ≤ U.val)
+    (x : (D.laurentAlgebra.piece n).val.obj (op U.val)) :
     (D.laurentSpectrum.sheaf.obj.map (D.laurentPreimageHom h).op).hom
         (D.laurentFunction n U x) =
       D.laurentFunction n U' ((D.laurentAlgebra.piece n).val.map (homOfLE h).op x) := by
@@ -336,9 +336,9 @@ inclusion of affine opens of `X`. This is what makes the degree-`n` part of the 
 forms readable over a trivializing open: the homogeneous generators of
 `Situation.gradedLaurentForms` over one affine open restrict to homogeneous generators over any
 smaller one. -/
-theorem Situation.isHomogeneousLaurentForm_map {U U' : D.X.affineOpens} (h : U'.1 ≤ U.1) :
+theorem Situation.isHomogeneousLaurentForm_map {U U' : D.X.affineOpens} (h : U'.val ≤ U.val) :
     ∀ (p : ℕ) (n : ℤ) (ω : (D.laurentFormsAlgebra.piece (p : ℤ)).val.obj
-        (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))),
+        (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))),
       D.IsHomogeneousLaurentForm U p n ω →
         D.IsHomogeneousLaurentForm U' p n
           ((D.laurentFormsAlgebra.piece (p : ℤ)).val.map (D.laurentPreimageHom h).op ω) := by
@@ -349,7 +349,7 @@ theorem Situation.isHomogeneousLaurentForm_map {U U' : D.X.affineOpens} (h : U'.
       refine ⟨(D.laurentAlgebra.piece n).val.map (homOfLE h).op x, ?_⟩
       refine Eq.trans ((D.laurentFormsAlgebra.piece (0 : ℤ)).val.map_smul
         (D.laurentPreimageHom h).op (D.laurentFunction n U x)
-        (D.laurentFormsAlgebra.one.eval (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)))) ?_
+        (D.laurentFormsAlgebra.one.eval (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)))) ?_
       exact congr_arg₂ (· • ·) (D.laurentFunction_map n h x)
         (PresheafOfModules.sections_property D.laurentFormsAlgebra.one
           (D.laurentPreimageHom h).op)

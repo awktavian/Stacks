@@ -27,6 +27,10 @@ of a complex of sheaves is the complex of morphisms out of `ℤ_Y`.
 * [Stacks Project, Tag 03TV](https://stacks.math.columbia.edu/tag/03TV)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry

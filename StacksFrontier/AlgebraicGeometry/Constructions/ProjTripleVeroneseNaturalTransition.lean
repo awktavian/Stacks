@@ -265,7 +265,7 @@ theorem veroneseRestrict_pullbackSections (ψ : VeroneseSections 𝒜 d L) (k : 
     SectionsEquiv 𝒜 (veroneseRestrict 𝒜 (pullbackSections 𝒜 ψ h) k)
       (pullbackSections 𝒜 (veroneseRestrict 𝒜 ψ k) h) := by
   refine ⟨pullbackNatTensorPowIso h L k, fun m x => ?_⟩
-  have hx : ((x : A)) ∈ 𝒜 (k * m * d) := mem_graded_of_eq 𝒜 (by ring) x.2
+  have hx : ((x : A)) ∈ 𝒜 (k * m * d) := mem_graded_of_eq 𝒜 (by ring) x.property
   rw [veroneseRestrict_toFun,
     veroneseComp_apply 𝒜 (pullbackSections 𝒜 ψ h) k m x ⟨(x : A), hx⟩ rfl,
     Stacks.AlgebraicGeometry.ProjTriplePullback.pullbackSections_toFun,

@@ -315,11 +315,11 @@ abbrev quasiAffineComponents (B : BigFppfSite.{u})
     ObjectProperty (GlueingData B U' U X' hU' hU hX' gU gX') :=
   fun Z =>
     AlgebraicGeometry.Space.IsQuasiAffineSpace B U hU
-        ((overU B U' U X' hU' hU hX' gU gX').obj Z).1 ∧
+        ((overU B U' U X' hU' hU hX' gU gX').obj Z).obj ∧
       AlgebraicGeometry.Space.IsQuasiAffineSpace B U' hU'
-          ((overU' B U' U X' hU' hU hX' gU gX').obj Z).1 ∧
+          ((overU' B U' U X' hU' hU hX' gU gX').obj Z).obj ∧
         AlgebraicGeometry.Space.IsQuasiAffineSpace B X' hX'
-          ((overX' B U' U X' hU' hU hX' gU gX').obj Z).1
+          ((overX' B U' U X' hU' hU hX' gU gX').obj Z).obj
 
 /-- A cartesian gluing triple with affine components has quasi-affine components. -/
 theorem quasiAffineComponents_of_affineComponents (B : BigFppfSite.{u})

@@ -48,7 +48,7 @@ proper base change theorem
 The kernel compares the abelian statements (proved in files whose universe variables are `u, v`)
 with terms built here only when both carry the same spelling of universe levels and instances.
 The coefficient universe is therefore called `w`, which instance resolution orders after `u` as
-the abelian files do with `v`; two instances that the abelian files do not use are switched off;
+the abelian files do with `v`; an instance that the abelian files do not use is switched off;
 and the base change maps and the comparisons of the forgetful functors are turned into variables
 (`generalize`) before the generic statement is applied, so that the kernel never unfolds them.
 
@@ -58,6 +58,10 @@ and the base change maps and the comparisons of the forgetful functors are turne
 * [Stacks Project, Tag 0F7L](https://stacks.math.columbia.edu/tag/0F7L)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -65,15 +69,8 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme
 
 attribute [local instance] HasDerivedCategory.standard
 
-/- The abelian base change statements this file instantiates find the sheafification of abelian
-presheaves on small étale sites through `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`;
-the general instance `Stacks.SheafOfModules.coefficientSheafification` would give the categories of
-abelian sheaves built here a different (propositionally equal) instance argument, and the kernel
-compares terms with different spellings by unfolding them. -/
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-
-/- Likewise the abelian statements see the additivity of direct image as
-`Stacks.EtaleCohomology.additive_etaleAbelianDirectImage`. -/
+/- The abelian base change statements this file instantiates see the additivity of direct image
+as `Stacks.EtaleCohomology.additive_etaleAbelianDirectImage`. -/
 attribute [-instance] Stacks.EtaleCohomology.etaleAbelianDirectImage_additive
 
 universe u w

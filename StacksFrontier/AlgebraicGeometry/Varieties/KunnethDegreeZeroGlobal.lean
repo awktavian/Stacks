@@ -98,12 +98,12 @@ target as the tensor product.** If the additive extension `p` of a pairing of `M
 each generator `(m, n)` to `e (m ⊗ n)` for a `k`-linear equivalence `e : M ⊗_k N ≃ P`, then `p`
 is surjective and its kernel is the subgroup of `k`-bilinearity relations. -/
 theorem isTensorPairing_of_linearEquiv (e : M ⊗[k] N ≃ₗ[k] P)
-    (p : FreeAbelianGroup (M × N) →+ P)
-    (hp : ∀ m n, p (FreeAbelianGroup.of (m, n)) = e (m ⊗ₜ[k] n)) :
+    (p : FreeAddCommGroup (M × N) →+ P)
+    (hp : ∀ m n, p (FreeAddCommGroup.of (m, n)) = e (m ⊗ₜ[k] n)) :
     IsTensorPairing k M N p := by
   have hcomp : ∀ u, p u = e (freeAbelianGroupToTensor k M N u) := by
     intro u
-    induction u using FreeAbelianGroup.induction_on with
+    induction u using FreeAddCommGroup.induction_on with
     | zero => simp
     | of mn => rw [hp, freeAbelianGroupToTensor_of]
     | neg mn h => rw [map_neg, h, map_neg, map_neg]
@@ -256,9 +256,9 @@ theorem degreeZeroKunnethLinearEquiv_tmul (f : X ⟶ Spec (.of k)) (g : Y ⟶ Sp
 of pairs of `(x, y) ↦ μ(x ⊗ y)`, where `μ` is `AlgebraicGeometry.degreeZeroKunnethMap`. -/
 def degreeZeroKunnethPairing (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k))
     (K : DerivedCategory X.Modules) (M : DerivedCategory Y.Modules) :
-    FreeAbelianGroup (degreeZeroSectionsField k f K × degreeZeroSectionsField k g M) →+
+    FreeAddCommGroup (degreeZeroSectionsField k f K × degreeZeroSectionsField k g M) →+
       degreeZeroSectionsField k (Limits.pullback.fst f g ≫ f) (boxDerived k f g K M) :=
-  FreeAbelianGroup.lift fun xy =>
+  FreeAddCommGroup.lift fun xy =>
     (degreeZeroKunnethMap k f g K M).hom
       (xy.1 ⊗ₜ[baseRing (Spec (.of k)).toRingedSpace] xy.2)
 
@@ -268,10 +268,10 @@ applied to `x ⊗ y`. -/
 theorem degreeZeroKunnethPairing_of (f : X ⟶ Spec (.of k)) (g : Y ⟶ Spec (.of k))
     (K : DerivedCategory X.Modules) (M : DerivedCategory Y.Modules)
     (xy : degreeZeroSectionsField k f K × degreeZeroSectionsField k g M) :
-    degreeZeroKunnethPairing k f g K M (FreeAbelianGroup.of xy) =
+    degreeZeroKunnethPairing k f g K M (FreeAddCommGroup.of xy) =
       (degreeZeroKunnethMap k f g K M).hom
         (xy.1 ⊗ₜ[baseRing (Spec (.of k)).toRingedSpace] xy.2) :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 /-- **The global Künneth formula over a field in degree zero, on elements.** Let `k` be a field,
 let `X` and `Y` be quasi-compact and quasi-separated over `Spec k`, let `K ∈ D_QCoh(𝒪_X)` and

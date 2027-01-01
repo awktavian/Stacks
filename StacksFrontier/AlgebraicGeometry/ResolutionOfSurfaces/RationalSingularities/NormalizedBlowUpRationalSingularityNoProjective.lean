@@ -72,7 +72,7 @@ public theorem exists_normalizedBlowUpSeq_definesRationalSingularity_stalk_of_le
         ∀ x : X, IsClosed ({x} : Set X) →
           DefinesRationalSingularity (X.presheaf.stalk x) := by
   classical
-  have hNoethA : IsNoetherianRing A := hNagata.1
+  have hNoethA : IsNoetherianRing A := hNagata.isNoetherianRing
   have hSpecNormal : IsNormal (Spec (.of A)) :=
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed A)
   have hNagataSpec : IsNagataScheme (Spec (.of A)) := isNagataScheme_spec_of_isNagataRing A hNagata
@@ -168,7 +168,7 @@ public theorem exists_normalizedBlowUpSeq_definesRationalSingularity_stalk_of_re
       NormalizedBlowUpSeq (Spec (.of A)) X f ∧ IsModification f ∧
         ∀ x : X, IsClosed ({x} : Set X) →
           DefinesRationalSingularity (X.presheaf.stalk x) :=
-  have : IsNoetherianRing A := hNagata.1
+  have : IsNoetherianRing A := hNagata.isNoetherianRing
   exists_normalizedBlowUpSeq_definesRationalSingularity_stalk_of_leray A hNagata hdim hReduction
     (lerayFirstCohomologyExact_of_ringKrullDim_eq_two A hdim) flatBaseChangeFirstCohomologyVanishing
 

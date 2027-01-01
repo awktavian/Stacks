@@ -114,8 +114,8 @@ theorem mapDifferentialFormsOfDPMorphism_surjective {B C : Type*} [CommRing B] [
     (hJ : J.map f.toAlgHom.toRingHom = K) (i : ℕ) :
     Function.Surjective (mapDifferentialFormsOfDPMorphism (A := A) (J := J) (delta := delta)
       epsilon f.toAlgHom hf i) := fun y ↦
-  ⟨(differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).1.symm y,
-    ((differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).2 _).symm.trans
+  ⟨(differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).val.symm y,
+    ((differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).property _).symm.trans
       (AddEquiv.apply_symm_apply _ y)⟩
 
 variable {B B' C C' : Type*} [CommRing B] [CommRing B'] [CommRing C] [CommRing C']
@@ -173,12 +173,12 @@ This is `mapDifferentialFormsOfDPMorphism_crossing` with the two horizontals rea
 *is* `Crystalline.mapDifferentialFormsOfDPMorphism`. -/
 theorem differentialFormsEquivOfAlgEquiv_naturality (i : ℕ)
     (x : dividedPowerDifferentialForms (A := A) delta i) :
-    (differentialFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' i).1
+    (differentialFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' i).val
         (mapDifferentialFormsOfDPMorphism (A := A) (J := J) (delta := delta) delta' u hu i x) =
       mapDifferentialFormsOfDPMorphism (A := A) (J := K) (delta := epsilon) epsilon' v hv i
-        ((differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).1 x) := by
-  rw [(differentialFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' i).2,
-    (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).2]
+        ((differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).val x) := by
+  rw [(differentialFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' i).property,
+    (differentialFormsEquivOfAlgEquiv delta epsilon f hf hJ i).property]
   exact mapDifferentialFormsOfDPMorphism_crossing delta delta' epsilon epsilon' u f.toAlgHom
     f'.toAlgHom v hu hf hf' hv hcomm i x
 
@@ -197,13 +197,13 @@ moved, so no compatibility between `u` and the module structures is needed. -/
 theorem tensorFormsEquivOfAlgEquiv_naturality {M' : Type*} [AddCommGroup M'] [Module B' M']
     [Module C' M'] (hsm' : ∀ (b : B') (m : M'), b • m = f' b • m) (i : ℕ) (m : M')
     (x : dividedPowerDifferentialForms (A := A) delta i) :
-    (tensorFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' hsm' i).1
+    (tensorFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' hsm' i).val
         (m ⊗ₜ[B'] mapDifferentialFormsOfDPMorphism (A := A) (J := J) (delta := delta)
           delta' u hu i x) =
       m ⊗ₜ[C'] mapDifferentialFormsOfDPMorphism (A := A) (J := K) (delta := epsilon) epsilon' v
         hv i (mapDifferentialFormsOfDPMorphism (A := A) (J := J) (delta := delta) epsilon
           f.toAlgHom hf i x) :=
-  ((tensorFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' hsm' i).2 m _).trans
+  ((tensorFormsEquivOfAlgEquiv delta' epsilon' f' hf' hJ' hsm' i).property m _).trans
     (congrArg (fun y ↦ m ⊗ₜ[C'] y)
       (mapDifferentialFormsOfDPMorphism_crossing delta delta' epsilon epsilon' u f.toAlgHom
         f'.toAlgHom v hu hf hf' hv hcomm i x))

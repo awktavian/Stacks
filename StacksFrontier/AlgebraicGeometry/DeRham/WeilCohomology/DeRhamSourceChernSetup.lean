@@ -81,7 +81,7 @@ structure IsDeRhamTotalChernClass
   /-- **Property (3)**: `c([ℒ]) = 1 + c₁^{dR}(ℒ)`. -/
   invertible : ∀ (X : C) (L : (T.obj X).left.Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (T.obj X).left.presheaf
-      (T.obj X).left.ringCatSheaf.2 L) (n : ℕ),
+      (T.obj X).left.ringCatSheaf.property L) (n : ℕ),
     c X (VectorBundleKZero.classOf (T.obj X).left L) n =
       if n = 0 then 1 else if n = 1 then c₁ T X (picardClassOf (T.obj X).left L hL) else 0
 
@@ -165,8 +165,14 @@ def sourceChernSetup :
 
 /-- **Axiom (3) of Section 45.12** for the de Rham situation (Tag 0FMD). -/
 theorem pullbackFirstChernCondition_sourceChernSetup :
-    PullbackFirstChernCondition (sourceChernSetup B hbundle) :=
-  fun f L hL => pull_c₁ (QCQSScheme B).ι f L hL
+    PullbackFirstChernCondition (sourceChernSetup B hbundle) := by
+  intro X Y f L hL
+  have key := pull_c₁ (QCQSScheme B).ι f L hL
+  -- Unfold the situation to its fields on both sides first: unifying its applied maps with the
+  -- concrete ones unfolds them through the realizations of de Rham cohomology.
+  dsimp only [sourceChernSetup, chernSetup, Functor.comp_obj, Functor.comp_map, Over.forget_obj,
+    Over.forget_map] at key ⊢
+  exact key
 
 /-- **Clause (3)(b) of Section 45.12** for the de Rham situation. -/
 theorem bundleCompareClause_sourceChernSetup : BundleCompareClause (sourceChernSetup B hbundle) :=
@@ -174,8 +180,14 @@ theorem bundleCompareClause_sourceChernSetup : BundleCompareClause (sourceChernS
 
 /-- **Clause (3)(c) and axiom (5) of Section 45.12** for the de Rham situation (Lemmas 0FMX and
 0FMY). -/
-theorem divisorDatumClause_sourceChernSetup : DivisorDatumClause (sourceChernSetup B hbundle) :=
-  fun X T hT _ r hF hE => QCQSScheme.exists_isBundleEmbedding_deRhamDivisor X T hT r hF hE
+theorem divisorDatumClause_sourceChernSetup : DivisorDatumClause (sourceChernSetup B hbundle) := by
+  intro X T hT _ r hF hE
+  have key := QCQSScheme.exists_isBundleEmbedding_deRhamDivisor X T hT r hF hE
+  -- As in `pullbackFirstChernCondition_sourceChernSetup`: both sides unfolded to the fields first.
+  dsimp only [sourceChernSetup, chernSetup, pull, c₁, AddMonoidHom.comp_apply,
+    ObjectProperty.ι_obj, ObjectProperty.ι_map, Functor.comp_obj, Functor.comp_map,
+    Over.forget_obj, Over.forget_map] at key ⊢
+  exact key
 
 include hbundle in
 /-- **The de Rham total Chern class on quasi-compact and quasi-separated schemes over `B`, given

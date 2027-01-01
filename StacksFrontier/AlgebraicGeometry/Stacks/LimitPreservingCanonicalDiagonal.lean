@@ -79,10 +79,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 colimits, and the index category is small enough to shrink to. -/
 lemma hasColimit_fiberDiagram_comp_nerveFunctor (𝒵 : CatFiberedInGroupoids.{u, vX, u + 1, uX}
     (BigFppfOver B S hS)) (E : I ⥤ BigFppfOver B S hS) :
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     HasColimit (Deformation.Artin.fiberDiagram 𝒵.val.p E ⋙
       CategoryTheory.nerveFunctor.{max v w vX (u + 1) uX u, max v w vX (u + 1) uX u}) := by
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : HasColimitsOfSize.{w, v} SSet.{max v w vX (u + 1) uX u} :=
     hasColimitsOfSizeShrink.{w, v, max v w vX (u + 1) uX u, max v w vX (u + 1) uX u} _
   infer_instance
@@ -92,11 +92,11 @@ stage is a split fibre, whose morphisms are morphisms of a fibre of a category f
 groupoids, and the index category of the colimit is filtered. -/
 lemma isGroupoid_colimit_fiberDiagram (𝒵 : CatFiberedInGroupoids.{u, vX, u + 1, uX}
     (BigFppfOver B S hS)) (E : I ⥤ BigFppfOver B S hS) [IsCofiltered I] :
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     IsGroupoid ↑(colimit (Deformation.Artin.fiberDiagram 𝒵.val.p E)) := by
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   have := hasColimit_fiberDiagram_comp_nerveFunctor B S hS 𝒵 E
-  have (V : BigFppfOver B S hS) : IsGroupoid (𝒵.val.p.Fiber V) := 𝒵.2.fiber_isGroupoid V
+  have (V : BigFppfOver B S hS) : IsGroupoid (𝒵.val.p.Fiber V) := 𝒵.property.fiber_isGroupoid V
   refine Cat.isGroupoid_colimit.{max v w vX (u + 1) uX u, v, w}
     (Deformation.Artin.fiberDiagram 𝒵.val.p E) fun j => ?_
   exact inferInstanceAs
@@ -116,20 +116,20 @@ private alias asSmall_down_map_inj := asSmall_down_map_injective
 lift of an object of that split fibre. -/
 private lemma exists_asSmall_up_obj (𝒵 : CatFiberedInGroupoids.{u, vX, u + 1, uX}
     (BigFppfOver B S hS)) (E : I ⥤ BigFppfOver B S hS) (j : Iᵒᵖ) :
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     ∀ a : ↑((Deformation.Artin.fiberDiagram 𝒵.val.p E).obj j),
       ∃ x : 𝒵.val.p.SplitFiber (E.obj j.unop),
         AsSmall.up.{vX, max (u + 1) uX, max v w}.obj x = a :=
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   fun a => ⟨AsSmall.down.{vX, max (u + 1) uX, max v w}.obj a, rfl⟩
 
 /-- The pinned componentwise maps `T` of the square of Stacks 0CMR are `fiberDiagramMap`. -/
 private lemma eq_fiberDiagramMap_of_pinned (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS)
-    (T : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (T : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       Deformation.Artin.fiberDiagram 𝒳.val.p E ⟶ Deformation.Artin.fiberDiagram 𝒴.val.p E)
-    (hT : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (hT : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       ∀ i : I, T.app (op i) =
         (AsSmall.down ⋙ splitFiberMap B S hS f (E.obj i) ⋙ AsSmall.up).toCatHom) :
     T = fiberDiagramMap B S hS f E :=
@@ -140,8 +140,8 @@ determined by its values at the colimit generators. -/
 private lemma eq_canonicalTwoCellUp_of_pinned (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS)
     (d : Cone E) [IsCofiltered I]
     (η : type_of% (canonicalTwoCellUp.{u, v, w, uX, vX} B S hS f E d))
-    (hη : letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-      letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    (hη : letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+      letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
       ∀ (i : I) (x : 𝒳.val.p.SplitFiber (E.obj i)),
         HEq
           (AsSmall.down.map
@@ -149,7 +149,7 @@ private lemma eq_canonicalTwoCellUp_of_pinned (f : 𝒳 ⟶ 𝒴) (E : I ⥤ Big
               (op i)).toFunctor.obj (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj x))).hom))
           ((isFibredOneMorphism B S hS f).mapPullbackFiberIso x.obj (d.π.app i ≫ x.hom)).inv) :
     η = canonicalTwoCellUp B S hS f E d := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
   have := hasColimit_fiberDiagram_comp_nerveFunctor B S hS 𝒳 E
   refine Cat.natIso_ext_of_colimit.{max v w vX (u + 1) uX u, v, w} η _ fun j a => ?_
   obtain ⟨x, rfl⟩ := exists_asSmall_up_obj B S hS 𝒳 E j a
@@ -172,8 +172,8 @@ theorem fullyFaithful_canonicalSquare_of_isFullyFaithfulOnAffineLimits (f : 𝒳
       (Cat.toCategoricalPullbackFunctor (canonicalSquare.{u, v, w, uX, vX} B S hS f
           (D ⋙ BigAffineFppf.inclusion B S hS)
           ((BigAffineFppf.inclusion B S hS).mapCone c))).Faithful := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   obtain ⟨T, H, η, hT, hH, hη, hfull, hfaith⟩ := hf J D c hc
   subst hH
   obtain rfl := eq_fiberDiagramMap_of_pinned B S hS f _ T hT
@@ -193,8 +193,8 @@ theorem isTwoFibreProduct_canonicalSquare_of_isLimitPreserving (f : 𝒳 ⟶ �
     Nonempty (Bicategory.IsTwoFibreProduct
       (canonicalSquare.{u, v, w, uX, vX} B S hS f (D ⋙ BigAffineFppf.inclusion B S hS)
         ((BigAffineFppf.inclusion B S hS).mapCone c))) := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   obtain ⟨T, H, η, hT, hH, hη, hcart⟩ := hf J D c hc
   subst hH
   obtain rfl := eq_fiberDiagramMap_of_pinned B S hS f _ T hT
@@ -231,11 +231,11 @@ theorem isFullyFaithfulOnAffineLimits_of_isEquivalence_squareDiagonalComparison 
     IsFullyFaithfulOnAffineLimits.{u, v, w, uX, vX} B S hS f := by
   apply isFullyFaithfulOnAffineLimits_of_canonicalSquare
   intro I _ _ D c hc
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   have : IsGroupoid (𝒳.val.p.Fiber
       ((BigAffineFppf.inclusion B S hS).mapCone c).pt) :=
-    𝒳.2.fiber_isGroupoid _
+    𝒳.property.fiber_isGroupoid _
   have := isGroupoid_colimit_fiberDiagram B S hS 𝒴 (D ⋙ BigAffineFppf.inclusion B S hS)
   exact (Cat.fullyFaithful_toCategoricalPullbackFunctor_iff _).mpr (h I D c hc)
 
@@ -259,11 +259,11 @@ theorem isFullyFaithfulOnAffineLimits_iff_isEquivalence_squareDiagonalComparison
             ((BigAffineFppf.inclusion B S hS).mapCone c))).IsEquivalence := by
   refine ⟨fun hf J _ _ D c hc => ?_,
     isFullyFaithfulOnAffineLimits_of_isEquivalence_squareDiagonalComparison B S hS f⟩
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   have : IsGroupoid (𝒳.val.p.Fiber
       ((BigAffineFppf.inclusion B S hS).mapCone c).pt) :=
-    𝒳.2.fiber_isGroupoid _
+    𝒳.property.fiber_isGroupoid _
   have := isGroupoid_colimit_fiberDiagram B S hS 𝒴 (D ⋙ BigAffineFppf.inclusion B S hS)
   exact (Cat.fullyFaithful_toCategoricalPullbackFunctor_iff _).mp
     (fullyFaithful_canonicalSquare_of_isFullyFaithfulOnAffineLimits B S hS f hf J D c hc)

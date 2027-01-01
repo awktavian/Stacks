@@ -391,8 +391,8 @@ theorem sectionsConormalComparison_mk :
         conormalClass.{v, u, w, z} J A (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
           (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B))
           (presentation J A B a (underlyingPresheaf J B) (𝟙 _)) U
-          ⟨freeAlgebraSectionsMap J A B U g.1,
-            ker_le_comap_freeAlgebraSectionsMap J A B a U g.2⟩ := by
+          ⟨freeAlgebraSectionsMap J A B U g.val,
+            ker_le_comap_freeAlgebraSectionsMap J A B a U g.property⟩ := by
   let := algebraSections J A B a U
   intro g
   rfl
@@ -533,15 +533,15 @@ theorem sectionsComparison_comm :
         (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
         (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B))
         (presentation J A B a (underlyingPresheaf J B) (𝟙 _)) U
-        (freeAlgebraSectionsMap J A B U g.1) :=
+        (freeAlgebraSectionsMap J A B U g.val) :=
     Eq.trans (congrArg (sectionsDifferential.{v, u, w, z} J A B a U)
       (sectionsConormalComparison_mk.{v, u, w, z} J A B a U g))
       (conormalSequence_f_class.{v, u, w, z} J A
         (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
         (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B))
         (presentation J A B a (underlyingPresheaf J B) (𝟙 _)) U
-        ⟨freeAlgebraSectionsMap J A B U g.1,
-          ker_le_comap_freeAlgebraSectionsMap J A B a U g.2⟩)
+        ⟨freeAlgebraSectionsMap J A B U g.val,
+          ker_le_comap_freeAlgebraSectionsMap J A B a U g.property⟩)
   have hR : sectionsTensorComparison.{v, u, w, z} J A B a U
       ((Algebra.Generators.self (ToType (A.obj.obj U))
         (ToType (B.obj.obj U))).toExtension.cotangentComplex
@@ -550,9 +550,9 @@ theorem sectionsComparison_comm :
         (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
         (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B))
         (presentation J A B a (underlyingPresheaf J B) (𝟙 _)) U
-        (freeAlgebraSectionsMap J A B U g.1) := by
+        (freeAlgebraSectionsMap J A B U g.val) := by
     rw [Algebra.Extension.cotangentComplex_mk]
-    exact Eq.trans (sectionsTensorComparison_tmul.{v, u, w, z} J A B a U 1 g.1)
+    exact Eq.trans (sectionsTensorComparison_tmul.{v, u, w, z} J A B a U 1 g.val)
       (one_smul _ _)
   exact hL.trans hR.symm
 

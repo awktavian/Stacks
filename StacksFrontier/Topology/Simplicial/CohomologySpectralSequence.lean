@@ -505,9 +505,7 @@ noncomputable def pageOneIsoColumnHomology (q : ℕ)
       (HomologicalComplex₂.pageIso₂ _) (HomologicalComplex₂.exists_delta₂ _) (n : ℤ) (q : ℤ) ≪≫
     (columnHomologyNatIso.{u, w} X n q).app (injectiveResolution F).cocomplex
 
-omit [∀ F : (Opens (X.obj (op (SimplexCategory.mk n))))ᵒᵖ ⥤ Ab.{w},
-  (levelFunctor X (op (SimplexCategory.mk n))).op.HasPointwiseRightKanExtension F]
-  [EnoughInjectives (Sheaf (Opens.grothendieckTopology (X.obj (op (SimplexCategory.mk n))))
+omit [EnoughInjectives (Sheaf (Opens.grothendieckTopology (X.obj (op (SimplexCategory.mk n))))
     Ab.{w})] in
 /-- `pageOneIsoColumnHomology` is the identification of the first page of the second spectral
 sequence of the double complex followed by the identification of its columns. -/
@@ -520,9 +518,7 @@ lemma pageOneIsoColumnHomology_hom_eq (q : ℕ)
         ((columnHomologyNatIso.{u, w} X n q).app (injectiveResolution F).cocomplex).hom :=
   rfl
 
-omit [∀ F : (Opens (X.obj (op (SimplexCategory.mk n))))ᵒᵖ ⥤ Ab.{w},
-  (levelFunctor X (op (SimplexCategory.mk n))).op.HasPointwiseRightKanExtension F]
-  [EnoughInjectives (Sheaf (Opens.grothendieckTopology (X.obj (op (SimplexCategory.mk n))))
+omit [EnoughInjectives (Sheaf (Opens.grothendieckTopology (X.obj (op (SimplexCategory.mk n))))
     Ab.{w})] in
 /-- `pageOneIsoColumnHomology` is natural in the abelian sheaf, for the chosen descent of a
 morphism to the chosen injective resolutions. -/

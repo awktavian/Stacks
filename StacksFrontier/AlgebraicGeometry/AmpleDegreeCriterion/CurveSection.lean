@@ -145,14 +145,14 @@ public def pushforwardPullbackIsoTensorPushforwardUnit {Z : Scheme.{u}} (i : Z �
   Stacks.AffineProjectionFormula.closedImmersionProjectionFormulaIso i
       (SheafOfModules.unit Z.ringCatSheaf) P ≪≫
     (Scheme.Modules.pushforward i).mapIso
-      (Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor Z.presheaf Z.ringCatSheaf.2
+      (Stacks.SheafOfModules.Invertible.tensorProductLeftUnitor Z.presheaf Z.ringCatSheaf.property
         ((Scheme.Modules.pullback i).obj P))
 
 /-- **`i_*i^*𝒫` is coherent for an invertible `𝒫`.** It is isomorphic to `(i_*𝒪_Z) ⊗ 𝒫`, and the
 tensor product of a coherent module with an invertible one is coherent. -/
 public theorem isCoherent_pushforward_pullback [IsLocallyNoetherian X] {Z : Scheme.{u}}
     (i : Z ⟶ X) [IsClosedImmersion i] (P : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P] :
     _root_.SheafOfModules.IsCoherent
       ((Scheme.Modules.pullback i ⋙ Scheme.Modules.pushforward i).obj P) :=
   have _ := isCoherent_pushforward_unit i
@@ -171,7 +171,7 @@ multiplies its Euler characteristic by one ([Stacks, Tag 0AYT], "tensor_rank"). 
 public theorem finrank_cohomologyOverField_zero_pushforward_pullback_eq [IsProper f]
     [IsLocallyNoetherian X] {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
     (hdim0 : topologicalKrullDim (Set.range i.base) ≤ 0) (P : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P] :
     Module.finrank k (cohomologyOverField k f
         ((Scheme.Modules.pullback i ⋙ Scheme.Modules.pushforward i).obj P) 0) =
       Module.finrank k (cohomologyOverField k f
@@ -210,7 +210,7 @@ public theorem range_subschemeι_vanishingIdeal_compl (U : X.Opens) :
 global section.** -/
 public theorem exists_ne_zero_unit_app_top_eq_zero [IsProper f] [IsLocallyNoetherian X]
     {Z : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i] (P : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P]
     (hlt : Module.finrank k (cohomologyOverField k f
         ((Scheme.Modules.pullback i ⋙ Scheme.Modules.pushforward i).obj P) 0) <
       Module.finrank k (cohomologyOverField k f P 0)) :
@@ -239,7 +239,7 @@ public theorem exists_ne_zero_unit_app_top_eq_zero [IsProper f] [IsLocallyNoethe
 /-- **A nonzero global section of an invertible module on an integral scheme whose nonvanishing
 open lies in an affine open has nonempty nonvanishing locus and affine nonvanishing open.** -/
 public theorem nonempty_and_isAffineOpen_nonvanishingOpen_of_le [IsIntegral X] (P : X.Modules)
-    [hP : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P] {U : X.Opens}
+    [hP : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P] {U : X.Opens}
     (hU : IsAffineOpen U) (c : Γ(P, ⊤)) (hc : c ≠ 0)
     (hsub : nonvanishingOpen (X := X.toRingedSpace) P (sectionsOfTop P c) ≤ U) :
     (∃ x : X, x ∈ nonvanishingLocus (X := X.toRingedSpace) P (sectionsOfTop P c)) ∧
@@ -261,7 +261,7 @@ nonvanishing locus is nonempty and whose nonvanishing open is affine.
 Nothing is assumed: this inhabits `AlgebraicGeometry.HasAffinePowerOfDegreePos` outright. -/
 public theorem hasAffinePowerOfDegreePos_of_isCurve [IsCurve k f] [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     HasAffinePowerOfDegreePos k f hdim L := by
   intro hdeg
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
@@ -283,7 +283,7 @@ public theorem hasAffinePowerOfDegreePos_of_isCurve [IsCurve k f] [IsProper f]
   set N := ((c₀ : ℤ) - (a : ℤ) + (b : ℤ)).toNat + 1 with hN
   set P := tensorPower X.toRingedSpace.presheaf
     (structureSheafRing X.toRingedSpace).property L (N : ℤ)
-  have _ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P :=
+  have _ : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P :=
     tensorPower_isInvertible X.toRingedSpace.presheaf
       (structureSheafRing X.toRingedSpace).property L (N : ℤ)
   have hgrow := le_finrank_cohomologyOverField_zero_tensorPower k f hdim L (N : ℤ)

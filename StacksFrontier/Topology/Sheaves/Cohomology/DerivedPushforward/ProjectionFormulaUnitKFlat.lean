@@ -80,12 +80,12 @@ the remaining difficulty was not mathematical but the seam described next.
 
 **Two spellings of the structure sheaf, and what they cost.**  The structure sheaf of a ringed
 space is `TopCat.Sheaf CommRingCat X.carrier`, while the derived tensor product is indexed by a
-`CategoryTheory.Sheaf` for the canonical topology.  The two are the same type, but `TopCat.Sheaf`
-is a `def`, so a goal mentioning both is not type-correct at `implicit` transparency: `rw` reports
-that it cannot find a pattern the goal visibly contains, and `dsimp` silently does nothing.  The
-`attribute [local implicit_reducible] TopCat.Sheaf` below is what makes the rewrites of this file
-fire at all.  Where even that is not enough, the step is supplied as a **generic lemma applied by
-unification** with every object a variable — `map_map_inv_cancel`, `assoc_middle`,
+`CategoryTheory.Sheaf` for the canonical topology.  The two are the same type; Mathlib makes
+`TopCat.Sheaf` an abbreviation, so a goal mentioning both is type-correct at `implicit`
+transparency and the rewrites of this file fire.  (When `TopCat.Sheaf` was a `def`, `rw` reported
+that it could not find a pattern the goal visibly contained, and a local `implicit_reducible`
+attribute on it was needed.)  Where that is not enough, the step is supplied as a **generic lemma
+applied by unification** with every object a variable — `map_map_inv_cancel`, `assoc_middle`,
 `assoc_map_comp₃`, `uncurry_whisker_merge` — which is the move this directory prescribes for the
 seams of a composite.
 
@@ -137,20 +137,19 @@ attribute [local instance] monoidalModules symmetricModules monoidalPreadditiveM
 
 -- The structure sheaf of a ringed space is named `TopCat.Sheaf CommRingCat X.carrier`, while the
 -- derived tensor product is indexed by a `CategoryTheory.Sheaf` for the canonical topology.  The
--- two are the same type, but `TopCat.Sheaf` is a `def`, so a goal mentioning both is not
--- type-correct at `implicit` transparency; without this attribute `rw [Category.assoc]` reports
--- that it cannot find the pattern `?f ≫ ?g ≫ ?h` that the goal visibly contains, and `dsimp`
--- silently does nothing.
+-- two are the same type, and Mathlib makes `TopCat.Sheaf` an abbreviation, so a goal mentioning
+-- both is type-correct at `implicit` transparency without an attribute on it.
 -- `structureSheafRing` is `@[instance_reducible]`, so it unfolds at `implicit` transparency
 -- already, and its reduct stops at an explicit-constructor projection;
 -- `Stacks.SheafOfModules.Tensor.ringSheaf X.sheaf` — the spelling the derived tensor product is
 -- named at — is semireducible and reduces to a constructor over `X.sheaf.obj ⋙ forget₂ _ _`.
--- That definition and the last two Mathlib ones are the gap between the two spellings, and
--- without all three the two `instCategoryDerivedCategory` instances on `D(𝒪_X)` are not
--- recognised as equal.
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing
-  StacksDraft.KFlat.modulePullback CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+-- That definition and the Mathlib `sheafCompose` and `SheafedSpace.sheaf` are the gap between
+-- the two spellings, and without all three unfolding the two `instCategoryDerivedCategory`
+-- instances on `D(𝒪_X)` are not recognised as equal.  Mathlib marks the last two
+-- `@[implicit_reducible]` itself, so they are not listed.
+attribute [local implicit_reducible] structureSheafRing
+  StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

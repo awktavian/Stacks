@@ -328,21 +328,21 @@ def twoOpenMap : ∀ k,
 
 /-- The point of `U₀ ∩ U₁` given by a point of `U₀` and a point of `U₁` with the same image. -/
 def twoOpenPt {V : BigFppfOver B S hS} (a : U₀.toFunctor.obj (Opposite.op V))
-    (b : U₁.toFunctor.obj (Opposite.op V)) (h : a.1 = b.1) :
+    (b : U₁.toFunctor.obj (Opposite.op V)) (h : a.val = b.val) :
     (U₀ ⊓ U₁).toFunctor.obj (Opposite.op V) :=
-  ⟨a.1, a.2, by rw [h]; exact b.2⟩
+  ⟨a.val, a.property, by rw [h]; exact b.property⟩
 
 omit hU₀ hU₁ in
 /-- The image of `twoOpenPt a b h` in `U₀` is `a`. -/
 theorem twoOpenPt_fst {V : BigFppfOver B S hS} (a : U₀.toFunctor.obj (Opposite.op V))
-    (b : U₁.toFunctor.obj (Opposite.op V)) (h : a.1 = b.1) :
+    (b : U₁.toFunctor.obj (Opposite.op V)) (h : a.val = b.val) :
     (Subfunctor.homOfLe inf_le_left).app _ (twoOpenPt U₀ U₁ a b h) = a :=
   Subtype.ext rfl
 
 omit hU₀ hU₁ in
 /-- The image of `twoOpenPt a b h` in `U₁` is `b`. -/
 theorem twoOpenPt_snd {V : BigFppfOver B S hS} (a : U₀.toFunctor.obj (Opposite.op V))
-    (b : U₁.toFunctor.obj (Opposite.op V)) (h : a.1 = b.1) :
+    (b : U₁.toFunctor.obj (Opposite.op V)) (h : a.val = b.val) :
     (Subfunctor.homOfLe inf_le_right).app _ (twoOpenPt U₀ U₁ a b h) = b :=
   Subtype.ext h
 

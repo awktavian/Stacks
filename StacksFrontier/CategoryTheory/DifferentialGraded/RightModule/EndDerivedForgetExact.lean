@@ -254,8 +254,8 @@ theorem cochainMap_mapCocycle_comm {M N : RightModule.{w} C}
       ((CategoryTheory.shiftFunctor (CochainComplex (ModuleCat.{w} R) ℤ) n).map
         (cochainMap φ X)).f i := by
     ext a
-    change (-1 : R) ^ (n * 0).natAbs • app φ.1 (show i + n + 0 = i + n by omega) a =
-      app φ.1 (add_zero (i + n)) a
+    change (-1 : R) ^ (n * 0).natAbs • app φ.val (show i + n + 0 = i + n by omega) a =
+      app φ.val (add_zero (i + n)) a
     rw [mul_zero, Int.natAbs_zero, pow_zero, one_smul]
   rw [HomologicalComplex.comp_f, HomologicalComplex.comp_f, cochainComplexShiftIso_hom_f,
     cochainComplexShiftIso_hom_f]
@@ -414,7 +414,7 @@ Its value on `a` is `π` applied to the differential of `s a`: the identificatio
 is used in degree `0`, where it is the morphism itself, and of the two terms of the Hom-complex
 differential `d(s) = d_y ∘ s - (-1)^0 s ∘ d_z` the second is killed by `π ∘ s = 0`. -/
 theorem app_connectingCocycle (p : ℤ) (a : z.obj X p) :
-    app (GradedSplitShortExact.connectingCocycle (rightModuleShiftAxiomB.{v} C) E).1
+    app (GradedSplitShortExact.connectingCocycle (rightModuleShiftAxiomB.{v} C) E).val
         (add_zero p) a =
       app E.π (add_zero (p + 1)) (y.d (rfl : p + 1 = p + 1) (app E.s (add_zero p) a)) := by
   have hzero : app E.π (add_zero (p + 1)) (app E.s (add_zero (p + 1)) (z.d rfl a)) = 0 :=

@@ -22,11 +22,11 @@ public import StacksFrontier.CategoryTheory.Sites.Stack.MorPresheafCartesianLift
   extensions between the two complexes.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -61,14 +61,14 @@ theorem exists_mono_equalizer {U : BigFppfOver B S hS} {Y : AlgebraicSpaces B S 
       ∀ {V : BigFppfOver B S hS} (g : V ⟶ U),
         (∃ k : V ⟶ Z, k ≫ j = g) ↔
           (schemeSpaceFunctor B S hS).map g ≫ a = (schemeSpaceFunctor B S hS).map g ≫ b := by
-  have hd := Y.2.diagonal_representable
-  let pair : yoneda.obj U ⟶ Y.1 ⨯ Y.1 := prod.lift a.hom b.hom
+  have hd := Y.property.diagonal_representable
+  let pair : yoneda.obj U ⟶ Y.obj ⨯ Y.obj := prod.lift a.hom b.hom
   have hpb := hd.isPullback pair
   refine ⟨hd.pullback pair, hd.snd pair, yoneda.mono_of_mono_map hpb.mono_snd_of_mono, ?_⟩
   intro V g
   constructor
   · rintro ⟨k, rfl⟩
-    have h1 : yoneda.map (hd.snd pair) ≫ pair = hd.fst pair ≫ diag Y.1 := hpb.w.symm
+    have h1 : yoneda.map (hd.snd pair) ≫ pair = hd.fst pair ≫ diag Y.obj := hpb.w.symm
     have ha := congrArg (· ≫ prod.fst) h1
     have hb := congrArg (· ≫ prod.snd) h1
     simp only [Category.assoc, limit.lift_π, prod.comp_lift, Category.comp_id, BinaryFan.mk_pt,
@@ -78,12 +78,12 @@ theorem exists_mono_equalizer {U : BigFppfOver B S hS} {Y : AlgebraicSpaces B S 
     exact ObjectProperty.hom_ext _ (ha.trans hb.symm)
   · intro h
     have h' : yoneda.map g ≫ a.hom = yoneda.map g ≫ b.hom := congrArg (·.hom) h
-    have hw : (yoneda.map g ≫ a.hom) ≫ diag Y.1 = yoneda.map g ≫ pair := by
+    have hw : (yoneda.map g ≫ a.hom) ≫ diag Y.obj = yoneda.map g ≫ pair := by
       refine prod.hom_ext ?_ ?_
-      · simp [pair]
-        rfl
-      · simp [pair, h']
-        rfl
+      · simp only [pair, diag, Category.assoc, prod.lift_fst, Category.comp_id]
+        exact congrArg (yoneda.map g ≫ ·) (prod.lift_fst _ _).symm
+      · simp only [pair, diag, Category.assoc, prod.lift_snd, Category.comp_id, h']
+        exact congrArg (yoneda.map g ≫ ·) (prod.lift_snd _ _).symm
     refine ⟨yoneda.preimage (hpb.lift _ _ hw), yoneda.map_injective ?_⟩
     rw [Functor.map_comp, Functor.map_preimage, hpb.lift_snd]
 
@@ -123,7 +123,7 @@ theorem isULiftAlgebraicOverSlice_of_isAffineFinitePresentation {Z : BigFppfOver
     Stack.IsULiftAlgebraicOverSlice.{u, u + 1} ((overToSchemesOver B S hS Z).op ⋙ R) := by
   obtain ⟨H, p, -, -, ⟨e⟩⟩ := hR
   exact ⟨OverShriek.fiber (𝟙 (yoneda.obj Z)) p.hom,
-    Stack.IsAlgebraicOverSlice.of_over (Over.mk p.hom) H.2,
+    Stack.IsAlgebraicOverSlice.of_over (Over.mk p.hom) H.property,
     ⟨Functor.isoWhiskerRight (overToSchemesOverPointsIso p).symm uliftFunctor.{u + 1} ≪≫
       Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ e⟩⟩
 
@@ -154,7 +154,7 @@ theorem map_comp_baseMapOver {V U : BigFppfOver B S hS} {a b : ComplexesObject D
 over a scheme `U`. -/
 abbrev fiberBaseMap {U : BigFppfOver B S hS} (x : (complexesFunctor D).Fiber U) :
     (schemeSpaceFunctor B S hS).obj U ⟶ D.Y :=
-  D.baseMapOver x.1 x.2
+  D.baseMapOver x.val x.property
 
 variable {D}
 
@@ -168,10 +168,12 @@ theorem fiberBaseMap_eq_of_hom {U V : BigFppfOver B S hS}
       (schemeSpaceFunctor B S hS).map g ≫ D.fiberBaseMap y := by
   let x' := (complexesFunctor D).pullbackFiber x g
   let y' := (complexesFunctor D).pullbackFiber y g
-  have hx := D.map_comp_baseMapOver (Functor.IsPreFibered.pullbackMap x.2 g) g x'.2 x.2
-  have hy := D.map_comp_baseMapOver (Functor.IsPreFibered.pullbackMap y.2 g) g y'.2 y.2
-  have := m.2
-  have hm := D.map_comp_baseMapOver m.1 (𝟙 V) x'.2 y'.2
+  have hx := D.map_comp_baseMapOver (Functor.IsPreFibered.pullbackMap x.property
+      g) g x'.property x.property
+  have hy := D.map_comp_baseMapOver (Functor.IsPreFibered.pullbackMap y.property
+      g) g y'.property y.property
+  have := m.property
+  have hm := D.map_comp_baseMapOver m.val (𝟙 V) x'.property y'.property
   rw [CategoryTheory.Functor.map_id, Category.id_comp] at hm
   rw [hx, hy]
   exact hm.symm
@@ -379,8 +381,8 @@ def homOverEquiv (g : Over T.left) :
       ((sliceTestLiftFamily T E hE hX).homOverPresheaf
         (⟨T, E', hE', hX'⟩ : ComplexesObject D)).obj (op g) :=
   Equiv.ofBijective
-    (fun α => ⟨(sliceTestHomOf T E hE hX E' hE' hX' g α.1 α.2 : _ ⟶ _),
-      isHomLift_sliceTestHomOf T E hE hX E' hE' hX' g α.1 α.2⟩) (by
+    (fun α => ⟨(sliceTestHomOf T E hE hX E' hE' hX' g α.val α.property : _ ⟶ _),
+      isHomLift_sliceTestHomOf T E hE hX E' hE' hX' g α.val α.property⟩) (by
     constructor
     · rintro ⟨α, hα⟩ ⟨β, hβ⟩ h
       exact Subtype.ext (eq_of_heq (ComplexesHom.mk.inj (congrArg Subtype.val h)).2)
@@ -417,8 +419,8 @@ theorem sliceTestHomOf_restrict {g₁ g₂ : Over T.left} (h : g₁ ⟶ g₂)
 theorem homOverEquiv_apply_coe (g : Over T.left)
     (α : ((smallEtaleDerivedPullbackData B S hS).relHomIsoFunctor
         (smallEtaleDerivedPullbackData_isCoherent B S hS) (sliceTestCone D T) E' E).obj (op g)) :
-    (homOverEquiv T E hE hX E' hE' hX' g α).1 =
-      (sliceTestHomOf T E hE hX E' hE' hX' g α.1 α.2 : _ ⟶ _) := rfl
+    (homOverEquiv T E hE hX E' hE' hX' g α).val =
+      (sliceTestHomOf T E hE hX E' hE' hX' g α.val α.property : _ ⟶ _) := rfl
 
 /-- Equal comparisons `α = β` give equal morphisms `sliceTestHomOf`. -/
 theorem sliceTestHomOf_congr (g : Over T.left)
@@ -445,8 +447,8 @@ theorem homOverEquiv_naturality {g₁ g₂ : Over T.left} (h : g₁ ⟶ g₂)
   have e2 := Functor.CartesianLiftFamily.homOverPresheaf_map_coe (sliceTestLiftFamily T E hE hX)
     (⟨T, E', hE', hX'⟩ : ComplexesObject D) h (homOverEquiv T E hE hX E' hE' hX' g₂ α)
   have e3 := homOverEquiv_apply_coe T E hE hX E' hE' hX' g₂ α
-  have e4 := sliceTestHomOf_congr T E hE hX E' hE' hX' g₁ e X.2 (e ▸ X.2)
-  have e5 := sliceTestHomOf_restrict T E hE hX E' hE' hX' h α.1 α.2 (e ▸ X.2)
+  have e4 := sliceTestHomOf_congr T E hE hX E' hE' hX' g₁ e X.property (e ▸ X.property)
+  have e5 := sliceTestHomOf_restrict T E hE hX E' hE' hX' h α.val α.property (e ▸ X.property)
   refine Subtype.ext (e1.trans (e4.trans (e5.trans ?_)))
   rw [e2, e3]
 

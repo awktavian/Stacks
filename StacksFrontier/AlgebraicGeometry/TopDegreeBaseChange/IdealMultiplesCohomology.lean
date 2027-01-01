@@ -139,12 +139,12 @@ variable (I : Ideal ↥Γ(X, ⊤)) (F : X.Modules)
 
 /-- **The multiples of `ℱ` by the elements of `I`, assembled into one morphism**
 `⨁_{a ∈ I} ℱ ⟶ ℱ`. Its image is the subsheaf `I ℱ` and its cokernel is `ℱ / I ℱ`. -/
-def idealMultiples : (∐ fun _ : ↥I => F) ⟶ F := Sigma.desc fun a => a.1 • 𝟙 F
+def idealMultiples : (∐ fun _ : ↥I => F) ⟶ F := Sigma.desc fun a => a.val • 𝟙 F
 
 /-- The `a`-th component of `idealMultiples` is multiplication by `a`. -/
 theorem ι_idealMultiples (a : ↥I) :
-    Sigma.ι (fun _ : ↥I => F) a ≫ idealMultiples X I F = a.1 • 𝟙 F :=
-  Sigma.ι_desc _ _
+    Sigma.ι (fun _ : ↥I => F) a ≫ idealMultiples X I F = a.val • 𝟙 F :=
+  Sigma.ι_comp_desc _ _
 
 /-- The kernel inclusion and an epimorphism form a short exact sequence. -/
 private theorem shortExact_kernel_ι {C : Type*} [Category C] [Abelian C] {A B : C} (g : A ⟶ B)
@@ -207,11 +207,11 @@ theorem eq_zero_of_forall_smul_eq_zero (p : ℕ)
     refine hcolim.hom_ext fun j => ?_
     obtain ⟨a⟩ := j
     rw [comp_zero]
-    show ((moduleGlobalSections X).rightDerived p).map (Sigma.ι (fun _ : ↥I => F) a) ≫
+    change ((moduleGlobalSections X).rightDerived p).map (Sigma.ι (fun _ : ↥I => F) a) ≫
       ((moduleGlobalSections X).rightDerived p).map (idealMultiples X I F) ≫ q = 0
     rw [← Category.assoc, ← CategoryTheory.Functor.map_comp, ι_idealMultiples X I F a,
       Functor.map_smul, CategoryTheory.Functor.map_id, Linear.smul_comp, Category.id_comp]
-    exact hq a.1 a.2
+    exact hq a.val a.property
   have := epi_map_rightDerived_idealMultiples X I F p hcoker hker
   exact zero_of_epi_comp _ hzero
 
@@ -241,7 +241,7 @@ theorem top_le_smul_top_rightDerived (p : ℕ)
 `Γ(X, ⊤)`-module and `I` lies in the Jacobson radical of `Γ(X, ⊤)`.
 
 `top_le_smul_top_rightDerived` makes `Hᵖ(X, ℱ)` its own `I`-multiple, and Nakayama's lemma
-(`Submodule.eq_bot_of_le_smul_of_le_jacobson_bot`) kills a finite module with that property. This
+(`Submodule.eq_bot_of_le_smul_of_le_jacobson`) kills a finite module with that property. This
 is the shape in which the proof of [Stacks, Tag 02V7] concludes, with the completed stalk of the
 higher direct image replaced by the cohomology over an affine base and the theorem on formal
 functions replaced by the acyclicity of `ℱ/Iℱ`. -/
@@ -254,8 +254,8 @@ theorem isZero_rightDerived_of_isZero_cokernel (p : ℕ)
       (kernel (Abelian.factorThruImage (idealMultiples X I F))))) :
     IsZero (((moduleGlobalSections X).rightDerived p).obj F) := by
   have hbot : (⊤ : Submodule ↥Γ(X, ⊤) ↥(((moduleGlobalSections X).rightDerived p).obj F)) = ⊥ :=
-    Submodule.eq_bot_of_le_smul_of_le_jacobson_bot I ⊤ Module.Finite.fg_top
-      (top_le_smul_top_rightDerived X I F p hcoker hker) hjac
+    Submodule.eq_bot_of_le_smul_of_le_jacobson I ⊤ Module.Finite.fg_top
+      (top_le_smul_top_rightDerived X I F p hcoker hker) (hjac.trans_eq Ideal.jacobson_bot)
   have hz : ∀ z : ↥(((moduleGlobalSections X).rightDerived p).obj F), z = 0 := fun z =>
     (Submodule.mem_bot _).1 (hbot.le (Submodule.mem_top (x := z)))
   exact ModuleCat.isZero_iff_subsingleton.mpr ⟨fun x y => by rw [hz x, hz y]⟩

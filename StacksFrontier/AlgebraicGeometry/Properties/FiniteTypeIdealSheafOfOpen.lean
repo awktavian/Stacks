@@ -73,7 +73,7 @@ theorem exists_isFiniteType_forall_ideal_eq_top [CompactSpace X] [QuasiSeparated
   | @insert W s hW hs ih =>
     obtain ⟨J, hJK, hJft, hJtop⟩ := ih fun V hV ↦ hK V (Set.mem_insert_of_mem _ hV)
     obtain ⟨J', hJ'K, hJ'fg, hJ'one⟩ :=
-      Stacks.IdealSheaf.exists_fg_le_of_mem K W.2 (a := 1)
+      Stacks.IdealSheaf.exists_fg_le_of_mem K W.property (a := 1)
         (by rw [hK W (Set.mem_insert _ _)]; exact Submodule.mem_top)
     refine ⟨J ⊔ J', sup_le hJK hJ'K, fun V ↦ Submodule.FG.sup (hJft V) (hJ'fg V),
       fun V hV ↦ ?_⟩
@@ -95,7 +95,7 @@ theorem exists_isFiniteType_support_eq_compl (X : Scheme.{u}) [CompactSpace X]
     [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact (U : Set X)) :
     ∃ I : X.IdealSheafData, I.IsFiniteType ∧ (I.support : Set X) = (U : Set X)ᶜ := by
   obtain ⟨s, hs, hcover⟩ := isCompact_iff_finite_and_eq_biUnion_affineOpens.mp hU
-  set Z : Closeds X := ⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩ with hZ
+  set Z : Closeds X := ⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩ with hZ
   have hsub : ∀ W ∈ s, (W : X.Opens) ≤ U := fun W hW ↦
     (le_iSup₂ (f := fun (i : X.affineOpens) (_ : i ∈ s) ↦ (i : X.Opens)) W hW).trans hcover.ge
   have hKtop : ∀ W ∈ s, (vanishingIdeal Z).ideal W = ⊤ := fun W hW ↦

@@ -29,7 +29,7 @@ theorem exists_finite_affine_cover (X : Scheme.{u}) [CompactSpace X] :
       (∀ i, IsAffineOpen (U i)) ∧ (⊤ : X.Opens) = ⨆ i, U i := by
   obtain ⟨s, hs, e⟩ := (isCompact_iff_finite_and_eq_biUnion_affineOpens
     (U := (⊤ : X.Opens))).mp (by simpa using isCompact_univ)
-  exact ⟨s, hs.fintype, fun i => i.1.1, fun i => i.1.2, by rw [e, iSup_subtype']⟩
+  exact ⟨s, hs.fintype, fun i => i.val.val, fun i => i.val.property, by rw [e, iSup_subtype']⟩
 
 end AlgebraicGeometry.Cube.Openness
 

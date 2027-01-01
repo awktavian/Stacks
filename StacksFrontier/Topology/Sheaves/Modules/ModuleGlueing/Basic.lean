@@ -296,19 +296,37 @@ theorem map_smul_res (D : OModuleGlueData O U) {W : Opens X} (r : ToType (O.obj.
         (D.sheaf k).map hk t := by
   rw [map_smulₛₗ, res_res]
 
+/-- A family of local sections `s i ∈ F i (W ⊓ U i)` is compatible when the comparison
+isomorphisms `φ i j` match its members on the overlaps: the compatibility condition defining
+`TopCat.Sheaf.GlueData.Sections`. Membership in `sectionsSubmodule` unfolds to this predicate. -/
+def IsCompatible (D : OModuleGlueData O U) (W : Opens X)
+    (s : ∀ i, ToType ((D.sheaf i).obj (W ⊓ U i) inf_le_right)) : Prop :=
+  ∀ i j : ι, D.trans i j (V := W ⊓ U i ⊓ (W ⊓ U j))
+        (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
+        ((D.sheaf i).map (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i) (s i))
+      = (D.sheaf j).map (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j) (s j)
+
+/-- `IsCompatible` unfolded: the comparison isomorphisms match the members of the family on every
+overlap. -/
+theorem isCompatible_iff (D : OModuleGlueData O U) (W : Opens X)
+    (s : ∀ i, ToType ((D.sheaf i).obj (W ⊓ U i) inf_le_right)) :
+    D.IsCompatible W s ↔ ∀ i j : ι, D.trans i j (V := W ⊓ U i ⊓ (W ⊓ U j))
+        (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
+        ((D.sheaf i).map (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i) (s i))
+      = (D.sheaf j).map (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j) (s j) :=
+  Iff.rfl
+
 /-- The glued sections over an open `W`, as an `O(W)`-submodule of `∏ i, F i (W ⊓ U i)`: this is
 the equalizer of Stacks 00AM, whose defining equations are `O(W)`-linear. Its carrier is by
 construction the compatibility condition defining `TopCat.Sheaf.GlueData.Sections`. -/
 def sectionsSubmodule (D : OModuleGlueData O U) (W : Opens X) :
     Submodule (ToType (O.obj.obj (op W)))
       (∀ i, ToType ((D.sheaf i).obj (W ⊓ U i) inf_le_right)) where
-  carrier := {s | ∀ i j : ι, D.trans i j (V := W ⊓ U i ⊓ (W ⊓ U j))
-        (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
-        ((D.sheaf i).map (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i) (s i))
-      = (D.sheaf j).map (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j) (s j)}
-  zero_mem' := fun i j => by simp
-  add_mem' := fun hs ht i j => by simp [map_add, hs i j, ht i j]
-  smul_mem' := fun r s hs i j => by
+  carrier := {s | D.IsCompatible W s}
+  zero_mem' := (D.isCompatible_iff W _).2 fun i j => by simp
+  add_mem' := fun hs ht => (D.isCompatible_iff W _).2 fun i j => by
+    simp [map_add, (D.isCompatible_iff W _).1 hs i j, (D.isCompatible_iff W _).1 ht i j]
+  smul_mem' := fun r s hs => (D.isCompatible_iff W _).2 fun i j => by
     change D.trans i j (V := W ⊓ U i ⊓ (W ⊓ U j))
         (inf_le_left.trans inf_le_right) (inf_le_right.trans inf_le_right)
         ((D.sheaf i).map (inf_le_left : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U i)
@@ -316,7 +334,13 @@ def sectionsSubmodule (D : OModuleGlueData O U) (W : Opens X) :
       = (D.sheaf j).map (inf_le_right : W ⊓ U i ⊓ (W ⊓ U j) ≤ W ⊓ U j)
           (O.obj.map (homOfLE (inf_le_left : W ⊓ U j ≤ W)).op r • s j)
     rw [D.map_smul_res r i inf_le_left (s i), D.map_smul_res r j inf_le_right (s j),
-      map_smul, hs i j]
+      map_smul, (D.isCompatible_iff W s).1 hs i j]
+
+/-- Membership in `sectionsSubmodule` is `IsCompatible`. -/
+theorem mem_sectionsSubmodule (D : OModuleGlueData O U) (W : Opens X)
+    (s : ∀ i, ToType ((D.sheaf i).obj (W ⊓ U i) inf_le_right)) :
+    s ∈ D.sectionsSubmodule W ↔ D.IsCompatible W s :=
+  Iff.rfl
 
 /-- The glued sections are *literally* the sections glued in Stacks 00AL: the submodule cut out of
 `∏ i, F i (W ⊓ U i)` by the equalizer equations has, as its underlying type, exactly the type of
@@ -348,7 +372,7 @@ def sectionsMap (D : OModuleGlueData O U) {W W' : Opens X} (h : W' ≤ W)
 /-- The components of a restricted compatible family are the restrictions of its components. -/
 @[simp] theorem sectionsMap_val (D : OModuleGlueData O U) {W W' : Opens X} (h : W' ≤ W)
     (s : D.sectionsSubmodule W) (i : ι) :
-    (D.sectionsMap h s).1 i = (D.sheaf i).map (inf_le_inf_right (U i) h) (s.1 i) := rfl
+    (D.sectionsMap h s).val i = (D.sheaf i).map (inf_le_inf_right (U i) h) (s.val i) := rfl
 
 /-- Restriction of the glued sections, as a semilinear map over restriction of functions. -/
 def sectionsSemilinearMap (D : OModuleGlueData O U) {W W' : Opens X} (h : W' ≤ W) :
@@ -356,8 +380,8 @@ def sectionsSemilinearMap (D : OModuleGlueData O U) {W W' : Opens X} (h : W' ≤
       →ₛₗ[(O.obj.map (homOfLE h).op).hom]
       ModuleCat.of (ToType (O.obj.obj (op W'))) (D.sectionsSubmodule W') where
   toFun := D.sectionsMap h
-  map_add' s t := Subtype.ext (map_add (D.sectionsProdMap h) s.1 t.1)
-  map_smul' r s := Subtype.ext ((D.sectionsProdMap h).map_smulₛₗ r s.1)
+  map_add' s t := Subtype.ext (map_add (D.sectionsProdMap h) s.val t.val)
+  map_smul' r s := Subtype.ext ((D.sectionsProdMap h).map_smulₛₗ r s.val)
 
 /-- The glued presheaf of `O`-modules. -/
 noncomputable def gluedPresheafOfModules (D : OModuleGlueData O U) :
@@ -410,12 +434,12 @@ noncomputable def chartLinearEquiv (D : OModuleGlueData O U) (i : ι) {V : Opens
   __ := D.toGlueData.sectionsEquiv i hV
   map_add' s t := map_add ((D.sheaf i).map (le_inf le_rfl hV)) _ _
   map_smul' r s :=
-    (D.map_smul_res r i (le_inf le_rfl hV) (s.1 i)).trans (by rw [res_self]; rfl)
+    (D.map_smul_res r i (le_inf le_rfl hV) (s.val i)).trans (by rw [res_self]; rfl)
 
 /-- The comparison map `φ i` restricts the `i`-th component of a compatible family to `V`. -/
 @[simp] theorem chartLinearEquiv_apply (D : OModuleGlueData O U) (i : ι) {V : Opens X}
     (hV : V ≤ U i) (s : D.sectionsSubmodule V) :
-    D.chartLinearEquiv i hV s = (D.sheaf i).map (le_inf le_rfl hV) (s.1 i) := rfl
+    D.chartLinearEquiv i hV s = (D.sheaf i).map (le_inf le_rfl hV) (s.val i) := rfl
 
 /-- The comparison isomorphism `φ i` commutes with the restriction maps, i.e. it is an isomorphism
 of sheaves of modules on `U i`. -/
@@ -444,7 +468,7 @@ noncomputable def chartIso (D : OModuleGlueData O U) (i : ι) {V : Opens X} (hV 
 /-- `chartIso` reads off the `i`-th component of a compatible family, restricted to `V`. -/
 theorem chartIso_hom_apply (D : OModuleGlueData O U) (i : ι) {V : Opens X} (hV : V ≤ U i)
     (s : D.sectionsSubmodule V) :
-    (D.chartIso i hV).hom s = (D.sheaf i).map (le_inf le_rfl hV) (s.1 i) := rfl
+    (D.chartIso i hV).hom s = (D.sheaf i).map (le_inf le_rfl hV) (s.val i) := rfl
 
 /-- **Reading a section of the glued sheaf on the `i`-th chart commutes with restriction.** This
 is `Stacks.SheafOfModules.OModuleGlueData.chartLinearEquiv_restrict` phrased with `chartIso`, so

@@ -86,7 +86,7 @@ theorem topologicalKrullDimAt_lt_top (k : Type u) [Field k] {X : Scheme.{u}}
       (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv.surjective)
   have hfin : ringKrullDim Γ(X, U) < ⊤ :=
     lt_top_iff_ne_top.mpr (ringKrullDim_ne_top_of_finiteType (κ := k))
-  refine ((topologicalKrullDimAt_isLeast X x).2 ⟨U, hxU, U.2, rfl⟩).trans_lt ?_
+  refine ((topologicalKrullDimAt_isLeast X x).2 ⟨U, hxU, U.is_open', rfl⟩).trans_lt ?_
   have heq := IsHomeomorph.topologicalKrullDim_eq _ hU.isoSpec.hom.homeomorph.isHomeomorph
   exact (heq.trans (PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim Γ(X, U))).symm ▸ hfin
 

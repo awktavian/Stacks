@@ -74,22 +74,22 @@ private theorem moduleIso_inv_hom_apply {R : Type u} [Ring R] {A B : ModuleCat.{
 /-- The affine model of an affine closed-immersion chart, with its ideal named as the kernel
 ideal of the chart. -/
 private theorem exists_chartIdeal_affineModel (i : Z ⟶ X) (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) :
-    ∃ e : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)),
-      pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) :
+    ∃ e : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)),
+      pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
         e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U))) := by
-  obtain ⟨I, e, he⟩ := exists_affineModel_of_resLE i U.1 U.2 hU
+  obtain ⟨I, e, he⟩ := exists_affineModel_of_resLE i U.val U.property hU
   obtain rfl : chartIdeal i U = I := by
     rw [chartIdeal, Scheme.Hom.app_eq_appLE]
-    exact ker_appLE_eq_of_affineModel i U.1 U.2 I e he
+    exact ker_appLE_eq_of_affineModel i U.val U.property I e he
   exact ⟨e, he⟩
 
 /-- The affine model of a chart is unique: the quotient immersion is a monomorphism. -/
 private theorem chartIdeal_affineModel_unique (i : Z ⟶ X) (U : X.affineOpens)
-    (e e' : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
-    (he : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (e e' : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
+    (he : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U))))
-    (he' : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (he' : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       e'.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U)))) : e = e' :=
   Iso.ext <| (cancel_mono (Spec.map (CommRingCat.ofHom
     (Ideal.Quotient.mk (chartIdeal i U))))).1 (he.symm.trans he')
@@ -100,27 +100,27 @@ private theorem chartIdeal_affineModel_unique (i : Z ⟶ X) (U : X.affineOpens)
 `I/I²`.** The local associated-graded presentation of [Stacks, Tag 0630] in degree one has kernel
 `I²` and is surjective, so it factors through `Ideal.Cotangent` as a bijection. -/
 private noncomputable def affineCotangentPieceEquiv (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl)) :
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl)) :
     let R := Γ(X, U)
     let I := chartIdeal i U
-    let T := ((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1))
-    let φ : R →+* Γ(Z, i ⁻¹ᵁ U.1) := (i.app U).hom
-    letI : Algebra R Γ(Z, i ⁻¹ᵁ U.1) := φ.toAlgebra
-    letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1))) (↑T) := T.isModule
+    let T := ((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val))
+    let φ : R →+* Γ(Z, i ⁻¹ᵁ U.val) := (i.app U).hom
+    letI : Algebra R Γ(Z, i ⁻¹ᵁ U.val) := φ.toAlgebra
+    letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val))) (↑T) := T.isModule
     letI : Module (↑R) (↑T) :=
-      Module.compHom (R := Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1))) (S := (↑R)) (↑T) φ
+      Module.compHom (R := Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val))) (S := (↑R)) (↑T) φ
     I.Cotangent ≃ₗ[R] T := by
   let R := Γ(X, U)
   let I := chartIdeal i U
-  let T := ((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1))
-  let φ : R →+* Γ(Z, i ⁻¹ᵁ U.1) := (i.app U).hom
-  letI : Algebra R Γ(Z, i ⁻¹ᵁ U.1) := φ.toAlgebra
-  letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1))) (↑T) := T.isModule
+  let T := ((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val))
+  let φ : R →+* Γ(Z, i ⁻¹ᵁ U.val) := (i.app U).hom
+  letI : Algebra R Γ(Z, i ⁻¹ᵁ U.val) := φ.toAlgebra
+  letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val))) (↑T) := T.isModule
   letI : Module (↑R) (↑T) :=
-    Module.compHom (R := Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1))) (S := (↑R)) (↑T) φ
+    Module.compHom (R := Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val))) (S := (↑R)) (↑T) φ
   let ePow : I ≃ₗ[R] ↥(I ^ 1) :=
-    { toFun := fun a => ⟨a.1, by simp⟩
-      invFun := fun a => ⟨a.1, by simpa using a.2⟩
+    { toFun := fun a => ⟨a.val, by simp⟩
+      invFun := fun a => ⟨a.val, by simpa using a.property⟩
       left_inv _ := rfl
       right_inv _ := rfl
       map_add' _ _ := rfl
@@ -137,7 +137,7 @@ private noncomputable def affineCotangentPieceEquiv (i : Z ⟶ X) [IsImmersion i
   let q : I.Cotangent →ₗ[R] T := Ideal.Cotangent.lift f fun a b ↦
     ((conormalAlgebra i).localMap_eq_zero_iff U hU 1 (ePow (a * b))).2 <| by
       change (a * b : R) ∈ I ^ 2
-      simpa only [pow_two] using Ideal.mul_mem_mul a.2 b.2
+      simpa only [pow_two] using Ideal.mul_mem_mul a.property b.property
   apply LinearEquiv.ofBijective q
   constructor
   · intro x y hxy
@@ -158,31 +158,31 @@ private noncomputable def affineCotangentPieceEquiv (i : Z ⟶ X) [IsImmersion i
     simpa using ha
 
 private theorem affineCotangentPieceEquiv_toCotangent (i : Z ⟶ X) [IsImmersion i]
-    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
+    (U : X.affineOpens) (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
     (a : chartIdeal i U) :
     (affineCotangentPieceEquiv i U hU) ((chartIdeal i U).toCotangent a) =
-      (conormalAlgebra i).localMap U hU 1 ⟨a.1, by simpa only [pow_one] using a.2⟩ := by
+      (conormalAlgebra i).localMap U hU 1 ⟨a.val, by simpa only [pow_one] using a.property⟩ := by
   simp [affineCotangentPieceEquiv]
 
 /-- **The comparison over an affine closed-immersion chart**: the sections of the conormal sheaf
 over `i⁻¹U` are `I/I²` by [Stacks, Tag 01R3] part (2), and those are the degree-one sections of
 the conormal algebra. -/
 private noncomputable def chartDegreeOneAddHom (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (e : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
-    (he : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (e : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
+    (he : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U)))) :
-    AddCommGrpCat.of ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) ⟶
-      AddCommGrpCat.of (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1))) := by
+    AddCommGrpCat.of ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) ⟶
+      AddCommGrpCat.of (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val))) := by
   let R := Γ(X, U)
-  let V := i ⁻¹ᵁ U.1
+  let V := i ⁻¹ᵁ U.val
   let φ : R →+* Γ(Z, V) := (i.app U).hom
   letI : Algebra R Γ(Z, V) := φ.toAlgebra
   let T := ((conormalAlgebra i).algebra.piece 1).val.obj (op V)
   letI : Module (Z.ringCatSheaf.obj.obj (op V)) (↑T) := T.isModule
   letI : Module (↑R) (↑T) :=
     Module.compHom (R := Z.ringCatSheaf.obj.obj (op V)) (S := (↑R)) (↑T) φ
-  let q := Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 (chartIdeal i U) e he
+  let q := Stacks.Conormal.affineConormalIsoCotangent i U.val U.property (chartIdeal i U) e he
   let l := affineCotangentPieceEquiv i U hU
   exact AddCommGrpCat.ofHom
     { toFun := fun x => l (q.hom.hom x)
@@ -191,140 +191,143 @@ private noncomputable def chartDegreeOneAddHom (i : Z ⟶ X) [IsImmersion i] (U 
         (congrArg (fun w => l w) (map_add q.hom.hom x y)).trans (l.map_add _ _) }
 
 private theorem chartDegreeOneAddHom_generator (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (e : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
-    (he : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (e : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
+    (he : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U))))
     (a : chartIdeal i U) :
     (chartDegreeOneAddHom i U hU e he).hom
-        ((Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2
+        ((Stacks.Conormal.affineConormalIsoCotangent i U.val U.property
           (chartIdeal i U) e he).inv.hom ((chartIdeal i U).toCotangent a)) =
-      (conormalAlgebra i).localMap U hU 1 ⟨a.1, by simpa only [pow_one] using a.2⟩ := by
-  let q := Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 (chartIdeal i U) e he
-  show (affineCotangentPieceEquiv i U hU)
+      (conormalAlgebra i).localMap U hU 1 ⟨a.val, by simpa only [pow_one] using a.property⟩ := by
+  let q := Stacks.Conormal.affineConormalIsoCotangent i U.val U.property (chartIdeal i U) e he
+  change (affineCotangentPieceEquiv i U hU)
       (q.hom.hom (q.inv.hom ((chartIdeal i U).toCotangent a))) = _
   rw [moduleIso_inv_hom_apply q ((chartIdeal i U).toCotangent a)]
   exact affineCotangentPieceEquiv_toCotangent i U hU a
 
 private theorem chartDegreeOneAddHom_bijective (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (e : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
-    (he : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (e : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
+    (he : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U)))) :
     Function.Bijective (chartDegreeOneAddHom i U hU e he).hom := by
-  let q := Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 (chartIdeal i U) e he
+  let q := Stacks.Conormal.affineConormalIsoCotangent i U.val U.property (chartIdeal i U) e he
   let l := affineCotangentPieceEquiv i U hU
-  show Function.Bijective (fun x => l (q.hom.hom x))
+  change Function.Bijective (fun x => l (q.hom.hom x))
   exact l.bijective.comp (ConcreteCategory.bijective_of_isIso q.hom)
 
 private theorem chartDegreeOneAddHom_smul (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (e : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
-    (he : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (e : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
+    (he : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U))))
-    (r : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
-    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) :
-    letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
-        ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) :=
-      ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))).isModule
-    letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
-        (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1))) :=
-      (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1))).isModule
+    (r : Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
+    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) :
+    letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
+        ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) :=
+      ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))).isModule
+    letI : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
+        (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val))) :=
+      (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val))).isModule
     (chartDegreeOneAddHom i U hU e he).hom (r • x) =
       r • (chartDegreeOneAddHom i U hU e he).hom x := by
-  let : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
-      ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) :=
-    ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))).isModule
-  let : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)))
-      (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1))) :=
-    (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1))).isModule
+  let : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
+      ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) :=
+    ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))).isModule
+  let : Module (Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)))
+      (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val))) :=
+    (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val))).isModule
   obtain ⟨s, rfl⟩ := AlgebraicGeometry.app_surjective_of_closedRestriction i U hU r
-  let q := Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 (chartIdeal i U) e he
+  let q := Stacks.Conormal.affineConormalIsoCotangent i U.val U.property (chartIdeal i U) e he
   let l := affineCotangentPieceEquiv i U hU
   let : Module (↑Γ(X, U)) (chartIdeal i U).Cotangent :=
     (ModuleCat.of (↑Γ(X, U)) (chartIdeal i U).Cotangent).isModule
   let : Module
-      (↑((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op U.1)))
+      (↑((structureSheafRing X.toLocallyRingedSpace.toRingedSpace).obj.obj (op U.val)))
       (↑(ModuleCat.of (↑Γ(X, U)) (chartIdeal i U).Cotangent)) :=
     (ModuleCat.of (↑Γ(X, U)) (chartIdeal i U).Cotangent).isModule
   have hq : q.hom.hom
-      ((show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)) from (i.app U).hom s) • x) =
+      ((show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)) from (i.app U).hom s) • x) =
       s • q.hom.hom x := (q.hom.hom).map_smul s x
-  show l (q.hom.hom
-      ((show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)) from (i.app U).hom s) • x)) =
-    (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.1)) from (i.app U).hom s) • l (q.hom.hom x)
+  change l (q.hom.hom
+      ((show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)) from (i.app U).hom s) • x)) =
+    (show Z.ringCatSheaf.obj.obj (op (i ⁻¹ᵁ U.val)) from (i.app U).hom s) • l (q.hom.hom x)
   rw [hq]
   exact l.map_smul s (q.hom.hom x)
 
 private theorem chartDegreeOneAddHom_restrict (i : Z ⟶ X) [IsImmersion i]
-    (U A : X.affineOpens) (hAU : A.1 ≤ U.1) (hZU : (i ⁻¹ᵁ A.1) ≤ (i ⁻¹ᵁ U.1))
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (hA : IsClosedImmersion (i.resLE A.1 (i ⁻¹ᵁ A.1) le_rfl))
-    (eU : pullback i U.1.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
-    (heU : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (U A : X.affineOpens) (hAU : A.val ≤ U.val) (hZU : (i ⁻¹ᵁ A.val) ≤ (i ⁻¹ᵁ U.val))
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (hA : IsClosedImmersion (i.resLE A.val (i ⁻¹ᵁ A.val) le_rfl))
+    (eU : pullback i U.val.ι ≅ Spec (.of (Γ(X, U) ⧸ chartIdeal i U)))
+    (heU : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       eU.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U))))
-    (eA : pullback i A.1.ι ≅ Spec (.of (Γ(X, A) ⧸ chartIdeal i A)))
-    (heA : pullback.snd i A.1.ι ≫ A.2.isoSpec.hom =
+    (eA : pullback i A.val.ι ≅ Spec (.of (Γ(X, A) ⧸ chartIdeal i A)))
+    (heA : pullback.snd i A.val.ι ≫ A.property.isoSpec.hom =
       eA.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i A))))
-    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1))) :
+    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val))) :
     ((conormalAlgebra i).algebra.piece 1).val.map (homOfLE hZU).op
         ((chartDegreeOneAddHom i U hU eU heU).hom x) =
       (chartDegreeOneAddHom i A hA eA heA).hom
         ((conormalSheaf i).val.map (homOfLE hZU).op x) := by
   let I := chartIdeal i U
   let J := chartIdeal i A
-  let qU := Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2 I eU heU
-  let qA := Stacks.Conormal.affineConormalIsoCotangent i A.1 A.2 J eA heA
+  let qU := Stacks.Conormal.affineConormalIsoCotangent i U.val U.property I eU heU
+  let qA := Stacks.Conormal.affineConormalIsoCotangent i A.val A.property J eA heA
   obtain ⟨a, ha⟩ := I.toCotangent_surjective (qU.hom.hom x)
   rw [moduleIso_eq_inv_of_hom_eq qU ha.symm]
-  let ar : J := ⟨(X.presheaf.map (homOfLE hAU).op).hom a.1, by
+  let ar : J := ⟨(X.presheaf.map (homOfLE hAU).op).hom a.val, by
     have hn := i.naturality (homOfLE hAU).op
-    have ha0 : (i.app U).hom a.1 = 0 := RingHom.mem_ker.mp a.2
-    show (X.presheaf.map (homOfLE hAU).op ≫ i.app A).hom a.1 = 0
+    have ha0 : (i.app U).hom a.val = 0 := RingHom.mem_ker.mp a.property
+    change (X.presheaf.map (homOfLE hAU).op ≫ i.app A).hom a.val = 0
     rw [hn, ConcreteCategory.comp_apply, ha0]
     simp⟩
   have hqA : qA.hom.hom
       ((conormalSheaf i).val.map (homOfLE hZU).op (qU.inv.hom (I.toCotangent a))) =
       J.toCotangent ar :=
-    Stacks.Tag01R3PartTwo.affineConormalIsoCotangent_restrict i U.1 A.1 hAU U.2 A.2 I J
-      eU heU eA heA a ar.2
+    Stacks.Tag01R3PartTwo.affineConormalIsoCotangent_restrict i U.val A.val hAU U.property
+        A.property I J
+      eU heU eA heA a ar.property
   have hsrc : (conormalSheaf i).val.map (homOfLE hZU).op (qU.inv.hom (I.toCotangent a)) =
       qA.inv.hom (J.toCotangent ar) := moduleIso_eq_inv_of_hom_eq qA hqA
   rw [chartDegreeOneAddHom_generator i U hU eU heU a, hsrc,
     chartDegreeOneAddHom_generator i A hA eA heA ar]
   exact (conormalAlgebra i).localMap_naturality U A hAU hZU hU hA 1
-    ⟨a.1, by simpa only [pow_one] using a.2⟩ ⟨ar.1, by simpa only [pow_one] using ar.2⟩ rfl
+    ⟨a.val, by simpa only [pow_one] using a.property⟩
+        ⟨ar.val, by simpa only [pow_one] using ar.property⟩ rfl
 
 /-! ### Gluing the chartwise comparisons -/
 
 /-- The comparison over a chart, with the affine model chosen once and for all. -/
 private noncomputable def conormalChartDegreeOneHom (i : Z ⟶ X) [IsImmersion i]
     (U : ConormalChart i) :
-    AddCommGrpCat.of ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1.1))) ⟶
-      AddCommGrpCat.of (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.1.1))) :=
-  chartDegreeOneAddHom i U.1 (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2)
-    (Classical.choose (exists_chartIdeal_affineModel i U.1
-      (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2)))
-    (Classical.choose_spec (exists_chartIdeal_affineModel i U.1
-      (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2)))
+    AddCommGrpCat.of ((conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val.val))) ⟶
+      AddCommGrpCat.of (((conormalAlgebra i).algebra.piece 1).val.obj (op (i ⁻¹ᵁ U.val.val))) :=
+  chartDegreeOneAddHom i U.val (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property)
+    (Classical.choose (exists_chartIdeal_affineModel i U.val
+      (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property)))
+    (Classical.choose_spec (exists_chartIdeal_affineModel i U.val
+      (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property)))
 
 private theorem conormalChartDegreeOneHom_restrict (i : Z ⟶ X) [IsImmersion i]
-    (U A : ConormalChart i) (hAU : A.1.1 ≤ U.1.1) (hZU : (i ⁻¹ᵁ A.1.1) ≤ (i ⁻¹ᵁ U.1.1))
-    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1.1))) :
+    (U A : ConormalChart i) (hAU : A.val.val ≤ U.val.val)
+        (hZU : (i ⁻¹ᵁ A.val.val) ≤ (i ⁻¹ᵁ U.val.val))
+    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val.val))) :
     ((conormalAlgebra i).algebra.piece 1).val.map (homOfLE hZU).op
         ((conormalChartDegreeOneHom i U).hom x) =
       (conormalChartDegreeOneHom i A).hom ((conormalSheaf i).val.map (homOfLE hZU).op x) :=
-  chartDegreeOneAddHom_restrict i U.1 A.1 hAU hZU
-    (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2)
-    (isClosedImmersion_resLE_of_le_coborderRange i A.1.1 A.2) _
-    (Classical.choose_spec (exists_chartIdeal_affineModel i U.1
-      (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2))) _
-    (Classical.choose_spec (exists_chartIdeal_affineModel i A.1
-      (isClosedImmersion_resLE_of_le_coborderRange i A.1.1 A.2))) x
+  chartDegreeOneAddHom_restrict i U.val A.val hAU hZU
+    (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property)
+    (isClosedImmersion_resLE_of_le_coborderRange i A.val.val A.property) _
+    (Classical.choose_spec (exists_chartIdeal_affineModel i U.val
+      (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property))) _
+    (Classical.choose_spec (exists_chartIdeal_affineModel i A.val
+      (isClosedImmersion_resLE_of_le_coborderRange i A.val.val A.property))) x
 
 private theorem conormalChartDegreeOneHom_restrict_of_le (i : Z ⟶ X) [IsImmersion i]
-    (U A : ConormalChart i) (hZU : (i ⁻¹ᵁ A.1.1) ≤ (i ⁻¹ᵁ U.1.1))
-    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.1.1))) :
+    (U A : ConormalChart i) (hZU : (i ⁻¹ᵁ A.val.val) ≤ (i ⁻¹ᵁ U.val.val))
+    (x : (conormalSheaf i).val.obj (op (i ⁻¹ᵁ U.val.val))) :
     ((conormalAlgebra i).algebra.piece 1).val.map (homOfLE hZU).op
         ((conormalChartDegreeOneHom i U).hom x) =
       (conormalChartDegreeOneHom i A).hom ((conormalSheaf i).val.map (homOfLE hZU).op x) := by
@@ -332,15 +335,16 @@ private theorem conormalChartDegreeOneHom_restrict_of_le (i : Z ⟶ X) [IsImmers
   intro z hz
   obtain ⟨W, ⟨V, hV, rfl⟩, hzV, hVAU⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show i z ∈ (A.1.1 : Set X) ∩ (U.1.1 : Set X) from ⟨by simpa using hz, by simpa using hZU hz⟩)
-      (A.1.1.2.inter U.1.1.2)
-  let C : ConormalChart i := ⟨⟨V, hV⟩, hVAU.trans inf_le_right |>.trans U.2⟩
-  have hBC : C.1.1 ≤ A.1.1 := fun y hy => (hVAU hy).1
-  have hBU : C.1.1 ≤ U.1.1 := fun y hy => (hVAU hy).2
-  have hZB_A : (i ⁻¹ᵁ C.1.1) ≤ (i ⁻¹ᵁ A.1.1) := i.preimage_mono hBC
-  have hZB_U : (i ⁻¹ᵁ C.1.1) ≤ (i ⁻¹ᵁ U.1.1) := i.preimage_mono hBU
-  refine ⟨i ⁻¹ᵁ C.1.1, hZB_A, hzV, ?_⟩
-  show ((conormalAlgebra i).algebra.piece 1).val.map (homOfLE hZB_A).op
+      (show i z ∈ (A.val.val : Set X) ∩
+          (U.val.val : Set X) from ⟨by simpa using hz, by simpa using hZU hz⟩)
+      (A.val.val.is_open'.inter U.val.val.is_open')
+  let C : ConormalChart i := ⟨⟨V, hV⟩, hVAU.trans inf_le_right |>.trans U.property⟩
+  have hBC : C.val.val ≤ A.val.val := fun y hy => (hVAU hy).1
+  have hBU : C.val.val ≤ U.val.val := fun y hy => (hVAU hy).2
+  have hZB_A : (i ⁻¹ᵁ C.val.val) ≤ (i ⁻¹ᵁ A.val.val) := i.preimage_mono hBC
+  have hZB_U : (i ⁻¹ᵁ C.val.val) ≤ (i ⁻¹ᵁ U.val.val) := i.preimage_mono hBU
+  refine ⟨i ⁻¹ᵁ C.val.val, hZB_A, hzV, ?_⟩
+  change ((conormalAlgebra i).algebra.piece 1).val.map (homOfLE hZB_A).op
       (((conormalAlgebra i).algebra.piece 1).val.map (homOfLE hZU).op
         ((conormalChartDegreeOneHom i U).hom x)) =
     ((conormalAlgebra i).algebra.piece 1).val.map (homOfLE hZB_A).op
@@ -403,7 +407,7 @@ private theorem conormalDegreeOneAddHom_smul (i : Z ⟶ X) [IsImmersion i] (U : 
   intro z hz
   obtain ⟨A, hzA, hAU, hAW⟩ := exists_chart_near i U z hz
   let C : ConormalChart i := ⟨A, hAW⟩
-  refine ⟨i ⁻¹ᵁ A.1, hAU, hzA, ?_⟩
+  refine ⟨i ⁻¹ᵁ A.val, hAU, hzA, ?_⟩
   let f := (homOfLE hAU).op
   let P := (conormalAlgebra i).algebra.piece 1
   let Φ := ((conormalDegreeOneAddHom i).hom.app (op U)).hom
@@ -413,28 +417,29 @@ private theorem conormalDegreeOneAddHom_smul (i : Z ⟶ X) [IsImmersion i] (U : 
       P.val.map f (Φ y) = ψ ((conormalSheaf i).val.map f y) := by
     intro y
     have h := (conormalDegreeOneAddHom i).hom.naturality f
-    have happ : (conormalDegreeOneAddHom i).hom.app (op (i ⁻¹ᵁ A.1)) =
+    have happ : (conormalDegreeOneAddHom i).hom.app (op (i ⁻¹ᵁ A.val)) =
         conormalChartDegreeOneHom i C := conormalDegreeOneAddHom_chart i C
     rw [happ] at h
     exact (congrArg (fun k => k.hom y) h).symm
-  have hA' := isClosedImmersion_resLE_of_le_coborderRange i A.1 hAW
+  have hA' := isClosedImmersion_resLE_of_le_coborderRange i A.val hAW
   have hmodel := exists_chartIdeal_affineModel i A hA'
   have e2 := (conormalSheaf i).val.map_smul f r x
   have e3 := chartDegreeOneAddHom_smul i A hA' (Classical.choose hmodel)
     (Classical.choose_spec hmodel) r' ((conormalSheaf i).val.map f x)
   have e4 := P.val.map_smul f r (Φ x)
-  show P.val.map f (Φ (r • x)) = P.val.map f (r • Φ x)
+  change P.val.map f (Φ (r • x)) = P.val.map f (r • Φ x)
   refine (hnat (r • x)).trans ?_
   refine (congrArg (fun w => ψ w) e2).trans ?_
   refine e3.trans ?_
   refine Eq.trans ?_ e4.symm
-  exact congrArg (fun w : P.val.obj (op (i ⁻¹ᵁ A.1)) => r' • w) (hnat x).symm
+  exact congrArg (fun w : P.val.obj (op (i ⁻¹ᵁ A.val)) => r' • w) (hnat x).symm
 
 private theorem conormalChartDegreeOneHom_bijective (i : Z ⟶ X) [IsImmersion i]
     (U : ConormalChart i) : Function.Bijective (conormalChartDegreeOneHom i U).hom :=
-  chartDegreeOneAddHom_bijective i U.1 (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2) _
-    (Classical.choose_spec (exists_chartIdeal_affineModel i U.1
-      (isClosedImmersion_resLE_of_le_coborderRange i U.1.1 U.2)))
+  chartDegreeOneAddHom_bijective i U.val
+      (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property) _
+    (Classical.choose_spec (exists_chartIdeal_affineModel i U.val
+      (isClosedImmersion_resLE_of_le_coborderRange i U.val.val U.property)))
 
 private theorem conormalDegreeOneAddHom_isIso (i : Z ⟶ X) [IsImmersion i] :
     IsIso (conormalDegreeOneAddHom i) := by
@@ -490,22 +495,22 @@ theorem conormalDegreeOneIso_hom (i : Z ⟶ X) [IsImmersion i] :
 restricts to a closed immersion, it carries the class in `I/I²` of a section `a` of the kernel
 ideal to the degree-one local associated-graded class of `a`. -/
 theorem conormalDegreeOneHom_localMap (i : Z ⟶ X) [IsImmersion i] (U : X.affineOpens)
-    (hU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (e : pullback i U.1.ι ≅ Spec (.of (Γ(X, U.1) ⧸ chartIdeal i U)))
-    (he : pullback.snd i U.1.ι ≫ U.2.isoSpec.hom =
+    (hU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (e : pullback i U.val.ι ≅ Spec (.of (Γ(X, U.val) ⧸ chartIdeal i U)))
+    (he : pullback.snd i U.val.ι ≫ U.property.isoSpec.hom =
       e.hom ≫ Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (chartIdeal i U))))
     (a : ↥(chartIdeal i U)) :
-    ((conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.1)))
-        ((Stacks.Conormal.affineConormalIsoCotangent i U.1 U.2
+    ((conormalDegreeOneHom i).val.app (op (i ⁻¹ᵁ U.val)))
+        ((Stacks.Conormal.affineConormalIsoCotangent i U.val U.property
           (chartIdeal i U) e he).inv.hom ((chartIdeal i U).toCotangent a)) =
-      (conormalAlgebra i).localMap U hU 1 ⟨a.1, by simpa only [pow_one] using a.2⟩ := by
+      (conormalAlgebra i).localMap U hU 1 ⟨a.val, by simpa only [pow_one] using a.property⟩ := by
   obtain rfl : e = Classical.choose (exists_chartIdeal_affineModel i U hU) :=
     chartIdeal_affineModel_unique i U e _ he
       (Classical.choose_spec (exists_chartIdeal_affineModel i U hU))
-  have hUW := le_coborderRange_of_isClosedImmersion_resLE i U.1 hU
-  have hC : (conormalDegreeOneAddHom i).hom.app (op (i ⁻¹ᵁ U.1)) =
+  have hUW := le_coborderRange_of_isClosedImmersion_resLE i U.val hU
+  have hC : (conormalDegreeOneAddHom i).hom.app (op (i ⁻¹ᵁ U.val)) =
       conormalChartDegreeOneHom i ⟨U, hUW⟩ := conormalDegreeOneAddHom_chart i ⟨U, hUW⟩
-  show ((conormalDegreeOneAddHom i).hom.app (op (i ⁻¹ᵁ U.1))).hom _ = _
+  change ((conormalDegreeOneAddHom i).hom.app (op (i ⁻¹ᵁ U.val))).hom _ = _
   rw [hC]
   exact chartDegreeOneAddHom_generator i U hU
     (Classical.choose (exists_chartIdeal_affineModel i U hU)) he a

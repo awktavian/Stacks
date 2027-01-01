@@ -65,14 +65,14 @@ small étale site.** For `U` in the small étale site of Tag 021B of `X`, with s
 followed by restriction along `j` on the site of Tag 021B. The two composite functors of sites
 agree on the nose, hence so do the two composites of restrictions. -/
 public def toEtaleSiteRestrictionIso :
-    (@Scheme.Etale.smallEtaleCompose U.obj.left.1 X (B.inclusion.map U.obj.hom)
+    (@Scheme.Etale.smallEtaleCompose U.obj.left.obj X (B.inclusion.map U.obj.hom)
         U.property).sheafPushforwardContinuous A
-        U.obj.left.1.smallEtaleTopology X.smallEtaleTopology ⋙
-      (toEtaleSite B U.obj.left.1 U.obj.left.property).sheafPushforwardContinuous A
-        (topology B U.obj.left.1 U.obj.left.property) U.obj.left.1.smallEtaleTopology ≅
+        U.obj.left.obj.smallEtaleTopology X.smallEtaleTopology ⋙
+      (toEtaleSite B U.obj.left.obj U.obj.left.property).sheafPushforwardContinuous A
+        (topology B U.obj.left.obj U.obj.left.property) U.obj.left.obj.smallEtaleTopology ≅
     (toEtaleSite B X hX).sheafPushforwardContinuous A (topology B X hX) X.smallEtaleTopology ⋙
       (smallEtalePostcompose B X hX U).sheafPushforwardContinuous A
-        (topology B U.obj.left.1 U.obj.left.property) (topology B X hX) :=
+        (topology B U.obj.left.obj U.obj.left.property) (topology B X hX) :=
   Iso.refl _
 
 end AlgebraicGeometry.SmallEtale

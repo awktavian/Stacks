@@ -198,7 +198,7 @@ def specQuotKerIso : Spec S ≅ Spec (quotRing (RingHom.ker φ.hom)) where
 `Stacks.ClosedImmersion.AffineConormal.specQuotKerIso`. -/
 theorem specMap_eq_specQuotKerIso_comp :
     Spec.map φ = (specQuotKerIso φ hφ).hom ≫ quotImmersion R (RingHom.ker φ.hom) := by
-  show Spec.map φ
+  change Spec.map φ
     = Spec.map (quotKerRingIso φ hφ).hom ≫ Spec.map (quotHom (RingHom.ker φ.hom))
   rw [← Spec.map_comp]
   exact (congrArg (fun f : R ⟶ S => Spec.map f) (quotHom_comp_quotKerRingIso φ hφ)).symm
@@ -295,7 +295,7 @@ def augDerivRestrict :
     (Y := (ModuleCat.restrictScalars (augRingHom A K).hom).obj (ModuleCat.of (CommRingCat.of A) K))
     { toFun := fun x => augDeriv (x : SymmetricAlgebra A K)
       map_add' := fun _ _ => map_add augDeriv _ _
-      map_smul' := fun c x => augDeriv_mul_of_mem c x.2 }
+      map_smul' := fun c x => augDeriv_mul_of_mem c x.property }
 
 /-- **The `A`-linear map `K ⟶ A ⊗_{Sym_A(K)} I` sending `k` to `1 ⊗ ι k`.** -/
 def augTmul :
@@ -352,7 +352,7 @@ theorem one_tmul_eq_zero_of_mem_sq (z : augIdealOf A K)
       ((Ideal.toCotangent_eq_zero (augIdealOf A K) z).mpr hz)
   refine Submodule.smul_induction_on hz' (fun c hc x _ => ?_) (fun x y hx hy => ?_)
   · have hc0 : c • (1 : A) = 0 := by
-      show algebraMapInv c * (1 : A) = 0
+      change algebraMapInv c * (1 : A) = 0
       rw [mem_augIdeal_iff.mp hc, zero_mul]
     exact ((TensorProduct.smul_tmul c (1 : A) x).symm.trans
         (congrArg (fun s : A => s ⊗ₜ[SymmetricAlgebra A K, (augRingHom A K).hom] x) hc0)).trans
@@ -367,7 +367,7 @@ theorem one_tmul_ι_augDeriv (z : augIdealOf A K) :
   let : Module (SymmetricAlgebra A K) A := Module.compHom A (augRingHom A K).hom
   have hsq : (((⟨ι A K (augDeriv (z : SymmetricAlgebra A K)), ι_mem_augIdeal _⟩ :
       augIdealOf A K) - z : augIdealOf A K) : SymmetricAlgebra A K) ∈ augIdeal A K ^ 2 := by
-    simpa using neg_mem (sub_ι_augDeriv_mem_sq (R := A) (M := K) z.2)
+    simpa using neg_mem (sub_ι_augDeriv_mem_sq (R := A) (M := K) z.property)
   have h0 := one_tmul_eq_zero_of_mem_sq A K _ hsq
   exact sub_eq_zero.mp ((TensorProduct.tmul_sub _ _ _).symm.trans h0)
 

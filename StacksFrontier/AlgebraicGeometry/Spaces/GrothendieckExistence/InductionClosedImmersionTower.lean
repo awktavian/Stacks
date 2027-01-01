@@ -42,18 +42,18 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The image in `X` of a closed immersion into a thickening `X_n`. -/
 def thickeningImage (n : ℕ) {Z : AlgebraicSpaces B S hS} (j : Z ⟶ fibreSpace V I f n)
-    (hj : IsClosedImmersion B S hS j.hom) : ClosedSubspaces B S hS X.1 :=
+    (hj : IsClosedImmersion B S hS j.hom) : ClosedSubspaces B S hS X.obj :=
   ⟨Subfunctor.range (j.hom ≫ (fibreInclusion V I f n).hom),
-    isClosedSubspace_range_of_isClosedImmersion B S hS _ Z.2
-      (isClosedImmersion_comp B S hS _ _ hj (fibreThickening V I f n).2.2)⟩
+    isClosedSubspace_range_of_isClosedImmersion B S hS _ Z.property
+      (isClosedImmersion_comp B S hS _ _ hj (fibreThickening V I f n).property.2)⟩
 
 omit [_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] in
 /-- The image in `X` of a closed immersion into the thickening `X_n` lies in `X_n`. -/
 theorem thickeningImage_le (n : ℕ) {Z : AlgebraicSpaces B S hS} (j : Z ⟶ fibreSpace V I f n)
     (hj : IsClosedImmersion B S hS j.hom) :
-    (thickeningImage V I f n j hj).1 ≤ (thickeningSubspace V I f n).1 := by
+    (thickeningImage V I f n j hj).val ≤ (thickeningSubspace V I f n).val := by
   rintro T x ⟨z, rfl⟩
-  exact (j.hom.app T z).2
+  exact (j.hom.app T z).property
 
 /-- **Stacks 08BG for a tower of closed immersions, from Stacks 08BE and 08B9.**  Let
 `j_n : Z_n ⟶ X_n` be closed immersions into the thickenings `X_n = X ×_V Spec (A / Iⁿ)`, with
@@ -70,17 +70,18 @@ theorem exists_closedSubspace_of_closedImmersion_tower (h08B9 : CompletionBiject
       (fibreTransition V I f (Nat.le_succ n)).hom)
     (hj : ∀ n, 1 ≤ n → IsClosedImmersion B S hS (j n).hom)
     (hp : IsProper B S hS ((j 1).hom ≫ (fibreInclusion V I f 1).hom ≫ f.hom)) :
-    ∃ W : ClosedSubspaces B S hS X.1, IsProper B S hS (subspaceInclusion B S hS X W ≫ f).hom ∧
+    ∃ W : ClosedSubspaces B S hS X.obj, IsProper B S hS (subspaceInclusion B S hS X W ≫ f).hom ∧
       ∀ n (hn : 1 ≤ n),
-        W.1 ⊓ (thickeningSubspace V I f n).1 = (thickeningImage V I f n (j n) (hj n hn)).1 := by
+        W.val ⊓ (thickeningSubspace V I f n).val = (thickeningImage V I f n (j n)
+            (hj n hn)).val := by
   classical
-  let Wt : ℕ → ClosedSubspaces B S hS X.1 := fun n =>
+  let Wt : ℕ → ClosedSubspaces B S hS X.obj := fun n =>
     if h : 1 ≤ n then thickeningImage V I f n (j n) (hj n h) else thickeningSubspace V I f n
   have hWt : ∀ n (hn : 1 ≤ n), Wt n = thickeningImage V I f n (j n) (hj n hn) :=
     fun n hn => dite_eq_left hn
-  have hZle : ∀ n, 1 ≤ n → (Wt n).1 ≤ (thickeningSubspace V I f n).1 := fun n hn =>
+  have hZle : ∀ n, 1 ≤ n → (Wt n).val ≤ (thickeningSubspace V I f n).val := fun n hn =>
     hWt n hn ▸ thickeningImage_le V I f n (j n) (hj n hn)
-  have hZeq : ∀ n, 1 ≤ n → (Wt n).1 = (Wt (n + 1)).1 ⊓ (thickeningSubspace V I f n).1 := by
+  have hZeq : ∀ n, 1 ≤ n → (Wt n).val = (Wt (n + 1)).val ⊓ (thickeningSubspace V I f n).val := by
     intro n hn
     rw [hWt n hn, hWt (n + 1) (by omega)]
     have hw : (k n).hom ≫ (j (n + 1)).hom ≫ (fibreInclusion V I f (n + 1)).hom =
@@ -99,14 +100,15 @@ theorem exists_closedSubspace_of_closedImmersion_tower (h08B9 : CompletionBiject
     rw [hWt 1 le_rfl]
     have hmono : Mono ((j 1).hom ≫ (fibreInclusion V I f 1).hom) :=
       mono_of_isClosedImmersion B S hS _
-        (isClosedImmersion_comp B S hS _ _ (hj 1 le_rfl) (fibreThickening V I f 1).2.2)
+        (isClosedImmersion_comp B S hS _ _ (hj 1 le_rfl) (fibreThickening V I f 1).property.2)
     have hι : (Subfunctor.range ((j 1).hom ≫ (fibreInclusion V I f 1).hom)).ι =
         inv (Subfunctor.toRange ((j 1).hom ≫ (fibreInclusion V I f 1).hom)) ≫
           ((j 1).hom ≫ (fibreInclusion V I f 1).hom) := by
       rw [IsIso.eq_inv_comp, Subfunctor.toRange_ι]
     change IsProper B S hS ((Subfunctor.range ((j 1).hom ≫ (fibreInclusion V I f 1).hom)).ι ≫ f.hom)
     rw [hι, Category.assoc, Category.assoc]
-    exact isProper_comp' B S hS _ _ (Z 1).2 (schemeSpace V).2 (isProper_of_isIso B S hS _) hp
+    exact isProper_comp' B S hS _ _ (Z 1).property (schemeSpace V).property (isProper_of_isIso B
+        S hS _) hp
   obtain ⟨W, hWp, hW⟩ := closedSubspaceTowerAlgebraizes_of_existence V I f h08B9 h08BE hcomp hsep
     hft Wt hZle hZeq hZ1
   exact ⟨W, hWp, fun n hn => (hW n hn).trans (by rw [hWt n hn])⟩

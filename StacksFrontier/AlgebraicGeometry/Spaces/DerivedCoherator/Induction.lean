@@ -35,6 +35,18 @@ across elementary distinguished squares and on affine charts, and deduces that e
   coreflective, granted the affine case.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_spaceQuasicoherentProp
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_spaceDerivedPushforward
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceCoreflective
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceDerivedPushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -44,7 +56,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules enoughInjectives_modules
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -54,22 +65,22 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The degreewise direct image of cochain complexes of modules along a morphism of algebraic
 spaces. -/
 abbrev complexPushforward {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X) :
-    CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ ⥤
-      CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ :=
+    CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ ⥤
+      CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ :=
   (modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)
 
 /-- The degreewise étale restriction of cochain complexes of modules. -/
 abbrev complexEtalePullback {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
     (hf : IsEtale B S hS f.hom) :
-    CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ ⥤
-      CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ :=
+    CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ ⥤
+      CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ :=
   (etaleModulePullback.{u, u} B S hS f hf).mapHomologicalComplex (ComplexShape.up ℤ)
 
 /-- For an algebraic space `X` and a morphism `j : Y ⟶ X` from a presheaf `Y`: if `Y` is an
 algebraic space and `j` is étale, then for every K-injective complex `I` of `𝒪_Y`-modules the
 direct image `j_*I` is coreflective in `D(𝒪_X)`. -/
 def CoreflectivePushforward (X : AlgebraicSpaces B S hS) (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
-    (j : Y ⟶ X.1) : Prop :=
+    (j : Y ⟶ X.obj) : Prop :=
   ∀ (hY : IsAlgebraicSpace B S hS Y), IsEtale B S hS j →
     ∀ (I : CochainComplex (Modules.{u, u} B S hS Y hY) ℤ), I.IsKInjective →
       spaceCoreflective B S hS X ((spaceDerivedQ B S hS X).obj
@@ -80,22 +91,17 @@ variable {B S hS}
 
 /-- Étale restriction preserves K-injective complexes. -/
 theorem isKInjective_complexEtalePullback {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (hf : IsEtale B S hS f.hom) (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     [I.IsKInjective] : ((complexEtalePullback B S hS f hf).obj I).IsKInjective :=
   Stacks.Injectives.isKInjective_mapHomologicalComplex_of_adjunction _ _
     (etaleModuleLowerShriekAdjunction B S hS f hf) I
 
 /-- Direct image along an étale morphism preserves K-injective complexes. -/
 theorem isKInjective_complexPushforward_of_isEtale {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    (hf : IsEtale B S hS f.hom) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+    (hf : IsEtale B S hS f.hom) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
     [I.IsKInjective] : ((complexPushforward B S hS f).obj I).IsKInjective :=
   Stacks.Injectives.isKInjective_mapHomologicalComplex_of_adjunction _ _
     (etaleModulePullbackAdjunction B S hS f hf) I
-
-/-- The coreflective objects are closed under isomorphism. -/
-instance (X : AlgebraicSpaces B S hS) :
-    (spaceCoreflective B S hS X).IsClosedUnderIsomorphisms := by
-  infer_instance
 
 /-- The coreflective objects are closed under binary biproducts. -/
 theorem spaceCoreflective_biprod {X : AlgebraicSpaces B S hS} {A C : spaceDerivedCategory B S hS X}
@@ -106,7 +112,8 @@ theorem spaceCoreflective_biprod {X : AlgebraicSpaces B S hS} {A C : spaceDerive
 
 /-- For a K-injective complex `I`, `Rj_*I` is coreflective iff `j_*I` is. -/
 private theorem spaceCoreflective_derivedPushforward_iff {X Y : AlgebraicSpaces B S hS}
-    (j : Y ⟶ X) (I : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) [hI : I.IsKInjective] :
+    (j : Y ⟶
+        X) (I : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) [hI : I.IsKInjective] :
     spaceCoreflective B S hS X ((spaceDerivedPushforward B S hS j).obj
       ((spaceDerivedQ B S hS Y).obj I)) ↔
     spaceCoreflective B S hS X
@@ -117,8 +124,8 @@ private theorem spaceCoreflective_derivedPushforward_iff {X Y : AlgebraicSpaces 
 is coreflective as soon as `P(T, jT ≫ jW)` holds. -/
 theorem spaceCoreflective_spaceDerivedPushforward_restrictPush {X W T : AlgebraicSpaces B S hS}
     (jW : W ⟶ X) (hjW : IsEtale B S hS jW.hom) (jT : T ⟶ W) (hjT : IsEtale B S hS jT.hom)
-    (hT : CoreflectivePushforward B S hS X T.1 (jT.hom ≫ jW.hom))
-    (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) [I.IsKInjective] :
+    (hT : CoreflectivePushforward B S hS X T.obj (jT.hom ≫ jW.hom))
+    (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) [I.IsKInjective] :
     spaceCoreflective B S hS X ((spaceDerivedPushforward B S hS jW).obj
       ((spaceDerivedQ B S hS W).obj ((complexPushforward B S hS jT).obj
         ((complexEtalePullback B S hS jT hjT).obj I)))) := by
@@ -129,19 +136,19 @@ theorem spaceCoreflective_spaceDerivedPushforward_restrictPush {X W T : Algebrai
   refine ObjectProperty.prop_of_iso _ ((spaceDerivedQ B S hS X).mapIso
     ((NatIso.mapHomologicalComplex (modulePushforwardCompIso B S hS jT jW)
       (ComplexShape.up ℤ)).app ((complexEtalePullback B S hS jT hjT).obj I)).symm) ?_
-  exact hT T.2 (isEtale_comp B S hS hjT hjW) _ inferInstance
+  exact hT T.property (isEtale_comp B S hS hjT hjW) _ inferInstance
 
 /-- Let `(U ⊆ W, f : V ⟶ W)` be an elementary distinguished square and let `jW : W ⟶ X` be étale.
 If `P(Y, j)` holds for `U`, `V` and `U ×_W V` with their composite morphisms to `X`, then for every
 K-injective complex `I` of `𝒪_W`-modules the direct image `jW,* I` is coreflective in `D(𝒪_X)`. -/
 theorem coreflectivePushforward_of_isElementaryDistinguishedSquare
     {X W : AlgebraicSpaces B S hS} (jW : W ⟶ X) (hjW : IsEtale B S hS jW.hom)
-    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.1} {f : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 U f)
+    {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfunctor W.obj} {f : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property U f)
     (hU : CoreflectivePushforward B S hS X U.toFunctor (U.ι ≫ jW.hom))
     (hV : CoreflectivePushforward B S hS X V (f ≫ jW.hom))
     (hP : CoreflectivePushforward B S hS X (pullback U.ι f) ((pullback.fst U.ι f ≫ U.ι) ≫ jW.hom))
-    (I : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ) [I.IsKInjective] :
+    (I : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ) [I.IsKInjective] :
     spaceCoreflective B S hS X
       ((spaceDerivedQ B S hS X).obj ((complexPushforward B S hS jW).obj I)) := by
   let := spaceHasDerivedCategory B S hS W
@@ -175,7 +182,7 @@ cohomology.** For `f` affine and `C` a complex of quasi-coherent `𝒪_X`-module
 `D_QCoh`. -/
 theorem spaceQuasicoherentProp_spaceDerivedPushforward_of_isAffineHom
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsAffineHom B S hS f.hom)
-    (C : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (C : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hC : ∀ n, (C.X n).IsQuasicoherentOnSite) :
     spaceQuasicoherentProp B S hS Y
       ((spaceDerivedPushforward B S hS f).obj ((spaceDerivedQ B S hS X).obj C)) := by
@@ -203,9 +210,9 @@ theorem spaceCoreflective_complexPushforward_of_isAffineHom {X V : AlgebraicSpac
     (j : V ⟶ X) (hj : IsEtale B S hS j.hom) (haff : IsAffineHom B S hS j.hom)
     (hV : ∀ K, spaceCoreflective B S hS V K)
     (hrep : ∀ E, spaceQuasicoherentProp B S hS V E →
-      ∃ (C : CochainComplex (Modules.{u, u} B S hS V.1 V.2) ℤ)
+      ∃ (C : CochainComplex (Modules.{u, u} B S hS V.obj V.property) ℤ)
         (_ : ∀ n, (C.X n).IsQuasicoherentOnSite), Nonempty ((spaceDerivedQ B S hS V).obj C ≅ E))
-    (I : CochainComplex (Modules.{u, u} B S hS V.1 V.2) ℤ) [I.IsKInjective] :
+    (I : CochainComplex (Modules.{u, u} B S hS V.obj V.property) ℤ) [I.IsKInjective] :
     spaceCoreflective B S hS X
       ((spaceDerivedQ B S hS X).obj ((complexPushforward B S hS j).obj I)) := by
   obtain ⟨E, Q', a, b, c, hT, hE, hQ'⟩ := hV ((spaceDerivedQ B S hS V).obj I)
@@ -222,40 +229,41 @@ space `X` all of whose affine étale objects map to `X` by affine morphisms, gra
 case: on an affine algebraic space every object is coreflective and every object of `D_QCoh` is
 represented by a complex of quasi-coherent modules ([Stacks, Tag 0CR4]). -/
 theorem spaceCoreflective_of_affineCase (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (hdiag : ∀ V : SpacesEtale B S hS X, IsAffineSpace B S hS V.1.left.1 →
-      IsAffineHom B S hS V.1.hom.hom)
-    (haffine : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.1 →
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (hdiag : ∀ V : SpacesEtale B S hS X, IsAffineSpace B S hS V.obj.left.obj →
+      IsAffineHom B S hS V.obj.hom.hom)
+    (haffine : ∀ Y : AlgebraicSpaces B S hS, IsAffineSpace B S hS Y.obj →
       (∀ K, spaceCoreflective B S hS Y K) ∧
       ∀ E, spaceQuasicoherentProp B S hS Y E →
-        ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ)
+        ∃ (C : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ)
           (_ : ∀ n, (C.X n).IsQuasicoherentOnSite), Nonempty ((spaceDerivedQ B S hS Y).obj C ≅ E))
     (K : spaceDerivedCategory B S hS X) : spaceCoreflective B S hS X K := by
-  have hself : CoreflectivePushforward B S hS X X.1 (𝟙 X.1) := by
+  have hself : CoreflectivePushforward B S hS X X.obj (𝟙 X.obj) := by
     refine qcqs_induction_on_self B S hS hZ X hXqc hXqs (CoreflectivePushforward B S hS X)
       ?_ ?_
     · intro V hVaff hY hj I hI
       have := hI
       exact spaceCoreflective_complexPushforward_of_isAffineHom
-        (ObjectProperty.homMk V.1.hom.hom : (⟨V.1.left.1, hY⟩ : AlgebraicSpaces B S hS) ⟶ X) hj
+        (ObjectProperty.homMk
+            V.obj.hom.hom : (⟨V.obj.left.obj, hY⟩ : AlgebraicSpaces B S hS) ⟶ X) hj
         (hdiag V hVaff) (haffine ⟨_, hY⟩ hVaff).1 (haffine ⟨_, hY⟩ hVaff).2 I
     · intro W V U f hf hsq _ _ _ _ hU hV hP hY hj I hI
       have := hI
-      have hV' : CoreflectivePushforward B S hS X V.1.left.1 (f ≫ W.1.hom.hom) := by
+      have hV' : CoreflectivePushforward B S hS X V.obj.left.obj (f ≫ W.obj.hom.hom) := by
         rw [hf]; exact hV
       have hP' : CoreflectivePushforward B S hS X (pullback U.ι f)
-          ((pullback.fst U.ι f ≫ U.ι) ≫ W.1.hom.hom) := by
+          ((pullback.fst U.ι f ≫ U.ι) ≫ W.obj.hom.hom) := by
         rw [Category.assoc]; exact hP
       exact coreflectivePushforward_of_isElementaryDistinguishedSquare (X := X)
-        (W := ⟨W.1.left.1, hY⟩) (ObjectProperty.homMk W.1.hom.hom) hj hsq hU hV' hP' I
+        (W := ⟨W.obj.left.obj, hY⟩) (ObjectProperty.homMk W.obj.hom.hom) hj hsq hU hV' hP' I
   let := spaceHasDerivedCategory B S hS X
-  obtain ⟨I, g, hI, hg⟩ := exists_quasiIso_isKInjective_modules B S hS X.1 X.2
+  obtain ⟨I, g, hI, hg⟩ := exists_quasiIso_isKInjective_modules B S hS X.obj X.property
     (DerivedCategory.Q.objPreimage K)
   have := hI
   have : IsIso (DerivedCategory.Q.map g) :=
     (DerivedCategory.isIso_Q_map_iff_quasiIso _ g).2 hg
-  have h := hself X.2 (isEtale_id B S hS X.1) I hI
+  have h := hself X.property (isEtale_id B S hS X.obj) I hI
   refine ObjectProperty.prop_of_iso _ ?_ h
   exact (spaceDerivedQ B S hS X).mapIso
       ((NatIso.mapHomologicalComplex (modulePushforwardIdIso B S hS X) (ComplexShape.up ℤ)).app I ≪≫

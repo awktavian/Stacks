@@ -93,11 +93,11 @@ theorem exists_affineOpen_le_isQuasiRegular (X : Scheme.{u})
     (J : (structureSheafModule X.toRingedSpace).Submodule)
     (h : IsQuasiRegularIdealSheaf X.toRingedSpace J) (Ω : X.Opens) (x : X) (hxΩ : x ∈ Ω)
     (hx : x ∈ idealQuotientSupport X.toRingedSpace J) :
-    ∃ (U : X.affineOpens) (_ : x ∈ (U : Set X)) (_ : U.1 ≤ Ω) (r : ℕ)
-      (f : Fin r → X.toRingedSpace.presheaf.obj (op U.1)),
-      IsGeneratedByOn X.toRingedSpace J U.1 f ∧
+    ∃ (U : X.affineOpens) (_ : x ∈ (U : Set X)) (_ : U.val ≤ Ω) (r : ℕ)
+      (f : Fin r → X.toRingedSpace.presheaf.obj (op U.val)),
+      IsGeneratedByOn X.toRingedSpace J U.val f ∧
         RingTheory.Sequence.IsQuasiRegular
-          (X.toRingedSpace.presheaf.obj (op U.1)) (List.ofFn f) := by
+          (X.toRingedSpace.presheaf.obj (op U.val)) (List.ofFn f) := by
   obtain ⟨U₀, hxU₀, r, f, hiso, hgen⟩ := h x hx
   obtain ⟨V, hV, hxV, hVU₀⟩ :=
     TopologicalSpace.Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens
@@ -122,13 +122,13 @@ theorem exists_affineOpen_le_ker_app_eq_span_isQuasiRegular {Z X : Scheme.{u}} (
     [QuasiCompact j]
     (h : IsQuasiRegularIdealSheaf X.toLocallyRingedSpace.toRingedSpace (definingIdealOfHom j))
     (Ω : X.Opens) (x : X) (hxΩ : x ∈ Ω) (hx : x ∈ closure (Set.range j.base)) :
-    ∃ (U : X.affineOpens) (_ : x ∈ (U : Set X)) (_ : U.1 ≤ Ω) (r : ℕ) (f : Fin r → Γ(X, U.1)),
-      RingHom.ker (j.app U.1).hom = Ideal.span (Set.range f) ∧
-        RingTheory.Sequence.IsQuasiRegular Γ(X, U.1) (List.ofFn f) := by
+    ∃ (U : X.affineOpens) (_ : x ∈ (U : Set X)) (_ : U.val ≤ Ω) (r : ℕ) (f : Fin r → Γ(X, U.val)),
+      RingHom.ker (j.app U.val).hom = Ideal.span (Set.range f) ∧
+        RingTheory.Sequence.IsQuasiRegular Γ(X, U.val) (List.ofFn f) := by
   obtain ⟨U, hxU, hUΩ, r, f, hgen, hqr⟩ :=
     exists_affineOpen_le_isQuasiRegular X (definingIdealOfHom j) h Ω x hxΩ
       ((mem_idealQuotientSupport_definingIdealOfHom_iff j x).mpr hx)
-  exact ⟨U, hxU, hUΩ, r, f, ker_app_eq_span_range j U.2 f hgen, hqr⟩
+  exact ⟨U, hxU, hUΩ, r, f, ker_app_eq_span_range j U.property f hgen, hqr⟩
 
 end Stacks.AlgebraicGeometry.RegularIdealSheaf
 
@@ -157,24 +157,24 @@ open `W` of `i.coborderRange` to the chart ideal of an affine open `U` of `X` wh
 `i.coborderRange` is `W`, along the isomorphism `i.coborderRange.ι.app U` on functions. -/
 private theorem exists_span_chartIdeal_of_ker_app_eq_span (i : Z ⟶ X) [IsImmersion i]
     (U : X.affineOpens) (W : (i.coborderRange.toScheme).Opens)
-    (hW : i.coborderRange.ι ⁻¹ᵁ U.1 = W)
-    (hiso : IsIso (i.coborderRange.ι.app U.1)) {r : ℕ}
+    (hW : i.coborderRange.ι ⁻¹ᵁ U.val = W)
+    (hiso : IsIso (i.coborderRange.ι.app U.val)) {r : ℕ}
     (g : Fin r → Γ(i.coborderRange.toScheme, W))
     (hker : RingHom.ker (i.liftCoborder.app W).hom = Ideal.span (Set.range g))
     (hqr : RingTheory.Sequence.IsQuasiRegular Γ(i.coborderRange.toScheme, W) (List.ofFn g)) :
-    ∃ f : Fin r → Γ(X, U.1), chartIdeal i U = Ideal.span (Set.range f) ∧
-      RingTheory.Sequence.IsQuasiRegular Γ(X, U.1) (List.ofFn f) := by
+    ∃ f : Fin r → Γ(X, U.val), chartIdeal i U = Ideal.span (Set.range f) ∧
+      RingTheory.Sequence.IsQuasiRegular Γ(X, U.val) (List.ofFn f) := by
   subst hW
   obtain ⟨ε, hεapp⟩ :
-      ∃ ε : Γ(X, U.1) ≃+* Γ(i.coborderRange.toScheme, i.coborderRange.ι ⁻¹ᵁ U.1),
-        ∀ a : Γ(X, U.1), ε a = (i.coborderRange.ι.app U.1).hom a :=
-    ⟨(asIso (i.coborderRange.ι.app U.1)).commRingCatIsoToRingEquiv, fun _ => rfl⟩
+      ∃ ε : Γ(X, U.val) ≃+* Γ(i.coborderRange.toScheme, i.coborderRange.ι ⁻¹ᵁ U.val),
+        ∀ a : Γ(X, U.val), ε a = (i.coborderRange.ι.app U.val).hom a :=
+    ⟨(asIso (i.coborderRange.ι.app U.val)).commRingCatIsoToRingEquiv, fun _ => rfl⟩
   refine ⟨fun k => ε.symm (g k), ?_, isQuasiRegular_ringEquiv ε.symm g hqr⟩
-  have hkercomp : RingHom.ker (i.app U.1).hom =
-      RingHom.ker ((i.liftCoborder ≫ i.coborderRange.ι).app U.1).hom :=
-    congrArg (fun f : Z ⟶ X => RingHom.ker (f.app U.1).hom) i.liftCoborder_ι.symm
-  have hmem : ∀ a : Γ(X, U.1), a ∈ chartIdeal i U ↔
-      ε a ∈ RingHom.ker (i.liftCoborder.app (i.coborderRange.ι ⁻¹ᵁ U.1)).hom := by
+  have hkercomp : RingHom.ker (i.app U.val).hom =
+      RingHom.ker ((i.liftCoborder ≫ i.coborderRange.ι).app U.val).hom :=
+    congrArg (fun f : Z ⟶ X => RingHom.ker (f.app U.val).hom) i.liftCoborder_ι.symm
+  have hmem : ∀ a : Γ(X, U.val), a ∈ chartIdeal i U ↔
+      ε a ∈ RingHom.ker (i.liftCoborder.app (i.coborderRange.ι ⁻¹ᵁ U.val)).hom := by
     intro a
     rw [chartIdeal, hkercomp, Scheme.Hom.comp_app, hεapp a]
     rfl
@@ -198,36 +198,36 @@ sequence is carried to the chart ideal of the latter by the isomorphism on funct
 theorem exists_quasiRegular_affineChart_mem (i : Z ⟶ X) [IsImmersion i]
     (h : Stacks.AlgebraicGeometry.RegularIdealSheaf.IsQuasiRegularImmersion i)
     (V : Z.Opens) (x : Z) (hx : x ∈ V) :
-    ∃ (U : X.affineOpens) (_ : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-      (_ : x ∈ i ⁻¹ᵁ U.1) (_ : i ⁻¹ᵁ U.1 ≤ V) (r : ℕ) (f : Fin r → Γ(X, U.1)),
+    ∃ (U : X.affineOpens) (_ : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+      (_ : x ∈ i ⁻¹ᵁ U.val) (_ : i ⁻¹ᵁ U.val ≤ V) (r : ℕ) (f : Fin r → Γ(X, U.val)),
       chartIdeal i U = Ideal.span (Set.range f) ∧
-        RingTheory.Sequence.IsQuasiRegular Γ(X, U.1) (List.ofFn f) := by
+        RingTheory.Sequence.IsQuasiRegular Γ(X, U.val) (List.ofFn f) := by
   obtain ⟨U₀, hxU₀, hU₀V, -⟩ := exists_affineChart_mem i V x hx
   have hpreι : ∀ U' : X.Opens,
       i.liftCoborder ⁻¹ᵁ (i.coborderRange.ι ⁻¹ᵁ U') = i ⁻¹ᵁ U' := fun U' => by
     rw [← Scheme.Hom.comp_preimage, i.liftCoborder_ι]
-  have hxpre : x ∈ i.liftCoborder ⁻¹ᵁ (i.coborderRange.ι ⁻¹ᵁ U₀.1) := by
+  have hxpre : x ∈ i.liftCoborder ⁻¹ᵁ (i.coborderRange.ι ⁻¹ᵁ U₀.val) := by
     rwa [hpreι]
   obtain ⟨W, hxW, hWΩ, r, g, hker, hqr⟩ :=
     Stacks.AlgebraicGeometry.RegularIdealSheaf.exists_affineOpen_le_ker_app_eq_span_isQuasiRegular
-      i.liftCoborder h (i.coborderRange.ι ⁻¹ᵁ U₀.1) (i.liftCoborder.base x) hxpre
+      i.liftCoborder h (i.coborderRange.ι ⁻¹ᵁ U₀.val) (i.liftCoborder.base x) hxpre
       (subset_closure ⟨x, rfl⟩)
-  obtain ⟨U, hUcob, hUeq⟩ : ∃ U : X.affineOpens, U.1 ≤ i.coborderRange ∧
-      U.1 = i.coborderRange.ι ''ᵁ W.1 :=
-    ⟨(AlgebraicGeometry.affineOpensRestrict i.coborderRange W).1,
-      (AlgebraicGeometry.affineOpensRestrict i.coborderRange W).2,
+  obtain ⟨U, hUcob, hUeq⟩ : ∃ U : X.affineOpens, U.val ≤ i.coborderRange ∧
+      U.val = i.coborderRange.ι ''ᵁ W.val :=
+    ⟨(AlgebraicGeometry.affineOpensRestrict i.coborderRange W).val,
+      (AlgebraicGeometry.affineOpensRestrict i.coborderRange W).property,
       AlgebraicGeometry.affineOpensRestrict_apply_coe_coe i.coborderRange W⟩
-  have hpre : i.coborderRange.ι ⁻¹ᵁ U.1 = W.1 := by
+  have hpre : i.coborderRange.ι ⁻¹ᵁ U.val = W.val := by
     rw [hUeq]
-    exact Scheme.Hom.preimage_image_eq i.coborderRange.ι W.1
-  have hiso : IsIso (i.coborderRange.ι.app U.1) := by
+    exact Scheme.Hom.preimage_image_eq i.coborderRange.ι W.val
+  have hiso : IsIso (i.coborderRange.ι.app U.val) := by
     rw [hUeq]
     infer_instance
-  have hpreU : i ⁻¹ᵁ U.1 = i.liftCoborder ⁻¹ᵁ W.1 := by
+  have hpreU : i ⁻¹ᵁ U.val = i.liftCoborder ⁻¹ᵁ W.val := by
     rw [← hpre, hpreι]
   obtain ⟨f, hspan, hfqr⟩ :=
-    exists_span_chartIdeal_of_ker_app_eq_span i U W.1 hpre hiso g hker hqr
-  refine ⟨U, AlgebraicGeometry.isClosedImmersion_resLE_of_le_coborderRange i U.1 hUcob, ?_, ?_,
+    exists_span_chartIdeal_of_ker_app_eq_span i U W.val hpre hiso g hker hqr
+  refine ⟨U, AlgebraicGeometry.isClosedImmersion_resLE_of_le_coborderRange i U.val hUcob, ?_, ?_,
     r, f, hspan, hfqr⟩
   · rw [hpreU]; exact hxW
   · rw [hpreU]

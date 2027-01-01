@@ -76,7 +76,7 @@ lemma mapDiagonal_comp_asSmallMap {C' : Type*} {D' : Type*} [Category C'] [Categ
   refine CategoryTheory.Functor.ext
     (fun T => Cat.categoricalPullback_obj_ext rfl rfl ?_) (fun T T' m => ?_)
   · refine Cat.eq_eqToHom_conj _ _ _ _ (heq_of_eq ?_)
-    show AsSmall.up.{vY, uY, t}.map (α₀.hom.app T.fst) ≫
+    change AsSmall.up.{vY, uY, t}.map (α₀.hom.app T.fst) ≫
           AsSmall.up.{vY, uY, t}.map (b₀.map T.iso.hom) ≫
           AsSmall.up.{vY, uY, t}.map (α₀.inv.app T.snd) =
         𝟙 _ ≫ AsSmall.up.{vY, uY, t}.map (α₀.hom.app T.fst ≫ b₀.map T.iso.hom ≫
@@ -102,8 +102,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 lift.** Its universe lift is `AlgebraicGeometry.Stack.canonicalTwoCellUp_hom_app_ι`. -/
 lemma canonicalTwoCell_hom_app_ι (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j : Iᵒᵖ)
     (x : 𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (canonicalTwoCell B S hS f E d).hom.app
         ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
           (AsSmall.up.{max u v, max (u + 1) v w, max v w}.obj x)) =
@@ -118,8 +118,8 @@ lemma canonicalTwoCell_hom_app_ι (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j
         eqToHom (Functor.congr_obj (colimitComparison_comp_splitFiberMap B S hS f E d)
           ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
             (AsSmall.up.{max u v, max (u + 1) v w, max v w}.obj x))) :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   congrArg (fun m => AsSmall.down.{max u v, max (u + 1) v w, max (u + 1) v w}.map m)
     (canonicalTwoCellUp_hom_app_ι.{u, v, w, max (u + 1) v w, max u v} B S hS f E d j x)
 
@@ -127,8 +127,8 @@ lemma canonicalTwoCell_hom_app_ι (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j
 lift, inverse side.** -/
 lemma canonicalTwoCell_inv_app_ι (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j : Iᵒᵖ)
     (x : 𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (canonicalTwoCell B S hS f E d).inv.app
         ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
           (AsSmall.up.{max u v, max (u + 1) v w, max v w}.obj x)) =
@@ -143,8 +143,8 @@ lemma canonicalTwoCell_inv_app_ι (E : I ⥤ BigFppfOver B S hS) (d : Cone E) (j
         eqToHom (congrArg (Deformation.Artin.evaluateSplitFiber 𝒳.val.p d.pt ⋙
             Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt).obj
           (Deformation.Artin.colimitDesc_ι_down_obj 𝒳.val.p E d j x)).symm :=
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   congrArg (fun m => AsSmall.down.{max u v, max (u + 1) v w, max (u + 1) v w}.map m)
     (canonicalTwoCellUp_inv_app_ι.{u, v, w, max (u + 1) v w, max u v} B S hS f E d j x)
 

@@ -124,7 +124,7 @@ theorem symmetricAlgebraTotalAugmentation_app_incl_of_ne {n : ℤ} (hn : n ≠ 0
     (W : (Opens X)ᵒᵖ) (x : (symPiece E n).obj W) :
     ((Scheme.Modules.symmetricAlgebraTotalAugmentation X E).app W).hom
         ((symPresheafAlgebra E).incl n x) = 0 := by
-  show Stacks.RelativeSpec.pieceZeroAugmentation (Scheme.Modules.symmetricAlgebra X E)
+  change Stacks.RelativeSpec.pieceZeroAugmentation (Scheme.Modules.symmetricAlgebra X E)
       (Scheme.Modules.symmetricAlgebraPieceZeroIso X E) W
         ((symPresheafAlgebra E).degreeZeroComponent W ((symPresheafAlgebra E).incl n x)) = 0
   rw [(symPresheafAlgebra E).degreeZeroComponent_incl_of_ne hn W x, map_zero]
@@ -143,7 +143,7 @@ theorem symSectionsRingEquiv_ι (m : Γ(E, V)) :
         ⟨SymmetricAlgebra.ι Γ(X, V) Γ(E, V) m, SymPow.ι_mem_symmetricPower m⟩ :=
     DirectSum.decompose_of_mem (fun n : ℕ => SymPow.symmetricPower n Γ(X, V) Γ(E, V))
       (SymPow.ι_mem_symmetricPower m)
-  show Stacks.RelativeSpec.totalSectionsRingEquiv X (Scheme.Modules.symmetricAlgebra X E)
+  change Stacks.RelativeSpec.totalSectionsRingEquiv X (Scheme.Modules.symmetricAlgebra X E)
       (Scheme.Modules.symmetricAlgebra_mul_comm X E) hV
         (ofSymPowers E hV (DirectSum.decompose
           (fun n : ℕ => SymPow.symmetricPower n Γ(X, V) Γ(E, V))
@@ -185,7 +185,6 @@ theorem symmetricAlgebraSheafAugmentation_app_symSectionsRingEquiv
       rw [symSectionsRingEquiv_ι, symmetricAlgebraSheafAugmentation_app_totalUnit,
         symmetricAlgebraTotalAugmentation_app_incl_of_ne E one_ne_zero,
         SymmetricAlgebra.algebraMapInv_ι]
-      rfl
   | mul a b ha hb => rw [map_mul, map_mul, ha, hb, map_mul]
   | add a b ha hb => rw [map_add, map_add, ha, hb, map_add]
 
@@ -233,11 +232,11 @@ the universal map `Sym(ℰ) ⟶ π_* 𝒪_{𝐕(ℰ)}` of the relative spectrum 
 `Stacks.RelativeSpec.universalAlgebraMap`, which is invertible there by
 `Stacks.RelativeSpec.isIso_universalAlgebraMap_app`. -/
 def chartSectionsIso :
-    Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.1) ≅
-      (Scheme.Modules.symmetricAlgebraSheaf X E).sections V.1 :=
+    Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.val) ≅
+      (Scheme.Modules.symmetricAlgebraSheaf X E).sections V.val :=
   haveI := Stacks.RelativeSpec.isIso_universalAlgebraMap_app (vectorBundleSituation X E) V
   (asIso ((Stacks.RelativeSpec.universalAlgebraMap (vectorBundleSituation X E)).right.app
-    (op V.1))).symm
+    (op V.val))).symm
 
 /-- **The zero section of `𝐕(ℰ)` is cut out by the augmentation of `Sym(ℰ)` over an affine open
 of the base.**  Under the identification `Stacks.VectorBundleConormal.chartSectionsIso` of the
@@ -252,33 +251,33 @@ statement names, because the chart is a monomorphism; the passage to rings is
 `AlgebraicGeometry.Scheme.Opens.toSpecΓ_appTop` and
 `AlgebraicGeometry.Scheme.ΓSpecIso_naturality`. -/
 theorem appLE_vectorBundleZeroSection :
-    (vectorBundleZeroSection X E).appLE (vectorBundleToBase X E ⁻¹ᵁ V.1) V.1
-        (le_of_eq (preimage_chartOpen E V.1).symm) =
+    (vectorBundleZeroSection X E).appLE (vectorBundleToBase X E ⁻¹ᵁ V.val) V.val
+        (le_of_eq (preimage_chartOpen E V.val).symm) =
       (chartSectionsIso E V).hom ≫
-        (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1) := by
-  have hle : V.1 ≤ vectorBundleZeroSection X E ⁻¹ᵁ (vectorBundleToBase X E ⁻¹ᵁ V.1) :=
-    le_of_eq (preimage_chartOpen E V.1).symm
-  set W : (vectorBundle X E).Opens := vectorBundleToBase X E ⁻¹ᵁ V.1 with hW
+        (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val) := by
+  have hle : V.val ≤ vectorBundleZeroSection X E ⁻¹ᵁ (vectorBundleToBase X E ⁻¹ᵁ V.val) :=
+    le_of_eq (preimage_chartOpen E V.val).symm
+  set W : (vectorBundle X E).Opens := vectorBundleToBase X E ⁻¹ᵁ V.val with hW
   set a : X ⟶ vectorBundle X E := vectorBundleZeroSection X E with ha
-  set R : CommRingCat.{u} := (Scheme.Modules.symmetricAlgebraSheaf X E).sections V.1 with hR
-  set aug : R ⟶ Γ(X, V.1) :=
-    (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1) with haug
+  set R : CommRingCat.{u} := (Scheme.Modules.symmetricAlgebraSheaf X E).sections V.val with hR
+  set aug : R ⟶ Γ(X, V.val) :=
+    (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val) with haug
   set G := Stacks.RelativeSpec.gluedSpectrum (vectorBundleSituation X E) with hG
   set c : Spec R ⟶ W.toScheme := (G.chartIsoPreimage V).hom with hc
   have hchart : c ≫ W.ι = G.chart V :=
     Stacks.RelativeSpec.GluedSpectrum.chartIsoPreimage_hom_ι G V
-  set b : V.1.toScheme ⟶ W.toScheme := V.1.toSpecΓ ≫ Spec.map aug ≫ c with hb
-  have hres : a.resLE W V.1 hle = b := by
+  set b : V.val.toScheme ⟶ W.toScheme := V.val.toSpecΓ ≫ Spec.map aug ≫ c with hb
+  have hres : a.resLE W V.val hle = b := by
     have : Mono W.ι := inferInstance
     rw [← cancel_mono W.ι, Scheme.Hom.resLE_comp_ι, hb]
     simp only [Category.assoc]
     rw [hchart]
     exact ι_vectorBundleZeroSection X E V
-  have htop : W.topIso.hom ≫ a.appLE W V.1 hle ≫ V.1.topIso.inv = b.appTop :=
+  have htop : W.topIso.hom ≫ a.appLE W V.val hle ≫ V.val.topIso.inv = b.appTop :=
     (Scheme.Hom.resLE_app_top a hle).symm.trans (congrArg Scheme.Hom.appTop hres)
-  have hbtop : b.appTop = c.appTop ≫ (Spec.map aug).appTop ≫ V.1.toSpecΓ.appTop :=
+  have hbtop : b.appTop = c.appTop ≫ (Spec.map aug).appTop ≫ V.val.toSpecΓ.appTop :=
     Category.assoc _ _ _
-  have htail : (Spec.map aug).appTop ≫ V.1.toSpecΓ.appTop ≫ V.1.topIso.hom =
+  have htail : (Spec.map aug).appTop ≫ V.val.toSpecΓ.appTop ≫ V.val.topIso.hom =
       (Scheme.ΓSpecIso R).hom ≫ aug := by
     rw [Scheme.Opens.toSpecΓ_appTop, Category.assoc, Iso.inv_hom_id, Category.comp_id,
       Scheme.ΓSpecIso_naturality]
@@ -298,18 +297,18 @@ theorem appLE_vectorBundleZeroSection :
         ((congrArg ((Scheme.ΓSpecIso R).inv ≫ ·) ((reassoc_of% hcc) _)).trans (Iso.inv_hom_id _))
     rw [hinv]
     simp only [Category.assoc]
-  calc a.appLE W V.1 hle
-      = W.topIso.inv ≫ (W.topIso.hom ≫ a.appLE W V.1 hle ≫ V.1.topIso.inv) ≫
-          V.1.topIso.hom := by
+  calc a.appLE W V.val hle
+      = W.topIso.inv ≫ (W.topIso.hom ≫ a.appLE W V.val hle ≫ V.val.topIso.inv) ≫
+          V.val.topIso.hom := by
         simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
-    _ = W.topIso.inv ≫ b.appTop ≫ V.1.topIso.hom := by rw [htop]
-    _ = W.topIso.inv ≫ (c.appTop ≫ (Spec.map aug).appTop ≫ V.1.toSpecΓ.appTop) ≫
-          V.1.topIso.hom := by rw [hbtop]
-    _ = W.topIso.inv ≫ c.appTop ≫ (Spec.map aug).appTop ≫ V.1.toSpecΓ.appTop ≫
-          V.1.topIso.hom := by simp only [Category.assoc]
+    _ = W.topIso.inv ≫ b.appTop ≫ V.val.topIso.hom := by rw [htop]
+    _ = W.topIso.inv ≫ (c.appTop ≫ (Spec.map aug).appTop ≫ V.val.toSpecΓ.appTop) ≫
+          V.val.topIso.hom := by rw [hbtop]
+    _ = W.topIso.inv ≫ c.appTop ≫ (Spec.map aug).appTop ≫ V.val.toSpecΓ.appTop ≫
+          V.val.topIso.hom := by simp only [Category.assoc]
     _ = W.topIso.inv ≫ c.appTop ≫ (Scheme.ΓSpecIso R).hom ≫ aug := by rw [htail]
     _ = (chartSectionsIso E V).hom ≫
-          (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1) := hgoal.symm
+          (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val) := hgoal.symm
 
 end Chart
 
@@ -320,9 +319,9 @@ variable {X : Scheme.{u}} (E : X.Modules) [E.IsQuasicoherent] (V : X.affineOpens
 /-- The sections of `𝐕(ℰ)` over the chart above an affine open `V` of the base, as the symmetric
 algebra of `Γ(ℰ, V)` over `Γ(X, V)`. -/
 def chartSymSectionsIso :
-    CommRingCat.of (SymmetricAlgebra Γ(X, V.1) Γ(E, V.1)) ≅
-      Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.1) :=
-  (Stacks.SymAlgSections.symSectionsRingEquiv E V.2).toCommRingCatIso ≪≫
+    CommRingCat.of (SymmetricAlgebra Γ(X, V.val) Γ(E, V.val)) ≅
+      Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.val) :=
+  (Stacks.SymAlgSections.symSectionsRingEquiv E V.property).toCommRingCatIso ≪≫
     (chartSectionsIso E V).symm
 
 /-- **The ideal cut out by the zero section of `𝐕(ℰ)` over the chart above an affine open of the
@@ -331,41 +330,42 @@ base is the augmentation ideal of the symmetric algebra.**
 This is `Stacks.VectorBundleConormal.appLE_vectorBundleZeroSection` combined with
 `Stacks.SymAlgSections.comap_ker_symmetricAlgebraSheafAugmentation_app`. -/
 theorem comap_ker_appLE_vectorBundleZeroSection :
-    (RingHom.ker ((vectorBundleZeroSection X E).appLE (vectorBundleToBase X E ⁻¹ᵁ V.1) V.1
-        (le_of_eq (preimage_chartOpen E V.1).symm)).hom).comap
+    (RingHom.ker ((vectorBundleZeroSection X E).appLE (vectorBundleToBase X E ⁻¹ᵁ V.val) V.val
+        (le_of_eq (preimage_chartOpen E V.val).symm)).hom).comap
           (chartSymSectionsIso E V).hom.hom =
-      SymmetricAlgebra.augmentationIdeal Γ(X, V.1) Γ(E, V.1) := by
+      SymmetricAlgebra.augmentationIdeal Γ(X, V.val) Γ(E, V.val) := by
   have hcomp : (chartSymSectionsIso E V).hom ≫ (chartSectionsIso E V).hom =
-      (Stacks.SymAlgSections.symSectionsRingEquiv E V.2).toCommRingCatIso.hom := by
-    show ((Stacks.SymAlgSections.symSectionsRingEquiv E V.2).toCommRingCatIso ≪≫
+      (Stacks.SymAlgSections.symSectionsRingEquiv E V.property).toCommRingCatIso.hom := by
+    change ((Stacks.SymAlgSections.symSectionsRingEquiv E V.property).toCommRingCatIso ≪≫
         (chartSectionsIso E V).symm).hom ≫ (chartSectionsIso E V).hom = _
     rw [Iso.trans_hom, Category.assoc, Iso.symm_hom, Iso.inv_hom_id, Category.comp_id]
   refine Stacks.SymAlgSections.comap_ker_eq_augmentationIdeal _ _ fun x => ?_
-  calc ((vectorBundleZeroSection X E).appLE (vectorBundleToBase X E ⁻¹ᵁ V.1) V.1
-            (le_of_eq (preimage_chartOpen E V.1).symm)).hom
+  calc ((vectorBundleZeroSection X E).appLE (vectorBundleToBase X E ⁻¹ᵁ V.val) V.val
+            (le_of_eq (preimage_chartOpen E V.val).symm)).hom
               ((chartSymSectionsIso E V).hom.hom x)
         = ((chartSymSectionsIso E V).hom ≫ (chartSectionsIso E V).hom ≫
-            (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1)).hom x :=
+            (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val)).hom x :=
           congrArg
-            (fun φ : Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.1) ⟶ Γ(X, V.1) =>
+            (fun φ : Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.val) ⟶ Γ(X, V.val) =>
               φ.hom ((chartSymSectionsIso E V).hom.hom x))
             (appLE_vectorBundleZeroSection E V)
       _ = (((chartSymSectionsIso E V).hom ≫ (chartSectionsIso E V).hom) ≫
-            (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1)).hom x :=
-          congrArg (fun φ : CommRingCat.of (SymmetricAlgebra Γ(X, V.1) Γ(E, V.1)) ⟶ Γ(X, V.1) =>
-            φ.hom x) (Category.assoc _ _ _).symm
-      _ = ((Stacks.SymAlgSections.symSectionsRingEquiv E V.2).toCommRingCatIso.hom ≫
-            (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1)).hom x :=
+            (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val)).hom x :=
           congrArg
-            (fun φ : CommRingCat.of (SymmetricAlgebra Γ(X, V.1) Γ(E, V.1)) ⟶
-                (Scheme.Modules.symmetricAlgebraSheaf X E).sections V.1 =>
-              (φ ≫ (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1)).hom x)
+              (fun φ : CommRingCat.of (SymmetricAlgebra Γ(X, V.val) Γ(E, V.val)) ⟶ Γ(X, V.val) =>
+            φ.hom x) (Category.assoc _ _ _).symm
+      _ = ((Stacks.SymAlgSections.symSectionsRingEquiv E V.property).toCommRingCatIso.hom ≫
+            (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val)).hom x :=
+          congrArg
+            (fun φ : CommRingCat.of (SymmetricAlgebra Γ(X, V.val) Γ(E, V.val)) ⟶
+                (Scheme.Modules.symmetricAlgebraSheaf X E).sections V.val =>
+              (φ ≫ (Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val)).hom x)
             hcomp
-      _ = ((Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.1)).hom
-            (Stacks.SymAlgSections.symSectionsRingEquiv E V.2 x) := rfl
+      _ = ((Scheme.Modules.symmetricAlgebraSheafAugmentation X E).app (op V.val)).hom
+            (Stacks.SymAlgSections.symSectionsRingEquiv E V.property x) := rfl
       _ = SymmetricAlgebra.algebraMapInv x :=
           Stacks.SymAlgSections.symmetricAlgebraSheafAugmentation_app_symSectionsRingEquiv
-            E V.2 x
+            E V.property x
 
 /-- **The conormal module of the zero section of `𝐕(ℰ)` over the chart above an affine open of
 the base.**  As a module over the sections `Sym_{Γ(X, V)}(Γ(ℰ, V))` of `Sym(ℰ)` on the chart, the
@@ -376,13 +376,13 @@ identifies with `Γ(ℰ, V)`.
 `ℰ` is quasi-coherent and nothing more; it is not assumed finite locally free, and `X` is an
 arbitrary scheme. -/
 def zeroSectionCotangentIso :
-    ModuleCat.of (SymmetricAlgebra Γ(X, V.1) Γ(E, V.1))
-        (SymmetricAlgebra.augmentationIdeal Γ(X, V.1) Γ(E, V.1)).Cotangent ≅
+    ModuleCat.of (SymmetricAlgebra Γ(X, V.val) Γ(E, V.val))
+        (SymmetricAlgebra.augmentationIdeal Γ(X, V.val) Γ(E, V.val)).Cotangent ≅
       (ModuleCat.restrictScalars (chartSymSectionsIso E V).hom.hom).obj
-        (ModuleCat.of Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.1)
+        (ModuleCat.of Γ(vectorBundle X E, vectorBundleToBase X E ⁻¹ᵁ V.val)
           (RingHom.ker ((vectorBundleZeroSection X E).appLE
-            (vectorBundleToBase X E ⁻¹ᵁ V.1) V.1
-            (le_of_eq (preimage_chartOpen E V.1).symm)).hom).Cotangent) :=
+            (vectorBundleToBase X E ⁻¹ᵁ V.val) V.val
+            (le_of_eq (preimage_chartOpen E V.val).symm)).hom).Cotangent) :=
   (Ideal.Cotangent.equivOfEq _ _
       (comap_ker_appLE_vectorBundleZeroSection E V).symm).toModuleIso ≪≫
     Stacks.Conormal.cotangentComapIso (chartSymSectionsIso E V) _

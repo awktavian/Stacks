@@ -10,6 +10,7 @@ public import Mathlib.CategoryTheory.Sites.Abelian
 public import Mathlib.CategoryTheory.Sites.Limits
 public import Mathlib.Topology.Sheaves.Abelian
 public import Mathlib.Algebra.Category.Grp.Abelian
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Sections of a sheaf along a decomposition into disjoint open subsets

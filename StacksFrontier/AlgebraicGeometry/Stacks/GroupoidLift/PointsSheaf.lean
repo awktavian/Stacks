@@ -70,7 +70,7 @@ theorem exists_relPoints_map_eq (hX : Presheaf.IsSheaf (BigFppfOver.topology B S
   have hsheaf := isSheafFor_singleton_specOverMap hX f hsurj het
   rw [Presieve.isSheafFor_singleton] at hsheaf
   have hpb := isPullback_SpecMap_of_isPushout _ _ _ _ hpush
-  obtain ⟨x, hx, -⟩ := hsheaf z.1 (by
+  obtain ⟨x, hx, -⟩ := hsheaf z.val (by
     intro Z p₁ p₂ hp
     let q₁ : (BigFppfOver.toScheme B S hS).obj Z ⟶ Spec (CommRingCat.of N'.obj) :=
       (BigFppfOver.toScheme B S hS).map p₁
@@ -109,7 +109,7 @@ theorem exists_relPoints_map_eq (hX : Presheaf.IsSheaf (BigFppfOver.topology B S
   have hepi := Flat.epi_of_flat_of_surjective
     (Spec.map (CommRingCat.ofHom (f.hom.hom : N.obj →+* N'.obj)))
   have h1 := NatTrans.naturality_apply π (specOverMap f).op x
-  rw [hx, show π.app _ z.1 = specOverToBase N' from z.2] at h1
+  rw [hx, show π.app _ z.val = specOverToBase N' from z.property] at h1
   have h1' : specOverMap f ≫ π.app _ x = specOverMap f ≫ specOverToBase N := by
     rw [specOverMap_comp_toBase]
     exact h1.symm

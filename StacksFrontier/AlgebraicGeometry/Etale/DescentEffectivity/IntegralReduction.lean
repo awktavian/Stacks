@@ -62,7 +62,7 @@ theorem qcSepEtaleEffective_of_forall_isNoetherian_isFinite {S X : Scheme.{u}} (
     QcSepEtaleEffective f := by
   refine qcSepEtaleEffective_of_isOpenCover f (fun U : S.affineOpens ↦ (U : S.Opens))
     (iSup_affineOpens_eq_top S) fun U ↦ ?_
-  have : IsAffine (U : S.Opens).toScheme := U.2
+  have : IsAffine (U : S.Opens).toScheme := U.property
   refine qcSepEtaleEffective_of_forall_isFinite_finitePresentation
     (pullback.snd f (U : S.Opens).ι) fun Y g hfin hfp hsurj ↦ ?_
   have := hfin

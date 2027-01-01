@@ -89,9 +89,9 @@ private theorem periodicDeterminant_eq_of_linearEquiv
     infer_instance
   have hconn :
       (AlgebraicGeometry.connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-        hφ hψ hKφ hKψ hQφ hQψ).1.1 =
+        hφ hψ hKφ hKψ hQφ hQψ).val.1 =
       (AlgebraicGeometry.connectingEquivs φ ψ φ' ψ' α hφψ hψφ hφ'ψ' hψ'φ'
-        hφ hψ hKφ hKψ hQφ hQψ).1.2 :=
+        hφ hψ hKφ hKψ hQφ hQψ).val.2 :=
     LinearEquiv.ext fun _ => Subsingleton.elim _ _
   exact AlgebraicGeometry.periodicDeterminant_eq_of_connecting_eq
     φ ψ φ' ψ' α hM hM' hφψ hψφ hφ'ψ' hψ'φ' hφ hψ hKφ hKψ hQφ hQψ hconn
@@ -331,10 +331,10 @@ private theorem residueDegree_eq_one_of_closedImmersion
 rational function is its residue-field value. -/
 private theorem residue_rationalFunctionsEquivFunctionField
     (Y : Scheme.{u}) [IsIntegral Y] (a : rationalFunctions Y) :
-    Y.residue (genericPoint Y) ((rationalFunctionsEquivFunctionField Y).1 a) =
-      (rationalFunctionsEquivResidueField Y).1 a := by
+    Y.residue (genericPoint Y) ((rationalFunctionsEquivFunctionField Y).val a) =
+      (rationalFunctionsEquivResidueField Y).val a := by
   obtain ⟨U, hηU, s, hs⟩ := Y.presheaf.exists_germ_eq
-    ((rationalFunctionsEquivFunctionField Y).1 a)
+    ((rationalFunctionsEquivFunctionField Y).val a)
   have hD : Dense (U : Set Y) := by
     rw [dense_iff_closure_eq]
     apply Set.eq_univ_of_univ_subset
@@ -342,11 +342,11 @@ private theorem residue_rationalFunctionsEquivFunctionField
     exact closure_mono (Set.singleton_subset_iff.mpr hηU)
   let D : DenseOpen Y := ⟨U, hD⟩
   have heq : ofSection Y D s = a := by
-    apply (rationalFunctionsEquivFunctionField Y).1.injective
-    rw [(rationalFunctionsEquivFunctionField Y).2 D s hηU]
+    apply (rationalFunctionsEquivFunctionField Y).val.injective
+    rw [(rationalFunctionsEquivFunctionField Y).property D s hηU]
     exact hs
-  rw [← heq, (rationalFunctionsEquivFunctionField Y).2 D s hηU,
-    (rationalFunctionsEquivResidueField Y).2 D s hηU]
+  rw [← heq, (rationalFunctionsEquivFunctionField Y).property D s hηU,
+    (rationalFunctionsEquivResidueField Y).property D s hηU]
   rfl
 
 /-- For a closed immersion of an integral scheme, the order of vanishing on the quotient of a
@@ -367,28 +367,28 @@ private theorem ordFrac_eq_of_closedImmersion_residueField_equiv
     (a : p.asIdeal.ResidueField) :
     Ring.ordFrac ((X.presheaf.stalk (i y)) ⧸ p.asIdeal) a =
       Ring.ordFrac (Y.presheaf.stalk y)
-        ((rationalFunctionsEquivFunctionField Y).1
-          ((rationalFunctionsEquivResidueField Y).1.symm
+        ((rationalFunctionsEquivFunctionField Y).val
+          ((rationalFunctionsEquivResidueField Y).val.symm
             (i.residueFieldMap (genericPoint Y) (t a)))) := by
   let e₁ := RingEquiv.ofBijective (i.residueFieldMap (genericPoint Y)).hom
     (residueFieldMap_bijective_of_closedImmersion i (genericPoint Y))
   let e := t.trans (e₁.trans
-    ((rationalFunctionsEquivResidueField Y).1.symm.trans
-      (rationalFunctionsEquivFunctionField Y).1))
+    ((rationalFunctionsEquivResidueField Y).val.symm.trans
+      (rationalFunctionsEquivFunctionField Y).val))
   apply ordFrac_quotient_eq_of_residueField_equiv p.asIdeal
     (i.stalkMap y).hom (i.stalkMap_surjective y) e ?_ a
   intro r
   apply (Y.residue (genericPoint Y)).hom.injective
   have hr : Y.residue (genericPoint Y)
-      ((rationalFunctionsEquivFunctionField Y).1
-        ((rationalFunctionsEquivResidueField Y).1.symm
+      ((rationalFunctionsEquivFunctionField Y).val
+        ((rationalFunctionsEquivResidueField Y).val.symm
           (i.residueFieldMap (genericPoint Y) (t (algebraMap _ _ r))))) =
       i.residueFieldMap (genericPoint Y) (t (algebraMap _ _ r)) := by
     rw [residue_rationalFunctionsEquivFunctionField]
-    exact (rationalFunctionsEquivResidueField Y).1.apply_symm_apply _
+    exact (rationalFunctionsEquivResidueField Y).val.apply_symm_apply _
   change Y.residue (genericPoint Y)
-    ((rationalFunctionsEquivFunctionField Y).1
-      ((rationalFunctionsEquivResidueField Y).1.symm
+    ((rationalFunctionsEquivFunctionField Y).val
+      ((rationalFunctionsEquivResidueField Y).val.symm
         (i.residueFieldMap (genericPoint Y) (t (algebraMap _ _ r))))) = _
   rw [hr, ht]
   have hc := congrArg
@@ -409,7 +409,7 @@ private theorem properPushforward_closedImmersion_apply
     (f : Y ⟶ C.S) [LocallyOfFiniteType f]
     (i : X ⟶ Y) [IsClosedImmersion i] (k : ℤ)
     (c : CycleGroup C (i ≫ f) k) (x : X) :
-    (properPushforward C (i ≫ f) f i rfl k c).1 (i x) = c.1 x := by
+    (properPushforward C (i ≫ f) f i rfl k c).val (i x) = c.val x := by
   rw [properPushforward_apply]
   have hpre : i.base ⁻¹' {i x} = {x} := by
     ext z
@@ -455,12 +455,12 @@ private theorem principalDivisorPushforward_apply_subschemeι
       LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
     principalDivisorPushforward C f V hV g (V.subschemeι z) =
       V.subscheme.ord
-        ((rationalFunctionsEquivFunctionField V.subscheme).1
+        ((rationalFunctionsEquivFunctionField V.subscheme).val
           (g : rationalFunctions V.subscheme)) z := by
   let := hV
   let : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ f)
-  set v := (rationalFunctionsEquivFunctionField V.subscheme).1
+  set v := (rationalFunctionsEquivFunctionField V.subscheme).val
     (g : rationalFunctions V.subscheme) with hv
   have hmem : principalCycle V.subscheme v ∈ cyclesOfDimension C (V.subschemeι ≫ f) k := by
     simpa only [add_sub_cancel_right] using
@@ -478,21 +478,21 @@ private theorem principalDivisorFamilyCoefficient_eq_finsum_on_support
     (hDim : ∀ j, schemeDeltaDimension C ((W j).subschemeι ≫ f) =
       ((k + 1 : ℤ) : EInt))
     (g : ∀ j, (rationalFunctions (W j).subscheme)ˣ) (x : X)
-    (y : ∀ j : {j : J // x ∈ (W j).support}, (W j.1).subscheme)
-    (hy : ∀ j : {j : J // x ∈ (W j).support}, (W j.1).subschemeι (y j) = x) :
+    (y : ∀ j : {j : J // x ∈ (W j).support}, (W j.val).subscheme)
+    (hy : ∀ j : {j : J // x ∈ (W j).support}, (W j.val).subschemeι (y j) = x) :
     principalDivisorFamilyCoefficient C f W hW g x =
       ∑ᶠ j : {j : J // x ∈ (W j).support},
-        letI := hW j.1
-        letI := LocallyOfFiniteType.isLocallyNoetherian ((W j.1).subschemeι ≫ f)
-        (W j.1).subscheme.ord
-          ((rationalFunctionsEquivFunctionField (W j.1).subscheme).1
-            (g j.1 : rationalFunctions (W j.1).subscheme)) (y j) := by
+        letI := hW j.val
+        letI := LocallyOfFiniteType.isLocallyNoetherian ((W j.val).subschemeι ≫ f)
+        (W j.val).subscheme.ord
+          ((rationalFunctionsEquivFunctionField (W j.val).subscheme).val
+            (g j.val : rationalFunctions (W j.val).subscheme)) (y j) := by
   unfold principalDivisorFamilyCoefficient
   rw [← finsum_subtype_eq_of_eq_zero_outside _ {j : J | x ∈ (W j).support} (fun j hj ↦
     principalDivisorPushforward_apply_eq_zero_of_notMem_support C f (W j) (hW j) (g j) hj)]
   refine finsum_congr fun j ↦ ?_
-  have h := principalDivisorPushforward_apply_subschemeι C f k (W j.1) (hW j.1) (hDim j.1)
-    (g j.1) (y j)
+  have h := principalDivisorPushforward_apply_subschemeι C f k (W j.val) (hW j.val) (hDim j.val)
+    (g j.val) (y j)
   rw [hy j] at h
   exact h
 
@@ -515,12 +515,12 @@ private theorem schemeDeltaDimension_reducedSupport_le_of_pointwise
   apply iSup_le
   intro Z
   let Q : IrreducibleCloseds Y :=
-    ⟨(Z : Set Y), Z.2.1,
-      isClosed_of_mem_irreducibleComponents (Z : Set Y) Z.2⟩
-  let ξ : Y := Z.2.1.genericPoint
+    ⟨(Z : Set Y), Z.property.1,
+      isClosed_of_mem_irreducibleComponents (Z : Set Y) Z.property⟩
+  let ξ : Y := Z.property.1.genericPoint
   have hξ : IsGenericPoint ξ (Z : Set Y) := by
-    simpa [ξ, isClosed_of_mem_irreducibleComponents (Z : Set Y) Z.2] using
-      Z.2.1.isGenericPoint_genericPoint_closure
+    simpa [ξ, isClosed_of_mem_irreducibleComponents (Z : Set Y) Z.property] using
+      Z.property.1.isGenericPoint_genericPoint_closure
   have hdim := deltaDimension_eq_of_isGenericPoint C g Q ξ hξ
   have hsupport : i ξ ∈ SheafOfModules.supp F := by
     change i ξ ∈ (I.support : Set X)
@@ -548,11 +548,11 @@ theorem relativeDimension_le_of_support_dimension_le
   let W : irreducibleComponents I.subscheme :=
     ⟨irreducibleComponent y, irreducibleComponent_mem_irreducibleComponents y⟩
   let Q : IrreducibleCloseds I.subscheme :=
-    ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set I.subscheme) W.2⟩
-  let η : I.subscheme := W.2.1.genericPoint
+    ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set I.subscheme) W.property⟩
+  let η : I.subscheme := W.property.1.genericPoint
   have hη : IsGenericPoint η (W : Set I.subscheme) :=
-    W.2.1.isGenericPoint_genericPoint
-      (isClosed_of_mem_irreducibleComponents (W : Set I.subscheme) W.2)
+    W.property.1.isGenericPoint_genericPoint
+      (isClosed_of_mem_irreducibleComponents (W : Set I.subscheme) W.property)
   have hspec : η ⤳ y := by
     rw [specializes_iff_mem_closure, hη.def]
     exact mem_irreducibleComponent
@@ -567,7 +567,8 @@ theorem relativeDimension_le_of_support_dimension_le
     rw [schemeDeltaDimension_eq_iSup]
     exact le_iSup (fun Z : irreducibleComponents I.subscheme =>
       (deltaDimension C g
-        ⟨Z, Z.2.1, isClosed_of_mem_irreducibleComponents (Z : Set I.subscheme) Z.2⟩ : EInt)) W
+        ⟨Z, Z.property.1,
+            isClosed_of_mem_irreducibleComponents (Z : Set I.subscheme) Z.property⟩ : EInt)) W
   rw [deltaDimension_eq_of_isGenericPoint C g Q η hη] at hbound
   rw [← relativeDimension_comp_closedImmersion C.dimensionFunction I.subschemeι f y,
     ← hd y]
@@ -580,7 +581,7 @@ private noncomputable def supportComponentClosed {X : Scheme.{u}}
   letI : F.IsFiniteType := isFiniteType_of_isCoherent F
   ⟨Subtype.val '' (Z : Set (SheafOfModules.supp F)),
     (SheafOfModules.isClosed_supp F).isClosedEmbedding_subtypeVal.isClosedMap _
-      (isClosed_of_mem_irreducibleComponents (Z : Set (SheafOfModules.supp F)) Z.2)⟩
+      (isClosed_of_mem_irreducibleComponents (Z : Set (SheafOfModules.supp F)) Z.property)⟩
 
 /-- The reduced closed subscheme of `X` carried by an irreducible component of the support of a
 coherent sheaf. -/
@@ -617,21 +618,21 @@ private theorem supportComponentIdeal_locallyFinite {X : Scheme.{u}}
     (P : irreducibleComponents (SheafOfModules.supp F : Set X) → Prop) :
     LocallyFinite
       (fun j : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) // P Z} =>
-        ((supportComponentIdeal F j.1).support : Set X)) := by
+        ((supportComponentIdeal F j.val).support : Set X)) := by
   intro x
   obtain ⟨U, hU, hfin⟩ := locallyFinite_irreducibleComponents_supp F x
   refine ⟨U, hU, ?_⟩
   let A : Set (irreducibleComponents (SheafOfModules.supp F : Set X)) :=
     {Z | ((Subtype.val '' (Z : Set (SheafOfModules.supp F))) ∩ U).Nonempty}
   have hbasefin : A.Finite := by simpa [A] using hfin
-  let idx := fun j : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) // P Z} => j.1
+  let idx := fun j : {Z : irreducibleComponents (SheafOfModules.supp F : Set X) // P Z} => j.val
   have hpre : (idx ⁻¹' A).Finite := by
     apply Set.Finite.preimage (f := idx) (s := A) _ hbasefin
     intro a ha b hb hab
     exact Subtype.ext hab
   apply hpre.subset
   intro j hj
-  change ((Subtype.val '' (j.1 : Set (SheafOfModules.supp F))) ∩ U).Nonempty at hj
+  change ((Subtype.val '' (j.val : Set (SheafOfModules.supp F))) ∩ U).Nonempty at hj
   simpa [A, idx] using hj
 
 /-- The closed subscheme attached to a component of the support is integral. -/
@@ -644,7 +645,7 @@ private theorem supportComponentIdeal_integral {X : Scheme.{u}}
   let I := supportComponentIdeal F Z
   have hsupport : (I.support : Set X) = (T : Set X) := supportComponentIdeal_support F Z
   have hirr : IsIrreducible (T : Set X) :=
-    Z.2.1.image _ continuous_subtype_val.continuousOn
+    Z.property.1.image _ continuous_subtypeVal.continuousOn
   have : IsReduced I.subscheme :=
     Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal T
   have : IrreducibleSpace I.subscheme :=
@@ -663,7 +664,7 @@ private theorem supportComponentIdeal_genericPoint {X : Scheme.{u}}
     [IsIntegral (supportComponentIdeal F Z).subscheme] :
     (supportComponentIdeal F Z).subschemeι
       (genericPoint (supportComponentIdeal F Z).subscheme) =
-        (Z.2.1.genericPoint).1 := by
+        (Z.property.1.genericPoint).val := by
   let I := supportComponentIdeal F Z
   let : F.IsFiniteType := isFiniteType_of_isCoherent F
   let : IsIntegral I.subscheme := supportComponentIdeal_integral F Z
@@ -671,10 +672,11 @@ private theorem supportComponentIdeal_genericPoint {X : Scheme.{u}}
   have hsupport := supportComponentIdeal_support F Z
   have htop : Topology.IsClosedEmbedding (Subtype.val : SheafOfModules.supp F → X) :=
     (SheafOfModules.isClosed_supp F).isClosedEmbedding_subtypeVal
-  have hη : IsGenericPoint ((Z.2.1.genericPoint).1) (I.support : Set X) := by
-    have hZgen : IsGenericPoint Z.2.1.genericPoint Zset :=
-      Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents Zset Z.2)
-    change closure ({(Z.2.1.genericPoint).1} : Set X) = (I.support : Set X)
+  have hη : IsGenericPoint ((Z.property.1.genericPoint).val) (I.support : Set X) := by
+    have hZgen : IsGenericPoint Z.property.1.genericPoint Zset :=
+      Z.property.1.isGenericPoint_genericPoint
+          (isClosed_of_mem_irreducibleComponents Zset Z.property)
+    change closure ({(Z.property.1.genericPoint).val} : Set X) = (I.support : Set X)
     rw [hsupport, ← Set.image_singleton, htop.closure_image_eq, hZgen.def]
   have hI : IsGenericPoint (I.subschemeι (genericPoint I.subscheme))
       (I.support : Set X) := by
@@ -694,7 +696,7 @@ private theorem supportComponentIdeal_schemeDeltaDimension
     (Z : irreducibleComponents (SheafOfModules.supp F : Set X))
     (k : ℤ)
     (hδ : relativeDimension C.dimensionFunction f
-      (Z.2.1.genericPoint).1 = k) :
+      (Z.property.1.genericPoint).val = k) :
     schemeDeltaDimension C
       ((supportComponentIdeal F Z).subschemeι ≫ f) = (k : EInt) := by
   let I := supportComponentIdeal F Z

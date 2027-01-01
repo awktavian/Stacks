@@ -116,7 +116,7 @@ instance hasAffineProperty_isIndQuasiAffineHom :
       rw [Scheme.preimage_basicOpen_top]
       exact IsIndQuasiAffine.of_isOpenImmersion (X.basicOpen (f.appTop r)).ι
     · intro X Y _ f S hS hS'
-      have hS'' : ∀ r : S, IsIndQuasiAffine (f ⁻¹ᵁ Y.basicOpen r.1).toScheme := hS'
+      have hS'' : ∀ r : S, IsIndQuasiAffine (f ⁻¹ᵁ Y.basicOpen r.val).toScheme := hS'
       refine ⟨fun W hW ↦ ?_⟩
       have : CompactSpace W.toScheme := isCompact_iff_compactSpace.mp hW
       apply_fun Ideal.map ((W.ι ≫ f).appTop).hom at hS

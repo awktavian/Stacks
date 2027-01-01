@@ -203,7 +203,7 @@ theorem isFiniteLocallyFree_free_ulift (X : Scheme.{u}) (p : ℕ) [Fact p.Prime]
         (ULift.{u} (Fin r))) :=
   have := AlgebraicGeometry.SheafOfModules.isFiniteLocallyFreeOfRank_free
     (R := frobeniusColimitRingSheaf X p hX) r
-  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ r
+  AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ r
 
 /-- **The free object of rank `r`** of the category of finite locally free modules over the
 Frobenius colimit of the structure sheaf. Naming it keeps a concrete instantiation small: the

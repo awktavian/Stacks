@@ -269,9 +269,9 @@ public theorem isQuasiCompactObject_of_compactSpace (X : SmallEtale B S hS)
 /-- An affine open of `S`, as an object of the small étale site of `S`, is a quasi-compact object
 of that site: its underlying scheme is affine, hence a quasi-compact space. -/
 public theorem isQuasiCompactObject_opensObj_affineOpen (U : S.affineOpens) :
-    (topology B S hS).IsQuasiCompactObject ((opensToSmallEtale B S hS).obj U.1) :=
+    (topology B S hS).IsQuasiCompactObject ((opensToSmallEtale B S hS).obj U.val) :=
   isQuasiCompactObject_of_compactSpace B S hS _
-    (inferInstanceAs (CompactSpace ↥((U.1 : Scheme.{u}))))
+    (inferInstanceAs (CompactSpace ↥((U.val : Scheme.{u}))))
 
 /-! ### The unit at a free module -/
 
@@ -295,11 +295,11 @@ public theorem isIso_unit_app_free (I : Type u) :
     IsIso ((associatedModuleAdjunction B S hS).unit.app
       (SheafOfModules.free (R := S.ringCatSheaf) I)) :=
   Scheme.Modules.isIso_of_isIso_app_affineOpens _ fun U =>
-    SheafOfModules.isIso_toSheaf_map_unit_app_free_app (structureMap B S hS) U.1
-      (Stacks.SheafOfModules.isQuasiCompactObject_of_isCompact (X := TopCat.of ↥S) U.1
-        (by simpa using U.2.isCompact))
+    SheafOfModules.isIso_toSheaf_map_unit_app_free_app (structureMap B S hS) U.val
+      (Stacks.SheafOfModules.isQuasiCompactObject_of_isCompact (X := TopCat.of ↥S) U.val
+        (by simpa using U.property.isCompact))
       (isQuasiCompactObject_opensObj_affineOpen B S hS U)
-      (isIso_structureMap_hom_app B S hS (op U.1)) I
+      (isIso_structureMap_hom_app B S hS (op U.val)) I
 
 /-- **Stacks 06VE (1) on the small étale site, with free target.**  For every `𝒪_S`-module `𝓕`
 and every type `I`, the map `Hom(𝓕, ⊕_I 𝒪_S) ⟶ Hom(𝓕^a, ⊕_I 𝒪)` given by `β ↦ β^a` is bijective,

@@ -80,10 +80,10 @@ theorem existsUnique_opens_preimage_eq_of_flat_of_quasiCompact_of_surjective (W'
       (pullback.snd f f).base ⁻¹' (W' : Set T')) :
     ∃! W : T.Opens, f ⁻¹ᵁ W = W' := by
   obtain ⟨W, ⟨hWo, hWpre⟩, hWuniq⟩ :=
-    existsUnique_isOpen_preimage_eq_of_flat_of_quasiCompact_of_surjective f W'.2 hcompat
+    existsUnique_isOpen_preimage_eq_of_flat_of_quasiCompact_of_surjective f W'.is_open' hcompat
   refine ⟨⟨W, hWo⟩, TopologicalSpace.Opens.ext hWpre, ?_⟩
   intro V hV
-  refine TopologicalSpace.Opens.ext (hWuniq (V : Set T) ⟨V.2, ?_⟩)
+  refine TopologicalSpace.Opens.ext (hWuniq (V : Set T) ⟨V.is_open', ?_⟩)
   exact congrArg (fun U : T'.Opens => (U : Set T')) hV
 
 end AlgebraicGeometry

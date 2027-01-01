@@ -100,41 +100,41 @@ property of the fibre product, and back along the second projection. -/
 public def fiberPointLiftEquiv :
     GeometricFiberPoint B f s ≃
       {q : s.source ⟶ (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) //
-        q ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.1} where
+        q ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.val} where
   toFun x := ⟨fiberPointLift B f s V u x, fiberPointLift_comp_fst B f s V u x⟩
-  invFun q := ⟨q.1 ≫ B.inclusion.map (pullback.snd V.obj.hom f), by
+  invFun q := ⟨q.val ≫ B.inclusion.map (pullback.snd V.obj.hom f), by
     have hsq : IsPullback (B.inclusion.map (pullback.fst V.obj.hom f))
         (B.inclusion.map (pullback.snd V.obj.hom f)) (B.inclusion.map V.obj.hom)
         (B.inclusion.map f) := (IsPullback.of_hasPullback V.obj.hom f).map B.inclusion
-    exact (Category.assoc _ _ _).trans <| (congrArg (q.1 ≫ ·) hsq.w.symm).trans <|
-      (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _) q.2).trans u.2⟩
+    exact (Category.assoc _ _ _).trans <| (congrArg (q.val ≫ ·) hsq.w.symm).trans <|
+      (Category.assoc _ _ _).symm.trans <| (congrArg (· ≫ _) q.property).trans u.property⟩
   left_inv x := Subtype.ext (fiberPointLift_comp_snd B f s V u x)
   right_inv q := Subtype.ext
     (((IsPullback.of_hasPullback V.obj.hom f).map B.inclusion).hom_ext
-      ((fiberPointLift_comp_fst B f s V u _).trans q.2.symm)
+      ((fiberPointLift_comp_fst B f s V u _).trans q.property.symm)
       (fiberPointLift_comp_snd B f s V u _))
 
 /-- The bijection with the `s̄`-points of the base change is the lift given by the universal
 property of the fibre product. -/
 public theorem fiberPointLiftEquiv_apply (x : GeometricFiberPoint B f s) :
-    (fiberPointLiftEquiv B f s V u x).1 = fiberPointLift B f s V u x :=
+    (fiberPointLiftEquiv B f s V u x).val = fiberPointLift B f s V u x :=
   rfl
 
 /-- The inverse of the bijection with the `s̄`-points of the base change is composition with the
 second projection of the fibre product. -/
 public theorem fiberPointLiftEquiv_symm_apply
     (q : {q : s.source ⟶ (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) //
-      q ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.1}) :
-    ((fiberPointLiftEquiv B f s V u).symm q).1 =
-      q.1 ≫ B.inclusion.map (pullback.snd V.obj.hom f) :=
+      q ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.val}) :
+    ((fiberPointLiftEquiv B f s V u).symm q).val =
+      q.val ≫ B.inclusion.map (pullback.snd V.obj.hom f) :=
   rfl
 
 /-- The lift of the point of the geometric fibre attached to an `s̄`-point of the base change is
 that `s̄`-point. -/
 public theorem fiberPointLift_symm_apply
     (q : {q : s.source ⟶ (SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V) //
-      q ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.1}) :
-    fiberPointLift B f s V u ((fiberPointLiftEquiv B f s V u).symm q) = q.1 := by
+      q ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.val}) :
+    fiberPointLift B f s V u ((fiberPointLiftEquiv B f s V u).symm q) = q.val := by
   rw [← fiberPointLiftEquiv_apply B f s V u ((fiberPointLiftEquiv B f s V u).symm q),
     Equiv.apply_symm_apply]
 
@@ -145,17 +145,17 @@ public def fiberPointLiftOpenEquiv
     {x : GeometricFiberPoint B f s // (fiberPointLift B f s V u x).base default ∈
         (W : Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V)))} ≃
       {q : s.source ⟶ W.toScheme //
-        q ≫ W.ι ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.1} where
-  toFun x := ⟨openPointLift s W (fiberPointLift B f s V u x.1) x.2, by
+        q ≫ W.ι ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.val} where
+  toFun x := ⟨openPointLift s W (fiberPointLift B f s V u x.val) x.property, by
     rw [← Category.assoc, openPointLift_comp_ι, fiberPointLift_comp_fst]⟩
   invFun q :=
-    ⟨(fiberPointLiftEquiv B f s V u).symm ⟨q.1 ≫ W.ι, (Category.assoc _ _ _).trans q.2⟩, by
+    ⟨(fiberPointLiftEquiv B f s V u).symm ⟨q.val ≫ W.ι, (Category.assoc _ _ _).trans q.property⟩, by
       rw [fiberPointLift_symm_apply, ← Scheme.Opens.range_ι]
       exact Set.mem_range_self _⟩
   left_inv x := by
     refine Subtype.ext (Subtype.ext ?_)
-    change (openPointLift s W (fiberPointLift B f s V u x.1) x.2 ≫ W.ι) ≫
-      B.inclusion.map (pullback.snd V.obj.hom f) = x.1.1
+    change (openPointLift s W (fiberPointLift B f s V u x.val) x.property ≫ W.ι) ≫
+      B.inclusion.map (pullback.snd V.obj.hom f) = x.val.val
     rw [openPointLift_comp_ι, fiberPointLift_comp_snd]
   right_inv q := by
     refine Subtype.ext ?_
@@ -167,23 +167,23 @@ public theorem fiberPointLiftOpenEquiv_apply_comp_ι
     (W : ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V)).Opens)
     (x : {x : GeometricFiberPoint B f s // (fiberPointLift B f s V u x).base default ∈
       (W : Set ((SmallEtale.toScheme B X.obj X.property).obj (baseChange B f V)))}) :
-    (fiberPointLiftOpenEquiv B f s V u W x).1 ≫ W.ι = fiberPointLift B f s V u x.1 :=
-  openPointLift_comp_ι s W (fiberPointLift B f s V u x.1) x.2
+    (fiberPointLiftOpenEquiv B f s V u W x).val ≫ W.ι = fiberPointLift B f s V u x.val :=
+  openPointLift_comp_ι s W (fiberPointLift B f s V u x.val) x.property
 
 /-- The points of the geometric fibre lifting into the canonical open of a support finite over
 `V` are the `s̄`-points of that open lying over the chosen lift `ū` of `s̄` to `V`. -/
 public def fiberPointHasFiberLiftEquiv (E : FiniteSupport B f V) :
     {x : GeometricFiberPoint B f s // HasFiberLift B f s V u E x} ≃
       {q : s.source ⟶ (finiteSupportOpen B f V E).toScheme //
-        q ≫ (finiteSupportOpen B f V E).ι ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.1} :=
+        q ≫ (finiteSupportOpen B f V E).ι ≫ B.inclusion.map (pullback.fst V.obj.hom f) = u.val} :=
   fiberPointLiftOpenEquiv B f s V u (finiteSupportOpen B f V E)
 
 /-- The bijection with the `s̄`-points of the canonical open of a support finite over `V` is the
 unrestricted bijection followed by the open immersion. -/
 public theorem fiberPointHasFiberLiftEquiv_apply_comp_ι (E : FiniteSupport B f V)
     (x : {x : GeometricFiberPoint B f s // HasFiberLift B f s V u E x}) :
-    (fiberPointHasFiberLiftEquiv B f s V u E x).1 ≫ (finiteSupportOpen B f V E).ι =
-      fiberPointLift B f s V u x.1 :=
+    (fiberPointHasFiberLiftEquiv B f s V u E x).val ≫ (finiteSupportOpen B f V E).ι =
+      fiberPointLift B f s V u x.val :=
   fiberPointLiftOpenEquiv_apply_comp_ι B f s V u (finiteSupportOpen B f V E) x
 
 end FiberPointSpecPoints

@@ -94,13 +94,15 @@ public theorem phComparison_smallEtaleInclusion (X : (phAssociatedBigEtaleSite B
   ⟨isIso_comparisonUnit_smallEtaleInclusion
       (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+      (fun X F =>
+          (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
       (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
       (BigPHSite.exists_properRefinement B) X F hF,
     isZero_rightDerived_comparisonPushforward_smallEtaleInclusion
       (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+      (fun X F =>
+          (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
       (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
       (BigPHSite.exists_properRefinement B) X F hF⟩
 
@@ -117,7 +119,8 @@ public theorem isIso_phHigherSmallEtaleBaseChange
     (i : ℕ) :
     IsIso (higherSmallEtaleFineBaseChange (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+      (fun X F =>
+          (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
       (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
       (BigPHSite.exists_properRefinement B) f F i) :=
   isIso_higherSmallEtaleFineBaseChange _ _ _ _ _ _ h095T f hf F hF i
@@ -137,7 +140,8 @@ public theorem isIso_phDerivedComparisonUnit_app (X : (phAssociatedBigEtaleSite 
   isIso_derivedComparisonUnit_app_smallEtaleInclusion
       (phAssociatedBigEtaleSite B) B.precoverage
     (BigPHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+    (fun X F =>
+        (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
     (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
       (BigPHSite.exists_properRefinement B) X L hL
 
@@ -154,7 +158,8 @@ public theorem isIso_phDerivedSmallEtaleBaseChange
       ((DerivedCategory.Plus.homologyFunctor _ i).obj L)) :
     IsIso (derivedSmallEtaleFineBaseChange (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+      (fun X F =>
+          (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
       (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
       (BigPHSite.exists_properRefinement B) f L) :=
   isIso_derivedSmallEtaleFineBaseChange _ _ _ _ _ _ h095T f hf L hL
@@ -256,12 +261,14 @@ public theorem isIso_phDerivedSmallEtaleUnit (X : (phAssociatedBigEtaleSite B).S
       ((DerivedCategory.Plus.homologyFunctor _ i).obj L)) :
     IsIso (derivedSmallEtaleFineUnit (phAssociatedBigEtaleSite B) B.precoverage
       (BigPHSite.etalePrecoverage_le_precoverage B)
-      (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+      (fun X F =>
+          (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
       (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
       (BigPHSite.exists_properRefinement B) X L) :=
   isIso_derivedSmallEtaleFineUnit (phAssociatedBigEtaleSite B) B.precoverage
     (BigPHSite.etalePrecoverage_le_precoverage B)
-    (fun X F => (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.1 X.2 F h0A3U).1)
+    (fun X F =>
+        (smallEtaleInverseImage_isSheaf_ph_of_properBaseChange B X.obj X.property F h0A3U).1)
     (properDirectImageComparison_of_cohomologyCommutesWithBaseChange _ h095T)
     (BigPHSite.exists_properRefinement B) X L hL
 

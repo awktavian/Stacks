@@ -278,7 +278,7 @@ theorem ideal_le_span_gen_pow_sup
 of degree `n`. -/
 def symbolFamily (n : ℕ) (j : Fin (n + 1)) : homogeneousSubmodule (Fin 2) k n :=
   ⟨S.symbol n (genMonomial S.gen₁ S.gen₂ n j),
-    S.symbol_mem n (S.genMonomial_mem_ideal (Nat.lt_succ_iff.1 j.2))⟩
+    S.symbol_mem n (S.genMonomial_mem_ideal (Nat.lt_succ_iff.1 j.isLt))⟩
 
 /-- The binary form underlying `symbolFamily n j` is the symbol of the `j`-th degree-`n`
 monomial in the two generators. -/
@@ -332,7 +332,7 @@ theorem top_le_span_symbolFamily
     ⊤ ≤ Submodule.span k (Set.range (S.symbolFamily n)) := by
   intro v _
   obtain ⟨a, ha, hav⟩ :=
-    S.surjective_symbol n (v : MvPolynomial (Fin 2) k) v.2
+    S.surjective_symbol n (v : MvPolynomial (Fin 2) k) v.property
   obtain ⟨u, hu, r, hr, rfl⟩ :=
     Submodule.mem_sup.1 (S.ideal_le_span_gen_pow_sup hgen n ha)
   obtain ⟨c, hc⟩ := exists_repr_of_mem_span_pow S.gen₁ S.gen₂ hu

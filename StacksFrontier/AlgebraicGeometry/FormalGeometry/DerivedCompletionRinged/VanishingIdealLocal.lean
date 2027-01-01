@@ -52,7 +52,8 @@ sheafification and derived-category instances, all of which hold on every
 `AlgebraicGeometry.RingedSite.{u, u, u}` and on each of its slices; in particular it does **not**
 carry `HasBinaryProducts`, which the superficially similar
 `Stacks.Cohomology.isIso_of_isIso_mapDerivedCategory_overFunctor` of
-`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedLocality/InvertibilityOnACovering.lean` does and which would be a hypothesis on the
+`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedLocality/InvertibilityOnACovering.lean` does
+and which would be a hypothesis on the
 site that neither [Stacks, Tag 0998] nor [Stacks, Tag 099F] makes.
 
 The covering family is indexed by the objects of the sieve together with their structure maps,
@@ -127,7 +128,7 @@ object of the slice, and the sieve generated there by the members of `S` contain
 sieve `S` read on `𝒞/U`, because an object of `S` maps to itself. -/
 theorem coversTop_over_sieve (U : X.C) {S : Sieve U} (hS : S ∈ X.J U) :
     (X.J.over U).CoversTop
-      (fun p : Σ W : X.C, {g : W ⟶ U // S.arrows g} => Over.mk p.2.1) := by
+      (fun p : Σ W : X.C, {g : W ⟶ U // S.arrows g} => Over.mk p.2.val) := by
   rw [GrothendieckTopology.coversTop_iff_of_isTerminal _ (Over.mk (𝟙 U)) Over.mkIdTerminal]
   refine (X.J.over U).superset_covering ?_
     (GrothendieckTopology.overEquiv_symm_mem_over (J := X.J) (Over.mk (𝟙 U)) S hS)
@@ -200,7 +201,7 @@ theorem memVanishingIdeal_over_of_locally
         (globalSectionOver (over X U) (Over.mk g) h)) :
     MemVanishingIdeal (over X U) K h :=
   memVanishingIdeal_of_coversTop (over X U) h K (coversTop_over_sieve X U hS)
-    fun p => hK p.1 p.2.1 p.2.2
+    fun p => hK p.1 p.2.val p.2.property
 
 end Local
 

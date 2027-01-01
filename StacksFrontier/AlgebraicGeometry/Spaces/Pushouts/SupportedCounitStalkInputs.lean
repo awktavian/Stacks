@@ -133,15 +133,15 @@ theorem isIso_directImageFiberMap_of_supportOfSheaf (f : Y ⟶ X)
     (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) (i' : W ⟶ Y)
     (hi' : IsClosedImmersion B S hS i'.hom) (f' : W ⟶ Z)
     (hf'int : IsIntegralHom B S hS f'.hom) (hf'inj : UniversallyInjective B S hS f'.hom)
-    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.1)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (hM : supportOfSheaf B S hS Y.1
+    (sq : IsPullback f' i' i f) (y : GeometricPoint B S hS Y.obj)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (hM : supportOfSheaf B S hS Y.obj
         ((SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y)).obj M) ⊆
-      Set.range (pointsMap B S hS W.1 i'.hom)) :
+      Set.range (pointsMap B S hS W.obj i'.hom)) :
     IsIso ((directImageFiberMap B S hS f y).app M) := by
   have h₀ := isIso_app_smallEtaleAbelianDirectImageStalkMap_of_support_of_isPullback B S hS f i
     hi i' hi' f' hf'int hf'inj sq y ((moduleUliftAbelianSheaf B S hS Y).obj M)
-    ((supportOfSheaf_uliftSheaf B S hS Y.1 _).le.trans hM)
+    ((supportOfSheaf_uliftSheaf B S hS Y.obj _).le.trans hM)
   have hc := directImageFiberMap_compat_ulift B S hS f y M
   have : IsIso ((moduleFiberStalkIso B S hS Y y
       (smallEtaleStalkPullbackRingMap B S hS f y)).hom.app M) :=
@@ -263,7 +263,7 @@ variable {X' : AlgebraicSpaces B S hS}
 `g : X' ⟶ X` of algebraic spaces and a geometric point `x̄'` of `X'`. The derived tensor product is
 the total derived extension of scalars along the stalk map `𝒪_{X,g(x̄')} ⟶ 𝒪_{X',x̄'}`.
 `AlgebraicGeometry.Space.derivedPullbackGeometricStalkIso` is a term of this type. -/
-abbrev DerivedPullbackGeometricStalkIsoType (g : X' ⟶ X) (x' : GeometricPoint B S hS X'.1) :
+abbrev DerivedPullbackGeometricStalkIsoType (g : X' ⟶ X) (x' : GeometricPoint B S hS X'.obj) :
     Type _ :=
   geometricDerivedStalk B S hS (geometricPointMap g.hom x') ⋙
       (CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
@@ -282,12 +282,12 @@ It follows from the stalk formula for derived pullbacks: by
 is the comparison of extensions of scalars between two isomorphisms
 (`AlgebraicGeometry.Space.derivedPullbackGeometricStalkComplexMap`). -/
 def DerivedPullbackStalkComparisonStatement : Prop :=
-  ∀ {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) (x' : GeometricPoint B S hS X'.1)
+  ∀ {X' X : AlgebraicSpaces B S hS} (g : X' ⟶ X) (x' : GeometricPoint B S hS X'.obj)
     (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ),
     IsIso ((CochainComplex.DerivedExtensionScalars.totalDerivedExtensionScalars.{u, u, u}
         (stalkStructureMap B S hS g x').hom).comparison.app
       (((Stacks.sheafModuleFiberOfCommRing
-        (etaleSitePoint B S hS X.1 (geometricPointMap g.hom x') X.2)
+        (etaleSitePoint B S hS X.obj (geometricPointMap g.hom x') X.property)
         (smallEtaleRingedTopos B S hS X).O).mapHomologicalComplex (ComplexShape.up ℤ)).obj P)) →
     IsIso ((geometricDerivedStalk B S hS x').map
       ((smallEtaleDerivedModulePullbackComparison B S hS g).app

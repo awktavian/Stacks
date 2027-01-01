@@ -174,15 +174,15 @@ private theorem finite_irreducibleComponents_of_dense_open
     have hc : irreducibleComponent y ∈ irreducibleComponents Y :=
       irreducibleComponent_mem_irreducibleComponents y
     have hcl : closure ({(genericPoints.ofComponent (⟨irreducibleComponent y, hc⟩ :
-        irreducibleComponents Y)).1} : Set Y) = irreducibleComponent y :=
+        irreducibleComponents Y)).val} : Set Y) = irreducibleComponent y :=
       genericPoints.isGenericPoint_ofComponent _
     have hyt : y ∈ closure ({(genericPoints.ofComponent (⟨irreducibleComponent y, hc⟩ :
-        irreducibleComponents Y)).1} : Set Y) := by
+        irreducibleComponents Y)).val} : Set Y) := by
       rw [hcl]
       exact mem_irreducibleComponent
     exact Set.mem_biUnion
       ⟨(genericPoints.ofComponent (⟨irreducibleComponent y, hc⟩ :
-        irreducibleComponents Y)).2, mem_of_mem_closure_singleton hVopen hy hyt⟩ hyt
+        irreducibleComponents Y)).property, mem_of_mem_closure_singleton hVopen hy hyt⟩ hyt
   have hclosed : IsClosed (⋃ t ∈ genericPoints Y ∩ V, closure ({t} : Set Y)) :=
     hfin.isClosed_biUnion fun _ _ => isClosed_closure
   have huniv : ∀ y : Y, y ∈ ⋃ t ∈ genericPoints Y ∩ V, closure ({t} : Set Y) := by

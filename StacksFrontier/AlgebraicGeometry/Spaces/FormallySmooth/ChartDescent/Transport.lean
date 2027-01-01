@@ -105,24 +105,24 @@ variable (ha : a.IsFormallyEtale) {R Q : SmallAlg A' κ} (q : R ⟶ Q)
 
 include hc in
 /-- For a lift `ℓ` of `c₁`, the image of `a.app R ℓ` in `X(Q)` is `a.app Q c₂`. -/
-theorem map_app_lift (ℓ : Lifts q.hom.hom c₁) : X.map q (a.app R ℓ.1) = a.app Q c₂ := by
-  rw [a.natural, ℓ.2, hc]
+theorem map_app_lift (ℓ : Lifts q.hom.hom c₁) : X.map q (a.app R ℓ.val) = a.app Q c₂ := by
+  rw [a.natural, ℓ.property, hc]
 
 /-- **The transport of lifts between two charts with the same image.** -/
 noncomputable def transport (ℓ : Lifts q.hom.hom c₁) : Lifts q.hom.hom c₂ :=
-  ⟨(ha R Q q hq hsq c₂ (a.app R ℓ.1) (map_app_lift q hc ℓ)).exists.choose,
-    (ha R Q q hq hsq c₂ (a.app R ℓ.1) (map_app_lift q hc ℓ)).exists.choose_spec.1⟩
+  ⟨(ha R Q q hq hsq c₂ (a.app R ℓ.val) (map_app_lift q hc ℓ)).exists.choose,
+    (ha R Q q hq hsq c₂ (a.app R ℓ.val) (map_app_lift q hc ℓ)).exists.choose_spec.1⟩
 
 /-- The transport of `ℓ` has the same image under the chart as `ℓ`. -/
 theorem app_transport (ℓ : Lifts q.hom.hom c₁) :
-    a.app R (transport ha q hq hsq hc ℓ).1 = a.app R ℓ.1 :=
-  (ha R Q q hq hsq c₂ (a.app R ℓ.1) (map_app_lift q hc ℓ)).exists.choose_spec.2
+    a.app R (transport ha q hq hsq hc ℓ).val = a.app R ℓ.val :=
+  (ha R Q q hq hsq c₂ (a.app R ℓ.val) (map_app_lift q hc ℓ)).exists.choose_spec.2
 
 /-- The transport is characterized by its image under the chart. -/
 theorem eq_transport (ℓ : Lifts q.hom.hom c₁) (m : Lifts q.hom.hom c₂)
-    (hm : a.app R m.1 = a.app R ℓ.1) : m = transport ha q hq hsq hc ℓ :=
-  Subtype.ext ((ha R Q q hq hsq c₂ (a.app R ℓ.1) (map_app_lift q hc ℓ)).unique
-    ⟨m.2, hm⟩ ⟨(transport ha q hq hsq hc ℓ).2, app_transport ha q hq hsq hc ℓ⟩)
+    (hm : a.app R m.val = a.app R ℓ.val) : m = transport ha q hq hsq hc ℓ :=
+  Subtype.ext ((ha R Q q hq hsq c₂ (a.app R ℓ.val) (map_app_lift q hc ℓ)).unique
+    ⟨m.property, hm⟩ ⟨(transport ha q hq hsq hc ℓ).property, app_transport ha q hq hsq hc ℓ⟩)
 
 end Transport
 
@@ -201,16 +201,17 @@ theorem relRed_ker_sq :
       relAlg q hsq b →+* Q)) ^ 2 = ⊥ := by
   rw [eq_bot_iff, pow_two, Ideal.mul_le]
   intro X hX Y hY
-  have hx : q X.1.1 = 0 := hX
-  have hy : q Y.1.1 = 0 := hY
-  have h : ∀ Z : relAlg q hsq b, q Z.1.1 = 0 →
-      q Z.1.2.1 = 0 ∧ q Z.1.2.2.1 = 0 ∧ q Z.1.2.2.2 = 0 :=
-    fun Z hz ↦ ⟨Z.2.1 ▸ hz, Z.2.2.1 ▸ hz, Z.2.2.2.1 ▸ hz⟩
+  have hx : q X.val.1 = 0 := hX
+  have hy : q Y.val.1 = 0 := hY
+  have h : ∀ Z : relAlg q hsq b, q Z.val.1 = 0 →
+      q Z.val.2.1 = 0 ∧ q Z.val.2.2.1 = 0 ∧ q Z.val.2.2.2 = 0 :=
+    fun Z hz ↦ ⟨Z.property.1 ▸ hz, Z.property.2.1 ▸ hz, Z.property.2.2.1 ▸ hz⟩
   obtain ⟨hx₂, hx₃, hx₄⟩ := h X hx
   obtain ⟨hy₂, hy₃, hy₄⟩ := h Y hy
   rw [Ideal.mem_bot]
   refine Subtype.ext ?_
-  change (X.1.1 * Y.1.1, X.1.2.1 * Y.1.2.1, X.1.2.2.1 * Y.1.2.2.1, X.1.2.2.2 * Y.1.2.2.2) =
+  change (X.val.1 * Y.val.1, X.val.2.1 * Y.val.2.1, X.val.2.2.1 * Y.val.2.2.1,
+      X.val.2.2.2 * Y.val.2.2.2) =
     (0, 0, 0, 0)
   rw [mul_eq_zero_of_ker q hsq hx hy, mul_eq_zero_of_ker q hsq hx₂ hy₂,
     mul_eq_zero_of_ker q hsq hx₃ hy₃, mul_eq_zero_of_ker q hsq hx₄ hy₄]
@@ -244,7 +245,7 @@ theorem relProj_relLift (ℓ₁ ℓ₂ ℓ₃ ℓ₄ : P →ₐ[A'] R) (h₂ : q
 theorem relation_of_map (M : P →ₐ[A'] relAlg q hsq b) (x : P) :
     (relProj q hsq b 3).comp M x - (relProj q hsq b 2).comp M x =
       b * ((relProj q hsq b 1).comp M x - (relProj q hsq b 0).comp M x) :=
-  (M x).2.2.2.2
+  (M x).property.2.2.2
 
 end Relation
 
@@ -271,29 +272,29 @@ theorem relAlg_card_lt (b : R.obj) :
 include hκ in
 /-- **The transport preserves affine relations among lifts.** -/
 theorem transport_relation (b : R.obj) (ℓ₁ ℓ₂ ℓ₃ ℓ₄ : Lifts q.hom.hom c₁)
-    (h : ∀ x, ℓ₄.1 x - ℓ₃.1 x = b * (ℓ₂.1 x - ℓ₁.1 x)) (x : P) :
-    (transport ha q hq hsq hc ℓ₄).1 x - (transport ha q hq hsq hc ℓ₃).1 x =
-      b * ((transport ha q hq hsq hc ℓ₂).1 x - (transport ha q hq hsq hc ℓ₁).1 x) := by
+    (h : ∀ x, ℓ₄.val x - ℓ₃.val x = b * (ℓ₂.val x - ℓ₁.val x)) (x : P) :
+    (transport ha q hq hsq hc ℓ₄).val x - (transport ha q hq hsq hc ℓ₃).val x =
+      b * ((transport ha q hq hsq hc ℓ₂).val x - (transport ha q hq hsq hc ℓ₁).val x) := by
   let RA : SmallAlg A' κ := SmallAlg.mk (relAlg q.hom.hom hsq b) (relAlg_card_lt hκ q hsq b)
   let red : RA ⟶ Q := SmallAlg.homMk (relRed q.hom.hom hsq b)
   let pr : Fin 4 → (RA ⟶ R) := fun k ↦ SmallAlg.homMk (relProj q.hom.hom hsq b k)
-  have e : ∀ ℓ : Lifts q.hom.hom c₁, q.hom.hom.comp ℓ.1 = q.hom.hom.comp ℓ₁.1 :=
-    fun ℓ ↦ ℓ.2.trans ℓ₁.2.symm
+  have e : ∀ ℓ : Lifts q.hom.hom c₁, q.hom.hom.comp ℓ.val = q.hom.hom.comp ℓ₁.val :=
+    fun ℓ ↦ ℓ.property.trans ℓ₁.property.symm
   let L : P →ₐ[A'] relAlg q.hom.hom hsq b :=
-    relLift q.hom.hom hsq b ℓ₁.1 ℓ₂.1 ℓ₃.1 ℓ₄.1 (e ℓ₂) (e ℓ₃) (e ℓ₄) h
-  have hL : (relRed q.hom.hom hsq b).comp L = c₁ := ℓ₁.2
+    relLift q.hom.hom hsq b ℓ₁.val ℓ₂.val ℓ₃.val ℓ₄.val (e ℓ₂) (e ℓ₃) (e ℓ₄) h
+  have hL : (relRed q.hom.hom hsq b).comp L = c₁ := ℓ₁.property
   have hz : X.map red (a.app RA L) = a.app Q c₂ := by
     rw [a.natural]
     change a.app Q ((relRed q.hom.hom hsq b).comp L) = _
     rw [hL, hc]
   obtain ⟨M, ⟨hMred, hMa⟩, -⟩ := ha RA Q red (relRed_surjective q.hom.hom hsq b hq)
     (relRed_ker_sq q.hom.hom hsq b) c₂ (a.app RA L) hz
-  have key : ∀ (k : Fin 4) (ℓ : Lifts q.hom.hom c₁), (relProj q.hom.hom hsq b k).comp L = ℓ.1 →
-      ∀ x, (relProj q.hom.hom hsq b k).comp M x = (transport ha q hq hsq hc ℓ).1 x := by
+  have key : ∀ (k : Fin 4) (ℓ : Lifts q.hom.hom c₁), (relProj q.hom.hom hsq b k).comp L = ℓ.val →
+      ∀ x, (relProj q.hom.hom hsq b k).comp M x = (transport ha q hq hsq hc ℓ).val x := by
     intro k ℓ hk x
     have hred : q.hom.hom.comp ((relProj q.hom.hom hsq b k).comp M) = c₂ := by
       rwa [← AlgHom.comp_assoc, relRed_eq]
-    refine congrArg (fun m : Lifts q.hom.hom c₂ ↦ m.1 x)
+    refine congrArg (fun m : Lifts q.hom.hom c₂ ↦ m.val x)
       (eq_transport ha q hq hsq hc ℓ ⟨_, hred⟩ ?_)
     change a.app R ((pr k).hom.hom.comp M) = _
     rw [← a.natural, hMa, a.natural]
@@ -308,23 +309,24 @@ theorem mem_ker_iff (r : R.obj) :
 
 /-- Adding a derivation to a lift of `c₁`. -/
 noncomputable abbrev addD (ref : Lifts q.hom.hom c₁)
-    (D : sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref.1) (ℓ : Lifts q.hom.hom c₁) :
+    (D : sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref.val) (ℓ : Lifts q.hom.hom c₁) :
     Lifts q.hom.hom c₁ :=
-  ⟨vaddHom (mem_ker_iff q) hsq ref.2 D ℓ, vaddHom_reduce (mem_ker_iff q) hsq ref.2 D ℓ⟩
+  ⟨vaddHom (mem_ker_iff q) hsq ref.property D ℓ,
+      vaddHom_reduce (mem_ker_iff q) hsq ref.property D ℓ⟩
 
 include hκ in
 /-- **The linear part of the transport.** -/
 noncomputable def transportDer (ref₁ : Lifts q.hom.hom c₁) (ref₂ : Lifts q.hom.hom c₂) :
-    sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref₁.1 →ₗ[R.obj]
-      sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref₂.1 where
-  toFun D := vsubDer (mem_ker_iff q) hsq ref₂.2
+    sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref₁.val →ₗ[R.obj]
+      sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref₂.val where
+  toFun D := vsubDer (mem_ker_iff q) hsq ref₂.property
     (transport ha q hq hsq hc (addD q hsq ref₁ D ref₁)) (transport ha q hq hsq hc ref₁)
   map_add' D E := Subtype.ext <| LinearMap.ext fun x ↦ by
     change (_ : R.obj) - _ = ((_ : R.obj) - _) + ((_ : R.obj) - _)
     have h := transport_relation ha hκ q hq hsq hc 1 ref₁ (addD q hsq ref₁ D ref₁)
       (addD q hsq ref₁ E ref₁) (addD q hsq ref₁ (D + E) ref₁) (fun y ↦ by
-        change (ref₁.1 y + ((D : _ →ₗ[A'] _) y + (E : _ →ₗ[A'] _) y)) -
-          (ref₁.1 y + (E : _ →ₗ[A'] _) y) = 1 * ((ref₁.1 y + (D : _ →ₗ[A'] _) y) - ref₁.1 y)
+        change (ref₁.val y + ((D : _ →ₗ[A'] _) y + (E : _ →ₗ[A'] _) y)) -
+          (ref₁.val y + (E : _ →ₗ[A'] _) y) = 1 * ((ref₁.val y + (D : _ →ₗ[A'] _) y) - ref₁.val y)
         ring) x
     simp only [AlgHom.toLinearMap_apply]
     linear_combination h
@@ -332,23 +334,23 @@ noncomputable def transportDer (ref₁ : Lifts q.hom.hom c₁) (ref₂ : Lifts q
     change (_ : R.obj) - _ = b * ((_ : R.obj) - _)
     have h := transport_relation ha hκ q hq hsq hc b ref₁ (addD q hsq ref₁ D ref₁)
       ref₁ (addD q hsq ref₁ (b • D) ref₁) (fun y ↦ by
-        change (ref₁.1 y + b * (D : _ →ₗ[A'] _) y) - ref₁.1 y =
-          b * ((ref₁.1 y + (D : _ →ₗ[A'] _) y) - ref₁.1 y)
+        change (ref₁.val y + b * (D : _ →ₗ[A'] _) y) - ref₁.val y =
+          b * ((ref₁.val y + (D : _ →ₗ[A'] _) y) - ref₁.val y)
         ring) x
     simp only [AlgHom.toLinearMap_apply]
     linear_combination h
 
 /-- **The transport is affine over its linear part.** -/
 theorem transport_addD (ref₁ : Lifts q.hom.hom c₁) (ref₂ : Lifts q.hom.hom c₂)
-    (D : sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref₁.1)
+    (D : sqDer (RingHom.ker (q.hom.hom : R.obj →+* Q.obj)) ref₁.val)
     (ℓ : Lifts q.hom.hom c₁) (x : P) :
-    (transport ha q hq hsq hc (addD q hsq ref₁ D ℓ)).1 x =
-      (transport ha q hq hsq hc ℓ).1 x +
-        ((transportDer ha hκ q hq hsq hc ref₁ ref₂ D : sqDer _ ref₂.1) : P →ₗ[A'] R.obj) x := by
+    (transport ha q hq hsq hc (addD q hsq ref₁ D ℓ)).val x =
+      (transport ha q hq hsq hc ℓ).val x +
+        ((transportDer ha hκ q hq hsq hc ref₁ ref₂ D : sqDer _ ref₂.val) : P →ₗ[A'] R.obj) x := by
   have h := transport_relation ha hκ q hq hsq hc 1 ref₁ (addD q hsq ref₁ D ref₁) ℓ
     (addD q hsq ref₁ D ℓ) (fun y ↦ by
-      change (ℓ.1 y + (D : _ →ₗ[A'] _) y) - ℓ.1 y =
-        1 * ((ref₁.1 y + (D : _ →ₗ[A'] _) y) - ref₁.1 y)
+      change (ℓ.val y + (D : _ →ₗ[A'] _) y) - ℓ.val y =
+        1 * ((ref₁.val y + (D : _ →ₗ[A'] _) y) - ref₁.val y)
       ring) x
   change (_ : R.obj) = _ + ((_ : R.obj) - _)
   simp only [AlgHom.toLinearMap_apply]

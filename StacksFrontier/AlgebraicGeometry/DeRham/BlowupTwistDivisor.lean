@@ -214,7 +214,7 @@ theorem comap_centrePieceIdeal_eq_top {k : ℕ} (V : X.Opens)
     refine ⟨?_, ?_⟩
     · change ((centrePiece f i k).ι ≫ i) w ∈ V
       rw [hw]
-      exact x.2
+      exact x.property
     · rw [← Scheme.Opens.range_ι]
       exact ⟨w, rfl⟩
   rwa [hV] at hmem

@@ -87,7 +87,7 @@ theorem twistOverMulLeft_comp (n : ℕ) (S : Scheme.{u}) {k l : ℕ}
     twistOverMulLeft n S a d e he ≫ twistOverMulLeft n S b e g hg =
       twistOverMulLeft n S
         (⟨(b : MvPolynomial (Fin (n + 1)) (ULift.{u} ℤ)) * (a : _),
-          SetLike.mul_mem_graded b.2 a.2⟩ : integralHomogeneous.{u} n (l + k))
+          SetLike.mul_mem_graded b.property a.property⟩ : integralHomogeneous.{u} n (l + k))
         d g (by push_cast; omega) :=
   by
   rw [twistOverMulLeft, twistOverMulLeft, twistOverMulLeft]
@@ -111,10 +111,10 @@ theorem twistOverMulLeft_congr (n : ℕ) (S : Scheme.{u}) {k l : ℕ}
 /-- The sum of two multidegrees, of the sum of their total degrees. -/
 def MonomialIndex.add {n : ℕ} {e₁ e₂ : ℤ} (b : MonomialIndex.{u} n e₁)
     (c : MonomialIndex.{u} n e₂) : MonomialIndex.{u} n (e₁ + e₂) :=
-  ⟨b.1 + c.1, by
-    rw [show (b.1 + c.1).degree = b.1.degree + c.1.degree from map_add Finsupp.degree _ _]
+  ⟨b.val + c.val, by
+    rw [show (b.val + c.val).degree = b.val.degree + c.val.degree from map_add Finsupp.degree _ _]
     push_cast
-    rw [b.2, c.2]⟩
+    rw [b.property, c.property]⟩
 
 /-- **The monomial of a sum of multidegrees is the product of the two monomials.** -/
 theorem coordMonomial_add {n : ℕ} {e₁ e₂ : ℤ} (b : MonomialIndex.{u} n e₁)
@@ -122,8 +122,8 @@ theorem coordMonomial_add {n : ℕ} {e₁ e₂ : ℤ} (b : MonomialIndex.{u} n e
     coordMonomial (MonomialIndex.add b c) = coordMonomial c * coordMonomial b := by
   rw [coordMonomial, coordMonomial, coordMonomial, MvPolynomial.monomial_mul_monomial, mul_one]
   refine congrArg (fun z => MvPolynomial.monomial z (1 : ULift.{u} ℤ)) ?_
-  show Finsupp.equivMapDomain Equiv.ulift (b.1 + c.1) =
-    Finsupp.equivMapDomain Equiv.ulift c.1 + Finsupp.equivMapDomain Equiv.ulift b.1
+  change Finsupp.equivMapDomain Equiv.ulift (b.val + c.val) =
+    Finsupp.equivMapDomain Equiv.ulift c.val + Finsupp.equivMapDomain Equiv.ulift b.val
   rw [Finsupp.equivMapDomain_eq_mapDomain, Finsupp.equivMapDomain_eq_mapDomain,
     Finsupp.equivMapDomain_eq_mapDomain, Finsupp.mapDomain_add]
   exact add_comm _ _
@@ -133,7 +133,7 @@ morphism `𝒪(d) ⟶ 𝒪(g)` of twists on `ℙⁿ_S`**, where `g` is any integ
 def twistOverMulMonomial (n : ℕ) (S : Scheme.{u}) {e₁ : ℤ} (b : MonomialIndex.{u} n e₁)
     (d g : ℤ) (hg : e₁ + d = g) :
     twistOver n S d ⟶ twistOver n S g :=
-  twistOverMulLeft n S ⟨coordMonomial b, coordMonomial_mem b⟩ d g (by rw [b.2]; exact hg)
+  twistOverMulLeft n S ⟨coordMonomial b, coordMonomial_mem b⟩ d g (by rw [b.property]; exact hg)
 
 /-- **The monomial multiplication maps on the twists of `ℙⁿ_S` compose by adding the
 multidegrees.** -/

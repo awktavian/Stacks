@@ -55,7 +55,7 @@ isomorphisms only.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Deformation.ToposThickening.InverseImageExtension (invImage)
 
@@ -63,7 +63,7 @@ universe u
 
 namespace Deformation.ToposThickening.RingedToposLiftDiagram
 
-variable {X₁ X₂ B₁ B₂ : RingedTopos.{u, u, u}}
+variable {X₁ X₂ B₁ B₂ : RingedSite.{u, u, u}}
   [X₁.J.HasSheafCompose (forget RingCat.{u})] [X₂.J.HasSheafCompose (forget RingCat.{u})]
   [B₁.J.HasSheafCompose (forget RingCat.{u})] [B₂.J.HasSheafCompose (forget RingCat.{u})]
   [X₁.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

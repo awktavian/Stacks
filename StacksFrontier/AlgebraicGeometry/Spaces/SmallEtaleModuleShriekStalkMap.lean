@@ -31,17 +31,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-  (x : GeometricPoint B S hS Y.1)
+  (x : GeometricPoint B S hS Y.obj)
 
 /-- **The stalk of the extension by zero of a map of modules is invertible as soon as the stalks
 of that map at all the lifts of the point are.** -/
 @[stacks 08GU "the stalk of an extension by zero of a map of modules"]
 theorem isIso_sheafFiber_toSheaf_etaleModuleShriek_map_of_lifts
-    {M N : Modules.{u, u} B S hS X.1 X.2} (α : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (α : M ⟶ N)
     (hα : ∀ t : GeometricPointLift B S hS f.hom x,
       IsIso ((liftSitePoint B S hS f t).sheafFiber.map
         ((SheafOfModules.toSheaf (etaleRingSheaf B S hS X)).map α))) :
-    IsIso ((etaleSitePoint B S hS Y.1 x Y.2).sheafFiber.map
+    IsIso ((etaleSitePoint B S hS Y.obj x Y.property).sheafFiber.map
       ((SheafOfModules.toSheaf (etaleRingSheaf B S hS Y)).map
         ((etaleModuleLowerShriek B S hS f hf).map α))) :=
   isIso_sheafFiber_toSheaf_etaleModuleShriek_map B S hS f hf x α

@@ -74,7 +74,7 @@ private theorem rel_ringKrullDim_stalk_add_trdeg_residueField
   have : Nonempty V := ⟨⟨x, hxV⟩⟩
   let : Algebra Γ(S, U) Γ(X, V) := (f.appLE U V hVU).hom.toAlgebra
   have : (hV.primeIdealOf ⟨x, hxV⟩).asIdeal.LiesOver (hU.primeIdealOf ⟨f x, hVU hxV⟩).asIdeal :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hxV).asIdeal).symm⟩
   let := Ideal.ResidueField.algebraOfLiesOver (hU.primeIdealOf ⟨f x, hVU hxV⟩).asIdeal
     (hV.primeIdealOf ⟨x, hxV⟩).asIdeal
   have : IsNoetherianRing Γ(S, U) := IsLocallyNoetherian.component_noetherian ⟨U, hU⟩

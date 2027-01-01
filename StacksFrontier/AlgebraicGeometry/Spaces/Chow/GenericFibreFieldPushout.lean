@@ -8,7 +8,8 @@ import StacksCore.Tactic.EgaSgaAttribute
 # The generic fibre of a base change, as a pushout of the function fields themselves
 
 In Situation 0EDT let `X/B` and `Y/B` be good and integral and let `p : X ⟶ Y` be finite and
-dominant. `StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreBaseChangePushout` identifies the
+dominant. `StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreBaseChangePushout` identifies
+the
 generic fibre `G` of `X ×_Y V ⟶ V`, for `b : V ⟶ Y` a chart of `Y` through the generic point of a
 prime divisor, as the base change of `Spec R(X)` along `R(Y) → R(V)` — but at the level of the
 *global sections of the spectra*, that is as
@@ -127,8 +128,8 @@ available to state it at; a consumer working at the two generic points reads it 
 ### What Stacks 0EQ4 still needs after this
 
 The two plumbing steps the notes of
-`StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreBaseChangePushout` list are done, and so is
-the field-theoretic step they feed. What remains is the third, **the coefficient identity**: for
+`StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreBaseChangePushout` list are done, and so
+is the field-theoretic step they feed. What remains is the third, **the coefficient identity**: for
 each integral closed `Z ⊆ Y` of δ-dimension one less, both sides of
 `p_* div(f) = div(Nm_{R(X)/R(Y)}(f))` have to be read at the chart, by
 `AlgebraicGeometry.Space.PrimeDivisor.ord_eq_finsum_minimalPrimeOrd` (Stacks 0ENM), the left side
@@ -324,8 +325,8 @@ homomorphism is `Spec.fullyFaithful.preimage` of the morphism of schemes.
 
 This is the clause that lets a square of field spectra be read back as a square of rings, through
 `CommRingCat.isPushout_iff_isPushout`. The implementation notes of
-`StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreBaseChangePushout` record it as something a
-producer of the morphism has to be restated to expose; it is recovered after the fact from an
+`StacksFrontier.AlgebraicGeometry.Spaces.Chow.GenericFibreBaseChangePushout` record it as something
+a producer of the morphism has to be restated to expose; it is recovered after the fact from an
 arbitrary morphism, so no producer has to change. -/
 theorem exists_eq_specMap_of_hom_siteObject {p : FieldValuedPoint B S hS X}
     {q : FieldValuedPoint B S hS Y} (g : p.siteObject B S hS X ⟶ q.siteObject B S hS Y) :
@@ -347,9 +348,9 @@ algebra structure used for `Module.Finite` with
 theorem eq_specMap_residueFieldHom (hY : IsAlgebraicSpace B S hS Y)
     (hdecX : IsDecentSpace B S hS X) (hdecY : IsDecentSpace B S hS Y) (f : X ⟶ Y)
     (x : points B S hS X)
-    {g : (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X ⟶
+    {g : (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hdecY
-        (pointsMap B S hS X f x)).1.siteObject B S hS Y}
+        (pointsMap B S hS X f x)).val.siteObject B S hS Y}
     (hg : yoneda.map g ≫ residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X f x) =
       residueFieldMorphism B S hS X hdecX x ≫ f) :
     B.inclusion.map g.left =
@@ -438,20 +439,20 @@ The first cartesian square is returned as well, since the localization statement
 theorem exists_isPushout_appTop_fibre_baseChange
     (hrep : yoneda.relativelyRepresentable p) (hY : IsAlgebraicSpace B S hS Y)
     (hdecX : IsDecentSpace B S hS X) (hdecY : IsDecentSpace B S hS Y) (x : points B S hS X)
-    {g : (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X ⟶
+    {g : (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X ⟶
       (residueFieldRepresentative B S hS Y hdecY
-        (pointsMap B S hS X p x)).1.siteObject B S hS Y}
+        (pointsMap B S hS X p x)).val.siteObject B S hS Y}
     (hfib : IsPullback (residueFieldMorphism B S hS X hdecX x) (yoneda.map g) p
       (residueFieldMorphism B S hS Y hdecY (pointsMap B S hS X p x)))
     (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ Y) (w : points B S hS (yoneda.obj V))
     (hw : pointsMap B S hS (yoneda.obj V) b w = pointsMap B S hS X p x) :
     ∃ (G : BigFppfOver B S hS)
       (iV : (residueFieldRepresentative B S hS (yoneda.obj V) (isDecentSpace_yoneda B S hS V)
-          w).1.siteObject B S hS (yoneda.obj V) ⟶ V)
+          w).val.siteObject B S hS (yoneda.obj V) ⟶ V)
       (u : G ⟶ hrep.pullback b)
       (q : G ⟶ (residueFieldRepresentative B S hS (yoneda.obj V)
-          (isDecentSpace_yoneda B S hS V) w).1.siteObject B S hS (yoneda.obj V))
-      (r : G ⟶ (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X)
+          (isDecentSpace_yoneda B S hS V) w).val.siteObject B S hS (yoneda.obj V))
+      (r : G ⟶ (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X)
       (ψ : residueField B S hS Y hdecY (pointsMap B S hS X p x) →+*
         residueField B S hS X hdecX x)
       (φ : residueField B S hS Y hdecY (pointsMap B S hS X p x) →+*
@@ -510,11 +511,11 @@ theorem norm_eq_finprod_norm_quotient_of_isPushout_fibre
     (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ Y) (w : points B S hS (yoneda.obj V))
     {G : BigFppfOver B S hS}
     {iV : (residueFieldRepresentative B S hS (yoneda.obj V) (isDecentSpace_yoneda B S hS V)
-        w).1.siteObject B S hS (yoneda.obj V) ⟶ V}
+        w).val.siteObject B S hS (yoneda.obj V) ⟶ V}
     {u : G ⟶ hrep.pullback b}
     {q : G ⟶ (residueFieldRepresentative B S hS (yoneda.obj V)
-        (isDecentSpace_yoneda B S hS V) w).1.siteObject B S hS (yoneda.obj V)}
-    {r : G ⟶ (residueFieldRepresentative B S hS X hdecX x).1.siteObject B S hS X}
+        (isDecentSpace_yoneda B S hS V) w).val.siteObject B S hS (yoneda.obj V)}
+    {r : G ⟶ (residueFieldRepresentative B S hS X hdecX x).val.siteObject B S hS X}
     {ψ : residueField B S hS Y hdecY (pointsMap B S hS X p x) →+* residueField B S hS X hdecX x}
     {φ : residueField B S hS Y hdecY (pointsMap B S hS X p x) →+*
       residueField B S hS (yoneda.obj V) (isDecentSpace_yoneda B S hS V) w}

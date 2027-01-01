@@ -239,7 +239,7 @@ theorem isDominant_iff_genericPoints_subset_range {X S : Scheme.{u}} (f : X ⟶ 
   · intro hf η hη
     by_contra hηf
     obtain ⟨V, hV, hVpre⟩ := exists_open_nhds_disjoint_range_of_quasiCompact f η hη hηf
-    obtain ⟨_, hx, y, rfl⟩ := hf.inter_open_nonempty V V.2 ⟨η, hV⟩
+    obtain ⟨_, hx, y, rfl⟩ := hf.inter_open_nonempty V V.is_open' ⟨η, hV⟩
     simpa [hVpre] using (show y ∈ f ⁻¹ᵁ V from hx)
   · exact fun hf => (dense_iff_closure_eq.mpr genericPoints.closure).mono hf
 
@@ -271,9 +271,10 @@ theorem iUnion_closure_image_genericPoints_eq_univ
 of the source of a dominant morphism cover the target. -/
 private theorem iUnion_closure_genericPoint_eq_univ
     {X S : Scheme.{u}} (f : X ⟶ S) [IsDominant f] (hfinite : (irreducibleComponents X).Finite) :
-    (⋃ Z : irreducibleComponents X, closure ({f Z.2.1.genericPoint} : Set S)) = Set.univ :=
+    (⋃ Z : irreducibleComponents X, closure ({f Z.property.1.genericPoint} : Set S)) = Set.univ :=
   iUnion_closure_image_genericPoints_eq_univ f hfinite _
-    fun Z => Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.2)
+    fun Z => Z.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _
+        Z.property)
 
 /-- **Stacks Project, Tag 01RM.** A morphism from a scheme with finitely many irreducible
 components is dominant if and only if its image contains the generic point of every irreducible
@@ -283,18 +284,19 @@ lemma isDominant_iff_genericPoint_mem_range
     {X S : Scheme.{u}} (f : X ⟶ S)
     [Finite (irreducibleComponents X)] :
       IsDominant f ↔
-      ∀ Z : irreducibleComponents S, Z.2.1.genericPoint ∈ Set.range f := by
+      ∀ Z : irreducibleComponents S, Z.property.1.genericPoint ∈ Set.range f := by
   classical
   constructor
   · intro hdom Z
     obtain ⟨W, hW⟩ := Set.mem_iUnion.mp
-      (show Z.2.1.genericPoint ∈ ⋃ W : irreducibleComponents X,
-        closure ({f W.2.1.genericPoint} : Set S) by
+      (show Z.property.1.genericPoint ∈ ⋃ W : irreducibleComponents X,
+        closure ({f W.property.1.genericPoint} : Set S) by
           simp [iUnion_closure_genericPoint_eq_univ f (irreducibleComponents X).toFinite])
-    have hsub : (Z : Set S) ⊆ closure ({f W.2.1.genericPoint} : Set S) :=
+    have hsub : (Z : Set S) ⊆ closure ({f W.property.1.genericPoint} : Set S) :=
       ((genericPoints.isGenericPoint_ofComponent Z).mem_closed_set_iff
         isClosed_closure).mp hW
-    exact ⟨W.2.1.genericPoint, (closure_singleton_eq_of_subset Z.2 hsub ▸ isGenericPoint_closure).eq
+    exact ⟨W.property.1.genericPoint,
+        (closure_singleton_eq_of_subset Z.property hsub ▸ isGenericPoint_closure).eq
       (genericPoints.isGenericPoint_ofComponent Z)⟩
   · intro himg
     rw [isDominant_iff, denseRange_iff_closure_range]
@@ -303,7 +305,7 @@ lemma isDominant_iff_genericPoint_mem_range
     apply closure_mono
     intro x hx
     have h := himg (genericPoints.component ⟨x, hx⟩)
-    change (genericPoints.ofComponent (genericPoints.component ⟨x, hx⟩)).1 ∈
+    change (genericPoints.ofComponent (genericPoints.component ⟨x, hx⟩)).val ∈
       Set.range f at h
     simpa using h
 
@@ -316,7 +318,7 @@ theorem finite_irreducibleComponents_of_isDominant
     (irreducibleComponents S).Finite := by
   classical
   have : Finite (irreducibleComponents X) := hX.to_subtype
-  let C : irreducibleComponents X → Set S := fun Z => closure {f Z.2.1.genericPoint}
+  let C : irreducibleComponents X → Set S := fun Z => closure {f Z.property.1.genericPoint}
   have hfin : (Set.range C).Finite := Set.finite_range C
   apply hfin.subset
   intro T hT

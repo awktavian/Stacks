@@ -76,12 +76,12 @@ theorem isDirectedColimitOfTypes_pointStalkCotangent {α : Type (max u v w)} [Pr
     [IsDirected α (· ≤ ·)] [Nonempty α] (F : α ⥤ (Φ.fiber.Elements)ᵒᵖ) [F.Final] (n : ℤ) :
     IsDirectedColimitOfTypes (I := α)
       (fun _ _ h a => (CommAlgCat.cotangentComplexAbMap
-        (sectionsRestrictionSquare J f (F.map (homOfLE h)).unop.1.op)).f n a)
+        (sectionsRestrictionSquare J f (F.map (homOfLE h)).unop.hom.op)).f n a)
       (fun i a => (CommAlgCat.cotangentComplexAbMap
-        (pointGermSquare J Φ f (F.obj i).unop.1 (F.obj i).unop.2)).f n a) :=
+        (pointGermSquare J Φ f (F.obj i).unop.obj (F.obj i).unop.val)).f n a) :=
   CommAlgCat.isDirectedColimitOfTypes_cotangentComplexAb.{max u v w, max u v w, max u v w, _}
-    (fun _ _ h => sectionsRestrictionSquare J f (F.map (homOfLE h)).unop.1.op)
-    (fun i => pointGermSquare J Φ f (F.obj i).unop.1 (F.obj i).unop.2)
+    (fun _ _ h => sectionsRestrictionSquare J f (F.map (homOfLE h)).unop.hom.op)
+    (fun i => pointGermSquare J Φ f (F.obj i).unop.obj (F.obj i).unop.val)
     (Φ.isDirectedColimitOfTypes_toPresheafFiber_commRingCat F A.obj)
     (Φ.isDirectedColimitOfTypes_toPresheafFiber_commRingCat F B.obj) n
 

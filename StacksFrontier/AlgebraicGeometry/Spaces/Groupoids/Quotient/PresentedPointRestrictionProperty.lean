@@ -115,7 +115,7 @@ its action on objects.
 This strengthens `AlgebraicGeometry.Stack.nonempty_twoIso_associatedMap_id` from a
 2-isomorphism to an equality, which is what the inverse of an `eqToHom` comparison needs. -/
 theorem associatedMap_id (F : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :
-    (associatedMap C S hS (𝟙 F)).1 = 𝟙 (fibredCategory C S hS F) := by
+    (associatedMap C S hS (𝟙 F)).val = 𝟙 (fibredCategory C S hS F) := by
   refine hom_ext_of_obj C S hS fun x => ?_
   rw [associatedMap_obj]
   rfl
@@ -368,16 +368,16 @@ theorem prop_source_of_relativeProperty_quotientStackProjectionHom
   have h2 : Functor.IsEquivalence (liftedFibredCategoryUp H.objects).toFunctor :=
     isEquivalence_liftedFibredCategoryUp H.objects
   have hdown : RelativeProperty.{u, u, u + 1} C S hS P
-      (associatedMap C S hS H.source.hom).1 :=
+      (associatedMap C S hS H.source.hom).val :=
     @relativeProperty_of_equivalences C S hS
       (fibredCategory C S hS H.arrows.obj) (QuotientAtlas.liftedArrowSpace H)
       (fibredCategory C S hS H.objects.obj) (liftedObjectSpace H) P
-      (associatedMap C S hS H.source.hom).1.hom
+      (associatedMap C S hS H.source.hom).val.hom
       (QuotientAtlas.arrowSelfSquare H).fst.hom
       (liftedFibredCategoryUp H.arrows) (liftedFibredCategoryUp H.objects)
       (Iso.refl _) h1 h2 hbase
   have hprop := (hasRelativeProperty_iff_prop_representingMap.{u, max u t} C S hS P
-      (associatedMap C S hS H.source.hom).1
+      (associatedMap C S hS H.source.hom).val
       (isRepresentableByAlgebraicSpaces_associatedMap H.source.hom)
       H.arrows.obj H.objects.obj H.arrows.property H.objects.property
       (StacksRepresentableCFG.EquivalenceOver.refl _)

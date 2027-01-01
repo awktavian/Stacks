@@ -16,8 +16,8 @@ The source assumes nothing else.  The module universe is taken to be `max u v r 
 arbitrary, since `w` is -- so that sheafification of abelian presheaves, enough injectives for
 sheaves of `O`-modules and the countable product of the truncation tower in the derived category
 are all theorems rather than hypotheses; the discharges are the ones made for [Stacks, Tag 0D6M]
-in
-`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedLimit.TruncationTowerConvergenceUnconditional`.
+in the imported module `TruncationTowerConvergenceUnconditional` of
+`StacksDraft.CategoryTheory.Sites.Cohomology.DerivedLimit`.
 The deduction from [Stacks, Tag 0D6M] is the proof of the source: take `p(V, m) = p(m)`, and for
 the cofinal system of coverings of `V ∈ B` take all coverings whose members lie in `B`.
 
@@ -41,8 +41,8 @@ product projections are the canonical truncation maps; this pins down the canoni
 source rather than an arbitrary map to a derived limit.
 
 Cohomology over an object is `Stacks.Cohomology.moduleCohomology`, applied through `@` to the
-discharged instances `Stacks.Cohomology.hasSheafifyMax`,
-`Stacks.Cohomology.wEqualsLocallyBijectiveMax` and
+discharged instances `Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp`,
+`Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp` and
 `Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives`, as in [Stacks, Tag 0D6M].  The
 product of the truncation tower is
 `Stacks.KInjectiveProducts.hasProductsOfShape_derivedCategory_sheafOfModules`, made a local
@@ -78,14 +78,17 @@ Nothing else is assumed: sheafification, enough injectives and the countable pro
 the derived limit are all theorems at this module universe. -/
 @[stacks 08U3]
 theorem isIso_to_isDerivedLimit_truncGETower_of_degreeBound
-    (O : Sheaf J RingCat.{r})
-    (E : DerivedCategory (SheafOfModules.{max u v r w} O))
+    (O : Sheaf J RingCat.{r}) :
+    haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+    ∀ (E : DerivedCategory (SheafOfModules.{max u v r w} O))
     (degreeBound : ℤ → ℤ) (B : Set C)
-    (basisCover : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
-      𝒰.sieve₀ ∈ J U ∧ ∀ i, B (𝒰.X i))
-    (vanishing : ∀ (V : C), B V → ∀ (p : ℕ) (m : ℤ), degreeBound m < (p : ℤ) →
-      IsZero (@moduleCohomology C instC J O hasSheafifyMax.{u, v, r, w}
-        wEqualsLocallyBijectiveMax.{u, v, r, w}
+    (_ : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{max u v} U,
+      𝒰.sieve₀ ∈ J U ∧ ∀ i, 𝒰.X i ∈ B)
+    (_ : ∀ (V : C), V ∈ B → ∀ (p : ℕ) (m : ℤ), degreeBound m < (p : ℤ) →
+      IsZero (@moduleCohomology C instC J O
+        SiteModules.site_hasSheafify_addCommGrp.{u, v, max r w}
+        SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u, v, max r w}
         (SiteModules.moduleSheavesEnoughInjectives.{u, v, r, w} O) V p
         ((DerivedCategory.homologyFunctor (SheafOfModules.{max u v r w} O)
           (m - (p : ℤ))).obj E)))
@@ -93,7 +96,7 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_degreeBound
     (c : E ⟶ L)
     (q : L ⟶ ∏ᶜ fun n : ℕ ↦
       (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩)
-    (hL : ∃ δ : (∏ᶜ fun n : ℕ ↦
+    (_ : ∃ δ : (∏ᶜ fun n : ℕ ↦
         (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩) ⟶
           L⟦(1 : ℤ)⟧,
       Triangle.mk q (Pi.lift fun n : ℕ ↦
@@ -105,16 +108,19 @@ theorem isIso_to_isDerivedLimit_truncGETower_of_degreeBound
             (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).map
               (homOfLE (Nat.le_succ n)).op) δ ∈
         distTriang (DerivedCategory (SheafOfModules.{max u v r w} O)))
-    (hc : ∀ n : ℕ, c ≫ q ≫
+    (_ : ∀ n : ℕ, c ≫ q ≫
       Pi.π (fun n : ℕ ↦
         (Stacks.DerivedLimit.truncGETower (SheafOfModules.{max u v r w} O) E).obj ⟨n⟩) n =
-        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E) :
+        (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app E),
     IsIso c := by
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+  intro E degreeBound B basisCover vanishing L c q hL hc
   classical
   obtain ⟨δ, hL⟩ := hL
   refine isIso_to_isDerivedLimit_truncGETower_of_vanishing O E B basisCover
     (fun _ _ => degreeBound)
-    (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, B (𝒰.X i)})
+    (fun V _ => {𝒰 | 𝒰.sieve₀ ∈ J V ∧ ∀ i, 𝒰.X i ∈ B})
     (by intro V hV 𝒰 h𝒰; exact h𝒰.1) ?_
     (by intro V hV 𝒰 h𝒰 i p m hm; exact vanishing _ (h𝒰.2 i) p m hm)
     L c q δ hL hc

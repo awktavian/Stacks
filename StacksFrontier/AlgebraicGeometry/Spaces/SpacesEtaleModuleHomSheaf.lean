@@ -50,7 +50,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Conj
 
-variable {X Y Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.1 Z.2}
+variable {X Y Z : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS Z.obj Z.property}
 
 /-- Conjugating a morphism by the comparison `AlgebraicGeometry.Space.modulePullbackTriangle` is
 its restricted reading of Stacks 03LU at the same factorization. -/
@@ -71,7 +71,7 @@ attribute [local irreducible] modulePullback smallEtaleRingedSite structureSheaf
 
 section Glue
 
-variable {I : Type*} {X V : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS X.1 X.2}
+variable {I : Type*} {X V : AlgebraicSpaces B S hS} {M N : Modules.{u, u} B S hS X.obj X.property}
 
 /-- **The pairwise condition of Stacks 04W3 at one commuting square, from the agreement of the
 readings.**  Let `p : P ⟶ Y`, `q : P ⟶ Y'` and `ψ : Y ⟶ V`, `ψ' : Y' ⟶ V` form a commuting
@@ -143,7 +143,7 @@ theorem isPairwiseCompatible_of_restrictForm_eq (φV : V ⟶ X) (Yi : I → Alge
 along each `ψ i` is `x i`. -/
 theorem existsUnique_restrictForm_eq (φV : V ⟶ X) (Yi : I → AlgebraicSpaces B S hS)
     (ψ : ∀ i, Yi i ⟶ V) (hψ : ∀ i, IsEtale B S hS (ψ i).hom)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (ψ i).hom))
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (ψ i).hom))
     (φ : ∀ i, Yi i ⟶ X) (hφ : ∀ i, ψ i ≫ φV = φ i)
     (x : ∀ i, (modulePullback B S hS (φ i)).obj M ⟶ (modulePullback B S hS (φ i)).obj N)
     (hx : ∀ i j (h : QuasiCoherentDescent.pairSnd B S hS Yi ψ i j ≫ φ j =
@@ -182,13 +182,13 @@ variable {X : AlgebraicSpaces B S hS}
 morphism `V₂ ⟶ V` over `X` is pullback of morphisms read through the comparison of
 Stacks 03LU.  It is the relative Hom functor `AlgebraicGeometry.Space.moduleHomOver` restricted
 to the spaces étale over `X`. -/
-abbrev spacesEtaleModuleHom (M N : Modules.{u, u} B S hS X.1 X.2) :
+abbrev spacesEtaleModuleHom (M N : Modules.{u, u} B S hS X.obj X.property) :
     (SpacesEtale B S hS X)ᵒᵖ ⥤ Type (u + 1) :=
   (SpacesEtale.inclusion B S hS X).op ⋙ moduleHomOver (modulePushforwardCoherence B S hS) M N
 
 /-- The restriction maps of `AlgebraicGeometry.Space.spacesEtaleModuleHom` are the restricted
 readings of Stacks 03LU along the factorization of the structure morphisms. -/
-theorem spacesEtaleModuleHom_map_eq (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem spacesEtaleModuleHom_map_eq (M N : Modules.{u, u} B S hS X.obj X.property)
     {A C : SpacesEtale B S hS X} (g : A ⟶ C)
     (θ : (modulePullback B S hS ((SpacesEtale.inclusion B S hS X).obj C).hom).obj M ⟶
       (modulePullback B S hS ((SpacesEtale.inclusion B S hS X).obj C).hom).obj N) :
@@ -262,7 +262,7 @@ private theorem homSheafPb_w {V : SpacesEtale B S hS X} {I : Type*}
 /-- The sheaf condition of `AlgebraicGeometry.Space.spacesEtaleModuleHom` for a covering family
 of the spaces-étale site: a compatible family of morphisms of the restrictions glues to a unique
 morphism. -/
-private theorem isSheafFor_spacesEtaleModuleHom (M N : Modules.{u, u} B S hS X.1 X.2)
+private theorem isSheafFor_spacesEtaleModuleHom (M N : Modules.{u, u} B S hS X.obj X.property)
     {V : SpacesEtale B S hS X} {I : Type (u + 1)} (Xi : I → SpacesEtale B S hS X)
     (f : ∀ i, Xi i ⟶ V)
     (hcov : IsEtaleCovering B S hS
@@ -290,7 +290,7 @@ private theorem isSheafFor_spacesEtaleModuleHom (M N : Modules.{u, u} B S hS X.1
 `𝒪_X`-modules `M` and `N`, the presheaf `V ↦ Hom_{𝒪_V}(M|_V, N|_V)` of
 `AlgebraicGeometry.Space.spacesEtaleModuleHom` satisfies the sheaf condition for every covering
 of the spaces-étale site. -/
-theorem isSheaf_spacesEtaleModuleHom (M N : Modules.{u, u} B S hS X.1 X.2) :
+theorem isSheaf_spacesEtaleModuleHom (M N : Modules.{u, u} B S hS X.obj X.property) :
     Presieve.IsSheaf (SpacesEtale.topology B S hS X) (spacesEtaleModuleHom B S hS M N) := by
   rw [Precoverage.isSheaf_toGrothendieck_iff_of_isStableUnderBaseChange]
   rintro V _ ⟨E, rfl, hE⟩

@@ -190,25 +190,27 @@ open Deformation Deformation.AlgebraExtension
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {Y T : AlgebraicSpaces B S hS} (b : Y ⟶ T)
-  {M N : Modules.{u, u} B S hS Y.1 Y.2} {φ : M ⟶ N}
-  {P : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.1)
+  {M N : Modules.{u, u} B S hS Y.obj Y.property} {φ : M ⟶ N}
+  {P : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.obj)
     (structureSharpInverseImage B S hS b) M}
-  {Q : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.1)
+  {Q : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.obj)
     (structureSharpInverseImage B S hS b) N}
   (f g : MapAlong.{u, u + 1, u} φ P Q)
 
 /-- The reduction of an extension on the small étale site is locally surjective. -/
-instance isLocallySurjective_ringReduction_smallEtale
-    (P : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.1)
+theorem isLocallySurjective_ringReduction_smallEtale
+    (P : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.obj)
       (structureSharpInverseImage B S hS b) M) :
     Sheaf.IsLocallySurjective (MapAlong.ringReduction P) where
   imageSieve_mem {_U} y :=
     haveI := P.locallySurjective
     Presheaf.imageSieve_mem _ P.reduction.hom y
 
+attribute [local instance] AlgebraicGeometry.Space.isLocallySurjective_ringReduction_smallEtale
+
 /-- The descended difference kills the sections read from `T`: both morphisms are under
 `b⁻¹𝒪_T`. -/
-theorem mapAlong_descend_eq_zero (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem mapAlong_descend_eq_zero (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS b).obj.obj V) :
     (f.quotientDerivation g).descend ((structureSharpInverseImage B S hS b).hom.app V s) = 0 :=
   (congrArg (f.quotientDerivation g).descend (P.reduction_algebraMap s).symm).trans
@@ -217,13 +219,14 @@ theorem mapAlong_descend_eq_zero (V : (SmallEtale B S hS Y.1)ᵒᵖ)
 
 /-- **The difference of two morphisms of extensions, as a `T`-derivation of `𝒪_Y`** with
 values in the ideal `𝒩`. -/
-def mapAlongDerivation : N.val.Derivation' (structureSharpInverseImage B S hS b).hom :=
+def mapAlongDerivation :
+    PresheafOfModulesOfCommRing.Derivation' N.val (structureSharpInverseImage B S hS b).hom :=
   @descendedDerivation B S hS Y T b _ _ (isLocallySurjective_ringReduction_smallEtale B S hS b P) N
     (f.quotientDerivation g) (mapAlong_descend_eq_zero B S hS b f g)
 
 /-- On the reduction of a section of the middle term, the derivation is the sectionwise
 difference. -/
-theorem mapAlongDerivation_d_reduction {U : (SmallEtale B S hS Y.1)ᵒᵖ}
+theorem mapAlongDerivation_d_reduction {U : (SmallEtale B S hS Y.obj)ᵒᵖ}
     (x : P.extension.obj.obj U) :
     (mapAlongDerivation B S hS b f g).d (P.reduction.hom.app U x) = f.diff g x :=
   (f.quotientDerivation g).descend_app x
@@ -252,11 +255,12 @@ theorem eq_mapAlongDifferentialsHom (θ : sheafOfDifferentials B S hS b ⟶ N)
 agree on every section of the middle term. -/
 theorem mapAlong_hom_app_eq_of_mapAlongDerivation_eq (f₁ f₂ g : MapAlong.{u, u + 1, u} φ P Q)
     (hD : mapAlongDerivation B S hS b f₁ g = mapAlongDerivation B S hS b f₂ g)
-    {U : (SmallEtale B S hS Y.1)ᵒᵖ} (x : P.extension.obj.obj U) :
+    {U : (SmallEtale B S hS Y.obj)ᵒᵖ} (x : P.extension.obj.obj U) :
     f₁.hom.hom.app U x = f₂.hom.hom.app U x := by
   have hx : f₁.diff g x = f₂.diff g x :=
     (mapAlongDerivation_d_reduction B S hS b f₁ g x).symm.trans
-      ((congrArg (fun D : N.val.Derivation' (structureSharpInverseImage B S hS b).hom =>
+      ((congrArg (fun D : PresheafOfModulesOfCommRing.Derivation' N.val
+          (structureSharpInverseImage B S hS b).hom =>
         D.d (P.reduction.hom.app U x)) hD).trans (mapAlongDerivation_d_reduction B S hS b f₂ g x))
   exact sub_left_injective ((f₁.incl_diff g x).symm.trans ((congrArg Q.incl hx).trans
     (f₂.incl_diff g x)))
@@ -276,19 +280,20 @@ theorem eq_of_mapAlongDifferentialsHom_eq (f₁ f₂ g : MapAlong.{u, u + 1, u} 
 /-- Two `b⁻¹𝒪_T`-derivations of `𝒪_Y`, one with values in `ℒ` and one in `𝒩`, are related by
 a linear map `𝒩 ⟶ ℒ` as soon as they are on the reductions of sections of the middle term of
 an extension. -/
-private theorem derivation_d_eq_of_reduction {L : Modules.{u, u} B S hS Y.1 Y.2} (F : N ⟶ L)
-    (D₁ : L.val.Derivation' (structureSharpInverseImage B S hS b).hom)
-    (D₂ : N.val.Derivation' (structureSharpInverseImage B S hS b).hom)
-    (h : ∀ {U : (SmallEtale B S hS Y.1)ᵒᵖ} (x : P.extension.obj.obj U),
+private theorem derivation_d_eq_of_reduction {L : Modules.{u, u} B S hS Y.obj Y.property}
+    (F : N ⟶ L)
+    (D₁ : PresheafOfModulesOfCommRing.Derivation' L.val (structureSharpInverseImage B S hS b).hom)
+    (D₂ : PresheafOfModulesOfCommRing.Derivation' N.val (structureSharpInverseImage B S hS b).hom)
+    (h : ∀ {U : (SmallEtale B S hS Y.obj)ᵒᵖ} (x : P.extension.obj.obj U),
       D₁.d (P.reduction.hom.app U x) = F.val.app U (D₂.d (P.reduction.hom.app U x)))
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) (t : (structureRingSheaf B S hS Y).obj.obj U) :
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (t : (structureRingSheaf B S hS Y).obj.obj U) :
     D₁.d t = F.val.app U (D₂.d t) := by
   have := P.locallySurjective
-  have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS Y.1) L.val.presheaf :=
+  have hsep : Presheaf.IsSeparated (SmallEtale.topology B S hS Y.obj) L.val.presheaf :=
     L.isSheaf.isSeparated
   let t' : (smallEtaleRingedTopos B S hS Y).O.obj.obj U := t
   refine hsep U.unop (Presheaf.imageSieve P.reduction.hom t')
-    (Presheaf.imageSieve_mem (SmallEtale.topology B S hS Y.1) P.reduction.hom t') _ _ ?_
+    (Presheaf.imageSieve_mem (SmallEtale.topology B S hS Y.obj) P.reduction.hom t') _ _ ?_
   rintro V i ⟨x, hx⟩
   have e3 := PresheafOfModules.naturality_apply F.val i.op (D₂.d t)
   refine (D₁.d_map i.op t).symm.trans (Eq.trans ?_
@@ -297,8 +302,8 @@ private theorem derivation_d_eq_of_reduction {L : Modules.{u, u} B S hS Y.1 Y.2}
 
 /-- **The difference is natural for postcomposition**: composing both morphisms with a morphism
 of extensions along `ψ : 𝒩 ⟶ ℒ` composes the difference with `ψ`. -/
-theorem mapAlongDifferentialsHom_comp {L : Modules.{u, u} B S hS Y.1 Y.2} {ψ : N ⟶ L}
-    {χ : M ⟶ L} {R : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.1)
+theorem mapAlongDifferentialsHom_comp {L : Modules.{u, u} B S hS Y.obj Y.property} {ψ : N ⟶ L}
+    {χ : M ⟶ L} {R : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.obj)
       (structureSharpInverseImage B S hS b) L}
     (h : MapAlong.{u, u + 1, u} ψ Q R) (hχ : φ ≫ ψ = χ) :
     mapAlongDifferentialsHom B S hS b (f.comp h hχ) (g.comp h hχ) =
@@ -309,10 +314,11 @@ theorem mapAlongDifferentialsHom_comp {L : Modules.{u, u} B S hS Y.1 Y.2} {ψ : 
     fun x => (mapAlongDerivation_d_reduction B S hS b _ _ x).trans
       ((f.diff_comp g h hχ x).trans (congrArg (ψ.val.app _)
         (mapAlongDerivation_d_reduction B S hS b f g x).symm))
-  apply PresheafOfModules.Derivation.ext
+  apply PresheafOfModulesOfCommRing.Derivation.ext
   ext U t
   refine Eq.trans ?_ (key _ t).symm
-  have hs := congrArg (fun D : N.val.Derivation' (structureSharpInverseImage B S hS b).hom =>
+  have hs := congrArg (fun D : PresheafOfModulesOfCommRing.Derivation' N.val
+      (structureSharpInverseImage B S hS b).hom =>
     D.d t) (mapAlongDifferentialsHom_spec B S hS b f g)
   simp only at hs ⊢
   rw [← hs]
@@ -320,8 +326,9 @@ theorem mapAlongDifferentialsHom_comp {L : Modules.{u, u} B S hS Y.1 Y.2} {ψ : 
 
 /-- **The difference is natural for precomposition**: composing both morphisms with a morphism
 of extensions `k : P' ⟶ P` does not change the difference. -/
-theorem comp_mapAlongDifferentialsHom_comp {M' : Modules.{u, u} B S hS Y.1 Y.2} {χ : M' ⟶ M}
-    {χ' : M' ⟶ N} {P' : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.1)
+theorem comp_mapAlongDifferentialsHom_comp {M' : Modules.{u, u} B S hS Y.obj Y.property}
+    {χ : M' ⟶ M}
+    {χ' : M' ⟶ N} {P' : AlgebraExtension.{u, u + 1, u} (J := SmallEtale.topology B S hS Y.obj)
       (structureSharpInverseImage B S hS b) M'}
     (k : MapAlong.{u, u + 1, u} χ P' P) (hχ : χ ≫ φ = χ') :
     mapAlongDifferentialsHom B S hS b (k.comp f hχ) (k.comp g hχ) =
@@ -333,10 +340,11 @@ theorem comp_mapAlongDifferentialsHom_comp {M' : Modules.{u, u} B S hS Y.1 Y.2} 
       ((f.comp_diff_comp g k hχ x).trans
         ((mapAlongDerivation_d_reduction B S hS b f g _).symm.trans
           (by rw [k.reduction_apply]; rfl)))
-  apply PresheafOfModules.Derivation.ext
+  apply PresheafOfModulesOfCommRing.Derivation.ext
   ext U t
   refine Eq.trans ?_ (key _ t).symm
-  have hs := congrArg (fun D : N.val.Derivation' (structureSharpInverseImage B S hS b).hom =>
+  have hs := congrArg (fun D : PresheafOfModulesOfCommRing.Derivation' N.val
+      (structureSharpInverseImage B S hS b).hom =>
     D.d t) (mapAlongDifferentialsHom_spec B S hS b f g)
   simp only at hs ⊢
   exact hs

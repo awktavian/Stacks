@@ -59,14 +59,14 @@ variable {C : Type u} [Category.{v} C] {U V : C} (f : V ⟶ U) {G : (Over V)ᵒ�
 together with a section of `G` over `(W.left, ψ)`. -/
 def C1573.relocalizeSec {W : Over U} (p : ((relocalizePresheafFunctor f).obj G).obj (op W)) :
     Σ ψ : W.left ⟶ V, G.obj (op (Over.mk ψ)) :=
-  p.1
+  p.val
 
 /-- The factorization carried by a section of `Λ G` over `W` composes with `f` to the structure
 morphism of `W`. -/
 theorem C1573.relocalizeSec_comp {W : Over U}
     (p : ((relocalizePresheafFunctor f).obj G).obj (op W)) :
     (relocalizeSec f p).1 ≫ f = W.hom :=
-  p.2
+  p.property
 
 /-- Restricting a section of `Λ G` along `m : W' ⟶ W` precomposes its factorization with
 `m.left` and restricts its section of `G` accordingly. -/
@@ -114,7 +114,7 @@ theorem C1573.eq_relocalizeYonedaFactorIso_comp {W : Over U}
     a = (relocalizeYonedaFactorIso f (liftPsi_comp f a)).hom ≫
       (relocalizePresheafFunctor f).map (liftMap f a) := by
   set p := yonedaEquiv a with hp
-  have main : a = relocalizeYonedaFactorHom f p.2 ≫
+  have main : a = relocalizeYonedaFactorHom f p.property ≫
       (relocalizePresheafFunctor f).map (yonedaEquiv.symm p.val.snd) := by
     refine yonedaEquiv.injective ?_
     have hsigma : (yonedaEquiv.symm p.val.snd).app (op (Over.mk p.val.fst))
@@ -124,7 +124,7 @@ theorem C1573.eq_relocalizeYonedaFactorIso_comp {W : Over U}
     exact Subtype.ext (congrArg (Sigma.mk p.val.fst) hsigma.symm)
   exact main.trans
     (congrArg (fun t => t ≫ (relocalizePresheafFunctor f).map (yonedaEquiv.symm p.val.snd))
-      (relocalizeYonedaFactorIso_hom f p.2).symm)
+      (relocalizeYonedaFactorIso_hom f p.property).symm)
 
 /-- The relocalization functor is faithful: it is an equivalence onto the slice over `h_V` followed
 by the forgetful functor. -/
@@ -371,7 +371,7 @@ theorem C1573.isPullback_relocalize_projectiveSpacePresheaf (Y : (BigFppfOver B 
       (relocalizeYonedaIso g).hom.app _) (by simp)
     (f' := (relocalizePresheafFunctor g).map (tS.from Y) ≫
       (relocalizeYonedaIso g).hom.app (Over.mk (𝟙 (B.obj hS)))) (by simp)
-    (by simpa using e3)
+    (by rw [Iso.refl_hom, Category.comp_id, Iso.app_hom]; exact e3)
   have h2 := (isPullback_projectiveSpaceSiteObjectToIntegers hZ k (S := S) (hS := hS)).map yoneda
   have h3 := (h1'.flip.paste_horiz h2.flip).flip
   convert h3 using 1
@@ -461,25 +461,26 @@ variable (B S hS) in
 /-- The view over `Spec ℤ` of an algebraic space over `S`, as an algebraic space. -/
 abbrev C1573.viewOverIntegersSpace (X : AlgebraicSpaces B S hS) :
     AlgebraicSpaces B (⊤_ Scheme.{u}) hZ :=
-  ⟨viewOverIntegers B S hS hZ X.1,
-    isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) X.1 X.2⟩
+  ⟨viewOverIntegers B S hS hZ X.obj,
+    isAlgebraicSpace_viewOver B S (⊤_ Scheme.{u}) hS hZ (integersMap B S hS hZ) X.obj X.property⟩
 
 /-- **Transport of a Chow datum from `Spec ℤ` to `S`.** A Chow datum for the view over `Spec ℤ`
 of a morphism `f : X ⟶ Y` of algebraic spaces over `S` gives one for `f`: the schemes of the
 datum, with their factorizations through `S`, and the closed subscheme of projective space base
 changed to `S`. -/
 theorem C1573.ChowDatum.ofViewOverIntegers {X : AlgebraicSpaces B S hS}
-    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (f : X.1 ⟶ Y)
+    {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y) (f : X.obj ⟶ Y)
     (d : ChowDatum (viewOverIntegersSpace B S hS hZ X)
       ((relocalizePresheafFunctor (integersMap B S hS hZ)).map f)) :
     Nonempty (ChowDatum X f) := by
-  have rep : ∀ {W : BigFppfOver B S hS} (b : yoneda.obj W ⟶ X.1),
+  have rep : ∀ {W : BigFppfOver B S hS} (b : yoneda.obj W ⟶ X.obj),
       yoneda.relativelyRepresentable b :=
-    fun b => relativelyRepresentable_of_isAlgebraicSpace B S hS X.2 b
+    fun b => relativelyRepresentable_of_isAlgebraicSpace B S hS X.property b
   have lift : ∀ {W : BigFppfOver B (⊤_ Scheme.{u}) hZ}
-      (a : yoneda.obj W ⟶ (relocalizePresheafFunctor (integersMap B S hS hZ)).obj X.1),
+      (a : yoneda.obj W ⟶ (relocalizePresheafFunctor (integersMap B S hS hZ)).obj X.obj),
       ∃ (ψ : W.left ⟶ B.obj hS) (h : ψ ≫ integersMap B S hS hZ = W.hom)
-        (b : yoneda.obj (Over.mk ψ) ⟶ X.1), OverShriek.C1573.IsLift (integersMap B S hS hZ) a h b :=
+        (b : yoneda.obj (Over.mk ψ) ⟶
+            X.obj), OverShriek.C1573.IsLift (integersMap B S hS hZ) a h b :=
     fun a => ⟨_, _, _, isLift_liftMap _ a⟩
   obtain ⟨ψD, hD, uS, huS⟩ := lift d.u
   obtain ⟨ψV, hV, φS, hφS⟩ := lift d.φ
@@ -494,7 +495,7 @@ theorem C1573.ChowDatum.ofViewOverIntegers {X : AlgebraicSpaces B S hS}
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) φS :=
     hφS.presheaf _ (fun _ hk => hk) (rep φS) d.he
   have huS' : IsOpenImmersion B S hS uS := huS.presheaf _ (fun _ hk => hk) (rep uS) d.hu
-  have hdS : let := pointTopology B S hS X.1
+  have hdS : let := pointTopology B S hS X.obj
       DenseRange (pointsMap B S hS (yoneda.obj (Over.mk ψD)) uS) :=
     denseRange_pointsMap_of_isLift hZ huS d.hdense
   have := d.affR
@@ -554,7 +555,7 @@ theorem C1573.ChowDatum.ofViewOverIntegers {X : AlgebraicSpaces B S hS}
     exact d.hc1
   have htp : (BigFppfOver.toScheme B S hS).map tVS ≫ B.inclusion.map ψV =
       (BigFppfOver.toScheme B S hS).map pTS ≫ B.inclusion.map ψT := by
-    show B.inclusion.map d.tV.left ≫ B.inclusion.map ψV =
+    change B.inclusion.map d.tV.left ≫ B.inclusion.map ψV =
       B.inclusion.map d.pT.left ≫ B.inclusion.map ψT
     rw [← Functor.map_comp, ← Functor.map_comp]
     exact congrArg _ ((Over.w tVS).trans (Over.w pTS).symm)

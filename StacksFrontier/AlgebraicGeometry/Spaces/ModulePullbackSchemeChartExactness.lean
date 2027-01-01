@@ -28,7 +28,9 @@ homology-preservation instances and the surjectivity of the chart supplying fait
 
 For short exactness the same functor reflects the monomorphism at the left and the epimorphism at
 the right, a faithful functor reflecting both, which is the argument already made for
-monomorphisms alone in `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/ConormalShortExact.lean`, in the directory
+monomorphisms alone in
+`StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/
+ConormalShortExact.lean`, in the directory
 `StacksFrontier/AlgebraicGeometry/Spaces/Morphisms/PseudoCoherent/LocalCompleteIntersection/`,
 by `AlgebraicGeometry.Space.mono_modulePullback_schemeChart_iff`.
 
@@ -62,6 +64,9 @@ registers nothing.  So nothing is registered here.
   étale restriction, through which faithfulness is proved.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -80,7 +85,7 @@ exactness — are isolated here so the four results share them. -/
 
 section Chart
 
-variable {X : AlgebraicSpaces B S hS} (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1)
+variable {X : AlgebraicSpaces B S hS} (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -97,8 +102,8 @@ public theorem isEtale_schemeChart_hom :
 
 /-- The inverse image of modules along an étale scheme chart is exact, by Stacks 03LV. -/
 public theorem exactFunctor_modulePullback_schemeChart :
-    exactFunctor (Modules.{u, u} B S hS X.1 X.2)
-      (Modules.{u, u} B S hS (schemeSpace U).1 (schemeSpace U).2)
+    exactFunctor (Modules.{u, u} B S hS X.obj X.property)
+      (Modules.{u, u} B S hS (schemeSpace U).obj (schemeSpace U).property)
       (modulePullback B S hS (ObjectProperty.homMk a : schemeSpace U ⟶ X)) :=
   modulePullback_exact B S hS (ObjectProperty.homMk a : schemeSpace U ⟶ X)
     (isEtale_schemeChart_hom B S hS U a haEtale)
@@ -118,8 +123,8 @@ end Chart
 
 section Descent
 
-variable {X : AlgebraicSpaces B S hS} (σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2))
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1)
+variable {X : AlgebraicSpaces B S hS} (σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property))
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj)
     (haEtale : (MorphismProperty.inverseImage
       (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)

@@ -113,7 +113,7 @@ variable {Y : AlgebraicSpaces B S hS}
 
 /-- The section of `Y` over the underlying scheme of a test scheme over `Y` that the
 structure morphism of the test scheme is, through the Yoneda lemma. -/
-def testPoint (T : SchemesOver Y) : Y.1.obj (Opposite.op T.left) :=
+def testPoint (T : SchemesOver Y) : Y.obj.obj (Opposite.op T.left) :=
   yonedaEquiv T.hom.hom
 
 /-- The underlying morphism of presheaves of the structure morphism of a test scheme is the
@@ -126,7 +126,7 @@ theorem yonedaEquiv_symm_testPoint (T : SchemesOver Y) :
 the content of the commuting triangle defining a morphism of test schemes, read through the
 Yoneda lemma, and it is what makes the functor of points over `Y` a functor. -/
 theorem testPoint_naturality {U T : SchemesOver Y} (g : U ⟶ T) :
-    Y.1.map (Opposite.op g.left) (testPoint T) = testPoint U := by
+    Y.obj.map (Opposite.op g.left) (testPoint T) = testPoint U := by
   have hw : yoneda.map g.left ≫ T.hom.hom = U.hom.hom :=
     congrArg InducedCategory.Hom.hom (CostructuredArrow.w g)
   exact (yonedaEquiv_naturality T.hom.hom g.left).trans (congrArg yonedaEquiv hw)
@@ -137,14 +137,14 @@ variable {H : AlgebraicSpaces B S hS}
 underlying scheme of `T` that lie over the section of `Y` that `T` is.  By the Yoneda lemma
 these are the morphisms `T ⟶ H` over `Y`. -/
 abbrev spacePointsOverObj (p : H ⟶ Y) (T : SchemesOver Y) : Type u :=
-  {x : H.1.obj (Opposite.op T.left) // p.hom.app (Opposite.op T.left) x = testPoint T}
+  {x : H.obj.obj (Opposite.op T.left) // p.hom.app (Opposite.op T.left) x = testPoint T}
 
 /-- A section of `H` lying over the section of `Y` that a test scheme is, restricted along a
 morphism of test schemes, still lies over the section that the smaller test scheme is. -/
 theorem spacePointsOver_restrict {p : H ⟶ Y} {U T : SchemesOver Y} (g : U ⟶ T)
     (x : spacePointsOverObj p T) :
-    p.hom.app (Opposite.op U.left) (H.1.map g.left.op x.1) = testPoint U := by
-  rw [NatTrans.naturality_apply, x.2]
+    p.hom.app (Opposite.op U.left) (H.obj.map g.left.op x.val) = testPoint U := by
+  rw [NatTrans.naturality_apply, x.property]
   exact testPoint_naturality g
 
 /-- **The points of an algebraic space over `Y` on the test schemes over `Y`.**  For a test
@@ -157,13 +157,13 @@ functor on the test schemes over `Y` *is an algebraic space over `Y`* when it is
 to one of these. -/
 def spacePointsOver (p : H ⟶ Y) : (SchemesOver Y)ᵒᵖ ⥤ Type u where
   obj T := spacePointsOverObj p T.unop
-  map {T T'} g := ↾fun x ↦ ⟨H.1.map g.unop.left.op x.1, spacePointsOver_restrict g.unop x⟩
+  map {T T'} g := ↾fun x ↦ ⟨H.obj.map g.unop.left.op x.val, spacePointsOver_restrict g.unop x⟩
   map_id T := by
     refine ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext ?_
-    exact H.1.map_id_apply _ x.1
+    exact H.obj.map_id_apply _ x.val
   map_comp g h := by
     refine ConcreteCategory.hom_ext _ _ fun x ↦ Subtype.ext ?_
-    exact H.1.map_comp_apply g.unop.left.op h.unop.left.op x.1
+    exact H.obj.map_comp_apply g.unop.left.op h.unop.left.op x.val
 
 /-- The value of the functor of points over `Y` is the sections of `H` lying over the
 section of `Y` that the test scheme is. -/
@@ -174,7 +174,7 @@ theorem spacePointsOver_obj (p : H ⟶ Y) (T : SchemesOver Y) :
 /-- The functor of points over `Y` acts by restriction of sections of `H`. -/
 theorem spacePointsOver_map_coe (p : H ⟶ Y) {U T : SchemesOver Y} (g : U ⟶ T)
     (x : spacePointsOverObj p T) :
-    (((spacePointsOver p).map (Opposite.op g)) x).1 = H.1.map g.left.op x.1 :=
+    (((spacePointsOver p).map (Opposite.op g)) x).val = H.obj.map g.left.op x.val :=
   rfl
 
 end PointsOver

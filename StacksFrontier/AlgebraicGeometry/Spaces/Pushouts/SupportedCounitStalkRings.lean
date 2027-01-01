@@ -74,7 +74,7 @@ theorem bijective_quotientMap_of_ringEquiv (eA : A ≃+* A') (eB : B ≃+* B') (
       qB (Ideal.quotientMap (J.map c) c Ideal.le_comap_map x) := by
     intro x
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
-    show Ideal.quotientMap (I'.map c') c' Ideal.le_comap_map
+    change Ideal.quotientMap (I'.map c') c' Ideal.le_comap_map
         (Ideal.quotientMap I' (eA : A →+* A') (Ideal.map_le_iff_le_comap.mp hJ.le)
           (Ideal.Quotient.mk J a)) =
       Ideal.quotientMap (I'.map c') (eB : B →+* B') (Ideal.map_le_iff_le_comap.mp hL.le)
@@ -108,41 +108,42 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The ideal of the stalk ring of the point of the site at `x̄` corresponding to an ideal of the
 étale local ring `𝒪_{X,x̄}`: its pullback along `AlgebraicGeometry.Space.pointStalkRingEquiv`. -/
-def geometricStalkIdeal (x : GeometricPoint B S hS X.1)
-    (I : Ideal (etaleLocalRing B S hS X.1 x)) : Ideal ↥(geometricStalkRing B S hS x) :=
+def geometricStalkIdeal (x : GeometricPoint B S hS X.obj)
+    (I : Ideal (etaleLocalRing B S hS X.obj x)) : Ideal ↥(geometricStalkRing B S hS x) :=
   I.comap (pointStalkRingEquiv B S hS X x).toRingHom
 
 /-- **The stalk map is the canonical map of étale local rings**, read through the comparison
 `AlgebraicGeometry.Space.pointStalkRingEquiv` at the two geometric points. -/
-theorem pointStalkRingEquiv_stalkStructureMap (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1)
-    (a : ((etaleSitePoint B S hS X.1 (geometricPointMap f.hom y) X.2).presheafFiber
+theorem pointStalkRingEquiv_stalkStructureMap (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj)
+    (a : ((etaleSitePoint B S hS X.obj (geometricPointMap f.hom y) X.property).presheafFiber
       (A := CommRingCat.{u})).obj (smallEtaleRingedTopos B S hS X).O.obj) :
-    etaleLocalRingMap Y.2 f.hom y (pointStalkRingEquiv B S hS X (geometricPointMap f.hom y) a) =
+    etaleLocalRingMap Y.property f.hom y (pointStalkRingEquiv B S hS X
+        (geometricPointMap f.hom y) a) =
       pointStalkRingEquiv B S hS Y y ((stalkStructureMap B S hS f y).hom a) := by
   have h := congrArg (fun φ ↦ pointStalkRingEquiv B S hS Y y (φ.hom a))
     (etaleLocalRingMapAsStalkMap_eq (B := B) (S := S) (hS := hS) (f := f) (x := y))
   exact ((pointStalkRingEquiv B S hS Y y).apply_symm_apply _).symm.trans h
 
 /-- **The stalk map is flat at a point where `f` is flat.** -/
-theorem flat_stalkStructureMap_of_isFlatAt (f : Y ⟶ X) (y : GeometricPoint B S hS Y.1)
+theorem flat_stalkStructureMap_of_isFlatAt (f : Y ⟶ X) (y : GeometricPoint B S hS Y.obj)
     (hf : IsFlatAt B S hS f.hom y.image) :
     (stalkStructureMap B S hS f y).hom.Flat :=
   IPowerTorsion.flat_of_ringEquiv (pointStalkRingEquiv B S hS X (geometricPointMap f.hom y))
-    (pointStalkRingEquiv B S hS Y y) _ (etaleLocalRingMap Y.2 f.hom y)
+    (pointStalkRingEquiv B S hS Y y) _ (etaleLocalRingMap Y.property f.hom y)
     (pointStalkRingEquiv_stalkStructureMap f y)
-    ((isFlatAt_iff_etaleLocalRingMap_flat Y.2 X.2 f.hom y).mp hf)
+    ((isFlatAt_iff_etaleLocalRingMap_flat Y.property X.property f.hom y).mp hf)
 
 /-- **The stalk map is bijective modulo the ideal of `Z` at a point of `f^{-1}Z`.** If
 `f^{-1}Z ⟶ Z` is an isomorphism and `f` is flat at the points of `f^{-1}Z`, then at a geometric
 point `ȳ` of `f^{-1}Z` the stalk map induces a bijection modulo the stalk of the ideal of `Z`,
 pulled back to the stalk ring of the point of the site
 (`AlgebraicGeometry.Space.geometricStalkIdeal`). -/
-theorem bijective_quotientMap_stalkStructureMap (f : Y ⟶ X) (Z : Subfunctor X.1)
+theorem bijective_quotientMap_stalkStructureMap (f : Y ⟶ X) (Z : Subfunctor X.obj)
     (hZ : IsClosedSubspace B S hS Z) (hfZ : IsIso (Z.fromPreimage f.hom))
     (hflat : ∀ p : points B S hS (Z.preimage f.hom).toFunctor,
       IsFlatAt B S hS f.hom
         (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι p))
-    (y : GeometricPoint B S hS Y.1)
+    (y : GeometricPoint B S hS Y.obj)
     (hy : y.image ∈
       Set.range (pointsMap B S hS (Z.preimage f.hom).toFunctor (Z.preimage f.hom).ι)) :
     Function.Bijective
@@ -153,8 +154,8 @@ theorem bijective_quotientMap_stalkStructureMap (f : Y ⟶ X) (Z : Subfunctor X.
         (stalkStructureMap B S hS f y).hom Ideal.le_comap_map) :=
   IPowerTorsion.bijective_quotientMap_of_ringEquiv
     (pointStalkRingEquiv B S hS X (geometricPointMap f.hom y)) (pointStalkRingEquiv B S hS Y y)
-    _ (etaleLocalRingMap Y.2 f.hom y) (pointStalkRingEquiv_stalkStructureMap f y) _
-    (bijective_quotientMap_closedSubspaceStalkIdeal X.2 Y.2 f.hom Z hZ hfZ hflat y hy)
+    _ (etaleLocalRingMap Y.property f.hom y) (pointStalkRingEquiv_stalkStructureMap f y) _
+    (bijective_quotientMap_closedSubspaceStalkIdeal X.property Y.property f.hom Z hZ hfZ hflat y hy)
 
 end AlgebraicGeometry.Space
 

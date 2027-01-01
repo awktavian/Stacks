@@ -168,7 +168,7 @@ theorem exists_discreteValuationSpecialization_genericPoint_specializes {X Y : S
     ∃ d : DiscreteValuationSpecialization f y, d.genericPoint ⤳ x := by
   let C := irreducibleComponent x
   let c : irreducibleComponents X := ⟨C, irreducibleComponent_mem_irreducibleComponents x⟩
-  let η : X := (genericPoints.ofComponent c).1
+  let η : X := (genericPoints.ofComponent c).val
   have hη : IsGenericPoint η C := genericPoints.isGenericPoint_ofComponent c
   have hηx : η ⤳ x := hη.specializes mem_irreducibleComponent
   have hηy : f η ⤳ y := (hηx.map f.continuous).trans hfx
@@ -240,7 +240,7 @@ theorem exists_discreteValuationSpecialization_genericPoint_specializes {X Y : S
         _ = IsLocalRing.maximalIdeal S :=
           IsLocalRing.maximalIdeal_comap (RingHom.rangeRestrict φ)
     have : IsLocalHom φ := by
-      apply (IsLocalRing.local_hom_TFAE φ).out 5 1 |>.mp
+      apply (IsLocalRing.local_hom_tfae φ).out 5 1 |>.mp
       simpa [RingHom.ker, IsLocalRing.maximalIdeal_eq_bot] using hker
     let sourceF : Spec (.of F) ⟶ X :=
       Spec.map (CommRingCat.ofHom (algebraMap A F)) ≫
@@ -276,7 +276,7 @@ theorem exists_discreteValuationSpecialization_genericPoint_specializes {X Y : S
       fractionField := F
       genericPoint := η
       component := C
-      component_mem := c.2
+      component_mem := c.property
       isGenericPoint := hη
       toSource := sourceF
       toTarget := target
@@ -328,7 +328,7 @@ theorem exists_discreteValuationSpecialization_genericPoint_specializes {X Y : S
       fractionField := L
       genericPoint := η
       component := C
-      component_mem := c.2
+      component_mem := c.property
       isGenericPoint := hη
       toSource := source
       toTarget := target

@@ -38,7 +38,7 @@ theorem injective_smul_powers_basicOpen {X : Scheme.{u}} (M : X.Modules) {U : X.
     Function.Injective fun x : Γ(M, X.basicOpen f) ↦ (r : Γ(X, U)) • x := by
   let : Module Γ(X, U) Γ(M, X.basicOpen f) :=
     Module.compHom _ (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-  obtain ⟨n, hn⟩ := r.2
+  obtain ⟨n, hn⟩ := r.property
   have hu : IsUnit (X.presheaf.map (homOfLE (X.basicOpen_le f)).op (r : Γ(X, U))) := by
     rw [← hn, map_pow]
     exact (X.toRingedSpace.isUnit_res_basicOpen f).pow n

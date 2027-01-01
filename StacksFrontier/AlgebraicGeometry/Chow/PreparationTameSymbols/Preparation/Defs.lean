@@ -207,7 +207,7 @@ theorem parameter_mem_maximal (hunit : ¬ ∀ i, IsUnit (a i))
     (q : Ideal B) [q.IsMaximal] :
     P.parameter q ∈ maximalIdeal (Localization.AtPrime q) := by
   let := P.isLocalHom ⟨q, inferInstance⟩
-  show ¬ IsUnit (P.parameter q)
+  change ¬ IsUnit (P.parameter q)
   refine fun h => hunit fun i =>
     isUnit_of_map_unit (algebraMap A (Localization.AtPrime q)) _ ?_
   rw [IsScalarTower.algebraMap_apply A B (Localization.AtPrime q), P.factorization q i]
@@ -266,7 +266,7 @@ private theorem ringKrullDim_le_of_integral
     PrimeSpectrum.comap (algebraMap A B)
   have hmono : Monotone f := by
     intro x y hxy
-    show Ideal.comap (algebraMap A B) x.asIdeal ≤
+    change Ideal.comap (algebraMap A B) x.asIdeal ≤
       Ideal.comap (algebraMap A B) y.asIdeal
     exact Ideal.comap_mono hxy
   have hfiber (z : PrimeSpectrum A) :
@@ -274,14 +274,14 @@ private theorem ringKrullDim_le_of_integral
     rw [Order.krullDim_nonpos_iff_forall_isMax]
     intro x y hxy
     by_contra hnot
-    have hle : x.1.asIdeal ≤ y.1.asIdeal := hxy
-    have hne : x.1.asIdeal ≠ y.1.asIdeal := fun heq =>
+    have hle : x.val.asIdeal ≤ y.val.asIdeal := hxy
+    have hne : x.val.asIdeal ≠ y.val.asIdeal := fun heq =>
       hnot (le_of_eq (Subtype.ext (PrimeSpectrum.ext heq)).symm)
-    have hlt : x.1.asIdeal < y.1.asIdeal := lt_of_le_of_ne hle hne
-    have hcomap := Ideal.IsIntegral.comap_lt_comap (R := A) hlt
-    have heq : Ideal.comap (algebraMap A B) x.1.asIdeal =
-        Ideal.comap (algebraMap A B) y.1.asIdeal := by
-      have hxy' : f x.1 = f y.1 := x.2.trans y.2.symm
+    have hlt : x.val.asIdeal < y.val.asIdeal := lt_of_le_of_ne hle hne
+    have hcomap := Ideal.IsIntegral.under_lt_under (R := A) hlt
+    have heq : Ideal.comap (algebraMap A B) x.val.asIdeal =
+        Ideal.comap (algebraMap A B) y.val.asIdeal := by
+      have hxy' : f x.val = f y.val := x.property.trans y.property.symm
       exact congrArg PrimeSpectrum.asIdeal hxy'
     exact hcomap.ne heq
   have h := Order.krullDim_le_of_krullDim_preimage_le' (m := 0) f hmono hfiber
@@ -296,11 +296,11 @@ private theorem local_dimension_one_of_integral
     (q : Ideal B) [q.IsMaximal] :
     ringKrullDim (Localization.AtPrime q) = 1 := by
   have hqunder : (q.under A).IsMaximal :=
-    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal q
+    Ideal.isMaximal_under_of_isIntegral_of_isMaximal q
   have hqeq : q.under A = maximalIdeal A :=
     IsLocalRing.eq_maximalIdeal hqunder
   have haq : algebraMap A B a ∈ q := by
-    show a ∈ q.under A
+    change a ∈ q.under A
     rw [hqeq]
     exact ham
   have hspan : Ideal.span {algebraMap A B a} ≤ q :=
@@ -328,7 +328,7 @@ private theorem isLocalHom_of_module_finite_local
     {A S : Type*} [CommRing A] [IsLocalRing A]
     [CommRing S] [IsLocalRing S] [Algebra A S] [Module.Finite A S] :
     IsLocalHom (algebraMap A S) :=
-  ((local_hom_TFAE (algebraMap A S)).out 5 1).mp
+  ((local_hom_tfae (algebraMap A S)).out 5 1).mp
     (eq_maximalIdeal (inferInstance : ((maximalIdeal S).under A).IsMaximal))
 
 /-- A finite extension together with all of its tame-symbol preparation data. -/

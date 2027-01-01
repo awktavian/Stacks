@@ -4,13 +4,18 @@ public import StacksFrontier.AlgebraicGeometry.Crystalline.SmallSite.CrystalRetr
 public import StacksFrontier.AlgebraicGeometry.Crystalline.SmallSite.SmoothPresentationCohomology07LH
 
 /-!
-# [Stacks, Lemma 60.21.4, Tag 07LH] for the pair of [Stacks, Lemma 60.17.5, Tag 07L5]
+# The cohomology groups of the de Rham complex of the pair of [Stacks, Lemma 60.17.5, Tag 07L5]
 
 [Stacks, Lemma 60.21.4, Tag 07LH] speaks of "`(M', ∇')` the pair over `D'` corresponding to `ℱ`,
 see Lemma 60.17.5": the image of `ℱ` under the functor of [Stacks, Tag 07L5] towards the pairs
-over `D'`, `...SmallSite.crystalRetractPairFunctor`.  This module states the lemma for exactly
-that pair, `...SmallSite.crystalRetractPair_computesCohomology`, and deduces it from
+over `D'`, `...SmallSite.crystalRetractPairFunctor`.  This module states the reading of the
+lemma on cohomology groups for exactly that pair, for a retract `a, b` of [Stacks, Tag 07L5] and
+a surjection `A[x_i] ↠ P'` presenting the system,
+`...SmallSite.crystalRetractPair_computesCohomology`, and deduces it from
 `...SmallSite.smoothPresentationPair_computesCohomologyOfTower`.
+[Stacks, Tag 07LH] itself, the isomorphism `M' ⊗^∧_{D'} Ω^*_{D'} ≅ RΓ(Cris(X/S), ℱ)` in the
+derived category, is `...SmallSite.smoothPresentationPairDerivedPlusIso` of
+`SmallSite/SmoothPresentationDerived07LH.lean`.
 
 Both pairs are base changes along `a : D → D'` of the pair `(M, ∇)` of [Stacks, Tag 07JG], so
 they have the same module `D' ⊗̂_D M`.  They differ in the spelling of the one-forms:
@@ -28,6 +33,13 @@ because both are `a`-semilinear and carry `d x` to `d (a x)`
 * [Stacks Project, Lemma 60.21.4, Tag 07LH](https://stacks.math.columbia.edu/tag/07LH)
 * [Stacks Project, Lemma 60.17.5, Tag 07L5](https://stacks.math.columbia.edu/tag/07L5)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 
@@ -76,7 +88,7 @@ theorem CompletedConnection.eq_of_baseChangeInclusion (p : ℕ) {D D' : Type u} 
       map_zero' := by
         have h₁ : nabla₁ 0 = 0 := by simpa using nabla₁.map_add 0 0
         have h₂ : nabla₂ 0 = 0 := by simpa using nabla₂.map_add 0 0
-        show nabla₁ 0 - nabla₂ 0 = 0
+        change nabla₁ 0 - nabla₂ 0 = 0
         rw [h₁, h₂, sub_zero]
       map_add' := fun x y ↦ by rw [nabla₁.map_add, nabla₂.map_add]; abel }
   have hN : IsHausdorff (pAdicIdeal (A := D') p)
@@ -84,11 +96,11 @@ theorem CompletedConnection.eq_of_baseChangeInclusion (p : ℕ) {D D' : Type u} 
     (AdicCompletion.isAdicComplete (CompletedConnection.pAdicIdeal_fg p D')).toIsHausdorff
   have key := CompletedConnection.baseChangeCarrier_ext p D D' M (RingHom.id D') hN (ψ := ψ)
     (ψ' := 0) (fun c x ↦ by
-      show nabla₁ (c • x) - nabla₂ (c • x) = c • (nabla₁ x - nabla₂ x)
+      change nabla₁ (c • x) - nabla₂ (c • x) = c • (nabla₁ x - nabla₂ x)
       rw [nabla₁.leibniz, nabla₂.leibniz, smul_sub]
       abel)
     (fun c x ↦ by simp) (fun m ↦ by
-      show nabla₁ _ - nabla₂ _ = 0
+      change nabla₁ _ - nabla₂ _ = 0
       rw [h, sub_self])
   refine CompletedConnection.ext fun x ↦ ?_
   have hx := DFunLike.congr_fun key x
@@ -120,8 +132,7 @@ theorem CompletedConnection.baseChangeValues_completedTensorFormsMap_comm (p : �
       ((CompletedConnection.baseChangeValues p D D' M Ω₂ Ω₂' ψ₂).toAddMonoidHom.comp
         (CompletedConnection.completedTensorFormsMap (M := M) e₂).toAddMonoidHom)
   have hFG : F = G := adicCompletion_addMonoidHom_ext_of_of p fun y ↦ by
-    induction y using TensorProduct.induction_on with
-    | zero => rw [_root_.map_zero, _root_.map_zero, _root_.map_zero]
+    induction y using TensorProduct.inductionOn with
     | add y y' hy hy' => rw [_root_.map_add, _root_.map_add, _root_.map_add, hy, hy']
     | tmul m ω =>
       simp only [F, G, AddMonoidHom.coe_comp, Function.comp_apply, LinearMap.toAddMonoidHom_coe,
@@ -164,7 +175,8 @@ def crystalRetractAlgHom :
   toRingHom := a.toRingHom
   commutes' := ha
 
-omit [IsAffine S.X] [IsAffine S.S.scheme] in
+omit [IsAffine S.X] [IsAffine S.S.scheme] [Fintype (wholeSpaceIndex S hp)]
+  [DecidableEq (wholeSpaceIndex S hp)] in
 /-- `...SmallSite.crystalRetractAlgHom` is a divided power morphism of the completed envelopes. -/
 theorem isDPMorphism_crystalRetractAlgHom :
     IsDPMorphism (completionDividedPowers (affineSituation S hp).p
@@ -430,7 +442,8 @@ theorem crystalRetractConnModule_nabla (x : (crystalRetractConnModule hp Fc f' h
   exact (congrArg (fun n ↦ n x) key).trans
     (CompletedConnection.transportForms_apply _ _ _ nabla' x)
 
-/-- **[Stacks, Lemma 60.21.4, Tag 07LH], for the pair of [Stacks, Lemma 60.17.5, Tag 07L5]**:
+/-- **The groupwise form of [Stacks, Lemma 60.21.4, Tag 07LH] for a retract pair of
+[Stacks, Lemma 60.17.5, Tag 07L5]**:
 in the situation of [Stacks, Proposition 60.21.3, Tag 07LG] (`X` and `S` affine, `p` nilpotent on
 `X`), let `ℱ` be a crystal in quasi-coherent `𝒪_{X/S}`-modules, `A → P' → C` ring maps with
 `A → P'` smooth and `P' → C` surjective, `D'` the `p`-adic completion of `D_{P', γ}(J')`,
@@ -439,20 +452,17 @@ presentation of the system), `a : D → D'`, `b : D' → D` a retract of [Stacks
 with the augmentations, and
 `(M', ∇') = (crystalRetractPairFunctor hp D' a b ha hb hab hρ).obj ℱ` the pair over `D'`
 corresponding to `ℱ` (the base change along `a` of the pair of [Stacks, Tag 07JG]).  Then the
-complex `M' ⊗^∧_{D'} Ω^*_{D'}` computes `RΓ(Cris(X/S), ℱ)`: the module with connection
+complex `M' ⊗^∧_{D'} Ω^*_{D'}` has the cohomology groups of `Cris(X/S)`: the module with connection
 `...SmallSite.crystalRetractConnModule` has module `M'`
 (`...SmallSite.crystalRetractConnModule_carrier`) and connection `∇'` read in the completed
 one-forms `Ω̂¹_{E'/A,δ}` (`...SmallSite.crystalRetractConnModule_nabla`), and the cohomology of its
 de Rham complex in every degree `j` is `H^j(Cris(X/S), ℱ)`.  Here `D` is the completed envelope of
 the presentation of the system (`...SmallSite.WholeSpacePresentation S hp`), as in
-`...SmallSite.exists_presentation_retract_crystalPairEquivalence`. -/
-@[stacks 07LH "in 07L5's reading: for A -> P' smooth and P' -> C surjective, D' the p-adically \
-completed divided power envelope, the data A[x_i] ->> P' -> C of 07L5 presenting the system, \
-a retract a : D -> D', b : D' -> D of 07L5 compatible with the \
-augmentations, and (M', nabla') the pair over D' of 07L5 corresponding to F \
-(crystalRetractPairFunctor), the complex M' ⊗^∧_{D'} Ω*_{D'} (crystalRetractConnModule: module M', \
-connection nabla' read in the completed one-forms of the envelope of P') computes \
-RΓ(Cris(X/S), F): its cohomology in every degree j is H^j(Cris(X/S), F)"]
+`...SmallSite.exists_presentation_retract_crystalPairEquivalence`.
+
+[Stacks, Tag 07LH] itself, the isomorphism `M' ⊗^∧_{D'} Ω^*_{D'} ≅ RΓ(Cris(X/S), ℱ)` in the
+derived category, with no surjection `A[x_i] ↠ P'` assumed, is
+`...SmallSite.smoothPresentationPairDerivedPlusIso`. -/
 theorem crystalRetractPair_computesCohomology
     [Algebra.Smooth ((affineSituation S hp).A : Type u) P']
     (q : MvPolynomial (wholeSpaceIndex S hp) (affineSituation S hp).A →ₐ[(affineSituation S hp).A]

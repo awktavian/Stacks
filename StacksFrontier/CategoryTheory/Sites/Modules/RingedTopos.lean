@@ -2,30 +2,30 @@ module
 
 public import StacksFrontier.CategoryTheory.Sites.Presheaf.AlgebraicStructure.Sheaves
 public import Mathlib.CategoryTheory.Sites.Limits
+public import StacksFrontier.CategoryTheory.Sites.Modules.RingedSite
 public import StacksFrontier.CategoryTheory.Sites.Topos.MorphismOfTopoi
-import StacksCore.Tactic.StacksAttribute
 
 /-!
-# Ringed topoi
+# The ringed topos of a ringed site
 
-A ringed topos is a site together with an ordinary sheaf of commutative rings on it, that
-is, an object of `Sheaf J CommRingCat`. Its underlying topos of sheaves of sets is
-`Sheaf J (Type w)`, and forgetting the ring operations of the structure sheaf is
-composition with the forgetful functor.
+A ringed topos (Stacks 01D3) is presented by a site together with an ordinary sheaf of
+commutative rings on it, that is, by an `AlgebraicGeometry.RingedSite`. Its underlying topos of
+sheaves of sets is `Sheaf X.J (Type w)`, and forgetting the ring operations of the structure
+sheaf is composition with the forgetful functor.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos`: a site together with its structure sheaf of commutative
-  rings.
-* `AlgebraicGeometry.RingedTopos.Topos`: the underlying topos of sheaves of sets.
-* `AlgebraicGeometry.RingedTopos.forgetRing`: the functor forgetting the ring operations of
+* `AlgebraicGeometry.RingedSite.Topos`: the underlying topos of sheaves of sets.
+* `AlgebraicGeometry.RingedSite.forgetRing`: the functor forgetting the ring operations of
   a sheaf of commutative rings on the site.
 
 ## Implementation notes
 
-The site and the universe of the values of the structure sheaf are independent, so a
-`RingedTopos` carries three universe parameters: the morphisms and the objects of the site,
-and the sections of the structure sheaf.
+The data of a ringed topos presented by a site and of a ringed site are the same: a category, a
+Grothendieck topology on it and a sheaf of commutative rings. So there is one structure,
+`AlgebraicGeometry.RingedSite`, which carries the tags of both notions, and the notions that are
+about the topos rather than the site are declarations of the namespace
+`AlgebraicGeometry.RingedSite` as well.
 
 ## References
 
@@ -38,33 +38,15 @@ open CategoryTheory CategoryTheory.Limits
 
 universe v u w
 
-namespace AlgebraicGeometry
-
-/-- A site with a sheaf of commutative rings. -/
-@[stacks 01D3 "part (1): ringed topoi",
-  sga "4 Vbis 1.3.1" "absolute case (D = pt)",
-  sga "4 IV 11.1.1" "ringed topos"]
-structure RingedTopos.{v₁, u₁, w₁} where
-  /-- The category of the site. -/
-  C : Type u₁
-  /-- Morphisms in the site. -/
-  [category : Category.{v₁} C]
-  /-- The topology of the site. -/
-  J : GrothendieckTopology C
-  /-- The structure sheaf and its commutative ring operations. -/
-  O : Sheaf J CommRingCat.{w₁}
-
-attribute [instance] RingedTopos.category
-
-namespace RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 /-- The underlying topos of sheaves of sets. -/
-abbrev Topos (X : RingedTopos.{v, u, w}) := Sheaf X.J (Type w)
+abbrev Topos (X : RingedSite.{u, v, w}) := Sheaf X.J (Type w)
 
 /-- Forget the operations of a sheaf of commutative rings. -/
-noncomputable abbrev forgetRing (X : RingedTopos.{v, u, w}) :=
+noncomputable abbrev forgetRing (X : RingedSite.{u, v, w}) :=
   sheafCompose X.J (forget CommRingCat.{w})
 
-end RingedTopos
+end AlgebraicGeometry.RingedSite
 
-end AlgebraicGeometry
+end

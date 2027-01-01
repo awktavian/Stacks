@@ -23,6 +23,8 @@ pieces of a cover. The statement here is the matching existence half.
 * `Stacks.AlgebraicGeometry.ModuleHomGlue.localApp`: the action on the sections over an open `V` of
   `Y` presented as the image of an open `W` of the covering scheme. This is `appImage` transported
   along `f ''ᵁ W = V`, and it is the local datum fed to `localModuleHomOfApp`.
+* `Stacks.AlgebraicGeometry.ModuleHomGlue.homOfRestrictCover`: the morphism glued from such a
+  family, with `restrictFunctor_map_homOfRestrictCover` and `eq_homOfRestrictCover`.
 
 ## Main results
 
@@ -228,6 +230,38 @@ public theorem existsUnique_hom_of_restrict_cover {ι : Type u} {Z : ι → Sche
       (localApp_congr (g i) (ψ i) _ rfl)
   · rw [← hφ' i]
     exact (localApp_restrictFunctor_map (g i) φ' (key i hV)).symm
+
+section Glued
+
+variable {ι : Type u} {Z : ι → Scheme.{u}} (g : ∀ i, Z i ⟶ Y) [∀ i, IsOpenImmersion (g i)]
+  (hg : ⨆ i, g i ''ᵁ (⊤ : (Z i).Opens) = ⊤) (ψ : ∀ i, M.restrict (g i) ⟶ N.restrict (g i))
+  (hψ : ∀ (i j : ι) (W₁ : (Z i).Opens) (W₂ : (Z j).Opens) (V : Y.Opens)
+    (h₁ : g i ''ᵁ W₁ = V) (h₂ : g j ''ᵁ W₂ = V),
+      localApp (g i) (ψ i) h₁ = localApp (g j) (ψ j) h₂)
+
+/-- **The morphism glued from morphisms on the members of a cover by open subschemes**: the
+morphism `M ⟶ N` of `Stacks.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover`.
+
+A glued morphism of a particular cover is best defined as this definition applied to its data,
+rather than by choosing from its own existence statement: the definition and the statements about
+it are then compared argument by argument, with the cover and the family of local morphisms as
+arguments. -/
+public noncomputable def homOfRestrictCover : M ⟶ N :=
+  (existsUnique_hom_of_restrict_cover g hg ψ hψ).exists.choose
+
+/-- The glued morphism restricts to the given morphism on each member of the cover. -/
+public theorem restrictFunctor_map_homOfRestrictCover (i : ι) :
+    (Scheme.Modules.restrictFunctor (g i)).map (homOfRestrictCover g hg ψ hψ) = ψ i :=
+  (existsUnique_hom_of_restrict_cover g hg ψ hψ).exists.choose_spec i
+
+/-- The glued morphism is the only morphism restricting to the given ones. -/
+public theorem eq_homOfRestrictCover {φ : M ⟶ N}
+    (hφ : ∀ i, (Scheme.Modules.restrictFunctor (g i)).map φ = ψ i) :
+    φ = homOfRestrictCover g hg ψ hψ :=
+  (existsUnique_hom_of_restrict_cover g hg ψ hψ).unique hφ
+    (restrictFunctor_map_homOfRestrictCover g hg ψ hψ)
+
+end Glued
 
 end Stacks.AlgebraicGeometry.ModuleHomGlue
 

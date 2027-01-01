@@ -79,7 +79,7 @@ private theorem exists_mul_eq_zero_of_mapOfCompatibleSMul_eq_zero
     obtain ⟨s, a, b, rfl⟩ := hy
     obtain ⟨c, hc⟩ := IsLocalization.exists_of_eq (M := M) (S := S)
       (x := s ⊗ₜ[R] 1) (y := 1 ⊗ₜ[R] s) (by simp [RingHom.algebraMap_toAlgebra])
-    refine ⟨c, c.2, ?_⟩
+    refine ⟨c, c.property, ?_⟩
     rw [smul_tmul_sub_tmul_smul, ← mul_assoc, ← map_mul, mul_sub, hc, sub_self, map_zero,
       zero_mul]
   | add y z _ _ hy hz =>

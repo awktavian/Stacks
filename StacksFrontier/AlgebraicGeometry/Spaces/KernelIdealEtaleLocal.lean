@@ -68,8 +68,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- An isomorphism of sheaves of rings on the small étale site of an algebraic space is
 injective on the sections over every étale scheme chart. -/
 theorem injective_ringSheafIso_app (Z : AlgebraicSpaces B S hS)
-    {A A' : Sheaf (SmallEtale.topology B S hS Z.1) RingCat.{u}} (e : A ≅ A')
-    (T : (SmallEtale B S hS Z.1)ᵒᵖ) :
+    {A A' : Sheaf (SmallEtale.topology B S hS Z.obj) RingCat.{u}} (e : A ≅ A')
+    (T : (SmallEtale B S hS Z.obj)ᵒᵖ) :
     Function.Injective (e.hom.hom.app T).hom := by
   have h1 : ∀ y, (e.inv.hom.app T).hom ((e.hom.hom.app T).hom y) = y := fun y ↦
     congrArg (fun m : A ⟶ A ↦ (m.hom.app T).hom y) e.hom_inv_id
@@ -85,9 +85,9 @@ variable {X X' Y Y' : AlgebraicSpaces B S hS}
 injective on sections: on underlying sheaves of sets it is the isomorphism of Stacks 03LR,
 part (1). -/
 theorem injective_baseChangeRingMap_app (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS Y'.1) :
+    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS Y'.obj) :
     Function.Injective (((baseChangeRingMap B S hS i f' f g sq hg).hom.app (op W)).hom) :=
-  ((isIso_iff_bijective ((sectionsFunctor (SmallEtale.topology B S hS Y'.1) (op W)).map
+  ((isIso_iff_bijective ((sectionsFunctor (SmallEtale.topology B S hS Y'.obj) (op W)).map
     ((smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).hom.app
       (structureSetSheaf B S hS X)))).1 inferInstance).1
 
@@ -98,7 +98,7 @@ cartesian square with `g : Y' ⟶ Y` étale, the kernel of `(f')♯` on an étal
 The two ideals are ideals of the same ring: étale postcomposition with `g` does not change the
 underlying object of the big fppf site of `S`. -/
 theorem ker_structureSharp_baseChange_eq (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS Y'.1) :
+    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS Y'.obj) :
     RingHom.ker ((structureSharp B S hS f').hom.app (op W)).hom =
       RingHom.ker ((structureSharp B S hS f).hom.app
         (op ((smallEtalePostcomp B S hS g hg).obj W))).hom := by
@@ -133,7 +133,7 @@ theorem ker_structureSharp_baseChange_eq (sq : IsPullback i f' f g)
 the kernel ideal sheaf of `f'` over an étale scheme chart `W` of `Y'` are the sections of the
 kernel ideal sheaf of `f` over the chart `g ∘ W` of `Y`. -/
 theorem kernelIdealSheaf_baseChange_obj (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS Y'.1) :
+    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS Y'.obj) :
     (kernelIdealSheaf B S hS f').obj (op W) =
       (kernelIdealSheaf B S hS f).obj (op ((smallEtalePostcomp B S hS g hg).obj W)) :=
   ker_structureSharp_baseChange_eq B S hS i f' f g sq hg W
@@ -151,7 +151,7 @@ variable {X Y V : AlgebraicSpaces B S hS}
 `X ×_Y V ⟶ V` on an étale scheme chart `W` of `V` is the kernel of `f♯` on the chart `g ∘ W` of
 `Y`. -/
 theorem ker_structureSharp_fibreProduct_eq (f : X ⟶ Y) (g : V ⟶ Y)
-    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS V.1) :
+    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS V.obj) :
     RingHom.ker ((structureSharp B S hS (ObjectProperty.homMk (pullback.snd f.hom g.hom) :
           AlgebraicSpaces.fiberProduct B S hS f g ⟶ V)).hom.app (op W)).hom =
       RingHom.ker ((structureSharp B S hS f).hom.app
@@ -163,7 +163,7 @@ theorem ker_structureSharp_fibreProduct_eq (f : X ⟶ Y) (g : V ⟶ Y)
 kernel ideal sheaf of `X ×_Y V ⟶ V` over an étale scheme chart `W` of `V` are the sections of
 the kernel ideal sheaf of `f` over the chart `g ∘ W` of `Y`. -/
 theorem kernelIdealSheaf_fibreProduct_obj (f : X ⟶ Y) (g : V ⟶ Y)
-    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS V.1) :
+    (hg : IsEtale B S hS g.hom) (W : SmallEtale B S hS V.obj) :
     (kernelIdealSheaf B S hS (ObjectProperty.homMk (pullback.snd f.hom g.hom) :
         AlgebraicSpaces.fiberProduct B S hS f g ⟶ V)).obj (op W) =
       (kernelIdealSheaf B S hS f).obj (op ((smallEtalePostcomp B S hS g hg).obj W)) :=

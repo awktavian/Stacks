@@ -44,6 +44,21 @@ Stacks 0CTL from the perfectness part of Stacks 0A1P by approximation by perfect
   perfectness part of Stacks 0A1P.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -98,16 +113,16 @@ theorem DerivedCategory.approximatesFrom_Q_map_ιStupidTruncGE {C : Type*} [Cate
       ((DerivedCategory.homologyFunctorFactors C i).hom.naturality ι).symm
   refine ⟨fun i hi => ?_, ?_⟩
   · exact ((MorphismProperty.isomorphisms C).arrow_mk_iso_iff (key i)).2
-      (StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE K c i hi)
+      (K.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE c i hi)
   · refine ((MorphismProperty.epimorphisms C).arrow_mk_iso_iff (key c)).2 ?_
     have e₂ :
         IsIso ((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) c).map ι).τ₂ := by
-      show IsIso (ι.f c)
+      change IsIso (ι.f c)
       rw [StacksDraft.StupidTruncation.ιStupidTruncGE_f K c c le_rfl]
       infer_instance
     have e₃ :
         IsIso ((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) c).map ι).τ₃ := by
-      show IsIso (ι.f ((ComplexShape.up ℤ).next c))
+      change IsIso (ι.f ((ComplexShape.up ℤ).next c))
       rw [CochainComplex.next,
         StacksDraft.StupidTruncation.ιStupidTruncGE_f K c (c + 1) (by omega)]
       infer_instance
@@ -116,10 +131,6 @@ theorem DerivedCategory.approximatesFrom_Q_map_ιStupidTruncGE {C : Type*} [Cate
         ((HomologicalComplex.shortComplexFunctor C (ComplexShape.up ℤ) c).map ι))))
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -131,8 +142,8 @@ If `φ : P ⟶ K` in `D(𝒪_X)` is an isomorphism on `Hⁱ` for `i > m` and sur
 theorem isPseudoCoherentFrom_of_approximatesFrom
     {P K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (φ : P ⟶ K) (m : ℤ) (hφ : DerivedCategory.ApproximatesFrom φ m)
-    (hP : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom P m) :
-    (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherentFrom K m := by
+    (hP : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom P m) :
+    (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherentFrom K m := by
   refine isPseudoCoherentFrom_of_chart_approximation _ m fun U => ?_
   obtain ⟨R, hR, h⟩ := exists_chart_approximation_of_isPseudoCoherentFrom B S hS P m hP U
   refine ⟨R, hR, fun V g hg => ?_⟩
@@ -147,11 +158,12 @@ theorem isPseudoCoherentFrom_of_approximatesFrom
 with cohomology in degrees `≤ 0` to objects with cohomology vanishing in degrees `≥ N` (Stacks
 08FA), it carries `D_QCoh ∩ D^{≤ k}` into `D^{≤ k + N - 1}`. -/
 theorem isLE_derivedModulePushforward_of_isLE (f : X ⟶ Y) (N : ℤ)
-    (hN : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), QcohDerived B S hS X E →
+    (hN : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property), QcohDerived B S hS X E →
       (∀ m : ℤ, 0 < m → IsZero ((DerivedCategory.homologyFunctor _ m).obj E)) →
       ∀ m : ℤ, N ≤ m → IsZero ((DerivedCategory.homologyFunctor _ m).obj
         ((derivedModulePushforward B S hS f).obj E)))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E) (k : ℤ)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : QcohDerived B S hS X
+        E) (k : ℤ)
     (hk : E.IsLE k) : ((derivedModulePushforward B S hS f).obj E).IsLE (k + N - 1) := by
   rw [DerivedCategory.isLE_iff]
   intro i hi
@@ -167,15 +179,15 @@ theorem isLE_derivedModulePushforward_of_isLE (f : X ⟶ Y) (N : ℤ)
 `D_QCoh ∩ D^{≤ k}` with `k + N < m`, then `Rf_* F α` approximates from `m`. -/
 private theorem approximatesFrom_derivedModulePushforward_map_of_isLE
     (f : X ⟶ Y) (N : ℤ)
-    (hN : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2), QcohDerived B S hS X E →
+    (hN : ∀ E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property), QcohDerived B S hS X E →
       (∀ m : ℤ, 0 < m → IsZero ((DerivedCategory.homologyFunctor _ m).obj E)) →
       ∀ m : ℤ, N ≤ m → IsZero ((DerivedCategory.homologyFunctor _ m).obj
         ((derivedModulePushforward B S hS f).obj E)))
-    (F : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (F : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     [F.CommShift ℤ] [F.IsTriangulated]
-    {A B' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} (α : A ⟶ B')
-    {C : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} {g : B' ⟶ C} {h : C ⟶ A⟦(1 : ℤ)⟧}
+    {A B' : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} (α : A ⟶ B')
+    {C : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} {g : B' ⟶ C} {h : C ⟶ A⟦(1 : ℤ)⟧}
     (hT : Triangle.mk α g h ∈ distTriang _) (hq : QcohDerived B S hS X (F.obj C)) {k m : ℤ}
     (hk : (F.obj C).IsLE k) (hkm : k + N < m) :
     DerivedCategory.ApproximatesFrom ((derivedModulePushforward B S hS f).map (F.map α)) m := by
@@ -188,12 +200,12 @@ private theorem approximatesFrom_derivedModulePushforward_map_of_isLE
 
 /-- A complex of quasi-coherent modules has quasi-coherent cohomology sheaves. -/
 theorem qcohDerived_Q_obj_of_isQuasicoherentOnSite
-    (G : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+    (G : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hG : ∀ n, (G.X n).IsQuasicoherentOnSite) : QcohDerived B S hS X (DerivedCategory.Q.obj G) := by
   rw [qcohDerived_Q_obj_iff]
   intro q
   let P := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
   exact P.prop_of_isColimit_cokernelCofork
     (G.homologyIsCokernel ((ComplexShape.up ℤ).prev q) q rfl) (hG _)
     (P.prop_of_isLimit_kernelFork (G.cyclesIsKernel q ((ComplexShape.up ℤ).next q) rfl) (hG q)
@@ -206,23 +218,24 @@ pseudo-coherent and `𝒢^•` a complex of quasi-coherent modules vanishing abo
 `Rf_*(E ⊗^L 𝒢^•)` is `m`-pseudo-coherent for every `m`. -/
 theorem isPseudoCoherentFrom_derivedModulePushforward_derivedTensor_of_isAffineSpace
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (hY : IsAffineSpace B S hS Y.obj)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (b : ℤ) (hGb : ∀ i, b < i → IsZero (G.X i))
     (hGq : ∀ n, (G.X n).IsQuasicoherentOnSite)
-    (hperf : ∀ P, (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect P → ∀ c : ℤ,
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect ((derivedModulePushforward B S hS f).obj
+    (hperf : ∀ P, (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect P → ∀ c : ℤ,
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect
+          ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj P).obj
           (DerivedCategory.Q.obj (G.stupidTrunc (ComplexShape.embeddingUpIntGE c))))))
     (m : ℤ) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherentFrom
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherentFrom
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) m := by
-  let R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) := derivedModulePushforward B S hS f
-  have hXqc : IsQuasiCompactSpace B S hS X.1 :=
+  let R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) := derivedModulePushforward B S hS f
+  have hXqc : IsQuasiCompactSpace B S hS X.obj :=
     isQuasiCompactSpace_of_isQuasiCompact_hom_of_isAffineSpace B S hS f hfqc hY
   obtain ⟨N, hN⟩ := exists_isZero_homology_derivedModulePushforward B S hS f hfqc hfqs
     hY.isQuasiCompactSpace
@@ -230,7 +243,7 @@ theorem isPseudoCoherentFrom_derivedModulePushforward_derivedTensor_of_isAffineS
     (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_hom_of_isAffineSpace B S hS
       B.contains_terminal f hfqs hY)
   have hEq : QcohDerived B S hS X E :=
-    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE
+    derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE
   have hGQ : QcohDerived B S hS X (DerivedCategory.Q.obj G) :=
     qcohDerived_Q_obj_of_isQuasicoherentOnSite G hGq
   have : CochainComplex.IsStrictlyLE G b := (CochainComplex.isStrictlyLE_iff _ _).2 hGb
@@ -238,8 +251,8 @@ theorem isPseudoCoherentFrom_derivedModulePushforward_derivedTensor_of_isAffineS
     rw [DerivedCategory.isLE_Q_obj_iff]
     infer_instance
   -- the tensor functor `- ⊗^L 𝒢^•`
-  let TG : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+  let TG : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
     (smallEtaleDerivedTensor B S hS X).flip.obj (DerivedCategory.Q.obj G)
   let : TG.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShift_left _
   let : TG.IsTriangulated := (smallEtaleDerivedTensorProduct B S hS X).exact_left _
@@ -278,8 +291,9 @@ theorem isPseudoCoherentFrom_derivedModulePushforward_derivedTensor_of_isAffineS
     (DerivedCategory.approximatesFrom_Q_map_ιStupidTruncGE G c)
   have hDq : QcohDerived B S hS X D := (QcohDerived B S hS X).ext_of_isTriangulatedClosed₃ _ hT'
     hσq hGQ
-  let TP : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2) := (smallEtaleDerivedTensor B S hS X).obj P
+  let TP : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property) := (smallEtaleDerivedTensor B S
+          hS X).obj P
   let : TP.CommShift ℤ := (smallEtaleDerivedTensorProduct B S hS X).commShift_right _
   let : TP.IsTriangulated := (smallEtaleDerivedTensorProduct B S hS X).exact_right _
   have hTDle : (TP.obj D).IsLE (a + (c - 1)) :=
@@ -305,26 +319,26 @@ theorem isPseudoCoherent_derivedModulePushforward_derivedTensor_of_perfectness
     (h0A1P : ∀ {X' Y' : AlgebraicSpaces B S hS} (f' : X' ⟶ Y')
       (hf' : IsFinitePresentation B S hS f'.hom)
       (E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))),
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.1 X'.2) E' →
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.obj X'.property) E' →
       ∀ G' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')) ℤ,
       {i : ℤ | ¬ IsZero (G'.X i)}.Finite → (∀ n, (G'.X n).IsFinitePresentation) →
-      (∀ n, IsFlatOver B S hS X'.2 f'.hom (G'.X n)) →
-      (∀ n, HasProperSupport B S hS X'.2 Y'.2 f'.hom
+      (∀ n, IsFlatOver B S hS X'.property f'.hom (G'.X n)) →
+      (∀ n, HasProperSupport B S hS X'.property Y'.property f'.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf'.1)
         ((SheafOfModules.toSheaf _).obj (G'.X n))) →
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.1 Y'.2)
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.obj Y'.property)
         ((derivedModulePushforward B S hS f').obj
           (((smallEtaleDerivedTensor B S hS X').obj E').obj (DerivedCategory.Q.obj G'))))
     (f : X ⟶ Y) (hf : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E)
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : ∃ b : ℤ, ∀ i, b < i → IsZero (G.X i)) (hGfp : ∀ n, (G.X n).IsFinitePresentation)
-    (hGflat : ∀ n, IsFlatOver B S hS X.2 f.hom (G.X n))
-    (hGsupp : ∀ n, HasProperSupport B S hS X.2 Y.2 f.hom
+    (hGflat : ∀ n, IsFlatOver B S hS X.property f.hom (G.X n))
+    (hGsupp : ∀ n, HasProperSupport B S hS X.property Y.property f.hom
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1)
       ((SheafOfModules.toSheaf _).obj (G.X n))) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent
       ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) := by
   obtain ⟨b, hb⟩ := hGb
@@ -366,7 +380,7 @@ theorem isPseudoCoherent_derivedModulePushforward_derivedTensor_of_perfectness
         (StacksDraft.StupidTruncation.stupidTruncGEXIso GV c n hn).symm (hcond n).2.1
     · exact isFlatOver_of_isZero B S hS _ (hσ n (by omega))
   · by_cases hn : c ≤ n
-    · exact hasProperSupport_of_iso (chartSpace B S hS Y V).2 _ _
+    · exact hasProperSupport_of_iso (chartSpace B S hS Y V).property _ _
         (StacksDraft.StupidTruncation.stupidTruncGEXIso GV c n hn).symm (hcond n).2.2
     · exact hasProperSupport_of_isZero B S hS _ _ _ _ (hσ n (by omega))
 
@@ -379,29 +393,29 @@ theorem isPseudoCoherent_derivedModulePushforward_of_perfectness
     (h0A1P : ∀ {X' Y' : AlgebraicSpaces B S hS} (f' : X' ⟶ Y')
       (hf' : IsFinitePresentation B S hS f'.hom)
       (E' : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X'))),
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.1 X'.2) E' →
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS X'.obj X'.property) E' →
       ∀ G' : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X')) ℤ,
       {i : ℤ | ¬ IsZero (G'.X i)}.Finite → (∀ n, (G'.X n).IsFinitePresentation) →
-      (∀ n, IsFlatOver B S hS X'.2 f'.hom (G'.X n)) →
-      (∀ n, HasProperSupport B S hS X'.2 Y'.2 f'.hom
+      (∀ n, IsFlatOver B S hS X'.property f'.hom (G'.X n)) →
+      (∀ n, HasProperSupport B S hS X'.property Y'.property f'.hom
         (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf'.1)
         ((SheafOfModules.toSheaf _).obj (G'.X n))) →
-      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.1 Y'.2)
+      RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y'.obj Y'.property)
         ((derivedModulePushforward B S hS f').obj
           (((smallEtaleDerivedTensor B S hS X').obj E').obj (DerivedCategory.Q.obj G'))))
     (f : X ⟶ Y) (hfl : IsFlat B S hS f.hom) (hpr : IsProper B S hS f.hom)
     (hf : IsFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
-    (hE : (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).IsPseudoCoherent
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
+    (hE : (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E) :
+    (smallEtaleRingedSite B S hS Y.obj Y.property).IsPseudoCoherent
         ((derivedModulePushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
         (sq : IsPullback g' f' f g),
         IsIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w E) := by
   refine ⟨?_, fun g g' f' sq => isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS
     f g f' g' sq hf.2.1 hf.2.2 (torIndependent_of_isFlat_left f g hfl) E
-    (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E hE)⟩
-  let C := Modules.{u, u} B S hS X.1 X.2
+    (derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E hE)⟩
+  let C := Modules.{u, u} B S hS X.obj X.property
   let O := structureSheafModule B S hS X
   let G := (HomologicalComplex.single C (ComplexShape.up ℤ) 0).obj O
   have hG : ∀ n, n ≠ 0 → IsZero (G.X n) := fun n hn =>
@@ -422,7 +436,7 @@ theorem isPseudoCoherent_derivedModulePushforward_of_perfectness
       · exact isFlatOver_of_isZero B S hS _ (hG n hn))
     (fun n => by
       rcases eq_or_ne n 0 with rfl | hn
-      · exact hasProperSupport_of_iso Y.2 _ _
+      · exact hasProperSupport_of_iso Y.property _ _
           (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 O).symm
           (hasProperSupport_structureSheafModule B S hS f hpr
             (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hf.1))

@@ -54,24 +54,24 @@ theorem isPushout_sectionsRingOnSubsetMap_of_flat {A R : CommRingCat.{u}} {Y X :
   have hEY : ∀ j, E ⊆ (V j : Set Y) := fun j ↦ hE ▸ Set.iInter_subset _ j
   let J : Type u := { U : Y.Opens // IsCompact (U : Set Y) ∧ E ⊆ (U : Set Y) }
   have : Nonempty J := ⟨⟨V (Classical.arbitrary I), hV _, hEY _⟩⟩
-  have hJV : ∀ j : J, IsCompact ((j.1 : Y.Opens) : Set Y) := fun j ↦ j.2.1
-  have hJdir : ∀ i j : J, ∃ l : J, ((l.1 : Y.Opens) : Set Y) ⊆
-      ((i.1 : Y.Opens) : Set Y) ∩ ((j.1 : Y.Opens) : Set Y) := fun i j ↦
-    ⟨⟨i.1 ⊓ j.1, i.2.1.inter_of_isOpen j.2.1 i.1.isOpen j.1.isOpen,
-      Set.subset_inter i.2.2 j.2.2⟩, le_rfl⟩
-  have hJE : E = ⋂ j : J, ((j.1 : Y.Opens) : Set Y) := by
-    refine Set.Subset.antisymm (Set.subset_iInter fun j ↦ j.2.2) fun x hx ↦ ?_
+  have hJV : ∀ j : J, IsCompact ((j.val : Y.Opens) : Set Y) := fun j ↦ j.property.1
+  have hJdir : ∀ i j : J, ∃ l : J, ((l.val : Y.Opens) : Set Y) ⊆
+      ((i.val : Y.Opens) : Set Y) ∩ ((j.val : Y.Opens) : Set Y) := fun i j ↦
+    ⟨⟨i.val ⊓ j.val, i.property.1.inter_of_isOpen j.property.1 i.val.isOpen j.val.isOpen,
+      Set.subset_inter i.property.2 j.property.2⟩, le_rfl⟩
+  have hJE : E = ⋂ j : J, ((j.val : Y.Opens) : Set Y) := by
+    refine Set.Subset.antisymm (Set.subset_iInter fun j ↦ j.property.2) fun x hx ↦ ?_
     rw [hE]
     exact Set.mem_iInter.mpr fun i ↦ Set.mem_iInter.mp hx ⟨V i, hV i, hEY i⟩
   obtain ⟨w, hpush, hstage⟩ :=
-    isPushout_sectionsRingOnSubset_of_flat H (fun j : J ↦ j.1) hJV E hJE
+    isPushout_sectionsRingOnSubset_of_flat H (fun j : J ↦ j.val) hJV E hJE
   obtain ⟨e, he⟩ :=
-    colimit_sectionsRing_iso_sectionsRingOnSubset Y (fun j : J ↦ j.1) hJV hJdir E hJE
+    colimit_sectionsRing_iso_sectionsRingOnSubset Y (fun j : J ↦ j.val) hJV hJdir E hJE
   have hw : w = Scheme.sectionsRingOnSubsetMap p E (⇑p ⁻¹' E) (Set.Subset.refl _) := by
     refine (cancel_epi e.hom).mp (colimit.hom_ext fun j ↦ ?_)
     rw [← Category.assoc, ← Category.assoc, he j, hstage j.val,
-      Scheme.stageToSubset_comp_sectionsRingOnSubsetMap p (fun j : J ↦ j.1) E
-        (fun j ↦ j.2.2) (⇑p ⁻¹' E) (Set.Subset.refl _) j]
+      Scheme.stageToSubset_comp_sectionsRingOnSubsetMap p (fun j : J ↦ j.val) E
+        (fun j ↦ j.property.2) (⇑p ⁻¹' E) (Set.Subset.refl _) j]
   rwa [← hw]
 
 /-- Let

@@ -125,11 +125,11 @@ bijection from the sections of `T'` to the lifted sections of `T`. Then
 `Stacks.Sheaves.UniverseLift.sheafHOneAddEquiv` carries the class of `T` to the class of `T'`. -/
 theorem sheafHOneAddEquiv_torsorClass (H : Sheaf J AddCommGrpCat.{t}) (T : AbelianTorsor H)
     (T' : AbelianTorsor ((uliftSheafFunctor.{s, t} J).obj H))
-    (β : T'.1.presheaf ⟶ T.1.presheaf ⋙ uliftFunctor.{s, t})
+    (β : T'.val.presheaf ⟶ T.val.presheaf ⋙ uliftFunctor.{s, t})
     (hβ : ∀ U, Function.Bijective (β.app U))
-    (hact : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (x : T'.1.presheaf.obj U),
-      β.app U (T'.1.act U (Multiplicative.ofAdd (ULift.up h)) x) =
-        ULift.up (T.1.act U (Multiplicative.ofAdd h) (β.app U x).down)) :
+    (hact : ∀ (U : Cᵒᵖ) (h : H.obj.obj U) (x : T'.val.presheaf.obj U),
+      β.app U (T'.val.act U (Multiplicative.ofAdd (ULift.up h)) x) =
+        ULift.up (T.val.act U (Multiplicative.ofAdd h) (β.app U x).down)) :
     sheafHOneAddEquiv.{w, w', s, t, v, u} J H (torsorIsoClassesEquivH1 H (Quotient.mk _ T)) =
       torsorIsoClassesEquivH1 _ (Quotient.mk _ T') := by
   rw [sheafHOneAddEquiv_apply, Functor.mapExtAddHom_apply]
@@ -148,7 +148,7 @@ theorem sheafHOneAddEquiv_torsorClass (H : Sheaf J AddCommGrpCat.{t}) (T : Abeli
     (hS.map_of_exact R)
     (constantIntUliftUnit.{s, t} J) T').2
     ⟨β ≫ Functor.whiskerRight i₀ uliftFunctor.{s, t}, fun U h x => ULift.down_injective <|
-        (congrArg (fun z : ULift.{s} (T.1.presheaf.obj U) => i₀.app U z.down)
+        (congrArg (fun z : ULift.{s} (T.val.presheaf.obj U) => i₀.app U z.down)
           (hact U h.down x)).trans (hi₀ U h.down (β.app U x).down),
       fun U => ULift.up_injective.comp ((hinj₀ U).comp
         (ULift.down_injective.comp (hβ U).injective)),

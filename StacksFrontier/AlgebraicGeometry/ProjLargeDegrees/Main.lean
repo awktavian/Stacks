@@ -89,7 +89,7 @@ theorem exists_bijective_degreeNToGlobalSections_of_isNoetherian
   obtain ⟨p, hp⟩ : ∃ p : Fin d × ℤ, Stacks.GradedModule.intEquivResidue d hdpos p = n :=
     ⟨(Stacks.GradedModule.intEquivResidue d hdpos).symm n, Equiv.apply_symm_apply _ _⟩
   rw [Stacks.GradedModule.intEquivResidue_apply] at hp
-  have hq : ((p.1 : ℕ) : ℤ) < (d : ℤ) := by exact_mod_cast p.1.2
+  have hq : ((p.1 : ℕ) : ℤ) < (d : ℤ) := by exact_mod_cast p.1.isLt
   have hBq : m₀ p.1 ≤ (B : ℤ) := (Int.self_le_toNat _).trans <| by
     exact_mod_cast Finset.le_sup (f := fun q : Fin d => (m₀ q).toNat) (Finset.mem_univ p.1)
   have hmB : (B : ℤ) < p.2 := by

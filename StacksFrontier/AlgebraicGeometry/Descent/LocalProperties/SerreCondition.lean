@@ -95,7 +95,7 @@ private lemma hasPropertySk_iff_minDepthAtPrimes (X : Scheme.{u}) [IsAffine X]
   · intro h x
     let xU : (⊤ : X.Opens) := ⟨x, trivial⟩
     let q : Ideal Γ(X, ⊤) := (hU.primeIdealOf xU).asIdeal
-    let : q.IsPrime := (hU.primeIdealOf xU).2
+    let : q.IsPrime := (hU.primeIdealOf xU).isPrime
     let : Algebra Γ(X, ⊤) (X.presheaf.stalk x) :=
       X.presheaf.algebra_section_stalk ⟨x, by simp⟩
     let : IsLocalization.AtPrime (X.presheaf.stalk x) q := hU.isLocalization_stalk xU

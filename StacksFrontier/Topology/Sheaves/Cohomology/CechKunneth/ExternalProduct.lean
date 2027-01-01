@@ -399,7 +399,7 @@ theorem Hmk_cup_d_left {p q n : ℕ} (h : p + 1 + q = n) (w : Cochain P U p) (e 
 /-- The product of cocycles, as a bilinear map. -/
 def cupCocycles {p q n : ℕ} (h : p + q = n) :
     cocycles P U p →ₗ[k] cocycles Q V q →ₗ[k] cocycles (extTensor P Q) (prodCover U V) n :=
-  LinearMap.mk₂ k (fun c e => ⟨cup h c.1 e.1, d_cup_eq_zero h c.2 e.2⟩)
+  LinearMap.mk₂ k (fun c e => ⟨cup h c.val e.val, d_cup_eq_zero h c.property e.property⟩)
     (fun c c' e => Subtype.ext (by simp)) (fun r c e => Subtype.ext (by simp))
     (fun c e e' => Subtype.ext (by simp)) (fun r c e => Subtype.ext (by simp))
 
@@ -411,7 +411,7 @@ theorem cupCocycles_le {p q n : ℕ} (h : p + q = n) (c : cocycles P U p) :
   | zero => intro e he; simp only [coboundaries, Submodule.mem_bot] at he; subst he; simp
   | succ q =>
     rintro ⟨e, he⟩ ⟨w, rfl⟩
-    have := Hmk_cup_d_right h c.1 c.2 w
+    have := Hmk_cup_d_right h c.val c.property w
     rw [Hmk, Submodule.Quotient.mk_eq_zero] at this
     exact this
 
@@ -432,7 +432,7 @@ theorem cupCocycleH_le {p q n : ℕ} (h : p + q = n) :
   | succ p =>
     rintro ⟨c, hc⟩ ⟨w, rfl⟩
     refine LinearMap.mem_ker.2 (Submodule.linearMap_qext _ (LinearMap.ext fun e => ?_))
-    have := Hmk_cup_d_left h w e.1 e.2
+    have := Hmk_cup_d_left h w e.val e.property
     exact this
 
 /-- **The product on Čech cohomology** `Ȟ^p(U, P) × Ȟ^q(V, Q) ⟶ Ȟ^n(U × V, P ⊠ Q)`. -/

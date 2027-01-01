@@ -66,10 +66,10 @@ finite over the base: there is a closed subspace `Z` of the total space whose se
 exactly the set of points at which the structure morphism fails to be smooth, which is reduced,
 and which is finite over the base. -/
 abbrev IsFiniteNonSmoothLocus (X : CurveFamily B hZ) : Prop :=
-  ∃ Z : Subfunctor X.total.1,
+  ∃ Z : Subfunctor X.total.obj,
     Space.IsClosedSubspace B integerBase hZ Z ∧
     Set.range (Space.pointsMap B integerBase hZ Z.toFunctor Z.ι) =
-      {x : Space.points B integerBase hZ X.total.1 |
+      {x : Space.points B integerBase hZ X.total.obj |
         ¬ Space.IsSmoothAt B integerBase hZ X.toBase.hom x} ∧
     Space.HasEtaleLocalProperty B integerBase hZ Z.toFunctor
       (fun Y : Scheme.{u} => IsReduced Y) ∧

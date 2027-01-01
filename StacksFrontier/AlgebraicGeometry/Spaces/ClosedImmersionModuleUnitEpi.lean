@@ -79,6 +79,9 @@ Stacks 04CJ, part (3) that is *not* proved, so tagging anything here would claim
 * [Stacks Project, Tag 08KS](https://stacks.math.columbia.edu/tag/08KS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -110,7 +113,7 @@ generally along any monomorphism of `𝒪_X`-modules: a monomorphism of sheaves 
 injective on the sections over every étale chart, so a section scaled to zero in the target was
 scaled to zero already. -/
 theorem annihilatedByKerIdeal_of_mono (i : Z ⟶ X)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) [Mono φ]
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) [Mono φ]
     (hN : AnnihilatedByKerIdeal B S hS i N) : AnnihilatedByKerIdeal B S hS i M := by
   intro U a ha m
   have hinj : Function.Injective (φ.val.app U) :=
@@ -126,7 +129,7 @@ Stacks 03LU, the invertibility of the unit at the image being membership of the 
 of the fully faithful right adjoint
 (`AlgebraicGeometry.Space.fullyFaithfulModulePushforward`, Stacks 04CJ, part (2)). -/
 theorem epi_modulePullbackAdjunction_unit_of_essImage_image (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS X.1 X.2)
+    (hi : IsClosedImmersion B S hS i.hom) (G : Modules.{u, u} B S hS X.obj X.property)
     (h : (modulePushforward B S hS i).essImage
       (Abelian.image ((modulePullbackAdjunction B S hS i).unit.app G))) :
     Epi ((modulePullbackAdjunction B S hS i).unit.app G) :=
@@ -147,9 +150,9 @@ to it, and `AlgebraicGeometry.Space.epi_modulePullbackAdjunction_unit_of_essImag
 concludes. -/
 theorem epi_modulePullbackAdjunction_unit_of_essImage_of_annihilated (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (hess : ∀ M : Modules.{u, u} B S hS X.1 X.2, AnnihilatedByKerIdeal B S hS i M →
+    (hess : ∀ M : Modules.{u, u} B S hS X.obj X.property, AnnihilatedByKerIdeal B S hS i M →
       (modulePushforward B S hS i).essImage M)
-    (G : Modules.{u, u} B S hS X.1 X.2) :
+    (G : Modules.{u, u} B S hS X.obj X.property) :
     Epi ((modulePullbackAdjunction B S hS i).unit.app G) :=
   epi_modulePullbackAdjunction_unit_of_essImage_image B S hS i hi G
     (hess _ (annihilatedByKerIdeal_of_mono B S hS i

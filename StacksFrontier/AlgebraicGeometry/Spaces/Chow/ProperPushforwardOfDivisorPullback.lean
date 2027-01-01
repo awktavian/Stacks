@@ -350,11 +350,11 @@ theorem properPushforward_canonicalDivisorCycle_eq_iff
               (isInvertibleModule_pullbackSheafOfGood D sX hX sY hY L hL)
               (pullbackMeromorphicSectionOfGood D sX hX sY hY L σ hPull)
               (isRegularMeromorphicSection_pullbackMeromorphicSectionOfGood D sX hX sY hY L σ
-                hPull (isInvertibleSheaf_of_isInvertibleModule D sY hY L hL) hσ) hnX).1 Z *
+                hPull (isInvertibleSheaf_of_isInvertibleModule D sY hY L hL) hσ) hnX).val Z *
               properCycleMult D sX hX sY hY f Z
                 (W.toIntegralClosedSubspace D.site D.base D.base_mem)) =
           (functionFieldDegreeAtGenericPoint D sX hX sY hY hintX f : ℤ) *
-            (canonicalDivisorCycle D sY hY hintY L hL σ hσ hnY).1
+            (canonicalDivisorCycle D sY hY hintY L hL σ hσ hnY).val
               (W.toIntegralClosedSubspace D.site D.base D.base_mem) := by
   have hdecX := isDecentSpace_of_isGood D sX hX
   have hdecY := isDecentSpace_of_isGood D sY hY
@@ -416,11 +416,11 @@ theorem properPushforward_canonicalDivisorCycle
             (isInvertibleModule_pullbackSheafOfGood D sX hX sY hY L hL)
             (pullbackMeromorphicSectionOfGood D sX hX sY hY L σ hPull)
             (isRegularMeromorphicSection_pullbackMeromorphicSectionOfGood D sX hX sY hY L σ
-              hPull (isInvertibleSheaf_of_isInvertibleModule D sY hY L hL) hσ) hnX).1 Z *
+              hPull (isInvertibleSheaf_of_isInvertibleModule D sY hY L hL) hσ) hnX).val Z *
             properCycleMult D sX hX sY hY f Z
               (W.toIntegralClosedSubspace D.site D.base D.base_mem)) =
         (functionFieldDegreeAtGenericPoint D sX hX sY hY hintX f : ℤ) *
-          (canonicalDivisorCycle D sY hY hintY L hL σ hσ hnY).1
+          (canonicalDivisorCycle D sY hY hintY L hL σ hσ hnY).val
             (W.toIntegralClosedSubspace D.site D.base D.base_mem)) :
     properCyclePushforward D sX hX sY hY hfB hf (n - 1)
         (canonicalDivisorCycle D sX hX hintX

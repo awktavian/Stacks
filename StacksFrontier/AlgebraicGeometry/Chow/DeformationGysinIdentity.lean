@@ -38,7 +38,7 @@ variable (C : ChowSituation.{u}) {M : Scheme.{u}} (p : M ⟶ C.S) [LocallyOfFini
 theorem properPushforward_apply_image {Z X : Scheme.{u}} (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ]
     (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (i : Z ⟶ X) [IsClosedImmersion i] (hi : i ≫ sX = sZ)
     (d : ℤ) (c : CycleGroup C sZ d) (z : Z) :
-    (properPushforward C sZ sX i hi d c).1 (i z) = c.1 z :=
+    (properPushforward C sZ sX i hi d c).val (i z) = c.val z :=
   properPushforward_apply_image_of_isClosedImmersion C sZ sX i hi d c z
 
 /-- **The Gysin identity of the deformation to the normal cone.** -/
@@ -53,9 +53,9 @@ theorem deformation_gysin_identity
       ((zeroSchemeInter L (Scheme.unitModule M) b a).comap N.subschemeι))
     (hagree : ∀ y : (Stacks.Divisors.zeroScheme M L b).subscheme,
       y ∉ Set.range (zeroSchemeInter L (Scheme.unitModule M) b a).subschemeι.base →
-        (fundamentalCycle C ((Stacks.Divisors.zeroScheme M L b).subschemeι ≫ p) (k + 1)).1 y =
+        (fundamentalCycle C ((Stacks.Divisors.zeroScheme M L b).subschemeι ≫ p) (k + 1)).val y =
           (cycleAssociatedToClosedSubscheme C ((Stacks.Divisors.zeroScheme M L b).subschemeι ≫ p)
-            N.subschemeι (k + 1)).1 y)
+            N.subschemeι (k + 1)).val y)
     (e : (zeroSchemeInter (Scheme.unitModule M) L a b).subscheme ≅
       (zeroSchemeInter L (Scheme.unitModule M) b a).subscheme)
     (he : e.hom ≫ (zeroSchemeInter L (Scheme.unitModule M) b a).subschemeι ≫
@@ -88,11 +88,12 @@ theorem deformation_gysin_identity
       cycleAssociatedToClosedSubscheme C ((Stacks.Divisors.zeroScheme M L b).subschemeι ≫ p)
         N.subschemeι (k + 1)
   have hδ : ∀ y : (Stacks.Divisors.zeroScheme M L b).subscheme,
-      y ∉ Set.range (zeroSchemeInter L (Scheme.unitModule M) b a).subschemeι.base → δ.1 y = 0 := by
+      y ∉ Set.range (zeroSchemeInter L (Scheme.unitModule M) b a).subschemeι.base →
+          δ.val y = 0 := by
     intro y hy
-    change (fundamentalCycle C ((Stacks.Divisors.zeroScheme M L b).subschemeι ≫ p) (k + 1)).1 y -
+    change (fundamentalCycle C ((Stacks.Divisors.zeroScheme M L b).subschemeι ≫ p) (k + 1)).val y -
       (cycleAssociatedToClosedSubscheme C ((Stacks.Divisors.zeroScheme M L b).subschemeι ≫ p)
-        N.subschemeι (k + 1)).1 y = 0
+        N.subschemeι (k + 1)).val y = 0
     rw [hagree y hy, sub_self]
   have hδ' := properPushforward_cyclePullbackAlongClosedImmersion_eq C
     ((zeroSchemeInter L (Scheme.unitModule M) b a).subschemeι ≫

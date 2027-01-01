@@ -56,12 +56,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   {E : Type} [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ} (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ}
 
@@ -70,16 +70,16 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
 `t : F_x̄ ≅ F_{g₂(g₁(ȳ))}` on `X`: the change of base point and the inverse image along `g₂`, both
 pulled back along `g₁`, then the inverse image along `g₁`. -/
 public theorem exists_inverseImage_inverseImage_restrictScalarsRepCoefficientSheaf_linearEquiv
-    {X X₁ Y : B.Scheme} (g₂ : X₁ ⟶ X) (g₁ : Y ⟶ X₁) [ConnectedSpace X.1] [ConnectedSpace X₁.1]
-    [ConnectedSpace Y.1] [IsNoetherian X.1] [IsNoetherian X₁.1] [IsNoetherian Y.1]
-    {x : GeometricPoint X.1} (y : GeometricPoint Y.1)
+    {X X₁ Y : B.Scheme} (g₂ : X₁ ⟶ X) (g₁ : Y ⟶ X₁) [ConnectedSpace X.obj] [ConnectedSpace X₁.obj]
+    [ConnectedSpace Y.obj] [IsNoetherian X.obj] [IsNoetherian X₁.obj] [IsNoetherian Y.obj]
+    {x : GeometricPoint X.obj} (y : GeometricPoint Y.obj)
     (t : finiteEtaleFiberFunctor x ≅ finiteEtaleFiberFunctor ((y.map g₁.hom).map g₂.hom))
-    (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
+    (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
     (hσ' : Continuous (restrictScalarsRep b
       (((σ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom).comp
         (etaleFundamentalGroupMap g₂.hom (y.map g₁.hom)).toMonoidHom).comp
           (etaleFundamentalGroupMap g₁.hom y).toMonoidHom)))
-    {κ : Type u} [Field κ] [Fintype κ] (fY : Y.1 ⟶ Spec (.of κ)) [LocallyOfFiniteType fY]
+    {κ : Type u} [Field κ] [Fintype κ] (fY : Y.obj ⟶ Spec (.of κ)) [LocallyOfFiniteType fY]
     [QuasiCompact fY] [IsSeparated fY] (jY : CompactificationOf (Over.mk fY)) (kbar : Type u)
     [Field kbar] [Algebra κ kbar] (i : ℤ) (p q : ℕ) [Fact p.Prime] [CharP κ p]
     (hcard : Fintype.card κ = p ^ q) :
@@ -155,16 +155,16 @@ public theorem exists_inverseImage_inverseImage_restrictScalarsRepCoefficientShe
 and compatibly with the Frobenius, for an isomorphism `g : Y ⟶ X` with `f_Y = f ∘ g`**, any
 compactifications: the inverse image along `g`, then the transport of `H_c` along `g`. -/
 public theorem exists_isIso_restrictScalarsRepCoefficientSheaf_linearEquiv {X Y : B.Scheme}
-    (g : Y ⟶ X) [IsIso (B.inclusion.map g)] [ConnectedSpace X.1] [ConnectedSpace Y.1]
-    [IsNoetherian X.1] [IsNoetherian Y.1] {x : GeometricPoint X.1} (y : GeometricPoint Y.1)
+    (g : Y ⟶ X) [IsIso (B.inclusion.map g)] [ConnectedSpace X.obj] [ConnectedSpace Y.obj]
+    [IsNoetherian X.obj] [IsNoetherian Y.obj] {x : GeometricPoint X.obj} (y : GeometricPoint Y.obj)
     (t : finiteEtaleFiberFunctor x ≅ finiteEtaleFiberFunctor (y.map g.hom))
-    (σ : EtaleFundamentalGroup X.1 x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
+    (σ : EtaleFundamentalGroup X.obj x →* GL (Fin m) E) (hσ : Continuous (restrictScalarsRep b σ))
     (hσ' : Continuous (restrictScalarsRep b
       ((σ.comp (etaleFundamentalGroupBasePointHom t).toMonoidHom).comp
         (etaleFundamentalGroupMap g.hom y).toMonoidHom)))
-    {κ : Type u} [Field κ] [Fintype κ] (f : X.1 ⟶ Spec (.of κ)) [LocallyOfFiniteType f]
+    {κ : Type u} [Field κ] [Fintype κ] (f : X.obj ⟶ Spec (.of κ)) [LocallyOfFiniteType f]
     [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
-    (fY : Y.1 ⟶ Spec (.of κ)) [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY]
+    (fY : Y.obj ⟶ Spec (.of κ)) [LocallyOfFiniteType fY] [QuasiCompact fY] [IsSeparated fY]
     (jY : CompactificationOf (Over.mk fY)) (hfY : fY = B.inclusion.map g ≫ f) (kbar : Type u)
     [Field kbar] [Algebra κ kbar] (i : ℤ) (p q : ℕ) [Fact p.Prime] [CharP κ p]
     (hcard : Fintype.card κ = p ^ q) :
@@ -202,9 +202,9 @@ end Chains
 `k' → k'[t] → κ(v)`. -/
 public def laumonFibreAlgHom {k' : Type u} [Field k'] {B : BigEtaleSite.{u}}
     {hL : schemeSizeBelow B.cutoff (Spec (.of (Polynomial k')))} {V' : B.Scheme}
-    (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL) (v : V'.1) :
+    (jV' : V' ⟶ Stacks.ArtinSchreier.specObject (Polynomial k') B hL) (v : V'.obj) :
     letI := ((laumonPointRingHom jV' v).comp Polynomial.C).toAlgebra
-    Polynomial (Polynomial k') →ₐ[k'] Polynomial (V'.1.residueField v) :=
+    Polynomial (Polynomial k') →ₐ[k'] Polynomial (V'.obj.residueField v) :=
   let := ((laumonPointRingHom jV' v).comp Polynomial.C).toAlgebra
   { laumonFibreRingHom jV' v with
     commutes' := fun a => by
@@ -253,6 +253,8 @@ public theorem exists_conj_of_isEtaleFundamentalGroupHomInducedBy
 
 end Twist
 
+set_option maxHeartbeats 400000 in
+-- a long proof building many local instances, fibre isomorphisms and fundamental-group maps
 /-- **(c) The fibres of Laumon's family over the `t`-line**
 ([Tag 03VH](https://stacks.math.columbia.edu/tag/03VH)): the `E`-linear Frobenius of `κ(v)` on
 `H¹_c(Y_κ̄, K|_Y ⊗ ℚ_ℓ)` has the characteristic polynomial of the one on
@@ -262,47 +264,47 @@ public theorem laumonFamilyFibreLinearInput : LaumonFamilyFibreLinearInput.{u} :
     jV' jU g' hjV' hU v _ Y _ i fY _ _ _ hY jY kbar _ _ _ p n _ _ hcard hfin C hC
   subst hz
   -- the fields
-  let iκk : Algebra k (V'.1.residueField v) := laumonPointAlgebra jV' v k
-  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).1 :=
+  let iκk : Algebra k (V'.obj.residueField v) := laumonPointAlgebra jV' v k
+  have : IsNoetherian (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS).obj :=
     inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (Polynomial k')))))
-  let iκ' : Algebra k' (V'.1.residueField v) :=
+  let iκ' : Algebra k' (V'.obj.residueField v) :=
     ((laumonPointRingHom jV' v).comp Polynomial.C).toAlgebra
-  have hκt : IsScalarTower k k' (V'.1.residueField v) :=
+  have hκt : IsScalarTower k k' (V'.obj.residueField v) :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : Module.Finite k k' := Module.Finite.of_finite
-  have : Module.Finite k' (V'.1.residueField v) := Module.Finite.of_finite
-  have : Module.Finite k (V'.1.residueField v) := Module.Finite.of_finite
-  have : Algebra.IsAlgebraic k (V'.1.residueField v) := Algebra.IsAlgebraic.of_finite k _
+  have : Module.Finite k' (V'.obj.residueField v) := Module.Finite.of_finite
+  have : Module.Finite k (V'.obj.residueField v) := Module.Finite.of_finite
+  have : Algebra.IsAlgebraic k (V'.obj.residueField v) := Algebra.IsAlgebraic.of_finite k _
   -- the fibre `Y ≅ 𝔸¹_{κ(v)}`
   obtain ⟨β, hβC, hβφ⟩ := exists_laumonFamilyFibre_iso jV' v jU g' hU i fY hY
-  have hX' : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (V'.1.residueField v)))) := by
-    show Scheme.size _ < B.cutoff
+  have hX' : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (V'.obj.residueField v)))) := by
+    change Scheme.size _ < B.cutoff
     rw [← Scheme.size_congr β]
-    exact Y.2
-  let X' := Stacks.ArtinSchreier.specObject (Polynomial (V'.1.residueField v)) B hX'
+    exact Y.property
+  let X' := Stacks.ArtinSchreier.specObject (Polynomial (V'.obj.residueField v)) B hX'
   let βB : Y ⟶ X' := ObjectProperty.homMk β.hom
   have : IsIso (B.inclusion.map βB) := inferInstanceAs (IsIso β.hom)
-  have hX'n : IsNoetherian X'.1 :=
-    inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (V'.1.residueField v)))))
-  have hX'c : ConnectedSpace X'.1 :=
-    inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial (V'.1.residueField v)))))
-  have hYc : ConnectedSpace Y.1 :=
+  have hX'n : IsNoetherian X'.obj :=
+    inferInstanceAs (IsNoetherian (Spec (.of (Polynomial (V'.obj.residueField v)))))
+  have hX'c : ConnectedSpace X'.obj :=
+    inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial (V'.obj.residueField v)))))
+  have hYc : ConnectedSpace Y.obj :=
     @Function.Surjective.connectedSpace _ _ _ hX'c _ _ (Scheme.homeoOfIso β.symm).surjective
       (Scheme.homeoOfIso β.symm).continuous
-  have : Nonempty Y.1 := hYc.toNonempty
+  have : Nonempty Y.obj := hYc.toNonempty
   have : IsOpenImmersion (B.inclusion.map jU) :=
     MorphismProperty.of_isPullback (P := @IsOpenImmersion) hU.flip hjV'
-  have : Nonempty U'.1 := ⟨B.inclusion.map i (Classical.arbitrary Y.1)⟩
-  have hU'c : ConnectedSpace U'.1 := by
+  have : Nonempty U'.obj := ⟨B.inclusion.map i (Classical.arbitrary Y.obj)⟩
+  have hU'c : ConnectedSpace U'.obj := by
     have hA2i : IrreducibleSpace
         (B.inclusion.obj (Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS)) :=
       PrimeSpectrum.irreducibleSpace (R := Polynomial (Polynomial k'))
-    have hU'ne : Nonempty (B.inclusion.obj U') := ‹Nonempty U'.1›
+    have hU'ne : Nonempty (B.inclusion.obj U') := ‹Nonempty U'.obj›
     have hU'i : IrreducibleSpace (B.inclusion.obj U') :=
       (B.inclusion.map jU).isOpenEmbedding.irreducibleSpace
     exact connectedSpace_iff_univ.mpr
       (@IrreducibleSpace.isIrreducible_univ (B.inclusion.obj U') _ hU'i).isConnected
-  let yb : GeometricPoint Y.1 := GeometricPoint.ofPoint Y.1 (Classical.arbitrary Y.1)
+  let yb : GeometricPoint Y.obj := GeometricPoint.ofPoint Y.obj (Classical.arbitrary Y.obj)
   -- the family representation
   let gU := Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k k'))) ≫ inv e
   let M := (etaleFundamentalGroupMap gU (z.map (laumonFamilyPr₁ k'))).toMonoidHom
@@ -312,7 +314,7 @@ public theorem laumonFamilyFibreLinearInput : LaumonFamilyFibreLinearInput.{u} :
   let Lrep := laumonFamilyRep k' ψ' n₀ c z p₀ (σ.comp M)
   have hLrep : Continuous (restrictScalarsRep b Lrep) :=
     continuous_restrictScalarsRep_laumonFamilyRep k' b ψ' n₀ c z p₀ (σ.comp M) hσ₁'
-  obtain ⟨t₁⟩ := nonempty_finiteEtaleFiberFunctorIso A2.1 z ((yb.map i.hom).map jU.hom)
+  obtain ⟨t₁⟩ := nonempty_finiteEtaleFiberFunctorIso A2.obj z ((yb.map i.hom).map jU.hom)
   let ρK := ((Lrep.comp (etaleFundamentalGroupBasePointHom t₁).toMonoidHom).comp
     (etaleFundamentalGroupMap jU.hom (yb.map i.hom)).toMonoidHom).comp
       (etaleFundamentalGroupMap i.hom yb).toMonoidHom
@@ -321,37 +323,39 @@ public theorem laumonFamilyFibreLinearInput : LaumonFamilyFibreLinearInput.{u} :
       (etaleFundamentalGroupMap jU.hom (yb.map i.hom)).continuous).comp
         (etaleFundamentalGroupMap i.hom yb).continuous
   -- the fibre data
-  obtain ⟨x', hx'⟩ := exists_geometricPoint_polynomial_map_eq e (V'.1.residueField v)
+  obtain ⟨x', hx'⟩ := exists_geometricPoint_polynomial_map_eq e (V'.obj.residueField v)
     ((z.map (laumonFamilyPr₁ k')).map gU)
-  let gv : Polynomial (V'.1.residueField v) :=
+  let gv : Polynomial (V'.obj.residueField v) :=
     Polynomial.C (laumonPointRingHom jV' v Polynomial.X) * Polynomial.X ^ n₀ +
       Polynomial.C (laumonPointRingHom jV' v (Polynomial.C c) *
         laumonPointRingHom jV' v Polynomial.X) * Polynomial.X
   obtain ⟨p₀'⟩ := Stacks.ArtinSchreier.nonempty_finiteEtaleFiberFunctor_cover
-    (V'.1.residueField v) gv x'
-  let ψ'' := ψ.compAddMonoidHom (Algebra.trace k (V'.1.residueField v)).toAddMonoidHom
+    (V'.obj.residueField v) gv x'
+  let ψ'' := ψ.compAddMonoidHom (Algebra.trace k (V'.obj.residueField v)).toAddMonoidHom
   let gκ := Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom
-    (algebraMap k (V'.1.residueField v)))) ≫ inv e
+    (algebraMap k (V'.obj.residueField v)))) ≫ inv e
   let hκ := Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom
     ((laumonPointRingHom jV' v).comp Polynomial.C)))
   have hg : hκ ≫ gU = gκ := by
     simp only [hκ, gU, gκ, ← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp,
       Polynomial.mapRingHom_comp]
+    -- `C ∘ algebraMap k k'` is `algebraMap k k'[X]` by definition
+    rfl
   have hτ₀ : Continuous (restrictScalarsRep b (σ.comp (hx' ▸ (etaleFundamentalGroupMap
-      (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k (V'.1.residueField v)))) ≫
+      (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k (V'.obj.residueField v)))) ≫
         inv e) x').toMonoidHom))) :=
     continuous_restrictScalarsRep_comp_of_factor hκ gU gκ hg x'
       (isEtaleFundamentalGroupHomInducedBy_map gU (z.map (laumonFamilyPr₁ k')))
       (isEtaleFundamentalGroupHomInducedBy_map_cast gκ x' hx') b σ hσ₁'
   let τ := characterTwist (σ.comp (hx' ▸ (etaleFundamentalGroupMap
-      (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k (V'.1.residueField v)))) ≫
+      (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k (V'.obj.residueField v)))) ≫
         inv e) x').toMonoidHom))
-    (Stacks.ArtinSchreier.artinSchreierCharacter (V'.1.residueField v)
-      (Polynomial (V'.1.residueField v)) gv ψ'' x' p₀')
+    (Stacks.ArtinSchreier.artinSchreierCharacter (V'.obj.residueField v)
+      (Polynomial (V'.obj.residueField v)) gv ψ'' x' p₀')
   have hτ : Continuous (restrictScalarsRep b τ) :=
-    continuous_restrictScalarsRep_characterTwist_artinSchreierCharacter (V'.1.residueField v)
-      (Polynomial (V'.1.residueField v)) gv b ψ'' x' p₀' _ hτ₀
-  obtain ⟨t₃⟩ := nonempty_finiteEtaleFiberFunctorIso X'.1 x' (yb.map βB.hom)
+    continuous_restrictScalarsRep_characterTwist_artinSchreierCharacter (V'.obj.residueField v)
+      (Polynomial (V'.obj.residueField v)) gv b ψ'' x' p₀' _ hτ₀
+  obtain ⟨t₃⟩ := nonempty_finiteEtaleFiberFunctorIso X'.obj x' (yb.map βB.hom)
   let τβ := (τ.comp (etaleFundamentalGroupBasePointHom t₃).toMonoidHom).comp
     (etaleFundamentalGroupMap βB.hom yb).toMonoidHom
   have hτβ : Continuous (restrictScalarsRep b τβ) :=
@@ -380,11 +384,11 @@ public theorem laumonFamilyFibreLinearInput : LaumonFamilyFibreLinearInput.{u} :
   have hf : ((i.hom ≫ jU.hom) ≫ 𝟙 _) ≫ (laumonFamilyPr₁ k' ≫ gU) = (βB.hom ≫ 𝟙 _) ≫ gκ := by
     rw [Category.comp_id, Category.comp_id, hiφ, ← hg, ← hpr]
     simp only [Category.assoc]
-  have hψ : ∀ a, ψ'' a = ψ' (Algebra.trace k' (V'.1.residueField v) a) := fun a => by
-    show ψ (Algebra.trace k (V'.1.residueField v) a) =
-      ψ (Algebra.trace k k' (Algebra.trace k' (V'.1.residueField v) a))
+  have hψ : ∀ a, ψ'' a = ψ' (Algebra.trace k' (V'.obj.residueField v) a) := fun a => by
+    change ψ (Algebra.trace k (V'.obj.residueField v) a) =
+      ψ (Algebra.trace k k' (Algebra.trace k' (V'.obj.residueField v) a))
     rw [Algebra.trace_trace]
-  have hχ := artinSchreierCharacter_trace_baseChange_eq k' (V'.1.residueField v) ψ' ψ'' hψ
+  have hχ := artinSchreierCharacter_trace_baseChange_eq k' (V'.obj.residueField v) ψ' ψ'' hψ
     (laumonKernel k' n₀ c) (laumonFibreAlgHom jV' v) gv
     (laumonFibreRingHom_laumonKernel jV' v n₀ c) z p₀ x' p₀' ((i.hom ≫ jU.hom) ≫ 𝟙 _)
     (βB.hom ≫ 𝟙 _) (by rw [Category.comp_id, Category.comp_id, hiφ]; rfl) hΦ₁' hΦβ
@@ -394,15 +398,15 @@ public theorem laumonFamilyFibreLinearInput : LaumonFamilyFibreLinearInput.{u} :
     (isEtaleFundamentalGroupHomInducedBy_map_cast gκ x' hx')
     (Stacks.ArtinSchreier.artinSchreierCharacter k' (Polynomial (Polynomial k'))
       (laumonKernel k' n₀ c) ψ' z p₀)
-    (Stacks.ArtinSchreier.artinSchreierCharacter (V'.1.residueField v)
-      (Polynomial (V'.1.residueField v)) gv ψ'' x' p₀') hχ ρK τβ (fun _ => rfl) (fun _ => rfl)
+    (Stacks.ArtinSchreier.artinSchreierCharacter (V'.obj.residueField v)
+      (Polynomial (V'.obj.residueField v)) gv ψ'' x' p₀') hχ ρK τβ (fun _ => rfl) (fun _ => rfl)
   -- the chain of `E`-linear isomorphisms
   let f' := Spec.map (CommRingCat.ofHom
-    (algebraMap (V'.1.residueField v) (Polynomial (V'.1.residueField v))))
+    (algebraMap (V'.obj.residueField v) (Polynomial (V'.obj.residueField v))))
   have : LocallyOfFiniteType f' := by
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact RingHom.finiteType_algebraMap.mpr inferInstance
-  let j' := affineLineProjectiveCompactification (V'.1.residueField v)
+  let j' := affineLineProjectiveCompactification (V'.obj.residueField v)
   let G0 := LAdicSheaf.CoefficientSheaf.inverseImage i (LAdicSheaf.CoefficientSheaf.inverseImage jU
     (restrictScalarsRepCoefficientSheaf B A2 z b Lrep hLrep))
   let Fτ := restrictScalarsRepCoefficientSheaf B X' x' b τ hτ
@@ -437,18 +441,19 @@ public theorem laumonFamilyFibreLinearInput : LaumonFamilyFibreLinearInput.{u} :
   have hV : FiniteDimensional ℚ_[ℓ] (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B
       X' ℓ f' j' kbar Fτ.toLAdicSheaf 1) :=
     LinearEquiv.finiteDimensional (eY.restrictScalars ℚ_[ℓ])
-  refine hC hX' x' hx' p₀' hτ j' hV ?_
   have : Module.Finite E (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B Y ℓ fY jY
       kbar G0.toLAdicSheaf 1) := Module.Finite.of_restrictScalars_finite ℚ_[ℓ] E _
   have : Module.Finite E (LAdicSheaf.rationalGeometricCompactlySupportedCohomology B X' ℓ f' j'
       kbar Fτ.toLAdicSheaf 1) := Module.Finite.of_restrictScalars_finite ℚ_[ℓ] E _
-  show (G0.rationalGeometricCompactlySupportedFrobenius fY jY kbar 1 E p n hcard).charpoly =
-    (Fτ.rationalGeometricCompactlySupportedFrobenius f' j' kbar 1 E p n hcard).charpoly
-  rw [← eY.charpoly_conj]
-  congr 1
-  refine LinearMap.ext fun w => ?_
-  rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
-    LinearEquiv.coe_coe, heY, LinearEquiv.apply_symm_apply]
+  have hcp : (G0.rationalGeometricCompactlySupportedFrobenius fY jY kbar 1 E p n hcard).charpoly =
+      (Fτ.rationalGeometricCompactlySupportedFrobenius f' j' kbar 1 E p n hcard).charpoly := by
+    rw [← eY.charpoly_conj]
+    congr 1
+    refine LinearMap.ext fun w => ?_
+    rw [LinearEquiv.conj_apply, LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
+      LinearEquiv.coe_coe, heY, LinearEquiv.apply_symm_apply]
+  set_option maxRecDepth 4000 in
+  exact hC hX' x' hx' p₀' hτ j' hV hcp
 
 end Stacks.EtaleCohomology
 

@@ -27,7 +27,7 @@ exists.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.units` and `.unitsι`: the units subsheaf of the structure sheaf
+* `AlgebraicGeometry.RingedSite.units` and `.unitsι`: the units subsheaf of the structure sheaf
   of a ringed topos and its inclusion.
 * `AlgebraicGeometry.RingedToposHom.fSharpSet`: the structure map of a morphism of ringed topoi
   on underlying sheaves of sets, in inverse-image form.
@@ -43,6 +43,12 @@ exists.
   induces a morphism of ringed topoi whose underlying morphism of topoi and whose structure map
   on underlying sheaves of sets are the given ones.
 
+## Implementation notes
+
+A ringed topos is presented by a ringed site on the nose: the units subsheaf of a ringed topos
+is that of its ringed site, `AlgebraicGeometry.RingedSite.unitsSheaf`, read as a sheaf of sets,
+and `AlgebraicGeometry.RingedSite.toRingedTopos` is the identity.
+
 ## References
 
 * [Stacks Project, Tag 04HA](https://stacks.math.columbia.edu/tag/04HA)
@@ -57,33 +63,24 @@ universe v u w v' u' w'
 
 namespace AlgebraicGeometry
 
-
-
-
-namespace RingedTopos
-
-/-- Regard the site presenting a ringed topos as a ringed site. -/
-abbrev toRingedSite (X : RingedTopos.{v, u, w}) : RingedSite.{u, v, w} :=
-  { C := X.C, J := X.J, O := X.O }
+namespace RingedSite
 
 /-- The units subsheaf of the underlying sheaf of sets of a ringed topos. -/
-noncomputable abbrev units (X : RingedTopos.{v, u, w}) : X.Topos :=
-  (sheafCompose X.J (forget CommGrpCat.{w})).obj (RingedSite.unitsSheaf (toRingedSite X))
+noncomputable abbrev units (X : RingedSite.{u, v, w}) : X.Topos :=
+  (sheafCompose X.J (forget CommGrpCat.{w})).obj (RingedSite.unitsSheaf X)
 
-/-- Inclusion of the units subsheaf in the structure sheaf. -/
-noncomputable abbrev unitsι (X : RingedTopos.{v, u, w}) :
+/-- Inclusion of the units subsheaf in the structure sheaf: the inclusion
+`AlgebraicGeometry.RingedSite.unitsSheafι`, typed through `units` and `forgetRing`. It is a
+monomorphism by the instance `AlgebraicGeometry.RingedSite.unitsSheafι_mono`. -/
+noncomputable abbrev unitsι (X : RingedSite.{u, v, w}) :
     units X ⟶ X.forgetRing.obj X.O :=
-  RingedSite.unitsSheafι (toRingedSite X)
+  RingedSite.unitsSheafι X
 
-/-- The inclusion of units is a monomorphism. -/
-instance unitsι_mono (X : RingedTopos.{v, u, w}) : Mono (unitsι X) :=
-  RingedSite.unitsSheafι_mono (toRingedSite X)
-
-end RingedTopos
+end RingedSite
 
 namespace RingedToposHom
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -98,37 +95,37 @@ noncomputable abbrev fSharpSet (f : RingedToposHom X Y) :
 structure map `fSharpSet f`, is cartesian. -/
 @[stacks 04HA "morphisms of locally ringed topoi"]
 abbrev IsLocallyRinged (f : RingedToposHom X Y) : Prop :=
-  ∃ t : f.toToposHom.inverseImage.obj (RingedTopos.units Y) ⟶ RingedTopos.units X,
-    IsPullback t (f.toToposHom.inverseImage.map (RingedTopos.unitsι Y))
-      (RingedTopos.unitsι X) (fSharpSet f)
+  ∃ t : f.toToposHom.inverseImage.obj (RingedSite.units Y) ⟶ RingedSite.units X,
+    IsPullback t (f.toToposHom.inverseImage.map (RingedSite.unitsι Y))
+      (RingedSite.unitsι X) (fSharpSet f)
 
 /-- A map into the units subsheaf is determined by its composite with the inclusion. -/
 theorem unitsMap_unique (f : RingedToposHom X Y)
-    (t₁ t₂ : f.toToposHom.inverseImage.obj (RingedTopos.units Y) ⟶ RingedTopos.units X)
-    (h₁ : t₁ ≫ RingedTopos.unitsι X =
-      f.toToposHom.inverseImage.map (RingedTopos.unitsι Y) ≫ fSharpSet f)
-    (h₂ : t₂ ≫ RingedTopos.unitsι X =
-      f.toToposHom.inverseImage.map (RingedTopos.unitsι Y) ≫ fSharpSet f) :
+    (t₁ t₂ : f.toToposHom.inverseImage.obj (RingedSite.units Y) ⟶ RingedSite.units X)
+    (h₁ : t₁ ≫ RingedSite.unitsι X =
+      f.toToposHom.inverseImage.map (RingedSite.unitsι Y) ≫ fSharpSet f)
+    (h₂ : t₂ ≫ RingedSite.unitsι X =
+      f.toToposHom.inverseImage.map (RingedSite.unitsι Y) ≫ fSharpSet f) :
     t₁ = t₂ :=
-  (cancel_mono (RingedTopos.unitsι X)).mp (h₁.trans h₂.symm)
+  (cancel_mono (RingedSite.unitsι X)).mp (h₁.trans h₂.symm)
 
 /-- A morphism of ringed topoi is locally ringed if and only if a unique top arrow makes its square
 of units subsheaves cartesian. -/
 theorem isLocallyRinged_iff_existsUnique (f : RingedToposHom X Y) :
     IsLocallyRinged f ↔
-      ∃! t : f.toToposHom.inverseImage.obj (RingedTopos.units Y) ⟶ RingedTopos.units X,
-        IsPullback t (f.toToposHom.inverseImage.map (RingedTopos.unitsι Y))
-          (RingedTopos.unitsι X) (fSharpSet f) :=
+      ∃! t : f.toToposHom.inverseImage.obj (RingedSite.units Y) ⟶ RingedSite.units X,
+        IsPullback t (f.toToposHom.inverseImage.map (RingedSite.unitsι Y))
+          (RingedSite.unitsι X) (fSharpSet f) :=
   ⟨fun ⟨t, ht⟩ ↦ ⟨t, ht, fun s hs ↦ unitsMap_unique f s t hs.w ht.w⟩, fun ⟨t, ht, _⟩ ↦ ⟨t, ht⟩⟩
 
 end RingedToposHom
 
 namespace RingedSite
 
-/-- The ringed topos presented by a ringed site. -/
+/-- The ringed topos presented by a ringed site: the ringed site itself, so this is the
+identity. -/
 @[sga "4 IV 11.1.1" "special case"]
-abbrev toRingedTopos (X : RingedSite.{u, v, w}) : RingedTopos.{v, u, w} :=
-  { C := X.C, J := X.J, O := X.O }
+abbrev toRingedTopos (X : RingedSite.{u, v, w}) : RingedSite.{u, v, w} := X
 
 namespace Hom
 
@@ -161,17 +158,17 @@ theorem exists_associatedRingedToposHom (f : RingedSite.Hom X Y) :
   let e : (pushforwardCommRingFunctor φ).obj X.O ≅
       (f.u.sheafPushforwardContinuous CommRingCat.{u} Y.J X.J).obj X.O :=
     restrictionCommRingIso Y.J X.J f.u X.O
-  have he : (RingedTopos.forgetRing (toRingedTopos Y)).map e.inv =
-      𝟙 ((RingedTopos.forgetRing (toRingedTopos Y)).obj
+  have he : (RingedSite.forgetRing (toRingedTopos Y)).map e.inv =
+      𝟙 ((RingedSite.forgetRing (toRingedTopos Y)).obj
         ((pushforwardCommRingFunctor φ).obj X.O)) :=
     restrictionCommRingIso_inv_forget Y.J X.J f.u X.O
   refine ⟨⟨φ, f.fsharp ≫ e.inv⟩, rfl, ?_⟩
   have hmap :
-      (RingedTopos.forgetRing (toRingedTopos Y)).map (f.fsharp ≫ e.inv) =
-      (RingedTopos.forgetRing (toRingedTopos Y)).map f.fsharp :=
+      (RingedSite.forgetRing (toRingedTopos Y)).map (f.fsharp ≫ e.inv) =
+      (RingedSite.forgetRing (toRingedTopos Y)).map f.fsharp :=
     (CategoryTheory.Functor.map_comp _ _ _).trans
       ((congrArg (fun k ↦
-        (RingedTopos.forgetRing (toRingedTopos Y)).map f.fsharp ≫ k)
+        (RingedSite.forgetRing (toRingedTopos Y)).map f.fsharp ≫ k)
           he).trans (Category.comp_id _))
   rw [RingedToposHom.fSharpSet, fSharpSet, hmap]
   dsimp [φ, CategoryTheory.Functor.IsMorphismOfSites.morphismOfTopoi]
@@ -189,7 +186,7 @@ noncomputable def associatedRingedToposHom (f : RingedSite.Hom X Y) :
 of ringed topoi is cartesian. -/
 @[stacks 04HA "morphisms of locally ringed sites"]
 abbrev IsLocallyRinged (f : RingedSite.Hom X Y) : Prop :=
-  RingedToposHom.IsLocallyRinged (associatedRingedToposHom f).1
+  RingedToposHom.IsLocallyRinged (associatedRingedToposHom f).val
 
 end Hom
 end RingedSite

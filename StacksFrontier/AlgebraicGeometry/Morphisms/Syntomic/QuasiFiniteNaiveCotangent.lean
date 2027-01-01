@@ -110,28 +110,28 @@ theorem locallyQuasiFinite_of_syntomic_of_isRankZeroScheme {Y X : Scheme.{u}} {f
     (RingHom.QuasiFinite.stableUnderComposition.stableUnderCompositionWithLocalizationAway
       RingHom.QuasiFinite.holdsForLocalizationAway).left).2 fun y => ?_
   obtain ⟨V₀, hyV₀, U, hVU, hsyn⟩ := hf y
-  let _ : Algebra Γ(X, U.1) Γ(Y, V₀.1) := (f.appLE U.1 V₀.1 hVU).hom.toAlgebra
-  have : Algebra.Syntomic Γ(X, U.1) Γ(Y, V₀.1) := hsyn
+  let _ : Algebra Γ(X, U.val) Γ(Y, V₀.val) := (f.appLE U.val V₀.val hVU).hom.toAlgebra
+  have : Algebra.Syntomic Γ(X, U.val) Γ(Y, V₀.val) := hsyn
   obtain ⟨r, hr, hrgci⟩ := Algebra.Syntomic.exists_notMem_isRelativeGlobalCompleteIntersection
-    (R := Γ(X, U.1)) (V₀.2.primeIdealOf ⟨y, hyV₀⟩).asIdeal
+    (R := Γ(X, U.val)) (V₀.property.primeIdealOf ⟨y, hyV₀⟩).asIdeal
   have hyr : y ∈ Y.basicOpen r := by
-    have h1 : V₀.2.primeIdealOf ⟨y, hyV₀⟩ ∈ V₀.2.fromSpec ⁻¹ᵁ Y.basicOpen r := by
-      rw [V₀.2.fromSpec_preimage_basicOpen r]
+    have h1 : V₀.property.primeIdealOf ⟨y, hyV₀⟩ ∈ V₀.property.fromSpec ⁻¹ᵁ Y.basicOpen r := by
+      rw [V₀.property.fromSpec_preimage_basicOpen r]
       exact (PrimeSpectrum.mem_basicOpen r _).mpr hr
-    have h2 : V₀.2.fromSpec (V₀.2.primeIdealOf ⟨y, hyV₀⟩) ∈ Y.basicOpen r := h1
-    rwa [V₀.2.fromSpec_primeIdealOf ⟨y, hyV₀⟩] at h2
-  have hle : Y.basicOpen r ≤ f ⁻¹ᵁ U.1 := (Y.basicOpen_le r).trans hVU
-  have hW : IsAffineOpen (Y.basicOpen r) := V₀.2.basicOpen r
-  let _ : Algebra Γ(X, U.1) Γ(Y, Y.basicOpen r) :=
-    (f.appLE U.1 (Y.basicOpen r) hle).hom.toAlgebra
-  have := V₀.2.isLocalization_basicOpen r
-  have : IsScalarTower Γ(X, U.1) Γ(Y, V₀.1) Γ(Y, Y.basicOpen r) :=
+    have h2 : V₀.property.fromSpec (V₀.property.primeIdealOf ⟨y, hyV₀⟩) ∈ Y.basicOpen r := h1
+    rwa [V₀.property.fromSpec_primeIdealOf ⟨y, hyV₀⟩] at h2
+  have hle : Y.basicOpen r ≤ f ⁻¹ᵁ U.val := (Y.basicOpen_le r).trans hVU
+  have hW : IsAffineOpen (Y.basicOpen r) := V₀.property.basicOpen r
+  let _ : Algebra Γ(X, U.val) Γ(Y, Y.basicOpen r) :=
+    (f.appLE U.val (Y.basicOpen r) hle).hom.toAlgebra
+  have := V₀.property.isLocalization_basicOpen r
+  have : IsScalarTower Γ(X, U.val) Γ(Y, V₀.val) Γ(Y, Y.basicOpen r) :=
     .of_algebraMap_eq fun x => by
       simp only [RingHom.algebraMap_toAlgebra, ← ConcreteCategory.comp_apply,
         Scheme.Hom.appLE_map]
-  have hrgci' : Algebra.IsRelativeGlobalCompleteIntersection Γ(X, U.1) Γ(Y, Y.basicOpen r) :=
+  have hrgci' : Algebra.IsRelativeGlobalCompleteIntersection Γ(X, U.val) Γ(Y, Y.basicOpen r) :=
     .of_algEquiv ((IsLocalization.algEquiv (Submonoid.powers r) (Localization.Away r)
-      Γ(Y, Y.basicOpen r)).restrictScalars Γ(X, U.1))
+      Γ(Y, Y.basicOpen r)).restrictScalars Γ(X, U.val))
   obtain ⟨n, c, Q, hQ⟩ := hrgci'.out
   obtain ⟨b, -⟩ := Q.exists_basis_cotangent_relation
   have : Module.Finite Γ(Y, Y.basicOpen r) Q.toExtension.Cotangent := Module.Finite.of_basis b
@@ -141,7 +141,7 @@ theorem locallyQuasiFinite_of_syntomic_of_isRankZeroScheme {Y X : Scheme.{u}} {f
   have hW' := DerivedFibreBetti.chiDerivedFibre_eq_of_derivedRestrict_iso (X := Y)
     (Scheme.naiveCotangentComplex f) hpc hW T.complex (-1) 0 T.strictlyGE T.strictlyLE
     T.finite T.projective
-    (NaiveCotangentLocalCompleteIntersection.naiveCotangentComplexRestrictIso f hle U.2 hW ≪≫
+    (NaiveCotangentLocalCompleteIntersection.naiveCotangentComplexRestrictIso f hle U.property hW ≪≫
       (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
           (Stacks.Cohomology.TransportAlongIso.ringedSpaceIsoOfSchemeIso hW.isoSpec).hom).mapIso
         ((tilde.functor Γ(Y, Y.basicOpen r)).mapDerivedCategory.mapIso

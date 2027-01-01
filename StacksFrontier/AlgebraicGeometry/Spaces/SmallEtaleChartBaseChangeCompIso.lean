@@ -77,35 +77,35 @@ variable {A C D : AlgebraicSpaces B S hS} (h : D ⟶ A) (g : A ⟶ C)
 
 /-- The compatibility making the middle projection well defined: the cartesian projection of
 `V ×_C D` to `D`, followed by `h`, lies over the cartesian projection to `V`. -/
-theorem chartBaseChangeMiddle_cond (V : SmallEtale B S hS C.1) :
-    (hrephg.fst V.1.hom ≫ h.hom) ≫ g.hom =
-      yoneda.map (hrephg.snd V.1.hom) ≫ V.1.hom := by
+theorem chartBaseChangeMiddle_cond (V : SmallEtale B S hS C.obj) :
+    (hrephg.fst V.obj.hom ≫ h.hom) ≫ g.hom =
+      yoneda.map (hrephg.snd V.obj.hom) ≫ V.obj.hom := by
   rw [Category.assoc, ← ObjectProperty.FullSubcategory.comp_hom]
-  exact hrephg.w V.1.hom
+  exact hrephg.w V.obj.hom
 
 /-- **The middle projection** `V ×_C D ⟶ V ×_C A`: the morphism of the big fppf category over
 the chart `V` whose composite with the cartesian projection of `V ×_C A` to `A` is the cartesian
 projection of `V ×_C D` to `D` followed by `h`. -/
-def chartBaseChangeMiddle (V : SmallEtale B S hS C.1) :
-    (SmallEtale.toOver B S hS D.1).obj ((smallBaseChange B S hS (h ≫ g) hrephg).obj V) ⟶
-      (SmallEtale.toOver B S hS A.1).obj ((smallBaseChange B S hS g hrepg).obj V) :=
-  hrepg.lift (hrephg.fst V.1.hom ≫ h.hom) (hrephg.snd V.1.hom)
+def chartBaseChangeMiddle (V : SmallEtale B S hS C.obj) :
+    (SmallEtale.toOver B S hS D.obj).obj ((smallBaseChange B S hS (h ≫ g) hrephg).obj V) ⟶
+      (SmallEtale.toOver B S hS A.obj).obj ((smallBaseChange B S hS g hrepg).obj V) :=
+  hrepg.lift (hrephg.fst V.obj.hom ≫ h.hom) (hrephg.snd V.obj.hom)
     (chartBaseChangeMiddle_cond B S hS h g hrephg V)
 
 /-- The middle projection followed by the cartesian projection of `V ×_C A` to `A` is the
 cartesian projection of `V ×_C D` to `D` followed by `h`. -/
 @[reassoc (attr := simp)]
-theorem chartBaseChangeMiddle_fst (V : SmallEtale B S hS C.1) :
-    yoneda.map (chartBaseChangeMiddle B S hS h g hrepg hrephg V) ≫ hrepg.fst V.1.hom =
-      hrephg.fst V.1.hom ≫ h.hom :=
+theorem chartBaseChangeMiddle_fst (V : SmallEtale B S hS C.obj) :
+    yoneda.map (chartBaseChangeMiddle B S hS h g hrepg hrephg V) ≫ hrepg.fst V.obj.hom =
+      hrephg.fst V.obj.hom ≫ h.hom :=
   hrepg.lift_fst _ _ _
 
 /-- The middle projection followed by the cartesian projection of `V ×_C A` to `V` is the
 cartesian projection of `V ×_C D` to `V`. -/
 @[reassoc (attr := simp)]
-theorem chartBaseChangeMiddle_snd (V : SmallEtale B S hS C.1) :
-    chartBaseChangeMiddle B S hS h g hrepg hrephg V ≫ hrepg.snd V.1.hom =
-      hrephg.snd V.1.hom :=
+theorem chartBaseChangeMiddle_snd (V : SmallEtale B S hS C.obj) :
+    chartBaseChangeMiddle B S hS h g hrepg hrephg V ≫ hrepg.snd V.obj.hom =
+      hrephg.snd V.obj.hom :=
   hrepg.lift_snd _ _ _
 
 /-- **The comparison of charts followed by the cartesian projection of `h` is the middle
@@ -113,21 +113,21 @@ projection.**  Both are morphisms into the base-changed chart `V ×_C A` of `A`,
 soon as their two projections do: the one to `V` is
 `AlgebraicGeometry.Space.toOver_map_chartBaseChangeCompComparison_comp_snd`, and the one to `A`
 is the commuting triangle of the charts of `D` followed by the cartesian square of `h`. -/
-theorem chartBaseChangeCompComparison_comp_snd (V : SmallEtale B S hS C.1) :
-    (SmallEtale.toOver B S hS D.1).map
+theorem chartBaseChangeCompComparison_comp_snd (V : SmallEtale B S hS C.obj) :
+    (SmallEtale.toOver B S hS D.obj).map
           (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V) ≫
-        hreph.snd ((smallBaseChange B S hS g hrepg).obj V).1.hom =
+        hreph.snd ((smallBaseChange B S hS g hrepg).obj V).obj.hom =
       chartBaseChangeMiddle B S hS h g hrepg hrephg V := by
-  have hw : yoneda.map ((SmallEtale.toOver B S hS D.1).map
+  have hw : yoneda.map ((SmallEtale.toOver B S hS D.obj).map
           (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V)) ≫
-        hreph.fst ((smallBaseChange B S hS g hrepg).obj V).1.hom =
-      hrephg.fst V.1.hom :=
+        hreph.fst ((smallBaseChange B S hS g hrepg).obj V).obj.hom =
+      hrephg.fst V.obj.hom :=
     CostructuredArrow.w
       (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V).hom
-  have hcart : yoneda.map (hreph.snd ((smallBaseChange B S hS g hrepg).obj V).1.hom) ≫
-        hrepg.fst V.1.hom =
-      hreph.fst ((smallBaseChange B S hS g hrepg).obj V).1.hom ≫ h.hom :=
-    (hreph.w ((smallBaseChange B S hS g hrepg).obj V).1.hom).symm
+  have hcart : yoneda.map (hreph.snd ((smallBaseChange B S hS g hrepg).obj V).obj.hom) ≫
+        hrepg.fst V.obj.hom =
+      hreph.fst ((smallBaseChange B S hS g hrepg).obj V).obj.hom ≫ h.hom :=
+    (hreph.w ((smallBaseChange B S hS g hrepg).obj V).obj.hom).symm
   refine hrepg.hom_ext ?_ ?_
   · erw [yoneda.map_comp_assoc, hcart, ← Category.assoc, hw, chartBaseChangeMiddle_fst]
     rfl
@@ -136,18 +136,18 @@ theorem chartBaseChangeCompComparison_comp_snd (V : SmallEtale B S hS C.1) :
 
 /-- The middle projection is natural in the chart: both sides are morphisms into the
 base-changed chart of `A` with the same two projections. -/
-theorem chartBaseChangeMiddle_naturality {V₁ V₂ : SmallEtale B S hS C.1} (k : V₁ ⟶ V₂) :
-    (SmallEtale.toOver B S hS D.1).map ((smallBaseChange B S hS (h ≫ g) hrephg).map k) ≫
+theorem chartBaseChangeMiddle_naturality {V₁ V₂ : SmallEtale B S hS C.obj} (k : V₁ ⟶ V₂) :
+    (SmallEtale.toOver B S hS D.obj).map ((smallBaseChange B S hS (h ≫ g) hrephg).map k) ≫
         chartBaseChangeMiddle B S hS h g hrepg hrephg V₂ =
       chartBaseChangeMiddle B S hS h g hrepg hrephg V₁ ≫
-        (SmallEtale.toOver B S hS A.1).map ((smallBaseChange B S hS g hrepg).map k) := by
-  have hwhg : yoneda.map ((SmallEtale.toOver B S hS D.1).map
-          ((smallBaseChange B S hS (h ≫ g) hrephg).map k)) ≫ hrephg.fst V₂.1.hom =
-      hrephg.fst V₁.1.hom :=
+        (SmallEtale.toOver B S hS A.obj).map ((smallBaseChange B S hS g hrepg).map k) := by
+  have hwhg : yoneda.map ((SmallEtale.toOver B S hS D.obj).map
+          ((smallBaseChange B S hS (h ≫ g) hrephg).map k)) ≫ hrephg.fst V₂.obj.hom =
+      hrephg.fst V₁.obj.hom :=
     CostructuredArrow.w ((smallBaseChange B S hS (h ≫ g) hrephg).map k).hom
-  have hwg : yoneda.map ((SmallEtale.toOver B S hS A.1).map
-          ((smallBaseChange B S hS g hrepg).map k)) ≫ hrepg.fst V₂.1.hom =
-      hrepg.fst V₁.1.hom :=
+  have hwg : yoneda.map ((SmallEtale.toOver B S hS A.obj).map
+          ((smallBaseChange B S hS g hrepg).map k)) ≫ hrepg.fst V₂.obj.hom =
+      hrepg.fst V₁.obj.hom :=
     CostructuredArrow.w ((smallBaseChange B S hS g hrepg).map k).hom
   refine hrepg.hom_ext ?_ ?_
   · erw [yoneda.map_comp_assoc, chartBaseChangeMiddle_fst B S hS h g hrepg hrephg V₂,
@@ -164,7 +164,7 @@ theorem chartBaseChangeMiddle_naturality {V₁ V₂ : SmallEtale B S hS C.1} (k 
 `D` into the iterated base-changed chart, so they agree as soon as their projections to the
 chart of `A` do, and those are the two sides of
 `AlgebraicGeometry.Space.chartBaseChangeMiddle_naturality`. -/
-theorem chartBaseChangeCompComparison_naturality {V₁ V₂ : SmallEtale B S hS C.1} (k : V₁ ⟶ V₂) :
+theorem chartBaseChangeCompComparison_naturality {V₁ V₂ : SmallEtale B S hS C.obj} (k : V₁ ⟶ V₂) :
     (smallBaseChange B S hS (h ≫ g) hrephg).map k ≫
         chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V₂ =
       chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V₁ ≫
@@ -187,7 +187,7 @@ theorem chartBaseChangeCompComparison_naturality {V₁ V₂ : SmallEtale B S hS 
 /-- **The comparison of charts is an isomorphism.**  It is the unique morphism of indices
 between two initial indices of the same Kan-extension limit, so the unique morphism back is a
 two-sided inverse. -/
-instance isIso_chartBaseChangeCompComparison (V : SmallEtale B S hS C.1) :
+instance isIso_chartBaseChangeCompComparison (V : SmallEtale B S hS C.obj) :
     IsIso (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V) := by
   refine ⟨((smallBaseChangeIndex_isInitial B S hS (h ≫ g) hrephg V).to
     (compChartIndex B S hS h g hreph hrepg V)).right.unop, ?_, ?_⟩
@@ -219,7 +219,7 @@ def smallBaseChangeChartCompIso :
 
 /-- The composition comparison at a chart `V` is the comparison of charts at `V`. -/
 @[simp]
-theorem smallBaseChangeChartCompIso_hom_app (V : SmallEtale B S hS C.1) :
+theorem smallBaseChangeChartCompIso_hom_app (V : SmallEtale B S hS C.obj) :
     (smallBaseChangeChartCompIso B S hS h g hreph hrepg hrephg).hom.app V =
       chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V :=
   rfl
@@ -228,8 +228,8 @@ theorem smallBaseChangeChartCompIso_hom_app (V : SmallEtale B S hS C.1) :
 small étale sites. -/
 instance isContinuous_smallBaseChange_comp :
     (smallBaseChange B S hS g hrepg ⋙ smallBaseChange B S hS h hreph).IsContinuous
-      (SmallEtale.topology B S hS C.1) (SmallEtale.topology B S hS D.1) :=
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS A.1) _
+      (SmallEtale.topology B S hS C.obj) (SmallEtale.topology B S hS D.obj) :=
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B S hS A.obj) _
 
 /-- Pulling a regular function back along two morphisms of schemes in turn is pulling it back
 along the composite, read at the sheaf of not necessarily commutative rings. -/
@@ -244,15 +244,15 @@ theorem forget_two_gamma_map_comp_apply {P Q R : Scheme.{u}} (f₁ : P ⟶ Q) (f
 /-- **The triangle of cartesian projections, on underlying schemes.**  The comparison of the
 base-changed chart of the composite with the iterated base-changed chart, followed by the two
 cartesian projections, is the cartesian projection of the composite. -/
-theorem toScheme_map_chartBaseChangeCompComparison_comp_snd (V : SmallEtale B S hS C.1) :
-    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS D.1).map
+theorem toScheme_map_chartBaseChangeCompComparison_comp_snd (V : SmallEtale B S hS C.obj) :
+    (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS D.obj).map
           (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V)) ≫
         (BigFppfOver.toScheme B S hS).map
-          (hreph.snd ((smallBaseChange B S hS g hrepg).obj V).1.hom) ≫
-        (BigFppfOver.toScheme B S hS).map (hrepg.snd V.1.hom) =
-      (BigFppfOver.toScheme B S hS).map (hrephg.snd V.1.hom) := by
+          (hreph.snd ((smallBaseChange B S hS g hrepg).obj V).obj.hom) ≫
+        (BigFppfOver.toScheme B S hS).map (hrepg.snd V.obj.hom) =
+      (BigFppfOver.toScheme B S hS).map (hrephg.snd V.obj.hom) := by
   refine Eq.trans (congrArg (fun q => (BigFppfOver.toScheme B S hS).map
-      ((SmallEtale.toOver B S hS D.1).map
+      ((SmallEtale.toOver B S hS D.obj).map
         (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V)) ≫ q)
     ((BigFppfOver.toScheme B S hS).map_comp _ _).symm) ?_
   refine Eq.trans ((BigFppfOver.toScheme B S hS).map_comp _ _).symm ?_
@@ -271,19 +271,19 @@ theorem smallBaseChangeSharp_comparisonComp :
           (smallBaseChangeSharp B S hS h hreph) ≫
         (Functor.sheafPushforwardContinuousNatTrans
             (smallBaseChangeChartCompIso B S hS h g hreph hrepg hrephg).hom RingCat.{u}
-            (SmallEtale.topology B S hS C.1) (SmallEtale.topology B S hS D.1)).app
-          (smallEtaleRingSheaf B S hS D.1 D.2) =
+            (SmallEtale.topology B S hS C.obj) (SmallEtale.topology B S hS D.obj)).app
+          (smallEtaleRingSheaf B S hS D.obj D.property) =
       smallBaseChangeSharp B S hS (h ≫ g) hrephg := by
   apply ObjectProperty.hom_ext
   refine NatTrans.ext (funext fun V => ?_)
   refine ConcreteCategory.hom_ext _ _ fun r => ?_
   refine Eq.trans (forget_two_gamma_map_comp_apply
-    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS D.1).map
+    ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS D.obj).map
       (chartBaseChangeCompComparison B S hS h g hreph hrepg hrephg V.unop)))
     ((BigFppfOver.toScheme B S hS).map
-      (hreph.snd ((smallBaseChange B S hS g hrepg).obj V.unop).1.hom)) _) ?_
+      (hreph.snd ((smallBaseChange B S hS g hrepg).obj V.unop).obj.hom)) _) ?_
   refine Eq.trans (forget_two_gamma_map_comp_apply _
-    ((BigFppfOver.toScheme B S hS).map (hrepg.snd V.unop.1.hom)) r) ?_
+    ((BigFppfOver.toScheme B S hS).map (hrepg.snd V.unop.obj.hom)) r) ?_
   refine congrArg (fun q => (forget₂ CommRingCat.{u} RingCat.{u}).map
     (Scheme.Γ.map (Quiver.Hom.op q)) r) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_

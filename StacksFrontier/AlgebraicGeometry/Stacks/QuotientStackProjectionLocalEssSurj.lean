@@ -128,11 +128,11 @@ the fibre over `V`, followed by the chosen pullback map of `q` at `y` along `k`,
 theorem exists_isHomLift_of_essImage {p : 𝒳 ⥤ 𝒞} {q : 𝒴 ⥤ 𝒞} [q.IsPreFibered]
     {F : 𝒳 ⥤ 𝒴} (hF : F ⋙ q = p) {U V : 𝒞} (y : q.Fiber U) (k : V ⟶ U)
     (h : (fiberFunctorOfCompEq hF V).essImage (pullbackFiber q y k)) :
-    ∃ (z : 𝒳) (φ : F.obj z ⟶ y.1), q.IsHomLift k φ := by
+    ∃ (z : 𝒳) (φ : F.obj z ⟶ y.val), q.IsHomLift k φ := by
   obtain ⟨z, ⟨e⟩⟩ := h
-  exact ⟨z.1, Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap y.2 k,
-    isHomLift_comp_of_isHomLift_id q _ _ k e.hom.2
-      (by infer_instance : q.IsHomLift k (IsPreFibered.pullbackMap y.2 k))⟩
+  exact ⟨z.val, Fiber.fiberInclusion.map e.hom ≫ IsPreFibered.pullbackMap y.property k,
+    isHomLift_comp_of_isHomLift_id q _ _ k e.hom.property
+      (by infer_instance : q.IsHomLift k (IsPreFibered.pullbackMap y.property k))⟩
 
 end CategoryTheory.Functor
 
@@ -166,7 +166,7 @@ theorem localEssSurj_of_essImage
     (U : BigFppfOver B S hS) (y : 𝒴.val.p.Fiber U) :
     ∃ R ∈ BigFppfOver.topology B S hS U,
       ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-        ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.1),
+        ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor g).obj z ⟶ y.val),
           𝒴.val.p.IsHomLift k φ := by
   obtain ⟨R, hR, hess⟩ := H U y
   refine ⟨R, hR, ?_⟩
@@ -268,7 +268,7 @@ theorem essImage_quotientStackProjectionHom (G : GroupoidInAlgebraicSpaces C S h
   refine ⟨R, hR, ?_⟩
   intro V f hf
   obtain ⟨w, ⟨e⟩⟩ := hess hf
-  exact ⟨⟨prestackObjectLift G w.1, w.2⟩, ⟨e⟩⟩
+  exact ⟨⟨prestackObjectLift G w.val, w.property⟩, ⟨e⟩⟩
 
 /-- **The quotient-stack projection is locally essentially surjective.** Every object of a fibre
 `[U/R]_T` of the quotient stack of a groupoid in algebraic spaces receives, over the members of
@@ -288,7 +288,7 @@ theorem localEssSurj_quotientStackProjectionHom (G : GroupoidInAlgebraicSpaces C
     ∃ R ∈ BigFppfOver.topology C S hS U,
       ∀ ⦃V : BigFppfOver C S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
         ∃ (z : (liftedObjectSpace G).val.obj)
-          (φ : (CatFiberedInGroupoids.homFunctor (quotientStackProjectionHom G)).obj z ⟶ y.1),
+          (φ : (CatFiberedInGroupoids.homFunctor (quotientStackProjectionHom G)).obj z ⟶ y.val),
           (CatFiberedInGroupoids.mk (quotientStack G)
             (isFiberedInGroupoids_quotientStack G)).val.p.IsHomLift k φ :=
   localEssSurj_of_essImage C S hS (quotientStackProjectionHom G)
@@ -309,7 +309,7 @@ theorem isRepresentableByAlgebraicSpaces_quotientStackProjectionHom
     (ULiftHom.equiv.{u, u + 1, u + 1}
       (C := (fibredCategory C S hS G.objects.obj).val.obj)).isEquivalence_inverse
   let : (BasedFunctor.id (quotientStack G)).toFunctor.IsEquivalence := by
-    show (𝟭 (quotientStack G).obj).IsEquivalence
+    change (𝟭 (quotientStack G).obj).IsEquivalence
     infer_instance
   exact (isRepresentableByAlgebraicSpaces_iff_of_equivalences C S hS
     (𝒳' := liftedObjectSpace G)

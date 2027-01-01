@@ -107,8 +107,6 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 section Separated
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type u} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] (d : ℤ)
@@ -123,12 +121,12 @@ theorem eq_of_restrict_twistingSheaf_eq {ι : Type*} (U : ι → Opens (Projecti
   apply (associatedModuleSheafSectionsEquiv 𝒜 (twistGrading (S := S) 𝒜 d) ⊤).injective
   apply Subtype.ext
   funext x
-  obtain ⟨j, hj⟩ := hcover x.1
+  obtain ⟨j, hj⟩ := hcover x.val
   have e (c : (twistingSheaf 𝒜 d).val.obj (op ⊤)) :=
     associatedModuleSheaf_restrict_apply (𝒜 := 𝒜) (𝒨 := twistGrading (S := S) 𝒜 d)
-      (homOfLE (le_top : U j ≤ ⊤)) c ⟨x.1, hj⟩
+      (homOfLE (le_top : U j ≤ ⊤)) c ⟨x.val, hj⟩
   exact (e a).symm.trans ((congrArg (fun t => (associatedModuleSheafSectionsEquiv 𝒜
-    (twistGrading (S := S) 𝒜 d) (U j) t).1 ⟨x.1, hj⟩) (h j)).trans (e b))
+    (twistGrading (S := S) 𝒜 d) (U j) t).val ⟨x.val, hj⟩) (h j)).trans (e b))
 
 end Separated
 
@@ -155,8 +153,6 @@ theorem exists_mem_basicOpen_chartDenom_singleton (R : Type u) [CommRing R] (n :
     ProjStalkGlobalSections.exists_X_notMem_asHomogeneousIdeal R n x
   exact ⟨i, by rw [chartDenom_singleton]; exact hi⟩
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (n : ℕ) (d : ℤ)
 
@@ -249,10 +245,10 @@ theorem eq_of_X_pow_mul_eq {σ : Type*} (R : Type u) [CommRing R] (i : σ) (N : 
   have hz : MvPolynomial.X i ^ N * (f - g) = 0 := by rw [mul_sub, h, sub_self]
   have hfg : f - g = 0 := by
     refine MvPolynomial.ext _ _ fun m => ?_
-    have h2 := congrArg (MvPolynomial.coeff (Finsupp.single i N + m)) hz
-    rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.coeff_monomial_mul, one_mul,
-      MvPolynomial.coeff_zero] at h2
-    rw [h2, MvPolynomial.coeff_zero]
+    have h2 := congrArg (fun p : MvPolynomial σ R => p.coeff (Finsupp.single i N + m)) hz
+    simp only [MvPolynomial.X_pow_eq_monomial, MvPolynomial.coeff_monomial_mul, one_mul,
+      AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at h2
+    rw [h2, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
   exact sub_eq_zero.mp hfg
 
 /-- **The canonical map `(R[T₀, …, Tₙ])_k ⟶ Γ(ℙⁿ_R, 𝒪(k))` is injective.** -/
@@ -264,7 +260,7 @@ theorem injective_degreeSection (R : Type u) [CommRing R] (n k : ℕ) :
   have h := congrArg (chartFraction R n (k : ℤ) {0} hs) hab
   rw [chartFraction_degreeSection, chartFraction_degreeSection] at h
   obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.mp h
-  obtain ⟨N, hN⟩ := u.2
+  obtain ⟨N, hN⟩ := u.property
   refine Subtype.ext (eq_of_X_pow_mul_eq R 0 N ?_)
   have hu' : (u : MvPolynomial (Fin (n + 1)) R) * (a : MvPolynomial (Fin (n + 1)) R)
       = (u : MvPolynomial (Fin (n + 1)) R) * (b : MvPolynomial (Fin (n + 1)) R) := by
@@ -288,7 +284,7 @@ theorem surjective_degreeSection (R : Type u) [CommRing R] (n k : ℕ) :
   have hchart : ∀ i : Fin (n + 1),
       ((chartElt R n (k : ℤ) Finset.univ huniv σ) : (Fin (n + 1) → ℤ) →₀ R)
         ∈ twistChart R n (k : ℤ) (↑({i} : Finset (Fin (n + 1))) : Set (Fin (n + 1))) :=
-    fun i => (hcoe i).symm ▸ (chartElt R n (k : ℤ) {i} (hsi i) σ).2
+    fun i => (hcoe i).symm ▸ (chartElt R n (k : ℤ) {i} (hsi i) σ).property
   have hv0 : ((chartElt R n (k : ℤ) Finset.univ huniv σ) : (Fin (n + 1) → ℤ) →₀ R)
       ∈ twistChart R n (k : ℤ) (∅ : Set (Fin (n + 1))) := by
     rw [← twistChart_iInf_singleton_of_nonneg R n (Int.natCast_nonneg k)]

@@ -125,25 +125,15 @@ noncomputable def transportRingTransport (X : RingedSite.{u, v, r}) {D : Type z'
   iso _ := ULift.ringEquiv
   naturality _ _ := rfl
 
-/-- The inverse of the equivalence `X.C ≌ D` is continuous for the transported topology. -/
-instance transport_inverse_isContinuous (X : RingedSite.{u, v, r}) {D : Type z'}
-    [Category.{w'} D] (e : X.C ≌ D) : e.inverse.IsContinuous (transport.{z} X e).J X.J :=
-  inferInstanceAs (e.inverse.IsContinuous (e.inverse.inducedTopology X.J) X.J)
-
-/-- The functor of the equivalence `X.C ≌ D` is continuous for the transported topology. -/
-instance transport_functor_isContinuous (X : RingedSite.{u, v, r}) {D : Type z'}
-    [Category.{w'} D] (e : X.C ≌ D) : e.functor.IsContinuous X.J (transport.{z} X e).J :=
-  inferInstanceAs (e.functor.IsContinuous X.J (e.inverse.inducedTopology X.J))
-
 /-- The inverse of the equivalence `X.C ≌ D` is a dense subsite inclusion for the transported
 topology. -/
-instance transport_inverse_isDenseSubsite (X : RingedSite.{u, v, r}) {D : Type z'}
+theorem transport_inverse_isDenseSubsite (X : RingedSite.{u, v, r}) {D : Type z'}
     [Category.{w'} D] (e : X.C ≌ D) : e.inverse.IsDenseSubsite (transport.{z} X e).J X.J :=
   inferInstanceAs (e.inverse.IsDenseSubsite (e.inverse.inducedTopology X.J) X.J)
 
 /-- The functor of the equivalence `X.C ≌ D` is a dense subsite inclusion for the transported
 topology. -/
-instance transport_functor_isDenseSubsite (X : RingedSite.{u, v, r}) {D : Type z'}
+theorem transport_functor_isDenseSubsite (X : RingedSite.{u, v, r}) {D : Type z'}
     [Category.{w'} D] (e : X.C ≌ D) : e.functor.IsDenseSubsite X.J (transport.{z} X e).J :=
   inferInstanceAs (e.functor.IsDenseSubsite X.J (e.inverse.inducedTopology X.J))
 
@@ -172,24 +162,23 @@ noncomputable def liftRingTransport (X : RingedSite.{u, v, r}) :
   transportRingTransport.{max u v w} X AsSmall.equiv
 
 /-- The inverse of the equivalence `X.C ≌ X↑.C` is continuous. -/
-instance lift_asSmallDown_isContinuous (X : RingedSite.{u, v, r}) :
+theorem lift_asSmallDown_isContinuous (X : RingedSite.{u, v, r}) :
     (AsSmall.equiv : X.C ≌ (lift.{w} X).C).inverse.IsContinuous (lift.{w} X).J X.J :=
   asSmallDown_isContinuous.{max r w} X.J
 
+attribute [local instance] AlgebraicGeometry.RingedSite.lift_asSmallDown_isContinuous
+
 /-- The functor of the equivalence `X.C ≌ X↑.C` is continuous. -/
-instance lift_asSmallUp_isContinuous (X : RingedSite.{u, v, r}) :
+theorem lift_asSmallUp_isContinuous (X : RingedSite.{u, v, r}) :
     (AsSmall.equiv : X.C ≌ (lift.{w} X).C).functor.IsContinuous X.J (lift.{w} X).J :=
   asSmallUp_isContinuous.{max r w} X.J
 
+attribute [local instance] AlgebraicGeometry.RingedSite.lift_asSmallUp_isContinuous
+
 /-- The inverse of the equivalence `X.C ≌ X↑.C` is a dense subsite inclusion. -/
-instance lift_asSmallDown_isDenseSubsite (X : RingedSite.{u, v, r}) :
+theorem lift_asSmallDown_isDenseSubsite (X : RingedSite.{u, v, r}) :
     (AsSmall.equiv : X.C ≌ (lift.{w} X).C).inverse.IsDenseSubsite (lift.{w} X).J X.J :=
   transport_inverse_isDenseSubsite.{max u v w} X AsSmall.equiv
-
-/-- The functor of the equivalence `X.C ≌ X↑.C` is a dense subsite inclusion. -/
-instance lift_asSmallUp_isDenseSubsite (X : RingedSite.{u, v, r}) :
-    (AsSmall.equiv : X.C ≌ (lift.{w} X).C).functor.IsDenseSubsite X.J (lift.{w} X).J :=
-  transport_functor_isDenseSubsite.{max u v w} X AsSmall.equiv
 
 /-- **Sheaves of modules on a ringed site and on its lift agree**, at every module universe:
 the equivalence of `Stacks.UniverseLift.RingTransport.sheafEquivalence` for the ring transport

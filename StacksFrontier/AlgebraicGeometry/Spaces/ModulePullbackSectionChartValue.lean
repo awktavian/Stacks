@@ -90,20 +90,20 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2)
+    (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- Evaluating a composite of morphisms of modules on a section is evaluating the two factors in
 turn.  Stated for arbitrary factors so that nothing has to be unfolded. -/
 public theorem comp_val_app_apply {Z : AlgebraicSpaces B S hS}
-    {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.1 Z.2} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
-    (W : (SmallEtale B S hS Z.1)ᵒᵖ) (w : M₁.val.obj W) :
+    {M₁ M₂ M₃ : Modules.{u, u} B S hS Z.obj Z.property} (a : M₁ ⟶ M₂) (b : M₂ ⟶ M₃)
+    (W : (SmallEtale B S hS Z.obj)ᵒᵖ) (w : M₁.val.obj W) :
     (a ≫ b).val.app W w = b.val.app W (a.val.app W w) :=
   rfl
 
 /-- A component of an isomorphism of modules is injective on sections. -/
 private theorem iso_val_app_injective {Z : AlgebraicSpaces B S hS}
-    {M₁ M₂ : Modules.{u, u} B S hS Z.1 Z.2} (e : M₁ ≅ M₂)
-    (W : (SmallEtale B S hS Z.1)ᵒᵖ) {x y : M₁.val.obj W}
+    {M₁ M₂ : Modules.{u, u} B S hS Z.obj Z.property} (e : M₁ ≅ M₂)
+    (W : (SmallEtale B S hS Z.obj)ᵒᵖ) {x y : M₁.val.obj W}
     (h : e.hom.val.app W x = e.hom.val.app W y) : x = y := by
   have hx : ∀ z : M₁.val.obj W, e.inv.val.app W (e.hom.val.app W z) = z := fun z ↦
     (comp_val_app_apply B S hS e.hom e.inv W z).symm.trans
@@ -113,8 +113,9 @@ private theorem iso_val_app_injective {Z : AlgebraicSpaces B S hS}
 /-! ### The chart section of an inverse image -/
 
 /-- The chart projection commutes with a morphism of modules on `X`, pushed forward to `Y`. -/
-private theorem chartProjection_pushforward_map_apply {A₁ A₂ : Modules.{u, u} B S hS X.1 X.2}
-    (ψ : A₁ ⟶ A₂) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+private theorem chartProjection_pushforward_map_apply
+    {A₁ A₂ : Modules.{u, u} B S hS X.obj X.property}
+    (ψ : A₁ ⟶ A₂) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (t : ((pushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).obj A₁).val.obj
       (op d.V)) :
     (moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app
@@ -132,19 +133,19 @@ private theorem chartProjection_pushforward_map_apply {A₁ A₂ : Modules.{u, u
 étale scheme charts attached to a section `s` of `M` over the chart of `Y`**: the unit of the
 Stacks 03D7 adjunction evaluated at `s`, followed by the chart projection
 `AlgebraicGeometry.Space.moduleChartProjection` of the direct image of Stacks 03LU. -/
-noncomputable def modulePullbackChartSection (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+noncomputable def modulePullbackChartSection (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (s : M.val.obj (op d.V)) : ((modulePullback B S hS f).obj M).val.obj (op d.U) :=
   (moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app
       (moduleSetSheaf B S hS X ((modulePullback B S hS f).obj M))
     (((pullbackAdjPushforwardModules
         (smallEtaleRingedToposModulesHom B S hS f)).unit.app M).val.app (op d.V) s)
 
-variable {M' : Modules.{u, u} B S hS Y.1 Y.2}
+variable {M' : Modules.{u, u} B S hS Y.obj Y.property}
 
 /-- **The chart section is natural in the module.**  This is the naturality of the unit of the
 Stacks 03D7 adjunction followed by the naturality of the chart projection. -/
 theorem modulePullbackChartSection_map (a : M ⟶ M')
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (s : M.val.obj (op d.V)) :
     ((modulePullback B S hS f).map a).val.app (op d.U)
         (modulePullbackChartSection B S hS f M d s)
       = modulePullbackChartSection B S hS f M' d (a.val.app (op d.V) s) := by
@@ -174,7 +175,7 @@ the transpose of that identification, on the unit section — read through the c
 twice: once to move the identification out of the chart projection, and once to evaluate the
 chart projection on a direct image of a morphism out of the terminal sheaf. -/
 theorem modulePullbackUnitIso_hom_val_app_modulePullbackChartSection
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (modulePullbackUnitIso B S hS f).hom.val.app (op d.U)
         (modulePullbackChartSection B S hS f
           (SheafOfModules.unit (structureRingSheaf B S hS Y)) d
@@ -192,7 +193,7 @@ theorem modulePullbackUnitIso_hom_val_app_modulePullbackChartSection
                 (SheafOfModules.unit (structureRingSheaf B S hS X)) (𝟙 _))).hom.app (op d.V)
             ((MorphismOfTopoi.pushforwardTerminalSection
                 (smallEtaleRingedToposModulesHom B S hS f).toToposHom).hom.app (op d.V)
-              (terminalSheafSection (SmallEtale.topology B S hS Y.1) (op d.V))) :=
+              (terminalSheafSection (SmallEtale.topology B S hS Y.obj) (op d.V))) :=
     (congrArg
       (fun mm : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶
           (pushforwardModules (smallEtaleRingedToposModulesHom B S hS f)).obj
@@ -224,7 +225,7 @@ the only value of that identification available: it is built by corepresentabili
 described, and the composite with the inverse isomorphism is the one whose value on the unit
 function can be read off. That inverse is injective on sections, which is what turns the
 statement about the composite into this one. -/
-theorem modulePullbackUnitIso_inv_val_app_one (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+theorem modulePullbackUnitIso_inv_val_app_one (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (modulePullbackUnitIso B S hS f).inv.val.app (op d.U)
         (1 : (structureRingSheaf B S hS X).obj.obj (op d.U))
       = modulePullbackChartSection B S hS f
@@ -253,7 +254,7 @@ So `AlgebraicGeometry.Space.modulePullbackSections` is computed chartwise: it is
 `AlgebraicGeometry.Space.modulePullbackUnitIso_inv_val_app_one`, followed by the naturality of
 the chart section in the module. -/
 theorem modulePullbackSections_val (σ : M.sections)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (modulePullbackSections B S hS f M σ).val (op d.U)
       = modulePullbackChartSection B S hS f M d (σ.val (op d.V)) := by
   refine Eq.trans (comp_val_app_apply B S hS (modulePullbackUnitIso B S hS f).inv
@@ -271,7 +272,7 @@ theorem modulePullbackSections_val (σ : M.sections)
 
 /-! ### A morphism out of an inverse image, on an inverse image of a global section -/
 
-variable (N : Modules.{u, u} B S hS X.1 X.2)
+variable (N : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The chart value of a morphism out of an inverse image of modules, on an inverse image of a
 global section**: the chart section of the value of the global section over the chart of `Y`,
@@ -281,7 +282,7 @@ This is the shape in which the maps `Γ(Xᵢ, ℱᵢ) → Γ(Xⱼ, ℱⱼ)` of S
 inverse image of a global section followed by a comparison of iterated inverse images — so it is
 the shape in which their chart values are computed. -/
 noncomputable def chartPullbackSectionMap (ψ : (modulePullback B S hS f).obj M ⟶ N)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (y : M.val.obj (op d.V)) : N.val.obj (op d.U) :=
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (y : M.val.obj (op d.V)) : N.val.obj (op d.U) :=
   ψ.val.app (op d.U) (modulePullbackChartSection B S hS f M d y)
 
 /-- **The inverse image of a global section, pushed through a morphism out of the inverse image
@@ -290,7 +291,7 @@ and evaluated over a chart.**  This is
 composed on, which is how the maps of Stacks 07SI between the groups of global sections are
 built. -/
 theorem sectionsMap_modulePullbackSections_val (ψ : (modulePullback B S hS f).obj M ⟶ N)
-    (σ : M.sections) (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (σ : M.sections) (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (SheafOfModules.sectionsMap ψ (modulePullbackSections B S hS f M σ)).val (op d.U)
       = chartPullbackSectionMap B S hS f M N ψ d (σ.val (op d.V)) :=
   (PresheafOfModules.sectionsMap_coe ψ.val

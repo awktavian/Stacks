@@ -92,27 +92,27 @@ theorem range_idealSheafι_val_app (V : X.Opens) :
 `Stacks.ClosedImmersion.idealSheaf f.toLRSHom.toShHom` is exactly the ideal
 `AlgebraicGeometry.Scheme.Hom.ker f` assigns to `U`. -/
 theorem range_idealSheafι_val_app_eq_ker_ideal [QuasiCompact f] (U : X.affineOpens) :
-    LinearMap.range ((idealSheafι f.toLRSHom.toShHom).val.app (op U.1)).hom = f.ker.ideal U :=
-  (range_idealSheafι_val_app f U.1).trans (f.ker_apply U).symm
+    LinearMap.range ((idealSheafι f.toLRSHom.toShHom).val.app (op U.val)).hom = f.ker.ideal U :=
+  (range_idealSheafι_val_app f U.val).trans (f.ker_apply U).symm
 
 /-- Membership form of `Stacks.ClosedImmersion.range_idealSheafι_val_app_eq_ker_ideal`: a section
 of `𝒪_X` over an affine open lies in the ideal of `AlgebraicGeometry.Scheme.Hom.ker f` there
 exactly when it is the image of a section of the ideal sheaf. -/
 theorem mem_ker_ideal_iff_exists_idealSheaf_section [QuasiCompact f] (U : X.affineOpens)
-    (s : Γ(X, U.1)) :
+    (s : Γ(X, U.val)) :
     s ∈ f.ker.ideal U ↔
-      ∃ y : (idealSheaf f.toLRSHom.toShHom).val.obj (op U.1),
-        (idealSheafι f.toLRSHom.toShHom).val.app (op U.1) y = s :=
+      ∃ y : (idealSheaf f.toLRSHom.toShHom).val.obj (op U.val),
+        (idealSheafι f.toLRSHom.toShHom).val.app (op U.val) y = s :=
   SetLike.ext_iff.1 (range_idealSheafι_val_app_eq_ker_ideal f U).symm s
 
 /-- For a quasi-compact `f` and an affine open `U`, the inclusion of the ideal sheaf into `𝒪_X`
 is a bijection from the sections of `Stacks.ClosedImmersion.idealSheaf f.toLRSHom.toShHom` over
 `U` onto the ideal `f.ker.ideal U`. -/
 theorem bijOn_idealSheafι_val_app [QuasiCompact f] (U : X.affineOpens) :
-    Set.BijOn ((idealSheafι f.toLRSHom.toShHom).val.app (op U.1)) Set.univ
-      (f.ker.ideal U : Set Γ(X, U.1)) :=
+    Set.BijOn ((idealSheafι f.toLRSHom.toShHom).val.app (op U.val)) Set.univ
+      (f.ker.ideal U : Set Γ(X, U.val)) :=
   ⟨fun y _ ↦ (mem_ker_ideal_iff_exists_idealSheaf_section f U _).2 ⟨y, rfl⟩,
-    (injective_idealSheafι_val_app f.toLRSHom.toShHom U.1).injOn,
+    (injective_idealSheafι_val_app f.toLRSHom.toShHom U.val).injOn,
     fun s hs ↦ ((mem_ker_ideal_iff_exists_idealSheaf_section f U s).1 hs).imp
       fun _ hy ↦ ⟨Set.mem_univ _, hy⟩⟩
 
@@ -121,15 +121,15 @@ bigger one.** For a quasi-compact `f` and affine opens `U ≤ V`, every section 
 `Stacks.ClosedImmersion.idealSheaf f.toLRSHom.toShHom` over `U` is a `Γ(X, U)`-combination of
 restrictions of sections over `V`. -/
 theorem range_idealSheafι_val_app_eq_map_of_le [QuasiCompact f] {U V : X.affineOpens} (h : U ≤ V) :
-    LinearMap.range ((idealSheafι f.toLRSHom.toShHom).val.app (op U.1)).hom =
+    LinearMap.range ((idealSheafι f.toLRSHom.toShHom).val.app (op U.val)).hom =
       Ideal.map (X.presheaf.map (homOfLE h).op).hom (f.ker.ideal V) :=
   (range_idealSheafι_val_app_eq_ker_ideal f U).trans (f.ker.map_ideal h).symm
 
 /-- Without quasi-compactness, the ideal `AlgebraicGeometry.Scheme.Hom.ker f` assigns to an
 affine open `U` is contained in the image of the sections of the ideal sheaf over `U`. -/
 theorem ker_ideal_le_range_idealSheafι_val_app (U : X.affineOpens) :
-    f.ker.ideal U ≤ LinearMap.range ((idealSheafι f.toLRSHom.toShHom).val.app (op U.1)).hom :=
-  (range_idealSheafι_val_app f U.1).ge.trans' (f.ideal_ker_le U)
+    f.ker.ideal U ≤ LinearMap.range ((idealSheafι f.toLRSHom.toShHom).val.app (op U.val)).hom :=
+  (range_idealSheafι_val_app f U.val).ge.trans' (f.ideal_ker_le U)
 
 /-! ### The ideal sheaf of a closed subscheme -/
 
@@ -137,7 +137,7 @@ theorem ker_ideal_le_range_idealSheafι_val_app (U : X.affineOpens) :
 `I : X.IdealSheafData` and an affine open `U ⊆ X`, the sections over `U` of the ringed-space ideal
 sheaf of `AlgebraicGeometry.Scheme.IdealSheafData.subschemeι` land in `Γ(X, U)` as `I.ideal U`. -/
 theorem range_idealSheafι_val_app_subschemeι (I : X.IdealSheafData) (U : X.affineOpens) :
-    LinearMap.range ((idealSheafι I.subschemeι.toLRSHom.toShHom).val.app (op U.1)).hom =
+    LinearMap.range ((idealSheafι I.subschemeι.toLRSHom.toShHom).val.app (op U.val)).hom =
       I.ideal U :=
   (range_idealSheafι_val_app_eq_ker_ideal I.subschemeι U).trans
     (congrArg (fun J : X.IdealSheafData ↦ J.ideal U) I.ker_subschemeι)
@@ -147,7 +147,7 @@ of the ringed-space ideal sheaf of `(I ^ n).subschemeι` land in `Γ(X, U)` as t
 the ideal `I.ideal U`. -/
 theorem range_idealSheafι_val_app_subschemeι_pow (I : X.IdealSheafData) (n : ℕ)
     (U : X.affineOpens) :
-    LinearMap.range ((idealSheafι (I ^ n).subschemeι.toLRSHom.toShHom).val.app (op U.1)).hom =
+    LinearMap.range ((idealSheafι (I ^ n).subschemeι.toLRSHom.toShHom).val.app (op U.val)).hom =
       I.ideal U ^ n :=
   (range_idealSheafι_val_app_subschemeι (I ^ n) U).trans
     (congrFun (Scheme.IdealSheafData.ideal_pow (I := I) n) U)

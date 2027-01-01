@@ -118,20 +118,20 @@ such that `f ^ n = 1`. -/
 def rootsOfUnitySections (n : ℕ) : Scheme.{u}ᵒᵖ ⥤ Type u where
   obj T := { f : (Scheme.Γ.obj T)ˣ // f ^ n = 1 }
   map {X Y} g := ↾fun (f : { f : (Scheme.Γ.obj X)ˣ // f ^ n = 1 }) =>
-    ⟨Units.map (Scheme.Γ.map g).hom.toMonoidHom f.1, by
+    ⟨Units.map (Scheme.Γ.map g).hom.toMonoidHom f.val, by
       rw [← map_pow, f.property, map_one]⟩
   map_id T := by
     apply ConcreteCategory.hom_ext
     intro f
     apply Subtype.ext
-    exact congrArg (fun k => k f.1)
+    exact congrArg (fun k => k f.val)
       ((Scheme.Γ ⋙ forget₂ CommRingCat CommMonCat ⋙ CommMonCat.units ⋙
         forget CommGrpCat).map_id T)
   map_comp g h := by
     apply ConcreteCategory.hom_ext
     intro f
     apply Subtype.ext
-    exact congrArg (fun k => k f.1)
+    exact congrArg (fun k => k f.val)
       ((Scheme.Γ ⋙ forget₂ CommRingCat CommMonCat ⋙ CommMonCat.units ⋙
         forget CommGrpCat).map_comp g h)
 
@@ -139,11 +139,11 @@ def rootsOfUnitySections (n : ℕ) : Scheme.{u}ᵒᵖ ⥤ Type u where
 noncomputable def rootsRingHom {A : Type u} [CommRing A] (n : ℕ)
     (f : { f : Aˣ // f ^ n = 1 }) : rootsOfUnityCoordinateRing.{u} n →+* A :=
   Ideal.Quotient.lift _
-    (Polynomial.eval₂RingHom ((Int.castRingHom A).comp ULift.ringEquiv.toRingHom) f.1) <| by
+    (Polynomial.eval₂RingHom ((Int.castRingHom A).comp ULift.ringEquiv.toRingHom) f.val) <| by
       intro p hp
       rw [Ideal.mem_span_singleton] at hp
       obtain ⟨q, rfl⟩ := hp
-      have hf' : (f.1 : A) ^ n = 1 := congrArg Units.val f.2
+      have hf' : (f.val : A) ^ n = 1 := congrArg Units.val f.property
       simp [hf']
 
 /-- A ring homomorphism between the carriers of two bundled commutative rings, as a morphism of
@@ -218,11 +218,11 @@ noncomputable def rootsEquiv (n : ℕ) (hn : 0 < n) (X : Scheme.{u}) :
     simp only [Equiv.symm_apply_apply]
     change (bundledRingHom (R := CommRingCat.of (rootsOfUnityCoordinateRing.{u} n))
       (S := Scheme.Γ.obj (Opposite.op X)) (rootsRingHom n f)).hom
-      (Ideal.Quotient.mk _ Polynomial.X) = f.1
+      (Ideal.Quotient.mk _ Polynomial.X) = f.val
     rw [bundledRingHom_apply, rootsRingHom, Ideal.Quotient.lift_mk]
     simpa only [Polynomial.coe_eval₂RingHom] using
       (Polynomial.eval₂_X
-        ((Int.castRingHom (Scheme.Γ.obj (Opposite.op X))).comp ULift.ringEquiv.toRingHom) f.1)
+        ((Int.castRingHom (Scheme.Γ.obj (Opposite.op X))).comp ULift.ringEquiv.toRingHom) f.val)
 
 /-- **Stacks Project, Tag 040M.** The functor of units in global sections whose `n`-th power is
 one is represented by `Spec (ℤ[X] / (Xⁿ - 1))`. -/
@@ -337,7 +337,7 @@ noncomputable def rootsOfUnityGroupFunctor (n : ℕ) :
       { toFun := (rootsOfUnitySections n).map f.unop.left.op
         map_one' := Subtype.ext (map_one (Units.map (Scheme.Γ.map f.unop.left.op).hom.toMonoidHom))
         map_mul' a b := Subtype.ext
-          (map_mul (Units.map (Scheme.Γ.map f.unop.left.op).hom.toMonoidHom) a.1 b.1) }
+          (map_mul (Units.map (Scheme.Γ.map f.unop.left.op).hom.toMonoidHom) a.val b.val) }
   map_id T := by
     apply GrpCat.ext
     intro x
@@ -375,7 +375,7 @@ private noncomputable def rootsTensorIncludeRight (n : ℕ) :
 
 private theorem rootsEquiv_val (n : ℕ) (hn : 0 < n) {X : Scheme.{u}}
     (g : X ⟶ rootsOfUnity n) :
-    (↑(rootsEquiv n hn X g).1 : Scheme.Γ.obj (Opposite.op X)) =
+    (↑(rootsEquiv n hn X g).val : Scheme.Γ.obj (Opposite.op X)) =
       ((Scheme.ΓSpecIso (.of (rootsOfUnityCoordinateRing.{u} n))).inv ≫ g.appTop)
         (Ideal.Quotient.mk _ Polynomial.X) := rfl
 
@@ -388,7 +388,7 @@ private theorem rootsEquiv_comp (n : ℕ) (hn : 0 < n) {X Y : Scheme.{u}}
 
 private theorem rootsEquiv_specMap_val (n : ℕ) (hn : 0 < n) {B : CommRingCat.{u}}
     (f : CommRingCat.of (rootsOfUnityCoordinateRing.{u} n) ⟶ B) :
-    (↑(rootsEquiv n hn (Spec B) (Spec.map f)).1 : Scheme.Γ.obj (Opposite.op (Spec B))) =
+    (↑(rootsEquiv n hn (Spec B) (Spec.map f)).val : Scheme.Γ.obj (Opposite.op (Spec B))) =
       (Scheme.ΓSpecIso B).inv (f (Ideal.Quotient.mk _ Polynomial.X)) := by
   rw [rootsEquiv_val]
   exact (congrArg (fun h : CommRingCat.of (rootsOfUnityCoordinateRing.{u} n) ⟶
@@ -405,11 +405,11 @@ private theorem rootsEquiv_specMap_mul (n : ℕ) (hn : 0 < n) :
   apply Subtype.ext
   apply Units.ext
   change (rootsEquiv n hn (Spec (rootsTensorProductCat n))
-      (Spec.map (rootsTensorIncludeLeft n))).1.1 *
+      (Spec.map (rootsTensorIncludeLeft n))).val.val *
     (rootsEquiv n hn (Spec (rootsTensorProductCat n))
-      (Spec.map (rootsTensorIncludeRight n))).1.1 =
+      (Spec.map (rootsTensorIncludeRight n))).val.val =
     (rootsEquiv n hn (Spec (rootsTensorProductCat n))
-      (Spec.map (CommRingCat.ofHom (rootsOfUnityMultiplicationRingHom n)))).1.1
+      (Spec.map (CommRingCat.ofHom (rootsOfUnityMultiplicationRingHom n)))).val.val
   rw [rootsEquiv_specMap_val, rootsEquiv_specMap_val, rootsEquiv_specMap_val]
   let x : rootsOfUnityCoordinateRing.{u} n := Ideal.Quotient.mk
     (Ideal.span ({Polynomial.X ^ n - 1} : Set (Polynomial (ULift.{u} ℤ)))) Polynomial.X
@@ -525,9 +525,9 @@ theorem rootsOfUnityGrpObj_mul (n : ℕ) (hn : 0 < n) :
       apply Subtype.ext
       apply Units.ext
       change (Scheme.Γ.map e.symm.hom.op).hom
-          ((a.1 : Scheme.Γ.obj (Opposite.op P)) * (b.1 : Scheme.Γ.obj (Opposite.op P))) =
-        (Scheme.Γ.map e.symm.hom.op).hom (a.1 : Scheme.Γ.obj (Opposite.op P)) *
-          (Scheme.Γ.map e.symm.hom.op).hom (b.1 : Scheme.Γ.obj (Opposite.op P))
+          ((a.val : Scheme.Γ.obj (Opposite.op P)) * (b.val : Scheme.Γ.obj (Opposite.op P))) =
+        (Scheme.Γ.map e.symm.hom.op).hom (a.val : Scheme.Γ.obj (Opposite.op P)) *
+          (Scheme.Γ.map e.symm.hom.op).hom (b.val : Scheme.Γ.obj (Opposite.op P))
       exact map_mul _ _ _
     have hfsti : e.symm.hom ≫ pullback.fst _ _ = Spec.map iL := by
       rw [← hfst, Iso.symm_hom, Iso.inv_hom_id_assoc]
@@ -587,7 +587,7 @@ noncomputable def rootsOfUnityBaseChangeUniversalRoot (n : ℕ) (hn : 0 < n) (S 
     Limits.pullback.fst (rootsOfUnity n ↘ Spec (.of (ULift.{u} ℤ)))
       (specULiftZIsTerminal.from S)
   refine ⟨Units.map (Scheme.Γ.map projection.op).hom.toMonoidHom
-        (rootsOfUnityUniversalRoot n hn).1, ?_⟩
+        (rootsOfUnityUniversalRoot n hn).val, ?_⟩
   rw [← map_pow, (rootsOfUnityUniversalRoot n hn).property, map_one]
 
 private noncomputable def ringHomOfRoot (n : ℕ) {A : Type u} [CommRing A] (x : Aˣ)
@@ -622,9 +622,9 @@ private theorem coordinate_represents (n : ℕ) (hn : 0 < n) :
     apply CommRingCat.hom_ext
     apply ringHomOfRoot_unique n
     exact congrArg (fun a : {z : (Scheme.Γ.obj (Opposite.op T))ˣ // z ^ n = 1} =>
-      (a.1 : Scheme.Γ.obj (Opposite.op T))) h
+      (a.val : Scheme.Γ.obj (Opposite.op T))) h
   · intro x
-    let φ := ringHomOfRoot n x.1 x.2
+    let φ := ringHomOfRoot n x.val x.property
     let f : T ⟶ rootsOfUnity n :=
       (ΓSpec.adjunction.homEquiv T (.op (.of _))) (CommRingCat.ofHom φ).op
     refine ⟨f, ?_⟩
@@ -632,7 +632,7 @@ private theorem coordinate_represents (n : ℕ) (hn : 0 < n) :
     apply Units.ext
     change f.appTop ((Scheme.ΓSpecIso
       (.of (rootsOfUnityCoordinateRing.{u} n))).inv
-      (Ideal.Quotient.mk _ Polynomial.X)) = x.1.val
+      (Ideal.Quotient.mk _ Polynomial.X)) = x.val.val
     have hφ := ΓSpecIso_inv_ΓSpec_adjunction_homEquiv (X := T)
       (B := .of (rootsOfUnityCoordinateRing.{u} n)) (CommRingCat.ofHom φ)
     have hv := congrArg
@@ -641,7 +641,7 @@ private theorem coordinate_represents (n : ℕ) (hn : 0 < n) :
     change f.appTop ((Scheme.ΓSpecIso
       (.of (rootsOfUnityCoordinateRing.{u} n))).inv (Ideal.Quotient.mk _ Polynomial.X)) =
       φ (Ideal.Quotient.mk _ Polynomial.X) at hv
-    exact hv.trans (ringHomOfRoot_X n x.1 x.2)
+    exact hv.trans (ringHomOfRoot_X n x.val x.property)
 
 /-- **Stacks Project, Tag 040M.** For every scheme `S`, the base change to `S` of the scheme of
 `n`-th roots of unity represents, naturally in an `S`-scheme `T`, the units in `Γ(T, 𝒪_T)` whose

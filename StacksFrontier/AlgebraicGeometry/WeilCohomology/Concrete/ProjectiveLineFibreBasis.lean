@@ -109,7 +109,7 @@ theorem rationalEquivalences_projectiveLine_one :
 /-- The coefficient at the generic point, `A₁(P¹_k) → ℤ`. -/
 def projectiveLineGenericCoeff : chowGroup (fieldChowSituation k) σ 1 →+ ℤ :=
   QuotientAddGroup.lift _
-    { toFun := fun c ↦ c.1 (genericPoint ℙ)
+    { toFun := fun c ↦ c.val (genericPoint ℙ)
       map_zero' := rfl
       map_add' := fun _ _ ↦ rfl }
     (fun c hc ↦ by
@@ -121,7 +121,7 @@ def projectiveLineGenericCoeff : chowGroup (fieldChowSituation k) σ 1 →+ ℤ 
 at the generic point. -/
 @[simp]
 theorem projectiveLineGenericCoeff_mk (c : CycleGroup (fieldChowSituation k) σ 1) :
-    projectiveLineGenericCoeff k (QuotientAddGroup.mk c) = c.1 (genericPoint ℙ) :=
+    projectiveLineGenericCoeff k (QuotientAddGroup.mk c) = c.val (genericPoint ℙ) :=
   rfl
 
 end Line
@@ -177,7 +177,7 @@ private theorem cycle_imageι_eq (j : ℙ ⟶ pullback σ σ) [IsClosedImmersion
 structure morphisms, is the prime cycle of the image of the generic point. -/
 theorem cycle_eq_single_of_isClosedImmersion (j : ℙ ⟶ pullback σ σ)
     [IsClosedImmersion j] (hj : j ≫ σ₂ = σ) :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂ j 1).1 =
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂ j 1).val =
       @Function.locallyFinsuppWithin.single _ _ ℤ (Classical.decEq _) _
         (j.base (genericPoint ℙ)) 1 :=
   cycleAssociatedToClosedSubscheme_eq_single (fieldChowSituation k) σ₂ _ 1
@@ -284,14 +284,14 @@ theorem relativeDimension_fibrePointGenericPoint :
 
 /-- The cycle `[x × P¹]` is the prime cycle of the generic point of the fibre. -/
 theorem cycle_pointFibreEmbedding :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂ (pointFibreEmbedding x hx) 1).1 =
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂ (pointFibreEmbedding x hx) 1).val =
       @Function.locallyFinsuppWithin.single _ _ ℤ (Classical.decEq _) _
         (pointFibreGenericPoint x hx) 1 :=
   cycle_eq_single_of_isClosedImmersion _ (pointFibreEmbedding_comp x hx)
 
 /-- The cycle `[P¹ × x]` is the prime cycle of the generic point of the fibre. -/
 theorem cycle_fibrePointEmbedding :
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂ (fibrePointEmbedding x hx) 1).1 =
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂ (fibrePointEmbedding x hx) 1).val =
       @Function.locallyFinsuppWithin.single _ _ ℤ (Classical.decEq _) _
         (fibrePointGenericPoint x hx) 1 :=
   cycle_eq_single_of_isClosedImmersion _ (fibrePointEmbedding_comp x hx)
@@ -419,9 +419,9 @@ theorem subsingleton_chowGroup_fieldChowSituation_of_neg (k : Type u) [Field k] 
     Subsingleton (chowGroup (fieldChowSituation k) p n) := by
   have h0 : ∀ a : CycleGroup (fieldChowSituation k) p n, a = 0 := fun a ↦ by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-    change a.1 x = 0
+    change a.val x = 0
     by_contra hx
-    have h1 := (mem_cyclesOfDimension_iff_forall_point _ p n a.1).1 a.2 x hx
+    have h1 := (mem_cyclesOfDimension_iff_forall_point _ p n a.val).1 a.property x hx
     have h2 := relativeDimension_fieldChowSituation_nonneg k p x
     lia
   refine ⟨fun a b ↦ ?_⟩
@@ -590,7 +590,7 @@ theorem exists_eq_zsmul_add_zsmul_infinity (q : chowGroup (fieldChowSituation k)
   obtain ⟨γ, hγ⟩ := exists_rationallyEquivalent_properPushforward_of_cycleGroupRestrict
     (fieldChowSituation k) σ₂ (i ≫ σ₂) i rfl (affinePlaneOpen k) hrange 1 α 0 hV
   set β := properPushforward (fieldChowSituation k) (i ≫ σ₂) σ₂ i rfl 1 γ with hβdef
-  have hβV : ∀ z, z ∈ affinePlaneOpen k → β.1 z = 0 := by
+  have hβV : ∀ z, z ∈ affinePlaneOpen k → β.val z = 0 := by
     intro z hz
     rw [hβdef, properPushforward_apply]
     have hempty : i.base ⁻¹' {z} = ∅ := by
@@ -601,18 +601,18 @@ theorem exists_eq_zsmul_add_zsmul_infinity (q : chowGroup (fieldChowSituation k)
       rw [hrange, Scheme.Opens.range_ι] at hzi
       exact hzi hz
     rw [hempty, finsum_mem_empty]
-  have hβ : β = β.1 (pointFibreGenericPoint _ hx) •
+  have hβ : β = β.val (pointFibreGenericPoint _ hx) •
         cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂ (pointFibreEmbedding _ hx) 1 +
-      β.1 (fibrePointGenericPoint _ hx) •
+      β.val (fibrePointGenericPoint _ hx) •
         cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂
           (fibrePointEmbedding _ hx) 1 := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
-    change β.1 z = β.1 (pointFibreGenericPoint _ hx) *
+    change β.val z = β.val (pointFibreGenericPoint _ hx) *
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂
-          (pointFibreEmbedding _ hx) 1).1 z +
-      β.1 (fibrePointGenericPoint _ hx) *
+          (pointFibreEmbedding _ hx) 1).val z +
+      β.val (fibrePointGenericPoint _ hx) *
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) σ₂
-          (fibrePointEmbedding _ hx) 1).1 z
+          (fibrePointEmbedding _ hx) 1).val z
     rw [cycle_pointFibreEmbedding _ hx, cycle_fibrePointEmbedding _ hx]
     have hne := pointFibreGenericPoint_ne _ hx
     by_cases h0 : z = pointFibreGenericPoint _ hx
@@ -623,11 +623,12 @@ theorem exists_eq_zsmul_add_zsmul_infinity (q : chowGroup (fieldChowSituation k)
       simp [Function.locallyFinsuppWithin.single_apply, Ne.symm hne]
     simp only [Function.locallyFinsuppWithin.single_apply, h0, h2, ite_false, mul_zero, add_zero]
     by_contra hβz
-    have hd := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) σ₂ 1 β.1).1 β.2 z hβz
+    have hd := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) σ₂ 1
+        β.val).1 β.property z hβz
     rcases mem_range_infinity_of_notMem_affinePlaneOpen k (fun hz ↦ hβz (hβV z hz)) with h | h
     · exact h0 (eq_pointFibreGenericPoint _ hx (by rwa [range_pointFibreEmbedding]) hd)
     · exact h2 (eq_fibrePointGenericPoint _ hx (by rwa [range_fibrePointEmbedding]) hd)
-  refine ⟨β.1 (pointFibreGenericPoint _ hx), β.1 (fibrePointGenericPoint _ hx), ?_⟩
+  refine ⟨β.val (pointFibreGenericPoint _ hx), β.val (fibrePointGenericPoint _ hx), ?_⟩
   rw [← QuotientAddGroup.mk_zsmul, ← QuotientAddGroup.mk_zsmul, ← QuotientAddGroup.mk_add, ← hβ,
     QuotientAddGroup.eq_iff_sub_mem]
   simpa only [zero_add] using hγ

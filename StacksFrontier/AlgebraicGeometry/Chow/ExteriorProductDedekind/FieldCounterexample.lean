@@ -58,7 +58,7 @@ theorem subsingleton_chowGroup_one_fieldChowSituation :
     intro α
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
     by_contra hx
-    have h := (mem_cyclesOfDimension_iff_forall_point _ _ _ α.1).1 α.2 x hx
+    have h := (mem_cyclesOfDimension_iff_forall_point _ _ _ α.val).1 α.property x hx
     rw [relativeDimension_id, fieldChowSituation_dimensionFunction] at h
     exact absurd h (by decide)
   refine ⟨fun a b ↦ ?_⟩

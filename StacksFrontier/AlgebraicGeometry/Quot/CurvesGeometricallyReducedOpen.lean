@@ -253,9 +253,9 @@ library's proof this is `AlgebraicGeometry.factors_curvesGeomred_iff`). The clas
 a family of curves `X ⟶ S` factors through `Curves^{geomred}` exactly when the fibres of
 `X ⟶ S` are geometrically reduced (Stacks 0E08). -/
 theorem factors_curvesGeometricallyReduced_iff (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         (IsGeometricallyReducedFamily B hZ).FullSubcategory,
         z ⋙ (IsGeometricallyReducedFamily B hZ).ι = y) ↔
       IsGeometricallyReducedFamily B hZ (y.obj (Over.mk (𝟙 U.left))) :=
@@ -279,11 +279,11 @@ theorem factors_curvesGeometricallyReduced_over_field_iff
     (k : Type u) [Field k]
     (hk : (BigFppfOver.toScheme B integerBase hZ).obj W = Spec (.of k))
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅
       curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         (IsGeometricallyReducedFamily B hZ).FullSubcategory,
         z ⋙ (IsGeometricallyReducedFamily B hZ).ι = y) ↔
       IsGeometricallyReducedOver ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hk) := by
@@ -349,9 +349,9 @@ through `Curves^{geomred}` exactly when the fibres of `X ⟶ S` are geometricall
 @[stacks 0E0G "part (1): the classifying morphism of a family of curves factors through \
 Curves^{geomred} iff the fibres of the family are geometrically reduced"]
 theorem factors_curvesGeomred_iff (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         (IsGeometricallyReducedFamily B hZ).FullSubcategory,
         z ⋙ (IsGeometricallyReducedFamily B hZ).ι = y) ↔
       IsGeometricallyReducedFamily B hZ (y.obj (Over.mk (𝟙 U.left))) :=
@@ -368,10 +368,10 @@ theorem factors_curvesGeomred_over_field_iff
     (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
     (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
     (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom)
     (e : y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) :
-    (∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+    (∃ z : BigFppfOver B U.left.obj U.left.property ⥤
         (IsGeometricallyReducedFamily B hZ).FullSubcategory,
         z ⋙ (IsGeometricallyReducedFamily B hZ).ι = y) ↔
       IsGeometricallyReducedOver X.hom := by
@@ -393,19 +393,19 @@ theorem curvesGeomred_isOpenSubstack_and_factors_iff :
       Stack.IsOpenImmersion B integerBase hZ
         (curvesSubstackInclusion B hZ _ (isOpenCurvesLocus_curvesGeomred B hZ).prop_of_hom)) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           (IsGeometricallyReducedFamily B hZ).FullSubcategory,
           z ⋙ (IsGeometricallyReducedFamily B hZ).ι = y) ↔
         IsGeometricallyReducedFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
     (∀ (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
       (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           (IsGeometricallyReducedFamily B hZ).FullSubcategory,
           z ⋙ (IsGeometricallyReducedFamily B hZ).ι = y) ↔
         IsGeometricallyReducedOver X.hom)) :=

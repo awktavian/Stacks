@@ -59,7 +59,7 @@ variable (s : RelativeProjSituation.{u, u})
 morphism `Proj_{T'}((f ∘ τ)^*𝒜) ⟶ Proj_T(f^*𝒜)` is the identification of the two restrictions
 by the restriction datum of Stacks 084A followed by the base-change morphism of Tag 01O3. -/
 theorem toScheme_map_projComparison {T T' : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1) (τ : T' ⟶ T) :
+    (f : yoneda.obj T ⟶ s.space.obj) (τ : T' ⟶ T) :
     (BigFppfOver.toScheme s.site s.base s.containsBase).map
         (s.quadrupleRestriction.projComparison s.shrink.contains_relativeProj_pointAlgebra f τ) =
       (s.quadrupleRestriction.restrictProjIso f τ).hom ≫
@@ -72,7 +72,7 @@ comparison morphism of Stacks 084B (3), `Z_{T'} ⊆ Proj_{T'}((f ∘ τ)^*𝒜)`
 `Z_T ⊆ Proj_T(f^*𝒜)`: both are base changes of `i`, and the comparison exhibits the fibre over
 `f ∘ τ` as a base change of the fibre over `f`. -/
 theorem exists_isPullback_fibreClosedImmersion {T T' : BigFppfOver s.site s.base s.containsBase}
-    (f : yoneda.obj T ⟶ s.space.1) (τ : T' ⟶ T) :
+    (f : yoneda.obj T ⟶ s.space.obj) (τ : T' ⟶ T) :
     ∃ z : (BigFppfOver.toScheme s.site s.base s.containsBase).obj
         (s.fibreClosedSubspace hi T' (yoneda.map τ ≫ f)) ⟶
         (BigFppfOver.toScheme s.site s.base s.containsBase).obj (s.fibreClosedSubspace hi T f),
@@ -106,7 +106,7 @@ theorem exists_isPullback_fibreClosedImmersion {T T' : BigFppfOver s.site s.base
   exact ⟨_, hsite.map (BigFppfOver.toScheme s.site s.base s.containsBase)⟩
 
 attribute [local instance] pointTopology in
-variable {T : BigFppfOver s.site s.base s.containsBase} {f : yoneda.obj T ⟶ s.space.1} in
+variable {T : BigFppfOver s.site s.base s.containsBase} {f : yoneda.obj T ⟶ s.space.obj} in
 include hi in
 /-- **The chart case of Stacks 0803 from the hypotheses of Stacks 085N, with the cutting
 property.**  As `exists_chart_finiteType_presentation_supp`, for an affine étale chart `f` of `X`
@@ -124,7 +124,7 @@ theorem exists_chart_finiteType_cutsOut_supp
     (hsurj : Function.Surjective (pointsMap s.site s.base s.containsBase (yoneda.obj T) f))
     [QuasiCompact (relativeProj (s.shrink.pointAlgebra T f)).toBase]
     (hfp : IsFinitePresentation s.site s.base s.containsBase i)
-    {U : Set (points s.site s.base s.containsBase s.space.1)}
+    {U : Set (points s.site s.base s.containsBase s.space.obj)}
     (hZU : Disjoint U (Set.range fun z ↦
       pointsMap s.site s.base s.containsBase s.relativeProjFunctor s.relativeProjπ
         (pointsMap s.site s.base s.containsBase Z i z)))

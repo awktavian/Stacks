@@ -49,14 +49,14 @@ public lemma quasiSeparatedSpace_of_sup {Y : Scheme.{u}} {A B : Y.Opens} (hAB : 
     rw [he]
     exact h2
   refine QuasiSeparatedSpace.of_isTopologicalBasis
-    (b := fun U : {U : Y.Opens // IsAffineOpen U ∧ (U ≤ A ∨ U ≤ B)} => (U.1 : Set Y)) ?_ ?_
+    (b := fun U : {U : Y.Opens // IsAffineOpen U ∧ (U ≤ A ∨ U ≤ B)} => (U.val : Set Y)) ?_ ?_
   · refine isTopologicalBasis_of_isOpen_of_nhds ?_ ?_
     · rintro u ⟨U, rfl⟩
-      exact U.1.isOpen
+      exact U.val.isOpen
     · intro x u hxu hu
       have aux : ∀ C : Y.Opens, (C ≤ A ∨ C ≤ B) → x ∈ C → 
           ∃ V : {U : Y.Opens // IsAffineOpen U ∧ (U ≤ A ∨ U ≤ B)},
-            x ∈ (V.1 : Set Y) ∧ (V.1 : Set Y) ⊆ u := by
+            x ∈ (V.val : Set Y) ∧ (V.val : Set Y) ⊆ u := by
         intro C hC hx
         obtain ⟨V, hV, hxV, hVle⟩ := Opens.isBasis_iff_nbhd.mp Y.isBasis_affineOpens
           (U := ⟨u, hu⟩ ⊓ C) (x := x) (show x ∈ (⟨u, hu⟩ ⊓ C : Y.Opens) from ⟨hxu, hx⟩)
@@ -66,12 +66,12 @@ public lemma quasiSeparatedSpace_of_sup {Y : Scheme.{u}} {A B : Y.Opens} (hAB : 
       obtain ⟨V, hxV, hVu⟩ := (hcover x).elim (aux A (Or.inl le_rfl)) (aux B (Or.inr le_rfl))
       exact ⟨_, ⟨V, rfl⟩, hxV, hVu⟩
   · intro U V
-    obtain ⟨hUaff, hU⟩ := U.2
-    obtain ⟨hVaff, hV⟩ := V.2
-    have hUo : IsOpen (U.1 : Set Y) := U.1.isOpen
-    have hVo : IsOpen (V.1 : Set Y) := V.1.isOpen
-    have hUc : IsCompact (U.1 : Set Y) := hUaff.isCompact
-    have hVc : IsCompact (V.1 : Set Y) := hVaff.isCompact
+    obtain ⟨hUaff, hU⟩ := U.property
+    obtain ⟨hVaff, hV⟩ := V.property
+    have hUo : IsOpen (U.val : Set Y) := U.val.isOpen
+    have hVo : IsOpen (V.val : Set Y) := V.val.isOpen
+    have hUc : IsCompact (U.val : Set Y) := hUaff.isCompact
+    have hVc : IsCompact (V.val : Set Y) := hVaff.isCompact
     replace hU := hU.imp SetLike.coe_subset_coe.2 SetLike.coe_subset_coe.2
     replace hV := hV.imp SetLike.coe_subset_coe.2 SetLike.coe_subset_coe.2
     rcases hU with hU | hU <;> rcases hV with hV | hV

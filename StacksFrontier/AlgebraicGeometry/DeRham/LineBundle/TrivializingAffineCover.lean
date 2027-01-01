@@ -80,8 +80,8 @@ trivial, and the affine opens form a basis of the topology, so an affine open ne
 the point can be chosen inside a member of a trivializing cover. -/
 @[ega "IV 21.13.16" "partial"]
 theorem Situation.exists_trivializing_affineOpen (x : D.X) :
-    ∃ U : D.X.affineOpens, x ∈ U.1 ∧
-      Nonempty (D.L.over U.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.1)) := by
+    ∃ U : D.X.affineOpens, x ∈ U.val ∧
+      Nonempty (D.L.over U.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.val)) := by
   obtain ⟨I, V, hV, e⟩ :=
     Stacks.SheafOfModules.Invertible.IsLocallyTrivial.exists_trivializing_cover (M := D.L)
   obtain ⟨i, hxi⟩ := ((Opens.coversTop_iff (↥D.X) V).mp hV).exists_mem x
@@ -93,12 +93,12 @@ theorem Situation.exists_trivializing_affineOpen (x : D.X) :
 scheme on which it lives.** This is the trivializing cover of Tag 01CS, refined so that every
 member is affine. -/
 theorem Situation.exists_affine_trivializing_cover :
-    ∃ (I : Type u) (U : I → D.X.affineOpens), (⨆ i, (U i).1) = ⊤ ∧
-      ∀ i, Nonempty (D.L.over (U i).1 ≅
-        SheafOfModules.unit (D.X.ringCatSheaf.over (U i).1)) := by
+    ∃ (I : Type u) (U : I → D.X.affineOpens), (⨆ i, (U i).val) = ⊤ ∧
+      ∀ i, Nonempty (D.L.over (U i).val ≅
+        SheafOfModules.unit (D.X.ringCatSheaf.over (U i).val)) := by
   refine ⟨{ U : D.X.affineOpens //
-      Nonempty (D.L.over U.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.1)) },
-    Subtype.val, eq_top_iff.mpr fun x _ => ?_, fun U => U.2⟩
+      Nonempty (D.L.over U.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.val)) },
+    Subtype.val, eq_top_iff.mpr fun x _ => ?_, fun U => U.property⟩
   obtain ⟨U, hxU, hU⟩ := D.exists_trivializing_affineOpen x
   exact Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
 

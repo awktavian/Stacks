@@ -40,50 +40,50 @@ variable {Aε : ArtinianLocalAlgCat.{u, u, u} Λ k}
   {x₀ : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber
     (residueFieldObject.{u, u, u} Λ k)}
   {xε : (spaceDeformationProjection B hΛ hSpec X hX toK).Fiber Aε}
-  (i : x₀.1 ⟶ xε.1)
+  (i : x₀.val ⟶ xε.val)
 
 /-- The special fibre of the total space of `xε`, as an algebraic space. -/
 abbrev spacePointSpecialSpace : AlgebraicSpaces B (Spec (.of Λ)) hΛ :=
-  ⟨(spacePointSpecial B hΛ hSpec X hX toK xε.1).1.toFunctor,
-    (spacePointSpecial B hΛ hSpec X hX toK xε.1).2.1⟩
+  ⟨(spacePointSpecial B hΛ hSpec X hX toK xε.val).val.toFunctor,
+    (spacePointSpecial B hΛ hSpec X hX toK xε.val).property.1⟩
 
 /-- `π|_G : G ⟶ X`. -/
 abbrev spaceSpecialToX :
     spacePointSpecialSpace B hΛ hSpec X hX toK (xε := xε) ⟶ spaceOf B hΛ X hX :=
-  subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.1.left)
-    (spacePointSpecial B hΛ hSpec X hX toK xε.1) ≫ spaceRetraction B hΛ hSpec X hX toK i
+  subspaceInclusion B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec xε.val.left)
+    (spacePointSpecial B hΛ hSpec X hX toK xε.val) ≫ spaceRetraction B hΛ hSpec X hX toK i
 
 /-- The special-fibre map `X ⟶ G`. -/
 abbrev spaceXToSpecial :
     spaceOf B hΛ X hX ⟶ spacePointSpecialSpace B hΛ hSpec X hX toK (xε := xε) :=
-  ObjectProperty.homMk (spaceSpecialMapToSpecial B hΛ hSpec X hX toK xε.1)
+  ObjectProperty.homMk (spaceSpecialMapToSpecial B hΛ hSpec X hX toK xε.val)
 
 /-- The structure arrow of `i` is compatible on bases. -/
 theorem spaceRetraction_base_comp :
-    i.left.base ≫ xε.1.hom.base = x₀.1.hom.base :=
-  congrArg (fun m : x₀.1.left ⟶ spaceSpecialFiber B hΛ hSpec X hX toK => m.base) (Over.w i)
+    i.left.base ≫ xε.val.hom.base = x₀.val.hom.base :=
+  congrArg (fun m : x₀.val.left ⟶ spaceSpecialFiber B hΛ hSpec X hX toK => m.base) (Over.w i)
 
 /-- `π` restricted to `G` followed by `X ⟶ Spec k` is the projection of `G` to `Spec k`. -/
 theorem spacePointSpecial_ι_comp_retraction_comp_toK :
-    (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫
+    (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫
         (spaceRetraction B hΛ hSpec X hX toK i).hom ≫ toK =
-      spacePointSpecialToK B hΛ hSpec X hX toK xε.1 := by
+      spacePointSpecialToK B hΛ hSpec X hX toK xε.val := by
   have := isIso_yoneda_map_spaceBaseOverMap_residue B hΛ hSpec X hX toK (x₀ := x₀)
-  refine (cancel_mono (yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.1.hom.base))).1 ?_
-  have hY : yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.1.hom.base) =
-      yoneda.map (spaceBaseOverMap B hΛ hSpec xε.1.hom.base) ≫
+  refine (cancel_mono (yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.val.hom.base))).1 ?_
+  have hY : yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.val.hom.base) =
+      yoneda.map (spaceBaseOverMap B hΛ hSpec xε.val.hom.base) ≫
         yoneda.map (spaceBaseOverMap B hΛ hSpec i.left.base) := by
     rw [← Functor.map_comp, ← spaceBaseOverMap_comp, spaceRetraction_base_comp]
-  calc ((spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫
+  calc ((spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫
         (spaceRetraction B hΛ hSpec X hX toK i).hom ≫ toK) ≫
-        yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.1.hom.base)
-      = ((spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫ xε.1.left.toBase) ≫
+        yoneda.map (spaceBaseOverMap B hΛ hSpec x₀.val.hom.base)
+      = ((spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫ xε.val.left.toBase) ≫
           yoneda.map (spaceBaseOverMap B hΛ hSpec i.left.base) := by
         simp only [Category.assoc, spaceRetraction_comp_toK]
-    _ = (spacePointSpecialToK B hΛ hSpec X hX toK xε.1 ≫
-          yoneda.map (spaceBaseOverMap B hΛ hSpec xε.1.hom.base)) ≫
+    _ = (spacePointSpecialToK B hΛ hSpec X hX toK xε.val ≫
+          yoneda.map (spaceBaseOverMap B hΛ hSpec xε.val.hom.base)) ≫
           yoneda.map (spaceBaseOverMap B hΛ hSpec i.left.base) :=
-        congrArg (· ≫ _) (spacePointSpecial_ι_comp_toBase B hΛ hSpec X hX toK xε.1)
+        congrArg (· ≫ _) (spacePointSpecial_ι_comp_toBase B hΛ hSpec X hX toK xε.val)
     _ = _ := (Category.assoc _ _ _).trans (congrArg _ hY.symm)
 
 /-- `π|_G ≫ (X ⟶ G) = 𝟙`. -/
@@ -91,29 +91,29 @@ theorem spaceSpecialToX_comp_spaceXToSpecial :
     spaceSpecialToX B hΛ hSpec X hX toK i ≫ spaceXToSpecial B hΛ hSpec X hX toK (xε := xε) =
       𝟙 _ := by
   apply ObjectProperty.hom_ext
-  refine (cancel_mono (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι).1 ?_
-  show ((spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫
+  refine (cancel_mono (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι).1 ?_
+  change ((spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫
       (spaceRetraction B hΛ hSpec X hX toK i).hom ≫
-      spaceSpecialMapToSpecial B hΛ hSpec X hX toK xε.1) ≫
-      (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι =
-    𝟙 _ ≫ (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι
+      spaceSpecialMapToSpecial B hΛ hSpec X hX toK xε.val) ≫
+      (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι =
+    𝟙 _ ≫ (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι
   rw [Category.id_comp]
-  show (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫
-      (spaceRetraction B hΛ hSpec X hX toK i).hom ≫ spaceSpecialMap B hΛ hSpec X hX toK xε.1 =
-    (spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι
+  change (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫
+      (spaceRetraction B hΛ hSpec X hX toK i).hom ≫ spaceSpecialMap B hΛ hSpec X hX toK xε.val =
+    (spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι
   refine spaceTotal_hom_ext B hΛ hSpec X hX toK i ?_ ?_
   · simp [spaceSpecialMap_comp_spaceRetraction B hΛ hSpec X hX toK i]
-  · calc ((spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫
+  · calc ((spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫
           (spaceRetraction B hΛ hSpec X hX toK i).hom ≫
-            spaceSpecialMap B hΛ hSpec X hX toK xε.1) ≫ xε.1.left.toBase
-        = ((spacePointSpecial B hΛ hSpec X hX toK xε.1).1.ι ≫
+            spaceSpecialMap B hΛ hSpec X hX toK xε.val) ≫ xε.val.left.toBase
+        = ((spacePointSpecial B hΛ hSpec X hX toK xε.val).val.ι ≫
             (spaceRetraction B hΛ hSpec X hX toK i).hom ≫ toK) ≫
-              yoneda.map (spaceBaseOverMap B hΛ hSpec xε.1.hom.base) := by
-          simp only [Category.assoc, (spaceSpecialMap_isPullback B hΛ hSpec X hX toK xε.1).w]
-      _ = spacePointSpecialToK B hΛ hSpec X hX toK xε.1 ≫
-              yoneda.map (spaceBaseOverMap B hΛ hSpec xε.1.hom.base) :=
+              yoneda.map (spaceBaseOverMap B hΛ hSpec xε.val.hom.base) := by
+          simp only [Category.assoc, (spaceSpecialMap_isPullback B hΛ hSpec X hX toK xε.val).w]
+      _ = spacePointSpecialToK B hΛ hSpec X hX toK xε.val ≫
+              yoneda.map (spaceBaseOverMap B hΛ hSpec xε.val.hom.base) :=
           congrArg (· ≫ _) (spacePointSpecial_ι_comp_retraction_comp_toK B hΛ hSpec X hX toK i)
-      _ = _ := (spacePointSpecial_ι_comp_toBase B hΛ hSpec X hX toK xε.1).symm
+      _ = _ := (spacePointSpecial_ι_comp_toBase B hΛ hSpec X hX toK xε.val).symm
 
 /-- `(X ⟶ G) ≫ π|_G = 𝟙`. -/
 theorem spaceXToSpecial_comp_spaceSpecialToX :

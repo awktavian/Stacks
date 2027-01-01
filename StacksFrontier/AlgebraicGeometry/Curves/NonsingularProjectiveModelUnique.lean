@@ -168,7 +168,7 @@ theorem NonsingularProjectiveModel.existsUnique_iso (M₁ M₂ : NonsingularProj
   have hcomm : ∀ a : k, ρ (algebraMap k V₂.toScheme.functionField a) =
       algebraMap k V₁.toScheme.functionField a := by
     intro a
-    show ρ (functionFieldAlgebraMap V₂ a) = functionFieldAlgebraMap V₁ a
+    change ρ (functionFieldAlgebraMap V₂ a) = functionFieldAlgebraMap V₁ a
     rw [DFunLike.congr_fun (functionFieldAlgebraMap_eq_germToFunctionField V₁) a,
       DFunLike.congr_fun (functionFieldAlgebraMap_eq_germToFunctionField V₂) a,
       ← M₂.functionFieldRingEquiv_germ a, hρ, M₁.functionFieldRingEquiv_germ a]
@@ -200,7 +200,7 @@ abbrev imperfectRatFunc : Type u := RatFunc (ULift.{u} (ZMod 2))
 
 /-- `2 = 0` in `𝔽₂(t)`. -/
 theorem two_eq_zero_imperfectRatFunc : (2 : imperfectRatFunc.{u}) = 0 := by
-  have h : (2 : ULift.{u} (ZMod 2)) = 0 := ULift.ext _ _ (by decide)
+  have h : (2 : ULift.{u} (ZMod 2)) = 0 := ULift.ext (by decide)
   have := congrArg (algebraMap (ULift.{u} (ZMod 2)) imperfectRatFunc.{u}) h
   rwa [map_ofNat, map_zero] at this
 
@@ -219,7 +219,7 @@ abbrev sqrtPolynomial : Polynomial imperfectRatFunc.{u} := Polynomial.X ^ 2 - Po
 
 /-- The polynomial `T² - t` is irreducible over `𝔽₂(t)`. -/
 theorem irreducible_sqrtPolynomial : Irreducible sqrtPolynomial.{u} :=
-  X_pow_sub_C_irreducible_of_prime Nat.prime_two sq_ne_X_imperfectRatFunc
+  irreducible_X_pow_sub_C_of_prime Nat.prime_two sq_ne_X_imperfectRatFunc
 
 /-- The irreducibility of `T² - t` over `𝔽₂(t)`, as a `Fact`. -/
 instance fact_irreducible_sqrtPolynomial : Fact (Irreducible sqrtPolynomial.{u}) :=
@@ -259,13 +259,13 @@ theorem not_formallySmooth_polynomial_sqrtExtension :
       ((Polynomial.aeval (R := sqrtExtension.{u}) (0 : sqrtExtension.{u})).restrictScalars
         imperfectRatFunc.{u})
       (AlgHom.ext fun x ↦ by simp)
-  have : Algebra.IsSeparableExtension imperfectRatFunc.{u} sqrtExtension.{u} :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension _ _).1 this
+  have : Algebra.IsTranscendentalSeparable imperfectRatFunc.{u} sqrtExtension.{u} :=
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).1 this
   have : Algebra.IsAlgebraic imperfectRatFunc.{u} sqrtExtension.{u} :=
     Algebra.IsIntegral.isAlgebraic
   exact not_isSeparable_sqrtExtension
-    (Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension_of_isAlgebraic
-      _ _)
+    ((Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic _ _).mpr
+      ⟨inferInstance, inferInstance⟩)
 
 /-- The affine line over `𝔽₂(√t)`, as a scheme over `𝔽₂(t)`. -/
 abbrev sqrtAffineLine : Scheme.{u} := Spec (.of (Polynomial sqrtExtension.{u}))
@@ -277,7 +277,7 @@ abbrev sqrtAffineLineStructureMap : sqrtAffineLine.{u} ⟶ Spec (.of imperfectRa
 /-- The affine line over `𝔽₂(√t)` is not smooth over `𝔽₂(t)`. -/
 theorem not_smooth_sqrtAffineLineStructureMap : ¬ Smooth sqrtAffineLineStructureMap.{u} := by
   rw [HasRingHomProperty.Spec_iff (P := @Smooth)]
-  show ¬ (algebraMap imperfectRatFunc.{u} (Polynomial sqrtExtension.{u})).Smooth
+  change ¬ (algebraMap imperfectRatFunc.{u} (Polynomial sqrtExtension.{u})).Smooth
   rw [RingHom.smooth_algebraMap]
   exact fun h ↦ not_formallySmooth_polynomial_sqrtExtension h.formallySmooth
 

@@ -51,6 +51,10 @@ squares beyond commutativity: neither need be cartesian.
 * [Stacks Project, Tag 0EZS](https://stacks.math.columbia.edu/tag/0EZS)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -102,10 +106,9 @@ public lemma mateEquiv_whisker (adj₁ : L₁ ⊣ R₁) (adj₂ : L₂ ⊣ R₂)
     (α : TwoSquare G L₁ L₂ H) (φ : G' ⟶ G) (ψ : H ⟶ H') :
     mateEquiv adj₁ adj₂ ((α.whiskerTop φ).whiskerBottom ψ) =
       ((mateEquiv adj₁ adj₂ α).whiskerRight φ).whiskerLeft ψ := by
-  refine TwoSquare.ext _ _ fun d => ?_
+  refine NatTrans.ext (funext fun d => ?_)
   simp [TwoSquare.whiskerTop, TwoSquare.whiskerBottom, TwoSquare.whiskerLeft,
     TwoSquare.whiskerRight, mateEquiv]
-  simp only [← Functor.map_comp, ψ.naturality]
 
 end Mate
 
@@ -172,7 +175,8 @@ public lemma etaleAbelianDirectImageCompIso'_rfl (f : X ⟶ Y) (g : Y ⟶ Z) :
 `Stacks.EtaleCohomology.etaleAbelianInverseImageCompIso`. -/
 public lemma etaleAbelianInverseImageCompIso'_rfl (f : X ⟶ Y) (g : Y ⟶ Z) :
     etaleAbelianInverseImageCompIso'.{u, v} f g (f ≫ g) rfl =
-      etaleAbelianInverseImageCompIso.{u, v} f g := by
+      etaleAbelianInverseImageCompIso.{u, v} f g :=
+  by
   have h : etaleAbelianInverseImageCompIso.{u, v} f g =
       (etaleAbelianInverseImageDirectImageAdj.{u, v} (f ≫ g)).leftAdjointUniq
         (((etaleAbelianInverseImageDirectImageAdj.{u, v} g).comp
@@ -198,7 +202,8 @@ public lemma etaleAbelianInverseImageCompIso'_eq (f : X ⟶ Y) (g : Y ⟶ Z) (fg
     (hfg : fg = f ≫ g) :
     etaleAbelianInverseImageCompIso'.{u, v} f g fg hfg =
       eqToIso (congrArg (fun m : X ⟶ Z => etaleAbelianInverseImage.{u, v} m) hfg) ≪≫
-        etaleAbelianInverseImageCompIso.{u, v} f g := by
+        etaleAbelianInverseImageCompIso.{u, v} f g :=
+  by
   subst hfg
   exact (etaleAbelianInverseImageCompIso'_rfl.{u, v} f g).trans (Iso.ext (by simp)).symm
 
@@ -214,7 +219,8 @@ public lemma etaleAbelianInverseImageCompIso'_assoc {X₀ X₁ X₂ X₃ : Schem
       (Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight (etaleAbelianInverseImageCompIso'.{u, v} i f a ha).symm
             (etaleAbelianInverseImage.{u, v} j) ≪≫
-          (etaleAbelianInverseImageCompIso'.{u, v} j a p hp₂).symm := by
+          (etaleAbelianInverseImageCompIso'.{u, v} j a p hp₂).symm :=
+  by
   have hpush := smallEtalePushforwardComp'_assoc j i f q hq a ha p hp₁ hp₂
     AddCommGrpCat.{max (u + 1) v}
   refine Adjunction.leftAdjointCompIso_assoc
@@ -251,7 +257,8 @@ public lemma etaleAbelianBaseChange_eq_mateEquiv {X X' Y Y' : Scheme.{u}} (f : X
         (etaleAbelianInverseImageDirectImageAdj.{u, v} f')
         (TwoSquare.mk _ _ _ _
           ((etaleAbelianInverseImageCompIso'.{u, v} f' g P hP₂).inv ≫
-            (etaleAbelianInverseImageCompIso'.{u, v} g' f P hP₁).hom)) := by
+            (etaleAbelianInverseImageCompIso'.{u, v} g' f P hP₁).hom)) :=
+  by
   have key : (etaleAbelianInverseImageCompIso.{u, v} f' g).symm.hom ≫
         ((etaleAbelianInverseImageCompIso.{u, v} g' f).symm ≪≫
           eqToIso (congrArg (fun k : X' ⟶ Y => etaleAbelianInverseImage.{u, v} k) hyp)).inv =
@@ -281,7 +288,8 @@ private theorem baseChangeComp_aux (f : X ⟶ S) (g : T ⟶ S) (h : Y ⟶ X) (e 
           (TwoSquare.vComp (etaleAbelianBaseChange.{u, v} g f e h sq₁)
             (etaleAbelianBaseChange.{u, v} h i k j sq₂))
           (etaleAbelianInverseImageCompIso'.{u, v} i f a ha).hom)
-        (etaleAbelianInverseImageCompIso'.{u, v} k e b hb).inv := by
+        (etaleAbelianInverseImageCompIso'.{u, v} k e b hb).inv :=
+  by
   have hA1 := etaleAbelianInverseImageCompIso'_assoc.{u, v} f i j a ha P₂ hP₂j P hPP₂ hPj
   have hA2 := etaleAbelianInverseImageCompIso'_assoc.{u, v} f h k P₁ hP₁h P₂ hP₂k P hPP₂ hPk
   have hA3 := etaleAbelianInverseImageCompIso'_assoc.{u, v} g e k P₁ hP₁e b hb P hPb hPk
@@ -343,7 +351,8 @@ public theorem etaleAbelianBaseChange_comp_app (f : X ⟶ S) (g : T ⟶ S) (h : 
         (etaleAbelianBaseChange.{u, v} h i k j sq₂).app
           ((etaleAbelianInverseImage.{u, v} e).obj K) ≫
         (etaleAbelianDirectImage.{u, v} j).map
-          ((etaleAbelianInverseImageCompIso'.{u, v} k e b hb).inv.app K) := by
+          ((etaleAbelianInverseImageCompIso'.{u, v} k e b hb).inv.app K) :=
+  by
   have hPk : b ≫ g = k ≫ e ≫ g := by rw [hb, Category.assoc]
   have hPP₂ : b ≫ g = (k ≫ h) ≫ f := by
     rw [hb, Category.assoc, sq₁, ← Category.assoc]

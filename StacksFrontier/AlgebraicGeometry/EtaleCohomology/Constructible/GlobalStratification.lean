@@ -89,16 +89,16 @@ public theorem exists_stratification_top_of_isStratifiedSheaf
     ∃ t : ConstructibleStratification B X ⊤,
       ∀ i, P (t.piece i) (smallEtalePullObj B (t.inclusion i) F) := by
   classical
-  have hbasis : (Set.univ : Set X.obj) ⊆ ⋃ V : X.obj.affineOpens, (V.1 : Set X.obj) := fun x _ =>
+  have hbasis : (Set.univ : Set X.obj) ⊆ ⋃ V : X.obj.affineOpens, (V.val : Set X.obj) := fun x _ =>
     Set.mem_iUnion.mpr (TopologicalSpace.Opens.mem_iSup.mp
       ((iSup_affineOpens_eq_top X.obj).ge (TopologicalSpace.Opens.mem_top x)))
   obtain ⟨tf, htf⟩ := isCompact_univ.elim_finite_subcover
-    (fun V : X.obj.affineOpens => (V.1 : Set X.obj)) (fun V => V.1.2) hbasis
+    (fun V : X.obj.affineOpens => (V.val : Set X.obj)) (fun V => V.val.is_open') hbasis
   refine exists_constructibleStratification_of_cover B X P hPIso hPPull F ⊤
-    (O := fun a : Fin tf.card => ((tf.equivFin.symm a).1 : X.obj.affineOpens).1)
-    (fun a => ((tf.equivFin.symm a).1).2.isCompact) (fun a => by simp) ?_
-    (fun a => (hF ((tf.equivFin.symm a).1)).choose)
-    (fun a => (hF ((tf.equivFin.symm a).1)).choose_spec)
+    (O := fun a : Fin tf.card => ((tf.equivFin.symm a).val : X.obj.affineOpens).val)
+    (fun a => ((tf.equivFin.symm a).val).property.isCompact) (fun a => by simp) ?_
+    (fun a => (hF ((tf.equivFin.symm a).val)).choose)
+    (fun a => (hF ((tf.equivFin.symm a).val)).choose_spec)
   refine Set.Subset.antisymm (fun x _ => ?_) (fun x _ => by simp)
   obtain ⟨V, hVtf, hxV⟩ := Set.mem_iUnion₂.mp (htf (Set.mem_univ x))
   exact Set.mem_iUnion.mpr ⟨tf.equivFin ⟨V, hVtf⟩, by rwa [Equiv.symm_apply_apply]⟩
@@ -116,7 +116,7 @@ public theorem isStratifiedSheaf_of_exists_stratification_top
     (h : ∃ t : ConstructibleStratification B X ⊤,
       ∀ i, P (t.piece i) (smallEtalePullObj B (t.inclusion i) F)) :
     IsStratifiedSheaf B X P F := fun V =>
-  h.elim fun t ht => exists_constructibleStratification_restrict B X P hPIso hPPull F V.1 t ht
+  h.elim fun t ht => exists_constructibleStratification_restrict B X P hPIso hPPull F V.val t ht
 
 end AlgebraicGeometry
 

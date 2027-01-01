@@ -49,7 +49,7 @@ public def coordSubspaceEquiv : coordSubspace (K := K) p ≃ₗ[K] ({i // p i} �
     ext i
     by_cases h : p i
     · simp [h]
-    · simp [h, v.2 i h]
+    · simp [h, v.property i h]
   right_inv w := by
     ext ⟨i, h⟩
     simp [h]

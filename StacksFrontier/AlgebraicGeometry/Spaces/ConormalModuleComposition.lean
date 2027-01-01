@@ -148,16 +148,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Equal morphisms of modules on the small étale site of an algebraic space agree on every
 local section. -/
 private theorem val_app_congr {W : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS W.1 W.2} {x y : M ⟶ N} (h : x = y)
-    (U : (SmallEtale B S hS W.1)ᵒᵖ) (s : M.val.obj U) :
+    {M N : Modules.{u, u} B S hS W.obj W.property} {x y : M ⟶ N} (h : x = y)
+    (U : (SmallEtale B S hS W.obj)ᵒᵖ) (s : M.val.obj U) :
     x.val.app U s = y.val.app U s :=
   congrArg (fun m : M ⟶ N ↦ m.val.app U s) h
 
 /-- Evaluating a composite of morphisms of modules on a local section is evaluating the two
 factors in turn. -/
 private theorem comp_val_app {W : AlgebraicSpaces B S hS}
-    {M N P : Modules.{u, u} B S hS W.1 W.2} (a : M ⟶ N) (b : N ⟶ P)
-    (U : (SmallEtale B S hS W.1)ᵒᵖ) (s : M.val.obj U) :
+    {M N P : Modules.{u, u} B S hS W.obj W.property} (a : M ⟶ N) (b : N ⟶ P)
+    (U : (SmallEtale B S hS W.obj)ᵒᵖ) (s : M.val.obj U) :
     (a ≫ b).val.app U s = b.val.app U (a.val.app U s) :=
   rfl
 
@@ -167,7 +167,7 @@ private theorem comp_val_app {W : AlgebraicSpaces B S hS}
 with the corresponding chart projection of the structure map `g^♯` of [Stacks Project,
 Tag 03G8]: both are pullback of regular functions along the morphism of charts. -/
 private theorem moduleChartProjection_app_homEquiv_structureModulePullbackMap
-    (V : SmallEtale B S hS X'.1)
+    (V : SmallEtale B S hS X'.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS g V)) (comparisonFunctor B S hS X).op)
     (r : (structureSetSheaf B S hS X').obj.obj (op V)) :
     (moduleChartProjection B S hS g V j).app (structureSetSheaf B S hS X)
@@ -188,7 +188,7 @@ private theorem moduleChartProjection_app_homEquiv_structureModulePullbackMap
 `g^♯ : 𝒪_{X'} ⟶ g_*𝒪_X` of [Stacks Project, Tag 03G8]: a section of a direct image is determined
 by its chart projections. -/
 private theorem homEquiv_structureModulePullbackMap_val_app_chart
-    (V : SmallEtale B S hS X'.1) (r : (structureSetSheaf B S hS X').obj.obj (op V)) :
+    (V : SmallEtale B S hS X'.obj) (r : (structureSetSheaf B S hS X').obj.obj (op V)) :
     ((modulePullbackAdjunction B S hS g).homEquiv _ _
         (structureModulePullbackMap B S hS g)).val.app (op V) r =
       (structureSharpSet B S hS g).hom.app (op V) r :=
@@ -198,7 +198,7 @@ private theorem homEquiv_structureModulePullbackMap_val_app_chart
 /-- `AlgebraicGeometry.Space.homEquiv_structureModulePullbackMap_val_app_chart` with the chart
 written as an object of the opposite category. -/
 private theorem homEquiv_structureModulePullbackMap_val_app
-    (W : (SmallEtale B S hS X'.1)ᵒᵖ) (r : (structureSetSheaf B S hS X').obj.obj W) :
+    (W : (SmallEtale B S hS X'.obj)ᵒᵖ) (r : (structureSetSheaf B S hS X').obj.obj W) :
     ((modulePullbackAdjunction B S hS g).homEquiv _ _
         (structureModulePullbackMap B S hS g)).val.app W r =
       (structureSharpSet B S hS g).hom.app W r :=
@@ -232,7 +232,7 @@ private theorem moduleSheafFunctor_map_modulePushforward_map_homEquiv :
 
 /-- The previous identification, read on a local section. -/
 private theorem modulePushforward_map_homEquiv_val_app
-    (W : (SmallEtale B S hS X''.1)ᵒᵖ)
+    (W : (SmallEtale B S hS X''.obj)ᵒᵖ)
     (x : ((modulePushforward B S hS g').obj
       (SheafOfModules.unit (structureRingSheaf B S hS X'))).val.obj W) :
     ((modulePushforward B S hS g').map ((modulePullbackAdjunction B S hS g).homEquiv _ _
@@ -262,7 +262,7 @@ private theorem moduleSheafFunctor_map_compIsoCongr_hom_app_unit :
 Tag 03LU] at the structure sheaf is the geometric comparison of [Stacks Project, Tag 03G2],
 part (3). -/
 private theorem modulePushforwardCompIso_hom_app_unit_val_app
-    (W : (SmallEtale B S hS X''.1)ᵒᵖ)
+    (W : (SmallEtale B S hS X''.obj)ᵒᵖ)
     (z : ((modulePushforward B S hS g').obj ((modulePushforward B S hS g).obj
       (SheafOfModules.unit (structureRingSheaf B S hS X)))).val.obj W) :
     ((modulePushforwardCompIso B S hS g g').hom.app
@@ -283,7 +283,7 @@ of the transpose for `g`, and the composition comparison of direct images.  This
 composition law `AlgebraicGeometry.Space.structureSharpSet_comp` for the structure map of
 [Stacks Project, Tag 03G8], read through the identification of the transpose with it. -/
 private theorem homEquiv_structureModulePullbackMap_comp_val_app
-    (W : (SmallEtale B S hS X''.1)ᵒᵖ)
+    (W : (SmallEtale B S hS X''.obj)ᵒᵖ)
     (r : (SheafOfModules.unit (structureRingSheaf B S hS X'')).val.obj W) :
     ((modulePullbackAdjunction B S hS (g ≫ g')).homEquiv _ _
         (structureModulePullbackMap B S hS (g ≫ g'))).val.app W r =
@@ -390,12 +390,12 @@ closed subspaces, the map `(g ≫ g')^*𝓘'' ⟶ 𝓘` of [Stacks Project, Tag 
 outer rectangle is the composition comparison of [Stacks Project, Tag 03LU], followed by the
 inverse image along `g` of the map of the lower square, followed by the map of the upper
 square. -/
-theorem idealSheafMap_comp (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+theorem idealSheafMap_comp (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
     (hsq'' : subspaceInclusion B S hS X Z ≫ g ≫ g' =
@@ -450,12 +450,12 @@ section Conormal
 -- inverse image to its construction does not terminate, and is not needed to see they agree.
 attribute [local irreducible] modulePullback
 
-variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
     (hsq'' : subspaceInclusion B S hS X Z ≫ g ≫ g' =
@@ -678,8 +678,8 @@ by a heterogeneous equality `he`, whose two types are then never compared in the
 all.  At a use site both are discharged by `rfl` and `HEq.rfl` once `fc` is `f ≫ f'`, and by one
 equation of morphisms otherwise. -/
 theorem conormalMap_comp_of_eq
-    (fc : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS)) (hfc : fc = f ≫ f')
+    (fc : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS)) (hfc : fc = f ≫ f')
     (hsqc : subspaceInclusion B S hS X Z ≫ g ≫ g' =
       fc ≫ subspaceInclusion B S hS X'' Z'')
     (e : (modulePullback B S hS fc).obj (conormalModule B S hS X'' Z'') ⟶
@@ -713,8 +713,8 @@ equation, no two spellings of an inverse image ever meet.  The implementation no
 minimal pair that isolates `CategoryTheory.Functor.map` as the deciding position, and what the
 restriction stability of condition (3) of [Stacks Project, Tag 061A] still waits on. -/
 theorem conormalMap_comp_triangle
-    (fc : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS)) (hfc : f ≫ f' = fc)
+    (fc : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS)) (hfc : f ≫ f' = fc)
     (hsqc : subspaceInclusion B S hS X Z ≫ g ≫ g' =
       fc ≫ subspaceInclusion B S hS X'' Z'') :
     conormalMap B S hS Z Z'' (g ≫ g') fc hsqc =
@@ -755,8 +755,8 @@ The equation is kept at the level of natural transformations, not of their compo
 standing discipline of
 `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePushforwardCoherence.lean`. -/
 theorem conormalMap_comp_triangle_of_eq
-    (fc : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS)) (hfc : f ≫ f' = fc)
+    (fc : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS)) (hfc : f ≫ f' = fc)
     (hsqc : subspaceInclusion B S hS X Z ≫ g ≫ g' =
       fc ≫ subspaceInclusion B S hS X'' Z'')
     (t : modulePullback B S hS fc ⟶
@@ -799,17 +799,17 @@ consumer whose own chase states its hypotheses as equations of morphisms of modu
 
 At a use site every equation is `rfl` or `HEq.rfl` once the law's own spelling is supplied. -/
 theorem conormalMap_comp_triangle_of_spaces
-    (fc₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+    (fc₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsqc₀ : subspaceInclusion B S hS X Z ≫ g ≫ g' =
       fc₀ ≫ subspaceInclusion B S hS X'' Z'')
     (𝒵 𝒵' 𝒵'' : AlgebraicSpaces B S hS)
-    (h𝒵 : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) = 𝒵)
-    (h𝒵' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) = 𝒵')
-    (h𝒵'' : (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS) = 𝒵'')
+    (h𝒵 : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) = 𝒵)
+    (h𝒵' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) = 𝒵')
+    (h𝒵'' : (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS) = 𝒵'')
     (fs : 𝒵 ⟶ 𝒵') (fs' : 𝒵' ⟶ 𝒵'') (fsc : 𝒵 ⟶ 𝒵'') (hfsc : fs ≫ fs' = fsc)
-    {N : Modules.{u, u} B S hS 𝒵.1 𝒵.2} {N' : Modules.{u, u} B S hS 𝒵'.1 𝒵'.2}
-    {N'' : Modules.{u, u} B S hS 𝒵''.1 𝒵''.2}
+    {N : Modules.{u, u} B S hS 𝒵.obj 𝒵.property} {N' : Modules.{u, u} B S hS 𝒵'.obj 𝒵'.property}
+    {N'' : Modules.{u, u} B S hS 𝒵''.obj 𝒵''.property}
     (cm : (modulePullback B S hS fs).obj N' ⟶ N)
     (cm' : (modulePullback B S hS fs').obj N'' ⟶ N')
     (cmc : (modulePullback B S hS fsc).obj N'' ⟶ N)

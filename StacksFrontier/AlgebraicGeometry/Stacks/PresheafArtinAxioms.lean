@@ -66,13 +66,13 @@ it induces. -/
 theorem eq_associatedMap_natTransOfBasedFunctor {G F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (θ : (fibredCategory B S hS G).val ⥤ᵇ (fibredCategory B S hS F).val) :
     θ = (associatedMap B S hS
-      (PresheafOfCategories.natTransOfBasedFunctor θ.toFunctor θ.w)).1.hom := by
+      (PresheafOfCategories.natTransOfBasedFunctor θ.toFunctor θ.w)).val.hom := by
   have : (fibredCategory B S hS F).val.p.IsFiberedInSets :=
     inferInstanceAs (PresheafOfCategories.discreteProjection F).IsFiberedInSets
   refine BasedCategory.BasedFunctor.ext' ?_
   refine Functor.IsFiberedInSets.eq_of_obj_eq
     (fibredCategory B S hS G).val.p (fibredCategory B S hS F).val.p _ _
-    θ.w (associatedMap B S hS _).1.hom.w (fun x => ?_)
+    θ.w (associatedMap B S hS _).val.hom.w (fun x => ?_)
   exact (obj_eq_mk_natTransOfBasedFunctor θ x).trans (associatedMap_obj B S hS _ x).symm
 
 /-- A 1-morphism `𝒮_G ⟶ 𝒮_F` between the categories fibred in sets of two presheaves is
@@ -164,8 +164,9 @@ theorem isLimitPreserving_fibredCategory
     (hF : AlgebraicGeometry.LimitPreserving.{u, u, u, u} (BigFppfOver.toScheme B S hS) F) :
     Deformation.Artin.IsLimitPreserving.{u, u, u, u + 1, u} B S hS (fibredCategory B S hS F) := by
   intro I _ _ D c hc
-  let : (fibredCategory B S hS F).val.p.IsFibered := (fibredCategory B S hS F).2.isFibered
-  have hp : (fibredCategory B S hS F).val.p.IsFiberedInGroupoids := (fibredCategory B S hS F).2
+  let : (fibredCategory B S hS F).val.p.IsFibered := (fibredCategory B S hS F).property.isFibered
+  have hp : (fibredCategory B S hS F).val.p.IsFiberedInGroupoids :=
+    (fibredCategory B S hS F).property
   let D' := D ⋙ BigAffineFppf.inclusion B S hS
   let c' := (BigAffineFppf.inclusion B S hS).mapCone c
   obtain ⟨hcol⟩ := hF I D' c' hc (fun i => (D.obj i).property) c.pt.property
@@ -181,9 +182,9 @@ theorem isLimitPreserving_fibredCategory
            essSurj := Deformation.Artin.essSurj_of_descentObj _ hp D' c' ?_ }
   · intro i xi yi x δ hδ ψ ψ' hψ hψ' _
     have hψψ' : ψ = ψ' := hom_eq_of_isHomLift_fibredCategory B S hS (𝟙 (D'.obj i)) ψ ψ'
-    refine ⟨i, 𝟙 i, xi, 𝟙 xi.1, ?_, by rw [hψψ']⟩
+    refine ⟨i, 𝟙 i, xi, 𝟙 xi.val, ?_, by rw [hψψ']⟩
     simpa only [D'.map_id] using
-      IsHomLift.id (p := (fibredCategory B S hS F).val.p) xi.2
+      IsHomLift.id (p := (fibredCategory B S hS F).val.p) xi.property
   · intro i xi yi x y δ ε hδ hε φ hφ
     obtain ⟨⟨bi, ⟨a⟩⟩, hbi⟩ := xi
     obtain ⟨⟨bj, ⟨b⟩⟩, hbj⟩ := yi
@@ -202,7 +203,7 @@ theorem isLimitPreserving_fibredCategory
       simpa using eq_map_of_isHomLift_fibredCategory B S hS (𝟙 c'.pt) φ
     obtain ⟨k, r, hr⟩ := hcolEq i a b (hs.symm.trans (hst.trans ht))
     have hk : s = F.map (c'.π.app k).op (F.map (D'.map r).op a) := by
-      rw [hs, ← FunctorToTypes.map_comp_apply, ← op_comp, c'.w r]
+      rw [hs, ← Functor.map_comp_apply, ← op_comp, c'.w r]
     let δk := fibredCategoryHomMk B S hS (c'.π.app k) hk
     let dx := fibredCategoryHomMk B S hS (D'.map r) (s := F.map (D'.map r).op a) rfl
     let dy := fibredCategoryHomMk B S hS (D'.map r) (s := F.map (D'.map r).op b) rfl

@@ -42,7 +42,9 @@ object lying over an affine scheme is
   for `i > 0` and `x` lying over an affine scheme.
 * `AlgebraicGeometry.Stack.hasAffineAcyclicLqcFbcModules`: the affine-object vanishing
   `AlgebraicGeometry.Stack.HasAffineAcyclicLqcFbcModules`, which the statements of
-  **Stacks 08IY**, **Stacks 08IZ** and the conditional form of 075R take as a hypothesis.
+  **Stacks 08IY**, **Stacks 08IZ** and the reduction of 075R at any hom universe
+  (`AlgebraicGeometry.Stack.isZero_rightDerived_etaleComparisonPushforward_of_lqcFbc`) take as a
+  hypothesis.
 * `AlgebraicGeometry.Stack.isZero_rightDerived_etaleComparisonPushforward_lqcFbcModule`:
   **Stacks 075R (1)**, `R^iε_*ℱ = 0` for `i > 0`.
 
@@ -71,16 +73,11 @@ open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 
 universe u v w
 
-/- The instances `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and its two companions are
-stated for sheaves of modules in a universe of the shape `max u v r w`, and
-`AlgebraicGeometry.BigFppfOver.hasPointwiseRightKanExtension_op_homFunctor` for limits of size
-`HasLimitsOfSize.{w, max v w}`; at the module and sheaf categories of this file their universe
-unification problems get stuck, so they are switched off here. The structures they would provide
-come from the essential smallness of the sites. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  AlgebraicGeometry.BigFppfOver.hasPointwiseRightKanExtension_op_homFunctor
+/- The instance `AlgebraicGeometry.BigFppfOver.hasPointwiseRightKanExtension_op_homFunctor` is
+stated for limits of size `HasLimitsOfSize.{w, max v w}`; at the sheaf categories of this file its
+universe unification problems get stuck, so it is switched off here. The structures it would
+provide come from the essential smallness of the sites. -/
+attribute [-instance] AlgebraicGeometry.BigFppfOver.hasPointwiseRightKanExtension_op_homFunctor
 
 namespace AlgebraicGeometry.Stack
 
@@ -226,7 +223,7 @@ theorem isZero_rightDerived_etaleComparisonPushforward_lqcFbcModule (i : ℕ) (h
   obtain ⟨j, b, rfl⟩ := hg
   have hsub : Subsingleton (ToType (P.obj (op (y j)))) :=
     ModuleCat.isZero_iff_subsingleton.1 (hPzero (y j) (hyaff j))
-  show P.presheaf.map (b ≫ ψ j).op x = P.presheaf.map (b ≫ ψ j).op 0
+  change P.presheaf.map (b ≫ ψ j).op x = P.presheaf.map (b ≫ ψ j).op 0
   have hfac : (b ≫ ψ j).op = (ψ j).op ≫ b.op := rfl
   rw [hfac, P.presheaf.map_comp]
   have hmid : P.presheaf.map (ψ j).op x = P.presheaf.map (ψ j).op 0 :=

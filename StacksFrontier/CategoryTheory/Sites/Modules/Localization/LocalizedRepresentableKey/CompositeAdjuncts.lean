@@ -256,12 +256,12 @@ theorem functor_map_inverse_map_comp_unitInv {C : Type*} [Category C] {D : Type*
 
 end CategoryTheory.Equivalence
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 /-- Congruence in the transposed morphism, with the slice object and the target an argument
 rather than part of a motive: the same precaution as `CategoryTheory.map_of_eq`, for the fibre
 transpose. -/
-theorem fibreTranspose_of_eq (X : RingedTopos.{u, u, u}) (F : X.Topos) (T : Over F) (G : X.Topos)
+theorem fibreTranspose_of_eq (X : RingedSite.{u, u, u}) (F : X.Topos) (T : Over F) (G : X.Topos)
     {β β' : T.left ⟶ G} (h : β = β') :
     fibreTranspose X F T G β = fibreTranspose X F T G β' :=
   congrArg _ h
@@ -272,15 +272,15 @@ undone.** `localizationInverseImageIso` identifies `j_F^{-1}G` carried into `Sh(
 compatible with the projection to `G` and the counit of the lower shriek; so the transpose of the
 projection itself is that identification inverted, followed by the inverse unit of Stacks 04IE's
 equivalence. -/
-theorem fibreTranspose_toOver_counit (X : RingedTopos.{u, u, u}) (F : X.Topos) (G : X.Topos) :
+theorem fibreTranspose_toOver_counit (X : RingedSite.{u, u, u}) (F : X.Topos) (G : X.Topos) :
     fibreTranspose X F ((CategoryTheory.toOver F).obj G) G
         ((CategoryTheory.forgetAdjToOver F).counit.app G) =
       (localizationEquivalence X F).inverse.map
           ((localizationInverseImageIso X F).inv.app G) ≫
         (localizationEquivalence X F).unitInv.app
-          ((X.localizationMorphism F).toToposHom.inverseImage.obj G) := by
+          ((X.sheafLocalizationMorphism F).toToposHom.inverseImage.obj G) := by
   have key : (localizationEquivalence X F).unitInv.app
-        ((X.localizationMorphism F).toToposHom.inverseImage.obj G) =
+        ((X.sheafLocalizationMorphism F).toToposHom.inverseImage.obj G) =
       (localizationEquivalence X F).inverse.map
           ((localizationInverseImageIso X F).hom.app G) ≫
         fibreTranspose X F ((CategoryTheory.toOver F).obj G) G
@@ -299,7 +299,7 @@ so its fibre transpose is that adjunct read through Stacks 04IE's equivalence, f
 
 This removes the fibre transpose from a computation entirely: what is left is a morphism of
 `Sh(C)/F` and two canonical factors. -/
-theorem fibreTranspose_eq (X : RingedTopos.{u, u, u}) (F : X.Topos) (T : Over F) (G : X.Topos)
+theorem fibreTranspose_eq (X : RingedSite.{u, u, u}) (F : X.Topos) (T : Over F) (G : X.Topos)
     (β : T.left ⟶ G) :
     fibreTranspose X F T G β =
       (localizationEquivalence X F).inverse.map
@@ -307,7 +307,7 @@ theorem fibreTranspose_eq (X : RingedTopos.{u, u, u}) (F : X.Topos) (T : Over F)
         (localizationEquivalence X F).inverse.map
             ((localizationInverseImageIso X F).inv.app G) ≫
           (localizationEquivalence X F).unitInv.app
-            ((X.localizationMorphism F).toToposHom.inverseImage.obj G) := by
+            ((X.sheafLocalizationMorphism F).toToposHom.inverseImage.obj G) := by
   refine Eq.trans (fibreTranspose_of_eq X F T G
     (Eq.trans (CategoryTheory.Adjunction.homEquiv_counit
         (CategoryTheory.forgetAdjToOver F) T G
@@ -325,32 +325,32 @@ inverse ends in Stacks 04J4's comparison inverted.
 
 That last factor is what an equation which reached `H` through the relocalization carries on its
 other side, so naming this is what lets the two occurrences of Stacks 04J4 cancel. -/
-theorem localizationInverseImageIso_inv_app_eq_relocalization (X : RingedTopos.{u, u, u})
+theorem localizationInverseImageIso_inv_app_eq_relocalization (X : RingedSite.{u, u, u})
     {H K : X.Topos} (a : H ⟶ K) (G : X.Topos) :
     (localizationInverseImageIso X H).inv.app G =
       ((CategoryTheory.toOverCompPullbackIso a).inv.app G ≫
           (Over.pullback a).map ((localizationInverseImageIso X K).inv.app G)) ≫
         (X.relocalizationInverseImageSliceIso a).inv.app
-          ((X.localizationMorphism K).toToposHom.inverseImage.obj G) := by
+          ((X.sheafLocalizationMorphism K).toToposHom.inverseImage.obj G) := by
   rw [localizationInverseImageIso_eq_relocalization X a]
   rfl
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 namespace AlgebraicGeometry.RingedToposHom
 
-variable {X Y : RingedTopos.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
+variable {X Y : RingedSite.{u, u, u}} (f : RingedToposHom X Y) (G : Y.Topos)
 
 /-- The components of Stacks 04IF's characterization of `f'`: the identification is a whiskering
 by the counit of Stacks 04IE at `F = f^{-1}G` followed by a unitor, so the component is that
 counit. -/
 theorem localizedInverseImageIso_hom_app'
-    (Z : (RingedTopos.localizedRingedTopos Y G).Topos) :
+    (Z : (RingedSite.localizedRingedTopos Y G).Topos) :
     (f.localizedInverseImageIso G).hom.app Z =
-      (RingedTopos.localizationEquivalence X
+      (RingedSite.localizationEquivalence X
               (f.toToposHom.inverseImage.obj G)).counit.app
             ((f.toToposHom.over G).inverseImage.obj
-              ((RingedTopos.localizationEquivalence Y G).functor.obj Z)) ≫
+              ((RingedSite.localizationEquivalence Y G).functor.obj Z)) ≫
         𝟙 _ :=
   rfl
 
@@ -364,29 +364,29 @@ It is the internal coherence of one tag's two comparisons, and it is what lets a
 enters through one of them leave through the other. -/
 theorem map_inverseImageCompLocalizationIso_hom_app_comp_localizedInverseImageIso
     (A : Y.Topos) :
-    (RingedTopos.localizationEquivalence X
+    (RingedSite.localizationEquivalence X
               (f.toToposHom.inverseImage.obj G)).functor.map
           ((f.inverseImageCompLocalizationIso G).hom.app A) ≫
         (f.localizedInverseImageIso G).hom.app
-          ((RingedTopos.localizationMorphism Y G).toToposHom.inverseImage.obj A) =
-      (RingedTopos.localizationInverseImageIso X
+          ((RingedSite.sheafLocalizationMorphism Y G).toToposHom.inverseImage.obj A) =
+      (RingedSite.localizationInverseImageIso X
               (f.toToposHom.inverseImage.obj G)).hom.app
             (f.toToposHom.inverseImage.obj A) ≫
         (f.toToposHom.inverseImageCompToOverIso G).hom.app A ≫
           (f.toToposHom.over G).inverseImage.map
-            ((RingedTopos.localizationInverseImageIso Y G).inv.app A) := by
+            ((RingedSite.localizationInverseImageIso Y G).inv.app A) := by
   refine Eq.trans (CategoryTheory.comp_right_of_eq (CategoryTheory.map_of_eq
-    (RingedTopos.localizationEquivalence X (f.toToposHom.inverseImage.obj G)).functor
+    (RingedSite.localizationEquivalence X (f.toToposHom.inverseImage.obj G)).functor
     (inverseImageCompLocalizationIso_hom_app f G A)) _) ?_
   refine Eq.trans (CategoryTheory.comp_left_of_eq _
     (localizedInverseImageIso_hom_app' f G _)) ?_
   refine Eq.trans (CategoryTheory.comp_left_of_eq _ (Category.comp_id _)) ?_
   refine Eq.trans (CategoryTheory.comp_right_of_eq
-    ((RingedTopos.localizationEquivalence X
+    ((RingedSite.localizationEquivalence X
       (f.toToposHom.inverseImage.obj G)).functor.map_comp _ _) _) ?_
   refine Eq.trans (Category.assoc _ _ _) ?_
   refine Eq.trans (CategoryTheory.comp_left_of_eq _
-    ((RingedTopos.localizationEquivalence X
+    ((RingedSite.localizationEquivalence X
       (f.toToposHom.inverseImage.obj G)).counit.naturality _)) ?_
   refine Eq.trans (Category.assoc _ _ _).symm ?_
   refine Eq.trans (CategoryTheory.comp_right_of_eq
@@ -402,19 +402,19 @@ This is `map_inverseImageCompLocalizationIso_hom_app_comp_localizedInverseImageI
 factor inverted, which is the direction a computation arriving at the comparison from Stacks
 04J0's side needs. -/
 theorem map_inverseImageCompLocalizationIso_inv_app (A : Y.Topos) :
-    (RingedTopos.localizationEquivalence X
+    (RingedSite.localizationEquivalence X
           (f.toToposHom.inverseImage.obj G)).functor.map
         ((f.inverseImageCompLocalizationIso G).inv.app A) =
       (f.localizedInverseImageIso G).hom.app
-          ((RingedTopos.localizationMorphism Y G).toToposHom.inverseImage.obj A) ≫
+          ((RingedSite.sheafLocalizationMorphism Y G).toToposHom.inverseImage.obj A) ≫
         (f.toToposHom.over G).inverseImage.map
-            ((RingedTopos.localizationInverseImageIso Y G).hom.app A) ≫
+            ((RingedSite.localizationInverseImageIso Y G).hom.app A) ≫
           (f.toToposHom.inverseImageCompToOverIso G).inv.app A ≫
-            (RingedTopos.localizationInverseImageIso X
+            (RingedSite.localizationInverseImageIso X
               (f.toToposHom.inverseImage.obj G)).inv.app
                 (f.toToposHom.inverseImage.obj A) := by
   refine (CategoryTheory.eq_inv_of_hom_comp_eq_id
-    ((RingedTopos.localizationEquivalence X
+    ((RingedSite.localizationEquivalence X
       (f.toToposHom.inverseImage.obj G)).functor.mapIso
         ((f.inverseImageCompLocalizationIso G).app A)) ?_).symm
   refine Eq.trans (Category.assoc _ _ _).symm ?_

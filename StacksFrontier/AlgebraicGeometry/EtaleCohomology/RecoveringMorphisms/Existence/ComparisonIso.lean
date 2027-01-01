@@ -27,6 +27,8 @@ local homomorphism of strictly henselian local rings because `g` is locally ring
 * [Stacks Project, Tag 04GX](https://stacks.math.columbia.edu/tag/04GX)
 -/
 
+attribute [local instance] AlgebraicGeometry.wEqualsLocallyBijective_smallEtale_addCommGrpCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite Limits
@@ -95,10 +97,10 @@ theorem bijective_solutions_comp {R A A' : Type u} [CommRing R] [CommRing A] [Co
     [Algebra.Etale A (MvPolynomial (Fin n) A ⧸
       Ideal.span (Set.range (fun j => MvPolynomial.map c (P j))))] :
     Function.Bijective (fun α : {α : Fin n → A // MvPolynomial.IsSolution P c α} =>
-      (⟨fun i => φ (α.1 i), MvPolynomial.isSolution_comp c φ α.2⟩ :
+      (⟨fun i => φ (α.val i), MvPolynomial.isSolution_comp c φ α.property⟩ :
         {β : Fin n → A' // MvPolynomial.IsSolution P (φ.comp c) β})) := by
   have h := bijOn_solutions_of_etale φ hφ n (fun j => MvPolynomial.map c (P j))
-  refine ⟨fun α β hαβ => Subtype.ext (h.injOn α.2 β.2 (congrArg Subtype.val hαβ)), ?_⟩
+  refine ⟨fun α β hαβ => Subtype.ext (h.injOn α.property β.property (congrArg Subtype.val hαβ)), ?_⟩
   rintro ⟨β, hβ⟩
   have hβ' : β ∈ {s : Fin n → A' |
       ∀ i, MvPolynomial.eval s (MvPolynomial.map φ (MvPolynomial.map c (P i))) = 0} := by
@@ -118,7 +120,7 @@ theorem RelSolutionPresentation.stalkSolution_coe {B : BigEtaleSite.{u}} {S : Sc
     {P : Fin n → MvPolynomial (Fin n) R} (pres : RelSolutionPresentation B S hS T ψ P)
     (p : (SmallEtale.topology B S hS).Point.{u}) {U₀ : SmallEtale B S hS} (x₀ : p.fiber.obj U₀)
     (k₀ : U₀ ⟶ openObj B S hS T) (ζ : (p.sheafFiber (A := Type u)).obj pres.sheaf) (i : Fin n) :
-    (pres.stalkSolution p x₀ k₀ ζ).1 i = stalkValue B S hS p
+    (pres.stalkSolution p x₀ k₀ ζ).val i = stalkValue B S hS p
       ((p.sheafFiber (A := Type u)).map
         (show pres.sheaf ⟶ Sheaf.ringSheaf (smallEtaleSchemeRingSheaf B S hS) from
           pres.coord i) ζ) := by
@@ -253,9 +255,10 @@ theorem stalkSolution_comparison (p : (SmallEtale.topology B X.obj X.property).P
       (targetRelPresentation V k P pres).sheaf) :
     ((sourceRelPresentation g V k P pres hg).stalkSolution p x₀ k₀
         ((p.sheafFiber (A := Type u)).map (comparison g hg V k P pres)
-          ((g.targetSitePointIso p).hom.app _ τ))).1 =
+          ((g.targetSitePointIso p).hom.app _ τ))).val =
       fun i => g.targetStalkRingMap p
-        (((targetRelPresentation V k P pres).stalkSolution (g.targetSitePoint p) y₀ l₀ τ).1 i) := by
+        (((targetRelPresentation V k P pres).stalkSolution (g.targetSitePoint p) y₀ l₀
+            τ).val i) := by
   let presX := sourceRelPresentation g V k P pres hg
   let presY := targetRelPresentation V k P pres
   let q := g.targetSitePoint p
@@ -325,10 +328,10 @@ theorem bijective_sheafFiber_comparison
     obtain ⟨τ₂, rfl⟩ := hι.2 a₂
     refine congrArg _ (hSY.1 (hM.1 (Subtype.ext ?_)))
     exact (hsq τ₁).symm.trans
-      ((congrArg (fun z => (presX.stalkSolution p x₀ k₀ z).1) h).trans (hsq τ₂))
-  · obtain ⟨α, hα⟩ := hM.2 ⟨(presX.stalkSolution p x₀ k₀ ζ).1,
-      (congrArg (fun c => MvPolynomial.IsSolution P c (presX.stalkSolution p x₀ k₀ ζ).1) hcoef).mp
-        (presX.stalkSolution p x₀ k₀ ζ).2⟩
+      ((congrArg (fun z => (presX.stalkSolution p x₀ k₀ z).val) h).trans (hsq τ₂))
+  · obtain ⟨α, hα⟩ := hM.2 ⟨(presX.stalkSolution p x₀ k₀ ζ).val,
+      (congrArg (fun c => MvPolynomial.IsSolution P c (presX.stalkSolution p x₀ k₀ ζ).val) hcoef).mp
+        (presX.stalkSolution p x₀ k₀ ζ).property⟩
     obtain ⟨τ, rfl⟩ := hSY.2 α
     refine ⟨(g.targetSitePointIso p).hom.app _ τ, (presX.bijective_stalkSolution p x₀ k₀).1
       (Subtype.ext ?_)⟩

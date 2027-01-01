@@ -86,8 +86,8 @@ variable {k : Type u} [Field k] [IsAlgClosed k] {X Y : Scheme.{u}} (q : Y ⟶ Sp
 omit [Smooth (j ≫ q)] [IsAlgClosed k'] in
 /-- **`j_{k'}` sends the closed point over `x` to the closed point over `j x`.** -/
 theorem scalarExtensionMap_scalarExtensionClosedPoint (x : closedPoints X) :
-    (scalarExtensionMap q j k').base (scalarExtensionClosedPoint (j ≫ q) k' x).1 =
-      (scalarExtensionClosedPoint q k' (closedPointsMapOfOpenImmersion (j ≫ q) q j x)).1 := by
+    (scalarExtensionMap q j k').base (scalarExtensionClosedPoint (j ≫ q) k' x).val =
+      (scalarExtensionClosedPoint q k' (closedPointsMapOfOpenImmersion (j ≫ q) q j x)).val := by
   refine eq_scalarExtensionClosedPoint q k' _ ?_
   rw [← Scheme.Hom.comp_apply, scalarExtensionMap_fst, Scheme.Hom.comp_apply,
     scalarExtensionFst_scalarExtensionClosedPoint]
@@ -104,8 +104,8 @@ theorem closedPointsMapOfOpenImmersion_scalarExtensionClosedPoint (x : closedPoi
 omit [IsOpenImmersion j] [IsCurve k q] [IsCurve k (j ≫ q)] [Smooth (j ≫ q)] [IsAlgClosed k'] in
 /-- The closed point over `y` lies in `X_{k'}` exactly when `y` lies in `X`. -/
 theorem scalarExtensionClosedPoint_mem_range_iff (y : closedPoints Y) :
-    (scalarExtensionClosedPoint q k' y).1 ∈ Set.range (scalarExtensionMap q j k').base ↔
-      y.1 ∈ Set.range j.base := by
+    (scalarExtensionClosedPoint q k' y).val ∈ Set.range (scalarExtensionMap q j k').base ↔
+      y.val ∈ Set.range j.base := by
   rw [range_scalarExtensionMap, Set.mem_preimage, scalarExtensionFst_scalarExtensionClosedPoint]
 
 omit [Smooth (j ≫ q)] [IsAlgClosed k'] in
@@ -114,13 +114,13 @@ omit [Smooth (j ≫ q)] [IsAlgClosed k'] in
 (it lies in `X`), hence closed; so it is the closed point over it. -/
 theorem exists_scalarExtensionClosedPoint_eq_of_notMem_range
     (y' : closedPoints (scalarExtension k k' q))
-    (hy' : y'.1 ∉ Set.range (scalarExtensionMap q j k').base) :
-    ∃ y : closedPoints Y, y.1 ∉ Set.range j.base ∧ scalarExtensionClosedPoint q k' y = y' := by
+    (hy' : y'.val ∉ Set.range (scalarExtensionMap q j k').base) :
+    ∃ y : closedPoints Y, y.val ∉ Set.range j.base ∧ scalarExtensionClosedPoint q k' y = y' := by
   rw [range_scalarExtensionMap, Set.mem_preimage] at hy'
   have hη : j.base (genericPoint X) = genericPoint Y :=
     ((tfae_isDominant_of_isIntegral j).out 1 2).mp
-      (isDominant_of_isOpenImmersion_of_isCurve (j ≫ q) q j)
-  have hne : (scalarExtensionFst k k' q).base y'.1 ≠ genericPoint Y := fun h =>
+      (isDominant_of_isOpenImmersion_of_isCurve j)
+  have hne : (scalarExtensionFst k k' q).base y'.val ≠ genericPoint Y := fun h =>
     hy' ⟨genericPoint X, hη.trans h.symm⟩
   let y : closedPoints Y :=
     ⟨_, Stacks.AlgebraicGeometry.AmpleDimensionOne.isClosed_singleton_of_ne_genericPoint Y
@@ -143,15 +143,15 @@ theorem closedPointDivisorRestriction_mapDomain_scalarExtensionClosedPoint
   by_cases hx' : x' ∈ Set.range (scalarExtensionClosedPoint (j ≫ q) k')
   · obtain ⟨x, rfl⟩ := hx'
     rw [closedPointsMapOfOpenImmersion_scalarExtensionClosedPoint,
-      Finsupp.mapDomain_apply (injective_scalarExtensionClosedPoint q k'),
-      Finsupp.mapDomain_apply (injective_scalarExtensionClosedPoint (j ≫ q) k'),
+      Finsupp.mapDomain_apply_of_injective (injective_scalarExtensionClosedPoint q k'),
+      Finsupp.mapDomain_apply_of_injective (injective_scalarExtensionClosedPoint (j ≫ q) k'),
       closedPointDivisorRestriction_apply]
-  · rw [Finsupp.mapDomain_notin_range _ _ hx', Finsupp.mapDomain_notin_range]
+  · rw [Finsupp.mapDomain_of_notMem_range _ _ hx', Finsupp.mapDomain_of_notMem_range]
     rintro ⟨y, hy⟩
-    have hmem : (scalarExtensionClosedPoint q k' y).1 ∈
+    have hmem : (scalarExtensionClosedPoint q k' y).val ∈
         Set.range (scalarExtensionMap q j k').base := by
       rw [hy]
-      exact ⟨x'.1, rfl⟩
+      exact ⟨x'.val, rfl⟩
     rw [scalarExtensionClosedPoint_mem_range_iff] at hmem
     obtain ⟨x, hx⟩ := exists_closedPointsMapOfOpenImmersion_eq (j ≫ q) q j y hmem
     refine hx' ⟨x, injective_closedPointsMapOfOpenImmersion
@@ -206,7 +206,7 @@ theorem ker_closedPointClassGroupRestriction_scalarExtension :
   · rintro ⟨y, hy, rfl⟩
     refine ⟨scalarExtensionClosedPoint q k' y, ?_,
       (curveClassGroupScalarExtensionMap_single q k' y).symm⟩
-    show (scalarExtensionClosedPoint q k' y).1 ∉ _
+    change (scalarExtensionClosedPoint q k' y).val ∉ _
     rwa [scalarExtensionClosedPoint_mem_range_iff]
 
 /-- **`Cl(X) → Cl(X_{k'})` is injective and surjective on `ℓ`-torsion** for an open subcurve `X` of

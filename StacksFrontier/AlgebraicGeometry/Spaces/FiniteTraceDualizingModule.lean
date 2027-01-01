@@ -111,7 +111,7 @@ global section `1` of `π_*𝒪_Y`, so a section `r` of `𝒪_X` is sent to `r �
 under the structure map of the algebra `π_*𝒪_Y`. -/
 def pushforwardStructureUnit (π : Y ⟶ X) :
     SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) ⟶
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) ⟶
       pushforwardStructureModule B S hS π :=
   (pushforwardStructureModule B S hS π).unitHomEquiv.symm
     (pushforwardStructureSection B S hS π)
@@ -135,10 +135,10 @@ The relative dualizing module `ω_{Y/X}` of [Stacks, Tag 0GUZ] is characterised 
 finite — morphism `π` this is `π_*ω_{Y/X}` as an `𝒪_X`-module.  The construction itself needs no
 hypothesis on `π`; it is the identification with a pushforward from `Y` that does, through
 [Stacks, Tag 08AI]. -/
-def dualizingPushforward (π : Y ⟶ X) : Modules.{u, u} B S hS X.1 X.2 :=
-  smallEtaleInternalHomSmall B S hS X.1 X.2 (pushforwardStructureModule B S hS π)
+def dualizingPushforward (π : Y ⟶ X) : Modules.{u, u} B S hS X.obj X.property :=
+  smallEtaleInternalHomSmall B S hS X.obj X.property (pushforwardStructureModule B S hS π)
     (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- **Stacks 03M1(6) for `π_*ω_{Y/X}`.**  The pushed-forward relative dualizing module of a
 finite morphism is quasi-coherent as soon as `π_*𝒪_Y` is of finite presentation — which it is
@@ -147,18 +147,19 @@ theorem isQuasicoherentOnSite_dualizingPushforward (π : Y ⟶ X)
     (hqc : (pushforwardStructureModule B S hS π).IsQuasicoherentOnSite)
     (hfp : (pushforwardStructureModule B S hS π).IsFinitePresentationOnSite) :
     (dualizingPushforward B S hS π).IsQuasicoherentOnSite :=
-  isQuasicoherentOnSite_internalHomSheafSmall B S hS X.1 X.2 _ _ hqc
+  isQuasicoherentOnSite_internalHomSheafSmall B S hS X.obj X.property _ _ hqc
     (SheafOfModules.isQuasicoherentOnSite_unit _) hfp
 
 /-- **Stacks 07UE for `π_*ω_{Y/X}`.**  The pushed-forward relative dualizing module of a finite
 morphism is coherent as soon as `π_*𝒪_Y` is. -/
 theorem isCoherent_dualizingPushforward (π : Y ⟶ X)
-    [IsCoherent B S hS X.1 X.2 (pushforwardStructureModule B S hS π)]
-    [IsCoherent B S hS X.1 X.2
+    [IsCoherent B S hS X.obj X.property (pushforwardStructureModule B S hS π)]
+    [IsCoherent B S hS X.obj X.property
       (SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))] :
-    IsCoherent B S hS X.1 X.2 (dualizingPushforward B S hS π) :=
-  isCoherent_smallEtaleInternalHomSmall B S hS X.1 X.2 _ _
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))] :
+    IsCoherent B S hS X.obj X.property (dualizingPushforward B S hS π) :=
+  isCoherent_smallEtaleInternalHomSmall B S hS X.obj X.property _ _
 
 /-! ### The trace map -/
 
@@ -172,7 +173,7 @@ chart, so the internal Hom of two modules at universe `u` has its sections at `u
 the lift along which the universe-`u` model of the internal Hom is compared with it. -/
 abbrev traceLift :=
   Stacks.SheafOfModules.moduleULift.{u + 1}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
 
 /-- The trace at the raised module universe: evaluation at `1 ∈ π_*𝒪_Y`, read through the
 identification of the universe lift of the internal Hom with the internal Hom of the universe
@@ -182,13 +183,13 @@ def dualizingTraceLift :
       (traceLift B S hS (X := X)).obj
         (SheafOfModules.unit
           (Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)) :=
-  (smallEtaleInternalHomSmallIso B S hS X.1 X.2 _ _).hom ≫
-    (RingedSite.internalHomSheafULiftIso (smallEtaleRingedSite B S hS X.1 X.2)
+            (smallEtaleRingedSite B S hS X.obj X.property).O)) :=
+  (smallEtaleInternalHomSmallIso B S hS X.obj X.property _ _).hom ≫
+    (RingedSite.internalHomSheafULiftIso (smallEtaleRingedSite B S hS X.obj X.property)
       (pushforwardStructureModule B S hS π) _).inv ≫
-    smallEtaleInternalHomMapLeft B S hS X.1 X.2
+    smallEtaleInternalHomMapLeft B S hS X.obj X.property
       ((traceLift B S hS (X := X)).map (pushforwardStructureUnit B S hS π)) _ ≫
-    (RingedSite.internalHomSheafULiftUnitIso (smallEtaleRingedSite B S hS X.1 X.2) _).hom
+    (RingedSite.internalHomSheafULiftUnitIso (smallEtaleRingedSite B S hS X.obj X.property) _).hom
 
 /-- **The trace `Tr_π : π_*ω_{Y/X} ⟶ 𝒪_X` of a finite morphism of algebraic spaces.**
 
@@ -200,10 +201,10 @@ only global map `π_*𝒪_Y ⟶ 𝒪_X` there is. -/
 def dualizingTrace :
     dualizingPushforward B S hS π ⟶
       SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) :=
   (Stacks.SheafOfModules.moduleULiftFullyFaithful.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).preimage
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).preimage
     (dualizingTraceLift B S hS π)
 
 /-- The universe lift of the trace is the composite it was descended from.  This pins
@@ -214,7 +215,7 @@ theorem moduleULift_map_dualizingTrace :
       dualizingTraceLift B S hS π :=
   (Stacks.SheafOfModules.moduleULiftFullyFaithful.{u + 1}
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O)).map_preimage _
+      (smallEtaleRingedSite B S hS X.obj X.property).O)).map_preimage _
 
 end Trace
 

@@ -33,6 +33,16 @@ and of [Stacks Project, Tag 0E42].
 * [Stacks Project, Tag 0E41](https://stacks.math.columbia.edu/tag/0E41)
 -/
 
+attribute [local instance high] AlgebraicGeometry.Space.modelWEqualsLocallyBijectiveULift
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+  AlgebraicGeometry.Space.modelHasSheafifyULift
+
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for sheaves of modules on a small site.
@@ -44,9 +54,6 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 open AlgebraicGeometry.Space Deformation.AlgebraExtension Stacks.Cohomology.SiteModules
 
 universe w u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 
 namespace Deformation.Examples
 

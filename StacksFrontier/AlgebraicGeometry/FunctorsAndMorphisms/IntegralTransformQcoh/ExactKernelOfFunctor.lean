@@ -112,9 +112,9 @@ theorem isIso_kernelTransform_of_isLimit
     (kernelTransform R X Y F hF) (cechMultifork V G) (hlim G)
     (isLimitIntegralTransformCechMultifork R X Y (openKernelSystem R X Y F hF).glued V hs G) ?_
   rintro (i | p)
-  · exact isIso_kernelTransform_app_pushforward R X Y F hF i.1 _
+  · exact isIso_kernelTransform_app_pushforward R X Y F hF i.val _
   · exact isIso_kernelTransform_app_pushforward R X Y F hF
-      ⟨V p.1 ⊓ V p.2, IsAffineOpen.inf p.1.1.2 p.2.1.2⟩ _
+      ⟨V p.1 ⊓ V p.2, IsAffineOpen.inf p.1.val.property p.2.val.property⟩ _
 
 /-- **The transformation `t : F ⟶ F_K` of Tag 0GPA is an isomorphism when `F` is left exact.** -/
 theorem isIso_kernelTransform_of_preservesFiniteLimits
@@ -170,7 +170,7 @@ theorem isZero_rightDerived_integralTransformIntegrand_pushforward
     IsZero (((Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).rightDerived q).obj
       ((integralTransformIntegrand R X Y K).obj
         ((quasicoherentPushforward (U : X.left.Opens).ι).obj N))) := by
-  have : IsAffine (openSubOver R X (U : X.left.Opens)).left := U.2
+  have : IsAffine (openSubOver R X (U : X.left.Opens)).left := U.property
   have : ((integralTransformIntegrand R (openSubOver R X (U : X.left.Opens)) Y
       (sourceChangeKernel R X (openSubOver R X (U : X.left.Opens)) Y
         (openSubOverHom R X (U : X.left.Opens)) K)).obj N).IsQuasicoherent :=
@@ -230,7 +230,7 @@ theorem isZero_rightDerived_integralTransformIntegrand_of_exactFunctor
         fun i => (cechObj (V (e.symm i))).obj G)
     rw [IsZero.iff_id_eq_zero]
     exact biproduct.hom_ext _ _ fun j => IsZero.eq_of_tgt
-      (isZero_rightDerived_integralTransformIntegrand_pushforward R X Y K (e.symm j).1 _ n hn) _ _
+      (isZero_rightDerived_integralTransformIntegrand_pushforward R X Y K (e.symm j).val _ n hn) _ _
   have hone : ∀ G : Scheme.QuasicoherentModules X.left,
       IsZero (((Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).rightDerived 1).obj
         ((integralTransformIntegrand R X Y K).obj G)) := by
@@ -258,7 +258,7 @@ theorem isZero_rightDerived_integralTransformIntegrand_of_exactFunctor
     change Epi (((Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).rightDerived 0).map
       ((integralTransformIntegrand R X Y K).map
         (cokernel.π (biproduct.lift fun i => (cechUnit (V (e.symm i))).app G))))
-    exact epi_of_epi_fac hnat.symm
+    exact @epi_of_epi_fac _ _ _ _ _ _ _ _ (epi_comp' hepi (IsIso.epi_of_iso _)) hnat.symm
   have hall : ∀ n : ℕ, ∀ G : Scheme.QuasicoherentModules X.left,
       IsZero (((Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)).rightDerived (n + 1)).obj
         ((integralTransformIntegrand R X Y K).obj G)) := by

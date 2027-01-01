@@ -29,7 +29,7 @@ and module cases here take them too. They are helper lemmas: the unconditional p
 Stacks 095P apply them with those hypotheses supplied, in
 `StacksFrontier/AlgebraicGeometry/EtaleCohomology/Constructible/SetEssentiallyConstantColimit.lean`
 and
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Constructible/ModuleEssentiallyConstantColimit.lean`.
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ModuleEssentiallyConstantColimit`.
 In the abelian case Stacks 095N for `ℤ`-modules is supplied here, by
 `AlgebraicGeometry.hasFiniteShriekPresentation_of_isConstructibleModuleSheaf_int`.
 
@@ -101,11 +101,11 @@ This is a helper lemma. It is used by the unconditional
 `StacksFrontier/AlgebraicGeometry/EtaleCohomology/Constructible/SetEssentiallyConstantColimit.lean`,
 which supplies `h09Y9` by Stacks 09Y9. -/
 public theorem isEssentiallyConstantWith_of_isConstructibleSetSheaf_colimit
-    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.1] [QuasiSeparatedSpace X.1]
-    (h09Y9 : ∀ G : Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)),
+    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
+    (h09Y9 : ∀ G : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)),
       IsConstructibleSetSheaf B X G → HasFiniteQCSRepresentableCoequalizerPresentation B X G)
     {I : Type v} [Category.{v'} I] [IsFiltered I] [EssentiallySmall.{u + 1} I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B X.1 X.property) (Type (u + 1)))
+    (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
     (t : Cocone F) (ht : IsColimit t)
     (hF : ∀ i, IsConstructibleSetSheaf B X (F.obj i))
     (hcolim : IsConstructibleSetSheaf B X t.pt) :
@@ -124,21 +124,21 @@ of Stacks 09Z4, Stacks 095N for `ℤ`-modules, is
 `AlgebraicGeometry.hasFiniteShriekPresentation_of_isConstructibleModuleSheaf_int`. -/
 @[stacks 095P "part (2), sheaves of abelian groups"]
 public theorem isEssentiallyConstantWith_of_isConstructibleAbelianSheaf_colimit
-    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+    (B : BigEtaleSite.{u}) (X : B.Scheme) [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) AddCommGrpCat.{u + 1}]
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) AddCommGrpCat.{u + 1}]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} ℤ)
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} ℤ)]
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} ℤ)]
     {I : Type v} [Category.{v'} I] [IsFiltered I] [EssentiallySmall.{u + 1} I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B X.1 X.property) AddCommGrpCat.{u + 1})
+    (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1})
     (t : Cocone F) (ht : IsColimit t)
     (hF : ∀ i, IsConstructibleAbelianSheaf B X (F.obj i))
     (hcolim : IsConstructibleAbelianSheaf B X t.pt) :
@@ -159,24 +159,24 @@ ind-object `F_i` is essentially constant with value `F`.
 This is a helper lemma. It is used by the unconditional
 `AlgebraicGeometry.exists_isEssentiallyConstantWith_of_isConstructibleModuleSheaf_colimit`
 (Stacks 095P, part (3)) in
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/Constructible/ModuleEssentiallyConstantColimit.lean`,
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.Constructible.ModuleEssentiallyConstantColimit`,
 which supplies `h095N` by Stacks 095N. -/
 public theorem isEssentiallyConstantWith_of_isConstructibleModuleSheaf_colimit
     (B : BigEtaleSite.{u}) (X : B.Scheme) (R : Type (u + 1)) [CommRing R] [IsNoetherianRing R]
-    [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+    [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
     [∀ (S T : B.Scheme) (f : T ⟶ S),
       ((smallEtaleBaseChange B f).sheafPushforwardContinuous (ModuleCat.{u + 1} R)
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V) (ModuleCat.{u + 1} R)]
-    (h095N : ∀ G : Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R),
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V) (ModuleCat.{u + 1} R)]
+    (h095N : ∀ G : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R),
       IsConstructibleModuleSheaf B X R G →
         HasFiniteShriekPresentation.{u, u + 1, u + 1} B X R
-          (fun W ↦ CompactSpace ((SmallEtale.toScheme B X.1 X.property).obj W) ∧
-            QuasiSeparatedSpace ((SmallEtale.toScheme B X.1 X.property).obj W)) G)
+          (fun W ↦ CompactSpace ((SmallEtale.toScheme B X.obj X.property).obj W) ∧
+            QuasiSeparatedSpace ((SmallEtale.toScheme B X.obj X.property).obj W)) G)
     {I : Type v} [Category.{v'} I] [IsFiltered I] [EssentiallySmall.{u + 1} I]
-    (F : I ⥤ Sheaf (SmallEtale.topology B X.1 X.property) (ModuleCat.{u + 1} R))
+    (F : I ⥤ Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} R))
     (t : Cocone F) (ht : IsColimit t)
     (hF : ∀ i, IsConstructibleModuleSheaf B X R (F.obj i))
     (hcolim : IsConstructibleModuleSheaf B X R t.pt) :

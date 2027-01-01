@@ -68,7 +68,7 @@ public theorem exists_isClosedImmersion_affineSpace {X S : Scheme.{u}} [IsAffine
     simp only [hv, Set.mem_range, Finset.mem_coe]
     refine ⟨?_, fun hx => ⟨⟨s.equivFin ⟨x, hx⟩⟩, by simp⟩⟩
     rintro ⟨i, rfl⟩
-    exact (s.equivFin.symm i.down).2
+    exact (s.equivFin.symm i.down).property
   have hsurj : Function.Surjective (MvPolynomial.aeval v (R := Γ(S, ⊤))) := by
     rw [← AlgHom.range_eq_top, ← Algebra.adjoin_range_eq_range_aeval, hrange, hs]
   have hover : AffineSpace.homOfVector f v ≫
@@ -96,15 +96,15 @@ public theorem exists_isClosedImmersion_affineSpace {X S : Scheme.{u}} [IsAffine
 of the target with `U ⊆ f⁻¹(V)`, the induced morphism `U ⟶ V` factors as a closed immersion into
 an affine space over `V` followed by the structure morphism of that affine space. -/
 public theorem exists_isClosedImmersion_affineSpace_resLE {X S : Scheme.{u}} (f : X ⟶ S)
-    [LocallyOfFiniteType f] (V : S.affineOpens) (U : X.affineOpens) (h : U.1 ≤ f ⁻¹ᵁ V.1) :
-    ∃ (n : ℕ) (i : (U.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})),
+    [LocallyOfFiniteType f] (V : S.affineOpens) (U : X.affineOpens) (h : U.val ≤ f ⁻¹ᵁ V.val) :
+    ∃ (n : ℕ) (i : (U.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom =
-          f.resLE V.1 U.1 h :=
-  let : IsAffine (U.1 : Scheme.{u}) := U.2
-  let : IsAffine (V.1 : Scheme.{u}) := V.2
-  let := locallyOfFiniteType_resLE f V.1 U.1 h
-  exists_isClosedImmersion_affineSpace (f.resLE V.1 U.1 h)
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom =
+          f.resLE V.val U.val h :=
+  let : IsAffine (U.val : Scheme.{u}) := U.property
+  let : IsAffine (V.val : Scheme.{u}) := V.property
+  let := locallyOfFiniteType_resLE f V.val U.val h
+  exists_isClosedImmersion_affineSpace (f.resLE V.val U.val h)
 
 /-- The structure morphism `𝔸(I; Y) ⟶ Y` of an affine space over a scheme `Y`, on an arbitrary
 index type `I`, is flat. -/

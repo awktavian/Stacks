@@ -99,15 +99,15 @@ change of the corresponding morphism `Z_T → W` along `Z_{T'} → Z_T`. -/
 noncomputable def SectionsOver.restrict {Z T T' : BigFppfOver B U hU}
     {W : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} {w : W ⟶ yoneda.obj Z} (f : T' ⟶ T)
     (σ : SectionsOver B U hU Z T W w) : SectionsOver B U hU Z T' W w :=
-  ⟨prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫ σ.1, by
-    rw [Category.assoc, σ.2, prod.map_snd, Category.comp_id]⟩
+  ⟨prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫ σ.val, by
+    rw [Category.assoc, σ.property, prod.map_snd, Category.comp_id]⟩
 
 /-- Restriction of a section is base change of the corresponding morphism `Z_T → W`. -/
 @[simp]
 theorem SectionsOver.restrict_coe {Z T T' : BigFppfOver B U hU}
     {W : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u} {w : W ⟶ yoneda.obj Z} (f : T' ⟶ T)
     (σ : SectionsOver B U hU Z T W w) :
-    (SectionsOver.restrict f σ).1 = prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫ σ.1 :=
+    (SectionsOver.restrict f σ).val = prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫ σ.val :=
   rfl
 
 /-- Restriction along the identity does nothing. -/
@@ -181,8 +181,8 @@ theorem exists_sectionSpace (Z : BigFppfOver B U hU)
           SectionsOver B U hU Z T W w,
         ∀ (T T' : BigFppfOver B U hU) (f : T' ⟶ T)
           (s : F.obj (Opposite.op T)),
-          ((e T') (F.map f.op s)).1 =
-            prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫ ((e T) s).1 :=
+          ((e T') (F.map f.op s)).val =
+            prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫ ((e T) s).val :=
   ⟨sectionPresheaf B U hU Z W w, fun T => sectionPresheafEquiv B U hU Z W w (op T),
     fun T T' f s => by rw [sectionPresheafEquiv_map]; simp⟩
 
@@ -205,9 +205,9 @@ theorem sectionSpaceEquiv_map (Z T T' : BigFppfOver B U hU)
     (W : (BigFppfOver B U hU)ᵒᵖ ⥤ Type u) (w : W ⟶ yoneda.obj Z) (f : T' ⟶ T)
     (s : (sectionSpace B U hU Z W w).obj (Opposite.op T)) :
     ((sectionSpaceEquiv B U hU Z T' W w)
-      ((sectionSpace B U hU Z W w).map f.op s)).1 =
+      ((sectionSpace B U hU Z W w).map f.op s)).val =
         prod.map (yoneda.map f) (𝟙 (yoneda.obj Z)) ≫
-          ((sectionSpaceEquiv B U hU Z T W w) s).1 :=
+          ((sectionSpaceEquiv B U hU Z T W w) s).val :=
   (Classical.choose_spec (Classical.choose_spec
     (exists_sectionSpace B U hU Z W w))) T T' f s
 

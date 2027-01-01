@@ -87,7 +87,6 @@ namespace Stacks.LocalCohomology.UniformityIII
 attribute [local instance] modulesMonoidal modulesMonoidal' modulesEnoughInjectives
 attribute [local instance] sheafSectionsPreservesFiniteLimits secFPreservesFiniteLimits
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} [CommRing A] [IsNoetherianRing A] (I : Ideal A)
 
@@ -99,7 +98,7 @@ Every field is a proved result about the blowup; see the module docstring for th
 def blowupTwistedModuleSituationOf (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ) (hcn : c ≤ n) :
     TwistedModuleSituation A I n c where
   toModuleSituation := blowupModuleSituationOf I q₀ h n c hcn
-  Htr M i q q' hq := (blowupHtr I (resModule I n M.1) i q q' hq).hom
+  Htr M i q q' hq := (blowupHtr I (resModule I n M.val) i q q' hq).hom
   HGtr M i q q' hq := (blowupHGtr I i q q' hq (S := blowupPresShortComplex I n c M)).hom
   HGtr_trans M i q q' q'' hq hq' hq'' x :=
     ConcreteCategory.congr_hom
@@ -145,7 +144,7 @@ theorem blowupHtr_eq_zero (M : ANCModule I n c) {i k : ℕ} {q r : ℤ} (hle : r
     (hi : 1 ≤ i) (hk : 1 ≤ k)
     (hik : i + k + 1 = (exists_forall_subsingleton_blowupH I).choose)
     (hr : r + k * c = q) (hq : (q₀ : ℤ) + k * c ≤ q) :
-    blowupHtr I (resModule I n M.1) i q r hle = 0 :=
+    blowupHtr I (resModule I n M.val) i q r hle = 0 :=
   ModuleCat.hom_ext
     ((blowupTwistedModuleSituationOf I q₀ h n c hcn).Htr_eq_zero M hle hi hk hik hr hq)
 
@@ -170,7 +169,7 @@ the canonical map of clause (4) at `r`. -/
 theorem range_blowupHtr_le (M : ANCModule I n c) {k r : ℕ} {q : ℤ} (hle : (r : ℤ) ≤ q)
     (hk : 1 ≤ k) (hkd : k + 1 = (exists_forall_subsingleton_blowupH I).choose)
     (hr : (r : ℤ) + k * c = q) (hq : (q₀ : ℤ) + k * c ≤ q) :
-    LinearMap.range (blowupHtr I (resModule I n M.1) 0 q (r : ℤ) hle).hom ≤
+    LinearMap.range (blowupHtr I (resModule I n M.val) 0 q (r : ℤ) hle).hom ≤
       LinearMap.range (twistedPullbackSecM I q₀ h n c hcn M r) :=
   (blowupTwistedModuleSituationOf I q₀ h n c hcn).range_Htr_le M hle hk hkd hr hq
 
@@ -203,7 +202,7 @@ theorem nonempty_twistedModuleSituation_two :
 /-- At that instance the `(A, n, c)`-modules the witness is applied to include a nonzero one:
 `(ℤ ⧸ 4) ⧸ (2)·(ℤ ⧸ 4) ≅ ℤ ⧸ 2`. So the clauses are not statements about zero modules there. -/
 theorem nontrivial_quotPowANCModule_two :
-    Nontrivial (quotPowANCModule (Ideal.span {(2 : ℤ)}) 2 1).1 :=
+    Nontrivial (quotPowANCModule (Ideal.span {(2 : ℤ)}) 2 1).val :=
   nontrivial_quotPowANCModule (Ideal.span {(2 : ℤ)}) 2 1 map_mk_span_two_ne_top
 
 /-- And that module is not free over `A ⧸ Iⁿ = ℤ ⧸ 4`, so clause (4) at this witness is not a
@@ -218,7 +217,7 @@ rather than exhibited: there `d` is the literal `0`, so those clauses are unsati
 every `A` and `I`. -/
 theorem not_free_quotPowANCModule_two :
     ¬ Module.Free (ℤ ⧸ (Ideal.span {(2 : ℤ)}) ^ 2)
-      (quotPowANCModule (Ideal.span {(2 : ℤ)}) 2 1).1 :=
+      (quotPowANCModule (Ideal.span {(2 : ℤ)}) 2 1).val :=
   not_free_quotPowANCModule (Ideal.span {(2 : ℤ)}) 2 1
     (by
       rw [Ne, Ideal.map_eq_bot_iff_le_ker, Ideal.mk_ker, pow_one]

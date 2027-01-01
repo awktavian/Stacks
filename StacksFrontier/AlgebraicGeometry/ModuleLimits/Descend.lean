@@ -204,7 +204,7 @@ theorem exists_finitePresentation_epi_pullback (hepi : AffineCounitEpi.{u})
     { app := fun j => (Scheme.Modules.pullback f).map (φ.app j) ≫ ε
       naturality := by
         intro j k g
-        show (Scheme.Modules.pullback f).map (E.map g) ≫
+        change (Scheme.Modules.pullback f).map (E.map g) ≫
           (Scheme.Modules.pullback f).map (φ.app k) ≫ ε = _
         rw [← Category.assoc, ← Functor.map_comp]
         simp [φ.naturality] }
@@ -287,7 +287,7 @@ theorem exists_isFinitePresentation_pullback_iso_of_inputs
     Abelian.epiIsCokernelOfKernel
       (KernelFork.ofι (kernel.ι p) (kernel.condition p)) (kernelIsKernel p)
   let eF : cokernel φ ≅ F :=
-    cokernelEpiComp q (kernel.ι p) ≪≫
+    cokernelEpiComp (kernel.ι p) q ≪≫
       (cokernelIsCokernel (kernel.ι p)).coconePointUniqueUpToIso hpC
   exact ⟨eF.symm ≪≫ eC.symm ≪≫
     (PreservesCokernel.iso (Scheme.Modules.pullback (c.π.app j)) φj).symm⟩

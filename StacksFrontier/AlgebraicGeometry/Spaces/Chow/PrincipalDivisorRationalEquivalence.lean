@@ -85,7 +85,7 @@ theorem ordTotalFracInt_ringEquivOfRingEquiv {A B : Type*} [CommRing A] [CommRin
       exact hx.mul (IsLocalization.map_units KA b)
     exact mem_nonZeroDivisors_of_injective (IsFractionRing.injective A KA) hu.mem_nonZeroDivisors
   let a : nonZeroDivisors A := ⟨a₀, ha₀⟩
-  show ordTotalFracInt B (IsFractionRing.ringEquivOfRingEquiv φ
+  change ordTotalFracInt B (IsFractionRing.ringEquivOfRingEquiv φ
     (IsLocalization.mk' KA (a : A) b) : KB) _ =
       ordTotalFracInt A (IsLocalization.mk' KA (a : A) b) hx
   have hloc : IsLocalHom (φ : A →+* B) := inferInstance
@@ -98,12 +98,12 @@ theorem ordTotalFracInt_ringEquivOfRingEquiv {A B : Type*} [CommRing A] [CommRin
       isSimpleModule_iff_isCoatom.2 (IsLocalRing.maximalIdeal.isMaximal B).out
     exact Module.length_eq_one _ _
   have hu' : IsUnit (IsLocalization.mk' KB ((φ : A →+* B) (a : A))
-      (⟨(φ : A →+* B) (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ :
+      (⟨(φ : A →+* B) (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ :
         nonZeroDivisors B)) :=
-    isUnit_mk'_of_mem _ (map_mem_nonZeroDivisors_of_flatHom hflat a.2) _
+    isUnit_mk'_of_mem _ (map_mem_nonZeroDivisors_of_flatHom hflat a.property) _
   have heq : (IsFractionRing.ringEquivOfRingEquiv φ (IsLocalization.mk' KA (a : A) b) : KB) =
       IsLocalization.mk' KB ((φ : A →+* B) (a : A))
-        (⟨(φ : A →+* B) (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.2⟩ :
+        (⟨(φ : A →+* B) (b : A), map_mem_nonZeroDivisors_of_flatHom hflat b.property⟩ :
           nonZeroDivisors B) :=
     IsLocalization.ringEquivOfRingEquiv_mk' _ _ _
   rw [ordTotalFracInt_congr B _ hu' heq,
@@ -181,8 +181,9 @@ theorem bijective_rationalFunctionMap_of_isIso (p : X ⟶ Y) [IsIso p] :
       (pointsMap_genericPoint_of_isIso B S hS hX hY hintX hintY p)) := by
   have hmono : Mono (residueFieldMorphism B S hS X hintX.2.1 (genericPoint B S hS hX hintX) ≫
       p) := by
-    have := (residueFieldRepresentative B S hS X hintX.2.1 (genericPoint B S hS hX hintX)).2.2
-    infer_instance
+    have : Mono (residueFieldMorphism B S hS X hintX.2.1 (genericPoint B S hS hX hintX)) :=
+      (residueFieldRepresentative B S hS X hintX.2.1 (genericPoint B S hS hX hintX)).property.2
+    exact @mono_comp _ _ _ _ _ _ this p (IsIso.mono_of_iso p)
   have hiso := (isIso_residueFieldHom_iff_mono B S hS X Y hY hintX.2.1 hintY.2.1 p
     (genericPoint B S hS hX hintX)).2 hmono
   have hb : Function.Bijective (residueFieldHom B S hS X Y hY hintX.2.1 hintY.2.1 p
@@ -325,19 +326,19 @@ theorem isRationallyEquivalentToZero_of_coe_eq_canonicalPrincipalCycleCoefficien
       (pointsMap_genericPoint_of_isIso D.site D.base D.base_mem hYg.1 hX.1 hYint hint
         T.subspace.ι) P' (up P') (hgen P') f
   -- the cycle on `⊤` pushing forward to `α`
-  have hc : (fun Z' => α.1 (push Z')) ∈ cyclesOfDimension D (T.subspace.ι ≫ sX) (n - 1) := by
+  have hc : (fun Z' => α.val (push Z')) ∈ cyclesOfDimension D (T.subspace.ι ≫ sX) (n - 1) := by
     refine ⟨locallyFinite_of_continuous_comap
         (continuous_pointsMap D.site D.base D.base_mem T.subspace.ι)
         (IntegralClosedSubspace.injective_pushforward D.site D.base D.base_mem hX.1
           T.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) T.isClosedSubspace.2)
-        (fun Z' => ?_) α.2.1, fun Z' hZ' => ?_⟩
+        (fun Z' => ?_) α.property.1, fun Z' hZ' => ?_⟩
     · split_ifs
       · simp
       · rw [IntegralClosedSubspace.subspacePointSet_pushforward]
     · rw [← IntegralClosedSubspace.deltaDimension_pushforward D sX hX.2.2 hX.1
         T.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) T.isClosedSubspace.2 Z']
-      exact α.2.2 _ hZ'
-  let c : CycleGroup D (T.subspace.ι ≫ sX) (n - 1) := ⟨fun Z' => α.1 (push Z'), hc⟩
+      exact α.property.2 _ hZ'
+  let c : CycleGroup D (T.subspace.ι ≫ sX) (n - 1) := ⟨fun Z' => α.val (push Z'), hc⟩
   have hpush : integralClosedSubspacePushforward D sX hX T (n - 1) c = α := by
     refine Subtype.ext (funext fun Z => ?_)
     obtain ⟨Z', rfl⟩ := IntegralClosedSubspace.exists_pushforward_eq D.site D.base D.base_mem
@@ -346,7 +347,7 @@ theorem isRationallyEquivalentToZero_of_coe_eq_canonicalPrincipalCycleCoefficien
         rw [IntegralClosedSubspace.range_pointsMap_top]
         exact Set.subset_univ _)
     exact cycleClosedPushforward_apply_pushforward D hX.1 T.isClosedSubspace.1
-      (D.isDecentSpace_of_isGood sX hX) T.isClosedSubspace.2 c.1 Z'
+      (D.isDecentSpace_of_isGood sX hX) T.isClosedSubspace.2 c.val Z'
   refine ⟨PUnit.{v + 1}, fun _ => T, fun _ => ⟨Set.univ, Filter.univ_mem, Set.toFinite _⟩,
     fun _ => c, fun _ => by rw [hTdim, sub_add_cancel], fun _ => ?_, ?_⟩
   · refine ⟨hYg, hYint, Units.map (eR : rationalFunctions D.site D.base D.base_mem hX.1 →*
@@ -358,7 +359,7 @@ theorem isRationallyEquivalentToZero_of_coe_eq_canonicalPrincipalCycleCoefficien
     let := EX.isNoetherianRing
     let := EX.krullDimLE
     funext Z'
-    show α.1 (push Z') = _
+    change α.val (push Z') = _
     rw [hα]
     by_cases h' : codimension
         (integralClosedSubspaceSupport D.site D.base D.base_mem hYg.1 Z') = 1
@@ -373,8 +374,8 @@ theorem isRationallyEquivalentToZero_of_coe_eq_canonicalPrincipalCycleCoefficien
         show canonicalPrincipalCycleCoefficients D sX hX hint f (push Z') = 0 from
           dite_eq_right ((not_congr (hcod Z')).1 h')]
   · refine Subtype.ext (funext fun Z => ?_)
-    show α.1 Z = ∑ᶠ _ : PUnit.{v + 1},
-      (integralClosedSubspacePushforward D sX hX T (n - 1) c).1 Z
+    change α.val Z = ∑ᶠ _ : PUnit.{v + 1},
+      (integralClosedSubspacePushforward D sX hX T (n - 1) c).val Z
     rw [finsum_unique, hpush]
 
 end RationallyTrivial

@@ -102,12 +102,13 @@ instance isLocallySurjective_hom_reduction :
 /-- **The restriction of a lift to the relations**, `ℐ = Ker(𝒜[ℰ] ⟶ 𝒪) ⟶ ℳ`. -/
 noncomputable def restriction (U : Cᵒᵖ)
     (g : kernelIdeal (Stacks.SheafOfModules.presentation J A O a E α).hom U) : M.val.obj U :=
-  P.liftKernel β.hom U ⟨g.1, by
-    have h : (β.hom ≫ P.reduction).hom.app U g.1 = 0 := by
+  P.liftKernel β.hom U ⟨g.val, by
+    have h : (β.hom ≫ P.reduction).hom.app U g.val = 0 := by
       rw [β.hom_reduction]
-      exact g.2
+      exact g.property
     exact h⟩
 
+omit hα in
 /-- The inclusion `ℳ ⟶ 𝒪'_P` sends the restriction of a lift at a relation `g` to the image of
 `g` under the homomorphism determined by the lift. -/
 theorem incl_restriction (U : Cᵒᵖ)
@@ -134,6 +135,7 @@ theorem comp_hom {φ : M ⟶ N} (k : MapAlong φ P Q) : (β.comp k).hom = β.hom
       ← Category.assoc, β.variable_hom]
     rfl
 
+omit hα in
 /-- **Step 2 of the proof of [Stacks Project, Tag 08UG].** Transporting a lift along a morphism
 of extensions along `φ` composes its restriction to the relations with `φ`. -/
 theorem restriction_comp {φ : M ⟶ N} (k : MapAlong φ P Q) (U : Cᵒᵖ)
@@ -142,7 +144,7 @@ theorem restriction_comp {φ : M ⟶ N} (k : MapAlong φ P Q) (U : Cᵒᵖ)
   refine Q.incl_injective ?_
   rw [incl_restriction, comp_hom]
   refine Eq.trans ?_ (k.kernel_comm U (β.restriction U g))
-  show k.hom.hom.app U (β.hom.hom.app U _) = k.hom.hom.app U (P.incl (β.restriction U g))
+  change k.hom.hom.app U (β.hom.hom.app U _) = k.hom.hom.app U (P.incl (β.restriction U g))
   rw [incl_restriction]
 
 variable [J.WEqualsLocallyBijective CommRingCat.{u}] [J.HasSheafCompose (forget CommRingCat.{u})]
@@ -159,12 +161,12 @@ theorem nonempty_mapAlong {φ : M ⟶ N} (β' : GeneratorLift α Q)
     β'.hom (by rw [β'.hom_reduction, β.hom_reduction]) β'.coefficientMap_hom fun U g => by
       have hg : (g : (freeAlgebraSheaf J A E).obj.obj U) ∈
           kernelIdeal (Stacks.SheafOfModules.presentation J A O a E α).hom U := by
-        have h0 : (β.hom ≫ P.reduction).hom.app U g.1 = 0 := g.2
-        have h1 : (β.hom ≫ P.reduction).hom.app U g.1 =
-            (Stacks.SheafOfModules.presentation J A O a E α).hom.app U g.1 :=
-          congrArg (fun t : freeAlgebraSheaf J A E ⟶ O => t.hom.app U g.1) β.hom_reduction
+        have h0 : (β.hom ≫ P.reduction).hom.app U g.val = 0 := g.property
+        have h1 : (β.hom ≫ P.reduction).hom.app U g.val =
+            (Stacks.SheafOfModules.presentation J A O a E α).hom.app U g.val :=
+          congrArg (fun t : freeAlgebraSheaf J A E ⟶ O => t.hom.app U g.val) β.hom_reduction
         exact h1.symm.trans h0
-      rw [← β'.incl_restriction U ⟨g.1, hg⟩, h U ⟨g.1, hg⟩]
+      rw [← β'.incl_restriction U ⟨g.val, hg⟩, h U ⟨g.val, hg⟩]
       rfl
 
 end GeneratorLift

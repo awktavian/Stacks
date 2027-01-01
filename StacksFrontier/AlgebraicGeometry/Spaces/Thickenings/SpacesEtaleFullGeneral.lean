@@ -61,6 +61,14 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, supplied directly: instance search
+for them now times out. -/
+local instance (priority := high) hasLimit_cospan_presheaf_spacesEtaleFullGeneral
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  @HasLimitsOfShape.has_limit _ _ _ _ functorCategoryHasLimitsOfShape _
+
 /-! ### The graph of a morphism into a space unramified over the base -/
 
 section Graph
@@ -144,8 +152,14 @@ theorem mono_of_isPullback_of_isIso_of_isSurjective (hΓ : IsAlgebraicSpace B S 
     have hl₂ : pullback.snd (α ≫ h) g ≫ g = (pullback.fst (α ≫ h) g ≫ β) ≫ h := by
       rw [Category.assoc, ← hαβ, hZsq.w]
     have hpe : pullback.fst (α ≫ h) g ≫ α = pullback.fst (α ≫ h) g ≫ β := by
-      rw [← sq.lift_snd _ _ hl₁, ← sq.lift_snd _ _ hl₂,
-        (cancel_mono h').mp ((sq.lift_fst _ _ hl₁).trans (sq.lift_fst _ _ hl₂).symm)]
+      have e₁ : sq.lift _ _ hl₁ ≫ q = pullback.fst (α ≫ h) g ≫ α :=
+        IsPullback.lift_snd sq _ _ hl₁
+      have e₂ : sq.lift _ _ hl₂ ≫ q = pullback.fst (α ≫ h) g ≫ β :=
+        IsPullback.lift_snd sq _ _ hl₂
+      have : Mono h' := IsIso.mono_of_iso h'
+      have e₃ : sq.lift _ _ hl₁ = sq.lift _ _ hl₂ :=
+        (cancel_mono h').mp ((sq.lift_fst _ _ hl₁).trans (sq.lift_fst _ _ hl₂).symm)
+      rw [← e₁, ← e₂, e₃]
     exact eq_of_comp_eq_of_isSurjective B S hS hΓ hT h hh α β hαβ _ hp hpe
   rw [NatTrans.mono_iff_mono_app]
   intro U
@@ -269,30 +283,30 @@ variable {Y : AlgebraicSpaces B S hS}
 
 /-- Every morphism between two base changes along the inclusion of a thickening of arbitrary order
 is the base change of a morphism of the spaces-étale site of the ambient space. -/
-private theorem exists_map_eq_spacesBaseChange_of_isThickening {G : Subfunctor Y.1}
+private theorem exists_map_eq_spacesBaseChange_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G)
     (D : SpacesBaseChange B S hS (IsThickening.inclusion B S hS hG))
     (V' V : SpacesEtale B S hS Y) (c : D.functor.obj V' ⟶ D.functor.obj V) :
     ∃ a : V' ⟶ V, D.functor.map a = c := by
-  have hWsq : IsPullback (pullback.fst V'.1.hom.hom V.1.hom.hom)
-      (pullback.snd V'.1.hom.hom V.1.hom.hom) V'.1.hom.hom V.1.hom.hom :=
+  have hWsq : IsPullback (pullback.fst V'.obj.hom.hom V.obj.hom.hom)
+      (pullback.snd V'.obj.hom.hom V.obj.hom.hom) V'.obj.hom.hom V.obj.hom.hom :=
     IsPullback.of_hasPullback _ _
-  have hW : IsAlgebraicSpace B S hS (pullback V'.1.hom.hom V.1.hom.hom) :=
-    isAlgebraicSpace_of_isPullback V'.1.left.property V.1.left.property Y.property.isSheaf
+  have hW : IsAlgebraicSpace B S hS (pullback V'.obj.hom.hom V.obj.hom.hom) :=
+    isAlgebraicSpace_of_isPullback V'.obj.left.property V.obj.left.property Y.property.isSheaf
       Y.property.diagonal_representable hWsq
-  have hp₁ : IsEtale B S hS (pullback.fst V'.1.hom.hom V.1.hom.hom) :=
+  have hp₁ : IsEtale B S hS (pullback.fst V'.obj.hom.hom V.obj.hom.hom) :=
     isEtale_of_isPullback B S hS
-      (ObjectProperty.homMk (pullback.snd V'.1.hom.hom V.1.hom.hom) :
-        (⟨pullback V'.1.hom.hom V.1.hom.hom, hW⟩ : AlgebraicSpaces B S hS) ⟶ V.1.left)
-      (ObjectProperty.homMk (pullback.fst V'.1.hom.hom V.1.hom.hom)) V.1.hom V'.1.hom
+      (ObjectProperty.homMk (pullback.snd V'.obj.hom.hom V.obj.hom.hom) :
+        (⟨pullback V'.obj.hom.hom V.obj.hom.hom, hW⟩ : AlgebraicSpaces B S hS) ⟶ V.obj.left)
+      (ObjectProperty.homMk (pullback.fst V'.obj.hom.hom V.obj.hom.hom)) V.obj.hom V'.obj.hom
       (IsPullback.of_map_of_faithful (ObjectProperty.ι _) hWsq.flip) V.property
   obtain ⟨a, haV, haπ⟩ := exists_hom_baseChange_eq_of_isThickening B S hS Y.property
-    V'.1.left.property (D.functor.obj V').1.left.property (D.functor.obj V).1.left.property
+    V'.obj.left.property (D.functor.obj V').obj.left.property (D.functor.obj V).obj.left.property
     hW hG hWsq hp₁ rfl (AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V'))
     (AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V))
     (isUnramified_of_isEtale B S hS (D.functor.obj V).property) c.hom.left.hom
     (congrArg (fun k ↦ k.hom) (Over.w c.hom))
-  have hα : (ObjectProperty.homMk a : V'.1.left ⟶ V.1.left) ≫ V.1.hom = V'.1.hom :=
+  have hα : (ObjectProperty.homMk a : V'.obj.left ⟶ V.obj.left) ≫ V.obj.hom = V'.obj.hom :=
     ObjectProperty.hom_ext _ haV
   refine ⟨ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk a) hα), ?_⟩
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext ((D.isPullback V).hom_ext ?_ ?_))
@@ -317,7 +331,7 @@ library's other fullness statement, \
 first order because it goes through the square-zero lifting property of Stacks 0611; this one \
 reproduces the source's graph argument instead, and the source's integrality and universal \
 injectivity hypotheses are not needed beyond what a thickening already gives"]
-theorem full_spacesBaseChange_of_isThickening {G : Subfunctor Y.1}
+theorem full_spacesBaseChange_of_isThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G) :
     (spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.Full where
   map_surjective {V' V} c :=
@@ -330,7 +344,7 @@ the inclusion, `V ↦ G ×_Y V`, is fully faithful from the spaces-étale site o
 @[stacks 05ZH "FULL FAITHFULNESS ONLY, at a thickening of ARBITRARY order; ESSENTIAL \
 SURJECTIVITY is not covered here, and is proved at arbitrary order in \
 `AlgebraicGeometry.Space.essSurj_spacesBaseChange_of_isThickening`"]
-noncomputable def fullyFaithfulSpacesBaseChangeOfIsThickening {G : Subfunctor Y.1}
+noncomputable def fullyFaithfulSpacesBaseChangeOfIsThickening {G : Subfunctor Y.obj}
     (hG : IsThickening B S hS Y G) :
     (spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).functor.FullyFaithful :=
   letI := full_spacesBaseChange_of_isThickening B S hS hG

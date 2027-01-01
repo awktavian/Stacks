@@ -5,6 +5,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.GroupScheme.Subgroups.Separation
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupActions
 public import StacksFrontier.AlgebraicGeometry.Spaces.MapDescent
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Separation properties of a group algebraic space

@@ -272,41 +272,41 @@ above.
 No `stacks` attribute is placed: Stacks 09VD is stated without hypotheses, and `hOV`, `hOS` and
 `hOb` remain. -/
 public theorem exists_isPseudoCoherentFromAfterPushforward_affineOpen' {S X : Scheme.{u}}
-    [IsAffine S] [IsAffine X] (V : S.affineOpens) (f : X ⟶ (V.1 : Scheme.{u}))
+    [IsAffine S] [IsAffine X] (V : S.affineOpens) (f : X ⟶ (V.val : Scheme.{u}))
     [LocallyOfFiniteType f] [QuasiCompact f]
-    (hOV : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) (V.1 : Scheme.{u}), ⊤)),
-      PushforwardStructureSheafPseudoCoherent (V.1 : Scheme.{u})
-        ((AffineSpace (ULift.{u} (Fin N)) (V.1 : Scheme.{u})).basicOpen a).toScheme)
-    (hOS : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u}) ⟶
+    (hOV : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) (V.val : Scheme.{u}), ⊤)),
+      PushforwardStructureSheafPseudoCoherent (V.val : Scheme.{u})
+        ((AffineSpace (ULift.{u} (Fin N)) (V.val : Scheme.{u})).basicOpen a).toScheme)
+    (hOS : ∀ (n N : ℕ) (p : AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u}) ⟶
         AffineSpace (ULift.{u} (Fin N)) S), IsClosedImmersion p →
       RingedSpace.IsPseudoCoherent (X := (AffineSpace (ULift.{u} (Fin N)) S).toRingedSpace)
         ((DerivedCategory.singleFunctor (AffineSpace (ULift.{u} (Fin N)) S).Modules 0).obj
           ((pushforward p).obj
             (SheafOfModules.unit
-              (AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).ringCatSheaf))))
+              (AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})).ringCatSheaf))))
     (hOb : ∀ (N : ℕ) (a : Γ(AffineSpace (ULift.{u} (Fin N)) S, ⊤)),
       PushforwardStructureSheafPseudoCoherent S
         ((AffineSpace (ULift.{u} (Fin N)) S).basicOpen a).toScheme)
     (U : X.affineOpens) (E : DerivedCategory X.Modules) (m : ℤ)
-    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.1 : Scheme.{u})),
+    (h : ∃ (n : ℕ) (i : X ⟶ AffineSpace (ULift.{u} (Fin n)) (V.val : Scheme.{u})),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.1 : Scheme.{u})).hom = f ∧
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) (V.val : Scheme.{u})).hom = f ∧
           IsPseudoCoherentFromAfterPushforward i E m) :
-    ∃ (n : ℕ) (i : (U.1 : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
+    ∃ (n : ℕ) (i : (U.val : Scheme.{u}) ⟶ AffineSpace (ULift.{u} (Fin n)) S),
       IsClosedImmersion i ∧
-        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.1.ι ≫ f ≫ V.1.ι ∧
+        i ≫ (AffineSpace.over (ULift.{u} (Fin n)) S).hom = U.val.ι ≫ f ≫ V.val.ι ∧
           IsPseudoCoherentFromAfterPushforward i
-            ((restrictFunctor U.1.ι).mapDerivedCategory.obj E) m := by
-  have hUaff : IsAffine (U.1 : Scheme.{u}) := U.2
-  have hVaff : IsAffine (V.1 : Scheme.{u}) := V.2
-  obtain ⟨N, b, hbU, hbcov⟩ := exists_fin_basicOpen_le_cover U.1
-  have hpre : ∀ j, U.1.ι ⁻¹ᵁ X.basicOpen (b j) =
-      (U.1 : Scheme.{u}).basicOpen (U.1.ι.appTop (b j)) :=
-    fun j => Scheme.preimage_basicOpen_top U.1.ι (b j)
-  have hcov : (⨆ j, (U.1 : Scheme.{u}).basicOpen (U.1.ι.appTop (b j))) = ⊤ :=
+            ((restrictFunctor U.val.ι).mapDerivedCategory.obj E) m := by
+  have hUaff : IsAffine (U.val : Scheme.{u}) := U.property
+  have hVaff : IsAffine (V.val : Scheme.{u}) := V.property
+  obtain ⟨N, b, hbU, hbcov⟩ := exists_fin_basicOpen_le_cover U.val
+  have hpre : ∀ j, U.val.ι ⁻¹ᵁ X.basicOpen (b j) =
+      (U.val : Scheme.{u}).basicOpen (U.val.ι.appTop (b j)) :=
+    fun j => Scheme.preimage_basicOpen_top U.val.ι (b j)
+  have hcov : (⨆ j, (U.val : Scheme.{u}).basicOpen (U.val.ι.appTop (b j))) = ⊤ :=
     (iSup_congr fun j => hpre j).symm.trans hbcov
   refine exists_isPseudoCoherentFromAfterPushforward_of_forall_basicOpen'
-    (U.1.ι ≫ f ≫ V.1.ι) hOb _ m (fun j => U.1.ι.appTop (b j))
+    (U.val.ι ≫ f ≫ V.val.ι) hOb _ m (fun j => U.val.ι.appTop (b j))
     ((Scheme.isStandardOpenCoverOfSpectrum_iff_iSup_basicOpen_eq_top _).mpr hcov) fun j => ?_
   obtain ⟨k, l, hl, hlo, hlpc⟩ :=
     exists_isPseudoCoherentFromAfterPushforward_basicOpen_of_affineOpen V f hOV hOS E m (b j) h

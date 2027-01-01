@@ -69,7 +69,7 @@ theorem isTraceElement_unique
       exact hx)
     exact ⟨⟨m, hm.isPrime⟩, fun r hr ↦ hle ((Submodule.mem_annihilator_span_singleton x r).mpr hr)⟩
   let p : Ideal A := q.asIdeal.comap (algebraMap A B)
-  have : p.IsPrime := q.2.comap (algebraMap A B)
+  have : p.IsPrime := q.isPrime.comap (algebraMap A B)
   have : q.asIdeal.LiesOver p := ⟨rfl⟩
   let : Algebra.FiniteType A B := finiteType_of_finiteOpenFactorization F
   let : Algebra.QuasiFinite A (Localization.AtPrime q.asIdeal) :=
@@ -90,7 +90,7 @@ theorem isTraceElement_unique
   let : Algebra S C := Ideal.Quotient.algebra _
   let : Algebra S D := Ideal.Quotient.algebra _
   have heAway : IsLocalization.Away e C :=
-    idempotent_quotient_isLocalization_away e he
+    IsLocalization.Away.quotient_of_isIdempotentElem he
   let qToAway : C ≃ₐ[S] Localization.Away e :=
     IsLocalization.algEquiv (Submonoid.powers e) C (Localization.Away e)
   let eProd : S ≃ₐ[A₁] C × D :=
@@ -104,7 +104,7 @@ theorem isTraceElement_unique
   obtain ⟨_, _, _, hvalue₂⟩ := h₂ A₁ C D eProd hfiniteC
   let restriction₁ := finiteFactorRestriction F A₁ C D eProd (by intro; rfl)
     hfiniteC hproj₁ hmfinite₁ hmprojective₁
-  have hzeroRestriction : restriction₁.1
+  have hzeroRestriction : restriction₁.val
       (dualizingModule.baseChange F A₁ x) = 0 := by
     dsimp [x]
     rw [map_sub, map_sub, hvalue₁, hvalue₂, sub_self]
@@ -118,7 +118,7 @@ theorem isTraceElement_unique
       ← IsScalarTower.algebraMap_apply A₁ S C a₁])
   obtain ⟨a, ha, hazero⟩ :=
     @exists_smul_eq_zero_of_restriction_eq_zero A₁ S C _ _ _ _ F₁ _ _ _ htowerA htowerS _ _
-      Ideal.Quotient.mk_surjective restriction₁.1 (fun f b c => restriction₁.2 f b c)
+      Ideal.Quotient.mk_surjective restriction₁.val (fun f b c => restriction₁.property f b c)
       (dualizingModule.baseChange F A₁ x) hzeroRestriction
   have hIP : Ideal.span {1 - e} ≤ P := by
     rw [Ideal.span_singleton_le_iff_mem]

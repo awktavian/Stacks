@@ -124,9 +124,9 @@ noncomputable def Situation.symmetricPieceIsoTensorPower (n : ℕ) :
 /-- **Every nonnegative homogeneous piece of the symmetric algebra of the line bundle is an
 invertible module**, being a tensor power of an invertible module. -/
 theorem Situation.isInvertible_symmetricAlgebra_piece (n : ℕ) :
-    Stacks.SheafOfModules.IsInvertible D.X.presheaf D.X.ringCatSheaf.2
+    Stacks.SheafOfModules.IsInvertible D.X.presheaf D.X.ringCatSheaf.property
       (D.symmetricAlgebra.piece (n : ℤ)) :=
-  @Stacks.SheafOfModules.isInvertible_of_iso _ _ _ D.X.presheaf D.X.ringCatSheaf.2 _ _ _ _
+  @Stacks.SheafOfModules.isInvertible_of_iso _ _ _ D.X.presheaf D.X.ringCatSheaf.property _ _ _ _
     (D.symmetricPieceIsoTensorPower n).symm
     (Stacks.AlgebraicGeometry.ProjRepresentsF1.isInvertible_tensorPowerNat D.L
       D.isInvertible_stacks n)
@@ -134,10 +134,10 @@ theorem Situation.isInvertible_symmetricAlgebra_piece (n : ℕ) :
 /-- Every nonnegative homogeneous piece of the symmetric algebra of the line bundle is
 invertible in the sense of `AlgebraicGeometry.SheafOfModules.IsInvertible`. -/
 theorem Situation.isInvertibleModule_symmetricAlgebra_piece (n : ℕ) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible D.X.presheaf D.X.ringCatSheaf.2
+    AlgebraicGeometry.SheafOfModules.IsInvertible D.X.presheaf D.X.ringCatSheaf.property
       (D.symmetricAlgebra.piece (n : ℤ)) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    D.X.presheaf D.X.ringCatSheaf.2 _).mp (D.isInvertible_symmetricAlgebra_piece n)
+    D.X.presheaf D.X.ringCatSheaf.property _).mp (D.isInvertible_symmetricAlgebra_piece n)
 
 /-- **`L ≅ Sym¹(L)`:** the degree-one generator of the symmetric algebra of the line bundle is an
 isomorphism, since for an invertible module the symmetric algebra agrees with the tensor algebra,

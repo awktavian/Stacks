@@ -5,6 +5,8 @@ public import Mathlib.Data.Nat.Choose.Sum
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities
 public import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Group.UniqueProds.Basic
+public import Mathlib.Algebra.MonoidAlgebra.NoZeroDivisors
 
 /-!
 # Alternating sums over the subsets of a finite set

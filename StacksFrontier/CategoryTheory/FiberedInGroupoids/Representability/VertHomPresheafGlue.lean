@@ -97,30 +97,30 @@ include hθ₁ hθ₂ in
 /-- Conjugating a vertical morphism by the components of two vertical 2-isomorphisms gives a
 vertical morphism. -/
 theorem isHomLift_conj (a : 𝒯) (φ : VertHom p p𝒯 Y₁ Y₂ a) :
-    p.IsHomLift (𝟙 (p𝒯.obj a)) (θ₁.inv.app a ≫ φ.1 ≫ θ₂.hom.app a) := by
+    p.IsHomLift (𝟙 (p𝒯.obj a)) (θ₁.inv.app a ≫ φ.val ≫ θ₂.hom.app a) := by
   have h1 : p.IsHomLift (𝟙 (p𝒯.obj a)) (θ₁.inv.app a) := by
     have h0 : p.IsHomLift (𝟙 (p𝒯.obj a)) (θ₁.app a).hom := hθ₁ a
     exact IsHomLift.lift_id_inv p (p𝒯.obj a) (θ₁.app a)
-  have h2 := φ.2
+  have h2 := φ.property
   have h3 := hθ₂ a
-  have hc : p.IsHomLift (𝟙 (p𝒯.obj a)) (φ.1 ≫ θ₂.hom.app a) :=
-    IsHomLift.comp_lift_id_right p (𝟙 (p𝒯.obj a)) φ.1 (θ₂.hom.app a)
-  exact IsHomLift.comp_lift_id_left p (𝟙 (p𝒯.obj a)) (φ.1 ≫ θ₂.hom.app a) (θ₁.inv.app a)
+  have hc : p.IsHomLift (𝟙 (p𝒯.obj a)) (φ.val ≫ θ₂.hom.app a) :=
+    IsHomLift.comp_lift_id_right p (𝟙 (p𝒯.obj a)) φ.val (θ₂.hom.app a)
+  exact IsHomLift.comp_lift_id_left p (𝟙 (p𝒯.obj a)) (φ.val ≫ θ₂.hom.app a) (θ₁.inv.app a)
 
 include hθ₁ hθ₂ in
 /-- Conjugation by two vertical 2-isomorphisms commutes with restriction: both sides are the
 unique vertical fill-in against the image of one morphism. -/
 theorem restrict_conj {a' a : 𝒯} (h : a' ⟶ a) (φ : VertHom p p𝒯 Y₁ Y₂ a) :
-    restrict hp h₁' h₂' h ⟨θ₁.inv.app a ≫ φ.1 ≫ θ₂.hom.app a, isHomLift_conj θ₁ θ₂ hθ₁ hθ₂ a φ⟩ =
-      ⟨θ₁.inv.app a' ≫ (restrict hp h₁ h₂ h φ).1 ≫ θ₂.hom.app a',
+    restrict hp h₁' h₂' h ⟨θ₁.inv.app a ≫ φ.val ≫ θ₂.hom.app a, isHomLift_conj θ₁ θ₂ hθ₁ hθ₂ a φ⟩ =
+      ⟨θ₁.inv.app a' ≫ (restrict hp h₁ h₂ h φ).val ≫ θ₂.hom.app a',
         isHomLift_conj θ₁ θ₂ hθ₁ hθ₂ a' (restrict hp h₁ h₂ h φ)⟩ := by
   refine (restrict_uniq hp h₁' h₂' h _ _ ?_).symm
-  calc (θ₁.inv.app a' ≫ (restrict hp h₁ h₂ h φ).1 ≫ θ₂.hom.app a') ≫ Y₂'.map h
-      = θ₁.inv.app a' ≫ (restrict hp h₁ h₂ h φ).1 ≫ Y₂.map h ≫ θ₂.hom.app a := by
+  calc (θ₁.inv.app a' ≫ (restrict hp h₁ h₂ h φ).val ≫ θ₂.hom.app a') ≫ Y₂'.map h
+      = θ₁.inv.app a' ≫ (restrict hp h₁ h₂ h φ).val ≫ Y₂.map h ≫ θ₂.hom.app a := by
         simp only [Category.assoc, ← θ₂.hom.naturality h]
-    _ = θ₁.inv.app a' ≫ (Y₁.map h ≫ φ.1) ≫ θ₂.hom.app a := by
-        rw [← Category.assoc (restrict hp h₁ h₂ h φ).1, restrict_fac hp h₁ h₂ h φ]
-    _ = Y₁'.map h ≫ θ₁.inv.app a ≫ φ.1 ≫ θ₂.hom.app a := by
+    _ = θ₁.inv.app a' ≫ (Y₁.map h ≫ φ.val) ≫ θ₂.hom.app a := by
+        rw [← Category.assoc (restrict hp h₁ h₂ h φ).val, restrict_fac hp h₁ h₂ h φ]
+    _ = Y₁'.map h ≫ θ₁.inv.app a ≫ φ.val ≫ θ₂.hom.app a := by
         simp only [Category.assoc]
         rw [← Category.assoc (θ₁.inv.app a'), ← θ₁.inv.naturality h, Category.assoc]
 
@@ -133,9 +133,9 @@ noncomputable def presheafIsoOfNatIso :
     presheaf hp h₁ h₂ ≅ presheaf hp h₁' h₂' :=
   NatIso.ofComponents
     (fun a => Equiv.toIso
-      { toFun := fun φ => ⟨θ₁.inv.app a.unop ≫ φ.1 ≫ θ₂.hom.app a.unop,
+      { toFun := fun φ => ⟨θ₁.inv.app a.unop ≫ φ.val ≫ θ₂.hom.app a.unop,
           isHomLift_conj θ₁ θ₂ hθ₁ hθ₂ a.unop φ⟩
-        invFun := fun φ => ⟨θ₁.hom.app a.unop ≫ φ.1 ≫ θ₂.inv.app a.unop, by
+        invFun := fun φ => ⟨θ₁.hom.app a.unop ≫ φ.val ≫ θ₂.inv.app a.unop, by
           exact isHomLift_conj (p𝒯 := p𝒯) θ₁.symm θ₂.symm
             (fun b => by
               have h0 : p.IsHomLift (𝟙 (p𝒯.obj b)) (θ₁.app b).hom := hθ₁ b
@@ -165,24 +165,24 @@ variable (hp : p.IsFiberedInGroupoids) (h₁ : Y₁ ⋙ p = p𝒯) (h₂ : Y₂ 
 include hp in
 /-- **A vertical morphism of a category fibred in groupoids is invertible.** It lies over an
 identity, hence is strongly cartesian over an isomorphism. -/
-theorem isIso_val {a : 𝒯} (φ : VertHom p p𝒯 Y₁ Y₂ a) : IsIso φ.1 := by
-  have hφ := φ.2
-  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) φ.1
-  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) φ.1
+theorem isIso_val {a : 𝒯} (φ : VertHom p p𝒯 Y₁ Y₂ a) : IsIso φ.val := by
+  have hφ := φ.property
+  have := hp.isStronglyCartesian_homLift (𝟙 (p𝒯.obj a)) φ.val
+  exact Functor.IsStronglyCartesian.isIso_of_base_isIso p (𝟙 (p𝒯.obj a)) φ.val
 
 include hp in
 /-- The inverse of a vertical morphism is vertical. -/
 theorem isHomLift_inv_val {a : 𝒯} (φ : VertHom p p𝒯 Y₁ Y₂ a) :
     letI := isIso_val hp φ
-    p.IsHomLift (𝟙 (p𝒯.obj a)) (CategoryTheory.inv φ.1) := by
+    p.IsHomLift (𝟙 (p𝒯.obj a)) (CategoryTheory.inv φ.val) := by
   have := isIso_val hp φ
-  have hφ := φ.2
-  exact IsHomLift.lift_id_inv_isIso p (p𝒯.obj a) φ.1
+  have hφ := φ.property
+  exact IsHomLift.lift_id_inv_isIso p (p𝒯.obj a) φ.val
 
 /-- The inverse of a vertical morphism, as a vertical morphism the other way round. -/
 noncomputable def symmVal {a : 𝒯} (φ : VertHom p p𝒯 Y₁ Y₂ a) : VertHom p p𝒯 Y₂ Y₁ a :=
   letI := isIso_val hp φ
-  ⟨CategoryTheory.inv φ.1, isHomLift_inv_val hp φ⟩
+  ⟨CategoryTheory.inv φ.val, isHomLift_inv_val hp φ⟩
 
 /-- **Inverting a vertical morphism commutes with restriction.** The restriction of the inverse
 satisfies the equation characterising the inverse of the restriction. -/
@@ -191,9 +191,9 @@ theorem restrict_symmVal {a' a : 𝒯} (h : a' ⟶ a) (φ : VertHom p p𝒯 Y₁
   have := isIso_val hp φ
   have := isIso_val hp (restrict hp h₁ h₂ h φ)
   refine (restrict_uniq hp h₂ h₁ h (symmVal hp φ) (symmVal hp (restrict hp h₁ h₂ h φ)) ?_).symm
-  change CategoryTheory.inv (restrict hp h₁ h₂ h φ).1 ≫ Y₁.map h =
-    Y₂.map h ≫ CategoryTheory.inv φ.1
-  rw [← cancel_epi (restrict hp h₁ h₂ h φ).1, IsIso.hom_inv_id_assoc,
+  change CategoryTheory.inv (restrict hp h₁ h₂ h φ).val ≫ Y₁.map h =
+    Y₂.map h ≫ CategoryTheory.inv φ.val
+  rw [← cancel_epi (restrict hp h₁ h₂ h φ).val, IsIso.hom_inv_id_assoc,
     ← Category.assoc, restrict_fac hp h₁ h₂ h φ, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
 
 /-- **The presheaf of vertical morphisms is isomorphic to the one with the two families
@@ -207,12 +207,12 @@ noncomputable def presheafSymmIso : presheaf hp h₁ h₂ ≅ presheaf hp h₂ h
         left_inv := fun φ => by
           have := isIso_val hp φ
           apply Subtype.ext
-          change CategoryTheory.inv (CategoryTheory.inv φ.1) = φ.1
+          change CategoryTheory.inv (CategoryTheory.inv φ.val) = φ.val
           simp
         right_inv := fun φ => by
           have := isIso_val hp φ
           apply Subtype.ext
-          change CategoryTheory.inv (CategoryTheory.inv φ.1) = φ.1
+          change CategoryTheory.inv (CategoryTheory.inv φ.val) = φ.val
           simp })
     (by
       intro a a' f

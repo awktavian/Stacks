@@ -148,8 +148,8 @@ live in any universe. -/
 abbrev IsAlgebraicSpaceIsomPresheaf : Prop :=
   letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
   ∀ (U : BigFppfOver B S hS) (x y : 𝒳.val.p.Fiber U),
-    ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+    ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      IsAlgebraicSpace B U.left.obj U.left.property F ∧
         Nonempty (F ⋙ uliftFunctor.{v, u} ≅
           ((Over.iteratedSliceBackward U).op ⋙ 𝒳.val.p.isomPresheaf x y) ⋙
             uliftFunctor.{u, v})

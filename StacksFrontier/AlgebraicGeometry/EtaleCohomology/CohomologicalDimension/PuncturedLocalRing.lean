@@ -149,7 +149,7 @@ public theorem etaleCohomologicalDimension_spec_away_le_of_isSepClosed
     IsLocalization.isDomain_of_le_nonZeroDivisors (S := Of) (M := Submonoid.powers f) hmem
   let θ : L₀[X] →+* Of := Polynomial.eval₂RingHom (algebraMap L₀ Of) (algebraMap O Of f)
   have hθ : ∀ p : nonZeroDivisors L₀[X], IsUnit (θ p) := fun p =>
-    isUnit_eval₂_away hf (nonZeroDivisors.ne_zero p.2)
+    isUnit_eval₂_away hf (nonZeroDivisors.ne_zero p.property)
   let ι : E →+* Of := IsLocalization.lift (M := nonZeroDivisors L₀[X]) (S := E) hθ
   let : Algebra E Of := ι.toAlgebra
   have hιC : ∀ c : L₀, ι (algebraMap L₀ E c) = algebraMap L₀ Of c := by

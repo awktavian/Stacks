@@ -92,7 +92,7 @@ variable {C : Type u} [CommRing C] [TopologicalSpace C] [IsTopologicalRing C]
 definition are equal, the ring being separated. -/
 theorem eq_of_forall_weakIdeal_mk_eq (hC : IsWeaklyAdmissible C) {c d : C}
     (h : ∀ K : WeakIdealOfDefinitionIndex C,
-      Ideal.Quotient.mk K.1 c = Ideal.Quotient.mk K.1 d) : c = d := by
+      Ideal.Quotient.mk K.val c = Ideal.Quotient.mk K.val d) : c = d := by
   let _ : T2Space C := hC.2.2
   refine sub_eq_zero.mp (by_contra fun hne ↦ ?_)
   obtain ⟨I, hI, hIx⟩ := (hasBasis_nhds_zero_isWeakIdealOfDefinition hC).mem_iff.mp
@@ -103,24 +103,24 @@ theorem eq_of_forall_weakIdeal_mk_eq (hC : IsWeaklyAdmissible C) {c d : C}
 admissible ring is the family of classes of one element.** This is completeness of the ring,
 read through the neighbourhood basis of zero formed by the weak ideals of definition. -/
 theorem exists_forall_weakIdeal_mk_eq (hC : IsWeaklyAdmissible C)
-    (x : ∀ K : WeakIdealOfDefinitionIndex C, C ⧸ K.1)
-    (hx : ∀ (K L : WeakIdealOfDefinitionIndex C) (h : K.1 ≤ L.1),
+    (x : ∀ K : WeakIdealOfDefinitionIndex C, C ⧸ K.val)
+    (hx : ∀ (K L : WeakIdealOfDefinitionIndex C) (h : K.val ≤ L.val),
       Ideal.Quotient.factor h (x K) = x L) :
-    ∃ c : C, ∀ K : WeakIdealOfDefinitionIndex C, Ideal.Quotient.mk K.1 c = x K := by
+    ∃ c : C, ∀ K : WeakIdealOfDefinitionIndex C, Ideal.Quotient.mk K.val c = x K := by
   classical
   let W := OrderDual (WeakIdealOfDefinitionIndex C)
   let _ : Nonempty W := ⟨OrderDual.toDual ⟨hC.1.choose, hC.1.choose_spec⟩⟩
-  let _ : IsDirected W (· ≤ ·) := ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.1 ⊓ K.1,
-    isWeakIdealOfDefinition_inf_of_isOpen_right J.2 K.2.1⟩,
-      show J.1 ⊓ K.1 ≤ J.1 from inf_le_left, show J.1 ⊓ K.1 ≤ K.1 from inf_le_right⟩⟩
-  have hbasis : (nhds (0 : C)).HasBasis (fun _ : W ↦ True) (fun K ↦ (K.1 : Set C)) :=
+  let _ : IsDirected W (· ≤ ·) := ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.val ⊓ K.val,
+    isWeakIdealOfDefinition_inf_of_isOpen_right J.property K.property.1⟩,
+      show J.val ⊓ K.val ≤ J.val from inf_le_left, show J.val ⊓ K.val ≤ K.val from inf_le_right⟩⟩
+  have hbasis : (nhds (0 : C)).HasBasis (fun _ : W ↦ True) (fun K ↦ (K.val : Set C)) :=
     (hasBasis_nhds_zero_isWeakIdealOfDefinition hC).to_hasBasis
       (fun I hI ↦ ⟨OrderDual.toDual ⟨I, hI⟩, trivial, subset_rfl⟩)
-      (fun K _ ↦ ⟨K.1, K.2, subset_rfl⟩)
+      (fun K _ ↦ ⟨K.val, K.property, subset_rfl⟩)
   choose r hr using fun K : W ↦ Ideal.Quotient.mk_surjective (x K)
-  have hstage : ∀ K L : W, K ≤ L → Ideal.Quotient.mk K.1 (r L) = x K := by
+  have hstage : ∀ K L : W, K ≤ L → Ideal.Quotient.mk K.val (r L) = x K := by
     intro K L hKL
-    have h : L.1 ≤ K.1 := hKL
+    have h : L.val ≤ K.val := hKL
     rw [← Ideal.Quotient.factor_mk h (r L), hr L]
     exact hx L K h
   let _ : UniformSpace C := IsTopologicalAddGroup.rightUniformSpace C
@@ -135,15 +135,15 @@ theorem exists_forall_weakIdeal_mk_eq (hC : IsWeaklyAdmissible C)
   obtain ⟨b, hb⟩ := cauchy_map_iff_exists_tendsto.mp hcauchy
   refine ⟨b, fun K ↦ ?_⟩
   let K' : W := OrderDual.toDual K
-  have hset : {c : C | Ideal.Quotient.mk K.1 c = x K} =
-      (fun c : C ↦ c - r K') ⁻¹' (K.1 : Set C) := by
+  have hset : {c : C | Ideal.Quotient.mk K.val c = x K} =
+      (fun c : C ↦ c - r K') ⁻¹' (K.val : Set C) := by
     ext c
     refine ⟨fun hc ↦ ?_, fun hc ↦ ?_⟩
     · exact (Ideal.Quotient.mk_eq_mk_iff_sub_mem c (r K')).mp (hc.trans (hr K').symm)
     · exact ((Ideal.Quotient.mk_eq_mk_iff_sub_mem c (r K')).mpr hc).trans (hr K')
-  have hclosed : IsClosed {c : C | Ideal.Quotient.mk K.1 c = x K} := by
+  have hclosed : IsClosed {c : C | Ideal.Quotient.mk K.val c = x K} := by
     rw [hset]
-    exact (K.1.toAddSubgroup.isClosed_of_isOpen K.2.1).preimage
+    exact (K.val.toAddSubgroup.isClosed_of_isOpen K.property.1).preimage
       (continuous_id.sub continuous_const)
   refine hclosed.mem_of_tendsto hb ?_
   filter_upwards [Filter.eventually_ge_atTop K'] with l hl
@@ -152,15 +152,15 @@ theorem exists_forall_weakIdeal_mk_eq (hC : IsWeaklyAdmissible C)
 /-- **A compatible family of ring maps into the quotients of a weakly admissible ring by its
 weak ideals of definition comes from a ring map into the ring itself.** -/
 theorem exists_ringHom_forall_weakIdeal_comp_eq {R : Type w} [CommRing R]
-    (hC : IsWeaklyAdmissible C) (ψ : ∀ K : WeakIdealOfDefinitionIndex C, R →+* C ⧸ K.1)
-    (hψ : ∀ (K L : WeakIdealOfDefinitionIndex C) (h : K.1 ≤ L.1),
+    (hC : IsWeaklyAdmissible C) (ψ : ∀ K : WeakIdealOfDefinitionIndex C, R →+* C ⧸ K.val)
+    (hψ : ∀ (K L : WeakIdealOfDefinitionIndex C) (h : K.val ≤ L.val),
       (Ideal.Quotient.factor h).comp (ψ K) = ψ L) :
     ∃ χ : R →+* C, ∀ K : WeakIdealOfDefinitionIndex C,
-      (Ideal.Quotient.mk K.1).comp χ = ψ K := by
+      (Ideal.Quotient.mk K.val).comp χ = ψ K := by
   classical
   choose g hg using fun a : R ↦ exists_forall_weakIdeal_mk_eq hC (fun K ↦ ψ K a)
-    (fun K L h ↦ congrArg (fun q : R →+* C ⧸ L.1 ↦ q a) (hψ K L h))
-  have hext : ∀ a c, (∀ K : WeakIdealOfDefinitionIndex C, Ideal.Quotient.mk K.1 c = ψ K a) →
+    (fun K L h ↦ congrArg (fun q : R →+* C ⧸ L.val ↦ q a) (hψ K L h))
+  have hext : ∀ a c, (∀ K : WeakIdealOfDefinitionIndex C, Ideal.Quotient.mk K.val c = ψ K a) →
       g a = c := fun a c hc ↦ eq_of_forall_weakIdeal_mk_eq hC fun K ↦ (hg a K).trans (hc K).symm
   refine ⟨⟨⟨⟨g, hext 1 1 fun K ↦ by rw [map_one, map_one]⟩, fun a b ↦ hext _ _ fun K ↦ by
       rw [map_mul, hg a K, hg b K, map_mul]⟩, hext 0 0 fun K ↦ by rw [map_zero, map_zero],
@@ -219,13 +219,13 @@ private def liftStage (c : A →+* P) (p : P →+* C) (K : Ideal C)
 omit [IsTopologicalRing A] [IsLinearTopology A A] [TopologicalSpace C] [IsTopologicalRing C]
   [IsLinearTopology C C] in
 private theorem liftStage_eq_of_le (c : A →+* P) (p : P →+* C) (K : Ideal C)
-    (J J' : WeakIdealOfDefinitionIndex A) (hJJ' : J.1 ≤ J'.1)
+    (J J' : WeakIdealOfDefinitionIndex A) (hJJ' : J.val ≤ J'.val)
     (hJ : extendedIdeal c J ≤ K.comap p) (hJ' : extendedIdeal c J' ≤ K.comap p) :
     liftStage c p K J hJ = liftStage c p K J' hJ' := by
   ext x
-  have hx : transitionMap c hJJ' (x.1 J) = x.1 J' := x.2 J J' hJJ'
-  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.1 J)
-  show Ideal.quotientMap K p hJ (x.1 J) = Ideal.quotientMap K p hJ' (x.1 J')
+  have hx : transitionMap c hJJ' (x.val J) = x.val J' := x.property J J' hJJ'
+  obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (x.val J)
+  change Ideal.quotientMap K p hJ (x.val J) = Ideal.quotientMap K p hJ' (x.val J')
   rw [← hx, ← ha]
   rfl
 
@@ -236,7 +236,7 @@ private theorem liftStage_eq (c : A →+* P) (p : P →+* C) (K : Ideal C)
     (hJ : extendedIdeal c J ≤ K.comap p) (hJ' : extendedIdeal c J' ≤ K.comap p) :
     liftStage c p K J hJ = liftStage c p K J' hJ' := by
   let M : WeakIdealOfDefinitionIndex A :=
-    ⟨J.1 ⊓ J'.1, isWeakIdealOfDefinition_inf_of_isOpen_right J.2 J'.2.1⟩
+    ⟨J.val ⊓ J'.val, isWeakIdealOfDefinition_inf_of_isOpen_right J.property J'.property.1⟩
   have hM : extendedIdeal c M ≤ K.comap p := (Ideal.map_mono inf_le_left).trans hJ
   rw [← liftStage_eq_of_le c p K M J inf_le_left hM hJ,
     liftStage_eq_of_le c p K M J' inf_le_right hM hJ']
@@ -261,26 +261,26 @@ theorem exists_continuous_lift_completionOver (hA : IsWeaklyAdmissible A)
     ∃ χ : CompletionOver c →+* C, Continuous χ ∧ χ.comp (CompletionOver.ofTarget c) = p := by
   classical
   choose J hJ using fun K : WeakIdealOfDefinitionIndex C ↦
-    exists_extendedIdeal_le hA c p hpc K.1 K.2.1
+    exists_extendedIdeal_le hA c p hpc K.val K.property.1
   obtain ⟨χ, hχ⟩ := exists_ringHom_forall_weakIdeal_comp_eq hC
-    (fun K ↦ liftStage c p K.1 (J K) (hJ K)) (fun K L hKL ↦ by
-      have hKL' : extendedIdeal c (J K) ≤ L.1.comap p := (hJ K).trans (Ideal.comap_mono hKL)
-      rw [liftStage_eq c p L.1 (J L) (J K) (hJ L) hKL', liftStage, liftStage,
+    (fun K ↦ liftStage c p K.val (J K) (hJ K)) (fun K L hKL ↦ by
+      have hKL' : extendedIdeal c (J K) ≤ L.val.comap p := (hJ K).trans (Ideal.comap_mono hKL)
+      rw [liftStage_eq c p L.val (J L) (J K) (hJ L) hKL', liftStage, liftStage,
         ← RingHom.comp_assoc, factor_comp_quotientMap p hKL])
-  have hstage : ∀ K x, Ideal.Quotient.mk K.1 (χ x) = liftStage c p K.1 (J K) (hJ K) x :=
+  have hstage : ∀ K x, Ideal.Quotient.mk K.val (χ x) = liftStage c p K.val (J K) (hJ K) x :=
     fun K x ↦ congrArg (fun q ↦ q x) (hχ K)
   refine ⟨χ, ?_, ?_⟩
   · refine continuous_of_continuousAt_zero χ ?_
-    show Filter.Tendsto χ (nhds 0) (nhds (χ 0))
+    change Filter.Tendsto χ (nhds 0) (nhds (χ 0))
     rw [map_zero]
     refine (hasBasis_nhds_zero_isWeakIdealOfDefinition hC).tendsto_right_iff.mpr
       fun K hK ↦ ?_
     refine Filter.mem_of_superset ((CompletionOver.isOpen_ker_projection c
       (J ⟨K, hK⟩)).mem_nhds (Ideal.zero_mem _)) fun x hx ↦ ?_
     change CompletionOver.projection c (J ⟨K, hK⟩) x = 0 at hx
-    show χ x ∈ K
+    change χ x ∈ K
     rw [← Ideal.Quotient.eq_zero_iff_mem, hstage ⟨K, hK⟩ x]
-    show Ideal.quotientMap K p (hJ ⟨K, hK⟩) (CompletionOver.projection c (J ⟨K, hK⟩) x) = 0
+    change Ideal.quotientMap K p (hJ ⟨K, hK⟩) (CompletionOver.projection c (J ⟨K, hK⟩) x) = 0
     rw [hx, map_zero]
   · ext a
     refine eq_of_forall_weakIdeal_mk_eq hC fun K ↦ ?_
@@ -312,7 +312,7 @@ private theorem surjective_quotientMap_of_denseRange (g : A →+* C) (hg : Dense
     (hK.preimage (continuous_id.sub (continuous_const (y := c))))
     ⟨c, by simp⟩
   refine ⟨Ideal.Quotient.mk I a, ?_⟩
-  show Ideal.Quotient.mk K (g a) = Ideal.Quotient.mk K c
+  change Ideal.Quotient.mk K (g a) = Ideal.Quotient.mk K c
   exact Ideal.Quotient.eq.mpr ha
 
 /-- **The formal spectrum of a taut homomorphism with dense image is a closed immersion.** Let
@@ -340,7 +340,7 @@ theorem isClosedImmersion_formalSpectrumMap_of_isTaut_of_denseRange
     refine ⟨fun {Q} f₁ f₂ h => Limits.colimit.hom_ext fun Kk => ?_⟩
     have hK : cc (ULift.up (OrderDual.ofDual Kk)) ≫ f₁ =
         cc (ULift.up (OrderDual.ofDual Kk)) ≫ f₂ := by
-      rw [← Limits.Sigma.ι_desc cc (ULift.up (OrderDual.ofDual Kk)),
+      rw [← Limits.Sigma.ι_comp_desc cc (ULift.up (OrderDual.ofDual Kk)),
         Category.assoc, Category.assoc, h]
     exact hK
   refine isClosedImmersion_of_locallySurjectiveFamily B S hS Idx Yi cc hls ?_
@@ -349,10 +349,10 @@ theorem isClosedImmersion_formalSpectrumMap_of_isTaut_of_denseRange
     isPullback_formalSpectrumMap_stage_of_isTaut B S hS hA hC D E g htaut i.down
   have hclosed : _root_.AlgebraicGeometry.IsClosedImmersion
       ((BigAffineFppf.toScheme B S hS).map (g.stageMap i.down K hIK)) := by
-    show _root_.AlgebraicGeometry.IsClosedImmersion
-      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 g.toRingHom hIK)))
+    change _root_.AlgebraicGeometry.IsClosedImmersion
+      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val g.toRingHom hIK)))
     exact _root_.AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
-      (surjective_quotientMap_of_denseRange g.toRingHom hdense i.down.1 K.1 K.2.1 hIK)
+      (surjective_quotientMap_of_denseRange g.toRingHom hdense i.down.val K.val K.property.1 hIK)
   have hrel : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.IsClosedImmersion.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).relative
@@ -387,11 +387,12 @@ omit [IsTopologicalRing A] [IsLinearTopology A A] in
 `A` does not depend on the weak ideal of definition of `A` used to factor it. -/
 private theorem overS_quotientMap_eq' {C : Type u} [CommRing C] (D : QuotientSystem B S hS A)
     (φ : A →+* C) (J L : TopologicalRing.WeakIdealOfDefinitionIndex A)
-    (K : Ideal C) (hJ : J.1 ≤ K.comap φ) (hL : L.1 ≤ K.comap φ) :
+    (K : Ideal C) (hJ : J.val ≤ K.comap φ) (hL : L.val ≤ K.comap φ) :
     Spec.map (CommRingCat.ofHom (Ideal.quotientMap K φ hJ)) ≫ D.overS J =
       Spec.map (CommRingCat.ofHom (Ideal.quotientMap K φ hL)) ≫ D.overS L := by
   let M : TopologicalRing.WeakIdealOfDefinitionIndex A :=
-    ⟨J.1 ⊓ L.1, TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 L.2.1⟩
+    ⟨J.val ⊓ L.val,
+        TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property L.property.1⟩
   rw [← D.compatible M J inf_le_left, ← D.compatible M L inf_le_right,
     ← Category.assoc, ← Category.assoc, ← Spec.map_comp, ← Spec.map_comp,
     ← CommRingCat.ofHom_comp, ← CommRingCat.ofHom_comp]
@@ -438,40 +439,40 @@ theorem exists_quotientSystem_completionOver_of_finiteType
   refine ⟨{ inSite := ?_, overS := ?_, compatible := ?_ }, ⟨c, hcont, ?_⟩, rfl⟩
   · intro K
     obtain ⟨J₀, hJ₀⟩ := TopologicalRing.CompletionOver.exists_ker_projection_le_of_isOpen f hA.1
-      K.2.1
+      K.property.1
     have hJK : TopologicalRing.extendedIdeal f J₀ ≤
-        K.1.comap (TopologicalRing.CompletionOver.ofTarget f) := by
+        K.val.comap (TopologicalRing.CompletionOver.ofTarget f) := by
       rw [TopologicalRing.extendedIdeal, Ideal.map_le_iff_le_comap, Ideal.comap_comap]
       intro a ha
       refine hJ₀ ?_
-      show TopologicalRing.CompletionOver.projection f J₀
+      change TopologicalRing.CompletionOver.projection f J₀
         (TopologicalRing.CompletionOver.ofTarget f (f a)) = 0
       rw [TopologicalRing.CompletionOver.projection_ofTarget]
       exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem f ha)
-    let q := Ideal.quotientMap K.1 (TopologicalRing.CompletionOver.ofTarget f) hJK
+    let q := Ideal.quotientMap K.val (TopologicalRing.CompletionOver.ofTarget f) hJK
     let : AlgebraicGeometry.IsClosedImmersion (Spec.map (CommRingCat.ofHom q)) :=
       AlgebraicGeometry.IsClosedImmersion.spec_of_surjective _
-        (surjective_quotientMap_ofTarget f J₀ K.1 hJ₀ hJK)
+        (surjective_quotientMap_ofTarget f J₀ K.val hJ₀ hJK)
     refine Scheme.size_lt_of_isClosedImmersion (Spec.map (CommRingCat.ofHom q)) ?_
-    let b : A ⧸ J₀.1 →+* P ⧸ TopologicalRing.extendedIdeal f J₀ :=
+    let b : A ⧸ J₀.val →+* P ⧸ TopologicalRing.extendedIdeal f J₀ :=
       Ideal.quotientMap (TopologicalRing.extendedIdeal f J₀) f Ideal.le_comap_map
-    let : Algebra (A ⧸ J₀.1) (P ⧸ TopologicalRing.extendedIdeal f J₀) := b.toAlgebra
+    let : Algebra (A ⧸ J₀.val) (P ⧸ TopologicalRing.extendedIdeal f J₀) := b.toAlgebra
     have hbft : b.FiniteType := by
-      refine RingHom.FiniteType.of_comp_finiteType (f := Ideal.Quotient.mk J₀.1) (g := b) ?_
-      have : b.comp (Ideal.Quotient.mk J₀.1) =
+      refine RingHom.FiniteType.of_comp_finiteType (f := Ideal.Quotient.mk J₀.val) (g := b) ?_
+      have : b.comp (Ideal.Quotient.mk J₀.val) =
           (Ideal.Quotient.mk (TopologicalRing.extendedIdeal f J₀)).comp f := RingHom.ext fun _ ↦ rfl
       rw [this]
       exact (RingHom.FiniteType.of_surjective _ Ideal.Quotient.mk_surjective).comp hf
-    have : Algebra.FiniteType (A ⧸ J₀.1) (P ⧸ TopologicalRing.extendedIdeal f J₀) :=
+    have : Algebra.FiniteType (A ⧸ J₀.val) (P ⧸ TopologicalRing.extendedIdeal f J₀) :=
       RingHom.finiteType_algebraMap.mp hbft
     exact Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
-      (A ⧸ J₀.1) (P ⧸ TopologicalRing.extendedIdeal f J₀) (D.inSite J₀)
-  · exact fun K ↦ Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 c (hJ K))) ≫ D.overS (J K)
+      (A ⧸ J₀.val) (P ⧸ TopologicalRing.extendedIdeal f J₀) (D.inSite J₀)
+  · exact fun K ↦ Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val c (hJ K))) ≫ D.overS (J K)
   · intro K L hKL
     rw [← Category.assoc, ← Spec.map_comp, ← CommRingCat.ofHom_comp]
     rw [TopologicalRing.factor_comp_quotientMap c hKL _ ((hJ K).trans (Ideal.comap_mono hKL))]
-    exact overS_quotientMap_eq' B S hS D c (J K) (J L) L.1 _ _
-  · exact fun L K h ↦ overS_quotientMap_eq' B S hS D c L (J K) K.1 h (hJ K)
+    exact overS_quotientMap_eq' B S hS D c (J K) (J L) L.val _ _
+  · exact fun L K h ↦ overS_quotientMap_eq' B S hS D c L (J K) K.val h (hJ K)
 
 attribute [local instance] sheaf_hasColimits in
 /-- **The formal spectrum of a relative completion of finite type is an affine formal algebraic
@@ -499,7 +500,7 @@ theorem isAffineFormalAlgebraicSpace_formalSpectrum_completionOver
     exact TopologicalRing.isTaut_canonicalMap f hA.1
   have hmod : TopologicalRing.FiniteTypeModuloEveryWeakIdeal g.toRingHom :=
     TopologicalRing.finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType' g.toRingHom
-      g.continuous htaut (by
+      htaut (by
         rw [hg]
         exact TopologicalRing.isTopologicallyOfFiniteType_canonicalMap f hA.1 hf)
   let G := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
@@ -611,7 +612,7 @@ theorem exists_isClosedImmersion_affineSpace_factorization
   have hE'aff := isAffineFormalAlgebraicSpace_formalSpectrum_completionOver B S hS hA c
     (finiteType_mvPolynomial_C r) D hX E' π hπ
   have hpc : Continuous (p.comp c) := by
-    show Continuous (p.comp MvPolynomial.C)
+    change Continuous (p.comp MvPolynomial.C)
     rw [hpC]
     exact g.continuous
   obtain ⟨χ, hχc, hχp⟩ := TopologicalRing.exists_continuous_lift_completionOver hA hC c p hpc

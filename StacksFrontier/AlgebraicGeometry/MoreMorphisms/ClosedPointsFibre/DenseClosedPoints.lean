@@ -182,7 +182,7 @@ private lemma exists_isClosed_asFiber_between_mem_of_ne {X S : Scheme.{u}} (f : 
           show (jm ≫ f) x₁' = f x' from by rw [← hx₁']; rfl]; exact hne⟩
   have hqfz : quasiFiniteAt (i ≫ (jm ≫ f)) zZ := by
     rw [← mem_quasiFiniteLocus_iff]
-    exact hzZxZ.mem_open (quasiFiniteLocus (i ≫ (jm ≫ f))).2
+    exact hzZxZ.mem_open (quasiFiniteLocus (i ≫ (jm ≫ f))).is_open'
       ((mem_quasiFiniteLocus_iff _ xZ).mpr hqf)
   refine ⟨jm (i zZ), hzZW,
     specializes_iff_mem_closure.mpr (by rw [← hrange]; exact ⟨i zZ, rfl⟩), ?_,

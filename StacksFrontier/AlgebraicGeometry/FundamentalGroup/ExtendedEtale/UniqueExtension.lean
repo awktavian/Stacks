@@ -54,7 +54,8 @@ public theorem isFinite_relativeSpecToBase_of_isFiniteType {X : Scheme.{u}} (A :
     [SheafOfModules.IsFiniteType.{u, u, u} (AlgebraSheaf.underlyingModule A)] :
     IsFinite (relativeSpecToBase A) :=
   isFinite_relativeSpecToBase A fun W =>
-    AlgebraicGeometry.moduleFinite_sections_on_affine (AlgebraSheaf.underlyingModule A) W.1 W.2
+    AlgebraicGeometry.moduleFinite_sections_on_affine (AlgebraSheaf.underlyingModule
+        A) W.val W.property
 
 /-! ### The extension of a finite étale cover -/
 

@@ -47,6 +47,13 @@ the representable `yoneda.obj U`. The fibre `X_y` is the fibre product of `X` wi
 `RΓ(Spec κ(y), Rf_{y,*}𝓕_y)`, a module over `Γ(Spec κ(y), 𝒪) = κ(y)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,8 +65,6 @@ namespace AlgebraicGeometry.Space
 
 open ProperFlatStein
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -78,7 +83,7 @@ variable {U : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
 the scheme `Y` is `dim_{κ(y)} H^i(X_y, 𝓕_y)`, with `X_y = X ×_Y Spec κ(y)`, `𝓕_y` the pullback
 of `𝓕`, and `H^i(X_y, 𝓕_y) = H^i(RΓ(Spec κ(y), Rf_{y,*}𝓕_y))` a module over
 `Γ(Spec κ(y), 𝒪) = κ(y)`. -/
-def fibreBetti (F : Modules.{u, u} B S hS X.1 X.2) (i : ℤ) :
+def fibreBetti (F : Modules.{u, u} B S hS X.obj X.property) (i : ℤ) :
     (BigFppfOver.toScheme B S hS).obj U → ℕ :=
   fun y => Module.finrank Γ((BigFppfOver.toScheme B S hS).obj (residueFieldSiteObj B S hS U y), ⊤)
     ((DerivedCategory.homologyFunctor (ModuleCat.{u}
@@ -88,8 +93,8 @@ def fibreBetti (F : Modules.{u, u} B S hS X.1 X.2) (i : ℤ) :
 /-- Base change of a proper, finitely presented morphism with a finitely presented module flat
 over the base keeps all of these properties. -/
 private theorem baseChange_isProper_and_isFinitePresentation (hf : IsProper B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F)
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F)
     {U' : BigFppfOver B S hS} (g : U' ⟶ U) :
     IsProper B S hS (pullback.snd f (representedSpaceMap B S hS g)).hom ∧
       IsFinitePresentation B S hS (pullback.snd f (representedSpaceMap B S hS g)).hom ∧
@@ -113,8 +118,8 @@ and any morphism `g : Y' ⟶ Y` of schemes of the site, the `i`-th Betti-number 
 base change `(X ×_Y Y' ⟶ Y', 𝓕_{Y'})` is `β_i ∘ g`. -/
 @[stacks 0E0R "(1)"]
 theorem fibreBetti_baseChange (hf : IsProper B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F)
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F)
     {U' : BigFppfOver B S hS} (g : U' ⟶ U) (i : ℤ) :
     fibreBetti (pullback.snd f (representedSpaceMap B S hS g))
         ((modulePullback B S hS (pullback.fst f (representedSpaceMap B S hS g))).obj F) i =
@@ -172,8 +177,8 @@ variable [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
 `β_i(y) = dim_{κ(𝔭)} Hⁱ(K ⊗^L_A κ(𝔭))`, where `K = RΓ(Y, Rf_*𝓕)` and `𝔭` is the prime of `A`
 corresponding to `y`. -/
 theorem fibreBetti_eq_comp_isoSpec (hf : IsProper B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F) (i : ℤ) :
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F) (i : ℤ) :
     fibreBetti f F i =
       StacksDraft.Perfect.fibreBetti.{u, u} ((representedAffineDerivedSections B S hS U).obj
         ((derivedModulePushforward B S hS f).obj ((DerivedCategory.singleFunctor _ 0).obj F))) i ∘
@@ -212,8 +217,8 @@ end Affine
 modules.** Every point of `Y` lies in the image of an open embedding `φ : Spec R → Y` with
 `β_i ∘ φ = (𝔭 ↦ dim_{κ(𝔭)} Hⁱ(M ⊗^L_R κ(𝔭)))` for some pseudo-coherent `M ∈ D(R)`. -/
 theorem exists_isOpenEmbedding_fibreBetti_comp_eq (hf : IsProper B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F) (i : ℤ)
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F) (i : ℤ)
     (x : (BigFppfOver.toScheme B S hS).obj U) :
     ∃ (R : CommRingCat.{u}) (M : DerivedCategory (ModuleCat.{u} R))
       (φ : PrimeSpectrum R → (BigFppfOver.toScheme B S hS).obj U),
@@ -266,8 +271,8 @@ theorem exists_isOpenEmbedding_fibreBetti_comp_eq (hf : IsProper B S hS f.hom)
 the function `y ↦ dim_{κ(y)} Hⁱ(X_y, 𝓕_y)` is upper semicontinuous on `Y`. -/
 @[stacks 0E0R "(2)"]
 theorem upperSemicontinuous_fibreBetti (hf : IsProper B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F) (i : ℤ) :
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F) (i : ℤ) :
     UpperSemicontinuous (fibreBetti f F i) := by
   intro x n hn
   obtain ⟨R, M, φ, hφ, ⟨z, rfl⟩, hM, heq⟩ :=
@@ -284,8 +289,8 @@ presentation and flat over `Y`, each set `{y | dim_{κ(y)} Hⁱ(X_y, 𝓕_y) = n
 constructible in `Y`. -/
 @[stacks 0E0R "(3)"]
 theorem isLocallyConstructible_fibreBetti_preimage (hf : IsProper B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F) (i : ℤ) (n : ℕ) :
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F) (i : ℤ) (n : ℕ) :
     Topology.IsLocallyConstructible (fibreBetti f F i ⁻¹' {n}) := by
   intro x
   obtain ⟨R, M, φ, hφ, hx, hM, heq⟩ :=

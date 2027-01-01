@@ -90,15 +90,15 @@ factor of `AlgebraicGeometry.Stack.liftedSmallEtaleSheafInv` the composition law
 consumes.  No hypothesis on the arrows is used; in particular neither comparison map is assumed
 invertible. -/
 theorem sheafifiedRestrictComparison_comp {x z z' : 𝒳} (ψ : z' ⟶ z) (φ : z ⟶ x)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.1
+    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.obj
         (contains_base B E h S hS p z'))
       (restrictModuleToSmallEtale B E h S hS p hp z' (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf) :
@@ -182,27 +182,27 @@ pentagon `AlgebraicGeometry.Stack.associatedModuleObjSmallEtaleBaseChangeIso_com
 used: in particular neither comparison map of **Stacks 06WC** is assumed invertible, and `𝓕` is
 not assumed quasi-coherent. -/
 theorem liftedSmallEtaleSheafInv_comp {x z z' : 𝒳} (ψ : z' ⟶ z) (φ : z ⟶ x)
-    (𝓕 : (p.obj x).left.1.Modules)
-    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.1
+    (𝓕 : (p.obj x).left.obj.Modules)
+    (hMx : Presheaf.IsSheaf (SmallEtale.topology E (p.obj x).left.obj
         (contains_base B E h S hS p x))
       (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.1
+    (hMz : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z).left.obj
         (contains_base B E h S hS p z))
       (restrictModuleToSmallEtale B E h S hS p hp z (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.1
+    (hMz' : Presheaf.IsSheaf (SmallEtale.topology E (p.obj z').left.obj
         (contains_base B E h S hS p z'))
       (restrictModuleToSmallEtale B E h S hS p hp z' (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf)
-    (e : (SmallEtale.associatedModule E (p.obj x).left.1
+    (e : (SmallEtale.associatedModule E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj 𝓕 ⟶
       restrictModuleToSmallEtaleSheaf B E h S hS p hp (etaleTopology B)
         (etaleTopology_le_topology B) F x hMx) :
     liftedSmallEtaleSheafInv B E h S hS p hp F ψ
           ((Scheme.Modules.pullback (B.inclusion.map (p.map φ).left)).obj 𝓕) hMz hMz'
           (liftedSmallEtaleSheafInv B E h S hS p hp F φ 𝓕 hMx hMz e) =
-      (SmallEtale.associatedModule E (p.obj z').left.1 (contains_base B E h S hS p z')).map
+      (SmallEtale.associatedModule E (p.obj z').left.obj (contains_base B E h S hS p z')).map
           ((Scheme.Modules.pullbackFactoredComp (B.inclusion.map (p.map ψ).left)
             (B.inclusion.map (p.map φ).left) (B.inclusion.map (p.map (ψ ≫ φ)).left)
             (belowSchemeHom_comp B S hS p ψ φ)).hom.app 𝓕) ≫
@@ -225,7 +225,7 @@ theorem liftedSmallEtaleSheafInv_comp {x z z' : 𝒳} (ψ : z' ⟶ z) (φ : z �
     ((sheafifiedPullbackComparisonCompIso B E h S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B) ψ φ).hom.naturality e)
     (sheafifiedRestrictComparison_comp B E h S hS p hp F ψ φ hMx hMz hMz')
-    ((SmallEtale.associatedModule E (p.obj z').left.1
+    ((SmallEtale.associatedModule E (p.obj z').left.obj
         (contains_base B E h S hS p z')).mapIso
       ((Scheme.Modules.pullbackFactoredComp (B.inclusion.map (p.map ψ).left)
         (B.inclusion.map (p.map φ).left) (B.inclusion.map (p.map (ψ ≫ φ)).left)

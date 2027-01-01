@@ -872,7 +872,7 @@ theorem existsUnique_quasicoherentSubobject_of_isClosedUnderKernels
         (G' : Modules.{u, m} B S hS F hF).IsQuasicoherentOnSite },
       ∀ (H : Modules.{u, m} B S hS F hF) [H.IsQuasicoherentOnSite],
         Function.Bijective
-          (fun f : H ⟶ (G'.1 : Modules.{u, m} B S hS F hF) ↦ f ≫ G'.1.arrow) :=
+          (fun f : H ⟶ (G'.val : Modules.{u, m} B S hS F hF) ↦ f ≫ G'.val.arrow) :=
   have _ := isClosedUnderCokernels B S hS F hF
   existsUnique_quasicoherentSubobject_of_closure B S hS F hF
     (isClosedUnderDirectSumsQuasicoherent B S hS F hF) M G

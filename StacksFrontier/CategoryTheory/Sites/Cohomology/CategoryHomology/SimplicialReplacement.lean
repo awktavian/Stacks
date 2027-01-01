@@ -111,7 +111,6 @@ lemma replacementMap_on_generator (F : Cᵒᵖ ⥤ AddCommGrpCat.{v})
         (x.whiskerLeft (simplexIndexMap f.unop))
         ((F.map (op (x.map (homOfLE (Fin.le_last _))))) s) := by
   simp [replacementMap, DirectSum.toAddMonoid_of, simplexIndexMap]
-  rfl
 
 /-- Functoriality of a presheaf, in the elementwise form used below: restricting along a
 composite is restricting twice. This is `CategoryTheory.op_comp` followed by

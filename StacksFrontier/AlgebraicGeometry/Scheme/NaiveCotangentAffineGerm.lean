@@ -110,8 +110,7 @@ theorem cotangentSpace_hom_ext {R S : Type*} [CommRing R] [CommRing S] [Algebra 
         Ψ (b ⊗ₜ[P.Ring] KaehlerDifferential.D R P.Ring p)) :
     Φ = Ψ := by
   refine AddMonoidHom.ext fun z => ?_
-  induction z using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero]
+  induction z using TensorProduct.inductionOn with
   | add z w hz hw => rw [map_add, map_add, hz, hw]
   | tmul b₀ ω₀ =>
       have hω : ∀ (ω : KaehlerDifferential R P.Ring) (b : S),
@@ -332,8 +331,8 @@ theorem naiveCotangentStalkCotangentEquiv_germ_sectionsConormalComparison :
         (underlyingPresheaf (Opens.grothendieckTopology X) B) (𝟙 _)) x A
       (freeAlgebraSheafCoefficientMap (Opens.grothendieckTopology X) A
         (underlyingPresheaf (Opens.grothendieckTopology X) B)) U hx
-      ⟨freeAlgebraSectionsMap (Opens.grothendieckTopology X) A B (op U) g.1,
-        ker_le_comap_freeAlgebraSectionsMap (Opens.grothendieckTopology X) A B a (op U) g.2⟩
+      ⟨freeAlgebraSectionsMap (Opens.grothendieckTopology X) A B (op U) g.val,
+        ker_le_comap_freeAlgebraSectionsMap (Opens.grothendieckTopology X) A B a (op U) g.property⟩
   rw [sectionsConormalComparison_mk.{u, u, u, u} (Opens.grothendieckTopology X) A B a (op U) g,
     naiveCotangentStalkCotangentEquiv_apply]
   refine Eq.trans (congrArg (Algebra.Extension.Cotangent.map
@@ -343,7 +342,7 @@ theorem naiveCotangentStalkCotangentEquiv_germ_sectionsConormalComparison :
   refine Eq.symm (Eq.trans (Algebra.Extension.Cotangent.map_mk
     (germSelfHom A B a x U hx) g) ?_)
   exact congrArg Algebra.Extension.Cotangent.mk (Subtype.ext
-    (canonicalStalkRingEquiv_germ_freeAlgebraSectionsMap A B x U hx g.1).symm)
+    (canonicalStalkRingEquiv_germ_freeAlgebraSectionsMap A B x U hx g.val).symm)
 
 /-! ### The structural map of the canonical presentation on sections -/
 

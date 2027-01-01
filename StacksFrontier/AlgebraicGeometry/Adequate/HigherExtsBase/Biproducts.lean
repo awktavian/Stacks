@@ -63,8 +63,8 @@ variable (A : Type u) [CommRing A]
 is quadratic in the ambient `HasLimit` instances and times out at the independent universes used
 for module-valued functors. -/
 public instance hasBinaryBiproducts_moduleValuedFunctor :
-    HasBinaryBiproducts (ModuleValuedFunctor.{w, v} A) :=
-  haveI : HasBinaryProducts (ModuleValuedFunctor.{w, v} A) :=
+    HasBinaryBiproducts (PresheafOfModules.{w} (algebraRingDiagram.{v} A)) :=
+  haveI : HasBinaryProducts (PresheafOfModules.{w} (algebraRingDiagram.{v} A)) :=
     PresheafOfModules.hasLimitsOfShape _ _
   HasBinaryBiproducts.of_hasBinaryProducts
 
@@ -83,14 +83,14 @@ public noncomputable def moduleExtensionBiprodIso (M N : ModuleCat.{max u v w} A
 public lemma isAdequate_biprod_moduleExtension (M N : ModuleCat.{max u v w} A) :
     IsAdequate (𝟭 _) ((moduleExtensionFunctor.{max u v w, v} A).obj M ⊞
       (moduleExtensionFunctor.{max u v w, v} A).obj N :
-        ModuleValuedFunctor.{max u v w, v} A) :=
+        PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :=
   IsAdequate.of_iso (isAdequate_moduleExtension (M ⊞ N))
     (moduleExtensionBiprodIso.{u, v, w} A M N).symm
 
 /-- The biproduct of two adequate functors is adequate: kernel presentations of the two factors
 present the biproduct as the kernel of the biproduct of the two presenting maps, whose source and
 target are biproducts of module extensions. -/
-public lemma isAdequate_biprod {F G : ModuleValuedFunctor.{max u v w, v} A}
+public lemma isAdequate_biprod {F G : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)}
     (hF : IsAdequate (𝟭 _) F) (hG : IsAdequate (𝟭 _) G) :
     IsAdequate (𝟭 _) (F ⊞ G) := by
   obtain ⟨M₁, N₁, α, ⟨eF⟩⟩ := (isAdequate_iff F).mp hF
@@ -111,7 +111,7 @@ public instance adequate_isClosedUnderBinaryProducts :
         (p.prop_diag_obj (.mk .left)) (p.prop_diag_obj (.mk .right)))
         (biprod.isoProd _ _).symm)
     exact IsLimit.conePointUniqueUpToIso (prodIsProd _ _)
-      ((IsLimit.postcomposeHomEquiv (diagramIsoPair p.diag) _).2 p.isLimit)
+      ((IsLimit.postcomposeHomEquiv (diagramIsoPair p.diag) _).invFun p.isLimit)
 
 /-- Adequacy is stable under finite products: it is stable under binary products and the zero
 functor is adequate. -/

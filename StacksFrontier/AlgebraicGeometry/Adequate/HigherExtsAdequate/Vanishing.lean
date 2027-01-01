@@ -123,7 +123,7 @@ private lemma exactAt_mapHomologicalComplex_of_cover
   let S : ShortComplex P.FullSubcategory := ShortComplex.mk
     (Q.map (I.cocomplex.d (n - 1) n)) (Q.map (I.cocomplex.d n (n + 1)))
     (by rw [← Q.map_comp, I.cocomplex.d_comp_d, Q.map_zero])
-  show S.Exact
+  change S.Exact
   rw [ShortComplex.exact_iff_epi_kernel_lift S]
   apply P.ι.epi_of_epi_map
   obtain ⟨J, L, gcov, hLP, hLExt, hje⟩ := hcover (P.ι.obj (kernel S.g)) (kernel S.g).property
@@ -134,7 +134,7 @@ private lemma exactAt_mapHomologicalComplex_of_cover
     let gi : LB ⟶ kernel S.g := ObjectProperty.homMk (gcov j)
     let φ : LB ⟶ S.X₂ := gi ≫ kernel.ι S.g
     have hcycle : φ ≫ Q.map (I.cocomplex.d n (n + 1)) = 0 := by
-      show (gi ≫ kernel.ι S.g) ≫ S.g = 0
+      change (gi ≫ kernel.ι S.g) ≫ S.g = 0
       rw [Category.assoc, kernel.condition, comp_zero]
     have hfA : (adj.homEquiv LB (I.cocomplex.X n)).symm φ ≫ I.cocomplex.d n (n + 1) = 0 := by
       apply (adj.homEquiv LB (I.cocomplex.X (n + 1))).injective
@@ -210,11 +210,13 @@ public instance additive_adequateCoreflection : (adequateCoreflection.{u, v, w} 
 linearly adequate functors. -/
 @[stacks 06UX "the linearly adequate functors jointly cover an adequate functor"]
 public lemma exists_jointlyEpi_isLinearlyAdequate
-    (K : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (hK : IsAdequate (𝟭 _) K) :
+    (K : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (hK : IsAdequate (𝟭 _) K) :
     ∃ (J : Type (max (u + 1) (v + 1) w))
-      (L : J → ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (g : ∀ j, L j ⟶ K),
+      (L : J → PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+      (g : ∀ j, L j ⟶ K),
       (∀ j, IsLinearlyAdequate (𝟭 _) (L j)) ∧
-        ∀ {Z : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A} (a b : K ⟶ Z),
+        ∀ {Z : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)} (a b : K ⟶ Z),
           (∀ j, g j ≫ a = g j ≫ b) → a = b := by
   obtain ⟨J, L, hL, cover, hcover⟩ := exists_coproduct_linearlyAdequate_surjective (A := A) K hK
   let e := presheafOfModulesUliftIso.{max u v, max (u + 1) (v + 1) w}
@@ -229,11 +231,13 @@ public lemma exists_jointlyEpi_isLinearlyAdequate
 vanishes. A class of it is the class of an extension `0 → F → E → L → 0`, and such an extension
 admits a retraction onto `F` by Tag 06V7, so its class is zero. -/
 public theorem subsingleton_zExt_one_of_isLinearlyAdequate
-    (L F : ModuleValuedFunctor.{max u v w, v} A) (hL : IsLinearlyAdequate (𝟭 _) L)
+    (L F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+    (hL : IsLinearlyAdequate (𝟭 _) L)
     (hF : IsAdequate (𝟭 _) F) :
     Subsingleton (Abelian.zExt L F 1) := by
-  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)} (ModuleValuedFunctor.{max u v w, v} A) :=
-    HasExt.standard (ModuleValuedFunctor.{max u v w, v} A)
+  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)}
+      (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :=
+    HasExt.standard (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
   have hE : Subsingleton (Abelian.Ext.{max (u + 1) (v + 1) (w + 1)} L F 1) := by
     refine subsingleton_of_forall_eq 0 fun x => ?_
     obtain ⟨E, i, p, hw, hS, rfl⟩ :=
@@ -250,8 +254,9 @@ public theorem subsingleton_zExt_one_of_isLinearlyAdequate
 /-- If no linearly adequate functor has a nonzero extension of degree `n > 0` into `F`, then the
 `n`-th right derived functor of the coreflection vanishes on `F`. -/
 private lemma isZero_rightDerivedPlus_adequateCoreflection_of_subsingleton_zExt
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (n : ℕ) (hn : 0 < n)
-    (h : ∀ L : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A, IsLinearlyAdequate (𝟭 _) L →
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)) (n : ℕ) (hn : 0 < n)
+    (h : ∀ L : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A),
+        IsLinearlyAdequate (𝟭 _) L →
       Subsingleton (Abelian.zExt L F (n : ℤ))) :
     IsZero (((adequateCoreflection.{u, v, w} A).rightDerivedPlus (n : ℤ)).obj F) := by
   rw [Stacks.DerivedIndexing.isZero_rightDerivedPlus_obj_iff _ (m := (n : ℤ)) (n := n) rfl]
@@ -271,7 +276,8 @@ adequate functor `L` is a boundary, because `Ext¹(L, F)` vanishes by Tag 06V7; 
 adequate functors cover every adequate functor by Tag 06UX. -/
 @[stacks 06ZI "degree 1, from Tag 06V7 and the covering of Tag 06UX"]
 public theorem isZero_rightDerivedPlus_one_adequateCoreflection
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (hF : IsAdequate (𝟭 _) F) :
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (hF : IsAdequate (𝟭 _) F) :
     IsZero (((adequateCoreflection.{u, v, w} A).rightDerivedPlus 1).obj F) := by
   exact isZero_rightDerivedPlus_adequateCoreflection_of_subsingleton_zExt.{u, v, w} A F 1
     one_pos fun L hL => subsingleton_zExt_one_of_isLinearlyAdequate.{u, v, max (u + 1) (v + 1) w}
@@ -307,7 +313,8 @@ public theorem rightAcyclic_adequateCoreflection_of_isAdequate
       ∀ j : ℤ, 0 < j → Subsingleton (Abelian.zExt
         (moduleExtension.{max (u + 1) (v + 1) w, v} A P)
         (moduleExtension.{max (u + 1) (v + 1) w, v} A M) j))
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (hF : IsAdequate (𝟭 _) F) :
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (hF : IsAdequate (𝟭 _) F) :
     (adequateCoreflection.{u, v, w} A).rightAcyclic F := by
   have hlim : PreservesFiniteLimits (adequateCoreflection.{u, v, w} A) :=
     preservesFiniteLimits_adequateCoreflection.{u, v, w} A
@@ -336,7 +343,8 @@ public theorem isZero_rightDerivedPlus_adequateCoreflection
       ∀ j : ℤ, 0 < j → Subsingleton (Abelian.zExt
         (moduleExtension.{max (u + 1) (v + 1) w, v} A P)
         (moduleExtension.{max (u + 1) (v + 1) w, v} A M) j))
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (hF : IsAdequate (𝟭 _) F)
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (hF : IsAdequate (𝟭 _) F)
     (p : ℤ) (hp : 0 < p) :
     IsZero (((adequateCoreflection.{u, v, w} A).rightDerivedPlus p).obj F) := by
   have hlim : PreservesFiniteLimits (adequateCoreflection.{u, v, w} A) :=

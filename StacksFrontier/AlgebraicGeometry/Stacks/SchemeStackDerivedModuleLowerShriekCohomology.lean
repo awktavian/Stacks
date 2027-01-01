@@ -47,6 +47,9 @@ lisse-étale site, which is the affine step of **Stacks 07B3** (1).
 * [Stacks Project, Tag 03DE](https://stacks.math.columbia.edu/tag/03DE)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Stack.LisseEtale.hasPointwiseLeftDerivedFunctor_moduleLowerShriek_standard
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -58,7 +61,7 @@ universe w v₁ u₁ v₂ u₂
 section Terminal
 
 variable {C : Type u₁} [Category.{v₁} C] {J : GrothendieckTopology C} (R : Sheaf J RingCat.{w})
-  [HasWeakSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
+  [HasSheafify J AddCommGrpCat.{w}] [J.WEqualsLocallyBijective AddCommGrpCat.{w}]
   [∀ U : C, (SheafOfModules.pushforward.{w} (F := Over.forget U)
     (𝟙 (R.over U) : (R.over U) ⟶ (R.over U))).IsRightAdjoint]
 
@@ -79,7 +82,7 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D)
   (f : C ⥤ D) [f.IsContinuous J K] (O : Sheaf K RingCat.{w})
   [(SheafOfModules.pushforward.{w} (idRingMap J K f O)).IsRightAdjoint]
-  [HasWeakSheafify J AddCommGrpCat.{w}] [HasWeakSheafify K AddCommGrpCat.{w}]
+  [HasSheafify J AddCommGrpCat.{w}] [HasSheafify K AddCommGrpCat.{w}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{w}] [K.WEqualsLocallyBijective AddCommGrpCat.{w}]
 
 /-- **Lower shriek along a final functor of sites carries free modules to free modules.** -/
@@ -108,9 +111,6 @@ attribute [local instance] hasSheafCompose_forget_ringCat hasSheafCompose_forget
   wEqualsLocallyBijective_addCommGrpCat hasSheafify_fppf_addCommGrpCat
   wEqualsLocallyBijective_fppf_addCommGrpCat hasSheafify_associatedTopology_ab
   wEqualsLocallyBijective_fppfTopology_addCommGrpCat Stacks.essentiallySmall_over
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -239,9 +239,6 @@ open Stacks.Cohomology.DerivedLowerShriek
 attribute [local instance] isContinuous_inclusion' isCocontinuous_inclusion'
   Stacks.hasSheafCompose_forget₂_commRingCat Stacks.essentiallySmall_over
   preservesCoveringPullbacks_inclusion
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 

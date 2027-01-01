@@ -25,8 +25,6 @@ finite-presentation half of Stacks 08IW): on an affine chart diagram this is Sta
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -43,7 +41,8 @@ variable {Z Z' Y Y' : BigFppfOver B S hS} {i : Z ⟶ Z'} {f : Z ⟶ Y} {g : Z' �
 variable (E : ThickeningPushoutSpaces i f g h p pV pU' pU a b c d)
 include E
 
-variable {A : Modules.{u, u} B S hS V.1 V.2} {B' : Modules.{u, u} B S hS U'.1 U'.2}
+variable {A : Modules.{u, u} B S hS V.obj V.property}
+    {B' : Modules.{u, u} B S hS U'.obj U'.property}
   {φ : (modulePushforward B S hS a).obj A ⟶
     (modulePushforward B S hS (c ≫ a)).obj ((modulePullback B S hS c).obj A)}
   {ψ : (modulePushforward B S hS b).obj B' ⟶
@@ -56,19 +55,19 @@ restriction of functions along every affine chart diagram of `P` over `Y'` is of
 presentation, the glued module is of finite presentation. -/
 theorem isFinitePresentationOnSite_glue (hA : A.IsQuasicoherentOnSite)
     (hB : B'.IsQuasicoherentOnSite) (hθ : IsIso θ)
-    (hAf : IsFlatOver B S hS V.2 pV.hom A) (hBf : IsFlatOver B S hS U'.2 pU'.hom B')
+    (hAf : IsFlatOver B S hS V.property pV.hom A) (hBf : IsFlatOver B S hS U'.property pU'.hom B')
     (hAfp : A.IsFinitePresentationOnSite) (hBfp : B'.IsFinitePresentationOnSite)
-    (hρ : ∀ (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom),
-      IsAffine ((SmallEtale.toOver B S hS P.1 ⋙ BigFppfOver.toScheme B S hS).obj dT.U) →
-      IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj Y').1 ⋙
+    (hρ : ∀ (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom),
+      IsAffine ((SmallEtale.toOver B S hS P.obj ⋙ BigFppfOver.toScheme B S hS).obj dT.U) →
+      IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj Y').obj ⋙
         BigFppfOver.toScheme B S hS).obj dT.V) →
         (chartDiagramRestrict B S hS p dT).FinitePresentation)
-    (hφ : ∀ (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom) x,
+    (hφ : ∀ (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom) x,
       modulePushforwardCounitApp B S hS (c ≫ a) ((modulePullback B S hS c).obj A)
         (E.dWZW dT) (φ.val.app (op dT.U) x) =
       modulePullbackChartSection B S hS c A (E.dWZ dT)
         (modulePushforwardCounitApp B S hS a A (E.dWY dT) x))
-    (hψ : ∀ (dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom) y,
+    (hψ : ∀ (dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom) y,
       modulePushforwardCounitApp B S hS (c ≫ a) ((modulePullback B S hS c).obj A)
         (E.dWZW dT) (ψ.val.app (op dT.U) y) =
       θ.val.app (op (E.WZ dT)) (modulePullbackChartSection B S hS d B' (E.dWZZ' dT)
@@ -78,7 +77,7 @@ theorem isFinitePresentationOnSite_glue (hA : A.IsQuasicoherentOnSite)
     (E.isQuasicoherentOnSite_glue φ ψ hA hB) (HasAffineChartDiagram B S hS p)
     (fun W hW => ?_) (mem_topology_of_hasAffineChartDiagram B S hS p)
   obtain ⟨hWaff, V₀, q, hq, hVaff⟩ := hW
-  let dT : ChartDiagram B S hS P.1 ((schemeSpaceFunctor B S hS).obj Y').1 p.hom :=
+  let dT : ChartDiagram B S hS P.obj ((schemeSpaceFunctor B S hS).obj Y').obj p.hom :=
     ⟨W, V₀, q, hq.symm⟩
   refine ⟨hWaff, ?_⟩
   obtain ⟨h₁, h₂⟩ := E.isBaseChangeAlong_glueFst_glueSnd dT hWaff hVaff hA hB hθ (hφ dT) (hψ dT)

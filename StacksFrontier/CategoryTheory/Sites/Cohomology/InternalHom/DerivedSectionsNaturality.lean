@@ -114,30 +114,30 @@ abbrev homModels :=
 abbrev modelPair (a : homModels X) :
     (DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))ᵒᵖ ×
       DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) :=
-  (op (DerivedCategory.Q.obj a.1.1), DerivedCategory.Q.obj a.2.1)
+  (op (DerivedCategory.Q.obj a.1.val), DerivedCategory.Q.obj a.2.val)
 
 /-- Stacks 08JA globally, at a model. -/
 noncomputable def modelSectionsEquiv (a : homModels X) :
     (((derivedSheafHomGlobalSectionsFunctor X).obj (modelPair X a) : Type u)) ≃+
-      (DerivedCategory.Q.obj a.1.1 ⟶ DerivedCategory.Q.obj a.2.1) :=
-  haveI := a.2.2
-  derivedSheafHomGlobalSectionsEquivOfKFlat X a.1.1 a.2.1 a.1.2
+      (DerivedCategory.Q.obj a.1.val ⟶ DerivedCategory.Q.obj a.2.val) :=
+  haveI := a.2.property
+  derivedSheafHomGlobalSectionsEquivOfKFlat X a.1.val a.2.val a.1.property
 
 /-- **The identification at models is natural for morphisms of complexes.** This is
 `derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_naturality` read at the bifunctor
 `derivedSheafHomGlobalSectionsFunctor`. -/
 theorem modelSectionsEquiv_complexMap (a b : homModels X)
-    (k : b.1.1 ⟶ a.1.1) (m : a.2.1 ⟶ b.2.1)
+    (k : b.1.val ⟶ a.1.val) (m : a.2.val ⟶ b.2.val)
     (z : ((derivedSheafHomGlobalSectionsFunctor X).obj (modelPair X a) : Type u)) :
     modelSectionsEquiv X b
         ((derivedSheafHomGlobalSectionsFunctor X).map
           (((DerivedCategory.Q.map k).op, DerivedCategory.Q.map m) :
             modelPair X a ⟶ modelPair X b) z) =
       DerivedCategory.Q.map k ≫ modelSectionsEquiv X a z ≫ DerivedCategory.Q.map m := by
-  have := a.2.2
-  have := b.2.2
-  have := isKInjective_sheafHomComplex_of_isKFlat X a.1.1 a.2.1 a.1.2
-  have := isKInjective_sheafHomComplex_of_isKFlat X b.1.1 b.2.1 b.1.2
+  have := a.2.property
+  have := b.2.property
+  have := isKInjective_sheafHomComplex_of_isKFlat X a.1.val a.2.val a.1.property
+  have := isKInjective_sheafHomComplex_of_isKFlat X b.1.val b.2.val b.1.property
   exact derivedSheafHomGlobalSectionsEquivOfKInjectiveHom_naturality X k m z
 
 /-- **The identification at models is natural for an arbitrary morphism of `D(O)` in each
@@ -165,10 +165,10 @@ theorem modelSectionsEquiv_naturality (a b : homModels X)
   set c : homModels X :=
     (⟨AF, hAF⟩, ⟨(kInjectiveResolution X).obj I₀, inferInstance⟩) with hc
   -- the two legs, as morphisms of complexes
-  set sA : AF ⟶ b.1.1 := qA ≫ sk with hsA
-  set tA : AF ⟶ a.1.1 := qA ≫ gk with htA
-  set sI : b.2.1 ⟶ (kInjectiveResolution X).obj I₀ := si ≫ aug with hsI
-  set tI : a.2.1 ⟶ (kInjectiveResolution X).obj I₀ := gi ≫ aug with htI
+  set sA : AF ⟶ b.1.val := qA ≫ sk with hsA
+  set tA : AF ⟶ a.1.val := qA ≫ gk with htA
+  set sI : b.2.val ⟶ (kInjectiveResolution X).obj I₀ := si ≫ aug with hsI
+  set tI : a.2.val ⟶ (kInjectiveResolution X).obj I₀ := gi ≫ aug with htI
   have : IsIso (DerivedCategory.Q.map sA) := by
     rw [hsA, Functor.map_comp]; infer_instance
   have : IsIso (DerivedCategory.Q.map sI) := by
@@ -291,13 +291,13 @@ and not a definitional unfolding; it is the naturality at models applied to the 
 morphism between the given model and the chosen one. -/
 theorem derivedSheafHomGlobalSectionsEquiv_eq_modelSectionsEquiv (a : homModels X)
     (z : ((derivedSheafHomGlobalSectionsFunctor X).obj (modelPair X a) : Type u)) :
-    derivedSheafHomGlobalSectionsEquiv X (DerivedCategory.Q.obj a.1.1)
-        (DerivedCategory.Q.obj a.2.1) z = modelSectionsEquiv X a z := by
+    derivedSheafHomGlobalSectionsEquiv X (DerivedCategory.Q.obj a.1.val)
+        (DerivedCategory.Q.obj a.2.val) z = modelSectionsEquiv X a z := by
   have hnat := modelSectionsEquiv_naturality X a
-    (chosenHomModel X (DerivedCategory.Q.obj a.1.1) (DerivedCategory.Q.obj a.2.1))
-    (chosenHomModelMap X (DerivedCategory.Q.obj a.1.1) (DerivedCategory.Q.obj a.2.1)) z
-  have hL := derivedSheafHomGlobalSectionsEquiv_eq_chosenHomModel X (DerivedCategory.Q.obj a.1.1)
-    (DerivedCategory.Q.obj a.2.1) z
+    (chosenHomModel X (DerivedCategory.Q.obj a.1.val) (DerivedCategory.Q.obj a.2.val))
+    (chosenHomModelMap X (DerivedCategory.Q.obj a.1.val) (DerivedCategory.Q.obj a.2.val)) z
+  have hL := derivedSheafHomGlobalSectionsEquiv_eq_chosenHomModel X (DerivedCategory.Q.obj a.1.val)
+    (DerivedCategory.Q.obj a.2.val) z
   rw [hL, hnat]
   simp only [Quiver.Hom.unop_op, Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id,
     Category.comp_id]

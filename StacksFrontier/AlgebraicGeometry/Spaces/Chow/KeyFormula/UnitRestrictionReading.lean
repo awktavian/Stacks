@@ -69,7 +69,7 @@ through the closed point `Spec κ(u) → Spec 𝒪_{U, u}` along the factorizati
 residue-field point of the chart. -/
 theorem PrimeDivisor.exists_genericStalkGeometricPoint {xbar : GeometricPoint B S hS X}
     (hxbar : xbar.LiesOver (Z.genericPoint B S hS X)) :
-    ∃ ybar : GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).1,
+    ∃ ybar : GeometricPoint B S hS (Z.genericStalkSpace B S hS hX hdec).obj,
       geometricPointMap (Z.genericStalkMorphism B S hS hX hdec).hom ybar = xbar ∧
       (∀ h : (geometricPointMap (Z.genericStalkMorphism B S hS hX hdec).hom ybar).LiesOver
           (Z.genericPoint B S hS X),
@@ -95,20 +95,20 @@ theorem PrimeDivisor.exists_genericStalkGeometricPoint {xbar : GeometricPoint B 
       (eq_of_heq (key (Z.genericChart B S hS hX hdec).liftResidueField
         (Z.geometricPointMap_genericStalkGeometricPoint B S hS hX hdec hxbar) h hxbar)))
 
-variable (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+variable (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
 
 /-- **A point of `P = Spec κ(u) ×_{Spec 𝒪_{U, u}} Q`** from a point `a` of `Spec κ(u)` and a
 point `q` of `Q` over the same point of `Spec 𝒪_{U, u}`. -/
 def PrimeDivisor.genericFieldStalkBaseChangeLift {T : BigFppfOver B S hS}
     (a : T ⟶ Z.genericFieldSpec B S hS hX hdec) (q : T ⟶ Q.obj.left)
-    (h : yoneda.map a ≫ (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.1.hom) :
+    (h : yoneda.map a ≫ (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.obj.hom) :
     T ⟶ (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.left :=
   (Z.representable_genericFieldToStalk B S hS hX hdec).lift (yoneda.map a) q h
 
 /-- The point of `P` lies over `q`. -/
 theorem PrimeDivisor.genericFieldStalkBaseChangeLift_snd {T : BigFppfOver B S hS}
     (a : T ⟶ Z.genericFieldSpec B S hS hX hdec) (q : T ⟶ Q.obj.left)
-    (h : yoneda.map a ≫ (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.1.hom) :
+    (h : yoneda.map a ≫ (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.obj.hom) :
     Z.genericFieldStalkBaseChangeLift B S hS hX hdec Q a q h ≫
         (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom = q :=
   (Z.representable_genericFieldToStalk B S hS hX hdec).lift_snd _ _ _
@@ -116,9 +116,9 @@ theorem PrimeDivisor.genericFieldStalkBaseChangeLift_snd {T : BigFppfOver B S hS
 /-- The point of `P` lies over `a`. -/
 theorem PrimeDivisor.genericFieldStalkBaseChangeLift_toId {T : BigFppfOver B S hS}
     (a : T ⟶ Z.genericFieldSpec B S hS hX hdec) (q : T ⟶ Q.obj.left)
-    (h : yoneda.map a ≫ (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.1.hom) :
+    (h : yoneda.map a ≫ (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.obj.hom) :
     Z.genericFieldStalkBaseChangeLift B S hS hX hdec Q a q h ≫
-        (SmallEtale.toOver B S hS (Z.genericFieldSpace B S hS hX hdec).1).map
+        (SmallEtale.toOver B S hS (Z.genericFieldSpace B S hS hX hdec).obj).map
           (chartToIdEtaleChart B S hS (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q)) =
       a := by
   apply yoneda.map_injective
@@ -155,9 +155,9 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_geometricEval
     (hebij : ∀ (W : SmallEtale B S hS X) (k : W ⟶ N.chart),
       Function.Bijective fun r : chartRing B S hS X hX W ↦ r • e W k)
     (hW : IsAffine (chartScheme (Z.baseChangeChart B S hS hX N.chart)))
-    (hK : @IsFractionRing ((structurePresheaf B S hS (Z.space B S hS).1).obj
+    (hK : @IsFractionRing ((structurePresheaf B S hS (Z.space B S hS).obj).obj
         (op (Z.baseChangeChart B S hS hX N.chart))) _
-      ((meromorphicFunctionSheaf B S hS (Z.space B S hS).1 (Z.space B S hS).2).obj.obj
+      ((meromorphicFunctionSheaf B S hS (Z.space B S hS).obj (Z.space B S hS).property).obj.obj
         (op (Z.baseChangeChart B S hS hX N.chart))) _
       (chartMeromorphicFunctionAlgebra B S hS (X := Z.space B S hS)
         (Z.baseChangeChart B S hS hX N.chart)))
@@ -203,23 +203,23 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_geometricEval
       (Z.genericStalkBaseChangeDiagram B S hS hX hdec N.chart) (e N.chart (𝟙 N.chart)) (𝟙 Q ≫ ι))
     (hTbij ι hι Q (𝟙 Q))
   have hvt := Z.genericStalkCoefficient_restrict_eq_mul_of_eq_smul B S hS hX hdec L hL N.chart e
-    hecompat hebij ι (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 Q) hv
+    hecompat hebij ι (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property Q) hv
   have hμ0 := Z.canonicalGenericRatio_eq_mul_of_genericStalkChart B S hS hX hdec hInt hN L hL
     ybar hxbar (hlift hxbar) N hV e hecompat hebij pP hpP hpPg ι hQ q hq hqι _ hvt
   have hμeq := Z.eq_of_canonicalGenericRatio_eq_mul B S hS hX hdec hInt hN L hL hxbar N hV e
     hecompat hebij μ _ hμ hμ0
   have hev : geometricEval B S hS X _ μ =
-      geometricEvalApp B S hS (Z.genericStalkSpace B S hS hX hdec).1
+      geometricEvalApp B S hS (Z.genericStalkSpace B S hS hX hdec).obj
         (⟨Q, q, hq⟩ : SmallEtaleNeighborhood ybar)
-        (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2 Q) :=
+        (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property Q) :=
     hμeq ▸ Z.geometricEval_etaleLocalRingMap_symm_germ B S hS hX hdec ybar hxbar (hlift hxbar)
-      ⟨Q, q, hq⟩ (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2 Q)
+      ⟨Q, q, hq⟩ (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property Q)
   -- the point `t` of `P = Spec κ(u) ×_{Spec 𝒪_{U, u}} Q` over `x̄`
   have hcond : yoneda.map ((Z.genericChart B S hS hX hdec).liftResidueField _ hxbar) ≫
-      (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.1.hom := by
+      (Z.genericFieldToStalk B S hS hX hdec).hom = yoneda.map q ≫ Q.obj.hom := by
     refine (yoneda.map_comp ((Z.genericChart B S hS hX hdec).liftResidueField _ hxbar)
       (Z.genericFieldToStalkSpec B S hS hX hdec)).symm.trans ?_
     have hpre : q ≫ yoneda.preimage Q.obj.hom = ybar.val.value :=
@@ -236,7 +236,7 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_geometricEval
     refine (congrArg (BigFppfOver.toScheme B S hS).map
       (Z.genericFieldStalkBaseChangeLift_toId B S hS hX hdec Q _ q hcond)).trans ?_
     exact (spec_fieldValuedPointHom B S hS X _ _ _).symm
-  have hpointQ : q ≫ (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+  have hpointQ : q ≫ (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
       (Z.genericStalkBaseChangeDiagram B S hS hX hdec N.chart).g = N.point :=
     (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _) hqι).trans hpPg)
   have hψ' : (BigFppfOver.toScheme B S hS).map
@@ -265,15 +265,15 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_geometricEval
     (geometricPointMap (Z.genericStalkMorphism B S hS hX hdec).hom ybar).val t
     (Z.genericResidueFieldToGeometric B S hS hX hdec hxbar) hφ _ hψ'
   -- the ratio `w` on `P` is the pullback of `v`
-  have hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).1.hom ≫
+  have hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
       (Z.genericFieldToStalk B S hS hX hdec).hom =
       yoneda.map ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom) ≫
-        Q.1.hom :=
+        Q.obj.hom :=
     ((Z.representable_genericFieldToStalk B S hS hX hdec).isPullback Q.obj.hom).w
-  have hb : (Z.baseChangeChart B S hS hX N.chart).1.hom ≫ (Z.inclusion B S hS hX).hom =
+  have hb : (Z.baseChangeChart B S hS hX N.chart).obj.hom ≫ (Z.inclusion B S hS hX).hom =
       yoneda.map ((SmallEtale.toOver B S hS Z.subspace.toFunctor).map
         (𝟙 (Z.baseChangeChart B S hS hX N.chart)) ≫
-          (Z.baseChangeChartDiagram B S hS hX N.chart).g) ≫ N.chart.1.hom :=
+          (Z.baseChangeChartDiagram B S hS hX N.chart).g) ≫ N.chart.obj.hom :=
     (Z.baseChangeChartGeneratorDiagram B S hS hX N.chart
       (𝟙 (Z.baseChangeChart B S hS hX N.chart))).comm
   have hw := Z.genericFieldChartRatio_stalkBaseChange_eq B S hS hX hdec L hL N.chart e hecompat Q ι
@@ -284,12 +284,12 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_geometricEval
         (chartDiagramPullback B S hS (Z.genericFieldToStalk B S hS hX hdec)
           ⟨Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q, Q,
             (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom, hc⟩
-          (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-            (Z.genericStalkSpace B S hS hX hdec).2 Q))) =
-      geometricEvalApp B S hS (Z.genericStalkSpace B S hS hX hdec).1
+          (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+            (Z.genericStalkSpace B S hS hX hdec).property Q))) =
+      geometricEvalApp B S hS (Z.genericStalkSpace B S hS hX hdec).obj
         (⟨Q, q, hq⟩ : SmallEtaleNeighborhood ybar)
-        (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-          (Z.genericStalkSpace B S hS hX hdec).2 Q) := by
+        (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+          (Z.genericStalkSpace B S hS hX hdec).property Q) := by
     have h1 : (BigFppfOver.toScheme B S hS).map t ≫ (BigFppfOver.toScheme B S hS).map
         ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom) =
         (BigFppfOver.toScheme B S hS).map q :=
@@ -301,8 +301,8 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_geometricEval
         Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map t).op :=
       (congrArg (fun f ↦ Scheme.Γ.map (Opposite.op f)) h1.symm).trans (Scheme.Γ.map_comp _ _)
     exact congrArg (fun φ ↦ (Scheme.ΓSpecIso (CommRingCat.of ybar.val.carrier)).hom.hom
-      (φ.hom (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-        (Z.genericStalkSpace B S hS hX hdec).2 Q))) h2.symm
+      (φ.hom (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+        (Z.genericStalkSpace B S hS hX hdec).property Q))) h2.symm
   rw [hw] at hA
   refine Eq.trans ?_ hA
   exact congrArg₂ (· * ·) rfl (hev.trans hevt.symm)

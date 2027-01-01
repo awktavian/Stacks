@@ -53,7 +53,7 @@ def actTo (m n k : ℕ) (h : n + m = k) (a : ↥(I ^ m)) :
 `F_k`. -/
 theorem towerMap_comp_mulTo (m n k : ℕ) (h : n + m = k) (a : ↥(I ^ m)) :
     towerMap F (show n ≤ k by omega) ≫ mulTo hF m n k h a =
-      globalSmul O a.1 (F.obj (op k)) := by
+      globalSmul O a.val (F.obj (op k)) := by
   subst k
   simpa [mulTo] using towerMap_comp_mulLift hF m n a
 
@@ -86,7 +86,8 @@ theorem mulTo_comp_towerMap_eq_zero (m n k i : ℕ) (h : n + m = k) (hi : i < m)
   have hepi := hF.epi_towerMap (show n ≤ k by omega)
   refine (cancel_epi (towerMap F (show n ≤ k by omega))).1 ?_
   rw [comp_zero, ← Category.assoc, towerMap_comp_mulTo, ← comp_globalSmul,
-    hF.globalSmul_eq_zero i (Ideal.pow_le_pow_right (show i + 1 ≤ m by omega) a.2), comp_zero]
+    hF.globalSmul_eq_zero i (Ideal.pow_le_pow_right (show i + 1 ≤ m by omega) a.property),
+        comp_zero]
 
 /-- The short exact sequence `0 → I^(n+1)Fₙ₊₁ → Fₙ₊₁ → Fₙ → 0` at stage `n`. -/
 def adicShortComplex (n : ℕ) : ShortComplex (SheafOfModules.{max u v r w} O) :=

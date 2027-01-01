@@ -36,8 +36,8 @@ first fibre is thin as soon as the second is. -/
 public theorem isThin_fiber_of_iso {p : F ⥤ C} (hp : IsCofiberedInGroupoids p) {A B : C}
     (e : A ≅ B) (hA : Quiver.IsThin (p.Fiber A)) : Quiver.IsThin (p.Fiber B) := by
   intro x y
-  obtain ⟨x', ι, hι⟩ := exists_pushforward hp e.inv x.1 x.2
-  obtain ⟨y', κ, hκ⟩ := exists_pushforward hp e.inv y.1 y.2
+  obtain ⟨x', ι, hι⟩ := exists_pushforward hp e.inv x.val x.property
+  obtain ⟨y', κ, hκ⟩ := exists_pushforward hp e.inv y.val y.property
   have hιlift : p.IsHomLift e.inv ι := hι
   have hκlift : p.IsHomLift e.inv κ := hκ
   have hιmap : IsIso (p.map ι) := by
@@ -52,16 +52,16 @@ public theorem isThin_fiber_of_iso {p : F ⥤ C} (hp : IsCofiberedInGroupoids p)
   have hy' : p.obj y' = A := CategoryTheory.IsHomLift.codomain_eq p e.inv κ
   have hιsymm : p.IsHomLift e.symm.hom (asIso ι).hom := hιlift
   obtain ⟨j, hjlift, hj⟩ :
-      ∃ j : x' ⟶ x.1, p.IsHomLift e.hom j ∧ ι ≫ j = 𝟙 x.1 :=
+      ∃ j : x' ⟶ x.val, p.IsHomLift e.hom j ∧ ι ≫ j = 𝟙 x.val :=
     ⟨inv ι, CategoryTheory.IsHomLift.inv_lift_inv p e.symm (asIso ι), IsIso.hom_inv_id ι⟩
-  have hvert : ∀ χ : x ⟶ y, p.IsHomLift (𝟙 A) (j ≫ χ.1 ≫ κ) := by
+  have hvert : ∀ χ : x ⟶ y, p.IsHomLift (𝟙 A) (j ≫ χ.val ≫ κ) := by
     intro χ
-    have hχ : p.IsHomLift (𝟙 B) χ.1 := χ.2
-    have h : p.IsHomLift (e.hom ≫ 𝟙 B ≫ e.inv) (j ≫ χ.1 ≫ κ) := inferInstance
+    have hχ : p.IsHomLift (𝟙 B) χ.val := χ.property
+    have h : p.IsHomLift (e.hom ≫ 𝟙 B ≫ e.inv) (j ≫ χ.val ≫ κ) := inferInstance
     rwa [Category.id_comp, e.hom_inv_id] at h
   have hthinA := hA (Functor.Fiber.mk hx') (Functor.Fiber.mk hy')
   refine ⟨fun φ ψ => Subtype.ext ?_⟩
-  have hcan : j ≫ φ.1 ≫ κ = j ≫ ψ.1 ≫ κ :=
+  have hcan : j ≫ φ.val ≫ κ = j ≫ ψ.val ≫ κ :=
     congrArg Subtype.val
       (Subsingleton.elim (α := Functor.Fiber.mk hx' ⟶ Functor.Fiber.mk hy')
         ⟨_, hvert φ⟩ ⟨_, hvert ψ⟩)

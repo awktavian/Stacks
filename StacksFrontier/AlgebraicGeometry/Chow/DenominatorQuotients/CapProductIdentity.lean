@@ -87,17 +87,18 @@ variable {X : Scheme.{u}} (C : ChowSituation.{u}) (f : X ⟶ C.S) [LocallyOfFini
 /-- The difference of the denominator quotient cycles at a point is the sum over the components
 of `ℱ` of the multiplicities times the coefficients of the component divisor cycles. -/
 private theorem denominatorQuotients_cycle_sub_apply_eq_finsum_componentDivisorCycle (x : X) :
-    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x -
-        (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x =
-      ∑ᶠ j : topSupportPoints C f F (k + 1), sheafMultiplicity F j.1 *
+    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x -
+        (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x =
+      ∑ᶠ j : topSupportPoints C f F (k + 1), sheafMultiplicity F j.val *
         (componentDivisorCycle C f L s hL hs
-          (mem_genericPoints_of_relativeDimension_eq C f hdim j.2.2) j.2.2).1 x := by
+          (mem_genericPoints_of_relativeDimension_eq C f hdim j.property.2)
+              j.property.2).val x := by
   rw [denominatorQuotients_cycle_sub_apply_eq_finsum C f L F s hdim hX hF hSupp hL hs x,
     ← finsum_set_coe_eq_finsum_mem]
   exact finsum_congr fun j =>
-    congrArg (fun z : ℤ => sheafMultiplicity F j.1 * z)
+    congrArg (fun z : ℤ => sheafMultiplicity F j.val * z)
       (componentDivisorCoefficient_eq C f L s hL hs
-        (mem_genericPoints_of_relativeDimension_eq C f hdim j.2.2) j.2.2 x)
+        (mem_genericPoints_of_relativeDimension_eq C f hdim j.property.2) j.property.2 x)
 
 /-- **Part (4) of [Stacks, Tag 02SW] as a cap product.** In the situation of Tag 02SW the class
 in `CH_k(X)` of the difference `[𝒬₂]_k - [𝒬₁]_k` of the cycles of the two denominator quotients
@@ -120,30 +121,32 @@ theorem firstChernClassCapOfInvertible_cycleAssociatedToCoherentSheaf_eq_mk_sub 
           denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs) := by
   classical
   obtain ⟨β, hcap, hβ⟩ := firstChernClassCap_finsum C f k (firstChernComponentCycleRule C f k L)
-    (fun j : topSupportPoints C f F (k + 1) => integralComponentAt j.1)
-    (fun j => isIntegral_integralComponentAt j.1)
-    (fun j => schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f j.1 j.2.2)
+    (fun j : topSupportPoints C f F (k + 1) => integralComponentAt j.val)
+    (fun j => isIntegral_integralComponentAt j.val)
+    (fun j =>
+        schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f j.val j.property.2)
     (locallyFinite_topSupportSubscheme C f F (k + 1) hFk)
-    (fun j => sheafMultiplicity F j.1)
+    (fun j => sheafMultiplicity F j.val)
     (cycleAssociatedToCoherentSheaf C f F (k + 1) hFk)
     (cycleAssociatedToCoherentSheaf_apply_eq_finsum C f F (k + 1) hFk)
-  have hgen : ∀ j : topSupportPoints C f F (k + 1), j.1 ∈ genericPoints X := fun j =>
-    mem_genericPoints_of_relativeDimension_eq C f hdim j.2.2
+  have hgen : ∀ j : topSupportPoints C f F (k + 1), j.val ∈ genericPoints X := fun j =>
+    mem_genericPoints_of_relativeDimension_eq C f hdim j.property.2
   rw [show firstChernClassCapOfInvertible C f k L
         (cycleAssociatedToCoherentSheaf C f F (k + 1) hFk) =
       firstChernClassCap C f k (firstChernComponentCycleRule C f k L)
         (cycleAssociatedToCoherentSheaf C f F (k + 1) hFk) from rfl, hcap]
   refine QuotientAddGroup.eq_iff_sub_mem.2 (rationallyEquivalent_finsum_of_closedSupports C f k
-    (fun j : topSupportPoints C f F (k + 1) => integralComponentAt j.1)
+    (fun j : topSupportPoints C f F (k + 1) => integralComponentAt j.val)
     (locallyFinite_topSupportSubscheme C f F (k + 1) hFk)
-    (fun j => sheafMultiplicity F j.1 • firstChernComponentCycleRule C f k L
-      (integralComponentAt j.1) (isIntegral_integralComponentAt j.1)
-      (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f j.1 j.2.2))
-    (fun j => sheafMultiplicity F j.1 • componentDivisorCycleOn C f L s hL hs (hgen j) j.2.2)
+    (fun j => sheafMultiplicity F j.val • firstChernComponentCycleRule C f k L
+      (integralComponentAt j.val) (isIntegral_integralComponentAt j.val)
+      (schemeDeltaDimension_integralComponentAt_of_relativeDimension_eq C f j.val j.property.2))
+    (fun j => sheafMultiplicity F j.val •
+        componentDivisorCycleOn C f L s hL hs (hgen j) j.property.2)
     (fun j => ?_) (fun x => ?_) (fun x => ?_))
-  · have hm := (rationalEquivalences C ((integralComponentAt j.1).subschemeι ≫ f) k).zsmul_mem
+  · have hm := (rationalEquivalences C ((integralComponentAt j.val).subschemeι ≫ f) k).zsmul_mem
       (rationallyEquivalent_firstChernComponentCycleRule_componentDivisorCycleOn C f L s hs
-        (hgen j) j.2.2) (sheafMultiplicity F j.1)
+        (hgen j) j.property.2) (sheafMultiplicity F j.val)
     rwa [smul_sub] at hm
   · rw [hβ x]
     refine finsum_congr fun j => ?_
@@ -259,17 +262,18 @@ theorem denominatorQuotients_shortExact_isCoherent_and_firstChernClassCap
           (componentMeromorphicSection L s hη)) ∧
     -- (4) `[ℱ]_{k+1} = ∑ᵢ mᵢ[Xᵢ]`, over the components of δ-dimension `k + 1`
     (∀ x : X, (cycleAssociatedToCoherentSheaf C f F (k + 1)
-          (schemeDeltaDimension_reducedSupport_le_of_schemeDeltaDimension_le C f F hdim)).1 x =
-        ∑ᶠ j : topSupportPoints C f F (k + 1), sheafMultiplicity F j.1 *
-          (cycleAssociatedToClosedSubscheme C f (integralComponentAt j.1).subschemeι (k + 1)).1
+          (schemeDeltaDimension_reducedSupport_le_of_schemeDeltaDimension_le C f F hdim)).val x =
+        ∑ᶠ j : topSupportPoints C f F (k + 1), sheafMultiplicity F j.val *
+          (cycleAssociatedToClosedSubscheme C f (integralComponentAt j.val).subschemeι (k + 1)).val
             x) ∧
     -- (4) `[𝒬₂]_k - [𝒬₁]_k = ∑ᵢ mᵢ (Xᵢ ⟶ X)_* div_{ℒ|_{Xᵢ}}(sᵢ)` in `Z_k(X)`
     (∀ x : X,
-        (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x -
-            (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x =
-          ∑ᶠ j : topSupportPoints C f F (k + 1), sheafMultiplicity F j.1 *
+        (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x -
+            (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x =
+          ∑ᶠ j : topSupportPoints C f F (k + 1), sheafMultiplicity F j.val *
             (componentDivisorCycle C f L s hL hs
-              (mem_genericPoints_of_relativeDimension_eq C f hdim j.2.2) j.2.2).1 x) ∧
+              (mem_genericPoints_of_relativeDimension_eq C f hdim j.property.2)
+                  j.property.2).val x) ∧
     -- (4) in particular `[𝒬₂]_k - [𝒬₁]_k = c₁(ℒ) ∩ [ℱ]_{k+1}` in `CH_k(X)`
     QuotientAddGroup.mk
         (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs -

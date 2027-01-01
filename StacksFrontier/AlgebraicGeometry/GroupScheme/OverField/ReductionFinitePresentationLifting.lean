@@ -70,7 +70,7 @@ theorem isSchemeTheoreticallyDominant_of_flat_of_surjective {W T : Scheme.{u}} (
         (Flat.stalkMap p w) (p.toLRSHom.prop w)
     exact ‹RingHom.FaithfullyFlat _›.injective
   apply hinj
-  show p.stalkMap w (T.presheaf.germ U (p w) ht s) =
+  change p.stalkMap w (T.presheaf.germ U (p w) ht s) =
     p.stalkMap w (T.presheaf.germ U (p w) ht s')
   rw [Scheme.Hom.germ_stalkMap_apply, Scheme.Hom.germ_stalkMap_apply, hss']
 
@@ -92,24 +92,24 @@ theorem exists_isAffine_flat_surjective (W₀ : Scheme.{u}) [CompactSpace W₀] 
     infer_instance
   refine ⟨∐ 𝒰.X, inferInstance, Sigma.desc 𝒰.f, inferInstance, ⟨fun x => ?_⟩⟩
   obtain ⟨i, y, rfl⟩ := 𝒰.exists_eq x
-  exact ⟨Sigma.ι 𝒰.X i y, by rw [← Scheme.Hom.comp_apply, Sigma.ι_desc]⟩
+  exact ⟨Sigma.ι 𝒰.X i y, by rw [← Scheme.Hom.comp_apply, Sigma.ι_comp_desc]⟩
 
 open Stacks.Flatness in
 /-- If some finite-presentation enlargement of the closed subscheme cut out by a closed immersion
 `f` factors through `f`, then `f` is locally of finite presentation: the enlargement is `f`. -/
 theorem locallyOfFinitePresentation_of_stage_factors {P Y : Scheme.{u}} (f : P ⟶ Y)
-    [IsClosedImmersion f] (J : FinitePresentationSubscheme f.ker) (g : J.1.subscheme ⟶ P)
-    (hg : g ≫ f = J.1.subschemeι) : LocallyOfFinitePresentation f := by
-  have hle : f.ker ≤ J.1 := by
+    [IsClosedImmersion f] (J : FinitePresentationSubscheme f.ker) (g : J.val.subscheme ⟶ P)
+    (hg : g ≫ f = J.val.subschemeι) : LocallyOfFinitePresentation f := by
+  have hle : f.ker ≤ J.val := by
     have := Scheme.Hom.le_ker_comp g f
     rwa [hg, Scheme.IdealSheafData.ker_subschemeι] at this
-  have hJ : J.1 = f.ker := le_antisymm J.2.2 hle
-  let e : P ⟶ J.1.subscheme := IsClosedImmersion.lift J.1.subschemeι f
+  have hJ : J.val = f.ker := le_antisymm J.property.2 hle
+  let e : P ⟶ J.val.subscheme := IsClosedImmersion.lift J.val.subschemeι f
     (by rw [Scheme.IdealSheafData.ker_subschemeι, hJ])
-  have he : e ≫ J.1.subschemeι = f := IsClosedImmersion.lift_fac _ _ _
-  have : IsIso e := IsClosedImmersion.isIso_of_ker_eq f J.1.subschemeι e he
+  have he : e ≫ J.val.subschemeι = f := IsClosedImmersion.lift_fac _ _ _
+  have : IsIso e := IsClosedImmersion.isIso_of_ker_eq f J.val.subschemeι e he
     (by rw [Scheme.IdealSheafData.ker_subschemeι, hJ])
-  have : LocallyOfFinitePresentation J.1.subschemeι := J.2.1.1
+  have : LocallyOfFinitePresentation J.val.subschemeι := J.property.1.1
   rw [← he]
   infer_instance
 
@@ -122,8 +122,8 @@ so does `S ×_Y W ⟶ W ⟶ G` for some finite-presentation closed subscheme `S 
 theorem exists_stage_comp_eq {Y P W G Z : Scheme.{u}} [IsAffine Y] [IsAffine W] (f : P ⟶ Y)
     [IsClosedImmersion f] (w : W ⟶ Y) (ζ : W ⟶ G) (i : Z ⟶ G) [LocallyOfFinitePresentation i]
     (a : pullback f w ⟶ Z) (ha : a ≫ i = pullback.snd f w ≫ ζ) :
-    ∃ (J : FinitePresentationSubscheme f.ker) (b : pullback J.1.subschemeι w ⟶ Z),
-      b ≫ i = pullback.snd J.1.subschemeι w ≫ ζ := by
+    ∃ (J : FinitePresentationSubscheme f.ker) (b : pullback J.val.subschemeι w ⟶ Z),
+      b ≫ i = pullback.snd J.val.subschemeι w ≫ ζ := by
   have : IsCofiltered (FinitePresentationSubscheme f.ker)ᵒᵖ :=
     isCofiltered_finitePresentationSubscheme_op f.ker
   let F : Over Y ⥤ Scheme.{u} := Over.pullback w ⋙ Over.forget W
@@ -131,20 +131,20 @@ theorem exists_stage_comp_eq {Y P W G Z : Scheme.{u}} [IsAffine Y] [IsAffine W] 
   let c : Cone D := F.mapCone (finitePresentationCone f (le_refl f.ker))
   have hc : IsLimit c := isLimitOfPreserves F (isLimit_finitePresentationCone_of_isAffine f)
   have : ∀ J, IsAffine (D.obj J) := fun J => by
-    have : IsAffine J.unop.1.subscheme := isAffine_of_isAffineHom J.unop.1.subschemeι
-    show IsAffine (pullback J.unop.1.subschemeι w)
-    exact isAffine_of_isAffineHom (pullback.snd J.unop.1.subschemeι w)
+    have : IsAffine J.unop.val.subscheme := isAffine_of_isAffineHom J.unop.val.subschemeι
+    change IsAffine (pullback J.unop.val.subschemeι w)
+    exact isAffine_of_isAffineHom (pullback.snd J.unop.val.subschemeι w)
   have hDmap : ∀ {J J'} (e : J ⟶ J'), IsAffineHom (D.map e) := fun e => inferInstance
   let t : D ⟶ (Functor.const _).obj G :=
-    { app J := pullback.snd J.unop.1.subschemeι w ≫ ζ
+    { app J := pullback.snd J.unop.val.subschemeι w ≫ ζ
       naturality J J' e := by
         simp only [Functor.const_obj_map]
         exact Over.w_assoc ((Over.pullback w).map ((subschemeDiagram f.ker).map e)) ζ }
   have hct : c.π ≫ t = (Functor.const _).map (a ≫ i) := by
     ext J
     rw [NatTrans.comp_app, Functor.const_map_app]
-    show ((Over.pullback w).map ((finitePresentationCone f (le_refl f.ker)).π.app J)).left ≫
-      pullback.snd J.unop.1.subschemeι w ≫ ζ = a ≫ i
+    change ((Over.pullback w).map ((finitePresentationCone f (le_refl f.ker)).π.app J)).left ≫
+      pullback.snd J.unop.val.subschemeι w ≫ ζ = a ≫ i
     rw [ha]
     exact Over.w_assoc
       ((Over.pullback w).map ((finitePresentationCone f (le_refl f.ker)).π.app J)) ζ
@@ -179,11 +179,11 @@ theorem surjective_pullback_fst_of_surjective {L G X : Scheme.{u}} (ι : L ⟶ G
     (π' : U.toScheme ⟶ X) (hπ' : (ι ∣_ U) ≫ π' = L.homOfLE hUV ≫ π) (U' : G.Opens)
     (hU'U : U' ≤ U) : Surjective (pullback.fst (G.homOfLE hU'U ≫ π') π) := by
   refine ⟨fun u => ?_⟩
-  obtain ⟨l, hl⟩ := ι.surjective u.1
+  obtain ⟨l, hl⟩ := ι.surjective u.val
   have hlU : l ∈ ι ⁻¹ᵁ U := by
-    show ι l ∈ U
+    change ι l ∈ U
     rw [hl]
-    exact hU'U u.2
+    exact hU'U u.property
   let l₁ : (ι ⁻¹ᵁ U).toScheme := ⟨l, hlU⟩
   have hres : (ι ∣_ U) l₁ = G.homOfLE hU'U u := by
     apply Subtype.ext
@@ -230,32 +230,32 @@ theorem locallyOfFinitePresentation_restrict_of_inv_mul_factors (k : Type u) [Fi
   obtain ⟨J, b, hb⟩ :=
     exists_stage_comp_eq (iL ∣_ U') w (x⁻¹ * (y ≫ L.ι.hom.hom)).left (iZ ≫ iL) a ha
   -- at the stage `J`: the structure map of `S_J` factors through `L`, after a flat surjection
-  let TE : Over (Spec (.of k)) := Over.mk (pullback.snd J.1.subschemeι w ≫ σ)
-  let shE : TE ⟶ Over.mk σ := Over.homMk (pullback.snd J.1.subschemeι w) rfl
+  let TE : Over (Spec (.of k)) := Over.mk (pullback.snd J.val.subschemeι w ≫ σ)
+  let shE : TE ⟶ Over.mk σ := Over.homMk (pullback.snd J.val.subschemeι w) rfl
   let := Hom.group (X := TE) (G := G.X)
   let := Hom.group (X := TE) (G := L.carrier.X)
   let bh : TE ⟶ L.carrier.X := Over.homMk (b ≫ iZ) (by
-    show (b ≫ iZ) ≫ L.carrier.X.hom = pullback.snd J.1.subschemeι w ≫ σ
+    change (b ≫ iZ) ≫ L.carrier.X.hom = pullback.snd J.val.subschemeι w ≫ σ
     rw [← Over.w L.ι.hom.hom, ← hζG]
     simpa only [Category.assoc] using congrArg (· ≫ G.X.hom) hb)
   have hb' : (shE ≫ x)⁻¹ * ((shE ≫ y) ≫ L.ι.hom.hom) = bh ≫ L.ι.hom.hom := by
     rw [Category.assoc, ← GrpObj.comp_inv, ← MonObj.comp_mul]
     ext
     simpa [bh, shE, Category.assoc] using hb.symm
-  have hfac' : pullback.fst J.1.subschemeι w ≫ J.1.subschemeι ≫ U'.ι =
+  have hfac' : pullback.fst J.val.subschemeι w ≫ J.val.subschemeι ≫ U'.ι =
       ((shE ≫ y) * bh⁻¹).left ≫ iL := by
     have := congrArg Over.Hom.left
       (eq_mul_inv_comp_of_inv_mul_eq_comp L.ι (shE ≫ x) (shE ≫ y) bh hb')
     simp only [Over.comp_left, hx] at this
     rw [pullback.condition_assoc]
     exact this
-  have hker : iL.ker ≤ (J.1.subschemeι ≫ U'.ι).ker :=
-    le_ker_of_le_ker_comp_of_flat_of_surjective iL _ (pullback.fst J.1.subschemeι w)
+  have hker : iL.ker ≤ (J.val.subschemeι ≫ U'.ι).ker :=
+    le_ker_of_le_ker_comp_of_flat_of_surjective iL _ (pullback.fst J.val.subschemeι w)
       (by rw [hfac']; exact Scheme.Hom.le_ker_comp _ _)
-  let g₀ := IsClosedImmersion.lift iL (J.1.subschemeι ≫ U'.ι) hker
-  have hg₀ : g₀ ≫ iL = J.1.subschemeι ≫ U'.ι := IsClosedImmersion.lift_fac _ _ _
+  let g₀ := IsClosedImmersion.lift iL (J.val.subschemeι ≫ U'.ι) hker
+  have hg₀ : g₀ ≫ iL = J.val.subschemeι ≫ U'.ι := IsClosedImmersion.lift_fac _ _ _
   exact locallyOfFinitePresentation_of_stage_factors (iL ∣_ U') J
-    ((isPullback_morphismRestrict iL U').lift J.1.subschemeι g₀ hg₀.symm)
+    ((isPullback_morphismRestrict iL U').lift J.val.subschemeι g₀ hg₀.symm)
     ((isPullback_morphismRestrict iL U').lift_fst _ _ _)
 
 open Stacks.Flatness CategoryTheory.MonObj CategoryTheory.GrpObj in
@@ -303,7 +303,7 @@ theorem locallyOfFinitePresentation_restrict_of_isAffineOpen (k : Type u) [Field
   have hx'ι : x' ≫ V.ι ≫ iL = pullback.snd f w ≫ w ≫ U'.ι := by
     simp only [x', Category.assoc, Scheme.homOfLE_ι_assoc, ← hfι, pullback.condition_assoc]
   let xh : T' ⟶ L.carrier.X := Over.homMk (x' ≫ V.ι) (by
-    show (x' ≫ V.ι) ≫ L.carrier.X.hom = pullback.snd f w ≫ w ≫ U'.ι ≫ G.X.hom
+    change (x' ≫ V.ι) ≫ L.carrier.X.hom = pullback.snd f w ≫ w ≫ U'.ι ≫ G.X.hom
     rw [← Over.w L.ι.hom.hom, Category.assoc, reassoc_of% hx'ι])
   let yh : T' ⟶ L.carrier.X := sh ≫ yW
   have hπeq : x' ≫ π = (pullback.snd f w ≫ yW') ≫ π := by

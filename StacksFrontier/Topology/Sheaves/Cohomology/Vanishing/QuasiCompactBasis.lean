@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Category.Ring.Colimits
 public import Mathlib.Algebra.Category.Ring.FilteredColimits
 public import Mathlib.Algebra.Category.Ring.Limits
 public import Mathlib.Algebra.Module.ULift
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.Subobject
 public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.Topology.QuasiSeparated
 public import Mathlib.Topology.Spectral.Prespectral
@@ -139,7 +140,7 @@ private lemma isZero_delta_of_mono_cokernel {M N : A} (f : M ⟶ N) [Mono f] (p 
     IsZero ((E.functor p).obj N) :=
   isZero_delta_X₂ E (S := ShortComplex.cokernelSequence f)
     { exact := ShortComplex.cokernelSequence_exact f
-      mono_f := by show Mono f; infer_instance
+      mono_f := by change Mono f; infer_instance
       epi_g := by dsimp [ShortComplex.cokernelSequence]; infer_instance } p hM hC
 
 /-- Vanishing for a quotient, once its kernel vanishes one degree higher. -/
@@ -150,7 +151,7 @@ private lemma isZero_delta_of_epi_kernel {M N : A} (f : M ⟶ N) [Epi f] (p : �
   isZero_delta_X₃ E (S := ShortComplex.mk (kernel.ι f) f (by simp))
     { exact := ShortComplex.exact_kernel f
       mono_f := by dsimp; infer_instance
-      epi_g := by show Epi f; infer_instance } p hM hK
+      epi_g := by change Epi f; infer_instance } p hM hK
 
 /-- Vanishing along a finite filtration follows from vanishing of its successive quotients. -/
 private lemma isZero_delta_of_finiteFiltration (p n : ℕ) (M : Fin (n + 1) → A)
@@ -247,7 +248,7 @@ private lemma imageSubobject_coprod_desc_eq_sup {A B F : C} (f : A ⟶ F) (g : B
     · simp only [← Category.assoc, t, coprod.inl_desc, P.factorThru_arrow]
     · simp only [← Category.assoc, t, coprod.inr_desc, P.factorThru_arrow]
   apply le_antisymm
-  · show imageSubobject (coprod.desc f g) ≤ P
+  · change imageSubobject (coprod.desc f g) ≤ P
     simpa only [Subobject.mk_arrow] using
       imageSubobject_le_mk P.arrow (coprod.desc f g) t ht
   · apply sup_le
@@ -276,17 +277,17 @@ private lemma epi_comp_cokernel_of_epi_coprod {A E F : C} (a : A ⟶ F) (s : E �
 /-- Reindex a finite supremum by the canonical finite type of the finset. -/
 private lemma finset_sup_equivFin {β α : Type*} [SemilatticeSup α] [OrderBot α]
     (A : Finset β) (f : β → α) :
-    A.sup f = Finset.univ.sup (fun i : Fin A.card => f (A.equivFin.symm i).1) := by
+    A.sup f = Finset.univ.sup (fun i : Fin A.card => f (A.equivFin.symm i).val) := by
   classical
   apply le_antisymm
   · apply Finset.sup_le
     intro b hb
     let i : Fin A.card := A.equivFin ⟨b, hb⟩
-    have hbi : (A.equivFin.symm i).1 = b := by simp [i]
+    have hbi : (A.equivFin.symm i).val = b := by simp [i]
     simpa only [hbi] using
       (Finset.le_sup (s := Finset.univ)
-        (f := fun i : Fin A.card => f (A.equivFin.symm i).1) (Finset.mem_univ i))
-  · exact Finset.sup_le fun i _ => Finset.le_sup (s := A) (f := f) (A.equivFin.symm i).2
+        (f := fun i : Fin A.card => f (A.equivFin.symm i).val) (Finset.mem_univ i))
+  · exact Finset.sup_le fun i _ => Finset.le_sup (s := A) (f := f) (A.equivFin.symm i).property
 
 /-- A colimit of zero objects is zero. -/
 private lemma isZero_colimit_of_isZero {J : Type*} [Category J]
@@ -379,7 +380,7 @@ private lemma isZero_finiteSupImages (p : ℕ) {ι : Type*} (E' : ι → A) {F :
       let a : (P : A) ⟶ (Q : A) := coprod.inl ≫ r
       let b : E' i ⟶ (Q : A) := coprod.inr ≫ r
       have ha : a ≫ Q.arrow = P.arrow := by
-        show (coprod.inl ≫ r) ≫ Q.arrow = P.arrow
+        change (coprod.inl ≫ r) ≫ Q.arrow = P.arrow
         rw [Category.assoc, imageSubobject_arrow_comp, coprod.inl_desc]
       have : Mono a := by
         have : Mono (a ≫ Q.arrow) := by rw [ha]; infer_instance
@@ -418,14 +419,14 @@ lemma globalSectionsDeltaFunctor_functor (p : ℕ) :
 omit [HasSheafify (Opens.grothendieckTopology (X : Type u)) AddCommGrpCat.{u}] in
 /-- The quasi-compact opens form an indexed basis. -/
 private lemma compactOpens_isBasis (hBasis : PrespectralSpace (X : Type u)) :
-    Opens.IsBasis (Set.range (fun U : {U : Opens X // IsCompact (U : Set X)} => U.1)) := by
+    Opens.IsBasis (Set.range (fun U : {U : Opens X // IsCompact (U : Set X)} => U.val)) := by
   obtain ⟨B, hB, hCompact⟩ :
       ∃ B : Set (Set (X : Type u)),
         TopologicalSpace.IsTopologicalBasis B ∧ ∀ U ∈ B, IsCompact U :=
     ⟨_, hBasis.isTopologicalBasis, fun _ hU => hU.2⟩
   refine Opens.isBasis_iff_nbhd.mpr ?_
   intro U x hx
-  obtain ⟨V, hV, hxV, hVU⟩ := hB.exists_subset_of_mem_open hx U.2
+  obtain ⟨V, hV, hxV, hVU⟩ := hB.exists_subset_of_mem_open hx U.is_open'
   exact ⟨⟨V, hB.isOpen hV⟩, ⟨⟨⟨V, hB.isOpen hV⟩, hCompact V hV⟩, rfl⟩, hxV, hVU⟩
 
 /-- **[Stacks, Tag 03FD]** at the terminal open: the cohomology of a sheaf of modules agrees
@@ -478,7 +479,7 @@ private lemma integerRingPresheafToSheaf_locallyInjective :
   unfold integerRingPresheafToSheaf
   apply (Presheaf.isLocallyInjective_forget_iff
     (Opens.grothendieckTopology (X : Type u)) _).mp
-  show Presheaf.IsLocallyInjective (Opens.grothendieckTopology (X : Type u))
+  change Presheaf.IsLocallyInjective (Opens.grothendieckTopology (X : Type u))
     (Functor.whiskerRight
       (toSheafify (Opens.grothendieckTopology (X : Type u))
         (constantPresheafOnSpace X CommRingCat.{u} (CommRingCat.of (ULift.{u} ℤ))))
@@ -492,7 +493,7 @@ private lemma integerRingPresheafToSheaf_locallySurjective :
   unfold integerRingPresheafToSheaf
   apply (Presheaf.isLocallySurjective_iff_whisker_forget
     (Opens.grothendieckTopology (X : Type u)) _).mpr
-  show Presheaf.IsLocallySurjective (Opens.grothendieckTopology (X : Type u))
+  change Presheaf.IsLocallySurjective (Opens.grothendieckTopology (X : Type u))
     (Functor.whiskerRight
       (toSheafify (Opens.grothendieckTopology (X : Type u))
         (constantPresheafOnSpace X CommRingCat.{u} (CommRingCat.of (ULift.{u} ℤ))))
@@ -686,7 +687,7 @@ private lemma extensionHomEquivRestrictedSections_comp
     (((Opens.sheafRestrict U).obj F).obj.obj (op ⊤))).toEquiv
   let γG := (AddCommGrpCat.uliftZMultiplesAddEquiv
     (((Opens.sheafRestrict U).obj G).obj.obj (op ⊤))).toEquiv
-  show γG ((β.homEquiv _ ((Opens.sheafRestrict U).obj G)) ((α.homEquiv Eℤ G) (s ≫ f))) =
+  change γG ((β.homEquiv _ ((Opens.sheafRestrict U).obj G)) ((α.homEquiv Eℤ G) (s ≫ f))) =
       rf.hom.app (op ⊤) (γF ((β.homEquiv _ ((Opens.sheafRestrict U).obj F))
         ((α.homEquiv Eℤ F) s)))
   rw [h₁]
@@ -725,15 +726,15 @@ private lemma mono_presheafExtensionCounit (F : TopCat.Sheaf AddCommGrpCat.{u} X
       (𝟙 ((TopCat.Presheaf.restrictToOpen U).obj F.obj))) := by
   let P := (TopCat.Presheaf.restrictToOpen U).obj F.obj
   let f := TopCat.Presheaf.ExtensionByInitial.homEquivInv U (𝟙 P)
-  show Mono f
+  change Mono f
   have : ∀ V, Mono (f.app V) := fun V => by
     by_cases hV : V.unop ≤ U
     · have hi : IsIso (f.app V) := by
-        show IsIso (TopCat.Presheaf.ExtensionByInitial.homEquivInvApp U (𝟙 P) V)
+        change IsIso (TopCat.Presheaf.ExtensionByInitial.homEquivInvApp U (𝟙 P) V)
         rw [TopCat.Presheaf.ExtensionByInitial.homEquivInvApp, dite_eq_left hV]
         infer_instance
       infer_instance
-    · show Mono (TopCat.Presheaf.ExtensionByInitial.homEquivInvApp U (𝟙 P) V)
+    · change Mono (TopCat.Presheaf.ExtensionByInitial.homEquivInvApp U (𝟙 P) V)
       rw [TopCat.Presheaf.ExtensionByInitial.homEquivInvApp, dite_eq_right hV]
       exact (TopCat.Presheaf.ExtensionByInitial.isInitial_obj U P hV).isZero.mono _
   exact NatTrans.mono_of_mono_app f
@@ -772,7 +773,7 @@ private lemma exists_mono_integerExtensionByZero
     ((restrictConstantSheafIso X U).app A).symm
   have : IsIso e.hom := e.isIso_hom
   have : IsIso ((TopCat.Presheaf.extendByInitialSheaf U).map e.hom) := by
-    show IsIso (((TopCat.Presheaf.extendByInitialSheaf U).mapIso e).hom); infer_instance
+    change IsIso (((TopCat.Presheaf.extendByInitialSheaf U).mapIso e).hom); infer_instance
   exact ⟨(TopCat.Presheaf.extendByInitialSheaf U).map e.hom ≫ g,
     mono_comp' (inferInstanceAs (Mono ((TopCat.Presheaf.extendByInitialSheaf U).map e.hom))) hg⟩
 
@@ -820,27 +821,27 @@ private lemma compactExtensions_isSeparating (hBasis : PrespectralSpace (X : Typ
   apply Sheaf.hom_ext
   apply TopCat.Sheaf.hom_ext F.obj G (compactOpens_isBasis X hBasis)
   intro U
-  have heq : ((Opens.sheafRestrict U.1).map f).hom.app (op ⊤) =
-      ((Opens.sheafRestrict U.1).map g).hom.app (op ⊤) := by
+  have heq : ((Opens.sheafRestrict U.val).map f).hom.app (op ⊤) =
+      ((Opens.sheafRestrict U.val).map g).hom.app (op ⊤) := by
     ext y
-    let e := extensionHomEquivRestrictedSections X U.1 F
+    let e := extensionHomEquivRestrictedSections X U.val F
     let s := e.symm y
-    have hs := h U.1 U.2 s
-    have hs' := congrArg (extensionHomEquivRestrictedSections X U.1 G) hs
+    have hs := h U.val U.property s
+    have hs' := congrArg (extensionHomEquivRestrictedSections X U.val G) hs
     rw [extensionHomEquivRestrictedSections_comp,
       extensionHomEquivRestrictedSections_comp] at hs'
-    have hy : (extensionHomEquivRestrictedSections X U.1 F) s = y :=
+    have hy : (extensionHomEquivRestrictedSections X U.val F) s = y :=
       Equiv.apply_symm_apply _ _
     rwa [hy] at hs'
-  change f.hom.app (op (U.1.isOpenEmbedding.functor.obj ⊤)) =
-    g.hom.app (op (U.1.isOpenEmbedding.functor.obj ⊤)) at heq
+  change f.hom.app (op (U.val.isOpenEmbedding.functor.obj ⊤)) =
+    g.hom.app (op (U.val.isOpenEmbedding.functor.obj ⊤)) at heq
   rwa [Opens.isOpenEmbedding_obj_top] at heq
 
 /-- The subobject of `ℱ` generated by a finite set of sections over quasi-compact opens. -/
 private noncomputable def finiteSectionSubobject (F : TopCat.Sheaf AddCommGrpCat.{u} X)
     (A : Finset (Σ U : Opens X, {_s : F.obj.obj (op U) // IsCompact (U : Set X)})) :
     Subobject F :=
-  A.sup (fun a => imageSubobject ((extensionHomEquivSections X a.1 F).symm a.2.1))
+  A.sup (fun a => imageSubobject ((extensionHomEquivSections X a.1 F).symm a.2.val))
 
 private lemma finiteSectionSubobject_mono (F : TopCat.Sheaf AddCommGrpCat.{u} X)
     {A B : Finset (Σ U : Opens X, {_s : F.obj.obj (op U) // IsCompact (U : Set X)})}
@@ -869,7 +870,7 @@ private lemma finitelyGeneratedByCompactOpenSections_supImages
     apply Subobject.finset_sup_factors
     exact ⟨i, Finset.mem_univ i, imageSubobject_factors_self (s i)⟩
   refine ⟨n, U, hU, (fun i => F.factorThru (s i) (hf i)), ?_⟩
-  show Finset.univ.sup (fun i => imageSubobject (F.factorThru (s i) (hf i) ≫ F.arrow)) = F
+  change Finset.univ.sup (fun i => imageSubobject (F.factorThru (s i) (hf i) ≫ F.arrow)) = F
   simp only [Subobject.factorThru_arrow]
   rfl
 
@@ -898,16 +899,16 @@ private lemma finitelyGenerated_finiteSectionSubobject_map
     FinitelyGeneratedByCompactOpenSections X
       ((Subobject.map e).obj (finiteSectionSubobject X F A)) := by
   let a : Fin A.card → Σ U : Opens X, {_s : F.obj.obj (op U) // IsCompact (U : Set X)} :=
-    fun i => (A.equivFin.symm i).1
+    fun i => (A.equivFin.symm i).val
   let U : Fin A.card → Opens X := fun i => (a i).1
   let s : ∀ i, integerExtensionByZero X (U i) ⟶ F :=
-    fun i => (extensionHomEquivSections X (U i) F).symm (a i).2.1
+    fun i => (extensionHomEquivSections X (U i) F).symm (a i).2.val
   have hA : finiteSectionSubobject X F A =
       Finset.univ.sup (fun i : Fin A.card => imageSubobject (s i)) := by
     unfold finiteSectionSubobject
     rw [finset_sup_equivFin]
   rw [hA]
-  exact finitelyGeneratedByCompactOpenSections_map X F e A.card U (fun i => (a i).2.2) s
+  exact finitelyGeneratedByCompactOpenSections_map X F e A.card U (fun i => (a i).2.property) s
 
 /-- **The finite section subobjects exhaust `ℱ`.** This is where the hypothesis that the
 quasi-compact opens form a basis enters. -/
@@ -921,9 +922,9 @@ private lemma iSup_finiteSectionSubobject_eq_top (hBasis : PrespectralSpace (X :
       (s : integerExtensionByZero X U ⟶ F) : P.Factors s := by
     let a : Σ U : Opens X, {_s : F.obj.obj (op U) // IsCompact (U : Set X)} :=
       ⟨U, ⟨extensionHomEquivSections X U F s, hU⟩⟩
-    have hs : (extensionHomEquivSections X U F).symm a.2.1 = s := Equiv.symm_apply_apply _ _
+    have hs : (extensionHomEquivSections X U F).symm a.2.val = s := Equiv.symm_apply_apply _ _
     have hImage :
-        (imageSubobject ((extensionHomEquivSections X U F).symm a.2.1)).Factors s := by
+        (imageSubobject ((extensionHomEquivSections X U F).symm a.2.val)).Factors s := by
       rw [hs]
       exact imageSubobject_factors_self s
     have hStage : (finiteSectionSubobject X F {a}).Factors s :=
@@ -960,7 +961,7 @@ private lemma isZero_of_finiteSectionSubobjects
     IsZero (((globalSectionsDeltaFunctor X).functor p).obj F) := by
   let D := finiteSectionDiagram X F
   let B := D ⋙ Subobject.representative ⋙ MonoOver.forget F ⋙ Over.forget F
-  let : HasColimit B := inferInstance
+  let : HasColimit B := ((hasColimits_sheaf X).has_colimits_of_shape _).has_colimit B
   let e : colimit B ≅ F :=
     colimitSubobjectIsoOfiSup D (iSup_finiteSectionSubobject_eq_top X hBasis F)
   have hc : IsZero (((globalSectionsDeltaFunctor X).functor p).obj
@@ -1054,11 +1055,11 @@ theorem isZero_cohomology_of_isZero_integerExtensionByZero
   let I := Σ U : Opens X, {_s : F.obj.obj (op U) // IsCompact (U : Set X)}
   let Ext' : I → TopCat.Sheaf AddCommGrpCat.{u} X :=
     fun a => integerExtensionByZero X a.1
-  let s : ∀ a : I, Ext' a ⟶ F := fun a => (extensionHomEquivSections X a.1 F).symm a.2.1
+  let s : ∀ a : I, Ext' a ⟶ F := fun a => (extensionHomEquivSections X a.1 F).symm a.2.val
   have hOne (a : I) {Q : TopCat.Sheaf AddCommGrpCat.{u} X} (f : Ext' a ⟶ Q) (hf : Epi f) :
       IsZero (((globalSectionsDeltaFunctor X).functor p).obj Q) := by
     let : Epi f := hf
-    exact isZero_quotientOfIntegerExtension X hX hBasis hInter d hvanish a.1 a.2.2 f p hp
+    exact isZero_quotientOfIntegerExtension X hX hBasis hInter d hvanish a.1 a.2.property f p hp
   exact isZero_finiteSupImages (globalSectionsDeltaFunctor X) p Ext' s hOne A
 
 end Main

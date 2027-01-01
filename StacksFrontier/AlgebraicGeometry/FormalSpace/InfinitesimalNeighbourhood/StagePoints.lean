@@ -65,10 +65,10 @@ theorem exists_factor_formalSpectrumInclusion (hA : TopologicalRing.IsWeaklyAdmi
   let eI : OrderDual I₀ ≌ I := eOrder.equivalence
   have : Nonempty I := ⟨ULift.up ⟨hA.1.choose, hA.1.choose_spec⟩⟩
   have : IsDirected I (· ≤ ·) := ⟨fun i j => by
-    refine ⟨ULift.up ⟨i.down.1 ⊓ j.down.1,
-      ⟨i.down.2.1.inter j.down.2.1, fun x hx => i.down.2.2 x hx.1⟩⟩, ?_, ?_⟩
-    · exact (inf_le_left : i.down.1 ⊓ j.down.1 ≤ i.down.1)
-    · exact (inf_le_right : i.down.1 ⊓ j.down.1 ≤ j.down.1)⟩
+    refine ⟨ULift.up ⟨i.down.val ⊓ j.down.val,
+      ⟨i.down.property.1.inter j.down.property.1, fun x hx => i.down.property.2 x hx.1⟩⟩, ?_, ?_⟩
+    · exact (inf_le_left : i.down.val ⊓ j.down.val ≤ i.down.val)
+    · exact (inf_le_right : i.down.val ⊓ j.down.val ≤ j.down.val)⟩
   let E : I ⥤ FppfSheaf B S hS := eI.inverse ⋙ formalSpectrumDiagram D
   have hthick : ∀ ⦃i j : I⦄ (g : i ⟶ j),
       Space.IsRepresentableThickeningULift.{u + 1} B S hS (E.map g).hom := fun i j g =>
@@ -79,11 +79,11 @@ theorem exists_factor_formalSpectrumInclusion (hA : TopologicalRing.IsWeaklyAdmi
     (isQuasiCompactObject_over_of_compact_scheme B S hS T) (x ≫ (inv p).hom)
   refine ⟨eI.inverse.obj i, ξ', ?_⟩
   have h1 : (inv p).hom ≫ p.hom = 𝟙 _ := by
-    show (sheafToPresheaf (BigFppfOver.topology B S hS) _).map (inv p) ≫
+    change (sheafToPresheaf (BigFppfOver.topology B S hS) _).map (inv p) ≫
       (sheafToPresheaf (BigFppfOver.topology B S hS) _).map p = 𝟙 _
     rw [← Functor.map_comp, IsIso.inv_hom_id, CategoryTheory.Functor.map_id]
   have h2 : (colimit.ι E i).hom ≫ p.hom = (formalSpectrumInclusion D (eI.inverse.obj i)).hom := by
-    show (sheafToPresheaf (BigFppfOver.topology B S hS) _).map (colimit.ι E i) ≫
+    change (sheafToPresheaf (BigFppfOver.topology B S hS) _).map (colimit.ι E i) ≫
       (sheafToPresheaf (BigFppfOver.topology B S hS) _).map p = _
     rw [← Functor.map_comp, colimit.ι_pre]
     rfl

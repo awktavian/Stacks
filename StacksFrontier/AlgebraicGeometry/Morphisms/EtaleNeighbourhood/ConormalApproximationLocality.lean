@@ -131,7 +131,7 @@ theorem map_sub_map_mem_map_C {C D : Type*} [CommRing C] [CommRing D] {n : ℕ}
     MvPolynomial.map σ F - MvPolynomial.map σ' F ∈
       m.map (MvPolynomial.C : D →+* MvPolynomial (Fin n) D) := by
   refine MvPolynomial.mem_map_C_iff.2 fun k => ?_
-  rw [MvPolynomial.coeff_sub, MvPolynomial.coeff_map, MvPolynomial.coeff_map]
+  rw [AddMonoidAlgebra.coeff_sub_apply, MvPolynomial.coeff_map, MvPolynomial.coeff_map]
   exact hσ _
 
 /-! ### Comparing two presentations of one chart ring -/

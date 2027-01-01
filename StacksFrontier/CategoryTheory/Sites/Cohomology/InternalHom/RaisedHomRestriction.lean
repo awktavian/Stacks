@@ -55,7 +55,6 @@ namespace AlgebraicGeometry.RingedSite.Raised
 universe m u v w
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

@@ -54,17 +54,12 @@ variable {X : Scheme.{u}}
 
 /-! ### Two computations with opens -/
 
-/-- The preimage of an open along a composition is the iterated preimage. -/
-theorem comp_preimage {Y Z : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) (T : Z.Opens) :
-    (f ≫ g) ⁻¹ᵁ T = f ⁻¹ᵁ (g ⁻¹ᵁ T) :=
-  rfl
-
 /-- The image under the inclusion of an open `W` of the preimage of an open `T` is `W ⊓ T`. -/
 theorem ι_image_preimage (W T : X.Opens) : W.ι ''ᵁ (W.ι ⁻¹ᵁ T) = W ⊓ T := by
   ext x
   constructor
   · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, hy⟩
+    exact ⟨y.property, hy⟩
   · rintro ⟨h₁, h₂⟩
     exact ⟨⟨x, h₁⟩, h₂, rfl⟩
 
@@ -116,7 +111,7 @@ theorem resPush_app (F : X.Modules) {W W' : X.Opens} (h : W' ≤ W) (T : X.Opens
     Scheme.Modules.pushforwardCongr_hom_app_app, Scheme.Modules.restrictFunctorComp_inv_app_app,
     Scheme.Modules.restrictFunctorCongr_hom_app_app, Scheme.Modules.restrict_map]
   dsimp only [Scheme.Modules.pushforward_obj_obj, Scheme.Modules.restrict_obj, Functor.comp_obj,
-    comp_preimage]
+    Scheme.Hom.comp_preimage]
   rw [Category.id_comp, ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp]
   rfl
 

@@ -31,9 +31,7 @@ variable {T : Type u} [TopologicalSpace T] {R : Sheaf (Opens.grothendieckTopolog
   [EnoughInjectives (SheafOfModules.{u} R)]
   {M : SheafOfModules.{u} R} (I : InjectiveResolution M)
 
-omit [HasSheafify (Opens.grothendieckTopology T) AddCommGrpCat.{u}]
-  [(Opens.grothendieckTopology T).WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [EnoughInjectives (SheafOfModules.{u} R)] in
+omit [EnoughInjectives (SheafOfModules.{u} R)] in
 /-- **Primitives glue along a Čech coboundary.** On an open `O` covered by opens `Oⱼ`, let
 `eⱼ ∈ Γ(Oⱼ, I⁰)` be primitives of the restrictions of `z ∈ Γ(O, I¹)`, and let `tⱼ ∈ Γ(Oⱼ, M)` be
 such that `tⱼ - tₖ` and `eⱼ - eₖ` agree on `Oⱼ ∩ Oₖ`. Then `z` has a primitive on `O`. -/

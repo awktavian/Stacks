@@ -46,7 +46,7 @@ fibre over `V`. -/
 @[implicit_reducible]
 noncomputable def pullbackFiber (p : 𝒳 ⥤ 𝒮) [p.IsPreFibered] {V U : 𝒮}
     (x : p.Fiber U) (f : V ⟶ U) : p.Fiber V :=
-  ⟨IsPreFibered.pullbackObj x.2 f, IsPreFibered.pullbackObj_proj x.2 f⟩
+  ⟨IsPreFibered.pullbackObj x.property f, IsPreFibered.pullbackObj_proj x.property f⟩
 
 end Functor
 

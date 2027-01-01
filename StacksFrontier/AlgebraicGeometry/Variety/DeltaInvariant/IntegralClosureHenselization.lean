@@ -83,11 +83,11 @@ public theorem isFractionRing_of_injective_of_isLocalization_powers
     · intro z
       obtain ⟨⟨a, d⟩, hz⟩ := IsLocalization.surj
         (M := Submonoid.powers b) (S := FractionRing B) z
-      obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff d.1 b).mp d.2
+      obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff d.val b).mp d.property
       refine ⟨(algebraMap B R a, ⟨(algebraMap B R b) ^ n, ⟨n, rfl⟩⟩), ?_⟩
       rw [map_pow, hmap]
       calc z * (algebraMap B (FractionRing B) b) ^ n
-          = z * algebraMap B (FractionRing B) d.1 := by rw [← map_pow, hn]
+          = z * algebraMap B (FractionRing B) d.val := by rw [← map_pow, hn]
         _ = algebraMap B (FractionRing B) a := hz
         _ = algebraMap R (FractionRing B) (algebraMap B R a) :=
             IsScalarTower.algebraMap_apply B R (FractionRing B) a
@@ -95,32 +95,32 @@ public theorem isFractionRing_of_injective_of_isLocalization_powers
   have hreg : algebraMap B R b ∈ nonZeroDivisors R :=
     localization_submonoid_le_nonZeroDivisors (S := FractionRing B)
       (Submonoid.powers (algebraMap B R b)) hinj (Submonoid.mem_powers _)
-  show IsLocalization (nonZeroDivisors R) (FractionRing B)
+  change IsLocalization (nonZeroDivisors R) (FractionRing B)
   rw [isLocalization_iff]
   refine ⟨fun r => ?_, fun z => ?_, fun {x y} hxy => ⟨1, by simp [hinj hxy]⟩⟩
-  · have hregK : algebraMap R (FractionRing B) r.1 ∈ nonZeroDivisors (FractionRing B) := by
+  · have hregK : algebraMap R (FractionRing B) r.val ∈ nonZeroDivisors (FractionRing B) := by
       rw [mem_nonZeroDivisors_iff]
-      have hleft : ∀ z, algebraMap R (FractionRing B) r.1 * z = 0 → z = 0 := by
+      have hleft : ∀ z, algebraMap R (FractionRing B) r.val * z = 0 → z = 0 := by
         intro z hz
         obtain ⟨⟨a, d⟩, hrep⟩ := IsLocalization.surj
           (M := Submonoid.powers (algebraMap B R b)) (S := FractionRing B) z
-        have hm : algebraMap R (FractionRing B) r.1 * algebraMap R (FractionRing B) a = 0 := by
-          calc algebraMap R (FractionRing B) r.1 * algebraMap R (FractionRing B) a
-              = algebraMap R (FractionRing B) r.1 *
-                (z * algebraMap R (FractionRing B) d.1) := by rw [hrep.symm]
-            _ = (algebraMap R (FractionRing B) r.1 * z) *
-                algebraMap R (FractionRing B) d.1 := by ring
+        have hm : algebraMap R (FractionRing B) r.val * algebraMap R (FractionRing B) a = 0 := by
+          calc algebraMap R (FractionRing B) r.val * algebraMap R (FractionRing B) a
+              = algebraMap R (FractionRing B) r.val *
+                (z * algebraMap R (FractionRing B) d.val) := by rw [hrep.symm]
+            _ = (algebraMap R (FractionRing B) r.val * z) *
+                algebraMap R (FractionRing B) d.val := by ring
             _ = 0 := by rw [hz]; simp
         have ha : a = 0 :=
-          (mem_nonZeroDivisors_iff.mp r.2).1 a (hinj (by simpa [map_mul] using hm))
-        have hz' : z * algebraMap R (FractionRing B) d.1 = 0 := by simpa [ha] using hrep
+          (mem_nonZeroDivisors_iff.mp r.property).1 a (hinj (by simpa [map_mul] using hm))
+        have hz' : z * algebraMap R (FractionRing B) d.val = 0 := by simpa [ha] using hrep
         exact (IsLocalization.map_units (FractionRing B) d).mul_left_eq_zero.mp hz'
       exact ⟨hleft, fun z hz => hleft z (by simpa [mul_comm] using hz)⟩
     rwa [IsFractionRing.nonZeroDivisors_eq_isUnit B (FractionRing B)] at hregK
   · obtain ⟨⟨a, d⟩, hrep⟩ := IsLocalization.surj
       (M := Submonoid.powers (algebraMap B R b)) (S := FractionRing B) z
-    obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff d.1 (algebraMap B R b)).mp d.2
-    exact ⟨(a, ⟨d.1, by rw [← hn]; exact pow_mem hreg n⟩), hrep⟩
+    obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff d.val (algebraMap B R b)).mp d.property
+    exact ⟨(a, ⟨d.val, by rw [← hn]; exact pow_mem hreg n⟩), hrep⟩
 
 /-- **The image of a normal finite base change inside a total ring of fractions is the integral
 closure.** Let `S` be a finite `A`-algebra, let `B` be an `A`-algebra whose total ring of
@@ -144,7 +144,7 @@ public theorem isIntegral_iff_mem_range_tensorProduct
   let gB : (S ⊗[A] B) →ₐ[B] FractionRing B :=
     { toRingHom := g.toRingHom
       commutes' := fun b => by
-        show g (Algebra.TensorProduct.includeRight b) = algebraMap B (FractionRing B) b
+        change g (Algebra.TensorProduct.includeRight b) = algebraMap B (FractionRing B) b
         exact hcompat b }
   let : IsScalarTower B (S ⊗[A] B) (FractionRing B) :=
     IsScalarTower.of_algebraMap_eq' gB.comp_algebraMap.symm
@@ -204,7 +204,7 @@ public lemma tensorProduct_integralClosure_isIntegralClosure_strictHenselization
           g.comp (Algebra.TensorProduct.includeRight :
             Ash →ₐ[A] (integralClosure A (FractionRing A) ⊗[A] Ash)) =
               IsScalarTower.toAlgHom A Ash (FractionRing Ash) := by
-  let : IsNoetherianRing A := hA.1
+  let : IsNoetherianRing A := hA.isNoetherianRing
   let : Module.Flat A Ash := IsHenselization.flat (L := K)
   have hredAsh : IsReduced Ash := strictHenselization_isReduced (A := A) (Ash := Ash) K
   have hdimAsh : ringKrullDim Ash = 1 :=
@@ -221,7 +221,7 @@ public lemma tensorProduct_integralClosure_isIntegralClosure_strictHenselization
     rw [← IsHenselization.map_maximalIdeal (R := A) (Rh := Ash) (L := K)]
     exact Ideal.mem_map_of_mem (algebraMap A Ash) hfm
   let : IsNoetherianRing Ash :=
-    (strictHenselization_isNagataRing (A := A) (Ash := Ash) K hA).1
+    (strictHenselization_isNagataRing (A := A) (Ash := Ash) K hA).isNoetherianRing
   have hradAsh : (Ideal.span {algebraMap A Ash f} : Ideal Ash).radical = maximalIdeal Ash :=
     radical_span_regular_eq_maximalIdeal Ash hfAshreg hfmAsh hdimAsh
   obtain ⟨hLAsh, ⟨q, g, hg, hcompLeft, hcompRight⟩⟩ := hbase Ash hredAsh hdimAsh hradAsh
@@ -276,7 +276,7 @@ public theorem exists_integralClosure_henselization_map
           g.comp (Algebra.TensorProduct.includeRight :
             Ah →ₐ[A] (integralClosure A (FractionRing A) ⊗[A] Ah)) =
               IsScalarTower.toAlgHom A Ah (FractionRing Ah) := by
-  let : IsNoetherianRing A := hA.1
+  let : IsNoetherianRing A := hA.isNoetherianRing
   have hAhRed : IsReduced Ah := IsHenselization.isReduced (A := A) (Ah := Ah)
   have hdimAh : ringKrullDim Ah = 1 :=
     (IsHenselization.ringKrullDim_eq (A := A) (Ah := Ah)).trans hdim

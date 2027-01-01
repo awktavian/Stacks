@@ -134,7 +134,9 @@ instance supportedModelEquiv_functor_commShift :
     (supportedModelEquiv X T h₁ h₂).functor.CommShift ℤ :=
   inferInstanceAs (((@quasiCoherentSupported X T h₂).lift
     ((@quasiCoherentSupported X T h₁).ι ⋙ (modelEquiv h₁ h₂).functor)
-    fun K => (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ K.obj).2 K.2).CommShift ℤ)
+    fun K =>
+        (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ K.obj).2
+        K.property).CommShift ℤ)
 
 /-- The inverse of `supportedModelEquiv` commutes with the shift. -/
 instance supportedModelEquiv_inverse_commShift :
@@ -143,7 +145,7 @@ instance supportedModelEquiv_inverse_commShift :
     ((@quasiCoherentSupported X T h₂).ι ⋙ (modelEquiv h₁ h₂).inverse)
     fun K => (quasiCoherentSupported_modelEquiv_functor_obj_iff X T h₁ h₂ _).1
       ((@quasiCoherentSupported X T h₂).prop_of_iso
-        ((modelEquiv h₁ h₂).counitIso.app K.obj).symm K.2)).CommShift ℤ)
+        ((modelEquiv h₁ h₂).counitIso.app K.obj).symm K.property)).CommShift ℤ)
 
 /-- The functor of `supportedModelEquiv` is triangulated. -/
 theorem supportedModelEquiv_functor_isTriangulated :

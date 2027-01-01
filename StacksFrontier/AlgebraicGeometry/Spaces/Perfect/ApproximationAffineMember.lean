@@ -31,6 +31,13 @@ quasi-compact because `X ∖ T ⟶ X` is quasi-compact (Stacks 03HF), the second
 * [Stacks Project, Tag 08EQ](https://stacks.math.columbia.edu/tag/08EQ)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -41,8 +48,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
   smallEtaleRingedSite_wEqualsLocallyBijective_over
@@ -50,37 +55,37 @@ attribute [local instance 10000] HasDerivedCategory.standard smallEtaleRingedSit
 attribute [local instance] pointTopology
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **The base case of Stacks 08HN on the affine member.**  For `T ⊆ |X|` closed with
 quasi-compact open complement there is an integer `r` such that approximation holds on `V` for
 every triple `(j^{-1}(T ∖ |U|), E, m)` with `E` `(m - r)`-pseudo-coherent and `Hⁱ(E)` supported on
 `j^{-1}(T ∖ |U|)` for `i ≥ m - r`. -/
 theorem exists_approximation_edsEtale (hVaff : IsAffineSpace B S hS Ve)
-    (hUVqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1)
-    (T : Set (points B S hS W.1)) (hT : IsClosed T)
+    (hUVqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).obj)
+    (T : Set (points B S hS W.obj)) (hT : IsClosed T)
     (hTqc : IsQuasiCompact B S hS
-      ((openSubspacesOrderIso B S hS W.1 W.2).symm ⟨Tᶜ, hT.isOpen_compl⟩).1.ι) :
-    ∃ r : ℤ, ∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2) (m : ℤ),
-      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2).IsPseudoCoherentFrom E.obj (m - r) →
+      ((openSubspacesOrderIso B S hS W.obj W.property).symm ⟨Tᶜ, hT.isOpen_compl⟩).val.ι) :
+    ∃ r : ℤ, ∀ (E : QuasicoherentDerivedCategory.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) (m : ℤ),
+      (smallEtaleRingedSite B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property).IsPseudoCoherentFrom E.obj (m - r) →
       (∀ i : ℤ, m - r ≤ i →
-        supportOfSheaf B S hS (edsEtale B S hS hsq).1
+        supportOfSheaf B S hS (edsEtale B S hS hsq).obj
           ((SheafOfModules.toSheaf
               ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-                (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2).O))).obj
-            ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-              (edsEtale B S hS hsq).2) i).obj E.obj)) ⊆
-          pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹'
+                (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property).O))).obj
+            ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+              (edsEtale B S hS hsq).property) i).obj E.obj)) ⊆
+          pointsMap B S hS (edsEtale B S hS hsq).obj (edsEtaleHom B S hS hsq).hom ⁻¹'
             (T ∩ edsComplementPoints B S hS Uo)) →
-      ApproximationHolds B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
-        (pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹'
+      ApproximationHolds B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+        (pointsMap B S hS (edsEtale B S hS hsq).obj (edsEtaleHom B S hS hsq).hom ⁻¹'
           (T ∩ edsComplementPoints B S hS Uo)) E m := by
   obtain ⟨V₀, hV₀, O, hO, eV, eI, hcomm⟩ := exists_eds_represented B S hS hsq hVaff hUVqc
   have := hV₀
-  set Z := pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹'
+  set Z := pointsMap B S hS (edsEtale B S hS hsq).obj (edsEtaleHom B S hS hsq).hom ⁻¹'
     (T ∩ edsComplementPoints B S hS Uo) with hZdef
   set Zh := pointsMap B S hS (yoneda.obj V₀) eV.inv.hom ⁻¹' Z with hZhdef
   have hZcl : IsClosed Z :=
@@ -97,15 +102,15 @@ theorem exists_approximation_edsEtale (hVaff : IsAffineSpace B S hS Ve)
         ← Set.preimage_union, Set.compl_inter, edsComplementPoints, compl_compl]
     rw [hsplit]
     refine IsCompact.union ?_ ?_
-    · let G := (openSubspacesOrderIso B S hS W.1 W.2).symm ⟨Tᶜ, hT.isOpen_compl⟩
-      have h₁ := isCompact_preimage_range_of_isQuasiCompact B S hS W.2
+    · let G := (openSubspacesOrderIso B S hS W.obj W.property).symm ⟨Tᶜ, hT.isOpen_compl⟩
+      have h₁ := isCompact_preimage_range_of_isQuasiCompact B S hS W.property
         (isAlgebraicSpace_yoneda B S hS V₀) (isQuasiCompactSpace_yoneda_of_isAffine B S hS V₀ hV₀)
-        (eV.inv.hom ≫ (edsEtaleHom B S hS hsq).hom) G.1 G.2 hTqc
-      rwa [range_openSubspacesOrderIso_symm B S hS W.1 W.2 T hT] at h₁
-    · have := compactSpace_points_of_isQuasiCompactSpace B S hS (edsInter B S hS hsq).2 hUVqc
+        (eV.inv.hom ≫ (edsEtaleHom B S hS hsq).hom) G.val G.property hTqc
+      rwa [range_openSubspacesOrderIso_symm B S hS W.obj W.property T hT] at h₁
+    · have := compactSpace_points_of_isQuasiCompactSpace B S hS (edsInter B S hS hsq).property hUVqc
       have hset : pointsMap B S hS (yoneda.obj V₀) (eV.inv.hom ≫ (edsEtaleHom B S hS hsq).hom) ⁻¹'
           Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) =
-          Set.range (pointsMap B S hS (edsInter B S hS hsq).1
+          Set.range (pointsMap B S hS (edsInter B S hS hsq).obj
             ((edsSnd B S hS hsq).hom ≫ eV.hom.hom)) := by
         have hc := pullback.condition (f := (edsOpenHom B S hS hsq).hom)
           (g := (edsEtaleHom B S hS hsq).hom)
@@ -120,7 +125,7 @@ theorem exists_approximation_edsEtale (hVaff : IsAffineSpace B S hS Ve)
             ((congrArg (pointsMap B S hS _ eV.hom.hom) hv₂).trans
               (pointsMap_inv_pointsMap_hom B S hS eV.symm p))⟩
         · rintro ⟨v, rfl⟩
-          refine ⟨pointsMap B S hS (edsInter B S hS hsq).1
+          refine ⟨pointsMap B S hS (edsInter B S hS hsq).obj
             (pullback.fst (edsOpenHom B S hS hsq).hom (edsEtaleHom B S hS hsq).hom) v, ?_⟩
           refine (pointsMap_apply_comm B S hS hc v).trans ?_
           rw [pointsMap_comp_apply, pointsMap_comp_apply]

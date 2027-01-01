@@ -86,7 +86,7 @@ theorem Scheme.isCompact_of_preimage_eq_preimage {P V U : Scheme.{u}} (q : P ⟶
     · intro hk
       obtain ⟨w, hw, rfl⟩ : k ∈ q.base '' (W : Set P) := hWim ▸ Set.mem_univ k
       refine ⟨W.ι.base ⟨w, hw⟩, ⟨⟨w, hw⟩, ?_, rfl⟩, rfl⟩
-      show p.base w ∈ O
+      change p.base w ∈ O
       rwa [← Set.mem_preimage, ← h]
     · rintro ⟨_, ⟨w, hw, rfl⟩, rfl⟩
       change p.base (W.ι.base w) ∈ O at hw
@@ -203,14 +203,14 @@ theorem limitPreserving_openSubspaceOfPoints [IsLocallyNoetherian S]
   obtain ⟨hXc⟩ := limitPreserving_of_isLocallyOfFiniteType B S hS hX hft I D c hc hD hC
   refine nonempty_isColimit_mapCocone_of_exists_of_eventually_eq _ D c ?_ ?_
   · intro s
-    obtain ⟨i, y, hy⟩ := exists_eq_map_of_isColimit_mapCocone X D c hXc s.1
+    obtain ⟨i, y, hy⟩ := exists_eq_map_of_isColimit_mapCocone X D c hXc s.val
     obtain ⟨j, f, hf⟩ := exists_map_mem_openSubspaceOfPoints_of_isLimit B S hS hX hft hT hc hD i y
-      (by rw [hy]; exact s.2)
+      (by rw [hy]; exact s.property)
     refine ⟨j, ⟨X.map (D.map f).op y, hf⟩, Subtype.ext ?_⟩
-    show X.map (c.π.app j).op (X.map (D.map f).op y) = s.1
-    rw [← FunctorToTypes.map_comp_apply, ← op_comp, c.w f, hy]
+    change X.map (c.π.app j).op (X.map (D.map f).op y) = s.val
+    rw [← Functor.map_comp_apply, ← op_comp, c.w f, hy]
   · intro i x y hxy
-    obtain ⟨j, f, hf⟩ := eventually_eq_of_isColimit_mapCocone X D c hXc i x.1 y.1
+    obtain ⟨j, f, hf⟩ := eventually_eq_of_isColimit_mapCocone X D c hXc i x.val y.val
       (congrArg Subtype.val hxy)
     exact ⟨j, f, Subtype.ext hf⟩
 
@@ -230,8 +230,10 @@ noncomputable def completionSubfunctorIso (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
     (completionSubfunctor B S hS X T).toFunctor ≅
       (openSubspaceOfPoints B S hS X T).toFunctor ⋙ uliftFunctor.{u + 1} :=
   NatIso.ofComponents (fun U => Equiv.toIso
-    { toFun := fun s => ULift.up ⟨s.1.down, (hasImageIn_iff_range_subset B S hS T _ _).1 s.2⟩
-      invFun := fun s => ⟨ULift.up s.down.1, (hasImageIn_iff_range_subset B S hS T _ _).2 s.down.2⟩
+    { toFun := fun s => ULift.up ⟨s.val.down,
+        (hasImageIn_iff_range_subset B S hS T _ _).1 s.property⟩
+      invFun := fun s => ⟨ULift.up s.down.val,
+          (hasImageIn_iff_range_subset B S hS T _ _).2 s.down.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }) (by intros; ext; rfl)
 

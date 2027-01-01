@@ -115,7 +115,7 @@ theorem isAffineOpen_chartCover {V : A.left.Opens} (hV : IsAffineOpen V) (ab : �
   convert h using 1
   rw [chartCover, Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
   ext x
-  show x ∈ PV V ∧ x ∈ q A ⁻¹ᵁ coverB U ab ↔ x ∈ q A ⁻¹ᵁ coverB U ab ∧ x ∈ r A ⁻¹ᵁ V
+  change x ∈ PV V ∧ x ∈ q A ⁻¹ᵁ coverB U ab ↔ x ∈ q A ⁻¹ᵁ coverB U ab ∧ x ∈ r A ⁻¹ᵁ V
   exact and_comm
 
 omit [GrpObj A] [IsAbelianVariety k A] [Fintype ι] [DecidableEq ι] in
@@ -125,7 +125,7 @@ theorem chartCover_cov (V : A.left.Opens) :
     (⊤ : (PV V).toScheme.Opens) = ⨆ ab, chartCover U V ab := by
   refine (top_unique fun x _ => ?_).symm
   have h := hcovB U hUcov
-  have hx : q A x.1 ∈ (⨆ ab, coverB U ab) := by rw [← h]; trivial
+  have hx : q A x.val ∈ (⨆ ab, coverB U ab) := by rw [← h]; trivial
   rw [TopologicalSpace.Opens.mem_iSup] at hx ⊢
   obtain ⟨ab, hab⟩ := hx
   exact ⟨ab, hab⟩
@@ -138,13 +138,13 @@ omit [GrpObj A] [IsAbelianVariety k A] in
 theorem isInvertible_chartModule (V : A.left.Opens) :
     AlgebraicGeometry.SheafOfModules.IsInvertible (PV V).toScheme.presheaf
       (PV V).toScheme.ringCatSheaf.property (chartModule N V) := by
-  have h1 : Stacks.SheafOfModules.IsInvertible (P A).presheaf (P A).ringCatSheaf.2 N :=
+  have h1 : Stacks.SheafOfModules.IsInvertible (P A).presheaf (P A).ringCatSheaf.property N :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ hN
   have h2 : Stacks.SheafOfModules.IsInvertible (PV V).toScheme.presheaf
-      (PV V).toScheme.ringCatSheaf.2 ((Scheme.Modules.pullback (PV V).ι).obj N) :=
+      (PV V).toScheme.ringCatSheaf.property ((Scheme.Modules.pullback (PV V).ι).obj N) :=
     @Stacks.ProjectiveBundleQuotients.isInvertible_pullback_obj _ _ (PV V).ι N h1
   have h3 : Stacks.SheafOfModules.IsInvertible (PV V).toScheme.presheaf
-      (PV V).toScheme.ringCatSheaf.2 (chartModule N V) :=
+      (PV V).toScheme.ringCatSheaf.property (chartModule N V) :=
     @Stacks.SheafOfModules.isInvertible_of_iso _ _ _ _ _ _ _ _ _
       ((Scheme.Modules.restrictFunctorIsoPullback (PV V).ι).app N).symm h2
   exact h3.toAlgebraicGeometry

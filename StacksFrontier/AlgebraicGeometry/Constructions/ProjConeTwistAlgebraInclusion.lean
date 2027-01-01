@@ -77,9 +77,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f : A}
@@ -169,10 +166,10 @@ theorem appLE_coneTwistHom_app (m : ℕ) (V : Opens (ProjectiveSpectrum.top 𝒜
     (Stacks.Morphisms.pushforwardStructureSheaf ((openUInL 𝒜).ι ≫ pi 𝒜))
     (puncturedConeTwistStandardOpenHomData 𝒜 (m : ℤ)) x _ ?_).symm
   intro p hp
-  have hdp : 0 < Classical.choose p.2 := (Classical.choose_spec p.2).1
-  have hfp : p.1 ∈ 𝒜 (Classical.choose p.2) := (Classical.choose_spec p.2).2
-  have hlep : ((openUInL 𝒜).ι ≫ pi 𝒜) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.1 ≤
-      (openUInL 𝒜).ι ⁻¹ᵁ (pi 𝒜 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.1) :=
+  have hdp : 0 < Classical.choose p.property := (Classical.choose_spec p.property).1
+  have hfp : p.val ∈ 𝒜 (Classical.choose p.property) := (Classical.choose_spec p.property).2
+  have hlep : ((openUInL 𝒜).ι ≫ pi 𝒜) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.val ≤
+      (openUInL 𝒜).ι ⁻¹ᵁ (pi 𝒜 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.val) :=
     (Scheme.Hom.comp_preimage _ _ _).le
   have hnat := PresheafOfModules.naturality_apply (coneTwistHom 𝒜 m).val (homOfLE hp).op x
   have hmap := ConcreteCategory.congr_hom
@@ -188,8 +185,8 @@ theorem appLE_coneTwistHom_app (m : ℕ) (V : Opens (ProjectiveSpectrum.top 𝒜
     ((ConcreteCategory.hom ((ProjectiveSpectrum.Proj.twistingSheaf 𝒜 (m : ℤ)).val.map
       (homOfLE hp).op)) x)).symm ?_
   refine Eq.trans (congrArg
-    ((openUInL 𝒜).ι.appLE (pi 𝒜 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.1)
-      (((openUInL 𝒜).ι ≫ pi 𝒜) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.1) hlep).hom
+    ((openUInL 𝒜).ι.appLE (pi 𝒜 ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.val)
+      (((openUInL 𝒜).ι ≫ pi 𝒜) ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 p.val) hlep).hom
     (Eq.trans (congrArg (fun φ => (ConcreteCategory.hom φ)
         ((ConcreteCategory.hom ((ProjectiveSpectrum.Proj.twistingSheaf 𝒜 (m : ℤ)).val.map
           (homOfLE hp).op)) x)) (coneTwistHom_app 𝒜 m hfp hdp).symm) hnat)) ?_
@@ -264,7 +261,7 @@ private theorem ungradedSheaf_hom_ext
   refine Stacks.GradedAlgebra.totalSheaf_hom_ext
     (nonnegTwistAlgebra 𝒜).toPresheafGradedAlgebra _ ?_
   refine NatTrans.ext (funext fun W => RingCat.hom_ext (RingHom.ext fun z => ?_))
-  show (ConcreteCategory.hom (g.hom.app W))
+  change (ConcreteCategory.hom (g.hom.app W))
       ((nonnegTwistAlgebra 𝒜).toPresheafGradedAlgebra.totalUnit
         (Opens.grothendieckTopology ↥(AlgebraicGeometry.Proj 𝒜)) W z) =
     (ConcreteCategory.hom (h.hom.app W))

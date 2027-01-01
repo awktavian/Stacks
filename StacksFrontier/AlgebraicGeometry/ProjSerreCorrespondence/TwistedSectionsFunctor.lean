@@ -93,8 +93,7 @@ namespace Stacks.AlgebraicGeometry.ProjSerreCorrespondence
 
 universe u w
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 /-! ### Transporting a decomposition to the underlying additive subgroups -/
 
@@ -228,7 +227,7 @@ theorem decompose_mem_nonnegTwistedSectionsSubmodule (n : ℤ) (x : twistedGloba
   by_cases hn : 0 ≤ n
   · exact coe_twistedGlobalSectionsGrading_subset_truncation 𝒮 F
       (twistedGlobalSectionsModule 𝒮 F).smul_homogeneous 0 n hn
-      (DirectSum.decompose (twistedGlobalSectionsGrading 𝒮 F) x n).2
+      (DirectSum.decompose (twistedGlobalSectionsGrading 𝒮 F) x n).property
   · have hmem : x ∈ ⨆ (j : ℤ) (_ : j ≠ n), twistedGlobalSectionsGrading 𝒮 F j := by
       rw [← DirectSum.sum_support_of x]
       refine Submodule.sum_mem _ fun j hj => ?_
@@ -264,7 +263,8 @@ theorem nonnegTwistedSectionsGrade_eq_bot (n : ℤ) (hn : n < 0) :
   obtain ⟨s, hs⟩ := (DirectSum.mem_rangeGrading ℤ
     (fun j : ℤ => twistedSectionsComponent 𝒮 F j) n (x : twistedGlobalSections 𝒮 F)).mp
     ((mem_nonnegTwistedSectionsGrade 𝒮 F n x).mp hx)
-  have hzero := (mem_nonnegTwistedSectionsSubmodule 𝒮 F (x : twistedGlobalSections 𝒮 F)).mp x.2 n hn
+  have hzero := (mem_nonnegTwistedSectionsSubmodule 𝒮 F
+      (x : twistedGlobalSections 𝒮 F)).mp x.property n hn
   rw [hs, ← DirectSum.apply_eq_component, DirectSum.of_eq_same] at hzero
   refine AddSubgroup.mem_bot.mpr (Subtype.ext ?_)
   rw [hs, hzero, map_zero]
@@ -315,7 +315,7 @@ theorem map_mem_nonnegTwistedSectionsSubmodule (φ : E ⟶ F')
 def nonnegTwistedSectionsLinearMap (φ : E ⟶ F') :
     nonnegTwistedSectionsSubmodule 𝒮 E →ₗ[S] nonnegTwistedSectionsSubmodule 𝒮 F' where
   toFun x := ⟨twistedSectionsMap 𝒮 φ (x : twistedGlobalSections 𝒮 E),
-    map_mem_nonnegTwistedSectionsSubmodule 𝒮 φ _ x.2⟩
+    map_mem_nonnegTwistedSectionsSubmodule 𝒮 φ _ x.property⟩
   map_add' _ _ := Subtype.ext (map_add (twistedSectionsMap 𝒮 φ) _ _)
   map_smul' a _ := Subtype.ext (twistedSectionsMap_smul 𝒮
     (twistedGlobalSectionsModule 𝒮 E).smul_homogeneous

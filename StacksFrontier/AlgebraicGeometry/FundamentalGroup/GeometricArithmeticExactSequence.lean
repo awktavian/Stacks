@@ -195,7 +195,7 @@ theorem mem_range_etaleFundamentalGroupMap_of_isLimit
       (x.map (c.π.app i.left)) (τ i.left)).trans ((hτ i.left).trans (hτ j.left).symm)
   obtain ⟨ρ, hρ⟩ := e.surjective ⟨fun j ↦ τ j.left, hcompatible⟩
   refine ⟨ρ, ?_⟩
-  have hcoord := congrArg (fun q ↦ q.1 (Over.mk (𝟙 i₀))) hρ
+  have hcoord := congrArg (fun q ↦ q.val (Over.mk (𝟙 i₀))) hρ
   simp only [he] at hcoord
   exact eq_of_heq
     ((etaleFundamentalGroupMap_triangle (c.π.app i₀) (p i₀) g (hp i₀) x ρ).symm.trans

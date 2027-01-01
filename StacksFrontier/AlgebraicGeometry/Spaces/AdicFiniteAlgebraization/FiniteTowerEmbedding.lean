@@ -66,8 +66,8 @@ theorem exists_isClosedImmersion_tower_of_isFinite [IsAdicComplete I A]
   have hG := hasProperSupport_affineTowerSystem_zero A I B hA hX f hft.1 hsep
     (finiteTowerAffine A I B hA hX f y hfin) tY hcart
     hcoh
-    (universallyClosed_of_isFinite B (Spec (.of A)) hA (Y 0).2
-      (adicFibreSpace A I B hA hX f 0).2 (hfin 0)) hprop
+    (universallyClosed_of_isFinite B (Spec (.of A)) hA (Y 0).property
+      (adicFibreSpace A I B hA hX f 0).property (hfin 0)) hprop
   -- Grothendieck's existence theorem
   have := existenceEssSurj_holds A I B hA hX f hsep hft
   obtain ⟨M, -, ⟨eM⟩⟩ := exists_hasProperSupport_iso_thickeningRestriction B (Spec (.of A)) hA
@@ -154,7 +154,7 @@ theorem exists_isClosedImmersion_tower_of_isFinite [IsAdicComplete I A]
     isFinitePresentation_of_isFinitePresentation_pushforwardAlgebra B (Spec (.of A)) hA hXqc Pa
       (AlgebraSheaf.IsFinitePresentation.of_iso eP.symm
         (isFinitePresentation_symmetricAlgebraSheaf B (Spec (.of A)) hA ⟨X, hX⟩ M.obj hMqc hMfp))
-  refine ⟨Pa.obj.left, Pa.obj.hom, Pa.2, hPfp, fun n => (gO n).left, fun n => Over.w (gO n),
+  refine ⟨Pa.obj.left, Pa.obj.hom, Pa.property, hPfp, fun n => (gO n).left, fun n => Over.w (gO n),
     hcl, fun n => congrArg CommaMorphism.left (hcomp n)⟩
 
 end AlgebraicGeometry.Space

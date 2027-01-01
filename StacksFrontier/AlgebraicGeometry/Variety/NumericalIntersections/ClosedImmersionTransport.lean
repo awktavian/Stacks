@@ -41,7 +41,7 @@ variable (k : Type u) [Field k]
 theorem intersectionNumber_congr_structure {X Z : Scheme.{u}} {f f' : X ⟶ Spec (.of k)}
     [IsProper f] [IsProper f'] (hf : f = f') (i : Z ⟶ X) [IsClosedImmersion i] (d : ℕ)
     (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)] :
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)] :
     intersectionNumber k f i d hd L = intersectionNumber k f' i d hd L := by
   subst hf
   rfl
@@ -50,7 +50,7 @@ theorem intersectionNumber_congr_structure {X Z : Scheme.{u}} {f f' : X ⟶ Spec
 theorem intersectionNumber_congr_immersion {X Z : Scheme.{u}} (f : X ⟶ Spec (.of k))
     [IsProper f] {i i' : Z ⟶ X} [IsClosedImmersion i] [IsClosedImmersion i'] (h : i = i')
     (d : ℕ) (hd : topologicalKrullDim Z ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)] :
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)] :
     intersectionNumber k f i d hd L = intersectionNumber k f i' d hd L := by
   subst h
   rfl
@@ -68,7 +68,7 @@ theorem intersectionNumber_subschemeι_ker_eq {X Y : Scheme.{u}} (f : X ⟶ Spec
     [IsProper f] (j : Y ⟶ X) [IsClosedImmersion j] [IsIntegral Y] (d : ℕ)
     (hY : topologicalKrullDim Y = (d : WithBot ℕ∞))
     (hker : topologicalKrullDim j.ker.subscheme ≤ (d : WithBot ℕ∞)) (L : Fin d → X.Modules)
-    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L q)] :
+    [∀ q, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L q)] :
     haveI : IsProper (j ≫ f) := inferInstance
     intersectionNumber k (j ≫ f) (𝟙 Y) d hY.le (fun q => (Scheme.Modules.pullback j).obj (L q)) =
       intersectionNumber k f j.ker.subschemeι d hker L := by

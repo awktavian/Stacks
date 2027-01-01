@@ -167,11 +167,11 @@ elaborator's `whnf` budget.  This happens at the `show` of the specialised state
 again at a `trans` of its two halves.  Here there is nothing concrete to unfold, and the
 specialisation is a plain instantiation. -/
 theorem modulePullbackChartSection_square {X Y : AlgebraicSpaces B S hS} (g : X ⟶ Y)
-    {M M' : Modules.{u, u} B S hS Y.1 Y.2} {P P' : Modules.{u, u} B S hS X.1 X.2}
+    {M M' : Modules.{u, u} B S hS Y.obj Y.property} {P P' : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ M') (τ : (modulePullback B S hS g).obj M ⟶ P)
     (τ' : (modulePullback B S hS g).obj M' ⟶ P') (ψ : P ⟶ P')
     (hcomm : (modulePullback B S hS g).map φ ≫ τ' = τ ≫ ψ)
-    (d : ChartDiagram B S hS X.1 Y.1 g.hom) (s : M.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Y.obj g.hom) (s : M.val.obj (op d.V)) :
     ψ.val.app (op d.U) (τ.val.app (op d.U) (modulePullbackChartSection B S hS g M d s)) =
       τ'.val.app (op d.U) (modulePullbackChartSection B S hS g M' d (φ.val.app (op d.V) s)) := by
   rw [← modulePullbackChartSection_map B S hS g M φ d s]
@@ -199,7 +199,7 @@ additive groups, which is what the `sections` field of
 `AlgebraicGeometry.Stack.PrestackBackwardFunctor` asks for. -/
 def prestackPointSectionsEquiv (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) (T : BigFppfOver C S hS)
-    (w : G.objects.1.obj (op T)) :
+    (w : G.objects.obj.obj (op T)) :
     (prestackPointSections G M T w : Type u) ≃+
       ((prestackPointModule G M T w).val.obj (op (Space.selfChart C S hS T)) : Type u) :=
   Space.restrictToChartTopSectionsEquiv C S hS
@@ -219,8 +219,8 @@ It is the canonical pullback of a section along `f`
 Neither step is a chosen witness, and no base change of the Zariski restriction appears. -/
 def prestackChartTransition (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) {T' T : BigFppfOver C S hS} (f : T' ⟶ T)
-    (w : G.objects.1.obj (op T)) (a : G.arrows.1.obj (op T'))
-    (ha : G.target.hom.app (op T') a = G.objects.1.map f.op w)
+    (w : G.objects.obj.obj (op T)) (a : G.arrows.obj.obj (op T'))
+    (ha : G.target.hom.app (op T') a = G.objects.obj.map f.op w)
     (s : (prestackPointModule G M T w).val.obj (op (Space.selfChart C S hS T))) :
     (prestackPointModule G M T' (G.source.hom.app (op T') a)).val.obj
       (op (Space.selfChart C S hS T')) :=
@@ -238,8 +238,8 @@ morphism of `[U/_pR]` with a nontrivial arrow of the site; along a morphism over
 the test object it is `AlgebraicGeometry.Stack.prestackArrowTransitionSections`. -/
 def prestackTransitionSections (G : GroupoidInAlgebraicSpaces C S hS A)
     (M : Space.QuasicoherentModule C S hS G) {T' T : BigFppfOver C S hS} (f : T' ⟶ T)
-    (w : G.objects.1.obj (op T)) (a : G.arrows.1.obj (op T'))
-    (ha : G.target.hom.app (op T') a = G.objects.1.map f.op w)
+    (w : G.objects.obj.obj (op T)) (a : G.arrows.obj.obj (op T'))
+    (ha : G.target.hom.app (op T') a = G.objects.obj.map f.op w)
     (s : prestackPointSections G M T w) :
     prestackPointSections G M T' (G.source.hom.app (op T') a) :=
   (prestackPointSectionsEquiv G M T' (G.source.hom.app (op T') a)).symm

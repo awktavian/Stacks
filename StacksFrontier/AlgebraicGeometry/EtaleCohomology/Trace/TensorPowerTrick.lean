@@ -83,7 +83,7 @@ public theorem norm_le_of_forall_tensorPower (ι : K →+* ℂ) {F T : Module.En
     rw [PiTensorProduct.map_tprod]
     simp only [hG]
     rw [MultilinearMap.map_smul_univ (PiTensorProduct.tprod K) (fun _ => β) (fun _ => v),
-      Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      Finset.prod_const, Finset.card_univ, Fintype.card_fin, RingHom.id_apply]
   refine le_of_forall_pow_le (C := C) hR fun n hn => ?_
   have := H n hn _ _ (tprod_const_ne_zero n hv)
     (by simpa using hX T 1 (by rw [hTv, one_smul]) n) (hX F α hFv n)

@@ -43,11 +43,10 @@ namespace Stacks.Cohomology.DerivedPullbackOfToposHom
 
 open AlgebraicGeometry.RingedToposHom Stacks.SheafOfModules
 
-attribute [local instance 2000] CategoryTheory.Abelian.hasBinaryBiproducts
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
+attribute [local instance]
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
 
 /- The construction behind `Stacks.SheafOfModules.canonicalDerivedTensorProduct`, which is
 opaque (`irreducible_def`); the computations below are made with it. -/
@@ -55,7 +54,7 @@ local notation "exactTensorProduct" Z:max => derivedTensorProductOfExact Z
   (derivedTensorBifunctor_commShift₂Int Z) (derivedTensorBifunctor_isTriangulated_flipObj Z)
   (derivedTensorBifunctor_isTriangulated_obj Z)
 
-variable {X : RingedTopos.{u, c, u}} {Y : RingedTopos.{u, c', u}}
+variable {X : RingedSite.{c, u, u}} {Y : RingedSite.{c', u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -72,21 +71,21 @@ def derivedPullbackTensorModelLeftNatIso
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) :
     ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q) ⋙
-        (((derivedTensorBifunctor Y.toRingedSite).flip.obj (DerivedCategory.Q.obj N)) ⋙
+        (((derivedTensorBifunctor Y).flip.obj (DerivedCategory.Q.obj N)) ⋙
         (derivedPullback f)) ≅
       ((flatKFlatComplexes Y).ι ⋙
           ((Tensor.sheafTensor.{c', u, u, u, u} Y.O).map₂CochainComplex.flip.obj N)) ⋙
           ((pullbackComplex f) ⋙ DerivedCategory.Q) :=
   (Functor.associator ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q)
-      ((derivedTensorBifunctor Y.toRingedSite).flip.obj (DerivedCategory.Q.obj N))
+      ((derivedTensorBifunctor Y).flip.obj (DerivedCategory.Q.obj N))
       (derivedPullback f)).symm ≪≫
     Functor.isoWhiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι DerivedCategory.Q
-        ((derivedTensorBifunctor Y.toRingedSite).flip.obj (DerivedCategory.Q.obj N)))
+        ((derivedTensorBifunctor Y).flip.obj (DerivedCategory.Q.obj N)))
         (derivedPullback f) ≪≫
     Functor.isoWhiskerRight
-        (kFlatComparisonFlipIsoOf (X := Y.toRingedSite) (flatKFlatComplexes Y).ι
-        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2.1) N) (derivedPullback f) ≪≫
+        (kFlatComparisonFlipIsoOf (X := Y) (flatKFlatComplexes Y).ι
+        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property.1) N) (derivedPullback f) ≪≫
     Functor.isoWhiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι
         ((Tensor.sheafTensor.{c', u, u, u, u} Y.O).map₂CochainComplex.flip.obj N)
@@ -97,8 +96,9 @@ def derivedPullbackTensorModelLeftNatIso
     flatPullbackNatIsoOf f
         ((flatKFlatComplexes Y).ι ⋙
         ((Tensor.sheafTensor.{c', u, u, u, u} Y.O).map₂CochainComplex.flip.obj N))
-      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => ⟨kFlat_mapBifunctor (X := Y) P.2.1 hN.1,
-        isFlat_mapBifunctor_X (X := Y) _ _ P.2.2 hN.2⟩)
+      (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
+          ⟨kFlat_mapBifunctor (X := Y) P.property.1 hN.1,
+        isFlat_mapBifunctor_X (X := Y) _ _ P.property.2 hN.2⟩)
 
 /-- The forward map of `derivedPullbackTensorModelLeftNatIso` is the composite of the forward maps
 of its constituent isomorphisms. -/
@@ -107,15 +107,16 @@ theorem derivedPullbackTensorModelLeftNatIso_hom_eq
     (hN : flatKFlatComplexes Y N) :
     (derivedPullbackTensorModelLeftNatIso f N hN).hom =
       ((Functor.associator ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q)
-          ((derivedTensorBifunctor Y.toRingedSite).flip.obj (DerivedCategory.Q.obj N))
+          ((derivedTensorBifunctor Y).flip.obj (DerivedCategory.Q.obj N))
           (derivedPullback f)).inv ≫
     Functor.whiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι DerivedCategory.Q
-        ((derivedTensorBifunctor Y.toRingedSite).flip.obj (DerivedCategory.Q.obj N))).hom
+        ((derivedTensorBifunctor Y).flip.obj (DerivedCategory.Q.obj N))).hom
         (derivedPullback f) ≫
     Functor.whiskerRight
-        (kFlatComparisonFlipIsoOf (X := Y.toRingedSite) (flatKFlatComplexes Y).ι
-        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2.1) N).hom (derivedPullback f) ≫
+        (kFlatComparisonFlipIsoOf (X := Y) (flatKFlatComplexes Y).ι
+        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property.1) N).hom
+            (derivedPullback f) ≫
     Functor.whiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι
         ((Tensor.sheafTensor.{c', u, u, u, u} Y.O).map₂CochainComplex.flip.obj N)
@@ -126,23 +127,25 @@ theorem derivedPullbackTensorModelLeftNatIso_hom_eq
     (flatPullbackNatIsoOf f
         ((flatKFlatComplexes Y).ι ⋙
         ((Tensor.sheafTensor.{c', u, u, u, u} Y.O).map₂CochainComplex.flip.obj N))
-      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => ⟨kFlat_mapBifunctor (X := Y) P.2.1 hN.1,
-        isFlat_mapBifunctor_X (X := Y) _ _ P.2.2 hN.2⟩)).hom) := rfl
+      (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
+          ⟨kFlat_mapBifunctor (X := Y) P.property.1 hN.1,
+        isFlat_mapBifunctor_X (X := Y) _ _ P.property.2 hN.2⟩)).hom) := rfl
 
 /-- `derivedPullbackTensorModelLeftNatIso` commutes with the shift. -/
 theorem derivedPullbackTensorModelLeftNatIso_commShift
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) :
-    letI := derivedTensorBifunctor_commShift₂Int Y.toRingedSite
+    letI := derivedTensorBifunctor_commShift₂Int Y
     NatTrans.CommShift (derivedPullbackTensorModelLeftNatIso f N hN).hom ℤ := by
-  let := derivedTensorBifunctor_commShift₂Int Y.toRingedSite
+  let := derivedTensorBifunctor_commShift₂Int Y
   have h2 : NatTrans.CommShift
       (Functor.whiskerRight
-      (kFlatComparisonFlipIsoOf (X := Y.toRingedSite) (flatKFlatComplexes Y).ι
-      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2.1) N).hom (derivedPullback f)) ℤ :=
+      (kFlatComparisonFlipIsoOf (X := Y) (flatKFlatComplexes Y).ι
+      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property.1) N).hom
+          (derivedPullback f)) ℤ :=
     @NatTrans.CommShift.whiskerRight _ _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ _
-        (kFlatComparisonFlipIsoOf_commShift (X := Y.toRingedSite) (flatKFlatComplexes Y).ι
-        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2.1) N)
+        (kFlatComparisonFlipIsoOf_commShift (X := Y) (flatKFlatComplexes Y).ι
+        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property.1) N)
   rw [derivedPullbackTensorModelLeftNatIso_hom_eq]
   infer_instance
 
@@ -153,32 +156,32 @@ def derivedPullbackTensorModelRightFstNatIso
     (hN : flatKFlatComplexes Y N) :
     ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q) ⋙
         ((derivedPullback f) ⋙
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         ((derivedPullback f).obj (DerivedCategory.Q.obj N)))) ≅
       ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f)) ⋙
           (DerivedCategory.Q ⋙
-          ((derivedTensorBifunctor X.toRingedSite).flip.obj
+          ((derivedTensorBifunctor X).flip.obj
           (DerivedCategory.Q.obj ((pullbackComplex f).obj N)))) :=
   (Functor.associator ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q) (derivedPullback f)
-      ((derivedTensorBifunctor X.toRingedSite).flip.obj
+      ((derivedTensorBifunctor X).flip.obj
       ((derivedPullback f).obj (DerivedCategory.Q.obj N)))).symm ≪≫
     Functor.isoWhiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι DerivedCategory.Q (derivedPullback f))
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         ((derivedPullback f).obj (DerivedCategory.Q.obj N))) ≪≫
     Functor.isoWhiskerRight
         (flatPullbackNatIsoOf f (flatKFlatComplexes Y).ι
-        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2))
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property))
+        ((derivedTensorBifunctor X).flip.obj
         ((derivedPullback f).obj (DerivedCategory.Q.obj N))) ≪≫
     Functor.isoWhiskerLeft ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f) ⋙ DerivedCategory.Q)
-        ((derivedTensorBifunctor X.toRingedSite).flip.mapIso (flatPullbackIso f N hN.1 hN.2)) ≪≫
+        ((derivedTensorBifunctor X).flip.mapIso (flatPullbackIso f N hN.1 hN.2)) ≪≫
     Functor.isoWhiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι (pullbackComplex f) DerivedCategory.Q).symm
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         (DerivedCategory.Q.obj ((pullbackComplex f).obj N))) ≪≫
     (Functor.associator ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f)) DerivedCategory.Q
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         (DerivedCategory.Q.obj ((pullbackComplex f).obj N))))
 
 /-- The forward map of `derivedPullbackTensorModelRightFstNatIso` is the composite of the forward
@@ -188,39 +191,39 @@ theorem derivedPullbackTensorModelRightFstNatIso_hom_eq
     (hN : flatKFlatComplexes Y N) :
     (derivedPullbackTensorModelRightFstNatIso f N hN).hom =
       ((Functor.associator ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q) (derivedPullback f)
-          ((derivedTensorBifunctor X.toRingedSite).flip.obj
+          ((derivedTensorBifunctor X).flip.obj
           ((derivedPullback f).obj (DerivedCategory.Q.obj N)))).inv ≫
     Functor.whiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι DerivedCategory.Q (derivedPullback f)).hom
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         ((derivedPullback f).obj (DerivedCategory.Q.obj N))) ≫
     Functor.whiskerRight
         (flatPullbackNatIsoOf f (flatKFlatComplexes Y).ι
-        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2)).hom
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property)).hom
+        ((derivedTensorBifunctor X).flip.obj
         ((derivedPullback f).obj (DerivedCategory.Q.obj N))) ≫
     Functor.whiskerLeft ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f) ⋙ DerivedCategory.Q)
-        ((derivedTensorBifunctor X.toRingedSite).flip.map (flatPullbackIso f N hN.1 hN.2).hom) ≫
+        ((derivedTensorBifunctor X).flip.map (flatPullbackIso f N hN.1 hN.2).hom) ≫
     Functor.whiskerRight
         (Functor.associator (flatKFlatComplexes Y).ι (pullbackComplex f) DerivedCategory.Q).inv
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         (DerivedCategory.Q.obj ((pullbackComplex f).obj N))) ≫
     (Functor.associator ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f)) DerivedCategory.Q
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         (DerivedCategory.Q.obj ((pullbackComplex f).obj N)))).hom) := rfl
 
 /-- `derivedPullbackTensorModelRightFstNatIso` commutes with the shift. -/
 theorem derivedPullbackTensorModelRightFstNatIso_commShift
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) :
-    letI := derivedTensorBifunctor_commShift₂Int X.toRingedSite
+    letI := derivedTensorBifunctor_commShift₂Int X
     NatTrans.CommShift (derivedPullbackTensorModelRightFstNatIso f N hN).hom ℤ := by
-  let := derivedTensorBifunctor_commShift₂Int X.toRingedSite
+  let := derivedTensorBifunctor_commShift₂Int X
   have h3 : NatTrans.CommShift
       (Functor.whiskerLeft ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f) ⋙ DerivedCategory.Q)
-      ((derivedTensorBifunctor X.toRingedSite).flip.map (flatPullbackIso f N hN.1 hN.2).hom)) ℤ :=
+      ((derivedTensorBifunctor X).flip.map (flatPullbackIso f N hN.1 hN.2).hom)) ℤ :=
     @NatTrans.CommShift.whiskerLeft _ _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ _
-        ((derivedTensorBifunctor_commShift₂Int X.toRingedSite).commShift_flip_map
+        ((derivedTensorBifunctor_commShift₂Int X).commShift_flip_map
         (flatPullbackIso f N hN.1 hN.2).hom)
   rw [derivedPullbackTensorModelRightFstNatIso_hom_eq]
   infer_instance
@@ -232,14 +235,14 @@ def derivedPullbackTensorModelRightSndNatIso
     (_hN : flatKFlatComplexes Y N) :
     ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f)) ⋙
         (DerivedCategory.Q ⋙
-        ((derivedTensorBifunctor X.toRingedSite).flip.obj
+        ((derivedTensorBifunctor X).flip.obj
         (DerivedCategory.Q.obj ((pullbackComplex f).obj N)))) ≅
       ((flatKFlatComplexes Y).ι ⋙
           ((Tensor.sheafTensor.{c', u, u, u, u} Y.O).map₂CochainComplex.flip.obj N)) ⋙
           ((pullbackComplex f) ⋙ DerivedCategory.Q) :=
-  (kFlatComparisonFlipIsoOf (X := X.toRingedSite) ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f))
+  (kFlatComparisonFlipIsoOf (X := X) ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f))
       (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
-      kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) ((pullbackComplex f).obj N)) ≪≫
+      kFlat_pullbackComplex' f P.obj P.property.1 P.property.2) ((pullbackComplex f).obj N)) ≪≫
     (Functor.associator ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f))
         ((Tensor.sheafTensor.{c, u, u, u, u} X.O).map₂CochainComplex.flip.obj
         ((pullbackComplex f).obj N)) DerivedCategory.Q).symm ≪≫
@@ -264,10 +267,11 @@ theorem derivedPullbackTensorModelRightSndNatIso_hom_eq
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) :
     (derivedPullbackTensorModelRightSndNatIso f N hN).hom =
-      ((kFlatComparisonFlipIsoOf (X := X.toRingedSite)
+      ((kFlatComparisonFlipIsoOf (X := X)
           ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f))
           (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
-          kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) ((pullbackComplex f).obj N)).hom ≫
+          kFlat_pullbackComplex' f P.obj P.property.1 P.property.2)
+              ((pullbackComplex f).obj N)).hom ≫
     (Functor.associator ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f))
         ((Tensor.sheafTensor.{c, u, u, u, u} X.O).map₂CochainComplex.flip.obj
         ((pullbackComplex f).obj N)) DerivedCategory.Q).inv ≫
@@ -290,18 +294,19 @@ theorem derivedPullbackTensorModelRightSndNatIso_hom_eq
 theorem derivedPullbackTensorModelRightSndNatIso_commShift
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) :
-    letI := derivedTensorBifunctor_commShift₂Int X.toRingedSite
+    letI := derivedTensorBifunctor_commShift₂Int X
     NatTrans.CommShift (derivedPullbackTensorModelRightSndNatIso f N hN).hom ℤ := by
-  let := derivedTensorBifunctor_commShift₂Int X.toRingedSite
+  let := derivedTensorBifunctor_commShift₂Int X
   have h0 : NatTrans.CommShift
-      ((kFlatComparisonFlipIsoOf (X := X.toRingedSite)
+      ((kFlatComparisonFlipIsoOf (X := X)
       ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f))
       (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
-      kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) ((pullbackComplex f).obj N)).hom) ℤ :=
-    kFlatComparisonFlipIsoOf_commShift (X := X.toRingedSite)
+      kFlat_pullbackComplex' f P.obj P.property.1 P.property.2)
+          ((pullbackComplex f).obj N)).hom) ℤ :=
+    kFlatComparisonFlipIsoOf_commShift (X := X)
         ((flatKFlatComplexes Y).ι ⋙ (pullbackComplex f))
         (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
-        kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) ((pullbackComplex f).obj N)
+        kFlat_pullbackComplex' f P.obj P.property.1 P.property.2) ((pullbackComplex f).obj N)
   rw [derivedPullbackTensorModelRightSndNatIso_hom_eq]
   infer_instance
 
@@ -312,11 +317,11 @@ omit [Y.J.HasSheafCompose (forget RingCat.{u})]
 theorem kFlatComparisonFlipIsoOf_flatKFlatComplexes_hom_app
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
     (_hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
-    (kFlatComparisonFlipIsoOf (X := Y.toRingedSite) (flatKFlatComplexes Y).ι
-      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2.1) N).hom.app P =
-      (kFlatComparison Y.toRingedSite P.obj P.2.1 N).hom :=
-  kFlatComparisonFlipIsoOf_hom_app (X := Y.toRingedSite) (flatKFlatComplexes Y).ι
-      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.2.1) N P
+    (kFlatComparisonFlipIsoOf (X := Y) (flatKFlatComplexes Y).ι
+      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property.1) N).hom.app P =
+      (kFlatComparison Y P.obj P.property.1 N).hom :=
+  kFlatComparisonFlipIsoOf_hom_app (X := Y) (flatKFlatComplexes Y).ι
+      (fun (P : (flatKFlatComplexes Y).FullSubcategory) => P.property.1) N P
 
 /-- The computation of `Lf^*` on a total tensor complex does not depend on the flatness proofs. -/
 theorem flatPullbackIso_mapBifunctor_congr
@@ -324,11 +329,13 @@ theorem flatPullbackIso_mapBifunctor_congr
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
     flatPullbackIso f (HomologicalComplex.mapBifunctor P.obj N
             (Stacks.SheafOfModules.Tensor.sheafTensor.{c', u, u, u, u} Y.O) (ComplexShape.up ℤ))
-      (kFlat_mapBifunctor (X := Y) P.2.1 hN.1) (isFlat_mapBifunctor_X (X := Y) _ _ P.2.2 hN.2) =
+      (kFlat_mapBifunctor (X := Y) P.property.1 hN.1) (isFlat_mapBifunctor_X (X := Y) _ _
+          P.property.2 hN.2) =
     flatPullbackIso f (HomologicalComplex.mapBifunctor P.obj N
             (Stacks.SheafOfModules.Tensor.sheafTensor.{c', u, u, u, u} Y.O) (ComplexShape.up ℤ))
-          (Stacks.SheafOfModules.kFlat_tensorComplex Y.O P.2.1 hN.1)
-          (Stacks.Sheaves.DerivedPullback.isFlat_tensorComplex_X_general Y.O P.obj N P.2.2 hN.2) :=
+          (Stacks.SheafOfModules.kFlat_tensorComplex Y.O P.property.1 hN.1)
+          (Stacks.Sheaves.DerivedPullback.isFlat_tensorComplex_X_general Y.O P.obj N
+              P.property.2 hN.2) :=
               rfl
 
 /-- The computation of `Lf^*` on `Tot(P ⊗ N)`, for the two spellings of the total complex. -/
@@ -337,28 +344,33 @@ theorem flatPullbackIso_flatKFlatComplexes_tensor
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
     flatPullbackIso f (((flatKFlatComplexes Y).ι ⋙
         (Tensor.sheafTensor.{c', u, u, u, u} Y.O).map₂CochainComplex.flip.obj N).obj P)
-      (kFlat_mapBifunctor (X := Y) P.2.1 hN.1) (isFlat_mapBifunctor_X (X := Y) _ _ P.2.2 hN.2) =
+      (kFlat_mapBifunctor (X := Y) P.property.1 hN.1) (isFlat_mapBifunctor_X (X := Y) _ _
+          P.property.2 hN.2) =
     flatPullbackIso f (HomologicalComplex.mapBifunctor P.obj N
             (Stacks.SheafOfModules.Tensor.sheafTensor.{c', u, u, u, u} Y.O) (ComplexShape.up ℤ))
-      (kFlat_mapBifunctor (X := Y) P.2.1 hN.1) (isFlat_mapBifunctor_X (X := Y) _ _ P.2.2 hN.2) :=
+      (kFlat_mapBifunctor (X := Y) P.property.1 hN.1) (isFlat_mapBifunctor_X (X := Y) _ _
+          P.property.2 hN.2) :=
           rfl
 
 /-- The K-flat comparison on pulled back K-flat complexes with flat terms, componentwise. -/
 theorem kFlatComparisonFlipIsoOf_pullbackComplex_hom_app
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
     (_hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
-    (kFlatComparisonFlipIsoOf (X := X.toRingedSite)
+    (kFlatComparisonFlipIsoOf (X := X)
         ((flatKFlatComplexes Y).ι ⋙ pullbackComplex f)
         (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
-          kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) ((pullbackComplex f).obj N)).hom.app P =
-              (kFlatComparison X.toRingedSite (((flatKFlatComplexes Y).ι ⋙ pullbackComplex f).obj P)
+          kFlat_pullbackComplex' f P.obj P.property.1 P.property.2)
+              ((pullbackComplex f).obj N)).hom.app P =
+              (kFlatComparison X (((flatKFlatComplexes Y).ι ⋙ pullbackComplex f).obj P)
       ((fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
-          kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) P) ((pullbackComplex f).obj N)).hom :=
-  kFlatComparisonFlipIsoOf_hom_app (X := X.toRingedSite)
+          kFlat_pullbackComplex' f P.obj P.property.1 P.property.2) P)
+              ((pullbackComplex f).obj N)).hom :=
+  kFlatComparisonFlipIsoOf_hom_app (X := X)
         ((flatKFlatComplexes Y).ι ⋙ pullbackComplex f)
         (fun (P : (flatKFlatComplexes Y).FullSubcategory) =>
-          kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) ((pullbackComplex f).obj N) P
+          kFlat_pullbackComplex' f P.obj P.property.1 P.property.2) ((pullbackComplex f).obj N) P
 
+omit [HasSheafify X.J (Type u)] [HasSheafify Y.J (Type u)] in
 /-- The inverse of the comparison of Stacks 03EL as a transformation, componentwise. -/
 theorem pullbackTensorTotalComplexFlipObjIso_inv_app_flatKFlatComplexes
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
@@ -372,12 +384,12 @@ lemma derivedPullbackTensorModelLeftNatIso_hom_app
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
     (derivedPullbackTensorModelLeftNatIso f N hN).hom.app P =
-      (derivedPullback f).map (kFlatComparison Y.toRingedSite P.obj P.2.1 N).hom ≫
+      (derivedPullback f).map (kFlatComparison Y P.obj P.property.1 N).hom ≫
         (flatPullbackIso f
           (HomologicalComplex.mapBifunctor P.obj N
             (Stacks.SheafOfModules.Tensor.sheafTensor.{c', u, u, u, u} Y.O) (ComplexShape.up ℤ))
-          (Stacks.SheafOfModules.kFlat_tensorComplex Y.O P.2.1 hN.1)
-          (Stacks.Sheaves.DerivedPullback.isFlat_tensorComplex_X_general Y.O P.obj N P.2.2
+          (Stacks.SheafOfModules.kFlat_tensorComplex Y.O P.property.1 hN.1)
+          (Stacks.Sheaves.DerivedPullback.isFlat_tensorComplex_X_general Y.O P.obj N P.property.2
               hN.2)).hom := by
   rw [derivedPullbackTensorModelLeftNatIso_hom_eq]
   simp only [NatTrans.comp_app, Functor.associator_inv_app, Functor.associator_hom_app,
@@ -395,13 +407,14 @@ lemma derivedPullbackTensorModelRightFstNatIso_hom_app_comp
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
     (derivedPullbackTensorModelRightFstNatIso f N hN).hom.app P ≫
         (derivedPullbackTensorModelRightSndNatIso f N hN).hom.app P =
-      ((derivedTensorBifunctor X.toRingedSite).map (flatPullbackIso f P.obj P.2.1 P.2.2).hom).app
+      ((derivedTensorBifunctor X).map (flatPullbackIso f P.obj P.property.1 P.property.2).hom).app
           ((derivedPullback f).obj (DerivedCategory.Q.obj N)) ≫
-        ((derivedTensorBifunctor X.toRingedSite).obj
+        ((derivedTensorBifunctor X).obj
           (DerivedCategory.Q.obj ((pullbackComplex f).obj P.obj))).map
             (flatPullbackIso f N hN.1 hN.2).hom ≫
-        (kFlatComparison X.toRingedSite ((pullbackComplex f).obj P.obj)
-          (kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) ((pullbackComplex f).obj N)).hom ≫
+        (kFlatComparison X ((pullbackComplex f).obj P.obj)
+          (kFlat_pullbackComplex' f P.obj P.property.1 P.property.2)
+              ((pullbackComplex f).obj N)).hom ≫
         DerivedCategory.Q.map (pullbackTensorTotalComplexIso f P.obj N).inv := by
   rw [derivedPullbackTensorModelRightFstNatIso_hom_eq,
     derivedPullbackTensorModelRightSndNatIso_hom_eq]
@@ -421,14 +434,14 @@ tensor product, `Stacks.SheafOfModules.derivedTensorProductOfExact`. -/
 theorem derivedPullbackTensorModelLeft_ofExact_hom
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
-    (derivedPullbackTensorModelLeft f (exactTensorProduct Y.toRingedSite) P.obj N P.2.1 hN.1 P.2.2
+    (derivedPullbackTensorModelLeft f (exactTensorProduct Y) P.obj N P.property.1 hN.1 P.property.2
         hN.2).hom =
-      (derivedPullback f).map (toTensor Y.toRingedSite P.obj N) ≫
+      (derivedPullback f).map (toTensor Y P.obj N) ≫
         (flatPullbackIso f
           (HomologicalComplex.mapBifunctor P.obj N
             (Stacks.SheafOfModules.Tensor.sheafTensor.{c', u, u, u, u} Y.O) (ComplexShape.up ℤ))
-          (Stacks.SheafOfModules.kFlat_tensorComplex Y.O P.2.1 hN.1)
-          (Stacks.Sheaves.DerivedPullback.isFlat_tensorComplex_X_general Y.O P.obj N P.2.2
+          (Stacks.SheafOfModules.kFlat_tensorComplex Y.O P.property.1 hN.1)
+          (Stacks.Sheaves.DerivedPullback.isFlat_tensorComplex_X_general Y.O P.obj N P.property.2
               hN.2)).hom := rfl
 
 /-- The second half of Stacks 07A4 on models for the construction behind the canonical derived
@@ -436,14 +449,14 @@ tensor product, `Stacks.SheafOfModules.derivedTensorProductOfExact`. -/
 theorem derivedPullbackTensorModelRight_ofExact_hom
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
-    (derivedPullbackTensorModelRight f (exactTensorProduct X.toRingedSite) P.obj N P.2.1 hN.1 P.2.2
+    (derivedPullbackTensorModelRight f (exactTensorProduct X) P.obj N P.property.1 hN.1 P.property.2
         hN.2).hom =
-      ((derivedTensorBifunctor X.toRingedSite).map (flatPullbackIso f P.obj P.2.1 P.2.2).hom).app
+      ((derivedTensorBifunctor X).map (flatPullbackIso f P.obj P.property.1 P.property.2).hom).app
           ((derivedPullback f).obj (DerivedCategory.Q.obj N)) ≫
-        ((derivedTensorBifunctor X.toRingedSite).obj
+        ((derivedTensorBifunctor X).obj
           (DerivedCategory.Q.obj ((pullbackComplex f).obj P.obj))).map
             (flatPullbackIso f N hN.1 hN.2).hom ≫
-        toTensor X.toRingedSite ((pullbackComplex f).obj P.obj) ((pullbackComplex f).obj N) ≫
+        toTensor X ((pullbackComplex f).obj P.obj) ((pullbackComplex f).obj N) ≫
         DerivedCategory.Q.map (pullbackTensorTotalComplexIso f P.obj N).inv := by
   dsimp only [derivedPullbackTensorModelRight, Iso.trans_hom, Functor.mapIso_hom,
       Iso.prod_hom, Functor.uncurry_obj_map, Iso.symm_hom, Functor.mapIso_inv]
@@ -455,11 +468,11 @@ theorem derivedPullbackTensorModelRight_ofExact_hom
 theorem derivedPullbackTensorModelLeft_ofExact_hom_eq_app
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
-    (derivedPullbackTensorModelLeft f (exactTensorProduct Y.toRingedSite) P.obj N P.2.1 hN.1 P.2.2
+    (derivedPullbackTensorModelLeft f (exactTensorProduct Y) P.obj N P.property.1 hN.1 P.property.2
         hN.2).hom =
       (derivedPullbackTensorModelLeftNatIso f N hN).hom.app P := by
   rw [derivedPullbackTensorModelLeft_ofExact_hom f N hN P,
-      toTensor_eq_kFlatComparison Y.toRingedSite P.2.1 N,
+      toTensor_eq_kFlatComparison Y P.property.1 N,
     derivedPullbackTensorModelLeftNatIso_hom_app f N hN P]
 
 /-- The second half of Stacks 07A4 on models is the component of the composite of
@@ -467,13 +480,13 @@ theorem derivedPullbackTensorModelLeft_ofExact_hom_eq_app
 theorem derivedPullbackTensorModelRight_ofExact_hom_eq_app
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) (P : (flatKFlatComplexes Y).FullSubcategory) :
-    (derivedPullbackTensorModelRight f (exactTensorProduct X.toRingedSite) P.obj N P.2.1 hN.1 P.2.2
+    (derivedPullbackTensorModelRight f (exactTensorProduct X) P.obj N P.property.1 hN.1 P.property.2
         hN.2).hom =
       (derivedPullbackTensorModelRightFstNatIso f N hN).hom.app P ≫
         (derivedPullbackTensorModelRightSndNatIso f N hN).hom.app P := by
   rw [derivedPullbackTensorModelRight_ofExact_hom f N hN P,
-      toTensor_eq_kFlatComparison X.toRingedSite
-    (kFlat_pullbackComplex' f P.obj P.2.1 P.2.2) _,
+      toTensor_eq_kFlatComparison X
+    (kFlat_pullbackComplex' f P.obj P.property.1 P.property.2) _,
         derivedPullbackTensorModelRightFstNatIso_hom_app_comp f N hN P]
 
 /-- On K-flat complexes with flat terms, Stacks 07A4 with the second factor the class of a
@@ -481,17 +494,17 @@ K-flat complex with flat terms commutes with the shift in the first factor. -/
 theorem derivedPullbackTensorFlipObjIso_commShift_model
     (N : CochainComplex (SheafOfModules.{u} (Tensor.ringSheaf Y.O)) ℤ)
     (hN : flatKFlatComplexes Y N) :
-    letI := (exactTensorProduct X.toRingedSite).commShift_left
-    letI := (exactTensorProduct Y.toRingedSite).commShift_left
+    letI := (exactTensorProduct X).commShift_left
+    letI := (exactTensorProduct Y).commShift_left
     NatTrans.CommShift
       (Functor.whiskerLeft ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q)
         (Functor.flipObjIsoOfUncurryIso
-          (derivedPullbackTensorIso f (exactTensorProduct X.toRingedSite)
-              (exactTensorProduct Y.toRingedSite)) (DerivedCategory.Q.obj N)).hom) ℤ := by
-  let := (exactTensorProduct X.toRingedSite).commShift_left
-  let := (exactTensorProduct Y.toRingedSite).commShift_left
-  let := derivedTensorBifunctor_commShift₂Int X.toRingedSite
-  let := derivedTensorBifunctor_commShift₂Int Y.toRingedSite
+          (derivedPullbackTensorIso f (exactTensorProduct X)
+              (exactTensorProduct Y)) (DerivedCategory.Q.obj N)).hom) ℤ := by
+  let := (exactTensorProduct X).commShift_left
+  let := (exactTensorProduct Y).commShift_left
+  let := derivedTensorBifunctor_commShift₂Int X
+  let := derivedTensorBifunctor_commShift₂Int Y
   have hL := derivedPullbackTensorModelLeftNatIso_commShift f N hN
   have hR1 := derivedPullbackTensorModelRightFstNatIso_commShift f N hN
   have hR2 := derivedPullbackTensorModelRightSndNatIso_commShift f N hN
@@ -502,13 +515,13 @@ theorem derivedPullbackTensorFlipObjIso_commShift_model
   have hθ := @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ hL hRi
   refine @NatTrans.commShift_of_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ hθ ?_
   ext P
-  have eR' : derivedPullbackTensorModelRight f (exactTensorProduct X.toRingedSite) P.obj N P.2.1
-      hN.1 P.2.2 hN.2 =
+  have eR' : derivedPullbackTensorModelRight f (exactTensorProduct X) P.obj N P.property.1
+      hN.1 P.property.2 hN.2 =
       (derivedPullbackTensorModelRightFstNatIso f N hN ≪≫
         derivedPullbackTensorModelRightSndNatIso f N hN).app P :=
             Iso.ext (derivedPullbackTensorModelRight_ofExact_hom_eq_app f N hN P)
-  have e := derivedPullbackTensorIso_hom_app_model f (exactTensorProduct X.toRingedSite)
-      (exactTensorProduct Y.toRingedSite) P.obj N P.2.1 hN.1 P.2.2 hN.2
+  have e := derivedPullbackTensorIso_hom_app_model f (exactTensorProduct X)
+      (exactTensorProduct Y) P.obj N P.property.1 hN.1 P.property.2 hN.2
   dsimp only [derivedPullbackTensorModelIso, Iso.trans_hom, Iso.symm_hom] at e
   rwa [derivedPullbackTensorModelLeft_ofExact_hom_eq_app f N hN P, eR'] at e
 
@@ -517,13 +530,13 @@ the canonical derived tensor products: `Lf^*(K ⊗^L L) ≅ Lf^*K ⊗^L Lf^*L` w
 compatible with the shift in `K`. -/
 theorem derivedPullbackTensorFlipObjIso_commShift_ofExact
     (L : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
-    letI := (exactTensorProduct X.toRingedSite).commShift_left
-    letI := (exactTensorProduct Y.toRingedSite).commShift_left
+    letI := (exactTensorProduct X).commShift_left
+    letI := (exactTensorProduct Y).commShift_left
     NatTrans.CommShift (Functor.flipObjIsoOfUncurryIso
-      (derivedPullbackTensorIso f (exactTensorProduct X.toRingedSite)
-          (exactTensorProduct Y.toRingedSite)) L).hom ℤ := by
-  let := (exactTensorProduct X.toRingedSite).commShift_left
-  let := (exactTensorProduct Y.toRingedSite).commShift_left
+      (derivedPullbackTensorIso f (exactTensorProduct X)
+          (exactTensorProduct Y)) L).hom ℤ := by
+  let := (exactTensorProduct X).commShift_left
+  let := (exactTensorProduct Y).commShift_left
   obtain ⟨N, hN, ⟨e⟩⟩ := exists_flatKFlatComplexes_iso L
   have hq : ((flatKFlatComplexes Y).ι ⋙ DerivedCategory.Q).EssSurj := ⟨fun L' => by
     obtain ⟨N', hN', ⟨e'⟩⟩ := exists_flatKFlatComplexes_iso L'
@@ -531,29 +544,29 @@ theorem derivedPullbackTensorFlipObjIso_commShift_ofExact
   have hN' := NatTrans.commShift_of_whiskerLeft _ _
     (derivedPullbackTensorFlipObjIso_commShift_model f N hN)
   have h1 : NatTrans.CommShift (Functor.whiskerRight
-      ((exactTensorProduct Y.toRingedSite).tensor.flip.map e.inv) (derivedPullback f)) ℤ :=
+      ((exactTensorProduct Y).tensor.flip.map e.inv) (derivedPullback f)) ℤ :=
     @NatTrans.CommShift.whiskerRight _ _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ _
-      ((exactTensorProduct Y.toRingedSite).commShift₂.commShift_flip_map e.inv)
+      ((exactTensorProduct Y).commShift₂.commShift_flip_map e.inv)
   have h3 : NatTrans.CommShift (Functor.whiskerLeft (derivedPullback f)
-      ((exactTensorProduct X.toRingedSite).tensor.flip.map ((derivedPullback f).map e.hom))) ℤ :=
+      ((exactTensorProduct X).tensor.flip.map ((derivedPullback f).map e.hom))) ℤ :=
     @NatTrans.CommShift.whiskerLeft _ _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ _
-      ((exactTensorProduct X.toRingedSite).commShift₂.commShift_flip_map _)
+      ((exactTensorProduct X).commShift₂.commShift_flip_map _)
   have h23 := @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ hN' h3
   have h123 := @NatTrans.CommShift.comp _ _ _ _ _ _ _ _ _ ℤ _ _ _ _ _ _ h1 h23
   refine @NatTrans.commShift_of_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ h123 ?_
   ext K
-  have key : (derivedPullbackTensorIso f (exactTensorProduct X.toRingedSite)
-      (exactTensorProduct Y.toRingedSite)).hom.app (K, L) =
-      (Functor.uncurry.obj (exactTensorProduct Y.toRingedSite).tensor ⋙ derivedPullback f).map
+  have key : (derivedPullbackTensorIso f (exactTensorProduct X)
+      (exactTensorProduct Y)).hom.app (K, L) =
+      (Functor.uncurry.obj (exactTensorProduct Y).tensor ⋙ derivedPullback f).map
           ((𝟙 K, e.inv) : ((K, L) : _ × _) ⟶ (K, DerivedCategory.Q.obj N)) ≫
-        (derivedPullbackTensorIso f (exactTensorProduct X.toRingedSite)
-            (exactTensorProduct Y.toRingedSite)).hom.app (K, DerivedCategory.Q.obj N) ≫
+        (derivedPullbackTensorIso f (exactTensorProduct X)
+            (exactTensorProduct Y)).hom.app (K, DerivedCategory.Q.obj N) ≫
         ((derivedPullback f).prod (derivedPullback f) ⋙
-            Functor.uncurry.obj (exactTensorProduct X.toRingedSite).tensor).map
+            Functor.uncurry.obj (exactTensorProduct X).tensor).map
           ((𝟙 K, e.hom) : ((K, DerivedCategory.Q.obj N) : _ × _) ⟶ (K, L)) := by
     rw [← Category.assoc,
-        (derivedPullbackTensorIso f (exactTensorProduct X.toRingedSite)
-        (exactTensorProduct Y.toRingedSite)).hom.naturality, Category.assoc,
+        (derivedPullbackTensorIso f (exactTensorProduct X)
+        (exactTensorProduct Y)).hom.naturality, Category.assoc,
       ← Functor.map_comp]
     simp
   simp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
@@ -571,14 +584,14 @@ in `K`.  The canonical derived tensor product is opaque (`irreducible_def`); its
 `Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackTensorFlipObjIso_commShift_ofExact`. -/
 theorem derivedPullbackTensorFlipObjIso_commShift
     (L : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
-    letI := (canonicalDerivedTensorProduct X.toRingedSite).commShift_left
-    letI := (canonicalDerivedTensorProduct Y.toRingedSite).commShift_left
+    letI := (canonicalDerivedTensorProduct X).commShift_left
+    letI := (canonicalDerivedTensorProduct Y).commShift_left
     NatTrans.CommShift (Functor.flipObjIsoOfUncurryIso
-      (derivedPullbackTensorIso f (canonicalDerivedTensorProduct X.toRingedSite)
-        (canonicalDerivedTensorProduct Y.toRingedSite)) L).hom ℤ := by
-  have key : ∀ (TX : DerivedTensorProduct X.toRingedSite)
-      (TY : DerivedTensorProduct Y.toRingedSite),
-      exactTensorProduct X.toRingedSite = TX → exactTensorProduct Y.toRingedSite = TY →
+      (derivedPullbackTensorIso f (canonicalDerivedTensorProduct X)
+        (canonicalDerivedTensorProduct Y)) L).hom ℤ := by
+  have key : ∀ (TX : DerivedTensorProduct X)
+      (TY : DerivedTensorProduct Y),
+      exactTensorProduct X = TX → exactTensorProduct Y = TY →
       let := TX.commShift_left
       let := TY.commShift_left
       NatTrans.CommShift (Functor.flipObjIsoOfUncurryIso
@@ -593,9 +606,9 @@ theorem derivedPullbackTensorFlipObjIso_commShift
 Stacks 07A4. Instantiating it with the presentations at hand avoids comparing them inside the
 statement. -/
 theorem derivedPullbackTensorFlipObjIso_commShift_of_eq
-    (TX : DerivedTensorProduct X.toRingedSite) (TY : DerivedTensorProduct Y.toRingedSite)
-    (hX : TX = canonicalDerivedTensorProduct X.toRingedSite)
-    (hY : TY = canonicalDerivedTensorProduct Y.toRingedSite)
+    (TX : DerivedTensorProduct X) (TY : DerivedTensorProduct Y)
+    (hX : TX = canonicalDerivedTensorProduct X)
+    (hY : TY = canonicalDerivedTensorProduct Y)
     (e : Functor.uncurry.obj TY.tensor ⋙ derivedPullback f ≅
       (derivedPullback f).prod (derivedPullback f) ⋙ Functor.uncurry.obj TX.tensor)
     (he : e = derivedPullbackTensorIso f TX TY)

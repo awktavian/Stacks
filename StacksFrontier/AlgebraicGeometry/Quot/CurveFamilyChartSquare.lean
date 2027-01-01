@@ -34,8 +34,8 @@ universe u
 namespace AlgebraicGeometry.CurveFamily.Hom
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase} {F' F : CurveFamily B hZ} (a : F' ⟶ F)
-  {W : Space.SmallEtale B integerBase hZ F'.total.1}
-  {V : Space.SmallEtale B integerBase hZ F.total.1}
+  {W : Space.SmallEtale B integerBase hZ F'.total.obj}
+  {V : Space.SmallEtale B integerBase hZ F.total.obj}
   {g : W.obj.left ⟶ V.obj.left}
 
 /-- The cartesian square of a morphism of families, read on presheaves. -/
@@ -54,8 +54,8 @@ theorem chartToBase_comm (hg : yoneda.map g ≫ V.obj.hom = W.obj.hom ≫ a.tota
 
 /-- The morphism of the site `V ×_S S' ⟶ X'` exhibiting the base change of the chart `V` as an
 étale chart of `X'`. -/
-def chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.total.1) :
-    yoneda.obj (pullback (F.chartToBase V) a.baseMap) ⟶ F'.total.1 :=
+def chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.total.obj) :
+    yoneda.obj (pullback (F.chartToBase V) a.baseMap) ⟶ F'.total.obj :=
   (isPullback_presheaf a).lift (yoneda.map (pullback.fst _ _) ≫ V.obj.hom)
     (yoneda.map (pullback.snd _ _)) (by
       calc (yoneda.map (pullback.fst (F.chartToBase V) a.baseMap) ≫ V.obj.hom) ≫ F.toBaseHom
@@ -72,18 +72,18 @@ def chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.total.1) :
 
 /-- The base change `V ×_S S' ⟶ X'` of the chart `V`, followed by `X' ⟶ X`, is the projection
 `V ×_S S' ⟶ V` followed by the chart `V ⟶ X`. -/
-theorem chartBaseChangeHom_totalMap (V : Space.SmallEtale B integerBase hZ F.total.1) :
+theorem chartBaseChangeHom_totalMap (V : Space.SmallEtale B integerBase hZ F.total.obj) :
     a.chartBaseChangeHom V ≫ a.totalMap.hom = yoneda.map (pullback.fst _ _) ≫ V.obj.hom :=
   (isPullback_presheaf a).lift_fst _ _ _
 
 /-- The base change `V ×_S S' ⟶ X'` of the chart `V`, followed by `X' ⟶ S'`, is the projection
 `V ×_S S' ⟶ S'`. -/
-theorem chartBaseChangeHom_toBase (V : Space.SmallEtale B integerBase hZ F.total.1) :
+theorem chartBaseChangeHom_toBase (V : Space.SmallEtale B integerBase hZ F.total.obj) :
     a.chartBaseChangeHom V ≫ F'.toBaseHom = yoneda.map (pullback.snd _ _) :=
   (isPullback_presheaf a).lift_snd _ _ _
 
 /-- `V ×_S S' = V ×_X X'`. -/
-theorem isPullback_chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.total.1) :
+theorem isPullback_chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.total.obj) :
     IsPullback (a.chartBaseChangeHom V) (yoneda.map (pullback.fst (F.chartToBase V) a.baseMap))
       a.totalMap.hom V.obj.hom := by
   have hP := ((IsPullback.of_hasPullback (F.chartToBase V) a.baseMap).map yoneda).flip
@@ -96,7 +96,7 @@ theorem isPullback_chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.t
   exact IsPullback.of_right hout (a.chartBaseChangeHom_totalMap V) (isPullback_presheaf a).flip
 
 /-- The base change of an étale chart of `X` is an étale chart of `X'`. -/
-theorem isEtale_chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.total.1) :
+theorem isEtale_chartBaseChangeHom (V : Space.SmallEtale B integerBase hZ F.total.obj) :
     (MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B integerBase hZ)).presheaf (a.chartBaseChangeHom V) :=
   Space.presheaf_of_isPullback B integerBase hZ (a.isPullback_chartBaseChangeHom V).flip

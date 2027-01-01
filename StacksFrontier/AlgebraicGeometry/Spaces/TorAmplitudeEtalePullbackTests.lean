@@ -67,6 +67,11 @@ with a retract that is not a biproduct projection, which is exactly what Stacks 
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -79,15 +84,15 @@ open Stacks.SheafOfModules (DerivedTensorProduct)
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {X Y : AlgebraicSpaces B S hS}
-  [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+  [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (smallEtaleRingedSite B S hS X.1 X.2).O).Additive]
+    (smallEtaleRingedSite B S hS X.obj X.property).O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-    (smallEtaleRingedSite B S hS X.1 X.2).O).obj M).Additive]
-  [∀ (K L : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ),
+    (smallEtaleRingedSite B S hS X.obj X.property).O).obj M).Additive]
+  [∀ (K L : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (smallEtaleRingedSite B S hS X.obj X.property).O)
       (ComplexShape.up ℤ)]
 
 /-- **Tor amplitude along a separated étale morphism is detected by the pulled-back test
@@ -101,18 +106,18 @@ Stacks 03LU being a split epimorphism by Stacks 0HAP, and
 of the test modules enters, Stacks 0HAP being available here without either. -/
 theorem hasTorAmplitude_of_forall_modulePullback (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (T : DerivedTensorProduct.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.1 X.2))
-    (E : RingedSite.DerivedModules.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.1 X.2))
+    (T : DerivedTensorProduct.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.obj X.property))
+    (E : RingedSite.DerivedModules.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.obj X.property))
     (a b : ℤ)
-    (hE : ∀ (N : Modules.{u, u} B S hS Y.1 Y.2) (i : ℤ), i ∉ Set.Icc a b →
-      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+    (hE : ∀ (N : Modules.{u, u} B S hS Y.obj Y.property) (i : ℤ), i ∉ Set.Icc a b →
+      IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
         ((T.tensor.obj E).obj
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
             ((modulePullback B S hS f).obj N))))) :
     DerivedTensorProduct.HasTorAmplitude T E a b := fun M i hi =>
   Stacks.Cohomology.TorAmplitude.isZero_obj_of_retract
-    (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0 ⋙ T.tensor.obj E ⋙
-      DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i)
+    (DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0 ⋙ T.tensor.obj E ⋙
+      DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i)
     (counitSplitEpiOfSeparatedEtale B S hS f het hsep M).section_
     ((modulePullbackAdjunction B S hS f).counit.app M)
     (counitSplitEpiOfSeparatedEtale B S hS f het hsep M).id
@@ -128,14 +133,14 @@ of the form `f^*𝒩`; the converse is
 `AlgebraicGeometry.Space.hasTorAmplitude_of_forall_modulePullback`. -/
 theorem hasTorAmplitude_iff_forall_modulePullback (f : X ⟶ Y) (het : IsEtale B S hS f.hom)
     (hsep : IsSeparated B S hS f.hom)
-    (T : DerivedTensorProduct.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.1 X.2))
-    (E : RingedSite.DerivedModules.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.1 X.2))
+    (T : DerivedTensorProduct.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.obj X.property))
+    (E : RingedSite.DerivedModules.{u + 1, u, u, d} (smallEtaleRingedSite B S hS X.obj X.property))
     (a b : ℤ) :
     DerivedTensorProduct.HasTorAmplitude T E a b ↔
-      ∀ (N : Modules.{u, u} B S hS Y.1 Y.2) (i : ℤ), i ∉ Set.Icc a b →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) i).obj
+      ∀ (N : Modules.{u, u} B S hS Y.obj Y.property) (i : ℤ), i ∉ Set.Icc a b →
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) i).obj
           ((T.tensor.obj E).obj
-            ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
+            ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
               ((modulePullback B S hS f).obj N)))) :=
   ⟨fun hE N i hi => hE ((modulePullback B S hS f).obj N) i hi,
     hasTorAmplitude_of_forall_modulePullback B S hS f het hsep T E a b⟩

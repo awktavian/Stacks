@@ -132,7 +132,7 @@ public abbrev TwoFibreLiftSnd (M : SiteModule A B) :=
 /-- The base of a lift of `w` is `Spec A[M]`. -/
 public theorem twoFibreLift_base (M : SiteModule A B)
     (d : TwoFibreLift A B S hS toS hA w hw M) :
-    (d.1.right).base = squareZeroOver A B S hS toS M :=
+    (d.val.right).base = squareZeroOver A B S hS toS M :=
   underFiber_right_obj (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) hw
     (squareZeroArrow A B S hS toS hA M) d
 
@@ -140,14 +140,14 @@ include hP hQ in
 /-- The comparison isomorphism of a lift of `w` is vertical over `Spec A[M]`. -/
 public theorem twoFibreLiftIso_isHomLift (M : SiteModule A B)
     (d : TwoFibreLift A B S hS toS hA w hw M) :
-    p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) (d.1.right).iso.hom := by
-  have := (d.1.right).vertical
-  refine IsHomLift.of_fac' p𝒴 (𝟙 _) (d.1.right).iso.hom ?_ ?_ ?_
-  · exact (Functor.congr_obj hP (d.1.right).x).trans
-      ((d.1.right).hx.trans (twoFibreLift_base A B S hS toS hA w hw M d))
-  · exact (Functor.congr_obj hQ (d.1.right).y).trans
-      ((d.1.right).hy.trans (twoFibreLift_base A B S hS toS hA w hw M d))
-  · rw [IsHomLift.fac' p𝒴 (𝟙 (d.1.right).base) (d.1.right).iso.hom]
+    p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) (d.val.right).iso.hom := by
+  have := (d.val.right).vertical
+  refine IsHomLift.of_fac' p𝒴 (𝟙 _) (d.val.right).iso.hom ?_ ?_ ?_
+  · exact (Functor.congr_obj hP (d.val.right).x).trans
+      ((d.val.right).hx.trans (twoFibreLift_base A B S hS toS hA w hw M d))
+  · exact (Functor.congr_obj hQ (d.val.right).y).trans
+      ((d.val.right).hy.trans (twoFibreLift_base A B S hS toS hA w hw M d))
+  · rw [IsHomLift.fac' p𝒴 (𝟙 (d.val.right).base) (d.val.right).iso.hom]
     simp
 
 /-! ### Gluing a lift of `w` -/
@@ -156,12 +156,12 @@ public theorem twoFibreLiftIso_isHomLift (M : SiteModule A B)
 isomorphism**, as an object of the `2`-fibre product. -/
 public def twoFibreLiftGlueObject (M : SiteModule A B)
     (s : TwoFibreLiftFst A B S hS toS hA w hw M) (t : TwoFibreLiftSnd A B S hS toS hA w hw M)
-    (ψ : P.obj (s.1.right) ≅ Q.obj (t.1.right))
+    (ψ : P.obj (s.val.right) ≅ Q.obj (t.val.right))
     (hψ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom) :
     TwoFibreProductOver p𝒳 p𝒵 p𝒴 P Q where
   base := squareZeroOver A B S hS toS M
-  x := s.1.right
-  y := t.1.right
+  x := s.val.right
+  y := t.val.right
   hx := underFiber_right_obj p𝒳 (twoFibreFstOver A B S hS toS hA w hw)
     (squareZeroArrow A B S hS toS hA M) s
   hy := underFiber_right_obj p𝒵 (twoFibreSndOver A B S hS toS hA w hw)
@@ -173,23 +173,23 @@ public def twoFibreLiftGlueObject (M : SiteModule A B)
 glued from. -/
 public def twoFibreLiftGlueArrow (M : SiteModule A B)
     (s : TwoFibreLiftFst A B S hS toS hA w hw M) (t : TwoFibreLiftSnd A B S hS toS hA w hw M)
-    (ψ : P.obj (s.1.right) ≅ Q.obj (t.1.right))
+    (ψ : P.obj (s.val.right) ≅ Q.obj (t.val.right))
     (hψ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom)
-    (hsq : P.map s.1.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.1.hom) :
+    (hsq : P.map s.val.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.val.hom) :
     w ⟶ twoFibreLiftGlueObject A B S hS toS hA w hw M s t ψ hψ where
   hbase := eqToHom (twoFibreBaseEq A B S hS toS hA w hw) ≫
     squareZeroArrow A B S hS toS hA M
-  a := s.1.hom
-  b := t.1.hom
+  a := s.val.hom
+  b := t.val.hom
   ha := by
     change p𝒳.IsHomLift (eqToHom (twoFibreBaseEq A B S hS toS hA w hw) ≫
-      squareZeroArrow A B S hS toS hA M) s.1.hom
+      squareZeroArrow A B S hS toS hA M) s.val.hom
     rw [IsHomLift.lift_eqToHom_comp_iff]
     exact underFiber_isHomLift p𝒳 (twoFibreFstOver A B S hS toS hA w hw)
       (squareZeroArrow A B S hS toS hA M) s
   hb := by
     change p𝒵.IsHomLift (eqToHom (twoFibreBaseEq A B S hS toS hA w hw) ≫
-      squareZeroArrow A B S hS toS hA M) t.1.hom
+      squareZeroArrow A B S hS toS hA M) t.val.hom
     rw [IsHomLift.lift_eqToHom_comp_iff]
     exact underFiber_isHomLift p𝒵 (twoFibreSndOver A B S hS toS hA w hw)
       (squareZeroArrow A B S hS toS hA M) t
@@ -199,9 +199,9 @@ include hw in
 /-- The structure arrow of a glued lift lies over the square-zero immersion. -/
 public theorem twoFibreLiftGlueArrow_isHomLift (M : SiteModule A B)
     (s : TwoFibreLiftFst A B S hS toS hA w hw M) (t : TwoFibreLiftSnd A B S hS toS hA w hw M)
-    (ψ : P.obj (s.1.right) ≅ Q.obj (t.1.right))
+    (ψ : P.obj (s.val.right) ≅ Q.obj (t.val.right))
     (hψ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom)
-    (hsq : P.map s.1.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.1.hom) :
+    (hsq : P.map s.val.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.val.hom) :
     (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q).IsHomLift
       (squareZeroArrow A B S hS toS hA M)
       (twoFibreLiftGlueArrow A B S hS toS hA w hw M s t ψ hψ hsq) := by
@@ -214,9 +214,9 @@ public theorem twoFibreLiftGlueArrow_isHomLift (M : SiteModule A B)
 isomorphism.** -/
 public def twoFibreLiftGlue (M : SiteModule A B)
     (s : TwoFibreLiftFst A B S hS toS hA w hw M) (t : TwoFibreLiftSnd A B S hS toS hA w hw M)
-    (ψ : P.obj (s.1.right) ≅ Q.obj (t.1.right))
+    (ψ : P.obj (s.val.right) ≅ Q.obj (t.val.right))
     (hψ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom)
-    (hsq : P.map s.1.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.1.hom) :
+    (hsq : P.map s.val.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.val.hom) :
     TwoFibreLift A B S hS toS hA w hw M :=
   ⟨Under.mk (twoFibreLiftGlueArrow A B S hS toS hA w hw M s t ψ hψ hsq),
     underPost_mem_fiber_of_isHomLift (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) hw
@@ -227,9 +227,9 @@ public def twoFibreLiftGlue (M : SiteModule A B)
 @[simp]
 public theorem twoFibreLiftGlue_fst (M : SiteModule A B)
     (s : TwoFibreLiftFst A B S hS toS hA w hw M) (t : TwoFibreLiftSnd A B S hS toS hA w hw M)
-    (ψ : P.obj (s.1.right) ≅ Q.obj (t.1.right))
+    (ψ : P.obj (s.val.right) ≅ Q.obj (t.val.right))
     (hψ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom)
-    (hsq : P.map s.1.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.1.hom) :
+    (hsq : P.map s.val.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.val.hom) :
     (squareZeroLiftPost A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒳
         (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.fst_comp_eq w hw M).obj
       (twoFibreLiftGlue A B S hS toS hA w hw M s t ψ hψ hsq) = s := rfl
@@ -238,9 +238,9 @@ public theorem twoFibreLiftGlue_fst (M : SiteModule A B)
 @[simp]
 public theorem twoFibreLiftGlue_snd (M : SiteModule A B)
     (s : TwoFibreLiftFst A B S hS toS hA w hw M) (t : TwoFibreLiftSnd A B S hS toS hA w hw M)
-    (ψ : P.obj (s.1.right) ≅ Q.obj (t.1.right))
+    (ψ : P.obj (s.val.right) ≅ Q.obj (t.val.right))
     (hψ : p𝒴.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) ψ.hom)
-    (hsq : P.map s.1.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.1.hom) :
+    (hsq : P.map s.val.hom ≫ ψ.hom = w.iso.hom ≫ Q.map t.val.hom) :
     (squareZeroLiftPost A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒵
         (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.snd_comp_eq w hw M).obj
       (twoFibreLiftGlue A B S hS toS hA w hw M s t ψ hψ hsq) = t := rfl
@@ -251,11 +251,11 @@ public theorem twoFibreLiftGlue_snd (M : SiteModule A B)
 morphisms.** -/
 public def twoFibreLiftHomArrow (M : SiteModule A B)
     (d d' : TwoFibreLift A B S hS toS hA w hw M)
-    (α : (d.1.right).x ⟶ (d'.1.right).x) (β : (d.1.right).y ⟶ (d'.1.right).y)
+    (α : (d.val.right).x ⟶ (d'.val.right).x) (β : (d.val.right).y ⟶ (d'.val.right).y)
     (hα : p𝒳.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α)
     (hβ : p𝒵.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) β)
-    (hsq : P.map α ≫ (d'.1.right).iso.hom = (d.1.right).iso.hom ≫ Q.map β) :
-    d.1.right ⟶ d'.1.right where
+    (hsq : P.map α ≫ (d'.val.right).iso.hom = (d.val.right).iso.hom ≫ Q.map β) :
+    d.val.right ⟶ d'.val.right where
   hbase := eqToHom (twoFibreLift_base A B S hS toS hA w hw M d) ≫
     𝟙 (squareZeroOver A B S hS toS M) ≫
       eqToHom (twoFibreLift_base A B S hS toS hA w hw M d').symm
@@ -273,10 +273,10 @@ include hw in
 /-- The glued morphism of `2`-fibre products is vertical. -/
 public theorem twoFibreLiftHomArrow_isHomLift (M : SiteModule A B)
     (d d' : TwoFibreLift A B S hS toS hA w hw M)
-    (α : (d.1.right).x ⟶ (d'.1.right).x) (β : (d.1.right).y ⟶ (d'.1.right).y)
+    (α : (d.val.right).x ⟶ (d'.val.right).x) (β : (d.val.right).y ⟶ (d'.val.right).y)
     (hα : p𝒳.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α)
     (hβ : p𝒵.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) β)
-    (hsq : P.map α ≫ (d'.1.right).iso.hom = (d.1.right).iso.hom ≫ Q.map β) :
+    (hsq : P.map α ≫ (d'.val.right).iso.hom = (d.val.right).iso.hom ≫ Q.map β) :
     (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q).IsHomLift
       (𝟙 (squareZeroOver A B S hS toS M))
       (twoFibreLiftHomArrow A B S hS toS hA w hw M d d' α β hα hβ hsq) :=
@@ -287,11 +287,12 @@ public theorem twoFibreLiftHomArrow_isHomLift (M : SiteModule A B)
 /-- **The morphism of lifts of `w` built from a compatible pair of morphisms of lifts.** -/
 public def twoFibreLiftHom (M : SiteModule A B)
     (d d' : TwoFibreLift A B S hS toS hA w hw M)
-    (α : (d.1.right).x ⟶ (d'.1.right).x) (β : (d.1.right).y ⟶ (d'.1.right).y)
+    (α : (d.val.right).x ⟶ (d'.val.right).x) (β : (d.val.right).y ⟶ (d'.val.right).y)
     (hα : p𝒳.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α)
     (hβ : p𝒵.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) β)
-    (hsq : P.map α ≫ (d'.1.right).iso.hom = (d.1.right).iso.hom ≫ Q.map β)
-    (hda : (d.1.hom).a ≫ α = (d'.1.hom).a) (hdb : (d.1.hom).b ≫ β = (d'.1.hom).b) : d ⟶ d' :=
+    (hsq : P.map α ≫ (d'.val.right).iso.hom = (d.val.right).iso.hom ≫ Q.map β)
+    (hda : (d.val.hom).a ≫ α = (d'.val.hom).a) (hdb : (d.val.hom).b ≫ β =
+        (d'.val.hom).b) : d ⟶ d' :=
   underFiberHomMk (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) hw
     (squareZeroArrow A B S hS toS hA M)
     (twoFibreLiftHomArrow A B S hS toS hA w hw M d d' α β hα hβ hsq)
@@ -302,30 +303,30 @@ public def twoFibreLiftHom (M : SiteModule A B)
 @[simp]
 public theorem twoFibreLiftHom_fst (M : SiteModule A B)
     (d d' : TwoFibreLift A B S hS toS hA w hw M)
-    (α : (d.1.right).x ⟶ (d'.1.right).x) (β : (d.1.right).y ⟶ (d'.1.right).y)
+    (α : (d.val.right).x ⟶ (d'.val.right).x) (β : (d.val.right).y ⟶ (d'.val.right).y)
     (hα : p𝒳.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α)
     (hβ : p𝒵.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) β)
-    (hsq : P.map α ≫ (d'.1.right).iso.hom = (d.1.right).iso.hom ≫ Q.map β)
-    (hda : (d.1.hom).a ≫ α = (d'.1.hom).a) (hdb : (d.1.hom).b ≫ β = (d'.1.hom).b) :
+    (hsq : P.map α ≫ (d'.val.right).iso.hom = (d.val.right).iso.hom ≫ Q.map β)
+    (hda : (d.val.hom).a ≫ α = (d'.val.hom).a) (hdb : (d.val.hom).b ≫ β = (d'.val.hom).b) :
     ((squareZeroLiftPost A B S hS toS hA
         (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒳
         (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.fst_comp_eq w hw M).map
-      (twoFibreLiftHom A B S hS toS hA w hw M d d' α β hα hβ hsq hda hdb)).1.right =
+      (twoFibreLiftHom A B S hS toS hA w hw M d d' α β hα hβ hsq hda hdb)).val.right =
     α := rfl
 
 /-- The second projection of a glued morphism of lifts of `w` is `β`. -/
 @[simp]
 public theorem twoFibreLiftHom_snd (M : SiteModule A B)
     (d d' : TwoFibreLift A B S hS toS hA w hw M)
-    (α : (d.1.right).x ⟶ (d'.1.right).x) (β : (d.1.right).y ⟶ (d'.1.right).y)
+    (α : (d.val.right).x ⟶ (d'.val.right).x) (β : (d.val.right).y ⟶ (d'.val.right).y)
     (hα : p𝒳.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) α)
     (hβ : p𝒵.IsHomLift (𝟙 (squareZeroOver A B S hS toS M)) β)
-    (hsq : P.map α ≫ (d'.1.right).iso.hom = (d.1.right).iso.hom ≫ Q.map β)
-    (hda : (d.1.hom).a ≫ α = (d'.1.hom).a) (hdb : (d.1.hom).b ≫ β = (d'.1.hom).b) :
+    (hsq : P.map α ≫ (d'.val.right).iso.hom = (d.val.right).iso.hom ≫ Q.map β)
+    (hda : (d.val.hom).a ≫ α = (d'.val.hom).a) (hdb : (d.val.hom).b ≫ β = (d'.val.hom).b) :
     ((squareZeroLiftPost A B S hS toS hA
         (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒵
         (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.snd_comp_eq w hw M).map
-      (twoFibreLiftHom A B S hS toS hA w hw M d d' α β hα hβ hsq hda hdb)).1.right =
+      (twoFibreLiftHom A B S hS toS hA w hw M d d' α β hα hβ hsq hda hdb)).val.right =
     β := rfl
 
 /-! ### The chosen trivial deformation of `w` -/
@@ -344,8 +345,8 @@ public abbrev twoFibreRetractW (M : SiteModule A B) :=
 /-- The comparison arrow between the chosen trivial deformation of `x` and the `𝒳`-component
 of the chosen trivial deformation of `w`. -/
 public abbrev twoFibreCompFst (M : SiteModule A B) :
-    (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right ⟶
-      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).x :=
+    (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right ⟶
+      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).x :=
   trivialComparison A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒳
     (TwoFibreProductOver.fst p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.fst_comp_eq w hw
     (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M
@@ -353,8 +354,8 @@ public abbrev twoFibreCompFst (M : SiteModule A B) :
 /-- The comparison arrow between the chosen trivial deformation of `z` and the `𝒵`-component
 of the chosen trivial deformation of `w`. -/
 public abbrev twoFibreCompSnd (M : SiteModule A B) :
-    (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right ⟶
-      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).y :=
+    (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right ⟶
+      ((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).y :=
   trivialComparison A B S hS toS hA (TwoFibreProductOver.structureFunctor p𝒳 p𝒵 p𝒴 P Q) p𝒵
     (TwoFibreProductOver.snd p𝒳 p𝒵 p𝒴 P Q) TwoFibreProductOver.snd_comp_eq w hw
     (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒵 M
@@ -362,24 +363,24 @@ public abbrev twoFibreCompSnd (M : SiteModule A B) :
 /-- The comparison arrow between the trivial deformation of `y = P x` and the image under `P`
 of the trivial deformation of `x`. -/
 public abbrev twoFibreCompP (M : SiteModule A B) :
-    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶
-      P.obj ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).1.right) :=
+    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶
+      P.obj ((twoFibreTrivFst A B S hS toS hA h𝒳 w hw M).val.right) :=
   trivialComparison A B S hS toS hA p𝒳 p𝒴 P hP w.x
     (twoFibreFstOver A B S hS toS hA w hw) h𝒳 h𝒴 M
 
 /-- The comparison arrow between the trivial deformation of `Q z` and the image under `Q` of
 the trivial deformation of `z`. -/
 public abbrev twoFibreCompQ (M : SiteModule A B) :
-    (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right ⟶
-      Q.obj ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).1.right) :=
+    (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right ⟶
+      Q.obj ((twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M).val.right) :=
   trivialComparison A B S hS toS hA p𝒵 p𝒴 Q hQ w.y
     (twoFibreSndOver A B S hS toS hA w hw) h𝒵 h𝒴 M
 
 /-- The comparison arrow between the trivial deformations of `y = P x` and of `Q z`, across
 the comparison isomorphism of `w`. -/
 public abbrev twoFibreCompTr (M : SiteModule A B) :
-    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶
-      (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right :=
+    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶
+      (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right :=
   trivialTransportComparison A B S hS toS hA p𝒴 (P.obj w.x) (Q.obj w.y)
     (twoFibreFstImageOver A B S hS toS hA hP w hw)
     (twoFibreSndImageOver A B S hS toS hA hQ w hw) w.iso
@@ -387,20 +388,20 @@ public abbrev twoFibreCompTr (M : SiteModule A B) :
 
 /-- The retraction of the trivial deformation of `y = P x`. -/
 public abbrev twoFibreRetImg (M : SiteModule A B) :
-    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).1.right ⟶ P.obj w.x :=
+    (twoFibreTrivFstImage A B S hS toS hA hP h𝒴 w hw M).val.right ⟶ P.obj w.x :=
   trivialRetract A B S hS toS hA p𝒴 (P.obj w.x)
     (twoFibreFstImageOver A B S hS toS hA hP w hw) h𝒴 M
 
 /-- The retraction of the trivial deformation of `Q z`. -/
 public abbrev twoFibreRetQz (M : SiteModule A B) :
-    (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).1.right ⟶ Q.obj w.y :=
+    (twoFibreTrivSndImage A B S hS toS hA hQ h𝒴 w hw M).val.right ⟶ Q.obj w.y :=
   trivialRetract A B S hS toS hA p𝒴 (Q.obj w.y)
     (twoFibreSndImageOver A B S hS toS hA hQ w hw) h𝒴 M
 
 /-- The `𝒵`-component of the retraction of the chosen trivial deformation of `w`, read in `𝒴`
 and composed with the inverse of the comparison isomorphism of `w`. -/
 public abbrev twoFibreRetractImage (M : SiteModule A B) :
-    Q.obj (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).y) ⟶ P.obj w.x :=
+    Q.obj (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).y) ⟶ P.obj w.x :=
   Q.map (twoFibreRetractW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).b ≫ w.iso.inv
 
 /-- `Deformation.Artin.twoFibreRetractImage` lies over the retraction `Spec A[M] ⟶ Spec A`. -/
@@ -417,7 +418,7 @@ public theorem twoFibreRetractImage_isHomLift (M : SiteModule A B) :
       (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)) hw
     (twoFibreRetractW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) hρ
   have h1 := lift_map_isHomLift p𝒵 p𝒴 Q hQ (squareZeroRetraction A B S hS toS hA M)
-    (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).hy.trans
+    (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).hy.trans
       (twoFibreLift_base A B S hS toS hA w hw M
         (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)))
     (twoFibreSndOver A B S hS toS hA w hw) _ hρb
@@ -438,7 +439,7 @@ the trivial deformation of `y`. -/
 public theorem twoFibreTrivComparison_fst_fac (M : SiteModule A B) :
     (twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M ≫
           P.map (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ≫
-            (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom) ≫
+            (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom) ≫
         twoFibreRetractImage A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M =
       twoFibreRetImg A B S hS toS hA hP h𝒴 w hw M := by
   have hρw := (twoFibreRetractW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).w
@@ -495,7 +496,7 @@ public theorem twoFibreTrivComparison_snd_fac (M : SiteModule A B) :
 private theorem map_isHomLift_of_underFiber {C X Y : Type*} [Category C] [Category X]
     [Category Y] (p : X ⥤ C) (q : Y ⥤ C) (F : X ⥤ Y) (hF : F ⋙ q = p) {U V : C} {x v : X}
     (hx : p.obj x = U) (a : U ⟶ V) (t : (Under.post p).Fiber (Under.mk (eqToHom hx ≫ a)))
-    (hv : p.obj v = V) (c : t.1.right ⟶ v) (hc : p.IsHomLift (𝟙 V) c) :
+    (hv : p.obj v = V) (c : t.val.right ⟶ v) (hc : p.IsHomLift (𝟙 V) c) :
     q.IsHomLift (𝟙 V) (F.map c) :=
   lift_map_isHomLift p q F hF _ (underFiber_right_obj p hx a t) hv c hc
 
@@ -505,7 +506,7 @@ composite of the latter two. -/
 public theorem twoFibreTrivComparison_eq (M : SiteModule A B) :
     twoFibreCompP A B S hS toS hA hP h𝒳 h𝒴 w hw M ≫
         P.map (twoFibreCompFst A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) ≫
-          (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).iso).hom =
+          (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).iso).hom =
       twoFibreCompTr A B S hS toS hA hP hQ h𝒴 w hw M ≫
         twoFibreCompQ A B S hS toS hA hQ h𝒵 h𝒴 w hw M ≫
           Q.map (twoFibreCompSnd A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M) := by
@@ -521,7 +522,7 @@ public theorem twoFibreTrivComparison_eq (M : SiteModule A B) :
     (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M)
   have hPc := map_isHomLift_of_underFiber p𝒳 p𝒴 P hP (twoFibreFstOver A B S hS toS hA w hw)
     (squareZeroArrow A B S hS toS hA M) (twoFibreTrivFst A B S hS toS hA h𝒳 w hw M)
-    (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).hx.trans
+    (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).hx.trans
       (twoFibreLift_base A B S hS toS hA w hw M
         (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M))) _
     (trivialComparison_isHomLift A B S hS toS hA
@@ -530,7 +531,7 @@ public theorem twoFibreTrivComparison_eq (M : SiteModule A B) :
       (TwoFibreProductOver.isFiberedInGroupoids p𝒳 p𝒵 p𝒴 P Q h𝒳 h𝒵 h𝒴 hP hQ) h𝒳 M)
   have hQc := map_isHomLift_of_underFiber p𝒵 p𝒴 Q hQ (twoFibreSndOver A B S hS toS hA w hw)
     (squareZeroArrow A B S hS toS hA M) (twoFibreTrivSnd A B S hS toS hA h𝒵 w hw M)
-    (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).1.right).hy.trans
+    (((twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M).val.right).hy.trans
       (twoFibreLift_base A B S hS toS hA w hw M
         (twoFibreTrivW A B S hS toS hA hP hQ h𝒳 h𝒵 h𝒴 w hw M))) _
     (trivialComparison_isHomLift A B S hS toS hA

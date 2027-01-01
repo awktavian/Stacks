@@ -266,11 +266,11 @@ public theorem isIso_globalSectionsToLimit_unitCoherentModule
     cases m with
     | zero =>
       exact ((ComplementTower.sectionsToLimit B b g (ModuleCat.of B B)
-            (complementUnitSections B b x)).2 0).symm.trans
+            (complementUnitSections B b x)).property 0).symm.trans
         ((congrArg (ComplementTower.sectionsTransition B b g (ModuleCat.of B B) 0)
             (key 0)).trans
           ((ComplementTower.sectionsToLimit B b g (ModuleCat.of B B)
-            (complementUnitSections B b y)).2 0))
+            (complementUnitSections B b y)).property 0))
     | succ k => exact key k
   · intro z
     have hmem : (fun m => Nat.casesOn (motive := fun k =>
@@ -312,7 +312,7 @@ public theorem isIso_globalSectionsToLimit_unitCoherentModule
           ((complementTermSections_completionProjection B b g j.unop x).trans
             ((congrArg (ComplementTower.sectionQuotientMap B b g (ModuleCat.of B B)
                 (j.unop + 1)) hx).trans
-              (congrArg (fun t => t.1 (j.unop + 1)) hw))))⟩
+              (congrArg (fun t => t.val (j.unop + 1)) hw))))⟩
 
 /-- **The chain (1) ⇒ (4) of [Stacks, Tag 0EKP], with condition (1) in the shape the proof of
 Stacks 0EKS quotes it.** For every Noetherian ring `B`, every ideal `𝔟 ⊆ B` and every `g ∈ B`:

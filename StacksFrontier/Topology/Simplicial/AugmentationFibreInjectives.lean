@@ -91,8 +91,13 @@ instance isCofilteredOrEmpty_structuredArrow_fibreImage (U : SimplicialOpen X) :
       { cone_objs := fun A _ => absurd (le_fibreOpens_of_hom X Y a V A.hom) hU
         cone_maps := fun A _ _ _ => absurd (le_fibreOpens_of_hom X Y a V A.hom) hU }
 
-/-- Sheaves of abelian groups on the total site of a simplicial space admit sheafification. -/
-instance hasSheafify_simplicialOpen_ab (Z : SimplicialObject TopCat.{u}) :
+/-- Sheaves of abelian groups on the total site of a simplicial space admit sheafification.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem hasSheafify_simplicialOpen_ab (Z : SimplicialObject TopCat.{u}) :
     HasSheafify (SimplicialOpen.grothendieckTopology Z) Ab.{u} :=
   Stacks.CategoryTheory.Hypercovering.hasSheafify_addCommGrpCat.{u} _
 

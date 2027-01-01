@@ -251,17 +251,17 @@ kernel-cokernel analogue of `Stacks.Algebraization.isPowerAnnihilated_of_restric
 differs in that each affine open already supplies an exponent uniform in the level. -/
 public theorem isKernelCokernelAnnihilatedByPower_of_affineOpens {X : Scheme.{u}}
     [CompactSpace X] (K : X.IdealSheafData) {F G : ℕᵒᵖ ⥤ X.Modules} (α : F ⟶ G)
-    (h : ∀ V : X.affineOpens, IsKernelCokernelAnnihilatedByPower (K.comap V.1.ι)
-      (Functor.whiskerRight α (Scheme.Modules.restrictFunctor V.1.ι))) :
+    (h : ∀ V : X.affineOpens, IsKernelCokernelAnnihilatedByPower (K.comap V.val.ι)
+      (Functor.whiskerRight α (Scheme.Modules.restrictFunctor V.val.ι))) :
     IsKernelCokernelAnnihilatedByPower K α := by
-  have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun A : X.affineOpens => A.1) := by
-    have heq : Set.range (fun A : X.affineOpens => A.1) = X.affineOpens := by
+  have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun A : X.affineOpens => A.val) := by
+    have heq : Set.range (fun A : X.affineOpens => A.val) = X.affineOpens := by
       ext W
       exact ⟨fun ⟨A, hA⟩ => hA ▸ A.property, fun hW => ⟨⟨W, hW⟩, rfl⟩⟩
     rw [heq]
     exact X.isBasis_affineOpens
   obtain ⟨κ, hκ, a, heq⟩ := hbasis.exists_iSup_eq_of_isCompact (⊤ : X.Opens) isCompact_univ
-  exact isKernelCokernelAnnihilatedByPower_of_restrictCover K α (fun k : κ => (a k).1)
+  exact isKernelCokernelAnnihilatedByPower_of_restrictCover K α (fun k : κ => (a k).val)
     (IsOpenCover.mk heq.symm) fun k => h (a k)
 
 end Stacks.Algebraization
@@ -335,29 +335,29 @@ its second paragraph constructs by flat base change along `B ⟶ B ^∧`. The bi
 given them, both halves of the conclusion hold globally, and no cover need be chosen or cut down
 by hand. -/
 public theorem exists_isDirectImageCharacterized_isKernelCokernel_of_affineOpenCover
-    (ψ : ∀ V : X.affineOpens, G.obj ⋙ Scheme.Modules.restrictFunctor V.1.ι ⟶
+    (ψ : ∀ V : X.affineOpens, G.obj ⋙ Scheme.Modules.restrictFunctor V.val.ι ⟶
       ((completionFunctor X J).obj (properPushforwardCoherent π 𝓕)).obj ⋙
-        Scheme.Modules.restrictFunctor V.1.ι)
-    (hψ : ∀ (V W : X.affineOpens) (n : ℕᵒᵖ) (O : X.Opens) (hOV : O ≤ V.1) (hOW : O ≤ W.1),
-      localAppOpen V.1 ((ψ V).app n) hOV = localAppOpen W.1 ((ψ W).app n) hOW)
+        Scheme.Modules.restrictFunctor V.val.ι)
+    (hψ : ∀ (V W : X.affineOpens) (n : ℕᵒᵖ) (O : X.Opens) (hOV : O ≤ V.val) (hOW : O ≤ W.val),
+      localAppOpen V.val ((ψ V).app n) hOV = localAppOpen W.val ((ψ W).app n) hOW)
     (hchar : ∀ (V : X.affineOpens) (n : ℕ), (ψ V).app (op n) ≫
-          (Scheme.Modules.restrictFunctor V.1.ι).map
+          (Scheme.Modules.restrictFunctor V.val.ι).map
             (eqToHom (completionFunctor_obj X J (properPushforwardCoherent π 𝓕) n) ≫
               directImageQuotientComparison π J (n + 1) 𝓕.obj) =
-        (Scheme.Modules.restrictFunctor V.1.ι).map
+        (Scheme.Modules.restrictFunctor V.val.ι).map
           ((directImageComparison π J G 𝓕 β).app (op n) ≫
             eqToHom (pushforward_completion_obj π J 𝓕 n)))
     (hann : ∀ V : X.affineOpens,
-      IsKernelCokernelAnnihilatedByPower (K.comap V.1.ι) (ψ V)) :
+      IsKernelCokernelAnnihilatedByPower (K.comap V.val.ι) (ψ V)) :
     ∃ α : G.obj ⟶ ((completionFunctor X J).obj (properPushforwardCoherent π 𝓕)).obj,
       IsDirectImageCharacterized π J G 𝓕 β α ∧
         IsKernelCokernelAnnihilatedByPower K α ∧
           ∀ V : X.affineOpens,
-            Functor.whiskerRight α (Scheme.Modules.restrictFunctor V.1.ι) = ψ V := by
-  have hU : IsOpenCover fun V : X.affineOpens => V.1 :=
+            Functor.whiskerRight α (Scheme.Modules.restrictFunctor V.val.ι) = ψ V := by
+  have hU : IsOpenCover fun V : X.affineOpens => V.val :=
     IsOpenCover.mk (iSup_affineOpens_eq_top X)
   obtain ⟨α, hα, hres⟩ := exists_isDirectImageCharacterized_of_openCover π J G 𝓕 β
-    (fun V : X.affineOpens => V.1) hU ψ hψ hchar
+    (fun V : X.affineOpens => V.val) hU ψ hψ hchar
   refine ⟨α, hα, ?_, hres⟩
   refine isKernelCokernelAnnihilatedByPower_of_affineOpens K α fun V => ?_
   exact (hres V).symm ▸ hann V

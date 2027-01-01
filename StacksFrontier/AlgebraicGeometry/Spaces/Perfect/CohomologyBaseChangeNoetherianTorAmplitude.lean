@@ -22,6 +22,20 @@ quasi-coherent `𝒪_Y`-module `ℱ`. By the projection formula (Stacks 08IN) th
 * `AlgebraicGeometry.Space.exists_isGE_smallEtaleDerivedTensor_pushforward_tensor`
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.instIsClosedUnderExtensionsQuasicoherentSheavesSchemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderCokernels_quasicoherentSheaves'
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_derivedModulePushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -29,8 +43,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -44,15 +56,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X Y : Algeb
 `𝒢^•` a bounded complex of modules flat over `Y`. -/
 theorem exists_isGE_smallEtaleDerivedTensor_pushforward_tensor (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hX : IsQuasiCompactSpace B S hS X.1)
+    (hX : IsQuasiCompactSpace B S hS X.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (a : ℤ) (hGa : ∀ i, i < a → IsZero (G.X i))
     (hG : ∀ n x, IsFlatOverAtGeometricPoint B S hS f (G.X n) x)
     (hM : QcohDerived B S hS X
       (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))) :
-    ∃ m : ℤ, ∀ F : Modules.{u, u} B S hS Y.1 Y.2, F.IsQuasicoherentOnSite →
+    ∃ m : ℤ, ∀ F : Modules.{u, u} B S hS Y.obj Y.property, F.IsQuasicoherentOnSite →
       (((smallEtaleDerivedTensor B S hS Y).obj ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G)))).obj
           ((DerivedCategory.singleFunctor _ 0).obj F)).IsGE m := by
@@ -76,16 +88,16 @@ and quasi-separated, `X` quasi-compact, `E` perfect, `𝒢^•` a bounded comple
 `Y` with `E ⊗^L 𝒢^•` in `D_QCoh(𝒪_X)`, and `Rf_*(E ⊗^L 𝒢^•)` has no cohomology above `b`. -/
 theorem exists_hasTorAmplitude_derivedModulePushforward_tensor (hZ : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ Y) (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1) (hX : IsQuasiCompactSpace B S hS X.1)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj) (hX : IsQuasiCompactSpace B S hS X.obj)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) ℤ)
     (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (a : ℤ) (hGa : ∀ i, i < a → IsZero (G.X i))
     (hG : ∀ n x, IsFlatOverAtGeometricPoint B S hS f (G.X n) x)
     (hM : QcohDerived B S hS X
       (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G)))
     (b : ℤ) (hb : ∀ i : ℤ, b < i → IsZero ((DerivedCategory.homologyFunctor
-      (Modules.{u, u} B S hS Y.1 Y.2) i).obj ((derivedModulePushforward B S hS f).obj
+      (Modules.{u, u} B S hS Y.obj Y.property) i).obj ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))))) :
     ∃ m : ℤ, Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
       (smallEtaleDerivedTensorProduct B S hS Y) ((derivedModulePushforward B S hS f).obj
@@ -104,12 +116,13 @@ theorem exists_hasTorAmplitude_derivedModulePushforward_tensor (hZ : B.Contains 
   · have hKb : ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G))).IsLE b :=
       (DerivedCategory.isLE_iff _ b).2 hb
-    have hF0 : ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F).IsLE 0 :=
+    have hF0 : ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj
+        F).IsLE 0 :=
       inferInstance
     have := Stacks.SheafOfModules.DerivedTensorProduct.isLE_tensor_general
       (smallEtaleDerivedTensorProduct B S hS Y) ((derivedModulePushforward B S hS f).obj
         (((smallEtaleDerivedTensor B S hS X).obj E).obj (DerivedCategory.Q.obj G)))
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.1 Y.2) 0).obj F) b 0
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Y.obj Y.property) 0).obj F) b 0
     exact (DerivedCategory.isLE_iff _ (b + 0)).1 this i (by omega)
 
 end AlgebraicGeometry.Space

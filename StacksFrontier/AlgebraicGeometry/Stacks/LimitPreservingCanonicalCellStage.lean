@@ -164,8 +164,8 @@ descent contributes. This is
 `AlgebraicGeometry.Stack.canonicalTwoCellUp_app_ι` read homogeneously. -/
 lemma canonicalTwoCellUp_hom_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
     (j : Iᵒᵖ) (x : 𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (canonicalTwoCellUp.{u, v, w, uX, vX} B S hS f E d).hom.app
         ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
           (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj x)) =
@@ -182,9 +182,9 @@ lemma canonicalTwoCellUp_hom_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B
           eqToHom (Functor.congr_obj (colimitComparison_comp_splitFiberMap B S hS f E d)
             ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
               (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj x)))) := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  show AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.map
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  change AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.map
       ((Functor.isoWhiskerLeft
           ((colimit.desc (Deformation.Artin.fiberDiagram 𝒳.val.p E)
             (Deformation.Artin.fiberCocone 𝒳.val.p E d)).toFunctor ⋙ AsSmall.down)
@@ -199,8 +199,8 @@ lemma canonicalTwoCellUp_hom_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B
 /-- **The 2-cell `η` of the square of Stacks 0CMR at an object of a stage, inverse side.** -/
 lemma canonicalTwoCellUp_inv_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B S hS) (d : Cone E)
     (j : Iᵒᵖ) (x : 𝒳.val.p.SplitFiber (E.obj j.unop)) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (canonicalTwoCellUp.{u, v, w, uX, vX} B S hS f E d).inv.app
         ((colimit.ι (Deformation.Artin.fiberDiagram 𝒳.val.p E) j).toFunctor.obj
           (AsSmall.up.{vX, max (u + 1) uX, max v w}.obj x)) =
@@ -217,9 +217,9 @@ lemma canonicalTwoCellUp_inv_app_ι (f : 𝒳 ⟶ 𝒴) (E : I ⥤ BigFppfOver B
               Functor.fiberFunctorOfCompEq
                 (CatFiberedInGroupoids.homFunctor_comp_p f) d.pt).obj
             (Deformation.Artin.colimitDesc_ι_down_obj 𝒳.val.p E d j x)).symm) := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  show AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.map
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  change AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}.map
       ((Functor.isoWhiskerLeft
           ((colimit.desc (Deformation.Artin.fiberDiagram 𝒳.val.p E)
             (Deformation.Artin.fiberCocone 𝒳.val.p E d)).toFunctor ⋙ AsSmall.down)
@@ -248,11 +248,11 @@ comparison `CategoryTheory.Cat.twoFibreProductStage` into the 2-fibre product of
 colimits. -/
 lemma ι_comp_colimitSplitFiberTwoFibreProductComparison (E : I ⥤ BigFppfOver B S hS)
     (j : Iᵒᵖ) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-    letI : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+    letI : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
     letI : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+      (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
     letI := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
     (colimit.ι (Deformation.Artin.fiberDiagram
           (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p E) j).toFunctor ⋙
@@ -261,11 +261,11 @@ lemma ι_comp_colimitSplitFiberTwoFibreProductComparison (E : I ⥤ BigFppfOver 
         Cat.twoFibreProductStage
           (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS p E)
           (fiberDiagramMap.{u, v, w, max (u + 1) v w, max u v} B S hS q E) j := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
-  let : 𝒵.val.p.IsFibered := 𝒵.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
+  let : 𝒵.val.p.IsFibered := 𝒵.property.isFibered
   let : (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).val.p.IsFibered :=
-    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).2.isFibered
+    (BigFppfOver.twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒵 p q).property.isFibered
   let := hasColimitsOfSize_cat_fiberDiagram.{u, v, w}
   rw [show colimitSplitFiberTwoFibreProductComparison B S hS 𝒳 𝒴 𝒵 p q E =
       (colimMap (splitFiberTwoFibreProductComparison B S hS 𝒳 𝒴 𝒵 p q E)).toFunctor ⋙

@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.FreeAction
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.PseudoTorsors
 public import StacksFrontier.AlgebraicGeometry.Spaces.Quotients.CoveringMap
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The quotient of an algebraic space by a free action of a group algebraic space
@@ -172,18 +173,20 @@ theorem rel_actionPreRelation_iff (G X : Over B) [GrpObj G] [ModObj G X]
     {T : BigFppfOver site S hS} {b : yoneda.obj T ⟶ B} (x y : TestPoint T b X) :
     (actionPreRelation G X).Rel b x y ↔
       ∃ g : (Over.mk b : Over B) ⟶ G,
-        g • (Over.homMk y.1 y.2 : (Over.mk b : Over B) ⟶ X) = Over.homMk x.1 x.2 := by
+        g • (Over.homMk y.val y.property : (Over.mk b : Over B) ⟶
+            X) = Over.homMk x.val x.property := by
   constructor
   · rintro ⟨r, hx, hy⟩
-    set R : (Over.mk b : Over B) ⟶ G ⊗ X := Over.homMk r.1 r.2 with hR
-    have hsnd : R ≫ snd G X = Over.homMk y.1 y.2 :=
+    set R : (Over.mk b : Over B) ⟶ G ⊗ X := Over.homMk r.val r.property with hR
+    have hsnd : R ≫ snd G X = Over.homMk y.val y.property :=
       Over.OverMorphism.ext (by simpa [hR] using hy)
-    have hgam : R ≫ γ[G, X] = Over.homMk x.1 x.2 :=
+    have hgam : R ≫ γ[G, X] = Over.homMk x.val x.property :=
       Over.OverMorphism.ext (by simpa [hR] using hx)
     have hlift : lift (R ≫ fst G X) (R ≫ snd G X) = R := by apply hom_ext <;> simp
     exact ⟨R ≫ fst G X, by rw [← hsnd, Hom.smul_def, hlift, hgam]⟩
   · rintro ⟨g, hg⟩
-    refine ⟨⟨(lift g (Over.homMk y.1 y.2 : (Over.mk b : Over B) ⟶ X)).left, Over.w _⟩, ?_, ?_⟩
+    refine ⟨⟨(lift g (Over.homMk y.val y.property : (Over.mk b : Over B) ⟶ X)).left,
+        Over.w _⟩, ?_, ?_⟩
     · rw [actionPreRelation_target, ← Over.comp_left, ← Hom.smul_def, hg]
       rfl
     · rw [actionPreRelation_source, ← Over.comp_left, lift_snd]

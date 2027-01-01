@@ -49,7 +49,7 @@ theorem residueDegree_comp_specMap {k k' : Type u} [Field k] [Field k'] [Finite 
   let : Algebra k (X.residueField x) :=
     (fieldToResidue (f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k'))) x).hom.toAlgebra
   have : IsScalarTower k k' (X.residueField x) := IsScalarTower.of_algebraMap_eq fun c => by
-    show (fieldToResidue (f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k'))) x).hom c =
+    change (fieldToResidue (f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k'))) x).hom c =
       (fieldToResidue f' x).hom (algebraMap k k' c)
     rw [fieldToResidue_comp_specMap]
     rfl
@@ -63,21 +63,21 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1] [Fact ℓ.Prime]
+  [IsNoetherian X.obj] [Fact ℓ.Prime]
 
 /-- **Pointwise mixedness over a finite extension of the base field.** If `X` is locally of finite
 type over `k'` and over `k`, and `F` is pointwise `ι`-mixed of weights `≤ w` over `k` (with `q`
 elements), then `F` is pointwise `ι`-mixed of weights `≤ w` over `k'`, with `q ^ [k' : k]`
 elements. -/
 theorem LAdicSheaf.IsPointwiseMixedOfWeightLE.of_comp_specMap {k k' : Type u} [Field k]
-    [Finite k] [Field k'] [Finite k'] [Algebra k k'] (f' : X.1 ⟶ Spec (.of k'))
+    [Finite k] [Field k'] [Finite k'] [Algebra k k'] (f' : X.obj ⟶ Spec (.of k'))
     [LocallyOfFiniteType f']
     [LocallyOfFiniteType (f' ≫ Spec.map (CommRingCat.ofHom (algebraMap k k')))]
     {F : LAdicSheaf B X ℓ} {q : ℕ} {ι : ℚ_[ℓ] →+* ℂ} {w : ℤ}
@@ -87,7 +87,7 @@ theorem LAdicSheaf.IsPointwiseMixedOfWeightLE.of_comp_specMap {k k' : Type u} [F
   intro y z hz
   obtain ⟨w', hw', hz'⟩ := hF y z hz
   refine ⟨w', hw', hz'.trans ?_⟩
-  rw [residueDegree_comp_specMap f' y.1 y.2]
+  rw [residueDegree_comp_specMap f' y.val y.property]
   push_cast
   rw [← Real.rpow_natCast (q : ℝ), ← Real.rpow_mul (Nat.cast_nonneg q)]
   ring_nf

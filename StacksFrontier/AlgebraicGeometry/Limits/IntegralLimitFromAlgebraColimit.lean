@@ -129,16 +129,16 @@ theorem locallyOfFinitePresentation_of_isFinitePresentation {Y S : Scheme.{u}} (
   have : IsZariskiLocalAtTarget (@LocallyOfFinitePresentation : MorphismProperty Scheme.{u}) :=
     HasRingHomProperty.instIsZariskiLocalAtTarget _ (Q := RingHom.FinitePresentation)
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @LocallyOfFinitePresentation)
-    (fun U : S.affineOpens => U.1) (iSup_affineOpens_eq_top S)]
+    (fun U : S.affineOpens => U.val) (iSup_affineOpens_eq_top S)]
   intro U
-  have : IsAffine U.1.toScheme := U.2
-  have : IsAffine (g ⁻¹ᵁ U.1).toScheme := U.2.preimage g
+  have : IsAffine U.val.toScheme := U.property
+  have : IsAffine (g ⁻¹ᵁ U.val).toScheme := U.property.preimage g
   rw [HasRingHomProperty.iff_of_isAffine (P := @LocallyOfFinitePresentation),
     morphismRestrict_appTop]
-  have hfp : RingHom.FinitePresentation (g.app (U.1.ι ''ᵁ ⊤)).hom := by
-    have himg : U.1.ι ''ᵁ ⊤ = U.1 := by simp
+  have hfp : RingHom.FinitePresentation (g.app (U.val.ι ''ᵁ ⊤)).hom := by
+    have himg : U.val.ι ''ᵁ ⊤ = U.val := by simp
     rw [himg]
-    exact h U.1 U.2
+    exact h U.val U.property
   exact (RingHom.finitePresentation_respectsIso.cancel_right_isIso _ _).mpr hfp
 
 /-- **Part (2) of [Stacks, Tag 0817], with the index in the universe of the scheme, as a

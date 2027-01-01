@@ -67,7 +67,6 @@ variable {X Y : RingedSite.{u, u, u}} (eqv : Y.C ≌ X.C)
 section Chain
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'

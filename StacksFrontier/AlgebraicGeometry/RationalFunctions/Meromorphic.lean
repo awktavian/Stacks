@@ -138,17 +138,17 @@ lemma presheaf_map_res_res {A B C : X.Opens} (hAB : A ≤ B) (hBC : B ≤ C) (g 
 open set contains every generic point of an irreducible component. -/
 theorem mem_of_dense_of_mem_genericPoints
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
-    {U : X.Opens} (hU : Dense (U : Set X)) (η : genericPoints X) : η.1 ∈ U := by
+    {U : X.Opens} (hU : Dense (U : Set X)) (η : genericPoints X) : η.val ∈ U := by
   obtain ⟨V, hVaff, hηV, -⟩ :=
-    exists_isAffineOpen_mem_and_subset (U := (⊤ : X.Opens)) (x := η.1) trivial
-  have hcomp : closure {(⟨η.1, hηV⟩ : (V : Set X))} ∈ irreducibleComponents (V : Set X) := by
+    exists_isAffineOpen_mem_and_subset (U := (⊤ : X.Opens)) (x := η.val) trivial
+  have hcomp : closure {(⟨η.val, hηV⟩ : (V : Set X))} ∈ irreducibleComponents (V : Set X) := by
     rw [Topology.IsEmbedding.subtypeVal.closure_eq_preimage_closure_image, Set.image_singleton]
-    exact preimage_mem_irreducibleComponents η.2 V.isOpen.isOpenEmbedding_subtypeVal
-      ⟨η.1, subset_closure (Set.mem_singleton _), ⟨⟨η.1, hηV⟩, rfl⟩⟩
-  have hmem : (⟨η.1, hηV⟩ : (V : Set X)) ∈ (Subtype.val ⁻¹' (U : Set X) : Set (V : Set X)) :=
+    exact preimage_mem_irreducibleComponents η.property V.isOpen.isOpenEmbedding_subtypeVal
+      ⟨η.val, subset_closure (Set.mem_singleton _), ⟨⟨η.val, hηV⟩, rfl⟩⟩
+  have hmem : (⟨η.val, hηV⟩ : (V : Set X)) ∈ (Subtype.val ⁻¹' (U : Set X) : Set (V : Set X)) :=
     mem_of_dense_of_closure_singleton_mem_irreducibleComponents
-      (hfinite V hVaff.isCompact) (U.isOpen.preimage continuous_subtype_val)
-      (hU.preimage V.isOpen.isOpenMap_subtype_val) hcomp
+      (hfinite V hVaff.isCompact) (U.isOpen.preimage continuous_subtypeVal)
+      (hU.preimage V.isOpen.isOpenMap_subtypeVal) hcomp
   exact hmem
 
 /-! ### Restriction to a dense open set is bijective on the sheaf of total quotient rings -/
@@ -196,16 +196,16 @@ lemma bijective_pi_presheaf_map {ι : Type u} (L : ι → TopCat.Sheaf CommRingC
 /-- On an open set containing a generic point, restriction from the whole space is an isomorphism
 on the pushforward of the structure sheaf of the spectrum of the local ring at that point: the
 preimage of both open sets is the whole of that spectrum. -/
-lemma isIso_stalkSpecPushforward_presheaf_map (η : genericPoints X) {V : X.Opens} (hη : η.1 ∈ V) :
-    IsIso ((stalkSpecPushforward X η.1).presheaf.map (homOfLE (le_top : V ≤ ⊤)).op) := by
-  have h1 : X.fromSpecStalk η.1 ⁻¹ᵁ V = ⊤ := fromSpecStalk_preimage_eq_top η.2 hη
-  have h2 : X.fromSpecStalk η.1 ⁻¹ᵁ (⊤ : X.Opens) = ⊤ :=
-    fromSpecStalk_preimage_eq_top η.2 trivial
-  have heq : X.fromSpecStalk η.1 ⁻¹ᵁ V = X.fromSpecStalk η.1 ⁻¹ᵁ (⊤ : X.Opens) := by
+lemma isIso_stalkSpecPushforward_presheaf_map (η : genericPoints X) {V : X.Opens} (hη : η.val ∈ V) :
+    IsIso ((stalkSpecPushforward X η.val).presheaf.map (homOfLE (le_top : V ≤ ⊤)).op) := by
+  have h1 : X.fromSpecStalk η.val ⁻¹ᵁ V = ⊤ := fromSpecStalk_preimage_eq_top η.property hη
+  have h2 : X.fromSpecStalk η.val ⁻¹ᵁ (⊤ : X.Opens) = ⊤ :=
+    fromSpecStalk_preimage_eq_top η.property trivial
+  have heq : X.fromSpecStalk η.val ⁻¹ᵁ V = X.fromSpecStalk η.val ⁻¹ᵁ (⊤ : X.Opens) := by
     rw [h1, h2]
-  change IsIso ((Spec (X.presheaf.stalk η.1)).presheaf.map
-    ((Opens.map (X.fromSpecStalk η.1).base).map (homOfLE (le_top : V ≤ ⊤))).op)
-  rw [show (Opens.map (X.fromSpecStalk η.1).base).map (homOfLE (le_top : V ≤ ⊤)) =
+  change IsIso ((Spec (X.presheaf.stalk η.val)).presheaf.map
+    ((Opens.map (X.fromSpecStalk η.val).base).map (homOfLE (le_top : V ≤ ⊤))).op)
+  rw [show (Opens.map (X.fromSpecStalk η.val).base).map (homOfLE (le_top : V ≤ ⊤)) =
       eqToHom heq from Subsingleton.elim _ _]
   infer_instance
 
@@ -216,7 +216,7 @@ map is an isomorphism. -/
 theorem bijective_totalQuotientSheaf_presheaf_map_of_genericPoints_mem
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
-    {V : X.Opens} (hVgen : ∀ η : genericPoints X, η.1 ∈ V) :
+    {V : X.Opens} (hVgen : ∀ η : genericPoints X, η.val ∈ V) :
     Function.Bijective
       (X.totalQuotientSheaf.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op).hom := by
   have hiso : IsIso (toGenericPointStalkProduct X) := isIso_toGenericPointStalkProduct hass hfinite
@@ -656,8 +656,10 @@ theorem exists_commRing_rationalFunctions_ringEquiv_totalQuotientSheaf_top_of_is
     (weaklyAssociatedPointsOfScheme_eq_genericPoints X).subset hfinite
 
 /-- **[Stacks, Tag 0EMH]**: on a locally Noetherian scheme without embedded points, the ring of
-rational functions is the ring of global meromorphic functions. -/
-@[stacks 0EMH "rational functions are meromorphic functions", ega "I 7.1.3" "special case"]
+rational functions is the ring of global meromorphic functions.
+One clause of [Stacks, Tag 0EMH]; the complete statement is
+`AlgebraicGeometry.genericPointDecomposition_of_hasNoEmbeddedPoints`. -/
+@[ega "I 7.1.3" "special case"]
 theorem exists_commRing_rationalFunctions_ringEquiv_totalQuotientSheaf_top_of_hasNoEmbeddedPoints
     (X : Scheme.{u}) [IsLocallyNoetherian X] (hX : HasNoEmbeddedPoints X) :
     ∃ _ : CommRing X.rationalFunctions,

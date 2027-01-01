@@ -168,13 +168,13 @@ a chart over it, is the sheaf property and needs no cartesianness
 (`AlgebraicGeometry.Space.Modules.map_app_eq_zero`).  Only the source module is assumed
 cartesian; nothing is assumed of the target. -/
 theorem app_eq_zero_of_isCartesianOnAffineCharts {X : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS X.1 X.2} (hM : IsCartesianOnAffineCharts M) (φ : M ⟶ N)
-    {U U' : SmallEtale B S hS X.1}
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hU' : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U'))
+    {M N : Modules.{u, u} B S hS X.obj X.property} (hM : IsCartesianOnAffineCharts M) (φ : M ⟶ N)
+    {U U' : SmallEtale B S hS X.obj}
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hU' : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U'))
     (ψ : U' ⟶ U) (h : φ.val.app (op U) = 0) :
     φ.val.app (op U') = 0 := by
-  let := chartAlgebra (hF := X.2) ψ
+  let := chartAlgebra (hF := X.property) ψ
   have hzero : (φ.val.app (op U)).hom = 0 := congrArg ModuleCat.Hom.hom h
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   obtain ⟨z, hz⟩ := (hM U U' hU hU' ψ).2 x
@@ -209,8 +209,8 @@ def HasAffineChartRingLevelZeroLocus (D : ModuleMapSituation.{u, u} B S hS) : Pr
   SheafOfModules.IsFiniteTypeOnSite D.F →
   ∀ W : BigFppfOver B S hS, IsAffine ((BigFppfOver.toScheme B S hS).obj W) →
     ∀ g : schemeSpace W ⟶ D.X, IsFlat B S hS g.hom →
-      supportOfSheaf B S hS D.X.1 ((SheafOfModules.toSheaf _).obj D.F) ⊆
-          Set.range (pointsMap B S hS (schemeSpace W).1 g.hom) →
+      supportOfSheaf B S hS D.X.obj ((SheafOfModules.toSheaf _).obj D.F) ⊆
+          Set.range (pointsMap B S hS (schemeSpace W).obj g.hom) →
         ∀ (hF : ((modulePullback B S hS g).obj D.F).IsQuasicoherentOnSite)
           (hG : ((modulePullback B S hS g).obj D.G).IsQuasicoherentOnSite),
           Nonempty ((D.pullbackSituation g hF hG).RingLevelZeroLocus)
@@ -278,9 +278,9 @@ theorem appTop_testSiteHom {T T' : D.SchemesOver} (k : T ⟶ T')
 structure morphism to the base-change space, followed by the projection to the test object, is a
 morphism of representable presheaves, hence the Yoneda image of a morphism of the category. -/
 def chartDiagramTestHom (T : D.SchemesOver)
-    (d : ChartDiagram B S hS (D.baseChangeSpace T).1 D.X.1 (D.baseChangeProjection T).hom) :
-    d.U.1.left ⟶ T.left :=
-  yoneda.preimage (d.U.1.hom ≫ (D.baseChangeInclusion T).hom)
+    (d : ChartDiagram B S hS (D.baseChangeSpace T).obj D.X.obj (D.baseChangeProjection T).hom) :
+    d.U.obj.left ⟶ T.left :=
+  yoneda.preimage (d.U.obj.hom ≫ (D.baseChangeInclusion T).hom)
 
 /-- **The two routes from the chart of `X ×_{Y₀} T` to `Y₀` agree**: the one through the chart
 `d.V` of `X` and the terminal chart `V₀`, and the one through the test object.
@@ -291,9 +291,9 @@ commutation carried by the chart diagram and the one carried by the chart morphi
 is the only step of the file that is not formal, and it is what makes the ring of functions of
 `d.U` an algebra over `𝒪_X(V₀) ⊗_{Γ(Y₀, ⊤)} Γ(T, ⊤)`. -/
 theorem testSiteHom_comp_of_chartDiagram (T : D.SchemesOver)
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (d : ChartDiagram B S hS (D.baseChangeSpace T).1 D.X.1 (D.baseChangeProjection T).hom)
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (d : ChartDiagram B S hS (D.baseChangeSpace T).obj D.X.obj (D.baseChangeProjection T).hom)
     (ι : d.V ⟶ V₀) :
     (d.g ≫ ι.hom.left) ≫ α =
       chartDiagramTestHom B S hS D T d ≫ testSiteHom B S hS D hDY T := by
@@ -308,26 +308,26 @@ theorem testSiteHom_comp_of_chartDiagram (T : D.SchemesOver)
   dsimp only
   rintro rfl T V₀ α hα d ι
   refine yoneda.map_injective ?_
-  have hα' : V₀.1.hom ≫ f.hom = yoneda.map α := (Category.comp_id _).symm.trans hα
+  have hα' : V₀.obj.hom ≫ f.hom = yoneda.map α := (Category.comp_id _).symm.trans hα
   have hk' : yoneda.map (testSiteHom B S hS _ rfl T) = T.hom.hom :=
     (yoneda_map_testSiteHom B S hS _ rfl T).trans (Category.comp_id _)
   have hβ : yoneda.map (chartDiagramTestHom B S hS _ T d) =
-      d.U.1.hom ≫ (ModuleMapSituation.baseChangeInclusion _ T).hom := Functor.map_preimage _ _
-  have hι : yoneda.map ι.hom.left ≫ V₀.1.hom = d.V.1.hom := CostructuredArrow.w ι.hom
+      d.U.obj.hom ≫ (ModuleMapSituation.baseChangeInclusion _ T).hom := Functor.map_preimage _ _
+  have hι : yoneda.map ι.hom.left ≫ V₀.obj.hom = d.V.obj.hom := CostructuredArrow.w ι.hom
   have hw : (ModuleMapSituation.baseChangeProjection _ T).hom ≫ f.hom =
       (ModuleMapSituation.baseChangeInclusion _ T).hom ≫ T.hom.hom :=
     (ModuleMapSituation.isPullback_hom_baseChangeSpace B S hS _ T).w
-  have hιf : yoneda.map ι.hom.left ≫ V₀.1.hom ≫ f.hom = d.V.1.hom ≫ f.hom := by
+  have hιf : yoneda.map ι.hom.left ≫ V₀.obj.hom ≫ f.hom = d.V.obj.hom ≫ f.hom := by
     rw [← Category.assoc, hι]
-  have key : yoneda.map d.g ≫ d.V.1.hom ≫ f.hom =
-      d.U.1.hom ≫ (ModuleMapSituation.baseChangeInclusion _ T).hom ≫ T.hom.hom := by
+  have key : yoneda.map d.g ≫ d.V.obj.hom ≫ f.hom =
+      d.U.obj.hom ≫ (ModuleMapSituation.baseChangeInclusion _ T).hom ≫ T.hom.hom := by
     rw [← Category.assoc, ← d.comm, Category.assoc, hw]
   have hleft : yoneda.map ((d.g ≫ ι.hom.left) ≫ α) =
-      yoneda.map d.g ≫ d.V.1.hom ≫ f.hom := by
+      yoneda.map d.g ≫ d.V.obj.hom ≫ f.hom := by
     rw [Functor.map_comp, Functor.map_comp, ← hα']
     exact (Category.assoc _ _ _).trans (congrArg (fun m => yoneda.map d.g ≫ m) hιf)
   have hright : yoneda.map (chartDiagramTestHom B S hS _ T d ≫ testSiteHom B S hS _ rfl T) =
-      d.U.1.hom ≫ (ModuleMapSituation.baseChangeInclusion _ T).hom ≫ T.hom.hom := by
+      d.U.obj.hom ≫ (ModuleMapSituation.baseChangeInclusion _ T).hom ≫ T.hom.hom := by
     rw [Functor.map_comp, hβ, hk']
     exact Category.assoc _ _ _
   exact hleft.trans (key.trans hright.symm)
@@ -355,61 +355,61 @@ that its tensor product is read with this chart ring as the middle factor; other
 scalars of the sections of `u` over `V₀` to the test scheme. -/
 private theorem val_app_testChartDiagram_eq_zero_iff_lTensor_tensor
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
     (T : D.SchemesOver) (k : T.left ⟶ Y₀)
     (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
     letI : CommRing
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-      chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+      chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
     letI := siteMorphismAlgebra B S hS k
     letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) := 
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) := 
       chartSiteAlgebra B S hS D.X V₀ α
     (((modulePullback B S hS (D.baseChangeProjection T)).map D.u).val.app
         (op (testChartDiagram B S hS D hDY T k hk V₀).U) = 0) ↔
     LinearMap.lTensor (TensorProduct (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
         (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u))
         ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
           (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) = 0 := by
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) = 0 := by
   let : CommRing
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
   let := siteMorphismAlgebra B S hS k
   let : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
     chartSiteAlgebra B S hS D.X V₀ α
-  let : Algebra (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
-      (chartRing B S hS (D.baseChangeSpace T).1 (D.baseChangeSpace T).2
+  let : Algebra (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
+      (chartRing B S hS (D.baseChangeSpace T).obj (D.baseChangeSpace T).property
         (testChartDiagram B S hS D hDY T k hk V₀).U) :=
     chartDiagramAlgebra B S hS (D.baseChangeProjection T)
       (testChartDiagram B S hS D hDY T k hk V₀)
-  have e : (chartRing B S hS (D.baseChangeSpace T).1 (D.baseChangeSpace T).2
+  have e : (chartRing B S hS (D.baseChangeSpace T).obj (D.baseChangeSpace T).property
         (testChartDiagram B S hS D hDY T k hk V₀).U) ≃ₐ[
-      chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))]
+      chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))]
       (TensorProduct (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
         (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u)) :=
     chartRingTestAlgEquiv B S hS D hDY T k hk V₀ α hα hT hY₀ hV₀
   exact (val_app_testChartDiagram_eq_zero_iff_lTensor B S hS D hDY T k hk V₀ α hα hT hY₀
     hV₀).trans (Stacks.Flattening.lTensor_eq_zero_iff_of_algEquiv
     ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
         (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) e)
+      (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) e)
 
 /-- **Vanishing of the base change of `u` at an affine test scheme kills the extension of
 scalars of the sections of `u` over the chart of `V₀` to `𝒪_X(V₀) ⊗_{Γ(Y₀, ⊤)} Γ(T, ⊤)`.**
@@ -422,30 +422,30 @@ the ring of functions of that chart is the displayed tensor product
 and nothing is assumed of `V₀` beyond affineness. -/
 theorem lTensor_val_app_eq_zero_of_isZeroAt
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
     (T : D.SchemesOver) (k : T.left ⟶ Y₀)
     (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
     (hzero : D.IsZeroAt (modulePullbackSystem B S hS) T) :
     letI : CommRing
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-      chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+      chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
     letI := siteMorphismAlgebra B S hS k
     letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) := 
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) := 
       chartSiteAlgebra B S hS D.X V₀ α
     LinearMap.lTensor (TensorProduct (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
         (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u))
         ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
           (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) = 0 := by
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) = 0 := by
   exact (val_app_testChartDiagram_eq_zero_iff_lTensor_tensor B S hS D hDY hY₀ V₀ α hα hV₀ T k hk
     hT).mp
     (val_app_testChartDiagram_eq_zero B S hS D hDY T k hk V₀ hzero)
@@ -478,50 +478,50 @@ No flatness of `𝒢` is used, and nothing is assumed of `𝒢` beyond the quasi
 situation already carries. -/
 theorem isZeroAt_of_lTensor_val_app_eq_zero
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
-    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.1),
-      ∃ h : c ⟶ V₀.1.left, i = yoneda.map h ≫ V₀.1.hom)
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
+    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.obj),
+      ∃ h : c ⟶ V₀.obj.left, i = yoneda.map h ≫ V₀.obj.hom)
     (T : D.SchemesOver) (k : T.left ⟶ Y₀)
     (hk : T.hom.hom ≫ (eqToHom hDY).hom = yoneda.map k)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left))
     (hv :
       letI : CommRing
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+        chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+          (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
       letI := siteMorphismAlgebra B S hS k
       letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
         chartSiteAlgebra B S hS D.X V₀ α
       LinearMap.lTensor (TensorProduct (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-          (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
+          (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
           (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u))
         ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
             (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) = 0) :
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) = 0) :
     D.IsZeroAt (modulePullbackSystem B S hS) T := by
   have h4 := (val_app_testChartDiagram_eq_zero_iff_lTensor_tensor B S hS D hDY hY₀ V₀ α hα hV₀ T k
     hk hT).mpr hv
   have hcart : IsCartesianOnAffineCharts
       ((modulePullback B S hS (D.baseChangeProjection T)).obj D.F) :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS (D.baseChangeSpace T).1
-      (D.baseChangeSpace T).2 _
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS (D.baseChangeSpace T).obj
+      (D.baseChangeSpace T).property _
       (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
         (D.baseChangeProjection T) D.F D.quasicoherent_F)
   refine Modules.eq_zero_of_forall_app_isAffine_eq_zero B S hS
     ((modulePullback B S hS (D.baseChangeProjection T)).map D.u) fun U' hU'aff => ?_
-  obtain ⟨h, hh⟩ := hV₀term U'.1.left (U'.1.hom ≫ (D.baseChangeProjection T).hom)
+  obtain ⟨h, hh⟩ := hV₀term U'.obj.left (U'.obj.hom ≫ (D.baseChangeProjection T).hom)
   exact Modules.app_eq_zero_of_isCartesianOnAffineCharts B S hS hcart _
     (isAffine_chartScheme_testChartDiagram B S hS D hDY T k hk V₀ α hα hT hY₀ hV₀) hU'aff
     (ObjectProperty.homMk (CostructuredArrow.homMk
-      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).lift U'.1.hom h hh)
+      ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).lift U'.obj.hom h hh)
       ((D.relativelyRepresentable_baseChangeProjection' B S hS hDY T k hk).lift_fst
-        U'.1.hom h hh))) h4
+        U'.obj.hom h hh))) h4
 
 /-! ### The ring-level reading of the vanishing locus -/
 
@@ -534,46 +534,46 @@ the two spellings of an extension of scalars
 (`Stacks.Flattening.baseChange_eq_zero_iff_lTensor`). -/
 theorem isZeroAt_iff_baseChange_val_app
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
-    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.1),
-      ∃ h : c ⟶ V₀.1.left, i = yoneda.map h ≫ V₀.1.hom)
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
+    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.obj),
+      ∃ h : c ⟶ V₀.obj.left, i = yoneda.map h ≫ V₀.obj.hom)
     (T : D.SchemesOver) (hT : IsAffine (D.testScheme.obj T)) :
     letI : CommRing
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-      chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+      chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
     letI := siteMorphismAlgebra B S hS (testSiteHom B S hS D hDY T)
     letI : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-        (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+        (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
       chartSiteAlgebra B S hS D.X V₀ α
     (D.IsZeroAt (modulePullbackSystem B S hS) T ↔
       LinearMap.baseChange
           (TensorProduct (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-            (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))
+            (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+            (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))
             (Γ((BigFppfOver.toScheme B S hS).obj T.left, ⊤) : Type u))
           ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
             (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) = 0) := by
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) = 0) := by
   let : CommRing
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
-    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
+    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
   let := siteMorphismAlgebra B S hS (testSiteHom B S hS D hDY T)
   let : Algebra (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
-      (chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) :=
+      (chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) :=
     chartSiteAlgebra B S hS D.X V₀ α
   exact ⟨fun hz =>
       (Stacks.Flattening.baseChange_eq_zero_iff_lTensor
         ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
           (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) _).mpr
+        (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) _).mpr
         (lTensor_val_app_eq_zero_of_isZeroAt B S hS D hDY hY₀ V₀ α hα hV₀ T
           (testSiteHom B S hS D hDY T) (yoneda_map_testSiteHom B S hS D hDY T).symm hT hz),
     fun hb =>
@@ -582,7 +582,7 @@ theorem isZeroAt_iff_baseChange_val_app
         ((Stacks.Flattening.baseChange_eq_zero_iff_lTensor
           ((((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
             (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom) _).mp hb)⟩
+          (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom) _).mp hb)⟩
 
 /-- **The ring-level reading of the vanishing locus of a situation over an affine object of the
 site, at an affine chart of its source space through which every representable factors.**
@@ -603,36 +603,36 @@ cospan vertex is the scheme of `Y₀`. -/
 def ringLevelZeroLocusOfTerminalAffineChart
     (hY₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj Y₀))
     (hFft : SheafOfModules.IsFiniteTypeOnSite D.F)
-    (V₀ : SmallEtale B S hS D.X.1) (α : V₀.1.left ⟶ Y₀)
-    (hα : (V₀.1.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
-    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.1.left))
-    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.1),
-      ∃ h : c ⟶ V₀.1.left, i = yoneda.map h ≫ V₀.1.hom) :
+    (V₀ : SmallEtale B S hS D.X.obj) (α : V₀.obj.left ⟶ Y₀)
+    (hα : (V₀.obj.hom ≫ D.f.hom) ≫ (eqToHom hDY).hom = yoneda.map α)
+    (hV₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj V₀.obj.left))
+    (hV₀term : ∀ (c : BigFppfOver B S hS) (i : yoneda.obj c ⟶ D.X.obj),
+      ∃ h : c ⟶ V₀.obj.left, i = yoneda.map h ≫ V₀.obj.hom) :
     D.RingLevelZeroLocus where
   base := (Γ((BigFppfOver.toScheme B S hS).obj Y₀, ⊤) : Type u)
   commRing_base := inferInstance
   algebra_sections T := siteMorphismAlgebra B S hS (testSiteHom B S hS D hDY T)
   algebraMap_sections _ _ κ r := appTop_testSiteHom B S hS D hDY κ r
-  chart := chartRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-    (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+  chart := chartRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+    (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
   commRing_chart :=
-    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).1 (chartSpace B S hS D.X V₀).2
-    (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))
+    chartRing_commRing B S hS (chartSpace B S hS D.X V₀).obj (chartSpace B S hS D.X V₀).property
+    (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))
   algebra_chart := chartSiteAlgebra B S hS D.X V₀ α
   source := (((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
       (isEtale_chartToSpace B S hS D.X V₀)).obj D.F).val.obj
-    (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) : Type u)
+    (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) : Type u)
   addCommGroup_source := inferInstance
   module_source := inferInstance
   finite_source := module_finite_sections_of_isFiniteTypeOnSite D.F D.quasicoherent_F hFft V₀ hV₀
   target := (((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
       (isEtale_chartToSpace B S hS D.X V₀)).obj D.G).val.obj
-    (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀))) : Type u)
+    (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀))) : Type u)
   addCommGroup_target := inferInstance
   module_target := inferInstance
   map := (((etaleModulePullback B S hS (chartToSpace B S hS D.X V₀)
       (isEtale_chartToSpace B S hS D.X V₀)).map D.u).val.app
-    (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.1).obj V₀)))).hom
+    (op (idEtaleChart B S hS ((SmallEtale.toOver B S hS D.X.obj).obj V₀)))).hom
   zero_iff := isZeroAt_iff_baseChange_val_app B S hS D hDY hY₀ V₀ α hα hV₀ hV₀term
 
 include hDY in

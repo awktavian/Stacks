@@ -74,8 +74,8 @@ private theorem exists_mem_genericPoints_specializes {Y : Type*} [TopologicalSpa
     [QuasiSober Y] (y : Y) : ∃ η ∈ genericPoints Y, η ⤳ y := by
   obtain ⟨C, hC, hyC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     (closure ({y} : Set Y)) isIrreducible_singleton.closure
-  refine ⟨(genericPoints.ofComponent ⟨C, hC⟩ : genericPoints Y).1,
-    (genericPoints.ofComponent ⟨C, hC⟩).2, ?_⟩
+  refine ⟨(genericPoints.ofComponent ⟨C, hC⟩ : genericPoints Y).val,
+    (genericPoints.ofComponent ⟨C, hC⟩).property, ?_⟩
   rw [specializes_iff_mem_closure, genericPoints.isGenericPoint_ofComponent ⟨C, hC⟩]
   exact hyC (subset_closure (Set.mem_singleton y))
 
@@ -379,17 +379,17 @@ theorem isReasonableSpace_of_finite_irreducibleComponents_of_mono
   -- A monomorphic representative and the degree of the fibre above it, for each generic point.
   have hdata : ∀ η : genericPoints ((BigFppfOver.toScheme B S hS).obj U),
       ∃ (p : FieldValuedPoint B S hS X) (r : ℕ),
-        (∀ z : points B S hS (yoneda.obj U), pointsToScheme B S hS U z = η.1 →
+        (∀ z : points B S hS (yoneda.obj U), pointsToScheme B S hS U z = η.val →
             pointsMap B S hS (yoneda.obj U) φ z = p.class B S hS X) ∧
           IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map
             ((relativelyRepresentable_of_isAlgebraicSpace B S hS hX φ).snd
               (yonedaEquiv.symm p.value))) r := by
     intro η
-    obtain ⟨z₀, hz₀⟩ := surjective_pointsToScheme B S hS U η.1
+    obtain ⟨z₀, hz₀⟩ := surjective_pointsToScheme B S hS U η.val
     have hdim0 : localRingDimension B S hS
         (pointsMap B S hS (yoneda.obj U) φ z₀) = 0 := by
       refine (localRingDimension_eq_zero_iff_exists_etale_genericPoint B S hS hX _).mpr
-        ⟨U, φ, η.1, (isEtale_iff_presheaf_of_yoneda B S hS φ).mpr hφ, ?_, η.2⟩
+        ⟨U, φ, η.val, (isEtale_iff_presheaf_of_yoneda B S hS φ).mpr hφ, ?_, η.property⟩
       exact hz₀ ▸ chartPoint_pointsToScheme B S hS U φ z₀
     obtain ⟨p, hpc, hpm⟩ := hgeneric _ hdim0
     obtain ⟨r, hr⟩ := exists_isFiniteLocallyFreeOfRank_snd_of_mono B S hS hX hφ hgenfin p hpm

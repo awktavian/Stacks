@@ -39,7 +39,7 @@ instance in this development, so the two statements that mention the maximal ide
 statements do not need it at all: `Module.length` asks only for a module.
 
 Locality of the canonical map is deduced from the statement about maximal ideals through
-`IsLocalRing.local_hom_TFAE`, rather than by composing locality of the structure map of the
+`IsLocalRing.local_hom_tfae`, rather than by composing locality of the structure map of the
 henselization with locality of the comparison of Stacks 04KF; the two routes give the same
 proposition and the first needs no `Nontrivial` side condition.
 
@@ -112,7 +112,7 @@ theorem isLocalHom_chartLocalRingToEtaleLocalRing {x : GeometricPoint B S hS X}
     letI : IsLocalRing ↥(etaleLocalRing B S hS X x) := isLocalRing_etaleLocalRing B S hS X hX x
     IsLocalHom (chartLocalRingToEtaleLocalRing B S hS X hX V) := by
   have : IsLocalRing ↥(etaleLocalRing B S hS X x) := isLocalRing_etaleLocalRing B S hS X hX x
-  exact ((local_hom_TFAE (chartLocalRingToEtaleLocalRing B S hS X hX V)).out 3 1).mp
+  exact ((local_hom_tfae (chartLocalRingToEtaleLocalRing B S hS X hX V)).out 3 1).mp
     (map_maximalIdeal_chartLocalRingToEtaleLocalRing B S hS X hX V).le
 
 /-- **The base change of Stacks 05VP preserves lengths.** For every module `N` over the local

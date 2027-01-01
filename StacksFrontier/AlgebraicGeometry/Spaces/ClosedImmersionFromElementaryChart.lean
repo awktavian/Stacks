@@ -56,7 +56,7 @@ theorem exists_isOpen_isClosedImmersion_of_elementaryChart
     {X XU : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hXU : IsAlgebraicSpace B S hS XU)
     {S₀ W U P : BigFppfOver B S hS} (fX : X ⟶ yoneda.obj S₀) (hsep : IsSeparated B S hS fX)
     (e : yoneda.obj W ⟶ X) (he : (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e)
-    (w : W.left.1) (hw : B.Contains (Spec (.of (W.left.1.residueField w))))
+    (w : W.left.obj) (hw : B.Contains (Spec (.of (W.left.obj.residueField w))))
     (hmono : Mono (yoneda.map (residueFieldMap B S hS W w hw) ≫ e))
     (gW : W ⟶ S₀) (hgW : e ≫ fX = yoneda.map gW) (φ : U ⟶ S₀)
     (qU : XU ⟶ X) (fU : XU ⟶ yoneda.obj U) (sqU : IsPullback qU fU fX (yoneda.map φ))
@@ -85,12 +85,12 @@ theorem exists_isOpen_isClosedImmersion_of_elementaryChart
     (BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS @Unramified j).2 inferInstance
   have hunU : (MorphismProperty.inverseImage @Unramified (𝒯)).presheaf eU :=
     MorphismProperty.relative_monotone (fun _ _ _ h => by
-      show Unramified _
+      change Unramified _
       have : Etale _ := h
       infer_instance) _ heU
   have : (MorphismProperty.inverseImage @Unramified (𝒯)).IsStableUnderComposition :=
     ⟨fun f g hf hg => by
-      show Unramified _
+      change Unramified _
       rw [Functor.map_comp]
       exact MorphismProperty.comp_mem @Unramified _ _ hf hg⟩
   have hun : (MorphismProperty.inverseImage @Unramified (𝒯)).presheaf (yoneda.map j ≫ eU) :=
@@ -126,7 +126,7 @@ theorem exists_isOpen_isClosedImmersion_baseChange_of_elementaryChart
     {X XU : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hXU : IsAlgebraicSpace B S hS XU)
     {S₀ W U P : BigFppfOver B S hS} (fX : X ⟶ yoneda.obj S₀) (hsep : IsSeparated B S hS fX)
     (e : yoneda.obj W ⟶ X) (he : (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e)
-    (w : W.left.1) (hw : B.Contains (Spec (.of (W.left.1.residueField w))))
+    (w : W.left.obj) (hw : B.Contains (Spec (.of (W.left.obj.residueField w))))
     (hmono : Mono (yoneda.map (residueFieldMap B S hS W w hw) ≫ e))
     (gW : W ⟶ S₀) (hgW : e ≫ fX = yoneda.map gW) (φ : U ⟶ S₀)
     (qU : XU ⟶ X) (fU : XU ⟶ yoneda.obj U) (sqU : IsPullback qU fU fX (yoneda.map φ))

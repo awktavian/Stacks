@@ -79,47 +79,47 @@ theorem sections_eq_zero_of_isZero {X : Scheme.{u}} (M : X.Modules) (hM : IsZero
 /-- The ambient section of a homogeneous section of the Rees algebra over an affine open, read
 in the `n`-th step of the ideal-power filtration of `Γ(X, U)`. -/
 def reesAmbientPower (U : X.affineOpens) (n : ℕ)
-    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.1)) :
-    AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n :=
-  ⟨reesPieceAmbient I (n : ℤ) U.1 x, by
+    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.val)) :
+    AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n :=
+  ⟨reesPieceAmbient I (n : ℤ) U.val x, by
     rw [AssociatedGraded.ring_power_eq]
     simpa using reesPieceAmbient_mem_affine I (n : ℤ) (Int.natCast_nonneg n) U x⟩
 
 /-- Reading the ambient section, as a `Γ(X, U)`-linear map. -/
 def reesAmbientPowerLin (U : X.affineOpens) (n : ℕ) :
-    ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.1) →ₗ[Γ(X, U.1)]
-      AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n where
+    ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.val) →ₗ[Γ(X, U.val)]
+      AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n where
   toFun := reesAmbientPower U n
-  map_add' x y := Subtype.ext (reesPieceAmbient_add I (n : ℤ) U.1 x y)
-  map_smul' r x := Subtype.ext (reesPieceAmbient_smul I (n : ℤ) U.1 r x)
+  map_add' x y := Subtype.ext (reesPieceAmbient_add I (n : ℤ) U.val x y)
+  map_smul' r x := Subtype.ext (reesPieceAmbient_smul I (n : ℤ) U.val r x)
 
 /-- The affine identification of a homogeneous piece of the associated graded algebra, as a
 `Γ(X, U)`-linear equivalence: the datum's identification is additive and `Γ(X, U)`-linear. -/
 def algebraPieceLinearEquiv (U : X.affineOpens) (n : ℕ) :
-    (D.algebra.piece (n : ℤ)).val.obj (op U.1) ≃ₗ[Γ(X, U.1)]
-      AssociatedGraded.piece (M := Γ(X, U.1)) (I.ideal U) n :=
+    (D.algebra.piece (n : ℤ)).val.obj (op U.val) ≃ₗ[Γ(X, U.val)]
+      AssociatedGraded.piece (M := Γ(X, U.val)) (I.ideal U) n :=
   { D.algebraPiece n U with map_smul' := fun r a => D.algebraPiece_smul n U r a }
 
 /-- `algebraPieceLinearEquiv` applies the datum's affine identification. -/
 @[simp]
 theorem algebraPieceLinearEquiv_apply (U : X.affineOpens) (n : ℕ)
-    (a : (D.algebra.piece (n : ℤ)).val.obj (op U.1)) :
+    (a : (D.algebra.piece (n : ℤ)).val.obj (op U.val)) :
     algebraPieceLinearEquiv D U n a = D.algebraPiece n U a := rfl
 
 /-- **The chart map in a nonnegative degree**: a homogeneous section of the Rees algebra over an
 affine open goes to the class of its ambient section. -/
 def reesChartMapNat (U : X.affineOpens) (n : ℕ) :
-    ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.1) →ₗ[Γ(X, U.1)]
-      (D.algebra.piece (n : ℤ)).val.obj (op U.1) :=
+    ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.val) →ₗ[Γ(X, U.val)]
+      (D.algebra.piece (n : ℤ)).val.obj (op U.val) :=
   (algebraPieceLinearEquiv D U n).symm.toLinearMap ∘ₗ
-    (((AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) (n + 1)).comap
-      (AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) n).subtype).mkQ) ∘ₗ
+    (((AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) (n + 1)).comap
+      (AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) n).subtype).mkQ) ∘ₗ
     reesAmbientPowerLin U n
 
 /-- The chart map sends a homogeneous section to the preimage, under the datum's affine
 identification, of the class of its ambient section. -/
 theorem reesChartMapNat_apply (U : X.affineOpens) (n : ℕ)
-    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.1)) :
+    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.val)) :
     reesChartMapNat D U n x =
       (D.algebraPiece n U).symm
         (AssociatedGraded.mk (I.ideal U) n (reesAmbientPower U n x)) := rfl
@@ -127,7 +127,7 @@ theorem reesChartMapNat_apply (U : X.affineOpens) (n : ℕ)
 /-- The chart identification undoes the chart map in a nonnegative degree: it returns the class
 of the ambient section. -/
 private theorem algebraPiece_reesChartMapNat (U : X.affineOpens) (n : ℕ)
-    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.1)) :
+    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.val)) :
     D.algebraPiece n U (reesChartMapNat D U n x) =
       AssociatedGraded.mk (I.ideal U) n (reesAmbientPower U n x) := by
   rw [reesChartMapNat_apply, AddEquiv.apply_symm_apply]
@@ -138,16 +138,16 @@ private theorem algebraPiece_reesChartMapNat (U : X.affineOpens) (n : ℕ)
 the datum's degree-zero identification over an affine open `U` sends the unit section to the
 class of `1` in `Iᵁ⁰ / Iᵁ¹`. -/
 theorem algebraPiece_zero_one (U : X.affineOpens) :
-    D.algebraPiece 0 U (D.algebra.one.eval (op U.1)) =
+    D.algebraPiece 0 U (D.algebra.one.eval (op U.val)) =
       AssociatedGraded.mk (I.ideal U) 0 ⟨1, by simp [AssociatedGraded.power]⟩ := by
-  have hmem : (1 : Γ(X, U.1)) ∈ AssociatedGraded.power (M := Γ(X, U.1)) (I.ideal U) 0 := by
+  have hmem : (1 : Γ(X, U.val)) ∈ AssociatedGraded.power (M := Γ(X, U.val)) (I.ideal U) 0 := by
     simp [AssociatedGraded.power]
-  set o := D.algebra.one.eval (op U.1) with ho
-  set a : (D.algebra.piece ((0 : ℕ) : ℤ)).val.obj (op U.1) :=
+  set o := D.algebra.one.eval (op U.val) with ho
+  set a : (D.algebra.piece ((0 : ℕ) : ℤ)).val.obj (op U.val) :=
     (D.algebraPiece 0 U).symm (AssociatedGraded.mk (I.ideal U) 0 ⟨1, hmem⟩) with ha
-  have hone : (D.algebra.mul ((0 : ℕ) : ℤ) ((0 : ℕ) : ℤ)).app (op U.1) o a = a :=
-    eq_of_heq (D.algebra.one_mul ((0 : ℕ) : ℤ) (op U.1) a)
-  have h2 : D.algebraPiece 0 U ((D.algebra.mul ((0 : ℕ) : ℤ) ((0 : ℕ) : ℤ)).app (op U.1) o a) =
+  have hone : (D.algebra.mul ((0 : ℕ) : ℤ) ((0 : ℕ) : ℤ)).app (op U.val) o a = a :=
+    eq_of_heq (D.algebra.one_mul ((0 : ℕ) : ℤ) (op U.val) a)
+  have h2 : D.algebraPiece 0 U ((D.algebra.mul ((0 : ℕ) : ℤ) ((0 : ℕ) : ℤ)).app (op U.val) o a) =
       AssociatedGraded.homogeneousSMul (I.ideal U)
         (D.algebraPiece 0 U o) (D.algebraPiece 0 U a) :=
     eq_of_heq (D.algebraMul 0 0 U o a)
@@ -164,33 +164,33 @@ theorem algebraPiece_zero_one (U : X.affineOpens) :
 associated graded algebra**: over an affine open `U`, every `a ∈ Iᵁ` acts as zero on the
 sections over `U` of every homogeneous piece. -/
 theorem smul_piece_eq_zero_of_mem (N : SheafOfModules.GradedModule D.algebra)
-    (U : X.affineOpens) {a : Γ(X, U.1)} (ha : a ∈ I.ideal U) (n : ℤ)
-    (x : (N.piece n).val.obj (op U.1)) : a • x = 0 := by
-  have hone : a • D.algebra.one.eval (op U.1) = 0 := by
+    (U : X.affineOpens) {a : Γ(X, U.val)} (ha : a ∈ I.ideal U) (n : ℤ)
+    (x : (N.piece n).val.obj (op U.val)) : a • x = 0 := by
+  have hone : a • D.algebra.one.eval (op U.val) = 0 := by
     refine (D.algebraPiece 0 U).injective ?_
-    have h1 := D.algebraPiece_smul 0 U a (D.algebra.one.eval (op U.1))
-    have h2 : a • D.algebraPiece 0 U (D.algebra.one.eval (op U.1)) = 0 := by
+    have h1 := D.algebraPiece_smul 0 U a (D.algebra.one.eval (op U.val))
+    have h2 : a • D.algebraPiece 0 U (D.algebra.one.eval (op U.val)) = 0 := by
       rw [algebraPiece_zero_one D U]
       exact AssociatedGraded.smul_eq_zero_of_mem (I.ideal U) 0 ha _
     exact (h1.trans h2).trans (map_zero (D.algebraPiece 0 U)).symm
-  have key : ∀ m : ℤ, n + 0 = m → ∀ y : (N.piece m).val.obj (op U.1),
-      HEq (N.smul n 0 (op U.1) x (D.algebra.one.eval (op U.1))) y → a • y = 0 := by
+  have key : ∀ m : ℤ, n + 0 = m → ∀ y : (N.piece m).val.obj (op U.val),
+      HEq (N.smul n 0 (op U.val) x (D.algebra.one.eval (op U.val))) y → a • y = 0 := by
     rintro m rfl y hy
-    have hy' : y = N.smul n 0 (op U.1) x (D.algebra.one.eval (op U.1)) := (eq_of_heq hy).symm
+    have hy' : y = N.smul n 0 (op U.val) x (D.algebra.one.eval (op U.val)) := (eq_of_heq hy).symm
     subst hy'
-    have h1 := N.smul_smul_right n 0 (op U.1) a x (D.algebra.one.eval (op U.1))
-    have h2 : N.smul n 0 (op U.1) x (a • D.algebra.one.eval (op U.1)) =
-        N.smul n 0 (op U.1) x 0 := congrArg _ hone
+    have h1 := N.smul_smul_right n 0 (op U.val) a x (D.algebra.one.eval (op U.val))
+    have h2 : N.smul n 0 (op U.val) x (a • D.algebra.one.eval (op U.val)) =
+        N.smul n 0 (op U.val) x 0 := congrArg _ hone
     exact (h1.symm.trans h2).trans (map_zero _)
-  exact key n (add_zero n) x (N.smul_one n (op U.1) x)
+  exact key n (add_zero n) x (N.smul_one n (op U.val) x)
 
 /-! ### The chart maps in every degree, and the homomorphism they glue to -/
 
 /-- The chart map in an arbitrary degree: the class of the ambient section in a nonnegative
 degree, and zero in a negative degree, where the Rees algebra vanishes. -/
 def reesChartMap (U : X.affineOpens) : (n : ℤ) →
-    (((reesGradedAlgebra I).piece n).val.obj (op U.1) ⟶
-      ((D.algebra).piece n).val.obj (op U.1))
+    (((reesGradedAlgebra I).piece n).val.obj (op U.val) ⟶
+      ((D.algebra).piece n).val.obj (op U.val))
   | .ofNat k => ModuleCat.ofHom (reesChartMapNat D U k)
   | .negSucc _ => 0
 
@@ -201,7 +201,7 @@ theorem reesChartMap_ofNat_eq (U : X.affineOpens) (k : ℕ) :
 /-- In a nonnegative degree the chart map sends a homogeneous section to the preimage, under the
 datum's affine identification, of the class of its ambient section. -/
 theorem reesChartMap_ofNat (U : X.affineOpens) (k : ℕ)
-    (x : ((reesGradedAlgebra I).piece (k : ℤ)).val.obj (op U.1)) :
+    (x : ((reesGradedAlgebra I).piece (k : ℤ)).val.obj (op U.val)) :
     reesChartMap D U (k : ℤ) x =
       (D.algebraPiece k U).symm
         (AssociatedGraded.mk (I.ideal U) k (reesAmbientPower U k x)) := rfl
@@ -216,7 +216,7 @@ theorem reesChartMap_of_neg (U : X.affineOpens) {n : ℤ} (hn : n < 0) :
 /-- The chart identification undoes the chart map: it returns the class of the ambient
 section. -/
 theorem algebraPiece_reesChartMap (U : X.affineOpens) (n : ℕ)
-    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.1)) :
+    (x : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.val)) :
     D.algebraPiece n U (reesChartMap D U (n : ℤ) x) =
       AssociatedGraded.mk (I.ideal U) n (reesAmbientPower U n x) :=
   algebraPiece_reesChartMapNat D U n x
@@ -224,7 +224,7 @@ theorem algebraPiece_reesChartMap (U : X.affineOpens) (n : ℕ)
 /-- The chart maps commute with the restriction maps between affine opens. -/
 theorem reesChartMap_compatible (n : ℤ) :
     Stacks.BasisRestriction.IsCompatibleOnBasis ((reesGradedAlgebra I).piece n)
-      (D.algebra.piece n) (fun V : X.affineOpens => V.1) (fun V => reesChartMap D V n) := by
+      (D.algebra.piece n) (fun V : X.affineOpens => V.val) (fun V => reesChartMap D V n) := by
   intro U V h s
   dsimp only
   by_cases hn : n < 0
@@ -237,16 +237,16 @@ theorem reesChartMap_compatible (n : ℤ) :
   refine Eq.trans ?_ (congrArg (D.algebraRestriction n U V h)
     (algebraPiece_reesChartMap D U n s)).symm
   refine Eq.trans ?_ (D.algebraRestriction_mk n U V h (reesAmbientPower U n s)).symm
-  refine congrArg (AssociatedGraded.mk (M := Γ(X, V.1)) (I.ideal V) n) (Subtype.ext ?_)
-  exact reesPieceAmbient_restrict I (n : ℤ) V.1 U.1 h s
+  refine congrArg (AssociatedGraded.mk (M := Γ(X, V.val)) (I.ideal V) n) (Subtype.ext ?_)
+  exact reesPieceAmbient_restrict I (n : ℤ) V.val U.val h s
 
 /-- The chart maps are multiplicative in a pair of nonnegative degrees. -/
 theorem reesChartMapNat_mul (U : X.affineOpens) (k l : ℕ)
-    (x : ((reesGradedAlgebra I).piece (k : ℤ)).val.obj (op U.1))
-    (y : ((reesGradedAlgebra I).piece (l : ℤ)).val.obj (op U.1)) :
+    (x : ((reesGradedAlgebra I).piece (k : ℤ)).val.obj (op U.val))
+    (y : ((reesGradedAlgebra I).piece (l : ℤ)).val.obj (op U.val)) :
     reesChartMapNat D U (k + l)
-        (((reesGradedAlgebra I).mul (k : ℤ) (l : ℤ)).app (op U.1) x y) =
-      (D.algebra.mul (k : ℤ) (l : ℤ)).app (op U.1)
+        (((reesGradedAlgebra I).mul (k : ℤ) (l : ℤ)).app (op U.val) x y) =
+      (D.algebra.mul (k : ℤ) (l : ℤ)).app (op U.val)
         (reesChartMapNat D U k x) (reesChartMapNat D U l y) := by
   refine (D.algebraPiece (k + l) U).injective ?_
   refine Eq.trans ?_ (eq_of_heq (D.algebraMul k l U
@@ -255,17 +255,17 @@ theorem reesChartMapNat_mul (U : X.affineOpens) (k l : ℕ)
   show _ = AssociatedGraded.homogeneousSMul (I.ideal U) _ _
   rw [AssociatedGraded.homogeneousSMul_mk]
   exact congrArg (AssociatedGraded.mk (I.ideal U) (k + l))
-    (Subtype.ext (reesMultiplication_ambient I (k : ℤ) (l : ℤ) U.1 x y))
+    (Subtype.ext (reesMultiplication_ambient I (k : ℤ) (l : ℤ) U.val x y))
 
 /-- The chart maps are multiplicative. -/
 theorem reesChartMap_multiplicative :
     Stacks.BasisRestriction.IsMultiplicativeOnBasis (reesGradedAlgebra I) D.algebra
-      (fun V : X.affineOpens => V.1) (fun n V => reesChartMap D V n) := by
+      (fun V : X.affineOpens => V.val) (fun n V => reesChartMap D V n) := by
   intro i j U x y
   dsimp only
-  have hzero : ∀ m : ℤ, m < 0 → ∀ z : ((reesGradedAlgebra I).piece m).val.obj (op U.1),
+  have hzero : ∀ m : ℤ, m < 0 → ∀ z : ((reesGradedAlgebra I).piece m).val.obj (op U.val),
       z = 0 := fun m hm z =>
-    sections_eq_zero_of_isZero _ (reesPiece_negative_isZero I m hm) (op U.1) z
+    sections_eq_zero_of_isZero _ (reesPiece_negative_isZero I m hm) (op U.val) z
   by_cases hi : i < 0
   · rw [hzero i hi x, reesChartMap_of_neg D U hi]
     simp
@@ -281,8 +281,8 @@ theorem reesChartMap_multiplicative :
 
 /-- The affine opens of a scheme, as a basis presented by a family. -/
 theorem isBasis_affineOpensVal (X : Scheme.{u}) :
-    Opens.IsBasis (Set.range (fun V : X.affineOpens => V.1)) := by
-  rw [show (Set.range (fun V : X.affineOpens => V.1)) =
+    Opens.IsBasis (Set.range (fun V : X.affineOpens => V.val)) := by
+  rw [show (Set.range (fun V : X.affineOpens => V.val)) =
     Set.range (Subtype.val : X.affineOpens → X.Opens) from rfl, Subtype.range_coe]
   exact X.isBasis_affineOpens
 
@@ -290,12 +290,12 @@ theorem isBasis_affineOpensVal (X : Scheme.{u}) :
 is recorded. -/
 def reesToAssociatedGradedHom : reesGradedAlgebra I ⟶ D.algebra :=
   Stacks.BasisRestriction.gradedAlgebraHomOfSectionHomOnBasis (reesGradedAlgebra I) D.algebra
-    (fun V : X.affineOpens => V.1) (fun n V => reesChartMap D V n)
+    (fun V : X.affineOpens => V.val) (fun n V => reesChartMap D V n)
     (isBasis_affineOpensVal X) (reesChartMap_compatible D) (reesChartMap_multiplicative D)
 
 /-- Over an affine open, the glued homomorphism is the chart map. -/
 theorem reesToAssociatedGradedHom_app_app (n : ℤ) (V : X.affineOpens) :
-    ((reesToAssociatedGradedHom D).app n).val.app (op V.1) = reesChartMap D V n :=
+    ((reesToAssociatedGradedHom D).app n).val.app (op V.val) = reesChartMap D V n :=
   Stacks.BasisRestriction.gradedAlgebraHomOfSectionHomOnBasis_app_app _ _ _ _ _ _ _ n V
 
 /-- **The Rees algebra of `ℐ` maps onto its associated graded algebra**, as a unital
@@ -307,13 +307,13 @@ def reesToAssociatedGraded :
   map_mul := (reesToAssociatedGradedHom D).map_mul
   map_one U := by
     refine Stacks.BasisRestriction.moduleSheafSection_ext_onBasis (D.algebra.piece 0)
-      (fun V : X.affineOpens => V.1) (isBasis_affineOpensVal X) _ _ (fun V hle => ?_)
+      (fun V : X.affineOpens => V.val) (isBasis_affineOpensVal X) _ _ (fun V hle => ?_)
     have hnat := PresheafOfModules.naturality_apply
       ((reesToAssociatedGradedHom D).app 0).val (homOfLE hle).op
       ((reesGradedAlgebra I).one.eval U)
     refine hnat.symm.trans ?_
     have hone : ((reesGradedAlgebra I).piece 0).val.map (homOfLE hle).op
-        ((reesGradedAlgebra I).one.eval U) = (reesGradedAlgebra I).one.eval (op V.1) :=
+        ((reesGradedAlgebra I).one.eval U) = (reesGradedAlgebra I).one.eval (op V.val) :=
       (reesGradedAlgebra I).one.property (homOfLE hle).op
     rw [hone]
     refine Eq.trans ?_ (D.algebra.one.property (homOfLE hle).op).symm
@@ -321,8 +321,8 @@ def reesToAssociatedGraded :
     refine (D.algebraPiece 0 V).injective ?_
     refine (algebraPiece_reesChartMap D V 0 _).trans ?_
     refine Eq.trans ?_ (algebraPiece_zero_one D V).symm
-    refine congrArg (AssociatedGraded.mk (M := Γ(X, V.1)) (I.ideal V) 0) (Subtype.ext ?_)
-    exact reesUnit_ambient I (op V.1)
+    refine congrArg (AssociatedGraded.mk (M := Γ(X, V.val)) (I.ideal V) 0) (Subtype.ext ?_)
+    exact reesUnit_ambient I (op V.val)
 
 /-! ### Restriction of scalars for graded modules -/
 
@@ -417,12 +417,12 @@ theorem surjective_reesChartMapNat (U : X.affineOpens) (n : ℕ) :
 /-- **The glued homomorphism is surjective on the sections over an affine open**, in every
 nonnegative degree: every class modulo `ℐⁿ⁺¹` lifts to a section of `ℐⁿ`. -/
 theorem exists_reesToAssociatedGraded_app_eq (U : X.affineOpens) (n : ℕ)
-    (a : (D.algebra.piece (n : ℤ)).val.obj (op U.1)) :
-    ∃ b : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.1),
-      ((reesToAssociatedGraded D).app (n : ℤ)).val.app (op U.1) b = a := by
+    (a : (D.algebra.piece (n : ℤ)).val.obj (op U.val)) :
+    ∃ b : ((reesGradedAlgebra I).piece (n : ℤ)).val.obj (op U.val),
+      ((reesToAssociatedGraded D).app (n : ℤ)).val.app (op U.val) b = a := by
   obtain ⟨b, hb⟩ := surjective_reesChartMapNat D U n a
   refine ⟨b, ?_⟩
-  have h : ((reesToAssociatedGraded D).app (n : ℤ)).val.app (op U.1) =
+  have h : ((reesToAssociatedGraded D).app (n : ℤ)).val.app (op U.val) =
       reesChartMap D U (n : ℤ) := reesToAssociatedGradedHom_app_app D (n : ℤ) U
   rw [h]
   exact hb

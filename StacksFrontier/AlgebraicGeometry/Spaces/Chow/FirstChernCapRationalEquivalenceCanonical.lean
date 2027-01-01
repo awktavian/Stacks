@@ -173,15 +173,15 @@ theorem isRationallyEquivalentToZeroCanonical_firstChernCapCycleMap_of_pushforwa
   refine ⟨(j : J) × K j, fun s => U s.1 s.2, hVfin, fun s => e s.1 s.2,
     fun s => hUdim s.1 s.2, fun s => hUprin s.1 s.2, Subtype.ext (funext fun T => ?_)⟩
   have hterm : ∀ j : J, (firstChernCapCycleMap D sX hX k chern
-      (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).1 T =
+      (integralClosedSubspacePushforward D sX hX (W j) (k + 1) (c j))).val T =
         ∑ᶠ l : K j,
-          (integralClosedSubspacePushforward D sX hX (U j l) k (e j l)).1 T := fun j => by
+          (integralClosedSubspacePushforward D sX hX (U j l) k (e j l)).val T := fun j => by
     rw [heq j]
     exact cycleFamilySum_apply D sX hX (U j) (hUfin j) k (e j) T
   rw [hsum, firstChernCapCycleMap_cycleFamilySum_apply D sX hX k chern W hWfin c T,
     finsum_congr hterm]
   exact (Stacks.Chow.finsum_sigma (fun s : (j : J) × K j =>
-    (integralClosedSubspacePushforward D sX hX (U s.1 s.2) k (e s.1 s.2)).1 T)
+    (integralClosedSubspacePushforward D sX hX (U s.1 s.2) k (e s.1 s.2)).val T)
     (finite_support_cycleFamilyCoeff D sX hX (fun s : (j : J) × K j => U s.1 s.2) hVfin k
       (fun s => e s.1 s.2) T)).symm
 

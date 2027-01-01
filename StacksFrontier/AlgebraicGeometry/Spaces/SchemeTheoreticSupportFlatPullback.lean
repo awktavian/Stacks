@@ -107,7 +107,7 @@ functions of the vertical morphism of schemes.
 
 The structure sheaf of the small étale site of an algebraic space is global regular functions on
 the underlying schemes, so this holds by definition. -/
-theorem chartDiagramRestrict_eq_appTop (f : Y ⟶ X) (d : ChartDiagram B S hS Y.1 X.1 f.hom) :
+theorem chartDiagramRestrict_eq_appTop (f : Y ⟶ X) (d : ChartDiagram B S hS Y.obj X.obj f.hom) :
     chartDiagramRestrict B S hS f d =
       ((BigFppfOver.toScheme B S hS).map d.g).appTop.hom := rfl
 
@@ -118,25 +118,25 @@ diagram of affine étale charts is flat.**
 square of étale charts; a chart diagram is such a square, and for a flat morphism of affine
 schemes the induced map of global functions is a flat ring map. -/
 theorem flat_chartDiagramRestrict_of_isFlat {f : Y ⟶ X} (hf : IsFlat B S hS f.hom)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V)) :
     RingHom.Flat (chartDiagramRestrict B S hS f d) := by
   have hfl : Flat ((BigFppfOver.toScheme B S hS).map d.g) :=
-    hf d.U.1.left d.V.1.left d.U.1.hom d.V.1.hom d.g d.U.property d.V.property d.comm.symm
+    hf d.U.obj.left d.V.obj.left d.U.obj.hom d.V.obj.hom d.g d.U.property d.V.property d.comm.symm
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y.1).obj d.U)) := hU
+    ((SmallEtale.toOver B S hS Y.obj).obj d.U)) := hU
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS X.1).obj d.V)) := hV
+    ((SmallEtale.toOver B S hS X.obj).obj d.V)) := hV
   rw [chartDiagramRestrict_eq_appTop]
   exact HasRingHomProperty.appTop (P := @Flat) _ hfl
 
 /-- The sections of `𝒪_Y` over the chart of `Y` form a flat algebra over the sections of `𝒪_X`
 over the chart of `X`, for a diagram of affine étale charts over a flat morphism. -/
 theorem moduleFlat_chartDiagram_of_isFlat {f : Y ⟶ X} (hf : IsFlat B S hS f.hom)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V)) :
     letI := chartDiagramAlgebra B S hS f d
-    Module.Flat (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U) :=
+    Module.Flat (chartRing B S hS X.obj X.property d.V) (chartRing B S hS Y.obj Y.property d.U) :=
   flat_chartDiagramRestrict_of_isFlat B S hS hf d hU hV
 
 /-! ### The annihilator ideal over a diagram of affine charts -/
@@ -153,9 +153,9 @@ over the chart of `Y` are their base change along the restriction map, by
 flatness of `f` makes that restriction map a flat ring map; and the annihilator of a finite
 module extends to the annihilator of its base change along a flat map, which is Stacks 07T8. -/
 theorem annihilatorIdealAt_modulePullback_eq_map {f : Y ⟶ X} (hf : IsFlat B S hS f.hom)
-    {F : Modules.{u, u} B S hS X.1 X.2} (hF : F.IsQuasicoherentOnSite)
-    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.1 X.2).J F.val)
-    (d : ChartDiagram B S hS Y.1 X.1 f.hom)
+    {F : Modules.{u, u} B S hS X.obj X.property} (hF : F.IsQuasicoherentOnSite)
+    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.obj X.property).J F.val)
+    (d : ChartDiagram B S hS Y.obj X.obj f.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V)) :
     chartIdeal B S hS Y
         (annihilatorIdealSheaf B S hS Y ((modulePullback B S hS f).obj F)) d.U =
@@ -166,16 +166,17 @@ theorem annihilatorIdealAt_modulePullback_eq_map {f : Y ⟶ X} (hf : IsFlat B S 
     isCartesianOnAffineChartDiagrams_of_isQuasicoherentOnSite B S hS f F hF d hU hV
   have hG : ((modulePullback B S hS f).obj F).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS f F hF
-  have _ : Module.Flat (chartRing B S hS X.1 X.2 d.V) (chartRing B S hS Y.1 Y.2 d.U) :=
+  have _ : Module.Flat (chartRing B S hS X.obj X.property d.V) (chartRing B S hS Y.obj
+      Y.property d.U) :=
     moduleFlat_chartDiagram_of_isFlat B S hS hf d hU hV
-  have _ : Module.Finite (chartRing B S hS X.1 X.2 d.V) (F.val.obj (op d.V)) :=
-    moduleFinite_sections_of_isFiniteType B S hS X.1 X.2
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F hF) hft hV
+  have _ : Module.Finite (chartRing B S hS X.obj X.property d.V) (F.val.obj (op d.V)) :=
+    moduleFinite_sections_of_isFiniteType B S hS X.obj X.property
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property F hF) hft hV
   rw [chartIdeal_annihilatorIdealSheaf_eq_annihilator B S hS Y _ hG d.U hU,
     chartIdeal_annihilatorIdealSheaf_eq_annihilator B S hS X F hF d.V hV,
     ← chartDiagramAlgebra_algebraMap B S hS f d,
-    ann_extension_eq_ann_baseChange_module (R := chartRing B S hS X.1 X.2 d.V)
-      (S := chartRing B S hS Y.1 Y.2 d.U) (M := F.val.obj (op d.V))]
+    ann_extension_eq_ann_baseChange_module (R := chartRing B S hS X.obj X.property d.V)
+      (S := chartRing B S hS Y.obj Y.property d.U) (M := F.val.obj (op d.V))]
   exact e.annihilator_eq.symm
 
 /-! ### The two ideal sheaves on the source -/
@@ -194,40 +195,42 @@ cofinality of the affine chart diagrams, Stacks 03G2, and membership in either i
 local, so the agreement propagates. -/
 theorem definingIdealSheaf_preimage_eq_annihilatorIdealSheaf {f : Y ⟶ X}
     (hf : IsFlat B S hS f.hom)
-    {F : Modules.{u, u} B S hS X.1 X.2} (hF : F.IsQuasicoherentOnSite)
-    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.1 X.2).J F.val)
-    (Z : ClosedSubspaces B S hS X.1)
+    {F : Modules.{u, u} B S hS X.obj X.property} (hF : F.IsQuasicoherentOnSite)
+    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.obj X.property).J F.val)
+    (Z : ClosedSubspaces B S hS X.obj)
     (hZ : definingIdealSheaf B S hS X Z = annihilatorIdealSheaf B S hS X F) :
     definingIdealSheaf B S hS Y (preimageSubspace B S hS f Z) =
       annihilatorIdealSheaf B S hS Y ((modulePullback B S hS f).obj F) := by
-  have hcov : ∀ W : SmallEtale B S hS Y.1,
+  have hcov : ∀ W : SmallEtale B S hS Y.obj,
       Sieve.generate (affineChartDiagramPresieve B S hS f F W) ∈
-        SmallEtale.topology B S hS Y.1 W := fun W =>
+        SmallEtale.topology B S hS Y.obj W := fun W =>
     generate_affineChartDiagram_mem_topology B S hS f
-      (fun V => Module.Finite (chartRing B S hS X.1 X.2 V) (F.val.obj (op V)))
-      (fun _ hVaff => moduleFinite_sections_of_isFiniteType B S hS X.1 X.2
-        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F hF) hft hVaff) W
-  have key : ∀ d : ChartDiagram B S hS Y.1 X.1 f.hom, IsAffine (chartScheme d.U) →
+      (fun V => Module.Finite (chartRing B S hS X.obj X.property V) (F.val.obj (op V)))
+      (fun _ hVaff => moduleFinite_sections_of_isFiniteType B S hS X.obj X.property
+        (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property F hF)
+            hft hVaff) W
+  have key : ∀ d : ChartDiagram B S hS Y.obj X.obj f.hom, IsAffine (chartScheme d.U) →
       IsAffine (chartScheme d.V) →
       chartIdeal B S hS Y (definingIdealSheaf B S hS Y (preimageSubspace B S hS f Z)) d.U =
         chartIdeal B S hS Y
           (annihilatorIdealSheaf B S hS Y ((modulePullback B S hS f).obj F)) d.U := by
     intro d hU hV
-    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.1.left) := hU
-    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.1.left) := hV
+    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.U.obj.left) := hU
+    have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj d.V.obj.left) := hV
     rw [annihilatorIdealAt_modulePullback_eq_map B S hS hf hF hft d hU hV]
     refine (definingIdealAt_preimage_eq_map_chartDiagram B S hS f Z d).trans ?_
     exact congrArg (Ideal.map (chartDiagramRestrict B S hS f d)) (congrArg
       (fun N : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule ↦ N.obj (op d.V)) hZ)
   have dir : ∀ A C : (SheafOfModules.unit (structureRingSheaf B S hS Y)).Submodule,
-      (∀ d : ChartDiagram B S hS Y.1 X.1 f.hom, IsAffine (chartScheme d.U) →
+      (∀ d : ChartDiagram B S hS Y.obj X.obj f.hom, IsAffine (chartScheme d.U) →
         IsAffine (chartScheme d.V) → chartIdeal B S hS Y A d.U ≤ chartIdeal B S hS Y C d.U) →
       A ≤ C := fun A C h ↦ fun W b hb ↦ by
     refine C.isSheaf b (GrothendieckTopology.superset_covering _ ?_ (hcov W.unop))
     rintro Q g ⟨W', g', a, ⟨hW'aff, d, hdU, hdV, -⟩, rfl⟩
     subst hdU
-    have hres : chartRestrict (hF := Y.2) a b ∈ chartIdeal B S hS Y A d.U := A.map_mem a.op hb
-    change chartRestrict (hF := Y.2) (g' ≫ a) b ∈ _
+    have hres : chartRestrict (hF :=
+        Y.property) a b ∈ chartIdeal B S hS Y A d.U := A.map_mem a.op hb
+    change chartRestrict (hF := Y.property) (g' ≫ a) b ∈ _
     rw [chartRestrict_comp]
     exact C.map_mem g'.op (h d hW'aff hdV hres)
   exact le_antisymm (dir _ _ fun d hU hV ↦ (key d hU hV).le)
@@ -243,8 +246,8 @@ type are the hypotheses of the tag and are all consumed; the affine-chart descri
 pullback of modules, Descent Proposition 03DX(2) read across the morphism, is proved, not \
 carried"]
 theorem schemeTheoreticSupport_modulePullback {f : Y ⟶ X} (hf : IsFlat B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.1 X.2).J F.val) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (hft : PresheafOfModules.IsFiniteType (smallEtaleRingedSite B S hS X.obj X.property).J F.val) :
     schemeTheoreticSupport B S hS Y ((modulePullback B S hS f).obj F) =
       (schemeTheoreticSupport B S hS X F).preimage f.hom := by
   obtain ⟨hZ, hZeq⟩ := exists_isClosedSubspace_schemeTheoreticSupport B S hS X F hF hft

@@ -107,13 +107,13 @@ def idealPowSmulMap (J : X.IdealSheafData) (n : ℕ) {A F : X.Modules}
   liftToSubmodule ((idealPowSmul J n A).ι ≫ g) (idealPowSmul J n F) (by
     intro U s
     refine mem_submodule_of_affine (idealPowSmul J n F) U _ fun V i => ?_
-    have hs : A.val.map i.op s.val ∈ J.ideal V ^ n • (⊤ : Submodule Γ(X, V.1) Γ(A, V.1)) := by
+    have hs : A.val.map i.op s.val ∈ J.ideal V ^ n • (⊤ : Submodule Γ(X, V.val) Γ(A, V.val)) := by
       have h := (idealPowSmul J n A).toSubmodule.map_mem i.op s.property
       rwa [obj_idealPowSmul] at h
     rw [obj_idealPowSmul]
     change F.val.map i.op (g.app U (s.val : Γ(A, U))) ∈ _
     rw [← app_apply_map g i s.val]
-    exact mem_smul_top_app g V.1 (J.ideal V ^ n) _ hs)
+    exact mem_smul_top_app g V.val (J.ideal V ^ n) _ hs)
 
 /-- The morphism induced on ideal powers is compatible with the two inclusions: that is what
 identifies it. -/

@@ -48,8 +48,8 @@ namespace Stacks.Picard
 the same subset, so the same group. -/
 def addSubgroupTorsionByAddEquivSubmodule (A : Type*) [AddCommGroup A] (m : ℤ) :
     AddSubgroup.torsionBy A m ≃+ Submodule.torsionBy ℤ A m where
-  toFun x := ⟨x.1, x.2⟩
-  invFun x := ⟨x.1, x.2⟩
+  toFun x := ⟨x.val, x.property⟩
+  invFun x := ⟨x.val, x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

@@ -338,7 +338,7 @@ theorem exists_normalizedBlowUpSeq_isModification_dominating
     {Y : Scheme.{u}} (f : Y ⟶ Spec (.of A)) (hf : IsModification f) :
     ∃ (W : Scheme.{u}) (g : W ⟶ Spec (.of A)) (h : W ⟶ Y),
       NormalizedBlowUpSeq (Spec (.of A)) W g ∧ IsNormal W ∧ IsModification g ∧ h ≫ f = g := by
-  let : IsNoetherianRing A := hNagata.1
+  let : IsNoetherianRing A := hNagata.isNoetherianRing
   let : IsNormal (Spec (.of A)) :=
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed A)
   have hNagataSpec : IsNagataScheme (Spec (.of A)) :=

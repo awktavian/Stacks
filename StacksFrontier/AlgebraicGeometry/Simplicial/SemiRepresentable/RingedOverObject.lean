@@ -111,7 +111,7 @@ instance isIso_totalRingedAugmentationAtLargeUniverse_fSharpInverseImage
 `a : (Sh((C/K)_total), O) ⟶ (Sh(C), O_C)` has a left adjoint: the structure map of `a` is an
 isomorphism, and the inverse image of sheaves of modules along `a` is restriction along the
 continuous functor `j_total` out of an essentially small site. -/
-instance totalRingedAugmentationAtLargeUniverse_isRightAdjoint_pullbackModules
+theorem totalRingedAugmentationAtLargeUniverse_isRightAdjoint_pullbackModules
     (X : AlgebraicGeometry.RingedSite.{u, v, max x u v w})
     (K : SimplicialObject (FormalCoproduct.{x} X.C)) :
     Functor.IsRightAdjoint
@@ -121,14 +121,19 @@ instance totalRingedAugmentationAtLargeUniverse_isRightAdjoint_pullbackModules
         v, max u v x, v, u}
       (totalLocalizationTopology K X.J) X.J (totalLocalizationFunctor K) _)
 
+attribute [local instance] totalRingedAugmentationAtLargeUniverse_isRightAdjoint_pullbackModules
+
 /-- The pullback `a^*` of sheaves of modules along the total augmentation of an arbitrary ringed
 site has a left adjoint. -/
-instance totalRingedAugmentation_isRightAdjoint_pullbackModules
+theorem totalRingedAugmentation_isRightAdjoint_pullbackModules
     (X : AlgebraicGeometry.RingedSite.{u, v, w})
     (K : SimplicialObject (FormalCoproduct.{x} X.C)) :
     (totalRingedAugmentation.{x, u, v, w} X K).toModulesHom.pullbackModules.IsRightAdjoint :=
   totalRingedAugmentationAtLargeUniverse_isRightAdjoint_pullbackModules.{x, u, v, w}
     (AlgebraicGeometry.RingedSite.liftedRingedSite.{x, u, v, w} X) K
+
+attribute [local instance]
+  CategoryTheory.SemiRepresentable.Simplicial.totalRingedAugmentation_isRightAdjoint_pullbackModules
 
 /-! ### The constructions over an object -/
 
@@ -182,9 +187,11 @@ def degreewiseRingedAugmentationOver (n : SimplexCategory) :
     (AlgebraicGeometry.RingedSite.liftedRingedSite.{x} (X.over U)) K n
 
 /-- The pullback `a^*` of sheaves of modules along the augmentation over `U` has a left adjoint. -/
-instance totalRingedAugmentationOver_isRightAdjoint_pullbackModules :
+theorem totalRingedAugmentationOver_isRightAdjoint_pullbackModules :
     (totalRingedAugmentationOver.{x, u, v, w} X U K).toModulesHom.pullbackModules.IsRightAdjoint :=
   totalRingedAugmentation_isRightAdjoint_pullbackModules.{x, max u v, v, w} (X.over U) K
+
+attribute [local instance] totalRingedAugmentationOver_isRightAdjoint_pullbackModules
 
 /-- The functor `a_! : Mod(O) ⥤ Mod(O_U)`: the left adjoint of the pullback `a^*` of sheaves of
 modules along the augmentation `a` of the total ringed site over `U`. -/

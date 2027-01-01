@@ -87,10 +87,10 @@ open `V ⊆ T` and a section `s` of `M` over `h⁻¹ V` there are a finite local
 value of `ψ` on the image of a section of `𝓖` under the unit of `h^* ⊣ h_*`. -/
 theorem exists_pullback_hom_app_unit_eq {Z T : Scheme.{u}} (h : Z ⟶ T) [QuasiCompact h]
     [QuasiSeparated h] [CompactSpace T] [QuasiSeparatedSpace T] [HasResolutionProperty T]
-    (M : Z.Modules) [M.IsQuasicoherent] (V : T.affineOpens) (s : Γ(M, h ⁻¹ᵁ V.1)) :
+    (M : Z.Modules) [M.IsQuasicoherent] (V : T.affineOpens) (s : Γ(M, h ⁻¹ᵁ V.val)) :
     ∃ (G : T.Modules) (_ : SheafOfModules.IsFiniteLocallyFree (R := T.ringCatSheaf) G)
       (ψ : (Scheme.Modules.pullback h).obj G ⟶ M),
-      ∀ y ∈ V.1, ∃ (V' : T.Opens) (hV' : V' ≤ V.1), y ∈ V' ∧ ∃ g : Γ(G, V'),
+      ∀ y ∈ V.val, ∃ (V' : T.Opens) (hV' : V' ≤ V.val), y ∈ V' ∧ ∃ g : Γ(G, V'),
         ψ.app (h ⁻¹ᵁ V')
             ((((Scheme.Modules.pullbackPushforwardAdjunction h).unit.app G).app V') g) =
           M.presheaf.map (homOfLE (h.preimage_mono hV')).op s := by
@@ -101,7 +101,7 @@ theorem exists_pullback_hom_app_unit_eq {Z T : Scheme.{u}} (h : Z ⟶ T) [QuasiC
   obtain ⟨G, hG, π, hπ⟩ := HasResolutionProperty.exists_finiteLocallyFree_quotient B
   refine ⟨G, hG, ((Scheme.Modules.pullbackPushforwardAdjunction h).homEquiv _ _).symm (π ≫ e),
     fun y hy => ?_⟩
-  obtain ⟨V', hV', hyV', g, hg⟩ := exists_app_eq_of_epi π hπ V.1 w y hy
+  obtain ⟨V', hV', hyV', g, hg⟩ := exists_app_eq_of_epi π hπ V.val w y hy
   refine ⟨V', hV', hyV', g, ?_⟩
   have hadj := (Scheme.Modules.pullbackPushforwardAdjunction h).homEquiv_unit (X := G) (Y := M)
     (((Scheme.Modules.pullbackPushforwardAdjunction h).homEquiv _ _).symm (π ≫ e))
@@ -195,13 +195,13 @@ theorem exists_hom_app_eq_smul_restrict_of_qcqs (f : X ⟶ S) (g : Y ⟶ S)
     [CompactSpace X] [QuasiSeparatedSpace X] [HasResolutionProperty X]
     [CompactSpace Y] [QuasiSeparatedSpace Y] [HasResolutionProperty Y]
     (F : (pullback f g).Modules) [F.IsQuasicoherent] (U : X.affineOpens) (V : Y.affineOpens)
-    (s : Γ(F, pullback.fst f g ⁻¹ᵁ U.1 ⊓ pullback.snd f g ⁻¹ᵁ V.1)) :
+    (s : Γ(F, pullback.fst f g ⁻¹ᵁ U.val ⊓ pullback.snd f g ⁻¹ᵁ V.val)) :
     ∃ (E : X.Modules) (G : Y.Modules)
       (_ : SheafOfModules.IsFiniteLocallyFree (R := X.ringCatSheaf) E)
       (_ : SheafOfModules.IsFiniteLocallyFree (R := Y.ringCatSheaf) G)
       (φ : externalTensorProduct f g E G ⟶ F),
       ∀ (W' : (pullback f g).Opens)
-        (hW' : W' ≤ pullback.fst f g ⁻¹ᵁ U.1 ⊓ pullback.snd f g ⁻¹ᵁ V.1)
+        (hW' : W' ≤ pullback.fst f g ⁻¹ᵁ U.val ⊓ pullback.snd f g ⁻¹ᵁ V.val)
         (c : Γ(pullback f g, W')) (p : (pullback f g : Scheme.{u})), p ∈ W' →
         ∃ (W'' : (pullback f g).Opens) (h : W'' ≤ W'), p ∈ W'' ∧
           ∃ u : Γ(externalTensorProduct f g E G, W''),
@@ -210,18 +210,18 @@ theorem exists_hom_app_eq_smul_restrict_of_qcqs (f : X ⟶ S) (g : Y ⟶ S)
   classical
   have : QuasiSeparatedSpace (pullback f g : Scheme.{u}) :=
     quasiSeparatedSpace_of_quasiSeparated (pullback.snd f g)
-  have hOc := (pullback.fst f g).isCompact_preimage U.2.isCompact
-  have : QuasiCompact (pullback.fst f g ⁻¹ᵁ U.1).ι := quasiCompact_opens_ι hOc
-  have hle : (pullback.fst f g ⁻¹ᵁ U.1).ι ''ᵁ
-      (pullback.fst f g ⁻¹ᵁ U.1).ι ⁻¹ᵁ (pullback.snd f g ⁻¹ᵁ V.1) ≤
-        pullback.fst f g ⁻¹ᵁ U.1 ⊓ pullback.snd f g ⁻¹ᵁ V.1 := by
+  have hOc := (pullback.fst f g).isCompact_preimage U.property.isCompact
+  have : QuasiCompact (pullback.fst f g ⁻¹ᵁ U.val).ι := quasiCompact_opens_ι hOc
+  have hle : (pullback.fst f g ⁻¹ᵁ U.val).ι ''ᵁ
+      (pullback.fst f g ⁻¹ᵁ U.val).ι ⁻¹ᵁ (pullback.snd f g ⁻¹ᵁ V.val) ≤
+        pullback.fst f g ⁻¹ᵁ U.val ⊓ pullback.snd f g ⁻¹ᵁ V.val := by
     rw [Scheme.Hom.image_preimage_eq_opensRange_inf, Scheme.Opens.opensRange_ι]
-  obtain ⟨s', hs'⟩ : ∃ s' : Γ(F.restrict (pullback.fst f g ⁻¹ᵁ U.1).ι,
-      (pullback.fst f g ⁻¹ᵁ U.1).ι ⁻¹ᵁ (pullback.snd f g ⁻¹ᵁ V.1)),
+  obtain ⟨s', hs'⟩ : ∃ s' : Γ(F.restrict (pullback.fst f g ⁻¹ᵁ U.val).ι,
+      (pullback.fst f g ⁻¹ᵁ U.val).ι ⁻¹ᵁ (pullback.snd f g ⁻¹ᵁ V.val)),
       s' = F.presheaf.map (homOfLE hle).op s := ⟨_, rfl⟩
   obtain ⟨G, hG, β, hβ⟩ := exists_pullback_hom_app_unit_eq (pullback.snd f g)
-    ((Scheme.Modules.pushforward (pullback.fst f g ⁻¹ᵁ U.1).ι).obj
-      (F.restrict (pullback.fst f g ⁻¹ᵁ U.1).ι)) V s'
+    ((Scheme.Modules.pushforward (pullback.fst f g ⁻¹ᵁ U.val).ι).obj
+      (F.restrict (pullback.fst f g ⁻¹ᵁ U.val).ι)) V s'
   have hPfl : SheafOfModules.IsFiniteLocallyFree (R := (pullback f g).ringCatSheaf)
       ((Scheme.Modules.pullback (pullback.snd f g)).obj G) :=
     SheafOfModules.IsFiniteLocallyFree.pullback_scheme _ G hG
@@ -231,9 +231,9 @@ theorem exists_hom_app_eq_smul_restrict_of_qcqs (f : X ⟶ S) (g : Y ⟶ S)
   have : (sheafHomModules ((Scheme.Modules.pullback (pullback.snd f g)).obj G) F).IsQuasicoherent :=
     isQuasicoherent_sheafHomModules _ F hPfp
   obtain ⟨t, ht⟩ : ∃ t : Γ(sheafHomModules ((Scheme.Modules.pullback (pullback.snd f g)).obj G) F,
-      pullback.fst f g ⁻¹ᵁ U.1),
-      t = (restrFun (pullback f g).sheaf.obj (pullback.fst f g ⁻¹ᵁ U.1)).map β.val ≫
-        (restrictUnitSliceIso (pullback.fst f g ⁻¹ᵁ U.1) F).inv := ⟨_, rfl⟩
+      pullback.fst f g ⁻¹ᵁ U.val),
+      t = (restrFun (pullback f g).sheaf.obj (pullback.fst f g ⁻¹ᵁ U.val)).map β.val ≫
+        (restrictUnitSliceIso (pullback.fst f g ⁻¹ᵁ U.val) F).inv := ⟨_, rfl⟩
   obtain ⟨E, hE, ψ, hψ⟩ := exists_pullback_hom_app_unit_eq (pullback.fst f g)
     (sheafHomModules ((Scheme.Modules.pullback (pullback.snd f g)).obj G) F) U t
   obtain ⟨φ, hφ⟩ : ∃ φ : externalTensorProduct f g E G ⟶ F, ∀ (W : (pullback f g).Opens)
@@ -251,7 +251,7 @@ theorem exists_hom_app_eq_smul_restrict_of_qcqs (f : X ⟶ S) (g : Y ⟶ S)
   have h₀ : W'' ≤ W' := inf_le_left.trans inf_le_left
   have h₁ : W'' ≤ pullback.fst f g ⁻¹ᵁ U' := inf_le_left.trans inf_le_right
   have h₂ : W'' ≤ pullback.snd f g ⁻¹ᵁ V' := inf_le_right
-  have h₃ : W'' ≤ pullback.fst f g ⁻¹ᵁ U.1 ⊓ pullback.snd f g ⁻¹ᵁ V.1 := h₀.trans hW'
+  have h₃ : W'' ≤ pullback.fst f g ⁻¹ᵁ U.val ⊓ pullback.snd f g ⁻¹ᵁ V.val := h₀.trans hW'
   set a := ((Scheme.Modules.pullback (pullback.fst f g)).obj E).presheaf.map (homOfLE h₁).op
     ((((Scheme.Modules.pullbackPushforwardAdjunction (pullback.fst f g)).unit.app E).app U') x)
     with ha
@@ -265,18 +265,18 @@ theorem exists_hom_app_eq_smul_restrict_of_qcqs (f : X ⟶ S) (g : Y ⟶ S)
   rw [Scheme.Modules.Hom.app_smul, hτ, hφ, Scheme.Modules.map_smul,
     map_homOfLE_map_homOfLE]
   congr 1
-  have hWO : W'' ≤ pullback.fst f g ⁻¹ᵁ U.1 := h₃.trans inf_le_left
+  have hWO : W'' ≤ pullback.fst f g ⁻¹ᵁ U.val := h₃.trans inf_le_left
   have hψa : ψ.app W'' a =
       (sheafHomModules ((Scheme.Modules.pullback (pullback.snd f g)).obj G) F).presheaf.map
         (homOfLE hWO).op t := by
     rw [ha, app_map_unit_eq_of_app_unit_eq _ ψ _ t x (hx.trans (by rw [ht])) h₁]
   have hβb : β.app W'' b =
-      ((Scheme.Modules.restrictAdjunction (pullback.fst f g ⁻¹ᵁ U.1).ι).unit.app F).app W''
+      ((Scheme.Modules.restrictAdjunction (pullback.fst f g ⁻¹ᵁ U.val).ι).unit.app F).app W''
         (F.presheaf.map (homOfLE h₃).op s) := by
     rw [hb, app_map_unit_eq_of_app_unit_eq _ β _ s' y hy h₂, hs',
       Scheme.Modules.restrictAdjunction_unit_app_app]
     refine Eq.trans ?_ (map_homOfLE_map_homOfLE F h₃
-      ((pullback.fst f g ⁻¹ᵁ U.1).ι.image_preimage_le W'') s).symm
+      ((pullback.fst f g ⁻¹ᵁ U.val).ι.image_preimage_le W'') s).symm
     change F.presheaf.map (homOfLE (Scheme.Hom.image_mono _ (Scheme.Hom.preimage_mono _
       (h₂.trans ((pullback.snd f g).preimage_mono hV'))))).op
         (F.presheaf.map (homOfLE hle).op s) = _
@@ -300,23 +300,23 @@ theorem exists_isFiniteLocallyFree_epi_externalTensorProduct_of_isFiniteType (f 
   classical
   obtain ⟨m, U, V, haff, hcov⟩ := exists_finite_affine_product_cover f g
   have hgen : ∀ i : Fin m, ∃ (k : ℕ)
-      (s : Fin k → Γ(F, pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1)),
+      (s : Fin k → Γ(F, pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val)),
       ∀ (W₁ : (pullback f g).Opens)
-        (h₁ : W₁ ≤ pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1)
+        (h₁ : W₁ ≤ pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val)
         (t : Γ(F, W₁)) (p : (pullback f g : Scheme.{u})), p ∈ W₁ →
         ∃ (W₂ : (pullback f g).Opens) (h₂ : W₂ ≤ W₁)
-          (h₃ : W₂ ≤ pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1), p ∈ W₂ ∧
+          (h₃ : W₂ ≤ pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val), p ∈ W₂ ∧
           ∃ c : Fin k → Γ(pullback f g, W₂),
             F.presheaf.map (homOfLE h₂).op t =
               ∑ j, c j • F.presheaf.map (homOfLE h₃).op (s j) := by
     intro i
-    have : Module.Finite Γ(pullback f g, pullback.fst f g ⁻¹ᵁ (U i).1 ⊓
-        pullback.snd f g ⁻¹ᵁ (V i).1)
-        Γ(F, pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1) :=
+    have : Module.Finite Γ(pullback f g, pullback.fst f g ⁻¹ᵁ (U i).val ⊓
+        pullback.snd f g ⁻¹ᵁ (V i).val)
+        Γ(F, pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val) :=
       Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F (haff i)
     obtain ⟨k, s, hs⟩ := Module.Finite.exists_fin (R := Γ(pullback f g,
-      pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1))
-      (M := Γ(F, pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1))
+      pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val))
+      (M := Γ(F, pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val))
     exact ⟨k, s, fun W₁ h₁ t p hp =>
       exists_sum_smul_sections_of_span_eq_top F (haff i) s hs h₁ t p hp⟩
   choose k s hs using hgen
@@ -327,14 +327,14 @@ theorem exists_isFiniteLocallyFree_epi_externalTensorProduct_of_isFiniteType (f 
     (fun l => hEm l.1 l.2) (fun l => hGm l.1 l.2) (fun l => φ l.1 l.2)
   choose ι hι using hfac
   refine ⟨E', G', hE', hG', θ, epi_of_exists_app_eq θ fun W t p hp => ?_⟩
-  have hpT : p ∈ ⨆ i, pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1 := by
+  have hpT : p ∈ ⨆ i, pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val := by
     rw [hcov]
     trivial
   obtain ⟨i, hpi⟩ := Opens.mem_iSup.mp hpT
   obtain ⟨W₂, h₂, h₃, hpW₂, c, hc⟩ :=
-    hs i (W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1)) inf_le_right
+    hs i (W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val)) inf_le_right
       (F.presheaf.map (homOfLE (inf_le_left :
-        W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).1 ⊓ pullback.snd f g ⁻¹ᵁ (V i).1) ≤ W)).op t)
+        W ⊓ (pullback.fst f g ⁻¹ᵁ (U i).val ⊓ pullback.snd f g ⁻¹ᵁ (V i).val) ≤ W)).op t)
       p ⟨hp, hpi⟩
   choose Wl hWl hpWl u hu using fun j => hφ i j W₂ h₃ (c j) p hpW₂
   obtain ⟨Wc, hpWc, hWcW₂, hWcl⟩ := exists_opens_mem_le_of_fin Wl hpWl W₂ hpW₂

@@ -25,6 +25,9 @@ proof of [Stacks, Tag 0CX9] and the cohomology sheaves of `K`.
 * [Stacks Project, Tag 0CX9](https://stacks.math.columbia.edu/tag/0CX9)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -33,9 +36,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] enoughInjectives_modules_ringUniverse
   isGrothendieckAbelian_modules_ringUniverse
@@ -47,32 +47,35 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 cohomology sheaves and an affine étale chart `U`, the edge map
 `Hᵠ(RΓ(U, K)) ⟶ Γ(U, Hᵠ(K))` is an isomorphism. -/
 theorem isIso_hypercohomologyEdge_app_of_isAffineChart (K : spaceDerivedCategory B S hS X)
-    (hK : spaceQuasicoherentProp B S hS X K) (U : SmallEtale B S hS X.1)
-    (hU : IsAffineChart B S hS X.1 U) (q : ℤ) :
+    (hK : spaceQuasicoherentProp B S hS X K) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffineChart B S hS X.obj U) (q : ℤ) :
     IsIso ((Stacks.Cohomology.HypercohomologyEdge.hypercohomologyEdge
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U q).app
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O) U q).app
         K) := by
-  have := smallEtaleRingedSite_hasSheafify B S hS X.1 X.2
+  have := smallEtaleRingedSite_hasSheafify B S hS X.obj X.property
   refine Stacks.Cohomology.HypercohomologyEdge.isIso_hypercohomologyEdge_app_of_acyclic_cover.{
       u + 1, u, u, u, u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U K
-    (IsAffineChart B S hS X.1) (hasEnoughObjects_isAffineChart B S hS X.1)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) U K
+    (IsAffineChart B S hS X.obj) (hasEnoughObjects_isAffineChart B S hS X.obj)
     (fun V hV p hp m => ?_) hU q
-  exact isZero_rightDerived_evaluation_of_isAffineChart B S hS X.1 X.2 _ (hK m) V hV p hp
+  exact isZero_rightDerived_evaluation_of_isAffineChart B S hS X.obj X.property _ (hK m) V hV p hp
 
 /-- **`Hᵠ(RΓ(U, K)) ≅ Γ(U, Hᵠ(K))`** for `K` in `D_QCoh(𝒪_X)` and `U` an affine chart, as
 `𝒪_X(U)`-modules: the inverse of the edge map. -/
 def chartDerivedSectionsHomologyIso (K : spaceDerivedCategory B S hS X)
-    (hK : spaceQuasicoherentProp B S hS X K) (U : SmallEtale B S hS X.1)
-    (hU : IsAffineChart B S hS X.1 U) (q : ℤ) :
+    (hK : spaceQuasicoherentProp B S hS X K) (U : SmallEtale B S hS X.obj)
+    (hU : IsAffineChart B S hS X.obj U) (q : ℤ) :
     ((spaceDerivedHomology B S hS X q).obj K).val.obj (op U) ≅
       (DerivedCategory.homologyFunctor _ q).obj
         ((Stacks.Cohomology.HypercohomologyEdge.HomologyComparison.derivedSections
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U).obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) U).obj
           K) :=
   haveI := isIso_hypercohomologyEdge_app_of_isAffineChart B S hS X K hK U hU q
   (asIso ((Stacks.Cohomology.HypercohomologyEdge.hypercohomologyEdge
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U q).app
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O) U q).app
         K)).symm
 
 end AlgebraicGeometry.Space

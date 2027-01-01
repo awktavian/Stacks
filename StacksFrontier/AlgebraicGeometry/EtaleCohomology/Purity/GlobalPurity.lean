@@ -46,22 +46,22 @@ theorem exists_isOpen_isIrreducible_of_smooth {k : Type u} [Field k] {Y : Scheme
   have : IsNormal (Spec (.of k)) :=
     isNormal_spec_of_isNormalRing (IsNormalRing.of_isIntegrallyClosed k)
   have : IsLocallyNoetherian Y := LocallyOfFiniteType.isLocallyNoetherian g
-  obtain ⟨V, hzV⟩ : ∃ V : Y.affineOpens, z ∈ V.1 := by
+  obtain ⟨V, hzV⟩ : ∃ V : Y.affineOpens, z ∈ V.val := by
     rw [← TopologicalSpace.Opens.mem_iSup, iSup_affineOpens_eq_top]
     trivial
-  have : IsAffine V.1.toScheme := V.2
-  have : IsNoetherian V.1.toScheme := ⟨⟩
-  have : IsNormal V.1.toScheme := isNormal_of_smooth (V.1.ι ≫ g)
+  have : IsAffine V.val.toScheme := V.property
+  have : IsNoetherian V.val.toScheme := ⟨⟩
+  have : IsNormal V.val.toScheme := isNormal_of_smooth (V.val.ι ≫ g)
   obtain ⟨ι, _, W, _, hint, ⟨e⟩⟩ :=
-    (isNormal_iff_exists_iso_finite_coproduct_integral_normal V.1.toScheme).mp inferInstance
+    (isNormal_iff_exists_iso_finite_coproduct_integral_normal V.val.toScheme).mp inferInstance
   obtain ⟨⟨i, w⟩, hw⟩ := (sigmaMk W).surjective (e.hom ⟨z, hzV⟩)
   rw [sigmaMk_mk] at hw
-  let j : W i ⟶ Y := Sigma.ι W i ≫ e.inv ≫ V.1.ι
+  let j : W i ⟶ Y := Sigma.ι W i ≫ e.inv ≫ V.val.ι
   have := hint i
   refine ⟨Set.range j, j.isOpenEmbedding.isOpen_range, ⟨w, ?_⟩, ?_⟩
-  · show V.1.ι (e.inv (Sigma.ι W i w)) = z
+  · change V.val.ι (e.inv (Sigma.ι W i w)) = z
     rw [hw]
-    show (e.hom ≫ e.inv ≫ V.1.ι) ⟨z, hzV⟩ = z
+    change (e.hom ≫ e.inv ≫ V.val.ι) ⟨z, hzV⟩ = z
     rw [e.hom_inv_id_assoc]
     rfl
   · rw [← Set.image_univ]
@@ -107,7 +107,7 @@ theorem isZero_extensionByZero_of_forall_notMem {T : Scheme.{u}} (O : T.Opens)
     (hO : ∀ x : T, x ∉ O) (H : EtaleModules.{u, 0} (ZMod N) O) :
     IsZero ((etaleModuleExtensionByZero.{u, 0} (ZMod N) O.ι).obj H) := by
   have hH : IsZero H := isZero_etaleModule_of_forall_isZero_sections (ZMod N) H fun V =>
-    isZero_etaleModule_sections_of_isEmpty (ZMod N) H V ⟨fun v => hO _ (V.hom.base v).2⟩
+    isZero_etaleModule_sections_of_isEmpty (ZMod N) H V ⟨fun v => hO _ (V.hom.base v).property⟩
   exact Functor.map_isZero _ hH
 
 /-- **The counit of extension by zero from an open containing every point is invertible.** -/

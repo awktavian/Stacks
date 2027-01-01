@@ -31,7 +31,7 @@ namespace Stacks.AlgebraicGeometry.ComponentDegrees
 
 /-- The image of the reduced component `ζ` in `X` is the closure of `ζ`. -/
 private theorem range_reducedComponentι_base (X : Scheme.{u}) (ζ : genericPointsOne X) :
-    Set.range (reducedComponentι X ζ).base = closure ({ζ.1} : Set X) := by
+    Set.range (reducedComponentι X ζ).base = closure ({ζ.val} : Set X) := by
   rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.coe_support_vanishingIdeal]
   rfl
 
@@ -45,7 +45,7 @@ theorem exists_reducedComponent_hom_of_surjective {X Y : Scheme.{u}} (c : X ⟶ 
     ∃ (ζ : genericPointsOne X) (g : reducedComponent X ζ ⟶ reducedComponent Y ζ₁),
       g ≫ reducedComponentι Y ζ₁ = reducedComponentι X ζ ≫ c ∧
         ¬ ∃ y : reducedComponent Y ζ₁, ∀ x : reducedComponent X ζ, g.base x = y := by
-  obtain ⟨x, hx⟩ := hsurj ζ₁.1
+  obtain ⟨x, hx⟩ := hsurj ζ₁.val
   -- the generic point `η` of an irreducible component through `x`
   have hirr : IsIrreducible (irreducibleComponent x) := isIrreducible_irreducibleComponent
   set η := hirr.genericPoint with hηdef
@@ -55,24 +55,24 @@ theorem exists_reducedComponent_hom_of_surjective {X Y : Scheme.{u}} (c : X ⟶ 
       (irreducibleComponent_mem_irreducibleComponents x)).closure_eq] at h
   have hηx : η ⤳ x := specializes_iff_mem_closure.mpr (hη ▸ mem_irreducibleComponent)
   -- `c η = ζ₁`
-  have hcη : c.base η = ζ₁.1 := by
-    have h₁ : c.base η ⤳ ζ₁.1 := hx ▸ hηx.map c.base.hom.continuous
-    have h₂ : ζ₁.1 ⤳ c.base η :=
-      Scheme.le_iff_specializes.mp (isMax_of_mem_genericPoints ζ₁.1
-        (mem_genericPointsOne_iff.mp ζ₁.2).1 (Scheme.le_iff_specializes.mpr h₁))
+  have hcη : c.base η = ζ₁.val := by
+    have h₁ : c.base η ⤳ ζ₁.val := hx ▸ hηx.map c.base.hom.continuous
+    have h₂ : ζ₁.val ⤳ c.base η :=
+      Scheme.le_iff_specializes.mp (isMax_of_mem_genericPoints ζ₁.val
+        (mem_genericPointsOne_iff.mp ζ₁.property).1 (Scheme.le_iff_specializes.mpr h₁))
     exact (h₁.antisymm h₂).eq
   -- a point `y ≠ ζ₁` of `closure {ζ₁}`
-  obtain ⟨y, hy, hyne⟩ : ∃ y ∈ closure ({ζ₁.1} : Set Y), y ≠ ζ₁.1 := by
+  obtain ⟨y, hy, hyne⟩ : ∃ y ∈ closure ({ζ₁.val} : Set Y), y ≠ ζ₁.val := by
     by_contra hcon
     push Not at hcon
-    have : Nonempty (closure ({ζ₁.1} : Set Y)) := ⟨⟨ζ₁.1, subset_closure rfl⟩⟩
-    have : Subsingleton (closure ({ζ₁.1} : Set Y)) :=
-      ⟨fun a b => Subtype.ext ((hcon a a.2).trans (hcon b b.2).symm)⟩
-    have h0 := (mem_genericPointsOne_iff.mp ζ₁.2).2
+    have : Nonempty (closure ({ζ₁.val} : Set Y)) := ⟨⟨ζ₁.val, subset_closure rfl⟩⟩
+    have : Subsingleton (closure ({ζ₁.val} : Set Y)) :=
+      ⟨fun a b => Subtype.ext ((hcon a a.property).trans (hcon b b.property).symm)⟩
+    have h0 := (mem_genericPointsOne_iff.mp ζ₁.property).2
     rw [topologicalKrullDim_eq_zero_of_subsingleton] at h0
     exact zero_ne_one h0
   -- `c (closure {η}) ⊇ closure {ζ₁}`
-  have himg : closure ({ζ₁.1} : Set Y) ⊆ c.base '' closure ({η} : Set X) :=
+  have himg : closure ({ζ₁.val} : Set Y) ⊆ c.base '' closure ({η} : Set X) :=
     closure_minimal (Set.singleton_subset_iff.mpr ⟨η, subset_closure rfl, hcη⟩)
       (hcl _ isClosed_closure)
   obtain ⟨x', hx'η, hx'y⟩ := himg hy
@@ -85,11 +85,11 @@ theorem exists_reducedComponent_hom_of_surjective {X Y : Scheme.{u}} (c : X ⟶ 
     exact one_le_topologicalKrullDim_of_specializes_of_ne hs fun h =>
       hx'ne (congrArg Subtype.val h).symm
   let ζ : genericPointsOne X := ⟨η, mem_genericPointsOne_iff.mpr ⟨by
-    show closure ({η} : Set X) ∈ irreducibleComponents X
+    change closure ({η} : Set X) ∈ irreducibleComponents X
     rw [hη]
     exact irreducibleComponent_mem_irreducibleComponents x, hdim⟩⟩
   -- the factorization
-  let Z₁ : Closeds Y := ⟨closure ({ζ₁.1} : Set Y), isClosed_closure⟩
+  let Z₁ : Closeds Y := ⟨closure ({ζ₁.val} : Set Y), isClosed_closure⟩
   have hrange : ∀ p : reducedComponent X ζ, (reducedComponentι X ζ).base p ∈
       closure ({η} : Set X) := by
     intro p
@@ -130,7 +130,7 @@ theorem mem_closure_of_reducedComponent_hom {X Y : Scheme.{u}} (c : X ⟶ Y)
     {ζ : genericPointsOne X} {ζ₁ : genericPointsOne Y}
     (g : reducedComponent X ζ ⟶ reducedComponent Y ζ₁)
     (hg : g ≫ reducedComponentι Y ζ₁ = reducedComponentι X ζ ≫ c) {x : X}
-    (hx : x ∈ closure ({ζ.1} : Set X)) : c.base x ∈ closure ({ζ₁.1} : Set Y) := by
+    (hx : x ∈ closure ({ζ.val} : Set X)) : c.base x ∈ closure ({ζ₁.val} : Set Y) := by
   obtain ⟨p, rfl⟩ := (range_reducedComponentι_base X ζ).superset hx
   have h := (range_reducedComponentι_base Y ζ₁).subset
     (Set.mem_range_self (g.base p))
@@ -143,12 +143,12 @@ theorem not_exists_forall_eq_of_reducedComponent_hom {X Y : Scheme.{u}} (c : X �
     (g : reducedComponent X ζ ⟶ reducedComponent Y ζ₁)
     (hg : g ≫ reducedComponentι Y ζ₁ = reducedComponentι X ζ ≫ c)
     (hnc : ¬ ∃ y : reducedComponent Y ζ₁, ∀ x : reducedComponent X ζ, g.base x = y) :
-    ¬ ∃ y : Y, ∀ x ∈ closure ({ζ.1} : Set X), c.base x = y := by
+    ¬ ∃ y : Y, ∀ x ∈ closure ({ζ.val} : Set X), c.base x = y := by
   rintro ⟨y, hy⟩
   have := isIntegral_reducedComponent X ζ
   obtain ⟨p₀⟩ : Nonempty (reducedComponent X ζ) := inferInstance
   have hmem : ∀ p : reducedComponent X ζ, (reducedComponentι X ζ).base p ∈
-      closure ({ζ.1} : Set X) := by
+      closure ({ζ.val} : Set X) := by
     intro p
     exact (range_reducedComponentι_base X ζ).subset (Set.mem_range_self p)
   refine hnc ⟨g.base p₀, fun p => (reducedComponentι Y ζ₁).isClosedEmbedding.injective ?_⟩

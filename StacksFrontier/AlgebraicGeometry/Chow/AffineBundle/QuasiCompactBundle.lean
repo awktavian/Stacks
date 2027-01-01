@@ -56,12 +56,12 @@ theorem locallyFinite_closure_image_of_quasiCompact {X Y : Scheme.{u}} (f : X �
   intro y
   obtain ⟨V, hV, hyV, -⟩ := AlgebraicGeometry.exists_isAffineOpen_mem_and_subset
     (U := (⊤ : Y.Opens)) (x := y) (by simp)
-  refine ⟨(V : Set Y), (V.2.mem_nhds_iff).mpr hyV, Set.Finite.subset
+  refine ⟨(V : Set Y), (V.is_open'.mem_nhds_iff).mpr hyV, Set.Finite.subset
     (hW.finite_nonempty_inter_compact
-      (QuasiCompact.isCompact_preimage (f := f) (V : Set Y) V.2 hV.isCompact)) ?_⟩
+      (QuasiCompact.isCompact_preimage (f := f) (V : Set Y) V.is_open' hV.isCompact)) ?_⟩
   intro i hi
   obtain ⟨z, hzclos, hzV⟩ := hi
-  obtain ⟨w, hwV, x, hxW, hxw⟩ := mem_closure_iff.mp hzclos (V : Set Y) V.2 hzV
+  obtain ⟨w, hwV, x, hxW, hxw⟩ := mem_closure_iff.mp hzclos (V : Set Y) V.is_open' hzV
   exact ⟨x, hxW, by simpa only [Set.mem_preimage, hxw] using hwV⟩
 
 /-- If `f` is an affine-space bundle and `{W_j}` is a locally finite family of subsets of its

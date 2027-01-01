@@ -33,15 +33,19 @@ Grothendieck abelianness of both categories of modules — is found at these uni
 * [Stacks Project, Tag 08PC](https://stacks.math.columbia.edu/tag/08PC)
 -/
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyBaseTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.hasSheafifyTopology
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isCocontinuous
+attribute [local instance] Stacks.Sites.FibredCategory.FibredCategorySituation.isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveBaseTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.wEqualsLocallyBijectiveTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory Stacks.Cohomology.DerivedLowerShriek
-
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against modules in the pinned universe `u + 1`;
-the structures used here are those of the fibred category situation. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 

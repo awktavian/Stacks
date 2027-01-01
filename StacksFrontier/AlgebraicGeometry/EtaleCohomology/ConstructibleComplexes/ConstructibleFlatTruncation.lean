@@ -134,8 +134,8 @@ public theorem exists_flatConstructibleRepresentative_of_isFlat_cokernel
     ⟨P.prop_of_iso e.symm hN.1, Stacks.SheafOfModules.isFlat_of_iso_freeUniverse
       (X := constantCoefficientRingedSite.{u, w, r} B X Λ) (Φ.mapIso e.symm) hN.2⟩
   have hQzero : ∀ M, IsZero M → Q M := fun M hM =>
-    ⟨P.prop_of_isZero hM, Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero _
-      (Φ.map_isZero hM)⟩
+    ⟨P.prop_of_isZero hM, Stacks.SheafOfModules.DerivedTensorProduct.isFlat_of_isZero
+      (Y := constantCoefficientRingedSite.{u, w, r} B X Λ) _ (Φ.map_isZero hM)⟩
   have hLQ : ∀ i : ℤ, Q (L.X i) := fun i =>
     ⟨isConstructibleModuleSheaf_of_isConstructibleFlatModuleSheaf B X Λ (hLterm i),
       isFlat_moduleSheafOverConstantCoefficients_of_isConstructibleFlatModuleSheaf B X Λ

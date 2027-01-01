@@ -118,7 +118,7 @@ def restrictPresheafFunctor :
 /-- Restriction of a sheaf on `X` to a presheaf on `B`. -/
 @[implicit_reducible]
 def restrictOfSheaf (F : TopCat.Sheaf (Type u) X) : PresheafOnBasis B :=
-  (restrictPresheafFunctor B).obj F.1
+  (restrictPresheafFunctor B).obj F.obj
 
 lemma PresheafOnBasis.restrictMap_apply (F : PresheafOnBasis B) {U V : BasisCat B}
     (h : V.obj ≤ U.obj) (s : F.obj (op U)) : F.restrictMap B h s = F.map (basisHom B h).op s :=
@@ -126,7 +126,7 @@ lemma PresheafOnBasis.restrictMap_apply (F : PresheafOnBasis B) {U V : BasisCat 
 
 lemma restrictOfSheaf_restrictMap (F : TopCat.Sheaf (Type u) X) {U V : BasisCat B}
     (h : V.obj ≤ U.obj) (s : (restrictOfSheaf B F).obj (op U)) :
-    (restrictOfSheaf B F).restrictMap B h s = F.1.map (homOfLE h).op s :=
+    (restrictOfSheaf B F).restrictMap B h s = F.obj.map (homOfLE h).op s :=
   rfl
 
 /-- The hom-sets of `Opens X` are subsingletons, so the restriction maps of a
@@ -144,30 +144,30 @@ private lemma basisMap_congr_of_hom_eq (F : PresheafOnBasis B) {A C : (BasisCat 
 
 /-- The sheaf condition of a sheaf on `X` in "unique gluing" form. -/
 lemma sheaf_unique_gluing (F : TopCat.Sheaf (Type u) X) :
-    TopCat.Presheaf.IsSheafUniqueGluing F.1 :=
-  (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types F.1).mp F.2
+    TopCat.Presheaf.IsSheafUniqueGluing F.obj :=
+  (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types F.obj).mp F.property
 
 private lemma sheaf_eq_of_locally_eq (F : TopCat.Sheaf (Type u) X)
     {ι : Type u} (V : ι → Opens X)
-    (a b : F.1.obj (op (⨆ i, V i)))
-    (h : ∀ i, F.1.map (Opens.leSupr V i).op a = F.1.map (Opens.leSupr V i).op b) :
+    (a b : F.obj.obj (op (⨆ i, V i)))
+    (h : ∀ i, F.obj.map (Opens.leSupr V i).op a = F.obj.map (Opens.leSupr V i).op b) :
     a = b := by
   have hsheaf := sheaf_unique_gluing F
-  let sf : (i : ι) → F.1.obj (op (V i)) := fun i => F.1.map (Opens.leSupr V i).op a
-  have hcompat_sf : TopCat.Presheaf.IsCompatible F.1 V sf := by
+  let sf : (i : ι) → F.obj.obj (op (V i)) := fun i => F.obj.map (Opens.leSupr V i).op a
+  have hcompat_sf : TopCat.Presheaf.IsCompatible F.obj V sf := by
     intro i' j'
     rw [← Functor.map_comp_apply, ← Functor.map_comp_apply]
     congr 1
-  have ha_glue : TopCat.Presheaf.IsGluing F.1 V sf a := fun i' => rfl
-  have hb_glue : TopCat.Presheaf.IsGluing F.1 V sf b := fun i' => (h i').symm
+  have ha_glue : TopCat.Presheaf.IsGluing F.obj V sf a := fun i' => rfl
+  have hb_glue : TopCat.Presheaf.IsGluing F.obj V sf b := fun i' => (h i').symm
   exact (hsheaf V sf hcompat_sf).unique ha_glue hb_glue
 
 private lemma sheaf_eq_of_cover (F : TopCat.Sheaf (Type u) X)
     {ι : Type u} (V : ι → Opens X) (W : Opens X)
     (hcov : ⨆ i, V i = W)
-    (a b : F.1.obj (op W))
-    (h : ∀ i, F.1.map ((le_iSup V i).trans_eq hcov).hom.op a =
-              F.1.map ((le_iSup V i).trans_eq hcov).hom.op b) :
+    (a b : F.obj.obj (op W))
+    (h : ∀ i, F.obj.map ((le_iSup V i).trans_eq hcov).hom.op a =
+              F.obj.map ((le_iSup V i).trans_eq hcov).hom.op b) :
     a = b := by
   subst hcov
   exact sheaf_eq_of_locally_eq F V a b h
@@ -178,7 +178,7 @@ private lemma exists_basis_cover (hB : Opens.IsBasis B) (W : Opens X) (A : ↑W 
     (hA : ∀ p, (p : X) ∈ A p) (hAW : ∀ p, A p ≤ W) :
     ∃ Vf : ↑W → Opens X, (∀ p, Vf p ∈ B) ∧ (∀ p, Vf p ≤ A p) ∧ ⨆ p, Vf p = W := by
   choose Vf hVfB hxVf hVfle using fun p : ↑W =>
-    Opens.isBasis_iff_nbhd.mp hB (U := A p) (x := p.1) (hA p)
+    Opens.isBasis_iff_nbhd.mp hB (U := A p) (x := p.val) (hA p)
   exact ⟨Vf, hVfB, hVfle, le_antisymm (iSup_le fun p => (hVfle p).trans (hAW p))
     fun x hx => Opens.mem_iSup.mpr ⟨⟨x, hx⟩, hxVf ⟨x, hx⟩⟩⟩
 
@@ -188,9 +188,9 @@ private lemma exists_basis_cover_subordinate (hB : Opens.IsBasis B) {ι : Type*}
     (A : ι → Opens X) (hV : V ≤ ⨆ i, A i) :
     ∃ (j : ↑V → ι) (Z : ↑V → BasisCat B), (∀ p, (Z p).obj ≤ V) ∧
       (∀ p, (Z p).obj ≤ A (j p)) ∧ ⨆ p, (Z p).obj = V := by
-  choose j hj using fun p : ↑V => Opens.mem_iSup.mp (hV p.2)
+  choose j hj using fun p : ↑V => Opens.mem_iSup.mp (hV p.property)
   obtain ⟨Vf, hVfB, hVfle, hcov⟩ := exists_basis_cover B hB V (fun p => V ⊓ A (j p))
-    (fun p => ⟨p.2, hj p⟩) fun _ => inf_le_left
+    (fun p => ⟨p.property, hj p⟩) fun _ => inf_le_left
   exact ⟨j, fun p => ⟨Vf p, hVfB p⟩, fun p => (hVfle p).trans inf_le_left,
     fun p => (hVfle p).trans inf_le_right, hcov⟩
 
@@ -224,25 +224,25 @@ private lemma isSheafOnBasis_restrict_glue (hB : Opens.IsBasis B) (F : TopCat.Sh
               ((le_iSup (fun j => ((𝒰 j).obj : Opens X)) i).trans_eq hcov) t
             = s i := by
   let U' : ι → Opens X := fun i => (𝒰 i).obj
-  have hcompat : TopCat.Presheaf.IsCompatible F.1 U' s := by
+  have hcompat : TopCat.Presheaf.IsCompatible F.obj U' s := by
     intro i j
     obtain ⟨Vf, hVfB, hVfle, hVcov⟩ := exists_basis_cover B hB (U' i ⊓ U' j) (fun _ => U' i ⊓ U' j)
-      (fun p => p.2) fun _ => le_rfl
+      (fun p => p.property) fun _ => le_rfl
     apply sheaf_eq_of_cover F Vf (U' i ⊓ U' j) hVcov
     intro p
     have hVi : Vf p ≤ (𝒰 i).obj := (hVfle p).trans inf_le_left
     have hVj : Vf p ≤ (𝒰 j).obj := (hVfle p).trans inf_le_right
-    have hc : F.1.map hVi.hom.op (s i) = F.1.map hVj.hom.op (s j) :=
+    have hc : F.obj.map hVi.hom.op (s i) = F.obj.map hVj.hom.op (s j) :=
       compat i j ⟨Vf p, hVfB p⟩ hVi hVj
     simp only [← Functor.map_comp_apply]
-    exact (map_congr_of_hom_eq F.1 _ hVi.hom.op (s i)).trans
-      (hc.trans (map_congr_of_hom_eq F.1 hVj.hom.op _ (s j)))
+    exact (map_congr_of_hom_eq F.obj _ hVi.hom.op (s i)).trans
+      (hc.trans (map_congr_of_hom_eq F.obj hVj.hom.op _ (s j)))
   obtain ⟨t, ht, _⟩ := sheaf_unique_gluing F U' s hcompat
   have heq : (⨆ i, U' i) = U.obj := hcov
-  refine ⟨F.1.map (eqToHom (congrArg op heq)) t, fun i => ?_⟩
+  refine ⟨F.obj.map (eqToHom (congrArg op heq)) t, fun i => ?_⟩
   rw [restrictOfSheaf_restrictMap]
   rw [← Functor.map_comp_apply]
-  exact (map_congr_of_hom_eq F.1 _ (Opens.leSupr U' i).op t).trans (ht i)
+  exact (map_congr_of_hom_eq F.obj _ (Opens.leSupr U' i).op t).trans (ht i)
 
 /-- Restricting a sheaf on `X` along the inclusion of the basis `B` gives a
 sheaf on `B`. -/
@@ -285,48 +285,49 @@ private lemma restrictFunctor_faithful (hB : Opens.IsBasis B) :
     exact h''
   apply ConcreteCategory.hom_ext
   intro s
-  obtain ⟨Vf, hVfB, -, hcov⟩ := exists_basis_cover B hB U.unop (fun _ => U.unop) (fun p => p.2)
-    fun _ => le_rfl
+  obtain ⟨Vf, hVfB, -, hcov⟩ :=
+    exists_basis_cover B hB U.unop (fun _ => U.unop) (fun p => p.property)
+      fun _ => le_rfl
   apply sheaf_eq_of_cover G Vf U.unop hcov
   intro p
   conv_lhs => rw [show f.hom.app U s = f.hom.app (op (U.unop)) s from rfl]
   conv_rhs => rw [show g.hom.app U s = g.hom.app (op (U.unop)) s from rfl]
   rw [← NatTrans.naturality_apply f.hom ((le_iSup Vf p).trans_eq hcov).hom.op s]
   rw [← NatTrans.naturality_apply g.hom ((le_iSup Vf p).trans_eq hcov).hom.op s]
-  exact ConcreteCategory.congr_hom (hbasis ⟨Vf p, hVfB p⟩) (F.1.map ((le_iSup Vf p).trans_eq
+  exact ConcreteCategory.congr_hom (hbasis ⟨Vf p, hVfB p⟩) (F.obj.map ((le_iSup Vf p).trans_eq
       hcov).hom.op s)
 
 /-- Naturality of a natural transformation between restricted presheaves, read at
 the level of `Opens X`. -/
 private lemma nat_on_basis (F G : TopCat.Sheaf (Type u) X)
-    (η : (restrictPresheafFunctor B).obj F.1 ⟶ (restrictPresheafFunctor B).obj G.1)
+    (η : (restrictPresheafFunctor B).obj F.obj ⟶ (restrictPresheafFunctor B).obj G.obj)
     (V : Opens X) (hVB : V ∈ B) (W : Opens X) (hWB : W ∈ B)
-    (h : W ≤ V) (x : F.1.obj (op V)) :
-    η.app (op ⟨W, hWB⟩) (F.1.map h.hom.op x) = G.1.map h.hom.op (η.app (op ⟨V, hVB⟩) x) :=
+    (h : W ≤ V) (x : F.obj.obj (op V)) :
+    η.app (op ⟨W, hWB⟩) (F.obj.map h.hom.op x) = G.obj.map h.hom.op (η.app (op ⟨V, hVB⟩) x) :=
   NatTrans.naturality_apply η (basisHom (U := ⟨V, hVB⟩) (V := ⟨W, hWB⟩) B h).op x
 
 /-- The images under `η` of the restrictions of a section `s` over `U` to a basis
 cover of `U` form a compatible family. -/
 private lemma full_compat (hB : Opens.IsBasis B) (F G : TopCat.Sheaf (Type u) X)
-    (η : (restrictPresheafFunctor B).obj F.1 ⟶ (restrictPresheafFunctor B).obj G.1)
-    (U : Opens X) (s : F.1.obj (op U))
+    (η : (restrictPresheafFunctor B).obj F.obj ⟶ (restrictPresheafFunctor B).obj G.obj)
+    (U : Opens X) (s : F.obj.obj (op U))
     (Vf : ↑U → Opens X) (hVfB : ∀ p, Vf p ∈ B) (hVfle : ∀ p, Vf p ≤ U) :
-    TopCat.Presheaf.IsCompatible G.1 Vf
-      (fun p => η.app (op ⟨Vf p, hVfB p⟩) (F.1.map (hVfle p).hom.op s)) := by
+    TopCat.Presheaf.IsCompatible G.obj Vf
+      (fun p => η.app (op ⟨Vf p, hVfB p⟩) (F.obj.map (hVfle p).hom.op s)) := by
   -- Cover each intersection Vf p ⊓ Vf q by basis elements; use nat_on_basis
   -- to show both sides reduce to η applied to the same restriction of s.
   intro p q
   obtain ⟨Wf, hWfB, hWfle, hWcov⟩ := exists_basis_cover B hB (Vf p ⊓ Vf q)
-    (fun _ => Vf p ⊓ Vf q) (fun r => r.2) fun _ => le_rfl
+    (fun _ => Vf p ⊓ Vf q) (fun r => r.property) fun _ => le_rfl
   apply sheaf_eq_of_cover G Wf (Vf p ⊓ Vf q) hWcov
   intro r
   -- Pushing the `m`-component of `η` down to `Wf r` gives `η` of the restriction of `s`.
   have side : ∀ (m : Opens X) (hmB : m ∈ B) (hm : m ≤ U) (g : Vf p ⊓ Vf q ⟶ m) (hWm : Wf r ≤ m),
-      G.1.map ((le_iSup Wf r).trans_eq hWcov).hom.op
-        (G.1.map g.op (η.app (op ⟨m, hmB⟩) (F.1.map hm.hom.op s))) =
-      η.app (op ⟨Wf r, hWfB r⟩) (F.1.map (hWm.trans hm).hom.op s) := by
+      G.obj.map ((le_iSup Wf r).trans_eq hWcov).hom.op
+        (G.obj.map g.op (η.app (op ⟨m, hmB⟩) (F.obj.map hm.hom.op s))) =
+      η.app (op ⟨Wf r, hWfB r⟩) (F.obj.map (hWm.trans hm).hom.op s) := by
     intro m hmB hm g hWm
-    rw [← Functor.map_comp_apply, map_congr_of_hom_eq G.1 _ hWm.hom.op,
+    rw [← Functor.map_comp_apply, map_congr_of_hom_eq G.obj _ hWm.hom.op,
       ← nat_on_basis B F G η m hmB (Wf r) (hWfB r) hWm, ← Functor.map_comp_apply]
     congr 1
   exact (side _ (hVfB p) (hVfle p) _ ((hWfle r).trans inf_le_left)).trans
@@ -335,32 +336,32 @@ private lemma full_compat (hB : Opens.IsBasis B) (F G : TopCat.Sheaf (Type u) X)
 /-- Two maps that are both described on basis elements by `η` commute with the
 restriction `G(U) ⟶ G(W)` along `W ≤ U`. -/
 private lemma full_naturality (hB : Opens.IsBasis B) (F G : TopCat.Sheaf (Type u) X)
-    (η : (restrictPresheafFunctor B).obj F.1 ⟶ (restrictPresheafFunctor B).obj G.1)
-    (U W : Opens X) (i : W ≤ U) (s : F.1.obj (op U))
+    (η : (restrictPresheafFunctor B).obj F.obj ⟶ (restrictPresheafFunctor B).obj G.obj)
+    (U W : Opens X) (i : W ≤ U) (s : F.obj.obj (op U))
     -- The constructed section over U (glued from basis cover of U)
-    (fU : F.1.obj (op U) → G.1.obj (op U))
+    (fU : F.obj.obj (op U) → G.obj.obj (op U))
     -- The constructed section over W (glued from basis cover of W)
-    (fW : F.1.obj (op W) → G.1.obj (op W))
+    (fW : F.obj.obj (op W) → G.obj.obj (op W))
     (hfU : ∀ (V : Opens X) (hVB : V ∈ B) (hVU : V ≤ U),
-      G.1.map hVU.hom.op (fU s) = η.app (op ⟨V, hVB⟩) (F.1.map hVU.hom.op s))
+      G.obj.map hVU.hom.op (fU s) = η.app (op ⟨V, hVB⟩) (F.obj.map hVU.hom.op s))
     (hfW : ∀ (V : Opens X) (hVB : V ∈ B) (hVW : V ≤ W),
-      G.1.map hVW.hom.op (fW (F.1.map i.hom.op s)) = η.app (op ⟨V, hVB⟩) (F.1.map hVW.hom.op
-          (F.1.map i.hom.op s))) :
-    G.1.map i.hom.op (fU s) = fW (F.1.map i.hom.op s) := by
+      G.obj.map hVW.hom.op (fW (F.obj.map i.hom.op s)) = η.app (op ⟨V, hVB⟩) (F.obj.map hVW.hom.op
+          (F.obj.map i.hom.op s))) :
+    G.obj.map i.hom.op (fU s) = fW (F.obj.map i.hom.op s) := by
   -- Both sides agree on all basis elements V ≤ W by hfU, hfW + functoriality of F.1.map.
   -- Use sheaf_eq_of_cover G to conclude.
-  obtain ⟨Vf, hVfB, hVfle, hVcov⟩ := exists_basis_cover B hB W (fun _ => W) (fun p => p.2)
+  obtain ⟨Vf, hVfB, hVfle, hVcov⟩ := exists_basis_cover B hB W (fun _ => W) (fun p => p.property)
     fun _ => le_rfl
   apply sheaf_eq_of_cover G Vf W hVcov
   intro p
   -- LHS: compose G maps then use hfU
   rw [← Functor.map_comp_apply]
-  have lhs_eq : G.1.map (i.hom.op ≫ ((le_iSup Vf p).trans_eq hVcov).hom.op) (fU s) =
-    G.1.map ((hVfle p).trans i).hom.op (fU s) := by congr 1
+  have lhs_eq : G.obj.map (i.hom.op ≫ ((le_iSup Vf p).trans_eq hVcov).hom.op) (fU s) =
+    G.obj.map ((hVfle p).trans i).hom.op (fU s) := by congr 1
   rw [lhs_eq, hfU (Vf p) (hVfB p) ((hVfle p).trans i)]
   -- RHS: use hfW then compose F maps
-  have rhs_eq : G.1.map ((le_iSup Vf p).trans_eq hVcov).hom.op (fW (F.1.map i.hom.op s)) =
-    G.1.map (hVfle p).hom.op (fW (F.1.map i.hom.op s)) := by congr 1
+  have rhs_eq : G.obj.map ((le_iSup Vf p).trans_eq hVcov).hom.op (fW (F.obj.map i.hom.op s)) =
+    G.obj.map (hVfle p).hom.op (fW (F.obj.map i.hom.op s)) := by congr 1
   rw [rhs_eq, hfW (Vf p) (hVfB p) (hVfle p)]
   -- Now both sides are η.app(...)(F.1.map ... s), compose F maps
   simp only [← Functor.map_comp_apply]
@@ -369,15 +370,15 @@ private lemma full_naturality (hB : Opens.IsBasis B) (F G : TopCat.Sheaf (Type u
 /-- A map described on basis elements by `η` agrees with `η` on a basis element,
 so the extension constructed for fullness restricts back to `η`. -/
 private lemma full_lift (F G : TopCat.Sheaf (Type u) X)
-    (η : (restrictPresheafFunctor B).obj F.1 ⟶ (restrictPresheafFunctor B).obj G.1)
-    (V : Opens X) (hVB : V ∈ B) (s : F.1.obj (op V))
-    (fV : F.1.obj (op V) → G.1.obj (op V))
+    (η : (restrictPresheafFunctor B).obj F.obj ⟶ (restrictPresheafFunctor B).obj G.obj)
+    (V : Opens X) (hVB : V ∈ B) (s : F.obj.obj (op V))
+    (fV : F.obj.obj (op V) → G.obj.obj (op V))
     (hfV : ∀ (W : Opens X) (hWB : W ∈ B) (hWV : W ≤ V),
-      G.1.map hWV.hom.op (fV s) = η.app (op ⟨W, hWB⟩) (F.1.map hWV.hom.op s)) :
+      G.obj.map hWV.hom.op (fV s) = η.app (op ⟨W, hWB⟩) (F.obj.map hWV.hom.op s)) :
     fV s = η.app (op ⟨V, hVB⟩) s := by
   have h := hfV V hVB (le_refl V)
   have hid : (le_refl V).hom = 𝟙 V := rfl
-  rw [hid, op_id, F.1.map_id, G.1.map_id] at h
+  rw [hid, op_id, F.obj.map_id, G.obj.map_id] at h
   exact h
 
 /-- The restriction functor is full: a morphism between the restrictions of two
@@ -389,18 +390,18 @@ private lemma restrictFunctor_full (hB : Opens.IsBasis B) :
   intro F G φ
   let η := φ.hom
   -- Step 1: For each U and s, construct the glued section and its key property
-  have app_exists : ∀ (U : (Opens X)ᵒᵖ) (s : F.1.obj U),
-      ∃ (t : G.1.obj U), ∀ (V : Opens X) (hVB : V ∈ B) (hVU : V ≤ U.unop),
-        G.1.map hVU.hom.op t = η.app (op ⟨V, hVB⟩) (F.1.map hVU.hom.op s) := by
+  have app_exists : ∀ (U : (Opens X)ᵒᵖ) (s : F.obj.obj U),
+      ∃ (t : G.obj.obj U), ∀ (V : Opens X) (hVB : V ∈ B) (hVU : V ≤ U.unop),
+        G.obj.map hVU.hom.op t = η.app (op ⟨V, hVB⟩) (F.obj.map hVU.hom.op s) := by
     intro U s
     obtain ⟨Vf, hVfB, hVfle, hVcov⟩ := exists_basis_cover B hB U.unop (fun _ => U.unop)
-      (fun p => p.2) fun _ => le_rfl
-    let sf : (p : ↑(U.unop : Opens X)) → G.1.obj (op (Vf p)) :=
-      fun p => η.app (op ⟨Vf p, hVfB p⟩) (F.1.map (hVfle p).hom.op s)
-    have hcompat : TopCat.Presheaf.IsCompatible G.1 Vf sf :=
+      (fun p => p.property) fun _ => le_rfl
+    let sf : (p : ↑(U.unop : Opens X)) → G.obj.obj (op (Vf p)) :=
+      fun p => η.app (op ⟨Vf p, hVfB p⟩) (F.obj.map (hVfle p).hom.op s)
+    have hcompat : TopCat.Presheaf.IsCompatible G.obj Vf sf :=
       full_compat B hB F G η U.unop s Vf hVfB hVfle
     obtain ⟨t, ht, _⟩ := sheaf_unique_gluing G Vf sf hcompat
-    refine ⟨G.1.map (eqToHom (congrArg op hVcov)) t, fun V hVB hVU => ?_⟩
+    refine ⟨G.obj.map (eqToHom (congrArg op hVcov)) t, fun V hVB hVU => ?_⟩
     rw [← Functor.map_comp_apply]
     -- Both sides in G(V). Cover V by (Vf p ⊓ V), then each by basis elements.
     have hVsup : V ≤ ⨆ p, Vf p := hVU.trans_eq hVcov.symm
@@ -413,41 +414,39 @@ private lemma restrictFunctor_full (hB : Opens.IsBasis B) :
     intro p
     simp only [← Functor.map_comp_apply]
     obtain ⟨Zf, hZfB, hZfle, hZcov⟩ := exists_basis_cover B hB (Vf p ⊓ V) (fun _ => Vf p ⊓ V)
-      (fun r => r.2) fun _ => le_rfl
+      (fun r => r.property) fun _ => le_rfl
     apply sheaf_eq_of_cover G Zf (Vf p ⊓ V) hZcov
     intro r
     have hZp : Zf r ≤ Vf p := (hZfle r).trans inf_le_left
     have hZV : Zf r ≤ V := (hZfle r).trans inf_le_right
     have hZU : Zf r ≤ U.unop := hZV.trans hVU
     simp only [← Functor.map_comp_apply]
-    have lhs_eq : G.1.map (hZp.trans (le_iSup Vf p)).hom.op t =
-        η.app (op ⟨Zf r, hZfB r⟩) (F.1.map hZU.hom.op s) := by
-      have factored : G.1.map (hZp.trans (le_iSup Vf p)).hom.op t =
-          G.1.map hZp.hom.op (G.1.map (Opens.leSupr Vf p).op t) := by
+    have lhs_eq : G.obj.map (hZp.trans (le_iSup Vf p)).hom.op t =
+        η.app (op ⟨Zf r, hZfB r⟩) (F.obj.map hZU.hom.op s) := by
+      have factored : G.obj.map (hZp.trans (le_iSup Vf p)).hom.op t =
+          G.obj.map hZp.hom.op (G.obj.map (Opens.leSupr Vf p).op t) := by
         rw [← Functor.map_comp_apply]; congr 1
-      rw [factored, show G.1.map (Opens.leSupr Vf p).op t = sf p from ht p]
-      rw [show (ConcreteCategory.hom (G.1.map hZp.hom.op))
-            (η.app (op ⟨Vf p, hVfB p⟩) (F.1.map (hVfle p).hom.op s)) =
-          η.app (op ⟨Zf r, hZfB r⟩) (F.1.map hZp.hom.op (F.1.map (hVfle p).hom.op s)) from
+      rw [factored, show G.obj.map (Opens.leSupr Vf p).op t = sf p from ht p]
+      rw [show (ConcreteCategory.hom (G.obj.map hZp.hom.op))
+            (η.app (op ⟨Vf p, hVfB p⟩) (F.obj.map (hVfle p).hom.op s)) =
+          η.app (op ⟨Zf r, hZfB r⟩) (F.obj.map hZp.hom.op (F.obj.map (hVfle p).hom.op s)) from
         (nat_on_basis B F G η (Vf p) (hVfB p) (Zf r) (hZfB r) hZp _).symm]
-      rw [← Functor.map_comp_apply (self := F.1)]; congr 1
-    have rhs_eq : G.1.map hZV.hom.op (η.app (op ⟨V, hVB⟩) (F.1.map hVU.hom.op s)) =
-        η.app (op ⟨Zf r, hZfB r⟩) (F.1.map hZU.hom.op s) := by
-      rw [show G.1.map hZV.hom.op (η.app (op ⟨V, hVB⟩) (F.1.map hVU.hom.op s)) =
-          η.app (op ⟨Zf r, hZfB r⟩) (F.1.map hZV.hom.op (F.1.map hVU.hom.op s)) from
+      rw [← Functor.map_comp_apply (self := F.obj)]; congr 1
+    have rhs_eq : G.obj.map hZV.hom.op (η.app (op ⟨V, hVB⟩) (F.obj.map hVU.hom.op s)) =
+        η.app (op ⟨Zf r, hZfB r⟩) (F.obj.map hZU.hom.op s) := by
+      rw [show G.obj.map hZV.hom.op (η.app (op ⟨V, hVB⟩) (F.obj.map hVU.hom.op s)) =
+          η.app (op ⟨Zf r, hZfB r⟩) (F.obj.map hZV.hom.op (F.obj.map hVU.hom.op s)) from
         (nat_on_basis B F G η V hVB (Zf r) (hZfB r) hZV _).symm]
-      rw [← Functor.map_comp_apply (self := F.1)]; congr 1
-    have goal_eq : G.1.map (hZp.trans (le_iSup Vf p)).hom.op t =
-        G.1.map hZV.hom.op (η.app (op ⟨V, hVB⟩) (F.1.map hVU.hom.op s)) :=
+      rw [← Functor.map_comp_apply (self := F.obj)]; congr 1
+    have goal_eq : G.obj.map (hZp.trans (le_iSup Vf p)).hom.op t =
+        G.obj.map hZV.hom.op (η.app (op ⟨V, hVB⟩) (F.obj.map hVU.hom.op s)) :=
       lhs_eq.trans rhs_eq.symm
     convert goal_eq using 1
-    · exact map_congr_of_hom_eq G.1 _ _ t
-    · exact map_congr_of_hom_eq G.1 _ _ _
   -- Step 2: Define the nat trans
-  let app : ∀ (U : (Opens X)ᵒᵖ), F.1.obj U → G.1.obj U := fun U s => (app_exists U s).choose
-  have app_prop : ∀ (U : (Opens X)ᵒᵖ) (s : F.1.obj U) (V : Opens X) (hVB : V ∈ B) (hVU : V ≤
+  let app : ∀ (U : (Opens X)ᵒᵖ), F.obj.obj U → G.obj.obj U := fun U s => (app_exists U s).choose
+  have app_prop : ∀ (U : (Opens X)ᵒᵖ) (s : F.obj.obj U) (V : Opens X) (hVB : V ∈ B) (hVU : V ≤
       U.unop),
-      G.1.map hVU.hom.op (app U s) = η.app (op ⟨V, hVB⟩) (F.1.map hVU.hom.op s) :=
+      G.obj.map hVU.hom.op (app U s) = η.app (op ⟨V, hVB⟩) (F.obj.map hVU.hom.op s) :=
     fun U s => (app_exists U s).choose_spec
   refine ⟨⟨{ app := fun U => ↾(app U), naturality := ?_ }⟩, ?_⟩
   · -- Naturality: for f : U ⟶ V, F.map f ≫ app V = app U ≫ G.map f
@@ -459,7 +458,7 @@ private lemma restrictFunctor_full (hB : Opens.IsBasis B) :
     have hi : V.unop ≤ U.unop := leOfHom f.unop
     have key := full_naturality B hB F G η U.unop V.unop hi s (app U) (app V)
       (fun W hWB hWU => app_prop U s W hWB hWU)
-      (fun W hWB hWV => app_prop V (F.1.map f s) W hWB hWV)
+      (fun W hWB hWV => app_prop V (F.obj.map f s) W hWB hWV)
     exact key.symm
   · -- Lifting: (restrictFunctor B hB).map ⟨f⟩ = φ
     apply InducedCategory.Hom.ext
@@ -486,9 +485,9 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
         ∀ (V W : BasisCat B) (hV : V.obj ≤ U.unop) (hW : W.obj ≤ U.unop) (hWV : W.obj ≤ V.obj),
           G.obj.map (basisHom B hWV).op (f V hV) = f W hW }
       map := fun {U W} i => ↾(fun f =>
-        ⟨fun V hV => f.1 V (hV.trans (leOfHom i.unop)),
+        ⟨fun V hV => f.val V (hV.trans (leOfHom i.unop)),
          fun V V' hV hV' hle =>
-           f.2 V V' (hV.trans (leOfHom i.unop)) (hV'.trans (leOfHom i.unop)) hle⟩)
+           f.property V V' (hV.trans (leOfHom i.unop)) (hV'.trans (leOfHom i.unop)) hle⟩)
       map_id := fun U => by ext ⟨f, hf⟩; rfl
       map_comp := fun f g => by ext ⟨s, hs⟩; rfl }
   -- Helper: compatibility at extPresheaf level gives pointwise equality
@@ -496,11 +495,11 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
       (sf : (i : ι) → Fext.obj (op (U i)))
       (hcompat : TopCat.Presheaf.IsCompatible Fext U sf)
       (i j : ι) (W : BasisCat B) (hWi : W.obj ≤ U i) (hWj : W.obj ≤ U j),
-      (sf i).1 W hWi = (sf j).1 W hWj := by
+      (sf i).val W hWi = (sf j).val W hWj := by
     intro ι U sf hcompat i j W hWi hWj
     have h : Fext.map (Opens.infLELeft (U i) (U j)).op (sf i) =
              Fext.map (Opens.infLERight (U i) (U j)).op (sf j) := hcompat i j
-    exact congrArg (fun x => x.1 W (le_inf hWi hWj)) h
+    exact congrArg (fun x => x.val W (le_inf hWi hWj)) h
   -- Step 2: Show Fext is a sheaf
   have hFext_sheaf : TopCat.Presheaf.IsSheaf Fext := by
     rw [TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing_types]
@@ -509,33 +508,33 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
     -- Strengthened glue_V: also exports the restriction property.
     have glue_V : ∀ (V : BasisCat B) (hV : V.obj ≤ ⨆ i, U i),
         ∃ (t : G.obj.obj (op V)),
-          (∀ (i : ι) (hVi : V.obj ≤ U i), (sf i).1 V hVi = t) ∧
+          (∀ (i : ι) (hVi : V.obj ≤ U i), (sf i).val V hVi = t) ∧
           (∀ (W : BasisCat B) (hWV : W.obj ≤ V.obj) (j : ι) (hWj : W.obj ≤ U j),
-            G.obj.map (basisHom B hWV).op t = (sf j).1 W hWj) := by
+            G.obj.map (basisHom B hWV).op t = (sf j).val W hWj) := by
       intro V hV
       obtain ⟨ip, 𝒰, hWV, hWU, hcov⟩ := exists_basis_cover_subordinate B hB V.obj U hV
       let sec : (p : ↑(V.obj : Opens X)) → G.obj.obj (op (𝒰 p)) :=
-        fun p => (sf (ip p)).1 (𝒰 p) (hWU p)
+        fun p => (sf (ip p)).val (𝒰 p) (hWU p)
       have sec_compat : ∀ p q (W : BasisCat B) (hWp : W.obj ≤ (𝒰 p).obj) (hWq : W.obj ≤ (𝒰 q).obj),
           G.obj.restrictMap B hWp (sec p) = G.obj.restrictMap B hWq (sec q) := by
         intro p q W hWp hWq
         rw [PresheafOnBasis.restrictMap_apply, PresheafOnBasis.restrictMap_apply]
-        have lhs : G.obj.map (basisHom B hWp).op (sec p) = (sf (ip p)).1 W (hWp.trans (hWU p)) :=
-          (sf (ip p)).2 (𝒰 p) W (hWU p) (hWp.trans (hWU p)) hWp
-        have rhs : G.obj.map (basisHom B hWq).op (sec q) = (sf (ip q)).1 W (hWq.trans (hWU q)) :=
-          (sf (ip q)).2 (𝒰 q) W (hWU q) (hWq.trans (hWU q)) hWq
+        have lhs : G.obj.map (basisHom B hWp).op (sec p) = (sf (ip p)).val W (hWp.trans (hWU p)) :=
+          (sf (ip p)).property (𝒰 p) W (hWU p) (hWp.trans (hWU p)) hWp
+        have rhs : G.obj.map (basisHom B hWq).op (sec q) = (sf (ip q)).val W (hWq.trans (hWU q)) :=
+          (sf (ip q)).property (𝒰 q) W (hWU q) (hWq.trans (hWU q)) hWq
         rw [lhs, rhs]
         exact compat_pw U sf hcompat (ip p) (ip q) W (hWp.trans (hWU p)) (hWq.trans (hWU q))
       obtain ⟨t, ht⟩ := G.property.glue V 𝒰 hcov sec sec_compat
       refine ⟨t, ⟨?_, ?_⟩⟩
       · -- First property: ∀ i (hVi : V ≤ U i), (sf i).1 V hVi = t
         intro i hVi
-        apply G.property.separated V 𝒰 hcov ((sf i).1 V hVi) t
+        apply G.property.separated V 𝒰 hcov ((sf i).val V hVi) t
         intro p
         rw [ht p]
         rw [PresheafOnBasis.restrictMap_apply]
-        have step1 := (sf i).2 V (𝒰 p) hVi ((hWV p).trans hVi) (hWV p)
-        have step2 : (sf i).1 (𝒰 p) ((hWV p).trans hVi) = sec p :=
+        have step1 := (sf i).property V (𝒰 p) hVi ((hWV p).trans hVi) (hWV p)
+        have step2 : (sf i).val (𝒰 p) ((hWV p).trans hVi) = sec p :=
           compat_pw U sf hcompat i (ip p) (𝒰 p) ((hWV p).trans hVi) (hWU p)
         convert step1.trans step2 using 1
       · -- Second property: restriction to sub-basis elements
@@ -557,21 +556,22 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
           rw [← Functor.map_comp_apply]; congr 1
         have lhs_step2 : G.obj.map (basisHom B (hWV (kp r))).op t = sec (kp r) := ht (kp r)
         have lhs_step3 : G.obj.map (basisHom B (hY𝒰 r)).op (sec (kp r)) =
-            (sf (ip (kp r))).1 (𝒰Y r) ((hY𝒰 r).trans (hWU (kp r))) :=
-          (sf (ip (kp r))).2 (𝒰 (kp r)) (𝒰Y r) (hWU (kp r)) ((hY𝒰 r).trans (hWU (kp r))) (hY𝒰 r)
+            (sf (ip (kp r))).val (𝒰Y r) ((hY𝒰 r).trans (hWU (kp r))) :=
+          (sf (ip (kp r))).property (𝒰 (kp r)) (𝒰Y r) (hWU (kp r)) ((hY𝒰 r).trans
+              (hWU (kp r))) (hY𝒰 r)
         -- RHS: G.obj.map(𝒰Y r ≤ W)((sf j).1 W hWj) = (sf j).1 (𝒰Y r) ((hYW r).trans hWj)
         --   [by (sf j).2]
-        have rhs_step : G.obj.map (basisHom B (hYW r)).op ((sf j).1 W hWj) =
-            (sf j).1 (𝒰Y r) ((hYW r).trans hWj) :=
-          (sf j).2 W (𝒰Y r) hWj ((hYW r).trans hWj) (hYW r)
+        have rhs_step : G.obj.map (basisHom B (hYW r)).op ((sf j).val W hWj) =
+            (sf j).val (𝒰Y r) ((hYW r).trans hWj) :=
+          (sf j).property W (𝒰Y r) hWj ((hYW r).trans hWj) (hYW r)
         -- Both equal by compat_pw
-        have both_eq : (sf (ip (kp r))).1 (𝒰Y r) ((hY𝒰 r).trans (hWU (kp r))) =
-            (sf j).1 (𝒰Y r) ((hYW r).trans hWj) :=
+        have both_eq : (sf (ip (kp r))).val (𝒰Y r) ((hY𝒰 r).trans (hWU (kp r))) =
+            (sf j).val (𝒰Y r) ((hYW r).trans hWj) :=
           compat_pw U sf hcompat (ip (kp r)) j (𝒰Y r) ((hY𝒰 r).trans (hWU (kp r))) ((hYW r).trans
               hWj)
         -- Assemble
         have lhs_final : G.obj.map (basisHom B ((hYW r).trans hW_le_V)).op t =
-            (sf (ip (kp r))).1 (𝒰Y r) ((hY𝒰 r).trans (hWU (kp r))) := by
+            (sf (ip (kp r))).val (𝒰Y r) ((hY𝒰 r).trans (hWU (kp r))) := by
           rw [lhs_step1, lhs_step2, lhs_step3]
         exact (basisMap_congr_of_hom_eq B G.obj _
             (basisHom B ((hYW r).trans hW_le_V)).op t).trans
@@ -581,11 +581,11 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
     let tval : (V : BasisCat B) → (V.obj ≤ ⨆ i, U i) → G.obj.obj (op V) :=
       fun V hV => (glue_V V hV).choose
     have tval_prop : ∀ (V : BasisCat B) (hV : V.obj ≤ ⨆ i, U i),
-        ∀ (i : ι) (hVi : V.obj ≤ U i), (sf i).1 V hVi = tval V hV :=
+        ∀ (i : ι) (hVi : V.obj ≤ U i), (sf i).val V hVi = tval V hV :=
       fun V hV => (glue_V V hV).choose_spec.1
     have tval_restrict : ∀ (V : BasisCat B) (hV : V.obj ≤ ⨆ i, U i)
         (W : BasisCat B) (hWV : W.obj ≤ V.obj) (j : ι) (hWj : W.obj ≤ U j),
-        G.obj.map (basisHom B hWV).op (tval V hV) = (sf j).1 W hWj :=
+        G.obj.map (basisHom B hWV).op (tval V hV) = (sf j).val W hWj :=
       fun V hV => (glue_V V hV).choose_spec.2
     have tval_compat : ∀ (V W : BasisCat B) (hV : V.obj ≤ ⨆ i, U i) (hW : W.obj ≤ ⨆ i, U i)
         (hWV : W.obj ≤ V.obj), G.obj.map (basisHom B hWV).op (tval V hV) = tval W hW := by
@@ -598,12 +598,12 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
       -- LHS: G.obj.map(𝒰W p ≤ V)(tval V hV) = (sf (jp p)).1 (𝒰W p) (hZU p)
       --   by tval_restrict V hV (𝒰W p) ((hZW p).trans hWV) (jp p) (hZU p)
       have lhs_eq : G.obj.map (basisHom B ((hZW p).trans hWV)).op (tval V hV) =
-          (sf (jp p)).1 (𝒰W p) (hZU p) :=
+          (sf (jp p)).val (𝒰W p) (hZU p) :=
         tval_restrict V hV (𝒰W p) ((hZW p).trans hWV) (jp p) (hZU p)
       -- RHS: G.obj.map(𝒰W p ≤ W)(tval W hW) = (sf (jp p)).1 (𝒰W p) (hZU p)
       --   by tval_restrict W hW (𝒰W p) (hZW p) (jp p) (hZU p)
       have rhs_eq : G.obj.map (basisHom B (hZW p)).op (tval W hW) =
-          (sf (jp p)).1 (𝒰W p) (hZU p) :=
+          (sf (jp p)).val (𝒰W p) (hZU p) :=
         tval_restrict W hW (𝒰W p) (hZW p) (jp p) (hZU p)
       exact (basisMap_congr_of_hom_eq B G.obj _
           (basisHom B ((hZW p).trans hWV)).op (tval V hV)).trans
@@ -624,20 +624,20 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
       funext V hV
       -- Use separated on V with basis cover to show t'.1 V hV = tval V hV
       obtain ⟨jp, 𝒰V, hZV, hZU, hcovV⟩ := exists_basis_cover_subordinate B hB V.obj U hV
-      apply G.property.separated V 𝒰V hcovV (t'.1 V hV) (tval V hV)
+      apply G.property.separated V 𝒰V hcovV (t'.val V hV) (tval V hV)
       intro p
       simp only [PresheafOnBasis.restrictMap]
       -- LHS: by t'.2, then ht'
-      have lhs_step1 : G.obj.map (basisHom B (hZV p)).op (t'.1 V hV) =
-          t'.1 (𝒰V p) ((hZV p).trans hV) :=
-        t'.2 V (𝒰V p) hV ((hZV p).trans hV) (hZV p)
+      have lhs_step1 : G.obj.map (basisHom B (hZV p)).op (t'.val V hV) =
+          t'.val (𝒰V p) ((hZV p).trans hV) :=
+        t'.property V (𝒰V p) hV ((hZV p).trans hV) (hZV p)
       -- t'.1 (𝒰V p) ((hZV p).trans hV) = t'.1 (𝒰V p) ((hZU p).trans (le_iSup U (jp p)))
       -- by proof irrelevance (same element, different proof of same inequality)
-      have lhs_step2 : t'.1 (𝒰V p) ((hZV p).trans hV) = (sf (jp p)).1 (𝒰V p) (hZU p) :=
-        congrArg (fun x => x.1 (𝒰V p) (hZU p)) (ht' (jp p))
+      have lhs_step2 : t'.val (𝒰V p) ((hZV p).trans hV) = (sf (jp p)).val (𝒰V p) (hZU p) :=
+        congrArg (fun x => x.val (𝒰V p) (hZU p)) (ht' (jp p))
       -- RHS: by tval_restrict
       have rhs_eq : G.obj.map (basisHom B (hZV p)).op (tval V hV) =
-          (sf (jp p)).1 (𝒰V p) (hZU p) :=
+          (sf (jp p)).val (𝒰V p) (hZU p) :=
         tval_restrict V hV (𝒰V p) (hZV p) (jp p) (hZU p)
       convert (lhs_step1.trans lhs_step2).trans rhs_eq.symm using 1
     exact ⟨t, t_gluing, t_unique⟩
@@ -649,7 +649,7 @@ private lemma restrictFunctor_essSurj (hB : Opens.IsBasis B) :
     -- Need: ((restrictPresheafFunctor B).obj Fext).obj V ≅ G.obj.obj V
     -- LHS = Fext.obj (op V.unop.obj) = { compatible families on V.unop.obj }
     -- RHS = G.obj.obj V
-    refine { hom := ↾(fun cf => cf.1 V.unop (le_refl _))
+    refine { hom := ↾(fun cf => cf.val V.unop (le_refl _))
              inv := ↾(fun s => ⟨fun W hW => G.obj.map (basisHom B hW).op s,
                fun W1 W2 hW1 hW2 hle => ?_⟩)
              hom_inv_id := ?_

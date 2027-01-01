@@ -5,6 +5,7 @@ public import StacksFrontier.CategoryTheory.Sites.CoverLifting
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.AugmentationCechComplex
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.SimplicialSemiRepresentableSite
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.TotalAugmentationComponents
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Lower shriek along the augmentation of the site of a simplicial semi-representable object
@@ -34,6 +35,18 @@ of the two maps `a_{0,*}𝒢_0 ⟶ a_{1,*}𝒢_1` attached to the two vertices o
   the fork exhibiting `a_*𝒢` over the two vertex maps `a_{0,*}𝒢_0 ⟶ a_{1,*}𝒢_1`, and
   `CategoryTheory.SimplicialSemiRepresentable.augmentationAbelianPushforwardForkIsLimit`:
   **part (4)**, that fork is a limit, so `a_*𝒢` is their equalizer.
+
+## Scope of the hypothesis
+
+Everything here assumes `[J.toCoverage.HasPullbacks]`. The maximal presieve of an object
+generates the maximal sieve, so it is a covering family of `J`, and the hypothesis therefore
+asks for the fibre product of *every* pair of morphisms with a common target: it forces `C` to
+have all fibre products. A site in the sense of the Stacks project only has fibre products of
+coverings with arbitrary morphisms, so these declarations are the special case of Stacks 09WM
+for sites whose underlying category has all fibre products. The statement for an arbitrary site
+is in `StacksFrontier.CategoryTheory.Sites.Simplicial.SimplicialSemiRepresentableStacksSite`
+(`CategoryTheory.SimplicialSemiRepresentable.stableSheafLowerShriekAdjunction` and the
+following declarations), which carries the tag.
 
 ## Implementation notes
 
@@ -106,13 +119,13 @@ def augmentationSheafLowerShriek :
   Functor.sheafPullbackConstruction.sheafPullback (totalForget K) (Type u)
     ((situation J K).totalTopology) J
 
-/-- **Stacks 09WM, part (1).** The functor `a^{Sh}_! : Sh((C/K)_total) ⥤ Sh(C)` is left adjoint
+/-- **Stacks 09WM, part (1), when `C` has all fibre products.**
+The functor `a^{Sh}_! : Sh((C/K)_total) ⥤ Sh(C)` is left adjoint
 to the inverse image `a^{-1} : Sh(C) ⥤ Sh((C/K)_total)` of the augmentation.
 
 The inverse image of the augmentation is restriction along `j_total`, because `j_total` is
 cocontinuous as well as continuous, and restriction along a continuous functor has a left
 adjoint. -/
-@[stacks 09WM "part (1): the left adjoint on sheaves of sets"]
 def augmentationSheafLowerShriekAdjunction :
     augmentationSheafLowerShriek J K ⊣
       (CocontinuousSimplicialSite.Augmentation.totalMorphismOfTopoi
@@ -129,10 +142,10 @@ def augmentationAbelianLowerShriek :
   Functor.sheafPullbackConstruction.sheafPullback (totalForget K) AddCommGrpCat.{u}
     ((situation J K).totalTopology) J
 
-/-- **Stacks 09WM, part (2).** The functor `a_! : Ab((C/K)_total) ⥤ Ab(C)` is left adjoint to the
+/-- **Stacks 09WM, part (2), when `C` has all fibre products.**
+The functor `a_! : Ab((C/K)_total) ⥤ Ab(C)` is left adjoint to the
 inverse image `a^{-1} : Ab(C) ⥤ Ab((C/K)_total)` of the augmentation, which on abelian sheaves as
 on sheaves of sets is restriction along `j_total`. -/
-@[stacks 09WM "part (2): the left adjoint on abelian sheaves"]
 def augmentationAbelianLowerShriekAdjunction :
     augmentationAbelianLowerShriek J K ⊣
       (totalForget K).sheafPushforwardContinuous AddCommGrpCat.{u}
@@ -142,12 +155,12 @@ def augmentationAbelianLowerShriekAdjunction :
 
 /-! ### The inverse image in a simplicial degree -/
 
-/-- **Stacks 09WM, part (3).** The inverse image of the augmentation followed by restriction to
+/-- **Stacks 09WM, part (3), when `C` has all fibre products.**
+The inverse image of the augmentation followed by restriction to
 the simplicial degree `n` is the inverse image `a_n^{-1}` of the augmentation of that degree,
 which by Stacks 0D8B is the inverse image of the morphism of topoi of the localization functor
 `j_n : C/K_n ⥤ C`, that is restriction along `j_n`. So `a^{-1}ℱ` is in degree `n` the sheaf
 `a_n^{-1}ℱ`. -/
-@[stacks 09WM "part (3): the inverse image in each simplicial degree"]
 def augmentationInverseImageComponentIso (n : SimplexCategory) :
     (CocontinuousSimplicialSite.Augmentation.totalMorphismOfTopoi
           (augmentation J K)).inverseImage ⋙ (situation J K).restrict n ≅
@@ -182,12 +195,12 @@ def augmentationAbelianPushforwardCone :
   SimplicialSiteSituation.Augmentation.abelianCechCone (situation J K) (Cat.of C) J
     (situationAugmentation J K) G
 
-/-- **Stacks 09WM, part (4).** The fork of the direct image `a_*𝒢` of an abelian sheaf on the
+/-- **Stacks 09WM, part (4), when `C` has all fibre products.**
+The fork of the direct image `a_*𝒢` of an abelian sheaf on the
 total site over the two maps `a_{0,*}𝒢_0 ⟶ a_{1,*}𝒢_1` attached to the two vertices of the
 one-simplex, which are the two cofaces of the cosimplicial sheaf `n ↦ a_{n,*}𝒢_n`. Its map is the
 canonical projection of `a_*𝒢` onto `a_{0,*}𝒢_0`, and it equalises the two because the
 projections form a cone. -/
-@[stacks 09WM "part (4): the direct image is the equalizer of the two vertex maps"]
 def augmentationAbelianPushforwardFork :
     Fork ((augmentationAbelianComponentDiagram J K G).map
         (SimplexCategory.const (SimplexCategory.mk 0) (SimplexCategory.mk 1) 0))
@@ -205,13 +218,13 @@ theorem augmentationAbelianPushforwardFork_pt :
       (SimplicialSiteSituation.Augmentation.abelianTotalPushforward (situation J K) (Cat.of C) J
         (situationAugmentation J K)).obj G := rfl
 
-/-- **Stacks 09WM, part (4).** That fork is a limit: the direct image `a_*𝒢` is the equalizer of
+/-- **Stacks 09WM, part (4), when `C` has all fibre products.**
+That fork is a limit: the direct image `a_*𝒢` is the equalizer of
 the two maps `a_{0,*}𝒢_0 ⟶ a_{1,*}𝒢_1`.
 
 The direct image is by construction the limit of the cosimplicial sheaf `n ↦ a_{n,*}𝒢_n` over the
 whole simplex category, and the degree-zero leg of such a limit is a limit fork of the two maps
 in degrees `0 ⇉ 1`, which is the dual of Simplicial, Lemma 14.20.2. -/
-@[stacks 09WM "part (4): the equalizer is a limit"]
 def augmentationAbelianPushforwardForkIsLimit :
     IsLimit (augmentationAbelianPushforwardFork J K G) :=
   CosimplicialObject.isLimitForkOfIsLimit _ _

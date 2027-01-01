@@ -27,15 +27,15 @@ of `FixedAction/ExistenceObstruction.lean`, where they are explained.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}}
-  {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}}
+  {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -48,7 +48,7 @@ variable {X : RingedTopos.{v, u, w}}
 section ExistenceObstruction
 
 attribute [local implicit_reducible] SheafOfModules.unit PresheafOfModules.unit
-  CategoryTheory.ConcreteCategory.hom CategoryTheory.sheafCompose SheafOfModules.forget
+  CategoryTheory.ConcreteCategory.hom SheafOfModules.forget
   SheafOfModules.restrictScalars PresheafOfModules.restrictScalars ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj' PresheafOfModules.restrictScalarsObj
 
@@ -90,9 +90,9 @@ structure MonoActionPresentation (hi : FirstOrderThickening i)
   /-- The projection of `Q` onto the quotient. -/
   proj : Q ⟶ C
   /-- The action map followed by the projection vanishes. -/
-  zero : (extensionActionMap hi E).1 ≫ proj = 0
+  zero : (extensionActionMap hi E).val ≫ proj = 0
   /-- `0 ⟶ ℐ ⊗ F ⟶ Q ⟶ C ⟶ 0` is short exact; in particular the action map is injective. -/
-  shortExact : (ShortComplex.mk (extensionActionMap hi E).1 proj zero).ShortExact
+  shortExact : (ShortComplex.mk (extensionActionMap hi E).val proj zero).ShortExact
   /-- An extension of `F` by the quotient over the quotient structure sheaf. -/
   descent : Abelian.YonedaExtension F C 0
   /-- The comparison from the middle term of `E` to the restriction of the middle term of the
@@ -159,7 +159,7 @@ lemma MonoActionPresentation.obstruction_eq_comp_extClass
     (K : SheafOfModules.{w'}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))
     (c : idealTensorModule hi F ⟶ K) (Pp : Abelian.YonedaExtension P.C K 0)
-    (uP : Q ⟶ Pp.Z.left) (hPu : (extensionActionMap hi E).1 ≫ uP = c ≫ Pp.f)
+    (uP : Q ⟶ Pp.Z.left) (hPu : (extensionActionMap hi E).val ≫ uP = c ≫ Pp.f)
     (hPg : uP ≫ Pp.g = P.proj) :
     P.obstruction K c =
       (yonedaExtension_shortExact P.descent).extClass.comp
@@ -281,7 +281,7 @@ noncomputable def MonoActionPresentation.ofShortExact (hi : FirstOrderThickening
       ((structureRestrict i).obj Q) 0)
     {C : SheafOfModules.{w'}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))}
-    {d : idealTensorModule hi F ⟶ Q} (hd : (extensionActionMap hi E).1 = d) (proj : Q ⟶ C)
+    {d : idealTensorModule hi F ⟶ Q} (hd : (extensionActionMap hi E).val = d) (proj : Q ⟶ C)
     (w : d ≫ proj = 0) (hSE : (ShortComplex.mk d proj w).ShortExact)
     (descent : Abelian.YonedaExtension F C 0)
     (cmp : E.Z.left ⟶ (structureRestrict i).obj descent.Z.left)
@@ -301,10 +301,10 @@ exact. -/
 private lemma shortExact_cokernel_actionMap (hi : FirstOrderThickening i)
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj Q) 0)
-    (hdm : Mono (extensionActionMap hi E).1) :
-    (ShortComplex.mk (extensionActionMap hi E).1
-      (cokernel.π (extensionActionMap hi E).1)
-      (cokernel.condition (extensionActionMap hi E).1)).ShortExact :=
+    (hdm : Mono (extensionActionMap hi E).val) :
+    (ShortComplex.mk (extensionActionMap hi E).val
+      (cokernel.π (extensionActionMap hi E).val)
+      (cokernel.condition (extensionActionMap hi E).val)).ShortExact :=
   ShortComplex.ShortExact.mk' (ShortComplex.exact_cokernel _) hdm inferInstance
 
 omit [HasExt.{e} (SheafOfModules.{w'}
@@ -317,16 +317,16 @@ identification is the comparison a presentation asks for. -/
 private lemma exists_descent_of_mono_action (hi : FirstOrderThickening i)
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj Q) 0) :
-    ∃ (D : Abelian.YonedaExtension F (cokernel (extensionActionMap hi E).1) 0)
+    ∃ (D : Abelian.YonedaExtension F (cokernel (extensionActionMap hi E).val) 0)
       (cmp : E.Z.left ⟶ (structureRestrict i).obj D.Z.left),
       E.f ≫ cmp =
-          (structureRestrict i).map (cokernel.π (extensionActionMap hi E).1) ≫
+          (structureRestrict i).map (cokernel.π (extensionActionMap hi E).val) ≫
             (structureRestrict i).map D.f ∧
         cmp ≫ (structureRestrict i).map D.g = E.g := by
   obtain ⟨D', uD, hDu, hDg⟩ := Abelian.shortExact_pushout (yonedaExtension_shortExact E)
-    ((structureRestrict i).map (cokernel.π (extensionActionMap hi E).1))
-  have hD' : (extensionActionMap hi D').1 = 0 :=
-    (extensionActionMap_naturality hi E D' (cokernel.π (extensionActionMap hi E).1)
+    ((structureRestrict i).map (cokernel.π (extensionActionMap hi E).val))
+  have hD' : (extensionActionMap hi D').val = 0 :=
+    (extensionActionMap_naturality hi E D' (cokernel.π (extensionActionMap hi E).val)
       uD hDu hDg).symm.trans (cokernel.condition _)
   obtain ⟨D, mD, hmD₁, hmD₂⟩ := zeroAction_extension_descend hi D' hD'
   exact ⟨D, uD ≫ mD.inv, comp_extension_hom_compat hDu hDg ((Iso.comp_inv_eq _).2 hmD₁.symm)
@@ -340,11 +340,11 @@ the action map and the descent of the pushout of the extension along it. -/
 lemma exists_monoActionPresentation (hi : FirstOrderThickening i)
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj Q) 0)
-    (hdm : Mono (extensionActionMap hi E).1) :
+    (hdm : Mono (extensionActionMap hi E).val) :
     Nonempty (MonoActionPresentation hi E) := by
   obtain ⟨D, cmp, hcmp₁, hcmp₂⟩ := exists_descent_of_mono_action hi E
-  exact ⟨{ C := cokernel (extensionActionMap hi E).1
-           proj := cokernel.π (extensionActionMap hi E).1
+  exact ⟨{ C := cokernel (extensionActionMap hi E).val
+           proj := cokernel.π (extensionActionMap hi E).val
            zero := cokernel.condition _
            shortExact := shortExact_cokernel_actionMap hi E hdm
            descent := D
@@ -390,10 +390,10 @@ theorem MonoActionPresentation.universalClass_eq_of_hom
   have hff := hi.restrictScalarsFullyFaithful
   have hfull : (structureRestrict i).Full := hff.full
   have hfaith : (structureRestrict i).Faithful := hff.faithful
-  have hd : (extensionActionMap hi E₂).1 ≫ γ = (extensionActionMap hi E₁).1 :=
+  have hd : (extensionActionMap hi E₂).val ≫ γ = (extensionActionMap hi E₁).val :=
     extensionActionMap_naturality hi E₂ E₁ γ u hu hg
   have hepi : Epi P₂.proj := P₂.shortExact.epi_g
-  have hzero : (extensionActionMap hi E₂).1 ≫ γ ≫ P₁.proj = 0 :=
+  have hzero : (extensionActionMap hi E₂).val ≫ γ ≫ P₁.proj = 0 :=
     (Category.assoc _ _ _).symm.trans ((congrArg (fun z => z ≫ P₁.proj) hd).trans P₁.zero)
   obtain ⟨cbar, hbar⟩ := P₂.shortExact.exact.desc' (γ ≫ P₁.proj) hzero
   have hξ : (yonedaExtension_shortExact P₁.descent).extClass =
@@ -411,8 +411,8 @@ theorem MonoActionPresentation.universalClass_eq_of_hom
       extensionClass_pushout E₂ E₁ γ u hu hg]
   have hnat := Abelian.comp_extClass_naturality P₁.shortExact P₂.shortExact
     (⟨𝟙 _, γ, cbar, (Category.id_comp _).trans hd.symm, hbar.symm⟩ :
-      ShortComplex.mk (extensionActionMap hi E₂).1 P₂.proj P₂.zero ⟶
-        ShortComplex.mk (extensionActionMap hi E₁).1 P₁.proj P₁.zero)
+      ShortComplex.mk (extensionActionMap hi E₂).val P₂.proj P₂.zero ⟶
+        ShortComplex.mk (extensionActionMap hi E₁).val P₁.proj P₁.zero)
     (yonedaExtension_shortExact P₁.descent).extClass
     (yonedaExtension_shortExact P₂.descent).extClass hξ
   exact hnat.trans (Abelian.Ext.comp_mk₀_id _)
@@ -429,8 +429,8 @@ theorem MonoActionPresentation.universalClass_eq
     (P₁ : MonoActionPresentation hi E₁) (P₂ : MonoActionPresentation hi E₂) :
     P₁.universalClass = P₂.universalClass := by
   obtain ⟨E₃, u₁, u₂, ⟨hu₁, hg₁⟩, hu₂, hg₂⟩ := exists_extension_hom_pair E₁ E₂
-  have hm₁ : Mono (extensionActionMap hi E₁).1 := P₁.shortExact.mono_f
-  have hd₁ : (extensionActionMap hi E₃).1 ≫ biprod.fst = (extensionActionMap hi E₁).1 :=
+  have hm₁ : Mono (extensionActionMap hi E₁).val := P₁.shortExact.mono_f
+  have hd₁ : (extensionActionMap hi E₃).val ≫ biprod.fst = (extensionActionMap hi E₁).val :=
     extensionActionMap_naturality hi E₃ E₁ biprod.fst u₁ hu₁ hg₁
   obtain ⟨P₃⟩ := exists_monoActionPresentation hi E₃ (mono_of_mono_fac hd₁)
   exact (MonoActionPresentation.universalClass_eq_of_hom P₁ P₃ biprod.fst u₁ hu₁ hg₁).trans
@@ -447,18 +447,18 @@ private lemma obstructionFromMonoAction_val (hi : FirstOrderThickening i)
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))}
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj Q) 0)
-    (hdm : Mono (extensionActionMap hi E).1)
-    (hS : (ShortComplex.mk (extensionActionMap hi E).1
-      (cokernel.π (extensionActionMap hi E).1)
-      (cokernel.condition (extensionActionMap hi E).1)).ShortExact)
+    (hdm : Mono (extensionActionMap hi E).val)
+    (hS : (ShortComplex.mk (extensionActionMap hi E).val
+      (cokernel.π (extensionActionMap hi E).val)
+      (cokernel.condition (extensionActionMap hi E).val)).ShortExact)
     (hpushD : ∃ (D' : Abelian.YonedaExtension ((structureRestrict i).obj F)
-          ((structureRestrict i).obj (cokernel (extensionActionMap hi E).1)) 0)
+          ((structureRestrict i).obj (cokernel (extensionActionMap hi E).val)) 0)
         (u : E.Z.left ⟶ D'.Z.left),
         E.f ≫ u =
-            (structureRestrict i).map (cokernel.π (extensionActionMap hi E).1) ≫ D'.f ∧
+            (structureRestrict i).map (cokernel.π (extensionActionMap hi E).val) ≫ D'.f ∧
           u ≫ D'.g = E.g)
-    (hD' : (extensionActionMap hi (Classical.choose hpushD)).1 = 0) :
-    (obstructionFromMonoAction hi F K c E hdm).1 =
+    (hD' : (extensionActionMap hi (Classical.choose hpushD)).val = 0) :
+    (obstructionFromMonoAction hi F K c E hdm).val =
       (yonedaExtension_shortExact (Classical.choose
           (zeroAction_extension_descend hi (Classical.choose hpushD) hD'))).extClass.comp
         (yonedaExtension_shortExact
@@ -477,22 +477,22 @@ private lemma obstructionFromMonoAction_eq_obstruction (hi : FirstOrderThickenin
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O))}
     (E : Abelian.YonedaExtension ((structureRestrict i).obj F)
       ((structureRestrict i).obj Q) 0)
-    (hdm : Mono (extensionActionMap hi E).1) :
+    (hdm : Mono (extensionActionMap hi E).val) :
     ∃ P : MonoActionPresentation hi E,
-      (obstructionFromMonoAction hi F K c E hdm).1 = P.obstruction K c := by
+      (obstructionFromMonoAction hi F K c E hdm).val = P.obstruction K c := by
   classical
   have hS := shortExact_cokernel_actionMap hi E hdm
   have hpushD := Abelian.shortExact_pushout (yonedaExtension_shortExact E)
-    ((structureRestrict i).map (cokernel.π (extensionActionMap hi E).1))
+    ((structureRestrict i).map (cokernel.π (extensionActionMap hi E).val))
   have hDu : E.f ≫ Classical.choose (Classical.choose_spec hpushD) =
-      (structureRestrict i).map (cokernel.π (extensionActionMap hi E).1) ≫
+      (structureRestrict i).map (cokernel.π (extensionActionMap hi E).val) ≫
         (Classical.choose hpushD).f :=
     (Classical.choose_spec (Classical.choose_spec hpushD)).1
   have hDg : Classical.choose (Classical.choose_spec hpushD) ≫ (Classical.choose hpushD).g =
       E.g := (Classical.choose_spec (Classical.choose_spec hpushD)).2
-  have hD' : (extensionActionMap hi (Classical.choose hpushD)).1 = 0 :=
+  have hD' : (extensionActionMap hi (Classical.choose hpushD)).val = 0 :=
     (extensionActionMap_naturality hi E (Classical.choose hpushD)
-      (cokernel.π (extensionActionMap hi E).1)
+      (cokernel.π (extensionActionMap hi E).val)
       (Classical.choose (Classical.choose_spec hpushD)) hDu hDg).symm.trans
       (cokernel.condition _)
   have hdesc := zeroAction_extension_descend hi (Classical.choose hpushD) hD'
@@ -505,17 +505,17 @@ private lemma obstructionFromMonoAction_eq_obstruction (hi : FirstOrderThickenin
     (Classical.choose_spec (Classical.choose_spec hdesc)).2
   have hcomp := comp_extension_hom_compat hDu hDg ((Iso.comp_inv_eq _).2 hmD₁.symm)
     ((Iso.inv_comp_eq _).2 hmD₂.symm)
-  have hPu : (extensionActionMap hi E).1 ≫
+  have hPu : (extensionActionMap hi E).val ≫
       Classical.choose (Classical.choose_spec (Abelian.shortExact_pushout hS c)) =
       c ≫ (Classical.choose (Abelian.shortExact_pushout hS c)).f :=
     (Classical.choose_spec (Classical.choose_spec (Abelian.shortExact_pushout hS c))).1
   have hPg : Classical.choose (Classical.choose_spec (Abelian.shortExact_pushout hS c)) ≫
       (Classical.choose (Abelian.shortExact_pushout hS c)).g =
-      cokernel.π (extensionActionMap hi E).1 :=
+      cokernel.π (extensionActionMap hi E).val :=
     (Classical.choose_spec (Classical.choose_spec (Abelian.shortExact_pushout hS c))).2
   let P : MonoActionPresentation hi E :=
-    { C := cokernel (extensionActionMap hi E).1
-      proj := cokernel.π (extensionActionMap hi E).1
+    { C := cokernel (extensionActionMap hi E).val
+      proj := cokernel.π (extensionActionMap hi E).val
       zero := cokernel.condition _
       shortExact := hS
       descent := Classical.choose hdesc

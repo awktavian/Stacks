@@ -48,14 +48,14 @@ properties used here are taken as inputs
   where the geometric fibre is connected.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space.ProperFlatStein
 
@@ -87,7 +87,8 @@ theorem pullbackObjIso_hom_fst :
 /-- The fibre product of presheaves of two morphisms of algebraic spaces, as an algebraic
 space. -/
 abbrev presheafPullback : AlgebraicSpaces B S hS :=
-  ⟨pullback g.hom h.hom, isAlgebraicSpace_pullback B S hS g.hom h.hom P.2 Y'.2 Y.2⟩
+  ⟨pullback g.hom h.hom,
+      isAlgebraicSpace_pullback B S hS g.hom h.hom P.property Y'.property Y.property⟩
 
 /-- The comparison isomorphism of algebraic spaces between the two fibre products. -/
 def pullbackPresheafIso : pullback g h ≅ presheafPullback g h :=
@@ -148,7 +149,7 @@ theorem fibreBettiFunction_structureModule_eq_one
     (h0E0S : StructureSharpOfGeometricFibresInput B S hS)
     (hg : IsProper B S hS g.hom) (hfl : IsFlat B S hS g.hom)
     (hfp : IsFinitePresentation B S hS g.hom)
-    (hred : ∀ z, IsGeometricallyReducedFibreAt B S hS g.hom P.2
+    (hred : ∀ z, IsGeometricallyReducedFibreAt B S hS g.hom P.property
       (isAlgebraicSpace_yoneda B S hS U) z)
     (z : points B S hS (yoneda.obj U))
     (hz : numberGeometricConnectedComponents B S hS g.hom z = 1) :
@@ -158,7 +159,7 @@ theorem fibreBettiFunction_structureModule_eq_one
   let t := residueFieldSiteHom B S hS U y
   have hU := isAlgebraicSpace_yoneda B S hS U
   have hT := isAlgebraicSpace_yoneda B S hS T
-  have hQ' := isAlgebraicSpace_pullback B S hS g.hom (yoneda.map t) P.2 hT hU
+  have hQ' := isAlgebraicSpace_pullback B S hS g.hom (yoneda.map t) P.property hT hU
   let q' : presheafPullback g (representedSpaceMap B S hS t) ⟶ ⟨yoneda.obj T, hT⟩ :=
     ObjectProperty.homMk (pullback.snd g.hom (yoneda.map t))
   have sq := isPullback_presheafPullback g (representedSpaceMap B S hS t)
@@ -168,23 +169,23 @@ theorem fibreBettiFunction_structureModule_eq_one
   have hq'fp : IsFinitePresentation B S hS q'.hom :=
     (isFinitePresentation_isStableUnderBaseChange B S hS).of_isPullback sq hfp
   have hred' : ∀ w : GeometricPoint B S hS (yoneda.obj T),
-      HasEtaleLocalProperty B (Spec (.of w.1.carrier)) w.1.contained
-        (fibreOverFieldValuedPoint B S hS q'.hom w.1)
+      HasEtaleLocalProperty B (Spec (.of w.val.carrier)) w.val.contained
+        (fibreOverFieldValuedPoint B S hS q'.hom w.val)
         (fun V : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced V) := fun w => by
     have hw : IsGeometricallyReducedFibreAt B S hS (pullback.snd g.hom (yoneda.map t)) hQ' hT
         w.image := by
-      show w.image ∈ geometricallyReducedFibreLocus B S hS _ _ _
-      rw [geometricallyReducedFibreLocus_pullback B S hS g.hom (yoneda.map t) P.2 hU hT]
+      change w.image ∈ geometricallyReducedFibreLocus B S hS _ _ _
+      rw [geometricallyReducedFibreLocus_pullback B S hS g.hom (yoneda.map t) P.property hU hT]
       exact hred _
-    exact (isGeometricallyReducedFibreAt_iff_forall_isReduced B S hS _ hQ' hT w.image).1 hw w.1
+    exact (isGeometricallyReducedFibreAt_iff_forall_isReduced B S hS _ hQ' hT w.image).1 hw w.val
       rfl
   have hconn' : ∀ w : GeometricPoint B S hS (yoneda.obj T),
-      ConnectedPoints B (Spec (.of w.1.carrier)) w.1.contained
-        (fibreOverFieldValuedPoint B S hS q'.hom w.1) := fun w => by
-    refine (connectedPoints_fibreOverFieldValuedPoint_iff B S hS hQ' hT q'.hom w.1).2 ?_
+      ConnectedPoints B (Spec (.of w.val.carrier)) w.val.contained
+        (fibreOverFieldValuedPoint B S hS q'.hom w.val) := fun w => by
+    refine (connectedPoints_fibreOverFieldValuedPoint_iff B S hS hQ' hT q'.hom w.val).2 ?_
     refine connectedPullback_of_numberGeometricConnectedComponents_eq_one B S hS hQ' hT q'.hom w ?_
-    show numberGeometricConnectedComponents B S hS (pullback.snd g.hom (yoneda.map t)) w.image = 1
-    rw [numberGeometricConnectedComponents_baseChange B S hS P.2 hU hT g.hom (yoneda.map t),
+    change numberGeometricConnectedComponents B S hS (pullback.snd g.hom (yoneda.map t)) w.image = 1
+    rw [numberGeometricConnectedComponents_baseChange B S hS P.property hU hT g.hom (yoneda.map t),
       Function.comp_apply, pointsMap_residueFieldSiteHom]
     exact hz
   have hq' : IsIso (structureSharp B S hS q') := (h0E0S q' hq'p hq'fl hq'fp hred' hconn').1
@@ -298,8 +299,8 @@ field of `p` is the geometric fibre itself, and its idempotent global functions 
 theorem numberGeometricConnectedComponents_eq_one_of_fibreBettiFunction_le_one
     (hBC : FibreBettiBaseChangeInput B S hS)
     (hg : IsProper B S hS g.hom) (hfp : IsFinitePresentation B S hS g.hom)
-    (hFflat : IsFlatOver B S hS P.2 g.hom (structureModule P))
-    (z : points B S hS (yoneda.obj U)) (hz : z ∈ Set.range (pointsMap B S hS P.1 g.hom))
+    (hFflat : IsFlatOver B S hS P.property g.hom (structureModule P))
+    (z : points B S hS (yoneda.obj U)) (hz : z ∈ Set.range (pointsMap B S hS P.obj g.hom))
     (hb : fibreBettiFunction g (structureModule P) 0 (pointsToScheme B S hS U z) ≤ 1) :
     numberGeometricConnectedComponents B S hS g.hom z = 1 := by
   obtain ⟨p, rfl⟩ := exists_geometricRepresentative B S hS (yoneda.obj U) z
@@ -340,21 +341,21 @@ theorem numberGeometricConnectedComponents_eq_one_of_fibreBettiFunction_le_one
   -- the fibre over `p` is nonempty
   obtain ⟨x, hx⟩ := hz
   obtain ⟨w, -⟩ := surjective_pointsToScheme B S hS U' pt
-  have hxw : pointsMap B S hS P.1 g.hom x =
+  have hxw : pointsMap B S hS P.obj g.hom x =
       pointsMap B S hS (yoneda.obj U') (yonedaEquiv.symm p.val.value) w :=
     hx.trans (pointsMap_yonedaEquiv_symm_value_aux p w).symm
   obtain ⟨y₀, -⟩ := exists_points_of_isPullback B S hS
     (IsPullback.of_hasPullback g.hom (yonedaEquiv.symm p.val.value)) x w hxw
   have : Nonempty (points B S hS Q.obj) := ⟨(pointsHomeomorphOfIso B S hS eQ).symm y₀⟩
   have hQconn : ConnectedPoints B S hS Q.obj :=
-    connectedPoints_of_isIdempotentElem Q.2 fun e he =>
+    connectedPoints_of_isIdempotentElem Q.property fun e he =>
       (hidem e he).imp (fun h V => congrArg (fun s => s.val V) h)
         (fun h V => congrArg (fun s => s.val V) h)
   have hfib : ConnectedPullback B S hS g.hom (yonedaEquiv.symm p.val.value) :=
     (pointsHomeomorphOfIso B S hS eQ).connectedSpace_iff.mp hQconn
-  rw [numberGeometricConnectedComponents_eq B S hS P.2 (isAlgebraicSpace_yoneda B S hS U)
+  rw [numberGeometricConnectedComponents_eq B S hS P.property (isAlgebraicSpace_yoneda B S hS U)
     g.hom p]
-  show Cardinal.toENat (Cardinal.mk (ConnectedComponents
+  change Cardinal.toENat (Cardinal.mk (ConnectedComponents
     (points B S hS (pullback g.hom (yonedaEquiv.symm p.val.value))))) = 1
   have := hfib
   rw [Cardinal.mk_eq_one, map_one]
@@ -376,9 +377,9 @@ theorem pointsMap_yonedaEquiv_symm_value (p : GeometricPoint B S hS (yoneda.obj 
 /-- A point at which the number of geometric connected components is one is in the image. -/
 theorem mem_range_of_numberGeometricConnectedComponents_eq_one (z : points B S hS (yoneda.obj U))
     (hz : numberGeometricConnectedComponents B S hS g.hom z = 1) :
-    z ∈ Set.range (pointsMap B S hS P.1 g.hom) := by
+    z ∈ Set.range (pointsMap B S hS P.obj g.hom) := by
   obtain ⟨p, rfl⟩ := exists_geometricRepresentative B S hS (yoneda.obj U) z
-  have hc := connectedPullback_of_numberGeometricConnectedComponents_eq_one B S hS P.2
+  have hc := connectedPullback_of_numberGeometricConnectedComponents_eq_one B S hS P.property
     (isAlgebraicSpace_yoneda B S hS U) g.hom p hz
   obtain ⟨w⟩ := hc.toNonempty
   refine ⟨pointsMap B S hS _ (pullback.fst g.hom (yonedaEquiv.symm p.val.value)) w, ?_⟩
@@ -396,7 +397,7 @@ theorem isOpen_setOf_numberGeometricConnectedComponents_eq_one
     (h0E0S : StructureSharpOfGeometricFibresInput B S hS)
     (hg : IsProper B S hS g.hom) (hfl : IsFlat B S hS g.hom)
     (hfp : IsFinitePresentation B S hS g.hom)
-    (hred : ∀ z, IsGeometricallyReducedFibreAt B S hS g.hom P.2
+    (hred : ∀ z, IsGeometricallyReducedFibreAt B S hS g.hom P.property
       (isAlgebraicSpace_yoneda B S hS U) z) :
     IsOpen {z : points B S hS (yoneda.obj U) |
       numberGeometricConnectedComponents B S hS g.hom z = 1} := by
@@ -404,21 +405,21 @@ theorem isOpen_setOf_numberGeometricConnectedComponents_eq_one
   have hFfp : (structureModule P).IsFinitePresentation :=
     SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite' _
       SheafOfModules.isFinitePresentationOnSite_unit
-  have hFflat : IsFlatOver B S hS P.2 g.hom (structureModule P) := by
+  have hFflat : IsFlatOver B S hS P.property g.hom (structureModule P) := by
     have : (structureModule P).IsQuasicoherentOnSite := SheafOfModules.isQuasicoherentOnSite_unit _
     exact (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS g (structureModule P)).2
       ((isFlat_iff_forall_isFlatOverAtGeometricPoint_structureSheafModule B S hS g).1 hfl)
   have husc := hUSC g hg hfp (structureModule P) hFfp hFflat 0
-  have hopen : IsOpen (Set.range (pointsMap B S hS P.1 g.hom)) :=
+  have hopen : IsOpen (Set.range (pointsMap B S hS P.obj g.hom)) :=
     (isOpen_of_universallyOpen B S hS hU g.hom
-      (universallyOpen_of_isFlat_of_isLocallyOfFinitePresentation B S hS P.2 hU g.hom hfl
+      (universallyOpen_of_isFlat_of_isLocallyOfFinitePresentation B S hS P.property hU g.hom hfl
         hfp.1)).isOpen_range
   let e := schemePointsHomeomorph B S hS U
   refine isOpen_iff_mem_nhds.2 fun z hz => ?_
   have hb := fibreBettiFunction_structureModule_eq_one g h0E0S hg hfl hfp hred z hz
   have hev : ∀ᶠ y in nhds (e z), fibreBettiFunction g (structureModule P) 0 y < 2 :=
     husc (e z) 2 (by
-      show fibreBettiFunction g (structureModule P) 0 (pointsToScheme B S hS U z) < 2
+      change fibreBettiFunction g (structureModule P) 0 (pointsToScheme B S hS U z) < 2
       rw [hb]
       norm_num)
   filter_upwards [e.continuous.continuousAt.eventually hev,

@@ -40,6 +40,11 @@ collects the facts about the geometry of that situation which the construction u
 * [Stacks Project, Tag 06G5](https://stacks.math.columbia.edu/tag/06G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -70,9 +75,10 @@ theorem CoherentSituation.isFinitePresentation_projection (D : CoherentSituation
 theorem CoherentSituation.qcqs_space (D : CoherentSituation B S hS)
     (hZ : B.Contains (⊤_ Scheme.{u})) (T : SchemesOver D.Y)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T.left)) :
-    IsQuasiCompactSpace B S hS (D.space T).1 ∧
-      IsAbsolutelyQuasiSeparated B S hS hZ (D.space T).1 :=
-  qcqs_of_isFinitePresentation B S hS hZ (D.space T).2 (isAlgebraicSpace_yoneda B S hS T.left)
+    IsQuasiCompactSpace B S hS (D.space T).obj ∧
+      IsAbsolutelyQuasiSeparated B S hS hZ (D.space T).obj :=
+  qcqs_of_isFinitePresentation B S hS hZ (D.space T).property (isAlgebraicSpace_yoneda B S
+      hS T.left)
     (isQuasiCompactSpace_yoneda_of_isAffine B S hS T.left hT)
     (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ ⟨T.left, hT, ⟨Iso.refl _⟩⟩)
     (D.isFinitePresentation_projection T)
@@ -95,7 +101,7 @@ theorem isFlat_baseChangeMap_of_isHomLift {X Y : AlgebraicSpaces B S hS} (f : X 
     Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A))))
   have hflat : Flat ((BigFppfOver.toScheme B S hS).map h.left) := by
     have hfac := IsHomLift.fac' (CostructuredArrow.proj (schemeSpaceFunctor B S hS) Y) φ h
-    show Flat ((BigFppfOver.toScheme B S hS).map
+    change Flat ((BigFppfOver.toScheme B S hS).map
       ((CostructuredArrow.proj (schemeSpaceFunctor B S hS) Y).map h))
     rw [hfac, Functor.map_comp, Functor.map_comp, eqToHom_map, eqToHom_map]
     have : Flat (Spec.map (CommRingCat.ofHom (algebraMap R A))) := by
@@ -108,16 +114,19 @@ theorem isFlat_baseChangeMap_of_isHomLift {X Y : AlgebraicSpaces B S hS} (f : X 
     (isPullback_baseChangeMap f h).flip (isFlat_yoneda_map B S hS h.left hflat)
 
 /-- The category of modules on an algebraic space is abelian. -/
-private noncomputable instance abelian_modules (Z : AlgebraicSpaces B S hS) :
-    Abelian (Modules.{u, u} B S hS Z.1 Z.2) :=
+@[instance_reducible]
+private noncomputable def abelian_modules (Z : AlgebraicSpaces B S hS) :
+    Abelian (Modules.{u, u} B S hS Z.obj Z.property) :=
   SheafOfModules.instAbelian.{u, u, u, u + 1}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O))
+
+attribute [local instance] AlgebraicGeometry.Space.abelian_modules
 
 /-- The category of modules on an algebraic space is Grothendieck abelian. -/
 private theorem isGrothendieckAbelian_modules (Z : AlgebraicSpaces B S hS) :
-    IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Z.1 Z.2) :=
-  have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS Z.1 Z.2).C :=
-    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS Z.1))
+    IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS Z.obj Z.property) :=
+  have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS Z.obj Z.property).C :=
+    inferInstanceAs (EssentiallySmall.{u} (SmallEtale B S hS Z.obj))
   SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
 
 /-- **A finite type submodule of a direct image whose inverse image is everything.**  Let
@@ -131,16 +140,16 @@ The inverse images of the finite type quasi-coherent submodules form a filtered 
 submodules of `j^*j_*F' ≅ F'` with colimit `F'`, the inverse image being a left adjoint; since
 `F'` is of finite type over a quasi-compact space, one stage is already everything. -/
 theorem exists_subobject_isIso_modulePullback_comp_counit {X' X : AlgebraicSpaces B S hS}
-    (j : X' ⟶ X) (hX'qc : IsQuasiCompactSpace B S hS X'.1)
+    (j : X' ⟶ X) (hX'qc : IsQuasiCompactSpace B S hS X'.obj)
     (hmono : (modulePullback B S hS j).PreservesMonomorphisms)
-    (F' : Modules.{u, u} B S hS X'.1 X'.2) (hF' : F'.IsFiniteType)
+    (F' : Modules.{u, u} B S hS X'.obj X'.property) (hF' : F'.IsFiniteType)
     (hcounit : IsIso ((modulePullbackAdjunction B S hS j).counit.app F'))
     (hH : ((modulePushforward B S hS j).obj F').IsQuasicoherentOnSite)
-    (hcol : Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS X.1 X.2
+    (hcol : Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS X.obj X.property
       ((modulePushforward B S hS j).obj F')))) :
     ∃ G : Subobject ((modulePushforward B S hS j).obj F'),
-      (G : Modules.{u, u} B S hS X.1 X.2).IsQuasicoherentOnSite ∧
-      (G : Modules.{u, u} B S hS X.1 X.2).IsFiniteType ∧
+      (G : Modules.{u, u} B S hS X.obj X.property).IsQuasicoherentOnSite ∧
+      (G : Modules.{u, u} B S hS X.obj X.property).IsFiniteType ∧
       IsIso ((modulePullback B S hS j).map G.arrow ≫
         (modulePullbackAdjunction B S hS j).counit.app F') := by
   classical
@@ -150,22 +159,24 @@ theorem exists_subobject_isIso_modulePullback_comp_counit {X' X : AlgebraicSpace
   set L := modulePullback B S hS j
   have hLcol : PreservesColimitsOfSize.{u, u} L :=
     (modulePullbackAdjunction B S hS j).leftAdjoint_preservesColimits
-  have hsmall : Small.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H) :=
+  have hsmall : Small.{u} (FiniteTypeQuasicoherentSubobject B S hS X.obj X.property H) :=
     small_of_injective (f := fun T => T.obj)
       (fun a b h => by cases a; cases b; subst h; rfl)
-  set eqv := (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H)).symm
-  have hfil : IsFiltered (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H) :=
+  set eqv := (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.obj X.property H)).symm
+  have hfil : IsFiltered (FiniteTypeQuasicoherentSubobject B S hS X.obj X.property H) :=
     have := hH
-    isFiltered_finiteTypeQuasicoherentSubobject B S hS X.1 X.2 H
-  have hfil' : IsFiltered (SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H)) :=
+    isFiltered_finiteTypeQuasicoherentSubobject B S hS X.obj X.property H
+  have hfil' : IsFiltered (SmallModel.{u}
+      (FiniteTypeQuasicoherentSubobject B S hS X.obj X.property H)) :=
     IsFiltered.of_equivalence
-      (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H))
-  set D' := eqv.functor ⋙ finiteTypeQuasicoherentSubobjectFunctor B S hS X.1 X.2 H
-  set c' := (finiteTypeQuasicoherentSubobjectCocone B S hS X.1 X.2 H).whisker eqv.functor
+      (equivSmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.obj X.property H))
+  set D' := eqv.functor ⋙ finiteTypeQuasicoherentSubobjectFunctor B S hS X.obj X.property H
+  set c' := (finiteTypeQuasicoherentSubobjectCocone B S hS X.obj X.property H).whisker eqv.functor
   have hc'col : IsColimit c' := hcol.some.whiskerEquivalence eqv
   have hιmono : ∀ i, Mono (c'.ι.app i) := fun i =>
     inferInstanceAs (Mono (eqv.functor.obj i).obj.arrow)
-  have hLDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.1 X.2 H)}
+  have hLDmono : ∀ {i i' : SmallModel.{u} (FiniteTypeQuasicoherentSubobject B S hS X.obj
+      X.property H)}
       (f : i ⟶ i'), Mono ((D' ⋙ L).map f) := by
     intro i i' f
     have := hιmono i

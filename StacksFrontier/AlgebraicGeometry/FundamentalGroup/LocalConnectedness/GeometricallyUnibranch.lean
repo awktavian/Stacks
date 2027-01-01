@@ -113,7 +113,7 @@ private theorem isHenselization_of_isStrictHenselization
   have hlast : residueFieldEquivMaximalIdealResidueField Rsh (residue Rsh (algebraMap R Rsh x))
       = algebraMap Rsh (maximalIdeal Rsh).ResidueField (algebraMap R Rsh x) :=
     algebraMap_residueField_residue Rsh (algebraMap R Rsh x)
-  show (residueFieldEquivMaximalIdealResidueField Rsh).symm
+  change (residueFieldEquivMaximalIdealResidueField Rsh).symm
     (h.residueFieldEquiv (algebraMap (ResidueField R) κsep (residue R x)))
       = residue Rsh (algebraMap R Rsh x)
   rw [hbase, hcomp, Ideal.ResidueField.map_algebraMap, ← hlast,
@@ -221,7 +221,7 @@ theorem nonempty_fullyFaithful_finiteEtaleBaseChange_opensι
     intro V _
     rcases isEmpty_or_nonempty V with _ | _
     · rw [Set.finite_def]
-      exact ⟨⟨∅, fun C ↦ isEmptyElim C.2.1.nonempty.some⟩⟩
+      exact ⟨⟨∅, fun C ↦ isEmptyElim C.property.1.nonempty.some⟩⟩
     · have : IrreducibleSpace V.toScheme := irreducibleSpace_opens_of_irreducibleSpace X V
       rw [irreducibleComponents_eq_singleton]
       exact Set.finite_singleton _

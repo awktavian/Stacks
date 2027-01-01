@@ -113,7 +113,7 @@ theorem schemeDeltaDimension_sup_ker_pointSection_le (C : ChowSituation.{u}) {X 
     (p : X ⟶ C.S) [LocallyOfFiniteType p] (t : Γ(C.S, ⊤))
     (W : (projectiveLineProduct p).IdealSheafData) [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase p W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase p W) ξ.val = k + 1)
     (hT : ¬ Set.range W.subschemeι ⊆ Set.range (pointSection p t)) :
     schemeDeltaDimension C ((W ⊔ (pointSection p t).ker).subschemeι ≫
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)) ≤ (k : EInt) := by
@@ -278,7 +278,7 @@ theorem properPushforward_eq_pointFiberCycle_of_coe_eq
       haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
         LocallyOfFiniteType.isLocallyNoetherian
           (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
-      A.1 = torFormulaSubvarietyProductTotal C
+      A.val = torFormulaSubvarietyProductTotal C
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k x
         ((pointSection p t) (genericPoint X))) :
     properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
@@ -310,26 +310,26 @@ variable (Kf : Type u) [Field Kf]
 /-- **`α · (X × a)` is a `k`-cycle.** Every summand is, by part (1)(a). -/
 theorem torFormulaCycleIntersectionProduct_pointSection_mem_cyclesOfDimension
     (α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1))
-    (hT : ∀ x ∈ Function.support α.1,
+    (hT : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p t)) :
     haveI : IsLocallyNoetherian (projectiveLineProduct p) :=
       LocallyOfFiniteType.isLocallyNoetherian
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p)
     torFormulaCycleIntersectionProduct C
-        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
+        (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
         (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ (Classical.decEq _) _
           ((pointSection p t) (genericPoint X)) (1 : ℤ)) ∈
       cyclesOfDimension C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k := by
   have := isLocallyNoetherian_projectiveLineProduct C p
   have : CompactSpace (projectiveLineProduct p) :=
     compactSpace_projectiveLineProduct Kf C hC p
-  have hα : (Function.support α.1).Finite := finite_support_of_compactSpace α.1
-  rw [torFormulaCycleIntersectionProduct_pointSection_eq_sum C p hY k t α.1 hα]
+  have hα : (Function.support α.val).Finite := finite_support_of_compactSpace α.val
+  rw [torFormulaCycleIntersectionProduct_pointSection_eq_sum C p hY k t α.val hα]
   refine AddSubgroup.sum_mem _ fun x hx => AddSubgroup.zsmul_mem _ ?_ _
-  have hmem : x ∈ Function.support α.1 := hα.mem_toFinset.1 hx
+  have hmem : x ∈ Function.support α.val := hα.mem_toFinset.1 hx
   exact torFormulaSubvarietyProductTotal_pointSection_mem_cyclesOfDimension C p hY k t x
     ((mem_cyclesOfDimension_iff_forall_point C
-      (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1) α.1).1 α.2 x hmem)
+      (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1) α.val).1 α.property x hmem)
     (hT x hmem)
 
 /-- **The shape of Tag 0B07 part (3) at an arbitrary pair.** A `k`-cycle `β` on `X` is of the
@@ -337,15 +337,15 @@ form `pr_{X,*}(α · X × a - α · X × b)` for a `(k + 1)`-cycle `α` on `X ×
 which is contained in either of the two sections. -/
 def IsPointFibreIntersectionDifference (β : CycleGroup C p k) : Prop :=
   ∃ (α : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1))
-    (hT : ∀ x ∈ Function.support α.1,
+    (hT : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p t))
-    (hT' : ∀ x ∈ Function.support α.1,
+    (hT' : ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p t')),
     β =
       properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
           (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
           ⟨torFormulaCycleIntersectionProduct C
-              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
+              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
               (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                 (Classical.decEq _) _ ((pointSection p t) (genericPoint X)) (1 : ℤ)),
             torFormulaCycleIntersectionProduct_pointSection_mem_cyclesOfDimension C p Kf hC hY k
@@ -353,7 +353,7 @@ def IsPointFibreIntersectionDifference (β : CycleGroup C p k) : Prop :=
         properPushforward C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) p
           (pullback.fst p (relativeProjectiveLine C.S ↘ C.S)) rfl k
           ⟨torFormulaCycleIntersectionProduct C
-              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.1
+              (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k α.val
               (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
                 (Classical.decEq _) _ ((pointSection p t') (genericPoint X)) (1 : ℤ)),
             torFormulaCycleIntersectionProduct_pointSection_mem_cyclesOfDimension C p Kf hC hY k
@@ -367,14 +367,14 @@ theorem isPointFibreIntersectionDifference_zero :
   · simp
   · rw [show (⟨torFormulaCycleIntersectionProduct C
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k
-        (0 : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1)).1
+        (0 : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1)).val
         (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
           (Classical.decEq _) _ ((pointSection p t) (genericPoint X)) (1 : ℤ)), _⟩ :
           CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k) = 0 from
       Subtype.ext (cycleIntersectionProduct_zero_left _ _),
       show (⟨torFormulaCycleIntersectionProduct C
         (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k
-        (0 : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1)).1
+        (0 : CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1)).val
         (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
           (Classical.decEq _) _ ((pointSection p t') (genericPoint X)) (1 : ℤ)), _⟩ :
           CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k) = 0 from
@@ -390,19 +390,19 @@ theorem isPointFibreIntersectionDifference_add {β γ : CycleGroup C p k}
   obtain ⟨α₂, hT₂, hT'₂, rfl⟩ := hγ
   have : CompactSpace (projectiveLineProduct p) :=
     compactSpace_projectiveLineProduct Kf C hC p
-  have hf1 : (Function.support α₁.1).Finite := finite_support_of_compactSpace α₁.1
-  have hf2 : (Function.support α₂.1).Finite := finite_support_of_compactSpace α₂.1
-  have hsupp : ∀ z ∈ Function.support (α₁ + α₂).1,
-      z ∈ Function.support α₁.1 ∨ z ∈ Function.support α₂.1 := by
+  have hf1 : (Function.support α₁.val).Finite := finite_support_of_compactSpace α₁.val
+  have hf2 : (Function.support α₂.val).Finite := finite_support_of_compactSpace α₂.val
+  have hsupp : ∀ z ∈ Function.support (α₁ + α₂).val,
+      z ∈ Function.support α₁.val ∨ z ∈ Function.support α₂.val := by
     intro z hz
     by_contra hcon
     simp only [not_or, Function.mem_support, not_not] at hcon
     exact hz (by simp [hcon.1, hcon.2])
-  have hTs : ∀ s : Γ(C.S, ⊤), (∀ x ∈ Function.support α₁.1,
+  have hTs : ∀ s : Γ(C.S, ⊤), (∀ x ∈ Function.support α₁.val,
         ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p s)) →
-      (∀ x ∈ Function.support α₂.1,
+      (∀ x ∈ Function.support α₂.val,
         ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p s)) →
-      ∀ x ∈ Function.support (α₁ + α₂).1,
+      ∀ x ∈ Function.support (α₁ + α₂).val,
         ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p s) :=
     fun _ h₁ h₂ z hz => (hsupp z hz).elim (h₁ z) (h₂ z)
   have hT' := hTs t hT₁ hT₂
@@ -440,17 +440,17 @@ theorem isPointFibreIntersectionDifference_neg {β : CycleGroup C p k}
   obtain ⟨α, hTα, hT'α, rfl⟩ := hβ
   have : CompactSpace (projectiveLineProduct p) :=
     compactSpace_projectiveLineProduct Kf C hC p
-  have hfα : (Function.support α.1).Finite := finite_support_of_compactSpace α.1
-  have hfn : (Function.support (-α).1).Finite := finite_support_of_compactSpace (-α).1
-  have hsupp : ∀ z ∈ Function.support (-α).1, z ∈ Function.support α.1 := by
+  have hfα : (Function.support α.val).Finite := finite_support_of_compactSpace α.val
+  have hfn : (Function.support (-α).val).Finite := finite_support_of_compactSpace (-α).val
+  have hsupp : ∀ z ∈ Function.support (-α).val, z ∈ Function.support α.val := by
     intro z hz
     simp only [Function.mem_support] at hz ⊢
     intro hcon
     exact hz (by simp [hcon])
-  have hT' : ∀ x ∈ Function.support (-α).1,
+  have hT' : ∀ x ∈ Function.support (-α).val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p t) :=
     fun z hz => hTα z (hsupp z hz)
-  have hT'' : ∀ x ∈ Function.support (-α).1,
+  have hT'' : ∀ x ∈ Function.support (-α).val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p t') :=
     fun z hz => hT'α z (hsupp z hz)
   refine ⟨-α, hT', hT'', ?_⟩
@@ -464,11 +464,11 @@ theorem isPointFibreIntersectionDifference_neg {β : CycleGroup C p k}
     t' α hT'α
   have hneg : ∀ (y : projectiveLineProduct p),
       cycleIntersectionProduct (torFormulaSubvarietyProductTotal C
-            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) (-α).1
+            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) (-α).val
           (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
             (Classical.decEq _) _ y (1 : ℤ)) =
         -cycleIntersectionProduct (torFormulaSubvarietyProductTotal C
-            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) α.1
+            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) α.val
           (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
             (Classical.decEq _) _ y (1 : ℤ)) := by
     intro y
@@ -478,7 +478,7 @@ theorem isPointFibreIntersectionDifference_neg {β : CycleGroup C p k}
       (finite_support_of_compactSpace
         (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
           (Classical.decEq _) _ y (1 : ℤ)))
-    rw [show α.1 + (-α).1 = 0 from by simp, cycleIntersectionProduct_zero_left] at hsum
+    rw [show α.val + (-α).val = 0 from by simp, cycleIntersectionProduct_zero_left] at hsum
     exact eq_neg_of_add_eq_zero_left (by rw [add_comm]; exact hsum.symm)
   rw [show (⟨_, m0⟩ :
         CycleGroup C (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) k) =
@@ -531,12 +531,12 @@ theorem isPointFibreIntersectionDifference_of_mem_pointFibreDifferences {γ : Cy
     exact hwdim
   obtain ⟨α, hαdef⟩ : ∃ a : CycleGroup C
       (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) (k + 1),
-      a.1 = @Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
+      a.val = @Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
         (Classical.decEq _) _ (W.subschemeι (genericPoint W.subscheme)) (1 : ℤ) :=
     ⟨⟨_, hmemsingle⟩, rfl⟩
   have hTα : ∀ s : Γ(C.S, ⊤),
       ¬ Set.range (integralComponentAt (W.subschemeι (genericPoint W.subscheme))).subschemeι ⊆
-        Set.range (pointSection p s) → ∀ x ∈ Function.support α.1,
+        Set.range (pointSection p s) → ∀ x ∈ Function.support α.val,
       ¬ Set.range (integralComponentAt x).subschemeι ⊆ Set.range (pointSection p s) := by
     intro s h z hz
     rw [hsingle z (hαdef ▸ hz)]
@@ -551,7 +551,7 @@ theorem isPointFibreIntersectionDifference_of_mem_pointFibreDifferences {γ : Cy
     t' α hT'''
   have hprod : ∀ (y : projectiveLineProduct p),
       cycleIntersectionProduct (torFormulaSubvarietyProductTotal C
-            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) α.1
+            (pullback.fst p (relativeProjectiveLine C.S ↘ C.S) ≫ p) hY k) α.val
           (@Function.locallyFinsuppWithin.single (projectiveLineProduct p) _ ℤ
             (Classical.decEq _) _ y (1 : ℤ)) =
         torFormulaSubvarietyProductTotal C

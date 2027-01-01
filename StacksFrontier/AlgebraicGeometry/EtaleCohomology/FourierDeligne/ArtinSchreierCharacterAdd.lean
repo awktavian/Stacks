@@ -43,7 +43,7 @@ theorem fiberRingHom_algebraMap_eq {g : A} {s : GeometricPoint (Spec (.of A))}
   have h : CommRingCat.ofHom (algebraMap A (Ring k g)) ≫ fiberRingHom p = Spec.preimage s.hom := by
     apply Spec.map_injective
     rw [Spec.map_comp, spec_map_fiberRingHom, Spec.map_preimage]
-    exact p.2
+    exact p.property
   exact congrArg (fun f => f.hom c) h
 
 variable (k) (g₁ g₂ : A)
@@ -75,7 +75,7 @@ theorem sumRoot_pow_card :
 /-- `T₁ + T₂` is a root of the Artin–Schreier polynomial of `g₁ + g₂`. -/
 theorem eval₂_sumRoot :
     (poly k (g₁ + g₂)).eval₂ (algebraMap A (TensorRing k g₁ g₂)) (sumRoot k g₁ g₂) = 0 := by
-  show Polynomial.eval₂ _ _ ((Polynomial.X ^ Fintype.card k -
+  change Polynomial.eval₂ _ _ ((Polynomial.X ^ Fintype.card k -
     (Polynomial.X + Polynomial.C (g₁ + g₂)) : Polynomial A)) = 0
   rw [Polynomial.eval₂_sub, Polynomial.eval₂_X_pow, Polynomial.eval₂_add,
     Polynomial.eval₂_X, Polynomial.eval₂_C, sumRoot_pow_card, sub_self]
@@ -147,7 +147,7 @@ variable {k g₁ g₂}
 def fiberProductRingHom {s : GeometricPoint (Spec (.of A))}
     (z : (finiteEtaleFiberFunctor s).obj (fiberProductCover k g₁ g₂)) :
     CommRingCat.of (TensorRing k g₁ g₂) ⟶ .of s.residueField :=
-  Spec.preimage z.1
+  Spec.preimage z.val
 
 /-- The ring homomorphism of the image of a point of the fibre product under a morphism of covers
 given by `Spec.map h` is its ring homomorphism composed with `h`. -/
@@ -157,7 +157,7 @@ private theorem fiberRingHom_map_of_left_eq {g : A} {s : GeometricPoint (Spec (.
     fiberRingHom ((finiteEtaleFiberFunctor s).map f z) = h ≫ fiberProductRingHom z := by
   apply Spec.map_injective
   rw [spec_map_fiberRingHom, Spec.map_comp, fiberProductRingHom]
-  exact (congrArg (fun t => t ≫ _) (Spec.map_preimage z.1)).symm.trans (by rw [← hf]; rfl)
+  exact (congrArg (fun t => t ≫ _) (Spec.map_preimage z.val)).symm.trans (by rw [← hf]; rfl)
 
 /-- The ring homomorphism of the first projection of a point of the fibre product is the
 restriction of its ring homomorphism to the first factor. -/
@@ -190,8 +190,8 @@ def fiberProductLift {s : GeometricPoint (Spec (.of A))}
     (p₂ : (finiteEtaleFiberFunctor s).obj (cover k A g₂)) :
     s.source ⟶ Spec (.of (TensorRing k g₁ g₂)) :=
   pullback.lift (f := coverHom k A g₁) (g := coverHom k A g₂)
-      (p₁.1 : s.source ⟶ Spec (.of (Ring k g₁))) (p₂.1 : s.source ⟶ Spec (.of (Ring k g₂)))
-      (p₁.2.trans p₂.2.symm) ≫
+      (p₁.val : s.source ⟶ Spec (.of (Ring k g₁))) (p₂.val : s.source ⟶ Spec (.of (Ring k g₂)))
+      (p₁.property.trans p₂.property.symm) ≫
     (pullbackSpecIso A (Ring k g₁) (Ring k g₂)).hom
 
 /-- The first projection of `fiberProductLift p₁ p₂` is `p₁`. -/
@@ -199,7 +199,7 @@ theorem fiberProductLift_fst {s : GeometricPoint (Spec (.of A))}
     (p₁ : (finiteEtaleFiberFunctor s).obj (cover k A g₁))
     (p₂ : (finiteEtaleFiberFunctor s).obj (cover k A g₂)) :
     fiberProductLift p₁ p₂ ≫ Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeLeftRingHom :
-      Ring k g₁ →+* TensorRing k g₁ g₂)) = p₁.1 := by
+      Ring k g₁ →+* TensorRing k g₁ g₂)) = p₁.val := by
   rw [fiberProductLift, Category.assoc]
   exact (congrArg (fun t => _ ≫ t) (pullbackSpecIso_hom_fst A (Ring k g₁) (Ring k g₂))).trans
     (pullback.lift_fst _ _ _)
@@ -209,7 +209,7 @@ theorem fiberProductLift_snd {s : GeometricPoint (Spec (.of A))}
     (p₁ : (finiteEtaleFiberFunctor s).obj (cover k A g₁))
     (p₂ : (finiteEtaleFiberFunctor s).obj (cover k A g₂)) :
     fiberProductLift p₁ p₂ ≫ Spec.map (CommRingCat.ofHom (Algebra.TensorProduct.includeRight :
-      Ring k g₂ →ₐ[A] TensorRing k g₁ g₂).toRingHom) = p₂.1 := by
+      Ring k g₂ →ₐ[A] TensorRing k g₁ g₂).toRingHom) = p₂.val := by
   rw [fiberProductLift, Category.assoc]
   exact (congrArg (fun t => _ ≫ t) (pullbackSpecIso_hom_snd A (Ring k g₁) (Ring k g₂))).trans
     (pullback.lift_snd _ _ _)
@@ -227,7 +227,7 @@ def fiberProductPoint {s : GeometricPoint (Spec (.of A))}
       rfl
     change fiberProductLift p₁ p₂ ≫ productCoverHom k g₁ g₂ = s.hom
     rw [h, ← Category.assoc, fiberProductLift_fst]
-    exact p₁.2⟩
+    exact p₁.property⟩
 
 /-- The first projection of `fiberProductPoint p₁ p₂` is `p₁`. -/
 theorem map_fiberProductCoverFst_fiberProductPoint {s : GeometricPoint (Spec (.of A))}
@@ -291,7 +291,7 @@ theorem toAdd_character_add (x : GeometricPoint (Spec (.of A)))
       map_fiberProductCoverSnd_fiberProductPoint p₁ p₂⟩
   have n : ∀ {g : A} (f : fiberProductCover k g₁ g₂ ⟶ cover k A g),
       σ • (finiteEtaleFiberFunctor x).map f q = (finiteEtaleFiberFunctor x).map f (σ • q) :=
-    fun f => ConcreteCategory.congr_hom (σ.hom.naturality f) q
+    fun f => ConcreteCategory.congr_hom (σ.asIso.hom.naturality f) q
   have n₁ := n (fiberProductCoverFst k g₁ g₂)
   have n₂ := n (fiberProductCoverSnd k g₁ g₂)
   rw [hq₁] at n₁
@@ -299,7 +299,7 @@ theorem toAdd_character_add (x : GeometricPoint (Spec (.of A)))
   refine (torsorCover k A (g₁ + g₂)).character_eq_of_smul x p₁₂ σ
     ((finiteEtaleFiberFunctor x).map (fiberProductCoverSum k g₁ g₂) q) (a := a + b) ?_
   refine (n (fiberProductCoverSum k g₁ g₂)).trans ?_
-  show (finiteEtaleFiberFunctor x).map (fiberProductCoverSum k g₁ g₂) (σ • q) =
+  change (finiteEtaleFiberFunctor x).map (fiberProductCoverSum k g₁ g₂) (σ • q) =
     (finiteEtaleFiberFunctor x).map (coverTranslate k A (g₁ + g₂) (a + b))
       ((finiteEtaleFiberFunctor x).map (fiberProductCoverSum k g₁ g₂) q)
   apply fiber_ext
@@ -307,7 +307,7 @@ theorem toAdd_character_add (x : GeometricPoint (Spec (.of A)))
   refine AdjoinRoot.ringHom_ext ?_ ?_
   · ext c
     exact fiberRingHom_algebraMap _ _ c
-  · show fiberRoot _ = fiberRoot _
+  · change fiberRoot _ = fiberRoot _
     rw [fiberRoot_map_coverTranslate, fiberRoot_map_fiberProductCoverSum,
       fiberRoot_map_fiberProductCoverSum, ← n₁, ← n₂, ha, hb, fiberRoot_map_coverTranslate,
       fiberRoot_map_coverTranslate, hq₁, hq₂,

@@ -156,7 +156,7 @@ theorem Fd.chartClassInv_eq_of_chartHom_eq (U V : S.Opens) (P : RelativeProjData
     Fd.chartClassInv A U ηU = Fd.chartClassInv A V ηV := by
   classical
   refine Fd.eq_of_pullback_eq_of_cover
-    (fun a : {Z : S.Opens // IsAffineOpen Z ∧ Z ≤ U ⊓ V} => (ηU.1 ≫ U.ι) ⁻¹ᵁ a.1)
+    (fun a : {Z : S.Opens // IsAffineOpen Z ∧ Z ≤ U ⊓ V} => (ηU.1 ≫ U.ι) ⁻¹ᵁ a.val)
     (fun x => ?_) _ _ (fun a => ?_)
   · have hmem : (ηU.1 ≫ U.ι).base x ∈ (U ⊓ V : S.Opens) := by
       refine ⟨?_, ?_⟩

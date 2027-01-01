@@ -133,17 +133,17 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 homomorphism.**  The sections of `f_*𝒪_X` over an étale scheme chart `V` of `Y` form a ring by
 transport along the direct image; this is the projection to the regular functions on an étale
 scheme chart of `X` above `X ×_Y V`, recorded as a homomorphism of rings. -/
-noncomputable def directImageChartProjectionRingHom (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+noncomputable def directImageChartProjectionRingHom (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     (structureRingSheafDirectImage B S hS f).obj.obj (op V) ⟶
       (structureRingSheaf B S hS X).obj.obj j.right :=
-  pullbackRingSectionsHom (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
+  pullbackRingSectionsHom (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
     (smallEtaleDirectImage B S hS f) (structureRingSheaf B S hS X) (op V) j.right
     (directImageChartProjection B S hS f V j)
 
 /-- On sections the ring homomorphism is the chart projection. -/
 @[simp]
-theorem directImageChartProjectionRingHom_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem directImageChartProjectionRingHom_apply (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
     (a : ToType ((structureRingSheafDirectImage B S hS f).obj.obj (op V))) :
     (directImageChartProjectionRingHom B S hS f V j).hom a =
@@ -153,7 +153,7 @@ theorem directImageChartProjectionRingHom_apply (f : X ⟶ Y) (V : SmallEtale B 
 the induced morphism of charts**, as a homomorphism of rings: the ring-level form of
 `AlgebraicGeometry.Space.directImageChartProjection_structureSharpSet`. -/
 theorem hom_structureSharp_comp_directImageChartProjectionRingHom (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     ((structureSharp B S hS f).hom.app (op V) ≫
         directImageChartProjectionRingHom B S hS f V j).hom =
@@ -164,14 +164,14 @@ theorem hom_structureSharp_comp_directImageChartProjectionRingHom (f : X ⟶ Y)
 rings**: the ring-level form of
 `AlgebraicGeometry.Space.directImageChartProjection_ringSheafMap`. -/
 theorem directImageChartProjectionRingHom_pullbackRingSheafMap (f : X ⟶ Y)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    {O : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
+    {O : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
     (φ : structureRingSheaf B S hS X ⟶ O) :
-    (pullbackRingSheafMap (SmallEtale.topology B S hS Y.1)
+    (pullbackRingSheafMap (SmallEtale.topology B S hS Y.obj)
           (smallEtaleDirectImage B S hS f) φ).hom.app (op V) ≫
-        pullbackRingSectionsHom (SmallEtale.topology B S hS Y.1)
-          (SmallEtale.topology B S hS X.1) (smallEtaleDirectImage B S hS f) O (op V) j.right
+        pullbackRingSectionsHom (SmallEtale.topology B S hS Y.obj)
+          (SmallEtale.topology B S hS X.obj) (smallEtaleDirectImage B S hS f) O (op V) j.right
           (directImageChartProjection B S hS f V j) =
       directImageChartProjectionRingHom B S hS f V j ≫ φ.hom.app j.right :=
   RingCat.hom_ext (RingHom.ext fun a ↦

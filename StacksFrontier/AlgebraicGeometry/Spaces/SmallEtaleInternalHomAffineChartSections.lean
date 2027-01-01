@@ -183,7 +183,7 @@ theorem homEquivOfSemilinear_apply (σ : R →+* R') (hσ : Function.Surjective 
     (hb₂ : Function.Bijective f₂) (hs₂ : ∀ (r : R) (x : P₂), f₂ (r • x) = σ r • f₂ x)
     (ψ : P₁ →ₗ[R] P₂) (x : P₁) :
     homEquivOfSemilinear σ hσ f₁ ha₁ hb₁ hs₁ f₂ ha₂ hb₂ hs₂ ψ (f₁ x) = f₂ (ψ x) := by
-  show (AddEquiv.mk' (Equiv.ofBijective f₂ hb₂) ha₂)
+  change (AddEquiv.mk' (Equiv.ofBijective f₂ hb₂) ha₂)
       (ψ ((AddEquiv.mk' (Equiv.ofBijective f₁ hb₁) ha₁).symm
         ((AddEquiv.mk' (Equiv.ofBijective f₁ hb₁) ha₁) x))) = f₂ (ψ x)
   rw [AddEquiv.symm_apply_apply]
@@ -247,31 +247,31 @@ This is the isomorphism underlying `AlgebraicGeometry.Space.openChartOfCompariso
 *before* the projection of the slice: a section of the internal Hom over `V` has a component at
 an object of the slice at `V`, not at an étale chart alone, so the comparison between
 `AlgebraicGeometry.Space.chartOverOfTop` and `Over.mk (𝟙 V)` has to be available there. -/
-def chartOverOfTopIso (V : SmallEtale B S hS X.1) :
+def chartOverOfTopIso (V : SmallEtale B S hS X.obj) :
     chartOverOfTop B S hS X V ≅ Over.mk (𝟙 V) :=
   (((_root_.AlgebraicGeometry.SmallEtale.isTerminalOpensObjTop (associatedBigEtaleSite B)
         (chartScheme V) (chartFppfObject B S hS X V).left.property).isTerminalObj
           (representedSmallEtaleEquivalence B S hS
             (chartFppfObject B S hS X V)).inverse _).isTerminalObj
-          (SmallEtale.chartLocalizationEquivalence B S hS X.1 V).functor _).uniqueUpToIso
+          (SmallEtale.chartLocalizationEquivalence B S hS X.obj V).functor _).uniqueUpToIso
       Over.mkIdTerminal
 
 /-- The structural morphism of the chart which `⊤` cuts out: an isomorphism of charts, by
 `AlgebraicGeometry.Space.openChartOfComparisonTopIso`. -/
-abbrev chartOfTopHom (V : SmallEtale B S hS X.1) :
+abbrev chartOfTopHom (V : SmallEtale B S hS X.obj) :
     openChartOfComparison B S hS X V ⊤ ⟶ V :=
   (openChartOfComparisonTopIso B S hS X V).hom
 
 /-- `AlgebraicGeometry.Space.chartOverOfTopIso` lies over
 `AlgebraicGeometry.Space.chartOfTopHom`: the slice isomorphism and the isomorphism of charts are
 the same morphism, by `rfl`. -/
-theorem chartOverOfTopIso_hom_left (V : SmallEtale B S hS X.1) :
+theorem chartOverOfTopIso_hom_left (V : SmallEtale B S hS X.obj) :
     (chartOverOfTopIso B S hS X V).hom.left = chartOfTopHom B S hS X V := rfl
 
 /-- **Restriction of sections along `AlgebraicGeometry.Space.chartOfTopHom` is bijective**, being
 restriction along an isomorphism of charts. -/
-theorem bijective_chartOfTopRestrict (P : Modules.{u, m} B S hS X.1 X.2)
-    (V : SmallEtale B S hS X.1) :
+theorem bijective_chartOfTopRestrict (P : Modules.{u, m} B S hS X.obj X.property)
+    (V : SmallEtale B S hS X.obj) :
     Function.Bijective
       ((P.val.map (op (chartOfTopHom B S hS X V))).hom :
         P.val.obj (op V) → P.val.obj (op (openChartOfComparison B S hS X V ⊤))) :=
@@ -281,10 +281,11 @@ theorem bijective_chartOfTopRestrict (P : Modules.{u, m} B S hS X.1 X.2)
 /-- **Restriction of functions along `AlgebraicGeometry.Space.chartOfTopHom` is surjective**,
 being restriction along an isomorphism of charts.  This is the ring map over which the
 `V`-side half of the change of coordinates is semilinear. -/
-theorem surjective_chartOfTopChartRestrict (V : SmallEtale B S hS X.1) :
-    Function.Surjective (chartRestrict (hF := X.2) (chartOfTopHom B S hS X V)) :=
+theorem surjective_chartOfTopChartRestrict (V : SmallEtale B S hS X.obj) :
+    Function.Surjective (chartRestrict (hF := X.property) (chartOfTopHom B S hS X V)) :=
   (ConcreteCategory.bijective_of_isIso
-    ((((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).obj.mapIso
+    ((((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O)).obj.mapIso
       (openChartOfComparisonTopIso B S hS X V).op).hom)).2
 
 /-- **The Hom-module over the chart `V`, conjugated onto the chart which `⊤` cuts out.**
@@ -293,12 +294,13 @@ Conjugation by restriction of sections along `AlgebraicGeometry.Space.chartOfTop
 additive bijection semilinear over the restriction of functions along it; the latter is
 surjective because it is an isomorphism.  This is the half of the change of coordinates which
 does not involve the chart's scheme. -/
-def chartOfTopHomEquiv (M N : Modules.{u, m} B S hS X.1 X.2) (V : SmallEtale B S hS X.1) :
-    (M.val.obj (op V) →ₗ[chartRing B S hS X.1 X.2 V] N.val.obj (op V)) ≃
+def chartOfTopHomEquiv (M N : Modules.{u, m} B S hS X.obj X.property) (V : SmallEtale B S
+    hS X.obj) :
+    (M.val.obj (op V) →ₗ[chartRing B S hS X.obj X.property V] N.val.obj (op V)) ≃
       (M.val.obj (op (openChartOfComparison B S hS X V ⊤)) →ₗ[
-          chartRing B S hS X.1 X.2 (openChartOfComparison B S hS X V ⊤)]
+          chartRing B S hS X.obj X.property (openChartOfComparison B S hS X V ⊤)]
         N.val.obj (op (openChartOfComparison B S hS X V ⊤))) :=
-  Stacks.Module.homEquivOfSemilinear (chartRestrict (hF := X.2) (chartOfTopHom B S hS X V))
+  Stacks.Module.homEquivOfSemilinear (chartRestrict (hF := X.property) (chartOfTopHom B S hS X V))
     (surjective_chartOfTopChartRestrict B S hS X V)
     ((M.val.map (op (chartOfTopHom B S hS X V))).hom)
     (fun y z => map_add (M.val.map (op (chartOfTopHom B S hS X V))).hom y z)
@@ -318,13 +320,13 @@ coordinates meet: the chart-restriction half carries
 `AlgebraicGeometry.Space.smallEtaleInternalHomAffineChartHomEquiv` to the component at
 `AlgebraicGeometry.Space.chartOverOfTop`, and this carries evaluation there as well. -/
 theorem chartOfTopRestrict_smallEtaleInternalHomChartEvaluation
-    (M N : Modules.{u, m} B S hS X.1 X.2) (V : SmallEtale B S hS X.1)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 M N).val.obj (op V))
+    (M N : Modules.{u, m} B S hS X.obj X.property) (V : SmallEtale B S hS X.obj)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property M N).val.obj (op V))
     (y : M.val.obj (op V)) :
     (α.app (op (chartOverOfTop B S hS X V))).hom
         ((M.val.map (op (chartOfTopHom B S hS X V))) y) =
       (N.val.map (op (chartOfTopHom B S hS X V)))
-        (smallEtaleInternalHomChartEvaluation B S hS X.1 X.2 M N V α y) :=
+        (smallEtaleInternalHomChartEvaluation B S hS X.obj X.property M N V α y) :=
   PresheafOfModules.naturality_apply α (chartOverOfTopIso B S hS X V).hom.op y
 
 end AlgebraicGeometry.Space

@@ -53,6 +53,8 @@ theorem towerExtendScalarsCotangentComplexIso_hom_f (n : ℕ) :
     (towerExtendScalarsCotangentComplexIso.{u, v, w} J g h).hom.f (-(n : ℤ)) =
       (towerExtendScalars.{u, v, w} J h).map (cotangentComplex_degreeIso.{u, v, w} J g n).hom ≫
         (baseChangedCotangentComplex_degreeIso.{u, v, w} J g h n).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have hn : (ComplexShape.embeddingUpIntLE (0 : ℤ)).f n = -(n : ℤ) := by simp
   set K := (AlgebraicTopology.alternatingFaceMapComplex (targetModules.{u, v, w} J B)).obj
     (cotangentSimplicialModule.{u, v, w} J g).object
@@ -127,7 +129,7 @@ theorem towerCotangentBaseChange_extendUnit (U : Cᵒᵖ)
     refine hv.trans ?_
     exact (derivationEquiv_val_app J g (op ⦋1⦌) _ _ U x).symm.trans
       (squareCotangentTermMap_d _ (op ⦋1⦌) U x)
-  show (cotangentComplex_degreeIso.{u, v, w} J (g ≫ h) 1).inv.val.app U
+  change (cotangentComplex_degreeIso.{u, v, w} J (g ≫ h) 1).inv.val.app U
       (((baseChangeSimplicialMap.{u, v, w} J g h).app (op ⦋1⦌)).val.app U
         (((towerExtendScalars.{u, v, w} J h).map
           (cotangentComplex_degreeIso.{u, v, w} J g 1).hom).val.app U _)) = _
@@ -163,8 +165,10 @@ noncomputable def canonicalRelation (U : Cᵒᵖ)
   ⟨((resolutionZeroIsoFreeAlgebra J f).hom.hom.app U) y,
     Stacks.Sites.Conormal.kernelIdeal_le_comap _ _ _
       (Stacks.Sites.Conormal.hom_of_comp_eq
-        (resolutionZeroIsoFreeAlgebra_hom_comp_canonicalPresentation J f)) U y.2⟩
+        (resolutionZeroIsoFreeAlgebra_hom_comp_canonicalPresentation J f)) U y.property⟩
 
+set_option maxHeartbeats 2000000 in
+-- the proof unfolds the naive cotangent comparison maps on sections, which is expensive
 /-- **The comparison of Tag 08US on a pure differential**: in degree `-1` it sends `d x` to the
 conormal class of `d₀ x - d₁ x`, read in the canonical presentation. -/
 theorem canonicalNaiveComparison_negOne_apply (U : Cᵒᵖ)
@@ -179,11 +183,13 @@ theorem canonicalNaiveComparison_negOne_apply (U : Cᵒᵖ)
       (naiveCotangentComplexXNegOneIso.{u, v, w} J f).inv.val.app U
         (conormalClassSection J f U (faceDifference J f U x)) := by
     rw [naiveComparison_f_negOne]
-    show (naiveCotangentComplexXNegOneIso.{u, v, w} J f).inv.val.app U
+    change (naiveCotangentComplexXNegOneIso.{u, v, w} J f).inv.val.app U
       ((naiveComparisonNegOne.{u, v, w} J f).val.app U
         ((cotangentComplex_degreeIso.{u, v, w} J f 1).hom.val.app U _)) = _
-    erw [hom_app_inv_app]
-    rw [naiveComparisonNegOne_conormalClass]
+    exact congrArg (fun y => (naiveCotangentComplexXNegOneIso.{u, v, w} J f).inv.val.app U y)
+      ((congrArg (fun y => (naiveComparisonNegOne.{u, v, w} J f).val.app U y)
+        (hom_app_inv_app J (cotangentComplex_degreeIso.{u, v, w} J f 1) U _)).trans
+          (naiveComparisonNegOne_conormalClass J f U x))
   have h₂ : (naiveConormalIso.{u, v, w} J f).hom.val.app U
       (conormalClassSection J f U (faceDifference J f U x)) =
       Stacks.Sites.Conormal.conormalClass.{v, u, max u v w, u} J A _ B
@@ -253,6 +259,8 @@ theorem canonicalRelation_baseRelation (f : A ⟶ B) (U : Cᵒᵖ) (r : A.obj.ob
         (Stacks.Sites.FreeAlgebra.underlyingPresheaf J B)).hom.app U).hom r :=
   congrArg (fun k => (k.hom.app U).hom r) (resolutionBase_comp_resolutionZeroIsoFreeAlgebra_hom J f)
 
+set_option maxHeartbeats 2000000 in
+-- the proof unfolds the naive cotangent comparison maps on sections, which is expensive
 /-- **The map `NL_{B/A} ⊗_B D ⟶ NL_{D/A}` on the class of a relation coming from `A`.** For a
 local section `r` of `A` killed by `g`, the map carries the extended conormal class of the
 relation `r` of `A[B] ⟶ B` to the conormal class of the relation `r` of `A[D] ⟶ D`. -/
@@ -284,12 +292,12 @@ theorem baseChangedNaiveMap_extendUnit_canonicalNaiveClass (U : Cᵒᵖ) (r : A.
     exact baseChangedNaiveComparison_comp_baseChangedNaiveMap.{u, v, w} J g h
   have s₅ : faceDifference J (g ≫ h) U ((sq.resolution (op ⦋1⦌)).hom.app U x) =
       baseRelation J (g ≫ h) U r (by
-        show (h.hom.app U).hom ((g.hom.app U).hom r) = 0
+        change (h.hom.app U).hom ((g.hom.app U).hom r) = 0
         rw [hr, map_zero]) := by
     refine Subtype.ext ?_
     have hface : ∀ k : Fin 2, faceSections J (g ≫ h) k U ((sq.resolution (op ⦋1⦌)).hom.app U x) =
         (sq.resolution (op ⦋0⦌)).hom.app U (faceSections J g k U x) := fun k =>
-      (congrArg (fun t => t.hom.app U x) (sq.resolution_naturality (SimplexCategory.δ k).op)).symm
+      (sq.resolution_naturality_app (SimplexCategory.δ k).op U x).symm
     have hbase : (sq.resolution (op ⦋0⦌)).hom.app U
         (((resolutionBase.{u, v, w} J g (op ⦋0⦌)).hom.app U).hom r) =
         ((resolutionBase.{u, v, w} J (g ≫ h) (op ⦋0⦌)).hom.app U).hom r :=
@@ -333,6 +341,8 @@ theorem naiveCotangentComplexXNegOneIso_inv_comp_isoCanonical :
       (naiveConormalIso.{u, v, w} J f).hom ≫
         eqToHom (Stacks.SheafOfModules.naiveCotangentComplex_X_negOne.{v, u, max u v w, u}
           J A B f).symm := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   rw [naiveCotangentComplexIsoCanonical, HomologicalComplex.doubleIsoOfIso_hom,
     HomologicalComplex.doubleMap_f₀, naiveCotangentComplexXNegOneIso]
   exact (Iso.inv_hom_id_assoc (HomologicalComplex.doubleXIso₀ (naiveSequence.{u, v, w} J f).f

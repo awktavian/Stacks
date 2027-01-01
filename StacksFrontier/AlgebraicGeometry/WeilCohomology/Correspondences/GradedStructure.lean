@@ -26,6 +26,8 @@ which is `ℚ`-bilinear, associative and unital, this file builds the total morp
 * `Stacks.WeilCohomology.GradedCompositionData.Obj`: the objects of the resulting category.
 * `Stacks.WeilCohomology.GradedCompositionData.compLinear`: the bilinear extension of the
   degreewise composition to the total morphism modules.
+* `Stacks.WeilCohomology.GradedCompositionData.compTotal`: the composite of two total
+  correspondences, `compLinear` applied to them; it is the composition of the category.
 
 ## Main results
 
@@ -39,6 +41,16 @@ which is `ℚ`-bilinear, associative and unital, this file builds the total morp
   degree `r` are exactly the correspondences of degree `r`.
 * `Stacks.WeilCohomology.GradedCompositionData.compLinear_of_of`: on homogeneous morphisms the
   categorical composition is the given composition of correspondences, with degrees adding.
+
+## Implementation notes
+
+Composition in `Stacks.WeilCohomology.GradedCompositionData.category` is the definition
+`Stacks.WeilCohomology.GradedCompositionData.compTotal` rather than the bundled map `compLinear`
+applied to the two morphisms. The kernel compares two applications of a definition such as
+`compTotal` argument by argument before unfolding them, but unfolds an application of
+`DFunLike.coe` at once, so two composites whose objects are spelled differently (for instance
+through a beta-redex) would otherwise be compared by evaluating the composition of
+correspondences on both sides.
 
 ## References
 
@@ -182,13 +194,20 @@ theorem compLinear_assoc {W X Y Z : C} (f : TotalCorrespondence Corr W X)
               rw [compLinear_of_of, compLinear_of_of, compLinear_of_of, compLinear_of_of]
               exact D.of_assoc a b c
 
+/-- The composite of total correspondences `f : ⨁ᵣ Corrʳ(X, Y)` and `g : ⨁ᵣ Corrʳ(Y, Z)`: the
+bilinear extension `compLinear` of composition applied to `f` and `g`. It is the composition of
+`Stacks.WeilCohomology.GradedCompositionData.category` (see the implementation notes). -/
+def compTotal {X Y Z : C} (f : TotalCorrespondence Corr X Y) (g : TotalCorrespondence Corr Y Z) :
+    TotalCorrespondence Corr X Z :=
+  D.compLinear X Y Z f g
+
 /-- The category of correspondences: the given objects, with `⨁ᵣ Corrʳ(X, Y)` as morphisms, the
 diagonal class as identity, and the bilinear extension of composition of correspondences as
 composition. -/
 instance category : Category.{w} D.Obj where
   Hom X Y := TotalCorrespondence Corr X.as Y.as
   id X := DirectSum.of (fun k ↦ Corr X.as X.as k) 0 (D.diagonal X.as)
-  comp f g := D.compLinear _ _ _ f g
+  comp f g := D.compTotal f g
   id_comp f := D.diagonal_compLinear f
   comp_id f := D.compLinear_diagonal f
   assoc f g h := D.compLinear_assoc f g h

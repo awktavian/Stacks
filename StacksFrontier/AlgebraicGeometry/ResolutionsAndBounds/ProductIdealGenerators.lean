@@ -69,11 +69,11 @@ the pullbacks of a section of `𝓘(U)ⁿ` and a section of `𝓘'(V)ⁿ`. -/
 theorem ideal_externalProduct_pow_eq_span {X Y S : Scheme.{u}} (f : X ⟶ S) (g : Y ⟶ S)
     (I : X.IdealSheafData) (I' : Y.IdealSheafData) (n : ℕ)
     (U : X.affineOpens) (V : Y.affineOpens) (W : (pullback f g).affineOpens)
-    (hU : W.1 ≤ pullback.fst f g ⁻¹ᵁ U.1) (hV : W.1 ≤ pullback.snd f g ⁻¹ᵁ V.1) :
+    (hU : W.val ≤ pullback.fst f g ⁻¹ᵁ U.val) (hV : W.val ≤ pullback.snd f g ⁻¹ᵁ V.val) :
     ((externalProduct f g I I') ^ n).ideal W =
       Ideal.span {z | ∃ a ∈ I.ideal U ^ n, ∃ b ∈ I'.ideal V ^ n,
-        z = ((pullback.fst f g).appLE U.1 W.1 hU).hom a *
-          ((pullback.snd f g).appLE V.1 W.1 hV).hom b} :=
+        z = ((pullback.fst f g).appLE U.val W.val hU).hom a *
+          ((pullback.snd f g).appLE V.val W.val hV).hom b} :=
   (ideal_externalProduct_pow f g I I' n U V W hU hV).trans
     (Ideal.map_mul_map_eq_span_mul_image _ _ _ _)
 
@@ -88,12 +88,12 @@ contained in `pr₁⁻¹ U ⊓ pr₂⁻¹ V`. -/
 theorem obj_idealPow_externalProduct_affineOpen_eq_span {X Y S : Scheme.{u}} (f : X ⟶ S)
     (g : Y ⟶ S) (I : X.IdealSheafData) (I' : Y.IdealSheafData) (n : ℕ)
     (U : X.affineOpens) (V : Y.affineOpens) (W : (pullback f g).affineOpens)
-    (hU : W.1 ≤ pullback.fst f g ⁻¹ᵁ U.1) (hV : W.1 ≤ pullback.snd f g ⁻¹ᵁ V.1) :
+    (hU : W.val ≤ pullback.fst f g ⁻¹ᵁ U.val) (hV : W.val ≤ pullback.snd f g ⁻¹ᵁ V.val) :
     (idealPowerMultiple (Scheme.IdealSheafData.externalProduct f g I I') n
-          (structureModule (pullback f g))).toSubmodule.obj (op W.1) =
+          (structureModule (pullback f g))).toSubmodule.obj (op W.val) =
       Ideal.span {z | ∃ a ∈ I.ideal U ^ n, ∃ b ∈ I'.ideal V ^ n,
-        z = ((pullback.fst f g).appLE U.1 W.1 hU).hom a *
-          ((pullback.snd f g).appLE V.1 W.1 hV).hom b} :=
+        z = ((pullback.fst f g).appLE U.val W.val hU).hom a *
+          ((pullback.snd f g).appLE V.val W.val hV).hom b} :=
   (obj_idealPow_externalProduct_affineOpen f g I I' n U V W hU hV).trans
     (Ideal.map_mul_map_eq_span_mul_image _ _ _ _)
 

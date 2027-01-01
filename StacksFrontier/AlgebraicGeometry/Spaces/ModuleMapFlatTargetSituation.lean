@@ -69,9 +69,9 @@ structure ModuleMapFlatTargetSituation [IsAffine S] where
   /-- The algebraic space over the affine base, carrying the two modules. -/
   X : AlgebraicSpaces B S hS
   /-- The source module of the map. -/
-  F : Modules.{u, u} B S hS X.1 X.2
+  F : Modules.{u, u} B S hS X.obj X.property
   /-- The target module of the map. -/
-  G : Modules.{u, u} B S hS X.1 X.2
+  G : Modules.{u, u} B S hS X.obj X.property
   /-- The source module is quasi-coherent. -/
   quasicoherent_F : F.IsQuasicoherentOnSite
   /-- The target module is quasi-coherent. -/
@@ -79,7 +79,7 @@ structure ModuleMapFlatTargetSituation [IsAffine S] where
   /-- The map of quasi-coherent modules whose vanishing after base change is studied. -/
   u : F ⟶ G
   /-- The target module is flat over the base, along the structure morphism of `X`. -/
-  flat_G : IsFlatOver B S hS X.2 ((terminalSpace_isTerminal B S hS).from X).hom G
+  flat_G : IsFlatOver B S hS X.property ((terminalSpace_isTerminal B S hS).from X).hom G
 
 namespace ModuleMapFlatTargetSituation
 
@@ -97,7 +97,7 @@ theorem structureMorphism_eq [IsAffine S] (D : ModuleMapFlatTargetSituation B S 
 
 /-- The target module is flat over the base along the structure morphism. -/
 theorem isFlatOver_G [IsAffine S] (D : ModuleMapFlatTargetSituation B S hS) :
-    IsFlatOver B S hS D.X.2 (D.structureMorphism B S hS).hom D.G :=
+    IsFlatOver B S hS D.X.property (D.structureMorphism B S hS).hom D.G :=
   D.flat_G
 
 /-- The situation of Stacks 0CWA, read as an instance of the situation of Stacks 083F for the

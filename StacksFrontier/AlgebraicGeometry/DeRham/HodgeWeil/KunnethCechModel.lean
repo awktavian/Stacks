@@ -58,7 +58,6 @@ universe u
 namespace Stacks.HodgeWeil
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
 
 /-! ### Acyclicity on coverings with affine finite intersections -/
 
@@ -74,7 +73,7 @@ theorem isZero_rightDerived_singlePlus_restrictScalars_of_isAffineOpen_inter (Y 
     (q : ℤ) (r : ℕ) (s : Fin (r + 1) → J) (m : ℕ) (hm : 0 < m) :
     IsZero (((_root_.SheafOfModules.evaluation.{u} (Stacks.SheafOfModules.Tensor.ringSheaf R)
       (op (⨅ k, V (s k)))).rightDerived m).obj
-        ((singlePlus R ((_root_.SheafOfModules.restrictScalars ψ).obj F) 0).1.X q)) := by
+        ((singlePlus R ((_root_.SheafOfModules.restrictScalars ψ).obj F) 0).obj.X q)) := by
   by_cases hq : q = 0
   · subst hq
     refine (Stacks.SerreCriterionH1.isZero_rightDerived_evaluation_of_isZero_hgroup
@@ -234,10 +233,10 @@ def hodgeCechMap (q : ℕ) :
     H (hodgeSectionsK f (hodgeScalarsOverField f) p) U q →ₗ[k]
       hodgeCohomologyComponent (formsAlgebras f) p (q : ℤ) :=
   Submodule.liftQ _
-    { toFun := fun c => hodgeCechClass f U hU p c.1
-        ((d_hodgeSectionsK f p U _ c.1).symm.trans c.2)
-      map_add' := fun c c' => hodgeCechClass_add f p U hU c.1 c'.1 _ _
-      map_smul' := fun a c => hodgeCechClass_smul f p U hU _ a c.1 c.2 }
+    { toFun := fun c => hodgeCechClass f U hU p c.val
+        ((d_hodgeSectionsK f p U _ c.val).symm.trans c.property)
+      map_add' := fun c c' => hodgeCechClass_add f p U hU c.val c'.val _ _
+      map_smul' := fun a c => hodgeCechClass_smul f p U hU _ a c.val c.property }
     (by
       cases q with
       | zero =>

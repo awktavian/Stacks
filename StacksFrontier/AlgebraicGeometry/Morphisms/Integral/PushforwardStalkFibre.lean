@@ -184,11 +184,11 @@ public theorem Scheme.Hom.exists_fibreEquivMaximalSpectrum (x : X) :
       ((TopCat.Presheaf.stalkFunctor CommRingCat x).map f.c).hom.toAlgebra
     ∃ e : {y : Y // f y = x} ≃ MaximalSpectrum ((f.base _* Y.presheaf).stalk x),
       ∀ y : {y : Y // f y = x},
-        ∃ ε : Y.residueField y.1 ≃+* ((f.base _* Y.presheaf).stalk x ⧸ (e y).asIdeal),
-          ε.toRingHom.comp (f.pushforwardStalkResidueMap y.1 y.2) =
+        ∃ ε : Y.residueField y.val ≃+* ((f.base _* Y.presheaf).stalk x ⧸ (e y).asIdeal),
+          ε.toRingHom.comp (f.pushforwardStalkResidueMap y.val y.property) =
               Ideal.Quotient.mk (e y).asIdeal ∧
-            (ε.toRingHom.comp ((f.residueFieldMap y.1).hom.comp
-                (X.residueFieldCongr y.2.symm).hom.hom)).comp (X.residue x).hom =
+            (ε.toRingHom.comp ((f.residueFieldMap y.val).hom.comp
+                (X.residueFieldCongr y.property.symm).hom.hom)).comp (X.residue x).hom =
               (Ideal.Quotient.mk (e y).asIdeal).comp
                 (algebraMap (X.presheaf.stalk x) ((f.base _* Y.presheaf).stalk x)) := by
   classical
@@ -228,8 +228,8 @@ public theorem Scheme.Hom.exists_fibreEquivMaximalSpectrum (x : X) :
     exact congrArg PrimeSpectrum.asIdeal h
   -- The two directions of the correspondence.
   let toMax : {y : Y // f y = x} → MaximalSpectrum S := fun y =>
-    ⟨(hV.primeIdealOf ⟨y.1, hmemV y.1 y.2⟩).asIdeal.map (algebraMap T S),
-      IsLocalization.isMaximal_map_of_under_eq p.asIdeal (hunder y.1 y.2)⟩
+    ⟨(hV.primeIdealOf ⟨y.val, hmemV y.val y.property⟩).asIdeal.map (algebraMap T S),
+      IsLocalization.isMaximal_map_of_under_eq p.asIdeal (hunder y.val y.property)⟩
   have hprime : ∀ m : MaximalSpectrum S, (m.asIdeal.under T).IsPrime := fun m =>
     have := m.isMaximal.isPrime
     Ideal.IsPrime.comap _
@@ -256,11 +256,13 @@ public theorem Scheme.Hom.exists_fibreEquivMaximalSpectrum (x : X) :
   have hleft : ∀ y, toFibre (toMax y) = y := by
     intro y
     apply Subtype.ext
-    change hV.fromSpec (toPrime (toMax y)) = y.1
-    have hq : (toPrime (toMax y)).asIdeal = (hV.primeIdealOf ⟨y.1, hmemV y.1 y.2⟩).asIdeal :=
+    change hV.fromSpec (toPrime (toMax y)) = y.val
+    have hq : (toPrime (toMax y)).asIdeal = (hV.primeIdealOf
+        ⟨y.val, hmemV y.val y.property⟩).asIdeal :=
       IsLocalization.under_map_of_isPrime_disjoint N S (hV.primeIdealOf _).isPrime
-        (IsLocalization.disjoint_algebraMapSubmonoid_of_under_eq p.asIdeal (hunder y.1 y.2))
-    rw [show toPrime (toMax y) = hV.primeIdealOf ⟨y.1, hmemV y.1 y.2⟩ from
+        (IsLocalization.disjoint_algebraMapSubmonoid_of_under_eq p.asIdeal
+            (hunder y.val y.property))
+    rw [show toPrime (toMax y) = hV.primeIdealOf ⟨y.val, hmemV y.val y.property⟩ from
       PrimeSpectrum.ext hq]
     exact hV.fromSpec_primeIdealOf _
   have hright : ∀ m, toMax (toFibre m) = m := by
@@ -272,16 +274,16 @@ public theorem Scheme.Hom.exists_fibreEquivMaximalSpectrum (x : X) :
     exact IsLocalization.map_under N S m.asIdeal
   refine ⟨⟨toMax, toFibre, hleft, hright⟩, ?_⟩
   intro y
-  have hyV : y.1 ∈ V := hmemV y.1 y.2
-  let q : PrimeSpectrum T := hV.primeIdealOf ⟨y.1, hyV⟩
+  have hyV : y.val ∈ V := hmemV y.val y.property
+  let q : PrimeSpectrum T := hV.primeIdealOf ⟨y.val, hyV⟩
   let M : Ideal S := q.asIdeal.map (algebraMap T S)
   have hdisj : Disjoint (N : Set T) (q.asIdeal : Set T) :=
-    IsLocalization.disjoint_algebraMapSubmonoid_of_under_eq p.asIdeal (hunder y.1 y.2)
-  have : M.IsMaximal := IsLocalization.isMaximal_map_of_under_eq p.asIdeal (hunder y.1 y.2)
-  have hyEq : hV.fromSpec q = y.1 := hV.fromSpec_primeIdealOf _
+    IsLocalization.disjoint_algebraMapSubmonoid_of_under_eq p.asIdeal (hunder y.val y.property)
+  have : M.IsMaximal := IsLocalization.isMaximal_map_of_under_eq p.asIdeal (hunder y.val y.property)
+  have hyEq : hV.fromSpec q = y.val := hV.fromSpec_primeIdealOf _
   have hqV : hV.fromSpec q ∈ V := hyEq ▸ hyV
   -- The residue field of `y`, read on the affine model.
-  let eYSpec : Y.residueField y.1 ≃+* q.asIdeal.ResidueField :=
+  let eYSpec : Y.residueField y.val ≃+* q.asIdeal.ResidueField :=
     (Scheme.residueFieldCongr (X := Y) hyEq.symm).commRingCatIsoToRingEquiv.trans
       (residueFieldEquivResidueFieldPrime hV q)
   -- Transport to the standard localization, where the residue field of a maximal ideal is the
@@ -290,7 +292,8 @@ public theorem Scheme.Hom.exists_fibreEquivMaximalSpectrum (x : X) :
   let eSL : S ≃ₐ[T] L := IsLocalization.algEquiv N S L
   let ML : Ideal L := q.asIdeal.map (algebraMap T L)
   have : ML.IsPrime := IsLocalization.isPrime_of_isPrime_disjoint N L q.asIdeal q.isPrime hdisj
-  have : ML.IsMaximal := IsLocalization.isMaximal_map_of_under_eq p.asIdeal (hunder y.1 y.2)
+  have : ML.IsMaximal := IsLocalization.isMaximal_map_of_under_eq p.asIdeal (hunder y.val
+      y.property)
   have hMLmap : ML = M.map (eSL.toRingEquiv : S →+* L) := by
     change q.asIdeal.map (algebraMap T L) =
       (q.asIdeal.map (algebraMap T S)).map (eSL.toRingEquiv : S →+* L)
@@ -308,42 +311,42 @@ public theorem Scheme.Hom.exists_fibreEquivMaximalSpectrum (x : X) :
   let eQuotL : (L ⧸ ML) ≃+* ML.ResidueField :=
     RingEquiv.ofBijective (algebraMap (L ⧸ ML) ML.ResidueField)
       ML.bijective_algebraMap_quotient_residueField
-  let ε : Y.residueField y.1 ≃+* (S ⧸ M) :=
+  let ε : Y.residueField y.val ≃+* (S ⧸ M) :=
     ((eYSpec.trans eLocal.toRingEquiv).trans eQuotL.symm).trans eQuot.symm
   -- Evaluation of the stalk at `y` is the quotient map, checked on `T`.
-  have hNchart : (f.pushforwardStalkResidueMap y.1 y.2).comp (algebraMap T S) =
-      (Y.residue y.1).hom.comp (Y.presheaf.germ V y.1 hyV).hom := by
-    change ((Y.residue y.1).hom.comp
-        (Y.presheaf.stalkPushforward CommRingCat f.base y.1).hom).comp
-      ((eqToHom (congrArg F.stalk y.2.symm)).hom.comp (F.germ U x hxU).hom) = _
-    rw [stalk_eqToHom_comp_germ F y.2.symm U hxU, RingHom.comp_assoc]
+  have hNchart : (f.pushforwardStalkResidueMap y.val y.property).comp (algebraMap T S) =
+      (Y.residue y.val).hom.comp (Y.presheaf.germ V y.val hyV).hom := by
+    change ((Y.residue y.val).hom.comp
+        (Y.presheaf.stalkPushforward CommRingCat f.base y.val).hom).comp
+      ((eqToHom (congrArg F.stalk y.property.symm)).hom.comp (F.germ U x hxU).hom) = _
+    rw [stalk_eqToHom_comp_germ F y.property.symm U hxU, RingHom.comp_assoc]
     congr 1
     exact congrArg CommRingCat.Hom.hom
-      (TopCat.Presheaf.stalkPushforward_germ CommRingCat f.base Y.presheaf U y.1
-        (y.2.symm ▸ hxU))
+      (TopCat.Presheaf.stalkPushforward_germ CommRingCat f.base Y.presheaf U y.val
+        (y.property.symm ▸ hxU))
   have hPoint : (Scheme.residueFieldCongr (X := Y)
         hyEq.symm).commRingCatIsoToRingEquiv.toRingHom.comp
-      ((Y.residue y.1).hom.comp (Y.presheaf.germ V y.1 hyV).hom) =
+      ((Y.residue y.val).hom.comp (Y.presheaf.germ V y.val hyV).hom) =
       (Y.residue (hV.fromSpec q)).hom.comp
         (Y.presheaf.germ V (hV.fromSpec q) hqV).hom := by
     change (eqToHom (congrArg Y.residueField hyEq.symm)).hom.comp _ = _
     rw [← RingHom.comp_assoc, residueField_eqToHom_comp_residue Y hyEq.symm, RingHom.comp_assoc,
       stalk_eqToHom_comp_germ Y.presheaf hyEq.symm V hyV]
-  have hEvalY : (eYSpec.toRingHom.comp (f.pushforwardStalkResidueMap y.1 y.2)).comp
+  have hEvalY : (eYSpec.toRingHom.comp (f.pushforwardStalkResidueMap y.val y.property)).comp
       (algebraMap T S) = algebraMap T q.asIdeal.ResidueField := by
     rw [RingHom.comp_assoc, hNchart]
     change (residueFieldEquivResidueFieldPrime hV q).toRingHom.comp
       ((Scheme.residueFieldCongr (X := Y) hyEq.symm).commRingCatIsoToRingEquiv.toRingHom.comp
-        ((Y.residue y.1).hom.comp (Y.presheaf.germ V y.1 hyV).hom)) = _
+        ((Y.residue y.val).hom.comp (Y.presheaf.germ V y.val hyV).hom)) = _
     rw [hPoint]
     exact residueFieldEquivResidueFieldPrime_comp_germ hV q hqV
-  have heval : ε.toRingHom.comp (f.pushforwardStalkResidueMap y.1 y.2) =
+  have heval : ε.toRingHom.comp (f.pushforwardStalkResidueMap y.val y.property) =
       Ideal.Quotient.mk M := by
     refine IsLocalization.ringHom_ext N (RingHom.ext fun t => ?_)
     change eQuot.symm (eQuotL.symm (eLocal
-      (eYSpec ((f.pushforwardStalkResidueMap y.1 y.2) ((algebraMap T S) t))))) =
+      (eYSpec ((f.pushforwardStalkResidueMap y.val y.property) ((algebraMap T S) t))))) =
       Ideal.Quotient.mk M ((algebraMap T S) t)
-    have hval : eYSpec ((f.pushforwardStalkResidueMap y.1 y.2) ((algebraMap T S) t)) =
+    have hval : eYSpec ((f.pushforwardStalkResidueMap y.val y.property) ((algebraMap T S) t)) =
         (algebraMap T q.asIdeal.ResidueField) t := by
       simpa using RingHom.congr_fun hEvalY t
     rw [hval, eLocal.commutes]
@@ -359,7 +362,7 @@ public theorem Scheme.Hom.exists_fibreEquivMaximalSpectrum (x : X) :
       (congrArg (fun k : L →+* ML.ResidueField => k ((algebraMap T L) t))
         (IsScalarTower.algebraMap_eq L (L ⧸ ML) ML.ResidueField))
   refine ⟨ε, heval, ?_⟩
-  rw [RingHom.comp_assoc, pushforwardStalkResidueMap_comp_algebraMap f x y.1 y.2,
+  rw [RingHom.comp_assoc, pushforwardStalkResidueMap_comp_algebraMap f x y.val y.property,
     ← RingHom.comp_assoc, heval]
   rfl
 

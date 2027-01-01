@@ -111,7 +111,7 @@ public noncomputable def supportedSectionsPresheaf (Z : Set X)
     (F : X.Sheaf AddCommGrpCat.{u}) : X.Presheaf AddCommGrpCat.{u} where
   obj U := AddCommGrpCat.of (supportedSections Z F U)
   map {U V} i := AddCommGrpCat.ofHom
-    { toFun := fun s ↦ ⟨F.presheaf.map i s.1, supportedSections_map i s.2⟩
+    { toFun := fun s ↦ ⟨F.presheaf.map i s.val, supportedSections_map i s.property⟩
       map_zero' := by simp
       map_add' := by simp }
   map_id U := by ext; simp
@@ -144,9 +144,9 @@ private lemma supportedSectionsSubfunctor_isSheaf (Z : Set X)
       (supportedSectionsSubfunctor Z F).toFunctor := by
   rw [(supportedSectionsSubfunctor Z F).isSheaf_iff
     ((isSheaf_iff_isSheaf_of_type _ _).mp
-      (GrothendieckTopology.HasSheafCompose.isSheaf F.presheaf F.2))]
+      (GrothendieckTopology.HasSheafCompose.isSheaf F.presheaf F.property))]
   intro U s hs
-  show s ∈ supportedSections Z F U
+  change s ∈ supportedSections Z F U
   intro x hx hxZ
   rw [Opens.mem_grothendieckTopology] at hs
   obtain ⟨W, g, hg, hxW⟩ := hs x hx
@@ -205,7 +205,7 @@ public lemma mem_range_supportedSectionsSubsheaf_iff (Z : Set X)
     s ∈ Set.range ((supportedSectionsSubsheaf Z F).arrow.hom.app U) ↔
       s ∈ supportedSections Z F U := by
   constructor
-  · rintro ⟨t, rfl⟩; exact t.2
+  · rintro ⟨t, rfl⟩; exact t.property
   · exact fun hs ↦ ⟨⟨s, hs⟩, rfl⟩
 
 /-- A sheaf of modules over the structure sheaf of a ringed space, in the categorical sense of

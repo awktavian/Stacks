@@ -113,15 +113,6 @@ theorem hasResolutions_augmentationKFlat
       (Y := A.augmentationRingedTopos) M
   exact ⟨P, hP, s, hs⟩
 
-/-- **The derived pullback along the ringed augmentation exists.** Degreewise pullback of
-complexes of modules followed by localization has an everywhere-defined left derived functor,
-because the K-flat complexes with flat terms resolve every complex and their quasi-isomorphisms
-are inverted. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_totalRingedHom :
-    (pullbackOnHomotopy A.totalRingedHom).HasLeftDerivedFunctor
-      (quasiIsoTarget (Y := A.augmentationRingedTopos)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy A.totalRingedHom
-
 /-- **Stacks 06YY for a ringed augmentation.** The derived pullback
 `La^* : D(O_D) ⥤ D(O)` along the total morphism of ringed topoi of a ringed augmentation of
 Stacks 0D9D.

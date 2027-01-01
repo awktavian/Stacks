@@ -54,10 +54,10 @@ theorem norm_mul_le_of_ultrametric [NormedRing α] [IsUltrametricDist α] (A B :
     ‖A * B‖ ≤ ‖A‖ * ‖B‖ := by
   rw [norm_le_iff (by positivity)]
   intro i j
-  rw [mul_apply]
+  rw [Matrix.mul_apply]
   refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg (by positivity) fun k _ => ?_
-  exact (norm_mul_le _ _).trans (mul_le_mul (norm_entry_le_entrywise_sup_norm A)
-    (norm_entry_le_entrywise_sup_norm B) (norm_nonneg _) (norm_nonneg _))
+  exact (norm_mul_le _ _).trans (mul_le_mul (norm_apply_le_norm A)
+    (norm_apply_le_norm B) (norm_nonneg _) (norm_nonneg _))
 
 /-- The normed ring structure on square matrices over an ultrametric normed ring given by the
 entrywise sup norm.  Not an instance, as there are several natural norms on matrices. -/
@@ -237,7 +237,7 @@ omit [CharZero K] in
 set. -/
 theorem isClosed_stabilizerSubalgebra (W : Submodule K (n → K)) :
     IsClosed ((stabilizerSubalgebra W : Subalgebra K (Matrix n n K)) : Set (Matrix n n K)) :=
-  (stabilizerSubalgebra W).toSubmodule.closed_of_finiteDimensional
+  (stabilizerSubalgebra W).toSubmodule.isClosed_of_finiteDimensional
 
 /-- A matrix close to `1` and its logarithm preserve the same subspaces. -/
 theorem ladicLog_mem_stabilizerSubalgebra_iff {W : Submodule K (n → K)} {u : Matrix n n K}
@@ -273,8 +273,8 @@ theorem apply_mem_of_mem_logLieSpan (hG : ∀ g ∈ G, ‖(g : Matrix n n K) - 1
   | smul a x _ hx => exact fun w hw => W.smul_mem a (hx w hw)
   | lie x y _ _ hx hy =>
     intro w hw
-    rw [LieRing.of_associative_ring_bracket, LinearMap.sub_apply, Module.End.mul_apply,
-      Module.End.mul_apply]
+    rw [LieRing.of_associative_ring_bracket, LinearMap.sub_apply, mul_apply_eq_comp,
+      mul_apply_eq_comp]
     exact W.sub_mem (hx _ (hy w hw)) (hy _ (hx w hw))
 
 /-- Conversely, a subspace preserved by the Lie algebra spanned by `log G` is `G`-stable. -/
@@ -300,7 +300,7 @@ theorem sSup_atoms_logLieSpan (hG : ∀ g ∈ G, ‖(g : Matrix n n K) - 1‖ < 
       mem_stabilizerSubalgebra_of_logLieSpan hG (fun x hx w hw => M.lie_mem (x := ⟨x, hx⟩) hw) hg
     let M' : LieSubmodule K (logLieSpan ℓ G) (n → K) :=
       { W' with
-        lie_mem := fun {x w} hw => apply_mem_of_mem_logLieSpan hG hW' x.2 w hw }
+        lie_mem := fun {x w} hw => apply_mem_of_mem_logLieSpan hG hW' x.property w hw }
     refine ⟨M', ?_⟩
     rw [← LieSubmodule.isCompl_toSubmodule]
     exact hc
@@ -318,7 +318,7 @@ theorem toLinAlgEquiv'_ladicLog_mem_normalizer
   let T : Submodule K (Matrix n n K) := (logLieSpan ℓ G).toSubmodule.comap
     (Matrix.toLinAlgEquiv' : Matrix n n K ≃ₐ[K] _).toLinearMap
   have hT : IsClosed ((T.restrictScalars ℚ_[ℓ] : Submodule ℚ_[ℓ] (Matrix n n K)) :
-      Set (Matrix n n K)) := T.closed_of_finiteDimensional
+      Set (Matrix n n K)) := T.isClosed_of_finiteDimensional
   have hconj : ∀ k : ℕ, ∀ g ∈ G, u ^ k * g * (u ^ k)⁻¹ ∈ G := by
     intro k
     induction k with

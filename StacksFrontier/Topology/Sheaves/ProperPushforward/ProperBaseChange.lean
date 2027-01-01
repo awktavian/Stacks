@@ -142,10 +142,10 @@ lemma pullbackSnd_apply (f : X ⟶ Y) (g : Z ⟶ Y) (p : ↥(pullbackSpace (⇑g
 /-- The second projection of a point of `f'⁻¹(V)` lands in the preimage under `f` of any open
 `V` of `Y` containing the image of `W` under `g` (Stacks 0D90). -/
 lemma snd_mem_map_of_mem {f : X ⟶ Y} {g : Z ⟶ Y} {W : Opens Z} {V : Opens Y}
-    (hV : ∀ z : W, g z.1 ∈ V) (q : ↥((Opens.map (pullbackFst f g)).obj W)) :
-    Function.Pullback.snd q.1 ∈ (Opens.map f).obj V := by
-  have h : (⇑g) (Function.Pullback.fst q.1) = (⇑f) (Function.Pullback.snd q.1) := q.1.2
-  have hmem : (⇑g) (Function.Pullback.fst q.1) ∈ V := hV ⟨Function.Pullback.fst q.1, q.2⟩
+    (hV : ∀ z : W, g z.val ∈ V) (q : ↥((Opens.map (pullbackFst f g)).obj W)) :
+    Function.Pullback.snd q.val ∈ (Opens.map f).obj V := by
+  have h : (⇑g) (Function.Pullback.fst q.val) = (⇑f) (Function.Pullback.snd q.val) := q.val.property
+  have hmem : (⇑g) (Function.Pullback.fst q.val) ∈ V := hV ⟨Function.Pullback.fst q.val, q.property⟩
   rwa [h] at hmem
 
 /-! ### Transfer of a germ of a pushforward -/
@@ -192,31 +192,35 @@ def baseChangeApp (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Presheaf (Type u)) {W : Ope
     (σ : (GermPullback.sheaf (⇑g) (f _* F)).presheaf.obj (op W)) :
     (GermPullback.sheaf (Function.Pullback.snd) F).presheaf.obj
       (op ((Opens.map (pullbackFst f g)).obj W)) := by
-  refine ⟨fun q ↦ ⟨Function.Pullback.snd q.1,
-      pushforwardGermAt f F (σ.1 ⟨Function.Pullback.fst q.1, q.2⟩) (Function.Pullback.snd q.1)
-        ((GermPullback.fst_val σ ⟨Function.Pullback.fst q.1, q.2⟩).trans q.1.2)⟩, fun q ↦ ?_⟩
+  refine ⟨fun q ↦ ⟨Function.Pullback.snd q.val,
+      pushforwardGermAt f F (σ.val ⟨Function.Pullback.fst q.val, q.property⟩)
+        (Function.Pullback.snd q.val)
+        ((GermPullback.fst_val σ ⟨Function.Pullback.fst q.val, q.property⟩).trans
+          q.val.property)⟩, fun q ↦ ?_⟩
   obtain ⟨W₀, hz₀, i, V, hV, t, ht⟩ :=
-    GermPullback.exists_repr σ (show Function.Pullback.fst q.1 ∈ W from q.2)
+    GermPullback.exists_repr σ (show Function.Pullback.fst q.val ∈ W from q.property)
   refine ⟨(Opens.map (pullbackFst f g)).obj W₀, hz₀, homOfLE (fun x hx ↦ i.le hx),
     (Opens.map f).obj V, fun r ↦ snd_mem_map_of_mem hV r, t, fun r ↦ ?_⟩
-  have hxV : (⇑f) (Function.Pullback.snd r.1) ∈ V := snd_mem_map_of_mem hV r
-  have he : σ.1 ⟨Function.Pullback.fst r.1, i.le r.2⟩ =
-      (⟨(⇑f) (Function.Pullback.snd r.1),
-        (f _* F).germ V ((⇑f) (Function.Pullback.snd r.1)) hxV t⟩ :
+  have hxV : (⇑f) (Function.Pullback.snd r.val) ∈ V := snd_mem_map_of_mem hV r
+  have he : σ.val ⟨Function.Pullback.fst r.val, i.le r.property⟩ =
+      (⟨(⇑f) (Function.Pullback.snd r.val),
+        (f _* F).germ V ((⇑f) (Function.Pullback.snd r.val)) hxV t⟩ :
           GermPullback.Germs (f _* F)) :=
-    (ht ⟨Function.Pullback.fst r.1, r.2⟩).trans
-      (GermPullback.Germs.mk_eq_mk t r.1.2 _ hxV)
-  exact congrArg (fun ζ ↦ (⟨Function.Pullback.snd r.1, ζ⟩ : GermPullback.Germs F))
-    (pushforwardGermAt_eq_germ f F (Function.Pullback.snd r.1) _ hxV t he)
+    (ht ⟨Function.Pullback.fst r.val, r.property⟩).trans
+      (GermPullback.Germs.mk_eq_mk t r.val.property _ hxV)
+  exact congrArg (fun ζ ↦ (⟨Function.Pullback.snd r.val, ζ⟩ : GermPullback.Germs F))
+    (pushforwardGermAt_eq_germ f F (Function.Pullback.snd r.val) _ hxV t he)
 
 /-- The value of the base-change map at a point `q` of `f'⁻¹(W)` (Stacks 0D90). -/
 @[simp]
 lemma baseChangeApp_val (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Presheaf (Type u)) {W : Opens Z}
     (σ : (GermPullback.sheaf (⇑g) (f _* F)).presheaf.obj (op W))
     (q : ↥((Opens.map (pullbackFst f g)).obj W)) :
-    (baseChangeApp f g F σ).1 q = ⟨Function.Pullback.snd q.1,
-      pushforwardGermAt f F (σ.1 ⟨Function.Pullback.fst q.1, q.2⟩) (Function.Pullback.snd q.1)
-        ((GermPullback.fst_val σ ⟨Function.Pullback.fst q.1, q.2⟩).trans q.1.2)⟩ := rfl
+    (baseChangeApp f g F σ).val q = ⟨Function.Pullback.snd q.val,
+      pushforwardGermAt f F (σ.val ⟨Function.Pullback.fst q.val, q.property⟩)
+        (Function.Pullback.snd q.val)
+        ((GermPullback.fst_val σ ⟨Function.Pullback.fst q.val, q.property⟩).trans
+          q.val.property)⟩ := rfl
 
 /-- The base-change map commutes with restriction to a smaller open (Stacks 0D90). -/
 lemma baseChangeApp_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Presheaf (Type u)) {W W' : Opens Z}
@@ -230,20 +234,20 @@ pullback along `g` of a section `t` of `f_*F` on `V` to the germwise pullback al
 viewed as a section of `F` on `f⁻¹(V)`.  Together with the fact that every section of an inverse
 image is locally a germwise pullback, this identifies the base-change map (Stacks 0D90). -/
 lemma baseChangeApp_ofSection (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Presheaf (Type u)) {W : Opens Z}
-    {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V) (t : (f _* F).obj (op V)) :
+    {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V) (t : (f _* F).obj (op V)) :
     baseChangeApp f g F (GermPullback.ofSection hV t) =
       GermPullback.ofSection (g := Function.Pullback.snd) (𝒢 := F)
         (V := (Opens.map f).obj V) (fun r ↦ snd_mem_map_of_mem hV r) t := by
   refine GermPullback.ext fun q ↦ ?_
-  have hxV : (⇑f) (Function.Pullback.snd q.1) ∈ V := snd_mem_map_of_mem hV q
-  have he : (GermPullback.ofSection hV t).1 ⟨Function.Pullback.fst q.1, q.2⟩ =
-      (⟨(⇑f) (Function.Pullback.snd q.1),
-        (f _* F).germ V ((⇑f) (Function.Pullback.snd q.1)) hxV t⟩ :
+  have hxV : (⇑f) (Function.Pullback.snd q.val) ∈ V := snd_mem_map_of_mem hV q
+  have he : (GermPullback.ofSection hV t).val ⟨Function.Pullback.fst q.val, q.property⟩ =
+      (⟨(⇑f) (Function.Pullback.snd q.val),
+        (f _* F).germ V ((⇑f) (Function.Pullback.snd q.val)) hxV t⟩ :
           GermPullback.Germs (f _* F)) :=
-    (GermPullback.ofSection_val hV t ⟨Function.Pullback.fst q.1, q.2⟩).trans
-      (GermPullback.Germs.mk_eq_mk t q.1.2 _ hxV)
-  exact congrArg (fun ζ ↦ (⟨Function.Pullback.snd q.1, ζ⟩ : GermPullback.Germs F))
-    (pushforwardGermAt_eq_germ f F (Function.Pullback.snd q.1) _ hxV t he)
+    (GermPullback.ofSection_val hV t ⟨Function.Pullback.fst q.val, q.property⟩).trans
+      (GermPullback.Germs.mk_eq_mk t q.val.property _ hxV)
+  exact congrArg (fun ζ ↦ (⟨Function.Pullback.snd q.val, ζ⟩ : GermPullback.Germs F))
+    (pushforwardGermAt_eq_germ f F (Function.Pullback.snd q.val) _ hxV t he)
 
 /-- The base-change map as a morphism of presheaves of sets on `Z` (Stacks 0D90). -/
 def baseChangeNatTrans (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Presheaf (Type u)) :
@@ -267,14 +271,14 @@ def properBaseChangeMap (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u)) :
 /-- The underlying morphism of presheaves of the base-change map (Stacks 0D90). -/
 @[simp]
 lemma properBaseChangeMap_val (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u)) :
-    (properBaseChangeMap f g F).1 = baseChangeNatTrans f g F.presheaf := rfl
+    (properBaseChangeMap f g F).hom = baseChangeNatTrans f g F.presheaf := rfl
 
 /-- The base-change map sends the germwise pullback along `g` of a section `t` of `f_*F` on `V`
 to the germwise pullback of `t` along `g'` (Stacks 0D90). -/
 lemma properBaseChangeMap_ofSection (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u))
-    {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.1 ∈ V)
+    {W : Opens Z} {V : Opens Y} (hV : ∀ z : W, g z.val ∈ V)
     (t : (f _* F.presheaf).obj (op V)) :
-    (properBaseChangeMap f g F).1.app (op W) (GermPullback.ofSection hV t) =
+    (properBaseChangeMap f g F).hom.app (op W) (GermPullback.ofSection hV t) =
       GermPullback.ofSection (g := Function.Pullback.snd) (𝒢 := F.presheaf)
         (V := (Opens.map f).obj V) (fun r ↦ snd_mem_map_of_mem hV r) t :=
   baseChangeApp_ofSection f g F.presheaf hV t
@@ -290,10 +294,10 @@ def pullbackBaseMap (f : X ⟶ Y) {g : Z ⟶ Y} {g' : Z' ⟶ Y} (k : Z' ⟶ Z)
     (hk : ∀ z, (⇑g) ((⇑k) z) = (⇑g') z) :
     pullbackSpace (⇑g') (⇑f) ⟶ pullbackSpace (⇑g) (⇑f) :=
   TopCat.ofHom
-    ⟨fun p => ⟨((⇑k) p.1.1, p.1.2), (hk p.1.1).trans p.2⟩,
+    ⟨fun p => ⟨((⇑k) p.val.1, p.val.2), (hk p.val.1).trans p.property⟩,
       Continuous.subtype_mk
-        ((k.hom.continuous.comp (continuous_fst.comp continuous_subtype_val)).prodMk
-          (continuous_snd.comp continuous_subtype_val)) _⟩
+        ((k.hom.continuous.comp (continuous_fst.comp continuous_subtypeVal)).prodMk
+          (continuous_snd.comp continuous_subtypeVal)) _⟩
 
 /-- The induced map of fibre products is `k` in the first coordinate (Stacks 0D90). -/
 @[simp]
@@ -327,11 +331,11 @@ products.  Both `GermPullback.comap` and the base-change map are given by substi
 germwise formula, so the two sides are literally the same function (Stacks 0D90). -/
 lemma baseChangeApp_comap (f : X ⟶ Y) {g : Z ⟶ Y} {g' : Z' ⟶ Y} (k : Z' ⟶ Z)
     (hk : ∀ z, (⇑g) ((⇑k) z) = (⇑g') z) (F : X.Presheaf (Type u))
-    {W : Opens Z} {W' : Opens Z'} (hW : ∀ z : W', (⇑k) z.1 ∈ W)
+    {W : Opens Z} {W' : Opens Z'} (hW : ∀ z : W', (⇑k) z.val ∈ W)
     (σ : (GermPullback.sheaf (⇑g) (f _* F)).presheaf.obj (op W)) :
     baseChangeApp f g' F (GermPullback.comap k.hom.continuous (fun z => (hk z).symm) hW σ) =
       GermPullback.comap (pullbackBaseMap f k hk).hom.continuous (fun _ => rfl)
-        (fun q => hW ⟨Function.Pullback.fst q.1, q.2⟩) (baseChangeApp f g F σ) :=
+        (fun q => hW ⟨Function.Pullback.fst q.val, q.property⟩) (baseChangeApp f g F σ) :=
   rfl
 
 /-! ### Properness of `f` and its consequences -/
@@ -340,29 +344,26 @@ lemma baseChangeApp_comap (f : X ⟶ Y) {g : Z ⟶ Y} {g' : Z' ⟶ Y} (k : Z' �
 005O (4), universal closedness of `f`, applied to `g`.  No translation is needed, because the
 fibre product appearing in that definition is the one used here (Stacks 0D90). -/
 lemma isClosedMap_pullbackFst (f : X ⟶ Y) (g : Z ⟶ Y)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) :
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) :
     IsClosedMap (⇑(pullbackFst f g)) :=
-  hf.2 ↥Z (⇑g) g.hom.continuous
+  hf.2.isUniversallyClosedMap ↥Z (⇑g) g.hom.continuous
 
 /-- A proper map is closed: base change along the identity recovers `f` (Stacks 005O). -/
 lemma isClosedMap_of_isProperMap (f : X ⟶ Y)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) : IsClosedMap (⇑f) :=
-  hf.2.isClosedMap f.hom.continuous
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) : IsClosedMap (⇑f) :=
+  hf.2.isClosedMap
 
 /-- The fibres of a proper map are quasi-compact: the implication (3) ⇒ (4) of Stacks 005R,
-applied to universal closedness, Stacks 005O (4). -/
+which for Mathlib's `IsProperMap` is `IsProperMap.isCompact_preimage`. -/
 lemma isCompact_preimage_singleton (f : X ⟶ Y)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) (y : ↥Y) :
-    IsCompact ((⇑f) ⁻¹' {y}) := by
-  have huc : IsUniversallyClosed (⇑f) := fun T _ gg hgg ↦ hf.2 T gg hgg
-  have h4 : IsClosedMap (⇑f) ∧ ∀ y : ↥Y, IsQuasiCompactSubset ((⇑f) ⁻¹' {y}) :=
-    ((isProperMap_tfae (⇑f) f.hom.continuous).out 3 4).mp huc
-  exact h4.2 y
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) (y : ↥Y) :
+    IsCompact ((⇑f) ⁻¹' {y}) :=
+  hf.2.isCompact_preimage isCompact_singleton
 
 /-- Two distinct points in one fibre of a proper map are separated by disjoint open subsets of
 the source: this is separatedness of `f`, Stacks 005O (5) and Stacks 0CY1. -/
 lemma separated_preimage_singleton (f : X ⟶ Y)
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) (y : ↥Y) :
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) (y : ↥Y) :
     ∀ x ∈ ((⇑f) ⁻¹' {y}), ∀ x' ∈ ((⇑f) ⁻¹' {y}), x ≠ x' →
       ∃ A B : Set ↥X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ x' ∈ B ∧ Disjoint A B :=
   fun x hx x' hx' hne ↦
@@ -386,9 +387,9 @@ lemma eq_fibreInclusion {f : X ⟶ Y} {g : Z ⟶ Y} {z : ↥Z}
 /-- The base-change map carries the germ at `z` of the germwise pullback of `t ∈ (f_*F)(V)` to
 the germ at `z` of the germwise pullback of `t` along `g'` (Stacks 0D90). -/
 lemma stalkFunctor_map_germ_ofSection (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u)) {z : ↥Z}
-    {V : Opens Y} {W : Opens Z} (hzW : z ∈ W) (hV : ∀ x : W, g x.1 ∈ V)
+    {V : Opens Y} {W : Opens Z} (hzW : z ∈ W) (hV : ∀ x : W, g x.val ∈ V)
     (t : (f _* F.presheaf).obj (op V)) :
-    (TopCat.Presheaf.stalkFunctor (Type u) z).map (properBaseChangeMap f g F).1
+    (TopCat.Presheaf.stalkFunctor (Type u) z).map (properBaseChangeMap f g F).hom
         ((GermPullback.sheaf (⇑g) (f _* F.presheaf)).presheaf.germ W z hzW
           (GermPullback.ofSection hV t))
       = ((pullbackFst f g) _*
@@ -408,9 +409,9 @@ same image are germs of germwise pullbacks of sections `t`, `t'` of `f_*F`, whos
 germs along the fibre `f⁻¹(g z)` then agree; by Stacks 09V5 in degree zero, `t` and `t'` already
 agree on the preimage of a neighbourhood of `g z` (Stacks 0D90). -/
 lemma injective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u))
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) (z : ↥Z) :
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) (z : ↥Z) :
     Function.Injective ((TopCat.Presheaf.stalkFunctor (Type u) z).map
-      (properBaseChangeMap f g F).1) := by
+      (properBaseChangeMap f g F).hom) := by
   intro a a' hEq
   obtain ⟨V, W, hzW, hV, t, rfl⟩ := GermPullback.exists_ofSection_germ_eq a
   obtain ⟨V', W', hzW', hV', t', rfl⟩ := GermPullback.exists_ofSection_germ_eq a'
@@ -424,7 +425,7 @@ lemma injective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type 
   have hrestr : restrictToSubset F.presheaf (preimage_singleton_subset_comap f.hom hgzV) t
       = restrictToSubset F.presheaf (preimage_singleton_subset_comap f.hom hgzV') t' :=
     GermPullback.ext fun w ↦ congrArg
-      (fun ρ ↦ ρ.1 ⟨fibreInclusion (⇑f) (⇑g) z w.1, fibreInclusion_mem_map hzW₂ w.1⟩) hj
+      (fun ρ ↦ ρ.val ⟨fibreInclusion (⇑f) (⇑g) z w.val, fibreInclusion_mem_map hzW₂ w.val⟩) hj
   obtain ⟨V'', hzV'', hleV, hleV', heq⟩ :=
     exists_isOpen_mem_map_eq_of_restrictToSubset_eq_of_isClosedMap F f.hom
       (isClosedMap_of_isProperMap f hf) hgzV hgzV' t t' hrestr
@@ -434,15 +435,15 @@ lemma injective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type 
 /-- Two sections of `(g')⁻¹F` on `f'⁻¹(W₀)` which agree along the fibre `f'⁻¹(z)` agree on
 `f'⁻¹(W₃)` for some open neighbourhood `W₃` of `z`, when `f` is proper (Stacks 0D90). -/
 lemma exists_isOpen_preimage_subset_agreeSet (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Presheaf (Type u))
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) {z : ↥Z} {W₀ : Opens Z}
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) {z : ↥Z} {W₀ : Opens Z}
     (hzW₀ : z ∈ W₀) (σ₁ σ₂ : (GermPullback.sheaf (Function.Pullback.snd) F).presheaf.obj
       (op ((Opens.map (pullbackFst f g)).obj W₀)))
     (hagree : ∀ (p : ↥(pullbackSpace (⇑g) (⇑f))) (_ : Function.Pullback.fst p = z)
-      (hmem : p ∈ (Opens.map (pullbackFst f g)).obj W₀), σ₁.1 ⟨p, hmem⟩ = σ₂.1 ⟨p, hmem⟩) :
+      (hmem : p ∈ (Opens.map (pullbackFst f g)).obj W₀), σ₁.val ⟨p, hmem⟩ = σ₂.val ⟨p, hmem⟩) :
     ∃ W₃ : Set ↥Z, IsOpen W₃ ∧ z ∈ W₃ ∧ (⇑(pullbackFst f g)) ⁻¹' W₃ ⊆
-      {p | ∃ hp : p ∈ (Opens.map (pullbackFst f g)).obj W₀, σ₁.1 ⟨p, hp⟩ = σ₂.1 ⟨p, hp⟩} := by
+      {p | ∃ hp : p ∈ (Opens.map (pullbackFst f g)).obj W₀, σ₁.val ⟨p, hp⟩ = σ₂.val ⟨p, hp⟩} := by
   have hopen : IsOpen {p : ↥(pullbackSpace (⇑g) (⇑f)) |
-      ∃ hp : p ∈ (Opens.map (pullbackFst f g)).obj W₀, σ₁.1 ⟨p, hp⟩ = σ₂.1 ⟨p, hp⟩} :=
+      ∃ hp : p ∈ (Opens.map (pullbackFst f g)).obj W₀, σ₁.val ⟨p, hp⟩ = σ₂.val ⟨p, hp⟩} :=
     GermPullback.isOpen_agreeSet continuous_pullbackSnd σ₁ σ₂
   refine exists_isOpen_preimage_subset_of_isClosedMap (isClosedMap_pullbackFst f g hf) hopen
     fun p hp ↦ ?_
@@ -456,9 +457,9 @@ neighbourhood `V` of `g z`.  The germwise pullback of `s` and `τ` then agree on
 the agreement locus being open and `f'` closed, on `f'⁻¹(W₃)` for some neighbourhood `W₃` of `z`
 (Stacks 0D90). -/
 lemma surjective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u))
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) (z : ↥Z) :
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) (z : ↥Z) :
     Function.Surjective ((TopCat.Presheaf.stalkFunctor (Type u) z).map
-      (properBaseChangeMap f g F).1) := by
+      (properBaseChangeMap f g F).hom) := by
   intro b
   obtain ⟨W, hzW, τ, rfl⟩ :=
     ((pullbackFst f g) _*
@@ -470,7 +471,7 @@ lemma surjective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type
       (restrictToFibre F.presheaf z (fun x ↦ fibreInclusion_mem_map hzW x) τ)
   set W₀ : Opens Z := W ⊓ GermPullback.preimageOpens g.hom.continuous V
   have hzW₀ : z ∈ W₀ := ⟨hzW, hzV⟩
-  have hV₀ : ∀ w : W₀, (⇑g) w.1 ∈ V := fun w ↦ w.2.2
+  have hV₀ : ∀ w : W₀, (⇑g) w.val ∈ V := fun w ↦ w.property.2
   refine ⟨(GermPullback.sheaf (⇑g) (f _* F.presheaf)).presheaf.germ W₀ z hzW₀
     (GermPullback.ofSection hV₀ s), ?_⟩
   rw [stalkFunctor_map_germ_ofSection f g F hzW₀ hV₀ s]
@@ -481,21 +482,21 @@ lemma surjective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type
   -- The two sections agree at every point of the fibre `f'⁻¹(z)`.
   have hagree : ∀ (p : ↥(pullbackSpace (⇑g) (⇑f))) (hp : Function.Pullback.fst p = z)
       (hmem : p ∈ (Opens.map (pullbackFst f g)).obj W₀),
-      σ₁.1 ⟨p, hmem⟩ = σ₂.1 ⟨p, hmem⟩ := by
+      σ₁.val ⟨p, hmem⟩ = σ₂.val ⟨p, hmem⟩ := by
     intro p hp hmem
     have hx : Function.Pullback.snd p ∈ ((⇑f) ⁻¹' {(⇑g) z} : Set ↥X) :=
       snd_mem_preimage_of_fst_eq hp
-    calc σ₁.1 ⟨p, hmem⟩
-        = (restrictToSubset F.presheaf (preimage_singleton_subset_comap f.hom hzV) s).1
+    calc σ₁.val ⟨p, hmem⟩
+        = (restrictToSubset F.presheaf (preimage_singleton_subset_comap f.hom hzV) s).val
             ⟨⟨Function.Pullback.snd p, hx⟩, trivial⟩ := rfl
-      _ = (restrictToFibre F.presheaf z (fun x ↦ fibreInclusion_mem_map hzW x) τ).1
+      _ = (restrictToFibre F.presheaf z (fun x ↦ fibreInclusion_mem_map hzW x) τ).val
             ⟨⟨Function.Pullback.snd p, hx⟩, trivial⟩ :=
-          congrArg (fun ρ ↦ ρ.1 ⟨⟨Function.Pullback.snd p, hx⟩, trivial⟩) hs
-      _ = τ.1 ⟨fibreInclusion (⇑f) (⇑g) z ⟨Function.Pullback.snd p, hx⟩,
+          congrArg (fun ρ ↦ ρ.val ⟨⟨Function.Pullback.snd p, hx⟩, trivial⟩) hs
+      _ = τ.val ⟨fibreInclusion (⇑f) (⇑g) z ⟨Function.Pullback.snd p, hx⟩,
             fibreInclusion_mem_map hzW ⟨Function.Pullback.snd p, hx⟩⟩ := rfl
-      _ = τ.1 ⟨p, hmem.1⟩ :=
-          congrArg τ.1 (Subtype.ext (eq_fibreInclusion (f := f) (g := g) hp).symm)
-      _ = σ₂.1 ⟨p, hmem⟩ := rfl
+      _ = τ.val ⟨p, hmem.1⟩ :=
+          congrArg τ.val (Subtype.ext (eq_fibreInclusion (f := f) (g := g) hp).symm)
+      _ = σ₂.val ⟨p, hmem⟩ := rfl
   -- The agreement locus is open and contains the fibre, so it contains `f'⁻¹(W₃)`.
   obtain ⟨W₃, hW₃open, hzW₃, hW₃sub⟩ :=
     exists_isOpen_preimage_subset_agreeSet f g F.presheaf hf hzW₀ σ₁ σ₂ hagree
@@ -503,13 +504,13 @@ lemma surjective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type
     (homOfLE (inf_le_left : (W₀ ⊓ ⟨W₃, hW₃open⟩ : Opens Z) ≤ W₀))
     (homOfLE ((inf_le_left : (W₀ ⊓ ⟨W₃, hW₃open⟩ : Opens Z) ≤ W₀).trans
       (inf_le_left : W₀ ≤ W))) ?_
-  exact GermPullback.ext fun r ↦ (hW₃sub (show (⇑(pullbackFst f g)) r.1 ∈ W₃ from r.2.2)).2
+  exact GermPullback.ext fun r ↦ (hW₃sub (show (⇑(pullbackFst f g)) r.val ∈ W₃ from r.property.2)).2
 
 /-- **The base-change map is bijective on stalks** when `f` is proper (Stacks 0D90). -/
 theorem bijective_stalkFunctor_map (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u))
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) (z : ↥Z) :
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) (z : ↥Z) :
     Function.Bijective ((TopCat.Presheaf.stalkFunctor (Type u) z).map
-      (properBaseChangeMap f g F).1) :=
+      (properBaseChangeMap f g F).hom) :=
   ⟨injective_stalkFunctor_map f g F hf z, surjective_stalkFunctor_map f g F hf z⟩
 
 /-! ### Proper base change -/
@@ -529,17 +530,17 @@ Then for every sheaf of sets `F` on `X` the canonical base-change map
 `g⁻¹(f_*F) ⟶ f'_*((g')⁻¹F)` is an isomorphism. -/
 @[stacks 0D90]
 theorem isIso_properBaseChangeMap (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u))
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) :
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) :
     IsIso (properBaseChangeMap f g F) := by
   have hstalk : ∀ z : ↥Z,
-      IsIso ((TopCat.Presheaf.stalkFunctor (Type u) z).map (properBaseChangeMap f g F).1) :=
+      IsIso ((TopCat.Presheaf.stalkFunctor (Type u) z).map (properBaseChangeMap f g F).hom) :=
     fun z ↦ (ConcreteCategory.isIso_iff_bijective _).2 (bijective_stalkFunctor_map f g F hf z)
   exact TopCat.Presheaf.isIso_of_stalkFunctor_map_iso (properBaseChangeMap f g F)
 
 /-- **Proper base change for sheaves of sets, Stacks 0D90**, as an isomorphism
 `g⁻¹(f_*F) ≅ f'_*((g')⁻¹F)` of sheaves of sets on `Z`. -/
 def properBaseChangeIso (f : X ⟶ Y) (g : Z ⟶ Y) (F : X.Sheaf (Type u))
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u} (⇑f)) :
+    (hf : IsSeparatedMap (⇑f) ∧ IsProperMap (⇑f)) :
     GermPullback.sheaf (⇑g) (f _* F.presheaf) ≅
       (TopCat.Sheaf.pushforward (Type u) (pullbackFst f g)).obj
         (GermPullback.sheaf (Function.Pullback.snd) F.presheaf) :=

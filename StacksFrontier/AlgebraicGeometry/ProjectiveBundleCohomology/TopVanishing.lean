@@ -47,7 +47,7 @@ public theorem isZero_Hgroup_twistingSheaf_top (R : Type u) [CommRing R] (m : �
     rw [ModuleCat.isZero_iff_subsingleton]
     refine ⟨fun f g => LinearMap.ext fun x => ?_⟩
     have hx : x = 0 := by
-      have hmem : (x : (Fin (m + 1 + 1) → ℤ) →₀ R) ∈ (⊥ : Submodule R _) := hbot ▸ x.2
+      have hmem : (x : (Fin (m + 1 + 1) → ℤ) →₀ R) ∈ (⊥ : Submodule R _) := hbot ▸ x.property
       exact Subtype.ext ((Submodule.mem_bot R).mp hmem)
     rw [hx, map_zero, map_zero]
   have h1 : IsZero (((Stacks.Cohomology.sectionsFunctor

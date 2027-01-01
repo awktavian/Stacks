@@ -69,7 +69,7 @@ private theorem exists_lift_of_representingMap_app_eq (f : 𝒜 ⟶ ℬ) {a a' :
       (CatFiberedInGroupoids.homFunctor f).obj a, ℬ.val.p.IsHomLift (𝟙 W) ψ := by
   rw [representingMap_app_sectionOfObj, representingMap_app_sectionOfObj] at h
   let e := PresheafOfCategories.fiberIsoOfSectionOfObj_eq eB _ _ h
-  exact ⟨e.hom.1, e.hom.2⟩
+  exact ⟨e.hom.val, e.hom.property⟩
 
 /-- **Commutativity on sections.** If for every object `z` of `𝒜` the two images of `z` in `𝒟`
 are related by a morphism lying over an identity, then the two composites of representing maps
@@ -123,7 +123,7 @@ theorem isPullback_representingMap_of_fibrewise (fa : 𝒜 ⟶ ℬ) (fb : 𝒜 �
   obtain ⟨z, hz, rfl⟩ := PresheafOfCategories.exists_sectionOfObj eC (W := V.unop) x₃
   rw [representingMap_app_sectionOfObj, representingMap_app_sectionOfObj] at hx
   let φ := PresheafOfCategories.fiberIsoOfSectionOfObj_eq eD _ _ hx
-  obtain ⟨a, ha, ψ, χ, hψ, hχ⟩ := hsurj V.unop y z hy hz φ.hom.1 φ.hom.2
+  obtain ⟨a, ha, ψ, χ, hψ, hχ⟩ := hsurj V.unop y z hy hz φ.hom.val φ.hom.property
   have h₁ := (representingMap_app_sectionOfObj eA eB fa a ha).trans
     (PresheafOfCategories.sectionOfObj_eq_of_hom eB _ hy ψ hψ)
   have h₂ := (representingMap_app_sectionOfObj eA eC fb a ha).trans

@@ -167,21 +167,21 @@ are a basis of its topology. -/
 public theorem isFiniteType_of_affine_span (M : SheafOfModules.GradedModule.{u, u, u} A)
     (hqc : ∀ k : ℤ, (M.piece k).IsQuasicoherent)
     (h : ∀ V : Y.affineOpens, ∃ (m : ℕ) (d : Fin m → ℤ)
-        (s : ∀ i, (M.piece (d i)).val.obj (op V.1)),
+        (s : ∀ i, (M.piece (d i)).val.obj (op V.val)),
       ∀ k : ℤ, ∃ (q : ℕ)
-          (c : ∀ i : Fin m, Fin q → (A.piece (k - d i)).val.obj (op V.1)),
-        Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.1))
+          (c : ∀ i : Fin m, Fin q → (A.piece (k - d i)).val.obj (op V.val)),
+        Submodule.span ↥(Y.ringCatSheaf.obj.obj (op V.val))
           (Set.range fun ij : Fin m × Fin q => M.smulSection k (s ij.1) (c ij.1 ij.2)) = ⊤) :
     M.IsFiniteType (J := Opens.grothendieckTopology Y) where
   exists_generators := by
-    refine ⟨Y.affineOpens, fun V => V.1, ?_, fun V => ?_⟩
+    refine ⟨Y.affineOpens, fun V => V.val, ?_, fun V => ?_⟩
     · refine (Opens.coversTop_iff Y _).2 (TopologicalSpace.IsOpenCover.mk ?_)
       ext y
       obtain ⟨_, ⟨U, hU, rfl⟩, hyU, -⟩ :=
         Y.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y) isOpen_univ
       simpa using ⟨U, hU, hyU⟩
     · obtain ⟨m, d, s, hs⟩ := h V
-      exact ⟨m, d, s, generates_of_affine_span M hqc V.2 d s hs⟩
+      exact ⟨m, d, s, generates_of_affine_span M hqc V.property d s hs⟩
 
 end SheafOfModules.GradedModule
 

@@ -72,8 +72,8 @@ applied in the source's proof of [Stacks, Tag 06VM] (3). -/
 public def BigSite.standardAffineCov (B : BigSite τ S) (U : B.category) :
     Set { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ B.topology U } :=
   { E | ∃ h : IsAffine U.left.obj,
-      @IsStandardCovering τ U.left.obj h E.1.I₀ (fun i ↦ (E.1.X i).left.obj)
-        (fun i ↦ (E.1.f i).left.hom) }
+      @IsStandardCovering τ U.left.obj h E.val.I₀ (fun i ↦ (E.val.X i).left.obj)
+        (fun i ↦ (E.val.f i).left.hom) }
 
 /-- An object carrying a standard affine covering is itself an affine object. -/
 public theorem BigSite.mem_affineObjects_of_mem_standardAffineCov (B : BigSite τ S)
@@ -87,7 +87,7 @@ standard affine coverings. -/
 public abbrev BigSite.StandardCovCofinal (B : BigSite τ S) : Prop :=
   ∀ U ∈ B.affineObjects, ∀ R ∈ B.topology U,
     ∃ E ∈ B.standardAffineCov U,
-      (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ B.topology U }).1.sieve₀ ≤ R
+      (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ B.topology U }).val.sieve₀ ≤ R
 
 /-! ### Global sections on the big site and on the small Zariski site of the base -/
 

@@ -6,6 +6,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.FormallySmooth.Descent
 public import StacksFrontier.AlgebraicGeometry.Spaces.Representable.Bootstrap.Stability
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Descent data read as maps between the base changes along the two projections

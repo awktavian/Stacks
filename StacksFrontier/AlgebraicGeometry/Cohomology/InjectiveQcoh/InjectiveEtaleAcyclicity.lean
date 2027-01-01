@@ -28,12 +28,14 @@ part (1) of Stacks 09TL.
 * [Stacks Project, Tag 03M1](https://stacks.math.columbia.edu/tag/03M1)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -50,27 +52,28 @@ and let `𝒥` be a quasi-coherent `𝒪_X`-module which is a retract of a filte
 `QCoh(𝒪_X)`, of Artinian direct images.  Then `H^p(U, 𝒥|_U) = 0` for `p > 0`. -/
 theorem isZero_etaleRestrictionCohomology_of_retract_colimit
     (hZ : B.Contains (⊤_ Scheme.{u})) {X U : AlgebraicSpaces B S hS}
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (g : U ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hUqc : IsQuasiCompactSpace B S hS U.1) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.1)
-    (p : ℕ) (hp : 0 < p) (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2)
+    (hUqc : IsQuasiCompactSpace B S hS U.obj) (hUqs : IsAbsolutelyQuasiSeparated B S hS hZ U.obj)
+    (p : ℕ) (hp : 0 < p) (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property)
     {I : Type u} [SmallCategory I] [IsFiltered I]
-    (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS X.1 X.2) (c : Cocone D)
+    (D : I ⥤ QuasicoherentSheaves.{u, u} B S hS X.obj X.property) (c : Cocone D)
     (hart : ∀ i, IsArtinianPushforward B S hS X (D.obj i).obj) (hc : IsColimit c)
     (r : Retract J c.pt) :
     IsZero ((etaleRestrictionCohomology B S hS g hg p).obj J) := by
-  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.1 X.2) := by
-    have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.1 X.2).C := by
-      show EssentiallySmall.{u} (SmallEtale B S hS X.1)
+  have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X.obj X.property) := by
+    have : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X.obj X.property).C := by
+      change EssentiallySmall.{u} (SmallEtale B S hS X.obj)
       infer_instance
     exact SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
-  have := isClosedUnderColimitsOfShape_quasicoherentSheaves_of_essentiallySmall B S hS X.1 X.2 I
+  have := isClosedUnderColimitsOfShape_quasicoherentSheaves_of_essentiallySmall B S hS X.obj
+      X.property I
   have hcM : IsColimit ((ObjectProperty.ι _).mapCocone c) := isColimitOfPreserves _ hc
   have := preservesColimitsOfSize_etaleModulePullback B S hS g hg
   have hcU : IsColimit ((etaleModulePullback B S hS g hg).mapCocone
       ((ObjectProperty.ι _).mapCocone c)) := isColimitOfPreserves _ hcM
   have hzero : IsZero ((etaleRestrictionCohomology B S hS g hg p).obj c.pt) :=
-    isZero_rightDerived_globalSectionsFunctor_of_isColimit B S hS hZ U.1 U.2 hUqc hUqs
+    isZero_rightDerived_globalSectionsFunctor_of_isColimit B S hS hZ U.obj U.property hUqc hUqs
       (D ⋙ ObjectProperty.ι _ ⋙ etaleModulePullback B S hS g hg) _ hcU p
       (fun i => isZero_etaleRestrictionCohomology_of_isArtinianPushforward B S hS hZ hXqs g hg
         hUqc hUqs p hp (D.obj i) (hart i))

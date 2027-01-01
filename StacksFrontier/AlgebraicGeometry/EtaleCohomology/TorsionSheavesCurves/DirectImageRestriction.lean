@@ -37,6 +37,10 @@ the mate of the comparison of the two composite inverse images, which is exactly
 `Stacks.ExtAdjunction.extMap_mapExactFunctor_comp_mk₀` asks for.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits
@@ -49,8 +53,10 @@ namespace Stacks.EtaleCohomology
 section
 
 variable {X Y : Scheme.{u}} (g : X ⟶ Y)
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- Restriction along `g` is the map on `Ext` induced by the inverse image, followed by the
 constant-sheaf comparison; so it is bijective exactly when the map on `Ext` is. -/
@@ -75,15 +81,23 @@ end
 
 variable {X Y X' Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
   (h : g' ≫ f = f' ≫ g)
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X';
+    HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y';
+    HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
-omit [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] in
+omit [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X';
+    HasExt.{w} (Sheaf X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y';
+    HasExt.{w} (Sheaf Y'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] in
 /-- The base change comparison is, by definition, the base change morphism
 `Stacks.CategoryTheory.BaseChange.twoSquare` of the square of inverse-image/direct-image
 adjunctions. -/
@@ -94,7 +108,8 @@ theorem etaleAbelianBaseChange_eq_twoSquare :
         (etaleAbelianInverseImageDirectImageAdj.{u, v} f')
         (etaleAbelianInverseImageCompIso.{u, v} f' g).symm
         ((etaleAbelianInverseImageCompIso.{u, v} g' f).symm ≪≫
-          eqToIso (congrArg (fun k : X' ⟶ Y ↦ etaleAbelianInverseImage.{u, v} k) h)) := by
+          eqToIso (congrArg (fun k : X' ⟶ Y ↦ etaleAbelianInverseImage.{u, v} k) h)) :=
+  by
   rw [etaleAbelianBaseChange]
 
 variable [IsIntegralHom f] [IsIntegralHom f']
@@ -109,7 +124,8 @@ theorem bijective_etaleCohomologyRestrictionMap_directImage_iff
     [IsIso ((etaleAbelianBaseChange.{u, v} f g g' f' h).app F)] (q : ℕ) :
     Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} g
         ((etaleAbelianDirectImage.{u, v} f).obj F) q) ↔
-      Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) := by
+      Function.Bijective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) :=
+  by
   have : PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f) :=
     preservesFiniteColimits_etaleAbelianDirectImage_of_isIntegralHom.{u, v} f
   have : PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f') :=
@@ -149,7 +165,8 @@ theorem surjective_etaleCohomologyRestrictionMap_directImage_iff
     [IsIso ((etaleAbelianBaseChange.{u, v} f g g' f' h).app F)] (q : ℕ) :
     Function.Surjective (etaleCohomologyRestrictionMap.{u, v, w} g
         ((etaleAbelianDirectImage.{u, v} f).obj F) q) ↔
-      Function.Surjective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) := by
+      Function.Surjective (etaleCohomologyRestrictionMap.{u, v, w} g' F q) :=
+  by
   have : PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f) :=
     preservesFiniteColimits_etaleAbelianDirectImage_of_isIntegralHom.{u, v} f
   have : PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} f') :=

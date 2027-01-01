@@ -43,12 +43,12 @@ termwise, and hence as a complex, in the image of `ι`. The calculus of fraction
 * [Stacks Project, Tag 0GYY](https://stacks.math.columbia.edu/tag/0GYY)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_toSpacesEtaleModules
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -67,28 +67,36 @@ theorem toSpacesEtaleRingedToposModules_faithful (X : AlgebraicSpaces B S hS) :
   (toSpacesEtaleModules_full_faithful_essImage B S hS X).2.1
 
 private instance (X : AlgebraicSpaces B S hS) :
-    HasDerivedCategory (Modules.{u, u} B S hS X.1 X.2) := HasDerivedCategory.standard _
+    HasDerivedCategory (Modules.{u, u} B S hS X.obj X.property) := HasDerivedCategory.standard _
 
 private instance (X : AlgebraicSpaces B S hS) :
     HasDerivedCategory (SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf (spacesEtaleRingedTopos B S hS X).O)) :=
   HasDerivedCategory.standard _
 
-private instance (X : AlgebraicSpaces B S hS) :
+private theorem preservesFiniteLimits_toSpacesEtaleModules_3 (X : AlgebraicSpaces B S hS) :
     PreservesFiniteLimits (toSpacesEtaleModules B S hS X) :=
   preservesFiniteLimits_toSpacesEtaleModules B S hS X
 
-private instance (X : AlgebraicSpaces B S hS) :
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_toSpacesEtaleModules_3
+
+private theorem preservesFiniteColimits_toSpacesEtaleModules_3 (X : AlgebraicSpaces B S hS) :
     PreservesFiniteColimits (toSpacesEtaleModules B S hS X) :=
   preservesFiniteColimits_toSpacesEtaleModules B S hS X
 
-private instance (X : AlgebraicSpaces B S hS) :
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_toSpacesEtaleModules_3
+
+private theorem full_toSpacesEtaleRingedToposModules (X : AlgebraicSpaces B S hS) :
     (toSpacesEtaleRingedToposModules B S hS X).Full :=
   toSpacesEtaleRingedToposModules_full B S hS X
 
-private instance (X : AlgebraicSpaces B S hS) :
+attribute [local instance] AlgebraicGeometry.Space.full_toSpacesEtaleRingedToposModules
+
+private theorem faithful_toSpacesEtaleRingedToposModules (X : AlgebraicSpaces B S hS) :
     (toSpacesEtaleRingedToposModules B S hS X).Faithful :=
   toSpacesEtaleRingedToposModules_faithful B S hS X
+
+attribute [local instance] AlgebraicGeometry.Space.faithful_toSpacesEtaleRingedToposModules
 
 /-- **The resolution property of `ι`**: a complex of modules on the spaces-étale site of `X`
 whose cohomology sheaves lie in the essential image of `ι` receives a quasi-isomorphism from the
@@ -165,7 +173,7 @@ theorem exists_smallEtaleSpacesEtaleDerivedFunctor_obj_iso_of_quasicoherent
   have h := hQ n
   have e' := ((toSpacesEtaleRingedToposModules B S hS X).mapDerivedCategoryHomologyIso n).app K
   have : ((toSpacesEtaleModules B S hS X).obj
-      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.1 X.2) n).obj
+      ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS X.obj X.property) n).obj
         K)).IsQuasicoherentOnSite :=
     (SheafOfModules.isQuasicoherentOnSite _).prop_of_iso
       (((DerivedCategory.homologyFunctor _ n).mapIso e).symm ≪≫ e') h

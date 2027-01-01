@@ -53,7 +53,7 @@ public theorem isContinuous_of_le {C : Type u₁} [Category.{v₁} C] {D : Type 
     {K K' : GrothendieckTopology D} [F.IsContinuous J K'] (hK : K' ≤ K) :
     F.IsContinuous J K :=
   ⟨fun G ↦ Functor.IsContinuous.op_comp_isSheaf_of_types (F := F) (J := J) (K := K')
-    ⟨G.obj, Presheaf.IsSheaf.of_le hK G.2⟩⟩
+    ⟨G.obj, Presheaf.IsSheaf.of_le hK G.property⟩⟩
 
 end CategoryTheory.Functor
 

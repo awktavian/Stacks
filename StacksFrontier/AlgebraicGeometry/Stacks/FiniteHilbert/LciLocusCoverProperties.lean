@@ -122,72 +122,73 @@ variable (P : Object B S hS 𝒳 𝒴 F d)
 big fppf site of the base. -/
 theorem Object.isFiniteLocallyFreeOfRank_coverToBase :
     Stacks.Morphisms.IsFiniteLocallyFreeOfRank
-      ((BigFppfOver.toScheme B P.U.left.1 P.U.left.2).map P.coverToBase) d :=
+      ((BigFppfOver.toScheme B P.U.left.obj P.U.left.property).map P.coverToBase) d :=
   P.finiteLocallyFree
 
 /-- **The cover of a quintuple is flat over its base**: it is finite locally free as a morphism of
 schemes, hence flat by Stacks 02KB, and flatness is étale local on the source and target. -/
 theorem Object.isFlat_coverToBase :
-    Space.IsFlat B P.U.left.1 P.U.left.2 (yoneda.map P.coverToBase) :=
+    Space.IsFlat B P.U.left.obj P.U.left.property (yoneda.map P.coverToBase) :=
   have := P.isFiniteLocallyFreeOfRank_coverToBase
-  Space.isFlat_yoneda_map B P.U.left.1 P.U.left.2 P.coverToBase
+  Space.isFlat_yoneda_map B P.U.left.obj P.U.left.property P.coverToBase
     (Stacks.Morphisms.flat_of_isFiniteLocallyFreeOfRank _ d)
 
 /-- **The cover of a quintuple is locally of finite presentation over its base**: it is finite
 locally free as a morphism of schemes, hence locally of finite presentation by Stacks 02KB, and
 that condition is étale local on the source and target. -/
 theorem Object.isLocallyOfFinitePresentation_coverToBase :
-    Space.IsLocallyOfFinitePresentation B P.U.left.1 P.U.left.2 (yoneda.map P.coverToBase) :=
+    Space.IsLocallyOfFinitePresentation B P.U.left.obj P.U.left.property (yoneda.map
+        P.coverToBase) :=
   have := P.isFiniteLocallyFreeOfRank_coverToBase
   have := Stacks.Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree
-    ((BigFppfOver.toScheme B P.U.left.1 P.U.left.2).map P.coverToBase) d
-  Space.isLocallyOfFinitePresentation_yoneda_map B P.U.left.1 P.U.left.2 P.coverToBase
+    ((BigFppfOver.toScheme B P.U.left.obj P.U.left.property).map P.coverToBase) d
+  Space.isLocallyOfFinitePresentation_yoneda_map B P.U.left.obj P.U.left.property P.coverToBase
     (Stacks.Morphisms.IsFiniteLocallyFree.locallyOfFinitePresentation _)
 
 /-- **The cover of a quintuple is closed over its base**: it is finite locally free as a morphism
 of schemes, hence proper, hence a closed map on underlying topological spaces, and on a
 representable morphism the points of Stacks 03BU are the points of the representing scheme. -/
 theorem Object.isClosedMorphism_coverToBase :
-    Space.IsClosedMorphism B P.U.left.1 P.U.left.2 (yoneda.map P.coverToBase) := by
+    Space.IsClosedMorphism B P.U.left.obj P.U.left.property (yoneda.map P.coverToBase) := by
   have := P.isFiniteLocallyFreeOfRank_coverToBase
   have hproper : IsProper
-      ((BigFppfOver.toScheme B P.U.left.1 P.U.left.2).map P.coverToBase) :=
+      ((BigFppfOver.toScheme B P.U.left.obj P.U.left.property).map P.coverToBase) :=
     Stacks.Morphisms.isProper_of_isFiniteLocallyFreeOfRank _ d
   have _ : UniversallyClosed
-      ((BigFppfOver.toScheme B P.U.left.1 P.U.left.2).map P.coverToBase) :=
+      ((BigFppfOver.toScheme B P.U.left.obj P.U.left.property).map P.coverToBase) :=
     have := hproper
     inferInstance
-  exact (Space.isClosedMap_pointsMap_yoneda_iff B P.U.left.1 P.U.left.2 P.coverToBase).mpr
+  exact (Space.isClosedMap_pointsMap_yoneda_iff B P.U.left.obj P.U.left.property P.coverToBase).mpr
     (Scheme.Hom.isClosedMap _)
 
 /-- The structure morphism of the cover of a quintuple, read in the big fppf site of the base, is
 the structural morphism of its representable presheaf to the terminal object of that site. -/
 theorem Object.yonedaMap_coverToBase_eq :
     yoneda.map P.coverToBase =
-      Space.toYonedaId B P.U.left.1 P.U.left.2 (yoneda.obj P.coverOver) :=
-  eq_toYonedaId B P.U.left.1 P.U.left.2 (yoneda.map P.coverToBase)
+      Space.toYonedaId B P.U.left.obj P.U.left.property (yoneda.obj P.coverOver) :=
+  eq_toYonedaId B P.U.left.obj P.U.left.property (yoneda.map P.coverToBase)
 
 /-- **The cover of a quintuple is flat over the terminal object of the big fppf site of its
 base.** -/
 theorem Object.isFlat_toYonedaId_coverOver :
-    Space.IsFlat B P.U.left.1 P.U.left.2
-      (Space.toYonedaId B P.U.left.1 P.U.left.2 (yoneda.obj P.coverOver)) := by
+    Space.IsFlat B P.U.left.obj P.U.left.property
+      (Space.toYonedaId B P.U.left.obj P.U.left.property (yoneda.obj P.coverOver)) := by
   rw [← P.yonedaMap_coverToBase_eq]
   exact P.isFlat_coverToBase
 
 /-- **The cover of a quintuple is locally of finite presentation over the terminal object of the
 big fppf site of its base.** -/
 theorem Object.isLocallyOfFinitePresentation_toYonedaId_coverOver :
-    Space.IsLocallyOfFinitePresentation B P.U.left.1 P.U.left.2
-      (Space.toYonedaId B P.U.left.1 P.U.left.2 (yoneda.obj P.coverOver)) := by
+    Space.IsLocallyOfFinitePresentation B P.U.left.obj P.U.left.property
+      (Space.toYonedaId B P.U.left.obj P.U.left.property (yoneda.obj P.coverOver)) := by
   rw [← P.yonedaMap_coverToBase_eq]
   exact P.isLocallyOfFinitePresentation_coverToBase
 
 /-- **The cover of a quintuple is closed over the terminal object of the big fppf site of its
 base.** -/
 theorem Object.isClosedMorphism_toYonedaId_coverOver :
-    Space.IsClosedMorphism B P.U.left.1 P.U.left.2
-      (Space.toYonedaId B P.U.left.1 P.U.left.2 (yoneda.obj P.coverOver)) := by
+    Space.IsClosedMorphism B P.U.left.obj P.U.left.property
+      (Space.toYonedaId B P.U.left.obj P.U.left.property (yoneda.obj P.coverOver)) := by
   rw [← P.yonedaMap_coverToBase_eq]
   exact P.isClosedMorphism_coverToBase
 

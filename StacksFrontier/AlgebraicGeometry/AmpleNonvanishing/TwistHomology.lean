@@ -77,7 +77,8 @@ the structure sheaf. `Stacks.AmpleNonvanishing.sheafTensor_additive` is the addi
 bifunctor itself; this reads it at one fixed right factor, where the action on morphisms is
 `f ↦ (sheafTensor.map f).app L` and the passage is `NatTrans.app_add`. -/
 instance sheafTensorFlipObj_additive (X : Scheme.{u}) (L : X.Modules) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSpace.sheaf).flip.obj L).Additive where
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      X.toRingedSpace.sheaf).flip.obj L).Additive where
   map_add := by
     intro M N f g
     change ((Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSpace.sheaf).map (f + g)).app L = _
@@ -91,7 +92,8 @@ functor — `Stacks.SheafOfModules.exactFunctor_sheafTensorFlip_of_isFlat` is th
 theorem exactFunctor_sheafTensorFlipObj_of_isInvertibleModule (X : Scheme.{u}) (L : X.Modules)
     [IsInvertibleModule X L] :
     exactFunctor _ _
-      ((Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSpace.sheaf).flip.obj L) :=
+      ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+        X.toRingedSpace.sheaf).flip.obj L) :=
   Stacks.SheafOfModules.exactFunctor_sheafTensorFlip_of_isFlat _ L
     (isFlat_of_isInvertibleModule X L)
 

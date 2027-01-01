@@ -79,7 +79,8 @@ has been established. -/
 theorem hasResolutionByNormalizedBlowUps_of_definesRationalSingularity
     (hgorenstein : ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
       (hN : IsNagataRing A), ringKrullDim A = 2 → DefinesRationalSingularity A →
-      (letI := hN.1; ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
+      (letI := hN.isNoetherianRing;
+        ∃ K : DerivedCategory (ModuleCat.{u} A), Dualizing.IsDualizingComplex K) →
       ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
         Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
           {IsLocalRing.closedPoint A} Y f ∧
@@ -88,7 +89,7 @@ theorem hasResolutionByNormalizedBlowUps_of_definesRationalSingularity
     (hdoublePoint : ∀ (A : Type u) [CommRing A] [IsLocalRing A] [IsNormalDomain A]
       (hN : IsNagataRing A), ringKrullDim A = 2 → DefinesRationalSingularity A →
       IsNormalRing (AdicCompletion (maximalIdeal A) A) →
-      (letI := hN.1; Dualizing.IsGorensteinLocalRing A) →
+      (letI := hN.isNoetherianRing; Dualizing.IsGorensteinLocalRing A) →
       ∃ (Y : Scheme.{u}) (f : Y ⟶ Spec (.of A)),
         Stacks.ResolutionOfSurfaces.NormalizedPointBlowupChain (Spec (.of A))
           {IsLocalRing.closedPoint A} Y f ∧ IsRegular Y)

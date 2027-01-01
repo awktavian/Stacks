@@ -72,7 +72,7 @@ theorem isQuasicoherent_of_isFiniteLocallyFree (X : Scheme.{u}) (M : X.Modules)
     (hM : Stacks.FiniteLocallyFree.IsFiniteLocallyFree (R := X.ringCatSheaf) M) :
     M.IsQuasicoherent := by
   have : Stacks.FiniteLocallyFree.IsFiniteLocallyFree (R := X.ringCatSheaf) M := hM
-  obtain ⟨σ, -⟩ := (Stacks.FiniteLocallyFree.isFinitePresentation M).1
+  obtain ⟨σ, -⟩ := (Stacks.FiniteLocallyFree.isFinitePresentation M).exists_quasicoherentData
   exact σ.isQuasicoherent
 
 /-- Every term of a bounded complex of finite locally free modules is quasi-coherent. -/

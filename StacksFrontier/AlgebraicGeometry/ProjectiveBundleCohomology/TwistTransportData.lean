@@ -137,7 +137,7 @@ variable {A B : Type u} {σ τ : Type u}
 
 /-- Two sections of a twist agreeing at every point are equal. -/
 public theorem twist_ext {n : ℤ} {V : (AlgebraicGeometry.Proj ℬ).Opens}
-    {s t : (twistingSheaf ℬ n).val.obj (op V)} (h : ∀ y, s.1 y = t.1 y) : s = t :=
+    {s t : (twistingSheaf ℬ n).val.obj (op V)} (h : ∀ y, s.val y = t.val y) : s = t :=
   Subtype.ext (funext h)
 
 variable (φ : 𝒜 →+*ᵍ ℬ) (χ : ℬ →+*ᵍ 𝒜) (hφχ : ∀ b, φ (χ b) = b) (hχφ : ∀ a, χ (φ a) = a)
@@ -158,7 +158,7 @@ public theorem absTwistIso_hom_mul (i j : ℤ) (V : (AlgebraicGeometry.Proj ℬ)
   have h₁ := absTwistIso_hom_val_app_apply φ χ hφχ hχφ (i + j) V
     (absoluteTwistProduct 𝒜 i j (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V) a b) y
   have h₂ := TwistRigidity.absoluteTwistProduct_apply 𝒜 i j
-    (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V) a b ⟨_, ⟨y.1, y.2, rfl⟩⟩
+    (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V) a b ⟨_, ⟨y.val, y.property, rfl⟩⟩
   have h₃ := TwistRigidity.absoluteTwistProduct_apply ℬ i j V
     ((absTwistIso φ χ hφχ hχφ i).hom.val.app (op V) a)
     ((absTwistIso φ χ hφχ hχφ j).hom.val.app (op V) b) y
@@ -166,7 +166,7 @@ public theorem absTwistIso_hom_mul (i j : ℤ) (V : (AlgebraicGeometry.Proj ℬ)
   have h₅ := absTwistIso_hom_val_app_apply φ χ hφχ hχφ j V b y
   refine h₁.trans (Eq.trans ?_ h₃.symm)
   rw [h₄, h₅]
-  refine (congrArg (Stacks.ProjTwistComparison.fibreMap φ _ y.1) h₂).trans ?_
+  refine (congrArg (Stacks.ProjTwistComparison.fibreMap φ _ y.val) h₂).trans ?_
   exact map_mul (Localization.localRingHom _ _ φ.toRingHom rfl) _ _
 
 /-- The twist along a graded ring isomorphism carries the unit to the unit. -/
@@ -179,10 +179,10 @@ public theorem absTwistIso_hom_one (V : (AlgebraicGeometry.Proj ℬ).Opens) :
   have h₁ := absTwistIso_hom_val_app_apply φ χ hφχ hχφ 0 V
     (absoluteTwistUnit 𝒜 (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V)) y
   have h₂ := ThetaMultiplicative.absoluteTwistUnit_apply 𝒜
-    (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V) ⟨_, ⟨y.1, y.2, rfl⟩⟩
+    (Proj.map φ (irrelevant_le_map_of_inverse φ χ hφχ) ''ᵁ V) ⟨_, ⟨y.val, y.property, rfl⟩⟩
   have h₃ := ThetaMultiplicative.absoluteTwistUnit_apply ℬ V y
   refine h₁.trans (Eq.trans ?_ h₃.symm)
-  refine (congrArg (Stacks.ProjTwistComparison.fibreMap φ _ y.1) h₂).trans ?_
+  refine (congrArg (Stacks.ProjTwistComparison.fibreMap φ _ y.val) h₂).trans ?_
   exact map_one (Localization.localRingHom _ _ φ.toRingHom rfl)
 
 end AbsoluteMul
@@ -205,7 +205,7 @@ variable {S : Scheme.{u}} {A A' : SheafGradedAlgebra S}
 
 /-- **The chart data of the transported twists.** -/
 public def transportChartData : ChartData A' (restrictAlgebra f D.algebra) where
-  chart_isOpenImmersion U hU := inferInstance
+  chart_isOpenImmersion := inferInstance
   chart_range U hU := chart_image_top _ U hU
   chartIso U hU n := transportChartIso f σ (fun U => τ.sectionHom U) hσχ hχσ hchart D U hU n
 
@@ -287,10 +287,9 @@ public theorem restrictPushforwardMap_app (M : (relativeProj A).scheme.Modules) 
     (x : Γ(M, (relativeProj A).toBase ⁻¹ᵁ W)) :
     (restrictPushforwardMap f hbase M).app W x =
       M.presheaf.map (homOfLE (image_preimage_le_preimage f hbase W)).op x := by
-  simp only [restrictPushforwardMap, Scheme.Modules.Hom.comp_app, ConcreteCategory.comp_apply,
+  simp only [restrictPushforwardMap, Scheme.Modules.Hom.comp_app,
     Scheme.Modules.pushforward_map_app, Scheme.Modules.pushforwardComp_hom_app_app,
-    Scheme.Modules.pushforwardCongr_hom_app_app, Scheme.Modules.restrictAdjunction_unit_app_app,
-    ConcreteCategory.id_apply]
+    Scheme.Modules.pushforwardCongr_hom_app_app, Scheme.Modules.restrictAdjunction_unit_app_app]
   exact ConcreteCategory.congr_hom (presheaf_map_comp₂ M.presheaf _ _ _) x
 
 /-- `restrictPushforwardMap_app` on the underlying presheaves. -/
@@ -335,11 +334,11 @@ public theorem absTwistIso_degreeSection {A₀ B₀ : Type u} {σ₀ τ₀ : Typ
   funext y
   refine (absTwistIso_hom_val_app_apply φ χ hφχ hχφ k ⊤ _ y).trans ?_
   have h₁ := ProjTwistSections.degreeSection_apply 𝒜 k a
-    ⟨ProjectiveSpectrum.comapFun φ (irrelevant_le_map_of_inverse φ χ hφχ) y.1, trivial⟩
-  have h₂ := ProjTwistSections.degreeSection_apply ℬ k b ⟨y.1, trivial⟩
+    ⟨ProjectiveSpectrum.comapFun φ (irrelevant_le_map_of_inverse φ χ hφχ) y.val, trivial⟩
+  have h₂ := ProjTwistSections.degreeSection_apply ℬ k b ⟨y.val, trivial⟩
   refine Eq.trans ?_ h₂.symm
-  refine (congrArg (Stacks.ProjTwistComparison.fibreMap φ _ y.1) h₁).trans ?_
-  refine (Stacks.ProjTwistComparison.fibreMap_mk φ _ y.1 _ _).trans ?_
+  refine (congrArg (Stacks.ProjTwistComparison.fibreMap φ _ y.val) h₁).trans ?_
+  refine (Stacks.ProjTwistComparison.fibreMap_mk φ _ y.val _ _).trans ?_
   congr 1
   exact Subtype.ext (map_one φ)
 

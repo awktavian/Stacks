@@ -177,7 +177,7 @@ theorem isClosed_evalZeroSet {x : D.X} (hx : IsClosed ({x} : Set D.X))
     (M : D.basisIndex → τ → D.k) : IsClosed (D.evalZeroSet x M) :=
   (hx.preimage D.parameterProjection.base.hom.continuous).inter
     (isClosed_iInter fun j => ((D.parameterSpace.basicOpen
-      (D.evalCoordForm M j)).2).isClosed_compl)
+      (D.evalCoordForm M j)).is_open').isClosed_compl)
 
 /-- **The linear subspace `L` of `H_univ` cut out by the forms of `M` over `x`**: the points of
 the universal divisor which lie over `x` and at which all the forms vanish. -/

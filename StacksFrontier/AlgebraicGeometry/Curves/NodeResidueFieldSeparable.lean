@@ -17,7 +17,7 @@ Let `k` be a field, let `X` be a one-dimensional scheme locally of finite type o
 * `Stacks.Curves.isField_specialFibre_of_isNode` — at a node the maximal ideal of `𝒪_{X,x}`
   generates the maximal ideal of `𝒪_{X_K,y}` for every extension `K/k` and every point `y`
   above `x`.
-* `Stacks.Curves.isSeparableExtension_residueField_of_isNode` — the residue field at a node is
+* `Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode` — the residue field at a node is
   separable over the base field.
 * `Stacks.Curves.isNode_iff_isNodalAlgebra_stalk` — conditions (1) and (2) of Stacks Tag 0C4D
   are equivalent over an arbitrary field.
@@ -131,7 +131,7 @@ faithful flatness.  Reducedness of `κ(x) ⊗_k k^{1/p}` is separability of `κ(
 Tag 030W. -/
 @[stacks 0C4D "the separability of the residue field extension, from condition (1), over an \
 arbitrary base field"]
-theorem isSeparableExtension_residueField_of_isNode
+theorem isTranscendentalSeparable_residueField_of_isNode
     (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (AlgebraicGeometry.Spec (.of k))]
     [LocallyOfFiniteType (X ↘ AlgebraicGeometry.Spec (.of k))]
     (hX : topologicalKrullDim X = 1) (x : X) :
@@ -140,7 +140,7 @@ theorem isSeparableExtension_residueField_of_isNode
         X.presheaf.germ ⊤ x (by simp)).hom
     letI : Algebra k (X.presheaf.stalk x) := kToStalk.toAlgebra
     letI : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
-    IsNode k X x → Algebra.IsSeparableExtension k (X.residueField x) := by
+    IsNode k X x → Algebra.IsTranscendentalSeparable k (X.residueField x) := by
   intro kToStalk hnode
   let f : X ⟶ AlgebraicGeometry.Spec (.of k) := X ↘ AlgebraicGeometry.Spec (.of k)
   let g : AlgebraicGeometry.Spec (.of (AdjoinPthRoots k)) ⟶ AlgebraicGeometry.Spec (.of k) :=
@@ -167,7 +167,7 @@ theorem isSeparableExtension_residueField_of_isNode
   have : IsReduced (Localization.AtPrime q) :=
     isReduced_of_ringEquiv
       (eLoc.trans (specialFibreRingEquiv k (AdjoinPthRoots k) f y).symm) inferInstance
-  exact Algebra.isSeparableExtension_of_flat_isReduced k
+  exact Algebra.isTranscendentalSeparable_of_flat_isReduced k
     (X.residueField ((pullback.fst f g).base y)) (Localization.AtPrime q)
 
 /-- **Conditions (1) and (2) of Stacks Tag 0C4D agree over an arbitrary field.**
@@ -175,7 +175,7 @@ theorem isSeparableExtension_residueField_of_isNode
 A point of a one-dimensional scheme locally of finite type over `k` is a node exactly when its
 local ring is a nodal `k`-algebra.  Separability of `κ(x)/k`, the one clause of condition (2)
 that condition (1) does not display, is supplied by
-`Stacks.Curves.isSeparableExtension_residueField_of_isNode`. -/
+`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`. -/
 @[stacks 0C4D "clauses (1) and (2), over an arbitrary base field"]
 theorem isNode_iff_isNodalAlgebra_stalk
     (k : Type u) [Field k] (X : Scheme.{u}) [X.Over (AlgebraicGeometry.Spec (.of k))]
@@ -188,8 +188,8 @@ theorem isNode_iff_isNodalAlgebra_stalk
     letI : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
     (IsNode k X x ↔ IsNodalAlgebra k (X.presheaf.stalk x)) := by
   intro kToStalk
-  exact ⟨fun hnode => isNodalAlgebra_stalk_of_isNode_of_isSeparableExtension k X hX x
-      (isSeparableExtension_residueField_of_isNode k X hX x hnode) hnode,
+  exact ⟨fun hnode => isNodalAlgebra_stalk_of_isNode_of_isTranscendentalSeparable k X hX x
+      (isTranscendentalSeparable_residueField_of_isNode k X hX x hnode) hnode,
     isNode_of_isNodalAlgebra_stalk k X hX x⟩
 
 /-- **The four conditions of Stacks Tag 0C4D that do not mention the first Fitting ideal are
@@ -199,7 +199,7 @@ Conditions (1), (2), (3) and (6) of the tag, at a closed point of a one-dimensio
 locally of finite type over an arbitrary field, with no hypothesis beyond closedness of the
 point.  Each of the four implies that `κ(x)/k` is separable — conditions (2) and (6) say so
 outright, and conditions (1) and (3) by
-`Stacks.Curves.isSeparableExtension_residueField_of_isNode` — and under that separability the
+`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode` — and under that separability the
 four are already known to be equivalent. -/
 @[stacks 0C4D "clauses (1), (2), (3) and (6), over an arbitrary base field"]
 theorem isNode_tfae
@@ -223,7 +223,7 @@ theorem isNode_tfae
        letI : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar)
     let c₆ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2
@@ -231,20 +231,20 @@ theorem isNode_tfae
   intro f kToStalk c₁ c₂ c₃ c₆
   let : Algebra k (X.presheaf.stalk x) := kToStalk.toAlgebra
   let : Algebra k (X.residueField x) := ((X.residue x).hom.comp kToStalk).toAlgebra
-  have hsep₁ : c₁ → Algebra.IsSeparableExtension k (X.residueField x) :=
-    isSeparableExtension_residueField_of_isNode k X hX x
-  have hsep₂ : c₂ → Algebra.IsSeparableExtension k (X.residueField x) :=
+  have hsep₁ : c₁ → Algebra.IsTranscendentalSeparable k (X.residueField x) :=
+    isTranscendentalSeparable_residueField_of_isNode k X hX x
+  have hsep₂ : c₂ → Algebra.IsTranscendentalSeparable k (X.residueField x) :=
     fun h => hsep₁ (isNode_of_isNodalAlgebra_stalk k X hX x h)
-  have hsep₃ : c₃ → Algebra.IsSeparableExtension k (X.residueField x) :=
+  have hsep₃ : c₃ → Algebra.IsTranscendentalSeparable k (X.residueField x) :=
     fun h => hsep₁ (isNode_of_forall_isOrdinaryDoublePoint k X x hx h)
   tfae_have 1 → 2 := fun h =>
-    ((isNode_tfae_of_isSeparableExtension_residueField k X hX x hx (hsep₁ h)).out 1 2).mp h
+    ((isNode_tfae_of_isTranscendentalSeparable_residueField k X hX x hx (hsep₁ h)).out 1 2).mp h
   tfae_have 2 → 3 := fun h =>
-    ((isNode_tfae_of_isSeparableExtension_residueField k X hX x hx (hsep₂ h)).out 2 3).mp h
+    ((isNode_tfae_of_isTranscendentalSeparable_residueField k X hX x hx (hsep₂ h)).out 2 3).mp h
   tfae_have 3 → 4 := fun h =>
-    ((isNode_tfae_of_isSeparableExtension_residueField k X hX x hx (hsep₃ h)).out 3 4).mp h
+    ((isNode_tfae_of_isTranscendentalSeparable_residueField k X hX x hx (hsep₃ h)).out 3 4).mp h
   tfae_have 4 → 1 := fun h =>
-    ((isNode_tfae_of_isSeparableExtension_residueField k X hX x hx h.1).out 4 1).mp h
+    ((isNode_tfae_of_isTranscendentalSeparable_residueField k X hX x hx h.1).out 4 1).mp h
   tfae_finish
 
 /-- **All six conditions of Stacks Tag 0C4D are equivalent over an arbitrary field as soon as
@@ -254,7 +254,7 @@ This improves `Stacks.Curves.isNode_tfae_of_fittingIdeal_equivalences`, which as
 equivalence of conditions (4) and (5): the implication from (4) to (5) now follows, because
 condition (4) gives condition (1) and a node has a local ring of depth one
 (`Stacks.Curves.ringKrullDim_stalk_eq_one_and_depth_eq_one_of_isNode`) whose residue field
-extension is separable (`Stacks.Curves.isSeparableExtension_residueField_of_isNode`), while the
+extension is separable (`Stacks.Curves.isTranscendentalSeparable_residueField_of_isNode`), while the
 Fitting-ideal clause is carried along unchanged.
 
 What remains assumed is not proved here: that condition (1) is equivalent to condition (4),
@@ -287,15 +287,15 @@ theorem isNode_tfae_of_fittingIdeal_equivalence
        letI : Y.Over (AlgebraicGeometry.Spec (.of K)) := ⟨q⟩
        ∀ xbar : Y, p.base xbar = x → IsOrdinaryDoublePoint K Y xbar)
     let c₄ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧ fittingCondition
     let c₅ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         Module.depth (X.presheaf.stalk x) (maximalIdeal (X.presheaf.stalk x))
             (X.presheaf.stalk x) = 1 ∧
           fittingCondition
     let c₆ : Prop :=
-      Algebra.IsSeparableExtension k (X.residueField x) ∧
+      Algebra.IsTranscendentalSeparable k (X.residueField x) ∧
         _root_.IsReduced (X.presheaf.stalk x) ∧
           Ring.deltaInvariant (X.presheaf.stalk x) = 1 ∧
             AlgebraicGeometry.numberOfGeometricBranches X x = 2
@@ -306,7 +306,7 @@ theorem isNode_tfae_of_fittingIdeal_equivalence
   tfae_have 1 ↔ 2 := isNode_iff_isNodalAlgebra_stalk k X hX x
   tfae_have 1 ↔ 4 := h₁₄
   tfae_have 1 → 5 := fun h =>
-    ⟨isSeparableExtension_residueField_of_isNode k X hX x h,
+    ⟨isTranscendentalSeparable_residueField_of_isNode k X hX x h,
       (ringKrullDim_stalk_eq_one_and_depth_eq_one_of_isNode k X hX x h).2,
       (h₁₄.mp h).2.2⟩
   tfae_have 5 → 4 := h₅₄

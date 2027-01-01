@@ -104,10 +104,10 @@ def addInvariantsFunctor (G : Type*) [Monoid G] :
     Action AddCommGrpCat.{w} G ⥤ AddCommGrpCat.{w} where
   obj M := AddCommGrpCat.of M.addInvariants
   map {M N} f := AddCommGrpCat.ofHom
-    { toFun := fun x => ⟨ConcreteCategory.hom f.hom x.1, fun σ => by
-        have h := ConcreteCategory.congr_hom (f.comm σ) x.1
+    { toFun := fun x => ⟨ConcreteCategory.hom f.hom x.val, fun σ => by
+        have h := ConcreteCategory.congr_hom (f.comm σ) x.val
         simp only [ConcreteCategory.comp_apply] at h
-        rw [← h, (M.mem_addInvariants x.1).1 x.2 σ]⟩
+        rw [← h, (M.mem_addInvariants x.val).1 x.property σ]⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun _ _ => Subtype.ext (map_add _ _ _) }
   map_id M := by ext x; rfl
@@ -116,8 +116,8 @@ def addInvariantsFunctor (G : Type*) [Monoid G] :
 /-- The invariants functor acts on an invariant element by the underlying equivariant map. -/
 theorem addInvariantsFunctor_map_coe {G : Type*} [Monoid G]
     {M N : Action AddCommGrpCat.{w} G} (f : M ⟶ N) (x : ↥M.addInvariants) :
-    (ConcreteCategory.hom ((addInvariantsFunctor.{w} G).map f) x).1 =
-      ConcreteCategory.hom f.hom x.1 := rfl
+    (ConcreteCategory.hom ((addInvariantsFunctor.{w} G).map f) x).val =
+      ConcreteCategory.hom f.hom x.val := rfl
 
 /-- **The invariants of a discrete continuous `G`-module in the abelian-group encoding**, as a
 functor to abelian groups. -/
@@ -147,14 +147,14 @@ inclusion, which is natural in the diagram. -/
 theorem abelianEtaleStalkFunctor_map_germ
     {F F' : Sheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max u v}} (φ : F ⟶ F')
     (U : (geometricPointFiber B S hS s).Elements)
-    (t : ((sheafToPresheaf _ _).obj F).obj (op U.1)) :
+    (t : ((sheafToPresheaf _ _).obj F).obj (op U.obj)) :
     ConcreteCategory.hom ((abelianEtaleStalkFunctor.{u, v} B S hS s).map φ)
         (abelianEtaleStalkGerm.{u, v} B S hS s F U t) =
       abelianEtaleStalkGerm.{u, v} B S hS s F' U
-        (ConcreteCategory.hom (((sheafToPresheaf _ _).map φ).app (op U.1)) t) :=
+        (ConcreteCategory.hom (((sheafToPresheaf _ _).map φ).app (op U.obj)) t) :=
   ConcreteCategory.congr_hom
     (Limits.ι_colimMap (Functor.whiskerLeft
-      (CategoryOfElements.π (geometricPointFiber B S hS s)).op
+      (Functor.Elements.π (geometricPointFiber B S hS s)).op
       ((sheafToPresheaf (SmallEtale.topology B S hS) AddCommGrpCat.{max u v}).map φ)) (op U)) t
 
 end Germ
@@ -190,7 +190,7 @@ def etaleGlobalSectionsNatTrans :
   naturality {F F'} φ := by
     ext t
     apply Subtype.ext
-    show etaleGlobalSectionAbelianGerm.{u, v} B K hK sbar F'
+    change etaleGlobalSectionAbelianGerm.{u, v} B K hK sbar F'
         (ConcreteCategory.hom
           (((sheafToPresheaf _ _).map φ).app (op (SmallEtale.final B (Spec (.of K)) hK))) t) =
       ConcreteCategory.hom
@@ -236,7 +236,7 @@ theorem etaleGlobalSectionsIsoInvariants_hom_app_coe
     (F : Sheaf (SmallEtale.topology B (Spec (.of K)) hK) AddCommGrpCat.{max u v})
     (t : (F.obj.obj (op (SmallEtale.final B (Spec (.of K)) hK)) : _)) :
     (ConcreteCategory.hom ((etaleGlobalSectionsIsoInvariants.{u, v} B K hK sbar).hom.app F)
-        t).1 = etaleGlobalSectionAbelianGerm.{u, v} B K hK sbar F t := rfl
+        t).val = etaleGlobalSectionAbelianGerm.{u, v} B K hK sbar F t := rfl
 
 /-- **The stalk equivalence of Tag 04JQ, in the coefficient category of continuous group
 cohomology.**  Abelian sheaves on the small étale site of the spectrum of a field are the

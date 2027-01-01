@@ -182,8 +182,8 @@ noncomputable def coinvariantRepresentation (E : MonoidExtensionByNat G Γ)
     | zero => intro p; simp
     | succ n ih =>
         intro p
-        rw [pow_succ', Module.End.mul_apply, ih, coinvariantInducedMap_mk]
-        rw [pow_succ', map_mul, Module.End.mul_apply]
+        rw [pow_succ', mul_apply_eq_comp, ih, coinvariantInducedMap_mk]
+        rw [pow_succ', map_mul, mul_apply_eq_comp]
   have hdegree : E.degree (t ^ (E.degree γ).toAdd) = E.degree γ := by
     rw [map_pow, ht]
     have hn : (Multiplicative.ofAdd 1 : Multiplicative ℕ) ^ (E.degree γ).toAdd =
@@ -201,7 +201,7 @@ noncomputable def coinvariantRepresentation (E : MonoidExtensionByNat G Γ)
       (ρ (t ^ (E.degree γ).toAdd) p) := by
     have hh := congrArg (fun z => ρ z p) hγ
     change ρ γ p = ρ (E.inclusion g) (ρ (t ^ (E.degree γ).toAdd) p)
-    simpa only [map_mul, Module.End.mul_apply] using hh
+    simpa only [map_mul, mul_apply_eq_comp] using hh
   rw [haction, coinvariantsMk_group_action]
 
 private noncomputable def representationActionHom
@@ -334,7 +334,7 @@ noncomputable def MonoidExtensionByNat.centralizerEndomorphism (E : MonoidExtens
             change ρ γ (ρ (E.inclusion h) x) = ρ (E.inclusion h) (ρ γ x)
             have hc : E.inclusion h * γ = γ * E.inclusion h := h.property
             have heq := congrArg (fun z => ρ z x) hc.symm
-            simpa only [map_mul, Module.End.mul_apply] using heq) a p }
+            simpa only [map_mul, mul_apply_eq_comp] using heq) a p }
   exact ⟨f, fun p => rfl⟩
 
 /-- The centralizer trace occurring in the trace formula. -/
@@ -974,7 +974,7 @@ lemma trace_degreeOne_on_coinvariants [Finite G] (E : MonoidExtensionByNat G Γ)
     rw [(MonoidExtensionByNat.centralizerEndomorphism E ρ γ).property]
     have hact : ρ (conjugate E q.out γ) (b j) =
         σ q.out⁻¹ (ρ γ (σ q.out (b j))) := by
-      simp only [conjugate, map_mul, Module.End.mul_apply]
+      simp only [conjugate, map_mul, mul_apply_eq_comp]
       rfl
     change (c (ρ γ (σ q.out (b j))) j).coeff q.out =
       (c (ρ (conjugate E q.out γ) (b j)) j).coeff 1
@@ -989,7 +989,7 @@ lemma trace_degreeOne_on_coinvariants [Finite G] (E : MonoidExtensionByNat G Γ)
       ∑ j, (c (ρ t (b j)) j).coeff g⁻¹ := by
     apply Finset.sum_congr rfl
     intro j _
-    rw [map_mul, Module.End.mul_apply]
+    rw [map_mul, mul_apply_eq_comp]
     change (c (σ g (ρ t (b j))) j).coeff 1 = _
     rw [hc]
     simp

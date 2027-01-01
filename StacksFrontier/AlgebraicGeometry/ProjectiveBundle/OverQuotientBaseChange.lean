@@ -98,11 +98,13 @@ theorem pullbackComp_square_coherence {T P' P Y X : Scheme.{u}} (a : T ⟶ P') (
   have A1 := pullbackComp_hom_app_assoc_eq a b c M
   have A2 := pullbackComp_hom_app_assoc_eq a p g M
   have B := pullbackComp_hom_app_eqToHom a w.symm M
-  rw [← cancel_epi ((Scheme.Modules.pullbackComp a p).hom.app ((Scheme.Modules.pullback g).obj M)),
+  rw [← Iso.cancel_iso_hom_left
+      ((Scheme.Modules.pullbackComp a p).app ((Scheme.Modules.pullback g).obj M)), Iso.app_hom,
     reassoc_of% A2, Iso.hom_inv_id_app_assoc]
   simp only [pullbackCongr_hom_app]
-  rw [← cancel_mono ((Scheme.Modules.pullbackComp a b).hom.app ((Scheme.Modules.pullback c).obj M)
-    ≫ (Scheme.Modules.pullbackComp (a ≫ b) c).hom.app M)]
+  rw [← Iso.cancel_iso_hom_right _ _
+      ((Scheme.Modules.pullbackComp a b).app ((Scheme.Modules.pullback c).obj M) ≪≫
+        (Scheme.Modules.pullbackComp (a ≫ b) c).app M), Iso.trans_hom, Iso.app_hom, Iso.app_hom]
   simp only [Category.assoc, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app, Category.comp_id]
   rw [A1]
   simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app, Category.comp_id]
@@ -163,11 +165,11 @@ theorem pullbackId_inv_map_pullbackComp_id {T X : Scheme.{u}} (f : T ⟶ X) {F :
     simpa using key
   conv_lhs => rw [← Category.comp_id hF.hom]
   congr 1
-  rw [← cancel_epi ((Scheme.Modules.pullbackId T).hom.app ((Scheme.Modules.pullback f).obj F)),
-    Iso.hom_inv_id_app_assoc]
-  refine (Category.comp_id _).trans ?_
-  rw [← cancel_epi ((Scheme.Modules.pullbackComp (𝟙 T) f).inv.app F), Iso.inv_hom_id_app_assoc,
-    key2]
+  have key3 : (Scheme.Modules.pullbackId T).hom.app ((Scheme.Modules.pullback f).obj F) =
+      (Scheme.Modules.pullbackComp (𝟙 T) f).hom.app F ≫ eqToHom (by simp) := by
+    rw [← key2, Iso.hom_inv_id_app_assoc]
+  rw [← key3, Iso.inv_hom_id_app]
+  rfl
 
 namespace TautologicalDatum
 
@@ -238,9 +240,9 @@ variable {X : Scheme.{u}} {F : X.Modules} [F.IsQuasicoherent] {T : Scheme.{u}} {
 carried by `σ ≫ b`**, for `b : 𝐏(F') ⟶ 𝐏(F)` the base-change morphism along `f`. -/
 theorem projectiveBundleSectionsEquiv_eq_overQuotient
     (σ : {σ : T ⟶ projectiveBundle T F' // σ ≫ projectiveBundleToBase T F' = 𝟙 T})
-    (hσ : (σ.1 ≫ projectiveBundleBaseChange f F F' hF) ≫ projectiveBundleToBase X F = f) :
+    (hσ : (σ.val ≫ projectiveBundleBaseChange f F F' hF) ≫ projectiveBundleToBase X F = f) :
     projectiveBundleSectionsEquiv σ = Quotient.mk (Stacks.Divisors.invertibleQuotientSetoid T F')
-      ((tautologicalDatum F).overQuotient F' hF (σ.1 ≫ projectiveBundleBaseChange f F F' hF)
+      ((tautologicalDatum F).overQuotient F' hF (σ.val ≫ projectiveBundleBaseChange f F F' hF)
         hσ) := by
   have hS : ((tautologicalDatum F).baseChange f F F' hF).sectionsMap =
       (tautologicalDatum F').sectionsMap :=
@@ -248,14 +250,14 @@ theorem projectiveBundleSectionsEquiv_eq_overQuotient
       (tautologicalDatumTwistBaseChangeIso f F F' hF)
       (tautologicalDatum_baseChange_univ_comp_tautologicalDatumTwistBaseChangeIso_hom f F F' hF)
   rw [projectiveBundleSectionsEquiv_apply]
-  show _ = _
+  change _ = _
   rw [show Quotient.mk (Stacks.Divisors.invertibleQuotientSetoid T F')
-      ((tautologicalDatum F').pullbackQuotient σ.1 σ.2) =
+      ((tautologicalDatum F').pullbackQuotient σ.val σ.property) =
         (tautologicalDatum F').sectionsMap σ from rfl, ← hS]
   refine Quotient.sound ((Stacks.Divisors.invertibleQuotientSetoid T F').symm ?_)
   exact TautologicalDatum.overQuotient_comp_projectiveBundleBaseChange f F F' hF
     (tautologicalDatum F) (Category.id_comp f) F' ((Scheme.Modules.pullbackId T).app F').symm hF
-    (pullbackId_inv_map_pullbackComp_id f hF) σ.1 σ.2 hσ
+    (pullbackId_inv_map_pullbackComp_id f hF) σ.val σ.property hσ
 
 /-- **A morphism into `𝐏(F)` over `X` is determined by the invertible quotient it carries**
 (Tag 01O4, uniqueness): it is the base change of the section of `𝐏(F') ⟶ T` it induces through
@@ -267,11 +269,12 @@ theorem eq_of_overQuotient_isEquivalent (h₁ h₂ : T ⟶ projectiveBundle X F)
   have key : ∀ (k : {k : T ⟶ projectiveBundle X F // k ≫ projectiveBundleToBase X F = f}),
       projectiveBundleSectionsEquiv (overMorphismEquivSection F' hF k) =
         Quotient.mk (Stacks.Divisors.invertibleQuotientSetoid T F')
-          ((tautologicalDatum F).overQuotient F' hF k.1 k.2) := by
+          ((tautologicalDatum F).overQuotient F' hF k.val k.property) := by
     intro k
-    have e : (overMorphismEquivSection F' hF k).1 ≫ projectiveBundleBaseChange f F F' hF = k.1 :=
+    have e :
+        (overMorphismEquivSection F' hF k).val ≫ projectiveBundleBaseChange f F F' hF = k.val :=
       congrArg Subtype.val ((overMorphismEquivSection F' hF).left_inv k)
-    refine (projectiveBundleSectionsEquiv_eq_overQuotient F' hF _ (e ▸ k.2)).trans
+    refine (projectiveBundleSectionsEquiv_eq_overQuotient F' hF _ (e ▸ k.property)).trans
       (Quotient.sound ?_)
     exact TautologicalDatum.overQuotient_isEquivalent_of_eq _ F' hF e _ _
   have h := (key ⟨h₁, hh₁⟩).trans ((Quotient.sound H).trans (key ⟨h₂, hh₂⟩).symm)

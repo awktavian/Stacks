@@ -53,6 +53,9 @@ inverse images.
 * [Stacks Project, Tag 06CC](https://stacks.math.columbia.edu/tag/06CC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -66,14 +69,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 section Congr
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (Z' : ClosedSubspaces B S hS X'.1)
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (Z' : ClosedSubspaces B S hS X'.obj)
 
 /-- The map of defining ideal sheaves of a commutative square depends on the morphism of the
 smaller spaces only through the commutativity proof. -/
 theorem idealSheafMap_congr_left (g : X ⟶ X')
-    {f f' : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS)} (hf : f = f')
+    {f f' : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS)} (hf : f = f')
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X Z ≫ g = f' ≫ subspaceInclusion B S hS X' Z') :
     idealSheafMap B S hS Z Z' g f hsq = idealSheafMap B S hS Z Z' g f' hsq' := by
@@ -83,8 +86,8 @@ theorem idealSheafMap_congr_left (g : X ⟶ X')
 /-- The map of defining ideal sheaves of a commutative square, transported along an equality of
 the morphisms of ambient spaces. -/
 theorem idealSheafMap_congr_right {g g' : X ⟶ X'} (hg : g = g')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X Z ≫ g' = f ≫ subspaceInclusion B S hS X' Z') :
     idealSheafMap B S hS Z Z' g f hsq =
@@ -102,7 +105,7 @@ variable {X X' Y Y' : AlgebraicSpaces B S hS} {g : X ⟶ Y} {g' : X' ⟶ Y'} {c 
 
 /-- **Naturality of the comparison of inverse images along a commutative square**, the
 composite `c'^*g^* ≅ (c' ≫ g)^* = (g' ≫ c)^* ≅ g'^*c^*` of the comparisons of Stacks 03LU. -/
-theorem modulePullbackComp_square_naturality {M N : Modules.{u, u} B S hS Y.1 Y.2}
+theorem modulePullbackComp_square_naturality {M N : Modules.{u, u} B S hS Y.obj Y.property}
     (φ : M ⟶ N) :
     (modulePullback B S hS c').map ((modulePullback B S hS g).map φ) ≫
         (modulePullbackCompIso B S hS c' g).hom.app N ≫
@@ -120,7 +123,7 @@ theorem modulePullbackComp_square_naturality {M N : Modules.{u, u} B S hS Y.1 Y.
 
 /-- `AlgebraicGeometry.Space.modulePullbackComp_square_naturality`, with the comparison grouped as
 a single morphism. -/
-theorem modulePullbackComp_square_naturality' {M N : Modules.{u, u} B S hS Y.1 Y.2}
+theorem modulePullbackComp_square_naturality' {M N : Modules.{u, u} B S hS Y.obj Y.property}
     (φ : M ⟶ N) :
     (modulePullback B S hS c').map ((modulePullback B S hS g).map φ) ≫
         ((modulePullbackCompIso B S hS c' g).hom.app N ≫
@@ -137,13 +140,13 @@ end Comparison
 
 section Squares
 
-variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS X₀.1)
-  (Z : ClosedSubspaces B S hS X₁.1) (Y : ClosedSubspaces B S hS X₂.1)
+variable {X₀ X₁ X₂ : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS X₀.obj)
+  (Z : ClosedSubspaces B S hS X₁.obj) (Y : ClosedSubspaces B S hS X₂.obj)
   (g₀ : X₀ ⟶ X₁) (g₁ : X₁ ⟶ X₂)
-  (f₀ : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-  (f₁ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+  (f₀ : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  (f₁ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
   (sq₀ : subspaceInclusion B S hS X₀ W ≫ g₀ = f₀ ≫ subspaceInclusion B S hS X₁ Z)
   (sq₁ : subspaceInclusion B S hS X₁ Z ≫ g₁ = f₁ ≫ subspaceInclusion B S hS X₂ Y)
 
@@ -205,9 +208,10 @@ section AbstractLocalization
 variable {X₀ X₁ X₂ X₀' X₁' X₂' : AlgebraicSpaces B S hS} {W' : AlgebraicSpaces B S hS}
   {g₀ : X₀ ⟶ X₁} {g₁ : X₁ ⟶ X₂} {c₀ : X₀' ⟶ X₀} {c₁ : X₁' ⟶ X₁} {c₂ : X₂' ⟶ X₂}
   {g₀' : X₀' ⟶ X₁'} {g₁' : X₁' ⟶ X₂'} (hc₀ : g₀' ≫ c₁ = c₀ ≫ g₀) (hc₁ : g₁' ≫ c₂ = c₁ ≫ g₁)
-  {IY : Modules.{u, u} B S hS X₂.1 X₂.2} {IZ : Modules.{u, u} B S hS X₁.1 X₁.2}
-  {IW : Modules.{u, u} B S hS X₀.1 X₀.2} {IY' : Modules.{u, u} B S hS X₂'.1 X₂'.2}
-  {IZ' : Modules.{u, u} B S hS X₁'.1 X₁'.2} {IW' : Modules.{u, u} B S hS X₀'.1 X₀'.2}
+  {IY : Modules.{u, u} B S hS X₂.obj X₂.property} {IZ : Modules.{u, u} B S hS X₁.obj X₁.property}
+  {IW : Modules.{u, u} B S hS X₀.obj X₀.property} {IY' : Modules.{u, u} B S hS X₂'.obj X₂'.property}
+  {IZ' : Modules.{u, u} B S hS X₁'.obj X₁'.property}
+  {IW' : Modules.{u, u} B S hS X₀'.obj X₀'.property}
   (φ₁ : (modulePullback B S hS g₁).obj IY ⟶ IZ) (φ₀ : (modulePullback B S hS g₀).obj IZ ⟶ IW)
   (φ₁' : (modulePullback B S hS g₁').obj IY' ⟶ IZ')
   (φ₀' : (modulePullback B S hS g₀').obj IZ' ⟶ IW')
@@ -293,24 +297,26 @@ end AbstractLocalization
 
 section Localization
 
-variable {X₀ X₁ X₂ X₀' X₁' X₂' : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS X₀.1)
-  (Z : ClosedSubspaces B S hS X₁.1) (Y : ClosedSubspaces B S hS X₂.1)
+variable {X₀ X₁ X₂ X₀' X₁' X₂' : AlgebraicSpaces B S hS} (W : ClosedSubspaces B S hS X₀.obj)
+  (Z : ClosedSubspaces B S hS X₁.obj) (Y : ClosedSubspaces B S hS X₂.obj)
   (g₀ : X₀ ⟶ X₁) (g₁ : X₁ ⟶ X₂)
-  (f₀ : (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-  (f₁ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨Y.1.toFunctor, Y.2.1⟩ : AlgebraicSpaces B S hS))
+  (f₀ : (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+  (f₁ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨Y.val.toFunctor, Y.property.1⟩ : AlgebraicSpaces B S hS))
   (sq₀ : subspaceInclusion B S hS X₀ W ≫ g₀ = f₀ ≫ subspaceInclusion B S hS X₁ Z)
   (sq₁ : subspaceInclusion B S hS X₁ Z ≫ g₁ = f₁ ≫ subspaceInclusion B S hS X₂ Y)
   (c₀ : X₀' ⟶ X₀) (c₁ : X₁' ⟶ X₁) (c₂ : X₂' ⟶ X₂) (g₀' : X₀' ⟶ X₁') (g₁' : X₁' ⟶ X₂')
   (hc₀ : g₀' ≫ c₁ = c₀ ≫ g₀) (hc₁ : g₁' ≫ c₂ = c₁ ≫ g₁)
-  (f₀' : (⟨(preimageSubspace B S hS c₀ W).1.toFunctor, (preimageSubspace B S hS c₀ W).2.1⟩ :
+  (f₀' : (⟨(preimageSubspace B S hS c₀ W).val.toFunctor,
+      (preimageSubspace B S hS c₀ W).property.1⟩ :
       AlgebraicSpaces B S hS) ⟶
-    (⟨(preimageSubspace B S hS c₁ Z).1.toFunctor, (preimageSubspace B S hS c₁ Z).2.1⟩ :
+    (⟨(preimageSubspace B S hS c₁ Z).val.toFunctor, (preimageSubspace B S hS c₁ Z).property.1⟩ :
       AlgebraicSpaces B S hS))
-  (f₁' : (⟨(preimageSubspace B S hS c₁ Z).1.toFunctor, (preimageSubspace B S hS c₁ Z).2.1⟩ :
+  (f₁' : (⟨(preimageSubspace B S hS c₁ Z).val.toFunctor,
+      (preimageSubspace B S hS c₁ Z).property.1⟩ :
       AlgebraicSpaces B S hS) ⟶
-    (⟨(preimageSubspace B S hS c₂ Y).1.toFunctor, (preimageSubspace B S hS c₂ Y).2.1⟩ :
+    (⟨(preimageSubspace B S hS c₂ Y).val.toFunctor, (preimageSubspace B S hS c₂ Y).property.1⟩ :
       AlgebraicSpaces B S hS))
   (sq₀' : subspaceInclusion B S hS X₀' (preimageSubspace B S hS c₀ W) ≫ g₀' =
     f₀' ≫ subspaceInclusion B S hS X₁' (preimageSubspace B S hS c₁ Z))
@@ -339,7 +345,7 @@ theorem map_idealSheafMap_comp_idealSheafMap_preimage :
           g₁' f₁' sq₁' := by
   have hf : preimageProjection B S hS c₁ Z ≫ f₁ = f₁' ≫ preimageProjection B S hS c₂ Y := by
     have hmono : Mono (subspaceInclusion B S hS X₂ Y) :=
-      (ObjectProperty.ι _).mono_of_mono_map (inferInstanceAs (Mono Y.1.ι))
+      (ObjectProperty.ι _).mono_of_mono_map (inferInstanceAs (Mono Y.val.ι))
     rw [← cancel_mono (subspaceInclusion B S hS X₂ Y)]
     simp only [Category.assoc]
     rw [← sq₁, ← Category.assoc, ← conormalEtaleRestrictionSquare B S hS c₁ Z, Category.assoc,

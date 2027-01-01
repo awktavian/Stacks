@@ -100,11 +100,11 @@ theorem cycleGroupRestrict_cycleAssociatedToClosedSubscheme_of_isOpenImmersion_s
     g.hom.left (Over.w g.hom) n]
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
   rw [cycleGroupRestrict_apply, cycleGroupRestrict_apply]
-  show (cycleAssociatedToClosedSubscheme (fieldChowSituation k) Z.obj.hom g.hom.left n).1
+  change (cycleAssociatedToClosedSubscheme (fieldChowSituation k) Z.obj.hom g.hom.left n).val
       ((𝟙 Z.obj.left : Z.obj.left ⟶ Z.obj.left) (g.hom.left x)) =
-    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) Z.obj.hom (𝟙 _) n).1
+    (cycleAssociatedToClosedSubscheme (fieldChowSituation k) Z.obj.hom (𝟙 _) n).val
       ((𝟙 Z.obj.left : Z.obj.left ⟶ Z.obj.left) (g.hom.left x))
-  by_cases hA : ∃ ξ : genericPoints Z.obj.left, (𝟙 Z.obj.left : Z.obj.left ⟶ Z.obj.left) ξ.1 =
+  by_cases hA : ∃ ξ : genericPoints Z.obj.left, (𝟙 Z.obj.left : Z.obj.left ⟶ Z.obj.left) ξ.val =
       (𝟙 Z.obj.left : Z.obj.left ⟶ Z.obj.left) (g.hom.left x) ∧
       relativeDimension (fieldChowSituation k).dimensionFunction Z.obj.hom
         ((𝟙 Z.obj.left : Z.obj.left ⟶ Z.obj.left) (g.hom.left x)) = n
@@ -146,7 +146,7 @@ theorem codimensionGysin_closedSubschemeClass_of_disjoint_range
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦ ?_)
     rw [cycleGroupRestrict_apply]
     exact cycleAssociatedToClosedSubscheme_apply_eq_zero (fieldChowSituation k) Z.obj.hom ι _ _
-      (fun ⟨ξ, hξ, _⟩ ↦ hdisj.le_bot ⟨⟨y, rfl⟩, ⟨ξ.1, hξ⟩⟩)
+      (fun ⟨ξ, hξ, _⟩ ↦ hdisj.le_bot ⟨⟨y, rfl⟩, ⟨ξ.val, hξ⟩⟩)
   rw [h0, map_zero, map_zero]
   rfl
 
@@ -297,9 +297,9 @@ theorem sum_pull_autProd_diagonalUntwist (hA1 : 𝔇.CoproductAxiom) :
       pull_copy_diagonalUntwist]
     have : σ⁻¹ * τ = 1 ↔ σ = τ := by rw [inv_mul_eq_one]
     by_cases hστ : σ = τ
-    · rw [if_pos (this.mpr hστ), if_pos hστ, map_one]
-    · rw [if_neg (fun h' ↦ hστ (this.mp h')), if_neg hστ, map_zero]
-  rw [Finset.sum_congr rfl fun σ _ ↦ hτ σ, Finset.sum_ite_eq' Finset.univ τ, if_pos
+    · rw [ite_eq_left (this.mpr hστ), ite_eq_left hστ, map_one]
+    · rw [ite_eq_right (fun h' ↦ hστ (this.mp h')), ite_eq_right hστ, map_zero]
+  rw [Finset.sum_congr rfl fun σ _ ↦ hτ σ, Finset.sum_ite_eq' Finset.univ τ, ite_eq_left
     (Finset.mem_univ _)]
 
 omit [CharZero F] in
@@ -308,8 +308,7 @@ theorem pull_autProd_kunnethMap (σ : k' ≃ₐ[k] k') (t : 𝔇.H (X (k := k) k
     𝔇.pull (autProd σ) (𝔇.kunnethMap (X k') (X k') t) =
       𝔇.kunnethMap (X k') (X k')
         (TensorProduct.map (𝔇.pull (aut σ)).toLinearMap LinearMap.id t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul a b =>
     rw [kunnethMap_tmul, TensorProduct.map_tmul, kunnethMap_tmul, map_mul, ← AlgHom.comp_apply,
       ← AlgHom.comp_apply, ← 𝔇.pull_comp, ← 𝔇.pull_comp, autProd_fst, autProd_snd, 𝔇.pull_comp]
@@ -322,8 +321,7 @@ theorem contractRight_map_id {A : Type*} [Ring A] [Algebra F A] (lam : A →ₗ[
     (g : A →ₗ[F] A) (t : A ⊗[F] A) :
     DiagonalExpansion.contractRight lam (TensorProduct.map g LinearMap.id t) =
       g (DiagonalExpansion.contractRight lam t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul a b => simp
   | add x y hx hy => simp only [map_add, hx, hy]
 
@@ -383,8 +381,10 @@ theorem untwistTrace_one_spec_galois
   exact (algebraMap F (𝔚.H (spec k k'))).injective h
 
 /-- **Stacks 0FVR for the trace map `∫_X` of the data of Section 0FHA defined by `𝔚`**:
-`∫_{Spec(k')} 1 = [k' : k]`. -/
-@[stacks 0FVR "the same for the trace map ∫ of 𝔚.toWeilData, the λ of (A6)"]
+`∫_{Spec(k')} 1 = [k' : k]`, where `∫_{Spec(k')}` is the trace map of `𝔚.toWeilData`, the `λ`
+of the axiom (A6) at `Spec(k')`. -/
+@[stacks 0FVR "the source's statement for the trace map ∫_{Spec(k')} of 𝔚.toWeilData, the λ of \
+(A6) at Spec(k'), on the data (D0), (D1), (D2') satisfying (A1)-(A7): ∫_{Spec(k')} 1 = [k' : k]"]
 theorem toWeilData_trace_one_spec_galois :
     𝔚.untwistTrace (spec k k') 0 (𝔚.toWeilData.trace (spec k k') 0
       (isNonemptyEquidimensional_of_dimension_zero

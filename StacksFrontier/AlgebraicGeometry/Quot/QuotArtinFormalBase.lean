@@ -172,13 +172,13 @@ theorem truncationIso_spec {i j : ℕ} (f : i ⟶ j) :
   simp only [Functor.const_obj_map, Functor.comp_map] at h₁
   have h₂ : A.ringCone.π.app (op i) = A.ringCone.π.app (op j) ≫ A.ringSystem.map f.op := by
     simp
-  show (BigFppfOver.toScheme B S hS).map ((truncationDiagram B S hS A contains).map f) ≫
+  change (BigFppfOver.toScheme B S hS).map ((truncationDiagram B S hS A contains).map f) ≫
       adicThickeningι A.R (maximalIdeal A.R) j =
     Scheme.Spec.map (CommRingCat.ofHom (A.ringSystem.map f.op).hom.toRingHom).op ≫ ι'
   refine h₁.trans ?_
-  show Spec.map (CommRingCat.ofHom (A.ringCone.π.app (op i)).hom.toRingHom) = _
+  change Spec.map (CommRingCat.ofHom (A.ringCone.π.app (op i)).hom.toRingHom) = _
   rw [h₂]
-  show Spec.map (CommRingCat.ofHom (A.ringCone.π.app (op j)).hom.toRingHom ≫
+  change Spec.map (CommRingCat.ofHom (A.ringCone.π.app (op j)).hom.toRingHom ≫
     CommRingCat.ofHom (A.ringSystem.map f.op).hom.toRingHom) = _
   rw [Spec.map_comp]
   rfl
@@ -205,10 +205,10 @@ theorem QuotSitePresheafModel.formalEffective_of_quotients {D : QuotSituation B 
     (hquot : ∀ K : ∀ n, D.properlySupportedQuotients
         (D.testOver ι (truncationOver B S hS A contains n)),
       (∀ n, D.quotientPullback (D.testHom ι (truncationOverSucc B S hS A contains n))
-          (K (n + 1)).1 = (K n).1) →
+          (K (n + 1)).val = (K n).val) →
         ∃ Kl : D.properlySupportedQuotients (D.testOver ι (baseOver B S hS A hA)),
-          ∀ n, D.quotientPullback (D.testHom ι (restrictionToBase B S hS A hA contains n)) Kl.1 =
-            (K n).1)
+          ∀ n, D.quotientPullback (D.testHom ι (restrictionToBase B S hS A hA contains n)) Kl.val =
+            (K n).val)
     (t : ∀ n, M.presheaf.obj (op (truncationOver B S hS A contains n)))
     (ht : ∀ n, M.presheaf.map (truncationOverSucc B S hS A contains n).op (t (n + 1)) = t n) :
     ∃ x : M.presheaf.obj (op (baseOver B S hS A hA)),

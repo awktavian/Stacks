@@ -78,20 +78,20 @@ base refining the intersection. -/
 public theorem image_pieceIncl_inf_le_iSup (T U : AffineOpen S) :
     pieceIncl ψ T ''ᵁ (⊤ : (chartImage ψ T).toScheme.Opens) ⊓
         pieceIncl ψ U ''ᵁ (⊤ : (chartImage ψ U).toScheme.Opens) ≤
-      ⨆ W : {W : AffineOpen S // W.1 ≤ T.1 ⊓ U.1},
-        pieceIncl ψ W.1 ''ᵁ (⊤ : (chartImage ψ W.1).toScheme.Opens) := by
+      ⨆ W : {W : AffineOpen S // W.val ≤ T.val ⊓ U.val},
+        pieceIncl ψ W.val ''ᵁ (⊤ : (chartImage ψ W.val).toScheme.Opens) := by
   intro x hx
   rw [image_pieceIncl_top, image_pieceIncl_top] at hx
-  have hx' : (x.1 : (relativeProj B).scheme) ∈ chartImage ψ T ⊓ chartImage ψ U := hx
+  have hx' : (x.val : (relativeProj B).scheme) ∈ chartImage ψ T ⊓ chartImage ψ U := hx
   rw [chartImage_inf_eq_iSup ψ T U] at hx'
   obtain ⟨W, hW⟩ := TopologicalSpace.Opens.mem_iSup.mp hx'
-  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨W, (image_pieceIncl_top ψ W.1).symm ▸ hW⟩
+  exact TopologicalSpace.Opens.mem_iSup.mpr ⟨W, (image_pieceIncl_top ψ W.val).symm ▸ hW⟩
 
 /-! ### The local data glue -/
 
 /-- The affine-local comparison maps, read on sections over an open of `U(ψ)`, agree over a
 nested pair `U ≤ T` of affine opens of the base. -/
-public theorem localApp_relativeTwistChart_nested (n : ℤ) (T U : AffineOpen S) (h : U.1 ≤ T.1)
+public theorem localApp_relativeTwistChart_nested (n : ℤ) (T U : AffineOpen S) (h : U.val ≤ T.val)
     (V : ψ.relativeMapDomain.toScheme.Opens) (W₁ : (chartImage ψ T).toScheme.Opens)
     (W₂ : (chartImage ψ U).toScheme.Opens) (h₁ : pieceIncl ψ T ''ᵁ W₁ = V)
     (h₂ : pieceIncl ψ U ''ᵁ W₂ = V) :
@@ -113,9 +113,9 @@ public theorem localApp_relativeTwistChart_eq (n : ℤ) (T U : AffineOpen S)
       localApp (pieceIncl ψ U) (ofPullback (pieceIncl ψ U) (relativeTwistChart ψ n U)) h₂ :=
   localApp_eq_of_refine (fun U : AffineOpen S => pieceIncl ψ U)
     (fun U => ofPullback (pieceIncl ψ U) (relativeTwistChart ψ n U))
-    (κ := fun T U => {W : AffineOpen S // W.1 ≤ T.1 ⊓ U.1})
-    (fun _ _ W => W.1) (fun T U => U.1 ≤ T.1)
-    (fun _ _ W => W.2.trans inf_le_left) (fun _ _ W => W.2.trans inf_le_right)
+    (κ := fun T U => {W : AffineOpen S // W.val ≤ T.val ⊓ U.val})
+    (fun _ _ W => W.val) (fun T U => U.val ≤ T.val)
+    (fun _ _ W => W.property.trans inf_le_left) (fun _ _ W => W.property.trans inf_le_right)
     (image_pieceIncl_inf_le_iSup ψ) (localApp_relativeTwistChart_nested ψ n)
     T U W₁ W₂ V h₁ h₂
 

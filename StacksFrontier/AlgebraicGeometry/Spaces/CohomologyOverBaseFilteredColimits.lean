@@ -47,13 +47,14 @@ Stacks 073K they follow from `f` being quasi-compact and quasi-separated over an
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -81,17 +82,17 @@ side of part (2) is cohomology on `X` read over `Γ(Y, 𝒪_Y)`, and the déviss
 theorem needs that functor to commute with the filtered colimit of free finite modules. -/
 theorem preservesColimit_cohomologyOverBase (hZ : B.Contains (⊤_ Scheme.{u}))
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (p : ℕ) {I : Type u} [SmallCategory I] [IsFiltered I]
-    (D : I ⥤ Modules.{u, u} B S hS X.1 X.2) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (D : I ⥤ Modules.{u, u} B S hS X.obj X.property) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     PreservesColimit D
       ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived p ⋙
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived p ⋙
         globalSectionsRestrictScalars B S hS f) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := preservesColimit_smallEtaleModuleCohomology_typeU B S hS hZ X.1 X.2 hqc hqs p D
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := preservesColimit_smallEtaleModuleCohomology_typeU B S hS hZ X.obj X.property hqc hqs p D
   have := preservesColimitsOfSize_globalSectionsRestrictScalars B S hS f
   infer_instance
 

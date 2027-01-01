@@ -58,7 +58,7 @@ builds with `Stacks.EtaleCohomology.rightDerivedFunctorPlusCompIsoOfIso` are the
 is `...SmallSite.annihilation07Q9_of_isIteratedAlphaPCover` of
 `SmallSite/AlphaPCover07Q9Main.lean`.  Its *local* step — over an open where `f` is a chain of
 `α_p`-extensions the cone is annihilated by the degree — comes from [Stacks, Proposition 07LG]
-(`...SmallSite.crystalPairDeRhamComplex_computesCohomology`) and [Stacks, Tag 07N1].  The tower
+(`...SmallSite.crystalPairDeRhamDerivedPlusIso`) and [Stacks, Tag 07N1].  The tower
 propagation is `...SmallSite.annihilation07Q9_chainComp`.
 
 ## References
@@ -70,6 +70,16 @@ propagation is `...SmallSite.annihilation07Q9_chainComp`.
 
 Tags covered: none.
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
 
 @[expose] public section
 
@@ -105,17 +115,17 @@ theorem rightDerivedFunctorPlusIsoOfCompIso_eq (F : C ⥤ D) (G : D ⥤ E) (H : 
     Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso F G H e =
       Functor.rightDerivedFunctorPlusNatIso e := by
   refine Iso.ext (Functor.rightDerived_ext (F ⋙ G).rightDerivedFunctorPlus
-    (F ⋙ G).rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C) _ _ _
+    (F ⋙ G).rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso C) _ _ _
     (NatTrans.ext (funext fun K ↦ ?_)))
-  have h1 : (F ⋙ G).rightDerivedFunctorPlusUnit.app K ≫
+  have h1 : (F ⋙ G).rightDerivedFunctorPlusUnith.app K ≫
       (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso F G H e).hom.app
         (DerivedCategory.Plus.Qh.obj K) =
       DerivedCategory.Plus.Qh.map
           ((Stacks.EtaleCohomology.mapHomotopyCategoryPlusIsoOfCompIso F G H e).hom.app K) ≫
-        H.rightDerivedFunctorPlusUnit.app K :=
+        H.rightDerivedFunctorPlusUnith.app K :=
     Functor.rightDerivedNatTrans_app (F ⋙ G).rightDerivedFunctorPlus
-      H.rightDerivedFunctorPlus (F ⋙ G).rightDerivedFunctorPlusUnit
-      H.rightDerivedFunctorPlusUnit (HomotopyCategory.Plus.quasiIso C)
+      H.rightDerivedFunctorPlus (F ⋙ G).rightDerivedFunctorPlusUnith
+      H.rightDerivedFunctorPlusUnith (HomotopyCategory.Plus.quasiIso C)
       (Functor.isoWhiskerRight
         (Stacks.EtaleCohomology.mapHomotopyCategoryPlusIsoOfCompIso F G H e)
         DerivedCategory.Plus.Qh).hom K
@@ -127,7 +137,7 @@ theorem rightDerivedFunctorPlusIsoOfCompIso_eq (F : C ⥤ D) (G : D ⥤ E) (H : 
       (Category.id_comp _)
   exact (h1.trans (CategoryTheory.eq_whisker
         (congrArg DerivedCategory.Plus.Qh.map h2)
-        (H.rightDerivedFunctorPlusUnit.app K))).trans
+        (H.rightDerivedFunctorPlusUnith.app K))).trans
     (Functor.rightDerivedFunctorPlusNatIso_hom_fac_app e K).symm
 
 omit [Abelian E] [HasDerivedCategory E] in
@@ -148,13 +158,19 @@ variable {S₂ S₁ S₀ : GlobalCrystallineSituation.{u}}
   [HasDerivedCategory.{w} (Sheaf (smallTopology S₂) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S₁) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S₀) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₂;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₁;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₀;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})]
 
-omit [HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})] in
+omit [haveI := instHasSheafifyOpensAddCommGrpCat S₂;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₁;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₀;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})] in
 /-- **`...SmallSite.derivedCrisDirectImageCompIso` is the invariance comparison of
 `crisDirectImageComp` followed by the composition comparison of [Stacks, Tag 05T2].**  This is
 `rightDerivedFunctorPlusIsoOfCompIso_eq` applied to the isomorphism
@@ -165,7 +181,7 @@ theorem derivedCrisDirectImageCompIso_eq :
       Functor.rightDerivedFunctorPlusNatIso (crisDirectImageComp h₁ h₂) ≪≫
         Functor.rightDerivedFunctorPlusCompIso (crisDirectImage S₂ S₁ f₁S f₁X h₁)
           (crisDirectImage S₁ S₀ f₂S f₂X h₂) := by
-  show (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
+  change (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
         (crisDirectImage S₂ S₁ f₁S f₁X h₁) (crisDirectImage S₁ S₀ f₂S f₂X h₂)
         (crisDirectImage S₂ S₀ (f₁S ≫ f₂S) (f₁X ≫ f₂X) (comp_closedFiber_compat h₁ h₂))
         (crisDirectImageComp h₁ h₂).symm).symm ≪≫ _ = _
@@ -179,12 +195,15 @@ omit [HasDerivedCategory.{w} (Sheaf (smallTopology S₂) AddCommGrpCat.{u + 1})]
 `zariskiPushforwardComp` inverted, followed by the composition comparison of
 [Stacks, Tag 05T2].** -/
 theorem derivedZariskiPushforwardComp_eq :
+    haveI := instHasSheafifyOpensAddCommGrpCat S₁
+    haveI := instHasSheafifyOpensAddCommGrpCat S₀
+    haveI := instHasSheafifyOpensAddCommGrpCat S₂
     derivedZariskiPushforwardComp (f₁X := f₁X) (f₂X := f₂X) =
       (Functor.rightDerivedFunctorPlusNatIso
           (zariskiPushforwardComp (f₁X := f₁X) (f₂X := f₂X))).symm ≪≫
         Functor.rightDerivedFunctorPlusCompIso (zariskiPushforward S₂ S₁ f₁X)
           (zariskiPushforward S₁ S₀ f₂X) := by
-  show (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
+  change (Stacks.EtaleCohomology.rightDerivedFunctorPlusIsoOfCompIso
         (zariskiPushforward S₂ S₁ f₁X) (zariskiPushforward S₁ S₀ f₂X)
         (zariskiPushforward S₂ S₀ (f₁X ≫ f₂X))
         (zariskiPushforwardComp (f₁X := f₁X) (f₂X := f₂X))).symm ≪≫ _ = _
@@ -214,6 +233,9 @@ theorem derivedZariskiSquare_comp
         (derivedZariskiSquare S₂ S₀ (f₁S ≫ f₂S) (f₁X ≫ f₂X) (comp_closedFiber_compat h₁ h₂)
           (crisZariskiSquare S₂ S₀ (f₁S ≫ f₂S) (f₁X ≫ f₂X)
             (comp_closedFiber_compat h₁ h₂))).hom.app K :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S₀
+  haveI := instHasSheafifyOpensAddCommGrpCat S₁
+  haveI := instHasSheafifyOpensAddCommGrpCat S₂
   Stacks.DerivedFunctor.derivedSquare_paste_app (crisDirectImageComp h₁ h₂)
     (zariskiPushforwardComp (f₁X := f₁X) (f₂X := f₂X))
     (crisZariskiSquare S₂ S₁ f₁S f₁X h₁) (crisZariskiSquare S₁ S₀ f₂S f₂X h₂)
@@ -225,9 +247,12 @@ theorem derivedZariskiSquare_comp
 
 /-! ### The derived unit of a composite -/
 
-omit [HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})] in
+omit [haveI := instHasSheafifyOpensAddCommGrpCat S₂;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₂) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₁;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₁) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S₀;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S₀) AddCommGrpCat.{u + 1})] in
 /-- **The derived unit of a composite cover is the composite of the derived units**: the derived
 mirror of `...SmallSite.crisUnit_comp_eq`.
 
@@ -359,8 +384,10 @@ theorem derivedZariskiComparison_comp' (F : Sheaf (smallTopology S₀) AddCommGr
 that it can be supplied by a term whose objects are spelled as the caller spells them rather than
 found by instance search. -/
 private theorem annihilation07Q9_comp_isIso_of (S : GlobalCrystallineSituation.{u})
-    [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] (q : ℕ)
-    {A B B' : DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})}
+    [haveI := instHasSheafifyOpensAddCommGrpCat S;
+      HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})] (q : ℕ)
+    {A B B' : haveI := instHasSheafifyOpensAddCommGrpCat S;
+      DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})}
     (α : A ⟶ B) (e : B ⟶ B') (he : IsIso e) (h : Annihilation07Q9 S q α) :
     Annihilation07Q9 S q (α ≫ e) :=
   have := he
@@ -382,7 +409,7 @@ single composition — gives the exponent `p ^ n = q` of the source.
 
 The per-stage hypotheses are where the mathematics of [Stacks, Tag 07Q9] lives: for an
 `α_p`-cover they come from [Stacks, Proposition 60.21.3, Tag 07LG]
-(`...SmallSite.crystalPairDeRhamComplex_computesCohomology`) together with
+(`...SmallSite.crystalPairDeRhamDerivedPlusIso`) together with
 [Stacks, Lemma 60.25.1, Tag 07Q7] at `a = p` for the extension of [Stacks, Lemma 60.25.3,
 Tag 07N1].  **No `@[stacks]` attribute is placed here**: this is an assembly step, not the tag,
 which is `...SmallSite.annihilation07Q9_of_isIteratedAlphaPCover` of

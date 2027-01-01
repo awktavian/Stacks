@@ -147,13 +147,13 @@ theorem exists_isPullback_affineFiniteType_formalSpectrumMap_of_isAffine
       (BigFppfOver.toScheme B S hS))
         (W.map (f.stageMap (OrderDual.ofDual j) ⟨_, hKw⟩ hIK)) := by
     refine ⟨?_, ?_⟩
-    · show IsAffineHom (Spec.map (CommRingCat.ofHom
+    · change IsAffineHom (Spec.map (CommRingCat.ofHom
         (Ideal.quotientMap _ f.toRingHom hIK)))
       infer_instance
-    · show LocallyOfFiniteType (Spec.map (CommRingCat.ofHom
+    · change LocallyOfFiniteType (Spec.map (CommRingCat.ofHom
         (Ideal.quotientMap _ f.toRingHom hIK)))
       exact HasRingHomProperty.Spec_iff.mpr
-        (hmod.2 (OrderDual.ofDual j).1 (OrderDual.ofDual j).2)
+        (hmod.2 (OrderDual.ofDual j).val (OrderDual.ofDual j).property)
   have _ := respectsIso_isAffineHom_inf_locallyOfFiniteType
   have _ : MorphismProperty.RespectsIso (MorphismProperty.inverseImage
       ((@IsAffineHom.{u} : MorphismProperty Scheme.{u}) ⊓ @LocallyOfFiniteType.{u})
@@ -180,16 +180,9 @@ finite type over `A`. Then `Spf (φ) : Spf C ⟶ Spf A` is of finite type.
 The base change of `Spf (φ)` along a point of `Spf A` out of an affine object of the site is an
 affine morphism of finite type of the site, and those two properties are Zariski local at the
 target, so the charts over the affine opens of an arbitrary test object glue. -/
-@[stacks 0ANT "the implication (2) ⟹ (1): a taut continuous homomorphism of weakly admissible \
-topological rings over `S` whose target is topologically of finite type over its source has \
-formal spectrum map of finite type, at every scheme-valued point of the target and not only at \
-those factoring through a thickening stage. That the two formal spectra are affine formal \
-algebraic spaces is Stacks 0AIF for a weakly admissible ring and belongs to the situation of \
-the lemma, whose condition (1) speaks of a finite type morphism of them."]
 theorem isFiniteType_formalSpectrumMap_of_isTaut
     (hA : TopologicalRing.IsWeaklyAdmissible A) (hC : TopologicalRing.IsWeaklyAdmissible C)
     (D : QuotientSystem B S hS A) (E : QuotientSystem B S hS C) (f : ContinuousHom D E)
-    (hD : IsAffineFormalAlgebraicSpace B S hS (formalSpectrum D))
     (hE : IsAffineFormalAlgebraicSpace B S hS (formalSpectrum E))
     (htaut : RingHom.IsTaut f.toRingHom)
     (hfin : TopologicalRing.IsTopologicallyOfFiniteType f.toRingHom) :
@@ -199,7 +192,7 @@ theorem isFiniteType_formalSpectrumMap_of_isTaut
   -- Condition (a) of Stacks 0ANU, with no countability hypothesis.
   have hmod : TopologicalRing.FiniteTypeModuloEveryWeakIdeal f.toRingHom :=
     TopologicalRing.finiteTypeModuloEveryWeakIdeal_of_topologicallyOfFiniteType
-      f.toRingHom f.continuous htaut hfin
+      f.toRingHom htaut hfin
   have _ : FunctorToTypes.Small.{u} (formalSpectrum E).obj :=
     CartesianColimit.small_of_setTheoreticCondition B S hS _ hE.1
   have _ := respectsIso_isAffineHom_inf_locallyOfFiniteType

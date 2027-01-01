@@ -74,7 +74,7 @@ theorem restrictFunctorIsoPullback_hom_app (ι : C ⟶ X) [IsOpenImmersion ι] (
         K)).symm
   have hz : (K.restrict ι).presheaf.map (homOfLE (ι.preimage_image_eq W).ge).op
       (K.presheaf.map (homOfLE (ι.image_preimage_le (ι ''ᵁ W))).op z) = z := by
-    show K.presheaf.map _ (K.presheaf.map _ z) = z
+    change K.presheaf.map _ (K.presheaf.map _ z) = z
     rw [← CategoryTheory.comp_apply, ← CategoryTheory.Functor.map_comp]
     have e : ∀ q : op (ι ''ᵁ W) ⟶ op (ι ''ᵁ W), K.presheaf.map q z = z := fun q => by
       rw [Subsingleton.elim q (𝟙 _), CategoryTheory.Functor.map_id]
@@ -311,6 +311,37 @@ theorem relativeAmpleTwistPow_app_unitApp_psiU (d : ℕ) (V : S.Opens)
       (Stacks.AlgebraicGeometry.CoherentMulSections.powCompare L d) (f ⁻¹ᵁ V) x)).trans ?_
   exact map_map_homOfLE _ _ _ _ _
 
+/-- A family that sends the inverse images of sections to the restrictions of `θ`'s values, as
+`relativeAmpleTwistPow` does (`relativeAmpleTwistPow_app_unitApp`), is multiplicative on inverse
+images of sections. It is stated for a variable family: the spellings `relativeTwist _ n` and
+`(twistDataOfGradedAlgebra _).algebra.piece n` of `𝒪(n)` meet here, where the family cannot be
+unfolded, and not at `relativeAmpleTwistPow`, whose values the kernel would evaluate. -/
+private theorem unitMul_of_app_unitApp
+    (Θ : ∀ n : ℤ, (Scheme.Modules.pullback (relativeAmpleProjHom f L hL)).obj
+        (Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwist (directImageAlgebra f L) n) ⟶
+      tensorPowerModule X L n)
+    (hΘ : ∀ (n : ℤ) (O : (Stacks.AlgebraicGeometry.RelativeProj.relativeProj
+        (directImageAlgebra f L)).scheme.Opens)
+      (w : Γ(Stacks.AlgebraicGeometry.Tag07ZGTwist.relativeTwist (directImageAlgebra f L) n, O)),
+      (Θ n).app (relativeAmpleProjHom f L hL ⁻¹ᵁ O)
+          (unitApp (relativeAmpleProjHom f L hL) _ O w) =
+        (tensorPowerModule X L n).presheaf.map
+          (homOfLE (relativeAmpleProjHom_preimage_le f L hL O)).op
+          (((directImagePowerMap f L).thetaPush n).app O w)) :
+    Stacks.AlgebraicGeometry.ProjectiveDeformation.TwistSections.UnitMul L
+      (relativeAmpleProjHom f L hL)
+      (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra
+        (directImageAlgebra f L)).algebra Θ := by
+  intro i j O s t
+  have e4 := (directImagePowerMap f L).thetaPush_app_mul i j O s t
+  have e5 := Stacks.TensorPowerDivision.map_localMul L
+    (homOfLE (relativeAmpleProjHom_preimage_le f L hL O))
+    (((directImagePowerMap f L).thetaPush i).app O s)
+    (((directImagePowerMap f L).thetaPush j).app O t)
+  rw [hΘ i O s, hΘ j O t]
+  exact (hΘ (i + j) O _).trans ((congrArg ((tensorPowerModule X L (i + j)).presheaf.map
+    (homOfLE (relativeAmpleProjHom_preimage_le f L hL O)).op) e4).trans e5)
+
 /-- **`relativeAmpleTwistPow` is multiplicative on inverse images of sections**, `θ` being a map of
 graded algebras. -/
 theorem relativeAmpleTwistPow_unitMul :
@@ -318,21 +349,8 @@ theorem relativeAmpleTwistPow_unitMul :
       (relativeAmpleProjHom f L hL)
       (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra
         (directImageAlgebra f L)).algebra
-      (relativeAmpleTwistPow f L hL) := by
-  intro i j O s t
-  have e1 := relativeAmpleTwistPow_app_unitApp f L hL (i + j) O
-    (((Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra
-      (directImageAlgebra f L)).algebra.mul i j).app (op O) s t)
-  have e2 := relativeAmpleTwistPow_app_unitApp f L hL i O s
-  have e3 := relativeAmpleTwistPow_app_unitApp f L hL j O t
-  have e4 := (directImagePowerMap f L).thetaPush_app_mul i j O s t
-  have e5 := Stacks.TensorPowerDivision.map_localMul L
-    (homOfLE (relativeAmpleProjHom_preimage_le f L hL O))
-    (((directImagePowerMap f L).thetaPush i).app O s)
-    (((directImagePowerMap f L).thetaPush j).app O t)
-  rw [e2, e3]
-  exact e1.trans ((congrArg ((tensorPowerModule X L (i + j)).presheaf.map
-    (homOfLE (relativeAmpleProjHom_preimage_le f L hL O)).op) e4).trans e5)
+      (relativeAmpleTwistPow f L hL) :=
+  unitMul_of_app_unitApp f L hL _ (relativeAmpleTwistPow_app_unitApp f L hL)
 
 end Relative
 

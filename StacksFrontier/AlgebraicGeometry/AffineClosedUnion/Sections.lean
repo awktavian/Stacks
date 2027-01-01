@@ -215,15 +215,15 @@ variable (I₁ I₂ : X.IdealSheafData)
 /-- Over an affine open, a section of `𝒪_X` restricts to zero on the closed subscheme of `I`
 exactly when it lies in `I.ideal U`. -/
 private theorem app_subschemeι_eq_zero_iff (I : X.IdealSheafData) (U : X.affineOpens)
-    (x : Γ(X, U.1)) : (I.subschemeι.app U.1).hom x = 0 ↔ x ∈ I.ideal U := by
+    (x : Γ(X, U.val)) : (I.subschemeι.app U.val).hom x = 0 ↔ x ∈ I.ideal U := by
   rw [← ker_subschemeι_app, RingHom.mem_ker]
 
 /-- **Uniqueness over an affine open.** A section of `𝒪_X` over an affine open is determined by
 its restrictions to the two closed subschemes, because the two restrictions have kernels
 `I₁.ideal U` and `I₂.ideal U`, which meet in zero. -/
-theorem app_ext_of_isAffineOpen (h : I₁ ⊓ I₂ = ⊥) (U : X.affineOpens) {c d : Γ(X, U.1)}
-    (h₁ : (I₁.subschemeι.app U.1).hom c = (I₁.subschemeι.app U.1).hom d)
-    (h₂ : (I₂.subschemeι.app U.1).hom c = (I₂.subschemeι.app U.1).hom d) : c = d := by
+theorem app_ext_of_isAffineOpen (h : I₁ ⊓ I₂ = ⊥) (U : X.affineOpens) {c d : Γ(X, U.val)}
+    (h₁ : (I₁.subschemeι.app U.val).hom c = (I₁.subschemeι.app U.val).hom d)
+    (h₂ : (I₂.subschemeι.app U.val).hom c = (I₂.subschemeι.app U.val).hom d) : c = d := by
   have hm₁ : c - d ∈ I₁.ideal U :=
     (app_subschemeι_eq_zero_iff I₁ U _).mp (by rw [map_sub, h₁, sub_self])
   have hm₂ : c - d ∈ I₂.ideal U :=
@@ -237,16 +237,17 @@ is surjective with kernel the ideal, so a compatible pair of sections is the ima
 of `𝒪_X`: lift both, subtract the `I₁`-part of their difference. No hypothesis on the ideal
 sheaves is needed for existence. -/
 theorem exists_app_eq_of_isAffineOpen (U : X.affineOpens)
-    (a : Γ(I₁.subscheme, I₁.subschemeι ⁻¹ᵁ U.1)) (b : Γ(I₂.subscheme, I₂.subschemeι ⁻¹ᵁ U.1))
-    (hab : (interRestrictLeft I₁ I₂ U.1).hom a = (interRestrictRight I₁ I₂ U.1).hom b) :
-    ∃ c : Γ(X, U.1), (I₁.subschemeι.app U.1).hom c = a ∧ (I₂.subschemeι.app U.1).hom c = b := by
+    (a : Γ(I₁.subscheme, I₁.subschemeι ⁻¹ᵁ U.val)) (b : Γ(I₂.subscheme, I₂.subschemeι ⁻¹ᵁ U.val))
+    (hab : (interRestrictLeft I₁ I₂ U.val).hom a = (interRestrictRight I₁ I₂ U.val).hom b) :
+    ∃ c : Γ(X, U.val),
+        (I₁.subschemeι.app U.val).hom c = a ∧ (I₂.subschemeι.app U.val).hom c = b := by
   obtain ⟨p, hp⟩ := I₁.subschemeι_app_surjective U a
   obtain ⟨q, hq⟩ := I₂.subschemeι_app_surjective U b
   have hpq : p - q ∈ (I₁ ⊔ I₂).ideal U := by
     rw [← app_subschemeι_eq_zero_iff, map_sub, sub_eq_zero]
-    have e₁ : ((I₁ ⊔ I₂).subschemeι.app U.1).hom p = (interRestrictLeft I₁ I₂ U.1).hom a := by
+    have e₁ : ((I₁ ⊔ I₂).subschemeι.app U.val).hom p = (interRestrictLeft I₁ I₂ U.val).hom a := by
       rw [← hp, ← app_interRestrictLeft]; rfl
-    have e₂ : ((I₁ ⊔ I₂).subschemeι.app U.1).hom q = (interRestrictRight I₁ I₂ U.1).hom b := by
+    have e₂ : ((I₁ ⊔ I₂).subschemeι.app U.val).hom q = (interRestrictRight I₁ I₂ U.val).hom b := by
       rw [← hq, ← app_interRestrictRight]; rfl
     rw [e₁, e₂, hab]
   rw [ideal_sup] at hpq
@@ -264,32 +265,32 @@ variable (I₁ I₂ : X.IdealSheafData)
 
 /-- The affine opens contained in a given open, as an index type for the sheaf conditions
 below. -/
-private abbrev AffineSub (V : X.Opens) : Type u := {U : X.affineOpens // U.1 ≤ V}
+private abbrev AffineSub (V : X.Opens) : Type u := {U : X.affineOpens // U.val ≤ V}
 
-private theorem le_iSup_affineSub (V : X.Opens) : V ≤ ⨆ i : AffineSub (X := X) V, i.1.1 := by
+private theorem le_iSup_affineSub (V : X.Opens) : V ≤ ⨆ i : AffineSub (X := X) V, i.val.val := by
   intro x hx
   obtain ⟨W, hW, hxW, hWV⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hx
   exact Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWV⟩, hxW⟩
 
 private theorem preimage_le_iSup_affineSub {Y : Scheme.{u}} (f : Y ⟶ X) (V : X.Opens) :
-    f ⁻¹ᵁ V ≤ ⨆ i : AffineSub (X := X) V, f ⁻¹ᵁ i.1.1 :=
+    f ⁻¹ᵁ V ≤ ⨆ i : AffineSub (X := X) V, f ⁻¹ᵁ i.val.val :=
   (f.preimage_iSup _) ▸ f.preimage_mono (le_iSup_affineSub V)
 
 /-- A section of `𝒪_X` whose restrictions to the affine opens inside `V` restrict on the closed
 subscheme of `I` to the restrictions of `a` restricts to `a`. -/
 private theorem app_eq_of_forall_app_affineSub (I : X.IdealSheafData) (V : X.Opens)
     (cc : Γ(X, V)) (a : Γ(I.subscheme, I.subschemeι ⁻¹ᵁ V)) (c : ∀ i : AffineSub (X := X) V,
-      Γ(X, i.1.1))
-    (hcc : ∀ i, (X.presheaf.map (homOfLE i.2).op).hom cc = c i)
-    (hc : ∀ i, (I.subschemeι.app i.1.1).hom (c i)
-      = (I.subscheme.presheaf.map (homOfLE (I.subschemeι.preimage_mono i.2)).op).hom a) :
+      Γ(X, i.val.val))
+    (hcc : ∀ i, (X.presheaf.map (homOfLE i.property).op).hom cc = c i)
+    (hc : ∀ i, (I.subschemeι.app i.val.val).hom (c i)
+      = (I.subscheme.presheaf.map (homOfLE (I.subschemeι.preimage_mono i.property)).op).hom a) :
     (I.subschemeι.app V).hom cc = a := by
   refine I.subscheme.sheaf.eq_of_locally_eq'
-    (fun i : AffineSub (X := X) V => I.subschemeι ⁻¹ᵁ i.1.1) (I.subschemeι ⁻¹ᵁ V)
-    (fun i => homOfLE (I.subschemeι.preimage_mono i.2))
+    (fun i : AffineSub (X := X) V => I.subschemeι ⁻¹ᵁ i.val.val) (I.subschemeι ⁻¹ᵁ V)
+    (fun i => homOfLE (I.subschemeι.preimage_mono i.property))
     (preimage_le_iSup_affineSub I.subschemeι V) _ _ fun i => ?_
-  exact (app_map I.subschemeι (homOfLE i.2) cc).symm.trans
-    ((congrArg (I.subschemeι.app i.1.1).hom (hcc i)).trans (hc i))
+  exact (app_map I.subschemeι (homOfLE i.property) cc).symm.trans
+    ((congrArg (I.subschemeι.app i.val.val).hom (hcc i)).trans (hc i))
 
 /-- **Uniqueness over an arbitrary open.** A section of `𝒪_X` over any open is determined by its
 restrictions to the two closed subschemes: the affine opens form a basis, the statement holds
@@ -297,12 +298,12 @@ over each of them, and the structure sheaf is separated. -/
 theorem app_ext_of_inf_eq_bot (h : I₁ ⊓ I₂ = ⊥) (V : X.Opens) {c d : Γ(X, V)}
     (h₁ : (I₁.subschemeι.app V).hom c = (I₁.subschemeι.app V).hom d)
     (h₂ : (I₂.subschemeι.app V).hom c = (I₂.subschemeι.app V).hom d) : c = d := by
-  have key : ∀ i : AffineSub (X := X) V, (X.presheaf.map (homOfLE i.2).op).hom c
-      = (X.presheaf.map (homOfLE i.2).op).hom d := fun i =>
-    app_ext_of_isAffineOpen I₁ I₂ h i.1
+  have key : ∀ i : AffineSub (X := X) V, (X.presheaf.map (homOfLE i.property).op).hom c
+      = (X.presheaf.map (homOfLE i.property).op).hom d := fun i =>
+    app_ext_of_isAffineOpen I₁ I₂ h i.val
       (by rw [app_map, app_map, h₁]) (by rw [app_map, app_map, h₂])
-  exact X.sheaf.eq_of_locally_eq' (fun i : AffineSub (X := X) V => i.1.1) V
-    (fun i => homOfLE i.2) (le_iSup_affineSub V) c d key
+  exact X.sheaf.eq_of_locally_eq' (fun i : AffineSub (X := X) V => i.val.val) V
+    (fun i => homOfLE i.property) (le_iSup_affineSub V) c d key
 
 /-- **Existence over an arbitrary open.** A pair of sections of the two closed subschemes which
 agree on the scheme-theoretic intersection is the restriction of a section of `𝒪_X`. The affine
@@ -314,25 +315,27 @@ theorem exists_app_eq_of_inf_eq_bot (h : I₁ ⊓ I₂ = ⊥) (V : X.Opens)
     ∃ c : Γ(X, V), (I₁.subschemeι.app V).hom c = a ∧ (I₂.subschemeι.app V).hom c = b := by
   classical
   have hcompat : ∀ i : AffineSub (X := X) V,
-      (interRestrictLeft I₁ I₂ i.1.1).hom
-          ((I₁.subscheme.presheaf.map (homOfLE (I₁.subschemeι.preimage_mono i.2)).op).hom a)
-        = (interRestrictRight I₁ I₂ i.1.1).hom
-          ((I₂.subscheme.presheaf.map (homOfLE (I₂.subschemeι.preimage_mono i.2)).op).hom b) :=
+      (interRestrictLeft I₁ I₂ i.val.val).hom
+          ((I₁.subscheme.presheaf.map (homOfLE (I₁.subschemeι.preimage_mono i.property)).op).hom a)
+        = (interRestrictRight I₁ I₂ i.val.val).hom
+          ((I₂.subscheme.presheaf.map
+              (homOfLE (I₂.subschemeι.preimage_mono i.property)).op).hom b) :=
     fun i => by
-      have e₁ := ConcreteCategory.congr_hom (interRestrictLeft_map I₁ I₂ i.2) a
-      have e₂ := ConcreteCategory.congr_hom (interRestrictRight_map I₁ I₂ i.2) b
+      have e₁ := ConcreteCategory.congr_hom (interRestrictLeft_map I₁ I₂ i.property) a
+      have e₂ := ConcreteCategory.congr_hom (interRestrictRight_map I₁ I₂ i.property) b
       simp only [ConcreteCategory.comp_apply] at e₁ e₂
       rw [← e₁, ← e₂, hab]
   choose c hc₁ hc₂ using fun i : AffineSub (X := X) V =>
-    exists_app_eq_of_isAffineOpen I₁ I₂ i.1 _ _ (hcompat i)
+    exists_app_eq_of_isAffineOpen I₁ I₂ i.val _ _ (hcompat i)
   have hcc : TopCat.Presheaf.IsCompatible X.presheaf
-      (fun i : AffineSub (X := X) V => i.1.1) c := by
+      (fun i : AffineSub (X := X) V => i.val.val) c := by
     intro i j
     refine app_ext_of_inf_eq_bot I₁ I₂ h _ ?_ ?_
     · rw [app_map, app_map, hc₁ i, hc₁ j]; exact map_map_eq _ _ _ _ a
     · rw [app_map, app_map, hc₂ i, hc₂ j]; exact map_map_eq _ _ _ _ b
   obtain ⟨cc, hcc1, -⟩ := X.sheaf.existsUnique_gluing'
-    (fun i : AffineSub (X := X) V => i.1.1) V (fun i => homOfLE i.2) (le_iSup_affineSub V) c hcc
+    (fun i : AffineSub (X := X) V => i.val.val) V (fun i => homOfLE i.property)
+        (le_iSup_affineSub V) c hcc
   refine ⟨cc, ?_, ?_⟩
   · exact app_eq_of_forall_app_affineSub I₁ V cc a c hcc1 hc₁
   · exact app_eq_of_forall_app_affineSub I₂ V cc b c hcc1 hc₂

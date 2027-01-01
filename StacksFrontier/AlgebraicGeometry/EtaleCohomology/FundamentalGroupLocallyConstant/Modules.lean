@@ -31,25 +31,25 @@ universe u r
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type r) [Ring Λ] [Finite Λ]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type r) [Ring Λ] [Finite Λ]
 
 /-- Presheaves of `Λ`-modules with values in universe `u + 1` on a slice of the small étale site
 admit sheafification. -/
-public instance hasWeakSheafify_smallEtaleOver_moduleCat (V : SmallEtale B X.1 X.2) :
-    HasWeakSheafify ((SmallEtale.topology B X.1 X.2).over V) (ModuleCat.{u + 1} Λ) :=
+public instance hasWeakSheafify_smallEtaleOver_moduleCat (V : SmallEtale B X.obj X.property) :
+    HasWeakSheafify ((SmallEtale.topology B X.obj X.property).over V) (ModuleCat.{u + 1} Λ) :=
   letI := hasSheafify_over_moduleCat.{u + 1, u, r, u + 1}
-    (SmallEtale.topology B X.1 X.2) Λ V
+    (SmallEtale.topology B X.obj X.property) Λ V
   inferInstance
 
-omit [ConnectedSpace X.1] in
+omit [ConnectedSpace X.obj] in
 /-- Over a finite ring, a sheaf of `Λ`-modules is locally constant of finite type iff it is
 locally constant with finite values. -/
 public theorem isFiniteTypeLocallyConstant_eq_isFiniteLocallyConstant :
-    (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-        IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.2) F) =
-      (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-        IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F) := by
+    (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+        IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property) F) =
+      (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+        IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F) := by
   funext F
   refine propext ⟨fun h ↦ ⟨fun U ↦ ?_⟩, fun h U ↦ ?_⟩
   · obtain ⟨I, V, f, hcov, htriv⟩ := h U
@@ -66,11 +66,11 @@ values is equivalent to that of finite type locally constant sheaves of `Λ`-mod
 same objects. -/
 public def finiteTypeLocallyConstantModuleSheafBridge :
     ObjectProperty.FullSubcategory
-        (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F) ≌
+        (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+          IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F) ≌
       ObjectProperty.FullSubcategory
-        (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.2) F) :=
+        (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property) F) :=
   CategoryTheory.Equivalence.congrFullSubcategory (CategoryTheory.Equivalence.refl)
     (isFiniteTypeLocallyConstant_eq_isFiniteLocallyConstant B X Λ)
 
@@ -81,16 +81,16 @@ endowed with a commuting continuous action of `π₁(X, x)`. -/
   the finite π₁(X, x)-modules with commuting Λ-module structure"]
 public def finiteTypeLocallyConstantModuleSheafEquivalence :
     ObjectProperty.FullSubcategory
-        (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.2) F) ≌
-      FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x) :=
+        (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+          IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property) F) ≌
+      FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x) :=
   (finiteTypeLocallyConstantModuleSheafBridge B X Λ).symm.trans
     ((finiteLocallyConstantModuleSheafScalarActionEquivalence
-          (SmallEtale.topology B X.1 X.2) Λ).trans
+          (SmallEtale.topology B X.obj X.property) Λ).trans
       ((scalarActionCongrRight Λ
             (finiteLocallyConstantAbelianSheafEquivalence B X x)).trans
         (finiteTypeContinuousModuleScalarActionEquivalence Λ
-          (EtaleFundamentalGroup X.1 x)).symm))
+          (EtaleFundamentalGroup X.obj x)).symm))
 
 end AlgebraicGeometry
 

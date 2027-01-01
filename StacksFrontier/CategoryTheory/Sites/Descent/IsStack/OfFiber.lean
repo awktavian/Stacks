@@ -57,27 +57,27 @@ noncomputable def ofFiber (x : p.Fiber U) (R : Sieve U) : SieveDescentDatum p R 
   iso {V W Z} {f} _ {g} _ ε ε' heq := pullbackFiberComparison x ε ε' heq
   cocycle {V W X Z} {f} hf {g} hg {h} hh ε₁ ε₂ ε₃ h₁₂ h₂₃ h₁₃ := by
     have hc : p.IsCartesian (ε₁ ≫ f)
-        (IsPreFibered.pullbackMap (pullbackFiber p x h).2 ε₃ ≫
-          IsPreFibered.pullbackMap x.2 h) := by
-      have : p.IsCartesian ε₃ (IsPreFibered.pullbackMap (pullbackFiber p x h).2 ε₃) :=
+        (IsPreFibered.pullbackMap (pullbackFiber p x h).property ε₃ ≫
+          IsPreFibered.pullbackMap x.property h) := by
+      have : p.IsCartesian ε₃ (IsPreFibered.pullbackMap (pullbackFiber p x h).property ε₃) :=
         IsPreFibered.pullbackMap.IsCartesian _ _
-      have : p.IsCartesian h (IsPreFibered.pullbackMap x.2 h) :=
+      have : p.IsCartesian h (IsPreFibered.pullbackMap x.property h) :=
         IsPreFibered.pullbackMap.IsCartesian _ _
       rw [h₁₃]; infer_instance
     refine fiber_hom_ext_of_cartesian (ε₁ ≫ f) _ hc _ _ ?_
     simp [Functor.map_comp, Category.assoc, pullbackFiberComparison_hom_fac]
   iso_pullback {V W Z Z'} {f} hf {g} hg ε ε' heq γ := by
     have hc : p.IsCartesian ((γ ≫ ε) ≫ f)
-        (IsPreFibered.pullbackMap (pullbackFiber p x g).2 (γ ≫ ε') ≫
-          IsPreFibered.pullbackMap x.2 g) := by
+        (IsPreFibered.pullbackMap (pullbackFiber p x g).property (γ ≫ ε') ≫
+          IsPreFibered.pullbackMap x.property g) := by
       have : p.IsCartesian (γ ≫ ε')
-          (IsPreFibered.pullbackMap (pullbackFiber p x g).2 (γ ≫ ε')) :=
+          (IsPreFibered.pullbackMap (pullbackFiber p x g).property (γ ≫ ε')) :=
         IsPreFibered.pullbackMap.IsCartesian _ _
-      have : p.IsCartesian g (IsPreFibered.pullbackMap x.2 g) :=
+      have : p.IsCartesian g (IsPreFibered.pullbackMap x.property g) :=
         IsPreFibered.pullbackMap.IsCartesian _ _
       have h0 : p.IsCartesian ((γ ≫ ε') ≫ g)
-          (IsPreFibered.pullbackMap (pullbackFiber p x g).2 (γ ≫ ε') ≫
-            IsPreFibered.pullbackMap x.2 g) := inferInstance
+          (IsPreFibered.pullbackMap (pullbackFiber p x g).property (γ ≫ ε') ≫
+            IsPreFibered.pullbackMap x.property g) := inferInstance
       rwa [Category.assoc, ← heq, ← Category.assoc] at h0
     refine fiber_hom_ext_of_cartesian ((γ ≫ ε) ≫ f) _ hc _ _ ?_
     simp [Functor.map_comp, Category.assoc, pullbackFiberIso_hom,
@@ -106,9 +106,10 @@ lemma eq_id_of_cocycle_twist {T : 𝒮} (x : p.Fiber T) (α : x ≅ x)
 /-- The descent datum of an object is effective: the chosen cartesian lifts descend it to the
 object it came from. -/
 lemma ofFiber_isEffective (x : p.Fiber U) (R : Sieve U) : (ofFiber x R).IsEffective := by
-  refine ⟨x, fun {V} f _ => IsPreFibered.pullbackMap x.2 f, fun {V} f _ => ?_, fun {V W Z} {f} hf
+  refine ⟨x, fun {V} f _ => IsPreFibered.pullbackMap x.property f, fun {V} f _ => ?_,
+      fun {V W Z} {f} hf
     {g} hg ε ε' heq => ?_⟩
-  · exact IsPreFibered.pullbackMap.IsCartesian x.2 f
+  · exact IsPreFibered.pullbackMap.IsCartesian x.property f
   · exact fiberIsoOfCartesian_hom_fac _ _ _ _ _
 
 end SieveDescentDatum

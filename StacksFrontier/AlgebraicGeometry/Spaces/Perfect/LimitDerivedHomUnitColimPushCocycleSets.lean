@@ -77,7 +77,7 @@ theorem spacesEtaleModelChartModules_comp_moduleSheafFunctor (Z : AlgebraicSpace
       Sheaf.moduleSheafFunctor (Stacks.SheafOfModules.Tensor.ringSheaf
           (spacesEtaleModelStructureSheaf B S hS Z)) ⋙
         (spacesEtaleModelChart B S hS Z).sheafPushforwardContinuous (Type u)
-          (SmallEtale.topology B S hS Z.1) (smallModelTopology B S hS Z) :=
+          (SmallEtale.topology B S hS Z.obj) (smallModelTopology B S hS Z) :=
   rfl
 
 variable {X Y : AlgebraicSpaces B S hS}

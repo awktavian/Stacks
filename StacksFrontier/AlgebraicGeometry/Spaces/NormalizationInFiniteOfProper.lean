@@ -76,8 +76,8 @@ namespace AlgebraicGeometry.Space
 section Chart
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) (hAfin : A.IsFinite) (V : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) (hAfin : A.IsFinite) (V : SmallEtale B S hS X.obj)
 
 include hAfin
 
@@ -96,7 +96,7 @@ theorem isFinite_chartRelativeSpecToChart :
   exact MorphismProperty.RespectsIso.precomp
     (RingHom.toMorphismProperty RingHom.Finite)
     ((Scheme.restrictFunctorΓ (X := chartScheme V)).inv.app (op O)) _
-    (hAfin (openChart B S hS X.1 V O) hO)
+    (hAfin (openChart B S hS X.obj V O) hO)
 
 /-- **The relative spectrum over a chart, read in the site, is a finite morphism of algebraic
 spaces.** -/
@@ -116,11 +116,11 @@ end Chart
 section Quotient
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
     (hA : A.IsQuasicoherent) (hAfin : A.IsFinite)
-    {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -139,12 +139,12 @@ theorem isFinite_chartRelativeSpecQuotientHom :
       (chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').hom := by
   have hsqr := isPullback_chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hsurj
     hV' hV₂ hV''
-  have : IsIso (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) := inferInstance
+  have : IsIso (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) := inferInstance
   have hiso : IsPullback hsqr.isoPullback.inv
       (pullback.snd (chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').hom
         V₂.obj.hom)
       (yoneda.map (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂))
-      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) :=
+      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) :=
     IsPullback.of_horiz_isIso ⟨hsqr.isoPullback_inv_snd.trans (Category.comp_id _).symm⟩
   exact isFinite_of_surjectiveEtaleChart B S hS
     (chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'').property X.property _
@@ -167,11 +167,11 @@ which is proper over the Noetherian affine scheme `V`, so that its global functi
 Noetherian `Γ(V, 𝒪_V)`-module (`AlgebraicGeometry.Space.isNoetherian_globalFunctions_of_isProper`,
 the degree-zero case of Stacks 08AR for the structure sheaf). -/
 theorem finite_pushforwardAlgebra_algebraMap_of_isProper (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T))
-    (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
+    (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     RingHom.Finite ((pushforwardAlgebra B S hS (Over.mk f)).algebraMap (op V)) := by
-  let T : BigFppfOver B S hS := (SmallEtale.toOver B S hS Y.1).obj V
+  let T : BigFppfOver B S hS := (SmallEtale.toOver B S hS Y.obj).obj V
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj T) := hV
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) :=
     isLocallyNoetherian_chartScheme B S hS Y hY V
@@ -182,7 +182,7 @@ theorem finite_pushforwardAlgebra_algebraMap_of_isProper (hf : IsProper B S hS f
   have hg : IsProper B S hS g.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback
       ((spacesBaseChange B S hS f).isPullback ((comparisonFunctor B S hS Y).obj V)).flip hf
-  let R₀ := (structureSheaf B S hS Y.1 Y.2).obj.obj (op V)
+  let R₀ := (structureSheaf B S hS Y.obj Y.property).obj.obj (op V)
   let : Module R₀ (globalFunctions B S hS W.obj) := globalFunctionsModuleOfHom B S hS W T g
   have : _root_.IsNoetherian R₀ (globalFunctions B S hS W.obj) :=
     isNoetherian_globalFunctions_of_isProper B S hS g hg
@@ -212,33 +212,33 @@ theorem finite_pushforwardAlgebra_algebraMap_of_isProper (hf : IsProper B S hS f
 and `Y` locally Noetherian: its sections over an affine étale chart are a submodule of those of
 `f_* 𝒪_X`, which are finite over the Noetherian ring of the chart. -/
 theorem isFinite_integralClosureSheaf_pushforwardAlgebra_of_isProper (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
     (AlgebraSheaf.integralClosureSheaf (pushforwardAlgebra B S hS (Over.mk f))).IsFinite := by
   intro V hV
-  have : IsLocallyNoetherian (unop ((SmallEtale.toOver B S hS Y.1 ⋙
+  have : IsLocallyNoetherian (unop ((SmallEtale.toOver B S hS Y.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op V))) :=
     isLocallyNoetherian_chartScheme B S hS Y hY V
-  have : IsAffine (unop ((SmallEtale.toOver B S hS Y.1 ⋙
+  have : IsAffine (unop ((SmallEtale.toOver B S hS Y.obj ⋙
       BigFppfOver.toScheme B S hS).op.obj (op V))) := hV
-  have : IsNoetherianRing ((structureSheaf B S hS Y.1 Y.2).obj.obj (op V)) :=
+  have : IsNoetherianRing ((structureSheaf B S hS Y.obj Y.property).obj.obj (op V)) :=
     IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top _⟩
   let A := pushforwardAlgebra B S hS (Over.mk f)
   let := (A.algebraMap (op V)).toAlgebra
   let := ((AlgebraSheaf.integralClosureSheaf A).algebraMap (op V)).toAlgebra
-  have : Module.Finite ((structureSheaf B S hS Y.1 Y.2).obj.obj (op V))
+  have : Module.Finite ((structureSheaf B S hS Y.obj Y.property).obj.obj (op V))
       (A.right.obj.obj (op V)) :=
     finite_pushforwardAlgebra_algebraMap_of_isProper B S hS f hf hY V hV
-  have : _root_.IsNoetherian ((structureSheaf B S hS Y.1 Y.2).obj.obj (op V))
+  have : _root_.IsNoetherian ((structureSheaf B S hS Y.obj Y.property).obj.obj (op V))
       (A.right.obj.obj (op V)) := isNoetherian_of_isNoetherianRing_of_finite _ _
   let L : (AlgebraSheaf.integralClosureSheaf A).right.obj.obj (op V) →ₗ[
-      (structureSheaf B S hS Y.1 Y.2).obj.obj (op V)] A.right.obj.obj (op V) :=
+      (structureSheaf B S hS Y.obj Y.property).obj.obj (op V)] A.right.obj.obj (op V) :=
     { toFun := ((AlgebraSheaf.integralClosureInclusion A).right.hom.app (op V)).hom
       map_add' := map_add _
       map_smul' := fun _ _ => rfl }
-  have : _root_.IsNoetherian ((structureSheaf B S hS Y.1 Y.2).obj.obj (op V))
+  have : _root_.IsNoetherian ((structureSheaf B S hS Y.obj Y.property).obj.obj (op V))
       ((AlgebraSheaf.integralClosureSheaf A).right.obj.obj (op V)) :=
     isNoetherian_of_injective L (AlgebraSheaf.integralClosureInclusion_app_injective A (op V))
-  exact (inferInstance : Module.Finite ((structureSheaf B S hS Y.1 Y.2).obj.obj (op V))
+  exact (inferInstance : Module.Finite ((structureSheaf B S hS Y.obj Y.property).obj.obj (op V))
     ((AlgebraSheaf.integralClosureSheaf A).right.obj.obj (op V)))
 
 /-- **Stacks 0A1B, clause (2): `π : Y' ⟶ Y` is finite.**  For a proper morphism `f : X ⟶ Y` of
@@ -249,7 +249,7 @@ algebraic spaces with `Y` locally Noetherian, the normalization `ν : Y' ⟶ Y` 
 from the normalization of Y in X (Stacks 0822), through which f factors as X -> Y' -> Y, is \
 finite"]
 theorem isFinite_normalizationInQcqsHom_of_isProper (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T)) :
     IsFinite B S hS (normalizationInQcqsHom B S hS f hf.2.1.2
       (isQuasiSeparated_of_isSeparated B S hS hf.1)).hom :=
   isFinite_chartRelativeSpecQuotientHom B S hS Y _ _

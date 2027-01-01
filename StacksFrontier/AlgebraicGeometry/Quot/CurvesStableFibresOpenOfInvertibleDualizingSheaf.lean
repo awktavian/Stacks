@@ -27,22 +27,21 @@ Unregistered step of Stacks 0E74 within prestable families.
 * [Stacks Project, Tag 0E6R](https://stacks.math.columbia.edu/tag/0E6R)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry
 
 -- The same choice of models as
 -- `AlgebraicGeometry.isOpenCurvesLocusWithin_hasStableFibres_of_affineDualizingComplex`.
 open scoped Stacks.StandardDerivedModel
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -55,11 +54,11 @@ other input, `a(𝒪_S) ∈ D^{≤ -1}`, is `AlgebraicGeometry.CurveFamily.isLE_
 theorem isOpenCurvesLocusWithin_hasStableFibres_of_isInvertible_affineDualizingSheaf
     (hinv : ∀ (G : CurveFamily B hZ) (hA : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj
         G.base)), Space.IsAtWorstNodalOfRelativeDimensionOne B integerBase hZ G.toBase.hom →
-      Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.1)
+      Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ G.total.obj)
         ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (Space.smallEtaleRingedSite B integerBase hZ G.total.1 G.total.2).O)).property
+          (Space.smallEtaleRingedSite B integerBase hZ G.total.obj G.total.property).O)).property
         ((DerivedCategory.homologyFunctor
-          (Space.Modules.{u, u} B integerBase hZ G.total.1 G.total.2) (-1)).obj
+          (Space.Modules.{u, u} B integerBase hZ G.total.obj G.total.property) (-1)).obj
             (G.affineDualizingComplex hA).obj)) :
     IsOpenCurvesLocusWithin B hZ (IsPrestableCurveFamily B hZ)
       (CurveFamily.HasStableFibres B hZ) :=

@@ -130,16 +130,16 @@ arrow `φ : x ⟶ y` of `𝒳` lying over `a : U ⟶ V`, the underlying presheaf
 `V_ét`, pulled back along the map `a_{small}^♯` of **Stacks 06WC**, and sheafified on `U_ét`. At
 `m = u` it is `AlgebraicGeometry.Stack.sheafifiedPullbackComparison`. -/
 noncomputable def sheafifiedPullbackComparisonUnivLE :
-    SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj y).left.1
+    SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj y).left.obj
         (contains_base B E h S hS p y)) ⥤
-      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules.{m} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x)) :=
   SheafOfModules.forget _ ⋙
     PresheafOfModules.pullback.{m}
       (F := smallEtaleBaseChange E (smallEtaleBaseMorphism B E h S hS p φ))
       (smallEtaleStructureComparison B E h S hS p hp φ τ hτ) ⋙
       PresheafOfModules.sheafification
-        (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.1
+        (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.obj
           (contains_base B E h S hS p x)).obj) (𝟙 _)
 
 omit [UnivLE.{u, m}] in
@@ -156,12 +156,12 @@ of modules and sheafification, read at the map `a_{small}^♯` of **Stacks 06WC*
 the structure map of `ε_a` itself. This is
 `AlgebraicGeometry.Stack.pullbackConstructionComparisonIso` at section universe `m`. -/
 noncomputable def pullbackConstructionComparisonIsoUnivLE :
-    SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj y).left.1
+    SheafOfModules.forget (SmallEtale.structureSheaf E (p.obj y).left.obj
           (contains_base B E h S hS p y)) ⋙
         PresheafOfModules.pullback.{m} (SmallEtale.smallEtaleStructureMapRing E
           (smallEtaleBaseMorphism B E h S hS p φ)).hom ⋙
         PresheafOfModules.sheafification
-          (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.1
+          (R₀ := (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj) (𝟙 _) ≅
       sheafifiedPullbackComparisonUnivLE B E h S hS p hp τ hτ φ :=
   Functor.isoWhiskerLeft _ (Functor.isoWhiskerRight

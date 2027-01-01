@@ -83,7 +83,8 @@ theorem compIso_hom_app_comp_pullbackTransport_comp_idIso_app_hom_eq_canHom
 isomorphism `ζ : v^*M ≅ Z`, followed by the unit law `(𝟙)^*Z ≅ Z` and `Fc = 𝟙`, is the comparison
 `(𝟙)^*v^*M ≅ (𝟙 ≫ v)^*M` of Stacks 03LU, the transport along `𝟙 ≫ v = v`, and `ζ`. -/
 theorem modulePullback_map_comp_idIso_app_hom_comp_id {T Y : AlgebraicSpaces B S hS}
-    (v : T ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) {Z : Modules.{u, u} B S hS T.1 T.2}
+    (v : T ⟶
+        Y) (M : Modules.{u, u} B S hS Y.obj Y.property) {Z : Modules.{u, u} B S hS T.obj T.property}
     (ζ : (modulePullback B S hS v).obj M ≅ Z) :
     (modulePullback B S hS (𝟙 T)).map ζ.hom ≫ ((modulePullbackIdIso B S hS T).app Z).hom ≫
         𝟙 Z =
@@ -100,7 +101,8 @@ theorem modulePullback_map_comp_idIso_app_hom_comp_id {T Y : AlgebraicSpaces B S
 /-- `AlgebraicGeometry.Space.modulePullback_map_comp_idIso_app_hom_comp_id` with the transport
 along `𝟙 ≫ v = v` written as `eqToHom`, the spelling of the hypothesis `hτv`. -/
 theorem modulePullback_map_comp_idIso_app_hom_comp_id_eqToHom {T Y : AlgebraicSpaces B S hS}
-    (v : T ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) {Z : Modules.{u, u} B S hS T.1 T.2}
+    (v : T ⟶
+        Y) (M : Modules.{u, u} B S hS Y.obj Y.property) {Z : Modules.{u, u} B S hS T.obj T.property}
     (ζ : (modulePullback B S hS v).obj M ≅ Z) :
     (modulePullback B S hS (𝟙 T)).map ζ.hom ≫ ((modulePullbackIdIso B S hS T).app Z).hom ≫
         𝟙 Z =

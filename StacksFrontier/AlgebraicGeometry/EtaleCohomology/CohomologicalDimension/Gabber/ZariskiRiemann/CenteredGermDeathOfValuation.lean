@@ -371,17 +371,17 @@ theorem centeredGermDeath_of_valuationGermDeath {n : ℕ} (hVGD : ValuationGermD
       etaleLiftHom ℓ (default : Spec (.of Ω)) = w}
     have : Finite L := (hfin U Ω (v ≫ M.center V hV) w).to_subtype
     have hgerm : ∀ ℓ : L, ∃ (M₂ : ProperModel B) (φ : ProperModel.Refinement M₂ M),
-        φ.DeadAt F q U g (v ≫ M₂.center V hV) (hcen φ) ℓ.1 :=
+        φ.DeadAt F q U g (v ≫ M₂.center V hV) (hcen φ) ℓ.val :=
       fun ℓ ↦ hVGD B hn F hF M q V hV hloc (hrank V hV hloc hc) Ω v hv
-        ((Scheme.pointSmallEtale (v ≫ M.center V hV)).toPresheafFiber U ℓ.1
+        ((Scheme.pointSmallEtale (v ≫ M.center V hV)).toPresheafFiber U ℓ.val
           (((etaleAbelianDirectImage.{u, 0} M.j).rightDerived q).obj F).obj g)
     choose M₂ φ₂ hφ₂ using hgerm
     obtain ⟨M₁, φ, hρ⟩ := ProperModel.exists_refinement_factoring_all (hcof B) M M₂ φ₂
-    have hdead : ∀ ℓ : L, φ.DeadAt F q U g (v ≫ M₁.center V hV) (hcen φ) ℓ.1 := by
+    have hdead : ∀ ℓ : L, φ.DeadAt F q U g (v ≫ M₁.center V hV) (hcen φ) ℓ.val := by
       intro ℓ
       obtain ⟨ρ, hρℓ⟩ := hρ ℓ
       exact (hstab B M₁ (M₂ ℓ) M ρ (φ₂ ℓ) F q U g Ω _ _ (hcen ρ) _ (hcen _)
-        (hcen (ρ.comp _)) ℓ.1 (hφ₂ ℓ)).of_eq hρℓ
+        (hcen (ρ.comp _)) ℓ.val (hφ₂ ℓ)).of_eq hρℓ
     have hcd : ∀ u' : ↥(pullback U.hom φ.π), pullback.fst U.hom φ.π u' = w →
         pullback.snd U.hom φ.π u' = M₁.centerPoint V hV → u' ∈ φ.deadSet F q U g := by
       intro u' hu1 hu2
@@ -418,11 +418,12 @@ theorem centeredGermDeath_of_valuationGermDeath {n : ℕ} (hVGD : ValuationGermD
   let I := {V : ValuationSubring (FractionRing B) //
     ∃ hV : ∀ b : B, algebraMap B (FractionRing B) b ∈ V,
       IsLocalHom (valuationSubringBaseMap V hV) ∧ M.centerPoint V hV = U.hom w}
-  choose M₁ φ₁ S hSV hS using fun i : I ↦ step1 i.1 i.2.fst i.2.snd.1 i.2.snd.2
+  choose M₁ φ₁ S hSV hS using fun i : I ↦
+    step1 i.val i.property.fst i.property.snd.1 i.property.snd.2
   obtain ⟨J, hJ⟩ := hcpt B M (U.hom w) S fun V hV hloc hc ↦ ⟨⟨V, hV, hloc, hc⟩, hSV _⟩
   -- Step 3: one common refinement.
   obtain ⟨M'', ψ, hρ⟩ := ProperModel.exists_refinement_factoring_all (hcof B) M
-    (fun i : J ↦ M₁ i.1) (fun i ↦ φ₁ i.1)
+    (fun i : J ↦ M₁ i.val) (fun i ↦ φ₁ i.val)
   -- Step 4: every point of `U ×_Y Y''` over `w` is dead.
   have hall : ∀ u'' : ↥(pullback U.hom ψ.π), pullback.fst U.hom ψ.π u'' = w →
       u'' ∈ ψ.deadSet F q U g := by

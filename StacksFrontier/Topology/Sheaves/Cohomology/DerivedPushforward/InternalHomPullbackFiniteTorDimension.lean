@@ -34,6 +34,10 @@ pseudo-coherent object into a locally bounded below one.
   locally bounded below.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace
@@ -209,8 +213,7 @@ theorem hasDerivedPullbackAmplitude_of_hasTorAmplitudeGE {d : ℤ}
 
 section Clause3
 
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 /-- **Pullback of a derived internal hom along a morphism of finite tor dimension.** Let
 `h : X ⟶ Y` be a morphism of ringed spaces such that `𝒪_X` has finite tor dimension over

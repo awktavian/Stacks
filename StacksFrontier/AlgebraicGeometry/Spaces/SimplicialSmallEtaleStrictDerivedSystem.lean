@@ -23,6 +23,15 @@ transitions of the systems of `Lb^*K` and `Lb^*E` is, through the component isom
 * [Stacks Project, Tag 07TF](https://stacks.math.columbia.edu/tag/07TF)
 -/
 
+open AlgebraicGeometry.Space.SimplicialSpacesEtaleSite in
+attribute [local instance]
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictAugmentationRingedToposHom
+  hasLeftDerivedFunctor_pullbackOnHomotopy_strictComponentRingedToposHom
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+attribute [local instance]
+  CategoryTheory.SimplicialSiteSituation.hasLeftDerivedFunctor_transitionPullbackOnHomotopy
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Limits AlgebraicGeometry.RingedToposHom

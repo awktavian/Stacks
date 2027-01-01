@@ -73,7 +73,7 @@ The source and target ringed topoi share their section universe, as they must:
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom ClosedRingedImmersion)
+open AlgebraicGeometry (RingedSite RingedToposHom ClosedRingedImmersion)
 
 universe v u v' u' w
 
@@ -114,7 +114,7 @@ theorem epi_unit_of_essImage_mono_stable {A : Type*} [Category A] [Abelian A] {B
 
 section Thickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

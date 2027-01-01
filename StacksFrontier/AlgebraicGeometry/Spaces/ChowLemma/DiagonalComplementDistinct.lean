@@ -219,7 +219,7 @@ theorem isEmpty_points_diagonalComplement_of_forall_le (W : BigFppfOver B S hS)
         (∀ k, yoneda.map (w k) ≫ c = ξ) → Function.Injective w → n ≤ d)
     (n : ℕ) (hn : d < n) :
     IsEmpty (points B S hS (underlying B S hS X
-      (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep)).1) := by
+      (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep)).obj) := by
   refine ⟨fun x ↦ ?_⟩
   -- a field-valued representative of the point
   obtain ⟨z, -⟩ := Quot.exists_rep x
@@ -266,7 +266,7 @@ theorem exists_forall_isEmpty_points_diagonalComplement (W : BigFppfOver B S hS)
     (hbound : HasUniversallyBoundedFibers B S hS W c) :
     ∃ d : ℕ, ∀ n : ℕ, d < n →
       IsEmpty (points B S hS (underlying B S hS X
-        (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep)).1) := by
+        (diagonalComplement B S hS X (chartObj B S hS X W c hc) n hsep)).obj) := by
   obtain ⟨d, hd⟩ := exists_forall_le_of_hasUniversallyBoundedFibers B S hS W c hbound
   exact ⟨d, isEmpty_points_diagonalComplement_of_forall_le B S hS X W c hc hsep d hd⟩
 

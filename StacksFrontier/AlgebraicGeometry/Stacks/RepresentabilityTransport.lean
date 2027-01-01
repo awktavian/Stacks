@@ -133,7 +133,7 @@ the site of `U`. Neither source has to be fibred in groupoids. -/
 theorem isRepresentableByAlgebraicSpaces_of_forall_equivalenceOver_fst
     {f : 𝒳 ⥤ᵇ 𝒴} {f' : 𝒳' ⥤ᵇ 𝒴}
     (e : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj), y ⋙ 𝒴.p = Over.map U.hom →
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj), y ⋙ 𝒴.p = Over.map U.hom →
       StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳'.p 𝒴.p y f'.toFunctor)
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y f.toFunctor))
@@ -153,7 +153,7 @@ is a proposition, so it can be stripped here. -/
 theorem isRepresentableByAlgebraicSpaces_of_forall_nonempty_equivalenceOver_fst
     {f : 𝒳 ⥤ᵇ 𝒴} {f' : 𝒳' ⥤ᵇ 𝒴}
     (e : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj), y ⋙ 𝒴.p = Over.map U.hom →
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj), y ⋙ 𝒴.p = Over.map U.hom →
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳'.p 𝒴.p y f'.toFunctor)
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y f.toFunctor)))
@@ -168,7 +168,7 @@ family of equivalences of the first projections, read in both directions. -/
 theorem isRepresentableByAlgebraicSpaces_iff_of_forall_equivalenceOver_fst
     {f : 𝒳 ⥤ᵇ 𝒴} {f' : 𝒳' ⥤ᵇ 𝒴}
     (e : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.obj), y ⋙ 𝒴.p = Over.map U.hom →
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.obj), y ⋙ 𝒴.p = Over.map U.hom →
       StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳'.p 𝒴.p y f'.toFunctor)
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.p 𝒴.p y f.toFunctor)) :

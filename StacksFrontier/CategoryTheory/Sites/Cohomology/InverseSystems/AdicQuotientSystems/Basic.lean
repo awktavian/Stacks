@@ -143,8 +143,10 @@ theorem IsAdicQuotientSystem.exists_desc_succ (hF : IsAdicQuotientSystem O I F) 
     {G : SheafOfModules.{max u v r w} O} (f : F.obj (op (n + 1)) ⟶ G)
     (hf : idealSmulι O (I ^ (n + 1)) (F.obj (op (n + 1))) ≫ f = 0) :
     ∃ g : F.obj (op n) ⟶ G, towerMap F (Nat.le_succ n) ≫ g = f := by
-  refine ⟨(CokernelCofork.IsColimit.desc' (hF.shortExact_succ n).gIsCokernel f hf).1, ?_⟩
-  exact (CokernelCofork.IsColimit.desc' (hF.shortExact_succ n).gIsCokernel f hf).2
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
+  refine ⟨(CokernelCofork.IsColimit.desc' (hF.shortExact_succ n).gIsCokernel f hf).val, ?_⟩
+  exact (CokernelCofork.IsColimit.desc' (hF.shortExact_succ n).gIsCokernel f hf).property
 
 /-- For `m ≥ n + 1`, a map out of `Fₘ` that kills `I^(n+1)Fₘ` factors through the transition map
 `Fₘ ⟶ Fₙ`. -/
@@ -176,6 +178,8 @@ theorem IsAdicQuotientSystem.shortExact (hF : IsAdicQuotientSystem O I F) {n m :
     (h : n + 1 ≤ m) :
     (ShortComplex.mk (idealSmulι O (I ^ (n + 1)) (F.obj (op m)))
       (towerMap F (Nat.le_of_succ_le h)) (hF.idealSmulι_comp_towerMap h)).ShortExact := by
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
   have hepi : Epi (towerMap F (Nat.le_of_succ_le h)) := hF.epi_towerMap _
   refine ⟨ShortComplex.exact_of_g_is_cokernel _ ?_⟩
   refine CokernelCofork.IsColimit.ofπ _ _
@@ -245,19 +249,21 @@ theorem IsAdicQuotientSystem.exists_mul_lift (hF : IsAdicQuotientSystem O I F) (
 /-- Multiplication by `a ∈ Iᵐ`, lifted through the quotients to a map `Fₙ ⟶ Fₙ₊ₘ`. -/
 def mulLift (hF : IsAdicQuotientSystem O I F) (m n : ℕ) (a : ↥(I ^ m)) :
     F.obj (op n) ⟶ F.obj (op (n + m)) :=
-  (hF.exists_mul_lift m n a.2).choose
+  (hF.exists_mul_lift m n a.property).choose
 
 /-- `mulLift` lifts multiplication by `a`: the transition map `Fₙ₊ₘ ⟶ Fₙ` followed by
 `mulLift hF m n a` is multiplication by `a` on `Fₙ₊ₘ`. -/
 @[reassoc]
 theorem towerMap_comp_mulLift (hF : IsAdicQuotientSystem O I F) (m n : ℕ) (a : ↥(I ^ m)) :
     towerMap F (Nat.le_add_right n m) ≫ mulLift hF m n a =
-      globalSmul O a.1 (F.obj (op (n + m))) :=
-  (hF.exists_mul_lift m n a.2).choose_spec
+      globalSmul O a.val (F.obj (op (n + m))) :=
+  (hF.exists_mul_lift m n a.property).choose_spec
 
 /-- The canonical degree-raising action of `a ∈ Iᵐ` on the subsheaves `IⁿFₙ`. -/
 def act (hF : IsAdicQuotientSystem O I F) (m n : ℕ) (a : ↥(I ^ m)) :
     gradedPiece O I F n ⟶ gradedPiece O I F (n + m) :=
+  haveI := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v r w} J
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v r w} J
   idealSmulLift O (I ^ (n + m)) (F.obj (op (n + m)))
     (idealSmulι O (I ^ n) (F.obj (op n)) ≫ mulLift hF m n a)
     (comp_cokernelπ_eq_zero O (I ^ n) (F.obj (op n)) (I ^ (n + m)) (mulLift hF m n a) (by
@@ -276,13 +282,13 @@ def act (hF : IsAdicQuotientSystem O I F) (m n : ℕ) (a : ↥(I ^ m)) :
                 cokernel.π (idealSmulHom O (I ^ (n + m)) (F.obj (op (n + m)))) := by
               rw [comp_globalSmul]
               simp only [Category.assoc]
-        _ = globalSmul O (b * a.1) (F.obj (op (n + m))) ≫
+        _ = globalSmul O (b * a.val) (F.obj (op (n + m))) ≫
               cokernel.π (idealSmulHom O (I ^ (n + m)) (F.obj (op (n + m)))) := by
               rw [towerMap_comp_mulLift, globalSmul_mul]
               simp only [Category.assoc]
         _ = 0 := globalSmul_comp_cokernelπ O (I ^ (n + m)) (F.obj (op (n + m))) (by
               rw [pow_add]
-              exact Ideal.mul_mem_mul hb a.2)))
+              exact Ideal.mul_mem_mul hb a.property)))
 
 /-- `act` is the restriction of `mulLift` to the ideal-power subsheaves: it commutes with the
 inclusions `IⁿFₙ ⟶ Fₙ` and `I^(n+m)Fₙ₊ₘ ⟶ Fₙ₊ₘ`. -/

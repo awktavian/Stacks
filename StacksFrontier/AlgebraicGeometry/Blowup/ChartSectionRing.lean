@@ -109,11 +109,11 @@ variable {S : Scheme.{u}} (ℐ : S.IdealSheafData)
 
 /-- The affine open of the blowup underlying the chart attached to `a ∈ ℐ(U)` lies over `U`: the
 chart factors over the base through the affine identification of `U`. -/
-theorem blowUpAffineChart_image_le_preimage (U : S.affineOpens) {a : Γ(S, U.1)}
+theorem blowUpAffineChart_image_le_preimage (U : S.affineOpens) {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) :
-    (blowUpAffineChart ℐ U ha ''ᵁ ⊤ : (blowUp ℐ).Opens) ≤ blowUpToBase ℐ ⁻¹ᵁ U.1 := by
+    (blowUpAffineChart ℐ U ha ''ᵁ ⊤ : (blowUp ℐ).Opens) ≤ blowUpToBase ℐ ⁻¹ᵁ U.val := by
   rintro x ⟨y, -, rfl⟩
-  change (blowUpAffineChart ℐ U ha ≫ blowUpToBase ℐ).base y ∈ (U.1 : Set S)
+  change (blowUpAffineChart ℐ U ha ≫ blowUpToBase ℐ).base y ∈ (U.val : Set S)
   rw [blowUpAffineChart_blowUpToBase ℐ U ha]
   exact (Stacks.RelativeProj.isAffineOpen U).range_fromSpec.le (Set.mem_range_self _)
 
@@ -121,7 +121,7 @@ theorem blowUpAffineChart_image_le_preimage (U : S.affineOpens) {a : Γ(S, U.1)}
 `Stacks.Blowup.blowUpAffineChart` is an open immersion of `Spec Γ(S, U)[ℐ(U)/a]`, so it
 identifies the sections of the blowup over its image with the global sections of that
 spectrum. -/
-def chartSectionRingIso (U : S.affineOpens) {a : Γ(S, U.1)} (ha : a ∈ ℐ.ideal U) :
+def chartSectionRingIso (U : S.affineOpens) {a : Γ(S, U.val)} (ha : a ∈ ℐ.ideal U) :
     Γ(blowUp ℐ, blowUpAffineChart ℐ U ha ''ᵁ ⊤) ≅
       CommRingCat.of (affineBlowup (ℐ.ideal U) a) :=
   (blowUpAffineChart ℐ U ha).appIso
@@ -129,7 +129,7 @@ def chartSectionRingIso (U : S.affineOpens) {a : Γ(S, U.1)} (ha : a ∈ ℐ.ide
     Scheme.ΓSpecIso (CommRingCat.of (affineBlowup (ℐ.ideal U) a))
 
 /-- `Stacks.Blowup.chartSectionRingIso`, read back through `Spec`, is the chart. -/
-theorem SpecMap_chartSectionRingIso_hom_fromSpec (U : S.affineOpens) {a : Γ(S, U.1)}
+theorem SpecMap_chartSectionRingIso_hom_fromSpec (U : S.affineOpens) {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) :
     Spec.map (chartSectionRingIso ℐ U ha).hom ≫
         ((isAffineOpen_top _).image_of_isOpenImmersion (blowUpAffineChart ℐ U ha)).fromSpec
@@ -143,11 +143,11 @@ affine blowup algebra.
 
 This is the sections-level form of `Stacks.Blowup.blowUpAffineChart_blowUpToBase`, and it is what
 makes a ring-level statement about `Γ(S, U)[ℐ(U)/a]` readable on the chart. -/
-theorem blowUpToBase_appLE_chartSectionRingIso_hom (U : S.affineOpens) {a : Γ(S, U.1)}
+theorem blowUpToBase_appLE_chartSectionRingIso_hom (U : S.affineOpens) {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) :
-    (blowUpToBase ℐ).appLE U.1 (blowUpAffineChart ℐ U ha ''ᵁ ⊤)
+    (blowUpToBase ℐ).appLE U.val (blowUpAffineChart ℐ U ha ''ᵁ ⊤)
           (blowUpAffineChart_image_le_preimage ℐ U ha) ≫ (chartSectionRingIso ℐ U ha).hom
-      = CommRingCat.ofHom (algebraMap Γ(S, U.1) (affineBlowup (ℐ.ideal U) a)) :=
+      = CommRingCat.ofHom (algebraMap Γ(S, U.val) (affineBlowup (ℐ.ideal U) a)) :=
   appLE_appIso_ΓSpecIso_of_comp (blowUpAffineChart ℐ U ha) (blowUpToBase ℐ)
     (Stacks.RelativeProj.isAffineOpen U) (blowUpAffineChart_image_le_preimage ℐ U ha)
     (blowUpAffineChart_blowUpToBase ℐ U ha)
@@ -157,7 +157,7 @@ blowup algebra.** Same as `Stacks.Blowup.chartSectionRingIso`, with `Blowup (ℐ
 the realization over which the ring-level strict transform of [Stacks, Tag 053H] and the
 ring-level flattening theorem of [Stacks, Tag 0810] are stated — in place of `affineBlowup`,
 through `Stacks.AffineBlowup.blowupEquivAffineBlowup`. -/
-def chartSectionRingIsoBlowup (U : S.affineOpens) {a : Γ(S, U.1)}
+def chartSectionRingIsoBlowup (U : S.affineOpens) {a : Γ(S, U.val)}
     [ha : Fact (a ∈ ℐ.ideal U)] :
     Γ(blowUp ℐ, blowUpAffineChart ℐ U ha.out ''ᵁ ⊤) ≅
       CommRingCat.of (Blowup (ℐ.ideal U) a) :=
@@ -171,12 +171,12 @@ structure map `Γ(S, U) ⟶ Blowup (ℐ.ideal U) a`.
 
 This is what lets a ring-level statement about `Blowup (ℐ.ideal U) a`, such as the strict
 transform of [Stacks, Tag 053H], be read on the chart. -/
-theorem blowUpToBase_appLE_chartSectionRingIsoBlowup_hom (U : S.affineOpens) {a : Γ(S, U.1)}
+theorem blowUpToBase_appLE_chartSectionRingIsoBlowup_hom (U : S.affineOpens) {a : Γ(S, U.val)}
     [ha : Fact (a ∈ ℐ.ideal U)] :
-    (blowUpToBase ℐ).appLE U.1 (blowUpAffineChart ℐ U ha.out ''ᵁ ⊤)
+    (blowUpToBase ℐ).appLE U.val (blowUpAffineChart ℐ U ha.out ''ᵁ ⊤)
           (blowUpAffineChart_image_le_preimage ℐ U ha.out) ≫
         (chartSectionRingIsoBlowup ℐ U).hom
-      = CommRingCat.ofHom (algebraMap Γ(S, U.1) (Blowup (ℐ.ideal U) a)) := by
+      = CommRingCat.ofHom (algebraMap Γ(S, U.val) (Blowup (ℐ.ideal U) a)) := by
   rw [chartSectionRingIsoBlowup, Iso.trans_hom, ← Category.assoc,
     blowUpToBase_appLE_chartSectionRingIso_hom]
   exact CommRingCat.hom_ext (RingHom.ext fun r =>
@@ -186,13 +186,13 @@ theorem blowUpToBase_appLE_chartSectionRingIsoBlowup_hom (U : S.affineOpens) {a 
 `Stacks.Blowup.exceptionalChartSection` is the image of `a` in the affine blowup algebra read
 through the chart, and that is the restriction of `a` along the blowup morphism, by
 `Stacks.Blowup.blowUpToBase_appLE_chartSectionRingIso_hom`. -/
-theorem exceptionalChartSection_eq_appLE (U : S.affineOpens) {a : Γ(S, U.1)}
+theorem exceptionalChartSection_eq_appLE (U : S.affineOpens) {a : Γ(S, U.val)}
     (ha : a ∈ ℐ.ideal U) :
     exceptionalChartSection ℐ U ha =
-      ((blowUpToBase ℐ).appLE U.1 (blowUpAffineChart ℐ U ha ''ᵁ ⊤)
+      ((blowUpToBase ℐ).appLE U.val (blowUpAffineChart ℐ U ha ''ᵁ ⊤)
         (blowUpAffineChart_image_le_preimage ℐ U ha)).hom a := by
   have h2 := congrArg
-    (fun φ : Γ(S, U.1) ⟶ CommRingCat.of (affineBlowup (ℐ.ideal U) a) =>
+    (fun φ : Γ(S, U.val) ⟶ CommRingCat.of (affineBlowup (ℐ.ideal U) a) =>
       φ ≫ (chartSectionRingIso ℐ U ha).inv)
     (blowUpToBase_appLE_chartSectionRingIso_hom ℐ U ha)
   simp only [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h2

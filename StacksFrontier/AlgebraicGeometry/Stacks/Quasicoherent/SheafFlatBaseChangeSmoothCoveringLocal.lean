@@ -108,7 +108,7 @@ theorem isIso_sheafifiedRestrictComparison_of_flat_of_image
   set p := 𝒳.val.val.p
   have hfib := 𝒳.val.isFiberedInGroupoids
   have : p.IsFibered := hfib.isFibered
-  have hM : ∀ a, Presheaf.IsSheaf (SmallEtale.topology E (p.obj a).left.1
+  have hM : ∀ a, Presheaf.IsSheaf (SmallEtale.topology E (p.obj a).left.obj
       (contains_base B E h S hS p a))
       (restrictModuleToSmallEtale B E h S hS p hfib a (etaleTopology B)
         (etaleTopology_le_topology B) F).presheaf := fun a =>

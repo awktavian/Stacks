@@ -74,7 +74,7 @@ theorem uliftUnit_hom_eq_zero_of_isTerminal {T₀ : D} (hT : IsTerminal T₀)
     refine Eq.trans ?_ hn
     congr 1
     apply ULift.ext
-    show (1 : R'.obj.obj X) = R'.obj.map f 1
+    change (1 : R'.obj.obj X) = R'.obj.map f 1
     rw [map_one]
   have hs : ∀ a : R'.obj.obj X, g.val.app X (ULift.up a) = 0 := by
     intro a
@@ -82,7 +82,7 @@ theorem uliftUnit_hom_eq_zero_of_isTerminal {T₀ : D} (hT : IsTerminal T₀)
     rw [h3, smul_zero] at hm
     refine Eq.trans ?_ hm
     congr 1
-    exact ULift.ext _ _ (mul_one a).symm
+    exact ULift.ext (mul_one a).symm
   exact hs a
 
 variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {R : Sheaf J RingCat.{r}}
@@ -97,7 +97,7 @@ theorem hom_over_eq_zero_of_hasGlobalPresentation {T P : SheafOfModules.{m} R} (
     refine Cofan.IsColimit.hom_ext hP' _ _ fun i => ?_
     rw [comp_zero]
     refine uliftUnit_hom_eq_zero_of_isTerminal (Over.mkIdTerminal (X := y)) ?_ _
-    exact ⟨fun c d => ULift.ext _ _ (hP.elim c.down d.down)⟩
+    exact ⟨fun c d => ULift.ext (hP.elim c.down d.down)⟩
   have h1 : uliftForPresentationMap (φ.over y) = 0 :=
     Cofork.IsColimit.hom_ext hb (by simpa using h0)
   ext X x
@@ -126,7 +126,7 @@ theorem eq_zero_of_locally_presented_vanishing {T P : SheafOfModules.{m} R} (φ 
       ((SheafOfModules.toSheaf R).map 0).hom.app (op W) := by
     ext s
     exact congrArg (fun f => f s) (hz W y g hT hP)
-  show ((SheafOfModules.toSheaf R).map φ).hom.app V ≫
+  change ((SheafOfModules.toSheaf R).map φ).hom.app V ≫
       ((SheafOfModules.toSheaf R).obj P).obj.map k.op =
     ((SheafOfModules.toSheaf R).map 0).hom.app V ≫
       ((SheafOfModules.toSheaf R).obj P).obj.map k.op

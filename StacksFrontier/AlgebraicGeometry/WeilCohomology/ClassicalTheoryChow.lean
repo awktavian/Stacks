@@ -250,11 +250,11 @@ variable {k : Type u} [Field k]
 /-- A smooth projective variety over `k` is a smooth variety over `k`. -/
 instance isSmoothVariety (X : (SmoothProjective k).FullSubcategory) :
     IsSmoothVariety k X.obj.hom :=
-  X.2.1
+  X.property.1
 
 /-- The structure morphism of a smooth projective variety over `k` is proper. -/
 instance isProper (X : (SmoothProjective k).FullSubcategory) : IsProper X.obj.hom :=
-  isProper_of_isProjectiveMorphism _ X.2.2
+  isProper_of_isProjectiveMorphism _ X.property.2
 
 /-- A smooth projective variety over `k` is a regular scheme. -/
 theorem isRegular (X : (SmoothProjective k).FullSubcategory) : IsRegular X.obj.left :=

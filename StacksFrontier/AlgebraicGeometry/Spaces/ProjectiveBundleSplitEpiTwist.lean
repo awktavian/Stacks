@@ -98,7 +98,7 @@ base.** For `θ ≫ π = π'` and a factorization `a ≫ θ = r₁ ≫ φ`, the 
 theorem pullbackComparison_coherence_of_triangle {X P Q Pu T : AlgebraicSpaces B S hS}
     (θ : Q ⟶ P) (π : P ⟶ X) (π' : Q ⟶ X) (hθ : θ ≫ π = π') (a : T ⟶ Q) (r₁ : T ⟶ Pu)
     (φ : Pu ⟶ P) (ha : a ≫ θ = r₁ ≫ φ) (ψ : T ⟶ X) (hψ : a ≫ π' = ψ)
-    (wk : r₁ ≫ (φ ≫ π) = ψ) (E : Modules.{u, u} B S hS X.1 X.2) :
+    (wk : r₁ ≫ (φ ≫ π) = ψ) (E : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS a).map
         (QuasiCoherentDescent.pullbackComparison B S hS θ π π' hθ E).hom ≫
       (QuasiCoherentDescent.pullbackComparison B S hS a θ (r₁ ≫ φ) ha
@@ -142,13 +142,13 @@ of `a^*π'^*ℰ`, to `a^*π'^*u` followed by `q₂`, then `a^*` of the inverse i
 theorem exists_iso_modulePullback_comp_of_triangle {X P Q Pu T : AlgebraicSpaces B S hS}
     (θ : Q ⟶ P) (π : P ⟶ X) (π' : Q ⟶ X) (hθ : θ ≫ π = π') (a : T ⟶ Q) (r₁ : T ⟶ Pu)
     (φ : Pu ⟶ P) (ha : a ≫ θ = r₁ ≫ φ) (ψ : T ⟶ X) (hψ : a ≫ π' = ψ)
-    (wk : r₁ ≫ (φ ≫ π) = ψ) {E E' : Modules.{u, u} B S hS X.1 X.2} (u : E ⟶ E')
-    {O : Modules.{u, u} B S hS P.1 P.2} (τ : (modulePullback B S hS π).obj E ⟶ O)
-    {O' : Modules.{u, u} B S hS Q.1 Q.2} (τ' : (modulePullback B S hS π').obj E' ⟶ O')
-    {L₁ : Modules.{u, u} B S hS Pu.1 Pu.2} (e₁ : (modulePullback B S hS φ).obj O ≅ L₁)
+    (wk : r₁ ≫ (φ ≫ π) = ψ) {E E' : Modules.{u, u} B S hS X.obj X.property} (u : E ⟶ E')
+    {O : Modules.{u, u} B S hS P.obj P.property} (τ : (modulePullback B S hS π).obj E ⟶ O)
+    {O' : Modules.{u, u} B S hS Q.obj Q.property} (τ' : (modulePullback B S hS π').obj E' ⟶ O')
+    {L₁ : Modules.{u, u} B S hS Pu.obj Pu.property} (e₁ : (modulePullback B S hS φ).obj O ≅ L₁)
     (q₁ : (modulePullback B S hS φ).obj ((modulePullback B S hS π).obj E) ⟶ L₁)
     (hq₁ : ModulePullbackFactor φ τ e₁ q₁)
-    {L₂ : Modules.{u, u} B S hS T.1 T.2} (e₂ : (modulePullback B S hS a).obj O' ≅ L₂)
+    {L₂ : Modules.{u, u} B S hS T.obj T.property} (e₂ : (modulePullback B S hS a).obj O' ≅ L₂)
     (q₂ : (modulePullback B S hS a).obj ((modulePullback B S hS π').obj E') ⟶ L₂)
     (hq₂ : ModulePullbackFactor a τ' e₂ q₂)
     (γ : (modulePullback B S hS r₁).obj L₁ ≅ L₂)
@@ -219,7 +219,7 @@ section Chart
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E E' : Modules.{u, u} B S hS X.1 X.2) [hE : E.IsQuasicoherentOnSite]
+  (E E' : Modules.{u, u} B S hS X.obj X.property) [hE : E.IsQuasicoherentOnSite]
   [hE' : E'.IsQuasicoherentOnSite] (u : E ⟶ E') (σ : E' ⟶ E) (hσ : σ ≫ u = 𝟙 E')
   (hfree : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfree' : SheafOfModules.IsFiniteLocallyFreeOnSite E')
@@ -228,7 +228,7 @@ omit hE hE' in
 /-- The square `𝐏(ℰ|_U) ⟶ U ⟶ X` equals `𝐏(ℰ|_U) ⟶ 𝐏(ℰ) ⟶ X`, with the chart bundle spelled as
 the object of the chart family. -/
 theorem representedSpaceMap_siteToChart_bundleBaseChart_comp
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
     (hF : SheafOfModules.IsFiniteLocallyFreeOnSite F) :
     representedSpaceMap B S hS ((projectiveBundleChartFamily F hF).siteToChart
       (bundleBaseChart X)) ≫
@@ -243,7 +243,7 @@ attribute [local implicit_reducible] AlgebraicGeometry.Space.CartesianChartFamil
   AlgebraicGeometry.BigFppfOver.siteMapOver in
 /-- `AlgebraicGeometry.Space.quotientReadingHyp_projectiveBundle`, with the presenting chart bundle
 spelled as the object of the chart family. -/
-theorem quotientReadingHyp_projectiveBundle_site (F : Modules.{u, u} B S hS X.1 X.2)
+theorem quotientReadingHyp_projectiveBundle_site (F : Modules.{u, u} B S hS X.obj X.property)
     [hF' : F.IsQuasicoherentOnSite] (hF : SheafOfModules.IsFiniteLocallyFreeOnSite F) :
     QuotientReadingHyp F hF' (ρ := (projectiveBundleChartFamily F hF).siteToChart
       (bundleBaseChart X))
@@ -280,14 +280,14 @@ theorem siteApp_comp_projectiveBundleChartProj :
           (bundleBaseChart X)) ≫
         (projectiveBundleChartFamily E hfree).siteToChart (bundleBaseChart X) =
       (projectiveBundleChartFamily E' hfree').siteToChart (bundleBaseChart X) ≫
-        𝟙 ((SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X)) :=
+        𝟙 ((SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X)) :=
   ((projectiveBundleChartFamilyHomOfSplitEpi E E' u σ hσ hfree hfree').siteApp_siteToChart
     (bundleBaseChart X)).trans (Category.comp_id _).symm
 
 omit hE hE' in
 /-- The identity of the chart lies over `X`. -/
-theorem representedSpaceMap_id_comp_chartToSpace (V : SmallEtale B S hS X.1) :
-    representedSpaceMap B S hS (𝟙 ((SmallEtale.toOver B S hS X.1).obj V)) ≫
+theorem representedSpaceMap_id_comp_chartToSpace (V : SmallEtale B S hS X.obj) :
+    representedSpaceMap B S hS (𝟙 ((SmallEtale.toOver B S hS X.obj).obj V)) ≫
         chartToSpace B S hS X V = chartToSpace B S hS X V :=
   ObjectProperty.hom_ext _ (by
     change yoneda.map (𝟙 _) ≫ (chartToSpace B S hS X V).hom = _
@@ -354,15 +354,16 @@ theorem tautologicalDatumTwistMapOfEpiIso_spec_siteApp
           (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
             ((projectiveBundleChartFamily E' hfree').siteToChart (bundleBaseChart X)).left)
               (_root_.AlgebraicGeometry.SmallEtale.schemeHom (associatedBigEtaleSite B)
-        (𝟙 ((SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X)) :
-          (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X) ⟶
-            (SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X)).left)).inv.app (schemeReading E
+        (𝟙 ((SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X)) :
+          (SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X) ⟶
+            (SmallEtale.toOver B S hS X.obj).obj
+                (bundleBaseChart X)).left)).inv.app (schemeReading E
               (chartToSpace B S hS X (bundleBaseChart X))) ≫
         (Scheme.Modules.pullback (_root_.AlgebraicGeometry.SmallEtale.schemeHom
           (associatedBigEtaleSite B) ((projectiveBundleChartFamily E' hfree').siteToChart
             (bundleBaseChart X)).left)).map
           (schemeReadingPullbackIso E hE
-            (𝟙 ((SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X)))
+            (𝟙 ((SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X)))
             (representedSpaceMap_id_comp_chartToSpace (bundleBaseChart X))).hom ≫
         univ' := by
   subst hu hu' hθ
@@ -418,7 +419,7 @@ by
       (bundleBaseChart X))
     (ρ := (projectiveBundleChartFamily E hfree).siteToChart (bundleBaseChart X))
     (ρ' := (projectiveBundleChartFamily E' hfree').siteToChart (bundleBaseChart X))
-    (t := 𝟙 ((SmallEtale.toOver B S hS X.1).obj (bundleBaseChart X)))
+    (t := 𝟙 ((SmallEtale.toOver B S hS X.obj).obj (bundleBaseChart X)))
     (siteApp_comp_projectiveBundleChartProj E E' u σ hσ hfree hfree')
     (ψY := chartToSpace B S hS X (bundleBaseChart X))
     (ψY' := chartToSpace B S hS X (bundleBaseChart X))
@@ -727,8 +728,8 @@ section Completion
 attribute [local instance] HasBinaryBiproducts.of_hasBinaryProducts
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-  (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+  (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+  (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
 
 /-- **The twist of the projective completion restricts to the twist of `𝐏(ℰ)` along the
 hyperplane at infinity**: `i^*𝒪_{𝐏(ℰ ⊕ 𝒪_X)}(1) ≅ 𝒪_{𝐏(ℰ)}(1)` for
@@ -737,10 +738,12 @@ hyperplane at infinity**: `i^*𝒪_{𝐏(ℰ ⊕ 𝒪_X)}(1) ≅ 𝒪_{𝐏(ℰ)
 def projectiveCompletionInfinityTwistIso :
     (modulePullback B S hS (projectiveCompletionInfinityImmersion E hr)).obj
         (projectiveCompletionTwist E hr).obj ≅
-      (@projectiveBundleTwist B S hS X E (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+      (@projectiveBundleTwist B S hS X E
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite).obj :=
-  @projectiveBundleSplitEpiTwistIso B S hS X (addUnit X.2 E) E (isQuasicoherentOnSite_addUnit hr)
-    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) biprod.fst biprod.inl
+  @projectiveBundleSplitEpiTwistIso B S hS X (addUnit X.property
+      E) E (isQuasicoherentOnSite_addUnit hr)
+    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) biprod.fst biprod.inl
     biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr) hr.isFiniteLocallyFreeOnSite
 
 /-- `AlgebraicGeometry.Space.projectiveCompletionInfinityTwistIso`, as the existence of an
@@ -748,7 +751,8 @@ isomorphism. -/
 theorem nonempty_projectiveCompletionInfinityTwistIso :
     Nonempty ((modulePullback B S hS (projectiveCompletionInfinityImmersion E hr)).obj
         (projectiveCompletionTwist E hr).obj ≅
-      (@projectiveBundleTwist B S hS X E (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+      (@projectiveBundleTwist B S hS X E
+          (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         hr.isFiniteLocallyFreeOnSite).obj) :=
   ⟨projectiveCompletionInfinityTwistIso E hr⟩
 

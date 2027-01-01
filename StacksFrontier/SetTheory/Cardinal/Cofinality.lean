@@ -6,21 +6,10 @@ public import Mathlib.SetTheory.Cardinal.Regular
 public import StacksCore.Tactic.StacksAttribute
 
 /-!
-# Cofinality: unbounded ordinals and maps into ordinal-indexed colimits
+# Cofinality: maps into ordinal-indexed colimits
 
-## Cofinalities are unbounded (Stacks 05N3)
-
-Stacks 05N3 records that for every cardinal `κ` there is an ordinal whose cofinality
-exceeds `κ`; equivalently, the cofinality function `Ordinal.cof` takes arbitrarily large
-values, so no cardinal bounds all cofinalities.
-
-The witness is the standard one. Set `λ = κ ⊔ ℵ₀`, an infinite cardinal, and take the
-ordinal `α = (λ⁺).ord`, the initial ordinal of the cardinal successor of `λ`. Successors
-of infinite cardinals are regular (`Cardinal.isRegular_succ`), and a regular cardinal `c`
-satisfies `c.ord.cof = c` (`Cardinal.IsRegular.cof_ord`), so `α.cof = λ⁺ > λ ≥ κ`.
-
-Here `Order.succ` on `Cardinal` is the cardinal successor `λ⁺`, and `Cardinal.ord` sends a
-cardinal to its initial ordinal.
+The companion statement Stacks 05N3, that for every cardinal `κ` there is an ordinal whose
+cofinality exceeds `κ`, is Mathlib's `Ordinal.exists_lt_cof`, which carries the tag.
 
 ## Maps into an ordinal-indexed colimit (Stacks 05N2)
 
@@ -52,19 +41,6 @@ representative forward to that supremum gives the required factorization
 
 @[expose] public section
 
-namespace Cardinal
-
-/-- **Stacks 05N3.** For every cardinal `κ` there is an ordinal `α` with `κ < cf(α)`:
-the successor of the infinite cardinal `κ ⊔ ℵ₀` is regular, so the ordinal it indexes has
-cofinality `(κ ⊔ ℵ₀)⁺`, which is strictly greater than `κ`. -/
-@[stacks 05N3]
-theorem exists_ordinal_cof_gt (κ : Cardinal) : ∃ α : Ordinal, κ < α.cof :=
-  ⟨(Order.succ (κ ⊔ Cardinal.aleph0)).ord, by
-    rw [(Cardinal.isRegular_succ le_sup_right).cof_ord]
-    exact lt_of_le_of_lt le_sup_left (Order.lt_succ _)⟩
-
-end Cardinal
-
 namespace Ordinal
 
 universe u v
@@ -88,7 +64,7 @@ theorem exists_factorization_of_mk_lt_cof {β : Ordinal.{u}}
   have hrep (s : S) : ∃ i x, φ s = (⟦⟨i, x⟩⟧ : DirectLimit F f) :=
     DirectLimit.exists_eq_mk f (φ s)
   choose a t hat using hrep
-  have hlt : (⨆ s, (a s).1) < β := Ordinal.iSup_lt_of_lt_cof hcof fun s => (a s).2
+  have hlt : (⨆ s, (a s).val) < β := Ordinal.iSup_lt_of_lt_cof hcof fun s => (a s).property
   have hle : ∀ s, a s ≤ (⟨_, hlt⟩ : {α : Ordinal.{u} // α < β}) := fun s => Ordinal.le_iSup _ s
   refine ⟨⟨_, hlt⟩, fun s => f _ _ (hle s) (t s), funext fun s => ?_⟩
   rw [DirectLimit.mk_apply]

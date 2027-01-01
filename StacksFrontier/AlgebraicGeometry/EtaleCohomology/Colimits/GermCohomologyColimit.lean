@@ -64,7 +64,7 @@ abbrev IsOfCoconeCohomologyColimit : Prop :=
 
 variable {ι hι c g hg G q}
 
-include hι hg in
+include hι in
 /-- The cohomology maps of the system of inverse images of one sheaf compose. -/
 theorem IsOfCoconeCohomologyColimit.transition_comp {i j k : Iᵒᵖ} (a : i ⟶ j) (b : j ⟶ k) :
     AddCommGrpCat.ofHom (etaleCohomologyPullback (D.map (a ≫ b))
@@ -96,7 +96,7 @@ theorem IsOfCoconeCohomologyColimit.exists_eq_zero [IsDirected I (· ≤ ·)] [N
     ∃ i, etaleCohomologyPullback (ι i) (𝟙 ((smallEtalePullbackAb (ι i)).obj G)) q x = 0 := by
   obtain ⟨i₀⟩ := (inferInstance : Nonempty I)
   obtain ⟨j, a, ha⟩ := IsSystemColimit.exists_eq_zero
-    (fun a b => IsOfCoconeCohomologyColimit.transition_comp (hg := hg) a b)
+    (fun a b => IsOfCoconeCohomologyColimit.transition_comp a b)
     (fun a => IsOfCoconeCohomologyColimit.transition_comp_leg a) hcoh
     (i := op i₀) (etaleCohomologyPullback (ι (op i₀)) (𝟙 _) q x)
     ((etaleCohomologyPullback_π_app_etaleCohomologyPullback ι c g hg (op i₀) G q x).trans hx)
@@ -112,7 +112,7 @@ theorem IsOfCoconeCohomologyColimit.exists_eq [IsDirected I (· ≤ ·)] [Nonemp
     ∃ (i : Iᵒᵖ) (z : Sheaf.H.{u + 1} ((smallEtalePullbackAb (ι i)).obj G) q),
       etaleCohomologyPullback (c.π.app i) (EtaleSheafSystem.ofCoconeLeg ι hι c g hg G i) q z = y :=
   IsSystemColimit.exists_eq
-    (fun a b => IsOfCoconeCohomologyColimit.transition_comp (hg := hg) a b)
+    (fun a b => IsOfCoconeCohomologyColimit.transition_comp a b)
     (fun a => IsOfCoconeCohomologyColimit.transition_comp_leg a) hcoh y
 
 end Elements
@@ -122,7 +122,7 @@ section Germs
 open StacksDraft.IdempotentGluing OrderDual
 
 variable {Y Z : Scheme.{u}} {C : Type u} [CommRing C] {V : Idem C → Y.Opens} (hmono : Monotone V)
-  (P : Ideal C) [P.IsPrime] (s : Z ⟶ Y) (hs : ∀ e : GermIdx P, Set.range s.base ⊆ V (ofDual e.1))
+  (P : Ideal C) [P.IsPrime] (s : Z ⟶ Y) (hs : ∀ e : GermIdx P, Set.range s.base ⊆ V (ofDual e.val))
   (G : Sheaf (smallEtaleTopology Y) Ab.{u + 1}) (q : ℕ)
 
 /-- The cohomology at a point is the colimit of the cohomology of its neighbourhoods `V e`,
@@ -133,10 +133,10 @@ abbrev IsGermCohomologyColimit : Prop :=
 
 /-- **The cohomology at a point is the colimit of the cohomology of its neighbourhoods**
 ([Stacks, Tag 09YQ]), when the point is the limit of its neighbourhoods and these are affine. -/
-theorem isGermCohomologyColimit [∀ e : GermIdx P, IsAffine (V (ofDual e.1))]
+theorem isGermCohomologyColimit [∀ e : GermIdx P, IsAffine (V (ofDual e.val))]
     (hc : IsLimit (germOpensCone hmono P s hs)) : IsGermCohomologyColimit hmono P s hs G q := by
   have : ∀ e : (GermIdx P)ᵒᵖ, IsAffine ((germOpensDiagram hmono P).obj e) := fun e =>
-    inferInstanceAs (IsAffine (V (ofDual e.unop.1)))
+    inferInstanceAs (IsAffine (V (ofDual e.unop.val)))
   exact EtaleSheafSystem.isSystemColimit_etaleCohomologyPullback hc q _ _ _
     (EtaleSheafSystem.isPullbackCocone_ofCocone _ _ _ _ _ G)
     (EtaleSheafSystem.isPullbackColimitPresentation_ofCocone _ _ _ _ _ G)
@@ -149,8 +149,8 @@ theorem IsGermCohomologyColimit.exists_eq_zero (h : IsGermCohomologyColimit hmon
     (hy : etaleCohomologyPullback s (𝟙 ((smallEtalePullbackAb s).obj G)) q y = 0) :
     ∃ e : Idem C, (e : C) ∉ P ∧ etaleCohomologyPullback (V e).ι (𝟙 _) q y = 0 := by
   obtain ⟨j, hj⟩ := IsOfCoconeCohomologyColimit.exists_eq_zero h y hy
-  have hj' : etaleCohomologyPullback (V (ofDual j.unop.1)).ι (𝟙 _) q y = 0 := hj
-  exact ⟨ofDual j.unop.1, j.unop.2, hj'⟩
+  have hj' : etaleCohomologyPullback (V (ofDual j.unop.val)).ι (𝟙 _) q y = 0 := hj
+  exact ⟨ofDual j.unop.val, j.unop.property, hj'⟩
 
 /-- **Every class at the point comes from the whole scheme**, when restriction to every
 neighbourhood is surjective. -/
@@ -160,7 +160,7 @@ theorem IsGermCohomologyColimit.surjective (h : IsGermCohomologyColimit hmono P 
     Function.Surjective (etaleCohomologyPullback s (𝟙 ((smallEtalePullbackAb s).obj G)) q) := by
   intro y
   obtain ⟨i, z, rfl⟩ := IsOfCoconeCohomologyColimit.exists_eq h y
-  obtain ⟨w, hw⟩ := hres (ofDual i.unop.1) z
+  obtain ⟨w, hw⟩ := hres (ofDual i.unop.val) z
   have hw' : etaleCohomologyPullback (germOpensι hmono P i) (𝟙 _) q w = z := hw
   rw [← hw']
   exact ⟨w, (etaleCohomologyPullback_π_app_etaleCohomologyPullback (germOpensι hmono P)

@@ -78,7 +78,7 @@ namespace AlgebraicGeometry
 as a continuous map to the Sierpiński space. -/
 private noncomputable def openCharacteristicMap
     {X Y : Scheme.{u}} (f : X ⟶ Y) (V : Y.Opens) : C(X, Prop) :=
-  ⟨fun x => f.base x ∈ V, continuous_Prop.mpr (V.2.preimage f.continuous)⟩
+  ⟨fun x => f.base x ∈ V, continuous_Prop.mpr (V.is_open'.preimage f.continuous)⟩
 
 /-- The classifying map of an open subscheme `V` of an `S`-scheme `U`: a point of `U` over a
 test object of the site is sent to the open subset of that object on which it lands in
@@ -260,7 +260,7 @@ private theorem openCharacteristicNatTrans_groupoid_compatible
     (openCharacteristicMap (r ≫ G.target).left W) x
   change ((r ≫ G.source).left x ∈ W) =
     ((r ≫ G.target).left x ∈ W)
-  have hpoint := congrArg (fun A : Set G.arrows.left => A (r.left x)) hEq
+  have hpoint := congrArg (fun A : Set G.arrows.left => r.left x ∈ A) hEq
   change (G.source.left.base (r.left.base x) ∈ W) =
     (G.target.left.base (r.left.base x) ∈ W) at hpoint
   simpa only [Over.comp_left, Scheme.Hom.comp_apply] using hpoint
@@ -398,7 +398,7 @@ theorem isOpenImmersion_restrictionQuotientMap_of_open_image
         ((Over.post B.inclusion).op.whiskerLeft (yoneda.map k)))) :
     Space.IsOpenImmersion B S hS
       (restrictionQuotientMap (BigFppfOver.topology B S hS) (Over.post B.inclusion) G g
-        (restrict G g)).1 := by
+        (restrict G g)).hom := by
   let J := BigFppfOver.topology B S hS
   let F : BigFppfOver B S hS ⥤ Over S := Over.post (X := B.obj hS) B.inclusion
   let jG := groupoidPreRelation G
@@ -890,19 +890,18 @@ private theorem isSplitEpi_invariantReachFactor {S : Scheme.{u}} (G : GroupoidSc
   refine (cancel_mono i).mp ?_
   rw [Category.assoc, invariantReachFactor_fac G i hi, he, Category.id_comp]
 
-/-- **Stacks 02WU.** Let `(U, R, s, t, c)` be a groupoid scheme over `S` and let `i : V ⟶ U`
-be an open immersion of schemes over `S` whose range is invariant under the arrows of the
-groupoid.  Then the map of fppf quotient sheaves `V/R|_V ⟶ U/R` induced by the restriction of
-the groupoid along `i` is representable, and is an open immersion; so `V/R|_V` is an open
-subspace of `U/R`.
+/-- **The invariant-open case of Stacks 02WU.** Let `(U, R, s, t, c)` be a groupoid scheme
+over `S` and let `i : V ⟶ U` be an open immersion of schemes over `S` whose range is invariant
+under the arrows of the groupoid.  Then the map of fppf quotient sheaves `V/R|_V ⟶ U/R` induced
+by the restriction of the groupoid along `i` is representable, and is an open immersion; so
+`V/R|_V` is an open subspace of `U/R`.
 
-The Stacks Project states this for a pre-relation `j = (s, t) : R → U ×_S U` which is an
-equivalence relation with `s, t` surjective, flat and locally of finite presentation, and an
-arbitrary flat, locally finitely presented `g : U' → U`.  Those hypotheses enter only to make
-the saturation `t(s^{-1}(g(U')))` an open subscheme of `U` over which `g` is an fppf covering.
-Here the saturation is the given invariant open itself and the covering is split by the
-identity arrow of the groupoid, so no flatness is needed of anything. -/
-@[stacks 02WU]
+This is only the special case of Stacks 02WU in which `g : U' → U` is already an open immersion
+onto an invariant open: the saturation is then the given open itself and the covering of it by
+the reach map is split by the identity arrow of the groupoid, so no flatness is needed of
+anything.  The lemma as stated in the source, for an equivalence relation with `s, t`
+surjective, flat and locally of finite presentation and an arbitrary flat, locally finitely
+presented `g`, is `AlgebraicGeometry.Space.isOpenImmersion_restrictedQuotientMap`. -/
 theorem isOpenImmersion_restrictionQuotientMap_of_isInvariantSet
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
@@ -910,7 +909,7 @@ theorem isOpenImmersion_restrictionQuotientMap_of_isInvariantSet
     (hi : IsInvariantSet G (Set.range i.left.base)) :
     Space.IsOpenImmersion B S hS
       (restrictionQuotientMap (BigFppfOver.topology B S hS) (Over.post B.inclusion) G i
-        (restrict G i)).1 := by
+        (restrict G i)).hom := by
   let J := BigFppfOver.topology B S hS
   let F : BigFppfOver B S hS ⥤ Over S := Over.post (X := B.obj hS) B.inclusion
   let k := invariantReachFactor G i hi

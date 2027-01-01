@@ -62,7 +62,7 @@ its target that contains the image of that closed subset. -/
 theorem IsClosedMap.restrictOfIsClosed {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     {f : X → Y} (hf : IsClosedMap f) {T : Set X} (hT : IsClosed T) {T' : Set Y}
     (hmaps : ∀ x ∈ T, f x ∈ T') :
-    IsClosedMap (fun z : T ↦ (⟨f z.1, hmaps z.1 z.2⟩ : T')) := by
+    IsClosedMap (fun z : T ↦ (⟨f z.val, hmaps z.val z.property⟩ : T')) := by
   intro C hC
   obtain ⟨C₀, hC₀, hCeq⟩ := isClosed_induced_iff.mp hC
   rw [isClosed_induced_iff]
@@ -70,7 +70,7 @@ theorem IsClosedMap.restrictOfIsClosed {X Y : Type*} [TopologicalSpace X] [Topol
   ext w
   simp only [Set.mem_preimage, Set.mem_image]
   exact ⟨fun ⟨x, ⟨hxC₀, hxT⟩, hxw⟩ ↦ ⟨⟨x, hxT⟩, by rw [← hCeq]; exact hxC₀, Subtype.ext hxw⟩,
-    fun ⟨z, hzC, hzw⟩ ↦ ⟨z.1, ⟨by rwa [← hCeq] at hzC, z.2⟩, congrArg Subtype.val hzw⟩⟩
+    fun ⟨z, hzC, hzw⟩ ↦ ⟨z.val, ⟨by rwa [← hCeq] at hzC, z.property⟩, congrArg Subtype.val hzw⟩⟩
 
 namespace Topology
 
@@ -86,13 +86,13 @@ theorem topologicalKrullDimAt_eq_of_isClosedMap_of_specializes_injective
     (hinj : ∀ ⦃x y : X⦄, x ⤳ y → f x = f y → x = y)
     (x : X) (hfib : f ⁻¹' {f x} = {x}) :
     topologicalKrullDimAt X x = topologicalKrullDimAt Y (f x) := by
-  show (⨅ A : {A : Set X // x ∈ A ∧ IsOpen A}, topologicalKrullDim (↥A.1)) =
-    ⨅ B : {B : Set Y // f x ∈ B ∧ IsOpen B}, topologicalKrullDim (↥B.1)
+  change (⨅ A : {A : Set X // x ∈ A ∧ IsOpen A}, topologicalKrullDim (↥A.val)) =
+    ⨅ B : {B : Set Y // f x ∈ B ∧ IsOpen B}, topologicalKrullDim (↥B.val)
   refine le_antisymm (le_iInf fun B ↦ ?_) (le_iInf fun A ↦ ?_)
   · -- Pull the neighbourhood of `f x` back; the comparison is injectivity on specialisations.
     let A : {A : Set X // x ∈ A ∧ IsOpen A} :=
-      ⟨f ⁻¹' B.1, by simpa using B.2.1, B.2.2.preimage hcont⟩
-    have : QuasiSober ↥A.1 := A.2.2.isOpenEmbedding_subtypeVal.quasiSober
+      ⟨f ⁻¹' B.val, by simpa using B.property.1, B.property.2.preimage hcont⟩
+    have : QuasiSober ↥A.val := A.property.2.isOpenEmbedding_subtypeVal.quasiSober
     refine (iInf_le _ A).trans
       (topologicalKrullDim_le_of_continuous_of_specializes_injective
         (Subtype.map f fun _ hz ↦ hz) (hcont.subtype_map _)
@@ -100,29 +100,29 @@ theorem topologicalKrullDimAt_eq_of_isClosedMap_of_specializes_injective
           (hinj ((subtype_specializes_iff z w).mp hzw) (congrArg Subtype.val hEq)))
   · -- The complement of the image of the complement is a neighbourhood of `f x` whose inverse
     -- image sits inside `A`; the comparison is the lifting of specialisations.
-    have hVopen : IsOpen ((f '' A.1ᶜ)ᶜ) :=
-      (hclosed _ (isClosed_compl_iff.mpr A.2.2)).isOpen_compl
-    have hxV : f x ∈ (f '' A.1ᶜ)ᶜ := by
+    have hVopen : IsOpen ((f '' A.valᶜ)ᶜ) :=
+      (hclosed _ (isClosed_compl_iff.mpr A.property.2)).isOpen_compl
+    have hxV : f x ∈ (f '' A.valᶜ)ᶜ := by
       rintro ⟨w, hw, hfw⟩
       have hwx : w ∈ ({x} : Set X) := by rw [← hfib]; exact hfw
-      exact hw (hwx ▸ A.2.1)
-    have hpre : f ⁻¹' (f '' A.1ᶜ)ᶜ ⊆ A.1 := fun z hz ↦ by
+      exact hw (hwx ▸ A.property.1)
+    have hpre : f ⁻¹' (f '' A.valᶜ)ᶜ ⊆ A.val := fun z hz ↦ by
       by_contra hzA
       exact hz ⟨z, hzA, rfl⟩
-    have : QuasiSober ↥((f '' A.1ᶜ)ᶜ) := hVopen.isOpenEmbedding_subtypeVal.quasiSober
-    have : QuasiSober ↥(f ⁻¹' (f '' A.1ᶜ)ᶜ) :=
+    have : QuasiSober ↥((f '' A.valᶜ)ᶜ) := hVopen.isOpenEmbedding_subtypeVal.quasiSober
+    have : QuasiSober ↥(f ⁻¹' (f '' A.valᶜ)ᶜ) :=
       (hVopen.preimage hcont).isOpenEmbedding_subtypeVal.quasiSober
-    refine (iInf_le _ (⟨(f '' A.1ᶜ)ᶜ, hxV, hVopen⟩ :
+    refine (iInf_le _ (⟨(f '' A.valᶜ)ᶜ, hxV, hVopen⟩ :
       {B : Set Y // f x ∈ B ∧ IsOpen B})).trans ?_
     refine le_trans (topologicalKrullDim_le_of_surjective_of_specializingMap_or_generalizingMap
       (Subtype.map f fun _ hz ↦ hz) (hcont.subtype_map _) (fun b ↦ ?_)
       (Or.inl fun z b hzb ↦ ?_)) ?_
-    · obtain ⟨z, hz⟩ := hsurj b.1
-      exact ⟨⟨z, hz ▸ b.2⟩, Subtype.ext hz⟩
-    · have hzb' : (⟨f z.1, z.2⟩ : ↥((f '' A.1ᶜ)ᶜ)) ⤳ b := hzb
+    · obtain ⟨z, hz⟩ := hsurj b.val
+      exact ⟨⟨z, hz ▸ b.property⟩, Subtype.ext hz⟩
+    · have hzb' : (⟨f z.val, z.property⟩ : ↥((f '' A.valᶜ)ᶜ)) ⤳ b := hzb
       obtain ⟨w, hzw, hfw⟩ :=
         hclosed.specializingMap ((subtype_specializes_iff _ _).mp hzb')
-      exact ⟨⟨w, hfw ▸ b.2⟩,
+      exact ⟨⟨w, hfw ▸ b.property⟩,
         (subtype_specializes_iff _ _).2 hzw, Subtype.ext hfw⟩
     · exact Topology.IsInducing.topologicalKrullDim_le
         (Topology.IsEmbedding.inclusion hpre).isInducing
@@ -182,28 +182,28 @@ theorem topologicalKrullDimAt_support_eq_of_isIntegral [Module.Finite R M] [Modu
       hTclosed hmaps)
     (fun w ↦ ?_) (fun z w hzw hEq ↦ ?_) ⟨p, hp⟩ ?_
   · -- Going up: every prime in the support downstairs is the contraction of one upstairs.
-    have hann : (Module.annihilator S M).comap (algebraMap R S) ≤ w.1.asIdeal := by
+    have hann : (Module.annihilator S M).comap (algebraMap R S) ≤ w.val.asIdeal := by
       rw [← annihilator_eq_comap_annihilator (S := S) (M := M)]
-      exact Module.mem_support_iff_of_finite.mp w.2
-    have : w.1.asIdeal.IsPrime := w.1.isPrime
+      exact Module.mem_support_iff_of_finite.mp w.property
+    have : w.val.asIdeal.IsPrime := w.val.isPrime
     obtain ⟨P, hPge, hPprime, hPcomap⟩ :=
-      Ideal.exists_ideal_over_prime_of_isIntegral w.1.asIdeal (Module.annihilator S M) hann
+      Ideal.exists_ideal_over_prime_of_isIntegral w.val.asIdeal (Module.annihilator S M) hann
     exact ⟨⟨⟨P, hPprime⟩, Module.mem_support_iff_of_finite.mpr hPge⟩,
       Subtype.ext (PrimeSpectrum.ext hPcomap)⟩
   · -- Contraction along an integral map is strictly monotone, hence injective on
     -- specialisations.
-    have hle : z.1 ≤ w.1 := (PrimeSpectrum.le_iff_specializes z.1 w.1).mpr
+    have hle : z.val ≤ w.val := (PrimeSpectrum.le_iff_specializes z.val w.val).mpr
       ((subtype_specializes_iff z w).mp hzw)
     rcases eq_or_lt_of_le hle with h | hlt
     · exact Subtype.ext h
-    · have : z.1.asIdeal.IsPrime := z.1.isPrime
-      exact absurd (congrArg (fun v : Module.support R M ↦ v.1.asIdeal) hEq)
-        (Ideal.IsIntegral.comap_lt_comap (R := R)
-          ((PrimeSpectrum.asIdeal_lt_asIdeal z.1 w.1).mpr hlt)).ne
+    · have : z.val.asIdeal.IsPrime := z.val.isPrime
+      exact absurd (congrArg (fun v : Module.support R M ↦ v.val.asIdeal) hEq)
+        (Ideal.IsIntegral.under_lt_under (R := R)
+          ((PrimeSpectrum.asIdeal_lt_asIdeal z.val w.val).mpr hlt)).ne
   · -- The fibre of the contraction over `q` is the single prime `p`.
     ext z
     simp only [Set.mem_preimage, Set.mem_singleton_iff]
-    exact ⟨fun h ↦ Subtype.ext (huniq z.1 (congrArg (fun v : Module.support R M ↦ v.1) h)),
+    exact ⟨fun h ↦ Subtype.ext (huniq z.val (congrArg (fun v : Module.support R M ↦ v.val) h)),
       fun h ↦ by rw [h]⟩
 
 end Module

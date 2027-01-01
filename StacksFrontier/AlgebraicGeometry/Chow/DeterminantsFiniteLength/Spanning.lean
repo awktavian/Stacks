@@ -48,11 +48,11 @@ submodule, and appending keeps admissibility because the maximal ideal kills the
 public theorem exists_admissible_generator
     {R : Type u} [CommRing R] [IsLocalRing R] {M : Type v}
     [AddCommGroup M] [Module R M] (hM : IsFiniteLength R M) :
-    ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.1) = ⊤ := by
+    ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.val) = ⊤ := by
   classical
   refine IsFiniteLength.rec (R := R)
     (motive := fun M _ _ _ =>
-      ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.1) = ⊤)
+      ∃ e : AdmissibleSequence R M, Submodule.span R (Set.range e.val) = ⊤)
     ?_ ?_ hM
   · intro M _ _ hSub
     have hlen0 : moduleLength R M = 0 := by simp [moduleLength]
@@ -82,11 +82,11 @@ public theorem exists_admissible_generator
     obtain ⟨q, hq⟩ : ∃ q : M ⧸ N, q ≠ 0 := exists_ne 0
     obtain ⟨x, hxq⟩ := N.mkQ_surjective q
     have hxq0 : N.mkQ x ≠ 0 := by simpa [hxq] using hq
-    let e0 : Fin (n + 1) → M := Fin.snoc (fun i => (eN.1 i : M)) x
+    let e0 : Fin (n + 1) → M := Fin.snoc (fun i => (eN.val i : M)) x
     let S : Submodule R M := Submodule.span R (Set.range e0)
     have hNmem : ∀ z : N, (z : M) ∈ S := by
       intro z
-      have hz : z ∈ Submodule.span R (Set.range eN.1) := by
+      have hz : z ∈ Submodule.span R (Set.range eN.val) := by
         rw [hgenN]
         exact Submodule.mem_top
       induction hz using Submodule.span_induction with
@@ -106,7 +106,7 @@ public theorem exists_admissible_generator
         (show N.mkQ y ∈ R ∙ N.mkQ x by rw [hspanQ]; exact Submodule.mem_top)
       have hyN : y - a • x ∈ N := by
         apply (Submodule.Quotient.mk_eq_zero N).mp
-        show N.mkQ (y - a • x) = 0
+        change N.mkQ (y - a • x) = 0
         rw [map_sub, map_smul, ha, sub_self]
       simpa using S.add_mem (hNmem ⟨y - a • x, hyN⟩) (S.smul_mem a hxS)
     have hadm0 : IsAdmissibleSequence (R := R) e0 := by
@@ -115,28 +115,28 @@ public theorem exists_admissible_generator
       · intro r hr
         have hrxN : r • x ∈ N := by
           apply (Submodule.Quotient.mk_eq_zero N).mp
-          show N.mkQ (r • x) = 0
+          change N.mkQ (r • x) = 0
           rw [map_smul, maximalIdeal_smul_eq_zero_of_simple hr (N.mkQ x)]
         let rxN : N := ⟨r • x, hrxN⟩
-        have hz : rxN ∈ Submodule.span R (Set.range eN.1) := by
+        have hz : rxN ∈ Submodule.span R (Set.range eN.val) := by
           rw [hgenN]
           exact Submodule.mem_top
         have hmapmem : (r • x : M) ∈
-            Submodule.map N.subtype (Submodule.span R (Set.range eN.1)) :=
+            Submodule.map N.subtype (Submodule.span R (Set.range eN.val)) :=
           Submodule.mem_map.mpr ⟨rxN, hz, rfl⟩
         rw [Submodule.map_span] at hmapmem
-        have hincl' : N.subtype '' Set.range eN.1 ⊆ e0 '' Set.Iio (Fin.last n) := by
+        have hincl' : N.subtype '' Set.range eN.val ⊆ e0 '' Set.Iio (Fin.last n) := by
           rintro y ⟨z, ⟨i, rfl⟩, rfl⟩
           exact ⟨i.castSucc, Fin.castSucc_lt_last i, by simp [e0, Fin.snoc_castSucc]⟩
         simpa only [spanBefore, e0, Fin.snoc_last] using
           Submodule.span_mono hincl' hmapmem
       · intro i r hr
-        have hz := eN.2 i r hr
-        have hmapmem : (r • eN.1 i : M) ∈
-            Submodule.map N.subtype (spanBefore (R := R) eN.1 i) :=
-          Submodule.mem_map.mpr ⟨r • eN.1 i, hz, rfl⟩
+        have hz := eN.property i r hr
+        have hmapmem : (r • eN.val i : M) ∈
+            Submodule.map N.subtype (spanBefore (R := R) eN.val i) :=
+          Submodule.mem_map.mpr ⟨r • eN.val i, hz, rfl⟩
         rw [spanBefore, Submodule.map_span] at hmapmem
-        have hincl : N.subtype '' (eN.1 '' Set.Iio i) ⊆
+        have hincl : N.subtype '' (eN.val '' Set.Iio i) ⊆
             e0 '' Set.Iio i.castSucc := by
           rintro y ⟨z, ⟨j, hj, rfl⟩, rfl⟩
           exact ⟨j.castSucc, by simpa using hj, by simp [e0, Fin.snoc_castSucc]⟩

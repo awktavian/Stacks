@@ -86,10 +86,10 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X' Y' T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.1)
-  (hZ : IsFirstOrderThickening B S hS X' Z.1) (a' : X' ⟶ Y')
-  (W : ClosedSubspaces B S hS Y'.1) (p : Y' ⟶ T)
-  (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨W.1.toFunctor, W.2.1⟩)
+  {X' Y' T : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X'.obj)
+  (hZ : IsFirstOrderThickening B S hS X' Z.val) (a' : X' ⟶ Y')
+  (W : ClosedSubspaces B S hS Y'.obj) (p : Y' ⟶ T)
+  (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ ⟨W.val.toFunctor, W.property.1⟩)
   (hcompat : subspaceInclusion B S hS X' Z ≫ a' = a ≫ subspaceInclusion B S hS Y' W)
   (θ : (modulePullback B S hS a).obj
       (sheafOfDifferentials B S hS (subspaceInclusion B S hS Y' W ≫ p)) ⟶
@@ -113,7 +113,7 @@ theorem derivationModificationHomOfMap_toToposHom :
 `AlgebraicGeometry.Space.derivationModificationHomOfMap` with the map of
 [Stacks Project, Tag 04D0]. -/
 theorem derivationModificationHomOfMap_fSharp_apply
-    (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+    (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x : (smallEtaleRingedTopos B S hS Y').O.obj.obj V') :
     (((derivationModificationHomOfMap B S hS Z hZ a' W p a hcompat θ).fSharp.hom.app V').hom x) =
       ((smallEtaleRingedToposHom B S hS a').fSharp.hom.app V').hom x +
@@ -127,12 +127,12 @@ chart.  The vanishing is then transported to the small étale site of `Y'` — w
 describes the sections of the direct image — by
 `Stacks.Sheaves.ToposPushforward.pushforward_map_apply_eq_zero_of_mem_range`. -/
 theorem structureSharp_map_thickeningConormalDerivation_eq_zero
-    (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+    (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x : (structureRingSheaf B S hS Y').obj.obj V') :
     ((((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS a').toToposHom).map
           (structureSharpCommRing B S hS (subspaceInclusion B S hS X' Z))).hom.app V').hom
         ((smallEtaleDirectImage B S hS a' ⋙
-            CategoryTheory.Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y'.1) V').map
+            CategoryTheory.Sheaf.sectionsFunctor (SmallEtale.topology B S hS Y'.obj) V').map
           ((CategoryTheory.Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map
             (firstOrderConormalModuleι B S hS Z hZ))
           ((thickeningConormalDerivation B S hS Z a' W p a hcompat θ).d x))) = 0 :=
@@ -151,7 +151,7 @@ theorem structureSharp_map_thickeningConormalDerivation_eq_zero
 factorization of the values folded back in.  For [Stacks Project, Tag 04D0] it is the source's
 equation `i_X^♯ ∘ α = a^♯ ∘ i_Y^♯`: the modification by `D` is invisible to `i_X^♯`. -/
 theorem structureSharp_map_thickeningDerivationFun_eq_zero
-    (V' : (SmallEtale B S hS Y'.1)ᵒᵖ)
+    (V' : (SmallEtale B S hS Y'.obj)ᵒᵖ)
     (x : (structureRingSheaf B S hS Y').obj.obj V') :
     ((((pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS a').toToposHom).map
           (structureSharpCommRing B S hS (subspaceInclusion B S hS X' Z))).hom.app V').hom
@@ -175,6 +175,18 @@ theorem derivationModificationHomOfMap_fSharp_comp_eq :
           (structureSharpCommRing B S hS (subspaceInclusion B S hS X' Z)) :=
   (thickeningRingSheafDerivation B S hS Z hZ a' W p a hcompat θ).add_comp_eq _
     (structureSharp_map_thickeningDerivationFun_eq_zero B S hS Z hZ a' W p a hcompat θ)
+
+/-- Pullbacks of sheaves on the small étale site of `X'` (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullbacks_sheaf_DerivationModificationMorphism :
+    Limits.HasPullbacks (Sheaf (smallEtaleRingedTopos B S hS X').J (Type u)) :=
+  inferInstance
+
+/-- Pullbacks of sheaves on the small étale site of `X'`, as a high-priority shortcut. -/
+local instance (priority := high) hasPullback_sheaf_DerivationModificationMorphism
+    {P Q R : Sheaf (smallEtaleRingedTopos B S hS X').J (Type u)} (f : P ⟶ R) (g : Q ⟶ R) :
+    Limits.HasLimit (Limits.cospan f g) :=
+  Limits.HasLimitsOfShape.has_limit _
 
 /-- **`α` is a morphism of locally ringed topoi**, with nothing assumed beyond the source's
 hypotheses.  This is the `isLocallyRinged` input that [Stacks Project, Tag 05ZN] consumes for
@@ -317,7 +329,7 @@ properties that Stacks 05ZN consumes -- locally ringed, the square, the O_T-alge
 their small etale ringed topoi over a base, isRecoveredFromSmallEtale_holds; the uniqueness alone \
 is also eq_of_derivationModificationHomOfMap_induces"]
 theorem existsUnique_hom_of_derivationModificationHomOfMap
-    (hW : IsFirstOrderThickening B S hS Y' W.1) :
+    (hW : IsFirstOrderThickening B S hS Y' W.val) :
     ∃! b' : X' ⟶ Y', InducesSmallEtaleRingedToposHom B S hS b'
         (derivationModificationHomOfMap B S hS Z hZ a' W p a hcompat θ) ∧
       subspaceInclusion B S hS X' Z ≫ b' = a ≫ subspaceInclusion B S hS Y' W ∧

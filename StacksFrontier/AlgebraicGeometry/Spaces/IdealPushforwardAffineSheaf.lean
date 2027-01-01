@@ -136,25 +136,25 @@ schemes.**  The underlying scheme of the base change of a chart morphism is the 
 schemes, by `AlgebraicGeometry.Space.representablePullbackMap_isPullback_scheme`, and the étale
 precoverage of schemes is stable under base change. -/
 theorem etalePrecoverage_smallBaseChange_ofArrows (f : Y ⟶ X)
-    (hf : yoneda.relativelyRepresentable f.hom) {Q : SmallEtale B S hS X.1} {ι : Type*}
-    (Z : ι → SmallEtale B S hS X.1) (a : ∀ i, Z i ⟶ Q)
+    (hf : yoneda.relativelyRepresentable f.hom) {Q : SmallEtale B S hS X.obj} {ι : Type*}
+    (Z : ι → SmallEtale B S hS X.obj) (a : ∀ i, Z i ⟶ Q)
     (h : Presieve.ofArrows
-        (fun i ↦ (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj (Z i)))
+        (fun i ↦ (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj (Z i)))
         (fun i ↦ (BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS X.1).map (a i))) ∈
+          ((SmallEtale.toOver B S hS X.obj).map (a i))) ∈
       Scheme.etalePrecoverage
-        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj Q))) :
+        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj Q))) :
     Presieve.ofArrows
-        (fun i ↦ (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj
+        (fun i ↦ (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj
           ((smallBaseChange B S hS f hf).obj (Z i))))
-        (fun i ↦ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map
+        (fun i ↦ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map
           ((smallBaseChange B S hS f hf).map (a i)))) ∈
       Scheme.etalePrecoverage
-        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj
+        ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj
           ((smallBaseChange B S hS f hf).obj Q))) :=
   Precoverage.mem_coverings_of_isPullback _ h
-    ((BigFppfOver.toScheme B S hS).map (hf.snd Q.1.hom)) _
-    (fun i ↦ (BigFppfOver.toScheme B S hS).map (hf.snd (Z i).1.hom))
+    ((BigFppfOver.toScheme B S hS).map (hf.snd Q.obj.hom)) _
+    (fun i ↦ (BigFppfOver.toScheme B S hS).map (hf.snd (Z i).obj.hom))
     fun i ↦ representablePullbackMap_isPullback_scheme B S hS f hf (a i)
 
 /-- **Small-chart base change along a representable morphism of algebraic spaces is cover
@@ -168,19 +168,19 @@ This is what transports a covering sieve from the small étale site of `X` to th
 restriction of sheaves along the comparison with the spaces-étale site. -/
 theorem coverPreserving_smallBaseChange (f : Y ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    CoverPreserving (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1)
+    CoverPreserving (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj)
       (smallBaseChange B S hS f hf) := by
   have := preservesPullbacks_smallBaseChange B S hS f hf
-  refine coverPreserving_of_generators _ (SmallEtale.precoverage B S hS X.1) _ ?_
+  refine coverPreserving_of_generators _ (SmallEtale.precoverage B S hS X.obj) _ ?_
   intro Q R hR
   obtain ⟨E, rfl, hE⟩ := hR
-  have h1 : Presieve.ofArrows E.X E.f ∈ SmallEtale.precoverage B S hS X.1 Q := ⟨E, rfl, hE⟩
+  have h1 : Presieve.ofArrows E.X E.f ∈ SmallEtale.precoverage B S hS X.obj Q := ⟨E, rfl, hE⟩
   rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff,
     BigFppfSite.etalePrecoverage_eq_comap, Precoverage.mem_comap_iff,
     Presieve.map_ofArrows, Presieve.map_ofArrows] at h1
   have h2 := etalePrecoverage_smallBaseChange_ofArrows B S hS f hf E.X E.f h1
-  refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
-    (SmallEtale.ofArrows_mem_topology B S hS Y.1
+  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
+    (SmallEtale.ofArrows_mem_topology B S hS Y.obj
       (fun i ↦ (smallBaseChange B S hS f hf).obj (E.X i))
       (fun i ↦ (smallBaseChange B S hS f hf).map (E.f i)) h2)
   rintro V v ⟨W, w, g, ⟨i⟩, rfl⟩
@@ -189,7 +189,7 @@ theorem coverPreserving_smallBaseChange (f : Y ⟶ X)
 /-! ### The inverse-image ideal -/
 
 variable (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.1 X.2)).Submodule)
+  (I : (SheafOfModules.unit (smallEtaleRingSheaf B S hS X.obj X.property)).Submodule)
 
 /-- A sheaf of ideals of `𝒪_Y` *bounds the inverse-image ideal* when, for every étale chart `Q`
 of `X`, its sections over the base-changed chart `Q ×_X Y` contain the pullback `f♯(a)` of every
@@ -197,8 +197,8 @@ section `a` of `I` over `Q`.
 
 These are the local sections which the source uses to describe `f⁻¹I` acting on `𝒪_Y`. -/
 def IsPullbackIdealUpperBound
-    (P : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).Submodule) : Prop :=
-  ∀ (Q : SmallEtale B S hS X.1) (a : chartSectionsRing B S hS X Q),
+    (P : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).Submodule) : Prop :=
+  ∀ (Q : SmallEtale B S hS X.obj) (a : chartSectionsRing B S hS X Q),
     a ∈ chartSectionsIdeal B S hS X I Q →
       chartIdealPullbackHom B S hS f hf Q a ∈
         P.obj (op ((smallBaseChange B S hS f hf).obj Q))
@@ -209,12 +209,12 @@ the pullback along `f♯` of every section of `I` over an étale chart of `X`.
 This is the image in `𝒪_Y` of the sheaf of ideals `f⁻¹I` of `f⁻¹𝒪_X` under the structure map
 `f♯` of Stacks 03G8, which is the ideal that acts on the `𝒪_Y`-modules in Stacks 0GF8. -/
 def pullbackIdealSubsheaf :
-    (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).Submodule :=
+    (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).Submodule :=
   sInf {P | IsPullbackIdealUpperBound B S hS f hf I P}
 
 /-- The inverse-image ideal contains the pullback of every section of `I` over an étale chart. -/
 theorem chartIdealPullbackHom_mem_pullbackIdealSubsheaf
-    (Q : SmallEtale B S hS X.1) {a : chartSectionsRing B S hS X Q}
+    (Q : SmallEtale B S hS X.obj) {a : chartSectionsRing B S hS X Q}
     (ha : a ∈ chartSectionsIdeal B S hS X I Q) :
     chartIdealPullbackHom B S hS f hf Q a ∈
       (pullbackIdealSubsheaf B S hS f hf I).obj
@@ -224,7 +224,7 @@ theorem chartIdealPullbackHom_mem_pullbackIdealSubsheaf
 /-- The inverse-image ideal is the smallest sheaf of ideals containing the pullbacks of the
 sections of `I`. -/
 theorem pullbackIdealSubsheaf_le
-    {P : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.1 Y.2)).Submodule}
+    {P : (SheafOfModules.unit (smallEtaleRingSheaf B S hS Y.obj Y.property)).Submodule}
     (hP : IsPullbackIdealUpperBound B S hS f hf I P) :
     pullbackIdealSubsheaf B S hS f hf I ≤ P :=
   sInf_le hP
@@ -237,7 +237,7 @@ theorem isPullbackIdealUpperBound_pullbackIdealSubsheaf :
 
 /-! ### One inclusion of Stacks 0GF8 -/
 
-variable (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.1 Y.2))
+variable (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.obj Y.property))
 
 /-- **The objectwise product `I · f_*F` over a chart `Q` of `X` lands in the objectwise product
 `(f⁻¹I) · F` over the base-changed chart `Q ×_X Y`.**
@@ -245,12 +245,12 @@ variable (F : SheafOfModules.{m} (smallEtaleRingSheaf B S hS Y.1 Y.2))
 The sections of `f_*F` over `Q` are the sections of `F` over `Q ×_X Y` with the `𝒪_X(Q)`-action
 restricted along `f♯`, so a product `a · s` with `a` a section of `I` over `Q` is the product
 `f♯(a) · s`, and `f♯(a)` is a section of the inverse-image ideal. -/
-theorem mem_presheafIdealSmul_pullback_of_mem_pushforward (Q : SmallEtale B S hS X.1)
+theorem mem_presheafIdealSmul_pullback_of_mem_pushforward (Q : SmallEtale B S hS X.obj)
     {z : F.val.obj (op ((smallBaseChange B S hS f hf).obj Q))}
-    (hz : z ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+    (hz : z ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
       (⊤ : ((smallBaseChangeModulePushforward B S hS f hf).obj F).Submodule).toSubmodule).obj
         (op Q)) :
-    z ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS Y.1 Y.2)
+    z ∈ (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS Y.obj Y.property)
       (pullbackIdealSubsheaf B S hS f hf I) (⊤ : F.Submodule).toSubmodule).obj
         (op ((smallBaseChange B S hS f hf).obj Q)) := by
   induction hz using Submodule.span_induction with
@@ -272,24 +272,24 @@ a covering sieve of `Q` lies in the product `(f⁻¹I) · F` over `Q ×_X Y`.
 The image of the covering sieve under small-chart base change is a covering sieve of `Q ×_X Y`
 by `AlgebraicGeometry.Space.coverPreserving_smallBaseChange`, and restricting along an arrow of
 it factors through the base change of an arrow of the given sieve. -/
-theorem mem_idealSmul_pullback_of_forall (Q : SmallEtale B S hS X.1)
+theorem mem_idealSmul_pullback_of_forall (Q : SmallEtale B S hS X.obj)
     {x : F.val.obj (op ((smallBaseChange B S hS f hf).obj Q))}
-    {T : Sieve Q} (hT : T ∈ SmallEtale.topology B S hS X.1 Q)
-    (hmem : ∀ ⦃Z : SmallEtale B S hS X.1⦄ (g : Z ⟶ Q), T.arrows g →
+    {T : Sieve Q} (hT : T ∈ SmallEtale.topology B S hS X.obj Q)
+    (hmem : ∀ ⦃Z : SmallEtale B S hS X.obj⦄ (g : Z ⟶ Q), T.arrows g →
       (((smallBaseChangeModulePushforward B S hS f hf).obj F).val.map g.op) x ∈
-        (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.1 X.2) I
+        (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS X.obj X.property) I
           (⊤ : ((smallBaseChangeModulePushforward B S hS f hf).obj F).Submodule).toSubmodule).obj
           (op Z)) :
-    x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.1 Y.2)
+    x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.obj Y.property)
       (pullbackIdealSubsheaf B S hS f hf I) (⊤ : F.Submodule)).obj
         (op ((smallBaseChange B S hS f hf).obj Q)) := by
-  refine Stacks.Sites.mem_idealSmul_of_mem (O := structureSheaf B S hS Y.1 Y.2) (M := F)
+  refine Stacks.Sites.mem_idealSmul_of_mem (O := structureSheaf B S hS Y.obj Y.property) (M := F)
     (I := pullbackIdealSubsheaf B S hS f hf I) (N := (⊤ : F.Submodule))
     (T := Sieve.functorPushforward (smallBaseChange B S hS f hf) T)
     ((coverPreserving_smallBaseChange B S hS f hf).cover_preserve hT) ?_
   rintro W w ⟨Q', g, w', hg, rfl⟩
   have h2 := mem_presheafIdealSmul_pullback_of_mem_pushforward B S hS f hf I F Q' (hmem g hg)
-  have h3 := (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS Y.1 Y.2)
+  have h3 := (Stacks.Sites.presheafIdealSmul (O := structureSheaf B S hS Y.obj Y.property)
     (pullbackIdealSubsheaf B S hS f hf I) (⊤ : F.Submodule).toSubmodule).map_mem w'.op h2
   have key : F.val.map (w' ≫ (smallBaseChange B S hS f hf).map g).op x =
       F.val.map w'.op (F.val.map ((smallBaseChange B S hS f hf).map g).op x) :=
@@ -308,15 +308,15 @@ products of sections there.
 
 Neither affineness of `f` nor quasi-coherence is used.  The opposite inclusion is the one that
 needs them; see the implementation notes. -/
-theorem mem_idealSmul_pullback_of_mem_pushforward (Q : SmallEtale B S hS X.1)
+theorem mem_idealSmul_pullback_of_mem_pushforward (Q : SmallEtale B S hS X.obj)
     {x : F.val.obj (op ((smallBaseChange B S hS f hf).obj Q))}
-    (hx : x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.1 X.2) I
+    (hx : x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS X.obj X.property) I
       (⊤ : ((smallBaseChangeModulePushforward B S hS f hf).obj F).Submodule)).obj (op Q)) :
-    x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.1 Y.2)
+    x ∈ (Stacks.Sites.idealSmul (O := structureSheaf B S hS Y.obj Y.property)
       (pullbackIdealSubsheaf B S hS f hf I) (⊤ : F.Submodule)).obj
         (op ((smallBaseChange B S hS f hf).obj Q)) := by
   have h :=
-    (Stacks.Sites.mem_idealSmul_iff (O := structureSheaf B S hS X.1 X.2)
+    (Stacks.Sites.mem_idealSmul_iff (O := structureSheaf B S hS X.obj X.property)
       (M := (smallBaseChangeModulePushforward B S hS f hf).obj F) (I := I)
       (N := (⊤ : ((smallBaseChangeModulePushforward B S hS f hf).obj F).Submodule))
       (Z := op Q) (x := x)).1 hx

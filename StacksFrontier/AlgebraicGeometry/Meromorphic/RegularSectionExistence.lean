@@ -74,10 +74,13 @@ application.
 **`K_X(𝒪_X) ≅ K_X` is proved by corepresentability, not by computing sections.** Both sides
 corepresent the functor of global sections — one by `SheafOfModules.unitHomEquiv`, the other by
 that equivalence composed with the change-of-rings adjunction — so the two comparison
-morphisms are mutually inverse by formal manipulation of the two bijections. No description of
-the sections of the sheafified tensor product is needed. The two compositions are computed in
-term mode: `rw` fails on these goals because the target is not type-correct at `implicit`
-transparency, the `Stacks.Sheaves.Differentials.ringSheaf` and
+morphisms are mutually inverse by formal manipulation of the two bijections. The adjunction is
+`AlgebraicGeometry.totalQuotientChangeOfRingsAdjunction`, built with Mathlib's sheafification of
+presheaves of modules, the one `AlgebraicGeometry.meromorphicSectionSheaf` is built with, and
+whose unit is the canonical map `AlgebraicGeometry.toMeromorphicSectionSheafAsModule`. No
+description of the sections of the sheafified tensor product is needed. The two compositions are
+computed in term mode: `rw` fails on these goals because the target is not type-correct at
+`implicit` transparency, the `Stacks.Sheaves.Differentials.ringSheaf` and
 `Stacks.SheafOfModules.TensorSheafification.structureSheaf` spellings of the sheaf of rings
 being only definitionally equal.
 
@@ -124,7 +127,7 @@ theorem isIso_map_piLift_of_isIso_piLift {C : Type u₁} [Category.{v₁} C] {D 
     refine Pi.hom_ext _ _ fun j ↦ ?_
     rw [Category.assoc, Category.assoc, Pi.mapIso_hom_π,
       ← Category.assoc (piComparison G f), piComparison_comp_π, ← Category.assoc,
-      ← G.map_comp, Pi.lift_π, Pi.lift_π, hq]
+      ← G.map_comp, Pi.lift_comp_π, Pi.lift_comp_π, hq]
   have h2 : IsIso (G.map (Pi.lift g) ≫ (piComparison G f ≫ (Pi.mapIso e).hom)) := by
     rw [key]; infer_instance
   exact IsIso.of_isIso_comp_right (G.map (Pi.lift g)) (piComparison G f ≫ (Pi.mapIso e).hom)
@@ -211,7 +214,7 @@ def meromorphicUnitToUnit :
 
 variable (X) in
 /-- The section of `K_X(𝒪_X)` given by the unit of extension of scalars at the structure
-sheaf. -/
+sheaf, the canonical map `AlgebraicGeometry.toMeromorphicSectionSheafAsModule`. -/
 def meromorphicUnitSection :
     (meromorphicSectionSheaf X.sheaf (SheafOfModules.unit X.ringCatSheaf)).sections :=
   ((SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj
@@ -228,10 +231,11 @@ def unitToMeromorphicUnit :
     (meromorphicUnitSection X)
 
 variable (X) in
-/-- The unit of extension of scalars, composed with the transpose of the canonical map
-`𝒪_X ⟶ K_X`, is the canonical map. -/
+/-- The unit of extension of scalars, the canonical map
+`AlgebraicGeometry.toMeromorphicSectionSheafAsModule`, composed with the transpose of the
+canonical map `𝒪_X ⟶ K_X`, is the canonical map. -/
 theorem unit_comp_meromorphicUnitToUnit :
-    (totalQuotientChangeOfRingsAdjunction X).unit.app (SheafOfModules.unit X.ringCatSheaf) ≫
+    toMeromorphicSectionSheafAsModule X (SheafOfModules.unit X.ringCatSheaf) ≫
         (SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).map
           (meromorphicUnitToUnit X) = toKUnit X :=
   (Adjunction.homEquiv_unit (adj := totalQuotientChangeOfRingsAdjunction X)
@@ -245,7 +249,7 @@ theorem unitToMeromorphicUnit_comp_meromorphicUnitToUnit :
     (J := Opens.grothendieckTopology X) X.totalQuotientSheaf)).unitHomEquiv.injective ?_
   rw [SheafOfModules.unitHomEquiv_comp_apply, unitToMeromorphicUnit, Equiv.apply_symm_apply,
     meromorphicUnitSection]
-  show ((SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj
+  change ((SheafOfModules.restrictScalars (toTotalQuotientRingSheaf X)).obj
       (SheafOfModules.unit (Stacks.Sheaves.Differentials.ringSheaf
         (J := Opens.grothendieckTopology X) X.totalQuotientSheaf))).unitHomEquiv
         ((totalQuotientChangeOfRingsAdjunction X).unit.app (SheafOfModules.unit X.ringCatSheaf) ≫
@@ -324,10 +328,10 @@ group of a local ring is trivial, so this is the affine triviality statement of
 theorem nonempty_iso_unit_of_isInvertible_spec_isLocalRing (R : Type u) [CommRing R]
     [IsLocalRing R] (M : (Spec (CommRingCat.of R)).Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible (Spec (CommRingCat.of R)).presheaf
-      (Spec (CommRingCat.of R)).ringCatSheaf.2 M] :
+      (Spec (CommRingCat.of R)).ringCatSheaf.property M] :
     Nonempty (M ≅ SheafOfModules.unit (Spec (CommRingCat.of R)).ringCatSheaf) :=
   have : Stacks.SheafOfModules.IsInvertible (Spec (CommRingCat.of R)).presheaf
-      (Spec (CommRingCat.of R)).ringCatSheaf.2 M :=
+      (Spec (CommRingCat.of R)).ringCatSheaf.property M :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ M).mpr ‹_›
   Stacks.PicardUFD.isTrivial_of_isInvertible_spec R M
 
@@ -337,11 +341,11 @@ ring of the scheme.** This is the source's choice of a generator of the stalk `L
 invertibility, see `AlgebraicGeometry.nonempty_pullback_fromSpecStalk_iso_unit`. -/
 theorem nonempty_pullback_fromSpecStalk_iso_unit_of_isInvertible (X : Scheme.{u})
     (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (x : X) :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (x : X) :
     Nonempty ((Scheme.Modules.pullback (X.fromSpecStalk x)).obj L ≅
       SheafOfModules.unit (Spec (X.presheaf.stalk x)).ringCatSheaf) :=
   have : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (Spec (X.presheaf.stalk x)).presheaf (Spec (X.presheaf.stalk x)).ringCatSheaf.2
+      (Spec (X.presheaf.stalk x)).presheaf (Spec (X.presheaf.stalk x)).ringCatSheaf.property
       ((Scheme.Modules.pullback (X.fromSpecStalk x)).obj L) :=
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback
       (X.fromSpecStalk x).toLRSHom.toShHom L
@@ -351,13 +355,13 @@ theorem nonempty_pullback_fromSpecStalk_iso_unit_of_isInvertible (X : Scheme.{u}
 contribution of the structure sheaf.** This is where the choice of a generator of `L_η` enters,
 as the triviality of `L` on `Spec 𝒪_{X, η}`. -/
 theorem nonempty_genericPointStalkKModule_iso_unit (X : Scheme.{u}) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (η : genericPoints X) :
     Nonempty (genericPointStalkKModule (SheafOfModules.unit X.ringCatSheaf) η ≅
       genericPointStalkKModule L η) :=
   ⟨(SheafOfModules.pushforward (toStalkSpecPushforwardRingCatSheafHom η)).mapIso
-    ((Scheme.Modules.pullbackUnitIso (X.fromSpecStalk η.1)) ≪≫
-      (nonempty_pullback_fromSpecStalk_iso_unit_of_isInvertible X L η.1).some.symm)⟩
+    ((Scheme.Modules.pullbackUnitIso (X.fromSpecStalk η.val)) ≪≫
+      (nonempty_pullback_fromSpecStalk_iso_unit_of_isInvertible X L η.val).some.symm)⟩
 
 /-! ### Existence of a regular meromorphic section -/
 
@@ -396,14 +400,14 @@ points are generic points of irreducible components and whose quasi-compact open
 finitely many irreducible components. -/
 @[ega "IV 20.1.8" "special case"]
 theorem nonempty_unit_iso_meromorphicSectionSheaf (X : Scheme.{u}) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) :
     Nonempty (SheafOfModules.unit (Stacks.Sheaves.Differentials.ringSheaf
         (J := Opens.grothendieckTopology X) X.totalQuotientSheaf) ≅
       meromorphicSectionSheaf X.sheaf L) := by
   have hqc : L.IsQuasicoherent :=
-    have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L :=
+    have : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L :=
       (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ L).mpr ‹_›
     Stacks.SheafOfModules.Scheme.isQuasicoherent_of_isInvertible _ L
   have e (F : X.Modules) [F.IsQuasicoherent] :=
@@ -417,7 +421,7 @@ theorem nonempty_unit_iso_meromorphicSectionSheaf (X : Scheme.{u}) (L : X.Module
 weakly associated points are generic points of irreducible components and whose quasi-compact
 opens have finitely many irreducible components. -/
 theorem exists_isRegularMeromorphicSection (X : Scheme.{u}) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) :
     ∃ s : MeromorphicSection X.sheaf L, IsRegularMeromorphicSection X.sheaf L s :=
@@ -435,7 +439,8 @@ theorem finite_irreducibleComponents_of_irreducibleSpace (X : Scheme.{u})
     exact Set.toFinite _
   · have hpre : IsPreirreducible (V : Set X) := by
       intro A B hA hB ⟨a, ha, haA⟩ ⟨b, hb, hbB⟩
-      obtain ⟨z, hzA, hzB⟩ := nonempty_preirreducible_inter (V.2.inter hA) (V.2.inter hB)
+      obtain ⟨z, hzA, hzB⟩ := nonempty_preirreducible_inter (V.is_open'.inter
+          hA) (V.is_open'.inter hB)
         ⟨a, ha, haA⟩ ⟨b, hb, hbB⟩
       exact ⟨z, ⟨hzA.1, hzA.2, hzB.2⟩⟩
     have : IrreducibleSpace ((V : Set X) : Type u) := Subtype.irreducibleSpace ⟨hV, hpre⟩
@@ -448,7 +453,7 @@ section. -/
 @[stacks 02OZ "case (3), X locally Noetherian without embedded points", stacks 0EMI]
 theorem exists_isRegularMeromorphicSection_of_hasNoEmbeddedPoints (X : Scheme.{u})
     [IsLocallyNoetherian X] (hX : HasNoEmbeddedPoints X) (L : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     ∃ s : MeromorphicSection X.sheaf L, IsRegularMeromorphicSection X.sheaf L s :=
   exists_isRegularMeromorphicSection X L
     (schemeWeaklyAssociatedPoints_eq_genericPoints_of_hasNoEmbeddedPoints X hX).le

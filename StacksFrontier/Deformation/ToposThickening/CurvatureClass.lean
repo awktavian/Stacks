@@ -198,9 +198,7 @@ structure IdealKernel {O O₀ : Sheaf J CommRingCat.{w}} {f : O ⟶ O₀} {I : S
   makes the identification canonical rather than one of its multiples. -/
   emb_tmul (n : ℤ) (U : Cᵒᵖ) (x : (L.F.X n).val.obj U) (a : I.val.obj U) :
     (emb n).val.app U
-        (((PresheafOfModules.sheafificationAdjunction
-          (R := Stacks.SheafOfModules.Tensor.ringSheaf O₀)
-          (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf O₀).obj)).unit.app
+        (((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction O₀).unit.app
           (PresheafOfModules.tensorObj ((L.baseChange.complex.X n)).val I.val)).app U
           ((L.baseChange.unit n).val.app U x ⊗ₜ[O₀.obj.obj U] a)) =
       (show (Stacks.SheafOfModules.Tensor.ringSheaf O).obj.obj U from S.incl U a) • x
@@ -439,7 +437,8 @@ instance isIso_Q_map_baseChange_map {L : FlatLift f K₀} :
 square-zero extension of sheaves of rings with ideal sheaf `I`. It is the curvature of the
 lifted differential of a bounded above flat lift of `K₀`, transported along the
 quasi-isomorphism identifying the reduction of that lift with `K₀`. -/
-@[stacks 0DIU "variant: at a supplied derived ideal tensor datum D; the tag is Deformation.ComplexLift.tensorOmegaMinus, the map K₀ ⟶ (K₀ ⊗^L I)[2]"]
+@[stacks 0DIU "variant: at a supplied derived ideal tensor datum D; the tag is \
+  Deformation.ComplexLift.tensorOmegaMinus, the map K₀ ⟶ (K₀ ⊗^L I)[2]"]
 def obstructionMap {L : FlatLift f K₀} (T : IdealKernel S L) :
     DerivedCategory.Q.obj K₀ ⟶ (D.functor.obj (DerivedCategory.Q.obj K₀))⟦(2 : ℤ)⟧ :=
   inv (DerivedCategory.Q.map L.baseChange.map) ≫ derivedCurvature D T ≫

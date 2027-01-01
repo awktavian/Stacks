@@ -70,7 +70,7 @@ theorem fibreRestrict_fibreRestrict_comp [LocallyOfFiniteType sE] {z : B} {x : V
       fibreRestrict C sE q z j n c := by
   have hset : q.base ⁻¹' {z} ∩ (q ≫ p).base ⁻¹' {x} = q.base ⁻¹' {z} := by
     refine Set.inter_eq_left.mpr fun w hw ↦ ?_
-    show p.base (q.base w) = x
+    change p.base (q.base w) = x
     rw [show q.base w = z from hw, hz]
   rw [fibreRestrict, fibreRestrict, milnorChainRestrict_milnorChainRestrict, hset]
 
@@ -83,13 +83,13 @@ theorem eq_of_forall_fibreRestrict_eq [LocallyOfFiniteType sE] {x : V} {j : ℤ}
     (h : ∀ z : B, p.base z = x → fibreRestrict C sE q z j n a = fibreRestrict C sE q z j n b) :
     a = b := by
   refine Subtype.ext (funext fun w ↦ ?_)
-  by_cases hw : p.base (q.base w.1) = x
-  · simpa [milnorChainRestrict_apply_of_mem (T := q.base ⁻¹' {q.base w.1}) _
-      (show w.1 ∈ q.base ⁻¹' {q.base w.1} from rfl)] using
-      congrArg (fun c : MilnorChainGroup C sE j n ↦ c.1 w) (h _ hw)
-  · have h1 := congrArg (fun c : MilnorChainGroup C sE j n ↦ c.1 w) ha
-    have h2 := congrArg (fun c : MilnorChainGroup C sE j n ↦ c.1 w) hb
-    rw [milnorChainRestrict_apply_of_notMem _ (show w.1 ∉ (q ≫ p).base ⁻¹' {x} from hw)] at h1 h2
+  by_cases hw : p.base (q.base w.val) = x
+  · simpa [milnorChainRestrict_apply_of_mem (T := q.base ⁻¹' {q.base w.val}) _
+      (show w.val ∈ q.base ⁻¹' {q.base w.val} from rfl)] using
+      congrArg (fun c : MilnorChainGroup C sE j n ↦ c.val w) (h _ hw)
+  · have h1 := congrArg (fun c : MilnorChainGroup C sE j n ↦ c.val w) ha
+    have h2 := congrArg (fun c : MilnorChainGroup C sE j n ↦ c.val w) hb
+    rw [milnorChainRestrict_apply_of_notMem _ (show w.val ∉ (q ≫ p).base ⁻¹' {x} from hw)] at h1 h2
     rw [← h1, ← h2]
 
 include hp hbp in
@@ -122,8 +122,8 @@ omit [LocallyOfFiniteType sE] in
 /-- A point carrying a chain supported on the fibre of `g` over `x` lies over `x`. -/
 private theorem base_eq_of_fibreRestrict_eq_self {x : V} {j : ℤ} {n : ℕ}
     {c : MilnorChainGroup C sE j n}
-    (hc : fibreRestrict C sE g x j n c = c) {ξ : pointsOfDimension C sE j} (hξ : c.1 ξ ≠ 0) :
-    g.base ξ.1 = x := by
+    (hc : fibreRestrict C sE g x j n c = c) {ξ : pointsOfDimension C sE j} (hξ : c.val ξ ≠ 0) :
+    g.base ξ.val = x := by
   rw [← hc] at hξ
   by_contra h
   exact hξ (milnorChainRestrict_apply_of_notMem _ h)
@@ -134,23 +134,23 @@ it, then the part of `c` on the fibre has no divisor on the fibre either. -/
 theorem fibreRestrict_divisor_fibreRestrict_eq_zero {x : V} (k : ℤ)
     (c : PointwiseKOneGroup C sE k)
     (hc : fibreRestrict C sE g x k 0 (pointwiseDivisorDifferential C sE k c) = 0)
-    (hsp : ∀ ξ : pointsOfDimension C sE (k + 1), c.1 ξ ≠ 0 → g.base ξ.1 ≠ x →
-      ∀ y : E, g.base y = x → ¬ (ξ.1 ⤳ y)) :
+    (hsp : ∀ ξ : pointsOfDimension C sE (k + 1), c.val ξ ≠ 0 → g.base ξ.val ≠ x →
+      ∀ y : E, g.base y = x → ¬ (ξ.val ⤳ y)) :
     fibreRestrict C sE g x k 0 (pointwiseDivisorDifferential C sE k
       (fibreRestrict C sE g x (k + 1) 1 c)) = 0 := by
   have hrest : fibreRestrict C sE g x k 0 (pointwiseDivisorDifferential C sE k
       (c - fibreRestrict C sE g x (k + 1) 1 c)) = 0 := by
     refine milnorChainRestrict_pointwiseDivisorDifferential_eq_zero k _ fun ξ hξ y hy ↦ ?_
-    have hval : (c - fibreRestrict C sE g x (k + 1) 1 c).1 ξ =
-        c.1 ξ - (fibreRestrict C sE g x (k + 1) 1 c).1 ξ := rfl
-    have hgξ : g.base ξ.1 ≠ x := by
+    have hval : (c - fibreRestrict C sE g x (k + 1) 1 c).val ξ =
+        c.val ξ - (fibreRestrict C sE g x (k + 1) 1 c).val ξ := rfl
+    have hgξ : g.base ξ.val ≠ x := by
       intro h
-      rw [hval, milnorChainRestrict_apply_of_mem _ (show ξ.1 ∈ g.base ⁻¹' {x} from h),
+      rw [hval, milnorChainRestrict_apply_of_mem _ (show ξ.val ∈ g.base ⁻¹' {x} from h),
         sub_self] at hξ
       exact hξ rfl
     refine hsp ξ (fun h0 ↦ ?_) hgξ y hy
     rw [hval, h0, milnorChainRestrict_apply_of_notMem _
-      (show ξ.1 ∉ g.base ⁻¹' {x} from hgξ), sub_zero] at hξ
+      (show ξ.val ∉ g.base ⁻¹' {x} from hgξ), sub_zero] at hξ
     exact hξ rfl
   have hsub := congrArg (fibreRestrict C sE g x k 0)
     (congrArg (pointwiseDivisorDifferential C sE k)
@@ -169,10 +169,10 @@ theorem fibreRestrict_divisor_fibreRestrict_boundary {x : V} (k : ℤ)
     (by rw [pointwiseDivisorDifferential_pointwiseMilnorBoundary, map_zero]) ?_
   intro ξ hξ hgξ y hy hspec
   obtain ⟨w, hw, hws⟩ := exists_specializes_of_pointwiseMilnorBoundary_apply_ne_zero k η hξ
-  have h1 : x ⤳ g.base ξ.1 := by
+  have h1 : x ⤳ g.base ξ.val := by
     rw [← base_eq_of_fibreRestrict_eq_self C sE g hη hw]
     exact hws.map g.continuous
-  have h2 : g.base ξ.1 ⤳ x := hy ▸ hspec.map g.continuous
+  have h2 : g.base ξ.val ⤳ x := hy ▸ hspec.map g.continuous
   exact hgξ (h2.antisymm h1).eq
 
 omit [LocallyOfFiniteType sE] in
@@ -182,19 +182,19 @@ theorem finite_setOf_fibreRestrict_ne_zero [QuasiCompact g] {j : ℤ} {n : ℕ}
     (a : MilnorChainGroup C sE j n) (W : V.Opens) (hW : IsCompact (W : Set V)) :
     {z : V | z ∈ W ∧ fibreRestrict C sE g z j n a ≠ 0}.Finite := by
   obtain ⟨U, hU, hWU⟩ := exists_isCompact_opens_superset
-    (QuasiCompact.isCompact_preimage (f := g) _ W.2 hW)
-  refine ((a.2 U hU).image fun ξ : pointsOfDimension C sE j ↦ g.base ξ.1).subset ?_
+    (QuasiCompact.isCompact_preimage (f := g) _ W.is_open' hW)
+  refine ((a.property U hU).image fun ξ : pointsOfDimension C sE j ↦ g.base ξ.val).subset ?_
   rintro z ⟨hzW, hz⟩
-  obtain ⟨ξ, hξ⟩ : ∃ ξ, (fibreRestrict C sE g z j n a).1 ξ ≠ 0 := by
+  obtain ⟨ξ, hξ⟩ : ∃ ξ, (fibreRestrict C sE g z j n a).val ξ ≠ 0 := by
     by_contra hall
     push Not at hall
     exact hz (Subtype.ext (funext hall))
-  have hξz : g.base ξ.1 = z := by
+  have hξz : g.base ξ.val = z := by
     by_contra hne
-    exact hξ (milnorChainRestrict_apply_of_notMem _ (show ξ.1 ∉ g.base ⁻¹' {z} from hne))
-  refine ⟨ξ, ⟨hWU (show ξ.1 ∈ g.base ⁻¹' (W : Set V) by
+    exact hξ (milnorChainRestrict_apply_of_notMem _ (show ξ.val ∉ g.base ⁻¹' {z} from hne))
+  refine ⟨ξ, ⟨hWU (show ξ.val ∈ g.base ⁻¹' (W : Set V) by
     rwa [Set.mem_preimage, hξz]), fun h0 ↦ hξ ?_⟩, hξz⟩
-  rw [milnorChainRestrict_apply_of_mem _ (show ξ.1 ∈ g.base ⁻¹' {z} from hξz), h0]
+  rw [milnorChainRestrict_apply_of_mem _ (show ξ.val ∈ g.base ⁻¹' {z} from hξz), h0]
 
 end General
 
@@ -227,8 +227,8 @@ theorem exists_fibreRestrict_comp_generic (k : ℤ)
     refine fibreRestrict_divisor_fibreRestrict_eq_zero C sE q k a
       (by rw [← fibreRestrict_fibreRestrict_comp C sE q p hζ, hdiv, map_zero]) ?_
     intro ξ haξ hqξ y hy hspec
-    have hsp : q.base ξ.1 ⤳ ζ := hy ▸ hspec.map q.continuous
-    have hpx : p.base (q.base ξ.1) = x := base_eq_of_fibreRestrict_eq_self C sE (q ≫ p) ha haξ
+    have hsp : q.base ξ.val ⤳ ζ := hy ▸ hspec.map q.continuous
+    have hpx : p.base (q.base ξ.val) = x := base_eq_of_fibreRestrict_eq_self C sE (q ≫ p) ha haξ
     have h₁ := relativeDimension_le_of_specializes C sB hsp
     have h₂ := (eq_or_relativeDimension_eq_of_fibre C sB sV p hp hbp hζ hζdim hpx).resolve_left hqξ
     omega
@@ -256,15 +256,15 @@ theorem relativeDimension_base_eq_of_apply_ne_zero {k : ℤ} {x : V} {ζ : B} (h
       relativeDimension C.dimensionFunction sV x + 1)
     {a : PointwiseKOneGroup C sE k} (ha : fibreRestrict C sE (q ≫ p) x (k + 1) 1 a = a)
     (haζ : fibreRestrict C sE q ζ (k + 1) 1 a = 0) {ξ : pointsOfDimension C sE (k + 1)}
-    (hξ : a.1 ξ ≠ 0) :
-    p.base (q.base ξ.1) = x ∧ q.base ξ.1 ≠ ζ ∧
-      relativeDimension C.dimensionFunction sB (q.base ξ.1) =
+    (hξ : a.val ξ ≠ 0) :
+    p.base (q.base ξ.val) = x ∧ q.base ξ.val ≠ ζ ∧
+      relativeDimension C.dimensionFunction sB (q.base ξ.val) =
         relativeDimension C.dimensionFunction sV x := by
-  have hpx : p.base (q.base ξ.1) = x := base_eq_of_fibreRestrict_eq_self C sE (q ≫ p) ha hξ
-  have hqζ : q.base ξ.1 ≠ ζ := by
+  have hpx : p.base (q.base ξ.val) = x := base_eq_of_fibreRestrict_eq_self C sE (q ≫ p) ha hξ
+  have hqζ : q.base ξ.val ≠ ζ := by
     intro h
-    have := congrArg (fun c : PointwiseKOneGroup C sE k ↦ c.1 ξ) haζ
-    rw [milnorChainRestrict_apply_of_mem _ (show ξ.1 ∈ q.base ⁻¹' {ζ} from h)] at this
+    have := congrArg (fun c : PointwiseKOneGroup C sE k ↦ c.val ξ) haζ
+    rw [milnorChainRestrict_apply_of_mem _ (show ξ.val ∈ q.base ⁻¹' {ζ} from h)] at this
     exact hξ this
   exact ⟨hpx, hqζ,
     (eq_or_relativeDimension_eq_of_fibre C sB sV p hp hbp hζ hζdim hpx).resolve_left hqζ⟩
@@ -293,7 +293,7 @@ theorem exists_fibreRestrict_boundary_eq_of_ne (k : ℤ)
   refine fibreRestrict_divisor_fibreRestrict_eq_zero C sE q k a
     (by rw [← fibreRestrict_fibreRestrict_comp C sE q p hz, hdiv, map_zero]) ?_
   intro ξ haξ hqξ y hy hspec
-  have hsp : q.base ξ.1 ⤳ z := hy ▸ hspec.map q.continuous
+  have hsp : q.base ξ.val ⤳ z := hy ▸ hspec.map q.continuous
   refine hqξ (eq_of_specializes_of_relativeDimension_le C sB hsp ?_)
   rw [(relativeDimension_base_eq_of_apply_ne_zero C sE sB sV q p hp hbp hζ hζdim ha haζ
     haξ).2.2, hzdim]
@@ -311,7 +311,7 @@ theorem fibreRestrict_boundary_fibreFamily_sum_sub_eq_zero (k : ℤ) {x : V} {ζ
       (pointwiseMilnorBoundary C sE k (F.sum - F.chain z)) = 0 := by
   refine milnorChainRestrict_pointwiseMilnorBoundary_eq_zero k _ fun w hw y hy hspec ↦ ?_
   obtain ⟨hwz, hFw⟩ := fibreFamily_sum_sub_apply_ne_zero F z hw
-  have hsp : q.base w.1 ⤳ z := (show q.base y = z from hy) ▸ hspec.map q.continuous
+  have hsp : q.base w.val ⤳ z := (show q.base y = z from hy) ▸ hspec.map q.continuous
   have hwdim := (eq_or_relativeDimension_eq_of_fibre C sB sV p hp hbp hζ hζdim
     (hF _ hFw).1).resolve_left (hF _ hFw).2
   rcases eq_or_relativeDimension_eq_of_fibre C sB sV p hp hbp hζ hζdim hz with h | h
@@ -356,8 +356,8 @@ theorem exists_fibreRestrict_comp_closed (k : ℤ)
         fun z hz ↦ ⟨hz.1, (hgood z hz.2).2.2⟩ }
   refine ⟨F.sum, ?_, ?_⟩
   · refine milnorChainRestrict_eq_self _ fun w hw ↦ ?_
-    refine (hgood (q.base w.1) fun h0 ↦ hw ?_).1
-    show (ch (q.base w.1)).1 w = 0
+    refine (hgood (q.base w.val) fun h0 ↦ hw ?_).1
+    change (ch (q.base w.val)).val w = 0
     rw [h0]
     rfl
   · refine eq_of_forall_fibreRestrict_eq C sE q p (by
@@ -367,7 +367,7 @@ theorem exists_fibreRestrict_comp_closed (k : ℤ)
     rw [map_add, map_add, fibreRestrict_boundary_fibreFamily_sum_sub_eq_zero C sE sB sV q p hp hbp
       k hζ hζdim F (fun w hw ↦ ⟨(hgood w hw).1, (hgood w hw).2.1⟩) hz, zero_add] at hsplit
     rw [fibreRestrict_fibreRestrict_comp C sE q p hz, ← hsplit]
-    show fibreRestrict C sE q z (k + 1) 1 (pointwiseMilnorBoundary C sE k (ch z)) = _
+    change fibreRestrict C sE q z (k + 1) 1 (pointwiseMilnorBoundary C sE k (ch z)) = _
     by_cases hgz : good z
     · rw [hch z hgz]
       exact (hpiece z hgz.1 hgz.2.1).choose_spec.2
@@ -404,7 +404,7 @@ theorem exists_fibreRestrict_comp_of_relativeDimension_eq (k : ℤ) {x : V} {ζ 
     ∃ η : PointwiseKTwoGroup C sE (k + m), fibreRestrict C sE (q ≫ p) x (k + m + 2) 2 η = η ∧
       fibreRestrict C sE (q ≫ p) x (k + m + 1) 1
         (pointwiseMilnorBoundary C sE (k + m) η) = a := by
-  have hcarry := fun (ξ : pointsOfDimension C sE (k + m + 1)) (hξ : a.1 ξ ≠ 0) ↦
+  have hcarry := fun (ξ : pointsOfDimension C sE (k + m + 1)) (hξ : a.val ξ ≠ 0) ↦
     relativeDimension_base_eq_of_apply_ne_zero C sE sB sV q p hp hbp hζ hζdim ha haζ hξ
   obtain ⟨b, hb, hbsupp⟩ := exists_eq_bundleChainPullback_of_fibreUnitDescent C sE sB q hq hbq
     k hUq a (fun ξ hξ ↦ ((hcarry ξ hξ).2.2.trans ht).le) (fun ξ hξ ↦ by
@@ -416,8 +416,8 @@ theorem exists_fibreRestrict_comp_of_relativeDimension_eq (k : ℤ) {x : V} {ζ 
     exact (hcarry ξ hξ).1
   have hbdiv : fibreRestrict C sB p x k 0 (pointwiseDivisorDifferential C sB k b) = 0 := by
     refine milnorChainRestrict_eq_zero _ fun y _ hyx ↦ ?_
-    have h1 := relativeDimension_le_of_isAffineSpaceBundle C sB sV p hp hbp y.1
-    rw [show p.base y.1 = x from hyx, (mem_pointsOfDimension C sB).mp y.2, ht] at h1
+    have h1 := relativeDimension_le_of_isAffineSpaceBundle C sB sV p hp hbp y.val
+    rw [show p.base y.val = x from hyx, (mem_pointsOfDimension C sB).mp y.property, ht] at h1
     omega
   obtain ⟨η', hη'x, hη'⟩ := hLp (by rw [ht]; push_cast; omega) b hbx hbdiv
   refine ⟨bundleChainPullback C sE sB q hq hbq (k + 2) (k + m + 2) (by ring) 2 η', ?_, ?_⟩
@@ -428,9 +428,9 @@ theorem exists_fibreRestrict_comp_of_relativeDimension_eq (k : ℤ) {x : V} {ζ 
       milnorChainRestrict_pointwiseMilnorBoundary_bundleChainPullback C sE sB q hq hbq k
       (p.base ⁻¹' {x}) η' ?_, hη', hb]
     intro β hβ w hw hβw hwdim
-    have hβx : p.base β.1 = x := base_eq_of_fibreRestrict_eq_self C sB p hη'x hβ
-    refine hdvr β.1 w hβw (hβx.trans hw.symm) fun h ↦ ?_
-    have := (mem_pointsOfDimension C sB).mp β.2
+    have hβx : p.base β.val = x := base_eq_of_fibreRestrict_eq_self C sB p hη'x hβ
+    refine hdvr β.val w hβw (hβx.trans hw.symm) fun h ↦ ?_
+    have := (mem_pointsOfDimension C sB).mp β.property
     rw [h, hwdim] at this
     omega
 
@@ -488,14 +488,14 @@ theorem fibreUnitDescent_comp
     push_cast
     ring
   -- every point carrying `a` lies over `ζ`
-  have hcarry : ∀ ξ' : pointsOfDimension C sE (k' + m + 1), a.1 ξ' ≠ 0 →
-      p.base (q.base ξ'.1) = x ∧ q.base ξ'.1 = ζ := by
+  have hcarry : ∀ ξ' : pointsOfDimension C sE (k' + m + 1), a.val ξ' ≠ 0 →
+      p.base (q.base ξ'.val) = x ∧ q.base ξ'.val = ζ := by
     intro ξ' hξ'
-    have hpx : p.base (q.base ξ'.1) = x := base_eq_of_fibreRestrict_eq_self C sE (q ≫ p) ha hξ'
+    have hpx : p.base (q.base ξ'.val) = x := base_eq_of_fibreRestrict_eq_self C sE (q ≫ p) ha hξ'
     refine ⟨hpx, (eq_or_relativeDimension_eq_of_fibre C sB sV p hp hbp hζ hζdim
       hpx).resolve_right fun h ↦ ?_⟩
-    have h1 := relativeDimension_le_add_of_isAffineSpaceBundle C sE sB q hq hbq ξ'.1
-    rw [(mem_pointsOfDimension C sE).mp ξ'.2, h, hx'] at h1
+    have h1 := relativeDimension_le_add_of_isAffineSpaceBundle C sE sB q hq hbq ξ'.val
+    rw [(mem_pointsOfDimension C sE).mp ξ'.property, h, hx'] at h1
     omega
   obtain ⟨b, hb, hbsupp⟩ := exists_eq_bundleChainPullback_of_fibreUnitDescent C sE sB q hq hbq
     k' (hUq (k' + m)) a (fun ξ' hξ' ↦ by rw [(hcarry ξ' hξ').2, hζdim, hx']) (fun ξ' hξ' ↦ by
@@ -509,15 +509,15 @@ theorem fibreUnitDescent_comp
     apply bundleChainPullback_zero_injective C sE sB q hq hbq (rfl : k' + m = k' + m)
     rwa [map_zero, ← milnorChainRestrict_preimage_bundleChainPullback,
       ← pointwiseDivisorDifferential_bundleChainPullback C sE sB q hq hbq k' b, ← hb]
-  by_cases haξ : a.1 ξ = 0
+  by_cases haξ : a.val ξ = 0
   · exact ⟨0, by rw [haξ, map_zero]⟩
-  have hqξ : q.base ξ.1 ∈ pointsOfDimension C sB (k' + 1) := by
+  have hqξ : q.base ξ.val ∈ pointsOfDimension C sB (k' + 1) := by
     rw [mem_pointsOfDimension, (hcarry ξ haξ).2, hζdim, hx']
-  obtain ⟨c, hc⟩ := hUp k' x (by rw [hx']; push_cast; ring) b hbx hbdiv ⟨q.base ξ.1, hqξ⟩
+  obtain ⟨c, hc⟩ := hUp k' x (by rw [hx']; push_cast; ring) b hbx hbdiv ⟨q.base ξ.val, hqξ⟩
     (hcarry ξ haξ).1
-  obtain ⟨c', hc'⟩ := exists_milnorKTransport_residueFieldMap_comp q p ξ.1 c
+  obtain ⟨c', hc'⟩ := exists_milnorKTransport_residueFieldMap_comp q p ξ.val c
   refine ⟨c', ?_⟩
-  have := congrArg (fun a : PointwiseKOneGroup C sE (k' + m) ↦ a.1 ξ) hb
+  have := congrArg (fun a : PointwiseKOneGroup C sE (k' + m) ↦ a.val ξ) hb
   rw [this, bundleChainPullback_apply_of_mem C sE sB q hq hbq _ b ξ hqξ, hc, hc']
 
 end Stacks.Chow

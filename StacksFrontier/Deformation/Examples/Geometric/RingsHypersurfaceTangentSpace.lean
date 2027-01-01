@@ -114,7 +114,7 @@ theorem exists_comp_cotangentComplex_eq_derivation_smul
   ext x
   obtain ⟨x, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective x
   obtain ⟨a, ha⟩ := Ideal.mem_span_singleton.mp
-    (show x.1 ∈ Ideal.span {f} by rw [← hker]; exact x.property)
+    (show x.val ∈ Ideal.span {f} by rw [← hker]; exact x.property)
   have hx : x = a • (⟨f, hf⟩ : P.ker) := by
     apply Subtype.ext
     simpa [smul_eq_mul, mul_comm] using ha

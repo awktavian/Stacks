@@ -59,7 +59,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The chart projection of the direct image is bijective**: it is the projection of a limit
 over a category with an initial object to that object, after a component of an isomorphism of
 sheaves. -/
-theorem bijective_chartModProj (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1) :
+theorem bijective_chartModProj (N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S
+    hS Y.obj) :
     Function.Bijective (chartModProj B S hS f hf N V) := by
   have h₁ : Function.Bijective (chartRanApp B S hS f hf
       (Sheaf.moduleSheaf.{u, u, u + 1} (structureRingSheaf B S hS X) N).obj V) := by
@@ -78,17 +79,17 @@ theorem bijective_chartModProj (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEta
 
 /-- The chart projection of a direct image is the chart projection at the base-changed index of
 `AlgebraicGeometry.Space.moduleChartProjection`. -/
-theorem chartModProj_eq_moduleChartProjection (N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
+theorem chartModProj_eq_moduleChartProjection (N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f hf N V z =
       (moduleChartProjection B S hS f V (smallBaseChangeIndex B S hS f hf V)).app
         (moduleSetSheaf B S hS X N) z :=
   (moduleChartProjection_app B S hS f V _ _ z).symm
 
 /-- Two chart projections at equal indices agree. -/
-theorem moduleChartProjection_congr {V : SmallEtale B S hS Y.1}
+theorem moduleChartProjection_congr {V : SmallEtale B S hS Y.obj}
     {j₁ j₂ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
-    (h : j₁ = j₂) (P : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (h : j₁ = j₂) (P : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (x : ((smallEtaleDirectImage B S hS f).obj P).obj.obj (op V)) :
     HEq ((moduleChartProjection B S hS f V j₁).app P x)
       ((moduleChartProjection B S hS f V j₂).app P x) := by
@@ -97,8 +98,8 @@ theorem moduleChartProjection_congr {V : SmallEtale B S hS Y.1}
 
 /-- **The chart projection of a direct image is the canonical map of sections at the cartesian
 chart diagram.** -/
-theorem chartModProj_eq_modulePushforwardCounitApp (N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
+theorem chartModProj_eq_modulePushforwardCounitApp (N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f hf N V z =
       modulePushforwardCounitApp B S hS f N (baseChangeChartDiagram B S hS f hf V) z :=
   (chartModProj_eq_moduleChartProjection B S hS f hf N V z).trans
@@ -108,8 +109,8 @@ theorem chartModProj_eq_modulePushforwardCounitApp (N : Modules.{u, u} B S hS X.
 /-- **The unit of `f^* ⊣ f_*` on the base-changed chart.**  Projected to the chart `V ×_Y X`, the
 unit of the adjunction of Stacks 03LU at a section of `M` over `V` is the chart section
 `AlgebraicGeometry.Space.modulePullbackChartSection` of the cartesian chart diagram. -/
-theorem chartModProj_modulePullbackAdjunction_unit (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS Y.1) (m : M.val.obj (op V)) :
+theorem chartModProj_modulePullbackAdjunction_unit (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS Y.obj) (m : M.val.obj (op V)) :
     chartModProj B S hS f hf ((modulePullback B S hS f).obj M) V
         (((modulePullbackAdjunction B S hS f).unit.app M).val.app (op V) m) =
       modulePullbackChartSection B S hS f M (baseChangeChartDiagram B S hS f hf V) m :=
@@ -118,8 +119,8 @@ theorem chartModProj_modulePullbackAdjunction_unit (M : Modules.{u, u} B S hS Y.
       (baseChangeChartDiagram B S hS f hf V) m)
 
 /-- The chart projection is natural in the module. -/
-theorem chartModProj_naturality {N N' : Modules.{u, u} B S hS X.1 X.2} (φ : N ⟶ N')
-    (V : SmallEtale B S hS Y.1) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
+theorem chartModProj_naturality {N N' : Modules.{u, u} B S hS X.obj X.property} (φ : N ⟶ N')
+    (V : SmallEtale B S hS Y.obj) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f hf N' V (((modulePushforward B S hS f).map φ).val.app (op V) z) =
       φ.val.app (op ((smallBaseChange B S hS f hf).obj V)) (chartModProj B S hS f hf N V z) :=
   chartModProj_map B S hS f hf φ V z
@@ -127,8 +128,8 @@ theorem chartModProj_naturality {N N' : Modules.{u, u} B S hS X.1 X.2} (φ : N �
 /-- **The counit of `f^* ⊣ f_*` on a chart section.**  For a section `z` of a direct image
 `f_*N` over a chart `V`, the counit applied to the chart section of `z` over `V ×_Y X` is the
 chart projection of `z`: this is the triangle identity, read through the chart projection. -/
-theorem modulePullbackAdjunction_counit_chartSection (N : Modules.{u, u} B S hS X.1 X.2)
-    (V : SmallEtale B S hS Y.1) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
+theorem modulePullbackAdjunction_counit_chartSection (N : Modules.{u, u} B S hS X.obj X.property)
+    (V : SmallEtale B S hS Y.obj) (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     ((modulePullbackAdjunction B S hS f).counit.app N).val.app
         (op ((smallBaseChange B S hS f hf).obj V))
         (modulePullbackChartSection B S hS f ((modulePushforward B S hS f).obj N)
@@ -173,8 +174,8 @@ def ChartDiagram.precompSource {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {p 
     exact congrArg (· ≫ p) (CostructuredArrow.w κ.hom).symm
 
 /-- The chart section of a precomposed chart diagram is the restriction of the chart section. -/
-theorem modulePullbackChartSection_precomp (M : Modules.{u, u} B S hS Y.1 Y.2)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) {U' : SmallEtale B S hS X.1} (κ : U' ⟶ d.U)
+theorem modulePullbackChartSection_precomp (M : Modules.{u, u} B S hS Y.obj Y.property)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) {U' : SmallEtale B S hS X.obj} (κ : U' ⟶ d.U)
     (s : M.val.obj (op d.V)) :
     modulePullbackChartSection B S hS f M (d.precompSource κ) s =
       ((modulePullback B S hS f).obj M).val.map κ.op
@@ -188,7 +189,7 @@ theorem modulePullbackChartSection_precomp (M : Modules.{u, u} B S hS Y.1 Y.2)
 the restriction along the corresponding equality of base-changed charts. -/
 theorem chartModProj_eqToHom {f f' : X ⟶ Y} (h : f = f')
     (hf : yoneda.relativelyRepresentable f.hom) (hf' : yoneda.relativelyRepresentable f'.hom)
-    (N : Modules.{u, u} B S hS X.1 X.2) (V : SmallEtale B S hS Y.1)
+    (N : Modules.{u, u} B S hS X.obj X.property) (V : SmallEtale B S hS Y.obj)
     (z : ((modulePushforward B S hS f).obj N).val.obj (op V)) :
     chartModProj B S hS f' hf' N V
         (((eqToHom (congrArg (fun k : X ⟶ Y => modulePushforward B S hS k) h)).app N).val.app

@@ -128,7 +128,7 @@ noncomputable def pthRootDifferentialTrace (p : ℕ) [Fact p.Prime]
   letI : Nontrivial R := CharP.nontrivial_of_char_ne_one
     (Fact.out : Nat.Prime p).ne_one
   have hf : f.Monic := monic_X_pow_sub_C a (Fact.out : Nat.Prime p).ne_zero
-  have hnat : f.natDegree = p := natDegree_X_pow_sub_C
+  have hnat : f.natDegree = p := natDegree_X_pow_sub_C a
   have hsurj : Function.Surjective (algebraMap P A) := by
     intro y
     obtain ⟨q, hq⟩ := AdjoinRoot.mk_surjective (g := f) y
@@ -144,7 +144,7 @@ noncomputable def pthRootDifferentialTrace (p : ℕ) [Fact p.Prime]
   have hcot (z : (RingHom.ker (algebraMap P A)).Cotangent) :
       KaehlerDifferential.kerCotangentToTensor R P A z = 0 := by
     obtain ⟨y, rfl⟩ := Ideal.toCotangent_surjective _ z
-    have hy : (y : P) ∈ Ideal.span {f} := hker ▸ y.2
+    have hy : (y : P) ∈ Ideal.span {f} := hker ▸ y.property
     obtain ⟨q, hq⟩ := Ideal.mem_span_singleton.mp hy
     have hyq : (y : P) = f * q := hq
     rw [KaehlerDifferential.kerCotangentToTensor_toCotangent, hyq,
@@ -444,8 +444,7 @@ private theorem pthCartier_deriv_power_lt {p : ℕ} [Fact p.Prime] {R : Type u}
     [CommRing R] [CharP R p] (Q : Polynomial R) (i : ℕ) (hi : i + 1 < p) :
     pthCartierPolynomial p (Q ^ i * Polynomial.derivative Q) = 0 := by
   classical
-  apply Polynomial.ext
-  intro k
+  ext k
   rw [coeff_pthCartierPolynomial p (Fact.out : Nat.Prime p).pos]
   have ndef : p * k + (p - 1) + 1 = p * (k + 1) := by
     have := (Fact.out : p.Prime).pos
@@ -490,8 +489,7 @@ private theorem pthCartier_deriv_power_eq_map_frobenius {p : ℕ} [Fact p.Prime]
   classical
   let G := Q.map (frobenius R p)
   have hp : 0 < p := (Fact.out : Nat.Prime p).pos
-  apply Polynomial.ext
-  intro k
+  ext k
   rw [coeff_pthCartierPolynomial p hp]
   have hidx : p * (k + 1) - 1 = p * k + (p - 1) := by
     calc

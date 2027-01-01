@@ -23,6 +23,9 @@ In the namespace `AlgebraicGeometry.Space.SimplicialSpacesEtaleSite`:
   `X(φ) ≫ a_m = a_n`.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleRingedToposHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite CategoryTheory.Limits AlgebraicGeometry.RingedToposHom
@@ -43,7 +46,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 spaces-étale derived pullbacks followed by the transport of derived pullbacks. -/
 theorem derivedPullbackCompIso_trans_isoOfPullbackModulesIso_ofEq
     {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z) (k : X ⟶ Z) (h : f ≫ g = k) :
-    haveI := hasLeftDerivedFunctor_pullbackOnHomotopy
+    haveI := Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
       (RingedToposHom.comp (X := spacesEtaleRingedTopos B S hS X)
         (Y := spacesEtaleRingedTopos B S hS Y) (Z := spacesEtaleRingedTopos B S hS Z)
         (spacesEtaleRingedToposHom g) (spacesEtaleRingedToposHom f))

@@ -42,7 +42,7 @@ def freeCover : ModuleCat.of R (M →₀ R) ⟶ M :=
 
 /-- `ModuleCat.freeCover` sends the basis vector at `m` to `m`. -/
 theorem freeCover_single (m : M) : (freeCover R M).hom (Finsupp.single m 1) = m := by
-  show Finsupp.linearCombination R (fun m : M => m) (Finsupp.single m 1) = m
+  change Finsupp.linearCombination R (fun m : M => m) (Finsupp.single m 1) = m
   rw [Finsupp.linearCombination_single, one_smul]
 
 /-- The free module on the kernel of `ModuleCat.freeCover`, mapping to the free module on the
@@ -50,22 +50,22 @@ elements by the inclusion of that kernel. -/
 def freeRelations :
     ModuleCat.of R (LinearMap.ker (freeCover R M).hom →₀ R) ⟶ ModuleCat.of R (M →₀ R) :=
   ModuleCat.ofHom (Finsupp.linearCombination R
-    (fun k : LinearMap.ker (freeCover R M).hom => k.1))
+    (fun k : LinearMap.ker (freeCover R M).hom => k.val))
 
 /-- `ModuleCat.freeRelations` sends the basis vector at `k` to the element `k` of the free module
 on the elements. -/
 theorem freeRelations_single (k : LinearMap.ker (freeCover R M).hom) :
-    (freeRelations R M).hom (Finsupp.single k 1) = k.1 := by
-  show Finsupp.linearCombination R _ (Finsupp.single k 1) = k.1
+    (freeRelations R M).hom (Finsupp.single k 1) = k.val := by
+  change Finsupp.linearCombination R _ (Finsupp.single k 1) = k.val
   rw [Finsupp.linearCombination_single, one_smul]
 
 /-- The composite of `ModuleCat.freeRelations` and `ModuleCat.freeCover` is zero. -/
 theorem freeRelations_comp_freeCover : freeRelations R M ≫ freeCover R M = 0 := by
   refine ModuleCat.hom_ext (Finsupp.lhom_ext' fun k => LinearMap.ext fun a => ?_)
-  have h : (freeRelations R M).hom (Finsupp.single k a) = a • k.1 :=
+  have h : (freeRelations R M).hom (Finsupp.single k a) = a • k.val :=
     Finsupp.linearCombination_single _ _ _
-  show (freeCover R M).hom ((freeRelations R M).hom (Finsupp.single k a)) = 0
-  rw [h, map_smul, LinearMap.mem_ker.1 k.2, smul_zero]
+  change (freeCover R M).hom ((freeRelations R M).hom (Finsupp.single k a)) = 0
+  rw [h, map_smul, LinearMap.mem_ker.1 k.property, smul_zero]
 
 /-- **Every module is the cokernel of a map of free modules**: of the free module on the kernel
 of its free cover into the free module on its elements. -/
@@ -128,7 +128,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 def baseRingTensorModuleSelfIso :
     (baseRingTensorModule B S hS X φ).obj (ModuleCat.of R R) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS X.1 X.2).O) :=
+        (smallEtaleRingedSite B S hS X.obj X.property).O) :=
   (smallEtaleModelModulesEquiv B S hS X).inverse.mapIso (baseRingTensorSelfIso φ) ≪≫
     ((smallEtaleModelModulesEquiv B S hS X).unitIso.app (SheafOfModules.unit _)).symm
 
@@ -148,7 +148,8 @@ private theorem isQuasicoherentOnSite_baseRingTensorModule_of_isColimit_aux (K :
   have : PreservesColimitsOfShape K (baseRingTensorModule B S hS X φ) :=
     (baseRingTensorModuleAdjunction B S hS X
       φ).leftAdjoint_preservesColimits.preservesColimitsOfShape
-  have := isClosedUnderColimitsOfShape_quasicoherentSheaves_of_essentiallySmall B S hS X.1 X.2 K
+  have :=
+    isClosedUnderColimitsOfShape_quasicoherentSheaves_of_essentiallySmall B S hS X.obj X.property K
   exact ObjectProperty.prop_of_isColimit _
     (isColimitOfPreserves (baseRingTensorModule B S hS X φ) hc) hD
 

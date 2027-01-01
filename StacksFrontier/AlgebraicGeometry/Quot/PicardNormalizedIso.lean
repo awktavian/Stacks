@@ -87,7 +87,7 @@ theorem spaceMap_comp {V U T : s.SchemesOver} (k : V ⟶ U) (g : U ⟶ T) :
     spaceMap (k ≫ g) = spaceMap k ≫ spaceMap g := by
   simp [spaceMap, CostructuredArrow.comp_left]
 
-variable {Y : AlgebraicSpaces B S hS} (R : Modules.{u, u} B S hS Y.1 Y.2)
+variable {Y : AlgebraicSpaces B S hS} (R : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **A normalised isomorphism.**  Let `L₁`, `L₂` be modules on the base changes `X_{U₁}`,
 `X_{U₂}`, with trivialisations `α_k : σ_{U_k}^*L_k ≅ r_k^*R` along the sections, valued in the
@@ -95,8 +95,8 @@ inverse images of a fixed module `R`.  For morphisms of test schemes `a_k : V �
 composites with the `r_k` agree with `w`, an isomorphism `ψ : (X_{a₁})^*L₁ ≅ (X_{a₂})^*L₂` is
 *normalised* when `σ_V^*ψ`, followed by the restriction of `α₂`, is the restriction of `α₁`. -/
 def IsNormalized {U₁ U₂ V : s.SchemesOver}
-    {L₁ : Modules.{u, u} B S hS (s.baseChange U₁).1 (s.baseChange U₁).2}
-    {L₂ : Modules.{u, u} B S hS (s.baseChange U₂).1 (s.baseChange U₂).2}
+    {L₁ : Modules.{u, u} B S hS (s.baseChange U₁).obj (s.baseChange U₁).property}
+    {L₂ : Modules.{u, u} B S hS (s.baseChange U₂).obj (s.baseChange U₂).property}
     {r₁ : s.baseSpaceAt U₁ ⟶ Y} {r₂ : s.baseSpaceAt U₂ ⟶ Y}
     (α₁ : (modulePullback B S hS (baseChangeSection σ hσ U₁)).obj L₁ ≅
       (modulePullback B S hS r₁).obj R)
@@ -115,9 +115,9 @@ variable {R}
 section Calculus
 
 variable {U₁ U₂ U₃ V : s.SchemesOver}
-    {L₁ : Modules.{u, u} B S hS (s.baseChange U₁).1 (s.baseChange U₁).2}
-    {L₂ : Modules.{u, u} B S hS (s.baseChange U₂).1 (s.baseChange U₂).2}
-    {L₃ : Modules.{u, u} B S hS (s.baseChange U₃).1 (s.baseChange U₃).2}
+    {L₁ : Modules.{u, u} B S hS (s.baseChange U₁).obj (s.baseChange U₁).property}
+    {L₂ : Modules.{u, u} B S hS (s.baseChange U₂).obj (s.baseChange U₂).property}
+    {L₃ : Modules.{u, u} B S hS (s.baseChange U₃).obj (s.baseChange U₃).property}
     {r₁ : s.baseSpaceAt U₁ ⟶ Y} {r₂ : s.baseSpaceAt U₂ ⟶ Y} {r₃ : s.baseSpaceAt U₃ ⟶ Y}
     {α₁ : (modulePullback B S hS (baseChangeSection σ hσ U₁)).obj L₁ ≅
       (modulePullback B S hS r₁).obj R}

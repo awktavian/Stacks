@@ -65,24 +65,24 @@ theorem isZero_of_isQuasicoherent_of_finset_affine (C : Z.Modules) [C.IsQuasicoh
     (hC : ∀ w ∈ W, ∀ s : Γ(C, (w : Z.Opens)), s = 0) : IsZero C := by
   have hsec : ∀ (U : Z.affineOpens) (s t : Γ(C, (U : Z.Opens))), s = t := by
     intro U s t
-    refine TopCat.Presheaf.section_ext ⟨C.presheaf, C.isSheaf⟩ U.1 s t fun x hx => ?_
+    refine TopCat.Presheaf.section_ext ⟨C.presheaf, C.isSheaf⟩ U.val s t fun x hx => ?_
     obtain ⟨w, hw, hxw⟩ := hW x
-    obtain ⟨g, hgle, hxg⟩ := w.2.exists_basicOpen_le (V := U.1 ⊓ (w : Z.Opens)) ⟨x, ⟨hx, hxw⟩⟩
+    obtain ⟨g, hgle, hxg⟩ :=
+        w.property.exists_basicOpen_le (V := U.val ⊓ (w : Z.Opens)) ⟨x, ⟨hx, hxw⟩⟩
       hxw
     -- The sections over the basic open `D(g)` of `w` vanish.
     have hsub : Subsingleton Γ(C, Z.basicOpen g) := by
-      let e := AlgebraicGeometry.basicOpenSectionsBaseChangeIso C w.2 g
+      let e := AlgebraicGeometry.basicOpenSectionsBaseChangeIso C w.property g
       refine ⟨fun a b => (e.toLinearEquiv.symm.injective) ?_⟩
       have hzero : ∀ z : (ModuleCat.extendScalars (Scheme.Hom.appLE (𝟙 Z) (w : Z.Opens)
           (Z.basicOpen g) (AlgebraicGeometry.basicOpen_le_id_preimage g)).hom).obj
             (ModuleCat.of Γ(Z, (w : Z.Opens)) Γ(C, (w : Z.Opens))), z = 0 := by
         intro z
-        induction z using TensorProduct.induction_on with
-        | zero => rfl
+        induction z using TensorProduct.inductionOn with
         | tmul a m => rw [hC w hw m]; exact TensorProduct.tmul_zero _ _
         | add y z hy hz => rw [hy, hz]; exact zero_add _
       rw [hzero (e.toLinearEquiv.symm a), hzero (e.toLinearEquiv.symm b)]
-    have hle : Z.basicOpen g ≤ U.1 := hgle.trans inf_le_left
+    have hle : Z.basicOpen g ≤ U.val := hgle.trans inf_le_left
     rw [← C.presheaf.germ_res_apply (homOfLE hle) x hxg s,
       ← C.presheaf.germ_res_apply (homOfLE hle) x hxg t,
       Subsingleton.elim (C.presheaf.map (homOfLE hle).op s) (C.presheaf.map (homOfLE hle).op t)]
@@ -93,7 +93,7 @@ theorem isZero_of_isQuasicoherent_of_finset_affine (C : Z.Modules) [C.IsQuasicoh
 theorem exists_finset_affineOpens_cover [CompactSpace Z] :
     ∃ W : Finset Z.affineOpens, ∀ x : Z, ∃ w ∈ W, x ∈ (w : Z.Opens) := by
   obtain ⟨W, hW⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : Z.affineOpens => ((U : Z.Opens) : Set Z)) (fun U => U.1.isOpen) (by
+    (fun U : Z.affineOpens => ((U : Z.Opens) : Set Z)) (fun U => U.val.isOpen) (by
       intro x _
       have hx : x ∈ (⊤ : Z.Opens) := trivial
       rw [← AlgebraicGeometry.iSup_affineOpens_eq_top Z] at hx
@@ -150,29 +150,29 @@ theorem isGenerated_kernelFamily_of_isNoetherian {r : ℕ} (G : CommutingFamily 
   obtain ⟨W, hW⟩ := exists_finset_affineOpens_cover (Z := Z)
   -- The bound on each affine open of the cover.
   have hbound : ∀ w : Z.affineOpens, ∃ N' : ℕ, ∀ n, N' ≤ n →
-      LinearMap.ker (Scheme.Modules.sectionsLinearMap (G.act (Fin.last r) (n + 1)) w.1) ≤
+      LinearMap.ker (Scheme.Modules.sectionsLinearMap (G.act (Fin.last r) (n + 1)) w.val) ≤
         ⨆ i : Fin r, (LinearMap.ker (Scheme.Modules.sectionsLinearMap
-          (G.act (Fin.last r) n) w.1)).map
-          (Scheme.Modules.sectionsLinearMap (G.act i.castSucc n) w.1) := by
+          (G.act (Fin.last r) n) w.val)).map
+          (Scheme.Modules.sectionsLinearMap (G.act i.castSucc n) w.val) := by
     intro w
-    have : IsNoetherianRing Γ(Z, w.1) := IsLocallyNoetherian.component_noetherian w
-    have : ∀ n, Module.Finite Γ(Z, w.1) Γ(G.obj n, w.1) := fun n =>
-      Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (G.obj n) w.2
+    have : IsNoetherianRing Γ(Z, w.val) := IsLocallyNoetherian.component_noetherian w
+    have : ∀ n, Module.Finite Γ(Z, w.val) Γ(G.obj n, w.val) := fun n =>
+      Stacks.AlgebraicGeometry.CoherentFinite.finite_sections (G.obj n) w.property
     refine Stacks.CommutingFamilyAlgebra.exists_ker_le_iSup_map_ker
-      (fun i n => Scheme.Modules.sectionsLinearMap (G.act i n) w.1) (fun i j n => ?_)
+      (fun i n => Scheme.Modules.sectionsLinearMap (G.act i n) w.val) (fun i j n => ?_)
       (N := N) fun n hn => ?_
     · refine LinearMap.ext fun x => ?_
       simpa only [LinearMap.comp_apply, Scheme.Modules.sectionsLinearMap_apply,
         ← app_comp_apply] using
-        congrArg (fun k => Scheme.Modules.Hom.app k w.1 x) (G.comm i j n)
+        congrArg (fun k => Scheme.Modules.Hom.app k w.val x) (G.comm i j n)
     · -- Generation passes to sections over the affine open.
       have := (generatedFrom_iff_epi_biproduct_desc G N).1 hN n hn
       rw [eq_top_iff]
       rintro x -
-      obtain ⟨z, rfl⟩ : ∃ z : Γ(⨁ fun _ : Fin (r + 1) => G.obj n, w.1),
-          (biproduct.desc fun i => G.act i n).app w.1 z = x :=
+      obtain ⟨z, rfl⟩ : ∃ z : Γ(⨁ fun _ : Fin (r + 1) => G.obj n, w.val),
+          (biproduct.desc fun i => G.act i n).app w.val z = x :=
         Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen Z
-          (biproduct.desc fun i => G.act i n) w.1 w.2 x
+          (biproduct.desc fun i => G.act i n) w.val w.property x
       have htot : biproduct.desc (fun i => G.act i n) =
           ∑ i : Fin (r + 1), biproduct.π (fun _ : Fin (r + 1) => G.obj n) i ≫ G.act i n := by
         refine biproduct.hom_ext' _ _ fun j => ?_
@@ -189,22 +189,22 @@ theorem isGenerated_kernelFamily_of_isNoetherian {r : ℕ} (G : CommutingFamily 
     Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel d
   refine Preadditive.epi_of_isZero_cokernel d ?_
   refine isZero_of_isQuasicoherent_of_finset_affine (cokernel d) W hW fun w hw s => ?_
-  obtain ⟨t, rfl⟩ : ∃ t : Γ(kernel (G.act (Fin.last r) (n + 1)), w.1),
-      (cokernel.π d).app w.1 t = s :=
-    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen Z (cokernel.π d) w.1 w.2 s
+  obtain ⟨t, rfl⟩ : ∃ t : Γ(kernel (G.act (Fin.last r) (n + 1)), w.val),
+      (cokernel.π d).app w.val t = s :=
+    Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen Z (cokernel.π d) w.val w.property s
   -- Every element of the kernel generated by the lower degree comes from the biproduct.
   have hlift : ∀ y ∈ ⨆ i : Fin r, (LinearMap.ker (Scheme.Modules.sectionsLinearMap
-        (G.act (Fin.last r) n) w.1)).map
-        (Scheme.Modules.sectionsLinearMap (G.act i.castSucc n) w.1),
-      ∃ z : Γ(⨁ fun _ : Fin r => G.kernelFamily.obj n, w.1),
-        (kernel.ι (G.act (Fin.last r) (n + 1))).app w.1 (d.app w.1 z) = y := by
+        (G.act (Fin.last r) n) w.val)).map
+        (Scheme.Modules.sectionsLinearMap (G.act i.castSucc n) w.val),
+      ∃ z : Γ(⨁ fun _ : Fin r => G.kernelFamily.obj n, w.val),
+        (kernel.ι (G.act (Fin.last r) (n + 1))).app w.val (d.app w.val z) = y := by
     intro y hy
     induction hy using Submodule.iSup_induction' with
     | mem i y hy =>
       obtain ⟨y', hy', rfl⟩ := hy
       obtain ⟨k, hk⟩ := (Stacks.AlgebraicGeometry.QcohLimits.exact_app_kernel
-        (G.act (Fin.last r) n) w.1 y').1 hy'
-      refine ⟨(biproduct.ι (fun _ : Fin r => G.kernelFamily.obj n) i).app w.1 k, ?_⟩
+        (G.act (Fin.last r) n) w.val y').1 hy'
+      refine ⟨(biproduct.ι (fun _ : Fin r => G.kernelFamily.obj n) i).app w.val k, ?_⟩
       rw [← app_comp_apply, ← app_comp_apply, biproduct.ι_desc_assoc, kernelFamily_act_ι,
         app_comp_apply, hk]
       rfl
@@ -213,14 +213,14 @@ theorem isGenerated_kernelFamily_of_isNoetherian {r : ℕ} (G : CommutingFamily 
       obtain ⟨z₁, hz₁⟩ := h₁
       obtain ⟨z₂, hz₂⟩ := h₂
       exact ⟨z₁ + z₂, by rw [map_add, map_add, hz₁, hz₂]⟩
-  have hker : (kernel.ι (G.act (Fin.last r) (n + 1))).app w.1 t ∈
-      LinearMap.ker (Scheme.Modules.sectionsLinearMap (G.act (Fin.last r) (n + 1)) w.1) := by
+  have hker : (kernel.ι (G.act (Fin.last r) (n + 1))).app w.val t ∈
+      LinearMap.ker (Scheme.Modules.sectionsLinearMap (G.act (Fin.last r) (n + 1)) w.val) := by
     rw [LinearMap.mem_ker, Scheme.Modules.sectionsLinearMap_apply, ← app_comp_apply,
       kernel.condition]
     rfl
   obtain ⟨z, hz⟩ := hlift _ (hNw w (n := n) ((Finset.le_sup hw).trans hn) hker)
-  have hzt : d.app w.1 z = t :=
-    Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι _ w.1 hz
+  have hzt : d.app w.val z = t :=
+    Stacks.AlgebraicGeometry.QcohLimits.injective_app_kernel_ι _ w.val hz
   rw [← hzt, ← app_comp_apply, cokernel.condition]
   rfl
 

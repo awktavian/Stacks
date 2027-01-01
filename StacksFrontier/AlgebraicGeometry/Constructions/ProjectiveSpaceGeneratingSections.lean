@@ -233,9 +233,9 @@ def veroneseOfLinearMap (ψ : V →ₗ[k] Γ(L, ⊤)) : VeroneseSections (gradin
 
 /-- **The degree-one value of that datum on a vector is `ψ` of that vector**, read in `ℒ ^⊗ 1`. -/
 theorem pow_degreeOneElement (ψ : V →ₗ[k] Γ(L, ⊤)) (v : V) :
-    (veroneseOfLinearMap k V L ψ).pow (degreeOneElement k V v).2 1
+    (veroneseOfLinearMap k V L ψ).pow (degreeOneElement k V v).property 1
       = twistOneSection L (ψ v) := by
-  have h := ((veroneseOfLinearMap k V L ψ).toFun_eq_pow (degreeOneElement k V v).2 1
+  have h := ((veroneseOfLinearMap k V L ψ).toFun_eq_pow (degreeOneElement k V v).property 1
     ⟨SymmetricAlgebra.ι k V v, by simp⟩ (pow_one _).symm).symm
   rw [h]
   change globalSection X (natTensorPow L 1) ((psiAlg k V L ψ (SymmetricAlgebra.ι k V v)) 1) = _
@@ -253,7 +253,7 @@ theorem iSup_nvOpen_eq_top (ψ : V →ₗ[k] Γ(L, ⊤))
   refine eq_top_iff.mpr (hψ.ge.trans (iSup_le fun v => le_iSup_of_le (degreeOneElement k V v) ?_))
   change nonvanishingOpen X L (ψ v)
     ≤ nonvanishingOpen X (natTensorPow L 1)
-      ((veroneseOfLinearMap k V L ψ).pow (degreeOneElement k V v).2 1)
+      ((veroneseOfLinearMap k V L ψ).pow (degreeOneElement k V v).property 1)
   rw [pow_degreeOneElement, nonvanishingOpen_twistOneSection]
 
 /-- **The pair `(φ_{ℒ,ψ}, α)` classifying `(ℒ, ψ)` exists and is unique**, when the nonvanishing

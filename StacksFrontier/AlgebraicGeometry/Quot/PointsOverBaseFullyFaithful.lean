@@ -109,7 +109,7 @@ variable {H : AlgebraicSpaces B S hS} (p : H ⟶ Y)
 /-- **The test scheme over `Y` that a section of `H` is**: the scheme the section lives over,
 with the structure morphism to `Y` that the Yoneda lemma attaches to the section of `Y` below
 it. -/
-def pointTest (V : BigFppfOver B S hS) (x : H.1.obj (Opposite.op V)) : SchemesOver Y :=
+def pointTest (V : BigFppfOver B S hS) (x : H.obj.obj (Opposite.op V)) : SchemesOver Y :=
   CostructuredArrow.mk
     (ObjectProperty.homMk (yonedaEquiv.symm (p.hom.app (Opposite.op V) x)))
 
@@ -117,18 +117,18 @@ attribute [local implicit_reducible] pointTest
 
 /-- The underlying scheme of the test scheme that a section is, is the scheme the section lives
 over. -/
-theorem pointTest_left (V : BigFppfOver B S hS) (x : H.1.obj (Opposite.op V)) :
+theorem pointTest_left (V : BigFppfOver B S hS) (x : H.obj.obj (Opposite.op V)) :
     (pointTest p V x).left = V :=
   rfl
 
 /-- **A section lies over the section of `Y` that the test scheme it is lies over.** -/
-theorem testPoint_pointTest (V : BigFppfOver B S hS) (x : H.1.obj (Opposite.op V)) :
+theorem testPoint_pointTest (V : BigFppfOver B S hS) (x : H.obj.obj (Opposite.op V)) :
     testPoint (pointTest p V x) = p.hom.app (Opposite.op V) x :=
   yonedaEquiv.apply_symm_apply _
 
 /-- A section of `H`, read as a point of `H` over the section of `Y` that the test scheme it is
 lies over. -/
-def pointTestSection (V : BigFppfOver B S hS) (x : H.1.obj (Opposite.op V)) :
+def pointTestSection (V : BigFppfOver B S hS) (x : H.obj.obj (Opposite.op V)) :
     spacePointsOverObj p (pointTest p V x) :=
   ⟨x, (testPoint_pointTest p V x).symm⟩
 
@@ -138,10 +138,10 @@ attribute [local implicit_reducible] pointTestSection
 that test scheme itself.**  The structure morphism is recovered from the section of `Y` it is by
 `AlgebraicGeometry.Space.yonedaEquiv_symm_testPoint`. -/
 theorem pointTest_eq {T : SchemesOver Y} (x : spacePointsOverObj p T) :
-    pointTest p T.left x.1 = T := by
+    pointTest p T.left x.val = T := by
   change CostructuredArrow.mk
-    (ObjectProperty.homMk (yonedaEquiv.symm (p.hom.app (Opposite.op T.left) x.1))) = T
-  rw [x.2, yonedaEquiv_symm_testPoint]
+    (ObjectProperty.homMk (yonedaEquiv.symm (p.hom.app (Opposite.op T.left) x.val))) = T
+  rw [x.property, yonedaEquiv_symm_testPoint]
   rfl
 
 /-- **The morphism of test schemes that a morphism of the underlying schemes is**, between the
@@ -149,12 +149,12 @@ test schemes attached to a section and to its restriction.  Its underlying morph
 is the given one, and the triangle commutes because the section of `Y` below a restricted
 section is the restriction of the section of `Y` below it. -/
 def pointTestMap {V V' : BigFppfOver B S hS} (g : V' ⟶ V)
-    (x : H.1.obj (Opposite.op V)) :
-    pointTest p V' (H.1.map g.op x) ⟶ pointTest p V x :=
+    (x : H.obj.obj (Opposite.op V)) :
+    pointTest p V' (H.obj.map g.op x) ⟶ pointTest p V x :=
   CostructuredArrow.homMk g (by
     refine ObjectProperty.hom_ext _ ?_
     change yoneda.map g ≫ yonedaEquiv.symm (p.hom.app (Opposite.op V) x) =
-      yonedaEquiv.symm (p.hom.app (Opposite.op V') (H.1.map g.op x))
+      yonedaEquiv.symm (p.hom.app (Opposite.op V') (H.obj.map g.op x))
     refine yonedaEquiv.injective ?_
     rw [← yonedaEquiv_naturality, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     exact (NatTrans.naturality_apply p.hom g.op x).symm)
@@ -162,18 +162,18 @@ def pointTestMap {V V' : BigFppfOver B S hS} (g : V' ⟶ V)
 /-- The morphism of test schemes that a morphism of the underlying schemes is, has that
 morphism as its underlying morphism of schemes. -/
 theorem pointTestMap_left {V V' : BigFppfOver B S hS} (g : V' ⟶ V)
-    (x : H.1.obj (Opposite.op V)) : (pointTestMap p g x).left = g :=
+    (x : H.obj.obj (Opposite.op V)) : (pointTestMap p g x).left = g :=
   rfl
 
 /-- **The test scheme that a section lying over the section of `Y` that a test scheme is, is
 isomorphic to that test scheme**, by the identity of the underlying scheme.  This is
 `AlgebraicGeometry.Space.pointTest_eq` as a morphism, which is what naturality consumes. -/
 def pointTestIdMap {T : SchemesOver Y} (x : spacePointsOverObj p T) :
-    pointTest p T.left x.1 ⟶ T :=
+    pointTest p T.left x.val ⟶ T :=
   CostructuredArrow.homMk (𝟙 T.left) (by
     refine ObjectProperty.hom_ext _ ?_
-    change T.hom.hom = yonedaEquiv.symm (p.hom.app (Opposite.op T.left) x.1)
-    rw [x.2, yonedaEquiv_symm_testPoint])
+    change T.hom.hom = yonedaEquiv.symm (p.hom.app (Opposite.op T.left) x.val)
+    rw [x.property, yonedaEquiv_symm_testPoint])
 
 attribute [local implicit_reducible] pointTestIdMap
 
@@ -188,13 +188,13 @@ variable {H H' H'' : AlgebraicSpaces B S hS} {p : H ⟶ Y} {p' : H' ⟶ Y} {p'' 
 /-- The section of `H'` that a morphism of the functors of points over `Y` attaches to a section
 of `H`: the value of the morphism at the test scheme that the section is. -/
 def spacePointsOverInvApp (α : spacePointsOver p ⟶ spacePointsOver p')
-    (V : BigFppfOver B S hS) (x : H.1.obj (Opposite.op V)) : H'.1.obj (Opposite.op V) :=
-  (α.app (Opposite.op (pointTest p V x)) (pointTestSection p V x)).1
+    (V : BigFppfOver B S hS) (x : H.obj.obj (Opposite.op V)) : H'.obj.obj (Opposite.op V) :=
+  (α.app (Opposite.op (pointTest p V x)) (pointTestSection p V x)).val
 
 /-- **The morphism of algebraic spaces that a morphism of the functors of points over `Y`
 is.**  Naturality is naturality of the given morphism at
 `AlgebraicGeometry.Space.pointTestMap`. -/
-def spacePointsOverInvHom (α : spacePointsOver p ⟶ spacePointsOver p') : H.1 ⟶ H'.1 where
+def spacePointsOverInvHom (α : spacePointsOver p ⟶ spacePointsOver p') : H.obj ⟶ H'.obj where
   app V := ↾spacePointsOverInvApp α V.unop
   naturality V V' g := by
     refine ConcreteCategory.hom_ext _ _ fun x ↦ ?_
@@ -215,7 +215,7 @@ theorem spacePointsOverInv_comp (α : spacePointsOver p ⟶ spacePointsOver p') 
   refine ObjectProperty.hom_ext _
     (NatTrans.ext (funext fun V ↦ ConcreteCategory.hom_ext _ _ fun x ↦ ?_))
   exact ((α.app (Opposite.op (pointTest p V.unop x))
-    (pointTestSection p V.unop x)).2).trans (testPoint_pointTest p V.unop x)
+    (pointTestSection p V.unop x)).property).trans (testPoint_pointTest p V.unop x)
 
 /-- **The functor of points over `Y` is faithful**: the morphism attached to the map on points
 induced by a morphism over `Y` is that morphism. -/
@@ -232,19 +232,19 @@ such a section is the test scheme itself, and
 at which the given morphism of functors is natural. -/
 theorem spacePointsOverInvApp_eq (α : spacePointsOver p ⟶ spacePointsOver p')
     {T : SchemesOver Y} (x : spacePointsOverObj p T) :
-    spacePointsOverInvApp α T.left x.1 = (α.app (Opposite.op T) x).1 := by
+    spacePointsOverInvApp α T.left x.val = (α.app (Opposite.op T) x).val := by
   have hres : (spacePointsOver p).map (pointTestIdMap p x).op x =
-      pointTestSection p T.left x.1 :=
+      pointTestSection p T.left x.val :=
     Subtype.ext ((spacePointsOver_map_coe p (pointTestIdMap p x) x).trans
-      (H.1.map_id_apply _ x.1))
+      (H.obj.map_id_apply _ x.val))
   have hnat := congrArg Subtype.val
     (NatTrans.naturality_apply α (pointTestIdMap p x).op x)
   rw [hres] at hnat
-  change (α.app (Opposite.op (pointTest p T.left x.1)) (pointTestSection p T.left x.1)).1 =
-    (α.app (Opposite.op T) x).1
+  change (α.app (Opposite.op (pointTest p T.left x.val)) (pointTestSection p T.left x.val)).val =
+    (α.app (Opposite.op T) x).val
   exact hnat.trans
     ((spacePointsOver_map_coe p' (pointTestIdMap p x) (α.app (Opposite.op T) x)).trans
-      (H'.1.map_id_apply _ _))
+      (H'.obj.map_id_apply _ _))
 
 /-- **The functor of points over `Y` is full**: the map on points induced by the morphism
 attached to a morphism of the functors of points is that morphism. -/
@@ -257,9 +257,9 @@ theorem spacePointsOverMap_spacePointsOverInv (α : spacePointsOver p ⟶ spaceP
 their functors of points over `Y`.** -/
 def spacePointsOverEquiv (p : H ⟶ Y) (p' : H' ⟶ Y) :
     {k : H ⟶ H' // k ≫ p' = p} ≃ (spacePointsOver p ⟶ spacePointsOver p') where
-  toFun k := spacePointsOverMap k.1 k.2
+  toFun k := spacePointsOverMap k.val k.property
   invFun α := ⟨spacePointsOverInv α, spacePointsOverInv_comp α⟩
-  left_inv k := Subtype.ext (spacePointsOverInv_spacePointsOverMap k.1 k.2)
+  left_inv k := Subtype.ext (spacePointsOverInv_spacePointsOverMap k.val k.property)
   right_inv α := spacePointsOverMap_spacePointsOverInv α
 
 /-- Two morphisms over `Y` inducing the same map on points over `Y` are equal. -/
@@ -392,7 +392,7 @@ def dataSystem : I ⥤ AlgebraicSpaces B S hS where
 /-- The structure morphisms of the representing algebraic spaces, as a morphism of the system to
 the constant system at `Y`. -/
 def dataSystemProjection :
-    dataSystem R Hs ps ψs ⋙ ObjectProperty.ι _ ⟶ (Functor.const I).obj Y.1 where
+    dataSystem R Hs ps ψs ⋙ ObjectProperty.ι _ ⟶ (Functor.const I).obj Y.obj where
   app i := (ps i).hom
   naturality i j φ := by
     refine (congrArg InducedCategory.Hom.hom (dataTransition_comp R Hs ps ψs φ)).trans
@@ -402,7 +402,7 @@ def dataSystemProjection :
 given system of functors.** -/
 def dataSystemPointsIso :
     spacePointsSystem B S hS (dataSystem R Hs ps ψs ⋙ ObjectProperty.ι _)
-          (dataSystemProjection R Hs ps ψs) (fun i => (Hs i).2) ⋙
+          (dataSystemProjection R Hs ps ψs) (fun i => (Hs i).property) ⋙
         (Functor.whiskeringRight _ (Type u) (Type (u + 1))).obj uliftFunctor.{u + 1, u} ≅ R :=
   NatIso.ofComponents (fun i ↦ ψs i)
     fun {_i _j} φ ↦ whiskerRight_spacePointsOverMap_dataTransition R Hs ps ψs φ
@@ -444,14 +444,14 @@ def predicateSystem : I ⥤ ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
 /-- The structure morphisms of the chosen algebraic spaces, as a morphism of the system to the
 constant system at `Y`. -/
 def predicateSystemProjection :
-    predicateSystem B S hS R h ⟶ (Functor.const I).obj Y.1 :=
+    predicateSystem B S hS R h ⟶ (Functor.const I).obj Y.obj :=
   dataSystemProjection R (chosenSpace B S hS R h) (chosenProjection B S hS R h)
     (chosenIso B S hS R h)
 
 /-- The members of the system of algebraic spaces are algebraic spaces. -/
 theorem isAlgebraicSpace_predicateSystem (i : I) :
     IsAlgebraicSpace B S hS ((predicateSystem B S hS R h).obj i) :=
-  (chosenSpace B S hS R h i).2
+  (chosenSpace B S hS R h i).property
 
 /-- The structure morphisms of the system of algebraic spaces are affine over `Y`. -/
 theorem isAffineHom_predicateSystemProjection (i : I) :

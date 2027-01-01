@@ -253,7 +253,7 @@ public lemma localSection_localLift {W : C} (f : W ⟶ V)
   change e.inv.hom.app (Opposite.op (Over.mk f)) ⟨g ≫ 𝟙 A⟩ =
     F.obj.map g.left.op (localSection e) at h
   rw [Category.comp_id] at h
-  show F.obj.map g.left.op (localSection e) = s
+  change F.obj.map g.left.op (localSection e) = s
   rw [← h]
   exact congrArg (fun t : F.over V ⟶ F.over V ↦
     t.hom.app (Opposite.op (Over.mk f)) s) e.hom_inv_id
@@ -637,12 +637,12 @@ public noncomputable def sheafIsoOfCompatibleLocalIsos
   let a := presheafHomSectionsEquiv F.obj G.obj (hh.section_ hV (G.property.hom F.obj))
   let b := presheafHomSectionsEquiv G.obj F.obj (hi.section_ hV (F.property.hom G.obj))
   have ha (i : I) : Functor.whiskerLeft (Over.forget (V i)).op a = (e i).hom := by
-    have h := congrArg (fun s ↦ s.1 (Opposite.op (V i)))
+    have h := congrArg (fun s ↦ s.val (Opposite.op (V i)))
       ((presheafHomSectionsEquiv F.obj G.obj).symm_apply_apply
         (hh.section_ hV (G.property.hom F.obj)))
     exact h.trans (hh.section_apply hV (G.property.hom F.obj) i)
   have hb (i : I) : Functor.whiskerLeft (Over.forget (V i)).op b = (e i).inv := by
-    have h := congrArg (fun s ↦ s.1 (Opposite.op (V i)))
+    have h := congrArg (fun s ↦ s.val (Opposite.op (V i)))
       ((presheafHomSectionsEquiv G.obj F.obj).symm_apply_apply
         (hi.section_ hV (F.property.hom G.obj)))
     exact h.trans (hi.section_apply hV (F.property.hom G.obj) i)
@@ -668,18 +668,18 @@ public noncomputable def sheafIsoOfCompatibleLocalIsos
 
 /-- **A scheme finite étale over `X` is an object of the small étale site of `X`.** -/
 public theorem exists_smallSiteObject_of_finiteEtale
-    (B : BigEtaleSite.{u}) (X : B.Scheme) (U : Over X.1)
+    (B : BigEtaleSite.{u}) (X : B.Scheme) (U : Over X.obj)
     (hfinite : IsFinite U.hom) (hetale : Etale U.hom) :
-    ∃ V : SmallEtale B X.1 X.2,
+    ∃ V : SmallEtale B X.obj X.property,
       IsFinite (B.inclusion.map V.obj.hom) ∧
         Nonempty (Over.mk (B.inclusion.map V.obj.hom) ≅ U) := by
-  let Y : FiniteEtaleOver X.1 := MorphismProperty.Over.mk ⊤ U.hom ⟨hfinite, hetale⟩
+  let Y : FiniteEtaleOver X.obj := MorphismProperty.Over.mk ⊤ U.hom ⟨hfinite, hetale⟩
   refine ⟨smallEtaleOfFiniteEtale (B := B) Y, ?_, ?_⟩
   · rw [smallEtaleOfFiniteEtale_hom]
     exact hfinite
   · refine ⟨Over.isoMk (Iso.refl U.left) ?_⟩
     rw [smallEtaleOfFiniteEtale_hom]
-    show 𝟙 U.left ≫ U.hom = U.hom
+    change 𝟙 U.left ≫ U.hom = U.hom
     simp
 
 /-- **A descent datum of finite étale schemes along an fpqc covering descends to one.** The
@@ -714,7 +714,7 @@ public theorem exists_finiteEtale_of_descentData
       (AlgebraicGeometry.DescentData.evaluation j).map_isIso e.hom
     have : IsIso (e.hom.hom j).left :=
       (Over.forget (X j)).map_isIso (e.hom.hom j)
-    show P ((Over.pullback (f j)).obj U).hom
+    change P ((Over.pullback (f j)).obj U).hom
     rw [← (canonicalFamilyDescentFunctor f).obj U j, ← Over.w (e.hom.hom j)]
     exact P.comp_mem _ _ (P.of_isIso _) (hD j)
   refine ⟨U, ⟨e⟩, ?_, ?_⟩
@@ -732,15 +732,15 @@ public theorem smallEtaleToOver_preservesBinaryProducts
     (B : BigEtaleSite.{u}) (X : B.Scheme) :
     PreservesLimitsOfShape (Discrete WalkingPair) (smallEtaleToOver B X) := by
   let H := smallEtaleToOver B X
-  have : PreservesLimitsOfShape WalkingCospan (H ⋙ Over.forget X.1) := by
-    show PreservesLimitsOfShape WalkingCospan (SmallEtale.toScheme B X.1 X.2)
+  have : PreservesLimitsOfShape WalkingCospan (H ⋙ Over.forget X.obj) := by
+    change PreservesLimitsOfShape WalkingCospan (SmallEtale.toScheme B X.obj X.property)
     infer_instance
   have : PreservesLimitsOfShape WalkingCospan H :=
-    preservesLimitsOfShape_of_reflects_of_preserves H (Over.forget X.1)
-  have : PreservesLimit (Functor.empty.{0} (SmallEtale B X.1 X.2)) H :=
+    preservesLimitsOfShape_of_reflects_of_preserves H (Over.forget X.obj)
+  have : PreservesLimit (Functor.empty.{0} (SmallEtale B X.obj X.property)) H :=
     preservesTerminal_of_iso H <| H.mapIso (terminalIsTerminal.uniqueUpToIso
-      (AlgebraicGeometry.SmallEtale.finalIsTerminal B X.1 X.2)) ≪≫
-      (Over.mkIdTerminal (X := X.1)).uniqueUpToIso terminalIsTerminal
+      (AlgebraicGeometry.SmallEtale.finalIsTerminal B X.obj X.property)) ≪≫
+      (Over.mkIdTerminal (X := X.obj)).uniqueUpToIso terminalIsTerminal
   have := preservesLimitsOfShape_pempty_of_preservesTerminal H
   exact preservesBinaryProducts_of_preservesTerminal_and_pullbacks H
 
@@ -750,7 +750,7 @@ public theorem smallEtaleToOver_preservesBinaryProducts
 factor.** Its structure morphism is, after the product-preserving embedding into schemes over
 `X`, the base change of the structure morphism of the finite factor. -/
 public theorem isFinite_etale_left_map_prodFst
-    (B : BigEtaleSite.{u}) (X : B.Scheme) (W U : SmallEtale B X.1 X.2)
+    (B : BigEtaleSite.{u}) (X : B.Scheme) (W U : SmallEtale B X.obj X.property)
     (hU : IsFinite (B.inclusion.map U.obj.hom)) :
     IsFinite ((smallEtaleToOver B X).map (prod.fst : W ⨯ U ⟶ W)).left ∧
       Etale ((smallEtaleToOver B X).map (prod.fst : W ⨯ U ⟶ W)).left := by
@@ -768,10 +768,10 @@ public theorem isFinite_etale_left_map_prodFst
   have hfin : IsFinite (pullback.fst (H.obj W).hom (H.obj U).hom) := inferInstance
   have het : Etale (pullback.fst (H.obj W).hom (H.obj U).hom) := inferInstance
   have hcl : IsIso (prodComparison H W U).left :=
-    inferInstanceAs (IsIso ((Over.forget X.1).map (prodComparison H W U)))
+    inferInstanceAs (IsIso ((Over.forget X.obj).map (prodComparison H W U)))
   have hisoc : IsIso ((prodComparison H W U).left ≫
       (Over.prodLeftIsoPullback (H.obj W) (H.obj U)).hom) := inferInstance
-  show IsFinite (H.map (prod.fst : W ⨯ U ⟶ W)).left ∧
+  change IsFinite (H.map (prod.fst : W ⨯ U ⟶ W)).left ∧
     Etale (H.map (prod.fst : W ⨯ U ⟶ W)).left
   rw [hfac]
   exact ⟨inferInstance, inferInstance⟩
@@ -787,28 +787,28 @@ sheaf on `E` is represented over `X` by a disjoint union of `E` copies of `X`
 a representable sheaf to a slice is represented by the product with the slicing object. -/
 public theorem exists_sliceRepresentatives_of_isFiniteLocallyConstant
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)))
-    (hF : Stacks.ConstantSheaf.IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F) :
-    ∃ (I : Type (u + 1)) (V : I → SmallEtale B X.1 X.2)
-      (f : ∀ i, V i ⟶ SmallEtale.final B X.1 X.2),
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
+    (hF : Stacks.ConstantSheaf.IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F) :
+    ∃ (I : Type (u + 1)) (V : I → SmallEtale B X.obj X.property)
+      (f : ∀ i, V i ⟶ SmallEtale.final B X.obj X.property),
       Sieve.ofArrows V f ∈
-          SmallEtale.topology B X.1 X.2 (SmallEtale.final B X.1 X.2) ∧
+          SmallEtale.topology B X.obj X.property (SmallEtale.final B X.obj X.property) ∧
         ∀ i, ∃ A : Over (V i),
           IsFinite ((smallEtaleToOver B X).map A.hom).left ∧
             Etale ((smallEtaleToOver B X).map A.hom).left ∧
             Nonempty (F.over (V i) ≅
-              ((SmallEtale.topology B X.1 X.2).over (V i)).uliftYoneda.{u + 1}.obj A) := by
-  set J := SmallEtale.topology B X.1 X.2 with hJ
-  obtain ⟨I, V, f, hf, hlocal⟩ := hF.exists_finite_cover (SmallEtale.final B X.1 X.2)
+              ((SmallEtale.topology B X.obj X.property).over (V i)).uliftYoneda.{u + 1}.obj A) := by
+  set J := SmallEtale.topology B X.obj X.property with hJ
+  obtain ⟨I, V, f, hf, hlocal⟩ := hF.exists_finite_cover (SmallEtale.final B X.obj X.property)
   refine ⟨I, V, f, hf, fun i ↦ ?_⟩
   obtain ⟨E, hE, ⟨e⟩⟩ := hlocal i
   have : Finite E := hE
-  obtain ⟨U, hU, ⟨eU⟩⟩ := exists_finiteEtaleRepresentable_constantSheaf B X.2 E
+  obtain ⟨U, hU, ⟨eU⟩⟩ := exists_finiteEtaleRepresentable_constantSheaf B X.property E
   obtain ⟨hfin, het⟩ := isFinite_etale_left_map_prodFst B X (V i) U hU
   exact ⟨Over.mk (prod.fst : V i ⨯ U ⟶ V i), hfin, het,
     ⟨e.symm ≪≫
       ((Stacks.ConstantSheaf.overPullbackConstantSheafIsoType.{u + 1} J
-        (SmallEtale.finalIsTerminal B X.1 X.2) (V i)).app E).symm ≪≫
+        (SmallEtale.finalIsTerminal B X.obj X.property) (V i)).app E).symm ≪≫
       (J.overPullback (Type (u + 1)) (V i)).mapIso
         (eU ≪≫ sheafifiedYonedaIsoUliftYoneda J U) ≪≫
       overUliftYonedaIso J (V i) U⟩⟩
@@ -818,14 +818,14 @@ public theorem exists_sliceRepresentatives_of_isFiniteLocallyConstant
 /-- A family whose sieve covers the final object of the small étale site covers the topos. -/
 private theorem coversTop_of_ofArrows_mem_final
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    {I : Type (u + 1)} (V : I → SmallEtale B X.1 X.2)
-    (f : ∀ i, V i ⟶ SmallEtale.final B X.1 X.2)
+    {I : Type (u + 1)} (V : I → SmallEtale B X.obj X.property)
+    (f : ∀ i, V i ⟶ SmallEtale.final B X.obj X.property)
     (hf : Sieve.ofArrows V f ∈
-      SmallEtale.topology B X.1 X.2 (SmallEtale.final B X.1 X.2)) :
-    (SmallEtale.topology B X.1 X.2).CoversTop V := by
-  refine ((SmallEtale.topology B X.1 X.2).coversTop_iff_of_isTerminal _
-    (SmallEtale.finalIsTerminal B X.1 X.2) V).mpr ?_
-  refine (SmallEtale.topology B X.1 X.2).superset_covering ?_ hf
+      SmallEtale.topology B X.obj X.property (SmallEtale.final B X.obj X.property)) :
+    (SmallEtale.topology B X.obj X.property).CoversTop V := by
+  refine ((SmallEtale.topology B X.obj X.property).coversTop_iff_of_isTerminal _
+    (SmallEtale.finalIsTerminal B X.obj X.property) V).mpr ?_
+  refine (SmallEtale.topology B X.obj X.property).superset_covering ?_ hf
   intro Z g hg
   obtain ⟨i, k, _⟩ := (Sieve.mem_ofArrows_iff _ _ _).mp hg
   exact ⟨i, ⟨k⟩⟩
@@ -835,13 +835,13 @@ an étale covering of schemes, étale coverings are fppf coverings and fppf cove
 coverings. -/
 public theorem smallEtale_cover_isFpqc
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    {I : Type (u + 1)} (V : I → SmallEtale B X.1 X.2)
-    (f : ∀ i, V i ⟶ SmallEtale.final B X.1 X.2)
+    {I : Type (u + 1)} (V : I → SmallEtale B X.obj X.property)
+    (f : ∀ i, V i ⟶ SmallEtale.final B X.obj X.property)
     (hf : Sieve.ofArrows V f ∈
-      SmallEtale.topology B X.1 X.2 (SmallEtale.final B X.1 X.2)) :
-    Presieve.ofArrows (fun i ↦ (SmallEtale.toScheme B X.1 X.2).obj (V i))
-      (fun i ↦ B.inclusion.map (V i).obj.hom) ∈ Scheme.fpqcPrecoverage X.1 := by
-  exact SmallEtale.presieve₀_mem_fpqcPrecoverage_coveringHypercover B X.1 X.2 V
+      SmallEtale.topology B X.obj X.property (SmallEtale.final B X.obj X.property)) :
+    Presieve.ofArrows (fun i ↦ (SmallEtale.toScheme B X.obj X.property).obj (V i))
+      (fun i ↦ B.inclusion.map (V i).obj.hom) ∈ Scheme.fpqcPrecoverage X.obj := by
+  exact SmallEtale.presieve₀_mem_fpqcPrecoverage_coveringHypercover B X.obj X.property V
     (coversTop_of_ofArrows_mem_final B X V f hf)
 
 /-- **The descent datum of a family of local representatives.** The transitions of
@@ -850,11 +850,11 @@ product-preserving embedding of the small étale site, are the gluing isomorphis
 datum relative to the covering family. -/
 public noncomputable def localRepresentativesDescentData
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)))
-    {I : Type (u + 1)} (V : I → SmallEtale B X.1 X.2)
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
+    {I : Type (u + 1)} (V : I → SmallEtale B X.obj X.property)
     (A : ∀ i, Over (V i))
     (e : ∀ i, F.over (V i) ≅
-      ((SmallEtale.topology B X.1 X.2).over (V i)).uliftYoneda.{u + 1}.obj (A i)) :
+      ((SmallEtale.topology B X.obj X.property).over (V i)).uliftYoneda.{u + 1}.obj (A i)) :
     DescentData (fun i ↦ B.inclusion.map (V i).obj.hom) := by
   have hH := smallEtaleToOver_preservesBinaryProducts B X
   let H := smallEtaleToOver B X
@@ -922,7 +922,7 @@ public lemma chartProj_gluing (C : D.Chart) (i j : I) :
   have h2 := congrArg (fun k ↦ (Over.prodLeftIsoPullback
     ((Over.map (f i)).obj (D.obj i)) (Over.mk (f j))).hom ≫ k) h
   simp only [Iso.hom_inv_id_assoc] at h2
-  show (D.gluing i j).hom.left.left ≫
+  change (D.gluing i j).hom.left.left ≫
     (prod.snd : Over.mk (f i) ⨯ (Over.map (f j)).obj (D.obj j) ⟶ _).left ≫ C.proj j =
       (prod.fst : (Over.map (f i)).obj (D.obj i) ⨯ Over.mk (f j) ⟶ _).left ≫ C.proj i
   rw [← e₂, ← e₁]
@@ -968,10 +968,10 @@ attribute [local implicit_reducible] descentDataOfTransitions localRepresentativ
 section LocalProjection
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme)
-  (F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)))
-  {I : Type (u + 1)} (V : I → SmallEtale B X.1 X.2) (A : ∀ i, Over (V i))
+  (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
+  {I : Type (u + 1)} (V : I → SmallEtale B X.obj X.property) (A : ∀ i, Over (V i))
   (e : ∀ i, F.over (V i) ≅
-    ((SmallEtale.topology B X.1 X.2).over (V i)).uliftYoneda.{u + 1}.obj (A i))
+    ((SmallEtale.topology B X.obj X.property).over (V i)).uliftYoneda.{u + 1}.obj (A i))
 
 /-- The projection of a local representative onto the descended object, read in schemes over
 `X`. -/
@@ -1018,7 +1018,7 @@ public lemma localRepresentativeProjection_transition
   have hf : prodComparison H (A i).left (V j) ≫
       (prod.fst : H.obj (A i).left ⨯ H.obj (V j) ⟶ _) = H.map prod.fst :=
     prodComparison_fst H (A i).left (V j)
-  show H.map (localTransition (e i) (e j)) ≫ H.map prod.snd ≫
+  change H.map (localTransition (e i) (e j)) ≫ H.map prod.snd ≫
       (componentTotalIso (H.map (A j).hom)).inv ≫ chartProj C j =
     H.map prod.fst ≫ (componentTotalIso (H.map (A i).hom)).inv ≫ chartProj C i
   calc H.map (localTransition (e i) (e j)) ≫ H.map prod.snd ≫
@@ -1051,7 +1051,7 @@ section of `F` from the same object of the site, the two morphisms they give to 
 object agree. -/
 public lemma localRepresentativeProjection_lift
     (C : (localRepresentativesDescentData B X F V A e).Chart)
-    {Z : SmallEtale B X.1 X.2} (i j : I)
+    {Z : SmallEtale B X.obj X.property} (i j : I)
     (g₁ : Z ⟶ V i) (g₂ : Z ⟶ V j) (s : F.obj.obj (Opposite.op Z)) :
     (smallEtaleToOver B X).map (localLift (e i) g₁ s) ≫
         localRepresentativeProjection B X F V A e C i =
@@ -1081,19 +1081,19 @@ end LocalProjection
 /-- The embedding of the small étale site into schemes over `X` is fully faithful. -/
 public noncomputable def smallEtaleToOverFullyFaithful (B : BigEtaleSite.{u}) (X : B.Scheme) :
     (smallEtaleToOver B X).FullyFaithful :=
-  ((BigEtaleOver.IsEtaleOver B X.1 X.2).fullyFaithfulι).comp
-    (Functor.FullyFaithful.over (B.obj X.1 X.2) B.inclusion
+  ((BigEtaleOver.IsEtaleOver B X.obj X.property).fullyFaithfulι).comp
+    (Functor.FullyFaithful.over (B.obj X.obj X.property) B.inclusion
       (schemeSizeBelow B.cutoff).fullyFaithfulι)
 
 section FinalIso
 
 variable (B : BigEtaleSite.{u}) (X : B.Scheme)
-  (F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)))
-  {I : Type (u + 1)} (V : I → SmallEtale B X.1 X.2) (A : ∀ i, Over (V i))
+  (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
+  {I : Type (u + 1)} (V : I → SmallEtale B X.obj X.property) (A : ∀ i, Over (V i))
   (e : ∀ i, F.over (V i) ≅
-    ((SmallEtale.topology B X.1 X.2).over (V i)).uliftYoneda.{u + 1}.obj (A i))
+    ((SmallEtale.topology B X.obj X.property).over (V i)).uliftYoneda.{u + 1}.obj (A i))
   (C : (localRepresentativesDescentData B X F V A e).Chart)
-  (W : SmallEtale B X.1 X.2) (w : (smallEtaleToOver B X).obj W ≅ C.base)
+  (W : SmallEtale B X.obj X.property) (w : (smallEtaleToOver B X).obj W ≅ C.base)
 
 /-- The morphism of the small étale site from a local representative to the representing
 object: the projection onto the base of the chart, read through the full embedding into schemes
@@ -1117,11 +1117,15 @@ public theorem isIso_lift_representingHomOfChart (i : I) :
       (C.proj i ≫ w.inv.left) (((smallEtaleToOver B X).obj (V i)).hom)
       (((smallEtaleToOver B X).obj W).hom) :=
     (C.isPullback i).flip.of_iso (Iso.refl _) (Iso.refl _)
-      (((Over.forget X.1).mapIso w).symm) (Iso.refl _)
+      (((Over.forget X.obj).mapIso w).symm) (Iso.refl _)
       (by simp only [Iso.refl_hom, Category.id_comp]; rfl)
       (by simp only [Iso.refl_hom, Category.id_comp]; rfl)
       (by simp only [Iso.refl_hom, Category.comp_id]; rfl)
-      (by simp)
+      (by
+        simp only [ObjectProperty.ι_obj, ObjectProperty.ι_map, Iso.refl_hom, Category.comp_id,
+          Functor.comp_obj, Over.post_obj, Over.mk_left, Over.forget_obj, Iso.symm_hom,
+          Functor.mapIso_inv, Over.forget_map, Over.mk_hom]
+        exact (Over.w w.inv).symm)
   have hcmp : IsIso (prodComparison (smallEtaleToOver B X) (V i) W) := inferInstance
   have hfst : (prod.lift ((smallEtaleToOver B X).map (A i).hom)
         ((smallEtaleToOver B X).map (representingHomOfChart B X F V A e C W w i))).left ≫
@@ -1159,9 +1163,9 @@ public theorem isIso_lift_representingHomOfChart (i : I) :
       ((smallEtaleToOver B X).obj W)).hom
   have h3 : IsIso (prod.lift ((smallEtaleToOver B X).map (A i).hom)
       ((smallEtaleToOver B X).map (representingHomOfChart B X F V A e C W w i))) :=
-    have h2' : IsIso ((Over.forget X.1).map (prod.lift ((smallEtaleToOver B X).map (A i).hom)
+    have h2' : IsIso ((Over.forget X.obj).map (prod.lift ((smallEtaleToOver B X).map (A i).hom)
         ((smallEtaleToOver B X).map (representingHomOfChart B X F V A e C W w i)))) := h2
-    isIso_of_reflects_iso _ (Over.forget X.1)
+    isIso_of_reflects_iso _ (Over.forget X.obj)
   have h4 : (smallEtaleToOver B X).map
         (prod.lift (A i).hom (representingHomOfChart B X F V A e C W w i)) ≫
       prodComparison (smallEtaleToOver B X) (V i) W =
@@ -1196,10 +1200,10 @@ public lemma representingProdIso_hom_left (i : I) :
 sheaf represented by the representing object. -/
 public noncomputable def localSheafIso (i : I) :
     F.over (V i) ≅
-      ((SmallEtale.topology B X.1 X.2).uliftYoneda.{u + 1}.obj W).over (V i) :=
-  e i ≪≫ ((SmallEtale.topology B X.1 X.2).over (V i)).uliftYoneda.{u + 1}.mapIso
+      ((SmallEtale.topology B X.obj X.property).uliftYoneda.{u + 1}.obj W).over (V i) :=
+  e i ≪≫ ((SmallEtale.topology B X.obj X.property).over (V i)).uliftYoneda.{u + 1}.mapIso
       (representingProdIso B X F V A e C W w i) ≪≫
-    (overUliftYonedaIso (SmallEtale.topology B X.1 X.2) (V i) W).symm
+    (overUliftYonedaIso (SmallEtale.topology B X.obj X.property) (V i) W).symm
 
 /-- **The local isomorphism on sections.** It sends a section to the morphism it determines into
 the local representative, followed by the projection onto the representing object. -/
@@ -1207,26 +1211,28 @@ public lemma localSheafIso_apply (i : I) (Z : Over (V i))
     (s : F.obj.obj (Opposite.op Z.left)) :
     ((localSheafIso B X F V A e C W w i).hom.hom.app (Opposite.op Z) s).down =
       localLift (e i) Z.hom s ≫ representingHomOfChart B X F V A e C W w i := by
-  show (localLift (e i) Z.hom s ≫
+  change (localLift (e i) Z.hom s ≫
       (representingProdIso B X F V A e C W w i).hom.left) ≫ prod.snd = _
   rw [representingProdIso_hom_left, Category.assoc, prod.lift_snd]
 
 /-- **The local isomorphisms agree on overlaps.** Both are determined by the section, and a
 morphism to the representing object is determined by the section it pulls back, which is
 `Stacks.EtaleCohomology.localRepresentativeProjection_lift`. -/
-public lemma localSheafIso_compat (Z : SmallEtale B X.1 X.2) (i j : I)
+public lemma localSheafIso_compat (Z : SmallEtale B X.obj X.property) (i j : I)
     (a : Z ⟶ V i) (b : Z ⟶ V j) :
     Functor.isoWhiskerLeft (Over.map a).op
-        ((sheafToPresheaf ((SmallEtale.topology B X.1 X.2).over (V i)) (Type (u + 1))).mapIso
+        ((sheafToPresheaf ((SmallEtale.topology B X.obj X.property).over (V i))
+            (Type (u + 1))).mapIso
           (localSheafIso B X F V A e C W w i)) =
       Functor.isoWhiskerLeft (Over.map b).op
-        ((sheafToPresheaf ((SmallEtale.topology B X.1 X.2).over (V j)) (Type (u + 1))).mapIso
+        ((sheafToPresheaf ((SmallEtale.topology B X.obj X.property).over (V j))
+            (Type (u + 1))).mapIso
           (localSheafIso B X F V A e C W w j)) := by
   have hFF := smallEtaleToOverFullyFaithful B X
   refine Iso.ext ?_
   ext T s
-  refine ULift.ext _ _ ?_
-  show ((localSheafIso B X F V A e C W w i).hom.hom.app
+  refine ULift.ext ?_
+  change ((localSheafIso B X F V A e C W w i).hom.hom.app
       (Opposite.op ((Over.map a).obj T.unop)) s).down =
     ((localSheafIso B X F V A e C W w j).hom.hom.app
       (Opposite.op ((Over.map b).obj T.unop)) s).down
@@ -1242,10 +1248,10 @@ public lemma localSheafIso_compat (Z : SmallEtale B X.1 X.2) (i j : I)
 
 /-- **The sheaf is represented by the descended object.** -/
 public noncomputable def sheafIsoUliftYonedaOfChart
-    (hV : (SmallEtale.topology B X.1 X.2).CoversTop V) :
-    F ≅ (SmallEtale.topology B X.1 X.2).uliftYoneda.{u + 1}.obj W :=
-  sheafIsoOfCompatibleLocalIsos (SmallEtale.topology B X.1 X.2) F _ V hV
-    (fun i ↦ (sheafToPresheaf ((SmallEtale.topology B X.1 X.2).over (V i))
+    (hV : (SmallEtale.topology B X.obj X.property).CoversTop V) :
+    F ≅ (SmallEtale.topology B X.obj X.property).uliftYoneda.{u + 1}.obj W :=
+  sheafIsoOfCompatibleLocalIsos (SmallEtale.topology B X.obj X.property) F _ V hV
+    (fun i ↦ (sheafToPresheaf ((SmallEtale.topology B X.obj X.property).over (V i))
       (Type (u + 1))).mapIso (localSheafIso B X F V A e C W w i))
     (fun Z i j a b ↦ localSheafIso_compat B X F V A e C W w Z i j a b)
 
@@ -1256,11 +1262,11 @@ end FinalIso
 /-- A covering family of the final object of the small étale site covers the topos. -/
 public theorem coversTop_of_cover_final
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    {I : Type (u + 1)} (V : I → SmallEtale B X.1 X.2)
-    (f : ∀ i, V i ⟶ SmallEtale.final B X.1 X.2)
+    {I : Type (u + 1)} (V : I → SmallEtale B X.obj X.property)
+    (f : ∀ i, V i ⟶ SmallEtale.final B X.obj X.property)
     (hf : Sieve.ofArrows V f ∈
-      SmallEtale.topology B X.1 X.2 (SmallEtale.final B X.1 X.2)) :
-    (SmallEtale.topology B X.1 X.2).CoversTop V :=
+      SmallEtale.topology B X.obj X.property (SmallEtale.final B X.obj X.property)) :
+    (SmallEtale.topology B X.obj X.property).CoversTop V :=
   coversTop_of_ofArrows_mem_final B X V f hf
 
 /-- **Local representatives in the slices descend.** A sheaf of sets on the small étale site of
@@ -1273,20 +1279,20 @@ The local representatives form a descent datum relative to the covering
 the descended scheme is finite étale over `X`, and the local isomorphisms glue. -/
 public theorem exists_finiteEtaleRepresentable_of_sliceRepresentatives
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)))
-    {I : Type (u + 1)} (V : I → SmallEtale B X.1 X.2)
-    (f : ∀ i, V i ⟶ SmallEtale.final B X.1 X.2)
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)))
+    {I : Type (u + 1)} (V : I → SmallEtale B X.obj X.property)
+    (f : ∀ i, V i ⟶ SmallEtale.final B X.obj X.property)
     (hcov : Sieve.ofArrows V f ∈
-      SmallEtale.topology B X.1 X.2 (SmallEtale.final B X.1 X.2))
+      SmallEtale.topology B X.obj X.property (SmallEtale.final B X.obj X.property))
     (A : ∀ i, Over (V i))
     (hAfin : ∀ i, IsFinite ((smallEtaleToOver B X).map (A i).hom).left)
     (hAet : ∀ i, Etale ((smallEtaleToOver B X).map (A i).hom).left)
     (e : ∀ i, F.over (V i) ≅
-      ((SmallEtale.topology B X.1 X.2).over (V i)).uliftYoneda.{u + 1}.obj (A i)) :
-    ∃ U : SmallEtale B X.1 X.2,
+      ((SmallEtale.topology B X.obj X.property).over (V i)).uliftYoneda.{u + 1}.obj (A i)) :
+    ∃ U : SmallEtale B X.obj X.property,
       IsFinite (B.inclusion.map U.obj.hom) ∧
         Nonempty (F ≅
-          (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.2)).obj U) := by
+          (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj U) := by
   classical
   have hfpqc := smallEtale_cover_isFpqc B X V f hcov
   obtain ⟨U, hd, hUfin, hUet⟩ := exists_finiteEtale_of_descentData
@@ -1300,7 +1306,7 @@ public theorem exists_finiteEtaleRepresentable_of_sliceRepresentatives
   exact sheafIsoUliftYonedaOfChart B X F V A e
       (DescentData.Chart.ofIsoCanonicalDatum U d.symm) W w₀
       (coversTop_of_cover_final B X V f hcov) ≪≫
-    (sheafifiedYonedaIsoUliftYoneda (SmallEtale.topology B X.1 X.2) W).symm
+    (sheafifiedYonedaIsoUliftYoneda (SmallEtale.topology B X.obj X.property) W).symm
 
 /-- **Stacks Project, Tag 03RV.** A sheaf of sets on the small étale site of `X` is finite
 locally constant if and only if it is represented by an object of the site whose structure
@@ -1315,12 +1321,12 @@ form `AlgebraicGeometry.DescentData.isFamilyEffective_of_isAffineHom_of_anyIndex
 @[stacks 03RV, sga "4 IX 2.2"]
 public theorem isFiniteLocallyConstant_iff_finiteEtaleRepresentable
     (B : BigEtaleSite.{u}) (X : B.Scheme)
-    (F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))) :
-    Stacks.ConstantSheaf.IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F ↔
-      ∃ U : SmallEtale B X.1 X.2,
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :
+    Stacks.ConstantSheaf.IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F ↔
+      ∃ U : SmallEtale B X.obj X.property,
         IsFinite (B.inclusion.map U.obj.hom) ∧
           Nonempty (F ≅
-            (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.1 X.2)).obj U) := by
+            (Sheaf.sheafifiedYoneda (SmallEtale.topology B X.obj X.property)).obj U) := by
   refine ⟨fun hF ↦ ?_, isFiniteLocallyConstant_of_finiteEtaleRepresentable B X F⟩
   obtain ⟨I, V, f, hcov, hlocal⟩ :=
     exists_sliceRepresentatives_of_isFiniteLocallyConstant B X F hF

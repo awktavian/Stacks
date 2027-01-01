@@ -92,10 +92,10 @@ private theorem algebraicSpaceMap_property_iff_of_sectionIso_univ
     {𝒴 : CatFiberedInGroupoids.{u, v₁, u + 1, v₂}
       (BigFppfOver B S hS)} (f : 𝒳.val ⥤ᵇ 𝒴.val)
     (U : BigFppfOver B S hS)
-    (y y' : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y y' : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (α : y ≅ y')
     (hα : ∀ W, 𝒴.val.p.IsHomLift (𝟙 ((Over.map U.hom).obj W)) (α.hom.app W))
-    (F G : AlgebraicSpaces B U.left.1 U.left.2)
+    (F G : AlgebraicSpaces B U.left.obj U.left.property)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         f.toFunctor) (PresheafOfCategories.discreteProjection F.obj))
@@ -104,10 +104,10 @@ private theorem algebraicSpaceMap_property_iff_of_sectionIso_univ
         f.toFunctor) (PresheafOfCategories.discreteProjection G.obj)) :
     P (algebraicSpaceMap B S hS U
       ((spacesOverSmallerBaseFunctor
-        B U.left.1 S U.left.2 hS U.hom).obj F)) ↔
+        B U.left.obj S U.left.property hS U.hom).obj F)) ↔
     P (algebraicSpaceMap B S hS U
       ((spacesOverSmallerBaseFunctor
-        B U.left.1 S U.left.2 hS U.hom).obj G)) := by
+        B U.left.obj S U.left.property hS U.hom).obj G)) := by
   let e := representedPresheafIsoOfSectionIso α hα F.obj G.obj eF eG
   exact algebraicSpaceMap_property_iff_of_iso B S hS P U F G {
     hom := ObjectProperty.homMk e.hom
@@ -133,12 +133,12 @@ private theorem representedAlgebraicSpace_isPullback_of_sectionIso_univ
     {𝒴 : CatFiberedInGroupoids.{u, v₁, u + 1, v₂}
       (BigFppfOver B S hS)} (f : 𝒳.val ⥤ᵇ 𝒴.val)
     {V U : BigFppfOver B S hS} (h : V ⟶ U)
-    (yU : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
-    (yV : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+    (yU : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (yV : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
     (a : yV ≅ Over.map h.left ⋙ yU)
     (ha : ∀ W, 𝒴.val.p.IsHomLift (𝟙 ((Over.map V.hom).obj W)) (a.hom.app W))
-    (F : AlgebraicSpaces B U.left.1 U.left.2)
-    (G : AlgebraicSpaces B V.left.1 V.left.2)
+    (F : AlgebraicSpaces B U.left.obj U.left.property)
+    (G : AlgebraicSpaces B V.left.obj V.left.property)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p yU
         f.toFunctor) (PresheafOfCategories.discreteProjection F.obj))
@@ -148,10 +148,10 @@ private theorem representedAlgebraicSpace_isPullback_of_sectionIso_univ
     ∃ t, IsPullback t
       (algebraicSpaceMap B S hS V
         ((spacesOverSmallerBaseFunctor
-          B V.left.1 S V.left.2 hS V.hom).obj G))
+          B V.left.obj S V.left.property hS V.hom).obj G))
       (algebraicSpaceMap B S hS U
         ((spacesOverSmallerBaseFunctor
-          B U.left.1 S U.left.2 hS U.hom).obj F))
+          B U.left.obj S U.left.property hS U.hom).obj F))
       (ObjectProperty.homMk (yoneda.map h)) := by
   let e := composeEquivalenceOver (reverseEquivalenceOver (reindexEquivalenceOver a ha)) eG
   let e' : StacksRepresentableCFG.EquivalenceOver
@@ -173,12 +173,12 @@ private theorem algebraicSpaceMap_property_of_sectionIso_univ
     {𝒴 : CatFiberedInGroupoids.{u, v₁, u + 1, v₂}
       (BigFppfOver B S hS)} (f : 𝒳.val ⥤ᵇ 𝒴.val)
     {V U : BigFppfOver B S hS} (h : V ⟶ U)
-    (yU : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
-    (yV : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+    (yU : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
+    (yV : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
     (a : yV ≅ Over.map h.left ⋙ yU)
     (ha : ∀ W, 𝒴.val.p.IsHomLift (𝟙 ((Over.map V.hom).obj W)) (a.hom.app W))
-    (F : AlgebraicSpaces B U.left.1 U.left.2)
-    (G : AlgebraicSpaces B V.left.1 V.left.2)
+    (F : AlgebraicSpaces B U.left.obj U.left.property)
+    (G : AlgebraicSpaces B V.left.obj V.left.property)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p yU
         f.toFunctor) (PresheafOfCategories.discreteProjection F.obj))
@@ -187,10 +187,10 @@ private theorem algebraicSpaceMap_property_of_sectionIso_univ
         f.toFunctor) (PresheafOfCategories.discreteProjection G.obj))
     (hF : P (algebraicSpaceMap B S hS U
       ((spacesOverSmallerBaseFunctor
-        B U.left.1 S U.left.2 hS U.hom).obj F))) :
+        B U.left.obj S U.left.property hS U.hom).obj F))) :
     P (algebraicSpaceMap B S hS V
       ((spacesOverSmallerBaseFunctor
-        B V.left.1 S V.left.2 hS V.hom).obj G)) := by
+        B V.left.obj S V.left.property hS V.hom).obj G)) := by
   obtain ⟨t, ht⟩ := representedAlgebraicSpace_isPullback_of_sectionIso_univ B S hS f h
     yU yV a ha F G eF eG
   exact P.of_isPullback ht hF
@@ -204,26 +204,26 @@ private theorem algebraicSpaceMap_property_of_cover_univ
     {𝒴 : CatFiberedInGroupoids.{u, v₁, u + 1, v₂}
       (BigFppfOver B S hS)} (f : 𝒳.val ⥤ᵇ 𝒴.val)
     (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : AlgebraicSpaces B U.left.1 U.left.2)
+    (F : AlgebraicSpaces B U.left.obj U.left.property)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         f.toFunctor) (PresheafOfCategories.discreteProjection F.obj))
     (I : Type vI) (V : I → BigFppfOver B S hS) (g : ∀ i, V i ⟶ U)
     (hcover : Space.Topology.fppf.IsCovering B S hS
       (fun i => yoneda.obj (V i)) (fun i => yoneda.map (g i)))
-    (htest : ∀ i, ∃ G : AlgebraicSpaces B (V i).left.1 (V i).left.2,
+    (htest : ∀ i, ∃ G : AlgebraicSpaces B (V i).left.obj (V i).left.property,
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map (V i).hom) 𝒳.val.p 𝒴.val.p
           (Over.map (g i).left ⋙ y) f.toFunctor)
         (PresheafOfCategories.discreteProjection G.obj)) ∧
       P (algebraicSpaceMap B S hS (V i)
         ((spacesOverSmallerBaseFunctor
-          B (V i).left.1 S (V i).left.2 hS (V i).hom).obj G))) :
+          B (V i).left.obj S (V i).left.property hS (V i).hom).obj G))) :
     P (algebraicSpaceMap B S hS U
       ((spacesOverSmallerBaseFunctor
-        B U.left.1 S U.left.2 hS U.hom).obj F)) := by
+        B U.left.obj S U.left.property hS U.hom).obj F)) := by
   let Vi : I → AlgebraicSpaces B S hS := fun i =>
     ⟨yoneda.obj (V i), isAlgebraicSpace_yoneda B S hS (V i)⟩
   let gi : ∀ i, Vi i ⟶
@@ -272,16 +272,16 @@ private theorem exists_fiberIso_pullback_of_limitPreserving_univ
   have : Nonempty I := IsCofiltered.nonempty
   let i : I := Classical.arbitrary I
   let inc := BigAffineFppf.inclusion B S hS
-  let γ : 𝒴.val.p.obj x.1 ⟶ inc.obj (D.obj i) :=
-    eqToHom x.2 ≫ inc.map (c.π.app i)
+  let γ : 𝒴.val.p.obj x.val ⟶ inc.obj (D.obj i) :=
+    eqToHom x.property ≫ inc.map (c.π.app i)
   have hγ : (𝟭 (BigFppfOver B S hS)).IsHomLift
       (inc.map (c.π.app i)) γ :=
-    IsHomLift.of_fac' _ _ _ x.2 rfl (by simp [γ])
+    IsHomLift.of_fac' _ _ _ x.property rfl (by simp [γ])
   have : (terminalCFG B S hS).val.p.IsHomLift
       (inc.map (c.π.app i)) γ := hγ
   have hγcart : (𝟭 (BigFppfOver B S hS)).IsStronglyCartesian
       (inc.map (c.π.app i)) γ :=
-    (terminalCFG B S hS).2.isStronglyCartesian_homLift _ γ
+    (terminalCFG B S hS).property.isStronglyCartesian_homLift _ γ
   obtain ⟨i', _, xi, _, δ, β, _, hδ, hβ, hβiso, _, _⟩ :=
     hlimit I D c hc i ⟨inc.obj (D.obj i), rfl⟩ x γ hγcart
   have := hβiso
@@ -322,8 +322,8 @@ private theorem exists_sectionIso_of_limitPreserving_smallerBase_univ
     (D : I ⥤ BigAffineFppf B S hS) (c : Cone D)
     (hc : IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c))
     (y : BigFppfOver B
-      ((BigAffineFppf.inclusion B S hS).obj c.pt).left.1
-      ((BigAffineFppf.inclusion B S hS).obj c.pt).left.2 ⥤ 𝒴.val.obj)
+      ((BigAffineFppf.inclusion B S hS).obj c.pt).left.obj
+      ((BigAffineFppf.inclusion B S hS).obj c.pt).left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map
       ((BigAffineFppf.inclusion B S hS).obj c.pt).hom) :
     ∃ (i : I) (x : 𝒴.val.p.Fiber
@@ -364,31 +364,31 @@ private theorem exists_representative_with_property_at_affine_finitePresentation
     (f : 𝒳.val ⥤ᵇ 𝒴.val)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f)
     (hlocal : ∀ (U : BigFppfOver B S hS),
-      IsAffine U.left.1 →
+      IsAffine U.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map U.hom) →
-      ∀ (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      ∀ (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
           ((spacesOverSmallerBaseFunctor
-            B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
-    (U : BigFppfOver B S hS) (hU : IsAffine U.left.1)
+            B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
+    (U : BigFppfOver B S hS) (hU : IsAffine U.left.obj)
     (hfp : LocallyOfFinitePresentation (B.inclusion.map U.hom))
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom) :
-    ∃ (F : AlgebraicSpaces B U.left.1 U.left.2),
+    ∃ (F : AlgebraicSpaces B U.left.obj U.left.property),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           f.toFunctor)
         (PresheafOfCategories.discreteProjection F.obj)) ∧
       P (algebraicSpaceMap B S hS U
         ((spacesOverSmallerBaseFunctor
-          B U.left.1 S U.left.2 hS U.hom).obj F)) := by
+          B U.left.obj S U.left.property hS U.hom).obj F)) := by
   obtain ⟨F, hF, ⟨e⟩⟩ := hf U y hy
   exact ⟨⟨F, hF⟩, ⟨e⟩, hlocal U hU hfp y hy F hF ⟨e⟩⟩
 
@@ -404,34 +404,34 @@ private theorem represented_property_of_affine_stage_univ
     (f : 𝒳.val ⥤ᵇ 𝒴.val)
     (hf : IsRepresentableByAlgebraicSpaces B S hS f)
     (hlocal : ∀ (U : BigFppfOver B S hS),
-      IsAffine U.left.1 →
+      IsAffine U.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map U.hom) →
-      ∀ (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      ∀ (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
           ((spacesOverSmallerBaseFunctor
-            B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
+            B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
     {U V : BigFppfOver B S hS} (q : U ⟶ V)
-    (hV : IsAffine V.left.1)
+    (hV : IsAffine V.left.obj)
     (hVfp : LocallyOfFinitePresentation (B.inclusion.map V.hom))
-    (yV : BigFppfOver B V.left.1 V.left.2 ⥤ 𝒴.val.obj)
+    (yV : BigFppfOver B V.left.obj V.left.property ⥤ 𝒴.val.obj)
     (hyV : yV ⋙ 𝒴.val.p = Over.map V.hom)
-    (yU : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (yU : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (a : yU ≅ Over.map q.left ⋙ yV)
     (ha : ∀ W, 𝒴.val.p.IsHomLift (𝟙 ((Over.map U.hom).obj W)) (a.hom.app W))
-    (F : AlgebraicSpaces B U.left.1 U.left.2)
+    (F : AlgebraicSpaces B U.left.obj U.left.property)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p yU
         f.toFunctor) (PresheafOfCategories.discreteProjection F.obj)) :
     P (algebraicSpaceMap B S hS U
       ((spacesOverSmallerBaseFunctor
-        B U.left.1 S U.left.2 hS U.hom).obj F)) := by
+        B U.left.obj S U.left.property hS U.hom).obj F)) := by
   obtain ⟨G, ⟨eG⟩, hG⟩ :=
     exists_representative_with_property_at_affine_finitePresentation_univ
       B S hS P f hf hlocal V hV hVfp yV hyV
@@ -451,19 +451,19 @@ private theorem represented_property_of_affine_presentation_univ
     (hf : IsRepresentableByAlgebraicSpaces B S hS f)
     (hlimit : IsLimitPreservingOverTerminal.{u, u, u} B S hS 𝒴)
     (hlocal : ∀ (U : BigFppfOver B S hS),
-      IsAffine U.left.1 →
+      IsAffine U.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map U.hom) →
-      ∀ (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      ∀ (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
           ((spacesOverSmallerBaseFunctor
-            B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
+            B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
     {R A : Type u} [CommRing R] [CommRing A] [Algebra R A]
     (hR : B.Contains (Spec (.of R)))
     (g : Spec (.of R) ⟶ S) [LocallyOfFinitePresentation g]
@@ -471,17 +471,17 @@ private theorem represented_property_of_affine_presentation_univ
     (D : AffinePresentationData R A)
     (y : BigFppfOver B
       ((BigAffineFppf.inclusion B S hS).obj
-        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.1
+        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.obj
       ((BigAffineFppf.inclusion B S hS).obj
-        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.2 ⥤ 𝒴.val.obj)
+        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map
       ((BigAffineFppf.inclusion B S hS).obj
         (affinePresentation_siteConeOver B hR S hS g hA D).pt).hom)
     (F : AlgebraicSpaces B
       ((BigAffineFppf.inclusion B S hS).obj
-        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.1
+        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.obj
       ((BigAffineFppf.inclusion B S hS).obj
-        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.2)
+        (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.property)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map
         ((BigAffineFppf.inclusion B S hS).obj
@@ -493,7 +493,7 @@ private theorem represented_property_of_affine_presentation_univ
         (affinePresentation_siteConeOver B hR S hS g hA D).pt)
       ((spacesOverSmallerBaseFunctor B
         ((BigAffineFppf.inclusion B S hS).obj
-          (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.1
+          (affinePresentation_siteConeOver B hR S hS g hA D).pt).left.obj
         S _ hS _).obj F)) := by
   let c := affinePresentation_siteConeOver B hR S hS g hA D
   let D' := affinePresentation_siteDiagramOver B hR S hS g D
@@ -505,7 +505,7 @@ private theorem represented_property_of_affine_presentation_univ
   let yV := sectionFromFiberObject B S hS 𝒴 V x
   have hyV : yV ⋙ 𝒴.val.p = Over.map V.hom :=
     sectionFromFiberObject_comp B S hS 𝒴 V x
-  have hV : IsAffine V.left.1 := (D'.obj i).property
+  have hV : IsAffine V.left.obj := (D'.obj i).property
   have hfp : LocallyOfFinitePresentation (B.inclusion.map V.hom) :=
     affinePresentation_stageOver_map_locallyOfFinitePresentation B hR S hS g D i
   exact represented_property_of_affine_stage_univ B S hS P f hf hlocal q
@@ -544,32 +544,32 @@ private theorem represented_property_of_affine_chart_univ
     (hf : IsRepresentableByAlgebraicSpaces B S hS f)
     (hlimit : IsLimitPreservingOverTerminal.{u, u, u} B S hS 𝒴)
     (hlocal : ∀ (U : BigFppfOver B S hS),
-      IsAffine U.left.1 →
+      IsAffine U.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map U.hom) →
-      ∀ (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      ∀ (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
           ((spacesOverSmallerBaseFunctor
-            B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)))
-    (U : BigFppfOver B S hS) (hU : IsAffine U.left.1)
+            B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)))
+    (U : BigFppfOver B S hS) (hU : IsAffine U.left.obj)
     (V : Scheme.{u}) [IsAffine V] (hV : B.Contains V)
     (g : V ⟶ S) [LocallyOfFinitePresentation g]
-    (k : U.left.1 ⟶ V) (hk : k ≫ g = B.inclusion.map U.hom)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (k : U.left.obj ⟶ V) (hk : k ≫ g = B.inclusion.map U.hom)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : AlgebraicSpaces B U.left.1 U.left.2)
+    (F : AlgebraicSpaces B U.left.obj U.left.property)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
         f.toFunctor) (PresheafOfCategories.discreteProjection F.obj)) :
     P (algebraicSpaceMap B S hS U
       ((spacesOverSmallerBaseFunctor
-        B U.left.1 S U.left.2 hS U.hom).obj F)) := by
+        B U.left.obj S U.left.property hS U.hom).obj F)) := by
   obtain ⟨I, hI, hcof, D, c, ⟨hc⟩, hfp, hpt⟩ :=
     exists_affine_limit_presentation B S hS U hU V hV g k hk
   let := hI
@@ -604,27 +604,27 @@ public theorem hasRelativeProperty_of_affine_locallyOfFinitePresentation_univ
     (hf : IsRepresentableByAlgebraicSpaces B S hS f)
     (hlimit : IsLimitPreservingOverTerminal.{u, max u vI, max u wI} B S hS 𝒴)
     (hlocal : ∀ (U : BigFppfOver B S hS),
-      IsAffine U.left.1 →
+      IsAffine U.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map U.hom) →
-      ∀ (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      ∀ (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
         (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-        (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+        (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             f.toFunctor)
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
           ((spacesOverSmallerBaseFunctor
-            B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+            B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     HasRelativePropertyBased B S hS P f hf := by
   classical
   intro U y hy F hF ⟨eF⟩
-  let p : U.left.1 ⟶ S := B.inclusion.map U.hom
+  let p : U.left.obj ⟶ S := B.inclusion.map U.hom
   let C := S.affineCover.pullback₁ p
   let W := C.bind fun i => (C.X i).affineCover
   let hW (i : W.I₀) : B.Contains (W.X i) :=
-    Scheme.size_lt_of_isOpenImmersion (W.f i) U.left.2
+    Scheme.size_lt_of_isOpenImmersion (W.f i) U.left.property
   let V (i : W.I₀) : BigFppfOver B S hS :=
     Over.mk (ObjectProperty.homMk (W.f i ≫ p) : B.obj (hW i) ⟶ B.obj hS)
   let g (i : W.I₀) : V i ⟶ U :=
@@ -639,7 +639,7 @@ public theorem hasRelativeProperty_of_affine_locallyOfFinitePresentation_univ
       rw [Functor.assoc, hy, overMap_left_comp_overMap_hom]
     obtain ⟨G, hG, ⟨eG⟩⟩ := hf (V ⟨i, j⟩) yV hyV
     refine ⟨⟨G, hG⟩, ⟨eG⟩, ?_⟩
-    let k : (V ⟨i, j⟩).left.1 ⟶ S.affineCover.X i :=
+    let k : (V ⟨i, j⟩).left.obj ⟶ S.affineCover.X i :=
       (C.X i).affineCover.f j ≫ S.affineCover.pullbackHom p i
     have hk : k ≫ S.affineCover.f i = B.inclusion.map (V ⟨i, j⟩).hom :=
       calc k ≫ S.affineCover.f i

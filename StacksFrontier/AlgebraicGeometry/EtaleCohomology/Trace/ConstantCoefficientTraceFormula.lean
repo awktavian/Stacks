@@ -144,7 +144,7 @@ public theorem compactSupportLefschetzNumber_eq_weil_of_constantCoefficients
           (pullback.snd Y.hom (Stacks.Frobenius.specAlgebraMap k kbar)) j Λ).obj
         (baseChangeCoefficients.{u, r} Λ Y kbar K))))
     (hstalkPerfect : ∀ x : rationalPoints Y.hom, StacksDraft.Perfect.IsPerfect
-      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.1 K)))
+      (DerivedCategory.Q.obj (rationalPointStalkComplex.{u, r} Λ kbar x.val K)))
     (devissage : LefschetzDevissage.{r, max (u + 1) r, u} Λ (rationalPoints Y.hom))
     (hglobal : devissage.globalDatum =
       frobeniusActionOnCompactSupport.{u, r} Λ E γ

@@ -131,7 +131,7 @@ def comap : GradedSections 𝒜 L where
 omit [Stacks.Ample.IsInvertibleModule T L] in
 /-- The value of `χ` on a homogeneous element is the value of `ψ` on its image. -/
 theorem comap_toFun (n : ℕ) (a : 𝒜 n) :
-    (comap φ ψ).toFun n a = ψ.toFun n ⟨φ (a : A), map_mem φ a.2⟩ := rfl
+    (comap φ ψ).toFun n a = ψ.toFun n ⟨φ (a : A), map_mem φ a.property⟩ := rfl
 
 /-- **At a single homogeneous element the two nonvanishing opens are one and the same**:
 `T_{χ(a)} = T_{ψ(φ a)}`, both being the nonvanishing open of the section `ψ(φ a)` of `L ^⊗ n`. -/
@@ -180,7 +180,7 @@ theorem lift_comp_awayMap :
   have hpn : φ f ^ n ∈ ℬ (n * e) := HomogeneousRatios.pow_mem (map_mem φ hf) n
   have hmem : φ x ∈ ℬ (n • e) := map_mem φ hx
   rw [(comap φ ψ).lift_mk hf hV he n x hx ⟨x, hxm⟩ rfl]
-  show _ = (ψ.homogeneousRatios (map_mem φ hf) hV').lift he
+  change _ = (ψ.homogeneousRatios (map_mem φ hf) hV').lift he
     (HomogeneousLocalization.Away.map φ f (HomogeneousLocalization.Away.mk 𝒜 hf n x hx))
   rw [HomogeneousLocalization.Away.map_mk,
     ψ.lift_mk (map_mem φ hf) hV' he n (φ x) hmem ⟨φ x, map_mem φ hxm⟩ rfl]

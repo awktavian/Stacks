@@ -56,6 +56,9 @@ isomorphic to `Λ` and `𝒪_X(U)` through `ULift.ringEquiv`.
 * [Stacks Project, Tag 08VM](https://stacks.math.columbia.edu/tag/08VM)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -69,19 +72,16 @@ namespace AlgebraicGeometry.Space
 variable (Λ : Type u) [CommRing Λ] (B : BigFppfSite.{u})
   (hS : B.Contains (Spec (CommRingCat.of Λ))) (X : AlgebraicSpaces B (Spec (CommRingCat.of Λ)) hS)
 
-/- The instances below are stated for sections in `max u v w`; offered a goal about sections in
+/- The instance below is stated for sections in `max u v w`; offered a goal about sections in
 `u` or `u + 1` on `X_étale` (objects in `Type (u + 1)`, morphisms in `Type u`) instance search
 gets stuck on `u + 1 =?= max (u + 1) ?w` instead of moving on to the instances of the small étale
-site (`AlgebraicGeometry.Space.SmallEtale.instHasSheafify`,
-`AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos`), so they are switched off here. -/
-attribute [-instance] CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-  CategoryTheory.Sheaf.hasWeakSheafifyCommRingCat
+site (`AlgebraicGeometry.Space.SmallEtale.instHasSheafify`), so it is switched off here. -/
+attribute [-instance] CategoryTheory.Sheaf.hasWeakSheafifyCommRingCat
 
 /-- The constant presheaf `U ↦ Λ` of commutative rings on the small étale site of `X`, with its
 sections lifted into the universe of the site. -/
 abbrev etaleConstantBasePresheaf :
-    (SmallEtale B (Spec (CommRingCat.of Λ)) hS X.1)ᵒᵖ ⥤ CommRingCat.{u + 1} :=
+    (SmallEtale B (Spec (CommRingCat.of Λ)) hS X.obj)ᵒᵖ ⥤ CommRingCat.{u + 1} :=
   (Functor.const _).obj (CommRingCat.of Λ) ⋙ commRingCatULift.{u, u + 1}
 
 /-- The map from the constant presheaf `U ↦ Λ` to the constant sheaf `Λ̲_X` of `X_étale`, both
@@ -91,10 +91,10 @@ def etaleConstantBasePresheafToSheaf :
     etaleConstantBasePresheaf Λ B hS X ⟶
       ((SheafOfModules.sheafULift.{u, u + 1, u}
         (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).J).obj
-          ((constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.1)
+          ((constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.obj)
             CommRingCat.{u}).obj (CommRingCat.of Λ))).obj :=
   Functor.whiskerRight
-    (toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.1)
+    (toSheafify (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.obj)
       ((Functor.const _).obj (CommRingCat.of Λ)))
     commRingCatULift.{u, u + 1}
 
@@ -102,10 +102,10 @@ def etaleConstantBasePresheafToSheaf :
 sheafification after lifting the sections: the unit of sheafification is locally bijective, and
 raising the universe of the sections changes no equalizer or image sieve. -/
 theorem W_etaleConstantBasePresheafToSheaf :
-    (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.1).W
+    (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.obj).W
       (etaleConstantBasePresheafToSheaf Λ B hS X) := by
-  let J := SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.1
-  let η := toSheafify J ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS X.1)ᵒᵖ).obj
+  let J := SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.obj
+  let η := toSheafify J ((Functor.const (SmallEtale B (Spec (CommRingCat.of Λ)) hS X.obj)ᵒᵖ).obj
     (CommRingCat.of Λ))
   have := CategoryTheory.Sheaf.wEqualsLocallyBijective_commRingCat.{u + 1, u, u} J
   have hη : J.W η := J.W_toSheafify _
@@ -121,7 +121,7 @@ theorem W_etaleConstantBasePresheafToSheaf :
   exact J.W_of_isLocallyBijective _
 
 variable {Λ B hS X}
-variable (φ : (constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.1)
+variable (φ : (constantSheaf (SmallEtale.topology B (Spec (CommRingCat.of Λ)) hS X.obj)
     CommRingCat.{u}).obj (CommRingCat.of Λ) ⟶
       (smallEtaleRingedTopos B (Spec (CommRingCat.of Λ)) hS X).O)
 
@@ -143,7 +143,7 @@ abbrev sectionwiseCotangentComplexConstant :
 complex `L_{𝒪_X(U)/Λ}` of the `Λ`-algebra `𝒪_X(U)`, with the structure map `Λ → Λ̲_X(U) → 𝒪_X(U)`
 given by `φ`, all sections lifted into the universe of the site. -/
 theorem sectionwiseCotangentComplexConstant_X_obj (j : ℤ)
-    (U : (SmallEtale B (Spec (CommRingCat.of Λ)) hS X.1)ᵒᵖ) :
+    (U : (SmallEtale B (Spec (CommRingCat.of Λ)) hS X.obj)ᵒᵖ) :
     ((sectionwiseCotangentComplexConstant φ).X j).obj U =
       letI : Algebra (ULift.{u + 1} Λ)
           ((smallEtaleStructureSheafULift B (Spec (CommRingCat.of Λ)) hS X).obj.obj U) :=

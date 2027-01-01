@@ -285,7 +285,7 @@ theorem isContinuous_and_isCocontinuous_homFunctor (f : 𝒳 ⟶ 𝒴) :
 /-- The restriction of a flat 1-morphism to the flat-fppf sites is continuous. -/
 @[stacks 07AT "that functor is continuous"]
 theorem siteFunctor_isContinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsFlat B S hS f) :
-    (siteFunctor B S hS f hf).1.IsContinuous
+    (siteFunctor B S hS f hf).val.IsContinuous
       (topology B S hS 𝒳) (topology B S hS 𝒴) := by
   have hf' : f.hom.hom.toFunctor.IsContinuous
       (associatedTopology B S hS 𝒳.val.val.p B.topology)
@@ -297,9 +297,9 @@ theorem siteFunctor_isContinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsFla
   have hiY : (inclusion B S hS 𝒴).IsCocontinuous (topology B S hS 𝒴)
       (associatedTopology B S hS 𝒴.val.val.p B.topology) :=
     isCocontinuous_inclusion_topology B S hS 𝒴
-  have : ((siteFunctor B S hS f hf).1 ⋙ inclusion B S hS 𝒴).IsContinuous
+  have : ((siteFunctor B S hS f hf).val ⋙ inclusion B S hS 𝒴).IsContinuous
       (topology B S hS 𝒳) (associatedTopology B S hS 𝒴.val.val.p B.topology) := by
-    rw [(siteFunctor B S hS f hf).2]
+    rw [(siteFunctor B S hS f hf).property]
     exact Functor.isContinuous_comp _ _ _ (associatedTopology B S hS 𝒳.val.val.p B.topology) _
   exact Functor.isContinuous_of_comp_fullyFaithful _ (inclusion B S hS 𝒴) _ _
     (associatedTopology B S hS 𝒴.val.val.p B.topology)
@@ -307,7 +307,7 @@ theorem siteFunctor_isContinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsFla
 /-- The restriction of a flat 1-morphism to the flat-fppf sites is cocontinuous. -/
 @[stacks 07AT "that functor is cocontinuous"]
 theorem siteFunctor_isCocontinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsFlat B S hS f) :
-    (siteFunctor B S hS f hf).1.IsCocontinuous
+    (siteFunctor B S hS f hf).val.IsCocontinuous
       (topology B S hS 𝒳) (topology B S hS 𝒴) := by
   have hf' : f.hom.hom.toFunctor.IsCocontinuous
       (associatedTopology B S hS 𝒳.val.val.p B.topology)
@@ -319,9 +319,9 @@ theorem siteFunctor_isCocontinuous (f : 𝒳 ⟶ 𝒴) (hf : AlgebraicStacks.IsF
   have hiY : (inclusion B S hS 𝒴).IsContinuous (topology B S hS 𝒴)
       (associatedTopology B S hS 𝒴.val.val.p B.topology) :=
     isContinuous_inclusion_topology B S hS 𝒴
-  have : ((siteFunctor B S hS f hf).1 ⋙ inclusion B S hS 𝒴).IsCocontinuous
+  have : ((siteFunctor B S hS f hf).val ⋙ inclusion B S hS 𝒴).IsCocontinuous
       (topology B S hS 𝒳) (associatedTopology B S hS 𝒴.val.val.p B.topology) := by
-    rw [(siteFunctor B S hS f hf).2]
+    rw [(siteFunctor B S hS f hf).property]
     exact isCocontinuous_comp _ _ _ (associatedTopology B S hS 𝒳.val.val.p B.topology)
   exact Functor.isCocontinuous_of_comp_fullyFaithful _ (inclusion B S hS 𝒴) _ _
     (associatedTopology B S hS 𝒴.val.val.p B.topology)

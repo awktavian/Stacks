@@ -89,18 +89,22 @@ structure TorIndependentBaseChangeSquare (B : BigFppfSite.{u}) (S : Scheme.{u})
   /-- The square is cartesian. -/
   isPullback : IsPullback g' f' f g
   /-- The upper right and lower left corners are Tor independent over the lower right one. -/
-  torIndependent : TorIndependent X.2 Y'.2 Y.2 f.hom g.hom
+  torIndependent : TorIndependent X.property Y'.property Y.property f.hom g.hom
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (sq : TorIndependentBaseChangeSquare B S hS)
-    [HasSheafify (smallEtaleRingedSite B S hS sq.X.1 sq.X.2).J AddCommGrpCat.{m}]
-    [(smallEtaleRingedSite B S hS sq.X.1 sq.X.2).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
-    [HasSheafify (smallEtaleRingedSite B S hS sq.Y.1 sq.Y.2).J AddCommGrpCat.{m}]
-    [(smallEtaleRingedSite B S hS sq.Y.1 sq.Y.2).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
-    [HasSheafify (smallEtaleRingedSite B S hS sq.X'.1 sq.X'.2).J AddCommGrpCat.{m}]
-    [(smallEtaleRingedSite B S hS sq.X'.1 sq.X'.2).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
-    [HasSheafify (smallEtaleRingedSite B S hS sq.Y'.1 sq.Y'.2).J AddCommGrpCat.{m}]
-    [(smallEtaleRingedSite B S hS sq.Y'.1 sq.Y'.2).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
+    [HasSheafify (smallEtaleRingedSite B S hS sq.X.obj sq.X.property).J AddCommGrpCat.{m}]
+    [(smallEtaleRingedSite B S hS sq.X.obj sq.X.property).J.WEqualsLocallyBijective
+        AddCommGrpCat.{m}]
+    [HasSheafify (smallEtaleRingedSite B S hS sq.Y.obj sq.Y.property).J AddCommGrpCat.{m}]
+    [(smallEtaleRingedSite B S hS sq.Y.obj sq.Y.property).J.WEqualsLocallyBijective
+        AddCommGrpCat.{m}]
+    [HasSheafify (smallEtaleRingedSite B S hS sq.X'.obj sq.X'.property).J AddCommGrpCat.{m}]
+    [(smallEtaleRingedSite B S hS sq.X'.obj sq.X'.property).J.WEqualsLocallyBijective
+        AddCommGrpCat.{m}]
+    [HasSheafify (smallEtaleRingedSite B S hS sq.Y'.obj sq.Y'.property).J AddCommGrpCat.{m}]
+    [(smallEtaleRingedSite B S hS sq.Y'.obj sq.Y'.property).J.WEqualsLocallyBijective
+        AddCommGrpCat.{m}]
 
 /-- The derived functors entering base change for right adjoints of pushforward along a
 Tor-independent cartesian square: derived pullback and derived pushforward along the two
@@ -109,35 +113,35 @@ with right adjoints `a` and `a'`, and the base change map `Lg^* ∘ Rf_* ⟶ Rf'
 all on the quasi-coherent derived categories of the corners. -/
 structure TorIndependentBaseChangeSquare.DualityData where
   /-- Derived pullback `Lg^*` along the bottom arrow. -/
-  pullbackG : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.1 sq.Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.1 sq.Y'.2
+  pullbackG : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.obj sq.Y.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.obj sq.Y'.property
   /-- Derived pushforward `Rg_*` along the bottom arrow. -/
-  pushforwardG : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.1 sq.Y'.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.1 sq.Y.2
+  pushforwardG : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.obj sq.Y'.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.obj sq.Y.property
   /-- The adjunction `Lg^* ⊣ Rg_*`. -/
   adjG : pullbackG ⊣ pushforwardG
   /-- Derived pullback `L(g')^*` along the top arrow. -/
-  pullbackG' : QuasicoherentDerivedCategory.{u, m} B S hS sq.X.1 sq.X.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.1 sq.X'.2
+  pullbackG' : QuasicoherentDerivedCategory.{u, m} B S hS sq.X.obj sq.X.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.obj sq.X'.property
   /-- Derived pushforward `Rg'_*` along the top arrow. -/
-  pushforwardG' : QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.1 sq.X'.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.X.1 sq.X.2
+  pushforwardG' : QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.obj sq.X'.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.X.obj sq.X.property
   /-- The adjunction `L(g')^* ⊣ Rg'_*`. -/
   adjG' : pullbackG' ⊣ pushforwardG'
   /-- Derived pushforward `Rf_*` along the right arrow. -/
-  pushforwardF : QuasicoherentDerivedCategory.{u, m} B S hS sq.X.1 sq.X.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.1 sq.Y.2
+  pushforwardF : QuasicoherentDerivedCategory.{u, m} B S hS sq.X.obj sq.X.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.obj sq.Y.property
   /-- A right adjoint `a` to `Rf_*`. -/
-  twistedInverseImage : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.1 sq.Y.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.X.1 sq.X.2
+  twistedInverseImage : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y.obj sq.Y.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.X.obj sq.X.property
   /-- The adjunction `Rf_* ⊣ a`. -/
   adjF : pushforwardF ⊣ twistedInverseImage
   /-- Derived pushforward `Rf'_*` along the left arrow. -/
-  pushforwardF' : QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.1 sq.X'.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.1 sq.Y'.2
+  pushforwardF' : QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.obj sq.X'.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.obj sq.Y'.property
   /-- A right adjoint `a'` to `Rf'_*`. -/
-  twistedInverseImage' : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.1 sq.Y'.2 ⥤
-    QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.1 sq.X'.2
+  twistedInverseImage' : QuasicoherentDerivedCategory.{u, m} B S hS sq.Y'.obj sq.Y'.property ⥤
+    QuasicoherentDerivedCategory.{u, m} B S hS sq.X'.obj sq.X'.property
   /-- The adjunction `Rf'_* ⊣ a'`. -/
   adjF' : pushforwardF' ⊣ twistedInverseImage'
   /-- The base change map `Lg^* ∘ Rf_* ⟶ Rf'_* ∘ L(g')^*`. -/
@@ -155,7 +159,7 @@ noncomputable def rightAdjointBaseChange :
 
 /-- The mate of the base change map is an isomorphism as soon as the base change map is. -/
 theorem isIso_rightAdjointBaseChange [IsIso D.baseChange] : IsIso D.rightAdjointBaseChange := by
-  show IsIso (conjugateEquiv (D.adjG'.comp D.adjF') (D.adjF.comp D.adjG) D.baseChange)
+  change IsIso (conjugateEquiv (D.adjG'.comp D.adjF') (D.adjF.comp D.adjG) D.baseChange)
   infer_instance
 
 /-- The base change map `L(g')^* ∘ a ⟶ a' ∘ Lg^*` between twisted inverse

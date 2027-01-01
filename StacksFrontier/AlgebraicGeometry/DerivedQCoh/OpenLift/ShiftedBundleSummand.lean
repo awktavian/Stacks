@@ -103,20 +103,6 @@ section Abstract
 
 variable {C : Type*} [Category* C] [Abelian C]
 
-/-- A complex concentrated in degrees `≥ n` is its own stupid truncation at `n`. -/
-private lemma isIso_ιStupidTrunc (K : CochainComplex C ℤ) (n : ℤ) [K.IsStrictlyGE n] :
-    IsIso (ιStupidTrunc K (ComplexShape.embeddingUpIntGE n)) := by
-  suffices h : ∀ i, IsIso ((ιStupidTrunc K (ComplexShape.embeddingUpIntGE n)).f i) by
-    let _ := h
-    exact HomologicalComplex.Hom.isIso_of_components _
-  intro i
-  by_cases hi : n ≤ i
-  · rw [ιStupidTruncGE_f K n i hi]
-    infer_instance
-  · exact IsZero.isIso
-      (CochainComplex.isZero_of_isStrictlyGE _ n i (by omega))
-      (CochainComplex.isZero_of_isStrictlyGE K n i (by omega)) _
-
 /-- **The stupid truncation one step up splits off the bottom term.** For `K` concentrated in
 degrees `≥ n`, the short exact sequence `K^n[-n] ⟶ K ⟶ σ_{≥n+1}K` rotates to a distinguished
 triangle whose third morphism is the composite of `K ≅ σ_{≥n}K` with the projection to
@@ -129,13 +115,12 @@ private lemma nonempty_biprod_iso_stupidTrunc [HasDerivedCategory.{u} C]
     Nonempty (((DerivedCategory.singleFunctor C (n + 1)).obj (K.X n) ⊞
       DerivedCategory.Q.obj K) ≅
       DerivedCategory.Q.obj (K.stupidTrunc (ComplexShape.embeddingUpIntGE (n + 1)))) := by
-  let _ := isIso_ιStupidTrunc K n
   let eK := DerivedCategory.Q.mapIso (asIso (ιStupidTrunc K (ComplexShape.embeddingUpIntGE n)))
   let T := DerivedCategory.triangleOfSES (stupidTruncGEShortComplex_shortExact K n)
   have hz : T.mor₂ = 0 := by
-    show DerivedCategory.Q.map (stupidTruncGEπ K n) = 0
+    change DerivedCategory.Q.map (stupidTruncGEπ K n) = 0
     have h : eK.inv ≫ DerivedCategory.Q.map (stupidTruncGEπ K n) = 0 := by
-      show (eK.inv ≫ DerivedCategory.Q.map (stupidTruncGEπ K n) :
+      change (eK.inv ≫ DerivedCategory.Q.map (stupidTruncGEπ K n) :
         DerivedCategory.Q.obj K ⟶ (DerivedCategory.singleFunctor C n).obj (K.X n)) = 0
       exact Subsingleton.elim _ _
     simpa using congrArg (fun f => eK.hom ≫ f) h
@@ -155,10 +140,10 @@ private lemma isIso_πTruncGE_f (K : CochainComplex C ℤ) (n i : ℤ) (hi : n <
   let e := ComplexShape.embeddingUpIntGE n
   have he : e.f (i - n).toNat = i := by change n + ((i - n).toNat : ℤ) = i; omega
   have hn : ¬ e.BoundaryGE (i - n).toNat := by
-    show ¬ (ComplexShape.embeddingUpIntGE n).BoundaryGE (i - n).toNat
+    change ¬ (ComplexShape.embeddingUpIntGE n).BoundaryGE (i - n).toNat
     rw [ComplexShape.boundaryGE_embeddingUpIntGE_iff]
     omega
-  show IsIso ((HomologicalComplex.πTruncGE K e).f i)
+  change IsIso ((HomologicalComplex.πTruncGE K e).f i)
   dsimp only [HomologicalComplex.πTruncGE]
   rw [e.liftExtend_f _ _ he]
   let _ := K.isIso_restrictionToTruncGE' e (i - n).toNat hn
@@ -209,7 +194,7 @@ private lemma nonempty_map_stupidTrunc_iso {D : Type*} [Category* D] [Abelian D]
   have h (i : ℤ) : IsIso (g.f i) := by
     by_cases hi : n ≤ i
     · have hfi : IsIso (f.f i) := by
-        show IsIso (F.map ((ιStupidTrunc K e).f i))
+        change IsIso (F.map ((ιStupidTrunc K e).f i))
         rw [ιStupidTruncGE_f K n i hi]
         infer_instance
       have hg : IsIso (g.f i ≫ (ιStupidTrunc (M.obj K) e).f i) := by
@@ -382,16 +367,16 @@ private theorem exists_hasTorAmplitude_of_locallyHasFiniteTorDimension (Y : Sche
       intro x _
       obtain ⟨j, hj⟩ := Opens.mem_iSup.mp (show x ∈ iSup W by rw [hW]; trivial)
       exact Set.mem_iUnion.2 ⟨j, hj⟩)
-  obtain ⟨a₀, ha₀⟩ := Finite.bddBelow_range (fun j : {j // j ∈ s} => a j.1)
-  obtain ⟨b₀, hb₀⟩ := Finite.bddAbove_range (fun j : {j // j ∈ s} => b j.1)
+  obtain ⟨a₀, ha₀⟩ := Finite.bddBelow_range (fun j : {j // j ∈ s} => a j.val)
+  obtain ⟨b₀, hb₀⟩ := Finite.bddAbove_range (fun j : {j // j ∈ s} => b j.val)
   refine ⟨a₀, b₀, hasTorAmplitude_of_iSup_eq_top Y.toRingedSpace E a₀ b₀
-    (fun j : {j // j ∈ s} => W j.1) ?_ fun j => ?_⟩
+    (fun j : {j // j ∈ s} => W j.val) ?_ fun j => ?_⟩
   · refine top_unique fun x _ => Opens.mem_iSup.mpr ?_
     obtain ⟨j, hj, hx⟩ := Set.mem_iUnion₂.mp (hs (Set.mem_univ x))
     exact ⟨⟨j, hj⟩, hx⟩
   · exact FlatOpcycles.hasTorAmplitude_mono.{u, u + 1}
-      (X := Y.toRingedSpace.restrict (W j.1).isOpenEmbedding)
-      (hAmp j.1) (ha₀ ⟨j, rfl⟩) (hb₀ ⟨j, rfl⟩)
+      (X := Y.toRingedSpace.restrict (W j.val).isOpenEmbedding)
+      (hAmp j.val) (ha₀ ⟨j, rfl⟩) (hb₀ ⟨j, rfl⟩)
 
 /-- **The bottom cokernel of a complex of finite free modules of Tor amplitude in `[a, b]` is
 finite locally free.** The complex is bounded above with flat terms, so the cokernel of its
@@ -491,7 +476,7 @@ theorem exists_finiteLocallyFree_biprod_iso_restrict_of_isPerfect
     GY.truncGEXIsoOpcycles (r - 1) ≪≫
       (GY.opcyclesIsCokernel (r - 2) (r - 1) (by
         apply (ComplexShape.up ℤ).prev_eq'
-        show r - 2 + 1 = r - 1
+        change r - 2 + 1 = r - 1
         omega)).coconePointUniqueUpToIso (colimit.isColimit _)
   have hFL : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (L.X (r - 1)) :=
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.of_iso eF.symm (h := hFLF)
@@ -522,7 +507,7 @@ theorem exists_finiteLocallyFree_biprod_iso_restrict_of_isPerfect
     GY.truncGEXIsoOpcycles (a₀ - 1) ≪≫
       (GY.opcyclesIsCokernel (a₀ - 2) (a₀ - 1) (by
         apply (ComplexShape.up ℤ).prev_eq'
-        show a₀ - 2 + 1 = a₀ - 1
+        change a₀ - 2 + 1 = a₀ - 1
         omega)).coconePointUniqueUpToIso (colimit.isColimit _)
   have hL₀zeroLow (i : ℤ) (hi : i < a₀ - 1) : IsZero (L₀.X i) :=
     CochainComplex.isZero_of_isStrictlyGE _ (a₀ - 1) i hi

@@ -64,7 +64,7 @@ theorem codimension_closureSingleton_eq_zero_iff {A : Type*} [TopologicalSpace A
   rw [codimension_eq_coheight, Order.coheight_eq_zero]
   have hg : closure ({genericPoint A} : Set A) = Set.univ := genericPoint_spec A
   have hle (b : IrreducibleCloseds A) : b ≤ closureSingleton (genericPoint A) := by
-    show (b : Set A) ⊆ closure ({genericPoint A} : Set A)
+    change (b : Set A) ⊆ closure ({genericPoint A} : Set A)
     exact hg ▸ Set.subset_univ _
   constructor
   · intro h
@@ -183,13 +183,14 @@ def PrimeDivisor.minimalPrimesStalkBaseChangeChartEquiv (W : SmallEtale B S hS X
             Z.genericPoint B S hS X} :=
   haveI := Z.isClosedImmersion_baseChangeChartProj B S hS hX W
   Equiv.ofBijective
-    (fun 𝔭 => ⟨Ideal.comap ((Z.baseChangeChartProj B S hS hX W).stalkMap y).hom 𝔭.1,
-      (Z.image_comap_minimalPrimes_stalk_baseChangeChart B S hS hX W y).subset ⟨𝔭.1, 𝔭.2, rfl⟩⟩)
+    (fun 𝔭 => ⟨Ideal.comap ((Z.baseChangeChartProj B S hS hX W).stalkMap y).hom 𝔭.val,
+      (Z.image_comap_minimalPrimes_stalk_baseChangeChart B S hS hX W y).subset
+          ⟨𝔭.val, 𝔭.property, rfl⟩⟩)
     ⟨fun 𝔭 𝔭' h => Subtype.ext (Ideal.comap_injective_of_surjective _
         ((Z.baseChangeChartProj B S hS hX W).stalkMap_surjective y) (congrArg Subtype.val h)),
       fun 𝔮 => by
         obtain ⟨𝔭, h𝔭, h'⟩ :=
-          (Z.image_comap_minimalPrimes_stalk_baseChangeChart B S hS hX W y).superset 𝔮.2
+          (Z.image_comap_minimalPrimes_stalk_baseChangeChart B S hS hX W y).superset 𝔮.property
         exact ⟨⟨𝔭, h𝔭⟩, Subtype.ext h'⟩⟩
 
 /-- The bijection `AlgebraicGeometry.Space.PrimeDivisor.minimalPrimesStalkBaseChangeChartEquiv`

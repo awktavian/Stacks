@@ -11,7 +11,8 @@ Let `f : X ⟶ Spec A` and let `U : I → X.Opens` be a family of opens. Restric
 `A`-linear map `Γ(F, W) → Č⁰_alt(U, F)`. When the family covers `W` it is injective and its image
 is the kernel of the alternating Čech differential, by the sheaf property; and it is compatible
 with the base change of Čech cochains of
-`StacksFrontier/AlgebraicGeometry/Modules/AlternatingCechModuleBaseChange.lean`, through the canonical
+`StacksFrontier/AlgebraicGeometry/Modules/AlternatingCechModuleBaseChange.lean`,
+through the canonical
 pullback of sections.
 
 ## Main definitions
@@ -50,8 +51,8 @@ def toCochainZero (s : Γ(F, W)) : CechCochains.Cochain U F.presheaf 0 :=
 /-- A `0`-cochain is always alternating. -/
 theorem toCochainZero_isAlternating (s : Γ(F, W)) :
     CechCochains.IsAlternating U F.presheaf (toCochainZero U F hUW s) :=
-  ⟨fun i hi => absurd (fun a b _ => Fin.ext (by have := a.2; have := b.2; omega)) hi,
-    fun _ a b hab => absurd (Fin.ext (by have := a.2; have := b.2; omega)) hab⟩
+  ⟨fun i hi => absurd (fun a b _ => Fin.ext (by have := a.isLt; have := b.isLt; omega)) hi,
+    fun _ a b hab => absurd (Fin.ext (by have := a.isLt; have := b.isLt; omega)) hab⟩
 
 /-- **The restriction map `Γ(F, W) → Č⁰_alt(U, F)`**, linear over the base ring. -/
 def sectionsToAlternatingₗ :
@@ -158,7 +159,7 @@ theorem range_sectionsToAlternatingₗ :
   · rintro ⟨s, rfl⟩
     rw [LinearMap.mem_ker]
     refine Subtype.ext (funext fun i => ?_)
-    show ∑ j : Fin 2, ((-1 : ℤ) ^ (j : ℕ)) • CechCochains.restr F.presheaf
+    change ∑ j : Fin 2, ((-1 : ℤ) ^ (j : ℕ)) • CechCochains.restr F.presheaf
       (CechCochains.inter_le_omit U i j)
         (CechCochains.restr F.presheaf (inter_le_of_le U hUW (i ∘ j.succAbove)) s) = 0
     rw [Fin.sum_univ_two, CechCochains.restr_restr, CechCochains.restr_restr]
@@ -167,8 +168,8 @@ theorem range_sectionsToAlternatingₗ :
     rw [LinearMap.mem_ker] at ht
     obtain ⟨s, hs, -⟩ := Stacks.Cohomology.CechZero.existsUnique_glue F.presheaf F.isSheaf
       (fun i : Fin 1 → I => CechCochains.inter U i) W (inter_le_of_le U hUW)
-      (le_iSup_inter U hcov) t.1
-      (restr_eq_restr_of_cechD_eq_zero U F t.1 fun j => congrFun (congrArg Subtype.val ht) j)
+      (le_iSup_inter U hcov) t.val
+      (restr_eq_restr_of_cechD_eq_zero U F t.val fun j => congrFun (congrArg Subtype.val ht) j)
     exact ⟨s, Subtype.ext (funext hs)⟩
 
 section BaseChange

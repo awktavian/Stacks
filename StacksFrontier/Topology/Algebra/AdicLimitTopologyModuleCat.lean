@@ -63,14 +63,14 @@ def towerLimitCone : Cone G where
   pt := ModuleCat.of R (towerLimit (towerTerm G) (towerTransition G))
   π := NatTrans.ofOpSequence (towerLimitProjHom G) fun n => by
       ext z
-      change z.1 n = (towerTransition G n) (z.1 (n + 1))
-      exact (z.2 n).symm
+      change z.val n = (towerTransition G n) (z.val (n + 1))
+      exact (z.property n).symm
 
 /-- The map from compatible sequences to the categorical limit given by the universal property,
 followed by the projection to the term of index `n`, is the `n`-th coordinate. -/
 theorem limit_π_lift_towerLimitCone (z : towerLimit (towerTerm G)
     (towerTransition G)) (n : ℕ) :
-    (limit.π G (op n)).hom ((limit.lift G (towerLimitCone G)).hom z) = z.1 n :=
+    (limit.π G (op n)).hom ((limit.lift G (towerLimitCone G)).hom z) = z.val n :=
   ConcreteCategory.congr_hom (limit.lift_π (towerLimitCone G) (op n)) z
 
 /-- The map from compatible sequences to the categorical limit given by the universal property is
@@ -100,13 +100,13 @@ theorem ker_limit_π_le_pow_smul (I : Ideal R) {ι : Type w} [Fintype ι] (a : �
   let Φ := limitToTowerLimit G
   let Ψ : towerLimit (towerTerm G) (towerTransition G) →ₗ[R] ↑(limit G) :=
     (limit.lift G (towerLimitCone G)).hom
-  have hΦ (x : ↑(limit G)) (n : ℕ) : (Φ x).1 n = (limit.π G (op n)).hom x := rfl
+  have hΦ (x : ↑(limit G)) (n : ℕ) : (Φ x).val n = (limit.π G (op n)).hom x := rfl
   have hΨ (z : towerLimit (towerTerm G) (towerTransition G)) (n : ℕ) :
-      (limit.π G (op n)).hom (Ψ z) = z.1 n := limit_π_lift_towerLimitCone G z n
+      (limit.π G (op n)).hom (Ψ z) = z.val n := limit_π_lift_towerLimitCone G z n
   have hΦΨ (z) : Φ (Ψ z) = z := Subtype.ext (funext fun n => (hΦ _ n).trans (hΨ z n))
   have hΨΦ (x) : Ψ (Φ x) = x := lift_towerLimitCone_limitToTowerLimit G x
   have hker (n : ℕ) (z : towerLimit (towerTerm G) (towerTransition G)) :
-      z ∈ LinearMap.ker (towerLimit.proj (towerTerm G) (towerTransition G) n) ↔ z.1 n = 0 :=
+      z ∈ LinearMap.ker (towerLimit.proj (towerTerm G) (towerTransition G) n) ↔ z.val n = 0 :=
     Iff.rfl
   have happrox' : ∀ n, c ≤ n → ∀ z, z ∈ LinearMap.ker
       (towerLimit.proj (towerTerm G) (towerTransition G) (n + 1)) →

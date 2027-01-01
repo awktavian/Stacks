@@ -232,7 +232,7 @@ theorem cls_eq_zero_of_isFlasque {I : Type w} (Ui : I → Opens X)
     (c : CechCochains.cocycles1 Ui F.presheaf) :
     CechCochains.cls Ui F.presheaf c = 0 :=
   (CechCochains.cls_eq_zero_iff Ui F.presheaf c).mpr
-    (exists_cechD_eq_of_isFlasque Ui F c.1
-      ((CechCochains.mem_cocycles1_iff Ui F.presheaf c.1).mp c.2))
+    (exists_cechD_eq_of_isFlasque Ui F c.val
+      ((CechCochains.mem_cocycles1_iff Ui F.presheaf c.val).mp c.property))
 
 end Stacks.Cohomology.CechOne

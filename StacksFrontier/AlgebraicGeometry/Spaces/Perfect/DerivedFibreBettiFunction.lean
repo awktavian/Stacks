@@ -65,6 +65,12 @@ binders rather than installed as an instance for the file.
 * [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -72,8 +78,6 @@ open CategoryTheory CategoryTheory.Limits Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -84,16 +88,16 @@ variable {X : AlgebraicSpaces B S hS}
 /-- **On the algebraic space of the spectrum of a field the Betti numbers do not depend on the
 geometric point.** Both are the dimension of the sections of `H^i(M)` over the identity
 chart. -/
-theorem geometricFibreBetti_eq_of_fieldSpace (p : GeometricPoint B S hS X.1)
+theorem geometricFibreBetti_eq_of_fieldSpace (p : GeometricPoint B S hS X.obj)
     (M : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
         (fieldValuedPointSpace B S hS p.val))) _ _ (HasDerivedCategory.standard _))
-    (i : ℤ) (z w : GeometricPoint B S hS (fieldValuedPointSpace B S hS p.val).1) :
+    (i : ℤ) (z w : GeometricPoint B S hS (fieldValuedPointSpace B S hS p.val).obj) :
     geometricFibreBetti B S hS M i z = geometricFibreBetti B S hS M i w := by
   let _ := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS
       (fieldValuedPointSpace B S hS p.val)))
   have hp := p.property
-  have key : ∀ v : GeometricPoint B S hS (fieldValuedPointSpace B S hS p.val).1,
+  have key : ∀ v : GeometricPoint B S hS (fieldValuedPointSpace B S hS p.val).obj,
       geometricFibreBetti B S hS M i v =
         Module.finrank
           ((ringedToposStructureRingSheaf B S hS
@@ -126,14 +130,14 @@ theorem geometricFibreBetti_eq_of_fieldSpace (p : GeometricPoint B S hS X.1)
       (CommRingCat.ofHom (smallEtaleStalkPullbackRingMap B S hS (fieldHom B S hS v.val)
         (tautologicalGeometricPoint B S hS v))) _) ?_
     refine Eq.trans (congrArg
-      (fun t : GeometricPoint B S hS (fieldValuedPointSpace B S hS p.val).1 =>
+      (fun t : GeometricPoint B S hS (fieldValuedPointSpace B S hS p.val).obj =>
         Module.finrank
-          (Stacks.ringFiber (etaleSitePoint B S hS (fieldValuedPointSpace B S hS p.val).1 t
-            (fieldValuedPointSpace B S hS p.val).2)
+          (Stacks.ringFiber (etaleSitePoint B S hS (fieldValuedPointSpace B S hS p.val).obj t
+            (fieldValuedPointSpace B S hS p.val).property)
             (smallEtaleRingedTopos B S hS (fieldValuedPointSpace B S hS p.val)).O.obj)
           ((Stacks.sheafModuleFiberOfCommRing
-              (etaleSitePoint B S hS (fieldValuedPointSpace B S hS p.val).1 t
-                (fieldValuedPointSpace B S hS p.val).2)
+              (etaleSitePoint B S hS (fieldValuedPointSpace B S hS p.val).obj t
+                (fieldValuedPointSpace B S hS p.val).property)
               (smallEtaleRingedTopos B S hS (fieldValuedPointSpace B S hS p.val)).O).obj
             ((DerivedCategory.homologyFunctor (SheafOfModules.{u}
               (ringedToposStructureRingSheaf B S hS
@@ -146,7 +150,7 @@ theorem geometricFibreBetti_eq_of_fieldSpace (p : GeometricPoint B S hS X.1)
 theorem geometricFibreBetti_eq_of_image_eq
     (E : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _ _
       (HasDerivedCategory.standard _))
-    (i : ℤ) (x y : GeometricPoint B S hS X.1) (h : x.image = y.image) :
+    (i : ℤ) (x y : GeometricPoint B S hS X.obj) (h : x.image = y.image) :
     geometricFibreBetti B S hS E i x = geometricFibreBetti B S hS E i y :=
   geometricFibreBetti_eq_of_image_eq_of_fieldSpace B S hS E i
     (fun p M z w => geometricFibreBetti_eq_of_fieldSpace B S hS p M i z w) x y h
@@ -159,18 +163,18 @@ of representative by `geometricFibreBettiFunction_apply`. -/
 def geometricFibreBettiFunction
     (E : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _ _
       (HasDerivedCategory.standard _))
-    (i : ℤ) (x : points B S hS X.1) : ℕ :=
-  geometricFibreBetti B S hS E i (canonicalGeometricPoint B S hS X.1 x)
+    (i : ℤ) (x : points B S hS X.obj) : ℕ :=
+  geometricFibreBetti B S hS E i (canonicalGeometricPoint B S hS X.obj x)
 
 /-- **The Betti-number function is the Betti number at any geometric representative.** This is
 the independence of the choice of representative. -/
 theorem geometricFibreBettiFunction_apply
     (E : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _ _
       (HasDerivedCategory.standard _))
-    (i : ℤ) (x : GeometricPoint B S hS X.1) :
+    (i : ℤ) (x : GeometricPoint B S hS X.obj) :
     geometricFibreBettiFunction B S hS E i x.image = geometricFibreBetti B S hS E i x :=
   geometricFibreBetti_eq_of_image_eq B S hS E i _ x
-    (canonicalGeometricPoint_image B S hS X.1 x.image)
+    (canonicalGeometricPoint_image B S hS X.obj x.image)
 
 /-- **Stacks 0D1Y, clause (1): formation of `β_i` commutes with arbitrary base change.** For a
 morphism `g : Y ⟶ X` of algebraic spaces the Betti-number function of `Lg^*E` is the Betti-number
@@ -180,18 +184,18 @@ theorem geometricFibreBettiFunction_derivedPullback {Y : AlgebraicSpaces B S hS}
     (E : @DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) _ _
       (HasDerivedCategory.standard _))
     (_hE : @AlgebraicGeometry.RingedSite.IsPseudoCoherent
-      (smallEtaleRingedSite B S hS X.1 X.2) _ _ _ _ _ _ (HasDerivedCategory.standard _) E)
+      (smallEtaleRingedSite B S hS X.obj X.property) _ _ _ _ _ _ (HasDerivedCategory.standard _) E)
     (i : ℤ) :
     geometricFibreBettiFunction B S hS ((smallEtaleDerivedModulePullback B S hS g).obj E) i =
-      geometricFibreBettiFunction B S hS E i ∘ pointsMap B S hS Y.1 g.hom := by
+      geometricFibreBettiFunction B S hS E i ∘ pointsMap B S hS Y.obj g.hom := by
   funext y
-  have himg : (geometricPointMap g.hom (canonicalGeometricPoint B S hS Y.1 y)).image =
-      pointsMap B S hS Y.1 g.hom y := by
+  have himg : (geometricPointMap g.hom (canonicalGeometricPoint B S hS Y.obj y)).image =
+      pointsMap B S hS Y.obj g.hom y := by
     rw [geometricPointMap_image, canonicalGeometricPoint_image]
   exact (geometricFibreBetti_derivedPullback B S hS g E i
-      (canonicalGeometricPoint B S hS Y.1 y)).trans
+      (canonicalGeometricPoint B S hS Y.obj y)).trans
     ((geometricFibreBettiFunction_apply B S hS E i
-        (geometricPointMap g.hom (canonicalGeometricPoint B S hS Y.1 y))).symm.trans
+        (geometricPointMap g.hom (canonicalGeometricPoint B S hS Y.obj y))).symm.trans
       (congrArg (geometricFibreBettiFunction B S hS E i) himg))
 
 end AlgebraicGeometry.Space

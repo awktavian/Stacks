@@ -51,6 +51,8 @@ those instantiations is given explicitly.
 * [Stacks Project, Tag 0H0E](https://stacks.math.columbia.edu/tag/0H0E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_pullbackTransport
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -71,7 +73,7 @@ theorem Stacks.injective_one_tmul_of_bijective {R R' M : Type*} [CommRing R] [Co
       map_add' := fun c c' => by ext m; simp [add_smul]
       map_smul' := fun r c => by
         ext m
-        show e.symm (r • c) • m = r • (e.symm c • m)
+        change e.symm (r • c) • m = r • (e.symm c • m)
         rw [Algebra.smul_def, map_mul, he, smul_smul] }
   intro m m' h
   have hg := congrArg g h
@@ -111,10 +113,10 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 
 /-- **Chart sections are injective over affine charts along a bijective change of rings.** -/
 theorem injective_modulePullbackChartSection {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
-    (N : Modules.{u, u} C S hS Y.1 Y.2) (hN : N.IsQuasicoherentOnSite)
-    (d : ChartDiagram C S hS X.1 Y.1 f.hom)
-    (haU : IsAffine ((SmallEtale.toOver C S hS X.1 ⋙ BigFppfOver.toScheme C S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver C S hS Y.1 ⋙ BigFppfOver.toScheme C S hS).obj d.V))
+    (N : Modules.{u, u} C S hS Y.obj Y.property) (hN : N.IsQuasicoherentOnSite)
+    (d : ChartDiagram C S hS X.obj Y.obj f.hom)
+    (haU : IsAffine ((SmallEtale.toOver C S hS X.obj ⋙ BigFppfOver.toScheme C S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver C S hS Y.obj ⋙ BigFppfOver.toScheme C S hS).obj d.V))
     (hφ : Function.Bijective (chartDiagramRestrict C S hS f d)) :
     Function.Injective (modulePullbackChartSection C S hS f N d) := by
   let := chartDiagramAlgebra C S hS f d
@@ -129,8 +131,8 @@ theorem injective_modulePullbackChartSection {X Y : AlgebraicSpaces C S hS} (f :
 
 /-- An isomorphism of modules is injective on sections. -/
 theorem injective_val_app_of_isIso {Z : AlgebraicSpaces C S hS}
-    {M₁ M₂ : Modules.{u, u} C S hS Z.1 Z.2} (φ : M₁ ⟶ M₂) (hφ : IsIso φ)
-    (W : (SmallEtale C S hS Z.1)ᵒᵖ) : Function.Injective (φ.val.app W) := by
+    {M₁ M₂ : Modules.{u, u} C S hS Z.obj Z.property} (φ : M₁ ⟶ M₂) (hφ : IsIso φ)
+    (W : (SmallEtale C S hS Z.obj)ᵒᵖ) : Function.Injective (φ.val.app W) := by
   intro x y h
   have hx : ∀ z : M₁.val.obj W, (inv φ).val.app W (φ.val.app W z) = z := fun z =>
     (comp_val_app_apply C S hS φ (inv φ) W z).symm.trans
@@ -147,14 +149,15 @@ theorem _root_.CategoryTheory.isIso_comp₃ {D : Type*} [Category D] {X₁ X₂ 
 /-- The reindexing `transitionReindex F α f` of an isomorphism `α` along `f` is an
 isomorphism. -/
 theorem isIso_transitionReindex {U V W : AlgebraicSpaces C S hS}
-    (F : Modules.{u, u} C S hS U.1 U.2)
+    (F : Modules.{u, u} C S hS U.obj U.property)
     {a b : V ⟶ U} (α : (modulePullback C S hS a).obj F ⟶ (modulePullback C S hS b).obj F)
     [IsIso α] (f : W ⟶ V) : IsIso (transitionReindex C S hS F α f) := by
   unfold transitionReindex
   infer_instance
 
 /-- The twist `transitionTwist F α r hx hy` of an isomorphism `α` along `r` is an isomorphism. -/
-theorem isIso_transitionTwist {U V W : AlgebraicSpaces C S hS} (F : Modules.{u, u} C S hS U.1 U.2)
+theorem isIso_transitionTwist {U V W : AlgebraicSpaces C S hS} (F : Modules.{u, u} C S hS U.obj
+    U.property)
     {a b : V ⟶ U} (α : (modulePullback C S hS a).obj F ⟶ (modulePullback C S hS b).obj F)
     [IsIso α] {x y : W ⟶ U} (r : W ⟶ V) (hx : r ≫ b = x) (hy : r ≫ a = y) :
     IsIso (transitionTwist F α r hx hy) := by
@@ -201,20 +204,20 @@ def baseMap {T T' : BigFppfOver C S hS} (h : T' ⟶ T) :
 theorem arrowMap_source {X Y : PointwiseFibration G} (m : X ⟶ Y) :
     arrowMap G m ≫ G.source = pointMap G X := by
   refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)
-  show yonedaEquiv (yonedaEquiv.symm (pointwiseArrow G m) ≫ G.source.hom) =
+  change yonedaEquiv (yonedaEquiv.symm (pointwiseArrow G m) ≫ G.source.hom) =
     yonedaEquiv (yonedaEquiv.symm X.fiber)
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply]
-  exact (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).2.1.trans
+  exact (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).property.1.trans
     (Equiv.apply_symm_apply yonedaEquiv _).symm
 
 /-- The target of the arrow `r` of `(h, r) : (T', a') ⟶ (T, a)` is `h^*a`. -/
 theorem arrowMap_target {X Y : PointwiseFibration G} (m : X ⟶ Y) :
     arrowMap G m ≫ G.target = baseMap m.base ≫ pointMap G Y := by
   refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)
-  show yonedaEquiv (yonedaEquiv.symm (pointwiseArrow G m) ≫ G.target.hom) =
+  change yonedaEquiv (yonedaEquiv.symm (pointwiseArrow G m) ≫ G.target.hom) =
     yonedaEquiv (yoneda.map m.base ≫ yonedaEquiv.symm Y.fiber)
   rw [yonedaEquiv_comp, yonedaEquiv_comp, Equiv.apply_symm_apply, yonedaEquiv_yoneda_map]
-  exact (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).2.2
+  exact (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m.fiber).property.2
 
 /-- `baseMap` preserves composition. -/
 theorem baseMap_comp {T T' T'' : BigFppfOver C S hS} (h₁ : T'' ⟶ T') (h₂ : T' ⟶ T) :
@@ -229,8 +232,8 @@ def pointwisePair {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m₂ : Y ⟶ 
   ⟨(G.arrows.obj.map m₁.base.op (pointwiseArrow G m₂), pointwiseArrow G m₁), by
     refine (NatTrans.naturality_apply G.source.hom m₁.base.op (pointwiseArrow G m₂)).trans ?_
     refine (congrArg (G.objects.obj.map m₁.base.op)
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (op Y.base) _ _ m₂.fiber).2.1).trans ?_
-    exact (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m₁.fiber).2.2.symm⟩
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (op Y.base) _ _ m₂.fiber).property.1).trans ?_
+    exact (G.toGroupoidInFunctors.evaluationArrowEquiv (op X.base) _ _ m₁.fiber).property.2.symm⟩
 
 /-- The arrow of a composite `m₁ ≫ m₂` is the groupoid composition of the pair
 `pointwisePair G m₁ m₂`. -/
@@ -257,6 +260,17 @@ theorem yoneda_map_comp_yonedaEquiv_symm {T T' : BigFppfOver C S hS}
   yonedaEquiv.injective (by
     rw [yonedaEquiv_comp, Equiv.apply_symm_apply, yonedaEquiv_yoneda_map]; rfl)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_QuotientStackPointSections :
+    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site, found directly from `HasLimitsOfShape`. -/
+local instance (priority := high) hasPullback_presheaf_QuotientStackPointSections
+    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The map into the space of composable pairs classifying `(h₁^*r₂, r₁)`. -/
 def pairMap {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m₂ : Y ⟶ Z) :
     Space.yonedaSpace C S hS X.base ⟶ AlgebraicSpaces.fiberProduct C S hS G.source G.target :=
@@ -267,7 +281,7 @@ def pairMap {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m₂ : Y ⟶ Z) :
 theorem pairMap_firstArrow {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m₂ : Y ⟶ Z) :
     pairMap G m₁ m₂ ≫ GroupoidInAlgebraicSpaces.firstArrow G = baseMap m₁.base ≫ arrowMap G m₂ := by
   refine ObjectProperty.hom_ext _ ?_
-  show yonedaEquiv.symm _ ≫ pullback.fst G.source.hom G.target.hom =
+  change yonedaEquiv.symm _ ≫ pullback.fst G.source.hom G.target.hom =
     yoneda.map m₁.base ≫ yonedaEquiv.symm (pointwiseArrow G m₂)
   rw [yonedaEquiv_symm_comp', yoneda_map_comp_yonedaEquiv_symm,
     pullbackFst_app_composableToPullback]
@@ -277,7 +291,7 @@ theorem pairMap_firstArrow {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m₂
 theorem pairMap_secondArrow {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m₂ : Y ⟶ Z) :
     pairMap G m₁ m₂ ≫ GroupoidInAlgebraicSpaces.secondArrow G = arrowMap G m₁ := by
   refine ObjectProperty.hom_ext _ ?_
-  show yonedaEquiv.symm _ ≫ pullback.snd G.source.hom G.target.hom =
+  change yonedaEquiv.symm _ ≫ pullback.snd G.source.hom G.target.hom =
     yonedaEquiv.symm (pointwiseArrow G m₁)
   rw [yonedaEquiv_symm_comp', pullbackSnd_app_composableToPullback]
   rfl
@@ -287,7 +301,7 @@ theorem pairMap_secondArrow {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m�
 theorem pairMap_comp {X Y Z : PointwiseFibration G} (m₁ : X ⟶ Y) (m₂ : Y ⟶ Z) :
     pairMap G m₁ m₂ ≫ G.comp = arrowMap G (m₁ ≫ m₂) := by
   refine ObjectProperty.hom_ext _ ?_
-  show yonedaEquiv.symm _ ≫ G.comp.hom = yonedaEquiv.symm (pointwiseArrow G (m₁ ≫ m₂))
+  change yonedaEquiv.symm _ ≫ G.comp.hom = yonedaEquiv.symm (pointwiseArrow G (m₁ ≫ m₂))
   exact (yonedaEquiv_symm_comp' _ _).trans
     (congrArg yonedaEquiv.symm (pointwiseArrow_comp G m₁ m₂).symm)
 
@@ -296,15 +310,19 @@ variable (M : Space.QuasicoherentModule C S hS G)
 /-- A morphism `φ : f^*𝒩 ⟶ 𝒫` read on sections over a chart diagram `d` over `f`: a section
 of `𝒩` over the chart of the target goes to its chart section, then through `φ`. -/
 def chartRestrict {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
-    (N : Space.Modules.{u, u} C S hS Y.1 Y.2) (P : Space.Modules.{u, u} C S hS X.1 X.2)
-    (φ : (Space.modulePullback C S hS f).obj N ⟶ P) (d : Space.ChartDiagram C S hS X.1 Y.1 f.hom)
+    (N : Space.Modules.{u, u} C S hS Y.obj Y.property) (P : Space.Modules.{u, u} C S hS X.obj
+        X.property)
+    (φ : (Space.modulePullback C S hS f).obj N ⟶
+        P) (d : Space.ChartDiagram C S hS X.obj Y.obj f.hom)
     (s : N.val.obj (op d.V)) : P.val.obj (op d.U) :=
   φ.val.app (op d.U) (Space.modulePullbackChartSection C S hS f N d s)
 
 /-- `chartRestrict` is additive. -/
 theorem chartRestrict_add {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
-    (N : Space.Modules.{u, u} C S hS Y.1 Y.2) (P : Space.Modules.{u, u} C S hS X.1 X.2)
-    (φ : (Space.modulePullback C S hS f).obj N ⟶ P) (d : Space.ChartDiagram C S hS X.1 Y.1 f.hom)
+    (N : Space.Modules.{u, u} C S hS Y.obj Y.property) (P : Space.Modules.{u, u} C S hS X.obj
+        X.property)
+    (φ : (Space.modulePullback C S hS f).obj N ⟶
+        P) (d : Space.ChartDiagram C S hS X.obj Y.obj f.hom)
     (s t : N.val.obj (op d.V)) :
     chartRestrict f N P φ d (s + t) = chartRestrict f N P φ d s + chartRestrict f N P φ d t := by
   rw [chartRestrict, chartRestrict, chartRestrict, Space.modulePullbackChartSection_add]
@@ -312,9 +330,11 @@ theorem chartRestrict_add {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
 
 /-- `chartRestrict` is semilinear along the restriction map of the chart diagram. -/
 theorem chartRestrict_smul {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
-    (N : Space.Modules.{u, u} C S hS Y.1 Y.2) (P : Space.Modules.{u, u} C S hS X.1 X.2)
-    (φ : (Space.modulePullback C S hS f).obj N ⟶ P) (d : Space.ChartDiagram C S hS X.1 Y.1 f.hom)
-    (c : Space.chartRing C S hS Y.1 Y.2 d.V) (s : N.val.obj (op d.V)) :
+    (N : Space.Modules.{u, u} C S hS Y.obj Y.property) (P : Space.Modules.{u, u} C S hS X.obj
+        X.property)
+    (φ : (Space.modulePullback C S hS f).obj N ⟶
+        P) (d : Space.ChartDiagram C S hS X.obj Y.obj f.hom)
+    (c : Space.chartRing C S hS Y.obj Y.property d.V) (s : N.val.obj (op d.V)) :
     chartRestrict f N P φ d (c • s) =
       Space.chartDiagramRestrict C S hS f d c • chartRestrict f N P φ d s := by
   rw [chartRestrict, chartRestrict, Space.modulePullbackChartSection_smul]
@@ -323,19 +343,22 @@ theorem chartRestrict_smul {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
 /-- **Restrictions along chart diagrams compose**, for any morphisms `φ₂ : f₂^*𝒩 ⟶ 𝒫'` and
 `φ₁ : f₁^*𝒫' ⟶ 𝒫''` whose composite through the comparison of Stacks 03LU is `φ`. -/
 theorem chartRestrict_comp {X X' X'' : AlgebraicSpaces C S hS} (f₁ : X'' ⟶ X') (f₂ : X' ⟶ X)
-    (N : Space.Modules.{u, u} C S hS X.1 X.2) (P' : Space.Modules.{u, u} C S hS X'.1 X'.2)
-    (P'' : Space.Modules.{u, u} C S hS X''.1 X''.2)
+    (N : Space.Modules.{u, u} C S hS X.obj X.property) (P' : Space.Modules.{u, u} C S hS X'.obj
+        X'.property)
+    (P'' : Space.Modules.{u, u} C S hS X''.obj X''.property)
     (φ₂ : (Space.modulePullback C S hS f₂).obj N ⟶ P')
     (φ₁ : (Space.modulePullback C S hS f₁).obj P' ⟶ P'')
     (φ : (Space.modulePullback C S hS (f₁ ≫ f₂)).obj N ⟶ P'')
     (h : (Space.modulePullbackCompIso C S hS f₁ f₂).inv.app N ≫
       (Space.modulePullback C S hS f₁).map φ₂ ≫ φ₁ = φ)
-    {U : Space.SmallEtale C S hS X''.1} {V : Space.SmallEtale C S hS X'.1}
-    {W : Space.SmallEtale C S hS X.1}
-    (a : (Space.SmallEtale.toOver C S hS X''.1).obj U ⟶ (Space.SmallEtale.toOver C S hS X'.1).obj V)
-    (b : (Space.SmallEtale.toOver C S hS X'.1).obj V ⟶ (Space.SmallEtale.toOver C S hS X.1).obj W)
-    (ha : U.1.hom ≫ f₁.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ f₂.hom = yoneda.map b ≫ W.1.hom) (s : N.val.obj (op W)) :
+    {U : Space.SmallEtale C S hS X''.obj} {V : Space.SmallEtale C S hS X'.obj}
+    {W : Space.SmallEtale C S hS X.obj}
+    (a : (Space.SmallEtale.toOver C S hS X''.obj).obj U ⟶
+        (Space.SmallEtale.toOver C S hS X'.obj).obj V)
+    (b : (Space.SmallEtale.toOver C S hS X'.obj).obj V ⟶
+        (Space.SmallEtale.toOver C S hS X.obj).obj W)
+    (ha : U.obj.hom ≫ f₁.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ f₂.hom = yoneda.map b ≫ W.obj.hom) (s : N.val.obj (op W)) :
     chartRestrict f₁ P' P'' φ₁ ⟨U, V, a, ha⟩ (chartRestrict f₂ N P' φ₂ ⟨V, W, b, hb⟩ s) =
       chartRestrict (f₁ ≫ f₂) N P'' φ (Space.ChartDiagram.comp C S hS f₁ f₂ a b ha hb) s := by
   have e₁ := Space.modulePullbackChartSection_map C S hS f₁ ((Space.modulePullback C S hS f₂).obj N)
@@ -349,10 +372,11 @@ theorem chartRestrict_comp {X X' X'' : AlgebraicSpaces C S hS} (f₁ : X'' ⟶ X
 
 /-- **Restriction along equal morphisms.** -/
 theorem chartRestrict_transport {X Y : AlgebraicSpaces C S hS} {f f' : X ⟶ Y} (e : f = f')
-    (N : Space.Modules.{u, u} C S hS Y.1 Y.2) (P : Space.Modules.{u, u} C S hS X.1 X.2)
+    (N : Space.Modules.{u, u} C S hS Y.obj Y.property) (P : Space.Modules.{u, u} C S hS X.obj
+        X.property)
     (φ : (Space.modulePullback C S hS f).obj N ⟶ P)
     (φ' : (Space.modulePullback C S hS f').obj N ⟶ P)
-    (hφ : φ = Space.pullbackTransport N e ≫ φ') (d : Space.ChartDiagram C S hS X.1 Y.1 f.hom)
+    (hφ : φ = Space.pullbackTransport N e ≫ φ') (d : Space.ChartDiagram C S hS X.obj Y.obj f.hom)
     (s : N.val.obj (op d.V)) :
     chartRestrict f N P φ d s = chartRestrict f' N P φ' (d.transport C S hS e) s := by
   subst e
@@ -363,7 +387,8 @@ theorem chartRestrict_transport {X Y : AlgebraicSpaces C S hS} {f f' : X ⟶ Y} 
 /-- A family of morphisms out of inverse images along varying morphisms, at two equal morphisms,
 differs by the transport. -/
 theorem family_eq_pullbackTransport_comp {X Y : AlgebraicSpaces C S hS}
-    {N : Space.Modules.{u, u} C S hS Y.1 Y.2} {P : Space.Modules.{u, u} C S hS X.1 X.2}
+    {N : Space.Modules.{u, u} C S hS Y.obj Y.property}
+    {P : Space.Modules.{u, u} C S hS X.obj X.property}
     {p : (X ⟶ Y) → Prop} (Φ : ∀ f, p f → ((Space.modulePullback C S hS f).obj N ⟶ P))
     {f f' : X ⟶ Y} (e : f = f') (h : p f) (h' : p f') :
     Φ f h = Space.pullbackTransport N e ≫ Φ f' h' := by
@@ -373,11 +398,12 @@ theorem family_eq_pullbackTransport_comp {X Y : AlgebraicSpaces C S hS}
 /-- Restriction along a chart diagram of affine charts, along a bijective change of rings and
 through an isomorphism, is injective. -/
 theorem injective_chartRestrict {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
-    (N : Space.Modules.{u, u} C S hS Y.1 Y.2) (P : Space.Modules.{u, u} C S hS X.1 X.2)
+    (N : Space.Modules.{u, u} C S hS Y.obj Y.property) (P : Space.Modules.{u, u} C S hS X.obj
+        X.property)
     (φ : (Space.modulePullback C S hS f).obj N ⟶ P) (hφ : IsIso φ)
-    (d : Space.ChartDiagram C S hS X.1 Y.1 f.hom) (hN : N.IsQuasicoherentOnSite)
-    (haU : IsAffine ((Space.SmallEtale.toOver C S hS X.1 ⋙ BigFppfOver.toScheme C S hS).obj d.U))
-    (haV : IsAffine ((Space.SmallEtale.toOver C S hS Y.1 ⋙ BigFppfOver.toScheme C S hS).obj d.V))
+    (d : Space.ChartDiagram C S hS X.obj Y.obj f.hom) (hN : N.IsQuasicoherentOnSite)
+    (haU : IsAffine ((Space.SmallEtale.toOver C S hS X.obj ⋙ BigFppfOver.toScheme C S hS).obj d.U))
+    (haV : IsAffine ((Space.SmallEtale.toOver C S hS Y.obj ⋙ BigFppfOver.toScheme C S hS).obj d.V))
     (hb : Function.Bijective (Space.chartDiagramRestrict C S hS f d)) :
     Function.Injective (chartRestrict f N P φ d) := fun _ _ h =>
   Space.injective_modulePullbackChartSection f N hN d haU haV hb
@@ -493,12 +519,12 @@ theorem injective_pointSectionRestrict_of_eq_id {X : PointwiseFibration G} (m : 
       (arrowMap G m) (arrowMap_source G m) (arrowMap_target G m)
   have hN := Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite C S hS
     (pointMap G X) M.F.obj M.F.property
-  have ha : IsAffine ((Space.SmallEtale.toOver C S hS (Space.yonedaSpace C S hS X.base).1 ⋙
+  have ha : IsAffine ((Space.SmallEtale.toOver C S hS (Space.yonedaSpace C S hS X.base).obj ⋙
       BigFppfOver.toScheme C S hS).obj (Space.selfChart C S hS X.base)) := hX
   have hbase : m.base = 𝟙 X.base := by subst hm; rfl
   have hφ : Function.Bijective (Space.chartDiagramRestrict C S hS (baseMap m.base)
       (Space.selfChartDiagram C S hS m.base)) := by
-    show Function.Bijective ((BigFppfOver.toScheme C S hS).map m.base).appTop.hom
+    change Function.Bijective ((BigFppfOver.toScheme C S hS).map m.base).appTop.hom
     rw [hbase]
     exact bijective_toScheme_map_id_appTop _
   exact injective_chartRestrict _ _ _ _ hiso _ hN ha ha hφ

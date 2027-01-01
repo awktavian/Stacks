@@ -35,13 +35,13 @@ identifies the deformations of `X` over `A[M]` with `Ext¹(L_{X/A}, 𝒪_X ⊗_A
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 
 universe t u v' u'
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', u}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [B.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

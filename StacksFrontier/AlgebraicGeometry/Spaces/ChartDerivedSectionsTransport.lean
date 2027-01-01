@@ -180,20 +180,16 @@ cannot invert the two projections.
 * [Stacks Project, Tag 070K](https://stacks.math.columbia.edu/tag/070K)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_ringSheaf_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
--- `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and
--- `Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck` are removed as instances for this
--- file, for the reason recorded in the implementation notes of
--- `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleSliceKInjective.lean`: they answer
--- `Abelian (SheafOfModules …)` and `IsGrothendieckAbelian (SheafOfModules …)` with the module
--- universe fixed to the join of the universes of the site and the rings, and a search reaching
--- one of them first ends in a universe constraint with no solution rather than in a recoverable
--- failure.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -293,7 +289,7 @@ attribute [local instance] isGrothendieckAbelian_modules
   additive_chartLocalizationReindex
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- The `𝒪_X|_U`-modules on the localization of the small étale site at a chart form a
 Grothendieck abelian category, at the `AlgebraicGeometry.RingedSite.ringSheaf` spelling of the
@@ -308,8 +304,8 @@ local instance isGrothendieckAbelian_chartLocalizationModules :
     IsGrothendieckAbelian.{u}
       (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)) :=
-  isGrothendieckAbelian_smallEtaleRingedSite_over B S hS X.1 X.2 U
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)) :=
+  isGrothendieckAbelian_smallEtaleRingedSite_over B S hS X.obj X.property U
 
 /-- The standard derived category of the `𝒪_X|_U`-modules on the localization at a chart, named
 for the reason recorded at `AlgebraicGeometry.Space.hasDerivedCategory_modules`. -/
@@ -317,7 +313,7 @@ local instance hasDerivedCategoryStandard_chartLocalizationModules :
     HasDerivedCategory.{u + 1}
       (SheafOfModules.{u}
         (Stacks.SheafOfModules.Tensor.ringSheaf
-          ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)) :=
+          ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)) :=
   HasDerivedCategory.standard _
 
 /-- The standard derived category of the `𝒪`-modules on the small étale site of the algebraic

@@ -104,7 +104,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The unit of the étale module adjunction of a composite is the composite of the units, read
 through the composition comparison of Stacks 03LU. -/
 theorem etaleModuleAdjunction_unit_comp_modulePullbackCompIso {P' P X : AlgebraicSpaces B S hS}
-    (φ : P' ⟶ P) (f : P ⟶ X) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (φ : P' ⟶ P) (f : P ⟶ X) (M : Modules.{u, u} B S hS X.obj X.property) :
     (etaleModuleAdjunction f).unit.app M ≫
         (smallEtaleRingedToposHom B S hS f).pushforwardModules.map
           ((etaleModuleAdjunction φ).unit.app ((modulePullback B S hS f).obj M) ≫
@@ -118,7 +118,8 @@ theorem etaleModuleAdjunction_unit_comp_modulePullbackCompIso {P' P X : Algebrai
 /-- `AlgebraicGeometry.Space.etaleModuleAdjunction_unit_comp_modulePullbackCompIso` on sections. -/
 theorem etaleModuleAdjunction_unit_comp_modulePullbackCompIso_val_app
     {P' P X : AlgebraicSpaces B S hS} (φ : P' ⟶ P) (f : P ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) (U : (SmallEtale B S hS X.1)ᵒᵖ) (v : M.val.obj U) :
+    (M : Modules.{u, u} B S hS X.obj
+        X.property) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (v : M.val.obj U) :
     ((pushforwardModulesCompAt B S hS φ f).hom.app ((modulePullback B S hS (φ ≫ f)).obj M)).val.app
         U (((smallEtaleRingedToposHom B S hS f).pushforwardModules.map
           ((etaleModuleAdjunction φ).unit.app ((modulePullback B S hS f).obj M) ≫
@@ -249,17 +250,17 @@ variable {X : AlgebraicSpaces B S hS}
 /-- The comparison of restricted algebras at an arbitrary target point is the one at the
 composite point followed by the transport along the equality of points. -/
 theorem pointComparison_app_eq_comp_eqToHom {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (hf : yoneda.map τ ≫ f = f') :
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (hf : yoneda.map τ ≫ f = f') :
     (pointComparison A τ f f' hf).app n =
       (pointComparison A τ f (yoneda.map τ ≫ f) rfl).app n ≫
         eqToHom (congrArg (fun g => (zariskiReading T' (etalePointAlgebra A T' g)).piece n)
           hf) := by
   subst hf
-  simp
+  exact (Category.comp_id _).symm
 
 /-- The comparison of restricted algebras along equal morphisms of test objects. -/
 theorem pointComparison_app_congr {T T' : BigFppfOver B S hS} {τ₁ τ₂ : T' ⟶ T} (hτ : τ₁ = τ₂)
-    (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1) (h₁ : yoneda.map τ₁ ≫ f = f')
+    (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj) (h₁ : yoneda.map τ₁ ≫ f = f')
     (h₂ : yoneda.map τ₂ ≫ f = f') :
     (pointComparison A τ₁ f f' h₁).app n =
       (Scheme.Modules.pullbackCongr (congrArg (BigFppfOver.toScheme B S hS).map hτ)).hom.app _ ≫

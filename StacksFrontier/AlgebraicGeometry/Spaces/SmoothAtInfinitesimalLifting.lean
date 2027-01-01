@@ -395,7 +395,7 @@ private theorem factorsThrough_of_spec_isLocalRing
     ∃ α' : yoneda.obj T ⟶ U.toFunctor, α' ≫ U.ι = α := by
   let W : Set (points B S hS X) := Set.range (pointsMap B S hS U.toFunctor U.ι)
   have hW : IsOpen W := by
-    have h := (openSubspacesOrderIso B S hS X hX ⟨U, hU⟩).2
+    have h := (openSubspacesOrderIso B S hS X hX ⟨U, hU⟩).is_open'
     rwa [openSubspacesOrderIso_apply B S hS X hX ⟨U, hU⟩] at h
   let D : Set (points B S hS (yoneda.obj T)) := pointsMap B S hS (yoneda.obj T) α ⁻¹' W
   have hD : IsOpen D := (continuous_pointsMap B S hS α).isOpen_preimage W hW

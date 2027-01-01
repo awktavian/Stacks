@@ -82,7 +82,7 @@ theorem twistData_isInvertible_schemeSheafGradedAlgebra [E.IsQuasicoherent]
     (D : TwistData (schemeSheafGradedAlgebra E hqc)) (n : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.presheaf
-      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.2
+      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.property
       (D.algebra.piece n) :=
   twistData_isInvertible D (isGeneratedInDegreeOne_schemeSheafGradedAlgebra E hqc) n
 
@@ -91,7 +91,7 @@ theorem twistData_stacksIsInvertible_schemeSheafGradedAlgebra [E.IsQuasicoherent
     (D : TwistData (schemeSheafGradedAlgebra E hqc)) (n : ℤ) :
     Stacks.SheafOfModules.IsInvertible
       (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.presheaf
-      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.2
+      (relativeProj (schemeSheafGradedAlgebra E hqc)).scheme.ringCatSheaf.property
       (D.algebra.piece n) :=
   twistData_stacksIsInvertible D (isGeneratedInDegreeOne_schemeSheafGradedAlgebra E hqc) n
 

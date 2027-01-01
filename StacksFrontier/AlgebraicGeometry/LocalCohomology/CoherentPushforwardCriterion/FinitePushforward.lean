@@ -67,7 +67,7 @@ theorem finite_restrictScalars_of_finite_hom {R S : Type u} [CommRing R] [CommRi
     Module.Finite R ((ModuleCat.restrictScalars f).obj M) := by
   let _ : Algebra R S := f.toAlgebra
   have : Module.Finite R S := hf
-  show @Module.Finite R (M : Type u) _ _ (Module.compHom (M : Type u) f)
+  change @Module.Finite R (M : Type u) _ _ (Module.compHom (M : Type u) f)
   let _ : Module R (M : Type u) := Module.compHom (M : Type u) f
   have : IsScalarTower R S (M : Type u) := ⟨fun r s m => mul_smul (f r) s m⟩
   exact Module.Finite.trans S (M : Type u)
@@ -79,13 +79,13 @@ theorem isFiniteType_pushforward_of_isFinite {Z X : Scheme.{u}} [IsLocallyNoethe
     (f : Z ⟶ X) [IsFinite f] (G : Z.Modules) [G.IsQuasicoherent] [G.IsFiniteType] :
     ((Scheme.Modules.pushforward f).obj G).IsFiniteType := by
   refine isFiniteType_of_cover_isFiniteTildeOn _ (fun V : X.affineOpens => (V : X.Opens))
-    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.2) fun V => ?_
-  refine isFiniteTildeOn_of_finite_specModule _ _ V.2 ?_
+    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.property) fun V => ?_
+  refine isFiniteTildeOn_of_finite_specModule _ _ V.property ?_
   have h2 := finite_restrictScalars_of_finite_hom (f.app (V : X.Opens)).hom
-    (IsFinite.finite_app f (V : X.Opens) V.2) (specModule G (V.2.preimage f))
-    (finite_specModule G (V.2.preimage f))
+    (IsFinite.finite_app f (V : X.Opens) V.property) (specModule G (V.property.preimage f))
+    (finite_specModule G (V.property.preimage f))
   exact Module.Finite.equiv
-    (specModulePushforwardIso f G V.2 (V.2.preimage f)).symm.toLinearEquiv
+    (specModulePushforwardIso f G V.property (V.property.preimage f)).symm.toLinearEquiv
 
 end AlgebraicGeometry
 

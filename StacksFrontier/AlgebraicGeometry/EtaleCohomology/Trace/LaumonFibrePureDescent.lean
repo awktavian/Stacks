@@ -78,7 +78,7 @@ public theorem exists_mvPolynomial_map_eq_mul [Finite k₀] {σ : Type*} (D₀ :
     have hbot : D'.coeff s ∈ (⊥ : IntermediateField k k₀) := by
       rw [IsGalois.mem_bot_iff_fixed]
       intro τ'
-      have h := congrArg (MvPolynomial.coeff s) (hfix τ')
+      have h := congrArg (fun p : MvPolynomial σ k₀ => p.coeff s) (hfix τ')
       rwa [MvPolynomial.coeff_map] at h
     exact IntermediateField.mem_bot.1 hbot
   obtain ⟨D, hD⟩ := hmem
@@ -92,7 +92,7 @@ public theorem exists_mvPolynomial_map_eq_mul [Finite k₀] {σ : Type*} (D₀ :
     apply MvPolynomial.map_injective (τ : k₀ →+* k₀) τ.injective
     rw [h, map_zero]
   · rw [hD]
-    show ∏ τ : Gal(k₀/k), MvPolynomial.map (τ : k₀ →+* k₀) D₀ = _
+    change ∏ τ : Gal(k₀/k), MvPolynomial.map (τ : k₀ →+* k₀) D₀ = _
     rw [← Finset.mul_prod_erase Finset.univ
       (fun τ : Gal(k₀/k) => MvPolynomial.map (τ : k₀ →+* k₀) D₀) (Finset.mem_univ 1)]
     congr 1
@@ -175,7 +175,7 @@ public theorem continuous_restrictScalarsRep_of_conj {ℓ : ℕ} [Fact ℓ.Prime
     (continuous_const.mul (hτ.comp hΦ)).mul continuous_const
   convert hcont using 1
   funext γ
-  show Units.map (restrictScalarsMonoidHom b m) (τ' γ) = _
+  change Units.map (restrictScalarsMonoidHom b m) (τ' γ) = _
   rw [hg γ, map_mul, map_mul, map_inv]
   rfl
 
@@ -243,7 +243,7 @@ public theorem exists_conj_characterTwist_compositum [Finite k] [Finite k₀]
   let ψ'' := (ψ.compAddMonoidHom (Algebra.trace k k₀).toAddMonoidHom).compAddMonoidHom
     (Algebra.trace k₀ k'').toAddMonoidHom
   have hψ : ∀ a, ψ'' a = ψ' (Algebra.trace k' k'' a) := fun a => by
-    show ψ (Algebra.trace k k₀ (Algebra.trace k₀ k'' a)) =
+    change ψ (Algebra.trace k k₀ (Algebra.trace k₀ k'' a)) =
       ψ (Algebra.trace k k' (Algebra.trace k' k'' a))
     rw [Algebra.trace_trace, Algebra.trace_trace]
   have hg : Polynomial.mapAlgHom (Algebra.ofId k' k'')
@@ -290,10 +290,10 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   {E : Type} [Field E] [Algebra ℚ_[ℓ] E] {d : ℕ} (b : Module.Basis (Fin d) ℚ_[ℓ] E) {m : ℕ}
 
@@ -360,12 +360,12 @@ public theorem exists_compositum_rationalCohomology_linearEquiv {k' k'' : Type u
   have : Module.Finite k' k'' := Module.Finite.of_finite
   let X := Stacks.ArtinSchreier.specObject (Polynomial k') B hX'
   let Y := Stacks.ArtinSchreier.specObject (Polynomial k'') B hX''
-  have hXn : IsNoetherian X.1 := inferInstanceAs (IsNoetherian (Spec (.of (Polynomial k'))))
-  have hXc : ConnectedSpace X.1 := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k'))))
-  have hYn : IsNoetherian Y.1 := inferInstanceAs (IsNoetherian (Spec (.of (Polynomial k''))))
-  have hYc : ConnectedSpace Y.1 := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k''))))
-  let f' : X.1 ⟶ Spec (.of k') := Spec.map (CommRingCat.ofHom (algebraMap k' (Polynomial k')))
-  let fY : Y.1 ⟶ Spec (.of k'') :=
+  have hXn : IsNoetherian X.obj := inferInstanceAs (IsNoetherian (Spec (.of (Polynomial k'))))
+  have hXc : ConnectedSpace X.obj := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k'))))
+  have hYn : IsNoetherian Y.obj := inferInstanceAs (IsNoetherian (Spec (.of (Polynomial k''))))
+  have hYc : ConnectedSpace Y.obj := inferInstanceAs (ConnectedSpace (Spec (.of (Polynomial k''))))
+  let f' : X.obj ⟶ Spec (.of k') := Spec.map (CommRingCat.ofHom (algebraMap k' (Polynomial k')))
+  let fY : Y.obj ⟶ Spec (.of k'') :=
     Spec.map (CommRingCat.ofHom (algebraMap k'' (Polynomial k'')))
   have hP : IsPullback (Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k' k''))))
       fY f' (specAlgebraMap k' k'') := isPullback_specMap_polynomial_mapRingHom k' k''
@@ -376,13 +376,13 @@ public theorem exists_compositum_rationalCohomology_linearEquiv {k' k'' : Type u
   have hαf : (α.hom ≫ (fieldExtensionProj B X f' k'').hom) ≫ 𝟙 _ =
       Spec.map (CommRingCat.ofHom (Polynomial.mapRingHom (algebraMap k' k''))) :=
     (Category.comp_id _).trans hP.isoPullback_hom_fst
-  have : IsNoetherian (fieldExtensionScheme B X f' k'').1 :=
+  have : IsNoetherian (fieldExtensionScheme B X f' k'').obj :=
     isNoetherian_fieldExtensionScheme B X f' k''
-  have : ConnectedSpace (fieldExtensionScheme B X f' k'').1 :=
+  have : ConnectedSpace (fieldExtensionScheme B X f' k'').obj :=
     @Function.Surjective.connectedSpace _ _ _ hYc _ _ (Scheme.homeoOfIso hP.isoPullback).surjective
       (Scheme.homeoOfIso hP.isoPullback).continuous
   let pr := fieldExtensionProj B X f' k''
-  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.1 x' ((x''.map α.hom).map pr.hom)
+  obtain ⟨t⟩ := nonempty_finiteEtaleFiberFunctorIso X.obj x' ((x''.map α.hom).map pr.hom)
   let Φ := (etaleFundamentalGroupBasePointHom t).toMonoidHom.comp
     ((etaleFundamentalGroupMap pr.hom (x''.map α.hom)).toMonoidHom.comp
       (etaleFundamentalGroupMap α.hom x'').toMonoidHom)

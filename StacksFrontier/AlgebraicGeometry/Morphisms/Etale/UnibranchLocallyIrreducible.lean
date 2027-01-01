@@ -64,7 +64,7 @@ public theorem exists_isOpen_subset_of_existsUnique_mem_irreducibleComponents {�
   have hU : IsOpen (⋃₀ others)ᶜ := by
     rw [Set.sUnion_eq_biUnion, isOpen_compl_iff]
     exact hfin.sdiff.isClosed_biUnion fun W hW ↦ isClosed_of_mem_irreducibleComponents W hW.1
-  refine ⟨(⋃₀ others)ᶜ, hU, ?_, Z.2.1.2.open_subset hU fun y hy ↦ ?_⟩
+  refine ⟨(⋃₀ others)ᶜ, hU, ?_, Z.property.1.2.open_subset hU fun y hy ↦ ?_⟩
   · rintro ⟨W, ⟨hW, hWZ⟩, hxW⟩
     exact hWZ (congrArg Subtype.val (huniq ⟨W, hW⟩ hxW))
   · by_contra hyZ
@@ -98,7 +98,7 @@ public theorem irreducibleSpace_of_connectedSpace_of_forall_exists_isIrreducible
       (irreducibleComponent_mem_irreducibleComponents w) hξ ⟨⟨z, hzU⟩, hUirr⟩
       (subset_closure ((hξ.specializes hz).mem_open hUo hzU)), hUo, hzU⟩
   have huniv : irreducibleComponent w = Set.univ :=
-    (isClopen_iff.mp ⟨hZc, hZo⟩).resolve_left (Set.nonempty_iff_ne_empty.mp
+    (isClopen_iff.mp ⟨hZc, hZo⟩).resolve_left (Set.ne_empty_iff_nonempty.mpr
       ⟨w, mem_irreducibleComponent⟩)
   refine (irreducibleSpace_def α).2 ?_
   rw [Set.top_eq_univ, ← huniv]
@@ -157,7 +157,7 @@ public theorem exists_isOpen_isPreirreducible_of_etale_of_isGeometricallyUnibran
   have : IsAffine W₀ := hW₀
   have : IsAffine X₀ := hX₀
   have : IrreducibleSpace X₀ := Subtype.irreducibleSpace
-    ⟨⟨f.base w, hwX₀⟩, (IrreducibleSpace.isIrreducible_univ X).2.open_subset X₀.2
+    ⟨⟨f.base w, hwX₀⟩, (IrreducibleSpace.isIrreducible_univ X).2.open_subset X₀.is_open'
       (Set.subset_univ _)⟩
   have : Etale (f.resLE X₀ W₀ hW₀le) :=
     MorphismProperty.of_postcomp @Etale (W' := @Etale) (f.resLE X₀ W₀ hW₀le) X₀.ι
@@ -173,8 +173,8 @@ public theorem exists_isOpen_isPreirreducible_of_etale_of_isGeometricallyUnibran
   obtain ⟨U₀, hU₀o, hwU₀, hU₀irr⟩ :=
     Topology.exists_isOpen_subset_of_existsUnique_mem_irreducibleComponents
       (finite_irreducibleComponents_of_etale_of_quasiCompact (f.resLE X₀ W₀ hW₀le)) huniq
-  exact ⟨Subtype.val '' U₀, W₀.2.isOpenEmbedding_subtypeVal.isOpenMap _ hU₀o, ⟨_, hwU₀, rfl⟩,
-    hU₀irr.image _ continuous_subtype_val.continuousOn⟩
+  exact ⟨Subtype.val '' U₀, W₀.is_open'.isOpenEmbedding_subtypeVal.isOpenMap _ hU₀o, ⟨_, hwU₀, rfl⟩,
+    hU₀irr.image _ continuous_subtypeVal.continuousOn⟩
 
 /-- **A connected scheme étale over an irreducible, geometrically unibranch scheme is
 irreducible.** -/

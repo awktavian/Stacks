@@ -74,13 +74,13 @@ def boxOpLeft :
     DiffOp.GlobalOp (externalTensorProduct a b F G) (externalTensorProduct a b F' G) :=
   DiffOp.coverGlue (fun c : Chart a b ↦ c.ι.opensRange)
     (fun p ↦ (exists_chart_mem a b p).imp fun _ hc ↦ hc)
-    (fun c ↦ (c.boxOp F F' G k D hD).1)
-    (fun c ↦ DiffOp.RawOp.isNatural_of_isDiffOpOfOrder _ k _ (c.boxOp F F' G k D hD).2)
+    (fun c ↦ (c.boxOp F F' G k D hD).val)
+    (fun c ↦ DiffOp.RawOp.isNatural_of_isDiffOpOfOrder _ k _ (c.boxOp F F' G k D hD).property)
     (Chart.agreeOnCover_boxOp F F' G k D hD)
 
 /-- `D ⊠ 1` restricts on the opens of an affine chart to the affine base change of `D` there. -/
 theorem boxOpLeft_restrict (c : Chart a b) :
-    (boxOpLeft a b F F' G k D hD).restrict c.ι.opensRange = (c.boxOp F F' G k D hD).1 :=
+    (boxOpLeft a b F F' G k D hD).restrict c.ι.opensRange = (c.boxOp F F' G k D hD).val :=
   DiffOp.coverGlue_restrict _ _ _ _ _ c
 
 /-- `D ⊠ 1` is compatible with restriction of sections. -/
@@ -94,7 +94,7 @@ theorem isGlobalDiffOpOfOrder_boxOpLeft :
   isGlobalDiffOpOfOrder_of_cover (pullback.snd a b) k
     (fun c : Chart a b ↦ c.ι.opensRange) (iSup_opensRange_chart_ι a b) _
     (isNatural_boxOpLeft a b F F' G k D hD) fun c ↦
-      (boxOpLeft_restrict a b F F' G k D hD c).symm ▸ (c.boxOp F F' G k D hD).2
+      (boxOpLeft_restrict a b F F' G k D hD c).symm ▸ (c.boxOp F F' G k D hD).property
 
 /-- **`D ⊠ 1` is a differential operator of order at most `k` on `X ×_S Y / S`.** -/
 theorem isGlobalDiffOpOfOrder_boxOpLeft_base :
@@ -158,27 +158,28 @@ def boxHomLeft {F F' : FiniteOrderDifferentialOperatorCategory a}
     (G : FiniteOrderDifferentialOperatorCategory b) (D : F ⟶ F') :
     boxProductObj F G ⟶ boxProductObj F' G :=
   homOfPullbackSnd _ _
-    (boxOpLeft a b F.module F'.module G.module D.2.choose D.1 D.2.choose_spec)
-    ⟨D.2.choose, isGlobalDiffOpOfOrder_boxOpLeft a b F.module F'.module G.module
-      D.2.choose D.1 D.2.choose_spec⟩
+    (boxOpLeft a b F.module F'.module G.module D.property.choose D.val D.property.choose_spec)
+    ⟨D.property.choose, isGlobalDiffOpOfOrder_boxOpLeft a b F.module F'.module G.module
+      D.property.choose D.val D.property.choose_spec⟩
 
 /-- The underlying operator of `D ⊠ 1` is the glued box product of `D` with the identity, for any
 order bound of `D`. -/
 theorem boxHomLeft_coe {F F' : FiniteOrderDifferentialOperatorCategory a}
     (G : FiniteOrderDifferentialOperatorCategory b) (D : F ⟶ F') {k : ℕ}
-    (hD : DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D.1) :
-    (boxHomLeft G D).1 = boxOpLeft a b F.module F'.module G.module k D.1 hD :=
-  boxOpLeft_eq_of_order a b F.module F'.module G.module D.1 D.2.choose_spec hD
+    (hD : DiffOp.IsGlobalDiffOpOfOrder a.relativeStructureSheafMap k D.val) :
+    (boxHomLeft G D).val = boxOpLeft a b F.module F'.module G.module k D.val hD :=
+  boxOpLeft_eq_of_order a b F.module F'.module G.module D.val D.property.choose_spec hD
 
 /-- **`D ⊠ 1` on the section attached to a pair of local sections.** -/
 theorem boxHomLeft_externalTensorSection {F F' : FiniteOrderDifferentialOperatorCategory a}
     (G : FiniteOrderDifferentialOperatorCategory b) (D : F ⟶ F') {U' : X.Opens} {V' : Y.Opens}
     (s : Γ(F.module, U')) (t : Γ(G.module, V')) (W : (pullback a b).Opens)
     (hW₁ : W ≤ pullback.fst a b ⁻¹ᵁ U') (hW₂ : W ≤ pullback.snd a b ⁻¹ᵁ V') :
-    (boxHomLeft G D).1 (op W)
+    (boxHomLeft G D).val (op W)
         (externalTensorSection a b F.module G.module s t W hW₁ hW₂) =
-      externalTensorSection a b F'.module G.module (D.1 (op U') s) t W hW₁ hW₂ :=
-  boxOpLeft_externalTensorSection a b F.module F'.module G.module D.2.choose D.1 D.2.choose_spec
+      externalTensorSection a b F'.module G.module (D.val (op U') s) t W hW₁ hW₂ :=
+  boxOpLeft_externalTensorSection a b F.module F'.module G.module D.property.choose D.val
+    D.property.choose_spec
     s t W hW₁ hW₂
 
 end FiniteOrderDifferentialOperatorCategory

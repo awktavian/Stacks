@@ -328,7 +328,7 @@ theorem isContinuous_ι_inheritedTopology
     have := preservesPairwisePullbacks_of_subcategoryCovering hQpb hPQ R hR.1
     rw [Presieve.IsSheafFor.comp_iff_of_preservesPairwisePullbacks,
       Presieve.isSheafFor_iff_generate]
-    exact ((isSheaf_iff_isSheaf_of_type _ _).1 G.2) _ hR.2
+    exact ((isSheaf_iff_isSheaf_of_type _ _).1 G.property) _ hR.2
 
 /-! ### Nested full subcategories -/
 
@@ -408,7 +408,7 @@ theorem isContinuous_ιOfLE_inheritedTopology
     have := preservesPairwisePullbacks_ιOfLE_of_subcategoryCovering hQpb hP₁Q h R hR.1
     rw [Presieve.IsSheafFor.comp_iff_of_preservesPairwisePullbacks,
       Presieve.isSheafFor_iff_generate]
-    refine ((isSheaf_iff_isSheaf_of_type _ _).1 G.2) _ ?_
+    refine ((isSheaf_iff_isSheaf_of_type _ _).1 G.property) _ ?_
     refine generate_mem_inheritedTopology _ (J.superset_covering ?_ hR.2)
     rw [Sieve.generate_le_iff]
     rintro V f ⟨hg⟩

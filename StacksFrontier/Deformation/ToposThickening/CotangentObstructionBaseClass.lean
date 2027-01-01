@@ -37,6 +37,10 @@ degrees `≤ -1` with `H^{-1} = (I/I²) ⊗_A O`, so maps from it to `G[1]` are 
 * [Stacks Project, Tag 06XS](https://stacks.math.columbia.edu/tag/06XS)
 -/
 
+attribute [local instance high]
+  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
+  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Simplicial
@@ -102,9 +106,13 @@ theorem naiveCotangentComplexIsoCanonical_hom_f_negOne :
 /-- The degree `-1` comparison `L_{D/B} ⟶ I/I²`, restricted to the cycles of `L_{D/B}`, is killed
 by the conormal map of the presentation by `P₀`. -/
 theorem iCycles_comp_naiveComparisonNegOne_comp_f :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J'
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J'
     (cotangentComplex.{u, v, w} J' f).iCycles (-1) ≫
         (cotangentComplex_degreeIso.{u, v, w} J' f 1).hom ≫ naiveComparisonNegOne J' f ≫
           (naiveSequence J' f).f = 0 := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J'
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J'
   have hcomm := (naiveComparison.{u, v, w} J' f).comm (-1) 0
   rw [naiveComparison_f_negOne] at hcomm
   have hd : (naiveCotangentComplex.{u, v, w} J' f).d (-1) 0 =
@@ -132,6 +140,8 @@ variable [Presheaf.IsLocallySurjective J' f.hom]
 conormal sheaf of `P₀ ⟶ D` through `H^{-1}(L_{D/B}) = I/I²` and the base map `B ⟶ P₀`, is its
 image under the comparison `L_{D/B} ⟶ NL_{D/B}`. -/
 theorem homologyπ_conormalIso_hom_conormalSheafMapOfFac :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J'
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J'
     (cotangentComplex.{u, v, w} J' f).homologyπ (-1) ≫
         (cotangentComplexHomologyNegOneIsoConormal.{u, v, w} J' f).hom ≫
           Stacks.Sites.Conormal.conormalSheafMapOfFac.{v, u, max u v w, u} J' D B
@@ -140,6 +150,8 @@ theorem homologyπ_conormalIso_hom_conormalSheafMapOfFac :
             (resolutionBase_comp_resolutionAugmentation f) =
       (cotangentComplex.{u, v, w} J' f).iCycles (-1) ≫
         (cotangentComplex_degreeIso.{u, v, w} J' f 1).hom ≫ naiveComparisonNegOne J' f := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J'
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J'
   have gen :=
     Stacks.SheafOfModules.naiveCotangentHomologyNegOneIsoConormal_hom_conormalSheafMapOfFac.{v,
     u, max u v w, u} J' B D f _ (resolutionBase.{u, v, w} J' f (op ⦋0⦌))
@@ -168,6 +180,8 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C}
 it commutes with the forgetful functors to sheaves of abelian groups. -/
 instance preservesFiniteLimits_squareRestrict :
     PreservesFiniteLimits (squareRestrict.{u, v, w} J b) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   preservesFiniteLimits_of_reflects_of_preserves _
     (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf B))
 
@@ -175,9 +189,11 @@ instance preservesFiniteLimits_squareRestrict :
 colimits: it commutes with the forgetful functors to sheaves of abelian groups. -/
 instance preservesFiniteColimits_squareRestrict :
     PreservesFiniteColimits (squareRestrict.{u, v, w} J b) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   haveI : PreservesFiniteColimits (squareRestrict.{u, v, w} J b ⋙
-      SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf B)) :=
-    Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf
+      SheafOfModules.toSheaf.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf B)) :=
+    Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf.{max u v w}
       (Stacks.SheafOfModules.Tensor.ringSheaf B')
   preservesFiniteColimits_of_reflects_of_preserves _
     (SheafOfModules.toSheaf (Stacks.SheafOfModules.Tensor.ringSheaf B))
@@ -189,11 +205,15 @@ theorem homologyMapIso_hom_map_homologyToX (K : CochainComplex (targetModules.{u
     (hK : K.d ((ComplexShape.up ℤ).prev (-1)) (-1) = 0)
     (hRK : (((squareRestrict.{u, v, w} J b).mapHomologicalComplex (ComplexShape.up ℤ)).obj K).d
       ((ComplexShape.up ℤ).prev (-1)) (-1) = 0) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (ShortComplex.homologyMapIsoOfLeftHomologyData (squareRestrict.{u, v, w} J b)
         (K.sc (-1)).leftHomologyData).hom ≫
       (squareRestrict.{u, v, w} J b).map (K.homologyToX (-1) hK) =
     (((squareRestrict.{u, v, w} J b).mapHomologicalComplex (ComplexShape.up ℤ)).obj K).homologyToX
       (-1) hRK := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   refine (cancel_epi ((((squareRestrict.{u, v, w} J b).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj K).homologyπ (-1))).1 ?_
   have e1 := ShortComplex.homologyπ_comp_homologyMapIsoOfLeftHomologyData_hom_assoc
@@ -272,6 +292,8 @@ of scalars, followed by the comparison with the naive cotangent complex of the p
 `P₀`, sends a class of `H^{-1}(L_{A/A'}) = I/I²` to the class in the conormal sheaf of
 `P₀ ⟶ O` of its image under the base map `A' ⟶ P₀` of `g` and the map of standard resolutions. -/
 theorem homologyMap_towerCotangentNaive_homologyToX :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     HomologicalComplex.homologyMap (squareCotangentComplexMap (towerSquare g h) ≫
         ((squareRestrict.{u, v, w} J h).mapHomologicalComplex (ComplexShape.up ℤ)).map
           (naiveComparison.{u, v, w} J (g ≫ h))) (-1) ≫
@@ -286,6 +308,8 @@ theorem homologyMap_towerCotangentNaive_homologyToX :
           (resolutionBase.{u, v, w} J g (op ⦋0⦌))
           (resolutionBase_comp_resolutionAugmentation g)) ≫
       towerZeroConormal g h := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   refine (cancel_epi ((cotangentComplex.{u, v, w} J g).homologyπ (-1))).1 ?_
   refine (HomologicalComplex.homologyπ_homologyMap_homologyToX_assoc _ _ _ _).trans ?_
   refine (congrArg (_ ≫ ·) (towerCotangentNaive_f_negOne g h)).trans ?_
@@ -301,7 +325,9 @@ variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [J.WEqualsLocallyBijective CommRingCat.{max u v w}]
   {A' A O : Sheaf J CommRingCat.{max u v w}} (g : A' ⟶ A) (h : A ⟶ O)
   [Presheaf.IsLocallySurjective J g.hom]
-  [HasDerivedCategory (targetModules.{u, v, w} J O)] (G : targetModules.{u, v, w} J O)
+  [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
+    HasDerivedCategory (targetModules.{u, v, w} J O)] (G : targetModules.{u, v, w} J O)
 
 /-- The degreewise base change `L_{A/A'} ⊗_A O`, as the image of the cotangent complex under
 extension of scalars. -/
@@ -312,7 +338,11 @@ noncomputable abbrev baseChangedComplex : CochainComplex (targetModules.{u, v, w
 /-- The degreewise base change `L_{A/A'} ⊗_A O` lies in degrees `≤ -1` in the derived
 category. -/
 instance isLE_Q_obj_baseChangedComplex :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (DerivedCategory.Q.obj (baseChangedComplex J g h)).IsLE (-1) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   haveI := isLE_Q_obj_baseChangedCotangentComplex.{u, v, w} J g h
   (DerivedCategory.TStructure.t.isLE_of_iso
     (DerivedCategory.Q.mapIso (towerExtendScalarsCotangentComplexIso.{u, v, w} J g h)).symm (-1))
@@ -321,10 +351,14 @@ instance isLE_Q_obj_baseChangedComplex :
 (Stacks 06XS), through `H^{-1}(L_{A/A'} ⊗_A O) = H^{-1}(L_{A/A'}) ⊗_A O`, transposed along
 extension of scalars, and read through `H^{-1}(L_{A/A'}) = I/I²`. -/
 noncomputable def baseExtEquiv :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     (DerivedCategory.Q.obj (baseChangedComplex J g h) ⟶
         ((DerivedCategory.singleFunctor _ 0).obj G)⟦(1 : ℤ)⟧) ≃
       (Stacks.Sites.Conormal.conormalSheaf.{v, u, max u v w, u} J A' A g ⟶
         (squareRestrict.{u, v, w} J h).obj G) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   (Equiv.ofBijective _ (DerivedCategory.bijective_negOneHomologyMap _ G)).trans
     ((((extendScalarsCotangentHomologyNegOneIso.{u, v, w} J g h).homCongr (Iso.refl G)).trans
       ((towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv _ _)).trans
@@ -339,7 +373,9 @@ noncomputable abbrev towerNaiveMap :
     towerCotangentBaseChange.{u, v, w} J g h ≫ naiveComparison.{u, v, w} J (g ≫ h)
 
 omit [J.WEqualsLocallyBijective CommRingCat] [Presheaf.IsLocallySurjective J g.hom]
-  [HasDerivedCategory (targetModules J O)] in
+  [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
+    HasDerivedCategory (targetModules J O)] in
 /-- In each degree the first morphism of the fundamental triangle, read on the degreewise base
 change, is the transpose of the map of base-changed differentials along the tower square. -/
 theorem towerExtendScalarsCotangentComplexIso_hom_f_comp (j : ℤ) :
@@ -349,6 +385,10 @@ theorem towerExtendScalarsCotangentComplexIso_hom_f_comp (j : ℤ) :
         ((squareCotangentComplexMap (towerSquare g h)).f j) :=
   (Category.assoc _ _ _).trans (towerCotangentBaseChange_f_eq_homEquiv_symm.{u, v, w} J g h j)
 
+omit [J.WEqualsLocallyBijective CommRingCat] [Presheaf.IsLocallySurjective J g.hom]
+  [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J;
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J;
+    HasDerivedCategory (targetModules J O)] in
 /-- The transpose of `towerNaiveMap` in degree `-1`. -/
 theorem homEquiv_towerNaiveMap_f (j : ℤ) :
     (towerExtendRestrictAdjunction.{u, v, w} J h).homEquiv _ _ ((towerNaiveMap J g h).f j) =
@@ -366,8 +406,12 @@ first morphism of the fundamental triangle with `L_{O/A'} ⟶ NL_{O/A'}` and `φ
 on `H^{-1}` by the transpose of that first morphism, followed by the map `φ` induces on
 `H^{-1}`. -/
 theorem baseExtEquiv_Q_map_towerNaiveMap_comp
-    (φ : DerivedCategory.Q.obj (naiveCotangentComplex.{u, v, w} J (g ≫ h)) ⟶
+    (φ : haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+      haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+      DerivedCategory.Q.obj (naiveCotangentComplex.{u, v, w} J (g ≫ h)) ⟶
       ((DerivedCategory.singleFunctor _ 0).obj G)⟦(1 : ℤ)⟧) :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     baseExtEquiv J g h G (DerivedCategory.Q.map (towerNaiveMap J g h) ≫ φ) =
       (cotangentComplexHomologyNegOneIsoConormal.{u, v, w} J g).inv ≫
         HomologicalComplex.homologyMap (squareCotangentComplexMap (towerSquare g h) ≫
@@ -377,6 +421,8 @@ theorem baseExtEquiv_Q_map_towerNaiveMap_comp
             ((naiveCotangentComplex.{u, v, w} J (g ≫ h)).sc (-1)).leftHomologyData).hom ≫
             (squareRestrict.{u, v, w} J h).map
               (DerivedCategory.negOneHomologyMap _ G φ) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have key := ShortComplex.homEquiv_homologyMapIso_inv_comp_homologyMap
     (towerExtendScalars.{u, v, w} J h) (cotangentNegOneData.{u, v, w} J g)
     (towerExtendRestrictAdjunction.{u, v, w} J h)

@@ -1,5 +1,6 @@
 module
 
+public import StacksFrontier.AlgebraicGeometry.Divisors.OrderOfVanishingInvertible
 public import StacksFrontier.AlgebraicGeometry.Divisors.WeilDivisorClass.GenericPoint
 public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.LocalConnectedness.DenseOpenFinitelyManyComponents
 public import StacksFrontier.AlgebraicGeometry.FundamentalGroup.LocalConnectedness.NormalStrictHenselization
@@ -36,14 +37,11 @@ namespace AlgebraicGeometry
 /-- A point whose local ring is one-dimensional is the generic point of a prime divisor. -/
 lemma exists_primeDivisor_genericPoint_eq {X : Scheme.{u}} (x : X)
     (hx : ringKrullDim (X.presheaf.stalk x) = 1) :
-    ∃ Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X,
-      Z.genericPoint = x := by
+    ∃ Z : PrimeDivisor X, Z.genericPoint = x := by
   have hco : Order.coheight x = 1 := by
     rw [ringKrullDim_stalk_eq_coheight] at hx
     exact_mod_cast hx
-  let Z' := AlgebraicGeometry.PrimeDivisor.ofCoheightOne x hco
-  exact ⟨⟨Z'.idealSheaf, Z'.integral, Z'.codimension_one⟩,
-    AlgebraicGeometry.PrimeDivisor.genericPoint_ofCoheightOne x hco⟩
+  exact ⟨PrimeDivisor.ofCoheightOne x hco, PrimeDivisor.genericPoint_ofCoheightOne x hco⟩
 
 /-- **Restriction to a dense open with regular complement is fully faithful.** If `U` is dense in
 a locally Noetherian scheme `X` and the local rings outside `U` are regular, then restriction of
@@ -64,7 +62,7 @@ lemma fullyFaithful_finiteEtaleBaseChange_of_isRegularLocalRing {X : Scheme.{u}}
   have : IsDomain (X.presheaf.stalk p) := IsRegularLocalRing.isDomain _
   have : IsIntegrallyClosed (X.presheaf.stalk p) := isIntegrallyClosed_of_isRegularLocalRing _
   refine isConnectedPuncturedStrictHenselization_of_isIntegrallyClosed _ fun hfield ↦ hp ?_
-  exact scheme_genericPoints_mem_dense_open X U.2 hdense
+  exact scheme_genericPoints_mem_dense_open X U.is_open' hdense
     ((ringKrullDim_stalk_eq_zero_iff_mem_genericPoints X p).mp
       (ringKrullDim_eq_zero_of_isField hfield))
 

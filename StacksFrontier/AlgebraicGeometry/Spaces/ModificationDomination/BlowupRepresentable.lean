@@ -90,13 +90,13 @@ theorem exists_iso_schemeSpace_blowUpObj_of_iso_proj (T : BigFppfOver B S hS)
     (hf : f.hom ≫ (BigFppfOver.toScheme B S hS).map r =
       Stacks.Blowup.toSpec (K.ideal (Stacks.Blowup.topAffineOpen _)) ≫
         (Stacks.RelativeProj.isAffineOpen (Stacks.Blowup.topAffineOpen _)).isoSpec.inv ≫
-          (Stacks.Blowup.topAffineOpen _).1.ι) :
+          (Stacks.Blowup.topAffineOpen _).val.ι) :
     ∃ e' : T' ≅ schemeSpace (blowUpObj T K), e'.hom ≫ schemeSpaceMap (blowUpObjHom T K) = b := by
   let ψ := Stacks.Blowup.reesRelativeProjIsoProj K ≪≫ Stacks.Blowup.reesSituationBlowUpIso K
   have hψ : ψ.hom ≫ _root_.AlgebraicGeometry.blowUpToBase K =
       Stacks.Blowup.toSpec (K.ideal (Stacks.Blowup.topAffineOpen _)) ≫
         (Stacks.RelativeProj.isAffineOpen (Stacks.Blowup.topAffineOpen _)).isoSpec.inv ≫
-          (Stacks.Blowup.topAffineOpen _).1.ι := by
+          (Stacks.Blowup.topAffineOpen _).val.ι := by
     simp only [ψ, Iso.trans_hom, Category.assoc,
       Stacks.Blowup.reesSituationBlowUpIso_hom_blowUpToBase]
     exact Stacks.Blowup.reesRelativeProjIsoProj_hom_comp K

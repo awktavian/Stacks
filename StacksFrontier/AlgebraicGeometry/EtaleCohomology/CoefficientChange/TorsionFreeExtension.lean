@@ -5,6 +5,8 @@ public import Mathlib.LinearAlgebra.TensorProduct.Tower
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.ConstantSheafModules
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.CoefficientChange.IntegralCoefficients
 public import StacksFrontier.CategoryTheory.Sites.GlobalSections.ModuleCohomologyComparison
+-- Imported for the priority it gives Mathlib's `hasColimitsEssentiallySmallSite`.
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # Extension of coefficients stays injective on a torsion-free quotient
@@ -125,7 +127,7 @@ theorem mono_etaleIntModuleExtend_map_of_shortExact
     let instA : Algebra ℤ Λ := ((algebraMap Λ Λ).comp (Int.castRingHom Λ)).toAlgebra
     let instM : Module ℤ Λ := instA.toModule
     refine (ModuleCat.mono_iff_injective _).mpr ?_
-    show Function.Injective ⇑(LinearMap.lTensor Λ (S.f.hom.app V).hom)
+    change Function.Injective ⇑(LinearMap.lTensor Λ (S.f.hom.app V).hom)
     exact ModuleSheafCohomology.lTensor_injective_of_exact_of_isTorsionFree
       (S.f.hom.app V).hom (S.g.hom.app V).hom ((ModuleCat.mono_iff_injective _).mp hEm)
       ((ShortComplex.ShortExact.moduleCat_exact_iff_function_exact

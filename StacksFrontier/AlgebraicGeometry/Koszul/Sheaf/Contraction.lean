@@ -81,7 +81,7 @@ noncomputable def intPowD (φ : Module.Dual R E) (n : ℤ) :
     ↥(ExteriorAlgebra.intPiece R E (n + 1)) →ₗ[R] ↥(ExteriorAlgebra.intPiece R E n) :=
   LinearMap.codRestrict _
     (contraction φ ∘ₗ (ExteriorAlgebra.intPiece R E (n + 1)).subtype)
-    (fun x => contraction_mem_intPiece φ n x.2)
+    (fun x => contraction_mem_intPiece φ n x.property)
 
 /-- As an element of the exterior algebra, `intPowD φ n x` is the contraction of `x` by `φ`. -/
 @[simp]

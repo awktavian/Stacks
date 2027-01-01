@@ -174,14 +174,14 @@ dense trace. -/
 private theorem genericPoint_has_countable_trace {T : Set S} {Y : Set S}
     [TopologicalSpace.NoetherianSpace Y] {B : Set Y} (hB : Dense B)
     (hBc : B.Countable) (hBT : Subtype.val '' B ⊆ T)
-    (g : {x : Y // x ∈ genericPoints Y}) : hasCountableDenseTrace T g.1.1 := by
-  let C : Set Y := closure ({g.1} : Set Y)
-  have hgC : C ∈ irreducibleComponents Y := g.2
+    (g : {x : Y // x ∈ genericPoints Y}) : hasCountableDenseTrace T g.val.val := by
+  let C : Set Y := closure ({g.val} : Set Y)
+  have hgC : C ∈ irreducibleComponents Y := g.property
   obtain ⟨U, hUopen, ⟨u, hu⟩, hUC⟩ :=
     TopologicalSpace.NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent
       C hgC
   let E : Set S := Subtype.val '' (B ∩ C)
-  have hEsub : E ⊆ closure ({g.1.1} : Set S) ∩ T := by
+  have hEsub : E ⊆ closure ({g.val.val} : Set S) ∩ T := by
     rintro z ⟨b, ⟨hbB, hbC⟩, rfl⟩
     refine ⟨?_, hBT ⟨b, hbB, rfl⟩⟩
     simpa using (closure_subtype).1 hbC
@@ -189,20 +189,20 @@ private theorem genericPoint_has_countable_trace {T : Set S} {Y : Set S}
   apply le_antisymm
   · exact closure_minimal (fun z hz => (hEsub hz).1) isClosed_closure
   · apply closure_minimal
-    · have hgE : g.1.1 ∈ closure E := by
+    · have hgE : g.val.val ∈ closure E := by
         rw [mem_closure_iff]
         intro O hO hgO
-        have hgU : g.1 ∈ U := by
-          have huC : u ∈ closure ({g.1} : Set Y) := hUC hu
+        have hgU : g.val ∈ U := by
+          have huC : u ∈ closure ({g.val} : Set Y) := hUC hu
           rw [mem_closure_iff] at huC
           obtain ⟨z, hzU, hzg⟩ := huC U hUopen hu
-          have hzg' : z = g.1 := by simpa using hzg
+          have hzg' : z = g.val := by simpa using hzg
           simpa [hzg'] using hzU
         let V : Set Y := Subtype.val ⁻¹' O
         let W : Set Y := U ∩ V
         obtain ⟨b, hbW, hbB⟩ := hB.inter_open_nonempty W
-          (hUopen.inter (hO.preimage continuous_subtype_val)) ⟨g.1, hgU, hgO⟩
-        exact ⟨b.1, hbW.2, b, ⟨hbB, hUC hbW.1⟩, rfl⟩
+          (hUopen.inter (hO.preimage continuous_subtypeVal)) ⟨g.val, hgU, hgO⟩
+        exact ⟨b.val, hbW.2, b, ⟨hbB, hUC hbW.1⟩, rfl⟩
       exact Set.singleton_subset_iff.mpr hgE
     · exact isClosed_closure
 
@@ -250,13 +250,13 @@ private theorem maximal_denseTrace_finite (T : Set S) [IsNoetherian S] :
     rcases Set.mem_sUnion.mp haComp with ⟨C, hC, haC⟩
     let g : {x : Y // x ∈ genericPoints Y} :=
       ⟨genericPoints.ofComponent ⟨C, hC⟩, by simp⟩
-    have hgen : closure ({g.1} : Set Y) = C :=
+    have hgen : closure ({g.val} : Set Y) = C :=
       (genericPoints.isGenericPoint_ofComponent ⟨C, hC⟩).def
-    refine Set.mem_iUnion₂.mpr ⟨g.1, g.2, ?_⟩
+    refine Set.mem_iUnion₂.mpr ⟨g.val, g.property, ?_⟩
     rw [hgen]
     exact haC
   have hex : ∃ g : {x : Y // x ∈ genericPoints Y},
-      (AY ∩ closure ({g.1} : Set Y)).Infinite := by
+      (AY ∩ closure ({g.val} : Set Y)).Infinite := by
     by_contra hn
     have hfiniteFiber : ∀ g ∈ genericPoints Y,
         (AY ∩ closure ({g} : Set Y)).Finite := by
@@ -271,15 +271,15 @@ private theorem maximal_denseTrace_finite (T : Set S) [IsNoetherian S] :
       exact Set.mem_iUnion₂.mpr ⟨g, hg, ha, hag⟩
     exact hAYinf (hunionfinite.subset hcover')
   obtain ⟨g, hginf⟩ := hex
-  have hgP : g.1.1 ∈ P := by
-    change hasCountableDenseTrace T g.1.1
+  have hgP : g.val.val ∈ P := by
+    change hasCountableDenseTrace T g.val.val
     exact genericPoint_has_countable_trace hBYdense hBYcount
       (by simpa [hBYimage] using hBT) g
-  have hFsub : AY ∩ closure ({g.1} : Set Y) ⊆ {g.1} := by
+  have hFsub : AY ∩ closure ({g.val} : Set Y) ⊆ {g.val} := by
     rintro a ⟨ha, hspec⟩
     apply Set.mem_singleton_iff.mpr
     apply Subtype.ext
-    exact ((hAM (by simpa [AY] using ha)).2 g.1.1 hgP
+    exact ((hAM (by simpa [AY] using ha)).2 g.val.val hgP
       (specializes_iff_mem_closure.mpr
         (by simpa using (closure_subtype).1 hspec))).symm
   exact hginf ((Set.finite_singleton _).subset hFsub)

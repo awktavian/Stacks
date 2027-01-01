@@ -104,7 +104,7 @@ theorem locallyFinite_primeDivisor_not_isDefinedAt
     (f : rationalFunctions B S hS hX) :
     LocallyFinite fun Z : {Z : PrimeDivisor B S hS X //
         ¬ RationalMap.IsDefinedAt B S hS f (Z.genericPoint B S hS X)} ↦
-      Z.1.support B S hS X := by
+      Z.val.support B S hS X := by
   classical
   have := hirr
   obtain ⟨p, hp⟩ := RationalMap.exists_rep B S hS f
@@ -123,7 +123,7 @@ theorem locallyFinite_primeDivisor_not_isDefinedAt
     (Set.range (pointsMap B S hS p.domain.toFunctor p.domain.ι)) hUopen hUne hgen
   refine (h.comp_injective Subtype.val_injective).subset fun Z ↦ ?_
   simp only [Function.comp_apply]
-  rw [if_pos Z.2]
+  rw [ite_eq_left Z.property]
 
 end AlgebraicGeometry.Space
 

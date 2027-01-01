@@ -159,8 +159,8 @@ theorem isLocallySurjective_towerExtensionTransition (n : ℕ) :
 include hsurj hsq he in
 /-- The transition of middle terms is surjective over every affine étale chart. -/
 theorem surjective_towerExtensionTransition_app (n : ℕ)
-    (W : Space.SmallEtale B S hS (towerSpace ξ 0).1)
-    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).1 W) :
+    (W : Space.SmallEtale B S hS (towerSpace ξ 0).obj)
+    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).obj W) :
     Function.Surjective (((towerRingSystemExtensionIso ξ hsurj hsq e he n.succ (𝟙 _)).inv ≫
       (towerRingSystem ξ).map (homOfLE (Nat.le_succ n)).op ≫
         (towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _)).hom).hom.app (op W)) :=
@@ -175,7 +175,7 @@ theorem surjective_towerExtensionTransition_app (n : ℕ)
 /-- `A_{n+1}(W) ⟶ Aₙ(W)` is surjective as soon as its conjugate by the identifications with
 middle terms is. -/
 theorem surjective_towerRingSystem_map_app_of_conj (n : ℕ)
-    (W : Space.SmallEtale B S hS (towerSpace ξ 0).1)
+    (W : Space.SmallEtale B S hS (towerSpace ξ 0).obj)
     (ht : Function.Surjective (((towerRingSystemExtensionIso ξ hsurj hsq e he n.succ (𝟙 _)).inv ≫
       (towerRingSystem ξ).map (homOfLE (Nat.le_succ n)).op ≫
         (towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _)).hom).hom.app (op W))) :
@@ -186,8 +186,8 @@ theorem surjective_towerRingSystem_map_app_of_conj (n : ℕ)
 include hsurj hsq he in
 /-- **`A_{n+1}(W) ⟶ Aₙ(W)` is surjective over every affine étale chart `W` of `X₀`.** -/
 theorem surjective_towerRingSystem_map_app (n : ℕ)
-    (W : Space.SmallEtale B S hS (towerSpace ξ 0).1)
-    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).1 W) :
+    (W : Space.SmallEtale B S hS (towerSpace ξ 0).obj)
+    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).obj W) :
     Function.Surjective
       (((towerRingSystem ξ).map (homOfLE (Nat.le_succ n)).op).hom.app (op W)) :=
   surjective_towerRingSystem_map_app_of_conj ξ hsurj hsq e he n W
@@ -197,8 +197,8 @@ include hsurj hsq he in
 /-- **`Aₙ(W) ⟶ 𝒪_{X₀}(W)` is surjective over every affine étale chart `W`**: it is the reduction
 of an extension with quasi-coherent ideal. -/
 theorem surjective_towerRingReduction_app (n : ℕ)
-    (W : Space.SmallEtale B S hS (towerSpace ξ 0).1)
-    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).1 W) :
+    (W : Space.SmallEtale B S hS (towerSpace ξ 0).obj)
+    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).obj W) :
     Function.Surjective (((towerRingReduction ξ).app (op n)).hom.app (op W)) := by
   have h := Space.surjective_reduction_app_of_isQuasicoherentOnSite (towerInclusion ξ n ≫ 𝟙 _)
     (towerExtension ξ hsurj hsq e he n (𝟙 _))
@@ -210,8 +210,8 @@ include hsurj hsq he in
 /-- **`𝒜(W) ⟶ A₀(W)` is surjective over every affine étale chart `W`**: sections of the limit
 are compatible families, and the transitions are surjective over `W`. -/
 theorem surjective_limit_π_towerRingSystem_app
-    (W : Space.SmallEtale B S hS (towerSpace ξ 0).1)
-    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).1 W) :
+    (W : Space.SmallEtale B S hS (towerSpace ξ 0).obj)
+    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).obj W) :
     Function.Surjective ((limit.π (towerRingSystem ξ) (op 0)).hom.app (op W)) := by
   have hl : IsLimit (((evaluation _ CommRingCat.{u}).obj (op W)).mapCone
       ((sheafToPresheaf _ CommRingCat.{u}).mapCone (limit.cone (towerRingSystem ξ)))) :=
@@ -223,8 +223,8 @@ include hsurj hsq he in
 /-- **`𝒜(W) ⟶ 𝒪_{X₀}(W)` is surjective over every affine étale chart `W` of `X₀`**, the exactness
 on the right of `0 → lim 𝒪 ⊗ Iₙ → lim 𝒪_{Xₙ} → 𝒪_{X₁} → 0` in the proof of Stacks 0D3X. -/
 theorem surjective_towerRingLimitReduction_app
-    (W : Space.SmallEtale B S hS (towerSpace ξ 0).1)
-    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).1 W) :
+    (W : Space.SmallEtale B S hS (towerSpace ξ 0).obj)
+    (hW : Space.IsAffineChart B S hS (towerSpace ξ 0).obj W) :
     Function.Surjective ((towerRingLimitReduction ξ).hom.app (op W)) :=
   Sheaf.surjective_comp_hom_app _ _ (surjective_limit_π_towerRingSystem_app ξ hsurj hsq e he W hW)
     (surjective_towerRingReduction_app ξ hsurj hsq e he 0 W hW)
@@ -232,7 +232,7 @@ theorem surjective_towerRingLimitReduction_app
 include hsurj hsq he in
 /-- **The reduction `𝒜 = lim Aₙ ⟶ 𝒪_{X₀}` is locally surjective.** -/
 theorem isLocallySurjective_towerRingLimitReduction :
-    Presheaf.IsLocallySurjective (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
+    Presheaf.IsLocallySurjective (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
       (towerRingLimitReduction ξ).hom :=
   Space.isLocallySurjective_of_surjective_app_isAffineChart _
     (surjective_towerRingLimitReduction_app ξ hsurj hsq e he)

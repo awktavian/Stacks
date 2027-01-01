@@ -29,13 +29,13 @@ the two test schemes as variables with an equation between them and substitutes 
 anything is computed.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.CoherentSituation.isIso_idApp
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation Deformation.Artin
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe w' u
 
@@ -82,7 +82,8 @@ omit [CommRing Λ] [Algebra Λ k] in
 theorem heq_splitFunctions_specFunctions {T₁ T₂ : SchemesOver D.Y} (hT : T₁ = T₂)
     (e₁ : (BigFppfOver.toScheme B S hS).obj T₁.left = Spec (CommRingCat.of (TrivSqZeroExt k M)))
     (e₂ : (BigFppfOver.toScheme B S hS).obj T₂.left = Spec (CommRingCat.of (TrivSqZeroExt k M))) :
-    HEq (D.splitFunctions M (D.specFunctions T₁ e₁)) (D.splitFunctions M (D.specFunctions T₂ e₂)) := by
+    HEq (D.splitFunctions M (D.specFunctions T₁ e₁))
+      (D.splitFunctions M (D.specFunctions T₂ e₂)) := by
   subst hT
   rfl
 
@@ -90,7 +91,7 @@ omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- The identity law of Stacks 03LU at a module, along an endomorphism of a test scheme which is
 the identity. -/
 def idAppOf {T : SchemesOver D.Y} (e : T ⟶ T) (he : e = 𝟙 T)
-    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
+    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
     (modulePullback B S hS (D.relativeMap e)).obj F ⟶ F := by
   subst he
   exact D.idApp T F
@@ -99,7 +100,8 @@ omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- The identity law of Stacks 03LU along an endomorphism which is the identity is an
 isomorphism. -/
 instance {T : SchemesOver D.Y} (e : T ⟶ T) (he : e = 𝟙 T)
-    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) : IsIso (D.idAppOf e he F) := by
+    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) : IsIso (D.idAppOf e
+        he F) := by
   subst he
   exact inferInstanceAs (IsIso (D.idApp T F))
 
@@ -107,7 +109,7 @@ omit [CommRing Λ] [Field k] [Algebra Λ k] in
 /-- `AlgebraicGeometry.Space.CoherentSituation.compComparison_comp_idApp` along an endomorphism
 which is the identity. -/
 theorem compComparison_comp_idAppOf {T T' : SchemesOver D.Y} (h : T ⟶ T') (e : T' ⟶ T')
-    (he : e = 𝟙 T') (F : Modules.{u, u} B S hS (D.space T').1 (D.space T').2) :
+    (he : e = 𝟙 T') (F : Modules.{u, u} B S hS (D.space T').obj (D.space T').property) :
     (D.compComparison h e).hom.app F ≫ (modulePullback B S hS (D.relativeMap h)).map
         (D.idAppOf e he F) =
       eqToHom (congrArg (fun g => (modulePullback B S hS (D.relativeMap g)).obj F)
@@ -115,7 +117,7 @@ theorem compComparison_comp_idAppOf {T T' : SchemesOver D.Y} (h : T ⟶ T') (e :
   subst he
   exact D.compComparison_comp_idApp h F
 
-variable [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).1 (D.space x₀.T).2)]
+variable [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)]
 
 omit [CommRing Λ] [Algebra Λ k] in
 /-- **Equal extension classes of two split thickenings over equal test schemes give an
@@ -128,46 +130,46 @@ theorem exists_iso_of_extensionClass_eq_of_eq (ρ : k ≃+* D.testRing x₀.T)
     (hi₁ : D.relativeMap σ₁ ≫ D.relativeMap π₁ = 𝟙 _)
     (hi₂ : D.relativeMap σ₂ ≫ D.relativeMap π₂ = 𝟙 _)
     {ι₁ : ↥M →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₁).1
-        (D.space T₁).2).O)}
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₁).obj
+        (D.space T₁).property).O)}
     {ι₂ : ↥M →+ Stacks.Cohomology.SiteModules.GlobalSectionRing
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₂).1
-        (D.space T₂).2).O)} (hι : HEq ι₁ ι₂)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (D.space T₂).obj
+        (D.space T₂).property).O)} (hι : HEq ι₁ ι₂)
     (hs₁ : IsSplitThickeningBy B S hS (D.relativeMap π₁) (D.splitRep π₁) (D.relativeMap σ₁) hi₁ M
       (D.splitScalars₀ ρ.toRingHom) (D.splitScalars₁ π₁ ρ.toRingHom) ι₁)
     (hs₂ : IsSplitThickeningBy B S hS (D.relativeMap π₂) (D.splitRep π₂) (D.relativeMap σ₂) hi₂ M
       (D.splitScalars₀ ρ.toRingHom) (D.splitScalars₁ π₂ ρ.toRingHom) ι₂)
-    (F₁ : Modules.{u, u} B S hS (D.space T₁).1 (D.space T₁).2)
-    (F₂ : Modules.{u, u} B S hS (D.space T₂).1 (D.space T₂).2)
+    (F₁ : Modules.{u, u} B S hS (D.space T₁).obj (D.space T₁).property)
+    (F₂ : Modules.{u, u} B S hS (D.space T₂).obj (D.space T₂).property)
     (ψ₁ : (modulePullback B S hS (D.relativeMap σ₁)).obj F₁ ≅ x₀.F)
     (ψ₂ : (modulePullback B S hS (D.relativeMap σ₂)).obj F₂ ≅ x₀.F)
     (hF₁ : F₁.IsQuasicoherentOnSite) (hF₂ : F₂.IsQuasicoherentOnSite)
-    (hflat₁ : ∀ U : SmallEtale B S hS (D.space x₀.T).1,
-      IsAffine ((SmallEtale.toOver B S hS (D.space x₀.T).1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+    (hflat₁ : ∀ U : SmallEtale B S hS (D.space x₀.T).obj,
+      IsAffine ((SmallEtale.toOver B S hS (D.space x₀.T).obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
       ∀ n : Fin (Module.finrank k M) → F₁.val.obj (op (retractionChartDiagram B S hS
         (D.relativeMap π₁) (D.splitRep π₁) (D.relativeMap σ₁) hi₁ U).V),
-        ∑ j, (ι₁ (ModuleDeformation.stdBasis M j)).1
+        ∑ j, (ι₁ (ModuleDeformation.stdBasis M j)).val
             (op (retractionChartDiagram B S hS (D.relativeMap π₁) (D.splitRep π₁)
               (D.relativeMap σ₁) hi₁ U).V) • n j = 0 →
           ∀ j, n j ∈ (RingHom.ker (chartDiagramRestrict B S hS (D.relativeMap σ₁)
             (retractionChartDiagram B S hS (D.relativeMap π₁) (D.splitRep π₁)
               (D.relativeMap σ₁) hi₁ U))) •
-              (⊤ : Submodule (chartRing B S hS (D.space T₁).1 (D.space T₁).2
+              (⊤ : Submodule (chartRing B S hS (D.space T₁).obj (D.space T₁).property
                   (retractionChartDiagram B S hS (D.relativeMap π₁) (D.splitRep π₁)
                     (D.relativeMap σ₁) hi₁ U).V)
                 (F₁.val.obj (op (retractionChartDiagram B S hS (D.relativeMap π₁) (D.splitRep π₁)
                   (D.relativeMap σ₁) hi₁ U).V))))
-    (hflat₂ : ∀ U : SmallEtale B S hS (D.space x₀.T).1,
-      IsAffine ((SmallEtale.toOver B S hS (D.space x₀.T).1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+    (hflat₂ : ∀ U : SmallEtale B S hS (D.space x₀.T).obj,
+      IsAffine ((SmallEtale.toOver B S hS (D.space x₀.T).obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
       ∀ n : Fin (Module.finrank k M) → F₂.val.obj (op (retractionChartDiagram B S hS
         (D.relativeMap π₂) (D.splitRep π₂) (D.relativeMap σ₂) hi₂ U).V),
-        ∑ j, (ι₂ (ModuleDeformation.stdBasis M j)).1
+        ∑ j, (ι₂ (ModuleDeformation.stdBasis M j)).val
             (op (retractionChartDiagram B S hS (D.relativeMap π₂) (D.splitRep π₂)
               (D.relativeMap σ₂) hi₂ U).V) • n j = 0 →
           ∀ j, n j ∈ (RingHom.ker (chartDiagramRestrict B S hS (D.relativeMap σ₂)
             (retractionChartDiagram B S hS (D.relativeMap π₂) (D.splitRep π₂)
               (D.relativeMap σ₂) hi₂ U))) •
-              (⊤ : Submodule (chartRing B S hS (D.space T₂).1 (D.space T₂).2
+              (⊤ : Submodule (chartRing B S hS (D.space T₂).obj (D.space T₂).property
                   (retractionChartDiagram B S hS (D.relativeMap π₂) (D.splitRep π₂)
                     (D.relativeMap σ₂) hi₂ U).V)
                 (F₂.val.obj (op (retractionChartDiagram B S hS (D.relativeMap π₂) (D.splitRep π₂)
@@ -195,6 +197,7 @@ theorem exists_iso_of_extensionClass_eq_of_eq (ρ : k ≃+* D.testRing x₀.T)
     reassoc_of% (D.compComparison_comp_idAppOf σ₁ e he F₂),
     eqToHom_trans_assoc, eqToHom_refl, Category.id_comp, hθ₀]
 
+omit [HasExt.{w'} (Modules.{u, u} B S hS (D.space x₀.T).obj (D.space x₀.T).property)] in
 /-- The trivial bases of two deformations over the same `k[M]` agree through the identification of
 their test schemes. -/
 theorem trivialBase_eq_eqToHom_comp (a b : DeformationObject iΛ D.cohQ x₀ hx₀)
@@ -238,8 +241,8 @@ theorem exists_morphism_of_extensionClass_eq (a b : DeformationObject iΛ D.cohQ
   have hβ : (D.homOf b.arrow).base ≫ eqToHom hT = (D.homOf a.arrow).base := by
     rw [D.homOf_arrow_base_eq iΛ x₀ hx₀ a b ha hb hT, Category.assoc, eqToHom_trans,
       eqToHom_refl, Category.comp_id]
-  haveI := D.isAffine_basePoint iΛ x₀ hx₀
-  haveI := D.isAffine_fiberPoint iΛ x₀ hx₀ M a ha
+  have := D.isAffine_basePoint iΛ x₀ hx₀
+  have := D.isAffine_fiberPoint iΛ x₀ hx₀ M a ha
   obtain ⟨θ, hθ⟩ := D.exists_iso_of_extensionClass_eq_of_eq x₀ (D.residueRingEquiv iΛ x₀ hx₀) hT
     (eqToHom hT) rfl (D.homOf b.arrow).base (D.homOf a.arrow).base hβ πb πa
     (D.trivialBase_eq_eqToHom_comp iΛ x₀ hx₀ a b ha hb πa hπa πb hπb hT) _ _
@@ -251,7 +254,7 @@ theorem exists_morphism_of_extensionClass_eq (a b : DeformationObject iΛ D.cohQ
     (D.isAffineHom_relativeMap πa) h
   rw [fiberIso_hom, fiberIso_hom] at hθ
   let cm : CoherentHom b.point a.point := ⟨eqToHom hT, θ.hom, inferInstance⟩
-  let arrow : b.point ⟶ a.point := (Equiv.cast (D.categoryData.hom_type _ _)).symm cm
+  let arrow : b.point ⟶ a.point := D.categoryData.homEquiv.symm cm
   have harrow : D.homOf arrow = cm := Equiv.apply_symm_apply _ _
   have hleft : (D.cohQ.map arrow).left = eqToHom (congrArg (fun T : SchemesOver D.Y =>
       (BigFppfOver.toScheme B S hS).obj T.left) hT) := by
@@ -260,7 +263,7 @@ theorem exists_morphism_of_extensionClass_eq (a b : DeformationObject iΛ D.cohQ
     change (BigFppfOver.toScheme B S hS).map (eqToHom hT).left = _
     rw [CostructuredArrow.eqToHom_left, eqToHom_map]
   have htri : b.arrow ≫ arrow = a.arrow := by
-    apply (Equiv.cast (D.categoryData.hom_type _ _)).injective
+    apply D.categoryData.homEquiv.injective
     change D.homOf (b.arrow ≫ arrow) = D.homOf a.arrow
     rw [show D.homOf (b.arrow ≫ arrow) = (D.homOf b.arrow).comp (D.homOf arrow) from
       D.categoryData.composition _ _, harrow]

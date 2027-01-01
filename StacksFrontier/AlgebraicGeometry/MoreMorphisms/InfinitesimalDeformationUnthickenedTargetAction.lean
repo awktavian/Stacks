@@ -87,8 +87,8 @@ def compatibleLiftsEquivLiftsOverBase (pX' : X' ⟶ S) (pY' : Y' ⟶ S) (a : X �
     (A : (modulePullback a.toLRSHom.toShHom).obj (immersionConormalSheaf j) ⟶
       immersionConormalSheaf i) (V : X'.Opens) :
     compatibleLifts pX' pY' a A V ≃ liftsOverBase i j pX' pY' a V where
-  toFun c := ⟨c.1, (isCompatibleLift_iff_of_isIso pX' pY' a A V c.1).mp c.2⟩
-  invFun c := ⟨c.1, (isCompatibleLift_iff_of_isIso pX' pY' a A V c.1).mpr c.2⟩
+  toFun c := ⟨c.val, (isCompatibleLift_iff_of_isIso pX' pY' a A V c.val).mp c.property⟩
+  invFun c := ⟨c.val, (isCompatibleLift_iff_of_isIso pX' pY' a A V c.val).mpr c.property⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
 
@@ -97,14 +97,14 @@ underlying morphisms. -/
 theorem compatibleLiftsEquivLiftsOverBase_coe (pX' : X' ⟶ S) (pY' : Y' ⟶ S) (a : X ⟶ Y)
     (A : (modulePullback a.toLRSHom.toShHom).obj (immersionConormalSheaf j) ⟶
       immersionConormalSheaf i) (V : X'.Opens) (c : compatibleLifts pX' pY' a A V) :
-    (compatibleLiftsEquivLiftsOverBase pX' pY' a A V c).1 = c.1 := rfl
+    (compatibleLiftsEquivLiftsOverBase pX' pY' a A V c).val = c.val := rfl
 
 /-- The inverse of `Stacks.Thickenings.compatibleLiftsEquivLiftsOverBase` is the identity on
 underlying morphisms. -/
 theorem compatibleLiftsEquivLiftsOverBase_symm_coe (pX' : X' ⟶ S) (pY' : Y' ⟶ S) (a : X ⟶ Y)
     (A : (modulePullback a.toLRSHom.toShHom).obj (immersionConormalSheaf j) ⟶
       immersionConormalSheaf i) (V : X'.Opens) (c : liftsOverBase i j pX' pY' a V) :
-    ((compatibleLiftsEquivLiftsOverBase pX' pY' a A V).symm c).1 = c.1 := rfl
+    ((compatibleLiftsEquivLiftsOverBase pX' pY' a A V).symm c).val = c.val := rfl
 
 /-- **The bijection intertwines the two restriction maps.** Both
 `Stacks.Thickenings.compatibleLiftsRestrict` and `Stacks.Thickenings.liftsOverBaseRestrict`
@@ -184,7 +184,7 @@ theorem exists_simplyTransitive_addAction_liftsOverBase (hsq : i.ker ^ 2 = ⊥) 
     fun V θ η c => Subtype.ext homSectionAct_add, fun V V' hV θ c => ?_, fun V b₀ c₀ => ?_⟩
   · have h := compatibleLiftsRestrict_compatibleLiftsVAdd hsq pX' pY' a 0 hV θ
       ((compatibleLiftsEquivLiftsOverBase pX' pY' a 0 V).symm c)
-    exact Subtype.ext (congrArg (fun z => z.1) h)
+    exact Subtype.ext (congrArg (fun z => z.val) h)
   · obtain ⟨θ, hθ, huniq⟩ :=
       existsUnique_compatibleLiftsVAdd_eq hsq pX' pY' a 0 V
         ((compatibleLiftsEquivLiftsOverBase pX' pY' a 0 V).symm b₀)

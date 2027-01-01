@@ -31,6 +31,17 @@ objects lie in `D_QCoh(𝒪_X)`, so the pairing is one in `D_QCoh(𝒪_X)`.
 * [Stacks Project, Tag 0E4Q](https://stacks.math.columbia.edu/tag/0E4Q)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
@@ -38,10 +49,6 @@ open CategoryTheory CategoryTheory.Limits MonoidalCategory Opposite
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -55,14 +62,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 perfect** (Stacks 0E4Q case (1)), for the diagonal built from the associator of `⊗^L`. -/
 theorem isIso_smallEtaleLeftTensorHomDiagonal_of_isPerfect (X : AlgebraicSpaces B S hS)
     (P M K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) M) :
+    (hM : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) M) :
     IsIso (CategoryTheory.PullbackInternalHom.leftTensorHomDiagonal
       (smallEtaleDerivedTensor B S hS X) (smallEtaleDerivedSheafHom B S hS X)
       (smallEtaleDerivedTensorSheafHomAdjunction B S hS X) (smallEtaleDerivedTensorAssociator X)
       P M K) := by
   refine isIso_leftTensorHomDiagonal_of_model X P M K ?_
   rw [← RingedSite.derivedTensorHomDiagonal_eq_leftTensorHomDiagonal]
-  exact isIso_derivedTensorHomDiagonal_of_isPerfect B S hS X.1 X.2 _ _ _
+  exact isIso_derivedTensorHomDiagonal_of_isPerfect B S hS X.obj X.property _ _ _
     (isPerfect_smallEtaleModelDerivedEquivalence_functor_obj B S hS X M hM)
 
 /-- **A perfect object of `D(𝒪_X)` has its derived dual as a left dual** (Stacks 0FPV), in the
@@ -72,7 +79,7 @@ the inverse of the tensor–Hom diagonal. -/
 @[instance_reducible]
 def smallEtaleDerivedDualExactPairing (X : AlgebraicSpaces B S hS)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
     @ExactPairing (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
       _ (smallEtaleDerivedMonoidal X) E
       (((smallEtaleDerivedSheafHom B S hS X).obj (op E)).obj
@@ -85,20 +92,20 @@ def smallEtaleDerivedDualExactPairing (X : AlgebraicSpaces B S hS)
 
 /-- The dual of a perfect object, as an object of `D_QCoh(𝒪_X)`. -/
 def quasicoherentDerivedDual (X : AlgebraicSpaces B S hS)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E.obj) :
-    QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E.obj) :
+    QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
   ⟨((smallEtaleDerivedSheafHom B S hS X).obj (op E.obj)).obj
-      (derivedStructureSheaf B S hS X.1 X.2).obj,
+      (derivedStructureSheaf B S hS X.obj X.property).obj,
     qcohDerived_smallEtaleDerivedSheafHom_of_isPerfect X _ _ hE
-      (derivedStructureSheaf B S hS X.1 X.2).property⟩
+      (derivedStructureSheaf B S hS X.obj X.property).property⟩
 
 /-- **A perfect object of `D_QCoh(𝒪_X)` has its derived dual as a left dual** (Stacks 0FPV), in
 the monoidal structure `quasicoherentDerivedMonoidal` of `D_QCoh(𝒪_X)`. -/
 @[instance_reducible]
 def quasicoherentDerivedDualExactPairing (X : AlgebraicSpaces B S hS)
-    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2)
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E.obj) :
+    (E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E.obj) :
     @ExactPairing _ _ (quasicoherentDerivedMonoidal X) E (quasicoherentDerivedDual X E hE) :=
   quasicoherentDerivedExactPairing X E (quasicoherentDerivedDual X E hE)
     (smallEtaleDerivedDualExactPairing X E.obj hE)

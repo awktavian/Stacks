@@ -127,12 +127,12 @@ def isLimitContCone : IsLimit (contCone ρ D hopen) := by
       sheafToPresheaf (Scheme.ProEt.topology (base K)) (ModuleCat.{max (u + 1) r w} Λ)) ⋙
         (evaluation (base K).ProEtᵒᵖ (ModuleCat.{max (u + 1) r w} Λ)).obj V
   let y : ∀ (s : Cone F) (x : s.pt) (j : J), GeomPt K V.unop → M ⧸ (D.obj j).toSubmodule :=
-    fun s x j ↦ ((s.π.app j).hom x).down.1
+    fun s x j ↦ ((s.π.app j).hom x).down.val
   have hy : ∀ (s : Cone F) x j j'
       (f : j ⟶ j') φ, (D.obj j).toSubmodule.mapQ (D.obj j').toSubmodule LinearMap.id
         (leOfHom (D.map f)) (y s x j φ) = y s x j' φ := by
     intro s x j j' f φ
-    exact congrArg (fun a ↦ a.down.1 φ) (congrArg (fun g ↦ g.hom x) (s.w f))
+    exact congrArg (fun a ↦ a.down.val φ) (congrArg (fun g ↦ g.hom x) (s.w f))
   have key : ∀ (s : Cone F) (x : s.pt),
       ∃ g : GeomPt K V.unop → M, ∀ j φ, (D.obj j).toSubmodule.mkQ (g φ) = y s x j φ :=
     fun s x ↦ exists_glue hcomp (y s x) (hy s x)
@@ -142,7 +142,7 @@ def isLimitContCone : IsLimit (contCone ρ D hopen) := by
     refine ⟨fun g φ ↦ eq_of_mkQ_eq ρ D hsep fun j ↦ ?_, fun A a hA ↦ ?_⟩
     · rw [hG]
       have heqv : y s x j (g • φ) = ((quotientDiagram ρ).obj (D.obj j)).ρ g (y s x j φ) :=
-        ((s.π.app j).hom x).down.2.1 g φ
+        ((s.π.app j).hom x).down.property.1 g φ
       rw [heqv, ← hG s x j φ]
       rfl
     · refine continuous_of_isLocallyConstant_mkQ ρ D hbasis _ fun j ↦ ?_
@@ -151,8 +151,8 @@ def isLimitContCone : IsLimit (contCone ρ D hopen) := by
       rw [h1]
       let : TopologicalSpace (M ⧸ (D.obj j).toSubmodule) := ⊥
       have : DiscreteTopology (M ⧸ (D.obj j).toSubmodule) := ⟨rfl⟩
-      exact (IsLocallyConstant.iff_continuous _).2 (((s.π.app j).hom x).down.2.2 A a hA)
-  let lift : ∀ s : Cone F, s.pt ⟶ (contSheaf Λ ρ).val.obj V := fun s ↦ ModuleCat.ofHom
+      exact (IsLocallyConstant.iff_continuous _).2 (((s.π.app j).hom x).down.property.2 A a hA)
+  let lift : ∀ s : Cone F, s.pt ⟶ (contSheaf Λ ρ).obj.obj V := fun s ↦ ModuleCat.ofHom
     { toFun x := ⟨⟨G s x, hGmem s x⟩⟩
       map_add' x x' := by
         apply ULift.ext
@@ -188,7 +188,7 @@ def isLimitContCone : IsLimit (contCone ρ D hopen) := by
     refine eq_of_mkQ_eq ρ D hsep fun j ↦ ?_
     change _ = (D.obj j).toSubmodule.mkQ (G s x φ)
     rw [hG]
-    exact congrArg (fun a ↦ a.down.1 φ) (congrArg (fun g ↦ g.hom x) (hm j))
+    exact congrArg (fun a ↦ a.down.val φ) (congrArg (fun g ↦ g.hom x) (hm j))
 
 include hbasis hsep hcomp in
 /-- **The completed sheaf `limⱼ ε⁻¹(M/Nⱼ)` is the sheaf of continuous equivariant functions on

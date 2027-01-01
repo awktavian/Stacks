@@ -64,7 +64,7 @@ equivalence, and that equivalence is what is proved here.
   of an ideal of definition `I₀` annihilates a power of `J`, then `I₀ * J` is a finitely
   generated non-nilpotent ideal, hence escapes some prime `p`, and then so do `I₀` and `J`.
   Since `A` is `I₀`-adically complete, `I₀` lies in the Jacobson radical (Stacks 00HQ is not
-  needed: `Ideal.mem_jacobson_bot` suffices), so `p + I₀` is proper and sits inside a maximal
+  needed: `Ring.mem_jacobson_iff` suffices), so `p + I₀` is proper and sits inside a maximal
   ideal `m`. The localization of `A / p` at the image of `m` is a Noetherian local domain which
   is not a field, because an element of `I₀` outside `p` is a nonzero element of its maximal
   ideal, and **Stacks 00PH** dominates it by a discrete valuation ring `R`. The resulting
@@ -88,10 +88,10 @@ the fourth, is used for real.
   change, and its backward direction is **Stacks 0AQV**, that rig-surjectivity is étale local
   on the target. The library has both —
   `AlgebraicGeometry.FormalSpace.IsRigSurjective.of_isPullback` and
-  `AlgebraicGeometry.FormalSpace.isRigSurjective_iff_forall_pullback_snd` — but neither in
-  the chart shape used here: the first needs the chart map presented as a projection of a fibre
-  product rather than as `Spf` of `g`, and the second is stated for a jointly surjective family
-  and carries two hypotheses of its own.
+  `AlgebraicGeometry.FormalSpace.isRigSurjective_iff_forall_pullback_snd_of_isRepresentableEtale`
+  — but neither in the chart shape used here: the first needs the chart map presented as a
+  projection of a fibre product rather than as `Spf` of `g`, and the second is stated for a
+  jointly surjective family of representable étale morphisms rather than for charts.
 * `hAR0` is **Stacks 0AR0** applied to the chart maps, read through the full faithfulness of
   `Spf` (**Stacks 0AN0**): rig-surjectivity of `Spf C ⟶ Spf A` is the assertion that every adic
   morphism from the formal spectrum of a complete discrete valuation ring to `Spf A` factors
@@ -149,7 +149,7 @@ theorem leKerAtDvrPoints_of_mul_pow_eq_bot {A : Type u} [CommRing A] [Topologica
     (h : I * J ^ n = ⊥) : LeKerAtDvrPoints J := by
   intro R _ _ _ φ hadic
   obtain ⟨hne, -⟩ := hadic I hI
-  rw [Ne, Ideal.map_eq_bot_iff_le_ker, SetLike.not_le_iff_exists] at hne
+  rw [Ne, Ideal.map_eq_bot_iff_le_ker, IsConcreteLE.not_le_iff_exists] at hne
   obtain ⟨a, haI, haker⟩ := hne
   intro b hb
   have hab : a * b ^ n = 0 := by
@@ -165,14 +165,14 @@ maximal ideal containing a power of an element contains the element. -/
 @[ega "0 7.1.10" "more general"]
 private theorem idealOfDefinition_le_jacobson {A : Type u} [CommRing A] [TopologicalSpace A]
     {I₀ I : Ideal A} (hI₀ : TopologicalRing.IsIdealOfDefinition I₀) [IsAdicComplete I₀ A]
-    (hI : TopologicalRing.IsIdealOfDefinition I) : I ≤ Ideal.jacobson (⊥ : Ideal A) := by
+    (hI : TopologicalRing.IsIdealOfDefinition I) : I ≤ Ring.jacobson A := by
   obtain ⟨n, hn⟩ := hI.2 (I₀ : Set A) (hI₀.1.mem_nhds I₀.zero_mem)
   intro x hx
-  have hxn : x ^ (n + 1) ∈ Ideal.jacobson (⊥ : Ideal A) :=
-    IsAdicComplete.le_jacobson_bot I₀
+  have hxn : x ^ (n + 1) ∈ Ring.jacobson A :=
+    IsAdicComplete.le_jacobson I₀
       (hn (Ideal.pow_le_pow_right (Nat.le_succ n) (Ideal.pow_mem_pow hx (n + 1))))
-  rw [Ideal.jacobson, Submodule.mem_sInf] at hxn ⊢
-  exact fun K hK => hK.2.isPrime.mem_of_pow_mem (n + 1) (hxn K hK)
+  rw [Ring.jacobson_eq_sInf_isMaximal, Submodule.mem_sInf] at hxn ⊢
+  exact fun K hK => hK.isPrime.mem_of_pow_mem (n + 1) (hxn K hK)
 
 /-- A Noetherian local domain which is not a field is dominated by a discrete valuation ring
 inside its fraction field. This is **Stacks 00PH** for the identity extension of the fraction
@@ -240,15 +240,15 @@ private theorem exists_dvr_ker_le_of_isPrime {A : Type u} [CommRing A] [Topologi
     rw [Submodule.mem_sup] at h1
     obtain ⟨x, hx, a, ha, hxa⟩ := h1
     have hu : IsUnit x := by
-      have h2 := Ideal.mem_jacobson_bot.mp (IsAdicComplete.le_jacobson_bot I₀ ha) (-1)
+      have h2 := Ring.mem_jacobson_iff.mp (IsAdicComplete.le_jacobson I₀ ha) (-1)
       rwa [show a * (-1) + 1 = x by linear_combination -hxa] at h2
     exact hp.ne_top (Ideal.eq_top_of_isUnit_mem p hx hu)
   obtain ⟨m, hm, hmle⟩ := Ideal.exists_le_maximal _ hne
   have _ : (m.map (Ideal.Quotient.mk p)).IsPrime :=
     Ideal.map_isPrime_of_surjective Ideal.Quotient.mk_surjective
       (by simpa [Ideal.mk_ker] using le_sup_left.trans hmle)
-  have hjm : Ideal.jacobson (⊥ : Ideal A) ≤ m := sInf_le ⟨bot_le, hm⟩
-  obtain ⟨x₀, hx₀I, hx₀p⟩ := SetLike.not_le_iff_exists.mp hpI
+  have hjm : Ring.jacobson A ≤ m := Ring.jacobson_le_of_isMaximal m
+  obtain ⟨x₀, hx₀I, hx₀p⟩ := IsConcreteLE.not_le_iff_exists.mp hpI
   have hqne : m.map (Ideal.Quotient.mk p) ≠ ⊥ := by
     intro hbot
     refine hx₀p (Ideal.Quotient.eq_zero_iff_mem.mp ?_)

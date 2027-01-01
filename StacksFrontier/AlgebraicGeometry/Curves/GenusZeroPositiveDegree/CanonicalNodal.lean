@@ -53,20 +53,20 @@ integral; `𝒩^{⊗ -1}` has degree `2`, so `X` is isomorphic to a plane curve 
 theorem exists_planeCurveData_deg_two_of_subcurve_bound [IsProper f] [IsReduced X]
     [IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop)] (hdim : topologicalKrullDim X = 1)
     (hgenus : genus f = 0) (N : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N] (hsub : SubcurveBound f N)
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N] (hsub : SubcurveBound f N)
     (hN : invertibleCurveDegree k f hdim.le N = -2) :
     (∃ C : ProjectiveSpectrum.Proj.PlaneCurveData k, C.deg = 2 ∧ IrreducibleSpace C.Z ∧
       ∃ e : X ≅ C.Z, e.hom ≫ C.toSpec = f) ∧
-    letI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 N (-1)
+    letI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property N (-1)
     Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple f
-      (tensorPower X.presheaf X.ringCatSheaf.2 N (-1)) := by
+      (tensorPower X.presheaf X.ringCatSheaf.property N (-1)) := by
   have : IrreducibleSpace X :=
     irreducibleSpace_of_subcurve_bound f hdim.le N hsub (by rw [hN]; norm_num)
   have : IsIntegral X := isIntegral_of_irreducibleSpace_of_isReduced X
   refine ⟨?_, isRelativelyVeryAmple_tensorPower_neg_one_of_genus_eq_zero f hdim.le hgenus N hN⟩
-  let := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2 N (-1)
+  let := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property N (-1)
   obtain ⟨C, hC, e, he⟩ := exists_planeCurveData_deg_two_of_invertibleCurveDegree_eq_two f hdim
-    hgenus (tensorPower X.presheaf X.ringCatSheaf.2 N (-1))
+    hgenus (tensorPower X.presheaf X.ringCatSheaf.property N (-1))
     (by rw [invertibleCurveDegree_tensorPower k f hdim.le N (-1), hN]; norm_num)
   have : IsIntegral C.Z := IsIntegral.of_isIso e.hom
   exact ⟨C, hC, inferInstance, e, he⟩
@@ -101,10 +101,10 @@ theorem exists_planeCurveData_deg_two_of_forall_not_isRationalTail
       ∃ e : X ≅ C.Z, e.hom ≫ C.toSpec = X ↘ Spec (.of k)) ∧
     haveI := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
-    letI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.2
+    letI := tensorPower_isInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) (-1)
     Stacks.Tag01VMVeryAmple.IsRelativelyVeryAmple (X ↘ Spec (.of k))
-      (tensorPower X.presheaf X.ringCatSheaf.2
+      (tensorPower X.presheaf X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) (-1)) := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
@@ -170,7 +170,7 @@ theorem isGeneratedByGlobalSections_tensorPower_dualizingSheafOverField_of_foral
     haveI := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal
     SheafOfModules.IsGeneratedByGlobalSections
-      (tensorPower X.presheaf X.ringCatSheaf.2
+      (tensorPower X.presheaf X.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (X ↘ Spec (.of k))) m) := by
   have := connectedSpace_of_isIso_globalSections k (X ↘ Spec (.of k))
   let := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X hdim hnodal

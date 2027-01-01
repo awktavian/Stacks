@@ -52,7 +52,7 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (pX : X ⟶ Spec (.of k)) [IsCu
 /-- `Ω_{X/k}` of a smooth curve is invertible, being finite locally free of rank one. -/
 private theorem isInvertible_relativeDifferentials_of_isCurve {Y : Scheme.{u}}
     (qY : Y ⟶ Spec (.of k)) [IsCurve k qY] [Smooth qY] :
-    SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (Scheme.Hom.relativeDifferentials qY) := by
   have := smoothOfRelativeDimension_one_of_isCurve k qY
   have := Scheme.Hom.isFiniteLocallyFreeOfRank_one_relativeDifferentials qY
@@ -61,7 +61,7 @@ private theorem isInvertible_relativeDifferentials_of_isCurve {Y : Scheme.{u}}
 /-- **The dualizing sheaf of a smooth proper curve is invertible**: it is isomorphic to
 `Ω_{X/k}` (clause (6) of [Stacks, Tag 0BS2]), which is finite locally free of rank one. -/
 theorem isInvertible_dualizingSheafOverField_of_isCurve :
-    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField pX) := by
   have := smoothOfRelativeDimension_one_of_isCurve k pX
   have := isInvertible_relativeDifferentials_of_isCurve pX

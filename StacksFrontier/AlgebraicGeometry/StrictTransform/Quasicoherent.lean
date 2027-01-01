@@ -95,7 +95,7 @@ variable {X S S' : Scheme.{u}} (f : X ⟶ S) (b : S' ⟶ S) (E : S'.IdealSheafDa
 /-- The inverse image of the support of `E` in the base change is closed: the support of an
 ideal sheaf is closed and the projection is continuous. -/
 public theorem isClosed_exceptionalPreimage : IsClosed (exceptionalPreimage f b E) :=
-  E.support.2.preimage (pullback.snd f b).base.hom.2
+  E.support.isClosed'.preimage (pullback.snd f b).base.hom.continuous_toFun
 
 /-- The complement of the inverse image of the support of `E` is retrocompact as soon as its
 inclusion is quasi-compact, which `Stacks.StrictTransform.quasiCompact_exceptionalComplement_ι`

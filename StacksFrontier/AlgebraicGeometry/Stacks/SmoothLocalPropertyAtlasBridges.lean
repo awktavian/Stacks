@@ -222,9 +222,9 @@ spaces. -/
 private theorem isRepresentableByAlgebraicSpaces_associatedMap
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G) (h : F ⟶ G) :
-    IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS h).1.hom :=
+    IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS h).val.hom :=
   isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-    (associatedMap B S hS h).1
+    (associatedMap B S hS h).val
     (isRepresentableByAlgebraicSpace_fibredCategory B S hS F hF)
     (isRepresentableByAlgebraicSpace_fibredCategory B S hS G hG)
 
@@ -234,10 +234,10 @@ theorem isRelativelySmooth_associatedMap
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hF : IsAlgebraicSpace B S hS F) (hG : IsAlgebraicSpace B S hS G)
     (h : F ⟶ G) (hh : Space.IsSmooth B S hS h) :
-    IsRelativelySmooth B S hS (associatedMap B S hS h).1 := by
+    IsRelativelySmooth B S hS (associatedMap B S hS h).val := by
   have hrep := isRepresentableByAlgebraicSpaces_associatedMap B S hS hF hG h
   refine (isRelativelySmooth_iff_isSmooth_representingMap B S hS
-    (associatedMap B S hS h).1 hrep F G hF hG
+    (associatedMap B S hS h).val hrep F G hF hG
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)).2 ?_
   rw [representingMap_associatedMap B S hS F G h]
@@ -251,13 +251,13 @@ theorem isSurjectiveOnObjects_associatedMap
     (h : F ⟶ G) (hh : Space.IsSurjective B S hS h) :
     IsSurjectiveOnObjects B S hS (fibredCategory B S hS F).val.p
       (fibredCategory B S hS G).val.p
-      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).1) := by
+      (CatFiberedInGroupoids.homFunctor (associatedMap B S hS h).val) := by
   have hrep := isRepresentableByAlgebraicSpaces_associatedMap B S hS hF hG h
   refine (isSurjectiveOnObjects_iff_isRelativelySurjective.{u, u, u + 1, u} B S hS
-    (associatedMap B S hS h).1 hrep).2 ?_
+    (associatedMap B S hS h).val hrep).2 ?_
   refine (hasRelativeProperty_iff_prop_representingMap.{u, u} B S hS
     (Space.surjectiveMorphismProperty B S hS)
-    (associatedMap B S hS h).1 hrep F G hF hG
+    (associatedMap B S hS h).val hrep F G hF hG
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)).2 ?_
   rw [representingMap_associatedMap B S hS F G h]

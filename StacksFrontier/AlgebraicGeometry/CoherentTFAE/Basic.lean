@@ -169,7 +169,7 @@ theorem exists_affineOpenCover_isFiniteTildeOn (F : X.Modules)
     ∃ (ι : Type u) (U : ι → X.Opens),
       IsOpenCover U ∧ ∀ i, ∃ hU : IsAffineOpen (U i), IsFiniteTildeOn F (U i) hU :=
   ⟨X.affineOpens, fun V => (V : X.Opens), IsOpenCover.mk (iSup_affineOpens_eq_top X),
-    fun V => ⟨V.2, h _ V.2⟩⟩
+    fun V => ⟨V.property, h _ V.property⟩⟩
 
 /-! ### (5) ⇒ (2) -/
 

@@ -22,6 +22,13 @@ structure map is invertible.
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -37,7 +44,7 @@ variable (B : BigFppfSite.{u}) (W S : Scheme.{u}) (hW : B.Contains W) (hS : B.Co
 
 /-- The structure map of the reindexing of `𝒪_{Λ_h F}` back along the equivalence of small étale
 sites is invertible. -/
-instance isIso_reindexBackSharp_relocalizeEquivalence :
+theorem isIso_reindexBackSharp_relocalizeEquivalence :
     IsIso (Stacks.SheafOfModules.reindexBackSharp (J' := SmallEtale.topology B W hW F)
       (SmallEtale.relocalizeEquivalence B W S hW hS h F)
       (relocalizeRingSheafSE B W S hW hS h hF')) := by

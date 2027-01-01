@@ -274,7 +274,7 @@ theorem externalTensorDualTensorHomEquiv_eq_coevaluation_comp (E : X.Modules) (G
           (externalTensorProductExactPairing f g E G hE hG) ≫
         MonoidalCategory.whiskerRight q
           (externalTensorProduct f g (dualSheaf E) (dualSheaf G)) := by
-  show dualTensorHomEquiv (Limits.pullback f g) (externalTensorProduct f g E G) F
+  change dualTensorHomEquiv (Limits.pullback f g) (externalTensorProduct f g E G) F
         (isFiniteLocallyFree_externalTensorProduct f g E G hE hG) q ≫
       MonoidalCategory.whiskerLeft F (externalTensorProductDualIso f g E G hE hG).hom = _
   rw [dualTensorHomEquiv_eq_coevaluation_comp]
@@ -386,7 +386,13 @@ theorem externalTensorProductExactPairing_coevaluation (E : X.Modules) (G : Y.Mo
             (structureSheafRing (Limits.pullback f g).toRingedSpace).property
             ((Scheme.Modules.pullback (Limits.pullback.fst f g)).obj (dualSheaf E))
             ((Scheme.Modules.pullback (Limits.pullback.snd f g)).obj (dualSheaf G))).inv :=
-  rfl
+  (@exactPairingCongrRight_coevaluation _ _ (onSpaceModulesMonoidal (Limits.pullback f g)) _ _ _
+    (@ExactPairing.tensor _ _ (onSpaceModulesMonoidal (Limits.pullback f g)) _ _ _ _
+      (externalTensorProductFirstPairing f g E hE)
+      (externalTensorProductSecondPairing f g G hG)) _).trans
+    (congrArg (· ≫ _) (@ExactPairing.tensor_coevaluation_eq _ _
+      (onSpaceModulesMonoidal (Limits.pullback f g)) _ _ _ _
+      (externalTensorProductFirstPairing f g E hE) (externalTensorProductSecondPairing f g G hG)))
 
 /-- **The evaluation of `ℰ^∨ ⊠ 𝒢^∨` as a left dual of `ℰ ⊠ 𝒢`, computed factorwise.** It is
 the symmetry of the tensor product sheaf followed by the nested pairing
@@ -471,7 +477,7 @@ theorem whiskerLeft_comp_tensorSheafBraiding_hom (W : AlgebraicGeometry.RingedSp
         (leftUnitor_inv_apply W B U (r • b)) (whiskerRight_tmul W t B U _ (r • b))
     refine hl.trans (Eq.trans ?_ hr.symm)
     have hone : (unitSection W U r) = r • (unitSection W U 1) := by
-      show r = r • (1 : W.presheaf.obj U)
+      change r = r • (1 : W.presheaf.obj U)
       rw [smul_eq_mul, mul_one]
     rw [hone, map_smul, ← tensorObjTmul_smul_right]
   exact tensor_hom_ext W fun U c d => key U c d
@@ -528,7 +534,10 @@ theorem externalTensorDualTensorHomEquiv_externalTensorProductMap
             ((Scheme.Modules.pullback (Limits.pullback.snd f g)).obj (dualSheaf G))).inv := by
   rw [externalTensorDualTensorHomEquiv_eq_coevaluation_comp,
     externalTensorProductMap_eq_tensorHom]
-  exact @coevaluation_congrRight_tensor_comp_whiskerRight_tensorHom _ _
+  -- The lemma is stated at the monoidal products `pr₁^*ℰ ⊗ pr₂^*𝒢`, the goal at `ℰ ⊠ 𝒢`; the two
+  -- `rfl`s match these spellings (equal by `monoidal_tensorObj`), which unifying them directly
+  -- against the goal does not do in reasonable time.
+  refine Eq.trans ?_ ((@coevaluation_congrRight_tensor_comp_whiskerRight_tensorHom _ _
     (onSpaceModulesMonoidal (Limits.pullback f g)) _ _ _ _ _ _ _
     (externalTensorProductFirstPairing f g E hE)
     (externalTensorProductSecondPairing f g G hG)
@@ -538,7 +547,7 @@ theorem externalTensorDualTensorHomEquiv_externalTensorProductMap
       ((Scheme.Modules.pullback (Limits.pullback.fst f g)).obj (dualSheaf E))
       ((Scheme.Modules.pullback (Limits.pullback.snd f g)).obj (dualSheaf G)))
     ((Scheme.Modules.pullback (Limits.pullback.fst f g)).map a)
-    ((Scheme.Modules.pullback (Limits.pullback.snd f g)).map b)
+    ((Scheme.Modules.pullback (Limits.pullback.snd f g)).map b)).trans ?_) <;> rfl
 
 /-- **The value of the duality bijection at a pure map `a ⊠ b`, as a product of the two factor
 sections.**  The nested section of

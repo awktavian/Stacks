@@ -20,11 +20,13 @@ image of `F_{Y'}` in the glued module of Stacks 08KV.
 * [Stacks Project, Tag 08KV](https://stacks.math.columbia.edu/tag/08KV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -82,11 +84,11 @@ finite presentation: `X_T ⟶ T` is a base change of it (Stacks 03XR), so on eve
 affine étale charts the map of rings of functions is of finite presentation. -/
 theorem finitePresentation_chartDiagramRestrict_projection
     (hlfp : IsLocallyOfFinitePresentation B S hS D.f.hom) (T : SchemesOver D.Y)
-    (dT : ChartDiagram B S hS (D.space T).1 ((schemeSpaceFunctor B S hS).obj T.left).1
+    (dT : ChartDiagram B S hS (D.space T).obj ((schemeSpaceFunctor B S hS).obj T.left).obj
       (D.projection T).hom)
-    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T).1 ⋙ BigFppfOver.toScheme B S hS).obj
+    (hU : IsAffine ((SmallEtale.toOver B S hS (D.space T).obj ⋙ BigFppfOver.toScheme B S hS).obj
       dT.U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj T.left).1 ⋙
+    (hV : IsAffine ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj ⋙
       BigFppfOver.toScheme B S hS).obj dT.V)) :
     (chartDiagramRestrict B S hS (D.projection T) dT).FinitePresentation := by
   have hP : IsLocallyOfFinitePresentation B S hS (D.projection T).hom := by
@@ -98,9 +100,9 @@ theorem finitePresentation_chartDiagramRestrict_projection
         ((schemesOverToOver D.Y).obj T).hom) hlfp
   have hl := locallyOfFinitePresentation_chartDiagram B S hS hP dT
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS (D.space T).1).obj dT.U)) := hU
+    ((SmallEtale.toOver B S hS (D.space T).obj).obj dT.U)) := hU
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj T.left).1).obj dT.V)) := hV
+    ((SmallEtale.toOver B S hS ((schemeSpaceFunctor B S hS).obj T.left).obj).obj dT.V)) := hV
   rw [chartDiagramRestrict_eq_appTop]
   exact HasRingHomProperty.appTop (P := @LocallyOfFinitePresentation) _ hl
 
@@ -166,8 +168,9 @@ include hpo hi hf in
 theorem quotientsPushoutMap_surjective :
     Function.Surjective (D.quotientsPushoutMap i f g h hpo) := by
   rintro ⟨⟨KY, KZ⟩, hKK⟩
-  obtain ⟨K, hK, h₁, h₂, -⟩ := D.exists_quotientPullback_eq i f g h hpo hi hf KY.1 KZ.1 KY.2
-    KZ.2 (congrArg Subtype.val hKK)
+  obtain ⟨K, hK, h₁, h₂, -⟩ := D.exists_quotientPullback_eq i f g h hpo hi hf KY.val KZ.val
+    KY.property
+    KZ.property (congrArg Subtype.val hKK)
   exact ⟨⟨K, hK⟩, Subtype.ext (Prod.ext (Subtype.ext h₁) (Subtype.ext h₂))⟩
 
 end Surjective

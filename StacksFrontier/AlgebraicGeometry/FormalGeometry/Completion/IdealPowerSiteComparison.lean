@@ -96,7 +96,7 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData) (ℱ : X.Modules)
 /-- Over an affine open `U`, the `n`-th power of the ideal of sections of `ℐ` is `𝓘(U)ⁿ`. -/
 private theorem sectionIdeal_pow_affine (U : X.affineOpens) (n : ℕ) :
     Stacks.Sites.sectionIdeal (O := (Stacks.SheafOfModules.opensRingedSite X.sheaf).O)
-      (idealSheafSiteSubmodule I) (op U.1) ^ n = I.ideal U ^ n :=
+      (idealSheafSiteSubmodule I) (op U.val) ^ n = I.ideal U ^ n :=
   congrArg (· ^ n) (idealSheafSiteSubmodule_obj_affine I U)
 
 /-- **`𝓘ⁿℱ` computed on the site is contained in `𝓘ⁿℱ` computed on the scheme.** The site-level
@@ -135,7 +135,7 @@ theorem idealPowSmul_le_idealPowerMultiple (n : ℕ) :
       (Stacks.Sites.sectionIdeal (O := (Stacks.SheafOfModules.opensRingedSite X.sheaf).O)
         (idealSheafSiteSubmodule I) W) ≤
       Stacks.Sites.sectionIdeal (O := (Stacks.SheafOfModules.opensRingedSite X.sheaf).O)
-        (idealSheafSiteSubmodule I) (op U.1) :=
+        (idealSheafSiteSubmodule I) (op U.val) :=
     Ideal.map_le_iff_le_comap.mpr fun z hz =>
       (idealSheafSiteSubmodule I).toSubmodule.map (homOfLE hU).op hz
   have hpow := pow_le_pow_left' hi n

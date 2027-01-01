@@ -488,7 +488,7 @@ private lemma diagonalTensorEndomorphism_conj_apply_tmul
     (v : Module.End Λ[G] (Representation.asModuleNC σ))
     (m : M) (p : P) :
     ((Representation.tprodAlgebraCommModuleEquiv ρ σ).toLinearMap.comp
-    ((diagonalTensorEndomorphism ρ σ u v).1.comp
+    ((diagonalTensorEndomorphism ρ σ u v).val.comp
       (Representation.tprodAlgebraCommModuleEquiv ρ σ).symm.toLinearMap))
         (m ⊗ₜ[A] p) =
       (show M from v (show Representation.asModuleNC σ from m)) ⊗ₜ[A]
@@ -498,8 +498,8 @@ private lemma diagonalTensorEndomorphism_conj_apply_tmul
     apply e.injective
     rw [Representation.tprodAlgebraCommModuleEquiv_apply_tmul]
     exact e.apply_symm_apply (m ⊗ₜ[A] p)
-  change e ((diagonalTensorEndomorphism ρ σ u v).1 (e.symm (m ⊗ₜ[A] p))) = _
-  rw [hs, (diagonalTensorEndomorphism ρ σ u v).2 p m]
+  change e ((diagonalTensorEndomorphism ρ σ u v).val (e.symm (m ⊗ₜ[A] p))) = _
+  rw [hs, (diagonalTensorEndomorphism ρ σ u v).property p m]
   exact Representation.tprodAlgebraCommModuleEquiv_apply_tmul ρ σ (u p) (v m)
 
 /-- Evaluation of the additive commutator quotient of a commutative ring in the ring
@@ -531,7 +531,7 @@ def diagonalTensorGroupTrace
   letI := diagonalAction_module_finite ρ σ
   letI := diagonalAction_module_projective ρ σ
   exact groupTrace Λ G (asModuleNC (tprodAlgebra ρ σ))
-    (diagonalTensorEndomorphism ρ σ u v).1
+    (diagonalTensorEndomorphism ρ σ u v).val
 
 /-- The group trace is multiplicative for the diagonal tensor product action. -/
 @[stacks 03UA,
@@ -606,7 +606,7 @@ lemma groupTrace_diagonalTensorEndomorphism
     change e.symm (pT (iT (e z))) = z
     rw [show pT (iT (e z)) = e z from LinearMap.congr_fun hpT (e z), e.symm_apply_apply]
   let f : Module.End Λ[G] (Representation.asModuleNC (Representation.tprodAlgebra ρ σ)) :=
-    (diagonalTensorEndomorphism ρ σ u v).1
+    (diagonalTensorEndomorphism ρ σ u v).val
   let uP : Module.End A[G] P := u
   let fT : Module.End Λ[G]
       (Representation.asModuleNC (Representation.tprodAlgebraReversed ρ σ)) :=
@@ -627,7 +627,7 @@ lemma groupTrace_diagonalTensorEndomorphism
     rw [diagonalTensorFreeProjection_standardBasis]
     change (diagonalTensorFreeInclusion A Λ G P M ρ σ iP iM hρ
       ((Representation.tprodAlgebraCommModuleEquiv ρ σ).toLinearMap.comp
-        ((diagonalTensorEndomorphism ρ σ u v).1.comp
+        ((diagonalTensorEndomorphism ρ σ u v).val.comp
           (Representation.tprodAlgebraCommModuleEquiv ρ σ).symm.toLinearMap)
         ((show Representation.asModuleNC
             (Representation.tprodAlgebraReversed ρ σ) from

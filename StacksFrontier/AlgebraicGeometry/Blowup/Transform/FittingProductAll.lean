@@ -117,9 +117,9 @@ forming a finite module over the ring of functions. -/
 theorem exists_forall_fittingIdeal_ideal_eq_top [F.IsFiniteType] [F.IsQuasicoherent]
     (U : X.affineOpens) :
     ∃ N : ℕ, ∀ k : ℕ, N ≤ k → (fittingIdeal F (k : ℤ)).ideal U = ⊤ := by
-  have hfin : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-    moduleFinite_sections_on_affine F U.1 U.2
-  obtain ⟨N, hN⟩ := exists_forall_fittingIdeal_eq_top (R := Γ(X, U.1)) (M := Γ(F, U.1))
+  have hfin : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+    moduleFinite_sections_on_affine F U.val U.property
+  obtain ⟨N, hN⟩ := exists_forall_fittingIdeal_eq_top (R := Γ(X, U.val)) (M := Γ(F, U.val))
   refine ⟨N, fun k hk => ?_⟩
   rw [fittingIdeal_ideal F (k : ℤ) U]
   exact hN k hk
@@ -181,7 +181,7 @@ theorem iInf_fittingIdealProdDiff_ideal (e : Finset ℕ) (U : X.affineOpens) {N 
 the same truncation computes it on both opens, and that truncation is a quasi-coherent ideal
 sheaf. -/
 theorem map_iInf_fittingIdealProdDiff_ideal [F.IsFiniteType] [F.IsQuasicoherent]
-    (e : Finset ℕ) (U : X.affineOpens) (s : Γ(X, U.1)) :
+    (e : Finset ℕ) (U : X.affineOpens) (s : Γ(X, U.val)) :
     (⨅ M : ℕ, (fittingIdealProdDiff F e M).ideal U).map
         (X.presheaf.map (homOfLE (X.basicOpen_le s)).op).hom =
       ⨅ M : ℕ, (fittingIdealProdDiff F e M).ideal (X.affineBasicOpen s) := by

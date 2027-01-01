@@ -113,17 +113,17 @@ structural morphism, read as a morphism of algebraic spaces over `S`. -/
 abbrev IsIntegralHom (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∃ _hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom.hom,
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.val.obj)
       (_hy : y ⋙ 𝒴.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p 𝒴.val.val.p y
           (CatFiberedInGroupoids.homFunctor f.hom))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsIntegralHom B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 add_to_stacks 0CHU "part (2): finite morphisms"
   AlgebraicGeometry.Stack.AlgebraicStacks.IsFinite

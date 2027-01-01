@@ -103,8 +103,8 @@ noncomputable def FieldValuedPoint.derelocalize
   carrier := q.carrier
   field := q.field
   contained := q.contained
-  toBase := (q.value.1.1).hom
-  value := q.value.1.2
+  toBase := (q.value.val.1).hom
+  value := q.value.val.2
 
 /-- The factorization and section carried by the restriction of the reading of `p` along a morphism
 `f` of field spectra over `S` are the restriction of `p.value` along any `g` with the same
@@ -116,7 +116,7 @@ private theorem relocalize_map_value_val (p : FieldValuedPoint B W hW F)
     (g : (Over.mk ψ : BigFppfOver B W hW) ⟶ Over.mk (⟨p.toBase⟩ : B.obj p.contained ⟶ B.obj hW))
     (hg : f.left = g.left) :
     (((OverShriek.relocalizePresheafFunctor h).obj F).map f.op
-        (FieldValuedPoint.relocalize B W S hW hS h F p).value).1 = ⟨ψ, F.map g.op p.value⟩ :=
+        (FieldValuedPoint.relocalize B W S hW hS h F p).value).val = ⟨ψ, F.map g.op p.value⟩ :=
   OverShriek.sigmaMk_eq F p.value _ g hg
 
 /-- Being a field-valued extension is preserved by reading a point over the larger base. -/
@@ -146,7 +146,7 @@ theorem FieldValuedPoint.dominates_derelocalize
     FieldValuedPoint.Dominates B W hW F
       (FieldValuedPoint.derelocalize B W S hW hS h F q) p := by
   obtain ⟨f', hf'⟩ := hd
-  have hfst : f'.left ≫ (⟨p.toBase⟩ : B.obj p.contained ⟶ B.obj hW) = q.value.1.1 :=
+  have hfst : f'.left ≫ (⟨p.toBase⟩ : B.obj p.contained ⟶ B.obj hW) = q.value.val.1 :=
     congrArg Sigma.fst
       ((relocalize_map_value_val B W S hW hS h F p f' (Over.homMk f'.left rfl) rfl).symm.trans
         (congrArg Subtype.val hf'))
@@ -169,12 +169,12 @@ theorem FieldValuedPoint.dominates_relocalize_derelocalize
     FieldValuedPoint.Dominates B S hS ((OverShriek.relocalizePresheafFunctor h).obj F)
       (FieldValuedPoint.relocalize B W S hW hS h F
         (FieldValuedPoint.derelocalize B W S hW hS h F q)) q := by
-  have hb : (q.value.1.1).hom ≫ h.hom = q.toBase := congrArg (fun k => k.hom) q.value.2
+  have hb : (q.value.val.1).hom ≫ h.hom = q.toBase := congrArg (fun k => k.hom) q.value.property
   refine ⟨Over.homMk (𝟙 (B.obj q.contained)) (by
     ext
-    have hbase : 𝟙 _ ≫ q.toBase = (q.value.1.1).hom ≫ h.hom := by
+    have hbase : 𝟙 _ ≫ q.toBase = (q.value.val.1).hom ≫ h.hom := by
       rw [hb, Category.id_comp]
-    exact hbase), Subtype.ext (OverShriek.sigmaMk_eq_self F q.value.1.2 _ rfl)⟩
+    exact hbase), Subtype.ext (OverShriek.sigmaMk_eq_self F q.value.val.2 _ rfl)⟩
 
 /-! ### Points of a lower-shriek extension -/
 
@@ -427,7 +427,7 @@ theorem isClosedMorphism_of_relocalizeMap {X Y : (BigFppfOver B W hW)ᵒᵖ ⥤ 
       pointsMap B S hS _ ((OverShriek.relocalizePresheafFunctor h).map k) ''
         (pointsRelocalize B W S hW hS h X '' C) := by
     rw [← Set.image_comp, ← Set.image_comp]
-    exact Set.image_congr' (fun x => pointsRelocalize_naturality B W S hW hS h k x)
+    exact Set.image_congr' rfl (fun x => pointsRelocalize_naturality B W S hW hS h k x)
   rw [← Set.preimage_image_eq (pointsMap B W hW X k '' C)
     (pointsRelocalize_injective B W S hW hS h Y), himg]
   exact IsClosed.preimage (continuous_pointsRelocalize B W S hW hS h Y)

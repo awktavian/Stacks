@@ -96,7 +96,6 @@ namespace Stacks.SymAlgebraProjImmersion
 universe u
 
 attribute [local instance] MvPolynomial.gradedAlgebra
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable (R : Type u) [CommRing R] (B : Type u) [CommRing B] [Algebra R B]
 
@@ -243,7 +242,7 @@ public theorem isClosedImmersion_projLineHom : IsClosedImmersion (projLineHom R 
 polynomial ring in one variable is the polynomial ring on no variables. -/
 public def awayEquiv :
     HomogeneousLocalization.Away (polyGrading B 0) (MvPolynomial.X (0 : Fin 1)) ≃+* B :=
-  letI : IsEmpty {j : Fin (0 + 1) // j ≠ 0} := ⟨fun j => j.2 (Fin.fin_one_eq_zero j.1)⟩
+  letI : IsEmpty {j : Fin (0 + 1) // j ≠ 0} := ⟨fun j => j.property (Fin.fin_one_eq_zero j.val)⟩
   (chartEquiv B 0 0).symm.trans (MvPolynomial.isEmptyRingEquiv B {j : Fin (0 + 1) // j ≠ 0})
 
 /-- **The standard open of `t` is all of `Proj B[t]`.** Every homogeneous element of positive

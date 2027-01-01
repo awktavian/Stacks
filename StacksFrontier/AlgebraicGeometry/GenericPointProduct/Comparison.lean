@@ -40,16 +40,16 @@ variable (X : Scheme.{u})
 `U`, of the local scheme at `η`. Together with the germ map at `η` it factors the pullback of
 sections along `Spec 𝒪_{X, η} ⟶ X`. -/
 noncomputable def stalkToSections (η : genericPoints X) (U : X.Opens) :
-    X.presheaf.stalk η.1 ⟶ (stalkPresheaf X η).obj (op U) :=
-  (Scheme.ΓSpecIso (X.presheaf.stalk η.1)).inv ≫
-    (Spec (X.presheaf.stalk η.1)).presheaf.map
-      (homOfLE (le_top : (X.fromSpecStalk η.1) ⁻¹ᵁ U ≤ ⊤)).op
+    X.presheaf.stalk η.val ⟶ (stalkPresheaf X η).obj (op U) :=
+  (Scheme.ΓSpecIso (X.presheaf.stalk η.val)).inv ≫
+    (Spec (X.presheaf.stalk η.val)).presheaf.map
+      (homOfLE (le_top : (X.fromSpecStalk η.val) ⁻¹ᵁ U ≤ ⊤)).op
 
 /-- The pullback of sections along `Spec 𝒪_{X, η} ⟶ X` is the germ map at `η` followed by
 `Stacks.AlgebraicGeometry.GenericPointProduct.stalkToSections`. -/
 theorem fromSpecStalk_c_app_eq (η : genericPoints X) {U : X.Opens} (hη : (η : X) ∈ U) :
-    (X.fromSpecStalk η.1).c.app (op U) =
-      X.presheaf.germ U η.1 hη ≫ stalkToSections X η U :=
+    (X.fromSpecStalk η.val).c.app (op U) =
+      X.presheaf.germ U η.val hη ≫ stalkToSections X η U :=
   Scheme.fromSpecStalk_app hη
 
 /-- Over an open set containing the generic point `η`, the canonical map from the local ring at
@@ -57,19 +57,19 @@ theorem fromSpecStalk_c_app_eq (η : genericPoints X) {U : X.Opens} (hη : (η :
 whole of `Spec 𝒪_{X, η}`. -/
 theorem isIso_stalkToSections (η : genericPoints X) {U : X.Opens} (hη : (η : X) ∈ U) :
     IsIso (stalkToSections X η U) := by
-  have h : (X.fromSpecStalk η.1) ⁻¹ᵁ U = ⊤ := fromSpecStalk_preimage_eq_top η.2 hη
-  have he : (homOfLE (le_top : (X.fromSpecStalk η.1) ⁻¹ᵁ U ≤ ⊤)) = eqToHom h :=
+  have h : (X.fromSpecStalk η.val) ⁻¹ᵁ U = ⊤ := fromSpecStalk_preimage_eq_top η.property hη
+  have he : (homOfLE (le_top : (X.fromSpecStalk η.val) ⁻¹ᵁ U ≤ ⊤)) = eqToHom h :=
     Subsingleton.elim _ _
   rw [stalkToSections, he]
-  have : IsIso ((eqToHom h : (X.fromSpecStalk η.1) ⁻¹ᵁ U ⟶ ⊤)).op := inferInstance
+  have : IsIso ((eqToHom h : (X.fromSpecStalk η.val) ⁻¹ᵁ U ⟶ ⊤)).op := inferInstance
   infer_instance
 
 /-- The generic-point product has no sections over an open set missing the generic point. -/
 theorem subsingleton_stalkPresheaf_obj {η : genericPoints X} {U : X.Opens} (hη : (η : X) ∉ U) :
     Subsingleton ((stalkPresheaf X η).obj (op U)) := by
-  have h : (X.fromSpecStalk η.1) ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.2 hη
-  show Subsingleton
-    ((Spec (X.presheaf.stalk η.1)).presheaf.obj (op ((X.fromSpecStalk η.1) ⁻¹ᵁ U)))
+  have h : (X.fromSpecStalk η.val) ⁻¹ᵁ U = ⊥ := fromSpecStalk_preimage_eq_bot η.property hη
+  change Subsingleton
+    ((Spec (X.presheaf.stalk η.val)).presheaf.obj (op ((X.fromSpecStalk η.val) ⁻¹ᵁ U)))
   rw [h]
   infer_instance
 
@@ -82,20 +82,20 @@ noncomputable abbrev nzdSubmonoidPresheaf : X.presheaf.SubmonoidPresheaf :=
 product. At a generic point inside the open set this is because a nonzerodivisor of the local ring
 there is a unit; at a generic point outside it, the factor is the zero ring. -/
 theorem isUnit_toPiStalkPresheaf_app (U : (Opens X)ᵒᵖ) (y : (nzdSubmonoidPresheaf X).obj U) :
-    IsUnit ((toPiStalkPresheaf X).app U y.1) := by
+    IsUnit ((toPiStalkPresheaf X).app U y.val) := by
   rw [Pi.isUnit_iff]
   intro η
   by_cases hη : (η : X) ∈ U.unop
-  · have hy : X.presheaf.germ U.unop η.1 hη y.1 ∈ (X.presheaf.stalk η.1)⁰ := by
-      have h2 := y.2
+  · have hy : X.presheaf.germ U.unop η.val hη y.val ∈ (X.presheaf.stalk η.val)⁰ := by
+      have h2 := y.property
       simp only [TopCat.Presheaf.submonoidPresheafOfStalk_obj, Submonoid.mem_iInf,
         Submonoid.mem_comap] at h2
-      exact h2 ⟨η.1, hη⟩
-    have : (toPiStalkPresheaf X).app U y.1 η =
-        stalkToSections X η U.unop (X.presheaf.germ U.unop η.1 hη y.1) :=
-      ConcreteCategory.congr_hom (fromSpecStalk_c_app_eq X η hη) y.1
+      exact h2 ⟨η.val, hη⟩
+    have : (toPiStalkPresheaf X).app U y.val η =
+        stalkToSections X η U.unop (X.presheaf.germ U.unop η.val hη y.val) :=
+      ConcreteCategory.congr_hom (fromSpecStalk_c_app_eq X η hη) y.val
     rw [this]
-    exact (isUnit_of_mem_nonZeroDivisors_stalk η.2 hy).map (stalkToSections X η U.unop).hom
+    exact (isUnit_of_mem_nonZeroDivisors_stalk η.property hy).map (stalkToSections X η U.unop).hom
   · have := subsingleton_stalkPresheaf_obj X (η := η) (U := U.unop) hη
     exact isUnit_of_subsingleton _
 
@@ -175,7 +175,7 @@ theorem totalQuotientToPiStalk_app (U : (Opens X)ᵒᵖ) :
 /-- Over an open set containing the generic point `η`, the canonical map from the local ring at
 `η` to the sections of its local scheme, as an isomorphism. -/
 noncomputable def stalkSectionsIso (η : genericPoints X) {U : X.Opens} (hη : (η : X) ∈ U) :
-    X.presheaf.stalk η.1 ≅ (stalkPresheaf X η).obj (op U) :=
+    X.presheaf.stalk η.val ≅ (stalkPresheaf X η).obj (op U) :=
   letI := isIso_stalkToSections X η hη
   asIso (stalkToSections X η U)
 
@@ -187,15 +187,15 @@ theorem stalkSectionsIso_hom (η : genericPoints X) {U : X.Opens} (hη : (η : X
 where the remaining factors have no sections. -/
 noncomputable def piStalkRestrict (U : X.Opens) :
     (piStalkPresheaf X).obj (op U) ⟶
-      CommRingCat.of (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) :=
+      CommRingCat.of (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) :=
   CommRingCat.ofHom (RingHom.pi fun η ↦
-    ((stalkSectionsIso X η.1 η.2).inv).hom.comp (Pi.evalRingHom _ η.1))
+    ((stalkSectionsIso X η.val η.property).inv).hom.comp (Pi.evalRingHom _ η.val))
 
 /-- The component of `piStalkRestrict` at a generic point `η` in the open set is the inverse of
 `stalkSectionsIso` applied to the factor at `η`. -/
 theorem piStalkRestrict_apply (U : X.Opens) (s : (piStalkPresheaf X).obj (op U))
-    (η : {η : genericPoints X // η.1 ∈ U}) :
-    piStalkRestrict X U s η = (stalkSectionsIso X η.1 η.2).inv (s η.1) := rfl
+    (η : {η : genericPoints X // η.val ∈ U}) :
+    piStalkRestrict X U s η = (stalkSectionsIso X η.val η.property).inv (s η.val) := rfl
 
 /-- Restricting the generic-point product to the generic points inside an open set loses nothing:
 the factors at the generic points outside it have no sections. -/
@@ -212,7 +212,7 @@ theorem bijective_piStalkRestrict (U : X.Opens) :
       rwa [Iso.inv_hom_id_apply, Iso.inv_hom_id_apply] at this
     · have := subsingleton_stalkPresheaf_obj X (η := η) (U := U) hη
       exact Subsingleton.elim _ _
-  · rw [piStalkRestrict_apply, dite_eq_left η.2]
+  · rw [piStalkRestrict_apply, dite_eq_left η.property]
     exact Iso.hom_inv_id_apply _ _
 
 variable {X}
@@ -228,8 +228,8 @@ theorem isIso_totalQuotientToPiStalkApp
     IsIso (totalQuotientToPiStalkApp X (op U)) := by
   let : Algebra Γ(X, U) (X.presheaf.totalQuotientPresheaf.obj (op U)) :=
     (X.presheaf.toTotalQuotientPresheaf.app (op U)).hom.toAlgebra
-  let : ∀ η : {η : genericPoints X // η.1 ∈ U}, Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-    fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+  let : ∀ η : {η : genericPoints X // η.val ∈ U}, Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+    fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
   have key : totalQuotientToPiStalkApp X (op U) ≫ piStalkRestrict X U =
       CommRingCat.ofHom
         (totalQuotientObjAlgEquivPiStalk hass hU hfin).toRingEquiv.toRingHom := by
@@ -237,8 +237,8 @@ theorem isIso_totalQuotientToPiStalkApp
     rw [ConcreteCategory.comp_apply, totalQuotientToPiStalkApp_apply_app]
     funext η
     rw [piStalkRestrict_apply, toPiStalkPresheaf_app_apply,
-      ConcreteCategory.congr_hom (fromSpecStalk_c_app_eq X η.1 η.2) r,
-      ConcreteCategory.comp_apply, ← stalkSectionsIso_hom X η.1 η.2, Iso.hom_inv_id_apply]
+      ConcreteCategory.congr_hom (fromSpecStalk_c_app_eq X η.val η.property) r,
+      ConcreteCategory.comp_apply, ← stalkSectionsIso_hom X η.val η.property, Iso.hom_inv_id_apply]
     exact (totalQuotientObjAlgEquivPiStalk_apply_algebraMap hass hU hfin r η).symm
   have hc : ∀ t, piStalkRestrict X U (totalQuotientToPiStalkApp X (op U) t) =
       totalQuotientObjAlgEquivPiStalk hass hU hfin t :=
@@ -267,6 +267,6 @@ theorem isIso_sheafifyLift_totalQuotientToPiStalk_app
       (piStalkSheaf X).property).app (op U)) :=
   isIso_sheafifyLift_app_of_isIso_basis (G := piStalkSheaf X) (isBasis_range_affineOpens X)
     (totalQuotientToPiStalk X)
-    (fun V ↦ isIso_totalQuotientToPiStalkApp hass V.2 (hfin V.1 V.2.isCompact)) U
+    (fun V ↦ isIso_totalQuotientToPiStalkApp hass V.property (hfin V.val V.property.isCompact)) U
 
 end Stacks.AlgebraicGeometry.GenericPointProduct

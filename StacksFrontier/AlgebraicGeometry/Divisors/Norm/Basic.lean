@@ -19,6 +19,7 @@ public import StacksFrontier.AlgebraicGeometry.Divisors.Meromorphic.AffineSectio
 import StacksFrontier.AlgebraicGeometry.ComponentDegrees.Rank
 import StacksFrontier.AlgebraicGeometry.Recovery27.PullbackLocallyFree
 import StacksFrontier.AlgebraicGeometry.FiniteLocallyFree.RankSections
+public import Mathlib.CategoryTheory.ExtremalEpi
 
 /-!
 # The norm of a finite locally free morphism
@@ -243,7 +244,7 @@ private lemma exists_overPullbackFunctor {X Y : TopCat.{u}} (f : X ⟶ Y)
       SheafOfModules.pushforwardCongr₂ _ e (by
         ext : 2
         funext V
-        show ψ.app V ≫ R.obj.map prod.snd.op ≫
+        change ψ.app V ≫ R.obj.map prod.snd.op ≫
             R.obj.map (prodComparison F U V.unop).op =
               S.obj.map prod.snd.op ≫ ψ.app _
         rw [← R.obj.map_comp, ← op_comp, prodComparison_snd]
@@ -321,10 +322,10 @@ private lemma pullback_isFiniteLocallyFree
 private lemma finiteProjective_sections_affineOpen
     {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
     (hF : SheafOfModules.IsFiniteLocallyFree.{u, u, u} F) (U : X.affineOpens) :
-    Module.Finite Γ(X, U.1) Γ(F, U.1) ∧
-      Module.Projective Γ(X, U.1) Γ(F, U.1) := by
-  let f := U.2.fromSpec
-  let : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
+    Module.Finite Γ(X, U.val) Γ(F, U.val) ∧
+      Module.Projective Γ(X, U.val) Γ(F, U.val) := by
+  let f := U.property.fromSpec
+  let : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
   let G := F.restrict f
   let e := (Scheme.Modules.restrictFunctorIsoPullback f).app F
   have hPull : SheafOfModules.IsFiniteLocallyFree.{u, u, u}
@@ -334,24 +335,24 @@ private lemma finiteProjective_sections_affineOpen
   have hG : Scheme.Modules.IsFiniteLocallyFree G :=
     isFiniteLocallyFree_pointwise G hGsheaf
   let : G.IsQuasicoherent := inferInstance
-  let : Module.Finite Γ(X, U.1) (AlgebraicGeometry.moduleSpecΓFunctor.obj G) :=
+  let : Module.Finite Γ(X, U.val) (AlgebraicGeometry.moduleSpecΓFunctor.obj G) :=
     (moduleSpecΓ_finite_and_projective_of_isFiniteLocallyFree G hG).1
-  let : Module.Projective Γ(X, U.1) (AlgebraicGeometry.moduleSpecΓFunctor.obj G) :=
+  let : Module.Projective Γ(X, U.val) (AlgebraicGeometry.moduleSpecΓFunctor.obj G) :=
     (moduleSpecΓ_finite_and_projective_of_isFiniteLocallyFree G hG).2
-  let : Module.Finite Γ(X, U.1) Γ(G, ⊤) :=
-    (inferInstance : Module.Finite Γ(X, U.1) (AlgebraicGeometry.moduleSpecΓFunctor.obj G))
-  let : Module.Projective Γ(X, U.1) Γ(G, ⊤) :=
-    (inferInstance : Module.Projective Γ(X, U.1) (AlgebraicGeometry.moduleSpecΓFunctor.obj G))
-  let eSect := affineSectionsLinearEquiv F U.2
+  let : Module.Finite Γ(X, U.val) Γ(G, ⊤) :=
+    (inferInstance : Module.Finite Γ(X, U.val) (AlgebraicGeometry.moduleSpecΓFunctor.obj G))
+  let : Module.Projective Γ(X, U.val) Γ(G, ⊤) :=
+    (inferInstance : Module.Projective Γ(X, U.val) (AlgebraicGeometry.moduleSpecΓFunctor.obj G))
+  let eSect := affineSectionsLinearEquiv F U.property
   exact ⟨Module.Finite.equiv eSect,
     Module.Projective.of_equiv eSect⟩
 
 private lemma rankAtStalk_sections_affineOpen
     {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent] (d : ℕ)
     [hF : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} F d] (U : X.affineOpens) :
-    ∀ p : PrimeSpectrum Γ(X, U.1), Module.rankAtStalk Γ(F, U.1) p = d := by
-  let f := U.2.fromSpec
-  let : IsOpenImmersion f := U.2.isOpenImmersion_fromSpec
+    ∀ p : PrimeSpectrum Γ(X, U.val), Module.rankAtStalk Γ(F, U.val) p = d := by
+  let f := U.property.fromSpec
+  let : IsOpenImmersion f := U.property.isOpenImmersion_fromSpec
   let G := F.restrict f
   let : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback f).obj F) d :=
@@ -361,7 +362,8 @@ private lemma rankAtStalk_sections_affineOpen
     isFiniteLocallyFreeOfRank_of_iso
       ((Scheme.Modules.restrictFunctorIsoPullback f).app F).symm d
   intro p
-  exact (congrFun (Module.rankAtStalk_eq_of_equiv (affineSectionsLinearEquiv F U.2)) p).symm.trans
+  exact (congrFun (Module.rankAtStalk_eq_of_equiv (affineSectionsLinearEquiv F U.property))
+      p).symm.trans
     (moduleSpecΓ_rankAtStalk G d inferInstance p)
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
@@ -380,11 +382,11 @@ is `Algebra.projectiveNorm`, the determinant of multiplication. -/
 private lemma exists_determinantNorm
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Morphisms.IsFiniteLocallyFree f] :
     ∃ N : DeterminantNorm f, ∀ (U : Y.affineOpens),
-      letI := (f.app U.1).hom.toAlgebra
-      ∀ (_ : Module.Finite Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-        (_ : Module.Projective Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-        (s : Γ(X, f ⁻¹ᵁ U.1)),
-        N.app U.1 s = Algebra.projectiveNorm Γ(Y, U.1) s := by
+      letI := (f.app U.val).hom.toAlgebra
+      ∀ (_ : Module.Finite Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+        (_ : Module.Projective Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+        (s : Γ(X, f ⁻¹ᵁ U.val)),
+        N.app U.val s = Algebra.projectiveNorm Γ(Y, U.val) s := by
   refine ⟨{
     app := normApp f
     naturality := normApp_naturality f
@@ -409,11 +411,11 @@ power law at constant rank — this pins the norm down. -/
 noncomputable def finiteLocallyFreeNorm {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Morphisms.IsFiniteLocallyFree f] : DeterminantNorm f :=
   Classical.choose (show ∃ N : DeterminantNorm f, ∀ (U : Y.affineOpens),
-    let := (f.app U.1).hom.toAlgebra
-    ∀ (_ : Module.Finite Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (_ : Module.Projective Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (s : Γ(X, f ⁻¹ᵁ U.1)),
-      N.app U.1 s = Algebra.projectiveNorm Γ(Y, U.1) s from by
+    let := (f.app U.val).hom.toAlgebra
+    ∀ (_ : Module.Finite Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (_ : Module.Projective Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (s : Γ(X, f ⁻¹ᵁ U.val)),
+      N.app U.val s = Algebra.projectiveNorm Γ(Y, U.val) s from by
         exact exists_determinantNorm f)
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
@@ -422,12 +424,12 @@ canonical norm is `Algebra.projectiveNorm`, the determinant of multiplication. -
 @[sga "3 V 4.1.1" "more general"]
 theorem finiteLocallyFreeNorm_app_affine_eq_projectiveNorm
     {X Y : Scheme.{u}} (f : X ⟶ Y) [Morphisms.IsFiniteLocallyFree f] (U : Y.affineOpens) :
-    letI := (f.app U.1).hom.toAlgebra
-    ∀ (_ : Module.Finite Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (_ : Module.Projective Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1))
-      (s : Γ(X, f ⁻¹ᵁ U.1)),
-      (finiteLocallyFreeNorm f).app U.1 s = Algebra.projectiveNorm Γ(Y, U.1) s := by
-  let := (f.app U.1).hom.toAlgebra
+    letI := (f.app U.val).hom.toAlgebra
+    ∀ (_ : Module.Finite Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (_ : Module.Projective Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val))
+      (s : Γ(X, f ⁻¹ᵁ U.val)),
+      (finiteLocallyFreeNorm f).app U.val s = Algebra.projectiveNorm Γ(Y, U.val) s := by
+  let := (f.app U.val).hom.toAlgebra
   intro hfin hproj s
   exact Classical.choose_spec (exists_determinantNorm f) U hfin hproj s
 
@@ -438,7 +440,7 @@ private lemma finiteLocallyFreeNorm_app
   apply section_eq_of_affine_restrictions
   intro V i
   rw [← (finiteLocallyFreeNorm f).naturality, ← normApp_naturality]
-  let := (f.app V.1).hom.toAlgebra
+  let := (f.app V.val).hom.toAlgebra
   let : (SheafOfModules.unit X.ringCatSheaf).IsQuasicoherent := inferInstance
   let : (Morphisms.pushforwardStructureSheaf f).IsQuasicoherent :=
     Stacks.AlgebraicGeometry.AffinePushforward.pushforward_isQuasicoherent_of_isAffineHom f _
@@ -492,13 +494,13 @@ theorem finiteLocallyFreeNormOfRank_app_baseChange
     (g' : X' ⟶ X) (g : Y' ⟶ Y) (d : ℕ)
     [Morphisms.IsFiniteLocallyFreeOfRank f d] [Morphisms.IsFiniteLocallyFreeOfRank f' d]
     (hd : 0 < d) (sq : IsPullback g' f' f g) (U : Y.Opens) (s : Γ(X, f ⁻¹ᵁ U)) :
-    (finiteLocallyFreeNormOfRank f' d hd).1.app (g ⁻¹ᵁ U)
+    (finiteLocallyFreeNormOfRank f' d hd).val.app (g ⁻¹ᵁ U)
         (g'.appLE (f ⁻¹ᵁ U) (f' ⁻¹ᵁ (g ⁻¹ᵁ U)) (by
           intro x hx
           change f (g' x) ∈ U
           rw [← Scheme.Hom.comp_apply, sq.w, Scheme.Hom.comp_apply]
           exact hx) s) =
-      g.app U ((finiteLocallyFreeNormOfRank f d hd).1.app U s) := by
+      g.app U ((finiteLocallyFreeNormOfRank f d hd).val.app U s) := by
   let : Morphisms.IsFiniteLocallyFree f :=
     Morphisms.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree f d
   let : Morphisms.IsFiniteLocallyFree f' :=

@@ -58,12 +58,12 @@ variable (k : Type u) [Field k] {X : Scheme.{u}} (T : Set X)
 /-- **The disjoint union of one copy of `Spec k` for each point of `T`.** -/
 abbrev pointsScheme : Scheme.{u} := ∐ fun _ : T ↦ Spec (CommRingCat.of k)
 
-variable (e : ∀ z : T, X.residueField z.1 ≅ CommRingCat.of k)
+variable (e : ∀ z : T, X.residueField z.val ≅ CommRingCat.of k)
 
 /-- **The morphism `Spec k ⟶ X` at a point of `T`**: the canonical morphism from the spectrum of
 the residue field, read through the given identification of that residue field with `k`. -/
 def pointHom (z : T) : Spec (CommRingCat.of k) ⟶ X :=
-  Spec.map (e z).hom ≫ X.fromSpecResidueField z.1
+  Spec.map (e z).hom ≫ X.fromSpecResidueField z.val
 
 /-- Precomposing with an isomorphism does not change the image of a morphism of schemes. -/
 private theorem range_comp_of_isIso {Y Z W : Scheme.{u}} (f : Y ⟶ Z) [IsIso f] (g : Z ⟶ W) :
@@ -79,21 +79,21 @@ private theorem range_comp_of_isIso {Y Z W : Scheme.{u}} (f : Y ⟶ Z) [IsIso f]
     exact ⟨y, Scheme.Hom.comp_apply f g y⟩
 
 /-- The image of `pointHom` is the single point it is taken at. -/
-theorem range_pointHom (z : T) : Set.range (pointHom k T e z).base = {z.1} := by
+theorem range_pointHom (z : T) : Set.range (pointHom k T e z).base = {z.val} := by
   rw [pointHom, range_comp_of_isIso, Scheme.range_fromSpecResidueField]
 
 /-- `pointHom` sends every point of `Spec k` to the point it is taken at. -/
 theorem pointHom_base_apply (z : T) (w : Spec (CommRingCat.of k)) :
-    (pointHom k T e z).base w = z.1 := by
+    (pointHom k T e z).base w = z.val := by
   have : (pointHom k T e z).base w ∈ Set.range (pointHom k T e z).base := ⟨w, rfl⟩
   rwa [range_pointHom] at this
 
 /-- `pointHom` is a closed immersion when the point is closed. -/
-theorem isClosedImmersion_pointHom (hcl : ∀ z : T, IsClosed ({z.1} : Set X)) (z : T) :
+theorem isClosedImmersion_pointHom (hcl : ∀ z : T, IsClosed ({z.val} : Set X)) (z : T) :
     IsClosedImmersion (pointHom k T e z) :=
-  have : IsClosedImmersion (X.fromSpecResidueField z.1) :=
+  have : IsClosedImmersion (X.fromSpecResidueField z.val) :=
     isClosed_singleton_iff_isClosedImmersion.mp (hcl z)
-  inferInstanceAs (IsClosedImmersion (Spec.map (e z).hom ≫ X.fromSpecResidueField z.1))
+  inferInstanceAs (IsClosedImmersion (Spec.map (e z).hom ≫ X.fromSpecResidueField z.val))
 
 /-- **The morphism `Z ⟶ X`** out of the disjoint union of the points. -/
 def pointsSchemeHom : pointsScheme k T ⟶ X := Sigma.desc (pointHom k T e)
@@ -109,7 +109,7 @@ theorem ι_pointsSchemeHom (z : T) :
 /-- `pointsSchemeHom` sends every point of the copy of `Spec k` indexed by `z` to `z`. -/
 private theorem pointsSchemeHom_base_sigmaMk (z : T) (w : Spec (CommRingCat.of k)) :
     (pointsSchemeHom k T e).base
-      (sigmaMk (fun _ : T ↦ Spec (CommRingCat.of k)) ⟨z, w⟩) = z.1 := by
+      (sigmaMk (fun _ : T ↦ Spec (CommRingCat.of k)) ⟨z, w⟩) = z.val := by
   rw [sigmaMk_mk, ← Scheme.Hom.comp_apply, ι_pointsSchemeHom, pointHom_base_apply]
 
 /-- **The image of `Z ⟶ X` is `T`.** -/
@@ -119,13 +119,13 @@ theorem range_pointsSchemeHom : Set.range (pointsSchemeHom k T e).base = T := by
   · rintro ⟨p, rfl⟩
     obtain ⟨⟨z, w⟩, rfl⟩ := (sigmaMk fun _ : T ↦ Spec (CommRingCat.of k)).surjective p
     rw [pointsSchemeHom_base_sigmaMk]
-    exact z.2
+    exact z.property
   · intro hy
     obtain ⟨w⟩ : Nonempty (Spec (CommRingCat.of k)) := inferInstance
     exact ⟨sigmaMk (fun _ : T ↦ Spec (CommRingCat.of k)) ⟨⟨y, hy⟩, w⟩,
       pointsSchemeHom_base_sigmaMk k T e ⟨y, hy⟩ w⟩
 
-variable (hT : T.Finite) (hcl : ∀ z : T, IsClosed ({z.1} : Set X))
+variable (hT : T.Finite) (hcl : ∀ z : T, IsClosed ({z.val} : Set X))
 
 include hT hcl in
 /-- Every subset of `T` is closed in `X`: it is a finite union of closed points. -/

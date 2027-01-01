@@ -83,7 +83,7 @@ theorem isAffineSpace_actionQuotient_of_isAffine
   obtain ⟨A, _, g, π, hsize, hflf, hsurjπ, hpb⟩ :=
     exists_quotient_of_isFiniteLocallyFree_relation S
       ((Over.post B.inclusion).map t) ((Over.post B.inclusion).map s)
-  have hA : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize V.left.2
+  have hA : B.Contains (Spec (CommRingCat.of A)) := lt_of_le_of_lt hsize V.left.property
   obtain ⟨m, e, hmπ, he⟩ :=
     exists_iso_yoneda_of_isPullback B S hS
       (isAlgebraicSpace_actionQuotient_of_actsFreelyOnNonemptyPoints G B hS V a ha)

@@ -276,7 +276,7 @@ theorem genericFibreDivisorPresheafMap_naturality {U V : X.Etale}
         (genericFibreDivisorSections.{u, v} U s.down) := by
     refine DFinsupp.ext fun x => ?_
     refine (genericFibreDivisorSections_apply.{u, v} V _ x).trans ?_
-    refine (integerSkyscraperDivisor_genericFibreUnitsRestrict.{u, v} h x.1 s.down).trans ?_
+    refine (integerSkyscraperDivisor_genericFibreUnitsRestrict.{u, v} h x.val s.down).trans ?_
     exact ((DFinsupp.mapRange_apply (fun (y : closedPoints X) b => f y b)
       (fun y => map_zero (f y)) _ x).trans
         (congrArg (f x) (genericFibreDivisorSections_apply.{u, v} U s.down x))).symm

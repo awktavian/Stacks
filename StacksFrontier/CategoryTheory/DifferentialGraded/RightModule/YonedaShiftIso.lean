@@ -303,7 +303,7 @@ def yonedaShiftCocycle (S : ShiftAxiomBIso C) (n : ℤ) (X : C.Obj) :
 
 /-- The underlying homogeneous morphism of `yonedaShiftCocycle S n X` is `yonedaShiftHom S n X`. -/
 @[simp] theorem yonedaShiftCocycle_val (S : ShiftAxiomBIso C) (n : ℤ) (X : C.Obj) :
-    (yonedaShiftCocycle S n X).1 = yonedaShiftHom S n X :=
+    (yonedaShiftCocycle S n X).val = yonedaShiftHom S n X :=
   rfl
 
 /-- The inverse comparison, as a closed degree-zero morphism of `Mod^dg(C)`. -/
@@ -315,7 +315,7 @@ def yonedaUnshiftCocycle (S : ShiftAxiomBIso C) (n : ℤ) (X : C.Obj) :
 /-- The underlying homogeneous morphism of `yonedaUnshiftCocycle S n X` is
 `yonedaUnshiftHom S n X`. -/
 @[simp] theorem yonedaUnshiftCocycle_val (S : ShiftAxiomBIso C) (n : ℤ) (X : C.Obj) :
-    (yonedaUnshiftCocycle S n X).1 = yonedaUnshiftHom S n X :=
+    (yonedaUnshiftCocycle S n X).val = yonedaUnshiftHom S n X :=
   rfl
 
 /-! ### The two remaining fields, as identities of homogeneous morphisms

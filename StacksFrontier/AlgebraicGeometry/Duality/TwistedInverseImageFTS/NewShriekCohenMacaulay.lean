@@ -104,9 +104,9 @@ theorem isCoherent_homology_newShriek (i : ℤ) :
     ((@DerivedCategory.homologyFunctor X.Modules _ _ (PerfectApproximation.standardModel X)
       i).obj (newShriekStructureSheaf c f 𝒦X 𝒦Y)).IsCoherent := by
   have := hq.source_noetherian
-  refine AlgebraicGeometry.Modules.isCoherent_of_restrict _ (fun V : X.affineOpens => V.1)
+  refine AlgebraicGeometry.Modules.isCoherent_of_restrict _ (fun V : X.affineOpens => V.val)
     (AlgebraicGeometry.iSup_affineOpens_eq_top X) fun V => ?_
-  have hsh := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.2
+  have hsh := hp.isShriekable_ι_comp_of_isAffineOpen hq hpe V.property
   have hE : DerivedCategoryB.derivedCategoryBPlus
       (fun M : Y.Modules ↦ _root_.SheafOfModules.IsCoherent M)
       (DerivedPushforward.derivedStructureSheaf Y).obj :=
@@ -115,7 +115,7 @@ theorem isCoherent_homology_newShriek (i : ℤ) :
       (SheafOfModules.unit Y.ringCatSheaf)
       (Stacks.AlgebraicGeometry.CoherentOfFiniteType.isCoherent_unit (X := Y))
   exact Stacks.AlgebraicGeometry.RelativeSerreVanishing.isCoherent_of_iso
-    (newShriekHomologyRestrictIso c 𝒦X 𝒦Y hpe hωS V.1 hsh i).symm
+    (newShriekHomologyRestrictIso c 𝒦X 𝒦Y hpe hωS V.val hsh i).symm
     ((derivedCategoryBPlus_upperShriek (ftsHomSelf hsh) (c _ hsh) _ hE).2 i)
 
 include hp hq hpe in
@@ -251,7 +251,7 @@ theorem isZero_restrict_homology_newShriek_of_isCohenMacaulay
     (isZero_stalk_homology_newShriek_of_isCohenMacaulay c 𝒦X 𝒦Y hpe hωS hCM hfib
       ((relativeDimensionOpen f hfib d).ι y) i
         (by rwa [show relativeDimensionFunction f hfib ((relativeDimensionOpen f hfib d).ι y) = d
-          from (mem_relativeDimensionOpen f hfib d _).1 y.2])
+          from (mem_relativeDimensionOpen f hfib d _).1 y.property])
       ).of_iso ((Scheme.Modules.restrictStalkNatIso (relativeDimensionOpen f hfib d).ι y).app _)
 
 include hpe hωS in
@@ -370,7 +370,7 @@ theorem exists_isCoherent_isFlatOver_iso_shift_newShriek
       exact ⟨R.mapBiproduct _ ≪≫ asIso (biproduct.π (fun k : Fin (N + 1) => R.obj (G k)) k₀)⟩
     · have hempty : ∀ M : (Ud d).toScheme.Modules, IsZero M := fun M =>
         AlgebraicGeometry.isZero_of_forall_isZero_stalk M fun y =>
-          absurd ((mem_relativeDimensionOpen f h.2 d _).1 y.2 ▸ hN ⟨_, rfl⟩) hd
+          absurd ((mem_relativeDimensionOpen f h.2 d _).1 y.property ▸ hN ⟨_, rfl⟩) hd
       exact ⟨(hempty _).iso (hempty _)⟩
   refine ⟨ω, isCoherent_biproduct G' fun k => isCoherent_homology_newShriek c 𝒦X 𝒦Y hpe hωS _,
     fun x => ?_, fun d => ?_⟩

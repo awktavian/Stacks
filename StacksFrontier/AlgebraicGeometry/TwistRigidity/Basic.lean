@@ -100,9 +100,8 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {𝒜}
 
@@ -134,13 +133,13 @@ public theorem app_eq_self_of_values_mkOne (hfix : FixesDegreeSections α)
     {m : ℤ} {N : ℕ} (hm : (N : ℤ) = m) {a : S} (ha : a ∈ 𝒜 N)
     (V : Opens (ProjectiveSpectrum.top 𝒜)) (s : (twistingSheaf 𝒜 m).val.obj (op V))
     (hs : ∀ y : V,
-      s.1 y = LocalizedModule.mk a (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl)) :
+      s.val y = LocalizedModule.mk a (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl)) :
     (α m).val.app (op V) s = s := by
   subst hm
   have hres : (twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE (le_top : V ≤ ⊤)).op
       (degreeSection 𝒜 N ⟨a, ha⟩) = s :=
     Subtype.ext (funext fun y =>
-      (degreeSection_apply 𝒜 N ⟨a, ha⟩ ⟨y.1, trivial⟩).trans (hs y).symm)
+      (degreeSection_apply 𝒜 N ⟨a, ha⟩ ⟨y.val, trivial⟩).trans (hs y).symm)
   rw [← hres, PresheafOfModules.naturality_apply, hfix]
 
 /-! ### One local fraction -/
@@ -162,8 +161,8 @@ public theorem app_eq_self_of_isFraction_nonneg (hmul : IsMultiplicative α)
     (hfix : FixesDegreeSections α) (n : ℤ) (V : Opens (ProjectiveSpectrum.top 𝒜))
     (t : (twistingSheaf 𝒜 n).val.obj (op V)) {K N : ℕ} {β c : S}
     (hN : (N : ℤ) = (K : ℤ) + n) (hβ : β ∈ 𝒜 N) (hc : c ∈ 𝒜 K)
-    (hnv : ∀ y : V, c ∉ y.1.asHomogeneousIdeal)
-    (hval : ∀ y : V, t.1 y = LocalizedModule.mk β ⟨c, hnv y⟩) :
+    (hnv : ∀ y : V, c ∉ y.val.asHomogeneousIdeal)
+    (hval : ∀ y : V, t.val y = LocalizedModule.mk β ⟨c, hnv y⟩) :
     (α n).val.app (op V) t = t := by
   have hfixed : (α ((K : ℤ) + n)).val.app (op V)
       (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) t) =
@@ -175,19 +174,19 @@ public theorem app_eq_self_of_isFraction_nonneg (hmul : IsMultiplicative α)
   rw [app_degreeSectionOn hfix K hc V] at hmul'
   refine Subtype.ext (funext fun y => ?_)
   have hprod : ∀ u : (twistingSheaf 𝒜 n).val.obj (op V),
-      (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) u).1 y =
-        LocalizedModule.mk c (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl) * u.1 y := fun u =>
+      (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) u).val y =
+        LocalizedModule.mk c (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl) * u.val y := fun u =>
     (absoluteTwistProduct_apply 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) u y).trans
       (by rw [degreeSectionOn_apply 𝒜 K hc V y])
   refine eq_of_mkOne_mul_eq _ (hnv y) ?_
-  calc LocalizedModule.mk c (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl) *
-          ((α n).val.app (op V) t).1 y
+  calc LocalizedModule.mk c (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl) *
+          ((α n).val.app (op V) t).val y
       = (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V)
-          ((α n).val.app (op V) t)).1 y := (hprod _).symm
+          ((α n).val.app (op V) t)).val y := (hprod _).symm
     _ = ((α ((K : ℤ) + n)).val.app (op V)
-          (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) t)).1 y :=
+          (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) t)).val y :=
           (twist_val_congr 𝒜 hmul' y).symm
-    _ = (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) t).1 y :=
+    _ = (absoluteTwistProduct 𝒜 (K : ℤ) n V (degreeSectionOn 𝒜 K hc V) t).val y :=
           twist_val_congr 𝒜 hfixed y
     _ = _ := hprod t
 
@@ -199,8 +198,8 @@ public theorem app_eq_self_of_isFraction (hmul : IsMultiplicative α)
     (hfix : FixesDegreeSections α) (n : ℤ) (V : Opens (ProjectiveSpectrum.top 𝒜))
     (t : (twistingSheaf 𝒜 n).val.obj (op V)) {K : ℕ} {β c : S}
     (hβ : β ∈ twistGrading (S := S) 𝒜 n (K : ℤ)) (hc : c ∈ 𝒜 K)
-    (hnv : ∀ y : V, c ∉ y.1.asHomogeneousIdeal)
-    (hval : ∀ y : V, t.1 y = LocalizedModule.mk β ⟨c, hnv y⟩) :
+    (hnv : ∀ y : V, c ∉ y.val.asHomogeneousIdeal)
+    (hval : ∀ y : V, t.val y = LocalizedModule.mk β ⟨c, hnv y⟩) :
     (α n).val.app (op V) t = t := by
   have hmem : β ∈ integerGrading (S := S) 𝒜 ((K : ℤ) + n) := hβ
   rcases le_or_gt 0 ((K : ℤ) + n) with hKn | hKn
@@ -210,7 +209,7 @@ public theorem app_eq_self_of_isFraction (hmul : IsMultiplicative α)
   · have hβ0 : β = 0 := by simpa [integerGrading, not_le.mpr hKn] using hmem
     have ht0 : t = 0 := by
       refine Subtype.ext (funext fun y => ?_)
-      exact show t.1 y = 0 by rw [hval y, hβ0]; simp
+      exact show t.val y = 0 by rw [hval y, hβ0]; simp
     rw [ht0, map_zero]
 
 /-! ### The rigidity statement -/
@@ -222,21 +221,21 @@ public theorem app_eq_self (hmul : IsMultiplicative α)
     (t : (twistingSheaf 𝒜 n).val.obj (op V)) :
     (α n).val.app (op V) t = t := by
   refine Subtype.ext (funext fun x => ?_)
-  obtain ⟨V', hxV', i, K, β, c, hβ, hc, hnv, heq⟩ := t.2 x
+  obtain ⟨V', hxV', i, K, β, c, hβ, hc, hnv, heq⟩ := t.property x
   have hval : ∀ y : V',
-      ((twistingSheaf 𝒜 n).val.map i.op t).1 y = LocalizedModule.mk β ⟨c, hnv y⟩ :=
+      ((twistingSheaf 𝒜 n).val.map i.op t).val y = LocalizedModule.mk β ⟨c, hnv y⟩ :=
     heq
   have hnat : (α n).val.app (op V') ((twistingSheaf 𝒜 n).val.map i.op t) =
       (twistingSheaf 𝒜 n).val.map i.op ((α n).val.app (op V) t) :=
     PresheafOfModules.naturality_apply (α n).val i.op t
-  calc ((α n).val.app (op V) t).1 x
+  calc ((α n).val.app (op V) t).val x
       = ((twistingSheaf 𝒜 n).val.map i.op
-          ((α n).val.app (op V) t)).1 ⟨x.1, hxV'⟩ := rfl
-    _ = ((α n).val.app (op V') ((twistingSheaf 𝒜 n).val.map i.op t)).1
-          ⟨x.1, hxV'⟩ := twist_val_congr 𝒜 hnat.symm _
-    _ = ((twistingSheaf 𝒜 n).val.map i.op t).1 ⟨x.1, hxV'⟩ :=
+          ((α n).val.app (op V) t)).val ⟨x.val, hxV'⟩ := rfl
+    _ = ((α n).val.app (op V') ((twistingSheaf 𝒜 n).val.map i.op t)).val
+          ⟨x.val, hxV'⟩ := twist_val_congr 𝒜 hnat.symm _
+    _ = ((twistingSheaf 𝒜 n).val.map i.op t).val ⟨x.val, hxV'⟩ :=
           twist_val_congr 𝒜 (app_eq_self_of_isFraction hmul hfix n V' _ hβ hc hnv hval) _
-    _ = t.1 x := rfl
+    _ = t.val x := rfl
 
 /-- **Rigidity.** A multiplicative family of endomorphisms of the twists on `Proj S` which
 fixes the global section attached to every homogeneous element is the identity in every integer

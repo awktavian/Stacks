@@ -65,16 +65,16 @@ either:  each corollary speaks about one side of the square only.
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
 
--- Without the first, the module universe of `SheafOfModules.instAbelian` is left open and the
--- statements below do not elaborate
--- (`stuck at solving universe constraint u + 1 =?= max (u + 1) ?u`).
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] AlgebraicGeometry.RingedSite.globalSectionsCommRing
 
 universe u
@@ -89,18 +89,18 @@ quasi-coherent `𝒪_X`-module, the cohomology of `𝓕` on `X`, with its scalar
 comparison `Γ(Y, 𝒪_Y) ⟶ Γ(X, 𝒪_X)` of global section rings, is the module of global sections on
 `Y` of the higher direct image. -/
 def cohomologyRestrictScalarsIsoGlobalSectionsHigherDirectImage
-    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsAffineSpace B S hS Y.1)
+    {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hY : IsAffineSpace B S hS Y.obj)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
     (h072Z : AcyclicPushforwardOfInjective B S hS f) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     (globalSectionsRestrictScalars B S hS f).obj
         (((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i).obj F) ≅
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i).obj F) ≅
       (globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)).obj
         (((modulePushforward B S hS f).rightDerived i).obj F) :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   ((derivedGlobalSectionsPushforwardIso B S hS f i).app F).symm ≪≫
     globalSectionsRightDerivedIsoOfIsAffineSpace B S hS f hY hfqc hfqs F h072Z i
 
@@ -114,13 +114,13 @@ square of algebraic spaces with `Y` affine and `f` quasi-compact and quasi-separ
 that part (2)'s source is the extension of scalars of — is the module of global sections on `Y` of
 the higher direct image, which is the source of part (1)'s degreewise map before inverse image
 along `g`. -/
-def affineCohomologyOverBaseIsoGlobalSections (hY : IsAffineSpace B S hS D.Y.1)
+def affineCohomologyOverBaseIsoGlobalSections (hY : IsAffineSpace B S hS D.Y.obj)
     (hfqc : IsQuasiCompact B S hS D.f.hom) (hfqs : IsQuasiSeparated B S hS D.f.hom)
     (h072Z : AcyclicPushforwardOfInjective B S hS D.f) (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X.1 D.X.2
+    have := hasInjectiveResolutions_modules B S hS D.X.obj D.X.property
     D.affineCohomologyOverBase i ≅
       (globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS D.Y.1 D.Y.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS D.Y.obj D.Y.property).O)).obj
         (((modulePushforward B S hS D.f).rightDerived i).obj D.F) :=
   cohomologyRestrictScalarsIsoGlobalSectionsHigherDirectImage B S hS D.f hY hfqc hfqs D.F h072Z i
 
@@ -129,13 +129,13 @@ part (1)'s degreewise map.  For a cartesian square of algebraic spaces with `Y'`
 quasi-compact and quasi-separated,
 `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyTarget`, which is `H^i(X', 𝓕')` read
 over `B = Γ(Y', 𝒪_{Y'})`, is the module of global sections on `Y'` of `R^if'_*𝓕'`. -/
-def affineCohomologyTargetIsoGlobalSections (hY' : IsAffineSpace B S hS D.Y'.1)
+def affineCohomologyTargetIsoGlobalSections (hY' : IsAffineSpace B S hS D.Y'.obj)
     (hf'qc : IsQuasiCompact B S hS D.f'.hom) (hf'qs : IsQuasiSeparated B S hS D.f'.hom)
     (h072Z : AcyclicPushforwardOfInjective B S hS D.f') (i : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS D.X'.1 D.X'.2
+    have := hasInjectiveResolutions_modules B S hS D.X'.obj D.X'.property
     D.affineCohomologyTarget i ≅
       (globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS D.Y'.1 D.Y'.2).O)).obj
+          (ringSheaf (smallEtaleRingedSite B S hS D.Y'.obj D.Y'.property).O)).obj
         (((modulePushforward B S hS D.f').rightDerived i).obj D.pulledBack) :=
   letI := D.isQuasicoherentOnSite_pulledBack
   cohomologyRestrictScalarsIsoGlobalSectionsHigherDirectImage B S hS D.f' hY' hf'qc hf'qs

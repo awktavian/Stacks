@@ -64,19 +64,19 @@ theorem coe_support_complementaryCurveIdeal_eq_iUnion
     (hnodal : HasAtWorstNodalSingularities k X) (I : X.IdealSheafData) :
     ((complementaryCurveIdeal I).support : Set X) =
       ⋃ A : {A : Set X // A ∈ irreducibleComponents X ∧ ¬ A ⊆ (I.support : Set X)},
-        (A.1 : Set X) := by
+        (A.val : Set X) := by
   have hLN : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian (X ↘ Spec (.of k))
   set Zcomps := {A : Set X // A ∈ irreducibleComponents X ∧ ¬ A ⊆ (I.support : Set X)}
   have hcomponents : LocallyFinite (fun A : irreducibleComponents X => (A : Set X)) := by
     simpa using locallyFinite_irreducibleComponents_image (𝟙 X)
-  have hUnionClosed : IsClosed (⋃ A : Zcomps, (A.1 : Set X)) :=
+  have hUnionClosed : IsClosed (⋃ A : Zcomps, (A.val : Set X)) :=
     (locallyFinite_component_subfamily hcomponents _).isClosed_iUnion fun A =>
-      isClosed_of_mem_irreducibleComponents A.1 A.2.1
-  have hSup : (↑(⨆ A : Zcomps, Closeds.closure A.1) : Set X) = ⋃ A : Zcomps, (A.1 : Set X) :=
-    coe_iSup_closure_eq_iUnion_of_isClosed (fun A : Zcomps => A.1)
-      (fun A => isClosed_of_mem_irreducibleComponents A.1 A.2.1) hUnionClosed
+      isClosed_of_mem_irreducibleComponents A.val A.property.1
+  have hSup : (↑(⨆ A : Zcomps, Closeds.closure A.val) : Set X) = ⋃ A : Zcomps, (A.val : Set X) :=
+    coe_iSup_closure_eq_iUnion_of_isClosed (fun A : Zcomps => A.val)
+      (fun A => isClosed_of_mem_irreducibleComponents A.val A.property.1) hUnionClosed
   rw [show complementaryCurveIdeal I =
-    Scheme.IdealSheafData.vanishingIdeal (⨆ A : Zcomps, Closeds.closure A.1) from
+    Scheme.IdealSheafData.vanishingIdeal (⨆ A : Zcomps, Closeds.closure A.val) from
       complementaryCurveIdeal_eq_union_irreducibleComponents hnodal I,
     Scheme.IdealSheafData.coe_support_vanishingIdeal, hSup]
 

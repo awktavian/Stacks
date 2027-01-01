@@ -100,20 +100,20 @@ base-changed along `h`, which is again an identity, and a morphism `α` to the p
 through the comparisons of the chosen pullbacks -- and those cancel, the two components of a
 diagonal coinciding. -/
 theorem splitFiberMap_twoFibreProductDiagonal_comp_comparison (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     letI : (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-      (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+      (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
     Stack.splitFiberMap B S hS (twoFibreProductDiagonal.{u, v, w} B S hS 𝒳 𝒴 f) V ⋙
         Stack.splitFiberTwoFibreProductComparisonApp B S hS 𝒳 𝒴 𝒳 f f V =
       CategoricalPullback.diagonal (Stack.splitFiberMap B S hS f V) := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let : (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).val.p.IsFibered :=
-    (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+    (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
   let : (TwoFibreProductOver.structureFunctor 𝒳.val.p 𝒳.val.p 𝒴.val.p
       (CatFiberedInGroupoids.homFunctor f) (CatFiberedInGroupoids.homFunctor f)).IsFibered :=
-    (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).2.isFibered
+    (twoFibreProduct.{u, v, w} B S hS 𝒳 𝒴 𝒳 f f).property.isFibered
   have hΔ : Functor.IsFibredOneMorphism 𝒳.val.p
       (TwoFibreProductOver.structureFunctor 𝒳.val.p 𝒳.val.p 𝒴.val.p
         (CatFiberedInGroupoids.homFunctor f) (CatFiberedInGroupoids.homFunctor f))

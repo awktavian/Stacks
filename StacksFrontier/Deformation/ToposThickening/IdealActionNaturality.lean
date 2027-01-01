@@ -33,15 +33,15 @@ given map on quotients, and the compatibility is an equality of morphisms of she
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}}
-  {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}}
+  {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -58,10 +58,9 @@ noncomputable def idealTensorMap (D : TwoExtensions i) :
         ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj D.thickening.I).obj D.F ⟶
       ((Stacks.SheafOfModules.Tensor.sheafTensor
         ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj D.thickening.I).obj D.G :=
-  (PresheafOfModules.sheafification
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).obj)).map
-      (PresheafOfModules.Monoidal.tensorHom (𝟙 D.thickening.I.val) D.quotientMap.val)
+  (Stacks.SheafOfModules.Tensor.sheafification
+    ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).map
+      (PresheafOfModulesOfCommRing.Monoidal.tensorHom (𝟙 D.thickening.I.val) D.quotientMap.val)
 
 /-- A map of extensions compatible with its maps on kernels and quotients commutes with
 multiplication by sections of the square-zero ideal. -/
@@ -79,10 +78,9 @@ theorem idealActionMap_naturality
             D.quotientMap) :
     D.firstActionMap.val ≫ D.kernelMap =
       idealTensorMap D ≫ D.secondActionMap.val := by
-  let R := Stacks.SheafOfModules.Tensor.ringSheaf
+  let P := PresheafOfModulesOfCommRing.Monoidal.tensorObj D.thickening.I.val D.F.val
+  let adj := Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
     ((pushforwardCommRingFunctor i.toToposHom).obj X.O)
-  let P := PresheafOfModules.Monoidal.tensorObj D.thickening.I.val D.F.val
-  let adj := PresheafOfModules.sheafificationAdjunction (R := R) (𝟙 R.obj)
   let left := adj.homEquiv P D.L (D.firstActionMap.val ≫ D.kernelMap)
   let right := adj.homEquiv P D.L (idealTensorMap D ≫ D.secondActionMap.val)
   have hL := (isSheaf_iff_isSheaf_of_type _ _).mp
@@ -98,14 +96,14 @@ theorem idealActionMap_naturality
   apply ModuleCat.hom_ext
   apply TensorProduct.ext'
   intro a x
-  show left.app U
+  change left.app U
       (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] x) =
     right.app U (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] x)
   apply (hL.isSeparated _ (Presheaf.imageSieve_mem Y.J
     ((PresheafOfModules.toPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf Y.O).obj).map
       D.firstExtension.g.val) x)).ext
   rintro V m ⟨x', hx'⟩
-  show D.L.val.map m.op (left.app U
+  change D.L.val.map m.op (left.app U
       (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] x)) =
     D.L.val.map m.op (right.app U
       (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj U] x))
@@ -131,14 +129,14 @@ theorem idealActionMap_naturality
   let gxV : D.F.val.obj (Opposite.op V) := D.firstExtension.g.val.app (Opposite.op V) x'
   have hxV : xV = gxV := hx'.symm
   rw [hnat left, hnat right, htmul, hxV]
-  have hright : right = PresheafOfModules.Monoidal.tensorHom (𝟙 D.thickening.I.val)
+  have hright : right = PresheafOfModulesOfCommRing.Monoidal.tensorHom (𝟙 D.thickening.I.val)
       D.quotientMap.val ≫ adj.homEquiv _ D.L D.secondActionMap.val :=
     adj.homEquiv_naturality_left _ _
   rw [hright]
-  show left.app (Opposite.op V)
+  change left.app (Opposite.op V)
       (aV ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj (Opposite.op V)]
         gxV) =
-    (adj.homEquiv (PresheafOfModules.Monoidal.tensorObj D.thickening.I.val D.G.val) D.L
+    (adj.homEquiv (PresheafOfModulesOfCommRing.Monoidal.tensorObj D.thickening.I.val D.G.val) D.L
         D.secondActionMap.val).app (Opposite.op V)
       (aV ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj (Opposite.op V)]
         D.quotientMap.val.app (Opposite.op V) gxV)
@@ -153,11 +151,7 @@ theorem idealActionMap_naturality
   have hb := D.firstActionMap.property (Opposite.op V) aV x'
   have hk := congrArg (fun k => k.val.app (Opposite.op V)
     (D.firstActionMap.val.val.app (Opposite.op V)
-      (((PresheafOfModules.sheafificationAdjunction
-        (R := Stacks.SheafOfModules.Tensor.ringSheaf
-          ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
-        (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj
-          X.O)).obj)).unit.app
+      ((adj.unit.app
         (PresheafOfModules.tensorObj D.thickening.I.val D.F.val)).app (Opposite.op V)
         (aV ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj (Opposite.op V)]
           gxV)))) hkernel

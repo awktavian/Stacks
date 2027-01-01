@@ -141,16 +141,16 @@ theorem adjoin_ratio_eq_top_of_invertibleCurveDegree_eq_two [IsProper f] [IsInte
     simpa using congrFun this i
   have hne : ((nvCover s i : Set X) ∩ nvCover s p).Nonempty := by
     have hUne : (nvCover s i : Set X).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hU
       apply hvan p
       rw [← hcov, show nvCover s i = ⊥ from SetLike.coe_injective hU, bot_sup_eq]
     have hVne : (nvCover s p : Set X).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hV'
       apply hvan i
       rw [← hcov, show nvCover s p = ⊥ from SetLike.coe_injective hV', sup_bot_eq]
-    exact nonempty_preirreducible_inter (nvCover s i).2 (nvCover s p).2 hUne hVne
+    exact nonempty_preirreducible_inter (nvCover s i).is_open' (nvCover s p).is_open' hUne hVne
   have hfin := finiteDimensional_quotient_span_ratio f hdim L (s i) (s p) hsi hcov hV
   have hle := finrank_quotient_span_ratio_le f hdim L (s i) (s p) hsi hcov hV
   rw [hdeg] at hle

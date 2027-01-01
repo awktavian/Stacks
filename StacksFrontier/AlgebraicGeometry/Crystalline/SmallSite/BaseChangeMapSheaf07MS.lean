@@ -42,6 +42,23 @@ modules over `𝒪_S` (sections raised to the universe `u + 1` of the topoi,
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
+attribute [local instance] Crystalline.GlobalCrystallineSituation.SmallSite.abelian
+attribute [local instance] Crystalline.GlobalCrystallineSituation.SmallSite.abelian_2
+attribute [local instance]
+  Crystalline.GlobalCrystallineSituation.SmallSite.hasSheafify_zariskiRingedTopos_addCommGrpCat
+attribute [local instance]
+  Crystalline.GlobalCrystallineSituation.SmallSite.wEqualsLocallyBijective_zariskiRingedTopos
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry TopologicalSpace Opposite
@@ -85,7 +102,7 @@ abbrev tauDerivedDirectImage (S : GlobalCrystallineSituation.{u}) (F : ModuleShe
 /-- The derived pullback along `f_Zar` exists: the general existence statement of Stacks 06YY,
 `Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy`, at the
 morphism of small Zariski ringed topoi of `f`. -/
-instance hasLeftDerivedFunctor_zariskiRingedHom :
+theorem hasLeftDerivedFunctor_zariskiRingedHom :
     (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy
       (X := zariskiRingedTopos S.S.scheme) (Y := zariskiRingedTopos S'.S.scheme)
       (zariskiRingedHom f.hom)).HasLeftDerivedFunctor
@@ -94,6 +111,9 @@ instance hasLeftDerivedFunctor_zariskiRingedHom :
   Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy
     (X := zariskiRingedTopos S.S.scheme) (Y := zariskiRingedTopos S'.S.scheme)
     (zariskiRingedHom f.hom)
+
+attribute [local instance]
+  Crystalline.GlobalCrystallineSituation.SmallSite.hasLeftDerivedFunctor_zariskiRingedHom
 
 /-- **Stacks Project, Tag 07MS: the canonical base change map**
 

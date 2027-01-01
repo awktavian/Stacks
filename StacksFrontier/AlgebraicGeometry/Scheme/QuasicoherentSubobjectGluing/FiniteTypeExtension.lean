@@ -84,7 +84,7 @@ theorem exists_isFiniteType_quasicoherent_restrict_iso {X : Scheme.{u}}
     ∃ F : X.Modules, F.IsQuasicoherent ∧ F.IsFiniteType ∧
       Nonempty (F.restrict U.ι ≅ G) := by
   have hQC : QuasiCompact U.ι := quasiCompact_iff_isSpectralMap.mpr
-    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.2))
+    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.is_open'))
   obtain ⟨H, _, ⟨e⟩⟩ := exists_quasicoherent_restrict_iso U.ι G
   have hGiso : ((Subobject.mk e.inv : Subobject (H.restrict U.ι)) : U.toScheme.Modules) ≅ G :=
     Subobject.underlyingIso e.inv

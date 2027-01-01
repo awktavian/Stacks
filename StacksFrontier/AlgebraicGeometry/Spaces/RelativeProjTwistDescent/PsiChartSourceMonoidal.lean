@@ -3,7 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.Spaces.ProjectiveBundle.InversePointReadingSquares
 public import StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjTwistDescent.PsiChartSquare
 public import
-    StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjTwistDescent.RepresentedC3TensorCompatAssembly
+  StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjTwistDescent.RepresentedC3TensorCompatAssembly
 public import
     StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjTwistDescent.RepresentedC3UnitCompatAssembly
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.SpaceBaseDescentTensor
@@ -254,7 +254,7 @@ morphism `f^*g^*F ⊗ f^*g^*G ≅ f^*(g^*F ⊗ g^*G) ≅ f^*g^*(F ⊗ G) ⟶ f^*
 comparison at `K` is the tensor product of the comparisons at `F` and `G` followed by
 `(f ≫ g)^*F ⊗ (f ≫ g)^*G ≅ (f ≫ g)^*(F ⊗ G) ⟶ (f ≫ g)^*K`. -/
 theorem modulePullbackTensorIso_inv_comp_map_comp_modulePullbackCompIso_hom_app
-    (f : X ⟶ Y) (g : Y ⟶ Z) (F G K : Modules.{u, u} B S hS Z.1 Z.2) (m : F ⊗ G ⟶ K) :
+    (f : X ⟶ Y) (g : Y ⟶ Z) (F G K : Modules.{u, u} B S hS Z.obj Z.property) (m : F ⊗ G ⟶ K) :
     ((modulePullbackTensorIso B S hS f ((modulePullback B S hS g).obj F)
         ((modulePullback B S hS g).obj G)).inv ≫
       (modulePullback B S hS f).map ((modulePullbackTensorIso B S hS g F G).inv ≫
@@ -276,7 +276,7 @@ theorem modulePullbackTensorIso_inv_comp_map_comp_modulePullbackCompIso_hom_app
 /-- **Equal morphisms have the same pulled-back multiplication**: for `h : f = f'`, the
 transports `f^*F ≅ f'^*F` carry `f^*F ⊗ f^*G ≅ f^*(F ⊗ G) ⟶ f^*K` to the same morphism for `f'`. -/
 theorem modulePullbackTensorIso_inv_comp_map_comp_eqToIso {f f' : X ⟶ Y} (h : f = f')
-    (F G K : Modules.{u, u} B S hS Y.1 Y.2) (m : F ⊗ G ⟶ K) :
+    (F G K : Modules.{u, u} B S hS Y.obj Y.property) (m : F ⊗ G ⟶ K) :
     ((modulePullbackTensorIso B S hS f F G).inv ≫ (modulePullback B S hS f).map m) ≫
       (eqToIso (congrArg (fun f => (modulePullback B S hS f).obj K) h)).hom =
     ((eqToIso (congrArg (fun f => (modulePullback B S hS f).obj F) h)).hom ⊗ₘ
@@ -289,7 +289,8 @@ theorem modulePullbackTensorIso_inv_comp_map_comp_eqToIso {f f' : X ⟶ Y} (h : 
 m'` for `𝒪_Y`-modules, then the same holds for the inverse images along `f`, the multiplications
 read through Stacks 03EL. -/
 theorem modulePullbackTensorIso_inv_comp_map_comp_map_of_comp_eq (f : X ⟶ Y)
-    {Mi Mj Mk Ni Nj Nk : Modules.{u, u} B S hS Y.1 Y.2} (m : Mi ⊗ Mj ⟶ Mk) (m' : Ni ⊗ Nj ⟶ Nk)
+    {Mi Mj Mk Ni Nj Nk : Modules.{u, u} B S hS Y.obj Y.property} (m : Mi ⊗ Mj ⟶
+        Mk) (m' : Ni ⊗ Nj ⟶ Nk)
     (zi : Mi ⟶ Ni) (zj : Mj ⟶ Nj) (zk : Mk ⟶ Nk) (h : m ≫ zk = (zi ⊗ₘ zj) ≫ m') :
     ((modulePullbackTensorIso B S hS f Mi Mj).inv ≫ (modulePullback B S hS f).map m) ≫
         (modulePullback B S hS f).map zk =
@@ -313,20 +314,20 @@ theorem modulePullbackTensorIso_inv_comp_map_mulSheaf
     (i j : ℤ) :
     (modulePullbackTensorIso B S hS f (A.piece i) (A.piece j)).inv ≫
       (modulePullback B S hS f).map
-        ((modulesTensorObjIso B S hS Y.1 Y.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS Y.obj Y.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j) =
-    (modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS f).obj (A.piece i))
+    (modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS f).obj (A.piece i))
         ((modulePullback B S hS f).obj (A.piece j))).hom ≫
       SheafOfModules.GradedAlgebra.mulSheaf
         ((Stacks.Sheaves.GradedAlgebraEssentiallySmall.gradedPull
           (X := smallEtaleRingedTopos B S hS X) (Y := smallEtaleRingedTopos B S hS Y)
           (smallEtaleRingedToposHom B S hS f)).obj A) i j :=
   inv_comp_map_comp_of_hom_comp (modulePullback B S hS f)
-    (modulesTensorObjIso B S hS Y.1 Y.2 (A.piece i) (A.piece j))
+    (modulesTensorObjIso B S hS Y.obj Y.property (A.piece i) (A.piece j))
     (SheafOfModules.GradedAlgebra.mulSheaf A i j)
     ((Stacks.SheafOfModules.pullbackTensorIso (smallEtaleRingedToposModulesHom B S hS f)).app
       (A.piece i, A.piece j))
-    (modulesTensorObjIso B S hS X.1 X.2 ((modulePullback B S hS f).obj (A.piece i))
+    (modulesTensorObjIso B S hS X.obj X.property ((modulePullback B S hS f).obj (A.piece i))
         ((modulePullback B S hS f).obj (A.piece j)))
     _ (Stacks.Sheaves.GradedAlgebraPullback.pullbackTensorIso_hom_app_comp_mulSheaf
       (smallEtaleRingedToposModulesHom B S hS f) A i j)
@@ -342,7 +343,7 @@ the pulled-back unit**: for `u : 𝒪_Z ⟶ K`, the morphism `𝒪_X ≅ f^*𝒪
 followed by the comparison at `K` is `𝒪_X ≅ (f ≫ g)^*𝒪_Z ⟶ (f ≫ g)^*K`.  The statement is the
 type of its proof. -/
 theorem modulePullbackUnitIso_inv_comp_map_comp_modulePullbackCompIso_hom_app (f : X ⟶ Y)
-    (g : Y ⟶ Z) (K : Modules.{u, u} B S hS Z.1 Z.2)
+    (g : Y ⟶ Z) (K : Modules.{u, u} B S hS Z.obj Z.property)
     (u : SheafOfModules.unit (structureRingSheaf B S hS Z) ⟶ K) :
     type_of% (unitSquare_of_compIso
       (modulePullbackCompIso_inv_app_unit_comp f g) (K := K) u) :=
@@ -351,7 +352,7 @@ theorem modulePullbackUnitIso_inv_comp_map_comp_modulePullbackCompIso_hom_app (f
 /-- **Equal morphisms have the same pulled-back unit**: for `h : f = f'`, the transport
 `f^*K ≅ f'^*K` carries `𝒪_X ≅ f^*𝒪_Y ⟶ f^*K` to the same morphism for `f'`. -/
 theorem modulePullbackUnitIso_inv_comp_map_comp_eqToIso {f f' : X ⟶ Y} (h : f = f')
-    (K : Modules.{u, u} B S hS Y.1 Y.2)
+    (K : Modules.{u, u} B S hS Y.obj Y.property)
     (u : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ K) :
     ((modulePullbackUnitIso B S hS f).inv ≫ (modulePullback B S hS f).map u) ≫
       (eqToIso (congrArg (fun f => (modulePullback B S hS f).obj K) h)).hom =
@@ -362,7 +363,7 @@ theorem modulePullbackUnitIso_inv_comp_map_comp_eqToIso {f f' : X ⟶ Y} (h : f 
 /-- **The inverse image of a unit square is a unit square**: if `u ≫ z = v` for `𝒪_Y`-modules,
 then the same holds for the pulled-back units along `f`. -/
 theorem modulePullbackUnitIso_inv_comp_map_comp_map_of_comp_eq (f : X ⟶ Y)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2}
+    {M N : Modules.{u, u} B S hS Y.obj Y.property}
     (u : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ M)
     (v : SheafOfModules.unit (structureRingSheaf B S hS Y) ⟶ N) (z : M ⟶ N)
     (h : u ≫ z = v) :
@@ -525,7 +526,7 @@ morphism attached to `m`. -/
 theorem modulePullbackTensorIso_inv_comp_map_mulSheaf_comp_zariskiReadingQuasicoherentIso
     {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (i j : ℤ)
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (i j : ℤ)
     (hi : ((etalePointAlgebra A T f).piece i).IsQuasicoherentOnSite)
     (hj : ((etalePointAlgebra A T f).piece j).IsQuasicoherentOnSite)
     (hk : ((etalePointAlgebra A T f).piece (i + j)).IsQuasicoherentOnSite)
@@ -536,11 +537,11 @@ theorem modulePullbackTensorIso_inv_comp_map_mulSheaf_comp_zariskiReadingQuasico
     (h : ZariskiReadingIsoMulCompat B S hS T (etalePointAlgebra A T f) i j hi hj hk m) :
     ((modulePullbackTensorIso B S hS (pointHom f) (A.piece i) (A.piece j)).inv ≫
       (modulePullback B S hS (pointHom f)).map
-        ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j)) ≫
       (zariskiReadingQuasicoherentIso T ((etalePointAlgebra A T f).piece (i + j)) hk).hom =
     MonoidalCategoryStruct.tensorHom
-        (C := Modules.{u, u} B S hS (yonedaSpace B S hS T).1 (yonedaSpace B S hS T).2)
+        (C := Modules.{u, u} B S hS (yonedaSpace B S hS T).obj (yonedaSpace B S hS T).property)
         (zariskiReadingQuasicoherentIso T ((etalePointAlgebra A T f).piece i) hi).hom
         (zariskiReadingQuasicoherentIso T ((etalePointAlgebra A T f).piece j) hj).hom ≫
       representedTensorChartMul B S hS m :=
@@ -559,7 +560,7 @@ the identification `f^*𝒜_n ≅ (Z_n)^a` carries the multiplication of `f^*�
 theorem modulePullback_mapIso_zariskiReadingQuasicoherentIso_trans_hom_mul
     {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {V U : BigFppfOver B S hS} (g : V ⟶ U) (f : yoneda.obj U ⟶ X.1) (i j : ℤ)
+    {V U : BigFppfOver B S hS} (g : V ⟶ U) (f : yoneda.obj U ⟶ X.obj) (i j : ℤ)
     (hi : ((etalePointAlgebra A U f).piece i).IsQuasicoherentOnSite)
     (hj : ((etalePointAlgebra A U f).piece j).IsQuasicoherentOnSite)
     (hk : ((etalePointAlgebra A U f).piece (i + j)).IsQuasicoherentOnSite)
@@ -574,7 +575,7 @@ theorem modulePullback_mapIso_zariskiReadingQuasicoherentIso_trans_hom_mul
       (modulePullback B S hS (Y := yonedaSpace B S hS U) (representedSpaceMap B S hS g)).map
         ((modulePullbackTensorIso B S hS (pointHom f) (A.piece i) (A.piece j)).inv ≫
           (modulePullback B S hS (pointHom f)).map
-            ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+            ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
               SheafOfModules.GradedAlgebra.mulSheaf A i j))) ≫
       (Functor.mapIso (X := (modulePullback B S hS (pointHom f)).obj (A.piece (i + j)))
           (modulePullback B S hS (Y := yonedaSpace B S hS U) (representedSpaceMap B S hS g))
@@ -633,7 +634,7 @@ attached to `𝒪_V ≅ g^*𝒪_U ⟶ g^*Z_0`. -/
 theorem modulePullback_mapIso_zariskiReadingQuasicoherentIso_trans_hom_one
     {X : AlgebraicSpaces B S hS}
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {V U : BigFppfOver B S hS} (g : V ⟶ U) (f : yoneda.obj U ⟶ X.1)
+    {V U : BigFppfOver B S hS} (g : V ⟶ U) (f : yoneda.obj U ⟶ X.obj)
     (h0 : ((etalePointAlgebra A U f).piece 0).IsQuasicoherentOnSite)
     (v : quasicoherentUnitObj B S hS U ⟶
       zariskiReadingQcoh U ((etalePointAlgebra A U f).piece 0) h0)
@@ -746,7 +747,7 @@ theorem chartPullbackIso_eq_trans_yonedaSpace (n : ℤ) :
           (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace n)))).obj) :=
   rfl
 
-include d hP in
+include d in
 /-- Step of `AlgebraicGeometry.Space.RelativeProjPoints.chartPullbackIso_trans_hom_mul`: the
 inverse of the composition comparison along `π_U ≫ u`. -/
 theorem chartPullbackIso_hom_mul_aux3 (i j : ℤ) :
@@ -757,7 +758,7 @@ theorem chartPullbackIso_hom_mul_aux3 (i j : ℤ) :
         (Y := (yonedaSpace B S hS Px.U))
         (Z := X) (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace)) (pointHom Px.toSpace)
         (A.piece i) (A.piece j) (A.piece (i + j))
-        ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j))) :=
   mulSquare_inv _ _ _ _ _
     (modulePullbackTensorIso_inv_comp_map_comp_modulePullbackCompIso_hom_app B S hS
@@ -766,10 +767,10 @@ theorem chartPullbackIso_hom_mul_aux3 (i j : ℤ) :
         (Y := (yonedaSpace B S hS Px.U))
         (Z := X) (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace)) (pointHom Px.toSpace)
         (A.piece i) (A.piece j) (A.piece (i + j))
-        ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j))
 
-include d hP in
+include d in
 /-- Step of `AlgebraicGeometry.Space.RelativeProjPoints.chartPullbackIso_trans_hom_mul`: followed
 by the identification of `u^*𝒜_n` with `Z_n^a` and `π_U^*(Z_n^a) ≅ (π_U^*Z_n)^a`. -/
 theorem chartPullbackIso_hom_mul_aux34 (i j : ℤ)
@@ -785,14 +786,14 @@ theorem chartPullbackIso_hom_mul_aux34 (i j : ℤ)
       (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace j)
       (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace (i + j)) mZ) :
     type_of% (mulSquare_comp _ _ _ _ _ _ _ _ _
-    (chartPullbackIso_hom_mul_aux3 d Px hP A i j)
+    (chartPullbackIso_hom_mul_aux3 d Px A i j)
     (modulePullback_mapIso_zariskiReadingQuasicoherentIso_trans_hom_mul B S hS A
         (d.fibreHom Px.U Px.toSpace) Px.toSpace i j
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace i)
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace j)
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace (i + j)) mZ hζ)) :=
   mulSquare_comp _ _ _ _ _ _ _ _ _
-    (chartPullbackIso_hom_mul_aux3 d Px hP A i j)
+    (chartPullbackIso_hom_mul_aux3 d Px A i j)
     (modulePullback_mapIso_zariskiReadingQuasicoherentIso_trans_hom_mul B S hS A
         (d.fibreHom Px.U Px.toSpace) Px.toSpace i j
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace i)
@@ -832,9 +833,9 @@ theorem chartPullbackIso_hom_mul_aux234 (i j : ℤ)
               (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace)) (pointHom Px.toSpace))
       (d.presentationAtlas_comp_homMk Px hP))
         (A.piece i) (A.piece j) (A.piece (i + j))
-        ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j))
-    (chartPullbackIso_hom_mul_aux34 d Px hP A hA i j mZ hζ)) :=
+    (chartPullbackIso_hom_mul_aux34 d Px A hA i j mZ hζ)) :=
   mulSquare_comp _ _ _ _ _ _ _ _ _
     (modulePullbackTensorIso_inv_comp_map_comp_eqToIso B S hS
         (X := (⟨yoneda.obj (d.fibre Px.U Px.toSpace),
@@ -853,9 +854,9 @@ theorem chartPullbackIso_hom_mul_aux234 (i j : ℤ)
               (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace)) (pointHom Px.toSpace))
       (d.presentationAtlas_comp_homMk Px hP))
         (A.piece i) (A.piece j) (A.piece (i + j))
-        ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j))
-    (chartPullbackIso_hom_mul_aux34 d Px hP A hA i j mZ hζ)
+    (chartPullbackIso_hom_mul_aux34 d Px A hA i j mZ hζ)
 
 include d hP in
 /-- **The identification `c^*π^*𝒜_n ≅ (π_U^*Z_n)^a` of the source of `ψ` on the atlas is
@@ -890,7 +891,7 @@ theorem chartPullbackIso_trans_hom_mul (i j : ℤ)
         (presentationAtlas (d.spacePresentation Px hP))
         (ObjectProperty.homMk π : (⟨P, hP⟩ : AlgebraicSpaces B S hS) ⟶ X)
         (A.piece i) (A.piece j) (A.piece (i + j))
-        ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j))
     (chartPullbackIso_hom_mul_aux234 d Px hP A hA i j mZ hζ)) :=
   mulSquare_comp _ _ _ _ _ _ _ _ _
@@ -901,7 +902,7 @@ theorem chartPullbackIso_trans_hom_mul (i j : ℤ)
         (presentationAtlas (d.spacePresentation Px hP))
         (ObjectProperty.homMk π : (⟨P, hP⟩ : AlgebraicSpaces B S hS) ⟶ X)
         (A.piece i) (A.piece j) (A.piece (i + j))
-        ((modulesTensorObjIso B S hS X.1 X.2 (A.piece i) (A.piece j)).hom ≫
+        ((modulesTensorObjIso B S hS X.obj X.property (A.piece i) (A.piece j)).hom ≫
           SheafOfModules.GradedAlgebra.mulSheaf A i j))
     (chartPullbackIso_hom_mul_aux234 d Px hP A hA i j mZ hζ)
 
@@ -917,7 +918,7 @@ variable {B S hS} {X : AlgebraicSpaces B S hS} {P : (BigFppfOver B S hS)ᵒᵖ �
   (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
   (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
 
-include d hP in
+include d in
 /-- Step of `AlgebraicGeometry.Space.RelativeProjPoints.chartPullbackIso_trans_hom_one`: the
 inverse of the composition comparison along `π_U ≫ u`. -/
 theorem chartPullbackIso_hom_one_aux3 :
@@ -936,7 +937,7 @@ theorem chartPullbackIso_hom_one_aux3 :
         (Z := X) (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace)) (pointHom Px.toSpace)
         (A.piece 0) (SheafOfModules.GradedAlgebra.oneHom A))
 
-include d hP in
+include d in
 /-- Step of `AlgebraicGeometry.Space.RelativeProjPoints.chartPullbackIso_trans_hom_one`: followed
 by the identification of `u^*𝒜_0` with `Z_0^a` and `π_U^*(Z_0^a) ≅ (π_U^*Z_0)^a`. -/
 theorem chartPullbackIso_hom_one_aux34
@@ -949,12 +950,12 @@ theorem chartPullbackIso_hom_one_aux34
         (modulePullback B S hS (pointHom Px.toSpace)).map
           (SheafOfModules.GradedAlgebra.oneHom A)) vZ) :
     type_of% (unitSquare_comp _ _ _ _ _
-    (chartPullbackIso_hom_one_aux3 d Px hP A)
+    (chartPullbackIso_hom_one_aux3 d Px A)
     (modulePullback_mapIso_zariskiReadingQuasicoherentIso_trans_hom_one B S hS A
         (d.fibreHom Px.U Px.toSpace) Px.toSpace
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace 0) vZ hζ)) :=
   unitSquare_comp _ _ _ _ _
-    (chartPullbackIso_hom_one_aux3 d Px hP A)
+    (chartPullbackIso_hom_one_aux3 d Px A)
     (modulePullback_mapIso_zariskiReadingQuasicoherentIso_trans_hom_one B S hS A
         (d.fibreHom Px.U Px.toSpace) Px.toSpace
         (isQuasicoherentOnSite_etalePointAlgebra_piece A hA Px.toSpace 0) vZ hζ)
@@ -989,7 +990,7 @@ theorem chartPullbackIso_hom_one_aux234
               (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace)) (pointHom Px.toSpace))
       (d.presentationAtlas_comp_homMk Px hP))
         (A.piece 0) (SheafOfModules.GradedAlgebra.oneHom A))
-    (chartPullbackIso_hom_one_aux34 d Px hP A hA vZ hζ)) :=
+    (chartPullbackIso_hom_one_aux34 d Px A hA vZ hζ)) :=
   unitSquare_comp _ _ _ _ _
     (modulePullbackUnitIso_inv_comp_map_comp_eqToIso B S hS
         (X := (⟨yoneda.obj (d.fibre Px.U Px.toSpace),
@@ -1008,7 +1009,7 @@ theorem chartPullbackIso_hom_one_aux234
               (representedSpaceMap B S hS (d.fibreHom Px.U Px.toSpace)) (pointHom Px.toSpace))
       (d.presentationAtlas_comp_homMk Px hP))
         (A.piece 0) (SheafOfModules.GradedAlgebra.oneHom A))
-    (chartPullbackIso_hom_one_aux34 d Px hP A hA vZ hζ)
+    (chartPullbackIso_hom_one_aux34 d Px A hA vZ hζ)
 
 include d hP in
 /-- **The identification `c^*π^*𝒜_n ≅ (π_U^*Z_n)^a` of the source of `ψ` on the atlas is

@@ -65,11 +65,11 @@ of `X` and the finite étale covers of `X`. -/
 @[stacks 03RV "the equivalence of categories; the object-level statement is \
   Stacks.EtaleCohomology.isFiniteLocallyConstant_iff_finiteEtaleRepresentable"]
 public noncomputable def finiteLocallyConstantFiniteEtaleEquivalence :
-    FiniteLocallyConstantSheaf B X ≌ FiniteEtaleOver X.1 :=
+    FiniteLocallyConstantSheaf B X ≌ FiniteEtaleOver X.obj :=
   (finiteSmallEtaleToFiniteLocallyConstant B X).asEquivalence.symm.trans
     (finiteEtaleSiteEquivalence B X)
 
-variable [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
 
 /-- For a connected scheme `X` with a geometric point `x`, the equivalence between the finite
 locally constant sheaves of sets on the small étale site of `X` and the finite sets with a
@@ -81,17 +81,17 @@ continuous action of the étale fundamental group `π₁(X, x)`. It is
   π₁(X, x)-sets"]
 public noncomputable def finiteLocallyConstantSetsEquivalence :
     FiniteLocallyConstantSheaf B X ≌
-      ContAction FintypeCat.{u + 1} (EtaleFundamentalGroup X.1 x) :=
+      ContAction FintypeCat.{u + 1} (EtaleFundamentalGroup X.obj x) :=
   (finiteLocallyConstantFiniteEtaleEquivalence B X).trans
-    ((finiteEtaleEquivalenceOfIsGaloisCategory X.1 x).trans
-      (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup X.1 x)))
+    ((finiteEtaleEquivalenceOfIsGaloisCategory X.obj x).trans
+      (contActionUniverseEquivalence.{u, u + 1} (EtaleFundamentalGroup X.obj x)))
 
 /-- For a connected scheme with a geometric point there is an equivalence between the finite
 locally constant sheaves of sets on its small étale site and the finite sets with a continuous
 action of its étale fundamental group. -/
 public theorem nonempty_finiteLocallyConstantSetsEquivalence :
     Nonempty (FiniteLocallyConstantSheaf B X ≌
-      ContAction FintypeCat.{u + 1} (EtaleFundamentalGroup X.1 x)) :=
+      ContAction FintypeCat.{u + 1} (EtaleFundamentalGroup X.obj x)) :=
   ⟨finiteLocallyConstantSetsEquivalence B X x⟩
 
 end AlgebraicGeometry

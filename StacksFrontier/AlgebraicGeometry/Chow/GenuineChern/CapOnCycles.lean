@@ -130,14 +130,14 @@ theorem chernCapOnCycles_finsum (k : ℤ) (j : Fin (r + 1)) {J : Type u}
     (hDim : ∀ t, schemeDeltaDimension C ((W t).subschemeι ≫ sX) = (k : EInt))
     (hLocal : LocallyFinite fun t ↦ ((W t).support : Set X)) (n : J → ℤ)
     (α : CycleGroup C sX k)
-    (hα : ∀ x : X, α.1 x = ∑ᶠ t : J, n t *
-      (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ t : J, n t *
+      (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k).val x) :
     ∃ β : CycleGroup C sX (k - (j : ℤ)),
       chernCapOnCycles C sX E r k j α = QuotientAddGroup.mk β ∧
-      ∀ x : X, β.1 x = ∑ᶠ t : J, n t *
+      ∀ x : X, β.val x = ∑ᶠ t : J, n t *
         (chernClassComponentCycle C sX E r
           (fun g ↦ AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback g E r) k j
-          (chernCycleRule C r) (W t) (hW t) (hDim t)).1 x :=
+          (chernCycleRule C r) (W t) (hW t) (hDim t)).val x :=
   chernClassCap_finsum C sX E r _ k j _ W hW hDim hLocal n α hα
 
 /-- **Stacks 02U5, clause (2)**, on a finite presentation: if `α = ∑ n_t [W_t]` with each `W_t`
@@ -146,8 +146,8 @@ theorem chernCapOnCycles_sum (k : ℤ) (j : Fin (r + 1)) {J : Type u} [Fintype J
     (W : J → X.IdealSheafData) (hW : ∀ t, IsIntegral (W t).subscheme)
     (hDim : ∀ t, schemeDeltaDimension C ((W t).subschemeι ≫ sX) = (k : EInt)) (n : J → ℤ)
     (α : CycleGroup C sX k)
-    (hα : ∀ x : X, α.1 x = ∑ᶠ t : J, n t *
-      (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k).1 x) :
+    (hα : ∀ x : X, α.val x = ∑ᶠ t : J, n t *
+      (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k).val x) :
     chernCapOnCycles C sX E r k j α =
       ∑ t : J, n t • chernCapOnCycles C sX E r k j
         (cycleAssociatedToClosedSubscheme C sX (W t).subschemeι k) := by

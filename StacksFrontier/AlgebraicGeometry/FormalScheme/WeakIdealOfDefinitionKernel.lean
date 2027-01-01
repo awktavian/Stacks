@@ -95,23 +95,23 @@ every projection are equal: the apex is isomorphic to the subring of compatible 
 product of the components, where the projections are the coordinates. -/
 theorem eq_of_isLimit {J : Type u} [Category.{u} J] {F : J ⥤ TopCommRingCat.{u}}
     {c : Cone F} (hc : IsLimit c) {x y : c.pt.α}
-    (h : ∀ j, (c.π.app j).1 x = (c.π.app j).1 y) : x = y := by
+    (h : ∀ j, (c.π.app j).val x = (c.π.app j).val y) : x = y := by
   let e := IsLimit.conePointUniqueUpToIso hc (TopCommRingCat.limitConeIsLimit F)
-  have ev : ∀ {A B : TopCommRingCat.{u}} {g g' : A ⟶ B}, g = g' → ∀ z, g.1 z = g'.1 z :=
+  have ev : ∀ {A B : TopCommRingCat.{u}} {g g' : A ⟶ B}, g = g' → ∀ z, g.val z = g'.val z :=
     fun hg z => by rw [hg]
-  have key : e.hom.1 x = e.hom.1 y := by
+  have key : e.hom.val x = e.hom.val y := by
     apply Subtype.ext
     funext j
     have hcomp := IsLimit.conePointUniqueUpToIso_hom_comp hc
       (TopCommRingCat.limitConeIsLimit F) j
     exact (ev hcomp x).trans ((h j).trans (ev hcomp y).symm)
-  exact (ev e.hom_inv_id x).symm.trans ((congrArg e.inv.1 key).trans (ev e.hom_inv_id y))
+  exact (ev e.hom_inv_id x).symm.trans ((congrArg e.inv.val key).trans (ev e.hom_inv_id y))
 
 /-- An element of the apex of a limit cone of topological rings all of whose projections vanish
 on it is zero. -/
 theorem eq_zero_of_isLimit {J : Type u} [Category.{u} J] {F : J ⥤ TopCommRingCat.{u}}
-    {c : Cone F} (hc : IsLimit c) {x : c.pt.α} (h : ∀ j, (c.π.app j).1 x = 0) : x = 0 :=
-  eq_of_isLimit hc fun j => (h j).trans (map_zero (c.π.app j).1).symm
+    {c : Cone F} (hc : IsLimit c) {x : c.pt.α} (h : ∀ j, (c.π.app j).val x = 0) : x = 0 :=
+  eq_of_isLimit hc fun j => (h j).trans (map_zero (c.π.app j).val).symm
 
 /-- A section of a sheaf of topological rings over an open covered by a family of opens, whose
 restriction to each member of the family vanishes, is zero. This is the elementwise form of the
@@ -119,7 +119,7 @@ sheaf condition, read off the limit presenting the sections over a union. -/
 theorem eq_zero_of_restrict_eq_zero {Z : TopCat.{u}} {F : Z.Presheaf TopCommRingCat.{u}}
     (hF : F.IsSheaf) {ι : Type u} (W : ι → Opens Z) (V : Opens Z) (hWV : ∀ i, W i ≤ V)
     (hcover : V ≤ iSup W) {s : (F.obj (op V)).α}
-    (hzero : ∀ i, (F.map (homOfLE (hWV i)).op).1 s = 0) :
+    (hzero : ∀ i, (F.map (homOfLE (hWV i)).op).val s = 0) :
     s = 0 := by
   obtain rfl : V = iSup W := le_antisymm hcover (iSup_le hWV)
   obtain ⟨hc⟩ := hF.isSheafPairwiseIntersections W
@@ -131,9 +131,9 @@ theorem eq_zero_of_restrict_eq_zero {Z : TopCat.{u}} {F : Z.Presheaf TopCommRing
       exact hzero i
     | pair i i' =>
       change (F.map ((homOfLE (le_iSup W i)).op ≫
-        (homOfLE (inf_le_left : W i ⊓ W i' ≤ W i)).op)).1 s = 0
+        (homOfLE (inf_le_left : W i ⊓ W i' ≤ W i)).op)).val s = 0
       rw [F.map_comp]
-      change (F.map _).1 ((F.map _).1 s) = 0
+      change (F.map _).val ((F.map _).val s) = 0
       rw [hzero i, map_zero]
 
 /-- A section of a sheaf of topological rings vanishing in a neighbourhood of every point of its
@@ -141,7 +141,7 @@ domain is zero. -/
 theorem eq_zero_of_locally_zero {Z : TopCat.{u}} {F : Z.Presheaf TopCommRingCat.{u}}
     (hF : F.IsSheaf) {V : Opens Z} {s : (F.obj (op V)).α}
     (h : ∀ p ∈ V, ∃ (W : Opens Z) (hW : W ≤ V),
-      p ∈ W ∧ (F.map (homOfLE hW).op).1 s = 0) :
+      p ∈ W ∧ (F.map (homOfLE hW).op).val s = 0) :
     s = 0 := by
   choose W hWV hpW hzero using fun p : V => h p p.property
   exact eq_zero_of_restrict_eq_zero hF W V hWV
@@ -159,15 +159,15 @@ subpresheaf condition is the naturality of `f^♯` and the sheaf condition is th
 `𝒪_Y`. -/
 @[sga "3 VIIA 1.3" "more general"]
 def ker (f : Y ⟶ X) : IdealSheaf X where
-  ideal U := RingHom.ker (f.toHom.c.app (op U)).1
+  ideal U := RingHom.ker (f.toHom.c.app (op U)).val
   map_mem := by
     intro U V hVU s hs
     have hnat := congrArg (fun g : X.presheaf.obj (op U) ⟶
-        (f.toHom.base _* Y.presheaf).obj (op V) => g.1 s)
+        (f.toHom.base _* Y.presheaf).obj (op V) => g.val s)
       (f.toHom.c.naturality (homOfLE hVU).op)
     refine RingHom.mem_ker.mpr (hnat.trans ?_)
-    change ((f.toHom.base _* Y.presheaf).map (homOfLE hVU).op).1
-      ((f.toHom.c.app (op U)).1 s) = 0
+    change ((f.toHom.base _* Y.presheaf).map (homOfLE hVU).op).val
+      ((f.toHom.c.app (op U)).val s) = 0
     rw [RingHom.mem_ker.mp hs, map_zero]
   mem_of_locally_mem := by
     intro U s hlocal
@@ -175,18 +175,18 @@ def ker (f : Y ⟶ X) : IdealSheaf X where
     obtain ⟨V, hVU, hpV, hmem⟩ := hlocal (f.toHom.base p) hp
     refine ⟨(Opens.map f.toHom.base).obj V, fun q hq => hVU hq, hpV, ?_⟩
     exact (congrArg (fun g : X.presheaf.obj (op U) ⟶
-        (f.toHom.base _* Y.presheaf).obj (op V) => g.1 s)
+        (f.toHom.base _* Y.presheaf).obj (op V) => g.val s)
       (f.toHom.c.naturality (homOfLE hVU).op)).symm.trans (RingHom.mem_ker.mp hmem)
 
 /-- The ideal of `ker f` over `U` is the kernel of `f^♯` on sections over `U`. -/
 @[simp]
 theorem ker_ideal (f : Y ⟶ X) (U : Opens X) :
-    (ker f).ideal U = RingHom.ker (f.toHom.c.app (op U)).1 :=
+    (ker f).ideal U = RingHom.ker (f.toHom.c.app (op U)).val :=
   rfl
 
 /-- A section `s` over `U` lies in `ker f` if and only if `f^♯ s = 0`. -/
 theorem mem_ker_iff {f : Y ⟶ X} {U : Opens X} {s : (X.presheaf.obj (op U)).α} :
-    s ∈ (ker f).ideal U ↔ (f.toHom.c.app (op U)).1 s = 0 :=
+    s ∈ (ker f).ideal U ↔ (f.toHom.c.app (op U)).val s = 0 :=
   RingHom.mem_ker
 
 /-- The kernel ideal sheaf grows when the morphism is precomposed: a thickening factoring
@@ -199,7 +199,7 @@ theorem ker_le_ker_comp {Z : LTRS.{u}} (f : Z ⟶ Y) (g : Y ⟶ X) (U : Opens X)
   rw [show (Hom.toHom (f ≫ g)).c.app (op U) = (Hom.toHom g).c.app (op U) ≫
       (Hom.toHom f).c.app ((Opens.map (Hom.toHom g).base).op.obj (op U)) from
     PresheafedSpace.comp_c_app _ _ _]
-  change ((Hom.toHom f).c.app _).1 (((Hom.toHom g).c.app (op U)).1 s) = 0
+  change ((Hom.toHom f).c.app _).val (((Hom.toHom g).c.app (op U)).val s) = 0
   rw [mem_ker_iff.mp hs, map_zero]
 
 /-! ### When the kernel is a weak ideal of definition -/
@@ -213,7 +213,7 @@ theorem isWeakIdealOfDefinitionOn_ker (f : Y ⟶ X) (𝒜 : Opens X → Prop)
       IsOpen ({0} : Set (Y.presheaf.obj (op ((Opens.map f.toHom.base).obj U))).α))
     (hnilp : ∀ U : Opens X, 𝒜 U → ∀ s ∈ (ker f).ideal U, IsTopologicallyNilpotent s) :
     (ker f).IsWeakIdealOfDefinitionOn 𝒜 :=
-  fun U hU => ⟨(hzero U hU).preimage (f.toHom.c.app (op U)).2, hnilp U hU⟩
+  fun U hU => ⟨(hzero U hU).preimage (f.toHom.c.app (op U)).property, hnilp U hU⟩
 
 /-- The kernel ideal sheaf of a morphism `f : Z ⟶ X` out of the pseudo-discretisation of a
 scheme is a weak ideal of definition over a class `𝒜` of opens of `X` whose members have

@@ -43,6 +43,13 @@ that perfectness is preserved) and commute with restriction
 * [Stacks Project, Tag 09IV](https://stacks.math.columbia.edu/tag/09IV)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits StacksDraft.DerivedModel
@@ -52,8 +59,6 @@ universe w w' u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] pointTopology smallEtaleRingedSite_hasSheafify
   smallEtaleRingedSite_wEqualsLocallyBijective smallEtaleRingedSite_hasSheafify_over
@@ -70,31 +75,31 @@ categories are taken at arbitrary models; quasi-separation is absolute, over the
 the base category of schemes. -/
 @[stacks 09IX]
 theorem exists_isPerfect_restrict_iso_biprod_of_isPerfect
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (W : Subfunctor X.1) (hW : IsOpenSubspace B S hS W)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (W : Subfunctor X.obj) (hW : IsOpenSubspace B S hS W)
     (hWqc : IsQuasiCompactSpace B S hS W.toFunctor)
-    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.1 X.2)]
-    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
-      (openSubspaceSpace B S hS W hW).2)]
-    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
-      (openSubspaceSpace B S hS W hW).2))
-    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).1
-      (openSubspaceSpace B S hS W hW).2).IsPerfect P) :
-    ∃ R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2),
-      (smallEtaleRingedSite B S hS X.1 X.2).IsPerfect R ∧
-      ∃ C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
-          (openSubspaceSpace B S hS W hW).2),
+    [hDX : HasDerivedCategory.{w} (Modules.{u, u} B S hS X.obj X.property)]
+    [hDW : HasDerivedCategory.{w'} (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
+      (openSubspaceSpace B S hS W hW).property)]
+    (P : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
+      (openSubspaceSpace B S hS W hW).property))
+    (hP : (smallEtaleRingedSite B S hS (openSubspaceSpace B S hS W hW).obj
+      (openSubspaceSpace B S hS W hW).property).IsPerfect P) :
+    ∃ R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property),
+      (smallEtaleRingedSite B S hS X.obj X.property).IsPerfect R ∧
+      ∃ C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
+          (openSubspaceSpace B S hS W hW).property),
         Nonempty ((etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
           (isEtale_openSubspaceHom B S hS W hW)).mapDerivedCategory.obj R ≅ P ⊞ C) := by
   -- the biproducts of the given model, fixed before the standard models enter the context
-  have hbi : ∀ A C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).1
-      (openSubspaceSpace B S hS W hW).2), HasBinaryBiproduct A C := fun _ _ => inferInstance
+  have hbi : ∀ A C : DerivedCategory (Modules.{u, u} B S hS (openSubspaceSpace B S hS W hW).obj
+      (openSubspaceSpace B S hS W hW).property), HasBinaryBiproduct A C := fun _ _ => inferInstance
   let F := etaleModulePullback.{u, u} B S hS (openSubspaceHom B S hS W hW)
     (isEtale_openSubspaceHom B S hS W hW)
-  let stdX := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+  let stdX := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let stdW := HasDerivedCategory.standard (Modules.{u, u} B S hS
-    (openSubspaceSpace B S hS W hW).1 (openSubspaceSpace B S hS W hW).2)
+    (openSubspaceSpace B S hS W hW).obj (openSubspaceSpace B S hS W hW).property)
   let ΨX := modelEquiv stdX hDX
   let ΨW := modelEquiv stdW hDW
   -- the perfect object `P` at the standard model
@@ -102,21 +107,23 @@ theorem exists_isPerfect_restrict_iso_biprod_of_isPerfect
   let P₀ := ΨW.inverse.obj P
   -- the zero object of `D_QCoh(𝒪_X)`, at the standard model
   obtain ⟨Z, hZ₀⟩ :=
-    (inferInstance : HasZeroObject (@DerivedCategory (Modules.{u, u} B S hS X.1 X.2) _ _ stdX)).zero
-  let E : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2 :=
+    (inferInstance : HasZeroObject
+        (@DerivedCategory (Modules.{u, u} B S hS X.obj X.property) _ _ stdX)).zero
+  let E : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property :=
     ⟨Z, fun i => SheafOfModules.IsQuasicoherentOnSite.of_isZero
       ((@DerivedCategory.homologyFunctor _ _ _ stdX i).map_isZero hZ₀)⟩
   obtain ⟨R₀, -, hR₀, -, C₀, e, -, -⟩ :=
     exists_isPerfect_restrict_iso_biprod_isFiniteSumOfPositiveShifts B.contains_terminal X hXqc
       hXqs W hW hWqc Set.univ isClosed_univ
-      (isQuasiCompact_ι_openSubspacesOrderIso_symm_compl_univ B S hS X.1 X.2) E P₀
+      (isQuasiCompact_ι_openSubspacesOrderIso_symm_compl_univ B S hS X.obj X.property) E P₀
       ⟨Pc, hPc, ⟨((modelInverseCompQIso stdW hDW).app Pc).symm ≪≫ ΨW.inverse.mapIso eP⟩⟩
       (fun _ => Set.subset_univ _) 0
   -- carry `R₀` to the given model of `D(𝒪_X)`
   obtain ⟨Rc, hRc, ⟨eR⟩⟩ := hR₀
   refine ⟨ΨX.functor.obj R₀, ⟨Rc, hRc, ⟨((modelCompQIso stdX hDX).app Rc).symm ≪≫
     ΨX.functor.mapIso eR⟩⟩, ΨW.functor.obj C₀, ⟨?_⟩⟩
-  have := preservesBinaryBiproduct_of_preservesBinaryProduct ΨW.functor (X := P₀) (Y := C₀)
+  have : ΨW.functor.Additive := modelEquiv_functor_additive stdW hDW
+  have := preservesBinaryBiproducts_of_preservesBiproducts ΨW.functor
   exact (modelEquivCompMapDerivedCategoryIso F stdX hDX hDW).app R₀ ≪≫
     ((mapDerivedCategoryCompModelEquivIso F stdX stdW hDW).app R₀).symm ≪≫
     ΨW.functor.mapIso e ≪≫ ΨW.functor.mapBiprod P₀ C₀ ≪≫

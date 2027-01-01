@@ -87,10 +87,10 @@ variable {Bb X' Y : AlgebraicSpaces C S hS}
 
 namespace ChartLiftPresentation.Restriction
 
-variable {C S hS} {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.1}
-  {a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
-  {U' : SmallEtale C S hS X'.1} {P : ChartLiftPresentation C S hS p q a.hom U'}
-  {V' : SmallEtale C S hS X'.1} (R : Restriction P V')
+variable {C S hS} {p : X' ⟶ Bb} {q : Y ⟶ Bb} {Z : ClosedSubspaces C S hS X'.obj}
+  {a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶ Y}
+  {U' : SmallEtale C S hS X'.obj} {P : ChartLiftPresentation C S hS p q a.hom U'}
+  {V' : SmallEtale C S hS X'.obj} (R : Restriction P V')
 
 /-- **The morphism of the two presented étale charts of the closed subspace.**  The restricted
 presentation presents the étale chart `X ×_{X'} V'` of `Z` and the original one presents
@@ -105,7 +105,7 @@ def subEtaleChartMap :
 /-- The morphism of the big fppf site underlying the morphism of presented charts is
 `AlgebraicGeometry.Space.ChartLiftPresentation.Restriction.subMap`. -/
 theorem toOver_map_subEtaleChartMap :
-    (SmallEtale.toOver C S hS Z.1.toFunctor).map (R.subEtaleChartMap (Z := Z) (a := a)) =
+    (SmallEtale.toOver C S hS Z.val.toFunctor).map (R.subEtaleChartMap (Z := Z) (a := a)) =
       R.subMap :=
   rfl
 

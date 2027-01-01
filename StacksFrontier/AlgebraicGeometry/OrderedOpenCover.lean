@@ -123,7 +123,8 @@ theorem isBasis_range_compactOpens :
     Opens.IsBasis (Set.range fun V : T.CompactOpens => (V : T.Opens)) := by
   rw [Opens.isBasis_iff_nbhd]
   intro V x hx
-  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ := T.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+  obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
+    T.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   exact ⟨(U : T.Opens), ⟨⟨(U : T.Opens), hU.isCompact⟩, rfl⟩, hxU, hUV⟩
 
 /-- **The quasi-compact opens cover a scheme**, since the affine opens do. -/
@@ -145,8 +146,8 @@ theorem existsUnique_hom_of_compatible_compactOpens {X : Scheme.{u}}
   obtain ⟨f, hf, huniq⟩ := existsUnique_hom_of_compatible
     (U := fun V : T.CompactOpens => (V : T.Opens)) (isOpenCover_compactOpens T)
     (fun _ _ => Subtype.coe_le_coe.symm) (isBasis_range_compactOpens T)
-    (fun V => g V.1 V.2) fun V W h => hg _ _ V.2 W.2 h
-  exact ⟨f, fun V hV => hf ⟨V, hV⟩, fun f' hf' => huniq f' fun V => hf' V.1 V.2⟩
+    (fun V => g V.val V.property) fun V W h => hg _ _ V.property W.property h
+  exact ⟨f, fun V hV => hf ⟨V, hV⟩, fun f' hf' => huniq f' fun V => hf' V.val V.property⟩
 
 end AlgebraicGeometry.Scheme
 

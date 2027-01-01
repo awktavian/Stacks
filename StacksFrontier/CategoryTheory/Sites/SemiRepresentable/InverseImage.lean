@@ -81,7 +81,7 @@ on the disjoint-union site `C / K`. -/
 noncomputable def localizationInverseImage (A : Type u') [Category.{v'} A] :
     Sheaf J A ⥤ Sheaf (componentwiseTopology J K) A :=
   componentInverseImage J K A ⋙
-    (formalCoproductSliceSheavesEquivalence J K A).1.inverse
+    (formalCoproductSliceSheavesEquivalence J K A).val.inverse
 
 /-- Evaluating the family of component inverse images at the index `i` gives the inverse image
 along the localization at `K.obj i`. -/
@@ -94,11 +94,11 @@ def componentInverseImageCompEvalIso (A : Type u') [Category.{v'} A] (i : K.I) :
 categories, the localization inverse image is componentwise restriction. -/
 noncomputable def localizationInverseImageCompEquivalenceIso (A : Type u') [Category.{v'} A] :
     localizationInverseImage J K A ⋙
-        (formalCoproductSliceSheavesEquivalence J K A).1.functor ≅
+        (formalCoproductSliceSheavesEquivalence J K A).val.functor ≅
       componentInverseImage J K A :=
   Functor.associator _ _ _ ≪≫
     Functor.isoWhiskerLeft (componentInverseImage J K A)
-      (formalCoproductSliceSheavesEquivalence J K A).1.counitIso ≪≫
+      (formalCoproductSliceSheavesEquivalence J K A).val.counitIso ≪≫
     Functor.rightUnitor _
 
 /-- Restricting the localization inverse image of a sheaf to the `i`-th component of `C / K`
@@ -106,7 +106,7 @@ recovers the inverse image along the localization at `K.obj i`. -/
 noncomputable def localizationInverseImageCompEvalIso (A : Type u') [Category.{v'} A]
     (i : K.I) :
     localizationInverseImage J K A ⋙
-        ((formalCoproductSliceSheavesEquivalence J K A).1.functor ⋙
+        ((formalCoproductSliceSheavesEquivalence J K A).val.functor ⋙
           Pi.eval (fun j : K.I ↦ Sheaf (J.over (K.obj j)) A) i) ≅
       J.overPullback A (K.obj i) :=
   (Functor.associator _ _ _).symm ≪≫
@@ -149,10 +149,10 @@ private theorem localizationInverseImage_preservesZeroMorphisms_aux :
   exact Functor.preservesZeroMorphisms_comp _ _
 
 private theorem componentRestriction_preservesZeroMorphisms_aux (i : K.I) :
-    ((formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).1.functor ⋙
+    ((formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).val.functor ⋙
       Pi.eval (fun j : K.I ↦ Sheaf (J.over (K.obj j))
         AddCommGrpCat.{u'}) i).PreservesZeroMorphisms := by
-  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).1
+  let e := (formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).val
   have : e.functor.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_full _
   have : (Pi.eval (fun j : K.I ↦ Sheaf (J.over (K.obj j))
       AddCommGrpCat.{u'}) i).PreservesZeroMorphisms :=
@@ -173,7 +173,7 @@ respects any choices of zero morphisms. -/
 instance componentRestriction_preservesZeroMorphisms (i : K.I)
     [HasZeroMorphisms (Sheaf (componentwiseTopology J K) AddCommGrpCat.{u'})]
     [HasZeroMorphisms (Sheaf (J.over (K.obj i)) AddCommGrpCat.{u'})] :
-    ((formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).1.functor ⋙
+    ((formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).val.functor ⋙
       Pi.eval (fun j : K.I ↦ Sheaf (J.over (K.obj j))
         AddCommGrpCat.{u'}) i).PreservesZeroMorphisms := by
   convert componentRestriction_preservesZeroMorphisms_aux J K i using 1 <;>
@@ -205,7 +205,7 @@ noncomputable def localizationInverseImageMapHomologicalComplexComponentIso (i :
     [HasZeroMorphisms (Sheaf (componentwiseTopology J K) AddCommGrpCat.{u'})]
     [HasZeroMorphisms (Sheaf (J.over (K.obj i)) AddCommGrpCat.{u'})] :
     localizationInverseImageMapHomologicalComplex J K ⋙
-        (((formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).1.functor ⋙
+        (((formalCoproductSliceSheavesEquivalence J K AddCommGrpCat.{u'}).val.functor ⋙
           Pi.eval (fun j : K.I ↦ Sheaf (J.over (K.obj j))
             AddCommGrpCat.{u'}) i).mapHomologicalComplex (ComplexShape.up ℤ)) ≅
       (J.overPullback AddCommGrpCat.{u'} (K.obj i)).mapHomologicalComplex

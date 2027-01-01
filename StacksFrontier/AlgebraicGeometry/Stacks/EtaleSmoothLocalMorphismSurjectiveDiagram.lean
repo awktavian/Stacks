@@ -77,7 +77,7 @@ abbrev HasSurjectiveEtaleSmoothDiagram
     (a : algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳)
     (b : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒴)
     (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom),
+    (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom),
       IsSurjective B S hS a ∧
       IsRelativelySmooth B S hS b.hom ∧
       (∀ (Q : Bicategory.TwoCommSq b.hom f.hom)

@@ -336,8 +336,9 @@ end Generic
 
 section Comparison
 
-attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.hasSheafifyOverOpen
-  Stacks.Topology.RingedSpaceSheafifyOpens.wEqualsLocallyBijectiveOverOpen
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-- Restriction of modules along an inclusion of opens is additive, being a pushforward. -/
 local instance additiveOverMapOpen {T W : Opens X.carrier} (hTW : T ≤ W) :

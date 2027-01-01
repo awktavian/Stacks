@@ -79,7 +79,7 @@ private theorem cokernel_map_comp_cokernel_map {C : Type*} [Category C]
     [Limits.HasZeroMorphisms C] {A B A' B' : C} (f : A ⟶ B) (g : A' ⟶ B')
     [Limits.HasCokernel f] [Limits.HasCokernel g] (p : A ⟶ A') (q : B ⟶ B') (p' : A' ⟶ A)
     (q' : B' ⟶ B) (w : f ≫ q = p ≫ g) (w' : g ≫ q' = p' ≫ f) (hq : q ≫ q' = 𝟙 B) :
-    Limits.cokernel.map f g p q w ≫ Limits.cokernel.map g f p' q' w' = 𝟙 _ := by
+    Limits.cokernel.map f g p q w.symm ≫ Limits.cokernel.map g f p' q' w'.symm = 𝟙 _ := by
   refine (cancel_epi (Limits.cokernel.π f)).mp ?_
   rw [← Category.assoc, Limits.cokernel.π_desc, Category.assoc, Limits.cokernel.π_desc,
     ← Category.assoc, hq, Category.id_comp, Category.comp_id]

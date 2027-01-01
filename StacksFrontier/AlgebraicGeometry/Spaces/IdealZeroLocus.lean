@@ -165,7 +165,7 @@ attribute [local instance] pointTopology
 whole structure sheaf. -/
 def unitSieve (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (P : SmallEtale B S hS X.1) : Sieve P where
+    (P : SmallEtale B S hS X.obj) : Sieve P where
   arrows Y _ := I.obj (op Y) = ⊤
   downward_closed hg k := SheafOfModules.Submodule.unit_obj_eq_top_of_map I k.op hg
 
@@ -174,20 +174,20 @@ def unitSieve (X : AlgebraicSpaces B S hS)
 complement of `AlgebraicGeometry.Space.idealZeroLocus`, and it is open. -/
 def idealUnitLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) :
-    Set (points B S hS X.1) :=
-  {x | ∃ V : SmallEtale B S hS X.1, I.obj (op V) = ⊤ ∧
+    Set (points B S hS X.obj) :=
+  {x | ∃ V : SmallEtale B S hS X.obj, I.obj (op V) = ⊤ ∧
     x ∈ Set.range (pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom)}
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom)}
 
 /-- A point lies in the unit locus exactly when some étale chart on which the sheaf of ideals is
 the whole structure sheaf has it in its image. -/
 theorem mem_idealUnitLocus_iff (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (x : points B S hS X.1) :
+    (x : points B S hS X.obj) :
     x ∈ idealUnitLocus B S hS X I ↔
-      ∃ V : SmallEtale B S hS X.1, I.obj (op V) = ⊤ ∧
+      ∃ V : SmallEtale B S hS X.obj, I.obj (op V) = ⊤ ∧
         x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom) :=
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom) :=
   Iff.rfl
 
 /-- **The unit locus of a sheaf of ideals is open.** It is the union, over the étale charts on
@@ -197,16 +197,16 @@ theorem isOpen_idealUnitLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) :
     IsOpen (idealUnitLocus B S hS X I) := by
   have hrw : idealUnitLocus B S hS X I =
-      ⋃ V : SmallEtale B S hS X.1,
+      ⋃ V : SmallEtale B S hS X.obj,
         {x | I.obj (op V) = ⊤ ∧ x ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom)} := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom)} := by
     ext x
     simp only [mem_idealUnitLocus_iff, Set.mem_iUnion, Set.mem_ofPred_eq]
   rw [hrw]
   refine isOpen_iUnion fun V ↦ ?_
   by_cases hV : I.obj (op V) = ⊤
   · simp only [hV, true_and]
-    exact (isOpenMap_pointsMap_of_presheafEtale B S hS V.1.hom V.property).isOpen_range
+    exact (isOpenMap_pointsMap_of_presheafEtale B S hS V.obj.hom V.property).isOpen_range
   · simp only [hV, false_and, Set.ofPred_false]
     exact isOpen_empty
 
@@ -220,28 +220,29 @@ lifts to the fibre product by `AlgebraicGeometry.Space.exists_points_of_isPullba
 sheaf of ideals stays the whole structure sheaf under restriction. -/
 theorem mem_idealUnitLocus_iff_exists_over (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (V : SmallEtale B S hS X.1)
-    (y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))) :
-    pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom y ∈
+    (V : SmallEtale B S hS X.obj)
+    (y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))) :
+    pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom y ∈
         idealUnitLocus B S hS X I ↔
-      ∃ (W : SmallEtale B S hS X.1) (g : W ⟶ V), I.obj (op W) = ⊤ ∧
+      ∃ (W : SmallEtale B S hS X.obj) (g : W ⟶ V), I.obj (op W) = ⊤ ∧
         y ∈ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W))
-          (yoneda.map ((SmallEtale.toOver B S hS X.1).map g))) := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W))
+          (yoneda.map ((SmallEtale.toOver B S hS X.obj).map g))) := by
   constructor
   · rintro ⟨V', hV', y', hy'⟩
-    have hrep : yoneda.relativelyRepresentable V'.1.hom := V'.property.rep
-    have hqEtale : Etale ((BigFppfOver.toScheme B S hS).map (hrep.snd V.1.hom)) :=
-      V'.property.property V.1.hom (hrep.fst V.1.hom) (hrep.snd V.1.hom)
-        (hrep.isPullback V.1.hom)
-    have hsq : IsPullback (yoneda.map (hrep.fst' V.1.hom)) (yoneda.map (hrep.snd V.1.hom))
-        V'.1.hom V.1.hom := hrep.isPullback' V.1.hom
-    let W : SmallEtale B S hS X.1 :=
-      ⟨CostructuredArrow.mk (yoneda.map (hrep.snd V.1.hom) ≫ V.1.hom),
-        etale_comp_of_scheme B S hS (hrep.snd V.1.hom) V.1.hom hqEtale V.property⟩
-    refine ⟨W, ObjectProperty.homMk (CostructuredArrow.homMk (hrep.snd V.1.hom) rfl),
+    have hrep : yoneda.relativelyRepresentable V'.obj.hom := V'.property.rep
+    have hqEtale : Etale ((BigFppfOver.toScheme B S hS).map (hrep.snd V.obj.hom)) :=
+      V'.property.property V.obj.hom (hrep.fst V.obj.hom) (hrep.snd V.obj.hom)
+        (hrep.isPullback V.obj.hom)
+    have hsq : IsPullback (yoneda.map (hrep.fst' V.obj.hom)) (yoneda.map (hrep.snd V.obj.hom))
+        V'.obj.hom V.obj.hom := hrep.isPullback' V.obj.hom
+    let W : SmallEtale B S hS X.obj :=
+      ⟨CostructuredArrow.mk (yoneda.map (hrep.snd V.obj.hom) ≫ V.obj.hom),
+        etale_comp_of_scheme B S hS (hrep.snd V.obj.hom) V.obj.hom hqEtale V.property⟩
+    refine ⟨W, ObjectProperty.homMk (CostructuredArrow.homMk (hrep.snd V.obj.hom) rfl),
       SheafOfModules.Submodule.unit_obj_eq_top_of_map I
-        (ObjectProperty.homMk (CostructuredArrow.homMk (hrep.fst' V.1.hom) hsq.w) : W ⟶ V').op hV',
+        (ObjectProperty.homMk (CostructuredArrow.homMk (hrep.fst' V.obj.hom) hsq.w) : W ⟶
+            V').op hV',
       ?_⟩
     obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS hsq y' y hy'
     exact ⟨w, hw⟩
@@ -249,7 +250,7 @@ theorem mem_idealUnitLocus_iff_exists_over (X : AlgebraicSpaces B S hS)
     refine ⟨W, hW, z, ?_⟩
     rw [← hz, ← pointsMap_comp_apply]
     exact congrArg (fun α ↦ pointsMap B S hS
-      (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W)) α z)
+      (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W)) α z)
       (CostructuredArrow.w g.hom).symm
 
 /-- The point set `|V(ℐ)|` of the closed subspace cut out by a sheaf of ideals `ℐ ⊆ 𝒪_X` on an
@@ -259,18 +260,18 @@ points at which `ℐ` is not the whole structure sheaf.
 The closed subspace `V(ℐ)` itself is not constructed; see the module documentation. -/
 def idealZeroLocus (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule) :
-    Set (points B S hS X.1) :=
+    Set (points B S hS X.obj) :=
   (idealUnitLocus B S hS X I)ᶜ
 
 /-- A point lies in the zero locus of a sheaf of ideals exactly when no étale chart whose image
 contains it has the sheaf of ideals equal to the whole structure sheaf. -/
 theorem mem_idealZeroLocus_iff (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (x : points B S hS X.1) :
+    (x : points B S hS X.obj) :
     x ∈ idealZeroLocus B S hS X I ↔
-      ∀ V : SmallEtale B S hS X.1, I.obj (op V) = ⊤ →
+      ∀ V : SmallEtale B S hS X.obj, I.obj (op V) = ⊤ →
         x ∉ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom) := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom) := by
   simp only [idealZeroLocus, Set.mem_compl_iff, mem_idealUnitLocus_iff, not_exists, not_and]
 
 /-- **The zero locus is read on a chart by the charts over it.** A point of an étale chart `V` of
@@ -282,14 +283,14 @@ This is the contrapositive of
 locus of a sheaf of ideals is tested chart by chart. -/
 theorem mem_idealZeroLocus_iff_forall_over (X : AlgebraicSpaces B S hS)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule)
-    (V : SmallEtale B S hS X.1)
-    (y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V))) :
-    pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V)) V.1.hom y ∈
+    (V : SmallEtale B S hS X.obj)
+    (y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V))) :
+    pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V)) V.obj.hom y ∈
         idealZeroLocus B S hS X I ↔
-      ∀ (W : SmallEtale B S hS X.1) (g : W ⟶ V), I.obj (op W) = ⊤ →
+      ∀ (W : SmallEtale B S hS X.obj) (g : W ⟶ V), I.obj (op W) = ⊤ →
         y ∉ Set.range (pointsMap B S hS
-          (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj W))
-          (yoneda.map ((SmallEtale.toOver B S hS X.1).map g))) := by
+          (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj W))
+          (yoneda.map ((SmallEtale.toOver B S hS X.obj).map g))) := by
   simp only [idealZeroLocus, Set.mem_compl_iff, mem_idealUnitLocus_iff_exists_over, not_exists,
     not_and]
 
@@ -316,9 +317,9 @@ theorem idealZeroLocus_antitone (X : AlgebraicSpaces B S hS)
 lies in the image of its atlas, which is an étale chart. -/
 theorem idealUnitLocus_top (X : AlgebraicSpaces B S hS) :
     idealUnitLocus B S hS X ⊤ = Set.univ := by
-  obtain ⟨U, a, haS, haE⟩ := X.2.exists_atlas
+  obtain ⟨U, a, haS, haE⟩ := X.property.exists_atlas
   have hsurj : Function.Surjective (pointsMap B S hS (yoneda.obj U) a) :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 U a).1 haS
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property U a).1 haS
   refine Set.eq_univ_of_forall fun x ↦ ?_
   exact ⟨⟨CostructuredArrow.mk a, haE⟩, SheafOfModules.Submodule.top_obj _, hsurj x⟩
 
@@ -346,7 +347,7 @@ sheaf of ideals `ℐ ⊆ 𝒪_X`.
 The zero locus is `AlgebraicGeometry.Space.idealZeroLocus`, the point set of `V(ℐ)` taken as a
 primitive; see the module documentation for why the closed subspace `V(ℐ)` is not formed. -/
 def HasFiniteTypeQuasicoherentIdealZeroLocus (X : AlgebraicSpaces B S hS)
-    (U : Subfunctor X.1) : Prop :=
+    (U : Subfunctor X.obj) : Prop :=
   ∃ I : (SheafOfModules.unit (structureRingSheaf B S hS X)).Submodule,
     IsFiniteTypeQuasicoherentIdeal B S hS X I ∧
       (Set.range (pointsMap B S hS U.toFunctor U.ι))ᶜ = idealZeroLocus B S hS X I

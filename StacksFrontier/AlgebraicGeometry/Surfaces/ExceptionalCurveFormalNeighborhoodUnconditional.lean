@@ -83,13 +83,13 @@ public theorem exists_germToFunctionField_eq_of_eval₂_eq_zero (Y : Scheme.{u})
     refine ⟨Polynomial.C b * p,
       Polynomial.monic_C_mul_of_mul_leadingCoeff_eq_one (by rwa [mul_comm]), ?_⟩
     rw [Polynomial.eval₂_mul, Polynomial.eval₂_C]
-    show _ * p.eval₂ (Y.germToFunctionField ⊤).hom u = 0
+    change _ * p.eval₂ (Y.germToFunctionField ⊤).hom u = 0
     rw [hpu, mul_zero]
   refine exists_germToFunctionField_eq_of_forall_mem_range Y ⊤ u fun x => ?_
-  let : Algebra Γ(Y, ⊤) (Y.presheaf.stalk x.1) := (Y.presheaf.germ ⊤ x.1 trivial).hom.toAlgebra
-  have : IsScalarTower Γ(Y, ⊤) (Y.presheaf.stalk x.1) Y.functionField :=
+  let : Algebra Γ(Y, ⊤) (Y.presheaf.stalk x.val) := (Y.presheaf.germ ⊤ x.val trivial).hom.toAlgebra
+  have : IsScalarTower Γ(Y, ⊤) (Y.presheaf.stalk x.val) Y.functionField :=
     functionField_isScalarTower Y ⊤ x
-  exact (isIntegrallyClosed_iff Y.functionField).mp (id (IsNormal.stalk_normal x.1))
+  exact (isIntegrallyClosed_iff Y.functionField).mp (id (IsNormal.stalk_normal x.val))
     hint.tower_top
 
 namespace Scheme.IdealSheafData
@@ -100,13 +100,13 @@ variable {X : Scheme.{u}} (D : X.IdealSheafData) (V : X.affineOpens)
 
 /-- The part over `V` of the `n`-th thickening is `Spec Γ(X, V) ⧸ D(V)ⁿ⁺¹`, on sections. -/
 public def thickeningChartEquiv (n : ℕ) :
-    Γ(X, V.1) ⧸ D.ideal V ^ (n + 1) ≃+* Γ(thickening D n, thickeningChart D V n) :=
+    Γ(X, V.val) ⧸ D.ideal V ^ (n + 1) ≃+* Γ(thickening D n, thickeningChart D V n) :=
   (Ideal.quotEquivOfEq (ker_thickeningChartSection D V n).symm).trans
     (RingHom.quotientKerEquivOfSurjective (thickeningChartSection_surjective D V n))
 
 /-- `AlgebraicGeometry.Scheme.IdealSheafData.thickeningChartEquiv` sends the class of `b ∈ Γ(X, V)`
 to its section over the chart of the `n`-th thickening. -/
-public theorem thickeningChartEquiv_mk (n : ℕ) (b : Γ(X, V.1)) :
+public theorem thickeningChartEquiv_mk (n : ℕ) (b : Γ(X, V.val)) :
     thickeningChartEquiv D V n (Ideal.Quotient.mk _ b) = thickeningChartSection D V n b := by
   rw [thickeningChartEquiv, RingEquiv.trans_apply, Ideal.quotEquivOfEq_mk,
     RingHom.quotientKerEquivOfSurjective_apply_mk]
@@ -114,14 +114,14 @@ public theorem thickeningChartEquiv_mk (n : ℕ) (b : Γ(X, V.1)) :
 /-- **Restriction of compatible functions to an affine chart**: the ring map
 `A ⟶ Γ(X, V) ⧸ D(V)ⁿ⁺¹` reading the `n`-th component over `V`. -/
 public def formalNeighborhoodChart (n : ℕ) :
-    formalNeighborhoodRing D →+* Γ(X, V.1) ⧸ D.ideal V ^ (n + 1) :=
+    formalNeighborhoodRing D →+* Γ(X, V.val) ⧸ D.ideal V ^ (n + 1) :=
   (thickeningChartEquiv D V n).symm.toRingHom.comp
     ((thickeningChartRestrict D V n).comp (formalNeighborhoodProjection D n))
 
 /-- The restriction of `a` to the chart `V` is the class of `b` exactly when `b` and the `n`-th
 component of `a` have the same section over the chart of the `n`-th thickening. -/
 public theorem formalNeighborhoodChart_eq_mk_iff (n : ℕ) (a : formalNeighborhoodRing D)
-    (b : Γ(X, V.1)) :
+    (b : Γ(X, V.val)) :
     formalNeighborhoodChart D V n a = Ideal.Quotient.mk _ b ↔
       thickeningChartSection D V n b =
         thickeningChartRestrict D V n (formalNeighborhoodProjection D n a) := by
@@ -164,13 +164,13 @@ public theorem coeff_mem_one_of_sum_genMonomial_mem {x y : formalNeighborhoodRin
   have : Nonempty (⊤ : D.subscheme.Opens) := ⟨⟨genericPoint D.subscheme, trivial⟩⟩
   obtain ⟨V, hqV, t, ht, hVt⟩ := Stacks.CartierAffineLocal.exists_affineOpen_nonZeroDivisor D
     hE.isEffectiveCartierDivisor (D.subschemeι (genericPoint D.subscheme))
-  have hVne : Nonempty (D.subschemeι ⁻¹ᵁ V.1) := ⟨⟨genericPoint D.subscheme, hqV⟩⟩
+  have hVne : Nonempty (D.subschemeι ⁻¹ᵁ V.val) := ⟨⟨genericPoint D.subscheme, hqV⟩⟩
   let S := sectionsSubschemeRingEquivOfIso D k e
   let f : k →+* D.subscheme.functionField :=
     (D.subscheme.germToFunctionField ⊤).hom.comp S.symm.toRingHom
-  let π : Γ(X, V.1) →+* D.subscheme.functionField :=
-    (D.subscheme.germToFunctionField (D.subschemeι ⁻¹ᵁ V.1)).hom.comp
-      (D.subschemeι.app V.1).hom
+  let π : Γ(X, V.val) →+* D.subscheme.functionField :=
+    (D.subscheme.germToFunctionField (D.subschemeι ⁻¹ᵁ V.val)).hom.comp
+      (D.subschemeι.app V.val).hom
   have hρI : ∀ a, a ∈ formalNeighborhoodFiltration D 1 ↔ formalNeighborhoodResidue D k e a = 0 :=
     fun a => by rw [← ker_formalNeighborhoodResidue D k e, RingHom.mem_ker]
   refine coeff_mem_of_sum_genMonomial_mem_of_chart (formalNeighborhoodFiltration D) (D.ideal V) t
@@ -190,7 +190,7 @@ public theorem coeff_mem_one_of_sum_genMonomial_mem {x y : formalNeighborhoodRin
     rw [thickeningRestriction_formalNeighborhoodProjection]
     exact RingHom.mem_ker.1 ha1
   · rw [RingHom.ker_comp_of_injective _
-      (D.subscheme.germToFunctionField_injective (D.subschemeι ⁻¹ᵁ V.1)), D.ker_subschemeι_app]
+      (D.subscheme.germToFunctionField_injective (D.subschemeι ⁻¹ᵁ V.val)), D.ker_subschemeι_app]
   · intro a b hab
     rw [formalNeighborhoodChart_eq_mk_iff] at hab
     have hb := subschemeι_app_eq_of_le V (le_of_eq (pow_one D)) _ b hab
@@ -215,10 +215,11 @@ public theorem coeff_mem_one_of_sum_genMonomial_mem {x y : formalNeighborhoodRin
     rw [hE.formalNeighborhoodSymbol_add 1 hax hby, hE.formalNeighborhoodSymbol_smul 1 a hx,
       hE.formalNeighborhoodSymbol_smul 1 b hy, hsx, hsy, hE.formalNeighborhoodSymbol_zero,
       hE.formalNeighborhoodSymbol_zero] at hsym
-    have h0 := congrArg (MvPolynomial.coeff (Finsupp.single 0 1)) hsym
-    have h1 := congrArg (MvPolynomial.coeff (Finsupp.single 1 1)) hsym
-    simp only [MvPolynomial.coeff_add, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X',
-      MvPolynomial.coeff_zero, Finsupp.single_eq_single_iff] at h0 h1
+    have h0 := congrArg (fun q => q.coeff (Finsupp.single 0 1)) hsym
+    have h1 := congrArg (fun q => q.coeff (Finsupp.single 1 1)) hsym
+    simp only [AddMonoidAlgebra.coeff_add, MvPolynomial.coeff_C_mul, MvPolynomial.coeff_X,
+      AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply, Finsupp.add_apply,
+      Finsupp.single_eq_single_iff] at h0 h1
     simp only [↓reduceIte, mul_one, Fin.isValue, one_ne_zero, and_true,
       subRegular_zero_right_iff_rightRegular, isRegular_one, IsRegular.right, SubRegular.ne,
       and_self, or_self, mul_zero, add_zero, zero_ne_one, zero_add] at h0 h1

@@ -105,10 +105,10 @@ theorem isStalkBasis_germ_top_genericPoint (L : X.Modules)
   have hbasis := Stacks.ChernCap42.isStalkBasis_germ_frameSections L eU (genericPoint X) hηU
   have hsmul :=
     Stacks.ChernCap42.germ_restrict_eq_smul L t hηU (Stacks.Divisors.frameSections X L eU)
-  have hres : L.presheaf.germ U.1 (genericPoint X) hηU
+  have hres : L.presheaf.germ U.val (genericPoint X) hηU
       (L.presheaf.map (homOfLE le_top).op t) = L.presheaf.germ ⊤ (genericPoint X) trivial t :=
-    L.presheaf.germ_res_apply (homOfLE (le_top (a := U.1))) (genericPoint X) hηU t
-  have hne : X.presheaf.germ U.1 (genericPoint X) hηU
+    L.presheaf.germ_res_apply (homOfLE (le_top (a := U.val))) (genericPoint X) hηU t
+  have hne : X.presheaf.germ U.val (genericPoint X) hηU
       (Stacks.Divisors.frameSections X L eU (L.presheaf.map (homOfLE le_top).op t)) ≠ 0 :=
     Stacks.ChernCap42.germ_frameSections_ne_zero L t ht eU (genericPoint X) hηU
   rw [← hres, hsmul]
@@ -161,12 +161,12 @@ theorem exists_forall_orderOfVanishingMeromorphic_eq_ord (L : X.Modules)
   obtain ⟨U, eU, -, hxU, -⟩ := Stacks.Chow.exists_affine_frame_subset X L x ⊤ trivial
   have : Nonempty (U : X.Opens) := ⟨⟨x, hxU⟩⟩
   obtain ⟨v, hv, -⟩ := exists_unique_eq_meromorphicSectionOfGenericStalk X L s
-  have hηU : genericPoint X ∈ U.1 := Stacks.Divisors.genericPoint_mem_of_mem hxU
+  have hηU : genericPoint X ∈ U.val := Stacks.Divisors.genericPoint_mem_of_mem hxU
   obtain ⟨a, ha⟩ :=
     (Stacks.ChernCap42.isStalkBasis_germ_frameSections L eU (genericPoint X) hηU).2 v
-  refine ⟨U.1, hxU, a, fun W hW => ?_⟩
+  refine ⟨U.val, hxU, a, fun W hW => ?_⟩
   refine orderOfVanishingMeromorphic_eq_ord_of_isCoordinateAt L s hs W v hv a
-    ⟨L.presheaf.germ U.1 W.genericPoint hW ((Stacks.Divisors.frameSections X L eU).symm 1),
+    ⟨L.presheaf.germ U.val W.genericPoint hW ((Stacks.Divisors.frameSections X L eU).symm 1),
       Stacks.ChernCap42.isStalkBasis_germ_frameSections L eU W.genericPoint hW, ?_⟩
   rw [Stacks.Divisors.toGenericStalk_germ hW hηU]
   exact ha.symm
@@ -218,8 +218,8 @@ theorem weilDivisorClassOfInvertibleSheaf_eq_of_forall_ord (I : X.IdealSheafData
   have hideal : (zeroScheme X (Stacks.Divisors.modulesInvertibleSheaf I)
       ((Stacks.Divisors.canonicalSections I).eval (op (⊤ : X.Opens)))).ideal U =
       Ideal.span {Stacks.Divisors.frameSections X (Stacks.Divisors.modulesInvertibleSheaf I) eU
-        ((Stacks.Divisors.modulesInvertibleSheaf I).presheaf.map (homOfLE le_top).op
-          ((Stacks.Divisors.canonicalSections I).eval (op (⊤ : X.Opens))))} :=
+                    ((Stacks.Divisors.modulesInvertibleSheaf I).presheaf.map (homOfLE le_top).op
+                      ((Stacks.Divisors.canonicalSections I).eval (op (⊤ : X.Opens))))} :=
     zeroScheme_ideal_of_trivialization X (Stacks.Divisors.modulesInvertibleSheaf I) _ U
       (Stacks.Divisors.frameSections X (Stacks.Divisors.modulesInvertibleSheaf I) eU) _ rfl
   rw [Stacks.Divisors.zeroScheme_canonicalSections I] at hideal

@@ -44,7 +44,7 @@ universe w v u w' v' u'
 section
 
 variable (C : Type u) [Category.{v} C] (J : GrothendieckTopology C)
-  (Y : RingedTopos.{v', u', w'})
+  (Y : RingedSite.{u', v', w'})
   (f : MorphismOfTopoi (Sheaf J (Type w)) Y.Topos)
   [J.HasSheafCompose (forget RingCat.{w})]
   [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -53,7 +53,7 @@ variable (C : Type u) [Category.{v} C] (J : GrothendieckTopology C)
 
 /-- The source topos of a morphism of topoi, equipped with the inverse image of the structure
 sheaf of a ringed topos on the target. -/
-noncomputable abbrev inverseImageRingedTopos : RingedTopos.{v, u, w} :=
+noncomputable abbrev inverseImageRingedTopos : RingedSite.{u, v, w} :=
   { C := C, J := J, O := (inverseImageCommRingFunctor f).obj Y.O }
 
 /-- The canonical morphism of ringed topoi from the inverse-image ringed topos: its underlying

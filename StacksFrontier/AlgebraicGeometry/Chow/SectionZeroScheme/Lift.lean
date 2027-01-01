@@ -65,7 +65,7 @@ omit hτ in
 /-- The pullback of `ℒ` to `Z(t)` is invertible. -/
 theorem isInvertible_pullback_L :
     AlgebraicGeometry.SheafOfModules.IsInvertible (hyperplane τ σ).subscheme.presheaf
-      (hyperplane τ σ).subscheme.ringCatSheaf.2
+      (hyperplane τ σ).subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (hyperplane τ σ).subschemeι).obj L) :=
   Stacks.Divisors.pullback_isInvertible (hyperplane τ σ).subschemeι L
 

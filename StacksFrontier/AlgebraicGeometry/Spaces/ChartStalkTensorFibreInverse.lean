@@ -152,9 +152,9 @@ noncomputable def inverseFamily {x : GeometricPoint B S hS X}
     (U : SmallEtale B S hS X) (y : (etaleSitePoint B S hS X x hX).fiber.obj U) :
     F.val.obj (op U) →+ ↥(chartZariskiFibreTensor B S hS hX V F) :=
   (affineSectionDesc B S hS hX V F W hw hW
-        (affineOverChart B S hS hX V W hw ⟨U, y.1, y.2⟩)
-        (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.1, y.2⟩)).toAddMonoidHom.comp
-    (F.val.map (affineOverHom B S hS hX V W hw ⟨U, y.1, y.2⟩).hom.op).hom.toAddMonoidHom
+        (affineOverChart B S hS hX V W hw ⟨U, y.val, y.property⟩)
+        (affineOverNbhd_isAffine B S hS hX V W hw ⟨U, y.val, y.property⟩)).toAddMonoidHom.comp
+    (F.val.map (affineOverHom B S hS hX V W hw ⟨U, y.val, y.property⟩).hom.op).hom.toAddMonoidHom
 
 /-- The family of germ maps is compatible with restriction to a smaller neighbourhood. -/
 theorem inverseFamily_w {x : GeometricPoint B S hS X}
@@ -167,10 +167,10 @@ theorem inverseFamily_w {x : GeometricPoint B S hS X}
     inverseFamily B S hS hX V F W hw hW U y (F.val.map f.op s) =
       inverseFamily B S hS hX V F W hw hW U'
         ((etaleSitePoint B S hS X x hX).fiber.map f y) s := by
-  let N : SmallEtaleNeighborhood x := ⟨U, y.1, y.2⟩
+  let N : SmallEtaleNeighborhood x := ⟨U, y.val, y.property⟩
   let N' : SmallEtaleNeighborhood x :=
-    ⟨U', ((etaleSitePoint B S hS X x hX).fiber.map f y).1,
-      ((etaleSitePoint B S hS X x hX).fiber.map f y).2⟩
+    ⟨U', ((etaleSitePoint B S hS X x hX).fiber.map f y).val,
+      ((etaleSitePoint B S hS X x hX).fiber.map f y).property⟩
   let fN : N ⟶ N' := ⟨f, rfl⟩
   refine Eq.trans (congrArg (affineSectionDesc B S hS hX V F W hw hW
     (affineOverChart B S hS hX V W hw N) (affineOverNbhd_isAffine B S hS hX V W hw N))
@@ -266,7 +266,7 @@ noncomputable def chartStalkTensorFibreComparison {x : GeometricPoint B S hS X}
   baseChangeLiftHom (chartZariskiFiberToEtaleFiber B S hS hX V)
     (chartZariskiModuleStalkLarge B S hS hX V F)
     (geometricModuleStalkLarge B S hS hX x F)
-    (chartZariskiToGeometricFibreData B S hS hX V F).1
+    (chartZariskiToGeometricFibreData B S hS hX V F).val
 
 /-- The fibre-level comparison map sends the base change of the Zariski germ of a section to
 the germ of the same section at the geometric point. -/
@@ -282,10 +282,10 @@ theorem chartStalkTensorFibreComparison_germ {x : GeometricPoint B S hS X}
           (chartOpenNeighborhood B S hS V W hw).point_comp⟩ s := by
   refine Eq.trans (baseChangeLift_tmul (chartZariskiFiberToEtaleFiber B S hS hX V)
     (chartZariskiModuleStalkLarge B S hS hX V F)
-    (chartZariskiToGeometricFibreData B S hS hX V F).1 1
+    (chartZariskiToGeometricFibreData B S hS hX V F).val 1
     (chartZariskiSectionGermLarge B S hS hX V F W hw s)) ?_
   refine Eq.trans (one_smul _ _) ?_
-  exact (chartZariskiToGeometricFibreData B S hS hX V F).2 W hw s
+  exact (chartZariskiToGeometricFibreData B S hS hX V F).property W hw s
 
 end AlgebraicGeometry.Space
 

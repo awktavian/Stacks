@@ -97,6 +97,9 @@ hence has the fibre product.
 * [Stacks Project, Tag 073K](https://stacks.math.columbia.edu/tag/073K)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -110,7 +113,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The unit `F ⟶ f_*f^*F` of the adjunction between the inverse image and the direct image of
 `𝒪`-modules along a morphism `f : Y ⟶ X` of algebraic spaces, which is Stacks 03LU. -/
-def pullbackPushforwardUnit (f : Y ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
+def pullbackPushforwardUnit (f : Y ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property) :
     F ⟶ (modulePushforward B S hS f).obj ((modulePullback B S hS f).obj F) :=
   (modulePullbackAdjunction B S hS f).unit.app F
 
@@ -118,27 +121,27 @@ def pullbackPushforwardUnit (f : Y ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2) :
 `φ : G ⟶ f^*F` of `𝒪_Y`-modules, this is the fibre product of the unit `F ⟶ f_*f^*F` and the
 direct image `f_*G ⟶ f_*f^*F` of `φ`.  The fibre product exists because the category of
 `𝒪_X`-modules is abelian. -/
-def intersectionPushforward (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F) :
-    Modules.{u, u} B S hS X.1 X.2 :=
+def intersectionPushforward (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F) :
+    Modules.{u, u} B S hS X.obj X.property :=
   pullback (pullbackPushforwardUnit B S hS f F) ((modulePushforward B S hS f).map φ)
 
 /-- The projection of `F ∩ f_*G` to `F`. -/
-abbrev intersectionPushforwardι (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F) :
+abbrev intersectionPushforwardι (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F) :
     intersectionPushforward B S hS f φ ⟶ F :=
   pullback.fst (pullbackPushforwardUnit B S hS f F) ((modulePushforward B S hS f).map φ)
 
 /-- The projection of `F ∩ f_*G` to `f_*G`. -/
-abbrev intersectionPushforwardπ (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F) :
+abbrev intersectionPushforwardπ (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F) :
     intersectionPushforward B S hS f φ ⟶ (modulePushforward B S hS f).obj G :=
   pullback.snd (pullbackPushforwardUnit B S hS f F) ((modulePushforward B S hS f).map φ)
 
 /-- The square exhibiting `F ∩ f_*G` as the fibre product of `F ⟶ f_*f^*F ⟵ f_*G` is
 cartesian. -/
-theorem isPullback_intersectionPushforward (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F) :
+theorem isPullback_intersectionPushforward (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F) :
     IsPullback (intersectionPushforwardι B S hS f φ) (intersectionPushforwardπ B S hS f φ)
       (pullbackPushforwardUnit B S hS f F) ((modulePushforward B S hS f).map φ) :=
   IsPullback.of_hasPullback _ _
@@ -146,7 +149,7 @@ theorem isPullback_intersectionPushforward (f : Y ⟶ X) {F : Modules.{u, u} B S
 /-- The direct image of a monomorphism of `𝒪_Y`-modules along a morphism of algebraic spaces is
 a monomorphism: the direct image is a right adjoint, by the adjunction of Stacks 03LU, and a
 right adjoint preserves monomorphisms. -/
-theorem mono_modulePushforward_map (f : Y ⟶ X) {G G' : Modules.{u, u} B S hS Y.1 Y.2}
+theorem mono_modulePushforward_map (f : Y ⟶ X) {G G' : Modules.{u, u} B S hS Y.obj Y.property}
     (φ : G ⟶ G') (hφ : Mono φ) : Mono ((modulePushforward B S hS f).map φ) :=
   have := hφ
   have : (modulePushforward B S hS f).PreservesMonomorphisms :=
@@ -156,8 +159,8 @@ theorem mono_modulePushforward_map (f : Y ⟶ X) {G G' : Modules.{u, u} B S hS Y
 /-- **`F ∩ f_*G` is a submodule of `F`.**  If `φ` is injective then so is the direct image
 `f_*G ⟶ f_*f^*F` of `φ`, and the projection of a fibre product onto the leg opposite a
 monomorphism is a monomorphism. -/
-theorem mono_intersectionPushforwardι (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F)
+theorem mono_intersectionPushforwardι (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F)
     (hφ : Mono φ) : Mono (intersectionPushforwardι B S hS f φ) := by
   have := mono_modulePushforward_map B S hS f φ hφ
   have h : Mono (pullback.fst (pullbackPushforwardUnit B S hS f F)
@@ -172,7 +175,7 @@ negative of `f_*φ`; a binary biproduct of quasi-coherent modules is quasi-coher
 cartesian on affine charts is stable under kernels, and Descent, Proposition 03DX(2) converts
 between the two conditions in both directions. -/
 theorem isQuasicoherentOnSite_intersectionPushforward (f : Y ⟶ X)
-    {F : Modules.{u, u} B S hS X.1 X.2} {G : Modules.{u, u} B S hS Y.1 Y.2}
+    {F : Modules.{u, u} B S hS X.obj X.property} {G : Modules.{u, u} B S hS Y.obj Y.property}
     (φ : G ⟶ (modulePullback B S hS f).obj F) (hF : F.IsQuasicoherentOnSite)
     (hpushG : ((modulePushforward B S hS f).obj G).IsQuasicoherentOnSite)
     (hpushPullF : ((modulePushforward B S hS f).obj
@@ -188,8 +191,8 @@ theorem isQuasicoherentOnSite_intersectionPushforward (f : Y ⟶ X)
         (pullbackPushforwardUnit B S hS f F) ((modulePushforward B S hS f).map φ))
       (φ := biprod.desc (pullbackPushforwardUnit B S hS f F)
         (-(modulePushforward B S hS f).map φ)) ?_ ?_
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hbip)
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hpushPullF)
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hbip)
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hpushPullF)
     · exact (Abelian.PullbackToBiproductIsKernel.pullbackToBiproductFork
         (pullbackPushforwardUnit B S hS f F) ((modulePushforward B S hS f).map φ)).condition
     · exact Abelian.PullbackToBiproductIsKernel.isLimitPullbackToBiproduct _ _
@@ -209,7 +212,7 @@ Stacks 073C, so it carries the cartesian square defining `F ∩ f_*G` to a carte
 This is the step "since `f` is flat this is equal to `f^*F ∩ f^*f_*G`" of the proof of
 Stacks 0GPR. -/
 theorem isPullback_map_intersectionPushforward (f : Y ⟶ X)
-    {F : Modules.{u, u} B S hS X.1 X.2} {G : Modules.{u, u} B S hS Y.1 Y.2}
+    {F : Modules.{u, u} B S hS X.obj X.property} {G : Modules.{u, u} B S hS Y.obj Y.property}
     (φ : G ⟶ (modulePullback B S hS f).obj F) (hflat : IsFlat B S hS f.hom) :
     IsPullback ((modulePullback B S hS f).map (intersectionPushforwardι B S hS f φ))
       ((modulePullback B S hS f).map (intersectionPushforwardπ B S hS f φ))
@@ -222,16 +225,16 @@ theorem isPullback_map_intersectionPushforward (f : Y ⟶ X)
 
 /-- The morphism `f^*(F ∩ f_*G) ⟶ G` adjoint to the projection `F ∩ f_*G ⟶ f_*G`, under the
 adjunction `f^* ⊣ f_*` of Stacks 03LU. -/
-def intersectionPushforwardAdj (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F) :
+def intersectionPushforwardAdj (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F) :
     (modulePullback B S hS f).obj (intersectionPushforward B S hS f φ) ⟶ G :=
   ((modulePullbackAdjunction B S hS f).homEquiv _ _).symm (intersectionPushforwardπ B S hS f φ)
 
 /-- **The inverse image of the inclusion `F ∩ f_*G ⟶ F` factors through `φ`**: it is the
 morphism `f^*(F ∩ f_*G) ⟶ G` adjoint to the projection onto `f_*G`, followed by `φ`.  Both
 sides are adjoint to the common composite `F ∩ f_*G ⟶ f_*f^*F` of the defining square. -/
-theorem intersectionPushforwardAdj_comp (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F) :
+theorem intersectionPushforwardAdj_comp (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F) :
     intersectionPushforwardAdj B S hS f φ ≫ φ =
       (modulePullback B S hS f).map (intersectionPushforwardι B S hS f φ) := by
   apply ((modulePullbackAdjunction B S hS f).homEquiv _ _).injective
@@ -245,8 +248,8 @@ into `f^*F` is injective, `f^*` being left exact, and factors through `φ` by
 
 This is the step of the proof of Stacks 0GPR in which `f^*F ∩ f^*f_*G` is seen to lie in the
 image of `G`. -/
-theorem mono_intersectionPushforwardAdj (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.1 X.2}
-    {G : Modules.{u, u} B S hS Y.1 Y.2} (φ : G ⟶ (modulePullback B S hS f).obj F)
+theorem mono_intersectionPushforwardAdj (f : Y ⟶ X) {F : Modules.{u, u} B S hS X.obj X.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property} (φ : G ⟶ (modulePullback B S hS f).obj F)
     (mono : Mono φ) (flat : IsFlat B S hS f.hom) :
     Mono (intersectionPushforwardAdj B S hS f φ) := by
   have := preservesFiniteLimits_modulePullback_of_flat B S hS f flat

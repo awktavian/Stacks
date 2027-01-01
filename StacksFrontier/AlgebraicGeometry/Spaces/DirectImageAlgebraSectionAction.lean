@@ -45,14 +45,13 @@ That is, `c` is already surjective on the part of `Coext ℱ` cut out by the sec
 * [Stacks Project, Tag 04M0](https://stacks.math.columbia.edu/tag/04M0)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /-- The inverse of the slice transport of Stacks 04M0, evaluated at the image of the identity of
 `W`, is the original local morphism evaluated at the identity. -/
@@ -104,7 +103,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- `𝒜 = π_*𝒪_Y` as an `𝒪_X`-module, in the spelling of restriction of scalars of the free
 rank-one `𝒜`-module.  It is `AlgebraicGeometry.Space.pushforwardStructureModule` on the nose
 (`AlgebraicGeometry.Space.restrictScalars_unit_structureRingSheafDirectImage`). -/
-abbrev directImageAlgebraUnitModule : Modules.{u, u} B S hS X.1 X.2 :=
+abbrev directImageAlgebraUnitModule : Modules.{u, u} B S hS X.obj X.property :=
   (directImageAlgebraRestrictScalars B S hS π).obj
     (SheafOfModules.unit (structureRingSheafDirectImage B S hS π))
 
@@ -113,13 +112,13 @@ variable (ε : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
 
 /-- The value `ε(1)` of the global section `ε` over an étale chart `T` of `U`, as a section of
 `𝒜 = π_*𝒪_Y` over the composite chart of `X`. -/
-abbrev etaleSectionValue (T : (SmallEtale B S hS U.1)ᵒᵖ) :
+abbrev etaleSectionValue (T : (SmallEtale B S hS U.obj)ᵒᵖ) :
     (structureRingSheafDirectImage B S hS π).obj.obj
       (op ((smallEtalePostcomp B S hS g hg).obj T.unop)) :=
   (ε.val.app T).hom (show (structureRingSheaf B S hS U).obj.obj T from 1)
 
 /-- The values `ε(1)` are compatible with restriction along morphisms of étale charts of `U`. -/
-theorem etaleSectionValue_map {T T' : (SmallEtale B S hS U.1)ᵒᵖ} (f : T ⟶ T') :
+theorem etaleSectionValue_map {T T' : (SmallEtale B S hS U.obj)ᵒᵖ} (f : T ⟶ T') :
     ((structureRingSheafDirectImage B S hS π).obj.map
         ((smallEtalePostcomp B S hS g hg).map f.unop).op).hom
       (etaleSectionValue B S hS π g hg ε T) = etaleSectionValue B S hS π g hg ε T' := by
@@ -143,17 +142,17 @@ endomorphism of `𝒪_U`-modules. -/
 def etaleSectionAction :
     (etaleModulePullback B S hS g hg).obj ((directImageAlgebraRestrictScalars B S hS π).obj M) ⟶
       (etaleModulePullback B S hS g hg).obj ((directImageAlgebraRestrictScalars B S hS π).obj M) :=
-  Stacks.SheafOfModules.pushforwardSectionAction (J := SmallEtale.topology B S hS U.1)
-    (K := SmallEtale.topology B S hS X.1)
-    (𝒮 := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O)
+  Stacks.SheafOfModules.pushforwardSectionAction (J := SmallEtale.topology B S hS U.obj)
+    (K := SmallEtale.topology B S hS X.obj)
+    (𝒮 := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O)
     (ℛ := structureRingSheaf B S hS X) (𝒜 := structureRingSheafDirectImage B S hS π)
     (smallEtalePostcomp B S hS g hg)
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O))
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O))
     (structureSharp B S hS π) (mul_comm_structureRingSheafDirectImage B S hS π)
     (etaleSectionValue B S hS π g hg ε) (etaleSectionValue_map B S hS π g hg ε) M
 
 /-- On sections over an étale chart `T` of `U`, `μ_ε` is multiplication by `ε(1)`. -/
-theorem etaleSectionAction_app_apply (T : (SmallEtale B S hS U.1)ᵒᵖ)
+theorem etaleSectionAction_app_apply (T : (SmallEtale B S hS U.obj)ᵒᵖ)
     (m : M.val.obj (op ((smallEtalePostcomp B S hS g hg).obj T.unop))) :
     ((etaleSectionAction B S hS π g hg ε M).val.app T).hom m =
       (etaleSectionValue B S hS π g hg ε T • m :
@@ -168,31 +167,33 @@ theorem etaleSectionAction_naturality
       etaleSectionAction B S hS π g hg ε M ≫
         (etaleModulePullback B S hS g hg).map
           ((directImageAlgebraRestrictScalars B S hS π).map φ) :=
-  Stacks.SheafOfModules.pushforwardSectionAction_naturality (J := SmallEtale.topology B S hS U.1)
-    (K := SmallEtale.topology B S hS X.1)
-    (𝒮 := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O)
+  Stacks.SheafOfModules.pushforwardSectionAction_naturality (J := SmallEtale.topology B S hS U.obj)
+    (K := SmallEtale.topology B S hS X.obj)
+    (𝒮 := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O)
     (ℛ := structureRingSheaf B S hS X) (𝒜 := structureRingSheafDirectImage B S hS π)
     (smallEtalePostcomp B S hS g hg)
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O))
+    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O))
     (structureSharp B S hS π) (mul_comm_structureRingSheafDirectImage B S hS π)
     (etaleSectionValue B S hS π g hg ε) (etaleSectionValue_map B S hS π g hg ε) φ
 
 /-! ### The sectionwise model of the coextension, and the counit -/
 
-variable (F : Modules.{u, u} B S hS X.1 X.2)
+variable (F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The sectionwise model `𝓗om_{𝒪_X}(π_*𝒪_Y, ℱ)` of the coextension of scalars along `π♯`**,
 as a `π_*𝒪_Y`-module with sections in the universe of the schemes: an instance of
 `AlgebraicGeometry.RingedSite.coextensionModel`. -/
 abbrev directImageCoextensionModel : SheafOfModules.{u} (structureRingSheafDirectImage B S hS π) :=
-  RingedSite.coextensionModel (smallEtaleRingedSite B S hS X.1 X.2) (structureSharp B S hS π)
+  RingedSite.coextensionModel (smallEtaleRingedSite B S hS X.obj X.property) (structureSharp
+      B S hS π)
     (mul_comm_structureRingSheafDirectImage B S hS π) F
 
 /-- The evaluation `h ↦ h(1)` on the sectionwise model. -/
 abbrev directImageCoextensionModelEval :
     (directImageAlgebraRestrictScalars B S hS π).obj (directImageCoextensionModel B S hS π F) ⟶
       F :=
-  RingedSite.coextensionModelEval (smallEtaleRingedSite B S hS X.1 X.2) (structureSharp B S hS π)
+  RingedSite.coextensionModelEval (smallEtaleRingedSite B S hS X.obj X.property) (structureSharp
+      B S hS π)
     (mul_comm_structureRingSheafDirectImage B S hS π) F
 
 /-- **The counit is surjective on the part cut out by `ε(1)` as soon as some `𝒜`-module is.**  If
@@ -223,32 +224,33 @@ theorem epi_etaleSectionAction_comp_map_coextensionModelEval
     (hε : ε ≫ pr = 𝟙 _) :
     Epi (etaleSectionAction B S hS π g hg ε (directImageCoextensionModel B S hS π F) ≫
       (etaleModulePullback B S hS g hg).map (directImageCoextensionModelEval B S hS π F)) := by
-  rw [modules_epi_iff_exists_covering B S hS U.1 U.2]
+  rw [modules_epi_iff_exists_covering B S hS U.obj U.property]
   intro T s
-  refine ⟨⊤, (SmallEtale.topology B S hS U.1).top_mem T, fun V k _ => ?_⟩
+  refine ⟨⊤, (SmallEtale.topology B S hS U.obj).top_mem T, fun V k _ => ?_⟩
   obtain ⟨f, hf⟩ : ∃ f : F.val.obj (op ((smallEtalePostcomp B S hS g hg).obj V)),
       f = (((etaleModulePullback B S hS g hg).obj F).val.map k.op).hom s := ⟨_, rfl⟩
   rw [← hf]
-  let hV : (restrFun (smallEtaleRingedSite B S hS U.1 U.2).O.obj V).obj
+  let hV : (restrFun (smallEtaleRingedSite B S hS U.obj U.property).O.obj V).obj
         (RingedSite.valOf _ ((etaleModulePullback B S hS g hg).obj
           (directImageAlgebraUnitModule B S hS π))) ⟶
-      (restrFun (smallEtaleRingedSite B S hS U.1 U.2).O.obj V).obj
+      (restrFun (smallEtaleRingedSite B S hS U.obj U.property).O.obj V).obj
         (RingedSite.valOf _ ((etaleModulePullback B S hS g hg).obj F)) :=
-    (restrFun (smallEtaleRingedSite B S hS U.1 U.2).O.obj V).map (RingedSite.homOf _ pr) ≫
-      RingedSite.restrFunSectionHom (smallEtaleRingedSite B S hS U.1 U.2)
+    (restrFun (smallEtaleRingedSite B S hS U.obj U.property).O.obj V).map (RingedSite.homOf _ pr) ≫
+      RingedSite.restrFunSectionHom (smallEtaleRingedSite B S hS U.obj U.property)
         (N := (etaleModulePullback B S hS g hg).obj F) (U := V) f
   let e := @Stacks.SheafOfModules.InternalHom.sliceEquivSectionEquiv.{u + 1, u, u, u}
-    (smallEtaleRingedSite B S hS X.1 X.2) (smallEtaleRingedSite B S hS U.1 U.2)
+    (smallEtaleRingedSite B S hS X.obj X.property) (smallEtaleRingedSite B S hS U.obj U.property)
     (smallEtalePostcomp B S hS g hg)
     (smallEtaleRingedSite_isContinuous_smallEtalePostcomp B S hS g hg)
     (smallEtalePostcomp_isCocontinuous B S hS g hg)
     (fun W => SmallEtale.isEquivalence_overPostcomp B S hS g hg W)
-    (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.1 U.2).O)))
+    (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS U.obj U.property).O)))
     (IsIso.id _) (directImageAlgebraUnitModule B S hS π) F V
   let h := e.symm hV
-  refine ⟨RingedSite.coextensionModelMk (smallEtaleRingedSite B S hS X.1 X.2)
+  refine ⟨RingedSite.coextensionModelMk (smallEtaleRingedSite B S hS X.obj X.property)
     (structureSharp B S hS π) (mul_comm_structureRingSheafDirectImage B S hS π) F h, ?_⟩
-  have key := RingedSite.coextensionModelEval_app_smul_mk (smallEtaleRingedSite B S hS X.1 X.2)
+  have key := RingedSite.coextensionModelEval_app_smul_mk (smallEtaleRingedSite B S hS X.obj
+      X.property)
     (structureSharp B S hS π) (mul_comm_structureRingSheafDirectImage B S hS π) F
     ((smallEtalePostcomp B S hS g hg).obj V) (etaleSectionValue B S hS π g hg ε (op V)) h
   have h1 : ((pr.val.app (op V)).hom (etaleSectionValue B S hS π g hg ε (op V))) =
@@ -262,7 +264,7 @@ theorem epi_etaleSectionAction_comp_map_coextensionModelEval
       (fun W => SmallEtale.isEquivalence_overPostcomp B S hS g hg W) _ (IsIso.id _) _ _ _ hV
       (etaleSectionValue B S hS π g hg ε (op V))).trans ?_)
   exact RingedSite.restrFun_map_comp_restrFunSectionHom_app_overId
-    (smallEtaleRingedSite B S hS U.1 U.2) (U := V)
+    (smallEtaleRingedSite B S hS U.obj U.property) (U := V)
     (A := (etaleModulePullback B S hS g hg).obj (directImageAlgebraUnitModule B S hS π))
     (N := (etaleModulePullback B S hS g hg).obj F) pr f
     (etaleSectionValue B S hS π g hg ε (op V)) h1
@@ -294,12 +296,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **A section of `π_*ℐ` acts by zero on `π_*𝒬` when `ℐ · 𝒬 = 0`**: if `ε` factors through the
 restriction of `π_*ℐ ⟶ π_*𝒪_Y` for a sheaf of ideals `ℐ` killing `𝒬` sectionwise, then
 multiplication by `ε(1)` on the restriction of `π_*𝒬` vanishes. -/
-theorem etaleSectionAction_moduleDirectImage_eq_zero (Q : Modules.{u, u} B S hS Y.1 Y.2)
+theorem etaleSectionAction_moduleDirectImage_eq_zero (Q : Modules.{u, u} B S hS Y.obj Y.property)
     (K : (SheafOfModules.unit
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)).Submodule)
-    (hK : ∀ (W : (smallEtaleRingedSite B S hS Y.1 Y.2).Cᵒᵖ)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)).Submodule)
+    (hK : ∀ (W : (smallEtaleRingedSite B S hS Y.obj Y.property).Cᵒᵖ)
       (r : (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj.obj W),
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj.obj W),
       r ∈ K.obj W → ∀ q : Q.val.obj W, r • q = 0)
     (εK : SheafOfModules.unit (structureRingSheaf B S hS U) ⟶
       (etaleModulePullback B S hS g hg).obj ((modulePushforward B S hS π).obj K.toSheafOfModules)) :

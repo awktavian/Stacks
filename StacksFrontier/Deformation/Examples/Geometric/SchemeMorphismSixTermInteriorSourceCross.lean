@@ -174,7 +174,7 @@ abbrev firstOrderPushforwardCross
     SchemeDeformationCategory (Λ := Λ) (k := k) Z :=
   (P.obj (squareZeroCrossUnder.{u, u, u}
     ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) Z).obj x₀)
-    (FGModuleCat.of k (ULift.{u} k)))).1
+    (FGModuleCat.of k (ULift.{u} k)))).val
 
 /-- **The base object of the re-based pushforward is the square-zero extension of `𝒞_Λ` by the
 rank-one module, on the nose.** This is the hypothesis `hP` of
@@ -192,7 +192,7 @@ theorem firstOrderPushforwardCross_base
       (squareZeroExtensionArtinian.{u, u, u} Λ k).obj (FGModuleCat.of k (ULift.{u} k)) :=
   (P.obj (squareZeroCrossUnder.{u, u, u}
     ((schemeDeformationCategoryProjection (Λ := Λ) (k := k) Z).obj x₀)
-    (FGModuleCat.of k (ULift.{u} k)))).2
+    (FGModuleCat.of k (ULift.{u} k)))).property
 
 /-- **The base object of the re-based pushforward carries a dual-number coordinate.**
 `Deformation.Examples.artinianDualNumbersCoordinate` read through
@@ -380,16 +380,16 @@ def localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross
 theorem localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross_fst_val
     (e : (firstOrderPushforwardCross QY).base ⟶ (firstOrderPushforwardCross QX).base) [IsIso e]
     (t : localizedAutomorphismFunctorTangent QX × localizedAutomorphismFunctorTangent QY) :
-    (localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross pX pY hpX hpY QX QY e t).1.1 =
-      (localizedTangentEquivSelfMapsCross hpX QX t.1).1 := rfl
+    (localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross pX pY hpX hpY QX QY e t).val.1 =
+      (localizedTangentEquivSelfMapsCross hpX QX t.1).val := rfl
 
 /-- The target component of the bridge is the self-map of the second tangent vector. -/
 @[simp]
 theorem localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross_snd_val
     (e : (firstOrderPushforwardCross QY).base ⟶ (firstOrderPushforwardCross QX).base) [IsIso e]
     (t : localizedAutomorphismFunctorTangent QX × localizedAutomorphismFunctorTangent QY) :
-    (localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross pX pY hpX hpY QX QY e t).1.2 =
-      (localizedTangentEquivSelfMapsCross hpY QY t.2).1 := rfl
+    (localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross pX pY hpX hpY QX QY e t).val.2 =
+      (localizedTangentEquivSelfMapsCross hpY QY t.2).val := rfl
 
 end Bridge
 
@@ -496,7 +496,7 @@ theorem exact_schemeMorphismSixTerm_thirdFourthSpot_localizedTangent
     refine ⟨(localizedTangentPairEquivGlobalLiftsOverBaseAutPairCross pX pY hpX hpY QX QY
       (eqToHom ((firstOrderPushforwardCross_base QY).trans
         (firstOrderPushforwardCross_base QX).symm))).symm g, ?_⟩
-    show globalLiftsOverBaseConjDerivation f pX pY hf eC hm ℓ₀ _ = D
+    change globalLiftsOverBaseConjDerivation f pX pY hf eC hm ℓ₀ _ = D
     rw [Equiv.apply_symm_apply]
     exact hg
   · rintro ⟨t, ht⟩

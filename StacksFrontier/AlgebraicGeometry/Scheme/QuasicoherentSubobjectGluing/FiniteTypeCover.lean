@@ -105,10 +105,11 @@ because a one-lemma module is a collision waiting to happen. -/
   ega "IV 1.2.7" "b′ ⇒ b (immersion form)",
   sga "3 VIA 2.6.3" "more general",
   sga "3 VIB 3.7" "partial"]
-theorem quasiCompact_ι_of_isCompact [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact U.1) :
+theorem quasiCompact_ι_of_isCompact [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact
+    U.carrier) :
     QuasiCompact U.ι :=
   quasiCompact_iff_isSpectralMap.mpr
-    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.2))
+    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hU.isRetrocompact U.is_open'))
 
 /-! ### From sections over affine opens to the supremum -/
 
@@ -123,12 +124,12 @@ its geometric content, and
 theorem iSup_finiteTypeQuasicoherentSubobject_eq_top_of_forall_isAffineOpen
     (F : X.Modules) [F.IsQuasicoherent]
     (hsec : ∀ W : X.Opens, IsAffineOpen W → ∀ s : Γ(F, W),
-      ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.1 : X.Modules), W)),
-        G.1.arrow.app W z = s) :
-    (⨆ G : FiniteTypeQuasicoherentSubobject F, G.1) = ⊤ := by
+      ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.obj : X.Modules), W)),
+        G.obj.arrow.app W z = s) :
+    (⨆ G : FiniteTypeQuasicoherentSubobject F, G.obj) = ⊤ := by
   classical
   set J := FiniteTypeQuasicoherentSubobject F
-  set S : Subobject F := ⨆ G : J, G.1
+  set S : Subobject F := ⨆ G : J, G.obj
   let T := SheafOfModules.toSheaf X.ringCatSheaf
   have hqSheaf : Epi (T.map S.arrow) := by
     apply (TopCat.Sheaf.isLocallySurjective_iff_epi (T.map S.arrow)).1
@@ -137,12 +138,12 @@ theorem iSup_finiteTypeQuasicoherentSubobject_eq_top_of_forall_isAffineOpen
     obtain ⟨W, hW, hxW, hWU⟩ := exists_isAffineOpen_mem_and_subset hx
     have hWle : W ≤ U := fun y hy => hWU hy
     obtain ⟨G, z, hz⟩ := hsec W hW (F.presheaf.map (homOfLE hWle).op t)
-    have hle : G.1 ≤ S := le_iSup (fun G : J => G.1) G
-    refine ⟨W, hWle, ⟨(Subobject.ofLE G.1 S hle).app W z, ?_⟩, hxW⟩
+    have hle : G.obj ≤ S := le_iSup (fun G : J => G.obj) G
+    refine ⟨W, hWle, ⟨(Subobject.ofLE G.obj S hle).app W z, ?_⟩, hxW⟩
     have key := congrArg (fun φ => Scheme.Modules.Hom.app φ W) (Subobject.ofLE_arrow hle)
     rw [Scheme.Modules.Hom.comp_app] at key
-    show (Scheme.Modules.Hom.app S.arrow W)
-        ((Scheme.Modules.Hom.app (Subobject.ofLE G.1 S hle) W) z) =
+    change (Scheme.Modules.Hom.app S.arrow W)
+        ((Scheme.Modules.Hom.app (Subobject.ofLE G.obj S hle) W) z) =
       F.presheaf.map (homOfLE hWle).op t
     rw [← hz, ← ConcreteCategory.comp_apply, key]
   have : Epi S.arrow := T.epi_of_epi_map hqSheaf
@@ -157,8 +158,8 @@ hypothesis. -/
 def isColimit_finiteTypeQuasicoherentSubobjectCocone_of_forall_isAffineOpen
     (F : X.Modules) [F.IsQuasicoherent]
     (hsec : ∀ W : X.Opens, IsAffineOpen W → ∀ s : Γ(F, W),
-      ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.1 : X.Modules), W)),
-        G.1.arrow.app W z = s) :
+      ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.obj : X.Modules), W)),
+        G.obj.arrow.app W z = s) :
     IsColimit (finiteTypeQuasicoherentSubobjectCocone F) :=
   isColimit_finiteTypeQuasicoherentSubobjectCocone_of_iSup_eq_top F
     (iSup_finiteTypeQuasicoherentSubobject_eq_top_of_forall_isAffineOpen F hsec)
@@ -173,7 +174,7 @@ private def restrictTopSectionsIso (M : X.Modules) (W : X.Opens) :
 private lemma restrictTopSectionsIso_naturality {M N : X.Modules} (φ : M ⟶ N) (W : X.Opens) :
     ((Scheme.Modules.restrictFunctor W.ι).map φ).app ⊤ ≫ (restrictTopSectionsIso N W).hom =
       (restrictTopSectionsIso M W).hom ≫ φ.app W := by
-  show φ.app (W.ι ''ᵁ ⊤) ≫ N.presheaf.map _ = M.presheaf.map _ ≫ φ.app W
+  change φ.app (W.ι ''ᵁ ⊤) ≫ N.presheaf.map _ = M.presheaf.map _ ≫ φ.app W
   exact (φ.mapPresheaf.naturality _).symm
 
 /-- The compatible family of sections of `M` determined by a section over the whole space, which
@@ -189,7 +190,7 @@ private def sectionsOfTop (M : X.Modules) (sTop : Γ(M, ⊤)) : M.sections :=
 
 private lemma sectionsOfTop_top (M : X.Modules) (sTop : Γ(M, ⊤)) :
     (sectionsOfTop M sTop).val (op ⊤) = sTop := by
-  show M.val.presheaf.map (homOfLE (le_top (a := (⊤ : X.Opens)))).op sTop = sTop
+  change M.val.presheaf.map (homOfLE (le_top (a := (⊤ : X.Opens)))).op sTop = sTop
   rw [show (homOfLE (le_top (a := (⊤ : X.Opens)))) = 𝟙 _ from Subsingleton.elim _ _]
   simp only [PresheafOfModules.presheaf_obj_coe, op_id, CategoryTheory.Functor.map_id,
     AddCommGrpCat.hom_id]
@@ -216,7 +217,7 @@ private lemma exists_finiteTypeQuasicoherentSubobject_of_section
   refine ⟨I, imageSubobject_isQuasicoherent f, imageSubobject_isFiniteType f,
     t.val (op ⊤), ?_⟩
   have h : I.arrow.app ⊤ (t.val (op ⊤)) = sTop := by
-    show (SheafOfModules.sectionsMap I.arrow t).val (op ⊤) = sTop
+    change (SheafOfModules.sectionsMap I.arrow t).val (op ⊤) = sTop
     rw [← SheafOfModules.unitHomEquiv_comp_apply g I.arrow]
     refine (congrArg (fun φ : O ⟶ Fw => (Fw.unitHomEquiv φ).val (op ⊤))
       (imageSubobject_arrow_comp f)).trans ?_
@@ -236,8 +237,8 @@ theorem exists_finiteTypeQuasicoherentSubobject_section_of_extension
       ∃ G' : Subobject F, (G' : X.Modules).IsQuasicoherent ∧ (G' : X.Modules).IsFiniteType ∧
         ∃ e : (G' : X.Modules).restrict W.ι ≅ (G : W.toScheme.Modules),
           (Scheme.Modules.restrictFunctor W.ι).map G'.arrow = e.hom ≫ G.arrow) :
-    ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.1 : X.Modules), W)),
-      G.1.arrow.app W z = s := by
+    ∃ (G : FiniteTypeQuasicoherentSubobject F) (z : Γ((G.obj : X.Modules), W)),
+      G.obj.arrow.app W z = s := by
   obtain ⟨I, hIqc, hIft, y, hy⟩ := exists_finiteTypeQuasicoherentSubobject_of_section F W s
   obtain ⟨G', hG'qc, hG'ft, e, he⟩ := hext I hIqc hIft
   refine ⟨⟨G', hG'qc, hG'ft⟩,
@@ -261,7 +262,7 @@ theorem iSup_finiteTypeQuasicoherentSubobject_eq_top_of_extension
       ∃ G' : Subobject F, (G' : X.Modules).IsQuasicoherent ∧ (G' : X.Modules).IsFiniteType ∧
         ∃ e : (G' : X.Modules).restrict W.ι ≅ (G : W.toScheme.Modules),
           (Scheme.Modules.restrictFunctor W.ι).map G'.arrow = e.hom ≫ G.arrow) :
-    (⨆ G : FiniteTypeQuasicoherentSubobject F, G.1) = ⊤ :=
+    (⨆ G : FiniteTypeQuasicoherentSubobject F, G.obj) = ⊤ :=
   iSup_finiteTypeQuasicoherentSubobject_eq_top_of_forall_isAffineOpen F
     fun W hW s => exists_finiteTypeQuasicoherentSubobject_section_of_extension F W s (hext W hW)
 

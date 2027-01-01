@@ -108,7 +108,7 @@ morphism.** -/
 theorem quasiCompact_ι [QuasiSeparatedSpace X] {W : X.Opens} (hW : IsCompact (W : Set X)) :
     QuasiCompact W.ι :=
   quasiCompact_iff_isSpectralMap.mpr
-    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hW.isRetrocompact W.2))
+    (IsRetrocompact_iff_isSpectralMap_subtypeVal.mp (hW.isRetrocompact W.is_open'))
 
 /-! ### Transporting the two properties from the top open to the whole scheme -/
 
@@ -151,17 +151,17 @@ theorem exists_submodule_obj_eq_of_finset [QuasiSeparatedSpace X] [F.IsQuasicohe
     exact ⟨N₀, hqc, hft, fun _ _ => rfl⟩
   | @insert V s _ ih =>
     intro U hU N₀ hqc hft
-    have hqcV : QuasiCompact V.1.ι := quasiCompact_ι V.2.isCompact
-    have : IsAffine V.1.toScheme := V.2
-    have hcpt : IsCompact (((V.1.ι ⁻¹ᵁ U) : V.1.toScheme.Opens) : Set V.1.toScheme) :=
-      V.1.ι.isCompact_preimage hU
+    have hqcV : QuasiCompact V.val.ι := quasiCompact_ι V.property.isCompact
+    have : IsAffine V.val.toScheme := V.property
+    have hcpt : IsCompact (((V.val.ι ⁻¹ᵁ U) : V.val.toScheme.Opens) : Set V.val.toScheme) :=
+      V.val.ι.isCompact_preimage hU
     obtain ⟨N₁, hN₁qc, hN₁ft, hN₁⟩ :=
-      exists_submodule_obj_eq_sup U V.1 V.2 hcpt (quasiCompact_ι hcpt) N₀ hqc hft
-    have hUV : IsCompact ((U ⊔ V.1 : X.Opens) : Set X) := by
+      exists_submodule_obj_eq_sup U V.val V.property hcpt (quasiCompact_ι hcpt) N₀ hqc hft
+    have hUV : IsCompact ((U ⊔ V.val : X.Opens) : Set X) := by
       rw [Opens.coe_sup]
-      exact hU.union V.2.isCompact
-    obtain ⟨N, hNqc, hNft, hN⟩ := ih (U ⊔ V.1) hUV N₁ hN₁qc hN₁ft
-    have heq : (U ⊔ V.1) ⊔ (⨆ V' ∈ s, (V' : X.Opens)) =
+      exact hU.union V.property.isCompact
+    obtain ⟨N, hNqc, hNft, hN⟩ := ih (U ⊔ V.val) hUV N₁ hN₁qc hN₁ft
+    have heq : (U ⊔ V.val) ⊔ (⨆ V' ∈ s, (V' : X.Opens)) =
         U ⊔ (⨆ V' ∈ insert V s, (V' : X.Opens)) := by
       rw [Finset.iSup_insert, sup_assoc]
     rw [← heq]

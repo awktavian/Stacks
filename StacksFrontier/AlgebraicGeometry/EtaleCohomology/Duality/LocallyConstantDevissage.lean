@@ -63,9 +63,9 @@ theorem exists_extend_zmod {p : ℕ} [Fact p.Prime] {E : Type*} [AddCommGroup E]
         rw [← ZMod.natCast_zmod_val c, Nat.cast_smul_eq_nsmul]
         exact H.nsmul_mem hx _ }
   let φ' : Hs →ₗ[ZMod p] ZMod p := (φ.comp (AddMonoidHom.mk' (fun x : Hs =>
-    (⟨x.1, x.2⟩ : H)) (fun _ _ => rfl))).toZModLinearMap p
+    (⟨x.val, x.property⟩ : H)) (fun _ _ => rfl))).toZModLinearMap p
   obtain ⟨ψ, hψ⟩ := LinearMap.exists_extend φ'
-  exact ⟨ψ.toAddMonoidHom, fun x => LinearMap.congr_fun hψ (⟨x.1, x.2⟩ : Hs)⟩
+  exact ⟨ψ.toAddMonoidHom, fun x => LinearMap.congr_fun hψ (⟨x.val, x.property⟩ : Hs)⟩
 
 variable {ℓ : ℕ} [Fact ℓ.Prime]
 
@@ -232,8 +232,8 @@ theorem isFiniteTypeLocallyConstant_etaleModuleInverseImage {T : Scheme.{u}} [Co
   let XS : B.Scheme := ⟨X, hX⟩
   let XT : B.Scheme := ⟨T, hT⟩
   let fB : XT ⟶ XS := ObjectProperty.homMk π
-  have : ConnectedSpace XS.1 := ‹ConnectedSpace X›
-  have : ConnectedSpace XT.1 := ‹ConnectedSpace T›
+  have : ConnectedSpace XS.obj := ‹ConnectedSpace X›
+  have : ConnectedSpace XT.obj := ‹ConnectedSpace T›
   exact Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_congr _ _
     (((etaleModuleInverseImageAdj.{u, 0} (ZMod ℓ) π).leftAdjointUniq
       (etaleSiteSheafPullbackModuleAdjunction B fB (ZMod ℓ))).app G).symm

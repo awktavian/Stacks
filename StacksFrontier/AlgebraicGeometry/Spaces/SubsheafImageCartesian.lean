@@ -77,7 +77,7 @@ theorem isPullback_toImage_of_sieveOfSection_le {A F' F : Sheaf J (Type w)}
       (fun U ↦ (mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 hkmono U))
   have hksurj : Presheaf.IsLocallySurjective J (Subfunctor.lift q.hom hle) :=
     ⟨fun {U} s ↦ J.superset_covering (by rintro _ _ ⟨x, hx⟩; exact ⟨x, Subtype.ext hx⟩)
-      (J.superset_covering (hloc U s.1) s.2)⟩
+      (J.superset_covering (hloc U s.val) s.property)⟩
   have hkiso : IsIso (Subfunctor.lift q.hom hle) :=
     Presheaf.isIso_of_isLocallyBijective J _ A.property hPs
   have hleg : (Sheaf.toImage (q ≫ p)).hom = Subfunctor.lift q.hom hle ≫

@@ -45,7 +45,7 @@ kernel. -/
 lemma sqZero_smul_congr {c c' : C} (h : π c = π c') (j : RingHom.ker π) : c • j = c' • j := by
   apply Subtype.ext
   have hcc : c - c' ∈ RingHom.ker π := by rw [RingHom.mem_ker, map_sub, h, sub_self]
-  have := sqZero_mul_eq_zero π hJ hcc j.2
+  have := sqZero_mul_eq_zero π hJ hcc j.property
   simp only [Submodule.coe_smul, smul_eq_mul]
   linear_combination this
 

@@ -70,7 +70,8 @@ public def restrictRingDiagram (f : A →+* A') :
 
 /-- Restrict a module-valued functor to commutative `A'`-algebras. -/
 public noncomputable def restrictFunctor (f : A →+* A') :
-    ModuleValuedFunctor.{w, max u u' v} A ⥤ ModuleValuedFunctor.{w, max u u' v} A' :=
+    PresheafOfModules.{w} (algebraRingDiagram.{max u u' v}
+        A) ⥤ PresheafOfModules.{w} (algebraRingDiagram.{max u u' v} A') :=
   PresheafOfModules.pushforward (restrictRingDiagram.{v} f)
 
 /-- A functor of presheaves of modules preserves the kernel of `e` as soon as it does so after
@@ -90,7 +91,7 @@ private theorem preservesLimit_kernel_of_evaluation
 kernel of a given morphism. -/
 private theorem pushforward_preserves_kernel
     (f : A →+* A')
-    {F G : ModuleValuedFunctor.{w, max u u' v} A} (e : F ⟶ G) :
+    {F G : PresheafOfModules.{w} (algebraRingDiagram.{max u u' v} A)} (e : F ⟶ G) :
     PreservesLimit (parallelPair e 0)
       (PresheafOfModules.pushforward (restrictRingDiagram.{max u u' v} f)) :=
   preservesLimit_kernel_of_evaluation e _ fun X =>
@@ -99,16 +100,15 @@ private theorem pushforward_preserves_kernel
         ((restrictAlgebras.{max u u' v} f).op.op.obj X) ⋙
       ModuleCat.restrictScalars ((restrictRingDiagram.{max u u' v} f).app X).hom))
 
-set_option linter.checkUnivs false in
 /-- The universe lift of presheaves of modules preserves the kernel of a given morphism. -/
 private theorem ulift_preserves_kernel
-    {F G : ModuleValuedFunctor.{w, max u u' v} A} (e : F ⟶ G) :
+    {F G : PresheafOfModules.{w} (algebraRingDiagram.{max u v} A)} (e : F ⟶ G) :
     PreservesLimit (parallelPair e 0)
-      (presheafOfModulesUliftFunctor.{u} (algebraRingDiagram.{max u u' v} A)) :=
+      (presheafOfModulesUliftFunctor.{u} (algebraRingDiagram.{max u v} A)) :=
   preservesLimit_kernel_of_evaluation e _ fun X =>
     inferInstanceAs (PreservesLimit (parallelPair e 0)
-      (PresheafOfModules.evaluation (algebraRingDiagram.{max u u' v} A) X ⋙
-      ModuleCat.uliftFunctor.{u} ((algebraRingDiagram.{max u u' v} A).obj X)))
+      (PresheafOfModules.evaluation (algebraRingDiagram.{max u v} A) X ⋙
+      ModuleCat.uliftFunctor.{u} ((algebraRingDiagram.{max u v} A).obj X)))
 
 
 universe z
@@ -161,7 +161,7 @@ private theorem moduleExtensionRestrictIso_naturality (f : A →+* A')
 /-- The value of the restriction of a module-valued functor at an `A'`-algebra is its value at
 the underlying `A`-algebra. -/
 private noncomputable def pushforwardObjIso (f : A →+* A')
-    (G : ModuleValuedFunctor.{z, max u u' v} A) (X) :
+    (G : PresheafOfModules.{z} (algebraRingDiagram.{max u u' v} A)) (X) :
     ((PresheafOfModules.pushforward.{z} (restrictRingDiagram.{max u u' v} f)).obj G).obj X ≅
       G.obj ((restrictAlgebras.{v} f).op.op.obj X) := by
   change (ModuleCat.restrictScalars (RingHom.id _)).obj (G.obj _) ≅ _
@@ -170,7 +170,7 @@ private noncomputable def pushforwardObjIso (f : A →+* A')
 /-- Restriction of the base ring commutes with the universe lift of module-valued
 functors. -/
 private noncomputable def pushforwardUliftIso (f : A →+* A')
-    (G : ModuleValuedFunctor.{z, max u u' v} A) :
+    (G : PresheafOfModules.{z} (algebraRingDiagram.{max u u' v} A)) :
     (PresheafOfModules.pushforward.{max u z}
       (restrictRingDiagram.{max u u' v} f)).obj
         ((presheafOfModulesUliftFunctor.{u}
@@ -188,7 +188,7 @@ private noncomputable def pushforwardUliftIso (f : A →+* A')
 
 /-- The identification of `AdequateFunctor.pushforwardUliftIso` is natural in the functor. -/
 private theorem pushforwardUliftIso_naturality (f : A →+* A')
-    {G H : ModuleValuedFunctor.{z, max u u' v} A} (η : G ⟶ H) :
+    {G H : PresheafOfModules.{z} (algebraRingDiagram.{max u u' v} A)} (η : G ⟶ H) :
     ((PresheafOfModules.pushforward.{max u z}
       (restrictRingDiagram.{max u u' v} f)).map
       (((presheafOfModulesUliftFunctor.{u}
@@ -204,7 +204,7 @@ private theorem pushforwardUliftIso_naturality (f : A →+* A')
 /-- Restriction of the base ring commutes with the universe lift, on a module-valued functor
 whose values are lifted to contain the source ring universe. -/
 private noncomputable def restrictLiftIso (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, max u u' v} A) :
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{max u u' v} A)) :
     (PresheafOfModules.pushforward.{max u (max (max u u' v) w)}
       (restrictRingDiagram.{max u u' v} f)).obj
         ((presheafOfModulesUliftFunctor.{u}
@@ -239,7 +239,7 @@ private noncomputable def restrictLiftIso (f : A →+* A')
 with its values lifted to include the source ring universe. -/
 @[stacks 06V9]
 public theorem IsAdequate.restrict (f : A →+* A')
-    (F : ModuleValuedFunctor.{w, max u u' v} A)
+    (F : PresheafOfModules.{w} (algebraRingDiagram.{max u u' v} A))
     (hF : IsAdequate.{w, max u u' v} (𝟭 _) F) :
     IsAdequate.{max u w, max u u' v} (𝟭 _)
       ((presheafOfModulesUliftFunctor.{u} (algebraRingDiagram.{max u u' v} A')).obj
@@ -258,7 +258,7 @@ public theorem IsAdequate.restrict (f : A →+* A')
   let q := (moduleExtensionFunctor.{max u (max u' v) w, max u u' v} A).map g
   let q' := (moduleExtensionFunctor.{max u' (max u (max u' v) w), max u u' v} A').map g'
   let : PreservesLimit (parallelPair q 0) U :=
-    ulift_preserves_kernel.{max (max u u' v) w, v, u, u'} q
+    ulift_preserves_kernel.{max (max u u' v) w, max u' v, u} q
   let : PreservesLimit (parallelPair (U.map q) 0) P :=
     pushforward_preserves_kernel.{max u (max (max u u' v) w), v, u, u'} f (U.map q)
   let : P.PreservesZeroMorphisms := ⟨by intro X Y; ext Z x; rfl⟩

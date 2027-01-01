@@ -100,8 +100,8 @@ public theorem BigHSite.exists_isCovering_tautologicallyEquivalent_openCover
   let E := 𝒰.toPreZeroHypercover
   let E' := E.shrink
   have hopen (i : E'.I₀) : IsOpenImmersion (E'.f i) := by
-    obtain ⟨j, hX, hf⟩ := Presieve.ofArrows_surj E.f _ i.2
-    show IsOpenImmersion i.1.2
+    obtain ⟨j, hX, hf⟩ := Presieve.ofArrows_surj E.f _ i.property
+    change IsOpenImmersion i.val.2
     rw [hf]
     infer_instance
   have hcover : ∀ x : S, ∃ i, x ∈ Set.range (E'.f i) := by
@@ -120,14 +120,14 @@ public theorem BigHSite.exists_isCovering_tautologicallyEquivalent_openCover
         exact ⟨hcover, hopen⟩ }
   have hV : IsHCovering V.X V.f := ⟨fun _ ↦ inferInstance, IsPHCovering.of_openCover V⟩
   obtain ⟨𝒱, h𝒱, htaut⟩ := exists_isCovering_tautologicallyEquivalent_of_size_lt B T
-    V.toPreZeroHypercover hV fun i ↦ Scheme.size_lt_of_isOpenImmersion (V.f i) T.2
+    V.toPreZeroHypercover hV fun i ↦ Scheme.size_lt_of_isOpenImmersion (V.f i) T.property
   -- `E` is tautologically equivalent to its deduplication: the two canonical refinements
   -- between them are built from identities and from the equalities of sources recorded by
   -- `CategoryTheory.PreZeroHypercover.fromShrink`.
   have hshrink : PreZeroHypercover.TautologicallyEquivalent E E.shrink :=
     ⟨⟨E.toShrink.s₀, fun i ↦ ⟨Iso.refl _, E.toShrink.w₀ i⟩⟩,
       ⟨E.fromShrink.s₀, fun i ↦
-        ⟨eqToIso (Presieve.ofArrows_surj E.f _ i.2).choose_spec.1.symm, E.fromShrink.w₀ i⟩⟩⟩
+        ⟨eqToIso (Presieve.ofArrows_surj E.f _ i.property).choose_spec.1.symm, E.fromShrink.w₀ i⟩⟩⟩
   exact ⟨𝒱, h𝒱, PreZeroHypercover.tautologicallyEquivalent_trans E V.toPreZeroHypercover
     (𝒱.map B.inclusion) hshrink htaut⟩
 
@@ -150,24 +150,24 @@ public theorem exists_isCovering_refinement_of_isHCovering
   let S := B.inclusion.obj T
   let O : S.OpenCover.{u + 1} :=
     { I₀ := ULift.{u + 1, u} (↑S.affineOpens : Type u)
-      X i := i.down.1.toScheme
-      f i := i.down.1.ι
+      X i := i.down.val.toScheme
+      f i := i.down.val.ι
       mem₀ := by
         rw [Scheme.presieve₀_mem_precoverage_iff]
         refine ⟨fun x ↦ ?_, fun i ↦ inferInstance⟩
         obtain ⟨V, hxV⟩ := TopologicalSpace.Opens.mem_iSup.mp
-          (by rw [iSup_affineOpens_eq_top S]; trivial : x ∈ ⨆ V : (↑S.affineOpens : Type u), V.1)
+          (by rw [iSup_affineOpens_eq_top S]; trivial : x ∈ ⨆ V : (↑S.affineOpens : Type u), V.val)
         exact ⟨ULift.up V, ⟨⟨x, hxV⟩, rfl⟩⟩ }
   obtain ⟨G, hG, htaut⟩ := BigHSite.exists_isCovering_tautologicallyEquivalent_openCover B T O
   obtain ⟨β, hβ⟩ := htaut.2
   choose ε hε using hβ
   have hGaffine (j : G.I₀) : IsAffine (B.inclusion.obj (G.X j)) :=
-    @IsAffine.of_isIso _ _ (ε j).hom (CategoryTheory.Iso.isIso_hom (ε j)) (β j).down.2
+    @IsAffine.of_isIso _ _ (ε j).hom (CategoryTheory.Iso.isIso_hom (ε j)) (β j).down.property
   have hrange (j : G.I₀) :
-      Set.range (B.inclusion.map (G.f j)).base ⊆ ((β j).down.1 : Set S) := by
-    have hfac : (ε j).hom ≫ (β j).down.1.ι = B.inclusion.map (G.f j) := hε j
+      Set.range (B.inclusion.map (G.f j)).base ⊆ ((β j).down.val : Set S) := by
+    have hfac : (ε j).hom ≫ (β j).down.val.ι = B.inclusion.map (G.f j) := hε j
     rintro x ⟨y, rfl⟩
-    rw [← Scheme.Opens.range_ι (β j).down.1]
+    rw [← Scheme.Opens.range_ι (β j).down.val]
     refine ⟨(ε j).hom y, ?_⟩
     rw [← hfac]
     exact (Scheme.Hom.comp_apply _ _ y).symm
@@ -175,7 +175,7 @@ public theorem exists_isCovering_refinement_of_isHCovering
       (fun i ↦ pullback (𝒰.f i) (B.inclusion.map (G.f j)))
       (fun i ↦ pullback.snd (𝒰.f i) (B.inclusion.map (G.f j))) := by
     refine isHCovering_pullback_of_forall_exists_isAffineOpen h𝒰 _ fun U' _ ↦
-      ⟨(β j).down.1, (β j).down.2, ?_⟩
+      ⟨(β j).down.val, (β j).down.property, ?_⟩
     rintro x ⟨y, rfl⟩
     exact hrange j ⟨U'.ι.base y, by simp⟩
   have hstdref (j : G.I₀) :

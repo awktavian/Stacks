@@ -158,24 +158,24 @@ public theorem coveringOpenOver_le {Z V : S.Opens} (h : Z ≤ V) (hZ : IsAffineO
 
 /-- The clause (3) prescription over an affine open of the base, on the piece of `U(ψ)` lying
 over it — the shape `AlgebraicGeometry.Scheme.glueOverAffinePreimages` presents its pieces in. -/
-public def piece (V : S.affineOpens) : (P.toBase ⁻¹ᵁ V.1).toScheme ⟶ rp.scheme :=
-  (P.toBaseIso V.1 V.2).hom ≫ P.chartOver rp V.1 V.2
+public def piece (V : S.affineOpens) : (P.toBase ⁻¹ᵁ V.val).toScheme ⟶ rp.scheme :=
+  (P.toBaseIso V.val V.property).hom ≫ P.chartOver rp V.val V.property
 
 /-- **The pieces are compatible along the inclusions between the preimages of nested affine opens
 of the base**, which is the single hypothesis of
 `AlgebraicGeometry.Scheme.glueOverAffinePreimages`. -/
-public theorem homOfLE_piece (Z V : S.affineOpens) (h : Z.1 ≤ V.1) :
+public theorem homOfLE_piece (Z V : S.affineOpens) (h : Z.val ≤ V.val) :
     P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h) ≫ P.piece rp V
       = P.piece rp Z := by
-  have hle := P.coveringOpenOver_le h Z.2 V.2
+  have hle := P.coveringOpenOver_le h Z.property V.property
   have hiso : P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h)
-        ≫ (P.toBaseIso V.1 V.2).hom
-      = (P.toBaseIso Z.1 Z.2).hom ≫ T.homOfLE hle := by
+        ≫ (P.toBaseIso V.val V.property).hom
+      = (P.toBaseIso Z.val Z.property).hom ≫ T.homOfLE hle := by
     rw [← cancel_mono (P.coveringOpenOver V).ι, Category.assoc, Category.assoc,
-      P.toBaseIso_hom_ι V.1 V.2, Scheme.homOfLE_ι, ← Category.assoc, Scheme.homOfLE_ι,
-      P.toBaseIso_hom_ι Z.1 Z.2]
+      P.toBaseIso_hom_ι V.val V.property, Scheme.homOfLE_ι, ← Category.assoc, Scheme.homOfLE_ι,
+      P.toBaseIso_hom_ι Z.val Z.property]
   rw [piece, piece, ← Category.assoc, hiso, Category.assoc,
-    P.homOfLE_chartOver rp h Z.2 V.2 hle]
+    P.homOfLE_chartOver rp h Z.property V.property hle]
 
 /-- **`r_{ℒ,ψ}` of [Stacks, Tag 01O9]**: the morphism `U(ψ) ⟶ Proj_S(𝒜)` glued from the clause (3)
 prescriptions over the affine opens of the base.
@@ -191,12 +191,12 @@ public def globalMorphism : P.coveringOpen.toScheme ⟶ rp.scheme :=
 /-- **The characterizing restriction property of `r_{ℒ,ψ}`**: over the preimage of an affine open
 `V` of the base it is the clause (3) prescription there. -/
 public theorem ι_globalMorphism (V : S.affineOpens) :
-    (P.toBase ⁻¹ᵁ V.1).ι ≫ P.globalMorphism rp = P.piece rp V :=
+    (P.toBase ⁻¹ᵁ V.val).ι ≫ P.globalMorphism rp = P.piece rp V :=
   Scheme.ι_glueOverAffinePreimages P.toBase (P.piece rp) (P.homOfLE_piece rp) V
 
 /-- **`r_{ℒ,ψ}` is the only morphism with that restriction property.** -/
 public theorem eq_globalMorphism {R : P.coveringOpen.toScheme ⟶ rp.scheme}
-    (hR : ∀ V : S.affineOpens, (P.toBase ⁻¹ᵁ V.1).ι ≫ R = P.piece rp V) :
+    (hR : ∀ V : S.affineOpens, (P.toBase ⁻¹ᵁ V.val).ι ≫ R = P.piece rp V) :
     R = P.globalMorphism rp :=
   Scheme.hom_ext_of_affinePreimages P.toBase fun V =>
     (hR V).trans (P.ι_globalMorphism rp V).symm
@@ -206,7 +206,7 @@ public theorem eq_globalMorphism {R : P.coveringOpen.toScheme ⟶ rp.scheme}
 clause (3) prescription there. -/
 public theorem existsUnique_globalMorphism :
     ∃! R : P.coveringOpen.toScheme ⟶ rp.scheme,
-      ∀ V : S.affineOpens, (P.toBase ⁻¹ᵁ V.1).ι ≫ R = P.piece rp V :=
+      ∀ V : S.affineOpens, (P.toBase ⁻¹ᵁ V.val).ι ≫ R = P.piece rp V :=
   ⟨P.globalMorphism rp, P.ι_globalMorphism rp, fun _ hR => P.eq_globalMorphism rp hR⟩
 
 end GradedPowerMap

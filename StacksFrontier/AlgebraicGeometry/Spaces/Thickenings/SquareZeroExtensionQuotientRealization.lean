@@ -49,11 +49,11 @@ structure ToposRealization (E : SquareZeroExtension B S hS f) where
   /-- The thickening `X'`. -/
   ambient : AlgebraicSpaces B S hS
   /-- The closed subspace of `X'`. -/
-  closed : Subfunctor ambient.1
+  closed : Subfunctor ambient.obj
   /-- `X'` is a first-order thickening of the closed subspace. -/
   firstOrder : IsFirstOrderThickening B S hS ambient closed
   /-- `X` is the closed subspace. -/
-  closedIso : X.1 ≅ closed.toFunctor
+  closedIso : X.obj ≅ closed.toFunctor
   /-- The inclusion `i : X ⟶ X'`. -/
   immersion : X ⟶ ambient
   immersion_eq : immersion.hom = closedIso.hom ≫ closed.ι

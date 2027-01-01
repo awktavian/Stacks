@@ -3,8 +3,7 @@ module
 public import StacksFrontier.AlgebraicGeometry.F6Rank89.ExtendRationalMap
 public import
   StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.DominateRationalMap
-public import
-  StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChainDominating
+public import StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.PointBlowupChainDominating
 public import StacksCore.Tactic.StacksAttribute
 import all
   StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.QuadraticTransformations.DominateRationalMap
@@ -13,18 +12,26 @@ import all
 # Dominating a rational map on a regular surface, with the inputs of Tag 0C5H discharged
 
 `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_resolving_partialMap` of
-`ResolutionOfSurfaces/QuadraticTransformations/DominateRationalMap.lean` is [Stacks, Tag 0C5H]
-granted three inputs: `descent`, the local splitting of [Stacks, Tag 0AGT]; `domination`,
-[Stacks, Tag 0AHI]; and `reduction`, the enlargement of the domain of the rational map to a
-cofinite open. On a regular Noetherian scheme of dimension two all three are available in this
-development, and the resulting form of the tag is stated here.
+`ResolutionOfSurfaces/QuadraticTransformations/DominateRationalMap.lean` is the argument of
+[Stacks, Tag 0C5H] with three inputs taken as arguments: `descent`, the local splitting of
+[Stacks, Tag 0AGT]; `domination`, [Stacks, Tag 0AHI]; and `reduction`, the enlargement of the
+domain of the rational map to a cofinite open. On a regular Noetherian scheme of dimension two all
+three are proved in this development, and the tag is stated and proved here.
 
 ## Main results
 
 * `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_resolving_partialMap_of_dim_two` —
-  [Stacks, Tag 0C5H] for a regular Noetherian scheme of dimension two, with no granted inputs.
+  [Stacks, Tag 0C5H], for a regular Noetherian scheme of dimension two.
 
 ## Implementation notes
+
+The source assumes `X` regular of dimension two, not quasi-compact, and the statement is false
+without quasi-compactness (`errata.md`, entry 0C5H): on a disjoint union of infinitely many copies
+of the affine plane over a field, the rational map to the projective line given by `(x : y)` on
+every copy is undefined at infinitely many points, while a finite sequence of blowups at closed
+points is an isomorphism away from finitely many. A regular scheme is locally Noetherian, so the
+added hypothesis `[IsNoetherian X]` is exactly quasi-compactness, and it is also what the source's
+proof uses, through [Stacks, Tag 0BX7], [Stacks, Tag 0C4V] and [Stacks, Tag 0AHI].
 
 Enlarging the domain is the valuative extension of
 [Stacks, Tag 0BX7](https://stacks.math.columbia.edu/tag/0BX7) across the codimension-one points
@@ -34,8 +41,8 @@ all of whose points are closed is a finite set of points. The chain dominating t
 is `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_factorization_of_isProper`, the library's
 [Stacks, Tag 0AHI], which discharges `descent` and `domination` together.
 
-The declaration in `DominateRationalMap.lean` keeps its three granted inputs: it is the form the
-rest of the development was compiled against, and the statement below is an addition to it, not
+The declaration in `DominateRationalMap.lean` keeps its three inputs as arguments: it is the form
+the rest of the development was compiled against, and the statement below is an addition to it, not
 a replacement. That file's two private glue lemmas, `pointBlowupChain_mono` and
 `isIso_morphismRestrict_of_isIso_pullback_snd`, are reached through `import all` rather than
 copied.
@@ -83,7 +90,7 @@ whose local rings have Krull dimension two. -/
 private theorem exists_extension_finite_compl {S X Y : Scheme.{u}} [X.Over S] [Y.Over S]
     [AlgebraicGeometry.IsNoetherian X] [IsProper (Y ↘ S)]
     (hreg : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x))
-    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver S] :
+    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver (X ↘ S) (Y ↘ S)] :
     ∃ (g : X.PartialMap Y) (hfg : f.domain ≤ g.domain),
       g.hom ≫ (Y ↘ S) = g.domain.ι ≫ (X ↘ S) ∧
       X.homOfLE hfg ≫ g.hom = f.hom ∧
@@ -92,12 +99,12 @@ private theorem exists_extension_finite_compl {S X Y : Scheme.{u}} [X.Over S] [Y
       (∀ x : X, x ∉ (g.domain : Set X) → ringKrullDim (X.presheaf.stalk x) = 2) := by
   classical
   have hfbase : f.hom ≫ (Y ↘ S) = f.domain.ι ≫ (X ↘ S) :=
-    Scheme.PartialMap.isOver_iff.mp ‹f.IsOver S›
-  have hCclosed : IsClosed ((f.domain : Set X)ᶜ) := f.domain.2.isClosed_compl
+    Scheme.PartialMap.isOver_iff.mp ‹f.IsOver (X ↘ S) (Y ↘ S)›
+  have hCclosed : IsClosed ((f.domain : Set X)ᶜ) := f.domain.is_open'.isClosed_compl
   obtain ⟨T, hTfin, hTclosed, hTirr, hTC⟩ :=
     TopologicalSpace.NoetherianSpace.exists_finite_set_isClosed_irreducible hCclosed
   let _ : Finite {D : Set X // D ∈ T} := hTfin.to_subtype
-  let η : {D : Set X // D ∈ T} → X := fun D => (hTirr D.1 D.2).genericPoint
+  let η : {D : Set X // D ∈ T} → X := fun D => (hTirr D.val D.property).genericPoint
   have hFfinite : {x : X | x ∈ Set.range η ∧ ringKrullDim (X.presheaf.stalk x) = 1}.Finite :=
     (Set.finite_range η).subset fun _ hx => hx.1
   obtain ⟨f₁, hff₁, hf₁base, hfrestrict, hFdomain⟩ :=
@@ -131,7 +138,7 @@ private theorem exists_extension_finite_compl {S X Y : Scheme.{u}} [X.Over S] [Y
   have hptclosed : ∀ x : X, x ∉ (f₁.domain : Set X) → IsClosed ({x} : Set X) :=
     fun x hx => isClosed_singleton_of_coheight_two hdim.le (hco2 x hx)
   refine ⟨f₁, hff₁, hf₁base, hfrestrict,
-    finite_of_forall_isClosed_singleton f₁.domain.2.isClosed_compl hptclosed, hptclosed,
+    finite_of_forall_isClosed_singleton f₁.domain.is_open'.isClosed_compl hptclosed, hptclosed,
     fun x hx => ?_⟩
   rw [ringKrullDim_stalk_eq_coheight, hco2 x hx]
   norm_num
@@ -140,12 +147,16 @@ private theorem exists_extension_finite_compl {S X Y : Scheme.{u}} [X.Over S] [Y
 over `S` of dimension two, and let `Y` be proper over `S`. Given an `S`-rational map from `X` to
 `Y`, displayed on the dense open `f.domain`, there is a chain of blowups at closed points not
 lying over `f.domain`, with composite `p : Z ⟶ X`, and an `S`-morphism `h : Z ⟶ Y` which agrees
-with the rational map over `f.domain`. -/
-@[stacks 0C5H]
+with the rational map over `f.domain`.
+
+The source does not assume `X` quasi-compact, and without that the statement is false (see
+`errata.md`, entry 0C5H); `[IsNoetherian X]` adds exactly quasi-compactness to regularity. -/
+@[stacks 0C5H "corrected: X is also assumed quasi-compact ([IsNoetherian X], regularity giving \
+local Noetherianity); the source's statement is false without it, see errata.md entry 0C5H"]
 public theorem exists_pointBlowupChain_resolving_partialMap_of_dim_two
     {S X Y : Scheme.{u}} [X.Over S] [Y.Over S] [AlgebraicGeometry.IsNoetherian X]
     [IsProper (Y ↘ S)] (hreg : ∀ x : X, IsRegularLocalRing (X.presheaf.stalk x))
-    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver S] :
+    (hdim : topologicalKrullDim X = 2) (f : X.PartialMap Y) [f.IsOver (X ↘ S) (Y ↘ S)] :
     ∃ (Z : Scheme.{u}) (p : Z ⟶ X) (h : Z ⟶ Y),
       PointBlowupChain X ((f.domain : Set X)ᶜ) Z p ∧
         h ≫ (Y ↘ S) = p ≫ (X ↘ S) ∧
@@ -153,7 +164,7 @@ public theorem exists_pointBlowupChain_resolving_partialMap_of_dim_two
   classical
   obtain ⟨f₁, hle, hgS, hgf, hfin, hTclosed, hTdim⟩ :=
     exists_extension_finite_compl (S := S) hreg hdim f
-  have : f₁.IsOver S := ⟨hgS⟩
+  have : f₁.IsOver (X ↘ S) (Y ↘ S) := ⟨hgS⟩
   -- The complement of the enlarged domain, as a finite set of closed points.
   have hVT : (f₁.domain : Set X) = (hfin.toFinset : Set X)ᶜ := by
     rw [Set.Finite.coe_toFinset, compl_compl]
@@ -163,7 +174,7 @@ public theorem exists_pointBlowupChain_resolving_partialMap_of_dim_two
     fun x hx => hTdim x (hfin.mem_toFinset.mp hx)
   -- The graph modification of the rational map displayed on the enlarged domain.
   obtain ⟨X', p, f₂, hpproper, hf₂S, hpiso, hpagree⟩ :=
-    Stacks.Divisors.exists_proper_modification_resolving_partialMap (S := S) f₁
+    Stacks.Divisors.exists_proper_modification_resolving_partialMap (X ↘ S) (Y ↘ S) f₁
   have hpiso' : IsIso (pullback.snd p f₁.domain.ι) := hpiso
   have hpagree' : pullback.fst p f₁.domain.ι ≫ f₂ = pullback.snd p f₁.domain.ι ≫ f₁.hom :=
     hpagree

@@ -157,7 +157,7 @@ theorem sheafHom_eq_of_affineChart {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   refine Sheaf.hom_ext (NatTrans.ext (funext fun Vop => ?_))
   obtain ⟨V⟩ := Vop
   refine ConcreteCategory.hom_ext _ _ fun r => ?_
-  refine eq_of_openChart_restriction_eq_commRingCat B S hS F C.obj C.cond V fun O hO => ?_
+  refine eq_of_openChart_restriction_eq_commRingCat B S hS F C.obj C.property V fun O hO => ?_
   have hψ := ConcreteCategory.congr_hom
     (ψ.hom.naturality (openChartInclusion B S hS F V O).op) r
   have hφ := ConcreteCategory.congr_hom
@@ -178,11 +178,11 @@ For `y` a point of `Y` with values in an object `T` of the big fppf site, these 
 with any further arrow — so they are a sieve, not merely a presieve, which is what spares the
 family of local points below a `CategoryTheory.Sieve.generate` and a second choice. -/
 private def affineChartLiftSieve (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    {T : BigFppfOver B S hS} (y : Y.left.1.obj (op T)) : Sieve T where
+    {T : BigFppfOver B S hS} (y : Y.left.obj.obj (op T)) : Sieve T where
   arrows := fun T' h =>
-    ∃ Vc : (V : SmallEtale B S hS X.1) × (T' ⟶ hY.pullback V.1.hom),
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj Vc.1) ∧
-        yoneda.map Vc.2 ≫ hY.fst Vc.1.1.hom = yoneda.map h ≫ yonedaEquiv.symm y
+    ∃ Vc : (V : SmallEtale B S hS X.obj) × (T' ⟶ hY.pullback V.obj.hom),
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj Vc.1) ∧
+        yoneda.map Vc.2 ≫ hY.fst Vc.1.obj.hom = yoneda.map h ≫ yonedaEquiv.symm y
   downward_closed := by
     rintro T' T'' h ⟨⟨V, c⟩, hV, hc⟩ k
     refine ⟨⟨V, k ≫ c⟩, hV, ?_⟩
@@ -195,16 +195,16 @@ private def affineChartLiftSieve (hY : yoneda.relativelyRepresentable Y.hom.hom)
 point of `X` factors through an affine étale chart, and that factorization together with the
 restricted point of `Y` is a cone on the cartesian square, so the point of `Y` lifts. -/
 private theorem affineChartLiftSieve_mem (hY : yoneda.relativelyRepresentable Y.hom.hom)
-    {T : BigFppfOver B S hS} (y : Y.left.1.obj (op T)) :
+    {T : BigFppfOver B S hS} (y : Y.left.obj.obj (op T)) :
     affineChartLiftSieve B S hS hY y ∈ BigFppfOver.topology B S hS T := by
   refine (BigFppfOver.topology B S hS).superset_covering ?_
     (generate_affineChartPresieve_mem B S hS X (Y.hom.hom.app (op T) y))
   rintro T' h ⟨T'', e₁, e₂, ⟨-, W, hW, g, heq⟩, rfl⟩
   have hcone : (yoneda.map (e₁ ≫ e₂) ≫ yonedaEquiv.symm y) ≫ Y.hom.hom =
-      yoneda.map (e₁ ≫ g) ≫ W.1.hom := by
+      yoneda.map (e₁ ≫ g) ≫ W.obj.hom := by
     rw [Category.assoc, yonedaEquiv_symm_naturality_right,
-      yonedaEquiv_symm_naturality_left, op_comp, FunctorToTypes.map_comp_apply, heq,
-      ← FunctorToTypes.map_comp_apply, ← op_comp,
+      yonedaEquiv_symm_naturality_left, op_comp, Functor.map_comp_apply, heq,
+      ← Functor.map_comp_apply, ← op_comp,
       ← yonedaEquiv_symm_naturality_left, Equiv.symm_apply_apply]
   exact ⟨⟨W, hY.lift _ (e₁ ≫ g) hcone⟩, hW, hY.lift_fst _ _ hcone⟩
 
@@ -220,13 +220,13 @@ downstream is `AlgebraicGeometry.Space.affineChartLocalFamily_eq`, which compute
 private def affineChartLocalFamily (Z : AffineOver B S hS X)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
-    (m₀ : ∀ V : SmallEtale B S hS X.1,
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) →
-        (hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom))
-    {T : BigFppfOver B S hS} (y : Y.left.1.obj (op T)) :
-    Presieve.FamilyOfElements Z.obj.left.1 (affineChartLiftSieve B S hS hY y).arrows :=
+    (m₀ : ∀ V : SmallEtale B S hS X.obj,
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) →
+        (hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom))
+    {T : BigFppfOver B S hS} (y : Y.left.obj.obj (op T)) :
+    Presieve.FamilyOfElements Z.obj.left.obj (affineChartLiftSieve B S hS hY y).arrows :=
   fun _T' _h hh => yonedaEquiv (yoneda.map hh.choose.2 ≫
-    yoneda.map (m₀ hh.choose.1 hh.choose_spec.1) ≫ hZ.fst hh.choose.1.1.hom)
+    yoneda.map (m₀ hh.choose.1 hh.choose_spec.1) ≫ hZ.fst hh.choose.1.obj.hom)
 
 /-- **Any chart morphism of `φ` at any affine chart computes the family.**
 
@@ -239,26 +239,26 @@ private theorem affineChartLocalFamily_eq (Z : AffineOver B S hS X)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y)
-    (m₀ : ∀ V : SmallEtale B S hS X.1,
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) →
-        (hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom))
-    (hm₀ : ∀ (V : SmallEtale B S hS X.1)
-      (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V)),
+    (m₀ : ∀ V : SmallEtale B S hS X.obj,
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) →
+        (hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom))
+    (hm₀ : ∀ (V : SmallEtale B S hS X.obj)
+      (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V)),
       ((BigFppfOver.toScheme B S hS).map (m₀ V hV)).appTop =
         (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
           φ.right.hom.app (op V) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V).hom)
-    {T : BigFppfOver B S hS} (y : Y.left.1.obj (op T)) {T' : BigFppfOver B S hS} (h : T' ⟶ T)
+    {T : BigFppfOver B S hS} (y : Y.left.obj.obj (op T)) {T' : BigFppfOver B S hS} (h : T' ⟶ T)
     (hh : (affineChartLiftSieve B S hS hY y).arrows h)
-    {V : SmallEtale B S hS X.1}
-    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V))
-    (m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom)
+    {V : SmallEtale B S hS X.obj}
+    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
+    (m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom)
     (hm : ((BigFppfOver.toScheme B S hS).map m).appTop =
       (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
         φ.right.hom.app (op V) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V).hom)
-    (c : T' ⟶ hY.pullback V.1.hom)
-    (hc : yoneda.map c ≫ hY.fst V.1.hom = yoneda.map h ≫ yonedaEquiv.symm y) :
+    (c : T' ⟶ hY.pullback V.obj.hom)
+    (hc : yoneda.map c ≫ hY.fst V.obj.hom = yoneda.map h ≫ yonedaEquiv.symm y) :
     affineChartLocalFamily B S hS Z hY hZ m₀ y h hh =
-      yonedaEquiv (yoneda.map c ≫ yoneda.map m ≫ hZ.fst V.1.hom) :=
+      yonedaEquiv (yoneda.map c ≫ yoneda.map m ≫ hZ.fst V.obj.hom) :=
   congrArg yonedaEquiv (chartPoint_eq B S hS Z hY hZ φ hh.choose_spec.1 hV
     (m₀ hh.choose.1 hh.choose_spec.1) (hm₀ hh.choose.1 hh.choose_spec.1) m hm
     hh.choose.2 c (hh.choose_spec.2.trans hc.symm))
@@ -274,15 +274,15 @@ private theorem affineChartLocalFamily_compatible (Z : AffineOver B S hS X)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y)
-    (m₀ : ∀ V : SmallEtale B S hS X.1,
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) →
-        (hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom))
-    (hm₀ : ∀ (V : SmallEtale B S hS X.1)
-      (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V)),
+    (m₀ : ∀ V : SmallEtale B S hS X.obj,
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) →
+        (hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom))
+    (hm₀ : ∀ (V : SmallEtale B S hS X.obj)
+      (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V)),
       ((BigFppfOver.toScheme B S hS).map (m₀ V hV)).appTop =
         (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
           φ.right.hom.app (op V) ≫ (pushforwardAlgebraSectionsIso B S hS Y hY V).hom)
-    {T : BigFppfOver B S hS} (y : Y.left.1.obj (op T)) :
+    {T : BigFppfOver B S hS} (y : Y.left.obj.obj (op T)) :
     (affineChartLocalFamily B S hS Z hY hZ m₀ y).Compatible := by
   intro T₁ T₂ T₃ g₁ g₂ f₁ f₂ h₁ h₂ hcomm
   obtain ⟨⟨V₁, c₁⟩, hV₁, hc₁⟩ := id h₁
@@ -312,8 +312,8 @@ with the cartesian projection `Y ×_X V ⟶ Y` is *every* chart morphism of `φ`
 the cartesian projection `Z ×_X V ⟶ Z`.
 
 This is the step the implementation notes of
-`StacksFrontier.AlgebraicGeometry.Spaces.BoundedAffineAlgebraFull` record as missing.  A point of `Y`
-factors through an affine étale chart of `X` only locally, by
+`StacksFrontier.AlgebraicGeometry.Spaces.BoundedAffineAlgebraFull` record as missing.  A point of
+`Y` factors through an affine étale chart of `X` only locally, by
 `AlgebraicGeometry.Space.generate_affineChartPresieve_mem`, and
 `AlgebraicGeometry.Space.chartPoint_eq` says the resulting point of `Z` does not depend on the
 factorization; `Z` being a sheaf on the big fppf site, those local points amalgamate.  The
@@ -329,36 +329,36 @@ theorem exists_overHom_of_algebraHom (Z : AffineOver B S hS X)
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y) :
-    ∃ d : Y.left.1 ⟶ Z.obj.left.1, d ≫ Z.obj.hom.hom = Y.hom.hom ∧
-      ∀ (V : SmallEtale B S hS X.1),
-        IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) →
-        ∀ m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom,
+    ∃ d : Y.left.obj ⟶ Z.obj.left.obj, d ≫ Z.obj.hom.hom = Y.hom.hom ∧
+      ∀ (V : SmallEtale B S hS X.obj),
+        IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) →
+        ∀ m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom,
           ((BigFppfOver.toScheme B S hS).map m).appTop =
               (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
                 φ.right.hom.app (op V) ≫
                 (pushforwardAlgebraSectionsIso B S hS Y hY V).hom →
-            hY.fst V.1.hom ≫ d = yoneda.map m ≫ hZ.fst V.1.hom := by
-  have hZt : Presieve.IsSheaf (BigFppfOver.topology B S hS) Z.obj.left.1 :=
+            hY.fst V.obj.hom ≫ d = yoneda.map m ≫ hZ.fst V.obj.hom := by
+  have hZt : Presieve.IsSheaf (BigFppfOver.topology B S hS) Z.obj.left.obj :=
     (isSheaf_iff_isSheaf_of_type _ _).mp Z.obj.left.property.isSheaf
-  choose m₀ hm₀ hm₀snd using fun (V : SmallEtale B S hS X.1)
-    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V)) =>
+  choose m₀ hm₀ hm₀snd using fun (V : SmallEtale B S hS X.obj)
+    (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V)) =>
       exists_chartHom_of_algebraHom B S hS Z hY hZ φ V hV
   -- The amalgamation at each point of `Y`, with the restriction of every local point it glues.
   obtain ⟨pt, hpt⟩ : ∃ pt : ∀ T : BigFppfOver B S hS,
-      Y.left.1.obj (op T) → Z.obj.left.1.obj (op T),
-      ∀ (T : BigFppfOver B S hS) (y : Y.left.1.obj (op T)) (T' : BigFppfOver B S hS)
+      Y.left.obj.obj (op T) → Z.obj.left.obj.obj (op T),
+      ∀ (T : BigFppfOver B S hS) (y : Y.left.obj.obj (op T)) (T' : BigFppfOver B S hS)
         (h : T' ⟶ T) (hh : (affineChartLiftSieve B S hS hY y).arrows h)
-        (V : SmallEtale B S hS X.1)
-        (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V))
-        (m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom),
+        (V : SmallEtale B S hS X.obj)
+        (hV : IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
+        (m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom),
         ((BigFppfOver.toScheme B S hS).map m).appTop =
             (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
               φ.right.hom.app (op V) ≫
               (pushforwardAlgebraSectionsIso B S hS Y hY V).hom →
-          ∀ c : T' ⟶ hY.pullback V.1.hom,
-            yoneda.map c ≫ hY.fst V.1.hom = yoneda.map h ≫ yonedaEquiv.symm y →
-            Z.obj.left.1.map h.op (pt T y) =
-              yonedaEquiv (yoneda.map c ≫ yoneda.map m ≫ hZ.fst V.1.hom) :=
+          ∀ c : T' ⟶ hY.pullback V.obj.hom,
+            yoneda.map c ≫ hY.fst V.obj.hom = yoneda.map h ≫ yonedaEquiv.symm y →
+            Z.obj.left.obj.map h.op (pt T y) =
+              yonedaEquiv (yoneda.map c ≫ yoneda.map m ≫ hZ.fst V.obj.hom) :=
     ⟨fun T y => (hZt _ (affineChartLiftSieve_mem B S hS hY y)).amalgamate
         (affineChartLocalFamily B S hS Z hY hZ m₀ y)
         (affineChartLocalFamily_compatible B S hS Z hY hZ φ m₀ hm₀ y),
@@ -366,23 +366,23 @@ theorem exists_overHom_of_algebraHom (Z : AffineOver B S hS X)
         ((hZt _ (affineChartLiftSieve_mem B S hS hY y)).valid_glue _ h hh).trans
           (affineChartLocalFamily_eq B S hS Z hY hZ φ m₀ hm₀ y h hh hV m hm c hc)⟩
   -- The amalgamations are natural: both sides restrict to the same local points.
-  have hptnat : ∀ (T T' : BigFppfOver B S hS) (h : T' ⟶ T) (y : Y.left.1.obj (op T)),
-      Z.obj.left.1.map h.op (pt T y) = pt T' (Y.left.1.map h.op y) := by
+  have hptnat : ∀ (T T' : BigFppfOver B S hS) (h : T' ⟶ T) (y : Y.left.obj.obj (op T)),
+      Z.obj.left.obj.map h.op (pt T y) = pt T' (Y.left.obj.map h.op y) := by
     intro T T' h y
     refine ((hZt _ (affineChartLiftSieve_mem B S hS hY
-      (Y.left.1.map h.op y))).isSeparatedFor.ext ?_).symm
+      (Y.left.obj.map h.op y))).isSeparatedFor.ext ?_).symm
     intro T'' h' hh'
     obtain ⟨⟨V, c⟩, hV, hc⟩ := id hh'
-    have hcomp : yoneda.map c ≫ hY.fst V.1.hom =
+    have hcomp : yoneda.map c ≫ hY.fst V.obj.hom =
         yoneda.map (h' ≫ h) ≫ yonedaEquiv.symm y := by
       rw [hc, yoneda.map_comp, Category.assoc,
-        yonedaEquiv_symm_naturality_left h Y.left.1 y]
+        yonedaEquiv_symm_naturality_left h Y.left.obj y]
     have hmem : (affineChartLiftSieve B S hS hY y).arrows (h' ≫ h) := ⟨⟨V, c⟩, hV, hcomp⟩
-    rw [hpt T' (Y.left.1.map h.op y) T'' h' hh' V hV (m₀ V hV) (hm₀ V hV) c hc,
-      ← FunctorToTypes.map_comp_apply, ← op_comp,
+    rw [hpt T' (Y.left.obj.map h.op y) T'' h' hh' V hV (m₀ V hV) (hm₀ V hV) c hc,
+      ← Functor.map_comp_apply, ← op_comp,
       hpt T y T'' (h' ≫ h) hmem V hV (m₀ V hV) (hm₀ V hV) c hcomp]
-  obtain ⟨d, hd⟩ : ∃ d : Y.left.1 ⟶ Z.obj.left.1,
-      ∀ (T : BigFppfOver B S hS) (y : Y.left.1.obj (op T)), d.app (op T) y = pt T y :=
+  obtain ⟨d, hd⟩ : ∃ d : Y.left.obj ⟶ Z.obj.left.obj,
+      ∀ (T : BigFppfOver B S hS) (y : Y.left.obj.obj (op T)), d.app (op T) y = pt T y :=
     ⟨{ app := fun Top => TypeCat.ofHom (pt Top.unop)
        naturality := fun Top Top' f => ConcreteCategory.hom_ext _ _ fun y => by
          rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, TypeCat.ofHom_apply,
@@ -390,33 +390,33 @@ theorem exists_overHom_of_algebraHom (Z : AffineOver B S hS X)
          exact (hptnat Top.unop Top'.unop f.unop y).symm },
       fun _ _ => TypeCat.ofHom_apply _ _⟩
   -- The chart identity: the tautological point of `Y ×_X V` lifts along the identity.
-  have hchart : ∀ (V : SmallEtale B S hS X.1),
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) →
-      ∀ m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom,
+  have hchart : ∀ (V : SmallEtale B S hS X.obj),
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) →
+      ∀ m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom,
         ((BigFppfOver.toScheme B S hS).map m).appTop =
             (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
               φ.right.hom.app (op V) ≫
               (pushforwardAlgebraSectionsIso B S hS Y hY V).hom →
-          hY.fst V.1.hom ≫ d = yoneda.map m ≫ hZ.fst V.1.hom := by
+          hY.fst V.obj.hom ≫ d = yoneda.map m ≫ hZ.fst V.obj.hom := by
     intro V hV m hm
     refine yonedaEquiv.injective ?_
-    have hc : yoneda.map (𝟙 (hY.pullback V.1.hom)) ≫ hY.fst V.1.hom =
-        yoneda.map (𝟙 (hY.pullback V.1.hom)) ≫
-          yonedaEquiv.symm (yonedaEquiv (hY.fst V.1.hom)) := by
+    have hc : yoneda.map (𝟙 (hY.pullback V.obj.hom)) ≫ hY.fst V.obj.hom =
+        yoneda.map (𝟙 (hY.pullback V.obj.hom)) ≫
+          yonedaEquiv.symm (yonedaEquiv (hY.fst V.obj.hom)) := by
       rw [Equiv.symm_apply_apply]
     have hmem : (affineChartLiftSieve B S hS hY
-        (yonedaEquiv (hY.fst V.1.hom))).arrows (𝟙 (hY.pullback V.1.hom)) :=
+        (yonedaEquiv (hY.fst V.obj.hom))).arrows (𝟙 (hY.pullback V.obj.hom)) :=
       ⟨⟨V, 𝟙 _⟩, hV, hc⟩
-    have hres := hpt (hY.pullback V.1.hom) (yonedaEquiv (hY.fst V.1.hom))
-      (hY.pullback V.1.hom) (𝟙 _) hmem V hV m hm (𝟙 _) hc
-    rw [op_id, FunctorToTypes.map_id_apply, yoneda.map_id, Category.id_comp] at hres
+    have hres := hpt (hY.pullback V.obj.hom) (yonedaEquiv (hY.fst V.obj.hom))
+      (hY.pullback V.obj.hom) (𝟙 _) hmem V hV m hm (𝟙 _) hc
+    rw [op_id, Functor.map_id_apply, yoneda.map_id, Category.id_comp] at hres
     rw [yonedaEquiv_comp, hd, hres]
   refine ⟨d, ?_, hchart⟩
   refine hom_ext_of_affineChartBaseChange B S hS Y hY X.property.isSheaf ?_
   intro V hV
-  rw [← Category.assoc, hchart V hV (m₀ V hV) (hm₀ V hV), Category.assoc, hZ.w V.1.hom,
+  rw [← Category.assoc, hchart V hV (m₀ V hV) (hm₀ V hV), Category.assoc, hZ.w V.obj.hom,
     ← Category.assoc, ← yoneda.map_comp, hm₀snd V hV]
-  exact (hY.w V.1.hom).symm
+  exact (hY.w V.obj.hom).symm
 
 /-! ### Recognising `φ` as a direct-image map from the affine charts -/
 
@@ -442,14 +442,14 @@ theorem pushforwardAlgebraMap_eq_of_affineChartHom (Z : AffineOver B S hS X) (f 
     (hY : yoneda.relativelyRepresentable Y.hom.hom)
     (hZ : yoneda.relativelyRepresentable Z.obj.hom.hom)
     (φ : pushforwardAlgebra B S hS Z.obj ⟶ pushforwardAlgebra B S hS Y)
-    (hchart : ∀ (V : SmallEtale B S hS X.1),
-      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.1).obj V) →
-      ∀ m : hY.pullback V.1.hom ⟶ hZ.pullback V.1.hom,
+    (hchart : ∀ (V : SmallEtale B S hS X.obj),
+      IsAffineOver B S hS ((SmallEtale.toOver B S hS X.obj).obj V) →
+      ∀ m : hY.pullback V.obj.hom ⟶ hZ.pullback V.obj.hom,
         ((BigFppfOver.toScheme B S hS).map m).appTop =
             (pushforwardAlgebraSectionsIso B S hS Z.obj hZ V).inv ≫
               φ.right.hom.app (op V) ≫
               (pushforwardAlgebraSectionsIso B S hS Y hY V).hom →
-          hY.fst V.1.hom ≫ f.left.hom = yoneda.map m ≫ hZ.fst V.1.hom) :
+          hY.fst V.obj.hom ≫ f.left.hom = yoneda.map m ≫ hZ.fst V.obj.hom) :
     pushforwardAlgebraMap B S hS f = φ := by
   refine AlgebraSheaf.Hom.ext (sheafHom_eq_of_affineChart B S hS fun V hV => ?_)
   obtain ⟨m, hm, hmsnd⟩ := exists_chartHom_of_algebraHom B S hS Z hY hZ φ V hV

@@ -69,21 +69,21 @@ theorem exists_finset_isAffineOpen_basicOpen [CompactSpace X]
       (⨆ r ∈ s, X.basicOpen r) = ⊤ := by
   classical
   have hcov : (Set.univ : Set X) ⊆
-      ⋃ t : {r : Γ(X, ⊤) // IsAffineOpen (X.basicOpen r)}, (X.basicOpen t.1 : Set X) := by
+      ⋃ t : {r : Γ(X, ⊤) // IsAffineOpen (X.basicOpen r)}, (X.basicOpen t.val : Set X) := by
     intro x _
     obtain ⟨r, hr, hx⟩ := H x
     exact Set.mem_iUnion.mpr ⟨⟨r, hr⟩, hx⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun u : {r : Γ(X, ⊤) // IsAffineOpen (X.basicOpen r)} ↦ (X.basicOpen u.1 : Set X))
-    (fun u ↦ (X.basicOpen u.1).2) hcov
+    (fun u : {r : Γ(X, ⊤) // IsAffineOpen (X.basicOpen r)} ↦ (X.basicOpen u.val : Set X))
+    (fun u ↦ (X.basicOpen u.val).is_open') hcov
   refine ⟨t.image Subtype.val, ?_, ?_⟩
   · intro r hr
     obtain ⟨u, -, hu⟩ := Finset.mem_image.mp hr
-    exact hu ▸ u.2
+    exact hu ▸ u.property
   · refine eq_top_iff.mpr fun x _ ↦ ?_
-    obtain ⟨u, hu, hxu⟩ : ∃ u ∈ t, x ∈ (X.basicOpen u.1 : Set X) := by
+    obtain ⟨u, hu, hxu⟩ : ∃ u ∈ t, x ∈ (X.basicOpen u.val : Set X) := by
       simpa using ht (Set.mem_univ x)
-    exact Opens.mem_iSup.mpr ⟨u.1, Opens.mem_iSup.mpr ⟨Finset.mem_image_of_mem _ hu, hxu⟩⟩
+    exact Opens.mem_iSup.mpr ⟨u.val, Opens.mem_iSup.mpr ⟨Finset.mem_image_of_mem _ hu, hxu⟩⟩
 
 variable {X} in
 /-- **A basic open of a global section contained in an affine open is affine.** This is the step

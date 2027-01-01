@@ -467,7 +467,7 @@ theorem invObj_add_aux (n : ℕ) : ∀ (S : ShortComplex 𝒞), S.ShortExact →
       (D.essImage_cokernel_of_fac u v hv) (D.essImage_cokernel_ι S.X₂)
       (D.essImage_cokernel_ι S.X₃)
     rw [D.invObj_eq_grClass_add S.X₂, D.invObj_eq_grClass_add S.X₃, D.invObj_eq_cls_add u v hv]
-    show D.grClass S.X₂ + D.invObj S'.X₂ = _
+    change D.grClass S.X₂ + D.invObj S'.X₂ = _
     rw [ih S' hS' h', grClass, e₃, grClass]
     abel
 
@@ -588,9 +588,9 @@ theorem idealPowSmulMap_comp (n : ℕ) {A B C : Y.Modules} [A.IsQuasicoherent]
 
 /-- A section over an affine open `U` lies in `I ^ n • A` iff it is in `I(U) ^ n • Γ(A, U)`. -/
 private theorem mem_idealPowSmul_iff (n : ℕ) (A : Y.Modules) [A.IsQuasicoherent]
-    (U : Y.affineOpens) (x : Γ(A, U.1)) :
-    x ∈ (idealPowSmul I n A).toSubmodule.obj (op U.1) ↔
-      x ∈ I.ideal U ^ n • (⊤ : Submodule Γ(Y, U.1) Γ(A, U.1)) := by
+    (U : Y.affineOpens) (x : Γ(A, U.val)) :
+    x ∈ (idealPowSmul I n A).toSubmodule.obj (op U.val) ↔
+      x ∈ I.ideal U ^ n • (⊤ : Submodule Γ(Y, U.val) Γ(A, U.val)) := by
   rw [obj_idealPowSmul]; exact Iff.rfl
 
 /-- **`I ^ n • (-)` preserves epimorphisms of quasi-coherent modules.** Over an affine open `V`
@@ -601,7 +601,7 @@ theorem epi_idealPowSmulMap (n : ℕ) {A B : Y.Modules} [A.IsQuasicoherent] [B.I
   have := hf
   refine Stacks.SheafOfModules.StalkEpiMono.epi_of_exists_sections _ fun U t x hx => ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   let t' := (idealPowSmul I n B).toSheafOfModules.val.map (homOfLE hVU).op t
   have ht' : t'.val ∈ I.ideal ⟨V, hV⟩ ^ n • (⊤ : Submodule Γ(Y, V) Γ(B, V)) :=
     (mem_idealPowSmul_iff I n B ⟨V, hV⟩ _).mp t'.property
@@ -625,7 +625,7 @@ theorem isZero_idealPowSmul_of_smul_eq_zero (n : ℕ) (F : Y.Modules) [F.IsQuasi
     (h : ∀ (U : Y.affineOpens) (a : Γ(Y, U)), a ∈ I.ideal U ^ n → ∀ m : Γ(F, U), a • m = 0) :
     IsZero (idealPowSmul I n F).toSheafOfModules := by
   refine Stacks.Coherent.isZero_of_affine_sections _ fun U => ?_
-  have hz : ∀ x ∈ I.ideal U ^ n • (⊤ : Submodule Γ(Y, U.1) Γ(F, U.1)), x = 0 := fun x hx =>
+  have hz : ∀ x ∈ I.ideal U ^ n • (⊤ : Submodule Γ(Y, U.val) Γ(F, U.val)), x = 0 := fun x hx =>
     (Submodule.mem_bot _).mp (Submodule.smul_le.mpr
       (fun a ha m _ => (Submodule.mem_bot _).mpr (h U a ha m)) hx)
   refine @ModuleCat.isZero_of_subsingleton _ _ _ ⟨fun x y => Subtype.ext ?_⟩
@@ -636,9 +636,9 @@ theorem isZero_idealPowSmul_of_smul_eq_zero (n : ℕ) (F : Y.Modules) [F.IsQuasi
 theorem smul_eq_zero_of_isZero_idealPowSmul (n : ℕ) (F : Y.Modules) [F.IsQuasicoherent]
     (hF : IsZero (idealPowSmul I n F).toSheafOfModules) (U : Y.affineOpens) (a : Γ(Y, U))
     (ha : a ∈ I.ideal U ^ n) (m : Γ(F, U)) : a • m = 0 := by
-  have hm : a • m ∈ (idealPowSmul I n F).toSubmodule.obj (op U.1) :=
+  have hm : a • m ∈ (idealPowSmul I n F).toSubmodule.obj (op U.val) :=
     (mem_idealPowSmul_iff I n F U _).mpr (Submodule.smul_mem_smul ha Submodule.mem_top)
-  have := Stacks.subsingleton_of_isZero hF (op U.1)
+  have := Stacks.subsingleton_of_isZero hF (op U.val)
   exact congrArg Subtype.val (@Subsingleton.elim _ this ⟨a • m, hm⟩ 0)
 
 /-- **`F / I • F` is killed by `I`**, read on any module isomorphic to it: the quotient is the
@@ -654,7 +654,7 @@ theorem smul_eq_zero_of_iso_cokernel_idealPowSmul [IsNoetherian Y] (F : Y.Module
       cokernel (Stacks.AlgebraicGeometry.IrreducibleDevissage.idealPowStep I F 0) :=
     (cokernelIsoOfEq
       (Stacks.AlgebraicGeometry.IrreducibleDevissage.idealPowStep_comp_hom I F 0)).symm ≪≫
-      @cokernelCompIsIso _ _ _ _ _ _ _ _ _ this
+      @cokernelCompIsIso _ _ _ _ _ _ _ _ this _
   refine Stacks.Sheaves.PushforwardEssentialImage.smul_eq_zero_of_iso (e ≪≫ e').symm _ a
     (fun n => ?_) m
   have h := Stacks.AlgebraicGeometry.IrreducibleDevissage.smul_top_cokernel_idealPowStep I F 0 U
@@ -784,7 +784,7 @@ theorem isZero_iterate_supportedCoherentIdealSmul (n : ℕ) :
     refine ih _ fun U a ha x => Subtype.ext ?_
     have hx := (mem_idealPowSmul_iff I 1 _ U _).mp x.property
     have key : ∀ y ∈
-        I.ideal U ^ 1 • (⊤ : Submodule Γ(Y, U.1) Γ(supportedCoherentModule M, U.1)),
+        I.ideal U ^ 1 • (⊤ : Submodule Γ(Y, U.val) Γ(supportedCoherentModule M, U.val)),
         a • y = 0 := fun y hy => by
       refine Submodule.smul_induction_on hy (fun b hb m _ => ?_) (fun y₁ y₂ h₁ h₂ => ?_)
       · rw [smul_smul]
@@ -999,8 +999,7 @@ def supportedCoherentKZeroRatPushforwardIso [IsLocallyNoetherian Y] [IsLocallyNo
       (supportedCoherentKZeroPushforwardEquiv i Z).toIntLinearEquiv).toModuleIso)
     fun {Z' Z} f => by
       refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
-      induction x using TensorProduct.induction_on with
-      | zero => exact (map_zero _).trans (map_zero _).symm
+      induction x using TensorProduct.inductionOn with
       | tmul q a =>
         change q ⊗ₜ[ℤ] supportedCoherentKZeroPushforward i Z
             (supportedCoherentKZeroMap (leOfHom f) a) =

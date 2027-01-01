@@ -185,26 +185,27 @@ theorem finite_coheight_eq_one_of_notMem_isOpen (V O : W.Opens) (hV : IsCompact 
   have _ : CompactSpace V.toScheme := isCompact_iff_compactSpace.mp hV
   have _ : IsNoetherian V.toScheme := ⟨⟩
   have hnoeth : NoetherianSpace V.toScheme := inferInstance
-  have hSclosed : IsClosed {z : V.toScheme | (z.1 : W) ∉ (O : Set W)} :=
-    (O.isOpen.isClosed_compl).preimage continuous_subtype_val
+  have hSclosed : IsClosed {z : V.toScheme | (z.val : W) ∉ (O : Set W)} :=
+    (O.isOpen.isClosed_compl).preimage continuous_subtypeVal
   obtain ⟨𝒮, h𝒮fin, h𝒮closed, h𝒮irred, h𝒮union⟩ :=
     NoetherianSpace.exists_finite_set_isClosed_irreducible (α := V.toScheme) hSclosed
   have _ : Finite ↥𝒮 := h𝒮fin.to_subtype
-  refine (Set.finite_range fun t : ↥𝒮 ↦ (((h𝒮irred t.1 t.2).genericPoint).1 : W)).subset ?_
+  refine (Set.finite_range fun t : ↥𝒮 ↦
+      (((h𝒮irred t.val t.property).genericPoint).val : W)).subset ?_
   rintro z ⟨hzV, hzO, hzc⟩
   obtain ⟨t, ht𝒮, hzt⟩ : (⟨z, hzV⟩ : V.toScheme) ∈ ⋃₀ 𝒮 := by rwa [← h𝒮union]
   have hgen : closure ({(h𝒮irred t ht𝒮).genericPoint} : Set V.toScheme) = t :=
     ((h𝒮irred t ht𝒮).genericPoint_closure_eq).trans (h𝒮closed t ht𝒮).closure_eq
   have hspec : (h𝒮irred t ht𝒮).genericPoint ⤳ (⟨z, hzV⟩ : V.toScheme) :=
     specializes_iff_mem_closure.mpr (by rwa [hgen])
-  have hsub : t ⊆ {z : V.toScheme | (z.1 : W) ∉ (O : Set W)} := by
+  have hsub : t ⊆ {z : V.toScheme | (z.val : W) ∉ (O : Set W)} := by
     rw [h𝒮union]
     exact Set.subset_sUnion_of_mem ht𝒮
   have hmemt : (h𝒮irred t ht𝒮).genericPoint ∈ t :=
     hgen.subset (subset_closure (Set.mem_singleton _))
   have himm := (coheight_eq_one_iff_isImmediateSpecialization_genericPoint z).mp hzc
-  rcases himm.2.2 (((h𝒮irred t ht𝒮).genericPoint).1 : W) (genericPoint_specializes _)
-      (hspec.map continuous_subtype_val) with h | h
+  rcases himm.2.2 (((h𝒮irred t ht𝒮).genericPoint).val : W) (genericPoint_specializes _)
+      (hspec.map continuous_subtypeVal) with h | h
   · exact absurd (h ▸ hO) (hsub hmemt)
   · exact ⟨⟨t, ht𝒮⟩, h⟩
 
@@ -224,9 +225,8 @@ complement of such an open set in `V` are finite in number. -/
 theorem finite_stalkMilnorBoundary_ne_zero (V : W.Opens) (hV : IsCompact (V : Set W))
     (α : MilnorKTheory K 2) :
     {z : {z : W // ringKrullDim (W.presheaf.stalk z) = 1} |
-      (z : W) ∈ (V : Set W) ∧ stalkMilnorBoundary e z.1 z.2 α ≠ 0}.Finite := by
+      (z : W) ∈ (V : Set W) ∧ stalkMilnorBoundary e z.val z.property α ≠ 0}.Finite := by
   induction α using milnorKTwo_induction with
-  | h0 => exact Set.finite_empty.subset fun z hz ↦ hz.2 (map_zero _)
   | hsymb f g =>
     obtain ⟨Of, hOf, hOfu⟩ := exists_isOpen_forall_isUnit_stalk e (f : K) f.ne_zero
     obtain ⟨Og, hOg, hOgu⟩ := exists_isOpen_forall_isUnit_stalk e (g : K) g.ne_zero
@@ -234,10 +234,11 @@ theorem finite_stalkMilnorBoundary_ne_zero (V : W.Opens) (hV : IsCompact (V : Se
     refine Set.Finite.of_finite_image (f := fun z ↦ (z : W)) (hfin.subset ?_)
       (Set.injOn_of_injective Subtype.val_injective)
     rintro _ ⟨z, ⟨hzV, hzne⟩, rfl⟩
-    refine ⟨hzV, fun hz ↦ hzne (stalkMilnorBoundary_pureSymbol_eq_zero_of_isUnit e z.1 z.2 f g
+    refine ⟨hzV,
+        fun hz ↦ hzne (stalkMilnorBoundary_pureSymbol_eq_zero_of_isUnit e z.val z.property f g
       (hOfu _ hz.1) (hOgu _ hz.2)), ?_⟩
     have h : ((Order.coheight (z : W) : ℕ∞) : WithBot ℕ∞) = ((1 : ℕ∞) : WithBot ℕ∞) := by
-      rw [← AlgebraicGeometry.ringKrullDim_stalk_eq_coheight (z : W), z.2]
+      rw [← AlgebraicGeometry.ringKrullDim_stalk_eq_coheight (z : W), z.property]
       norm_num
     exact WithBot.coe_inj.mp h
   | hadd a b ha hb =>

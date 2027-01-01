@@ -268,22 +268,23 @@ def homogeneousRatios : HomogeneousRatios 𝒜 hf ↥Γ(T, V) where
     (ratioOfHom L (ψ.toFun (n * e) ⟨f ^ n, HomogeneousRatios.pow_mem hf n⟩)
       (ψ.le_nonvanishingOpen_pow hf hV n)).comp (ψ.toFun (n * e))
   map_one a ha :=
-    ψ.ratioOf_eq_one (HomogeneousRatios.pow_mem hf 0) a.2
+    ψ.ratioOf_eq_one (HomogeneousRatios.pow_mem hf 0) a.property
       (ψ.le_nonvanishingOpen_pow hf hV 0) (ha.trans (pow_zero f).symm)
   map_den a ha :=
-    ψ.ratioOf_eq_one (HomogeneousRatios.pow_mem hf 1) a.2
+    ψ.ratioOf_eq_one (HomogeneousRatios.pow_mem hf 1) a.property
       (ψ.le_nonvanishingOpen_pow hf hV 1) (ha.trans (pow_one f).symm)
   map_mul n m a b ab hab := by
     have hfn : (f : A) ^ n ∈ 𝒜 (n * e) := HomogeneousRatios.pow_mem hf n
     have hfm : (f : A) ^ m ∈ 𝒜 (m * e) := HomogeneousRatios.pow_mem hf m
     have hfnm : (f : A) ^ n * f ^ m ∈ 𝒜 (n * e + m * e) := SetLike.mul_mem_graded hfn hfm
-    have hab' : (a : A) * (b : A) ∈ 𝒜 (n * e + m * e) := SetLike.mul_mem_graded a.2 b.2
-    refine Eq.trans (ψ.ratioOf_congr (HomogeneousRatios.pow_mem hf (n + m)) ab.2 hfnm hab'
+    have hab' : (a : A) * (b : A) ∈ 𝒜 (n * e + m * e) :=
+        SetLike.mul_mem_graded a.property b.property
+    refine Eq.trans (ψ.ratioOf_congr (HomogeneousRatios.pow_mem hf (n + m)) ab.property hfnm hab'
       (ψ.le_nonvanishingOpen_pow hf hV (n + m))
       (ψ.le_nonvanishingOpen_mul hfn hfm hfnm (ψ.le_nonvanishingOpen_pow hf hV n)
         (ψ.le_nonvanishingOpen_pow hf hV m))
       (Nat.add_mul n m e) (pow_add f n m) hab) ?_
-    exact ψ.ratioOf_mul hfn hfm a.2 b.2 hfnm hab'
+    exact ψ.ratioOf_mul hfn hfm a.property b.property hfnm hab'
       (ψ.le_nonvanishingOpen_pow hf hV n) (ψ.le_nonvanishingOpen_pow hf hV m)
       (ψ.le_nonvanishingOpen_mul hfn hfm hfnm (ψ.le_nonvanishingOpen_pow hf hV n)
         (ψ.le_nonvanishingOpen_pow hf hV m))

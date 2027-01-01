@@ -172,12 +172,12 @@ public theorem exists_disjoint_subordinate_opens_of_topologicalKrullDim_le_one [
   have : Finite (irreducibleComponents X) :=
     NoetherianSpace.finite_irreducibleComponents.to_subtype
   set Z : irreducibleComponents X → Set X := fun C ↦ (C : Set X) with hZdef
-  have hZ : ∀ C, Z C ∈ irreducibleComponents X := fun C ↦ C.2
+  have hZ : ∀ C, Z C ∈ irreducibleComponents X := fun C ↦ C.property
   have hZinj : Function.Injective Z := Subtype.val_injective
-  have hZcl : ∀ C, IsClosed (Z C) := fun C ↦ isClosed_of_mem_irreducibleComponents _ C.2
+  have hZcl : ∀ C, IsClosed (Z C) := fun C ↦ isClosed_of_mem_irreducibleComponents _ C.property
   have hZcov : ⋃ C, Z C = univ :=
     Irreducible.iUnion_eq_univ_of_forall_exists_eq fun V hV ↦ ⟨⟨V, hV⟩, rfl⟩
-  choose η hη using fun C : irreducibleComponents X ↦ QuasiSober.sober C.2.1 (hZcl C)
+  choose η hη using fun C : irreducibleComponents X ↦ QuasiSober.sober C.property.1 (hZcl C)
   choose j hj using fun C : irreducibleComponents X ↦ hWc (η C)
   set A : irreducibleComponents X → Set X :=
     fun C ↦ Irreducible.componentPart Z C ∩ W (j C) with hAdef

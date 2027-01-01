@@ -84,13 +84,12 @@ quasi-isomorphy are separate declarations rather than steps of one proof: each o
 statement mentioning both complexes of sheaves, all four stalk identifications and the ring-level
 comparison, and three such elaborations in a single declaration exhaust the heartbeat budget.
 
-**The instance demotion.**  `CategoryTheory.Sheaf.hasWeakSheafifyCommRingCat`,
-`hasSheafifyAddCommGrpCat` and `wEqualsLocallyBijectiveAddCommGrpCat` are declared for an
-arbitrary site and therefore outrank, wherever they are in scope, the instances Mathlib provides
-directly for a small site; they reach sheafification through an essentially small model, hence
-through a choice of left adjoint, and reducing a term that mentions them unfolds
+**The instance demotion.**  `CategoryTheory.Sheaf.hasWeakSheafifyCommRingCat` is declared for an
+arbitrary site and therefore outranks, wherever it is in scope, the instance Mathlib provides
+directly for a small site; it reaches sheafification through an essentially small model, hence
+through a choice of left adjoint, and reducing a term that mentions it unfolds
 `Classical.indefiniteDescription`.  The topology of opens of a space is small, so the
-`attribute [local instance 1]` block below demotes them for this file, exactly as in
+`attribute [local instance 1]` line below demotes it for this file, exactly as in
 `StacksFrontier.AlgebraicGeometry.Scheme.NaiveCotangentStalkBaseChangeSpace`.
 
 **Term-mode proofs.**  `rw` is unusable on the goals below: the pure tensors of
@@ -215,10 +214,7 @@ theorem algebraStalk_id {T : TopCat.{u}}
       CategoryTheory.Functor.map_id]
     rfl)
 
-attribute [local instance 1]
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 variable {T : TopCat.{u}}
   (R A B C : CategoryTheory.Sheaf (Opens.grothendieckTopology T) CommRingCat.{u})

@@ -109,7 +109,7 @@ theorem rTensor_mem_baseChange {A A' : Type*} [CommRing A] [CommRing A'] [Algebr
   induction y using TensorProduct.inductionOn with
   | tmul a p =>
       rw [LinearMap.baseChange_tmul, LinearMap.rTensor_tmul]
-      exact Submodule.tmul_mem_baseChange_of_mem _ p.2
+      exact Submodule.tmul_mem_baseChange_of_mem _ p.property
   | add y y' hy hy' =>
       rw [map_add, map_add]
       exact add_mem hy hy'

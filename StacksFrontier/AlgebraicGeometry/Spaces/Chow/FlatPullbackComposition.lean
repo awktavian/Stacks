@@ -162,7 +162,7 @@ theorem flatPullbackMult_comp_eq_finsum
     (deltaDimensionSubspace_preimage_integralClosedSubspace_le D sY hY sZ hZ g hgbase s hgf
       hgs A)
   have hT := congrArg (fun c : CycleGroup D sX (deltaDimension D sZ A + (s : ℤ) + (r : ℤ)) =>
-    c.1 T) hkey
+    c.val T) hkey
   simp only [flatPullbackMap_apply] at hT
   have hdeg : deltaDimension D sZ A + (((r + s : ℕ) : ℤ)) =
       deltaDimension D sZ A + (s : ℤ) + (r : ℤ) := by push_cast; ring

@@ -6,6 +6,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Category
 public import StacksFrontier.AlgebraicGeometry.Spaces.Immersions
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentableByAlgebraicSpaces
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Stability of representability by algebraic spaces

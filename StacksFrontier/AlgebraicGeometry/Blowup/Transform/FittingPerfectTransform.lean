@@ -222,7 +222,8 @@ theorem isPerfect_strictTransformKernel_of_isFinitePresentation [F.IsFinitePrese
       (Stacks.StrictTransform.baseChange (𝟙 X) (blowUpToBase (fittingIdeal F (r : ℤ))))
       (Stacks.StrictTransform.sheaf (𝟙 X) (blowUpToBase (fittingIdeal F (r : ℤ)))
         (exceptionalIdeal (fittingIdeal F (r : ℤ))) F)
-      ⟨SheafOfModules.IsFiniteLocallyFree.exists_isFiniteLocallyFreeData⟩)
+      (AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.mk.{u, u, u}
+        SheafOfModules.IsFiniteLocallyFree.exists_isFiniteLocallyFreeData))
 
 /-- **Stacks Project, Tag 0ESN, part (4), for the kernel.** For a finitely presented module `ℱ`
 which is finite locally free of constant rank `r` on a scheme-theoretically dense open `U`, the

@@ -96,67 +96,66 @@ public def CurvePointInertiaStalkInput : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.1 V.property)
+    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B V.obj V.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [IsNoetherian V.1] [Fact ℓ.Prime] [ConnectedSpace V.1] [IrreducibleSpace V.1] [IsAffine V.1]
-    (k : Type u) [Field k] [Fintype k] (f : V.1 ⟶ Spec (.of k))
+    [IsNoetherian V.obj] [Fact ℓ.Prime] [ConnectedSpace V.obj] [IrreducibleSpace
+        V.obj] [IsAffine V.obj]
+    (k : Type u) [Field k] [Fintype k] (f : V.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
-    (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
-    [IsAlgClosure k kbar]
+    (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar]
     [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
-    (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (_ : ℓ ≠ p)
+    (p : ℕ) [Fact p.Prime] [CharP k p] (_ : ℓ ≠ p)
     -- the curve `W ⊇ V` and the missing point `y`
-    (W : B.Scheme) (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW]
+    (W : B.Scheme) (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW] [QuasiCompact fW]
     [IsSeparated fW] [SmoothOfRelativeDimension 1 fW]
-    (eW : W.1 ⟶ Spec (.of (Polynomial k))) [IsOpenImmersion eW]
+    (eW : W.obj ⟶ Spec (.of (Polynomial k))) [IsOpenImmersion eW]
     (_ : eW ≫ Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k))) = fW)
-    (jW : V.1 ⟶ W.1) [IsOpenImmersion jW]
-    (_ : jW ≫ fW = f) (y : W.1) (_ : IsClosed ({y} : Set W.1)) (_ : y ∉ Set.range jW.base)
-    (hy : jW.base (genericPoint V.1) ⤳ y)
+    (jW : V.obj ⟶ W.obj) [IsOpenImmersion jW]
+    (_ : jW ≫ fW = f) (y : W.obj) (_ : IsClosed ({y} : Set W.obj)) (_ : y ∉ Set.range jW.base)
+    (hy : jW.base (genericPoint V.obj) ⤳ y)
     -- the local field at `y`
     (L Ω : Type u) [Field L] [Field Ω]
-    [Algebra (V.1.residueField (genericPoint V.1)) L]
-    [IsSepClosure (V.1.residueField (genericPoint V.1)) L]
-    [Algebra L Ω] [Algebra (V.1.residueField (genericPoint V.1)) Ω]
-    [IsScalarTower (V.1.residueField (genericPoint V.1)) L Ω] [IsAlgClosed Ω]
-    [Algebra.IsAlgebraic (V.1.residueField (genericPoint V.1)) Ω]
+    [Algebra (V.obj.residueField (genericPoint V.obj)) L]
+    [IsSepClosure (V.obj.residueField (genericPoint V.obj)) L]
+    [Algebra L Ω] [Algebra (V.obj.residueField (genericPoint V.obj)) Ω]
+    [IsScalarTower (V.obj.residueField (genericPoint V.obj)) L Ω] [IsAlgClosed Ω]
+    [Algebra.IsAlgebraic (V.obj.residueField (genericPoint V.obj)) Ω]
     (A : Type u) [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
-    [Algebra A (V.1.residueField (genericPoint V.1))]
-    [IsFractionRing A (V.1.residueField (genericPoint V.1))] [Algebra A L]
-    [IsScalarTower A (V.1.residueField (genericPoint V.1)) L]
+    [Algebra A (V.obj.residueField (genericPoint V.obj))]
+    [IsFractionRing A (V.obj.residueField (genericPoint V.obj))] [Algebra A L]
+    [IsScalarTower A (V.obj.residueField (genericPoint V.obj)) L]
     [Finite (IsLocalRing.ResidueField A)]
-    (eA : A ≃+* W.1.presheaf.stalk y)
-    (_ : ∀ a : A, algebraMap A (V.1.residueField (genericPoint V.1)) a =
+    (eA : A ≃+* W.obj.presheaf.stalk y)
+    (_ : ∀ a : A, algebraMap A (V.obj.residueField (genericPoint V.obj)) a =
       (curveLocalRingToFunctionField jW hy).hom (eA a))
     (P : Ideal (integralClosure A L)) [P.IsMaximal]
-    (Fr : Gal(L / V.1.residueField (genericPoint V.1)))
-    (hFrD :
-      letI := IsIntegralClosure.MulSemiringAction A (V.1.residueField (genericPoint V.1)) L
-        (integralClosure A L)
-      Fr ∈ MulAction.stabilizer Gal(L / V.1.residueField (genericPoint V.1)) P)
+    (Fr : Gal(L / V.obj.residueField (genericPoint V.obj)))
     (_ :
-      letI := IsIntegralClosure.MulSemiringAction A (V.1.residueField (genericPoint V.1)) L
+      letI := IsIntegralClosure.MulSemiringAction A (V.obj.residueField (genericPoint V.obj)) L
         (integralClosure A L)
       ∀ b : integralClosure A L, Fr • b - b ^ Nat.card (IsLocalRing.ResidueField A) ∈ P)
-    (r : ℕ) (ρ₀ : EtaleFundamentalGroup V.1 ((algebraicClosureGeometricPoint
-      (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1)))
-        →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀) [Finite (W.1.residueField y)],
-    letI := IsIntegralClosure.MulSemiringAction A (V.1.residueField (genericPoint V.1)) L
+    (r : ℕ) (ρ₀ : EtaleFundamentalGroup V.obj ((algebraicClosureGeometricPoint
+      (V.obj.residueField (genericPoint V.obj)) Ω).map
+          (V.obj.fromSpecResidueField (genericPoint V.obj)))
+        →* GL (Fin r) ℤ_[ℓ]) (hρ₀ : Continuous ρ₀) [Finite (W.obj.residueField y)],
+    letI := IsIntegralClosure.MulSemiringAction A (V.obj.residueField (genericPoint V.obj)) L
       (integralClosure A L)
-    let x : GeometricPoint V.1 := (algebraicClosureGeometricPoint
-      (V.1.residueField (genericPoint V.1)) Ω).map (V.1.fromSpecResidueField (genericPoint V.1))
+    let x : GeometricPoint V.obj := (algebraicClosureGeometricPoint
+      (V.obj.residueField (genericPoint V.obj)) Ω).map (V.obj.fromSpecResidueField
+          (genericPoint V.obj))
     let ℱ : LAdicSheaf.{u, u + 1} B V ℓ := representationLAdicSheaf B V x
       (canonicalFiniteLocallyConstantAbelianSheafEquivalence B V x) ρ₀ hρ₀
-    let stalk : Sheaf W.1.smallEtaleTopology (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤ ModuleCat.{u + 1} ℤ_[ℓ] :=
-      (Scheme.pointSmallEtale (Stacks.Frobenius.geometricPointAt W.1 y).hom).sheafFiber
-    let D : Sheaf (SmallEtale.topology B V.1 V.2) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
-        Sheaf W.1.smallEtaleTopology (ModuleCat.{u + 1} ℤ_[ℓ]) :=
-      (SmallEtale.sheafEquiv B V.1 V.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
+    let stalk : Sheaf W.obj.smallEtaleTopology (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
+        ModuleCat.{u + 1} ℤ_[ℓ] :=
+      (Scheme.pointSmallEtale (Stacks.Frobenius.geometricPointAt W.obj y).hom).sheafFiber
+    let D : Sheaf (SmallEtale.topology B V.obj V.property) (ModuleCat.{u + 1} ℤ_[ℓ]) ⥤
+        Sheaf W.obj.smallEtaleTopology (ModuleCat.{u + 1} ℤ_[ℓ]) :=
+      (SmallEtale.sheafEquiv B V.obj V.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
         etaleModuleDirectImage.{u, 0} ℤ_[ℓ] jW
     ∃ ε : ∀ n : ℕ, (stalk.obj (D.obj (LAdicSheaf.padicLevel B V ℓ ℱ n))) →+
         (Fin r → ZMod (ℓ ^ (n + 1))),
@@ -175,12 +174,12 @@ public def CurvePointInertiaStalkInput : Prop :=
             n))).hom w) =
           (M.map (PadicInt.toZModPow (n + 1))) *ᵥ ε n w) ∧
       (∀ n (w : stalk.obj (D.obj (LAdicSheaf.padicLevel B V ℓ ℱ n))),
-        ε n ((Stacks.Frobenius.frobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ]) W.1 y
+        ε n ((Stacks.Frobenius.frobeniusStalk (ModuleCat.{u + 1} ℤ_[ℓ]) W.obj y
             (D.obj (LAdicSheaf.padicLevel B V ℓ ℱ n))).hom w) =
-          ((ρ₀ ((galoisToFundamentalGroup V.1 L Ω).toMonoidHom Fr⁻¹)).val.map
+          ((ρ₀ ((galoisToFundamentalGroup V.obj L Ω).toMonoidHom Fr⁻¹)).val.map
             (PadicInt.toZModPow (n + 1))) *ᵥ ε n w) ∧
       ∀ v : Fin r → ℤ_[ℓ],
-        (∀ σ ∈ Stacks.FundamentalGroup.curvePointInertia V.1 L Ω A P, (ρ₀ σ).val *ᵥ v = v) →
+        (∀ σ ∈ Stacks.FundamentalGroup.curvePointInertia V.obj L Ω A P, (ρ₀ σ).val *ᵥ v = v) →
           ∀ n, (fun i => PadicInt.toZModPow (n + 1) (v i)) ∈ Set.range (ε n)
 
 end Stacks.EtaleCohomology

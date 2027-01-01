@@ -150,9 +150,7 @@ noncomputable section
 
 namespace Stacks.Cohomology.ClosedEmbeddingProjectionFormulaComplexes
 
-attribute [local implicit_reducible] structureSheafRing TopCat.Sheaf
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

@@ -58,6 +58,10 @@ universe, the first by the comparison lemma for a cover-dense functor and the se
   cohomology on the small étale site.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Abelian
@@ -117,12 +121,14 @@ the right-hand side computed with coefficients in `AddCommGrpCat.{max (u + 1) v}
 universes are arbitrary. -/
 def smallEtaleSheafHUliftAddEquiv
     [HasExt.{w₁} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u})]
-    [HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}) (n : ℕ) :
+    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Sheaf.H.{w₁} F n ≃+
       Sheaf.H.{w₂} ((uliftSheafFunctor.{max (u + 1) v, u} X.smallEtaleTopology).obj F) n :=
   letI : HasSheafify X.smallEtaleTopology AddCommGrpCat.{max u (max (u + 1) v)} :=
-    hasSheafify_smallEtaleTopology.{u, v} X
+    hasSheafify_smallEtaleTopology X
   letI : X.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{max u (max (u + 1) v)} :=
     wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
   letI : HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u (max (u + 1) v)}) :=
@@ -135,14 +141,16 @@ def smallEtaleSheafHUliftAddEquiv
 morphism with `H ^ n` of its universe lift. -/
 theorem smallEtaleSheafHUliftAddEquiv_naturality
     [HasExt.{w₁} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u})]
-    [HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u}} (ψ : F ⟶ G) (n : ℕ)
     (x : Sheaf.H.{w₁} F n) :
+    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     smallEtaleSheafHUliftAddEquiv.{w₁, w₂, v} X G n (Sheaf.H.map ψ n x) =
       Sheaf.H.map ((uliftSheafFunctor.{max (u + 1) v, u} X.smallEtaleTopology).map ψ) n
         (smallEtaleSheafHUliftAddEquiv.{w₁, w₂, v} X F n x) :=
   let : HasSheafify X.smallEtaleTopology AddCommGrpCat.{max u (max (u + 1) v)} :=
-    hasSheafify_smallEtaleTopology.{u, v} X
+    hasSheafify_smallEtaleTopology X
   let : X.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{max u (max (u + 1) v)} :=
     wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
   let : HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max u (max (u + 1) v)}) :=
@@ -166,12 +174,14 @@ constant sheaf on the universe lift of its value
 (`Stacks.Sheaves.UniverseLift.uliftSheafFunctorConstantSheafIso`) and of that value with `M`. -/
 def smallEtaleConstantSheafHAddEquiv
     [HasExt.{w₁} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u})]
-    [HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w₂} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     {M₀ : AddCommGrpCat.{u}} {M : AddCommGrpCat.{max (u + 1) v}} (e : M₀ ≃+ M) (n : ℕ) :
+    haveI := hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
     Sheaf.H.{w₁} ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{u}).obj M₀) n ≃+
       Sheaf.H.{w₂} ((constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj M) n :=
   letI : HasSheafify X.smallEtaleTopology AddCommGrpCat.{max u (max (u + 1) v)} :=
-    hasSheafify_smallEtaleTopology.{u, v} X
+    hasSheafify_smallEtaleTopology X
   letI : X.smallEtaleTopology.WEqualsLocallyBijective AddCommGrpCat.{max u (max (u + 1) v)} :=
     wEqualsLocallyBijective_smallEtaleTopology.{u, v} X
   (smallEtaleSheafHUliftAddEquiv.{w₁, w₂, v} X _ n).trans

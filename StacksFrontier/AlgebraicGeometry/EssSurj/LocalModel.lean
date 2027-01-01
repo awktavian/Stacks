@@ -65,7 +65,7 @@ variable {S : Scheme.{u}} {I : Type u} [Finite I] (s : I → S)
 stage: the comparison between the iterated base change and the direct one, taken at the cone's
 own compatibility equation. -/
 noncomputable def shrinkModelIso {x : S} {W W' : AffineOpenNhds S x} (e : W ⟶ W')
-    (Z : Over (Scheme.Opens.toScheme (X := S) W'.obj.1)) :
+    (Z : Over (Scheme.Opens.toScheme (X := S) W'.obj.val)) :
     (Over.pullback ((specStalkCone S x).π.app W)).obj
         ((Over.pullback ((affineOpenNhdsDiagram S x).map e)).obj Z) ≅
       (Over.pullback ((specStalkCone S x).π.app W')).obj Z :=
@@ -77,9 +77,9 @@ along every map `W ⟶ W₁` by base change. -/
 private theorem exists_model_of_hom (x : S) (B : Over (Spec (S.presheaf.stalk x)))
     (hB : FinitePresentation B.hom) :
     ∃ W₁ : AffineOpenNhds S x, ∀ W : AffineOpenNhds S x, (W ⟶ W₁) →
-      ∃ Z : Over (Scheme.Opens.toScheme (X := S) W.obj.1), FinitePresentation Z.hom ∧
+      ∃ Z : Over (Scheme.Opens.toScheme (X := S) W.obj.val), FinitePresentation Z.hom ∧
         Nonempty (B ≅ (Over.pullback
-          (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.1 x W.obj.2)).obj Z) := by
+          (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.val x W.obj.property)).obj Z) := by
   obtain ⟨W₁, Z₁, hZ₁, ⟨β₁⟩⟩ := LimitFPObjectDescent.exists_model_of_finitePresentation
     (affineOpenNhdsDiagram S x) (specStalkCone S x) (isLimitSpecStalkCone S x) B hB
   exact ⟨W₁, fun W e => ⟨(Over.pullback ((affineOpenNhdsDiagram S x).map e)).obj Z₁,
@@ -97,10 +97,10 @@ Tag 01ZM part (1) produces a model over some neighbourhood; the shrinking lemma 
 by one avoiding the other points, and the model is carried along by base change. -/
 theorem exists_affineOpenNhds_model_avoiding (hinj : Function.Injective s) (i : I)
     (B : Over (Spec (S.presheaf.stalk (s i)))) (hB : FinitePresentation B.hom) :
-    ∃ (W : AffineOpenNhds S (s i)) (Z : Over (Scheme.Opens.toScheme (X := S) W.obj.1)),
-      (∀ j, j ≠ i → s j ∉ W.obj.1) ∧ FinitePresentation Z.hom ∧
+    ∃ (W : AffineOpenNhds S (s i)) (Z : Over (Scheme.Opens.toScheme (X := S) W.obj.val)),
+      (∀ j, j ≠ i → s j ∉ W.obj.val) ∧ FinitePresentation Z.hom ∧
         Nonempty (B ≅ (Over.pullback
-          (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.1 (s i) W.obj.2)).obj Z) := by
+          (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.val (s i) W.obj.property)).obj Z) := by
   obtain ⟨W₁, hW₁⟩ := exists_model_of_hom (s i) B hB
   obtain ⟨W, hleW₁, havoid⟩ := exists_affineOpenNhds_le_avoiding s hs hinj i W₁
   obtain ⟨Z, hZ, hBZ⟩ := hW₁ W (ObjectProperty.homMk (homOfLE hleW₁))
@@ -113,10 +113,10 @@ lands on and the prescribed neighbourhood exists unconditionally. -/
 theorem exists_affineOpenNhds_model_avoiding_le (hinj : Function.Injective s) (i : I)
     (W₀ : AffineOpenNhds S (s i)) (B : Over (Spec (S.presheaf.stalk (s i))))
     (hB : FinitePresentation B.hom) :
-    ∃ (W : AffineOpenNhds S (s i)) (Z : Over (Scheme.Opens.toScheme (X := S) W.obj.1)),
-      W.obj.1 ≤ W₀.obj.1 ∧ (∀ j, j ≠ i → s j ∉ W.obj.1) ∧ FinitePresentation Z.hom ∧
+    ∃ (W : AffineOpenNhds S (s i)) (Z : Over (Scheme.Opens.toScheme (X := S) W.obj.val)),
+      W.obj.val ≤ W₀.obj.val ∧ (∀ j, j ≠ i → s j ∉ W.obj.val) ∧ FinitePresentation Z.hom ∧
         Nonempty (B ≅ (Over.pullback
-          (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.1 (s i) W.obj.2)).obj Z) := by
+          (Scheme.Opens.fromSpecStalkOfMem (X := S) W.obj.val (s i) W.obj.property)).obj Z) := by
   obtain ⟨W₁, hW₁⟩ := exists_model_of_hom (s i) B hB
   obtain ⟨W, hleW₁, havoid⟩ := exists_affineOpenNhds_le_avoiding s hs hinj i
     (IsCofiltered.min W₁ W₀)

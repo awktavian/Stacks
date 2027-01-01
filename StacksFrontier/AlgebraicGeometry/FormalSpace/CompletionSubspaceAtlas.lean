@@ -87,7 +87,7 @@ attribute [local instance] sheaf_hasColimits
 /-- The morphism `X^∧_Z ⟶ X` from the completion into the sheafified universe lift of `X` is a
 monomorphism: it is the sheafification of the inclusion of a subfunctor, and sheafification
 preserves kernel pairs. -/
-theorem mono_completionSubspaceToAmbient (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.1) :
+theorem mono_completionSubspaceToAmbient (X : AlgebraicSpaces B S hS) (Z : Subfunctor X.obj) :
     Mono (Space.completionSubspaceToAmbient B S hS X Z) := by
   let F := plusPlusSheaf (BigFppfOver.topology B S hS) (Type (u + 1))
   let ι := (Space.completionSubspaceSubfunctor B S hS X Z).ι
@@ -101,14 +101,14 @@ theorem mono_completionSubspaceToAmbient (X : AlgebraicSpaces B S hS) (Z : Subfu
 /-- The sheafified universe lift of an algebraic space is an algebraic space in the value
 universe of the formal algebraic spaces. -/
 theorem isAlgebraicSpaceULift_sheafifiedULift (X : AlgebraicSpaces B S hS) :
-    Space.IsAlgebraicSpaceULift.{u + 1} B S hS (Space.sheafifiedULift B S hS X.1).obj := by
-  have hsh : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (X.1 ⋙ uliftFunctor.{u + 1}) := by
+    Space.IsAlgebraicSpaceULift.{u + 1} B S hS (Space.sheafifiedULift B S hS X.obj).obj := by
+  have hsh : Presheaf.IsSheaf (BigFppfOver.topology B S hS) (X.obj ⋙ uliftFunctor.{u + 1}) := by
     rw [isSheaf_iff_isSheaf_of_type, Presieve.isSheaf_comp_uliftFunctor_iff,
       ← isSheaf_iff_isSheaf_of_type]
-    exact X.2.isSheaf
+    exact X.property.isSheaf
   exact Space.isAlgebraicSpaceULift_of_iso B S hS
     ((BigFppfOver.topology B S hS).isoSheafify hsh)
-    ((Space.isAlgebraicSpaceULift_comp_uliftFunctor_iff B S hS X.1).mpr X.2)
+    ((Space.isAlgebraicSpaceULift_comp_uliftFunctor_iff B S hS X.obj).mpr X.property)
 
 /-- **The set-theoretic condition of Stacks 0AIS for a subsheaf of an algebraic space** which
 receives a surjection from an object of the site. The kernel pair of `h_V ⟶ F` is the kernel
@@ -116,7 +116,7 @@ pair of `h_V ⟶ X`, `F ⟶ X` being a monomorphism; that is the algebraic space
 Stacks 02YS, and an algebraic space receives a surjection from an object of the site, its
 étale scheme atlas. -/
 theorem satisfiesSetTheoreticCondition_of_mono_of_epi (X : AlgebraicSpaces B S hS)
-    {F : FppfSheaf B S hS} (φ : F ⟶ Space.sheafifiedULift B S hS X.1) [Mono φ]
+    {F : FppfSheaf B S hS} (φ : F ⟶ Space.sheafifiedULift B S hS X.obj) [Mono φ]
     (V : BigFppfOver B S hS)
     (t : (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V ⟶ F) [Epi t] :
     SatisfiesSetTheoreticCondition B S hS F := by
@@ -162,9 +162,9 @@ theorem exists_affine_etale_atlas_sheafifiedULift (X : AlgebraicSpaces B S hS) :
       (f : ∀ i, (schemeSpaceFunctor B S hS).obj (W i) ⟶ X),
       (∀ i, IsAffine ((BigFppfOver.toScheme B S hS).obj (W i))) ∧
       (∀ i, (Space.etaleOnSite B S hS).presheaf (f i).hom) ∧
-      (∀ ⦃T : BigFppfOver B S hS⦄ (x : X.1.obj (op T)), ∃ R : Sieve T,
+      (∀ ⦃T : BigFppfOver B S hS⦄ (x : X.obj.obj (op T)), ∃ R : Sieve T,
         R ∈ BigFppfOver.topology B S hS T ∧ ∀ ⦃T' : BigFppfOver B S hS⦄ (h : T' ⟶ T), R h →
-          ∃ (i : I) (k : T' ⟶ W i), (f i).hom.app (op T') k = X.1.map h.op x) ∧
+          ∃ (i : I) (k : T' ⟶ W i), (f i).hom.app (op T') k = X.obj.map h.op x) ∧
       Sheaf.IsLocallySurjective
         (Sigma.desc fun i : ULift.{u + 1} I ↦ Space.sheafifiedULiftMap B S hS (f i.down).hom) ∧
       #I ≤ 2 ^ ((BigFppfOver.toScheme B S hS).obj U).size ∧
@@ -172,37 +172,37 @@ theorem exists_affine_etale_atlas_sheafifiedULift (X : AlgebraicSpaces B S hS) :
         ((BigFppfOver.toScheme B S hS).obj U).size := by
   classical
   obtain ⟨U, f₀, I₀, W₀, j₀, e, hfS, hfE, hWaff, hje, -, hjetale, -⟩ :=
-    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS X.1 X.2
+    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS X.obj X.property
   obtain ⟨hjoi, hjcov, hjdisj⟩ := isOpenImmersion_cover_disjoint_of_iso_sigma e hje
   let I : Type u := {i : I₀ // Nonempty ((BigFppfOver.toScheme B S hS).obj (W₀ i))}
-  let W : I → BigFppfOver B S hS := fun i ↦ W₀ i.1
-  let j : ∀ i, W i ⟶ U := fun i ↦ j₀ i.1
+  let W : I → BigFppfOver B S hS := fun i ↦ W₀ i.val
+  let j : ∀ i, W i ⟶ U := fun i ↦ j₀ i.val
   let f : ∀ i, (schemeSpaceFunctor B S hS).obj (W i) ⟶ X :=
     fun i ↦ ObjectProperty.homMk (yoneda.map (j i) ≫ f₀)
   -- every section of `X` lifts locally to a summand
-  have hlift : ∀ ⦃T : BigFppfOver B S hS⦄ (x : X.1.obj (op T)), ∃ R : Sieve T,
+  have hlift : ∀ ⦃T : BigFppfOver B S hS⦄ (x : X.obj.obj (op T)), ∃ R : Sieve T,
       R ∈ BigFppfOver.topology B S hS T ∧ ∀ ⦃T' : BigFppfOver B S hS⦄ (h : T' ⟶ T), R h →
-        ∃ (i : I) (k : T' ⟶ W i), (f i).hom.app (op T') k = X.1.map h.op x := by
+        ∃ (i : I) (k : T' ⟶ W i), (f i).hom.app (op T') k = X.obj.map h.op x := by
     have hf₀ : Presheaf.IsLocallySurjective (BigFppfOver.topology B S hS) f₀ :=
       Space.isLocallySurjective_of_surjective_etale B S hS f₀ hfS hfE
     have hcovU : Sieve.generate (Presieve.ofArrows W j) ∈ BigFppfOver.topology B S hS U := by
       refine Space.generate_ofArrows_mem_topology_of_openCover B S hS W j
-        (fun i ↦ hjoi i.1) (fun x ↦ ?_)
+        (fun i ↦ hjoi i.val) (fun x ↦ ?_)
       obtain ⟨i, y, hy⟩ := hjcov x
       exact ⟨⟨i, ⟨y⟩⟩, y, hy⟩
     intro T x
     refine Sheaf.exists_covering_of_comp (P := fun T' h ↦
-      ∃ (i : I) (k : T' ⟶ W i), (f i).hom.app (op T') k = X.1.map h.op x)
+      ∃ (i : I) (k : T' ⟶ W i), (f i).hom.app (op T') k = X.obj.map h.op x)
       (hf₀.imageSieve_mem x) ?_
     intro T' g hg
     obtain ⟨a, ha⟩ := hg
     refine ⟨_, (BigFppfOver.topology B S hS).pullback_stable a hcovU, ?_⟩
     rintro T'' h ⟨Y, k, l, ⟨i⟩, hkl⟩
     refine ⟨i, k, ?_⟩
-    show f₀.app _ (k ≫ j i) = X.1.map (h ≫ g).op x
-    rw [hkl, op_comp, FunctorToTypes.map_comp_apply, ← ha]
+    change f₀.app _ (k ≫ j i) = X.obj.map (h ≫ g).op x
+    rw [hkl, op_comp, Functor.map_comp_apply, ← ha]
     exact NatTrans.naturality_apply f₀ h.op a
-  refine ⟨U, I, W, f, fun i ↦ hWaff i.1, fun i ↦ hjetale i.1, hlift, ?_, ?_, fun i ↦ ?_⟩
+  refine ⟨U, I, W, f, fun i ↦ hWaff i.val, fun i ↦ hjetale i.val, hlift, ?_, ?_, fun i ↦ ?_⟩
   · -- joint surjectivity, first among presheaves, then after sheafifying
     apply Space.isLocallySurjective_sigmaDesc_sheafifiedULiftMap
     constructor
@@ -211,22 +211,22 @@ theorem exists_affine_etale_atlas_sheafifiedULift (X : AlgebraicSpaces B S hS) :
     refine (BigFppfOver.topology B S hS).superset_covering ?_ hR
     intro T' h hh
     obtain ⟨i, k, hk⟩ := hRl h hh
-    let x : (((schemeSpaceFunctor B S hS).obj (W i)).1 ⋙ uliftFunctor.{u + 1}).obj (op T') :=
+    let x : (((schemeSpaceFunctor B S hS).obj (W i)).obj ⋙ uliftFunctor.{u + 1}).obj (op T') :=
       ULift.up k
     refine ⟨(Sigma.ι (fun i : ULift.{u + 1} I ↦
-      ((schemeSpaceFunctor B S hS).obj (W i.down)).1 ⋙ uliftFunctor.{u + 1}) ⟨i⟩).app _ x, ?_⟩
-    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_desc]
-    exact ULift.ext _ _ hk
+      ((schemeSpaceFunctor B S hS).obj (W i.down)).obj ⋙ uliftFunctor.{u + 1}) ⟨i⟩).app _ x, ?_⟩
+    rw [← ConcreteCategory.comp_apply, ← NatTrans.comp_app, Sigma.ι_comp_desc]
+    exact ULift.ext hk
   · -- the nonempty summands inject into the points of `U`
     refine (Cardinal.mk_le_of_injective (f := fun i : I ↦
-      ((BigFppfOver.toScheme B S hS).map (j i)).base (Classical.choice i.2)) ?_).trans
+      ((BigFppfOver.toScheme B S hS).map (j i)).base (Classical.choice i.property)) ?_).trans
         (Scheme.mk_le_two_pow_size _)
     intro i i' hii'
     by_contra hne
-    have hne' : i.1 ≠ i'.1 := fun h ↦ hne (Subtype.ext h)
+    have hne' : i.val ≠ i'.val := fun h ↦ hne (Subtype.ext h)
     exact Set.disjoint_left.mp (hjdisj hne') ⟨_, rfl⟩ ⟨_, hii'.symm⟩
   · -- a summand is an open subscheme of `U`
-    have := hjoi i.1
+    have := hjoi i.val
     exact Scheme.size_le_of_mono_locallyOfFinitePresentation
       ((BigFppfOver.toScheme B S hS).map (j i))
 
@@ -240,7 +240,7 @@ section of `X^∧_Z` is locally a section of `X` whose inverse image of `Z` is a
 stage. There are at most `2 ^ size U` of them, each of size at most `size U`, so their disjoint
 union is an object of the site, and its representable sheaf is the coproduct of theirs. -/
 theorem exists_epi_uliftYoneda_completionSubspace (X : AlgebraicSpaces B S hS)
-    (Z : Subfunctor X.1) (hZ : Space.IsClosedSubspace B S hS Z) :
+    (Z : Subfunctor X.obj) (hZ : Space.IsClosedSubspace B S hS Z) :
     ∃ (V : BigFppfOver B S hS)
       (t : (BigFppfOver.topology B S hS).uliftYoneda.{u + 1}.obj V ⟶
         Space.completionSubspace B S hS X Z), Epi t := by
@@ -277,7 +277,7 @@ theorem exists_epi_uliftYoneda_completionSubspace (X : AlgebraicSpaces B S hS)
   let C := Space.completionSubspaceSubfunctor B S hS X Z
   have hmem : ∀ (a : I × ℕ) {V : BigFppfOver B S hS} (w : V ⟶ Q a),
       (ULift.up ((φ a.1).hom.app (op V) (w ≫ qA a)) :
-        (X.1 ⋙ uliftFunctor.{u + 1}).obj (op V)) ∈ C.obj (op V) := fun a V w ↦
+        (X.obj ⋙ uliftFunctor.{u + 1}).obj (op V)) ∈ C.obj (op V) := fun a V w ↦
     (Space.mem_completionSubspaceSubfunctor_preimage B S hS (φ a.1) Z (op V) _).mp
       (Space.mem_completionSubspaceSubfunctor_of_factor B S hS (str a.1) (hA a.1) _
         (hG a.1) a.2 w)
@@ -288,7 +288,7 @@ theorem exists_epi_uliftYoneda_completionSubspace (X : AlgebraicSpaces B S hS)
   have h0 : ℵ₀ ≤ 2 ^ ((BigFppfOver.toScheme B S hS).obj U).size :=
     (Scheme.aleph0_le_size _).trans (Cardinal.cantor _).le
   have hlt : 2 ^ ((BigFppfOver.toScheme B S hS).obj U).size < B.cutoff :=
-    B.cutoff_isStrongPrelimit U.left.2
+    B.cutoff_isStrongPrelimit U.left.property
   have hcard : #(I × ℕ) ≤ 2 ^ ((BigFppfOver.toScheme B S hS).obj U).size := by
     simp only [Cardinal.mk_prod, Cardinal.lift_uzero, Cardinal.mk_nat, Cardinal.lift_aleph0]
     exact (Cardinal.mul_le_max _ _).trans (max_le (max_le hI h0) h0)
@@ -323,16 +323,16 @@ theorem exists_epi_uliftYoneda_completionSubspace (X : AlgebraicSpaces B S hS)
   intro T' h' hh'
   obtain ⟨i, k, hk⟩ := hRl h' hh'
   let k' : T' ⟶ P i := k ≫ (e i).inv
-  have hk' : (φ i).hom.app (op T') k' = X.1.map h'.op x := by
-    show (f i).hom.app _ ((k ≫ (e i).inv) ≫ (e i).hom) = _
+  have hk' : (φ i).hom.app (op T') k' = X.obj.map h'.op x := by
+    change (f i).hom.app _ ((k ≫ (e i).inv) ≫ (e i).hom) = _
     rw [Category.assoc, Iso.inv_hom_id, Category.comp_id, hk]
   have hmemk : (ULift.up k' : ((yoneda.obj (P i)) ⋙ uliftFunctor.{u + 1}).obj (op T')) ∈
       (Space.completionSubspaceSubfunctor B S hS ((schemeSpaceFunctor B S hS).obj (P i))
         (Z.preimage (φ i).hom)).obj (op T') := by
     refine (Space.mem_completionSubspaceSubfunctor_preimage B S hS (φ i) Z (op T') ⟨k'⟩).mpr ?_
     have hmap := C.map h'.op hx
-    have heq : (ULift.up ((φ i).hom.app (op T') k') : (X.1 ⋙ uliftFunctor.{u + 1}).obj (op T')) =
-        (X.1 ⋙ uliftFunctor.{u + 1}).map h'.op ⟨x⟩ := ULift.ext _ _ hk'
+    have heq : (ULift.up ((φ i).hom.app (op T') k') : (X.obj ⋙ uliftFunctor.{u + 1}).obj (op T')) =
+        (X.obj ⋙ uliftFunctor.{u + 1}).map h'.op ⟨x⟩ := ULift.ext hk'
     rw [heq]
     exact hmap
   obtain ⟨n, w, hw⟩ := Space.exists_factor_of_mem_completionSubspaceSubfunctor B S hS (str i)
@@ -341,20 +341,20 @@ theorem exists_epi_uliftYoneda_completionSubspace (X : AlgebraicSpaces B S hS)
   have key : C.toFunctor.map w.op (sec (i, n)) = C.toFunctor.map h'.op ⟨⟨x⟩, hx⟩ := by
     apply Subtype.ext
     apply ULift.ext
-    show X.1.map w.op ((φ i).hom.app _ (𝟙 _ ≫ qA (i, n))) = X.1.map h'.op x
+    change X.obj.map w.op ((φ i).hom.app _ (𝟙 _ ≫ qA (i, n))) = X.obj.map h'.op x
     have nat := NatTrans.naturality_apply (φ i).hom w.op (qA (i, n))
-    have hw' : ((schemeSpaceFunctor B S hS).obj (P i)).1.map w.op (qA (i, n)) = k' := hw
+    have hw' : ((schemeSpaceFunctor B S hS).obj (P i)).obj.map w.op (qA (i, n)) = k' := hw
     rw [Category.id_comp, ← nat, hw', hk']
   have e1 : t.hom.app (op T') ⟨w ≫ ι (i, n)⟩ = (s (i, n)).hom.app (op T') ⟨w⟩ := by
     rw [← ht (i, n)]
     rfl
   rw [e1]
-  show (J.sheafify C.toFunctor).map w.op ((J.toSheafify C.toFunctor).app _ (sec (i, n))) =
+  change (J.sheafify C.toFunctor).map w.op ((J.toSheafify C.toFunctor).app _ (sec (i, n))) =
     (J.sheafify C.toFunctor).map (h' ≫ h).op σ
   have hc : (J.sheafify C.toFunctor).map (h' ≫ h).op σ =
       (J.sheafify C.toFunctor).map h'.op ((J.sheafify C.toFunctor).map h.op σ) := by
     rw [op_comp]
-    exact FunctorToTypes.map_comp_apply _ _ _ _
+    exact Functor.map_comp_apply _ _ _ _
   rw [hc, ← hp,
     ← NatTrans.naturality_apply (J.toSheafify C.toFunctor), key]
   exact NatTrans.naturality_apply (J.toSheafify C.toFunctor) h'.op _
@@ -366,7 +366,7 @@ subsheaf of the algebraic space `X`
 (`AlgebraicGeometry.FormalSpace.mono_completionSubspaceToAmbient`), so the kernel pair of that
 surjection is an algebraic space. -/
 theorem satisfiesSetTheoreticCondition_completionSubspace (X : AlgebraicSpaces B S hS)
-    (Z : Subfunctor X.1) (hZ : Space.IsClosedSubspace B S hS Z) :
+    (Z : Subfunctor X.obj) (hZ : Space.IsClosedSubspace B S hS Z) :
     SatisfiesSetTheoreticCondition B S hS (Space.completionSubspace B S hS X Z) := by
   obtain ⟨V, t, ht⟩ := exists_epi_uliftYoneda_completionSubspace B S hS X Z hZ
   have := mono_completionSubspaceToAmbient B S hS X Z
@@ -379,7 +379,7 @@ theorem satisfiesSetTheoreticCondition_completionSubspace (X : AlgebraicSpaces B
 `StacksFrontier.AlgebraicGeometry.FormalSpace.CompletionSubspaceLocalTypes` take it, together
 with the chart identification of each member's completion. -/
 private theorem exists_completionSubspace_chartData {X : AlgebraicSpaces B S hS}
-    (Z : Subfunctor X.1) (hZ : Space.IsClosedSubspace B S hS Z) :
+    (Z : Subfunctor X.obj) (hZ : Space.IsClosedSubspace B S hS Z) :
     ∃ (I : Type u) (W : I → BigFppfOver B S hS)
       (f : ∀ i, (schemeSpaceFunctor B S hS).obj (W i) ⟶ X),
       (∀ i, (Space.etaleOnSite B S hS).presheaf (f i).hom) ∧
@@ -422,7 +422,7 @@ weakly adic by Stacks 0GXX (1), and `X^∧_Z` satisfies the set-theoretic condit
 0AIS by `AlgebraicGeometry.FormalSpace.satisfiesSetTheoreticCondition_completionSubspace`. -/
 @[stacks 0GXY "part (1): locally weakly adic"]
 theorem isLocallyWeaklyAdic_completionSubspace_of_isClosedSubspace {X : AlgebraicSpaces B S hS}
-    (Z : Subfunctor X.1) (hZ : Space.IsClosedSubspace B S hS Z) :
+    (Z : Subfunctor X.obj) (hZ : Space.IsClosedSubspace B S hS Z) :
     IsLocallyWeaklyAdic B S hS (Space.completionSubspace B S hS X Z) := by
   obtain ⟨I, W, f, -, hf, hcov, hchart⟩ := exists_completionSubspace_chartData B S hS Z hZ
   refine isLocallyWeaklyAdic_completionSubspace B S hS Z
@@ -441,7 +441,7 @@ of `Z ⟶ X` makes the ideal cutting out the inverse image of `Z` on an affine c
 generated, `AlgebraicGeometry.Space.fg_closedChartIdeal_of_isLocallyOfFinitePresentation`. -/
 @[stacks 0GXY "part (2): locally adic star"]
 theorem isLocallyAdicStar_completionSubspace_of_isClosedSubspace {X : AlgebraicSpaces B S hS}
-    (Z : Subfunctor X.1) (hZ : Space.IsClosedSubspace B S hS Z)
+    (Z : Subfunctor X.obj) (hZ : Space.IsClosedSubspace B S hS Z)
     (hZfp : Space.IsFinitePresentation B S hS Z.ι) :
     IsLocallyAdicStar B S hS (Space.completionSubspace B S hS X Z) := by
   obtain ⟨I, W, f, -, hf, hcov, hchart⟩ := exists_completionSubspace_chartData B S hS Z hZ
@@ -462,8 +462,8 @@ is local in the étale topology (Stacks 03E8), so every étale chart of `X` is a
 Noetherian scheme and its ring of regular functions is Noetherian. -/
 @[stacks 0GXY "part (3): locally Noetherian"]
 theorem isLocallyNoetherian_completionSubspace_of_isClosedSubspace {X : AlgebraicSpaces B S hS}
-    (Z : Subfunctor X.1) (hZ : Space.IsClosedSubspace B S hS Z)
-    (hXN : Space.HasEtaleLocalProperty B S hS X.1
+    (Z : Subfunctor X.obj) (hZ : Space.IsClosedSubspace B S hS Z)
+    (hXN : Space.HasEtaleLocalProperty B S hS X.obj
       (fun T : Scheme.{u} ↦ _root_.AlgebraicGeometry.IsLocallyNoetherian T)) :
     IsLocallyNoetherian B S hS (Space.completionSubspace B S hS X Z) := by
   obtain ⟨I, W, f, hfet, hf, hcov, hchart⟩ := exists_completionSubspace_chartData B S hS Z hZ
@@ -472,7 +472,7 @@ theorem isLocallyNoetherian_completionSubspace_of_isClosedSubspace {X : Algebrai
     (fun i ↦ f i.down) (fun i ↦ hf i.down) hcov (fun i ↦ ?_)
     (satisfiesSetTheoreticCondition_completionSubspace B S hS X Z hZ)
   obtain ⟨A, hCR, str, hA, K, hN, -, he⟩ := hchart i.down
-  exact ⟨A, hCR, str, hA, K, hN ((Space.exists_atlas_iff_forall_etale B S hS X.1
+  exact ⟨A, hCR, str, hA, K, hN ((Space.exists_atlas_iff_forall_etale B S hS X.obj
     (fun T : Scheme.{u} ↦ _root_.AlgebraicGeometry.IsLocallyNoetherian T) X.property).mp hXN
       (W i.down) (f i.down).hom (hfet i.down)), he⟩
 

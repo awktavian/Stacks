@@ -44,6 +44,9 @@ affine base change isomorphism `β : g^*(π_*𝒪_Y) ≅ π'_*𝒪_{Y'}` of Stac
 * [Stacks Project, Tag 04CP](https://stacks.math.columbia.edu/tag/04CP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules.ImageSubsheaf
@@ -51,8 +54,6 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules.ImageSu
 universe u
 
 attribute [local instance] AlgebraicGeometry.Space.isContinuous_smallBaseChange
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -78,7 +79,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 carries the direct image of the inclusion to the inclusion. -/
 private theorem pushforwardSubmoduleIso_hom_comp_map_ι {X Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-    (F : SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.1 Y.2)) (P : F.Submodule) :
+    (F : SheafOfModules.{u} (smallEtaleRingSheaf B S hS Y.obj Y.property)) (P : F.Submodule) :
     (pushforwardSubmoduleIso B S hS f hf F P).hom ≫
         (smallBaseChangeModulePushforward.{u, u} B S hS f hf).map P.ι =
       (pushforwardSubmodule B S hS f hf F P).ι := by
@@ -102,7 +103,7 @@ noncomputable local instance (priority := high) abelianModulesIdealBaseChange
 quasi-coherent modules. -/
 private theorem epi_smallBaseChangeModulePushforward_map {X Y : AlgebraicSpaces B S hS}
     (π : Y ⟶ X) (hπa : IsAffineHom B S hS π.hom) (hπ : yoneda.relativelyRepresentable π.hom)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (hM : M.IsQuasicoherentOnSite)
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) [Epi φ] :
     Epi ((smallBaseChangeModulePushforward.{u, u} B S hS π hπ).map φ) := by
   have h : (modulePushforward B S hS π).map φ ≫ (modulePushforwardChartIso B S hS π hπ).hom.app N =
@@ -130,8 +131,8 @@ through the affine base change isomorphism, is `π'_*ℐ'` for `ℐ'` the defini
 theorem imageSubmodule_modulePullback_map_comp_unitIso_hom (sq : IsPullback g' π' π g)
     (hπa : IsAffineHom B S hS π.hom) (hπ'a : IsAffineHom B S hS π'.hom)
     (hπ : yoneda.relativelyRepresentable π.hom)
-    (hπ' : yoneda.relativelyRepresentable π'.hom) (Z : ClosedSubspaces B S hS Y.1)
-    {E : Modules.{u, u} B S hS X.1 X.2}
+    (hπ' : yoneda.relativelyRepresentable π'.hom) (Z : ClosedSubspaces B S hS Y.obj)
+    {E : Modules.{u, u} B S hS X.obj X.property}
     (f : E ⟶ (smallBaseChangeModulePushforward.{u, u} B S hS π hπ).obj
       (SheafOfModules.unit (structureRingSheaf B S hS Y)))
     (hf : imageSubmodule f =
@@ -177,21 +178,22 @@ theorem imageSubmodule_modulePullback_map_comp_unitIso_hom (sq : IsPullback g' �
   obtain ⟨kv, hkv⟩ : ∃ kv : (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
         ((modulePullback B S hS g').obj (SheafOfModules.unit (structureRingSheaf B S hS Y))) ⟶
       ((smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
-        (SheafOfModules.unit (structureRingSheaf B S hS Y')) : Modules.{u, u} B S hS X'.1 X'.2),
+        (SheafOfModules.unit (structureRingSheaf B S hS Y')) : Modules.{u, u} B S hS X'.obj
+            X'.property),
       kv = (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').map
         (modulePullbackUnitIso B S hS g').hom := ⟨_, rfl⟩
   obtain ⟨lv, hlv⟩ : ∃ lv : (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
         ((modulePullback B S hS g').obj (definingIdealSheaf B S hS Y Z).toSheafOfModules) ⟶
       ((smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
         ((modulePullback B S hS g').obj (SheafOfModules.unit (structureRingSheaf B S hS Y))) :
-          Modules.{u, u} B S hS X'.1 X'.2),
+          Modules.{u, u} B S hS X'.obj X'.property),
       lv = (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').map
         ((modulePullback B S hS g').map (definingIdealSheaf B S hS Y Z).ι) := ⟨_, rfl⟩
   obtain ⟨mv, hmv⟩ : ∃ mv : (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
         ((modulePullback B S hS g').obj (definingIdealSheaf B S hS Y Z).toSheafOfModules) ⟶
       ((smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
         (definingIdealSheaf B S hS Y' (preimageSubspace B S hS g' Z)).toSheafOfModules :
-          Modules.{u, u} B S hS X'.1 X'.2),
+          Modules.{u, u} B S hS X'.obj X'.property),
       mv = (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').map
           (idealSheafMap B S hS (preimageSubspace B S hS g' Z) Z g'
             (preimageProjection B S hS g' Z) (conormalEtaleRestrictionSquare B S hS g' Z)) :=
@@ -199,7 +201,8 @@ theorem imageSubmodule_modulePullback_map_comp_unitIso_hom (sq : IsPullback g' �
   obtain ⟨pv, hpv⟩ : ∃ pv : (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
         (definingIdealSheaf B S hS Y' (preimageSubspace B S hS g' Z)).toSheafOfModules ⟶
       ((smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').obj
-        (SheafOfModules.unit (structureRingSheaf B S hS Y')) : Modules.{u, u} B S hS X'.1 X'.2),
+        (SheafOfModules.unit (structureRingSheaf B S hS Y')) : Modules.{u, u} B S hS X'.obj
+            X'.property),
       pv = (smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').map
           (definingIdealSheaf B S hS Y' (preimageSubspace B S hS g' Z)).ι := ⟨_, rfl⟩
   have hU : (modulePullbackSmallBaseChangeModulePushforwardUnitIso sq hπa hπ hπ').hom =
@@ -262,7 +265,7 @@ theorem imageSubmodule_modulePullback_map_comp_unitIso_hom (sq : IsPullback g' �
   have hle := imageSubmodule_le ((smallBaseChangeModulePushforward.{u, u} B S hS π' hπ').map
       (definingIdealSheaf B S hS Y' (preimageSubspace B S hS g' Z)).ι)
     (P := pushforwardSubmodule B S hS π' hπ' _
-      (definingIdealSheaf B S hS Y' (preimageSubspace B S hS g' Z))) fun X m => m.2
+      (definingIdealSheaf B S hS Y' (preimageSubspace B S hS g' Z))) fun X m => m.property
   refine SheafOfModules.Submodule.ext ?_
   ext X x
   exact ⟨fun hx => hle X hx, fun hx => apply_mem_imageSubmodule

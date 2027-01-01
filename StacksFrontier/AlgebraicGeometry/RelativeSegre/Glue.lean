@@ -47,16 +47,16 @@ theorem mem_range_chartι_res (a : (alg E).grading U 1) (p : (bun E).scheme)
     exact hpW
   obtain ⟨q, hq⟩ := hp
   have hq' : Proj.map ((alg E).res hWU) (irrelevant_le_map_res E hU hW hWU) q' =
-      Proj.awayι ((alg E).grading U) (a : (alg E).sectionRing U) a.2 Nat.one_pos q := by
+      Proj.awayι ((alg E).grading U) (a : (alg E).sectionRing U) a.property Nat.one_pos q := by
     apply ((bun E).chart U hU).isOpenEmbedding.injective
     rw [← Scheme.Hom.comp_apply, ← Scheme.Hom.comp_apply, ← chart_res E hU hW hWU]
     exact hq.symm
   have hmem : q' ∈ Proj.map ((alg E).res hWU) (irrelevant_le_map_res E hU hW hWU) ⁻¹ᵁ
       Proj.basicOpen ((alg E).grading U) (a : (alg E).sectionRing U) := by
-    show Proj.map _ _ q' ∈ Proj.basicOpen ((alg E).grading U) (a : (alg E).sectionRing U)
-    rw [hq', ← Proj.opensRange_awayι _ _ a.2 Nat.one_pos]
+    change Proj.map _ _ q' ∈ Proj.basicOpen ((alg E).grading U) (a : (alg E).sectionRing U)
+    rw [hq', ← Proj.opensRange_awayι _ _ a.property Nat.one_pos]
     exact ⟨q, rfl⟩
-  rw [Proj.map_preimage_basicOpen, ← Proj.opensRange_awayι _ _ (resDeg1 E hWU a).2
+  rw [Proj.map_preimage_basicOpen, ← Proj.opensRange_awayι _ _ (resDeg1 E hWU a).property
     Nat.one_pos] at hmem
   obtain ⟨q'', rfl⟩ := hmem
   exact ⟨q'', rfl⟩
@@ -137,16 +137,16 @@ theorem pieceSegre_compat (i k : PieceIndex H G) {T : Scheme.{u}}
     rw [hs]
     exact ⟨s' t, rfl⟩
   refine (T.openCoverOfIsOpenCover O hO).hom_ext _ _ fun t => ?_
-  show (O t).ι ≫ _ = (O t).ι ≫ _
+  change (O t).ι ≫ _ = (O t).ι ≫ _
   have hr₁ : Set.range ((O t).ι ≫ s ≫ pieceMap H G i.hU i.a i.b) ⊆
       Set.range (pieceMap H G (hDaff t) (resDeg1 H (hDi t) i.a) (resDeg1 G (hDi t) i.b)) := by
     rintro _ ⟨y, rfl⟩
-    exact (show (O t).ι y ∈ O t from y.2).1
+    exact (show (O t).ι y ∈ O t from y.property).1
   have hr₂ : Set.range ((O t).ι ≫ s' ≫ pieceMap H G k.hU k.a k.b) ⊆
       Set.range (pieceMap H G (hDaff t) (resDeg1 H (hDk t) k.a) (resDeg1 G (hDk t) k.b)) := by
     rw [← hs]
     rintro _ ⟨y, rfl⟩
-    exact (show (O t).ι y ∈ O t from y.2).2
+    exact (show (O t).ι y ∈ O t from y.property).2
   rw [comp_pieceSegre_eq_lift_comp H G i (hDaff t) (hDi t) _ s hr₁,
     comp_pieceSegre_eq_lift_comp H G k (hDaff t) (hDk t) _ s' hr₂]
   refine pieceSegre_compat_sameBase H G (hDaff t) _ _ _ _ _ _ ?_

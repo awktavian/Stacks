@@ -111,10 +111,10 @@ Mathlib's `CategoryTheory.Presieve.exists_eq_ofArrows`. -/
 theorem mem_precoverage_iff_forall_exists_point {W : SpacesEtale B S hS X}
     {R : Presieve W} :
     R ∈ precoverage B S hS X W ↔
-      ∀ x : points B S hS ((toSpaces B S hS X).obj W).1,
+      ∀ x : points B S hS ((toSpaces B S hS X).obj W).obj,
         ∃ (Z : SpacesEtale B S hS X) (g : Z ⟶ W), R g ∧
-          ∃ y : points B S hS ((toSpaces B S hS X).obj Z).1,
-            pointsMap B S hS ((toSpaces B S hS X).obj Z).1
+          ∃ y : points B S hS ((toSpaces B S hS X).obj Z).obj,
+            pointsMap B S hS ((toSpaces B S hS X).obj Z).obj
               ((toSpaces B S hS X).map g).hom y = x := by
   rw [mem_precoverage_iff]
   constructor
@@ -178,10 +178,10 @@ that the right-hand side mentions the composite with
 theorem map_mem_precoverage_iff {C : Type*} [Category C] {T : AlgebraicSpaces B S hS}
     (F : C ⥤ SpacesEtale B S hS T) {W : C} (R : Presieve W) :
     R.map F ∈ precoverage B S hS T (F.obj W) ↔
-      ∀ x : points B S hS ((F ⋙ toSpaces B S hS T).obj W).1,
+      ∀ x : points B S hS ((F ⋙ toSpaces B S hS T).obj W).obj,
         ∃ (Z : C) (g : Z ⟶ W), R g ∧
-          ∃ y : points B S hS ((F ⋙ toSpaces B S hS T).obj Z).1,
-            pointsMap B S hS ((F ⋙ toSpaces B S hS T).obj Z).1
+          ∃ y : points B S hS ((F ⋙ toSpaces B S hS T).obj Z).obj,
+            pointsMap B S hS ((F ⋙ toSpaces B S hS T).obj Z).obj
               ((F ⋙ toSpaces B S hS T).map g).hom y = x := by
   rw [mem_precoverage_iff_forall_exists_point]
   constructor
@@ -206,10 +206,10 @@ theorem map_mem_precoverage_iff' {C : Type*} [Category C] {T : AlgebraicSpaces B
     (F : C ⥤ SpacesEtale B S hS T) (G : C ⥤ AlgebraicSpaces B S hS)
     (hG : F ⋙ toSpaces B S hS T = G) {W : C} (R : Presieve W) :
     R.map F ∈ precoverage B S hS T (F.obj W) ↔
-      ∀ x : points B S hS (G.obj W).1,
+      ∀ x : points B S hS (G.obj W).obj,
         ∃ (Z : C) (g : Z ⟶ W), R g ∧
-          ∃ y : points B S hS (G.obj Z).1,
-            pointsMap B S hS (G.obj Z).1 (G.map g).hom y = x := by
+          ∃ y : points B S hS (G.obj Z).obj,
+            pointsMap B S hS (G.obj Z).obj (G.map g).hom y = x := by
   subst hG
   exact map_mem_precoverage_iff B S hS F R
 

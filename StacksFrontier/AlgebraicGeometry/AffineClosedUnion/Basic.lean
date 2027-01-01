@@ -114,8 +114,8 @@ theorem injective_quotientFibreProductHom (h : I ⊓ J = ⊥) :
     Function.Injective (quotientFibreProductHom I J) := by
   rw [injective_iff_map_eq_zero]
   intro a ha
-  have h1 : Ideal.Quotient.mk J a = 0 := congrArg (fun p => p.1.1) ha
-  have h2 : Ideal.Quotient.mk I a = 0 := congrArg (fun p => p.1.2) ha
+  have h1 : Ideal.Quotient.mk J a = 0 := congrArg (fun p => p.val.1) ha
+  have h2 : Ideal.Quotient.mk I a = 0 := congrArg (fun p => p.val.2) ha
   have : a ∈ I ⊓ J :=
     ⟨Ideal.Quotient.eq_zero_iff_mem.mp h2, Ideal.Quotient.eq_zero_iff_mem.mp h1⟩
   simpa [h] using this

@@ -10,20 +10,14 @@ public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 public import StacksFrontier.Homology.HomologyColimit
 
 /-!
-# Homology of a diagram of short complexes
+# Coproducts split along a sum of index types
 
-Taking homology of a diagram of short complexes termwise agrees with taking the homology of the
-corresponding short complex of diagrams. The two descriptions are exchanged by
-`CategoryTheory.ShortComplex.FunctorEquivalence`, and the comparison is `mapHomologyIso` at each
-evaluation functor.
+A coproduct of an empty family is initial, a coproduct indexed by a sum type is the biproduct of
+its two partial coproducts, and the cokernel of `biprod.inl : M ⟶ M ⊞ T` is `T`.
 
-The statement mentions only an abelian category and an index category, so it is collected here
-rather than restated by each development that needs it.
-
-## Main results
-
-The comparison isomorphism itself is `Stacks.HomologyColimit.compHomologyFunctorIso`; this file
-records the colimit-preservation statements it yields.
+That homology commutes with colimits of a shape whose colimits are exact is Mathlib's instance
+`ShortComplex.instPreservesColimitsOfShapeHomologyFunctor` for short complexes, and
+`Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor` for homological complexes.
 -/
 
 @[expose] public noncomputable section
@@ -31,48 +25,6 @@ records the colimit-preservation statements it yields.
 open CategoryTheory CategoryTheory.Limits
 
 namespace Stacks.Cohomology
-
-universe v u
-
-/-- For every degree `i`, the functor sending a `ℤ`-indexed cochain complex to its short complex
-in degree `i` preserves colimits of shape `J`. -/
-public lemma preservesColimitsOfShape_shortComplexFunctor
-    {A : Type v} [Category.{u} A] [HasZeroMorphisms A] [Preadditive A]
-    {J : Type*} [Category J]
-    [HasColimitsOfShape J A] (i : ℤ) :
-    PreservesColimitsOfShape J
-      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) i) :=
-  ⟨fun {_} => ⟨fun hs => ⟨by
-    refine ShortComplex.isColimitOfIsColimitπ _ ?_ ?_ ?_ <;>
-      exact isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) _) hs⟩⟩⟩
-
-/-- In an abelian category in which colimits of shape `J` exist and are exact, the homology
-functor on short complexes preserves colimits of shape `J`. -/
-public lemma preservesColimitsOfShape_shortComplex_homologyFunctor
-    {A : Type v} [Category.{u} A] [Abelian A]
-    {J : Type*} [Category J]
-    [HasColimitsOfShape J A] [HasExactColimitsOfShape J A] :
-    PreservesColimitsOfShape J (ShortComplex.homologyFunctor A) := by
-  refine ⟨fun {E} => preservesColimit_of_preserves_colimit_cocone
-    (ShortComplex.isColimitColimitCocone E) ?_⟩
-  refine IsColimit.ofIsoColimit
-    ((IsColimit.precomposeHomEquiv (Stacks.HomologyColimit.compHomologyFunctorIso E)
-      (colimit.cocone ((ShortComplex.FunctorEquivalence.inverse J A).obj E).homology)).symm
-      (colimit.isColimit _))
-    (Cocone.ext (((ShortComplex.FunctorEquivalence.inverse J A).obj E).mapHomologyIso
-      (colim : (J ⥤ A) ⥤ A)).symm (fun j => ?_))
-  set T := (ShortComplex.FunctorEquivalence.inverse J A).obj E with hT
-  let ι : (evaluation J A).obj j ⟶ (colim : (J ⥤ A) ⥤ A) :=
-    { app := fun X => colimit.ι X j
-      naturality := fun X Y f => by simp }
-  have key : ι.app T.homology = (T.mapHomologyIso ((evaluation J A).obj j)).inv ≫
-      ShortComplex.homologyMap (T.mapNatTrans ι) ≫ (T.mapHomologyIso colim).hom :=
-    NatTrans.app_homology ι T
-  change ((T.mapHomologyIso ((evaluation J A).obj j)).hom ≫ ι.app T.homology) ≫
-      (T.mapHomologyIso (colim : (J ⥤ A) ⥤ A)).inv
-    = ShortComplex.homologyMap (T.mapNatTrans ι)
-  rw [key]
-  simp
 
 /-! ### Coproducts split along a sum of index types
 

@@ -51,16 +51,15 @@ on the rank loci, whose formation commutes with base change.
 * [Stacks Project, Tag 060X](https://stacks.math.columbia.edu/tag/060X)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -73,7 +72,7 @@ space and on the Zariski site** (Stacks 03DX, 05VG, with the rank). -/
 theorem isFiniteLocallyFreeOfRank_representedAssociatedModule_iff (U : BigFppfOver B integerBase hZ)
     (M : ((BigFppfOver.toScheme B integerBase hZ).obj U).Modules) [M.IsQuasicoherent] (r : ℕ) :
     RingedSite.IsFiniteLocallyFreeOfRank
-        (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace U).1 (schemeSpace U).2)
+        (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace U).obj (schemeSpace U).property)
         ((Space.representedAssociatedModule B integerBase hZ U
           (isAlgebraicSpace_yoneda B integerBase hZ U)).obj M) r ↔
       Scheme.Modules.IsFiniteLocallyFreeOfRank M r :=
@@ -103,9 +102,9 @@ def etaleModulePullbackFirstDirectImageIso
     (Space.etaleModulePullback B integerBase hZ (schemeSpaceMap φ) hφ).obj
         (X.firstDirectImage B hZ) ≅
       (curveFamilyOfIsPullback X φ p (schemeSpaceMap q) sq).firstDirectImage B hZ :=
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ X.total.1 X.total.2
-  have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace Z).1
-    (schemeSpace Z).2
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ X.total.obj X.total.property
+  have := Space.hasInjectiveResolutions_modules B integerBase hZ (schemeSpace Z).obj
+    (schemeSpace Z).property
   ((Space.moduleHigherPushforwardEtaleBaseChangeIso B integerBase hZ p (schemeSpaceMap q)
       X.toBase (schemeSpaceMap φ) sq hφ 1).app
         (Space.structureSheafModule B integerBase hZ X.total)).symm ≪≫
@@ -141,7 +140,7 @@ the whole chart. -/
 theorem isFiniteLocallyFreeOfRank_etaleModulePullback_iff (hX : IsPrestableCurveFamily B hZ X)
     (hφ : Space.IsEtale B integerBase hZ (schemeSpaceMap φ).hom) (r : ℕ) :
     RingedSite.IsFiniteLocallyFreeOfRank
-        (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace U).1 (schemeSpace U).2)
+        (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace U).obj (schemeSpace U).property)
         ((Space.etaleModulePullback B integerBase hZ (schemeSpaceMap φ) hφ).obj
           (X.firstDirectImage B hZ)) r ↔
       (curveFamilyOfIsPullback X φ p (schemeSpaceMap q) sq).genusLocus r = Set.univ := by
@@ -220,7 +219,8 @@ theorem hasGenus_iff_hasFibresOfGenus_of (h0E6F : HasEtaleLocalSchemeCharts B hZ
   · intro hG
     set M := X.firstDirectImage B hZ
     have hrank : ∀ s, RingedSite.IsFiniteLocallyFreeOfRank
-        (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace (U s)).1 (schemeSpace (U s)).2)
+        (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace (U s)).obj
+            (schemeSpace (U s)).property)
         ((Space.modulePullback B integerBase hZ (schemeSpaceMap (φ s))).obj M) g := fun s =>
       RingedSite.IsFiniteLocallyFreeOfRank.of_iso _ _
         ((Space.modulePullbackIsoEtaleModulePullback B integerBase hZ _ (hφ' s)).app M).symm

@@ -356,9 +356,11 @@ theorem isPostcompGenerator_baseChange_of_isAffine [Flat f] [LocallyOfFinitePres
       Scheme.Hom.comp_toLRSHom, LocallyRingedSpace.comp_toShHom]
   let α : derivedPullback wS.toLRSHom.toShHom ⋙ derivedPullback j'.toLRSHom.toShHom ≅
       derivedPullback j.toLRSHom.toShHom ⋙ derivedPullback w.toLRSHom.toShHom :=
-    Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical _ _ ≪≫
+    Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical j'.toLRSHom.toShHom
+        wS.toLRSHom.toShHom ≪≫
       eqToIso (by rw [hsh]) ≪≫
-      (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical _ _).symm
+      (Stacks.DerivedPullback.Composition.derivedPullbackCompIsoCanonical w.toLRSHom.toShHom
+        j.toLRSHom.toShHom).symm
   have h : Dualizing.IsPostcompGenerator ((derivedPullback w.toLRSHom.toShHom).map
       ((derivedPullback j.toLRSHom.toShHom).map ξS)) :=
     Dualizing.IsPostcompGenerator.map_natIso (f := ξS) α hgen

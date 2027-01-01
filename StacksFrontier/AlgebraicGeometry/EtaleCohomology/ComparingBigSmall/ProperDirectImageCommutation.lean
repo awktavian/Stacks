@@ -3,10 +3,8 @@ module
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.ComparingBigSmall.DerivedProperDirectImage
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ComparingBigSmall.ProperDirectImage
-public import
-  StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ProperBaseChangeTheoremUnconditional
-public import
-  StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ProperPushforwardBaseChangeUnconditional
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ProperBaseChangeTheoremUnconditional
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.ProperPushforwardBaseChangeUnconditional
 public import
   StacksFrontier.AlgebraicGeometry.EtaleCohomology.ProperBaseChange.UnboundedTorsionBaseChange
 import StacksCore.Tactic.StacksAttribute
@@ -47,6 +45,10 @@ the integer `n` is positive.
 * [Stacks Project, Tag 0F0C](https://stacks.math.columbia.edu/tag/0F0C)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Functor
@@ -55,10 +57,6 @@ open Stacks.Cohomology.ZModSheaf (zmodRingSheaf)
 universe u
 
 namespace AlgebraicGeometry
-
--- The site-modules `Abelian` instance is stated in a `max` universe; on the `ℤ/nℤ`-module sheaves
--- of the small étale site it leaves a universe metavariable unsolved.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable (B : BigEtaleSite.{u}) {T S : B.Scheme} (f : T ⟶ S)
 

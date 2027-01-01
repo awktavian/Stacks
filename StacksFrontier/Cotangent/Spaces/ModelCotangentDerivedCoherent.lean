@@ -41,11 +41,19 @@ non-positive degrees.
 * [Stacks Project, Tag 08SX](https://stacks.math.columbia.edu/tag/08SX)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderIsomorphisms
+attribute [local instance] AlgebraicGeometry.Space.modelModulesEquiv_functor_additive
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe t t' u
 
@@ -56,7 +64,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : BigFppf
 
 /-- **`L_{X/T}` on the small étale site of `X`**: the cotangent complex of the transported
 morphism, formed on the model, carried back by the Comparison Lemma. -/
-abbrev spaceCotangentComplex : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ :=
+abbrev spaceCotangentComplex : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ :=
   ((modelModulesEquiv B S hS X).inverse.mapHomologicalComplex (ComplexShape.up ℤ)).obj
     (modelRingedToposHom f).cotangentComplex
 
@@ -68,7 +76,7 @@ def spaceCotangentComplexHomologyIso (i : ℤ) :
   (StacksDraft.DerivedCategoryHomology.mapHomologicalComplexHomologyIso
     (modelModulesEquiv B S hS X).inverse (ComplexShape.up ℤ) i).app _
 
-variable [HasDerivedCategory.{t} (Modules.{u, u} B S hS X.1 X.2)]
+variable [HasDerivedCategory.{t} (Modules.{u, u} B S hS X.obj X.property)]
   [HasDerivedCategory.{t'} (modelModules X)]
 
 /-- The Comparison Lemma carries `L_{X/T}` on `X` to `L_{X/T}` on the model. -/
@@ -90,19 +98,19 @@ above. -/
 theorem exists_isCoherent_homology_isBoundedAbove_cotangentComplexDerived
     (hf : IsLocallyOfFiniteType B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) [IsNoetherianRing (baseRing B S hS T)] :
-    ∃ (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    ∃ (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
       (_ : (modelModulesEquiv B S hS X).functor.mapDerivedCategory.obj E ≅
         (modelRingedToposHom f).cotangentComplexDerived),
-      (∀ q : ℤ, IsCoherent B S hS X.1 X.2 ((DerivedCategory.homologyFunctor _ q).obj E)) ∧
+      (∀ q : ℤ, IsCoherent B S hS X.obj X.property ((DerivedCategory.homologyFunctor _ q).obj E)) ∧
         DerivedCategoryB.IsBoundedAbove E := by
-  let E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) :=
+  let E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) :=
     DerivedCategory.Q.obj (spaceCotangentComplex f)
   have hH : ∀ q : ℤ, (DerivedCategory.homologyFunctor _ q).obj E ≅
       (modelModulesEquiv B S hS X).inverse.obj
         ((modelRingedToposHom f).cotangentComplex.homology q) := fun q =>
     (DerivedCategory.homologyFunctorFactors _ q).app _ ≪≫ spaceCotangentComplexHomologyIso f q
   refine ⟨E, mapDerivedCategoryObjSpaceCotangentComplexIso f, fun q => ?_, ⟨0, fun n hn => ?_⟩⟩
-  · exact (isCoherent B S hS X.1 X.2).prop_of_iso (hH q).symm
+  · exact (isCoherent B S hS X.obj X.property).prop_of_iso (hH q).symm
       (isCoherent_modelCotangentHomology f hf hT q)
   · exact IsZero.of_iso (Functor.map_isZero _ (ShortComplex.isZero_homology_of_isZero_X₂ _
       ((modelRingedToposHom f).cotangentComplex_isZero_pos n hn))) (hH n)

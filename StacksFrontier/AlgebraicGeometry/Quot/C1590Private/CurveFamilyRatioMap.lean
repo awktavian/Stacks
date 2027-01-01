@@ -60,24 +60,24 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 misses `Z`: the unit function lies in the defining ideal of `Z` there. The base change of
 `Z ⟶ Y` to the chart factors through `Z` and through the open complement, so it is empty. -/
 theorem one_mem_definingIdealAt_complementChart (Y : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS Y.1)
-    (U : Space.SmallEtale B S hS (openComplementSpace B S hS Y Z).1) :
+    (Z : ClosedSubspaces B S hS Y.obj)
+    (U : Space.SmallEtale B S hS (openComplementSpace B S hS Y Z).obj) :
     (1 : ToType ((structureRingSheaf B S hS Y).obj.obj (op ((complementChart B S hS Y Z).obj U))))
       ∈ definingIdealAt B S hS Y Z (op ((complementChart B S hS Y Z).obj U)) := by
   set Ū := (complementChart B S hS Y Z).obj U
-  have hsq := Z.2.2.rep.isPullback Ū.1.hom
-  set P := Z.2.2.rep.pullback Ū.1.hom
+  have hsq := Z.property.2.rep.isPullback Ū.obj.hom
+  set P := Z.property.2.rep.pullback Ū.obj.hom
   have : IsEmpty ((BigFppfOver.toScheme B S hS).obj P) := by
-    have hmem := (U.1.hom.app (op P) (Z.2.2.rep.snd Ū.1.hom)).2
+    have hmem := (U.obj.hom.app (op P) (Z.property.2.rep.snd Ū.obj.hom)).property
     refine hmem (op P) (𝟙 _) ?_
     have h := congrFun (congrArg (fun φ => φ.app (op P)) hsq.w) (𝟙 P)
     simp only [NatTrans.comp_app_apply] at h
-    have h4 : ((U.1.hom.app (op P)) (Z.2.2.rep.snd Ū.1.hom)).1 =
-        ((Z.2.2.rep.fst Ū.1.hom).app (op P) (𝟙 P)).1 := by
+    have h4 : ((U.obj.hom.app (op P)) (Z.property.2.rep.snd Ū.obj.hom)).val =
+        ((Z.property.2.rep.fst Ū.obj.hom).app (op P) (𝟙 P)).val := by
       refine Eq.trans ?_ h.symm
       rfl
     rw [Functor.map_id_apply, h4]
-    exact ((Z.2.2.rep.fst Ū.1.hom).app (op P) (𝟙 P)).2
+    exact ((Z.property.2.rep.fst Ū.obj.hom).app (op P) (𝟙 P)).property
   have hsub : Subsingleton Γ((BigFppfOver.toScheme B S hS).obj P, ⊤) := inferInstance
   rw [definingIdealAt_eq_ker]
   exact (RingHom.mem_ker).2 (@Subsingleton.elim _ hsub _ _)
@@ -87,11 +87,11 @@ theorem one_mem_definingIdealAt_complementChart (Y : AlgebraicSpaces B S hS)
 open Stacks.PresheafOfModules.TensorInternalHom Stacks.SheafOfModules.Invertible
 
 variable (X : AlgebraicSpaces B S hS)
-    (D : ClosedSubspaces B S hS X.1) (hD : IsEffectiveCartierDivisor B S hS X D)
+    (D : ClosedSubspaces B S hS X.obj) (hD : IsEffectiveCartierDivisor B S hS X D)
 
 omit hD in
 private theorem restrictₛₗ_id_associatedInvertibleSheaf' (hD : IsEffectiveCartierDivisor B S hS X D)
-    (V : Space.SmallEtale B S hS X.1)
+    (V : Space.SmallEtale B S hS X.obj)
     (σ : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).obj (op V)) :
     (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).restrictₛₗ (𝟙 V).op σ =
       σ :=
@@ -101,9 +101,9 @@ private theorem restrictₛₗ_id_associatedInvertibleSheaf' (hD : IsEffectiveCa
 restriction of a section `t` of `𝓘_D` over `V` to that multiple of the restricted contraction of
 `σ` with `t`. This is `AlgebraicGeometry.Space.homSectionCoeff_smul_unitIsoGenerator` for an
 arbitrary section `t` in place of the generator of a trivialization. -/
-theorem homSectionCoeff_smul_restrict (V : Space.SmallEtale B S hS X.1)
+theorem homSectionCoeff_smul_restrict (V : Space.SmallEtale B S hS X.obj)
     (t : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj (op V))
-    (W : Space.SmallEtale B S hS X.1) (f : W ⟶ V)
+    (W : Space.SmallEtale B S hS X.obj) (f : W ⟶ V)
     (r : ToType ((structureRingSheaf B S hS X).obj.obj (op W)))
     (σ : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).obj (op V)) :
     homSectionCoeff (structureCommRings B S hS X)
@@ -132,7 +132,7 @@ theorem homSectionCoeff_smul_restrict (V : Space.SmallEtale B S hS X.1)
   exact hh
 
 /-- The inclusion `𝓘_D ⟶ 𝒪_X` on the sections over an étale chart. -/
-abbrev idealIncl (W : Space.SmallEtale B S hS X.1)
+abbrev idealIncl (W : Space.SmallEtale B S hS X.obj)
     (x : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj (op W)) :
     ToType ((structureRingSheaf B S hS X).obj.obj (op W)) :=
   ((valPresheafMap (structureCommRings B S hS X) (structureRingSheaf B S hS X).property
@@ -140,9 +140,9 @@ abbrev idealIncl (W : Space.SmallEtale B S hS X.1)
 
 /-- Below a chart on which a section `t₁` of `𝓘_D` is the unit function, every section of `𝓘_D`
 is its value in `𝒪_X` times the restriction of `t₁`. -/
-theorem eq_smul_restrict_of_idealIncl_eq_one (V : Space.SmallEtale B S hS X.1)
+theorem eq_smul_restrict_of_idealIncl_eq_one (V : Space.SmallEtale B S hS X.obj)
     (t₁ : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj (op V))
-    (ht : idealIncl B S hS X D V t₁ = 1) (W : Space.SmallEtale B S hS X.1) (f : W ⟶ V)
+    (ht : idealIncl B S hS X D V t₁ = 1) (W : Space.SmallEtale B S hS X.obj) (f : W ⟶ V)
     (x : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj (op W)) :
     x = idealIncl B S hS X D W x • (idealSheafOfModules B S hS X D).val.restrictₛₗ f.op t₁ := by
   apply Subtype.ext
@@ -154,7 +154,7 @@ theorem eq_smul_restrict_of_idealIncl_eq_one (V : Space.SmallEtale B S hS X.1)
 /-- **Contraction with a section of `𝓘_D` which is the unit function is injective** on the
 sections of `𝒪_X(D)` over the chart: a sheaf-hom out of `𝓘_D` is determined by its value on that
 section, every section of `𝓘_D` below the chart being a multiple of its restriction. -/
-theorem canonicalSectionDual_injective_of_idealIncl_eq_one (V : Space.SmallEtale B S hS X.1)
+theorem canonicalSectionDual_injective_of_idealIncl_eq_one (V : Space.SmallEtale B S hS X.obj)
     (t₁ : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj (op V))
     (ht : idealIncl B S hS X D V t₁ = 1) :
     Function.Injective (canonicalSectionDual B S hS X D hD (op V) t₁) := by
@@ -170,14 +170,14 @@ theorem canonicalSectionDual_injective_of_idealIncl_eq_one (V : Space.SmallEtale
 
 /-- The canonical section `1_D` over an étale chart, as a section of the module presheaf of
 `𝒪_X(D)`. -/
-abbrev canonicalSectionAt (V : Space.SmallEtale B S hS X.1) :
+abbrev canonicalSectionAt (V : Space.SmallEtale B S hS X.obj) :
     (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).obj (op V) :=
   (canonicalSection B S hS X D hD).eval (op V)
 
 /-- **The canonical section is a basis of `𝒪_X(D)` on a chart where some section of `𝓘_D` is
 the unit function**: multiplication of the regular functions on the chart against `1_D` is
 bijective onto the sections of `𝒪_X(D)` there. -/
-theorem bijective_smul_canonicalSection_of_idealIncl_eq_one (V : Space.SmallEtale B S hS X.1)
+theorem bijective_smul_canonicalSection_of_idealIncl_eq_one (V : Space.SmallEtale B S hS X.obj)
     (t₁ : (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj (op V))
     (ht : idealIncl B S hS X D V t₁ = 1) :
     Function.Bijective (fun r : ToType ((structureCommRings B S hS X).obj (op V)) =>
@@ -194,7 +194,7 @@ theorem bijective_smul_canonicalSection_of_idealIncl_eq_one (V : Space.SmallEtal
   exact hl _
 
 /-- The unit function, as a section of `𝓘_D` over a chart of the open complement `X ∖ D`. -/
-abbrev unitIdealSection (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).1) :
+abbrev unitIdealSection (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).obj) :
     (modulePresheaf B S hS X (idealSheafOfModules B S hS X D)).obj
       (op ((complementChart B S hS X D).obj U)) :=
   ⟨(1 : ToType ((structureRingSheaf B S hS X).obj.obj (op ((complementChart B S hS X D).obj U)))),
@@ -202,7 +202,7 @@ abbrev unitIdealSection (U : Space.SmallEtale B S hS (openComplementSpace B S hS
 
 /-- On a chart of the open complement `X ∖ D`, the canonical section is a basis of `𝒪_X(D)`. -/
 theorem bijective_smul_canonicalSection_complementChart
-    (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).1) :
+    (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).obj) :
     Function.Bijective (fun r : ToType ((structureCommRings B S hS X).obj
         (op ((complementChart B S hS X D).obj U))) =>
       r • canonicalSectionAt B S hS X D hD ((complementChart B S hS X D).obj U)) :=
@@ -212,14 +212,14 @@ theorem bijective_smul_canonicalSection_complementChart
 /-- The ratio `t / 1_D` of a section `t` of `𝒪_X(D)` by the canonical section, on a chart of the
 open complement `X ∖ D`. -/
 def ratioAt (t : (associatedInvertibleSheaf B S hS X D hD).val.sections)
-    (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).1) :
+    (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).obj) :
     ToType ((structureCommRings B S hS X).obj (op ((complementChart B S hS X D).obj U))) :=
   (Equiv.ofBijective _ (bijective_smul_canonicalSection_complementChart B S hS X D hD U)).symm
     (t.eval (op ((complementChart B S hS X D).obj U)))
 
 /-- The ratio `t / 1_D` times the canonical section `1_D` is `t`, on a chart of `X ∖ D`. -/
 theorem ratioAt_smul (t : (associatedInvertibleSheaf B S hS X D hD).val.sections)
-    (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).1) :
+    (U : Space.SmallEtale B S hS (openComplementSpace B S hS X D).obj) :
     ratioAt B S hS X D hD t U •
         canonicalSectionAt B S hS X D hD ((complementChart B S hS X D).obj U) =
       t.eval (op ((complementChart B S hS X D).obj U)) :=
@@ -229,7 +229,7 @@ theorem ratioAt_smul (t : (associatedInvertibleSheaf B S hS X D hD).val.sections
 /-- **The ratio `t / 1_D` on the open complement `X ∖ D`**, as a global regular function there:
 the ratios on the charts of `X ∖ D` are compatible. -/
 def ratio (t : (associatedInvertibleSheaf B S hS X D hD).val.sections) :
-    globalFunctions B S hS (openComplementSpace B S hS X D).1 :=
+    globalFunctions B S hS (openComplementSpace B S hS X D).obj :=
   ⟨fun U => ratioAt B S hS X D hD t U.unop, fun {U U'} g => by
     apply (bijective_smul_canonicalSection_complementChart B S hS X D hD U'.unop).1
     have h1 := restrictₛₗ_smul (structureCommRings B S hS X)
@@ -240,12 +240,12 @@ def ratio (t : (associatedInvertibleSheaf B S hS X D hD).val.sections) :
     have h2 : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).restrictₛₗ
         ((complementChart B S hS X D).map g.unop).op
         (t.eval (op ((complementChart B S hS X D).obj U.unop))) =
-        t.eval (op ((complementChart B S hS X D).obj U'.unop)) := t.2 _
+        t.eval (op ((complementChart B S hS X D).obj U'.unop)) := t.property _
     have h3 : (modulePresheaf B S hS X (associatedInvertibleSheaf B S hS X D hD)).restrictₛₗ
         ((complementChart B S hS X D).map g.unop).op
         (canonicalSectionAt B S hS X D hD ((complementChart B S hS X D).obj U.unop)) =
         canonicalSectionAt B S hS X D hD ((complementChart B S hS X D).obj U'.unop) :=
-      (canonicalSection B S hS X D hD).2 _
+      (canonicalSection B S hS X D hD).property _
     rw [h2, h3] at h1
     exact h1.symm.trans (ratioAt_smul B S hS X D hD t U'.unop).symm⟩
 
@@ -257,8 +257,8 @@ theorem pullbackToGlobalFunctions_comp_schemeSpaceMap (Y : AlgebraicSpaces B S h
       (pullbackToGlobalFunctions B S hS Y T f).comp
         (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map h).op).hom := by
   ext s U
-  have key : yoneda.preimage (U.unop.1.hom ≫ f.hom ≫ yoneda.map h) =
-      yoneda.preimage (U.unop.1.hom ≫ f.hom) ≫ h := yoneda.map_injective <| by
+  have key : yoneda.preimage (U.unop.obj.hom ≫ f.hom ≫ yoneda.map h) =
+      yoneda.preimage (U.unop.obj.hom ≫ f.hom) ≫ h := yoneda.map_injective <| by
     rw [Functor.map_preimage, Functor.map_comp, Functor.map_preimage]
     exact (Category.assoc _ _ _).symm
   have e := congrArg (fun k => (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map k).op).hom s) key
@@ -290,28 +290,33 @@ multiplication against the chart pullback of `b` is injective on the regular fun
 source chart: the base-change comparison is bijective and the base change of a free module of
 rank one is free of rank one. -/
 theorem smul_modulePullbackChartSection_injective {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Space.Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
-    (haU : IsAffine ((Space.SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U))
-    (haV : IsAffine ((Space.SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V))
+    (M : Space.Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
+    (haU : IsAffine ((Space.SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U))
+    (haV : IsAffine ((Space.SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V))
     (b : M.val.obj (op d.V))
-    (hb : Function.Bijective fun r : chartRing B S hS Y.1 Y.2 d.V => r • b) :
-    Function.Injective fun a : chartRing B S hS X.1 X.2 d.U =>
+    (hb : Function.Bijective fun r : chartRing B S hS Y.obj Y.property d.V => r • b) :
+    Function.Injective fun a : chartRing B S hS X.obj X.property d.U =>
       a • modulePullbackChartSection B S hS f M d b := by
   let := chartDiagramAlgebra B S hS f d
   intro a a' h
-  have h1 : TensorProduct.tmul (chartRing B S hS Y.1 Y.2 d.V) a b =
-      TensorProduct.tmul (chartRing B S hS Y.1 Y.2 d.V) a' b :=
+  have h1 : TensorProduct.tmul (chartRing B S hS Y.obj Y.property d.V) a b =
+      TensorProduct.tmul (chartRing B S hS Y.obj Y.property d.V) a' b :=
     (bijective_modulePullbackChartBaseChange_of_isQuasicoherentOnSite B S hS f M hM d haU haV).1 h
-  let e : chartRing B S hS Y.1 Y.2 d.V ≃ₗ[chartRing B S hS Y.1 Y.2 d.V] M.val.obj (op d.V) :=
+  let e : chartRing B S hS Y.obj Y.property d.V ≃ₗ[chartRing B S hS Y.obj Y.property
+      d.V] M.val.obj (op d.V) :=
     LinearEquiv.ofBijective (LinearMap.toSpanSingleton _ _ b) hb
-  have h2 := congrArg (TensorProduct.rid (chartRing B S hS Y.1 Y.2 d.V)
-    (chartRing B S hS X.1 X.2 d.U) ∘ (LinearMap.lTensor (chartRing B S hS X.1 X.2 d.U)
+  have h2 := congrArg (TensorProduct.rid (chartRing B S hS Y.obj Y.property d.V)
+    (chartRing B S hS X.obj X.property d.U) ∘
+        (LinearMap.lTensor (chartRing B S hS X.obj X.property d.U)
       e.symm.toLinearMap)) h1
   have he : e.symm b = 1 := e.injective <| (e.apply_symm_apply b).trans (one_smul _ _).symm
-  have hr : ∀ c : chartRing B S hS X.1 X.2 d.U, (TensorProduct.rid (chartRing B S hS Y.1 Y.2 d.V)
-      (chartRing B S hS X.1 X.2 d.U)) (LinearMap.lTensor (chartRing B S hS X.1 X.2 d.U)
-        e.symm.toLinearMap (TensorProduct.tmul (chartRing B S hS Y.1 Y.2 d.V) c b)) = c := by
+  have hr : ∀ c : chartRing B S hS X.obj X.property d.U, (TensorProduct.rid
+      (chartRing B S hS Y.obj Y.property d.V)
+      (chartRing B S hS X.obj X.property d.U)) (LinearMap.lTensor
+          (chartRing B S hS X.obj X.property d.U)
+        e.symm.toLinearMap
+            (TensorProduct.tmul (chartRing B S hS Y.obj Y.property d.V) c b)) = c := by
     intro c
     rw [LinearMap.lTensor_tmul, LinearEquiv.coe_coe, he, TensorProduct.rid_tmul, one_smul]
   exact (hr a).symm.trans (h2.trans (hr a'))
@@ -358,9 +363,9 @@ functions `r` on `Y`: the coordinates go to the `r j` and the scalars are pulled
 noncomputable def ratioRingHom (Sb : BigFppfOver B integerBase hZ)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Sb)] {n : ℕ}
     (Y : AlgebraicSpaces B integerBase hZ) (p : Y ⟶ schemeSpace Sb)
-    (r : Fin n → globalFunctions B integerBase hZ Y.1) :
+    (r : Fin n → globalFunctions B integerBase hZ Y.obj) :
     Γ((BigFppfOver.toScheme B integerBase hZ).obj (affineSpaceOver Sb n), ⊤) →+*
-      globalFunctions B integerBase hZ Y.1 :=
+      globalFunctions B integerBase hZ Y.obj :=
   (MvPolynomial.eval₂Hom (pullbackToGlobalFunctions B integerBase hZ Y Sb p) r).comp
     (Scheme.ΓSpecIso (CommRingCat.of (MvPolynomial (Fin n)
       Γ((BigFppfOver.toScheme B integerBase hZ).obj Sb, ⊤)))).hom.hom
@@ -370,9 +375,9 @@ affine object of the site (Stacks 05Z1). -/
 noncomputable def ratioMap (Sb : BigFppfOver B integerBase hZ)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Sb)] {n : ℕ}
     (Y : AlgebraicSpaces B integerBase hZ) (p : Y ⟶ schemeSpace Sb)
-    (r : Fin n → globalFunctions B integerBase hZ Y.1) :
+    (r : Fin n → globalFunctions B integerBase hZ Y.obj) :
     Y ⟶ schemeSpace (affineSpaceOver Sb n) :=
-  (morphismToAffineEquiv B integerBase hZ Y (affineSpaceOver Sb n) specULiftZIsTerminal).1.symm
+  (morphismToAffineEquiv B integerBase hZ Y (affineSpaceOver Sb n) specULiftZIsTerminal).val.symm
     (ratioRingHom Sb Y p r)
 
 /-- The equivalence between morphisms `Y ⟶ T` to an affine object and ring homomorphisms
@@ -380,18 +385,18 @@ noncomputable def ratioMap (Sb : BigFppfOver B integerBase hZ)
 theorem morphismToAffineEquiv_apply (Y : AlgebraicSpaces B integerBase hZ)
     (T : BigFppfOver B integerBase hZ) [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj T)]
     (f : Y ⟶ schemeSpace T) :
-    (morphismToAffineEquiv B integerBase hZ Y T specULiftZIsTerminal).1 f =
+    (morphismToAffineEquiv B integerBase hZ Y T specULiftZIsTerminal).val f =
       pullbackToGlobalFunctions B integerBase hZ Y T f := rfl
 
 /-- The pullback of global functions along `ratioMap Sb Y p r` is `ratioRingHom Sb Y p r`. -/
 theorem pullbackToGlobalFunctions_ratioMap (Sb : BigFppfOver B integerBase hZ)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Sb)] {n : ℕ}
     (Y : AlgebraicSpaces B integerBase hZ) (p : Y ⟶ schemeSpace Sb)
-    (r : Fin n → globalFunctions B integerBase hZ Y.1) :
+    (r : Fin n → globalFunctions B integerBase hZ Y.obj) :
     pullbackToGlobalFunctions B integerBase hZ Y (affineSpaceOver Sb n) (ratioMap Sb Y p r) =
       ratioRingHom Sb Y p r :=
   (morphismToAffineEquiv B integerBase hZ Y (affineSpaceOver Sb n)
-    specULiftZIsTerminal).1.apply_symm_apply _
+    specULiftZIsTerminal).val.apply_symm_apply _
 
 /-- The structure morphism `𝔸ⁿ_{Sb} ⟶ Sb` pulls a global function `s` on `Sb` back to the
 constant polynomial `C s`. -/
@@ -408,9 +413,9 @@ theorem ΓSpecIso_hom_Γ_map_affineSpaceOverProj (Sb : BigFppfOver B integerBase
 theorem ratioMap_comp_proj (Sb : BigFppfOver B integerBase hZ)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Sb)] {n : ℕ}
     (Y : AlgebraicSpaces B integerBase hZ) (p : Y ⟶ schemeSpace Sb)
-    (r : Fin n → globalFunctions B integerBase hZ Y.1) :
+    (r : Fin n → globalFunctions B integerBase hZ Y.obj) :
     ratioMap Sb Y p r ≫ schemeSpaceMap (affineSpaceOverProj Sb n) = p := by
-  apply (morphismToAffineEquiv B integerBase hZ Y Sb specULiftZIsTerminal).1.injective
+  apply (morphismToAffineEquiv B integerBase hZ Y Sb specULiftZIsTerminal).val.injective
   rw [morphismToAffineEquiv_apply, morphismToAffineEquiv_apply,
     pullbackToGlobalFunctions_comp_schemeSpaceMap, pullbackToGlobalFunctions_ratioMap]
   ext s : 1
@@ -421,7 +426,7 @@ theorem ratioMap_comp_proj (Sb : BigFppfOver B integerBase hZ)
 private theorem ratioMap_comp_proj_hom (Sb : BigFppfOver B integerBase hZ)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Sb)] {n : ℕ}
     (Y : AlgebraicSpaces B integerBase hZ) (p : Y ⟶ schemeSpace Sb)
-    (r : Fin n → globalFunctions B integerBase hZ Y.1) :
+    (r : Fin n → globalFunctions B integerBase hZ Y.obj) :
     (ratioMap Sb Y p r).hom ≫ (schemeSpaceMap (affineSpaceOverProj Sb n)).hom = p.hom :=
   congrArg (·.hom) (ratioMap_comp_proj Sb Y p r)
 
@@ -429,17 +434,17 @@ private theorem ratioMap_comp_proj_hom (Sb : BigFppfOver B integerBase hZ)
 theorem isLocallyOfFiniteType_ratioMap (Sb : BigFppfOver B integerBase hZ)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Sb)] {n : ℕ}
     (Y : AlgebraicSpaces B integerBase hZ) (p : Y ⟶ schemeSpace Sb)
-    (r : Fin n → globalFunctions B integerBase hZ Y.1)
+    (r : Fin n → globalFunctions B integerBase hZ Y.obj)
     (hp : IsLocallyOfFiniteType B integerBase hZ p.hom) :
     IsLocallyOfFiniteType B integerBase hZ (ratioMap Sb Y p r).hom := by
-  exact isLocallyOfFiniteType_of_comp B integerBase hZ Y.2 (isAlgebraicSpace_yoneda _ _ _ _)
+  exact isLocallyOfFiniteType_of_comp B integerBase hZ Y.property (isAlgebraicSpace_yoneda _ _ _ _)
     (isAlgebraicSpace_yoneda _ _ _ _) _ _ (ratioMap_comp_proj_hom Sb Y p r ▸ hp)
 
 /-- If `p : Y ⟶ Sb` is separated, then so is `ratioMap Sb Y p r`. -/
 theorem isSeparated_ratioMap (Sb : BigFppfOver B integerBase hZ)
     [IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Sb)] {n : ℕ}
     (Y : AlgebraicSpaces B integerBase hZ) (p : Y ⟶ schemeSpace Sb)
-    (r : Fin n → globalFunctions B integerBase hZ Y.1)
+    (r : Fin n → globalFunctions B integerBase hZ Y.obj)
     (hp : Space.IsSeparated B integerBase hZ p.hom) :
     Space.IsSeparated B integerBase hZ (ratioMap Sb Y p r).hom := by
   exact isSeparated_of_comp B integerBase hZ _ _ (ratioMap_comp_proj_hom Sb Y p r ▸ hp)

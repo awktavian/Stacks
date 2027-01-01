@@ -65,7 +65,6 @@ open Stacks.ProjTwistComparison Stacks.GradedLocalization
 
 universe u
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.RelativeProj.Situation
 
@@ -192,7 +191,7 @@ private theorem surjective_sectionsMap_of_basicOpen {W W' : s.base.Opens} (h : W
     Function.Surjective (sectionsMap (gradedSectionRestriction s W W' h)
       (irrelevant_le_map_gradedSectionRestriction s W W' h hW hW') n V) := by
   have hmem := fun x : V => (AlgebraicGeometry.Proj.mem_basicOpen (s.sectionRingGrading W')
-    (s.sectionRingBaseMap W' g) x.1).mp (hV x.2)
+    (s.sectionRingBaseMap W' g) x.val).mp (hV x.property)
   refine surjective_sectionsMap_of_eq_comp (gradedSectionRestriction s W W' h)
     (irrelevant_le_map_gradedSectionRestriction s W W' h hW hW') n
     (gradedSectionRestriction s (s.base.basicOpen g) W hgle)
@@ -205,7 +204,7 @@ private theorem surjective_sectionsMap_of_basicOpen {W W' : s.base.Opens} (h : W
       (sectionRingBaseMap_mem_zero s W' g) _ n V hmem).2
   · refine injective_sectionsMap _ (isAwayDegreewise_restrictOfBase s h hW g hgle)
       ((gradedSectionRestriction s W W' h).map_mem (sectionRingBaseMap_mem_zero s W' g)) _ n _
-      fun x => hmem ⟨_, x.2⟩
+      fun x => hmem ⟨_, x.property⟩
 
 /-- **The comparison on sections of the graded restriction map is bijective** over every open of
 the chart over `W'` whose points come from the chart over `W`. The opens `D₊(g) ⊓ U`, for `g` a
@@ -216,21 +215,21 @@ theorem bijective_sectionsMap_gradedSectionRestriction {W W' : s.base.Opens} (h 
     (U : Opens (ProjectiveSpectrum.top (s.sectionRingGrading W')))
     (hU : ∀ x : U, ∃ y : ProjectiveSpectrum (s.sectionRingGrading W),
       ProjectiveSpectrum.comapFun (gradedSectionRestriction s W W' h)
-        (irrelevant_le_map_gradedSectionRestriction s W W' h hW hW') y = x.1) :
+        (irrelevant_le_map_gradedSectionRestriction s W W' h hW hW') y = x.val) :
     Function.Bijective (sectionsMap (gradedSectionRestriction s W W' h)
       (irrelevant_le_map_gradedSectionRestriction s W W' h hW hW') n U) := by
   refine bijective_sectionsMap_of_cover _ _ n U
     (ι := {g : Γ(s.base, W') // s.base.basicOpen g ≤ W})
     (fun g => AlgebraicGeometry.Proj.basicOpen (s.sectionRingGrading W')
-      (s.sectionRingBaseMap W' g.1) ⊓ U)
+      (s.sectionRingBaseMap W' g.val) ⊓ U)
     (fun _ => inf_le_right) (fun x => ?_) hU
     (fun y => (bijective_fibreMap_gradedSectionRestriction s h hW hW' y).1)
-    (fun g => surjective_sectionsMap_of_basicOpen s h hW hW' n g.1 g.2 _ inf_le_left)
+    (fun g => surjective_sectionsMap_of_basicOpen s h hW hW' n g.val g.property _ inf_le_left)
   obtain ⟨y, hy⟩ := hU x
   obtain ⟨g, hgle, hgy⟩ := exists_basicOpen_le_chartToBase s h hW hW' y
-  refine ⟨⟨g, hgle⟩, ?_, x.2⟩
+  refine ⟨⟨g, hgle⟩, ?_, x.property⟩
   rw [basicOpen_eq_chartToBase_preimage s hW' g]
-  show chartToBase s W' hW' x.1 ∈ s.base.basicOpen g
+  change chartToBase s W' hW' x.val ∈ s.base.basicOpen g
   rw [← hy, ← base_projInclusionMap s W W' h hW hW' y, chartToBase_projInclusion s h hW hW' y]
   exact hgy
 
@@ -248,7 +247,7 @@ theorem isIso_twistMap_gradedSectionRestriction {W W' : s.base.Opens} (h : W ≤
     isOpenImmersion_projInclusionMap s h hW hW'
   refine isIso_twistMap_of_bijective _ _ n fun V => ?_
   refine bijective_sectionsMap_gradedSectionRestriction s h hW hW' n _ fun x => ?_
-  obtain ⟨y, -, hy⟩ := x.2
+  obtain ⟨y, -, hy⟩ := x.property
   exact ⟨y, (base_projInclusionMap s W W' h hW hW' y).symm.trans hy⟩
 
 end Stacks.RelativeProj.Situation

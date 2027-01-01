@@ -62,29 +62,29 @@ image under the comparison homomorphism of **Stacks 04NG** of the germ at the im
 restriction of `s` to the chart of `N`. -/
 theorem etaleLocalRingGerm_globalFunctionsMap (g : X ⟶ Y)
     (s : (SheafOfModules.unit (structureRingSheaf B S hS Y)).sections)
-    (x : GeometricPoint B S hS X.1) (Nx : SmallEtaleNeighborhood x)
+    (x : GeometricPoint B S hS X.obj) (Nx : SmallEtaleNeighborhood x)
     (N : SmallEtaleNeighborhood (geometricPointMap g.hom x)) :
-    etaleLocalRingGerm B S hS X.1 x (op Nx)
+    etaleLocalRingGerm B S hS X.obj x (op Nx)
         ((globalFunctionsMap B S hS g s).val (op Nx.chart)) =
-      etaleLocalRingMap X.2 g.hom x
-        (etaleLocalRingGerm B S hS Y.1 (geometricPointMap g.hom x) (op N)
+      etaleLocalRingMap X.property g.hom x
+        (etaleLocalRingGerm B S hS Y.obj (geometricPointMap g.hom x) (op N)
           (s.eval (op N.chart))) := by
   obtain ⟨Nx₀, -, l, hl, hpl⟩ := exists_smallEtaleNeighborhood_lift g.hom
-    (nonempty_smallEtaleNeighborhood X.2 x).some N
+    (nonempty_smallEtaleNeighborhood X.property x).some N
   have h1 := RingHom.congr_fun
-    (etaleLocalRingMap_isEtaleLocalRingMap X.2 g.hom x Nx₀ N l hl hpl) (s.eval (op N.chart))
+    (etaleLocalRingMap_isEtaleLocalRingMap X.property g.hom x Nx₀ N l hl hpl) (s.eval (op N.chart))
   have h2 := globalFunctionsMap_val_of_factor B S hS g s N.chart Nx₀.chart l hl.symm
-  have h3 := etaleLocalRingGerm_chartValue_eq B S hS X.1 X.2
+  have h3 := etaleLocalRingGerm_chartValue_eq B S hS X.obj X.property
     (globalFunctionsMap B S hS g s :
       (SheafOfModules.unit (structureRingSheaf B S hS X)).sections) Nx Nx₀
-  exact h3.trans ((congrArg (etaleLocalRingGerm B S hS X.1 x (op Nx₀)) h2).trans h1)
+  exact h3.trans ((congrArg (etaleLocalRingGerm B S hS X.obj x (op Nx₀)) h2).trans h1)
 
 /-- The two accessors agree: evaluating a global function of
 `AlgebraicGeometry.Space.globalFunctions'` as a section of the structure sheaf of modules is
 evaluating it as a compatible family. -/
 theorem eval_eq_val (t : (SheafOfModules.unit (structureRingSheaf B S hS X)).sections)
-    (V : SmallEtale B S hS X.1) :
-    t.eval (op V) = (t : globalFunctions' B S hS X.1).val (op V) := rfl
+    (V : SmallEtale B S hS X.obj) :
+    t.eval (op V) = (t : globalFunctions' B S hS X.obj).val (op V) := rfl
 
 end AlgebraicGeometry.Space
 

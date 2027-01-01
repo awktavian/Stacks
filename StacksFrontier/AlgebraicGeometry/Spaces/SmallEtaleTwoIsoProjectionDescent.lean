@@ -55,11 +55,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 surjective: an étale scheme atlas, read as an object of the small étale site. -/
 def IsSurjectiveChart {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (V : SmallEtale B S hS F) : Prop :=
   (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-    (BigFppfOver.toScheme B S hS)).presheaf V.1.hom
+    (BigFppfOver.toScheme B S hS)).presheaf V.obj.hom
 
 /-- Every algebraic space has a surjective étale scheme chart: its atlas. -/
 theorem exists_isSurjectiveChart (X : AlgebraicSpaces B S hS) :
-    ∃ V : SmallEtale B S hS X.1, IsSurjectiveChart B S hS V := by
+    ∃ V : SmallEtale B S hS X.obj, IsSurjectiveChart B S hS V := by
   obtain ⟨U, p, hsurj, hetale⟩ := X.property.exists_atlas
   exact ⟨⟨CostructuredArrow.mk p, hetale⟩, hsurj⟩
 
@@ -71,30 +71,30 @@ of `V` along `b` to the base change of `V` along `a` which commutes with the two
 projections to `V` forces `a = b`. -/
 theorem eq_of_chartHom_projection {X Y : AlgebraicSpaces B S hS} (a b : X ⟶ Y)
     (ha : yoneda.relativelyRepresentable a.hom) (hb : yoneda.relativelyRepresentable b.hom)
-    (V : SmallEtale B S hS Y.1) (hV : IsSurjectiveChart B S hS V)
+    (V : SmallEtale B S hS Y.obj) (hV : IsSurjectiveChart B S hS V)
     (ε : (smallBaseChange B S hS b hb).obj V ⟶ (smallBaseChange B S hS a ha).obj V)
-    (hε : ε.hom.left ≫ ha.snd V.1.hom = hb.snd V.1.hom) :
+    (hε : ε.hom.left ≫ ha.snd V.obj.hom = hb.snd V.obj.hom) :
     a = b := by
-  have hw : yoneda.map ε.hom.left ≫ ha.fst V.1.hom = hb.fst V.1.hom := CostructuredArrow.w ε.hom
-  have hyε : yoneda.map ε.hom.left ≫ yoneda.map (ha.snd V.1.hom) =
-      yoneda.map (hb.snd V.1.hom) :=
+  have hw : yoneda.map ε.hom.left ≫ ha.fst V.obj.hom = hb.fst V.obj.hom := CostructuredArrow.w ε.hom
+  have hyε : yoneda.map ε.hom.left ≫ yoneda.map (ha.snd V.obj.hom) =
+      yoneda.map (hb.snd V.obj.hom) :=
     (yoneda.map_comp _ _).symm.trans (congrArg (fun q ↦ yoneda.map q) hε)
-  have key : hb.fst V.1.hom ≫ a.hom = hb.fst V.1.hom ≫ b.hom :=
+  have key : hb.fst V.obj.hom ≫ a.hom = hb.fst V.obj.hom ≫ b.hom :=
     (congrArg (fun m ↦ m ≫ a.hom) hw.symm).trans
       ((Category.assoc _ _ _).trans
-        ((congrArg (fun m ↦ yoneda.map ε.hom.left ≫ m) (ha.w V.1.hom)).trans
+        ((congrArg (fun m ↦ yoneda.map ε.hom.left ≫ m) (ha.w V.obj.hom)).trans
           (((Category.assoc _ _ _).symm.trans
-              (congrArg (fun m ↦ m ≫ V.1.hom) hyε)).trans
-            (hb.w V.1.hom).symm)))
+              (congrArg (fun m ↦ m ≫ V.obj.hom) hyε)).trans
+            (hb.w V.obj.hom).symm)))
   have hsurj : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (hb.fst V.1.hom) :=
+      (BigFppfOver.toScheme B S hS)).presheaf (hb.fst V.obj.hom) :=
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-      (hb.isPullback V.1.hom).flip hV
+      (hb.isPullback V.obj.hom).flip hV
   have hetale : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
-      (BigFppfOver.toScheme B S hS)).presheaf (hb.fst V.1.hom) :=
+      (BigFppfOver.toScheme B S hS)).presheaf (hb.fst V.obj.hom) :=
     isEtaleChart_representablePullback B S hS b hb V
   exact ObjectProperty.hom_ext _ (hom_ext_of_etale_atlas B S hS X.property.isSheaf
-    Y.property.isSheaf (hb.fst V.1.hom) hsurj hetale key)
+    Y.property.isSheaf (hb.fst V.obj.hom) hsurj hetale key)
 
 /-! ### The remaining content of Stacks 04M6 -/
 
@@ -107,9 +107,9 @@ def IsProjectionCompatible : Prop :=
     (ha : yoneda.relativelyRepresentable a.hom) (hb : yoneda.relativelyRepresentable b.hom),
     RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u} (smallEtaleRingedToposHom B S hS a)
       (smallEtaleRingedToposHom B S hS b) →
-    ∀ V : SmallEtale B S hS Y.1,
+    ∀ V : SmallEtale B S hS Y.obj,
       ∃ ε : (smallBaseChange B S hS b hb).obj V ⟶ (smallBaseChange B S hS a ha).obj V,
-        ε.hom.left ≫ ha.snd V.1.hom = hb.snd V.1.hom
+        ε.hom.left ≫ ha.snd V.obj.hom = hb.snd V.obj.hom
 
 /-- Two morphisms `a, b : X ⟶ Y` of algebraic spaces over `S` whose morphisms of small étale ringed
 topoi are 2-isomorphic are equal, provided the 2-isomorphisms of representable morphisms are

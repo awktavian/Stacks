@@ -29,14 +29,14 @@ over `i_*O`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom ClosedRingedImmersion)
+open AlgebraicGeometry (RingedSite RingedToposHom ClosedRingedImmersion)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -58,23 +58,23 @@ noncomputable def FirstOrderThickening.ofIsFirstOrderThickening (hi : IsFirstOrd
     ((sheafCompose Y.J (forget₂ CommRingCat.{w} RingCat.{w})).map i.fSharp)
     hi.isThickening.closedRingedImmersion.ideal.toSheafOfModules (fun U a ha m => by
       apply Subtype.ext
-      have hm : m.1 ∈ RingHom.ker ((i.fSharp.hom.app U).hom) :=
-        (ClosedRingedImmersion.ideal_obj hi.isThickening.closedRingedImmersion U) ▸ m.2
-      exact hi.2 U a m.1 ha hm)
+      have hm : m.val ∈ RingHom.ker ((i.fSharp.hom.app U).hom) :=
+        (ClosedRingedImmersion.ideal_obj hi.isThickening.closedRingedImmersion U) ▸ m.property
+      exact hi.2 U a m.val ha hm)
   { equiv := hi.1.1
     surjective := hi.1.2.1
     I := hE.witness
     incl := hE.getIso.hom ≫ hi.isThickening.closedRingedImmersion.ideal.ι
     kernel := fun U a => ⟨fun ha => ⟨hE.getIso.inv.val.app U ⟨a, ha⟩,
         congrArg Subtype.val (congrArg (fun φ => φ.val.app U ⟨a, ha⟩) hE.getIso.inv_hom_id)⟩,
-      by rintro ⟨b, rfl⟩; exact (hE.getIso.hom.val.app U b).2⟩
+      by rintro ⟨b, rfl⟩; exact (hE.getIso.hom.val.app U b).property⟩
     injective := fun U b b' hbb' => by
       have h1 : hE.getIso.hom.val.app U b = hE.getIso.hom.val.app U b' := Subtype.ext hbb'
       exact ((congrArg (fun φ => φ.val.app U b) hE.getIso.hom_inv_id).symm.trans
         (congrArg (hE.getIso.inv.val.app U) h1)).trans
         (congrArg (fun φ => φ.val.app U b') hE.getIso.hom_inv_id)
     square_zero := fun U a b =>
-      hi.2 U _ _ (hE.getIso.hom.val.app U a).2 (hE.getIso.hom.val.app U b).2 }
+      hi.2 U _ _ (hE.getIso.hom.val.app U a).property (hE.getIso.hom.val.app U b).property }
 
 end Deformation.ToposThickening
 

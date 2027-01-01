@@ -110,10 +110,10 @@ theorem isNoetherian_fiber [LocallyOfFiniteType f] [QuasiCompact f] :
   exact ⟨⟩
 
 /-- The fibre at a closed point of a morphism of a big étale site lies in the site. -/
-theorem contains_fiber {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y) (y : Y.1)
-    (hy : IsClosed ({y} : Set Y.1)) : B.Contains ((B.inclusion.map f).fiber y) := by
+theorem contains_fiber {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y) (y : Y.obj)
+    (hy : IsClosed ({y} : Set Y.obj)) : B.Contains ((B.inclusion.map f).fiber y) := by
   have := Stacks.AlgebraicGeometry.Fibres.isClosedImmersion_fiberι (B.inclusion.map f) hy
-  exact Scheme.size_lt_of_isClosedImmersion ((B.inclusion.map f).fiberι y) X.2
+  exact Scheme.size_lt_of_isClosedImmersion ((B.inclusion.map f).fiberι y) X.property
 
 end Fibre
 
@@ -143,12 +143,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **Realness of the Frobenius traces of a realizable pair at a point mapping to the base.**
@@ -158,17 +158,21 @@ Then for morphisms `a : U' ⟶ U`, `b : X ⟶ U'` and a point `y` of `X` with fi
 the same holds for `b⁻¹ a⁻¹ G` and `b⁻¹ a⁻¹ G'` at `y`: the traces at `y` are traces at the image
 of `y` in `U`, which is a closed point. -/
 theorem LAdicSheaf.mem_range_ofReal_trace_inverseImage_inverseImage {U U' X : B.Scheme}
-    [IsNoetherian U.1] [IsNoetherian U'.1] [IsNoetherian X.1] {k : Type u} [Field k] [Finite k]
-    (fU : U.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fU] {ι : ℚ_[ℓ] →+* ℂ}
+    [IsNoetherian U.obj] [IsNoetherian U'.obj] [IsNoetherian X.obj] {k : Type u} [Field
+        k] [Finite k]
+    (fU : U.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fU] {ι : ℚ_[ℓ] →+* ℂ}
     (G G' : LAdicSheaf.{u, u + 1} B U ℓ)
-    (hreal : ∀ (u : closedPoints U.1) (m : ℕ), 1 ≤ m →
+    (hreal : ∀ (u : closedPoints U.obj) (m : ℕ), 1 ≤ m →
       ι (LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B U ℓ G u.1 (finite_residueField fU u.1 u.2) ^ m) +
+          (LAdicSheaf.rationalStalkFrobenius B U ℓ G u.val
+              (finite_residueField fU u.val u.property) ^ m) +
         LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B U ℓ G' u.1 (finite_residueField fU u.1 u.2) ^ m)) ∈
+          (LAdicSheaf.rationalStalkFrobenius B U ℓ G' u.val
+              (finite_residueField fU u.val u.property) ^ m)) ∈
         Set.range ((↑) : ℝ → ℂ))
     (a : U' ⟶ U) (b : X ⟶ U') [LocallyOfFiniteType (B.inclusion.map a)]
-    [LocallyOfFiniteType (B.inclusion.map b)] (y : X.1) (hy : Finite (X.1.residueField y)) (M : ℕ)
+    [LocallyOfFiniteType (B.inclusion.map b)] (y : X.obj) (hy : Finite
+        (X.obj.residueField y)) (M : ℕ)
     (hM : 1 ≤ M) :
     ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ
           (LAdicSheaf.inverseImage b (LAdicSheaf.inverseImage a G)) y hy ^ M) +
@@ -179,15 +183,15 @@ theorem LAdicSheaf.mem_range_ofReal_trace_inverseImage_inverseImage {U U' X : B.
   have : Finite ((B.inclusion.obj X).residueField y) := hy
   obtain ⟨hx, e, he⟩ := finite_residueField_and_exists_natCard_eq_pow (B.inclusion.map b) y
   have := hx
-  have : Finite (U'.1.residueField ((B.inclusion.map b).base y)) := hx
+  have : Finite (U'.obj.residueField ((B.inclusion.map b).base y)) := hx
   obtain ⟨hu, e', he'⟩ :=
     finite_residueField_and_exists_natCard_eq_pow (B.inclusion.map a) ((B.inclusion.map b).base y)
   have := hu
-  have : Finite (U.1.residueField ((B.inclusion.map a).base ((B.inclusion.map b).base y))) := hu
-  have hcl : IsClosed ({(B.inclusion.map a).base ((B.inclusion.map b).base y)} : Set U.1) :=
+  have : Finite (U.obj.residueField ((B.inclusion.map a).base ((B.inclusion.map b).base y))) := hu
+  have hcl : IsClosed ({(B.inclusion.map a).base ((B.inclusion.map b).base y)} : Set U.obj) :=
     isClosed_singleton_of_module_finite_residueField fU _ (by
       let := ((Scheme.ΓSpecIso (CommRingCat.of k)).inv ≫ fU.appTop ≫
-        U.1.Γevaluation ((B.inclusion.map a).base ((B.inclusion.map b).base y))).hom.toAlgebra
+        U.obj.Γevaluation ((B.inclusion.map a).base ((B.inclusion.map b).base y))).hom.toAlgebra
       exact Module.Finite.of_finite)
   have hM' : 1 ≤ (e + 1) * M := Nat.mul_pos e.succ_pos hM
   have hM'' : 1 ≤ (e' + 1) * ((e + 1) * M) := Nat.mul_pos e'.succ_pos hM'
@@ -202,7 +206,7 @@ theorem im_finsum_add_eq_zero {α : Type*} {K : Type*} [CommRing K] (ι : K →+
     (hP : {y | P y}.Finite) (d : α → ℕ) (t t' : α → K) (h : ∀ y, P y → (ι (t y + t' y)).im = 0) :
     (ι ((∑ᶠ (y) (_ : P y), (d y : K) * t y) + ∑ᶠ (y) (_ : P y), (d y : K) * t' y)).im = 0 := by
   classical
-  show (ι ((∑ᶠ y ∈ {y | P y}, (d y : K) * t y) + ∑ᶠ y ∈ {y | P y}, (d y : K) * t' y)).im = 0
+  change (ι ((∑ᶠ y ∈ {y | P y}, (d y : K) * t y) + ∑ᶠ y ∈ {y | P y}, (d y : K) * t' y)).im = 0
   rw [finsum_mem_eq_finite_toFinset_sum _ hP, finsum_mem_eq_finite_toFinset_sum _ hP,
     ← Finset.sum_add_distrib, map_sum, Complex.im_sum]
   refine Finset.sum_eq_zero fun y hy => ?_
@@ -219,12 +223,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **The Frobenius traces on the stalks of the `Rʳ g_!` at a closed point**, for a family
@@ -237,85 +241,96 @@ Frobenius of `κ(w)` on `Hʳ_c` of the fibre, a smooth affine curve over `κ(w)`
 over the closed points of the fibre of traces at the image points in `U`, which are real. -/
 theorem LAdicSheaf.higherDirectImage_traces (R : LAdicSheaf.HigherDirectImageFamily B ℓ)
     (hS : LAdicSheaf.HigherDirectImageStalkInput R) (hT : LisseCurveTraceFormulaInput.{u})
-    {k : Type u} [Field k] [Fintype k] {p : ℕ} [Fact p.Prime] [CharP k p] (hℓ : ℓ ≠ p)
-    (ι : ℚ_[ℓ] →+* ℂ) {U : B.Scheme} [IsNoetherian U.1] (fU : U.1 ⟶ Spec (.of k))
+    {k : Type u} [Field k] [Finite k] {p : ℕ} [Fact p.Prime] [CharP k p] (hℓ : ℓ ≠ p)
+    (ι : ℚ_[ℓ] →+* ℂ) {U : B.Scheme} [IsNoetherian U.obj] (fU : U.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType fU] (G G' : LAdicSheaf.{u, u + 1} B U ℓ) (hG : G.IsLisse)
     (hG' : G'.IsLisse)
-    (hreal : ∀ (u : closedPoints U.1) (m : ℕ), 1 ≤ m →
+    (hreal : ∀ (u : closedPoints U.obj) (m : ℕ), 1 ≤ m →
       ι (LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B U ℓ G u.1 (finite_residueField fU u.1 u.2) ^ m) +
+          (LAdicSheaf.rationalStalkFrobenius B U ℓ G u.val
+              (finite_residueField fU u.val u.property) ^ m) +
         LinearMap.trace ℚ_[ℓ] _
-          (LAdicSheaf.rationalStalkFrobenius B U ℓ G' u.1 (finite_residueField fU u.1 u.2) ^ m)) ∈
+          (LAdicSheaf.rationalStalkFrobenius B U ℓ G' u.val
+              (finite_residueField fU u.val u.property) ^ m)) ∈
         Set.range ((↑) : ℝ → ℂ))
-    {V' U' : B.Scheme} [IsNoetherian V'.1] [IsNoetherian U'.1] (a : U' ⟶ U)
+    {V' U' : B.Scheme} [IsNoetherian V'.obj] [IsNoetherian U'.obj] (a : U' ⟶ U)
     [LocallyOfFiniteType (B.inclusion.map a)] (g' : U' ⟶ V')
     [LocallyOfFiniteType (B.inclusion.map g')] [QuasiCompact (B.inclusion.map g')]
     [IsSeparated (B.inclusion.map g')] [SmoothOfRelativeDimension 1 (B.inclusion.map g')]
     [IsAffineHom (B.inclusion.map g')] (jg' : CompactificationOf (Over.mk (B.inclusion.map g')))
-    (fV' : V'.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fV'] (w : closedPoints V'.1)
-    (hne : Nonempty ((B.inclusion.map g').fiber w.1)) (N : ℕ) (hN : 0 < N) :
+    (fV' : V'.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fV'] (w : closedPoints V'.obj)
+    (hne : Nonempty ((B.inclusion.map g').fiber w.val)) (N : ℕ) (hN : 0 < N) :
     (ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G) 0) w.1 (finite_residueField fV' w.1 w.2) ^ N)) = 0 ∧
+        (R g' jg' (LAdicSheaf.inverseImage a G) 0) w.val (finite_residueField fV' w.val w.property)
+            ^ N)) = 0 ∧
       ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G') 0) w.1 (finite_residueField fV' w.1 w.2) ^ N)) =
+        (R g' jg' (LAdicSheaf.inverseImage a G') 0) w.val
+            (finite_residueField fV' w.val w.property) ^ N)) =
           0) ∧
     (∀ r, 3 ≤ r →
       ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G) r) w.1 (finite_residueField fV' w.1 w.2) ^ N)) = 0 ∧
+        (R g' jg' (LAdicSheaf.inverseImage a G) r) w.val (finite_residueField fV' w.val w.property)
+            ^ N)) = 0 ∧
       ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G') r) w.1 (finite_residueField fV' w.1 w.2) ^ N)) =
+        (R g' jg' (LAdicSheaf.inverseImage a G') r) w.val
+            (finite_residueField fV' w.val w.property) ^ N)) =
           0) ∧
     (-(ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G) 1) w.1 (finite_residueField fV' w.1 w.2) ^ N)) +
+        (R g' jg' (LAdicSheaf.inverseImage a G) 1) w.val
+            (finite_residueField fV' w.val w.property) ^ N)) +
       ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G') 1) w.1 (finite_residueField fV' w.1 w.2) ^ N))) +
+        (R g' jg' (LAdicSheaf.inverseImage a G') 1) w.val
+            (finite_residueField fV' w.val w.property) ^ N))) +
       (ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G) 2) w.1 (finite_residueField fV' w.1 w.2) ^ N)) +
+        (R g' jg' (LAdicSheaf.inverseImage a G) 2) w.val
+            (finite_residueField fV' w.val w.property) ^ N)) +
       ι (LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B V' ℓ
-        (R g' jg' (LAdicSheaf.inverseImage a G') 2) w.1 (finite_residueField fV' w.1 w.2) ^
+        (R g' jg' (LAdicSheaf.inverseImage a G') 2) w.val
+            (finite_residueField fV' w.val w.property) ^
           N)))).im =
       0 := by
   classical
+  let : Fintype k := Fintype.ofFinite k
   obtain ⟨w, hw⟩ := w
   dsimp only at hne ⊢
   -- the fibre over `w`, as an object of the site, smooth affine over `κ(w)`
   have hB : B.Contains ((B.inclusion.map g').fiber w) := contains_fiber g' w hw
   let XB : B.Scheme := B.obj ((B.inclusion.map g').fiber w) hB
   have : IsNoetherian ((B.inclusion.map g').fiber w) := isNoetherian_fiber _ _
-  have : IsNoetherian XB.1 := ‹IsNoetherian ((B.inclusion.map g').fiber w)›
+  have : IsNoetherian XB.obj := ‹IsNoetherian ((B.inclusion.map g').fiber w)›
   have := quasiCompact_fiberToSpecResidueField (B.inclusion.map g') w
   have := isSeparated_fiberToSpecResidueField (B.inclusion.map g') w
   have :=
     AlgebraicGeometry.smoothOfRelativeDimension_fiberToSpecResidueField (B.inclusion.map g') 1 w
-  have : @LocallyOfFiniteType _ (Spec (.of (V'.1.residueField w)))
+  have : @LocallyOfFiniteType _ (Spec (.of (V'.obj.residueField w)))
       ((B.inclusion.map g').fiberToSpecResidueField w) :=
     Scheme.Hom.locallyOfFiniteType_fiberToSpecResidueField (B.inclusion.map g') w
-  have : @QuasiCompact _ (Spec (.of (V'.1.residueField w)))
+  have : @QuasiCompact _ (Spec (.of (V'.obj.residueField w)))
       ((B.inclusion.map g').fiberToSpecResidueField w) :=
     quasiCompact_fiberToSpecResidueField (B.inclusion.map g') w
-  have : @IsSeparated _ (Spec (.of (V'.1.residueField w)))
+  have : @IsSeparated _ (Spec (.of (V'.obj.residueField w)))
       ((B.inclusion.map g').fiberToSpecResidueField w) :=
     isSeparated_fiberToSpecResidueField (B.inclusion.map g') w
-  have : @SmoothOfRelativeDimension 1 _ (Spec (.of (V'.1.residueField w)))
+  have : @SmoothOfRelativeDimension 1 _ (Spec (.of (V'.obj.residueField w)))
       ((B.inclusion.map g').fiberToSpecResidueField w) :=
     AlgebraicGeometry.smoothOfRelativeDimension_fiberToSpecResidueField (B.inclusion.map g') 1 w
-  have : IsAffine XB.1 := inferInstanceAs (IsAffine ((B.inclusion.map g').fiber w))
-  have : Nonempty XB.1 := hne
+  have : IsAffine XB.obj := inferInstanceAs (IsAffine ((B.inclusion.map g').fiber w))
+  have : Nonempty XB.obj := hne
   -- the residue field `κ(w)` and an algebraic closure, in both spellings of `κ(w)`
-  have : Finite (V'.1.residueField w) := finite_residueField fV' w hw
+  have : Finite (V'.obj.residueField w) := finite_residueField fV' w hw
   have : Finite ((B.inclusion.obj V').residueField w) := finite_residueField fV' w hw
   let : Fintype ((B.inclusion.obj V').residueField w) := Fintype.ofFinite _
-  let : Fintype (V'.1.residueField w) := Fintype.ofFinite _
+  let : Fintype (V'.obj.residueField w) := Fintype.ofFinite _
   let : Fintype (IsLocalRing.ResidueField ((B.inclusion.obj V').presheaf.stalk w)) :=
-    ‹Fintype (V'.1.residueField w)›
+    ‹Fintype (V'.obj.residueField w)›
   let : Algebra k ((B.inclusion.obj V').residueField w) := (fieldToResidue fV' w).hom.toAlgebra
   have : CharP ((B.inclusion.obj V').residueField w) p :=
     charP_of_injective_algebraMap (algebraMap k ((B.inclusion.obj V').residueField w)).injective p
-  have : CharP (V'.1.residueField w) p := ‹CharP ((B.inclusion.obj V').residueField w) p›
+  have : CharP (V'.obj.residueField w) p := ‹CharP ((B.inclusion.obj V').residueField w) p›
   obtain ⟨m, -, hm⟩ := FiniteField.card ((B.inclusion.obj V').residueField w) p
-  have hm' : Fintype.card (V'.1.residueField w) = p ^ (m : ℕ) := hm
+  have hm' : Fintype.card (V'.obj.residueField w) = p ^ (m : ℕ) := hm
   let kbar := AlgebraicClosure ((B.inclusion.obj V').residueField w)
-  have hdim : topologicalKrullDim XB.1 ≤ 1 :=
+  have hdim : topologicalKrullDim XB.obj ≤ 1 :=
     (@topologicalKrullDim_eq_of_smoothOfRelativeDimension_over_field _ _ _ _ 1
       ((B.inclusion.map g').fiberToSpecResidueField w)
       (smoothOfRelativeDimension_fiberToSpecResidueField (B.inclusion.map g') 1 w)).le
@@ -376,36 +391,36 @@ theorem LAdicSheaf.higherDirectImage_traces (R : LAdicSheaf.HigherDirectImageFam
     hT B XB ℓ ((B.inclusion.obj V').residueField w)
       ((B.inclusion.map g').fiberToSpecResidueField w) jw kbar p m hm hℓ
       (LAdicSheaf.inverseImage b (LAdicSheaf.inverseImage a H)) (hlisse H hH) N hN
-  have hfinpts : {y : closedPoints XB.1 |
+  have hfinpts : {y : closedPoints XB.obj |
       residueDegree (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1 ∣ N}.Finite :=
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val ∣ N}.Finite :=
     (finite_setOf_closedPoints_residueDegree_le (k := (B.inclusion.obj V').residueField w)
       ((B.inclusion.map g').fiberToSpecResidueField w) N).subset fun y hy =>
         Nat.le_of_dvd hN hy
   have hsum := im_finsum_add_eq_zero ι
-    (fun y : closedPoints XB.1 =>
+    (fun y : closedPoints XB.obj =>
       residueDegree (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1 ∣ N) hfinpts
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val ∣ N) hfinpts
     (fun y => residueDegree (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1)
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val)
     (fun y => LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B XB ℓ
-      (LAdicSheaf.inverseImage b (LAdicSheaf.inverseImage a G)) y.1
+      (LAdicSheaf.inverseImage b (LAdicSheaf.inverseImage a G)) y.val
       (finite_residueField (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1 y.2) ^
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val y.property) ^
         (N / residueDegree (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1)))
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val)))
     (fun y => LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B XB ℓ
-      (LAdicSheaf.inverseImage b (LAdicSheaf.inverseImage a G')) y.1
+      (LAdicSheaf.inverseImage b (LAdicSheaf.inverseImage a G')) y.val
       (finite_residueField (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1 y.2) ^
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val y.property) ^
         (N / residueDegree (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1)))
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val)))
     (fun y hy => by
       have hd : 0 < residueDegree (k := (B.inclusion.obj V').residueField w)
-        ((B.inclusion.map g').fiberToSpecResidueField w) y.1 :=
+        ((B.inclusion.map g').fiberToSpecResidueField w) y.val :=
         Nat.pos_of_dvd_of_pos hy hN
       exact (mem_range_ofReal_iff_im_eq_zero _).1
-        (LAdicSheaf.mem_range_ofReal_trace_inverseImage_inverseImage fU G G' hreal a b y.1 _ _
+        (LAdicSheaf.mem_range_ofReal_trace_inverseImage_inverseImage fU G G' hreal a b y.val _ _
           (Nat.div_pos (Nat.le_of_dvd hN hy) hd)))
   rw [htf G hG, htf G' hG'] at hsum
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, pow_zero, one_mul, pow_one,
@@ -457,7 +472,7 @@ theorem LAdicSheaf.higherDirectImageRealizableInput (R : LAdicSheaf.HigherDirect
   obtain ⟨G', hG'l, hreal⟩ := hGr
   have hG'r : LAdicSheaf.IsIotaRealizable B U ℓ (B.inclusion.map g ≫ fW) G' ι :=
     ⟨G, hGl, fun y m hm => by rw [add_comm]; exact hreal y m hm⟩
-  have : Nonempty W.1 := ⟨(B.inclusion.map g).base hU.some⟩
+  have : Nonempty W.obj := ⟨(B.inclusion.map g).base hU.some⟩
   obtain ⟨V₁, j₁, hj₁, hV₁ne, hV₁⟩ := hL U W g G' hG'l inferInstance
   obtain ⟨V₂, j₂, hj₂, hV₂ne, hV₂⟩ := hTop k p n hcard hℓ ι U W g fW G hGl ⟨G', hG'l, hreal⟩ hW hU
   obtain ⟨V₃, j₃, hj₃, hV₃ne, hV₃⟩ := hTop k p n hcard hℓ ι U W g fW G' hG'l hG'r hW hU
@@ -472,7 +487,7 @@ theorem LAdicSheaf.higherDirectImageRealizableInput (R : LAdicSheaf.HigherDirect
   have : IrreducibleSpace (B.inclusion.obj W) := hW
   have himg : IsOpen (Set.range (B.inclusion.map g).base) :=
     (B.inclusion.map g).isOpenMap.isOpen_range
-  have hne : ∀ (V : B.Scheme) (j : V ⟶ W), Nonempty V.1 →
+  have hne : ∀ (V : B.Scheme) (j : V ⟶ W), Nonempty V.obj →
       (Set.range (B.inclusion.map j).base).Nonempty := fun V j hV =>
     ⟨_, hV.some, rfl⟩
   obtain ⟨x, hx⟩ : (Set.range (B.inclusion.map j₁).base ∩ Set.range (B.inclusion.map j₂).base ∩
@@ -481,14 +496,14 @@ theorem LAdicSheaf.higherDirectImageRealizableInput (R : LAdicSheaf.HigherDirect
       himg (nonempty_preirreducible_inter ((hopen _ _ hj₁).inter (hopen _ _ hj₂)) (hopen _ _ hj₃)
         (nonempty_preirreducible_inter (hopen _ _ hj₁) (hopen _ _ hj₂) (hne _ _ hV₁ne)
           (hne _ _ hV₂ne)) (hne _ _ hV₃ne)) ⟨_, hU.some, rfl⟩
-  let O : W.1.Opens :=
+  let O : W.obj.Opens :=
     ⟨_, (((hopen _ _ hj₁).inter (hopen _ _ hj₂)).inter (hopen _ _ hj₃)).inter himg⟩
-  let V : B.Scheme := B.obj O (AlgebraicGeometry.BigEtaleOver.contains_opens B W.2 O)
+  let V : B.Scheme := B.obj O (AlgebraicGeometry.BigEtaleOver.contains_opens B W.property O)
   let jV : V ⟶ W := ObjectProperty.homMk O.ι
   have : IsOpenImmersion (B.inclusion.map jV) := inferInstanceAs (IsOpenImmersion O.ι)
-  have hO : Set.range (B.inclusion.map jV).base = (O : Set W.1) := Scheme.Opens.range_ι O
+  have hO : Set.range (B.inclusion.map jV).base = (O : Set W.obj) := Scheme.Opens.range_ι O
   have hlift : ∀ (Vi : B.Scheme) (ji : Vi ⟶ W) (_ : IsOpenImmersion (B.inclusion.map ji)),
-      (O : Set W.1) ⊆ Set.range (B.inclusion.map ji).base →
+      (O : Set W.obj) ⊆ Set.range (B.inclusion.map ji).base →
       ∃ l : V ⟶ Vi, l ≫ ji = jV := by
     intro Vi ji hji hsub
     refine ⟨ObjectProperty.homMk (IsOpenImmersion.lift (B.inclusion.map ji) O.ι ?_), ?_⟩
@@ -524,16 +539,16 @@ theorem LAdicSheaf.higherDirectImageRealizableInput (R : LAdicSheaf.HigherDirect
     rw [Functor.map_comp]; infer_instance
   have hlisse := hV₁ V' U' (jV' ≫ l₁) jU g' jg' (hopi _ _ _ hl₁ hj₁) (hpbi _ _ _ hl₁)
   -- the fibres over the closed points of `V'` are nonempty
-  have hfib : ∀ y : V'.1, Nonempty ((B.inclusion.map g').fiber y) := by
+  have hfib : ∀ y : V'.obj, Nonempty ((B.inclusion.map g').fiber y) := by
     intro y
     refine nonempty_fiber_of_isPullback hpb y ?_
-    have hy : (B.inclusion.map (jV' ≫ jV)).base y ∈ (O : Set W.1) := by
+    have hy : (B.inclusion.map (jV' ≫ jV)).base y ∈ (O : Set W.obj) := by
       rw [← hO, Functor.map_comp, Scheme.Hom.comp_base, TopCat.coe_comp]
       exact ⟨_, rfl⟩
     exact hy.2
-  have key := fun (y : closedPoints V'.1) (N : ℕ) (hN : 1 ≤ N) =>
+  have key := fun (y : closedPoints V'.obj) (N : ℕ) (hN : 1 ≤ N) =>
     LAdicSheaf.higherDirectImage_traces R hS hT hℓ ι (B.inclusion.map g ≫ fW) G G' hGl hG'l hreal
-      jU g' jg' fV' y (hfib y.1) N hN
+      jU g' jg' fV' y (hfib y.val) N hN
   obtain ⟨E, hEl, hE⟩ :=
     hV₂ V' U' (jV' ≫ l₂) jU g' jg' (hopi _ _ _ hl₂ hj₂) (hpbi _ _ _ hl₂) fV'
   obtain ⟨E', hE'l, hE'⟩ :=

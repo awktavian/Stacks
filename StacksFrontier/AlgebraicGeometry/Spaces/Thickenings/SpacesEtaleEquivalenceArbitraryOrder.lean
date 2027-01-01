@@ -100,7 +100,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1}
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj}
 
 /-! ### The inclusion of a thickening -/
 
@@ -133,52 +133,52 @@ because it is a section, so it is a morphism of the site by
 enters: the extension asks only for a closed immersion which is surjective on points. -/
 private theorem exists_chartHom_left_eq (hG : IsThickening B S hS X G)
     (hι : yoneda.relativelyRepresentable (IsThickening.inclusion B S hS hG).hom)
-    {V W : SmallEtale B S hS X.1} (hW : yoneda.relativelyRepresentable W.1.hom)
-    (hWet : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (hW.snd V.1.hom)))
+    {V W : SmallEtale B S hS X.obj} (hW : yoneda.relativelyRepresentable W.obj.hom)
+    (hWet : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map (hW.snd V.obj.hom)))
     (hci : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hι.snd V.1.hom)))
-    (hsj : Function.Surjective ((BigFppfOver.toScheme B S hS).map (hι.snd V.1.hom)).base)
-    (cl : hι.pullback V.1.hom ⟶ hι.pullback W.1.hom)
-    (hcw : yoneda.map cl ≫ hι.fst W.1.hom = hι.fst V.1.hom) :
-    ∃ k : V ⟶ W, hι.snd V.1.hom ≫ k.hom.left = cl ≫ hι.snd W.1.hom := by
+      ((BigFppfOver.toScheme B S hS).map (hι.snd V.obj.hom)))
+    (hsj : Function.Surjective ((BigFppfOver.toScheme B S hS).map (hι.snd V.obj.hom)).base)
+    (cl : hι.pullback V.obj.hom ⟶ hι.pullback W.obj.hom)
+    (hcw : yoneda.map cl ≫ hι.fst W.obj.hom = hι.fst V.obj.hom) :
+    ∃ k : V ⟶ W, hι.snd V.obj.hom ≫ k.hom.left = cl ≫ hι.snd W.obj.hom := by
   have := hWet
   have := hci
-  have hcond : yoneda.map (cl ≫ hι.snd W.1.hom) ≫ W.1.hom =
-      yoneda.map (hι.snd V.1.hom) ≫ V.1.hom := by
-    rw [yoneda.map_comp, Category.assoc, ← hι.w W.1.hom, ← Category.assoc, hcw, hι.w V.1.hom]
+  have hcond : yoneda.map (cl ≫ hι.snd W.obj.hom) ≫ W.obj.hom =
+      yoneda.map (hι.snd V.obj.hom) ≫ V.obj.hom := by
+    rw [yoneda.map_comp, Category.assoc, ← hι.w W.obj.hom, ← Category.assoc, hcw, hι.w V.obj.hom]
   obtain ⟨f, hfp, hfj⟩ := Stacks.Etale.exists_lift_of_surjective_closedImmersion
-    ((BigFppfOver.toScheme B S hS).map (hW.snd V.1.hom))
-    (𝟙 ((BigFppfOver.toScheme B S hS).obj V.1.left))
-    ((BigFppfOver.toScheme B S hS).map (hι.snd V.1.hom)) hsj
+    ((BigFppfOver.toScheme B S hS).map (hW.snd V.obj.hom))
+    (𝟙 ((BigFppfOver.toScheme B S hS).obj V.obj.left))
+    ((BigFppfOver.toScheme B S hS).map (hι.snd V.obj.hom)) hsj
     ((BigFppfOver.toScheme B S hS).map
-      (hW.lift (yoneda.map (cl ≫ hι.snd W.1.hom)) (hι.snd V.1.hom) hcond))
+      (hW.lift (yoneda.map (cl ≫ hι.snd W.obj.hom)) (hι.snd V.obj.hom) hcond))
     (by rw [Category.comp_id, ← (BigFppfOver.toScheme B S hS).map_comp, hW.lift_snd])
-  have hQ : (BigFppfOver.toScheme B S hS).map (hW.snd V.1.hom) ≫
-      B.inclusion.map (V.1.left).hom = B.inclusion.map (hW.pullback V.1.hom).hom := by
-    show B.inclusion.map (hW.snd V.1.hom).left ≫ B.inclusion.map (V.1.left).hom = _
+  have hQ : (BigFppfOver.toScheme B S hS).map (hW.snd V.obj.hom) ≫
+      B.inclusion.map (V.obj.left).hom = B.inclusion.map (hW.pullback V.obj.hom).hom := by
+    change B.inclusion.map (hW.snd V.obj.hom).left ≫ B.inclusion.map (V.obj.left).hom = _
     rw [← B.inclusion.map_comp, Over.w]
-  have hcomp : f ≫ B.inclusion.map (hW.pullback V.1.hom).hom =
-      B.inclusion.map (V.1.left).hom := by
+  have hcomp : f ≫ B.inclusion.map (hW.pullback V.obj.hom).hom =
+      B.inclusion.map (V.obj.left).hom := by
     rw [← hQ, ← Category.assoc, hfp, Category.id_comp]
   have hfbmap : (BigFppfOver.toScheme B S hS).map
       (BigFppfOver.homOfCompEq B S hS f hcomp) = f :=
     BigFppfOver.toScheme_map_homOfCompEq B S hS f hcomp
-  have hfbsnd : BigFppfOver.homOfCompEq B S hS f hcomp ≫ hW.snd V.1.hom = 𝟙 V.1.left :=
+  have hfbsnd : BigFppfOver.homOfCompEq B S hS f hcomp ≫ hW.snd V.obj.hom = 𝟙 V.obj.left :=
     (BigFppfOver.toScheme B S hS).map_injective (by
       rw [(BigFppfOver.toScheme B S hS).map_comp, hfbmap, hfp,
         (BigFppfOver.toScheme B S hS).map_id])
-  have hfbj : hι.snd V.1.hom ≫ BigFppfOver.homOfCompEq B S hS f hcomp =
-      hW.lift (yoneda.map (cl ≫ hι.snd W.1.hom)) (hι.snd V.1.hom) hcond :=
+  have hfbj : hι.snd V.obj.hom ≫ BigFppfOver.homOfCompEq B S hS f hcomp =
+      hW.lift (yoneda.map (cl ≫ hι.snd W.obj.hom)) (hι.snd V.obj.hom) hcond :=
     (BigFppfOver.toScheme B S hS).map_injective (by
       rw [(BigFppfOver.toScheme B S hS).map_comp, hfbmap, hfj])
   have hchart : yoneda.map (BigFppfOver.homOfCompEq B S hS f hcomp ≫
-        yoneda.preimage (hW.fst V.1.hom)) ≫ W.1.hom = V.1.hom := by
-    rw [yoneda.map_comp, yoneda.map_preimage, Category.assoc, hW.w V.1.hom, ← Category.assoc,
+        yoneda.preimage (hW.fst V.obj.hom)) ≫ W.obj.hom = V.obj.hom := by
+    rw [yoneda.map_comp, yoneda.map_preimage, Category.assoc, hW.w V.obj.hom, ← Category.assoc,
       ← yoneda.map_comp, hfbsnd, yoneda.map_id, Category.id_comp]
   refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk _ hchart), ?_⟩
   refine yoneda.map_injective ?_
-  show yoneda.map (hι.snd V.1.hom ≫ BigFppfOver.homOfCompEq B S hS f hcomp ≫
-      yoneda.preimage (hW.fst V.1.hom)) = yoneda.map (cl ≫ hι.snd W.1.hom)
+  change yoneda.map (hι.snd V.obj.hom ≫ BigFppfOver.homOfCompEq B S hS f hcomp ≫
+      yoneda.preimage (hW.fst V.obj.hom)) = yoneda.map (cl ≫ hι.snd W.obj.hom)
   rw [← Category.assoc, hfbj, yoneda.map_comp, yoneda.map_preimage, hW.lift_fst]
 
 /-- **Base change of étale scheme charts along the inclusion of a thickening is full**, at a
@@ -194,8 +194,8 @@ theorem thickeningChartBaseChange_full (hG : IsThickening B S hS X G) :
   map_surjective {V W} c := by
     obtain ⟨k, hk⟩ := exists_chartHom_left_eq B S hS hG
       (isClosedImmersion_inclusion_of_isThickening B S hS hG).rep W.property.rep
-      (W.property.property_snd V.1.hom)
-      ((isClosedImmersion_inclusion_of_isThickening B S hS hG).property_snd V.1.hom)
+      (W.property.property_snd V.obj.hom)
+      ((isClosedImmersion_inclusion_of_isThickening B S hS hG).property_snd V.obj.hom)
       (surjective_projection_of_isThickening B S hS hG V).surj c.hom.left
       (CostructuredArrow.w c.hom)
     refine ⟨k, ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)⟩
@@ -263,17 +263,17 @@ theorem essSurj_thickeningChartBaseChange_of_isThickening (hG : IsThickening B S
   set C := Cv.objPreimage W with hCdef
   have e : Cv.obj C ≅ W := Cv.objObjPreimageIso W
   -- Its cartesian projection has representable source, being the comparison image of `V`.
-  let : W.1.left.1.IsRepresentable :=
+  let : W.obj.left.obj.IsRepresentable :=
     (essImage_comparisonFunctor_iff B S hS (IsThickening.space B S hS hG) W).1
       ⟨V, ⟨Iso.refl _⟩⟩
-  have erep : (Cv.obj C).1.left.1 ≅ W.1.left.1 :=
+  have erep : (Cv.obj C).obj.left.obj ≅ W.obj.left.obj :=
     (SpacesEtale.toSpaces B S hS (IsThickening.space B S hS hG) ⋙
       ObjectProperty.ι (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
         IsAlgebraicSpace B S hS F)).mapIso e
   -- So the lift is representable, by Stacks 05ZR at that projection.
-  have hCrep : C.1.left.1.IsRepresentable :=
+  have hCrep : C.obj.left.obj.IsRepresentable :=
     isRepresentable_of_isClosedImmersion_of_bijective B S hS
-      (Cv.obj C).1.left.property C.1.left.property
+      (Cv.obj C).obj.left.property C.obj.left.property
       ((spacesBaseChange B S hS (IsThickening.inclusion B S hS hG)).projection.app C).hom
       (isClosedImmersion_spacesBaseChange_projection_of_isThickening B S hS hG C)
       (bijective_pointsMap_spacesBaseChange_projection_of_isThickening B S hS hG C)
@@ -350,7 +350,7 @@ The registration of Stacks 05ZS is on
 `AlgebraicGeometry.Space.isEquivalence_thickeningChartBaseChange_of_isThickening`, of which this
 is the packaged form. -/
 noncomputable def smallEtaleEquivalenceOfIsThickening (hG : IsThickening B S hS X G) :
-    SmallEtale B S hS X.1 ≌ SmallEtale B S hS (IsThickening.space B S hS hG).1 :=
+    SmallEtale B S hS X.obj ≌ SmallEtale B S hS (IsThickening.space B S hS hG).obj :=
   letI := isEquivalence_thickeningChartBaseChange_of_isThickening B S hS hG
   (thickeningChartBaseChange B S hS hG).asEquivalence
 

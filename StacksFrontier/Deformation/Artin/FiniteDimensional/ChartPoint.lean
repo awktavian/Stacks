@@ -33,7 +33,7 @@ namespace Deformation.Artin
 
 -- `Over.post` and the fibres of a functor are plain `def`s, so goals mentioning an object of the
 -- site read in `Over S` are not type-correct at `implicit` transparency.
-attribute [local implicit_reducible] CategoryTheory.Over.post
+attribute [local implicit_reducible]
   CategoryTheory.Functor.Fiber CategoryTheory.Functor.Fiber.mk
   CategoryTheory.Functor.Fiber.fiberInclusion
 
@@ -56,12 +56,11 @@ theorem finite_residueField_of_isClosed_of_field {k : Type u} [Field k] {X : Sch
   change LocallyOfFiniteType (Spec.map _) at hcomp
   rw [AlgebraicGeometry.HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)] at hcomp
   let : Algebra.FiniteType k (X.residueField x) := by
-    show RingHom.FiniteType (algebraMap k (X.residueField x))
+    change RingHom.FiniteType (algebraMap k (X.residueField x))
     convert hcomp using 1
-    · rfl
-    · simp only [RingHom.algebraMap_toAlgebra]
-      rw [← Scheme.Γevaluation_naturality]
-      simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
+    simp only [RingHom.algebraMap_toAlgebra]
+    rw [← Scheme.Γevaluation_naturality]
+    simp only [Scheme.Γevaluation, Scheme.evaluation, Category.assoc]
   exact finite_of_finite_type_of_isJacobsonRing _ _
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -114,7 +113,7 @@ theorem exists_chart_point_of_lift
   have : IsScalarTower Λ k l := IsScalarTower.of_algebraMap_eq (fun _ => rfl)
   have hspec : Spec.map (CommRingCat.ofHom (algebraMap k l)) = X.fromSpecResidueField t ≫ g :=
     SpecMap_algebraMap_residueField g t
-  have hl : B.Contains (Spec (.of l)) := B.residueField_spec_contains T.2 t
+  have hl : B.Contains (Spec (.of l)) := B.residueField_spec_contains T.property t
   let jT : B.obj hl ⟶ T := B.inclusion.preimage (X.fromSpecResidueField t)
   have hjT : B.inclusion.map jT = X.fromSpecResidueField t := B.inclusion.map_preimage _
   -- the base of `z`
@@ -134,7 +133,7 @@ theorem exists_chart_point_of_lift
     rw [Over.eqToHom_left] at hw
     exact hw.symm
   have hbase : B.inclusion.map L.hom = Spec.map (CommRingCat.ofHom (algebraMap Λ l)) ≫ iΛ := by
-    show B.inclusion.map (jT ≫ m ≫ U.hom) = _
+    change B.inclusion.map (jT ≫ m ≫ U.hom) = _
     rw [Functor.map_comp, Functor.map_comp, hjT, hUhom]
     have hΛl : CommRingCat.ofHom (algebraMap Λ l) =
         CommRingCat.ofHom (algebraMap Λ k) ≫ CommRingCat.ofHom (algebraMap k l) := rfl
@@ -172,16 +171,16 @@ theorem exists_finite_extension_chart_point
     (V : BigFppfOver B S hS) (f : Stack.schemeFibredCategory B S hS V ⟶ 𝒳)
     (hf : Stack.IsRepresentableByAlgebraicSpaces B S hS f.hom)
     (hprop : ∀ (W : BigFppfOver B S hS)
-      (yv : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒳.val.obj)
+      (yv : BigFppfOver B W.left.obj W.left.property ⥤ 𝒳.val.obj)
       (_hyv : yv ⋙ 𝒳.val.p = Over.map W.hom)
-      (F : (BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B W.left.1 W.left.2 F),
+      (F : (BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B W.left.obj W.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map W.hom) (Stack.schemeFibredCategory B S hS V).val.p
           𝒳.val.p yv (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       (let h := (algebraicSpaceMap B S hS W
-        ((spacesOverSmallerBaseFunctor B W.left.1 S W.left.2 hS W.hom).obj ⟨F, hF⟩)).hom
+        ((spacesOverSmallerBaseFunctor B W.left.obj S W.left.property hS W.hom).obj ⟨F, hF⟩)).hom
        Space.IsSurjective B S hS h ∧ Space.IsSmooth B S hS h))
     {Λ k : Type u} [CommRing Λ] [Field k] [Algebra Λ k] (iΛ : Spec (.of Λ) ⟶ S)
     (x₀ : 𝒳.val.obj)

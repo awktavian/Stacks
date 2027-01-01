@@ -173,7 +173,7 @@ theorem isFiniteLocallyFreeOfRankLT_pullback_of_finiteLocallyFreeRank_lt {T Y : 
   let U : Y.Opens := g ⁻¹ᵁ rankStratum M r
   refine ⟨U, (mem_rankStratum M).2 rfl, r, hg y, ?_⟩
   have h := isFiniteLocallyFreeOfRank_pullback_of_finiteLocallyFreeRank_eq M (U.ι ≫ g)
-    (r := r) fun y' => (mem_rankStratum M).1 (y'.2 : g.base y'.1 ∈ rankStratum M r)
+    (r := r) fun y' => (mem_rankStratum M).1 (y'.property : g.base y'.val ∈ rankStratum M r)
   exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
     (((Scheme.Modules.pullbackComp U.ι g).app M).symm ≪≫
       ((Stacks.AlgebraicGeometry.PerfectCohomology.restrictModulesIsoRestrict Y U).app _ ≪≫
@@ -223,7 +223,7 @@ theorem finiteLocallyFreeRank_eq_zero_of_isZero_pullback {T : Scheme.{u}} (M : T
   let W : T.Opens := V ⊓ rankStratum M r
   have hWV : W ≤ V := inf_le_left
   have h1 := isFiniteLocallyFreeOfRank_pullback_of_finiteLocallyFreeRank_eq M W.ι (r := r)
-    fun w => (mem_rankStratum M).1 w.2.2
+    fun w => (mem_rankStratum M).1 w.property.2
   have h0 := isZero_pullback_of_le M hWV hV
   rw [← isFiniteLocallyFreeOfRank_iff] at h1
   let w : W.toScheme := ⟨v, hv, rfl⟩
@@ -451,7 +451,7 @@ variable (hH : ∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
 /-- The restriction `Li^*Q` of the object of the graph construction is perfect. -/
 theorem isPerfect_graphObjectRestrict :
     RingedSpace.IsPerfect (X := T.toRingedSpace) (graphObjectRestrict f E hE t) :=
-  RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ _
+  RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _
     (graphTriple f E hE).isPerfect_etaDerivedPullbackObject_goodBlowup
 
 /-- The ranks of the cohomology sheaves `H^n(Li^*Q)` are locally bounded: near every point all
@@ -547,7 +547,7 @@ theorem isZero_derivedPullback_graphZeroLocus :
       (graphObject f E hE)) := by
   exact (isZero_derivedPullback_of_finiteLocallyFreeRank_eq_zero
     (graphZeroLocus f E hE t hH).ι (graphObjectRestrict f E hE t) hH
-      fun n y => (mem_graphZeroLocus f E hE t hH).1 y.2 n).of_iso
+      fun n y => (mem_graphZeroLocus f E hE t hH).1 y.property n).of_iso
     (nonempty_iso_derivedPullback_graphObjectRestrict f E hE t _).some
 
 /-- `Q` restricts to a finite locally free module of rank `< p` in degree `0` on the locus `T'`
@@ -561,8 +561,8 @@ theorem exists_isFiniteLocallyFreeOfRankLT_derivedPullback_graphSmallRankLocus (
           (graphObject f E hE) ≅ (DerivedCategory.singleFunctor _ 0).obj M) := by
   obtain ⟨M, hM, ⟨e⟩⟩ := exists_isFiniteLocallyFreeOfRankLT_derivedPullback
     (graphSmallRankLocus f E hE t hH p).ι (graphObjectRestrict f E hE t) hH (p := p)
-    (fun n y hn => ((mem_graphSmallRankLocus f E hE t hH).1 y.2).1 n hn)
-    fun y => ((mem_graphSmallRankLocus f E hE t hH).1 y.2).2
+    (fun n y hn => ((mem_graphSmallRankLocus f E hE t hH).1 y.property).1 n hn)
+    fun y => ((mem_graphSmallRankLocus f E hE t hH).1 y.property).2
   refine ⟨M, hM, ⟨?_⟩⟩
   exact (nonempty_iso_derivedPullback_graphObjectRestrict f E hE t _).some ≪≫ e
 
@@ -843,7 +843,7 @@ theorem exists_isFiniteLocallyFreeOfRank_pullback_homology_of_iso_single {p : �
   let V : X.Opens := U.ι ''ᵁ U'
   have hVU : V ≤ U := by
     rintro _ ⟨y, -, rfl⟩
-    exact y.2
+    exact y.property
   refine ⟨V, ⟨⟨x, hx⟩, hxU₀, rfl⟩, hVU, ⟨r, hr, ?_⟩, fun n hn => ?_⟩
   · exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
       ((Scheme.Modules.pullbackComp (U.ι.isoImage U').inv (U'.ι ≫ U.ι)).app _ ≪≫

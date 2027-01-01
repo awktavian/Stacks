@@ -124,7 +124,7 @@ omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrp
 object, because an arrow of that sieve has such an object as its source and so factors through a
 member of the family by the identity; and that sieve is a covering sieve by local finiteness. -/
 theorem coversTop_finiteSupport (D : ProductDecomposition X) :
-    X.J.CoversTop (fun V : D.finiteSupportObject => V.1) := by
+    X.J.CoversTop (fun V : D.finiteSupportObject => V.val) := by
   intro U
   refine X.J.superset_covering ?_ (D.finiteSupportSieve_mem U)
   exact fun W g hg => ⟨⟨W, hg⟩, ⟨𝟙 W⟩⟩
@@ -147,15 +147,16 @@ theorem isIso_sigmaPiComparison_toOMod_unit (D : ProductDecomposition X)
   have := Stacks.SheafOfModules.RingSheafProductFactor.hasProduct_factorModule D.presentation
   refine Stacks.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_isIso_over
     D.coversTop_finiteSupport _ fun V => ?_
-  have hz : ∀ n : ℤ, ¬ (¬ Subsingleton ((D.factor n).obj.obj (op V.1))) →
-      IsZero ((SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) V.1).obj
+  have hz : ∀ n : ℤ, ¬ (¬ Subsingleton ((D.factor n).obj.obj (op V.val))) →
+      IsZero ((SheafOfModules.overFunctor.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
+          V.val).obj
         ((D.toOMod n).obj
           (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (D.factor n))))) :=
     fun n hn => D.isZero_over_toOMod n _ (not_not.mp hn)
-  let : Finite {n : ℤ // ¬ Subsingleton ((D.factor n).obj.obj (op V.1))} := V.2.to_subtype
+  let : Finite {n : ℤ // ¬ Subsingleton ((D.factor n).obj.obj (op V.val))} := V.property.to_subtype
   exact isIso_map_sigmaPiComparison _ _
     (isIso_sigmaPiComparison_of_isZero _
-      (fun n : ℤ => ¬ Subsingleton ((D.factor n).obj.obj (op V.1))) hz)
+      (fun n : ℤ => ¬ Subsingleton ((D.factor n).obj.obj (op V.val))) hz)
 
 /-- The identification `∐_n O_n ≅ ∏_n O_n` of `isIso_sigmaPiComparison_toOMod_unit`. -/
 def sigmaIsoPiToOModUnit (D : ProductDecomposition X)

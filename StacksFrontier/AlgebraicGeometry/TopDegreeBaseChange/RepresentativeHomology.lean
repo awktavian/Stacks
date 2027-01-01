@@ -165,7 +165,7 @@ theorem comparisonOfRepresentative_naturality :
   have hA := congrArg (homologyFunctor D a).map h5
   rw [Functor.map_comp] at hA
   simp only [comparisonOfRepresentative, ← hA, assoc]
-  exact congrArg _ ((assoc _ _ _).trans ((congrArg _ h1.symm).trans ((reassoc_of% h2.symm) _)))
+  rw [← h1, reassoc_of% h2]
 
 include he hcmp in
 /-- **A cycle-free identity at one representative gives it at every representative.** Suppose

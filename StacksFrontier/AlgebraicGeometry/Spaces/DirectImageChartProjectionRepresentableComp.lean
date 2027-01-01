@@ -94,7 +94,7 @@ isomorphism of base change on the spaces-étale site. -/
 def smallBaseChangeCompIndexHom (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (W : SmallEtale B S hS Z.1) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (W : SmallEtale B S hS Z.obj) :
     chartBaseChangeArrow B S hS (f ≫ g) hfg W ⟶
       StructuredArrow.mk ((chartBaseChangeComp B S hS f g W
           (chartBaseChangeArrow B S hS g hg W)).op ≫
@@ -117,9 +117,9 @@ theorem smallBaseChangeComp_smallEtaleRingedToposHom_representable (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom)
     (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable (f ≫ g).hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (W : SmallEtale B S hS Z.1)
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (W : SmallEtale B S hS Z.obj)
     (α : (smallEtaleDirectImage B S hS g ⋙
-      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z.1) (op W)).obj
+      Sheaf.sectionsFunctor (SmallEtale.topology B S hS Z.obj) (op W)).obj
       ((smallEtaleDirectImage B S hS f).obj F)) :
     F.obj.map ((smallBaseChangeComp B S hS f g hf hg hfg).hom.app W).op
         (((smallEtaleRingedToposHom_representable B S hS (f ≫ g) hfg).hom.app F).hom.app
@@ -168,8 +168,8 @@ theorem smallBaseChangeComp_smallEtaleRingedToposHom_compRingIso (f : X ⟶ Y) (
     (hf : yoneda.relativelyRepresentable f.hom)
     (hg : yoneda.relativelyRepresentable g.hom)
     (hfg : yoneda.relativelyRepresentable (f ≫ g).hom)
-    (R : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u})
-    (W : SmallEtale B S hS Z.1) :
+    (R : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u})
+    (W : SmallEtale B S hS Z.obj) :
     (pushforwardCommRingCompIso (smallEtaleRingedToposHom B S hS f).toToposHom
             (smallEtaleRingedToposHom B S hS g).toToposHom R).hom.hom.app (op W) ≫
         ((smallEtaleRingedToposHom_compRingIso B S hS f g).hom.app R).hom.app (op W) ≫
@@ -195,7 +195,7 @@ theorem smallBaseChangeComp_smallEtaleRingedToposHom_compRingIso (f : X ⟶ Y) (
       (smallToposMorphismTypeU_comp B S hS f g).hom.app
         ((smallEtaleRingedTopos B S hS X).forgetRing.obj R) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS Z.1) R (smallToposMorphismTypeU_comp B S hS f g)
+      (SmallEtale.topology B S hS Z.obj) R (smallToposMorphismTypeU_comp B S hS f g)
   have e0 : (pushforwardCommRingCompIso (smallEtaleRingedToposHom B S hS f).toToposHom
         (smallEtaleRingedToposHom B S hS g).toToposHom R).hom.hom.app (op W) a = a :=
     Sheaf.hom_congr_app_apply hcompIso (op W) a

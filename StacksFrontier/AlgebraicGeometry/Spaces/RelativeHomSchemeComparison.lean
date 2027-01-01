@@ -145,6 +145,16 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 variable {V Zs Xs : BigFppfOver B S hS}
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_RelativeHomSchemeComparison :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_RelativeHomSchemeComparison
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### The fibre product in the site and the product in the slice over the base scheme -/
 
 /-- The fibre product `T ×_V Z` taken in the big fppf site of `S` has underlying scheme a fibre
@@ -277,7 +287,7 @@ theorem homOfFibreSection_comp (z : Zs ⟶ V) (x : Xs ⟶ V) {T : BigFppfOver B 
       Over.mk ((BigFppfOver.toScheme B S hS).map x)) :
     homOfFibreSection z x a m ≫ x = pullback.snd a z ≫ z := by
   refine BigFppfOver.map_toScheme_injective B S hS ?_
-  show (BigFppfOver.toScheme B S hS).map (homOfFibreSection z x a m ≫ x) =
+  change (BigFppfOver.toScheme B S hS).map (homOfFibreSection z x a m ≫ x) =
     (BigFppfOver.toScheme B S hS).map (pullback.snd a z ≫ z)
   rw [Functor.map_comp, toScheme_map_homOfFibreSection, Category.assoc]
   exact (congrArg (fun k => (prodLeftIso z a).hom ≫ k)
@@ -294,13 +304,13 @@ noncomputable def relativeMorphismFibreEquiv (z : Zs ⟶ V) (x : Xs ⟶ V)
       (Over.mk ((BigFppfOver.toScheme B S hS).map z) ⨯
           Over.mk ((BigFppfOver.toScheme B S hS).map a) ⟶
         Over.mk ((BigFppfOver.toScheme B S hS).map x)) where
-  toFun b := fibreSectionOfHom z x a b.1 b.2
+  toFun b := fibreSectionOfHom z x a b.val b.property
   invFun m := ⟨homOfFibreSection z x a m, homOfFibreSection_comp z x a m⟩
   left_inv b := by
     refine Subtype.ext (BigFppfOver.map_toScheme_injective B S hS ?_)
     change (BigFppfOver.toScheme B S hS).map
-        (homOfFibreSection z x a (fibreSectionOfHom z x a b.1 b.2)) =
-      (BigFppfOver.toScheme B S hS).map b.1
+        (homOfFibreSection z x a (fibreSectionOfHom z x a b.val b.property)) =
+      (BigFppfOver.toScheme B S hS).map b.val
     rw [toScheme_map_homOfFibreSection, fibreSectionOfHom_left, Iso.hom_inv_id_assoc]
   right_inv m := by
     refine Over.OverMorphism.ext ?_
@@ -321,9 +331,9 @@ noncomputable def relativeMorphismOfSigma (z : Zs ⟶ V) (x : Xs ⟶ V)
       (yoneda.map z) (yoneda.map x) (yoneda.obj T) where
   base := yoneda.map q.1
   morphism :=
-    (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) q.1 z).inv ≫ yoneda.map q.2.1
+    (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) q.1 z).inv ≫ yoneda.map q.2.val
   commutes := by
-    rw [Category.assoc, ← Functor.map_comp, q.2.2, Functor.map_comp,
+    rw [Category.assoc, ← Functor.map_comp, q.2.property, Functor.map_comp,
       ← PreservesPullback.iso_inv_snd (yoneda (C := BigFppfOver B S hS)) q.1 z, Category.assoc]
 
 /-- The first component of `AlgebraicGeometry.Space.relativeMorphismOfSigma` is `yoneda.map a`. -/
@@ -339,7 +349,7 @@ the comparison of fibre products under the Yoneda embedding followed by `yoneda.
     (q : Σ a : T ⟶ V, { b : pullback a z ⟶ Xs // b ≫ x = pullback.snd a z ≫ z }) :
     (relativeMorphismOfSigma z x q).morphism =
       (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) q.1 z).inv ≫
-        yoneda.map q.2.1 := rfl
+        yoneda.map q.2.val := rfl
 
 /-- **A pair of Stacks 05Y1 at a representable test object is determined by the morphism `a` of
 the site and the morphism `b` of the site it is built from.** The first component determines `a`
@@ -354,7 +364,7 @@ theorem relativeMorphismOfSigma_inj (z : Zs ⟶ V) (x : Xs ⟶ V) {T : BigFppfOv
   have hm : (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) a z).inv ≫ yoneda.map b =
       (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) a z).inv ≫ yoneda.map b' :=
     eq_of_heq (RelativeMorphism.mk.inj h).2
-  have hbb : b = b' := yoneda.map_injective ((cancel_epi _).mp hm)
+  have hbb : b = b' := yoneda.map_injective ((Iso.cancel_iso_inv_left _ _ _).mp hm)
   subst hbb
   rfl
 
@@ -383,7 +393,7 @@ theorem relativeMorphismOfSigma_surj (z : Zs ⟶ V) (x : Xs ⟶ V) {T : BigFppfO
     simp
   refine ⟨⟨a, b, hb⟩, RelativeMorphism.ext_of_base_eq ha ?_⟩
   rw [relativeMorphismOfSigma_morphism]
-  show (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) a z).inv ≫ yoneda.map b = _
+  change (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) a z).inv ≫ yoneda.map b = _
   rw [hbm, Iso.inv_hom_id_assoc]
   rfl
 
@@ -461,7 +471,7 @@ theorem restrict_relativeMorphismOfSigma (z : Zs ⟶ V) (x : Xs ⟶ V)
   have hbase : yoneda.map t ≫ yoneda.map a = yoneda.map (t ≫ a) := (yoneda.map_comp t a).symm
   refine RelativeMorphism.ext_of_base_eq hbase ?_
   rw [RelativeMorphism.restrict_morphism_mapFst]
-  show pullback.mapFst (yoneda.map t) (yoneda.map a) (yoneda.map z) ≫
+  change pullback.mapFst (yoneda.map t) (yoneda.map a) (yoneda.map z) ≫
       (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) a z).inv ≫ yoneda.map b =
     (pullback.congrHom hbase (rfl : yoneda.map z = yoneda.map z)).hom ≫
       (PreservesPullback.iso (yoneda (C := BigFppfOver B S hS)) (t ≫ a) z).inv ≫
@@ -558,7 +568,7 @@ theorem sigma_overHom_ext {T : BigFppfOver B S hS}
   have hwk' : k'.left ≫ W.hom = (BigFppfOver.toScheme B S hS).map a' := Over.w k'
   have ha : a = a' := by
     refine BigFppfOver.map_toScheme_injective B S hS ?_
-    show (BigFppfOver.toScheme B S hS).map a = (BigFppfOver.toScheme B S hS).map a'
+    change (BigFppfOver.toScheme B S hS).map a = (BigFppfOver.toScheme B S hS).map a'
     rw [← hwk, ← hwk', h']
   subst ha
   exact congrArg (Sigma.mk a) (Over.OverMorphism.ext h')
@@ -614,12 +624,12 @@ variable
 identity of the representing object corresponds to under the comparison at a fixed first
 component. -/
 noncomputable def universalFibreHom : pullback (siteHomOfOver W hW) z ⟶ Xs :=
-  ((relativeMorphismFibreEquiv z x (siteHomOfOver W hW)).symm (e.homEquiv (𝟙 W))).1
+  ((relativeMorphismFibreEquiv z x (siteHomOfOver W hW)).symm (e.homEquiv (𝟙 W))).val
 
 /-- The universal morphism of the site lies over `V`. -/
 theorem universalFibreHom_comp :
     universalFibreHom z x W hW e ≫ x = pullback.snd (siteHomOfOver W hW) z ≫ z :=
-  ((relativeMorphismFibreEquiv z x (siteHomOfOver W hW)).symm (e.homEquiv (𝟙 W))).2
+  ((relativeMorphismFibreEquiv z x (siteHomOfOver W hW)).symm (e.homEquiv (𝟙 W))).property
 
 /-- The universal morphism of the site corresponds to the identity of the representing
 object. -/

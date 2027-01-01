@@ -327,18 +327,18 @@ element of the free abelian group on `Hilb(S ×_{S_i} Y / S ×_{S_i} T, r)` is t
 inverse image through the cartesian square of a later stage `a`, of an element of the free
 abelian group on `Hilb(S_a ×_{S_i} Y / S_a ×_{S_i} T, r)`. -/
 theorem exists_map_ofIsPullback_eq
-    (C : FreeAbelianGroup (HilbertCycleDatum
+    (C : FreeAddCommGroup (HilbertCycleDatum
       (AlgebraicGeometry.baseChangeMap (c.π.app i) _ _ (overHom q gT ρ hρ)) r)) :
-    ∃ (a : Over i) (C' : FreeAbelianGroup (HilbertCycleDatum
+    ∃ (a : Over i) (C' : FreeAddCommGroup (HilbertCycleDatum
         (AlgebraicGeometry.baseChangeMap (D.map a.hom) _ _ (overHom q gT ρ hρ)) r)),
-      FreeAbelianGroup.map
+      FreeAddCommGroup.map
         (fun Z ↦ Z.ofIsPullback (baseChangeCone_π_isPullback D i (overHom q gT ρ hρ) c a)) C' =
         C := by
-  induction C using FreeAbelianGroup.induction_on with
+  induction C using FreeAddCommGroup.induction_on with
   | zero => exact ⟨Over.mk (𝟙 i), 0, map_zero _⟩
   | of Z =>
     obtain ⟨a, Z', hZ'⟩ := exists_hilbertCycleDatum_ofIsPullback_eq D c hc q gT ρ hρ r Z
-    exact ⟨a, FreeAbelianGroup.of Z', (FreeAbelianGroup.map_of_apply _).trans (congrArg _ hZ')⟩
+    exact ⟨a, FreeAddCommGroup.of Z', (FreeAddCommGroup.map_of_apply _).trans (congrArg _ hZ')⟩
   | neg Z h =>
     obtain ⟨a, C', hC'⟩ := h
     exact ⟨a, -C', (map_neg _ _).trans (congrArg _ hC')⟩
@@ -348,14 +348,14 @@ theorem exists_map_ofIsPullback_eq
     let b := IsCofiltered.min a₁ a₂
     let m₁ := IsCofiltered.minToLeft a₁ a₂
     let m₂ := IsCofiltered.minToRight a₁ a₂
-    refine ⟨b, FreeAbelianGroup.map
+    refine ⟨b, FreeAddCommGroup.map
         (fun Z ↦ Z.ofIsPullback (baseChangeDiagramMap_isPullback D i (overHom q gT ρ hρ) m₁)) C₁' +
-      FreeAbelianGroup.map
+      FreeAddCommGroup.map
         (fun Z ↦ Z.ofIsPullback (baseChangeDiagramMap_isPullback D i (overHom q gT ρ hρ) m₂)) C₂',
       ?_⟩
     refine (map_add _ _ _).trans ?_
-    refine congrArg₂ (· + ·) ((FreeAbelianGroup.map_comp_apply _).symm.trans ?_)
-      ((FreeAbelianGroup.map_comp_apply _).symm.trans ?_)
+    refine congrArg₂ (· + ·) ((FreeAddCommGroup.map_comp_apply _).symm.trans ?_)
+      ((FreeAddCommGroup.map_comp_apply _).symm.trans ?_)
     · refine Eq.trans ?_ hC₁'
       congr 2
       funext Z

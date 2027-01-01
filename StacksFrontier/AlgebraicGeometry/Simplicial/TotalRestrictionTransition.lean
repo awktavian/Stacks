@@ -30,6 +30,11 @@ fix sections.
 * [Stacks Project, Tag 0D9W](https://stacks.math.columbia.edu/tag/0D9W)
 -/
 
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isCocontinuous
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -112,7 +117,7 @@ theorem totalRestriction_transition_fixesSections {m n : SimplexCategory} (φ : 
         (Stacks.SheafOfModules.Tensor.ringSheaf X.O) N).obj).map
       ((Grothendieck.ιNatTrans (F := (simplicialSite X.J K).underlying) φ.op).app (unop V)).op =
         𝟙 _ := by
-    show (Sheaf.moduleSheaf.{u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) N).obj.map
+    change (Sheaf.moduleSheaf.{u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O) N).obj.map
       ((totalForget K).map
         ((Grothendieck.ιNatTrans (F := (simplicialSite X.J K).underlying) φ.op).app
           (unop V))).op = 𝟙 _

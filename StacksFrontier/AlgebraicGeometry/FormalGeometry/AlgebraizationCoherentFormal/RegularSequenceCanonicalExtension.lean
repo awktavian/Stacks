@@ -345,7 +345,7 @@ theorem exists_isIso_idealPowerDesc_of_regularSequence {d : ℕ} (f : Fin d → 
   let σ : Fin T.card ≃ T := T.equivFin.symm
   let a : Fin T.card → S.A := fun i => ∏ j, f j ^ (σ i : Fin d → ℕ) j
   have ha : ∀ i, a i ∈ Ideal.span (Set.range f) ^ (n + 1) := fun i =>
-    Stacks.QuasiregularSequence.prod_pow_mem_span_pow f (n + 1) _ (σ i).2
+    Stacks.QuasiregularSequence.prod_pow_mem_span_pow f (n + 1) _ (σ i).property
   have hb : ∀ i, RestrictMemIdealPow (idealOnOpen S) (n + 1) (scalarMap S (a i)) := fun i =>
     restrictMemIdealPow_scalarMap_of_mem_span_pow S f hf (ha i)
   refine ⟨T.card, a, ha, hb, ?_⟩
@@ -362,7 +362,7 @@ theorem exists_isIso_idealPowerDesc_of_regularSequence {d : ℕ} (f : Fin d → 
     let mz : (Fin d → ℕ) → completedStalk (idealOnOpen S) F y :=
       fun m => if h : m ∈ T then z (σ.symm ⟨m, h⟩) else 0
     have hmz : ∀ i, mz (σ i) = z i := fun i => by
-      simp only [mz, dite_eq_left (σ i).2, Subtype.coe_eta, Equiv.symm_apply_apply]
+      simp only [mz, dite_eq_left (σ i).property, Subtype.coe_eta, Equiv.symm_apply_apply]
     have hsum : ∑ m ∈ T, (∏ j, germOfBase S y (f j) ^ m j) • mz m ∈
         Ideal.span (Set.range fun j => germOfBase S y (f j)) ^ (n + 1 + 1) •
           (⊤ : Submodule (S.U.toScheme.presheaf.stalk y)
@@ -370,7 +370,7 @@ theorem exists_isIso_idealPowerDesc_of_regularSequence {d : ℕ} (f : Fin d → 
       rw [← hreindex (fun m => (∏ j, germOfBase S y (f j) ^ m j) • mz m), ← hJ]
       simpa only [hmz, a, germOfBase_prod_pow] using hz
     have h := Stacks.QuasiregularSequence.coeff_mem_of_isRegular_ofFn _ hregy (n + 1) mz hsum
-      (σ i) (σ i).2
+      (σ i) (σ i).property
     rwa [hmz, ← hJ] at h
   · intro hy u hu
     obtain ⟨hJ, -⟩ := hreg y hy
@@ -403,7 +403,9 @@ The proof is the source's: the decomposition
 of `F_1` indexed by the monomials in the `fᵢ`, fed to
 `Stacks.Algebraization.canonicallyExtends_of_idealPowerDesc`, which verifies conditions (a), (b),
 (c) of Stacks 0EHH. -/
-@[stacks 0EJS "the system extends canonically to X"]
+@[stacks 0EJS "first sentence: if f₁, …, f_d ∈ I generate I𝒪_{X,y} and form an F_y^∧-regular \
+sequence for every y ∈ U ∩ Y, and H⁰(U, F_1), H¹(U, F_1) are finite A-modules, then (F_n) \
+extends canonically to X"]
 theorem canonicallyExtends_of_regularSequence (hreg : HasRegularSequenceOnCompletedStalks S F)
     (h2 : HasFiniteLowDegreeCohomology S F) : CanonicallyExtends S F := by
   obtain ⟨d, f, hf, hreg⟩ := hreg
@@ -413,8 +415,8 @@ theorem canonicallyExtends_of_regularSequence (hreg : HasRegularSequenceOnComple
 /-- **Stacks Project, Tag 0EJS, the second sentence.** Under the hypotheses of Stacks 0EJS, if
 `A` is moreover `I`-adically complete, then `(F_n)` is the completion of a coherent
 `𝒪_U`-module. -/
-@[stacks 0EJS "in particular, if A is complete, the system is the completion of a coherent \
-𝒪_U-module"]
+@[stacks 0EJS "second sentence: under assumptions (1) and (2), if A is moreover I-adically \
+complete, then (F_n) is the completion of a coherent 𝒪_U-module"]
 theorem essImage_completionFunctor_of_regularSequence [IsAdicComplete S.I S.A]
     (hreg : HasRegularSequenceOnCompletedStalks S F) (h2 : HasFiniteLowDegreeCohomology S F) :
     (completionFunctor S.U.toScheme (idealOnOpen S)).essImage F := by

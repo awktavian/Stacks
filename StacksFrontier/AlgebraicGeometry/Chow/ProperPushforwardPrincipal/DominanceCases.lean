@@ -46,25 +46,28 @@ theorem properPushforward_principalDivisorCycle_eq_zero_of_projectiveLine
       principalDivisorDegree (relativeProjectiveLine C.S ↘ C.S) h = 0)
     (f : (rationalFunctions X)ˣ) :
     properPushforward C c (𝟙 C.S) c (by simp) 0
-      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).1 ↑f)) = 0 := by
+      (principalDivisorCycle C c hdim ((rationalFunctionsEquivFunctionField X).val ↑f)) = 0 := by
   have _ : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian c
   have hPint : IsIntegral (relativeProjectiveLine C.S) :=
     isIntegral_relativeProjectiveLine C.S
   have hPdim : schemeDeltaDimension C (relativeProjectiveLine C.S ↘ C.S) = (1 : EInt) :=
     schemeDeltaDimension_relativeProjectiveLine_eq_one k C hS hδ
   obtain ⟨U, g, hg⟩ := exists_dense_unit_section f
-  by_cases hdom : IsDominant (graphLineProjection c U.1 ↑g)
-  · exact properPushforward_principalDivisorCycle_eq_zero_of_graph k C hS hδ c hdim U.1 g U.2 f hg
+  by_cases hdom : IsDominant (graphLineProjection c U.val ↑g)
+  · exact properPushforward_principalDivisorCycle_eq_zero_of_graph k C hS hδ c hdim U.val g
+      U.property f hg
       hPint hPdim hP hdom
-  · have hd : GraphPreimageDense c U.1 ↑g := dense_graphPreimage c U.1 ↑g
-    have hYint : IsIntegral (graphClosure c U.1 ↑g) := isIntegral_graphClosure c U.1 ↑g U.2
-    have hYft : LocallyOfFiniteType (graphBaseMorphism c U.1 ↑g) :=
-      locallyOfFiniteType_graphBaseMorphism c U.1 ↑g
-    have hYdim : schemeDeltaDimension C (graphBaseMorphism c U.1 ↑g) = (1 : EInt) :=
-      schemeDeltaDimension_graphClosure C c U.1 g 1 hdim U.2 hYft
+  · have hd : GraphPreimageDense c U.val ↑g := dense_graphPreimage c U.val ↑g
+    have hYint : IsIntegral (graphClosure c U.val ↑g) :=
+        isIntegral_graphClosure c U.val ↑g U.property
+    have hYft : LocallyOfFiniteType (graphBaseMorphism c U.val ↑g) :=
+      locallyOfFiniteType_graphBaseMorphism c U.val ↑g
+    have hYdim : schemeDeltaDimension C (graphBaseMorphism c U.val ↑g) = (1 : EInt) :=
+      schemeDeltaDimension_graphClosure C c U.val g 1 hdim U.property hYft
     have _ : IsIntegral (relativeProjectiveLine C.S) := hPint
-    rw [principalDivisorCycle_eq_zero_of_not_isDominant C hδ c hPdim U.1 g 1 hdim f U.2 hg hd
-      hYint hYft (graphProjection_isProper c U.1 ↑g) hYdim hdom]
+    rw [principalDivisorCycle_eq_zero_of_not_isDominant C hδ c hPdim U.val g 1 hdim f
+        U.property hg hd
+      hYint hYft (graphProjection_isProper c U.val ↑g) hYdim hdom]
     exact properPushforward_zero C c (𝟙 C.S) c (by simp) 0
 
 end Stacks.Chow

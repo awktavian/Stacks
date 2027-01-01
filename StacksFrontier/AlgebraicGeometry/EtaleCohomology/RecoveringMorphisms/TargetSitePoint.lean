@@ -52,7 +52,7 @@ the site to be `CategoryTheory.EssentiallySmall` at the universe of the sheaves,
 The locality of `𝒪'_Ψ ⟶ 𝒪_Φ` factors as locality of the isomorphism `𝒪'_Ψ ≅ (f⁻¹𝒪')_Φ`, which
 is automatic, composed with locality of the stalk at `Φ` of the inverse-image form of the
 structure map, which is Stacks 04H9 in the direction (1) ⇒ (3) followed by
-`AlgebraicGeometry.RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj`.  The stalk of the
+`AlgebraicGeometry.RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj`.  The stalk of the
 structure map appears in two spellings — `Stacks.Sheaves.StalkPullback.fSharpStalk`, which is
 the stalk of the map of presheaves of commutative rings, and
 `(Φ.sheafFiber (A := CommRingCat)).map f.fSharpInverseImage`, which is the stalk functor applied
@@ -76,7 +76,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe w v u v' u'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -151,10 +151,10 @@ reflects units by Stacks 04H9. -/
 theorem isLocalHom_targetStalkRingMap (f : RingedToposHom X Y) (hf : f.IsLocallyRinged)
     (Φ : X.J.Point.{w}) : IsLocalHom (f.targetStalkRingMap Φ) := by
   have h : IsLocalHom ((Φ.sheafFiber (A := CommRingCat.{w})).map f.fSharpInverseImage).hom :=
-    RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj Φ f.fSharpInverseImage
+    RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj Φ f.fSharpInverseImage
       (f.reflectsUnitsObj_of_isLocallyRinged hf _)
   refine ⟨fun a ha => ?_⟩
-  have h₂ : IsUnit (f.targetStalkRingEquiv Φ a) := h.1 _ ha
+  have h₂ : IsUnit (f.targetStalkRingEquiv Φ a) := h.map_nonunit _ ha
   have h₃ := h₂.map (f.targetStalkRingEquiv Φ).symm
   rwa [RingEquiv.symm_apply_apply] at h₃
 
@@ -177,11 +177,16 @@ instance hasSheafify_smallEtale_addCommGrpCat (S : Scheme.{u}) (hS : B.Contains 
   hasSheafifyEssentiallySmallSite _ _
 
 /-- On the small étale site the local isomorphisms of sheaves of abelian groups are the locally
-bijective maps: again because the site is essentially small. -/
-instance wEqualsLocallyBijective_smallEtale_addCommGrpCat (S : Scheme.{u})
+bijective maps: again because the site is essentially small.
+
+Not an instance (Mathlib's plus construction is the one sheafification route): the files that
+need it install it with `attribute [local instance]`, as this file does below. -/
+theorem wEqualsLocallyBijective_smallEtale_addCommGrpCat (S : Scheme.{u})
     (hS : B.Contains S) :
     (SmallEtale.topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall _
+
+attribute [local instance] wEqualsLocallyBijective_smallEtale_addCommGrpCat
 
 /-- **The stalk of the structure sheaf of a small étale site is strictly henselian**, in the
 spelling `Stacks.ringFiber` which the stalk maps of `Stacks.Sheaves.StalkPullback` use.
@@ -190,25 +195,15 @@ spelling `Stacks.ringFiber` which the stalk maps of `Stacks.Sheaves.StalkPullbac
 `Stacks.ringFiber` that of the underlying *presheaf*; the two are the same ring, but only after
 unfolding `CategoryTheory.GrothendieckTopology.Point.sheafFiber`, which is not reducible, so
 instance search does not find the one at the other's spelling. -/
-instance strictlyHenselianLocalRing_ringFiber_smallEtale (S : Scheme.{u}) (hS : B.Contains S)
+theorem strictlyHenselianLocalRing_ringFiber_smallEtale (S : Scheme.{u}) (hS : B.Contains S)
     (p : (SmallEtale.topology B S hS).Point.{u}) :
     StrictlyHenselianLocalRing
       ↥(Stacks.ringFiber p (RingedSite.toRingedTopos (smallEtaleRingedSite B S hS)).O.obj) :=
   strictlyHenselianLocalRing_smallEtaleStalkRing B S hS p
 
-variable {X Y : B.Scheme}
+attribute [local instance] AlgebraicGeometry.strictlyHenselianLocalRing_ringFiber_smallEtale
 
-/-- **The stalk of the structure sheaf at the reconstructed point of the target small étale site
-is strictly henselian.** Every point of the small étale site of a scheme has strictly henselian
-structure-sheaf stalk, by Stacks 04HU and Stacks 03PS, and the reconstructed point is one. -/
-instance strictlyHenselianLocalRing_targetStalkRing
-    (g : RingedToposHom
-      (RingedSite.toRingedTopos (smallEtaleRingedSite B X.obj X.property))
-      (RingedSite.toRingedTopos (smallEtaleRingedSite B Y.obj Y.property)))
-    (p : (SmallEtale.topology B X.obj X.property).Point.{u}) :
-    StrictlyHenselianLocalRing
-      ↥(smallEtaleStalkRing B Y.obj Y.property (g.targetSitePoint p)) :=
-  inferInstance
+variable {X Y : B.Scheme}
 
 /-- **Stacks 04GX at the stalks of a locally ringed morphism of small étale ringed topoi.** Let
 `(g, g♯) : (Sh(X_étale), 𝒪_X) ⟶ (Sh(Y_étale), 𝒪_Y)` be a morphism of *locally* ringed topoi, let
@@ -234,9 +229,9 @@ theorem bijective_homOverMap_targetStalkRingMap
     Function.Bijective
       (fun t : MvPolynomial.HomOver P
           (RingHom.id ↥(smallEtaleStalkRing B Y.obj Y.property (g.targetSitePoint p))) =>
-        (⟨(g.targetStalkRingMap p).comp t.1,
+        (⟨(g.targetStalkRingMap p).comp t.val,
             (RingHom.comp_assoc _ _ _).trans
-              ((congrArg (g.targetStalkRingMap p).comp t.2).trans (RingHom.comp_id _))⟩ :
+              ((congrArg (g.targetStalkRingMap p).comp t.property).trans (RingHom.comp_id _))⟩ :
           MvPolynomial.HomOver P (g.targetStalkRingMap p))) :=
   MvPolynomial.bijective_homOverMap_of_etale P (g.targetStalkRingMap p)
     (g.isLocalHom_targetStalkRingMap hg p)

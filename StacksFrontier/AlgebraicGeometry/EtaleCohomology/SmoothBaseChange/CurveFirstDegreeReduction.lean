@@ -33,6 +33,10 @@ coming from a finite subgroup `S` of `Γ` (Tag 03Q5,
 * [Stacks Project, Tag 0EYT](https://stacks.math.columbia.edu/tag/0EYT)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -240,7 +244,7 @@ theorem exists_kbar_class [IsCurve k f] [IsAffine X]
   obtain ⟨S, hS, ζ', hζ'⟩ := exists_finite_constant_class f F hn0 hF ξ
   let Sab := AddCommGrpCat.of S
   have hy : ∀ y : S, n • y = 0 := fun y =>
-    Subtype.ext (by simpa using nsmul_eq_zero_algebraicClosureSections hF y.1)
+    Subtype.ext (by simpa using nsmul_eq_zero_algebraicClosureSections hF y.val)
   have hSn : n • 𝟙 Sab = 0 := by
     ext x
     simpa using hy x

@@ -42,6 +42,13 @@ section of `Sym(F_k)` killed by `ψ_k` lies in a finite type quasi-coherent subm
   granted Stacks 07V9 and Stacks 0829.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -91,7 +98,7 @@ instance (k : K) : Mono (ι φ k) := SheafOfModules.mono_kerIota _
 /-- A section of `J_k` is sent to zero by `ψ_k`. -/
 theorem ψ_ι_apply (k : K) (U : (SmallEtale B S hS F)ᵒᵖ) (z : (J φ k).val.obj U) :
     (ψ φ k).right.hom.app U ((ι φ k).val.app U z) = 0 :=
-  (SheafOfModules.mem_kerSubmodule _ U z.1).1 z.2
+  (SheafOfModules.mem_kerSubmodule _ U z.val).1 z.property
 
 /-- The map of kernels `J_k ⟶ J_{k'}` induced by `k ⟶ k'`. -/
 noncomputable def jmap {k k' : K} (f : k ⟶ k') : J φ k ⟶ J φ k' :=
@@ -100,7 +107,7 @@ noncomputable def jmap {k k' : K} (f : k ⟶ k') : J φ k ⟶ J φ k' :=
       ext U z
       exact (ConcreteCategory.congr_hom
         (congrArg (fun g => g.right.hom.app U) (map_comp_ψ φ f))
-        (show (SymSections.algebra (D.obj k)).right.obj.obj U from z.1)).trans
+        (show (SymSections.algebra (D.obj k)).right.obj.obj U from z.val)).trans
         (ψ_ι_apply φ k U z))
 
 /-- The map `J_k ⟶ J_{k'}` is the restriction of `Sym(F_k) ⟶ Sym(F_{k'})`. -/
@@ -139,12 +146,12 @@ instance category : Category (Idx φ) where
   id i := ⟨𝟙 i.k, fun U x hx => by
     rw [Ideal.mem_comap, D.map_id, SymSections.map_id]
     exact hx⟩
-  comp f g := ⟨f.1 ≫ g.1, fun U x hx => by
+  comp f g := ⟨f.val ≫ g.val, fun U x hx => by
     rw [Ideal.mem_comap, D.map_comp, SymSections.map_comp]
-    exact Ideal.mem_comap.1 (g.2 U (Ideal.mem_comap.1 (f.2 U hx)))⟩
-  id_comp f := Subtype.ext (Category.id_comp f.1)
-  comp_id f := Subtype.ext (Category.comp_id f.1)
-  assoc f g h := Subtype.ext (Category.assoc f.1 g.1 h.1)
+    exact Ideal.mem_comap.1 (g.property U (Ideal.mem_comap.1 (f.property U hx)))⟩
+  id_comp f := Subtype.ext (Category.id_comp f.val)
+  comp_id f := Subtype.ext (Category.comp_id f.val)
+  assoc f g h := Subtype.ext (Category.assoc f.val g.val h.val)
 
 /-! ### Filteredness -/
 
@@ -166,7 +173,7 @@ theorem isFiniteType_imageSubobject_of_isFiniteType {M N : Modules.{u, u} B S hS
 /-- The index category of pairs `(k, E)` is essentially small. -/
 theorem essentiallySmall : EssentiallySmall.{u} (Idx φ) := by
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS F hF).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS F)
+    change EssentiallySmall.{u} (SmallEtale B S hS F)
     infer_instance
   have : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS F hF) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
@@ -231,7 +238,7 @@ def homOfImageLE {i j : Idx φ} (f : i.k ⟶ j.k)
 
 /-- The underlying morphism of `homOfImageLE f h` is `f`. -/
 theorem homOfImageLE_val {i j : Idx φ} (f : i.k ⟶ j.k)
-    (h : imageSubobject (i.E.obj.arrow ≫ jmap φ f) ≤ j.E.obj) : (homOfImageLE f h).1 = f :=
+    (h : imageSubobject (i.E.obj.arrow ≫ jmap φ f) ≤ j.E.obj) : (homOfImageLE f h).val = f :=
   rfl
 
 variable (φ) in
@@ -273,10 +280,10 @@ theorem isFiltered [IsFiltered K] (hD : ∀ k, (D.obj k).IsQuasicoherentOnSite)
       homOfImageLE (j := ⟨k, IsFiltered.max A₁ A₂⟩) _ (leOfHom (IsFiltered.leftToMax A₁ A₂).hom),
       homOfImageLE (j := ⟨k, IsFiltered.max A₁ A₂⟩) _ (leOfHom (IsFiltered.rightToMax A₁ A₂).hom),
       trivial⟩
-  · let k := IsFiltered.coeq f.1 g.1
-    let A := imageFT φ hD h𝒜 j.E (IsFiltered.coeqHom f.1 g.1)
-    exact ⟨⟨k, A⟩, homOfImageLE (j := ⟨k, A⟩) (IsFiltered.coeqHom f.1 g.1) le_rfl,
-      Subtype.ext (IsFiltered.coeq_condition f.1 g.1)⟩
+  · let k := IsFiltered.coeq f.val g.val
+    let A := imageFT φ hD h𝒜 j.E (IsFiltered.coeqHom f.val g.val)
+    exact ⟨⟨k, A⟩, homOfImageLE (j := ⟨k, A⟩) (IsFiltered.coeqHom f.val g.val) le_rfl,
+      Subtype.ext (IsFiltered.coeq_condition f.val g.val)⟩
 
 end Filtered
 
@@ -286,7 +293,7 @@ variable (φ) in
 /-- The diagram `(k, E) ↦ Sym(F_k)/(E)`. -/
 noncomputable def diagram : Idx φ ⥤ AlgebraSheaf.{u, u} B S hS F hF where
   obj i := GenQuot.algebra hF (n i)
-  map {i j} f := GenQuot.map hF (n i) (SymSections.map (D.map f.1)) f.2
+  map {i j} f := GenQuot.map hF (n i) (SymSections.map (D.map f.val)) f.property
   map_id i := GenQuot.hom_ext (n i) fun U a => by
     refine (GenQuot.map_app_unit (n i) _ _ U a).trans ?_
     change (GenQuot.unit (n i)).app U (GenQuot.mk (n i) U
@@ -299,7 +306,7 @@ noncomputable def diagram : Idx φ ⥤ AlgebraSheaf.{u, u} B S hS F hF where
     refine Eq.trans ?_ (congrArg _ (GenQuot.map_app_unit (n i) _ _ U a)).symm
     refine Eq.trans ?_ (GenQuot.map_app_unit (n j) _ _ U _).symm
     change (GenQuot.unit (n l)).app U (GenQuot.mk (n l) U
-      ((SymSections.map (D.map (f.1 ≫ g.1))).right.hom.app U a)) = _
+      ((SymSections.map (D.map (f.val ≫ g.val))).right.hom.app U a)) = _
     rw [D.map_comp, SymSections.map_comp]
     rfl
 
@@ -316,10 +323,10 @@ noncomputable def coconeι : diagram φ ⟶ (Functor.const (Idx φ)).obj 𝒜 wh
   naturality {i j} f := by
     refine (GenQuot.hom_ext (n i) fun U a => ?_).trans (Category.comp_id _).symm
     refine (congrArg ((GenQuot.lift hF (n j) (ψ φ j.k) (kills j)).right.hom.app U)
-      (GenQuot.map_app_unit (n i) (SymSections.map (D.map f.1)) f.2 U a)).trans ?_
+      (GenQuot.map_app_unit (n i) (SymSections.map (D.map f.val)) f.property U a)).trans ?_
     refine (GenQuot.lift_app_unit (n j) (ψ φ j.k) (kills j) U _).trans ?_
     refine Eq.trans ?_ (GenQuot.lift_app_unit (n i) (ψ φ i.k) (kills i) U a).symm
-    exact ConcreteCategory.congr_hom (congrArg (fun g => g.right.hom.app U) (map_comp_ψ φ f.1)) a
+    exact ConcreteCategory.congr_hom (congrArg (fun g => g.right.hom.app U) (map_comp_ψ φ f.val)) a
 
 /-- If every `F_k` is quasi-coherent, then each `Sym(F_k)/(E)` is quasi-coherent. -/
 theorem isQuasicoherent_diagram_obj (hD : ∀ k, (D.obj k).IsQuasicoherentOnSite) (i : Idx φ) :

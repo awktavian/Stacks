@@ -135,8 +135,8 @@ immersion. -/
 def chartOfEtaleSchemeHom : SmallEtale B S hS F :=
   ⟨CostructuredArrow.mk
       (yoneda.map (BigFppfOver.siteMapOver B S hS
-        ((SmallEtale.toOver B S hS F).obj U) hT m) ≫ U.1.hom),
-    etale_comp_of_scheme B S hS _ U.1.hom hm U.property⟩
+        ((SmallEtale.toOver B S hS F).obj U) hT m) ≫ U.obj.hom),
+    etale_comp_of_scheme B S hS _ U.obj.hom hm U.property⟩
 
 /-- The morphism of étale charts from `AlgebraicGeometry.Space.chartOfEtaleSchemeHom` to the
 ambient chart. -/
@@ -162,25 +162,25 @@ theorem contains_of_isOpenImmersion_of_etale {V Y : Scheme.{u}} (w : V ⟶ chart
 theorem exists_geometricFiber_chartOfEtaleSchemeHom (x : GeometricPoint B S hS F)
     (t : GeometricFiber B S hS F x U)
     (q : (BigFppfOver.toScheme B S hS).obj x.val.siteObject ⟶ T)
-    (hq : q ≫ m = (BigFppfOver.toScheme B S hS).map t.1) :
+    (hq : q ≫ m = (BigFppfOver.toScheme B S hS).map t.val) :
     ∃ t' : GeometricFiber B S hS F x (chartOfEtaleSchemeHom B S hS U hT m hm),
       (geometricFiber B S hS F x).map (chartOfEtaleSchemeHomMap B S hS U hT m hm) t' = t ∧
-      (BigFppfOver.toScheme B S hS).map t'.1 = q := by
+      (BigFppfOver.toScheme B S hS).map t'.val = q := by
   let q' : x.val.siteObject ⟶ (SmallEtale.toOver B S hS F).obj
       (chartOfEtaleSchemeHom B S hS U hT m hm) :=
     Over.homMk (ObjectProperty.homMk q) (by
       apply ObjectProperty.hom_ext
-      show q ≫ m ≫ B.inclusion.map ((SmallEtale.toOver B S hS F).obj U).hom = _
+      change q ≫ m ≫ B.inclusion.map ((SmallEtale.toOver B S hS F).obj U).hom = _
       rw [← Category.assoc, hq]
-      exact congrArg B.inclusion.map (Over.w t.1))
+      exact congrArg B.inclusion.map (Over.w t.val))
   have hq' : q' ≫ (SmallEtale.toOver B S hS F).map
-      (chartOfEtaleSchemeHomMap B S hS U hT m hm) = t.1 := by
+      (chartOfEtaleSchemeHomMap B S hS U hT m hm) = t.val := by
     apply (BigFppfOver.toScheme B S hS).map_injective
     rwa [Functor.map_comp]
   refine ⟨⟨q', ?_⟩, Subtype.ext hq', rfl⟩
-  show U.1.hom.app (Opposite.op x.val.siteObject) (q' ≫ (SmallEtale.toOver B S hS F).map
+  change U.obj.hom.app (Opposite.op x.val.siteObject) (q' ≫ (SmallEtale.toOver B S hS F).map
     (chartOfEtaleSchemeHomMap B S hS U hT m hm)) = x.val.value
-  exact (congrArg (U.1.hom.app (Opposite.op x.val.siteObject)) hq').trans t.2
+  exact (congrArg (U.obj.hom.app (Opposite.op x.val.siteObject)) hq').trans t.property
 
 /-- A morphism of schemes out of the scheme of `AlgebraicGeometry.Space.chartOfEtaleSchemeHom`
 lying over a morphism of charts is a morphism of charts. -/
@@ -195,7 +195,7 @@ theorem exists_chartOfEtaleSchemeHom_hom {W U' : SmallEtale B S hS F} (a : W ⟶
       (SmallEtale.toOver B S hS F).obj W :=
     Over.homMk (ObjectProperty.homMk f) (by
       apply ObjectProperty.hom_ext
-      show f ≫ B.inclusion.map ((SmallEtale.toOver B S hS F).obj W).hom =
+      change f ≫ B.inclusion.map ((SmallEtale.toOver B S hS F).obj W).hom =
         m ≫ B.inclusion.map ((SmallEtale.toOver B S hS F).obj U).hom
       have ha := congrArg B.inclusion.map (Over.w ((SmallEtale.toOver B S hS F).map a))
       have hk := congrArg B.inclusion.map (Over.w ((SmallEtale.toOver B S hS F).map k))
@@ -207,14 +207,14 @@ theorem exists_chartOfEtaleSchemeHom_hom {W U' : SmallEtale B S hS F} (a : W ⟶
         (SmallEtale.toOver B S hS F).map k := by
     apply (BigFppfOver.toScheme B S hS).map_injective
     rwa [Functor.map_comp, Functor.map_comp]
-  have hw : yoneda.map bO ≫ W.1.hom = (chartOfEtaleSchemeHom B S hS U hT m hm).1.hom := by
-    have hwa : yoneda.map ((SmallEtale.toOver B S hS F).map a) ≫ U'.1.hom = W.1.hom :=
+  have hw : yoneda.map bO ≫ W.obj.hom = (chartOfEtaleSchemeHom B S hS U hT m hm).obj.hom := by
+    have hwa : yoneda.map ((SmallEtale.toOver B S hS F).map a) ≫ U'.obj.hom = W.obj.hom :=
       CostructuredArrow.w a.hom
-    have hwk : yoneda.map ((SmallEtale.toOver B S hS F).map k) ≫ U'.1.hom = U.1.hom :=
+    have hwk : yoneda.map ((SmallEtale.toOver B S hS F).map k) ≫ U'.obj.hom = U.obj.hom :=
       CostructuredArrow.w k.hom
     have hwg : yoneda.map ((SmallEtale.toOver B S hS F).map
-        (chartOfEtaleSchemeHomMap B S hS U hT m hm)) ≫ U.1.hom =
-        (chartOfEtaleSchemeHom B S hS U hT m hm).1.hom :=
+        (chartOfEtaleSchemeHomMap B S hS U hT m hm)) ≫ U.obj.hom =
+        (chartOfEtaleSchemeHom B S hS U hT m hm).obj.hom :=
       CostructuredArrow.w (chartOfEtaleSchemeHomMap B S hS U hT m hm).hom
     rw [← hwa, ← Category.assoc, ← Functor.map_comp, hbO, Functor.map_comp, Category.assoc,
       hwk, hwg]
@@ -241,12 +241,12 @@ change along `f` of the chart `mt ≫ w : T ⟶ U'` factors through `A` over `U 
 This is the step at which property (C) of [Stacks, Tag 04DW] is spent: `r` is the morphism that
 property supplies, and only the triangle `r ≫ a' = pr₁` is used here, not its surjectivity. -/
 private theorem exists_smallBaseChange_map_factor
-    (f : Z ⟶ X) (hf : yoneda.relativelyRepresentable f.hom) (U : SmallEtale B S hS X.1)
-    (A : SmallEtale B S hS Z.1) (a : A ⟶ (smallBaseChange B S hS f hf).obj U)
+    (f : Z ⟶ X) (hf : yoneda.relativelyRepresentable f.hom) (U : SmallEtale B S hS X.obj)
+    (A : SmallEtale B S hS Z.obj) (a : A ⟶ (smallBaseChange B S hS f hf).obj U)
     {V : Scheme.{u}} (w : V ⟶ chartScheme U)
-    (r : pullback ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)) w ⟶ chartScheme A)
-    (hr : r ≫ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.1).map a) =
-      pullback.fst ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)) w)
+    (r : pullback ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)) w ⟶ chartScheme A)
+    (hr : r ≫ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.obj).map a) =
+      pullback.fst ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)) w)
     {T : Scheme.{u}} (hT : B.Contains T) (mt : T ⟶ V) (hm : Etale (mt ≫ w)) :
     ∃ d : (smallBaseChange B S hS f hf).obj
         (chartOfEtaleSchemeHom B S hS U hT (mt ≫ w) hm) ⟶ A,
@@ -255,40 +255,40 @@ private theorem exists_smallBaseChange_map_factor
   have hcomm : (BigFppfOver.toScheme B S hS).map
         (representablePullbackMap B S hS f hf
           (chartOfEtaleSchemeHomMap B S hS U hT (mt ≫ w) hm)) ≫
-        (BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom) =
+        (BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom) =
       ((BigFppfOver.toScheme B S hS).map (hf.snd
-          (chartOfEtaleSchemeHom B S hS U hT (mt ≫ w) hm).1.hom) ≫ mt) ≫ w :=
+          (chartOfEtaleSchemeHom B S hS U hT (mt ≫ w) hm).obj.hom) ≫ mt) ≫ w :=
     (representablePullbackMap_isPullback_scheme B S hS f hf
       (chartOfEtaleSchemeHomMap B S hS U hT (mt ≫ w) hm)).w.trans
       (Category.assoc _ _ _).symm
   obtain ⟨n, hn⟩ : ∃ n : chartScheme ((smallBaseChange B S hS f hf).obj
         (chartOfEtaleSchemeHom B S hS U hT (mt ≫ w) hm)) ⟶ chartScheme A,
-      n ≫ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.1).map a) =
+      n ≫ (BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.obj).map a) =
         (BigFppfOver.toScheme B S hS).map (representablePullbackMap B S hS f hf
           (chartOfEtaleSchemeHomMap B S hS U hT (mt ≫ w) hm)) := by
     refine ⟨pullback.lift _ _ hcomm ≫ r, ?_⟩
     rw [Category.assoc, hr]
     exact pullback.lift_fst _ _ _
-  have hover : n ≫ B.inclusion.map ((SmallEtale.toOver B S hS Z.1).obj A).hom =
-      B.inclusion.map ((SmallEtale.toOver B S hS Z.1).obj
+  have hover : n ≫ B.inclusion.map ((SmallEtale.toOver B S hS Z.obj).obj A).hom =
+      B.inclusion.map ((SmallEtale.toOver B S hS Z.obj).obj
         ((smallBaseChange B S hS f hf).obj
           (chartOfEtaleSchemeHom B S hS U hT (mt ≫ w) hm))).hom := by
-    rw [← BigFppfOver.toScheme_map_comp_hom ((SmallEtale.toOver B S hS Z.1).map a),
+    rw [← BigFppfOver.toScheme_map_comp_hom ((SmallEtale.toOver B S hS Z.obj).map a),
       ← Category.assoc, hn]
     exact BigFppfOver.toScheme_map_comp_hom
       (representablePullbackMap B S hS f hf
         (chartOfEtaleSchemeHomMap B S hS U hT (mt ≫ w) hm))
   obtain ⟨psi, hpsi⟩ := BigFppfOver.exists_hom_of_comp_eq B S hS n hover
-  have hpsifac : psi ≫ (SmallEtale.toOver B S hS Z.1).map a =
+  have hpsifac : psi ≫ (SmallEtale.toOver B S hS Z.obj).map a =
       representablePullbackMap B S hS f hf
         (chartOfEtaleSchemeHomMap B S hS U hT (mt ≫ w) hm) := by
     apply (BigFppfOver.toScheme B S hS).map_injective
     rwa [Functor.map_comp, hpsi]
-  have hwa : yoneda.map ((SmallEtale.toOver B S hS Z.1).map a) ≫
-      ((smallBaseChange B S hS f hf).obj U).1.hom = A.1.hom := CostructuredArrow.w a.hom
-  have htri : yoneda.map psi ≫ A.1.hom =
+  have hwa : yoneda.map ((SmallEtale.toOver B S hS Z.obj).map a) ≫
+      ((smallBaseChange B S hS f hf).obj U).obj.hom = A.obj.hom := CostructuredArrow.w a.hom
+  have htri : yoneda.map psi ≫ A.obj.hom =
       ((smallBaseChange B S hS f hf).obj
-        (chartOfEtaleSchemeHom B S hS U hT (mt ≫ w) hm)).1.hom := by
+        (chartOfEtaleSchemeHom B S hS U hT (mt ≫ w) hm)).obj.hom := by
     rw [← hwa, ← Category.assoc, ← yoneda.map_comp, hpsifac]
     exact CostructuredArrow.w ((smallBaseChange B S hS f hf).map
       (chartOfEtaleSchemeHomMap B S hS U hT (mt ≫ w) hm)).hom
@@ -311,23 +311,23 @@ subchart of an étale chart `U` of `X` that misses the image of the base-change 
 A point of that base change would give a point of the open and a point of `U ×_X Z` with the
 same image in `U'`, so a point of the open inside the image of the projection. -/
 private theorem isEmpty_chartScheme_smallBaseChange_openChart
-    (f : Z ⟶ X) (hf : yoneda.relativelyRepresentable f.hom) (U : SmallEtale B S hS X.1)
+    (f : Z ⟶ X) (hf : yoneda.relativelyRepresentable f.hom) (U : SmallEtale B S hS X.obj)
     (O : (chartScheme U).Opens)
     (hO : ∀ y : chartScheme U, y ∈ (O : Set (chartScheme U)) →
-      y ∉ Set.range ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).base) :
+      y ∉ Set.range ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).base) :
     IsEmpty (chartScheme ((smallBaseChange B S hS f hf).obj
-      (openChart B S hS X.1 U O))) := by
+      (openChart B S hS X.obj U O))) := by
   refine ⟨fun pt => ?_⟩
-  have hval : ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).base
+  have hval : ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).base
         (((BigFppfOver.toScheme B S hS).map (representablePullbackMap B S hS f hf
-          (openChartInclusion B S hS X.1 U O))).base pt) =
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.1).map
-            (openChartInclusion B S hS X.1 U O))).base
+          (openChartInclusion B S hS X.obj U O))).base pt) =
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS X.obj).map
+            (openChartInclusion B S hS X.obj U O))).base
         (((BigFppfOver.toScheme B S hS).map (hf.snd
-          (openChart B S hS X.1 U O).1.hom)).base pt) :=
+          (openChart B S hS X.obj U O).obj.hom)).base pt) :=
     congrArg (fun k : Scheme.Hom _ _ => k.base pt)
       (representablePullbackMap_isPullback_scheme B S hS f hf
-        (openChartInclusion B S hS X.1 U O)).w
+        (openChartInclusion B S hS X.obj U O)).w
   exact hO _ ((Set.ext_iff.1 (range_toScheme_map_toOver_map_openChartInclusion B S hS U O) _).1
     ⟨_, rfl⟩) ⟨_, hval⟩
 
@@ -354,19 +354,19 @@ theorem exists_affineCover_comp_base_eq {W' U' V A' : Scheme.{u}} (j : W' ⟶ U'
 /-- The sieve generated by a family of charts over `U` satisfies the alternative of almost
 cocontinuity for base change along `f` as soon as each member of the family does. -/
 theorem forall_ofArrows_isEmpty_or_mem (f : Z ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-    {U : SmallEtale B S hS X.1} (Sv : Sieve ((smallBaseChange B S hS f hf).obj U))
-    {ι : Type*} (Wc : ι → SmallEtale B S hS X.1) (ar : ∀ k, Wc k ⟶ U)
+    {U : SmallEtale B S hS X.obj} (Sv : Sieve ((smallBaseChange B S hS f hf).obj U))
+    {ι : Type*} (Wc : ι → SmallEtale B S hS X.obj) (ar : ∀ k, Wc k ⟶ U)
     (h : ∀ k, IsEmpty (chartScheme ((smallBaseChange B S hS f hf).obj (Wc k))) ∨
       Sv.arrows ((smallBaseChange B S hS f hf).map (ar k))) :
-    ∀ ⦃V : SmallEtale B S hS X.1⦄ (g : V ⟶ U), Sieve.ofArrows Wc ar g →
-      SheafTheoreticallyEmptySite (SmallEtale.topology B S hS Z.1)
+    ∀ ⦃V : SmallEtale B S hS X.obj⦄ (g : V ⟶ U), Sieve.ofArrows Wc ar g →
+      SheafTheoreticallyEmptySite (SmallEtale.topology B S hS Z.obj)
           ((smallBaseChange B S hS f hf).obj V) ∨
         Sv ((smallBaseChange B S hS f hf).map g) := by
   intro V g hg
   obtain ⟨k, c, rfl⟩ := (Sieve.mem_ofArrows_iff Wc ar g).mp hg
   rcases h k with hemp | hin
-  · refine Or.inl (SmallEtale.bot_mem_topology B S hS Z.1 _ ⟨fun pt => hemp.false ?_⟩)
-    exact ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.1).map
+  · refine Or.inl (SmallEtale.bot_mem_topology B S hS Z.obj _ ⟨fun pt => hemp.false ?_⟩)
+    exact ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Z.obj).map
       ((smallBaseChange B S hS f hf).map c))).base pt
   · rw [Functor.map_comp]
     exact Or.inr (Sv.downward_closed hin _)
@@ -384,25 +384,25 @@ then base change of étale scheme charts along `f` is almost cocontinuous for th
 topologies. -/
 theorem smallBaseChange_isAlmostCocontinuous (f : Z ⟶ X)
     (hf : yoneda.relativelyRepresentable f.hom)
-    (hC : ∀ U : SmallEtale B S hS X.1, Stacks.EtaleCohomology.HasPropertyC
-      ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)))
-    (hcl : ∀ U : SmallEtale B S hS X.1, IsClosedMap
-      ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).base) :
+    (hC : ∀ U : SmallEtale B S hS X.obj, Stacks.EtaleCohomology.HasPropertyC
+      ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)))
+    (hcl : ∀ U : SmallEtale B S hS X.obj, IsClosedMap
+      ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).base) :
     IsAlmostCocontinuous (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1) := by
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj) := by
   classical
   intro U Sv hSv
   -- Property (C) at the chart `U`, applied to each arrow of the given covering sieve.
-  have hdata : ∀ i : Σ A : SmallEtale B S hS Z.1,
+  have hdata : ∀ i : Σ A : SmallEtale B S hS Z.obj,
       {a : A ⟶ (smallBaseChange B S hS f hf).obj U // Sv.arrows a},
       ∃ (V : Scheme.{u}) (w : V ⟶ chartScheme U), Etale w ∧
-        ∃ r : pullback ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)) w ⟶
+        ∃ r : pullback ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)) w ⟶
             chartScheme i.1,
           Surjective r ∧
             r ≫ (BigFppfOver.toScheme B S hS).map
-                ((SmallEtale.toOver B S hS Z.1).map i.2.1) =
-              pullback.fst ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)) w :=
-    fun i => hC U _ (etale_toScheme_toOver_map B S hS Z.1 i.2.1)
+                ((SmallEtale.toOver B S hS Z.obj).map i.2.val) =
+              pullback.fst ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)) w :=
+    fun i => hC U _ (etale_toScheme_toOver_map B S hS Z.obj i.2.val)
   choose Vs ws hws rs hrs hfacs using hdata
   -- Affine opens of those schemes are objects of the size-bounded site, and étale over `U'`.
   have hinst : ∀ i (b : (Vs i).affineCover.I₀),
@@ -415,29 +415,29 @@ theorem smallBaseChange_isAlmostCocontinuous (f : Z ⟶ X)
     fun i b => have := (hinst i b).1; have := (hinst i b).2; inferInstance
   -- The open complement of the image of the base-change projection.
   let O : (chartScheme U).Opens :=
-    ⟨(Set.range ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).base)ᶜ,
+    ⟨(Set.range ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).base)ᶜ,
       (hcl U).isClosed_range.isOpen_compl⟩
   -- The refining family of charts over `U`.
-  let Wc : (Σ i : Σ A : SmallEtale B S hS Z.1,
+  let Wc : (Σ i : Σ A : SmallEtale B S hS Z.obj,
         {a : A ⟶ (smallBaseChange B S hS f hf).obj U // Sv.arrows a},
-        (Vs i).affineCover.I₀) ⊕ PUnit.{u + 2} → SmallEtale B S hS X.1 :=
+        (Vs i).affineCover.I₀) ⊕ PUnit.{u + 2} → SmallEtale B S hS X.obj :=
     fun
       | .inl p => chartOfEtaleSchemeHom B S hS U (hsize p.1 p.2)
           ((Vs p.1).affineCover.f p.2 ≫ ws p.1) (hetale p.1 p.2)
-      | .inr _ => openChart B S hS X.1 U O
+      | .inr _ => openChart B S hS X.obj U O
   let ar : ∀ k, Wc k ⟶ U :=
     fun
       | .inl p => chartOfEtaleSchemeHomMap B S hS U (hsize p.1 p.2)
           ((Vs p.1).affineCover.f p.2 ≫ ws p.1) (hetale p.1 p.2)
-      | .inr _ => openChartInclusion B S hS X.1 U O
+      | .inr _ => openChartInclusion B S hS X.obj U O
   refine ⟨Sieve.ofArrows Wc ar, ?_, ?_⟩
   · -- The family is jointly surjective on the points of `U'`, hence generates a covering sieve.
     rw [SmallEtale.mem_topology_iff_exists_mem_range]
     intro x
-    by_cases hx : x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).base
+    by_cases hx : x ∈ Set.range ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).base
     · obtain ⟨wpt, hwpt⟩ := hx
       obtain ⟨A, a, ha, y, hy⟩ :=
-        (SmallEtale.mem_topology_iff_exists_mem_range B S hS Z.1 Sv).1 hSv wpt
+        (SmallEtale.mem_topology_iff_exists_mem_range B S hS Z.obj Sv).1 hSv wpt
       have := hrs ⟨A, ⟨a, ha⟩⟩
       obtain ⟨b, z, hz⟩ := exists_affineCover_comp_base_eq _ (ws ⟨A, ⟨a, ha⟩⟩)
         (rs ⟨A, ⟨a, ha⟩⟩) _ (hfacs ⟨A, ⟨a, ha⟩⟩) ⟨y, hy⟩ hwpt
@@ -452,14 +452,14 @@ theorem smallBaseChange_isAlmostCocontinuous (f : Z ⟶ X)
     refine forall_ofArrows_isEmpty_or_mem B S hS f hf Sv Wc ar fun k => ?_
     cases k with
     | inl p =>
-        obtain ⟨d, hd⟩ := exists_smallBaseChange_map_factor B S hS f hf U p.1.1 p.1.2.1
+        obtain ⟨d, hd⟩ := exists_smallBaseChange_map_factor B S hS f hf U p.1.1 p.1.2.val
           (ws p.1) (rs p.1) (hfacs p.1) (hsize p.1 p.2)
           ((Vs p.1).affineCover.f p.2) (hetale p.1 p.2)
         have hgoal : Sv.arrows ((smallBaseChange B S hS f hf).map
             (chartOfEtaleSchemeHomMap B S hS U (hsize p.1 p.2)
               ((Vs p.1).affineCover.f p.2 ≫ ws p.1) (hetale p.1 p.2))) := by
           rw [hd]
-          exact Sv.downward_closed p.1.2.2 d
+          exact Sv.downward_closed p.1.2.property d
         exact Or.inr hgoal
     | inr q =>
         exact Or.inl (isEmpty_chartScheme_smallBaseChange_openChart B S hS f hf U O
@@ -481,25 +481,25 @@ space-level [Stacks, Tag 04DV]. -/
 @[stacks 04DX "part (7) for algebraic spaces: chart base change is almost cocontinuous"]
 theorem smallBaseChange_isAlmostCocontinuous_of_isIntegralHom_of_universallyInjective
     (f : Z ⟶ X) (hf : yoneda.relativelyRepresentable f.hom)
-    (hint : ∀ U : SmallEtale B S hS X.1, AlgebraicGeometry.IsIntegralHom
-      ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)))
-    (huniv : ∀ U : SmallEtale B S hS X.1, AlgebraicGeometry.UniversallyInjective
-      ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom))) :
+    (hint : ∀ U : SmallEtale B S hS X.obj, AlgebraicGeometry.IsIntegralHom
+      ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)))
+    (huniv : ∀ U : SmallEtale B S hS X.obj, AlgebraicGeometry.UniversallyInjective
+      ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom))) :
     IsAlmostCocontinuous (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1) := by
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj) := by
   refine smallBaseChange_isAlmostCocontinuous B S hS f hf (fun U => ?_) (fun U => ?_)
   · have := hint U
     have := huniv U
     have hemb : Topology.IsClosedEmbedding
-        ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).base :=
+        ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).base :=
       Topology.IsClosedEmbedding.of_continuous_injective_isClosedMap
-        ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).continuous
-        ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)).injective
-        (Scheme.Hom.isClosedMap ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom)))
+        ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).continuous
+        ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)).injective
+        (Scheme.Hom.isClosedMap ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom)))
     intro V0 g hg
     exact Stacks.EtaleCohomology.hasPropertyC_of_isIntegralHom_of_isClosedEmbedding _ hemb g hg
   · have := hint U
-    exact Scheme.Hom.isClosedMap ((BigFppfOver.toScheme B S hS).map (hf.snd U.1.hom))
+    exact Scheme.Hom.isClosedMap ((BigFppfOver.toScheme B S hS).map (hf.snd U.obj.hom))
 
 /-- **The space-level analogue of [Stacks, Tag 04DX], part (7), for a closed immersion.** For a
 closed immersion `i : Z ⟶ X` of algebraic spaces over `S`, base change of étale scheme charts
@@ -511,9 +511,9 @@ statement consumes. -/
 theorem smallBaseChange_isAlmostCocontinuous_of_isClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
     IsAlmostCocontinuous (smallBaseChange B S hS i hi.rep)
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Z.1) := by
-  have h (U : SmallEtale B S hS X.1) : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd U.1.hom)) := hi.property_snd U.1.hom
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Z.obj) := by
+  have h (U : SmallEtale B S hS X.obj) : AlgebraicGeometry.IsClosedImmersion
+      ((BigFppfOver.toScheme B S hS).map (hi.rep.snd U.obj.hom)) := hi.property_snd U.obj.hom
   exact smallBaseChange_isAlmostCocontinuous_of_isIntegralHom_of_universallyInjective B S hS i
     hi.rep (fun U => have := h U; inferInstance) (fun U => have := h U; inferInstance)
 

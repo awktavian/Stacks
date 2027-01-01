@@ -41,20 +41,20 @@ variable {B : BigEtaleSite.{u}} {X : B.Scheme} {ℓ : ℕ} [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1]
+  [IsNoetherian X.obj]
 
 /-- **An isogeny is bijective on rational stalks**: if `φ ≫ ψ` and `ψ ≫ φ` are multiplication by
 `ℓᴺ`, the map of rational stalks of `φ` has inverse `ℓ⁻ᴺ` times that of `ψ`. -/
 theorem LAdicSheaf.bijective_rationalStalkMap_of_isogeny {F G : LAdicSheaf.{u, u + 1} B X ℓ}
     (φ : F ⟶ G) (ψ : G ⟶ F) (N : ℕ) (h₁ : φ ≫ ψ = (ℓ ^ N) • 𝟙 F)
-    (h₂ : ψ ≫ φ = (ℓ ^ N) • 𝟙 G) (s : GeometricPoint X.1) :
+    (h₂ : ψ ≫ φ = (ℓ ^ N) • 𝟙 G) (s : GeometricPoint X.obj) :
     Function.Bijective (LAdicSheaf.rationalStalkMap φ s) := by
   have hc : ((ℓ ^ N : ℕ) : ℚ_[ℓ]) ≠ 0 :=
     Nat.cast_ne_zero.2 (pow_ne_zero _ (Fact.out : ℓ.Prime).ne_zero)
@@ -66,7 +66,7 @@ theorem LAdicSheaf.bijective_rationalStalkMap_of_isogeny {F G : LAdicSheaf.{u, u
     rw [← LAdicSheaf.rationalStalkMap_nsmul_id, ← h]
     simp only [LAdicSheaf.rationalStalkMap, LAdicSheaf.stalkMap_comp, LinearMap.baseChange_comp]
   let e : LAdicSheaf.rationalStalkLeft B X ℓ F s ≃ₗ[ℚ_[ℓ]] LAdicSheaf.rationalStalkLeft B X ℓ G s :=
-    LinearEquiv.ofLinear (LAdicSheaf.rationalStalkMap φ s)
+    LinearEquiv.ofLinearMap (LAdicSheaf.rationalStalkMap φ s)
       (((ℓ ^ N : ℕ) : ℚ_[ℓ])⁻¹ • LAdicSheaf.rationalStalkMap ψ s)
       (by rw [LinearMap.comp_smul, hcomp ψ φ h₂, smul_smul, inv_mul_cancel₀ hc, one_smul])
       (by rw [LinearMap.smul_comp, hcomp φ ψ h₁, smul_smul, inv_mul_cancel₀ hc, one_smul])
@@ -74,7 +74,7 @@ theorem LAdicSheaf.bijective_rationalStalkMap_of_isogeny {F G : LAdicSheaf.{u, u
 
 /-- The rational stalk of a sheaf with trivialised ℓ-adic stalk is `ℚ_ℓ^r`. -/
 def LAdicSheaf.LevelTrivialization.rationalStalkEquiv {F : LAdicSheaf.{u, u + 1} B X ℓ}
-    {s : GeometricPoint X.1} {r : ℕ} (T : LAdicSheaf.LevelTrivialization F s r) :
+    {s : GeometricPoint X.obj} {r : ℕ} (T : LAdicSheaf.LevelTrivialization F s r) :
     LAdicSheaf.rationalStalkLeft B X ℓ F s ≃ₗ[ℚ_[ℓ]] (Fin r → ℚ_[ℓ]) :=
   (T.stalkEquiv.baseChange ℤ_[ℓ] ℚ_[ℓ] _ _).trans
     (TensorProduct.piScalarRight ℤ_[ℓ] ℚ_[ℓ] ℚ_[ℓ] (Fin r))
@@ -82,18 +82,17 @@ def LAdicSheaf.LevelTrivialization.rationalStalkEquiv {F : LAdicSheaf.{u, u + 1}
 /-- A map of ℓ-adic stalks which is multiplication by an integral matrix `M` in trivialisations is
 multiplication by `M` over `ℚ_ℓ` on the rational stalks. -/
 theorem LAdicSheaf.LevelTrivialization.rationalStalkEquiv_rationalStalkMap
-    {F G : LAdicSheaf.{u, u + 1} B X ℓ} {s : GeometricPoint X.1} {r r' : ℕ}
+    {F G : LAdicSheaf.{u, u + 1} B X ℓ} {s : GeometricPoint X.obj} {r r' : ℕ}
     (T : LAdicSheaf.LevelTrivialization F s r) (T' : LAdicSheaf.LevelTrivialization G s r')
     (Φ : F ⟶ G) (M : Matrix (Fin r') (Fin r) ℤ_[ℓ])
     (hM : ∀ v, T'.stalkEquiv (LAdicSheaf.stalkMap Φ s v) = M *ᵥ T.stalkEquiv v)
     (u : LAdicSheaf.rationalStalkLeft B X ℓ F s) :
     T'.rationalStalkEquiv (LAdicSheaf.rationalStalkMap Φ s u) =
       M.map ((↑) : ℤ_[ℓ] → ℚ_[ℓ]) *ᵥ T.rationalStalkEquiv u := by
-  induction u using TensorProduct.induction_on with
-  | zero => rw [map_zero, map_zero, map_zero, Matrix.mulVec_zero]
+  induction u using TensorProduct.inductionOn with
   | add a b ha hb => rw [map_add, map_add, ha, hb, map_add, Matrix.mulVec_add]
   | tmul c v =>
-    show TensorProduct.piScalarRight ℤ_[ℓ] ℚ_[ℓ] ℚ_[ℓ] (Fin r')
+    change TensorProduct.piScalarRight ℤ_[ℓ] ℚ_[ℓ] ℚ_[ℓ] (Fin r')
         ((T'.stalkEquiv.baseChange ℤ_[ℓ] ℚ_[ℓ] _ _)
           (LinearMap.baseChange ℚ_[ℓ] (LAdicSheaf.stalkMap Φ s) (c ⊗ₜ v))) =
       M.map ((↑) : ℤ_[ℓ] → ℚ_[ℓ]) *ᵥ TensorProduct.piScalarRight ℤ_[ℓ] ℚ_[ℓ] ℚ_[ℓ] (Fin r)
@@ -105,11 +104,11 @@ theorem LAdicSheaf.LevelTrivialization.rationalStalkEquiv_rationalStalkMap
     simp only [Matrix.mulVec, dotProduct]
     rw [Finset.sum_smul]
     refine Finset.sum_congr rfl fun j _ => ?_
-    show (M i j * _) • c = ((M i j : ℤ_[ℓ]) : ℚ_[ℓ]) * (_ • c)
+    change (M i j * _) • c = ((M i j : ℤ_[ℓ]) : ℚ_[ℓ]) * (_ • c)
     rw [Algebra.smul_def, Algebra.smul_def, map_mul, mul_assoc]
     rfl
 
-variable (B X ℓ) [ConnectedSpace X.1]
+variable (B X ℓ) [ConnectedSpace X.obj]
 
 /-- **The kernel of a surjection of lisse sheaves on a connected scheme, in trace form.** Let `X`
 be connected and of finite type over a finite field `k`, and let `φ : A ⟶ F` be a morphism of
@@ -117,24 +116,24 @@ lisse ℓ-adic sheaves on `X` that is surjective on the rational stalks at the g
 the closed points. Then there is a lisse ℓ-adic sheaf `K` with
 `Tr(π_y^n | A_ȳ) = Tr(π_y^n | F_ȳ) + Tr(π_y^n | K_ȳ)` for every closed point `y` and every `n`. -/
 theorem LAdicSheaf.exists_isLisse_trace_rationalStalkFrobenius_pow_eq_add
-    {k : Type u} [Field k] [Finite k] (f : X.1 ⟶ Spec (.of k)) [LocallyOfFiniteType f]
+    {k : Type u} [Field k] [Finite k] (f : X.obj ⟶ Spec (.of k)) [LocallyOfFiniteType f]
     {A F : LAdicSheaf.{u, u + 1} B X ℓ} (hA : A.IsLisse) (hF : F.IsLisse) (φ : A ⟶ F)
-    (hφ : ∀ y : closedPoints X.1,
-      Function.Surjective (LAdicSheaf.rationalStalkMap φ (geometricPointAt X.1 y.1))) :
-    ∃ K : LAdicSheaf.{u, u + 1} B X ℓ, K.IsLisse ∧ ∀ (y : closedPoints X.1) (n : ℕ),
-      LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ A y.1
-          (finite_residueField f y.1 y.2) ^ n) =
-        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ F y.1
-            (finite_residueField f y.1 y.2) ^ n) +
-          LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ K y.1
-            (finite_residueField f y.1 y.2) ^ n) := by
+    (hφ : ∀ y : closedPoints X.obj,
+      Function.Surjective (LAdicSheaf.rationalStalkMap φ (geometricPointAt X.obj y.val))) :
+    ∃ K : LAdicSheaf.{u, u + 1} B X ℓ, K.IsLisse ∧ ∀ (y : closedPoints X.obj) (n : ℕ),
+      LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ A y.val
+          (finite_residueField f y.val y.property) ^ n) =
+        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ F y.val
+            (finite_residueField f y.val y.property) ^ n) +
+          LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ K y.val
+            (finite_residueField f y.val y.property) ^ n) := by
   classical
-  by_cases hne : Nonempty (closedPoints X.1)
+  by_cases hne : Nonempty (closedPoints X.obj)
   swap
   · exact ⟨A, hA, fun y => (hne ⟨y⟩).elim⟩
   obtain ⟨y₀⟩ := hne
-  set x := geometricPointAt X.1 y₀.1
-  have := compactSpace_etaleFundamentalGroup X.1 x
+  set x := geometricPointAt X.obj y₀.val
+  have := compactSpace_etaleFundamentalGroup X.obj x
   obtain ⟨rA, ρA, hρA, φA, ψA, NA, hA₁, hA₂⟩ :=
     LAdicSheaf.exists_representationSheaf_isogeny_of_isLisse (B := B) (X := X) (ℓ := ℓ) (x := x)
       (F := A) (hF := hA)
@@ -164,8 +163,8 @@ theorem LAdicSheaf.exists_isLisse_trace_rationalStalkFrobenius_pow_eq_add
       (TA.rationalStalkEquiv_rationalStalkMap TF Φ M hMst v).symm⟩
   set PA := (exists_conj_integral ρA hρA).choose
   set PF := (exists_conj_integral ρF hρF).choose
-  have hσ : ∀ {r : ℕ} (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ])
-      (hρ : Continuous ρ) (g : EtaleFundamentalGroup X.1 x),
+  have hσ : ∀ {r : ℕ} (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ])
+      (hρ : Continuous ρ) (g : EtaleFundamentalGroup X.obj x),
       (integralModel ρ hρ g).val.map ((↑) : ℤ_[ℓ] → ℚ_[ℓ]) =
         (exists_conj_integral ρ hρ).choose⁻¹.val * (ρ g).val *
           (exists_conj_integral ρ hρ).choose.val := fun ρ hρ g => by
@@ -203,18 +202,18 @@ theorem LAdicSheaf.exists_isLisse_trace_rationalStalkFrobenius_pow_eq_add
     LAdicSheaf.representationSheaf_isLisse B X x κ hκ, fun y n => ?_⟩
   have hiso : ∀ {G G' : LAdicSheaf.{u, u + 1} B X ℓ} (α : G ⟶ G') (β : G' ⟶ G) (N : ℕ),
       α ≫ β = (ℓ ^ N) • 𝟙 G → β ≫ α = (ℓ ^ N) • 𝟙 G' →
-        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ G y.1
-            (finite_residueField f y.1 y.2) ^ n) =
-          LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ G' y.1
-            (finite_residueField f y.1 y.2) ^ n) := by
+        LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ G y.val
+            (finite_residueField f y.val y.property) ^ n) =
+          LinearMap.trace ℚ_[ℓ] _ (LAdicSheaf.rationalStalkFrobenius B X ℓ G' y.val
+            (finite_residueField f y.val y.property) ^ n) := by
     intro G G' α β N h₁ h₂
-    have := finite_residueField f y.1 y.2
+    have := finite_residueField f y.val y.property
     have hch := LAdicSheaf.charpoly_rationalStalkEnd_of_isogeny B X ℓ α β N h₁ h₂
-      (frobeniusPointHom X.1 y.1)
-    let fG := LAdicSheaf.rationalStalkEnd B X ℓ G (frobeniusPointHom X.1 y.1)
-    let fG' := LAdicSheaf.rationalStalkEnd B X ℓ G' (frobeniusPointHom X.1 y.1)
+      (frobeniusPointHom X.obj y.val)
+    let fG := LAdicSheaf.rationalStalkEnd B X ℓ G (frobeniusPointHom X.obj y.val)
+    let fG' := LAdicSheaf.rationalStalkEnd B X ℓ G' (frobeniusPointHom X.obj y.val)
     let b := Module.Free.chooseBasis ℚ_[ℓ]
-      (LAdicSheaf.rationalStalkLeft B X ℓ G' (geometricPointAt X.1 y.1))
+      (LAdicSheaf.rationalStalkLeft B X ℓ G' (geometricPointAt X.obj y.val))
     have h2 := trace_pow_eq_of_charpoly_eq fG' (LinearMap.toMatrix b b fG')
       (LinearMap.charpoly_toMatrix fG' b).symm n
     have h1 := trace_pow_eq_of_charpoly_eq fG (LinearMap.toMatrix b b fG')

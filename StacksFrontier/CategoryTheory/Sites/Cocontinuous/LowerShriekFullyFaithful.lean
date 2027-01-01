@@ -112,49 +112,43 @@ variable (u : C ⥤ D) (J : GrothendieckTopology C) (K : GrothendieckTopology D)
 
 -- Main Definition(s)
 
-set_option linter.checkUnivs false in
-/-- The coefficient category of abelian groups in which we take sheaves; `Sheaf J AbCat`
-is the category of abelian sheaves on the site `(C, J)`. -/
-@[ega "III 7.1.1", sga "4 I 2.3.2"]
-abbrev AbCat := Ab.{max u₁ v₁}
-
 namespace Stacks.Sites.LowerShriek.FullyFaithful
 
 variable [u.IsContinuous J K] [u.IsCocontinuous J K]
 
 /-- The pullback functor `g⁻¹ : Ab(D) → Ab(C)`, `(g⁻¹ G)(U) = G(u U)` (Stacks Tag 00XR). -/
-noncomputable abbrev gInv : Sheaf K (AbCat.{v₁, u₁}) ⥤ Sheaf J (AbCat.{v₁, u₁}) :=
-  u.sheafPushforwardContinuous (AbCat.{v₁, u₁}) J K
+noncomputable abbrev gInv : Sheaf K (Ab.{max u₁ v₁}) ⥤ Sheaf J (Ab.{max u₁ v₁}) :=
+  u.sheafPushforwardContinuous (Ab.{max u₁ v₁}) J K
 
 /-- The pushforward functor `g_* : Ab(C) → Ab(D)` (Stacks Tag 00XO). -/
-noncomputable abbrev gStar : Sheaf J (AbCat.{v₁, u₁}) ⥤ Sheaf K (AbCat.{v₁, u₁}) :=
-  u.sheafPushforwardCocontinuous (AbCat.{v₁, u₁}) J K
+noncomputable abbrev gStar : Sheaf J (Ab.{max u₁ v₁}) ⥤ Sheaf K (Ab.{max u₁ v₁}) :=
+  u.sheafPushforwardCocontinuous (Ab.{max u₁ v₁}) J K
 
 /-- The lower shriek functor `g_! : Ab(C) → Ab(D)`, left adjoint to `g⁻¹`
 (Stacks Tags 04BF, 04BG). -/
-noncomputable abbrev gShriek : Sheaf J (AbCat.{v₁, u₁}) ⥤ Sheaf K (AbCat.{v₁, u₁}) :=
-  u.sheafPullback (AbCat.{v₁, u₁}) J K
+noncomputable abbrev gShriek : Sheaf J (Ab.{max u₁ v₁}) ⥤ Sheaf K (Ab.{max u₁ v₁}) :=
+  u.sheafPullback (Ab.{max u₁ v₁}) J K
 
 /-- The adjunction `g_! ⊣ g⁻¹`. Its unit is the canonical map `η_F : F → g⁻¹ (g_! F)`. -/
 noncomputable abbrev adjShriek :
     gShriek u J K ⊣ gInv u J K :=
-  u.sheafAdjunctionContinuous (AbCat.{v₁, u₁}) J K
+  u.sheafAdjunctionContinuous (Ab.{max u₁ v₁}) J K
 
 /-- The adjunction `g⁻¹ ⊣ g_*`. Its counit is the canonical map `ε_F : g⁻¹ (g_* F) → F`. -/
 noncomputable abbrev adjStar :
     gInv u J K ⊣ gStar u J K :=
-  u.sheafAdjunctionCocontinuous (AbCat.{v₁, u₁}) J K
+  u.sheafAdjunctionCocontinuous (Ab.{max u₁ v₁}) J K
 
 /-- If `u` is fully faithful, then the counit of `adjStar` (i.e. `g⁻¹ ⊣ g_*`) at a sheaf `F`
 is an isomorphism of underlying presheaves. -/
 @[sga "4 I 5.7" "special case"]
-instance gStar_counit_hom_isIso [u.Full] [u.Faithful] (F : Sheaf J (AbCat.{v₁, u₁})) :
+instance gStar_counit_hom_isIso [u.Full] [u.Faithful] (F : Sheaf J (Ab.{max u₁ v₁})) :
     IsIso ((adjStar u J K).counit.app F).hom := by
   rw [u.sheafAdjunctionCocontinuous_counit_app_hom]
   infer_instance
 
 /-- If `u` is fully faithful, then the counit of `adjStar` at a sheaf `F` is an isomorphism. -/
-instance gStar_counit_app_isIso [u.Full] [u.Faithful] (F : Sheaf J (AbCat.{v₁, u₁})) :
+instance gStar_counit_app_isIso [u.Full] [u.Faithful] (F : Sheaf J (Ab.{max u₁ v₁})) :
     IsIso ((adjStar u J K).counit.app F) :=
   (ObjectProperty.isIso_hom_iff _).mp (gStar_counit_hom_isIso u J K F)
 
@@ -211,7 +205,7 @@ open Stacks.Sites.LowerShriek.FullyFaithful in
 @[stacks 077I "counit", sga "4 III 2.6" "u ff ⇒ u_* ff, abelian"]
 theorem stacks077I_counit_isIso
     [u.IsContinuous J K] [u.IsCocontinuous J K] [u.Full] [u.Faithful]
-    (F : Sheaf J (AbCat.{v₁, u₁})) :
+    (F : Sheaf J (Ab.{max u₁ v₁})) :
     IsIso ((adjStar u J K).counit.app F) := by
   infer_instance
 
@@ -221,6 +215,6 @@ open Stacks.Sites.LowerShriek.FullyFaithful in
 @[stacks 077I "unit", sga "4 III 2.6" "u ff ⇒ u_! ff, abelian", sga "4 VII 4.1" "Clause (i)"]
 theorem stacks077I_unit_isIso
     [u.IsContinuous J K] [u.IsCocontinuous J K] [u.Full] [u.Faithful]
-    (F : Sheaf J (AbCat.{v₁, u₁})) :
+    (F : Sheaf J (Ab.{max u₁ v₁})) :
     IsIso ((adjShriek u J K).unit.app F) := by
   infer_instance

@@ -39,6 +39,9 @@ inclusion of the later stages and base changing along `U₀ ⟶ X₀` both prese
 * [Stacks Project, Tag 08GP](https://stacks.math.columbia.edu/tag/08GP)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Cardinal
@@ -154,14 +157,16 @@ theorem perfectObjectsDescend_of_restrictTo_id
     (@asIso _ _ _ _ (pullback.fst (D.limitCone.π.app (op D.base)) (𝟙 (D.system.obj (op D.base))))
       hσ)
   obtain ⟨i, hi, E'ᵢ, hE'ᵢ, ⟨e'⟩⟩ := h _ (isPerfect_derivedPullback_spacesEtaleModelHom σ.hom E hE)
-  let XiA : AlgebraicSpaces B S hS := ⟨D.system.obj (op i.1), D.algebraicSpace i.1⟩
+  let XiA : AlgebraicSpaces B S hS := ⟨D.system.obj (op i.val), D.algebraicSpace i.val⟩
   let XiA' : AlgebraicSpaces B S hS := ⟨D'.system.obj (op i), D'.algebraicSpace i⟩
-  have hτ : IsIso (pullback.fst (D.system.map (homOfLE i.2).op) (𝟙 (D.system.obj (op D.base)))) :=
+  have hτ : IsIso (pullback.fst (D.system.map (homOfLE i.property).op)
+      (𝟙 (D.system.obj (op D.base)))) :=
     (IsPullback.of_hasPullback _ _).isIso_fst_of_isIso
   let τ : XiA' ≅ XiA := ObjectProperty.isoMk _
-    (@asIso _ _ _ _ (pullback.fst (D.system.map (homOfLE i.2).op) (𝟙 (D.system.obj (op D.base))))
+    (@asIso _ _ _ _
+        (pullback.fst (D.system.map (homOfLE i.property).op) (𝟙 (D.system.obj (op D.base))))
       hτ)
-  let π : XA ⟶ XiA := ObjectProperty.homMk (D.limitCone.π.app (op i.1))
+  let π : XA ⟶ XiA := ObjectProperty.homMk (D.limitCone.π.app (op i.val))
   let π' : XA' ⟶ XiA' := ObjectProperty.homMk (D'.limitCone.π.app (op i))
   have hsq : π' ≫ τ.hom = σ.hom ≫ π :=
     ObjectProperty.hom_ext _ (by
@@ -172,7 +177,7 @@ theorem perfectObjectsDescend_of_restrictTo_id
     rw [Iso.comp_inv_eq, Category.assoc, hsq, Iso.inv_hom_id_assoc]
   let L := fun {Y Z : AlgebraicSpaces B S hS} (k : Y ⟶ Z) =>
     derivedPullback (spacesEtaleModelHom B S hS k)
-  refine ⟨i.1, i.2, (L τ.inv).obj E'ᵢ,
+  refine ⟨i.val, i.property, (L τ.inv).obj E'ᵢ,
     isPerfect_derivedPullback_spacesEtaleModelHom τ.inv E'ᵢ hE'ᵢ, ⟨?_⟩⟩
   exact (spacesEtaleModelDerivedPullbackCompIso B S hS π τ.inv).app E'ᵢ ≪≫
     eqToIso (congrArg (fun k => (L k).obj E'ᵢ) hsq') ≪≫

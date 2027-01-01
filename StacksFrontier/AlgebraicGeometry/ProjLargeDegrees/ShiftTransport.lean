@@ -57,8 +57,6 @@ namespace Stacks.AlgebraicGeometry.ProjLargeDegrees
 universe u v w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [CommRing S] [AddCommGroup M] [Module S M]
@@ -68,8 +66,8 @@ variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
 /-- The constant family of fractions `y ↦ x / 1` of elements of the localized module fibers
 attached to an element `x` of `M`. -/
 def constFraction (x : M) :
-    ∀ y : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), ModuleFiber (M := M) 𝒮 y.1 :=
-  fun y => LocalizedModule.mk x (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl)
+    ∀ y : (⊤ : Opens (ProjectiveSpectrum.top 𝒮)), ModuleFiber (M := M) 𝒮 y.val :=
+  fun y => LocalizedModule.mk x (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl)
 
 /-- Equal gradings have equal groups of sections. -/
 theorem moduleSections_congr {𝒩₁ 𝒩₂ : ℤ → τ} [SetLike.GradedSMul 𝒮 𝒩₁]
@@ -83,8 +81,8 @@ variable (𝒩 : ℤ → τ) [DirectSum.Decomposition 𝒩] [SetLike.GradedSMul 
 omit [DirectSum.Decomposition 𝒩] in
 /-- The canonical global section of a homogeneous element is the constant family of fractions. -/
 theorem coe_degreeNToGlobalSections (p : ℤ) (x : 𝒩 p) :
-    (degreeNToGlobalSections 𝒮 𝒩 p x).1 = constFraction 𝒮 (x : M) :=
-  funext fun y => degreeNToGlobalSections_apply 𝒮 𝒩 p x y.1
+    (degreeNToGlobalSections 𝒮 𝒩 p x).val = constFraction 𝒮 (x : M) :=
+  funext fun y => degreeNToGlobalSections_apply 𝒮 𝒩 p x y.val
 
 omit [DirectSum.Decomposition 𝒩] in
 /-- The comparison in degree `p` is bijective exactly when distinct homogeneous elements of
@@ -104,7 +102,7 @@ theorem bijective_degreeNToGlobalSections_iff (p : ℤ) :
   · rintro ⟨hinj, hsurj⟩
     refine ⟨fun x₁ x₂ hx => hinj ?_, fun s => ?_⟩
     · simpa only [coe_degreeNToGlobalSections] using congrArg Subtype.val hx
-    · obtain ⟨x, hx⟩ := hsurj s.1 s.2
+    · obtain ⟨x, hx⟩ := hsurj s.val s.property
       exact ⟨x, Subtype.ext ((coe_degreeNToGlobalSections 𝒮 𝒩 p x).trans hx)⟩
 
 omit [DirectSum.Decomposition 𝒩] in
@@ -123,7 +121,8 @@ theorem bijective_degreeNToGlobalSections_addSubgroupGrading (p : ℤ)
     (h : Function.Bijective
       (degreeNToGlobalSections 𝒮 (Stacks.GradedModule.addSubgroupGrading 𝒩) p)) :
     Function.Bijective (degreeNToGlobalSections 𝒮 𝒩 p) := by
-  rwa [bijective_degreeNToGlobalSections_iff] at h ⊢
+  rw [bijective_degreeNToGlobalSections_iff] at h ⊢
+  exact h
 
 end Stacks.AlgebraicGeometry.ProjLargeDegrees
 

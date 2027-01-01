@@ -72,8 +72,8 @@ lemma isIso_homologyMap_mapHomologicalComplex_zero {K L : CochainComplex A ℤ} 
       ((L.sc 0).mapHomologyIso G).hom) := by
     rw [e]
     have h2 : IsIso (G.map (homologyMap f 0)) := inferInstance
-    exact @IsIso.comp_isIso _ _ _ _ _ _ _ (Iso.isIso_hom _) (by convert h2 using 0; exact Iff.rfl)
-  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ (Iso.isIso_hom _) this
+    exact IsIso.comp_isIso' inferInstance h2
+  exact IsIso.of_isIso_comp_right _ ((L.sc 0).mapHomologyIso G).hom
 
 end HomologicalComplex
 

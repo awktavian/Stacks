@@ -53,7 +53,7 @@ functors) and
 `CategoryTheory.SimplicialSiteSituation.derivedTransitionPullbackIsoMapDerivedCategory` (the
 derived pullback along a flat transition is the degreewise one). They are kept in separate
 declarations because the two spellings of the module categories of the simplicial components —
-`AlgebraicGeometry.RingedTopos.Modules` of
+`AlgebraicGeometry.RingedSite.Modules` of
 `CategoryTheory.SimplicialSiteSituation.componentRingedTopos`, and `SheafOfModules` over
 `CategoryTheory.SimplicialSiteSituation.componentRingSheaf` — agree only by `rfl` and not
 reducibly. Instance search does not cross between them, and the `Abelian` and

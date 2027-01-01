@@ -279,7 +279,7 @@ theorem representedInverse_target : representedInverse s t c hG ≫ t = s :=
 regarded in the site. -/
 noncomputable abbrev representedPairs : BigFppfOver B S hS :=
   schemeSiteObject B hS (BigFppfSite.contains_pullback_left B ((siteToOver B hS).map s)
-    ((siteToOver B hS).map t) R.left.2 R.left.2)
+    ((siteToOver B hS).map t) R.left.property R.left.property)
 
 /-- The first projection from the composable pairs. -/
 noncomputable abbrev representedFst : representedPairs s t ⟶ R :=
@@ -329,7 +329,7 @@ theorem isPullback_representedPairs :
 noncomputable abbrev representedTriples : BigFppfOver B S hS :=
   schemeSiteObject B hS (BigFppfSite.contains_pullback_left B
     ((siteToOver B hS).map (representedSnd s t)) ((siteToOver B hS).map (representedFst s t))
-    (representedPairs s t).left.2 (representedPairs s t).left.2)
+    (representedPairs s t).left.property (representedPairs s t).left.property)
 
 /-- The first projection from the composable triples to the composable pairs. -/
 noncomputable abbrev representedFst₃ : representedTriples s t ⟶ representedPairs s t :=

@@ -69,33 +69,33 @@ theorem exists_compatible_isPrimitiveRoot [IsSepClosed κ] (hℓ : (ℓ : κ) �
   have : NeZero (ℓ : κ) := ⟨hℓ⟩
   have hℓ1 : 1 < ℓ := (Fact.out : ℓ.Prime).one_lt
   have step : ∀ k, ∀ z : {z : κˣ // IsPrimitiveRoot z (ℓ ^ (k + 1))},
-      ∃ x : {x : κˣ // IsPrimitiveRoot x (ℓ ^ (k + 1 + 1))}, x.1 ^ ℓ = z.1 := by
+      ∃ x : {x : κˣ // IsPrimitiveRoot x (ℓ ^ (k + 1 + 1))}, x.val ^ ℓ = z.val := by
     intro k z
-    obtain ⟨y, hy⟩ := IsSepClosed.exists_pow_nat_eq (z.1 : κ) ℓ
+    obtain ⟨y, hy⟩ := IsSepClosed.exists_pow_nat_eq (z.val : κ) ℓ
     have hy0 : y ≠ 0 := by
       rintro rfl
-      exact z.1.ne_zero (by rw [← hy, zero_pow (Fact.out : ℓ.Prime).ne_zero])
+      exact z.val.ne_zero (by rw [← hy, zero_pow (Fact.out : ℓ.Prime).ne_zero])
     let x : κˣ := Units.mk0 y hy0
-    have hx : x ^ ℓ = z.1 := Units.ext (by simpa [x] using hy)
-    have hxz : ∀ j, x ^ ℓ ^ (j + 1) = z.1 ^ ℓ ^ j := fun j => by rw [pow_succ', pow_mul, hx]
+    have hx : x ^ ℓ = z.val := Units.ext (by simpa [x] using hy)
+    have hxz : ∀ j, x ^ ℓ ^ (j + 1) = z.val ^ ℓ ^ j := fun j => by rw [pow_succ', pow_mul, hx]
     refine ⟨⟨x, IsPrimitiveRoot.iff_orderOf.2 (orderOf_eq_prime_pow (hp := ⟨Fact.out⟩) ?_ ?_)⟩, hx⟩
     · rw [hxz]
-      exact z.2.pow_ne_one_of_pos_of_lt (pow_ne_zero _ (by omega))
+      exact z.property.pow_ne_one_of_pos_of_lt (pow_ne_zero _ (by omega))
         (Nat.pow_lt_pow_right hℓ1 (Nat.lt_succ_self k))
-    · rw [hxz, z.2.pow_eq_one]
+    · rw [hxz, z.property.pow_eq_one]
   obtain ⟨z₀, hz₀⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot κ (ℓ ^ (0 + 1))
   let z₁ : {z : κˣ // IsPrimitiveRoot z (ℓ ^ (0 + 1))} :=
     ⟨(hz₀.isUnit (by positivity)).unit, hz₀.isUnit_unit (by positivity)⟩
   let g : ∀ k, {z : κˣ // IsPrimitiveRoot z (ℓ ^ (k + 1))} := fun k =>
     Nat.rec z₁ (fun k z => Classical.choose (step k z)) k
-  refine ⟨fun k => Nat.casesOn k 1 fun k => (g k).1, fun k => ?_, fun k => ?_⟩
+  refine ⟨fun k => Nat.casesOn k 1 fun k => (g k).val, fun k => ?_, fun k => ?_⟩
   · cases k with
     | zero => simp
-    | succ k => exact (g k).2
+    | succ k => exact (g k).property
   · cases k with
     | zero =>
-      change (g 0).1 ^ ℓ = 1
-      simpa using (g 0).2.pow_eq_one
+      change (g 0).val ^ ℓ = 1
+      simpa using (g 0).property.pow_eq_one
     | succ k => exact Classical.choose_spec (step k (g k))
 
 section Character

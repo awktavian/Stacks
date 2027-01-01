@@ -253,26 +253,27 @@ theorem jacobsonSpace_locallyClosed_bijection
     (X : Type*) [TopologicalSpace X] [JacobsonSpace X] :
     ∃ Φ : {s : Set X // IsFiniteUnionLocallyClosed s} ≃
           {s : Set ↥(closedPoints X) // IsFiniteUnionLocallyClosed s},
-      (∀ E, (Φ E).1 = Subtype.val ⁻¹' E.1) ∧
-      (∀ E E', E.1 ⊆ E'.1 ↔ (Φ E).1 ⊆ (Φ E').1) ∧
-      (∀ E, IsLocallyClosed E.1 ↔ IsLocallyClosed (Φ E).1) ∧
-      (∀ E, IsOpen E.1 ↔ IsOpen (Φ E).1) ∧
-      (∀ E, IsClosed E.1 ↔ IsClosed (Φ E).1) := by
+      (∀ E, (Φ E).val = Subtype.val ⁻¹' E.val) ∧
+      (∀ E E', E.val ⊆ E'.val ↔ (Φ E).val ⊆ (Φ E').val) ∧
+      (∀ E, IsLocallyClosed E.val ↔ IsLocallyClosed (Φ E).val) ∧
+      (∀ E, IsOpen E.val ↔ IsOpen (Φ E).val) ∧
+      (∀ E, IsClosed E.val ↔ IsClosed (Φ E).val) := by
   have hbij : Function.Bijective
       (fun E : {s : Set X // IsFiniteUnionLocallyClosed s} =>
-        (⟨Subtype.val ⁻¹' E.1, E.2.preimage continuous_subtype_val⟩ :
+        (⟨Subtype.val ⁻¹' E.val, E.property.preimage continuous_subtypeVal⟩ :
           {s : Set ↥(closedPoints X) // IsFiniteUnionLocallyClosed s})) :=
-    ⟨fun E E' h => Subtype.ext ((E.2.eq_iff_preimage_eq E'.2).mpr (congrArg Subtype.val h)),
-     fun S => (exists_isFiniteUnionLocallyClosed_preimage_eq S.1 S.2).elim
+    ⟨fun E E' h =>
+      Subtype.ext ((E.property.eq_iff_preimage_eq E'.property).mpr (congrArg Subtype.val h)),
+     fun S => (exists_isFiniteUnionLocallyClosed_preimage_eq S.val S.property).elim
        fun E hE => ⟨⟨E, hE.1⟩, Subtype.ext hE.2⟩⟩
   refine ⟨Equiv.ofBijective _ hbij, fun _ => rfl,
-    fun E E' => E.2.subset_iff_preimage_subset E'.2, ?_, ?_, ?_⟩
+    fun E E' => E.property.subset_iff_preimage_subset E'.property, ?_, ?_, ?_⟩
   all_goals
     intro E
-    refine ⟨fun h => h.preimage continuous_subtype_val, fun h => ?_⟩
+    refine ⟨fun h => h.preimage continuous_subtypeVal, fun h => ?_⟩
   · obtain ⟨E', hE', hpre⟩ := exists_isLocallyClosed_preimage_eq _ h
-    exact (E.2.eq_iff_preimage_eq hE'.isFiniteUnionLocallyClosed).mpr hpre.symm ▸ hE'
+    exact (E.property.eq_iff_preimage_eq hE'.isFiniteUnionLocallyClosed).mpr hpre.symm ▸ hE'
   · obtain ⟨U, hU, hpre⟩ := exists_isOpen_preimage_eq _ h
-    exact (E.2.eq_iff_preimage_eq hU.isFiniteUnionLocallyClosed).mpr hpre.symm ▸ hU
+    exact (E.property.eq_iff_preimage_eq hU.isFiniteUnionLocallyClosed).mpr hpre.symm ▸ hU
   · obtain ⟨F, hF, hpre⟩ := exists_isClosed_preimage_eq _ h
-    exact (E.2.eq_iff_preimage_eq hF.isFiniteUnionLocallyClosed).mpr hpre.symm ▸ hF
+    exact (E.property.eq_iff_preimage_eq hF.isFiniteUnionLocallyClosed).mpr hpre.symm ▸ hF

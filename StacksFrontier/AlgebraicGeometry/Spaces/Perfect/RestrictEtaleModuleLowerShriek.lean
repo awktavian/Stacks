@@ -57,6 +57,11 @@ functors with the composite of their derived functors.
 * [Stacks Project, Tag 03LX](https://stacks.math.columbia.edu/tag/03LX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -102,10 +107,10 @@ section Derived
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
-variable [HasDerivedCategory.{w₁} (Modules.{u, u} B S hS U.1 U.2)]
-  [HasDerivedCategory.{w₂} (Modules.{u, u} B S hS X.1 X.2)]
-  [HasDerivedCategory.{w₃} (Modules.{u, u} B S hS V.1 V.2)]
-  [HasDerivedCategory.{w₄} (Modules.{u, u} B S hS W.1 W.2)]
+variable [HasDerivedCategory.{w₁} (Modules.{u, u} B S hS U.obj U.property)]
+  [HasDerivedCategory.{w₂} (Modules.{u, u} B S hS X.obj X.property)]
+  [HasDerivedCategory.{w₃} (Modules.{u, u} B S hS V.obj V.property)]
+  [HasDerivedCategory.{w₄} (Modules.{u, u} B S hS W.obj W.property)]
 
 /-- The canonical base-change map `j_{W!}(E|_W) ⟶ (j_!E)|_V` on unbounded derived categories of
 modules, for the extensions by zero `AlgebraicGeometry.Space.etaleModuleLowerShriek` and any choice

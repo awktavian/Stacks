@@ -226,7 +226,7 @@ theorem fppfSpacesEtaleAcyclic_of_space : FppfSpacesEtaleAcyclic Y := by
   have hR' : (fppfToSmallEtaleAbelianPushforward T T.bigEtaleSpaceSite rfl Y).Additive :=
     inferInstance
   have hu : IsIso (fppfToSmallEtaleAbelianAdjunction T T.bigEtaleSpaceSite rfl Y).unit :=
-    Stacks.Adjunction.isIso_unit_of_comp_iso_id _
+    CategoryTheory.Adjunction.isIso_unit_of_iso _
       (fppfToSmallEtale_abelianInverseImage_comp_restrictionIso T T.bigEtaleSpaceSite rfl Y)
   have hu' : IsIso ((fppfToSmallEtaleAbelianAdjunction T T.bigEtaleSpaceSite rfl Y).unit.app F) :=
     @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ hu F

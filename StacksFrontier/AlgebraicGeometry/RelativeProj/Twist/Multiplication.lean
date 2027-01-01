@@ -50,7 +50,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
 universe u w
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjTwistMultiplication
 
@@ -80,14 +79,14 @@ theorem mul_mem_integerGrading {i j : ℤ} {x y : S}
 /-- **The product of two twisted fraction representatives is a twisted fraction
 representative**, of the sum of the degrees. -/
 theorem isModuleFraction_mul {p q : ℤ} {U : Opens (ProjectiveSpectrum.top 𝒜)}
-    {a b : ∀ x : U, ModuleFiber (M := S) 𝒜 x.1}
+    {a b : ∀ x : U, ModuleFiber (M := S) 𝒜 x.val}
     (ha : IsModuleFraction 𝒜 (twistGrading (S := S) 𝒜 p) a)
     (hb : IsModuleFraction 𝒜 (twistGrading (S := S) 𝒜 q) b) :
     IsModuleFraction 𝒜 (twistGrading (S := S) 𝒜 (p + q)) (fun x => a x * b x) := by
   obtain ⟨n₁, m₁, s₁, hm₁, hs₁, hns₁, ha⟩ := ha
   obtain ⟨n₂, m₂, s₂, hm₂, hs₂, hns₂, hb⟩ := hb
   refine ⟨n₁ + n₂, m₁ * m₂, s₁ * s₂, ?_, SetLike.mul_mem_graded hs₁ hs₂,
-    fun x => x.1.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hns₁ x) (hns₂ x), fun x => ?_⟩
+    fun x => x.val.asHomogeneousIdeal.toIdeal.primeCompl.mul_mem (hns₁ x) (hns₂ x), fun x => ?_⟩
   · have hmul := mul_mem_integerGrading 𝒜 hm₁ hm₂
     have harg : (n₁ : ℤ) + p + ((n₂ : ℤ) + q) = ((n₁ + n₂ : ℕ) : ℤ) + (p + q) := by
       push_cast
@@ -102,10 +101,10 @@ have fraction representatives. -/
 theorem mul_mem_moduleSections {p q : ℤ} {U : Opens (ProjectiveSpectrum.top 𝒜)}
     (a : moduleSections 𝒜 (twistGrading (S := S) 𝒜 p) U)
     (b : moduleSections 𝒜 (twistGrading (S := S) 𝒜 q) U) :
-    (fun x => a.1 x * b.1 x) ∈ moduleSections 𝒜 (twistGrading (S := S) 𝒜 (p + q)) U := by
+    (fun x => a.val x * b.val x) ∈ moduleSections 𝒜 (twistGrading (S := S) 𝒜 (p + q)) U := by
   intro x
-  obtain ⟨V, hxV, iV, hfracV⟩ := a.2 x
-  obtain ⟨W, hxW, iW, hfracW⟩ := b.2 x
+  obtain ⟨V, hxV, iV, hfracV⟩ := a.property x
+  obtain ⟨W, hxW, iW, hfracW⟩ := b.property x
   refine ⟨V ⊓ W, ⟨hxV, hxW⟩, Opens.infLELeft _ _ ≫ iV, ?_⟩
   have hV := (moduleFractionPrelocal 𝒜 (twistGrading (S := S) 𝒜 p)).res
     (Opens.infLELeft V W) _ hfracV
@@ -119,14 +118,14 @@ def twistSectionsMul (p q : ℤ) (U : Opens (ProjectiveSpectrum.top 𝒜))
     (a : moduleSections 𝒜 (twistGrading (S := S) 𝒜 p) U)
     (b : moduleSections 𝒜 (twistGrading (S := S) 𝒜 q) U) :
     moduleSections 𝒜 (twistGrading (S := S) 𝒜 (p + q)) U :=
-  ⟨fun x => a.1 x * b.1 x, mul_mem_moduleSections 𝒜 a b⟩
+  ⟨fun x => a.val x * b.val x, mul_mem_moduleSections 𝒜 a b⟩
 
 /-- The value of the product of twisted sections at a point `x` is the product of their values
 at `x`. -/
 @[simp] theorem twistSectionsMul_apply (p q : ℤ) (U : Opens (ProjectiveSpectrum.top 𝒜))
     (a : moduleSections 𝒜 (twistGrading (S := S) 𝒜 p) U)
     (b : moduleSections 𝒜 (twistGrading (S := S) 𝒜 q) U) (x : U) :
-    (twistSectionsMul 𝒜 p q U a b).1 x = a.1 x * b.1 x := rfl
+    (twistSectionsMul 𝒜 p q U a b).val x = a.val x * b.val x := rfl
 
 end Stacks.ProjTwistMultiplication
 
@@ -161,7 +160,7 @@ theorem sectionsMap_twistSectionsMul (p q : ℤ) (U : Opens (ProjectiveSpectrum.
     sectionsMap φ hφ (p + q) U (twistSectionsMul 𝒜 p q U a b) =
       twistSectionsMul ℬ p q (U.comap (ProjectiveSpectrum.comap φ hφ))
         (sectionsMap φ hφ p U a) (sectionsMap φ hφ q U b) :=
-  Subtype.ext (funext fun y => fibreMap_mul φ hφ y.1 _ _)
+  Subtype.ext (funext fun y => fibreMap_mul φ hφ y.val _ _)
 
 end Stacks.ProjTwistComparison
 

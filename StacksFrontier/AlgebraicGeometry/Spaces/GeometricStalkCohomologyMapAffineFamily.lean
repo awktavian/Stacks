@@ -19,6 +19,9 @@ isomorphism. The proof reads the map of Equation 0DKF as the ring-level map of S
 square of geometric stalks and applies Stacks 0DJ8 to the covering family of these squares.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 attribute [-instance] SheafOfModules.hasBinBiprod
@@ -28,11 +31,6 @@ attribute [-instance] SheafOfModules.hasBinBiprod
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -78,8 +76,7 @@ theorem bijective_baseChangeTensorRingMap_of_isPushout {R A R' A' : Type u} [Com
   have h : ∀ z, baseChangeTensorRingMap (R := R) (A := A) (R' := R') (A' := A') z =
       Algebra.IsPushout.equiv R A R' A' z := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul a r =>
       rw [baseChangeTensorRingMap_tmul, Algebra.IsPushout.equiv_tmul]
     | add x y hx hy => rw [map_add, map_add, hx, hy]
@@ -175,7 +172,7 @@ theorem geometricBaseStalkMap_representedAffineStalkRingHom {U V V' U' : BigFppf
       representedAffineGlobalStalkRingHom B S hS V'
           (geometricPointMap (representedSpaceMap B S hS f₀').hom x)
         ((representedAffineCommRingCatHom B S hS g₀).hom a) := by
-  show (stalkStructureMap B S hS (representedSpaceMap B S hS g₀)
+  change (stalkStructureMap B S hS (representedSpaceMap B S hS g₀)
     (geometricPointMap (representedSpaceMap B S hS f₀').hom x)).hom
       ((eqToHom (congrArg (fun z => geometricStalkRing B S hS
         (X := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩) z)
@@ -195,7 +192,7 @@ open RingTheory.TorIndependence in
 is invertible at every geometric point of `U'` in every degree if and only if the composite
 `RΓ(U, K) ⊗ᴸ_{𝒪(V)} 𝒪(V') ⟶ RΓ(U', K')` of Stacks 065Z with the map induced by `φ` is an
 isomorphism. -/
-theorem forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_representedAffineSectionsBaseChangeComp
+theorem forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_affineSectionsBaseChangeComp
     {U V V' U' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj U)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V)]
     [IsAffine ((BigFppfOver.toScheme B S hS).obj V')]
@@ -240,7 +237,7 @@ theorem forall_isIso_geometricStalkBaseChangeCohomologyMap_iff_isIso_represented
   refine (forall_congr' fun x => forall_congr' fun n => (step₁ x n).trans
     (isIso_geometricStalkBaseChangeCohomologyMap_representedAffine_iff_of_kFlat B S hS f₀ g₀ f₀' g₀'
       w₀ x M hM.1 _ _ n)).trans ?_
-  refine forall_swap.trans ?_
+  refine forall_comm.trans ?_
   let : Algebra Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
       Γ((BigFppfOver.toScheme B S hS).obj U, ⊤) :=
     (representedAffineCommRingCatHom B S hS f₀).hom.toAlgebra

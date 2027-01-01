@@ -317,7 +317,7 @@ theorem siteHomEquiv_comp {V W : BigFppfOver 𝒞 𝒵 (Space.contains_specULift
     (h : W ⟶ siteObject 𝒞 𝒵 (Space.contains_specULiftZ 𝒞) hR b) :
     siteHomEquiv hR b V (g ≫ h) = siteHomEquiv hR b W h ≫
       ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).map g).appTop := by
-  show specRingHom (_ ≫ _) = _
+  change specRingHom (_ ≫ _) = _
   rw [specRingHom_comp]
   rfl
 
@@ -535,13 +535,13 @@ theorem specRingHom_lift_smul {W : Scheme.{u}} (m : W ⟶ multiplicativeGroupULi
     simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply,
       (action k p).μ_homogeneous 0 _ hC, gradedActionTensorMap_tmul_T,
       RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-      AlgEquiv.coe_ringEquiv, Algebra.TensorProduct.comm_tmul, MvPolynomial.eval₂Hom_C]
+      AlgEquiv.coe_toRingEquiv, Algebra.TensorProduct.comm_tmul, MvPolynomial.eval₂Hom_C]
     refine (specRingHom_lift_pullbackSpecIso_hom_tmul m q w _ _).trans ?_
     rw [LaurentPolynomial.T_zero, map_one, one_mul]
   · intro j
     simp only [CommRingCat.hom_comp, CommRingCat.hom_ofHom, RingHom.comp_apply, action_μ_X,
       gradedActionTensorMap_tmul_T, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
-      AlgEquiv.coe_ringEquiv,
+      AlgEquiv.coe_toRingEquiv,
       Algebra.TensorProduct.comm_tmul, MvPolynomial.eval₂Hom_X', smulPoint_apply,
       IsUnit.unit_spec]
     refine (specRingHom_lift_pullbackSpecIso_hom_tmul m q w _ _).trans ?_
@@ -742,8 +742,8 @@ noncomputable def arrowsYonedaEquiv (W : BigFppfOver 𝒞 𝒵 (Space.contains_s
     eqToHom (actionGroupoid_arrows_obj 𝒞 k p hU).symm
   left_inv y := by
     dsimp only
-    rw [← cancel_mono (eqToHom (actionGroupoid_arrows_obj 𝒞 k p hU)), Category.assoc,
-      eqToHom_trans, eqToHom_refl, Category.comp_id]
+    rw [← Iso.cancel_iso_hom_right _ _ (eqToIso (actionGroupoid_arrows_obj 𝒞 k p hU)),
+      eqToIso.hom, Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
     apply pullback.hom_ext
     · rw [pullback.lift_fst]
       apply prod.hom_ext
@@ -757,7 +757,7 @@ noncomputable def arrowsYonedaEquiv (W : BigFppfOver 𝒞 𝒵 (Space.contains_s
             y ≫ (actionGroupoid 𝒞 k p hU).source.hom ≫ (objectsIso 𝒞 k p hU).inv :=
           yonedaEquiv.injective (yonedaEquiv_yoneda_map _)
         rw [prod.lift_snd, this, source_hom_comp_objectsIso_inv]
-        simp
+        simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
   right_inv mh := by
     refine Prod.ext ?_ ?_
     · dsimp only
@@ -812,7 +812,7 @@ theorem gmHom_smul_toSchemeOver_map (W : BigFppfOver 𝒞 𝒵 (Space.contains_s
   apply specRingHom_injective
   refine (specRingHom_lift_smul k p (gmHom m).left
     ((BigFppfOver.toScheme 𝒞 𝒵 _).map h) (specULiftZIsTerminal.hom_ext _ _)).trans ?_
-  show _ = CommRingCat.ofHom (pointRingHom (actMap p (gmUnitsEquiv W m) h))
+  change _ = CommRingCat.ofHom (pointRingHom (actMap p (gmUnitsEquiv W m) h))
   rw [actMap, pointRingHom_pointOfCoords]
   rfl
 
@@ -852,13 +852,13 @@ theorem objectsIso_inv_target (W : BigFppfOver 𝒞 𝒵 (Space.contains_specULi
   have hx' : x = yonedaEquiv ((arrowsYonedaEquiv 𝒞 k p hU W).symm (m, h)) := by
     rw [hx, Equiv.apply_symm_apply]
   have he : arrowsEquiv 𝒞 k p hU W x = (gmUnitsEquiv W (yonedaEquiv m), h) := by
-    show (Equiv.prodCongr (yonedaEquiv.trans (gmUnitsEquiv W)) (Equiv.refl _))
+    change (Equiv.prodCongr (yonedaEquiv.trans (gmUnitsEquiv W)) (Equiv.refl _))
       (arrowsYonedaEquiv 𝒞 k p hU W (yonedaEquiv.symm x)) = _
     rw [← hx, Equiv.apply_symm_apply]
     rfl
   rw [he, hx', ← yonedaEquiv_comp, ← yonedaEquiv_comp, Category.assoc,
     target_hom_comp_objectsIso_inv]
-  show yonedaEquiv ((pullback.lift _ _ _ ≫ eqToHom _) ≫ eqToHom _ ≫ _) = _
+  change yonedaEquiv ((pullback.lift _ _ _ ≫ eqToHom _) ≫ eqToHom _ ≫ _) = _
   rw [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
   let t := (isTerminalBaseAlgebraicSpace 𝒞).from (yoneda.obj W)
   let ptG : Over.mk t ⟶ groupOver 𝒞 := Over.homMk (prod.lift t m) (prod.lift_fst _ _)
@@ -995,7 +995,7 @@ theorem actMap_eq_self_iff_coe {W : BigFppfOver 𝒞 𝒵 (Space.contains_specUL
   rw [← pointStabilizer_eq_rootsUnitsSubgroup p i _ hh]
   constructor
   · intro he
-    show smulPoint p γ (coord h) = coord h
+    change smulPoint p γ (coord h) = coord h
     rw [← coord_actMap_eq_smulPoint, he]
   · intro hγ
     exact hom_ext_coord (scalarMap_actMap p γ h)
@@ -1056,13 +1056,13 @@ theorem exists_comp_specMap_quotient_iff {X : Scheme.{u}} {A : Type u} [CommRing
   constructor
   · rintro ⟨f, rfl⟩ a ha
     rw [RingHom.mem_ker, specRingHom_comp_specMap]
-    show (specRingHom f).hom (Ideal.Quotient.mk I a) = 0
+    change (specRingHom f).hom (Ideal.Quotient.mk I a) = 0
     rw [Ideal.Quotient.eq_zero_iff_mem.2 ha, map_zero]
   · intro hI
     refine ⟨specHomEquiv.symm (CommRingCat.ofHom (Ideal.Quotient.lift I (specRingHom g).hom hI)),
       specRingHom_injective ?_⟩
     rw [specRingHom_comp_specMap]
-    show _ ≫ specHomEquiv (specHomEquiv.symm _) = _
+    change _ ≫ specHomEquiv (specHomEquiv.symm _) = _
     rw [Equiv.apply_symm_apply]
     ext a
     rfl
@@ -1383,22 +1383,22 @@ variable {W : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)}
 /-- The `i`-th coordinate of a point of `X_i`, as a unit. -/
 noncomputable def stratumUnit {i : ℕ} (x : (stratumSubfunctor hU i).obj (Opposite.op W)) :
     (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ :=
-  x.2.2.unit
+  x.property.2.unit
 
 /-- The value of `AlgebraicGeometry.PPowerWeighted.stratumUnit`. -/
 @[simp] theorem stratumUnit_val {i : ℕ} (x : (stratumSubfunctor hU i).obj (Opposite.op W)) :
-    (stratumUnit x).val = coord x.1 i :=
-  x.2.2.unit_spec
+    (stratumUnit x).val = coord x.val i :=
+  x.property.2.unit_spec
 
 /-- The coarse map of the stratum `X_i`: `y_m = x_{i+1+m} / x_i ^ p ^ (m + 1)`. -/
 noncomputable def coarseMapCoe {i : ℕ} (x : (stratumSubfunctor hU i).obj (Opposite.op W)) :
     W ⟶ totalSiteObject 𝒞 k hU :=
-  pointOfCoords (scalarMap x.1) (coarseCoords p i (coord x.1) (stratumUnit x))
+  pointOfCoords (scalarMap x.val) (coarseCoords p i (coord x.val) (stratumUnit x))
 
 /-- The coarse map of the stratum `X_∞`: the structure morphism to `Spec k`. -/
 noncomputable def coarseMapTop (x : (stratumSubfunctor hU ⊤).obj (Opposite.op W)) :
     W ⟶ specFieldSiteObject hU :=
-  (siteHomEquiv (contains_specField hU) _ W).symm (CommRingCat.ofHom (scalarMap x.1))
+  (siteHomEquiv (contains_specField hU) _ W).symm (CommRingCat.ofHom (scalarMap x.val))
 
 /-- **The coarse maps `X_a ⟶ M_a`.** -/
 noncomputable def coarseMap : (a : WithTop ℕ) →
@@ -1416,13 +1416,13 @@ theorem coarseMap_top (x : (stratumSubfunctor hU ⊤).obj (Opposite.op W)) :
 
 /-- The coarse map of `X_i` keeps the `k`-algebra structure. -/
 theorem scalarMap_coarseMapCoe {i : ℕ} (x : (stratumSubfunctor hU i).obj (Opposite.op W)) :
-    scalarMap (coarseMapCoe p x) = scalarMap x.1 := by
+    scalarMap (coarseMapCoe p x) = scalarMap x.val := by
   simp [coarseMapCoe]
 
 /-- The coordinates of the coarse map of `X_i`. -/
 theorem coord_coarseMapCoe {i : ℕ} (x : (stratumSubfunctor hU i).obj (Opposite.op W)) (m : ℕ) :
     coord (coarseMapCoe p x) m =
-      coord x.1 (i + 1 + m) * ((stratumUnit x)⁻¹ ^ p ^ (m + 1) : _ˣ) := by
+      coord x.val (i + 1 + m) * ((stratumUnit x)⁻¹ ^ p ^ (m + 1) : _ˣ) := by
   simp [coarseMapCoe, coarseCoords]
 
 /-- The point of `X_a` obtained by acting on a point of `X_a`. -/
@@ -1430,7 +1430,7 @@ noncomputable def actMapStratum (a : WithTop ℕ)
     (γ : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj W, ⊤))ˣ)
     (x : (stratumSubfunctor hU a).obj (Opposite.op W)) :
     (stratumSubfunctor hU a).obj (Opposite.op W) :=
-  ⟨actMap p γ x.1, (actMap_mem_stratumSubfunctor_iff p a γ x.1).2 x.2⟩
+  ⟨actMap p γ x.val, (actMap_mem_stratumSubfunctor_iff p a γ x.val).2 x.property⟩
 
 /-- The `i`-th coordinate of `γ • x` is `γ ^ p ^ i` times that of `x`. -/
 theorem stratumUnit_actMapStratum {i : ℕ}
@@ -1439,7 +1439,7 @@ theorem stratumUnit_actMapStratum {i : ℕ}
     stratumUnit (actMapStratum p (i : WithTop ℕ) γ x) = γ ^ p ^ i * stratumUnit x := by
   apply Units.ext
   rw [stratumUnit_val, Units.val_mul, Units.val_pow_eq_pow_val, stratumUnit_val]
-  exact coord_actMap p γ x.1 i
+  exact coord_actMap p γ x.val i
 
 /-- **The coarse maps are invariant under the action.** -/
 theorem coarseMap_actMapStratum (a : WithTop ℕ)
@@ -1448,14 +1448,14 @@ theorem coarseMap_actMapStratum (a : WithTop ℕ)
     coarseMap p a (actMapStratum p a γ x) = coarseMap p a x := by
   induction a using WithTop.recTopCoe with
   | top =>
-    show (siteHomEquiv _ _ W).symm (CommRingCat.ofHom (scalarMap (actMap p γ x.1))) =
-      (siteHomEquiv _ _ W).symm (CommRingCat.ofHom (scalarMap x.1))
+    change (siteHomEquiv _ _ W).symm (CommRingCat.ofHom (scalarMap (actMap p γ x.val))) =
+      (siteHomEquiv _ _ W).symm (CommRingCat.ofHom (scalarMap x.val))
     rw [scalarMap_actMap]
   | coe i =>
-    show pointOfCoords (scalarMap (actMap p γ x.1))
-        (coarseCoords p i (coord (actMap p γ x.1))
+    change pointOfCoords (scalarMap (actMap p γ x.val))
+        (coarseCoords p i (coord (actMap p γ x.val))
           (stratumUnit (actMapStratum p (i : WithTop ℕ) γ x))) =
-      pointOfCoords (scalarMap x.1) (coarseCoords p i (coord x.1) (stratumUnit x))
+      pointOfCoords (scalarMap x.val) (coarseCoords p i (coord x.val) (stratumUnit x))
     rw [stratumUnit_actMapStratum, scalarMap_actMap, coord_actMap_eq_smulPoint,
       coarseCoords_smulPoint]
 
@@ -1463,7 +1463,7 @@ theorem coarseMap_actMapStratum (a : WithTop ℕ)
 noncomputable def restrictStratum {V : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)} (g : V ⟶ W)
     {a : WithTop ℕ} (x : (stratumSubfunctor hU a).obj (Opposite.op W)) :
     (stratumSubfunctor hU a).obj (Opposite.op V) :=
-  ⟨g ≫ x.1, (stratumSubfunctor hU a).map g.op x.2⟩
+  ⟨g ≫ x.val, (stratumSubfunctor hU a).map g.op x.property⟩
 
 /-- `AlgebraicGeometry.PPowerWeighted.restrictStratum` is the restriction map of the subfunctor. -/
 theorem restrictStratum_eq {V : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)} (g : V ⟶ W)
@@ -1477,21 +1477,21 @@ theorem coarseMap_restrictStratum {V : BigFppfOver 𝒞 𝒵 (Space.contains_spe
     coarseMap p a (restrictStratum g x) = g ≫ coarseMap p a x := by
   induction a using WithTop.recTopCoe with
   | top =>
-    show (siteHomEquiv _ _ V).symm (CommRingCat.ofHom (scalarMap (g ≫ x.1))) =
-      g ≫ (siteHomEquiv _ _ W).symm (CommRingCat.ofHom (scalarMap x.1))
+    change (siteHomEquiv _ _ V).symm (CommRingCat.ofHom (scalarMap (g ≫ x.val))) =
+      g ≫ (siteHomEquiv _ _ W).symm (CommRingCat.ofHom (scalarMap x.val))
     apply (siteHomEquiv (contains_specField hU) _ V).injective
     rw [siteHomEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
     ext1
-    exact scalarMap_comp g x.1
+    exact scalarMap_comp g x.val
   | coe i =>
-    show pointOfCoords (scalarMap (g ≫ x.1))
-        (coarseCoords p i (coord (g ≫ x.1)) (stratumUnit (restrictStratum g x))) =
-      g ≫ pointOfCoords (scalarMap x.1) (coarseCoords p i (coord x.1) (stratumUnit x))
+    change pointOfCoords (scalarMap (g ≫ x.val))
+        (coarseCoords p i (coord (g ≫ x.val)) (stratumUnit (restrictStratum g x))) =
+      g ≫ pointOfCoords (scalarMap x.val) (coarseCoords p i (coord x.val) (stratumUnit x))
     have hu : stratumUnit (restrictStratum g x) =
         Units.map (restrict g).toMonoidHom (stratumUnit x) := by
       apply Units.ext
       rw [stratumUnit_val, Units.coe_map, stratumUnit_val]
-      exact coord_comp g x.1 i
+      exact coord_comp g x.val i
     rw [comp_pointOfCoords, scalarMap_comp, hu, coord_comp_eq]
     congr 1
     funext m
@@ -1527,12 +1527,12 @@ theorem coarseMap_coarseSection (a : WithTop ℕ) (y : W ⟶ coarseSiteObject hU
   induction a using WithTop.recTopCoe with
   | top =>
     apply (siteHomEquiv (contains_specField hU) _ W).injective
-    show (siteHomEquiv _ _ W) ((siteHomEquiv _ _ W).symm _) = _
+    change (siteHomEquiv _ _ W) ((siteHomEquiv _ _ W).symm _) = _
     rw [Equiv.apply_symm_apply]
     ext1
     exact scalarMap_pointOfCoords _ _
   | coe i =>
-    show coarseMapCoe p (coarseSectionCoe i y) = y
+    change coarseMapCoe p (coarseSectionCoe i y) = y
     have hu : stratumUnit (coarseSectionCoe (hU := hU) i y) = 1 :=
       Units.ext (by simp [coarseSectionCoe])
     refine hom_ext_coord ?_ (fun m => ?_)
@@ -1541,7 +1541,7 @@ theorem coarseMap_coarseSection (a : WithTop ℕ) (y : W ⟶ coarseSiteObject hU
     · rw [coord_coarseMapCoe, hu]
       simp only [coarseSectionCoe, coord_pointOfCoords, inv_one, one_pow, Units.val_one,
         mul_one]
-      rw [if_neg (by omega), if_neg (by omega)]
+      rw [ite_eq_right (by omega), ite_eq_right (by omega)]
       congr 1
       omega
 
@@ -1550,7 +1550,7 @@ theorem coarseSectionTop_naturality {V : BigFppfOver 𝒞 𝒵 (Space.contains_s
     (g : V ⟶ W) (y : W ⟶ specFieldSiteObject hU) :
     coarseSectionTop (g ≫ y) = restrictStratum g (coarseSectionTop y) := by
   apply Subtype.ext
-  show pointOfCoords _ _ = g ≫ pointOfCoords _ _
+  change pointOfCoords _ _ = g ≫ pointOfCoords _ _
   rw [comp_pointOfCoords, siteHomEquiv_comp]
   congr 1
   funext j
@@ -1561,7 +1561,7 @@ theorem coarseSectionCoe_naturality {V : BigFppfOver 𝒞 𝒵 (Space.contains_s
     (g : V ⟶ W) (i : ℕ) (y : W ⟶ totalSiteObject 𝒞 k hU) :
     coarseSectionCoe i (g ≫ y) = restrictStratum g (coarseSectionCoe i y) := by
   apply Subtype.ext
-  show pointOfCoords _ _ = g ≫ pointOfCoords _ _
+  change pointOfCoords _ _ = g ≫ pointOfCoords _ _
   rw [comp_pointOfCoords, scalarMap_comp]
   congr 1
   funext j
@@ -1617,7 +1617,7 @@ theorem restrict_comp {V V' : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ �
 
 /-- The coordinates of the coarse map of `X_i` are the invariants. -/
 theorem coord_coarseMapCoe_eq {i : ℕ} (x : (stratumSubfunctor hU i).obj (Opposite.op W)) :
-    coord (coarseMapCoe p x) = coarseCoords p i (coord x.1) (stratumUnit x) :=
+    coord (coarseMapCoe p x) = coarseCoords p i (coord x.val) (stratumUnit x) :=
   funext fun m => by simp [coarseMapCoe]
 
 /-- The ring `Γ(W)[s] ⧸ (s ^ n - c)` adjoining an `n`-th root of a unit `c` of `Γ(W)`. -/
@@ -1793,24 +1793,24 @@ theorem exists_covering_actMap_eq (hp : 0 < p) (a : WithTop ℕ)
     ∃ R : Sieve W, R ∈ BigFppfOver.topology 𝒞 𝒵 (Space.contains_specULiftZ 𝒞) W ∧
       ∀ ⦃V : BigFppfOver 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)⦄ (g : V ⟶ W), R.arrows g →
         ∃ γ : (Γ((BigFppfOver.toScheme 𝒞 𝒵 (Space.contains_specULiftZ 𝒞)).obj V, ⊤))ˣ,
-          actMap p γ (g ≫ x.1) = g ≫ y.1 := by
+          actMap p γ (g ≫ x.val) = g ≫ y.val := by
   induction a using WithTop.recTopCoe with
   | top =>
-    have hs : scalarMap x.1 = scalarMap y.1 := by
+    have hs : scalarMap x.val = scalarMap y.val := by
       have := congrArg (siteHomEquiv (contains_specField hU) _ W) hxy
       simp only [coarseMap_top, coarseMapTop, Equiv.apply_symm_apply] at this
       exact congrArg CommRingCat.Hom.hom this
-    have hxy' : x.1 = y.1 :=
-      hom_ext_coord hs (fun j => (x.2 j).trans (y.2 j).symm)
+    have hxy' : x.val = y.val :=
+      hom_ext_coord hs (fun j => (x.property j).trans (y.property j).symm)
     refine ⟨⊤, GrothendieckTopology.top_mem _ _, fun V g _ => ⟨1, ?_⟩⟩
     rw [actMap_one, hxy']
   | coe i =>
     have hxy₀ : coarseMapCoe p x = coarseMapCoe p y := hxy
-    have hs : scalarMap x.1 = scalarMap y.1 := by
+    have hs : scalarMap x.val = scalarMap y.val := by
       have := congrArg scalarMap hxy₀
       rwa [scalarMap_coarseMapCoe, scalarMap_coarseMapCoe] at this
-    have hc : coarseCoords p i (coord x.1) (stratumUnit x) =
-        coarseCoords p i (coord y.1) (stratumUnit y) := by
+    have hc : coarseCoords p i (coord x.val) (stratumUnit x) =
+        coarseCoords p i (coord y.val) (stratumUnit y) := by
       have := congrArg coord hxy₀
       rwa [coord_coarseMapCoe_eq, coord_coarseMapCoe_eq] at this
     have hn : 0 < p ^ i := pow_pos hp i
@@ -1822,9 +1822,10 @@ theorem exists_covering_actMap_eq (hp : 0 < p) (a : WithTop ℕ)
     · rw [scalarMap_actMap, scalarMap_comp, scalarMap_comp, hs]
     · rw [coord_actMap_eq_smulPoint]
       rw [coord_comp_eq, coord_comp_eq]
-      refine congrFun (smulPoint_eq_of_coarseCoords_eq _ p i x.2 y.2 (stratumUnit_val x)
+      refine congrFun (smulPoint_eq_of_coarseCoords_eq _ p i x.property y.property
+          (stratumUnit_val x)
         (stratumUnit_val y) hc _ ?_) j
-      show (restrict h (isUnit_rootCoverRoot (p ^ i) hn c).unit.val) ^ p ^ i = _
+      change (restrict h (isUnit_rootCoverRoot (p ^ i) hn c).unit.val) ^ p ^ i = _
       rw [IsUnit.unit_spec, ← map_pow, rootCoverRoot_pow', restrict_comp]
 
 end Transitivity

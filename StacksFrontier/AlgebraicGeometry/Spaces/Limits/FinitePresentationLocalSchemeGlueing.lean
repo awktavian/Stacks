@@ -172,7 +172,7 @@ theorem isSubterminal_localObj (s : S) : IsSubterminal (localObj B S hS s) :=
 
 /-- The punctured local scheme `Spec 𝒪_{S,s} ∖ {s}`, as the open complement of the closed point
 of `Spec 𝒪_{S,s}`. -/
-def puncturedOpens (s : S) : (Spec (S.presheaf.stalk s)).Opens :=
+noncomputable def puncturedOpens (s : S) : (Spec (S.presheaf.stalk s)).Opens :=
   ⟨{IsLocalRing.closedPoint (S.presheaf.stalk s)}ᶜ,
     (IsLocalRing.isClosed_singleton_closedPoint _).isOpen_compl⟩
 
@@ -228,7 +228,7 @@ theorem preimage_eq_puncturedOpens {s : S} {F : Set S} (hF : ∀ x ∈ F, IsClos
     (hsF : s ∈ F) (U : S.Opens) (hU : (U : Set S) = Fᶜ) :
     S.fromSpecStalk s ⁻¹ᵁ U = puncturedOpens S s := by
   ext y
-  show S.fromSpecStalk s y ∈ (U : Set S) ↔
+  change S.fromSpecStalk s y ∈ (U : Set S) ↔
     y ∉ ({IsLocalRing.closedPoint (S.presheaf.stalk s)} : Set (Spec (S.presheaf.stalk s)))
   rw [hU]
   constructor
@@ -299,7 +299,7 @@ theorem isPullback_punctured {s : S} {F : Set S} (hF : ∀ x ∈ F, IsClosed {x}
 
 /-- **The affine open neighbourhoods of `s`, as a cofiltered system of objects of the site.** -/
 noncomputable def nbhdSystem (s : S) : AffineOpenNhds S s ⥤ BigFppfOver B S hS where
-  obj W := opensObj B S hS W.obj.1
+  obj W := opensObj B S hS W.obj.val
   map f := opensHomOfLE B S hS (leOfHom ((affineOpenNhds S s).ι.map f))
   map_id _ := isSubterminal_opensObj B S hS _ _ _
   map_comp _ _ := isSubterminal_opensObj B S hS _ _ _
@@ -308,7 +308,7 @@ noncomputable def nbhdSystem (s : S) : AffineOpenNhds S s ⥤ BigFppfOver B S hS
 cofiltered system of objects of the site.** -/
 noncomputable def nbhdInterSystem (s : S) (U : S.Opens) :
     AffineOpenNhds S s ⥤ BigFppfOver B S hS where
-  obj W := opensObj B S hS (U ⊓ W.obj.1)
+  obj W := opensObj B S hS (U ⊓ W.obj.val)
   map f := opensHomOfLE B S hS (inf_le_inf_left U (leOfHom ((affineOpenNhds S s).ι.map f)))
   map_id _ := isSubterminal_opensObj B S hS _ _ _
   map_comp _ _ := isSubterminal_opensObj B S hS _ _ _
@@ -321,20 +321,20 @@ theorem range_localObj_subset {s : S} (V : S.Opens) (hs : s ∈ V) :
   have hy : S.fromSpecStalk s y ⤳ s := by
     have h := Set.mem_range_self (f := S.fromSpecStalk s) y
     rwa [Scheme.range_fromSpecStalk] at h
-  exact hy.mem_open V.2 hs
+  exact hy.mem_open V.is_open' hs
 
 /-- The legs of the cone of the local scheme over the neighbourhoods of `s`. -/
 noncomputable def localToNbhd (s : S) (W : AffineOpenNhds S s) :
     localObj B S hS s ⟶ (nbhdSystem B S hS s).obj W :=
-  toOpensObj B S hS W.obj.1 (range_localObj_subset B hS W.obj.1 W.obj.2)
+  toOpensObj B S hS W.obj.val (range_localObj_subset B hS W.obj.val W.obj.property)
 
 /-- The legs of the cone of the punctured local scheme over the intersections of the
 neighbourhoods of `s` with `U`. -/
 noncomputable def puncturedToNbhdInter {s : S} {F : Set S} (hF : ∀ x ∈ F, IsClosed {x})
     (hsF : s ∈ F) (U : S.Opens) (hU : (U : Set S) = Fᶜ) (W : AffineOpenNhds S s) :
     puncturedObj B S hS s ⟶ (nbhdInterSystem B S hS s U).obj W :=
-  toOpensObj B S hS (U ⊓ W.obj.1) (fun _ hx => ⟨range_puncturedObj_subset B hS hF hsF U hU hx,
-    (range_localObj_subset B hS W.obj.1 W.obj.2 (by
+  toOpensObj B S hS (U ⊓ W.obj.val) (fun _ hx => ⟨range_puncturedObj_subset B hS hF hsF U hU hx,
+    (range_localObj_subset B hS W.obj.val W.obj.property (by
       obtain ⟨y, rfl⟩ := hx
       exact ⟨(puncturedOpens S s).ι y, rfl⟩))⟩)
 
@@ -359,9 +359,9 @@ theorem isAffineHom_yoneda_map_of_isAffineHom {X Y : BigFppfOver B S hS} (φ : X
 `Spec 𝒪_{S,s} ⟶ W`. -/
 theorem toScheme_map_localToNbhd (s : S) (W : AffineOpenNhds S s) :
     (BigFppfOver.toScheme B S hS).map (localToNbhd B S hS s W) =
-      Scheme.Opens.fromSpecStalkOfMem W.obj.1 s W.obj.2 :=
-  (IsOpenImmersion.lift_uniq (Scheme.Opens.ι (X := S) W.obj.1) (S.fromSpecStalk s) _
-    (Scheme.Opens.fromSpecStalkOfMem W.obj.1 s W.obj.2)
+      Scheme.Opens.fromSpecStalkOfMem W.obj.val s W.obj.property :=
+  (IsOpenImmersion.lift_uniq (Scheme.Opens.ι (X := S) W.obj.val) (S.fromSpecStalk s) _
+    (Scheme.Opens.fromSpecStalkOfMem W.obj.val s W.obj.property)
     (Scheme.Opens.fromSpecStalkOfMem_ι _ _ _)).symm
 
 /-- The cone of the local scheme over the affine open neighbourhoods of `s`. -/
@@ -418,7 +418,7 @@ include hS in
 /-- There are fewer affine open neighbourhoods of `s` than the cutoff of the site. -/
 theorem mk_affineOpenNhds_lt (s : S) : Cardinal.mk (AffineOpenNhds S s) < B.cutoff := by
   refine (Cardinal.mk_le_of_injective (f := fun W : AffineOpenNhds S s =>
-    (⟨W.obj.1, W.property⟩ : S.affineOpens)) fun W W' h => ?_).trans_lt
+    (⟨W.obj.val, W.property⟩ : S.affineOpens)) fun W W' h => ?_).trans_lt
     (S.mk_affineOpens_le_size.trans_lt hS)
   obtain ⟨⟨V, hV⟩, hA⟩ := W
   obtain ⟨⟨V', hV'⟩, hA'⟩ := W'
@@ -443,9 +443,9 @@ of `s` with `U` are affine: each is a base change of a transition morphism of th
 neighbourhoods. -/
 theorem isAffineHom_nbhdInterSystem (s : S) (U : S.Opens) {W W' : AffineOpenNhds S s}
     (f : W ⟶ W') : Space.IsAffineHom B S hS ((nbhdInterSystem B S hS s U ⋙ yoneda).map f) := by
-  have h : W.obj.1 ≤ W'.obj.1 := leOfHom ((affineOpenNhds S s).ι.map f)
-  have hpb := isPullback_homOfLE S (X := U ⊓ W'.obj.1) (Y := W.obj.1) (Z := W'.obj.1)
-    (P := U ⊓ W.obj.1) (inf_le_inf_left U h) inf_le_right inf_le_right h
+  have h : W.obj.val ≤ W'.obj.val := leOfHom ((affineOpenNhds S s).ι.map f)
+  have hpb := isPullback_homOfLE S (X := U ⊓ W'.obj.val) (Y := W.obj.val) (Z := W'.obj.val)
+    (P := U ⊓ W.obj.val) (inf_le_inf_left U h) inf_le_right inf_le_right h
     (by rw [inf_assoc, inf_eq_right.2 h])
   exact isAffineHom_yoneda_map_of_isAffineHom B S hS _
     (MorphismProperty.of_isPullback (P := @AlgebraicGeometry.IsAffineHom.{u}) hpb.flip
@@ -463,9 +463,9 @@ theorem isQuasiCompactSpace_nbhdInterSystem (s : S) (U : S.Opens) (hqc : QuasiCo
     (W : AffineOpenNhds S s) :
     Space.IsQuasiCompactSpace B S hS ((nbhdInterSystem B S hS s U ⋙ yoneda).obj W) := by
   refine Space.isQuasiCompactSpace_yoneda_of_compactSpace B S hS _ ?_
-  have h₁ : IsCompact (U.ι ⁻¹' (W.obj.1 : Set S)) :=
-    hqc.isCompact_preimage _ W.obj.1.2 (IsAffineOpen.isCompact W.property)
-  have h₂ : IsCompact ((U ⊓ W.obj.1 : S.Opens) : Set S) := by
+  have h₁ : IsCompact (U.ι ⁻¹' (W.obj.val : Set S)) :=
+    hqc.isCompact_preimage _ W.obj.val.is_open' (IsAffineOpen.isCompact W.property)
+  have h₂ : IsCompact ((U ⊓ W.obj.val : S.Opens) : Set S) := by
     have := h₁.image U.ι.continuous
     rwa [Set.image_preimage_eq_inter_range, Scheme.Opens.range_ι, Set.inter_comm] at this
   exact isCompact_iff_compactSpace.1 h₂
@@ -486,7 +486,7 @@ theorem isAbsolutelyQuasiSeparated_nbhdInterSystem (s : S) (U : S.Opens)
   Space.isAbsolutelyQuasiSeparated_yoneda_obj B S hS B.contains_terminal _
     (@Topology.IsOpenEmbedding.quasiSeparatedSpace _ _ _ _ _
       (inferInstanceAs (QuasiSeparatedSpace ((affineOpenNhdsDiagram S s).obj W)))
-      (S.homOfLE (inf_le_right : U ⊓ W.obj.1 ≤ W.obj.1)).isOpenEmbedding)
+      (S.homOfLE (inf_le_right : U ⊓ W.obj.val ≤ W.obj.val)).isOpenEmbedding)
 
 /-- A system of subterminal objects of the site has uniformly bounded base changes. -/
 private theorem baseChangeSizeBounded_of_isSubterminal {I : Type u} [Category.{u} I]
@@ -539,12 +539,12 @@ spaces of finite presentation, and Stacks 0E8Z for the coverings `S = U ∪ W` c
 theorem isEquivalence_glueingFunctor_closedPoint {s : S} (hs : IsClosed ({s} : Set S))
     (U : S.Opens) (hU : (U : Set S) = {s}ᶜ) (hqc : QuasiCompact U.ι) :
     (glueingFunctor B S hS (isPullback_punctured B S hS (F := {s})
-      (fun x hx => (Set.mem_singleton_iff.1 hx) ▸ hs) (Set.mem_singleton s) U
+      (by simpa using hs) (Set.mem_singleton s) U
         hU).w).IsEquivalence := by
   have hF : ∀ x ∈ ({s} : Set S), IsClosed {x} := fun x hx => (Set.mem_singleton_iff.1 hx) ▸ hs
   exact isEquivalence_glueingFunctor_of_colimit B S hS (s := s)
     (isPullback_punctured B S hS hF (Set.mem_singleton s) U hU)
-    (hsqW := fun W => isPullback_opensObj_inf B S hS U W.obj.1)
+    (hsqW := fun W => isPullback_opensObj_inf B S hS U W.obj.val)
     (hpNU := fun _ => isSubterminal_opensObj B S hS _ _ _)
     (hpNW := fun _ => isSubterminal_opensObj B S hS _ _ _)
     (hiUn := fun _ => isSubterminal_opensObj B S hS _ _ _)
@@ -552,9 +552,9 @@ theorem isEquivalence_glueingFunctor_closedPoint {s : S} (hs : IsClosed ({s} : S
     (isFinitePresentationColimit_localCone B S hS s)
     (isFinitePresentationColimit_puncturedCone B S hS hF (Set.mem_singleton s) U hU hqc)
     (inferInstanceAs (IsOpenImmersion U.ι))
-    (fun W => inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := S) W.obj.1)))
+    (fun W => inferInstanceAs (IsOpenImmersion (Scheme.Opens.ι (X := S) W.obj.val)))
     ((Scheme.Opens.range_ι U).trans hU)
-    (fun W => (Scheme.Opens.range_ι (X := S) W.obj.1).symm ▸ W.obj.2)
+    (fun W => (Scheme.Opens.range_ι (X := S) W.obj.val).symm ▸ W.obj.property)
 
 end AlgebraicGeometry.FinitePresentationSpacesOver
 

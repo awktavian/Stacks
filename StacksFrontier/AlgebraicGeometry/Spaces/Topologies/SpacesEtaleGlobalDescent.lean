@@ -213,7 +213,7 @@ functors of sites it compares are equal on the nose. -/
 theorem sliceMate_app_hom_app {V U : SpacesEtale B S hS X} (φ : V ⟶ U)
     (M : Sheaf (topology B S hS U.obj.left) (Type (u + 1))) (T : (Over V)ᵒᵖ) :
     ((sliceMate B S hS φ).app M).hom.app T = 𝟙 _ := by
-  show M.obj.map (𝟙 _) ≫ M.obj.map (𝟙 _) = 𝟙 _
+  change M.obj.map (𝟙 _) ≫ M.obj.map (𝟙 _) = 𝟙 _
   simp only [CategoryTheory.Functor.map_id, Category.comp_id]
 
 /-! ### The identity coherence -/
@@ -523,7 +523,7 @@ surjective on points, sheaves of sets on the spaces-étale site of `X` are equiv
 data for the family in the pseudofunctor of spaces-étale inverse images. -/
 theorem isEquivalence_toDescentData_spacesEtalePseudofunctor_of_jointlySurjective
     {I : Type t} (U : I → SpacesEtale B S hS X)
-    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).1 ((U i).obj.hom).hom))
+    (hsurj : (⋃ i, Set.range (pointsMap B S hS ((U i).obj.left).obj ((U i).obj.hom).hom))
       = Set.univ) :
     ((spacesEtalePseudofunctor B S hS).toDescentData
       (fun i => (U i).obj.hom)).IsEquivalence := by
@@ -554,7 +554,7 @@ satisfying the cocycle condition. -/
 @[stacks 0GFS "for the pseudofunctor of spaces-étale inverse images"]
 theorem isEquivalence_toDescentData_spacesEtalePseudofunctor_of_isEtaleCovering
     {I : Type t} (Y : I → AlgebraicSpaces B S hS) (g : ∀ i, Y i ⟶ X)
-    (hg : IsEtaleCovering B S hS (fun i => (Y i).1) (fun i => (g i).hom)) :
+    (hg : IsEtaleCovering B S hS (fun i => (Y i).obj) (fun i => (g i).hom)) :
     ((spacesEtalePseudofunctor B S hS).toDescentData g).IsEquivalence :=
   isEquivalence_toDescentData_spacesEtalePseudofunctor_of_jointlySurjective B S hS
     (fun i => etaleObject B S hS (g i) (hg.etale i)) hg.jointly_surjective

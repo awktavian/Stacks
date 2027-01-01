@@ -128,7 +128,7 @@ private theorem basisChartRestrict_apply (G : Modules.{u, u} B S hS F hF)
   let := chartAlgebra (hF := hF) f
   let := chartSectionsModule G f
   have := chartSections_isScalarTower G f
-  show sectionsBaseChange G f
+  change sectionsBaseChange G f
     (Algebra.TensorProduct.basis (chartRing B S hS F hF V) b i) = _
   rw [Algebra.TensorProduct.basis_apply]
   exact chartBaseChange_one_tmul G f (b i)
@@ -289,15 +289,15 @@ theorem isFiniteLocallyFreeOfRank_of_freeRankPresieve (G : Modules.{u, u} B S hS
   classical
   intro U
   refine ⟨Σ V : SmallEtale B S hS F, {f : V ⟶ U // basisPresieve B S hS F hF G r U f},
-    fun i => i.1, fun i => i.2.1, ?_, fun i => ?_⟩
+    fun i => i.1, fun i => i.2.val, ?_, fun i => ?_⟩
   · refine GrothendieckTopology.superset_covering _ ((Sieve.generate_le_iff _ _).2 ?_)
       (basisPresieve_mem_topology_of_freeRankPresieve B S hS F hF G hG r h U)
     intro V v hV
     exact Sieve.ofArrows_mk
       (fun i : Σ V : SmallEtale B S hS F,
         {f : V ⟶ U // basisPresieve B S hS F hF G r U f} => i.1)
-      (fun i => i.2.1) ⟨V, ⟨v, hV⟩⟩
-  · exact exists_isColimitCofan_of_basis B S hS F hF G hG i.1 i.2.2.1 i.2.2.2.some
+      (fun i => i.2.val) ⟨V, ⟨v, hV⟩⟩
+  · exact exists_isColimitCofan_of_basis B S hS F hF G hG i.1 i.2.property.1 i.2.property.2.some
 
 include hF in
 /-- **The rank form of Descent, Proposition 03DX (2).**  An `𝒪_F`-module cartesian on affine

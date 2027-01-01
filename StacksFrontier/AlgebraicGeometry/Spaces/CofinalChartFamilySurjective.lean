@@ -139,8 +139,8 @@ matter of the structure's own projections. -/
 theorem hasSomeChartSection_of_hasSomeSection
     {G : I → Sheaf (SmallEtale.topology B S hS F) (Type w)} {W : SmallEtale B S hS F}
     (hW : SmallEtale.HasSomeSection B S hS F G W) :
-    HasSomeChartSection B S hS F G ((SmallEtale.toOver B S hS F).obj W) W.1.hom :=
-  ⟨W.2, hW⟩
+    HasSomeChartSection B S hS F G ((SmallEtale.toOver B S hS F).obj W) W.obj.hom :=
+  ⟨W.property, hW⟩
 
 /-- **Reading the selected class at a chart already known to be étale**: the existential over
 the étaleness carries no information, because étaleness is a proposition.  This is how a
@@ -189,13 +189,13 @@ theorem isCofinalChartFamily_hasSomeChartSection
     fun j => ?_, ?_, fun j => ?_⟩
   · refine (isEtale_iff_presheaf_of_yoneda B S hS _).2
       ((presheaf_yoneda_map_etale_iff B S hS _).2 ?_)
-    exact etale_of_etale_charts B S hS (z j.down).1.hom c (z j.down).2 hEt
+    exact etale_of_etale_charts B S hS (z j.down).obj.hom c (z j.down).property hEt
       ((SmallEtale.toOver B S hS F).map (φ j.down)) (CostructuredArrow.w (φ j.down).hom)
   · refine BigFppfOver.sieve_generate_ofArrows_mem_topology _ _ ?_
     exact Scheme.etalePrecoverage_le_fppfPrecoverage _
       (Scheme.mem_etalePrecoverage_of_equiv Equiv.ulift.{u} hzet)
   · rw [show (yoneda.map ((SmallEtale.toOver B S hS F).map (φ j.down)) ≫ c) =
-      (z j.down).1.hom from CostructuredArrow.w (φ j.down).hom]
+      (z j.down).obj.hom from CostructuredArrow.w (φ j.down).hom]
     exact hasSomeChartSection_of_hasSomeSection B S hS F
       (hTsec (φ j.down) (hzT j.down))
 
@@ -269,8 +269,8 @@ theorem isCofinalChartFamily_hasSomeChartSection_terminal :
 section Gluing
 
 variable {X Y : AlgebraicSpaces B S hS}
-  {G : I → Sheaf (SmallEtale.topology B S hS X.1) (Type u)} [HasCoproduct G]
-  {Z : Sheaf (SmallEtale.topology B S hS X.1) (Type u)}
+  {G : I → Sheaf (SmallEtale.topology B S hS X.obj) (Type u)} [HasCoproduct G]
+  {Z : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)}
 
 /-- **A family of morphisms to an algebraic space `Y`, given on the charts of `X` selected by a
 family of sheaves whose coproduct surjects onto the final sheaf of the small étale site of `X`
@@ -286,13 +286,13 @@ theorem exists_hom_of_chartHoms_twoIso_of_isLocallySurjective_sigmaDesc
     (hZ : IsTerminal Z) (cz : ∀ i, G i ⟶ Z)
     (hcz : Sheaf.IsLocallySurjective (Sigma.desc cz))
     (k : ∀ T : BigFppfOver B S hS, IsAffineOver B S hS T →
-      ∀ b : yoneda.obj T ⟶ X.1, IsEtale B S hS b →
-        HasSomeChartSection B S hS X.1 G T b → (yoneda.obj T ⟶ Y.1))
+      ∀ b : yoneda.obj T ⟶ X.obj, IsEtale B S hS b →
+        HasSomeChartSection B S hS X.obj G T b → (yoneda.obj T ⟶ Y.obj))
     (hk : ∀ (T U : BigFppfOver B S hS) (hT : IsAffineOver B S hS T)
-      (hU : IsAffineOver B S hS U) (r : T ⟶ U) (b : yoneda.obj U ⟶ X.1)
+      (hU : IsAffineOver B S hS U) (r : T ⟶ U) (b : yoneda.obj U ⟶ X.obj)
       (hb : IsEtale B S hS b) (hrb : IsEtale B S hS (yoneda.map r ≫ b))
-      (hPb : HasSomeChartSection B S hS X.1 G U b)
-      (hPrb : HasSomeChartSection B S hS X.1 G T (yoneda.map r ≫ b)),
+      (hPb : HasSomeChartSection B S hS X.obj G U b)
+      (hPrb : HasSomeChartSection B S hS X.obj G T (yoneda.map r ≫ b)),
       Nonempty (RingedToposHom.TwoIso.{u, u + 1, u, u, u + 1, u}
         (smallEtaleRingedToposHom B S hS
           (ObjectProperty.homMk (yoneda.map r ≫ k U hU b hb hPb) :
@@ -300,16 +300,16 @@ theorem exists_hom_of_chartHoms_twoIso_of_isLocallySurjective_sigmaDesc
         (smallEtaleRingedToposHom B S hS
           (ObjectProperty.homMk (k T hT (yoneda.map r ≫ b) hrb hPrb) :
             (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS) ⟶ Y))))
-    (U : BigFppfOver B S hS) (b : yoneda.obj U ⟶ X.1) (hb : IsEtale B S hS b)
+    (U : BigFppfOver B S hS) (b : yoneda.obj U ⟶ X.obj) (hb : IsEtale B S hS b)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b) :
-    ∃ l : X.1 ⟶ Y.1, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
+    ∃ l : X.obj ⟶ Y.obj, ∀ (T : BigFppfOver B S hS) (hT : IsAffineOver B S hS T) (r : T ⟶ U)
       (hrb : IsEtale B S hS (yoneda.map r ≫ b))
-      (hPrb : HasSomeChartSection B S hS X.1 G T (yoneda.map r ≫ b)),
+      (hPrb : HasSomeChartSection B S hS X.obj G T (yoneda.map r ≫ b)),
       yoneda.map r ≫ b ≫ l = k T hT (yoneda.map r ≫ b) hrb hPrb :=
   exists_hom_of_chartHoms_twoIso_of_cofinal B S hS X.property.isSheaf
-    (isCofinalChartFamily_of_isLocallySurjective_sigmaDesc B S hS X.1 hZ cz hcz) k hk U b hb hsurj
+    (isCofinalChartFamily_of_isLocallySurjective_sigmaDesc B S hS X.obj hZ cz hcz) k hk U b hb hsurj
 
 /-- **Chartwise 2-isomorphisms over the charts selected by a family of sheaves whose coproduct
 surjects onto the final sheaf of the small étale site of `X` glue to a global one.**
@@ -322,14 +322,14 @@ theorem inducesSmallEtaleRingedToposHom_of_isLocallySurjective_sigmaDesc
     (l : X ⟶ Y) (hZ : IsTerminal Z) (cz : ∀ i, G i ⟶ Z)
     (hcz : Sheaf.IsLocallySurjective (Sigma.desc cz))
     (ht : ∀ T : BigFppfOver B S hS, IsAffineOver B S hS T →
-      ∀ b : yoneda.obj T ⟶ X.1, IsEtale B S hS b →
-        HasSomeChartSection B S hS X.1 G T b →
+      ∀ b : yoneda.obj T ⟶ X.obj, IsEtale B S hS b →
+        HasSomeChartSection B S hS X.obj G T b →
         InducesSmallEtaleRingedToposHom B S hS (etaleChartToSpace B S hS b ≫ l)
           (smallEtaleComp B S hS ψ
             (smallEtaleRingedToposHom B S hS (etaleChartToSpace B S hS b)))) :
     InducesSmallEtaleRingedToposHom B S hS l ψ :=
   inducesSmallEtaleRingedToposHom_of_cofinal B S hS ψ l _
-    (isCofinalChartFamily_of_isLocallySurjective_sigmaDesc B S hS X.1 hZ cz hcz) ht
+    (isCofinalChartFamily_of_isLocallySurjective_sigmaDesc B S hS X.obj hZ cz hcz) ht
 
 end Gluing
 

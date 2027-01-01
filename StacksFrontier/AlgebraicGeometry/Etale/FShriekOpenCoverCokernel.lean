@@ -100,10 +100,10 @@ public theorem exists_isSeparated_openCover :
         ∀ {n : ℕ} (t : Fin (n + 1) → J),
           IsSeparated (B.inclusion.map (openSchemeι B (coverOpen B V t) ≫ f)) := by
   refine ⟨ULift.{max (u + 1) v} (B.inclusion.obj X).affineOpens, fun j => j.down, ?_,
-    fun j => j.down.2, ?_⟩
+    fun j => j.down.property, ?_⟩
   · rw [iSup_ulift]
     exact iSup_affineOpens_eq_top _
-  · exact fun t => isSeparated_coverOpen B f _ (fun j => j.down.2) t
+  · exact fun t => isSeparated_coverOpen B f _ (fun j => j.down.property) t
 
 end SeparatedCover
 
@@ -151,6 +151,7 @@ public def cechComplexObj_isColimit_cokernel (hU : (⨆ i, U i) = ⊤)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v}) :
     IsColimit (CokernelCofork.ofπ ((cechAugMap.{u, v} B f U 1).app F)
       ((cechComplexObj.{u, v} B f U F).d_comp_d 2 1 0)) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   set K := cechComplexObj.{u, v} B f U F
   have hK : K.Acyclic := cechComplexObj_acyclic.{u, v} B f U hU F
   have hz : K.d 0 0 = 0 := K.shape 0 0 (by simp)
@@ -192,23 +193,24 @@ public def cechComplex_isColimit_cokernel (hU : (⨆ i, U i) = ⊤) :
     exact congrArg (fun η => NatTrans.app η F) hk
   let d := fun F => CokernelCofork.IsColimit.desc'
     (cechComplexObj_isColimit_cokernel.{u, v} B f U hU F) (k.app F) (hkapp F)
-  have hfac : ∀ F, (cechAugMap.{u, v} B f U 1).app F ≫ (d F).1 = k.app F := fun F => (d F).2
-  refine ⟨{ app := fun F => (d F).1, naturality := ?_ }, NatTrans.ext (funext hfac)⟩
+  have hfac : ∀ F, (cechAugMap.{u, v} B f U 1).app F ≫ (d F).val = k.app F := fun F => (d
+      F).property
+  refine ⟨{ app := fun F => (d F).val, naturality := ?_ }, NatTrans.ext (funext hfac)⟩
   intro F G α
   have := epi_cechAugMap_one_app.{u, v} B f U hU F
   refine (cancel_epi ((cechAugMap.{u, v} B f U 1).app F)).1 ?_
-  calc (cechAugMap.{u, v} B f U 1).app F ≫ (fShriekFunctor.{u, v} B f).map α ≫ (d G).1
+  calc (cechAugMap.{u, v} B f U 1).app F ≫ (fShriekFunctor.{u, v} B f).map α ≫ (d G).val
       = ((cechAugMap.{u, v} B f U 1).app F ≫
-          (fShriekFunctor.{u, v} B f).map α) ≫ (d G).1 := (Category.assoc _ _ _).symm
+          (fShriekFunctor.{u, v} B f).map α) ≫ (d G).val := (Category.assoc _ _ _).symm
     _ = ((∐ cechFamily.{u, v} B f U 1).map α ≫
-          (cechAugMap.{u, v} B f U 1).app G) ≫ (d G).1 := by
+          (cechAugMap.{u, v} B f U 1).app G) ≫ (d G).val := by
         rw [(cechAugMap.{u, v} B f U 1).naturality α]
     _ = (∐ cechFamily.{u, v} B f U 1).map α ≫
-          ((cechAugMap.{u, v} B f U 1).app G ≫ (d G).1) := Category.assoc _ _ _
+          ((cechAugMap.{u, v} B f U 1).app G ≫ (d G).val) := Category.assoc _ _ _
     _ = (∐ cechFamily.{u, v} B f U 1).map α ≫ k.app G := by rw [hfac G]
     _ = k.app F ≫ A.map α := k.naturality α
-    _ = ((cechAugMap.{u, v} B f U 1).app F ≫ (d F).1) ≫ A.map α := by rw [hfac F]
-    _ = (cechAugMap.{u, v} B f U 1).app F ≫ (d F).1 ≫ A.map α := Category.assoc _ _ _
+    _ = ((cechAugMap.{u, v} B f U 1).app F ≫ (d F).val) ≫ A.map α := by rw [hfac F]
+    _ = (cechAugMap.{u, v} B f U 1).app F ≫ (d F).val ≫ A.map α := Category.assoc _ _ _
 
 end Cokernel
 

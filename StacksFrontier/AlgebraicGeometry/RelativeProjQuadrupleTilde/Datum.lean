@@ -40,17 +40,17 @@ structure ChartDatum where
   /-- The affine open of the base. -/
   U : s.base.affineOpens
   /-- The section of `𝒜_d` over `U` whose standard open receives `T`. -/
-  c : s.sectionPieces U.1 d
-  hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.1
+  c : s.sectionPieces U.val d
+  hf : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U.val
   /-- The factorization of `h` through the chart over `U`. -/
-  g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.1)
-  hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.1) (cHom U.1 c)
-  hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.1),
-    f.appLE U.1 ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r))
+  g : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U.val)
+  hg : (⊤ : T.Opens) ≤ g ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U.val) (cHom U.val c)
+  hgf : ∀ r : s.base.ringCatSheaf.obj.obj (op U.val),
+    f.appLE U.val ⊤ hf r = g.appLE _ ⊤ hg (Proj.awayToSection _ _ (baseFrac U c r))
   /-- A unit of degree one of the Laurent sections of `L`. -/
   w : (LaurentSections.Ring L (op ⊤))ˣ
-  hCP : ∀ (i : ℕ) (a : s.sectionPieces U.1 (i * d)),
-    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.1) a) =
+  hCP : ∀ (i : ℕ) (a : s.sectionPieces U.val (i * d)),
+    ((laurent L).piece i).val.map (homOfLE hf).op (ψ.sectionHom i (op U.val) a) =
       (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from kappaSec U c g hg i a) •
         LaurentSections.pw w i
   hw : ∃ σ, (w : LaurentSections.Ring L (op ⊤)) = DirectSum.of _ 1 σ

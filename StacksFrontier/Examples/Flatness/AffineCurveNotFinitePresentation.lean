@@ -56,11 +56,11 @@ private theorem isReduced_node (k : Type*) [CommRing k] [IsDomain k] : IsReduced
   rintro f ⟨n, hn⟩
   rw [Ideal.mem_span_singleton] at hn ⊢
   have h0 : X (0 : Fin 2) ∣ f :=
-    X_prime.dvd_of_dvd_pow ((dvd_mul_right _ _).trans hn)
+    prime_X.dvd_of_dvd_pow ((dvd_mul_right _ _).trans hn)
   have h1 : X (1 : Fin 2) ∣ f :=
-    X_prime.dvd_of_dvd_pow ((dvd_mul_left _ _).trans hn)
+    prime_X.dvd_of_dvd_pow ((dvd_mul_left _ _).trans hn)
   obtain ⟨g, rfl⟩ := h0
-  have hg : X (1 : Fin 2) ∣ g := (X_prime.dvd_mul.mp h1).resolve_left (by simp [X_dvd_X])
+  have hg : X (1 : Fin 2) ∣ g := (prime_X.dvd_mul.mp h1).resolve_left (by simp [X_dvd_X])
   obtain ⟨h, rfl⟩ := hg
   exact ⟨h, (mul_assoc _ _ _).symm⟩
 
@@ -68,7 +68,7 @@ private theorem isReduced_node (k : Type*) [CommRing k] [IsDomain k] : IsReduced
 private theorem connectedSpace_primeSpectrum_node (k : Type*) [CommRing k] [IsDomain k] :
     ConnectedSpace (PrimeSpectrum (node k)) := by
   have hp (i : Fin 2) : (Ideal.span ({X i} : Set (MvPolynomial (Fin 2) k))).IsPrime :=
-    (Ideal.span_singleton_prime (X_ne_zero i)).mpr X_prime
+    (Ideal.span_singleton_prime (X_ne_zero i)).mpr prime_X
   have hc (i : Fin 2) :
       IsConnected (PrimeSpectrum.zeroLocus ({X i} : Set (MvPolynomial (Fin 2) k))) := by
     rw [← PrimeSpectrum.zeroLocus_span]

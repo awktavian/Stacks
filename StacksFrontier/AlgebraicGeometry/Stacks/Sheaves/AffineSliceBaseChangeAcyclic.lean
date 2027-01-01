@@ -68,10 +68,13 @@ variable (hp : p.IsFiberedInGroupoids) (τ : SiteKind)
 
 /-- The section rings of the structure sheaf of `siteKindRingedSite`, restricted to a slice, are
 commutative. -/
-instance commSections_overRingPresheaf_siteKindRingedSite (x : AffineCategory B S hS p) :
+theorem commSections_overRingPresheaf_siteKindRingedSite (x : AffineCategory B S hS p) :
     CommSections (overRingPresheaf (Stacks.SheafOfModules.Tensor.ringSheaf
         (siteKindRingedSite B S hS p hp τ).O).obj x) :=
   commSections_overRingPresheaf_rings (toScheme B S hS p) x
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.AffineCategory.commSections_overRingPresheaf_siteKindRingedSite
 
 /-- The sheaf of rings `O` of `siteKindRingedSite` is the sheaf of global functions of the
 underlying scheme functor. -/
@@ -99,14 +102,10 @@ theorem isSheaf_baseChange_affineSlice (x : AffineCategory B S hS p)
   isSheaf_over_of_cartesian.{u, v, w, max (max v w) t} B S hS p ((toScheme B S hS p).op ⋙ Scheme.Γ)
     rfl hp τ x _ (fun f => isIso_restrictionBaseChange_baseChangePresheaf.{max (max v w) t} _ _ N f)
 
--- The ambient-universe instances on sheaves of modules state their universe as a `max` pattern
--- that the module universe `max t u v w` below does not match syntactically, which leaves the
--- universe of the statement unsolved; the same instances are supplied below at this universe.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_isGrothendieckAbelian
-  Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
+-- The ambient-universe instance `sheafOfModules_hasDerivedCategory` states its universe as a
+-- `max` pattern that the module universe `max t u v w` below does not match syntactically, which
+-- leaves the universe of the statement unsolved.
+attribute [-instance] Stacks.ModulesOnACategory.ChaoticComparison.sheafOfModules_hasDerivedCategory
 
 attribute [local instance] Stacks.SheafOfModulesEvaluation.evaluation_additive
 

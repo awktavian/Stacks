@@ -41,6 +41,9 @@ The system is indexed by `ℕᵒᵖ` and is zero-indexed: the term at `n` is the
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.mono_kernelImageAtIncl
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -177,7 +180,7 @@ theorem kernelImages_eventuallyConstant (hZ : B.Contains (⊤_ Scheme.{u}))
     ⟨CostructuredArrow.mk f₀, presheaf_etale_of_isEtale B S hS hU₀et⟩
   have hUaff : IsAffine
       ((SmallEtale.toOver B S hS F ⋙ BigFppfOver.toScheme B S hS).obj U) := hU₀aff
-  have hUsurj : IsSurjective B S hS U.1.hom :=
+  have hUsurj : IsSurjective B S hS U.obj.hom :=
     (presheafSurjective_iff_isSurjective_yoneda B S hS F hF U₀ f₀).1 hU₀surj
   obtain ⟨Sv, hSv, hfac⟩ := exists_covering_through_noetherianAffine B S hS F hF hN.2.2 U
   obtain ⟨ι, hιfin, V, fV, -, hVle, hVcov⟩ :=

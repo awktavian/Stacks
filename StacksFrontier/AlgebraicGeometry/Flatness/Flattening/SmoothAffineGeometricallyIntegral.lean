@@ -81,7 +81,7 @@ theorem finitePresentation_appTop_algebra {X Y : Scheme.{u}} [IsAffine X] [IsAff
     letI := (g.appTop).hom.toAlgebra
     Algebra.FinitePresentation Γ(Y, ⊤) Γ(X, ⊤) := by
   let := (g.appTop).hom.toAlgebra
-  exact (algebraSmooth_appTop g).2
+  exact (algebraSmooth_appTop g).finitePresentation
 
 /-- The functions on the source of a smooth morphism of affine schemes are flat over the
 functions on the target. -/

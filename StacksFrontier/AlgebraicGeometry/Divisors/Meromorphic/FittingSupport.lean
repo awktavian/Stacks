@@ -70,28 +70,28 @@ over every affine open the zeroth Fitting ideal is contained in the annihilator.
 theorem fittingIdeal_zero_le_annihilatorIdeal : fittingIdeal F 0 ≤ annihilatorIdeal' F := by
   rw [Scheme.IdealSheafData.le_def]
   intro U
-  let : Module.Finite Γ(S, U.1) Γ(F, U.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.2
+  let : Module.Finite Γ(S, U.val) Γ(F, U.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.property
   rw [fittingIdeal_ideal F 0 U, annihilatorIdeal_ideal F U]
   exact (fittingIdeal_basic_properties.{u, u, u, u}
-    (R := Γ(S, U.1)) (M := Γ(F, U.1))).2.2.2.2.2.1
+    (R := Γ(S, U.val)) (M := Γ(F, U.val))).2.2.2.2.2.1
 
 /-- On an affine open the zeroth Fitting ideal and the annihilator have the same zero locus: both
 are the support of the module of sections there. -/
 private theorem zeroLocus_fittingIdeal_zero_eq_zeroLocus_annihilatorIdeal (U : S.affineOpens)
-    {x : S} (hx : x ∈ U.1) :
-    (x ∈ S.zeroLocus (U := U.1) ((fittingIdeal F 0).ideal U) ↔
-      x ∈ S.zeroLocus (U := U.1) ((annihilatorIdeal' F).ideal U)) := by
-  let : Module.Finite Γ(S, U.1) Γ(F, U.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.2
+    {x : S} (hx : x ∈ U.val) :
+    (x ∈ S.zeroLocus (U := U.val) ((fittingIdeal F 0).ideal U) ↔
+      x ∈ S.zeroLocus (U := U.val) ((annihilatorIdeal' F).ideal U)) := by
+  let : Module.Finite Γ(S, U.val) Γ(F, U.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.property
   have hz : PrimeSpectrum.zeroLocus
-        ((_root_.fittingIdeal (M := Γ(F, U.1)) (0 : ℤ) : Ideal Γ(S, U.1)) : Set Γ(S, U.1)) =
+        ((_root_.fittingIdeal (M := Γ(F, U.val)) (0 : ℤ) : Ideal Γ(S, U.val)) : Set Γ(S, U.val)) =
       PrimeSpectrum.zeroLocus
-        ((Module.annihilator Γ(S, U.1) Γ(F, U.1) : Ideal Γ(S, U.1)) : Set Γ(S, U.1)) :=
+        ((Module.annihilator Γ(S, U.val) Γ(F, U.val) : Ideal Γ(S, U.val)) : Set Γ(S, U.val)) :=
     ((fittingIdeal_basic_properties.{u, u, u, u}
-      (R := Γ(S, U.1)) (M := Γ(F, U.1))).2.2.2.2.2.2.1).trans Module.support_eq_zeroLocus
-  have himg := congrArg (fun t : Set (PrimeSpectrum Γ(S, U.1)) => U.2.fromSpec '' t) hz
-  rw [U.2.fromSpec_image_zeroLocus, U.2.fromSpec_image_zeroLocus] at himg
+      (R := Γ(S, U.val)) (M := Γ(F, U.val))).2.2.2.2.2.2.1).trans Module.support_eq_zeroLocus
+  have himg := congrArg (fun t : Set (PrimeSpectrum Γ(S, U.val)) => U.property.fromSpec '' t) hz
+  rw [U.property.fromSpec_image_zeroLocus, U.property.fromSpec_image_zeroLocus] at himg
   rw [fittingIdeal_ideal F 0 U, annihilatorIdeal_ideal F U]
   have hx' := congrArg (fun A : Set S => x ∈ A) himg
   simpa [hx] using hx'
@@ -121,7 +121,7 @@ private theorem smul_eq_zero_of_subschemeι_app_eq_zero
     (m : Γ(F, U)) : a • m = 0 := by
   refine TopCat.Presheaf.IsSheaf.section_ext (U := op U) F.isSheaf fun x hx => ?_
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    S.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   have hVU' : V ≤ U := hVU
   refine ⟨V, hVU', hxV, ?_⟩
   have hker : ((fittingIdeal F 0).subschemeι.app V).hom (S.presheaf.map (homOfLE hVU').op a)

@@ -127,7 +127,7 @@ theorem isCompact_nonvanishingOpen {X : Scheme.{u}} [CompactSpace X] (L : X.Modu
     exact ⟨U, hU, hxU⟩
   choose U hU hxU using hx
   obtain ⟨t, ht⟩ := CompactSpace.elim_nhds_subcover (fun x : X => ((U x : X.Opens) : Set X))
-    (fun x => (U x).2.mem_nhds (hxU x))
+    (fun x => (U x).is_open'.mem_nhds (hxU x))
   have hcov : ((nonvanishingOpen (X := X.toRingedSpace) L s : X.Opens) : Set X) =
       ⋃ x ∈ t, (((U x ⊓ nonvanishingOpen (X := X.toRingedSpace) L s : X.Opens)) : Set X) := by
     simp only [TopologicalSpace.Opens.coe_inf, ← Set.iUnion_inter]
@@ -192,7 +192,8 @@ morphism of schemes is invertible, in the `AlgebraicGeometry.SheafOfModules.IsIn
 spelling of invertibility and at the `AlgebraicGeometry.Scheme.Modules.pullback` spelling of the
 pullback.
 
-Both halves of that sentence are the point. `Stacks.Modules.isInvertible_pullback` is in the library, with
+Both halves of that sentence are the point. `Stacks.Modules.isInvertible_pullback` is in the
+library, with
 a global instance, but for the *other* of the two invertibility classes
 (`Stacks.SheafOfModules.IsInvertible`), and it is the `AlgebraicGeometry` one that
 `Stacks.SheafOfModules.Invertible.tensorPower` and `AlgebraicGeometry.Scheme.Modules.IsAmple`
@@ -342,32 +343,32 @@ theorem exists_isAmple_pullback_map_of_isLimit (hc : IsLimit c) (j : I) (M : (D.
   obtain ⟨σ, hσ⟩ := CompactSpace.elim_nhds_subcover
     (fun x : c.pt =>
       ((nonvanishingOpen (X := c.pt.toRingedSpace) _ (s x) : c.pt.Opens) : Set c.pt))
-    (fun x => (nonvanishingOpen (X := c.pt.toRingedSpace) _ (s x)).2.mem_nhds (hxs x))
+    (fun x => (nonvanishingOpen (X := c.pt.toRingedSpace) _ (s x)).is_open'.mem_nhds (hxs x))
   -- Gather the finitely many descended sections at one stage `k`, with the morphisms to `j`
   -- equalised, so that a single module on `D.obj k` carries all of them.
-  obtain ⟨k, fk, fk₀, hcomp⟩ := exists_hom_comp_eq (fun x : (σ : Finset c.pt) => jj x.1) j
-    fun x => gg x.1
+  obtain ⟨k, fk, fk₀, hcomp⟩ := exists_hom_comp_eq (fun x : (σ : Finset c.pt) => jj x.val) j
+    fun x => gg x.val
   set t₁ : (x : (σ : Finset c.pt)) → (tensorPower (D.obj k).toRingedSpace.presheaf
       (structureSheafRing (D.obj k).toRingedSpace).property
-      ((Scheme.Modules.pullback (D.map (fk₀))).obj M) ((n x.1 : ℕ) : ℤ)).sections :=
-    fun x => transportSection (D.map (fk x)) (D.map (gg x.1)) (D.map (fk₀))
-      (by rw [← D.map_comp, hcomp x]) M (n x.1) (tt x.1) with ht₁def
+      ((Scheme.Modules.pullback (D.map (fk₀))).obj M) ((n x.val : ℕ) : ℤ)).sections :=
+    fun x => transportSection (D.map (fk x)) (D.map (gg x.val)) (D.map (fk₀))
+      (by rw [← D.map_comp, hcomp x]) M (n x.val) (tt x.val) with ht₁def
   have ht₁ : ∀ x : (σ : Finset c.pt),
       nonvanishingOpen (X := (D.obj k).toRingedSpace) _ (t₁ x) =
-        D.map (fk x) ⁻¹ᵁ nonvanishingOpen (X := (D.obj (jj x.1)).toRingedSpace) _ (tt x.1) :=
+        D.map (fk x) ⁻¹ᵁ nonvanishingOpen (X := (D.obj (jj x.val)).toRingedSpace) _ (tt x.val) :=
     fun x => nonvanishingOpen_transportSection _ _ _ _ M _ _
   have hpre₁ : ∀ x : (σ : Finset c.pt),
       c.π.app k ⁻¹ᵁ nonvanishingOpen (X := (D.obj k).toRingedSpace) _ (t₁ x) =
-        nonvanishingOpen (X := c.pt.toRingedSpace) _ (s x.1) := by
+        nonvanishingOpen (X := c.pt.toRingedSpace) _ (s x.val) := by
     intro x
     rw [ht₁ x, ← Scheme.Hom.comp_preimage, c.w (fk x)]
-    exact (htt x.1).symm
+    exact (htt x.val).symm
   -- Each descended nonvanishing locus is quasi-compact with affine preimage, so Tag 01Z6 makes
   -- it affine at a later stage; a second gathering brings those stages together.
   choose j₂ p₂ haff₂ using fun x : (σ : Finset c.pt) =>
     _root_.AlgebraicGeometry.EventualFiniteness.exists_isAffineOpen_map_preimage_of_isLimit
       D c hc (nonvanishingOpen (X := (D.obj k).toRingedSpace) _ (t₁ x))
-      (Scheme.Modules.isCompact_nonvanishingOpen _ _) (by rw [hpre₁ x]; exact haff x.1)
+      (Scheme.Modules.isCompact_nonvanishingOpen _ _) (by rw [hpre₁ x]; exact haff x.val)
   obtain ⟨m, fm, fm₀, hcomp₂⟩ := exists_hom_comp_eq j₂ k p₂
   have haff₃ : ∀ x : (σ : Finset c.pt), IsAffineOpen
       (D.map (fm₀) ⁻¹ᵁ nonvanishingOpen (X := (D.obj k).toRingedSpace) _ (t₁ x)) := by
@@ -376,9 +377,9 @@ theorem exists_isAmple_pullback_map_of_isLimit (hc : IsLimit c) (j : I) (M : (D.
     exact (haff₂ x).preimage (D.map (fm x))
   set t₂ : (x : (σ : Finset c.pt)) → (tensorPower (D.obj m).toRingedSpace.presheaf
       (structureSheafRing (D.obj m).toRingedSpace).property
-      ((Scheme.Modules.pullback (D.map (fm₀ ≫ fk₀))).obj M) ((n x.1 : ℕ) : ℤ)).sections :=
+      ((Scheme.Modules.pullback (D.map (fm₀ ≫ fk₀))).obj M) ((n x.val : ℕ) : ℤ)).sections :=
     fun x => transportSection (D.map (fm₀)) (D.map (fk₀)) (D.map (fm₀ ≫ fk₀))
-      (D.map_comp (fm₀) (fk₀)) M (n x.1) (t₁ x) with ht₂def
+      (D.map_comp (fm₀) (fk₀)) M (n x.val) (t₁ x) with ht₂def
   have ht₂ : ∀ x : (σ : Finset c.pt),
       nonvanishingOpen (X := (D.obj m).toRingedSpace) _ (t₂ x) =
         D.map (fm₀) ⁻¹ᵁ nonvanishingOpen (X := (D.obj k).toRingedSpace) _ (t₁ x) :=
@@ -400,9 +401,9 @@ theorem exists_isAmple_pullback_map_of_isLimit (hc : IsLimit c) (j : I) (M : (D.
   set t₃ : (x : (σ : Finset c.pt)) → (tensorPower (D.obj j₃).toRingedSpace.presheaf
       (structureSheafRing (D.obj j₃).toRingedSpace).property
       ((Scheme.Modules.pullback (D.map (r ≫ fm₀ ≫ fk₀))).obj M)
-        ((n x.1 : ℕ) : ℤ)).sections :=
+        ((n x.val : ℕ) : ℤ)).sections :=
     fun x => transportSection (D.map r) (D.map (fm₀ ≫ fk₀))
-      (D.map (r ≫ fm₀ ≫ fk₀)) (D.map_comp r (fm₀ ≫ fk₀)) M (n x.1) (t₂ x) with ht₃def
+      (D.map (r ≫ fm₀ ≫ fk₀)) (D.map_comp r (fm₀ ≫ fk₀)) M (n x.val) (t₂ x) with ht₃def
   have ht₃ : ∀ x : (σ : Finset c.pt),
       nonvanishingOpen (X := (D.obj j₃).toRingedSpace) _ (t₃ x) =
         D.map r ⁻¹ᵁ nonvanishingOpen (X := (D.obj m).toRingedSpace) _ (t₂ x) :=
@@ -414,7 +415,7 @@ theorem exists_isAmple_pullback_map_of_isLimit (hc : IsLimit c) (j : I) (M : (D.
         nonvanishingOpen (X := (D.obj m).toRingedSpace) _ (t₂ x)) := by rw [hr]; trivial
     exact hmem
   obtain ⟨x, hx⟩ := TopologicalSpace.Opens.mem_iSup.mp hy
-  refine ⟨n x.1, hn x.1, t₃ x, ?_, ?_⟩
+  refine ⟨n x.val, hn x.val, t₃ x, ?_, ?_⟩
   · rw [ht₃ x]; exact hx
   · rw [ht₃ x, ht₂ x]
     exact (haff₃ x).preimage (D.map r)

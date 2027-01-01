@@ -62,17 +62,17 @@ spaces over `S`. This is the notion of Stacks 04XB for `AlgebraicGeometry.Space.
 -/
 abbrev IsQuasiAffineHom (f : 𝒳 ⟶ 𝒴) : Prop :=
   ∀ (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsQuasiAffineHom B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 end FiberedInGroupoids
 
@@ -88,7 +88,7 @@ theorem isQuasiAffineHom_isomSpace
     (x y : 𝒳.val.p.Fiber U) :
     Space.IsQuasiAffineHom B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
           ⟨isomSpace B S hS 𝒳 U x y, isAlgebraicSpace_isomSpace B S hS 𝒳 h𝒳 U x y⟩)).hom := by
   have hp := 𝒳.isFiberedInGroupoids
   have hpf : 𝒳.val.p.IsFibered := hp.isFibered
@@ -107,8 +107,8 @@ theorem isomSpace_spacesOverSmallerBase_left
     (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val) (U : BigFppfOver B S hS)
     (x y : 𝒳.val.p.Fiber U) :
     letI : 𝒳.val.p.IsFibered := 𝒳.isFiberedInGroupoids.isFibered
-    ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
-      ⟨isomSpace B S hS 𝒳 U x y, isAlgebraicSpace_isomSpace B S hS 𝒳 h𝒳 U x y⟩).1.left =
+    ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+      ⟨isomSpace B S hS 𝒳 U x y, isAlgebraicSpace_isomSpace B S hS 𝒳 h𝒳 U x y⟩).obj.left =
       OverShriek.presheaf ((Over.iteratedSliceForward (Over.mk U.hom)).op ⋙
         isomSpace B S hS 𝒳 U x y) :=
   rfl
@@ -117,19 +117,19 @@ section Pairs
 
 variable (𝒳 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS))
   (T : BigFppfOver B S hS)
-  {Z₁ Z₂ : BigFppfOver B T.left.1 T.left.2 ⥤ 𝒳.val.obj}
+  {Z₁ Z₂ : BigFppfOver B T.left.obj T.left.property ⥤ 𝒳.val.obj}
   (h₁ : Z₁ ⋙ 𝒳.val.p = Over.map T.hom) (h₂ : Z₂ ⋙ 𝒳.val.p = Over.map T.hom)
 
 /-- The presheaf on the big fppf site of `T` of vertical morphisms between the values of two
 scheme-valued points `Z₁`, `Z₂` of `𝒳` over `T`: the isomorphism presheaf of the pair. -/
-noncomputable abbrev pairIsomPresheaf : (BigFppfOver B T.left.1 T.left.2)ᵒᵖ ⥤ Type u :=
+noncomputable abbrev pairIsomPresheaf : (BigFppfOver B T.left.obj T.left.property)ᵒᵖ ⥤ Type u :=
   VertHom.presheaf 𝒳.isFiberedInGroupoids h₁ h₂
 
 /-- The isomorphism presheaf of a pair of scheme-valued points of an algebraic stack is an
 algebraic space over the base of the points: the diagonal is representable by algebraic spaces,
 and the fibre of the diagonal at the pair is the category of elements of that presheaf. -/
 theorem isAlgebraicSpace_pairIsomPresheaf (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val) :
-    IsAlgebraicSpace B T.left.1 T.left.2 (pairIsomPresheaf B S hS 𝒳 T h₁ h₂) := by
+    IsAlgebraicSpace B T.left.obj T.left.property (pairIsomPresheaf B S hS 𝒳 T h₁ h₂) := by
   have hp := 𝒳.isFiberedInGroupoids
   obtain ⟨hg, -, hdiag, -⟩ := h𝒳
   have he : CatFiberedInGroupoids.mk 𝒳.val hg = 𝒳 := Subtype.ext rfl
@@ -137,21 +137,21 @@ theorem isAlgebraicSpace_pairIsomPresheaf (h𝒳 : IsAlgebraicStack.{u, w} B S h
   have hY : pairFunctor h₁ h₂ ⋙ ProdP 𝒳.val.p = Over.map T.hom := pairFunctor_comp h₁ h₂
   obtain ⟨F, hF, hE⟩ := hdiag T (pairFunctor h₁ h₂) hY
   obtain ⟨i⟩ := (nonempty_equivalenceOver_fst_iff hp hY F).1 hE
-  exact isAlgebraicSpace_of_iso B T.left.1 T.left.2
+  exact isAlgebraicSpace_of_iso B T.left.obj T.left.property
     (((Functor.whiskeringRight _ _ _).obj uliftFunctor.{u, u}).preimageIso i) hF
 
 /-- The isomorphism presheaf of a pair of scheme-valued points, read as an algebraic space over
 `S` with its structural morphism to `T`. -/
 noncomputable abbrev pairIsomSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val) :
-    SpacesOverSmallerBase B T.left.1 S T.left.2 hS T.hom :=
-  (spacesOverSmallerBaseFunctor B T.left.1 S T.left.2 hS T.hom).obj
+    SpacesOverSmallerBase B T.left.obj S T.left.property hS T.hom :=
+  (spacesOverSmallerBaseFunctor B T.left.obj S T.left.property hS T.hom).obj
     ⟨pairIsomPresheaf B S hS 𝒳 T h₁ h₂, isAlgebraicSpace_pairIsomPresheaf B S hS 𝒳 T h₁ h₂ h𝒳⟩
 
 /-- **For an algebraic stack with quasi-affine diagonal the isomorphism space of a pair of
 scheme-valued points is quasi-affine over their base.** -/
 theorem isQuasiAffineHom_pairIsomSpace (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (hΔ : IsQuasiAffineHom B S hS (diagonal.{u, u, u} B S hS 𝒳)) :
-    Space.IsQuasiAffineHom B S hS (pairIsomSpace B S hS 𝒳 T h₁ h₂ h𝒳).1.hom := by
+    Space.IsQuasiAffineHom B S hS (pairIsomSpace B S hS 𝒳 T h₁ h₂ h𝒳).obj.hom := by
   have hp := 𝒳.isFiberedInGroupoids
   have hY : pairFunctor h₁ h₂ ⋙ ProdP 𝒳.val.p = Over.map T.hom := pairFunctor_comp h₁ h₂
   refine hΔ T (pairFunctor h₁ h₂) hY _ _ ?_
@@ -162,8 +162,8 @@ quasi-affine diagonal is represented by a quasi-affine morphism of the site.** -
 theorem exists_pairIsomSpace_representing (h𝒳 : IsAlgebraicStack.{u, w} B S hS 𝒳.val)
     (hΔ : IsQuasiAffineHom B S hS (diagonal.{u, u, u} B S hS 𝒳)) :
     ∃ (Q : BigFppfOver B S hS) (π : Q ⟶ T)
-      (e : yoneda.obj Q ≅ (pairIsomSpace B S hS 𝒳 T h₁ h₂ h𝒳).1.left),
-      e.hom ≫ (pairIsomSpace B S hS 𝒳 T h₁ h₂ h𝒳).1.hom = yoneda.map π ∧
+      (e : yoneda.obj Q ≅ (pairIsomSpace B S hS 𝒳 T h₁ h₂ h𝒳).obj.left),
+      e.hom ≫ (pairIsomSpace B S hS 𝒳 T h₁ h₂ h𝒳).obj.hom = yoneda.map π ∧
         _root_.AlgebraicGeometry.IsQuasiAffineHom ((BigFppfOver.toScheme B S hS).map π) := by
   have hq := Space.presheaf_isQuasiAffineHom_of_isQuasiAffineHom_of_isAlgebraicSpace B S hS
     (pairIsomSpace B S hS 𝒳 T h₁ h₂ h𝒳).property (isAlgebraicSpace_yoneda B S hS (Over.mk T.hom))

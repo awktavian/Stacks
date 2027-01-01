@@ -116,7 +116,7 @@ public theorem localApp_eq_of_toTensorSheafSection {X Z₁ Z₂ : Scheme.{u}}
   refine ConcreteCategory.hom_ext _ _ fun t => ?_
   obtain ⟨S, hS, hsum⟩ := Stacks.SheafOfModules.TensorUnit.exists_sieve_sum_toTensorSheafSection
     X.toRingedSpace F G V t
-  choose B kB hkB hxB using fun x : V => hS x.1 x.2
+  choose B kB hkB hxB using fun x : V => hS x.val x.property
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf N.isSheaf
     (fun x : V => B x) (fun x => (kB x).le) (fun y hy => ?_) fun x => ?_
   · exact Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hxB ⟨y, hy⟩⟩

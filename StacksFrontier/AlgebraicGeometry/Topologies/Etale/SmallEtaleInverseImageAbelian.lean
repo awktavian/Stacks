@@ -3,6 +3,10 @@ module
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.BaseChangeContinuous
 public import StacksFrontier.CategoryTheory.Sites.Cocontinuous.LowerShriekExactness
+-- Imported for the `HasSheafify` instance
+-- `AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology`; see
+-- `StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction`.
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.Sheafification.SmallEtaleAbelian
 
 /-!
 # Exactness of the inverse image on abelian sheaves of the small étale site

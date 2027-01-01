@@ -90,10 +90,10 @@ theorem decompose_apply_eq (φ : M →ₗ[S] N) (hφ : ∀ i (m : M), m ∈ 𝒨
       rename_i j
       rcases eq_or_ne i j with hij | hij
       · subst hij
-        rw [DirectSum.decompose_of_mem_same 𝒨 m.2,
-          DirectSum.decompose_of_mem_same 𝒩 (hφ i m m.2)]
-      · rw [DirectSum.decompose_of_mem_ne 𝒨 m.2 (Ne.symm hij),
-          DirectSum.decompose_of_mem_ne 𝒩 (hφ j m m.2) (Ne.symm hij), map_zero]
+        rw [DirectSum.decompose_of_mem_same 𝒨 m.property,
+          DirectSum.decompose_of_mem_same 𝒩 (hφ i m m.property)]
+      · rw [DirectSum.decompose_of_mem_ne 𝒨 m.property (Ne.symm hij),
+          DirectSum.decompose_of_mem_ne 𝒩 (hφ j m m.property) (Ne.symm hij), map_zero]
   | add m m' hm hm' =>
       simp only [map_add, DirectSum.decompose_add, DirectSum.add_apply, AddMemClass.coe_add, hm,
         hm']
@@ -165,10 +165,10 @@ private theorem injective_localizedModule_map_of_eventually_injective
           exact hc.symm
         exact hinj _
           (le_mul_add_of_toNat_le hd (Finset.le_sup (f := fun i => (N₀ - i).toNat) hi)) _
-          (pow_smul_mem_graded 𝒮 𝒨 hg k (DirectSum.decompose 𝒨 ((u : S) • m) i).2)
+          (pow_smul_mem_graded 𝒮 𝒨 hg k (DirectSum.decompose 𝒨 ((u : S) • m) i).property)
           (by rw [map_smul, hphi0, smul_zero])
       refine (mk_eq_zero_iff T m s).mpr ⟨⟨g ^ k, T.pow_mem hgx k⟩ * u, ?_⟩
-      show (g ^ k * (u : S)) • m = 0
+      change (g ^ k * (u : S)) • m = 0
       rw [mul_smul]
       exact hzero
   intro a b hab
@@ -201,7 +201,7 @@ private theorem surjective_localizedModule_map_of_eventually_surjective
         rename_i j
         set k := (N₀ - j).toNat
         obtain ⟨m, -, hφm⟩ := hsurj _ (le_mul_add_of_toNat_le (i := j) hd le_rfl) _
-          (pow_smul_mem_graded 𝒮 𝒩 hg k n.2)
+          (pow_smul_mem_graded 𝒮 𝒩 hg k n.property)
         refine ⟨LocalizedModule.mk m (⟨g ^ k, T.pow_mem hgx k⟩ * s), ?_⟩
         rw [LocalizedModule.map_mk, hφm]
         exact LocalizedModule.mk_cancel_common_left ⟨g ^ k, T.pow_mem hgx k⟩ s (n : N)

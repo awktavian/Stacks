@@ -49,8 +49,8 @@ therefore stated here unconditionally, and this is where the two tag attributes 
 
 ## References
 
-* [Stacks Project, Lemma 37.24.1 (Tag 06LI)](https://stacks.math.columbia.edu/tag/06LI)
-* [Stacks Project, Lemma 37.24.6 (Tag 0570)](https://stacks.math.columbia.edu/tag/0570)
+* [Stacks Project, Lemma 37.23.2 (Tag 06LI)](https://stacks.math.columbia.edu/tag/06LI)
+* [Stacks Project, Lemma 37.23.4 (Tag 0570)](https://stacks.math.columbia.edu/tag/0570)
 -/
 
 @[expose] public section
@@ -63,7 +63,7 @@ namespace Stacks.AlgebraicGeometry
 
 universe u
 
-/-- **Stacks Project, Lemma 37.24.1 (Tag 06LI).**  Let `f : X ⟶ S` be locally of finite
+/-- **Stacks Project, Lemma 37.23.2 (Tag 06LI).**  Let `f : X ⟶ S` be locally of finite
 presentation and flat at `x : X`, and let `h : Fin r → 𝒪_{X, x}` be a family whose image in the
 local ring of the fibre `X_{f x}` at `x` is a regular sequence.  Then there is an affine open `U`
 containing `x` and global sections `a : Fin r → Γ(U, ⊤)` whose germs at `x` are the `h i`, such
@@ -79,18 +79,18 @@ theorem exists_affineOpen_regularImmersion_flat_of_isRegular_fiber
       ((f.fiber (f x)).presheaf.stalk (f.asFiber x))
       (List.ofFn fun i : Fin r =>
         ((f.fiberι (f x)).stalkMap (f.asFiber x)).hom ((f.fiberι_asFiber x).symm ▸ h i))) :
-    ∃ (U : X.affineOpens) (hx : x ∈ U.1) (a : Fin r → Γ(U.1.toScheme, ⊤)),
-      let y : U.1.toScheme := ⟨x, hx⟩
-      let I : U.1.toScheme.IdealSheafData :=
+    ∃ (U : X.affineOpens) (hx : x ∈ U.val) (a : Fin r → Γ(U.val.toScheme, ⊤)),
+      let y : U.val.toScheme := ⟨x, hx⟩
+      let I : U.val.toScheme.IdealSheafData :=
         Scheme.IdealSheafData.ofIdealTop (Ideal.ofList (List.ofFn a))
-      (∀ i : Fin r, (U.1.ι.stalkMap y).hom ((show U.1.ι y = x by rfl).symm ▸ h i) =
-          U.1.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
+      (∀ i : Fin r, (U.val.ι.stalkMap y).hom ((show U.val.ι y = x by rfl).symm ▸ h i) =
+          U.val.toScheme.presheaf.germ ⊤ y (by trivial) (a i)) ∧
       y ∈ I.support ∧
       IsRegularImmersion I.subschemeι ∧
-      Flat (I.subschemeι ≫ U.1.ι ≫ f) ∧
-      LocallyOfFinitePresentation (I.subschemeι ≫ U.1.ι ≫ f) ∧
+      Flat (I.subschemeι ≫ U.val.ι ≫ f) ∧
+      LocallyOfFinitePresentation (I.subschemeι ≫ U.val.ι ≫ f) ∧
       ∀ (S' : Scheme.{u}) (g : S' ⟶ S),
-        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.1.ι ≫ f) g)) :=
+        IsRegularImmersion (pullback.snd I.subschemeι (pullback.fst (U.val.ι ≫ f) g)) :=
   exists_affineOpen_regularImmersion_of_isRegular_fiber statement063I statement063W f x h hflat
     hregular
 
@@ -101,7 +101,7 @@ theorem relativeRegularSliceStatement : RelativeRegularSliceStatement.{u} := by
   intro X S f x r h _ hflat hregular
   exact exists_affineOpen_regularImmersion_flat_of_isRegular_fiber f x h hflat hregular
 
-/-- **Stacks Project, Lemma 37.24.6 (Tag 0570).**  Let `f : X ⟶ S` be locally of finite
+/-- **Stacks Project, Lemma 37.23.4 (Tag 0570).**  Let `f : X ⟶ S` be locally of finite
 presentation, let `x : X` be a point at which `f` is Cohen–Macaulay, and assume `x` is closed in
 its fibre `X_{f x}`.  Then there is a regular immersion `i : Z ⟶ X` through `x` such that `Z` is
 flat, locally of finite presentation and locally quasi-finite over `S`, and such that the fibre

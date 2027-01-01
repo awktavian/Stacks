@@ -83,24 +83,24 @@ public theorem idealPowerMultiple_restrict_eq_bot {X Y : Scheme.{u}} (f : Y ⟶ 
     (h : idealPowerMultiple I n M = ⊥) :
     idealPowerMultiple (I.comap f) n ((Scheme.Modules.restrictFunctor f).obj M) = ⊥ := by
   have hsec : ∀ W : X.affineOpens,
-      I.ideal W ^ n • (⊤ : Submodule Γ(X, W.1) Γ(M, W.1)) ≤ ⊥ := by
+      I.ideal W ^ n • (⊤ : Submodule Γ(X, W.val) Γ(M, W.val)) ≤ ⊥ := by
     intro W
     have hgen := (idealPowerMultiple_le_iff I n M (idealPowerMultiple I n M)).mp le_rfl W
     rw [h] at hgen
-    exact hgen.trans (le_of_eq (SheafOfModules.Submodule.bot_obj M (op W.1)))
+    exact hgen.trans (le_of_eq (SheafOfModules.Submodule.bot_obj M (op W.val)))
   refine le_antisymm ((idealPowerMultiple_le_iff (I.comap f) n _ ⊥).2 fun V => ?_) bot_le
   refine Submodule.smul_le.2 fun a ha x _ => ?_
-  have ha' : (f.appIso V.1).inv a ∈
-      I.ideal ⟨f ''ᵁ V.1, V.2.image_of_isOpenImmersion f⟩ ^ n := by
+  have ha' : (f.appIso V.val).inv a ∈
+      I.ideal ⟨f ''ᵁ V.val, V.property.image_of_isOpenImmersion f⟩ ^ n := by
     rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion] at ha
     exact Ideal.le_comap_pow _ n ha
-  have hzero : (f.appIso V.1).inv a • (M.restrictAppIso f V.1).hom x = 0 :=
-    (Submodule.mem_bot _).1 (hsec ⟨f ''ᵁ V.1, V.2.image_of_isOpenImmersion f⟩
+  have hzero : (f.appIso V.val).inv a • (M.restrictAppIso f V.val).hom x = 0 :=
+    (Submodule.mem_bot _).1 (hsec ⟨f ''ᵁ V.val, V.property.image_of_isOpenImmersion f⟩
       (Submodule.smul_mem_smul ha' Submodule.mem_top))
   have hax : a • x = 0 :=
-    (M.restrictAppIso f V.1).addCommGroupIsoToAddEquiv.injective
-      ((Scheme.Modules.smul_restrictAppIso_hom_apply f M V.1 a x).trans
-        (hzero.trans (map_zero (M.restrictAppIso f V.1).addCommGroupIsoToAddEquiv).symm))
+    (M.restrictAppIso f V.val).addCommGroupIsoToAddEquiv.injective
+      ((Scheme.Modules.smul_restrictAppIso_hom_apply f M V.val a x).trans
+        (hzero.trans (map_zero (M.restrictAppIso f V.val).addCommGroupIsoToAddEquiv).symm))
   rw [hax]
   exact Submodule.zero_mem _
 

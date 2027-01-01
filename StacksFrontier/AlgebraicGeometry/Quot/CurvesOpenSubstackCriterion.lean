@@ -91,7 +91,7 @@ A factorization is the condition that every value of `z` has `P`; the value at `
 to `X`, and every other value maps to it. -/
 theorem factorsThrough_curvesSubstack_iff (hP : IsOpenCurvesLocus B hZ P)
     (S : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B S.left.1 S.left.2 ⥤ (curvesFiberedCategory B hZ).val.obj)
+    (z : BigFppfOver B S.left.obj S.left.property ⥤ (curvesFiberedCategory B hZ).val.obj)
     (hz : z ⋙ (curvesFiberedCategory B hZ).val.p = Over.map S.hom)
     (X : CurveFamily B hZ) (ξ : z.obj (Over.mk (𝟙 S.left)) ≅ X) :
     (∃ g : BasedCategory.ofFunctor (Over.map S.hom) ⥤ᵇ
@@ -113,7 +113,7 @@ theorem factorsThrough_curvesSubstack_over_field_iff (hP : IsOpenCurvesLocus B h
     (hW : (BigFppfOver.toScheme B integerBase hZ).obj W = Spec (.of k))
     (hproper : IsProper ((BigFppfOver.toScheme B integerBase hZ).map g))
     (hdim : topologicalKrullDim ((BigFppfOver.toScheme B integerBase hZ).obj T) ≤ 1)
-    (z : BigFppfOver B W.left.1 W.left.2 ⥤ (curvesFiberedCategory B hZ).val.obj)
+    (z : BigFppfOver B W.left.obj W.left.property ⥤ (curvesFiberedCategory B hZ).val.obj)
     (hz : z ⋙ (curvesFiberedCategory B hZ).val.p = Over.map W.hom)
     (ξ : z.obj (Over.mk (𝟙 W.left)) ≅ curveFamilyOfSchemeMorphism B hZ g
       (flat_of_eq_spec_field _ k hW) hproper

@@ -139,12 +139,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 inclusion of a thickening is surjective on points, and an affine algebraic space is
 quasi-compact, so this is Stacks 040W, part (1). -/
 theorem isQuasiCompactSpace_of_isThickening_of_isAffineSpace {X : AlgebraicSpaces B S hS}
-    {G : Subfunctor X.1} (hG : IsThickening B S hS X G)
-    (hGaff : IsAffineSpace B S hS G.toFunctor) : IsQuasiCompactSpace B S hS X.1 := by
+    {G : Subfunctor X.obj} (hG : IsThickening B S hS X G)
+    (hGaff : IsAffineSpace B S hS G.toFunctor) : IsQuasiCompactSpace B S hS X.obj := by
   obtain ⟨T₀, hT₀, ⟨e⟩⟩ := hGaff
   have hGalg : IsAlgebraicSpace B S hS G.toFunctor :=
     isAlgebraicSpace_of_iso B S hS e.symm (isAlgebraicSpace_yoneda B S hS T₀)
-  exact IsQuasiCompactSpace.of_isSurjective B S hS hGalg X.2
+  exact IsQuasiCompactSpace.of_isSurjective B S hS hGalg X.property
     (isSurjective_ι_of_isThickening B S hS hG)
     (IsQuasiCompactSpace.of_iso B S hS (isQuasiCompactSpace_yoneda_of_isAffine B S hS T₀ hT₀)
       e.symm)
@@ -155,10 +155,10 @@ of the site with an étale morphism `c : h_U ⟶ F` which is surjective, an affi
 with a square-zero closed immersion `k : U₀ ⟶ U`, and a morphism `u₀ : U₀ ⟶ T₀` of the site
 such that `h_{U₀}` is the fibre product of `c` and of the inclusion `h_{T₀} ≅ G ⊆ F`. -/
 theorem exists_affineChart_of_isFirstOrderThickening_of_isAffineSpace
-    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.1} (hG : IsFirstOrderThickening B S hS X G)
+    {X : AlgebraicSpaces B S hS} {G : Subfunctor X.obj} (hG : IsFirstOrderThickening B S hS X G)
     {T₀ : BigFppfOver B S hS} (e : G.toFunctor ≅ yoneda.obj T₀)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀)) :
-    ∃ (U : BigFppfOver B S hS) (c : yoneda.obj U ⟶ X.1) (U₀ : BigFppfOver B S hS)
+    ∃ (U : BigFppfOver B S hS) (c : yoneda.obj U ⟶ X.obj) (U₀ : BigFppfOver B S hS)
       (k : U₀ ⟶ U) (u₀ : U₀ ⟶ T₀),
       IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
       (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
@@ -169,7 +169,7 @@ theorem exists_affineChart_of_isFirstOrderThickening_of_isAffineSpace
       IsEtale B S hS (yoneda.map u₀) ∧
       IsPullback (yoneda.map k) (yoneda.map u₀) c (e.inv ≫ G.ι) := by
   obtain ⟨U, c, hU, hcs, hce⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).mp
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).mp
       (isQuasiCompactSpace_of_isThickening_of_isAffineSpace B S hS hG.1 ⟨T₀, hT₀, ⟨e⟩⟩)
   obtain ⟨U₀, k, u, hpb, hU₀, hue, hk⟩ :=
     exists_squareZeroChart_of_isFirstOrderThickening B S hS hG U c hce hU

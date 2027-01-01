@@ -70,51 +70,52 @@ affine opens `U ∋ x` of the source and `V` of the target with `U ≤ f⁻¹ V`
 condition (4)'s `Stacks.SmoothAtJacobian.relativeCotangentSpace f x` is the `κ(𝔮)`-dimension of
 `κ(𝔮) ⊗_{Γ(X,U)} Ω[Γ(X,U)⁄Γ(S,V)]`, which is the module Tag 00TT bounds. -/
 public theorem finrank_relativeCotangentSpace_eq_chart {X S : Scheme.{u}} (f : X ⟶ S) (x : X)
-    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.1) (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    letI : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+    (U : X.affineOpens) (V : S.affineOpens) (hxU : x ∈ U.val) (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    letI : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
     Module.finrank ↥(X.residueField x) (relativeCotangentSpace f x) =
-      Module.finrank (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField
-        ((U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ⊗[Γ(X, U.1)]
-          Ω[Γ(X, U.1)⁄Γ(S, V.1)]) := by
+      Module.finrank (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField
+        ((U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ⊗[Γ(X, U.val)]
+          Ω[Γ(X, U.val)⁄Γ(S, V.val)]) := by
   classical
-  let _ : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
-  let _ : Algebra Γ(X, U.1) ↥(X.presheaf.stalk x) :=
-    X.presheaf.algebra_section_stalk (U := U.1) ⟨x, hxU⟩
-  let _ : Algebra Γ(S, V.1) ↥(S.presheaf.stalk (f x)) :=
-    S.presheaf.algebra_section_stalk (U := V.1) ⟨f x, hUV hxU⟩
+  let _ : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
+  let _ : Algebra Γ(X, U.val) ↥(X.presheaf.stalk x) :=
+    X.presheaf.algebra_section_stalk (U := U.val) ⟨x, hxU⟩
+  let _ : Algebra Γ(S, V.val) ↥(S.presheaf.stalk (f x)) :=
+    S.presheaf.algebra_section_stalk (U := V.val) ⟨f x, hUV hxU⟩
   let _ : Algebra ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) :=
     (f.stalkMap x).hom.toAlgebra
-  let _ : Algebra Γ(S, V.1) ↥(X.presheaf.stalk x) :=
-    (f.appLE V.1 U.1 hUV ≫ X.presheaf.germ U.1 x hxU).hom.toAlgebra
+  let _ : Algebra Γ(S, V.val) ↥(X.presheaf.stalk x) :=
+    (f.appLE V.val U.val hUV ≫ X.presheaf.germ U.val x hxU).hom.toAlgebra
   let _ : Algebra ↥(X.presheaf.stalk x) ↥(X.residueField x) := (X.residue x).hom.toAlgebra
-  let _ : Algebra Γ(X, U.1) ↥(X.residueField x) :=
-    ((X.residue x).hom.comp (X.presheaf.germ U.1 x hxU).hom).toAlgebra
+  let _ : Algebra Γ(X, U.val) ↥(X.residueField x) :=
+    ((X.residue x).hom.comp (X.presheaf.germ U.val x hxU).hom).toAlgebra
   let _ : Module ↥(X.presheaf.stalk x) (relativeDifferentialStalk f x) :=
     relativeDifferentialStalkModule f x
-  have _ : IsScalarTower Γ(X, U.1) ↥(X.presheaf.stalk x) ↥(X.residueField x) :=
+  have _ : IsScalarTower Γ(X, U.val) ↥(X.presheaf.stalk x) ↥(X.residueField x) :=
     IsScalarTower.of_algebraMap_eq fun _ => rfl
-  have _ : IsScalarTower Γ(S, V.1) Γ(X, U.1) ↥(X.presheaf.stalk x) :=
+  have _ : IsScalarTower Γ(S, V.val) Γ(X, U.val) ↥(X.presheaf.stalk x) :=
     IsScalarTower.of_algebraMap_eq' (CommRingCat.hom_comp _ _)
-  have _ : IsScalarTower Γ(S, V.1) ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) := by
+  have _ : IsScalarTower Γ(S, V.val) ↥(S.presheaf.stalk (f x)) ↥(X.presheaf.stalk x) := by
     refine IsScalarTower.of_algebraMap_eq' ?_
     simp only [RingHom.algebraMap_toAlgebra]
     rw [← CommRingCat.hom_comp]
-    exact congrArg CommRingCat.Hom.hom (appLE_germ_eq_germ_stalkMap f x U.1 V.1 hxU hUV)
+    exact congrArg CommRingCat.Hom.hom (appLE_germ_eq_germ_stalkMap f x U.val V.val hxU hUV)
   have _ : IsLocalization.AtPrime ↥(S.presheaf.stalk (f x))
-      (V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal := V.2.isLocalization_stalk ⟨f x, hUV hxU⟩
+      (V.property.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal := V.property.isLocalization_stalk ⟨f
+          x, hUV hxU⟩
   have _ : IsLocalization.AtPrime ↥(X.presheaf.stalk x)
-      (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal := U.2.isLocalization_stalk ⟨x, hxU⟩
-  have _ : Algebra.FormallyEtale Γ(X, U.1) ↥(X.presheaf.stalk x) :=
-    Algebra.FormallyEtale.of_isLocalization (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+      (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal := U.property.isLocalization_stalk ⟨x, hxU⟩
+  have _ : Algebra.FormallyEtale Γ(X, U.val) ↥(X.presheaf.stalk x) :=
+    Algebra.FormallyEtale.of_isLocalization (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
   -- The residue field of `Γ(X, U)` at the prime of `x` is a model of `κ(x)`.
-  let eRes : (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ≃ₐ[Γ(X, U.1)]
+  let eRes : (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ≃ₐ[Γ(X, U.val)]
       ↥(X.residueField x) :=
     IsLocalRing.ResidueField.mapAlgEquiv
-      (IsLocalization.algEquiv (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-        (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) ↥(X.presheaf.stalk x))
-  let _ : Algebra (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ↥(X.residueField x) :=
+      (IsLocalization.algEquiv (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+        (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) ↥(X.presheaf.stalk x))
+  let _ : Algebra (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ↥(X.residueField x) :=
     eRes.toRingHom.toAlgebra
-  have _ : IsScalarTower Γ(X, U.1) (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField
+  have _ : IsScalarTower Γ(X, U.val) (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField
       ↥(X.residueField x) :=
     IsScalarTower.of_algebraMap_eq fun a => (eRes.commutes a).symm
   -- Step 1: the stalk of the relative differentials is `Ω[𝒪_{X,x}⁄𝒪_{S,f x}]`.
@@ -122,23 +123,23 @@ public theorem finrank_relativeCotangentSpace_eq_chart {X S : Scheme.{u}} (f : X
       Ω[↥(X.presheaf.stalk x)⁄↥(S.presheaf.stalk (f x))] :=
     relativeDifferentialsStalkKaehlerEquiv f x
   -- Step 2: the base `𝒪_{S,f x}` may be replaced by `Γ(S, V)`.
-  let e₂ : Ω[↥(X.presheaf.stalk x)⁄Γ(S, V.1)] ≃ₗ[↥(X.presheaf.stalk x)]
+  let e₂ : Ω[↥(X.presheaf.stalk x)⁄Γ(S, V.val)] ≃ₗ[↥(X.presheaf.stalk x)]
       Ω[↥(X.presheaf.stalk x)⁄↥(S.presheaf.stalk (f x))] :=
-    LinearEquiv.ofBijective _ (omega_localization_base Γ(S, V.1) ↥(X.presheaf.stalk x)
-      (V.2.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.primeCompl ↥(S.presheaf.stalk (f x)))
+    LinearEquiv.ofBijective _ (omega_localization_base Γ(S, V.val) ↥(X.presheaf.stalk x)
+      (V.property.primeIdealOf ⟨f x, hUV hxU⟩).asIdeal.primeCompl ↥(S.presheaf.stalk (f x)))
   -- Step 3: `Ω[𝒪_{X,x}⁄Γ(S,V)]` is the base change of `Ω[Γ(X,U)⁄Γ(S,V)]`.
-  let e₃ := KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale Γ(S, V.1) Γ(X, U.1)
+  let e₃ := KaehlerDifferential.tensorKaehlerEquivOfFormallyEtale Γ(S, V.val) Γ(X, U.val)
     ↥(X.presheaf.stalk x)
   -- Step 4: base change to `κ(x)`, cancel, and change the field the rank is read over.
   let e : ↥(X.residueField x) ⊗[↥(X.presheaf.stalk x)] relativeDifferentialStalk f x
-      ≃ₗ[↥(X.residueField x)] ↥(X.residueField x) ⊗[Γ(X, U.1)] Ω[Γ(X, U.1)⁄Γ(S, V.1)] :=
+      ≃ₗ[↥(X.residueField x)] ↥(X.residueField x) ⊗[Γ(X, U.val)] Ω[Γ(X, U.val)⁄Γ(S, V.val)] :=
     ((e₁.trans e₂.symm |>.trans e₃.symm).baseChange ↥(X.presheaf.stalk x)
         ↥(X.residueField x) _ _).trans
-      (TensorProduct.AlgebraTensorModule.cancelBaseChange Γ(X, U.1) ↥(X.presheaf.stalk x)
-        ↥(X.residueField x) ↥(X.residueField x) Ω[Γ(X, U.1)⁄Γ(S, V.1)])
-  exact e.finrank_eq.trans (finrank_tensor_residueField_eq Γ(X, U.1)
-    (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ↥(X.residueField x)
-    Ω[Γ(X, U.1)⁄Γ(S, V.1)]).symm
+      (TensorProduct.AlgebraTensorModule.cancelBaseChange Γ(X, U.val) ↥(X.presheaf.stalk x)
+        ↥(X.residueField x) ↥(X.residueField x) Ω[Γ(X, U.val)⁄Γ(S, V.val)])
+  exact e.finrank_eq.trans (finrank_tensor_residueField_eq Γ(X, U.val)
+    (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.ResidueField ↥(X.residueField x)
+    Ω[Γ(X, U.val)⁄Γ(S, V.val)]).symm
 
 end Stacks.Tag01V9NumericalCriterion
 

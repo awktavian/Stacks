@@ -204,10 +204,10 @@ theorem exists_preimage_nonvanishingLocus_eq [IsClosedImmersion i] (hker : i.ker
   obtain ⟨F, hF⟩ := (isCompact_univ (X := X)).elim_finite_subcover (fun p => (U0 p : Set X))
     (fun p => (U0 p).isOpen) (fun p _ => Set.mem_iUnion.mpr ⟨p, hpU0 p⟩)
   let ι := {p // p ∈ F}
-  let U : ι → X.Opens := fun j => U0 j.1
-  let ε : ∀ j, LRing L (U j) := fun j => ε0 j.1
-  have hε : ∀ j, IsChart L (ε j) := fun j => hε0 j.1
-  have hUaff : ∀ j, IsAffineOpen (U j) := fun j => hU0aff j.1
+  let U : ι → X.Opens := fun j => U0 j.val
+  let ε : ∀ j, LRing L (U j) := fun j => ε0 j.val
+  have hε : ∀ j, IsChart L (ε j) := fun j => hε0 j.val
+  have hUaff : ∀ j, IsAffineOpen (U j) := fun j => hU0aff j.val
   have hPaff : ∀ a b, IsAffineOpen (U a ⊓ U b) := fun a b => (hUaff a).inf (hUaff b)
   have hmemU : ∀ p : X, ∃ j, p ∈ U j := fun p => by
     obtain ⟨q, hq, h⟩ := Set.mem_iUnion₂.mp (hF (Set.mem_univ p))

@@ -31,11 +31,13 @@ structure sheaf through `AlgebraicGeometry.Space.finrank_cohomologyOverBase_ulif
 * [Stacks Project, Tag 01E8](https://stacks.math.columbia.edu/tag/01E8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u w
 
@@ -47,28 +49,30 @@ variable (k : Type u) [Field k] (B : BigFppfSite.{u}) (hk : B.Contains (Spec (.o
 the module on the closed subspace, twisted by the inverse images.** -/
 theorem eulerCharacteristic_twistedModuleUlift_modulePushforward_of_isClosedImmersion
     {X Z : AlgebraicSpaces B (Spec (.of k)) hk} {r : ℕ}
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
     (i : Z ⟶ X) (hi : IsClosedImmersion B (Spec (.of k)) hk i.hom)
-    (G : Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2) (hG : IsCoherent B (Spec (.of k)) hk Z.1 Z.2 G)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (G : Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property) (hG : IsCoherent B (Spec (.of k)) hk
+        Z.obj Z.property G)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
     (n : Fin r → ℤ) :
     have hfZ : IsProper B (Spec (.of k)) hk (i.hom ≫ f) :=
-      isProper_comp B (Spec (.of k)) hk Z.2 X.2
+      isProper_comp B (Spec (.of k)) hk Z.property X.property
         (isAlgebraicSpace_yoneda B (Spec (.of k)) hk (baseObject k B hk)) i.hom f
-        (isProper_of_isClosedImmersion B (Spec (.of k)) hk Z.2 X.2 i.hom hi) hf
+        (isProper_of_isClosedImmersion B (Spec (.of k)) hk Z.property X.property i.hom hi) hf
     haveI := fun j => stacksIsInvertible_modulePullback_obj B (Spec (.of k)) hk i (L j)
-    @eulerCharacteristic.{u, w} k _ B hk X.1 X.2 f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
+    @eulerCharacteristic.{u, w} k _ B hk X.obj X.property f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
           ((modulePushforward B (Spec (.of k)) hk i).obj G) L n)
         (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk X f hf L _
           (isCoherent_modulePushforward_of_isClosedImmersion B (Spec (.of k)) hk
-            (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf) i hi G hG)
+            (hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf)
+                i hi G hG)
           n) =
-      @eulerCharacteristic.{u, w} k _ B hk Z.1 Z.2 (i.hom ≫ f) hfZ
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk Z.1 Z.2 G
+      @eulerCharacteristic.{u, w} k _ B hk Z.obj Z.property (i.hom ≫ f) hfZ
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk Z.obj Z.property G
           (fun j => (modulePullback B (Spec (.of k)) hk i).obj (L j)) n)
         (isCoherent_twistedModuleUlift_of_isProper.{u, w} k B hk Z (i.hom ≫ f) hfZ _ G hG n) := by
   intro hfZ
@@ -82,9 +86,9 @@ theorem eulerCharacteristic_twistedModuleUlift_modulePushforward_of_isClosedImme
     (fun p hp => isZero_rightDerived_modulePushforward_of_isQuasicoherentOnSite B (Spec (.of k)) hk
       i (isAffineHom_of_isClosedImmersion B (Spec (.of k)) hk _ hi) G hG.toIsQuasicoherentOnSite
       p hp) n q
-  exact ((finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk X.1 X.2 _ q).trans
+  exact ((finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk X.obj X.property _ q).trans
     e.toLinearEquiv.finrank_eq).trans
-      (finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk Z.1 Z.2 _ q).symm
+      (finrank_cohomologyOverBase_uliftForPresentation.{u, w} B k hk Z.obj Z.property _ q).symm
 
 end AlgebraicGeometry.Space
 

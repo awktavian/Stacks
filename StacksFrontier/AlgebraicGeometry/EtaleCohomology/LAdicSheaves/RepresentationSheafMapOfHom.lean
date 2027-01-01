@@ -38,22 +38,22 @@ section LAdic
 
 open AlgebraicGeometry.SmallEtale
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
   {ℓ : ℕ} [Fact ℓ.Prime] {r r' r'' : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((smallEtaleBaseChange B f).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.1 X.property)
+  [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B X.obj X.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [IsNoetherian X.1]
-  {ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
-  {ρ' : EtaleFundamentalGroup X.1 x →* GL (Fin r') ℤ_[ℓ]} (hρ' : Continuous ρ')
-  {ρ'' : EtaleFundamentalGroup X.1 x →* GL (Fin r'') ℤ_[ℓ]} (hρ'' : Continuous ρ'')
+  [IsNoetherian X.obj]
+  {ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℤ_[ℓ]} (hρ : Continuous ρ)
+  {ρ' : EtaleFundamentalGroup X.obj x →* GL (Fin r') ℤ_[ℓ]} (hρ' : Continuous ρ')
+  {ρ'' : EtaleFundamentalGroup X.obj x →* GL (Fin r'') ℤ_[ℓ]} (hρ'' : Continuous ρ'')
 
 /-- **A morphism `θ : ℱ_ρ → ℱ_{ρ'}` is the morphism induced by its matrix.** -/
 public theorem eq_representationLAdicSheafMap_representationLAdicSheafHomMatrix
@@ -72,7 +72,7 @@ public theorem eq_representationLAdicSheafMap_representationLAdicSheafHomMatrix
         (representationLAdicSheafHomMatrix_mul B X x hρ hρ' θ) (n + 1) := by
     apply finiteContinuousAbelianHom_ext
     ext y
-    refine ULift.ext _ _ ?_
+    refine ULift.ext ?_
     obtain ⟨w, hw⟩ : ∃ w : Fin r → ℤ_[ℓ],
         (fun j => PadicInt.toZModPow (n + 1) (w j)) = y.down :=
       ⟨fun j => (ZMod.ringHom_surjective (PadicInt.toZModPow (n + 1)) (y.down j)).choose,
@@ -83,7 +83,7 @@ public theorem eq_representationLAdicSheafMap_representationLAdicSheafHomMatrix
       rfl
     subst hy
     funext i
-    show representationLevelHomVec B X x hρ hρ'
+    change representationLevelHomVec B X x hρ hρ'
         (canonicalFiniteLocallyConstantAbelianSheafEquivalence B X x) (n + 1) (θ.app n)
         (fun j => PadicInt.toZModPow (n + 1) (w j)) i =
       (((representationLAdicSheafHomMatrix B X x hρ hρ' θ).map (PadicInt.toZModPow (n + 1))) *ᵥ

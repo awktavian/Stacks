@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsRepresentable
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Existence and uniqueness of the topology on the points of an algebraic space (Stacks 03BX)

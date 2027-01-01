@@ -39,12 +39,9 @@ open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction (IsKFlat hasResoluti
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy
 
-variable {X Y : RingedTopos.{u, c, u}}
+variable {X Y : RingedSite.{c, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -213,10 +210,7 @@ open Stacks.Cohomology.DerivedPushforward Stacks.Cohomology.DerivedPullbackOfTop
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-variable {X Y : RingedTopos.{u, c, u}}
+variable {X Y : RingedSite.{c, u, u}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

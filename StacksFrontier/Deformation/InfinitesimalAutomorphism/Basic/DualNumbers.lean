@@ -79,7 +79,8 @@ def derivationDualNumberAlgHom {k : Type w} {P : Type (max w m)} [Field k] [Comm
       map_mul' := by
         intro x y
         rw [D.leibniz]
-        ext <;> (simp [add_mul, mul_add, add_assoc, add_comm]; try ring)
+        ext <;> simp [add_mul, mul_add, add_assoc, add_comm]
+        ring
       map_zero' := by simp
       map_add' := by
         intro x y
@@ -119,7 +120,7 @@ theorem inr_eq_inl_mul_eps {P : Type*} [CommRing P] (x : P) :
 /-- Multiplying an element of `P[ε]` by `ε` keeps only its constant coordinate. -/
 theorem inl_add_inr_mul_eps {P : Type*} [CommRing P] (x y : P) :
     (TrivSqZeroExt.inl x + TrivSqZeroExt.inr y) * DualNumber.eps = TrivSqZeroExt.inr x := by
-  show (TrivSqZeroExt.inl x + TrivSqZeroExt.inr y) *
+  change (TrivSqZeroExt.inl x + TrivSqZeroExt.inr y) *
     TrivSqZeroExt.inr 1 = TrivSqZeroExt.inr x
   rw [add_mul, TrivSqZeroExt.inl_mul_inr, TrivSqZeroExt.inr_mul_inr, add_zero]
   simp
@@ -166,7 +167,7 @@ theorem derivationDualNumberAlgHom_add {k : Type w} {P : Type (max w m)} [Field 
   refine eq_derivationDualNumberAlgHom _ _ (fun x => ?_) fun x => ?_
   · rw [AlgHom.comp_apply, derivationDualNumberAlgHom_inl E x, map_add,
       derivationDualNumberAlgHom_inl D x, derivationDualNumberAlgHom_inr D (E x),
-      Derivation.add_apply]
+      add_apply]
     ext <;> simp [add_assoc]
   · rw [AlgHom.comp_apply, derivationDualNumberAlgHom_inr, derivationDualNumberAlgHom_inr]
 

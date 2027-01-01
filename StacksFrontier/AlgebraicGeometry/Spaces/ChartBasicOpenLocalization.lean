@@ -287,8 +287,8 @@ attribute [local instance] pointTopology
 private theorem chartPointsMap_schemePointsHomeomorph (U : SmallEtale B S hS F)
     (x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U))) :
     chartPointsMap U (schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS F).obj U) x) =
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.1.hom x :=
-  congrArg (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.1.hom)
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.obj.hom x :=
+  congrArg (pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.obj.hom)
     ((schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS F).obj U)).symm_apply_apply x)
 
 /-- The points of a Zariski-open chart are exactly the points of the ambient chart lying in
@@ -337,7 +337,7 @@ private theorem pointsMap_openChartInclusion_basicOpen_notMem {T : Set (points B
         (openChart B S hS F U ((chartScheme U).basicOpen g))))) :
     pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS F).map
         (openChartInclusion B S hS F U ((chartScheme U).basicOpen g)))) y ∉
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.1.hom ⁻¹' T := by
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.obj.hom ⁻¹' T := by
   intro hmem
   have hx : pointsMap B S hS _ (yoneda.map ((SmallEtale.toOver B S hS F).map
       (openChartInclusion B S hS F U ((chartScheme U).basicOpen g)))) y ∈
@@ -359,7 +359,7 @@ private theorem exists_mem_basicOpen_of_pointsMap_notMem {T : Set (points B S hS
     (hI : chartPointsMap U ⁻¹' T =
       (chartScheme U).zeroLocus (U := ⊤) (I : Set (chartRing B S hS F hF U)))
     (x : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)))
-    (hx : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.1.hom x ∉ T) :
+    (hx : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS F).obj U)) U.obj.hom x ∉ T) :
     ∃ g ∈ (I : Set (chartRing B S hS F hF U)),
       schemePointsHomeomorph B S hS ((SmallEtale.toOver B S hS F).obj U) x ∈
         (chartScheme U).basicOpen g := by
@@ -404,7 +404,7 @@ theorem sectionSupportedIn_iff_exists_pow_le_annihilator
     have hrad : I ≤ J.radical := by
       intro g hg
       have himg : ImageInOpen B S hS F
-          (largestOpenZeroLocus B S hS F (moduleAddSheaf B S hS F hF G) U s).1
+          (largestOpenZeroLocus B S hS F (moduleAddSheaf B S hS F hF G) U s).carrier
           (openChartInclusion B S hS F U ((chartScheme U).basicOpen g)) := by
         intro y
         by_contra hcon
@@ -474,8 +474,8 @@ theorem mem_range_lTensor_of_pow_smul_eq_zero
   classical
   obtain ⟨s, hs⟩ := hIfg.pow (n := n)
   set ι := {x : A // x ∈ s}
-  set gen : ι → A := fun a => a.1
-  have hgenmem : ∀ i : ι, gen i ∈ I ^ n := fun i => hs ▸ Ideal.subset_span i.2
+  set gen : ι → A := fun a => a.val
+  have hgenmem : ∀ i : ι, gen i ∈ I ^ n := fun i => hs ▸ Ideal.subset_span i.property
   set φ : M →ₗ[A] (ι → M) := LinearMap.pi fun i => LinearMap.lsmul A M (gen i)
   have hφapply : ∀ (x : M) (i : ι), φ x i = gen i • x := fun _ _ => rfl
   have hker : LinearMap.ker φ ≤ P := by
@@ -493,12 +493,11 @@ theorem mem_range_lTensor_of_pow_smul_eq_zero
       TensorProduct.piRight A A A' (fun _ : ι => M) (LinearMap.lTensor A' φ z) i =
         gen i • z := by
     intro z
-    induction z using TensorProduct.induction_on with
-    | zero => intro i; simp
+    induction z using TensorProduct.inductionOn with
     | tmul b x =>
       intro i
       rw [LinearMap.lTensor_tmul, TensorProduct.piRight_apply, TensorProduct.piRightHom_tmul]
-      show TensorProduct.tmul A b (φ x i) = gen i • TensorProduct.tmul A b x
+      change TensorProduct.tmul A b (φ x i) = gen i • TensorProduct.tmul A b x
       rw [hφapply, TensorProduct.tmul_smul]
     | add z w hz hw => intro i; rw [map_add, map_add, Pi.add_apply, hz, hw, smul_add]
   have hzero : LinearMap.lTensor A' φ y = 0 := by
@@ -622,7 +621,7 @@ theorem bijective_sectionsBaseChange_supportedSectionsSubmodule
     injective_sectionsBaseChange_of_injective_app N.ι g
       (flat_chartRestrict_of_isAffine g hU hV) (fun _ _ hab => hinjι U hab) hGbij
   refine ⟨hinj, fun t => ?_⟩
-  obtain ⟨n, hn⟩ := (hmemV ((N.ι.val.app (op V)) t)).mp t.2
+  obtain ⟨n, hn⟩ := (hmemV ((N.ι.val.app (op V)) t)).mp t.property
   obtain ⟨y, hy⟩ := hGbij.2 ((N.ι.val.app (op V)) t)
   have hytors : ∀ a ∈ I ^ n, a • y = 0 := by
     intro a ha

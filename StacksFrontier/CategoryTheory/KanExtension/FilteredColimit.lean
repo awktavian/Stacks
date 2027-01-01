@@ -88,7 +88,7 @@ theorem exists_factorisation (hP : P ≤ isFinitelyPresentable.{w} C)
     ∃ (lam : CostructuredArrow P.ι c.pt → Λ)
       (gg : ∀ g, P.ι.obj g.left ⟶ K.obj (lam g)), ∀ g, gg g ≫ c.ι.app (lam g) = g.hom := by
   choose lam gg hgg using fun g : CostructuredArrow P.ι c.pt ↦
-    have : IsFinitelyPresentable.{w} (P.ι.obj g.left) := hP _ g.left.2
+    have : IsFinitelyPresentable.{w} (P.ι.obj g.left) := hP _ g.left.property
     IsFinitelyPresentable.exists_hom_of_isColimit hc g.hom
   exact ⟨lam, gg, hgg⟩
 
@@ -112,7 +112,7 @@ noncomputable def factorisationCocone :
   ι :=
     { app := fun g ↦ Ex.hom.app g.left ≫ Ex.right.map (gg g) ≫ colimit.ι (K ⋙ Ex.right) (lam g)
       naturality := fun g₁ g₂ φ ↦ by
-        have : IsFinitelyPresentable.{w} (P.ι.obj g₁.left) := hP _ g₁.left.2
+        have : IsFinitelyPresentable.{w} (P.ι.obj g₁.left) := hP _ g₁.left.property
         have h := Ex.hom.naturality φ.left
         dsimp at h ⊢
         rw [Category.comp_id, reassoc_of% h,
@@ -143,7 +143,8 @@ theorem isIso_colimit_desc_mapCocone_of_fac
     dsimp
     refine (hEx (K.obj l)).hom_ext fun g ↦ ?_
     have : IsFinitelyPresentable.{w}
-        (P.ι.obj (CostructuredArrow.mk (Y := g.left) (g.hom ≫ c.ι.app l)).left) := hP _ g.left.2
+        (P.ι.obj
+            (CostructuredArrow.mk (Y := g.left) (g.hom ≫ c.ι.app l)).left) := hP _ g.left.property
     have key : (Ex.coconeAt (K.obj l)).ι.app g ≫ Ex.right.map (c.ι.app l)
         = (Ex.coconeAt c.pt).ι.app (CostructuredArrow.mk (Y := g.left) (g.hom ≫ c.ι.app l)) := by
       dsimp

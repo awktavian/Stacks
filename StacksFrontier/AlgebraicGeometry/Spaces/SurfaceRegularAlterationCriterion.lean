@@ -76,9 +76,9 @@ theorem isDominant_of_comp_hom_eq {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   have hNint : IsIntegralSpace B S hS D.space := D.isIntegralSpace hY hYint
   have _ : IrreducibleSpace (points B S hS X) := hXint.2.2
   have _ : IrreducibleSpace (points B S hS D.space) := hNint.2.2
-  have hsX := stacksSober_points_of_isDecentSpace B S hS hX hXint.2.1
-  have _ : T0Space (points B S hS X) := (stacksSober_iff_t0_and_quasiSober.mp hsX).1
-  have _ : QuasiSober (points B S hS X) := (stacksSober_iff_t0_and_quasiSober.mp hsX).2
+  have hsX := t0Space_and_quasiSober_points_of_isDecentSpace B S hS hX hXint.2.1
+  have _ : T0Space (points B S hS X) := hsX.1
+  have _ : QuasiSober (points B S hS X) := hsX.2
   let ξ := genericPoint (points B S hS X)
   have hξ : localRingDimension B S hS ξ = 0 :=
     (mem_genericPoints_iff_localRingDimension_eq_zero B S hS hX hXint.2.1 ξ).1

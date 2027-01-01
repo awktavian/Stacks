@@ -116,8 +116,8 @@ namespace LisseEtale
 /-- Unbounded derived global sections on the lisse-étale site of an algebraic stack:
 `RΓ(𝒳_{lisse,étale}, -)`, the total right derived functor of global sections. -/
 abbrev derivedGlobalSections :
-    DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) AbCat.{u, u + 1}) ⥤
-      DerivedCategory AbCat.{u, u + 1} :=
+    DerivedCategory (Sheaf (inclusionTopology.{u, w} B S hS 𝒳) Ab.{u + 1}) ⥤
+      DerivedCategory Ab.{u + 1} :=
   Stacks.Cohomology.DerivedLowerShriek.BigSite.derivedAbelianGlobalSections.{u + 1}
     (inclusionTopology.{u, w} B S hS 𝒳)
 
@@ -125,7 +125,7 @@ abbrev derivedGlobalSections :
 `RΓ(𝒳_{étale}, -)`, the total right derived functor of global sections. -/
 abbrev derivedGlobalSectionsEtale :
     DerivedCategory (Sheaf (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
-      AbCat.{u, u + 1}) ⥤ DerivedCategory AbCat.{u, u + 1} :=
+      Ab.{u + 1}) ⥤ DerivedCategory Ab.{u + 1} :=
   Stacks.Cohomology.DerivedLowerShriek.BigSite.derivedAbelianGlobalSections.{u + 1}
     (associatedTopology B S hS 𝒳.val.val.p (etaleTopology B))
 

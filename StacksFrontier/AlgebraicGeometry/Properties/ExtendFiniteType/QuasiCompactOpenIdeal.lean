@@ -113,33 +113,33 @@ theorem mem_idealOfHom_iff {A : X.Modules} {φ : A ⟶ structureModule X} {V : X
 /-- The ideals `idealOfHom A φ V` are compatible with passing to a basic open: this is the
 localization statement for the quasi-coherent module `A`. -/
 theorem map_idealOfHom_basicOpen (A : X.Modules) [A.IsQuasicoherent]
-    (φ : A ⟶ structureModule X) (V : X.affineOpens) (f : Γ(X, V.1)) :
-    (idealOfHom A φ V.1).map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
+    (φ : A ⟶ structureModule X) (V : X.affineOpens) (f : Γ(X, V.val)) :
+    (idealOfHom A φ V.val).map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom =
       idealOfHom A φ (X.basicOpen f) := by
-  have hle : X.basicOpen f ≤ V.1 := X.basicOpen_le f
-  let _ : Algebra Γ(X, V.1) Γ(X, X.basicOpen f) := algebraOfLE X hle
-  let _ : IsLocalization.Away f Γ(X, X.basicOpen f) := V.2.isLocalization_basicOpen f
+  have hle : X.basicOpen f ≤ V.val := X.basicOpen_le f
+  let _ : Algebra Γ(X, V.val) Γ(X, X.basicOpen f) := algebraOfLE X hle
+  let _ : IsLocalization.Away f Γ(X, X.basicOpen f) := V.property.isLocalization_basicOpen f
   let _ := moduleOfLE A hle
   have hA : IsLocalizedModule (Submonoid.powers f) (restrictₗ A hle) :=
-    isLocalizedModule_restrictₗ A V.2 f rfl hle
+    isLocalizedModule_restrictₗ A V.property f rfl hle
   apply le_antisymm
   · rw [Ideal.map_le_iff_le_comap]
     rintro y ⟨x, rfl⟩
     exact ⟨A.presheaf.map (homOfLE hle).op x, (map_structureAppₗ φ hle x).symm⟩
   · rintro y ⟨x, rfl⟩
     obtain ⟨⟨a, s⟩, hs⟩ := hA.surj x
-    obtain ⟨n, hn⟩ := s.2
-    have hs' : (s : Γ(X, V.1)) • x = restrictₗ A hle a := hs
-    have hsmul : (s : Γ(X, V.1)) • x
-        = (X.presheaf.map (homOfLE hle).op).hom (s : Γ(X, V.1)) • x := rfl
-    have key : (X.presheaf.map (homOfLE hle).op).hom (s : Γ(X, V.1)) *
+    obtain ⟨n, hn⟩ := s.property
+    have hs' : (s : Γ(X, V.val)) • x = restrictₗ A hle a := hs
+    have hsmul : (s : Γ(X, V.val)) • x
+        = (X.presheaf.map (homOfLE hle).op).hom (s : Γ(X, V.val)) • x := rfl
+    have key : (X.presheaf.map (homOfLE hle).op).hom (s : Γ(X, V.val)) *
         structureAppₗ φ (X.basicOpen f) x
-          = (X.presheaf.map (homOfLE hle).op).hom (structureAppₗ φ V.1 a) := by
+          = (X.presheaf.map (homOfLE hle).op).hom (structureAppₗ φ V.val a) := by
       rw [← smul_eq_mul, ← LinearMap.map_smul, ← hsmul, hs']
       exact (map_structureAppₗ φ hle a).symm
-    have hmem : (X.presheaf.map (homOfLE hle).op).hom (s : Γ(X, V.1)) *
+    have hmem : (X.presheaf.map (homOfLE hle).op).hom (s : Γ(X, V.val)) *
         structureAppₗ φ (X.basicOpen f) x
-          ∈ (idealOfHom A φ V.1).map (X.presheaf.map (homOfLE hle).op).hom := by
+          ∈ (idealOfHom A φ V.val).map (X.presheaf.map (homOfLE hle).op).hom := by
       rw [key]
       exact Ideal.mem_map_of_mem _ ⟨a, rfl⟩
     refine (Ideal.unit_mul_mem_iff_mem _ ?_).mp hmem
@@ -152,14 +152,14 @@ theorem map_idealOfHom_basicOpen (A : X.Modules) [A.IsQuasicoherent]
 under a morphism to the structure sheaf. -/
 noncomputable def idealSheafDataOfHom (A : X.Modules) [A.IsQuasicoherent]
     (φ : A ⟶ structureModule X) : X.IdealSheafData where
-  ideal V := idealOfHom A φ V.1
+  ideal V := idealOfHom A φ V.val
   map_ideal_basicOpen V f := map_idealOfHom_basicOpen A φ V f
 
 /-- Over an affine open `V`, the ideal of `idealSheafDataOfHom A φ` is `idealOfHom A φ V`. -/
 @[simp]
 theorem idealSheafDataOfHom_ideal (A : X.Modules) [A.IsQuasicoherent]
     (φ : A ⟶ structureModule X) (V : X.affineOpens) :
-    (idealSheafDataOfHom A φ).ideal V = idealOfHom A φ V.1 := rfl
+    (idealSheafDataOfHom A φ).ideal V = idealOfHom A φ V.val := rfl
 
 /-- **The image ideal sheaf, as a quotient of the module it is the image of.** A morphism
 `φ : A ⟶ 𝒪_X` from a quasi-coherent `𝒪_X`-module factors through its image
@@ -188,7 +188,7 @@ theorem toIdealPowOfHom_ι (A : X.Modules) [A.IsQuasicoherent]
 /-- The factorization through the image ideal sheaf does not change the value of a section. -/
 theorem val_toIdealPowOfHom_app (A : X.Modules) [A.IsQuasicoherent]
     (φ : A ⟶ structureModule X) (W : X.Opens) (x : Γ(A, W)) :
-    (((toIdealPowOfHom A φ).app W x).1 : Γ(X, W)) = φ.app W x := rfl
+    (((toIdealPowOfHom A φ).app W x).val : Γ(X, W)) = φ.app W x := rfl
 
 /-- **The image ideal sheaf of a morphism to the structure sheaf is a quotient of the source.**
 Over an affine open the ideal is exactly the range of `φ`, so a section of the image over any
@@ -204,7 +204,7 @@ theorem epi_toIdealPowOfHom (A : X.Modules) [A.IsQuasicoherent]
     obtain ⟨-, ⟨V, hVaff, rfl⟩, hpV, hVW⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (show p ∈ (W : Set X) from hp) W.isOpen
     have hmem := (obj_idealPow_affineOpen (idealSheafDataOfHom A φ) 1 ⟨V, hVaff⟩).le
-      ((idealPow (idealSheafDataOfHom A φ) 1).val.map (homOfLE hVW).op t).2
+      ((idealPow (idealSheafDataOfHom A φ) 1).val.map (homOfLE hVW).op t).property
     rw [pow_one, idealSheafDataOfHom_ideal] at hmem
     obtain ⟨x, hx⟩ := hmem
     exact ⟨V, hVW, hpV, x, Subtype.ext hx⟩
@@ -216,22 +216,22 @@ theorem isFiniteType_idealSheafDataOfHom (A : X.Modules) [A.IsQuasicoherent] [A.
     (idealSheafDataOfHom A φ).IsFiniteType := by
   intro V
   rw [idealSheafDataOfHom_ideal, idealOfHom, LinearMap.range_eq_map]
-  exact (Module.finite_def.mp (moduleFinite_sections_on_affine A V.1 V.2)).map _
+  exact (Module.finite_def.mp (moduleFinite_sections_on_affine A V.val V.property)).map _
 
 /-- The vanishing ideal of a closed subset is the unit ideal on an affine open disjoint from it. -/
 theorem Scheme.IdealSheafData.vanishingIdeal_ideal_eq_top_of_subset_compl (Z : Closeds X)
-    (V : X.affineOpens) (hV : (V.1 : Set X) ⊆ (Z : Set X)ᶜ) : (vanishingIdeal Z).ideal V = ⊤ := by
+    (V : X.affineOpens) (hV : (V.val : Set X) ⊆ (Z : Set X)ᶜ) : (vanishingIdeal Z).ideal V = ⊤ := by
   rw [Scheme.IdealSheafData.vanishingIdeal_ideal]
   refine Eq.trans (congrArg PrimeSpectrum.vanishingIdeal ?_) PrimeSpectrum.vanishingIdeal_empty
   ext p
   simp only [Set.mem_empty_iff_false, iff_false]
   intro hp
-  have hmem : _ ∈ (V.1 : Set X) := V.2.range_fromSpec ▸ Set.mem_range_self p
+  have hmem : _ ∈ (V.val : Set X) := V.property.range_fromSpec ▸ Set.mem_range_self p
   exact hV hmem hp
 
 /-- A point of an affine open on which an ideal sheaf is the unit ideal is not in its support. -/
 theorem Scheme.IdealSheafData.notMem_support_of_ideal_eq_top {I : X.IdealSheafData}
-    (V : X.affineOpens) {x : X} (hxV : x ∈ V.1) (h : I.ideal V = ⊤) : x ∉ I.support := by
+    (V : X.affineOpens) {x : X} (hxV : x ∈ V.val) (h : I.ideal V = ⊤) : x ∉ I.support := by
   intro hx
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem (U := V) hxV, h] at hx
   simp only [Scheme.mem_zeroLocus_iff, SetLike.mem_coe] at hx
@@ -240,11 +240,11 @@ theorem Scheme.IdealSheafData.notMem_support_of_ideal_eq_top {I : X.IdealSheafDa
 /-- If an ideal sheaf is the unit ideal on every affine open inside `U`, then every section of
 `𝒪_X` over an open inside `U` lies in it. -/
 theorem Scheme.IdealSheafData.mem_unitSubmodule_obj_of_forall_ideal_eq_top
-    (J : X.IdealSheafData) {U : X.Opens} (hJ : ∀ V : X.affineOpens, V.1 ≤ U → J.ideal V = ⊤)
+    (J : X.IdealSheafData) {U : X.Opens} (hJ : ∀ V : X.affineOpens, V.val ≤ U → J.ideal V = ⊤)
     {W : X.Opens} (hW : W ≤ U) (a : Γ(X, W)) : a ∈ J.unitSubmodule.toSubmodule.obj (op W) := by
   refine Stacks.AlgebraicGeometry.IdealPower.mem_of_forall_affineOpens J.unitSubmodule
     (show Γ(structureModule X, W) from a) fun V hV ↦ ?_
-  have hV' : J.unitSubmodule.toSubmodule.obj (op V.1) = (J.ideal V : Ideal Γ(X, V.1)) :=
+  have hV' : J.unitSubmodule.toSubmodule.obj (op V.val) = (J.ideal V : Ideal Γ(X, V.val)) :=
     Scheme.IdealSheafData.unitSubmodule_obj_affine J V
   rw [hV', hJ V (hV.trans hW)]
   trivial
@@ -252,7 +252,7 @@ theorem Scheme.IdealSheafData.mem_unitSubmodule_obj_of_forall_ideal_eq_top
 /-- If an ideal sheaf is the unit ideal on every affine open inside `U`, then its restriction
 to `U` is of finite type. -/
 theorem Scheme.IdealSheafData.isFiniteType_restrict_unitSubmodule_of_forall_ideal_eq_top
-    (J : X.IdealSheafData) (U : X.Opens) (hJ : ∀ V : X.affineOpens, V.1 ≤ U → J.ideal V = ⊤) :
+    (J : X.IdealSheafData) (U : X.Opens) (hJ : ∀ V : X.affineOpens, V.val ≤ U → J.ideal V = ⊤) :
     ((subMod J.unitSubmodule).restrict U.ι).IsFiniteType := by
   set ν : subMod J.unitSubmodule ⟶ structureModule X := J.unitSubmodule.ι
   have hιiso : ∀ W : X.Opens, W ≤ U → IsIso (ν.app W) := fun W hW ↦ by
@@ -270,9 +270,9 @@ affine open inside a quasi-compact open `U` contains a finite type ideal sheaf w
 property. -/
 theorem Scheme.IdealSheafData.exists_isFiniteType_le_forall_ideal_eq_top
     [CompactSpace X] [QuasiSeparatedSpace X] (J : X.IdealSheafData) (U : X.Opens)
-    (hU : IsCompact (U : Set X)) (hJ : ∀ V : X.affineOpens, V.1 ≤ U → J.ideal V = ⊤) :
+    (hU : IsCompact (U : Set X)) (hJ : ∀ V : X.affineOpens, V.val ≤ U → J.ideal V = ⊤) :
     ∃ I : X.IdealSheafData, I.IsFiniteType ∧ I ≤ J ∧
-      ∀ V : X.affineOpens, V.1 ≤ U → I.ideal V = ⊤ := by
+      ∀ V : X.affineOpens, V.val ≤ U → I.ideal V = ⊤ := by
   classical
   set N : (structureModule X).Submodule := J.unitSubmodule
   set ν : subMod N ⟶ structureModule X := N.ι
@@ -295,20 +295,20 @@ theorem Scheme.IdealSheafData.exists_isFiniteType_le_forall_ideal_eq_top
     isIso_app_of_isIso_restrictFunctor_map G.arrow U hGresiso
   set φ : (G : X.Modules) ⟶ structureModule X := G.arrow ≫ ν
   have hφapp : ∀ (W : X.Opens) (x : Γ((G : X.Modules), W)),
-      structureAppₗ φ W x = ((G.arrow.app W x).1 : Γ(X, W)) := fun _ _ ↦ rfl
+      structureAppₗ φ W x = ((G.arrow.app W x).val : Γ(X, W)) := fun _ _ ↦ rfl
   refine ⟨idealSheafDataOfHom (G : X.Modules) φ,
     isFiniteType_idealSheafDataOfHom (G : X.Modules) φ, fun V ↦ ?_, fun V hVU ↦ ?_⟩
   · rintro y ⟨x, rfl⟩
     rw [hφapp]
-    exact (Scheme.IdealSheafData.unitSubmodule_obj_affine J V).le (G.arrow.app V.1 x).2
-  have hNtop := J.mem_unitSubmodule_obj_of_forall_ideal_eq_top hJ hVU (1 : Γ(X, V.1))
-  have h1 : (1 : Γ(X, V.1)) ∈ idealOfHom (G : X.Modules) φ V.1 := by
-    have hiso : IsIso (G.arrow.app V.1) := hGiso V.1 hVU
-    refine ⟨inv (G.arrow.app V.1) ⟨(1 : Γ(X, V.1)), hNtop⟩, ?_⟩
+    exact (Scheme.IdealSheafData.unitSubmodule_obj_affine J V).le (G.arrow.app V.val x).property
+  have hNtop := J.mem_unitSubmodule_obj_of_forall_ideal_eq_top hJ hVU (1 : Γ(X, V.val))
+  have h1 : (1 : Γ(X, V.val)) ∈ idealOfHom (G : X.Modules) φ V.val := by
+    have hiso : IsIso (G.arrow.app V.val) := hGiso V.val hVU
+    refine ⟨inv (G.arrow.app V.val) ⟨(1 : Γ(X, V.val)), hNtop⟩, ?_⟩
     rw [hφapp]
-    have : G.arrow.app V.1 (inv (G.arrow.app V.1) ⟨(1 : Γ(X, V.1)), hNtop⟩)
-        = ⟨(1 : Γ(X, V.1)), hNtop⟩ := by
-      show (inv (G.arrow.app V.1) ≫ G.arrow.app V.1) _ = _
+    have : G.arrow.app V.val (inv (G.arrow.app V.val) ⟨(1 : Γ(X, V.val)), hNtop⟩)
+        = ⟨(1 : Γ(X, V.val)), hNtop⟩ := by
+      change (inv (G.arrow.app V.val) ≫ G.arrow.app V.val) _ = _
       rw [IsIso.inv_hom_id]
       rfl
     rw [this]
@@ -320,7 +320,7 @@ vanishing locus of a finite type quasi-coherent sheaf of ideals.** -/
 theorem exists_isFiniteType_idealSheafData_support_eq_compl
     [CompactSpace X] [QuasiSeparatedSpace X] (U : X.Opens) (hU : IsCompact (U : Set X)) :
     ∃ I : X.IdealSheafData, I.IsFiniteType ∧ (I.support : Set X) = (U : Set X)ᶜ := by
-  set Z : Closeds X := ⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩
+  set Z : Closeds X := ⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩
   have hJsupp : ((Scheme.IdealSheafData.vanishingIdeal Z).support : Set X) = (U : Set X)ᶜ :=
     Scheme.IdealSheafData.coe_support_vanishingIdeal Z
   obtain ⟨I, hI, hle, htop⟩ := (Scheme.IdealSheafData.vanishingIdeal Z)

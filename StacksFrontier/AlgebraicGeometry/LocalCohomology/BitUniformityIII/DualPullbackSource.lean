@@ -106,7 +106,7 @@ theorem tilde_map_smul_id_val_app (M : ModuleCat.{u} R) (a : R) (U : (Spec R).Op
     (tilde.map (a • 𝟙 M)).val.app (op U) x = a • x := by
   apply Subtype.ext
   funext p
-  show LocalizedModule.map p.val.asIdeal.primeCompl (a • LinearMap.id) (x.val p) =
+  change LocalizedModule.map p.val.asIdeal.primeCompl (a • LinearMap.id) (x.val p) =
     (algebraMap R (Localization.AtPrime p.val.asIdeal) a) • x.val p
   rw [algebraMap_smul]
   induction x.val p using LocalizedModule.induction_on with
@@ -117,7 +117,7 @@ theorem tilde_map_smul_id_val_app (M : ModuleCat.{u} R) (a : R) (U : (Spec R).Op
 theorem tilde_map_smul_id (M : ModuleCat.{u} R) (a : R) :
     tilde.map (a • 𝟙 M) =
       (Stacks.SheafOfModules.terminalSectionToEnd (Spec R).ringCatSheaf ⊤ isTerminalTop
-        ((Scheme.ΓSpecIso R).inv a)).app (tilde M) := by
+        ((Scheme.ΓSpecIso R).inv a)).asHom.app (tilde M) := by
   ext U x
   exact tilde_map_smul_id_val_app M a U x
 
@@ -150,7 +150,7 @@ noncomputable abbrev specSmul (a : R) :
 
 /-- `(a • φ)~` is `φ~` after multiplication by `a`. -/
 theorem tildeForm_smul {M : ModuleCat.{u} R} (a : R) (φ : Module.Dual R M) :
-    tildeForm (a • φ) = (specSmul R a).app (tilde M) ≫ tildeForm φ := by
+    tildeForm (a • φ) = (specSmul R a).asHom.app (tilde M) ≫ tildeForm φ := by
   have h : ModuleCat.ofHom (a • φ) = (a • 𝟙 M) ≫ ModuleCat.ofHom φ := by
     ext m
     exact (φ.map_smul a m).symm
@@ -166,7 +166,7 @@ noncomputable def dualToSectionsTop (M : ModuleCat.{u} R) :
   map_smul' a φ := by
     have h1 : Stacks.Algebraization.internalHomSectionsTopMapAddEquiv (tilde M) (specUnit R)
         (tildeForm (a • φ)) =
-          (Stacks.Algebraization.topOverForget (Spec R)).map ((specSmul R a).app (tilde M)) ≫
+          (Stacks.Algebraization.topOverForget (Spec R)).map ((specSmul R a).asHom.app (tilde M)) ≫
             (Stacks.Algebraization.topOverForget (Spec R)).map (tildeForm φ) := by
       rw [tildeForm_smul]
       exact (Stacks.Algebraization.topOverForget (Spec R)).map_comp _ _
@@ -239,7 +239,7 @@ theorem dualTildeSpec_naturality {M N : ModuleCat.{u} R} (g : M ⟶ N) :
   rw [Adjunction.homEquiv_naturality_left, Adjunction.homEquiv_naturality_right, dualTildeSpec,
     dualTildeSpec, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   ext φ
-  show (Stacks.Algebraization.topOverForget (Spec R)).map
+  change (Stacks.Algebraization.topOverForget (Spec R)).map
       (tildeForm ((show Module.Dual R N from φ) ∘ₗ g.hom)) =
     (moduleSpecΓFunctor.map (tildeDualMap g)).hom
       ((Stacks.Algebraization.topOverForget (Spec R)).map
@@ -399,7 +399,7 @@ theorem cokernel_map_pullbackModuleDualMap_eq_zero {M : ModuleCat.{u} R} (e : M 
     cokernel.map (pullbackModuleDualMap f M) (pullbackModuleDualMap f M)
         ((ringedSitePullback f).map ((specTilde R).map ((moduleDual R).map e.op)))
         (dualModuleSheafMap X ((ringedSitePullback f).map ((specTilde R).map e)))
-        (pullbackModuleDualMap_naturality f e).symm = 0 := by
+        (pullbackModuleDualMap_naturality f e) = 0 := by
   rw [← cancel_epi (cokernel.π (pullbackModuleDualMap f M)), cokernel.π_desc, comp_zero]
   exact pullbackModuleDualMap_comp_cokernel_π_eq_zero f e he
 
@@ -449,7 +449,7 @@ theorem kernel_map_congr {C : Type*} [Category C] [HasZeroMorphisms C] [HasKerne
 /-- `cokernel.map` depends only on its two maps, not on the proof of commutation. -/
 theorem cokernel_map_congr {C : Type*} [Category C] [HasZeroMorphisms C] [HasCokernels C]
     {X₁ X₂ Y₁ Y₂ : C} (u : X₁ ⟶ Y₁) (v : X₂ ⟶ Y₂) {p p' : X₁ ⟶ X₂} {q q' : Y₁ ⟶ Y₂}
-    (hp : p = p') (hq : q = q') (w : u ≫ q = p ≫ v) (w' : u ≫ q' = p' ≫ v) :
+    (hp : p = p') (hq : q = q') (w : p ≫ v = u ≫ q) (w' : p' ≫ v = u ≫ q') :
     cokernel.map u v p q w = cokernel.map u v p' q' w' := by
   subst hp hq
   rfl
@@ -506,10 +506,10 @@ theorem cokernel_map_pullbackModuleDualMap_smul_eq_zero (M : ModuleCat.{u} R) (a
     cokernel.map (pullbackModuleDualMap f M) (pullbackModuleDualMap f M)
         ((ringedSitePullback f).map (a • 𝟙 ((specTilde R).obj ((moduleDual R).obj (op M)))))
         (dualModuleSheafMap X ((ringedSitePullback f).map (a • 𝟙 ((specTilde R).obj M))))
-        (pullbackModuleDualMap_smul_naturality f M a) = 0 := by
+        (pullbackModuleDualMap_smul_naturality f M a).symm = 0 := by
   rw [cokernel_map_congr _ _ (pullbackModuleDualMap_map_smul_source f M a)
     (pullbackModuleDualMap_map_smul_target f M a) _
-    (pullbackModuleDualMap_naturality f (a • 𝟙 M)).symm]
+    (pullbackModuleDualMap_naturality f (a • 𝟙 M))]
   exact cokernel_map_pullbackModuleDualMap_eq_zero f _ he
 
 end Stacks.LocalCohomology.UniformityIII
@@ -552,7 +552,7 @@ theorem IsANCModule.cokernel_map_pullbackModuleDualMap_eq_zero {X : RingedSite.{
           ((moduleDual (CommRingCat.of (A ⧸ I ^ n))).obj (op M)))))
         (dualModuleSheafMap X ((ringedSitePullback f).map
           (a • 𝟙 ((specTilde (CommRingCat.of (A ⧸ I ^ n))).obj M))))
-        (pullbackModuleDualMap_smul_naturality f M a) = 0 :=
+        (pullbackModuleDualMap_smul_naturality f M a).symm = 0 :=
   cokernel_map_pullbackModuleDualMap_smul_eq_zero f M a (hM.exists_finFree_factorization ha)
 
 end Stacks.LocalCohomology.UniformityIII

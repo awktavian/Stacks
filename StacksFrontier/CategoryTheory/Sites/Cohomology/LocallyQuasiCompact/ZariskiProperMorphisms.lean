@@ -33,10 +33,8 @@ In the namespace `Stacks.Topology.LocallyQuasiCompactZariskiSituation`:
 
 ## Implementation notes
 
-`StacksDraft.Topology.IsUniversallyClosedMap` and `IsUniversallyClosed` are two spellings of one
-condition: the first uses Mathlib's `Function.Pullback` and `Function.Pullback.fst`, the second
-the local `FibreProduct` and `fibreProductFst`, whose definitions agree. Stacks 005R is stated
-for the second.
+Universal closedness is `StacksDraft.Topology.IsUniversallyClosedMap`, stated with Mathlib's
+`Function.Pullback` and `Function.Pullback.fst`, as is Stacks 005R (`isProperMap_tfae`).
 
 The identification of the fibres of a base change is the topological statement
 `Stacks.Topology.ProperBaseChange.fibreHomeomorph`, transported along `zariskiPullbackHomeo`.
@@ -80,8 +78,7 @@ theorem isClosedMap_and_isCompact_fibre_of_isUniversallyClosedMap
     (hf : StacksDraft.Topology.IsUniversallyClosedMap.{u, u, u} (f : X.obj → Y.obj)) :
     IsClosedMap (f : X.obj → Y.obj) ∧
       ∀ y : Y.obj, IsCompact ((f : X.obj → Y.obj) ⁻¹' {y}) := by
-  have huc : IsUniversallyClosed (f : X.obj → Y.obj) := fun W _ k hk => hf W k hk
-  exact ((isProperMap_tfae (f : X.obj → Y.obj) (ConcreteCategory.hom f).continuous).out 3 4).mp huc
+  exact ((isProperMap_tfae (f : X.obj → Y.obj) (ConcreteCategory.hom f).continuous).out 3 4).mp hf
 
 /-- **The fibres of a base change in the Zariski site.** For a point `z` of the space of `Z`,
 the fibre of `pullback.fst g f : Z ×_Y X ⟶ Z` over `z` is homeomorphic to the fibre of `f` over

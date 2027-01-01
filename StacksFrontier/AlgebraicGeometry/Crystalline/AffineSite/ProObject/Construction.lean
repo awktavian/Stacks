@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.CategoryTheory.Limits.FunctorToTypes
+public import Mathlib.CategoryTheory.Limits.Indization.FilteredColimits
 public import StacksFrontier.AlgebraicGeometry.Crystalline.AffineSite.ProObject.FiniteLevel
 
 /-!
@@ -140,13 +142,13 @@ theorem finiteLevel_projection_quotientMap_injective
     {Y : CompletedCrystallineThickening.{u, v, w} S}
     (TY : FiniteLevelSystem Y) (e : ℕ) :
     Function.Injective
-      (Ideal.quotientMap (TY.term e).1.ring.ideal
+      (Ideal.quotientMap (TY.term e).obj.ring.ideal
         (TY.projection e).toRingHom
         (Ideal.map_le_iff_le_comap.mp (TY.projection e).ideal_comp)) := by
   intro a b hab
   obtain ⟨c, rfl⟩ := Y.toQuotient_bijective.surjective a
   obtain ⟨d, rfl⟩ := Y.toQuotient_bijective.surjective b
-  have hcd : c = d := (TY.term e).2.injective <| by
+  have hcd : c = d := (TY.term e).property.injective <| by
     rw [← TY.projection_toQuotient e]
     exact hab
   rw [hcd]
@@ -157,9 +159,9 @@ theorem finiteLevel_projection_ideal_eq_map
     {S : AffineCrystallineSituation.{u, v}}
     {X : CompletedCrystallineThickening.{u, v, w} S}
     (T : FiniteLevelSystem X) (e : ℕ) :
-    (T.term e).1.ring.ideal = X.ring.ideal.map (T.projection e).toRingHom := by
+    (T.term e).obj.ring.ideal = X.ring.ideal.map (T.projection e).toRingHom := by
   let q := (T.projection e).toRingHom
-  let qmap := Ideal.quotientMap (T.term e).1.ring.ideal q
+  let qmap := Ideal.quotientMap (T.term e).obj.ring.ideal q
     (Ideal.map_le_iff_le_comap.mp (T.projection e).ideal_comp)
   have hqmap : Function.Injective qmap := finiteLevel_projection_quotientMap_injective T e
   apply le_antisymm
@@ -206,8 +208,8 @@ theorem finiteLevel_factor_dpmorphism
     (TX : FiniteLevelSystem X)
     (TY : FiniteLevelSystem Y)
     (f : X ⟶ Y) (i e : ℕ) (hlev : TY.cutoff + e ≤ TX.cutoff + i) :
-    ∃ g : DividedPowers.DPMorphism (TX.term i).1.ring.dividedPowers
-        (TY.term e).1.ring.dividedPowers,
+    ∃ g : DividedPowers.DPMorphism (TX.term i).obj.ring.dividedPowers
+        (TY.term e).obj.ring.dividedPowers,
       g.toRingHom.comp (TX.projection i).toRingHom =
         (TY.projection e).toRingHom.comp f.hom.toRingHom := by
   let q := TX.projection i
@@ -221,12 +223,12 @@ theorem finiteLevel_factor_dpmorphism
     exact RingHom.liftOfRightInverse_comp_apply q.toRingHom (Function.surjInv hq)
       (Function.rightInverse_surjInv hq) ⟨rhs, hker⟩ x
   have hdpcomp : X.ring.dividedPowers.IsDPMorphism
-      (TY.term e).1.ring.dividedPowers (gRing.comp q.toRingHom) := by
+      (TY.term e).obj.ring.dividedPowers (gRing.comp q.toRingHom) := by
     rw [hfactor]
     exact (f.hom ≫ r).isDPMorphism
   have hdp := DividedPowers.IsDPMorphism.of_comp
-    X.ring.dividedPowers (TX.term i).1.ring.dividedPowers
-    (TY.term e).1.ring.dividedPowers q.toRingHom gRing
+    X.ring.dividedPowers (TX.term i).obj.ring.dividedPowers
+    (TY.term e).obj.ring.dividedPowers q.toRingHom gRing
     (finiteLevel_projection_ideal_eq_map TX i) q.isDPMorphism hdpcomp
   exact ⟨DividedPowers.DPMorphism.mk' hdp, hfactor⟩
 
@@ -244,68 +246,68 @@ theorem finiteLevel_factor
   obtain ⟨m, hm⟩ := finiteLevel_factor_dpmorphism TX TY f i e hlev
   let q := TX.projection i
   let r := TY.projection e
-  have hbase : m.comp (TX.term i).1.fromBase = (TY.term e).1.fromBase := by
+  have hbase : m.comp (TX.term i).obj.fromBase = (TY.term e).obj.fromBase := by
     apply DividedPowers.DPMorphism.ext
     funext a
     have hXval : q.toRingHom (X.fromBase.toRingHom a) =
-        (TX.term i).1.fromBase.toRingHom a := by
+        (TX.term i).obj.fromBase.toRingHom a := by
       simpa [q] using congrArg (fun h : DividedPowers.DPMorphism S.A.dividedPowers
-        (TX.term i).1.ring.dividedPowers => h.toRingHom a) (TX.projection_fromBase i)
+        (TX.term i).obj.ring.dividedPowers => h.toRingHom a) (TX.projection_fromBase i)
     have hYval : r.toRingHom (Y.fromBase.toRingHom a) =
-        (TY.term e).1.fromBase.toRingHom a := by
+        (TY.term e).obj.fromBase.toRingHom a := by
       simpa [r] using congrArg (fun h : DividedPowers.DPMorphism S.A.dividedPowers
-        (TY.term e).1.ring.dividedPowers => h.toRingHom a) (TY.projection_fromBase e)
+        (TY.term e).obj.ring.dividedPowers => h.toRingHom a) (TY.projection_fromBase e)
     have hfval : f.hom.toRingHom (X.fromBase.toRingHom a) =
         Y.fromBase.toRingHom a := by
       simpa using congrArg (fun h : DividedPowers.DPMorphism S.A.dividedPowers
         Y.ring.dividedPowers => h.toRingHom a) f.fromBase_comp
     calc
-      m.toRingHom ((TX.term i).1.fromBase.toRingHom a) =
+      m.toRingHom ((TX.term i).obj.fromBase.toRingHom a) =
           m.toRingHom (q.toRingHom (X.fromBase.toRingHom a)) := by
         rw [← hXval]
       _ = (r.toRingHom.comp f.hom.toRingHom) (X.fromBase.toRingHom a) :=
-        congrArg (fun k : X.ring →+* (TY.term e).1.ring => k (X.fromBase.toRingHom a)) hm
+        congrArg (fun k : X.ring →+* (TY.term e).obj.ring => k (X.fromBase.toRingHom a)) hm
       _ = r.toRingHom (Y.fromBase.toRingHom a) := by
         change r.toRingHom (f.hom.toRingHom (X.fromBase.toRingHom a)) = _
         exact congrArg (fun z : Y.ring => r.toRingHom z) hfval
-      _ = (TY.term e).1.fromBase.toRingHom a := hYval
+      _ = (TY.term e).obj.fromBase.toRingHom a := hYval
   have hquotientMap :
-      (Ideal.quotientMap (TY.term e).1.ring.ideal m.toRingHom
+      (Ideal.quotientMap (TY.term e).obj.ring.ideal m.toRingHom
           (Ideal.map_le_iff_le_comap.mp m.ideal_comp)).comp
-          (Ideal.quotientMap (TX.term i).1.ring.ideal q.toRingHom
+          (Ideal.quotientMap (TX.term i).obj.ring.ideal q.toRingHom
             (Ideal.map_le_iff_le_comap.mp q.ideal_comp)) =
-        (Ideal.quotientMap (TY.term e).1.ring.ideal r.toRingHom
+        (Ideal.quotientMap (TY.term e).obj.ring.ideal r.toRingHom
           (Ideal.map_le_iff_le_comap.mp r.ideal_comp)).comp
           (DividedPowerRing.quotientRingHom
             f.hom) := by
     apply RingHom.ext
     intro z
     obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective z
-    have hx := congrArg (fun k : X.ring →+* (TY.term e).1.ring => k x) hm
+    have hx := congrArg (fun k : X.ring →+* (TY.term e).obj.ring => k x) hm
     change m.toRingHom (q.toRingHom x) = r.toRingHom (f.hom.toRingHom x) at hx
-    change Ideal.Quotient.mk (TY.term e).1.ring.ideal
+    change Ideal.Quotient.mk (TY.term e).obj.ring.ideal
       (m.toRingHom (q.toRingHom x)) =
-      Ideal.Quotient.mk (TY.term e).1.ring.ideal (r.toRingHom (f.hom.toRingHom x))
-    exact congrArg (Ideal.Quotient.mk (TY.term e).1.ring.ideal) hx
+      Ideal.Quotient.mk (TY.term e).obj.ring.ideal (r.toRingHom (f.hom.toRingHom x))
+    exact congrArg (Ideal.Quotient.mk (TY.term e).obj.ring.ideal) hx
   have hquotient :
-      (Ideal.quotientMap (TY.term e).1.ring.ideal m.toRingHom
-        (Ideal.map_le_iff_le_comap.mp m.ideal_comp)).comp (TX.term i).1.toQuotient =
-        (TY.term e).1.toQuotient := by
+      (Ideal.quotientMap (TY.term e).obj.ring.ideal m.toRingHom
+        (Ideal.map_le_iff_le_comap.mp m.ideal_comp)).comp (TX.term i).obj.toQuotient =
+        (TY.term e).obj.toQuotient := by
     rw [← TX.projection_toQuotient i]
     calc
-      _ = ((Ideal.quotientMap (TY.term e).1.ring.ideal m.toRingHom
+      _ = ((Ideal.quotientMap (TY.term e).obj.ring.ideal m.toRingHom
           (Ideal.map_le_iff_le_comap.mp m.ideal_comp)).comp
-          (Ideal.quotientMap (TX.term i).1.ring.ideal q.toRingHom
+          (Ideal.quotientMap (TX.term i).obj.ring.ideal q.toRingHom
             (Ideal.map_le_iff_le_comap.mp q.ideal_comp))).comp X.toQuotient := by
         rw [RingHom.comp_assoc]
-      _ = ((Ideal.quotientMap (TY.term e).1.ring.ideal r.toRingHom
+      _ = ((Ideal.quotientMap (TY.term e).obj.ring.ideal r.toRingHom
           (Ideal.map_le_iff_le_comap.mp r.ideal_comp)).comp
           (DividedPowerRing.quotientRingHom
             f.hom)).comp X.toQuotient := by rw [hquotientMap]
-      _ = (Ideal.quotientMap (TY.term e).1.ring.ideal r.toRingHom
+      _ = (Ideal.quotientMap (TY.term e).obj.ring.ideal r.toRingHom
           (Ideal.map_le_iff_le_comap.mp r.ideal_comp)).comp Y.toQuotient := by
         rw [RingHom.comp_assoc, f.toQuotient_comp]
-      _ = (TY.term e).1.toQuotient := TY.projection_toQuotient e
+      _ = (TY.term e).obj.toQuotient := TY.projection_toQuotient e
   exact ⟨⟨{ hom := m, fromBase_comp := hbase, toQuotient_comp := hquotient }⟩, hm⟩
 
 /-- A choice of the induced morphism of finite-level quotients, at the level
@@ -365,12 +367,12 @@ theorem factorAtLevel_compatible
   have hs : s.hom.hom.toRingHom.comp (TX.projection i').toRingHom =
       (TX.projection i).toRingHom :=
     congrArg (fun g : DividedPowers.DPMorphism X.ring.dividedPowers
-      (TX.term i).1.ring.dividedPowers => g.toRingHom)
+      (TX.term i).obj.ring.dividedPowers => g.toRingHom)
       (TX.transition_projection (Nat.add_le_add_left h TY.cutoff))
   have ht : t.hom.hom.toRingHom.comp (TY.projection e').toRingHom =
       (TY.projection e).toRingHom :=
     congrArg (fun g : DividedPowers.DPMorphism Y.ring.dividedPowers
-      (TY.term e).1.ring.dividedPowers => g.toRingHom) (TY.transition_projection h)
+      (TY.term e).obj.ring.dividedPowers => g.toRingHom) (TY.transition_projection h)
   have hcomp :
       (t.hom.hom.toRingHom.comp u'.hom.hom.toRingHom).comp
           (TX.projection i').toRingHom =
@@ -446,7 +448,7 @@ theorem factorAtLevel_id
     factorAtLevel T T (𝟙 X) e = T.transition (by omega) := by
   refine hom_eq_of_comp_projection_eq T _ _ ?_
   exact (factorAtLevel_spec T T (𝟙 X) e).trans (congrArg (fun g : DividedPowers.DPMorphism
-      X.ring.dividedPowers (T.term e).1.ring.dividedPowers => g.toRingHom)
+      X.ring.dividedPowers (T.term e).obj.ring.dividedPowers => g.toRingHom)
       (T.transition_projection (show e ≤ T.cutoff + e by omega))).symm
 
 /-- The component of the induced map of pro-objects at a finite level is the induced
@@ -510,7 +512,7 @@ theorem factorAtLevel_comp
   let z := factorAtLevel TY TZ g e
   have hs : s.hom.hom.toRingHom.comp p'.toRingHom = p.toRingHom :=
     congrArg (fun m : DividedPowers.DPMorphism X.ring.dividedPowers
-      (TX.term i).1.ring.dividedPowers => m.toRingHom)
+      (TX.term i).obj.ring.dividedPowers => m.toRingHom)
       (TX.transition_projection (show i ≤ i' by omega))
   have hfg : (f ≫ g).hom.toRingHom =
       g.hom.toRingHom.comp f.hom.toRingHom := rfl

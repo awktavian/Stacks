@@ -203,7 +203,7 @@ theorem isEffectiveCartierDivisor_comap_blowupCentreIdealSheaf (C : AffineChart 
       (hsupp (Scheme.IdealSheafData.mem_supportSet_iff_mem_support.mp hy)))
   set V : Y.affineOpens :=
     ⟨((C'.U : (S.pullback (b ≫ (C.U : S.X.Opens).ι) hgood.pullbackDefined).X.Opens) : Y.Opens),
-      C'.U.2⟩ with hVdef
+      C'.U.property⟩ with hVdef
   refine ⟨V, hyC', ?_⟩
   -- every factor of the centre becomes principal on the chart's open
   have hfac : ∀ i : ℤ, (Ideal.map ((b ≫ (C.U : S.X.Opens).ι).appLE

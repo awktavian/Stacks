@@ -155,7 +155,7 @@ theorem poincareDuality_toWeilData : (h.toWeilData hA1 hA3 hA5 hA6).PoincareDual
         (W.cup X i j (2 * (d : ℤ)) hij) (d : ℤ) a b).trans ?_
       refine Subtype.ext ?_
       rw [coe_projGrade, DirectSum.decompose_of_mem_same _
-        (hij ▸ SetLike.GradedMul.mul_mem a.2 (Submodule.coe_mem _))]
+        (hij ▸ SetLike.GradedMul.mul_mem a.property (Submodule.coe_mem _))]
       rfl
     rw [heq]
     exact LinearMap.IsPerfPair.compl₁₂ _ _ _

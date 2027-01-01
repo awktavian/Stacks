@@ -43,6 +43,8 @@ global section of `SheafHom(𝒪[p], 𝒪[p])`.
 * [Stacks Project, Tag 0764](https://stacks.math.columbia.edu/tag/0764)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.AlgebraicStacks.essentiallySmall_ringedSite
+
 @[expose] public section
 
 open CategoryTheory
@@ -61,8 +63,9 @@ is in `LQCoh^fbc(𝒪_𝒳)`.
 `G` is cartesian along the flat arrows between objects over affine schemes (step R2 of
 Stacks 0779), hence so is `SheafHom_{𝒪_𝒳}(F, G)`, `F` being of finite presentation; a module
 cartesian along those arrows is locally quasi-coherent and has the flat base change property. -/
-@[stacks 0771 "part (7): LQCoh^fbc is closed under SheafHom(F, -) of Mod(𝒪_𝒳) for F of finite \
-presentation in Mod(𝒪_𝒳)"]
+@[stacks 0771 "part (7): SheafHom(F, G) of Mod(𝒪_𝒳) lies in LQCoh^fbc(𝒪_𝒳) for F of finite \
+presentation in Mod(𝒪_𝒳) and G in LQCoh^fbc(𝒪_𝒳), with the flat base change property of 0762 \
+read on sheaves; modules at the module universe u of the schemes"]
 theorem lqcohSheafFbcFppfModules_fppfInternalHom (F G : fppfModules B S hS 𝒳)
     [F.IsFinitePresentationOnSite]
     (hG : lqcohSheafFbcFppfModules.{u, w, u} B E h S hS 𝒳 G) :
@@ -86,7 +89,7 @@ theorem lqcohSheafFbcFppfModules_fppfInternalHom (F G : fppfModules B S hS 𝒳)
         have : Etale ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map φ)) := hφ
         infer_instance)
   exact ⟨hL, hasSheafFlatBaseChangeProperty_of_isIso_restrictionBaseChange B E h S hS _ _ _
-    hL fun φ hz hx hφ => hT φ hz hx hφ⟩
+    fun φ hz hx hφ => hT φ hz hx hφ⟩
 
 namespace AlgebraicStacks
 

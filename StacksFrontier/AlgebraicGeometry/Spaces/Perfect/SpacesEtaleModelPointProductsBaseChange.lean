@@ -37,6 +37,19 @@ This is the product step of the proof of Stacks 0CTM by Noetherian approximation
 * [Stacks Project, Tag 07KC](https://stacks.math.columbia.edu/tag/07KC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance]
+  AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_spacesEtaleModelHom
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -47,11 +60,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 
 /-- **Placing a module over the punctual ringed topos in degree zero commutes with products.**
 Products of modules over the point are exact, being those of `R`-modules, so the localization
@@ -90,8 +100,8 @@ theorem preservesLimit_coyoneda_derivedPullback_of_baseChange (hZ : B.Contains (
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
     (f₀ : X₀ ⟶ schemeSpace T₀) (hflat₀ : IsFlat B S hS f₀.hom)
     (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-    (hX₀qc : IsQuasiCompactSpace B S hS X₀.1)
-    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1)
+    (hX₀qc : IsQuasiCompactSpace B S hS X₀.obj)
+    (hX₀qs : IsAbsolutelyQuasiSeparated B S hS hZ X₀.obj)
     (g : X ⟶ X₀) (α : baseRing B S hS T₀ →+* baseRing B S hS T) (i : ℤ)
     (hbc : letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
       letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f₀ hflat₀ hT₀
@@ -105,12 +115,12 @@ theorem preservesLimit_coyoneda_derivedPullback_of_baseChange (hZ : B.Contains (
           derivedPullback (spacesEtaleModelToBaseRing B S hS X₀ (baseRingHomOfMap f₀)))
     (P : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
     (P₀ : DerivedCategory (spacesEtaleModelRingedTopos B S hS X₀).Modules)
-    (hP₀ : (spacesEtaleModelRingedTopos B S hS X₀).toRingedSite.IsPerfect P₀)
+    (hP₀ : (spacesEtaleModelRingedTopos B S hS X₀).IsPerfect P₀)
     (eP : (derivedPullback (spacesEtaleModelHom B S hS g)).obj P₀ ≅ P)
     (hL₀ : letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f₀ hflat₀ hT₀
-      (pointRingedTopos (CommRingCat.of (baseRing B S hS T₀))).toRingedSite.IsPerfect
+      (pointRingedTopos (CommRingCat.of (baseRing B S hS T₀))).IsPerfect
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X₀ (baseRingHomOfMap f₀))).obj
-          (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀).toRingedSite P₀)))
+          (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀) P₀)))
     (A : Type u) :
     letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
     PreservesLimit (Discrete.functor fun _ : A => ModuleCat.of (baseRing B S hS T)
@@ -132,11 +142,12 @@ theorem preservesLimit_coyoneda_derivedPullback_of_baseChange (hZ : B.Contains (
   let G := derivedPushforward.{u} (spacesEtaleModelHom B S hS g)
   let C₀ := coyoneda.obj (op P₀)
   have hpf₀ : ∀ K, IsIso (Stacks.Cohomology.ProjectionFormulaOnRingedTopoi.projectionFormulaMap
-      f₀' hmos₀ (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀).toRingedSite P₀)
+      f₀' hmos₀ (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀) P₀)
       K) := fun K =>
     isIso_projectionFormulaMap_spacesEtaleModelToBaseRing B S hS X₀ (baseRingHomOfMap f₀)
       hZ hX₀qc hX₀qs _
-      (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X₀.1 X₀.2 _
+      (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X₀.obj
+          X₀.property _
         (isPerfect_spacesEtaleModelModulesEquiv_functor B S hS X₀ _
           (RingedSite.isPerfect_derivedDual _ _ hP₀))) K
   let e₁ : W ⋙ coyoneda.obj (op P) ≅ W ⋙ (G ⋙ C₀) :=
@@ -145,9 +156,9 @@ theorem preservesLimit_coyoneda_derivedPullback_of_baseChange (hZ : B.Contains (
         (spacesEtaleModelHom B S hS g)
         (isMorphismOfSites_spacesEtaleModelHom B S hS g)).compCoyonedaIso.app (op P₀))
   let e₂ : W ⋙ (G ⋙ C₀) ≅ V ⋙ coyoneda.obj (op (RingedSite.derivedDual
-      (pointRingedTopos (CommRingCat.of R₀)).toRingedSite
+      (pointRingedTopos (CommRingCat.of R₀))
       ((derivedPushforward f₀').obj
-        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀).toRingedSite P₀)))) :=
+        (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀) P₀)))) :=
     (Functor.associator W G C₀).symm ≪≫ Functor.isoWhiskerRight hbc C₀ ≪≫
       Functor.associator V (derivedPullback f₀') C₀ ≪≫
       Functor.isoWhiskerLeft V
@@ -299,22 +310,22 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_baseChangeModel
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (hmodel : ∀ P : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules,
-      (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect P →
+      (spacesEtaleModelRingedTopos B S hS X).IsPerfect P →
       ∃ (X₀ : AlgebraicSpaces B S hS) (T₀ : BigFppfOver B S hS) (f₀ : X₀ ⟶ schemeSpace T₀)
         (hflat₀ : IsFlat B S hS f₀.hom) (hT₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj T₀))
-        (_ : IsQuasiCompactSpace B S hS X₀.1)
-        (_ : IsAbsolutelyQuasiSeparated B S hS hZ X₀.1)
+        (_ : IsQuasiCompactSpace B S hS X₀.obj)
+        (_ : IsAbsolutelyQuasiSeparated B S hS hZ X₀.obj)
         (g : X ⟶ X₀) (α : baseRing B S hS T₀ →+* baseRing B S hS T)
         (P₀ : DerivedCategory (spacesEtaleModelRingedTopos B S hS X₀).Modules),
-        (spacesEtaleModelRingedTopos B S hS X₀).toRingedSite.IsPerfect P₀ ∧
+        (spacesEtaleModelRingedTopos B S hS X₀).IsPerfect P₀ ∧
         Nonempty ((derivedPullback (spacesEtaleModelHom B S hS g)).obj P₀ ≅ P) ∧
         (letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f₀ hflat₀ hT₀;
-          (pointRingedTopos (CommRingCat.of (baseRing B S hS T₀))).toRingedSite.IsPerfect
+          (pointRingedTopos (CommRingCat.of (baseRing B S hS T₀))).IsPerfect
             ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X₀
               (baseRingHomOfMap f₀))).obj
-              (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀).toRingedSite P₀))) ∧
+              (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X₀) P₀))) ∧
         (letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT;
           letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f₀ hflat₀ hT₀;
           Nonempty (((baseRingPointModulesEquiv (R := baseRing B S hS T)).inverse ⋙
@@ -326,14 +337,14 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_baseChangeModel
               DerivedCategory.singleFunctor _ 0) ⋙
               derivedPullback (spacesEtaleModelToBaseRing B S hS X₀ (baseRingHomOfMap f₀)))))
     (E : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hE : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect E) :
+    (hE : (spacesEtaleModelRingedTopos B S hS X).IsPerfect E) :
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
           E)) := by
-  let P := RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite E
-  have hP : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect P :=
-    RingedSite.isPerfect_derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite E hE
+  let P := RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X) E
+  have hP : (spacesEtaleModelRingedTopos B S hS X).IsPerfect P :=
+    RingedSite.isPerfect_derivedDual (spacesEtaleModelRingedTopos B S hS X) E hE
   obtain ⟨X₀, T₀, f₀, hflat₀, hT₀, hX₀qc, hX₀qs, g, α, P₀, hP₀, ⟨eP⟩, hL₀, ⟨hbc⟩⟩ :=
     hmodel P hP
   have h := isPseudoCoherent_pointDerivedEquiv_derivedPushforward_derivedDual_of_preservesLimit
@@ -344,7 +355,7 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_of_baseChangeModel
   exact StacksDraft.PseudoCoherence.IsPseudoCoherent.ofIso h
     ((pointDerivedEquiv (R := baseRing B S hS T)).functor.mapIso
       ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).mapIso
-        (RingedSite.derivedBidualIso (spacesEtaleModelRingedTopos B S hS X).toRingedSite E
+        (RingedSite.derivedBidualIso (spacesEtaleModelRingedTopos B S hS X) E
           hE).symm))
 
 end AlgebraicGeometry.Space

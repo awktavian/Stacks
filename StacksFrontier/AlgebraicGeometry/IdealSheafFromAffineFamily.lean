@@ -81,7 +81,7 @@ private lemma exists_pow_mul_mem_of_restrict_mem
     {V : X.affineOpens} (hV : S V) (g b : Γ(X, V))
     (hg : (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom b ∈ J (X.affineBasicOpen g)) :
     ∃ n : ℕ, g ^ n * b ∈ J V := by
-  have hloc := V.2.isLocalization_basicOpen g
+  have hloc := V.property.isLocalization_basicOpen g
   have hmem : algebraMap Γ(X, V) Γ(X, X.basicOpen g) b ∈
       (J V).map (algebraMap Γ(X, V) Γ(X, X.basicOpen g)) := by
     rw [show (J V).map (algebraMap Γ(X, V) Γ(X, X.basicOpen g)) = J (X.affineBasicOpen g) from
@@ -99,13 +99,13 @@ theorem mem_of_forall_mem_basicOpen
     (hcompat : ∀ (U V : X.affineOpens) (h : V ≤ U), S U → S V →
       (J U).map (X.presheaf.map (homOfLE h).op).hom = J V)
     {V : X.affineOpens} (hV : S V) (b : Γ(X, V))
-    (H : ∀ x ∈ V.1, ∃ g : Γ(X, V), x ∈ X.basicOpen g ∧
+    (H : ∀ x ∈ V.val, ∃ g : Γ(X, V), x ∈ X.basicOpen g ∧
       (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom b ∈ J (X.affineBasicOpen g)) :
     b ∈ J V := by
   let s : Set Γ(X, V) :=
     {g | (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom b ∈ J (X.affineBasicOpen g)}
   have hs : Ideal.span s = ⊤ := by
-    rw [← V.2.self_le_iSup_basicOpen_iff]
+    rw [← V.property.self_le_iSup_basicOpen_iff]
     intro x hx
     obtain ⟨g, hxg, hg⟩ := H x hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨g, hg⟩, hxg⟩
@@ -129,10 +129,10 @@ theorem exists_pow_mul_mem_ofAffineFamilyIdeal
   replace ha := (mem_ofAffineFamilyIdeal S J).mp ha
   let s : Set Γ(X, W) := {g | S (X.affineBasicOpen g)}
   have hs : Ideal.span s = ⊤ := by
-    rw [← W.2.self_le_iSup_basicOpen_iff]
+    rw [← W.property.self_le_iSup_basicOpen_iff]
     intro x hx
     obtain ⟨U, hU, hxU⟩ := hcover x
-    obtain ⟨f', g', e, hx'⟩ := exists_basicOpen_le_affine_inter W.2 U.2 x ⟨hx, hxU⟩
+    obtain ⟨f', g', e, hx'⟩ := exists_basicOpen_le_affine_inter W.property U.property x ⟨hx, hxU⟩
     have he : X.affineBasicOpen f' = X.affineBasicOpen g' := Subtype.ext e
     exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨⟨f', show S (X.affineBasicOpen f') from he ▸ hbasic U g' hU⟩, hx'⟩
@@ -146,7 +146,7 @@ theorem exists_pow_mul_mem_ofAffineFamilyIdeal
     have hSf : S (X.affineBasicOpen (U := X.affineBasicOpen g) (ρ f)) :=
       hbasic (X.affineBasicOpen g) (ρ f) hSg
     have hle : X.affineBasicOpen (U := X.affineBasicOpen g) (ρ f) ≤ X.affineBasicOpen f := by
-      show X.basicOpen (ρ f) ≤ X.basicOpen f
+      change X.basicOpen (ρ f) ≤ X.basicOpen f
       rw [hρ, Scheme.basicOpen_res]
       exact inf_le_right
     have h1 := ha _ hSf hle
@@ -157,10 +157,10 @@ theorem exists_pow_mul_mem_ofAffineFamilyIdeal
   choose! n hn using key
   refine ⟨∑ g ∈ t, n g, (mem_ofAffineFamilyIdeal S J).mpr fun V hV hVW ↦ ?_⟩
   refine mem_of_forall_mem_basicOpen S J hbasic hcompat hV _ fun x hx ↦ ?_
-  have hxW : x ∈ W.1 := hVW hx
+  have hxW : x ∈ W.val := hVW hx
   obtain ⟨⟨g, hgt⟩, hxg⟩ := TopologicalSpace.Opens.mem_iSup.mp
-    ((W.2.self_le_iSup_basicOpen_iff (s := (t : Set Γ(X, W)))).mpr ht hxW)
-  obtain ⟨h, hh, hxh⟩ := V.2.exists_basicOpen_le (V := X.basicOpen g) ⟨x, hxg⟩ hx
+    ((W.property.self_le_iSup_basicOpen_iff (s := (t : Set Γ(X, W)))).mpr ht hxW)
+  obtain ⟨h, hh, hxh⟩ := V.property.exists_basicOpen_le (V := X.basicOpen g) ⟨x, hxg⟩ hx
   refine ⟨h, hxh, ?_⟩
   have hSg : S (X.affineBasicOpen g) := hts hgt
   have hSh : S (X.affineBasicOpen h) := hbasic V h hV
@@ -193,7 +193,7 @@ def ofAffineFamily
       exact (presheaf_map_homOfLE_mem_iff _ _ _ _).mpr
         ((mem_ofAffineFamilyIdeal S J).mp ha V hV _)
     · intro b hb
-      have hloc := W.2.isLocalization_basicOpen f
+      have hloc := W.property.isLocalization_basicOpen f
       obtain ⟨⟨a, _, n, rfl⟩, hab⟩ := IsLocalization.surj (Submonoid.powers f) b
       have hab' : b * (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom (f ^ n) =
           (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom a := hab
@@ -233,7 +233,7 @@ theorem ideal_ofAffineFamily {U : X.affineOpens} (hU : S U) :
   apply le_antisymm
   · intro a ha
     have h := (mem_ofAffineFamilyIdeal S J).mp ha U hU le_rfl
-    have e : (X.presheaf.map (homOfLE (le_refl U.1)).op).hom a = a := by simp
+    have e : (X.presheaf.map (homOfLE (le_refl U.val)).op).hom a = a := by simp
     exact (congrArg (· ∈ J U) e).mp h
   · intro a ha
     refine (mem_ofAffineFamilyIdeal S J).mpr fun V hV hVU ↦ ?_
@@ -244,8 +244,9 @@ theorem ideal_ofAffineFamily {U : X.affineOpens} (hU : S U) :
 open satisfying `S` is `J U` is `ofAffineFamily S J`. -/
 theorem eq_ofAffineFamily (I : X.IdealSheafData) (hI : ∀ U, S U → I.ideal U = J U) :
     I = ofAffineFamily S J hcover hbasic hcompat := by
-  refine ext_of_iSup_eq_top (ι := {U : X.affineOpens // S U}) (fun U ↦ U.1) ?_
-    fun U ↦ (hI U.1 U.2).trans (ideal_ofAffineFamily S J hcover hbasic hcompat U.2).symm
+  refine ext_of_iSup_eq_top (ι := {U : X.affineOpens // S U}) (fun U ↦ U.val) ?_
+    fun U ↦ (hI U.val U.property).trans (ideal_ofAffineFamily S J hcover hbasic hcompat
+        U.property).symm
   refine eq_top_iff.mpr fun x _ ↦ ?_
   obtain ⟨U, hU, hxU⟩ := hcover x
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
@@ -256,7 +257,7 @@ theorem isFiniteType_ofAffineFamily (hfg : ∀ U, S U → (J U).FG) :
     (ofAffineFamily S J hcover hbasic hcompat).IsFiniteType := by
   refine isFiniteType_of_forall_exists_basicOpen _ fun U x hx ↦ ?_
   obtain ⟨V, hV, hxV⟩ := hcover x
-  obtain ⟨f, g, e, hxf⟩ := exists_basicOpen_le_affine_inter U.2 V.2 x ⟨hx, hxV⟩
+  obtain ⟨f, g, e, hxf⟩ := exists_basicOpen_le_affine_inter U.property V.property x ⟨hx, hxV⟩
   have he : X.affineBasicOpen f = X.affineBasicOpen g := Subtype.ext e
   refine ⟨f, hxf, ?_⟩
   rw [he, ideal_ofAffineFamily S J hcover hbasic hcompat (hbasic V g hV),

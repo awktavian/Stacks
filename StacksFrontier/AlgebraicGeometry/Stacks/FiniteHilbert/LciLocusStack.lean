@@ -65,30 +65,33 @@ of `S`.
 
 The ambient `ℋ_d(𝒳/𝒴)` is a stack in groupoids by Stacks 05WB, and the locus is a full
 subcategory inherited along morphisms and local on the base by the open locus of Stacks 05X8 and
-06CE, `AlgebraicGeometry.Stack.FiniteHilbert.hasOpenLciLocus`. -/
+06CE, `AlgebraicGeometry.Stack.FiniteHilbert.hasOpenLciLocus`. The form
+`AlgebraicGeometry.Stack.isStackInGroupoids_lciFiniteHilbertCategory`, which takes these inputs as
+arguments, carries no registration. -/
 @[stacks 06CL "ℋ_{d,lci}(𝒳/𝒴) is a stack in groupoids"]
 theorem isStackInGroupoids_lciFiniteHilbertCategory_of_flat
     (hFrep : IsRepresentableByAlgebraicSpaces B S hS F)
     (hFflat : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsFlat B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFlfp : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨P, hP⟩)).hom) :
     (lciFiniteHilbertCategory (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
       (d := d)).p.IsStackInGroupoids.{w}
       (BigFppfOver.topology B S hS) :=

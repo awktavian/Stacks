@@ -61,6 +61,10 @@ followed by the counit, and both the comparison and that identification are inve
 * [Stacks Project, Tag 0D7M](https://stacks.math.columbia.edu/tag/0D7M)
 -/
 
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_componentStructureHom_opens
+attribute [local instance]
+  AlgebraicGeometry.SimplicialScheme.sliceComponentModule_preservesColimitsOfSize
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -87,24 +91,13 @@ public noncomputable abbrev sliceModulePullbackAdj :
   SheafOfModules.pullbackPushforwardAdjunction.{u}
     (SheafOfModules.overComparison (componentStructureHom X a) W)
 
-/-- The pullback to the slice preserves colimits, being a left adjoint. -/
-public noncomputable instance sliceModulePullback_preservesColimitsOfSize :
-    PreservesColimitsOfSize.{u, u} (sliceModulePullback X a W) :=
-  (sliceModulePullbackAdj X a W).leftAdjoint_preservesColimits
-
 /-- The identification of the degree-`a` component of `𝒪_X` with the structure sheaf of `X_a`,
 restricted to the slice at `(a, W)`, is an isomorphism. -/
-public instance isIso_sliceComponentStructureHom :
+public theorem isIso_sliceComponentStructureHom :
     IsIso (SheafOfModules.overComparison (componentStructureHom X a) W) :=
   Functor.map_isIso _ _
 
-/-- **The pullback to the slice carries the structure sheaf to the structure sheaf.** The
-component inclusion of a slice is `Over.post` of a functor, hence final, which is what Mathlib's
-comparison `SheafOfModules.pullbackObjUnitToUnit` needs in order to be invertible. -/
-public instance isIso_sliceModulePullbackObjUnit :
-    IsIso (SheafOfModules.pullbackObjUnitToUnit
-      (SheafOfModules.overComparison (componentStructureHom X a) W)) :=
-  inferInstance
+attribute [local instance] AlgebraicGeometry.SimplicialScheme.isIso_sliceComponentStructureHom
 
 /-- **The counit of the slice adjunction is invertible on the structure sheaf of the slice.** It
 is a factor of `SheafOfModules.pullbackObjUnitToUnit`, which is invertible because the component

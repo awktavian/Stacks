@@ -72,6 +72,12 @@ subspace cut out by `U`, where `ℐ_d` agrees with the finite type `𝒜_d`.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -82,24 +88,18 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] pointTopology
 
-/- See `StacksFrontier.AlgebraicGeometry.Spaces.RelativeProjClosedSubspaceSupport`: these global
-instances answer the abelian structure at an enlarged universe and must not be selected for the
-quotient `ℳ/𝒦` of modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A chart of `Y` read as a chart of `X` through an étale `j : Y ⟶ X` lies over any `U` which
 is the range of `j` on points. -/
 private theorem range_pointsMap_postcomp_subset {X Y : AlgebraicSpaces B S hS} (j : Y ⟶ X)
-    (hj : IsEtale B S hS j.hom) {U : Set (points B S hS X.1)}
-    (hrange : Set.range (pointsMap B S hS _ j.hom) = U) (V : SmallEtale B S hS Y.1) :
-    Set.range (pointsMap B S hS _ ((smallEtalePostcomp B S hS j hj).obj V).1.hom) ⊆ U := by
+    (hj : IsEtale B S hS j.hom) {U : Set (points B S hS X.obj)}
+    (hrange : Set.range (pointsMap B S hS _ j.hom) = U) (V : SmallEtale B S hS Y.obj) :
+    Set.range (pointsMap B S hS _ ((smallEtalePostcomp B S hS j hj).obj V).obj.hom) ⊆ U := by
   rw [← hrange]
   rintro _ ⟨x, rfl⟩
-  exact ⟨pointsMap B S hS _ V.1.hom x,
-    (congrFun (pointsMap_comp B S hS _ V.1.hom j.hom) x).symm⟩
+  exact ⟨pointsMap B S hS _ V.obj.hom x,
+    (congrFun (pointsMap_comp B S hS _ V.obj.hom j.hom) x).symm⟩
 
 section Support
 
@@ -109,11 +109,11 @@ variable {X : AlgebraicSpaces B S hS}
 `𝒦 ⊆ ℳ` has every section of `ℳ` over every étale chart lying over `U`, then the support of
 `ℳ/𝒦` is disjoint from `U`: over such a chart every section of the quotient is locally the image
 of a section of `ℳ`, which lies in `𝒦` and so maps to zero. -/
-theorem disjoint_supportOfSheaf_cokernel_of_forall_mem {M : Modules.{u, u} B S hS X.1 X.2}
-    (K : M.Submodule) (U : Set (points B S hS X.1)) (hU : IsOpen U)
-    (hKU : ∀ V : SmallEtale B S hS X.1, Set.range (pointsMap B S hS _ V.1.hom) ⊆ U →
+theorem disjoint_supportOfSheaf_cokernel_of_forall_mem {M : Modules.{u, u} B S hS X.obj X.property}
+    (K : M.Submodule) (U : Set (points B S hS X.obj)) (hU : IsOpen U)
+    (hKU : ∀ V : SmallEtale B S hS X.obj, Set.range (pointsMap B S hS _ V.obj.hom) ⊆ U →
       ∀ a : M.val.obj (op V), a ∈ K.obj (op V)) :
-    Disjoint (supportOfSheaf B S hS X.1
+    Disjoint (supportOfSheaf B S hS X.obj
       ((SheafOfModules.toSheaf (structureRingSheaf B S hS X)).obj (cokernel K.ι))) U := by
   set j := openPointsSubspaceHom B S hS X U hU
   have hj : IsEtale B S hS j.hom := isEtale_openPointsSubspaceHom B S hS X U hU
@@ -131,11 +131,11 @@ theorem disjoint_supportOfSheaf_cokernel_of_forall_mem {M : Modules.{u, u} B S h
   refine Stacks.SheafOfModules.eq_zero_of_locally_eq_zero (X := op V') c
     (hsurj.imageSieve_mem c) fun {Y} g hg => ?_
   obtain ⟨a, ha⟩ := hg
-  have hY : Set.range (pointsMap B S hS _ Y.1.hom) ⊆ U := by
+  have hY : Set.range (pointsMap B S hS _ Y.obj.hom) ⊆ U := by
     refine subset_trans ?_ hV'
     rintro _ ⟨y, rfl⟩
     refine ⟨pointsMap B S hS _ (yoneda.map g.hom.left) y, ?_⟩
-    rw [← Function.comp_apply (f := pointsMap B S hS _ V'.1.hom), ← pointsMap_comp]
+    rw [← Function.comp_apply (f := pointsMap B S hS _ V'.obj.hom), ← pointsMap_comp]
     congr 1
     exact CostructuredArrow.w g.hom
   have hzero : (cokernel.π K.ι).val.app (op Y) a = 0 :=
@@ -162,24 +162,24 @@ so `𝒩|_U` is of finite type; Stacks 0829, in the form
 `𝒦₀ ⊆ 𝒩` of finite type whose restriction to `X_U` is everything, and `𝒦` is the image of `𝒦₀`
 in `ℳ`.  An étale chart lying over `U` is a chart of `X_U`. -/
 theorem exists_finiteType_le_forall_mem_of_isCompact (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    {M : Modules.{u, u} B S hS X.1 X.2} (hMf : M.IsFiniteType) {N : M.Submodule}
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    {M : Modules.{u, u} B S hS X.obj X.property} (hMf : M.IsFiniteType) {N : M.Submodule}
     (hN : N.toSheafOfModules.IsQuasicoherentOnSite)
-    (U : Set (points B S hS X.1)) (hU : IsOpen U) (hUc : IsCompact U)
-    (hNU : ∀ V : SmallEtale B S hS X.1, Set.range (pointsMap B S hS _ V.1.hom) ⊆ U →
+    (U : Set (points B S hS X.obj)) (hU : IsOpen U) (hUc : IsCompact U)
+    (hNU : ∀ V : SmallEtale B S hS X.obj, Set.range (pointsMap B S hS _ V.obj.hom) ⊆ U →
       ∀ a : M.val.obj (op V), a ∈ N.obj (op V)) :
     ∃ K : M.Submodule, K.toSheafOfModules.IsQuasicoherentOnSite ∧
       K.toSheafOfModules.IsFiniteType ∧ K ≤ N ∧
-        ∀ V : SmallEtale B S hS X.1, Set.range (pointsMap B S hS _ V.1.hom) ⊆ U →
+        ∀ V : SmallEtale B S hS X.obj, Set.range (pointsMap B S hS _ V.obj.hom) ⊆ U →
           ∀ a : M.val.obj (op V), a ∈ K.obj (op V) := by
-  have hW := isOpenSubspace_openSubspaceOfPoints B S hS X.2 U hU
+  have hW := isOpenSubspace_openSubspaceOfPoints B S hS X.property U hU
   set Y := openPointsSubspace B S hS X U hU
   set j : Y ⟶ X := openPointsSubspaceHom B S hS X U hU
   have hj : IsEtale B S hS j.hom := isEtale_openPointsSubspaceHom B S hS X U hU
   have hrange : Set.range (pointsMap B S hS _ j.hom) = U :=
     range_pointsMap_openPointsSubspaceHom B S hS X U hU
-  have hYqc : IsQuasiCompactSpace B S hS Y.1 :=
-    isQuasiCompactSpace_of_isCompact_range B S hS X.2 hW
+  have hYqc : IsQuasiCompactSpace B S hS Y.obj :=
+    isQuasiCompactSpace_of_isCompact_range B S hS X.property hW
       (by rw [range_pointsMap_ι_openSubspaceOfPoints]; exact hUc)
   -- `𝒩|_U ⟶ ℳ|_U` is an isomorphism
   set ψ := (etaleModulePullback.{u, u} B S hS j hj).map N.ι
@@ -207,11 +207,11 @@ theorem exists_finiteType_le_forall_mem_of_isCompact (hZ : B.Contains (⊤_ Sche
       (Stacks.SheafOfModules.ImageSubsheaf.monoRangeSubmoduleIso (K₀.ι ≫ N.ι)) hK₀f
   · refine _root_.SheafOfModules.Submodule.le_iff.2 fun V x hx => ?_
     obtain ⟨y, rfl⟩ := hx
-    exact (K₀.ι.val.app V y).2
+    exact (K₀.ι.val.app V y).property
   · intro V hV a
-    have hι : IsEtale B S hS (openSubspaceOfPoints B S hS X.1 U).ι := hj
+    have hι : IsEtale B S hS (openSubspaceOfPoints B S hS X.obj U).ι := hj
     obtain ⟨V₀, rfl⟩ := exists_smallEtalePostcomp_eq_of_points B S hS
-      (openSubspaceOfPoints B S hS X.1 U) hW hι V
+      (openSubspaceOfPoints B S hS X.obj U) hW hι V
       (by rw [range_pointsMap_ι_openSubspaceOfPoints]; exact hV)
     have hb : (⟨a, hNU _ hV a⟩ : N.toSheafOfModules.val.obj
         (op ((smallEtalePostcomp B S hS j hj).obj V₀))) ∈ G.obj (op V₀) := ⟨_, rfl⟩
@@ -238,15 +238,15 @@ variable {s : RelativeProjSituation.{u, u}}
 in `X` misses `U`: a point of `Z ×_X T` maps to a point of `X` which is both in the image of `Z`
 and in the image of `T`. -/
 theorem isEmpty_chartClosedSubscheme_of_disjoint (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) (U : Set (points s.site s.base s.containsBase s.space.1))
+    (f : yoneda.obj T ⟶ s.space.obj) (U : Set (points s.site s.base s.containsBase s.space.obj))
     (hZU : Disjoint U (Set.range fun z ↦
-      pointsMap s.site s.base s.containsBase s.Proj.1 s.π.hom
-        (pointsMap s.site s.base s.containsBase Z.1 i.hom z)))
+      pointsMap s.site s.base s.containsBase s.Proj.obj s.π.hom
+        (pointsMap s.site s.base s.containsBase Z.obj i.hom z)))
     (hf : Set.range (pointsMap s.site s.base s.containsBase _ f) ⊆ U) :
     IsEmpty ((BigFppfOver.toScheme s.site s.base s.containsBase).obj
-      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.pullback
+      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.pullback
         (s.relativeProjPoints.fibreToSpace T f))) := by
-  set R := (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep
+  set R := (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep
   set g := s.relativeProjPoints.fibreToSpace T f
   refine ⟨fun z => ?_⟩
   set p := (pointsEquivScheme s.site s.base s.containsBase _).symm z
@@ -256,7 +256,7 @@ theorem isEmpty_chartClosedSubscheme_of_disjoint (T : BigFppfOver s.site s.base 
   set q := pointsMap s.site s.base s.containsBase _ (Subfunctor.range i.hom).ι
     (pointsMap s.site s.base s.containsBase _ (R.fst g) p)
   have : Mono i.hom := mono_of_isClosedImmersion s.site s.base s.containsBase i.hom hi
-  obtain ⟨z', hz'⟩ : q ∈ Set.range (pointsMap s.site s.base s.containsBase Z.1 i.hom) := by
+  obtain ⟨z', hz'⟩ : q ∈ Set.range (pointsMap s.site s.base s.containsBase Z.obj i.hom) := by
     rw [← range_pointsMap_ι_range]
     exact ⟨_, rfl⟩
   have hmemU : pointsMap s.site s.base s.containsBase _ s.π.hom q ∈ U := by
@@ -281,7 +281,7 @@ Stacks 0801 of `Z ×_X T ⊆ Proj_T(𝒜|_T)`.  If the image of `Z` in `X` misse
 its graded ideal is everything. -/
 theorem mem_gradedIdeal_of_range_subset
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom) (I : s.GradedIdeal)
-    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1),
+    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj),
       IsEtale s.site s.base s.containsBase f → ∀ (n : ℤ)
       (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
       (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)),
@@ -290,18 +290,18 @@ theorem mem_gradedIdeal_of_range_subset
           (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
           (chartClosedSubscheme i hi T f)).piece n).toSubmodule.obj (op W) ↔
         ((I.quotientHomPoints.hom T f).app n).app W a = 0)
-    (U : Set (points s.site s.base s.containsBase s.space.1))
+    (U : Set (points s.site s.base s.containsBase s.space.obj))
     (hZU : Disjoint U (Set.range fun z ↦
-      pointsMap s.site s.base s.containsBase s.Proj.1 s.π.hom
-        (pointsMap s.site s.base s.containsBase Z.1 i.hom z)))
-    (n : ℕ) (V : SmallEtale s.site s.base s.containsBase s.space.1)
-    (hV : Set.range (pointsMap s.site s.base s.containsBase _ V.1.hom) ⊆ U)
+      pointsMap s.site s.base s.containsBase s.Proj.obj s.π.hom
+        (pointsMap s.site s.base s.containsBase Z.obj i.hom z)))
+    (n : ℕ) (V : SmallEtale s.site s.base s.containsBase s.space.obj)
+    (hV : Set.range (pointsMap s.site s.base s.containsBase _ V.obj.hom) ⊆ U)
     (a : (s.algebra.piece (n : ℤ)).val.obj (op V)) :
     a ∈ (I.piece (n : ℤ)).obj (op V) := by
-  set T := V.1.left
-  set f : yoneda.obj T ⟶ s.space.1 := V.1.hom
+  set T := V.obj.left
+  set f : yoneda.obj T ⟶ s.space.obj := V.obj.hom
   have hf : IsEtale s.site s.base s.containsBase (pointHom (X := s.space) f).hom :=
-    isEtale_of_presheaf_etale s.site s.base s.containsBase V.2
+    isEtale_of_presheaf_etale s.site s.base s.containsBase V.property
   have := quasiCompact_relativeProj_toBase hπ T f
   have hempty := isEmpty_chartClosedSubscheme_of_disjoint i hi T f U hZU hV
   have hdisj : ((⊤ : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens) :
@@ -343,11 +343,11 @@ in the larger chart kernel for `𝒜/ℱ𝒜`, and that kernel is contained in t
 of `Z ×_X T` because `ℱ ⊆ ℐ_d`. -/
 theorem exists_finiteType_le_forall_iso_quotientProjHom_of_gradedIdeal
     (hZ : s.site.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1)
-    (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.1)
+    (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.obj)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom)
     (hfp : IsLocallyOfFinitePresentation s.site s.base s.containsBase i.hom) (I : s.GradedIdeal)
-    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1),
+    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj),
       IsEtale s.site s.base s.containsBase f → ∀ (n : ℤ)
       (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
       (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)),
@@ -356,21 +356,23 @@ theorem exists_finiteType_le_forall_iso_quotientProjHom_of_gradedIdeal
           (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
           (chartClosedSubscheme i hi T f)).piece n).toSubmodule.obj (op W) ↔
         ((I.quotientHomPoints.hom T f).app n).app W a = 0) :
-    ∃ d : ℕ, 0 < d ∧ ∃ (F₁ : (s.algebra.piece (d : ℤ)).Submodule)
-      (hF₁ : F₁.toSheafOfModules.IsQuasicoherentOnSite), F₁.toSheafOfModules.IsFiniteType ∧
+    ∃ d : ℕ, 0 < d ∧ ∃ F₁ : (s.algebra.piece (d : ℤ)).Submodule,
+      F₁.toSheafOfModules.IsQuasicoherentOnSite ∧ F₁.toSheafOfModules.IsFiniteType ∧
         F₁ ≤ I.piece (d : ℤ) ∧
         ∀ (F : (s.algebra.piece (d : ℤ)).Submodule)
           (hF : F.toSheafOfModules.IsQuasicoherentOnSite), F₁ ≤ F → F ≤ I.piece (d : ℤ) →
             ∃ e : Z ≅ (GradedIdeal.ofDegree s F hF).quotientSituation.Proj,
               e.hom ≫ (GradedIdeal.ofDegree s F hF).quotientProjHom = i := by
   obtain ⟨T, f, hTaff, hfS, hf⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover _ _ _ _ s.space.2).1 hXqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover _ _ _ _ s.space.property).1 hXqc
   have hfE := (isEtale_iff_presheaf_of_yoneda _ _ _ f).1 hf
   have := quasiCompact_relativeProj_toBase hπ T f
   have := hTaff
-  set A := s.relativeProjPoints.algebra T f
-  set D := Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra A
-  obtain ⟨d, hd, ℱ, -, hft, hle, hcut⟩ := exists_finiteType_ker_eq_ker_projQuotientHom A D
+  -- the algebra and its twist datum spelled as in `hI`, not by `set` variables: `hleI` meets
+  -- both spellings under a membership, which the kernel compares by unfolding
+  obtain ⟨d, hd, ℱ, -, hft, hle, hcut⟩ := exists_finiteType_ker_eq_ker_projQuotientHom
+    (s.relativeProjPoints.algebra T f)
+    (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
     (chartClosedSubscheme i hi T f)
     (locallyOfFinitePresentation_chartClosedSubscheme i hi hfp T f hfE)
   have hleI : ℱ ≤ (I.chartKernel T f).piece (d : ℤ) := by
@@ -387,7 +389,9 @@ theorem exists_finiteType_le_forall_iso_quotientProjHom_of_gradedIdeal
   have hℱF : ℱ ≤ (J.chartKernel T f).piece (d : ℤ) :=
     hℱF₁.trans ((GradedIdeal.ofDegree s F₁ hF₁).chartKernel_mono T f
       (ofDegree_piece_mono hF₁ hF h₁) (d : ℤ))
-  have hsub : ∀ n : ℤ, (J.chartKernel T f).piece n ≤ (twistKerGradedIdeal A D
+  have hsub : ∀ n : ℤ, (J.chartKernel T f).piece n ≤ (twistKerGradedIdeal
+      (s.relativeProjPoints.algebra T f)
+      (Stacks.AlgebraicGeometry.GluedTwistAlgebra.twistDataOfGradedAlgebra _)
       (chartClosedSubscheme i hi T f)).piece n := by
     intro n
     refine (J.chartKernel_mono T f hJI n).trans ?_
@@ -417,17 +421,17 @@ of `𝒜_d` lies in `ℐ_d` by `mem_gradedIdeal_of_range_subset`.  Enlarging `�
 and `𝒜_d/ℱ` is a quotient of `𝒜_d/ℱ₀`, which vanishes over `U`. -/
 theorem exists_finiteType_iso_quotientProjHom_disjoint_support_of_gradedIdeal
     (hZ : s.site.Contains (⊤_ Scheme.{u}))
-    (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.1)
-    (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.1)
+    (hXqc : IsQuasiCompactSpace s.site s.base s.containsBase s.space.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated s.site s.base s.containsBase hZ s.space.obj)
     (hπ : IsQuasiCompact s.site s.base s.containsBase s.π.hom)
     (hfp : IsLocallyOfFinitePresentation s.site s.base s.containsBase i.hom)
-    (U : Set (points s.site s.base s.containsBase s.space.1))
+    (U : Set (points s.site s.base s.containsBase s.space.obj))
     (hZU : Disjoint U (Set.range fun z ↦
-      pointsMap s.site s.base s.containsBase s.Proj.1 s.π.hom
-        (pointsMap s.site s.base s.containsBase Z.1 i.hom z)))
+      pointsMap s.site s.base s.containsBase s.Proj.obj s.π.hom
+        (pointsMap s.site s.base s.containsBase Z.obj i.hom z)))
     (hUopen : IsOpen U) (hUqc : IsCompact U)
     (hA : ∀ n : ℕ, SheafOfModules.IsFiniteType (s.algebra.piece (n : ℤ))) (I : s.GradedIdeal)
-    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1),
+    (hI : ∀ (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj),
       IsEtale s.site s.base s.containsBase f → ∀ (n : ℤ)
       (W : ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T).Opens)
       (a : Γ((s.relativeProjPoints.algebra T f).piece n, W)),
@@ -440,7 +444,7 @@ theorem exists_finiteType_iso_quotientProjHom_disjoint_support_of_gradedIdeal
       (hF : F.toSheafOfModules.IsQuasicoherentOnSite), F.toSheafOfModules.IsFiniteType ∧
         (∃ e : Z ≅ (GradedIdeal.ofDegree s F hF).quotientSituation.Proj,
           e.hom ≫ (GradedIdeal.ofDegree s F hF).quotientProjHom = i) ∧
-        Disjoint (supportOfSheaf s.site s.base s.containsBase s.space.1
+        Disjoint (supportOfSheaf s.site s.base s.containsBase s.space.obj
           ((SheafOfModules.toSheaf (structureRingSheaf s.site s.base s.containsBase
             s.space)).obj (cokernel F.ι))) U := by
   obtain ⟨d, hd, F₁, hF₁, hF₁f, hF₁I, hiso⟩ :=

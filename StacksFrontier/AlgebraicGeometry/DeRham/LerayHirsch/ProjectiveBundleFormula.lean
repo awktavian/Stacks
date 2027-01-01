@@ -34,6 +34,10 @@ so Proposition 0FMR applies. In rank zero the bundle is empty and both sides van
 * [Stacks Project, Tag 0FMJ](https://stacks.math.columbia.edu/tag/0FMJ)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite

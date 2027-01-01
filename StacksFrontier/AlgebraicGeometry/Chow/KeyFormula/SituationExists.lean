@@ -102,7 +102,7 @@ theorem exists_isCoordinateAt_one (hL : IsTrivializedNear L (genericPoint X))
   replace hf : f • L.presheaf.germ W (genericPoint X) hηW e = s := hf
   have hf0 : f ≠ 0 := fun h => hs (by rw [← hf, h, zero_smul])
   obtain ⟨U, -, f', hUne, hgerm, hunit⟩ := exists_isUnit_germ_eq X f hf0
-  have hηU : genericPoint X ∈ U := genericPoint_mem_of_mem hUne.some.2
+  have hηU : genericPoint X ∈ U := genericPoint_mem_of_mem hUne.some.property
   refine ⟨W ⊓ U, ⟨hηW, hηU⟩, fun z hz => ?_⟩
   refine isCoordinateAt_one_of_isUnit (u := X.presheaf.germ U z hz.2 f')
     (hunit.map (X.presheaf.germ U z hz.2).hom) ⟨L.presheaf.germ W z hz.1 e, he z hz.1, ?_⟩

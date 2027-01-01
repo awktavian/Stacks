@@ -77,7 +77,7 @@ variable (D : BaseSpaceDimensionSituation.{u}) (W : AlgebraicSpaces D.site D.bas
   (F : SheafOfModules.{u} (structureRingSheaf D.site D.base D.base_mem W))
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree F]
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank F 1]
-  (sW : W.1 ⟶ D.space) (hW : D.IsGood sW)
+  (sW : W.obj ⟶ D.space) (hW : D.IsGood sW)
 
 /-- **The zero section of a line bundle is a vanishing locus in the sense of Stacks 0ER1.** In
 the situation of Stacks 0EDT, with `W/B` good, the vanishing locus of the canonical section of
@@ -107,7 +107,7 @@ include hW in
 /-- **The zero locus of a vector bundle on a good space is good over the base**: it is a closed
 subspace of the good space `E/B`. -/
 theorem isGood_vectorBundleZeroLocus :
-    D.IsGood ((vectorBundleZeroLocus D.site D.base D.base_mem W F).1.ι ≫
+    D.IsGood ((vectorBundleZeroLocus D.site D.base D.base_mem W F).val.ι ≫
       (vectorBundleProjection D.site D.base D.base_mem W F).hom ≫ sW) :=
   isGood_closedSubspace D _ (isGood_vectorBundle D W F sW hW) _
 
@@ -119,9 +119,9 @@ of the canonical section of `𝒪_E(o(W))`, by
 `AlgebraicGeometry.Space.vanishingLocus_canonicalSection_vectorBundleZeroLocus`. -/
 def vectorBundleZeroLocusGysinDatum :
     GysinDatum D ((vectorBundleProjection D.site D.base D.base_mem W F).hom ≫ sW) where
-  locus := (vectorBundleZeroLocus D.site D.base D.base_mem W F).1.toFunctor
-  ι := (vectorBundleZeroLocus D.site D.base D.base_mem W F).1.ι
-  isClosedImmersion := (vectorBundleZeroLocus D.site D.base D.base_mem W F).2.2
+  locus := (vectorBundleZeroLocus D.site D.base D.base_mem W F).val.toFunctor
+  ι := (vectorBundleZeroLocus D.site D.base D.base_mem W F).val.ι
+  isClosedImmersion := (vectorBundleZeroLocus D.site D.base D.base_mem W F).property.2
   isGood := isGood_vectorBundleZeroLocus D W F sW hW
 
 end Situation

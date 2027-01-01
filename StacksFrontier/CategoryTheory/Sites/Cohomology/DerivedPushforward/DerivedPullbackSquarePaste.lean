@@ -37,7 +37,7 @@ namespace Stacks.Cohomology.DerivedBaseChangeOfToposHom
 
 noncomputable section
 
-variable {A₁ A₂ A₃ : RingedTopos.{vA, uA, wA}} {C₁ C₂ C₃ : RingedTopos.{vC, uC, wC}}
+variable {A₁ A₂ A₃ : RingedSite.{uA, vA, wA}} {C₁ C₂ C₃ : RingedSite.{uC, vC, wC}}
   [A₁.J.HasSheafCompose (forget RingCat.{wA})]
   [A₁.J.HasSheafCompose (forget₂ CommRingCat.{wA} RingCat.{wA})]
   [A₁.J.HasSheafCompose (forget AddCommGrpCat.{wA})]

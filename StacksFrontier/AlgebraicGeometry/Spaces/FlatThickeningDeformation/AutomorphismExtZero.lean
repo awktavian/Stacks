@@ -46,6 +46,9 @@ constraints instance search cannot solve.
 * [Stacks Project, Tag 0D0V](https://stacks.math.columbia.edu/tag/0D0V)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -59,9 +62,9 @@ namespace AlgebraicGeometry.Space.FlatThickeningDeformation
 attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.1}
-  (hZ : IsFirstOrderThickening B S hS Y' Z.1) {X : AlgebraicSpaces B S hS}
-  (f : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
+  {Y' : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS Y'.obj}
+  (hZ : IsFirstOrderThickening B S hS Y' Z.val) {X : AlgebraicSpaces B S hS}
+  (f : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- `f^*𝒞_{Y/Y'}` with its sections lifted to the universe `u + 1` of the sections of
 `NL_{X/Y}`. -/

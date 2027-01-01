@@ -76,13 +76,15 @@ the object the proof of Tag 09NX means by "we view these as reduced closed subsc
 @[ega "IV 13.1.2" "partial"]
 abbrev componentScheme (C : irreducibleComponents (X : Type u)) : Scheme.{u} :=
   (Scheme.IdealSheafData.vanishingIdeal
-    (⟨C.1, isClosed_of_mem_irreducibleComponents C.1 C.2⟩ : Closeds (X : Type u))).subscheme
+    (⟨C.val, isClosed_of_mem_irreducibleComponents C.val C.property⟩ : Closeds
+        (X : Type u))).subscheme
 
 /-- The closed immersion of an irreducible component, with its reduced induced structure,
 into `X`. -/
 abbrev componentι (C : irreducibleComponents (X : Type u)) : componentScheme X C ⟶ X :=
   (Scheme.IdealSheafData.vanishingIdeal
-    (⟨C.1, isClosed_of_mem_irreducibleComponents C.1 C.2⟩ : Closeds (X : Type u))).subschemeι
+    (⟨C.val, isClosed_of_mem_irreducibleComponents C.val C.property⟩ : Closeds
+        (X : Type u))).subschemeι
 
 omit [AlgebraicGeometry.IsNoetherian X] in
 /-- **The range of the inclusion of a component is that component.**  The support of a vanishing
@@ -112,7 +114,7 @@ theorem discreteTopology_range_inter_componentι
     DiscreteTopology
       ↥(Set.range (componentι X C).base ∩ Set.range (componentι X D).base) := by
   rw [range_componentι, range_componentι]
-  exact StacksTag09NX.discreteTopology_inter_irreducibleComponents X hdim C.2 D.2
+  exact StacksTag09NX.discreteTopology_inter_irreducibleComponents X hdim C.property D.property
     (Subtype.coe_ne_coe.mpr h)
 
 /-! ### The overlap set `T` -/

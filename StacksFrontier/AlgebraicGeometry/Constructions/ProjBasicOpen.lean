@@ -171,9 +171,9 @@ private theorem finite_homogeneous_subcover {f : A} {d : ℕ}
       exact hgq (hIJ (Ideal.subset_span ⟨q, rfl⟩))
   obtain ⟨n, hn⟩ := (Ideal.mem_radical_iff.mp hrad)
   obtain ⟨T, hT, hpow⟩ := Submodule.mem_span_finite_of_mem_span hn
-  let qOf : T → Q := fun a => Classical.choose (Set.mem_range.mp (hT a.2))
-  have hqOf (a : T) : g (qOf a) = a.1 :=
-    Classical.choose_spec (Set.mem_range.mp (hT a.2))
+  let qOf : T → Q := fun a => Classical.choose (Set.mem_range.mp (hT a.property))
+  have hqOf (a : T) : g (qOf a) = a.val :=
+    Classical.choose_spec (Set.mem_range.mp (hT a.property))
   let t : Finset Q := Finset.univ.image qOf
   have hTsub : (T : Set A) ⊆ g '' (t : Set Q) := by
     intro a ha
@@ -210,7 +210,7 @@ public theorem exists_finite_basicOpen_refinement {f : A} {d : ℕ} (hf : f ∈ 
     ProjectiveSpectrum.basicOpen 𝒜 (GradedRing.proj 𝒜 q.2.2 q.2.1) ≤ U q.1}
   have hGcover : ProjectiveSpectrum.basicOpen 𝒜 f ≤
       ⨆ q : Q, ProjectiveSpectrum.basicOpen 𝒜
-        (f * GradedRing.proj 𝒜 q.1.2.2 q.1.2.1) := by
+        (f * GradedRing.proj 𝒜 q.val.2.2 q.val.2.1) := by
     intro x hx
     obtain ⟨j, hxj⟩ := TopologicalSpace.Opens.mem_iSup.mp (hU.ge hx)
     obtain ⟨_, ⟨a, rfl⟩, hxa, haU⟩ :=
@@ -229,20 +229,20 @@ public theorem exists_finite_basicOpen_refinement {f : A} {d : ℕ} (hf : f ∈ 
     refine ⟨⟨(j, a, k), hka0.trans haU⟩, ?_⟩
     rw [ProjectiveSpectrum.basicOpen_mul]
     exact ⟨hx, hxk⟩
-  have hgQ : ∀ q : Q, f * GradedRing.proj 𝒜 q.1.2.2 q.1.2.1 ∈
-      𝒜 (d + q.1.2.2) := fun q =>
+  have hgQ : ∀ q : Q, f * GradedRing.proj 𝒜 q.val.2.2 q.val.2.1 ∈
+      𝒜 (d + q.val.2.2) := fun q =>
     SetLike.mul_mem_graded hf
-      ((GradedRing.proj_apply 𝒜 q.1.2.2 q.1.2.1).symm ▸
-        (DirectSum.decompose 𝒜 q.1.2.1 q.1.2.2).property)
+      ((GradedRing.proj_apply 𝒜 q.val.2.2 q.val.2.1).symm ▸
+        (DirectSum.decompose 𝒜 q.val.2.1 q.val.2.2).property)
   obtain ⟨t, ht⟩ := finite_homogeneous_subcover 𝒜 hf hd
-    (fun q : Q => f * GradedRing.proj 𝒜 q.1.2.2 q.1.2.1)
-    (fun q => d + q.1.2.2) hgQ hGcover
+    (fun q : Q => f * GradedRing.proj 𝒜 q.val.2.2 q.val.2.1)
+    (fun q => d + q.val.2.2) hgQ hGcover
   let eFin : Fin t.card ≃ t := (Finset.equivFin t).symm
   let g : Fin t.card → A := fun i =>
-    f * GradedRing.proj 𝒜 (eFin i).1.1.2.2 (eFin i).1.1.2.1
-  let e : Fin t.card → ℕ := fun i => d + (eFin i).1.1.2.2
+    f * GradedRing.proj 𝒜 (eFin i).val.val.2.2 (eFin i).val.val.2.1
+  let e : Fin t.card → ℕ := fun i => d + (eFin i).val.val.2.2
   refine ⟨t.card, g, e, ?_, ?_, ?_⟩
-  · exact fun i => ⟨Nat.add_pos_left hd _, hgQ (eFin i).1⟩
+  · exact fun i => ⟨Nat.add_pos_left hd _, hgQ (eFin i).val⟩
   · apply le_antisymm
     · intro x hx
       obtain ⟨q, hqt, hxq⟩ := ht x hx
@@ -250,8 +250,8 @@ public theorem exists_finite_basicOpen_refinement {f : A} {d : ℕ} (hf : f ∈ 
       have hi : eFin i = ⟨q, hqt⟩ := (Finset.equivFin t).symm_apply_apply ⟨q, hqt⟩
       exact TopologicalSpace.Opens.mem_iSup.2 ⟨i, by simpa only [g, hi] using hxq⟩
     · exact iSup_le fun i => (ProjectiveSpectrum.basicOpen_mul 𝒜 f _).le.trans inf_le_left
-  · exact fun i => ⟨(eFin i).1.1.1,
-      (ProjectiveSpectrum.basicOpen_mul 𝒜 f _).le.trans (inf_le_right.trans (eFin i).1.2)⟩
+  · exact fun i => ⟨(eFin i).val.val.1,
+      (ProjectiveSpectrum.basicOpen_mul 𝒜 f _).le.trans (inf_le_right.trans (eFin i).val.property)⟩
 
 end AddSubmonoidClass
 

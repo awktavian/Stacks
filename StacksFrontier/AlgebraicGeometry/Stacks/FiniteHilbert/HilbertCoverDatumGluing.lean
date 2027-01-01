@@ -89,8 +89,8 @@ objects of the site.** This is the cover component of
 def datumGluing ⦃V W Z : BigFppfOver B S hS⦄ ⦃f : V ⟶ U⦄ (hf : R f) ⦃g : W ⟶ U⦄ (hg : R g)
     (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g) :
     pullback (fiberCoverHom (D.obj f hf)) ε ≅ pullback (fiberCoverHom (D.obj g hg)) ε' where
-  hom := (datumCoverIso D hf hg ε ε' heq).hom.1.g
-  inv := (datumCoverIso D hf hg ε ε' heq).inv.1.g
+  hom := (datumCoverIso D hf hg ε ε' heq).hom.val.g
+  inv := (datumCoverIso D hf hg ε ε' heq).inv.val.g
   hom_inv_id := congrArg (fun m => (Subtype.val m).g) (datumCoverIso D hf hg ε ε' heq).hom_inv_id
   inv_hom_id := congrArg (fun m => (Subtype.val m).g) (datumCoverIso D hf hg ε ε' heq).inv_hom_id
 
@@ -99,7 +99,7 @@ map of `AlgebraicGeometry.Stack.datumCoverIso`. -/
 @[simp]
 theorem datumGluing_hom ⦃V W Z : BigFppfOver B S hS⦄ ⦃f : V ⟶ U⦄ (hf : R f) ⦃g : W ⟶ U⦄ (hg : R g)
     (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g) :
-    (datumGluing D hf hg ε ε' heq).hom = (datumCoverIso D hf hg ε ε' heq).hom.1.g :=
+    (datumGluing D hf hg ε ε' heq).hom = (datumCoverIso D hf hg ε ε' heq).hom.val.g :=
   rfl
 
 /-- The inverse of `AlgebraicGeometry.Stack.datumGluing` is the cover component of the inverse of
@@ -107,7 +107,7 @@ theorem datumGluing_hom ⦃V W Z : BigFppfOver B S hS⦄ ⦃f : V ⟶ U⦄ (hf :
 @[simp]
 theorem datumGluing_inv ⦃V W Z : BigFppfOver B S hS⦄ ⦃f : V ⟶ U⦄ (hf : R f) ⦃g : W ⟶ U⦄ (hg : R g)
     (ε : Z ⟶ V) (ε' : Z ⟶ W) (heq : ε ≫ f = ε' ≫ g) :
-    (datumGluing D hf hg ε ε' heq).inv = (datumCoverIso D hf hg ε ε' heq).inv.1.g :=
+    (datumGluing D hf hg ε ε' heq).inv = (datumCoverIso D hf hg ε ε' heq).inv.val.g :=
   rfl
 
 /-- The base component of a morphism of `ℋ_d` between two fibre-product covers of `Z` lying over
@@ -117,7 +117,7 @@ theorem fiberPointObj_hom_f_eq_id ⦃V W Z : BigFppfOver B S hS⦄
     (y : (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d)).Fiber W)
     (ε : Z ⟶ V) (ε' : Z ⟶ W) (m : fiberPointObj x ε ⟶ fiberPointObj y ε') :
     (Subtype.val m).f = 𝟙 Z := by
-  have := m.2
+  have := m.property
   exact (CategoryTheory.IsHomLift.eq_of_isHomLift
     (finiteCoverProjection (B := B) (S := S) (hS := hS) (d := d))
     (a := Subtype.val (fiberPointObj x ε)) (b := Subtype.val (fiberPointObj y ε'))

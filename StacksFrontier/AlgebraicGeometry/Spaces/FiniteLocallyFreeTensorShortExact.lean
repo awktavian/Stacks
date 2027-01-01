@@ -27,6 +27,11 @@ filtration with invertible successive quotients by a second module.
 * [Stacks Project, Tag 0ESE](https://stacks.math.columbia.edu/tag/0ESE)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory MonoidalCategory Limits AlgebraicGeometry

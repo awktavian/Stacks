@@ -49,14 +49,14 @@ variable {X Y : AlgebraicSpaces B S hS} (y : Y ⟶ X)
 
 /-- The morphism of representable spaces given by a point is compatible with the morphisms to
 `X`. -/
-theorem yonedaEquiv_symm_comp_hom {T : BigFppfOver B S hS} (t : Y.1.obj (op T)) :
+theorem yonedaEquiv_symm_comp_hom {T : BigFppfOver B S hS} (t : Y.obj.obj (op T)) :
     yonedaEquiv.symm t ≫ y.hom = yonedaEquiv.symm (y.hom.app (op T) t) := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
 /-- **A point `t ∈ Y(T)` as a morphism over `X`** from `T`, with the point `y ∘ t` of `X`, to
 `Y`. -/
-def pointOverOfPoint (T : BigFppfOver B S hS) (t : Y.1.obj (op T)) :
+def pointOverOfPoint (T : BigFppfOver B S hS) (t : Y.obj.obj (op T)) :
     specPointOver B S hS T (y.hom.app (op T) t) ⟶ Over.mk y :=
   Over.homMk (ObjectProperty.homMk (yonedaEquiv.symm t)) (by
     refine ObjectProperty.hom_ext _ ?_
@@ -65,40 +65,41 @@ def pointOverOfPoint (T : BigFppfOver B S hS) (t : Y.1.obj (op T)) :
 /-- The underlying morphism of `pointOverOfPoint` is the morphism of representable spaces given
 by `t`. -/
 @[simp]
-theorem pointOverOfPoint_left (T : BigFppfOver B S hS) (t : Y.1.obj (op T)) :
+theorem pointOverOfPoint_left (T : BigFppfOver B S hS) (t : Y.obj.obj (op T)) :
     (pointOverOfPoint B S hS y T t).left = ObjectProperty.homMk (yonedaEquiv.symm t) :=
   rfl
 
-variable {A : AlgebraSheaf.{u, u} B S hS X.1 X.2} (β : A ⟶ pushforwardAlgebra B S hS (Over.mk y))
+variable {A : AlgebraSheaf.{u, u} B S hS X.obj X.property} (β : A ⟶
+    pushforwardAlgebra B S hS (Over.mk y))
 
 /-- **The point of the relative spectrum given by a point `t ∈ Y(T)`**: the point `y ∘ t` of
 `X`, with `β` followed by the map of direct images that `t` induces. -/
-def relativeSpecLiftPoint (T : BigFppfOver B S hS) (t : Y.1.obj (op T)) :
+def relativeSpecLiftPoint (T : BigFppfOver B S hS) (t : Y.obj.obj (op T)) :
     RelativeSpecPoint B S hS A T :=
   ⟨y.hom.app (op T) t, compPushforwardAlgebraMap B S hS β (pointOverOfPoint B S hS y T t)⟩
 
 /-- The point of `X` underlying `relativeSpecLiftPoint` is `y ∘ t`. -/
 @[simp]
-theorem relativeSpecLiftPoint_pt (T : BigFppfOver B S hS) (t : Y.1.obj (op T)) :
+theorem relativeSpecLiftPoint_pt (T : BigFppfOver B S hS) (t : Y.obj.obj (op T)) :
     (relativeSpecLiftPoint B S hS y β T t).pt = y.hom.app (op T) t :=
   rfl
 
 /-- Pulling back `relativeSpecLiftPoint` along `g : T' ⟶ T` gives the point attached to the
 restriction of `t` to `T'`. -/
 theorem relativeSpecLiftPoint_map {T T' : BigFppfOver B S hS} (g : T' ⟶ T)
-    (t : Y.1.obj (op T)) :
+    (t : Y.obj.obj (op T)) :
     (relativeSpecLiftPoint B S hS y β T t).map B S hS g =
-      relativeSpecLiftPoint B S hS y β T' (Y.1.map g.op t) := by
+      relativeSpecLiftPoint B S hS y β T' (Y.obj.map g.op t) := by
   rw [relativeSpecLiftPoint, RelativeSpecPoint.map_mk, ← compPushforwardAlgebraMap_comp]
   refine RelativeSpecPoint.mk_comp_eq B S hS β
-    (show X.1.map g.op (y.hom.app (op T) t) = y.hom.app (op T') (Y.1.map g.op t) from
+    (show X.obj.map g.op (y.hom.app (op T) t) = y.hom.app (op T') (Y.obj.map g.op t) from
       (y.hom.naturality_apply g.op t).symm) _ _ ?_
   refine ObjectProperty.hom_ext _ ?_
   exact (yonedaEquiv_symm_map g.op t).symm
 
 /-- **The morphism `Y ⟶ \underline{Spec}_X(𝒜)` given by `β : 𝒜 ⟶ y_* 𝒪_Y`**, as a morphism of
 presheaves into the functor of points of the relative spectrum. -/
-def relativeSpecLift : Y.1 ⟶ relativeSpecPoints B S hS A where
+def relativeSpecLift : Y.obj ⟶ relativeSpecPoints B S hS A where
   app T := ↾fun t => (relativeSpecPointsEquiv B S hS A T.unop).symm
     (relativeSpecLiftPoint B S hS y β T.unop t)
   naturality T T' g := by
@@ -107,7 +108,7 @@ def relativeSpecLift : Y.1 ⟶ relativeSpecPoints B S hS A where
     apply (relativeSpecPointsEquiv B S hS A T'.unop).injective
     change relativeSpecPointsEquiv B S hS A T'.unop
         ((relativeSpecPointsEquiv B S hS A T'.unop).symm
-          (relativeSpecLiftPoint B S hS y β T'.unop (Y.1.map g t))) =
+          (relativeSpecLiftPoint B S hS y β T'.unop (Y.obj.map g t))) =
       relativeSpecPointsEquiv B S hS A T'.unop ((relativeSpecPoints B S hS A).map g.unop.op
         ((relativeSpecPointsEquiv B S hS A T.unop).symm
           (relativeSpecLiftPoint B S hS y β T.unop t)))
@@ -118,7 +119,7 @@ def relativeSpecLift : Y.1 ⟶ relativeSpecPoints B S hS A where
 /-- Under `relativeSpecPointsEquiv`, the image of `t` by `relativeSpecLift` is
 `relativeSpecLiftPoint`. -/
 theorem relativeSpecPointsEquiv_relativeSpecLift_app (T : BigFppfOver B S hS)
-    (t : Y.1.obj (op T)) :
+    (t : Y.obj.obj (op T)) :
     relativeSpecPointsEquiv B S hS A T ((relativeSpecLift B S hS y β).app (op T) t) =
       relativeSpecLiftPoint B S hS y β T t :=
   Equiv.apply_symm_apply _ _

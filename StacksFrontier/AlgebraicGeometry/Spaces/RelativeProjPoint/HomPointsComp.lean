@@ -48,7 +48,10 @@ scheme-level Tag 07ZH.
 The proof is the source's: the three assertions are local on `X`, and at the scheme points of the
 base they are the case of schemes, Tag 07ZH
 (`AlgebraicGeometry.Space.RelativeProjHomPoints.relativeMapSubfunctor_eq_of_eq_comp`,
-`…compRestrict_comp_relativeMapSpaceHom` and `…relativeTwistSpaceMap_comp`).
+`…compRestrict_comp_relativeMapSpaceHom` and `…relativeTwistSpaceMap_comp`).  The last of these is
+the third assertion for an arbitrary map of graded algebras over the scheme points of the base,
+and carries its own Tag 085G registration; the theorem here specializes it to the maps the
+algebra maps define.
 
 ## References
 
@@ -71,23 +74,23 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ 𝒜₃ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
-  (h₃c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₃.piece i).val.obj U)
+  (h₃c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₃.piece i).val.obj U)
     (b : (𝒜₃.piece j).val.obj U), HEq ((𝒜₃.mul i j).app U a b) ((𝒜₃.mul j i).app U b a))
   (h₃n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₃.piece n))
   (h₃q : ∀ n : ℤ, (𝒜₃.piece n).IsQuasicoherentOnSite)
-  (h₃k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₃k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₃.piece n).val.obj U) B.cutoff)
   (φ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₂ 𝒜₃)
@@ -138,7 +141,7 @@ theorem homPoints_comp_relativeMap_twist :
       (𝔥φ).compRestrict (𝔥ψ)
           (homPoints_comp h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k h₃c h₃n h₃q h₃k φ ψ) ≫
           (𝔥φ).relativeMapSpaceHom = (𝔥ψφ).relativeMapSpaceHom ∧
-      ∀ (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (n : ℤ),
+      ∀ (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (n : ℤ),
         (Scheme.Modules.pullbackCongr
               (relativeMapHomRestrict_comp_relativeMapHom ((𝔥φ).hom T f) ((𝔥ψ).hom T f))).inv.app
             (relativeTwist (𝔡₁ T f) n) ≫

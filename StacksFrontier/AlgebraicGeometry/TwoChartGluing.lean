@@ -121,14 +121,14 @@ def baseFunctor : WalkingSpan ⥤ Scheme.{u} where
   map_comp h h' := by rw [Scheme.homOfLE_homOfLE]
 
 /-- The inclusion `Ω₁ ⟶ Ω₁ ⊔ Ω₂` sends a point of `Ω₁` to itself. -/
-lemma homOfLE_sup_apply_left (x : (Ω₁ ⊔ Ω₂ : Z.Opens).toScheme) (h : x.1 ∈ Ω₁) :
-    Z.homOfLE (le_sup_left (a := Ω₁) (b := Ω₂)) ⟨x.1, h⟩ = x := by
+lemma homOfLE_sup_apply_left (x : (Ω₁ ⊔ Ω₂ : Z.Opens).toScheme) (h : x.val ∈ Ω₁) :
+    Z.homOfLE (le_sup_left (a := Ω₁) (b := Ω₂)) ⟨x.val, h⟩ = x := by
   rw [Scheme.homOfLE_apply']
   rfl
 
 /-- The inclusion `Ω₂ ⟶ Ω₁ ⊔ Ω₂` sends a point of `Ω₂` to itself. -/
-lemma homOfLE_sup_apply_right (x : (Ω₁ ⊔ Ω₂ : Z.Opens).toScheme) (h : x.1 ∈ Ω₂) :
-    Z.homOfLE (le_sup_right (a := Ω₁) (b := Ω₂)) ⟨x.1, h⟩ = x := by
+lemma homOfLE_sup_apply_right (x : (Ω₁ ⊔ Ω₂ : Z.Opens).toScheme) (h : x.val ∈ Ω₂) :
+    Z.homOfLE (le_sup_right (a := Ω₁) (b := Ω₂)) ⟨x.val, h⟩ = x := by
   rw [Scheme.homOfLE_apply']
   rfl
 
@@ -140,10 +140,10 @@ abbrev baseCover : (Ω₁ ⊔ Ω₂ : Z.Opens).toScheme.OpenCover where
   mem₀ := by
     rw [Scheme.presieve₀_mem_precoverage_iff]
     refine ⟨fun x ↦ ?_, fun i ↦ inferInstance⟩
-    have hx : x.1 ∈ Ω₁ ∨ x.1 ∈ Ω₂ := by simpa using x.2
+    have hx : x.val ∈ Ω₁ ∨ x.val ∈ Ω₂ := by simpa using x.property
     rcases hx with h | h
-    · exact ⟨some WalkingPair.left, ⟨x.1, h⟩, homOfLE_sup_apply_left Ω₁ Ω₂ x h⟩
-    · exact ⟨some WalkingPair.right, ⟨x.1, h⟩, homOfLE_sup_apply_right Ω₁ Ω₂ x h⟩
+    · exact ⟨some WalkingPair.left, ⟨x.val, h⟩, homOfLE_sup_apply_left Ω₁ Ω₂ x h⟩
+    · exact ⟨some WalkingPair.right, ⟨x.val, h⟩, homOfLE_sup_apply_right Ω₁ Ω₂ x h⟩
 
 /-- The two-chart cover is locally directed, with transition maps the inclusions of opens. -/
 instance : (baseCover Ω₁ Ω₂).LocallyDirected where

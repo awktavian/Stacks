@@ -36,6 +36,15 @@ image `Rf_* : D(𝒪_X) ⥤ D(𝒪_Y)` at the standard model `spaceDerivedCatego
   `D_QCoh(𝒪_Y)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_spaceQuasicoherentProp
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceQuasicoherentProp
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -44,7 +53,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] isGrothendieckAbelian_modules enoughInjectives_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -60,9 +68,11 @@ abbrev spaceCoreflective (X : AlgebraicSpaces B S hS) :
     (spaceQuasicoherentProp B S hS X).rightOrthogonal
 
 /-- **[Stacks, Tag 0CQR]**: the coreflective objects form a triangulated subcategory. -/
-instance isTriangulated_spaceCoreflective (X : AlgebraicSpaces B S hS) :
+theorem isTriangulated_spaceCoreflective (X : AlgebraicSpaces B S hS) :
     (spaceCoreflective B S hS X).IsTriangulated :=
   ObjectProperty.isTriangulated_extensionProduct_of_le_rightOrthogonal _ _ le_rfl
+
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceCoreflective
 
 /-! ### The derived direct image -/
 
@@ -70,7 +80,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The degreewise direct image followed by the localization to `D(𝒪_Y)`. -/
 abbrev spacePushforwardOnHomotopy (f : X ⟶ Y) :
-    HomotopyCategory (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ) ⥤
+    HomotopyCategory (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ) ⥤
       spaceDerivedCategory B S hS Y :=
   (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
     @DerivedCategory.Qh _ _ _ (spaceHasDerivedCategory B S hS Y)
@@ -79,7 +89,7 @@ abbrev spacePushforwardOnHomotopy (f : X ⟶ Y) :
 functor with respect to the quasi-isomorphisms. -/
 theorem spacePushforwardOnHomotopy_hasRightDerivedFunctor (f : X ⟶ Y) :
     (spacePushforwardOnHomotopy B S hS f).HasRightDerivedFunctor
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
   let := spaceHasDerivedCategory B S hS Y
   hasRightDerivedFunctor_modulePushforward B S hS f
 
@@ -90,7 +100,7 @@ def spaceDerivedPushforward (f : X ⟶ Y) :
   letI := spaceHasDerivedCategory B S hS X
   letI := spacePushforwardOnHomotopy_hasRightDerivedFunctor B S hS f
   (spacePushforwardOnHomotopy B S hS f).totalRightDerived DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))
 
 /-- The derivation unit of `Rf_*`. -/
 def spaceDerivedPushforwardUnit (f : X ⟶ Y) :
@@ -100,19 +110,21 @@ def spaceDerivedPushforwardUnit (f : X ⟶ Y) :
   letI := spaceHasDerivedCategory B S hS X
   letI := spacePushforwardOnHomotopy_hasRightDerivedFunctor B S hS f
   (spacePushforwardOnHomotopy B S hS f).totalRightDerivedUnit DerivedCategory.Qh
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))
 
 /-- `Rf_*`, with its derivation unit, is a right derived functor of the degreewise direct image
 with respect to the quasi-isomorphisms. -/
-instance isRightDerivedFunctor_spaceDerivedPushforward (f : X ⟶ Y) :
+theorem isRightDerivedFunctor_spaceDerivedPushforward (f : X ⟶ Y) :
     letI := spaceHasDerivedCategory B S hS X
     (spaceDerivedPushforward B S hS f).IsRightDerivedFunctor
       (spaceDerivedPushforwardUnit B S hS f)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) := by
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) := by
   let := spaceHasDerivedCategory B S hS X
   let := spacePushforwardOnHomotopy_hasRightDerivedFunctor B S hS f
   unfold spaceDerivedPushforward spaceDerivedPushforwardUnit
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Space.isRightDerivedFunctor_spaceDerivedPushforward
 
 /-- `Rf_*` commutes with the shift. -/
 instance (f : X ⟶ Y) : (spaceDerivedPushforward B S hS f).CommShift ℤ :=
@@ -120,18 +132,22 @@ instance (f : X ⟶ Y) : (spaceDerivedPushforward B S hS f).CommShift ℤ :=
   letI := spaceHasDerivedCategory B S hS Y
   Functor.IsRightDerivedFunctor.commShift (spaceDerivedPushforward B S hS f)
     (spaceDerivedPushforwardUnit B S hS f)
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) ℤ
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) ℤ
 
 /-- `Rf_*` is an exact functor. -/
-instance (f : X ⟶ Y) : (spaceDerivedPushforward B S hS f).IsTriangulated :=
+theorem isTriangulated_spaceDerivedPushforward
+    (f : X ⟶ Y) : (spaceDerivedPushforward B S hS f).IsTriangulated :=
   letI := spaceHasDerivedCategory B S hS X
   letI := spaceHasDerivedCategory B S hS Y
   Stacks.DerivedAcyclic.isTriangulated_of_isRightDerivedFunctor (modulePushforward B S hS f)
     (spaceDerivedPushforward B S hS f) (spaceDerivedPushforwardUnit B S hS f)
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_spaceDerivedPushforward
+
 /-- **`Rf_*` is computed by K-injective complexes**: for a K-injective complex `I` of
 `𝒪_X`-modules, `Rf_*I` is the degreewise direct image `f_*I`. -/
-def spaceDerivedPushforwardQIso (f : X ⟶ Y) (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
+def spaceDerivedPushforwardQIso (f : X ⟶
+    Y) (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
     (hI : I.IsKInjective) :
     (spaceDerivedPushforward B S hS f).obj ((spaceDerivedQ B S hS X).obj I) ≅
       (spaceDerivedQ B S hS Y).obj
@@ -158,7 +174,7 @@ theorem rightOrthogonal_spaceDerivedPushforward (f : X ⟶ Y) (hf : IsEtale B S 
   let := etaleModulePullback_additive B S hS f hf
   let := preservesFiniteLimits_etaleModulePullback B S hS f hf
   let := preservesFiniteColimits_etaleModulePullback B S hS f hf
-  obtain ⟨J, g, hJ, hg⟩ := exists_quasiIso_isKInjective_modules B S hS X.1 X.2
+  obtain ⟨J, g, hJ, hg⟩ := exists_quasiIso_isKInjective_modules B S hS X.obj X.property
     (DerivedCategory.Q.objPreimage Q')
   have := hJ
   have : IsIso (DerivedCategory.Q.map g) :=
@@ -174,7 +190,7 @@ theorem rightOrthogonal_spaceDerivedPushforward (f : X ⟶ Y) (hf : IsEtale B S 
   intro M φ hM
   let Mh := DerivedCategory.Qh.objPreimage M
   let eM : DerivedCategory.Qh.obj Mh ≅ M := DerivedCategory.Qh.objObjPreimageIso M
-  let eJ := (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.1 Y.2)).app
+  let eJ := (DerivedCategory.quotientCompQhIso (Modules.{u, u} B S hS Y.obj Y.property)).app
     (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj J)
   obtain ⟨φ₀, hφ₀⟩ := (CochainComplex.IsKInjective.Qh_map_bijective Mh
     (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj J)).2
@@ -198,7 +214,6 @@ theorem rightOrthogonal_spaceDerivedPushforward (f : X ⟶ Y) (hf : IsEtale B S 
   have h4 : φ₀ = 0 := by
     have : φ₀ = adj.homEquiv _ _ φ₁ := ((adj.homEquiv _ _).apply_symm_apply φ₀).symm
     rw [this, h3, Adjunction.homEquiv_apply, Functor.map_zero, comp_zero]
-    rfl
   have h5 : eM.hom ≫ φ ≫ eJ.inv = 0 := by rw [← hφ₀, h4, Functor.map_zero]
   simpa using h5
 

@@ -355,6 +355,30 @@ theorem compositeTwist_app (n : ℤ) :
         (baseChangeTwist α hα).app n :=
   gradedCompThrough_app _ _ _ hc _ _ _ n
 
+/-- **`ψ₁` is `α` after `t^* ψ₂`, on the inverse image of a homogeneous section**: for
+`g₁ = g₂ ∘ t`, `α` carries the inverse image along `t` of `ψ₂(g₂^* a)` to the restriction of
+`ψ₁(g₁^* a)`. -/
+theorem IsCompatTriple.app_unitApp {hg : t ≫ g₂ = g₁} (hcompat : IsCompatTriple ψ₁ ψ₂ α hg)
+    (d : ℕ) (V : S.Opens) (a : Γ(𝓑.piece (d : ℤ), V)) (hH : t ⁻¹ᵁ (g₂ ⁻¹ᵁ V) ≤ g₁ ⁻¹ᵁ V) :
+    (α.app (d : ℤ)).app (t ⁻¹ᵁ (g₂ ⁻¹ᵁ V)) (unitApp t (A₂.piece (d : ℤ)) (g₂ ⁻¹ᵁ V)
+      ((ψ₂.app (d : ℤ)).app (g₂ ⁻¹ᵁ V) (unitApp g₂ (𝓑.piece (d : ℤ)) V a))) =
+      (A₁.piece (d : ℤ)).presheaf.map (homOfLE hH).op
+        ((ψ₁.app (d : ℤ)).app (g₁ ⁻¹ᵁ V) (unitApp g₁ (𝓑.piece (d : ℤ)) V a)) := by
+  have sH0 := congrArg (fun φ => Scheme.Modules.Hom.app φ ((t ≫ g₂) ⁻¹ᵁ V)
+    (unitApp (t ≫ g₂) (𝓑.piece (d : ℤ)) V a)) (hcompat (d : ℤ))
+  have l1 := Stacks.AlgebraicGeometry.TwistMulLeg.pullbackCongr_hom_app_unitApp hg
+    (𝓑.piece (d : ℤ)) V a
+  have l2 := pullbackComp_inv_map_unitApp t g₂ (𝓑.piece (d : ℤ)) (ψ₂.app (d : ℤ)) V a
+  change (ψ₁.app (d : ℤ)).app ((t ≫ g₂) ⁻¹ᵁ V)
+      (((Scheme.Modules.pullbackCongr hg).hom.app (𝓑.piece (d : ℤ))).app ((t ≫ g₂) ⁻¹ᵁ V)
+        (unitApp (t ≫ g₂) (𝓑.piece (d : ℤ)) V a)) =
+    (α.app (d : ℤ)).app ((t ≫ g₂) ⁻¹ᵁ V)
+      (((Scheme.Modules.pullbackComp t g₂).inv.app (𝓑.piece (d : ℤ)) ≫
+        (Scheme.Modules.pullback t).map (ψ₂.app (d : ℤ))).app ((t ≫ g₂) ⁻¹ᵁ V)
+        (unitApp (t ≫ g₂) (𝓑.piece (d : ℤ)) V a)) at sH0
+  rw [l1, l2] at sH0
+  exact sH0.symm.trans (hom_app_map (ψ₁.app (d : ℤ)) hH (unitApp g₁ (𝓑.piece (d : ℤ)) V a))
+
 /-- **`compositeTwist` on the homogeneous sections**: it carries the inverse image of `ψ_𝓑(a)` to
 the restriction of `ψ_{𝒜₁}(ψ₁(g₁^* a))`, provided `ψ₁` is `α` after `t^* ψ₂`. -/
 theorem compositeTwist_app_unitApp_psiU (hg : t ≫ g₂ = g₁)
@@ -389,25 +413,8 @@ theorem compositeTwist_app_unitApp_psiU (hg : t ≫ g₂ = g₁)
     baseChangeTwistHom_app_unitApp_psiU α _ d (g₂ ⁻¹ᵁ V)
       ((ψ₂.app (d : ℤ)).app (g₂ ⁻¹ᵁ V) (unitApp g₂ (𝓑.piece (d : ℤ)) V a))
   -- `ψ₁` is `α` after `t^* ψ₂`, on the section
-  have sH0 := congrArg (fun φ => Scheme.Modules.Hom.app φ ((t ≫ g₂) ⁻¹ᵁ V)
-    (unitApp (t ≫ g₂) (𝓑.piece (d : ℤ)) V a)) (hcompat (d : ℤ))
   have hH : t ⁻¹ᵁ (g₂ ⁻¹ᵁ V) ≤ g₁ ⁻¹ᵁ V := by rw [← hg]; exact le_rfl
-  have sH : (α.app (d : ℤ)).app (t ⁻¹ᵁ (g₂ ⁻¹ᵁ V)) (unitApp t (A₂.piece (d : ℤ)) (g₂ ⁻¹ᵁ V)
-      ((ψ₂.app (d : ℤ)).app (g₂ ⁻¹ᵁ V) (unitApp g₂ (𝓑.piece (d : ℤ)) V a))) =
-      (A₁.piece (d : ℤ)).presheaf.map (homOfLE hH).op
-        ((ψ₁.app (d : ℤ)).app (g₁ ⁻¹ᵁ V) (unitApp g₁ (𝓑.piece (d : ℤ)) V a)) := by
-    have l1 := Stacks.AlgebraicGeometry.TwistMulLeg.pullbackCongr_hom_app_unitApp hg
-      (𝓑.piece (d : ℤ)) V a
-    have l2 := pullbackComp_inv_map_unitApp t g₂ (𝓑.piece (d : ℤ)) (ψ₂.app (d : ℤ)) V a
-    change (ψ₁.app (d : ℤ)).app ((t ≫ g₂) ⁻¹ᵁ V)
-        (((Scheme.Modules.pullbackCongr hg).hom.app (𝓑.piece (d : ℤ))).app ((t ≫ g₂) ⁻¹ᵁ V)
-          (unitApp (t ≫ g₂) (𝓑.piece (d : ℤ)) V a)) =
-      (α.app (d : ℤ)).app ((t ≫ g₂) ⁻¹ᵁ V)
-        (((Scheme.Modules.pullbackComp t g₂).inv.app (𝓑.piece (d : ℤ)) ≫
-          (Scheme.Modules.pullback t).map (ψ₂.app (d : ℤ))).app ((t ≫ g₂) ⁻¹ᵁ V)
-          (unitApp (t ≫ g₂) (𝓑.piece (d : ℤ)) V a)) at sH0
-    rw [l1, l2] at sH0
-    exact sH0.symm.trans (hom_app_map (ψ₁.app (d : ℤ)) hH (unitApp g₁ (𝓑.piece (d : ℤ)) V a))
+  have sH := IsCompatTriple.app_unitApp ψ₁ ψ₂ α hcompat d V a hH
   unfold compositeTwist
   refine s0.trans ?_
   rw [sD]

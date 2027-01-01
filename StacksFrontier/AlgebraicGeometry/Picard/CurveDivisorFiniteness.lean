@@ -83,9 +83,9 @@ theorem finiteType_sectionsAlgebra [LocallyOfFiniteType f] {U : Z.Opens} (hU : I
 /-- **The quotient by the ideal on an affine open containing the support.** If the support of `D`
 lies in the affine open `U`, then `Γ(U, 𝒪_Z) ⧸ I(U) ≅ Γ(D, 𝒪_D)`. -/
 def quotientIdealEquivSections (D : Z.IdealSheafData) (U : Z.affineOpens)
-    (hU : (D.support : Set Z) ⊆ (U.1 : Set Z)) :
-    (Γ(Z, U.1) ⧸ D.ideal U) ≃+* Γ(D.subscheme, ⊤) :=
-  have h : D.subschemeι ⁻¹ᵁ U.1 = ⊤ := by
+    (hU : (D.support : Set Z) ⊆ (U.val : Set Z)) :
+    (Γ(Z, U.val) ⧸ D.ideal U) ≃+* Γ(D.subscheme, ⊤) :=
+  have h : D.subschemeι ⁻¹ᵁ U.val = ⊤ := by
     ext x
     simp only [TopologicalSpace.Opens.map_coe, Set.mem_preimage, SetLike.mem_coe,
       TopologicalSpace.Opens.mem_top, iff_true]
@@ -107,9 +107,9 @@ theorem finite_setOf_idealSheafData_natCard_le [Finite E]
   have : IsLocallyNoetherian Z := LocallyOfFiniteType.isLocallyNoetherian f
   set B := 2 ^ M
   let emb := (Stacks.EtaleCohomology.infinite_closedPoints_of_isCurve (f := f)).natEmbedding
-  let P : Fin (B + 1) → Z := fun i => (emb i.1).1
+  let P : Fin (B + 1) → Z := fun i => (emb i.val).val
   have hPinj : Function.Injective P := fun i j h => Fin.ext (emb.injective (Subtype.ext h))
-  have hPcl : ∀ i, IsClosed ({P i} : Set Z) := fun i => (emb i.1).2
+  have hPcl : ∀ i, IsClosed ({P i} : Set Z) := fun i => (emb i.val).property
   let U : Fin (B + 1) → Z.affineOpens := fun i =>
     have := hdvr (P i) (hPcl i)
     ⟨⟨({P i} : Set Z)ᶜ, (hPcl i).isOpen_compl⟩,
@@ -132,17 +132,17 @@ theorem finite_setOf_idealSheafData_natCard_le [Finite E]
     (show {D : Z.IdealSheafData | (IsAffine D.subscheme ∧ Finite Γ(D.subscheme, ⊤) ∧
       Nat.card Γ(D.subscheme, ⊤) ≤ M) ∧ P i ∉ (D.support : Set Z)}.Finite from ?_))
     fun D hD => Set.mem_iUnion.2 ((hmiss D hD).imp fun _ hi => ⟨hD, hi⟩)
-  let := sectionsAlgebra f (U i).1
-  have := finiteType_sectionsAlgebra f (U i).2
+  let := sectionsAlgebra f (U i).val
+  have := finiteType_sectionsAlgebra f (U i).property
   refine Set.Finite.of_finite_image (f := fun D : Z.IdealSheafData => D.ideal (U i))
-    ((Stacks.RingTheory.finite_setOf_ideal_natCard_quotient_le E Γ(Z, (U i).1) M).subset ?_) ?_
+    ((Stacks.RingTheory.finite_setOf_ideal_natCard_quotient_le E Γ(Z, (U i).val) M).subset ?_) ?_
   · rintro _ ⟨D, ⟨⟨haff, hfin, hcard⟩, hi⟩, rfl⟩
-    have hsub : (D.support : Set Z) ⊆ ((U i).1 : Set Z) := fun x hx hxP => hi (hxP ▸ hx)
+    have hsub : (D.support : Set Z) ⊆ ((U i).val : Set Z) := fun x hx hxP => hi (hxP ▸ hx)
     let e := quotientIdealEquivSections D (U i) hsub
     exact ⟨Finite.of_equiv _ e.toEquiv.symm, (Nat.card_congr e.toEquiv).trans_le hcard⟩
   · rintro D ⟨-, hi⟩ D' ⟨-, hi'⟩ h
     refine IdealSheafData.eq_of_stalk_eq D D' fun x => ?_
-    by_cases hx : x ∈ ((U i).1 : Set Z)
+    by_cases hx : x ∈ ((U i).val : Set Z)
     · rw [IdealSheafData.stalk_eq_map_germ D x (U i) hx,
         IdealSheafData.stalk_eq_map_germ D' x (U i) hx]
       exact congrArg _ h

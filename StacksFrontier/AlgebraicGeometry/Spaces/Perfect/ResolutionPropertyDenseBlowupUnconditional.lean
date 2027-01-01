@@ -311,7 +311,7 @@ theorem exists_finiteSchemeCover_finiteEtaleOverDenseOpen_finite_irreducibleComp
     rw [← heW, Category.assoc, ← hsqU.w, ← Category.assoc]
     refine isSeparated_comp B S hS _ _ ?_ (isSeparated_of_mono B S hS U.ι inferInstance)
     exact isSeparated_comp B S hS _ _
-      (isSeparated_of_mono B S hS eW.hom (inferInstanceAs (Mono eW.hom)))
+      (isSeparated_of_mono B S hS eW.hom (IsIso.mono_of_iso eW.hom))
       (isSeparated_of_isIntegralHom B S hS _ hW₀alg hUalg
         (IsFinite.isIntegralHom B S hS hprefin))
   obtain ⟨-, hWcomp⟩ := finite_genericPoints_of_isEtale_of_isQuasiCompactSpace B S hS hZ hX
@@ -482,36 +482,36 @@ The cover is the scheme-theoretic closure of
 `isIntegralHom` so that its inverse image lies in the open over which the blowing up is an
 isomorphism.  The resolution property comes from the ample family by Stacks 0GMM. -/
 theorem exists_schemeCover_isProper_hasResolutionProperty_isFiniteLocallyFreeOverOpenSubspace
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (hcomp : (irreducibleComponents (points B S hS X.1)).Finite) :
-    ∃ (U : OpenSubspaces B S hS X.1) (T : BigFppfOver B S hS)
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (hcomp : (irreducibleComponents (points B S hS X.obj)).Finite) :
+    ∃ (U : OpenSubspaces B S hS X.obj) (T : BigFppfOver B S hS)
       (g : representedAlgebraicSpace B S hS T ⟶ X),
-      IsQuasiCompactSpace B S hS U.1.toFunctor ∧
-      Dense (subspacePointSet B S hS X.1 U.1) ∧
+      IsQuasiCompactSpace B S hS U.val.toFunctor ∧
+      Dense (subspacePointSet B S hS X.obj U.val) ∧
       IsSurjective B S hS g.hom ∧ IsProper B S hS g.hom ∧
-      IsQuasiCompactSpace B S hS (representedAlgebraicSpace B S hS T).1 ∧
+      IsQuasiCompactSpace B S hS (representedAlgebraicSpace B S hS T).obj ∧
       IsAbsolutelyQuasiSeparated B S hS B.contains_terminal
-        (representedAlgebraicSpace B S hS T).1 ∧
+        (representedAlgebraicSpace B S hS T).obj ∧
       _root_.AlgebraicGeometry.HasResolutionProperty ((BigFppfOver.toScheme B S hS).obj T) ∧
       IsFiniteLocallyFreeOverOpenSubspace B S hS g U := by
   -- the repaired cover of Stacks 0GUN
   obtain ⟨T, g₀, U₀, hg₀surj, hg₀fin, hU₀open, hU₀qc, hU₀dense, -, hU₀et, hTcomp⟩ :=
     exists_finiteSchemeCover_finiteEtaleOverDenseOpen_finite_irreducibleComponents B S hS
-      B.contains_terminal X.1 X.2 hXqc hXqs hcomp
+      B.contains_terminal X.obj X.property hXqc hXqs hcomp
   have hTalg : IsAlgebraicSpace B S hS (yoneda.obj T) := isAlgebraicSpace_yoneda B S hS T
   have hg₀int : IsIntegralHom B S hS g₀ := IsFinite.isIntegralHom B S hS hg₀fin
   have hg₀proper : IsProper B S hS g₀ :=
-    ((isFinite_iff_isAffineHom_and_isProper B S hS hTalg X.2 g₀).1 hg₀fin).2
+    ((isFinite_iff_isAffineHom_and_isProper B S hS hTalg X.property g₀).1 hg₀fin).2
   -- the covering scheme is quasi-compact, quasi-separated and has finitely many components
   have hTqcsp : IsQuasiCompactSpace B S hS (yoneda.obj T) :=
-    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.2 hXqc
-      (isQuasiCompact_of_isAffineHom' B S hS g₀ hTalg X.2
+    isQuasiCompactSpace_source_of_isQuasiCompact B S hS X.property hXqc
+      (isQuasiCompact_of_isAffineHom' B S hS g₀ hTalg X.property
         (isAffineHom_of_isIntegralHom g₀ hg₀int))
   have hTqssp : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal (yoneda.obj T) :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hTalg hXqs
       (isQuasiSeparated_of_isSeparated B S hS
-        (isSeparated_of_isIntegralHom B S hS g₀ hTalg X.2 hg₀int))
+        (isSeparated_of_isIntegralHom B S hS g₀ hTalg X.property hg₀int))
   have hTcompact : CompactSpace ((BigFppfOver.toScheme B S hS).obj T) :=
     compactSpace_of_isQuasiCompactSpace_yoneda_obj B S hS hTqcsp
   have hTqsep : QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj T) :=
@@ -539,11 +539,12 @@ theorem exists_schemeCover_isProper_hasResolutionProperty_isFiniteLocallyFreeOve
     rw [hV', range_pointsMap_subspaceOfOpens B S hS T V]
     exact (schemePointsHomeomorph B S hS T).dense_preimage hVdense
   obtain ⟨U, hUopen, hUqc, hUdense, -, hUpre, hUet⟩ :=
-    exists_isOpenSubspace_isQuasiCompactSpace_dense_le_preimage_le_of_isIntegralHom B S hS X.2
+    exists_isOpenSubspace_isQuasiCompactSpace_dense_le_preimage_le_of_isIntegralHom B S hS
+      X.property
       hTalg hXqs hcomp hTcomp g₀ hg₀int U₀ hU₀open hU₀dense hU₀et V' hV'open hV'dense
   have hUalg : IsAlgebraicSpace B S hS U.toFunctor := hUopen.1
   have hQopen : IsOpenSubspace B S hS (U.preimage g₀) :=
-    isOpenSubspace_preimage B S hS g₀ U X.2 hTalg hUopen
+    isOpenSubspace_preimage B S hS g₀ U X.property hTalg hUopen
   -- the blowing up is an isomorphism over the shrunken open
   set Qs : ((BigFppfOver.toScheme B S hS).obj T).Opens :=
     opensOfOpenSubspace B S hS T (U.preimage g₀) hQopen with hQs
@@ -590,21 +591,21 @@ theorem exists_schemeCover_isProper_hasResolutionProperty_isFiniteLocallyFreeOve
   -- assembling the cover
   refine ⟨⟨U, hUopen⟩, T', ObjectProperty.homMk (yoneda.map bh ≫ g₀), hUqc, hUdense,
     isSurjective_comp B S hS hbhsurj hg₀surj,
-    isProper_comp' B S hS _ _ hTalg X.2 hbhproper hg₀proper,
+    isProper_comp' B S hS _ _ hTalg X.property hbhproper hg₀proper,
     isQuasiCompactSpace_yoneda_obj B S hS hN.compactSpace,
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal hT'alg hXqs
       (isQuasiSeparated_of_isSeparated B S hS
-        (isProper_comp' B S hS _ _ hTalg X.2 hbhproper hg₀proper).1),
+        (isProper_comp' B S hS _ _ hTalg X.property hbhproper hg₀proper).1),
     Scheme.IsAmpleFamily.hasResolutionProperty hN, ?_⟩
   -- finite local freeness over the shrunken open
   refine (isFiniteLocallyFree_presheaf_iff_isFiniteLocallyFree B S hS _).1 ?_
   have hsqA : IsPullback
       (pullback.fst (ObjectProperty.homMk (yoneda.map bh ≫ g₀) :
         representedAlgebraicSpace B S hS T' ⟶ X)
-        (OpenSubspaces.toSpaceι (⟨U, hUopen⟩ : OpenSubspaces B S hS X.1))).hom
+        (OpenSubspaces.toSpaceι (⟨U, hUopen⟩ : OpenSubspaces B S hS X.obj))).hom
       (pullback.snd (ObjectProperty.homMk (yoneda.map bh ≫ g₀) :
         representedAlgebraicSpace B S hS T' ⟶ X)
-        (OpenSubspaces.toSpaceι (⟨U, hUopen⟩ : OpenSubspaces B S hS X.1))).hom
+        (OpenSubspaces.toSpaceι (⟨U, hUopen⟩ : OpenSubspaces B S hS X.obj))).hom
       (yoneda.map bh ≫ g₀) U.ι :=
     AlgebraicSpaces.isPullback_hom B S hS (IsPullback.of_hasPullback _ _)
   rw [← hsqA.isoIsPullback_hom_snd _ _ hsq.flip]
@@ -622,13 +623,13 @@ This is
 `AlgebraicGeometry.Space.exists_schemeCover_isProper_hasResolutionProperty_`
 `isFiniteLocallyFreeOverOpenSubspace`.  No hypothesis beyond those of the tag remains. -/
 theorem exists_isQuasiCompact_dense_isAdmissibleBlowup_hasResolutionProperty
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1)
-    (hcomp : (irreducibleComponents (points B S hS X.1)).Finite) :
-    ∃ U : OpenSubspaces B S hS X.1, IsQuasiCompactSpace B S hS U.1.toFunctor ∧
-      Dense (subspacePointSet B S hS X.1 U.1) ∧
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj)
+    (hcomp : (irreducibleComponents (points B S hS X.obj)).Finite) :
+    ∃ U : OpenSubspaces B S hS X.obj, IsQuasiCompactSpace B S hS U.val.toFunctor ∧
+      Dense (subspacePointSet B S hS X.obj U.val) ∧
         ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X), IsAdmissibleBlowup B S hS U b ∧
-          HasResolutionProperty.{u, u} B S hS X'.1 X'.2 :=
+          HasResolutionProperty.{u, u} B S hS X'.obj X'.property :=
   exists_isQuasiCompact_dense_isAdmissibleBlowup_hasResolutionProperty_of_schemeCover B S hS X
     hXqc hXqs hcomp fun hc =>
       exists_schemeCover_isProper_hasResolutionProperty_isFiniteLocallyFreeOverOpenSubspace
@@ -641,13 +642,13 @@ unconditionally.**  The statement is literally the hypothesis `h0GV5` of
 `AlgebraicGeometry.Space.exists_closedFiltration_admissibleBlowups_resolutionProperty_of_`
 `isNoetherian`, so it discharges that binder in all of them by substitution. -/
 theorem forall_exists_isQuasiCompact_dense_isAdmissibleBlowup_hasResolutionProperty :
-    ∀ X : AlgebraicSpaces B S hS, IsQuasiCompactSpace B S hS X.1 →
-      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1 →
-      (irreducibleComponents (points B S hS X.1)).Finite →
-      ∃ U : OpenSubspaces B S hS X.1, IsQuasiCompactSpace B S hS U.1.toFunctor ∧
-        Dense (subspacePointSet B S hS X.1 U.1) ∧
+    ∀ X : AlgebraicSpaces B S hS, IsQuasiCompactSpace B S hS X.obj →
+      IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj →
+      (irreducibleComponents (points B S hS X.obj)).Finite →
+      ∃ U : OpenSubspaces B S hS X.obj, IsQuasiCompactSpace B S hS U.val.toFunctor ∧
+        Dense (subspacePointSet B S hS X.obj U.val) ∧
           ∃ (X' : AlgebraicSpaces B S hS) (b : X' ⟶ X), IsAdmissibleBlowup B S hS U b ∧
-            HasResolutionProperty.{u, u} B S hS X'.1 X'.2 :=
+            HasResolutionProperty.{u, u} B S hS X'.obj X'.property :=
   fun X hXqc hXqs hcomp =>
     exists_isQuasiCompact_dense_isAdmissibleBlowup_hasResolutionProperty B S hS X hXqc hXqs hcomp
 
@@ -677,19 +678,19 @@ sets meant are the strata `Z_i ∖ Z_{i + 1}`, which partition `Z_0`, and that i
 here. -/
 @[stacks 0GV6]
 theorem exists_closedFiltration_admissibleBlowups_resolutionProperty_unconditional
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.1) :
-    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.1) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal X.obj) :
+    ∃ (t : ℕ) (Z : ℕ → Subfunctor X.obj) (hZ : ∀ i, IsClosedSubspace B S hS (Z i)),
       (∀ i, IsFinitePresentation B S hS (Z i).ι) ∧
       (∀ i, Z (i + 1) ≤ Z i) ∧
       IsThickening B S hS X (Z 0) ∧
       IsEmpty (points B S hS (Z t).toFunctor) ∧
       ∀ i < t, ∃ (U : OpenSubspaces B S hS (Z i).toFunctor) (Y : AlgebraicSpaces B S hS)
           (f : Y ⟶ (⟨(Z i).toFunctor, (hZ i).1⟩ : AlgebraicSpaces B S hS)),
-        Set.range (pointsMap B S hS U.1.toFunctor (U.1.ι ≫ (Z i).ι)) =
-            subspacePointSet B S hS X.1 (Z i) \ subspacePointSet B S hS X.1 (Z (i + 1)) ∧
+        Set.range (pointsMap B S hS U.val.toFunctor (U.val.ι ≫ (Z i).ι)) =
+            subspacePointSet B S hS X.obj (Z i) \ subspacePointSet B S hS X.obj (Z (i + 1)) ∧
           IsAdmissibleBlowup B S hS U f ∧
-          HasResolutionProperty.{u, u} B S hS Y.1 Y.2 :=
+          HasResolutionProperty.{u, u} B S hS Y.obj Y.property :=
   exists_closedFiltration_admissibleBlowups_resolutionProperty B S hS
     (forall_exists_isQuasiCompact_dense_isAdmissibleBlowup_hasResolutionProperty B
       (⊤_ Scheme.{u}) B.contains_terminal) X hqc hqs

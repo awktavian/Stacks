@@ -148,11 +148,11 @@ private theorem exists_ringHom_of_additive_factorization
             apply H.isSeparated (unop U) _ hS
             intro V p hp
             obtain ⟨⟨a, ha⟩, ⟨a', ha'⟩⟩ := hp
-            show (H.obj.map p.op).hom (φ U (b * c)) =
+            change (H.obj.map p.op).hom (φ U (b * c)) =
               (H.obj.map p.op).hom (φ U b * φ U c)
             rw [(H.obj.map p.op).hom.map_mul, ← nat p.op, ← nat p.op, ← nat p.op,
               (G.obj.map p.op).hom.map_mul]
-            show φ (op V) ((G.obj.map p.op).hom b * (G.obj.map p.op).hom c) = _
+            change φ (op V) ((G.obj.map p.op).hom b * (G.obj.map p.op).hom c) = _
             rw [← ha, ← ha', ← (q.hom.app (op V)).hom.map_mul,
               fac, fac, fac, (f.hom.app (op V)).hom.map_mul] }
       naturality := by
@@ -265,14 +265,14 @@ theorem pullback_idealMap_eq
     (M : SheafOfModules.{u} (structureSheafRing D.X))
     (c : M ≅ (modulePullback D.f).obj ((modulePullback D.t).obj D.idealJ))
     (k : M ⟶ (modulePullback D.i).obj D.idealI)
-    (h : (modulePushforward D.i).map c.hom ≫ (D.firstOrderIdealMap hi ht).1 ≫
+    (h : (modulePushforward D.i).map c.hom ≫ (D.firstOrderIdealMap hi ht).val ≫
       (modulePullbackPushforwardAdjunction D.i).unit.app D.idealI =
       (modulePushforward D.i).map k) :
-    (modulePullback D.i).map D.idealMap.1 =
+    (modulePullback D.i).map D.idealMap.val =
       D.reducedPullbackComparison.hom ≫ c.inv ≫ k := by
   let R := modulePushforward D.i
   let adj := modulePullbackPushforwardAdjunction D.i
-  have hm : (D.firstOrderIdealMap hi ht).1 ≫ adj.unit.app D.idealI =
+  have hm : (D.firstOrderIdealMap hi ht).val ≫ adj.unit.app D.idealI =
       R.map c.inv ≫ R.map k := by
     apply (cancel_epi (R.map c.hom)).1
     simpa only [Category.assoc, ← R.map_comp_assoc, c.hom_inv_id, R.map_id,
@@ -282,7 +282,7 @@ theorem pullback_idealMap_eq
         R.map D.reducedPullbackComparison.hom := rfl
   apply (adj.homEquiv _ _).injective
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
-  have hn := adj.unit.naturality D.idealMap.1
+  have hn := adj.unit.naturality D.idealMap.val
   dsimp only [Functor.id_map, Functor.comp_map] at hn
   rw [← hn, ← (D.firstOrderIdealMap hi ht).property.1, Category.assoc, hm, hfs,
     Category.assoc]
@@ -294,14 +294,14 @@ theorem pullback_idealMap_eq
 moved across the adjunction `(f')^* ⊣ (f')_*`. -/
 theorem homEquiv_idealMap_comp_idealι (D : MorphismOfThickenings.{u}) :
     (modulePullbackPushforwardAdjunction D.f').homEquiv _ _
-        (D.idealMap.1 ≫
+        (D.idealMap.val ≫
           kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.i))) =
       kernel.ι (SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.t)) ≫
         SheafOfModules.unitToPushforwardObjUnit (structureSheafHom D.f') := by
   rw [D.idealMap.property]
   have hra : (SheafOfModules.pushforward (structureSheafHom D.f')).IsRightAdjoint :=
     modulePushforward_isRightAdjoint D.f'
-  show (modulePullbackPushforwardAdjunction D.f').homEquiv _ _
+  change (modulePullbackPushforwardAdjunction D.f').homEquiv _ _
     ((modulePullback D.f').map _ ≫ SheafOfModules.pullbackObjUnitToUnit _) = _
   rw [Adjunction.homEquiv_naturality_left]
   congr 1
@@ -316,12 +316,12 @@ private theorem pullback_idealMap_eq_of_comparison
     (M : SheafOfModules.{u} (structureSheafRing D.X))
     (c : M ≅ (modulePullback D.f).obj ((modulePullback D.t).obj D.idealJ))
     (k : M ⟶ (modulePullback D.i).obj D.idealI)
-    (h : (modulePushforward D.i).map c.hom ≫ (D.firstOrderIdealMap hi ht).1 ≫
+    (h : (modulePushforward D.i).map c.hom ≫ (D.firstOrderIdealMap hi ht).val ≫
       (modulePullbackPushforwardAdjunction D.i).unit.app D.idealI =
       (modulePushforward D.i).map k)
     (e : (modulePullback D.i).obj ((modulePullback D.f').obj D.idealJ) ⟶ M)
     (he : D.reducedPullbackComparison.hom = e ≫ c.hom) :
-    (modulePullback D.i).map D.idealMap.1 = e ≫ k := by
+    (modulePullback D.i).map D.idealMap.val = e ≫ k := by
   rw [pullback_idealMap_eq D hi ht M c k h, he, Category.assoc, Iso.hom_inv_id_assoc]
 
 end MorphismOfThickenings
@@ -338,13 +338,13 @@ projections of `square₁₂`. -/
 noncomputable def ambientIdealMap₁₂ :
     (modulePullback S.f₁₂).obj (AlgebraicGeometry.SheafOfModules.idealSheaf S.i₂) ⟶
       AlgebraicGeometry.SheafOfModules.idealSheaf S.i₁ :=
-  S.square₁₂.idealMap.1
+  S.square₁₂.idealMap.val
 
 /-- The ambient ideal map `(f₂₃)^* ℐ₃ ⟶ ℐ₂` attached to the second morphism of the sequence. -/
 noncomputable def ambientIdealMap₂₃ :
     (modulePullback S.f₂₃).obj (AlgebraicGeometry.SheafOfModules.idealSheaf S.i₃) ⟶
       AlgebraicGeometry.SheafOfModules.idealSheaf S.i₂ :=
-  S.square₂₃.idealMap.1
+  S.square₂₃.idealMap.val
 
 /-- The natural isomorphism `(f₁₂)^* ∘ (i₁)^* ≅ (i₂)^*` given by functoriality of pullback
 (**Stacks 0097**) and the relation `i₁ ≫ f₁₂ = i₂`. -/

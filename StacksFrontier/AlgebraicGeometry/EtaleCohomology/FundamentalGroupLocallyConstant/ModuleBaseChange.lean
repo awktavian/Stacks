@@ -60,6 +60,8 @@ neither the inverse image of abelian sheaves nor restriction of an action distur
 * [Stacks Project, Tag 0DV6](https://stacks.math.columbia.edu/tag/0DV6)
 -/
 
+attribute [local instance] CategoryTheory.sheafPullback_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sites

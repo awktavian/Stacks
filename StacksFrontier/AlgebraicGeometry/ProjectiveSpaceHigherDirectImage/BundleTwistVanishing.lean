@@ -356,7 +356,7 @@ public theorem exists_span_sectionPieces_one {I : Type u}
     refine span_range_eq_top_of_semilinear_surjective id _ (map_zero _)
       (fun a b => map_add _ a b) (fun r y => map_smul _ r y) ?_ w hw
     intro z
-    obtain ⟨m, hm⟩ := (SymmetricAlgebra.mem_grading_one_iff ↑Γ(S, V) ↑Γ(E, V)).mp z.2
+    obtain ⟨m, hm⟩ := (SymmetricAlgebra.mem_grading_one_iff ↑Γ(S, V) ↑Γ(E, V)).mp z.property
     exact ⟨m, Subtype.ext hm⟩
   refine ⟨fun i => ((PresheafOfModules.sheafifyUnit (𝟙 S.ringCatSheaf.obj)
       (Stacks.SymGraded.siteGradedPiece E.val 1)).app (op V)).hom

@@ -8,8 +8,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.QuasiCoherent.Memb
 
 Let `D` be a descent datum for quasi-coherent modules relative to a family `(f i : Y i ⟶ X)` of
 algebraic spaces étale over an algebraic space `X`.
-`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberSiteAbFunctor.lean` assembles the
-presheaf of abelian groups of `D` on the site of the charts of the members, and
+`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberSiteAbFunctor.lean` assembles
+the presheaf of abelian groups of `D` on the site of the charts of the members, and
 `StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberSiteCompatibleFamily.lean`
 reduces its sheaf condition to unique gluing along the arrows of that site which come from
 morphisms of charts of one member — the *diagonal* arrows
@@ -114,16 +114,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Two morphisms of charts with equal sources and the same underlying map are equal, as a
 heterogeneous equation.  The source charts are variables, so that the equation between them can
 be substituted. -/
-theorem heq_hom_of_heq_left {Z : AlgebraicSpaces B S hS} {V : SmallEtale B S hS Z.1}
-    (W₁ W₂ : SmallEtale B S hS Z.1) (hW : W₁ = W₂) (b₁ : W₁ ⟶ V) (b₂ : W₂ ⟶ V)
+theorem heq_hom_of_heq_left {Z : AlgebraicSpaces B S hS} {V : SmallEtale B S hS Z.obj}
+    (W₁ W₂ : SmallEtale B S hS Z.obj) (hW : W₁ = W₂) (b₁ : W₁ ⟶ V) (b₂ : W₂ ⟶ V)
     (hb : HEq b₁.hom.left b₂.hom.left) : HEq b₁ b₂ := by
   subst hW
   exact heq_of_eq (ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ (eq_of_heq hb)))
 
 /-- Restriction of a section along two heterogeneously equal morphisms of charts agrees. -/
 theorem val_map_heq_of_heq {Z : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS Z.1 Z.2) {V : SmallEtale B S hS Z.1}
-    (W₁ W₂ : SmallEtale B S hS Z.1) (hW : W₁ = W₂) (b₁ : W₁ ⟶ V) (b₂ : W₂ ⟶ V)
+    (M : Modules.{u, u} B S hS Z.obj Z.property) {V : SmallEtale B S hS Z.obj}
+    (W₁ W₂ : SmallEtale B S hS Z.obj) (hW : W₁ = W₂) (b₁ : W₁ ⟶ V) (b₂ : W₂ ⟶ V)
     (hb : HEq b₁ b₂) (m : M.val.obj (Opposite.op V)) :
     HEq (ModuleCat.Hom.hom (M.val.map b₁.op) m)
       (ModuleCat.Hom.hom (M.val.map b₂.op) m) := by
@@ -141,8 +141,9 @@ The morphism is a **variable**, so that a consumer's own morphism is read off th
 first-order assignment; two applications of `.val` to concrete arguments are the unification the
 upstream implementation notes record as a timeout. -/
 theorem val_app_apply_heq_of_heq_id (C₀ : AlgebraicSpaces B S hS)
-    {M N : Modules.{u, u} B S hS C₀.1 C₀.2} (A : M ⟶ N) (hMN : M = N) (hA : HEq A (𝟙 N))
-    {Z : (smallEtaleRingedSite B S hS C₀.1 C₀.2).Cᵒᵖ} (z : M.val.obj Z) {γ : Type u} (t : γ)
+    {M N : Modules.{u, u} B S hS C₀.obj C₀.property} (A : M ⟶ N) (hMN : M = N) (hA : HEq A (𝟙 N))
+    {Z : (smallEtaleRingedSite B S hS C₀.obj C₀.property).Cᵒᵖ} (z : M.val.obj
+        Z) {γ : Type u} (t : γ)
     (hzt : HEq z t) : HEq (A.val.app Z z) t := by
   subst hMN
   exact HEq.trans (heq_of_eq (val_app_apply_of_eq_id B S hS C₀ A (eq_of_heq hA) z)) hzt
@@ -183,7 +184,7 @@ variable (hf : ∀ i, IsEtale B S hS (f i).hom)
 
 /-- **The chart of a member that a diagonal arrow of the site of the charts of the members
 induces is the source chart of that arrow.** -/
-theorem memberTransitionChart_memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).1}
+theorem memberTransitionChart_memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).obj}
     (a : W ⟶ V) :
     memberTransitionChart B S hS Yi f hf V W (memberDiagHom B S hS Yi f hf a).hom = W :=
   smallEtalePostcomp_obj_congr B S hS
@@ -196,7 +197,7 @@ theorem memberTransitionChart_memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi
 /-- **The morphism of charts that a diagonal arrow induces is that arrow's own morphism of
 charts.**  The two have the same underlying morphism of schemes, and their sources are the one
 chart by `.memberTransitionChart_memberDiagHom`. -/
-theorem heq_memberTransitionHom_memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).1}
+theorem heq_memberTransitionHom_memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).obj}
     (a : W ⟶ V) :
     HEq (memberTransitionHom B S hS Yi f hf V W (memberDiagHom B S hS Yi f hf a).hom) a :=
   heq_hom_of_heq_left B S hS _ _
@@ -204,13 +205,13 @@ theorem heq_memberTransitionHom_memberDiagHom {i : I} {W V : SmallEtale B S hS (
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
-omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)] in
+omit [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)] in
 /-- The restriction of a section along the morphism of charts a diagonal arrow induces is its
 restriction along that arrow's own morphism of charts. -/
 theorem heq_val_map_memberTransitionHom (D : DescentDatum B S hS Yi f) {i : I}
-    {W V : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+    {W V : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
     (m : (D.F i).val.obj (Opposite.op V)) :
     HEq (ModuleCat.Hom.hom ((D.F i).val.map
           (memberTransitionHom B S hS Yi f hf V W
@@ -294,7 +295,7 @@ theorem heq_memberDatumAbFunctor_map_memberDiagHom (D : DescentDatum B S hS Yi f
       (fun p q g m => (memberDatumAbTransHom B S hS Yi f hf D p q g).val.app
         (Opposite.op (chartSpaceIdChart B S hS (Yi q.unop.1) q.unop.2))
         (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
-    {i : I} {W V : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+    {i : I} {W V : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
     (m : ↥((memberFunctorOfLawsV B S hS Yi f hf hL).obj
       (Opposite.op (memberPair B S hS Yi f hf i V))))
     {γ : Type u} (t : γ)
@@ -316,7 +317,7 @@ theorem memberDatumAbFunctor_map_memberDiagHom (D : DescentDatum B S hS Yi f)
       (fun p q g m => (memberDatumAbTransHom B S hS Yi f hf D p q g).val.app
         (Opposite.op (chartSpaceIdChart B S hS (Yi q.unop.1) q.unop.2))
         (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
-    {i : I} {W V : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+    {i : I} {W V : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
     (m : ↥((memberFunctorOfLawsV B S hS Yi f hf hL).obj
       (Opposite.op (memberPair B S hS Yi f hf i V)))) :
     @Eq ↥((memberFunctorOfLawsV B S hS Yi f hf hL).obj
@@ -337,7 +338,7 @@ theorem memberFunctorOfLawsV_obj_memberPair (D : DescentDatum B S hS Yi f)
       (fun p q g m => (memberDatumAbTransHom B S hS Yi f hf D p q g).val.app
         (Opposite.op (chartSpaceIdChart B S hS (Yi q.unop.1) q.unop.2))
         (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
-    {i : I} (V : SmallEtale B S hS (Yi i).1) :
+    {i : I} (V : SmallEtale B S hS (Yi i).obj) :
     (memberFunctorOfLawsV B S hS Yi f hf hL).obj
         (Opposite.op (memberPair B S hS Yi f hf i V)) =
       (D.F i).val.presheaf.obj (Opposite.op V) := rfl
@@ -352,7 +353,7 @@ theorem memberDatumAbFunctor_map_memberDiagHom_eq (D : DescentDatum B S hS Yi f)
       (fun p q g m => (memberDatumAbTransHom B S hS Yi f hf D p q g).val.app
         (Opposite.op (chartSpaceIdChart B S hS (Yi q.unop.1) q.unop.2))
         (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
-    {i : I} {W V : SmallEtale B S hS (Yi i).1} (a : W ⟶ V) :
+    {i : I} {W V : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V) :
     (memberFunctorOfLawsV B S hS Yi f hf hL).map (memberDiagHom B S hS Yi f hf a).op =
       (D.F i).val.presheaf.map a.op :=
   AddCommGrpCat.hom_ext (AddMonoidHom.ext fun m =>
@@ -370,7 +371,7 @@ theorem memberDatumAbFunctor_coyoneda_map_memberDiagHom (D : DescentDatum B S hS
       (fun p q g m => (memberDatumAbTransHom B S hS Yi f hf D p q g).val.app
         (Opposite.op (chartSpaceIdChart B S hS (Yi q.unop.1) q.unop.2))
         (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
-    (E : AddCommGrpCat.{u}) {i : I} {W V : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+    (E : AddCommGrpCat.{u}) {i : I} {W V : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
     (τ : (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)).obj
       (Opposite.op (memberPair B S hS Yi f hf i V))) :
     (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)).map
@@ -390,7 +391,7 @@ theorem memberDatumAbFunctor_coyoneda_map_memberDiagHom' (D : DescentDatum B S h
         (Opposite.op (chartSpaceIdChart B S hS (Yi q.unop.1) q.unop.2))
         (memberDatumAbRestrFn B S hS Yi f hf D p q g m)))
     (E : AddCommGrpCat.{u}) (i : I)
-    (W V : (smallEtaleRingedSite B S hS (Yi i).1 (Yi i).2).C) (a : W ⟶ V)
+    (W V : (smallEtaleRingedSite B S hS (Yi i).obj (Yi i).property).C) (a : W ⟶ V)
     (τ : (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)).obj
       (Opposite.op (memberPair B S hS Yi f hf i V))) :
     (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)).map

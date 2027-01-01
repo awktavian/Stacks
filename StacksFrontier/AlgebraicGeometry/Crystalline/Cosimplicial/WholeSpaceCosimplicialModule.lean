@@ -68,8 +68,8 @@ The connection in each cosimplicial degree is not constructed here.
 ## What this does and does not do to [Stacks, Tag 07LG]
 
 **No `@[stacks …]` attribute is placed.** [Stacks, Tag 07LG] is
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-`SmallSite/CrystalDeRhamComputesCohomology.lean`. What falls here is the module half of the double
+`...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+`SmallSite/CrystalDeRhamDerived07LG.lean`. What falls here is the module half of the double
 complex `K` for a general crystal; the connection in each cosimplicial degree is not built here, so
 no `Crystalline.CosimplicialCompletedPair` follows from this module alone: the pair of a general
 crystal is `...SmallSite.crystalCosimplicialPair` of `SmallSite/CrystalCosimplicialPair.lean`. The
@@ -84,6 +84,13 @@ are untouched.
 * [Stacks Project, Lemma 60.17.3, Tag 07JG](https://stacks.math.columbia.edu/tag/07JG)
 * [Stacks Project, Tag 07JB](https://stacks.math.columbia.edu/tag/07JB)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public noncomputable section
 

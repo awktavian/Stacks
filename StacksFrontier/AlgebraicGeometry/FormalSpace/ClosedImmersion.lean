@@ -133,7 +133,7 @@ theorem isClosedImmersion_comp {X Y Z : FppfSheaf B S hS} (f : X ⟶ Y) (g : Y �
   obtain ⟨hrel, hprop⟩ := hq
   obtain ⟨V, t, s, hpb⟩ := hrel (𝟙 ((uliftYoneda.{u + 1}).obj U))
   have ht : Q t := hprop (g := 𝟙 _) s t hpb
-  let ξ' : (uliftYoneda.{u + 1}).obj V ⟶ Y.1 := s ≫ pullback.snd ξ g.hom
+  let ξ' : (uliftYoneda.{u + 1}).obj V ⟶ Y.obj := s ≫ pullback.snd ξ g.hom
   have hfc : R (pullback.fst ξ' f.hom) := by simpa [R, Q, ξ'] using hfProp V ξ'
   have hRt : R ((uliftYoneda.{u + 1}).map t) := by
     simpa [R, Q] using relative_isClosedImmersion_uliftYoneda_map B S hS t ht

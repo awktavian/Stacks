@@ -64,7 +64,7 @@ theorem isFlatAt_iff_flat_localizedModule_appLE {X S : Scheme.{u}} (f : X ⟶ S)
   let p := (hU.primeIdealOf ⟨f x, hVU hx⟩).asIdeal
   let q := (hV.primeIdealOf ⟨x, hx⟩).asIdeal
   have : q.LiesOver p :=
-    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).1).symm⟩
+    ⟨congr($(IsAffineOpen.comap_primeIdealOf_appLE U hU V hV hVU hx).asIdeal).symm⟩
   change (f.stalkMap x).hom.Flat ↔ _
   rw [RingHom.Flat.respectsIso.arrow_mk_iso_iff
     (IsAffineOpen.arrowStalkMapIso f U hU V hV hVU hx)]

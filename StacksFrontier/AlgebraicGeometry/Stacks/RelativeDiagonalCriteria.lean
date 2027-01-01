@@ -87,11 +87,11 @@ over the comparison isomorphism of `Y` is an algebraic space over `U`. -/
 theorem isRepresentableByAlgebraicSpaces_relativeDiagonal_iff :
     IsRepresentableByAlgebraicSpaces B S hS (relativeDiagonalBasedFunctor B S hS 𝒳 𝒴 f) ↔
       ∀ (U : BigFppfOver B S hS)
-        (Y : BigFppfOver B U.left.1 U.left.2 ⥤
+        (Y : BigFppfOver B U.left.obj U.left.property ⥤
           TwoFibreProductOver 𝒳.val.p 𝒳.val.p 𝒴.val.p f.toFunctor f.toFunctor)
         (hY : Y ⋙ RelProdP 𝒳.val.p 𝒴.val.p f.toFunctor = Over.map U.hom),
-        ∃ F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-          IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+        ∃ F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+          IsAlgebraicSpace B U.left.obj U.left.property F ∧
             Nonempty (relVertHomPresheaf 𝒴.isFiberedInGroupoids 𝒳.isFiberedInGroupoids hY f.w ⋙
                 uliftFunctor.{u, v} ≅ F ⋙ uliftFunctor.{v, u}) := by
   dsimp only [IsRepresentableByAlgebraicSpaces]

@@ -68,7 +68,8 @@ theorem exists_hasTorAmplitudeOver_of_locallyHasFiniteTorDimension
     (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (h : RingedSpace.LocallyHasFiniteTorDimension
       (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base)
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _)
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
       ((Scheme.Hom.derivedScalarRestriction (specMap R A)).obj (tildeObj A M))) :
     ∃ a b : ℤ, HasTorAmplitudeOver (specMap R A) (tildeObj A M) a b :=
   (exists_hasTorAmplitudeOver_tildeComplex_iff R A M).2
@@ -81,7 +82,9 @@ stalkwise sense of Stacks 0C0V, for some pair of integers `a, b`. -/
 theorem exists_hasTorAmplitudeOver_of_isPerfectRelativeTo [Module.Flat R A]
     [Algebra.FinitePresentation R A] (M : CochainComplex (ModuleCat.{u} A) ℤ)
     (h : (specMap R A).IsPerfectRelativeTo
-      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily _) (tildeObj A M)) :
+      (RingedSpace.canonicalCertifiedDerivedSheafTensoringFamily
+        (RingedSpace.inverseImage (Spec (CommRingCat.of R)).toRingedSpace (specMap R A).base))
+      (tildeObj A M)) :
     ∃ a b : ℤ, HasTorAmplitudeOver (specMap R A) (tildeObj A M) a b :=
   exists_hasTorAmplitudeOver_of_locallyHasFiniteTorDimension R A M h.2
 

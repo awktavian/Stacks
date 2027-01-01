@@ -236,7 +236,7 @@ public abbrev componentsOfEquiv (i : ι) : Set X := (e i : Set X)
 /-- Each member of `componentsOfEquiv e` is an irreducible component. -/
 public theorem componentsOfEquiv_mem_irreducibleComponents (i : ι) :
     componentsOfEquiv e i ∈ irreducibleComponents X :=
-  (e i).2
+  (e i).property
 
 /-- The family `componentsOfEquiv e` is injective. -/
 public theorem injective_componentsOfEquiv : Function.Injective (componentsOfEquiv e) :=
@@ -255,7 +255,7 @@ public theorem iUnion_componentsOfEquiv : ⋃ i, componentsOfEquiv e i = univ :=
 is open. -/
 public theorem isOpen_disjointLocus_componentsOfEquiv [Finite ι] :
     IsOpen (disjointLocus (componentsOfEquiv e)) :=
-  isOpen_disjointLocus fun i ↦ isClosed_of_mem_irreducibleComponents _ (e i).2
+  isOpen_disjointLocus fun i ↦ isClosed_of_mem_irreducibleComponents _ (e i).property
 
 /-- If each irreducible component has a generic point, the disjointness locus of
 `componentsOfEquiv e` is dense. -/
@@ -269,7 +269,7 @@ public theorem dense_disjointLocus_componentsOfEquiv {η : ι → X}
 is open. -/
 public theorem isOpen_componentPart_componentsOfEquiv [Finite ι] (i : ι) :
     IsOpen (componentPart (componentsOfEquiv e) i) :=
-  isOpen_componentPart (fun j ↦ isClosed_of_mem_irreducibleComponents _ (e j).2)
+  isOpen_componentPart (fun j ↦ isClosed_of_mem_irreducibleComponents _ (e j).property)
     (iUnion_componentsOfEquiv e) i
 
 /-- The component pieces of `componentsOfEquiv e` cover its disjointness locus. -/

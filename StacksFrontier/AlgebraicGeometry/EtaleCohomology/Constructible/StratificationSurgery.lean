@@ -85,7 +85,7 @@ public theorem isConstructible_opens_ι_preimage_iff {Y : Scheme.{u}} [QuasiSepa
     (V : Y.Opens) (hV : IsCompact (V : Set Y)) {A : Set Y} (hA : A ⊆ (V : Set Y)) :
     Topology.IsConstructible (V.ι.base ⁻¹' A) ↔ Topology.IsConstructible A :=
   Topology.isConstructible_preimage_iff_of_isOpenEmbedding V.isOpenEmbedding
-    (by rw [V.range_ι]; exact hV.isRetrocompact V.2) (by rw [V.range_ι]; exact hA)
+    (by rw [V.range_ι]; exact hV.isRetrocompact V.is_open') (by rw [V.range_ι]; exact hA)
 
 /-- Constructibility inside the whole scheme, viewed as the top open subscheme, is constructibility
 in the scheme. -/
@@ -111,17 +111,17 @@ variable {Y : B.Scheme} (V : Y.obj.Opens) (s : ConstructibleStratification B Y V
 /-- The complement of an open subscheme `V`, as an object of the big étale site immersed in `Y`:
 the reduced induced scheme on the closed set `Vᶜ`. -/
 public def complementPiece : B.Scheme :=
-  partitionPiece B Y ((V : Set Y.obj)ᶜ) V.2.isClosed_compl.isLocallyClosed
+  partitionPiece B Y ((V : Set Y.obj)ᶜ) V.is_open'.isClosed_compl.isLocallyClosed
 
 /-- The structure morphism of `AlgebraicGeometry.ConstructibleStratification.complementPiece`. -/
 public def complementInclusion : complementPiece V ⟶ Y :=
-  partitionInclusion B Y ((V : Set Y.obj)ᶜ) V.2.isClosed_compl.isLocallyClosed
+  partitionInclusion B Y ((V : Set Y.obj)ᶜ) V.is_open'.isClosed_compl.isLocallyClosed
 
 /-- The complementary stratum is immersed in `Y`. -/
 public theorem isImmersion_complementInclusion :
     IsImmersion (B.inclusion.map (complementInclusion V)) := by
   have h : IsImmersion (B.inclusion.map
-      (partitionInclusion B Y ((V : Set Y.obj)ᶜ) V.2.isClosed_compl.isLocallyClosed)) := by
+      (partitionInclusion B Y ((V : Set Y.obj)ᶜ) V.is_open'.isClosed_compl.isLocallyClosed)) := by
     rw [map_partitionInclusion]
     exact isImmersion_reducedInducedInclusion _ _
   exact h
@@ -165,7 +165,7 @@ public def addComplement [CompactSpace Y.obj] [QuasiSeparatedSpace Y.obj]
     have hzero : Topology.IsConstructible ((⊤ : Y.obj.Opens).ι.base ⁻¹'
         Set.range (B.inclusion.map (complementInclusion V)).base) := by
       rw [isConstructible_top_ι_preimage_iff, range_complementInclusion]
-      exact Topology.isConstructible_compl.mpr (hV.isConstructible V.2)
+      exact Topology.isConstructible_compl.mpr (hV.isConstructible V.is_open')
     have hsucc : ∀ i : Fin s.n, Topology.IsConstructible ((⊤ : Y.obj.Opens).ι.base ⁻¹'
         Set.range (B.inclusion.map (s.inclusion i)).base) := by
       intro i
@@ -237,9 +237,9 @@ public theorem exists_refines_nonempty {U : X.obj.Opens} (s : ConstructibleStrat
                 have : e.symm k = e.symm l := Subtype.ext h
                 simpa using congrArg e this)
             covers := ?_ },
-    fun k => ⟨(e.symm k).1, 𝟙 _, by rw [CategoryTheory.Functor.map_id]; infer_instance,
+    fun k => ⟨(e.symm k).val, 𝟙 _, by rw [CategoryTheory.Functor.map_id]; infer_instance,
       by rw [Category.id_comp]⟩,
-    fun k => (e.symm k).2⟩
+    fun k => (e.symm k).property⟩
   refine Set.Subset.antisymm (fun x hx => ?_) (fun x hx => ?_)
   · rw [s.covers] at hx
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hx
@@ -307,7 +307,7 @@ public def pushOpenImmersion [QuasiSeparatedSpace X.obj] (W : X.obj.Opens)
         Set.inter_eq_left.mpr (s.contained i), range_map_comp]
     rw [← himg]
     exact (s.constructible i).image_of_isOpenEmbedding hge
-      (by rw [hgr]; exact hWc.isRetrocompact W.2)
+      (by rw [hgr]; exact hWc.isRetrocompact W.is_open')
   pairwise_disjoint i j hij := by
     have hfe : Topology.IsOpenEmbedding (B.inclusion.map f).base := by
       have := hf; exact (B.inclusion.map f).isOpenEmbedding

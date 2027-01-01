@@ -100,12 +100,12 @@ quasi-compactness extracts a finite subcover. -/
 theorem exists_finset_chart_cover (S : ComplexAndDivisorSituation.{u, d}) (W : S.X.Opens)
     (hW : IsCompact (W : Set S.X)) :
     ∃ t : Finset {C : AffineChart S // (C.U : S.X.Opens) ≤ W},
-      ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X) := by
+      ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X) := by
   classical
   obtain ⟨t, ht⟩ := hW.elim_finite_subcover
     (ι := {C : AffineChart S // (C.U : S.X.Opens) ≤ W})
-    (fun C => ((C.1.U : S.X.Opens) : Set S.X))
-    (fun C => (C.1.U : S.X.Opens).isOpen)
+    (fun C => ((C.val.U : S.X.Opens) : Set S.X))
+    (fun C => (C.val.U : S.X.Opens).isOpen)
     (by
       intro x hx
       obtain ⟨C, hxC, hCW⟩ := S.exists_chart_mem_le x W hx
@@ -127,15 +127,15 @@ characteristics.**  The window `s` is the union of the degrees in which the char
 nonzero, and `q` bounds the finitely many tail Euler characteristics in those degrees. -/
 theorem exists_window_bound (S : ComplexAndDivisorSituation.{u, d}) (W : S.X.Opens)
     (t : Finset {C : AffineChart S // (C.U : S.X.Opens) ≤ W}) :
-    ∃ (s : Finset ℤ) (q : ℕ), (∀ C ∈ t, C.1.complex.bounded.toFinset ⊆ s) ∧
-      ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ) := by
+    ∃ (s : Finset ℤ) (q : ℕ), (∀ C ∈ t, C.val.complex.bounded.toFinset ⊆ s) ∧
+      ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ) := by
   classical
-  set s : Finset ℤ := t.biUnion fun C => C.1.complex.bounded.toFinset with hs
+  set s : Finset ℤ := t.biUnion fun C => C.val.complex.bounded.toFinset with hs
   obtain ⟨q, hq⟩ := exists_nat_upper_bound (t.product s)
-    fun p => p.1.1.complex.tailEulerCharacteristic p.2
+    fun p => p.1.val.complex.tailEulerCharacteristic p.2
   refine ⟨s, q, fun C hC => ?_, fun C hC i hi => ?_⟩
   · rw [hs]
-    exact Finset.subset_biUnion_of_mem (fun C => C.1.complex.bounded.toFinset) hC
+    exact Finset.subset_biUnion_of_mem (fun C => C.val.complex.bounded.toFinset) hC
   · exact hq (C, i) (Finset.mem_product.mpr ⟨hC, hi⟩)
 
 /-! ### The glued normalized centre on a quasi-compact open -/
@@ -147,29 +147,29 @@ variable (S : ComplexAndDivisorSituation.{u, d}) (W : S.X.Opens)
 
 /-- The affine opens of `W` that lie inside the domain of one of the chosen charts. -/
 def Dominated (U : W.toScheme.affineOpens) : Prop :=
-  ∃ C ∈ t, (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.1.U : S.X.Opens)
+  ∃ C ∈ t, (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.val.U : S.X.Opens)
 
 /-- The candidate ideal on an affine open of `W`: the normalized centre of any chosen chart
 dominating it, extended to that open.  It is written as an infimum so that no choice of chart is
 made; `AlgebraicGeometry.ComplexAndDivisorSituation.famIdeal_eq` says the infimum is attained at
 every dominating chart. -/
 def famIdeal (U : W.toScheme.affineOpens) : Ideal Γ(W.toScheme, (U : W.toScheme.Opens)) :=
-  ⨅ C ∈ t, ⨅ h : (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.1.U : S.X.Opens),
-    (C.1.normalizedCentre s q).map (C.1.pullbackRingHom W.ι U h).hom
+  ⨅ C ∈ t, ⨅ h : (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.val.U : S.X.Opens),
+    (C.val.normalizedCentre s q).map (C.val.pullbackRingHom W.ι U h).hom
 
 /-- **The candidate ideal is the normalized centre of any dominating chart.**  Two dominating
 charts give the same extended ideal, by
 `AlgebraicGeometry.ComplexAndDivisorSituation.AffineChart.map_normalizedCentre_eq`. -/
 theorem famIdeal_eq
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
     {U : W.toScheme.affineOpens}
     {C : {C : AffineChart S // (C.U : S.X.Opens) ≤ W}} (hC : C ∈ t)
-    (h : (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.1.U : S.X.Opens)) :
+    (h : (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.val.U : S.X.Opens)) :
     famIdeal S W t s q U
-      = (C.1.normalizedCentre s q).map (C.1.pullbackRingHom W.ι U h).hom := by
+      = (C.val.normalizedCentre s q).map (C.val.pullbackRingHom W.ι U h).hom := by
   refine le_antisymm (iInf_le_of_le C (iInf_le_of_le hC (iInf_le _ h))) ?_
   refine le_iInf fun D => le_iInf fun hD => le_iInf fun hDU => ?_
-  exact le_of_eq (C.1.map_normalizedCentre_eq D.1 W.ι (S.isPullbackDefined_ι W) U h hDU s q
+  exact le_of_eq (C.val.map_normalizedCentre_eq D.val W.ι (S.isPullbackDefined_ι W) U h hDU s q
     (hbound C hC) (hbound D hD))
 
 /-- The dominated affine opens are stable under passing to a standard open. -/
@@ -182,7 +182,7 @@ theorem famIdeal_basic (U : W.toScheme.affineOpens)
 /-- The candidate ideals are compatible with restriction between dominated affine opens: both are
 extensions of the normalized centre of one chart dominating the larger open. -/
 theorem famIdeal_compat
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
     (U V : W.toScheme.affineOpens) (h : V ≤ U) (hU : Dominated S W t U)
     (_hV : Dominated S W t V) :
     (famIdeal S W t s q U).map (W.toScheme.presheaf.map (homOfLE h).op).hom
@@ -194,20 +194,21 @@ theorem famIdeal_compat
 
 /-- The dominated affine opens cover `W`: every point of `W` lies in a chart domain contained in
 `W`, whose inverse image in `W` is affine. -/
-theorem famIdeal_cover (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X))
+theorem famIdeal_cover (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X))
     (x : W.toScheme) :
     ∃ U : W.toScheme.affineOpens, Dominated S W t U ∧ x ∈ (U : W.toScheme.Opens) := by
-  obtain ⟨C, hC, hxC⟩ := ht (W.ι.base x) x.2
-  exact ⟨⟨W.ι ⁻¹ᵁ (C.1.U : S.X.Opens),
-    C.1.U.2.preimage_of_isOpenImmersion W.ι (by simpa using C.2)⟩, ⟨C, hC, le_rfl⟩, hxC⟩
+  obtain ⟨C, hC, hxC⟩ := ht (W.ι.base x) x.property
+  exact ⟨⟨W.ι ⁻¹ᵁ (C.val.U : S.X.Opens),
+    C.val.U.property.preimage_of_isOpenImmersion W.ι (by simpa using C.property)⟩,
+        ⟨C, hC, le_rfl⟩, hxC⟩
 
 /-- **The glued normalized centre on a quasi-compact open.**  The quasi-coherent sheaf of ideals
 on `W` whose ideal over an affine open inside the domain of one of the chosen charts is the
 normalized centre of that chart, extended to the open.  It is well defined because two charts
 give the same extended ideal there. -/
 def gluedNormalizedCentre
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
-    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X)) :
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X)) :
     W.toScheme.IdealSheafData :=
   Scheme.IdealSheafData.ofAffineFamily (Dominated S W t) (famIdeal S W t s q)
     (famIdeal_cover S W t ht) (famIdeal_basic S W t) (famIdeal_compat S W t s q hbound)
@@ -215,13 +216,13 @@ def gluedNormalizedCentre
 /-- The glued normalized centre has, over an affine open inside a chart domain, the normalized
 centre of that chart. -/
 theorem ideal_gluedNormalizedCentre
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
-    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X))
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X))
     {U : W.toScheme.affineOpens}
     {C : {C : AffineChart S // (C.U : S.X.Opens) ≤ W}} (hC : C ∈ t)
-    (h : (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.1.U : S.X.Opens)) :
+    (h : (U : W.toScheme.Opens) ≤ W.ι ⁻¹ᵁ (C.val.U : S.X.Opens)) :
     (gluedNormalizedCentre S W t s q hbound ht).ideal U
-      = (C.1.normalizedCentre s q).map (C.1.pullbackRingHom W.ι U h).hom := by
+      = (C.val.normalizedCentre s q).map (C.val.pullbackRingHom W.ι U h).hom := by
   rw [gluedNormalizedCentre, Scheme.IdealSheafData.ideal_ofAffineFamily _ _ _ _ _ ⟨C, hC, h⟩,
     famIdeal_eq S W t s q hbound hC h]
 
@@ -229,57 +230,57 @@ theorem ideal_gluedNormalizedCentre
 it is an extension of the finitely generated normalized centre of a chart, and finite generation
 spreads from a covering family to every affine open. -/
 theorem finitePresentation_subschemeι_gluedNormalizedCentre
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
-    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X)) :
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X)) :
     FinitePresentation (gluedNormalizedCentre S W t s q hbound ht).subschemeι := by
   classical
   rw [Stacks.Flatness.finitePresentation_subschemeι_iff]
   refine Stacks.IdealSheafFiniteType.fg_ideal_of_fg_cover _
-    (ι := {U : W.toScheme.affineOpens // Dominated S W t U}) (fun U => U.1) ?_ (fun U => ?_)
+    (ι := {U : W.toScheme.affineOpens // Dominated S W t U}) (fun U => U.val) ?_ (fun U => ?_)
   · refine eq_top_iff.mpr fun x _ => ?_
     obtain ⟨U, hU, hxU⟩ := famIdeal_cover S W t ht x
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
-  · obtain ⟨C, hC, h⟩ := U.2
+  · obtain ⟨C, hC, h⟩ := U.property
     rw [ideal_gluedNormalizedCentre S W t s q hbound ht hC h]
-    exact (C.1.normalizedCentre_fg s q).map _
+    exact (C.val.normalizedCentre_fg s q).map _
 
 /-- **The glued normalized centre restricts on a chart to the chart's normalized centre.**  Over
 the domain of one of the chosen charts the glued ideal sheaf is, by construction, the extension
 of that chart's normalized centre; the domain being affine, that identifies the two ideal sheaves
 there. -/
 theorem comap_gluedNormalizedCentre
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
-    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X))
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X))
     {C : {C : AffineChart S // (C.U : S.X.Opens) ≤ W}} (hC : C ∈ t) :
-    (gluedNormalizedCentre S W t s q hbound ht).comap (S.X.homOfLE C.2)
-      = C.1.normalizedCentreIdealSheaf s q := by
-  let : IsAffine (C.1.U : S.X.Opens).toScheme := C.1.U.2
-  set UC : W.toScheme.affineOpens := ⟨W.ι ⁻¹ᵁ (C.1.U : S.X.Opens),
-    C.1.U.2.preimage_of_isOpenImmersion W.ι (by simpa using C.2)⟩ with hUC
-  have hle : (⊤ : (C.1.U : S.X.Opens).toScheme.Opens) ≤
-      S.X.homOfLE C.2 ⁻¹ᵁ (UC : W.toScheme.Opens) := by
+    (gluedNormalizedCentre S W t s q hbound ht).comap (S.X.homOfLE C.property)
+      = C.val.normalizedCentreIdealSheaf s q := by
+  let : IsAffine (C.val.U : S.X.Opens).toScheme := C.val.U.property
+  set UC : W.toScheme.affineOpens := ⟨W.ι ⁻¹ᵁ (C.val.U : S.X.Opens),
+    C.val.U.property.preimage_of_isOpenImmersion W.ι (by simpa using C.property)⟩ with hUC
+  have hle : (⊤ : (C.val.U : S.X.Opens).toScheme.Opens) ≤
+      S.X.homOfLE C.property ⁻¹ᵁ (UC : W.toScheme.Opens) := by
     intro z _
-    change W.ι.base ((S.X.homOfLE C.2).base z) ∈ (C.1.U : S.X.Opens)
-    have h1 : W.ι.base ((S.X.homOfLE C.2).base z)
-        = (C.1.U : S.X.Opens).ι.base z := by
-      have hcomp := Scheme.homOfLE_ι (X := S.X) (U := (C.1.U : S.X.Opens)) (V := W) C.2
-      have h2 := congrArg (fun m : (C.1.U : S.X.Opens).toScheme ⟶ S.X => m.base z) hcomp
+    change W.ι.base ((S.X.homOfLE C.property).base z) ∈ (C.val.U : S.X.Opens)
+    have h1 : W.ι.base ((S.X.homOfLE C.property).base z)
+        = (C.val.U : S.X.Opens).ι.base z := by
+      have hcomp := Scheme.homOfLE_ι (X := S.X) (U := (C.val.U : S.X.Opens)) (V := W) C.property
+      have h2 := congrArg (fun m : (C.val.U : S.X.Opens).toScheme ⟶ S.X => m.base z) hcomp
       simpa only [Scheme.Hom.comp_base, TopCat.comp_app] using h2
     rw [h1]
-    exact z.2
-  have hring : W.ι.appLE (C.1.U : S.X.Opens) (UC : W.toScheme.Opens) le_rfl ≫
-      (S.X.homOfLE C.2).appLE (UC : W.toScheme.Opens) ⊤ hle
-        = (C.1.U : S.X.Opens).ι.appLE (C.1.U : S.X.Opens) ⊤ (by simp) := by
-    calc W.ι.appLE (C.1.U : S.X.Opens) (UC : W.toScheme.Opens) le_rfl ≫
-          (S.X.homOfLE C.2).appLE (UC : W.toScheme.Opens) ⊤ hle
-        = (S.X.homOfLE C.2 ≫ W.ι).appLE (C.1.U : S.X.Opens) ⊤ (by
+    exact z.property
+  have hring : W.ι.appLE (C.val.U : S.X.Opens) (UC : W.toScheme.Opens) le_rfl ≫
+      (S.X.homOfLE C.property).appLE (UC : W.toScheme.Opens) ⊤ hle
+        = (C.val.U : S.X.Opens).ι.appLE (C.val.U : S.X.Opens) ⊤ (by simp) := by
+    calc W.ι.appLE (C.val.U : S.X.Opens) (UC : W.toScheme.Opens) le_rfl ≫
+          (S.X.homOfLE C.property).appLE (UC : W.toScheme.Opens) ⊤ hle
+        = (S.X.homOfLE C.property ≫ W.ι).appLE (C.val.U : S.X.Opens) ⊤ (by
             simp [Scheme.homOfLE_ι]) :=
           Scheme.Hom.appLE_comp_appLE _ _ _ _ _ _ _
-      _ = (C.1.U : S.X.Opens).ι.appLE (C.1.U : S.X.Opens) ⊤ (by simp) := by
+      _ = (C.val.U : S.X.Opens).ι.appLE (C.val.U : S.X.Opens) ⊤ (by simp) := by
           simp only [Scheme.homOfLE_ι]
   refine Scheme.IdealSheafData.ext_of_isAffine ?_
-  rw [Stacks.IdealSheaf.ideal_comap_appLE _ (S.X.homOfLE C.2) UC
-      ⟨⊤, isAffineOpen_top (C.1.U : S.X.Opens).toScheme⟩ hle,
+  rw [Stacks.IdealSheaf.ideal_comap_appLE _ (S.X.homOfLE C.property) UC
+      ⟨⊤, isAffineOpen_top (C.val.U : S.X.Opens).toScheme⟩ hle,
     ideal_gluedNormalizedCentre S W t s q hbound ht hC le_rfl, Ideal.map_map,
     ← CommRingCat.hom_comp, hring, Scheme.Opens.ι_appLE_top, AffineChart.normalizedCentreIdealSheaf]
   simp only [Scheme.IdealSheafData.ofIdealTop_ideal]
@@ -290,26 +291,26 @@ theorem comap_gluedNormalizedCentre
 positive power of the equation of `D ∩ U`, so its support meets no point off `D`; hence it is a
 `W \ D`-admissible centre. -/
 theorem disjoint_support_gluedNormalizedCentre
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
-    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X)) :
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X)) :
     Disjoint ((W.ι ⁻¹ᵁ S.D.support.compl : W.toScheme.Opens) : Set W.toScheme)
       ((gluedNormalizedCentre S W t s q hbound ht).support : Set W.toScheme) := by
   classical
   refine Set.disjoint_left.mpr fun z hz1 hz2 => ?_
-  obtain ⟨C, hC, hzC⟩ := ht (W.ι.base z) z.2
-  set U : W.toScheme.affineOpens := ⟨W.ι ⁻¹ᵁ (C.1.U : S.X.Opens),
-    C.1.U.2.preimage_of_isOpenImmersion W.ι (by simpa using C.2)⟩ with hUdef
+  obtain ⟨C, hC, hzC⟩ := ht (W.ι.base z) z.property
+  set U : W.toScheme.affineOpens := ⟨W.ι ⁻¹ᵁ (C.val.U : S.X.Opens),
+    C.val.U.property.preimage_of_isOpenImmersion W.ι (by simpa using C.property)⟩ with hUdef
   have hzU : z ∈ (U : W.toScheme.Opens) := hzC
-  set φ := (C.1.pullbackRingHom W.ι U le_rfl).hom with hφ
-  set n : ℕ := (∑ i ∈ s, (C.1.complex.normalizedExponent q i + C.1.complex.rank i)) + 1 with hn
+  set φ := (C.val.pullbackRingHom W.ι U le_rfl).hom with hφ
+  set n : ℕ := (∑ i ∈ s, (C.val.complex.normalizedExponent q i + C.val.complex.rank i)) + 1 with hn
   -- the glued centre contains a positive power of the equation of the divisor on `U`
-  have hpow : φ (C.1.f) ^ n ∈ (gluedNormalizedCentre S W t s q hbound ht).ideal U := by
+  have hpow : φ (C.val.f) ^ n ∈ (gluedNormalizedCentre S W t s q hbound ht).ideal U := by
     rw [ideal_gluedNormalizedCentre S W t s q hbound ht hC le_rfl, ← map_pow]
     refine Ideal.mem_map_of_mem _ ?_
     rw [hn, pow_succ']
-    exact Ideal.mul_mem_left _ _ (C.1.pow_mem_normalizedCentre s q)
+    exact Ideal.mul_mem_left _ _ (C.val.pow_mem_normalizedCentre s q)
   -- so no point of the support of the glued centre lies in the nonvanishing locus of `f`
-  have hzbasic : z ∉ W.toScheme.basicOpen (φ (C.1.f)) := by
+  have hzbasic : z ∉ W.toScheme.basicOpen (φ (C.val.f)) := by
     have h0 := (Scheme.IdealSheafData.mem_supportSet_iff_of_mem (U := U) hzU).mp
       (Scheme.IdealSheafData.mem_supportSet_iff_mem_support.mpr hz2)
     rw [Scheme.mem_zeroLocus_iff] at h0
@@ -318,7 +319,7 @@ theorem disjoint_support_gluedNormalizedCentre
   -- but `z` lies off the divisor, whose ideal on `U` is generated by `f`
   have hzD : z ∈ (S.D.comap W.ι).supportSet := by
     refine (Scheme.IdealSheafData.mem_supportSet_iff_of_mem (U := U) hzU).mpr ?_
-    rw [Scheme.mem_zeroLocus_iff, C.1.comap_ideal_eq_span W.ι U le_rfl]
+    rw [Scheme.mem_zeroLocus_iff, C.val.comap_ideal_eq_span W.ι U le_rfl]
     intro g hg
     obtain ⟨a, rfl⟩ := Ideal.mem_span_singleton'.mp hg
     rw [Scheme.basicOpen_mul]
@@ -342,44 +343,45 @@ affine-chart clause of tag 0GTY; that blowing up is the blowing up in the normal
 Stacks tag 080H part (1); and the normalized centre is the restriction of the glued centre, so
 Stacks tag 0805 identifies the latter's blowup with the base change of the blowup of `W`. -/
 theorem nonempty_overIso_pullback_snd_gluedNormalizedCentre
-    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.1.complex.tailEulerCharacteristic i ≤ (q : ℤ))
-    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.1.U : Set S.X))
+    (hbound : ∀ C ∈ t, ∀ i ∈ s, C.val.complex.tailEulerCharacteristic i ≤ (q : ℤ))
+    (ht : ∀ x ∈ (W : Set S.X), ∃ C ∈ t, x ∈ (C.val.U : Set S.X))
     {C : {C : AffineChart S // (C.U : S.X.Opens) ≤ W}} (hC : C ∈ t)
-    (hs : C.1.complex.bounded.toFinset ⊆ s) :
-    Nonempty (Over.mk (Limits.pullback.snd (S.goodBlowupToBase ∣_ W) (S.X.homOfLE C.2)) ≅
+    (hs : C.val.complex.bounded.toFinset ⊆ s) :
+    Nonempty (Over.mk (Limits.pullback.snd (S.goodBlowupToBase ∣_ W) (S.X.homOfLE C.property)) ≅
       Over.mk (Limits.pullback.snd
         (AlgebraicGeometry.blowUpToBase (gluedNormalizedCentre S W t s q hbound ht))
-        (S.X.homOfLE C.2))) := by
-  have hpre : S.goodBlowupToBase ⁻¹ᵁ (C.1.U : S.X.Opens) ≤ S.goodBlowupToBase ⁻¹ᵁ W :=
-    S.goodBlowupToBase.preimage_mono C.2
+        (S.X.homOfLE C.property))) := by
+  have hpre : S.goodBlowupToBase ⁻¹ᵁ (C.val.U : S.X.Opens) ≤ S.goodBlowupToBase ⁻¹ᵁ W :=
+    S.goodBlowupToBase.preimage_mono C.property
   have h1 : S.goodBlowup.homOfLE hpre ≫ (S.goodBlowupToBase ⁻¹ᵁ W).ι
-      = (S.goodBlowupToBase ⁻¹ᵁ (C.1.U : S.X.Opens)).ι := Scheme.homOfLE_ι _ _
-  have h2 : S.X.homOfLE C.2 ≫ W.ι = (C.1.U : S.X.Opens).ι := Scheme.homOfLE_ι _ _
-  have hmid : (S.goodBlowupToBase ∣_ (C.1.U : S.X.Opens)) ≫ S.X.homOfLE C.2
+      = (S.goodBlowupToBase ⁻¹ᵁ (C.val.U : S.X.Opens)).ι := Scheme.homOfLE_ι _ _
+  have h2 : S.X.homOfLE C.property ≫ W.ι = (C.val.U : S.X.Opens).ι := Scheme.homOfLE_ι _ _
+  have hmid : (S.goodBlowupToBase ∣_ (C.val.U : S.X.Opens)) ≫ S.X.homOfLE C.property
       = S.goodBlowup.homOfLE hpre ≫ (S.goodBlowupToBase ∣_ W) := by
     rw [← cancel_mono W.ι, Category.assoc, h2, morphismRestrict_ι, Category.assoc,
       morphismRestrict_ι, ← Category.assoc, h1]
-  have hbig : IsPullback (S.goodBlowupToBase ∣_ (C.1.U : S.X.Opens))
+  have hbig : IsPullback (S.goodBlowupToBase ∣_ (C.val.U : S.X.Opens))
       (S.goodBlowup.homOfLE hpre ≫ (S.goodBlowupToBase ⁻¹ᵁ W).ι)
-      (S.X.homOfLE C.2 ≫ W.ι) S.goodBlowupToBase := by
+      (S.X.homOfLE C.property ≫ W.ι) S.goodBlowupToBase := by
     rw [h1, h2]
-    exact isPullback_morphismRestrict S.goodBlowupToBase (C.1.U : S.X.Opens)
-  have hsq : IsPullback (S.goodBlowupToBase ∣_ (C.1.U : S.X.Opens))
-      (S.goodBlowup.homOfLE hpre) (S.X.homOfLE C.2) (S.goodBlowupToBase ∣_ W) :=
+    exact isPullback_morphismRestrict S.goodBlowupToBase (C.val.U : S.X.Opens)
+  have hsq : IsPullback (S.goodBlowupToBase ∣_ (C.val.U : S.X.Opens))
+      (S.goodBlowup.homOfLE hpre) (S.X.homOfLE C.property) (S.goodBlowupToBase ∣_ W) :=
     IsPullback.of_bot hbig hmid (isPullback_morphismRestrict S.goodBlowupToBase W)
   -- the glued centre restricts to the normalized centre of the chart
-  obtain ⟨hmap, hP⟩ := AlgebraicGeometry.exists_isPullback_blowUpToBase_comap (S.X.homOfLE C.2)
+  obtain ⟨hmap, hP⟩ := AlgebraicGeometry.exists_isPullback_blowUpToBase_comap (S.X.homOfLE
+      C.property)
     (gluedNormalizedCentre S W t s q hbound ht)
   -- the base change of `b ∣_ W` over the chart is `b ∣_ U`, the blowing up of the chart in its
   -- centre, and so in its normalized centre
   obtain ⟨E₁⟩ := nonempty_overIso_pullback_snd hsq.flip
   obtain ⟨E₄⟩ := nonempty_overIso_pullback_snd hP.flip
-  obtain ⟨e₂, he₂, -⟩ := C.1.existsUnique_iso_preimage_blowUp
-  let E₂ : Over.mk (S.goodBlowupToBase ∣_ (C.1.U : S.X.Opens)) ≅
-      Over.mk (AlgebraicGeometry.blowUpToBase C.1.blowupCentreIdealSheaf) := Over.isoMk e₂ he₂
-  obtain ⟨e₃⟩ := C.1.nonempty_overIso_blowUpToBase_normalizedCentreIdealSheaf q hs
+  obtain ⟨e₂, he₂, -⟩ := C.val.existsUnique_iso_preimage_blowUp
+  let E₂ : Over.mk (S.goodBlowupToBase ∣_ (C.val.U : S.X.Opens)) ≅
+      Over.mk (AlgebraicGeometry.blowUpToBase C.val.blowupCentreIdealSheaf) := Over.isoMk e₂ he₂
+  obtain ⟨e₃⟩ := C.val.nonempty_overIso_blowUpToBase_normalizedCentreIdealSheaf q hs
   exact ⟨E₁ ≪≫ E₂ ≪≫ e₃ ≪≫
-    eqToIso (congrArg (fun I : (C.1.U : S.X.Opens).toScheme.IdealSheafData =>
+    eqToIso (congrArg (fun I : (C.val.U : S.X.Opens).toScheme.IdealSheafData =>
       Over.mk (AlgebraicGeometry.blowUpToBase I))
       (comap_gluedNormalizedCentre S W t s q hbound ht hC).symm) ≪≫ E₄.symm⟩
 
@@ -410,12 +412,12 @@ theorem isAdmissibleBlowup_morphismRestrict_goodBlowupToBase
   obtain ⟨e⟩ := AlgebraicGeometry.nonempty_overIso_blowUpToBase_of_openCover
     (gluedNormalizedCentre S W t s q hbound ht) (S.goodBlowupToBase ∣_ W)
     (Scheme.Cover.mkOfCovers {C : {C : AffineChart S // (C.U : S.X.Opens) ≤ W} // C ∈ t}
-      (fun C => (C.1.1.U : S.X.Opens).toScheme) (fun C => S.X.homOfLE C.1.2) (by
+      (fun C => (C.val.val.U : S.X.Opens).toScheme) (fun C => S.X.homOfLE C.val.property) (by
         intro x
-        obtain ⟨C, hCt, hxC⟩ := ht (W.ι.base x) x.2
+        obtain ⟨C, hCt, hxC⟩ := ht (W.ι.base x) x.property
         exact ⟨⟨C, hCt⟩, ⟨W.ι.base x, hxC⟩, Subtype.ext (S.X.homOfLE_apply _ _)⟩))
-    fun i => nonempty_overIso_pullback_snd_gluedNormalizedCentre S W t s q hbound ht i.2
-      (hwin i.1 i.2)
+    fun i => nonempty_overIso_pullback_snd_gluedNormalizedCentre S W t s q hbound ht i.property
+      (hwin i.val i.property)
   have heIso : IsIso e.hom.left := by
     change IsIso ((Over.forget _).map e.hom)
     infer_instance

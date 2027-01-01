@@ -80,7 +80,7 @@ theorem hasFiniteTorDimension_restrict_of_strict_model
     P hP eP
   obtain ⟨a, b, -, hz⟩ := exists_bounds_of_isStrictlyPerfect P' hP'
   exact ⟨a, b, Stacks.TorAmplitude.FlatRepresentative.hasTorAmplitude_of_flat_representative
-    _ a b P' (fun j =>
+    (X := X.restrict W.isOpenEmbedding) _ a b P' (fun j =>
       AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isFlat_of_isDirectSummandOfFiniteFree _
         (hP'.directSummand j)) hz eP'⟩
 
@@ -88,7 +88,7 @@ theorem hasFiniteTorDimension_restrict_of_strict_model
 dimension**: there is an open cover `U : I → Opens X.carrier` of `X` such that the restriction of
 `K` to any open `W ≤ U i` has finite Tor dimension. -/
 theorem exists_cover_hasFiniteTorDimension_of_isPerfect
-    (K : DerivedCategory (OXMod.{u, u} X)) (hK : IsPerfect K) :
+    (K : DerivedCategory (OXMod.{u, u} X)) (hK : IsPerfect (X := X) K) :
     ∃ (I : Type u) (U : I → Opens X.carrier), iSup U = ⊤ ∧
       ∀ (i : I) (W : Opens X.carrier), W ≤ U i →
         HasFiniteTorDimension (X.restrict W.isOpenEmbedding)
@@ -109,7 +109,7 @@ carrying a single Tor-amplitude interval**: for `V` quasi-compact there are fini
 `W t ≤ V` covering `V` and integers `A`, `B` such that the restriction of `K` to each `W t` has
 Tor amplitude in `[A, B]`. -/
 theorem exists_finite_cover_hasTorAmplitude_of_isPerfect_of_isCompact
-    (K : DerivedCategory (OXMod.{u, u} X)) (hK : IsPerfect K)
+    (K : DerivedCategory (OXMod.{u, u} X)) (hK : IsPerfect (X := X) K)
     (V : Opens X.carrier) (hV : IsCompact (V : Set X.carrier)) :
     ∃ (T : Type u) (_ : Fintype T) (W : T → Opens X.carrier) (A B : ℤ),
       (∀ t, W t ≤ V) ∧ (⋃ t, (W t : Set X.carrier)) = (V : Set X.carrier) ∧
@@ -123,11 +123,11 @@ theorem exists_finite_cover_hasTorAmplitude_of_isPerfect_of_isCompact
       have : y ∈ ((⊤ : Opens X.carrier) : Set X.carrier) := Set.mem_univ y
       rw [← hsup, Opens.coe_iSup] at this
       exact this)
-  refine ⟨{i : I // i ∈ s}, inferInstance, fun t => V ⊓ U t.1, ?_⟩
+  refine ⟨{i : I // i ∈ s}, inferInstance, fun t => V ⊓ U t.val, ?_⟩
   have key : ∀ t : {i : I // i ∈ s}, HasFiniteTorDimension
-      (X.restrict (V ⊓ U t.1).isOpenEmbedding)
-      ((restrictModules X (V ⊓ U t.1)).mapDerivedCategory.obj K) :=
-    fun t => hfin t.1 _ inf_le_right
+      (X.restrict (V ⊓ U t.val).isOpenEmbedding)
+      ((restrictModules X (V ⊓ U t.val)).mapDerivedCategory.obj K) :=
+    fun t => hfin t.val _ inf_le_right
   choose a b hab using key
   refine ⟨-(Finset.univ.sup fun t => max (a t).natAbs (b t).natAbs : ℕ),
     (Finset.univ.sup fun t => max (a t).natAbs (b t).natAbs : ℕ), fun t => inf_le_left, ?_,
@@ -205,7 +205,7 @@ theorem exists_hasFiniteTorDimension_of_forall_isPerfect_derivedPullback
   · intro y
     have hy : (U.ι) y ∈ (⋃ j, (f (a j)) '' (V j : Set (Y (a j)))) := by
       rw [hVcov]
-      exact y.2
+      exact y.property
     obtain ⟨j, z, hz, hzy⟩ := Set.mem_iUnion.mp hy
     have hz' : z ∈ (⋃ t, (W j t : Set (Y (a j)))) := by rw [hWcov j]; exact hz
     obtain ⟨t, hzt⟩ := Set.mem_iUnion.mp hz'
@@ -252,11 +252,12 @@ theorem isPerfect_of_isPseudoCoherent_of_forall_isPerfect_derivedPullback
       (X := S.toRingedSpace) E)
     (hE : ∀ i, IsPerfect (X := (Y i).toRingedSpace)
       ((derivedPullback (f i).toLRSHom.toShHom).obj E)) :
-    IsPerfect E :=
+    IsPerfect (X := S.toRingedSpace) E :=
   isPerfect_of_isPseudoCoherent_of_locallyHasFiniteTorDimension E hpc
     (locallyHasFiniteTorDimension_of_forall_isPerfect_derivedPullback Y f hf E hE)
 
-example (E : DerivedCategory (OXMod.{u, u} S.toRingedSpace)) (hE : IsPerfect E) :
+example (E : DerivedCategory (OXMod.{u, u} S.toRingedSpace))
+    (hE : IsPerfect (X := S.toRingedSpace) E) :
     LocallyHasFiniteTorDimension S.toRingedSpace E :=
   locallyHasFiniteTorDimension_of_forall_isPerfect_derivedPullback (fun _ : PUnit.{1} => S)
     (fun _ => 𝟙 S)
@@ -264,7 +265,8 @@ example (E : DerivedCategory (OXMod.{u, u} S.toRingedSpace)) (hE : IsPerfect E) 
     fun _ => AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback
       (Scheme.Hom.toLRSHom (𝟙 S)).toShHom E hE
 
-example (E : DerivedCategory (OXMod.{u, u} S.toRingedSpace)) (hE : IsPerfect E) : IsPerfect E :=
+example (E : DerivedCategory (OXMod.{u, u} S.toRingedSpace))
+    (hE : IsPerfect (X := S.toRingedSpace) E) : IsPerfect (X := S.toRingedSpace) E :=
   isPerfect_of_isPseudoCoherent_of_forall_isPerfect_derivedPullback (fun _ : PUnit.{1} => S)
     (fun _ => 𝟙 S)
     (by rw [Presieve.ofArrows_pUnit]; exact Scheme.Hom.singleton_mem_fpqcPrecoverage (𝟙 S)) E

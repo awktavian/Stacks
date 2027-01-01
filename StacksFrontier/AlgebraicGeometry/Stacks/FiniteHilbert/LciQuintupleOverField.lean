@@ -115,25 +115,25 @@ intersection locus `ℋ_{d,lci}(𝒳/𝒴)` for some degree `d ≥ 1`, over that
 theorem exists_lciLocus_object_of_isFieldObject
     (hFrep : IsRepresentableByAlgebraicSpaces B S hS F)
     (hFsurj : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsSurjective B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFlfp : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (U : BigFppfOver B S hS) (hU : IsFieldObject B S hS U)
     (y : 𝒴.toBasedCategory.obj) (hy : 𝒴.toBasedCategory.p.obj y = U) :
     ∃ (d : ℕ) (_ : 0 < d) (P : Object B S hS 𝒳 𝒴 F d),
@@ -143,7 +143,7 @@ theorem exists_lciLocus_object_of_isFieldObject
   have hfib : 𝒴.toBasedCategory.p.IsFibered :=
     𝒴.isStackInGroupoids.isFiberedInGroupoids.isFibered
   -- the scheme-valued point of `𝒴` extending `y`, by the 2-Yoneda lemma
-  set yp : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj :=
+  set yp : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj :=
     Functor.slicePointOfObject 𝒴.toBasedCategory.p U y hy with hypdef
   have hypcomp : yp ⋙ 𝒴.toBasedCategory.p = Over.map U.hom :=
     Functor.slicePointOfObject_comp 𝒴.toBasedCategory.p U y hy
@@ -167,19 +167,21 @@ theorem exists_lciLocus_object_of_isFieldObject
       (B.inclusion.map T.hom ≫ ek.hom) hTne
   have := hiimm
   -- the slice is an object of the site over `U`
-  have hZcont : B.Contains Z := B.contains_of_mono i T.left.2
-  set Zu : BigFppfOver B U.left.1 U.left.2 :=
+  have hZcont : B.Contains Z := B.contains_of_mono i T.left.property
+  set Zu : BigFppfOver B U.left.obj U.left.property :=
     Over.mk (ObjectProperty.homMk (X := B.obj hZcont) (Y := U.left)
       (i ≫ B.inclusion.map T.hom)) with hZudef
   set iu : Zu ⟶ T := Over.homMk (ObjectProperty.homMk (X := B.obj hZcont) (Y := T.left) i)
     (by apply ObjectProperty.hom_ext; rfl) with hiudef
   have : AlgebraicGeometry.IsImmersion
-      ((BigFppfOver.toScheme B U.left.1 U.left.2).map iu) := hiimm
+      ((BigFppfOver.toScheme B U.left.obj U.left.property).map iu) := hiimm
   -- the composite `Z ⟶ T ⟶ X_y` is unramified and a local complete intersection morphism
-  have hunram : Space.IsUnramified B U.left.1 U.left.2 (yoneda.map iu ≫ φ) :=
-    Space.isUnramified_yoneda_map_comp_of_isRegularImmersion B U.left.1 U.left.2 hXy iu φ hφet
-  have hlci : Space.IsLocalCompleteIntersection B U.left.1 U.left.2 (yoneda.map iu ≫ φ) :=
-    Space.isLocalCompleteIntersection_yoneda_map_comp_of_isRegularImmersion B U.left.1 U.left.2
+  have hunram : Space.IsUnramified B U.left.obj U.left.property (yoneda.map iu ≫ φ) :=
+    Space.isUnramified_yoneda_map_comp_of_isRegularImmersion B U.left.obj U.left.property
+      hXy iu φ hφet
+  have hlci : Space.IsLocalCompleteIntersection B U.left.obj U.left.property (yoneda.map iu ≫ φ) :=
+    Space.isLocalCompleteIntersection_yoneda_map_comp_of_isRegularImmersion B U.left.obj
+      U.left.property
       hXy iu hreg φ hφet
   -- the pair `(x, α)` naming that composite, by the inverse of Stacks 06CK
   obtain ⟨x, hx, α, hα, hmapeq⟩ :=

@@ -94,7 +94,7 @@ public theorem exists_integral_primitive_element_of_isFractionRing :
   obtain ⟨b, hb⟩ := IsLocalization.exist_integer_multiples (nonZeroDivisors R)
     (Finset.range (P.natDegree + 1)) P.coeff
   set c : K := algebraMap R K (b : R) with hcdef
-  have hc0 : c ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.2
+  have hc0 : c ≠ 0 := IsFractionRing.to_map_ne_zero_of_mem_nonZeroDivisors b.property
   have hlifts : P.scaleRoots c ∈ lifts (algebraMap R K) := by
     rw [lifts_iff_coeff_lifts]
     intro n

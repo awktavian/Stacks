@@ -29,7 +29,6 @@ open AlgebraicGeometry.ProjectiveSpectrum.Proj HomogeneousIdeal
 
 universe u
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 namespace Stacks.ProjTwistComparison
 
@@ -40,7 +39,7 @@ variable {A B : Type u} {σ τ : Type u}
   (φ : 𝒜 →+*ᵍ ℬ) (hφ : ℬ₊ ≤ 𝒜₊.map φ)
 
 /-- The image of a homogeneous element under a graded ring homomorphism. -/
-def mapHomogeneous {k : ℕ} (a : 𝒜 k) : ℬ k := ⟨φ a, φ.map_mem a.2⟩
+def mapHomogeneous {k : ℕ} (a : 𝒜 k) : ℬ k := ⟨φ a, φ.map_mem a.property⟩
 
 /-- The pointwise comparison intertwines multiplication by `a` with multiplication by `φ a`. -/
 theorem pushforwardTwistMap_twistMulLeftIntOf {k : ℕ} (a : 𝒜 k) (d e : ℤ)
@@ -54,18 +53,19 @@ theorem pushforwardTwistMap_twistMulLeftIntOf {k : ℕ} (a : 𝒜 k) (d e : ℤ)
   intro U
   apply ModuleCat.hom_ext
   refine LinearMap.ext fun s => Subtype.ext (funext fun y => ?_)
-  show fibreMap φ hφ y.1 (LocalizedModule.map _ (LinearMap.mulLeft A (a : A)) (s.1 ⟨_, y.2⟩)) =
-    LocalizedModule.map _ (LinearMap.mulLeft B (φ a)) (fibreMap φ hφ y.1 (s.1 ⟨_, y.2⟩))
-  induction s.1 ⟨_, y.2⟩ using LocalizedModule.induction_on with
+  change fibreMap φ hφ y.val (LocalizedModule.map _ (LinearMap.mulLeft A (a : A))
+      (s.val ⟨_, y.property⟩)) =
+    LocalizedModule.map _ (LinearMap.mulLeft B (φ a)) (fibreMap φ hφ y.val (s.val ⟨_, y.property⟩))
+  induction s.val ⟨_, y.property⟩ using LocalizedModule.induction_on with
   | h m t =>
-    refine (congrArg (fibreMap φ hφ y.1) (LocalizedModule.map_mk
-      (ProjectiveSpectrum.comapFun φ hφ y.1).asHomogeneousIdeal.toIdeal.primeCompl
+    refine (congrArg (fibreMap φ hφ y.val) (LocalizedModule.map_mk
+      (ProjectiveSpectrum.comapFun φ hφ y.val).asHomogeneousIdeal.toIdeal.primeCompl
       (LinearMap.mulLeft A (a : A)) m t)).trans ?_
-    refine ((fibreMap_mk φ hφ y.1 _ t).trans ?_).trans
+    refine ((fibreMap_mk φ hφ y.val _ t).trans ?_).trans
       (congrArg (LocalizedModule.map _ (LinearMap.mulLeft B (φ a)))
-        (fibreMap_mk φ hφ y.1 m t)).symm
-    refine Eq.trans ?_ (LocalizedModule.map_mk y.1.asHomogeneousIdeal.toIdeal.primeCompl
-      (LinearMap.mulLeft B (φ a)) (φ m) ⟨φ t, t.2⟩).symm
+        (fibreMap_mk φ hφ y.val m t)).symm
+    refine Eq.trans ?_ (LocalizedModule.map_mk y.val.asHomogeneousIdeal.toIdeal.primeCompl
+      (LinearMap.mulLeft B (φ a)) (φ m) ⟨φ t, t.property⟩).symm
     simp only [LinearMap.mulLeft_apply, map_mul]
 
 /-- **The twist comparison intertwines multiplication by `a` with multiplication by `φ a`.** -/

@@ -77,13 +77,13 @@ variable {S}
 
 /-- Morphisms into the open immersion `Ω → X`, viewed as an object of `LC_qc/X`, are unique. -/
 theorem opensToSlice_hom_subsingleton (Ω : Opens X.obj) {Z : Over X}
-    (f g : Z ⟶ (S.opensToSlice X).1.obj Ω) : f = g :=
+    (f g : Z ⟶ (S.opensToSlice X).val.obj Ω) : f = g :=
   Over.OverMorphism.ext (opensToSlice_hom_ext X Ω ((Over.w f).trans (Over.w g).symm))
 
 /-- An object of `LC_qc/X` whose structure map lands in `Ω` maps to the open immersion
 `Ω → X`. -/
 def toOpensSlice (Ω : Opens X.obj) (Z : Over X) (h : ∀ z, Z.hom z ∈ Ω) :
-    Z ⟶ (S.opensToSlice X).1.obj Ω :=
+    Z ⟶ (S.opensToSlice X).val.obj Ω :=
   Over.homMk (opensFactor X Ω Z.hom h) (opensFactor_comp X Ω Z.hom h)
 
 end OpensSlice
@@ -97,7 +97,7 @@ abbrev totalOpensDiagram : (Opens X.obj)ᵒᵖ ⥤ SimplexCategory ⥤ (qcTotal.
 /-- The object `a_n⁻¹(Ω)/U_n` of the total site maps to `Ω/X` under `V/U_n ↦ V/X`. -/
 def totalOpensToSlice (Ω : Opens X.obj) (n : SimplexCategory) :
     (qcTotalForget.{x} S U a).obj (((totalOpensDiagram.{x} S U a).obj (op Ω)).obj n).unop ⟶
-      (S.opensToSlice X).1.obj Ω :=
+      (S.opensToSlice X).val.obj Ω :=
   toOpensSlice Ω _ (fun z => by
     change ((simplicialOpenSlice S U _).hom ≫ a.app (op n)) z ∈ Ω
     exact mem_of_factors (U.obj (op n)) _ (𝟙 _) z)
@@ -106,7 +106,7 @@ def totalOpensToSlice (Ω : Opens X.obj) (n : SimplexCategory) :
 over `Ω/X`. -/
 def totalOpensArrow (Ω : Opens X.obj) :
     SimplexCategory ⥤
-      StructuredArrow (op ((S.opensToSlice X).1.obj Ω)) (qcTotalForget.{x} S U a).op where
+      StructuredArrow (op ((S.opensToSlice X).val.obj Ω)) (qcTotalForget.{x} S U a).op where
   obj n := StructuredArrow.mk (Y := ((totalOpensDiagram.{x} S U a).obj (op Ω)).obj n)
     (totalOpensToSlice.{x} S U a Ω n).op
   map φ := StructuredArrow.homMk (((totalOpensDiagram.{x} S U a).obj (op Ω)).map φ)
@@ -127,7 +127,7 @@ instance totalOpensArrow_initial (Ω : Opens X.obj) :
     have hZ : ∀ z, (structureMap Z ≫ U.map (𝟙 Z.right)) z ∈ P.toOpens := fun z => by
       change ((structureMap Z ≫ U.map (𝟙 Z.right)) ≫ a.app Z.right) z ∈ Ω
       rw [CategoryTheory.Functor.map_id, Category.comp_id, structureMap_comp_app]
-      have h : d.hom.unop.left ≫ ((S.opensToSlice X).1.obj Ω).hom = Z.left.hom :=
+      have h : d.hom.unop.left ≫ ((S.opensToSlice X).val.obj Ω).hom = Z.left.hom :=
         Over.w d.hom.unop
       rw [← h]
       exact mem_of_factors X Ω _ z
@@ -153,10 +153,10 @@ instance totalOpensArrow_initial (Ω : Opens X.obj) :
 total site along `V/U_n ↦ V/X` to `lim_n G(a_n⁻¹(Ω)/U_n)`: the projections of the right Kan
 extension to the objects `a_n⁻¹(Ω)/U_n` over `Ω/X`. -/
 def ranSectionsMap (G : (qcTotal.{x} S U a)ᵒᵖ ⥤ Type u) (Ω : Opens X.obj) :
-    ((qcTotalForget.{x} S U a).op.ran.obj G).obj (op ((S.opensToSlice X).1.obj Ω)) ⟶
+    ((qcTotalForget.{x} S U a).op.ran.obj G).obj (op ((S.opensToSlice X).val.obj Ω)) ⟶
       limit (((totalOpensDiagram.{x} S U a).obj (op Ω)) ⋙ G) :=
   limit.lift _ (((Functor.RightExtension.mk _ ((qcTotalForget.{x} S U a).op.ranCounit.app G)).coneAt
-    (op ((S.opensToSlice X).1.obj Ω))).whisker (totalOpensArrow.{x} S U a Ω))
+    (op ((S.opensToSlice X).val.obj Ω))).whisker (totalOpensArrow.{x} S U a Ω))
 
 /-- The `n`-th component of the comparison map `ranSectionsMap` is the restriction of the right
 Kan extension along `a_n⁻¹(Ω)/U_n → Ω/X` followed by the counit at `a_n⁻¹(Ω)/U_n`. -/
@@ -174,7 +174,7 @@ of the total site over `Ω/X`, and the objects `a_n⁻¹(Ω)/U_n` are initial am
 instance isIso_ranSectionsMap (G : (qcTotal.{x} S U a)ᵒᵖ ⥤ Type u)
     (Ω : Opens X.obj) : IsIso (ranSectionsMap.{x} S U a G Ω) := by
   let c := ((Functor.RightExtension.mk _ ((qcTotalForget.{x} S U a).op.ranCounit.app G)).coneAt
-    (op ((S.opensToSlice X).1.obj Ω)))
+    (op ((S.opensToSlice X).val.obj Ω)))
   have hc' : IsLimit (c.whisker (totalOpensArrow.{x} S U a Ω)) :=
     (Functor.Initial.isLimitWhiskerEquiv _ _).symm
       ((qcTotalForget.{x} S U a).op.isPointwiseRightKanExtensionRanCounit G _)
@@ -184,7 +184,7 @@ variable {S U a} in
 /-- The comparison map `ranSectionsMap` is natural in the open `Ω` of `X`. -/
 theorem ranSectionsMap_naturality (G : (qcTotal.{x} S U a)ᵒᵖ ⥤ Type u) {Ω Ω' : (Opens X.obj)ᵒᵖ}
     (g : Ω ⟶ Ω') :
-    ((qcTotalForget.{x} S U a).op.ran.obj G).map ((S.opensToSlice X).1.op.map g) ≫
+    ((qcTotalForget.{x} S U a).op.ran.obj G).map ((S.opensToSlice X).val.op.map g) ≫
         ranSectionsMap.{x} S U a G Ω'.unop =
       ranSectionsMap.{x} S U a G Ω.unop ≫
         limMap (Functor.whiskerRight ((totalOpensDiagram.{x} S U a).map g) G) := by
@@ -199,7 +199,7 @@ theorem ranSectionsMap_naturality (G : (qcTotal.{x} S U a)ᵒᵖ ⥤ Type u) {Ω
   rw [Category.assoc, ranSectionsMap_π, Category.assoc, limMap_π,
     ← Category.assoc (ranSectionsMap.{x} S U a G Ω.unop), ranSectionsMap_π,
     Functor.whiskerRight_app, Category.assoc]
-  show R.map _ ≫ R.map _ ≫ ε.app c' = R.map _ ≫ ε.app c ≫ G.map k
+  change R.map _ ≫ R.map _ ≫ ε.app c' = R.map _ ≫ ε.app c ≫ G.map k
   rw [hnat, ← Category.assoc, ← Category.assoc, ← R.map_comp, ← R.map_comp]
   congr 2
   exact Quiver.Hom.unop_inj (opensToSlice_hom_subsingleton Ω.unop _ _)
@@ -208,7 +208,7 @@ variable {S U a} in
 /-- The comparison map `ranSectionsMap` is natural in the presheaf `G` on the total site. -/
 theorem ranSectionsMap_naturality_presheaf {G G' : (qcTotal.{x} S U a)ᵒᵖ ⥤ Type u} (α : G ⟶ G')
     (Ω : Opens X.obj) :
-    ((qcTotalForget.{x} S U a).op.ran.map α).app (op ((S.opensToSlice X).1.obj Ω)) ≫
+    ((qcTotalForget.{x} S U a).op.ran.map α).app (op ((S.opensToSlice X).val.obj Ω)) ≫
         ranSectionsMap.{x} S U a G' Ω =
       ranSectionsMap.{x} S U a G Ω ≫
         limMap (Functor.whiskerLeft ((totalOpensDiagram.{x} S U a).obj (op Ω)) α) := by
@@ -226,7 +226,7 @@ theorem ranSectionsMap_naturality_presheaf {G G' : (qcTotal.{x} S U a)ᵒᵖ ⥤
 `V/U_n ↦ V/X` is `lim_n G(a_n⁻¹(Ω)/U_n)`, naturally in `G` and `Ω`. -/
 def ranSectionsIso :
     (qcTotalForget.{x} S U a).op.ran ⋙ (Functor.whiskeringLeft _ _ (Type u)).obj
-        (S.opensToSlice X).1.op ≅
+        (S.opensToSlice X).val.op ≅
       (Functor.whiskeringLeft _ _ (Type u)).obj (siteFunctor.{x} S U a).op ⋙
         augmentationSections (simplicialSpace S U) ((toTop S).obj X) (spaceAugmentation S U a) :=
   NatIso.ofComponents

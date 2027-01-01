@@ -105,7 +105,7 @@ public theorem isIso_restrictFunctor_map_of_bijective_stalkHom {X : Scheme.{u}} 
     (h : ∀ x : X, x ∈ U → Function.Bijective (stalkHom f x)) :
     IsIso ((Scheme.Modules.restrictFunctor U.ι).map f) := by
   refine isIso_of_bijective_stalkHom _ fun w => ?_
-  have hb := h (U.ι.base w) w.2
+  have hb := h (U.ι.base w) w.property
   have h1 : IsIso ((TopCat.Presheaf.stalkFunctor Ab.{u} (U.ι.base w)).map
       ((Scheme.Modules.toPresheaf X).map f)) := by
     rw [ConcreteCategory.isIso_iff_bijective]

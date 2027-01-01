@@ -46,7 +46,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 open QuasiCoherentDescent in
 /-- A pairwise isomorphism read on a test space is its two-sided restriction. -/
 theorem transitionOn_hom {I : Type*} (Yi : I → AlgebraicSpaces B S hS) (f : ∀ i, Yi i ⟶ X)
-    (F : ∀ i, Modules.{u, u} B S hS (Yi i).1 (Yi i).2)
+    (F : ∀ i, Modules.{u, u} B S hS (Yi i).obj (Yi i).property)
     (φ : ∀ i j, (modulePullback B S hS (pairFst B S hS Yi f i j)).obj (F i) ≅
       (modulePullback B S hS (pairSnd B S hS Yi f i j)).obj (F j))
     {T : AlgebraicSpaces B S hS} (i j : I) (v : T ⟶ pair B S hS Yi f i j)
@@ -59,7 +59,7 @@ open QuasiCoherentDescent in
 /-- For a single morphism `g : Y ⟶ X` and an isomorphism `φ` of the two inverse images of `F` to
 `Y ×_X Y`, the transition isomorphisms read on a test space satisfy the cocycle condition whenever
 the two-sided restrictions of `φ` do. -/
-theorem transitionOn_unit_trans (g : Y ⟶ X) {F : Modules.{u, u} B S hS Y.1 Y.2}
+theorem transitionOn_unit_trans (g : Y ⟶ X) {F : Modules.{u, u} B S hS Y.obj Y.property}
     (φ : (modulePullback B S hS (pairFst B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F ≅
       (modulePullback B S hS (pairSnd B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F)
     (T : AlgebraicSpaces B S hS) (vi vj vk : T ⟶ Y)
@@ -84,7 +84,7 @@ theorem transitionOn_unit_trans (g : Y ⟶ X) {F : Modules.{u, u} B S hS Y.1 Y.2
 open QuasiCoherentDescent in
 /-- The descent datum relative to a single morphism given by a quasi-coherent module and an
 isomorphism satisfying the cocycle condition read through two-sided restriction. -/
-noncomputable def descentDatumOfIso (g : Y ⟶ X) {F : Modules.{u, u} B S hS Y.1 Y.2}
+noncomputable def descentDatumOfIso (g : Y ⟶ X) {F : Modules.{u, u} B S hS Y.obj Y.property}
     (hF : F.IsQuasicoherentOnSite)
     (φ : (modulePullback B S hS (pairFst B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F ≅
       (modulePullback B S hS (pairSnd B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F)
@@ -111,7 +111,7 @@ open QuasiCoherentDescent in
 /-- **Every descent datum relative to an étale covering is effective (Stacks 04W6).** -/
 theorem isEtaleEffective_of_isEtaleCovering {I : Type*} (Yi : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
     (D : DescentDatum B S hS Yi f) : IsEtaleEffective B S hS Yi f hf D := by
   have := isCoverDense_memberFunctor B S hS Yi f hf hcov
   obtain ⟨M, hM, τ, hT⟩ := exists_memberReading B S hS Yi f hf D
@@ -132,7 +132,7 @@ open QuasiCoherentDescent in
 /-- A morphism `e` from `descentDatumOfIso` to the canonical descent datum of a quasi-coherent
 module `M` on `X` carries `φ` to the canonical comparison of the two inverse images of `M`. -/
 theorem descentDatumOfIso_naturality (g : Y ⟶ X) (hg : ∀ _ : Unit, IsEtale B S hS g.hom)
-    {F : Modules.{u, u} B S hS Y.1 Y.2}
+    {F : Modules.{u, u} B S hS Y.obj Y.property}
     (hF : F.IsQuasicoherentOnSite)
     (φ : (modulePullback B S hS (pairFst B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F ≅
       (modulePullback B S hS (pairSnd B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F)
@@ -147,7 +147,7 @@ theorem descentDatumOfIso_naturality (g : Y ⟶ X) (hg : ∀ _ : Unit, IsEtale B
       moduleHomRestrict₂ F F vij _ _ vi vj hij₀ hij₁ φ.hom ≫
           moduleHomRestrict₂ F F vjk _ _ vj vk hjk₀ hjk₁ φ.hom =
         moduleHomRestrict₂ F F vik _ _ vi vk hik₀ hik₁ φ.hom)
-    {M : Modules.{u, u} B S hS X.1 X.2} (hM : M.IsQuasicoherentOnSite)
+    {M : Modules.{u, u} B S hS X.obj X.property} (hM : M.IsQuasicoherentOnSite)
     (e : descentDatumOfIso B S hS g hF φ hφ ⟶
       etaleCanonicalDescentDatum B S hS (fun _ : Unit => Y) (fun _ => g) hg M hM) :
     (modulePullback B S hS (pairFst B S hS (fun _ : Unit => Y) (fun _ => g) () ())).map (e.app ()) ≫
@@ -171,8 +171,8 @@ morphisms into `Y` with equal composites to `X` satisfy the cocycle condition.  
 inverse image of a finitely presented `𝒪_X`-module `M`, through an isomorphism `α` which carries
 `φ` to the canonical comparison of the two inverse images of `M`. -/
 theorem exists_descent_of_isEtale (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.1) (fun _ => g.hom))
-    (hsurj : IsSurjective B S hS g.hom) {F : Modules.{u, u} B S hS Y.1 Y.2}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.obj) (fun _ => g.hom))
+    (hsurj : IsSurjective B S hS g.hom) {F : Modules.{u, u} B S hS Y.obj Y.property}
     (hF : F.IsFinitePresentationOnSite)
     (φ : (modulePullback B S hS (pairFst B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F ⟶
       (modulePullback B S hS (pairSnd B S hS (fun _ : Unit => Y) (fun _ => g) () ())).obj F)
@@ -190,7 +190,7 @@ theorem exists_descent_of_isEtale (g : Y ⟶ X) (hg : IsEtale B S hS g.hom)
       moduleHomRestrict₂ F F vij _ _ vi vj hij₀ hij₁ φ ≫
           moduleHomRestrict₂ F F vjk _ _ vj vk hjk₀ hjk₁ φ =
         moduleHomRestrict₂ F F vik _ _ vi vk hik₀ hik₁ φ) :
-    ∃ (M : Modules.{u, u} B S hS X.1 X.2) (_ : M.IsFinitePresentationOnSite)
+    ∃ (M : Modules.{u, u} B S hS X.obj X.property) (_ : M.IsFinitePresentationOnSite)
       (α : F ≅ (modulePullback B S hS g).obj M),
       (modulePullback B S hS (pairFst B S hS (fun _ : Unit => Y) (fun _ => g) () ())).map α.hom ≫
           (canonicalComparison (pairFst B S hS (fun _ : Unit => Y) (fun _ => g) () ())

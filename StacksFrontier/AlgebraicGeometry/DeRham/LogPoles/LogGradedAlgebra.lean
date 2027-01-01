@@ -30,6 +30,10 @@ the inclusion of the forms with no pole into a unital homomorphism of sheaves of
 * [Stacks Project, Tag 0FUP](https://stacks.math.columbia.edu/tag/0FUP)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TopologicalSpace

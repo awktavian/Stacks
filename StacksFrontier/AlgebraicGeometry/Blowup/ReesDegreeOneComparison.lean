@@ -68,26 +68,26 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 `AlgebraicGeometry.reesAlgebraData`. The two spellings of the degree, `(1 : ℤ)` and
 `((1 : ℕ) : ℤ)`, are the same numeral and the nonnegativity proofs are irrelevant. -/
 theorem reesDegreeOne_eq_of (U : X.affineOpens) (a : I.ideal U) :
-    (reesDegreeOne I U a).1 =
-      DirectSum.of ((reesSituation I).sectionPieces U.1) 1
-        ((reesPieceEquiv I U 1).symm ⟨(a : Γ(X, U.1)), by simp⟩) :=
+    (reesDegreeOne I U a).val =
+      DirectSum.of ((reesSituation I).sectionPieces U.val) 1
+        ((reesPieceEquiv I U 1).symm ⟨(a : Γ(X, U.val)), by simp⟩) :=
   rfl
 
 /-- **The comparison of the two Rees gradings carries the degree-one generator of `a` to the
 degree-one element `a⁽¹⁾` of the ordinary Rees algebra.** Both are the monomial `a·T`. -/
 theorem coe_reesSectionGradedHom_reesDegreeOne (U : X.affineOpens) (a : I.ideal U) :
-    ((reesSectionGradedHom I U (reesDegreeOne I U a).1 : ↥(reesAlgebra (I.ideal U))) :
-        Polynomial Γ(X, U.1)) =
-      monomial 1 (a : Γ(X, U.1)) := by
+    ((reesSectionGradedHom I U (reesDegreeOne I U a).val : ↥(reesAlgebra (I.ideal U))) :
+        Polynomial Γ(X, U.val)) =
+      monomial 1 (a : Γ(X, U.val)) := by
   rw [reesDegreeOne_eq_of, coe_reesSectionGradedHom_of]
-  exact congrArg (monomial 1) (congrArg (fun z : ↥(I.ideal U ^ 1) => (z : Γ(X, U.1)))
+  exact congrArg (monomial 1) (congrArg (fun z : ↥(I.ideal U ^ 1) => (z : Γ(X, U.val)))
     ((reesPieceEquiv I U 1).apply_symm_apply _))
 
 /-- The comparison carries the degree-one generator of `a` to `Stacks.Blowup.reesDegOne`. -/
 theorem reesSectionGradedHom_reesDegreeOne (U : X.affineOpens) (a : I.ideal U) :
-    reesSectionGradedHom I U (reesDegreeOne I U a).1 = reesDegOne (I.ideal U) a.2 :=
+    reesSectionGradedHom I U (reesDegreeOne I U a).val = reesDegOne (I.ideal U) a.property :=
   Subtype.ext ((coe_reesSectionGradedHom_reesDegreeOne I U a).trans
-    (coe_reesDegOne (I.ideal U) a.2).symm)
+    (coe_reesDegOne (I.ideal U) a.property).symm)
 
 /-- The comparison of the two Rees gradings over an affine open is injective: it is the underlying
 map of the ring isomorphism `AlgebraicGeometry.reesSectionRingEquiv`. -/
@@ -99,17 +99,17 @@ theorem injective_reesSectionGradedHom (U : X.affineOpens) :
 section.** -/
 theorem gradedSectionRestriction_reesDegreeOne {U V : X.affineOpens} (h : U ≤ V)
     (a : I.ideal V) :
-    Situation.gradedSectionRestriction (reesSituation I) U.1 V.1 h (reesDegreeOne I V a).1 =
-      (reesDegreeOne I U ⟨(sheafRestrict h).hom (a : Γ(X, V.1)),
-        sheafRestrict_mem_ideal I h a⟩).1 := by
+    Situation.gradedSectionRestriction (reesSituation I) U.val V.val h (reesDegreeOne I V a).val =
+      (reesDegreeOne I U ⟨(sheafRestrict h).hom (a : Γ(X, V.val)),
+        sheafRestrict_mem_ideal I h a⟩).val := by
   refine injective_reesSectionGradedHom I U ?_
   have hcomp : reesSectionGradedHom I U
-        (Situation.gradedSectionRestriction (reesSituation I) U.1 V.1 h
-          (reesDegreeOne I V a).1) =
-      reesRestrict I h (reesSectionGradedHom I V (reesDegreeOne I V a).1) :=
+        (Situation.gradedSectionRestriction (reesSituation I) U.val V.val h
+          (reesDegreeOne I V a).val) =
+      reesRestrict I h (reesSectionGradedHom I V (reesDegreeOne I V a).val) :=
     congrArg
-      (fun k : (reesSituation I).sectionRingGrading V.1 →+*ᵍ reesGrading (I.ideal U) =>
-        k (reesDegreeOne I V a).1)
+      (fun k : (reesSituation I).sectionRingGrading V.val →+*ᵍ reesGrading (I.ideal U) =>
+        k (reesDegreeOne I V a).val)
       (reesSectionGradedHom_comp_gradedSectionRestriction I h)
   rw [hcomp, reesSectionGradedHom_reesDegreeOne, reesRestrict_reesDegOne,
     reesSectionGradedHom_reesDegreeOne]
@@ -119,15 +119,15 @@ preimage, under the Tag 01NO chart transition, of the standard open of the degre
 `a ∈ I(V)` is the standard open of the degree-one generator of its restriction to `U`. -/
 theorem projInclusionMap_preimage_basicOpen_reesDegreeOne {U V : X.affineOpens} (h : U ≤ V)
     (a : I.ideal V) :
-    Situation.projInclusionMap (reesSituation I) U.1 V.1 h U.2 V.2 ⁻¹ᵁ
-        Proj.basicOpen ((reesSituation I).sectionRingGrading V.1) (reesDegreeOne I V a).1 =
-      Proj.basicOpen ((reesSituation I).sectionRingGrading U.1)
-        (reesDegreeOne I U ⟨(sheafRestrict h).hom (a : Γ(X, V.1)),
-          sheafRestrict_mem_ideal I h a⟩).1 := by
-  rw [show Situation.projInclusionMap (reesSituation I) U.1 V.1 h U.2 V.2 =
-        Proj.map (Situation.gradedSectionRestriction (reesSituation I) U.1 V.1 h)
-          (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U.1 V.1 h
-            U.2 V.2) from rfl,
+    Situation.projInclusionMap (reesSituation I) U.val V.val h U.property V.property ⁻¹ᵁ
+        Proj.basicOpen ((reesSituation I).sectionRingGrading V.val) (reesDegreeOne I V a).val =
+      Proj.basicOpen ((reesSituation I).sectionRingGrading U.val)
+        (reesDegreeOne I U ⟨(sheafRestrict h).hom (a : Γ(X, V.val)),
+          sheafRestrict_mem_ideal I h a⟩).val := by
+  rw [show Situation.projInclusionMap (reesSituation I) U.val V.val h U.property V.property =
+        Proj.map (Situation.gradedSectionRestriction (reesSituation I) U.val V.val h)
+          (Situation.irrelevant_le_map_gradedSectionRestriction (reesSituation I) U.val V.val h
+            U.property V.property) from rfl,
     Proj.map_preimage_basicOpen, gradedSectionRestriction_reesDegreeOne]
 
 /-- **The cross identity of two degree-one Rees generators**: `a⁽⁰⁾·a'⁽¹⁾` and `a'⁽⁰⁾·a⁽¹⁾` are
@@ -141,16 +141,16 @@ the equations identifying them with `a` and `a'`, rather than written as
 `X.ringCatSheaf.obj.obj (op U.1)`, which is definitionally but not *reducibly* `Γ(X, U.1)`, and
 at the second spelling the rewriting step does not find its pattern. -/
 theorem sectionRingBaseMap_mul_reesDegreeOne_comm (U : X.affineOpens)
-    (r r' : X.ringCatSheaf.obj.obj (op U.1)) (a a' : I.ideal U)
-    (hr : (show Γ(X, U.1) from r) = (a : Γ(X, U.1)))
-    (hr' : (show Γ(X, U.1) from r') = (a' : Γ(X, U.1))) :
-    (reesSituation I).sectionRingBaseMap U.1 r * (reesDegreeOne I U a').1 =
-      (reesSituation I).sectionRingBaseMap U.1 r' * (reesDegreeOne I U a).1 := by
+    (r r' : X.ringCatSheaf.obj.obj (op U.val)) (a a' : I.ideal U)
+    (hr : (show Γ(X, U.val) from r) = (a : Γ(X, U.val)))
+    (hr' : (show Γ(X, U.val) from r') = (a' : Γ(X, U.val))) :
+    (reesSituation I).sectionRingBaseMap U.val r * (reesDegreeOne I U a').val =
+      (reesSituation I).sectionRingBaseMap U.val r' * (reesDegreeOne I U a).val := by
   refine injective_reesSectionGradedHom I U (Subtype.ext ?_)
-  have key : ∀ (s : X.ringCatSheaf.obj.obj (op U.1)) (c : I.ideal U),
-      ((reesSectionGradedHom I U ((reesSituation I).sectionRingBaseMap U.1 s *
-            (reesDegreeOne I U c).1) : ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.1)) =
-        C (show Γ(X, U.1) from s) * (C (c : Γ(X, U.1)) * Polynomial.X) := by
+  have key : ∀ (s : X.ringCatSheaf.obj.obj (op U.val)) (c : I.ideal U),
+      ((reesSectionGradedHom I U ((reesSituation I).sectionRingBaseMap U.val s *
+            (reesDegreeOne I U c).val) : ↥(reesAlgebra (I.ideal U))) : Polynomial Γ(X, U.val)) =
+        C (show Γ(X, U.val) from s) * (C (c : Γ(X, U.val)) * Polynomial.X) := by
     intro s c
     rw [map_mul, Subalgebra.coe_mul, coe_reesSectionGradedHom_baseMap,
       coe_reesSectionGradedHom_reesDegreeOne, ← C_mul_X_pow_eq_monomial, pow_one]

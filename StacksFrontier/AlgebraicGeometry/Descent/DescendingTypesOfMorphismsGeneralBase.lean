@@ -133,11 +133,11 @@ theorem isFamilyEffective_of_affineSingleton [P.IsStableUnderBaseChange]
   refine (nonempty_chart_of_restrictBase_isFamilyEffective
     (Scheme.precoverage_coveringMorphismProperty_le_fpqcPrecoverage τ S h𝒰) D fun U ↦ ?_).elim
       fun C ↦ C.isFamilyEffective
-  have : IsAffine U.1.toScheme := U.2
+  have : IsAffine U.val.toScheme := U.property
   exact isFamilyEffective_affineBase_of_affineSingleton τ hτ hcoprod haffine
-    (PreZeroHypercover.restrictBase 𝒰 U.1)
-    (PreZeroHypercover.mem_precoverage_restrictBase _ 𝒰 U.1 h𝒰) _
-    fun i ↦ restrictBase_prop_obj 𝒰 U.1 D i (hP i)
+    (PreZeroHypercover.restrictBase 𝒰 U.val)
+    (PreZeroHypercover.mem_precoverage_restrictBase _ 𝒰 U.val h𝒰) _
+    fun i ↦ restrictBase_prop_obj 𝒰 U.val D i (hP i)
 
 /-- **Stacks Project, Tag 02W3, for the fpqc coverings.** Let `P` be a property of morphisms of
 schemes over a base which is stable under any base change and such that a nonempty finite
@@ -158,11 +158,11 @@ theorem isFamilyEffective_fpqc_of_affineSingleton [P.IsStableUnderBaseChange]
     D.IsFamilyEffective := by
   refine (nonempty_chart_of_restrictBase_isFamilyEffective h𝒰 D fun U ↦ ?_).elim
     fun C ↦ C.isFamilyEffective
-  have : IsAffine U.1.toScheme := U.2
+  have : IsAffine U.val.toScheme := U.property
   exact isFamilyEffective_affineBase_fpqc_of_affineSingleton hcoprod haffine
-    (PreZeroHypercover.restrictBase 𝒰 U.1)
-    (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 U.1 h𝒰) _
-    fun i ↦ restrictBase_prop_obj 𝒰 U.1 D i (hP i)
+    (PreZeroHypercover.restrictBase 𝒰 U.val)
+    (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 U.val h𝒰) _
+    fun i ↦ restrictBase_prop_obj 𝒰 U.val D i (hP i)
 
 /-- **Stacks Project, Tag 02W3, for the fppf, étale, smooth and syntomic coverings, with no
 restriction on the index type of the covering family.** Let `P` be a property of morphisms of

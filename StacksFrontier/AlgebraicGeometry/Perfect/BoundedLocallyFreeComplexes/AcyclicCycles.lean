@@ -139,7 +139,7 @@ theorem isFiniteLocallyFree_cycles_of_acyclic (X : Scheme.{u})
     (E : CochainComplex X.Modules ℤ) (hE : boundedFiniteLocallyFreeComplex X E)
     (hac : E.Acyclic) (i : ℤ) :
     Stacks.FiniteLocallyFree.IsFiniteLocallyFree.{u, u, u} (R := X.ringCatSheaf) (E.cycles i) := by
-  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff E).mp hE.1.2
+  obtain ⟨b, hb⟩ := (CochainComplex.minus_iff _ E).mp hE.1.2
   have : E.IsStrictlyLE b := hb
   have := CochainComplex.prop_cycles_of_acyclic_of_boundedAbove
     (fun M : X.Modules ↦ AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}

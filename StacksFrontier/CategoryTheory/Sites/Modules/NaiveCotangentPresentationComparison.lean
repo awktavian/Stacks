@@ -127,7 +127,15 @@ theorem quasiIso_presentationNaiveCotangentComplexMap :
       (presentationNaiveCotangentComplex_d_negOne_zero.{v, u, w, z} J A B a E₂ α₂)
       (presentationNaiveCotangentComplexMap_f_negOne.{v, u, w, z} J A E₁ E₂ h B a α₁ α₂ hα)
       (presentationNaiveCotangentComplexMap_f_zero.{v, u, w, z} J A E₁ E₂ h B a α₁ α₂ hα)
-      _ _ hc
+      ((presentationNaiveCotangentComplexMap.{v, u, w, z} J A E₁ E₂ h B a α₁ α₂ hα).comm
+        (-1) 0).symm
+      (conormalSequence_f_naturality.{v, u, w, z} J A B
+        (freeAlgebraSheaf J A E₁) (freeAlgebraSheaf J A E₂)
+        (freeAlgebraSheafCoefficientMap J A E₁) (freeAlgebraSheafCoefficientMap J A E₂)
+        (presentation J A B a E₁ α₁) (presentation J A B a E₂ α₂)
+        (freeAlgebraMap J A E₁ E₂ h)
+        (freeAlgebraMap_comp_presentation J A E₁ E₂ h B a α₁ α₂ hα)
+        (freeAlgebraSheafCoefficientMap_comp_freeAlgebraMap J A E₁ E₂ h)) hc
 
 end Stacks.SheafOfModules
 

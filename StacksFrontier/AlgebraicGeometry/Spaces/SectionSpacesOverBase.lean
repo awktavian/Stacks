@@ -76,7 +76,7 @@ theorem BigFppfOver.exists_map_of_toScheme_map_over (B : BigFppfSite.{u}) (S : S
   refine ⟨Over.homMk (B.inclusion.preimage m₀) hw, hn, ?_⟩
   refine (BigFppfOver.forget B S hS).map_injective ?_
   refine B.inclusion.map_injective ?_
-  show B.inclusion.map (B.inclusion.preimage m₀ ≫ k.left) = B.inclusion.map q.left
+  change B.inclusion.map (B.inclusion.preimage m₀ ≫ k.left) = B.inclusion.map q.left
   rw [B.inclusion.map_comp, hn]
   exact hm₀
 
@@ -119,7 +119,7 @@ theorem Space.exists_surjective_etale_sectionOverBase (B : BigFppfSite.{u}) (S :
     ((Space.presheafSurjective_iff_isSurjective_yoneda B S hS (yoneda.obj Z)
       (isAlgebraicSpace_yoneda B S hS Z) V (p ≫ w)).mpr hpw_surjective)
   obtain ⟨T₀, hT₀, τ, hτ_surjective, hτ_etale, t, ht⟩ :=
-    exists_contains_surjective_etale_section_of_isFinite B (G.obj U) U.left.2 π fₛ
+    exists_contains_surjective_etale_section_of_isFinite B (G.obj U) U.left.property π fₛ
   let τB : B.inclusion.obj (B.obj hT₀) ⟶ B.inclusion.obj U.left := τ
   let T : BigFppfOver B S hS := Over.mk (B.inclusion.preimage τB ≫ U.hom)
   let r : T ⟶ U := Over.homMk (B.inclusion.preimage τB) rfl
@@ -131,7 +131,7 @@ theorem Space.exists_surjective_etale_sectionOverBase (B : BigFppfSite.{u}) (S :
   have hm₀ : (pullback.lift (G.map (pullback.snd r ζ)) (G.map (pullback.fst r ζ)) hcond ≫ t) ≫
       G.map f = G.map (pullback.snd r ζ) := by
     rw [Category.assoc]
-    show _ ≫ t ≫ fₛ = _
+    change _ ≫ t ≫ fₛ = _
     rw [ht]
     exact pullback.lift_fst _ _ _
   obtain ⟨m, -, hmf⟩ := BigFppfOver.exists_map_of_toScheme_map_over B S hS f (pullback.snd r ζ)

@@ -208,7 +208,7 @@ theorem bdd_of_eventuallyOrthogonal_of_isPerfect_generator {l : Filter ℤ}
     have hK₁ : ∀ i : ℤ, ((Hstd X i).obj K₁).IsQuasicoherent := fun i =>
       (AlgebraicGeometry.isQuasicoherentModules X).prop_of_iso
         ((@DerivedCategory.homologyFunctor X.Modules _ _ h₂ i).mapIso e.symm ≪≫
-          homologyModelIso h₁ h₂ K₁ i) (K.2 i)
+          homologyModelIso h₁ h₂ K₁ i) (K.property i)
     have hz : IsZero K₁ := hgen K₁ hK₁ fun n f => by
       have hs : Subsingleton (G⟦n⟧ ⟶ K₁) := by
         refine (subsingleton_shift_model_iff h₁ h₂ G K₁ n).1 ?_

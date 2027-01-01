@@ -124,7 +124,7 @@ values of the range the least index is strictly monotone by
 `Stacks.DerivedGlueing.leastIndex_strictMono`, and equal values have equal least indices. -/
 theorem leastIndex_monotone {L : Type u} [CompleteLattice L] {E : Type v} [LinearOrder E]
     [WellFoundedLT E] {W : E → L} (hmono : ∀ β α : E, β < α → W β ≤ W α)
-    {V U : ↥(Set.range W)} (h : V.1 ≤ U.1) : leastIndex W V ≤ leastIndex W U := by
+    {V U : ↥(Set.range W)} (h : V.val ≤ U.val) : leastIndex W V ≤ leastIndex W U := by
   rcases eq_or_lt_of_le h with he | hl
   · exact le_of_eq (congrArg (leastIndex W) (Subtype.ext he))
   · exact (leastIndex_strictMono hmono hl).le

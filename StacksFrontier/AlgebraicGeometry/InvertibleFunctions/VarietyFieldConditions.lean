@@ -118,19 +118,19 @@ The relative algebraic closure of `k` in `K` inherits separability of the extens
 Tag 030W is geometric reducedness and so passes to subextensions; being algebraic, it is then
 separable in Mathlib's sense, hence contained in the separable closure, which is `k`. -/
 theorem isAlgClosedIn_of_separableClosure_eq_bot (k K : Type*) [Field k] [Field K] [Algebra k K]
-    [Algebra.IsSeparableExtension k K] (h : separableClosure k K = ⊥) : IsAlgClosedIn k K := by
+    [Algebra.IsTranscendentalSeparable k K] (h : separableClosure k K = ⊥) : IsAlgClosedIn k K := by
   have hgr : Algebra.IsGeometricallyReduced k K :=
-    ((Algebra.isSeparableExtension_tfae k K (ringExpChar k)).out 1 4).mp
-      (show Algebra.IsSeparableExtension k K from inferInstance)
+    ((Algebra.isTranscendentalSeparable_tfae k K (ringExpChar k)).out 1 4).mp
+      (show Algebra.IsTranscendentalSeparable k K from inferInstance)
   have hgrA : Algebra.IsGeometricallyReduced k (algebraicClosure k K) :=
     Algebra.IsGeometricallyReduced.of_injective (algebraicClosure k K).val
       (algebraicClosure k K).val.injective
-  have hseA : Algebra.IsSeparableExtension k (algebraicClosure k K) :=
-    ((Algebra.isSeparableExtension_tfae k (algebraicClosure k K)
+  have hseA : Algebra.IsTranscendentalSeparable k (algebraicClosure k K) :=
+    ((Algebra.isTranscendentalSeparable_tfae k (algebraicClosure k K)
       (ringExpChar k)).out 4 1).mp hgrA
   have : Algebra.IsSeparable k (algebraicClosure k K) :=
-    Stacks.AlgebraicGeometry.ProperSectionsGeom.isSeparable_of_isSeparableExtension_of_isAlgebraic
-      k (algebraicClosure k K)
+    (Algebra.isSeparable_iff_isTranscendentalSeparable_and_isAlgebraic k _).mpr
+      ⟨hseA, inferInstance⟩
   have hle : algebraicClosure k K ≤ separableClosure k K :=
     le_separableClosure (F := k) (E := K) (algebraicClosure k K)
   rw [h] at hle
@@ -240,8 +240,8 @@ theorem integralClosure_globalSections_eq_bot_of_geometricallyIntegral
   let : Algebra k X.functionField :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
       X.presheaf.germ ⊤ (genericPoint X) trivial).hom.toAlgebra
-  have hsep : Algebra.IsSeparableExtension k X.functionField :=
-    (geometricallyReduced_iff_isSeparableExtension_functionField f).mp inferInstance
+  have hsep : Algebra.IsTranscendentalSeparable k X.functionField :=
+    (geometricallyReduced_iff_isTranscendentalSeparable_functionField f).mp inferInstance
   have hirr : separableClosure k (X.residueField (genericPoint X)) = ⊥ :=
     ((geometricallyIrreducible_tfae_functionField k X f (genericPoint X)
       (genericPoint_spec X)).out 1 3).mp (show GeometricallyIrreducible f from inferInstance)

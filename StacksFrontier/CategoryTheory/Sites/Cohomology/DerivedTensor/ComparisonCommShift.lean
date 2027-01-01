@@ -266,7 +266,7 @@ instance kFlatComparisonFlipIsoOf_commShift {V : Type*} [Category V] [HasShift V
     NatTrans.CommShift (kFlatComparisonFlipIsoOf ι' hι' N).hom ℤ := by
   -- Mathlib's instances for `ObjectProperty.lift` are not found by instance search here.
   let : ((kFlatComplexes X).lift ι' hι').CommShift ℤ :=
-    ObjectProperty.instCommShiftFullSubcategoryLift _ _ _
+    ObjectProperty.commShiftLift _ _ _
   have : NatTrans.CommShift ((kFlatComplexes X).liftCompιIso ι' hι').hom ℤ :=
     Functor.CommShift.ofComp_compatibility _ _
   dsimp only [kFlatComparisonFlipIsoOf, Iso.trans_hom, Functor.isoWhiskerRight_hom,
@@ -386,7 +386,7 @@ theorem unitNatIso_commShift_ofExact :
   refine @NatTrans.commShift_of_eq _ _ _ _ _ _ _ _ _ _ _ _ _ _ i8 ?_
   ext P
   refine (DerivedTensorProduct.unitNatIso_hom_app_Q _ P.obj).trans ?_
-  refine Eq.trans (congrArg (· ≫ _) (toTensor_eq_kFlatComparison X P.2 _)) ?_
+  refine Eq.trans (congrArg (· ≫ _) (toTensor_eq_kFlatComparison X P.property _)) ?_
   simp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
     Functor.leftUnitor_hom_app, Functor.rightUnitor_inv_app, kFlatComparisonFlipIso_hom_app,
     Category.comp_id]

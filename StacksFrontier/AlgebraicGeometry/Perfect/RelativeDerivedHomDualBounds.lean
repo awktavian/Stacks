@@ -34,6 +34,10 @@ that bring the locally small model into scope, and the main file
 * [Stacks Project, Tag 08IF](https://stacks.math.columbia.edu/tag/08IF)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -68,8 +72,7 @@ namespace Stacks.AlgebraicGeometry.RelativeDerivedHomDual
 
 open Stacks.SheafOfModules
 
-attribute [local implicit_reducible] TopCat.Sheaf structureSheafRing CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
+attribute [local implicit_reducible] structureSheafRing
 
 section StandardModel
 

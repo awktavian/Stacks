@@ -58,8 +58,8 @@ with a surjective étale chart `P ⟶ Y'` by the scheme pushout `P = U' ⨿_U V`
 theorem exists_isPushout_isPullback_charts_of_isPullback
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
-    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.1) (p : yoneda.obj U ⟶ X.1)
-    (p' : yoneda.obj U' ⟶ X'.1) (k : U ⟶ U') (g : U ⟶ V)
+    {U U' V : BigFppfOver B S hS} (q : yoneda.obj V ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj)
+    (p' : yoneda.obj U' ⟶ X'.obj) (k : U ⟶ U') (g : U ⟶ V)
     (hqS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) q)
@@ -72,7 +72,7 @@ theorem exists_isPushout_isPullback_charts_of_isPullback
     (hpbf : IsPullback p (yoneda.map g) f.hom q)
     (hpbi : IsPullback (yoneda.map k) p p' i.hom) :
     ∃ (A : ThickeningAffineAtlas B S hS i f) (E : AlgebraicSpaces B S hS) (a : X' ⟶ E)
-      (b : Y ⟶ E), IsPushout i f a b ∧ ∃ qm : yoneda.obj A.P ⟶ E.1,
+      (b : Y ⟶ E), IsPushout i f a b ∧ ∃ qm : yoneda.obj A.P ⟶ E.obj,
         IsPullback (yoneda.map A.s) (yoneda.map A.t) qm qm ∧
         (MorphismProperty.presheaf (MorphismProperty.inverseImage
           (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})

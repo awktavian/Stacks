@@ -31,8 +31,12 @@ and not merely some morphism with a Cartier inverse image.
 
 ## Main results
 
-* `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_comap_isEffectiveCartierDivisor` —
-  [Stacks, Tag 0BIB](https://stacks.math.columbia.edu/tag/0BIB).
+* `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_comap_isEffectiveCartierDivisor` — the
+  argument of [Stacks, Tag 0BIB](https://stacks.math.columbia.edu/tag/0BIB) for `Z` containing no
+  irreducible component of `X`, with the principalization step taken as an argument. The
+  registered form of Tag 0BIB is
+  `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_comap_isEffectiveCartierDivisor_of_isRegular`
+  in `StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedResolution.CartierInverseImage`.
 * `Stacks.ResolutionOfSurfaces.isNowhereDense_support_of_irreducibleSpace` — on an irreducible
   scheme a closed subscheme whose support is not everything does not contain a component, so the
   hypothesis of the previous result is the literal properness hypothesis of the source there.
@@ -63,10 +67,12 @@ second factor is supported on that finite set, so [Stacks, Tag 0AHH] principaliz
 chain of blowups at closed points; the inverse image of `E` stays Cartier along that chain, and a
 product of effective Cartier divisors is one.
 
-Tag 0AHH is formalized with the local splitting of [Stacks, Tag 0AGT] as an explicit hypothesis,
-since that local statement about regular two-dimensional local rings is not in the library. That
-hypothesis is threaded through unchanged here rather than discharged, and the `@[stacks 0BIB]`
-attribute carries a note saying so.
+The principalization step is the descent step of [Stacks, Tag 0AHH] (built on the local
+splitting of [Stacks, Tag 0AGT]), taken here as the argument `descent` so that this module does
+not import its proof. The library proves it (`Stacks.ResolutionOfSurfaces.pointBlowupDescent`),
+and `exists_pointBlowupChain_comap_isEffectiveCartierDivisor_of_isRegular` in
+`StacksFrontier.AlgebraicGeometry.ResolutionOfSurfaces.EmbeddedResolution.CartierInverseImage` is
+Tag 0BIB with no such argument.
 
 ## References
 
@@ -108,13 +114,13 @@ private theorem mul_cartierQuotient_eq {X : Scheme.{u}} [IsLocallyNoetherian X]
 /-- Two ideal sheaves with the same inverse image on an open have the same sections on every
 affine open contained in it. -/
 private theorem ideal_eq_of_comap_eq {X : Scheme.{u}} (I J : X.IdealSheafData) {U : X.Opens}
-    (h : I.comap U.ι = J.comap U.ι) (V : X.affineOpens) (hVU : V.1 ≤ U) :
+    (h : I.comap U.ι = J.comap U.ι) (V : X.affineOpens) (hVU : V.val ≤ U) :
     I.ideal V = J.ideal V := by
-  have hV : I.comap V.1.ι = J.comap V.1.ι := by
+  have hV : I.comap V.val.ι = J.comap V.val.ι := by
     have := congrArg (fun K => K.comap (X.homOfLE hVU)) h
     simpa only [← Scheme.IdealSheafData.comap_comp, Scheme.homOfLE_ι] using this
   have hv := congrArg
-    (fun K : V.1.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top _⟩) hV
+    (fun K : V.val.toScheme.IdealSheafData => K.ideal ⟨⊤, isAffineOpen_top _⟩) hV
   exact eq_of_heq ((Stacks.Divisors.ideal_comap_top_heq I V).symm.trans
     ((heq_of_eq hv).trans (Stacks.Divisors.ideal_comap_top_heq J V)))
 
@@ -131,7 +137,7 @@ private theorem support_cartierQuotient_subset {X : Scheme.{u}} [IsLocallyNoethe
   have heq := ideal_eq_of_comap_eq Z E h ⟨V, hV⟩ hVU
   have htop : (cartierQuotient Z E).ideal ⟨V, hV⟩ = ⊤ := by
     refine (Ideal.eq_top_iff_one _).mpr ?_
-    show (1 : Γ(X, V)) ∈
+    change (1 : Γ(X, V)) ∈
       (Z.ideal ⟨V, hV⟩).colon ((E.ideal ⟨V, hV⟩ : Ideal Γ(X, V)) : Set Γ(X, V))
     rw [heq, Submodule.mem_colon]
     intro a ha
@@ -218,14 +224,14 @@ public theorem PointBlowupChain.mono {X Y : Scheme.{u}} {T T' : Set X} {f : Y �
 
 /-! ### Turning a closed subscheme into an effective Cartier divisor -/
 
-/-- **Stacks Project, Tag 0BIB.** Let `X` be a regular Noetherian scheme of dimension `2` and let
-`Z ⊆ X` be a closed subscheme containing no irreducible component of `X` — the source's "proper
-closed subscheme". Then there is a sequence `Xₙ → … → X₁ → X` of blowups at closed points such
-that the inverse image `Zₙ` of `Z` in `Xₙ` is an effective Cartier divisor.
+/-- The argument of [Stacks, Tag 0BIB]: let `X` be a regular Noetherian scheme of dimension `2`
+and let `Z ⊆ X` be a closed subscheme containing no irreducible component of `X`. Then there is a
+sequence `Xₙ → … → X₁ → X` of blowups at closed points such that the inverse image `Zₙ` of `Z` in
+`Xₙ` is an effective Cartier divisor.
 
-The first hypothesis is the local splitting of [Stacks, Tag 0AGT] that the library's form of
-[Stacks, Tag 0AHH] consumes; it is threaded through unchanged. -/
-@[stacks 0BIB "granted the local splitting of Tag 0AGT that the formalized Tag 0AHH consumes"]
+The first argument is the descent step of [Stacks, Tag 0AHH], which the library proves as
+`Stacks.ResolutionOfSurfaces.pointBlowupDescent`. Tag 0BIB itself, with no such argument, is
+`exists_pointBlowupChain_comap_isEffectiveCartierDivisor_of_isRegular`. -/
 public theorem exists_pointBlowupChain_comap_isEffectiveCartierDivisor
     (descent : ∀ (Y : Scheme.{u}) (S : Finset Y) (J : Y.IdealSheafData),
       (∀ y ∈ S, IsClosed ({y} : Set Y)) →
@@ -251,12 +257,12 @@ public theorem exists_pointBlowupChain_comap_isEffectiveCartierDivisor
   obtain ⟨D, Z', hD, hZ', hcover⟩ :=
     AlgebraicGeometry.exists_integral_effectiveCartierDivisors_cover X Z hZ (Or.inr hX)
   have hcover' : (Z.support : Set X) ⊆
-      (Z' : Set X) ∪ ⋃ I : D, ((I.1 : X.IdealSheafData).support : Set X) := by
+      (Z' : Set X) ∪ ⋃ I : D, ((I.val : X.IdealSheafData).support : Set X) := by
     simpa only [Set.iUnion_subtype] using hcover
   obtain ⟨a, hE, hZE, U, hU, hcodim⟩ :=
     AlgebraicGeometry.exists_effectiveCartierDivisor_agree_off_codimension_two X Z
-      (fun I : D => (I.1 : X.IdealSheafData)) Z' (fun I => hD I.1 I.2) hZ' hcover'
-  set E : X.IdealSheafData := a.prod fun I n => (I.1 : X.IdealSheafData) ^ n with hEdef
+      (fun I : D => (I.val : X.IdealSheafData)) Z' (fun I => hD I.val I.property) hZ' hcover'
+  set E : X.IdealSheafData := a.prod fun I n => (I.val : X.IdealSheafData) ^ n with hEdef
   have hfactor : E * cartierQuotient Z E = Z := mul_cartierQuotient_eq hE hZE
   have hpoints : ∀ x ∈ (Z.support : Set X) \ (U : Set X), IsClosed ({x} : Set X) :=
     fun x hx => isClosed_singleton_of_codimension_two hdim x (hcodim x hx.1 hx.2)

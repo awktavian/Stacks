@@ -93,7 +93,7 @@ lemma Scheme.sections_restrict_injective_of_iSup
       (fun (x : Γ(S, V)) =>
         fun (i : s) => S.presheaf.map
           (op (homOfLE
-            (hV ▸ le_iSup₂ (f := fun j _ => U j) i.1 i.2 : U i.1 ≤ V))) x) := by
+            (hV ▸ le_iSup₂ (f := fun j _ => U j) i.val i.property : U i.val ≤ V))) x) := by
   intro x y h
   apply S.IsSheaf.section_ext
   intro p hp
@@ -116,13 +116,13 @@ lemma Scheme.mk_sections_le_prod_of_iSup
 with `f ∈ Γ(S, ⊤)`: the basic opens form a basis and an affine open is quasi-compact. -/
 lemma Scheme.exists_finset_basicOpen_iSup_of_isAffine
     (S : Scheme.{u}) [IsAffine S] (U : S.affineOpens) :
-    ∃ s : Finset Γ(S, ⊤), U.1 = ⨆ f ∈ s, S.basicOpen f := by
+    ∃ s : Finset Γ(S, ⊤), U.val = ⨆ f ∈ s, S.basicOpen f := by
   classical
   obtain ⟨t, ht_fin, ht_eq⟩ :=
     (Opens.IsBasis.isCompact_open_iff_eq_finite_iUnion
       (b := (S.basicOpen : Γ(S, ⊤) → S.Opens)) (isBasis_basicOpen S)
       (fun f => ((isAffineOpen_top S).basicOpen f).isCompact)
-      (U.1 : Set S)).mp ⟨U.2.isCompact, U.1.isOpen⟩
+      (U.val : Set S)).mp ⟨U.property.isCompact, U.val.isOpen⟩
   refine ⟨ht_fin.toFinset, Opens.ext ?_⟩
   simp [ht_eq]
 
@@ -135,7 +135,7 @@ lemma Scheme.mk_affineOpens_le_of_isAffine (S : Scheme.{u}) [IsAffine S] :
   have hSurj :
       Function.Surjective
         (fun (p : {s : Finset R // IsAffineOpen (⨆ f ∈ s, S.basicOpen f)}) =>
-          (⟨⨆ f ∈ p.1, S.basicOpen f, p.2⟩ : S.affineOpens)) := by
+          (⟨⨆ f ∈ p.val, S.basicOpen f, p.property⟩ : S.affineOpens)) := by
     rintro ⟨V, hV⟩
     obtain ⟨s, hs⟩ := S.exists_finset_basicOpen_iSup_of_isAffine ⟨V, hV⟩
     exact ⟨⟨s, hs ▸ hV⟩, Subtype.ext hs.symm⟩
@@ -152,9 +152,9 @@ lemma Scheme.mk_affineOpens_le_of_isAffine (S : Scheme.{u}) [IsAffine S] :
 `Γ(S, U)` number at most `max ℵ₀ #R`. -/
 lemma Scheme.mk_sections_le_of_isAffine (S : Scheme.{u}) [IsAffine S]
     (U : S.affineOpens) :
-    #Γ(S, U.1) ≤ max ℵ₀ #Γ(S, ⊤) := by
+    #Γ(S, U.val) ≤ max ℵ₀ #Γ(S, ⊤) := by
   obtain ⟨s, hs⟩ := S.exists_finset_basicOpen_iSup_of_isAffine U
-  exact (S.mk_sections_le_prod_of_iSup s S.basicOpen U.1 hs).trans <|
+  exact (S.mk_sections_le_prod_of_iSup s S.basicOpen U.val hs).trans <|
     prod_le_of_le_of_aleph0_le s _ _ (le_max_left _ _) fun f _ =>
       S.mk_sections_basicOpen_le_of_isAffine f
 

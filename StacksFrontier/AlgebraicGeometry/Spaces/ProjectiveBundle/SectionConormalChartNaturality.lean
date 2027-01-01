@@ -151,7 +151,7 @@ theorem modulePullbackSquareCompIso_paste (i : Z ⟶ X) (p₁ : Z₁ ⟶ Z) (iU�
 theorem modulePullbackSquareCompIso_paste_app (i : Z ⟶ X) (p₁ : Z₁ ⟶ Z) (iU₁ : Z₁ ⟶ U₁)
     (φ₁ : U₁ ⟶ X) (p₂ : Z₂ ⟶ Z₁) (iU₂ : Z₂ ⟶ U₂) (φ₂ : U₂ ⟶ U₁)
     (h₁ : iU₁ ≫ φ₁ = p₁ ≫ i) (h₂ : iU₂ ≫ φ₂ = p₂ ≫ iU₁)
-    (h₁₂ : iU₂ ≫ φ₂ ≫ φ₁ = (p₂ ≫ p₁) ≫ i) (M : Modules.{u, u} B S hS X.1 X.2) :
+    (h₁₂ : iU₂ ≫ φ₂ ≫ φ₁ = (p₂ ≫ p₁) ≫ i) (M : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackCompIso B S hS p₂ p₁).hom.app ((modulePullback B S hS i).obj M) ≫
         ((modulePullbackSquareCompIso B S hS (p₂ ≫ p₁) iU₂ i (φ₂ ≫ φ₁) h₁₂).app M).hom ≫
         (modulePullback B S hS iU₂).map ((modulePullbackCompIso B S hS φ₂ φ₁).inv.app M) =
@@ -169,8 +169,8 @@ restrictions that compose along `φ₂ ≫ φ₁`. -/
 theorem modulePullbackSquareCompIso_paste_comp (i : Z ⟶ X) (p₁ : Z₁ ⟶ Z) (iU₁ : Z₁ ⟶ U₁)
     (φ₁ : U₁ ⟶ X) (p₂ : Z₂ ⟶ Z₁) (iU₂ : Z₂ ⟶ U₂) (φ₂ : U₂ ⟶ U₁)
     (h₁ : iU₁ ≫ φ₁ = p₁ ≫ i) (h₂ : iU₂ ≫ φ₂ = p₂ ≫ iU₁)
-    (h₁₂ : iU₂ ≫ φ₂ ≫ φ₁ = (p₂ ≫ p₁) ≫ i) (M : Modules.{u, u} B S hS X.1 X.2)
-    (N₁ : Modules.{u, u} B S hS U₁.1 U₁.2) (N₂ : Modules.{u, u} B S hS U₂.1 U₂.2)
+    (h₁₂ : iU₂ ≫ φ₂ ≫ φ₁ = (p₂ ≫ p₁) ≫ i) (M : Modules.{u, u} B S hS X.obj X.property)
+    (N₁ : Modules.{u, u} B S hS U₁.obj U₁.property) (N₂ : Modules.{u, u} B S hS U₂.obj U₂.property)
     (θ₁ : (modulePullback B S hS φ₁).obj M ⟶ N₁) (θ₂ : (modulePullback B S hS φ₂).obj N₁ ⟶ N₂)
     (θ₁₂ : (modulePullback B S hS (φ₂ ≫ φ₁)).obj M ⟶ N₂)
     (hθ : θ₁₂ = (modulePullbackCompIso B S hS φ₂ φ₁).inv.app M ≫
@@ -249,8 +249,8 @@ theorem conormalAlgebraEtaleRestrictionPieceIso_hom_eq_squareCompIso_comp (p : Z
 read through the composition comparison of Stacks 03LU. -/
 theorem modulePullbackIsoEtaleModulePullback_comp_eqToHom (φ₁ : U₁ ⟶ X) (φ₂ : U₂ ⟶ U₁)
     (hφ₁ : IsEtale B S hS φ₁.hom) (hφ₂ : IsEtale B S hS φ₂.hom)
-    (hφ₁₂ : IsEtale B S hS (φ₂ ≫ φ₁).hom) (M : Modules.{u, u} B S hS X.1 X.2)
-    (N₁ : Modules.{u, u} B S hS U₁.1 U₁.2) (N₂ : Modules.{u, u} B S hS U₂.1 U₂.2)
+    (hφ₁₂ : IsEtale B S hS (φ₂ ≫ φ₁).hom) (M : Modules.{u, u} B S hS X.obj X.property)
+    (N₁ : Modules.{u, u} B S hS U₁.obj U₁.property) (N₂ : Modules.{u, u} B S hS U₂.obj U₂.property)
     (e₁ : (etaleModulePullback.{u, u} B S hS φ₁ hφ₁).obj M = N₁)
     (e₂ : (etaleModulePullback.{u, u} B S hS φ₂ hφ₂).obj N₁ = N₂)
     (e₁₂ : (etaleModulePullback.{u, u} B S hS (φ₂ ≫ φ₁) hφ₁₂).obj M = N₂) :
@@ -421,7 +421,7 @@ theorem conormalAlgebraEtaleRestrictionPieceIso_comp_iso (i : Z ⟶ X) (p₁ : Z
     (p₂ : Z₂ ⟶ Z₁) (iU₂ : Z₂ ⟶ U₂) (φ₂ : U₂ ⟶ U₁) (sq₂ : IsPullback p₂ iU₂ iU₁ φ₂)
     (hφ₂ : IsEtale B S hS φ₂.hom) (φ₁₂ : U₂ ⟶ X) (hφ : φ₂ ≫ φ₁ = φ₁₂)
     (sq₁₂ : IsPullback (p₂ ≫ p₁) iU₂ i φ₁₂) (hφ₁₂ : IsEtale B S hS φ₁₂.hom) (n : ℤ)
-    {C : Modules.{u, u} B S hS Z.1 Z.2} (κ : C ≅ (conormalAlgebra B S hS i).piece n) :
+    {C : Modules.{u, u} B S hS Z.obj Z.property} (κ : C ≅ (conormalAlgebra B S hS i).piece n) :
     (modulePullbackCompIso B S hS p₂ p₁).hom.app C ≫
         ((modulePullback B S hS (p₂ ≫ p₁)).mapIso κ ≪≫
           conormalAlgebraEtaleRestrictionPieceIso B S hS (p₂ ≫ p₁) iU₂ i φ₁₂ sq₁₂ hφ₁₂ n).hom =
@@ -447,7 +447,8 @@ theorem conormalAlgebraEtaleRestrictionPieceIso_comp_iso_of_eq (i : Z ⟶ X) (p�
     (p₂ : Z₂ ⟶ Z₁) (iU₂ : Z₂ ⟶ U₂) (φ₂ : U₂ ⟶ U₁) (sq₂ : IsPullback p₂ iU₂ iU₁ φ₂)
     (hφ₂ : IsEtale B S hS φ₂.hom) (p₁₂ : Z₂ ⟶ Z) (hp : p₂ ≫ p₁ = p₁₂) (φ₁₂ : U₂ ⟶ X)
     (hφ : φ₂ ≫ φ₁ = φ₁₂) (sq₁₂ : IsPullback p₁₂ iU₂ i φ₁₂) (hφ₁₂ : IsEtale B S hS φ₁₂.hom)
-    (n : ℤ) {C : Modules.{u, u} B S hS Z.1 Z.2} (κ : C ≅ (conormalAlgebra B S hS i).piece n) :
+    (n : ℤ) {C : Modules.{u, u} B S hS Z.obj Z.property} (κ : C ≅
+        (conormalAlgebra B S hS i).piece n) :
     (modulePullbackCompIso B S hS p₂ p₁).hom.app C ≫
         eqToHom (congrArg (fun k : Z₂ ⟶ Z => (modulePullback B S hS k).obj C) hp) ≫
         ((modulePullback B S hS p₁₂).mapIso κ ≪≫
@@ -469,7 +470,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (X : AlgebraicSpaces B S hS) (E : SheafOfModules.{u} (structureRingSheaf B S hS X))
   (hE : E.IsQuasicoherentOnSite) (hb : SymmetricAlgebraBounded X E)
   (σ : X ⟶ relativeProjSymmetricAlgebra X E hE hb) (hσ : σ ≫ projectiveBundleπ X E hE hb = 𝟙 X)
-  {T T' : BigFppfOver B S hS} (h : T' ⟶ T) (x : yoneda.obj T ⟶ X.1)
+  {T T' : BigFppfOver B S hS} (h : T' ⟶ T) (x : yoneda.obj T ⟶ X.obj)
 
 /-- **The section of the fibre is compatible with the base-change comparison of fibres**: the
 section over `x ∘ h` followed by the comparison `𝐏(ℰ)_{T'} ⟶ 𝐏(ℰ)_T` is `h` followed by the
@@ -559,11 +560,13 @@ Stacks 09RR for the cartesian square of sections over `h`
 theorem sectionConormalChartIso_naturality (hx : IsEtale B S hS x)
     (hh : IsEtale B S hS (yoneda.map h)) (hx' : IsEtale B S hS (yoneda.map h ≫ x)) :
     (modulePullbackCompIso B S hS (yonedaSpaceMap h) (pointHom x)).hom.app
-          (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+          (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+              X.property σ.hom
             (isImmersion_of_isClosedImmersion B S hS
               (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≫
         eqToHom (congrArg (fun k : yonedaSpace B S hS T' ⟶ X => (modulePullback B S hS k).obj
-            (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+            (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+              X.property σ.hom
               (isImmersion_of_isClosedImmersion B S hS
                 (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))))
           (rfl : yonedaSpaceMap h ≫ pointHom x = pointHom (yoneda.map h ≫ x))) ≫
@@ -577,7 +580,8 @@ theorem sectionConormalChartIso_naturality (hx : IsEtale B S hS x)
             ((projectiveBundleSituation X E hE hb).relativeProjPoints.fibreComparison T x h))
           (isPullback_sectionFibreLift_fibreComparison X E hE hb σ hσ h x)
           (isEtale_fibreComparison X E hE hb h x hh) 1).hom := by
-  let κ : (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).2 X.2 σ.hom
+  let κ : (conormalModuleOfImmersion B S hS (relativeProjSymmetricAlgebra X E hE hb).property
+      X.property σ.hom
       (isImmersion_of_isClosedImmersion B S hS
         (isClosedImmersion_of_section_projectiveBundleπ X E hE hb σ hσ))) ≅
         (conormalAlgebra B S hS σ).piece 1 :=
@@ -598,7 +602,7 @@ theorem sectionConormalChartIso_naturality (hx : IsEtale B S hS x)
     (yonedaSpaceMap_fibreComparison_comp_pointHom X E hE hb h x)
     (isPullback_sectionFibreLift X E hE hb σ hσ T' (yoneda.map h ≫ x))
     (isEtale_fibreToSpace X E hE hb T' (yoneda.map h ≫ x) hx') 1 κ
-  have chart : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.1) (hx : IsEtale B S hS x),
+  have chart : ∀ (T : BigFppfOver B S hS) (x : yoneda.obj T ⟶ X.obj) (hx : IsEtale B S hS x),
       (sectionConormalChartIso X E hE hb σ hσ T x hx).hom =
         ((modulePullback B S hS (pointHom x)).mapIso κ ≪≫
           conormalAlgebraEtaleRestrictionPieceIso B S hS (pointHom x)

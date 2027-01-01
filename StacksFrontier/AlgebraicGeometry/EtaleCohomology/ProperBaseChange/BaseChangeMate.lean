@@ -74,6 +74,7 @@ the small étale site of a scheme: the morphisms that `DerivedCategory.Qh` inver
 public abbrev etaleAbelianQuasiIso (X : Scheme.{u}) :
     MorphismProperty (HomotopyCategory
       (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (ComplexShape.up ℤ)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   HomotopyCategory.quasiIso
     (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (ComplexShape.up ℤ)
 
@@ -84,11 +85,17 @@ variable {X Y Z : Scheme.{u}}
 /-- The localization `Qh` lifts the degreewise composite of two inverse images to the composite of
 the two derived inverse images: both exactness comparisons, read in sequence. -/
 public instance liftingInverseImageComp (f : X ⟶ Y) (g : Y ⟶ Z) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     Localization.Lifting DerivedCategory.Qh (etaleAbelianQuasiIso.{u, v} Z)
       ((etaleAbelianInverseImage.{u, v} g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         ((etaleAbelianInverseImage.{u, v} f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh))
       (etaleAbelianDerivedInverseImage.{u, v} g ⋙ etaleAbelianDerivedInverseImage.{u, v} f) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   ⟨(Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight
         (etaleAbelianInverseImage.{u, v} g).mapDerivedCategoryFactorsh
@@ -106,6 +113,9 @@ public def etaleAbelianDerivedInverseImageCompIso' (f : X ⟶ Y) (g : Y ⟶ Z) (
     (hfg : fg = f ≫ g) :
     etaleAbelianDerivedInverseImage.{u, v} fg ≅
       etaleAbelianDerivedInverseImage.{u, v} g ⋙ etaleAbelianDerivedInverseImage.{u, v} f :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   Localization.liftNatIso DerivedCategory.Qh (etaleAbelianQuasiIso.{u, v} Z) _ _ _ _
     (Functor.isoWhiskerRight
         (Functor.mapHomotopyCategoryCompIso
@@ -115,6 +125,8 @@ public def etaleAbelianDerivedInverseImageCompIso' (f : X ⟶ Y) (g : Y ⟶ Z) (
 
 /-- The lifting of degreewise inverse image along `Qh` is the exactness comparison. -/
 private theorem liftingIso_single (m : X ⟶ Z) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     Localization.Lifting.iso DerivedCategory.Qh (etaleAbelianQuasiIso.{u, v} Z)
         ((etaleAbelianInverseImage.{u, v} m).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh)
@@ -124,6 +136,9 @@ private theorem liftingIso_single (m : X ⟶ Z) :
 
 /-- The lifting of the degreewise composite of two inverse images along `Qh`, written out. -/
 public theorem liftingIso_comp (f : X ⟶ Y) (g : Y ⟶ Z) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     Localization.Lifting.iso DerivedCategory.Qh (etaleAbelianQuasiIso.{u, v} Z)
         ((etaleAbelianInverseImage.{u, v} g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           ((etaleAbelianInverseImage.{u, v} f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
@@ -146,6 +161,9 @@ variable (f : X ⟶ Y) (g : Y ⟶ Z) (fg : X ⟶ Z) (hfg : fg = f ≫ g)
 /-- The component of the derived composition isomorphism at the object represented by a complex:
 the two exactness comparisons and the degreewise composition isomorphism. -/
 private theorem etaleAbelianDerivedInverseImageCompIso'_hom_app_Qh :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     (etaleAbelianDerivedInverseImageCompIso'.{u, v} f g fg hfg).hom.app
         (DerivedCategory.Qh.obj K) =
       (etaleAbelianInverseImage.{u, v} fg).mapDerivedCategoryFactorsh.hom.app K ≫
@@ -271,13 +289,13 @@ private theorem twoSquare_mapHomologicalComplex (adjf : Lf ⊣ Rf) (adjf' : Lf' 
     (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc) (c : ComplexShape ι) :
     (Functor.mapHomologicalComplexCompIso (Iso.refl (Rf ⋙ Lg)) c).hom ≫
         NatTrans.mapHomologicalComplex
-          (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef).natTrans c ≫
+          (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef) c ≫
         (Functor.mapHomologicalComplexCompIso (Iso.refl (Lg' ⋙ Rf')) c).inv =
       (Stacks.CategoryTheory.BaseChange.twoSquare
         (Adjunction.mapHomologicalComplexAdjunction adjf c)
         (Adjunction.mapHomologicalComplexAdjunction adjf' c)
         (Functor.mapHomologicalComplexCompIso eg c)
-        (Functor.mapHomologicalComplexCompIso ef c)).natTrans := by
+        (Functor.mapHomologicalComplexCompIso ef c)) := by
   ext K n
   simp [Stacks.CategoryTheory.BaseChange.twoSquare,
     Stacks.CategoryTheory.BaseChange.pullbackComparison, mateEquiv,
@@ -290,13 +308,13 @@ private theorem twoSquare_mapHomotopyCategory (adjf : Lf ⊣ Rf) (adjf' : Lf' �
     (eg : Lg ⋙ Lf' ≅ Lc) (ef : Lf ⋙ Lg' ≅ Lc) (c : ComplexShape ι) :
     (Functor.mapHomotopyCategoryCompIso (Iso.refl (Rf ⋙ Lg)) c).hom ≫
         NatTrans.mapHomotopyCategory
-          (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef).natTrans c ≫
+          (Stacks.CategoryTheory.BaseChange.twoSquare adjf adjf' eg ef) c ≫
         (Functor.mapHomotopyCategoryCompIso (Iso.refl (Lg' ⋙ Rf')) c).inv =
       (Stacks.CategoryTheory.BaseChange.twoSquare
         (Adjunction.mapHomotopyCategoryAdjunction adjf c)
         (Adjunction.mapHomotopyCategoryAdjunction adjf' c)
         (Functor.mapHomotopyCategoryCompIso eg c)
-        (Functor.mapHomotopyCategoryCompIso ef c)).natTrans := by
+        (Functor.mapHomotopyCategoryCompIso ef c)) := by
   ext ⟨K⟩
   exact congrArg (HomotopyCategory.quotient A' c).map
     (NatTrans.congr_app (twoSquare_mapHomologicalComplex adjf adjf' eg ef c) K)
@@ -327,10 +345,18 @@ unbounded complexes and passed to the homotopy categories. The common composite 
 carried as a named morphism together with the two equations naming it. -/
 public def etaleAbelianHomotopySquare (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
     (P : X' ⟶ Y) (hP₁ : P = g' ≫ f) (hP₂ : P = f' ≫ g) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     (etaleAbelianInverseImage.{u, v} g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         (etaleAbelianInverseImage.{u, v} f').mapHomotopyCategory (ComplexShape.up ℤ) ⟶
       (etaleAbelianInverseImage.{u, v} f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
         (etaleAbelianInverseImage.{u, v} g').mapHomotopyCategory (ComplexShape.up ℤ) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
   (Functor.mapHomotopyCategoryCompIso
       (etaleAbelianInverseImageCompIso'.{u, v} f' g P hP₂).symm (ComplexShape.up ℤ)).hom ≫
     (Functor.mapHomotopyCategoryCompIso
@@ -339,6 +365,10 @@ public def etaleAbelianHomotopySquare (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ 
 /-- The derived-functor unit exhibiting `Rf_* ⋙ g^{-1}` as a right derived functor of degreewise
 `f_* ⋙ g^{-1}`: the unit of `Rf_*` whiskered with `g^{-1}`. -/
 private abbrev derivedBaseChangeUnit (f : X ⟶ Y) (g : Y' ⟶ Y) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     etaleAbelianPushforwardToDerivedCategory.{u, v} f ⋙
         etaleAbelianDerivedInverseImage.{u, v} g ⟶
       DerivedCategory.Qh ⋙ (etaleAbelianDerivedDirectImage.{u, v} f ⋙
@@ -355,6 +385,9 @@ variable (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
 complex: the derived composition isomorphism around the lower-left of the square, cancelled
 against the exactness comparison for the composite. -/
 private theorem derivedSquare_leg₁ :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
     (etaleAbelianInverseImage.{u, v} P).mapDerivedCategoryFactorsh.inv.app N ≫
         (etaleAbelianDerivedInverseImageCompIso'.{u, v} g' f P hP₁).hom.app
           (DerivedCategory.Qh.obj N) ≫
@@ -366,13 +399,20 @@ private theorem derivedSquare_leg₁ :
             (ComplexShape.up ℤ)).inv.app N) ≫
         (etaleAbelianInverseImage.{u, v} g').mapDerivedCategoryFactorsh.inv.app
           (((etaleAbelianInverseImage.{u, v} f).mapHomotopyCategory
-            (ComplexShape.up ℤ)).obj N) := by
+            (ComplexShape.up ℤ)).obj N) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  by
   rw [etaleAbelianDerivedInverseImageCompIso'_hom_app_Qh.{u, v} g' f P hP₁ N]
   simp [← Functor.map_comp]
 
 /-- The first leg of the derived square comparison, read at an object represented by a complex:
 the inverse of the derived composition isomorphism around the upper-right of the square. -/
 private theorem derivedSquare_leg₂ :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     (etaleAbelianInverseImage.{u, v} f').mapDerivedCategoryFactorsh.inv.app
         (((etaleAbelianInverseImage.{u, v} g).mapHomotopyCategory
           (ComplexShape.up ℤ)).obj N) ≫
@@ -384,7 +424,11 @@ private theorem derivedSquare_leg₂ :
         ((Functor.mapHomotopyCategoryCompIso
           (etaleAbelianInverseImageCompIso'.{u, v} f' g P hP₂).symm
           (ComplexShape.up ℤ)).hom.app N) ≫
-      (etaleAbelianInverseImage.{u, v} P).mapDerivedCategoryFactorsh.inv.app N := by
+      (etaleAbelianInverseImage.{u, v} P).mapDerivedCategoryFactorsh.inv.app N :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   have key := tail_comp_inv
     ((etaleAbelianInverseImage.{u, v} P).mapDerivedCategoryFactorsh.hom.app N)
     ((etaleAbelianInverseImage.{u, v} P).mapDerivedCategoryFactorsh.inv.app N)
@@ -411,6 +455,10 @@ object represented by a complex, and conjugated by the four exactness comparison
 comparison of the two composite derived inverse images around the square is the image under
 the localization functor of the degreewise comparison. -/
 public theorem derivedSquare_app_Qh :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     (etaleAbelianInverseImage.{u, v} f').mapDerivedCategoryFactorsh.inv.app
         (((etaleAbelianInverseImage.{u, v} g).mapHomotopyCategory
           (ComplexShape.up ℤ)).obj N) ≫
@@ -424,7 +472,12 @@ public theorem derivedSquare_app_Qh :
         ((etaleAbelianHomotopySquare.{u, v} f g g' f' P hP₁ hP₂).app N) ≫
       (etaleAbelianInverseImage.{u, v} g').mapDerivedCategoryFactorsh.inv.app
         (((etaleAbelianInverseImage.{u, v} f).mapHomotopyCategory
-          (ComplexShape.up ℤ)).obj N) := by
+          (ComplexShape.up ℤ)).obj N) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   simp only [etaleAbelianDerivedSquare, etaleAbelianHomotopySquare, TwoSquare.mk,
     NatTrans.comp_app, Functor.map_comp, Category.assoc]
   rw [reassoc_of% derivedSquare_leg₂ g f' P hP₂ N, derivedSquare_leg₁ f g' P hP₁ N]
@@ -435,6 +488,10 @@ homotopy categories by the inverse-image/direct-image adjunctions, of the degree
 `Stacks.EtaleCohomology.etaleAbelianHomotopySquare` of the two composite inverse images around
 the square. -/
 public theorem etaleAbelianHomotopyBaseChange_eq_mateEquiv :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
     etaleAbelianHomotopyBaseChange.{u, v} f g g' f' (hP₁.symm.trans hP₂) =
       (mateEquiv
           (Adjunction.mapHomotopyCategoryAdjunction
@@ -442,7 +499,12 @@ public theorem etaleAbelianHomotopyBaseChange_eq_mateEquiv :
           (Adjunction.mapHomotopyCategoryAdjunction
             (etaleAbelianInverseImageDirectImageAdj.{u, v} f') (ComplexShape.up ℤ))
           (TwoSquare.mk _ _ _ _
-            (etaleAbelianHomotopySquare.{u, v} f g g' f' P hP₁ hP₂))).natTrans := by
+            (etaleAbelianHomotopySquare.{u, v} f g g' f' P hP₁ hP₂))) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   subst hP₂
   have heg : (etaleAbelianInverseImageCompIso.{u, v} f' g).symm =
       (etaleAbelianInverseImageCompIso'.{u, v} f' g (f' ≫ g) rfl).symm :=
@@ -473,7 +535,12 @@ public theorem etaleAbelianDerivedBaseChange_eq_mateEquiv :
     etaleAbelianDerivedBaseChange.{u, v} f g g' f' (hP₁.symm.trans hP₂) =
       (mateEquiv (etaleAbelianDerivedAdjunction.{u, v} f)
         (etaleAbelianDerivedAdjunction.{u, v} f')
-        (etaleAbelianDerivedSquare.{u, v} f g g' f' P hP₁ hP₂)).natTrans := by
+        (etaleAbelianDerivedSquare.{u, v} f g g' f' P hP₁ hP₂)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X'
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y'
+  by
   refine Functor.rightDerived_ext
       (etaleAbelianDerivedDirectImage.{u, v} f ⋙ etaleAbelianDerivedInverseImage.{u, v} g)
       (derivedBaseChangeUnit.{u, v} f g)
@@ -579,7 +646,7 @@ public theorem etaleAbelianDerivedBaseChange_eq_mateEquiv :
     (DerivedCategory.Qh.map
       ((etaleAbelianHomotopyBaseChange.{u, v} f g g' f' (hP₁.symm.trans hP₂)).app K))
     (Iso.hom_inv_id_app _ _)
-    ((etaleAbelianDerivedSquare.{u, v} f g g' f' P hP₁ hP₂).natTrans.naturality
+    ((etaleAbelianDerivedSquare.{u, v} f g g' f' P hP₁ hP₂).naturality
       ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app K))
     hcounit hunit hA hb hη
   have hfac := etaleAbelianDerivedBaseChange_fac.{u, v} f g g' f' (hP₁.symm.trans hP₂) K
@@ -716,7 +783,7 @@ private theorem compIso_lift_assoc_app (κf : L₀ ⋙ Gf ≅ Ff ⋙ L₁) (κi 
     rw [← Category.assoc, hnat, Category.assoc, ← Gq.map_comp, Iso.hom_inv_id_app]; simp
   rw [← key, hEij, hEfq, hEfi, hEaj]
   simp only [Functor.map_comp, Category.assoc]
-  erw [Iso.map_inv_hom_id_assoc (κf.app X) Gq, Iso.map_inv_hom_id_assoc (κa.app X) Gj]
+  erw [(κf.app X).inv_hom_id_map_assoc Gq, (κa.app X).inv_hom_id_map_assoc Gj]
   rw [Iso.inv_hom_id_app_assoc, reassoc_of% hκj, reassoc_of% hL₃]
 
 end Lifted
@@ -734,6 +801,9 @@ public theorem etaleAbelianDerivedInverseImageCompIso'_inv_app_Qh (f : X ⟶ Y) 
     (fg : X ⟶ Z) (hfg : fg = f ≫ g)
     (K : HomotopyCategory (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
       (ComplexShape.up ℤ)) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     (etaleAbelianDerivedInverseImageCompIso'.{u, v} f g fg hfg).inv.app
         (DerivedCategory.Qh.obj K) =
       (etaleAbelianDerivedInverseImage.{u, v} f).map
@@ -762,7 +832,12 @@ public lemma etaleAbelianDerivedInverseImageCompIso'_assoc {X₀ X₁ X₂ X₃ 
       (Functor.associator _ _ _).symm ≪≫
         Functor.isoWhiskerRight (etaleAbelianDerivedInverseImageCompIso'.{u, v} i f a ha).symm
             (etaleAbelianDerivedInverseImage.{u, v} j) ≪≫
-          (etaleAbelianDerivedInverseImageCompIso'.{u, v} j a p hp₂).symm := by
+          (etaleAbelianDerivedInverseImageCompIso'.{u, v} j a p hp₂).symm :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X₀
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X₁
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X₂
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X₃
+  by
   have hdeg := compIso_mapHomotopyCategory_assoc
     (etaleAbelianInverseImageCompIso'.{u, v} i f a ha).symm
     (etaleAbelianInverseImageCompIso'.{u, v} j i q hq).symm
@@ -868,7 +943,8 @@ public theorem etaleAbelianDerivedBaseChange_comp_app (f : X ⟶ S) (g : T ⟶ S
     (e : Y ⟶ T) (i : W ⟶ X) (j : Z ⟶ W) (k : Z ⟶ Y)
     (sq₁ : e ≫ g = h ≫ f) (sq₂ : k ≫ h = j ≫ i)
     (a : W ⟶ S) (ha : a = i ≫ f) (b : Z ⟶ T) (hb : b = k ≫ e) (hyp : b ≫ g = j ≫ a)
-    (K : DerivedCategory (Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+      DerivedCategory (Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
     (etaleAbelianDerivedBaseChange.{u, v} g a b j hyp).app K =
       (etaleAbelianDerivedInverseImageCompIso'.{u, v} i f a ha).hom.app
           ((etaleAbelianDerivedDirectImage.{u, v} g).obj K) ≫
@@ -903,11 +979,15 @@ public theorem etaleAbelianDerivedBaseChange_isIso_of_comp (f : X ⟶ S) (g : T 
     (e : Y ⟶ T) (i : W ⟶ X) (j : Z ⟶ W) (k : Z ⟶ Y)
     (sq₁ : e ≫ g = h ≫ f) (sq₂ : k ≫ h = j ≫ i)
     (a : W ⟶ S) (ha : a = i ≫ f) (b : Z ⟶ T) (hb : b = k ≫ e) (hyp : b ≫ g = j ≫ a)
-    (K : DerivedCategory (Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}))
-    (h₁ : IsIso ((etaleAbelianDerivedBaseChange.{u, v} g f e h sq₁).app K))
-    (h₂ : IsIso ((etaleAbelianDerivedBaseChange.{u, v} h i k j sq₂).app
-      ((etaleAbelianDerivedInverseImage.{u, v} e).obj K))) :
-    IsIso ((etaleAbelianDerivedBaseChange.{u, v} g a b j hyp).app K) := by
+    (K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} T
+      DerivedCategory (Sheaf T.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}))
+    (h₁ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      IsIso ((etaleAbelianDerivedBaseChange.{u, v} g f e h sq₁).app K))
+    (h₂ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} W
+      IsIso ((etaleAbelianDerivedBaseChange.{u, v} h i k j sq₂).app
+        ((etaleAbelianDerivedInverseImage.{u, v} e).obj K))) :
+    IsIso ((etaleAbelianDerivedBaseChange.{u, v} g a b j hyp).app K) :=
+  by
   rw [etaleAbelianDerivedBaseChange_comp_app.{u, v} f g h e i j k sq₁ sq₂ a ha b hb hyp K]
   infer_instance
 

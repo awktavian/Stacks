@@ -51,7 +51,8 @@ theorem exists_isInvertible_forall_specialFiberComponentDegree_pos :
     Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL
   have hmodAmp : Scheme.Modules.IsAmple S.X L :=
     Stacks.PowerFamilyBridge.modulesIsAmple_of_isAmple S.X L hamp
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L := hLag
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L :=
+    hLag
   refine ⟨L, hL, fun Z => ?_⟩
   exact invertibleCurveDegree_pullback_pos_of_isAmple_of_isAffineHom S.k
     (S.specialFiberComponentToSpec Z) (S.topologicalKrullDim_specialFiberComponent_eq_one Z)

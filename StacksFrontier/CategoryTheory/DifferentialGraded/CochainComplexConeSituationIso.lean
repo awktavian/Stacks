@@ -86,19 +86,19 @@ again one: in each of the four identities the two negations cancel. -/
 def negSurjection {x y z : A.Obj} (E : GradedSplitShortExact (A := A) x y z) :
     GradedSplitShortExact (A := A) x y z where
   a := E.a
-  b := ⟨-E.b.1, by rw [d_neg, E.b.2, neg_zero]⟩
+  b := ⟨-E.b.val, by rw [d_neg, E.b.property, neg_zero]⟩
   π := E.π
   s := -E.s
   π_a := E.π_a
   b_s := by
-    change A.comp (by omega : (0 : ℤ) + 0 = 0) (-E.b.1) (-E.s) = A.id z
+    change A.comp (by omega : (0 : ℤ) + 0 = 0) (-E.b.val) (-E.s) = A.id z
     rw [comp_neg_left, comp_neg_right, neg_neg, E.b_s]
   π_s := by
     change A.comp (by omega : (0 : ℤ) + 0 = 0) E.π (-E.s) = 0
     rw [comp_neg_right, E.π_s, neg_zero]
   a_π_add_s_b := by
-    change A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 E.π +
-      A.comp (by omega : (0 : ℤ) + 0 = 0) (-E.s) (-E.b.1) = A.id y
+    change A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val E.π +
+      A.comp (by omega : (0 : ℤ) + 0 = 0) (-E.s) (-E.b.val) = A.id y
     rw [comp_neg_left, comp_neg_right, neg_neg, E.a_π_add_s_b]
 
 /-- **The connecting morphism of the negated sequence is the negative of the original one.** The
@@ -170,9 +170,9 @@ noncomputable def dgConeSequence {x y : CochainComplex B ℤ} (f : (dgCategory B
 differential graded shift in degree zero made explicit. -/
 theorem dgCone_connecting {x y : CochainComplex B ℤ} (f : (dgCategory B).Cocycle x y) :
     (DGCategory.GradedSplitShortExact.connectingHom (dgConeSequence f)).rightShift 1 0 rfl =
-      ((1 : ℤ) * 0).negOnePow • (f.1.shift 1) := by
+      ((1 : ℤ) * 0).negOnePow • (f.val.shift 1) := by
   rw [mul_zero, Int.negOnePow_zero, one_smul,
-    show f.1 = Cochain.ofHom (Cocycle.homOf f) from
+    show f.val = Cochain.ofHom (Cocycle.homOf f) from
       (congrArg Subtype.val (Cocycle.ofHom_homOf_eq_self f)).symm]
   exact rightShift_connectingHom_coneSequence (Cocycle.homOf f)
 

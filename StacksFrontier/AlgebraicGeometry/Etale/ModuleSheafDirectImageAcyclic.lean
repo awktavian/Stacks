@@ -93,8 +93,13 @@ instance wEqualsLocallyBijective_topology_ringCat :
     (SmallEtale.topology B X.obj X.property)
 
 /-- Abelian sheaves on the small étale site of an object of a big étale site: sheafification
-inverts exactly the locally bijective morphisms. -/
-instance wEqualsLocallyBijective_topology_addCommGrp (S : B.Scheme) :
+inverts exactly the locally bijective morphisms.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+theorem wEqualsLocallyBijective_topology_addCommGrp (S : B.Scheme) :
     (SmallEtale.topology B S.obj S.property).WEqualsLocallyBijective AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_wEqualsLocallyBijective_addCommGrp.{u + 1, u, u}
 

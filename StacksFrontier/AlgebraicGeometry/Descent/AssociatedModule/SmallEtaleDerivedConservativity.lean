@@ -83,6 +83,9 @@ the same sheaf of rings; it too is `rfl`-equal to `S.ringCatSheaf`, and unifies 
 * [Stacks Project, Tag 03DL](https://stacks.math.columbia.edu/tag/03DL)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -124,8 +127,8 @@ theorem reflectsIsomorphisms_associatedModule :
     reflectsEpimorphisms_associatedModule B S hS
   refine ⟨fun {X Y} f hf => ?_⟩
   have := hf
-  have : Mono f := hmono.reflects f inferInstance
-  have : Epi f := hepi.reflects f inferInstance
+  have : Mono f := hmono.reflects f (IsIso.mono_of_iso _)
+  have : Epi f := hepi.reflects f (IsIso.epi_of_iso _)
   exact isIso_of_mono_of_epi f
 
 section Derived

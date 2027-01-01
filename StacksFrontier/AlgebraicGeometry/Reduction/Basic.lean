@@ -99,7 +99,7 @@ private theorem isClosedMap_of_isClosedEmbedding_comm {α β γ δ : Type*} [Top
   intro C hC
   have himg : v '' (g' '' C) = g '' (u '' C) := by
     simp only [Set.image_image]
-    exact Set.image_congr' hcomm
+    exact Set.image_congr' rfl hcomm
   rw [hv.isClosed_iff_image_isClosed, himg]
   exact hg _ (hu.isClosedMap _ hC)
 
@@ -212,14 +212,14 @@ theorem universallyClosed_of_isClosedMap_affineSpaceMap_of_isAffineHom {X Y : Sc
     (h : IsClosedMap (AffineSpace.map (ULift.{u} (Fin 1)) f).base) :
     UniversallyClosed f := by
   rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := @UniversallyClosed)
-    (fun V : Y.affineOpens => V.1) (iSup_affineOpens_eq_top Y)]
+    (fun V : Y.affineOpens => V.val) (iSup_affineOpens_eq_top Y)]
   intro V
-  have : IsAffine V.1.toScheme := V.2
-  have : IsAffineHom (f ∣_ V.1) := MorphismProperty.of_isPullback (P := @IsAffineHom)
-    (isPullback_morphismRestrict f V.1).flip inferInstance
-  have : IsAffine (f ⁻¹ᵁ V.1).toScheme := isAffine_of_isAffineHom (f ∣_ V.1)
-  have := isIntegralHom_of_isClosedMap_affineSpaceMap_of_isAffine (f ∣_ V.1)
-    (isClosedMap_affineSpaceMap_morphismRestrict _ f V.1 h)
+  have : IsAffine V.val.toScheme := V.property
+  have : IsAffineHom (f ∣_ V.val) := MorphismProperty.of_isPullback (P := @IsAffineHom)
+    (isPullback_morphismRestrict f V.val).flip inferInstance
+  have : IsAffine (f ⁻¹ᵁ V.val).toScheme := isAffine_of_isAffineHom (f ∣_ V.val)
+  have := isIntegralHom_of_isClosedMap_affineSpaceMap_of_isAffine (f ∣_ V.val)
+    (isClosedMap_affineSpaceMap_morphismRestrict _ f V.val h)
   infer_instance
 
 /-- An affine morphism of schemes whose base change to the affine line is closed is integral. -/

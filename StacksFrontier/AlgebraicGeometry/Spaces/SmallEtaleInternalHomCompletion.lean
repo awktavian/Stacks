@@ -7,6 +7,10 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.CoherentCompletionFunctor
 # The completed internal Hom on an algebraic space at the module universe `u`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

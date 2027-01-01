@@ -70,8 +70,8 @@ variable {X : TopCat.{u}}
 which are contained in `V`. -/
 def coverZeroHypercover (B : Set (Opens X)) (V : Opens X) : PreZeroHypercover.{u} V where
   I₀ := { U : Opens X // U ∈ B ∧ U ≤ V }
-  X U := U.1
-  f U := homOfLE U.2.2
+  X U := U.val
+  f U := homOfLE U.property.2
 
 /-- If every open of `X` is a union of members of `B`, then the members of `B` contained in an
 open `V` cover `V`. -/
@@ -117,7 +117,8 @@ theorem quasiIso_canonicalMap (O : Sheaf (Opens.grothendieckTopology X) RingCat.
     (fun n => by rw [hmapg n]; exact R.ladder n) hKinj
     (fun n i => by rw [hmapg n]; exact R.splitEpi_g n i)
     R.canonicalMap R.canonicalMap_comp_π B d
-    (fun V => ⟨coverZeroHypercover B V, coverZeroHypercover_sieve₀_mem B hB V, fun i => i.2.1⟩)
+    (fun V =>
+      ⟨coverZeroHypercover B V, coverZeroHypercover_sieve₀_mem B hB V, fun i => i.property.1⟩)
     fun V hV p hp q hq => (hvan V hV p hp q hq).of_iso
       ((Functor.rightDerived (SheafOfModules.evaluation.{u} O (Opposite.op V)) p).mapIso
         ((DerivedCategory.homologyFunctorFactors _ q).app F))

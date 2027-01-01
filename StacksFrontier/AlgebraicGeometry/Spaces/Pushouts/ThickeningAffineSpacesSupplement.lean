@@ -62,7 +62,7 @@ first projections `T ⟶ V` and `Rel ⟶ P`, both étale, is cartesian. Stacks 0
 that square up to the sheaves the charts present. -/
 private theorem isPullback_chart_inr_of_thickeningAffineAtlas
     {X X' Y E : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
-    (A : ThickeningAffineAtlas B S hS i f) {b : Y ⟶ E} {qm : yoneda.obj A.P ⟶ E.1}
+    (A : ThickeningAffineAtlas B S hS i f) {b : Y ⟶ E} {qm : yoneda.obj A.P ⟶ E.obj}
     (hqm : IsPullback (yoneda.map A.s) (yoneda.map A.t) qm qm)
     (hqmS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
@@ -113,7 +113,7 @@ isomorphism; so it is an isomorphism by
 private theorem isPullback_chart_inl_of_thickeningAffineAtlas
     {X X' Y E : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (A : ThickeningAffineAtlas B S hS i f) (hi : IsThickeningHom B S hS i)
-    {aY : X' ⟶ E} {bY : Y ⟶ E} {qm : yoneda.obj A.P ⟶ E.1}
+    {aY : X' ⟶ E} {bY : Y ⟶ E} {qm : yoneda.obj A.P ⟶ E.obj}
     (hqmE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) qm)
@@ -205,7 +205,7 @@ neither of the two theorems above separately. -/
 theorem exists_pushout_chart_of_thickeningAffineAtlas
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (A : ThickeningAffineAtlas B S hS i f) (hi : IsThickeningHom B S hS i) :
-    ∃ (E : AlgebraicSpaces B S hS) (aY : X' ⟶ E) (bY : Y ⟶ E) (qm : yoneda.obj A.P ⟶ E.1),
+    ∃ (E : AlgebraicSpaces B S hS) (aY : X' ⟶ E) (bY : Y ⟶ E) (qm : yoneda.obj A.P ⟶ E.obj),
       IsPushout i f aY bY ∧
       IsPullback (yoneda.map A.s) (yoneda.map A.t) qm qm ∧
       (MorphismProperty.presheaf (MorphismProperty.inverseImage
@@ -266,8 +266,8 @@ theorem exists_etaleChartCube_of_isThickening_of_isAffineHom
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom) :
     ∃ (U U' V P : BigFppfOver B S hS) (Y' : AlgebraicSpaces B S hS)
       (aY : X' ⟶ Y') (bY : Y ⟶ Y') (k : U ⟶ U') (g : U ⟶ V) (aP : U' ⟶ P) (bP : V ⟶ P)
-      (p : yoneda.obj U ⟶ X.1) (p' : yoneda.obj U' ⟶ X'.1) (q : yoneda.obj V ⟶ Y.1)
-      (r : yoneda.obj P ⟶ Y'.1),
+      (p : yoneda.obj U ⟶ X.obj) (p' : yoneda.obj U' ⟶ X'.obj) (q : yoneda.obj V ⟶ Y.obj)
+      (r : yoneda.obj P ⟶ Y'.obj),
       IsPushout i f aY bY ∧
       IsPushout ((BigFppfOver.toScheme B S hS).map k) ((BigFppfOver.toScheme B S hS).map g)
         ((BigFppfOver.toScheme B S hS).map aP) ((BigFppfOver.toScheme B S hS).map bP) ∧

@@ -162,9 +162,8 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
   [SetLike τ B] [AddSubgroupClass τ B]
   (𝒜 : ℕ → σ) (ℬ : ℕ → τ) [GradedRing 𝒜] [GradedRing ℬ]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- The inverse-image functor on opens of a morphism of schemes is final. -/
 local instance final_opensMap_of_scheme {X Y : Scheme.{u}} (f : X ⟶ Y) :
@@ -253,7 +252,7 @@ theorem twistUnitMap_app_one (U : (Opens ↑(AlgebraicGeometry.Proj 𝒮))ᵒᵖ
   refine Eq.trans (twistUnitMap_app_val 𝒮 U
     (1 : (AlgebraicGeometry.Proj 𝒮).ringCatSheaf.obj.obj U) x) ?_
   refine Eq.trans ?_ (degreeSection_apply 𝒮 0
-    ⟨1, SetLike.one_mem_graded 𝒮⟩ ⟨x.1, trivial⟩).symm
+    ⟨1, SetLike.one_mem_graded 𝒮⟩ ⟨x.val, trivial⟩).symm
   refine Eq.trans HomogeneousLocalization.val_one ?_
   exact OreLocalization.one_def
 
@@ -325,8 +324,8 @@ theorem twistMap_comp_pullbackTwistUnit (ψ : 𝒜 →+*ᵍ ℬ) :
         (structureSheafHom (mapHom 𝒜 ℬ ψ).toLRSHom.toShHom) ≫ k)
       (restrictTwistUnit_comp_restrictFunctorIsoPullback 𝒜 ℬ ψ)))
 
-/-- **Tag 01MY, the graded-algebra unit, on the canonical bundle.** The Stacks statement's spelling of
-`twistMap_comp_pullbackTwistUnit`: the morphism and the twist maps are the fields of
+/-- **Tag 01MY, the graded-algebra unit, on the canonical bundle.** The Stacks statement's
+spelling of `twistMap_comp_pullbackTwistUnit`: the morphism and the twist maps are the fields of
 `Stacks.AlgebraicGeometry.ProjTwistCompare.projMapData`. -/
 @[stacks 01MY "graded-algebra unit"]
 theorem projMapData_preserves_unit (ψ : 𝒜 →+*ᵍ ℬ) :
@@ -340,9 +339,8 @@ section Faithfulness
 
 universe w w'
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-- **Faithfulness.** The graded-algebra unit assertion of Tag 01MY in the reference
 statement's own text and binder order, with its vocabulary folded to this library's: the domain

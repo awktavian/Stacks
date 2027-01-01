@@ -133,7 +133,7 @@ private lemma isTorsionFree_freeAbelianSheaf {C : Type u} [Category.{v} C]
     (U : Cᵒᵖ) :
     Module.IsTorsionFree ℤ (((Presheaf.freeAbelianSheaf J).obj K.obj).obj.obj U) :=
   ModuleSheafCohomology.isTorsionFree_sheafify J (K.obj ⋙ AddCommGrpCat.free) (fun V ↦ by
-    change Module.IsTorsionFree ℤ (FreeAbelianGroup (K.obj.obj V))
+    change Module.IsTorsionFree ℤ (FreeAddCommGroup (K.obj.obj V))
     exact Module.Flat.isTorsionFree) U
 
 /-! ### Lifting an isomorphism of underlying sheaves of sets to abelian sheaves -/
@@ -206,7 +206,7 @@ def abelianSheafNatIsoOfUnderlying {B : Type u} [Category.{v} B] [Preadditive B]
 
 section Acyclicity
 
-variable {X : RingedTopos.{u, u, u}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]

@@ -155,15 +155,15 @@ theorem effectiveCartierIntersection_eq_firstChernClassCap_of_keyFormula
     (hchernE : ∀ (i : D.Index) (hW : IsIntegral (D.component i).subscheme)
       (hDim : schemeDeltaDimension C ((D.component i).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
       (firstChernComponentCycleRule C p k (Stacks.Divisors.divisorSheaf E)
-        (D.component i) hW hDim).1 = D.restrictedDivisorL i)
+        (D.component i) hW hDim).val = D.restrictedDivisorL i)
     (hchernN : ∀ (i : D.Index) (hW : IsIntegral (D.component i).subscheme)
       (hDim : schemeDeltaDimension C ((D.component i).subschemeι ≫ p) = ((k + 1 : ℤ) : EInt)),
-      (chernN (D.component i) hW hDim).1 = D.restrictedDivisorN i)
+      (chernN (D.component i) hW hDim).val = D.restrictedDivisorN i)
     (fundamentalCycle divN : CycleGroup C p (k + 1))
-    (hfundamentalCycle : ∀ x : X, fundamentalCycle.1 x = ∑ᶠ i, D.orderL i *
-      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).1 x)
-    (hdivN : ∀ x : X, divN.1 x = ∑ᶠ i, D.orderN i *
-      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).1 x) :
+    (hfundamentalCycle : ∀ x : X, fundamentalCycle.val x = ∑ᶠ i, D.orderL i *
+      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).val x)
+    (hdivN : ∀ x : X, divN.val x = ∑ᶠ i, D.orderN i *
+      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).val x) :
     effectiveCartierIntersectionOfInvertible C p k (Stacks.Divisors.divisorSheaf E)
         (Stacks.Divisors.divisorSheafGlobalSection E)
         (isEffectiveCartierDivisor_zeroScheme_divisorSheaf E) divN =
@@ -212,15 +212,15 @@ def KeyFormulaRationalEquivalenceOnDivisor
       (Stacks.Divisors.divisorSheafGlobalSection E)).subschemeι ≫ p) k,
     (∀ z : (Stacks.Divisors.zeroScheme X (Stacks.Divisors.divisorSheaf E)
       (Stacks.Divisors.divisorSheafGlobalSection E)).subscheme,
-      u.1 z = ∑ᶠ i : D.Index, D.orderN i *
+      u.val z = ∑ᶠ i : D.Index, D.orderN i *
         (gysinComponentCycle C p k (Stacks.Divisors.divisorSheaf E)
           (Stacks.Divisors.divisorSheafGlobalSection E)
           (firstChernComponentClass C p k (Stacks.Divisors.divisorSheaf E)) (D.component i)
           (D.isIntegral_component i)
-          (D.schemeDeltaDimension_component_add_one C p hn i)).1 z) →
+          (D.schemeDeltaDimension_component_add_one C p hn i)).val z) →
     (∀ z : (Stacks.Divisors.zeroScheme X (Stacks.Divisors.divisorSheaf E)
       (Stacks.Divisors.divisorSheafGlobalSection E)).subscheme,
-      v.1 z = ∑ᶠ j : J, m j *
+      v.val z = ∑ᶠ j : J, m j *
         (firstChernComponentCycle C ((Stacks.Divisors.zeroScheme X
             (Stacks.Divisors.divisorSheaf E)
             (Stacks.Divisors.divisorSheafGlobalSection E)).subschemeι ≫ p) k
@@ -230,7 +230,7 @@ def KeyFormulaRationalEquivalenceOnDivisor
             ((Scheme.Modules.pullback (Stacks.Divisors.zeroScheme X
               (Stacks.Divisors.divisorSheaf E)
               (Stacks.Divisors.divisorSheafGlobalSection E)).subschemeι).obj N))
-          (V j) (hV j) (hVdim j)).1 z) →
+          (V j) (hV j) (hVdim j)).val z) →
     IsRationallyEquivalentToZero C ((Stacks.Divisors.zeroScheme X
       (Stacks.Divisors.divisorSheaf E)
       (Stacks.Divisors.divisorSheafGlobalSection E)).subschemeι ≫ p) k (u - v)
@@ -282,19 +282,19 @@ theorem gysinHomomorphismOfInvertible_eq_firstChernClassCapOfInvertible_of_keyFo
     (m : J → ℤ)
     (hKeyOnDivisor : KeyFormulaRationalEquivalenceOnDivisor C p hn E N D V hV hVdim m)
     (divN : CycleGroup C p (k + 1))
-    (hdivN : ∀ x : X, divN.1 x = ∑ᶠ i, D.orderN i *
-      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).1 x)
+    (hdivN : ∀ x : X, divN.val x = ∑ᶠ i, D.orderN i *
+      (cycleAssociatedToClosedSubscheme C p (D.component i).subschemeι (k + 1)).val x)
     (fundamentalCycle : CycleGroup C ((Stacks.Divisors.zeroScheme X
       (Stacks.Divisors.divisorSheaf E)
       (Stacks.Divisors.divisorSheafGlobalSection E)).subschemeι ≫ p) (k + 1))
     (hfundamentalCycle : ∀ z : (Stacks.Divisors.zeroScheme X
       (Stacks.Divisors.divisorSheaf E)
       (Stacks.Divisors.divisorSheafGlobalSection E)).subscheme,
-      fundamentalCycle.1 z = ∑ᶠ j, m j *
+      fundamentalCycle.val z = ∑ᶠ j, m j *
         (cycleAssociatedToClosedSubscheme C ((Stacks.Divisors.zeroScheme X
             (Stacks.Divisors.divisorSheaf E)
             (Stacks.Divisors.divisorSheafGlobalSection E)).subschemeι ≫ p)
-          (V j).subschemeι (k + 1)).1 z) :
+          (V j).subschemeι (k + 1)).val z) :
     gysinHomomorphismOfInvertible C p k (Stacks.Divisors.divisorSheaf E)
         (Stacks.Divisors.divisorSheafGlobalSection E) divN =
       firstChernClassCapOfInvertible C ((Stacks.Divisors.zeroScheme X

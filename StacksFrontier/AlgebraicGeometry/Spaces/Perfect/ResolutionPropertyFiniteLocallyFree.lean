@@ -100,11 +100,11 @@ with the dual of `f_*𝒪_X`, which is finite locally free of positive rank beca
 surjective and finite locally free. -/
 def DirectImageDualDescent (f : X ⟶ Y) : Prop :=
   IsSurjective B S hS f.hom → IsFiniteLocallyFree B S hS f →
-    ∀ G : Modules.{u, u} B S hS Y.1 Y.2, SheafOfModules.IsQuasicoherentOnSite G →
+    ∀ G : Modules.{u, u} B S hS Y.obj Y.property, SheafOfModules.IsQuasicoherentOnSite G →
       SheafOfModules.IsFiniteTypeOnSite G →
-        ∀ M : Modules.{u, u} B S hS Y.1 Y.2, SheafOfModules.IsFiniteLocallyFreeOnSite M →
+        ∀ M : Modules.{u, u} B S hS Y.obj Y.property, SheafOfModules.IsFiniteLocallyFreeOnSite M →
           ∀ φ : M ⟶ (modulePushforward B S hS f).obj ((modulePullback B S hS f).obj G), Epi φ →
-            ∃ (E : Modules.{u, u} B S hS Y.1 Y.2)
+            ∃ (E : Modules.{u, u} B S hS Y.obj Y.property)
               (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E) (ψ : E ⟶ G), Epi ψ
 
 /-- The resolution property of `Y` implies `AlgebraicGeometry.Space.DirectImageDualDescent`
@@ -117,12 +117,12 @@ than the conclusion of Stacks 0GUV,
 `AlgebraicGeometry.Space.hasResolutionProperty_of_isSurjective_isFiniteLocallyFree_unconditional`.
 -/
 theorem directImageDualDescent_of_hasResolutionProperty (f : X ⟶ Y)
-    (hY : HasResolutionProperty.{u, u} B S hS Y.1 Y.2) :
+    (hY : HasResolutionProperty.{u, u} B S hS Y.obj Y.property) :
     DirectImageDualDescent B S hS f := by
   intro _ _ G hG hGft _ _ _ _
   have := hGft
-  exact (hasResolutionProperty_iff B S hS Y.1 Y.2).mp hY
-    (⟨G, hG⟩ : QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2)
+  exact (hasResolutionProperty_iff B S hS Y.obj Y.property).mp hY
+    (⟨G, hG⟩ : QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property)
 
 end AlgebraicGeometry.Space
 

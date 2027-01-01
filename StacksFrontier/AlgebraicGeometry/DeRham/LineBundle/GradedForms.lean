@@ -209,14 +209,14 @@ theorem Situation.isQuasicoherent_laurentFormsPushforward (p : ℕ) :
 `X` the inverse image of `U` in `L^⋆` is the spectrum of the ring `⨁_{n ∈ ℤ} L^{⊗ n}(U)` of
 sections of the Laurent algebra sheaf. This is the chart of the relative spectrum of Tag 01LP. -/
 def Situation.laurentChartIso (U : D.X.affineOpens) :
-    Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.laurentAlgebraSheaf U.1) ≅
-      (D.laurentSpectrumToBase ⁻¹ᵁ U.1).toScheme :=
+    Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.laurentAlgebraSheaf U.val) ≅
+      (D.laurentSpectrumToBase ⁻¹ᵁ U.val).toScheme :=
   (Stacks.RelativeSpec.gluedSpectrum D.laurentRelativeSpecSituation).chartIsoPreimage U
 
 /-- The global sections of the two sides of the affine local model of `L^⋆`. -/
 def Situation.laurentTopIso (U : D.X.affineOpens) :
-    Γ(Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.laurentAlgebraSheaf U.1), ⊤) ≅
-      Γ((D.laurentSpectrumToBase ⁻¹ᵁ U.1).toScheme, ⊤) where
+    Γ(Spec (Stacks.RelativeSpec.AlgebraSheaf.sections D.laurentAlgebraSheaf U.val), ⊤) ≅
+      Γ((D.laurentSpectrumToBase ⁻¹ᵁ U.val).toScheme, ⊤) where
   hom := (D.laurentChartIso U).inv.appTop
   inv := (D.laurentChartIso U).hom.appTop
   hom_inv_id := by
@@ -228,41 +228,41 @@ def Situation.laurentTopIso (U : D.X.affineOpens) :
 `⨁_{n ∈ ℤ} L^{⊗ n}(U)`.** This is the local computation identifying
 `(L^⋆ → X)_* 𝒪_{L^⋆}` with the Laurent algebra of the line bundle. -/
 def Situation.laurentSectionsIso (U : D.X.affineOpens) :
-    Stacks.RelativeSpec.AlgebraSheaf.sections D.laurentAlgebraSheaf U.1 ≅
-      Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.1) :=
+    Stacks.RelativeSpec.AlgebraSheaf.sections D.laurentAlgebraSheaf U.val ≅
+      Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.val) :=
   (Scheme.ΓSpecIso _).symm ≪≫ D.laurentTopIso U ≪≫
-    (D.laurentSpectrumToBase ⁻¹ᵁ U.1).topIso
+    (D.laurentSpectrumToBase ⁻¹ᵁ U.val).topIso
 
 /-- **A homogeneous function on `L^⋆`**: the function attached, over an affine open `U` of `X`,
 to a local section of the `n`th tensor power of the line bundle. -/
 def Situation.laurentFunction (n : ℤ) (U : D.X.affineOpens)
-    (x : (D.laurentAlgebra.piece n).val.obj (op U.1)) :
-    D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)) :=
-  (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl n U.1 x)
+    (x : (D.laurentAlgebra.piece n).val.obj (op U.val)) :
+    D.laurentSpectrum.sheaf.obj.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)) :=
+  (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl n U.val x)
 
 /-- A homogeneous function on `L^⋆` is the image of the homogeneous section of the Laurent
 algebra under the comparison of the affine local model. -/
 theorem Situation.laurentFunction_eq (n : ℤ) (U : D.X.affineOpens)
-    (x : (D.laurentAlgebra.piece n).val.obj (op U.1)) :
+    (x : (D.laurentAlgebra.piece n).val.obj (op U.val)) :
     D.laurentFunction n U x =
-      (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl n U.1 x) :=
+      (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl n U.val x) :=
   rfl
 
 /-- **The homogeneous functions on `L^⋆` multiply by adding degrees**: the product of the
 functions of two homogeneous local sections is the function of their graded product. -/
 theorem Situation.laurentFunction_mul (n m : ℤ) (U : D.X.affineOpens)
-    (x : (D.laurentAlgebra.piece n).val.obj (op U.1))
-    (y : (D.laurentAlgebra.piece m).val.obj (op U.1)) :
+    (x : (D.laurentAlgebra.piece n).val.obj (op U.val))
+    (y : (D.laurentAlgebra.piece m).val.obj (op U.val)) :
     D.laurentFunction n U x * D.laurentFunction m U y =
-      D.laurentFunction (n + m) U ((D.laurentAlgebra.mul n m).app (op U.1) x y) :=
-  (map_mul (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl n U.1 x)
-      (D.laurentAlgebraSheafIncl m U.1 y)).symm.trans
-    (congrArg (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl_mul n m U.1 x y))
+      D.laurentFunction (n + m) U ((D.laurentAlgebra.mul n m).app (op U.val) x y) :=
+  (map_mul (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl n U.val x)
+      (D.laurentAlgebraSheafIncl m U.val y)).symm.trans
+    (congrArg (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl_mul n m U.val x y))
 
 /-- **The unit of the Laurent algebra is the constant function `1` on `L^⋆`.** -/
 theorem Situation.laurentFunction_one (U : D.X.affineOpens) :
-    D.laurentFunction 0 U (D.laurentAlgebra.one.eval (op U.1)) = 1 :=
-  (congrArg (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl_one U.1)).trans
+    D.laurentFunction 0 U (D.laurentAlgebra.one.eval (op U.val)) = 1 :=
+  (congrArg (D.laurentSectionsIso U).hom.hom (D.laurentAlgebraSheafIncl_one U.val)).trans
     (map_one (D.laurentSectionsIso U).hom.hom)
 
 /-- **Every function on the inverse image of an affine open of `X` in `L^⋆` comes from the
@@ -281,16 +281,16 @@ theorem Situation.laurentSectionsIso_surjective (U : D.X.affineOpens) :
 degrees summing to `n`. The recursion wedges one `d aᵢ` on at a time, on the right. -/
 def Situation.IsHomogeneousLaurentForm (D : Situation.{u}) (U : D.X.affineOpens) :
     (p : ℕ) → ℤ →
-      (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)) → Prop
-  | 0, n, ω => ∃ x : (D.laurentAlgebra.piece n).val.obj (op U.1),
+      (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)) → Prop
+  | 0, n, ω => ∃ x : (D.laurentAlgebra.piece n).val.obj (op U.val),
       ω = D.laurentFunction n U x •
-        D.laurentFormsAlgebra.one.eval (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))
+        D.laurentFormsAlgebra.one.eval (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))
   | (p + 1), n, ω => ∃ (i j : ℤ) (_ : i + j = n)
-      (η : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)))
-      (x : (D.laurentAlgebra.piece j).val.obj (op U.1)),
+      (η : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)))
+      (x : (D.laurentAlgebra.piece j).val.obj (op U.val)),
       Situation.IsHomogeneousLaurentForm D U p i η ∧
         ω = (D.laurentFormsAlgebra.mul (p : ℤ) 1).app
-              (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)) η
+              (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)) η
             (D.laurentDifferential _ (D.laurentFunction j U x))
 
 /-- **The degree-`n` part `Ω^p_{L^⋆/S, n}` of the pushed-forward relative differential forms of
@@ -302,18 +302,18 @@ def Situation.gradedLaurentForms (p : ℕ) (n : ℤ) :
     (D.laurentFormsPushforward (p : ℤ)).Submodule :=
   sInf {N : (D.laurentFormsPushforward (p : ℤ)).Submodule |
     ∀ (U : D.X.affineOpens)
-      (ω : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))),
-      Situation.IsHomogeneousLaurentForm D U p n ω → ω ∈ N.obj (op U.1)}
+      (ω : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))),
+      Situation.IsHomogeneousLaurentForm D U p n ω → ω ∈ N.obj (op U.val)}
 
 /-- **Every homogeneous form of degree `n` is a section of `Ω^p_{L^⋆/S, n}`** over its affine
 open. -/
 theorem Situation.mem_gradedLaurentForms {p : ℕ} {n : ℤ} (U : D.X.affineOpens)
-    {ω : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))}
+    {ω : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))}
     (hω : Situation.IsHomogeneousLaurentForm D U p n ω) :
-    ω ∈ (D.gradedLaurentForms p n).obj (op U.1) := by
+    ω ∈ (D.gradedLaurentForms p n).obj (op U.val) := by
   rw [Situation.gradedLaurentForms]
   refine (Stacks.SheafOfModules.mem_sInf_obj
-    (M := D.laurentFormsPushforward (p : ℤ)) _ (op U.1) ω).mpr ?_
+    (M := D.laurentFormsPushforward (p : ℤ)) _ (op U.val) ω).mpr ?_
   exact fun _ hN => hN U ω hω
 
 /-- **`Ω^p_{L^⋆/S, n}` is the smallest sub-`𝒪_X`-module sheaf of the pushforward containing the
@@ -323,9 +323,9 @@ theorem Situation.gradedLaurentForms_le_iff {p : ℕ} {n : ℤ}
     (N : (D.laurentFormsPushforward (p : ℤ)).Submodule) :
     D.gradedLaurentForms p n ≤ N ↔
       ∀ (U : D.X.affineOpens)
-        (ω : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1))),
-        Situation.IsHomogeneousLaurentForm D U p n ω → ω ∈ N.obj (op U.1) :=
-  ⟨fun h U _ hω => h (op U.1) (D.mem_gradedLaurentForms U hω), fun h => sInf_le h⟩
+        (ω : (D.laurentForms (p : ℤ)).val.obj (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val))),
+        Situation.IsHomogeneousLaurentForm D U p n ω → ω ∈ N.obj (op U.val) :=
+  ⟨fun h U _ hω => h (op U.val) (D.mem_gradedLaurentForms U hω), fun h => sInf_le h⟩
 
 /-! ### A trivializing affine cover adapted to the base -/
 
@@ -335,8 +335,8 @@ the graded forms is carried out over: trivializing the line bundle makes the inv
 `L^⋆` the spectrum of a Laurent polynomial algebra, and mapping into an affine open of `S` makes
 the relative differentials of that spectrum the Kähler differentials of a ring map. -/
 theorem Situation.exists_trivializing_affineOpen_over_affine (x : D.X) :
-    ∃ (U : D.X.affineOpens) (V : D.S.affineOpens), x ∈ U.1 ∧ U.1 ≤ D.f ⁻¹ᵁ V.1 ∧
-      Nonempty (D.L.over U.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.1)) := by
+    ∃ (U : D.X.affineOpens) (V : D.S.affineOpens), x ∈ U.val ∧ U.val ≤ D.f ⁻¹ᵁ V.val ∧
+      Nonempty (D.L.over U.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.val)) := by
   obtain ⟨I, W, hW, e⟩ :=
     Stacks.SheafOfModules.Invertible.IsLocallyTrivial.exists_trivializing_cover (M := D.L)
   obtain ⟨i, hxi⟩ := ((Opens.coversTop_iff (↥D.X) W).mp hW).exists_mem x
@@ -353,14 +353,14 @@ theorem Situation.exists_trivializing_affineOpen_over_affine (x : D.X) :
 of the graded differential forms of `L^⋆` needs. -/
 theorem Situation.exists_affine_trivializing_cover_over_affine :
     ∃ (I : Type u) (U : I → D.X.affineOpens) (V : I → D.S.affineOpens),
-      (⨆ i, (U i).1) = ⊤ ∧ (∀ i, (U i).1 ≤ D.f ⁻¹ᵁ (V i).1) ∧
-        ∀ i, Nonempty (D.L.over (U i).1 ≅
-          SheafOfModules.unit (D.X.ringCatSheaf.over (U i).1)) := by
+      (⨆ i, (U i).val) = ⊤ ∧ (∀ i, (U i).val ≤ D.f ⁻¹ᵁ (V i).val) ∧
+        ∀ i, Nonempty (D.L.over (U i).val ≅
+          SheafOfModules.unit (D.X.ringCatSheaf.over (U i).val)) := by
   refine ⟨{p : D.X.affineOpens × D.S.affineOpens //
-      p.1.1 ≤ D.f ⁻¹ᵁ p.2.1 ∧
-        Nonempty (D.L.over p.1.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over p.1.1))},
-    fun p => p.1.1, fun p => p.1.2, eq_top_iff.mpr fun x _ => ?_,
-    fun p => p.2.1, fun p => p.2.2⟩
+      p.1.val ≤ D.f ⁻¹ᵁ p.2.val ∧
+        Nonempty (D.L.over p.1.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over p.1.val))},
+    fun p => p.val.1, fun p => p.val.2, eq_top_iff.mpr fun x _ => ?_,
+    fun p => p.property.1, fun p => p.property.2⟩
   obtain ⟨U, V, hxU, hUV, hL⟩ := D.exists_trivializing_affineOpen_over_affine x
   exact Opens.mem_iSup.mpr ⟨⟨(U, V), hUV, hL⟩, hxU⟩
 

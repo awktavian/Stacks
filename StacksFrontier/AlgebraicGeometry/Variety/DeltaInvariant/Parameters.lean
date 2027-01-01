@@ -163,7 +163,7 @@ public lemma notMem_minimalPrimes_iff_localizationAway_equiv_pi_localizationAtPr
     (∀ p ∈ minimalPrimes A, f ∉ p) ↔
       Nonempty (Localization.Away f ≃ₐ[A]
         (∀ p : minimalPrimes A,
-          @Localization.AtPrime A _ p.1 p.2.1.1)) := by
+          @Localization.AtPrime A _ p.val p.property.1.1)) := by
   classical
   constructor
   · intro hav
@@ -294,7 +294,7 @@ public lemma notMem_minimalPrimes_iff_localizationAway_equiv_pi_residueField_of_
     (hdim : ringKrullDim A = 1) {f : A} (hf : f ∈ maximalIdeal A) :
     (∀ p ∈ minimalPrimes A, f ∉ p) ↔
       Nonempty (Localization.Away f ≃ₐ[A]
-        (∀ p : minimalPrimes A, @Ideal.ResidueField A _ p.1 p.2.1.1)) := by
+        (∀ p : minimalPrimes A, @Ideal.ResidueField A _ p.val p.property.1.1)) := by
   classical
   let L := fun p : minimalPrimes A => @Localization.AtPrime A _ p.val p.property.isPrime
   let K := fun p : minimalPrimes A => @Ideal.ResidueField A _ p.val p.property.isPrime

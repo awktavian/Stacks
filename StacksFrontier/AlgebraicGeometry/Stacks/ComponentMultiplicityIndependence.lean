@@ -123,14 +123,14 @@ private theorem closure_image_component_eq_of_flat {X Y : Scheme.{u}} (f : X ⟶
     refine mem_genericPoints_of_forall_specializes_eq fun y hy => ?_
     obtain ⟨x, hx, rfl⟩ := Flat.generalizingMap f hy
     exact congrArg f.base
-      (forall_specializes_eq_of_mem_genericPoints (genericPoints.ofComponent Z).2 x hx)
+      (forall_specializes_eq_of_mem_genericPoints (genericPoints.ofComponent Z).property x hx)
   have hgen := (genericPoints.isGenericPoint_ofComponent Z).image f.continuous
   have hcomp : closure (f.base '' (Z : Set X)) ∈ irreducibleComponents Y := by
     rwa [← hgen]
   have hsub : closure (f.base '' (Z : Set X)) ⊆ (T : Set Y) :=
     closure_minimal (Set.image_subset_iff.2 fun x _ => hfT x)
-      (isClosed_of_mem_irreducibleComponents _ T.2)
-  exact hsub.antisymm (hcomp.2 T.2.1 hsub)
+      (isClosed_of_mem_irreducibleComponents _ T.property)
+  exact hsub.antisymm (hcomp.2 T.property.1 hsub)
 
 /-! ### Shrinking a chart to an irreducible component -/
 
@@ -143,10 +143,10 @@ irreducible components, so that intersection contains a nonempty open set. -/
 private theorem exists_opens_nonempty_subset_component {X : Scheme.{u}}
     [IsLocallyNoetherian X] (T : irreducibleComponents X) :
     ∃ V : X.Opens, (V : Set X).Nonempty ∧ (V : Set X) ⊆ (T : Set X) := by
-  obtain ⟨x, hx⟩ := T.2.1.nonempty
+  obtain ⟨x, hx⟩ := T.property.1.nonempty
   obtain ⟨W, hW, hxW, hWN⟩ := isLocallyNoetherianSpace_of_isLocallyNoetherian X x
   have hcomp : (Subtype.val : W → X) ⁻¹' (T : Set X) ∈ irreducibleComponents W :=
-    preimage_mem_irreducibleComponents T.2 hW.isOpenEmbedding_subtypeVal
+    preimage_mem_irreducibleComponents T.property hW.isOpenEmbedding_subtypeVal
       ⟨x, hx, ⟨⟨x, hxW⟩, rfl⟩⟩
   obtain ⟨O, hO, hOne, hOT⟩ :=
     NoetherianSpace.exists_isOpen_nonempty_subset_irreducibleComponent _ hcomp
@@ -180,7 +180,7 @@ private theorem exists_smooth_chart_in_component (U : BigFppfOver B S hS)
   · exact hOne.to_subtype
   · intro x
     rw [hj]
-    exact hOT x.2
+    exact hOT x.property
 
 /-! ### The 1-morphism induced by a smooth morphism of the site -/
 

@@ -70,13 +70,14 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 and `y ∈ |A|` has an étale neighbourhood `a : V ⟶ A` with `a^*φ^*F ≅ 𝒪_V`, then `a ≫ φ` is an
 étale neighbourhood of `φ(y)` with `(a ≫ φ)^*F ≅ 𝒪_V`. -/
 theorem pointsMap_mem_etaleRankOneFreeLocus {A X : AlgebraicSpaces B S hS} (φ : A ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (F : Modules.{u, u} B S hS X.1 X.2) {y : points B S hS A.1}
+    (hφ : IsEtale B S hS φ.hom) (F : Modules.{u, u} B S hS X.obj
+        X.property) {y : points B S hS A.obj}
     (hy : y ∈ etaleRankOneFreeLocus B S hS ((modulePullback B S hS φ).obj F)) :
-    pointsMap B S hS A.1 φ.hom y ∈ etaleRankOneFreeLocus B S hS F := by
+    pointsMap B S hS A.obj φ.hom y ∈ etaleRankOneFreeLocus B S hS F := by
   obtain ⟨V, a, hae, ⟨v, rfl⟩, ⟨e⟩⟩ := hy
   refine ⟨V, a ≫ φ, isEtale_comp B S hS hae hφ, ⟨v, ?_⟩,
     ⟨((modulePullbackCompIso B S hS a φ).app F).symm ≪≫ e⟩⟩
-  exact congrFun (pointsMap_comp B S hS V.1 a.hom φ.hom) v
+  exact congrFun (pointsMap_comp B S hS V.obj a.hom φ.hom) v
 
 /-- **Invertibility descends along a surjective étale morphism.**  If `φ : A ⟶ X` is étale and
 surjective on points and `φ^*F` is invertible, then `F` is invertible: every point of `|X|` is
@@ -85,8 +86,8 @@ module `φ^*F`, and the locus is carried along `φ`; a module free of rank one i
 neighbourhood of every point is invertible (Stacks 0B8Q). -/
 theorem isInvertibleModule_of_isInvertibleModule_modulePullback {A X : AlgebraicSpaces B S hS}
     (φ : A ⟶ X) (hφ : IsEtale B S hS φ.hom)
-    (hsurj : Function.Surjective (pointsMap B S hS A.1 φ.hom))
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (hsurj : Function.Surjective (pointsMap B S hS A.obj φ.hom))
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (h : IsInvertibleModule A ((modulePullback B S hS φ).obj F)) :
     IsInvertibleModule X F := by
   refine (isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one F).2
@@ -136,17 +137,17 @@ hence trivial; the reading of the inverse image of `F` to the represented algebr
 chart is that restriction (`AlgebraicGeometry.Space.schemeReadingChartIso`), so the inverse image
 is trivial by `AlgebraicGeometry.Space.nonempty_iso_unit_of_idChartRestriction_iso_unit`. -/
 theorem chartSchemeToPoints_mem_etaleRankOneFreeLocus_of_over_iso_unit
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens)
-    (e : (restrictToChart B S hS X.2 F A).over W ≅
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens)
+    (e : (restrictToChart B S hS X.property F A).over W ≅
       SheafOfModules.unit ((chartScheme A).ringCatSheaf.over W))
     (w : chartScheme A) (hw : w ∈ W) :
-    chartSchemeToPoints B S hS X.1 A w ∈ etaleRankOneFreeLocus B S hS F := by
+    chartSchemeToPoints B S hS X.obj A w ∈ etaleRankOneFreeLocus B S hS F := by
   let C := (chartOpens B S hS A).obj W
   obtain ⟨e₁⟩ := nonempty_over_restrictToChart_chartOpens B S hS X F hF A W
-  have e₂ : restrictToChartScheme B S hS X.1 X.2 F C ≅
+  have e₂ : restrictToChartScheme B S hS X.obj X.property F C ≅
       SheafOfModules.unit (chartScheme C).ringCatSheaf :=
-    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.2 F C).symm ≪≫ e₁.symm ≪≫
+    eqToIso (restrictToChart_eq_restrictToChartScheme B S hS X.property F C).symm ≪≫ e₁.symm ≪≫
       (Scheme.Modules.overEquiv W).functor.mapIso e ≪≫
       Opens.sheafOfModulesEquivOverUnit W (chartScheme A).ringCatSheaf
   obtain ⟨e₃⟩ := nonempty_iso_unit_of_idChartRestriction_iso_unit B S hS
@@ -156,8 +157,8 @@ theorem chartSchemeToPoints_mem_etaleRankOneFreeLocus_of_over_iso_unit
   refine ⟨chartSpace B S hS X C, chartToSpace B S hS X C, isEtale_chartToSpace B S hS X _, ?_,
     ⟨e₃⟩⟩
   let w' : chartScheme C := (⟨w, hw⟩ : W)
-  have h : chartSchemeToPoints B S hS X.1 A w = chartSchemeToPoints B S hS X.1 C w' :=
-    chartSchemeToPoints_map B S hS X.1 (chartOpensHom B S hS X A W) w'
+  have h : chartSchemeToPoints B S hS X.obj A w = chartSchemeToPoints B S hS X.obj C w' :=
+    chartSchemeToPoints_map B S hS X.obj (chartOpensHom B S hS X A W) w'
   rw [h, chartSchemeToPoints_eq_pointsMap]
   exact ⟨_, rfl⟩
 
@@ -168,11 +169,11 @@ neighbourhood of every point (Stacks 0B8M), and
 applies there.  The restriction is given up to an isomorphism `e : F|_A ≅ L` with `L`
 invertible. -/
 theorem chartSchemeToPoints_mem_etaleRankOneFreeLocus_of_iso
-    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.1) (L : (chartScheme A).Modules)
+    (X : AlgebraicSpaces B S hS) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : F.IsQuasicoherentOnSite) (A : SmallEtale B S hS X.obj) (L : (chartScheme A).Modules)
     [hL : Stacks.Ample.IsInvertibleModule (chartScheme A) L]
-    (e : restrictToChart B S hS X.2 F A ≅ L) (w : chartScheme A) :
-    chartSchemeToPoints B S hS X.1 A w ∈ etaleRankOneFreeLocus B S hS F := by
+    (e : restrictToChart B S hS X.property F A ≅ L) (w : chartScheme A) :
+    chartSchemeToPoints B S hS X.obj A w ∈ etaleRankOneFreeLocus B S hS F := by
   obtain ⟨W, hw, ⟨eW⟩⟩ := Stacks.InvertibleRankOneScheme.exists_mem_isoUnit_over _ L w
   exact chartSchemeToPoints_mem_etaleRankOneFreeLocus_of_over_iso_unit B S hS X F hF A W
     ((SheafOfModules.overFunctor (chartScheme A).ringCatSheaf W).mapIso e ≪≫ eW) w hw

@@ -67,8 +67,8 @@ chart.** Let `W ⊂ W'` be a first-order thickening of algebraic spaces over `S`
 inclusion of `W` along `v` is then an étale chart `u : U ⟶ W` whose underlying scheme is affine,
 and the projection `t : U ⟶ V` is a square-zero closed immersion of objects of the site. -/
 theorem exists_squareZeroChart_of_isFirstOrderThickening {W' : AlgebraicSpaces B S hS}
-    {W : Subfunctor W'.1} (hW : IsFirstOrderThickening B S hS W' W) (V : BigFppfOver B S hS)
-    (v : yoneda.obj V ⟶ W'.1) (hv : IsEtale B S hS v)
+    {W : Subfunctor W'.obj} (hW : IsFirstOrderThickening B S hS W' W) (V : BigFppfOver B S hS)
+    (v : yoneda.obj V ⟶ W'.obj) (hv : IsEtale B S hS v)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V)) :
     ∃ (U : BigFppfOver B S hS) (t : U ⟶ V) (u : yoneda.obj U ⟶ W.toFunctor),
       IsPullback (yoneda.map t) u v W.ι ∧
@@ -90,8 +90,8 @@ family of the big fppf site over `S`, and
 `AlgebraicGeometry.Space.exists_squareZeroChart_of_isFirstOrderThickening` applies to each of its
 members. -/
 theorem exists_squareZeroChart_cover_of_isFirstOrderThickening {W' : AlgebraicSpaces B S hS}
-    {W : Subfunctor W'.1} (hW : IsFirstOrderThickening B S hS W' W) (V : BigFppfOver B S hS)
-    (v : yoneda.obj V ⟶ W'.1) (hv : IsEtale B S hS v) :
+    {W : Subfunctor W'.obj} (hW : IsFirstOrderThickening B S hS W' W) (V : BigFppfOver B S hS)
+    (v : yoneda.obj V ⟶ W'.obj) (hv : IsEtale B S hS v) :
     ∃ (I : Type u) (V' : I → BigFppfOver B S hS) (π : ∀ i, V' i ⟶ V)
         (U : I → BigFppfOver B S hS) (t : ∀ i, U i ⟶ V' i)
         (u : ∀ i, yoneda.obj (U i) ⟶ W.toFunctor),
@@ -114,9 +114,9 @@ square-zero closed immersion.** The chart of `W'` is the one Stacks 082H uses,
 `AlgebraicGeometry.Space.exists_affine_etale_chart_at_point`, and the chart of `W` on it is
 `AlgebraicGeometry.Space.exists_squareZeroChart_of_isFirstOrderThickening`. -/
 theorem exists_squareZeroChart_at_point_of_isFirstOrderThickening {W' : AlgebraicSpaces B S hS}
-    {W : Subfunctor W'.1} (hW : IsFirstOrderThickening B S hS W' W)
-    (x : points B S hS W'.1) :
-    ∃ (V U : BigFppfOver B S hS) (v : yoneda.obj V ⟶ W'.1) (t : U ⟶ V)
+    {W : Subfunctor W'.obj} (hW : IsFirstOrderThickening B S hS W' W)
+    (x : points B S hS W'.obj) :
+    ∃ (V U : BigFppfOver B S hS) (v : yoneda.obj V ⟶ W'.obj) (t : U ⟶ V)
         (u : yoneda.obj U ⟶ W.toFunctor),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
         IsAffine ((BigFppfOver.toScheme B S hS).obj U) ∧
@@ -124,7 +124,7 @@ theorem exists_squareZeroChart_at_point_of_isFirstOrderThickening {W' : Algebrai
         IsPullback (yoneda.map t) u v W.ι ∧ IsSquareZeroClosedImmersion B S hS t ∧
         ∃ w : points B S hS (yoneda.obj V), pointsMap B S hS (yoneda.obj V) v w = x := by
   obtain ⟨V, v, hVaff, hvP, w, hw⟩ :=
-    exists_affine_etale_chart_at_point B S hS W'.1 W'.2 x
+    exists_affine_etale_chart_at_point B S hS W'.obj W'.property x
   have hv : IsEtale B S hS v := (isEtale_iff_presheaf_of_yoneda B S hS v).2 hvP
   obtain ⟨U, t, u, hpb, hUaff, hu, hsq⟩ :=
     exists_squareZeroChart_of_isFirstOrderThickening B S hS hW V v hv hVaff

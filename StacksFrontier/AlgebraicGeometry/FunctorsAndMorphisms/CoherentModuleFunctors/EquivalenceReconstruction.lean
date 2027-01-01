@@ -170,7 +170,7 @@ theorem exists_iso_pullbackTensor_quasicoherent (X' Y' : Scheme.{u}) (hX : IsNoe
     (G : (SheafOfModules.isQuasicoherent X'.ringCatSheaf).FullSubcategory ⥤
       (SheafOfModules.isQuasicoherent Y'.ringCatSheaf).FullSubcategory) (hG : G.IsEquivalence) :
     ∃ (g : Y' ≅ X') (L : Y'.Modules),
-      Stacks.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.2 L ∧
+      Stacks.SheafOfModules.IsInvertible Y'.presheaf Y'.ringCatSheaf.property L ∧
       Nonempty ((SheafOfModules.isQuasicoherent X'.ringCatSheaf).ι ⋙ pullbackTensor g.hom L ≅
         G ⋙ (SheafOfModules.isQuasicoherent Y'.ringCatSheaf).ι) := by
   have := hX
@@ -193,7 +193,7 @@ the quasi-coherent modules. Nothing is hypothesised. -/
 theorem exists_iso_pullbackTensor {X Y : Scheme.{u}} [IsNoetherian X] [IsNoetherian Y]
     (F : CoherentModules X.ringCatSheaf ⥤ CoherentModules Y.ringCatSheaf) [F.IsEquivalence] :
     ∃ (f : Y ≅ X) (L : Y.Modules),
-      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L ∧
+      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L ∧
       Nonempty (coherentToModules X ⋙ pullbackTensor f.hom L ≅ F ⋙ coherentToModules Y) := by
   let E := filteredColimitExtension X Y F
   obtain ⟨f, L, hL, ⟨θ⟩⟩ :=

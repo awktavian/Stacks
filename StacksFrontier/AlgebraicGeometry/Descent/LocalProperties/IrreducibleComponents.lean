@@ -81,25 +81,25 @@ private instance finiteIrreducibleComponents_isLocal_zariski :
     IsCompactOpenCovered.of_isOpenMap (fun x => (U x).ι.continuous)
       (fun x => (U x).ι.isOpenEmbedding.isOpenMap)
       (fun y _ => ⟨(hU.exists_mem y).choose, ⟨y, (hU.exists_mem y).choose_spec⟩, rfl⟩)
-      V.2 hV
+      V.is_open' hV
   obtain ⟨n, a, W, hWbasis, hWcover⟩ := hcovered.exists_mem_of_isBasis
     (fun x => (U x).toScheme.isBasis_affineOpens) fun _ _ hB => hB.isCompact
-  have hmem (j : Fin n) (y : ↥(W j)) : f (a j) y.1 ∈ (V : Set X) := by
+  have hmem (j : Fin n) (y : ↥(W j)) : f (a j) y.val ∈ (V : Set X) := by
     rw [← hWcover]
-    exact Set.mem_iUnion.mpr ⟨j, y.1, y.2, rfl⟩
-  let g (j : Fin n) : ↥(W j) → ↥V := fun y => ⟨f (a j) y.1, hmem j y⟩
+    exact Set.mem_iUnion.mpr ⟨j, y.val, y.property, rfl⟩
+  let g (j : Fin n) : ↥(W j) → ↥V := fun y => ⟨f (a j) y.val, hmem j y⟩
   have hgc (j : Fin n) : Continuous (g j) :=
-    (((U (a j)).ι.continuous).comp continuous_subtype_val).subtype_mk (hmem j)
+    (((U (a j)).ι.continuous).comp continuous_subtypeVal).subtype_mk (hmem j)
   have hgi (j : Fin n) : Function.Injective (g j) := fun x y hxy =>
     Subtype.ext ((U (a j)).ι.isOpenEmbedding.injective
       (congrArg (fun z : ↥V => (z : X)) hxy))
-  have hsoberV : QuasiSober ↥V := V.2.isOpenEmbedding_subtypeVal.quasiSober
+  have hsoberV : QuasiSober ↥V := V.is_open'.isOpenEmbedding_subtypeVal.quasiSober
   have hsoberW (j : Fin n) : QuasiSober ↥(W j) :=
-    (W j).2.isOpenEmbedding_subtypeVal.quasiSober
+    (W j).is_open'.isOpenEmbedding_subtypeVal.quasiSober
   have hgen (j : Fin n) : Finite (genericPoints ↥(W j)) :=
     genericPoints.finite (h (a j) (W j) (hWbasis j).isCompact)
-  have hchoice (η : genericPoints ↥V) : ∃ (j : Fin n) (y : ↥(W j)), g j y = η.1 := by
-    have hη : (η.1 : X) ∈ (V : Set X) := η.1.2
+  have hchoice (η : genericPoints ↥V) : ∃ (j : Fin n) (y : ↥(W j)), g j y = η.val := by
+    have hη : (η.val : X) ∈ (V : Set X) := η.val.property
     simp only [← hWcover, Set.mem_iUnion] at hη
     obtain ⟨j, y, hy, hyeq⟩ := hη
     exact ⟨j, ⟨y, hy⟩, Subtype.ext hyeq⟩
@@ -107,13 +107,13 @@ private instance finiteIrreducibleComponents_isLocal_zariski :
   have hVgen : Finite (genericPoints ↥V) := by
     refine Finite.of_injective
       (fun η => (⟨j η, ⟨y η, mem_genericPoints_of_mem_genericPoints_image (g (j η))
-        (hgc (j η)) (hgi (j η)) (hy η ▸ η.2)⟩⟩ :
+        (hgc (j η)) (hgi (j η)) (hy η ▸ η.property)⟩⟩ :
           Σ k : Fin n, genericPoints ↥(W k))) fun η θ heq => ?_
     refine Subtype.ext ?_
-    calc η.1 = g (j η) (y η) := (hy η).symm
+    calc η.val = g (j η) (y η) := (hy η).symm
       _ = g (j θ) (y θ) :=
-          congrArg (fun z : Σ k, genericPoints ↥(W k) => g z.1 z.2.1) heq
-      _ = θ.1 := hy θ
+          congrArg (fun z : Σ k, genericPoints ↥(W k) => g z.1 z.2.val) heq
+      _ = θ.val := hy θ
   exact Finite.of_equiv _ (genericPoints.equiv (α := ↥V))
 
 /-- A generic point of the source of a morphism gives a generic point of the fibre through
@@ -137,25 +137,25 @@ private theorem finite_genericPoints_of_flat_of_locallyOfFinitePresentation
     (genericPoints T).Finite := by
   classical
   have : Finite (genericPoints S) := genericPoints.finite hS
-  have hfg (η : genericPoints S) : Finite (genericPoints (f.fiber η.1)) := by
-    have : LocallyOfFiniteType (f.fiberToSpecResidueField η.1) := by
+  have hfg (η : genericPoints S) : Finite (genericPoints (f.fiber η.val)) := by
+    have : LocallyOfFiniteType (f.fiberToSpecResidueField η.val) := by
       dsimp [Scheme.Hom.fiberToSpecResidueField, Scheme.Hom.fiber]
       infer_instance
-    have : IsLocallyNoetherian (f.fiber η.1) :=
-      LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField η.1)
-    have : IsNoetherian (f.fiber η.1) := AlgebraicGeometry.IsNoetherian.mk
+    have : IsLocallyNoetherian (f.fiber η.val) :=
+      LocallyOfFiniteType.isLocallyNoetherian (f.fiberToSpecResidueField η.val)
+    have : IsNoetherian (f.fiber η.val) := AlgebraicGeometry.IsNoetherian.mk
     exact genericPoints.finite finite_irreducibleComponents_of_isNoetherian
   refine Finite.of_injective
     (fun x : genericPoints T =>
       let η : genericPoints S :=
-        ⟨f x.1, genericPoints_image_of_generalizingMap f (Flat.generalizingMap f) x.2⟩
-      (⟨η, ⟨(f.fiberHomeo η.1).symm ⟨x.1, by simp [η]⟩,
-        mem_genericPoints_fiber f x.1 x.2 η.1 rfl⟩⟩ :
-          Σ η : genericPoints S, genericPoints (f.fiber η.1))) fun x y h => ?_
+        ⟨f x.val, genericPoints_image_of_generalizingMap f (Flat.generalizingMap f) x.property⟩
+      (⟨η, ⟨(f.fiberHomeo η.val).symm ⟨x.val, by simp [η]⟩,
+        mem_genericPoints_fiber f x.val x.property η.val rfl⟩⟩ :
+          Σ η : genericPoints S, genericPoints (f.fiber η.val))) fun x y h => ?_
   refine Subtype.ext ?_
   simpa [Scheme.Hom.fiberι_fiberHomeo_symm] using
-    congrArg (fun z : Σ η : genericPoints S, genericPoints (f.fiber η.1) =>
-      f.fiberι z.1.1 z.2.1) h
+    congrArg (fun z : Σ η : genericPoints S, genericPoints (f.fiber η.val) =>
+      f.fiberι z.1.val z.2.val) h
 
 /-- Having finitely many irreducible components on every quasi-compact open is local in the
 fppf topology. -/
@@ -183,12 +183,12 @@ instance finiteIrreducibleComponents_isLocal_fppf :
   · intro T S _ _ f _ hfp _ hTprop
     have : QuasiCompact f := hfp.quasiCompact
     intro U hU
-    let g : (f ⁻¹ᵁ U : Set T) → (U : Set S) := fun x => ⟨f x.1, x.2⟩
+    let g : (f ⁻¹ᵁ U : Set T) → (U : Set S) := fun x => ⟨f x.val, x.property⟩
     have hgc : Continuous g :=
-      (f.continuous.comp continuous_subtype_val).subtype_mk fun x => x.2
+      (f.continuous.comp continuous_subtypeVal).subtype_mk fun x => x.property
     have hgsurj : Function.Surjective g := fun y => by
-      obtain ⟨x, hx⟩ := f.surjective y.1
-      exact ⟨⟨x, show f x ∈ U from hx ▸ y.2⟩, Subtype.ext hx⟩
+      obtain ⟨x, hx⟩ := f.surjective y.val
+      exact ⟨⟨x, show f x ∈ U from hx ▸ y.property⟩, Subtype.ext hx⟩
     exact (ncard_irreducibleComponents_le_of_surjective g hgc hgsurj
       (hTprop (f ⁻¹ᵁ U) (f.isCompact_preimage hU))).1
 

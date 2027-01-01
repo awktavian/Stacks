@@ -72,7 +72,8 @@ theorem exists_fg_restriction_eq_zero (k k' : Type u) [Field k] [Field k'] [Alge
       ((restriction_eq_zero_of_comp_isIso (pullbackSymmetry _ _).hom (scalarExtensionFst k k' π)
         _ (pullbackSymmetry_hom_comp_fst _ _).symm G q c).2 hc)
   obtain ⟨i, h, hi⟩ := exists_le_restriction_eq_zero_of_qcqs D L.cone L.isLimit i₀ _ q ξ hξ
-  exact ⟨i.1, i.2, (restriction_eq_zero_of_comp_isIso (pullbackSymmetry _ _).hom (p (op i)) _
+  exact ⟨i.val, i.property,
+      (restriction_eq_zero_of_comp_isIso (pullbackSymmetry _ _).hom (p (op i)) _
     (pullbackSymmetry_hom_comp_snd _ _).symm G q c).2
       ((restriction_restriction_eq_zero_iff _ _ _ (hpD (homOfLE h).op).symm G q c).1 hi)⟩
 

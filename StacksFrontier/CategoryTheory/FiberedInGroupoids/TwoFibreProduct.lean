@@ -117,7 +117,7 @@ lemma fiber_isGroupoid (h𝒳 : p𝒳.IsFiberedInGroupoids) (h𝒴 : p𝒴.IsFib
     IsGroupoid ((structureFunctor p𝒳 p𝒴 p𝒮 F G).Fiber U) where
   all_isIso {X Y} m := by
     have hM : IsIso (Functor.Fiber.fiberInclusion.map m) :=
-      isIso_of_isHomLift_id h𝒳 h𝒴 _ m.2
+      isIso_of_isHomLift_id h𝒳 h𝒴 _ m.property
     have hinv : (structureFunctor p𝒳 p𝒴 p𝒮 F G).IsHomLift (𝟙 U)
         (@inv _ _ _ _ (Functor.Fiber.fiberInclusion.map m) hM) :=
       IsHomLift.lift_id_inv_isIso _ U _

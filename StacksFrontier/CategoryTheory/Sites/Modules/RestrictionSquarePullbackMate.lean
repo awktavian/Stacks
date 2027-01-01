@@ -84,11 +84,13 @@ variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y)
   (hw : ∀ V : CY'ᵒᵖ, f.fsharp.hom.app (jY.op.obj V) ≫ X.O.obj.map (w.app V.unop).op =
     f'.fsharp.hom.app V)
 
-omit [jX.IsContinuous JX' X.J] in
 /-- The functor of a morphism of ringed sites between restricted ringed sites is continuous for
 the given topologies. -/
-instance Hom.isContinuous_restrict_restrictionSquarePullbackMate : f'.u.IsContinuous JY' JX' :=
+theorem Hom.isContinuous_restrict_restrictionSquarePullbackMate : f'.u.IsContinuous JY' JX' :=
   f'.isContinuous
+
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.Hom.isContinuous_restrict_restrictionSquarePullbackMate
 
 /-- The underlying sheaf of sets of `(f_*M)|_{Y'}`. -/
 noncomputable abbrev Hom.restrictPushforwardSheafRestrictionSquarePullbackMate

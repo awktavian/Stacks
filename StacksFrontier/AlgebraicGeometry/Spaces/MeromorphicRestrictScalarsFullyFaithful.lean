@@ -58,6 +58,8 @@ sections being fractions and not regular functions.
 * [Stacks Project, Tag 0EPQ](https://stacks.math.columbia.edu/tag/0EPQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public section
 
 open CategoryTheory Opposite
@@ -78,17 +80,17 @@ theorem map_smul_of_isLocalization {R₀ A K : Type*} [CommRing R₀] [CommRing 
     (a : A) (x : M) : f (κ a • x) = κ a • f x := by
   obtain ⟨⟨r, s⟩, h⟩ := IsLocalization.surj Sub a
   obtain ⟨e, he⟩ := (IsLocalization.map_units A s).map κ
-  have hs : θ s.1 * κ a = θ r := by
-    rw [← hθ s.1, ← hθ r, ← map_mul, mul_comm, h]
-  have hi : Function.Injective fun y : N => θ s.1 • y := by
-    have ht : (e : K) = θ s.1 := he.trans (hθ s.1)
+  have hs : θ s.val * κ a = θ r := by
+    rw [← hθ s.val, ← hθ r, ← map_mul, mul_comm, h]
+  have hi : Function.Injective fun y : N => θ s.val • y := by
+    have ht : (e : K) = θ s.val := he.trans (hθ s.val)
     rw [← ht]
     exact MulAction.injective e
   refine hi ?_
-  calc θ s.1 • f (κ a • x) = f (θ s.1 • (κ a • x)) := (hf s.1 _).symm
+  calc θ s.val • f (κ a • x) = f (θ s.val • (κ a • x)) := (hf s.val _).symm
     _ = f (θ r • x) := by rw [smul_smul, hs]
     _ = θ r • f x := hf r x
-    _ = θ s.1 • (κ a • f x) := by rw [smul_smul, hs]
+    _ = θ s.val • (κ a • f x) := by rw [smul_smul, hs]
 
 variable {X : RingedSite.{u, v, w}} (S : MultiplicativeSubpresheaf X)
   [HasWeakSheafify X.J CommRingCat.{w}]
@@ -208,16 +210,17 @@ second conclusion; both are `𝒪_X`-modules, while the construction of a regula
 section of Stacks 0EPQ consumes an isomorphism of `𝒦_X`-modules.  Restriction of scalars along
 `𝒪_X ⟶ 𝒦_X` is fully faithful, so the two readings carry the same isomorphisms. -/
 theorem nonempty_iso_meromorphicSectionSheaf_of_nonempty_iso_meromorphicModule
-    (X : AlgebraicSpaces B S hS) (M : Modules.{uu, uu} B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (M : Modules.{uu, uu} B S hS X.obj X.property)
     (h : Nonempty (meromorphicModule B S hS X ≅
-      meromorphicSectionSheafAsModule B S hS X.1 X.2 M)) :
+      meromorphicSectionSheafAsModule B S hS X.obj X.property M)) :
     Nonempty (SheafOfModules.uliftObj.{_, _, _, _, uu + 1}
         (SheafOfModules.unit
-          (Stacks.SheafOfModules.Tensor.ringSheaf (meromorphicRingedSite B S hS X.1 X.2).O)) ≅
-      meromorphicSectionSheaf.{uu, uu} B S hS X.1 X.2 M) := by
-  refine nonempty_iso_of_nonempty_iso_meromorphicRestrictScalars B S hS X.1 X.2 _ _ ?_
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (meromorphicRingedSite B S hS X.obj X.property).O)) ≅
+      meromorphicSectionSheaf.{uu, uu} B S hS X.obj X.property M) := by
+  refine nonempty_iso_of_nonempty_iso_meromorphicRestrictScalars B S hS X.obj X.property _ _ ?_
   refine h.map fun e => ?_
-  exact (eqToIso (meromorphicRestrictScalars_obj_uliftUnit B S hS X.1 X.2)).trans e
+  exact (eqToIso (meromorphicRestrictScalars_obj_uliftUnit B S hS X.obj X.property)).trans e
 
 end AlgebraicGeometry.Space
 

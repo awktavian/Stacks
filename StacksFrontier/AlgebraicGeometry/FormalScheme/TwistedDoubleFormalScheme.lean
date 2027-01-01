@@ -155,7 +155,7 @@ theorem pt_le_W (n : ℕ) : pt n ≤ W := le_iSup pt n
 /-- The point `η n` of `D`: the image of `pt n` in either copy of `Y`. -/
 noncomputable def η (n : ℕ) : Opens D :=
   ⟨(h false).toHom.base '' (pt n : Set Y),
-    (PresheafedSpace.IsOpenImmersion.base_open (f := (h false).toHom)).isOpenMap _ (pt n).2⟩
+    (PresheafedSpace.IsOpenImmersion.base_open (f := (h false).toHom)).isOpenMap _ (pt n).is_open'⟩
 
 /-- A point of the `b`-th copy of `Y` lies in `η n` exactly when it lies in `pt n`. -/
 theorem h_base_mem_η_iff (b : Bool) (n : ℕ) (x : Y) : (h b).toHom.base x ∈ η n ↔ x ∈ pt n := by
@@ -195,7 +195,7 @@ theorem range_k (n : ℕ) : Set.range (k n).toHom.base = (pt n : Set Y) := by
   ext x
   constructor
   · rintro ⟨y, rfl⟩
-    exact y.2
+    exact y.property
   · exact fun hx => ⟨⟨⟨x, pt_le_W n hx⟩, hx⟩, rfl⟩
 
 /-- **The twist over `pt n`.** On `pt n` the two inclusions of `Y` into `D` differ by `σ n`. -/

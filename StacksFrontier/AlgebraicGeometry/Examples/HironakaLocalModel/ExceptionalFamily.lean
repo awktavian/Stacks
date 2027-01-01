@@ -339,8 +339,8 @@ theorem isPullback_strictLinePoint_blowUpToBase (d : Fin 3 → k) (hd0 : d 0 = d
 
 /-- The restriction of an invertible module along any morphism is invertible. -/
 theorem isInvertible_pullback_obj {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)
-    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L] :
-    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L] :
+    AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((Scheme.Modules.pullback f).obj L) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _ _).mp
     (@Stacks.Modules.isInvertible_pullback _ _ f L
@@ -353,7 +353,7 @@ theorem eulerSum_fibre_strictTower_eq_exceptionalFibre_of_centreIdeal
     (H : (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).Modules)
     (hH : AlgebraicGeometry.SheafOfModules.IsInvertible
       (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).presheaf
-      (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).ringCatSheaf.2 H)
+      (blowUp (strictCentre (centreIdeal k) (curveIdeal k))).ringCatSheaf.property H)
     (d : Fin 3 → k) (hd0 : d 0 = d 1 ^ 2) (hd2 : d 2 = 0) (hd1 : d 1 ≠ 0)
     {F : Scheme.{u}} (q : F ⟶ blowUp (strictCentre (centreIdeal k) (curveIdeal k)))
     (g : F ⟶ Spec (.of k))
@@ -409,7 +409,7 @@ theorem eulerSum_fibre_strictTower_eq_exceptionalFibre
     (H : (blowUp (strictCentre (modelIdealSheafI k) (modelIdealSheafJ k))).Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible
       (blowUp (strictCentre (modelIdealSheafI k) (modelIdealSheafJ k))).presheaf
-      (blowUp (strictCentre (modelIdealSheafI k) (modelIdealSheafJ k))).ringCatSheaf.2 H]
+      (blowUp (strictCentre (modelIdealSheafI k) (modelIdealSheafJ k))).ringCatSheaf.property H]
     (d : Fin 3 → k) (hd0 : d 0 = d 1 ^ 2) (hd2 : d 2 = 0) (hd1 : d 1 ≠ 0)
     {F : Scheme.{u}} (q : F ⟶ blowUp (strictCentre (modelIdealSheafI k) (modelIdealSheafJ k)))
     (g : F ⟶ Spec (.of k))

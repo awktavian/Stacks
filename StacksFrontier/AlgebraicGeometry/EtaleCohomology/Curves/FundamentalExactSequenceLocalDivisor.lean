@@ -80,25 +80,26 @@ misses the fibre over `x`, and the sections of `(i_x)_* 𝐙` over it are zero. 
 private theorem imageSieve_of_notMem_fibre {W : X.Etale}
     [AlgebraicGeometry.IsIntegral W.left] (x : closedPoints X)
     (β : (closedPointSkyscraper.{u, v} X x).obj.obj (op W)) {w : W.left}
-    (hw : W.hom.base w ≠ x.1) :
+    (hw : W.hom.base w ≠ x.val) :
     ∃ O : W.left.Opens, w ∈ O ∧
       Presheaf.imageSieve (closedPointDivisorMap.{u, v} fX).hom
         ((closedPointDivisorSheaf.ι.{u, v} X x).hom.app (op W) β) (etaleOpenSubHom W O) := by
-  have hcl : IsClosed ({x.1} : Set X) := x.2
-  have hCcl : IsClosed (W.hom.base ⁻¹' ({x.1} : Set X)) :=
+  have hcl : IsClosed ({x.val} : Set X) := x.property
+  have hCcl : IsClosed (W.hom.base ⁻¹' ({x.val} : Set X)) :=
     hcl.preimage W.hom.base.hom.continuous
   obtain ⟨O, hOaff, hwO, hOsub⟩ := exists_isAffineOpen_mem_and_subset (X := W.left) (x := w)
-    (U := ⟨(W.hom.base ⁻¹' ({x.1} : Set X))ᶜ, hCcl.isOpen_compl⟩) (by simpa using hw)
+    (U := ⟨(W.hom.base ⁻¹' ({x.val} : Set X))ᶜ, hCcl.isOpen_compl⟩) (by simpa using hw)
   refine ⟨O, hwO, ?_⟩
   obtain ⟨_, _, _, _⟩ := instances_etaleOpenSub fX hwO hOaff
-  have : IsEmpty ↥((smallEtaleBaseChange (X.fromSpecResidueField x.1)).obj
+  have : IsEmpty ↥((smallEtaleBaseChange (X.fromSpecResidueField x.val)).obj
       (etaleOpenSub W O)).left := by
     refine ⟨fun q => ?_⟩
-    exact (hOsub (mem_of_fibre_etaleOpenSub (W := W) O x.1 q))
-      (Set.mem_preimage.2 (Set.mem_singleton_iff.2 (hom_base_fibre_etaleOpenSub (W := W) O x.1 q)))
+    exact (hOsub (mem_of_fibre_etaleOpenSub (W := W) O x.val q))
+      (Set.mem_preimage.2
+          (Set.mem_singleton_iff.2 (hom_base_fibre_etaleOpenSub (W := W) O x.val q)))
   have : Subsingleton ↥((closedPointSkyscraper.{u, v} X x).obj.obj
       (op (etaleOpenSub W O))) :=
-    subsingleton_integerSkyscraper_obj.{u, v} x.1 (etaleOpenSub W O)
+    subsingleton_integerSkyscraper_obj.{u, v} x.val (etaleOpenSub W O)
   refine imageSieve_closedPointDivisorMap_of_divisorSections_eq fX (etaleOpenSubHom W O) x β 1 ?_
   rw [Subsingleton.elim ((closedPointSkyscraper.{u, v} X x).obj.map
     (etaleOpenSubHom W O).op β) 0, map_zero]
@@ -113,25 +114,25 @@ rational function has exactly the prescribed divisor. -/
 private theorem imageSieve_of_mem_fibre {W : X.Etale}
     [AlgebraicGeometry.IsIntegral W.left] (x : closedPoints X)
     (β : (closedPointSkyscraper.{u, v} X x).obj.obj (op W)) {w : W.left}
-    (hw : W.hom.base w = x.1) :
+    (hw : W.hom.base w = x.val) :
     ∃ O : W.left.Opens, w ∈ O ∧
       Presheaf.imageSieve (closedPointDivisorMap.{u, v} fX).hom
         ((closedPointDivisorSheaf.ι.{u, v} X x).hom.app (op W) β) (etaleOpenSubHom W O) := by
   have hlnX : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian fX
   have hlqf : LocallyQuasiFinite W.hom := (AlgebraicGeometry.locallyQuasiFinite_of_etale W.hom).2
   have : IsLocallyNoetherian W.left := isLocallyNoetherian_of_etale_over_isCurve fX W
-  have hxg : x.1 ≠ genericPoint X := ne_genericPoint_of_mem_closedPoints fX x.2
+  have hxg : x.val ≠ genericPoint X := ne_genericPoint_of_mem_closedPoints fX x.property
   obtain ⟨p, hp, -⟩ := Scheme.Pullback.exists_preimage_pullback (f := W.hom)
-    (g := X.fromSpecResidueField x.1) w
-    (Classical.arbitrary ↥(Spec (X.residueField x.1)))
+    (g := X.fromSpecResidueField x.val) w
+    (Classical.arbitrary ↥(Spec (X.residueField x.val)))
     (hw.trans (Scheme.fromSpecResidueField_apply _ _).symm)
-  set βLC := (integerSkyscraperSectionsIsoLocallyConstantMaps.{u, v} X x.1 W).hom β with hβLC
+  set βLC := (integerSkyscraperSectionsIsoLocallyConstantMaps.{u, v} X x.val W).hom β with hβLC
   obtain ⟨Vx, g, hxVx, hordx, hord0⟩ := exists_opens_ord_eq_single fX hxg (βLC p).down
-  have hdisc : _root_.IsDiscrete (W.hom.base ⁻¹' ({x.1} : Set X)) :=
-    W.hom.isDiscrete_preimage_singleton x.1
+  have hdisc : _root_.IsDiscrete (W.hom.base ⁻¹' ({x.val} : Set X)) :=
+    W.hom.isDiscrete_preimage_singleton x.val
   obtain ⟨O₀, hO₀, hO₀eq⟩ := _root_.isDiscrete_iff_forall_mem_exists_isOpen.1 hdisc w
     (Set.mem_preimage.2 (Set.mem_singleton_iff.2 hw))
-  have hwmem : w ∈ O₀ ∩ (W.hom.base ⁻¹' ({x.1} : Set X)) := by
+  have hwmem : w ∈ O₀ ∩ (W.hom.base ⁻¹' ({x.val} : Set X)) := by
     rw [hO₀eq]; exact Set.mem_singleton w
   have hwV : w ∈ W.hom.base ⁻¹' (Vx : Set X) :=
     Set.mem_preimage.2 (by rw [hw]; exact hxVx)
@@ -162,35 +163,35 @@ private theorem imageSieve_of_mem_fibre {W : X.Etale}
   refine imageSieve_closedPointDivisorMap_of_divisorSections_eq fX (etaleOpenSubHom W O) x β a ?_
   refine DFinsupp.ext fun z => ?_
   refine (genericFibreDivisorSections_apply.{u, v} (etaleOpenSub W O) (Additive.ofMul a) z).trans ?_
-  have hleft : integerSkyscraperDivisor.{u, v} (etaleOpenSub W O) z.1 (Additive.ofMul a) =
-      (integerSkyscraperSectionsIsoLocallyConstantMaps.{u, v} X z.1
+  have hleft : integerSkyscraperDivisor.{u, v} (etaleOpenSub W O) z.val (Additive.ofMul a) =
+      (integerSkyscraperSectionsIsoLocallyConstantMaps.{u, v} X z.val
         (etaleOpenSub W O)).inv
-        (residueFibreOrd.{u, v} (etaleOpenSub W O) z.1 (Additive.ofMul a)) := rfl
+        (residueFibreOrd.{u, v} (etaleOpenSub W O) z.val (Additive.ofMul a)) := rfl
   by_cases hz : z = x
   · subst hz
-    have hq : ∀ q : ↥(pullback (etaleOpenSub W O).hom (X.fromSpecResidueField z.1)),
-        ((smallEtaleBaseChange (X.fromSpecResidueField z.1)).map
+    have hq : ∀ q : ↥(pullback (etaleOpenSub W O).hom (X.fromSpecResidueField z.val)),
+        ((smallEtaleBaseChange (X.fromSpecResidueField z.val)).map
           (etaleOpenSubHom W O)).left.base q = p := by
       intro q
-      refine injective_base_pullback_fst_fromSpecResidueField z.1 W ?_
+      refine injective_base_pullback_fst_fromSpecResidueField z.val W ?_
       refine Eq.trans (congrArg
-        (fun φ : pullback (etaleOpenSub W O).hom (X.fromSpecResidueField z.1) ⟶ W.left =>
-          φ.base q) (smallEtaleBaseChange_map_left_comp_fst (X.fromSpecResidueField z.1)
+        (fun φ : pullback (etaleOpenSub W O).hom (X.fromSpecResidueField z.val) ⟶ W.left =>
+          φ.base q) (smallEtaleBaseChange_map_left_comp_fst (X.fromSpecResidueField z.val)
             (etaleOpenSubHom W O))) ?_
       have h2 : O.ι.base ((pullback.fst (etaleOpenSub W O).hom
-          (X.fromSpecResidueField z.1)).base q) ∈ O₀ ∩ (W.hom.base ⁻¹' ({z.1} : Set X)) :=
-        ⟨(hOsub (mem_of_fibre_etaleOpenSub (W := W) O z.1 q)).1,
+          (X.fromSpecResidueField z.val)).base q) ∈ O₀ ∩ (W.hom.base ⁻¹' ({z.val} : Set X)) :=
+        ⟨(hOsub (mem_of_fibre_etaleOpenSub (W := W) O z.val q)).1,
           Set.mem_preimage.2 (Set.mem_singleton_iff.2
-            (hom_base_fibre_etaleOpenSub (W := W) O z.1 q))⟩
+            (hom_base_fibre_etaleOpenSub (W := W) O z.val q))⟩
       rw [hO₀eq] at h2
       exact (Set.mem_singleton_iff.1 h2).trans hp.symm
     refine Eq.trans ?_ (DirectSum.of_eq_same (β := fun y : closedPoints X =>
       ((closedPointSkyscraper.{u, v} X y).obj.obj (op (etaleOpenSub W O)) : Type _)) z
       ((closedPointSkyscraper.{u, v} X z).obj.map (etaleOpenSubHom W O).op β)).symm
     refine hleft.trans ?_
-    refine Eq.trans ?_ (integerSkyscraper_map_eq (etaleOpenSubHom W O) z.1 β).symm
+    refine Eq.trans ?_ (integerSkyscraper_map_eq (etaleOpenSubHom W O) z.val β).symm
     refine congrArg _ (LocallyConstant.ext fun q => ?_)
-    refine Eq.trans (((hval z.1 q).trans (congrArg ULift.up hordx)).trans
+    refine Eq.trans (((hval z.val q).trans (congrArg ULift.up hordx)).trans
       (ULift.up_down (βLC p))) ?_
     refine Eq.trans ?_ (LocallyConstant.coe_comap_apply _ βLC q).symm
     exact congrArg βLC (hq q).symm
@@ -199,8 +200,8 @@ private theorem imageSieve_of_mem_fibre {W : X.Etale}
       ((closedPointSkyscraper.{u, v} X x).obj.map (etaleOpenSubHom W O).op β) hz).symm
     refine hleft.trans ?_
     refine Eq.trans (congrArg _ (LocallyConstant.ext fun q => ?_)) (map_zero _)
-    exact (hval z.1 q).trans (congrArg ULift.up
-      (hord0 z.1 (hmemVx z.1 q) (fun h => hz (Subtype.ext h))))
+    exact (hval z.val q).trans (congrArg ULift.up
+      (hord0 z.val (hmemVx z.val q) (fun h => hz (Subtype.ext h))))
 
 
 /-! ### Local surjectivity on each summand, and surjectivity -/
@@ -213,7 +214,7 @@ theorem exists_open_imageSieve_closedPointDivisorMap {W : X.Etale}
     ∃ O : W.left.Opens, w ∈ O ∧
       Presheaf.imageSieve (closedPointDivisorMap.{u, v} fX).hom
         ((closedPointDivisorSheaf.ι.{u, v} X x).hom.app (op W) β) (etaleOpenSubHom W O) := by
-  by_cases hw : W.hom.base w = x.1
+  by_cases hw : W.hom.base w = x.val
   · exact imageSieve_of_mem_fibre fX x β hw
   · exact imageSieve_of_notMem_fibre fX x β hw
 

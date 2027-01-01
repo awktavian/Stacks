@@ -177,7 +177,7 @@ lemma support_sum_monomial_subset {R : Type u} [CommRing R] (s : Finset (E →�
   rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_sum] at hj
   refine hj (Finset.sum_eq_zero fun i _ => ?_)
   rw [MvPolynomial.coeff_monomial, ite_eq_right]
-  exact fun h => hjs (h ▸ i.2)
+  exact fun h => hjs (h ▸ i.property)
 
 /-- The coefficient of a sum of monomials indexed by a finite set of exponents, at one of those
 exponents. -/
@@ -222,17 +222,17 @@ structure maps acting on the coefficients and so not enlarging the support. -/
 def mvPolynomialSupported (s : Finset (E →₀ ℕ)) : SSet.{u} where
   obj m := mvPolynomialSupportedType E R s m
   map {m m'} f := ↾fun p =>
-    (⟨MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.1,
-      (MvPolynomial.support_map_subset _ _).trans p.2⟩ : mvPolynomialSupportedType E R s m')
+    (⟨MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.val,
+      (MvPolynomial.support_map_subset _ _).trans p.property⟩ : mvPolynomialSupportedType E R s m')
   map_id m := ConcreteCategory.ext_apply fun p => Subtype.ext (by
-    change MvPolynomial.map (CommAlgCat.Hom.hom (R.map (𝟙 m))).toRingHom p.1 = p.1
+    change MvPolynomial.map (CommAlgCat.Hom.hom (R.map (𝟙 m))).toRingHom p.val = p.val
     rw [R.map_id]
-    change MvPolynomial.map (RingHom.id _) p.1 = p.1
+    change MvPolynomial.map (RingHom.id _) p.val = p.val
     rw [MvPolynomial.map_id])
   map_comp f g := ConcreteCategory.ext_apply fun p => Subtype.ext (by
-    change MvPolynomial.map (CommAlgCat.Hom.hom (R.map (f ≫ g))).toRingHom p.1 =
+    change MvPolynomial.map (CommAlgCat.Hom.hom (R.map (f ≫ g))).toRingHom p.val =
       MvPolynomial.map (CommAlgCat.Hom.hom (R.map g)).toRingHom
-        (MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.1)
+        (MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.val)
     rw [MvPolynomial.map_map, R.map_comp]
     rfl)
 
@@ -241,7 +241,7 @@ exponents: the inclusion of one simplicial subset of `R_•[E]` into another. -/
 def mvPolynomialSupportedDiagram : Finset (E →₀ ℕ) ⥤ SSet.{u} where
   obj s := mvPolynomialSupported E R s
   map {_ t} h :=
-    { app := fun m => ↾fun p => (⟨p.1, p.2.trans (leOfHom h)⟩ :
+    { app := fun m => ↾fun p => (⟨p.val, p.property.trans (leOfHom h)⟩ :
         mvPolynomialSupportedType E R t m)
       naturality := fun _ _ _ => ConcreteCategory.ext_apply fun _ => Subtype.ext rfl }
   map_id _ := rfl
@@ -252,7 +252,7 @@ inclusions. -/
 def mvPolynomialSupportedCocone : Cocone (mvPolynomialSupportedDiagram E R) where
   pt := mvPolynomialSSet A E R
   ι :=
-    { app := fun _ => { app := fun m => ↾fun p => (p.1 : MvPolynomial E (R.obj m))
+    { app := fun _ => { app := fun m => ↾fun p => (p.val : MvPolynomial E (R.obj m))
                         naturality := fun _ _ _ => ConcreteCategory.ext_apply fun _ => rfl }
       naturality := fun _ _ _ => NatTrans.ext (funext fun _ =>
         ConcreteCategory.ext_apply fun _ => rfl) }
@@ -266,9 +266,9 @@ def isColimitMvPolynomialSupportedCocone : IsColimit (mvPolynomialSupportedCocon
     c.ι.app p.support ⟨p, subset_rfl⟩, ?_, ?_⟩
   · intro c s
     refine ConcreteCategory.ext_apply fun p => ?_
-    have hw := ConcreteCategory.congr_hom (c.w (homOfLE p.2))
-      (⟨p.1, subset_rfl⟩ : mvPolynomialSupportedType E R p.1.support m)
-    change c.ι.app p.1.support ⟨p.1, subset_rfl⟩ = c.ι.app s p
+    have hw := ConcreteCategory.congr_hom (c.w (homOfLE p.property))
+      (⟨p.val, subset_rfl⟩ : mvPolynomialSupportedType E R p.val.support m)
+    change c.ι.app p.val.support ⟨p.val, subset_rfl⟩ = c.ι.app s p
     refine hw.symm.trans ?_
     change c.ι.app s _ = _
     exact congrArg (c.ι.app s) (Subtype.ext rfl)
@@ -286,15 +286,15 @@ def mvPolynomialOfCoeffs (s : Finset (E →₀ ℕ)) (m : SimplexCategoryᵒᵖ)
 /-- The coefficients of `CommAlgCat.mvPolynomialOfCoeffs` are the given family. -/
 lemma coeff_mvPolynomialOfCoeffs (s : Finset (E →₀ ℕ)) (m : SimplexCategoryᵒᵖ)
     (a : {x // x ∈ s} → (R.obj m : Type u)) (i : {x // x ∈ s}) :
-    (mvPolynomialOfCoeffs E R s m a).1.coeff (i : E →₀ ℕ) = a i :=
+    (mvPolynomialOfCoeffs E R s m a).val.coeff (i : E →₀ ℕ) = a i :=
   coeff_sum_monomial s a i
 
 /-- A polynomial with monomials in a finite set of exponents is determined by its coefficients
 there. -/
 lemma mvPolynomialSupported_ext {s : Finset (E →₀ ℕ)} {m : SimplexCategoryᵒᵖ}
     {p q : mvPolynomialSupportedType E R s m}
-    (h : ∀ i : {x // x ∈ s}, p.1.coeff (i : E →₀ ℕ) = q.1.coeff (i : E →₀ ℕ)) : p = q :=
-  Subtype.ext (mvPolynomial_ext_of_support_subset s p.2 q.2 fun i hi => h ⟨i, hi⟩)
+    (h : ∀ i : {x // x ∈ s}, p.val.coeff (i : E →₀ ℕ) = q.val.coeff (i : E →₀ ℕ)) : p = q :=
+  Subtype.ext (mvPolynomial_ext_of_support_subset s p.property q.property fun i hi => h ⟨i, hi⟩)
 
 /-- The cone exhibiting the polynomials with monomials in a finite set `s` of exponents as the
 product of copies of `R_•` indexed by `s`: the coefficients at the exponents of `s`. -/
@@ -303,12 +303,12 @@ def mvPolynomialSupportedFan (s : Finset (E →₀ ℕ)) :
   Fan.mk (mvPolynomialSupported E R s)
     fun i =>
       { app := fun m => ↾fun p =>
-          (p.1.coeff (i : E →₀ ℕ) : (R.obj m : Type u))
+          (p.val.coeff (i : E →₀ ℕ) : (R.obj m : Type u))
         naturality := fun m m' f => ConcreteCategory.ext_apply fun p => by
           rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply]
-          change (MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.1).coeff
+          change (MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.val).coeff
               (i : E →₀ ℕ) =
-            (CommAlgCat.Hom.hom (R.map f)) (p.1.coeff (i : E →₀ ℕ))
+            (CommAlgCat.Hom.hom (R.map f)) (p.val.coeff (i : E →₀ ℕ))
           exact MvPolynomial.coeff_map _ _ _ }
 
 /-- **A polynomial with monomials in a finite set of exponents is its family of coefficients
@@ -340,21 +340,21 @@ def mvPolynomialSupportedDiagramMap :
     mvPolynomialSupportedDiagram E R ⟶ mvPolynomialSupportedDiagram E S where
   app s :=
     { app := fun m => ↾fun p =>
-        (⟨MvPolynomial.map (CommAlgCat.Hom.hom (φ.app m)).toRingHom p.1,
-          (MvPolynomial.support_map_subset _ _).trans p.2⟩ :
+        (⟨MvPolynomial.map (CommAlgCat.Hom.hom (φ.app m)).toRingHom p.val,
+          (MvPolynomial.support_map_subset _ _).trans p.property⟩ :
           mvPolynomialSupportedType E S s m)
       naturality := fun m m' f => ConcreteCategory.ext_apply fun p => by
         rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply]
         refine Subtype.ext ?_
         change MvPolynomial.map (CommAlgCat.Hom.hom (φ.app m')).toRingHom
-            (MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.1) =
+            (MvPolynomial.map (CommAlgCat.Hom.hom (R.map f)).toRingHom p.val) =
           MvPolynomial.map (CommAlgCat.Hom.hom (S.map f)).toRingHom
-            (MvPolynomial.map (CommAlgCat.Hom.hom (φ.app m)).toRingHom p.1)
+            (MvPolynomial.map (CommAlgCat.Hom.hom (φ.app m)).toRingHom p.val)
         refine MvPolynomial.ext _ _ fun j => ?_
         rw [MvPolynomial.coeff_map, MvPolynomial.coeff_map, MvPolynomial.coeff_map,
           MvPolynomial.coeff_map]
         have h := ConcreteCategory.congr_hom (φ.naturality f)
-          (p.1.coeff j)
+          (p.val.coeff j)
         rw [CategoryTheory.comp_apply, CategoryTheory.comp_apply] at h
         exact h }
   naturality _ _ _ := NatTrans.ext (funext fun _ =>
@@ -386,8 +386,8 @@ theorem trivialKanFibrations_mvPolynomialWhiskerRight
     (Discrete.natTrans fun _ => Functor.whiskerRight φ (forget (CommAlgCat.{u} A)))
     (fun _ => hφ) _ (fun i => ?_)
   refine NatTrans.ext (funext fun m => ConcreteCategory.ext_apply fun p => ?_)
-  change (MvPolynomial.map (CommAlgCat.Hom.hom (φ.app m)).toRingHom p.1).coeff (i.as : E →₀ ℕ) =
-    (CommAlgCat.Hom.hom (φ.app m)) (p.1.coeff (i.as : E →₀ ℕ))
+  change (MvPolynomial.map (CommAlgCat.Hom.hom (φ.app m)).toRingHom p.val).coeff (i.as : E →₀ ℕ) =
+    (CommAlgCat.Hom.hom (φ.app m)) (p.val.coeff (i.as : E →₀ ℕ))
   exact MvPolynomial.coeff_map _ _ _
 
 end TrivialKanFibration

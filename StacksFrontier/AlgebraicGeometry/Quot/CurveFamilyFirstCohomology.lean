@@ -58,6 +58,9 @@ No tag is placed in this file: it only states the vocabulary.
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -66,25 +69,34 @@ namespace AlgebraicGeometry
 
 universe u
 
-attribute [local instance 5000] SheafOfModules.instAbelian
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. (Not `private`: the exposed definitions below
+cannot use private instances.) -/
+local instance (priority := high) hasPullbacks_presheaf_curveFamilyFirstCohomology
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
+local instance (priority := high) hasPullback_presheaf_curveFamilyFirstCohomology
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W) (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
+
 
 namespace CurveFamily
 
 /-- The residue-field point `Spec κ(s)` of the base of a family of curves at a point `s`, as an
 object of the big fppf site. -/
-abbrev residueFieldBase (X : CurveFamily B hZ) (s : X.base.left.1) :
+abbrev residueFieldBase (X : CurveFamily B hZ) (s : X.base.left.obj) :
     BigFppfOver B integerBase hZ :=
   Space.residueFieldObject B integerBase hZ X.base s
     (B.residueField_spec_contains X.base.left.property s)
 
 /-- The canonical morphism `Spec κ(s) → S` from a residue-field point to the base of a family of
 curves, as a morphism of algebraic spaces. -/
-abbrev residueFieldBaseMap (X : CurveFamily B hZ) (s : X.base.left.1) :
+abbrev residueFieldBaseMap (X : CurveFamily B hZ) (s : X.base.left.obj) :
     schemeSpace (X.residueFieldBase s) ⟶ schemeSpace X.base :=
   schemeSpaceMap (Space.residueFieldMap B integerBase hZ X.base s
     (B.residueField_spec_contains X.base.left.property s))
@@ -93,7 +105,7 @@ abbrev residueFieldBaseMap (X : CurveFamily B hZ) (s : X.base.left.1) :
 point `s` of the base scheme, pulling back global regular functions along the projection
 `X_s = X ×_S Spec κ(s) → Spec κ(s)` is bijective. -/
 def HasResidueFieldGlobalFunctions (X : CurveFamily B hZ) : Prop :=
-  ∀ s : X.base.left.1,
+  ∀ s : X.base.left.obj,
     Function.Bijective (Space.globalFunctionsMap B integerBase hZ
       (ObjectProperty.homMk (pullback.snd X.toBase.hom (X.residueFieldBaseMap s).hom) :
         AlgebraicSpaces.fiberProduct B integerBase hZ X.toBase (X.residueFieldBaseMap s) ⟶

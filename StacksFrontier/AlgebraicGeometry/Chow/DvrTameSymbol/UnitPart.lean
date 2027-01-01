@@ -51,12 +51,12 @@ def dvrOrd (a : nonZeroDivisors A) : ℕ := (Ring.ord A (a : A)).toNat
 
 /-- `Ring.ord A a` is the natural number `dvrOrd a`, viewed in `ℕ∞`. -/
 theorem ord_eq_dvrOrd (a : nonZeroDivisors A) : Ring.ord A (a : A) = dvrOrd a :=
-  (ENat.natCast_toNat (Ring.ord_ne_top a.2)).symm
+  (ENat.natCast_toNat (Ring.ord_ne_top a.property)).symm
 
 /-- The order of vanishing is additive: `dvrOrd (a * b) = dvrOrd a + dvrOrd b`. -/
 theorem dvrOrd_mul (a b : nonZeroDivisors A) : dvrOrd (a * b) = dvrOrd a + dvrOrd b := by
-  rw [dvrOrd, Submonoid.coe_mul, Ring.ord_mul A b.2]
-  exact ENat.toNat_add (Ring.ord_ne_top a.2) (Ring.ord_ne_top b.2)
+  rw [dvrOrd, Submonoid.coe_mul, Ring.ord_mul A b.property]
+  exact ENat.toNat_add (Ring.ord_ne_top a.property) (Ring.ord_ne_top b.property)
 
 /-- For a uniformizer `ϖ` and a unit `u`, the order of vanishing of `u ϖ ^ n` is `n`. -/
 theorem ord_unit_mul_pow {ϖ : A} (hϖ : Irreducible ϖ) (u : Aˣ) (n : ℕ) :
@@ -75,7 +75,7 @@ whose exponent is its order of vanishing. -/
 theorem exists_unit_mul_pow_dvrOrd {ϖ : A} (hϖ : Irreducible ϖ) (a : nonZeroDivisors A) :
     ∃ u : Aˣ, (a : A) = (u : A) * ϖ ^ dvrOrd a := by
   obtain ⟨n, u, hn⟩ :=
-    eq_unit_mul_pow_irreducible (mem_nonZeroDivisors_iff_ne_zero.mp a.2) hϖ
+    eq_unit_mul_pow_irreducible (mem_nonZeroDivisors_iff_ne_zero.mp a.property) hϖ
   exact ⟨u, by rw [dvrOrd_eq_of_eq_unit_mul_pow hϖ hn, hn]⟩
 
 /-- The unit part of a nonzerodivisor of a discrete valuation ring with respect to a uniformizer

@@ -92,13 +92,13 @@ theorem twoFibreProductLiftOfEq_fiber_hom_a {W : BigFppfOver B S hS}
     (z : Z.obj (Opposite.op W))
     (Φ : pointFiber B S hS Z hZ (twoFibreProductLiftOfEq B S hS hV hY u f a x₁ h₁) W z ⟶
       pointFiber B S hS Z hZ (twoFibreProductLiftOfEq B S hS hV hY u f a x₂ h₂) W z) :
-    Φ.1.a = 𝟙 _ := by
-  have : (twoFibreProductSquareAlgebraicStacks B S hS u f).pt.val.val.p.IsHomLift (𝟙 W) Φ.1 :=
-    Φ.2
-  have hbase : Φ.1.hbase = 𝟙 W :=
+    Φ.val.a = 𝟙 _ := by
+  have : (twoFibreProductSquareAlgebraicStacks B S hS u f).pt.val.val.p.IsHomLift (𝟙 W) Φ.val :=
+    Φ.property
+  have hbase : Φ.val.hbase = 𝟙 W :=
     (IsHomLift.fac' (twoFibreProductSquareAlgebraicStacks B S hS u f).pt.val.val.p (𝟙 W)
-      Φ.1).trans ((Category.id_comp _).trans (Category.comp_id _))
-  have ha := Φ.1.ha
+      Φ.val).trans ((Category.id_comp _).trans (Category.comp_id _))
+  have ha := Φ.val.ha
   rw [hbase] at ha
   exact fibredCategory_hom_eq_of_isHomLift B S hS (𝟙 W) _ _ ha
     (IsHomLift.id (Functor.congr_obj a.hom.hom.w _))
@@ -132,10 +132,10 @@ private theorem surjective_isomSpaceOverSpaceMap_snd_twoFibreProductLiftOfEq_app
       (twoFibreProductLiftOfEq B S hS hV hY u f a x₁ h₁)
       (twoFibreProductLiftOfEq B S hS hV hY u f a x₂ h₂)).app W) := by
   rintro ⟨z, ψ, hψ⟩
-  have hψ' : 𝒳.val.val.p.IsHomLift (𝟙 W.unop) ψ.1 := ψ.2
+  have hψ' : 𝒳.val.val.p.IsHomLift (𝟙 W.unop) ψ.val := ψ.property
   have hfψ : (fibredCategory B S hS Y).val.p.IsHomLift (𝟙 W.unop)
-      (f.hom.hom.toFunctor.map ψ.1) :=
-    Functor.isHomLift_map_of_comp_eq f.hom.hom.w (𝟙 W.unop) ψ.1
+      (f.hom.hom.toFunctor.map ψ.val) :=
+    Functor.isHomLift_map_of_comp_eq f.hom.hom.w (𝟙 W.unop) ψ.val
   let P₁ := (twoFibreProductLiftOfEq B S hS hV hY u f a x₁ h₁).hom.hom.toFunctor.obj
     (spacePoint.{u, w} B S hS Z hZ W.unop z)
   let P₂ := (twoFibreProductLiftOfEq B S hS hV hY u f a x₂ h₂).hom.hom.toFunctor.obj
@@ -147,9 +147,9 @@ private theorem surjective_isomSpaceOverSpaceMap_snd_twoFibreProductLiftOfEq_app
   let Φ : P₁ ⟶ P₂ :=
     { hbase := 𝟙 W.unop
       a := 𝟙 _
-      b := ψ.1
+      b := ψ.val
       ha := IsHomLift.id (Functor.congr_obj a.hom.hom.w _)
-      hb := ψ.2
+      hb := ψ.property
       w := by
         have h₀ : (algebraicSpaceStack.{u, w} B S hS V hV).val.val.p.IsHomLift (𝟙 W.unop)
             (𝟙 P₁.x) := IsHomLift.id (Functor.congr_obj a.hom.hom.w _)

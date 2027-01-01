@@ -70,7 +70,7 @@ theorem exists_effectiveCartierDivisor_compl_affineOpen_of_preirreducible
     (hUFD : ∀ x : X, UniqueFactorizationMonoid (X.presheaf.stalk x)) :
     ∃ I : X.IdealSheafData,
       IsEffectiveCartierDivisor I ∧ (U : Set X) = (I.support : Set X)ᶜ :=
-  exists_effectiveCartierDivisor_compl_affineOpen_of_isSeparated X U hU (U.2.dense hne)
+  exists_effectiveCartierDivisor_compl_affineOpen_of_isSeparated X U hU (U.is_open'.dense hne)
     fun x _ => hUFD x
 
 end AlgebraicGeometry

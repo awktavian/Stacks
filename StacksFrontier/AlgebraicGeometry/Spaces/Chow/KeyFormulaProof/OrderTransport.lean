@@ -76,20 +76,20 @@ For a surjection `φ : A → O` from a two-dimensional Noetherian ring, a minima
 with `𝔮 = φ⁻¹𝔭` of height one, and a unit `F` of the total ring of fractions of `O`,
 `ord_{O/𝔭}(F) = ord_{A/𝔮}(F)`, where on the right `F` is read in `Frac(O/𝔭) ≃ κ(A_𝔮)`. -/
 theorem minimalPrimeOrd_eq_heightOneOrd (hdim : ringKrullDim A = 2) (p : minimalPrimes O)
-    (P : Stacks.Chow.HeightOnePrime A) (hP : P.1.asIdeal = (p : Ideal O).comap φ) (F : K)
+    (P : Stacks.Chow.HeightOnePrime A) (hP : P.val.asIdeal = (p : Ideal O).comap φ) (F : K)
     (hF : IsUnit F) :
-    haveI : (p : Ideal O).IsPrime := p.2.1.1
+    haveI : (p : Ideal O).IsPrime := p.property.1.1
     minimalPrimeOrd p F hF =
       Stacks.Chow.heightOneOrd hdim P
-        (hF.map ((minimalPrimeResidueFieldEquiv φ hφ (p : Ideal O) P.1.asIdeal hP).toRingHom.comp
+        (hF.map ((minimalPrimeResidueFieldEquiv φ hφ (p : Ideal O) P.val.asIdeal hP).toRingHom.comp
           (minimalPrimeFractionMap (K := K) p))).unit := by
-  have : (p : Ideal O).IsPrime := p.2.1.1
+  have : (p : Ideal O).IsPrime := p.property.1.1
   have := krullDimLE_one_quotient (O := O) (p : Ideal O)
-  have := Stacks.Chow.krullDimLE_quotient_of_height_eq_one hdim P.1.asIdeal P.2
-  set E := minimalPrimeResidueFieldEquiv φ hφ (p : Ideal O) P.1.asIdeal hP
+  have := Stacks.Chow.krullDimLE_quotient_of_height_eq_one hdim P.val.asIdeal P.property
+  set E := minimalPrimeResidueFieldEquiv φ hφ (p : Ideal O) P.val.asIdeal hP
   have hne : minimalPrimeFractionMap (K := K) p F ≠ 0 := (hF.map _).ne_zero
   have hEne : E (minimalPrimeFractionMap (K := K) p F) ≠ 0 := (hF.map (E.toRingHom.comp _)).ne_zero
-  have h := Stacks.Chow.ordInt_congr (quotientComapEquiv φ hφ (p : Ideal O) P.1.asIdeal hP).symm E
+  have h := Stacks.Chow.ordInt_congr (quotientComapEquiv φ hφ (p : Ideal O) P.val.asIdeal hP).symm E
     (fun r => IsFractionRing.ringEquivOfRingEquiv_algebraMap _ r) _ hne hEne
   refine (Eq.trans ?_ h).symm
   rfl

@@ -153,8 +153,8 @@ end RingedSpace
 /-- **Stacks Tag 0B8L for a morphism of schemes**, at `X.presheaf` and `X.ringCatSheaf.2`: the
 pullback of an invertible `𝒪_S`-module along `f : X ⟶ S` is an invertible `𝒪_X`-module. -/
 instance isInvertible_pullback_ringCatSheaf {X S : Scheme.{u}} (f : X ⟶ S) (M : S.Modules)
-    [h : Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.2 M] :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+    [h : Stacks.SheafOfModules.IsInvertible S.presheaf S.ringCatSheaf.property M] :
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       ((modulePullback f.toLRSHom.toShHom).obj M) :=
   @isInvertible_pullback _ _ f.toLRSHom.toShHom M h
 

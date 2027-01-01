@@ -64,7 +64,7 @@ theorem exists_isAffineOpen_mem_nonempty (hI : Stacks.Divisors.IsEffectiveCartie
       Nonempty (Stacks.Divisors.IdealTrivialization I U) := by
   obtain ⟨U, hxU, ⟨t⟩⟩ := exists_mem_nonempty hI x
   obtain ⟨V, hxV, hVU⟩ := Stacks.CartierAffineLocal.exists_affineOpens_le U hxU
-  exact ⟨V, V.2, hxV, ⟨t.comp (homOfLE hVU)⟩⟩
+  exact ⟨V, V.property, hxV, ⟨t.comp (homOfLE hVU)⟩⟩
 
 end Stacks.Divisors.IdealTrivialization
 

@@ -48,6 +48,10 @@ base change map of Tag 0A2A and its mate description are stated.
 * `Stacks.EtaleCohomology.isZModGenerator_homologyMap_diagonalEdge`.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

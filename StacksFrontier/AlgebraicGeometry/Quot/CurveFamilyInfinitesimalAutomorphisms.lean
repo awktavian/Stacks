@@ -60,17 +60,17 @@ def isoSelfMapsEquivOfIso {Y Y' T T' E E' : C} {f : Y ⟶ T} {s : E ⟶ Y} {f' :
     { e : Y ⟶ Y // IsIso e ∧ e ≫ f = f ∧ s ≫ e = s } ≃
       { e : Y' ⟶ Y' // IsIso e ∧ e ≫ f' = f' ∧ s' ≫ e = s' } where
   toFun e :=
-    ⟨φ.inv ≫ e.1 ≫ φ.hom, by have := e.2.1; infer_instance, by
+    ⟨φ.inv ≫ e.val ≫ φ.hom, by have := e.property.1; infer_instance, by
       have hf' : f' = φ.inv ≫ f ≫ ψ.hom := by rw [← hf, Iso.inv_hom_id_assoc]
-      rw [Category.assoc, Category.assoc, hf, reassoc_of% e.2.2.1, ← hf'], by
+      rw [Category.assoc, Category.assoc, hf, reassoc_of% e.property.2.1, ← hf'], by
       have hs' : s' = χ.inv ≫ s ≫ φ.hom := by rw [← hs, Iso.inv_hom_id_assoc]
-      rw [hs', Category.assoc, Category.assoc, Iso.hom_inv_id_assoc, reassoc_of% e.2.2.2]⟩
+      rw [hs', Category.assoc, Category.assoc, Iso.hom_inv_id_assoc, reassoc_of% e.property.2.2]⟩
   invFun e :=
-    ⟨φ.hom ≫ e.1 ≫ φ.inv, by have := e.2.1; infer_instance, by
+    ⟨φ.hom ≫ e.val ≫ φ.inv, by have := e.property.1; infer_instance, by
       have hf' : f = φ.hom ≫ f' ≫ ψ.inv := by rw [reassoc_of% hf, Iso.hom_inv_id, Category.comp_id]
-      rw [Category.assoc, Category.assoc, hf', Iso.inv_hom_id_assoc, reassoc_of% e.2.2.1], by
+      rw [Category.assoc, Category.assoc, hf', Iso.inv_hom_id_assoc, reassoc_of% e.property.2.1], by
       have hs' : s = χ.hom ≫ s' ≫ φ.inv := by rw [reassoc_of% hs, Iso.hom_inv_id, Category.comp_id]
-      rw [hs', Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% e.2.2.2]⟩
+      rw [hs', Category.assoc, Category.assoc, Iso.inv_hom_id_assoc, reassoc_of% e.property.2.2]⟩
   left_inv e := Subtype.ext (by simp)
   right_inv e := Subtype.ext (by simp)
 
@@ -82,16 +82,16 @@ def isoSelfMapsEquivOfFullyFaithful {G : C ⥤ D} (hG : G.FullyFaithful) {Y T E 
     { e : Y ⟶ Y // IsIso e ∧ e ≫ f = f ∧ s ≫ e = s } ≃
       { e : G.obj Y ⟶ G.obj Y // IsIso e ∧ e ≫ G.map f = G.map f ∧ G.map s ≫ e = G.map s } where
   toFun e :=
-    ⟨G.map e.1, by have := e.2.1; infer_instance, by rw [← G.map_comp, e.2.2.1],
-      by rw [← G.map_comp, e.2.2.2]⟩
+    ⟨G.map e.val, by have := e.property.1; infer_instance, by rw [← G.map_comp, e.property.2.1],
+      by rw [← G.map_comp, e.property.2.2]⟩
   invFun e :=
-    ⟨hG.preimage e.1, by
-      have := e.2.1
-      exact (hG.preimageIso (asIso e.1)).isIso_hom, hG.map_injective (by
-        rw [G.map_comp, hG.map_preimage, e.2.2.1]), hG.map_injective (by
-        rw [G.map_comp, hG.map_preimage, e.2.2.2])⟩
-  left_inv e := Subtype.ext (hG.preimage_map e.1)
-  right_inv e := Subtype.ext (hG.map_preimage e.1)
+    ⟨hG.preimage e.val, by
+      have := e.property.1
+      exact (hG.preimageIso (asIso e.val)).isIso_hom, hG.map_injective (by
+        rw [G.map_comp, hG.map_preimage, e.property.2.1]), hG.map_injective (by
+        rw [G.map_comp, hG.map_preimage, e.property.2.2])⟩
+  left_inv e := Subtype.ext (hG.preimage_map e.val)
+  right_inv e := Subtype.ext (hG.map_preimage e.val)
 
 end CategoryTheory
 
@@ -105,24 +105,24 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 def RelativeMorphism.baseEqEquiv (b : T ⟶ Q) (R : RelativeMorphism B S hS Z X Q z x T → Prop) :
     { p : RelativeMorphism B S hS Z X Q z x T // p.base = b ∧ R p } ≃
       { m : { m : pullback b z ⟶ X // m ≫ x = pullback.snd b z ≫ z } //
-        R ⟨b, m.1, m.2⟩ } where
+        R ⟨b, m.val, m.property⟩ } where
   toFun p :=
-    ⟨⟨(pullback.congrHom p.2.1.symm rfl).hom ≫ p.1.morphism, by
-        rw [Category.assoc, p.1.commutes, ← Category.assoc, pullback.congrHom_hom_snd]⟩, by
-      have h : (⟨b, (pullback.congrHom p.2.1.symm rfl).hom ≫ p.1.morphism, by
-          rw [Category.assoc, p.1.commutes, ← Category.assoc, pullback.congrHom_hom_snd]⟩ :
-            RelativeMorphism B S hS Z X Q z x T) = p.1 :=
-        RelativeMorphism.ext_of_base_eq p.2.1.symm rfl
+    ⟨⟨(pullback.congrHom p.property.1.symm rfl).hom ≫ p.val.morphism, by
+        rw [Category.assoc, p.val.commutes, ← Category.assoc, pullback.congrHom_hom_snd]⟩, by
+      have h : (⟨b, (pullback.congrHom p.property.1.symm rfl).hom ≫ p.val.morphism, by
+          rw [Category.assoc, p.val.commutes, ← Category.assoc, pullback.congrHom_hom_snd]⟩ :
+            RelativeMorphism B S hS Z X Q z x T) = p.val :=
+        RelativeMorphism.ext_of_base_eq p.property.1.symm rfl
       rw [h]
-      exact p.2.2⟩
-  invFun m := ⟨⟨b, m.1.1, m.1.2⟩, rfl, m.2⟩
-  left_inv p := Subtype.ext (RelativeMorphism.ext_of_base_eq p.2.1.symm rfl)
+      exact p.property.2⟩
+  invFun m := ⟨⟨b, m.val.val, m.val.property⟩, rfl, m.property⟩
+  left_inv p := Subtype.ext (RelativeMorphism.ext_of_base_eq p.property.1.symm rfl)
   right_inv m := by
     refine Subtype.ext (Subtype.ext ?_)
     have hid : (pullback.congrHom (rfl : b = b) (rfl : z = z)).hom = 𝟙 (pullback b z) :=
       pullback.hom_ext (by rw [pullback.congrHom_hom_fst, Category.id_comp])
         (by rw [pullback.congrHom_hom_snd, Category.id_comp])
-    change (pullback.congrHom (rfl : b = b) (rfl : z = z)).hom ≫ m.1.1 = m.1.1
+    change (pullback.congrHom (rfl : b = b) (rfl : z = z)).hom ≫ m.val.val = m.val.val
     rw [hid, Category.id_comp]
 
 /-- A pair `(b, m)` restricts along `t : T₀ ⟶ T` to the identity pair exactly when `m` restricted
@@ -132,7 +132,7 @@ theorem RelativeMorphism.restrict_mk_eq_identity_iff (b : T ⟶ Q) (t : T₀ ⟶
     RelativeMorphism.restrict t (⟨b, m, hm⟩ : RelativeMorphism B S hS Z Z Q z z T) =
         RelativeMorphism.identity z (t ≫ b) ↔
       pullback.mapFst t b z ≫ m = pullback.snd (t ≫ b) z := by
-  show RelativeMorphism.mk (t ≫ b)
+  change RelativeMorphism.mk (t ≫ b)
       (pullback.map (t ≫ b) z b z t (𝟙 Z) (𝟙 Q) (by simp) (by simp) ≫ m) _ =
     RelativeMorphism.mk (t ≫ b) (pullback.snd (t ≫ b) z) rfl ↔ _
   refine ⟨fun h => ?_, fun h => RelativeMorphism.mk_eq_mk (by rwa [pullback.map_id_eq_mapFst])⟩
@@ -155,28 +155,30 @@ def relativeMorphismEquivIsoSelfMaps (b : T ⟶ Q) (t : T₀ ⟶ T) :
       (fun p => p.IsRelativeIso ∧
         RelativeMorphism.restrict t p = RelativeMorphism.identity z (t ≫ b))).trans
     { toFun m :=
-        ⟨pullback.lift (pullback.fst b z) m.1.1 (by rw [m.1.2, pullback.condition]),
-          m.2.1, pullback.lift_fst _ _ _, by
+        ⟨pullback.lift (pullback.fst b z) m.val.val (by rw [m.val.property, pullback.condition]),
+          m.property.1, pullback.lift_fst _ _ _, by
           refine pullback.hom_ext ?_ ?_
           · rw [Category.assoc, pullback.lift_fst]
           · rw [Category.assoc, pullback.lift_snd, pullback.mapFst_snd,
-              (RelativeMorphism.restrict_mk_eq_identity_iff b t m.1.1 m.1.2).1 m.2.2]⟩
+              (RelativeMorphism.restrict_mk_eq_identity_iff b t m.val.val m.val.property).1
+                m.property.2]⟩
       invFun e :=
-        ⟨⟨e.1 ≫ pullback.snd b z, by
-            rw [Category.assoc, ← pullback.condition, ← Category.assoc, e.2.2.1,
+        ⟨⟨e.val ≫ pullback.snd b z, by
+            rw [Category.assoc, ← pullback.condition, ← Category.assoc, e.property.2.1,
               pullback.condition]⟩, by
-          have he : pullback.lift (pullback.fst b z) (e.1 ≫ pullback.snd b z) (by
-              rw [Category.assoc, ← pullback.condition, ← Category.assoc, e.2.2.1]) = e.1 :=
-            pullback.hom_ext (by rw [pullback.lift_fst, e.2.2.1]) (by rw [pullback.lift_snd])
+          have he : pullback.lift (pullback.fst b z) (e.val ≫ pullback.snd b z) (by
+              rw [Category.assoc, ← pullback.condition, ← Category.assoc, e.property.2.1]) =
+                e.val :=
+            pullback.hom_ext (by rw [pullback.lift_fst, e.property.2.1]) (by rw [pullback.lift_snd])
           refine ⟨?_, ?_⟩
-          · change IsIso (pullback.lift (pullback.fst b z) (e.1 ≫ pullback.snd b z) _)
+          · change IsIso (pullback.lift (pullback.fst b z) (e.val ≫ pullback.snd b z) _)
             rw [he]
-            exact e.2.1
+            exact e.property.1
           · refine (RelativeMorphism.restrict_mk_eq_identity_iff b t _ _).2 ?_
-            rw [← Category.assoc, e.2.2.2, pullback.mapFst_snd]⟩
+            rw [← Category.assoc, e.property.2.2, pullback.mapFst_snd]⟩
       left_inv m := Subtype.ext (Subtype.ext (pullback.lift_snd _ _ _))
       right_inv e := Subtype.ext
-        (pullback.hom_ext (by rw [pullback.lift_fst, e.2.2.1]) (by rw [pullback.lift_snd])) }
+        (pullback.hom_ext (by rw [pullback.lift_fst, e.property.2.1]) (by rw [pullback.lift_snd])) }
 
 section Representable
 
@@ -218,11 +220,11 @@ def isomSubfunctorYonedaSectionsEquiv (w : W ⟶ V) (a : T ⟶ V) (ι : T₀ ⟶
     { s : (isomSubfunctor B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V) (yoneda.map w)
           (yoneda.map w) hW hW hV).toFunctor.obj (op T) //
         (relativeHomProjection B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V) (yoneda.map w)
-            (yoneda.map w) hW hW hV).app (op T) s.1 = a ∧
+            (yoneda.map w) hW hW hV).app (op T) s.val = a ∧
           relativeHomSections B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V) (yoneda.map w)
               (yoneda.map w) hW hW hV T₀
               ((isomSubfunctor B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V) (yoneda.map w)
-                (yoneda.map w) hW hW hV).toFunctor.map ι.op s).1 =
+                (yoneda.map w) hW hW hV).toFunctor.map ι.op s).val =
             RelativeMorphism.identity (yoneda.map w) (yoneda.map (ι ≫ a)) } ≃
       { e : pullback a w ⟶ pullback a w // IsIso e ∧ e ≫ pullback.fst a w = pullback.fst a w ∧
           pullback.mapFst ι a w ≫ e = pullback.mapFst ι a w } :=
@@ -233,27 +235,27 @@ def isomSubfunctorYonedaSectionsEquiv (w : W ⟶ V) (a : T ⟶ V) (ι : T₀ ⟶
         p.base = yoneda.map a := fun p => by
     rw [← yonedaEquiv_yoneda_map a]
     exact yonedaEquiv.injective.eq_iff
-  (({ toFun s := ⟨H T s.1.1, (hbase _).1 s.2.1, s.1.2, by
+  (({ toFun s := ⟨H T s.val.val, (hbase _).1 s.property.1, s.val.property, by
           rw [← Functor.map_comp, ← relativeHomSections_map]
-          exact s.2.2⟩
-      invFun p := ⟨⟨(H T).symm p.1, by
-          change (H T ((H T).symm p.1)).IsRelativeIso
+          exact s.property.2⟩
+      invFun p := ⟨⟨(H T).symm p.val, by
+          change (H T ((H T).symm p.val)).IsRelativeIso
           rw [Equiv.apply_symm_apply]
-          exact p.2.2.1⟩, by
+          exact p.property.2.1⟩, by
           refine ⟨?_, ?_⟩
-          · change yonedaEquiv (H T ((H T).symm p.1)).base = a
-            rw [Equiv.apply_symm_apply, p.2.1, yonedaEquiv_yoneda_map]
+          · change yonedaEquiv (H T ((H T).symm p.val)).base = a
+            rw [Equiv.apply_symm_apply, p.property.1, yonedaEquiv_yoneda_map]
           · change H T₀ ((relativeHom B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V)
-              (yoneda.map w) (yoneda.map w) hW hW hV).map ι.op ((H T).symm p.1)) = _
-            rw [relativeHomSections_map, Equiv.apply_symm_apply, p.2.2.2, Functor.map_comp]⟩
+              (yoneda.map w) (yoneda.map w) hW hW hV).map ι.op ((H T).symm p.val)) = _
+            rw [relativeHomSections_map, Equiv.apply_symm_apply, p.property.2.2, Functor.map_comp]⟩
       left_inv s := Subtype.ext (Subtype.ext ((H T).symm_apply_apply _))
       right_inv p := Subtype.ext ((H T).apply_symm_apply _) } :
       { s : (isomSubfunctor B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V) (yoneda.map w)
           (yoneda.map w) hW hW hV).toFunctor.obj (op T) //
         (relativeHomProjection B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V) (yoneda.map w)
-            (yoneda.map w) hW hW hV).app (op T) s.1 = a ∧
+            (yoneda.map w) hW hW hV).app (op T) s.val = a ∧
           H T₀ ((isomSubfunctor B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V)
-            (yoneda.map w) (yoneda.map w) hW hW hV).toFunctor.map ι.op s).1 =
+            (yoneda.map w) (yoneda.map w) hW hW hV).toFunctor.map ι.op s).val =
             RelativeMorphism.identity (yoneda.map w) (yoneda.map (ι ≫ a)) } ≃
       { p : RelativeMorphism B S hS (yoneda.obj W) (yoneda.obj W) (yoneda.obj V) (yoneda.map w)
           (yoneda.map w) (yoneda.obj T) //
@@ -320,16 +322,16 @@ theorem dualNumberToBase_comp_residueSpecMap :
     dualNumberToBase k ≫ residueSpecMap (residueFieldObject.{u, u, u} k k) =
       (dualNumberSpecIso k).hom ≫
         baseSpecMap (dualNumbersInclusion.{u, u, u} (Λ := k) (k := k)) := by
-  show Spec.map _ ≫ Spec.map _ = Spec.map _ ≫ Spec.map _
+  change Spec.map _ ≫ Spec.map _ = Spec.map _ ≫ Spec.map _
   rw [← Spec.map_comp, ← Spec.map_comp]
   congr 1
   ext c
-  · show Artin.residueMap (residueFieldObject.{u, u, u} k k) c =
+  · change Artin.residueMap (residueFieldObject.{u, u, u} k k) c =
       TrivSqZeroExt.fst (dualNumbersEquiv.{u, u, u} (Λ := k) (k := k)
         ((dualNumbersInclusion.{u, u, u} (Λ := k) (k := k)).hom c))
     rw [dualNumbersEquiv_fst]
     exact residueFieldObject_residue k k c
-  · show (0 : k) = TrivSqZeroExt.snd (dualNumbersEquiv.{u, u, u} (Λ := k)
+  · change (0 : k) = TrivSqZeroExt.snd (dualNumbersEquiv.{u, u, u} (Λ := k)
       (dualNumbersUp.{u, u, u} (Λ := k) (TrivSqZeroExt.inl (ULift.down c))))
     rw [show dualNumbersEquiv.{u, u, u} (Λ := k)
         (dualNumbersUp.{u, u, u} (Λ := k) (TrivSqZeroExt.inl (ULift.down c))) =
@@ -342,11 +344,11 @@ variable (k) in
 theorem residueSpecMap_artinianDualNumbers :
     residueSpecMap (artinianDualNumbers.{u, u, u} k k) =
       Spec.map (CommRingCat.ofHom (TrivSqZeroExt.fstHom k k k)) ≫ (dualNumberSpecIso k).hom := by
-  show Spec.map _ = Spec.map _ ≫ Spec.map _
+  change Spec.map _ = Spec.map _ ≫ Spec.map _
   rw [← Spec.map_comp]
   congr 1
   ext z
-  show TrivSqZeroExt.fst z = TrivSqZeroExt.fst (dualNumbersEquiv.{u, u, u} (Λ := k) (k := k) z)
+  change TrivSqZeroExt.fst z = TrivSqZeroExt.fst (dualNumbersEquiv.{u, u, u} (Λ := k) (k := k) z)
   rw [dualNumbersEquiv_fst]
 
 variable (X : Over (Spec (.of k))) [IsProper X.hom]
@@ -481,7 +483,7 @@ def autFunctorDualNumberSectionsEquiv :
             dualNumberSiteMap B hZ hk ∧
           Space.relativeHomSections B integerBase hZ _ _ _ _ _ _ _ _ (integerSiteObject B hZ hk)
               ((autFunctor (curveFamilyOfScheme X B hZ hk hdim)).toFunctor.map
-                (dualNumberClosedPointSiteMap B hZ hk).op s).1 =
+                (dualNumberClosedPointSiteMap B hZ hk).op s).val =
             Space.RelativeMorphism.identity _ (𝟙 _) } ≃
       { e : (dualNumbersTrivialDeformation (Λ := k) X).scheme ⟶
           (dualNumbersTrivialDeformation (Λ := k) X).scheme //
@@ -522,7 +524,7 @@ theorem unramified_iff_subsingleton_derivations_of_represents (G : Over (Spec (.
       yoneda.map (integerSiteMap B hZ hG hk G.hom))
     (hη : Space.relativeHomSections B integerBase hZ _ _ _ _ _ _ _ _ (integerSiteObject B hZ hk)
         (ε.hom.app (op (integerSiteObject B hZ hk))
-          (integerSiteMap B hZ hk hG (η[G]).left)).1 =
+          (integerSiteMap B hZ hk hG (η[G]).left)).val =
       Space.RelativeMorphism.identity _ (𝟙 _)) :
     Unramified G.hom ↔
       Subsingleton (schemeMorphismDerivations (Λ := k) (k := k) (𝟙 X.left) X.hom) := by
@@ -539,7 +541,7 @@ theorem unramified_iff_subsingleton_derivations_of_represents (G : Over (Spec (.
         ((integerSiteMap_comp _ _).symm.trans e),
       fun e => (integerSiteMap_comp _ _).trans (congrArg _ e)⟩
   have hinj' : Function.Injective fun g : integerSiteObject B hZ hk ⟶ integerSiteObject B hZ hG =>
-      H (integerSiteObject B hZ hk) (ε.hom.app (op (integerSiteObject B hZ hk)) g).1 :=
+      H (integerSiteObject B hZ hk) (ε.hom.app (op (integerSiteObject B hZ hk)) g).val :=
     fun _ _ h => (ε.app (op (integerSiteObject B hZ hk))).toEquiv.injective
       (Subtype.ext ((H _).injective h))
   have hproj : ∀ α : dualNumberSiteObject B hZ hk ⟶ integerSiteObject B hZ hG,
@@ -563,13 +565,13 @@ theorem unramified_iff_subsingleton_derivations_of_represents (G : Over (Spec (.
       { s : (autFunctor F).toFunctor.obj (op (dualNumberSiteObject B hZ hk)) //
         (autFunctorProjection F).app _ s = dualNumberSiteMap B hZ hk ∧
           H (integerSiteObject B hZ hk)
-              ((autFunctor F).toFunctor.map (dualNumberClosedPointSiteMap B hZ hk).op s).1 =
+              ((autFunctor F).toFunctor.map (dualNumberClosedPointSiteMap B hZ hk).op s).val =
             Space.RelativeMorphism.identity _ (𝟙 _) } :=
     Equiv.subtypeEquiv (e₀.trans (ε.app (op (dualNumberSiteObject B hZ hk))).toEquiv) fun α => by
-      show _ ↔ (autFunctorProjection F).app _
+      change _ ↔ (autFunctorProjection F).app _
           (ε.hom.app (op (dualNumberSiteObject B hZ hk)) (e₀ α)) = _ ∧
         H _ ((autFunctor F).toFunctor.map (dualNumberClosedPointSiteMap B hZ hk).op
-          (ε.hom.app (op (dualNumberSiteObject B hZ hk)) (e₀ α))).1 = _
+          (ε.hom.app (op (dualNumberSiteObject B hZ hk)) (e₀ α))).val = _
       rw [hproj, hres, ← hη]
       exact and_congr (hcomp _ _ _).symm ((hcomp _ _ _).symm.trans hinj'.eq_iff.symm)
   exact unramified_iff_subsingleton_derivations_of_equiv G

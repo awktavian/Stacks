@@ -88,10 +88,10 @@ open ChowGerbeMerge in
 theorem sectionCover_of_mergeData_zero {V : Subfunctor Y} (D : MergeData hY f W V 0)
     (hW : Space.IsOpenSubspace B S hS W) :
     SectionCover hY f W (Set.range (Space.pointsMap B S hS V.toFunctor V.ι)) := by
-  have hsheaf := (isSheaf_iff_isSheaf_of_type _ _).1 D.Y'.2.isSheaf
-  have hsheaf₀ := (isSheaf_iff_isSheaf_of_type _ _).1 (D.Wi 0).2.1.isSheaf
-  have hle : W.preimage D.p ≤ (D.Wi 0).1 := by
-    have e : (⨆ k : Fin (0 + 1), (D.Wi k).1) = (D.Wi 0).1 :=
+  have hsheaf := (isSheaf_iff_isSheaf_of_type _ _).1 D.Y'.property.isSheaf
+  have hsheaf₀ := (isSheaf_iff_isSheaf_of_type _ _).1 (D.Wi 0).property.1.isSheaf
+  have hle : W.preimage D.p ≤ (D.Wi 0).val := by
+    have e : (⨆ k : Fin (0 + 1), (D.Wi k).val) = (D.Wi 0).val :=
       le_antisymm (iSup_le fun k => by
           rcases k with ⟨_ | k, hk⟩
           · exact le_rfl
@@ -99,11 +99,11 @@ theorem sectionCover_of_mergeData_zero {V : Subfunctor Y} (D : MergeData hY f W 
         (le_iSup_of_le (⟨0, by omega⟩ : Fin (0 + 1)) le_rfl)
     have h := D.hcov
     rwa [e, ← Subfunctor.eq_sheafify _ hsheaf hsheaf₀] at h
-  have hW' := Space.isOpenSubspace_preimage B S hS D.p W hY D.Y'.2 hW
-  obtain ⟨k⟩ := nonempty_comp_iso_of_iso hW'.1 (D.Wi 0).2.1 hY f (Subfunctor.homOfLe hle)
+  have hW' := Space.isOpenSubspace_preimage B S hS D.p W hY D.Y'.property hW
+  obtain ⟨k⟩ := nonempty_comp_iso_of_iso hW'.1 (D.Wi 0).property.1 hY f (Subfunctor.homOfLe hle)
     (D.x 0) _ (D.hx 0)
-  refine ⟨D.Y'.1, D.Y'.2, D.p, D.hp, hW'.1,
-    algebraicSpaceStackMap.{u, w} B S hS hW'.1 (D.Wi 0).2.1 (Subfunctor.homOfLe hle) ≫ D.x 0,
+  refine ⟨D.Y'.obj, D.Y'.property, D.p, D.hp, hW'.1,
+    algebraicSpaceStackMap.{u, w} B S hS hW'.1 (D.Wi 0).property.1 (Subfunctor.homOfLe hle) ≫ D.x 0,
     ⟨k ≪≫ eqToIso (by rw [Subfunctor.homOfLe_ι_assoc])⟩, ?_⟩
   intro v hv
   obtain ⟨w', rfl⟩ := D.hV hv
@@ -153,7 +153,7 @@ theorem nonempty_iso_algebraicSpaceStackMap_of_isColimit {Z Y : (BigFppfOver B S
     have h1 := representingMap_comp B S hS _ _ _ (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (associatedMap B S hS (e k)).1 a.hom
+      (associatedMap B S hS (e k)).val a.hom
     rw [representingMap_associatedMap] at h1
     have h2 : e k ≫ r = e k ≫ g := by
       rw [← h1]
@@ -187,7 +187,7 @@ theorem SectionCover.iUnion (hW : Space.IsOpenSubspace B S hS W) {K : Type u} [F
   let pS : P ⟶ Ysh := Sigma.desc pk
   let pp : P.obj ⟶ Y := pS.hom
   have hιp : ∀ k, (ι k).hom ≫ pp = p k := fun k =>
-    Sheaf.hom_ext_iff.mp (Sigma.ι_desc pk k)
+    Sheaf.hom_ext_iff.mp (Sigma.ι_comp_desc pk k)
   have hpp : Space.IsProper B S hS pp :=
     Space.isProper_of_isColimit_cofan B S hS ι hP (fun k => hY' k) hPalg hY pp
       (fun k => by rw [hιp k]; exact hp k)
@@ -210,13 +210,13 @@ theorem SectionCover.iUnion (hW : Space.IsOpenSubspace B S hS W) {K : Type u} [F
   have hinj : ∀ (k : K) (V : BigFppfOver B S hS) (a a' : (T' k).obj.obj (op V)),
       (e k).hom.app _ a = (e k).hom.app _ a' → a = a' := by
     intro k V a a' hh
-    have h' : (ι k).hom.app (op V) a.1 = (ι k).hom.app (op V) a'.1 := congrArg Subtype.val hh
+    have h' : (ι k).hom.app (op V) a.val = (ι k).hom.app (op V) a'.val := congrArg Subtype.val hh
     have hm := (NatTrans.mono_iff_mono_app _).1 (Sheaf.mono_hom_cofan_inj ι hP k) (op V)
     exact Subtype.ext ((mono_iff_injective _).1 hm h')
   have hdisj : ∀ (k l : K), k ≠ l → ∀ (V : BigFppfOver B S hS) (a : (T' k).obj.obj (op V))
       (b : (T' l).obj.obj (op V)), (e k).hom.app _ a = (e l).hom.app _ b →
         IsEmpty ((BigFppfOver.toScheme B S hS).obj V) := fun k l hkl V a b hh =>
-    Sheaf.isEmpty_toScheme_of_eq_of_ne ι hP hkl a.1 b.1 (congrArg Subtype.val hh)
+    Sheaf.isEmpty_toScheme_of_eq_of_ne ι hP hkl a.val b.val (congrArg Subtype.val hh)
   have hOI : ∀ k, Space.IsOpenImmersion B S hS (e k).hom := fun k =>
     (MorphismProperty.relative_isStableUnderBaseChange
       (MorphismProperty.inverseImage

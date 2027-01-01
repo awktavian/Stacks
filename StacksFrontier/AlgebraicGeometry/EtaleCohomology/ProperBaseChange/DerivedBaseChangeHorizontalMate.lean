@@ -92,9 +92,9 @@ public theorem etaleAbelianDerivedBaseChange_eq_mateEquiv_symm_derivedDirectImag
           (etaleAbelianDerivedAdjunction.{u, v} g)).symm
         (TwoSquare.mk _ _ _ _
           ((etaleAbelianDerivedDirectImageCompIso'.{u, v} g' f P hP₁).inv ≫
-            (etaleAbelianDerivedDirectImageCompIso'.{u, v} f' g P hP₂).hom))).natTrans := by
+            (etaleAbelianDerivedDirectImageCompIso'.{u, v} f' g P hP₂).hom))) := by
   rw [etaleAbelianDerivedBaseChange_eq_mateEquiv.{u, v} f g g' f' P hP₁ hP₂]
-  refine congrArg TwoSquare.natTrans ((Equiv.eq_symm_apply _).2 ?_)
+  refine (Equiv.eq_symm_apply _).2 ?_
   refine (iterated_mateEquiv_conjugateEquiv
     (etaleAbelianDerivedAdjunction.{u, v} f)
     (etaleAbelianDerivedAdjunction.{u, v} f')
@@ -116,7 +116,8 @@ base change map. -/
 public theorem etaleAbelianDerivedAdjunction_unit_app_comp_map_etaleAbelianDerivedBaseChange
     {X X' Y Y' : Scheme.{u}} (f : X ⟶ Y) (g : Y' ⟶ Y) (g' : X' ⟶ X) (f' : X' ⟶ Y')
     (hyp : g' ≫ f = f' ≫ g) (P : X' ⟶ Y) (hP₁ : P = g' ≫ f) (hP₂ : P = f' ≫ g)
-    (M : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
     (etaleAbelianDerivedAdjunction.{u, v} g).unit.app
         ((etaleAbelianDerivedDirectImage.{u, v} f).obj M) ≫
       (etaleAbelianDerivedDirectImage.{u, v} g).map

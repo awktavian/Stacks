@@ -16,7 +16,6 @@ public import StacksCore.Algebra.BrauerGroup.AlgClosed
 public import StacksCore.Algebra.BrauerGroup.BaseChange
 public import StacksCore.Algebra.BrauerGroup.Basic
 public import StacksCore.Algebra.Category.Grp.AB
-public import StacksCore.Algebra.Category.ModuleCat.Basic
 public import StacksCore.Algebra.Category.ModuleCat.ChangeOfRings
 public import StacksCore.Algebra.Category.ModuleCat.Dualizable
 public import StacksCore.Algebra.Category.ModuleCat.Limits
@@ -89,7 +88,6 @@ public import StacksCore.Algebra.Opposites
 public import StacksCore.Algebra.Polynomial.Derivative
 public import StacksCore.Algebra.Polynomial.Expand
 public import StacksCore.Algebra.Polynomial.Roots
-public import StacksCore.Algebra.QuadraticAlgebra.Standard
 public import StacksCore.Algebra.QuadraticAlgebra.TraceNorm
 public import StacksCore.Algebra.QuotSq
 public import StacksCore.Algebra.Split.Basic
@@ -213,7 +211,6 @@ public import StacksCore.CategoryTheory.Subobject.ArtinianObject
 public import StacksCore.CategoryTheory.Subobject.Basic
 public import StacksCore.CategoryTheory.Subobject.Lattice
 public import StacksCore.CategoryTheory.Subobject.Limits
-public import StacksCore.CategoryTheory.Subobject.MonoOver
 public import StacksCore.CategoryTheory.Subobject.NoetherianObject
 public import StacksCore.CategoryTheory.Yoneda
 public import StacksCore.Counterexamples.LocalHom
@@ -360,7 +357,6 @@ public import StacksCore.RingTheory.SimpleModule.WedderburnArtin
 public import StacksCore.RingTheory.SimpleRing.Basic
 public import StacksCore.RingTheory.SimpleRing.Centralizer
 public import StacksCore.RingTheory.SimpleRing.Defs
-public import StacksCore.RingTheory.SimpleRing.DivisionRing
 public import StacksCore.RingTheory.SimpleRing.End
 public import StacksCore.RingTheory.SimpleRing.Field
 public import StacksCore.RingTheory.SimpleRing.TensorProduct

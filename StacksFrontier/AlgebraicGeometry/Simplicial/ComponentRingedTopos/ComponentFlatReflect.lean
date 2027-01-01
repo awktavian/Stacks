@@ -72,12 +72,12 @@ namespace CategoryTheory.SimplicialSiteSituation
 /-- Abelian presheaves on the total site are sheafifiable at the site universe. -/
 local instance hasWeakSheafifyTotalSite (S : SimplicialSiteSituation.{u}) :
     HasWeakSheafify S.totalTopology AddCommGrpCat.{u} :=
-  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).1
+  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} S.totalTopology).isRightAdjoint
 
 /-- Abelian presheaves on a component are sheafifiable at the site universe. -/
 local instance hasWeakSheafifyComponentSite (S : SimplicialSiteSituation.{u})
     (n : SimplexCategory) : HasWeakSheafify (S.componentTopology n) AddCommGrpCat.{u} :=
-  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} (S.componentTopology n)).1
+  (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} (S.componentTopology n)).isRightAdjoint
 
 /-- On the total site the maps inverted by sheafification of abelian presheaves are the locally
 bijective ones. -/

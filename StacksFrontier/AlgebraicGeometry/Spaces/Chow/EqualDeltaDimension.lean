@@ -175,7 +175,7 @@ theorem exists_bijective_residueFieldHom_of_mono (hX : IsAlgebraicSpace B S hS X
     (hq : q.class B S hS X = x) (hmono : Mono (fieldMorphism B S hS X q)) :
     ∃ (φ : residueField B S hS X hXdec x →+* q.carrier)
       (g : q.siteObject B S hS X ⟶
-        (residueFieldRepresentative B S hS X hXdec x).1.siteObject B S hS X),
+        (residueFieldRepresentative B S hS X hXdec x).val.siteObject B S hS X),
       Function.Bijective φ ∧
         B.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ) ∧
           yoneda.map g ≫ residueFieldMorphism B S hS X hXdec x = fieldMorphism B S hS X q := by
@@ -189,7 +189,7 @@ theorem exists_bijective_residueFieldHom_of_mono (hX : IsAlgebraicSpace B S hS X
   have hspec : B.inclusion.map g.left = Spec.map (CommRingCat.ofHom φ) := by
     rw [hφDef]; simp
   have hleftIso : IsIso (B.inclusion.map g.left) := by
-    show IsIso ((BigFppfOver.toScheme B S hS).map g)
+    change IsIso ((BigFppfOver.toScheme B S hS).map g)
     infer_instance
   have hφiso : IsIso (Spec.map (CommRingCat.ofHom φ)) := by rw [← hspec]; infer_instance
   have hSpecIso : IsIso (Scheme.Spec.map (CommRingCat.ofHom φ).op) := hφiso
@@ -255,7 +255,7 @@ theorem inclusion_map_left_eq_spec_residueFieldMap {CX CY : BigFppfOver B S hS} 
     rw [← toScheme_map_siteHom_schemePointRepresentative B S hS CY,
       ← toScheme_map_siteHom_schemePointRepresentative B S hS CX u]
     exact k1
-  show (BigFppfOver.toScheme B S hS).map gh = _
+  change (BigFppfOver.toScheme B S hS).map gh = _
   exact (cancel_mono (((BigFppfOver.toScheme B S hS).obj CY).fromSpecResidueField
     ((BigFppfOver.toScheme B S hS).map h u))).1
     (hcan.trans (Scheme.Hom.SpecMap_residueFieldMap_fromSpecResidueField _ u).symm)
@@ -305,7 +305,7 @@ theorem finite_residueFieldHom_of_finite_residueFieldMap
   obtain ⟨g₀, hg₀spec, hg₀sq⟩ :
       ∃ g : _, _ ∧ _ := residueFieldHom_spec B S hS X Y hY hXdec hYdec f x
   have : Mono (residueFieldMorphism B S hS Y hYdec (pointsMap B S hS X f x)) :=
-    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).2.2
+    (residueFieldRepresentative B S hS Y hYdec (pointsMap B S hS X f x)).property.2
   have hm := comp_eq_comp_of_yoneda_squares gX g₀ gh gY qu.siteHom qv.siteHom h _ _ α β f
     hgXsq hgYsq hg₀sq hghsq hcomm
   have hA : B.inclusion.map gX.left ≫ B.inclusion.map g₀.left =

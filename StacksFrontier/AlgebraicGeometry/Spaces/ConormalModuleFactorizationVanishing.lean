@@ -70,10 +70,10 @@ of that subspace.**  Let `Z'` be a closed subspace of `X'` and let `g : X ⟶ X'
 the inclusion of `Z'`.  Then the comorphism `g^♯ : 𝒪_{X'} ⟶ g_*𝒪_X` of [Stacks Project,
 Tag 03G8] carries every section of the defining ideal of `Z'` over an étale chart to zero. -/
 theorem structureSharp_app_eq_zero_of_mem_definingIdealAt
-    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1)
-    (u : X ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj)
+    (u : X ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hu : g = u ≫ subspaceInclusion B S hS X' Z')
-    (U : (SmallEtale B S hS X'.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X'.obj)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X').obj.obj U))
     (ha : a ∈ definingIdealAt B S hS X' Z' U) :
     ((structureSharp B S hS g).hom.app U).hom a = 0 := by
@@ -87,15 +87,15 @@ through the inclusion of a closed subspace `Z'` of `X'`, the inverse image along
 inclusion `𝓘' ⊆ 𝒪_{X'}` followed by the canonical comparison `g^*𝒪_{X'} ⟶ 𝒪_X` of
 `AlgebraicGeometry.Space.structureModulePullbackMap` is the zero morphism. -/
 theorem modulePullback_definingIdealSheaf_ι_comp_structureModulePullbackMap_eq_zero
-    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1)
-    (u : X ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj)
+    (u : X ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hu : g = u ≫ subspaceInclusion B S hS X' Z') :
     (modulePullback B S hS g).map (definingIdealSheaf B S hS X' Z').ι ≫
         structureModulePullbackMap B S hS g =
       (0 : (modulePullback B S hS g).obj
           (definingIdealSheaf B S hS X' Z').toSheafOfModules ⟶
         SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)) := by
+          (smallEtaleRingedSite B S hS X.obj X.property).O)) := by
   refine ((modulePullbackAdjunction B S hS g).homEquiv _ _).injective ?_
   refine Eq.trans ((modulePullbackAdjunction B S hS g).homEquiv_naturality_left
     (definingIdealSheaf B S hS X' Z').ι (structureModulePullbackMap B S hS g)) ?_
@@ -106,21 +106,21 @@ theorem modulePullback_definingIdealSheaf_ι_comp_structureModulePullbackMap_eq_
   refine Eq.trans (Sheaf.hom_congr_app_apply
     (moduleSheafFunctor_map_homEquiv_structureModulePullbackMap B S hS g) U
     ((definingIdealSheaf B S hS X' Z').ι.val.app U x)) ?_
-  exact structureSharp_app_eq_zero_of_mem_definingIdealAt B S hS g Z' u hu U _ x.2
+  exact structureSharp_app_eq_zero_of_mem_definingIdealAt B S hS g Z' u hu U _ x.property
 
 /-! ### The conormal map of such a square -/
 
 section Square
 
-variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The map of defining ideal sheaves of a square whose ambient morphism factors through the
 lower subspace is zero**, read after the inverse image along the inclusion of `Z`. -/
 theorem idealSheafMap_eq_zero_of_factors
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (u : X ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (u : X ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hu : g = u ≫ subspaceInclusion B S hS X' Z') :
     (show (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
           ((modulePullback B S hS g).obj
@@ -144,7 +144,7 @@ inclusion `Z' ⟶ X'` then the canonical map `f^*𝒞_{Z'/X'} ⟶ 𝒞_{Z/X}` of
 Tag 04CP] is the zero morphism. -/
 theorem conormalMap_eq_zero_of_factors
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
-    (u : X ⟶ (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+    (u : X ⟶ (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
     (hu : g = u ≫ subspaceInclusion B S hS X' Z') :
     conormalMap B S hS Z Z' g f hsq = 0 :=
   (conormalMap_eq B S hS Z Z' g f hsq).trans
@@ -162,15 +162,15 @@ ambient spaces and `f : Z ⟶ Z'`, `f' : Z' ⟶ Z''` of the subspaces making bot
 if `g ≫ g'` factors through the inclusion `Z'' ⟶ X''` then
 `f^*𝒞_{Z''/X''} ⟶ f^*𝒞_{Z'/X'} ⟶ 𝒞_{Z/X}` is zero. -/
 theorem comp_conormalMap_eq_zero_of_factors (g : X ⟶ X') (g' : X' ⟶ X'')
-    (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1)
-    (Z'' : ClosedSubspaces B S hS X''.1)
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
-    (f' : (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+    (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj)
+    (Z'' : ClosedSubspaces B S hS X''.obj)
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
+    (f' : (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' Z')
     (hsq' : subspaceInclusion B S hS X' Z' ≫ g' = f' ≫ subspaceInclusion B S hS X'' Z'')
-    (u : X ⟶ (⟨Z''.1.toFunctor, Z''.2.1⟩ : AlgebraicSpaces B S hS))
+    (u : X ⟶ (⟨Z''.val.toFunctor, Z''.property.1⟩ : AlgebraicSpaces B S hS))
     (hu : g ≫ g' = u ≫ subspaceInclusion B S hS X'' Z'') :
     (modulePullback B S hS f).map (conormalMap B S hS Z' Z'' g' f' hsq') ≫
       conormalMap B S hS Z Z' g f hsq = 0 := by

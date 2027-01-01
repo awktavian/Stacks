@@ -109,13 +109,13 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W Bas Bas₀ : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1) (hZ : IsFirstOrderThickening B S hS X Z.1)
+  {X W Bas Bas₀ : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj) (hZ : IsFirstOrderThickening B S hS X Z.val)
   (c : X ⟶ W)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   (hc : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
-  (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+  (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
   (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶
     conormalModule B S hS X Z)
 
@@ -177,7 +177,7 @@ This is
 `AlgebraicGeometry.Space.app_liftRestrictedSharpThroughThickening_eq` with the index
 transported, exactly as
 `AlgebraicGeometry.Space.exists_thickeningLiftChartSiteHom_of_index` transports it. -/
-theorem app_movedThickeningLift_eq (V : SmallEtale B S hS W.1)
+theorem app_movedThickeningLift_eq (V : SmallEtale B S hS W.obj)
     (s : ToType ((structureRingSheafInverseImage B S hS qb).obj.obj (op V))) :
     (thickeningLiftOfIndex B S hS Z c (e₀ ≫ subspaceInclusion B S hS W W₀) hc
       (liftRestrictedSharpThroughThickening B S hS Z W₀ e₀
@@ -212,7 +212,7 @@ transported comorphism of `c` the reduction is computed by
 theorem movedThickeningLift_g_comp_reduction_eq :
     (movedThickeningLift B S hS Z W₀ hZ c e₀ hc b θ).g ≫
         pullbackRingSheafMap (SmallEtale.topology B S hS
-            (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)
+            (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)
           (smallToposMorphismTypeU B S hS e₀).pushforward
           (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z)) =
       structureSharpRingInverseImage B S hS (subspaceInclusion B S hS W W₀) ≫
@@ -261,18 +261,18 @@ discharged: `hred` by
 `AlgebraicGeometry.Space.comp_reduction_eq_of_movedThickeningLift` and `hbase` by
 `AlgebraicGeometry.Space.app_movedThickeningLift_eq`. -/
 theorem exists_hom_of_movedThickeningLift :
-    ∃ ε : X.1 ⟶ W.1, ε ≫ qb.hom = p.hom ∧ Z.1.ι ≫ ε = Z.1.ι ≫ c.hom ∧
-      ∀ (V : SmallEtale B S hS W.1)
-        [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
+    ∃ ε : X.obj ⟶ W.obj, ε ≫ qb.hom = p.hom ∧ Z.val.ι ≫ ε = Z.val.ι ≫ c.hom ∧
+      ∀ (V : SmallEtale B S hS W.obj)
+        [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
         (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-        (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-          (SmallEtale.toOver B S hS W.1).obj V),
+        (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+          (SmallEtale.toOver B S hS W.obj).obj V),
         (BigFppfOver.toScheme B S hS).map ψ =
             thickeningLiftChartHom B S hS Z hZ.1 c
               (thickeningLiftOfIndex B S hS Z c (e₀ ≫ subspaceInclusion B S hS W W₀) hc
       (liftRestrictedSharpThroughThickening B S hS Z W₀ e₀
         (movedThickeningLift B S hS Z W₀ hZ c e₀ hc b θ).g)) V j →
-        j.right.unop.1.hom ≫ ε = yoneda.map ψ ≫ V.1.hom :=
+        j.right.unop.obj.hom ≫ ε = yoneda.map ψ ≫ V.obj.hom :=
   exists_hom_of_thickeningLiftRingSheaf B S hS Z hZ.1 c
     (thickeningLiftOfIndex B S hS Z c (e₀ ≫ subspaceInclusion B S hS W W₀) hc
       (liftRestrictedSharpThroughThickening B S hS Z W₀ e₀
@@ -312,19 +312,19 @@ the transport to the site of `W₀` is injective
 (`AlgebraicGeometry.Space.liftRestrictedSharpThroughThickening_injective`). -/
 theorem restrictedSharpThroughThickening_eq_movedThickeningLift_g (ε : X ⟶ W)
     (hres : subspaceInclusion B S hS X Z ≫ ε = e₀ ≫ subspaceInclusion B S hS W W₀)
-    (hchart : ∀ (Q : SmallEtale B S hS W.1)
+    (hchart : ∀ (Q : SmallEtale B S hS W.obj)
         (_ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS W.1).obj Q)))
+          ((SmallEtale.toOver B S hS W.obj).obj Q)))
         (j : StructuredArrow (op (chartBaseChange B S hS c Q))
           (comparisonFunctor B S hS X).op)
-        (ψ : (SmallEtale.toOver B S hS X.1).obj j.right.unop ⟶
-          (SmallEtale.toOver B S hS W.1).obj Q),
+        (ψ : (SmallEtale.toOver B S hS X.obj).obj j.right.unop ⟶
+          (SmallEtale.toOver B S hS W.obj).obj Q),
       (BigFppfOver.toScheme B S hS).map ψ =
           thickeningLiftChartHom B S hS Z hZ.1 c
             (thickeningLiftOfIndex B S hS Z c (e₀ ≫ subspaceInclusion B S hS W W₀) hc
               (liftRestrictedSharpThroughThickening B S hS Z W₀ e₀
                 (movedThickeningLift B S hS Z W₀ hZ c e₀ hc b θ).g)) Q j →
-        j.right.unop.1.hom ≫ ε.hom = yoneda.map ψ ≫ Q.1.hom) :
+        j.right.unop.obj.hom ≫ ε.hom = yoneda.map ψ ≫ Q.obj.hom) :
     restrictedSharpThroughThickening B S hS Z W₀ ε e₀ hres =
       (movedThickeningLift B S hS Z W₀ hZ c e₀ hc b θ).g := by
   have hA : structureSharpThroughThickeningAt B S hS Z ε

@@ -14,12 +14,12 @@ public import StacksFrontier.Topology.Dimension.KrullSupplement
 
 The small étale site of an algebraic space `X` over a scheme `S : Scheme.{u}` has its objects in
 `Type (u + 1)` and its morphisms in `Type u`, so `AlgebraicGeometry.Space.smallEtaleRingedTopos`
-is a `RingedTopos.{u, u + 1, u}`.
+is a `RingedSite.{u + 1, u, u}`.
 
 The site is essentially small at `u` (`AlgebraicGeometry.Space.SmallEtale.instEssentiallySmall`),
 so it is equivalent to its small model `SmallModel.{u} (SmallEtale B S hS X.1) : Type u`.
 Transporting the étale topology and the structure sheaf along that equivalence gives a
-`RingedTopos.{u, u, u}` whose sheaves of modules are equivalent to the `𝒪_X`-modules.
+`RingedSite.{u, u, u}` whose sheaves of modules are equivalent to the `𝒪_X`-modules.
 
 ## Main definitions
 
@@ -30,7 +30,7 @@ The étale topology on the model is `AlgebraicGeometry.Space.smallEtaleModelTopo
   with its small model.
 * `AlgebraicGeometry.Space.smallEtaleModelStructureSheaf`: the structure sheaf of the model, the
   restriction of `𝒪_X` along the comparison.
-* `AlgebraicGeometry.Space.smallEtaleModelRingedTopos`: **the model**, a `RingedTopos.{u, u, u}`.
+* `AlgebraicGeometry.Space.smallEtaleModelRingedTopos`: **the model**, a `RingedSite.{u, u, u}`.
 * `AlgebraicGeometry.Space.toSmallEtaleHom` and `AlgebraicGeometry.Space.fromSmallEtaleHom`: the
   two comparisons between the model and `(X_étale, 𝒪_X)` as morphisms of ringed topoi.
 * `AlgebraicGeometry.Space.smallEtaleModelModuleRestriction` and
@@ -76,36 +76,36 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 /-- The comparison of the small étale site of `X` with its small model in `Type u`, which exists
 because the small étale site is essentially small at `u`. -/
 abbrev smallEtaleModelEquiv :
-    SmallEtale B S hS X.1 ≌ SmallModel.{u} (SmallEtale B S hS X.1) :=
-  equivSmallModel.{u} (SmallEtale B S hS X.1)
+    SmallEtale B S hS X.obj ≌ SmallModel.{u} (SmallEtale B S hS X.obj) :=
+  equivSmallModel.{u} (SmallEtale B S hS X.obj)
 
 /-- The structure sheaf of the model: the restriction of `𝒪_X` along the comparison. -/
 abbrev smallEtaleModelStructureSheaf :
-    Sheaf (smallEtaleModelTopology B S hS X.1) CommRingCat.{u} :=
+    Sheaf (smallEtaleModelTopology B S hS X.obj) CommRingCat.{u} :=
   ((smallEtaleModelEquiv B S hS X).inverse.sheafPushforwardContinuous CommRingCat.{u}
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)).obj
-      (structureSheaf B S hS X.1 X.2)
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)).obj
+      (structureSheaf B S hS X.obj X.property)
 
 /-- **The `Type u`-presented model of the small étale ringed topos of `X`.**  Its site is the
 small model of the small étale site of `X`, with the induced topology, and its structure sheaf is
 the restriction of `𝒪_X`.  Unlike `AlgebraicGeometry.Space.smallEtaleRingedTopos`, a
-`RingedTopos.{u, u + 1, u}`, this is a `RingedTopos.{u, u, u}`. -/
-def smallEtaleModelRingedTopos : RingedTopos.{u, u, u} where
-  C := SmallModel.{u} (SmallEtale B S hS X.1)
-  J := smallEtaleModelTopology B S hS X.1
+`RingedSite.{u + 1, u, u}`, this is a `RingedSite.{u, u, u}`. -/
+def smallEtaleModelRingedTopos : RingedSite.{u, u, u} where
+  C := SmallModel.{u} (SmallEtale B S hS X.obj)
+  J := smallEtaleModelTopology B S hS X.obj
   O := smallEtaleModelStructureSheaf B S hS X
 
 /-- The site of `AlgebraicGeometry.Space.smallEtaleModelRingedTopos` is the small model of the
 small étale site. -/
 @[simp]
 theorem smallEtaleModelRingedTopos_C :
-    (smallEtaleModelRingedTopos B S hS X).C = SmallModel.{u} (SmallEtale B S hS X.1) := rfl
+    (smallEtaleModelRingedTopos B S hS X).C = SmallModel.{u} (SmallEtale B S hS X.obj) := rfl
 
 /-- The topology of `AlgebraicGeometry.Space.smallEtaleModelRingedTopos` is the induced topology
 on the small model. -/
 @[simp]
 theorem smallEtaleModelRingedTopos_J :
-    (smallEtaleModelRingedTopos B S hS X).J = smallEtaleModelTopology B S hS X.1 := rfl
+    (smallEtaleModelRingedTopos B S hS X).J = smallEtaleModelTopology B S hS X.obj := rfl
 
 /-- The structure sheaf of `AlgebraicGeometry.Space.smallEtaleModelRingedTopos` is the restriction
 of `𝒪_X`. -/
@@ -121,11 +121,11 @@ structure sheaf of the model: the unit isomorphism of Mathlib's equivalence of s
 def toSmallEtaleStructureIso :
     (smallEtaleRingedTopos B S hS X).O ≅
       ((smallEtaleModelEquiv B S hS X).functor.sheafPushforwardContinuous CommRingCat.{u}
-        (SmallEtale.topology B S hS X.1) (smallEtaleModelTopology B S hS X.1)).obj
+        (SmallEtale.topology B S hS X.obj) (smallEtaleModelTopology B S hS X.obj)).obj
           (smallEtaleModelRingedTopos B S hS X).O :=
-  (Equivalence.sheafCongr (SmallEtale.topology B S hS X.1) (smallEtaleModelTopology B S hS X.1)
+  (Equivalence.sheafCongr (SmallEtale.topology B S hS X.obj) (smallEtaleModelTopology B S hS X.obj)
     (smallEtaleModelEquiv B S hS X) CommRingCat.{u}).unitIso.app
-      (structureSheaf B S hS X.1 X.2)
+      (structureSheaf B S hS X.obj X.property)
 
 /-- **The comparison of the model with the small étale ringed topos of `X`, as a morphism of
 ringed topoi `(model) ⟶ (X_étale, 𝒪_X)`.**  Its underlying continuous functor is the comparison
@@ -135,7 +135,7 @@ def toSmallEtaleHom :
     RingedToposSiteHom (smallEtaleModelRingedTopos B S hS X) (smallEtaleRingedTopos B S hS X) where
   u := (smallEtaleModelEquiv B S hS X).functor
   isContinuous := inferInstanceAs ((smallEtaleModelEquiv B S hS X).functor.IsContinuous
-    (SmallEtale.topology B S hS X.1) (smallEtaleModelTopology B S hS X.1))
+    (SmallEtale.topology B S hS X.obj) (smallEtaleModelTopology B S hS X.obj))
   fSharp := (toSmallEtaleStructureIso B S hS X).hom
 
 /-- The underlying functor of `AlgebraicGeometry.Space.toSmallEtaleHom` is the comparison functor
@@ -163,7 +163,7 @@ def fromSmallEtaleHom :
     RingedToposSiteHom (smallEtaleRingedTopos B S hS X) (smallEtaleModelRingedTopos B S hS X) where
   u := (smallEtaleModelEquiv B S hS X).inverse
   isContinuous := inferInstanceAs ((smallEtaleModelEquiv B S hS X).inverse.IsContinuous
-    (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1))
+    (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj))
   fSharp := 𝟙 _
 
 /-- The underlying functor of `AlgebraicGeometry.Space.fromSmallEtaleHom` is the inverse of the
@@ -184,7 +184,7 @@ theorem fromSmallEtaleHom_fSharp :
 étale site of `X` with its model have the limits of a complete category in the universe shape of
 `AddCommGrpCat.{u}`: they are essentially small at `u`. -/
 instance hasLimitsOfShape_structuredArrow_smallEtaleModelEquiv_inverse_op
-    (W : (SmallEtale B S hS X.1)ᵒᵖ) (A : Type (u + 1)) [Category.{u} A] [HasLimits A] :
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ) (A : Type (u + 1)) [Category.{u} A] [HasLimits A] :
     HasLimitsOfShape (StructuredArrow W (smallEtaleModelEquiv B S hS X).inverse.op) A :=
   have : EssentiallySmall.{u}
       (StructuredArrow W (smallEtaleModelEquiv B S hS X).inverse.op) := inferInstance
@@ -194,22 +194,22 @@ instance hasLimitsOfShape_structuredArrow_smallEtaleModelEquiv_inverse_op
 sections over the objects of the model, as a sheaf of modules over the restricted structure
 sheaf. -/
 abbrev smallEtaleModelModuleRestriction :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
-      SheafOfModules.{u} (ringRestriction (smallEtaleModelTopology B S hS X.1)
-        (SmallEtale.topology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse
+    Modules.{u, u} B S hS X.obj X.property ⥤
+      SheafOfModules.{u} (ringRestriction (smallEtaleModelTopology B S hS X.obj)
+        (SmallEtale.topology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse
         (structureRingSheaf B S hS X)) :=
-  moduleRestriction.{u} (smallEtaleModelTopology B S hS X.1) (SmallEtale.topology B S hS X.1)
+  moduleRestriction.{u} (smallEtaleModelTopology B S hS X.obj) (SmallEtale.topology B S hS X.obj)
     (smallEtaleModelEquiv B S hS X).inverse (structureRingSheaf B S hS X)
 
 /-- **The Comparison Lemma for `𝒪_X`-modules and the model.**  Restriction of sheaves of
 `𝒪_X`-modules to the model is an equivalence of categories. -/
 def smallEtaleModelModulesEquiv :
-    Modules.{u, u} B S hS X.1 X.2 ≌
-      SheafOfModules.{u} (ringRestriction (smallEtaleModelTopology B S hS X.1)
-        (SmallEtale.topology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse
+    Modules.{u, u} B S hS X.obj X.property ≌
+      SheafOfModules.{u} (ringRestriction (smallEtaleModelTopology B S hS X.obj)
+        (SmallEtale.topology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse
         (structureRingSheaf B S hS X)) :=
-  moduleRestrictionEquivalence.{u} (smallEtaleModelTopology B S hS X.1)
-    (SmallEtale.topology B S hS X.1) (smallEtaleModelEquiv B S hS X).inverse
+  moduleRestrictionEquivalence.{u} (smallEtaleModelTopology B S hS X.obj)
+    (SmallEtale.topology B S hS X.obj) (smallEtaleModelEquiv B S hS X).inverse
     (structureRingSheaf B S hS X)
 
 /-- The functor of `AlgebraicGeometry.Space.smallEtaleModelModulesEquiv` is restriction of

@@ -156,7 +156,7 @@ theorem existsUnique_section_homology_presheafComplex_of_isKInjective
       ((presheafComplex X M).homology 0 ⋙ CategoryTheory.forget AddCommGrpCat.{u}) Y}
     (hx : x.IsCompatible) :
     ∃! s : ((presheafComplex X M).homology 0 ⋙ CategoryTheory.forget AddCommGrpCat.{u}).sections,
-      ∀ i, s.1 (op (Y i)) = x i :=
+      ∀ i, s.val (op (Y i)) = x i :=
   hx.existsUnique_section hY
     (isSheaf_forget_of_isSheaf (isSheaf_homology_presheafComplex_of_isKInjective X M hM))
 

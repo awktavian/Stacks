@@ -38,29 +38,30 @@ variable (D : Situation.{u})
 functions**: under the identification of the functions on `π⁻¹U` with `Sym(Γ(L, U))`, an element
 of `Symᵏ(Γ(L, U))` is the homogeneous function of the corresponding section of `Symᵏ(L)`. -/
 theorem Situation.symSectionsRingEquiv_coe (U : D.X.affineOpens) (k : ℕ)
-    (y : SymPow.symmetricPower k Γ(D.X, U.1) Γ(D.L, U.1)) :
-    D.symSectionsRingEquiv U (y : SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1)) =
-      D.totalFunction k U.1 (Stacks.SymAlgSections.pieceUnit D.L U.2 k y) := by
+    (y : SymPow.symmetricPower k Γ(D.X, U.val) Γ(D.L, U.val)) :
+    D.symSectionsRingEquiv U (y : SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val)) =
+      D.totalFunction k U.val (Stacks.SymAlgSections.pieceUnit D.L U.property k y) := by
   have h1 : DirectSum.decomposeRingEquiv
-      (fun n : ℕ => SymPow.symmetricPower n Γ(D.X, U.1) Γ(D.L, U.1))
-      (y : SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1)) = DirectSum.of _ k y :=
-    DirectSum.decompose_coe (fun n : ℕ => SymPow.symmetricPower n Γ(D.X, U.1) Γ(D.L, U.1)) y
+      (fun n : ℕ => SymPow.symmetricPower n Γ(D.X, U.val) Γ(D.L, U.val))
+      (y : SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val)) = DirectSum.of _ k y :=
+    DirectSum.decompose_coe (fun n : ℕ => SymPow.symmetricPower n Γ(D.X, U.val) Γ(D.L, U.val)) y
   unfold Situation.totalFunction
   rw [D.universalAlgebraMap_app_eq_sectionsIso U]
-  show (D.sectionsIso U).hom.hom (Stacks.RelativeSpec.ungradedSectionsRingEquiv D.X
-    D.symmetricAlgebra D.symmetricAlgebra_mul_comm U.2
-      (Stacks.SymAlgSections.symPowersRingEquiv D.L U.2 (DirectSum.decomposeRingEquiv
-        (fun n : ℕ => SymPow.symmetricPower n Γ(D.X, U.1) Γ(D.L, U.1))
-          (y : SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1))))) = _
+  change (D.sectionsIso U).hom.hom (Stacks.RelativeSpec.ungradedSectionsRingEquiv D.X
+    D.symmetricAlgebra D.symmetricAlgebra_mul_comm U.property
+      (Stacks.SymAlgSections.symPowersRingEquiv D.L U.property (DirectSum.decomposeRingEquiv
+        (fun n : ℕ => SymPow.symmetricPower n Γ(D.X, U.val) Γ(D.L, U.val))
+          (y : SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val))))) = _
   rw [h1]
   exact congrArg (fun z => (D.sectionsIso U).hom.hom
     ((Stacks.RelativeSpec.ungradedCommUnit D.X D.symmetricAlgebra
-      D.symmetricAlgebra_mul_comm U.1).hom z)) (Stacks.SymAlgSections.ofSymPowers_of D.L U.2 k y)
+      D.symmetricAlgebra_mul_comm U.val).hom z)) (Stacks.SymAlgSections.ofSymPowers_of D.L
+          U.property k y)
 
 /-- The fibre coordinate of a basis of `Γ(L, U)` is the variable of the polynomial ring. -/
 theorem Situation.polynomialAlgEquiv_ι (U : D.X.affineOpens)
-    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.1) Γ(D.L, U.1)) :
-    D.polynomialAlgEquiv U b (SymmetricAlgebra.ι Γ(D.X, U.1) Γ(D.L, U.1) (b PUnit.unit)) =
+    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.val) Γ(D.L, U.val)) :
+    D.polynomialAlgEquiv U b (SymmetricAlgebra.ι Γ(D.X, U.val) Γ(D.L, U.val) (b PUnit.unit)) =
       Polynomial.X := by
   unfold Situation.polynomialAlgEquiv
   rw [AlgEquiv.trans_apply, SymmetricAlgebra.equivMvPolynomial_ι_apply]
@@ -68,10 +69,11 @@ theorem Situation.polynomialAlgEquiv_ι (U : D.X.affineOpens)
 
 /-- **The symmetric powers are the monomials of the polynomial model.** -/
 theorem Situation.polynomialAlgEquiv_mem_range_monomial (U : D.X.affineOpens)
-    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.1) Γ(D.L, U.1)) (k : ℕ)
-    {y : SymmetricAlgebra Γ(D.X, U.1) Γ(D.L, U.1)}
-    (hy : y ∈ SymPow.symmetricPower k Γ(D.X, U.1) Γ(D.L, U.1)) :
-    D.polynomialAlgEquiv U b y ∈ LinearMap.range (monomial k : Γ(D.X, U.1) →ₗ[Γ(D.X, U.1)] _) := by
+    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.val) Γ(D.L, U.val)) (k : ℕ)
+    {y : SymmetricAlgebra Γ(D.X, U.val) Γ(D.L, U.val)}
+    (hy : y ∈ SymPow.symmetricPower k Γ(D.X, U.val) Γ(D.L, U.val)) :
+    D.polynomialAlgEquiv U b y ∈ LinearMap.range (monomial k : Γ(D.X, U.val)
+        →ₗ[Γ(D.X, U.val)] _) := by
   induction k generalizing y with
   | zero =>
       rw [SymPow.symmetricPower, pow_zero, Submodule.one_eq_range] at hy
@@ -82,7 +84,7 @@ theorem Situation.polynomialAlgEquiv_mem_range_monomial (U : D.X.affineOpens)
       refine Submodule.mul_induction_on hy (fun y₁ hy₁ y₂ hy₂ => ?_) (fun y₁ y₂ h₁ h₂ => ?_)
       · obtain ⟨c₁, hc₁⟩ := ih hy₁
         obtain ⟨m, rfl⟩ := hy₂
-        have hspan : m ∈ Submodule.span Γ(D.X, U.1) {b PUnit.unit} := by
+        have hspan : m ∈ Submodule.span Γ(D.X, U.val) {b PUnit.unit} := by
           simpa only [Set.range_unique] using b.mem_span m
         obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.1 hspan
         refine ⟨c₁ * c, ?_⟩
@@ -95,11 +97,11 @@ theorem Situation.polynomialAlgEquiv_mem_range_monomial (U : D.X.affineOpens)
 
 /-- **A monomial of the polynomial model comes from a symmetric power.** -/
 theorem Situation.polynomialAlgEquiv_symm_monomial_mem (U : D.X.affineOpens)
-    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.1) Γ(D.L, U.1)) (k : ℕ) (c : Γ(D.X, U.1)) :
+    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.val) Γ(D.L, U.val)) (k : ℕ) (c : Γ(D.X, U.val)) :
     (D.polynomialAlgEquiv U b).symm (monomial k c) ∈
-      SymPow.symmetricPower k Γ(D.X, U.1) Γ(D.L, U.1) := by
+      SymPow.symmetricPower k Γ(D.X, U.val) Γ(D.L, U.val) := by
   have h : (D.polynomialAlgEquiv U b).symm (monomial k c) =
-      c • (SymmetricAlgebra.ι Γ(D.X, U.1) Γ(D.L, U.1) (b PUnit.unit)) ^ k := by
+      c • (SymmetricAlgebra.ι Γ(D.X, U.val) Γ(D.L, U.val) (b PUnit.unit)) ^ k := by
     rw [AlgEquiv.symm_apply_eq, map_smul, map_pow, D.polynomialAlgEquiv_ι,
       Polynomial.smul_eq_C_mul, Polynomial.C_mul_X_pow_eq_monomial]
   rw [h]
@@ -109,21 +111,21 @@ theorem Situation.polynomialAlgEquiv_symm_monomial_mem (U : D.X.affineOpens)
 /-- **Over a trivializing affine open the homogeneous functions of degree `k` are the images of
 the monomials `c Xᵏ` of the polynomial model.** -/
 theorem Situation.exists_totalFunction_iff (U : D.X.affineOpens)
-    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.1) Γ(D.L, U.1)) (k : ℕ)
-    (a : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.1)) :
-    (∃ x, D.totalFunction k U.1 x = a) ↔
-      ∃ c : Γ(D.X, U.1), D.polynomialSectionsRingEquiv U b (monomial k c) = a := by
+    (b : Module.Basis PUnit.{u + 1} Γ(D.X, U.val) Γ(D.L, U.val)) (k : ℕ)
+    (a : Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U.val)) :
+    (∃ x, D.totalFunction k U.val x = a) ↔
+      ∃ c : Γ(D.X, U.val), D.polynomialSectionsRingEquiv U b (monomial k c) = a := by
   constructor
   · rintro ⟨x, rfl⟩
-    obtain ⟨y, rfl⟩ := (Stacks.SymAlgSections.pieceUnit D.L U.2 k).surjective x
-    obtain ⟨c, hc⟩ := D.polynomialAlgEquiv_mem_range_monomial U b k y.2
+    obtain ⟨y, rfl⟩ := (Stacks.SymAlgSections.pieceUnit D.L U.property k).surjective x
+    obtain ⟨c, hc⟩ := D.polynomialAlgEquiv_mem_range_monomial U b k y.property
     refine ⟨c, ?_⟩
     rw [← D.symSectionsRingEquiv_coe]
-    show D.symSectionsRingEquiv U ((D.polynomialAlgEquiv U b).symm (monomial k c)) = _
-    rw [show (monomial k c : Γ(D.X, U.1)[X]) = D.polynomialAlgEquiv U b y from hc,
+    change D.symSectionsRingEquiv U ((D.polynomialAlgEquiv U b).symm (monomial k c)) = _
+    rw [show (monomial k c : Γ(D.X, U.val)[X]) = D.polynomialAlgEquiv U b y from hc,
       AlgEquiv.symm_apply_apply]
   · rintro ⟨c, rfl⟩
-    refine ⟨Stacks.SymAlgSections.pieceUnit D.L U.2 k
+    refine ⟨Stacks.SymAlgSections.pieceUnit D.L U.property k
       ⟨_, D.polynomialAlgEquiv_symm_monomial_mem U b k c⟩, ?_⟩
     rw [← D.symSectionsRingEquiv_coe]
     rfl
@@ -183,13 +185,13 @@ theorem Situation.formsSectionsIso_inv_mem_gradedTotalForms (p n : ℕ) :
   induction hz using Submodule.span_induction with
   | mem y hy =>
       obtain ⟨deg, a, hn, rfl⟩ := hy
-      have ha : ∀ i, ∃ x, D.totalFunction (deg i) U x = (a i).1 := fun i => by
-        obtain ⟨_, ⟨c, rfl⟩, hc⟩ := (a i).2
+      have ha : ∀ i, ∃ x, D.totalFunction (deg i) U x = (a i).val := fun i => by
+        obtain ⟨_, ⟨c, rfl⟩, hc⟩ := (a i).property
         exact (D.exists_totalFunction_iff ⟨U, hU⟩ b (deg i) _).2 ⟨c, hc⟩
-      have hω := D.mem_gradedTotalForms (W := U) ⟨deg, fun i => (a i).1, ha, hn, rfl⟩
+      have hω := D.mem_gradedTotalForms (W := U) ⟨deg, fun i => (a i).val, ha, hn, rfl⟩
       rw [Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_inv_smul_ιMulti_D
         D.totalToBase (hU.preimage D.totalSpaceToBase) hV
-        (Situation.preimage_le_preimage_comp e) p (a 0).1 fun i => (a i.succ).1]
+        (Situation.preimage_le_preimage_comp e) p (a 0).val fun i => (a i.succ).val]
       exact hω
   | zero =>
       rw [show φ (0 : ⋀[Γ(D.totalSpace, D.totalSpaceToBase ⁻¹ᵁ U)]^p

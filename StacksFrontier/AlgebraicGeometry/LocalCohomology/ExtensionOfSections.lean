@@ -208,7 +208,7 @@ public theorem exists_idealPow_hom_of_section_on_affine_of_torsionFree
     exact smul_eq_zero_of_pow_smul_eq_zero a k y hy b (hle hb)
   obtain ⟨φ, hφ⟩ := exists_linearMap_of_cross_relations_of_torsionFree a k m hrel htf'
   refine ⟨N, φ.comp (Submodule.inclusion hle), fun i x => ?_⟩
-  refine eq_of_pow_smul_eq_of_basicOpen F U.2 (a i) k rfl (X.basicOpen_le (a i)) _ _ ?_
+  refine eq_of_pow_smul_eq_of_basicOpen F U.property (a i) k rfl (X.basicOpen_le (a i)) _ _ ?_
   have h1 : (X.presheaf.map (homOfLE (X.basicOpen_le (a i))).op (a i)) ^ k •
       F.presheaf.map (homOfLE (X.basicOpen_le (a i))).op (φ (Submodule.inclusion hle x)) =
       F.presheaf.map (homOfLE (X.basicOpen_le (a i))).op

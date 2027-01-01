@@ -105,8 +105,8 @@ theorem isKoszulRegularIdealSheaf_iff_affine (X : Scheme.{u})
     (J : (structureSheafModule X.toRingedSpace).Submodule) :
     IsKoszulRegularIdealSheaf X.toRingedSpace J ↔
       ∀ x : X, x ∈ idealQuotientSupport X.toRingedSpace J →
-        ∃ (U : X.affineOpens) (_hx : x ∈ (U : Set X)) (r : ℕ) (f : Fin r → Γ(X, U.1)),
-          IsGeneratedByOn X.toRingedSpace J U.1 f ∧ Koszul.IsKoszulRegular f := by
+        ∃ (U : X.affineOpens) (_hx : x ∈ (U : Set X)) (r : ℕ) (f : Fin r → Γ(X, U.val)),
+          IsGeneratedByOn X.toRingedSpace J U.val f ∧ Koszul.IsKoszulRegular f := by
   refine ⟨fun h x hx => ?_, fun h x hx => ?_⟩
   · obtain ⟨U₀, hxU₀, r, f, hreg, hgen⟩ := h x hx
     obtain ⟨V, hV, hxV, hVU₀⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens hxU₀
@@ -115,8 +115,8 @@ theorem isKoszulRegularIdealSheaf_iff_affine (X : Scheme.{u})
     exact (KoszulRegularIdealSheaf.isKoszulSequenceExactOn_iff_isKoszulRegular X hV _).mp
       (hreg.of_le V hVU₀)
   · obtain ⟨U, hxU, r, f, hgen, hf⟩ := h x hx
-    exact ⟨U.1, hxU, r, f,
-      (KoszulRegularIdealSheaf.isKoszulSequenceExactOn_iff_isKoszulRegular X U.2 f).mpr hf,
+    exact ⟨U.val, hxU, r, f,
+      (KoszulRegularIdealSheaf.isKoszulSequenceExactOn_iff_isKoszulRegular X U.property f).mpr hf,
       hgen⟩
 
 end RegularIdealSheaf

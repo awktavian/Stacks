@@ -82,9 +82,9 @@ structure ValuativeDiagram
   /-- The left edge is the one induced by the inclusion. -/
   j_canonical : j.hom.toFunctor = Over.map inclusion
   /-- The generic point of `𝒳`. -/
-  x : schemeFibredCategory B S hS generic ⟶ 𝒳.1
+  x : schemeFibredCategory B S hS generic ⟶ 𝒳.val
   /-- The special point of `𝒴`. -/
-  y : schemeFibredCategory B S hS whole ⟶ 𝒴.1
+  y : schemeFibredCategory B S hS whole ⟶ 𝒴.val
   /-- The 2-morphism witnessing the 2-commutativity of the square. -/
   γ : (j ≫ y) ⟶ (x ≫ f.hom)
 
@@ -195,7 +195,7 @@ theorem nonempty_dottedArrow_iff_exists_diagonal
     (D : ValuativeDiagram B S hS 𝒳 𝒴 f)
     (γ : (D.j ≫ D.y) ⟶ (D.x ≫ f.hom)) :
     Nonempty (CategoryTheory.DottedArrow D.x D.j f.hom D.y γ) ↔
-      ∃ a : schemeFibredCategory B S hS D.whole ⟶ 𝒳.1,
+      ∃ a : schemeFibredCategory B S hS D.whole ⟶ 𝒳.val,
         Nonempty ((D.j ≫ a) ⟶ D.x) ∧ Nonempty (D.y ⟶ (a ≫ f.hom)) :=
   CategoryTheory.DottedArrow.nonempty_iff_exists_diagonal γ
     (exists_whiskerLeft_of_isProper_inertiaProjection_valuativeDiagram B S hS f hI D)

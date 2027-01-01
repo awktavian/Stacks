@@ -339,7 +339,7 @@ private lemma monomialIdeal_le_ker : monomialIdeal k ≤ RingHom.ker (evalZeroHo
 theorem monomialIdeal_isPrime : (monomialIdeal k).IsPrime := by
   have hker : monomialIdeal k = RingHom.ker (evalZeroHom k) :=
     le_antisymm (monomialIdeal_le_ker k) fun a ha => by
-      simpa [RingHom.mem_ker.mp ha] using sub_eq_evalZero_mem_monomialIdeal k a.1 a.2
+      simpa [RingHom.mem_ker.mp ha] using sub_eq_evalZero_mem_monomialIdeal k a.val a.property
   rw [hker]
   exact RingHom.ker_isPrime (evalZeroHom k)
 
@@ -367,7 +367,7 @@ theorem prime_eq_monomialIdeal_of_x_mem
     Ideal.span_le.2 (Set.range_subset_iff.2 (xyPowIn_mem_prime_of_x_mem k p h))
   refine le_antisymm (fun a ha => ?_) hle
   have hdiff : a - algebraMap k (subalgebra k) (evalZeroHom k a) ∈ monomialIdeal k :=
-    sub_eq_evalZero_mem_monomialIdeal k a.1 a.2
+    sub_eq_evalZero_mem_monomialIdeal k a.val a.property
   have hc : algebraMap k (subalgebra k) (evalZeroHom k a) ∈ p := by
     simpa using p.sub_mem ha (hle hdiff)
   have hc0 : evalZeroHom k a = 0 := by
@@ -420,7 +420,7 @@ private def evalAtYHom : MvPolynomial (Fin 2) k →+* Polynomial k :=
   MvPolynomial.eval₂Hom Polynomial.C (fun j : Fin 2 => if j = 0 then 0 else Polynomial.X)
 
 private lemma evalAtYHom_eq_C_evalZero (a : subalgebra k) :
-    evalAtYHom k a.1 = Polynomial.C (evalZeroHom k a) := by
+    evalAtYHom k a.val = Polynomial.C (evalZeroHom k a) := by
   induction a using subalgebra_induction with
   | hmem i => simp [evalAtYHom, evalZeroHom, xyPowIn, xyPow]
   | halg c => simp [evalAtYHom, evalZeroHom]
@@ -428,7 +428,7 @@ private lemma evalAtYHom_eq_C_evalZero (a : subalgebra k) :
   | hmul a b iha ihb => simp [iha, ihb]
 
 private def linearPart (a : subalgebra k) : Polynomial k :=
-  evalAtYHom k (MvPolynomial.pderiv 0 a.1)
+  evalAtYHom k (MvPolynomial.pderiv 0 a.val)
 
 private lemma linearPart_add (a b : subalgebra k) :
     linearPart k (a + b) = linearPart k a + linearPart k b := by

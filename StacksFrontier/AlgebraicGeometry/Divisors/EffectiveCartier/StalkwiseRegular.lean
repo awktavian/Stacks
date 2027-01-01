@@ -100,43 +100,44 @@ theorem isEffectiveCartierDivisor_of_stalk_regular_principal {X : Scheme.{u}}
   obtain ⟨U, hxU, hgen⟩ := isLocallyPrincipal_of_stalk_isPrincipal I
     (fun y hy => ⟨(hI y hy).choose, (hI y hy).choose_spec.2⟩) x
   have _ : IsNoetherianRing Γ(X, U) := IsLocallyNoetherian.component_noetherian U
-  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.1)
-  have _ : IsLocalization (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl (X.presheaf.stalk x) :=
-    U.2.isLocalization_stalk ⟨x, hxU⟩
+  let _ := X.presheaf.algebra_section_stalk (⟨x, hxU⟩ : U.val)
+  have _ : IsLocalization (U.property.primeIdealOf
+      ⟨x, hxU⟩).asIdeal.primeCompl (X.presheaf.stalk x) :=
+    U.property.isLocalization_stalk ⟨x, hxU⟩
   obtain ⟨g, hgenU⟩ := hgen
   have hgenStalk : IdealSheafData.stalk I x =
-      Ideal.span {(X.presheaf.germ U.1 x hxU).hom g} := by
+      Ideal.span {(X.presheaf.germ U.val x hxU).hom g} := by
     rw [AlgebraicGeometry.IdealSheafData.stalk_eq_map_germ I x U hxU, hgenU, Ideal.map_span]
     simp
   obtain ⟨f, hf, hIf⟩ := hI x hxs
-  have hfmem : f ∈ Ideal.span {(X.presheaf.germ U.1 x hxU).hom g} := by
+  have hfmem : f ∈ Ideal.span {(X.presheaf.germ U.val x hxU).hom g} := by
     rw [← hgenStalk, hIf]
     exact Ideal.subset_span (Set.mem_singleton f)
   obtain ⟨c, hcdvd⟩ := Ideal.mem_span_singleton.mp hfmem
-  have hregularGerm : IsRegular ((X.presheaf.germ U.1 x hxU).hom g) := (hcdvd ▸ hf).of_mul_left
+  have hregularGerm : IsRegular ((X.presheaf.germ U.val x hxU).hom g) := (hcdvd ▸ hf).of_mul_left
   -- transport the regularity to `Localization.AtPrime`, then spread it to a basic open
   have hregularAtPrime : IsRegular (algebraMap Γ(X, U)
-      (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) g) := by
-    rw [← (IsLocalization.algEquiv (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
-      (Localization.AtPrime (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal)
+      (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) g) := by
+    rw [← (IsLocalization.algEquiv (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl
+      (Localization.AtPrime (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal)
       (X.presheaf.stalk x)).symm.commutes g]
     exact isRegular_ringEquiv _ hregularGerm
   obtain ⟨c, hc, hregularAway⟩ :=
-    isRegular_of_isLocalization_away (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal g hregularAtPrime
+    isRegular_of_isLocalization_away (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal g hregularAtPrime
   have hxW : x ∈ (X.affineBasicOpen (U := U) c : X.Opens) :=
     (X.mem_basicOpen' c ⟨x, hxU⟩).2 <| IsLocalization.map_units
-      (M := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl) _ ⟨c, hc⟩
+      (M := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal.primeCompl) _ ⟨c, hc⟩
   let _ : Algebra Γ(X, U) Γ(X, (X.affineBasicOpen (U := U) c : X.Opens)) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le c)).op).hom.toAlgebra
   have _ : IsLocalization (.powers c) Γ(X, (X.affineBasicOpen (U := U) c : X.Opens)) :=
-    U.2.isLocalization_basicOpen c
+    U.property.isLocalization_basicOpen c
   have hcomp : (IsLocalization.algEquiv (.powers c) (Localization.Away c)
         Γ(X, (X.affineBasicOpen (U := U) c : X.Opens))).toRingHom.comp
       (algebraMap Γ(X, U) (Localization.Away c)) =
       (X.presheaf.map (homOfLE (X.basicOpen_le c)).op).hom :=
     RingHom.ext (IsLocalization.algEquiv (.powers c) (Localization.Away c)
       Γ(X, (X.affineBasicOpen (U := U) c : X.Opens))).commutes
-  refine ⟨(X.affineBasicOpen (U := U) c : X.Opens), (X.affineBasicOpen (U := U) c).2, hxW,
+  refine ⟨(X.affineBasicOpen (U := U) c : X.Opens), (X.affineBasicOpen (U := U) c).property, hxW,
     IsLocalization.algEquiv (.powers c) (Localization.Away c)
       Γ(X, (X.affineBasicOpen (U := U) c : X.Opens))
       (algebraMap Γ(X, U) (Localization.Away c) g),
@@ -148,7 +149,7 @@ theorem isEffectiveCartierDivisor_of_stalk_regular_principal {X : Scheme.{u}}
     rw [← I.map_ideal (X.affineBasicOpen_le (V := U) c), Ideal.map_map, hcomp]
     rfl
   rw [show I.ideal ⟨(X.affineBasicOpen (U := U) c : X.Opens),
-      (X.affineBasicOpen (U := U) c).2⟩ = I.ideal (X.affineBasicOpen (U := U) c) from rfl,
+      (X.affineBasicOpen (U := U) c).property⟩ = I.ideal (X.affineBasicOpen (U := U) c) from rfl,
     hideal, hgenU, Ideal.map_map, Ideal.map_span]
   simp
 

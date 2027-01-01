@@ -181,15 +181,10 @@ variable {X S : Scheme.{u}} (f : X ⟶ S) (V : S.Opens) {E : V.toScheme.Modules}
   (hover : i ≫ (relativeProj (symAlgebra E)).toBase = f ∣_ V)
   {W' : V.toScheme.Opens} (hW' : IsAffineOpen W')
 
-/-- The image `W ⊆ S` of an open `W'` of `V` lies in `V`. -/
-theorem image_ι_le (W' : V.toScheme.Opens) : V.ι ''ᵁ W' ≤ V := by
-  rintro _ ⟨y, -, rfl⟩
-  exact y.2
-
 /-- The inclusion `f⁻¹(W) ⊆ f⁻¹(V)`, for `W ⊆ S` the image of an open `W'` of `V`. -/
 abbrev memberIncl (W' : V.toScheme.Opens) :
     (f ⁻¹ᵁ (V.ι ''ᵁ W')).toScheme ⟶ (f ⁻¹ᵁ V).toScheme :=
-  X.homOfLE (f.preimage_mono (image_ι_le V W'))
+  X.homOfLE (f.preimage_mono (V.ι_image_le W'))
 
 include hover in
 /-- The immersion `i`, restricted to `f⁻¹(W)`, lands in the chart of `𝐏(E)` over `W'`. -/
@@ -204,7 +199,7 @@ theorem range_memberIncl_comp_le :
   rw [hrange]
   change ((relativeProj (symAlgebra E)).toBase) (i (memberIncl f V W' y)) ∈ W'
   rw [← Scheme.Hom.comp_apply, hover]
-  obtain ⟨w, hw, hwy⟩ := y.2
+  obtain ⟨w, hw, hwy⟩ := y.property
   have : V.ι ((f ∣_ V) (memberIncl f V W' y)) = V.ι w := by
     rw [← Scheme.Hom.comp_apply, morphismRestrict_ι, Scheme.Hom.comp_apply,
       ← Scheme.Hom.comp_apply (memberIncl f V W'), Scheme.homOfLE_ι]
@@ -467,7 +462,7 @@ private theorem memberφ_genSection (e : Γ(E, W')) :
 private theorem affineDatum_toFun_memberφ (e : Γ(E, W')) :
     ((directImageSymPowerMap f L).affineDatum (V.ι ''ᵁ W')).toFun (1 * 1)
         ⟨(memberφ f V i hover hW' L α) (genSection E W' e),
-          map_mem (memberφ f V i hover hW' L α) (memberGen1 V e).2⟩ =
+          map_mem (memberφ f V i hover hW' L α) (memberGen1 V e).property⟩ =
       secVal f L _ (memberSec f V i hover hW' L α e) := by
   rw [← affineDatum_toFun_genSection]
   exact congrArg _ (Subtype.ext (memberφ_genSection f V i hover hW' L α e))
@@ -482,7 +477,7 @@ theorem sectionsEquiv_memberχ :
   refine sectionsEquiv_of_degreeOne (symAlgebra E) W' (memberGen V hW') _ _
     (memberIso f V i hover hW' L α)
     (iSup_nonvanishingOpen_pulledUniversal (symAlgebra E) W' (memberGen V hW') _) fun x => ?_
-  obtain ⟨e, he⟩ := exists_eq_genSection_of_mem_grading_one E hW' (x.2 : _ ∈ _)
+  obtain ⟨e, he⟩ := exists_eq_genSection_of_mem_grading_one E hW' (x.property : _ ∈ _)
   obtain rfl : x = memberGen1 V e := Subtype.ext he
   rw [Stacks.AlgebraicGeometry.ProjChartGradedVeronese.veroneseAt_toFun,
     Stacks.AlgebraicGeometry.ProjChartGradedVeronese.veroneseComp_apply _ _ 1 1 _
@@ -572,7 +567,7 @@ theorem exists_isImmersion_chart_of_member (V : S.Opens)
       (sectionsEquiv_memberχ f V i hover hW' L α) g,
       Stacks.AlgebraicGeometry.MorphismToProjUniversal.nonvanishingOpen_psiSection,
       Stacks.AlgebraicGeometry.ProjChartGradedVeronese.nonvanishingOpen_veroneseAt_pow_one] at hg
-  obtain ⟨e, he⟩ := exists_eq_genSection_of_mem_grading_one E hW' g.2
+  obtain ⟨e, he⟩ := exists_eq_genSection_of_mem_grading_one E hW' g.property
   obtain rfl : g = memberGen1 V e := Subtype.ext he
   let b := memberSec f V i hover hW' L α e
   refine ⟨V.ι ''ᵁ W', isAffineOpen_image V hW', b, ?_, ?_⟩
@@ -585,7 +580,7 @@ theorem exists_isImmersion_chart_of_member (V : S.Opens)
     rw [GradedPowerMap.nonvanishingOpenAt_affineDatum, componentEquiv_genSection] at h2
     exact (mem_nonvanishingOpenAt_directImageSymPowerMap_iff f L _ (ofSec f L _ b) x).mp h2
   · exact isImmersion_toSpecAway_of_eq _ (memberφ_genSection f V i hover hW' L α e) _ _
-      (isImmersion_toSpecAway_memberφ f V i hover hW' L α (memberGen1 V e).2)
+      (isImmersion_toSpecAway_memberφ f V i hover hW' L α (memberGen1 V e).property)
 
 end Core
 

@@ -70,7 +70,7 @@ theorem isPushout_toScheme_of_etale_of_charts
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
     (A : ThickeningAffineAtlas B S hS i f) {E : AlgebraicSpaces B S hS} {a : X' ⟶ E}
-    {b : Y ⟶ E} (hpush : IsPushout i f a b) {qm : yoneda.obj A.P ⟶ E.1}
+    {b : Y ⟶ E} (hpush : IsPushout i f a b) {qm : yoneda.obj A.P ⟶ E.obj}
     (hqmS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) qm)
@@ -79,13 +79,13 @@ theorem isPushout_toScheme_of_etale_of_charts
       (BigFppfOver.toScheme B S hS))) qm)
     (hca : IsPullback (yoneda.map A.a) A.p' qm a.hom)
     (hcb : IsPullback (yoneda.map A.b) A.q qm b.hom)
-    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ E.1)
+    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ E.obj)
     (hwE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) w)
-    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.1} (h₁ : IsPullback (yoneda.map u₁) p₁ w a.hom)
-    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.1} (h₂ : IsPullback (yoneda.map u₂) p₂ w b.hom)
-    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.1}
+    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.obj} (h₁ : IsPullback (yoneda.map u₁) p₁ w a.hom)
+    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.obj} (h₂ : IsPullback (yoneda.map u₂) p₂ w b.hom)
+    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.obj}
     (h₀₁ : IsPullback (yoneda.map iW) p₀ p₁ i.hom) (h₀₂ : IsPullback (yoneda.map fW) p₀ p₂ f.hom)
     (hw₀ : iW ≫ u₁ = fW ≫ u₂) :
     IsPushout ((BigFppfOver.toScheme B S hS).map iW) ((BigFppfOver.toScheme B S hS).map fW)
@@ -117,7 +117,7 @@ theorem isPushout_toScheme_of_etale_of_charts
       obtain ⟨y, hy⟩ := pointsMap_surjective_of_isIso B S hS e.hom.hom z
       obtain ⟨x, hx⟩ := hg.surjective_pointsMap y
       refine ⟨x, ?_⟩
-      show pointsMap B S hS Y.1 ((pushout.inr i f).hom ≫ e.hom.hom) x = z
+      change pointsMap B S hS Y.obj ((pushout.inr i f).hom ≫ e.hom.hom) x = z
       rw [pointsMap_comp]
       simp only [Function.comp_apply]
       rw [hx]
@@ -214,7 +214,7 @@ theorem isPullback_appTop_of_etale_of_charts
     {X X' Y : AlgebraicSpaces B S hS} {i : X ⟶ X'} {f : X ⟶ Y}
     (hi : IsThickeningHom B S hS i) (hf : IsAffineHom B S hS f.hom)
     (A : ThickeningAffineAtlas B S hS i f) {E : AlgebraicSpaces B S hS} {a : X' ⟶ E}
-    {b : Y ⟶ E} (hpush : IsPushout i f a b) {qm : yoneda.obj A.P ⟶ E.1}
+    {b : Y ⟶ E} (hpush : IsPushout i f a b) {qm : yoneda.obj A.P ⟶ E.obj}
     (hqmS : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) qm)
@@ -223,13 +223,13 @@ theorem isPullback_appTop_of_etale_of_charts
       (BigFppfOver.toScheme B S hS))) qm)
     (hca : IsPullback (yoneda.map A.a) A.p' qm a.hom)
     (hcb : IsPullback (yoneda.map A.b) A.q qm b.hom)
-    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ E.1)
+    {W W₁ W₂ W₀ : BigFppfOver B S hS} (w : yoneda.obj W ⟶ E.obj)
     (hwE : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS))) w)
-    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.1} (h₁ : IsPullback (yoneda.map u₁) p₁ w a.hom)
-    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.1} (h₂ : IsPullback (yoneda.map u₂) p₂ w b.hom)
-    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.1}
+    {u₁ : W₁ ⟶ W} {p₁ : yoneda.obj W₁ ⟶ X'.obj} (h₁ : IsPullback (yoneda.map u₁) p₁ w a.hom)
+    {u₂ : W₂ ⟶ W} {p₂ : yoneda.obj W₂ ⟶ Y.obj} (h₂ : IsPullback (yoneda.map u₂) p₂ w b.hom)
+    {iW : W₀ ⟶ W₁} {fW : W₀ ⟶ W₂} {p₀ : yoneda.obj W₀ ⟶ X.obj}
     (h₀₁ : IsPullback (yoneda.map iW) p₀ p₁ i.hom) (h₀₂ : IsPullback (yoneda.map fW) p₀ p₂ f.hom)
     (hw₀ : iW ≫ u₁ = fW ≫ u₂) :
     let Φ := BigFppfOver.toScheme B S hS

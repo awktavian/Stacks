@@ -65,8 +65,8 @@ namespace Stacks.RelativeSpec
 `U` of the base to the open subscheme `U`, given by the structure morphism of the algebra
 followed by the identification of `U` with the spectrum of its sections. -/
 noncomputable abbrev specSectionsToOpen (s : RelativeSpecSituation.{u})
-    (U : s.base.affineOpens) : Spec (s.algebra.sections U.1) ⟶ U.1.toScheme :=
-  Spec.map (s.algebra.hom.hom.app (.op U.1)) ≫ U.2.isoSpec.inv
+    (U : s.base.affineOpens) : Spec (s.algebra.sections U.val) ⟶ U.val.toScheme :=
+  Spec.map (s.algebra.hom.hom.app (.op U.val)) ≫ U.property.isoSpec.inv
 
 /-- A scheme over the base of a relative-spectrum situation, presented by its charts from the
 affine spectra of the sections of the algebra over the affine opens of the base. The cartesian
@@ -79,13 +79,13 @@ structure GluedSpectrum (s : RelativeSpecSituation.{u}) where
   /-- The structure morphism to the base scheme. -/
   toBase : scheme ⟶ s.base
   /-- The chart from the spectrum of the sections over an affine open of the base. -/
-  chart (U : s.base.affineOpens) : Spec (s.algebra.sections U.1) ⟶ scheme
+  chart (U : s.base.affineOpens) : Spec (s.algebra.sections U.val) ⟶ scheme
   /-- Each chart is the inverse image of its affine open in the base. -/
   chart_isPullback (U : s.base.affineOpens) :
-    IsPullback (chart U) (specSectionsToOpen s U) toBase U.1.ι
+    IsPullback (chart U) (specSectionsToOpen s U) toBase U.val.ι
   /-- The charts commute with the open immersions induced by restriction of sections along an
   inclusion of affine opens. -/
-  chart_naturality {U V : s.base.affineOpens} (h : U.1 ≤ V.1) :
+  chart_naturality {U V : s.base.affineOpens} (h : U.val ≤ V.val) :
     Spec.map (s.algebra.right.obj.map (homOfLE h).op) ≫ chart V = chart U
 
 /-- **Stacks Project, Tag 01LP, parts (1) and (2).** The affine spectra of the sections of a
@@ -125,20 +125,20 @@ variable {s : RelativeSpecSituation.{u}} (X Y : GluedSpectrum s)
 /-- The comparison of a chart with the fibre product defining the inverse image of its affine
 open. -/
 noncomputable def chartIso (U : s.base.affineOpens) :
-    Spec (s.algebra.sections U.1) ≅ pullback X.toBase U.1.ι :=
+    Spec (s.algebra.sections U.val) ≅ pullback X.toBase U.val.ι :=
   (X.chart_isPullback U).isoPullback
 
 /-- The comparison `chartIso`, followed by the first projection, is the chart. -/
 @[reassoc]
 lemma chartIso_hom_fst (U : s.base.affineOpens) :
-    (X.chartIso U).hom ≫ pullback.fst X.toBase U.1.ι = X.chart U :=
+    (X.chartIso U).hom ≫ pullback.fst X.toBase U.val.ι = X.chart U :=
   (X.chart_isPullback U).isoPullback_hom_fst
 
 /-- The comparison `chartIso`, followed by the second projection, is
 `Stacks.RelativeSpec.specSectionsToOpen`. -/
 @[reassoc]
 lemma chartIso_hom_snd (U : s.base.affineOpens) :
-    (X.chartIso U).hom ≫ pullback.snd X.toBase U.1.ι =
+    (X.chartIso U).hom ≫ pullback.snd X.toBase U.val.ι =
       specSectionsToOpen s U :=
   (X.chart_isPullback U).isoPullback_hom_snd
 
@@ -146,20 +146,20 @@ lemma chartIso_hom_snd (U : s.base.affineOpens) :
 followed by the inclusion of its affine open. -/
 lemma chart_comp_toBase (U : s.base.affineOpens) :
     X.chart U ≫ X.toBase =
-      Spec.map (s.algebra.hom.hom.app (.op U.1)) ≫ U.2.isoSpec.inv ≫ U.1.ι :=
+      Spec.map (s.algebra.hom.hom.app (.op U.val)) ≫ U.property.isoSpec.inv ≫ U.val.ι :=
   (X.chart_isPullback U).w.trans (Category.assoc _ _ _)
 
 /-- A chart lies entirely over its affine open of the base. -/
 lemma chart_preimage (U : s.base.affineOpens) :
-    X.chart U ⁻¹ᵁ (X.toBase ⁻¹ᵁ U.1) = ⊤ := by
+    X.chart U ⁻¹ᵁ (X.toBase ⁻¹ᵁ U.val) = ⊤ := by
   rw [← Scheme.Hom.comp_preimage, (X.chart_isPullback U).w, Scheme.Hom.comp_preimage,
-    U.1.ι_preimage_self, Scheme.Hom.preimage_top]
+    U.val.ι_preimage_self, Scheme.Hom.preimage_top]
 
 /-- The sections of a chart: the restriction of a chart to the sections over the inverse image
 of its affine open. -/
 noncomputable abbrev chartAppLE (U : s.base.affineOpens) :
-    Γ(X.scheme, X.toBase ⁻¹ᵁ U.1) ⟶ Γ(Spec (s.algebra.sections U.1), ⊤) :=
-  (X.chart U).appLE (X.toBase ⁻¹ᵁ U.1) ⊤ (X.chart_preimage U).ge
+    Γ(X.scheme, X.toBase ⁻¹ᵁ U.val) ⟶ Γ(Spec (s.algebra.sections U.val), ⊤) :=
+  (X.chart U).appLE (X.toBase ⁻¹ᵁ U.val) ⊤ (X.chart_preimage U).ge
 
 /-- Each chart is an open immersion. -/
 instance chart_isOpenImmersion (U : s.base.affineOpens) : IsOpenImmersion (X.chart U) :=
@@ -169,14 +169,14 @@ instance chart_isOpenImmersion (U : s.base.affineOpens) : IsOpenImmersion (X.cha
 /-- A chart identifies the spectrum of the sections over an affine open `U` of the base with the
 open subscheme `π⁻¹(U)`. -/
 noncomputable def chartIsoPreimage (U : s.base.affineOpens) :
-    Spec (s.algebra.sections U.1) ≅ (X.toBase ⁻¹ᵁ U.1).toScheme :=
-  X.chartIso U ≪≫ (Scheme.preimageIsoPullback X.toBase U.1).symm
+    Spec (s.algebra.sections U.val) ≅ (X.toBase ⁻¹ᵁ U.val).toScheme :=
+  X.chartIso U ≪≫ (Scheme.preimageIsoPullback X.toBase U.val).symm
 
 /-- The identification `chartIsoPreimage`, followed by the inclusion of `π⁻¹(U)`, is the
 chart. -/
 @[reassoc]
 lemma chartIsoPreimage_hom_ι (U : s.base.affineOpens) :
-    (X.chartIsoPreimage U).hom ≫ (X.toBase ⁻¹ᵁ U.1).ι = X.chart U := by
+    (X.chartIsoPreimage U).hom ≫ (X.toBase ⁻¹ᵁ U.val).ι = X.chart U := by
   rw [chartIsoPreimage, Iso.trans_hom, Iso.symm_hom, Category.assoc,
     Scheme.preimageIsoPullback_inv_comp_ι, chartIso_hom_fst]
 
@@ -186,8 +186,8 @@ by the restriction of the structure morphism over `U`, is
 `Stacks.RelativeSpec.specSectionsToOpen`. -/
 @[reassoc]
 lemma chartIsoPreimage_hom_comp_morphismRestrict (U : s.base.affineOpens) :
-    (X.chartIsoPreimage U).hom ≫ X.toBase ∣_ U.1 = specSectionsToOpen s U := by
-  rw [← cancel_mono U.1.ι, Category.assoc, morphismRestrict_ι,
+    (X.chartIsoPreimage U).hom ≫ X.toBase ∣_ U.val = specSectionsToOpen s U := by
+  rw [← cancel_mono U.val.ι, Category.assoc, morphismRestrict_ι,
     X.chartIsoPreimage_hom_ι_assoc, X.chart_comp_toBase]
   exact (Category.assoc _ _ _).symm
 
@@ -195,25 +195,25 @@ lemma chartIsoPreimage_hom_comp_morphismRestrict (U : s.base.affineOpens) :
 product. -/
 @[reassoc]
 lemma chartIso_inv_comp_chart (U : s.base.affineOpens) :
-    (X.chartIso U).inv ≫ X.chart U = pullback.fst X.toBase U.1.ι := by
+    (X.chartIso U).inv ≫ X.chart U = pullback.fst X.toBase U.val.ι := by
   rw [← X.chartIso_hom_fst U, Iso.inv_hom_id_assoc]
 
 /-- The charts are compatible with the canonical maps between the fibre products. -/
-lemma chartIso_naturality {U V : s.base.affineOpens} (h : U.1 ≤ V.1) :
+lemma chartIso_naturality {U V : s.base.affineOpens} (h : U.val ≤ V.val) :
     (X.chartIso U).hom ≫
-        pullback.map X.toBase U.1.ι X.toBase V.1.ι (𝟙 X.scheme) (s.base.homOfLE h)
+        pullback.map X.toBase U.val.ι X.toBase V.val.ι (𝟙 X.scheme) (s.base.homOfLE h)
           (𝟙 s.base) (by simp) (by simp) =
       Spec.map (s.algebra.right.obj.map (homOfLE h).op) ≫ (X.chartIso V).hom := by
   apply pullback.hom_ext
   · rw [Category.assoc, pullback.lift_fst, Category.comp_id, chartIso_hom_fst,
       Category.assoc, chartIso_hom_fst, X.chart_naturality h]
-  · rw [Category.assoc, pullback.lift_snd, ← Category.assoc, chartIso_hom_snd,
-      Category.assoc, chartIso_hom_snd]
-    exact (isPullback_specMap_restriction s U.1 V.1 U.2 V.2 h).w.symm
+  · rw [Category.assoc, pullback.lift_snd, chartIso_hom_snd_assoc,
+      Category.assoc _ (X.chartIso V).hom, chartIso_hom_snd]
+    exact (isPullback_specMap_restriction s U.val V.val U.property V.property h).w.symm
 
 private lemma compare_compatible :
-    ∀ (U V : s.base.affineOpens) (h : U.1 ≤ V.1),
-      pullback.map X.toBase U.1.ι X.toBase V.1.ι (𝟙 X.scheme) (s.base.homOfLE h) (𝟙 s.base)
+    ∀ (U V : s.base.affineOpens) (h : U.val ≤ V.val),
+      pullback.map X.toBase U.val.ι X.toBase V.val.ι (𝟙 X.scheme) (s.base.homOfLE h) (𝟙 s.base)
           (by simp) (by simp) ≫ ((X.chartIso V).inv ≫ Y.chart V) =
         (X.chartIso U).inv ≫ Y.chart U := by
   intro U V h

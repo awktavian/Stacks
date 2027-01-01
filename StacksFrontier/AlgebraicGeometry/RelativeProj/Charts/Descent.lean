@@ -263,7 +263,7 @@ public theorem opensRange_projInclusionMap {W W' : s.base.Opens} (h : W ≤ W')
   have hoi := isOpenImmersion_projInclusionMap s h hW hW'
   apply le_antisymm
   · rintro z ⟨x, rfl⟩
-    show chartToBase s W' hW' (projInclusionMap s W W' h hW hW' x) ∈ W
+    change chartToBase s W' hW' (projInclusionMap s W W' h hW hW' x) ∈ W
     rw [chartToBase_projInclusionMap]
     exact chartToBase_mem s W hW x
   · intro z hz
@@ -301,15 +301,15 @@ public theorem projInclusion_isPullback {W W' : s.base.Opens} (h : W ≤ W')
     IsPullback (projInclusionMap s W W' h hW hW') (projInclusionToOpen s W hW)
       (projInclusionToOpen s W' hW') (s.base.homOfLE h) :=
   projInclusion_isPullback_of s W W' h
-    (fun {X Y} hXY => isOpenImmersion_projInclusionMap s hXY X.2 Y.2)
-    (fun {X Y} hXY => projInclusionToOpen_preimage_eq_opensRange s hXY X.2 Y.2) hW hW'
+    (fun {X Y} hXY => isOpenImmersion_projInclusionMap s hXY X.property Y.property)
+    (fun {X Y} hXY => projInclusionToOpen_preimage_eq_opensRange s hXY X.property Y.property) hW hW'
 
 /-- The charts of a situation, as the local gluing datum of a relative projective spectrum. Both
 topological hypotheses of `Stacks.RelativeProj.Situation.localData` are now discharged. -/
 public noncomputable def chartData :
-    Data (fun W : s.base.affineOpens => s.sectionRingGrading W.1) :=
-  localData s (fun {X Y} hXY => isOpenImmersion_projInclusionMap s hXY X.2 Y.2)
-    (fun {X Y} hXY => projInclusionToOpen_preimage_eq_opensRange s hXY X.2 Y.2)
+    Data (fun W : s.base.affineOpens => s.sectionRingGrading W.val) :=
+  localData s (fun {X Y} hXY => isOpenImmersion_projInclusionMap s hXY X.property Y.property)
+    (fun {X Y} hXY => projInclusionToOpen_preimage_eq_opensRange s hXY X.property Y.property)
 
 
 /-- **Stacks Project, Tag 01NQ.** The relative projective spectrum of a quasi-coherent
@@ -326,20 +326,21 @@ public noncomputable def relativeProjToBase : relativeProj s ⟶ s.base := (char
 spectrum. -/
 @[stacks 01NQ]
 public noncomputable def relativeProjChart (W : s.base.affineOpens) :
-    Proj (s.sectionRingGrading W.1) ⟶ relativeProj s := (chartData s).chartι W
+    Proj (s.sectionRingGrading W.val) ⟶ relativeProj s := (chartData s).chartι W
 
 /-- **The chart over `W` is the part of the relative projective spectrum lying over `W`.** This
 is the defining property of a relative projective spectrum. -/
 @[stacks 01NQ]
 public theorem relativeProjChart_isPullback (W : s.base.affineOpens) :
-    IsPullback (relativeProjChart s W) (projInclusionToOpen s W.1 W.2)
-      (relativeProjToBase s) W.1.ι :=
+    IsPullback (relativeProjChart s W) (projInclusionToOpen s W.val W.property)
+      (relativeProjToBase s) W.val.ι :=
   ((chartData s).isPullback_chartι W).flip
 
 /-- The charts are compatible with the comparison morphisms of charts. -/
 @[stacks 01NQ]
 public theorem relativeProjChart_transition {W W' : s.base.affineOpens} (h : W ≤ W') :
-    projInclusionMap s W.1 W'.1 h W.2 W'.2 ≫ relativeProjChart s W' = relativeProjChart s W :=
+    projInclusionMap s W.val W'.val h W.property W'.property ≫ relativeProjChart s W' =
+      relativeProjChart s W :=
   colimit.w (chartData s).gluingData.functor (homOfLE h)
 
 end Stacks.RelativeProj.Situation

@@ -43,7 +43,7 @@ All derived categories are at the standard model, the one
 `letI` (for the main result through `AlgebraicGeometry.Space.spaceDerivedCategory`,
 `AlgebraicGeometry.Space.spaceHasDerivedCategory` and `AlgebraicGeometry.Space.spaceIsPerfect`),
 and no instance is installed. The intermediate results read pseudo-coherence on the small étale
-ringed topos of `X`, `(smallEtaleRingedTopos B S hS X).toRingedSite`, which reduces to the
+ringed topos `smallEtaleRingedTopos B S hS X` of `X`, a ringed site, which reduces to the
 spelling `ringedToposStructureRingSheaf` of the modules that `smallEtaleDerivedTensor` uses; the
 main result reads it on `smallEtaleRingedSite`, the two being the same ringed site by `rfl`.
 
@@ -57,6 +57,13 @@ main result reads it on `smallEtaleRingedSite`, the two being the same ringed si
 * [Stacks Project, Tag 07A4](https://stacks.math.columbia.edu/tag/07A4)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -64,8 +71,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (Z : AlgebraicSpaces B S hS)
 
@@ -76,16 +81,16 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_single_unit :
     letI := HasDerivedCategory.standard
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
     ∀ H : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)),
-      RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite H →
-        RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite
+      RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z) H →
+        RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z)
           (((smallEtaleDerivedTensor B S hS Z).obj ((DerivedCategory.singleFunctor _ 0).obj
             (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Z)))).obj H) := by
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
   let := HasDerivedCategory.standard (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O))
   have := RingedSite.isPseudoCoherentObject_isClosedUnderIsomorphisms
-    (smallEtaleRingedTopos B S hS Z).toRingedSite
+    (smallEtaleRingedTopos B S hS Z)
   intro H hH
   let e₀ := (smallEtaleDerivedTensor B S hS Z).mapIso
       ((DerivedCategory.singleFunctorIsoCompQ _ 0).app
@@ -103,18 +108,18 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_single_of_isRetractOfFiniteFree
     letI := HasDerivedCategory.standard
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
     ∀ H : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)),
-      RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite H →
-        RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite
+      RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z) H →
+        RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z)
           (((smallEtaleDerivedTensor B S hS Z).obj ((DerivedCategory.singleFunctor _ 0).obj M)).obj
             H) := by
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
   let := HasDerivedCategory.standard (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O))
   have := RingedSite.isPseudoCoherentObject_isTriangulated
-    (smallEtaleRingedTopos B S hS Z).toRingedSite
+    (smallEtaleRingedTopos B S hS Z)
   have := RingedSite.isPseudoCoherentObject_isStableUnderRetracts
-    (smallEtaleRingedTopos B S hS Z).toRingedSite
+    (smallEtaleRingedTopos B S hS Z)
   intro H hH
   let T := smallEtaleDerivedTensorProduct B S hS Z
   let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShift_left H
@@ -124,10 +129,10 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_single_of_isRetractOfFiniteFree
   let sΦ := DerivedCategory.singleFunctor
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) 0 ⋙
     (smallEtaleDerivedTensor B S hS Z).flip.obj H
-  have hunit : RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite
+  have hunit : RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z)
       (sΦ.obj O) :=
     isPseudoCoherent_smallEtaleDerivedTensor_single_unit Z H hH
-  have hfree : RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite
+  have hfree : RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z)
       (sΦ.obj (⨁ fun _ : Fin n => O)) :=
     ObjectProperty.prop_of_iso _ (sΦ.mapBiproduct fun _ : Fin n => O).symm
       (ObjectProperty.prop_of_isLimit_fan _ (biproduct.isLimit _) fun _ => hunit)
@@ -147,24 +152,24 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_Q_of_isRetractOfFiniteFree
     letI := HasDerivedCategory.standard
       (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
     ∀ H : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)),
-      RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite H →
-        RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite
+      RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z) H →
+        RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z)
           (((smallEtaleDerivedTensor B S hS Z).obj (DerivedCategory.Q.obj P)).obj H) := by
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
   let := HasDerivedCategory.standard (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O))
   have := RingedSite.isPseudoCoherentObject_isTriangulated
-    (smallEtaleRingedTopos B S hS Z).toRingedSite
+    (smallEtaleRingedTopos B S hS Z)
   have := RingedSite.isPseudoCoherentObject_isStableUnderRetracts
-    (smallEtaleRingedTopos B S hS Z).toRingedSite
+    (smallEtaleRingedTopos B S hS Z)
   intro H hH
   let T := smallEtaleDerivedTensorProduct B S hS Z
   let : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).CommShift ℤ := T.commShift_left H
   have : ((smallEtaleDerivedTensor B S hS Z).flip.obj H).IsTriangulated := T.exact_left H
   exact StacksDraft.ExtremalDegrees.prop_map_Q_of_terms
     ((smallEtaleDerivedTensor B S hS Z).flip.obj H)
-    (RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z).toRingedSite) P hPb
+    (RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS Z)) P hPb
     fun i _ =>
       isPseudoCoherent_smallEtaleDerivedTensor_single_of_isRetractOfFiniteFree Z (P.X i) (hP i)
         H hH
@@ -184,23 +189,23 @@ on the affine `W`, so it has a strictly perfect model, and `Lp^*K` is pseudo-coh
 theorem isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect
     (E K : spaceDerivedCategory B S hS Z) (hE : spaceIsPerfect B S hS Z E)
     (hK : letI := spaceHasDerivedCategory B S hS Z
-      (smallEtaleRingedSite B S hS Z.1 Z.2).IsPseudoCoherent K) :
+      (smallEtaleRingedSite B S hS Z.obj Z.property).IsPseudoCoherent K) :
     letI := spaceHasDerivedCategory B S hS Z
-    (smallEtaleRingedSite B S hS Z.1 Z.2).IsPseudoCoherent
+    (smallEtaleRingedSite B S hS Z.obj Z.property).IsPseudoCoherent
       (((smallEtaleDerivedTensor B S hS Z).obj E).obj K) := by
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
   let := HasDerivedCategory.standard (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O))
   refine (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).2 fun m => ?_
   refine isPseudoCoherentFrom_of_forall_isAffineChart _ m fun A hA => ?_
-  let U₀ := (SmallEtale.toOver B S hS Z.1).obj A
+  let U₀ := (SmallEtale.toOver B S hS Z.obj).obj A
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀) := hA
   let W := schemeSpace (B := B) (S := S) (hS := hS) U₀
   let := HasDerivedCategory.standard
     (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS W))
   let := HasDerivedCategory.standard (SheafOfModules.{u}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.obj W.property).O))
   let p := chartToSpace B S hS Z A
   have hEW := isPerfect_smallEtaleDerivedModulePullback p E hE
   obtain ⟨P, hP, ⟨c, d, hc, hd⟩, ⟨eP⟩⟩ := hasStrictlyPerfectModel_of_isCompactObject_yoneda U₀
@@ -210,12 +215,12 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect
     (Set.finite_Icc c d).subset fun i hi =>
       ⟨not_lt.1 fun h => hi (P.isZero_of_isStrictlyGE c i h),
         not_lt.1 fun h => hi (P.isZero_of_isStrictlyLE d i h)⟩
-  have hK' : (smallEtaleRingedSite B S hS W.1 W.2).IsPseudoCoherent
+  have hK' : (smallEtaleRingedSite B S hS W.obj W.property).IsPseudoCoherent
       ((smallEtaleDerivedModulePullback B S hS p).obj K) :=
     (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).2 fun n =>
       isPseudoCoherentFrom_smallEtaleDerivedModulePullback_general p K n
         ((RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).1 hK n)
-  have hK'' : RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS W).toRingedSite
+  have hK'' : RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS W)
       ((smallEtaleDerivedModulePullback B S hS p).obj K) := hK'
   have hW := isPseudoCoherent_smallEtaleDerivedTensor_Q_of_isRetractOfFiniteFree W P hP hPb _ hK''
   let e : (smallEtaleDerivedModulePullback B S hS p).obj
@@ -225,10 +230,10 @@ theorem isPseudoCoherent_smallEtaleDerivedTensor_of_isPerfect
     (smallEtaleDerivedPullbackTensorIso p).app (E, K) ≪≫
       ((smallEtaleDerivedTensor B S hS W).mapIso eP).app _
   have := RingedSite.isPseudoCoherentObject_isClosedUnderIsomorphisms
-    (smallEtaleRingedTopos B S hS W).toRingedSite
+    (smallEtaleRingedTopos B S hS W)
   exact (RingedSite.isPseudoCoherent_iff_forall_isPseudoCoherentFrom _ _).1
     (ObjectProperty.prop_of_iso
-      (RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS W).toRingedSite)
+      (RingedSite.isPseudoCoherentObject (smallEtaleRingedTopos B S hS W))
       e.symm hW) m
 
 end AlgebraicGeometry.Space

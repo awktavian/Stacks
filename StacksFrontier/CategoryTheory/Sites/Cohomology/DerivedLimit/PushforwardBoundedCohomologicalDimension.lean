@@ -25,7 +25,10 @@ Then for every `K` of `D_A(O)`:
 * the canonical map `Hʲ(Rf_*K) ⟶ Hʲ(Rf_*(τ_{≥ -n}K))` is an isomorphism for `j ≥ N - n`.
 
 This is Stacks 0D6U, a version of [Laszlo--Olsson, six-I, Lemma 2.1.10] with slightly changed
-hypotheses, and the content of this file.
+hypotheses. This file proves it for a morphism of ringed topoi presented by a continuous functor
+of the underlying sites (`AlgebraicGeometry.RingedToposSiteHom`); the statement for an arbitrary
+morphism of ringed topoi (`AlgebraicGeometry.RingedToposHom`), which carries the tag, is in
+the module `ToposHomBoundedCohomologicalDimension` of this directory.
 
 ## The argument
 
@@ -43,9 +46,10 @@ their eventual values. Comparing with the stabilising stage gives both conclusio
 ## Main results
 
 * `Stacks.Cohomology.OlssonLaszlo.derivedCategoryB_derivedPushforward_obj` (Stacks 0D6U,
-  part (a)): `Rf_*` carries `D_A(O)` into `D_{A'}(O')`.
+  part (a), for a morphism presented by sites): `Rf_*` carries `D_A(O)` into `D_{A'}(O')`.
 * `Stacks.Cohomology.OlssonLaszlo.isIso_homology_derivedPushforward_truncGEπ` (Stacks 0D6U,
-  part (b)): the truncation comparison is an isomorphism on `Hʲ` for `j ≥ N - n`.
+  part (b), for a morphism presented by sites): the truncation comparison is an isomorphism on
+  `Hʲ` for `j ≥ N - n`.
 
 Along the way:
 
@@ -61,11 +65,12 @@ Along the way:
 ## Implementation notes
 
 The morphism of ringed topoi is an `AlgebraicGeometry.RingedToposSiteHom` together with the
-assertion that its underlying functor is a morphism of sites. That assertion is not an extra
-hypothesis: it is what makes the pair a morphism of ringed topoi in the source's sense, and it
-is what supplies the adjunction `Lf^* ⊣ Rf_*` on which Stacks 0A07 rests; the same convention
-is used for Stacks 0A07 itself. The three universes of both ringed topoi are collapsed to one,
-as they are for that adjunction.
+assertion that its underlying functor is a morphism of sites, which supplies the adjunction
+`Lf^* ⊣ Rf_*` on which Stacks 0A07 rests. This is a special kind of morphism of ringed topoi, and
+the statements here are therefore not tagged: Stacks 0D6U for an arbitrary morphism of ringed
+topoi is proved in `ToposHomBoundedCohomologicalDimension`, from the exact right adjoint form of
+`RightAdjointBoundedCohomologicalDimension`. The three universes of both ringed topoi are
+collapsed to one, as they are for that adjunction.
 
 The standing hypotheses of the two Olsson--Laszlo situations are taken as loose data — a class
 of objects, a cofinal system of coverings of each of them and an integer bound — rather than as
@@ -218,7 +223,7 @@ theorem truncGETower_presentation
         (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K) ∧ IsIso c := by
   let tower := Stacks.DerivedLimit.truncGETower (SheafOfModules.{wModule} S.O) K
   have hGE (n : ℕ) : (tower.obj ⟨n⟩).IsGE (-(n : ℤ)) := by
-    show ((DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj K).IsGE _
+    change ((DerivedCategory.TStructure.t.truncGE (-(n : ℤ))).obj K).IsGE _
     infer_instance
   let _ : HasLimitsOfShape (Discrete ℕ) (SheafOfModules.{wModule} S.O) :=
     SheafOfModules.hasLimitsOfShape.{wModule} (R := S.O) (Discrete ℕ)
@@ -239,12 +244,12 @@ theorem truncGETower_presentation
     Stacks.DerivedLimit.truncGETower_map_homOfLE_succ _ K n
   have hq (n : ℕ) : q ≫ Pi.π (fun n : ℕ ↦ tower.obj ⟨n⟩) n =
       (DerivedCategory.TStructure.t.truncGEπ (-(n : ℤ))).app K :=
-    Pi.lift_π _ n
+    Pi.lift_comp_π _ n
   have hzero : q ≫ T.mor₂ = 0 := by
-    show q ≫ diff = 0
+    change q ≫ diff = 0
     apply Pi.hom_ext
     intro n
-    rw [Category.assoc, Pi.lift_π, Preadditive.comp_sub, hq n,
+    rw [Category.assoc, Pi.lift_comp_π, Preadditive.comp_sub, hq n,
       ← Category.assoc, hq (n + 1), hmap, zero_comp]
     exact sub_eq_zero_of_eq
       (DerivedCategory.TStructure.t.π_natTransTruncGEOfLE_app _ _ (by omega) K).symm
@@ -253,11 +258,11 @@ theorem truncGETower_presentation
   have hIso : IsIso c := isIso_to_isDerivedLimit_truncGETower_of_derivedCategoryB
     S K hK L p ⟨δ, hT⟩ c (fun n ↦ by
       rw [← Category.assoc, ← hc]
-      exact Pi.lift_π _ n)
+      exact Pi.lift_comp_π _ n)
   refine ⟨hprod, L, c, p, δ, hT, ?_, hIso⟩
   intro n
   rw [← Category.assoc, ← hc]
-  exact Pi.lift_π _ n
+  exact Pi.lift_comp_π _ n
 
 /-- Transfer weak Serre membership from the eventual cohomology of an inverse system to a
 presented derived limit of that system. -/
@@ -355,12 +360,12 @@ theorem exists_presented_derivedLimit_map
     apply Pi.hom_ext
     intro n
     rw [Category.assoc, eπ n, ← Functor.map_comp]
-    show R.map (Pi.lift (fun n : ℕ =>
+    change R.map (Pi.lift (fun n : ℕ =>
       Pi.π (fun n : ℕ => tower.obj ⟨n⟩) n -
         Pi.π (fun n : ℕ => tower.obj ⟨n⟩) (n + 1) ≫
           tower.map (homOfLE (Nat.le_succ n)).op) ≫
       Pi.π (fun n : ℕ => tower.obj ⟨n⟩) n) = _
-    simp only [Pi.lift_π]
+    simp only [Pi.lift_comp_π]
     rw [Functor.map_sub]
     simp only [Nat.succ_eq_add_one, homOfLE_leOfHom, Functor.map_comp, Category.assoc,
       limit.lift_π, Fan.mk_pt, Fan.mk_π_app, Preadditive.comp_sub, eπ, sub_right_inj, diff]
@@ -391,7 +396,7 @@ theorem exists_presented_derivedLimit_map
 
 section Topoi
 
-variable {X Y : RingedTopos.{w, w, w}}
+variable {X Y : RingedSite.{w, w, w}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [HasSheafify X.J AddCommGrpCat.{w}]
@@ -406,21 +411,21 @@ variable {X Y : RingedTopos.{w, w, w}}
   [hA : A.IsWeakSerreClass] [hA' : A'.IsWeakSerreClass]
   (B : Set X.C)
   (basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i))
-  (degreeBound : ∀ V : X.C, B V → ℤ)
-  (coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V)
-  (vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V),
-    (coverings V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B)
+  (degreeBound : ∀ V : X.C, V ∈ B → ℤ)
+  (coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V)
+  (vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V),
+    𝒰 ∈ (coverings V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O), A F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf X.O)
           (𝒰.X i) p F))
   (B' : Set Y.C)
   (basisCover' : ∀ U : Y.C, ∃ 𝒰 : PreZeroHypercover.{w} U,
-    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, B' (𝒰.X i))
-  (degreeBound' : ∀ V : Y.C, B' V → ℤ)
-  (coverings' : ∀ V : Y.C, B' V → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
-  (vanishing' : ∀ (V : Y.C) (hV : B' V) (𝒰 : PreZeroHypercover.{w} V),
-    (coverings' V hV).cov 𝒰 → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
+    𝒰.sieve₀ ∈ Y.J U ∧ ∀ i, 𝒰.X i ∈ B')
+  (degreeBound' : ∀ V : Y.C, V ∈ B' → ℤ)
+  (coverings' : ∀ V : Y.C, V ∈ B' → Stacks.Cohomology.CofinalCoveringSystem Y.J V)
+  (vanishing' : ∀ (V : Y.C) (hV : V ∈ B') (𝒰 : PreZeroHypercover.{w} V),
+    𝒰 ∈ (coverings' V hV).cov → ∀ (i : 𝒰.I₀) (p : ℕ), degreeBound' V hV < (p : ℤ) →
       ∀ F : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O), A' F →
         IsZero (Stacks.Cohomology.moduleCohomology (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
           (𝒰.X i) p F))
@@ -492,7 +497,7 @@ private theorem homologyMap_truncLTι_isIso
   have hmono : Mono ((DerivedCategory.homologyFunctor C i).map T.mor₁) :=
     (DerivedCategory.HomologySequence.mono_homologyMap_mor₁_iff T hT (i - 1) i (by omega)).2
       (hzeroPrev.eq_of_src _ _)
-  show IsIso ((DerivedCategory.homologyFunctor C i).map T.mor₁)
+  change IsIso ((DerivedCategory.homologyFunctor C i).map T.mor₁)
   exact isIso_of_mono_of_epi _
 
 /-- An exact functor of derived categories that carries an object placed in degree zero into
@@ -532,7 +537,7 @@ theorem isLE_map_obj_of_bounded
     (a b : ℤ) (ha : E.IsGE a) (hb : E.IsLE b) (hab : b - a = (m : ℤ)) :
     (R.obj E).IsLE (b + N) := by
   induction m using Nat.strong_induction_on generalizing E a b with
-  | h m ih =>
+  | ind m ih =>
       by_cases hm : m = 0
       · subst m
         have hab' : a = b := by omega
@@ -552,10 +557,10 @@ theorem isLE_map_obj_of_bounded
         have hT : T ∈ distTriang (DerivedCategory C) :=
           DerivedCategory.TStructure.t.triangleLTGE_distinguished b E
         have hleftGE : T.obj₁.IsGE a := by
-          show ((DerivedCategory.TStructure.t.truncLT b).obj E).IsGE a
+          change ((DerivedCategory.TStructure.t.truncLT b).obj E).IsGE a
           infer_instance
         have hleftLE : T.obj₁.IsLE (b - 1) := by
-          show ((DerivedCategory.TStructure.t.truncLT b).obj E).IsLE (b - 1)
+          change ((DerivedCategory.TStructure.t.truncLT b).obj E).IsLE (b - 1)
           infer_instance
         have hleftE : ∀ i : ℤ, P ((DerivedCategory.homologyFunctor C i).obj T.obj₁) := by
           intro i
@@ -569,10 +574,10 @@ theorem isLE_map_obj_of_bounded
             exact P.prop_of_isZero (DerivedCategory.isZero_of_isLE _ (b - 1) i (by omega))
         have hleft := ih (m - 1) (by omega) T.obj₁ hleftE a (b - 1) hleftGE hleftLE (by omega)
         have hrightGE : T.obj₃.IsGE b := by
-          show ((DerivedCategory.TStructure.t.truncGE b).obj E).IsGE b
+          change ((DerivedCategory.TStructure.t.truncGE b).obj E).IsGE b
           infer_instance
         have hrightLE : T.obj₃.IsLE b := by
-          show ((DerivedCategory.TStructure.t.truncGE b).obj E).IsLE b
+          change ((DerivedCategory.TStructure.t.truncGE b).obj E).IsLE b
           infer_instance
         let : T.obj₃.IsGE b := hrightGE
         let : T.obj₃.IsLE b := hrightLE
@@ -593,7 +598,7 @@ theorem isLE_map_obj_of_bounded
         let RT := R.mapTriangle.obj T
         have hRT : RT ∈ distTriang (DerivedCategory D) := R.map_distinguished T hT
         have hleftRT : RT.obj₁.IsLE (b - 1 + N) := by
-          show (R.obj T.obj₁).IsLE (b - 1 + N)
+          change (R.obj T.obj₁).IsLE (b - 1 + N)
           exact hleft
         let : RT.obj₁.IsLE (b - 1 + N) := hleftRT
         have hleft' : RT.obj₁.IsLE (b + N) :=
@@ -625,11 +630,11 @@ theorem isIso_homologyMap_map_truncGETower_succ
   have hT : T ∈ distTriang (DerivedCategory C) :=
     DerivedCategory.TStructure.t.triangleLTGE_distinguished b E
   have hleftGE : T.obj₁.IsGE a := by
-    show ((DerivedCategory.TStructure.t.truncLT b).obj E).IsGE a
+    change ((DerivedCategory.TStructure.t.truncLT b).obj E).IsGE a
     let : E.IsGE a := inferInstance
     infer_instance
   have hleftLE : T.obj₁.IsLE a := by
-    show ((DerivedCategory.TStructure.t.truncLT b).obj E).IsLE a
+    change ((DerivedCategory.TStructure.t.truncLT b).obj E).IsLE a
     rw [← hab]
     infer_instance
   have hleftP : ∀ i : ℤ, P ((DerivedCategory.homologyFunctor C i).obj T.obj₁) := by
@@ -670,7 +675,7 @@ theorem isIso_homologyMap_map_truncGETower_succ
     isIso_of_mono_of_epi _
   have hπ : IsIso ((DerivedCategory.homologyFunctor D j).map
       (R.map ((DerivedCategory.TStructure.t.truncGEπ b).app E))) := by
-    show IsIso ((DerivedCategory.homologyFunctor D j).map RT.mor₂)
+    change IsIso ((DerivedCategory.homologyFunctor D j).map RT.mor₂)
     exact hπ'
   let τ := (DerivedCategory.TStructure.t.natTransTruncGEOfLE a b (by omega)).app K
   let γ := (DerivedCategory.TStructure.t.truncGE b).map
@@ -809,7 +814,7 @@ theorem isIso_homology_derivedPushforward_truncGETower_succ
 /-- On each homology group, the pushed-forward truncation tower is eventually constant from stage
 `max 0 (N - i)` on. -/
 private theorem isEventuallyConstantTo_homology_derivedPushforward_truncGETower
-    {X Y : RingedTopos.{w, w, w}}
+    {X Y : RingedSite.{w, w, w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -842,7 +847,7 @@ private theorem isEventuallyConstantTo_homology_derivedPushforward_truncGETower
 
 /-- Every stage of the pushed-forward truncation tower of an object of `D_A` lies in `D⁺_{A'}`. -/
 private theorem derivedCategoryBPlus_derivedPushforward_truncGETower
-    {X Y : RingedTopos.{w, w, w}}
+    {X Y : RingedSite.{w, w, w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [HasSheafify X.J AddCommGrpCat.{w}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
@@ -900,11 +905,15 @@ private theorem derivedCategoryBPlus_derivedPushforward_truncGETower
       (DerivedCategory.isZero_of_isGE _ 0 pp (by omega))
 
 include hA hA' basisCover vanishing basisCover' vanishing' himage hvanishImage hmos in
-/-- **Stacks Project, Tag 0D6U, part (a).** Let `f : (Sh(C), O) ⟶ (Sh(C'), O')` be a morphism
-of ringed topoi and let `A`, `A'` be weak Serre subcategories of `Mod(O)`, `Mod(O')` for which
-both sites satisfy the Olsson--Laszlo hypothesis, `Rᵖf_*` carries `A` into `A'`, and
-`Rᵖf_*F = 0` for `p > N` and `F` in `A`. Then `Rf_*` carries `D_A(O)` into `D_{A'}(O')`. -/
-@[stacks 0D6U "part (a)"]
+/-- **Stacks 0D6U, part (a), for a morphism of ringed topoi presented by sites.** Let
+`f : (Sh(C), O) ⟶ (Sh(C'), O')` be a morphism of ringed topoi given by a continuous functor of
+the underlying sites which is a morphism of sites, and let `A`, `A'` be weak Serre subcategories
+of `Mod(O)`, `Mod(O')` for which both sites satisfy the Olsson--Laszlo hypothesis, `Rᵖf_*`
+carries `A` into `A'`, and `Rᵖf_*F = 0` for `p > N` and `F` in `A`. Then `Rf_*` carries `D_A(O)`
+into `D_{A'}(O')`.
+
+This is the site-presented form; Stacks 0D6U itself, for an arbitrary morphism of ringed topoi,
+is `Stacks.Cohomology.OlssonLaszlo.derivedCategoryB_derivedPushforward_obj_of_ringedToposHom`. -/
 theorem derivedCategoryB_derivedPushforward_obj
     (K : DerivedCategory (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hK : DerivedCategoryB.derivedCategoryB A K) :
@@ -955,10 +964,14 @@ theorem derivedCategoryB_derivedPushforward_obj
       ((derivedPushforward f).mapIso (asIso c)).symm) (hlimit j)
 
 include hA hA' basisCover vanishing basisCover' vanishing' himage hvanishImage hmos in
-/-- **Stacks Project, Tag 0D6U, part (b).** In the situation of part (a), the canonical map
+/-- **Stacks 0D6U, part (b), for a morphism of ringed topoi presented by sites.** In the
+situation of `derivedCategoryB_derivedPushforward_obj`, the canonical map
 `Hʲ(Rf_*K) ⟶ Hʲ(Rf_*(τ_{≥ -n}K))` induced by the truncation `K ⟶ τ_{≥ -n}K` is an isomorphism
-for every `j ≥ N - n`. -/
-@[stacks 0D6U "part (b)"]
+for every `j ≥ N - n`.
+
+This is the site-presented form; Stacks 0D6U itself, for an arbitrary morphism of ringed topoi,
+is `Stacks.Cohomology.OlssonLaszlo.isIso_homology_derivedPushforward_truncGEπ_of_ringedToposHom`.
+-/
 theorem isIso_homology_derivedPushforward_truncGEπ
     (K : DerivedCategory (SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hK : DerivedCategoryB.derivedCategoryB A K)
@@ -1020,7 +1033,7 @@ theorem isIso_homology_derivedPushforward_truncGEπ
   have hcompatIdx := hcompat (idx j)
   have hidxComp : H.map (Rf.map c) ≫ d =
       H.map (Rf.map (κ (idx j))) ≫ (heventual j).iso.hom := by
-    show H.map (Rf.map c) ≫
+    change H.map (Rf.map c) ≫
       (H.map (p' ≫ Pi.π (fun k : ℕ ↦ Rf.obj (tower.obj ⟨k⟩)) (idx j)) ≫
         (heventual j).iso.hom) = _
     rw [← CategoryTheory.Functor.map_comp_assoc]
@@ -1038,7 +1051,7 @@ theorem isIso_homology_derivedPushforward_truncGEπ
   have hπfactor : κ n ≫ tower.map (homOfLE hidxle).op = κ (idx j) := by
     let π : (Functor.const ℕᵒᵖ).obj K ⟶ tower := NatTrans.ofOpSequence κ (by
       intro k
-      show 𝟙 K ≫ κ k = κ (k + 1) ≫ tower.map (homOfLE (Nat.le_succ k)).op
+      change 𝟙 K ≫ κ k = κ (k + 1) ≫ tower.map (homOfLE (Nat.le_succ k)).op
       rw [Category.id_comp]
       dsimp only [κ, tower]
       rw [Stacks.DerivedLimit.truncGETower_map_homOfLE_succ]

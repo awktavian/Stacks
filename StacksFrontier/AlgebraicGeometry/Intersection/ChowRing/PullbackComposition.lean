@@ -291,14 +291,15 @@ theorem flatPullback_apply_congr (C : ChowSituation.{u}) {X' X : Scheme.{u}} (sX
     (hb : f ≫ sX = sX') (hb' : f' ≫ sX = sX') {r r' : ℕ} (hrr : r = r')
     (hr : AlgebraicGeometry.RelativeDimension f r) (hr' : AlgebraicGeometry.RelativeDimension f' r')
     (k : ℤ) (c : CycleGroup C sX k) (x : X') :
-    (flatPullback C sX' sX f hb r hr k c).1 x = (flatPullback C sX' sX f' hb' r' hr' k c).1 x := by
+    (flatPullback C sX' sX f hb r hr k c).val x = (flatPullback C sX' sX f' hb' r' hr' k
+        c).val x := by
   subst hff hrr; rfl
 
 /-- Classes of cycles with the same coefficients are heterogeneously equal across a change of the
 spelling of the degree. -/
 theorem mk_heq_of_apply_eq (C : ChowSituation.{u}) {T : Scheme.{u}} (p : T ⟶ C.S)
     [LocallyOfFiniteType p] {i j : ℤ} (hij : i = j) {a : CycleGroup C p i} {b : CycleGroup C p j}
-    (hab : ∀ x : T, a.1 x = b.1 x) :
+    (hab : ∀ x : T, a.val x = b.val x) :
     QuotientAddGroup.mk' (rationalEquivalences C p i) a ≍
       QuotientAddGroup.mk' (rationalEquivalences C p j) b := by
   subst hij

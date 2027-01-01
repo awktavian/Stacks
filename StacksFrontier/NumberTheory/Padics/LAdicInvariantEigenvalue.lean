@@ -110,7 +110,7 @@ theorem norm_reindex_le {p : Type*} [Fintype p] (e : m ≃ p) (M : Matrix m m K)
     ‖Matrix.reindex e e M‖ ≤ ‖M‖ := by
   rw [norm_le_iff (norm_nonneg _)]
   intro i j
-  exact norm_entry_le_entrywise_sup_norm M
+  exact norm_apply_le_norm M
 
 omit [CharZero K] in
 /-- Reindexing matrices along `e : m ≃ p` is continuous. -/

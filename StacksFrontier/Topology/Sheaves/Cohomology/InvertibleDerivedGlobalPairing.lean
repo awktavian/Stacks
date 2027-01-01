@@ -68,7 +68,7 @@ public theorem finite_coproduct_of_isZero {R : Type u} [CommRing R] {ι : Type}
   let f : (∐ G : ModuleCat R) ⟶ ∐ F := Sigma.desc (fun j => Sigma.ι F j)
   have : Epi f := ⟨fun g h heq => Sigma.hom_ext _ _ fun j => by
     by_cases hj : j ∈ s
-    · simpa only [f, Category.assoc, Sigma.ι_desc_assoc] using
+    · simpa only [f, Category.assoc, Sigma.ι_comp_desc_assoc] using
         congrArg (fun k => Sigma.ι G ⟨j, hj⟩ ≫ k) heq
     · exact (hs j hj).eq_of_src _ _⟩
   exact Module.Finite.of_surjective f.hom ((ModuleCat.epi_iff_surjective f).mp inferInstance)
@@ -83,26 +83,26 @@ public theorem tensor_finite_projective {R : Type u} [CommRing R]
     Module.Finite R ((P ⊗ Q).X i) ∧ Module.Projective R ((P ⊗ Q).X i) := by
   classical
   let F : {pq : ℤ × ℤ // pq.1 + pq.2 = i} → ModuleCat.{u} R :=
-    fun pq => P.X pq.1.1 ⊗ Q.X pq.1.2
+    fun pq => P.X pq.val.1 ⊗ Q.X pq.val.2
   have : ∀ j, Module.Finite R (F j) := fun j => by
-    have := (hP j.1.1).1
-    have := (hQ j.1.2).1
+    have := (hP j.val.1).1
+    have := (hQ j.val.2).1
     exact Module.Finite.tensorProduct R _ _
   have : ∀ j, Module.Projective R (F j) := fun j => by
-    have := (hP j.1.1).2
-    have := (hQ j.1.2).2
-    change Module.Projective R (TensorProduct R (P.X j.1.1) (Q.X j.1.2))
+    have := (hP j.val.1).2
+    have := (hQ j.val.2).2
+    change Module.Projective R (TensorProduct R (P.X j.val.1) (Q.X j.val.2))
     infer_instance
   change Module.Finite R (∐ F : ModuleCat R) ∧ Module.Projective R (∐ F : ModuleCat R)
   refine ⟨?_, Module.Projective.of_equiv (ModuleCat.coprodIsoDirectSum F).symm.toLinearEquiv⟩
   let s : Finset {pq : ℤ × ℤ // pq.1 + pq.2 = i} :=
     (Finset.Icc a b).map
-      ⟨fun p => ⟨(p, i - p), by omega⟩, fun p q h => congrArg (fun z => z.1.1) h⟩
+      ⟨fun p => ⟨(p, i - p), by omega⟩, fun p q h => congrArg (fun z => z.val.1) h⟩
   refine finite_coproduct_of_isZero F s fun j hj => ?_
-  have hj' : ¬(a ≤ j.1.1 ∧ j.1.1 ≤ b) := fun h => hj (Finset.mem_map.mpr
-    ⟨j.1.1, Finset.mem_Icc.mpr h, Subtype.ext (Prod.ext rfl (show i - j.1.1 = j.1.2 by
-      have := j.2; omega))⟩)
-  exact (MonoidalCategory.tensorRight (Q.X j.1.2)).map_isZero (hPz j.1.1 (by omega))
+  have hj' : ¬(a ≤ j.val.1 ∧ j.val.1 ≤ b) := fun h => hj (Finset.mem_map.mpr
+    ⟨j.val.1, Finset.mem_Icc.mpr h, Subtype.ext (Prod.ext rfl (show i - j.val.1 = j.val.2 by
+      have := j.property; omega))⟩)
+  exact (MonoidalCategory.tensorRight (Q.X j.val.2)).map_isZero (hPz j.val.1 (by omega))
 
 /-- A complex of finite projective modules over the global sections is the complex of global
 sections of its associated complex of sheaves. -/

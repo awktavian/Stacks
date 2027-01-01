@@ -76,41 +76,41 @@ variable {X : Scheme.{u}}
 /-- The derived pullback of `L` to the chart `Spec Γ(X, V) ⟶ X` of an affine open `V`, as an
 object of the source groupoid of the determinant there. -/
 def chartObj (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    PerfectTwoTermAmplitude (Spec Γ(X, (V.1 : X.Opens))) :=
-  derivedPullbackObj V.2.fromSpec L
+    PerfectTwoTermAmplitude (Spec Γ(X, (V.val : X.Opens))) :=
+  derivedPullbackObj V.property.fromSpec L
 
 /-- The perfect object of `D(Γ(X, V))` of Tor-amplitude in `[-1, 0]` corresponding to the
 restriction of `L` to the chart of an affine open `V`. -/
 def chartComplex (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    PerfectTwoTermComplex Γ(X, (V.1 : X.Opens)) :=
-  sourceComplex Γ(X, (V.1 : X.Opens)) (chartObj L V)
+    PerfectTwoTermComplex Γ(X, (V.val : X.Opens)) :=
+  sourceComplex Γ(X, (V.val : X.Opens)) (chartObj L V)
 
 /-- **The determinant of `L` on the chart of an affine open**, as an invertible module on
 `Spec Γ(X, V)`. -/
 def chartDetSpec (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    (Spec Γ(X, (V.1 : X.Opens))).Modules :=
-  ((specDet Γ(X, (V.1 : X.Opens))).obj ⟨chartObj L V⟩).of.obj
+    (Spec Γ(X, (V.val : X.Opens))).Modules :=
+  ((specDet Γ(X, (V.val : X.Opens))).obj ⟨chartObj L V⟩).of.obj
 
 /-- The determinant of `L` on a chart is an invertible module. -/
 theorem isInvertibleModule_chartDetSpec (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    Stacks.Ample.IsInvertibleModule (Spec Γ(X, (V.1 : X.Opens))) (chartDetSpec L V) :=
-  ((specDet Γ(X, (V.1 : X.Opens))).obj ⟨chartObj L V⟩).of.property
+    Stacks.Ample.IsInvertibleModule (Spec Γ(X, (V.val : X.Opens))) (chartDetSpec L V) :=
+  ((specDet Γ(X, (V.val : X.Opens))).obj ⟨chartObj L V⟩).of.property
 
 /-- **The determinant of `L` on an affine open**, transported from `Spec Γ(X, V)` to the open
 subscheme `V` along `AlgebraicGeometry.IsAffineOpen.isoSpec`. This is the member of the family
 the determinant on an arbitrary scheme is glued from. -/
 def chartDet (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    ((V.1 : X.Opens) : Scheme.{u}).Modules :=
-  (Scheme.Modules.pullback V.2.isoSpec.hom).obj (chartDetSpec L V)
+    ((V.val : X.Opens) : Scheme.{u}).Modules :=
+  (Scheme.Modules.pullback V.property.isoSpec.hom).obj (chartDetSpec L V)
 
 /-- The determinant of `L` on an affine open is an invertible module: invertibility is preserved
 by pullback, and it holds on `Spec Γ(X, V)`. -/
 theorem isInvertibleModule_chartDet (L : PerfectTwoTermAmplitude X) (V : X.affineOpens) :
-    Stacks.Ample.IsInvertibleModule ((V.1 : X.Opens) : Scheme.{u}) (chartDet L V) := by
-  have : Stacks.Ample.IsInvertibleModule (Spec Γ(X, (V.1 : X.Opens))) (chartDetSpec L V) :=
+    Stacks.Ample.IsInvertibleModule ((V.val : X.Opens) : Scheme.{u}) (chartDet L V) := by
+  have : Stacks.Ample.IsInvertibleModule (Spec Γ(X, (V.val : X.Opens))) (chartDetSpec L V) :=
     isInvertibleModule_chartDetSpec L V
   exact inferInstanceAs
-    (Stacks.Ample.IsInvertibleModule _ ((Scheme.Modules.pullback V.2.isoSpec.hom).obj _))
+    (Stacks.Ample.IsInvertibleModule _ ((Scheme.Modules.pullback V.property.isoSpec.hom).obj _))
 
 /-- **Rank zero for a perfect object of `D(𝒪_X)` of Tor-amplitude in `[-1, 0]` on an arbitrary
 scheme**: the complex of `Γ(X, V)`-modules it restricts to has rank zero on every affine open
@@ -123,17 +123,17 @@ def IsRankZeroOn (L : PerfectTwoTermAmplitude X) : Prop :=
 `AlgebraicGeometry.DeterminantTwoTerm.specDelta` consumes. -/
 theorem isRankZeroSpec_chartObj {L : PerfectTwoTermAmplitude X} (hL : IsRankZeroOn L)
     (V : X.affineOpens) :
-    IsRankZeroSpec Γ(X, (V.1 : X.Opens)) (chartObj L V) :=
+    IsRankZeroSpec Γ(X, (V.val : X.Opens)) (chartObj L V) :=
   ⟨(chartComplex L V).obj,
-    ⟨(IsPerfectTwoTermAmplitude (Spec Γ(X, (V.1 : X.Opens)))).ι.mapIso
-      (tildeSourceComplexIso Γ(X, (V.1 : X.Opens)) (chartObj L V))⟩, hL V⟩
+    ⟨(IsPerfectTwoTermAmplitude (Spec Γ(X, (V.val : X.Opens)))).ι.mapIso
+      (tildeSourceComplexIso Γ(X, (V.val : X.Opens)) (chartObj L V))⟩, hL V⟩
 
 /-- The canonical global section of the determinant of `L` on the chart of an affine open, for a
 rank-zero object: the canonical element of More on Algebra, Section 0FJI of the complex of
 `Γ(X, V)`-modules there. -/
 def chartDelta {L : PerfectTwoTermAmplitude X} (hL : IsRankZeroOn L) (V : X.affineOpens) :
     Γ(chartDetSpec L V, ⊤) :=
-  specDelta Γ(X, (V.1 : X.Opens)) (chartObj L V) (isRankZeroSpec_chartObj hL V)
+  specDelta Γ(X, (V.val : X.Opens)) (chartObj L V) (isRankZeroSpec_chartObj hL V)
 
 end AlgebraicGeometry.DeterminantTwoTerm
 

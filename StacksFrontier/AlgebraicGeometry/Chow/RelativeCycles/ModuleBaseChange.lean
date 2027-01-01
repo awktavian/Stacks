@@ -136,7 +136,7 @@ theorem supportDimension_le_of_baseChange (f : X ⟶ S) [LocallyOfFiniteType f] 
   refine le_trans ?_ (hdim (g t))
   exact ((((restrictedFiberMap f (pullback.snd f g) (pullback.fst f g) g
     pullback.condition t).isEmbedding.isInducing).comp
-      Topology.IsInducing.subtypeVal).codRestrict fun y => y.2).topologicalKrullDim_le
+      Topology.IsInducing.subtypeVal).codRestrict fun y => y.property).topologicalKrullDim_le
 
 /-- **Stacks Project, Tag 0H4R.** Base change along a morphism `g` that induces an isomorphism on
 every residue field carries the family of cycles associated to a quasi-coherent module of finite
@@ -191,20 +191,20 @@ theorem familyAssociatedToModule_baseChange (f : X ⟶ S) [LocallyOfFiniteType f
           AlgebraicCycle (f.fiber (g t)) ℤ) (m x) :=
       baseChangeFamilyOfResidueIso_apply f g hres r (familyAssociatedToModule f F r hdim) t x
     _ = (cycleAssociatedToCoherentSheaf Cy sY M (r : ℤ)
-        (fiberModule_schemeDeltaDimension_le f F r hdim (g t))).1 (m x) :=
-      congrArg (fun c : CycleGroup Cy sY (r : ℤ) => c.1 (m x))
+        (fiberModule_schemeDeltaDimension_le f F r hdim (g t))).val (m x) :=
+      congrArg (fun c : CycleGroup Cy sY (r : ℤ) => c.val (m x))
         (familyAssociatedToModule_apply f F r hdim (g t))
     _ = (cycleAssociatedToCoherentSheaf Cx sX N (r : ℤ)
         (fiberModule_schemeDeltaDimension_le (pullback.snd f g)
           ((Scheme.Modules.pullback (pullback.fst f g)).obj F) r
-          (supportDimension_le_of_baseChange f g hres F r hdim) t)).1 x := by
+          (supportDimension_le_of_baseChange f g hres F r hdim) t)).val x := by
       rw [cycleAssociatedToCoherentSheaf_apply, cycleAssociatedToCoherentSheaf_apply]
       simp [hsupp, hmult, hdimRel]
     _ = (familyAssociatedToModule (pullback.snd f g)
           ((Scheme.Modules.pullback (pullback.fst f g)).obj F) r
           (supportDimension_le_of_baseChange f g hres F r hdim) t :
           AlgebraicCycle ((pullback.snd f g).fiber t) ℤ) x :=
-      (congrArg (fun c : CycleGroup Cx sX (r : ℤ) => c.1 x)
+      (congrArg (fun c : CycleGroup Cx sX (r : ℤ) => c.val x)
         (familyAssociatedToModule_apply (pullback.snd f g)
           ((Scheme.Modules.pullback (pullback.fst f g)).obj F) r
           (supportDimension_le_of_baseChange f g hres F r hdim) t)).symm

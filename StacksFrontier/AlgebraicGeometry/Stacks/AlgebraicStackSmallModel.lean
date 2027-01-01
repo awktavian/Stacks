@@ -104,24 +104,24 @@ theorem locallySmall_of_isAlgebraicSpaceIsomPresheaf
     let y : p.Fiber (p.obj a) :=
       Functor.Fiber.mk (Functor.IsPreFibered.pullbackObj_proj (p := p) rfl g)
     have := small_fiber_hom_of_isAlgebraicSpaceIsomPresheaf B S hS 𝒳 h x y
-    have hlift : ∀ φ : {φ : a ⟶ b // p.map φ = g}, p.IsHomLift g φ.1 := fun φ => by
+    have hlift : ∀ φ : {φ : a ⟶ b // p.map φ = g}, p.IsHomLift g φ.val := fun φ => by
       obtain ⟨φ, rfl⟩ := φ
       infer_instance
     let fac : {φ : a ⟶ b // p.map φ = g} → (x ⟶ y) := fun φ =>
       have := hlift φ
-      Functor.Fiber.homMk p (p.obj a) (Functor.IsCartesian.map p g χ φ.1)
+      Functor.Fiber.homMk p (p.obj a) (Functor.IsCartesian.map p g χ φ.val)
     refine small_of_injective (f := fac) fun φ₁ φ₂ hφ => ?_
     have := hlift φ₁
     have := hlift φ₂
-    have h' : Functor.IsCartesian.map p g χ φ₁.1 = Functor.IsCartesian.map p g χ φ₂.1 :=
+    have h' : Functor.IsCartesian.map p g χ φ₁.val = Functor.IsCartesian.map p g χ φ₂.val :=
       congrArg Subtype.val hφ
     apply Subtype.ext
-    rw [← Functor.IsCartesian.fac p g χ φ₁.1, ← Functor.IsCartesian.fac p g χ φ₂.1, h']
+    rw [← Functor.IsCartesian.fac p g χ φ₁.val, ← Functor.IsCartesian.fac p g χ φ₂.val, h']
   exact small_of_injective
     (f := fun φ : a ⟶ b => (⟨p.map φ, φ, rfl⟩ : Σ g : p.obj a ⟶ p.obj b,
       {φ : a ⟶ b // p.map φ = g}))
     (fun φ ψ hφψ => congrArg (fun s : Σ g : p.obj a ⟶ p.obj b,
-      {φ : a ⟶ b // p.map φ = g} => s.2.1) hφψ)
+      {φ : a ⟶ b // p.map φ = g} => s.2.val) hφψ)
 
 /-- **The total category of an algebraic stack is locally small** at the universe of the schemes,
 whatever the universe of its morphisms: its diagonal is representable by algebraic spaces. -/

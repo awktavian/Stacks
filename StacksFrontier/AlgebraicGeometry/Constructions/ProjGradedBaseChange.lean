@@ -51,7 +51,7 @@ public theorem mapDomain_baseChange (𝒜 : ℕ → Submodule R A) [GradedAlgebr
     (hψ : ∀ a : A, ψ a = 1 ⊗ₜ[R] a) :
     mapDomain 𝒜 (fun i ↦ (𝒜 i).baseChange R') ψ = ⊤ := by
   classical
-  let ι := Σ n : {n : ℕ // 0 < n}, 𝒜 n.1
+  let ι := Σ n : {n : ℕ // 0 < n}, 𝒜 n.val
   let f : ι → TensorProduct R R' A := fun i => ψ (i.2 : A)
   have hf : (HomogeneousIdeal.irrelevant (fun i ↦ (𝒜 i).baseChange R')).toIdeal ≤
       Ideal.span (Set.range f) := by
@@ -71,7 +71,7 @@ public theorem mapDomain_baseChange (𝒜 : ℕ → Submodule R A) [GradedAlgebr
   refine top_unique ?_
   rw [← AlgebraicGeometry.Proj.iSup_basicOpen_eq_top
     (𝒜 := fun i ↦ (𝒜 i).baseChange R') f hf]
-  exact iSup_le fun i => le_iSup_of_le i.1.1 <| le_iSup_of_le i.1.2 <|
+  exact iSup_le fun i => le_iSup_of_le i.1.val <| le_iSup_of_le i.1.property <|
     le_iSup_of_le i.2 le_rfl
 
 end Stacks.AlgebraicGeometry.ProjShared

@@ -47,7 +47,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe e u
@@ -89,7 +88,7 @@ theorem isFlat_relBaseRight_smallEtaleRingedToposHom {X Y : AlgebraicSpaces B S 
     (relBaseRight (smallEtaleRingedToposHom B S hS p)).fSharpInverseImage
   rw [relBaseRight_fSharpInverseImage (f' := smallEtaleRingedToposHom B S hS p)]
   exact Stacks.isFlatMapULift_iso_hom_comp _
-    (isConservativeFamilyOfPoints_uliftEtaleSitePoint B S hS X.1 X.2) _ _
+    (isConservativeFamilyOfPoints_uliftEtaleSitePoint B S hS X.obj X.property) _ _
     ((isFlat_iff_smallEtaleRingedToposHom_isFlat B S hS p).1 hp)
 
 namespace CoherentSituation
@@ -110,7 +109,7 @@ scoped instance (priority := 10000) relBaseBottom_hasSheafCompose_forget :
     (relBaseBottom (smallEtaleRingedToposHom B S hS ((schemeSpaceFunctor B S hS).map h.left))
       (smallEtaleRingedToposHom B S hS (D.relativeSquareSituation.projection T'))).J.HasSheafCompose
         (forget AddCommGrpCat.{u}) :=
-  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').1).HasSheafCompose
+  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').obj).HasSheafCompose
     (forget AddCommGrpCat.{u}))
 
 -- Scoped priority 10000: at default priority `thickeningLiftObstruction` fails to
@@ -122,7 +121,7 @@ scoped instance (priority := 10000) relBaseBottom_hasWeakSheafify :
       (smallEtaleRingedToposHom B S hS ((schemeSpaceFunctor B S hS).map h.left))
       (smallEtaleRingedToposHom B S hS (D.relativeSquareSituation.projection T'))).J
         AddCommGrpCat.{u} :=
-  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS (D.space T').1) AddCommGrpCat.{u})
+  inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS (D.space T').obj) AddCommGrpCat.{u})
 
 -- Scoped priority 10000: at default priority `thickeningLiftObstruction` fails to
 -- elaborate.
@@ -134,7 +133,7 @@ scoped instance (priority := 10000) relBaseBottom_wEqualsLocallyBijective :
       (smallEtaleRingedToposHom B S hS
         (D.relativeSquareSituation.projection T'))).J.WEqualsLocallyBijective
         AddCommGrpCat.{u} :=
-  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').1).WEqualsLocallyBijective
+  inferInstanceAs ((SmallEtale.topology B S hS (D.space T').obj).WEqualsLocallyBijective
     AddCommGrpCat.{u})
 
 include hh in

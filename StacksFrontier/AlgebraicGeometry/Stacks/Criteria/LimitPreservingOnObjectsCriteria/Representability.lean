@@ -95,14 +95,14 @@ private lemma exists_bounded_atlas_relocalizeRestrict
     (F : (AlgebraicGeometry.BigFppfOver B S' hS')ᵒᵖ ⥤ Type u)
     (κ : Cardinal.{u})
     (A : AlgebraicGeometry.BigFppfOver B S' hS') (a : yoneda.obj A ⟶ F)
-    (hA : A.left.1.size ≤ κ)
+    (hA : A.left.obj.size ≤ κ)
     (hs : (MorphismProperty.inverseImage (@Surjective.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S' hS')).presheaf a)
     (he : (MorphismProperty.inverseImage (@Etale.{u})
       (AlgebraicGeometry.BigFppfOver.toScheme B S' hS')).presheaf a) :
     ∃ (A' : AlgebraicGeometry.BigFppfOver B S hS)
       (a' : yoneda.obj A' ⟶ (OverShriek.relocalizeRestrict g).obj F),
-      A'.left.1.size ≤ max κ S.size ∧
+      A'.left.obj.size ≤ max κ S.size ∧
       (MorphismProperty.inverseImage (@Surjective.{u})
         (AlgebraicGeometry.BigFppfOver.toScheme B S hS)).presheaf a' ∧
       (MorphismProperty.inverseImage (@Etale.{u})
@@ -142,46 +142,46 @@ private lemma exists_algebraicSpace_fibre_of_affineFactorization
       (AlgebraicGeometry.Stack.terminalCFG B S hS)
       (Bicategory.InducedBicategory.mkHom (AlgebraicGeometry.Stack.toTerminalCFG B S hS 𝒴)))
     (hlocal : ∀ (U : AlgebraicGeometry.BigFppfOver B S hS),
-      IsAffine U.left.1 →
+      IsAffine U.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map U.hom) →
-      let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2
+      let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property
       let p𝒰 : 𝒰 ⥤ AlgebraicGeometry.BigFppfOver B S hS := Over.map U.hom
       ∀ (y : 𝒰 ⥤ 𝒴.val.obj) (_hy : y ⋙ 𝒴.val.p = p𝒰),
         ∃ F : 𝒰ᵒᵖ ⥤ Type u,
-          AlgebraicGeometry.IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+          AlgebraicGeometry.IsAlgebraicSpace B U.left.obj U.left.property F ∧
           Nonempty (StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst p𝒰 𝒳.val.p 𝒴.val.p y
               (CatFiberedInGroupoids.homFunctor f))
             (presheafOfCategories (F ⋙ typeToCat)).p) ∧
           ∃ (A : 𝒰) (a : yoneda.obj A ⟶ F),
-            A.left.1.size ≤ T.left.1.size ∧
+            A.left.obj.size ≤ T.left.obj.size ∧
             (MorphismProperty.presheaf
               (MorphismProperty.inverseImage
                 (@Surjective.{u} : MorphismProperty Scheme.{u})
-                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2))) a ∧
+                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property))) a ∧
             (MorphismProperty.presheaf
               (MorphismProperty.inverseImage
                 (@Etale.{u} : MorphismProperty Scheme.{u})
-                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2))) a)
-    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.1]
+                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property))) a)
+    (U : AlgebraicGeometry.BigFppfOver B S hS) [IsAffine U.left.obj]
     (R : CommRingCat.{u}) (hR : B.Contains (Spec R))
     (r : Spec R ⟶ S) [LocallyOfFinitePresentation r]
-    (q : U.left.1 ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom)
-    (y : AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (q : U.left.obj ⟶ Spec R) (hq : q ≫ r = B.inclusion.map U.hom)
+    (y : AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom) :
-    ∃ F : (AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u,
-      AlgebraicGeometry.IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+    ∃ F : (AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u,
+      AlgebraicGeometry.IsAlgebraicSpace B U.left.obj U.left.property F ∧
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
           (CatFiberedInGroupoids.homFunctor f))
         (presheafOfCategories (F ⋙ typeToCat)).p) ∧
-      ∃ (A : AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2) (a : yoneda.obj A ⟶ F),
-        A.left.1.size ≤ max T.left.1.size U.left.1.size ∧
+      ∃ (A : AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property) (a : yoneda.obj A ⟶ F),
+        A.left.obj.size ≤ max T.left.obj.size U.left.obj.size ∧
         (MorphismProperty.inverseImage (@Surjective.{u})
-          (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2)).presheaf a ∧
+          (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property)).presheaf a ∧
         (MorphismProperty.inverseImage (@Etale.{u})
-          (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2)).presheaf a := by
-  let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2
+          (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property)).presheaf a := by
+  let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property
   let p𝒰 : 𝒰 ⥤ AlgebraicGeometry.BigFppfOver B S hS := Over.map U.hom
   let x : 𝒴.val.p.Fiber U :=
     ⟨y.obj (Over.mk (𝟙 U.left)), by
@@ -193,7 +193,7 @@ private lemma exists_algebraicSpace_fibre_of_affineFactorization
   obtain ⟨V, hVaff, hVfp, g, x', φ, hφ⟩ :=
     exists_finitePresentation_stage_of_isAffine B S hS 𝒴 hlimit U
       R hR r q hq x
-  have : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  have : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let y' := V.iteratedSliceBackward ⋙ 𝒴.val.p.chosenPullbacks.sliceFunctor x'
   have hy' : y' ⋙ 𝒴.val.p = Over.map V.hom := by
     dsimp only [y']
@@ -247,23 +247,25 @@ private lemma exists_algebraicSpace_fibre_of_affineFactorization
     𝒳.isFiberedInGroupoids 𝒴.isFiberedInGroupoids hrepr.some
   rw [g.w] at eR
   refine ⟨(OverShriek.relocalizeRestrict g.left).obj F,
-    AlgebraicGeometry.isAlgebraicSpace_relocalizeRestrict B U.left.1 V.left.1 U.left.2 V.left.2
+    AlgebraicGeometry.isAlgebraicSpace_relocalizeRestrict B U.left.obj V.left.obj U.left.property
+        V.left.property
       g.left F hF,
     ⟨(TwoFibreProductOver.reindexEquivalenceOver (G := f₀) α hα).trans eR⟩, ?_⟩
   obtain ⟨A, a, hA, hs, he⟩ := hbound
-  exact exists_bounded_atlas_relocalizeRestrict B U.left.1 V.left.1 U.left.2 V.left.2
-    g.left F T.left.1.size A a hA hs he
+  exact exists_bounded_atlas_relocalizeRestrict B U.left.obj V.left.obj U.left.property
+    V.left.property
+    g.left F T.left.obj.size A a hA hs he
 
 
 private lemma exists_affine_open_cover_factorization {X S : Scheme.{u}} (f : X ⟶ S) :
     ∃ (I : Type u) (U : I → X.affineOpens) (V : I → S.affineOpens),
-      Cardinal.mk I ≤ X.size ∧ (⨆ i, (U i).1) = ⊤ ∧
-      ∀ i, (U i).1 ≤ f ⁻¹ᵁ (V i).1 := by
+      Cardinal.mk I ≤ X.size ∧ (⨆ i, (U i).val) = ⊤ ∧
+      ∀ i, (U i).val ≤ f ⁻¹ᵁ (V i).val := by
   classical
-  let I := {U : X.affineOpens // ∃ V : S.affineOpens, U.1 ≤ f ⁻¹ᵁ V.1}
-  refine ⟨I, fun i => i.1, fun i => i.2.choose,
+  let I := {U : X.affineOpens // ∃ V : S.affineOpens, U.val ≤ f ⁻¹ᵁ V.val}
+  refine ⟨I, fun i => i.val, fun i => i.property.choose,
     (Cardinal.mk_subtype_le _).trans X.mk_affineOpens_le_size, ?_,
-    fun i => i.2.choose_spec⟩
+    fun i => i.property.choose_spec⟩
   apply top_unique
   intro x _
   obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset
@@ -282,7 +284,7 @@ private lemma zariskiTopology_le_fppf (B : AlgebraicGeometry.BigFppfSite.{u}) :
 private lemma open_cover_mem_zariski (B : AlgebraicGeometry.BigFppfSite.{u})
     {X : B.Schemes} {I : Type u} (Y : I → B.Schemes) (f : ∀ i, Y i ⟶ X)
     (hopen : ∀ i, IsOpenImmersion (B.inclusion.map (f i)))
-    (hsurj : ∀ x : X.1, ∃ i y, (B.inclusion.map (f i)) y = x) :
+    (hsurj : ∀ x : X.obj, ∃ i y, (B.inclusion.map (f i)) y = x) :
     Sieve.ofArrows Y f ∈ AlgebraicGeometry.BigFppfSite.zariskiTopology B X := by
   let E₀ : PreZeroHypercover.{u} X := ⟨I, Y, f⟩
   let E : Covering.{u + 1, u, u + 1} B.Schemes :=
@@ -307,37 +309,37 @@ private lemma open_cover_mem_zariski (B : AlgebraicGeometry.BigFppfSite.{u})
 private lemma exists_affine_site_cover (B : AlgebraicGeometry.BigFppfSite.{u})
     {S X : B.Schemes} (g : X ⟶ S) :
     ∃ (I : Type u) (V : I → B.Schemes) (j : ∀ i, V i ⟶ X),
-      Cardinal.mk I ≤ X.1.size ∧
+      Cardinal.mk I ≤ X.obj.size ∧
       Sieve.ofArrows V j ∈ AlgebraicGeometry.BigFppfSite.zariskiTopology B X ∧
       (∀ i, IsOpenImmersion (B.inclusion.map (j i))) ∧
-      ∀ i, IsAffine (V i).1 ∧ ∃ (R : CommRingCat.{u}),
-        B.Contains (Spec R) ∧ ∃ (r : Spec R ⟶ S.1),
-          LocallyOfFinitePresentation r ∧ ∃ (q : (V i).1 ⟶ Spec R),
+      ∀ i, IsAffine (V i).obj ∧ ∃ (R : CommRingCat.{u}),
+        B.Contains (Spec R) ∧ ∃ (r : Spec R ⟶ S.obj),
+          LocallyOfFinitePresentation r ∧ ∃ (q : (V i).obj ⟶ Spec R),
             q ≫ r = B.inclusion.map (j i ≫ g) := by
   classical
   obtain ⟨I, O, P, hI, hcover, hOP⟩ :=
     exists_affine_open_cover_factorization (B.inclusion.map g)
   let V : I → B.Schemes := fun i =>
-    B.obj (Scheme.size_lt_of_isOpenImmersion (O i).1.ι X.2)
-  let j : ∀ i, V i ⟶ X := fun i => ObjectProperty.homMk (O i).1.ι
+    B.obj (Scheme.size_lt_of_isOpenImmersion (O i).val.ι X.property)
+  let j : ∀ i, V i ⟶ X := fun i => ObjectProperty.homMk (O i).val.ι
   refine ⟨I, V, j, hI, ?_, fun i => by
-    change IsOpenImmersion (O i).1.ι
+    change IsOpenImmersion (O i).val.ι
     infer_instance, ?_⟩
   · apply open_cover_mem_zariski B V j (fun i => by
-      change IsOpenImmersion (O i).1.ι
+      change IsOpenImmersion (O i).val.ι
       infer_instance)
     intro x
-    have hx : x ∈ ⨆ i, (O i).1 := by rw [hcover]; trivial
+    have hx : x ∈ ⨆ i, (O i).val := by rw [hcover]; trivial
     obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
     exact ⟨i, ⟨x, hi⟩, rfl⟩
   · intro i
-    have hopen : IsOpenImmersion (P i).2.fromSpec :=
-      AlgebraicGeometry.IsAffineOpen.isOpenImmersion_fromSpec (P i).2
-    refine ⟨(O i).2, S.1.presheaf.obj (.op (P i).1),
-      Scheme.size_lt_of_isOpenImmersion (P i).2.fromSpec S.2,
-      (P i).2.fromSpec, inferInstance,
-      (B.inclusion.map g).resLE (P i).1 (O i).1 (hOP i) ≫ (P i).2.isoSpec.hom, ?_⟩
-    exact (resLE_isoSpec_hom_fromSpec (B.inclusion.map g) (P i) (O i).1 (hOP i)).trans
+    have hopen : IsOpenImmersion (P i).property.fromSpec :=
+      AlgebraicGeometry.IsAffineOpen.isOpenImmersion_fromSpec (P i).property
+    refine ⟨(O i).property, S.obj.presheaf.obj (.op (P i).val),
+      Scheme.size_lt_of_isOpenImmersion (P i).property.fromSpec S.property,
+      (P i).property.fromSpec, inferInstance,
+      (B.inclusion.map g).resLE (P i).val (O i).val (hOP i) ≫ (P i).property.isoSpec.hom, ?_⟩
+    exact (resLE_isoSpec_hom_fromSpec (B.inclusion.map g) (P i) (O i).val (hOP i)).trans
       (B.inclusion.map_comp (j i) g).symm
 
 open CategoryTheory.Limits in
@@ -399,7 +401,7 @@ private lemma isPullback_relocalizeCounit
   refine ⟨?_, ?_, ?_⟩
   · ext x
     apply Over.OverMorphism.ext
-    exact x.2.symm
+    exact x.property.symm
   · rintro ⟨⟨ψ, s⟩, hs⟩ ⟨⟨ψ', s'⟩, hs'⟩ ⟨h₁, h₂⟩
     have hψ : ψ = ψ' := congrArg Over.Hom.left h₂
     subst ψ'
@@ -539,7 +541,7 @@ private lemma isAlgebraicSpace_of_open_family
   let kS : C ⟶ FS := Sigma.desc (f := GS) (fun i => ⟨k i⟩)
   have hkS (i : I) : (ι i).hom ≫ kS.hom = k i :=
     congrArg (fun φ : GS i ⟶ FS => φ.hom)
-      (Sigma.ι_desc (f := GS) (fun i => (⟨k i⟩ : GS i ⟶ FS)) i)
+      (Sigma.ι_comp_desc (f := GS) (fun i => (⟨k i⟩ : GS i ⟶ FS)) i)
   have hsurj : Presheaf.IsLocallySurjective J kS.hom := by
     constructor
     intro W x
@@ -579,27 +581,27 @@ public theorem isRepresentableByAlgebraicSpaces_of_limitPreservingOnObjects
       (AlgebraicGeometry.Stack.terminalCFG B S hS)
       (Bicategory.InducedBicategory.mkHom (AlgebraicGeometry.Stack.toTerminalCFG B S hS 𝒴)))
     (hlocal : ∀ (U : AlgebraicGeometry.BigFppfOver B S hS),
-      IsAffine U.left.1 →
+      IsAffine U.left.obj →
       LocallyOfFinitePresentation (B.inclusion.map U.hom) →
-      let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2
+      let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property
       let p𝒰 : 𝒰 ⥤ AlgebraicGeometry.BigFppfOver B S hS := Over.map U.hom
       ∀ (y : 𝒰 ⥤ 𝒴.val.obj) (_hy : y ⋙ 𝒴.val.p = p𝒰),
         ∃ F : 𝒰ᵒᵖ ⥤ Type u,
-          AlgebraicGeometry.IsAlgebraicSpace B U.left.1 U.left.2 F ∧
+          AlgebraicGeometry.IsAlgebraicSpace B U.left.obj U.left.property F ∧
           Nonempty (StacksRepresentableCFG.EquivalenceOver
             (TwoFibreProductOver.fst p𝒰 𝒳.val.p 𝒴.val.p y
               (CatFiberedInGroupoids.homFunctor f))
             (presheafOfCategories (F ⋙ typeToCat)).p) ∧
           ∃ (A : 𝒰) (a : yoneda.obj A ⟶ F),
-            A.left.1.size ≤ T.left.1.size ∧
+            A.left.obj.size ≤ T.left.obj.size ∧
             (MorphismProperty.presheaf
               (MorphismProperty.inverseImage
                 (@Surjective.{u} : MorphismProperty Scheme.{u})
-                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2))) a ∧
+                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property))) a ∧
             (MorphismProperty.presheaf
               (MorphismProperty.inverseImage
                 (@Etale.{u} : MorphismProperty Scheme.{u})
-                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2))) a)
+                (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property))) a)
     (h𝒳 : 𝒳.val.p.IsStackInGroupoids.{u + 1}
       ((AlgebraicGeometry.BigFppfSite.zariskiTopology B).over (B.obj hS)))
     (h𝒴 : 𝒴.val.p.IsStackInGroupoids.{u + 1}
@@ -609,7 +611,7 @@ public theorem isRepresentableByAlgebraicSpaces_of_limitPreservingOnObjects
   intro U
   dsimp only [AlgebraicGeometry.Stack.IsRepresentableByAlgebraicSpaces]
   intro y hy
-  let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.1 U.left.2
+  let 𝒰 := AlgebraicGeometry.BigFppfOver B U.left.obj U.left.property
   let f₀ := CatFiberedInGroupoids.homFunctor f
   let p := TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y f₀
   let J := (AlgebraicGeometry.BigFppfSite.zariskiTopology B).over U.left
@@ -625,20 +627,20 @@ public theorem isRepresentableByAlgebraicSpaces_of_limitPreservingOnObjects
     (AlgebraicGeometry.BigFppfSite.zariskiTopology B) h𝒳 h𝒴 hy
     (CatFiberedInGroupoids.homFunctor_comp_p f)
   let Rep (W : 𝒰) : Prop :=
-    ∃ F : (AlgebraicGeometry.BigFppfOver B W.left.1 W.left.2)ᵒᵖ ⥤ Type u,
-      AlgebraicGeometry.IsAlgebraicSpace B W.left.1 W.left.2 F ∧
+    ∃ F : (AlgebraicGeometry.BigFppfOver B W.left.obj W.left.property)ᵒᵖ ⥤ Type u,
+      AlgebraicGeometry.IsAlgebraicSpace B W.left.obj W.left.property F ∧
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map (W.hom ≫ U.hom)) 𝒳.val.p 𝒴.val.p
           (Over.map W.hom ⋙ y) f₀) (presheafOfCategories (F ⋙ typeToCat)).p) ∧
-      ∃ (A : AlgebraicGeometry.BigFppfOver B W.left.1 W.left.2) (a : yoneda.obj A ⟶ F),
-        A.left.1.size ≤ max T.left.1.size W.left.1.size ∧
+      ∃ (A : AlgebraicGeometry.BigFppfOver B W.left.obj W.left.property) (a : yoneda.obj A ⟶ F),
+        A.left.obj.size ≤ max T.left.obj.size W.left.obj.size ∧
         (MorphismProperty.inverseImage (@Surjective.{u})
-          (AlgebraicGeometry.BigFppfOver.toScheme B W.left.1 W.left.2)).presheaf a ∧
+          (AlgebraicGeometry.BigFppfOver.toScheme B W.left.obj W.left.property)).presheaf a ∧
         (MorphismProperty.inverseImage (@Etale.{u})
-          (AlgebraicGeometry.BigFppfOver.toScheme B W.left.1 W.left.2)).presheaf a
+          (AlgebraicGeometry.BigFppfOver.toScheme B W.left.obj W.left.property)).presheaf a
   have hcover (W : 𝒰) :
       ∃ (I : Type u) (V : I → 𝒰) (j : ∀ i, V i ⟶ W),
-        Cardinal.mk I ≤ W.left.1.size ∧ Sieve.ofArrows V j ∈ J W ∧
+        Cardinal.mk I ≤ W.left.obj.size ∧ Sieve.ofArrows V j ∈ J W ∧
         (∀ i, IsOpenImmersion (B.inclusion.map (j i).left)) ∧ ∀ i, Rep (V i) := by
     obtain ⟨I, V, j, hI, hcov, hopen, hV⟩ :=
       exists_affine_site_cover B (W.hom ≫ U.hom)
@@ -649,7 +651,7 @@ public theorem isRepresentableByAlgebraicSpaces_of_limitPreservingOnObjects
       exact hcov
     · intro i
       obtain ⟨haff, R, hR, r, hr, q, hq⟩ := hV i
-      have : IsAffine (Over.mk ((j i ≫ W.hom) ≫ U.hom)).left.1 := haff
+      have : IsAffine (Over.mk ((j i ≫ W.hom) ≫ U.hom)).left.obj := haff
       exact exists_algebraicSpace_fibre_of_affineFactorization B S hS T 𝒳 𝒴 f
         hlimit hlocal (Over.mk ((j i ≫ W.hom) ≫ U.hom)) R hR r q
         (by
@@ -685,7 +687,7 @@ public theorem isRepresentableByAlgebraicSpaces_of_limitPreservingOnObjects
     simp [Z, eZ, FunctorToTypes.shrink]
   let 𝒵 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} 𝒰 :=
     ⟨BasedCategory.ofFunctor p, hp⟩
-  apply (AlgebraicGeometry.isRepresentableByAlgebraicSpace_iff B U.left.1 U.left.2 𝒵).mpr
+  apply (AlgebraicGeometry.isRepresentableByAlgebraicSpace_iff B U.left.obj U.left.property 𝒵).mpr
   refine ⟨hthin, Z, ?_, eZ, fun _ _ g x => heZ g x⟩
   have hZsheaf : Presheaf.IsSheaf J Z := by
     rw [isSheaf_iff_isSheaf_of_type] at hsheaf ⊢
@@ -701,19 +703,20 @@ public theorem isRepresentableByAlgebraicSpaces_of_limitPreservingOnObjects
   let e (i : I) : F i ≅ (OverShriek.relocalizeRestrict (V i).hom).obj Z :=
     representedRestrictionIso (V i).hom U.hom 𝒳.val.p 𝒴.val.p y f₀ hp (F i)
       (ee i).some Z eZ (fun _ _ g x => heZ g x)
-  have hrest (i : I) : AlgebraicGeometry.IsAlgebraicSpace B (V i).left.1 (V i).left.2
+  have hrest (i : I) : AlgebraicGeometry.IsAlgebraicSpace B (V i).left.obj (V i).left.property
       ((OverShriek.relocalizeRestrict (V i).hom).obj Z) :=
-    isAlgebraicSpace_of_iso B (V i).left.1 (V i).left.2 (e i).symm (hF i)
+    isAlgebraicSpace_of_iso B (V i).left.obj (V i).left.property (e i).symm (hF i)
   let H (i : I) := (OverShriek.relocalizePresheafFunctor (V i).hom).obj
     ((OverShriek.relocalizeRestrict (V i).hom).obj Z)
   let k (i : I) : H i ⟶ Z :=
     OverShriek.relocalizeOfRestricted (V i).hom (𝟙 _)
-  have hH (i : I) : AlgebraicGeometry.IsAlgebraicSpace B U.left.1 U.left.2 (H i) :=
-    AlgebraicGeometry.isAlgebraicSpace_viewOver B (V i).left.1 U.left.1 (V i).left.2 U.left.2
+  have hH (i : I) : AlgebraicGeometry.IsAlgebraicSpace B U.left.obj U.left.property (H i) :=
+    AlgebraicGeometry.isAlgebraicSpace_viewOver B (V i).left.obj U.left.obj (V
+        i).left.property U.left.property
       (V i).hom _ (hrest i)
   have hk (i : I) : (MorphismProperty.inverseImage (@IsOpenImmersion.{u})
-      (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2)).presheaf (k i) :=
-    relocalizeCounit_open B U.left.1 U.left.2 (V i) (hVo i) Z
+      (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property)).presheaf (k i) :=
+    relocalizeCounit_open B U.left.obj U.left.property (V i) (hVo i) Z
   have hraw : Sieve.ofArrows (fun i => (V i).left) (fun i => (V i).hom) ∈ B.topology U.left := by
     apply zariskiTopology_le_fppf B
     have hc := (GrothendieckTopology.mem_over_iff _ _).mp hcov
@@ -730,46 +733,50 @@ public theorem isRepresentableByAlgebraicSpaces_of_limitPreservingOnObjects
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have hP (P : MorphismProperty Scheme.{u}) [P.RespectsIso] (i : I)
       (h : (MorphismProperty.inverseImage P
-        (AlgebraicGeometry.BigFppfOver.toScheme B (V i).left.1 (V i).left.2)).presheaf (a i)) :
+        (AlgebraicGeometry.BigFppfOver.toScheme B (V i).left.obj
+            (V i).left.property)).presheaf (a i)) :
       (MorphismProperty.inverseImage P
-        (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2)).presheaf (a' i) := by
+        (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property)).presheaf (a' i) := by
     have : (MorphismProperty.inverseImage P
-        (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2)).RespectsIso :=
+        (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property)).RespectsIso :=
       MorphismProperty.RespectsIso.inverseImage _ _
     have : (MorphismProperty.presheaf (MorphismProperty.inverseImage P
-        (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2))).RespectsIso :=
+        (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property))).RespectsIso :=
       (MorphismProperty.relative_isStableUnderBaseChange (F := yoneda) _).respectsIso
     have : (MorphismProperty.presheaf (MorphismProperty.inverseImage P
-        (AlgebraicGeometry.BigFppfOver.toScheme B (V i).left.1 (V i).left.2))).RespectsIso :=
+        (AlgebraicGeometry.BigFppfOver.toScheme B (V i).left.obj
+          (V i).left.property))).RespectsIso :=
       (MorphismProperty.relative_isStableUnderBaseChange (F := yoneda) _).respectsIso
     have h₀ : (MorphismProperty.inverseImage P
-        (AlgebraicGeometry.BigFppfOver.toScheme B (V i).left.1 (V i).left.2)).presheaf
+        (AlgebraicGeometry.BigFppfOver.toScheme B (V i).left.obj (V i).left.property)).presheaf
         (a i ≫ (e i).hom) :=
       MorphismProperty.RespectsIso.postcomp _ _ _ h
     exact MorphismProperty.RespectsIso.precomp _ _ _
       (OverShriek.presheaf_map_relocalize _ (fun s hs => hs) h₀)
-  let μ := max T.left.1.size U.left.1.size
-  have hμ : μ < B.cutoff := max_lt T.left.2 U.left.2
+  let μ := max T.left.obj.size U.left.obj.size
+  have hμ : μ < B.cutoff := max_lt T.left.property U.left.property
   have hμinf : Cardinal.aleph0 ≤ μ :=
-    (Scheme.aleph0_le_size T.left.1).trans (le_max_left _ _)
+    (Scheme.aleph0_le_size T.left.obj).trans (le_max_left _ _)
   have hIμ : Cardinal.mk I ≤ μ := hI.trans (le_max_right _ _)
   have hsize (i : I) :
-      ((AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2).obj (A' i)).size ≤ μ := by
+      ((AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property).obj
+          (A' i)).size ≤ μ := by
     have := hVo i
     exact (hA i).trans (max_le_max le_rfl
       (Scheme.size_le_of_mono_locallyOfFinitePresentation (B.inclusion.map (V i).hom)))
   have hsum : B.Contains (∐ fun i =>
-      (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2).obj (A' i)) :=
+      (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property).obj (A' i)) :=
     (AlgebraicGeometry.schemeSize_coproduct_le _ μ hμinf hIμ hsize).trans_lt hμ
-  let A₀ := AlgebraicGeometry.BigFppfOver.sigmaOver B U.left.1 U.left.2 A' hsum
-  let j₀ := AlgebraicGeometry.BigFppfOver.sigmaOverInj B U.left.1 U.left.2 A' hsum
+  let A₀ := AlgebraicGeometry.BigFppfOver.sigmaOver B U.left.obj U.left.property A' hsum
+  let j₀ := AlgebraicGeometry.BigFppfOver.sigmaOverInj B U.left.obj U.left.property A' hsum
   have hA₀ : Limits.IsColimit (Limits.Cofan.mk A₀ j₀) := by
-    apply Limits.isColimitOfReflects (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2)
+    apply Limits.isColimitOfReflects (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj
+        U.left.property)
     exact (Limits.isColimitMapCoconeCofanMkEquiv
-      (AlgebraicGeometry.BigFppfOver.toScheme B U.left.1 U.left.2) A' j₀).symm
+      (AlgebraicGeometry.BigFppfOver.toScheme B U.left.obj U.left.property) A' j₀).symm
       (AlgebraicGeometry.BigFppfOver.isColimit_toScheme_sigmaOver
-        B U.left.1 U.left.2 A' hsum)
-  apply isAlgebraicSpace_of_open_family B U.left.1 U.left.2 Z hZsheaf H hH k hk
+        B U.left.obj U.left.property A' hsum)
+  apply isAlgebraicSpace_of_open_family B U.left.obj U.left.property Z hZsheaf H hH k hk
     (fun W x => locally_factors_relocalizeCounit B.topology
       (fun i => (V i).left) (fun i => (V i).hom) hraw Z W x)
     A' a' (fun i => hP _ i (hs i)) (fun i => hP _ i (he i)) A₀ j₀ hA₀

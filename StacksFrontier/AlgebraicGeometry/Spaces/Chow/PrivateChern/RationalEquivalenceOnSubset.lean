@@ -70,8 +70,8 @@ private theorem rationallyEquivalentOn_of_apply_sub_eq
     (hWdim : ∀ j, deltaDimension D sX (W j) = k + 1)
     (hWprin : ∀ j, IsPrincipalDivisorCycle D ((W j).subspace.ι ≫ sX) k (c j))
     (hWT : ∀ j, subspacePointSet D.site D.base D.base_mem X (W j).subspace ⊆ T)
-    (h : ∀ Z, α.1 Z - β.1 Z =
-      ∑ᶠ j, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z) :
+    (h : ∀ Z, α.val Z - β.val Z =
+      ∑ᶠ j, (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z) :
     RationallyEquivalentOn.{v} D sX hX k T α β :=
   ⟨J, W, hWfin, c, hWdim, hWprin, hWT,
     Subtype.ext (funext fun Z => (h Z).trans (cycleFamilySum_apply D sX hX W hWfin k c Z).symm)⟩
@@ -101,17 +101,17 @@ theorem RationallyEquivalentOn.add_zero_zero {T : Set (points D.site D.base D.ba
     (fun s => match s with | .inl j => hWprin j | .inr l => hVprin l)
     (fun s => match s with | .inl j => hWT j | .inr l => hVT l) fun Z => ?_
   have hsplit : (fun s : J ⊕ K => (integralClosedSubspacePushforward D sX hX
-        (Sum.elim W V s) k (match s with | .inl j => c j | .inr l => e l)).1 Z) =
-      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).1 Z)
-        (fun l => (integralClosedSubspacePushforward D sX hX (V l) k (e l)).1 Z) :=
+        (Sum.elim W V s) k (match s with | .inl j => c j | .inr l => e l)).val Z) =
+      Sum.elim (fun j => (integralClosedSubspacePushforward D sX hX (W j) k (c j)).val Z)
+        (fun l => (integralClosedSubspacePushforward D sX hX (V l) k (e l)).val Z) :=
     (Sum.elim_comp_inl_inr _).symm
-  change (α + β).1 Z - 0 = _
+  change (α + β).val Z - 0 = _
   rw [sub_zero, hsplit, Stacks.Chow.finsum_sum_elim _ _
       (finite_support_cycleFamilyCoeff D sX hX W hWfin k c Z)
       (finite_support_cycleFamilyCoeff D sX hX V hVfin k e Z)]
-  change α.1 Z + β.1 Z = _
+  change α.val Z + β.val Z = _
   rw [hWsum, hVsum]
-  show (cycleFamilySum D sX hX W hWfin k c).1 Z + (cycleFamilySum D sX hX V hVfin k e).1 Z = _
+  show (cycleFamilySum D sX hX W hWfin k c).val Z + (cycleFamilySum D sX hX V hVfin k e).val Z = _
   rw [cycleFamilySum_apply, cycleFamilySum_apply]
 
 /-- The negative of a cycle rationally equivalent to zero on `T` is rationally equivalent to
@@ -123,9 +123,9 @@ theorem RationallyEquivalentOn.neg_zero {T : Set (points D.site D.base D.base_me
   rw [sub_zero] at hWsum
   refine rationallyEquivalentOn_of_apply_sub_eq D sX hX k hWfin (c := fun j => -c j) hWdim
     (fun j => isPrincipalDivisorCycle_neg D _ k (hWprin j)) hWT fun Z => ?_
-  change -α.1 Z - 0 = _
+  change -α.val Z - 0 = _
   rw [sub_zero, hWsum]
-  show -(cycleFamilySum D sX hX W hWfin k c).1 Z = _
+  show -(cycleFamilySum D sX hX W hWfin k c).val Z = _
   rw [cycleFamilySum_apply, ← finsum_neg_distrib]
   refine finsum_congr fun j => ?_
   rw [map_neg]
@@ -152,7 +152,7 @@ theorem rationallyEquivalentOn_iff_sub_mem {T : Set (points D.site D.base D.base
     {α β : CycleGroup D sX k} :
     RationallyEquivalentOn.{v} D sX hX k T α β ↔
       α - β ∈ rationalEquivalencesOn.{v} D sX hX k T := by
-  show _ ↔ RationallyEquivalentOn.{v} D sX hX k T (α - β) 0
+  change _ ↔ RationallyEquivalentOn.{v} D sX hX k T (α - β) 0
   unfold RationallyEquivalentOn
   simp only [sub_zero]
 
@@ -252,9 +252,9 @@ theorem rationallyEquivalentOn_locallyFiniteCycleSum {I : Type v}
     (Ti : I → Set (points D.site D.base D.base_mem X)) (hT : LocallyFinite Ti)
     (hTi : ∀ i, Ti i ⊆ T) (α β : I → CycleGroup D sX k)
     (hαT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (α i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ Ti i)
+      (α i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ Ti i)
     (hβT : ∀ (i : I) (Z : IntegralClosedSubspace D.site D.base D.base_mem X),
-      (β i).1 Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ Ti i)
+      (β i).val Z ≠ 0 → subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆ Ti i)
     (hαβ : ∀ i, RationallyEquivalentOn.{v} D sX hX k (Ti i) (α i) (β i)) :
     RationallyEquivalentOn.{v} D sX hX k T (locallyFiniteCycleSum D sX k Ti hT α hαT)
       (locallyFiniteCycleSum D sX k Ti hT β hβT) := by
@@ -270,11 +270,11 @@ theorem rationallyEquivalentOn_locallyFiniteCycleSum {I : Type v}
   have hβfin := finite_support_locallyFiniteCycleCoeff D sX k Ti hT β hβT Z
   have hsigfin := finite_support_cycleFamilyCoeff D sX hX (fun ij : Σ i, J i => W ij.1 ij.2)
     hfin k (fun ij => c ij.1 ij.2) Z
-  have hterm : ∀ i : I, (α i).1 Z - (β i).1 Z =
-      ∑ᶠ j : J i, (integralClosedSubspacePushforward D sX hX (W i j) k (c i j)).1 Z := by
+  have hterm : ∀ i : I, (α i).val Z - (β i).val Z =
+      ∑ᶠ j : J i, (integralClosedSubspacePushforward D sX hX (W i j) k (c i j)).val Z := by
     intro i
-    simpa using congrArg (fun γ : CycleGroup D sX k => γ.1 Z) (hsum i)
-  show (∑ᶠ i : I, (α i).1 Z) - (∑ᶠ i : I, (β i).1 Z) = _
+    simpa using congrArg (fun γ : CycleGroup D sX k => γ.val Z) (hsum i)
+  change (∑ᶠ i : I, (α i).val Z) - (∑ᶠ i : I, (β i).val Z) = _
   rw [← finsum_sub_distrib hαfin hβfin]
   exact (finsum_congr hterm).trans (Stacks.Chow.finsum_sigma _ hsigfin).symm
 

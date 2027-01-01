@@ -103,13 +103,13 @@ public theorem reesPiece_negative_isZero {X : Scheme.{u}} (I : X.IdealSheafData)
 public theorem ker_unitToPushforwardObjUnit_app {X : Scheme.{u}} (J : X.IdealSheafData)
     (U : X.affineOpens) :
     (ModuleCat.Hom.hom ((SheafOfModules.unitToPushforwardObjUnit
-      J.subschemeι.toRingCatSheafHom).val.app (op U.1))).ker.toAddSubgroup =
+      J.subschemeι.toRingCatSheafHom).val.app (op U.val))).ker.toAddSubgroup =
       (J.ideal U).toAddSubgroup := by
   ext x
   simp only [Submodule.mem_toAddSubgroup, LinearMap.mem_ker]
-  let xx : Γ(X, U.1) := x
+  let xx : Γ(X, U.val) := x
   change ((forget₂ RingCat AddCommGrpCat).map
-    ((J.subschemeι.toRingCatSheafHom).hom.app (op U.1)) x = 0) ↔ x ∈ J.ideal U
+    ((J.subschemeι.toRingCatSheafHom).hom.app (op U.val)) x = 0) ↔ x ∈ J.ideal U
   change (J.subschemeι.app U).hom xx = 0 ↔ xx ∈ J.ideal U
   rw [← J.ker_subschemeι_app U, RingHom.mem_ker]
 
@@ -117,10 +117,10 @@ public theorem ker_unitToPushforwardObjUnit_app {X : Scheme.{u}} (J : X.IdealShe
 ideal `J(U)`. -/
 public def idealKernelSectionsEquiv {X : Scheme.{u}} (J : X.IdealSheafData) (U : X.affineOpens) :
     (kernel (SheafOfModules.unitToPushforwardObjUnit
-      J.subschemeι.toRingCatSheafHom)).val.obj (op U.1) ≃+ ↥(J.ideal U) := by
+      J.subschemeι.toRingCatSheafHom)).val.obj (op U.val) ≃+ ↥(J.ideal U) := by
   let f := SheafOfModules.unitToPushforwardObjUnit J.subschemeι.toRingCatSheafHom
   let E := Scheme.Modules.toPresheafOfModules X ⋙
-    PresheafOfModules.evaluation X.ringCatSheaf.obj (op U.1)
+    PresheafOfModules.evaluation X.ringCatSheaf.obj (op U.val)
   have : PreservesLimitsOfSize.{0, 0} E := preservesLimitsOfSize_shrink _
   let e := PreservesKernel.iso E f
   let k := ModuleCat.kernelIsoKer (E.map f)
@@ -139,11 +139,11 @@ private theorem idealPowerKernel_isQuasicoherent {X : Scheme.{u}} (I : X.IdealSh
 /-- Over an affine open `U`, the degree-`n` sections of the Rees algebra of `I` are the
 ideal `I(U)ⁿ`. -/
 public def idealPowerKernelSectionsEquiv {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
-    (U : X.affineOpens) : (idealPowerKernel I n).val.obj (op U.1) ≃+ ↥(I.ideal U ^ n) := by
+    (U : X.affineOpens) : (idealPowerKernel I n).val.obj (op U.val) ≃+ ↥(I.ideal U ^ n) := by
   change (kernel (SheafOfModules.unitToPushforwardObjUnit
-    (I ^ n).subschemeι.toRingCatSheafHom)).val.obj (op U.1) ≃+ ↥(I.ideal U ^ n)
+    (I ^ n).subschemeι.toRingCatSheafHom)).val.obj (op U.val) ≃+ ↥(I.ideal U ^ n)
   exact (idealKernelSectionsEquiv (I ^ n) U).trans
-    (AddEquiv.cast (M := fun K : Ideal Γ(X, U.1) => ↥K)
+    (AddEquiv.cast (M := fun K : Ideal Γ(X, U.val) => ↥K)
       (by simp [Scheme.IdealSheafData.ideal_pow]))
 
 private theorem addSubgroup_cast_coe {α : Type*} [AddGroup α] {A B : AddSubgroup α} (h : A = B)
@@ -165,15 +165,15 @@ private theorem preservesKernel_kernelIsoKer_coe {C : Type*} [Category C] [HasZe
   exact congrArg (fun q => q.hom x) hg
 
 private theorem idealPowerKernelSectionsEquiv_coe {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
-    (U : X.affineOpens) (x : (idealPowerKernel I n).val.obj (op U.1)) :
-    ((idealPowerKernelSectionsEquiv I n U x : ↥(I.ideal U ^ n)) : Γ(X, U.1)) =
+    (U : X.affineOpens) (x : (idealPowerKernel I n).val.obj (op U.val)) :
+    ((idealPowerKernelSectionsEquiv I n U x : ↥(I.ideal U ^ n)) : Γ(X, U.val)) =
       ConcreteCategory.hom
         ((kernel.ι (SheafOfModules.unitToPushforwardObjUnit
-          (I ^ n).subschemeι.toRingCatSheafHom)).val.app (op U.1)) x := by
+          (I ^ n).subschemeι.toRingCatSheafHom)).val.app (op U.val)) x := by
   let J := I ^ n
   let f := SheafOfModules.unitToPushforwardObjUnit J.subschemeι.toRingCatSheafHom
   let E := Scheme.Modules.toPresheafOfModules X ⋙
-    PresheafOfModules.evaluation X.ringCatSheaf.obj (op U.1)
+    PresheafOfModules.evaluation X.ringCatSheaf.obj (op U.val)
   have : PreservesLimitsOfSize.{0, 0} E := preservesLimitsOfSize_shrink _
   let e := PreservesKernel.iso E f
   let k := ModuleCat.kernelIsoKer (E.map f)
@@ -182,7 +182,7 @@ private theorem idealPowerKernelSectionsEquiv_coe {X : Scheme.{u}} (I : X.IdealS
   let g : E.obj (kernel f) ⟶ ModuleCat.of _ (ModuleCat.Hom.hom (E.map f)).ker := e.hom ≫ k.hom
   let eg : E.obj (kernel f) ≃+ ↥(ModuleCat.Hom.hom (E.map f)).ker :=
     AddEquiv.ofBijective g.hom (ConcreteCategory.bijective_of_isIso g)
-  let toΓ : ↑(E.obj (SheafOfModules.unit X.ringCatSheaf)) → Γ(X, U.1) := fun z => z
+  let toΓ : ↑(E.obj (SheafOfModules.unit X.ringCatSheaf)) → Γ(X, U.val) := fun z => z
   have hcast (z : ↥(ModuleCat.Hom.hom (E.map f)).ker) :
       toΓ ((AddEquiv.cast (M := fun H : AddSubgroup _ => ↥H) hker
         (z : ↥(ModuleCat.Hom.hom (E.map f)).ker.toAddSubgroup) :
@@ -243,8 +243,8 @@ private theorem idealPowerKernelAmbient_restrict {X : Scheme.{u}} (I : X.IdealSh
       (I ^ n).subschemeι.toRingCatSheafHom)).val (homOfLE h).op x
 
 private theorem idealPowerKernelAmbient_mem_affine {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℕ)
-    (U : X.affineOpens) (x : (idealPowerKernel I n).val.obj (op U.1)) :
-    idealPowerKernelAmbient I n U.1 x ∈ I.ideal U ^ n := by
+    (U : X.affineOpens) (x : (idealPowerKernel I n).val.obj (op U.val)) :
+    idealPowerKernelAmbient I n U.val x ∈ I.ideal U ^ n := by
   rw [idealPowerKernelAmbient, ← idealPowerKernelSectionsEquiv_coe I n U x]
   exact (idealPowerKernelSectionsEquiv I n U x).property
 
@@ -252,7 +252,7 @@ private theorem idealPowerKernelAmbient_mem_affine {X : Scheme.{u}} (I : X.Ideal
 is killed by `𝒪_X ⟶ (ι_J)_* 𝒪_{V(J)}`. -/
 public theorem unitToPushforwardObjUnit_app_eq_zero_of_forall_affine {X : Scheme.{u}}
     (J : X.IdealSheafData) (U : X.Opens) (s : Γ(X, U))
-    (hs : ∀ (V : X.affineOpens) (h : V.1 ≤ U), X.presheaf.map (homOfLE h).op s ∈ J.ideal V) :
+    (hs : ∀ (V : X.affineOpens) (h : V.val ≤ U), X.presheaf.map (homOfLE h).op s ∈ J.ideal V) :
     ((SheafOfModules.unitToPushforwardObjUnit J.subschemeι.toRingCatSheafHom).val.app
       (op U)).hom s = 0 := by
   let q := SheafOfModules.unitToPushforwardObjUnit J.subschemeι.toRingCatSheafHom
@@ -261,19 +261,19 @@ public theorem unitToPushforwardObjUnit_app_eq_zero_of_forall_affine {X : Scheme
   apply TopCat.Presheaf.IsSheaf.section_ext (U := op U) Q.isSheaf
   intro z hz
   obtain ⟨V, ⟨V₀, hV₀, rfl⟩, hzV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hz U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hz U.is_open'
   let V : X.affineOpens := ⟨V₀, hV₀⟩
-  have h : V.1 ≤ U := hVU
+  have h : V.val ≤ U := hVU
   let f := (homOfLE h).op
-  have hqV : (q.val.app (op V.1)).hom (X.presheaf.map f s) = 0 := by
-    change (J.subschemeι.app V.1).hom (X.presheaf.map f s) = 0
+  have hqV : (q.val.app (op V.val)).hom (X.presheaf.map f s) = 0 := by
+    change (J.subschemeι.app V.val).hom (X.presheaf.map f s) = 0
     rw [← RingHom.mem_ker, J.ker_subschemeι_app V]
     exact hs V h
-  refine ⟨V.1, h, hzV, ?_⟩
+  refine ⟨V.val, h, hzV, ?_⟩
   change ConcreteCategory.hom (Q.val.map f) ((q.val.app (op U)).hom s) =
     ConcreteCategory.hom (Q.val.map f) 0
   have hnat : ConcreteCategory.hom (Q.val.map f) ((q.val.app (op U)).hom s) =
-      (q.val.app (op V.1)).hom (X.presheaf.map f s) :=
+      (q.val.app (op V.val)).hom (X.presheaf.map f s) :=
     (PresheafOfModules.naturality_apply q.val f _).symm
   rw [hnat, hqV, map_zero]
   rfl
@@ -288,8 +288,8 @@ public theorem idealPowerKernel_product_quotient_eq_zero {X : Scheme.{u}} (I : X
       (idealPowerKernelAmbient I n U x * idealPowerKernelAmbient I m U y)) = 0 :=
   unitToPushforwardObjUnit_app_eq_zero_of_forall_affine (I ^ (n + m)) U
     (idealPowerKernelAmbient I n U x * idealPowerKernelAmbient I m U y) fun V h => by
-    rw [map_mul, ← idealPowerKernelAmbient_restrict I n V.1 U h x,
-      ← idealPowerKernelAmbient_restrict I m V.1 U h y]
+    rw [map_mul, ← idealPowerKernelAmbient_restrict I n V.val U h x,
+      ← idealPowerKernelAmbient_restrict I m V.val U h y]
     change _ ∈ I.ideal V ^ (n + m)
     rw [pow_add]
     exact Ideal.mul_mem_mul (idealPowerKernelAmbient_mem_affine I n V _)
@@ -341,7 +341,7 @@ public theorem idealPowerZero_quotient_one {X : Scheme.{u}} (I : X.IdealSheafDat
       (I ^ 0).subschemeι.toRingCatSheafHom).val.app (op U)).hom) (unitOne U) = 0 :=
   unitToPushforwardObjUnit_app_eq_zero_of_forall_affine (I ^ 0) U (1 : Γ(X, U)) fun V h => by
     rw [map_one]
-    change (1 : Γ(X, V.1)) ∈ I.ideal V ^ 0
+    change (1 : Γ(X, V.val)) ∈ I.ideal V ^ 0
     simp
 
 /-- The section of the degree-zero piece `I⁰ = 𝒪_X` over `U` given by `1`. -/
@@ -602,21 +602,21 @@ public theorem reesMultiplication_ambient {X : Scheme.{u}} (I : X.IdealSheafData
 /-- Over an affine open `U`, the degree-`n` sections of the Rees algebra are `I(U)ⁿ`. -/
 public def reesPieceAffineEquiv {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℤ) (hn : 0 ≤ n)
     (U : X.affineOpens) :
-    (reesPiece I n).val.obj (op U.1) ≃+ ↥(I.ideal U ^ n.toNat) := by
+    (reesPiece I n).val.obj (op U.val) ≃+ ↥(I.ideal U ^ n.toNat) := by
   cases n with
   | ofNat k =>
-    change (idealPowerKernel I k).val.obj (op U.1) ≃+ ↥(I.ideal U ^ k)
+    change (idealPowerKernel I k).val.obj (op U.val) ≃+ ↥(I.ideal U ^ k)
     exact idealPowerKernelSectionsEquiv I k U
   | negSucc k => omega
 
 /-- The affine-local description of the Rees algebra is given by the image in `Γ(X, U)`. -/
 public theorem reesPieceAffineEquiv_coe {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℤ)
-    (hn : 0 ≤ n) (U : X.affineOpens) (x : (reesPiece I n).val.obj (op U.1)) :
-    (reesPieceAffineEquiv I n hn U x : Γ(X, U.1)) = reesPieceAmbient I n U.1 x := by
+    (hn : 0 ≤ n) (U : X.affineOpens) (x : (reesPiece I n).val.obj (op U.val)) :
+    (reesPieceAffineEquiv I n hn U x : Γ(X, U.val)) = reesPieceAmbient I n U.val x := by
   cases n with
   | ofNat k =>
-    change (idealPowerKernelSectionsEquiv I k U x : Γ(X, U.1)) =
-      idealPowerKernelAmbient I k U.1 x
+    change (idealPowerKernelSectionsEquiv I k U x : Γ(X, U.val)) =
+      idealPowerKernelAmbient I k U.val x
     exact idealPowerKernelSectionsEquiv_coe I k U x
   | negSucc k => omega
 
@@ -626,8 +626,8 @@ private theorem freeEmpty_isQuasicoherent {X : Scheme.{u}} :
 /-- Over an affine open, the image in `Γ(X, U)` of a section of the degree-`n` piece of the Rees
 algebra lies in the `n`-th power of the ideal. -/
 public theorem reesPieceAmbient_mem_affine {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℤ)
-    (hn : 0 ≤ n) (U : X.affineOpens) (x : (reesPiece I n).val.obj (op U.1)) :
-    reesPieceAmbient I n U.1 x ∈ I.ideal U ^ n.toNat :=
+    (hn : 0 ≤ n) (U : X.affineOpens) (x : (reesPiece I n).val.obj (op U.val)) :
+    reesPieceAmbient I n U.val x ∈ I.ideal U ^ n.toNat :=
   (reesPieceAffineEquiv_coe I n hn U x) ▸ (reesPieceAffineEquiv I n hn U x).property
 
 /-- Every homogeneous piece of the Rees algebra is quasi-coherent. -/
@@ -639,42 +639,42 @@ public theorem reesPiece_isQuasicoherent {X : Scheme.{u}} (I : X.IdealSheafData)
 
 /-- The affine-local description of the Rees algebra is linear over the sections of `𝒪_X`. -/
 public theorem reesPieceAffineEquiv_smul {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℤ)
-    (hn : 0 ≤ n) (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.1))
-    (a : (reesPiece I n).val.obj (op U.1)) :
-    (reesPieceAffineEquiv I n hn U (r • a) : X.presheaf.obj (op U.1)) =
-      (show X.presheaf.obj (op U.1) from r) *
-        (reesPieceAffineEquiv I n hn U a : X.presheaf.obj (op U.1)) := by
+    (hn : 0 ≤ n) (U : X.affineOpens) (r : X.ringCatSheaf.obj.obj (op U.val))
+    (a : (reesPiece I n).val.obj (op U.val)) :
+    (reesPieceAffineEquiv I n hn U (r • a) : X.presheaf.obj (op U.val)) =
+      (show X.presheaf.obj (op U.val) from r) *
+        (reesPieceAffineEquiv I n hn U a : X.presheaf.obj (op U.val)) := by
   rw [reesPieceAffineEquiv_coe, reesPieceAffineEquiv_coe]
-  exact reesPieceAmbient_smul I n U.1 r a
+  exact reesPieceAmbient_smul I n U.val r a
 
 /-- The affine-local description of the Rees algebra turns homogeneous multiplication into
 multiplication of sections of `𝒪_X`. -/
 public theorem reesPieceAffineEquiv_mul {X : Scheme.{u}} (I : X.IdealSheafData) (n m : ℤ)
-    (hn : 0 ≤ n) (hm : 0 ≤ m) (U : X.affineOpens) (a : (reesPiece I n).val.obj (op U.1))
-    (b : (reesPiece I m).val.obj (op U.1)) :
+    (hn : 0 ≤ n) (hm : 0 ≤ m) (U : X.affineOpens) (a : (reesPiece I n).val.obj (op U.val))
+    (b : (reesPiece I m).val.obj (op U.val)) :
     (reesPieceAffineEquiv I (n + m) (add_nonneg hn hm) U
-      ((reesMultiplication I n m).app (op U.1) a b) : X.presheaf.obj (op U.1)) =
-      (reesPieceAffineEquiv I n hn U a : X.presheaf.obj (op U.1)) *
-        (reesPieceAffineEquiv I m hm U b : X.presheaf.obj (op U.1)) := by
+      ((reesMultiplication I n m).app (op U.val) a b) : X.presheaf.obj (op U.val)) =
+      (reesPieceAffineEquiv I n hn U a : X.presheaf.obj (op U.val)) *
+        (reesPieceAffineEquiv I m hm U b : X.presheaf.obj (op U.val)) := by
   rw [reesPieceAffineEquiv_coe, reesPieceAffineEquiv_coe, reesPieceAffineEquiv_coe]
-  exact reesMultiplication_ambient I n m U.1 a b
+  exact reesMultiplication_ambient I n m U.val a b
 
 /-- The affine-local description of the Rees algebra sends its unit to `1`. -/
 public theorem reesPieceAffineEquiv_one {X : Scheme.{u}} (I : X.IdealSheafData)
     (U : X.affineOpens) :
-    (reesPieceAffineEquiv I 0 (le_refl 0) U ((reesUnit I).eval (op U.1)) :
-      X.presheaf.obj (op U.1)) = 1 :=
-  (reesPieceAffineEquiv_coe I 0 (le_refl 0) U _).trans (reesUnit_ambient I (op U.1))
+    (reesPieceAffineEquiv I 0 (le_refl 0) U ((reesUnit I).eval (op U.val)) :
+      X.presheaf.obj (op U.val)) = 1 :=
+  (reesPieceAffineEquiv_coe I 0 (le_refl 0) U _).trans (reesUnit_ambient I (op U.val))
 
 /-- The affine-local descriptions of the Rees algebra are compatible with restriction. -/
 public theorem reesPieceAffineEquiv_restrict {X : Scheme.{u}} (I : X.IdealSheafData) (n : ℤ)
-    (hn : 0 ≤ n) (U V : X.affineOpens) (h : U.1 ≤ V.1)
-    (a : (reesPiece I n).val.obj (op V.1)) :
+    (hn : 0 ≤ n) (U V : X.affineOpens) (h : U.val ≤ V.val)
+    (a : (reesPiece I n).val.obj (op V.val)) :
     (reesPieceAffineEquiv I n hn U
-      ((reesPiece I n).val.map (homOfLE h).op a) : X.presheaf.obj (op U.1)) =
+      ((reesPiece I n).val.map (homOfLE h).op a) : X.presheaf.obj (op U.val)) =
       X.presheaf.map (homOfLE h).op
-        (reesPieceAffineEquiv I n hn V a : X.presheaf.obj (op V.1)) :=
-  (reesPieceAffineEquiv_coe I n hn U _).trans ((reesPieceAmbient_restrict I n U.1 V.1 h a).trans
+        (reesPieceAffineEquiv I n hn V a : X.presheaf.obj (op V.val)) :=
+  (reesPieceAffineEquiv_coe I n hn U _).trans ((reesPieceAmbient_restrict I n U.val V.val h a).trans
     (congrArg (fun z => ConcreteCategory.hom (X.presheaf.map (homOfLE h).op) z)
       (reesPieceAffineEquiv_coe I n hn V a).symm))
 
@@ -759,33 +759,33 @@ public structure ReesAlgebraData {X : Scheme.{u}} (I : X.IdealSheafData) where
   isQuasicoherent (n : ℤ) : (algebra.piece n).IsQuasicoherent
   /-- Over an affine open `U`, the degree-`n` sections are the `n`-th power of `I(U)`. -/
   pieceEquiv (n : ℤ) (hn : 0 ≤ n) (U : X.affineOpens) :
-    (algebra.piece n).val.obj (op U.1) ≃+ ↥(I.ideal U ^ n.toNat)
+    (algebra.piece n).val.obj (op U.val) ≃+ ↥(I.ideal U ^ n.toNat)
   /-- The affine-local identification is linear over the sections of `𝒪_X`. -/
   pieceEquiv_smul (n : ℤ) (hn : 0 ≤ n) (U : X.affineOpens)
-      (r : X.ringCatSheaf.obj.obj (op U.1)) (a : (algebra.piece n).val.obj (op U.1)) :
-    ((pieceEquiv n hn U (r • a)) : X.presheaf.obj (op U.1)) =
-      (show X.presheaf.obj (op U.1) from r) *
-        (pieceEquiv n hn U a : X.presheaf.obj (op U.1))
+      (r : X.ringCatSheaf.obj.obj (op U.val)) (a : (algebra.piece n).val.obj (op U.val)) :
+    ((pieceEquiv n hn U (r • a)) : X.presheaf.obj (op U.val)) =
+      (show X.presheaf.obj (op U.val) from r) *
+        (pieceEquiv n hn U a : X.presheaf.obj (op U.val))
   /-- The affine-local identification turns homogeneous multiplication into multiplication
   of sections of `𝒪_X`. -/
   pieceEquiv_mul (n m : ℤ) (hn : 0 ≤ n) (hm : 0 ≤ m)
-      (U : X.affineOpens) (a : (algebra.piece n).val.obj (op U.1))
-      (b : (algebra.piece m).val.obj (op U.1)) :
-    ((pieceEquiv (n + m) (add_nonneg hn hm) U ((algebra.mul n m).app (op U.1) a b)) :
-      X.presheaf.obj (op U.1)) =
-        (pieceEquiv n hn U a : X.presheaf.obj (op U.1)) *
-          (pieceEquiv m hm U b : X.presheaf.obj (op U.1))
+      (U : X.affineOpens) (a : (algebra.piece n).val.obj (op U.val))
+      (b : (algebra.piece m).val.obj (op U.val)) :
+    ((pieceEquiv (n + m) (add_nonneg hn hm) U ((algebra.mul n m).app (op U.val) a b)) :
+      X.presheaf.obj (op U.val)) =
+        (pieceEquiv n hn U a : X.presheaf.obj (op U.val)) *
+          (pieceEquiv m hm U b : X.presheaf.obj (op U.val))
   /-- The affine-local identification sends the unit to `1`. -/
   pieceEquiv_one (U : X.affineOpens) :
-    ((pieceEquiv 0 (le_refl 0) U (algebra.one.eval (op U.1))) :
-      X.presheaf.obj (op U.1)) = 1
+    ((pieceEquiv 0 (le_refl 0) U (algebra.one.eval (op U.val))) :
+      X.presheaf.obj (op U.val)) = 1
   /-- The affine-local identifications are compatible with restriction. -/
   pieceEquiv_restrict (n : ℤ) (hn : 0 ≤ n) (U V : X.affineOpens)
-      (h : U.1 ≤ V.1) (a : (algebra.piece n).val.obj (op V.1)) :
+      (h : U.val ≤ V.val) (a : (algebra.piece n).val.obj (op V.val)) :
     ((pieceEquiv n hn U ((algebra.piece n).val.map (homOfLE h).op a)) :
-      X.presheaf.obj (op U.1)) =
+      X.presheaf.obj (op U.val)) =
         X.presheaf.map (homOfLE h).op
-          ((pieceEquiv n hn V a : X.presheaf.obj (op V.1)))
+          ((pieceEquiv n hn V a : X.presheaf.obj (op V.val)))
 
 /-- The Rees algebra sheaf `⨁ₙ Iⁿ`, together with its affine-local characterization. -/
 public def reesAlgebraData {X : Scheme.{u}} (I : X.IdealSheafData) : ReesAlgebraData I where

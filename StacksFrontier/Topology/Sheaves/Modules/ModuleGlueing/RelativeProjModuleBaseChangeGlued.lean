@@ -26,6 +26,8 @@ turns that into the compatibility for an arbitrary pair, and
   comparison, in the spelled-out shape, does not change when the affine open of `S` shrinks.
 * `Stacks.RelativeProj.Situation.localApp_moduleSheafBaseChangeRestrictHom_eq_of_nested`: the
   glueing compatibility of the chart members over a nested pair of indices.
+* `Stacks.RelativeProj.Situation.localApp_moduleSheafBaseChangeRestrictHom_eq`: the glueing
+  compatibility over an arbitrary pair of indices.
 * `Stacks.RelativeProj.Situation.existsUnique_moduleSheafBaseChangeHom`: **the base-change
   comparison `r^* ℳ̃ ⟶ ℳ̃'` exists and is unique with the given restriction to every chart.**
 * `Stacks.RelativeProj.Situation.moduleSheafBaseChangeHom`: that morphism.
@@ -50,8 +52,6 @@ open Stacks.SheafOfModules Stacks.ProjModuleComparison
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.RelativeProj.Situation
@@ -78,7 +78,7 @@ variable [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] [∀ n : ℤ, (ℳ'.piece 
 section TargetLe
 
 variable {W₁ W₂ : s.base.affineOpens} (h₁₂ : W₁ ≤ W₂) (W' : s'.base.affineOpens)
-  (h₁ : W'.1 ≤ g ⁻¹ᵁ W₁.1) (h₂ : W'.1 ≤ g ⁻¹ᵁ W₂.1)
+  (h₁ : W'.val ≤ g ⁻¹ᵁ W₁.val) (h₂ : W'.val ≤ g ⁻¹ᵁ W₂.val)
 
 include hΨ h₁₂ in
 /-- **The chart member of the base-change comparison does not change when the affine open of `S`
@@ -93,13 +93,13 @@ public theorem baseChangeMember_target_le :
           (relativeProjBaseChange g Φ hΦ)).hom.app (moduleSheaf ℳ)
         ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W₂)
               (moduleSheafChartIso ℳ W₂)
-              (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W₂.1 W'.1 h₂)
+              (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W₂.val W'.val h₂)
                 (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ))
               (relativeProjChart_comp_projMap g Φ hΦ W₂ W' h₂)).hom
-        ≫ moduleMap (gradedBaseChange g Φ W₂.1 W'.1 h₂)
+        ≫ moduleMap (gradedBaseChange g Φ W₂.val W'.val h₂)
             (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ)
-            (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.1 W'.1 h₂)
-            (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₂.1 W'.1 h₂ i hz)
+            (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.val W'.val h₂)
+            (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₂.val W'.val h₂ i hz)
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback
               (relativeProjChart s' W')).app (moduleSheaf ℳ')).symm
             ≪≫ moduleSheafChartIso ℳ' W').inv
@@ -107,13 +107,13 @@ public theorem baseChangeMember_target_le :
             (relativeProjBaseChange g Φ hΦ)).hom.app (moduleSheaf ℳ)
         ≫ (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W₁)
               (moduleSheafChartIso ℳ W₁)
-              (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W₁.1 W'.1 h₁)
+              (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W₁.val W'.val h₁)
                 (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ))
               (relativeProjChart_comp_projMap g Φ hΦ W₁ W' h₁)).hom
-        ≫ moduleMap (gradedBaseChange g Φ W₁.1 W'.1 h₁)
+        ≫ moduleMap (gradedBaseChange g Φ W₁.val W'.val h₁)
             (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
-            (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.1 W'.1 h₁)
-            (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₁.1 W'.1 h₁ i hz)
+            (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.val W'.val h₁)
+            (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₁.val W'.val h₁ i hz)
         ≫ (((Scheme.Modules.restrictFunctorIsoPullback
               (relativeProjChart s' W')).app (moduleSheaf ℳ')).symm
             ≪≫ moduleSheafChartIso ℳ' W').inv :=
@@ -151,26 +151,45 @@ chart of `Proj_{S'}(𝒜')` being fixed there, that step is a congruence under `
 public theorem localApp_moduleSheafBaseChangeRestrictHom_eq_of_nested
     {p q : (baseChangeCover g).I₀} (hpq : q ≤ p)
     {V : (relativeProj s').Opens}
-    {U₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.1.1.1)).Opens}
-    {U₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.1.1.1)).Opens}
-    (e₁ : relativeProjChart s' p.1.1 ''ᵁ U₁ = V)
-    (e₂ : relativeProjChart s' q.1.1 ''ᵁ U₂ = V) :
-    localApp (relativeProjChart s' p.1.1) (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ p) e₁
-      = localApp (relativeProjChart s' q.1.1)
+    {U₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.val.1.val)).Opens}
+    {U₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.val.1.val)).Opens}
+    (e₁ : relativeProjChart s' p.val.1 ''ᵁ U₁ = V)
+    (e₂ : relativeProjChart s' q.val.1 ''ᵁ U₂ = V) :
+    localApp (relativeProjChart s' p.val.1) (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ p) e₁
+      = localApp (relativeProjChart s' q.val.1)
           (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ q) e₂ := by
-  have hle : q.1.1.1 ≤ g ⁻¹ᵁ p.1.2.1 := le_trans hpq.1 p.2
+  have hle : q.val.1.val ≤ g ⁻¹ᵁ p.val.2.val := le_trans hpq.1 p.property
   -- the comparison morphism of the charts of `s'`, at the `AlgebraicGeometry.Proj.map` spelling
   have : IsOpenImmersion (AlgebraicGeometry.Proj.map
-      (gradedSectionRestriction s' q.1.1.1 p.1.1.1 hpq.1)
-      (irrelevant_le_map_gradedSectionRestriction s' q.1.1.1 p.1.1.1 hpq.1 q.1.1.2 p.1.1.2)) :=
+      (gradedSectionRestriction s' q.val.1.val p.val.1.val hpq.1)
+      (irrelevant_le_map_gradedSectionRestriction s' q.val.1.val p.val.1.val hpq.1
+        q.val.1.property p.val.1.property)) :=
     projInclusionMap_eq_projMap (t := s') hpq.1 ▸
-      isOpenImmersion_projInclusionMap s' hpq.1 q.1.1.2 p.1.1.2
+      isOpenImmersion_projInclusionMap s' hpq.1 q.val.1.property p.val.1.property
   rw [moduleSheafBaseChangeRestrictHom_eq_ofPullback,
     moduleSheafBaseChangeRestrictHom_eq_ofPullback, moduleSheafBaseChangePullbackHom_eq,
     moduleSheafBaseChangePullbackHom_eq,
-    ← baseChangeMember_target_le g Φ hΦ Ψ hΨ hpq.2 q.1.1 q.2 hle]
+    ← baseChangeMember_target_le g Φ hΦ Ψ hΨ hpq.2 q.val.1 q.property hle]
   exact localApp_ofPullback_eq _ _ (projMap_comp_relativeProjChart hpq.1) _ _
-    (moduleSheafBaseChangePullbackHom_source_le g Φ hΦ Ψ hΨ p.1.2 hpq.1 p.2 hle) e₁ e₂
+    (moduleSheafBaseChangePullbackHom_source_le g Φ hΦ Ψ hΨ p.val.2 hpq.1 p.property hle) e₁ e₂
+
+include hΨ in
+/-- **The glueing compatibility of the chart members of the base-change comparison over an
+arbitrary pair of indices**: the nested case
+`localApp_moduleSheafBaseChangeRestrictHom_eq_of_nested`, through
+`localApp_baseChangeCover_eq_of_nested`. -/
+public theorem localApp_moduleSheafBaseChangeRestrictHom_eq (p q : (baseChangeCover g).I₀)
+    (U₁ : (AlgebraicGeometry.Proj (s'.sectionRingGrading p.val.1.val)).Opens)
+    (U₂ : (AlgebraicGeometry.Proj (s'.sectionRingGrading q.val.1.val)).Opens)
+    (V : (relativeProj s').Opens) (e₁ : relativeProjChart s' p.val.1 ''ᵁ U₁ = V)
+    (e₂ : relativeProjChart s' q.val.1 ''ᵁ U₂ = V) :
+    localApp (relativeProjChart s' p.val.1) (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ p) e₁
+      = localApp (relativeProjChart s' q.val.1)
+          (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ q) e₂ :=
+  localApp_baseChangeCover_eq_of_nested g (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ)
+    (fun _ _ hab _ _ _ f₁ f₂ =>
+      localApp_moduleSheafBaseChangeRestrictHom_eq_of_nested g Φ hΦ Ψ hΨ hab f₁ f₂)
+    p q U₁ U₂ V e₁ e₂
 
 include hΨ in
 /-- **The canonical base-change comparison of `ℳ̃`.** For
@@ -183,9 +202,8 @@ base change of the graded modules of sections.
 
 This is `Stacks.AlgebraicGeometry.ModuleHomGlue.existsUnique_hom_of_restrict_cover` for the chart
 cover `Stacks.RelativeProj.Situation.baseChangeCover`: the charts cover by
-`iSup_image_top_baseChangeCover`, and the compatibility of two members over an arbitrary pair of
-indices is `localApp_baseChangeCover_eq_of_nested` applied to the nested case
-`localApp_moduleSheafBaseChangeRestrictHom_eq_of_nested`.
+`iSup_image_top_baseChangeCover`, and two members agree over an arbitrary pair of indices by
+`localApp_moduleSheafBaseChangeRestrictHom_eq`.
 
 What is constructed is the canonical comparison morphism together with the property that
 determines it. That it is an isomorphism is
@@ -194,34 +212,37 @@ public theorem existsUnique_moduleSheafBaseChangeHom :
     ∃! α : (Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (moduleSheaf ℳ) ⟶
         moduleSheaf ℳ',
       ∀ p : (baseChangeCover g).I₀,
-        (Scheme.Modules.restrictFunctor (relativeProjChart s' p.1.1)).map α
+        (Scheme.Modules.restrictFunctor (relativeProjChart s' p.val.1)).map α
           = moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ p :=
   existsUnique_hom_of_restrict_cover
-    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.1.1)
+    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1)
     (iSup_image_top_baseChangeCover g) (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ)
-    (fun p q U₁ U₂ V e₁ e₂ =>
-      localApp_baseChangeCover_eq_of_nested g (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ)
-        (fun _ _ hab _ _ _ f₁ f₂ =>
-          localApp_moduleSheafBaseChangeRestrictHom_eq_of_nested g Φ hΦ Ψ hΨ hab f₁ f₂)
-        p q U₁ U₂ V e₁ e₂)
+    (localApp_moduleSheafBaseChangeRestrictHom_eq g Φ hΦ Ψ hΨ)
 
 include hΨ in
 /-- **The base-change comparison of `ℳ̃`**, the morphism `r^* ℳ̃ ⟶ ℳ̃'` of property (8) of
-Tag 01O7, glued from the chart comparisons. Its defining property is
+Tag 01O7, glued from the chart comparisons by
+`Stacks.AlgebraicGeometry.ModuleHomGlue.homOfRestrictCover`. Its defining property is
 `Stacks.RelativeProj.Situation.restrictFunctor_map_moduleSheafBaseChangeHom`. -/
 public noncomputable def moduleSheafBaseChangeHom :
     (Scheme.Modules.pullback (relativeProjBaseChange g Φ hΦ)).obj (moduleSheaf ℳ) ⟶
       moduleSheaf ℳ' :=
-  (existsUnique_moduleSheafBaseChangeHom g Φ hΦ Ψ hΨ).exists.choose
+  -- The compatibility is the named lemma rather than a proof term: written out here, it makes the
+  -- definition take more than three times as long to check.
+  homOfRestrictCover (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1)
+    (iSup_image_top_baseChangeCover g) (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ)
+    (localApp_moduleSheafBaseChangeRestrictHom_eq g Φ hΦ Ψ hΨ)
 
 include hΨ in
 /-- The base-change comparison restricts on the chart over an index of the base-change cover to
 the chart comparison built from the base change of the graded modules of sections. -/
 public theorem restrictFunctor_map_moduleSheafBaseChangeHom (p : (baseChangeCover g).I₀) :
-    (Scheme.Modules.restrictFunctor (relativeProjChart s' p.1.1)).map
+    (Scheme.Modules.restrictFunctor (relativeProjChart s' p.val.1)).map
         (moduleSheafBaseChangeHom g Φ hΦ Ψ hΨ)
       = moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ p :=
-  (existsUnique_moduleSheafBaseChangeHom g Φ hΦ Ψ hΨ).exists.choose_spec p
+  restrictFunctor_map_homOfRestrictCover
+    (fun p : (baseChangeCover g).I₀ => relativeProjChart s' p.val.1) _
+    (moduleSheafBaseChangeRestrictHom g Φ hΦ Ψ hΨ) _ p
 
 end Stacks.RelativeProj.Situation
 

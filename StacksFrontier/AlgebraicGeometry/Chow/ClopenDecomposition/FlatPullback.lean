@@ -138,16 +138,16 @@ theorem flatPullbackWeight_opensι (C : ChowSituation.{u}) {X : Scheme.{u}} (f :
     rw [hgen, relativeDimension_opensι_comp]
     exact hz
   have hkey : (cycleAssociatedToClosedSubscheme C (U.ι ≫ f)
-      (integralComponentAt z).subschemeι j).1 z = 1 := by
+      (integralComponentAt z).subschemeι j).val z = 1 := by
     have h := cycleAssociatedToClosedSubscheme_apply C (U.ι ≫ f)
       (integralComponentAt z).subschemeι j ⟨_, hmem⟩ hdim
     rw [componentMultiplicity_eq_one (integralComponentAt z).subschemeι hmem] at h
     simpa only [hgen] using h
   have he := congrArg (fun K : (U : Scheme.{u}).IdealSheafData ↦
-    (cycleAssociatedToClosedSubscheme C (U.ι ≫ f) K.subschemeι j).1 z) hcomap
-  show (cycleAssociatedToClosedSubscheme C (U.ι ≫ f)
+    (cycleAssociatedToClosedSubscheme C (U.ι ≫ f) K.subschemeι j).val z) hcomap
+  change (cycleAssociatedToClosedSubscheme C (U.ι ≫ f)
     ((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({U.ι.base z} : Set X))).comap U.ι).subschemeι j).1 z = 1
+      (Closeds.closure ({U.ι.base z} : Set X))).comap U.ι).subschemeι j).val z = 1
   exact he.trans hkey
 
 /-- **Stacks 02UC.** Flat pullback along the inclusion of an open subscheme is the restriction of
@@ -156,14 +156,14 @@ decomposition `Z_k(X) = ∏_i Z_k(X_i)` as flat pullbacks. -/
 theorem flatPullback_opensι (C : ChowSituation.{u}) {X : Scheme.{u}} (f : X ⟶ C.S)
     [LocallyOfFiniteType f] (U : X.Opens)
     (hr : AlgebraicGeometry.RelativeDimension U.ι 0) (k : ℤ) (α : CycleGroup C f k) :
-    (flatPullback C (U.ι ≫ f) f U.ι rfl 0 hr k α).1 = opensRestrictCycle U α.1 := by
+    (flatPullback C (U.ι ≫ f) f U.ι rfl 0 hr k α).val = opensRestrictCycle U α.val := by
   apply Function.locallyFinsuppWithin.ext
   intro z
   rw [flatPullback_apply, opensRestrictCycle_apply]
-  by_cases hα : α.1 (U.ι.base z) = 0
+  by_cases hα : α.val (U.ι.base z) = 0
   · rw [hα, zero_mul]
   · have hdim : relativeDimension C.dimensionFunction f (U.ι.base z) = k :=
-      (mem_cyclesOfDimension_iff_forall_point C f k α.1).mp α.2 _ hα
+      (mem_cyclesOfDimension_iff_forall_point C f k α.val).mp α.property _ hα
     rw [flatPullbackWeight_opensι C f U (k + ((0 : ℕ) : ℤ)) z (by rw [hdim]; simp), mul_one]
 
 /-- **Stacks 02UC.** The projection `Stacks.Chow.cycleGroupOpensRestrict` onto the cycles of an
@@ -172,8 +172,8 @@ groups. -/
 theorem cycleGroupOpensRestrict_eq_flatPullback (C : ChowSituation.{u}) {X : Scheme.{u}}
     (f : X ⟶ C.S) [LocallyOfFiniteType f] (U : X.Opens)
     (hr : AlgebraicGeometry.RelativeDimension U.ι 0) (k : ℤ) (α : CycleGroup C f k) :
-    (cycleGroupOpensRestrict C f U k α).1 =
-      (flatPullback C (U.ι ≫ f) f U.ι rfl 0 hr k α).1 :=
+    (cycleGroupOpensRestrict C f U k α).val =
+      (flatPullback C (U.ι ≫ f) f U.ι rfl 0 hr k α).val :=
   (flatPullback_opensι C f U hr k α).symm
 
 /-! ### Consequence for rational equivalence -/

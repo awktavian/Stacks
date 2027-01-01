@@ -107,7 +107,6 @@ namespace Stacks.LocalCohomology.UniformityIII
 attribute [local instance] modulesMonoidal modulesMonoidal' modulesEnoughInjectives
 attribute [local instance] sheafSectionsPreservesFiniteLimits secFPreservesFiniteLimits
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} [CommRing A] (I : Ideal A)
 
@@ -273,7 +272,7 @@ commutative. -/
 theorem resSmulHom_smul (a : A) (m : resModule I n M) :
     resSmulHom I n M (a • m) = a • resSmulHom I n M m :=
   ModuleCat.hom_ext (LinearMap.ext fun x => by
-    show x • (Ideal.Quotient.mk (I ^ n) a • show (M : Type u) from m) =
+    change x • (Ideal.Quotient.mk (I ^ n) a • show (M : Type u) from m) =
       Ideal.Quotient.mk (I ^ n) a • (x • show (M : Type u) from m)
     rw [smul_smul, smul_smul, mul_comm])
 
@@ -322,9 +321,9 @@ only for `n ≥ 1` and `A ⧸ I⁰` is the zero ring — so this map is zero the
 because its target then vanishes too. -/
 def twistedPullbackSecM (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ) (hcn : c ≤ n)
     (M : ANCModule I n c) (q : ℕ) :
-    powTensor I n q M.1 →ₗ[A] (blowupModuleSituationOf I q₀ h n c hcn).H M 0 (q : ℤ) :=
+    powTensor I n q M.val →ₗ[A] (blowupModuleSituationOf I q₀ h n c hcn).H M 0 (q : ℤ) :=
   TensorProduct.lift
-    ((blowupSecEval I n M.1 (q : ℤ)).flip.comp
+    ((blowupSecEval I n M.val (q : ℤ)).flip.comp
       (((blowupHmodTwistedPullbackQuotientEquiv I n 0 q).symm.toLinearMap).comp
         ((blowupSituationOf I q₀ h).cdiv n q)))
 
@@ -332,9 +331,9 @@ def twistedPullbackSecM (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ) (h
 `𝒪_{Yₙ}(q)` under `𝒪_X(q) ⊗ p^*(x ↦ x·m)`. This is the definition unfolded, and it is what
 `twistedPullbackSecM_freeSections` is proved from. -/
 theorem twistedPullbackSecM_tmul (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ) (hcn : c ≤ n)
-    (M : ANCModule I n c) (q : ℕ) (a : powQuot I q n) (m : resModule I n M.1) :
+    (M : ANCModule I n c) (q : ℕ) (a : powQuot I q n) (m : resModule I n M.val) :
     twistedPullbackSecM I q₀ h n c hcn M q (a ⊗ₜ[A] m) =
-      (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resSmulHom I n M.1 m)
+      (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resSmulHom I n M.val m)
         ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q).symm
           ((blowupSituationOf I q₀ h).cdiv n q a)) := rfl
 
@@ -350,7 +349,7 @@ theorem single_comp_resShortComplex_g (n c : ℕ) {M : ANCModule I n c}
     (P : ANCPresentation I n c M) (j : Fin P.rank) :
     ModuleCat.ofHom (LinearMap.single A (fun _ : Fin P.rank => (A ⧸ I ^ n)) j) ≫
         P.resShortComplex.g =
-      resSmulHom I n M.1 (P.proj (Pi.single j 1)) := by
+      resSmulHom I n M.val (P.proj (Pi.single j 1)) := by
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   have hs : (Pi.single j x : Fin P.rank → A ⧸ I ^ n) = x • Pi.single j (1 : A ⧸ I ^ n) := by
     funext k
@@ -394,7 +393,7 @@ theorem twistedPullbackSecM_freeSections (q₀ : ℕ) (h : IsBaseThreshold I q�
   calc twistedPullbackSecM I q₀ h n c hcn M q ((blowupANCPres I n c M).freeTensor q v)
       = ∑ j : Fin (blowupANCPres I n c M).rank, twistedPullbackSecM I q₀ h n c hcn M q
           ((v j ⊗ₜ[A] (blowupANCPres I n c M).proj (Pi.single j 1) :
-            powTensor I n q M.1)) := by
+            powTensor I n q M.val)) := by
         rw [ANCPresentation.freeTensor_apply, map_sum]
     _ = ∑ j : Fin (blowupANCPres I n c M).rank,
           (blowupModuleSituationOf I q₀ h n c hcn).freeToPullback M 0 (q : ℤ)
@@ -405,7 +404,7 @@ theorem twistedPullbackSecM_freeSections (q₀ : ℕ) (h : IsBaseThreshold I q�
                 ((blowupSituationOf I q₀ h).cdiv n q (v j)))) :=
         Finset.sum_congr rfl fun j _ =>
           ConcreteCategory.congr_hom
-            ((congrArg (fun φ : ModuleCat.of A (A ⧸ I ^ n) ⟶ resModule I n M.1 =>
+            ((congrArg (fun φ : ModuleCat.of A (A ⧸ I ^ n) ⟶ resModule I n M.val =>
                   (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map φ)
                 (single_comp_resShortComplex_g I n c (blowupANCPres I n c M) j)).symm.trans
               (CategoryTheory.Functor.map_comp (twistedPullbackCohomologyFunctor I 0 (q : ℤ))

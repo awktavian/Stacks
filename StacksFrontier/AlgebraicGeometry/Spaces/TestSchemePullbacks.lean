@@ -100,7 +100,7 @@ theorem exists_isFpqcCovering_jointlySurjective_family_of_mem_fpqcTopology
     {Y : AlgebraicSpaces B S hS} {T : SchemesOver Y} {R : Sieve T} (hR : R ∈ fpqcTopology Y T) :
     ∃ (I : Type (u + 1)) (T' : I → SchemesOver Y) (g : ∀ i, T' i ⟶ T), (∀ i, R.arrows (g i)) ∧
       IsFpqcCovering B S hS (fun i ↦ ((schemeSpaceFunctor B S hS).map (g i).left).hom) ∧
-      IsJointlySurjective B S hS (fun i ↦ (schemeSpace (T' i).left).1)
+      IsJointlySurjective B S hS (fun i ↦ (schemeSpace (T' i).left).obj)
         (fun i ↦ ((schemeSpaceFunctor B S hS).map (g i).left).hom) := by
   obtain ⟨I, T', g, hg, hP⟩ := exists_mem_fpqcPrecoverage_family_of_mem_fpqcTopology hR
   refine ⟨I, T', g, hg,

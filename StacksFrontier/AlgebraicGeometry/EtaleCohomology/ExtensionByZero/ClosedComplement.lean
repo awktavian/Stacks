@@ -44,7 +44,11 @@ the unit of `i^{-1} ⊣ i_*`, for a closed subscheme `i : Z ⟶ X` and the open 
 of its complement. -/
 @[stacks 095L "the canonical short complex"]
 def openClosedShortComplex :
+    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
     ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  haveI := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
   ShortComplex.mk ((extensionByZeroAdj.{u, v} j).counit.app F)
     ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).unit.app F)
     (extensionByZero_counit_comp_inverseImage_unit i j hij F)

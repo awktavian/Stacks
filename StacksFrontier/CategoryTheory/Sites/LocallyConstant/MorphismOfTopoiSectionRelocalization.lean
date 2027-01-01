@@ -153,7 +153,7 @@ variable {D : Type w} [SmallCategory D] (K : GrothendieckTopology D)
 
 /-- **The family of sheaves represented by the objects with a given property.** -/
 public def representedFamily (P : D → Prop) : { Y : D // P Y } → Sheaf K (Type w) :=
-  fun i => (presheafToSheaf K (Type w)).obj (yoneda.obj i.1)
+  fun i => (presheafToSheaf K (Type w)).obj (yoneda.obj i.val)
 
 /-- **The represented family of a property is jointly locally inhabited** as soon as every
 object of the site is covered by objects having the property: a member `Z i` of such a covering
@@ -271,12 +271,12 @@ public lemma isLocallyConstant_inverseImage_of_smallSites (G : Sheaf K (Type w))
         fun W => by
           obtain ⟨I, Z, g, hg, hc⟩ := hG.exists_cover W
           exact ⟨I, Z, g, hg, hc⟩) U
-    refine ⟨Σ V : C, {g : V ⟶ U // T.1.arrows g}, fun p => p.1, fun p => p.2.1,
-      sieve_ofArrows_arrows_mem J _ T.2, fun p => ?_⟩
-    obtain ⟨i, ⟨x⟩⟩ := hT p.1 p.2.1 p.2.2
-    have := i.2
-    obtain ⟨E, ⟨c⟩⟩ := Sheaf.mem_essImage_of_isConstant (K.over i.1)
-      ((K.overPullback (Type w) i.1).obj G)
+    refine ⟨Σ V : C, {g : V ⟶ U // T.val.arrows g}, fun p => p.1, fun p => p.2.val,
+      sieve_ofArrows_arrows_mem J _ T.property, fun p => ?_⟩
+    obtain ⟨i, ⟨x⟩⟩ := hT p.1 p.2.val p.2.property
+    have := i.property
+    obtain ⟨E, ⟨c⟩⟩ := Sheaf.mem_essImage_of_isConstant (K.over i.val)
+      ((K.overPullback (Type w) i.val).obj G)
     exact ⟨E, ⟨constantIsoOverPullbackInverseImageOfSection J K f
       (Stacks.Topos.sectionHom J _ x) G E c⟩⟩
 
@@ -305,10 +305,10 @@ public lemma isFiniteLocallyConstant_inverseImage_of_smallSites {FA : Type w →
         fun W => by
           obtain ⟨I, Z, g, hg, hc⟩ := hG.exists_finite_cover W
           exact ⟨I, Z, g, hg, hc⟩) U
-    refine ⟨Σ V : C, {g : V ⟶ U // T.1.arrows g}, fun p => p.1, fun p => p.2.1,
-      sieve_ofArrows_arrows_mem J _ T.2, fun p => ?_⟩
-    obtain ⟨i, ⟨x⟩⟩ := hT p.1 p.2.1 p.2.2
-    obtain ⟨E, hE, ⟨c⟩⟩ := i.2
+    refine ⟨Σ V : C, {g : V ⟶ U // T.val.arrows g}, fun p => p.1, fun p => p.2.val,
+      sieve_ofArrows_arrows_mem J _ T.property, fun p => ?_⟩
+    obtain ⟨i, ⟨x⟩⟩ := hT p.1 p.2.val p.2.property
+    obtain ⟨E, hE, ⟨c⟩⟩ := i.property
     exact ⟨E, hE, ⟨constantIsoOverPullbackInverseImageOfSection J K f
       (Stacks.Topos.sectionHom J _ x) G E c⟩⟩
 

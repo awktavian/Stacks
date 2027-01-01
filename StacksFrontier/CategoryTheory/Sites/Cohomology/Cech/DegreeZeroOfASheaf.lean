@@ -77,6 +77,7 @@ injectivity, and carrying `hE` would make this strictly weaker than the source s
 @[stacks 03AW "positive degrees"]
 theorem cechCohomology_isZero_of_injective [Injective I] (p : ℕ) (hp : 0 < p) :
     IsZero (cechCohomology E I.obj p) := by
+  have := Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v a w} J
   have : Injective I.obj :=
     (sheafificationAdjunction J Ab.{max u v a w}).map_injective I inferInstance
   exact injective_presheaf_cechCohomology_isZero.{w, v, u, a} E I.obj p hp

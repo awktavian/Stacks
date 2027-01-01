@@ -68,8 +68,8 @@ the pullback of `L` to `X'` is ample relative to `f'`. -/
 def RelativelyAmpleBaseChange : Prop :=
   ∀ {X S X' S' : Scheme.{u}} {p : X' ⟶ X} {f' : X' ⟶ S'} {f : X ⟶ S} {g : S' ⟶ S},
     IsPullback p f' f g → ∀ (L : X.Modules)
-      [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
-      [AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.2
+      [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
+      [AlgebraicGeometry.SheafOfModules.IsInvertible X'.presheaf X'.ringCatSheaf.property
         ((Scheme.Modules.pullback p).obj L)],
       Stacks.RelativeAmple.IsRelativelyAmple f L →
         Stacks.RelativeAmple.IsRelativelyAmple f' ((Scheme.Modules.pullback p).obj L)
@@ -203,7 +203,7 @@ theorem isInvertible_pullback_lineBundle (x : PolarizedFamily B) {V : B.Schemes}
     (g : V ⟶ x.base) :
     AlgebraicGeometry.SheafOfModules.IsInvertible
       (Limits.pullback x.toBase (B.inclusion.map g)).presheaf
-      (Limits.pullback x.toBase (B.inclusion.map g)).ringCatSheaf.2
+      (Limits.pullback x.toBase (B.inclusion.map g)).ringCatSheaf.property
       ((Scheme.Modules.pullback (Limits.pullback.fst x.toBase (B.inclusion.map g))).obj
         x.lineBundle) :=
   have := x.invertible

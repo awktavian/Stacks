@@ -93,34 +93,34 @@ theorem exists_representedUnitSection_isRegular_etaleLocalRing_of_isAffine
     {T : BigFppfOver B S hS} (hT : IsAlgebraicSpace B S hS (yoneda.obj T))
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     {Fs : AlgebraicSpaces B S hS} (ξ : Fs ⟶ (⟨yoneda.obj T, hT⟩ : AlgebraicSpaces B S hS))
-    {z : GeometricPoint B S hS Fs.1} (N : SmallEtaleNeighborhood z)
+    {z : GeometricPoint B S hS Fs.obj} (N : SmallEtaleNeighborhood z)
     (p : N.chart.obj.left ⟶ T) (hsq : N.chart.obj.hom ≫ ξ.hom = yoneda.map p)
     [LocallyOfFiniteType ((BigFppfOver.toScheme B S hS).map p)]
     (hunr : UnramifiedAt ((BigFppfOver.toScheme B S hS).map p)
-      (chartPoint B S hS Fs.1 N))
-    (hregular : IsRegularLocalRing (chartLocalRing B S hS Fs.1 N)) :
-    ∃ fs : Fin (maximalIdeal (chartLocalRing B S hS Fs.1 N)).spanFinrank →
+      (chartPoint B S hS Fs.obj N))
+    (hregular : IsRegularLocalRing (chartLocalRing B S hS Fs.obj N)) :
+    ∃ fs : Fin (maximalIdeal (chartLocalRing B S hS Fs.obj N)).spanFinrank →
         (SheafOfModules.unit (structureRingSheaf B S hS
           (⟨yoneda.obj T, hT⟩ : AlgebraicSpaces B S hS))).sections,
-      RingTheory.Sequence.IsRegular (chartLocalRing B S hS Fs.1 N)
+      RingTheory.Sequence.IsRegular (chartLocalRing B S hS Fs.obj N)
           (List.ofFn fun i => (chartScheme N.chart).presheaf.germ ⊤
-            (chartPoint B S hS Fs.1 N) trivial
+            (chartPoint B S hS Fs.obj N) trivial
             ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map p).op).hom
               ((fs i).eval (op (idChart B S hS T))))) ∧
         Ideal.ofList (List.ofFn fun i => (chartScheme N.chart).presheaf.germ ⊤
-            (chartPoint B S hS Fs.1 N) trivial
+            (chartPoint B S hS Fs.obj N) trivial
             ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map p).op).hom
               ((fs i).eval (op (idChart B S hS T))))) =
-          maximalIdeal (chartLocalRing B S hS Fs.1 N) ∧
+          maximalIdeal (chartLocalRing B S hS Fs.obj N) ∧
         ∀ M : SmallEtaleNeighborhood (geometricPointMap ξ.hom z),
-          RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.1 z)
-            (List.ofFn fun i => etaleLocalRingMap Fs.2 ξ.hom z
+          RingTheory.Sequence.IsRegular (etaleLocalRing B S hS Fs.obj z)
+            (List.ofFn fun i => etaleLocalRingMap Fs.property ξ.hom z
               (etaleLocalRingGerm B S hS (yoneda.obj T) (geometricPointMap ξ.hom z) (op M)
                 ((fs i).eval (op M.chart)))) := by
   -- the slicing sequence as global functions on the affine chart
   obtain ⟨g, hgmem, hgreg, hgspan⟩ :=
     exists_global_isRegular_ofList_eq_maximalIdeal_stalk_of_unramifiedAt
-      ((BigFppfOver.toScheme B S hS).map p) (chartPoint B S hS Fs.1 N) hunr hregular
+      ((BigFppfOver.toScheme B S hS).map p) (chartPoint B S hS Fs.obj N) hunr hregular
   -- their values on the identity chart are themselves
   have heval : ∀ i, (representedUnitSection B S hS T hT (g i)).eval
       (op (idChart B S hS T)) = g i := fun i =>
@@ -128,21 +128,21 @@ theorem exists_representedUnitSection_isRegular_etaleLocalRing_of_isAffine
       ((representedUnitSectionsEquiv B S hS T hT).apply_symm_apply (g i))
   -- the germ of the pullback is the image of the germ under the stalk map
   have hgerm : ∀ i, (chartScheme N.chart).presheaf.germ ⊤
-        (chartPoint B S hS Fs.1 N) trivial
+        (chartPoint B S hS Fs.obj N) trivial
         ((Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map p).op).hom
           ((representedUnitSection B S hS T hT (g i)).eval (op (idChart B S hS T)))) =
-      (((BigFppfOver.toScheme B S hS).map p).stalkMap (chartPoint B S hS Fs.1 N)).hom
+      (((BigFppfOver.toScheme B S hS).map p).stalkMap (chartPoint B S hS Fs.obj N)).hom
         (((BigFppfOver.toScheme B S hS).obj T).presheaf.germ ⊤
-          (((BigFppfOver.toScheme B S hS).map p) (chartPoint B S hS Fs.1 N)) trivial
+          (((BigFppfOver.toScheme B S hS).map p) (chartPoint B S hS Fs.obj N)) trivial
           (g i)) := by
     intro i
     rw [heval i,
       Scheme.Hom.germ_stalkMap_apply ((BigFppfOver.toScheme B S hS).map p) ⊤
-        (chartPoint B S hS Fs.1 N) trivial (g i)]
+        (chartPoint B S hS Fs.obj N) trivial (g i)]
     rfl
   have hlist := congrArg List.ofFn (funext hgerm)
   have hreg' := (iff_of_eq (congrArg (RingTheory.Sequence.IsRegular
-    (chartLocalRing B S hS Fs.1 N)) hlist)).mpr hgreg
+    (chartLocalRing B S hS Fs.obj N)) hlist)).mpr hgreg
   exact ⟨fun i => representedUnitSection B S hS T hT (g i), hreg',
     (congrArg Ideal.ofList hlist).trans hgspan,
     forall_isRegular_etaleLocalRingMap_germ_of_isRegular_chartLocalRing B S hS ξ N

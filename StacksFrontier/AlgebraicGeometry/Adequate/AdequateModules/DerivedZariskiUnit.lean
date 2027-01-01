@@ -43,6 +43,11 @@ derived adjunction of [Stacks, Tag 07A6], over an arbitrary base:
 * [Stacks Project, Tag 09T5](https://stacks.math.columbia.edu/tag/09T5)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.isGrothendieckAbelian_ringedSite
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
@@ -172,16 +177,20 @@ theorem BigSite.isIso_derivedZariskiPushforwardUnit_app_of_isAdequate
 /-! ### The unit on a K-flat complex -/
 
 /-- The pushforward `f_*` of modules along the morphism of 070U is additive. -/
-instance BigSite.additive_zariskiPushforwardModules :
+theorem BigSite.additive_zariskiPushforwardModules :
     B.zariskiRingedToposHom.pushforwardModules.Additive :=
   haveI : B.zariskiRingedSiteHom.toRingedToposSiteHom.pushforwardTopos.Additive :=
     BigSite.additive_restrictModuleOfSheaf B
   Functor.additive_of_iso B.zariskiRingedSiteHom.pushforwardToposIsoGeneral.symm
 
+attribute [local instance] Stacks.Adequate.BigSite.additive_zariskiPushforwardModules
+
 /-- The pullback `f^*` of modules along the morphism of 070U is additive. -/
-instance BigSite.additive_zariskiPullbackModules :
+theorem BigSite.additive_zariskiPullbackModules :
     B.zariskiRingedToposHom.toModulesHom.pullbackModules.Additive :=
   RingedToposHom.pullbackModules_additive B.zariskiRingedToposHom
+
+attribute [local instance] Stacks.Adequate.BigSite.additive_zariskiPullbackModules
 
 /-- The degreewise unit `P ⟶ f_*f^*P` of a complex of `𝒪_S`-modules. -/
 def BigSite.zariskiUnitComplex (P : CochainComplex (SheafOfModules.{u}
@@ -230,7 +239,7 @@ theorem BigSite.isIso_derivedZariskiAdjunction_unit_iff_qh
   have hq : IsIso
       (DerivedCategory.Qh.map ((HomotopyCategory.quotient _ (ComplexShape.up ℤ)).map s)) :=
     (DerivedCategory.isIso_Qh_map_iff _).2 ((HomotopyCategory.quotient_map_mem_quasiIso_iff _).2 hs)
-  show IsIso
+  change IsIso
     ((Stacks.Cohomology.DerivedPushforward.derivedPullbackPushforwardAdjunction f d).unit.app
       (DerivedCategory.Qh.obj M)) ↔ _
   have key : DerivedCategory.Qh.map

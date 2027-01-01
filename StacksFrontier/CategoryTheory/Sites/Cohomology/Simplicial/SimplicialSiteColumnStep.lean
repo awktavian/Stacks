@@ -199,11 +199,11 @@ underlying presheaves. -/
 instance hasCoproducts_sheaf_addCommGrp : HasCoproducts.{u} (Sheaf J AddCommGrpCat.{u}) := by
   have i₁ : HasSheafify J AddCommGrpCat.{u} := inferInstance
   have i₂ : HasWeakSheafify J AddCommGrpCat.{u} := HasSheafify.isRightAdjoint
-  have i₃ : HasCoproducts.{u} AddCommGrpCat.{u} := fun _ => inferInstance
-  have i₄ : HasCoproducts.{u} (Cᵒᵖ ⥤ AddCommGrpCat.{u}) := fun _ => inferInstance
-  exact fun _ => ⟨fun F => HasColimit.mk
+  have i₃ : HasCoproducts.{u} AddCommGrpCat.{u} := inferInstance
+  have i₄ : HasCoproducts.{u} (Cᵒᵖ ⥤ AddCommGrpCat.{u}) := inferInstance
+  exact ⟨fun _ => ⟨fun F => HasColimit.mk
     ⟨Sheaf.sheafifyCocone (colimit.cocone (F ⋙ sheafToPresheaf J AddCommGrpCat.{u})),
-      Sheaf.isColimitSheafifyCocone _ (colimit.isColimit _)⟩⟩
+      Sheaf.isColimitSheafifyCocone _ (colimit.isColimit _)⟩⟩⟩
 
 /-- Grothendieck's axiom AB4 for abelian sheaves: coproducts of abelian sheaves are exact. -/
 instance hasExactColimitsOfShape_discrete_sheaf_addCommGrp (I : Type u) :
@@ -231,15 +231,15 @@ theorem quasiIso_mooreSheafBaseChange_app_stdCover
     (M : PresheafOfModules.{u} (ringPresheaf O)) :
     QuasiIso ((mooreSheafBaseChange J θ).app M.stdCover') := by
   have h : ∀ m : M.Elements, QuasiIso ((mooreSheafBaseChange J θ).app
-      ((PresheafOfModules.free (ringPresheaf O)).obj (uliftYoneda.{u}.obj m.1.unop))) :=
-    fun m => quasiIso_mooreSheafBaseChange_app_freeUliftYoneda J θ hstep m.1.unop
+      ((PresheafOfModules.free (ringPresheaf O)).obj (uliftYoneda.{u}.obj m.obj.unop))) :=
+    fun m => quasiIso_mooreSheafBaseChange_app_freeUliftYoneda J θ hstep m.obj.unop
   have i₁ : PreservesColimitsOfShape (Discrete M.Elements) (mooreSheafCochain J O) :=
     inferInstance
   have i₂ : PreservesColimitsOfShape (Discrete M.Elements)
       (changeOfRings θ ⋙ mooreSheafCochain J O') := inferInstance
   exact quasiIso_app_sigma_sheaf J (mooreSheafBaseChange J θ)
     (fun m : M.Elements =>
-      (PresheafOfModules.free (ringPresheaf O)).obj (uliftYoneda.{u}.obj m.1.unop)) h
+      (PresheafOfModules.free (ringPresheaf O)).obj (uliftYoneda.{u}.obj m.obj.unop)) h
 
 /-- **The column step of [Stacks, Tag 08RX] on the simplicial site `Δ × C` of
 [Stacks, Tag 09D0]: the base-change unit `s(F) ⟶ s(F ⊗_O O')` is a quasi-isomorphism at every

@@ -22,11 +22,13 @@ input is the hypothesis, read through
 `AlgebraicGeometry.Space.epi_modulePushforward_map_conjugate_edsShriekEtaleComparison`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -44,16 +46,17 @@ step: for every affine algebraic space `V` étale over `U`, every quasi-compact 
 `k : P ⟶ V` and every morphism `b` from `V` to an affine algebraic space, `b_*` carries the
 restriction unit `M|_V ⟶ k_*(M|_P)` to an epimorphism. -/
 def RestrictionUnitPushforwardEpi {U : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS U.1 U.2) : Prop :=
+    (M : Modules.{u, u} B S hS U.obj U.property) : Prop :=
   ∀ (V P T : AlgebraicSpaces B S hS) (e : V ⟶ U) (he : IsEtale B S hS e.hom) (k : P ⟶ V)
-    (hk : IsEtale B S hS k.hom) (b : V ⟶ T), IsAffineSpace B S hS V.1 →
-    IsOpenImmersion B S hS k.hom → IsQuasiCompactSpace B S hS P.1 → IsAffineSpace B S hS T.1 →
+    (hk : IsEtale B S hS k.hom) (b : V ⟶ T), IsAffineSpace B S hS V.obj →
+    IsOpenImmersion B S hS k.hom → IsQuasiCompactSpace B S hS P.obj → IsAffineSpace B S hS T.obj →
     Epi ((modulePushforward B S hS b).map ((etaleModulePullbackAdjunction B S hS k hk).unit.app
       ((etaleModulePullback.{u, u} B S hS e he).obj M)))
 
 /-- The epimorphism property of a unit is invariant under isomorphism of the module. -/
 theorem epi_modulePushforward_map_unit_of_iso {V P T : AlgebraicSpaces B S hS} (k : P ⟶ V)
-    (hk : IsEtale B S hS k.hom) (b : V ⟶ T) {N N' : Modules.{u, u} B S hS V.1 V.2} (φ : N ≅ N')
+    (hk : IsEtale B S hS k.hom) (b : V ⟶
+        T) {N N' : Modules.{u, u} B S hS V.obj V.property} (φ : N ≅ N')
     (h : Epi ((modulePushforward B S hS b).map
       ((etaleModulePullbackAdjunction B S hS k hk).unit.app N))) :
     Epi ((modulePushforward B S hS b).map
@@ -70,14 +73,14 @@ theorem epi_modulePushforward_map_unit_of_iso {V P T : AlgebraicSpaces B S hS} (
 /-- The vanishing of the higher direct images along `Y ⟶ T` of the restriction of `M` along an
 étale `Y ⟶ U`. -/
 abbrev RestrictionHigherDirectImagesVanish {Y U T : AlgebraicSpaces B S hS} (e : Y ⟶ U)
-    (he : IsEtale B S hS e.hom) (h : Y ⟶ T) (M : Modules.{u, u} B S hS U.1 U.2) : Prop :=
+    (he : IsEtale B S hS e.hom) (h : Y ⟶ T) (M : Modules.{u, u} B S hS U.obj U.property) : Prop :=
   ∀ p : ℕ, IsZero (((modulePushforward B S hS h).rightDerived (p + 1)).obj
     ((etaleModulePullback.{u, u} B S hS e he).obj M))
 
 /-- The property propagated by the induction. -/
 abbrev RestrictionHigherDirectImagesVanishOn {X U T : AlgebraicSpaces B S hS} (i : X ⟶ U)
-    (hi : IsEtale B S hS i.hom) (h : X ⟶ T) (M : Modules.{u, u} B S hS U.1 U.2)
-    (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (g : Y ⟶ X.1) : Prop :=
+    (hi : IsEtale B S hS i.hom) (h : X ⟶ T) (M : Modules.{u, u} B S hS U.obj U.property)
+    (Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (g : Y ⟶ X.obj) : Prop :=
   ∀ (hY : IsAlgebraicSpace B S hS Y) (hg : IsEtale B S hS g),
     RestrictionHigherDirectImagesVanish B S hS
       ((ObjectProperty.homMk g : (⟨Y, hY⟩ : AlgebraicSpaces B S hS) ⟶ X) ≫ i)
@@ -86,7 +89,8 @@ abbrev RestrictionHigherDirectImagesVanishOn {X U T : AlgebraicSpaces B S hS} (i
 
 /-- Restrictions along equal étale morphisms are isomorphic. -/
 def etaleModulePullbackIsoOfEq {Y U : AlgebraicSpaces B S hS} {e e' : Y ⟶ U} (hee : e = e')
-    (he : IsEtale B S hS e.hom) (he' : IsEtale B S hS e'.hom) (M : Modules.{u, u} B S hS U.1 U.2) :
+    (he : IsEtale B S hS e.hom) (he' : IsEtale B S hS e'.hom) (M : Modules.{u, u} B S hS U.obj
+        U.property) :
     (etaleModulePullback.{u, u} B S hS e he).obj M ≅
       (etaleModulePullback.{u, u} B S hS e' he').obj M := by
   subst hee
@@ -94,7 +98,7 @@ def etaleModulePullbackIsoOfEq {Y U : AlgebraicSpaces B S hS} {e e' : Y ⟶ U} (
 
 /-- Transport of the vanishing along an isomorphism of modules. -/
 theorem isZero_rightDerived_succ_of_iso {Y T : AlgebraicSpaces B S hS} (h : Y ⟶ T)
-    {N N' : Modules.{u, u} B S hS Y.1 Y.2} (φ : N ≅ N') (p : ℕ)
+    {N N' : Modules.{u, u} B S hS Y.obj Y.property} (φ : N ≅ N') (p : ℕ)
     (hN : IsZero (((modulePushforward B S hS h).rightDerived (p + 1)).obj N)) :
     IsZero (((modulePushforward B S hS h).rightDerived (p + 1)).obj N') :=
   hN.of_iso (((modulePushforward B S hS h).rightDerived (p + 1)).mapIso φ.symm)
@@ -102,7 +106,7 @@ theorem isZero_rightDerived_succ_of_iso {Y T : AlgebraicSpaces B S hS} (h : Y �
 /-- Transport of the vanishing along equalities of the two morphisms. -/
 theorem restrictionHigherDirectImagesVanish_of_eq {Y U T : AlgebraicSpaces B S hS}
     {e e' : Y ⟶ U} (hee : e = e') (he : IsEtale B S hS e.hom) (he' : IsEtale B S hS e'.hom)
-    {h h' : Y ⟶ T} (hhh : h = h') (M : Modules.{u, u} B S hS U.1 U.2)
+    {h h' : Y ⟶ T} (hhh : h = h') (M : Modules.{u, u} B S hS U.obj U.property)
     (hv : RestrictionHigherDirectImagesVanish B S hS e he h M) :
     RestrictionHigherDirectImagesVanish B S hS e' he' h' M := by
   subst hee hhh
@@ -112,12 +116,14 @@ theorem restrictionHigherDirectImagesVanish_of_eq {Y U T : AlgebraicSpaces B S h
 of `M` along `e : W ⟶ U` and `e` precomposed with the three members of the square. -/
 theorem restrictionHigherDirectImagesVanish_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
     {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-    (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
+    {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+    (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor)
-    (hVaff : IsAffineSpace B S hS V) {U T : AlgebraicSpaces B S hS} (hT : IsAffineSpace B S hS T.1)
-    (e : W ⟶ U) (he : IsEtale B S hS e.hom) (hh : W ⟶ T) (M : Modules.{u, u} B S hS U.1 U.2)
+    (hVaff : IsAffineSpace B S hS V) {U T : AlgebraicSpaces B S hS} (hT : IsAffineSpace B S
+        hS T.obj)
+    (e : W ⟶ U) (he : IsEtale B S hS e.hom) (hh : W ⟶
+        T) (M : Modules.{u, u} B S hS U.obj U.property)
     (hE : RestrictionUnitPushforwardEpi B S hS M)
     (hU : RestrictionHigherDirectImagesVanish B S hS (edsOpenHom B S hS hsq ≫ e)
       (isEtale_comp B S hS (isEtale_edsOpenHom B S hS hsq) he) (edsOpenHom B S hS hsq ≫ hh) M)
@@ -143,10 +149,10 @@ theorem restrictionHigherDirectImagesVanish_of_eds (hZ : B.Contains (⊤_ Scheme
         (BigFppfOver.toScheme B S hS)
     let _ : Q.presheaf.IsStableUnderBaseChange :=
       MorphismProperty.relative_isStableUnderBaseChange Q
-    show Q.presheaf (pullback.snd Uo.ι fV)
+    change Q.presheaf (pullback.snd Uo.ι fV)
     exact MorphismProperty.pullback_snd (P := Q.presheaf) Uo.ι fV hsq.isOpenSubspace.2
-  have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1 :=
-    isQuasiCompactSpace_pullback B S hS hZ Uo.ι fV hsq.isOpenSubspace.1 W.2
+  have hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).obj :=
+    isQuasiCompactSpace_pullback B S hS hZ Uo.ι fV hsq.isOpenSubspace.1 W.property
       hUqc (IsAffineSpace.isQuasiCompactSpace hVaff) hWqs
   have hη := hE (edsEtale B S hS hsq) (edsInter B S hS hsq) T (edsEtaleHom B S hS hsq ≫ e)
     (isEtale_comp B S hS (isEtale_edsEtaleHom B S hS hsq) he)
@@ -187,24 +193,25 @@ theorem restrictionHigherDirectImagesVanish_of_eds (hZ : B.Contains (⊤_ Scheme
 the shape of the induction principle of Stacks 08GP. -/
 theorem restrictionHigherDirectImagesVanishOn_of_eds (hZ : B.Contains (⊤_ Scheme.{u}))
     {X U T : AlgebraicSpaces B S hS} (i : X ⟶ U) (hi : IsEtale B S hS i.hom)
-    (hT : IsAffineSpace B S hS T.1) (h : X ⟶ T) (M : Modules.{u, u} B S hS U.1 U.2)
+    (hT : IsAffineSpace B S hS T.obj) (h : X ⟶ T) (M : Modules.{u, u} B S hS U.obj U.property)
     (hE : RestrictionUnitPushforwardEpi B S hS M) (W V : SpacesEtale B S hS X)
-    (Uo : Subfunctor W.1.left.1) (f : V.1.left.1 ⟶ W.1.left.1)
-    (hcomp : f ≫ W.1.hom.hom = V.1.hom.hom)
-    (hsq : IsElementaryDistinguishedSquare B S hS W.1.left.property Uo f)
-    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1.left.1)
-    (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (hVaff : IsAffineSpace B S hS V.1.left.1)
-    (hPU : RestrictionHigherDirectImagesVanishOn B S hS i hi h M Uo.toFunctor (Uo.ι ≫ W.1.hom.hom))
-    (hPV : RestrictionHigherDirectImagesVanishOn B S hS i hi h M V.1.left.1 V.1.hom.hom)
+    (Uo : Subfunctor W.obj.left.obj) (f : V.obj.left.obj ⟶ W.obj.left.obj)
+    (hcomp : f ≫ W.obj.hom.hom = V.obj.hom.hom)
+    (hsq : IsElementaryDistinguishedSquare B S hS W.obj.left.property Uo f)
+    (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj.left.obj)
+    (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor) (hVaff : IsAffineSpace B S hS V.obj.left.obj)
+    (hPU : RestrictionHigherDirectImagesVanishOn B S hS i hi h M Uo.toFunctor
+        (Uo.ι ≫ W.obj.hom.hom))
+    (hPV : RestrictionHigherDirectImagesVanishOn B S hS i hi h M V.obj.left.obj V.obj.hom.hom)
     (hPpb : RestrictionHigherDirectImagesVanishOn B S hS i hi h M (pullback Uo.ι f)
-      (pullback.fst Uo.ι f ≫ Uo.ι ≫ W.1.hom.hom)) :
-    RestrictionHigherDirectImagesVanishOn B S hS i hi h M W.1.left.1 W.1.hom.hom := by
+      (pullback.fst Uo.ι f ≫ Uo.ι ≫ W.obj.hom.hom)) :
+    RestrictionHigherDirectImagesVanishOn B S hS i hi h M W.obj.left.obj W.obj.hom.hom := by
   intro hY hg
-  let W' : AlgebraicSpaces B S hS := ⟨W.1.left.1, hY⟩
-  let gW : W' ⟶ X := ObjectProperty.homMk W.1.hom.hom
-  have hsq' : IsElementaryDistinguishedSquare B S hS W'.2 Uo f := hsq
-  have transport : ∀ {Y : AlgebraicSpaces B S hS} (a : Y ⟶ W') (g : Y.1 ⟶ X.1)
-      (hag : a.hom ≫ W.1.hom.hom = g) (ha : IsEtale B S hS a.hom),
+  let W' : AlgebraicSpaces B S hS := ⟨W.obj.left.obj, hY⟩
+  let gW : W' ⟶ X := ObjectProperty.homMk W.obj.hom.hom
+  have hsq' : IsElementaryDistinguishedSquare B S hS W'.property Uo f := hsq
+  have transport : ∀ {Y : AlgebraicSpaces B S hS} (a : Y ⟶ W') (g : Y.obj ⟶ X.obj)
+      (hag : a.hom ≫ W.obj.hom.hom = g) (ha : IsEtale B S hS a.hom),
       (∀ hYg : IsEtale B S hS g,
         RestrictionHigherDirectImagesVanish B S hS ((ObjectProperty.homMk g : Y ⟶ X) ≫ i)
           (isEtale_comp B S hS hYg hi) ((ObjectProperty.homMk g : Y ⟶ X) ≫ h) M) →
@@ -221,16 +228,16 @@ theorem restrictionHigherDirectImagesVanishOn_of_eds (hZ : B.Contains (⊤_ Sche
     (transport (edsEtaleHom B S hS hsq') _ hcomp
       (isEtale_edsEtaleHom B S hS hsq') (hPV hsq'.isAlgebraicSpace))
     (transport (edsInterHom B S hS hsq') _ rfl
-      (isEtale_edsInterHom B S hS hsq') (hPpb (edsInter B S hS hsq').2))
+      (isEtale_edsInterHom B S hS hsq') (hPpb (edsInter B S hS hsq').property))
 
 /-- **Higher direct images of restrictions vanish**, under `RestrictionUnitPushforwardEpi`, along
 any morphism from a quasi-compact quasi-separated algebraic space étale over `U` to an affine
 algebraic space. -/
 theorem isZero_rightDerived_restriction_of_restrictionUnitPushforwardEpi
     (hZ : B.Contains (⊤_ Scheme.{u})) {X U T : AlgebraicSpaces B S hS}
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (i : X ⟶ U) (hi : IsEtale B S hS i.hom) (hT : IsAffineSpace B S hS T.1) (h : X ⟶ T)
-    (M : Modules.{u, u} B S hS U.1 U.2) (hM : M.IsQuasicoherentOnSite)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (i : X ⟶ U) (hi : IsEtale B S hS i.hom) (hT : IsAffineSpace B S hS T.obj) (h : X ⟶ T)
+    (M : Modules.{u, u} B S hS U.obj U.property) (hM : M.IsQuasicoherentOnSite)
     (hE : RestrictionUnitPushforwardEpi B S hS M) :
     RestrictionHigherDirectImagesVanish B S hS i hi h M := by
   have key := qcqs_induction_on_self B S hS hZ X hXqc hXqs
@@ -242,11 +249,11 @@ theorem isZero_rightDerived_restriction_of_restrictionUnitPushforwardEpi
       restrictionHigherDirectImagesVanishOn_of_eds B S hS hZ i hi hT h M hE W V Uo f hcomp hsq
         hWqs hUqc hVaff hPU hPV hPpb)
   unfold RestrictionHigherDirectImagesVanishOn RestrictionHigherDirectImagesVanish at key
-  have hid : IsEtale B S hS (𝟙 X.1) := isEtale_of_isIso B S hS (𝟙 X.1)
-  have e1 : (ObjectProperty.homMk (𝟙 X.1) : X ⟶ X) ≫ i = i := by ext1; exact Category.id_comp _
-  have e2 : (ObjectProperty.homMk (𝟙 X.1) : X ⟶ X) ≫ h = h := by ext1; exact Category.id_comp _
+  have hid : IsEtale B S hS (𝟙 X.obj) := isEtale_of_isIso B S hS (𝟙 X.obj)
+  have e1 : (ObjectProperty.homMk (𝟙 X.obj) : X ⟶ X) ≫ i = i := by ext1; exact Category.id_comp _
+  have e2 : (ObjectProperty.homMk (𝟙 X.obj) : X ⟶ X) ≫ h = h := by ext1; exact Category.id_comp _
   intro p
-  have := key X.2 hid p
+  have := key X.property hid p
   rw [e2] at this
   exact isZero_rightDerived_succ_of_iso B S hS h (etaleModulePullbackIsoOfEq B S hS e1 _ _ M) p this
 

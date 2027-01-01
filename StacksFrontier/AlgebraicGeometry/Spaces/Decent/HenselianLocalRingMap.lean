@@ -121,107 +121,107 @@ theorem exists_henselianLocalRingHom_chartSquare
     (f : X ⟶ Y) (x : points B S hS X) :
     ∃ (V : ElementaryEtaleNeighborhood B S hS Y hY (pointsMap B S hS X f x))
       (U : ElementaryEtaleNeighborhood B S hS X hX x) (j : U.scheme ⟶ V.scheme)
-      (hj : j.left.1 U.point = V.point)
+      (hj : j.left.hom U.point = V.point)
       (φ : (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1)) →+*
         (henselianLocalRing B S hS X hX x hXd : Type (u + 1))),
       yoneda.map j ≫ V.toSpace = U.toSpace ≫ f ∧
         IsLocalHom φ ∧
         (∀ a, φ (stalkToHenselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd V a) =
           stalkToHenselianLocalRing B S hS X hX x hXd U
-            (((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-              j.left.1.stalkMap U.point).hom a)) ∧
+            (((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+              j.left.hom.stalkMap U.point).hom a)) ∧
         (IsFlat B S hS f → φ.Flat) := by
   classical
   obtain ⟨V, -⟩ := exists_affine_elementaryEtaleNeighborhood' B S hS hY hYd
     (pointsMap B S hS X f x)
   obtain ⟨U, j, hj, hsq, hloc⟩ :=
     exists_elementaryEtaleNeighborhood_pullback_isLocalHom B S hS hY hX hXd f x V
-  set α : V.scheme.left.1.presheaf.stalk V.point →+*
-      U.scheme.left.1.presheaf.stalk U.point :=
-    ((V.scheme.left.1.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
-      j.left.1.stalkMap U.point).hom with hαdef
+  set α : V.scheme.left.obj.presheaf.stalk V.point →+*
+      U.scheme.left.obj.presheaf.stalk U.point :=
+    ((V.scheme.left.obj.presheaf.stalkCongr (.of_eq hj.symm)).hom ≫
+      j.left.hom.stalkMap U.point).hom with hαdef
   let : IsLocalRing (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd :
       Type (u + 1)) :=
     henselianLocalRing_isLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd
   let : IsLocalRing (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     henselianLocalRing_isLocalRing B S hS X hX x hXd
-  let : Algebra (V.scheme.left.1.presheaf.stalk V.point)
+  let : Algebra (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1)) :=
     stalkAlgebra B S hS Y hY (pointsMap B S hS X f x) hYd V
-  let : Algebra (U.scheme.left.1.presheaf.stalk U.point)
+  let : Algebra (U.scheme.left.obj.presheaf.stalk U.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     stalkAlgebra B S hS X hX x hXd U
-  let : IsHenselization (V.scheme.left.1.presheaf.stalk V.point)
-      (ResidueField (V.scheme.left.1.presheaf.stalk V.point))
+  let : IsHenselization (V.scheme.left.obj.presheaf.stalk V.point)
+      (ResidueField (V.scheme.left.obj.presheaf.stalk V.point))
       (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1)) :=
     henselianLocalRing_isHenselization B S hS Y hY (pointsMap B S hS X f x) hYd V
-  let : IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-      (ResidueField (U.scheme.left.1.presheaf.stalk U.point))
+  let : IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+      (ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     henselianLocalRing_isHenselization B S hS X hX x hXd U
-  let : Algebra (V.scheme.left.1.presheaf.stalk V.point)
-      (U.scheme.left.1.presheaf.stalk U.point) := α.toAlgebra
-  let : Algebra (V.scheme.left.1.presheaf.stalk V.point)
+  let : Algebra (V.scheme.left.obj.presheaf.stalk V.point)
+      (U.scheme.left.obj.presheaf.stalk U.point) := α.toAlgebra
+  let : Algebra (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     ((stalkToHenselianLocalRing B S hS X hX x hXd U).comp α).toAlgebra
-  have : IsScalarTower (V.scheme.left.1.presheaf.stalk V.point)
-      (U.scheme.left.1.presheaf.stalk U.point)
+  have : IsScalarTower (V.scheme.left.obj.presheaf.stalk V.point)
+      (U.scheme.left.obj.presheaf.stalk U.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     IsScalarTower.of_algebraMap_eq' rfl
   have : IsLocalHom α := hloc
   have : IsLocalHom (stalkToHenselianLocalRing B S hS X hX x hXd U) :=
     isLocalHom_stalkToHenselianLocalRing B S hS X hX x hXd U
-  have : IsLocalHom (algebraMap (V.scheme.left.1.presheaf.stalk V.point)
+  have : IsLocalHom (algebraMap (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1))) :=
     isLocalHom_stalkToHenselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd V
-  have : IsLocalHom (algebraMap (V.scheme.left.1.presheaf.stalk V.point)
+  have : IsLocalHom (algebraMap (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1))) :=
     RingHom.isLocalHom_comp _ _
   have : HenselianLocalRing (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
-    IsHenselization.henselian (U.scheme.left.1.presheaf.stalk U.point)
-      (ResidueField (U.scheme.left.1.presheaf.stalk U.point))
+    IsHenselization.henselian (U.scheme.left.obj.presheaf.stalk U.point)
+      (ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
   obtain ⟨g, hg, -⟩ := HenselianLocalRing.existsUnique_isLocalHom_of_ind_etale
-    (R := V.scheme.left.1.presheaf.stalk V.point)
+    (R := V.scheme.left.obj.presheaf.stalk V.point)
     (Rh := (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1)))
     (Sh := (henselianLocalRing B S hS X hX x hXd : Type (u + 1)))
     (IsHenselization.ind_etale
-      (R := V.scheme.left.1.presheaf.stalk V.point)
-      (L := ResidueField (V.scheme.left.1.presheaf.stalk V.point)))
+      (R := V.scheme.left.obj.presheaf.stalk V.point)
+      (L := ResidueField (V.scheme.left.obj.presheaf.stalk V.point)))
     (IsHenselization.residueField_map_bijective
-      (R := V.scheme.left.1.presheaf.stalk V.point)).surjective
+      (R := V.scheme.left.obj.presheaf.stalk V.point)).surjective
   refine ⟨V, U, j, hj, (g : _ →+* _), hsq, ⟨fun a ha ↦ hg.map_nonunit a ha⟩,
     fun a ↦ g.commutes a, fun hf ↦ ?_⟩
-  have : AlgebraicGeometry.Flat j.left.1 :=
+  have : AlgebraicGeometry.Flat j.left.hom :=
     hf U.scheme V.scheme U.toSpace V.toSpace j
       (presheaf_etale_neighborhood_toSpace B S hS hX x U)
       (presheaf_etale_neighborhood_toSpace B S hS hY (pointsMap B S hS X f x) V) hsq
-  have : Module.Flat (V.scheme.left.1.presheaf.stalk V.point)
-      (U.scheme.left.1.presheaf.stalk U.point) := by
+  have : Module.Flat (V.scheme.left.obj.presheaf.stalk V.point)
+      (U.scheme.left.obj.presheaf.stalk U.point) := by
     have hαflat : α.Flat := by
       rw [hαdef, CommRingCat.hom_comp]
       exact RingHom.Flat.comp
         (RingHom.Flat.of_bijective (ConcreteCategory.bijective_of_isIso _))
-        (AlgebraicGeometry.Flat.stalkMap j.left.1 U.point)
+        (AlgebraicGeometry.Flat.stalkMap j.left.hom U.point)
     exact hαflat
-  have : Module.Flat (U.scheme.left.1.presheaf.stalk U.point)
+  have : Module.Flat (U.scheme.left.obj.presheaf.stalk U.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
-    IsHenselization.flat (L := ResidueField (U.scheme.left.1.presheaf.stalk U.point))
-  have : Module.Flat (V.scheme.left.1.presheaf.stalk V.point)
+    IsHenselization.flat (L := ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
+  have : Module.Flat (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
-    Module.Flat.trans (V.scheme.left.1.presheaf.stalk V.point)
-      (U.scheme.left.1.presheaf.stalk U.point)
+    Module.Flat.trans (V.scheme.left.obj.presheaf.stalk V.point)
+      (U.scheme.left.obj.presheaf.stalk U.point)
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1))
   let : Algebra (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1))
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     (g : _ →+* _).toAlgebra
-  have : IsScalarTower (V.scheme.left.1.presheaf.stalk V.point)
+  have : IsScalarTower (V.scheme.left.obj.presheaf.stalk V.point)
       (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1))
       (henselianLocalRing B S hS X hX x hXd : Type (u + 1)) :=
     IsScalarTower.of_algebraMap_eq fun a ↦ (g.commutes a).symm
   exact Module.Flat.of_isHenselization
-    (R := V.scheme.left.1.presheaf.stalk V.point)
+    (R := V.scheme.left.obj.presheaf.stalk V.point)
     (Rh := (henselianLocalRing B S hS Y hY (pointsMap B S hS X f x) hYd : Type (u + 1)))
-    (ResidueField (V.scheme.left.1.presheaf.stalk V.point))
+    (ResidueField (V.scheme.left.obj.presheaf.stalk V.point))
     (henselianLocalRing B S hS X hX x hXd : Type (u + 1))
 
 /-- **The map of henselian local rings induced by a morphism of decent algebraic spaces**, with

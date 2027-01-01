@@ -75,7 +75,7 @@ theorem exists_geometricFrobeniusFamily_determinantal_weight_of_isCurve (ι : K 
       W = ⊥ ∨ W = ⊤) :
     ∃ c : ℕ, 0 < c ∧ ∃ r : ℝ, ∀ y : closedPoints X,
       ‖ι (ρ (Stacks.EtaleCohomology.geometricFrobeniusFamily f x y) : Matrix m m K).det‖ ^ c =
-        r ^ (Stacks.EtaleCohomology.residueDegree f y.1 * Fintype.card m) :=
+        r ^ (Stacks.EtaleCohomology.residueDegree f y.val * Fintype.card m) :=
   exists_geometricFrobeniusFamily_determinantal_weight_of_irreducible p n hq f x ℓ ι φ hφ ρ hρ
     (forall_eq_zero_of_isCurve p n hq f x ℓ hℓp φ hφ) hirr
 
@@ -96,7 +96,7 @@ theorem exists_geometricFrobeniusFamily_determinantal_weights_of_isCurve (ι : K
           W' = W) →
         ∃ r : ℝ, ∀ y : closedPoints X,
           ‖ι (detCharacter ρ hW (Stacks.EtaleCohomology.geometricFrobeniusFamily f x y))‖ ^ c =
-            r ^ (Stacks.EtaleCohomology.residueDegree f y.1 * Module.finrank K W) :=
+            r ^ (Stacks.EtaleCohomology.residueDegree f y.val * Module.finrank K W) :=
   exists_geometricFrobeniusFamily_determinantal_weights p n hq f x ℓ ι φ hφ ρ hρ
     (forall_eq_zero_of_isCurve p n hq f x ℓ hℓp φ hφ) hss
 

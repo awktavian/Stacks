@@ -72,8 +72,8 @@ def overToElementsOp : Over X ⥤ ((yoneda.obj X).Elements)ᵒᵖ where
 /-- The inverse comparison functor `S_{h_X} ⥤ C/X`, sending an element `x ∈ h_X(U)`, i.e. a
 morphism `U ⟶ X`, to the corresponding object of the slice category. -/
 def elementsOpToOver : ((yoneda.obj X).Elements)ᵒᵖ ⥤ Over X where
-  obj p := Over.mk p.unop.2
-  map {p q} f := Over.homMk f.unop.1.unop f.unop.2
+  obj p := Over.mk p.unop.val
+  map {p q} f := Over.homMk f.unop.hom.unop f.unop.map_val
 
 /-- The two comparison functors are mutually inverse on the nose: an object of `C/X` *is* a
 pair `(Y, h : Y ⟶ X)`, and a morphism of `C/X` *is* a morphism of `C` over `X`. -/

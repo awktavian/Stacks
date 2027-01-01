@@ -64,6 +64,17 @@ namespace AlgebraicGeometry
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+private instance (priority := high) hasPullbacks_presheaf_CompletionDiagonalRigSurjective :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+private instance (priority := high) hasPullback_presheaf_CompletionDiagonalRigSurjective
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_CompletionDiagonalRigSurjective (B := B) (S := S) (hS := hS)).has_limit _
+
 namespace Space
 
 /-- If the restriction `U' ⟶ U` of `f : X' ⟶ X` to the open complements of `T` and `|f|⁻¹ T` is
@@ -134,7 +145,7 @@ theorem IsRigSurjective.comp_isIso {X Y Z : FppfSheaf B S hS} (g : X ⟶ Y) (e :
   have : IsIso e.hom := Functor.map_isIso (sheafToPresheaf _ _) e
   have hsq : IsPullback (𝟙 _) (p ≫ inv e).hom p.hom e.hom :=
     IsPullback.of_horiz_isIso ⟨by
-      show 𝟙 _ ≫ p.hom = ((p ≫ inv e) ≫ e).hom
+      change 𝟙 _ ≫ p.hom = ((p ≫ inv e) ≫ e).hom
       rw [Category.id_comp, Category.assoc, IsIso.inv_hom_id, Category.comp_id]⟩
   have hp' : Space.IsRepresentableByAlgebraicSpacesULift.{u + 1} B S hS (p ≫ inv e).hom :=
     Space.isRepresentableByAlgebraicSpacesULift_of_isPullback B S hS _ _ _ _ hsq hp

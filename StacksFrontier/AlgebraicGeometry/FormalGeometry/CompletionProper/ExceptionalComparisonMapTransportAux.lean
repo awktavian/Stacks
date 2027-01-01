@@ -97,8 +97,9 @@ isomorphism `β` of the source along the canonical square.
 whose factors are presented at the two spellings is accepted while no rewrite by
 `CategoryTheory.Category.assoc` applies to it; every reassociation below is therefore performed
 by the two private lemmas `comp_left` and `comp_right`, stated in an abstract category, as
-`Stacks.Coherent.map_comp_eqToHom_comparison` is in
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProper/ExceptionalComparisonMapPullbackAux.lean`.
+`Stacks.Coherent.map_comp_eqToHom_comparison` is in the sibling file
+`ExceptionalComparisonMapPullbackAux.lean` of
+`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProper/`.
 
 The identification of the two inverse-image ideal sheaves of the corner is a *parameter* `hJ` of
 the comparison and of the square, rather than `Stacks.Coherent.comap_comap_of_comm` applied
@@ -329,39 +330,39 @@ public lemma comap_adicCompletionChart {Y : Scheme.{u}} [IsLocallyNoetherian Y]
     (J : Y.IdealSheafData) (U : Y.affineOpens) :
     J.comap (adicCompletionChart J U) =
       baseIdealSheafOnSpec (adicCompletionSections J U)
-        ((J.ideal U).map (algebraMap Γ(Y, U.1) (adicCompletionSections J U))) := by
-  have hfrom : (J.comap U.2.fromSpec).ideal ⟨⊤, isAffineOpen_top _⟩ =
-      Ideal.map ((Scheme.ΓSpecIso Γ(Y, U.1)).inv).hom (J.ideal U) :=
+        ((J.ideal U).map (algebraMap Γ(Y, U.val) (adicCompletionSections J U))) := by
+  have hfrom : (J.comap U.property.fromSpec).ideal ⟨⊤, isAffineOpen_top _⟩ =
+      Ideal.map ((Scheme.ΓSpecIso Γ(Y, U.val)).inv).hom (J.ideal U) :=
     Stacks.Blowup.ideal_comap_fromSpec_top J U
   rw [adicCompletionChart, Scheme.IdealSheafData.comap_comp,
-    comap_eq_ofIdealTop _ (J.comap U.2.fromSpec), hfrom]
+    comap_eq_ofIdealTop _ (J.comap U.property.fromSpec), hfrom]
   exact congrArg Scheme.IdealSheafData.ofIdealTop
     (Stacks.Blowup.map_appTop_map_ΓSpecIso_inv _ (J.ideal U))
 
 /-- An affine chart `Spec A ⟶ U ⟶ Y` of an affine open lands in `U`. -/
 private lemma top_le_preimage_spec_map_comp_fromSpec {Y : Scheme.{u}} (U : Y.affineOpens)
-    {A : CommRingCat.{u}} (φ : Γ(Y, U.1) ⟶ A) :
-    (⊤ : (Spec A).Opens) ≤ (Spec.map φ ≫ U.2.fromSpec) ⁻¹ᵁ U.1 := by
-  rw [Scheme.Hom.comp_preimage, U.2.fromSpec_preimage_self]
+    {A : CommRingCat.{u}} (φ : Γ(Y, U.val) ⟶ A) :
+    (⊤ : (Spec A).Opens) ≤ (Spec.map φ ≫ U.property.fromSpec) ⁻¹ᵁ U.val := by
+  rw [Scheme.Hom.comp_preimage, U.property.fromSpec_preimage_self]
   exact le_top
 
 /-- The map on sections of an affine chart `Spec A ⟶ U ⟶ Y` built from `φ : Γ(Y, U) ⟶ A`, read
 through `Scheme.ΓSpecIso`, is `φ` itself. -/
 private lemma appLE_spec_map_comp_fromSpec {Y : Scheme.{u}} (U : Y.affineOpens)
-    {A : CommRingCat.{u}} (φ : Γ(Y, U.1) ⟶ A)
-    (h : (⊤ : (Spec A).Opens) ≤ (Spec.map φ ≫ U.2.fromSpec) ⁻¹ᵁ U.1) :
-    (Spec.map φ ≫ U.2.fromSpec).appLE U.1 ⊤ h ≫ (Scheme.ΓSpecIso A).hom = φ := by
-  have e1 : (⊤ : (Spec Γ(Y, U.1)).Opens) ≤ U.2.fromSpec ⁻¹ᵁ U.1 :=
-    U.2.fromSpec_preimage_self.ge
-  have e2 : (⊤ : (Spec A).Opens) ≤ Spec.map φ ⁻¹ᵁ (⊤ : (Spec Γ(Y, U.1)).Opens) := le_top
-  have h1 : U.2.fromSpec.appLE U.1 (⊤ : (Spec Γ(Y, U.1)).Opens) e1 =
-      (Scheme.ΓSpecIso Γ(Y, U.1)).inv := by
-    simp only [Scheme.Hom.appLE, U.2.fromSpec_app_self, Category.assoc, ← Functor.map_comp]
+    {A : CommRingCat.{u}} (φ : Γ(Y, U.val) ⟶ A)
+    (h : (⊤ : (Spec A).Opens) ≤ (Spec.map φ ≫ U.property.fromSpec) ⁻¹ᵁ U.val) :
+    (Spec.map φ ≫ U.property.fromSpec).appLE U.val ⊤ h ≫ (Scheme.ΓSpecIso A).hom = φ := by
+  have e1 : (⊤ : (Spec Γ(Y, U.val)).Opens) ≤ U.property.fromSpec ⁻¹ᵁ U.val :=
+    U.property.fromSpec_preimage_self.ge
+  have e2 : (⊤ : (Spec A).Opens) ≤ Spec.map φ ⁻¹ᵁ (⊤ : (Spec Γ(Y, U.val)).Opens) := le_top
+  have h1 : U.property.fromSpec.appLE U.val (⊤ : (Spec Γ(Y, U.val)).Opens) e1 =
+      (Scheme.ΓSpecIso Γ(Y, U.val)).inv := by
+    simp only [Scheme.Hom.appLE, U.property.fromSpec_app_self, Category.assoc, ← Functor.map_comp]
     simp
-  have h2 : (Spec.map φ).appLE (⊤ : (Spec Γ(Y, U.1)).Opens) (⊤ : (Spec A).Opens) e2 =
+  have h2 : (Spec.map φ).appLE (⊤ : (Spec Γ(Y, U.val)).Opens) (⊤ : (Spec A).Opens) e2 =
       (Spec.map φ).appTop := Scheme.Hom.appLE_eq_app _
-  have hsplit := Scheme.Hom.appLE_comp_appLE (Spec.map φ) U.2.fromSpec U.1
-    (⊤ : (Spec Γ(Y, U.1)).Opens) (⊤ : (Spec A).Opens) e1 e2
+  have hsplit := Scheme.Hom.appLE_comp_appLE (Spec.map φ) U.property.fromSpec U.val
+    (⊤ : (Spec Γ(Y, U.val)).Opens) (⊤ : (Spec A).Opens) e1 e2
   refine Eq.trans (congrArg (fun z => z ≫ (Scheme.ΓSpecIso A).hom) hsplit.symm) ?_
   rw [h1, h2, ← Scheme.ΓSpecIso_inv_naturality, Category.assoc, Iso.inv_hom_id,
     Category.comp_id]
@@ -370,7 +371,7 @@ private lemma appLE_spec_map_comp_fromSpec {Y : Scheme.{u}} (U : Y.affineOpens)
 public lemma top_le_preimage_adicCompletionChart {Y : Scheme.{u}} [IsLocallyNoetherian Y]
     (J : Y.IdealSheafData) (U : Y.affineOpens) :
     (⊤ : (Spec (CommRingCat.of (adicCompletionSections J U))).Opens) ≤
-      adicCompletionChart J U ⁻¹ᵁ U.1 :=
+      adicCompletionChart J U ⁻¹ᵁ U.val :=
   top_le_preimage_spec_map_comp_fromSpec U _
 
 /-- **The completion chart induces the completion map on sections.** Read through
@@ -380,10 +381,10 @@ the equivalence on `𝒥(U)`-power torsion modules be read on the chart. -/
 public lemma appLE_adicCompletionChart {Y : Scheme.{u}} [IsLocallyNoetherian Y]
     (J : Y.IdealSheafData) (U : Y.affineOpens)
     (h : (⊤ : (Spec (CommRingCat.of (adicCompletionSections J U))).Opens) ≤
-      adicCompletionChart J U ⁻¹ᵁ U.1) :
-    (adicCompletionChart J U).appLE U.1 ⊤ h ≫
+      adicCompletionChart J U ⁻¹ᵁ U.val) :
+    (adicCompletionChart J U).appLE U.val ⊤ h ≫
         (Scheme.ΓSpecIso (CommRingCat.of (adicCompletionSections J U))).hom =
-      CommRingCat.ofHom (algebraMap Γ(Y, U.1) (adicCompletionSections J U)) :=
+      CommRingCat.ofHom (algebraMap Γ(Y, U.val) (adicCompletionSections J U)) :=
   appLE_spec_map_comp_fromSpec U _ h
 
 end Chart
@@ -836,7 +837,7 @@ public lemma idealPowerMultiple_pullback_eq_bot_of_comp_iso {Y Y' : Scheme.{u}} 
         (kernelCompMono ((Scheme.Modules.pullback g).map a) e).symm) t hker,
     Stacks.Algebraization.idealPowerMultiple_eq_bot_of_iso K'
       (PreservesCokernel.iso (Scheme.Modules.pullback g) a ≪≫
-        (cokernelCompIsIso ((Scheme.Modules.pullback g).map a) e).symm) t hcok⟩
+        (cokernelCompIsIso e ((Scheme.Modules.pullback g).map a)).symm) t hcok⟩
 
 /-! ### Annihilation over an affine open, and over a kernel or a cokernel -/
 
@@ -859,35 +860,35 @@ rewrite inside the types can use; the hypothesis is therefore first generalised 
 opens *equal* to `U`, and that equality substituted away. -/
 private lemma idealPowerMultiple_comap_ι_eq_bot_of_affine {Y : Scheme.{u}}
     (K : Y.IdealSheafData) (t : ℕ) (U : Y.affineOpens) (M : Y.Modules) [M.IsQuasicoherent]
-    (h : ∀ r ∈ K.ideal U ^ t, ∀ x : Γ(M, U.1), r • x = 0) :
-    Stacks.Algebraization.idealPowerMultiple (K.comap U.1.ι) t
-      ((Scheme.Modules.restrictFunctor U.1.ι).obj M) = ⊥ := by
-  have := U.2
-  have := Scheme.Modules.isQuasicoherent_restrictFunctor U.1.ι M
+    (h : ∀ r ∈ K.ideal U ^ t, ∀ x : Γ(M, U.val), r • x = 0) :
+    Stacks.Algebraization.idealPowerMultiple (K.comap U.val.ι) t
+      ((Scheme.Modules.restrictFunctor U.val.ι).obj M) = ⊥ := by
+  have := U.property
+  have := Scheme.Modules.isQuasicoherent_restrictFunctor U.val.ι M
   have hgen : ∀ V : Y.affineOpens, V = U →
-      ∀ r ∈ K.ideal V ^ t, ∀ x : Γ(M, V.1), r • x = 0 := by
+      ∀ r ∈ K.ideal V ^ t, ∀ x : Γ(M, V.val), r • x = 0 := by
     rintro V rfl
     exact h
-  rw [eq_ofIdealTop_ideal_top (K.comap U.1.ι)]
+  rw [eq_ofIdealTop_ideal_top (K.comap U.val.ι)]
   refine affine_idealPowerMultiple_eq_bot _ t _ ?_
   rw [Stacks.Algebraization.ideal_smul_top_eq_bot_iff]
   intro r hr x
-  have hVa : IsAffineOpen (U.1.ι ''ᵁ (⊤ : U.1.toScheme.Opens)) :=
-    (isAffineOpen_top U.1.toScheme).image_of_isOpenImmersion U.1.ι
-  have hVU : (⟨U.1.ι ''ᵁ (⊤ : U.1.toScheme.Opens), hVa⟩ : Y.affineOpens) = U :=
-    Subtype.ext U.1.ι_image_top
-  have hp : Ideal.comap (U.1.ι.appIso (⊤ : U.1.toScheme.Opens)).inv.hom
-        (K.ideal ⟨U.1.ι ''ᵁ (⊤ : U.1.toScheme.Opens), hVa⟩) ^ t =
-      Ideal.comap (U.1.ι.appIso (⊤ : U.1.toScheme.Opens)).inv.hom
-        (K.ideal ⟨U.1.ι ''ᵁ (⊤ : U.1.toScheme.Opens), hVa⟩ ^ t) := by
-    show Ideal.comap
-      (U.1.ι.appIso (⊤ : U.1.toScheme.Opens)).commRingCatIsoToRingEquiv.symm _ ^ t =
+  have hVa : IsAffineOpen (U.val.ι ''ᵁ (⊤ : U.val.toScheme.Opens)) :=
+    (isAffineOpen_top U.val.toScheme).image_of_isOpenImmersion U.val.ι
+  have hVU : (⟨U.val.ι ''ᵁ (⊤ : U.val.toScheme.Opens), hVa⟩ : Y.affineOpens) = U :=
+    Subtype.ext U.val.ι_image_top
+  have hp : Ideal.comap (U.val.ι.appIso (⊤ : U.val.toScheme.Opens)).inv.hom
+        (K.ideal ⟨U.val.ι ''ᵁ (⊤ : U.val.toScheme.Opens), hVa⟩) ^ t =
+      Ideal.comap (U.val.ι.appIso (⊤ : U.val.toScheme.Opens)).inv.hom
+        (K.ideal ⟨U.val.ι ''ᵁ (⊤ : U.val.toScheme.Opens), hVa⟩ ^ t) := by
+    change Ideal.comap
+      (U.val.ι.appIso (⊤ : U.val.toScheme.Opens)).commRingCatIsoToRingEquiv.symm _ ^ t =
         Ideal.comap
-          (U.1.ι.appIso (⊤ : U.1.toScheme.Opens)).commRingCatIsoToRingEquiv.symm _
+          (U.val.ι.appIso (⊤ : U.val.toScheme.Opens)).commRingCatIsoToRingEquiv.symm _
     rw [← Ideal.map_comap_of_equiv
-        (U.1.ι.appIso (⊤ : U.1.toScheme.Opens)).commRingCatIsoToRingEquiv,
+        (U.val.ι.appIso (⊤ : U.val.toScheme.Opens)).commRingCatIsoToRingEquiv,
       ← Ideal.map_comap_of_equiv
-        (U.1.ι.appIso (⊤ : U.1.toScheme.Opens)).commRingCatIsoToRingEquiv, Ideal.map_pow]
+        (U.val.ι.appIso (⊤ : U.val.toScheme.Opens)).commRingCatIsoToRingEquiv, Ideal.map_pow]
   rw [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion, hp] at hr
   exact hgen _ hVU _ hr x
 
@@ -900,7 +901,7 @@ private lemma idealPowerMultiple_kernel_eq_bot {Z : Scheme.{u}} (L : Z.IdealShea
   refine Stacks.Algebraization.idealPowerMultiple_eq_bot_of_affine_sections_annihilated
     fun V r hr x => ?_
   refine Stacks.Algebraization.app_injective_of_mono (kernel.ι (C := Z.Modules) a)
-    inferInstance V.1 ?_
+    inferInstance V.val ?_
   rw [Scheme.Modules.Hom.app_smul, map_zero]
   exact Stacks.Algebraization.affine_sections_annihilated_of_idealPowerMultiple_eq_bot hM V hr _
 
@@ -922,23 +923,23 @@ private lemma smul_eq_zero_of_chart {Y : Scheme.{u}} [IsLocallyNoetherian Y]
     (hM : Stacks.Algebraization.IsPowerAnnihilated J M)
     (hpull : Stacks.Algebraization.idealPowerMultiple (K.comap (adicCompletionChart J U)) t
       ((Scheme.Modules.pullback (adicCompletionChart J U)).obj M) = ⊥)
-    {r : Γ(Y, U.1)} (hr : r ∈ K.ideal U ^ t) (a : Γ(M, U.1)) : r • a = 0 := by
-  have hnr : IsNoetherianRing Γ(Y, U.1) := isNoetherianRing_sections U
+    {r : Γ(Y, U.val)} (hr : r ∈ K.ideal U ^ t) (a : Γ(M, U.val)) : r • a = 0 := by
+  have hnr : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
   have hVU := top_le_preimage_adicCompletionChart J U
-  let : Algebra Γ(Y, U.1)
+  let : Algebra Γ(Y, U.val)
       Γ(Spec (CommRingCat.of (adicCompletionSections J U)), (⊤ : _)) :=
-    ((adicCompletionChart J U).appLE U.1 ⊤ hVU).hom.toAlgebra
+    ((adicCompletionChart J U).appLE U.val ⊤ hVU).hom.toAlgebra
   have halg : (Scheme.ΓSpecIso
           (CommRingCat.of (adicCompletionSections J U))).commRingCatIsoToRingEquiv.toRingHom.comp
-        (algebraMap Γ(Y, U.1)
+        (algebraMap Γ(Y, U.val)
           Γ(Spec (CommRingCat.of (adicCompletionSections J U)), (⊤ : _))) =
-      algebraMap Γ(Y, U.1) (adicCompletionSections J U) :=
+      algebraMap Γ(Y, U.val) (adicCompletionSections J U) :=
     (CommRingCat.hom_comp _ _).symm.trans
       (congrArg CommRingCat.Hom.hom (appLE_adicCompletionChart J U hVU))
   have hQ : ∀ n : ℕ, 0 < n → Function.Bijective (Ideal.quotientMap
-      (Ideal.map (algebraMap Γ(Y, U.1)
+      (Ideal.map (algebraMap Γ(Y, U.val)
         Γ(Spec (CommRingCat.of (adicCompletionSections J U)), (⊤ : _))) (J.ideal U ^ n))
-      (algebraMap Γ(Y, U.1)
+      (algebraMap Γ(Y, U.val)
         Γ(Spec (CommRingCat.of (adicCompletionSections J U)), (⊤ : _)))
       Ideal.le_comap_map) := by
     intro n _
@@ -949,31 +950,31 @@ private lemma smul_eq_zero_of_chart {Y : Scheme.{u}} [IsLocallyNoetherian Y]
     rw [halg]
     exact Rig.bijective_quotientMap_pow_algebraMap_adicCompletion (J.ideal U)
       (Ideal.fg_of_isNoetherianRing _) n
-  have htors : ∀ x : Γ(M, U.1), ∃ n : ℕ, ∀ s ∈ J.ideal U ^ n, s • x = 0 := fun x => by
+  have htors : ∀ x : Γ(M, U.val), ∃ n : ℕ, ∀ s ∈ J.ideal U ^ n, s • x = 0 := fun x => by
     obtain ⟨n, _, hn⟩ :=
       Stacks.Algebraization.isIPowerTorsion_sections_of_isPowerAnnihilated hM U x
     exact ⟨n, hn⟩
   have hone := IPowerTorsion.one_tmul_bijective
-    ((_root_.tensorProduct_mk_bijective_of_ideal_power_torsion.{u, u, u} Γ(Y, U.1)
-      (J.ideal U) Γ(M, U.1) htors).1
+    ((_root_.tensorProduct_mk_bijective_of_ideal_power_torsion.{u, u, u} Γ(Y, U.val)
+      (J.ideal U) Γ(M, U.val) htors).1
       Γ(Spec (CommRingCat.of (adicCompletionSections J U)), (⊤ : _)) hQ)
   refine smul_eq_zero_of_injective_sectionsComparison (adicCompletionChart J U) M K t U
     ⟨⊤, isAffineOpen_top _⟩ hVU
-    (Scheme.Modules.pullbackSection (adicCompletionChart J U) M U.1 ⊤ hVU)
-    (fun s x => AlgebraicGeometry.pullbackSectionHom_smul (adicCompletionChart J U) M U.1 ⊤
+    (Scheme.Modules.pullbackSection (adicCompletionChart J U) M U.val ⊤ hVU)
+    (fun s x => AlgebraicGeometry.pullbackSectionHom_smul (adicCompletionChart J U) M U.val ⊤
       hVU s x)
     (fun x hx => ?_) hpull hr a
   have he := AlgebraicGeometry.affinePullbackSectionsBaseChangeIso_one_tmul
-    (adicCompletionChart J U) M U.2 (isAffineOpen_top _) hVU x
+    (adicCompletionChart J U) M U.property (isAffineOpen_top _) hVU x
   have hinj : Function.Injective (ModuleCat.Hom.hom
-      (AlgebraicGeometry.affinePullbackSectionsBaseChangeIso (adicCompletionChart J U) M U.2
+      (AlgebraicGeometry.affinePullbackSectionsBaseChangeIso (adicCompletionChart J U) M U.property
         (isAffineOpen_top _) hVU).hom) :=
     (ModuleCat.mono_iff_injective _).mp inferInstance
   have h0 := hinj ((he.trans hx).trans (map_zero _).symm)
   refine hone.1 (Eq.trans ?_ (map_zero _).symm)
   refine (IPowerTorsion.tensorModuleCatEquiv.{u, u, u}
     (S := Γ(Spec (CommRingCat.of (adicCompletionSections J U)), (⊤ : _)))
-    (ModuleCat.of Γ(Y, U.1) Γ(M, U.1))).injective ?_
+    (ModuleCat.of Γ(Y, U.val) Γ(M, U.val))).injective ?_
   exact (IPowerTorsion.tensorModuleCatEquiv_tmul _ _ _).trans
     (h0.trans (map_zero _).symm)
 
@@ -1008,7 +1009,7 @@ private lemma exists_idealPowerMultiple_pullback_chart_eq_bot
   have : IsNoetherianRing (adicCompletionSections J U) :=
     isNoetherianRing_adicCompletionSections J U
   have : IsAdicComplete
-      ((J.ideal U).map (algebraMap Γ(Y, U.1) (adicCompletionSections J U)))
+      ((J.ideal U).map (algebraMap Γ(Y, U.val) (adicCompletionSections J U)))
       (adicCompletionSections J U) :=
     isAdicComplete_adicCompletionSections J U
   have : IsNoetherian (Spec (CommRingCat.of (adicCompletionSections J U))) :=
@@ -1030,7 +1031,7 @@ private lemma exists_idealPowerMultiple_pullback_chart_eq_bot
   have hJ := comap_comap_of_comm w J
   obtain ⟨t, _, hkc⟩ := isKernelCokernelAnnihilatedByPower_of_eq_baseIdealSheafOnSpec
     (adicCompletionSections J U)
-    ((J.ideal U).map (algebraMap Γ(Y, U.1) (adicCompletionSections J U)))
+    ((J.ideal U).map (algebraMap Γ(Y, U.val) (adicCompletionSections J U)))
     (Limits.pullback.snd f (adicCompletionChart J U))
     (J.comap (adicCompletionChart J U)) (comap_adicCompletionChart J U)
     (K.comap (adicCompletionChart J U))

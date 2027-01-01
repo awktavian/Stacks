@@ -159,15 +159,15 @@ theorem pullTw_pushforward_divisor {Y X : (SmoothProjectiveScheme k).FullSubcate
   obtain ⟨lX, hDX⟩ := hD X (d + 1) hX
   obtain ⟨lY, hDY⟩ := hD Y d hY
   -- in coordinates
-  set xu : 𝔚.H Y := (𝔚.toWeilData.twCoord Y p q x).1 with hxu
+  set xu : 𝔚.H Y := (𝔚.toWeilData.twCoord Y p q x).val with hxu
   set zu : 𝔚.H X := (𝔚.toWeilData.twCoord X (p + 2 * 1) (q + 1)
     (𝔚.toWeilData.pushforward 𝔚.perfectPairing i hY hX p q (p + 2 * 1) (q + 1)
-      (by push_cast; ring) (by push_cast; ring) x)).1 with hzu
+      (by push_cast; ring) (by push_cast; ring) x)).val with hzu
   set c : 𝔚.H Y :=
     𝔚.pull i (𝔚.κ X 1 (𝔚.γ X 1 (closedSubschemeClass X.obj.hom i.hom.left 1))) with hc
   set lamY := 𝔚.untwistTrace Y d (𝔚.toWeilData.trace Y d hY) with hlamY
   have hcY : (𝔚.toWeilData.twCoord X (2 * 1) 1
-      (𝔚.toWeilData.cycleClass X 1 (closedSubschemeClass X.obj.hom i.hom.left 1))).1 =
+      (𝔚.toWeilData.cycleClass X 1 (closedSubschemeClass X.obj.hom i.hom.left 1))).val =
       𝔚.κ X 1 (𝔚.γ X 1 (closedSubschemeClass X.obj.hom i.hom.left 1)) :=
     𝔚.isCohomologicalChernCharacter.coe_twCoord_toWeilData_cycleClass 𝔚.coproduct
       𝔚.projectiveBundle 𝔚.kunneth 𝔚.trace X 1 _
@@ -187,18 +187,18 @@ theorem pullTw_pushforward_divisor {Y X : (SmoothProjectiveScheme k).FullSubcate
           (by push_cast; ring) (by push_cast; ring) (2 * d - p) (d - q) (by ring) (by ring)
           (by push_cast; ring) (by push_cast; ring) b' x
         rw [WeilData.pairingTw_apply, WeilData.pairingTw_apply] at key
-        have hcb : (𝔚.toWeilData.twCoord X (2 * d - p) (d - q) b').1 = b := by
+        have hcb : (𝔚.toWeilData.twCoord X (2 * d - p) (d - q) b').val = b := by
           rw [hb', LinearEquiv.apply_symm_apply]
         have hX' : (𝔚.toWeilData.twCoord X (2 * ((d + 1 : ℕ) : ℤ)) (d + 1 : ℕ)
             (𝔚.toWeilData.cupTw X (2 * d - p) (p + 2 * 1) (2 * ((d + 1 : ℕ) : ℤ))
               (by push_cast; ring) (d - q) (q + 1) (d + 1 : ℕ) (by push_cast; ring) b'
               (𝔚.toWeilData.pushforward 𝔚.perfectPairing i hY hX p q (p + 2 * 1) (q + 1)
-                (by push_cast; ring) (by push_cast; ring) x))).1 = b * zu := by
+                (by push_cast; ring) (by push_cast; ring) x))).val = b * zu := by
           rw [WeilData.twCoord_cupTw, WeilData.coe_cup, hcb]
           rfl
         have hY' : (𝔚.toWeilData.twCoord Y (2 * (d : ℤ)) d
             (𝔚.toWeilData.cupTw Y (2 * d - p) p (2 * d) (by ring) (d - q) q d (by ring)
-              (𝔚.toWeilData.pullTw i (2 * d - p) (d - q) b') x)).1 = 𝔚.pull i b * xu := by
+              (𝔚.toWeilData.pullTw i (2 * d - p) (d - q) b') x)).val = 𝔚.pull i b * xu := by
           rw [WeilData.twCoord_cupTw, WeilData.coe_cup, WeilData.twCoord_pullTw,
             WeilData.coe_pullDeg, hcb]
           rfl
@@ -207,16 +207,16 @@ theorem pullTw_pushforward_divisor {Y X : (SmoothProjectiveScheme k).FullSubcate
           (key.symm.trans (𝔚.untwistTrace_twCoord Y d _ _).symm)
       · have hbz := SetLike.GradedMul.mul_mem hb (𝔚.toWeilData.twCoord X (p + 2 * 1) (q + 1)
           (𝔚.toWeilData.pushforward 𝔚.perfectPairing i hY hX p q (p + 2 * 1) (q + 1)
-            (by push_cast; ring) (by push_cast; ring) x)).2
+            (by push_cast; ring) (by push_cast; ring) x)).property
         have hbx := SetLike.GradedMul.mul_mem (𝔚.pull_grade i j b hb)
-          (𝔚.toWeilData.twCoord Y p q x).2
+          (𝔚.toWeilData.twCoord Y p q x).property
         exact (𝔚.untwistTrace_eq_zero X (d + 1) _ _ (by push_cast; omega) _ hbz).trans
           (𝔚.untwistTrace_eq_zero Y d _ _ (by omega) _ hbx).symm
   apply (𝔚.toWeilData.twCoord Y (p + 2 * 1) (q + 1)).injective
   apply Subtype.ext
   rw [WeilData.twCoord_pullTw, WeilData.twCoord_cupTw, WeilData.twCoord_pullTw,
     WeilData.coe_pullDeg, WeilData.coe_cup, WeilData.coe_pullDeg, hcY]
-  show 𝔚.pull i zu = c * xu
+  change 𝔚.pull i zu = c * xu
   -- `i_*x = ∑ λ_Y(i^*f_t ∪ x) e_t`, so `i^*i_*x = ∑ λ_Y(i^*f_t ∪ x) i^*e_t`
   have hpz : 𝔚.pull i zu =
       (lX.map fun t => lamY (𝔚.pull i t.2.2 * xu) • 𝔚.pull i t.2.1).sum := by

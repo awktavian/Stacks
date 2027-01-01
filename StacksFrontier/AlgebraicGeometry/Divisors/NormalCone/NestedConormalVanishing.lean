@@ -76,7 +76,7 @@ private theorem coborderRange_eq_top_of_isClosedImmersion {A B : Scheme.{u}} (i 
     [IsClosedImmersion i] : i.coborderRange = ⊤ := by
   ext x
   refine ⟨fun _ => trivial, fun _ => ?_⟩
-  show x ∈ coborder (Set.range i.base)
+  change x ∈ coborder (Set.range i.base)
   rw [IsClosed.coborder_eq i.isClosedEmbedding.isClosed_range]
   trivial
 
@@ -99,10 +99,10 @@ affine open `U ⊆ X` the ideal of `Y` is the kernel of `iY^♯` and the ideal o
 private theorem chartIdeal_le_chartIdeal_comp (U : X.affineOpens) :
     Stacks.Conormal.chartIdeal iY U ≤ Stacks.Conormal.chartIdeal (p ≫ iY) U := by
   intro a ha
-  have h : (iY.app U.1).hom a = 0 := RingHom.mem_ker.mp ha
-  show ((p ≫ iY).app U.1).hom a = 0
-  have h2 : ((p ≫ iY).app U.1).hom a =
-      (p.app (iY ⁻¹ᵁ U.1)).hom ((iY.app U.1).hom a) := rfl
+  have h : (iY.app U.val).hom a = 0 := RingHom.mem_ker.mp ha
+  change ((p ≫ iY).app U.val).hom a = 0
+  have h2 : ((p ≫ iY).app U.val).hom a =
+      (p.app (iY ⁻¹ᵁ U.val)).hom ((iY.app U.val).hom a) := rfl
   rw [h2, h, map_zero]
   rfl
 
@@ -141,59 +141,59 @@ theorem conormalAlgebraHom_comp_map_eq_zero {iZ : Z ⟶ X} [IsClosedImmersion iZ
   refine conormal_sections_ext_of_affineCharts p iY p iY rfl (n : ℤ) (p ⁻¹ᵁ W) W le_rfl _ 0
     fun U U' hU hU' hcob hcob' hg => ?_
   -- The closed-immersion charts.
-  have hpU : IsClosedImmersion (p.resLE U.1 (p ⁻¹ᵁ U.1) le_rfl) :=
-    isClosedImmersion_resLE_of_le_coborderRange p U.1 hcob
-  have hiYU : IsClosedImmersion (iY.resLE U'.1 (iY ⁻¹ᵁ U'.1) le_rfl) :=
-    isClosedImmersion_resLE_of_le_coborderRange iY U'.1 hcob'
+  have hpU : IsClosedImmersion (p.resLE U.val (p ⁻¹ᵁ U.val) le_rfl) :=
+    isClosedImmersion_resLE_of_le_coborderRange p U.val hcob
+  have hiYU : IsClosedImmersion (iY.resLE U'.val (iY ⁻¹ᵁ U'.val) le_rfl) :=
+    isClosedImmersion_resLE_of_le_coborderRange iY U'.val hcob'
   have hiZU : IsClosedImmersion
-      ((p ≫ iY).resLE U'.1 ((p ≫ iY) ⁻¹ᵁ U'.1) le_rfl) :=
-    isClosedImmersion_resLE_of_isClosedImmersion (p ≫ iY) U'.1
+      ((p ≫ iY).resLE U'.val ((p ≫ iY) ⁻¹ᵁ U'.val) le_rfl) :=
+    isClosedImmersion_resLE_of_isClosedImmersion (p ≫ iY) U'.val
   -- The inclusions of opens.
-  have hFU₂ : (p ≫ iY) ⁻¹ᵁ U'.1 ≤ p ⁻¹ᵁ (iY ⁻¹ᵁ U'.1) := le_of_eq (p.comp_preimage iY U'.1)
-  have hVZ : (p ≫ iY) ⁻¹ᵁ U'.1 ≤ p ⁻¹ᵁ W :=
+  have hFU₂ : (p ≫ iY) ⁻¹ᵁ U'.val ≤ p ⁻¹ᵁ (iY ⁻¹ᵁ U'.val) := le_of_eq (p.comp_preimage iY U'.val)
+  have hVZ : (p ≫ iY) ⁻¹ᵁ U'.val ≤ p ⁻¹ᵁ W :=
     le_trans hFU₂ (p.preimage_mono hU')
-  have hFU₁ : p ⁻¹ᵁ U.1 ≤ (𝟙 Z) ⁻¹ᵁ ((p ≫ iY) ⁻¹ᵁ U'.1) := by
+  have hFU₁ : p ⁻¹ᵁ U.val ≤ (𝟙 Z) ⁻¹ᵁ ((p ≫ iY) ⁻¹ᵁ U'.val) := by
     refine le_trans (p.preimage_mono hg) ?_
-    exact le_of_eq (p.comp_preimage iY U'.1).symm
+    exact le_of_eq (p.comp_preimage iY U'.val).symm
   -- A representative of the restricted section.
   obtain ⟨a, ha⟩ := (Stacks.Conormal.conormalAlgebra iY).localMap_surjective U' hiYU n
     (((Stacks.Conormal.conormalAlgebra iY).algebra.piece (n : ℤ)).val.map
       (homOfLE hU').op x)
-  have hGU : U'.1 ≤ (𝟙 X) ⁻¹ᵁ U'.1 := le_rfl
+  have hGU : U'.val ≤ (𝟙 X) ⁻¹ᵁ U'.val := le_rfl
   -- Its image under the ambient identity is itself.
-  have hid : ((𝟙 X : X ⟶ X).app U'.1 ≫ X.presheaf.map (homOfLE hGU).op) =
-      X.presheaf.map (homOfLE (le_refl U'.1)).op := rfl
-  have hid' : X.presheaf.map (homOfLE (le_refl U'.1)).op = 𝟙 _ := by
-    have hone : (homOfLE (le_refl U'.1) : U'.1 ⟶ U'.1) = 𝟙 _ := Subsingleton.elim _ _
+  have hid : ((𝟙 X : X ⟶ X).app U'.val ≫ X.presheaf.map (homOfLE hGU).op) =
+      X.presheaf.map (homOfLE (le_refl U'.val)).op := rfl
+  have hid' : X.presheaf.map (homOfLE (le_refl U'.val)).op = 𝟙 _ := by
+    have hone : (homOfLE (le_refl U'.val) : U'.val ⟶ U'.val) = 𝟙 _ := Subsingleton.elim _ _
     rw [hone, op_id, X.presheaf.map_id]
   have hba : (X.presheaf.map (homOfLE hGU).op).hom
-      (((𝟙 X : X ⟶ X).app U'.1).hom (a : Γ(X, U'.1))) = (a : Γ(X, U'.1)) := by
+      (((𝟙 X : X ⟶ X).app U'.val).hom (a : Γ(X, U'.val))) = (a : Γ(X, U'.val)) := by
     rw [← ConcreteCategory.comp_apply, hid, hid']
     rfl
   -- The representative lies in the ideal of `Y`, hence dies under `iY`.
-  have haY : (a : Γ(X, U'.1)) ∈ Stacks.Conormal.chartIdeal iY U' :=
-    Ideal.pow_le_self hn a.2
+  have haY : (a : Γ(X, U'.val)) ∈ Stacks.Conormal.chartIdeal iY U' :=
+    Ideal.pow_le_self hn a.property
   have hmem : (X.presheaf.map (homOfLE hGU).op).hom
-      (((𝟙 X : X ⟶ X).app U'.1).hom (a : Γ(X, U'.1))) ∈
+      (((𝟙 X : X ⟶ X).app U'.val).hom (a : Γ(X, U'.val))) ∈
       Stacks.Conormal.chartIdeal (p ≫ iY) U' ^ n := by
     rw [hba]
-    exact pow_le_pow_left' (chartIdeal_le_chartIdeal_comp iY p U') n a.2
+    exact pow_le_pow_left' (chartIdeal_le_chartIdeal_comp iY p U') n a.property
   -- The two chart descriptions.
   have hcan₂ := (conormalAlgebraHom (p ≫ iY) iY p (𝟙 X)
       (Category.comp_id (p ≫ iY)).symm).chart U' U' hGU hiZU hiYU hFU₂ n a
     ⟨_, hmem⟩ rfl
-  have hker : (iY.app U'.1).hom
+  have hker : (iY.app U'.val).hom
       ((show ↥(Stacks.Conormal.chartIdeal (p ≫ iY) U' ^ n) from ⟨_, hmem⟩ :
-        Γ(X, U'.1))) = 0 := by
-    show (iY.app U'.1).hom ((X.presheaf.map (homOfLE hGU).op).hom
-      (((𝟙 X : X ⟶ X).app U'.1).hom (a : Γ(X, U'.1)))) = 0
+        Γ(X, U'.val))) = 0 := by
+    change (iY.app U'.val).hom ((X.presheaf.map (homOfLE hGU).op).hom
+      (((𝟙 X : X ⟶ X).app U'.val).hom (a : Γ(X, U'.val)))) = 0
     rw [hba]
     exact RingHom.mem_ker.mp haY
-  have hc : ((0 : ↥(Stacks.Conormal.chartIdeal p U ^ n)) : Γ(Y, U.1)) =
+  have hc : ((0 : ↥(Stacks.Conormal.chartIdeal p U ^ n)) : Γ(Y, U.val)) =
       Y.presheaf.map (homOfLE hg).op
-        ((iY.app U'.1).hom
+        ((iY.app U'.val).hom
           ((show ↥(Stacks.Conormal.chartIdeal (p ≫ iY) U' ^ n) from ⟨_, hmem⟩ :
-            Γ(X, U'.1)))) := by
+            Γ(X, U'.val)))) := by
     rw [hker]
     exact (map_zero _).symm
   have hcan₁ := (conormalAlgebraHom p (p ≫ iY) (𝟙 Z) iY

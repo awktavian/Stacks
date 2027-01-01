@@ -229,11 +229,11 @@ the comparison of the two iterated base changes is left. -/
 theorem functor_obj_toU_comp_eq_toX'_comp {hcomm : gU ≫ jU = gX' ≫ jX'}
     (G : GlueingFunctorSpec B U' U X' X hU' hU hX' hX gU gX' jU jX' hcomm)
     (Y : AlgebraicSpaces B X hX) :
-    (G.functor.obj Y).1.left.hom ≫
+    (G.functor.obj Y).obj.left.hom ≫
         (baseChange B U' U hU' hU gU).map (G.overUIso.hom.app Y) ≫
           eqToHom (baseChange_square_obj_eq B U' U X' X hU' hU hX' hX
             gU gX' jU jX' hcomm Y) =
-      (G.functor.obj Y).1.hom ≫
+      (G.functor.obj Y).obj.hom ≫
         (baseChange B U' X' hU' hX' gX').map (G.overX'Iso.hom.app Y) := by
   rw [← Category.assoc, G.toU_eq Y, G.toX'_eq Y, Category.assoc, eqToHom_trans]
 
@@ -263,7 +263,7 @@ noncomputable def affineGlueableRestriction :
   ObjectProperty.lift _ (ObjectProperty.ι (affineGlueableSpaces g f B hX) ⋙ G.functor)
     (fun Y => isAffineSpace_components B (Spec (.of (Localization.Away (g f))))
       (Spec (.of (Localization.Away f))) (Spec (.of R')) (Spec (.of R)) hU' hU hX' hX
-      gU gX' jU jX' hcomm G Y.1 Y.property.1)
+      gU gX' jU jX' hcomm G Y.obj Y.property.1)
 
 /-- The forward functor of the equivalence of Stacks 0F9Q is the restriction of the glueing
 functor. -/
@@ -282,7 +282,7 @@ theorem faithful_comp_glueingFunctor
     (ObjectProperty.ι (affineGlueableSpaces g f B hX) ⋙ G.functor).Faithful := by
   constructor
   intro Y Z a b h
-  exact ObjectProperty.hom_ext _ (hinj Y.1 Z.1 Y.property.2 Z.property.2 h)
+  exact ObjectProperty.hom_ext _ (hinj Y.obj Z.obj Y.property.2 Z.property.2 h)
 
 end Restriction
 

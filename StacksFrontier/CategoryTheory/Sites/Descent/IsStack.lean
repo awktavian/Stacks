@@ -67,11 +67,11 @@ theorem SieveDescentDatum.isEffective_of_isEffective_mapι (p : 𝒳 ⥤ 𝒮) (
   have := isFibered_restrict_of_closed p P h1
   obtain ⟨x, ζ, hζcart, hglue⟩ := hD
   have hpull : ∀ i : (Σ V : 𝒮, {f : V ⟶ U // R.arrows f}),
-      IsoOverId p P (pullbackFiber p x i.2.val).1 := by
+      IsoOverId p P (pullbackFiber p x i.2.val).val := by
     rintro ⟨V, f, hf⟩
-    exact isoOverId_pullbackFiber p P x f (ζ f hf) (hζcart f hf) (D.obj f hf).1.property
+    exact isoOverId_pullbackFiber p P x f (ζ f hf) (hζcart f hf) (D.obj f hf).val.property
   obtain ⟨x', hx'P, e, he⟩ := isoOverId_of_locallyClosed p P J h3 hR x hpull
-  rw [show p.obj x.1 = U from x.2] at he
+  rw [show p.obj x.val = U from x.property] at he
   have hx'U : p.obj x' = U := IsHomLift.codomain_eq p (𝟙 U) e.hom
   refine ⟨⟨⟨x', hx'P⟩, hx'U⟩, fun V f hf => P.fullyFaithfulι.preimage (ζ f hf ≫ e.hom), ?_, ?_⟩
   · intro V f hf

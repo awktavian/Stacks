@@ -67,43 +67,43 @@ open AlgebraicGeometry.Space
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {Bas : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS Bas)
-  (U₀ : ClosedSubspaces C S hS G.objects.1)
-  (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.1)
+  (U₀ : ClosedSubspaces C S hS G.objects.obj)
+  (hU₀ : IsFirstOrderThickening C S hS G.objects U₀.val)
 
 include hU₀ in
 /-- **The morphism of charts attached to the moved solution is a section of the sheaf of lifts**,
 stated over an affine chart `V` of `R` carrying an affine chart diagram over the source rather
 than over an index of the base change of the source. -/
 theorem isChartLift_infinitesimalSectionLiftChartSiteHom (δ : InfinitesimalSections G U₀)
-    (θ : InfinitesimalSectionsHom G U₀) (V : Space.SmallEtale C S hS G.arrows.1)
+    (θ : InfinitesimalSectionsHom G U₀) (V : Space.SmallEtale C S hS G.arrows.obj)
     [IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.arrows.1).obj V))]
-    (j : StructuredArrow (op (chartBaseChange C S hS δ.1.1 V))
+      ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V))]
+    (j : StructuredArrow (op (chartBaseChange C S hS δ.val.val V))
       (comparisonFunctor C S hS G.objects).op)
-    (ψ : (Space.SmallEtale.toOver C S hS G.objects.1).obj j.right.unop ⟶
-      (Space.SmallEtale.toOver C S hS G.arrows.1).obj V)
+    (ψ : (Space.SmallEtale.toOver C S hS G.objects.obj).obj j.right.unop ⟶
+      (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V)
     (hV : HasAffineChartDiagram C S hS G.source V)
     (hψ : (BigFppfOver.toScheme C S hS).map ψ =
-      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.1.1
-        (thickeningLiftOfIndex C S hS U₀ δ.1.1
+      thickeningLiftChartHom C S hS U₀ hU₀.1 δ.val.val
+        (thickeningLiftOfIndex C S hS U₀ δ.val.val
           (restrictedUnit G U₀ ≫
             subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-          (comp_eq_restrictedUnit_comp G U₀ δ.2)
+          (comp_eq_restrictedUnit_comp G U₀ δ.property)
           (liftRestrictedSharpThroughThickening C S hS U₀
             (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
             (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g)) V j) :
     Space.IsChartLift C S hS (𝟙 G.objects) G.source
       (subspaceInclusion C S hS G.objects U₀ ≫ identityArrow G).hom j.right.unop
-      (yoneda.map ψ ≫ V.1.hom) := by
+      (yoneda.map ψ ≫ V.obj.hom) := by
   obtain ⟨-, V', q, hq, hV'aff⟩ := hV
   have : IsAffine ((BigFppfOver.toScheme C S hS).obj
-    ((Space.SmallEtale.toOver C S hS G.objects.1).obj V')) := hV'aff
+    ((Space.SmallEtale.toOver C S hS G.objects.obj).obj V')) := hV'aff
   let i := indexOfChartDiagram C S hS G.source (⟨V, V', q, hq.symm⟩ :
-    ChartDiagram C S hS G.arrows.1 G.objects.1 G.source.hom)
+    ChartDiagram C S hS G.arrows.obj G.objects.obj G.source.hom)
   have : IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.arrows.1).obj i.right.unop)) :=
+      ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj i.right.unop)) :=
     (inferInstance : IsAffine ((BigFppfOver.toScheme C S hS).obj
-      ((Space.SmallEtale.toOver C S hS G.arrows.1).obj V)))
+      ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V)))
   exact ⟨comp_source_eq_of_infinitesimalSectionLiftChartSiteHom G U₀ hU₀ δ θ V' i j ψ hψ,
     fun Ww k t hkt ↦
       comp_restriction_eq_of_infinitesimalSectionLiftChartSiteHom G U₀ hU₀ δ θ V' i j ψ hψ Ww k t
@@ -127,29 +127,29 @@ membership in `Γ₀`. -/
 theorem exists_infinitesimalSection_eq_chartSiteHom (δ : InfinitesimalSections G U₀)
     (θ : InfinitesimalSectionsHom G U₀) :
     ∃ ε : InfinitesimalSections G U₀,
-      ∀ (V : Space.SmallEtale C S hS G.arrows.1)
+      ∀ (V : Space.SmallEtale C S hS G.arrows.obj)
         [IsAffine ((BigFppfOver.toScheme C S hS).obj
-          ((Space.SmallEtale.toOver C S hS G.arrows.1).obj V))]
-        (j : StructuredArrow (op (chartBaseChange C S hS δ.1.1 V))
+          ((Space.SmallEtale.toOver C S hS G.arrows.obj).obj V))]
+        (j : StructuredArrow (op (chartBaseChange C S hS δ.val.val V))
           (comparisonFunctor C S hS G.objects).op)
-        (ψ : (Space.SmallEtale.toOver C S hS G.objects.1).obj j.right.unop ⟶
-          (Space.SmallEtale.toOver C S hS G.arrows.1).obj V),
+        (ψ : (Space.SmallEtale.toOver C S hS G.objects.obj).obj j.right.unop ⟶
+          (Space.SmallEtale.toOver C S hS G.arrows.obj).obj V),
         (BigFppfOver.toScheme C S hS).map ψ =
-          thickeningLiftChartHom C S hS U₀ hU₀.1 δ.1.1
-            (thickeningLiftOfIndex C S hS U₀ δ.1.1
+          thickeningLiftChartHom C S hS U₀ hU₀.1 δ.val.val
+            (thickeningLiftOfIndex C S hS U₀ δ.val.val
               (restrictedUnit G U₀ ≫
                 subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-              (comp_eq_restrictedUnit_comp G U₀ δ.2)
+              (comp_eq_restrictedUnit_comp G U₀ δ.property)
               (liftRestrictedSharpThroughThickening C S hS U₀
                 (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
                 (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g)) V j →
-        j.right.unop.1.hom ≫ ε.1.1.hom = yoneda.map ψ ≫ V.1.hom := by
+        j.right.unop.obj.hom ≫ ε.val.val.hom = yoneda.map ψ ≫ V.obj.hom := by
   obtain ⟨ε, hsrc, hres, hchart⟩ := Space.exists_hom_eq_thickeningLiftChartSiteHom C S hS U₀
-    hU₀.1 δ.1.1
-    (thickeningLiftOfIndex C S hS U₀ δ.1.1
+    hU₀.1 δ.val.val
+    (thickeningLiftOfIndex C S hS U₀ δ.val.val
       (restrictedUnit G U₀ ≫
         subspaceInclusion C S hS G.arrows (preimageSubspace C S hS G.source U₀))
-      (comp_eq_restrictedUnit_comp G U₀ δ.2)
+      (comp_eq_restrictedUnit_comp G U₀ δ.property)
       (liftRestrictedSharpThroughThickening C S hS U₀
         (preimageSubspace C S hS G.source U₀) (restrictedUnit G U₀)
         (infinitesimalSectionLiftData G U₀ hU₀ δ θ).g))

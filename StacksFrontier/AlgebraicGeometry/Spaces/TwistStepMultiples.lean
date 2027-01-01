@@ -32,6 +32,10 @@ every `d ≥ 1` every coherent `𝓕` has a twist `𝓕 ⊗ 𝓛^{⊗ ad}` by a 
 * [Stacks Project, Tag 0D2W](https://stacks.math.columbia.edu/tag/0D2W)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -83,19 +87,20 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- **Twisting twice is twisting by the sum**, for the twisting steps of an algebraic space. -/
 noncomputable def twistStepAddIso (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    (m : ℕ) (n : ℤ) (F : Modules.{u, u} B S hS X.1 X.2) :
-    twistStep B S hS X.1 X.2 L m (twistStep B S hS X.1 X.2 L n F) ≅
-      twistStep B S hS X.1 X.2 L (n + m) F :=
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    (m : ℕ) (n : ℤ) (F : Modules.{u, u} B S hS X.obj X.property) :
+    twistStep B S hS X.obj X.property L m (twistStep B S hS X.obj X.property L n F) ≅
+      twistStep B S hS X.obj X.property L (n + m) F :=
   @Stacks.SheafOfModules.Invertible.tensorSheafTensorPowerIso.{u, u + 1, u}
-    (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-    (structurePresheaf B S hS X.1)
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property _ _ L
+    (smallEtaleRingedSite B S hS X.obj X.property).C _ (smallEtaleRingedSite B S hS X.obj
+        X.property).J
+    (structurePresheaf B S hS X.obj)
+    (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS X.obj X.property).O).property _ _ L
     (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L ‹_›) F n m
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-- **Twists by multiples of `d` with vanishing cohomology.**  Let `H` be a functor out of the
 `𝒪_X`-modules of a locally Noetherian algebraic space, for instance `H¹(X, -)`.  If every
@@ -106,30 +111,34 @@ The hypothesis at `⨁_{i < d} 𝓕 ⊗ 𝓛^{⊗ i}` gives an `n` killing its `
 `𝓕 ⊗ 𝓛^{⊗ (i + n)}` is the `n`-th twist of a summand, hence a retract of that twist, and one of
 the exponents `i + n` is a multiple of `d`. -/
 theorem exists_isZero_obj_twistStep_mul (X : AlgebraicSpaces B S hS)
-    [Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} => IsLocallyNoetherian V))]
-    (L : Modules.{u, u} B S hS X.1 X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property L]
-    {D : Type*} [Category D] [HasZeroMorphisms D] (H : Modules.{u, u} B S hS X.1 X.2 ⥤ D)
-    (h : ∀ F : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 F →
-      ∃ n : ℕ, 1 ≤ n ∧ IsZero (H.obj (twistStep B S hS X.1 X.2 L n F)))
-    (d : ℕ) (hd : 0 < d) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : IsCoherent B S hS X.1 X.2 F) :
-    ∃ a : ℕ, IsZero (H.obj (twistStep B S hS X.1 X.2 L ((a * d : ℕ) : ℤ) F)) := by
-  let f : Fin d → Modules.{u, u} B S hS X.1 X.2 := fun i => twistStep B S hS X.1 X.2 L i F
-  have hf : ∀ i, IsCoherent B S hS X.1 X.2 (f i) := fun i =>
-    have := isCoherentOnSite_twistStep B S hS X.1 X.2 L i F hF.toIsCoherentOnSite
-    isCoherent_of_isCoherentOnSite B S hS X.1 X.2 _
-  obtain ⟨n, -, hz⟩ := h (⨁ f) (isCoherent_biproduct B S hS X.1 X.2 f hf)
+    [Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} => IsLocallyNoetherian V))]
+    (L : Modules.{u, u} B S hS X.obj X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property L]
+    {D : Type*} [Category D] [HasZeroMorphisms D] (H : Modules.{u, u} B S hS X.obj X.property ⥤ D)
+    (h : ∀ F : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property F →
+      ∃ n : ℕ, 1 ≤ n ∧ IsZero (H.obj (twistStep B S hS X.obj X.property L n F)))
+    (d : ℕ) (hd : 0 < d) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : IsCoherent B S hS X.obj X.property F) :
+    ∃ a : ℕ, IsZero (H.obj (twistStep B S hS X.obj X.property L ((a * d : ℕ) : ℤ) F)) := by
+  let f : Fin d → Modules.{u, u} B S hS X.obj X.property :=
+    fun i => twistStep B S hS X.obj X.property L i F
+  have hf : ∀ i, IsCoherent B S hS X.obj X.property (f i) := fun i =>
+    have := isCoherentOnSite_twistStep B S hS X.obj X.property L i F hF.toIsCoherentOnSite
+    isCoherent_of_isCoherentOnSite B S hS X.obj X.property _
+  obtain ⟨n, -, hz⟩ := h (⨁ f) (isCoherent_biproduct B S hS X.obj X.property f hf)
   let T := (Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS X.1 X.2).O).flip.obj
+      (smallEtaleRingedSite B S hS X.obj X.property).O).flip.obj
     (@Stacks.SheafOfModules.Invertible.tensorPower.{u, u + 1, u}
-      (smallEtaleRingedSite B S hS X.1 X.2).C _ (smallEtaleRingedSite B S hS X.1 X.2).J
-      (structurePresheaf B S hS X.1)
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property
+      (smallEtaleRingedSite B S hS X.obj X.property).C _
+          (smallEtaleRingedSite B S hS X.obj X.property).J
+      (structurePresheaf B S hS X.obj)
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property
       _ _ L
       (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ L ‹_›) n)
-  let G : Modules.{u, u} B S hS X.1 X.2 ⥤ D := T ⋙ H
+  let G : Modules.{u, u} B S hS X.obj X.property ⥤ D := T ⋙ H
   -- each summand's twist is a retract of the twist of the sum
   have hsummand : ∀ i, IsZero (G.obj (f i)) := by
     intro i
@@ -142,7 +151,7 @@ theorem exists_isZero_obj_twistStep_mul (X : AlgebraicSpaces B S hS)
   let i : Fin d := ⟨(d - n % d) % d, Nat.mod_lt _ hd⟩
   have hdvd : d ∣ (i : ℕ) + n := by
     rw [Nat.dvd_iff_mod_eq_zero]
-    show ((d - n % d) % d + n) % d = 0
+    change ((d - n % d) % d + n) % d = 0
     rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, ← Nat.sub_add_comm (Nat.mod_lt n hd).le,
       Nat.add_sub_assoc (Nat.mod_le n d), Nat.add_mod_left]
     exact Nat.mod_eq_zero_of_dvd (Nat.dvd_sub_mod n)

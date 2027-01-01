@@ -243,7 +243,11 @@ the proofs below.
   chain of delta steps through every structure literal the datum is assembled from.** It is
   survivable in a *statement* and not in a proof term matched against a goal. It is therefore
   taken once, in `toGluedSection`, and every statement downstream is phrased in the vocabulary of
-  `relativeChartSections`, which is built from it.
+  `relativeChartSections`, which is built from it. `toGluedSection` is the component of the
+  identity isomorphism `relativeTwistIso`, so the chain is taken at the level of sheaves, where the
+  kernel compares the two spellings argument by argument; taken on sections (`x` itself as the
+  value), it is compared by evaluating both glued twists, a deterministic timeout since Lean
+  v4.36.
 * **`AlgebraicGeometry.Scheme.affineOpens` and
   `Stacks.AlgebraicGeometry.RelativeProjMapDomain.AffineOpen` are the same subtype spelled two
   ways**, and the second is an `abbrev` while the first goes through a semireducible `def`.
@@ -286,8 +290,6 @@ open Stacks.AlgebraicGeometry.Tag07ZGMorphism
 
 namespace Stacks.AlgebraicGeometry.Tag07ZGTwist
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 universe u
 
@@ -306,11 +308,11 @@ base is the absolute `n`-th twist on `Proj Γ(U, A)`.** This is Tag 01NR's chart
 which is stated for the restriction along the chart, traded for the inverse image by
 `AlgebraicGeometry.Scheme.Modules.restrictFunctorIsoPullback`. -/
 public def chartTwistIso (A : SheafGradedAlgebra S) (n : ℤ) (U : S.affineOpens) :
-    (Scheme.Modules.pullback ((relativeProj A).chart U.1 U.2)).obj (relativeTwist A n) ≅
-      twistingSheaf (A.grading U.1) n :=
-  ((Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.1 U.2)).app
+    (Scheme.Modules.pullback ((relativeProj A).chart U.val U.property)).obj (relativeTwist A n) ≅
+      twistingSheaf (A.grading U.val) n :=
+  ((Scheme.Modules.restrictFunctorIsoPullback ((relativeProj A).chart U.val U.property)).app
       (relativeTwist A n)).symm ≪≫
-    (GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 n
+    (GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.val U.property n
 
 /-! ### The two factorizations of the inclusion of a piece -/
 
@@ -324,10 +326,10 @@ public abbrev pieceIncl (U : S.affineOpens) :
 /-- The identification of the absolute domain of definition over an affine open `U` of the base
 with the piece of `U(ψ)` over `U`, as the image of an open under the chart. -/
 public abbrev chartDomainIso (U : S.affineOpens) :
-    (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).toScheme ≅
+    (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).toScheme ≅
       (chartImage ψ U).toScheme :=
-  ((relativeProj B).chart U.1 U.2).isoImage
-    (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))
+  ((relativeProj B).chart U.val U.property).isoImage
+    (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))
 
 /-- **The inclusion of the piece over `U` followed by `r_ψ`**, factored through the absolute
 morphism of Tag 01MY and the chart of `Proj_S(A)` over `U`. This is the defining equation of
@@ -335,8 +337,8 @@ morphism of Tag 01MY and the chart of `Proj_S(A)` over `U`. This is the defining
 public theorem pieceIncl_comp_relativeMapHom (U : S.affineOpens) :
     pieceIncl ψ U ≫ relativeMapHom ψ =
       (chartDomainIso ψ U).inv ≫
-        mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-          (relativeProj A).chart U.1 U.2 :=
+        mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+          (relativeProj A).chart U.val U.property :=
   homOfLE_comp_relativeMapHom ψ U
 
 /-- **The inclusion of the piece over `U` followed by the inclusion of `U(ψ)`**, factored through
@@ -344,8 +346,8 @@ the inclusion of the absolute domain of definition and the chart of `Proj_S(B)` 
 public theorem pieceIncl_comp_ι (U : S.affineOpens) :
     pieceIncl ψ U ≫ ψ.relativeMapDomain.ι =
       (chartDomainIso ψ U).inv ≫
-        (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι ≫
-          (relativeProj B).chart U.1 U.2 := by
+        (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι ≫
+          (relativeProj B).chart U.val U.property := by
   rw [Scheme.homOfLE_ι, Scheme.Hom.isoImage_inv_ι]
 
 /-! ### The affine-local comparison map -/
@@ -359,18 +361,19 @@ public def chartSourceIso (n : ℤ) (U : S.affineOpens) :
         ((Scheme.Modules.pullback (relativeMapHom ψ)).obj (relativeTwist A n)) ≅
       (Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj
         ((Scheme.Modules.pullback
-          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).obj
-            (twistingSheaf (A.grading U.1) n)) :=
+          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).obj
+            (twistingSheaf (A.grading U.val) n)) :=
   (Scheme.Modules.pullbackComp (pieceIncl ψ U) (relativeMapHom ψ)).app (relativeTwist A n) ≪≫
     (Scheme.Modules.pullbackCongr (pieceIncl_comp_relativeMapHom ψ U)).app (relativeTwist A n) ≪≫
     ((Scheme.Modules.pullbackComp (chartDomainIso ψ U).inv
-      (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) ≫
-        (relativeProj A).chart U.1 U.2)).app (relativeTwist A n)).symm ≪≫
+      (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) ≫
+        (relativeProj A).chart U.val U.property)).app (relativeTwist A n)).symm ≪≫
     (Scheme.Modules.pullback (chartDomainIso ψ U).inv).mapIso
-      (((Scheme.Modules.pullbackComp (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))
-          ((relativeProj A).chart U.1 U.2)).app (relativeTwist A n)).symm ≪≫
+      (((Scheme.Modules.pullbackComp
+          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))
+          ((relativeProj A).chart U.val U.property)).app (relativeTwist A n)).symm ≪≫
         (Scheme.Modules.pullback
-          (mapHom (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1))).mapIso
+          (mapHom (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val))).mapIso
             (chartTwistIso A n U))
 
 /-- **The target of `θ_n`, read over the piece over an affine open `U` of the base.** The inverse
@@ -382,19 +385,19 @@ public def chartTargetIso (n : ℤ) (U : S.affineOpens) :
         ((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj (relativeTwist B n)) ≅
       (Scheme.Modules.pullback (chartDomainIso ψ U).inv).obj
         ((Scheme.Modules.pullback
-          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).obj
-            (twistingSheaf (B.grading U.1) n)) :=
+          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).obj
+            (twistingSheaf (B.grading U.val) n)) :=
   (Scheme.Modules.pullbackComp (pieceIncl ψ U) ψ.relativeMapDomain.ι).app (relativeTwist B n) ≪≫
     (Scheme.Modules.pullbackCongr (pieceIncl_comp_ι ψ U)).app (relativeTwist B n) ≪≫
     ((Scheme.Modules.pullbackComp (chartDomainIso ψ U).inv
-      ((mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι ≫
-        (relativeProj B).chart U.1 U.2)).app (relativeTwist B n)).symm ≪≫
+      ((mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι ≫
+        (relativeProj B).chart U.val U.property)).app (relativeTwist B n)).symm ≪≫
     (Scheme.Modules.pullback (chartDomainIso ψ U).inv).mapIso
       (((Scheme.Modules.pullbackComp
-          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι
-          ((relativeProj B).chart U.1 U.2)).app (relativeTwist B n)).symm ≪≫
+          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι
+          ((relativeProj B).chart U.val U.property)).app (relativeTwist B n)).symm ≪≫
         (Scheme.Modules.pullback
-          (mapDomain (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1)).ι).mapIso
+          (mapDomain (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val)).ι).mapIso
             (chartTwistIso B n U))
 
 /-- **The affine-local comparison map on the `n`-th twist.** Over the piece of `U(ψ)` over an
@@ -408,7 +411,7 @@ public def relativeTwistChart (n : ℤ) (U : S.affineOpens) :
         ((Scheme.Modules.pullback ψ.relativeMapDomain.ι).obj (relativeTwist B n)) :=
   (chartSourceIso ψ n U).hom ≫
     (Scheme.Modules.pullback (chartDomainIso ψ U).inv).map
-      (twistMap (A.grading U.1) (B.grading U.1) (ψ.sectionHom U.1) n) ≫
+      (twistMap (A.grading U.val) (B.grading U.val) (ψ.sectionHom U.val) n) ≫
     (chartTargetIso ψ n U).inv
 
 /-! ### Uniqueness -/
@@ -424,6 +427,7 @@ public theorem restrictFunctor_map_eq_of_pullback_map_eq {X Y : Scheme.{u}} (f :
       e.hom.app M ≫ (Scheme.Modules.pullback f).map φ := e.hom.naturality φ
   have hφ' : (Scheme.Modules.restrictFunctor f).map φ' ≫ e.hom.app N =
       e.hom.app M ≫ (Scheme.Modules.pullback f).map φ' := e.hom.naturality φ'
+  have : Mono (e.hom.app N) := (inferInstance : Mono (e.app N).hom)
   refine (cancel_mono (e.hom.app N)).mp (hφ.trans ?_)
   exact (congrArg (fun α => e.hom.app M ≫ α) h).trans hφ'.symm
 
@@ -568,17 +572,17 @@ public theorem cmpGen_agreeOn_cmpNested (n : ℤ) (hcoc : IsNestedCocycle A n)
     AgreeOn (cmpGen A T U hT hU n hpre hcoc) (cmpNested A T U h hT hU n) V hV hV := by
   refine agreeOn_of_cover (isSheaf_pushChart A T hT n) (cmpGen A T U hT hU n hpre hcoc)
     (cmpNested A T U h hT hU n)
-    (fun r : {r : S.affineOpens // (r.1 : S.Opens) ≤ T} =>
-      (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens))
+    (fun r : {r : S.affineOpens // (r.val : S.Opens) ≤ T} =>
+      (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens))
     (fun r V₀ hV₀ hV₁ hV₀r s => ?_) V hV hV (hV.trans (le_iSup_preimage_affine_le A T))
-  have hrT : (r.1.1 : S.Opens) ≤ T := r.2
-  have hrU : (r.1.1 : S.Opens) ≤ U := r.2.trans h
-  refine (cmpGen_agreeOn_meetLoc A T U hT hU n hpre hcoc r.1 hrT hrU V₀ hV₀ hV₀r s).trans ?_
-  exact agreeOn_of_isComposite (meetLoc A T U hT hU n ⟨r.1, le_inf hrT hrU⟩)
-    (cmpNested A T U h hT hU n) (cmpNested A (r.1.1 : S.Opens) T hrT r.1.2 hT n)
-    (cmpNested A (r.1.1 : S.Opens) U hrU r.1.2 hU n) V₀ hV₀r hV₀r hV₁
-    (isComposite_meetLoc A T U hT hU n ⟨r.1, le_inf hrT hrU⟩ hrT hrU V₀ hV₀r)
-    (hcoc (r.1.1 : S.Opens) T U hrT h hrU r.1.2 hT hU V₀ hV₀r hV₁) s
+  have hrT : (r.val.val : S.Opens) ≤ T := r.property
+  have hrU : (r.val.val : S.Opens) ≤ U := r.property.trans h
+  refine (cmpGen_agreeOn_meetLoc A T U hT hU n hpre hcoc r.val hrT hrU V₀ hV₀ hV₀r s).trans ?_
+  exact agreeOn_of_isComposite (meetLoc A T U hT hU n ⟨r.val, le_inf hrT hrU⟩)
+    (cmpNested A T U h hT hU n) (cmpNested A (r.val.val : S.Opens) T hrT r.val.property hT n)
+    (cmpNested A (r.val.val : S.Opens) U hrU r.val.property hU n) V₀ hV₀r hV₀r hV₁
+    (isComposite_meetLoc A T U hT hU n ⟨r.val, le_inf hrT hrU⟩ hrT hrU V₀ hV₀r)
+    (hcoc (r.val.val : S.Opens) T U hrT h hrU r.val.property hT hU V₀ hV₀r hV₁) s
 
 /-- **The nested comparison of Tag 01NO composes with the glued comparison through a smaller
 chart.** This is `Stacks.AlgebraicGeometry.ChartTransRelativeProj.cmpGen_comp` with its first
@@ -615,13 +619,14 @@ The transition cancels the smaller affine open's two glued comparisons
 (`Stacks.AlgebraicGeometry.GluedTwistAlgebra.trans_app_cmpGen`), and the nested comparison
 composes with them in the same way. -/
 public theorem trans_eq_cmpNested_of_le (n : ℤ) (hc : IsNestedCocycle A n)
-    (m l r : S.affineOpens) (h : (l.1 : S.Opens) ≤ (m.1 : S.Opens))
-    (hrl : (r.1 : S.Opens) ≤ (l.1 : S.Opens))
+    (m l r : S.affineOpens) (h : (l.val : S.Opens) ≤ (m.val : S.Opens))
+    (hrl : (r.val : S.Opens) ≤ (l.val : S.Opens))
     {V : (relativeProj A).scheme.Opens} (hVr : V ≤ GluedTwistAlgebra.cover A r)
     (hVm : V ≤ GluedTwistAlgebra.cover A m) (hVl : V ≤ GluedTwistAlgebra.cover A l)
     (s : (GluedTwistAlgebra.chartModule A n m).obj (op V)) :
     (modelData A n hc).trans m l hVm hVl s
-      = (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n).app V hVl s := by
+      = (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property
+          n).app V hVl s := by
   have hpre : GluedTwistAlgebra.cover A l ≤ GluedTwistAlgebra.cover A m :=
     GluedTwistAlgebra.cover_mono A h
   have hRT : GluedTwistAlgebra.cover A r ≤ GluedTwistAlgebra.cover A l :=
@@ -630,11 +635,11 @@ public theorem trans_eq_cmpNested_of_le (n : ℤ) (hc : IsNestedCocycle A n)
   refine Eq.trans (GluedTwistAlgebra.trans_app_cmpGen A n hc m l r
     (le_inf hRU hRT) hVr hVm hVl s) ?_
   exact symm_app_apply_of_isComposite
-    (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n)
-    (cmpGen A (r.1 : S.Opens) (l.1 : S.Opens) r.2 l.2 n hRT hc)
-    (cmpGen A (r.1 : S.Opens) (m.1 : S.Opens) r.2 m.2 n hRU hc) hVr hVl
-    (isComposite_cmpNested_cmpGen A n hc (l.1 : S.Opens) (m.1 : S.Opens) (r.1 : S.Opens)
-      h l.2 m.2 r.2 hpre hRT hRU V hVr hVl) s
+    (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n)
+    (cmpGen A (r.val : S.Opens) (l.val : S.Opens) r.property l.property n hRT hc)
+    (cmpGen A (r.val : S.Opens) (m.val : S.Opens) r.property m.property n hRU hc) hVr hVl
+    (isComposite_cmpNested_cmpGen A n hc (l.val : S.Opens) (m.val : S.Opens) (r.val : S.Opens)
+      h l.property m.property r.property hpre hRT hRU V hVr hVl) s
 
 /-- **The chart comparison of the glued twists, as a local isomorphism** over the inverse image of
 an affine open of the base: over an open inside that inverse image the sections of the glued twist
@@ -659,11 +664,11 @@ comparison (`trans_eq_cmpNested_of_le`), and the transition carries one chart co
 other by Stacks 00AL
 (`Stacks.AlgebraicGeometry.GluedTwistAlgebra.trans_chartSections`). -/
 public theorem cmpNested_chartSections_of_le (n : ℤ) (hc : IsNestedCocycle A n)
-    (m l r : S.affineOpens) (h : (l.1 : S.Opens) ≤ (m.1 : S.Opens))
-    (hrl : (r.1 : S.Opens) ≤ (l.1 : S.Opens)) (V : (relativeProj A).scheme.Opens)
+    (m l r : S.affineOpens) (h : (l.val : S.Opens) ≤ (m.val : S.Opens))
+    (hrl : (r.val : S.Opens) ≤ (l.val : S.Opens)) (V : (relativeProj A).scheme.Opens)
     (hVl : V ≤ GluedTwistAlgebra.cover A l) (hVm : V ≤ GluedTwistAlgebra.cover A m)
     (hVr : V ≤ GluedTwistAlgebra.cover A r) (x : (gluedTwist A n hc).val.obj (op V)) :
-    (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n).app V hVl
+    (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n).app V hVl
         (GluedTwistAlgebra.chartSections A n hc m hVm x)
       = GluedTwistAlgebra.chartSections A n hc l hVl x :=
   (trans_eq_cmpNested_of_le A n hc m l r h hrl hVr hVm hVl
@@ -672,16 +677,16 @@ public theorem cmpNested_chartSections_of_le (n : ℤ) (hc : IsNestedCocycle A n
 
 /-- The same statement read as a composition law for the local isomorphisms. -/
 public theorem isComposite_chartSections_of_le (n : ℤ) (hc : IsNestedCocycle A n)
-    (m l r : S.affineOpens) (h : (l.1 : S.Opens) ≤ (m.1 : S.Opens))
-    (hrl : (r.1 : S.Opens) ≤ (l.1 : S.Opens)) (V : (relativeProj A).scheme.Opens)
+    (m l r : S.affineOpens) (h : (l.val : S.Opens) ≤ (m.val : S.Opens))
+    (hrl : (r.val : S.Opens) ≤ (l.val : S.Opens)) (V : (relativeProj A).scheme.Opens)
     (hVl : V ≤ GluedTwistAlgebra.cover A l) (hVm : V ≤ GluedTwistAlgebra.cover A m)
     (hVr : V ≤ GluedTwistAlgebra.cover A r) :
     IsComposite (chartSectionsLoc A n hc m)
-      (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n)
+      (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n)
       (chartSectionsLoc A n hc l) V hVl hVm := by
   intro x
   refine Eq.trans (congrArg (fun z =>
-    (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n).app V hVl z)
+    (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n).app V hVl z)
     (chartSectionsLoc_app A n hc m V hVm x)) ?_
   refine Eq.trans (cmpNested_chartSections_of_le A n hc m l r h hrl V hVl hVm hVr x) ?_
   exact (chartSectionsLoc_app A n hc l V hVl x).symm
@@ -691,33 +696,34 @@ larger affine open of the base to the one over the smaller**, over every open in
 image of the smaller one. The affine opens of the base below the smaller member cover that
 inverse image, and a composition law for local isomorphisms is local. -/
 public theorem isComposite_chartSections (n : ℤ) (hc : IsNestedCocycle A n)
-    (m l : S.affineOpens) (h : (l.1 : S.Opens) ≤ (m.1 : S.Opens))
+    (m l : S.affineOpens) (h : (l.val : S.Opens) ≤ (m.val : S.Opens))
     (V : (relativeProj A).scheme.Opens) (hVl : V ≤ GluedTwistAlgebra.cover A l)
     (hVm : V ≤ GluedTwistAlgebra.cover A m) :
     IsComposite (chartSectionsLoc A n hc m)
-      (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n)
+      (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n)
       (chartSectionsLoc A n hc l) V hVl hVm :=
-  isComposite_of_cover (isSheaf_pushChart A (l.1 : S.Opens) l.2 n)
-    (chartSectionsLoc A n hc m) (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n)
+  isComposite_of_cover (isSheaf_pushChart A (l.val : S.Opens) l.property n)
+    (chartSectionsLoc A n hc m) (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property
+        m.property n)
     (chartSectionsLoc A n hc l)
-    (fun r : {r : S.affineOpens // (r.1 : S.Opens) ≤ (l.1 : S.Opens)} =>
-      GluedTwistAlgebra.cover A r.1)
+    (fun r : {r : S.affineOpens // (r.val : S.Opens) ≤ (l.val : S.Opens)} =>
+      GluedTwistAlgebra.cover A r.val)
     (fun r V₀ hV₀ hV₁ hV₀r =>
-      isComposite_chartSections_of_le A n hc m l r.1 h r.2 V₀ hV₀ hV₁ hV₀r)
-    V hVl hVm (hVl.trans (le_iSup_preimage_affine_le A (l.1 : S.Opens)))
+      isComposite_chartSections_of_le A n hc m l r.val h r.property V₀ hV₀ hV₁ hV₀r)
+    V hVl hVm (hVl.trans (le_iSup_preimage_affine_le A (l.val : S.Opens)))
 
 /-- The raw form of `isComposite_chartSections`: over an open inside the inverse image of the
 smaller affine open of the base, Tag 01NO's nested comparison carries the chart comparison of the
 larger affine open to that of the smaller. -/
 public theorem cmpNested_chartSections (n : ℤ) (hc : IsNestedCocycle A n) (m l : S.affineOpens)
-    (h : (l.1 : S.Opens) ≤ (m.1 : S.Opens)) (V : (relativeProj A).scheme.Opens)
+    (h : (l.val : S.Opens) ≤ (m.val : S.Opens)) (V : (relativeProj A).scheme.Opens)
     (hVl : V ≤ GluedTwistAlgebra.cover A l) (hVm : V ≤ GluedTwistAlgebra.cover A m)
     (x : (gluedTwist A n hc).val.obj (op V)) :
-    (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n).app V hVl
+    (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n).app V hVl
         (GluedTwistAlgebra.chartSections A n hc m hVm x)
       = GluedTwistAlgebra.chartSections A n hc l hVl x := by
   refine Eq.trans (congrArg (fun z =>
-    (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n).app V hVl z)
+    (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n).app V hVl z)
     (chartSectionsLoc_app A n hc m V hVm x).symm) ?_
   refine Eq.trans (isComposite_apply (isComposite_chartSections A n hc m l h V hVl hVm) x) ?_
   exact chartSectionsLoc_app A n hc l V hVl x
@@ -770,6 +776,15 @@ public theorem pushforwardCompCongr_eq_pushforwardCongr {X P Q : Scheme.{u}} (a 
     (PushforwardCocycle.pushforwardComp_hom_app_eq_id a c K) _) ?_
   exact Category.id_comp _
 
+/-- **The `n`-th relative twist is Tag 01NO's glued twist**, as an isomorphism: the identity, the
+pieces of Tag 01NR's twist datum being the glued twists on the nose.
+
+It is the identification at the level of sheaves, where the kernel compares the two spellings
+argument by argument; on sections it compares them only by evaluating both glued twists. -/
+public def relativeTwistIso (n : ℤ) :
+    relativeTwist A n ≅ gluedTwist A n (ProjTwistCocycle.isNestedCocycle A n) :=
+  Iso.refl _
+
 /-- **Stacks 00AL's comparison map for the glued twists, at the `n`-th relative twist of Tag
 01NR.** Over an open of the relative projective spectrum inside the inverse image of an affine
 open `U` of the base, a section of the `n`-th relative twist is a section of the absolute `n`-th
@@ -779,11 +794,20 @@ This is `Stacks.AlgebraicGeometry.GluedTwistAlgebra.chartSections` at the pieces
 twist datum. The identification of those pieces with Tag 01NO's glued twists is a chain of delta
 steps through the structure literals the twist datum is assembled from, and is taken **here**, in
 a definition with nothing else in it; everything below is stated in this vocabulary, so the chain
-is never traversed again. -/
+is never traversed again. It is the component of `relativeTwistIso`, so the chain is taken at the
+level of sheaves. -/
 public def toGluedSection (n : ℤ) {V : (relativeProj A).scheme.Opens}
     (x : (relativeTwist A n).val.obj (op V)) :
     (gluedTwist A n (ProjTwistCocycle.isNestedCocycle A n)).val.obj (op V) :=
-  x
+  (relativeTwistIso A n).hom.val.app (op V) x
+
+/-- `toGluedSection` commutes with the restriction maps. -/
+public theorem toGluedSection_map (n : ℤ) {V W : (relativeProj A).scheme.Opens} (h : W ≤ V)
+    (x : (relativeTwist A n).val.obj (op V)) :
+    toGluedSection A n ((relativeTwist A n).val.map (homOfLE h).op x) =
+      (gluedTwist A n (ProjTwistCocycle.isNestedCocycle A n)).val.map (homOfLE h).op
+        (toGluedSection A n x) :=
+  PresheafOfModules.naturality_apply (relativeTwistIso A n).hom.val (homOfLE h).op x
 
 /-- **Stacks 00AL's comparison map for the glued twists, at the `n`-th relative twist.** -/
 public def relativeChartSections (n : ℤ) (m : S.affineOpens)
@@ -809,37 +833,44 @@ relative projective spectrum.** This is the adjoint transpose of the chart ident
 open `U` of the base of the absolute `n`-th twist on `Proj Γ(U, A)`. -/
 public def chartTheta (n : ℤ) (U : AffineOpen S) :
     relativeTwist A n ⟶
-      (Scheme.Modules.pushforward ((relativeProj A).chart U.1 U.2)).obj
-        (twistingSheaf (A.grading U.1) n) :=
-  PushforwardCocycle.transpose ((relativeProj A).chart U.1 U.2) (relativeTwist A n)
+      (Scheme.Modules.pushforward ((relativeProj A).chart U.val U.property)).obj
+        (twistingSheaf (A.grading U.val) n) :=
+  PushforwardCocycle.transpose ((relativeProj A).chart U.val U.property) (relativeTwist A n)
     (chartTwistIso A n U).hom
 
 /-- **The chart comparison is the restriction unit followed by the direct image of the chart
 identification**, with no trace of the inverse image left. -/
 public theorem chartTheta_eq (n : ℤ) (U : AffineOpen S) :
     chartTheta A n U =
-      (Scheme.Modules.restrictAdjunction ((relativeProj A).chart U.1 U.2)).unit.app
+      (Scheme.Modules.restrictAdjunction ((relativeProj A).chart U.val U.property)).unit.app
           (relativeTwist A n) ≫
-        (Scheme.Modules.pushforward ((relativeProj A).chart U.1 U.2)).map
-          ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 n).hom :=
-  transpose_restrictIso ((relativeProj A).chart U.1 U.2) (relativeTwist A n)
-    (twistingSheaf (A.grading U.1) n)
-    ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.1 U.2 n)
+        (Scheme.Modules.pushforward ((relativeProj A).chart U.val U.property)).map
+          ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.val U.property
+              n).hom :=
+  transpose_restrictIso ((relativeProj A).chart U.val U.property) (relativeTwist A n)
+    (twistingSheaf (A.grading U.val) n)
+    ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso U.val U.property n)
 
 /-- **Tag 01NR's chart identification on the sections over an open of the chart**: the chart
 comparison of the glued twists at the image open, carried back along
-`chart ⁻¹ᵁ (chart ''ᵁ W) = W`. -/
+`chart ⁻¹ᵁ (chart ''ᵁ W) = W`.
+
+The section is taken over the image open, which is what a section of the restriction over `W`
+is, and read in the glued twist through `toGluedSection`: passed to the chart comparison as it
+is, the kernel would identify the relative twist with the glued twist on sections, by evaluating
+both. -/
 public theorem chartData_chartIso_hom_app (n : ℤ) (m : S.affineOpens)
-    (W : (AlgebraicGeometry.Proj (A.grading (m.1 : S.Opens))).Opens)
-    (hW : (relativeProj A).chart (m.1 : S.Opens) m.2 ''ᵁ W ≤ GluedTwistAlgebra.cover A m)
-    (x : (Scheme.Modules.restrict (relativeTwist A n)
-      ((relativeProj A).chart (m.1 : S.Opens) m.2)).val.obj (op W)) :
+    (W : (AlgebraicGeometry.Proj (A.grading (m.val : S.Opens))).Opens)
+    (hW : (relativeProj A).chart (m.val : S.Opens) m.property ''ᵁ W ≤ GluedTwistAlgebra.cover A m)
+    (x : (relativeTwist A n).val.obj
+      (op ((relativeProj A).chart (m.val : S.Opens) m.property ''ᵁ W))) :
     ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
-          (m.1 : S.Opens) m.2 n).hom.val.app (op W) x
-      = (twistingSheaf (A.grading (m.1 : S.Opens)) n).val.restrictₛₗ
-          (eqToHom (((relativeProj A).chart (m.1 : S.Opens) m.2).preimage_image_eq W).symm).op
+          (m.val : S.Opens) m.property n).hom.val.app (op W) x
+      = (twistingSheaf (A.grading (m.val : S.Opens)) n).val.restrictₛₗ
+          (eqToHom
+              (((relativeProj A).chart (m.val : S.Opens) m.property).preimage_image_eq W).symm).op
           (GluedTwistAlgebra.chartSections A n
-            (ProjTwistCocycle.isNestedCocycle A n) m hW x) :=
+            (ProjTwistCocycle.isNestedCocycle A n) m hW (toGluedSection A n x)) :=
   rfl
 
 /-- **The chart comparison morphism acts on the sections over an open inside the inverse image of
@@ -850,28 +881,36 @@ public theorem chartTheta_app (n : ℤ) (m : S.affineOpens)
     {V : (relativeProj A).scheme.Opens} (hV : V ≤ GluedTwistAlgebra.cover A m)
     (s : (relativeTwist A n).val.obj (op V)) :
     (chartTheta A n m).val.app (op V) s = relativeChartSections A n m hV s := by
-  have hWV : (relativeProj A).chart (m.1 : S.Opens) m.2 ''ᵁ
-      ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V) ≤ V :=
-    ((relativeProj A).chart (m.1 : S.Opens) m.2).image_preimage_le V
+  have hWV : (relativeProj A).chart (m.val : S.Opens) m.property ''ᵁ
+      ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V) ≤ V :=
+    ((relativeProj A).chart (m.val : S.Opens) m.property).image_preimage_le V
   refine Eq.trans (congrArg (fun φ : relativeTwist A n ⟶
-      (Scheme.Modules.pushforward ((relativeProj A).chart (m.1 : S.Opens) m.2)).obj
-        (twistingSheaf (A.grading (m.1 : S.Opens)) n) => φ.val.app (op V) s)
+      (Scheme.Modules.pushforward ((relativeProj A).chart (m.val : S.Opens) m.property)).obj
+        (twistingSheaf (A.grading (m.val : S.Opens)) n) => φ.val.app (op V) s)
     (chartTheta_eq A n m)) ?_
-  refine Eq.trans (restrictUnit_comp_map_app ((relativeProj A).chart (m.1 : S.Opens) m.2)
-    (relativeTwist A n) (twistingSheaf (A.grading (m.1 : S.Opens)) n)
+  refine Eq.trans (restrictUnit_comp_map_app ((relativeProj A).chart (m.val : S.Opens) m.property)
+    (relativeTwist A n) (twistingSheaf (A.grading (m.val : S.Opens)) n)
     ((GluedTwistAlgebra.twistDataOfGradedAlgebra A).chartData.chartIso
-      (m.1 : S.Opens) m.2 n) V s) ?_
+      (m.val : S.Opens) m.property n) V s) ?_
   refine Eq.trans (chartData_chartIso_hom_app A n m
-    ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V) (hWV.trans hV) _) ?_
+    ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V) (hWV.trans hV) _) ?_
   refine Eq.trans (congrArg (fun z =>
-    (twistingSheaf (A.grading (m.1 : S.Opens)) n).val.restrictₛₗ
-      (eqToHom (((relativeProj A).chart (m.1 : S.Opens) m.2).preimage_image_eq
-        ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V)).symm).op z)
+    (twistingSheaf (A.grading (m.val : S.Opens)) n).val.restrictₛₗ
+      (eqToHom (((relativeProj A).chart (m.val : S.Opens) m.property).preimage_image_eq
+        ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V)).symm).op
+      (GluedTwistAlgebra.chartSections A n (ProjTwistCocycle.isNestedCocycle A n) m
+        (hWV.trans hV) z))
+    (toGluedSection_map A n hWV s)) ?_
+  refine Eq.trans (congrArg (fun z =>
+    (twistingSheaf (A.grading (m.val : S.Opens)) n).val.restrictₛₗ
+      (eqToHom (((relativeProj A).chart (m.val : S.Opens) m.property).preimage_image_eq
+        ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V)).symm).op z)
     (GluedTwistAlgebra.chartSections_resLE A n (ProjTwistCocycle.isNestedCocycle A n) m hV hWV
-      s)) ?_
+      (toGluedSection A n s))) ?_
   exact PresheafOfModules.map_map_eq_self
-    (twistingSheaf (A.grading (m.1 : S.Opens)) n).val _ _
-    (GluedTwistAlgebra.chartSections A n (ProjTwistCocycle.isNestedCocycle A n) m hV s)
+    (twistingSheaf (A.grading (m.val : S.Opens)) n).val _ _
+    (GluedTwistAlgebra.chartSections A n (ProjTwistCocycle.isNestedCocycle A n) m hV
+      (toGluedSection A n s))
 
 
 /-! ### Tag 01NO's comparison between the two chart identifications -/
@@ -918,14 +957,15 @@ Tag 01NO's glued twists for the nested cocycle of `Stacks.AlgebraicGeometry.Proj
 The identification of the two is a chain of delta steps through the structure literals of the
 twist datum and is taken here, in a statement with nothing else in it. -/
 public theorem cmpNested_relativeChartSections (n : ℤ) (m l : S.affineOpens)
-    (h : (l.1 : S.Opens) ≤ (m.1 : S.Opens)) (V : (relativeProj A).scheme.Opens)
+    (h : (l.val : S.Opens) ≤ (m.val : S.Opens)) (V : (relativeProj A).scheme.Opens)
     (hVl : V ≤ GluedTwistAlgebra.cover A l) (hVm : V ≤ GluedTwistAlgebra.cover A m)
     (x : (relativeTwist A n).val.obj (op V)) :
-    (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n).app V hVl
+    (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n).app V hVl
         (relativeChartSections A n m hVm x)
       = relativeChartSections A n l hVl x := by
   refine Eq.trans (congrArg
-    (fun z => (cmpNested A (l.1 : S.Opens) (m.1 : S.Opens) h l.2 m.2 n).app V hVl z)
+    (fun z =>
+        (cmpNested A (l.val : S.Opens) (m.val : S.Opens) h l.property m.property n).app V hVl z)
     (relativeChartSections_eq A n m hVm x)) ?_
   refine Eq.trans (cmpNested_chartSections A n (ProjTwistCocycle.isNestedCocycle A n) m l h V
     hVl hVm (toGluedSection A n x)) ?_
@@ -938,13 +978,14 @@ open inside the inverse image of the smaller one. This is
 isomorphism traded for the morphism it is built from, by
 `Stacks.AlgebraicGeometry.ChartTransRelativeProj.cmpNested_app`. -/
 public theorem pushNested_relativeChartSections (n : ℤ) (T U : S.affineOpens)
-    (h : (T.1 : S.Opens) ≤ (U.1 : S.Opens)) (V : (relativeProj A).scheme.Opens)
+    (h : (T.val : S.Opens) ≤ (U.val : S.Opens)) (V : (relativeProj A).scheme.Opens)
     (hVT : V ≤ GluedTwistAlgebra.cover A T) (hVU : V ≤ GluedTwistAlgebra.cover A U)
     (x : (relativeTwist A n).val.obj (op V)) :
-    (pushNested A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2 n).val.app (op V)
+    (pushNested A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property n).val.app (op V)
         (relativeChartSections A n U hVU x)
       = relativeChartSections A n T hVT x := by
-  refine Eq.trans (cmpNested_app A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2 n V hVT
+  refine Eq.trans (cmpNested_app A (T.val : S.Opens) (U.val : S.Opens) h T.property
+      U.property n V hVT
     (relativeChartSections A n U hVU x)).symm ?_
   exact cmpNested_relativeChartSections A n U T h V hVT hVU x
 
@@ -961,23 +1002,23 @@ over the opens inside the inverse image of the smaller affine open, which determ
 into the direct image along its chart, since there the inverse image along the chart does not
 shrink. -/
 public theorem chartTheta_comp_pushNested (n : ℤ) (T U : S.affineOpens)
-    (h : (T.1 : S.Opens) ≤ (U.1 : S.Opens)) :
-    chartTheta A n U ≫ pushNested A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2 n
+    (h : (T.val : S.Opens) ≤ (U.val : S.Opens)) :
+    chartTheta A n U ≫ pushNested A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property n
       = chartTheta A n T := by
   have hpre : GluedTwistAlgebra.cover A T ≤ GluedTwistAlgebra.cover A U :=
     (relativeProj A).toBase.preimage_mono h
   refine hom_ext_of_resLE_injective
     (W₀ := GluedTwistAlgebra.cover A T)
-    (fun V => injective_pushforward_resLE ((relativeProj A).chart (T.1 : S.Opens) T.2)
-      (twistingSheaf (A.grading (T.1 : S.Opens)) n) inf_le_left ?_) ?_
-  · rw [Scheme.Hom.preimage_inf, chart_preimage_toBase_preimage A (T.1 : S.Opens) T.2,
+    (fun V => injective_pushforward_resLE ((relativeProj A).chart (T.val : S.Opens) T.property)
+      (twistingSheaf (A.grading (T.val : S.Opens)) n) inf_le_left ?_) ?_
+  · rw [Scheme.Hom.preimage_inf, chart_preimage_toBase_preimage A (T.val : S.Opens) T.property,
       inf_top_eq]
   · intro V hVT s
     refine Eq.trans ?_ (chartTheta_app A n T hVT s).symm
     refine Eq.trans (comp_val_app_apply (chartTheta A n U)
-      (pushNested A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2 n) V s) ?_
+      (pushNested A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property n) V s) ?_
     refine Eq.trans (congrArg (fun z =>
-      (pushNested A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2 n).val.app (op V) z)
+      (pushNested A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property n).val.app (op V) z)
       (chartTheta_app A n U (hVT.trans hpre) s)) ?_
     exact pushNested_relativeChartSections A n T U h V hVT (hVT.trans hpre) s
 
@@ -994,33 +1035,35 @@ chart comparison over the smaller one by
 so the identity of the transposes is the identity of the two morphisms out of the inverse
 image. -/
 public theorem chartTwistIso_hom_eq (n : ℤ) (T U : S.affineOpens)
-    (h : (T.1 : S.Opens) ≤ (U.1 : S.Opens)) :
+    (h : (T.val : S.Opens) ≤ (U.val : S.Opens)) :
     (Scheme.Modules.pullbackCongr
-            ((relativeProj A).chart_transition (T.1 : S.Opens) (U.1 : S.Opens) h T.2
-              U.2)).inv.app (relativeTwist A n) ≫
+            ((relativeProj A).chart_transition (T.val : S.Opens) (U.val : S.Opens) h T.property
+              U.property)).inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullbackComp
-            (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-            ((relativeProj A).chart (U.1 : S.Opens) U.2)).inv.app (relativeTwist A n) ≫
+            (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+            ((relativeProj A).chart (U.val : S.Opens) U.property)).inv.app (relativeTwist A n) ≫
         (Scheme.Modules.pullback
-            (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)).map
+            (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)).map
             (chartTwistIso A n U).hom ≫
-        (ProjInclusionTwist.projInclusionTwistIso A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2
+        (ProjInclusionTwist.projInclusionTwistIso A (T.val : S.Opens) (U.val : S.Opens) h T.property
+            U.property
             n).hom =
       (chartTwistIso A n T).hom := by
-  refine transpose_injective ((relativeProj A).chart (T.1 : S.Opens) T.2)
+  refine transpose_injective ((relativeProj A).chart (T.val : S.Opens) T.property)
     (relativeTwist A n) ?_
   refine Eq.trans (PushforwardCocycle.transpose_cocycle
-    (projInclusionMap A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    ((relativeProj A).chart (U.1 : S.Opens) U.2)
-    ((relativeProj A).chart (T.1 : S.Opens) T.2)
-    ((relativeProj A).chart_transition (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2)
-    (relativeTwist A n) (twistingSheaf (A.grading (U.1 : S.Opens)) n)
-    (twistingSheaf (A.grading (T.1 : S.Opens)) n) (chartTwistIso A n U).hom
-    (ProjInclusionTwist.projInclusionTwistIso A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2
+    (projInclusionMap A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+    ((relativeProj A).chart (U.val : S.Opens) U.property)
+    ((relativeProj A).chart (T.val : S.Opens) T.property)
+    ((relativeProj A).chart_transition (T.val : S.Opens) (U.val : S.Opens) h T.property U.property)
+    (relativeTwist A n) (twistingSheaf (A.grading (U.val : S.Opens)) n)
+    (twistingSheaf (A.grading (T.val : S.Opens)) n) (chartTwistIso A n U).hom
+    (ProjInclusionTwist.projInclusionTwistIso A (T.val : S.Opens) (U.val : S.Opens) h T.property
+        U.property
       n).hom _ rfl).symm ?_
   refine Eq.trans ?_ (chartTheta_comp_pushNested A n T U h)
   exact CategoryTheory.whisker_eq _
-    (pushNested_eq A (T.1 : S.Opens) (U.1 : S.Opens) h T.2 U.2 n).symm
+    (pushNested_eq A (T.val : S.Opens) (U.val : S.Opens) h T.property U.property n).symm
 
 end Theta
 

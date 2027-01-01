@@ -62,7 +62,7 @@ variable {V X : Scheme.{u}}
 /-- The coefficient of a `k`-cycle at a point of the scheme, as a homomorphism `Z_k(X) ⟶ ℤ`. -/
 def cycleCoeffHom (C : ChowSituation.{u}) (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
     (x : X) : CycleGroup C f k →+ ℤ where
-  toFun c := c.1 x
+  toFun c := c.val x
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -70,7 +70,7 @@ def cycleCoeffHom (C : ChowSituation.{u}) (f : X ⟶ C.S) [LocallyOfFiniteType f
 at `x`. -/
 @[simp]
 theorem cycleCoeffHom_apply (C : ChowSituation.{u}) (f : X ⟶ C.S) [LocallyOfFiniteType f] (k : ℤ)
-    (x : X) (c : CycleGroup C f k) : cycleCoeffHom C f k x c = c.1 x :=
+    (x : X) (c : CycleGroup C f k) : cycleCoeffHom C f k x c = c.val x :=
   rfl
 
 /-! ### A decomposition of a quasi-compact scheme has finitely many nonempty pieces -/
@@ -81,7 +81,7 @@ theorem exists_finset_mem_of_isClopenDecomposition {J : Type u} {O : J → V.Ope
     (hO : IsClopenDecomposition O) [CompactSpace V] :
     ∃ t : Finset J, ∀ j, (O j : Set V).Nonempty → j ∈ t := by
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun j ↦ (O j : Set V))
-    (fun j ↦ (O j).2) fun x _ ↦ Set.mem_iUnion.2 (hO.exists_mem x)
+    (fun j ↦ (O j).is_open') fun x _ ↦ Set.mem_iUnion.2 (hO.exists_mem x)
   refine ⟨t, fun j ⟨x, hx⟩ ↦ ?_⟩
   obtain ⟨i, hit, hxi⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
   exact hO.eq_of_mem hxi hx ▸ hit
@@ -97,10 +97,10 @@ theorem cycle_eq_sum_properPushforward_opensRestrict (C : ChowSituation.{u}) (sV
       (cycleGroupOpensRestrict C sV (O j) k c) := by
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
   have hsupp : Function.support (fun j ↦ (properPushforward C ((O j).ι ≫ sV) sV (O j).ι rfl k
-      (cycleGroupOpensRestrict C sV (O j) k c)).1 x) ⊆ (t : Set J) := by
+      (cycleGroupOpensRestrict C sV (O j) k c)).val x) ⊆ (t : Set J) := by
     intro j hj
     obtain ⟨y, -⟩ := support_properPushforward_subset C ((O j).ι ≫ sV) sV (O j).ι rfl k _ hj
-    exact ht j ⟨y.1, y.2⟩
+    exact ht j ⟨y.val, y.property⟩
   rw [cycle_eq_finsum_properPushforward_opensRestrict C sV hO k c x,
     finsum_eq_sum_of_support_subset _ hsupp]
   exact (map_sum (cycleCoeffHom C sV k x)
@@ -167,8 +167,8 @@ theorem cycleDimensionLayerWideHom_eq_zero_of_isRationallyEquivalentToZero (C : 
       [IsIntegral Y] [IsLocallyNoetherian Y],
       schemeDeltaDimension C q = ((k + 1 : ℤ) : EInt) → ∀ (g : (rationalFunctions Y)ˣ)
         (b : CycleGroup C q k),
-        b.1 = principalCycle Y
-          ((rationalFunctionsEquivFunctionField Y).1 (g : rationalFunctions Y)) →
+        b.val = principalCycle Y
+          ((rationalFunctionsEquivFunctionField Y).val (g : rationalFunctions Y)) →
         cycleDimensionLayerWideHom C q k b = 0)
     {α : CycleGroup C sX k} (hα : IsRationallyEquivalentToZero C sX k α) :
     cycleDimensionLayerWideHom C sX k α = 0 := by
@@ -180,7 +180,7 @@ theorem cycleDimensionLayerWideHom_eq_zero_of_isRationallyEquivalentToZero (C : 
   have he : ∀ j, (Sigma.ι (fun j ↦ (W j).subscheme) j).isoOpensRange.hom ≫
       (Sigma.ι (fun j ↦ (W j).subscheme) j).opensRange.ι ≫
         (Sigma.desc fun j ↦ (W j).subschemeι) = (W j).subschemeι := fun j ↦ by
-    rw [← Category.assoc, Scheme.Hom.isoOpensRange_hom_ι, Sigma.ι_desc]
+    rw [← Category.assoc, Scheme.Hom.isoOpensRange_hom_ι, Sigma.ι_comp_desc]
   obtain ⟨c, hc, hres⟩ := exists_properPushforward_eq_of_isClopenDecomposition C sX
     (Sigma.desc fun j ↦ (W j).subschemeι) k
     (isClopenDecomposition_opensRange_sigmaι fun j ↦ (W j).subscheme)
@@ -213,8 +213,8 @@ theorem cycleDimensionLayerWideHom_eq_zero_of_mem_rationalEquivalences (C : Chow
       [IsIntegral Y] [IsLocallyNoetherian Y],
       schemeDeltaDimension C q = ((k + 1 : ℤ) : EInt) → ∀ (g : (rationalFunctions Y)ˣ)
         (b : CycleGroup C q k),
-        b.1 = principalCycle Y
-          ((rationalFunctionsEquivFunctionField Y).1 (g : rationalFunctions Y)) →
+        b.val = principalCycle Y
+          ((rationalFunctionsEquivFunctionField Y).val (g : rationalFunctions Y)) →
         cycleDimensionLayerWideHom C q k b = 0)
     (α : CycleGroup C sX k) (hα : α ∈ rationalEquivalences C sX k) :
     cycleDimensionLayerWideHom C sX k α = 0 :=

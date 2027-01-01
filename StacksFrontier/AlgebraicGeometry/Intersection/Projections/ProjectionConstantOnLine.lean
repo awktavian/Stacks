@@ -71,7 +71,7 @@ public theorem projection_eq_of_mem_linearSubspace_lineSubmodule [IsAlgClosed k]
   obtain ⟨f, hf, hfz⟩ := exists_eq_linearFunctionalPoint k V z.val hz
   have hzdom : (z.val : projectiveSpaceOfModule k V) ∈
       ((projectionDomain k V (pointSubmodule k V p) :
-        (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := z.2
+        (projectiveSpaceOfModule k V).Opens) : Set (projectiveSpaceOfModule k V)) := z.property
   rw [coe_mapDomain_subtype] at hzdom
   have hfW : f ∘ₗ (pointSubmodule k V p).subtype ≠ 0 := by
     intro h0
@@ -81,7 +81,7 @@ public theorem projection_eq_of_mem_linearSubspace_lineSubmodule [IsAlgClosed k]
       (fun g : Module.Dual k ↥(pointSubmodule k V p) => g ⟨w, hw⟩) h0)
   rw [projection_eq_linearFunctionalPoint k V (pointSubmodule k V p) z f hf hfW hfz]
   refine projection_eq_linearFunctionalPoint_of_mem k V (pointSubmodule k V p) y _ hfW
-    (lineSubmodule k V p z.val) (fun w hw => Submodule.mem_inf.mpr ⟨w.2, ?_⟩) hy
+    (lineSubmodule k V p z.val) (fun w hw => Submodule.mem_inf.mpr ⟨w.property, ?_⟩) hy
   rw [hfz, pointSubmodule_linearFunctionalPoint]
   exact LinearMap.mem_ker.mpr hw
 

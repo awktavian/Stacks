@@ -53,8 +53,13 @@ universe u
 variable (B : BigEtaleSite.{u})
 
 /-- Sheaves of abelian groups on the small étale site of an object of a big étale site admit
-sheafification: the site is essentially small, so Stacks 071H applies. -/
-public instance hasSheafify_smallEtale_addCommGrp (X : B.Scheme) :
+sheafification: the site is essentially small, so Stacks 071H applies.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem hasSheafify_smallEtale_addCommGrp (X : B.Scheme) :
     HasSheafify (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1} :=
   Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{u + 1, u, 0}
 
@@ -133,7 +138,7 @@ public theorem exists_commonStratification
     {F G : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}}
     (hF : IsConstructibleAbelianSheaf B X F) (hG : IsConstructibleAbelianSheaf B X G)
     (U : X.obj.affineOpens) :
-    ∃ s : ConstructibleStratification B X U.1, ∀ i,
+    ∃ s : ConstructibleStratification B X U.val, ∀ i,
       IsFiniteLocallyConstant (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
           ((smallEtaleAbelianPullback B (s.inclusion i)).obj F) ∧
         IsFiniteLocallyConstant (SmallEtale.topology B (s.piece i).obj (s.piece i).property)
@@ -200,12 +205,12 @@ public theorem isConstructibleAbelianSheaf_zero :
     IsConstructibleAbelianSheaf B X
       (0 : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{u + 1}) := by
   intro U
-  refine ⟨ConstructibleStratification.single B X U.1, fun i => ?_⟩
+  refine ⟨ConstructibleStratification.single B X U.val, fun i => ?_⟩
   have hP := isWeakSerreClass_isFiniteLocallyConstant_smallEtale B
-    ((ConstructibleStratification.single B X U.1).piece i)
+    ((ConstructibleStratification.single B X U.val).piece i)
   exact ObjectProperty.prop_of_isZero _
     ((smallEtaleAbelianPullback B
-      ((ConstructibleStratification.single B X U.1).inclusion i)).map_isZero (isZero_zero _))
+      ((ConstructibleStratification.single B X U.val).inclusion i)).map_isZero (isZero_zero _))
 
 /-- **Stacks 03RZ for abelian sheaves.** The constructible sheaves of abelian groups on the small
 étale site of a scheme form a weak Serre subcategory of all abelian sheaves on that site. -/

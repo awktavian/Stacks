@@ -75,28 +75,28 @@ private def cocycleZero (x y : A.Obj) : Zero (A.Cocycle x y) := ⟨⟨0, A.d_zer
 
 @[instance_reducible]
 private def cocycleAdd (x y : A.Obj) : Add (A.Cocycle x y) :=
-  ⟨fun f g => ⟨f.1 + g.1, by rw [A.d_add, f.2, g.2, add_zero]⟩⟩
+  ⟨fun f g => ⟨f.val + g.val, by rw [A.d_add, f.property, g.property, add_zero]⟩⟩
 
 @[instance_reducible]
 private def cocycleNeg (x y : A.Obj) : Neg (A.Cocycle x y) :=
-  ⟨fun f => ⟨-f.1, by rw [d_neg_eq, f.2, neg_zero]⟩⟩
+  ⟨fun f => ⟨-f.val, by rw [d_neg_eq, f.property, neg_zero]⟩⟩
 
 @[instance_reducible]
 private def cocycleSub (x y : A.Obj) : Sub (A.Cocycle x y) :=
-  ⟨fun f g => ⟨f.1 - g.1, by
-    rw [sub_eq_add_neg, A.d_add, d_neg_eq, f.2, g.2, neg_zero, add_zero]⟩⟩
+  ⟨fun f g => ⟨f.val - g.val, by
+    rw [sub_eq_add_neg, A.d_add, d_neg_eq, f.property, g.property, neg_zero, add_zero]⟩⟩
 
 @[instance_reducible]
 private def cocycleNatSMul (x y : A.Obj) : SMul ℕ (A.Cocycle x y) where
-  smul n f := ⟨n • f.1, by
+  smul n f := ⟨n • f.val, by
     induction n with
     | zero => simp [A.d_zero]
-    | succ n hn => rw [succ_nsmul, A.d_add, hn, f.2, add_zero]⟩
+    | succ n hn => rw [succ_nsmul, A.d_add, hn, f.property, add_zero]⟩
 
 @[instance_reducible]
 private def cocycleIntSMul (x y : A.Obj) : SMul ℤ (A.Cocycle x y) where
-  smul n f := ⟨n • f.1, by
-    rw [← Int.cast_smul_eq_zsmul R n f.1, A.d_smul, f.2, smul_zero]⟩
+  smul n f := ⟨n • f.val, by
+    rw [← Int.cast_smul_eq_zsmul R n f.val, A.d_smul, f.property, smul_zero]⟩
 
 attribute [local instance] cocycleZero cocycleAdd cocycleNeg cocycleSub cocycleNatSMul
   cocycleIntSMul
@@ -109,14 +109,14 @@ attribute [local instance] cocycleAddK
 
 @[instance_reducible]
 private noncomputable def cocycleAddCommGroup (x y : A.Obj) : AddCommGroup (A.Cocycle x y) :=
-  Function.Injective.addCommGroup (fun f : A.Cocycle x y => f.1) Subtype.val_injective rfl
+  Function.Injective.addCommGroup (fun f : A.Cocycle x y => f.val) Subtype.val_injective rfl
     (fun _ _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
 
 attribute [local instance] cocycleAddCommGroup
 
 private def homotopyBoundaries (x y : A.Obj) : AddSubgroup (A.Cocycle x y) where
   carrier := {f | ∃ h : A.Hom x y (-1),
-    f.1 = A.d' (show (-1 : ℤ) + 1 = 0 by omega) h}
+    f.val = A.d' (show (-1 : ℤ) + 1 = 0 by omega) h}
   zero_mem' := ⟨0, by
     change (0 : A.Hom x y 0) = A.d' (show (-1 : ℤ) + 1 = 0 by omega) (0 : A.Hom x y (-1))
     simpa [d'] using
@@ -124,16 +124,16 @@ private def homotopyBoundaries (x y : A.Obj) : AddSubgroup (A.Cocycle x y) where
   add_mem' := by
     rintro f g ⟨f', hf⟩ ⟨g', hg⟩
     refine ⟨f' + g', ?_⟩
-    change f.1 + g.1 = A.d' (show (-1 : ℤ) + 1 = 0 by omega) (f' + g')
-    have hf' : f.1 = A.d f' := by simpa [d'] using hf
-    have hg' : g.1 = A.d g' := by simpa [d'] using hg
+    change f.val + g.val = A.d' (show (-1 : ℤ) + 1 = 0 by omega) (f' + g')
+    have hf' : f.val = A.d f' := by simpa [d'] using hf
+    have hg' : g.val = A.d g' := by simpa [d'] using hg
     simpa only [d'] using (by rw [hf', hg', A.d_add] :
-      f.1 + g.1 = A.d (f' + g'))
+      f.val + g.val = A.d (f' + g'))
   neg_mem' := by
     rintro f ⟨h, hh⟩
     refine ⟨-h, ?_⟩
-    change -f.1 = A.d' (show (-1 : ℤ) + 1 = 0 by omega) (-h)
-    have hh' : f.1 = A.d h := by simpa [d'] using hh
+    change -f.val = A.d' (show (-1 : ℤ) + 1 = 0 by omega) (-h)
+    have hh' : f.val = A.d h := by simpa [d'] using hh
     simp only [d']
     rw [d_neg_eq, ← hh']
 
@@ -143,7 +143,7 @@ private theorem homotopySetoid_eq_boundaries_leftRel (x y : A.Obj) :
   intro f g
   change A.Homotopic f g ↔ QuotientAddGroup.leftRel (homotopyBoundaries A x y) f g
   rw [QuotientAddGroup.leftRel_apply]
-  change (∃ h : A.Hom x y (-1), f.1 - g.1 =
+  change (∃ h : A.Hom x y (-1), f.val - g.val =
       A.d' (show (-1 : ℤ) + 1 = 0 by omega) h) ↔
     -f + g ∈ homotopyBoundaries A x y
   constructor
@@ -247,7 +247,7 @@ public noncomputable def homotopyPreadditive : Preadditive A.K := by
           have heq : A.compCocycle g (f + f') =
               A.compCocycle g f + A.compCocycle g f' := by
             apply Subtype.ext
-            exact A.comp_add_right (by omega) g.1 f.1 f'.1
+            exact A.comp_add_right (by omega) g.val f.val f'.val
           rw [heq]
   · intro X Y Z f g g'
     induction f using Quotient.inductionOn with
@@ -270,7 +270,7 @@ public noncomputable def homotopyPreadditive : Preadditive A.K := by
           have heq : A.compCocycle (g + g') f =
               A.compCocycle g f + A.compCocycle g' f := by
             apply Subtype.ext
-            exact A.comp_add_left (by omega) g.1 g'.1 f.1
+            exact A.comp_add_left (by omega) g.val g'.val f.val
           rw [heq]
 
 /-- The sum of two morphisms of the preadditive structure on `K(A)` is the class of the sum of
@@ -278,7 +278,8 @@ any two representing cocycles. -/
 public theorem homotopyPreadditive_mk_add (x y : A.Obj) (f g : A.Cocycle x y) :
     letI : AddCommGroup (A.HomotopyClass x y) := (homotopyPreadditive A).homGroup x y
     Quotient.mk (A.homotopySetoid x y) f + Quotient.mk (A.homotopySetoid x y) g =
-      Quotient.mk (A.homotopySetoid x y) ⟨f.1 + g.1, by rw [A.d_add, f.2, g.2, add_zero]⟩ :=
+      Quotient.mk (A.homotopySetoid x y) ⟨f.val + g.val,
+          by rw [A.d_add, f.property, g.property, add_zero]⟩ :=
   homotopyClass_mk_add A x y f g
 
 /-- The zero morphism of the preadditive structure on `K(A)` is the class of the zero
@@ -297,7 +298,7 @@ public theorem homotopyPreadditive_zero (x y : A.Obj) :
 
 private theorem homotopyClass_subsingleton (x y : A.Obj)
     (h : Subsingleton (A.Hom x y 0)) : Subsingleton (A.HomotopyClass x y) := by
-  let : Subsingleton (A.Cocycle x y) := ⟨fun f g => Subtype.ext (h.elim f.1 g.1)⟩
+  let : Subsingleton (A.Cocycle x y) := ⟨fun f g => Subtype.ext (h.elim f.val g.val)⟩
   infer_instance
 
 private theorem homotopyZeroIsZero (P : Preadditive A.K) :
@@ -354,7 +355,7 @@ public theorem homotopyShiftAdditiveIso (n : ℤ) :
       apply Quotient.sound
       have heq : F.mapCocycle (f + g) = F.mapCocycle f + F.mapCocycle g := by
         apply Subtype.ext
-        exact F.map_add f.1 g.1
+        exact F.map_add f.val g.val
       rw [heq]
 
 private def zeroSplitShortExact (x : A.Obj) :
@@ -467,12 +468,12 @@ private theorem negativeCone_rotate_distinguished {x y : A.Obj}
       have hbneg :
           (Quotient.mk (A.homotopySetoid (S.cone f)
             ((S.shift.shiftFunctor 1).obj x))
-            (⟨-E.b.1, by
-              rw [d_neg_eq, E.b.2, neg_zero]⟩ : A.Cocycle _ _)) = -q :=
+            (⟨-E.b.val, by
+              rw [d_neg_eq, E.b.property, neg_zero]⟩ : A.Cocycle _ _)) = -q :=
         homotopyClass_mk_neg A (show A.K from S.cone f)
           (show A.K from (S.shift.shiftFunctor 1).obj x) E.b
       have ht : T.rotate.mor₂ = (-q) ≫ eqToHom hx.symm := by
-        change (Quotient.mk _ (⟨-E.b.1, _⟩ : A.Cocycle _ _)) ≫
+        change (Quotient.mk _ (⟨-E.b.val, _⟩ : A.Cocycle _ _)) ≫
           eqToHom hx.symm = _
         rw [hbneg]
       have hu : U.mor₂ = q := rfl
@@ -562,7 +563,7 @@ private theorem d_projection {R : Type w} [CommRing R]
     {A : DGCategory.{v, u} R} {x y z : A.Obj}
     (E : GradedSplitShortExact (A := A) x y z) :
     A.d E.π = -A.comp (by omega : (1 : ℤ) + 0 = 1)
-      (connectingHom E) E.b.1 := by
+      (connectingHom E) E.b.val := by
   have h := connectingHom_comp E
   rw [d_neg_eq] at h
   rw [h]
@@ -574,37 +575,37 @@ private theorem split_map_closed {R : Type w} [CommRing R]
     (U : GradedSplitShortExact (A := A) x y' z')
     (q : A.Cocycle z z')
     (hδ : A.comp (by omega : (1 : ℤ) + 0 = 1)
-      (connectingHom U) q.1 = connectingHom T) :
-    A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) U.a.1 T.π +
+      (connectingHom U) q.val = connectingHom T) :
+    A.d (A.comp (by omega : (0 : ℤ) + 0 = 0) U.a.val T.π +
       A.comp (by omega : (0 : ℤ) + 0 = 0) U.s
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 T.b.1)) = 0 := by
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val T.b.val)) = 0 := by
   have hδb : A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom U)
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 T.b.1) =
-      A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom T) T.b.1 := by
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val T.b.val) =
+      A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom T) T.b.val := by
     calc
       _ = A.comp (by omega : (1 : ℤ) + 0 = 1)
           (A.comp (by omega : (1 : ℤ) + 0 = 1)
-            (connectingHom U) q.1) T.b.1 :=
+            (connectingHom U) q.val) T.b.val :=
         A.assoc (l := 1) (m := 0) (n := 0) (p := 0) (q := 1) (r := 1)
           (by omega) (by omega) (by omega) (by omega)
-          (connectingHom U) q.1 T.b.1
+          (connectingHom U) q.val T.b.val
       _ = _ := by rw [hδ]
   have hterm :
       A.comp (by omega : (1 : ℤ) + 0 = 1)
-        (A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.1 (connectingHom U))
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 T.b.1) =
-      A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.1
-        (A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom T) T.b.1) := by
+        (A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.val (connectingHom U))
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val T.b.val) =
+      A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.val
+        (A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom T) T.b.val) := by
     calc
-      _ = A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.1
+      _ = A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.val
           (A.comp (by omega : (1 : ℤ) + 0 = 1) (connectingHom U)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 T.b.1)) :=
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val T.b.val)) :=
         (A.assoc (l := 0) (m := 1) (n := 0) (p := 1) (q := 1) (r := 1)
-          (by omega) (by omega) (by omega) (by omega) U.a.1
+          (by omega) (by omega) (by omega) (by omega) U.a.val
           (connectingHom U)
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 T.b.1)).symm
-      _ = _ := congrArg (fun t => A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.1 t) hδb
-  simp [A.d_add, A.leibniz, U.a.2, q.2, T.b.2, d_projection T,
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val T.b.val)).symm
+      _ = _ := congrArg (fun t => A.comp (by omega : (0 : ℤ) + 1 = 1) U.a.val t) hδb
+  simp [A.d_add, A.leibniz, U.a.property, q.property, T.b.property, d_projection T,
     ← comp_connectingHom U, comp_neg_right, hterm]
 
 private theorem split_map_inverse {R : Type w} [CommRing R]
@@ -614,22 +615,22 @@ private theorem split_map_inverse {R : Type w} [CommRing R]
     (q : A.Hom z z' 0) (r : A.Hom z' z 0)
     (hqr : A.comp (by omega : (0 : ℤ) + 0 = 0) r q = A.id z) :
     A.comp (by omega : (0 : ℤ) + 0 = 0)
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) T.a.1 U.π +
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) T.a.val U.π +
         A.comp (by omega : (0 : ℤ) + 0 = 0) T.s
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) r U.b.1))
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) U.a.1 T.π +
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) r U.b.val))
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) U.a.val T.π +
         A.comp (by omega : (0 : ℤ) + 0 = 0) U.s
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) q T.b.1)) = A.id y := by
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) q T.b.val)) = A.id y := by
   have hUb := comp_zero U
   simp only [A.comp_add_left, A.comp_add_right]
-  rw [← comp_assoc_zero T.a.1 U.π _, comp_assoc_zero U.π U.a.1 T.π,
+  rw [← comp_assoc_zero T.a.val U.π _, comp_assoc_zero U.π U.a.val T.π,
     U.π_a, A.id_comp]
-  rw [← comp_assoc_zero T.a.1 U.π _, comp_assoc_zero U.π U.s _, U.π_s]
-  rw [← comp_assoc_zero T.s _ _, ← comp_assoc_zero r U.b.1 _,
-    comp_assoc_zero U.b.1 U.a.1 T.π, hUb]
-  rw [← comp_assoc_zero T.s _ _, ← comp_assoc_zero r U.b.1 _,
-    comp_assoc_zero U.b.1 U.s _, U.b_s, A.id_comp,
-    comp_assoc_zero r q T.b.1, hqr, A.id_comp]
+  rw [← comp_assoc_zero T.a.val U.π _, comp_assoc_zero U.π U.s _, U.π_s]
+  rw [← comp_assoc_zero T.s _ _, ← comp_assoc_zero r U.b.val _,
+    comp_assoc_zero U.b.val U.a.val T.π, hUb]
+  rw [← comp_assoc_zero T.s _ _, ← comp_assoc_zero r U.b.val _,
+    comp_assoc_zero U.b.val U.s _, U.b_s, A.id_comp,
+    comp_assoc_zero r q T.b.val, hqr, A.id_comp]
   simpa using T.a_π_add_s_b
 
 
@@ -687,124 +688,124 @@ private theorem exists_cone_identification (hS : S.shift.RoundTripCoherent)
       _ = g := by
         exact Category.id_comp (self := (inferInstance : Category A.Comp))
           (g : (show A.Comp from z) ⟶ (show A.Comp from (Sh.shiftFunctor 1).obj x))
-  have hδ : A.comp (by omega : (1 : ℤ) + 0 = 1) δ' q.1 = δ := by
+  have hδ : A.comp (by omega : (1 : ℤ) + 0 = 1) δ' q.val = δ := by
     apply (Sh.toShift 1 z x 0).injective
     have hcomp := Sh.toShift_comp_right (n := 1) (x := z) (y := z₁)
-      (z := x) (l := 0) (m := 0) δ' q.1
+      (z := x) (l := 0) (m := 0) δ' q.val
     have hcomp' : (Sh.toShift 1 z x 0)
-        (A.comp (by omega : (1 : ℤ) + 0 = 1) δ' q.1) =
-        A.comp (by omega : (0 : ℤ) + 0 = 0) ((Sh.toShift 1 z₁ x 0) δ') q.1 := by
+        (A.comp (by omega : (1 : ℤ) + 0 = 1) δ' q.val) =
+        A.comp (by omega : (0 : ℤ) + 0 = 0) ((Sh.toShift 1 z₁ x 0) δ') q.val := by
       simpa using hcomp
     rw [hcomp']
     change A.comp (by omega : (0 : ℤ) + 0 = 0)
-        ((Sh.toShift 1 z₁ x 0) δ') q.1 = (Sh.toShift 1 z x 0) δ
+        ((Sh.toShift 1 z₁ x 0) δ') q.val = (Sh.toShift 1 z x 0) δ
     rw [show (Sh.toShift 1 z₁ x 0) δ' =
-        (Sh.shiftFunctor 1).map f.1 by
+        (Sh.shiftFunctor 1).map f.val by
           exact congrArg Subtype.val (S.cone_connecting f)]
     change A.comp (by omega : (0 : ℤ) + 0 = 0)
-        ((Sh.shiftFunctor 1).map f.1) q.1 =
+        ((Sh.shiftFunctor 1).map f.val) q.val =
       (Sh.toShift 1 z x 0) δ
     have hval := congrArg (fun h : (show A.Comp from z) ⟶
-      (show A.Comp from (Sh.shiftFunctor 1).obj x) => h.1) hcat
+      (show A.Comp from (Sh.shiftFunctor 1).obj x) => h.val) hcat
     change A.comp (by omega : (0 : ℤ) + 0 = 0)
-        ((Sh.shiftFunctor 1).map f.1) q.1 =
+        ((Sh.shiftFunctor 1).map f.val) q.val =
       (Sh.toShift 1 z x 0) δ at hval
     simpa [g, ShiftAxiomBIso.connectingCocycle] using hval
   let uVal : A.Hom y (S.cone f) 0 :=
-      A.comp (by omega : (0 : ℤ) + 0 = 0) F.a.1 E.π +
+      A.comp (by omega : (0 : ℤ) + 0 = 0) F.a.val E.π +
       A.comp (by omega : (0 : ℤ) + 0 = 0) F.s
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 E.b.1)
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val E.b.val)
   have huClosed : A.d uVal = 0 := split_map_closed E F q hδ
   let u : A.Cocycle y (S.cone f) := ⟨uVal, huClosed⟩
-  have hqinvq : A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 qinv.1 = A.id z₁ :=
+  have hqinvq : A.comp (by omega : (0 : ℤ) + 0 = 0) q.val qinv.val = A.id z₁ :=
     congrArg Subtype.val (Sh.reshiftIso z).hom_inv_id
-  have hδinv : A.comp (by omega : (1 : ℤ) + 0 = 1) δ qinv.1 = δ' := by
+  have hδinv : A.comp (by omega : (1 : ℤ) + 0 = 1) δ qinv.val = δ' := by
     calc
       _ = A.comp (by omega : (1 : ℤ) + 0 = 1) δ'
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 qinv.1) := by
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val qinv.val) := by
             rw [← hδ]
             exact (A.assoc (l := 1) (m := 0) (n := 0) (p := 0) (q := 1) (r := 1)
-              (by omega) (by omega) (by omega) (by omega) δ' q.1 qinv.1).symm
+              (by omega) (by omega) (by omega) (by omega) δ' q.val qinv.val).symm
       _ = _ := by rw [hqinvq, A.comp_id]
   let vVal : A.Hom (S.cone f) y 0 :=
-    A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.1 F.π +
+    A.comp (by omega : (0 : ℤ) + 0 = 0) E.a.val F.π +
       A.comp (by omega : (0 : ℤ) + 0 = 0) E.s
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1 F.b.1)
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val F.b.val)
   have hvClosed : A.d vVal = 0 := split_map_closed F E qinv hδinv
   let v : A.Cocycle (S.cone f) y := ⟨vVal, hvClosed⟩
-  have hqqRaw : A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1 q.1 = A.id z :=
+  have hqqRaw : A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val q.val = A.id z :=
     congrArg Subtype.val (Sh.reshiftIso z).inv_hom_id
   have hEba := comp_zero E
   have hFba := comp_zero F
   have hvuRaw : A.comp (by omega : (0 : ℤ) + 0 = 0) vVal uVal = A.id y :=
-    split_map_inverse E F q.1 qinv.1 hqqRaw
+    split_map_inverse E F q.val qinv.val hqqRaw
   have huvRaw : A.comp (by omega : (0 : ℤ) + 0 = 0) uVal vVal = A.id (S.cone f) :=
-    split_map_inverse F E qinv.1 q.1 hqinvq
-  have hUA : A.comp (by omega : (0 : ℤ) + 0 = 0) uVal E.a.1 = F.a.1 := by
+    split_map_inverse F E qinv.val q.val hqinvq
+  have hUA : A.comp (by omega : (0 : ℤ) + 0 = 0) uVal E.a.val = F.a.val := by
     dsimp [uVal]
-    rw [A.comp_add_left, ← comp_assoc_zero F.a.1 E.π E.a.1, E.π_a, A.comp_id,
-      comp_assoc_zero F.s q.1 E.b.1,
-      ← comp_assoc_zero (A.comp (by omega : (0 : ℤ) + 0 = 0) F.s q.1) E.b.1 E.a.1,
-      ← comp_assoc_zero F.s q.1 _, hEba]
+    rw [A.comp_add_left, ← comp_assoc_zero F.a.val E.π E.a.val, E.π_a, A.comp_id,
+      comp_assoc_zero F.s q.val E.b.val,
+      ← comp_assoc_zero (A.comp (by omega : (0 : ℤ) + 0 = 0) F.s q.val) E.b.val E.a.val,
+      ← comp_assoc_zero F.s q.val _, hEba]
     simp
-  have hUB : A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1 uVal =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 E.b.1 := by
+  have hUB : A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val uVal =
+      A.comp (by omega : (0 : ℤ) + 0 = 0) q.val E.b.val := by
     dsimp [uVal]
     rw [A.comp_add_right]
-    have h1 : A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1
-        (A.comp (by omega : (0 : ℤ) + 0 = 0) F.a.1 E.π) = 0 := by
+    have h1 : A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val
+        (A.comp (by omega : (0 : ℤ) + 0 = 0) F.a.val E.π) = 0 := by
       calc
         _ = A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1 F.a.1) E.π :=
-          comp_assoc_zero F.b.1 F.a.1 E.π
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val F.a.val) E.π :=
+          comp_assoc_zero F.b.val F.a.val E.π
         _ = 0 := by rw [hFba]; simp
-    have h2 : A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1
+    have h2 : A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val
         (A.comp (by omega : (0 : ℤ) + 0 = 0) F.s
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 E.b.1)) =
-        A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 E.b.1 := by
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val E.b.val)) =
+        A.comp (by omega : (0 : ℤ) + 0 = 0) q.val E.b.val := by
       calc
         _ = A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1 F.s)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 E.b.1) :=
-          comp_assoc_zero F.b.1 F.s (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 E.b.1)
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val F.s)
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val E.b.val) :=
+          comp_assoc_zero F.b.val F.s (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val E.b.val)
         _ = _ := by rw [F.b_s, A.id_comp]
     rw [h1, h2]
     simp
-  have htermUB : A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1
-      (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1 uVal) = E.b.1 := by
+  have htermUB : A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val
+      (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val uVal) = E.b.val := by
     calc
-      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.1 E.b.1) := congrArg
-            (fun t => A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1 t) hUB
+      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) q.val E.b.val) := congrArg
+            (fun t => A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val t) hUB
       _ = A.comp (by omega : (0 : ℤ) + 0 = 0)
-          (A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1 q.1) E.b.1 :=
-        comp_assoc_zero qinv.1 q.1 E.b.1
+          (A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val q.val) E.b.val :=
+        comp_assoc_zero qinv.val q.val E.b.val
       _ = _ := by rw [hqqRaw, A.id_comp]
-  have hva : A.comp (by omega : (0 : ℤ) + 0 = 0) vVal F.a.1 = E.a.1 := by
-    calc A.comp (by omega : (0 : ℤ) + 0 = 0) vVal F.a.1
+  have hva : A.comp (by omega : (0 : ℤ) + 0 = 0) vVal F.a.val = E.a.val := by
+    calc A.comp (by omega : (0 : ℤ) + 0 = 0) vVal F.a.val
         = A.comp (by omega : (0 : ℤ) + 0 = 0) vVal
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) uVal E.a.1) := by rw [hUA]
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) uVal E.a.val) := by rw [hUA]
       _ = A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) vVal uVal) E.a.1 :=
-          comp_assoc_zero vVal uVal E.a.1
-      _ = E.a.1 := by rw [hvuRaw, A.id_comp]
-  have hvb : A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 vVal =
-      A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1 F.b.1 := by
-    calc A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.1 vVal
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) vVal uVal) E.a.val :=
+          comp_assoc_zero vVal uVal E.a.val
+      _ = E.a.val := by rw [hvuRaw, A.id_comp]
+  have hvb : A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val vVal =
+      A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val F.b.val := by
+    calc A.comp (by omega : (0 : ℤ) + 0 = 0) E.b.val vVal
         = A.comp (by omega : (0 : ℤ) + 0 = 0)
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1
-              (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1 uVal)) vVal := by
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val
+              (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val uVal)) vVal := by
           rw [htermUB]
-      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1
+      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val
             (A.comp (by omega : (0 : ℤ) + 0 = 0)
-              (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1 uVal) vVal) :=
-          (comp_assoc_zero qinv.1
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1 uVal) vVal).symm
-      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1
-            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.1
+              (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val uVal) vVal) :=
+          (comp_assoc_zero qinv.val
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val uVal) vVal).symm
+      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val
+            (A.comp (by omega : (0 : ℤ) + 0 = 0) F.b.val
               (A.comp (by omega : (0 : ℤ) + 0 = 0) uVal vVal)) := by
-          rw [comp_assoc_zero F.b.1 uVal vVal]
-      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1 F.b.1 := by
+          rw [comp_assoc_zero F.b.val uVal vVal]
+      _ = A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val F.b.val := by
           rw [huvRaw, A.comp_id]
   exact ⟨u, v, q, qinv, Subtype.ext hvuRaw, Subtype.ext huvRaw,
     Subtype.ext hqqRaw, Subtype.ext hqinvq, Subtype.ext hva, Subtype.ext hvb, hm'⟩
@@ -939,13 +940,13 @@ private theorem rotate_negativeCone_iso_associated (hS : S.shift.RoundTripCohere
       rw [Category.assoc,
         ← Category.assoc (eqToHom hw.symm) (eqToHom hw) kqinv,
         eqToHom_trans, eqToHom_refl, Category.id_comp]
-    have hneg : A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1
-        (-((S.coneSequence (S.shift.shiftedConnecting E)).b.1)) =
-        -A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.1
-          ((S.coneSequence (S.shift.shiftedConnecting E)).b.1) :=
-      by simpa using (A.comp_sub_right (by omega : (0 : ℤ) + 0 = 0) qinv.1
+    have hneg : A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val
+        (-((S.coneSequence (S.shift.shiftedConnecting E)).b.val)) =
+        -A.comp (by omega : (0 : ℤ) + 0 = 0) qinv.val
+          ((S.coneSequence (S.shift.shiftedConnecting E)).b.val) :=
+      by simpa using (A.comp_sub_right (by omega : (0 : ℤ) + 0 = 0) qinv.val
         (0 : A.Hom _ _ 0) ((S.coneSequence
-          (S.shift.shiftedConnecting E)).b.1))
+          (S.shift.shiftedConnecting E)).b.val))
     have h1 : A.compCocycle qinv (-((S.coneSequence (S.shift.shiftedConnecting E)).b)) =
         -(A.compCocycle qinv ((S.coneSequence (S.shift.shiftedConnecting E)).b)) :=
           Subtype.ext hneg
@@ -1271,7 +1272,7 @@ public noncomputable def homotopyPretriangulatedIso (hS : S.shift.RoundTripCoher
     letI : HasShift A.K ℤ := S.shift.kShift
     letI : ∀ n : ℤ, (shiftFunctor A.K n).Additive := fun n => homotopyShiftAdditiveIso A S n
     Pretriangulated A.K :=
-  (homotopyPretriangulatedBundledIso A S hS).1
+  (homotopyPretriangulatedBundledIso A S hS).val
 
 /-- The distinguished triangles of the pretriangulated structure on `K(A)` are exactly the
 triangles isomorphic to that of an admissible short exact sequence. -/
@@ -1284,7 +1285,7 @@ public theorem distinguishedTriangles_homotopyPretriangulatedIso
     letI : ∀ n : ℤ, (shiftFunctor A.K n).Additive := fun n => homotopyShiftAdditiveIso A S n
     (homotopyPretriangulatedIso A S hS).distinguishedTriangles =
       {U | IsDistinguishedTriangleIso A S U} :=
-  (homotopyPretriangulatedBundledIso A S hS).2
+  (homotopyPretriangulatedBundledIso A S hS).property
 
 private lemma transport_across_iso {C : Type u} [Category.{v} C]
     {Y₁ Y₂ X₁ X₂ : C} (e₁ : Y₁ ≅ X₁) (e₂ : Y₂ ≅ X₂)

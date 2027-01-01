@@ -188,7 +188,7 @@ theorem isQuasicoherentOnSite_moduleLowerShriekU_inverseImage
     ((moduleLowerShriekU B S hS 𝒳).obj
       ((moduleInverseImageU B S hS 𝒳).obj H)).IsQuasicoherentOnSite := by
   refine ⟨fun U ↦ ⟨Σ w : 𝒳.val.val.obj, {g : w ⟶ U // goodPresieve 𝒳 U g}, fun i ↦ i.1,
-    fun i ↦ i.2.1, ?_, fun i ↦ ?_⟩⟩
+    fun i ↦ i.2.val, ?_, fun i ↦ ?_⟩⟩
   · refine GrothendieckTopology.superset_covering _ ?_ (goodPresieve_generate_mem 𝒳 U)
     rintro Z h ⟨Y', h', g, hg, rfl⟩
     exact ⟨Y', h', g, Presieve.ofArrows.mk (⟨Y', g, hg⟩ :

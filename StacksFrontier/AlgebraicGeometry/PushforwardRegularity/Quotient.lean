@@ -170,8 +170,8 @@ public lemma exists_resF_div_of_local [QuasiCompact f] [QuasiSeparated f]
     (fun y => (U y).isOpen) fun z hz => Set.mem_iUnion.mpr ⟨⟨z, hz⟩, hyU ⟨z, hz⟩⟩
   -- The pairwise discrepancies are annihilated by `r`, so they die over a smaller `V''`.
   choose V'' hsV'' hV''le hV''germ using fun i j : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} =>
-    exists_nbhd_germ_resF_sub_eq_zero f F hflat hV hs r ha ξ (hUaff i.1) (hUaff j.1) (hUV i.1)
-      (hUV j.1) (hζ i.1) (hζ j.1)
+    exists_nbhd_germ_resF_sub_eq_zero f F hflat hV hs r ha ξ (hUaff i.val) (hUaff j.val) (hUV i.val)
+      (hUV j.val) (hζ i.val) (hζ j.val)
   set V₃ : S.Opens := V ⊓ ⨅ i : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T},
     ⨅ j : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T}, V'' i j
   have hsV₃ : s ∈ V₃ :=
@@ -180,40 +180,40 @@ public lemma exists_resF_div_of_local [QuasiCompact f] [QuasiSeparated f]
   have hV₃V'' : ∀ i j, V₃ ≤ V'' i j := fun i j =>
     inf_le_right.trans ((iInf_le _ i).trans (iInf_le _ j))
   have hpre₃ : (f ⁻¹ᵁ V₃ : X.Opens) ≤ f ⁻¹ᵁ V := fun _ hz => hV₃V hz
-  set C : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} → X.Opens := fun i => U i.1 ⊓ f ⁻¹ᵁ V₃
-  have hCU : ∀ i, C i ≤ U i.1 := fun i => inf_le_left
+  set C : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} → X.Opens := fun i => U i.val ⊓ f ⁻¹ᵁ V₃
+  have hCU : ∀ i, C i ≤ U i.val := fun i => inf_le_left
   have hCpre : ∀ i, C i ≤ f ⁻¹ᵁ V₃ := fun i => inf_le_right
-  have hcompat : ∀ i j, resF F (inf_le_left.trans (hCU i) : C i ⊓ C j ≤ U i.1) (ζ i.1) =
-      resF F (inf_le_right.trans (hCU j) : C i ⊓ C j ≤ U j.1) (ζ j.1) :=
+  have hcompat : ∀ i j, resF F (inf_le_left.trans (hCU i) : C i ⊓ C j ≤ U i.val) (ζ i.val) =
+      resF F (inf_le_right.trans (hCU j) : C i ⊓ C j ≤ U j.val) (ζ j.val) :=
     fun i j => section_ext_F F _ _ fun y hy => by
-    have hyij : y ∈ U i.1 ⊓ U j.1 := ⟨hCU i hy.1, hCU j hy.2⟩
+    have hyij : y ∈ U i.val ⊓ U j.val := ⟨hCU i hy.1, hCU j hy.2⟩
     have h0 := hV''germ i j y hyij (hV₃V'' i j hy.1.2)
     rw [germF_sub F y hyij,
-      germ_resF F (inf_le_left : U i.1 ⊓ U j.1 ≤ U i.1) (ζ i.1) y hyij,
-      germ_resF F (inf_le_right : U i.1 ⊓ U j.1 ≤ U j.1) (ζ j.1) y hyij, sub_eq_zero] at h0
-    rwa [germ_resF F (inf_le_left.trans (hCU i) : C i ⊓ C j ≤ U i.1) (ζ i.1) y hy,
-      germ_resF F (inf_le_right.trans (hCU j) : C i ⊓ C j ≤ U j.1) (ζ j.1) y hy]
+      germ_resF F (inf_le_left : U i.val ⊓ U j.val ≤ U i.val) (ζ i.val) y hyij,
+      germ_resF F (inf_le_right : U i.val ⊓ U j.val ≤ U j.val) (ζ j.val) y hyij, sub_eq_zero] at h0
+    rwa [germ_resF F (inf_le_left.trans (hCU i) : C i ⊓ C j ≤ U i.val) (ζ i.val) y hy,
+      germ_resF F (inf_le_right.trans (hCU j) : C i ⊓ C j ≤ U j.val) (ζ j.val) y hy]
   obtain ⟨ζ₀, hζ₀⟩ := exists_glue F (f ⁻¹ᵁ V₃) C
     (fun z hz => by
       obtain ⟨i, hi, hzi⟩ := Set.mem_iUnion₂.mp (hT (hV₃V hz))
       exact Opens.mem_iSup.mpr ⟨⟨i, hi⟩, hzi, hz⟩)
-    hCpre (fun i => resF F (hCU i) (ζ i.1)) fun i j =>
-      (resF_resF F (hCU i) (inf_le_left : C i ⊓ C j ≤ C i) (ζ i.1)).trans ((hcompat i j).trans
-        (resF_resF F (hCU j) (inf_le_right : C i ⊓ C j ≤ C j) (ζ j.1)).symm)
+    hCpre (fun i => resF F (hCU i) (ζ i.val)) fun i j =>
+      (resF_resF F (hCU i) (inf_le_left : C i ⊓ C j ≤ C i) (ζ i.val)).trans ((hcompat i j).trans
+        (resF_resF F (hCU j) (inf_le_right : C i ⊓ C j ≤ C j) (ζ j.val)).symm)
   refine ⟨V₃, hsV₃, hV₃V, hpre₃, ζ₀, ?_⟩
   refine section_ext_F F _ _ fun y hy => ?_
   obtain ⟨i, hi, hyi⟩ := Set.mem_iUnion₂.mp (hT (hV₃V hy))
   set I : {x : (f ⁻¹ᵁ V : X.Opens) // x ∈ T} := ⟨i, hi⟩
   have hyC : y ∈ C I := ⟨hyi, hy⟩
-  have e2 : resF F (hCU I) (resF F (hUV I.1) ξ) =
-      (f.appLE V (C I) ((hCU I).trans (hUV I.1)) r) • resF F (hCU I) (ζ I.1) := by
-    rw [hζ I.1, resF_smul_appLE f F (hUV I.1) (hCU I) r (ζ I.1)]
+  have e2 : resF F (hCU I) (resF F (hUV I.val) ξ) =
+      (f.appLE V (C I) ((hCU I).trans (hUV I.val)) r) • resF F (hCU I) (ζ I.val) := by
+    rw [hζ I.val, resF_smul_appLE f F (hUV I.val) (hCU I) r (ζ I.val)]
   have e3 : resF F (hCpre I) ((f.appLE V (f ⁻¹ᵁ V₃) hpre₃ r) • ζ₀) =
-      (f.appLE V (C I) ((hCU I).trans (hUV I.1)) r) • resF F (hCU I) (ζ I.1) := by
+      (f.appLE V (C I) ((hCU I).trans (hUV I.val)) r) • resF F (hCU I) (ζ I.val) := by
     rw [resF_smul_appLE f F hpre₃ (hCpre I) r ζ₀, hζ₀ I]
   rw [← germ_resF F (hCpre I) (resF F hpre₃ ξ) y hyC,
     ← germ_resF F (hCpre I) ((f.appLE V (f ⁻¹ᵁ V₃) hpre₃ r) • ζ₀) y hyC,
-    e3, resF_resF F hpre₃ (hCpre I) ξ, ← e2, resF_resF F (hUV I.1) (hCU I) ξ]
+    e3, resF_resF F hpre₃ (hCpre I) ξ, ← e2, resF_resF F (hUV I.val) (hCU I) ξ]
 
 /-- **Local divisibility.** A section of `F` annihilated by the quotient map
 `F ⟶ cokernel m` is, near every point, the pullback of `r` times a section.
@@ -368,7 +368,7 @@ public theorem exists_smul_eq_of_stalkMap_cokernel_eq_zero [QuasiCompact f] [Qua
   -- Local divisibility at every point, then assembly.
   obtain ⟨V₃, hsV₃, hV₃V₂, hpre₃, ζ, hζ⟩ := exists_resF_div_of_local f F hflat hV₂aff hsV₂ r₂
     (by rwa [hgr₂]) ξ₂ fun y =>
-      exists_local_div_of_cokernel_app_eq_zero f F m r₂ hm₂ le_rfl ξ₂ h0 y.2
+      exists_local_div_of_cokernel_app_eq_zero f F m r₂ hm₂ le_rfl ξ₂ h0 y.property
   refine ⟨pushforwardGerm f F s V₃ hsV₃ ζ, ?_⟩
   have happ₃ : f.app V₃ (S.presheaf.map (homOfLE hV₃V₂).op r₂) =
       f.appLE V₂ (f ⁻¹ᵁ V₃) hpre₃ r₂ :=

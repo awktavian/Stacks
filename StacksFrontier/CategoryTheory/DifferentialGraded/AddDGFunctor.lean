@@ -89,12 +89,12 @@ theorem map_d' {x y : A.Obj} {n m : ℤ} (h : n + 1 = m) (f : A.Hom x y n) :
   exact F.map_d f
 
 /-- The image of a cocycle is a cocycle. -/
-theorem map_cocycle {x y : A.Obj} (f : A.Cocycle x y) : B.d (F.map f.1) = 0 := by
-  rw [← F.map_d, f.2, F.map_zero]
+theorem map_cocycle {x y : A.Obj} (f : A.Cocycle x y) : B.d (F.map f.val) = 0 := by
+  rw [← F.map_d, f.property, F.map_zero]
 
 /-- The cocycle `F.map f` for a cocycle `f`. -/
 def mapCocycle {x y : A.Obj} (f : A.Cocycle x y) : B.Cocycle (F.obj x) (F.obj y) :=
-  ⟨F.map f.1, F.map_cocycle f⟩
+  ⟨F.map f.val, F.map_cocycle f⟩
 
 /-- The induced map on homotopy classes. -/
 def mapHomotopyClass {x y : A.Obj} (f : A.HomotopyClass x y) :
@@ -103,7 +103,7 @@ def mapHomotopyClass {x y : A.Obj} (f : A.HomotopyClass x y) :
     (fun f₁ f₂ hf => by
       obtain ⟨h, hh⟩ := hf
       refine ⟨F.map h, ?_⟩
-      change F.map f₁.1 - F.map f₂.1 = _
+      change F.map f₁.val - F.map f₂.val = _
       rw [← F.map_sub, hh, F.map_d']) f
 
 /-- The induced functor on homotopy categories. -/
@@ -113,7 +113,7 @@ def onK : A.K ⥤ B.K where
   map_id x := congrArg (Quotient.mk _) (Subtype.ext (F.map_id x))
   map_comp {x y z} f g := by
     refine Quotient.inductionOn₂ f g (fun f g => ?_)
-    exact congrArg (Quotient.mk _) (Subtype.ext (F.map_comp _ g.1 f.1))
+    exact congrArg (Quotient.mk _) (Subtype.ext (F.map_comp _ g.val f.val))
 
 /-- The induced functor on homotopy categories sends the class of a cocycle `f` to the class of
 `F.map f`. -/
@@ -165,11 +165,11 @@ structure CommShiftBIso (SA : ShiftAxiomBIso A) (SB : ShiftAxiomBIso B) where
       ⟨B.id ((SB.shiftFunctor n).obj (F.obj x)), B.d_id _⟩
   /-- The comparison is natural. -/
   map : ∀ (n : ℤ) {x y : A.Obj} {k : ℤ} (f : A.Hom x y k),
-    B.comp (zero_add k) (hom n y).1 (F.map ((SA.shiftFunctor n).map f)) =
-      B.comp (add_zero k) ((SB.shiftFunctor n).map (F.map f)) (hom n x).1
+    B.comp (zero_add k) (hom n y).val (F.map ((SA.shiftFunctor n).map f)) =
+      B.comp (add_zero k) ((SB.shiftFunctor n).map (F.map f)) (hom n x).val
   /-- The comparison carries the identification of axiom (B) of `A` to that of `B`. -/
   toShift : ∀ (n : ℤ) (x y : A.Obj) (k : ℤ) (f : A.Hom x y (k + n)),
-    B.comp (zero_add k) (hom n y).1 (F.map (SA.toShift n x y k f)) =
+    B.comp (zero_add k) (hom n y).val (F.map (SA.toShift n x y k f)) =
       SB.toShift n (F.obj x) (F.obj y) k (F.map f)
 
 namespace CommShiftBIso
@@ -195,7 +195,7 @@ def onKIso (hF : F.CommShiftBIso SA SB) (n : ℤ) :
   NatIso.ofComponents (hF.kIsoApp n) (by
     intro x y f
     induction f using Quotient.inductionOn with
-    | _ f => exact congrArg (Quotient.mk _) (Subtype.ext (hF.map n f.1)))
+    | _ f => exact congrArg (Quotient.mk _) (Subtype.ext (hF.map n f.val)))
 
 /-- The component of `onKIso` at `x` is the comparison `kHom` at `x`. -/
 theorem onKIso_hom_app (hF : F.CommShiftBIso SA SB) (n : ℤ) (x : A.K) :

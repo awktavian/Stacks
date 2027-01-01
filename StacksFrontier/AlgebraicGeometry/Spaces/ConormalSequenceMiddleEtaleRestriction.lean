@@ -93,28 +93,28 @@ The isomorphism is the square comparison `p^*i^* ≅ i_U^*φ^*` of
 the comparison map `c_φ` of Stacks 04CX, which is invertible along the étale `φ` by
 Stacks 04CU. -/
 noncomputable def conormalSequenceMiddleEtaleRestrictionIso (φ : U ⟶ X)
-    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) :
+    (hφ : IsEtale B S hS φ.hom) (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) :
     (modulePullback B S hS
-          (ObjectProperty.homMk (Z.1.fromPreimage φ.hom) :
-            (⟨(Z.1.preimage φ.hom).toFunctor,
-                (isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2).1⟩ :
+          (ObjectProperty.homMk (Z.val.fromPreimage φ.hom) :
+            (⟨(Z.val.preimage φ.hom).toFunctor,
+                (isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property).1⟩ :
               AlgebraicSpaces B S hS) ⟶
-            (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))).obj
+            (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))).obj
         ((modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
           (sheafOfDifferentials B S hS b)) ≅
-      (modulePullback B S hS (subspaceInclusion B S hS U (⟨Z.1.preimage φ.hom,
-            isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-            ClosedSubspaces B S hS U.1))).obj
+      (modulePullback B S hS (subspaceInclusion B S hS U (⟨Z.val.preimage φ.hom,
+            isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+            ClosedSubspaces B S hS U.obj))).obj
         (sheafOfDifferentials B S hS (φ ≫ b)) :=
-  (conormalPullbackCompIso B S hS (⟨Z.1.preimage φ.hom,
-          isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-          ClosedSubspaces B S hS U.1) Z φ
-        (ObjectProperty.homMk (Z.1.fromPreimage φ.hom))
+  (conormalPullbackCompIso B S hS (⟨Z.val.preimage φ.hom,
+          isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+          ClosedSubspaces B S hS U.obj) Z φ
+        (ObjectProperty.homMk (Z.val.fromPreimage φ.hom))
         (conormalEtaleRestrictionSquare B S hS φ Z)).app
       (sheafOfDifferentials B S hS b) ≪≫
-    (modulePullback B S hS (subspaceInclusion B S hS U (⟨Z.1.preimage φ.hom,
-        isClosedSubspace_preimage B S hS φ.hom Z.1 X.2 U.2 Z.2⟩ :
-        ClosedSubspaces B S hS U.1))).mapIso
+    (modulePullback B S hS (subspaceInclusion B S hS U (⟨Z.val.preimage φ.hom,
+        isClosedSubspace_preimage B S hS φ.hom Z.val X.property U.property Z.property⟩ :
+        ClosedSubspaces B S hS U.obj))).mapIso
       (sheafOfDifferentialsEtaleSourceLocalizationIso B S hS φ hφ b)
 
 end AlgebraicGeometry.Space

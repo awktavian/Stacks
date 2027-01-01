@@ -78,7 +78,7 @@ public theorem isFiniteLength_quotient_range_normalizationPushforwardStalk (X : 
           (normalizationPushforwardStalk X hX x))) := by
   let : IsReduced (X.presheaf.stalk x) := AlgebraicGeometry.isReduced_stalk_of_isReduced X x
   have hA : IsNagataRing (X.presheaf.stalk x) := stalk_isNagataRing X hNagata x
-  let : IsNoetherianRing (X.presheaf.stalk x) := hA.1
+  let : IsNoetherianRing (X.presheaf.stalk x) := hA.isNoetherianRing
   have hdimLE : ringKrullDim (X.presheaf.stalk x) ≤ 1 :=
     (ringKrullDim_stalk_le_topologicalKrullDim X x).trans hdim.le
   have hcases : ringKrullDim (X.presheaf.stalk x) = 0 ∨

@@ -76,17 +76,17 @@ theorem
     (exists_atlas_iff_forall_etale B S hS X
       (fun T : Scheme.{u} => IsReduced T) hX).mp hInt.hasEtaleLocalProperty_isReduced
       E.scheme E.toSpace hEetale
-  let : IsLocallyNoetherian E.scheme.left.1 := hENoeth
-  let : IsReduced E.scheme.left.1 := hERed
-  set R := E.scheme.left.1.presheaf.stalk E.point
-  let : _root_.IsReduced R := isReduced_stalk_of_isReduced E.scheme.left.1 E.point
+  let : IsLocallyNoetherian E.scheme.left.obj := hENoeth
+  let : IsReduced E.scheme.left.obj := hERed
+  set R := E.scheme.left.obj.presheaf.stalk E.point
+  let : _root_.IsReduced R := isReduced_stalk_of_isReduced E.scheme.left.obj E.point
   let : IsNoetherianRing R := inferInstance
   let p : FieldValuedPoint B S hS (yoneda.obj E.scheme) :=
-    ⟨E.scheme.left.1.residueField E.point, E.residueField_contained,
-      E.scheme.left.1.fromSpecResidueField E.point ≫ E.scheme.hom.1,
+    ⟨E.scheme.left.obj.residueField E.point, E.residueField_contained,
+      E.scheme.left.obj.fromSpecResidueField E.point ≫ E.scheme.hom.hom,
       residueFieldMap B S hS E.scheme E.point E.residueField_contained⟩
   have hp : schemePoint B S hS E.scheme p = E.point :=
-    E.scheme.left.1.fromSpecResidueField_apply E.point _
+    E.scheme.left.obj.fromSpecResidueField_apply E.point _
   have hChart : ChartPoint B S hS E.scheme E.toSpace E.point ξ := ⟨p, hp, E.map_point⟩
   have hdimChart : (localRingDimension B S hS ξ : WithBot ℕ∞) = ringKrullDim R :=
     localRingDimension_eq_of_chartPoint B S hS hX E.scheme E.toSpace hEetale E.point ξ hChart

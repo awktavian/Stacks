@@ -34,7 +34,7 @@ the same existential, obtained from the representative
 `Stacks.SheafOfModules.DerivedTensorProduct.exists_kFlatRepresentative_of_hasTorAmplitudeGE`
 already produces: nothing about that complex is re-chosen here.
 
-*Why the target of the pullback is a `RingedTopos`.* The two halves of Stacks 0G7E are
+*Why the target of the pullback is a `RingedSite`.* The two halves of Stacks 0G7E are
 `AlgebraicGeometry.RingedToposSiteHom.kFlat_pullbackComplex` and
 `AlgebraicGeometry.RingedToposSiteHom.isFlat_pullbackComplex_X`, stated for a morphism of ringed
 topoi whose geometric half is presented by a continuous functor of the underlying sites. The
@@ -91,7 +91,7 @@ theorem exists_pullbackStable_kFlatRepresentative_of_hasTorAmplitudeGE
       (∀ i : ℤ, AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := X.O) (K.X i)) ∧
       (∀ i : ℤ, i < a → IsZero (K.X i)) ∧
       Nonempty (DerivedCategory.Q.obj K ≅ E) ∧
-      ∀ (X' : AlgebraicGeometry.RingedTopos.{u, u, u})
+      ∀ (X' : AlgebraicGeometry.RingedSite.{u, u, u})
         [HasSheafify X'.J AddCommGrpCat.{u}]
         [X'.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
         [(Stacks.SheafOfModules.Tensor.sheafTensor X'.O).Additive]

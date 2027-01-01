@@ -46,19 +46,19 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (x : GeometricPoint B S hS X.obj)
 
 /-- The functor of lifts of a geometric point of `X` into the algebraic spaces étale over `X`:
 a lift is a section over the field spectrum of `x` whose composite with the structure morphism
 is `x` itself. -/
 noncomputable def spacesGeometricFiber : SpacesEtale B S hS X ⥤ Type u where
-  obj V := {v : ((SpacesEtale.toSpaces B S hS X).obj V).1.obj (Opposite.op x.val.siteObject) //
+  obj V := {v : ((SpacesEtale.toSpaces B S hS X).obj V).obj.obj (Opposite.op x.val.siteObject) //
     ((SpacesEtale.inclusion B S hS X).obj V).hom.hom.app
       (Opposite.op x.val.siteObject) v = x.val.value}
   map {V W} g := TypeCat.ofHom fun v =>
-    ⟨((SpacesEtale.toSpaces B S hS X).map g).hom.app (Opposite.op x.val.siteObject) v.1,
-      (congrArg (fun k => k.hom.app (Opposite.op x.val.siteObject) v.1)
-        (Over.w ((SpacesEtale.inclusion B S hS X).map g))).trans v.2⟩
+    ⟨((SpacesEtale.toSpaces B S hS X).map g).hom.app (Opposite.op x.val.siteObject) v.val,
+      (congrArg (fun k => k.hom.app (Opposite.op x.val.siteObject) v.val)
+        (Over.w ((SpacesEtale.inclusion B S hS X).map g))).trans v.property⟩
   map_id V := by ext v; rfl
   map_comp g h := by ext v; rfl
 
@@ -66,22 +66,23 @@ noncomputable def spacesGeometricFiber : SpacesEtale B S hS X ⥤ Type u where
 the geometric point: an object étale over `X` together with a lift of `x` into it is precisely
 an étale neighbourhood in the sense of Stacks 04JV. -/
 noncomputable def spacesFiberElementsEquiv :
-    (spacesGeometricFiber x).Elements ≌ EtaleNeighborhood B S hS X.1 X.2 x where
+    (spacesGeometricFiber x).Elements ≌ EtaleNeighborhood B S hS X.obj X.property x where
   functor :=
-    { obj p := etaleNeighborhoodOfSitePoint B S hS X x p.1 p.2.1 p.2.2
+    { obj p := etaleNeighborhoodOfSitePoint B S hS X x p.obj p.val.val p.val.property
       map {p q} g :=
-        { hom := ((SpacesEtale.toSpaces B S hS X).map g.1).hom
-          over := congrArg (fun k => k.hom) (Over.w ((SpacesEtale.inclusion B S hS X).map g.1))
-          point_comp := congrArg Subtype.val g.2 }
+        { hom := ((SpacesEtale.toSpaces B S hS X).map g.hom).hom
+          over := congrArg (fun k => k.hom) (Over.w ((SpacesEtale.inclusion B S hS X).map g.hom))
+          point_comp := congrArg Subtype.val g.map_val }
       map_id p := EtaleNeighborhood.Hom.ext rfl
       map_comp g h := EtaleNeighborhood.Hom.ext rfl }
   inverse :=
-    { obj U := ⟨etaleSiteObjectOfNeighborhood B S hS X x U, ⟨U.point, U.point_comp⟩⟩
-      map f := ⟨spacesNeighborhoodMap x f, Subtype.ext f.point_comp⟩
-      map_id U := by apply CategoryOfElements.ext; rfl
-      map_comp f g := by apply CategoryOfElements.ext; rfl }
+    { obj U := (spacesGeometricFiber x).elementsMk (etaleSiteObjectOfNeighborhood B S hS X x U)
+        ⟨U.point, U.point_comp⟩
+      map f := Functor.Elements.homMk (spacesNeighborhoodMap x f) (Subtype.ext f.point_comp)
+      map_id U := by apply Functor.Elements.hom_ext; rfl
+      map_comp f g := by apply Functor.Elements.hom_ext; rfl }
   unitIso := NatIso.ofComponents (fun p => Iso.refl p) (fun g => by
-    apply CategoryOfElements.ext
+    apply Functor.Elements.hom_ext
     simp only [Functor.id_map, Functor.comp_map, Iso.refl_hom]
     rfl)
   counitIso := NatIso.ofComponents (fun U => Iso.refl U) (fun f => by
@@ -96,13 +97,13 @@ instance isCofiltered_spacesGeometricFiber_elements :
 /-- The étale neighbourhoods of a geometric point have a weakly initial family in the universe
 of the schemes. -/
 theorem initiallySmall_etaleNeighborhood :
-    InitiallySmall.{u} (EtaleNeighborhood B S hS X.1 X.2 x) :=
-  have : InitiallySmall.{u} (geometricFiber B S hS X.1 x).Elements :=
-    initiallySmall_geometricFiber_elements B S hS X.1 X.2 x
+    InitiallySmall.{u} (EtaleNeighborhood B S hS X.obj X.property x) :=
+  have : InitiallySmall.{u} (geometricFiber B S hS X.obj x).Elements :=
+    initiallySmall_geometricFiber_elements B S hS X.obj X.property x
   have : InitiallySmall.{u} (SmallEtaleNeighborhood x) :=
     initiallySmall_of_initial_of_initiallySmall
-      (neighborhoodFiberElementsEquiv B S hS X.1 x).inverse
-  initiallySmall_of_initial_of_initiallySmall (EtaleNeighborhood.ofSmallEtale X.2 x)
+      (neighborhoodFiberElementsEquiv B S hS X.obj x).inverse
+  initiallySmall_of_initial_of_initiallySmall (EtaleNeighborhood.ofSmallEtale X.property x)
 
 /-- The elements of the fibre functor on the spaces-étale site have a weakly initial family in
 the universe of the schemes. -/
@@ -120,7 +121,7 @@ theorem spacesGeometricFiber_jointly_surjective {V : SpacesEtale B S hS X} (R : 
   obtain ⟨E, rfl, hE⟩ := hR
   obtain ⟨i, wval, hwval, φ, hφ⟩ :=
     exists_lift_to_etaleCovering B S hS X x
-      (etaleNeighborhoodOfSitePoint B S hS X x V v.1 v.2) E hE
+      (etaleNeighborhoodOfSitePoint B S hS X x V v.val v.property) E hE
   exact ⟨E.X i, E.f i, Presieve.ofArrows.mk i, ⟨wval, hwval⟩, Subtype.ext <|
     (congrArg (fun k => k.app (Opposite.op x.val.siteObject) wval) hφ).symm.trans φ.point_comp⟩
 
@@ -142,7 +143,7 @@ fibre functor is its diagram of sections over the étale neighbourhoods, read al
 `AlgebraicGeometry.Space.spacesFiberElementsEquiv`. -/
 theorem spacesNeighborhoodSections_comp (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type (u + 1)) :
     (spacesFiberElementsEquiv x).functor.op ⋙ spacesNeighborhoodSections x P =
-      (CategoryOfElements.π (spacesGeometricFiber x)).op ⋙ P := rfl
+      (Functor.Elements.π (spacesGeometricFiber x)).op ⋙ P := rfl
 
 /-- The stalk at the point of the spaces-étale site of one presheaf of sets is the spaces-étale
 stalk of Stacks 04JZ. -/
@@ -150,9 +151,9 @@ noncomputable def spacesEtaleSitePointStalkIsoComponent
     (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ Type (u + 1)) :
     ((spacesEtaleSitePoint x).presheafFiber (A := Type (u + 1))).obj P ≅ spacesStalkSet x P :=
   Equiv.toIso ((Types.colimitEquivColimitType
-    ((CategoryOfElements.π (spacesGeometricFiber x)).op ⋙ P)).trans
+    ((Functor.Elements.π (spacesGeometricFiber x)).op ⋙ P)).trans
       (Equiv.ofBijective
-        (show ((CategoryOfElements.π (spacesGeometricFiber x)).op ⋙ P).ColimitType →
+        (show ((Functor.Elements.π (spacesGeometricFiber x)).op ⋙ P).ColimitType →
             spacesStalkSet x P from
           Functor.colimitTypePrecomp (spacesFiberElementsEquiv x).functor.op
             (spacesNeighborhoodSections x P))
@@ -167,12 +168,13 @@ theorem spacesEtaleSitePointStalkIsoComponent_toPresheafFiber
     (spacesEtaleSitePointStalkIsoComponent x P).hom
         ((spacesEtaleSitePoint x).toPresheafFiber V v P a) =
       (spacesNeighborhoodSections x P).ιColimitType
-        (Opposite.op (etaleNeighborhoodOfSitePoint B S hS X x V v.1 v.2)) a := by
-  let D := (CategoryOfElements.π (spacesGeometricFiber x)).op ⋙ P
-  show (show D.ColimitType → spacesStalkSet x P from
+        (Opposite.op (etaleNeighborhoodOfSitePoint B S hS X x V v.val v.property)) a := by
+  let D := (Functor.Elements.π (spacesGeometricFiber x)).op ⋙ P
+  change (show D.ColimitType → spacesStalkSet x P from
       Functor.colimitTypePrecomp (spacesFiberElementsEquiv x).functor.op
         (spacesNeighborhoodSections x P))
-      ((Types.colimitEquivColimitType D) (colimit.ι D (Opposite.op ⟨V, v⟩) a)) = _
+      ((Types.colimitEquivColimitType D)
+        (colimit.ι D (Opposite.op ((spacesGeometricFiber x).elementsMk V v)) a)) = _
   rw [Types.colimitEquivColimitType_apply]
   rfl
 

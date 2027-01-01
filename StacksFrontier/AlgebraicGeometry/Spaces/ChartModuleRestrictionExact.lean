@@ -166,7 +166,7 @@ Such a chart covers the final object of the small étale site
 (`AlgebraicGeometry.Space.SmallEtale.coversTop_of_isSurjective`), and restriction to the slices
 at a covering family is jointly conservative. -/
 theorem isIso_of_isIso_over_of_isSurjective (U : SmallEtale B S hS F)
-    (hU : IsSurjective B S hS U.1.hom) {M N : Modules.{u, m} B S hS F hF} (f : M ⟶ N)
+    (hU : IsSurjective B S hS U.obj.hom) {M N : Modules.{u, m} B S hS F hF} (f : M ⟶ N)
     (hf : IsIso ((SheafOfModules.overFunctor
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O) U).map f)) :
     IsIso f :=

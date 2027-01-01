@@ -73,6 +73,10 @@ small étale site, the universe in which `AlgebraicGeometry.Space.cohomologyOver
 * [Stacks Project, Tag 08KB](https://stacks.math.columbia.edu/tag/08KB)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_invertibleTensorPower
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -184,15 +188,15 @@ abbrev fibreSpace (A : CoherentObject D) (t : A.testScheme) : AlgebraicSpaces B 
 
 /-- The pullback `𝓕_t` of the module of an object of `Coh_{X/B}` to the fibre over a point. -/
 def fibreModule (A : CoherentObject D) (t : A.testScheme) :
-    Modules.{u, u} B S hS (A.fibreSpace t).1 (A.fibreSpace t).2 :=
+    Modules.{u, u} B S hS (A.fibreSpace t).obj (A.fibreSpace t).property :=
   (modulePullback B S hS (D.relativeMap (A.pointTestHom t))).obj A.F
 
 /-- The ring map `κ(t) ⟶ Γ(X_t, 𝒪_{X_t})` induced by the projection `X_t ⟶ Spec κ(t)`. -/
 def fibreFieldHom (A : CoherentObject D) (t : A.testScheme) :
     A.testScheme.residueField t →+* Stacks.Cohomology.SiteModules.GlobalSectionRing
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O)) :=
-  (globalSectionsRingHom B S hS (A.fibreSpace t).1 (A.fibreSpace t).2
+        (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O)) :=
+  (globalSectionsRingHom B S hS (A.fibreSpace t).obj (A.fibreSpace t).property
     (D.projection (A.pointTest t)).hom).comp
     (Scheme.ΓSpecIso (.of (A.testScheme.residueField t))).inv.hom
 
@@ -200,55 +204,55 @@ def fibreFieldHom (A : CoherentObject D) (t : A.testScheme) :
 `Coh_{X/B}`, an invertible `𝒪_X`-module `L` and a point `t ∈ T`, the function
 
 `n ↦ χ(X_t, 𝓕_t ⊗_{𝒪_{X_t}} L_t^{⊗ n}) = ∑ᵢ (-1)ⁱ dim_{κ(t)} Hⁱ(X_t, 𝓕_t ⊗ L_t^{⊗ n})`. -/
-def twistedEuler (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+def twistedEuler (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (A : CoherentObject D) (t : A.testScheme) (n : ℤ) : ℤ :=
-  eulerCharacteristicAlong B S hS (A.fibreSpace t).1 (A.fibreSpace t).2
+  eulerCharacteristicAlong B S hS (A.fibreSpace t).obj (A.fibreSpace t).property
     (A.testScheme.residueField t) (A.fibreFieldHom t)
     (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
         (A.fibreModule t)).obj
       ((modulePullback B S hS (baseChangeProjection D.f (A.pointTest t))).obj
-        (invertibleTensorPower B S hS D.X.1 D.X.2 L n)))
+        (invertibleTensorPower B S hS D.X.obj D.X.property L n)))
 
 /-- The Euler characteristic of `𝓕_t ⊗ M` on the fibre depends on `M` only up to isomorphism. -/
 private theorem eulerCharacteristicAlong_fibreModule_tensor_congr (A : CoherentObject D)
-    (t : A.testScheme) {M N : Modules.{u, u} B S hS (A.fibreSpace t).1 (A.fibreSpace t).2}
+    (t : A.testScheme) {M N : Modules.{u, u} B S hS (A.fibreSpace t).obj (A.fibreSpace t).property}
     (e : M ≅ N) :
-    eulerCharacteristicAlong B S hS (A.fibreSpace t).1 (A.fibreSpace t).2
+    eulerCharacteristicAlong B S hS (A.fibreSpace t).obj (A.fibreSpace t).property
         (A.testScheme.residueField t) (A.fibreFieldHom t)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+          (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
             (A.fibreModule t)).obj M) =
-      eulerCharacteristicAlong B S hS (A.fibreSpace t).1 (A.fibreSpace t).2
+      eulerCharacteristicAlong B S hS (A.fibreSpace t).obj (A.fibreSpace t).property
         (A.testScheme.residueField t) (A.fibreFieldHom t)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+          (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
             (A.fibreModule t)).obj N) :=
   eulerCharacteristicAlong_congr _ _ _ _ _ _ _
     (((Stacks.SheafOfModules.Tensor.sheafTensor
-      (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+      (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
         (A.fibreModule t)).mapIso e)
 
 /-- **The twisted Euler characteristic is computed with the tensor powers of `L_t`**: the twist
 `(L^{⊗ n})_t` used in `AlgebraicGeometry.Space.CoherentObject.twistedEuler` is canonically
 `L_t^{⊗ n}`, the pullback `L_t` being invertible, so
 `twistedEuler L A t n = χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` with the power taken on the fibre. -/
-theorem twistedEuler_eq_fibreTensorPower (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem twistedEuler_eq_fibreTensorPower (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (A : CoherentObject D) (t : A.testScheme) (n : ℤ) :
     letI := isInvertible_modulePullback B S hS (baseChangeProjection D.f (A.pointTest t)) L
     twistedEuler L A t n =
-      eulerCharacteristicAlong B S hS (A.fibreSpace t).1 (A.fibreSpace t).2
+      eulerCharacteristicAlong B S hS (A.fibreSpace t).obj (A.fibreSpace t).property
         (A.testScheme.residueField t) (A.fibreFieldHom t)
         (((Stacks.SheafOfModules.Tensor.sheafTensor
-          (smallEtaleRingedSite B S hS (A.fibreSpace t).1 (A.fibreSpace t).2).O).obj
+          (smallEtaleRingedSite B S hS (A.fibreSpace t).obj (A.fibreSpace t).property).O).obj
             (A.fibreModule t)).obj
-          (invertibleTensorPower B S hS (A.fibreSpace t).1 (A.fibreSpace t).2
+          (invertibleTensorPower B S hS (A.fibreSpace t).obj (A.fibreSpace t).property
             ((modulePullback B S hS (baseChangeProjection D.f (A.pointTest t))).obj L) n)) :=
   eulerCharacteristicAlong_fibreModule_tensor_congr A t
     (modulePullbackInvertibleTensorPowerIso B S hS
@@ -259,35 +263,35 @@ theorem twistedEuler_eq_fibreTensorPower (L : Modules.{u, u} B S hS D.X.1 D.X.2)
 `P(n) = χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` for every point `t ∈ T` and every `n ∈ ℤ`.  This is
 `AlgebraicGeometry.Space.IsPrescribedTwistedEuler` for the actual twisted Euler characteristics
 `AlgebraicGeometry.Space.CoherentObject.twistedEuler`. -/
-def HasHilbertPolynomial (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+def HasHilbertPolynomial (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) (A : CoherentObject D) : Prop :=
   IsPrescribedTwistedEuler P (twistedEuler L A)
 
 /-- An object `A` of `Coh_{X/B}` has Hilbert polynomial `P` with respect to `L` if and only if
 `P n = twistedEuler L A t n` for every point `t` of the test scheme and every `n ∈ ℤ`. -/
-theorem hasHilbertPolynomial_iff (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem hasHilbertPolynomial_iff (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (P : ℤ → ℤ) (A : CoherentObject D) :
     HasHilbertPolynomial L P A ↔ ∀ (t : A.testScheme) (n : ℤ), P n = twistedEuler L A t n :=
   Iff.rfl
 
 /-- **The twisted Euler characteristics with respect to `L^{⊗ k}` are those with respect to `L`
 at the multiples of `k`**: `χ(X_t, 𝓕_t ⊗ (L^{⊗ k})_t^{⊗ m}) = χ(X_t, 𝓕_t ⊗ L_t^{⊗ k m})`. -/
-theorem twistedEuler_invertibleTensorPower (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+theorem twistedEuler_invertibleTensorPower (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+    [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+        (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
     (A : CoherentObject D) (t : A.testScheme) (k m : ℤ) :
-    twistedEuler (invertibleTensorPower B S hS D.X.1 D.X.2 L k) A t m =
+    twistedEuler (invertibleTensorPower B S hS D.X.obj D.X.property L k) A t m =
       twistedEuler L A t (k * m) :=
   eulerCharacteristicAlong_fibreModule_tensor_congr A t
     ((modulePullback B S hS (baseChangeProjection D.f (A.pointTest t))).mapIso
-      (invertibleTensorPowerTensorPowerIso B S hS D.X.1 D.X.2 L k m))
+      (invertibleTensorPowerTensorPowerIso B S hS D.X.obj D.X.property L k m))
 
 end CoherentObject
 

@@ -71,12 +71,6 @@ followed by that of `Y`.
 
 open CategoryTheory CategoryTheory.Limits
 
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against the modules of the small étale site; the
-abelian structure used here is the one of `StacksFrontier.AlgebraicGeometry.Spaces.ModulesAbelian`. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u
 
 namespace AlgebraicGeometry.Space
@@ -90,16 +84,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A morphism `T ⟶ V` of the big fppf site of `U`, for `V` given by a morphism `s` to `U` read
 over `S`, is a factorization of `T ⟶ U` through `s`, read over `S`. -/
 theorem nonempty_hom_overMk_iff {U : BigFppfOver B S hS} {W : BigFppfOver B S hS}
-    (s : W ⟶ (Over.map U.hom).obj (Over.mk (𝟙 (B.obj U.left.2))))
-    (T : BigFppfOver B U.left.1 U.left.2) :
-    Nonempty (T ⟶ (Over.mk s.left : BigFppfOver B U.left.1 U.left.2)) ↔
+    (s : W ⟶ (Over.map U.hom).obj (Over.mk (𝟙 (B.obj U.left.property))))
+    (T : BigFppfOver B U.left.obj U.left.property) :
+    Nonempty (T ⟶ (Over.mk s.left : BigFppfOver B U.left.obj U.left.property)) ↔
       ∃ l : (Over.map U.hom).obj T ⟶ W,
         l ≫ s = (Over.map U.hom).map (Over.homMk T.hom (Category.comp_id _)) := by
   constructor
   · rintro ⟨c⟩
     have hc : c.left ≫ s.left = T.hom := Over.w c
     refine ⟨Over.homMk c.left ?_, ?_⟩
-    · show c.left ≫ W.hom = T.hom ≫ U.hom
+    · change c.left ≫ W.hom = T.hom ≫ U.hom
       rw [← Over.w s, ← Category.assoc, hc]
       simp
     · exact Over.OverMorphism.ext hc
@@ -178,17 +172,17 @@ def restrictObjectOfIsClosedImmersion (A : CoherentObject D.target)
     have hpX : IsLocallyOfFiniteType B S hS (D.source.projection A.T).hom :=
       isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS
         (D.source.isFinitePresentation_projection A.T).1
-    have hsupp : supportOfSheaf B S hS (D.target.space A.T).1
+    have hsupp : supportOfSheaf B S hS (D.target.space A.T).obj
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS (D.mapAt A.T)).obj
           ((modulePullback B S hS (D.mapAt A.T)).obj A.F))) = D.target.support A.T A.F :=
       (supportOfSheaf_eq_of_iso B S hS _ e).symm
-    have hP : HasProperSupport B S hS (D.target.space A.T).2
-        ((schemeSpaceFunctor B S hS).obj A.T.left).2 (D.target.projection A.T).hom hp
+    have hP : HasProperSupport B S hS (D.target.space A.T).property
+        ((schemeSpaceFunctor B S hS).obj A.T.left).property (D.target.projection A.T).hom hp
         ((SheafOfModules.toSheaf _).obj ((modulePushforward B S hS (D.mapAt A.T)).obj
           ((modulePullback B S hS (D.mapAt A.T)).obj A.F))) :=
       ⟨hsupp ▸ hU, isProperOver_congr rfl hsupp.symm hproper⟩
     obtain ⟨hcl, hpr⟩ := hasProperSupport_of_hasProperSupport_modulePushforward B S hS
-      ((schemeSpaceFunctor B S hS).obj A.T.left).2 (D.mapAt A.T) hi
+      ((schemeSpaceFunctor B S hS).obj A.T.left).property (D.mapAt A.T) hi
       (D.target.projection A.T).hom hp hpX (D.mapAt_hom_comp_projection_hom A.T) _ hP
     exact ⟨hpX, hcl, hpr⟩
 
@@ -307,9 +301,10 @@ include hclosed in
 `Coh_{X/B} ⟶ Coh_{Y/B}` with a scheme-valued point `y` exactly when the module of `y(T)` is a
 direct image along the base change of `π`. -/
 theorem exists_twoFibreProductFst_pushforwardBased_iff_essImage (U : BigFppfOver B S hS)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ (coherentBasedCategory D.target.categoryData).obj)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤
+        (coherentBasedCategory D.target.categoryData).obj)
     (hy : y ⋙ (coherentBasedCategory D.target.categoryData).p = Over.map U.hom)
-    (T : BigFppfOver B U.left.1 U.left.2) :
+    (T : BigFppfOver B U.left.obj U.left.property) :
     (∃ a, (TwoFibreProductOver.fst (Over.map U.hom)
         (coherentBasedCategory D.source.categoryData).p
         (coherentBasedCategory D.target.categoryData).p y
@@ -365,7 +360,7 @@ with support proper over `T₀`. -/
 theorem hasClosedLocus_pushforwardBased :
     Stack.HasClosedLocus B S hS (pushforwardBased H) := by
   intro U y hy
-  let U₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 _)
+  let U₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 _)
   let A : CoherentObject D.target := y.obj U₀
   let M := kernelUnitSituation hclosed A
   have hf : IsLocallyOfFinitePresentation B S hS M.f.hom :=
@@ -378,7 +373,7 @@ theorem hasClosedLocus_pushforwardBased :
   have hA : A.T.left = (Over.map U.hom).obj U₀ := Functor.congr_obj hy U₀
   let s' : V₀ ⟶ (Over.map U.hom).obj U₀ := s ≫ eqToHom hA
   refine ⟨Over.mk s'.left, ?_, fun T => ?_⟩
-  · show _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map s')
+  · change _root_.AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map s')
     rw [Functor.map_comp]
     infer_instance
   · rw [nonempty_hom_overMk_iff s' T,
@@ -432,7 +427,7 @@ def CoherentPushforwardSituation.ofIsClosedImmersion {A X Y : AlgebraicSpaces B 
   Y := Y
   π := π
   f := f
-  quasiFinite := isQuasiFinite_of_isFinite B S hS π.hom X.2 Y.2
+  quasiFinite := isQuasiFinite_of_isFinite B S hS π.hom X.property Y.property
     (isFinite_of_isClosedImmersion B S hS π.hom hclosed)
   separated_source := hsepX
   finitePresentation_source := hfpX

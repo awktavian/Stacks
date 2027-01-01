@@ -57,13 +57,13 @@ public theorem baseChange_character_eq_one_of_lift [ConnectedSpace Y] (s : Y ⟶
       (pullback.lift_snd _ _ _)
   let q : (finiteEtaleFiberFunctor y).obj I := ⟨y.hom, Category.comp_id _⟩
   have hq : ∀ q' : (finiteEtaleFiberFunctor y).obj I, q' = q := fun q' =>
-    Subtype.ext ((Category.comp_id _).symm.trans q'.2)
+    Subtype.ext ((Category.comp_id _).symm.trans q'.property)
   apply Multiplicative.toAdd.injective
   rw [toAdd_one]
   refine (T.baseChange f).character_eq_of_smul y p₀ γ ((finiteEtaleFiberFunctor y).map σ q) ?_
   have hσ : γ • (finiteEtaleFiberFunctor y).map σ q =
       (finiteEtaleFiberFunctor y).map σ (γ • q) :=
-    ConcreteCategory.congr_hom (γ.hom.naturality σ) q
+    ConcreteCategory.congr_hom (γ.asIso.hom.naturality σ) q
   rw [hσ, hq (γ • q), (T.baseChange f).τ_zero, CategoryTheory.Functor.map_id]
   rfl
 
@@ -88,7 +88,7 @@ public theorem exists_lift_cover_of_appTop_eq_zero {Y : Scheme.{u}} (i : Y ⟶ S
   have hψ : CommRingCat.ofHom (algebraMap A (Ring k g)) ≫ CommRingCat.ofHom ψ = iΓ := by
     ext a
     exact AdjoinRoot.lift_of hp
-  show Y.toSpecΓ ≫ Spec.map (CommRingCat.ofHom ψ) ≫
+  change Y.toSpecΓ ≫ Spec.map (CommRingCat.ofHom ψ) ≫
     Spec.map (CommRingCat.ofHom (algebraMap A (Ring k g))) = i
   rw [← Spec.map_comp, hψ, Spec.map_comp, ← Scheme.toSpecΓ_naturality_assoc,
     toSpecΓ_SpecMap_ΓSpecIso_inv, Category.comp_id]
@@ -104,7 +104,7 @@ variable (k' : Type u) [Field k'] {B : BigEtaleSite.{u}}
 
 /-- **`t` vanishes at the origin of the `t`-line.** -/
 public theorem laumonPointRingHom_X_eq_zero
-    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1)
+    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj)
     (hy : y.asIdeal = Ideal.span {Polynomial.X}) :
     laumonPointRingHom (𝟙 _) y Polynomial.X = 0 := by
   by_contra h
@@ -123,16 +123,16 @@ variable {hS : schemeSizeBelow B.cutoff (Spec (.of (Polynomial (Polynomial k')))
 
 /-- **The kernel `t (xⁿ⁰ + c x)` vanishes on a fibre of `pr₂` over the origin.** -/
 public theorem laumonFibre_appTop_laumonKernel (n₀ : ℕ) (c : k')
-    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1)
+    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj)
     (hy : y.asIdeal = Ideal.span {Polynomial.X}) {Y : B.Scheme}
     (i : Y ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS)
-    (fY : Y.1 ⟶
-      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y)))
+    (fY : Y.obj ⟶
+      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y)))
     (hY : IsPullback (B.inclusion.map i) fY (B.inclusion.map (laumonFamilyProjection k' B hS hL))
-      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y)) :
+      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y)) :
     ((Scheme.ΓSpecIso (CommRingCat.of (Polynomial (Polynomial k')))).inv ≫
       (B.inclusion.map i).appTop).hom (laumonKernel k' n₀ c) = 0 := by
-  have hfrom : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y =
+  have hfrom : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y =
       Spec.map (CommRingCat.ofHom (laumonPointRingHom (𝟙 _) y)) := by
     have h := fromSpecResidueField_comp_SpecMap_laumonPointRingHom k' y
       (𝟙 (CommRingCat.of (Polynomial k')))
@@ -146,7 +146,7 @@ public theorem laumonFibre_appTop_laumonKernel (n₀ : ℕ) (c : k')
         (B.inclusion.map i).appTop =
       CommRingCat.ofHom (laumonPointRingHom (𝟙 _) y) ≫
         (Scheme.ΓSpecIso (CommRingCat.of
-          ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y))).inv ≫
+          ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y))).inv ≫
           fY.appTop := by
     rw [Scheme.ΓSpecIso_inv_naturality_assoc, Scheme.ΓSpecIso_inv_naturality_assoc]
     exact congrArg (fun φ => (Scheme.ΓSpecIso (CommRingCat.of (Polynomial k'))).inv ≫ φ.appTop) hw
@@ -166,16 +166,16 @@ public theorem artinSchreierCharacter_laumonFibre_eq_one {E : Type} [CommRing E]
     (z : GeometricPoint (Spec (.of (Polynomial (Polynomial k')))))
     (p₀ : (finiteEtaleFiberFunctor z).obj
       (Stacks.ArtinSchreier.cover k' (Polynomial (Polynomial k')) (laumonKernel k' n₀ c)))
-    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1)
-    (hy : y.asIdeal = Ideal.span {Polynomial.X}) {Y : B.Scheme} [ConnectedSpace Y.1]
+    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj)
+    (hy : y.asIdeal = Ideal.span {Polynomial.X}) {Y : B.Scheme} [ConnectedSpace Y.obj]
     (i : Y ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS)
-    (fY : Y.1 ⟶
-      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y)))
+    (fY : Y.obj ⟶
+      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y)))
     (hY : IsPullback (B.inclusion.map i) fY (B.inclusion.map (laumonFamilyProjection k' B hS hL))
-      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y))
-    (yb : GeometricPoint Y.1)
+      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y))
+    (yb : GeometricPoint Y.obj)
     (t : finiteEtaleFiberFunctor z ≅ finiteEtaleFiberFunctor (yb.map i.hom))
-    (γ : EtaleFundamentalGroup Y.1 yb) :
+    (γ : EtaleFundamentalGroup Y.obj yb) :
     Stacks.ArtinSchreier.artinSchreierCharacter k' (Polynomial (Polynomial k'))
       (laumonKernel k' n₀ c) ψ' z p₀
         (etaleFundamentalGroupBasePointHom t (etaleFundamentalGroupMap i.hom yb γ)) = 1 := by
@@ -199,7 +199,7 @@ public theorem artinSchreierCharacter_laumonFibre_eq_one {E : Type} [CommRing E]
     exact h.symm.trans (T.baseChange_character_eq_one_of_lift i.hom s hs yb p' γ)
   apply Units.ext
   rw [Stacks.ArtinSchreier.artinSchreierCharacter_apply]
-  show ψ' (-Multiplicative.toAdd (T.character z p₀ _)) = 1
+  change ψ' (-Multiplicative.toAdd (T.character z p₀ _)) = 1
   rw [h1, h2, toAdd_one, neg_zero, AddChar.map_zero_eq_one]
 
 end Origin
@@ -216,25 +216,25 @@ is `U ×_k κ(y)` (`Stacks.EtaleCohomology.isPullback_laumonFibre_curve`) and
 public theorem connectedSpace_laumonFibre {U : Scheme.{u}} (f : U ⟶ Spec (.of k))
     (e : U ⟶ Spec (.of (Polynomial k))) [IsIso e]
     (he : e ≫ Spec.map (CommRingCat.ofHom (algebraMap k (Polynomial k))) = f)
-    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1) {Y : B.Scheme}
+    (y : (Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj) {Y : B.Scheme}
     (i : Y ⟶ Stacks.ArtinSchreier.specObject (Polynomial (Polynomial k')) B hS)
-    (fY : Y.1 ⟶
-      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y)))
+    (fY : Y.obj ⟶
+      Spec (.of ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y)))
     (hY : IsPullback (B.inclusion.map i) fY (B.inclusion.map (laumonFamilyProjection k' B hS hL))
-      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.fromSpecResidueField y)) :
-    ConnectedSpace Y.1 := by
-  let : Algebra k ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y) :=
+      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.fromSpecResidueField y)) :
+    ConnectedSpace Y.obj := by
+  let : Algebra k ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y) :=
     laumonPointAlgebra (𝟙 _) y k
   have hP1 := isPullback_laumonFibre_curve k k' f e he y i fY hY
   have t : IsPullback (inv e) (Spec.map (CommRingCat.ofHom (C : k →+* Polynomial k))) f (𝟙 _) :=
     IsPullback.of_horiz_isIso ⟨by
       rw [← he, IsIso.inv_hom_id_assoc, Category.comp_id, Polynomial.algebraMap_eq]⟩
   have hP2 := (isPullback_SpecMap_of_isPushout _ _ _ _ (isPushout_C_mapRingHom k
-    ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y))).flip.paste_horiz t
+    ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y))).flip.paste_horiz t
   rw [Category.comp_id] at hP2
   let φ := hP2.isoIsPullback _ _ hP1
   have : IsDomain (CommRingCat.of (Polynomial
-      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).1.residueField y))) :=
+      ((Stacks.ArtinSchreier.specObject (Polynomial k') B hL).obj.residueField y))) :=
     inferInstanceAs (IsDomain (Polynomial _))
   exact (Scheme.homeoOfIso φ).surjective.connectedSpace (Scheme.homeoOfIso φ).continuous
 

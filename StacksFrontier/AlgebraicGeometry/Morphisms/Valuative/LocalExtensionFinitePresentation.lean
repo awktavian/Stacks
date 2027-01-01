@@ -66,11 +66,11 @@ private lemma exists_germ_comp_of_finitePresentation
   let c : CategoryTheory.Limits.Cocone D :=
     { pt := X.presheaf.stalk x
       ι :=
-        { app i := X.presheaf.germ ((OpenNhds.inclusion x).obj i.unop) x i.unop.2
+        { app i := X.presheaf.germ ((OpenNhds.inclusion x).obj i.unop) x i.unop.property
           naturality := by
             intro i j f
             simpa [D] using X.presheaf.germ_res
-              ((OpenNhds.inclusion x).map f.unop) x j.unop.2 } }
+              ((OpenNhds.inclusion x).map f.unop) x j.unop.property } }
   let hc : Limits.IsColimit c :=
     .ofIsoColimit (Limits.colimit.isColimit D) (Limits.Cocone.ext (Iso.refl _))
   let top : OpenNhds x := ⟨⊤, trivial⟩
@@ -88,7 +88,7 @@ private lemma exists_germ_comp_of_finitePresentation
         have hD : D.map (d i ≫ f) = D.map (d j) := congrArg D.map (Subsingleton.elim _ _)
         rw [Functor.map_comp] at hD
         apply CommRingCat.hom_ext
-        show (D.map (d j)).hom.comp φRX =
+        change (D.map (d j)).hom.comp φRX =
           (D.map f).hom.comp ((D.map (d i)).hom.comp φRX)
         exact congrArg (fun k : D.obj (Opposite.op (⊤ : OpenNhds x)) ⟶ D.obj j =>
           k.hom.comp φRX) hD.symm }
@@ -109,7 +109,7 @@ private lemma exists_germ_comp_of_finitePresentation
       (c := c) (hc := hc) hfp (CommRingCat.ofHom φ) (fun i ↦ hcompat i)
   have hh := congrArg CommRingCat.Hom.hom hψ
   simp only [α, hmap i] at hh
-  exact ⟨i.unop.1, i.unop.2, ψ.hom, congrArg CommRingCat.Hom.hom hφ, hh⟩
+  exact ⟨i.unop.val, i.unop.property, ψ.hom, congrArg CommRingCat.Hom.hom hφ, hh⟩
 
 private lemma exists_lift_of_finitePresentation
     {X : Scheme.{u}} {x : X} {R A : CommRingCat.{u}}
@@ -122,7 +122,7 @@ private lemma exists_lift_of_finitePresentation
         φ'.comp φRA ∧ IsAffineOpen V := by
   obtain ⟨V₀, hxV₀, ψ, h₁, h₂⟩ := exists_germ_comp_of_finitePresentation φ φRA φRX hfp e
   obtain ⟨_, ⟨V : X.Opens, hV, rfl⟩, hxV, iVV₀⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxV₀ V₀.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxV₀ V₀.is_open'
   refine ⟨V, hxV, (X.presheaf.map (homOfLE iVV₀).op).hom.comp ψ, ?_, ?_, hV⟩
   · calc
       φ = (X.presheaf.germ V₀ x hxV₀).hom.comp ψ := h₁
@@ -219,7 +219,7 @@ lemma appLE_germ_comp_stalkIso_inv_eq_appLE_germ {S X Y : Scheme.{u}} (pX : X �
       S.presheaf.stalkSpecializes (Inseparable.of_eq e).specializes ≫ pX.stalkMap x)
     {T : S.Opens} (hxT : pX x ∈ T) {V : Y.Opens} (hyV : y ∈ V) (hVT : V ≤ pY ⁻¹ᵁ T) :
     pY.appLE T V hVT ≫ Y.presheaf.germ V y hyV ≫ φ ≫ ((pX ⁻¹ᵁ T).stalkIso ⟨x, hxT⟩).inv =
-      ((pX ⁻¹ᵁ T).ι ≫ pX).appLE T ⊤ (fun z _ ↦ z.2) ≫
+      ((pX ⁻¹ᵁ T).ι ≫ pX).appLE T ⊤ (fun z _ ↦ z.property) ≫
         (pX ⁻¹ᵁ T).toScheme.presheaf.germ ⊤ ⟨x, hxT⟩ trivial := by
   calc
     _ = (pY.appLE T V hVT ≫ Y.presheaf.germ V y hyV ≫ φ) ≫
@@ -227,7 +227,7 @@ lemma appLE_germ_comp_stalkIso_inv_eq_appLE_germ {S X Y : Scheme.{u}} (pX : X �
       simp only [Category.assoc]
     _ = _ := by
       rw [appLE_germ_comp_eq_app_germ pX pY e φ hφ hxT hyV hVT, pX.app_eq_appLE, Category.assoc,
-        Scheme.Opens.germ_comp_stalkIso_inv_eq_appLE (pX ⁻¹ᵁ T) hxT (fun z _ ↦ z.2),
+        Scheme.Opens.germ_comp_stalkIso_inv_eq_appLE (pX ⁻¹ᵁ T) hxT (fun z _ ↦ z.property),
         ← Category.assoc]
       exact congrArg (· ≫ _)
         (Scheme.Hom.appLE_comp_appLE (pX ⁻¹ᵁ T).ι pX T (pX ⁻¹ᵁ T) ⊤ le_rfl _)
@@ -235,21 +235,21 @@ lemma appLE_germ_comp_stalkIso_inv_eq_appLE_germ {S X Y : Scheme.{u}} (pX : X �
 /-- A factorisation of `Spec.map (φ ≫ (U.stalkIso x).inv) ≫ Y.fromSpecStalk y` through an open
 `W` of the open subscheme `U` transports to the image of `W` in `X`. -/
 lemma SpecMap_fromSpecStalk_eq_isoImage_inv_comp {X Y : Scheme.{u}} {U : X.Opens} {x : U}
-    {W : U.toScheme.Opens} (hxW : x ∈ W) (hxU : x.1 ∈ U.ι ''ᵁ W) {y : Y}
-    (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x.1) (f : W.toScheme ⟶ Y)
+    {W : U.toScheme.Opens} (hxW : x ∈ W) (hxU : x.val ∈ U.ι ''ᵁ W) {y : Y}
+    (φ : Y.presheaf.stalk y ⟶ X.presheaf.stalk x.val) (f : W.toScheme ⟶ Y)
     (h : Spec.map (φ ≫ (U.stalkIso x).inv) ≫ Y.fromSpecStalk y =
       W.fromSpecStalkOfMem x hxW ≫ f) :
     Spec.map φ ≫ Y.fromSpecStalk y =
-      (U.ι ''ᵁ W).fromSpecStalkOfMem x.1 hxU ≫ (U.ι.isoImage W).inv ≫ f := by
+      (U.ι ''ᵁ W).fromSpecStalkOfMem x.val hxU ≫ (U.ι.isoImage W).inv ≫ f := by
   have hfrom : Spec.map (U.stalkIso x).hom ≫ W.fromSpecStalkOfMem x hxW ≫
-      (U.ι.isoImage W).hom = (U.ι ''ᵁ W).fromSpecStalkOfMem x.1 hxU := by
+      (U.ι.isoImage W).hom = (U.ι ''ᵁ W).fromSpecStalkOfMem x.val hxU := by
     apply (cancel_mono (U.ι ''ᵁ W).ι).mp
     calc
       _ = Spec.map (U.stalkIso x).hom ≫ W.fromSpecStalkOfMem x hxW ≫
           ((U.ι.isoImage W).hom ≫ (U.ι ''ᵁ W).ι) := by simp [Category.assoc]
       _ = Spec.map (U.stalkIso x).hom ≫ (W.fromSpecStalkOfMem x hxW ≫ W.ι) ≫ U.ι := by
         rw [Scheme.Hom.isoImage_hom_ι, Category.assoc]
-      _ = X.fromSpecStalk x.1 := by
+      _ = X.fromSpecStalk x.val := by
         rw [Scheme.Opens.fromSpecStalkOfMem_ι W x hxW]
         exact Scheme.Opens.SpecMap_stalkIso_hom_fromSpecStalk_ι U x
       _ = _ := (Scheme.Opens.fromSpecStalkOfMem_ι _ _ hxU).symm
@@ -259,7 +259,7 @@ lemma SpecMap_fromSpecStalk_eq_isoImage_inv_comp {X Y : Scheme.{u}} {U : X.Opens
     congr 1
     simp
   have hfrom' : Spec.map (U.stalkIso x).hom ≫ W.fromSpecStalkOfMem x hxW =
-      (U.ι ''ᵁ W).fromSpecStalkOfMem x.1 hxU ≫ (U.ι.isoImage W).inv := by
+      (U.ι ''ᵁ W).fromSpecStalkOfMem x.val hxU ≫ (U.ι.isoImage W).inv := by
     rw [← hfrom]
     simp
   rw [hspecMap, Category.assoc, h, ← Category.assoc, hfrom', Category.assoc]
@@ -291,14 +291,14 @@ public lemma exists_open_morphism_inducing_localHom_of_locallyOfFinitePresentati
   have hxT : pX x ∈ T := by rwa [hx]
   have hyT : pY y ∈ T := by rwa [hy]
   obtain ⟨_, ⟨V : Y.Opens, hVaff : IsAffineOpen V, rfl⟩, hyV, iVU⟩ :=
-    Y.isBasis_affineOpens.exists_subset_of_mem_open hyT (pY ⁻¹ᵁ T).2
+    Y.isBasis_affineOpens.exists_subset_of_mem_open hyT (pY ⁻¹ᵁ T).is_open'
   let U₀ : X.Opens := pX ⁻¹ᵁ T
   let x₀ : U₀ := ⟨x, hxT⟩
   let pX₀ : U₀.toScheme ⟶ S := U₀.ι ≫ pX
   let φ₀ : Y.presheaf.stalk y ⟶ U₀.toScheme.presheaf.stalk x₀ := φ ≫ (U₀.stalkIso x₀).inv
   have iVU' : V ≤ pY ⁻¹ᵁ T := fun _ hz ↦ iVU hz
   let β := pY.appLE T V iVU'
-  have eXT : ⊤ ≤ pX₀ ⁻¹ᵁ T := fun z _ ↦ z.2
+  have eXT : ⊤ ≤ pX₀ ⁻¹ᵁ T := fun z _ ↦ z.property
   let α := pX₀.appLE T ⊤ eXT
   have hbase₀ : β ≫ Y.presheaf.germ V y hyV ≫ φ₀ =
       α ≫ U₀.toScheme.presheaf.germ ⊤ x₀ trivial :=
@@ -308,7 +308,7 @@ public lemma exists_open_morphism_inducing_localHom_of_locallyOfFinitePresentati
     (φ₀.hom.comp (Y.presheaf.germ V y hyV).hom) β.hom α.hom
     (hfin.finitePresentation_appLE hT hVaff iVU')
     (by simpa only [CommRingCat.hom_comp] using congrArg CommRingCat.Hom.hom hbase₀)
-  have iW : W ≤ pX₀ ⁻¹ᵁ T := fun z _ ↦ z.2
+  have iW : W ≤ pX₀ ⁻¹ᵁ T := fun z _ ↦ z.property
   have happW : α ≫ U₀.toScheme.presheaf.map (homOfLE (show W ≤ ⊤ from le_top)).op =
       pX₀.appLE T W iW := by
     simpa [α] using pX₀.appLE_map eXT (homOfLE (show W ≤ ⊤ from le_top)).op

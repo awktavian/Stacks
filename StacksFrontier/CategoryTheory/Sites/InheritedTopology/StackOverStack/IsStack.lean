@@ -65,10 +65,10 @@ set_option backward.isDefEq.respectTransparency false in
 /-- Given an object `y` of `𝒴` descending the transferred datum, `D` is effective. -/
 private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibered] [q.IsFibered]
     [(q ⋙ p).IsFibered] {y : 𝒴} {R₀ : Sieve (p.obj (q.obj y))} (D₀ : SieveDescentDatum (q ⋙ p) R₀)
-    (ζ₀ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ p.obj (q.obj y)) (hf : R₀ f), q.obj (D₀.obj f hf).1 ⟶ q.obj y)
+    (ζ₀ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ p.obj (q.obj y)) (hf : R₀ f), q.obj (D₀.obj f hf).val ⟶ q.obj y)
     (hζc₀ : ∀ ⦃V : 𝒞⦄ (f : V ⟶ p.obj (q.obj y)) (hf : R₀ f), p.IsCartesian f (ζ₀ f hf))
     (hζg₀ : c3_Compat p q D₀ ζ₀)
-    (ξ : ∀ ⦃c : 𝒳⦄ (h : c ⟶ q.obj y) (hh : R₀ (p.map h)), (c3_obj p q D₀ ζ₀ hζc₀ h hh).1 ⟶ y)
+    (ξ : ∀ ⦃c : 𝒳⦄ (h : c ⟶ q.obj y) (hh : R₀ (p.map h)), (c3_obj p q D₀ ζ₀ hζc₀ h hh).val ⟶ y)
     (hξc : ∀ ⦃c : 𝒳⦄ (h : c ⟶ q.obj y) (hh : R₀ (p.map h)), q.IsCartesian h (ξ h hh))
     (hξg :
       ∀ ⦃c₁ c₂ d : 𝒳⦄ ⦃h₁ : c₁ ⟶ q.obj y⦄ (hh₁ : R₀ (p.map h₁)) ⦃h₂ : c₂ ⟶ q.obj y⦄
@@ -76,8 +76,8 @@ private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibere
         Fiber.fiberInclusion.map
               (c3_gl p q D₀ ζ₀ hζc₀ h₁ hh₁ h₂ hh₂ ε ε' (p.map ε) rfl (p.map ε') rfl
                   (by rw [← p.map_comp, ← p.map_comp, heq]) hζg₀ heq).hom ≫
-            IsPreFibered.pullbackMap (c3_obj p q D₀ ζ₀ hζc₀ h₂ hh₂).2 ε' ≫ ξ h₂ hh₂ =
-          IsPreFibered.pullbackMap (c3_obj p q D₀ ζ₀ hζc₀ h₁ hh₁).2 ε ≫ ξ h₁ hh₁) :
+            IsPreFibered.pullbackMap (c3_obj p q D₀ ζ₀ hζc₀ h₂ hh₂).property ε' ≫ ξ h₂ hh₂ =
+          IsPreFibered.pullbackMap (c3_obj p q D₀ ζ₀ hζc₀ h₁ hh₁).property ε ≫ ξ h₁ hh₁) :
     D₀.IsEffective := by
   refine ⟨⟨y, rfl⟩, fun {V} f hf => c3_zfin p q D₀ ζ₀ hζc₀ hζg₀ ξ f hf, fun {V} f hf => ?_, ?_⟩
   · have hz : p.IsCartesian f (ζ₀ f hf) := hζc₀ f hf
@@ -89,11 +89,12 @@ private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibere
     have hehl := c3_ehom_homLift p q D₀ ζ₀ hζc₀ hζg₀ f hf
     have := hehl
     have hinv :
-      q.IsHomLift (𝟙 (q.obj (D₀.obj f hf).1)) (CategoryTheory.inv (c3_ehom p q D₀ ζ₀ hζc₀ f hf)) :=
+      q.IsHomLift (𝟙 (q.obj (D₀.obj f hf).val)) (CategoryTheory.inv
+          (c3_ehom p q D₀ ζ₀ hζc₀ f hf)) :=
       inferInstance
     have := hinv
     have h1 :
-      q.IsStronglyCartesian (𝟙 (q.obj (D₀.obj f hf).1) ≫ ζ₀ f hf)
+      q.IsStronglyCartesian (𝟙 (q.obj (D₀.obj f hf).val) ≫ ζ₀ f hf)
         (CategoryTheory.inv (c3_ehom p q D₀ ζ₀ hζc₀ f hf) ≫
           ξ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)) :=
       inferInstance
@@ -109,30 +110,30 @@ private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibere
     infer_instance
   · intro V W Z f hf g hg ε ε' heq
     have key : ∀ {V : 𝒞} (f : V ⟶ p.obj (q.obj y)) (hf : R₀ f)
-        [IsIso (c3_ehom p q D₀ ζ₀ hζc₀ f hf)] {X : 𝒴} (P : X ⟶ (D₀.obj f hf).1),
+        [IsIso (c3_ehom p q D₀ ζ₀ hζc₀ f hf)] {X : 𝒴} (P : X ⟶ (D₀.obj f hf).val),
         q.IsStronglyCartesian (q.map P) P →
         ∃ ω : X ⟶ IsPreFibered.pullbackObj
-            (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).2 (q.map P),
+            (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).property (q.map P),
           q.IsHomLift (𝟙 (q.obj X)) ω ∧
             ω ≫ IsPreFibered.pullbackMap
-              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).2 (q.map P) =
+              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).property (q.map P) =
               P ≫ CategoryTheory.inv (c3_ehom p q D₀ ζ₀ hζc₀ f hf) ∧
             ω ≫ IsPreFibered.pullbackMap
-              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).2 (q.map P) ≫
+              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).property (q.map P) ≫
               c3_ehom p q D₀ ζ₀ hζc₀ f hf = P := by
       intro V f hf _ X P hP
       have := c3_ehom_homLift p q D₀ ζ₀ hζc₀ hζg₀ f hf
-      have : q.IsHomLift (𝟙 (q.obj (D₀.obj f hf).1))
+      have : q.IsHomLift (𝟙 (q.obj (D₀.obj f hf).val))
           (CategoryTheory.inv (c3_ehom p q D₀ ζ₀ hζc₀ f hf)) := inferInstance
       have : q.IsHomLift (q.map P) (P ≫ CategoryTheory.inv (c3_ehom p q D₀ ζ₀ hζc₀ f hf)) :=
-        c3_homLift_of_eq q (n := q.map P ≫ 𝟙 (q.obj (D₀.obj f hf).1)) inferInstance (by simp)
+        c3_homLift_of_eq q (n := q.map P ≫ 𝟙 (q.obj (D₀.obj f hf).val)) inferInstance (by simp)
       have : q.IsCartesian (q.map P)
           (IsPreFibered.pullbackMap
-            (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).2 (q.map P)) :=
+            (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).property (q.map P)) :=
         IsPreFibered.pullbackMap.IsCartesian _ _
       obtain ⟨ω, ⟨hω1, hω2⟩, -⟩ := factor_over_cart q (q.map P)
         (IsPreFibered.pullbackMap
-          (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).2 (q.map P))
+          (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf)).property (q.map P))
         (P ≫ CategoryTheory.inv (c3_ehom p q D₀ ζ₀ hζc₀ f hf))
       exact ⟨ω, hω1, hω2, by
         rw [← Category.assoc, hω2, Category.assoc, IsIso.inv_hom_id, Category.comp_id]⟩
@@ -142,17 +143,17 @@ private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibere
     have := c3_pi_sc' p q (D₀.obj f hf) ε
     have : (q ⋙ p).IsHomLift ε'
         ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-          IsPreFibered.pullbackMap (D₀.obj g hg).2 ε') := by
+          IsPreFibered.pullbackMap (D₀.obj g hg).property ε') := by
       have h0 :
         (q ⋙ p).IsHomLift (𝟙 Z ≫ ε')
           ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-            IsPreFibered.pullbackMap (D₀.obj g hg).2 ε') :=
+            IsPreFibered.pullbackMap (D₀.obj g hg).property ε') :=
         inferInstance
       rwa [Category.id_comp] at h0
     have hPgqp :
       (q ⋙ p).IsStronglyCartesian ε'
         ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-          IsPreFibered.pullbackMap (D₀.obj g hg).2 ε') := by
+          IsPreFibered.pullbackMap (D₀.obj g hg).property ε') := by
       have h1 :
         (q ⋙ p).IsStronglyCartesian (𝟙 Z) (Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) :=
         IsStronglyCartesian.of_isIso (q ⋙ p) (𝟙 Z) _
@@ -160,85 +161,88 @@ private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibere
       have h0 :
         (q ⋙ p).IsStronglyCartesian (𝟙 Z ≫ ε')
           ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-            IsPreFibered.pullbackMap (D₀.obj g hg).2 ε') :=
+            IsPreFibered.pullbackMap (D₀.obj g hg).property ε') :=
         inferInstance
       rwa [Category.id_comp] at h0
     have hPg := (comp_cart p q ε'
           ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-            IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')).2
+            IsPreFibered.pullbackMap (D₀.obj g hg).property ε')).2
     obtain ⟨ωf, hωf1, hωf2, hωf2'⟩ :=
-      key f hf (X := (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).1)
-        (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε) inferInstance
+      key f hf (X := (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).val)
+        (IsPreFibered.pullbackMap (D₀.obj f hf).property ε) inferInstance
     obtain ⟨ωg, hωg1, hωg2, hωg2'⟩ :=
-      key g hg (X := (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).1)
+      key g hg (X := (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).val)
         ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-          IsPreFibered.pullbackMap (D₀.obj g hg).2 ε') hPg
+          IsPreFibered.pullbackMap (D₀.obj g hg).property ε') hPg
     have hthat := c3_om_that p q D₀ ζ₀ hζc₀ hζg₀ f hf ε ωf hωf1 hωf2'
     have hegsc :
       q.IsStronglyCartesian
         (q.map
           ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-            IsPreFibered.pullbackMap (D₀.obj g hg).2 ε'))
-        (IsPreFibered.pullbackMap (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ g hg) (c3_hhf p q D₀ ζ₀ hζc₀ g hg)).2
+            IsPreFibered.pullbackMap (D₀.obj g hg).property ε'))
+        (IsPreFibered.pullbackMap
+            (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ g hg) (c3_hhf p q D₀ ζ₀ hζc₀ g hg)).property
             (q.map
               ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')) ≫
+                IsPreFibered.pullbackMap (D₀.obj g hg).property ε')) ≫
           (c3_ehom p q D₀ ζ₀ hζc₀ g hg)) := by
       have hegs :
-        q.IsStronglyCartesian (𝟙 (q.obj (D₀.obj g hg).1)) (c3_ehom p q D₀ ζ₀ hζc₀ g hg) :=
-        IsStronglyCartesian.of_isIso q (𝟙 (q.obj (D₀.obj g hg).1)) _
+        q.IsStronglyCartesian (𝟙 (q.obj (D₀.obj g hg).val)) (c3_ehom p q D₀ ζ₀ hζc₀ g hg) :=
+        IsStronglyCartesian.of_isIso q (𝟙 (q.obj (D₀.obj g hg).val)) _
       have := hegs
       have h0 :
         q.IsStronglyCartesian
           ((q.map
               ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')) ≫
-            𝟙 (q.obj (D₀.obj g hg).1))
+                IsPreFibered.pullbackMap (D₀.obj g hg).property ε')) ≫
+            𝟙 (q.obj (D₀.obj g hg).val))
           (IsPreFibered.pullbackMap
-              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ g hg) (c3_hhf p q D₀ ζ₀ hζc₀ g hg)).2
+              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ g hg) (c3_hhf p q D₀ ζ₀ hζc₀ g hg)).property
               (q.map
                 ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                  IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')) ≫
+                  IsPreFibered.pullbackMap (D₀.obj g hg).property ε')) ≫
             (c3_ehom p q D₀ ζ₀ hζc₀ g hg)) :=
         inferInstance
       rwa [Category.comp_id] at h0
     have := hegsc
     have hGL :
-      q.IsHomLift (𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).1))
+      q.IsHomLift (𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).val))
         (Fiber.fiberInclusion.map
           (c3_gl p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf) (ζ₀ g hg)
-              (c3_hhf p q D₀ ζ₀ hζc₀ g hg) (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε))
+              (c3_hhf p q D₀ ζ₀ hζc₀ g hg)
+                  (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).property ε))
               (q.map
                 ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                  IsPreFibered.pullbackMap (D₀.obj g hg).2 ε'))
-              (p.map (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε))) rfl
+                  IsPreFibered.pullbackMap (D₀.obj g hg).property ε'))
+              (p.map (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).property ε))) rfl
               (p.map
                 (q.map
                   ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                    IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')))
+                    IsPreFibered.pullbackMap (D₀.obj g hg).property ε')))
               rfl (c3_hcomm p q D₀ ζ₀ hζg₀ f hf g hg ε ε' heq) hζg₀
               (c3_hE p q D₀ ζ₀ hζg₀ f hf g hg ε ε' heq)).hom) :=
       inferInstance
     have := hGL
     have hfg :
-      q.IsHomLift (𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).1))
+      q.IsHomLift (𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).val))
         (ωf ≫
           Fiber.fiberInclusion.map
             (c3_gl p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf) (ζ₀ g hg)
-                (c3_hhf p q D₀ ζ₀ hζc₀ g hg) (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε))
+                (c3_hhf p q D₀ ζ₀ hζc₀ g hg)
+                    (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).property ε))
                 (q.map
                   ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                    IsPreFibered.pullbackMap (D₀.obj g hg).2 ε'))
-                (p.map (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε))) rfl
+                    IsPreFibered.pullbackMap (D₀.obj g hg).property ε'))
+                (p.map (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).property ε))) rfl
                 (p.map
                   (q.map
                     ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                      IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')))
+                      IsPreFibered.pullbackMap (D₀.obj g hg).property ε')))
                 rfl (c3_hcomm p q D₀ ζ₀ hζg₀ f hf g hg ε ε' heq) hζg₀
                 (c3_hE p q D₀ ζ₀ hζg₀ f hf g hg ε ε' heq)).hom) :=
       c3_homLift_of_eq q (n :=
-        𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).1) ≫
-          𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).1))
+        𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).val) ≫
+          𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).val))
         inferInstance (by simp)
     have := hfg
     have hQ :
@@ -246,29 +250,30 @@ private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibere
         ωf ≫
           Fiber.fiberInclusion.map
             (c3_gl p q D₀ ζ₀ hζc₀ (ζ₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ f hf) (ζ₀ g hg)
-                (c3_hhf p q D₀ ζ₀ hζc₀ g hg) (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε))
+                (c3_hhf p q D₀ ζ₀ hζc₀ g hg)
+                    (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).property ε))
                 (q.map
                   ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                    IsPreFibered.pullbackMap (D₀.obj g hg).2 ε'))
-                (p.map (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε))) rfl
+                    IsPreFibered.pullbackMap (D₀.obj g hg).property ε'))
+                (p.map (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).property ε))) rfl
                 (p.map
                   (q.map
                     ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                      IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')))
+                      IsPreFibered.pullbackMap (D₀.obj g hg).property ε')))
                 rfl (c3_hcomm p q D₀ ζ₀ hζg₀ f hf g hg ε ε' heq) hζg₀
                 (c3_hE p q D₀ ζ₀ hζg₀ f hf g hg ε ε' heq)).hom := by
       refine
         IsStronglyCartesian.ext q
           (q.map
             ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-              IsPreFibered.pullbackMap (D₀.obj g hg).2 ε'))
+              IsPreFibered.pullbackMap (D₀.obj g hg).property ε'))
           (IsPreFibered.pullbackMap
-              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ g hg) (c3_hhf p q D₀ ζ₀ hζc₀ g hg)).2
+              (c3_obj p q D₀ ζ₀ hζc₀ (ζ₀ g hg) (c3_hhf p q D₀ ζ₀ hζc₀ g hg)).property
               (q.map
                 ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-                  IsPreFibered.pullbackMap (D₀.obj g hg).2 ε')) ≫
+                  IsPreFibered.pullbackMap (D₀.obj g hg).property ε')) ≫
             (c3_ehom p q D₀ ζ₀ hζc₀ g hg))
-          (𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).1)) ?_
+          (𝟙 (q.obj (pullbackFiber (q ⋙ p) (D₀.obj f hf) ε).val)) ?_
       rw [hωg2', Category.assoc, c3_chain p q D₀ ζ₀ hζc₀ hζg₀ f hf g hg ε ε' heq, ← Category.assoc,
         hthat]
       exact (Category.id_comp _).symm
@@ -277,10 +282,10 @@ private lemma c3_isEffective (p : 𝒳 ⥤ 𝒞) (q : 𝒴 ⥤ 𝒳) [p.IsFibere
     simp only [Category.assoc]
     rw [←
       hξg (c3_hhf p q D₀ ζ₀ hζc₀ f hf) (c3_hhf p q D₀ ζ₀ hζc₀ g hg)
-        (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).2 ε))
+        (q.map (IsPreFibered.pullbackMap (D₀.obj f hf).property ε))
         (q.map
           ((Fiber.fiberInclusion.map (D₀.iso hf hg ε ε' heq).hom) ≫
-            IsPreFibered.pullbackMap (D₀.obj g hg).2 ε'))
+            IsPreFibered.pullbackMap (D₀.obj g hg).property ε'))
         (c3_hE p q D₀ ζ₀ hζg₀ f hf g hg ε ε' heq),
       hQ]
     simp [Category.assoc]

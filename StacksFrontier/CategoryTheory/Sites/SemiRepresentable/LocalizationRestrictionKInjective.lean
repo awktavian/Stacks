@@ -89,7 +89,7 @@ def sheafPushforwardContinuousLocalizationInverseImageIso (A : Type u') [Categor
     (componentOverForget L).sheafPushforwardContinuous A (componentwiseTopology J L) J ≅
       localizationInverseImage J L A :=
   (Functor.rightUnitor _).symm ≪≫
-    Functor.isoWhiskerLeft _ (formalCoproductSliceSheavesEquivalence J L A).1.unitIso
+    Functor.isoWhiskerLeft _ (formalCoproductSliceSheavesEquivalence J L A).val.unitIso
 
 /-- The comparison of `sheafPushforwardContinuousLocalizationInverseImageIso`, applied to every
 term and every differential of a complex of abelian sheaves. -/

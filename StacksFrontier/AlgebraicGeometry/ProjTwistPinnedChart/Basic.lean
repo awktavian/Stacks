@@ -163,9 +163,9 @@ locus of a pulled-back section is the preimage of the nonvanishing locus; the hy
 that preimage is all of `Y`. -/
 theorem nvOpen_pullbackDegreeSection_eq_top (r : 𝒜 d) (g : Y ⟶ AlgebraicGeometry.Proj 𝒜)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) = ⊤) :
-    nvOpen (pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ))
-        (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r) = ⊤ :=
-  top_le_iff.mp (le_nonvanishingOpen_pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r
+    nvOpen (pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ))
+        (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r) = ⊤ :=
+  top_le_iff.mp (le_nonvanishingOpen_pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r
     (by rw [toProj_chartFactor]; exact hg.ge))
 
 /-- **`g⁎𝒪_X(d)` is free of rank one on the pulled-back degree-`d` section of `r`, pinned on that
@@ -179,10 +179,10 @@ This is the trivialisation clause of [Stacks, Tag 01CY] at
 theorem bijective_smul_pullbackDegreeSection (r : 𝒜 d) (g : Y ⟶ AlgebraicGeometry.Proj 𝒜)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) = ⊤) (W : Y.Opens) :
     Function.Bijective fun a : Γ(Y, W) =>
-      a • resT W (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r) :=
+      a • resT W (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r) :=
   Stacks.NonvanishingSpelling.bijective_smul Y
-    (pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ))
-    (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r)
+    (pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ))
+    (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r)
     (le_top.trans_eq (nvOpen_pullbackDegreeSection_eq_top 𝒜 r g hg).symm)
 
 /-! ### The freeness as a named isomorphism, still pinned -/
@@ -194,12 +194,12 @@ determined by the pulled-back degree-`d` section of `r`, in the spelling
 is the morphism named by `pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r`. -/
 def pinnedFrameHom (r : 𝒜 d) (g : Y ⟶ AlgebraicGeometry.Proj 𝒜)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) = ⊤) :
-    SheafOfModules.unit Y.ringCatSheaf ⟶ pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ) :=
+    SheafOfModules.unit Y.ringCatSheaf ⟶ pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ) :=
   (Stacks.NonvanishingSpelling.toSheafOfModules Y
-      (pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ))).unitHomEquiv.symm
+      (pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ))).unitHomEquiv.symm
     ((Stacks.NonvanishingSpelling.sectionsEquiv Y
-        (pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ))).symm
-      (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r))
+        (pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ))).symm
+      (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r))
 
 /-- **The frame morphism is multiplication by the pulled-back degree-`d` section**, over every
 open of `Y`. This is `Stacks.NonvanishingSpelling.unitHom_app`, and it is what carries the
@@ -208,10 +208,10 @@ the one sending `1` to the frame. -/
 theorem pinnedFrameHom_app (r : 𝒜 d) (g : Y ⟶ AlgebraicGeometry.Proj 𝒜)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) = ⊤) (W : Y.Opens) (a : Γ(Y, W)) :
     Scheme.Modules.Hom.app (pinnedFrameHom 𝒜 r g hg) W a
-      = a • resT W (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r) :=
+      = a • resT W (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r) :=
   Stacks.NonvanishingSpelling.unitHom_app Y
-    (pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ))
-    (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r) W a
+    (pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ))
+    (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r) W a
 
 /-- **The frame morphism is an isomorphism.** `pinnedFrameHom_app` identifies its component over
 an open `W` with multiplication by the frame, which
@@ -241,7 +241,7 @@ morphism, an isomorphism can. -/
 def pinnedFrameIso (r : 𝒜 d) (g : Y ⟶ AlgebraicGeometry.Proj 𝒜)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) = ⊤) :
     (SheafOfModules.unit Y.ringCatSheaf : Y.Modules) ≅
-      pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ) :=
+      pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ) :=
   @asIso _ _ _ _ (pinnedFrameHom 𝒜 r g hg) (isIso_pinnedFrameHom 𝒜 r g hg)
 
 /-- The forward morphism of `pinnedFrameIso` is `pinnedFrameHom`. -/
@@ -262,9 +262,9 @@ what makes the isomorphism pinned rather than merely existent. -/
 theorem pinnedFrameIso_inv_smul_resT (r : 𝒜 d) (g : Y ⟶ AlgebraicGeometry.Proj 𝒜)
     (hg : g ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 (r : A) = ⊤) (W : Y.Opens) (a : Γ(Y, W)) :
     (pinnedFrameIso 𝒜 r g hg).inv.val.app (op W)
-        (a • resT W (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.2 g hg) r)) = a :=
+        (a • resT W (pullbackDegreeSection 𝒜 (chartFactor 𝒜 r.property g hg) r)) = a :=
   (congrArg
-      (fun z : Γ(pullbackTwist 𝒜 (chartFactor 𝒜 r.2 g hg) (d : ℤ), W) =>
+      (fun z : Γ(pullbackTwist 𝒜 (chartFactor 𝒜 r.property g hg) (d : ℤ), W) =>
         (pinnedFrameIso 𝒜 r g hg).inv.val.app (op W) z)
       (pinnedFrameHom_app 𝒜 r g hg W a)).symm.trans
     (congrArg
@@ -287,8 +287,8 @@ theorem isUnit_free_of_fromOfIsUnit (φ : A →+* Γ(Y, ⊤)) (hd : 0 < d) (r : 
     (hu : IsUnit (φ (r : A))) (W : Y.Opens) :
     Function.Bijective fun a : Γ(Y, W) =>
       a • resT W (pullbackDegreeSection 𝒜
-        (chartFactor 𝒜 r.2 (ProjF1DegreeOneChart.fromOfIsUnit 𝒜 φ hd r.2 hu)
-          (ProjF1DegreeOneChart.fromOfIsUnit_preimage_basicOpen 𝒜 φ hd r.2 hu)) r) :=
+        (chartFactor 𝒜 r.property (ProjF1DegreeOneChart.fromOfIsUnit 𝒜 φ hd r.property hu)
+          (ProjF1DegreeOneChart.fromOfIsUnit_preimage_basicOpen 𝒜 φ hd r.property hu)) r) :=
   bijective_smul_pullbackDegreeSection 𝒜 r _ _ W
 
 end Stacks.AlgebraicGeometry.ProjTwistPinnedChart

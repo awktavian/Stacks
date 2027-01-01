@@ -44,6 +44,8 @@ the sections universe to dominate the site.
 * [Stacks Project, Tag 03EW](https://stacks.math.columbia.edu/tag/03EW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.toposPullbackModules_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -54,8 +56,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
   Stacks.SheafOfModules.KFlatResolution.hasTotal_ofSize
@@ -127,10 +127,13 @@ theorem isLE_smallEtaleDerivedModulePullback_obj_of_isLE {X Y : AlgebraicSpaces 
 
 /-- The canonical comparison `Lf^* ⟶ f^*` along a morphism of algebraic spaces is compatible with
 the shifts. -/
-instance commShift_smallEtaleDerivedModulePullbackComparison {X Y : AlgebraicSpaces B S hS}
+theorem commShift_smallEtaleDerivedModulePullbackComparison {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) : NatTrans.CommShift (smallEtaleDerivedModulePullbackComparison B S hS f) ℤ :=
   Functor.IsLeftDerivedFunctor.natTrans_commShift (smallEtaleDerivedModulePullback B S hS f)
     (smallEtaleDerivedModulePullbackComparison B S hS f) (smallEtaleModuleQuasiIso B S hS Y) ℤ
+
+attribute [local instance]
+  AlgebraicGeometry.Space.commShift_smallEtaleDerivedModulePullbackComparison
 
 /-- **The derived pullback carries an approximation in degrees `> m` to one.**  If
 `α : P ⟶ E` induces isomorphisms on cohomology in every degree `> m` and an epimorphism in

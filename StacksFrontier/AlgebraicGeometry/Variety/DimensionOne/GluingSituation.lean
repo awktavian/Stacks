@@ -119,7 +119,7 @@ field. -/
 public lemma coe_fst_eq_coe_snd {S : GluingSituation}
     (y : RingHom.pullback S.A.subtype S.B.subtype) :
     ((y : S.A × S.B).1 : S.K) = ((y : S.A × S.B).2 : S.K) :=
-  RingHom.mem_eqLocus.mp y.2
+  RingHom.mem_eqLocus.mp y.property
 
 /-- The fourth corner of the square is the fibre product `A ×_K B`: the intersection of `A`
 and `B` in `K` is canonically isomorphic to the subring of `A × B` of pairs having the same
@@ -127,9 +127,9 @@ image in `K`. -/
 @[stacks 09MY "the identification `R = A ×_K B`"]
 public def equivPullback (S : GluingSituation) :
     S.R ≃+* RingHom.pullback S.A.subtype S.B.subtype where
-  toFun x := ⟨(⟨x.1, (S.mem_R_iff.mp x.2).1⟩, ⟨x.1, (S.mem_R_iff.mp x.2).2⟩), rfl⟩
+  toFun x := ⟨(⟨x.val, (S.mem_R_iff.mp x.property).1⟩, ⟨x.val, (S.mem_R_iff.mp x.property).2⟩), rfl⟩
   invFun y :=
-    ⟨(y.1.1 : S.K), S.mem_R_iff.mpr ⟨y.1.1.2, (coe_fst_eq_coe_snd y) ▸ y.1.2.2⟩⟩
+    ⟨(y.val.1 : S.K), S.mem_R_iff.mpr ⟨y.val.1.property, (coe_fst_eq_coe_snd y) ▸ y.val.2.property⟩⟩
   left_inv _ := rfl
   right_inv y := Subtype.ext (Prod.ext rfl (Subtype.ext (coe_fst_eq_coe_snd y)))
   map_mul' _ _ := rfl
@@ -138,12 +138,12 @@ public def equivPullback (S : GluingSituation) :
 /-- The isomorphism onto the fibre product is compatible with the inclusion of `R` into `A`. -/
 @[simp]
 public lemma coe_equivPullback_fst (S : GluingSituation) (x : S.R) :
-    ((S.equivPullback x).1.1 : S.K) = (x : S.K) := rfl
+    ((S.equivPullback x).val.1 : S.K) = (x : S.K) := rfl
 
 /-- The isomorphism onto the fibre product is compatible with the inclusion of `R` into `B`. -/
 @[simp]
 public lemma coe_equivPullback_snd (S : GluingSituation) (x : S.R) :
-    ((S.equivPullback x).1.2 : S.K) = (x : S.K) := rfl
+    ((S.equivPullback x).val.2 : S.K) = (x : S.K) := rfl
 
 end GluingSituation
 

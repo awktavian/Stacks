@@ -70,9 +70,10 @@ theorem morphismSpaceEquiv_app_sectionOfObj
     (z : 𝒳.val.obj) {W : BigFppfOver B S hS} (h : 𝒳.val.p.obj z = W) :
     (morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ Φ)).app (op W)
         (PresheafOfCategories.sectionOfObj eX z h) =
-      PresheafOfCategories.sectionOfObj eY (Φ.1.obj z) ((Functor.congr_obj Φ.2 z).trans h) := by
-  have : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  have : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+      PresheafOfCategories.sectionOfObj eY (Φ.val.obj
+          z) ((Functor.congr_obj Φ.property z).trans h) := by
+  have : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  have : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   set a := PresheafOfCategories.sectionOfObj eX z h
   set m := morphismSpaceEquiv B S hS 𝒳 𝒴 F G eX eY (Quotient.mk _ Φ)
   -- the canonical object of `𝒳` over `W` attached to `a`, and the one of `𝒴` attached to `m a`
@@ -87,15 +88,15 @@ theorem morphismSpaceEquiv_app_sectionOfObj
   have izx : (Functor.Fiber.mk h : 𝒳.val.p.Fiber W) ≅ Functor.Fiber.mk hxaW :=
     PresheafOfCategories.fiberIsoOfSectionOfObj_eq eX h hxaW hname
   -- push that isomorphism through `Φ`
-  have iyz : (Functor.Fiber.mk ((Functor.congr_obj Φ.2 z).trans h) : 𝒴.val.p.Fiber W) ≅
-      Functor.Fiber.mk ((Functor.congr_obj Φ.2 xa).trans hxaW) :=
-    (Functor.fiberFunctorOfCompEq Φ.2 W).mapIso izx
+  have iyz : (Functor.Fiber.mk ((Functor.congr_obj Φ.property z).trans h) : 𝒴.val.p.Fiber W) ≅
+      Functor.Fiber.mk ((Functor.congr_obj Φ.property xa).trans hxaW) :=
+    (Functor.fiberFunctorOfCompEq Φ.property W).mapIso izx
   -- the computation of Stacks 04SW, read as an equality of isomorphism classes
   have key := morphismSpaceEquiv_map B S hS 𝒳 𝒴 F G eX eY Φ W a
   rw [Functor.isoClassMap_app_isoClassMk] at key
   obtain ⟨ikey⟩ := Functor.exists_iso_of_isoClassMk_eq key
   refine Eq.symm ?_
-  calc PresheafOfCategories.sectionOfObj eY (Φ.1.obj z) ((Functor.congr_obj Φ.2 z).trans h)
+  calc PresheafOfCategories.sectionOfObj eY (Φ.val.obj z) ((Functor.congr_obj Φ.property z).trans h)
       = PresheafOfCategories.sectionOfObj eY ym hymW :=
         PresheafOfCategories.sectionOfObj_eq_of_fiberIso eY _ hymW (iyz ≪≫ ikey)
     _ = m.app (op W) a :=

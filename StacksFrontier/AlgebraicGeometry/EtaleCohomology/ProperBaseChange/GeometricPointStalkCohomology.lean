@@ -95,6 +95,10 @@ Nothing here is registered under Tag 0DDF itself, because that tag asserts the r
 * [Stacks Project, Tag 0DDE](https://stacks.math.columbia.edu/tag/0DDE)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -151,7 +155,8 @@ lifted fibre functor is that of the original one (`CategoryTheory.Functor.Elemen
 where the identity lift is initial (`Stacks.EtaleCohomology.isInitialPointSmallEtaleIdElement`). -/
 def isInitialPointSmallEtaleUliftIdElement :
     IsInitial (show ((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).fiber.Elements from
-      ⟨Scheme.Etale.mk (𝟙 (Spec (.of Ω))), pointSmallEtaleUliftIdElement.{u, v} Ω⟩) :=
+      (Functor.elementsMk _ (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
+        (pointSmallEtaleUliftIdElement.{u, v} Ω))) :=
   (isInitialPointSmallEtaleIdElement Ω).isInitialObj
     (Functor.Elements.uliftEquiv.{max (u + 1) v} (pointSmallEtale (𝟙 (Spec (.of Ω)))).fiber).functor
 
@@ -169,7 +174,8 @@ def presheafFiberUliftIdIsoSections :
     (pointSmallEtaleUliftIdElement.{u, v} Ω)
   letI : ∀ P, IsIso (τ.app P) := fun P ↦
     (Φ.isColimitPresheafFiberCocone P).isIso_ι_app_of_isTerminal
-      (op ⟨Scheme.Etale.mk (𝟙 (Spec (.of Ω))), pointSmallEtaleUliftIdElement.{u, v} Ω⟩)
+      (op (Functor.elementsMk _ (Scheme.Etale.mk (𝟙 (Spec (.of Ω))))
+        (pointSmallEtaleUliftIdElement.{u, v} Ω)))
       (isInitialPointSmallEtaleUliftIdElement.{u, v} Ω).op
   letI := NatIso.isIso_of_isIso_app τ
   exact asIso τ
@@ -178,9 +184,11 @@ def presheafFiberUliftIdIsoSections :
 field is its group of global sections.** Both are evaluation at the final object of the small
 étale site, the stalk because the identity lift is an initial étale neighbourhood. -/
 def sheafFiberUliftIdIsoGamma :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
     ((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v}) ≅
       Sheaf.Γ (Spec (.of Ω)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
   (Functor.isoWhiskerLeft
       (sheafToPresheaf (Spec (.of Ω)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
       (presheafFiberUliftIdIsoSections.{u, v} Ω AddCommGrpCat.{max (u + 1) v})).symm ≪≫
@@ -200,10 +208,12 @@ along `ȳ` at the canonical point of `Spec Ω`.** This is
 `Stacks.EtaleCohomology.etaleAbelianInverseImageSheafFiberIso` at the canonical point, whose
 composite with `ȳ` is `ȳ`. -/
 def etaleAbelianSheafFiberIsoInverseImageSheafFiber :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
     ((pointSmallEtale y).ulift.{max (u + 1) v}).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v}) ≅
       etaleAbelianInverseImage.{u, v} y ⋙
         ((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
   eqToIso (congrArg (fun z : Spec (.of Ω) ⟶ Y ↦
       ((pointSmallEtale z).ulift.{max (u + 1) v}).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v})) (Category.id_comp y).symm) ≪≫
@@ -213,10 +223,12 @@ def etaleAbelianSheafFiberIsoInverseImageSheafFiber :
 its inverse image along `ȳ`**: the stalk of the inverse image at the canonical point of `Spec Ω`,
 which over a separably closed field is global sections. -/
 def etaleAbelianSheafFiberIsoInverseImageGamma :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
     ((pointSmallEtale y).ulift.{max (u + 1) v}).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v}) ≅
       etaleAbelianInverseImage.{u, v} y ⋙
         Sheaf.Γ (Spec (.of Ω)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
   etaleAbelianSheafFiberIsoInverseImageSheafFiber.{u, v} y ≪≫
     Functor.isoWhiskerLeft _ (sheafFiberUliftIdIsoGamma.{u, v} Ω)
 
@@ -243,11 +255,13 @@ def etaleAbelianSheafFiberCompDirectImageIsoGamma :
 derived category: the stalk at the canonical point is exact, so it passes through the derived
 direct image, and the composite of the stalk with `f'_*` is global sections on `X'`. -/
 def etaleAbelianSheafFiberMapDerivedCategoryDerivedDirectImageIso :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
     etaleAbelianDerivedDirectImage.{u, v} f' ⋙
         (((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber
           (A := AddCommGrpCat.{max (u + 1) v})).mapDerivedCategory ≅
       Stacks.DerivedFunctor.totalRightDerived
         (Sheaf.Γ X'.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
   Stacks.Cohomology.SiteCohomologyPresheaf.totalRightDerivedMapDerivedCategoryIsoOfIso
     (etaleAbelianDirectImage.{u, v} f')
     (((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber
@@ -271,7 +285,8 @@ base change.** Let `f : X ⟶ Y` be a morphism of schemes, `ȳ : Spec Ω ⟶ Y` 
 of the unbounded derived category of abelian sheaves on `X_étale`, then
 `(Hⁿ(Rf_* E))_ȳ ≅ Hⁿ(RΓ(X_ȳ, (g')⁻¹ E))` for every `n`. -/
 def etaleAbelianSheafFiberHomologyDerivedDirectImageIsoOfIsIso
-    (E : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}))
+    (E : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}))
     (hbc : IsIso ((etaleAbelianDerivedBaseChange.{u, v} f y (pullback.fst f y) (pullback.snd f y)
       pullback.condition).app E)) (n : ℤ) :
     (((pointSmallEtale y).ulift.{max (u + 1) v}).sheafFiber
@@ -282,6 +297,7 @@ def etaleAbelianSheafFiberHomologyDerivedDirectImageIsoOfIsIso
       ((Stacks.DerivedFunctor.totalRightDerived
         (Sheaf.Γ (pullback f y).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})).obj
         ((etaleAbelianDerivedInverseImage.{u, v} (pullback.fst f y)).obj E)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
   let S := ((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber
     (A := AddCommGrpCat.{max (u + 1) v})
   (etaleAbelianSheafFiberIsoInverseImageSheafFiber.{u, v} y).app _ ≪≫
@@ -305,9 +321,12 @@ object `E` of `D^+(X_étale)` with torsion cohomology sheaves,
 For `f` proper the hypothesis is Stacks 095T. -/
 def etaleAbelianSheafFiberHomologyDerivedDirectImageIso
     (hf : CohomologyCommutesWithBaseChange.{u, v} f)
-    (E : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) (m : ℤ)
-    (hE : E.IsGE m)
-    (hT : Stacks.Torsion.torsionCohomologyProperty.{max (u + 1) v} X.smallEtaleTopology E)
+    (E : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) (m : ℤ)
+    (hE : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      E.IsGE m)
+    (hT : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Stacks.Torsion.torsionCohomologyProperty.{max (u + 1) v} X.smallEtaleTopology E)
     (n : ℤ) :
     (((pointSmallEtale y).ulift.{max (u + 1) v}).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v})).obj
@@ -330,8 +349,9 @@ projection `g' : X_ȳ ⟶ X`, and a torsion abelian sheaf `F` on `X_étale`,
 For `f` proper the hypothesis is Stacks 095T. -/
 def etaleAbelianSheafFiberRightDerivedDirectImageIso
     (hf : CohomologyCommutesWithBaseChange.{u, v} f)
-    [HasExt.{max (u + 1) v}
-      (Sheaf (pullback f y).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (pullback f y);
+      HasExt.{max (u + 1) v}
+        (Sheaf (pullback f y).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (hF : Stacks.Torsion.torsionSheafProperty X.smallEtaleTopology F) (n : ℕ) :
     (((pointSmallEtale y).ulift.{max (u + 1) v}).sheafFiber

@@ -139,7 +139,7 @@ theorem mul_eq_zero_of_mem_ker_appTop [IsAffine X'] {i : X ⟶ X'}
   have hm : (u : Γ(X', (⊤ : X'.Opens))) * (v : Γ(X', (⊤ : X'.Opens)))
       ∈ RingHom.ker i.appTop.hom ^ 2 := by
     rw [pow_two]
-    exact Ideal.mul_mem_mul u.2 v.2
+    exact Ideal.mul_mem_mul u.property v.property
   rw [Smooth.ker_appTop_sq_eq_bot hi] at hm
   simpa using hm
 

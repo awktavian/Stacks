@@ -47,19 +47,19 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- **The base change comparison of the kernel ideal sheaf of a quasi-compact morphism is
 bijective over a morphism of affine étale charts.** -/
 theorem bijective_sectionsBaseChange_kernelIdealSheaf (f : X ⟶ Y)
-    (hf : IsQuasiCompact B S hS f.hom) {U V : SmallEtale B S hS Y.1} (m : V ⟶ U)
-    (hU : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
-    (hV : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+    (hf : IsQuasiCompact B S hS f.hom) {U V : SmallEtale B S hS Y.obj} (m : V ⟶ U)
+    (hU : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hV : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     Function.Bijective (sectionsBaseChange (kernelIdealSheaf B S hS f).toSheafOfModules m) := by
   obtain ⟨j₀, hj₀aff, hj₀⟩ := exists_isAffine_isSurjective_index B S hS f U hU hf
   obtain ⟨j₁, r, _, hj₁, hpb⟩ :=
     exists_isAffine_isSurjective_index_pullback B S hS f m hU hV j₀ hj₀aff hj₀
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y.1).obj U)) := hU
+    ((SmallEtale.toOver B S hS Y.obj).obj U)) := hU
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS Y.1).obj V)) := hV
+    ((SmallEtale.toOver B S hS Y.obj).obj V)) := hV
   have _ : IsAffine ((BigFppfOver.toScheme B S hS).obj
-    ((SmallEtale.toOver B S hS X.1).obj j₀.right.unop)) := hj₀aff
+    ((SmallEtale.toOver B S hS X.obj).obj j₀.right.unop)) := hj₀aff
   have hpo := isPushout_appTop_of_isPullback hpb
   refine bijective_sectionsBaseChange_kerSubmodule_of_isPushout _ m
     ((BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS f U j₀)).appTop.hom
@@ -92,7 +92,7 @@ closed subspace of the target.**  The kernel ideal sheaf is the defining ideal s
 closed subspace, which in Stacks 082Z is the scheme-theoretic image of `f`. -/
 theorem exists_definingIdealSheaf_eq_kernelIdealSheaf (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) :
-    ∃ Z : ClosedSubspaces B S hS Y.1,
+    ∃ Z : ClosedSubspaces B S hS Y.obj,
       definingIdealSheaf B S hS Y Z = kernelIdealSheaf B S hS f :=
   exists_definingIdealSheaf_eq_of_isCartesianOnAffineCharts B S hS Y _
     (isCartesianOnAffineCharts_kernelIdealSheaf B S hS f hf)

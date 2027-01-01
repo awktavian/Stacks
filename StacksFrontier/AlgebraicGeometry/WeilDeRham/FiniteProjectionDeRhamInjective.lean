@@ -43,6 +43,10 @@ direct image is zero, whereas its sections are those of `𝒪_X` over a nonempty
 * [Stacks Project, Tag 04MH](https://stacks.math.columbia.edu/tag/04MH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry

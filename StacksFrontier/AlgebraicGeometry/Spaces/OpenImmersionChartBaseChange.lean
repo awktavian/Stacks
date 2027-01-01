@@ -60,23 +60,23 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- An étale scheme chart `W` of `U`, read as an étale scheme chart of `X` by composing its
 structure morphism with the open immersion `j : U ⟶ X`. The underlying object of the big fppf
 site of `S` is unchanged; the chart is étale because an open immersion is. -/
-abbrev openImmersionChart (W : SmallEtale B S hS U.1) : SmallEtale B S hS X.1 :=
-  ⟨CostructuredArrow.mk (W.1.hom ≫ j.hom),
-    isEtale_of_isOpenImmersion B S hS hj W.1.left W.1.hom W.2⟩
+abbrev openImmersionChart (W : SmallEtale B S hS U.obj) : SmallEtale B S hS X.obj :=
+  ⟨CostructuredArrow.mk (W.obj.hom ≫ j.hom),
+    isEtale_of_isOpenImmersion B S hS hj W.obj.left W.obj.hom W.property⟩
 
 /-- A morphism of étale charts of `U`, read as a morphism of the étale charts of `X` they
 present. The underlying morphism of the big fppf site of `S` is unchanged. -/
-def openImmersionChartMap {W W' : SmallEtale B S hS U.1} (k : W ⟶ W') :
+def openImmersionChartMap {W W' : SmallEtale B S hS U.obj} (k : W ⟶ W') :
     openImmersionChart B S hS j hj W ⟶ openImmersionChart B S hS j hj W' :=
   ObjectProperty.homMk (CostructuredArrow.homMk k.hom.left (by
-    change yoneda.map k.hom.left ≫ W'.1.hom ≫ j.hom = W.1.hom ≫ j.hom
+    change yoneda.map k.hom.left ≫ W'.obj.hom ≫ j.hom = W.obj.hom ≫ j.hom
     rw [← Category.assoc, CostructuredArrow.w k.hom]))
 
 /-- Base changing along `j` the chart of `X` presented by a chart `W` of `U` returns the
 structure morphism of `W`. -/
-theorem fst_openImmersionChart_eq (W : SmallEtale B S hS U.1) :
-    hj.rep.fst (openImmersionChart B S hS j hj W).1.hom =
-      yoneda.map (hj.rep.snd (openImmersionChart B S hS j hj W).1.hom) ≫ W.1.hom := by
+theorem fst_openImmersionChart_eq (W : SmallEtale B S hS U.obj) :
+    hj.rep.fst (openImmersionChart B S hS j hj W).obj.hom =
+      yoneda.map (hj.rep.snd (openImmersionChart B S hS j hj W).obj.hom) ≫ W.obj.hom := by
   have hmono : Mono j.hom := mono_of_presheaf_isOpenImmersion hj
   refine (cancel_mono j.hom).mp ?_
   rw [hj.rep.w]
@@ -84,23 +84,23 @@ theorem fst_openImmersionChart_eq (W : SmallEtale B S hS U.1) :
 
 /-- The projection of the base change along `j` of the chart of `X` presented by a chart `W` of
 `U` onto `W` itself. -/
-def openImmersionChartProjection (W : SmallEtale B S hS U.1) :
+def openImmersionChartProjection (W : SmallEtale B S hS U.obj) :
     (smallBaseChange B S hS j hj.rep).obj (openImmersionChart B S hS j hj W) ⟶ W :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hj.rep.snd (openImmersionChart B S hS j hj W).1.hom)
+    (hj.rep.snd (openImmersionChart B S hS j hj W).obj.hom)
     (fst_openImmersionChart_eq B S hS j hj W).symm)
 
 /-- The diagonal section of `AlgebraicGeometry.Space.openImmersionChartProjection`, given by
 the universal property of the base change applied to the identity of `W`. -/
-def openImmersionChartSection (W : SmallEtale B S hS U.1) :
+def openImmersionChartSection (W : SmallEtale B S hS U.obj) :
     W ⟶ (smallBaseChange B S hS j hj.rep).obj (openImmersionChart B S hS j hj W) :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hj.rep.lift W.1.hom (𝟙 W.1.left) (by simp)) (hj.rep.lift_fst _ _ _))
+    (hj.rep.lift W.obj.hom (𝟙 W.obj.left) (by simp)) (hj.rep.lift_fst _ _ _))
 
 /-- For an open immersion `j : U ⟶ X`, base changing along `j` the chart of `X` presented by an
 étale chart `W` of `U` gives back `W`: the projection
 `AlgebraicGeometry.Space.openImmersionChartProjection` is an isomorphism of charts of `U`. -/
-def baseChangeOpenImmersionChartIso (W : SmallEtale B S hS U.1) :
+def baseChangeOpenImmersionChartIso (W : SmallEtale B S hS U.obj) :
     (smallBaseChange B S hS j hj.rep).obj (openImmersionChart B S hS j hj W) ≅ W where
   hom := openImmersionChartProjection B S hS j hj W
   inv := openImmersionChartSection B S hS j hj W
@@ -115,7 +115,7 @@ def baseChangeOpenImmersionChartIso (W : SmallEtale B S hS U.1) :
 
 /-- The isomorphism of `AlgebraicGeometry.Space.baseChangeOpenImmersionChartIso` is natural in
 the chart of `U`. -/
-theorem openImmersionChartProjection_naturality {W W' : SmallEtale B S hS U.1} (k : W ⟶ W') :
+theorem openImmersionChartProjection_naturality {W W' : SmallEtale B S hS U.obj} (k : W ⟶ W') :
     (smallBaseChange B S hS j hj.rep).map (openImmersionChartMap B S hS j hj k) ≫
         openImmersionChartProjection B S hS j hj W' =
       openImmersionChartProjection B S hS j hj W ≫ k :=
@@ -130,8 +130,8 @@ isomorphism, the base change along `j` of an étale scheme chart of `X` — name
 as a chart of `X` — so the base-change functor of Stacks 03G2, part (4) is cover dense for the
 small étale topology of `U`. -/
 theorem smallBaseChange_isCoverDense_of_isOpenImmersion :
-    (smallBaseChange B S hS j hj.rep).IsCoverDense (SmallEtale.topology B S hS U.1) := by
-  refine ⟨fun W ↦ (SmallEtale.topology B S hS U.1).covering_of_eq_top
+    (smallBaseChange B S hS j hj.rep).IsCoverDense (SmallEtale.topology B S hS U.obj) := by
+  refine ⟨fun W ↦ (SmallEtale.topology B S hS U.obj).covering_of_eq_top
     (Sieve.id_mem_iff_eq_top.1 ⟨⟨openImmersionChart B S hS j hj W,
       (baseChangeOpenImmersionChartIso B S hS j hj W).inv,
       (baseChangeOpenImmersionChartIso B S hS j hj W).hom,
@@ -141,13 +141,13 @@ theorem smallBaseChange_isCoverDense_of_isOpenImmersion :
 
 /-- The morphism of étale charts of `X` from the chart presented by `V ×_X U` to `V` itself,
 given by the cartesian projection. -/
-def openImmersionChartToChart (V : SmallEtale B S hS X.1) :
+def openImmersionChartToChart (V : SmallEtale B S hS X.obj) :
     openImmersionChart B S hS j hj ((smallBaseChange B S hS j hj.rep).obj V) ⟶ V :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (hj.rep.snd V.1.hom) (hj.rep.w V.1.hom).symm)
+  ObjectProperty.homMk (CostructuredArrow.homMk (hj.rep.snd V.obj.hom) (hj.rep.w V.obj.hom).symm)
 
 /-- The base change along `j` of `AlgebraicGeometry.Space.openImmersionChartToChart` is the
 projection of `AlgebraicGeometry.Space.openImmersionChartProjection`, hence an isomorphism. -/
-theorem smallBaseChange_map_openImmersionChartToChart (V : SmallEtale B S hS X.1) :
+theorem smallBaseChange_map_openImmersionChartToChart (V : SmallEtale B S hS X.obj) :
     (smallBaseChange B S hS j hj.rep).map (openImmersionChartToChart B S hS j hj V) =
       openImmersionChartProjection B S hS j hj
         ((smallBaseChange B S hS j hj.rep).obj V) := by
@@ -160,10 +160,10 @@ algebraic spaces over `S`, let `V` and `V'` be étale scheme charts of `X` and l
 morphism over `U` between their base changes along `j`. Then there is an étale chart `W` of `X`
 and a morphism of charts `a : W ⟶ V` whose base change along `j` is an isomorphism and which
 lies in the image sieve of `φ`. -/
-theorem exists_isIso_smallBaseChange_map_of_isOpenImmersion (V V' : SmallEtale B S hS X.1)
+theorem exists_isIso_smallBaseChange_map_of_isOpenImmersion (V V' : SmallEtale B S hS X.obj)
     (φ : (smallBaseChange B S hS j hj.rep).obj V ⟶
       (smallBaseChange B S hS j hj.rep).obj V') :
-    ∃ (W : SmallEtale B S hS X.1) (a : W ⟶ V),
+    ∃ (W : SmallEtale B S hS X.obj) (a : W ⟶ V),
       IsIso ((smallBaseChange B S hS j hj.rep).map a) ∧
         ((smallBaseChange B S hS j hj.rep).imageSieve φ).arrows a := by
   refine ⟨openImmersionChart B S hS j hj ((smallBaseChange B S hS j hj.rep).obj V),
@@ -181,11 +181,11 @@ theorem exists_isIso_smallBaseChange_map_of_isOpenImmersion (V V' : SmallEtale B
 étale scheme charts of `X` is, locally on the source, the base change of a morphism of charts
 of `X`. -/
 theorem smallBaseChange_isLocallyFull_of_isOpenImmersion :
-    (smallBaseChange B S hS j hj.rep).IsLocallyFull (SmallEtale.topology B S hS U.1) := by
+    (smallBaseChange B S hS j hj.rep).IsLocallyFull (SmallEtale.topology B S hS U.obj) := by
   refine ⟨fun {V V'} φ ↦ ?_⟩
   obtain ⟨W, a, hiso, ha⟩ :=
     exists_isIso_smallBaseChange_map_of_isOpenImmersion B S hS j hj V V' φ
-  refine (SmallEtale.topology B S hS U.1).covering_of_eq_top (Sieve.id_mem_iff_eq_top.1 ?_)
+  refine (SmallEtale.topology B S hS U.obj).covering_of_eq_top (Sieve.id_mem_iff_eq_top.1 ?_)
   simpa only [IsIso.inv_hom_id] using
     (((smallBaseChange B S hS j hj.rep).imageSieve φ).functorPushforward
       (smallBaseChange B S hS j hj.rep)).downward_closed
@@ -202,7 +202,7 @@ over `S`, restriction along the base-change functor on étale scheme charts is f
 def fullyFaithfulSmallEtaleRestrictionOfIsOpenImmersion (A : Type w) [Category.{v} A] :
     letI := (smallBaseChange_isMorphismOfSites B S hS j hj.rep).toIsContinuous
     ((smallBaseChange B S hS j hj.rep).sheafPushforwardContinuous A
-      (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS U.1)).FullyFaithful :=
+      (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS U.obj)).FullyFaithful :=
   fullyFaithfulSmallEtaleRestriction B S hS A j hj.rep
     (smallBaseChange_isCoverDense_of_isOpenImmersion B S hS j hj)
     (smallBaseChange_isLocallyFull_of_isOpenImmersion B S hS j hj)

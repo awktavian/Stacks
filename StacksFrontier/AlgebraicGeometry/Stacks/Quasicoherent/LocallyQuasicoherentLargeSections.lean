@@ -161,12 +161,12 @@ variable (x : 𝒳)
 /-- Sheafification of presheaves of modules on the small étale site of the scheme below `x`, at
 the module universe `max (u + 1) m`. -/
 noncomputable abbrev smallEtaleSheafificationFreeModuleUniverse :
-    PresheafOfModules.{max (u + 1) m} (SmallEtale.structureSheaf E (p.obj x).left.1
+    PresheafOfModules.{max (u + 1) m} (SmallEtale.structureSheaf E (p.obj x).left.obj
       (contains_base B E h S hS p x)).obj ⥤
-      SheafOfModules.{max (u + 1) m} (SmallEtale.structureSheaf E (p.obj x).left.1
+      SheafOfModules.{max (u + 1) m} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x)) :=
   PresheafOfModules.sheafification.{max (u + 1) m}
-    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj)
+    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj)
 
 /-- The sheafification adjunction of the small étale site of the scheme below `x`, at the module
 universe `max (u + 1) m`. -/
@@ -174,7 +174,7 @@ noncomputable abbrev smallEtaleSheafificationAdjunctionFreeModuleUniverse :
     smallEtaleSheafificationFreeModuleUniverse.{u, v, w, m} B E h S hS p x ⊣
       SheafOfModules.forget _ :=
   PresheafOfModules.sheafificationAdjunction.{max (u + 1) m}
-    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj)
+    (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj)
 
 /-- The unit of the sheafification adjunction of the associated étale site of `𝒳` at the module
 universe `max (u + 1) m`, with its target written as the underlying presheaf of the
@@ -210,7 +210,7 @@ noncomputable def restrictSheafificationComparisonAppFreeModuleUniverse
     (M : PresheafOfModules.{max (u + 1) m} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj) :
     (PresheafOfModules.sheafification.{max (u + 1) m}
-        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x)).obj)).obj
+        (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x)).obj)).obj
         ((restrictModuleToSmallEtaleFunctor.{u, v, w, max (u + 1) m} B E h S hS p hp
           (etaleTopology B) (etaleTopology_le_topology B) x).obj M) ⟶
       (restrictSheafToSmallEtale.{u, v, w, max (u + 1) m} B E h S hS p hp x).obj
@@ -218,7 +218,7 @@ noncomputable def restrictSheafificationComparisonAppFreeModuleUniverse
           (𝟙 (ringStructureSheafCore B S hS p hp (etaleTopology B)
             (etaleTopology_le_topology B)).obj)).obj M) :=
   ((PresheafOfModules.sheafificationAdjunction.{max (u + 1) m}
-      (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.1
+      (𝟙 (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x)).obj)).homEquiv _
       ((restrictSheafToSmallEtale.{u, v, w, max (u + 1) m} B E h S hS p hp x).obj
         ((PresheafOfModules.sheafification.{max (u + 1) m}
@@ -266,14 +266,14 @@ theorem isIso_restrictSheafificationComparisonAppFreeModuleUniverse
     IsIso (restrictSheafificationComparisonAppFreeModuleUniverse B E h S hS p hp x M) := by
   let hx := isEquivalence_overPost B S hS p hp x
   let K := associatedTopology B S hS p (etaleTopology B)
-  let J := SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x)
-  let q := smallEtaleInclusion B E h (p.obj x).left.1 (contains_base B E h S hS p x) ⋙
+  let J := SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x)
+  let q := smallEtaleInclusion B E h (p.obj x).left.obj (contains_base B E h S hS p x) ⋙
     (Over.post (X := x) (p ⋙ Over.forget (B.obj hS))).inv ⋙ Over.forget x
   obtain ⟨hq₁, hq₂⟩ := isContinuous_and_isCocontinuous_restrictToSmallEtale B E h S hS p hp x
   have hqc : q.IsContinuous J K := hq₁
   have hqcc : q.IsCocontinuous J K := hq₂
   let i := Stacks.SheafOfModules.sheafificationRestrictScalarsPushforwardIso J K q
-    (SmallEtale.structureSheaf E (p.obj x).left.1 (contains_base B E h S hS p x))
+    (SmallEtale.structureSheaf E (p.obj x).left.obj (contains_base B E h S hS p x))
     (ringStructureSheafCore B S hS p hp (etaleTopology B) (etaleTopology_le_topology B))
     (localStructurePresheafIso B E h S hS p hp x (etaleTopology B)
       (etaleTopology_le_topology B)).hom M
@@ -351,7 +351,7 @@ theorem isClosedUnderKernels_isLocallyQuasicoherent_freeModuleUniverse :
     have := preservesFiniteLimits_restrictSheafToSmallEtale_freeModuleUniverse.{u, v, w, m}
       B E h S hS p hp x
     have := SmallEtale.isClosedUnderKernels_isQuasicoherentOnSite_freeModuleUniverse.{m} B E h
-      (p.obj x).left.1 (contains_base B E h S hS p x)
+      (p.obj x).left.obj (contains_base B E h S hS p x)
     exact (SheafOfModules.isQuasicoherentOnSite _).prop_of_isLimit_kernelFork
       ((KernelFork.isLimitMapConeEquiv k r) (isLimitOfPreserves r hk))
       ((isLocallyQuasicoherent_iff B E h S hS p hp _).1 hF x)
@@ -379,7 +379,7 @@ theorem isClosedUnderCokernels_isLocallyQuasicoherent_freeModuleUniverse :
     have := preservesFiniteColimits_restrictSheafToSmallEtale_freeModuleUniverse.{u, v, w, m}
       B E h S hS p hp x
     have := SmallEtale.isClosedUnderCokernels_isQuasicoherentOnSite_freeModuleUniverse.{m} B E h
-      (p.obj x).left.1 (contains_base B E h S hS p x)
+      (p.obj x).left.obj (contains_base B E h S hS p x)
     exact (SheafOfModules.isQuasicoherentOnSite _).prop_of_isColimit_cokernelCofork
       ((CokernelCofork.isColimitMapCoconeEquiv k r) (isColimitOfPreserves r hk))
       ((isLocallyQuasicoherent_iff B E h S hS p hp _).1 hF x)
@@ -397,10 +397,10 @@ theorem isClosedUnderExtensions_isLocallyQuasicoherent_freeModuleUniverse :
         (etaleTopology B) (etaleTopology_le_topology B))) :=
       SheafOfModules.instAbelian.{max (u + 1) m, w, u, v} _
     refine (isLocallyQuasicoherent_iff B E h S hS p hp _).2 fun x => ?_
-    let : HasSheafify (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+    let : HasSheafify (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
         AddCommGrpCat.{max (u + 1) m} :=
       hasSheafify_smallEtale_freeModuleUniverse.{u, m} E _ _
-    let : Abelian (SheafOfModules.{max (u + 1) m} (SmallEtale.structureSheaf E (p.obj x).left.1
+    let : Abelian (SheafOfModules.{max (u + 1) m} (SmallEtale.structureSheaf E (p.obj x).left.obj
         (contains_base B E h S hS p x))) :=
       SheafOfModules.instAbelian.{max (u + 1) m, u, u, u + 1} _
     let r := restrictSheafToSmallEtale.{u, v, w, max (u + 1) m} B E h S hS p hp x
@@ -411,7 +411,7 @@ theorem isClosedUnderExtensions_isLocallyQuasicoherent_freeModuleUniverse :
     have := preservesFiniteColimits_restrictSheafToSmallEtale_freeModuleUniverse.{u, v, w, m}
       B E h S hS p hp x
     have := SmallEtale.isClosedUnderExtensions_isQuasicoherentOnSite_freeModuleUniverse.{m} B E h
-      (p.obj x).left.1 (contains_base B E h S hS p x)
+      (p.obj x).left.obj (contains_base B E h S hS p x)
     exact (SheafOfModules.isQuasicoherentOnSite _).prop_X₂_of_shortExact (hT.map_of_exact r)
       ((isLocallyQuasicoherent_iff B E h S hS p hp _).1 h₁ x)
       ((isLocallyQuasicoherent_iff B E h S hS p hp _).1 h₃ x)

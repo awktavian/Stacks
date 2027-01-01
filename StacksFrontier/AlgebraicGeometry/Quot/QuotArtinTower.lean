@@ -51,9 +51,9 @@ theorem exists_quotient_of_tower (hsep : IsSeparated B S hS D.f.hom)
       (e n).hom ≫ Scheme.Spec.map (CommRingCat.ofHom (cR.π.app (.op n)).hom.toRingHom).op)
     (K : ∀ n, D.properlySupportedQuotients (D.testOver ι (T.obj n)))
     (hK : ∀ n, D.quotientPullback (D.testHom ι (T.map (homOfLE (n.le_add_right 1))))
-      (K (n + 1)).1 = (K n).1) :
+      (K (n + 1)).val = (K n).val) :
     ∃ K' : D.properlySupportedQuotients (D.testOver ι c.pt),
-      ∀ n, D.quotientPullback (D.testHom ι (c.ι.app n)) K'.1 = (K n).1 := by
+      ∀ n, D.quotientPullback (D.testHom ι (c.ι.app n)) K'.val = (K n).val := by
   obtain ⟨G, hq, hfp, hfl, hps, ψ, hψ⟩ :=
     D.exists_tower_algebraization ι hsep hcR hsurj hsq he heL K hK
   obtain ⟨K', hK'⟩ := D.exists_quotient_of_tower_of_algebraization ι hcR c he heL hF
@@ -65,7 +65,7 @@ end QuotSituation
 section OverBase
 
 variable (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace (BigFppfOver.terminalObj B S hS))
-  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
+  (hf : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
   (hF : F.IsQuasicoherentOnSite)
 
 /-- **Towers of square-zero thickenings are effective for `𝒮_{Quot_{F/X/S}}`**, for `f` separated
@@ -101,8 +101,8 @@ theorem isOpenVersality_quotOverBase_of_limitPreserving [AlgebraicGeometry.IsLoc
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U ((Stack.fibredCategory B S hS
           (quotOverBasePresheaf X f hf F hF)).val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' ∈ V.1, AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' ∈ V.carrier, AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U ((Stack.fibredCategory B S hS
               (quotOverBasePresheaf X f hf F hF)).val.p ⋙ Over.post B.inclusion) u' y hy :=
   fun U hU y hy u hu hv =>
@@ -132,8 +132,8 @@ theorem isOpenVersality_quotOverBase [AlgebraicGeometry.IsLocallyNoetherian S]
         AlgebraicGeometry.IsFiniteTypePoint u →
         Deformation.Artin.IsVersalAt U ((Stack.fibredCategory B S hS
           (quotOverBasePresheaf X f hf F hF)).val.p ⋙ Over.post B.inclusion) u y hy →
-        ∃ V : U.left.Opens, u ∈ V.1 ∧
-          ∀ u' ∈ V.1, AlgebraicGeometry.IsFiniteTypePoint u' →
+        ∃ V : U.left.Opens, u ∈ V.carrier ∧
+          ∀ u' ∈ V.carrier, AlgebraicGeometry.IsFiniteTypePoint u' →
             Deformation.Artin.IsVersalAt U ((Stack.fibredCategory B S hS
               (quotOverBasePresheaf X f hf F hF)).val.p ⋙ Over.post B.inclusion) u' y hy :=
   isOpenVersality_quotOverBase_of_limitPreserving X f hf F hF hsep hFfp

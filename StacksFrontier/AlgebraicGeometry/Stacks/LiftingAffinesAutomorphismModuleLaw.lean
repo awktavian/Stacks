@@ -47,7 +47,7 @@ attribute [local irreducible] modulePullback
 
 /-- Postcomposing heterogeneously equal maps out of inverse images along equal morphisms. -/
 theorem heq_comp_of_heq {Z W₀ : AlgebraicSpaces C S hS} {e e' : Z ⟶ W₀} (he : e = e')
-    (Ω : Modules.{u, u} C S hS W₀.1 W₀.2) {N N' : Modules.{u, u} C S hS Z.1 Z.2}
+    (Ω : Modules.{u, u} C S hS W₀.obj W₀.property) {N N' : Modules.{u, u} C S hS Z.obj Z.property}
     {a : (modulePullback C S hS e).obj Ω ⟶ N} {b : (modulePullback C S hS e').obj Ω ⟶ N}
     (h : HEq a b) (g : N ⟶ N') : HEq (a ≫ g) (b ≫ g) := by
   subst he
@@ -92,8 +92,8 @@ theorem eq_of_comp_selfIntersectionMap {δ₁ δ₂ : η.ambient ⟶ η.selfInte
     obtain ⟨c, -, huniq⟩ := Space.FormallyEtale.existsUnique_lift_of_firstOrderThickening B S hS
       (T' := (Space.SpacesEtale.toSpaces B S hS η.ambient).obj
         (Space.SpacesEtale.final B S hS η.ambient))
-      m.ambient hFE (liftsZ hι₁ η).1 (isFirstOrderThickening_liftsZ hι₁ η)
-      ((liftsZ hι₁ η).1.ι ≫ (δ₁ ≫ η.selfIntersection.snd).hom)
+      m.ambient hFE (liftsZ hι₁ η).val (isFirstOrderThickening_liftsZ hι₁ η)
+      ((liftsZ hι₁ η).val.ι ≫ (δ₁ ≫ η.selfIntersection.snd).hom)
       ((δ₁ ≫ η.selfIntersection.snd ≫ m.ambient).hom) (Category.assoc _ _ _)
     have h1 := huniq (δ₁ ≫ η.selfIntersection.snd).hom ⟨rfl, rfl⟩
     have hZ' := congrArg (fun g => g.hom ≫ η.selfIntersection.snd.hom) hZ
@@ -127,10 +127,10 @@ theorem eq_of_comp_selfIntersectionMap {δ₁ δ₂ : η.ambient ⟶ η.selfInte
 theorem derivationMove_comp_selfIntersectionMap (θ : LiftsActingGroup hι₁ η) :
     Space.derivationMove B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η) (liftsEdge hι₁ η)
         η.selfIntersection.fst (isFirstOrderThickening_liftsZ hι₁ η) η.diagonal
-        (liftsBase hι₁ η).2.2.square θ
+        (liftsBase hι₁ η).property.2.square θ
         (((Space.SpacesEtale.inclusion B S hS η.ambient).obj
           (Space.SpacesEtale.final B S hS η.ambient)).hom ≫ 𝟙 η.ambient)
-        (liftsBase hι₁ η).2.1.1 ≫ selfIntersectionMap m =
+        (liftsBase hι₁ η).property.1.1 ≫ selfIntersectionMap m =
       Space.derivationMove B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ ξ)
         (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ (liftsEdge hι₁ η)
           (selfIntersectionMapRestriction hι₁ m)) ξ.selfIntersection.fst
@@ -138,21 +138,21 @@ theorem derivationMove_comp_selfIntersectionMap (θ : LiftsActingGroup hι₁ η
         (η.diagonal ≫ selfIntersectionMap m)
         (Space.comp_assoc_of_square_algebraicSpaces B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η)
           (liftsW₀ hι₁ ξ) η.diagonal (liftsEdge hι₁ η) (selfIntersectionMapRestriction hι₁ m)
-          (liftsBase hι₁ η).2.2.square (selfIntersectionMap m)
+          (liftsBase hι₁ η).property.2.square (selfIntersectionMap m)
           (selfIntersectionMapRestriction_square hι₁ m))
         (postcompParam hι₁ m θ)
         ((((Space.SpacesEtale.inclusion B S hS η.ambient).obj
           (Space.SpacesEtale.final B S hS η.ambient)).hom ≫ 𝟙 η.ambient) ≫ m.ambient)
         (Space.comp_comp_eq_comp_of_comp_eq B S hS (selfIntersectionMap m) η.selfIntersection.fst
           ξ.selfIntersection.fst m.ambient (selfIntersectionMap_fst m) η.diagonal _
-          (liftsBase hι₁ η).2.1.1) :=
+          (liftsBase hι₁ η).property.1.1) :=
   Space.derivationMove_comp B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η) (liftsW₀ hι₁ ξ)
     (liftsEdge hι₁ η) (selfIntersectionMapRestriction hι₁ m) (selfIntersectionMap m)
     (selfIntersectionMapRestriction_square hι₁ m) η.selfIntersection.fst ξ.selfIntersection.fst
     m.ambient (selfIntersectionMapRestriction_comm hι₁ m) (selfIntersectionMap_fst m)
     (isFirstOrderThickening_liftsZ hι₁ η) (isFirstOrderThickening_preimage_fst hι₁ η)
-    (isFirstOrderThickening_preimage_fst hι₁ ξ) η.diagonal (liftsBase hι₁ η).2.2.square θ _
-    (liftsBase hι₁ η).2.1.1
+    (isFirstOrderThickening_preimage_fst hι₁ ξ) η.diagonal (liftsBase hι₁ η).property.2.square θ _
+    (liftsBase hι₁ η).property.1.1
 
 /-- **The datum of Stacks 0CK6 along `Φ_m` is injective.** -/
 theorem postcompParam_injective {θ θ' : LiftsActingGroup hι₁ η}
@@ -160,8 +160,8 @@ theorem postcompParam_injective {θ θ' : LiftsActingGroup hι₁ η}
   have spec := fun θ : LiftsActingGroup hι₁ η =>
     Space.derivationMove_spec B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ η)
       (liftsEdge hι₁ η) η.selfIntersection.fst (isFirstOrderThickening_liftsZ hι₁ η)
-      (isFirstOrderThickening_preimage_fst hι₁ η) η.diagonal (liftsBase hι₁ η).2.2.square θ _
-      (liftsBase hι₁ η).2.1.1
+      (isFirstOrderThickening_preimage_fst hι₁ η) η.diagonal (liftsBase hι₁ η).property.2.square θ _
+      (liftsBase hι₁ η).property.1.1
   obtain ⟨hb, hbq, -, -⟩ := spec θ
   obtain ⟨hb', hbq', -, -⟩ := spec θ'
   have k1 := derivationMove_comp_selfIntersectionMap hι₁ m θ
@@ -179,7 +179,7 @@ the source's proof of Stacks 0CKG, for the module structure). If `τ ≫ m = m �
 theorem autParam_eq_of_comp_eq (τ τ' : Hom η η) (σ σ' : Hom ξ ξ) (hτ : τ.base = 𝟙 η.base)
     (hτ' : τ'.base = 𝟙 η.base) (hσ : σ.base = 𝟙 ξ.base) (hσ' : σ'.base = 𝟙 ξ.base)
     (h : τ.comp m = m.comp σ) (h' : τ'.comp m = m.comp σ')
-    (s : Space.globalFunctions' B S hS ξ.base.obj.left.1)
+    (s : Space.globalFunctions' B S hS ξ.base.obj.left.obj)
     (hs : autParam hι₁ ξ σ' hσ' = autParam hι₁ ξ σ hσ ≫
       Space.globalFunctionsSmul B S hS (X := liftsZSpace hι₁ ξ) (liftsScalar hι₁ ξ s) _) :
     autParam hι₁ η τ' hτ' = autParam hι₁ η τ hτ ≫

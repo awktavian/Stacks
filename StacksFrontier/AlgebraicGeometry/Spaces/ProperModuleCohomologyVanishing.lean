@@ -47,11 +47,12 @@ here.
 * [Stacks Project, Tag 072C](https://stacks.math.columbia.edu/tag/072C)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -73,7 +74,7 @@ identity chart of `V`, vanish at it in all degrees beyond some bound.  For `V` a
 `Hᵖ(X, −) = 0` for all large `p`. -/
 def HasBoundedCohomologyOver (V : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
-    (G : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+    (G : Modules.{u, u} B S hS X.obj X.property) : Prop :=
   have := modulePushforward_additive B S hS f
   have : (SheafOfModules.evaluation.{u} ((Stacks.SheafOfModules.Tensor.ringSheaf
       (smallEtaleRingedSite B S hS (yoneda.obj V) (isAlgebraicSpace_yoneda B S hS V)).O))
@@ -109,16 +110,17 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasBoundedCohomologyOver (V : BigF
   let Y : AlgebraicSpaces B S hS := ⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩
   let Zs := closedSubfunctorSpace B S hS hZ
   let i := closedSubfunctorι B S hS hZ
-  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.2 _ hZ.2
+  have hip : IsProper B S hS i.hom := isProper_of_isClosedImmersion B S hS hZ.1 X.property _ hZ.2
   have hg : IsProper B S hS (i ≫ f).hom :=
-    isProper_comp B S hS hZ.1 X.2 Y.2 i.hom f.hom hip hf
+    isProper_comp B S hS hZ.1 X.property Y.property i.hom f.hom hip hf
   obtain ⟨W, ρ, hρp, hρs, T, t, hT, htq⟩ :=
-    exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffine B S hS V hV Zs.2
+    exists_properSurjective_hQuasiProjective_schemeCover_of_isProper_toAffine B S hS V hV
+      Zs.property
       (i ≫ f).hom hg
   let Ws : AlgebraicSpaces B S hS := ⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩
   let ρ' : Ws ⟶ Zs := ObjectProperty.homMk ρ
   have hρrep : yoneda.relativelyRepresentable ρ'.hom :=
-    Functor.relativelyRepresentable.of_diag Zs.2.diagonal_representable ρ
+    Functor.relativelyRepresentable.of_diag Zs.property.diagonal_representable ρ
   -- The scheme `W` is proper over `V`, and carries an ample invertible module.
   have : IsAffine T := hT
   obtain ⟨L, hLinv, hLample⟩ := exists_isAmple_of_isHQuasiProjective t htq
@@ -126,7 +128,8 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasBoundedCohomologyOver (V : BigF
   have hwp : _root_.AlgebraicGeometry.IsProper ((BigFppfOver.toScheme B S hS).map w) := by
     refine isProper_toScheme_map_of_isProper_yoneda_map B S hS w ?_
     rw [Functor.map_preimage]
-    exact isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS W) Zs.2 Y.2 ρ (i ≫ f).hom hρp hg
+    exact isProper_comp B S hS (isAlgebraicSpace_yoneda B S hS W) Zs.property Y.property ρ (i ≫
+        f).hom hρp hg
   have hWln : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj W) :=
     LocallyOfFiniteType.isLocallyNoetherian ((BigFppfOver.toScheme B S hS).map w)
   have hXN := isNoetherian_of_isProper_toAffine B S hS V hV f hf
@@ -153,7 +156,7 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasBoundedCohomologyOver (V : BigF
   have hFqc : SheafOfModules.IsQuasicoherent F :=
     Stacks.AmpleGlobalGeneration.isQuasicoherent_tensorPowModule L d
   let M := ((representedQuasicoherentSchemeEquivalence B S hS W).functor.obj ⟨F, hFqc⟩).obj
-  have hMcoh : IsCoherent B S hS Ws.1 Ws.2 M :=
+  have hMcoh : IsCoherent B S hS Ws.obj Ws.property M :=
     isCoherent_representedQuasicoherentSchemeEquivalence B S hS W F hFqc
       (Stacks.AmpleEventualGeneration.isFiniteType_of_isInvertibleModule F)
   -- The higher direct images of `M` along `ρ` vanish.
@@ -162,7 +165,7 @@ theorem hasCoherentWitnessOnIntegralSubspaces_hasBoundedCohomologyOver (V : BigF
     hm₂ d hd₂
   -- The witness `G = i_* ρ_* M`.
   let N := (modulePushforward B S hS ρ').obj M
-  have hNcoh : IsCoherent B S hS Zs.1 Zs.2 N :=
+  have hNcoh : IsCoherent B S hS Zs.obj Zs.property N :=
     isCoherent_modulePushforward_of_isProper B S hS ρ' hρrep hρp hZsN.2.2 M hMcoh
   refine ⟨(modulePushforward B S hS i).obj N,
     isCoherent_modulePushforward_of_isProper B S hS i hZ.2.rep hip hXN.2.2 N hNcoh, ?_, ?_⟩
@@ -201,8 +204,8 @@ theorem hasBoundedCohomologyOver_of_isProper (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
     (f : X ⟶ (⟨yoneda.obj V, isAlgebraicSpace_yoneda B S hS V⟩ : AlgebraicSpaces B S hS))
-    (hf : IsProper B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : IsCoherent B S hS X.1 X.2 F) : HasBoundedCohomologyOver B S hS V f F := by
+    (hf : IsProper B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : IsCoherent B S hS X.obj X.property F) : HasBoundedCohomologyOver B S hS V f F := by
   have := modulePushforward_additive B S hS f
   have := evaluation_idEtaleChart_additive B S hS V
   let Q := modulePushforward B S hS f ⋙ SheafOfModules.evaluation

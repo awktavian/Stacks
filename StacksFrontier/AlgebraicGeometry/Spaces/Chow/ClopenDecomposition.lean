@@ -79,7 +79,8 @@ variable (D : BaseSpaceDimensionSituation.{u})
 
 /-- The set of points of `X` lying on the `i`-th member of a family of morphisms into `X`, that
 is, the image on points of that morphism. -/
-abbrev pieceRange (j : ∀ i, U i ⟶ X) (i : I) : Set (points D.site D.base D.base_mem X) :=
+noncomputable abbrev pieceRange (j : ∀ i, U i ⟶ X) (i : I) :
+    Set (points D.site D.base D.base_mem X) :=
   Set.range (pointsMap D.site D.base D.base_mem (U i) (j i))
 
 /-- A decomposition `X = X_0 ⊔ X_1 ⊔ X_2 ⊔ …` of a good algebraic space over the base into open
@@ -299,7 +300,7 @@ noncomputable def glueDecompositionCoeff {k : ℤ}
     (h : IsClopenSubspaceDecomposition D sX j)
     (β : ∀ i, CycleGroup D (j i ≫ sX) k)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) : ℤ :=
-  (β (h.index Z)).1 (h.pieceSubspace Z)
+  (β (h.index Z)).val (h.pieceSubspace Z)
 
 /-- The glued coefficient at the closure of the image of an integral closed subspace of a piece
 is the coefficient of the cycle on that piece. -/
@@ -308,7 +309,7 @@ theorem glueDecompositionCoeff_eq {k : ℤ} (h : IsClopenSubspaceDecomposition D
     {Z : IntegralClosedSubspace D.site D.base D.base_mem X} {i : I}
     {W : IntegralClosedSubspace D.site D.base D.base_mem (U i)}
     (hW : h.pieceClosureImage i W = Z) :
-    glueDecompositionCoeff h β Z = (β i).1 W := by
+    glueDecompositionCoeff h β Z = (β i).val W := by
   have hidx : h.index Z = i := hW ▸ h.index_pieceClosureImage i W
   subst hidx
   have : h.pieceSubspace Z = W :=
@@ -322,7 +323,7 @@ theorem glueDecompositionCoeff_mem_cyclesOfDimension {k : ℤ}
     glueDecompositionCoeff h β ∈ cyclesOfDimension D sX k := by
   refine ⟨fun p => ?_, fun Z hZ => ?_⟩
   · obtain ⟨i, q, rfl⟩ := id (h.exists_mem p)
-    obtain ⟨t, ht, hfin⟩ := (β i).2.1 q
+    obtain ⟨t, ht, hfin⟩ := (β i).property.1 q
     obtain ⟨O, hOt, hO, hqO⟩ := mem_nhds_iff.mp ht
     have hemb := h.isOpenEmbedding_pointsMap i
     refine ⟨pointsMap D.site D.base D.base_mem (U i) (j i) '' O,
@@ -335,7 +336,7 @@ theorem glueDecompositionCoeff_mem_cyclesOfDimension {k : ℤ}
         pieceRange D j i).Nonempty := ⟨x, hxZ, y, hxy⟩
     obtain ⟨W, rfl⟩ := h.exists_pieceClosureImage_eq i Z hmeet
     refine ⟨W, ?_, rfl⟩
-    have hWne : (β i).1 W ≠ 0 := by
+    have hWne : (β i).val W ≠ 0 := by
       rwa [← glueDecompositionCoeff_eq h β (rfl : h.pieceClosureImage i W = _)]
     rw [IntegralClosedSubspace.subspacePointSet_closureImage] at hxZ
     have hxnhds : pointsMap D.site D.base D.base_mem (U i) (j i) '' O ∈ nhds x :=
@@ -345,12 +346,12 @@ theorem glueDecompositionCoeff_mem_cyclesOfDimension {k : ℤ}
     simp only [Set.mem_ite_empty_left]
     exact ⟨hWne, hemb.injective (hwz.trans hw'z.symm) ▸ hw'W⟩
   · obtain ⟨W, hW⟩ := h.exists_closureImage_eq_index Z
-    have hWne : (β (h.index Z)).1 W ≠ 0 := by
+    have hWne : (β (h.index Z)).val W ≠ 0 := by
       rwa [← glueDecompositionCoeff_eq h β hW]
     rw [← hW, IntegralClosedSubspace.deltaDimension_closureImage D sX h.isGood.2.2 h.isGood.1
       (h.isGoodPiece (h.index Z)).1 h.isDecentSpace
       (h.isImmersion (h.index Z)) W]
-    exact (β (h.index Z)).2.2 W hWne
+    exact (β (h.index Z)).property.2 W hWne
 
 /-- The `k`-cycle on `X` glued from a family of `k`-cycles on the pieces of a decomposition. -/
 noncomputable def glueDecompositionCycle {k : ℤ} (h : IsClopenSubspaceDecomposition D sX j)
@@ -372,7 +373,7 @@ subspace of that piece is the coefficient of the cycle at the closure of its ima
 theorem cycleGroupDecompositionRestrict_apply (h : IsClopenSubspaceDecomposition D sX j) (k : ℤ)
     (α : CycleGroup D sX k) (i : I)
     (W : IntegralClosedSubspace D.site D.base D.base_mem (U i)) :
-    (cycleGroupDecompositionRestrict h k α i).1 W = α.1 (h.pieceClosureImage i W) :=
+    (cycleGroupDecompositionRestrict h k α i).val W = α.val (h.pieceClosureImage i W) :=
   rfl
 
 /-- Restriction to the pieces is injective. -/
@@ -406,7 +407,7 @@ noncomputable def cycleGroupDecompositionEquiv (h : IsClopenSubspaceDecompositio
 theorem cycleGroupDecompositionEquiv_apply (h : IsClopenSubspaceDecomposition D sX j) (k : ℤ)
     (α : CycleGroup D sX k) (i : I)
     (W : IntegralClosedSubspace D.site D.base D.base_mem (U i)) :
-    (cycleGroupDecompositionEquiv h k α i).1 W = α.1 (h.pieceClosureImage i W) :=
+    (cycleGroupDecompositionEquiv h k α i).val W = α.val (h.pieceClosureImage i W) :=
   rfl
 
 end Pieces

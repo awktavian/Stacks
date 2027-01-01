@@ -50,12 +50,12 @@ attribute [local irreducible] modulePullback
 
 /-- **Freeness of the action of Stacks 061C, across a change of edge**: if `θ · c = θ' · c'` for
 edges and sections equal along equations, then `θ` and `θ'` are heterogeneously equal. -/
-theorem heq_of_derivationMove_eq {X W T : AlgebraicSpaces C S hS} (Z : ClosedSubspaces C S hS X.1)
-    (W₀ : ClosedSubspaces C S hS W.1)
-    {e₀ e₀' : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces C S hS) ⟶
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces C S hS)} (he : e₀ = e₀')
-    (q : W ⟶ T) (hZ : IsFirstOrderThickening C S hS X Z.1)
-    (hW : IsFirstOrderThickening C S hS W W₀.1) {c c' : X ⟶ W} (hcc : c = c')
+theorem heq_of_derivationMove_eq {X W T : AlgebraicSpaces C S hS} (Z : ClosedSubspaces C S hS X.obj)
+    (W₀ : ClosedSubspaces C S hS W.obj)
+    {e₀ e₀' : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces C S hS) ⟶
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces C S hS)} (he : e₀ = e₀')
+    (q : W ⟶ T) (hZ : IsFirstOrderThickening C S hS X Z.val)
+    (hW : IsFirstOrderThickening C S hS W W₀.val) {c c' : X ⟶ W} (hcc : c = c')
     (hc : subspaceInclusion C S hS X Z ≫ c = e₀ ≫ subspaceInclusion C S hS W W₀)
     (hc' : subspaceInclusion C S hS X Z ≫ c' = e₀' ≫ subspaceInclusion C S hS W W₀)
     {θ : (modulePullback C S hS e₀).obj
@@ -93,7 +93,7 @@ variable (hι₁ : AlgebraicStacks.IsFirstOrderThickening B S hS ι)
 /-- The closed subspace `U ⊂ U'`, read on the final object, is a first order thickening. -/
 theorem isFirstOrderThickening_liftsZ (ξ : EtaleSmoothLift B S hS ι hι W x hx) :
     Space.IsFirstOrderThickening B S hS ((Space.SpacesEtale.toSpaces B S hS ξ.ambient).obj
-      (Space.SpacesEtale.final B S hS ξ.ambient)) (liftsZ hι₁ ξ).1 :=
+      (Space.SpacesEtale.final B S hS ξ.ambient)) (liftsZ hι₁ ξ).val :=
   Space.isFirstOrderThickening_preimage B S hS _ _ (isFirstOrderThickening_range_inclusion hι₁ ξ)
 
 variable {η ξ : EtaleSmoothLift B S hS ι hι W x hx} (m : Hom η ξ)
@@ -136,10 +136,10 @@ def IsRestrictParam (θ : LiftsActingGroup hι₁ ξ) (θ₂ : RestrictedParam h
       (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ (liftsProjection hι₁ ξ)
         (diagonalRestriction hι₁ ξ))
       ξ.selfIntersection.fst (isFirstOrderThickening_liftsZ hι₁ ξ) ξ.diagonal
-      (liftsBase hι₁ ξ).2.2.square θ
+      (liftsBase hι₁ ξ).property.2.square θ
       (((Space.SpacesEtale.inclusion B S hS ξ.ambient).obj
         (Space.SpacesEtale.final B S hS ξ.ambient)).hom ≫ 𝟙 ξ.ambient)
-      (liftsBase hι₁ ξ).2.1.1 =
+      (liftsBase hι₁ ξ).property.1.1 =
     Space.derivationMove B S hS (liftsZ hι₁ η) (liftsW₀ hι₁ ξ)
       (@CategoryStruct.comp (AlgebraicSpaces B S hS) _ _ _ _ (liftsZMap hι₁ m)
         (diagonalRestriction hι₁ ξ))
@@ -162,7 +162,7 @@ theorem exists_isRestrictParam (θ : LiftsActingGroup hι₁ ξ) :
     (isFirstOrderThickening_preimage_fst hι₁ ξ) (liftsZRestriction hι₁ m)
     (liftsZRestriction_square hι₁ m) (liftsZRestriction_comp hι₁ m)
     (conormalRestrictionFinal hι₁ ξ) rfl (conormalRestrictionAlong hι₁ m) rfl ξ.diagonal
-    (liftsBase hι₁ ξ).2.2.square (liftsBase hι₁ ξ).2.1.1
+    (liftsBase hι₁ ξ).property.2.square (liftsBase hι₁ ξ).property.1.1
     (inclusion_comp_ambient_comp_diagonal hι₁ m) (ambient_comp_diagonal_fst m) θ _ rfl⟩
 
 /-- The restriction of a parameter along `m` is unique: the action of Stacks 061C is free. -/

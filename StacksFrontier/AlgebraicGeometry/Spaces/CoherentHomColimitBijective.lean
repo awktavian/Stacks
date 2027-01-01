@@ -63,7 +63,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.1 X.2)
+    (X : AlgebraicSpaces B S hS) (I : IdealSheaves B S hS X.obj X.property)
 
 /-- **[Stacks, Tag 07UM], first display.**  For a Noetherian algebraic space `X` over `S`, a
 quasi-coherent sheaf of ideals `ℐ` with open complement `U = X ∖ V(ℐ)`, a coherent `𝒪_X`-module
@@ -82,13 +82,14 @@ transported to a surjective Noetherian affine chart, extended there by the first
 exponent of the ideal, and glued. -/
 @[stacks 07UM "first display"]
 theorem canonicalMapToHomRestrict_bijective (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.1) (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    (G F : Modules.{u, u} B S hS X.1 X.2) (hG : IsCoherent B S hS X.1 X.2 G)
+    (hN : IsNoetherian B S hS hZ X.obj) (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
+    (G F : Modules.{u, u} B S hS X.obj X.property) (hG : IsCoherent B S hS X.obj X.property G)
     [F.IsQuasicoherentOnSite] :
     Function.Bijective (canonicalMapToHomRestrict B S hS X I G F) :=
   ⟨canonicalMapToHomRestrict_injective B S hS X I hZ hN hI G F hG,
     canonicalMapToHomRestrict_surjective B S hS X I
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 I.toSheafOfModules hI)
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property
+          I.toSheafOfModules hI)
       G F hZ hN hI ‹F.IsQuasicoherentOnSite› hG⟩
 
 /-- **[Stacks, Tag 07UM], the "in particular" display.**  For a Noetherian algebraic space `X`
@@ -107,16 +108,17 @@ morphisms `𝒪_U ⟶ ℱ|_U` with the sections of `ℱ|_U`.  Noetherian implies
 Noetherian property that the coherence of the structure sheaf asks for, which is `hN.2.2`. -/
 @[stacks 07UM "the in particular display"]
 theorem canonicalMapToSections_bijective (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.1) (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] :
+    (hN : IsNoetherian B S hS hZ X.obj) (hI : I.toSheafOfModules.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] :
     Function.Bijective (canonicalMapToSections B S hS X I F) := by
-  have : Fact (HasEtaleLocalProperty B S hS X.1
+  have : Fact (HasEtaleLocalProperty B S hS X.obj
     (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hN.2.2⟩
   exact (SheafOfModules.unitHomEquiv _).bijective.comp
     (canonicalMapToHomRestrict_bijective B S hS X I hZ hN hI
       (SheafOfModules.unit
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) F
-      (isCoherent_structureSheaf B S hS X.1 X.2))
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) F
+      (isCoherent_structureSheaf B S hS X.obj X.property))
 
 end AlgebraicGeometry.Space
 

@@ -106,7 +106,7 @@ theorem isStrictNormalCrossingsDivisor_of_exists_regular_factorization {X : Sche
       hfsreg hsop hsgen hsle (by rw [← hfsgen]; exact hmap)
   refine ⟨hA, fs ++ ts, fs.length, htsop, htsgen, hfs1, by simp, ?_⟩
   obtain ⟨U, hxU⟩ := exists_affineOpens_mem (D.subschemeι y)
-  have hstalk := AlgebraicGeometry.stalk_ker_eq_of_affine_target D.subschemeι y U.1 U.2 hxU
+  have hstalk := AlgebraicGeometry.stalk_ker_eq_of_affine_target D.subschemeι y U.val U.property hxU
   rw [Scheme.IdealSheafData.ker_subschemeι] at hstalk
   rw [List.take_left, ← hstalk, hfsgen]
 

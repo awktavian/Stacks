@@ -85,14 +85,14 @@ private theorem evaluation_faithful_of_isPullback
   intro x y m n hmn
   apply G'.evaluationArrowEquiv T x y |>.injective
   apply Subtype.ext
-  let a := (G'.evaluationArrowEquiv T x y m).1
-  let b := (G'.evaluationArrowEquiv T x y n).1
+  let a := (G'.evaluationArrowEquiv T x y m).val
+  let b := (G'.evaluationArrowEquiv T x y n).val
   let α := ηG.symm a
   let β := ηG.symm b
   have hm := congrArg (fun k =>
     (H'.evaluationArrowEquiv T
       ((f.toGroupoidHom.evaluation T).obj x)
-      ((f.toGroupoidHom.evaluation T).obj y) k).1) hmn
+      ((f.toGroupoidHom.evaluation T).obj y) k).val) hmn
   rw [Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow,
     Deformation.GroupoidInFunctors.Hom.evaluation_map_arrow] at hm
   have hαβ : α ≫ f.toGroupoidHom.mapArrows = β ≫ f.toGroupoidHom.mapArrows := by
@@ -103,13 +103,13 @@ private theorem evaluation_faithful_of_isPullback
     have hsource : α ≫ G'.source = β ≫ G'.source := by
       rw [comp_eq_comp_iff_app_eq]
       simpa [α, β, ηG] using
-        (G'.evaluationArrowEquiv T x y m).2.1.trans
-          ((G'.evaluationArrowEquiv T x y n).2.1.symm)
+        (G'.evaluationArrowEquiv T x y m).property.1.trans
+          ((G'.evaluationArrowEquiv T x y n).property.1.symm)
     have htarget : α ≫ G'.target = β ≫ G'.target := by
       rw [comp_eq_comp_iff_app_eq]
       simpa [α, β, ηG] using
-        (G'.evaluationArrowEquiv T x y m).2.2.trans
-          ((G'.evaluationArrowEquiv T x y n).2.2.symm)
+        (G'.evaluationArrowEquiv T x y m).property.2.trans
+          ((G'.evaluationArrowEquiv T x y n).property.2.symm)
     apply prod.hom_ext
     · simpa [Category.assoc, prod.lift_fst, prod.map_fst] using hsource
     · simpa [Category.assoc, prod.lift_snd, prod.map_snd] using htarget
@@ -132,7 +132,7 @@ private theorem evaluation_full_of_isPullback
   let ηGU := yonedaEquiv (X := Opposite.unop T) (F := G'.objects)
   refine ⟨?_⟩
   intro x y m
-  let a := (H'.evaluationArrowEquiv T _ _ m).1
+  let a := (H'.evaluationArrowEquiv T _ _ m).val
   let α := ηHA.symm a
   let β := prod.lift (ηGU.symm x) (ηGU.symm y)
   have hβfst : β ≫ prod.fst = ηGU.symm x := by simp [β]
@@ -143,12 +143,12 @@ private theorem evaluation_full_of_isPullback
       rw [comp_eq_comp_iff_app_eq]
       simpa [α, ηHA, ηGU, a,
         Deformation.GroupoidInFunctors.Hom.evaluation_obj] using
-        (H'.evaluationArrowEquiv T _ _ m).2.1
+        (H'.evaluationArrowEquiv T _ _ m).property.1
     have htarget : α ≫ H'.target = (ηGU.symm y) ≫ f.toGroupoidHom.mapObjects := by
       rw [comp_eq_comp_iff_app_eq]
       simpa [α, ηHA, ηGU, a,
         Deformation.GroupoidInFunctors.Hom.evaluation_obj] using
-        (H'.evaluationArrowEquiv T _ _ m).2.2
+        (H'.evaluationArrowEquiv T _ _ m).property.2
     apply prod.hom_ext
     · rw [Category.assoc β, prod.map_fst]
       simp [hsource, ← hβfst]
@@ -176,7 +176,7 @@ private theorem evaluation_full_of_isPullback
   have h := congrArg (yonedaEquiv (X := Opposite.unop T) (F := H'.arrows)) hq₁
   rw [yonedaEquiv_comp] at h
   calc
-    _ = f.toGroupoidHom.mapArrows.app T (G'.evaluationArrowEquiv T x y n).1 := by
+    _ = f.toGroupoidHom.mapArrows.app T (G'.evaluationArrowEquiv T x y n).val := by
       simpa using f.toGroupoidHom.evaluation_map_arrow T n
     _ = a := by simpa [ηGA, ηHA, α, n, Equiv.apply_symm_apply] using h
 
@@ -305,7 +305,7 @@ private theorem isPullback_of_evaluation_fullyFaithful
       rw [f.evaluation_map_arrow T m, f.evaluation_map_arrow T n]
       simpa only [m, n, Equiv.apply_symm_apply] using hab.1
     simpa [m, n] using
-      congrArg (fun k => (G.evaluationArrowEquiv T x y k).1) ((hf T).map_injective hmn)
+      congrArg (fun k => (G.evaluationArrowEquiv T x y k).val) ((hf T).map_injective hmn)
   · intro a p hap
     let x := (prod.fst : G.objects ⨯ G.objects ⟶ G.objects).app T p
     let y := (prod.snd : G.objects ⨯ G.objects ⟶ G.objects).app T p
@@ -324,17 +324,17 @@ private theorem isPullback_of_evaluation_fullyFaithful
     let m := (H.evaluationArrowEquiv T ((f.evaluation T).obj x)
       ((f.evaluation T).obj y)).symm ⟨a, hs, ht⟩
     let n := (hf T).preimage m
-    let b := (G.evaluationArrowEquiv T x y n).1
+    let b := (G.evaluationArrowEquiv T x y n).val
     refine ⟨b, ?_, ?_⟩
-    · have he := congrArg (fun k => (H.evaluationArrowEquiv T _ _ k).1)
+    · have he := congrArg (fun k => (H.evaluationArrowEquiv T _ _ k).val)
         ((hf T).map_preimage m)
       rw [f.evaluation_map_arrow] at he
       simpa only [b, n, m, Equiv.apply_symm_apply] using he
     · apply prod_app_ext
       · simpa only [← NatTrans.comp_app_apply, prod.lift_fst] using
-          (G.evaluationArrowEquiv T x y n).2.1
+          (G.evaluationArrowEquiv T x y n).property.1
       · simpa only [← NatTrans.comp_app_apply, prod.lift_snd] using
-          (G.evaluationArrowEquiv T x y n).2.2
+          (G.evaluationArrowEquiv T x y n).property.2
 
 /-- **Condition (1) of Stacks 046S.** A morphism of groupoids in presheaves whose every
 evaluation is fully faithful has cartesian arrow square over the self-product of its object map:

@@ -78,7 +78,7 @@ theorem preservesFiniteLimits_baseChangePresheaf_of_flat (O : Cᵒᵖ ⥤ RingCa
   exact (IsLimit.postcomposeHomEquiv (Functor.isoWhiskerLeft K
       (baseChangeEvaluationIso.{u} O hX Y)).symm _).symm
     (IsLimit.ofIsoLimit (isLimitOfPreserves (ModuleCat.extendScalars.{u, u, u} (rho O hX Y)) hc)
-      (Cones.ext (Iso.refl _) (fun _ ↦ rfl)))
+      (Cone.ext (Iso.refl _) (fun _ ↦ rfl)))
 
 end Stacks.TerminalBaseChange
 
@@ -341,11 +341,14 @@ instance preservesFiniteLimits_affinePointHom_pullbackTopos :
   exact preservesFiniteLimits_of_natIso (affinePointHomPullbackIso T V₀ hV₀ e).symm
 
 /-- The pullback along `p` is right exact, being a left adjoint. -/
-instance preservesFiniteColimits_affinePointHom_pullbackTopos :
+theorem preservesFiniteColimits_affinePointHom_pullbackTopos :
     PreservesFiniteColimits (affinePointHom T V₀ hV₀ e).pullbackTopos :=
   have :=
     (affinePointHom T V₀ hV₀ e).pullbackPushforwardAdjunctionTopos.leftAdjoint_preservesColimits
   PreservesColimitsOfSize.preservesFiniteColimits.{0, 0} _
+
+attribute [local instance]
+  AlgebraicGeometry.BigFppfSpaceSite.preservesFiniteColimits_affinePointHom_pullbackTopos
 
 /-- **The unit `M ⟶ p_*p^*M` is invertible.** -/
 theorem isIso_affinePointHom_unit :

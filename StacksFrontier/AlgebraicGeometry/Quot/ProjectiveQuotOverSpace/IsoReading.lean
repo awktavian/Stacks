@@ -44,13 +44,6 @@ identification `e`, as needed for the base changes of a Quot situation with a pr
 
 open CategoryTheory CategoryTheory.Limits
 
--- The ambient-universe abelian structure of site modules cannot describe the `𝒪_Z`-modules here,
--- whose sections live in the universe of the schemes; left in place it is selected ahead of
--- `SheafOfModules.instAbelian` in the quotient correspondence, which then disagrees with the
--- abelian structure its consumers see (as in
--- `StacksFrontier/AlgebraicGeometry/Quot/ProjectiveQuot/SiteBridge.lean`).
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 
 open ProjectiveQuot
@@ -69,7 +62,8 @@ variable {W : BigFppfOver B integerBase B.contains_integerBase}
 /-- **The reading on the scheme `W` of a module on `Z ≅ h_W`**: pull back along `h_W ≅ Z`, read
 on the small étale site of the scheme `W`, restrict to its Zariski site. -/
 abbrev isoReading :
-    Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2 ⥤ ((𝒯).obj W).Modules :=
+    Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property ⥤ ((𝒯).obj
+        W).Modules :=
   Space.modulePullback B integerBase B.contains_integerBase e.hom ⋙
     ((Space.representedSmallEtaleModuleEquivalence B integerBase B.contains_integerBase
       W).inverse ⋙
@@ -84,7 +78,7 @@ abbrev isoReadingEquivalence :=
 /-- The left adjoint of the reading: the associated module of Stacks 03DU on the small étale site
 of `W`, read on `h_W`, then transported to `Z` along `e`. -/
 abbrev isoReadingLeft : ((𝒯).obj W).Modules ⥤
-    Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2 :=
+    Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property :=
   (_root_.AlgebraicGeometry.SmallEtale.associatedModule (associatedBigEtaleSite B)
       ((𝒯).obj W) W.left.property ⋙
     (Space.representedSpaceModulesEquivalence B integerBase B.contains_integerBase W).functor) ⋙
@@ -92,14 +86,14 @@ abbrev isoReadingLeft : ((𝒯).obj W).Modules ⥤
 
 /-- Pulling a quasi-coherent module back along `e.hom` gives a quasi-coherent module. -/
 private theorem isQuasicoherentOnSite_modulePullback_hom
-    {A : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2}
+    {A : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property}
     (hA : A.IsQuasicoherentOnSite) :
     ((isoReadingEquivalence e).symm.inverse.obj A).IsQuasicoherentOnSite :=
   Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite _ _ _ _ _ hA
 
 /-- The counit of the reading adjunction is invertible at a quasi-coherent module. -/
 theorem isIso_isoReadingAdjunction_counit_app
-    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2)
+    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property)
     (hA : A.IsQuasicoherentOnSite) :
     IsIso (((zariskiAdjunction B W).comp
       (isoReadingEquivalence e).symm.toAdjunction).counit.app A) := by
@@ -130,7 +124,7 @@ theorem isIso_isoReadingAdjunction_unit_app (M : ((𝒯).obj W).Modules)
 
 /-- The reading of a quasi-coherent module is quasi-coherent. -/
 theorem isQuasicoherent_isoReading_obj
-    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2)
+    (A : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property)
     (hA : A.IsQuasicoherentOnSite) :
     SheafOfModules.IsQuasicoherent ((isoReading e).obj A) :=
   _root_.AlgebraicGeometry.SmallEtale.isQuasicoherent_restrictModule
@@ -167,7 +161,7 @@ theorem quotientCorrespondence_isoReadingAdjunction :
 
 /-- **Finite presentation is read on `W`** (Stacks 05VG). -/
 theorem isFinitePresentationOnSite_iff_isoReading
-    (Q : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2)
+    (Q : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property)
     (hQ : Q.IsQuasicoherentOnSite) :
     SheafOfModules.IsFinitePresentationOnSite Q ↔ ((isoReading e).obj Q).IsFinitePresentation := by
   refine ⟨fun hfp => ?_, fun hfp => ?_⟩
@@ -202,9 +196,9 @@ theorem isFinitePresentationOnSite_iff_isoReading
 Stacks 08KT. -/
 theorem isFlatOver_iff_isoReading {V : BigFppfOver B integerBase B.contains_integerBase}
     (π : Z ⟶ schemeSpace V) (s : W ⟶ V) (hs : e.hom ≫ π = schemeSpaceMap s)
-    (Q : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.1 Z.2)
+    (Q : Space.Modules.{u, u} B integerBase B.contains_integerBase Z.obj Z.property)
     (hQ : Q.IsQuasicoherentOnSite) :
-    Space.IsFlatOver B integerBase B.contains_integerBase Z.2 π.hom Q ↔
+    Space.IsFlatOver B integerBase B.contains_integerBase Z.property π.hom Q ↔
       AlgebraicGeometry.IsFlatOver ((𝒯).map s).toLRSHom.toShHom ((isoReading e).obj Q) := by
   have hN := isQuasicoherentOnSite_modulePullback_hom e hQ
   rw [← Space.isFlatOver_modulePullback_iso_iff e π Q hQ, hs]

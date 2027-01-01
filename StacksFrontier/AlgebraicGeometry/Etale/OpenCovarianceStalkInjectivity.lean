@@ -77,7 +77,7 @@ public theorem exists_listSum_finiteSupportStalkGenerator
         pr.1 pr.2)).sum = z := by
   obtain ⟨U, l, hl⟩ := exists_listSum_generators_eq_etaleStalk.{u, max (u + 1) v} B g t G
     (fun _ => inferInstance) z
-  exact ⟨U.1, U.2, l, hl⟩
+  exact ⟨U.obj, U.val, l, hl⟩
 
 end Sum
 
@@ -228,6 +228,7 @@ public theorem mono_sheafFiber_openCovarianceShriekMap_app (s : GeometricPoint Y
     Mono (((geometricPointSitePoint B Y.obj Y.property s).sheafFiber
       (A := AddCommGrpCat.{max (u + 1) v})).map
         ((openCovarianceShriekMap.{u, v} B j f).app F)) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have hpre : Mono (((geometricPointSitePoint B Y.obj Y.property s).presheafFiber
       (A := AddCommGrpCat.{max (u + 1) v})).map
         ((openCovariancePresheafMap.{u, v} B j f).val.app F)) := by

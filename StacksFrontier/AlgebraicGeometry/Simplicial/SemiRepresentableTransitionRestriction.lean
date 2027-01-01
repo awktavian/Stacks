@@ -57,10 +57,13 @@ def transitionSiteFunctor {m n : SimplexCategory} (φ : m ⟶ n) :
   componentOverMap (K.map φ.op)
 
 /-- The relocalization functor `r_φ : C/K_n ⥤ C/K_m` is continuous. -/
-instance transitionSiteFunctor_isContinuous {m n : SimplexCategory} (φ : m ⟶ n) :
+theorem transitionSiteFunctor_isContinuous {m n : SimplexCategory} (φ : m ⟶ n) :
     (transitionSiteFunctor X K φ).IsContinuous (componentRingedTopos X K n).J
       (componentRingedTopos X K m).J :=
   componentOverMap_isContinuous' X.J K φ
+
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isContinuous
 
 /-- The localization functors are compatible with relocalization, on morphisms. -/
 theorem sliceForget_map_transitionSiteFunctor {m n : SimplexCategory} (φ : m ⟶ n)
@@ -118,16 +121,22 @@ theorem ringTransitionB_app {m n : SimplexCategory} (φ : m ⟶ n) (V) :
       ((forget₂ CommRingCat RingCat).map_id _))
 
 /-- The relocalization functor is cocontinuous (Stacks 0D85). -/
-instance transitionSiteFunctor_isCocontinuous {m n : SimplexCategory} (φ : m ⟶ n) :
+theorem transitionSiteFunctor_isCocontinuous {m n : SimplexCategory} (φ : m ⟶ n) :
     (transitionSiteFunctor X K φ).IsCocontinuous
       (componentRingedTopos X K n).J (componentRingedTopos X K m).J :=
   CocontinuousSimplicialSite.isCocontinuous_transitionFunctorB (simplicialSite X.J K) φ
 
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionSiteFunctor_isCocontinuous
+
 /-- The relocalization functor is cocontinuous, at the case-(B) spelling. -/
-instance transitionFunctorB_isCocontinuous' {m n : SimplexCategory} (φ : m ⟶ n) :
+theorem transitionFunctorB_isCocontinuous' {m n : SimplexCategory} (φ : m ⟶ n) :
     (CocontinuousSimplicialSite.transitionFunctorB (simplicialSite X.J K) φ).IsCocontinuous
       (componentRingedTopos X K n).J (componentRingedTopos X K m).J :=
   CocontinuousSimplicialSite.isCocontinuous_transitionFunctorB (simplicialSite X.J K) φ
+
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionFunctorB_isCocontinuous'
 
 /-- The case-(B) ring transition of `a⁻¹O_C`, read at the spelling of the component ringed
 topoi. -/
@@ -164,11 +173,14 @@ def transitionPresheafAdjunction {m n : SimplexCategory} (φ : m ⟶ n) :=
     (transitionScalarsEquivalence X K φ).toAdjunction
 
 /-- The relocalization functor is cocontinuous, at a mixed spelling of the component sites. -/
-instance transitionFunctorB_isCocontinuous'' {m n : SimplexCategory} (φ : m ⟶ n) :
+theorem transitionFunctorB_isCocontinuous'' {m n : SimplexCategory} (φ : m ⟶ n) :
     (CocontinuousSimplicialSite.transitionFunctorB (simplicialSite X.J K) φ).IsCocontinuous
       (componentRingedTopos X K n).J
       ((CocontinuousSimplicialSite.situation (simplicialSite X.J K)).componentTopology m) :=
   CocontinuousSimplicialSite.isCocontinuous_transitionFunctorB (simplicialSite X.J K) φ
+
+attribute [local instance]
+  CategoryTheory.SimplicialSemiRepresentable.transitionFunctorB_isCocontinuous''
 
 /-- The direct-image form `O_m ⟶ {}_{s r_φ} O_n` of the structure map of `f_φ`, at the spelling of
 the component ringed topoi: the structure map `fSharpB` of case (B). -/

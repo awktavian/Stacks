@@ -32,6 +32,13 @@ comes from Stacks 0D20.
   `exists_openSubspace_iff_isFiniteLocallyFreeOfIntRankInDegree_derivedModulePushforward`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -40,8 +47,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -51,15 +56,15 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 `g : Y' ⟶ Y`: the étale local rings of `X` are flat over those of `Y`. -/
 theorem torIndependent_of_isFlat_left {X Y' Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (g : Y' ⟶ Y) (hf : IsFlat B S hS f.hom) :
-    TorIndependent X.2 Y'.2 Y.2 f.hom g.hom := by
+    TorIndependent X.property Y'.property Y.property f.hom g.hom := by
   intro x y h
-  refine ⟨etaleLocalRingMap X.2 f.hom x, etaleLocalRingMap Y'.2 g.hom y,
-    etaleLocalRingMap_isEtaleLocalRingMap X.2 f.hom x,
-    etaleLocalRingMap_isEtaleLocalRingMap Y'.2 g.hom y, ?_⟩
+  refine ⟨etaleLocalRingMap X.property f.hom x, etaleLocalRingMap Y'.property g.hom y,
+    etaleLocalRingMap_isEtaleLocalRingMap X.property f.hom x,
+    etaleLocalRingMap_isEtaleLocalRingMap Y'.property g.hom y, ?_⟩
   exact @RingTheory.TorIndependence.torIndependent_of_flat_left _ _ _ _ _ _
-    (etaleLocalRingMap X.2 f.hom x).toAlgebra
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫
-      CommRingCat.ofHom (etaleLocalRingMap Y'.2 g.hom y)).hom).toAlgebra
+    (etaleLocalRingMap X.property f.hom x).toAlgebra
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫
+      CommRingCat.ofHom (etaleLocalRingMap Y'.property g.hom y)).hom).toAlgebra
     ((isFlat_iff_forall_etaleLocalRingMap_flat B S hS f).1 hf x)
 
 variable {Y : AlgebraicSpaces B S hS}
@@ -70,12 +75,12 @@ For `i, r ∈ ℤ` there is an open subspace `V ⊆ Y` such that `g` factors thr
 `K_g` is a finite locally free module of rank `r` placed in degree `i`. -/
 theorem exists_openSubspace_iff_of_nonempty_iso_derivedPullback
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2) E) (i r : ℤ)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property) E) (i r : ℤ)
     (K : ∀ (T : AlgebraicSpaces B S hS) (_ : T ⟶ Y),
       DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS T)))
     (e : ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
       Nonempty ((smallEtaleDerivedModulePullback B S hS g).obj E ≅ K T g)) :
-    ∃ V : OpenSubspaces B S hS Y.1, ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
+    ∃ V : OpenSubspaces B S hS Y.obj, ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
       (∃ h : T ⟶ openSubspaceAsSpace B S hS V, h ≫ openSubspaceImmersion B S hS V = g) ↔
         IsFiniteLocallyFreeOfIntRankInDegree B S hS T (K T g) i r := by
   obtain ⟨U, -, hU, -⟩ := exists_isSingleDegreeRankLocus B S hS Y E i r hE
@@ -93,8 +98,8 @@ flat, quasi-compact and quasi-separated and `𝓕` quasi-coherent and flat over 
 change map is invertible by Stacks 08IR, and `L(g')^*𝓕 = (g')^*𝓕` by Stacks 0DKD (2). -/
 theorem nonempty_derivedPullback_derivedModulePushforward_iso (f : X ⟶ Y)
     (hfl : IsFlat B S hS f.hom) (hfqc : IsQuasiCompact B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    [hFq : F.IsQuasicoherentOnSite] (hF : IsFlatOver B S hS X.2 f.hom F)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    [hFq : F.IsQuasicoherentOnSite] (hF : IsFlatOver B S hS X.property f.hom F)
     {T : AlgebraicSpaces B S hS} (g : T ⟶ Y) :
     Nonempty ((smallEtaleDerivedModulePullback B S hS g).obj
         ((derivedModulePushforward B S hS f).obj
@@ -110,7 +115,7 @@ theorem nonempty_derivedPullback_derivedModulePushforward_iso (f : X ⟶ Y)
         (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) 0).obj F)) :=
     isIso_smallEtaleDerivedBaseChangeMap_of_torIndependent B S hS f g _ _
     (IsPullback.of_hasPullback f g) hfqc hfqs (torIndependent_of_isFlat_left f g hfl) _
-    (derivedCategoryB_singleFunctor_obj B S hS X.1 X.2 F hFq)
+    (derivedCategoryB_singleFunctor_obj B S hS X.obj X.property F hFq)
   have htor := isIso_smallEtaleDerivedModulePullbackComparison_of_isFlatOver (pullback.fst f g)
     (pullback.snd f g) f g (IsPullback.of_hasPullback f g)
     (torIndependent_of_isFlat_left f g hfl) F hF
@@ -140,13 +145,13 @@ factors through `V` exactly when `Rf_{T,*}𝓕_T` is a finite locally free modul
 placed in degree `i`. -/
 theorem exists_openSubspace_iff_isFiniteLocallyFreeOfIntRankInDegree_derivedModulePushforward
     (f : X ⟶ Y) (hfl : IsFlat B S hS f.hom) (hfqc : IsQuasiCompact B S hS f.hom)
-    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    [F.IsQuasicoherentOnSite] (hF : IsFlatOver B S hS X.2 f.hom F) (i r : ℤ)
-    (hperf : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hfqs : IsQuasiSeparated B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    [F.IsQuasicoherentOnSite] (hF : IsFlatOver B S hS X.property f.hom F) (i r : ℤ)
+    (hperf : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
       ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor
           (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) 0).obj F))) :
-    ∃ V : OpenSubspaces B S hS Y.1, ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
+    ∃ V : OpenSubspaces B S hS Y.obj, ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
       (∃ h : T ⟶ openSubspaceAsSpace B S hS V, h ≫ openSubspaceImmersion B S hS V = g) ↔
         IsFiniteLocallyFreeOfIntRankInDegree B S hS T
           ((derivedModulePushforward B S hS (pullback.snd f g)).obj

@@ -156,14 +156,14 @@ theorem not_sq_eq_neg_one_residueField (c : IsLocalRing.ResidueField (PowerSerie
 theorem algebraMap_X_residueField :
     algebraMap (PowerSeries ℝ) (IsLocalRing.ResidueField (PowerSeries ℝ)) PowerSeries.X = 0 := by
   have h : IsLocalRing.maximalIdeal (PowerSeries ℝ) = Ideal.span {PowerSeries.X} :=
-    Irreducible.maximalIdeal_eq (PowerSeries.X_irreducible (R := ℝ))
+    Irreducible.maximalIdeal_eq (PowerSeries.irreducible_X (R := ℝ))
   refine (IsLocalRing.residue_eq_zero_iff _).mpr ?_
   rw [h]
   exact Ideal.mem_span_singleton_self _
 
 /-- **`X = V(T₁² + T₂² - πT₀²) ⊆ ℙ²_{ℝ[[π]]}` is regular.** -/
 theorem isRegular_powerSeries : IsRegular (scheme (PowerSeries.X : PowerSeries ℝ)) :=
-  isRegular_scheme PowerSeries.X_irreducible isUnit_two_powerSeries
+  isRegular_scheme PowerSeries.irreducible_X isUnit_two_powerSeries
 
 /-- **The special fibre of `X` is irreducible.** -/
 theorem irreducibleSpace_specialFiber_powerSeries :
@@ -248,7 +248,7 @@ theorem _root_.Stacks.Models.RegularProperModelSituation.isMinimalModel_of_irred
   rintro ⟨i, -, hi⟩
   have hsum := (S.associatedNumericalType 1 eC).intersection_mul_multiplicity i
   have hi0 : ∀ j : Fin (S.associatedNumericalType 1 eC).componentCount, j = i := fun j ↦
-    Fin.ext (by have h₁ : j.val < 1 := j.2; have h₂ : i.val < 1 := i.2; omega)
+    Fin.ext (by have h₁ : j.val < 1 := j.isLt; have h₂ : i.val < 1 := i.isLt; omega)
   rw [Fintype.sum_eq_single i (fun j hj ↦ absurd (hi0 j) hj)] at hsum
   have hm := (S.associatedNumericalType 1 eC).multiplicity_pos i
   have hw := (S.associatedNumericalType 1 eC).weight_pos i
@@ -264,12 +264,12 @@ variable (K : Type) [Field K] [Algebra (PowerSeries ℝ) K] [IsFractionRing (Pow
 /-- The generic fibre of `X` is a curve over `K`. -/
 instance isCurve_toSpec_powerSeries :
     IsCurve K (toSpec (algebraMap (PowerSeries ℝ) K PowerSeries.X)) :=
-  isCurve_toSpec (algebraMap_ne_zero K PowerSeries.X_irreducible)
+  isCurve_toSpec (algebraMap_ne_zero K PowerSeries.irreducible_X)
     (two_ne_zero_of_isUnit K isUnit_two_powerSeries)
 
 /-- The generic fibre of `X` is smooth over `K`. -/
 instance smooth_toSpec_powerSeries : Smooth (toSpec (algebraMap (PowerSeries ℝ) K PowerSeries.X)) :=
-  smooth_toSpec (algebraMap_ne_zero K PowerSeries.X_irreducible)
+  smooth_toSpec (algebraMap_ne_zero K PowerSeries.irreducible_X)
     (two_ne_zero_of_isUnit K isUnit_two_powerSeries)
 
 /-- `H⁰ = K` for the generic fibre of `X`. -/
@@ -283,10 +283,10 @@ theorem isMinimalModel_powerSeries :
     IsMinimalModel (toSpec (algebraMap (PowerSeries ℝ) K PowerSeries.X))
       (toSpec (PowerSeries.X : PowerSeries ℝ)) (genericFiberIso K PowerSeries.X) := by
   have : IrreducibleSpace
-      (situation K PowerSeries.X_irreducible isUnit_two_powerSeries).specialFiber :=
+      (situation K PowerSeries.irreducible_X isUnit_two_powerSeries).specialFiber :=
     irreducibleSpace_specialFiber_powerSeries
   exact RegularProperModelSituation.isMinimalModel_of_irreducibleSpace
-    (situation K PowerSeries.X_irreducible isUnit_two_powerSeries)
+    (situation K PowerSeries.irreducible_X isUnit_two_powerSeries)
 
 /-- **`X` is the unique minimal model of its generic fibre**: every minimal model `Y` is
 isomorphic to `X` as a model, over `ℝ[[π]]` and compatibly with the identifications of the generic

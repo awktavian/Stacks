@@ -118,8 +118,8 @@ value of the first.**  All three morphisms are variables and the factorisation i
 so every use is a substitution into a statement already checked; see the implementation notes
 for why that matters here. -/
 theorem val_app_apply_of_eq_comp {Z : AlgebraicSpaces B S hS}
-    {P Q R : Modules.{u, u} B S hS Z.1 Z.2} {m : P ⟶ R} (β : P ⟶ Q) (c : Q ⟶ R)
-    (h : m = β ≫ c) (V : SmallEtale B S hS Z.1) (w : P.val.obj (op V)) :
+    {P Q R : Modules.{u, u} B S hS Z.obj Z.property} {m : P ⟶ R} (β : P ⟶ Q) (c : Q ⟶ R)
+    (h : m = β ≫ c) (V : SmallEtale B S hS Z.obj) (w : P.val.obj (op V)) :
     m.val.app (op V) w = c.val.app (op V) (β.val.app (op V) w) := by
   subst h; rfl
 
@@ -141,7 +141,7 @@ theorem modulePushforwardSquareComparison_eq (comm : i ≫ f = f' ≫ g) :
 
 /-- `AlgebraicGeometry.Space.modulePushforwardSquareComparison_eq` at a module. -/
 theorem modulePushforwardSquareComparison_app (comm : i ≫ f = f' ≫ g)
-    (N : Modules.{u, u} B S hS X'.1 X'.2) :
+    (N : Modules.{u, u} B S hS X'.obj X'.property) :
     (modulePushforwardSquareComparison B S hS i f' f g comm).app N =
       (modulePushforwardCompIso B S hS i f).hom.app N ≫
         ((eqToHom (congrArg (fun k : X' ⟶ Y ↦ modulePushforward B S hS k) comm)).app N ≫
@@ -163,7 +163,7 @@ theorem modulePushforwardSquareComparison_app (comm : i ≫ f = f' ≫ g)
 
 /-! ### The factorisation of the base change map through the direct image along `i ≫ f` -/
 
-variable (K : Modules.{u, u} B S hS X.1 X.2)
+variable (K : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The morphism of `𝒪_Y`-modules `f_*K ⟶ (i ≫ f)_*(i^*K)` the base change map is built
 from**: the direct image along `f` of the unit of the Stacks 03D7 adjunction of `i`, followed by
@@ -187,7 +187,7 @@ theorem modulePushforward_map_unit_comp_compIso_hom_comp_compIso_inv
 applied to the unit of the Stacks 03D7 adjunction.  This is the definition of
 `AlgebraicGeometry.Space.modulePullbackUnitSection`, stated so that it can be used as an
 equation rather than unfolded by unification. -/
-theorem modulePullbackUnitSection_eq_counitApp (q : ChartDiagram B S hS X'.1 X.1 i.hom)
+theorem modulePullbackUnitSection_eq_counitApp (q : ChartDiagram B S hS X'.obj X.obj i.hom)
     (y : K.val.obj (op q.V)) :
     modulePullbackUnitSection B S hS i K q y =
       modulePushforwardCounitApp B S hS i ((modulePullback B S hS i).obj K) q
@@ -197,13 +197,13 @@ theorem modulePullbackUnitSection_eq_counitApp (q : ChartDiagram B S hS X'.1 X.1
 
 variable (hf : yoneda.relativelyRepresentable f.hom)
     (hf' : yoneda.relativelyRepresentable f'.hom)
-    (d : ChartDiagram B S hS Y'.1 Y.1 g.hom)
+    (d : ChartDiagram B S hS Y'.obj Y.obj g.hom)
 
 /-- **The left-hand side of the identification as a chart component of `(f' ≫ g)_*`.**  The
 chart component along `f'` at the base-changed chart of `d.U`, after the chart component along
 `g` at `d`, is the chart component along `f' ≫ g` at the composite chart diagram, up to the
 inverse of the comparison of Stacks 03LU. -/
-theorem counitApp_smallBaseChangeDiagram_comp (N : Modules.{u, u} B S hS X'.1 X'.2)
+theorem counitApp_smallBaseChangeDiagram_comp (N : Modules.{u, u} B S hS X'.obj X'.property)
     (σ : ((modulePushforward B S hS (f' ≫ g)).obj N).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS f' N (smallBaseChangeDiagram f' hf' d.U)
         (modulePushforwardCounitApp B S hS g ((modulePushforward B S hS f').obj N) d
@@ -293,7 +293,7 @@ morphisms of schemes are the two ways around the chart square, and those agree b
 `AlgebraicGeometry.Space.modulePushforwardCounitApp_congr` at the commutativity of the square
 and at that equality, and nothing else. -/
 theorem counitApp_smallBaseChangeDiagram_comp_eq_counitApp_chartDiagramOfSquare_comp
-    (comm : i ≫ f = f' ≫ g) (N : Modules.{u, u} B S hS X'.1 X'.2)
+    (comm : i ≫ f = f' ≫ g) (N : Modules.{u, u} B S hS X'.obj X'.property)
     (ζ : ((modulePushforward B S hS (i ≫ f)).obj N).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS (f' ≫ g) N
         (ChartDiagram.comp B S hS f' g (smallBaseChangeDiagram f' hf' d.U).g d.g

@@ -88,19 +88,19 @@ theorem exists_associatedModule_iso_restrictModuleToSmallEtale
       (etaleTopology_le_topology B)).obj)
     (hlqc : IsLocallyQuasicoherent B E h S hS p hp F) (x : 𝒳) :
     ∃ (hM : Presheaf.IsSheaf
-          (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+          (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
           (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
             (etaleTopology_le_topology B) F).presheaf)
         (𝓕 : (SheafOfModules.isQuasicoherent
-          ((p.obj x).left.1).ringCatSheaf).FullSubcategory),
-      Nonempty ((SmallEtale.associatedModuleQcoh E (p.obj x).left.1
+          ((p.obj x).left.obj).ringCatSheaf).FullSubcategory),
+      Nonempty ((SmallEtale.associatedModuleQcoh E (p.obj x).left.obj
             (contains_base B E h S hS p x)).obj 𝓕 ≅
         (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
           (etaleTopology_le_topology B) F, hM⟩ :
-          SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+          SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
             (contains_base B E h S hS p x)))) := by
   obtain ⟨hM, hqc⟩ := hlqc.2 x
-  obtain ⟨𝓕, e⟩ := SmallEtale.quasicoherentIsEssImageAssociatedModule E (p.obj x).left.1
+  obtain ⟨𝓕, e⟩ := SmallEtale.quasicoherentIsEssImageAssociatedModule E (p.obj x).left.obj
     (contains_base B E h S hS p x) _ hqc
   exact ⟨hM, 𝓕, e⟩
 
@@ -122,27 +122,27 @@ theorem exists_isSheaf_sectionsPresheafOfModules_of_isLocallyQuasicoherent
     (F : PresheafOfModules.{u} (ringStructureSheafCore B S hS p hp (etaleTopology B)
       (etaleTopology_le_topology B)).obj)
     (hlqc : IsLocallyQuasicoherent B E h S hS p hp F) (x : 𝒳) :
-    ∃ (𝓕 : ((p.obj x).left.1).Modules) (h𝓕 : 𝓕.IsQuasicoherent),
+    ∃ (𝓕 : ((p.obj x).left.obj).Modules) (h𝓕 : 𝓕.IsQuasicoherent),
       Presheaf.IsSheaf
-          (BigFppfOver.baseOverTopology B (p.obj x).left.1 (p.obj x).left.2 .fppf)
-          (@BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.1 (p.obj x).left.2
+          (BigFppfOver.baseOverTopology B (p.obj x).left.obj (p.obj x).left.property .fppf)
+          (@BigFppfOver.sectionsPresheafOfModules B (p.obj x).left.obj (p.obj x).left.property
             𝓕 h𝓕).presheaf ∧
         ∃ hM : Presheaf.IsSheaf
-            (SmallEtale.topology E (p.obj x).left.1 (contains_base B E h S hS p x))
+            (SmallEtale.topology E (p.obj x).left.obj (contains_base B E h S hS p x))
             (restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
               (etaleTopology_le_topology B) F).presheaf,
-          Nonempty ((SmallEtale.associatedModule E (p.obj x).left.1
+          Nonempty ((SmallEtale.associatedModule E (p.obj x).left.obj
                 (contains_base B E h S hS p x)).obj 𝓕 ≅
             (⟨restrictModuleToSmallEtale B E h S hS p hp x (etaleTopology B)
               (etaleTopology_le_topology B) F, hM⟩ :
-              SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.1
+              SheafOfModules.{u} (SmallEtale.structureSheaf E (p.obj x).left.obj
                 (contains_base B E h S hS p x)))) := by
   obtain ⟨hM, 𝓕, e⟩ :=
     exists_associatedModule_iso_restrictModuleToSmallEtale B E h S hS p hp F hlqc x
   refine ⟨𝓕.obj, 𝓕.property, ?_, hM, e⟩
   have : SheafOfModules.IsQuasicoherent 𝓕.obj := 𝓕.property
-  exact BigFppfOver.isSheaf_sectionsPresheafOfModules_baseOverTopology B (p.obj x).left.1
-    (p.obj x).left.2 .fppf 𝓕.obj
+  exact BigFppfOver.isSheaf_sectionsPresheafOfModules_baseOverTopology B (p.obj x).left.obj
+    (p.obj x).left.property .fppf 𝓕.obj
 
 end AlgebraicGeometry.Stack
 

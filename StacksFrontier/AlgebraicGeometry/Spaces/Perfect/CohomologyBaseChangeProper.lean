@@ -34,6 +34,13 @@ In part (2) the base change is to `Rf'_*((g')^*𝒢)` with the underived pullbac
 form of Stacks 0A1K: since `f` need not be flat, `L(g')^*𝒢` and `(g')^*𝒢` differ in general.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -42,13 +49,10 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 -- global `HasDerivedCategory` instances in scope here (`Homology/DerivedCategory/LocallySmall` and
 -- others) compete with the standard model in which the derived functors used here are stated
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
-  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 attribute [local instance] HasDerivedCategory.standard
 
@@ -62,8 +66,8 @@ theorem isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat (f : X
     (hfp : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hf : IsFinitePresentation B S hS f.hom)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
         ((derivedModulePushforward B S hS f).obj E) ∧
       ∀ {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
         (sq : IsPullback g' f' f g),
@@ -90,8 +94,8 @@ so it is not perfect. The corrected hypothesis, used here, is that `𝒢` is fla
 theorem isPerfect_derivedModulePushforward_single_and_isIso_baseChange (f : X ⟶ Y)
     (hfp : IsProper B S hS f.hom) (hf : IsFinitePresentation B S hS f.hom)
     (G : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
-    (hGfp : G.IsFinitePresentation) (hGflat : IsFlatOver B S hS X.2 f.hom G) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.1 Y.2)
+    (hGfp : G.IsFinitePresentation) (hGflat : IsFlatOver B S hS X.property f.hom G) :
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS Y.obj Y.property)
         ((derivedModulePushforward B S hS f).obj
           ((DerivedCategory.singleFunctor
             (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)) 0).obj G)) ∧
@@ -131,9 +135,9 @@ an `𝒪_X`-module of finite presentation, flat over `Y`. For `i, r ∈ ℤ` the
 free module of rank `r` placed in degree `i`. -/
 theorem exists_openSubspace_iff_isFiniteLocallyFreeOfIntRankInDegree_of_isProper
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
-    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.2 f.hom F) (i r : ℤ) :
-    ∃ V : OpenSubspaces B S hS Y.1, ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
+    (hfp : IsFinitePresentation B S hS f.hom) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hFfp : F.IsFinitePresentation) (hF : IsFlatOver B S hS X.property f.hom F) (i r : ℤ) :
+    ∃ V : OpenSubspaces B S hS Y.obj, ∀ (T : AlgebraicSpaces B S hS) (g : T ⟶ Y),
       (∃ h : T ⟶ openSubspaceAsSpace B S hS V, h ≫ openSubspaceImmersion B S hS V = g) ↔
         IsFiniteLocallyFreeOfIntRankInDegree B S hS T
           ((derivedModulePushforward B S hS (pullback.snd f g)).obj

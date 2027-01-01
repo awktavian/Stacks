@@ -44,15 +44,18 @@ associated object of its derived sections, which has a strictly perfect model.
 * [Stacks Project, Tag 08GA](https://stacks.math.columbia.edu/tag/08GA)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open scoped ZeroObject
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -81,11 +84,12 @@ theorem prop_of_retract_of_isClosedUnderKernels {C : Type*} [Category C] [Preadd
 /-- **A perfect object of `D(𝒪_X)` lies in `D_QCoh(𝒪_X)`**, being pseudo-coherent. -/
 theorem qcohDerived_of_isPerfect_derivedCategoryB (X : AlgebraicSpaces B S hS)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E :=
-  derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.1 X.2 E
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) E :=
+  derivedCategoryB_of_isPseudoCoherent_unconditional B S hS X.obj X.property E
     (RingedSite.isPseudoCoherent_of_isPerfect_general _ hE)
 
 /-- **A retract in `D(𝒪_X)` of an object of `D_QCoh(𝒪_X)` lies in `D_QCoh(𝒪_X)`.** -/
@@ -94,11 +98,13 @@ theorem derivedCategoryB_of_retract (X : AlgebraicSpaces B S hS)
     (i : F ⟶ E) (r : E ⟶ F) (hir : i ≫ r = 𝟙 F)
     (hE : DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) E) :
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) E) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) F := by
-  have := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.1 X.2
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O))) F := by
+  have := isClosedUnderKernels_quasicoherentSheaves_schemeUniverse B S hS X.obj X.property
   intro n
   refine prop_of_retract_of_isClosedUnderKernels _
     ((DerivedCategory.homologyFunctor _ n).map i) ((DerivedCategory.homologyFunctor _ n).map r)
@@ -113,10 +119,11 @@ theorem isStrictlyPerfect_of_isRetractOfFiniteFree (Y : AlgebraicSpaces B S hS)
       (SheafOfModules.unit (ringedToposStructureRingSheaf B S hS Y)) (P.X j))
     (a b : ℤ) (ha : P.IsStrictlyGE a) (hb : P.IsStrictlyLE b) :
     IsStrictlyPerfect.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)) P := by
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)) P := by
   refine ⟨?_, fun j => ?_⟩
   · refine (Set.finite_Icc a b).subset fun i hi => ?_
-    simp only [Set.mem_setOf_eq] at hi
+    simp only [Set.mem_ofPred_eq] at hi
     by_contra hnot
     simp only [Set.mem_Icc, not_and_or, not_le] at hnot
     rcases hnot with hlt | hlt
@@ -137,29 +144,29 @@ perfect. -/
 theorem isPerfect_of_retract (X : AlgebraicSpaces B S hS)
     {E F : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))}
     (i : F ⟶ E) (r : E ⟶ F) (hir : i ≫ r = 𝟙 F)
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) E) :
-    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.1 X.2) F := by
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) E) :
+    RingedSite.IsPerfect (smallEtaleRingedSite B S hS X.obj X.property) F := by
   have hFq :=
     derivedCategoryB_of_retract X i r hir (qcohDerived_of_isPerfect_derivedCategoryB X E hE)
   refine isPerfect_of_hasStrictlyPerfectModel_chart F fun U => ?_
   obtain ⟨R, hR, hRmod⟩ := exists_hasStrictlyPerfectModel_chart_of_isPerfect E hE U
-  refine ⟨fun W _ => IsAffineChart B S hS X.1 W ∧ HasStrictlyPerfectModel B S hS
+  refine ⟨fun W _ => IsAffineChart B S hS X.obj W ∧ HasStrictlyPerfectModel B S hS
       ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X W)).obj E), ?_,
     fun W g hW => ?_⟩
-  · refine (SmallEtale.topology B S hS X.1).transitive hR _ fun V f hf => ?_
+  · refine (SmallEtale.topology B S hS X.obj).transitive hR _ fun V f hf => ?_
     obtain ⟨V', h, g', hg', rfl⟩ := hf
     have hV : HasStrictlyPerfectModel B S hS
         ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS X V)).obj E) :=
       (hRmod g' hg').chartRestriction h
-    refine (SmallEtale.topology B S hS X.1).superset_covering ?_
+    refine (SmallEtale.topology B S hS X.obj).superset_covering ?_
       (generate_isAffineChart_mem_topology B S hS X V)
     rintro W k ⟨W', k', k'', hW', hfac⟩
     exact ⟨W', k', k'' ≫ h ≫ g', ⟨hW', hV.chartRestriction k''⟩, by
       rw [← hfac, Category.assoc]⟩
   · obtain ⟨hWa, hWmod⟩ := hW
-    have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj W)) :=
+    have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj W)) :=
       hWa
-    let U₀ := (SmallEtale.toOver B S hS X.1).obj W
+    let U₀ := (SmallEtale.toOver B S hS X.obj).obj W
     let p := chartToSpace B S hS X W
     let L := smallEtaleDerivedModulePullback B S hS p
     let RΓ := representedAffineDerivedSections B S hS U₀
@@ -176,15 +183,12 @@ theorem isPerfect_of_retract (X : AlgebraicSpaces B S hS)
       (@asIso _ _ _ _ ((representedAffineDerivedAdjunction B S hS U₀).counit.app (L.obj F))
         (isIso_representedAffineDerivedAdjunction_counit_app B S hS U₀ (L.obj F) hLFq))
 
-/-- Perfectness of an object of `D(𝒪_X)` is invariant under isomorphism. -/
-instance perfectProperty_isClosedUnderIsomorphisms (X : AlgebraicSpaces B S hS) :
-    (perfectProperty B S hS X).IsClosedUnderIsomorphisms where
-  of_iso e h := RingedSite.IsPerfect.of_iso _ h e
-
 /-- A retract of a perfect object of `D(𝒪_X)` is perfect (`isPerfect_of_retract`). -/
-instance perfectProperty_isStableUnderRetracts (X : AlgebraicSpaces B S hS) :
+theorem perfectProperty_isStableUnderRetracts (X : AlgebraicSpaces B S hS) :
     (perfectProperty B S hS X).IsStableUnderRetracts where
   of_retract r h := isPerfect_of_retract X r.i r.r r.retract h
+
+attribute [local instance] AlgebraicGeometry.Space.perfectProperty_isStableUnderRetracts
 
 /-- **Stacks 08G9 for algebraic spaces**: the perfect objects of `D(𝒪_X)` form a triangulated
 subcategory. -/
@@ -196,9 +200,10 @@ instance perfectProperty_isTriangulated (X : AlgebraicSpaces B S hS) :
       (ringedToposStructureRingSheaf B S hS X))) ⟶ _) 0
     ((isZero_zero _).eq_of_src _ _) (isPerfect_unit X)⟩
   isStableUnderShiftBy n := ⟨fun _ h =>
-    RingedSite.isPerfect_shift_general (smallEtaleRingedSite B S hS X.1 X.2) h n⟩
+    RingedSite.isPerfect_shift_general (smallEtaleRingedSite B S hS X.obj X.property) h n⟩
   ext₂' T hT h₁ h₃ := ObjectProperty.le_isoClosure _ _
-    (RingedSite.isPerfect_obj₂_of_distinguished_general (smallEtaleRingedSite B S hS X.1 X.2)
+    (RingedSite.isPerfect_obj₂_of_distinguished_general
+        (smallEtaleRingedSite B S hS X.obj X.property)
       T hT h₁ h₃)
 
 /-- **Perfectness of the image under a triangulated functor is a thick property.** For a
@@ -222,7 +227,8 @@ theorem perfectProperty_inverseImage_isTriangulated_isStableUnderRetracts
         RingedSite.IsPerfect.of_iso _ (RingedSite.isPerfect_shift_general _ h n)
           ((Φ.commShiftIso n).app E).symm⟩
       ext₂' := fun T hT h₁ h₃ => ObjectProperty.le_isoClosure _ _
-        (RingedSite.isPerfect_obj₂_of_distinguished_general (smallEtaleRingedSite B S hS Y.1 Y.2)
+        (RingedSite.isPerfect_obj₂_of_distinguished_general
+            (smallEtaleRingedSite B S hS Y.obj Y.property)
           (Φ.mapTriangle.obj T) (Φ.map_distinguished T hT) h₁ h₃) },
     CategoryTheory.Pretriangulated.isStableUnderRetracts_inverseImage _ _⟩
 

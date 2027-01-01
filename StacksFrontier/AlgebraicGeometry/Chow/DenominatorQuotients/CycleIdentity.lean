@@ -111,7 +111,7 @@ def componentDivisorCoefficient (C : ChowSituation.{u}) (f : X ⟶ C.S) [Locally
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L)
     (hs : AlgebraicGeometry.IsRegularMeromorphicSection X.sheaf L s) (k : ℤ) (η x : X) : ℤ :=
   if h : η ∈ genericPoints X ∧ relativeDimension C.dimensionFunction f η = k + 1 then
-    (componentDivisorCycle C f L s hL hs h.1 h.2).1 x
+    (componentDivisorCycle C f L s hL hs h.1 h.2).val x
   else 0
 
 /-- **The characterization of `Stacks.Chow.componentDivisorCoefficient`.** -/
@@ -123,7 +123,7 @@ theorem componentDivisorCoefficient_eq (C : ChowSituation.{u}) (f : X ⟶ C.S)
     (hη : η ∈ genericPoints X)
     (hδη : relativeDimension C.dimensionFunction f η = k + 1) (x : X) :
     componentDivisorCoefficient C f L s hL hs k η x =
-      (componentDivisorCycle C f L s hL hs hη hδη).1 x := by
+      (componentDivisorCycle C f L s hL hs hη hδη).val x := by
   unfold componentDivisorCoefficient
   exact dite_eq_left ⟨hη, hδη⟩
 
@@ -172,7 +172,7 @@ def denominatorSectionQuotientCycle : CycleGroup C f k :=
 quotient there. -/
 theorem denominatorQuotientCycle_apply_of_relativeDimension_eq {x : X}
     (hx : relativeDimension C.dimensionFunction f x = k) :
-    (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x =
+    (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x =
       sheafMultiplicity (denominatorQuotientDecl L F s) x :=
   let := isCoherent_denominatorQuotient C f L F s hdim hX hF hSupp hL hs
   cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_eq C f
@@ -182,7 +182,7 @@ theorem denominatorQuotientCycle_apply_of_relativeDimension_eq {x : X}
 /-- The coefficient of `[𝒬₁]_k` vanishes at a point whose delta-dimension is not `k`. -/
 theorem denominatorQuotientCycle_apply_of_relativeDimension_ne {x : X}
     (hx : relativeDimension C.dimensionFunction f x ≠ k) :
-    (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x = 0 :=
+    (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x = 0 :=
   let := isCoherent_denominatorQuotient C f L F s hdim hX hF hSupp hL hs
   cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_ne C f
     (denominatorQuotientDecl L F s) k
@@ -192,7 +192,7 @@ theorem denominatorQuotientCycle_apply_of_relativeDimension_ne {x : X}
 quotient there. -/
 theorem denominatorSectionQuotientCycle_apply_of_relativeDimension_eq {x : X}
     (hx : relativeDimension C.dimensionFunction f x = k) :
-    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x =
+    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x =
       sheafMultiplicity
         (@DenominatorStalk.denominatorSectionQuotientDecl X L F s
           (LocallyOfFiniteType.isLocallyNoetherian f) hL hs inferInstance hF hSupp) x :=
@@ -205,7 +205,7 @@ theorem denominatorSectionQuotientCycle_apply_of_relativeDimension_eq {x : X}
 /-- The coefficient of `[𝒬₂]_k` vanishes at a point whose delta-dimension is not `k`. -/
 theorem denominatorSectionQuotientCycle_apply_of_relativeDimension_ne {x : X}
     (hx : relativeDimension C.dimensionFunction f x ≠ k) :
-    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x = 0 :=
+    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x = 0 :=
   let := LocallyOfFiniteType.isLocallyNoetherian f
   let := isCoherent_denominatorSectionQuotient C f L F s hdim hX hF hSupp hL hs
   cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_ne C f
@@ -223,8 +223,8 @@ finite sum the source asserts rather than a finite one; see the implementation n
 set is the one over which `Stacks.Chow.cycleAssociatedToCoherentSheaf_apply_eq_finsum` presents
 `[ℱ]_{k+1}`, so the coefficients are literally its multiplicities. -/
 theorem denominatorQuotients_cycle_sub_apply_eq_finsum (x : X) :
-    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x -
-        (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).1 x =
+    (denominatorSectionQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x -
+        (denominatorQuotientCycle C f L F s hdim hX hF hSupp hL hs).val x =
       ∑ᶠ η ∈ {η : X | η ∈ SheafOfModules.supp F ∧
           relativeDimension C.dimensionFunction f η = k + 1},
         sheafMultiplicity F η * componentDivisorCoefficient C f L s hL hs k η x := by
@@ -296,7 +296,7 @@ theorem denominatorQuotients_cycle_sub_apply_eq_finsum (x : X) :
       (componentDivisorCoefficient_eq C f L s hL hs hηgp hη.2.2 x) ?_)
     by_contra hne
     exact hδ ((mem_cyclesOfDimension_iff_forall_point C f k _).1
-      (componentDivisorCycle C f L s hL hs hηgp hη.2.2).2 x hne)
+      (componentDivisorCycle C f L s hL hs hηgp hη.2.2).property x hne)
 
 end Stacks.Chow
 

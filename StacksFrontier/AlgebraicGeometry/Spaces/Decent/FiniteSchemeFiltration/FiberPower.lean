@@ -188,9 +188,9 @@ theorem exists_affineOpen_containing_finiteOrbit
     [LocallyQuasiFinite f] [IsAffine Y]
     (Z : Set U) (hnonempty : Z.Nonempty) :
     ∃ x ∈ Z, ∃ W : U.Opens, IsAffineOpen W ∧
-      ∀ g : G, ((a g).hom.base x) ∈ W := by
+      ∀ g : G, ((a g).asIso.hom.base x) ∈ W := by
   obtain ⟨x, hx⟩ := hnonempty
-  let orbit : Set U := Set.range (fun g : G ↦ (a g).hom.base x)
+  let orbit : Set U := Set.range (fun g : G ↦ (a g).asIso.hom.base x)
   have horbit : orbit.Finite := Set.finite_range _
   obtain ⟨W, hW, hcontains⟩ :=
     AlgebraicGeometry.exists_isAffineOpen_containing_finite_of_locallyQuasiFinite f horbit
@@ -205,7 +205,7 @@ private theorem exists_affineOpen_containing_groupoidOrbit
     (f : R.objects.left ⟶ Y) [_root_.AlgebraicGeometry.IsSeparated f] [LocallyOfFiniteType f]
     [LocallyQuasiFinite f] [IsAffine Y]
     (htarget : ∀ r : R.arrows.left, ∃ g : G,
-      R.target.left.base r = (a g).hom.base (R.source.left.base r))
+      R.target.left.base r = (a g).asIso.hom.base (R.source.left.base r))
     (Z : Set R.objects.left) (hZ : Z.Nonempty) :
     ∃ x ∈ Z, ∃ W : R.objects.left.Opens,
       IsAffineOpen W ∧ ∀ r : R.arrows.left,
@@ -237,6 +237,18 @@ theorem compact_of_isQuasiCompact_yoneda
   let : CompactSpace (q.obj T) :=
     compactSpace_of_surjective_continuous (q.map m).base hm.surj (by fun_prop)
   infer_instance
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_fiberPower
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_fiberPower
+    {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 private theorem compact_represented_pullback
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -298,7 +310,7 @@ theorem etale_separated_fiberPowerBaseProjection
         hs.property _ _ _ (hf.isPullback _)
       have := ih.1
       have := ih.2
-      show Etale (q.map (hf.snd (fiberPower f hf n).2 ≫ fiberPowerBaseProjection f hf n)) ∧
+      change Etale (q.map (hf.snd (fiberPower f hf n).2 ≫ fiberPowerBaseProjection f hf n)) ∧
         _root_.AlgebraicGeometry.IsSeparated
           (q.map (hf.snd (fiberPower f hf n).2 ≫ fiberPowerBaseProjection f hf n))
       rw [q.map_comp]
@@ -321,10 +333,10 @@ theorem fiberPowerProjection_comp
   | zero => simp [fiberPowerProjection, fiberPower]
   | succ n ih =>
       refine Fin.cases ?_ (fun j ↦ ?_) i
-      · show yoneda.map (hf.fst' (fiberPower f hf n).2) ≫ f = _
+      · change yoneda.map (hf.fst' (fiberPower f hf n).2) ≫ f = _
         rw [hf.map_fst']
         rfl
-      · show yoneda.map (hf.snd (fiberPower f hf n).2 ≫
+      · change yoneda.map (hf.snd (fiberPower f hf n).2 ≫
           fiberPowerProjection f hf n j) ≫ f = hf.fst (fiberPower f hf n).2 ≫ f
         rw [Functor.map_comp, Category.assoc, ih]
         exact (hf.w _).symm
@@ -367,7 +379,7 @@ noncomputable def fiberPowerLift
       exact Category.comp_id _
   | succ n ih =>
       let l := ih (fun i ↦ a i.succ) (fun i ↦ ha i.succ)
-      let m := hf.lift' (a 0) l.1 ((ha 0).trans l.2.1.symm)
+      let m := hf.lift' (a 0) l.val ((ha 0).trans l.property.1.symm)
       refine ⟨m, ?_, ?_⟩
       · change yoneda.map m ≫ hf.fst (fiberPower f hf n).2 ≫ f = g
         simpa [m, Functor.relativelyRepresentable.lift', ← Category.assoc] using ha 0
@@ -378,7 +390,7 @@ noncomputable def fiberPowerLift
         · change m ≫ (hf.snd (fiberPower f hf n).2 ≫
             fiberPowerProjection f hf n j) = _
           rw [← Category.assoc, Functor.relativelyRepresentable.lift'_snd]
-          exact l.2.2 j
+          exact l.property.2 j
 
 noncomputable def fiberPowerPermute
     {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
@@ -387,7 +399,7 @@ noncomputable def fiberPowerPermute
     (fiberPower f hf n).1 ⟶ (fiberPower f hf n).1 :=
   (fiberPowerLift f hf n (fiberPower f hf n).2
     (fun i ↦ fiberPowerProjection f hf n (σ i))
-    (fun i ↦ fiberPowerProjection_comp f hf n (σ i))).1
+    (fun i ↦ fiberPowerProjection_comp f hf n (σ i))).val
 
 theorem fiberPowerPermute_projection
     {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
@@ -395,7 +407,7 @@ theorem fiberPowerPermute_projection
     (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) (i : Fin (n + 1)) :
     fiberPowerPermute f hf n σ ≫ fiberPowerProjection f hf n i =
       fiberPowerProjection f hf n (σ i) :=
-  (fiberPowerLift f hf n (fiberPower f hf n).2 _ _).2.2 i
+  (fiberPowerLift f hf n (fiberPower f hf n).2 _ _).property.2 i
 
 theorem fiberPowerPermute_comp_base
     {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U : C}
@@ -403,7 +415,7 @@ theorem fiberPowerPermute_comp_base
     (n : ℕ) (σ : Equiv.Perm (Fin (n + 1))) :
     yoneda.map (fiberPowerPermute f hf n σ) ≫ (fiberPower f hf n).2 =
       (fiberPower f hf n).2 :=
-  (fiberPowerLift f hf n (fiberPower f hf n).2 _ _).2.1
+  (fiberPowerLift f hf n (fiberPower f hf n).2 _ _).property.1
 
 theorem fiberPowerPermute_injective
     {C : Type*} [Category.{u} C] {X : Cᵒᵖ ⥤ Type u} {U V : C}
@@ -469,7 +481,7 @@ private theorem isPullback_diagonal_of_isLimit_fork
     (fun s ↦ Fork.IsLimit.lift hE s.snd (hs s)) ?_ ?_ ?_)
   · intro s
     rw [← Category.assoc]
-    show (Fork.IsLimit.lift hE s.snd (hs s) ≫ (Fork.ofι e he).ι) ≫ p = s.fst
+    change (Fork.IsLimit.lift hE s.snd (hs s) ≫ (Fork.ofι e he).ι) ≫ p = s.fst
     rw [Fork.IsLimit.lift_ι']
     exact hfirst s
   · intro s
@@ -635,10 +647,10 @@ noncomputable def distinctFiberPowerLocus
     ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).obj (fiberPower f hf n).1).Opens :=
   ⟨(⋃ ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2},
       Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-        (ho.rep.snd (fiberPowerPair f hf n ij.1.1 ij.1.2))).base)ᶜ,
+        (ho.rep.snd (fiberPowerPair f hf n ij.val.1 ij.val.2))).base)ᶜ,
     (isClopen_iUnion_of_finite
       (fun ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2} ↦
-      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.1.1 ij.1.2)).compl.isOpen⟩
+      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.val.1 ij.val.2)).compl.isOpen⟩
 
 theorem mapsTo_distinctFiberPowerLocus_snd
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -649,8 +661,8 @@ theorem mapsTo_distinctFiberPowerLocus_snd
     (hc : AlgebraicGeometry.Space.IsClosedImmersion B S hS (pullback.diagonal f)) (n : ℕ) :
     Set.MapsTo ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
       (hf.snd (fiberPower f hf n).2))
-      (distinctFiberPowerLocus B S hS f hf ho hc (n + 1)).1
-      (distinctFiberPowerLocus B S hS f hf ho hc n).1 := by
+      (distinctFiberPowerLocus B S hS f hf ho hc (n + 1)).carrier
+      (distinctFiberPowerLocus B S hS f hf ho hc n).carrier := by
   intro x hx hbad
   obtain ⟨⟨⟨i, j⟩, hij⟩, hbad⟩ := Set.mem_iUnion.mp hbad
   apply hx
@@ -674,7 +686,7 @@ theorem compact_distinctFiberPowerLocus
   apply isCompact_iff_compactSpace.mp
   exact (isClopen_iUnion_of_finite
     (fun ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2} ↦
-      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.1.1 ij.1.2)).compl.isClosed.isCompact
+      isClopen_coordinateDiagonal B S hS f hf ho hc n ij.val.1 ij.val.2)).compl.isClosed.isCompact
 
 private theorem mapsTo_coordinateDiagonal
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
@@ -708,10 +720,10 @@ private theorem mapsTo_coordinateDiagonals
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (fiberPowerPermute f hf n σ))
       (⋃ ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2},
         Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-          (hd.snd (fiberPowerPair f hf n ij.1.1 ij.1.2))))
+          (hd.snd (fiberPowerPair f hf n ij.val.1 ij.val.2))))
       (⋃ ij : {ij : Fin (n + 1) × Fin (n + 1) // ij.1 ≠ ij.2},
         Set.range ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map
-          (hd.snd (fiberPowerPair f hf n ij.1.1 ij.1.2)))) := by
+          (hd.snd (fiberPowerPair f hf n ij.val.1 ij.val.2)))) := by
   intro x hx
   obtain ⟨⟨⟨i, j⟩, hij⟩, hx⟩ := Set.mem_iUnion.mp hx
   refine Set.mem_iUnion.mpr ⟨⟨(σ.symm i, σ.symm j),

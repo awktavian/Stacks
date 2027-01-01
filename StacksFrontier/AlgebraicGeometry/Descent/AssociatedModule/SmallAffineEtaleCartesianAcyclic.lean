@@ -47,13 +47,6 @@ topology, `AlgebraicGeometry.SmallAffineEtale.isFlatCofinal`.
 
 @[expose] public section
 
--- The ambient-universe instances on sheaves of modules state their module universe as a `max`
--- pattern which the module universe below does not match syntactically; the same instances are
--- supplied at explicit universes.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.AffineSiteBaseChange Stacks.TerminalBaseChange Stacks.Sites.OverModules
   Stacks.ModulesOnACategory.ChaoticComparison

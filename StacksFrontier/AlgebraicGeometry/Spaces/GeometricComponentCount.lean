@@ -101,7 +101,7 @@ theorem isPullback_map_relocalizeRestrictCounit {X Y : (Over U)ᵒᵖ ⥤ Type v
         relocalizeRestrictCounit f Y := by
     ext W x
     exact NatTrans.naturality_apply α (Over.homMk (𝟙 (unop W).left)
-      (by rw [Category.id_comp]; exact x.2) : unop W ⟶ Over.mk (x.1.1 ≫ f)).op x.1.2
+      (by rw [Category.id_comp]; exact x.property) : unop W ⟶ Over.mk (x.val.1 ≫ f)).op x.val.2
   have htoYoneda : (relocalizePresheafFunctor f).map ((relocalizeRestrict f).map α) ≫
       relocalizeToYoneda f ((relocalizeRestrict f).obj Y) =
       relocalizeToYoneda f ((relocalizeRestrict f).obj X) := by

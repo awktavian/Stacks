@@ -163,12 +163,12 @@ theorem veroneseSections_chartTwisting_toFun_sectionBaseChange
         (⟨RelativeProjBaseChangeTwist.sectionBaseChange A g ⟨_, hUa⟩ ⟨_, hU'a⟩ hUU
           (y : A.sectionRing (U.ι ''ᵁ (⊤ : Opens U.toScheme.toRingedSpace.carrier))),
           GradedRingHom.map_mem
-            (RelativeProjBaseChangeTwist.sectionBaseChange A g ⟨_, hUa⟩ ⟨_, hU'a⟩ hUU) y.2⟩ :
+            (RelativeProjBaseChangeTwist.sectionBaseChange A g ⟨_, hUa⟩ ⟨_, hU'a⟩ hUU) y.property⟩ :
           (A.pullback g).grading (U'.ι ''ᵁ (⊤ : Opens U'.toScheme.toRingedSpace.carrier))
             (n * k))
       = (veroneseSections (chartTwisting A U gU χU)).toFun n y :=
   veroneseSections_chartTwisting_toFun_baseChange A g gU gU' hUU hbase χU χ' hχ n y _
-    (sectionBaseChange_apply_of_mem A g ⟨_, hUa⟩ ⟨_, hU'a⟩ hUU _ y.2)
+    (sectionBaseChange_apply_of_mem A g ⟨_, hUa⟩ ⟨_, hU'a⟩ hUU _ y.property)
 
 /-- **The Veronese family of the chart-wise class of a base-changed quadruple is `comapVeronese`
 of the one of the original quadruple**, degreewise, at gradings read at arbitrary affine opens
@@ -243,16 +243,16 @@ theorem Fd.toProj_chartEquiv_chartClass_comp_projMap_baseChange (V : S.AffineZar
     (hbase : (gV' ≫ V'.toOpens.ι) ≫ g = gV ≫ V.toOpens.ι)
     (P' : Quadruple (gV' ≫ V'.toOpens.ι) (situationAlgebra (A.pullback g)) (k : ℤ)) :
     toProj ((A.pullback g).grading V'.toOpens)
-          (Fd.chartEquiv (A.pullback g) V'.toOpens V'.2 hk T
+          (Fd.chartEquiv (A.pullback g) V'.toOpens V'.property hk T
             (Fd.chartClass (A.pullback g) V'.toOpens gV' (Quotient.mk _ P')))
         ≫ AlgebraicGeometry.Proj.map (RelativeProjBaseChangeTwist.sectionBaseChange A g V V' hVV)
           (RelativeProjBaseChangeTwist.irrelevant_le_map_sectionBaseChange A g V V' hVV)
       = toProj (A.grading V.toOpens)
-          (Fd.chartEquiv A V.toOpens V.2 hk T
+          (Fd.chartEquiv A V.toOpens V.property hk T
             (Fd.chartClass A V.toOpens gV (Quotient.mk _ (Quadruple.congrBaseStrict hbase
               (P'.baseChangeUp g (gV' ≫ V'.toOpens.ι) (situationAlgebra A) (k : ℤ)))))) := by
-  have : IsAffine V.toOpens.toScheme := V.2
-  have : IsAffine V'.toOpens.toScheme := V'.2
+  have : IsAffine V.toOpens.toScheme := V.property
+  have : IsAffine V'.toOpens.toScheme := V'.property
   set PV := Quadruple.congrBaseStrict hbase
     (P'.baseChangeUp g (gV' ≫ V'.toOpens.ι) (situationAlgebra A) (k : ℤ)) with hPV
   rw [Fd.chartClass_mk (A.pullback g) V'.toOpens gV' P', Fd.chartClass_mk A V.toOpens gV PV]
@@ -285,10 +285,10 @@ theorem Fd.toProj_chartEquiv_chartClass_comp_projMap_baseChange (V : S.AffineZar
       V.toOpens.ι_image_top (veroneseSections QV.twisting) _ hψV
       (Quadruple.iSup_nonvanishingOpen_psiSection_eq_top (B := A.restrict V.toOpens.ι) (d := k)
         (fun n => (A.restrict V.toOpens.ι).isQuasicoherent n) QV)
-  rw [Fd.toProj_chartEquiv_mk (A.pullback g) V'.toOpens V'.2 hk gV' Q' rfl ψ hψ
+  rw [Fd.toProj_chartEquiv_mk (A.pullback g) V'.toOpens V'.property hk gV' Q' rfl ψ hψ
       (ProjChartGradedClassifying.iSup_nonvanishingOpen_psiSection_comapVeronese
         (RelativeProjBaseChangeTwist.sectionBaseChange A g V V' hVV) ψ hgen),
-    Fd.toProj_chartEquiv_mk A V.toOpens V.2 hk gV QV rfl _ hψV hgen]
+    Fd.toProj_chartEquiv_mk A V.toOpens V.property hk gV QV rfl _ hψV hgen]
   exact ProjChartGradedClassifying.toProj_classifyingHom_comp_projMap
     (RelativeProjBaseChangeTwist.sectionBaseChange A g V V' hVV) ψ
     (RelativeProjBaseChangeTwist.irrelevant_le_map_sectionBaseChange A g V V' hVV) hk hgen
@@ -313,9 +313,9 @@ theorem Fd.chartHom_comp_baseChangeHom (V : S.AffineZariskiSite) (V' : S'.Affine
     (η : Fd (situationAlgebra (A.restrict V.toOpens.ι)) (k : ℤ) T)
     (h : Fd.baseChangeUp g (situationAlgebra A) (k : ℤ)
         (Fd.chartClassInv (A.pullback g) V'.toOpens η') = Fd.chartClassInv A V.toOpens η) :
-    Fd.chartHom (A.pullback g) V'.toOpens (relativeProj (A.pullback g)) V'.2 hk T η'
+    Fd.chartHom (A.pullback g) V'.toOpens (relativeProj (A.pullback g)) V'.property hk T η'
         ≫ RelativeProjBaseChangeTwist.baseChangeHom A g
-      = Fd.chartHom A V.toOpens (relativeProj A) V.2 hk T η := by
+      = Fd.chartHom A V.toOpens (relativeProj A) V.property hk T η := by
   obtain ⟨gV', q'⟩ := η'
   obtain ⟨gV, q⟩ := η
   have hbase : (gV' ≫ V'.toOpens.ι) ≫ g = gV ≫ V.toOpens.ι := congrArg Sigma.fst h
@@ -340,13 +340,14 @@ theorem Fd.chartHom_comp_baseChangeHom (V : S.AffineZariskiSite) (V' : S'.Affine
     Quadruple.eq_mk_congrBaseStrict_of_heq hbase _ _
       ((Fd.heq_snd h).symm.trans (Fd.heq_snd hbc))
   have hclass := eq_chartClass_of_snd_eq A V.toOpens ⟨gV, q⟩ _ hq2
-  rw [h'class, hclass, Fd.chartHom_eq_toProj_comp_chart (A.pullback g) V'.toOpens _ V'.2 hk T,
-    Fd.chartHom_eq_toProj_comp_chart A V.toOpens _ V.2 hk T]
+  rw [h'class, hclass,
+      Fd.chartHom_eq_toProj_comp_chart (A.pullback g) V'.toOpens _ V'.property hk T,
+    Fd.chartHom_eq_toProj_comp_chart A V.toOpens _ V.property hk T]
   refine (Category.assoc _ _ _).trans ?_
   refine (congrArg (fun φ => toProj ((A.pullback g).grading V'.toOpens) _ ≫ φ)
     (RelativeProjBaseChangeTwist.chart_baseChangeHom A g V V' hVV)).trans ?_
   refine (Category.assoc _ _ _).symm.trans ?_
-  exact congrArg (fun φ => φ ≫ (relativeProj A).chart V.toOpens V.2)
+  exact congrArg (fun φ => φ ≫ (relativeProj A).chart V.toOpens V.property)
     (Fd.toProj_chartEquiv_chartClass_comp_projMap_baseChange A g V V' hVV hk gV gV' hbase P')
 
 end Charts

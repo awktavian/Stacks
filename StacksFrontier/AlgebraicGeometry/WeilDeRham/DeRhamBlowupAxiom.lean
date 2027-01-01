@@ -45,6 +45,10 @@ in the proof. No instance is declared in this file.
 * [Stacks Project, Tag 0FWD](https://stacks.math.columbia.edu/tag/0FWD)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry RingedSpaceModuleAdjunction
@@ -73,14 +77,16 @@ theorem injective_deRhamPullbackSquare_blowupHom
     (ModuleSheaves (inverseImageBase (Stacks.DeRham.BlowupTriangle.blowupMap i.hom.left ≫
       X.obj.hom)))
   -- [Stacks, Tag 0FUW].
-  obtain ⟨r, hr⟩ :=
-    Stacks.DeRham.BlowupTriangle.exists_retraction_toBlowUp X.obj.hom i.hom.left hint
+  refine (Stacks.DeRham.BlowupTriangle.exists_retraction_toBlowUp X.obj.hom i.hom.left
+    hint).elim fun r hr => ?_
   -- The canonical map of the square `b ≫ (X → Spec k) = (X' → Spec k) ≫ 𝟙` is a split mono.
   have hc := AlgebraicGeometry.DeRhamLerayHirsch.deRhamDirectImageMap_comp_eqToHom
     (Stacks.DeRham.BlowupTriangle.blowupMap i.hom.left) X.obj.hom
   have hsplit : IsSplitMono (AlgebraicGeometry.DeRhamLerayHirsch.deRhamDirectImageMap
       (Stacks.DeRham.BlowupTriangle.blowupMap i.hom.left) X.obj.hom) := by
-    refine IsSplitMono.mk' ⟨eqToHom (congrArg (fun m =>
+    refine IsSplitMono.mk' ⟨eqToHom (congrArg (fun m : inverseImageBase
+        (Stacks.DeRham.BlowupTriangle.blowupMap i.hom.left ≫ X.obj.hom) ⟶
+          inverseImageBase X.obj.hom =>
       (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPushforward m).obj
         (AlgebraicGeometry.DeRhamLerayHirsch.deRhamObject
           (Stacks.DeRham.BlowupTriangle.blowupMap i.hom.left ≫ X.obj.hom)))
@@ -97,8 +103,7 @@ theorem injective_deRhamPullbackSquare_blowupHom
     (Stacks.DeRham.BlowupTriangle.blowupMap i.hom.left)
     (Stacks.DeRham.BlowupTriangle.blowupMap i.hom.left ≫ X.obj.hom) X.obj.hom (𝟙 _)
     (Category.comp_id _).symm n)
-  rw [deRhamPullbackSquare, AddCommGrpCat.hom_comp, AddCommGrpCat.hom_comp, AddMonoidHom.coe_comp,
-    AddMonoidHom.coe_comp]
+  simp only [deRhamPullbackSquare, AddCommGrpCat.hom_comp, AddMonoidHom.coe_comp]
   exact (ConcreteCategory.bijective_of_isIso _).1.comp
     (hinj.comp (ConcreteCategory.bijective_of_isIso _).1)
 

@@ -109,17 +109,17 @@ public lemma Fgrp_ext {W : Opens (PrimeSpectrum.Top Poly)} {h h' : Fgrp W}
 /-- A section over an open missing the line is zero. -/
 public lemma Fgrp_eq_zero {W : Opens (PrimeSpectrum.Top Poly)} (hW : ptL ∉ W) (h : Fgrp W) :
     (h : Frac) = 0 :=
-  h.2.2 hW
+  h.property.2 hW
 
 /-- The restriction of a section: the inclusion if the smaller open still meets the line, and
 zero otherwise. -/
 public def Fres {W W' : Opens (PrimeSpectrum.Top Poly)} (hle : W' ≤ W) : Fgrp W →+ Fgrp W' where
   toFun h := ⟨if ptL ∈ W' then (h : Frac) else 0, by
-    refine ⟨fun q hq hqL => ?_, fun h0 => if_neg h0⟩
+    refine ⟨fun q hq hqL => ?_, fun h0 => ite_eq_right h0⟩
     by_cases hL : ptL ∈ W'
-    · rw [if_pos hL]
-      exact h.2.1 q (hle hq) hqL
-    · rw [if_neg hL]
+    · rw [ite_eq_left hL]
+      exact h.property.1 q (hle hq) hqL
+    · rw [ite_eq_right hL]
       exact cond_zero q⟩
   map_zero' := by
     refine Subtype.ext ?_
@@ -131,12 +131,12 @@ public def Fres {W W' : Opens (PrimeSpectrum.Top Poly)} (hle : W' ≤ W) : Fgrp 
 /-- Restriction to an open meeting the line is the identity on rational functions. -/
 @[simp] public lemma Fres_coe {W W' : Opens (PrimeSpectrum.Top Poly)} (hle : W' ≤ W)
     (hW' : ptL ∈ W') (h : Fgrp W) : ((Fres hle h : Fgrp W') : Frac) = (h : Frac) :=
-  if_pos hW'
+  ite_eq_left hW'
 
 /-- Restriction to an open missing the line is zero. -/
 public lemma Fres_coe_of_notMem {W W' : Opens (PrimeSpectrum.Top Poly)} (hle : W' ≤ W)
     (hW' : ptL ∉ W') (h : Fgrp W) : ((Fres hle h : Fgrp W') : Frac) = 0 :=
-  if_neg hW'
+  ite_eq_right hW'
 
 /-- The sections of `F` as a presheaf of abelian groups on `X`. -/
 public def Fpre : (Opens (PrimeSpectrum.Top Poly))ᵒᵖ ⥤ Ab where
@@ -166,8 +166,9 @@ public lemma genericValue_mem_Op {W : Opens (PrimeSpectrum.Top Poly)} (s : Sect 
 -/
 public instance smulSect (W : Opens (PrimeSpectrum.Top Poly)) : SMul (Sect Poly W) (Fgrp W) where
   smul s h := ⟨genericValue s * (h : Frac), by
-    refine ⟨fun q hq hqL => cond_smul (genericValue_mem_Op s hq) (h.2.1 q hq hqL), fun h0 => ?_⟩
-    rw [h.2.2 h0, mul_zero]⟩
+    refine ⟨fun q hq hqL => cond_smul (genericValue_mem_Op s hq) (h.property.1 q hq hqL),
+      fun h0 => ?_⟩
+    rw [h.property.2 h0, mul_zero]⟩
 
 /-- The action of a section of `𝒪_X` on a section of `F` is multiplication by its value. -/
 @[simp] public lemma smul_coe {W : Opens (PrimeSpectrum.Top Poly)} (s : Sect Poly W)
@@ -214,20 +215,20 @@ public lemma Fpre_isSheaf : TopCat.Presheaf.IsSheaf Fpre := by
   intro ι U sf hsf
   by_cases hL : ∃ i, ptL ∈ U i
   · obtain ⟨i₀, hi₀⟩ := hL
-    have key : ∀ i, ptL ∈ U i → (sf i).1 = (sf i₀).1 := by
+    have key : ∀ i, ptL ∈ U i → (sf i).val = (sf i₀).val := by
       intro i hi
       have hinf : ptL ∈ U i ⊓ U i₀ := Opens.mem_inf.mpr ⟨hi, hi₀⟩
-      calc (sf i).1
+      calc (sf i).val
           = ((Fres (inf_le_left : U i ⊓ U i₀ ≤ U i) (sf i) : Fgrp (U i ⊓ U i₀)) : Frac) :=
             (Fres_coe _ hinf _).symm
         _ = ((Fres (inf_le_right : U i ⊓ U i₀ ≤ U i₀) (sf i₀) : Fgrp (U i ⊓ U i₀)) : Frac) :=
             Subtype.ext_iff.mp (hsf i i₀)
-        _ = (sf i₀).1 := Fres_coe _ hinf _
-    have hmem : (sf i₀).1 ∈ Fgrp (iSup U) := by
+        _ = (sf i₀).val := Fres_coe _ hinf _
+    have hmem : (sf i₀).val ∈ Fgrp (iSup U) := by
       refine ⟨fun q hq hqL => ?_, fun h0 => absurd (le_iSup U i₀ hi₀) h0⟩
       obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hq
       rw [← key i (ptL_mem_of_mem hi hqL)]
-      exact (sf i).2.1 q hi hqL
+      exact (sf i).property.1 q hi hqL
     refine ⟨⟨_, hmem⟩, fun i => Fgrp_ext ?_, fun s' hs' => Fgrp_ext ?_⟩
     · by_cases hi : ptL ∈ U i
       · exact (Fres_coe (le_iSup U i) hi (⟨_, hmem⟩ : Fgrp (iSup U))).trans (key i hi).symm
@@ -235,7 +236,7 @@ public lemma Fpre_isSheaf : TopCat.Presheaf.IsSheaf Fpre := by
           (Fgrp_eq_zero hi (sf i)).symm
     · exact (Fres_coe (le_iSup U i₀) hi₀ s').symm.trans (Subtype.ext_iff.mp (hs' i₀))
   · have hsup : ptL ∉ iSup U := fun h => hL (Opens.mem_iSup.mp h)
-    have hzero : ∀ i, (sf i).1 = 0 := fun i => Fgrp_eq_zero (fun h => hL ⟨i, h⟩) (sf i)
+    have hzero : ∀ i, (sf i).val = 0 := fun i => Fgrp_eq_zero (fun h => hL ⟨i, h⟩) (sf i)
     refine ⟨0, fun i => Fgrp_ext ?_, fun s' _ => Fgrp_ext ?_⟩
     · exact (congrArg Subtype.val (map_zero (Fres (le_iSup U i)))).trans (hzero i).symm
     · exact Fgrp_eq_zero hsup s'

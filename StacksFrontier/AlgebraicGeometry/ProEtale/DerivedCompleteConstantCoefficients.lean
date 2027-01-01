@@ -89,7 +89,6 @@ open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
 attribute [local instance] HasDerivedCategory.standard
   SheafOfModules.hasSheafify_commRingCat
   Stacks.hasSheafCompose_forget₂_commRingCat
-  AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat_succ
   AlgebraicGeometry.ProEtale.wEqualsLocallyBijective_proetale_addCommGrpCat_succ
 
 universe u v w

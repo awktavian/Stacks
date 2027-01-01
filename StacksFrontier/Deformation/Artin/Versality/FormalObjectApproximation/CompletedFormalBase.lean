@@ -44,7 +44,6 @@ lifting of compatible reductions of formal objects to complete local bases.
 open AlgebraicGeometry CategoryTheory IsLocalRing
 
 attribute [local implicit_reducible] CategoryTheory.BasedCategory.ofFunctor
-attribute [local implicit_reducible] CategoryTheory.Functor.Elements
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber
 attribute [local implicit_reducible] CategoryTheory.Functor.Fiber.fiberInclusion
 attribute [local implicit_reducible] Deformation.Artin.baseOver
@@ -62,7 +61,7 @@ theorem left_hom_assoc {B : AlgebraicGeometry.BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {X Y Z W : AlgebraicGeometry.BigFppfOver B S hS}
     (f : X ⟶ Y) (g : Y ⟶ Z) (h : Z ⟶ W) :
     (f ≫ g).left.hom ≫ h.left.hom = (f ≫ g ≫ h).left.hom := by
-  show (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (f ≫ g) ≫
+  change (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (f ≫ g) ≫
       (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map h =
     (AlgebraicGeometry.BigFppfOver.toScheme B S hS).map (f ≫ g ≫ h)
   rw [← Functor.map_comp, Category.assoc]
@@ -256,8 +255,8 @@ theorem formal_restriction_iso
     (i : siteObject B S hS hN (A.truncationToS n) ⟶
       Deformation.Artin.baseOver B S hS A hA)
     (hi : i.left.hom = AlgebraicGeometry.adicThickeningι A.R (maximalIdeal A.R) n)
-    (r : y.1 ⟶ x) (hr : p.IsHomLift i r) :
-    ∃ e : Y.level n ≅ y.1, e.hom ≫ r = t ∧
+    (r : y.val ⟶ x) (hr : p.IsHomLift i r) :
+    ∃ e : Y.level n ≅ y.val, e.hom ≫ r = t ∧
       p.IsHomLift (𝟙 (siteObject B S hS hN (A.truncationToS n))) e.hom := by
   have htt := formal_restriction_isHomLift Y A hbase hA n hN x hx t ht i hi
   simpa using exists_iso_of_isHomLift_of_baseIso hp (Iso.refl _) i i (by simp) r t hr htt
@@ -284,7 +283,7 @@ theorem exists_chosenBase_ringEquiv
     {F : Type v} [Category.{w} F] (p : F ⥤ AlgebraicGeometry.BigFppfOver B S hS)
     (x : Deformation.Artin.CompleteLocalObjectsFull B S hS p)
     (A : Deformation.Artin.FormalBase S) (hA : B.Contains (Spec (.of A.R)))
-    (hx : p.obj x.1 = Deformation.Artin.baseOver B S hS A hA) :
+    (hx : p.obj x.obj = Deformation.Artin.baseOver B S hS A hA) :
     ∃ e : A.R ≃+* (Deformation.Artin.chosenBase B S hS p x).R,
       Spec.map (CommRingCat.ofHom e.toRingHom) =
         (eqToHom (Deformation.Artin.chosenBase_eq B S hS p x).symm ≫ eqToHom hx).left.hom := by
@@ -384,7 +383,7 @@ public theorem completedFormalBase_residue_props
       (AdicCompletion.residueField_map_bijective L)
   let j := Spec.map (CommRingCat.ofHom e.toRingHom)
   have hjiso : IsIso j := by
-    show IsIso (Spec.map e.toCommRingCatIso.hom)
+    change IsIso (Spec.map e.toCommRingCatIso.hom)
     infer_instance
   have hjopen : IsOpenImmersion j := inferInstance
   have hjft : LocallyOfFiniteType j := locallyOfFiniteType_of_isOpenImmersion j
@@ -477,7 +476,7 @@ public theorem completedFormalBase_truncationToS
         (Spec.map (CommRingCat.ofHom (algebraMap (U.left.presheaf.stalk u₀)
             (AlgebraicGeometry.Scheme.completedLocalRing U.left u₀))) ≫
           U.left.fromSpecStalk u₀) ≫ U.hom := by
-  show AlgebraicGeometry.adicThickeningι _ _ n ≫
+  change AlgebraicGeometry.adicThickeningι _ _ n ≫
       (completedFormalBase U u₀ hu₀).toS = _
   rw [completedFormalBase_toS, Category.assoc]
   rfl
@@ -600,7 +599,7 @@ private theorem exists_completeLocal_lift
       exact (f 0).isLocal.map_nonunit x hq⟩
     residue_comm := fun x => by
       rw [← Deformation.AdicTruncation.residueEquiv_residue_mk S 0 (aΛ x)]
-      show (Deformation.AdicTruncation.obj S 0).residueEquiv
+      change (Deformation.AdicTruncation.obj S 0).residueEquiv
         (residue (Deformation.AdicTruncation.obj S 0)
           (Ideal.Quotient.mk (Deformation.AdicTruncation.ideal S 0) (aΛ x))) = _
       rw [ha₀]
@@ -635,7 +634,7 @@ theorem exists_base_map_of_reduction_maps
         (Deformation.AdicTruncation.transition η.base n) :=
     (IsHomLift.commSq Q _ (g n)).w
   rw [Category.assoc, ← hgn, ← Category.assoc]
-  show (an (n + 1) ≫ g n).base ≫ eqToHom (hn n) = _
+  change (an (n + 1) ≫ g n).base ≫ eqToHom (hn n) = _
   rw [ha]
 
 /-- A bijective morphism of Artinian local algebras is an isomorphism. -/
@@ -648,7 +647,7 @@ theorem isIso_of_bijective_artinianLocalHom
     hom := e.symm.toAlgHom
     isLocal := IsLocalHom.of_surjective _ e.symm.surjective
     residue_comm := fun s => by
-      show R.residueEquiv (residue R (e.symm s)) = S.residueEquiv (residue S s)
+      change R.residueEquiv (residue R (e.symm s)) = S.residueEquiv (residue S s)
       have h := f.residue_comm (e.symm s)
       change S.residueEquiv (residue S (e (e.symm s))) =
         R.residueEquiv (residue R (e.symm s)) at h

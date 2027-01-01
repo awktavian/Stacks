@@ -1,12 +1,13 @@
 module
 
-public import Mathlib.Data.Setoid.Basic
+public import Mathlib.Order.Setoid.Basic
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation.Defs
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation.BigFppfSite
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsPullback
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Points of a presentation of an algebraic space

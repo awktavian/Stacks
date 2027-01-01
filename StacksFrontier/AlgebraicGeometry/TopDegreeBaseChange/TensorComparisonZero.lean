@@ -115,9 +115,6 @@ below, and the same holds of Tag 01E8, whose rank-one case
 
 @[expose] public section
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf TopCat.Presheaf.IsSheaf
-
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite
 open Stacks.SheafOfModules.TensorStalkRingedSpace
 open Stacks.AffineProjectionFormula Stacks.RingedSpace

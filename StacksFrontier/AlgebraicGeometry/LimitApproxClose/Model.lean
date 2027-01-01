@@ -137,7 +137,7 @@ noncomputable def chartLift (f : W ⟶ Spec (.of R)) [IsOpenImmersion f] {n : �
     Scheme.Opens.toScheme (X := Spec (.of R)) (PrimeSpectrum.basicOpen (r l)) ⟶ W :=
   IsOpenImmersion.lift f (Scheme.Opens.ι _) (by
     rintro y ⟨z, rfl⟩
-    exact hrU l z.2)
+    exact hrU l z.property)
 
 /-- A lifted chart followed by `f` is the inclusion of the standard open `D(r l)` into `Spec R`. -/
 lemma chartLift_comp (f : W ⟶ Spec (.of R)) [IsOpenImmersion f] {n : ℕ} {r : Fin n → R}

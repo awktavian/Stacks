@@ -117,7 +117,7 @@ changes to schemes are surjective, flat and locally of finite presentation is an
 space. -/
 theorem bootstrap04S6 : Bootstrap04S6 B S hS :=
   bootstrap04S6_of_quotientSheaf B S hS fun T =>
-    Space.bootstrap04S6QuotientSheaf B T.left.1 T.left.2
+    Space.bootstrap04S6QuotientSheaf B T.left.obj T.left.property
 
 end AlgebraicGeometry.Stack
 

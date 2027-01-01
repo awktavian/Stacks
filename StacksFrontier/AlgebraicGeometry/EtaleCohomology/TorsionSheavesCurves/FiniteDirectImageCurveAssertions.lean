@@ -49,6 +49,10 @@ of `F` on `X`, compatibly with restriction along cartesian squares. Consequently
   of Situation 0A52 pass from `F` to `f_* F` for `f` finite.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian
@@ -102,7 +106,7 @@ theorem bijective_directImageCohomologyMap [IsIntegralHom f]
           ((constantSheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).obj
             (AddCommGrpCat.of (ULift.{max (u + 1) v} ℤ))) F q) := by
     funext x
-    rw [directImageCohomologyMap_apply.{u, v, w}, Function.comp_apply, Sheaf.H.map_apply,
+    simp only [directImageCohomologyMap_apply.{u, v, w}, Function.comp_apply, Sheaf.H.map_apply,
       etaleCohomologyRestrictionMap_apply.{u, v, w}, Ext.comp_assoc_of_third_deg_zero,
       Stacks.ExtAdjunction.precomp_apply, Stacks.ExtAdjunction.extMap_apply]
   rw [heq]
@@ -162,7 +166,7 @@ private theorem restrictionLegTarget (hsq : j ≫ f = f' ≫ i)
           ((smallEtaleDirectImageAb f).obj F)) q
         (etaleCohomologyRestrictionMap.{u, v, w} (j ≫ f)
           ((smallEtaleDirectImageAb f).obj F) q x) := by
-  show etaleCohomologyRestrictionMap.{u, v, w} f'
+  change etaleCohomologyRestrictionMap.{u, v, w} f'
       ((etaleAbelianInverseImage.{u, v} i).obj ((smallEtaleDirectImageAb f).obj F)) q
       (etaleCohomologyRestrictionMap.{u, v, w} i
         ((smallEtaleDirectImageAb f).obj F) q x) = _

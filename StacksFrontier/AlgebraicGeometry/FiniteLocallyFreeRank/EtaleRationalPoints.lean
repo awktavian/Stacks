@@ -61,7 +61,7 @@ private lemma card_closedPoints_prod_fields
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal x).2
       (IsArtinianRing.isMaximal_of_isPrime x.asIdeal)
   let eclosed : closedPoints (Spec (.of P)) ≃ PrimeSpectrum P :=
-    { toFun := fun x => x.1
+    { toFun := fun x => x.val
       invFun := fun x => ⟨x, hclosed x⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
@@ -74,15 +74,15 @@ private lemma card_closedPoints_prod_fields
 /-- A homeomorphism maps closed points to closed points. -/
 private lemma isClosed_singleton_homeomorph {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) (x : closedPoints X) :
-    IsClosed ({e x.1} : Set Y) := by
-  simpa only [Set.image_singleton] using e.isClosedMap _ x.2
+    IsClosed ({e x.val} : Set Y) := by
+  simpa only [Set.image_singleton] using e.isClosedMap _ x.property
 
 /-- A homeomorphism induces a bijection of closed points. -/
 private def closedPointsEquivOfHomeomorph {X Y : Type u}
     [TopologicalSpace X] [TopologicalSpace Y] (e : X ≃ₜ Y) :
     closedPoints X ≃ closedPoints Y where
-  toFun x := ⟨e x.1, isClosed_singleton_homeomorph e x⟩
-  invFun y := ⟨e.symm y.1, isClosed_singleton_homeomorph e.symm y⟩
+  toFun x := ⟨e x.val, isClosed_singleton_homeomorph e x⟩
+  invFun y := ⟨e.symm y.val, isClosed_singleton_homeomorph e.symm y⟩
   left_inv x := by simp
   right_inv y := by simp
 
@@ -101,7 +101,7 @@ theorem nat_card_sections_eq_of_etale_of_isFiniteLocallyFreeOfRank
   let g : k →+* B := f.appTop.hom.comp φ
   let : Algebra k B := g.toAlgebra
   have hEtale : Algebra.Etale k B := by
-    show RingHom.Etale g
+    change RingHom.Etale g
     exact RingHom.Etale.stableUnderComposition φ f.appTop.hom
       (RingHom.Etale.of_bijective
         ((ConcreteCategory.isIso_iff_bijective (Scheme.ΓSpecIso (.of k)).inv).mp inferInstance))

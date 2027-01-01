@@ -55,19 +55,19 @@ theorem mem_reductionNeighbourhood_map_iff {T : BigFppfOver B S hS}
 theorem exists_homOfLe_eq_iff {n m : ℕ} (hnm : n ≤ m) {T : BigFppfOver B S hS}
     (s : (reductionNeighbourhood i m).toFunctor.obj (op T)) :
     (∃ r, (Subfunctor.homOfLe (reductionNeighbourhood_mono i hnm)).app (op T) r = s) ↔
-      s.1 ∈ (reductionNeighbourhood i n).obj (op T) := by
+      s.val ∈ (reductionNeighbourhood i n).obj (op T) := by
   constructor
   · rintro ⟨r, rfl⟩
-    exact r.2
+    exact r.property
   · intro hs
-    exact ⟨⟨s.1, hs⟩, rfl⟩
+    exact ⟨⟨s.val, hs⟩, rfl⟩
 
 /-- A section of `W_m` over an affine `T'` comes from `W_n` iff `K ^ (n + 1)` is killed, where `K`
 is a reduction ideal of the section `t` of `W_m` over the affine `T`. -/
 private theorem exists_homOfLe_eq_iff_pow_le_ker {n m : ℕ} (hnm : n ≤ m) {T : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     (t : (reductionNeighbourhood i m).toFunctor.obj (op T))
-    {K : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)} (hK : IsReductionIdeal i t.1 K)
+    {K : Ideal Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)} (hK : IsReductionIdeal i t.val K)
     {T' : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj T')] (h : T' ⟶ T) :
     (∃ r, (Subfunctor.homOfLe (reductionNeighbourhood_mono i hnm)).app (op T') r =
         (reductionNeighbourhood i m).toFunctor.map h.op t) ↔
@@ -92,7 +92,7 @@ theorem reductionNeighbourhood_isInfinitesimalNeighbourhood (hred : IsReduction 
     (∃ r, (Subfunctor.homOfLe (reductionNeighbourhood_mono i hnm)).app (op T') r =
         (reductionNeighbourhood i m).toFunctor.map h.op t) ↔
       K ^ (n + 1) ≤ RingHom.ker ((BigFppfOver.toScheme B S hS).map h).appTop.hom := by
-  obtain ⟨K', hK'⟩ := hred.exists_isReductionIdeal t.1
+  obtain ⟨K', hK'⟩ := hred.exists_isReductionIdeal t.val
   have hKK' : K = K' := by
     refine ideal_eq_of_forall_le_ker_iff fun T'' h' hT'' => ?_
     have := hT''
@@ -150,9 +150,9 @@ theorem hasSchemePropertyULift_isNthOrderThickening_homOfLe (hW : IsLocallyNoeth
   refine ⟨hrep, fun a b g fst snd h => ⟨hci g fst snd h, ?_⟩⟩
   have := hci g fst snd h
   refine Scheme.ker_pow_eq_bot_of_forall_affineOpens _ fun V => ?_
-  obtain ⟨ιV, hιV⟩ := Space.exists_openSiteObject'_hom a V.1
-  let a₀ := Space.openSiteObject' a V.1
-  have ha₀ : IsAffine (q.obj a₀) := V.2
+  obtain ⟨ιV, hιV⟩ := Space.exists_openSiteObject'_hom a V.val
+  let a₀ := Space.openSiteObject' a V.val
+  have ha₀ : IsAffine (q.obj a₀) := V.property
   let g₀ := uliftYoneda.{u + 1}.map ιV ≫ g
   obtain ⟨b₀, snd₀, fst₀, h₀⟩ := hrep g₀
   have := hci g₀ fst₀ snd₀ h₀
@@ -168,8 +168,8 @@ theorem hasSchemePropertyULift_isNthOrderThickening_homOfLe (hW : IsLocallyNoeth
   refine ⟨_, q.map snd₀, _, hsqScheme, ?_⟩
   -- the ideal of `b₀` in `a₀` is `K ^ (n + 1)`, for `K` the ideal of the reduction
   let t : (reductionNeighbourhood i m).toFunctor.obj (op a₀) := uliftYonedaEquiv g₀
-  obtain ⟨K, hK⟩ := hred.exists_isReductionIdeal t.1
-  have hKm : K ^ (m + 1) = ⊥ := (mem_reductionNeighbourhood_iff m hK).1 t.2
+  obtain ⟨K, hK⟩ := hred.exists_isReductionIdeal t.val
+  have hKm : K ^ (m + 1) = ⊥ := (mem_reductionNeighbourhood_iff m hK).1 t.property
   have hker : RingHom.ker (q.map snd₀).appTop.hom = K ^ (n + 1) := by
     refine ideal_eq_of_forall_le_ker_iff fun T' h' hT' => ?_
     have := hT'

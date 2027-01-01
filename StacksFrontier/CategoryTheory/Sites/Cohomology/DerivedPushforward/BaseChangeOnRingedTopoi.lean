@@ -78,7 +78,7 @@ noncomputable section
 
 section Congr
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -100,7 +100,7 @@ end Congr
 
 section Square
 
-variable {X' X Y' Y : RingedTopos.{u, u, u}}
+variable {X' X Y' Y : RingedSite.{u, u, u}}
   [X'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y'.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

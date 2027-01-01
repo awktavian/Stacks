@@ -139,7 +139,7 @@ include hp
 
 section Graph
 
-variable (g : U ⟶ U') (a : x.1 ⟶ x'.1) [p.IsHomLift g a]
+variable (g : U ⟶ U') (a : x.val ⟶ x'.val) [p.IsHomLift g a]
 
 /-- The chosen cartesian arrow of `x` at `s`, followed by `a`, lies over `s.hom ≫ g`, which is
 the structure morphism of `(Over.map g).obj s`. -/
@@ -272,8 +272,8 @@ end TwoYonedaGraph
 
 section Equalizer
 
-variable (ga : U ⟶ U') (a : x.1 ⟶ x'.1) [p.IsHomLift ga a]
-  (gb : U ⟶ U') (b : x.1 ⟶ x'.1) [p.IsHomLift gb b]
+variable (ga : U ⟶ U') (a : x.val ⟶ x'.val) [p.IsHomLift ga a]
+  (gb : U ⟶ U') (b : x.val ⟶ x'.val) [p.IsHomLift gb b]
 
 include hp
 
@@ -300,7 +300,7 @@ abbrev objOf (P : twoYonedaGraph hp x x' ga a gb b) : 𝒳 :=
 
 /-- The morphism of `𝒳` an object of `U ×_{Γ_a, U ×_{x, 𝒳, x'} U', Γ_b} U` classifies: the
 chosen cartesian arrow `s^*x ⟶ x` at its first component. -/
-def fstHom (P : twoYonedaGraph hp x x' ga a gb b) : objOf hp x x' ga a gb b P ⟶ x.1 :=
+def fstHom (P : twoYonedaGraph hp x x' ga a gb b) : objOf hp x x' ga a gb b P ⟶ x.val :=
   TwoYonedaPair.chosenHom hp x P.x
 
 /-- **The morphism an object of `U ×_{Γ_a, U ×_{x, 𝒳, x'} U', Γ_b} U` classifies equalizes `a`
@@ -458,7 +458,7 @@ object, which is what lets a consumer compose with its inverse without leaving a
 
 This is the form with no object equality in it; the one a consumer holding only `α` can use is
 `CategoryTheory.TwoFibreProductOver.TwoYonedaGraph.exists_objOf_of_equalizing_hom`. -/
-theorem exists_objOf_of_equalizing_hom_of_slice (s : Over U) {y : 𝒳} (α : y ⟶ x.1)
+theorem exists_objOf_of_equalizing_hom_of_slice (s : Over U) {y : 𝒳} (α : y ⟶ x.val)
     [p.IsHomLift s.hom α] (hα : α ≫ a = α ≫ b) :
     ∃ (P : twoYonedaGraph hp x x' ga a gb b) (e : y ≅ objOf hp x x' ga a gb b P),
       P.base = s.left ∧ p.IsHomLift (𝟙 s.left) e.inv ∧
@@ -490,14 +490,14 @@ It is
 `CategoryTheory.TwoFibreProductOver.TwoYonedaGraph.exists_objOf_of_equalizing_hom_of_slice` at
 the slice object `p α : p y ⟶ U`, read through the equality `p x = U` witnessing that `x` lies in
 its fibre; that is the only bookkeeping, and it happens once, here. -/
-theorem exists_objOf_of_equalizing_hom {y : 𝒳} (α : y ⟶ x.1) (hα : α ≫ a = α ≫ b) :
+theorem exists_objOf_of_equalizing_hom {y : 𝒳} (α : y ⟶ x.val) (hα : α ≫ a = α ≫ b) :
     ∃ (P : twoYonedaGraph hp x x' ga a gb b) (e : y ≅ objOf hp x x' ga a gb b P),
       P.base = p.obj y ∧ p.IsHomLift (𝟙 (p.obj y)) e.inv ∧
         e.hom ≫ fstHom hp x x' ga a gb b P = α := by
-  have : p.IsHomLift (Over.mk (p.map α ≫ eqToHom x.2)).hom α :=
-    IsHomLift.of_fac' p _ α rfl x.2 (by simp)
+  have : p.IsHomLift (Over.mk (p.map α ≫ eqToHom x.property)).hom α :=
+    IsHomLift.of_fac' p _ α rfl x.property (by simp)
   exact exists_objOf_of_equalizing_hom_of_slice hp x x' ga a gb b
-    (Over.mk (p.map α ≫ eqToHom x.2)) α hα
+    (Over.mk (p.map α ≫ eqToHom x.property)) α hα
 
 end TwoYonedaGraph
 

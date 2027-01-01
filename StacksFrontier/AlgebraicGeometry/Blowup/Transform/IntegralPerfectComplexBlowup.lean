@@ -45,8 +45,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry
 
 open ComplexAndDivisorSituation
@@ -64,12 +62,12 @@ theorem exists_nonempty_open_forall_isFiniteLocallyFreeOfRank (X : Scheme.{u}) [
   obtain ⟨δ, hδ, s, -, hs⟩ :=
     C.complex.exists_isFiniteLocallyFreeOfRank_homology_of_isLocalization_away
   let V : X.affineOpens := X.affineBasicOpen δ
-  have hVne : ((V : X.Opens) : Set X).Nonempty := Set.nonempty_iff_ne_empty.2 fun h =>
+  have hVne : ((V : X.Opens) : Set X).Nonempty := Set.ne_empty_iff_nonempty.1 fun h =>
     hδ ((basicOpen_eq_bot_iff δ).mp (TopologicalSpace.Opens.ext h))
   have hVC : (V : X.Opens) ≤ (C.U : X.Opens) := X.basicOpen_le δ
   let C' := C.restrict V hVC
   let : Algebra Γ(X, C.U) Γ(X, C'.U) := (X.presheaf.map (homOfLE hVC).op).hom.toAlgebra
-  have : IsLocalization.Away δ Γ(X, C'.U) := C.U.2.isLocalization_basicOpen δ
+  have : IsLocalization.Away δ Γ(X, C'.U) := C.U.property.isLocalization_basicOpen δ
   refine ⟨V, s, hVne, fun i => ?_⟩
   have h₁ : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (tilde (R := CommRingCat.of Γ(X, C'.U))
@@ -81,7 +79,8 @@ theorem exists_nonempty_open_forall_isFiniteLocallyFreeOfRank (X : Scheme.{u}) [
         ((HomologicalComplex.homologyFunctor (ModuleCat Γ(X, C'.U)) (ComplexShape.up ℤ) i).obj
           C'.complex.toCochainComplex)) (s i) :=
     (Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ (s i)).1
-      (((Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ (s i)).2 h₁).restrict C'.U.2.isoSpec.hom)
+      (((Scheme.Modules.isFiniteLocallyFreeOfRank_iff _ (s i)).2 h₁).restrict
+          C'.U.property.isoSpec.hom)
   have h₃ : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.restrictFunctor (V : X.Opens).ι).obj
         ((DerivedCategory.homologyFunctor (OXMod.{u, u} X.toRingedSpace) i).obj E)) (s i) :=

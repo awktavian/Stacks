@@ -69,7 +69,6 @@ universe w w' v u v' u'
 open CategoryTheory AlgebraicGeometry.SheafOfModules
 open Stacks.Sites.Conormal
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -92,9 +91,9 @@ lemma moduleSheafFunctor_map_inverseImageIdealChain
     (p : idealSheaf.{max u' v' w', v', u'} K (presentationRingHom.{max u' v' w', v', u'} K φ) ⟶
       (SheafOfModules.restrictScalars (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
         ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M))
-    (DD : (((SheafOfModules.restrictScalars
+    (DD : PresheafOfModulesOfCommRing.Derivation' ((SheafOfModules.restrictScalars
           (presentationRingHom.{max u' v' w', v', u'} K φ)).obj
-        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val).Derivation' b.hom)
+        ((directImageCommModules.{w, w', v, u, v', u'} f B).obj M)).val b.hom)
     (hp : (Sheaf.moduleSheafFunctor
             (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map p ≫
           (Sheaf.moduleSheafFunctor (SheafOfModules.Tensor.ringSheaf.{u', v', max u' v' w'} A)).map
@@ -367,7 +366,7 @@ theorem naiveCotangentComplex_d_zero_eq_zero (k : ℤ) :
   have : HasZeroObject
       (_root_.SheafOfModules.{max ww uu vv zz} (Stacks.SheafOfModules.Tensor.ringSheaf B)) :=
     hasZeroObject_of_hasTerminal_object
-  show (HomologicalComplex.double
+  change (HomologicalComplex.double
     (canonicalConormalSequence.{vv, uu, ww, zz} J A B a).f
     (show (ComplexShape.up ℤ).Rel (-1) 0 from by decide)).d 0 k = 0
   exact HomologicalComplex.double_d_eq_zero₀ _ _ 0 k (by decide)
@@ -422,7 +421,6 @@ open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPullback
 open Stacks.Sheaves.ToposPushforward
 open CategoryTheory.Sheaf (inverseImageTargetModules)
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D)
@@ -525,10 +523,11 @@ composing the universal property of the inverse image of the degree-`0` term. -/
 lemma inverseImageZeroStep₅_d
     (M : _root_.SheafOfModules.{max u v w}
       (Stacks.SheafOfModules.Tensor.ringSheaf (f.inverseImageRing.obj B)))
-    (DD : ((show _root_.SheafOfModules.{max u v w} (Tensor.ringSheaf.{u, v, max u v w}
+    (DD : PresheafOfModulesOfCommRing.Derivation'
+        ((show _root_.SheafOfModules.{max u v w} (Tensor.ringSheaf.{u, v, max u v w}
             (f.inverseImageRing.obj (freeAlgebraSheaf K A (underlyingPresheaf K B)))) from
           (_root_.SheafOfModules.restrictScalars (inverseImageRingMap f
-            (underlyingRingHomOfSite (canonicalPresentation K A B a)))).obj M)).val.Derivation'
+            (underlyingRingHomOfSite (canonicalPresentation K A B a)))).obj M)).val
         (f.inverseImageRing.map
           (freeAlgebraSheafCoefficientMap K A (underlyingPresheaf K B))).hom)
     {U : Cᵒᵖ}
@@ -552,9 +551,9 @@ inverse image of the degree-`0` term. -/
 lemma inverseImageZeroStep₆_d
     (M : _root_.SheafOfModules.{max u v w}
       (Stacks.SheafOfModules.Tensor.ringSheaf (f.inverseImageRing.obj B)))
-    (DD : (((_root_.SheafOfModules.restrictScalars
+    (DD : PresheafOfModulesOfCommRing.Derivation' ((_root_.SheafOfModules.restrictScalars
         ((Stacks.forgetCommRingSheaf.{v, u, max u v w} J).map
-          (f.inverseImageRing.map (canonicalPresentation K A B a)))).obj M).val).Derivation'
+          (f.inverseImageRing.map (canonicalPresentation K A B a)))).obj M).val
         (f.inverseImageRing.map
           (freeAlgebraSheafCoefficientMap K A (underlyingPresheaf K B))).hom)
     {U : Cᵒᵖ}

@@ -95,7 +95,7 @@ theorem isIso_restrictionBaseChange_of_isColimit_evaluation
   have he : e.hom = a.app c.pt := hT.hom_ext fun k => by
     rw [IsColimit.comp_coconePointsIsoOfNatIso_hom]
     exact (a.naturality (c.ι.app k)).symm
-  show IsIso (a.app c.pt)
+  change IsIso (a.app c.pt)
   rw [← he]
   infer_instance
 
@@ -155,11 +155,6 @@ end Cartesian
 
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
-
--- the abelian structure of the library on sheaves of modules whose sections contain the site
--- would be met first by instance search here, with a universe constraint it cannot solve
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 section Succ
 

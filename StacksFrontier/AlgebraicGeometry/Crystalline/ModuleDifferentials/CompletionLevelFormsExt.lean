@@ -59,8 +59,7 @@ public theorem tensorExteriorPower_addMonoidHom_ext {i : ℕ}
     (h : ∀ (m : M) (v : Fin i → X),
       F (m ⊗ₜ exteriorPower.ιMulti R i v) = G (m ⊗ₜ exteriorPower.ιMulti R i v)) :
     F = G := by
-  refine AddMonoidHom.ext fun z ↦ TensorProduct.induction_on z ?_ ?_ ?_
-  · rw [map_zero, map_zero]
+  refine AddMonoidHom.ext fun z ↦ TensorProduct.inductionOn (motive := fun z ↦ F z = G z) z ?_ ?_
   · intro m x
     refine Submodule.span_induction (p := fun y _ ↦ ∀ w : M, F (w ⊗ₜ y) = G (w ⊗ₜ y))
       ?_ ?_ ?_ ?_
@@ -119,13 +118,13 @@ square for it commutes as soon as both of its routes satisfy the equation. -/
 public theorem tensorFormsCompletionLevelEquiv_unique (i : ℕ)
     (F : (M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
         dividedPowerDifferentialForms (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).1 i) →+
+          (DividedPowers.completedDividedPowers J delta p hp).val i) →+
       M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
         ↥(⋀[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]^i
           (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p)
             (dividedPowerDifferentials (A := A) delta))))
     (hF : ∀ (m : M) (v : Fin i → dividedPowerDifferentials (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).1),
+        (DividedPowers.completedDividedPowers J delta p hp).val),
       F (m ⊗ₜ exteriorPower.ιMulti
           (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) i v) =
         tensorExteriorPowerEquivOfBaseChange

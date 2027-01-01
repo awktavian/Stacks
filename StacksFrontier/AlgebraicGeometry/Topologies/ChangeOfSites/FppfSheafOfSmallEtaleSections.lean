@@ -59,7 +59,7 @@ universe u
 namespace AlgebraicGeometry
 
 variable (B : BigFppfSite.{u}) (S : B.Schemes)
-  (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) S.1 S.property) (Type (u + 1)))
+  (F : Sheaf (SmallEtale.topology (associatedBigEtaleSite B) S.obj S.property) (Type (u + 1)))
 
 /-- The restriction maps of the rule `X ↦ Γ(X, f_small⁻¹F)` are the restriction maps of
 `π_S⁻¹F` conjugated by the sections formula of Stacks 09XN. -/
@@ -78,12 +78,12 @@ public theorem etalePullbackSectionsRestriction_eq (B : BigEtaleSite.{u}) (S : B
 `F` along `f`, with restriction along `g : Y ⟶ X` over `S` the canonical map of global sections
 `AlgebraicGeometry.etalePullbackSectionsRestriction`. -/
 public def smallEtalePullbackSectionsPresheaf :
-    (BigEtaleOver (associatedBigEtaleSite B) S.1 S.property)ᵒᵖ ⥤ Type (u + 1) where
+    (BigEtaleOver (associatedBigEtaleSite B) S.obj S.property)ᵒᵖ ⥤ Type (u + 1) where
   obj X :=
     (Sheaf.Γ (SmallEtale.topology (associatedBigEtaleSite B) X.unop.left.obj
       X.unop.left.property) (Type (u + 1))).obj
       (((smallEtaleBaseChange (associatedBigEtaleSite B) X.unop.hom).sheafPullback (Type (u + 1))
-        (SmallEtale.topology (associatedBigEtaleSite B) S.1 S.property)
+        (SmallEtale.topology (associatedBigEtaleSite B) S.obj S.property)
         (SmallEtale.topology (associatedBigEtaleSite B) X.unop.left.obj
           X.unop.left.property)).obj F)
   map g := etalePullbackSectionsRestriction (associatedBigEtaleSite B) S g.unop F
@@ -101,7 +101,7 @@ public def smallEtalePullbackSectionsPresheaf :
 presheaf on the big site over `S`, to the presheaf underlying `π_S⁻¹F`. -/
 public def smallEtalePullbackSectionsPresheafIso :
     smallEtalePullbackSectionsPresheaf B S F ≅
-      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.1 S.property).inverseImage.obj
+      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.obj S.property).inverseImage.obj
         F).obj :=
   NatIso.ofComponents
     (fun X => ((etaleInverseImageSectionsIso (associatedBigEtaleSite B) S X.unop).app F).symm)
@@ -116,17 +116,17 @@ for the big fppf topology over `S`, and a fortiori for the big étale topology o
 @[stacks 0DDL "the rule X ↦ Γ(X, f_small⁻¹F) is an fppf sheaf, a fortiori an étale sheaf"]
 public theorem smallEtalePullbackSections_isSheaf :
     Presheaf.IsSheaf (B.topology.over S) (smallEtalePullbackSectionsPresheaf B S F) ∧
-      Presheaf.IsSheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.1 S.property)
+      Presheaf.IsSheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.obj S.property)
         (smallEtalePullbackSectionsPresheaf B S F) :=
   ⟨Presheaf.isSheaf_of_iso_iff (smallEtalePullbackSectionsPresheafIso B S F) |>.2
       (smallEtaleInverseImage_isSheaf_fppf B S F),
     Presheaf.isSheaf_of_iso_iff (smallEtalePullbackSectionsPresheafIso B S F) |>.2
-      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.1 S.property).inverseImage.obj
+      ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.obj S.property).inverseImage.obj
         F).property⟩
 
 /-- The rule `X ↦ Γ(X, f_small⁻¹F)` as a sheaf on the big étale site over `S`. -/
 public def smallEtalePullbackSectionsEtaleSheaf :
-    Sheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.1 S.property) (Type (u + 1)) :=
+    Sheaf (BigEtaleOver.topology (associatedBigEtaleSite B) S.obj S.property) (Type (u + 1)) :=
   ⟨smallEtalePullbackSectionsPresheaf B S F, (smallEtalePullbackSections_isSheaf B S F).2⟩
 
 /-- The rule `X ↦ Γ(X, f_small⁻¹F)` as a sheaf on the big fppf site over `S`. -/
@@ -139,18 +139,18 @@ big étale site over `S` and `ε_S⁻¹π_S⁻¹F` on the big fppf site over `S`
 @[stacks 0DDL "the rule is π_S⁻¹F on (Sch/S)_étale and ε_S⁻¹π_S⁻¹F on (Sch/S)_fppf"]
 public def smallEtalePullbackSectionsSheafIso :
     (smallEtalePullbackSectionsEtaleSheaf B S F ≅
-        (bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.1 S.property).inverseImage.obj
+        (bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.obj S.property).inverseImage.obj
           F) ×
       (smallEtalePullbackSectionsFppfSheaf B S F ≅
         (fppfToBigEtaleMorphism B S).inverseImage.obj
-          ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.1
+          ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.obj
             S.property).inverseImage.obj F)) :=
   haveI := isIso_fppfToBigEtale_unit_app B S F
   ⟨(fullyFaithfulSheafToPresheaf _ _).preimageIso (smallEtalePullbackSectionsPresheafIso B S F),
     (fullyFaithfulSheafToPresheaf _ _).preimageIso
       (smallEtalePullbackSectionsPresheafIso B S F ≪≫
         (sheafToPresheaf _ _).mapIso (asIso ((fppfToBigEtaleMorphism B S).adj.unit.app
-          ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.1
+          ((bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B) S.obj
             S.property).inverseImage.obj F))))⟩
 
 end AlgebraicGeometry

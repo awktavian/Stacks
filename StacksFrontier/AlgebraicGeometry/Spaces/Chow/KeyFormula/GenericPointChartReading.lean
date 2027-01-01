@@ -76,7 +76,7 @@ germ followed by the residue map. -/
 def totalFractionRingToResidueField : FractionRing Γ(T, ⊤) →+* T.residueField t :=
   IsLocalization.lift (M := (Γ(T, ⊤))⁰)
     (g := (T.residue t).hom.comp (T.presheaf.germ ⊤ t trivial).hom)
-    fun a ↦ isUnit_residue_germ_of_mem_nonZeroDivisors t ht a.2
+    fun a ↦ isUnit_residue_germ_of_mem_nonZeroDivisors t ht a.property
 
 /-- The reading `Q(Γ(T, 𝒪_T)) → κ(t)` on a global function is its residue at `t`. -/
 theorem totalFractionRingToResidueField_algebraMap (a : Γ(T, ⊤)) :
@@ -149,11 +149,11 @@ spectrum of the total ring of fractions of an affine étale chart `U` by a morph
 `Q(Γ(U, 𝒪_U))` (Stacks 0ENK). -/
 theorem evalRingHom_eq_rationalFunctionsToTotalFractionRing
     {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
-    (hInt : IsIntegralSpace B S hS Y) (U : BigFppfOver B S hS) [IsAffine U.left.1]
-    [IsReduced U.left.1] [IsLocallyNoetherian U.left.1] (c : yoneda.obj U ⟶ Y)
+    (hInt : IsIntegralSpace B S hS Y) (U : BigFppfOver B S hS) [IsAffine U.left.obj]
+    [IsReduced U.left.obj] [IsLocallyNoetherian U.left.obj] (c : yoneda.obj U ⟶ Y)
     (hc : IsEtale B S hS c) (p : FieldValuedPoint B S hS Y)
     (hp : p.class B S hS Y = genericPoint B S hS hY hInt)
-    (ρ : FractionRing Γ(U.left.1, ⊤) →+* p.carrier)
+    (ρ : FractionRing Γ(U.left.obj, ⊤) →+* p.carrier)
     (g : p.siteObject B S hS Y ⟶ totalFractionObject B S hS U)
     (hgS : (BigFppfOver.toScheme B S hS).map g = Spec.map (CommRingCat.ofHom ρ))
     (hg : yoneda.map (g ≫ totalFractionObjectMap B S hS U) ≫ c = fieldMorphism B S hS Y p)
@@ -163,22 +163,23 @@ theorem evalRingHom_eq_rationalFunctionsToTotalFractionRing
   obtain ⟨f, rfl⟩ := RationalMap.exists_rep B S hS x
   set hm := factorsThroughDenseOpens_totalFractionObject B S hS hY U c hc
   set j := denseOpenLift B S hS hY hm f.dense_open_domain
-  have hj : yoneda.map g ≫ j.1 ≫ f.domain.ι = fieldMorphism B S hS Y p := by
-    rw [j.2, ← Category.assoc, ← yoneda.map_comp]
+  have hj : yoneda.map g ≫ j.val ≫ f.domain.ι = fieldMorphism B S hS Y p := by
+    rw [j.property, ← Category.assoc, ← yoneda.map_comp]
     exact hg
   have h2 : rationalFunctionsToTotalFractionRing B S hS hY U c hc (f.toRationalMap B S hS) =
-      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))).hom.hom
+      (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))).hom.hom
         (affineLineCoordinate B S hS (op (totalFractionObject B S hS U))
-          (yonedaEquiv (j.1 ≫ f.hom))) :=
-    congrArg (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))).hom.hom
-      (evalSiteRingHom_eq B S hS hY hm f j.1 j.2)
-  refine (evalRingHom_eq_appTop B S hS hY hInt p hp f _ j.1 g hj).trans ?_
+          (yonedaEquiv (j.val ≫ f.hom))) :=
+    congrArg (Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))).hom.hom
+      (evalSiteRingHom_eq B S hS hY hm f j.val j.property)
+  refine (evalRingHom_eq_appTop B S hS hY hInt p hp f _ j.val g hj).trans ?_
   rw [h2]
   have key : ∀ (k : Spec (CommRingCat.of p.carrier) ⟶
-      Spec (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))) (_ : k = Spec.map (CommRingCat.ofHom ρ))
-      (a : Γ(Spec (CommRingCat.of (FractionRing Γ(U.left.1, ⊤))), ⊤)),
+      Spec (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))) (_ : k =
+          Spec.map (CommRingCat.ofHom ρ))
+      (a : Γ(Spec (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤))), ⊤)),
       (Scheme.ΓSpecIso (CommRingCat.of p.carrier)).hom.hom (k.appTop a) =
-        ρ ((Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))).hom.hom a) := by
+        ρ ((Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))).hom.hom a) := by
     rintro k rfl a
     exact ConcreteCategory.congr_hom (Scheme.ΓSpecIso_naturality (CommRingCat.ofHom ρ)) a
   exact key _ hgS _
@@ -189,27 +190,28 @@ section Meromorphic
 
 attribute [local instance] chartMeromorphicFunctionAlgebra
 
-variable (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.1) (hW : IsAffine (chartScheme W))
-    (hK : IsFractionRing ((structurePresheaf B S hS Y.1).obj (op W))
-      ((meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.obj (op W)))
+variable (Y : AlgebraicSpaces B S hS) (W : SmallEtale B S hS Y.obj) (hW : IsAffine (chartScheme W))
+    (hK : IsFractionRing ((structurePresheaf B S hS Y.obj).obj (op W))
+      ((meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.obj (op W)))
     (w : chartScheme W) (hw : IsField ((chartScheme W).presheaf.stalk w))
 
 /-- **The reading `𝒦_Y(W) → κ(w)` of meromorphic functions on an affine chart at a point whose
 local ring is a field** (a generic point of a reduced chart): `𝒦_Y(W)` is the total ring of
 fractions of `𝒪_Y(W)`, whose nonzerodivisors have nonzero residues at `w`. -/
 def chartPointResidueReading :
-    (meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.obj (op W) →+* (chartScheme W).residueField w :=
+    (meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.obj (op W) →+* (chartScheme
+        W).residueField w :=
   haveI := hW
   haveI := hK
-  IsLocalization.lift (M := ((structurePresheaf B S hS Y.1).obj (op W))⁰)
+  IsLocalization.lift (M := ((structurePresheaf B S hS Y.obj).obj (op W))⁰)
     (g := ((chartScheme W).residue w).hom.comp ((chartScheme W).presheaf.germ ⊤ w trivial).hom)
-    fun a ↦ Scheme.isUnit_residue_germ_of_mem_nonZeroDivisors (T := chartScheme W) w hw a.2
+    fun a ↦ Scheme.isUnit_residue_germ_of_mem_nonZeroDivisors (T := chartScheme W) w hw a.property
 
 /-- The reading at `w` of a regular function is its residue at `w`. -/
-theorem chartPointResidueReading_algebraMap (a : (structurePresheaf B S hS Y.1).obj (op W)) :
+theorem chartPointResidueReading_algebraMap (a : (structurePresheaf B S hS Y.obj).obj (op W)) :
     chartPointResidueReading B S hS Y W hW hK w hw
-        (algebraMap ((structurePresheaf B S hS Y.1).obj (op W))
-          ((meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.obj (op W)) a) =
+        (algebraMap ((structurePresheaf B S hS Y.obj).obj (op W))
+          ((meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.obj (op W)) a) =
       (chartScheme W).residue w ((chartScheme W).presheaf.germ ⊤ w trivial a) :=
   have := hW
   have := hK
@@ -219,7 +221,7 @@ theorem chartPointResidueReading_algebraMap (a : (structurePresheaf B S hS Y.1).
 `𝒦_Y(W) → Q(𝒪_{W, y})` of `AlgebraicGeometry.Space.chartPointMeromorphicMap` (the one of the
 order computation of Stacks 0EQV), followed by `Q(𝒪_{W, y}) → κ(w)`, is the reading at `w`. -/
 theorem totalFractionToResidueFieldOfSpecializes_chartPointMeromorphicMap {y : chartScheme W}
-    (h : w ⤳ y) (c : (meromorphicFunctionSheaf B S hS Y.1 Y.2).obj.obj (op W)) :
+    (h : w ⤳ y) (c : (meromorphicFunctionSheaf B S hS Y.obj Y.property).obj.obj (op W)) :
     Scheme.totalFractionToResidueFieldOfSpecializes h hw
         (FractionRing ((chartScheme W).presheaf.stalk y))
         (chartPointMeromorphicMap B S hS Y W hW hK y c) =
@@ -227,7 +229,7 @@ theorem totalFractionToResidueFieldOfSpecializes_chartPointMeromorphicMap {y : c
   have := hW
   have := hK
   exact Scheme.totalFractionToResidueFieldOfSpecializes_apply_of_algebraMap h hw
-    (R := (structurePresheaf B S hS Y.1).obj (op W)) (RingHom.id _) _ _
+    (R := (structurePresheaf B S hS Y.obj).obj (op W)) (RingHom.id _) _ _
     (fun a ↦ chartPointMeromorphicMap_algebraMap B S hS Y W hW hK y a)
     (fun a ↦ chartPointResidueReading_algebraMap B S hS Y W hW hK w hw a) c
 
@@ -243,16 +245,16 @@ include hq' in
 /-- **The local ring of `W' = V ×_X Z` at a point over the generic point of `Z` is a field**:
 `W'` is reduced and such a point is a generic point of an irreducible component of it. -/
 theorem PrimeDivisor.isField_stalk_baseChangeChart :
-    IsField ((Z.baseChangeChart B S hS hX V).obj.left.left.1.presheaf.stalk q') := by
+    IsField ((Z.baseChangeChart B S hS hX V).obj.left.left.obj.presheaf.stalk q') := by
   have := Z.isReduced_chartScheme_baseChangeChart B S hS hX V
   refine isField_stalk_of_isMax (X := chartScheme (Z.baseChangeChart B S hS hX V)) ?_
   refine Order.coheight_eq_zero.mp ((Z.coheight_eq_zero_iff_baseChangeChart B S hS hX V q').mpr ?_)
   exact Z.class_baseChangeChartFieldPoint B S hS hX V q' hq'
 
-variable [IsAffine (Z.baseChangeChart B S hS hX V).obj.left.left.1]
-    [IsReduced (Z.baseChangeChart B S hS hX V).obj.left.left.1]
-    [IsLocallyNoetherian (Z.baseChangeChart B S hS hX V).obj.left.left.1]
-    (hz : IsField ((Z.baseChangeChart B S hS hX V).obj.left.left.1.presheaf.stalk q'))
+variable [IsAffine (Z.baseChangeChart B S hS hX V).obj.left.left.obj]
+    [IsReduced (Z.baseChangeChart B S hS hX V).obj.left.left.obj]
+    [IsLocallyNoetherian (Z.baseChangeChart B S hS hX V).obj.left.left.obj]
+    (hz : IsField ((Z.baseChangeChart B S hS hX V).obj.left.left.obj.presheaf.stalk q'))
 
 /-- **(B4, rational functions, first half): the value at `q'` of a rational function of `Z` is
 the reading at `q'` of its image in `Q(Γ(W', 𝒪))`**, `W' = V ×_X Z`, `𝒪_{W', q'}` a field. -/
@@ -260,22 +262,22 @@ theorem PrimeDivisor.baseChangeChartRationalReading_eq_totalFractionRingToResidu
     (f : rationalFunctions B S hS Z.closed.1) :
     Z.baseChangeChartRationalReading B S hS hX V q' hq' f =
       Scheme.totalFractionRingToResidueField
-        (T := (Z.baseChangeChart B S hS hX V).obj.left.left.1) q' hz
+        (T := (Z.baseChangeChart B S hS hX V).obj.left.left.obj) q' hz
         (rationalFunctionsToTotalFractionRing B S hS Z.closed.1
           (Z.baseChangeChart B S hS hX V).obj.left (Z.baseChangeChart B S hS hX V).obj.hom
           ((isEtale_iff_presheaf_of_yoneda B S hS (Z.baseChangeChart B S hS hX V).obj.hom).2
             (Z.baseChangeChart B S hS hX V).property) f) := by
   have hfac := Scheme.fromSpecResidueField_eq_SpecMap_comp_fromSpecTotalFractionRing
-    (T := (Z.baseChangeChart B S hS hX V).obj.left.left.1) q' hz
+    (T := (Z.baseChangeChart B S hS hX V).obj.left.left.obj) q' hz
   have hw : Spec.map (CommRingCat.ofHom
       (Scheme.totalFractionRingToResidueField
-        (T := (Z.baseChangeChart B S hS hX V).obj.left.left.1) q' hz)) ≫
+        (T := (Z.baseChangeChart B S hS hX V).obj.left.left.obj) q' hz)) ≫
       B.inclusion.map (totalFractionObject B S hS (Z.baseChangeChart B S hS hX V).obj.left).hom =
       B.inclusion.map ((Z.baseChangeChartFieldPoint B S hS hX V q').siteObject B S hS
         Z.subspace.toFunctor).hom := by
     have e3 : B.inclusion.map ((Z.baseChangeChartFieldPoint B S hS hX V q').siteObject B S hS
         Z.subspace.toFunctor).hom =
-        (Z.baseChangeChart B S hS hX V).obj.left.left.1.fromSpecResidueField q' ≫
+        (Z.baseChangeChart B S hS hX V).obj.left.left.obj.fromSpecResidueField q' ≫
           B.inclusion.map (Z.baseChangeChart B S hS hX V).obj.left.hom :=
       (Functor.map_comp _ _ _).trans (congrArg (· ≫ _) (map_siteMapOfSchemeMap B S hS _ _ _))
     refine Eq.trans ?_ e3.symm
@@ -303,15 +305,15 @@ theorem PrimeDivisor.baseChangeChartRationalReading_eq_totalFractionRingToResidu
 order computation of Stacks 0EQV on `Z`), followed by `Q(𝒪_{W', y}) → κ(q')`, is the value at
 `q'`. -/
 theorem PrimeDivisor.totalFractionToResidueFieldOfSpecializes_chartPointRationalFunctionMap
-    {y : (Z.baseChangeChart B S hS hX V).obj.left.left.1} (h : q' ⤳ y)
+    {y : (Z.baseChangeChart B S hS hX V).obj.left.left.obj} (h : q' ⤳ y)
     (f : rationalFunctions B S hS Z.closed.1) :
     Scheme.totalFractionToResidueFieldOfSpecializes
-        (T := (Z.baseChangeChart B S hS hX V).obj.left.left.1) h hz
-        (FractionRing ((Z.baseChangeChart B S hS hX V).obj.left.left.1.presheaf.stalk y))
+        (T := (Z.baseChangeChart B S hS hX V).obj.left.left.obj) h hz
+        (FractionRing ((Z.baseChangeChart B S hS hX V).obj.left.left.obj.presheaf.stalk y))
         (chartPointRationalFunctionMap B S hS Z.closed.1 (Z.baseChangeChart B S hS hX V) y f) =
       Z.baseChangeChartRationalReading B S hS hX V q' hq' f :=
   (Scheme.totalFractionToResidueFieldOfSpecializes_totalFractionRingToStalkFractionRing
-    (T := (Z.baseChangeChart B S hS hX V).obj.left.left.1) q' hz h _).trans
+    (T := (Z.baseChangeChart B S hS hX V).obj.left.left.obj) q' hz h _).trans
     (Z.baseChangeChartRationalReading_eq_totalFractionRingToResidueField B S hS hX V q' hq' hz
       f).symm
 
@@ -336,7 +338,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 def PrimeDivisor.baseChangeChartSectionCoefficient
     (σ : MeromorphicSection.{u, u} B S hS Z.subspace.toFunctor Z.closed.1
       (Z.restrictModule B S hS hX L)) :
-    (meromorphicFunctionSheaf B S hS (Z.space B S hS).1 (Z.space B S hS).2).obj.obj
+    (meromorphicFunctionSheaf B S hS (Z.space B S hS).obj (Z.space B S hS).property).obj.obj
       (op (Z.baseChangeChart B S hS hX V)) :=
   chartRatio B S hS Z.subspace.toFunctor Z.closed.1 (Z.restrictModule B S hS hX L)
     (Z.baseChangeChart B S hS hX V) (Z.baseChangeChartGenerator B S hS hX L V e)
@@ -347,9 +349,9 @@ def PrimeDivisor.baseChangeChartSectionCoefficient
 of `ℒ|_Z` against the restricted generator**: the value in `κ(q')` of its coefficient. -/
 def PrimeDivisor.baseChangeChartSectionReading
     (hW : IsAffine (chartScheme (Z.baseChangeChart B S hS hX V)))
-    (hK : @IsFractionRing ((structurePresheaf B S hS (Z.space B S hS).1).obj
+    (hK : @IsFractionRing ((structurePresheaf B S hS (Z.space B S hS).obj).obj
         (op (Z.baseChangeChart B S hS hX V))) _
-      ((meromorphicFunctionSheaf B S hS (Z.space B S hS).1 (Z.space B S hS).2).obj.obj
+      ((meromorphicFunctionSheaf B S hS (Z.space B S hS).obj (Z.space B S hS).property).obj.obj
         (op (Z.baseChangeChart B S hS hX V))) _
       (chartMeromorphicFunctionAlgebra B S hS (X := Z.space B S hS)
         (Z.baseChangeChart B S hS hX V)))

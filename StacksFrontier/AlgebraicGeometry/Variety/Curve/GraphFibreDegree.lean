@@ -42,7 +42,7 @@ variable {k : Type u} [Field k] {C : Scheme.{u}} (f : C ⟶ Spec (.of k))
 through the morphism itself. -/
 theorem invertibleCurveDegree_congr {g g' : C ⟶ Spec (.of k)} (h : g = g') [IsProper g]
     [IsProper g'] (hdim : topologicalKrullDim C ≤ 1) (L : C.Modules)
-    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property L] :
     invertibleCurveDegree k g hdim L = invertibleCurveDegree k g' hdim L := by
   subst h
   rfl
@@ -61,7 +61,7 @@ theorem fixedPointIntersection_eq_picardDegree [IsCurve k f] [Smooth f] [IsPrope
     (isInvertible_invertibleSheaf_picard (diagonalDivisor f))
   let e := e₁ ≪≫ (Scheme.Modules.pullback (graph f φ w)).mapIso e₂
   rw [picardDegree_eq_invertibleCurveDegree_rep]
-  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.2
+  let : SheafOfModules.IsInvertible C.presheaf C.ringCatSheaf.property
       ((Scheme.Modules.pullback (graph f φ w)).obj (divisorSheaf (diagonalDivisor f))) :=
     inferInstance
   rw [invertibleCurveDegree_eq_of_iso k f hdim e, fixedPointIntersection]

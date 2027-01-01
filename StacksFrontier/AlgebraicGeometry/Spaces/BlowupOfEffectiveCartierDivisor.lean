@@ -71,7 +71,7 @@ morphism of `X` is an object of the category `𝒞` of Tag 085U with centre `Z`.
 
 The inverse image of `Z` along `𝟙 X` has the same sections as `Z` over every object of the big
 site, so the two closed subspaces are the same term and this is the hypothesis itself. -/
-theorem isPullbackDefined_id (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+theorem isPullbackDefined_id (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
     (hZ : IsEffectiveCartierDivisor B S hS X Z) :
     IsPullbackDefined B S hS (𝟙 X) Z :=
   hZ
@@ -90,7 +90,7 @@ that the blowup of `X` in `Z` exists and is the identity of `X`; see
 `AlgebraicGeometry.Space.IsBlowupAlong.isIso_of_isEffectiveCartierDivisor`. -/
 @[stacks 085V]
 theorem isBlowupAlong_id_of_isEffectiveCartierDivisor (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (hZ : IsEffectiveCartierDivisor B S hS X Z) :
+    (Z : ClosedSubspaces B S hS X.obj) (hZ : IsEffectiveCartierDivisor B S hS X Z) :
     IsBlowupAlong B S hS Z (𝟙 X) := by
   refine ⟨isPullbackDefined_id B S hS X Z hZ, ⟨IsTerminal.ofUniqueHom
     (fun Y => ObjectProperty.homMk
@@ -109,7 +109,7 @@ This is the algebraic-space analogue of the scheme-level Tag 0807,
 blowups over `X`: `f` is isomorphic over `X` to the identity of `X`, hence equal to the
 isomorphism witnessing that. -/
 theorem IsBlowupAlong.isIso_of_isEffectiveCartierDivisor {X X' : AlgebraicSpaces B S hS}
-    {Z : ClosedSubspaces B S hS X.1} {f : X' ⟶ X} (hf : IsBlowupAlong B S hS Z f)
+    {Z : ClosedSubspaces B S hS X.obj} {f : X' ⟶ X} (hf : IsBlowupAlong B S hS Z f)
     (hZ : IsEffectiveCartierDivisor B S hS X Z) : IsIso f := by
   obtain ⟨e, he⟩ :=
     IsBlowupAlong.exists_iso hf (isBlowupAlong_id_of_isEffectiveCartierDivisor B S hS X Z hZ)

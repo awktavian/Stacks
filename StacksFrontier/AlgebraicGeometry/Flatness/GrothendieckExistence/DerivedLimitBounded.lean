@@ -247,16 +247,16 @@ theorem affineAmplitudeIn_of_isDerivedLimit (X : Scheme.{u})
     (hL : ∀ n : ℕ, AffineAmplitudeIn X a b (L.obj ⟨n⟩)) :
     AffineAmplitudeIn X a (b + 1) K := by
   intro U m hm
-  obtain ⟨hprod, hlim⟩ := isDerivedLimit_map_derivedSectionsLocallySmall X U.1 L K hK
+  obtain ⟨hprod, hlim⟩ := isDerivedLimit_map_derivedSectionsLocallySmall X U.val L K hK
   have := hprod
   obtain ⟨p, c, -, hseq⟩ := DerivedCategory.isDerivedLimit_homology_shortExact
-    (L ⋙ derivedSectionsLocallySmall X U.1) ((derivedSectionsLocallySmall X U.1).obj K) hlim
+    (L ⋙ derivedSectionsLocallySmall X U.val) ((derivedSectionsLocallySmall X U.val).obj K) hlim
   obtain ⟨-, i, q, w, -, -, -, hshort⟩ := hseq m
   have hcur : m < a ∨ b < m := by omega
   have hprev : m - 1 < a ∨ b < m - 1 := by omega
   have hzeroPrev : IsZero (∏ᶜ fun n : ℕ =>
-      ((L ⋙ derivedSectionsLocallySmall X U.1) ⋙
-        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) (m - 1)).obj (op n)) :=
+      ((L ⋙ derivedSectionsLocallySmall X U.val) ⋙
+        DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) (m - 1)).obj (op n)) :=
     isZero_pi _ fun n => hL n U (m - 1) hprev
   refine isZero_X₂_of_shortExact hshort ?_ ?_
   · exact hzeroPrev.of_epi (cokernel.π _)

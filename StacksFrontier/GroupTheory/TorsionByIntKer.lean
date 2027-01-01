@@ -47,12 +47,12 @@ theorem mem_ker_of_mem_torsionBy (d : G →+ ℤ) {m : ℤ} (hm : m ≠ 0) {x : 
 by the identity on underlying elements of `G`. -/
 def torsionByIntKerAddEquiv (d : G →+ ℤ) {m : ℤ} (hm : m ≠ 0) :
     Submodule.torsionBy ℤ G m ≃+ Submodule.torsionBy ℤ d.ker m where
-  toFun x := ⟨⟨x.1, mem_ker_of_mem_torsionBy d hm x.2⟩, by
+  toFun x := ⟨⟨x.val, mem_ker_of_mem_torsionBy d hm x.property⟩, by
     refine (Submodule.mem_torsionBy_iff m _).mpr (Subtype.ext ?_)
     simp⟩
-  invFun y := ⟨y.1.1, by
+  invFun y := ⟨y.val.val, by
     refine (Submodule.mem_torsionBy_iff m _).mpr ?_
-    exact congrArg Subtype.val ((Submodule.mem_torsionBy_iff m y.1).mp y.2)⟩
+    exact congrArg Subtype.val ((Submodule.mem_torsionBy_iff m y.val).mp y.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_add' _ _ := rfl

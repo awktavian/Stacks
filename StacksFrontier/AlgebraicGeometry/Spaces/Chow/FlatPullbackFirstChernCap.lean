@@ -219,11 +219,11 @@ variable (k : ℤ) (chern : FirstChernComponentCycleRule D sX k)
 of `W` is the coefficient of the component cycle on `W` there. -/
 theorem firstChernComponentCycle_apply_image (hW : deltaDimension D sX W = k + 1)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor) :
-    (firstChernComponentCycle D sX hX k chern W).1
-        (integralClosedSubspaceImage D sX hX W Z) = (chern W hW).1 Z := by
+    (firstChernComponentCycle D sX hX k chern W).val
+        (integralClosedSubspaceImage D sX hX W Z) = (chern W hW).val Z := by
   rw [firstChernComponentCycle_of_deltaDimension_eq D sX hX k chern hW]
   exact cycleClosedPushforward_apply_pushforward D hX.1 W.isClosedSubspace.1
-    (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 (chern W hW).1 Z
+    (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 (chern W hW).val Z
 
 /-- The component cycle of `W` vanishes at an integral closed subspace of `X` which is not the
 image of one of `W`. -/
@@ -231,11 +231,11 @@ theorem firstChernComponentCycle_apply_eq_zero_of_forall_ne
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : ∀ Z' : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
       integralClosedSubspaceImage D sX hX W Z' ≠ Z) :
-    (firstChernComponentCycle D sX hX k chern W).1 Z = 0 := by
+    (firstChernComponentCycle D sX hX k chern W).val Z = 0 := by
   by_cases hW : deltaDimension D sX W = k + 1
   · rw [firstChernComponentCycle_of_deltaDimension_eq D sX hX k chern hW]
     exact cycleClosedPushforward_apply_of_forall_ne D hX.1 W.isClosedSubspace.1
-      (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 (chern W hW).1 Z hZ
+      (D.isDecentSpace_of_isGood sX hX) W.isClosedSubspace.2 (chern W hW).val Z hZ
   · rw [firstChernComponentCycle_of_deltaDimension_ne D sX hX k chern hW]
     rfl
 
@@ -272,8 +272,8 @@ structure FlatCyclePullback (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y ⟶ 
   subspace `T ⊆ X` is the sum of `α_W` times the multiplicity of `T` in `f^{-1}(W)`. -/
   coeff : ∀ (m n : ℤ) (hmn : m + (r : ℤ) = n) (α : CycleGroup D sY m)
       (T : IntegralClosedSubspace D.site D.base D.base_mem X),
-    (map m n hmn α).1 T =
-      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y, α.1 W * mult W T
+    (map m n hmn α).val T =
+      ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y, α.val W * mult W T
   /-- `f^*[W]` is carried by `f^{-1}(W)`: a subspace with a nonzero multiplicity has its generic
   point over a point of `W`. -/
   mult_support : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem Y)
@@ -297,7 +297,7 @@ theorem FlatCyclePullback.apply_integralCycle (m n : ℤ) (hmn : m + (r : ℤ) =
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (hW : deltaDimension D sY W = m)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (pb.map m n hmn (integralCycle D sY m W hW)).1 T = pb.mult W T := by
+    (pb.map m n hmn (integralCycle D sY m W hW)).val T = pb.mult W T := by
   rw [pb.coeff m n hmn, finsum_eq_single _ W fun W' hW' => by
       rw [integralCycle_coe, integralCycleCoeff_eq_zero D W hW', zero_mul],
     integralCycle_coe, integralCycleCoeff_self, one_mul]
@@ -311,7 +311,7 @@ theorem FlatCyclePullback.deltaDimension_eq_of_mult_ne_zero
   have hcoeff := pb.apply_integralCycle (deltaDimension D sY W)
     (deltaDimension D sY W + (r : ℤ)) rfl W rfl T
   exact (pb.map (deltaDimension D sY W) (deltaDimension D sY W + (r : ℤ)) rfl
-    (integralCycle D sY (deltaDimension D sY W) W rfl)).2.2 T (by rw [hcoeff]; exact hT)
+    (integralCycle D sY (deltaDimension D sY W) W rfl)).property.2 T (by rw [hcoeff]; exact hT)
 
 end PullbackLemmas
 
@@ -437,7 +437,7 @@ structure FlatChernDivisorComparison (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY
         (setupY.isSpace W) (setupY.isDecent W))))
       (⟨hom T (den T : ↥((base T).genericHenselianLocalRing D.site D.base D.base_mem
           (setupY.isSpace W) (setupY.isDecent W))),
-        Ring.map_mem_nonZeroDivisors_of_flatHom (flat T) (den T).2⟩ :
+        Ring.map_mem_nonZeroDivisors_of_flatHom (flat T) (den T).property⟩ :
         nonZeroDivisors ↥(T.genericHenselianLocalRing D.site D.base D.base_mem
           (setupX.isSpace preimage) (setupX.isDecent preimage)))
   /-- **Stacks 0EP8.** The multiplicity the flat pullback attaches to `T` in `f^*[base T]`. -/
@@ -516,20 +516,20 @@ theorem flatCyclePullback_mult_firstChernComponentCycle
     (cmp : FlatChernDivisorComparison D sX hX sY hY f r k pb setupY setupX chernY chernX W hW)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        (firstChernComponentCycle D sY hY k chernY W).1 Z * pb.mult Z T) =
+        (firstChernComponentCycle D sY hY k chernY W).val Z * pb.mult Z T) =
       ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
         pb.mult W V *
-          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T := by
+          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T := by
   have hright : (∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
-      pb.mult W V * (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T) =
-      (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX cmp.preimage).1 T := by
+      pb.mult W V * (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T) =
+      (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX cmp.preimage).val T := by
     rw [finsum_eq_single _ cmp.preimage fun V hV => by
       rw [cmp.mult_eq_zero_of_ne V hV, zero_mul], cmp.mult_preimage, one_mul]
   have hterm : ∀ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
       (∀ P : PrimeDivisor D.site D.base D.base_mem W.subspace.toFunctor,
         integralClosedSubspaceImage D sY hY W
           (P.toIntegralClosedSubspace D.site D.base D.base_mem) = Z → pb.mult Z T = 0) →
-      (firstChernComponentCycle D sY hY k chernY W).1 Z * pb.mult Z T = 0 := by
+      (firstChernComponentCycle D sY hY k chernY W).val Z * pb.mult Z T = 0 := by
     intro Z hZ
     by_cases himZ : ∃ Z' : IntegralClosedSubspace D.site D.base D.base_mem W.subspace.toFunctor,
         integralClosedSubspaceImage D sY hY W Z' = Z
@@ -565,7 +565,8 @@ theorem flatCyclePullback_mult_firstChernComponentCycle
       PrimeDivisor.injective_toIntegralClosedSubspace D.site D.base D.base_mem
         (injective_integralClosedSubspaceImage D sX hX cmp.preimage himT)
     exact hne (by rw [← hbase, hT''])
-  · have hzero : (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX cmp.preimage).1 T = 0 := by
+  · have hzero : (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX
+      cmp.preimage).val T = 0 := by
       by_cases himT : ∃ V' : IntegralClosedSubspace D.site D.base D.base_mem
           cmp.preimage.subspace.toFunctor, integralClosedSubspaceImage D sX hX cmp.preimage V' = T
       · obtain ⟨V', rfl⟩ := himT
@@ -586,10 +587,10 @@ theorem mult_mul_firstChernComponentCycle_eq_zero
     (hW : deltaDimension D sY W ≠ k + 1)
     (V : IntegralClosedSubspace D.site D.base D.base_mem X)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    pb.mult W V * (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T = 0 := by
+    pb.mult W V * (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T = 0 := by
   by_cases hm : pb.mult W V = 0
   · rw [hm, zero_mul]
-  by_cases hc : (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T = 0
+  by_cases hc : (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T = 0
   · rw [hc, mul_zero]
   refine absurd ?_ hW
   have hV : deltaDimension D sX V = k + (r : ℤ) + 1 := by
@@ -609,17 +610,17 @@ theorem flatCyclePullback_mult_firstChernComponentCycle_of_forall
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        (firstChernComponentCycle D sY hY k chernY W).1 Z * pb.mult Z T) =
+        (firstChernComponentCycle D sY hY k chernY W).val Z * pb.mult Z T) =
       ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
         pb.mult W V *
-          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T := by
+          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T := by
   by_cases hW : deltaDimension D sY W = k + 1
   · exact flatCyclePullback_mult_firstChernComponentCycle (cmp W hW) T
   · refine (finsum_eq_zero_of_forall_eq_zero fun Z => ?_).trans
       (finsum_eq_zero_of_forall_eq_zero fun V =>
         mult_mul_firstChernComponentCycle_eq_zero hW V T).symm
     rw [firstChernComponentCycle_of_deltaDimension_ne D sY hY k chernY hW]
-    have hz : (0 : CycleGroup D sY k).1 Z = 0 := rfl
+    have hz : (0 : CycleGroup D sY k).val Z = 0 := rfl
     rw [hz, zero_mul]
 
 end Core
@@ -653,9 +654,9 @@ variable {D : BaseSpaceDimensionSituation.{u}}
 subspaces occurring in a cycle are locally finite. -/
 private theorem finite_subspaces_through_point {m : ℤ} (β : CycleGroup D sY m)
     (p : points D.site D.base D.base_mem Y) :
-    {W : IntegralClosedSubspace D.site D.base D.base_mem Y | β.1 W ≠ 0 ∧
+    {W : IntegralClosedSubspace D.site D.base D.base_mem Y | β.val W ≠ 0 ∧
       p ∈ subspacePointSet D.site D.base D.base_mem Y W.subspace}.Finite := by
-  obtain ⟨V, hV, hVfin⟩ := β.2.1 p
+  obtain ⟨V, hV, hVfin⟩ := β.property.1 p
   refine hVfin.subset ?_
   rintro W ⟨hWne, hWp⟩
   exact ⟨_, by simpa [hWne] using hWp, mem_of_mem_nhds hV⟩
@@ -663,7 +664,7 @@ private theorem finite_subspaces_through_point {m : ℤ} (β : CycleGroup D sY m
 /-- The subspaces occurring in `α` through the image of the generic point of `T` form a finite
 set: the subspaces occurring in a cycle are locally finite. -/
 private theorem finite_subspaces_through_image :
-    {W : IntegralClosedSubspace D.site D.base D.base_mem Y | α.1 W ≠ 0 ∧
+    {W : IntegralClosedSubspace D.site D.base D.base_mem Y | α.val W ≠ 0 ∧
       pointsMap D.site D.base D.base_mem X f
           (T.ambientGenericPoint D.site D.base D.base_mem) ∈
         subspacePointSet D.site D.base D.base_mem Y W.subspace}.Finite :=
@@ -674,15 +675,15 @@ pass through the image of the generic point of `T` form a finite set: finitely m
 occur in `α` near that point, and the component cycle of each is itself a cycle. -/
 private theorem finite_component_subspaces_through_image :
     {Z : IntegralClosedSubspace D.site D.base D.base_mem Y |
-      (∃ W : IntegralClosedSubspace D.site D.base D.base_mem Y, α.1 W ≠ 0 ∧
-          (firstChernComponentCycle D sY hY k chernY W).1 Z ≠ 0) ∧
+      (∃ W : IntegralClosedSubspace D.site D.base D.base_mem Y, α.val W ≠ 0 ∧
+          (firstChernComponentCycle D sY hY k chernY W).val Z ≠ 0) ∧
         pointsMap D.site D.base D.base_mem X f
             (T.ambientGenericPoint D.site D.base D.base_mem) ∈
           subspacePointSet D.site D.base D.base_mem Y Z.subspace}.Finite := by
   refine ((finite_subspaces_through_image (f := f) α T).biUnion
     (t := fun W : IntegralClosedSubspace D.site D.base D.base_mem Y =>
       {Z : IntegralClosedSubspace D.site D.base D.base_mem Y |
-        (firstChernComponentCycle D sY hY k chernY W).1 Z ≠ 0 ∧
+        (firstChernComponentCycle D sY hY k chernY W).val Z ≠ 0 ∧
           pointsMap D.site D.base D.base_mem X f
               (T.ambientGenericPoint D.site D.base D.base_mem) ∈
             subspacePointSet D.site D.base D.base_mem Y Z.subspace})
@@ -701,14 +702,14 @@ private theorem finite_preimage_subspaces
       FlatChernDivisorComparison D sX hX sY hY f r k pb setupY setupX chernY chernX W hW) :
     {V : IntegralClosedSubspace D.site D.base D.base_mem X |
       ∃ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-        (α.1 W ≠ 0 ∧ pointsMap D.site D.base D.base_mem X f
+        (α.val W ≠ 0 ∧ pointsMap D.site D.base D.base_mem X f
             (T.ambientGenericPoint D.site D.base D.base_mem) ∈
           subspacePointSet D.site D.base D.base_mem Y W.subspace) ∧
         pb.mult W V ≠ 0 ∧
-          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T ≠ 0}.Finite := by
+          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T ≠ 0}.Finite := by
   have hinner : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
       {V : IntegralClosedSubspace D.site D.base D.base_mem X | pb.mult W V ≠ 0 ∧
-        (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T ≠ 0}.Finite := by
+        (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T ≠ 0}.Finite := by
     intro W
     by_cases hW : deltaDimension D sY W = k + 1
     · refine (Set.finite_singleton (cmp W hW).preimage).subset ?_
@@ -723,7 +724,7 @@ private theorem finite_preimage_subspaces
   have hbig := (finite_subspaces_through_image (f := f) α T).biUnion
     (t := fun W : IntegralClosedSubspace D.site D.base D.base_mem Y =>
       {V : IntegralClosedSubspace D.site D.base D.base_mem X | pb.mult W V ≠ 0 ∧
-        (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T ≠ 0})
+        (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T ≠ 0})
     fun W _ => hinner W
   refine hbig.subset ?_
   rintro V ⟨W, hWA, hm, hc⟩
@@ -791,35 +792,35 @@ theorem flatCyclePullback_firstChernCapCycleMap
       firstChernCapCycleMap D sX hX (k + (r : ℤ)) chernX
         (pb.map (k + 1) (k + (r : ℤ) + 1) (by ring) α) := by
   refine Subtype.ext (funext fun T => ?_)
-  have hL : (pb.map k (k + (r : ℤ)) rfl (firstChernCapCycleMap D sY hY k chernY α)).1 T =
+  have hL : (pb.map k (k + (r : ℤ)) rfl (firstChernCapCycleMap D sY hY k chernY α)).val T =
       ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem Y,
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-          α.1 W * (firstChernComponentCycle D sY hY k chernY W).1 Z * pb.mult Z T := by
+          α.val W * (firstChernComponentCycle D sY hY k chernY W).val Z * pb.mult Z T := by
     rw [pb.coeff]
     exact finsum_congr fun Z => by rw [firstChernCapCycleMap_apply, finsum_mul]
   have hR : (firstChernCapCycleMap D sX hX (k + (r : ℤ)) chernX
-        (pb.map (k + 1) (k + (r : ℤ) + 1) (by ring) α)).1 T =
+        (pb.map (k + 1) (k + (r : ℤ) + 1) (by ring) α)).val T =
       ∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
         ∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-          α.1 W * pb.mult W V *
-            (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T := by
+          α.val W * pb.mult W V *
+            (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T := by
     rw [firstChernCapCycleMap_apply]
     exact finsum_congr fun V => by rw [pb.coeff, finsum_mul]
   have hvanL : ∀ (Z W : IntegralClosedSubspace D.site D.base D.base_mem Y),
-      α.1 W * (firstChernComponentCycle D sY hY k chernY W).1 Z * pb.mult Z T ≠ 0 →
+      α.val W * (firstChernComponentCycle D sY hY k chernY W).val Z * pb.mult Z T ≠ 0 →
       Z ∈ {Z : IntegralClosedSubspace D.site D.base D.base_mem Y |
-          (∃ W' : IntegralClosedSubspace D.site D.base D.base_mem Y, α.1 W' ≠ 0 ∧
-              (firstChernComponentCycle D sY hY k chernY W').1 Z ≠ 0) ∧
+          (∃ W' : IntegralClosedSubspace D.site D.base D.base_mem Y, α.val W' ≠ 0 ∧
+              (firstChernComponentCycle D sY hY k chernY W').val Z ≠ 0) ∧
             pointsMap D.site D.base D.base_mem X f
                 (T.ambientGenericPoint D.site D.base D.base_mem) ∈
               subspacePointSet D.site D.base D.base_mem Y Z.subspace} ∧
-        W ∈ {W : IntegralClosedSubspace D.site D.base D.base_mem Y | α.1 W ≠ 0 ∧
+        W ∈ {W : IntegralClosedSubspace D.site D.base D.base_mem Y | α.val W ≠ 0 ∧
           pointsMap D.site D.base D.base_mem X f
               (T.ambientGenericPoint D.site D.base D.base_mem) ∈
             subspacePointSet D.site D.base D.base_mem Y W.subspace} := by
     intro Z W hZW
-    have hαW : α.1 W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hZW)
-    have hccZ : (firstChernComponentCycle D sY hY k chernY W).1 Z ≠ 0 :=
+    have hαW : α.val W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hZW)
+    have hccZ : (firstChernComponentCycle D sY hY k chernY W).val Z ≠ 0 :=
       right_ne_zero_of_mul (left_ne_zero_of_mul hZW)
     have hpZ := pb.mult_support Z T (right_ne_zero_of_mul hZW)
     exact ⟨⟨⟨W, hαW, hccZ⟩, hpZ⟩,
@@ -827,23 +828,23 @@ theorem flatCyclePullback_firstChernCapCycleMap
         hccZ hpZ⟩⟩
   have hvanR : ∀ (V : IntegralClosedSubspace D.site D.base D.base_mem X)
       (W : IntegralClosedSubspace D.site D.base D.base_mem Y),
-      α.1 W * pb.mult W V *
-          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T ≠ 0 →
+      α.val W * pb.mult W V *
+          (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T ≠ 0 →
       V ∈ {V : IntegralClosedSubspace D.site D.base D.base_mem X |
           ∃ W' : IntegralClosedSubspace D.site D.base D.base_mem Y,
-            (α.1 W' ≠ 0 ∧ pointsMap D.site D.base D.base_mem X f
+            (α.val W' ≠ 0 ∧ pointsMap D.site D.base D.base_mem X f
                 (T.ambientGenericPoint D.site D.base D.base_mem) ∈
               subspacePointSet D.site D.base D.base_mem Y W'.subspace) ∧
             pb.mult W' V ≠ 0 ∧
-              (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T ≠ 0} ∧
-        W ∈ {W : IntegralClosedSubspace D.site D.base D.base_mem Y | α.1 W ≠ 0 ∧
+              (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T ≠ 0} ∧
+        W ∈ {W : IntegralClosedSubspace D.site D.base D.base_mem Y | α.val W ≠ 0 ∧
           pointsMap D.site D.base D.base_mem X f
               (T.ambientGenericPoint D.site D.base D.base_mem) ∈
             subspacePointSet D.site D.base D.base_mem Y W.subspace} := by
     intro V W hVW
-    have hαW : α.1 W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hVW)
+    have hαW : α.val W ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hVW)
     have hmV : pb.mult W V ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hVW)
-    have hccV : (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T ≠ 0 :=
+    have hccV : (firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T ≠ 0 :=
       right_ne_zero_of_mul hVW
     have hW : deltaDimension D sY W = k + 1 := by
       by_contra hne
@@ -864,10 +865,10 @@ theorem flatCyclePullback_firstChernCapCycleMap
     finsum_exchange_of_vanishing _ (finite_preimage_subspaces α T cmp)
       (finite_subspaces_through_image (f := f) α T) hvanR]
   refine finsum_congr fun W => ?_
-  rw [finsum_congr fun Z => mul_assoc (α.1 W)
-      ((firstChernComponentCycle D sY hY k chernY W).1 Z) (pb.mult Z T),
-    ← mul_finsum, finsum_congr fun V => mul_assoc (α.1 W) (pb.mult W V)
-      ((firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).1 T),
+  rw [finsum_congr fun Z => mul_assoc (α.val W)
+      ((firstChernComponentCycle D sY hY k chernY W).val Z) (pb.mult Z T),
+    ← mul_finsum, finsum_congr fun V => mul_assoc (α.val W) (pb.mult W V)
+      ((firstChernComponentCycle D sX hX (k + (r : ℤ)) chernX V).val T),
     ← mul_finsum, flatCyclePullback_mult_firstChernComponentCycle_of_forall cmp W T]
 
 /-- **Stacks 0EQR.** In Situation 0EDT let `X/B` and `Y/B` be good, let `f : X ⟶ Y` be flat of

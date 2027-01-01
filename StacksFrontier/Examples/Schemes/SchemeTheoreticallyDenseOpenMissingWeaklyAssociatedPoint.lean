@@ -78,7 +78,7 @@ private def spike (i : SeqIndex.{u}) : EventuallyConstantSeqRing.{u} :=
 
 /-- The ideal of sequences that are eventually zero. -/
 private def infinityIdeal : Ideal EventuallyConstantSeqRing.{u} where
-  carrier := {f | ∀ᶠ i : SeqIndex.{u} in Filter.atTop, f.1 i = 0}
+  carrier := {f | ∀ᶠ i : SeqIndex.{u} in Filter.atTop, f.val i = 0}
   zero_mem' := by simp
   add_mem' := by
     intro a b ha hb
@@ -91,7 +91,7 @@ private def infinityIdeal : Ideal EventuallyConstantSeqRing.{u} where
 
 /-- Evaluation of a sequence at a fixed index, as a ring homomorphism. -/
 private def evalRingHom (i : SeqIndex.{u}) : EventuallyConstantSeqRing.{u} →+* ZMod 2 where
-  toFun f := f.1 i
+  toFun f := f.val i
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -112,10 +112,10 @@ private lemma infinityIdeal_isPrime : infinityIdeal.{u}.IsPrime := by
       (show ∀ᶠ i : SeqIndex.{u} in Filter.atTop, (1 : ZMod 2) = 0 from hone).exists
     norm_num at hi
   · obtain ⟨c, hac⟩ := Filter.eventuallyConst_iff_exists_eventuallyEq.mp
-      (show Filter.EventuallyConst a.1 Filter.atTop from a.2)
+      (show Filter.EventuallyConst a.val Filter.atTop from a.property)
     obtain ⟨d, hbd⟩ := Filter.eventuallyConst_iff_exists_eventuallyEq.mp
-      (show Filter.EventuallyConst b.1 Filter.atTop from b.2)
-    have hprod : ∀ᶠ i : SeqIndex.{u} in Filter.atTop, a.1 i * b.1 i = 0 := hab
+      (show Filter.EventuallyConst b.val Filter.atTop from b.property)
+    have hprod : ∀ᶠ i : SeqIndex.{u} in Filter.atTop, a.val i * b.val i = 0 := hab
     have hcd : c * d = 0 := by
       obtain ⟨i, ⟨haci, hbdi⟩, hprod⟩ := (hac.and hbd).and hprod |>.exists
       simpa only [haci, hbdi] using hprod
@@ -130,7 +130,7 @@ private lemma infinityIdeal_isPrime : infinityIdeal.{u}.IsPrime := by
 /-- Each spike is eventually zero. -/
 private lemma spike_mem_infinityIdeal (i : SeqIndex.{u}) :
     spike i ∈ infinityIdeal.{u} := by
-  change ∀ᶠ j : SeqIndex.{u} in Filter.atTop, (spike i).1 j = 0
+  change ∀ᶠ j : SeqIndex.{u} in Filter.atTop, (spike i).val j = 0
   rw [Filter.eventually_atTop]
   exact ⟨ULift.up (i.down + 1), fun j hj => by simp [spike, ne_of_succ_le hj]⟩
 
@@ -138,7 +138,7 @@ private lemma spike_mem_infinityIdeal (i : SeqIndex.{u}) :
 private lemma one_sub_notMem_infinityIdeal {f : EventuallyConstantSeqRing.{u}}
     (hf : f ∈ infinityIdeal.{u}) : 1 - f ∉ infinityIdeal.{u} := by
   intro h
-  have hone : ∀ᶠ j : SeqIndex.{u} in Filter.atTop, (1 - f).1 j = 1 := by
+  have hone : ∀ᶠ j : SeqIndex.{u} in Filter.atTop, (1 - f).val j = 1 := by
     filter_upwards [hf] with j hj
     simp [hj]
   obtain ⟨j, hj0, hj1⟩ := h.and hone |>.exists
@@ -154,7 +154,7 @@ private lemma infinityIdeal_minimal :
   intro Q hQ hQI f hf
   have hmul : f * (1 - f) = 0 := by
     ext i
-    rcases zmodTwo_eq_zero_or_one (f.1 i) with h | h <;> simp [h]
+    rcases zmodTwo_eq_zero_or_one (f.val i) with h | h <;> simp [h]
   have hprod : f * (1 - f) ∈ Q := hmul ▸ Q.zero_mem
   exact (hQ.mem_or_mem hprod).resolve_right fun h => one_sub_notMem_infinityIdeal hf (hQI h)
 
@@ -207,7 +207,7 @@ theorem exists_isSchemeTheoreticallyDense_open_notMem_weaklyAssociatedPoint :
       PrimeSpectrum.isTopologicalBasis_basic_opens.exists_subset_of_mem_open hp hV
     rcases hW with ⟨f, rfl⟩
     have hpnot : f ∉ p.asIdeal := PrimeSpectrum.mem_basicOpen f p |>.mp hpW
-    obtain ⟨i, hi⟩ : ∃ i : SeqIndex.{u}, f.1 i ≠ 0 := by
+    obtain ⟨i, hi⟩ : ∃ i : SeqIndex.{u}, f.val i ≠ 0 := by
       by_contra! hn
       obtain rfl : f = 0 := Subtype.ext (funext hn)
       exact hpnot p.asIdeal.zero_mem

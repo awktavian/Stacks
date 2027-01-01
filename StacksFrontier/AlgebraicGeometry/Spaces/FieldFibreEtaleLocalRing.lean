@@ -65,17 +65,17 @@ canonical homomorphism `𝒪_{Z, z̄} → 𝒪_{V, v̄}` of Stacks 04NG.
 The homomorphism is local, so it carries `𝔪_{z̄}` into the maximal ideal of `𝒪_{V, v̄}`, and that
 is `⊥` because the ring is a field. -/
 theorem map_maximalIdeal_etaleLocalRingMap_eq_bot_of_isField {V Z : AlgebraicSpaces B S hS}
-    (q : V ⟶ Z) (v : GeometricPoint B S hS V.1)
-    (hfield : IsField ↥(etaleLocalRing B S hS V.1 v)) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.1 (geometricPointMap q.hom v)) :=
-      isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
-    (maximalIdeal ↥(etaleLocalRing B S hS Z.1 (geometricPointMap q.hom v))).map
-      (etaleLocalRingMap V.2 q.hom v) = ⊥ := by
-  let instZ : IsLocalRing ↥(etaleLocalRing B S hS Z.1 (geometricPointMap q.hom v)) :=
-    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
-  let instV : IsLocalRing ↥(etaleLocalRing B S hS V.1 v) :=
-    isLocalRing_etaleLocalRing B S hS V.1 V.2 _
-  have := isLocalHom_etaleLocalRingMap B S hS V.2 Z.2 q.hom v
+    (q : V ⟶ Z) (v : GeometricPoint B S hS V.obj)
+    (hfield : IsField ↥(etaleLocalRing B S hS V.obj v)) :
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.obj (geometricPointMap q.hom v)) :=
+      isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
+    (maximalIdeal ↥(etaleLocalRing B S hS Z.obj (geometricPointMap q.hom v))).map
+      (etaleLocalRingMap V.property q.hom v) = ⊥ := by
+  let instZ : IsLocalRing ↥(etaleLocalRing B S hS Z.obj (geometricPointMap q.hom v)) :=
+    isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
+  let instV : IsLocalRing ↥(etaleLocalRing B S hS V.obj v) :=
+    isLocalRing_etaleLocalRing B S hS V.obj V.property _
+  have := isLocalHom_etaleLocalRingMap B S hS V.property Z.property q.hom v
   exact le_bot_iff.mp ((map_maximalIdeal_le _).trans
     (IsLocalRing.isField_iff_maximalIdeal_eq.mp hfield).le)
 
@@ -89,24 +89,24 @@ The canonical homomorphisms compose, so `𝒪_{Z, z̄} → 𝒪_{W, w}` factors 
 first factor is a local homomorphism, so it carries `𝔪_{z̄}` into the maximal ideal of
 `𝒪_{V, v̄}`, which is `⊥` because that ring is a field. -/
 theorem map_maximalIdeal_etaleLocalRingMap_comp_eq_bot {W V Z : AlgebraicSpaces B S hS}
-    (p : W ⟶ V) (q : V ⟶ Z) (w : GeometricPoint B S hS W.1)
-    (hfield : IsField ↥(etaleLocalRing B S hS V.1 (geometricPointMap p.hom w))) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.1
+    (p : W ⟶ V) (q : V ⟶ Z) (w : GeometricPoint B S hS W.obj)
+    (hfield : IsField ↥(etaleLocalRing B S hS V.obj (geometricPointMap p.hom w))) :
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.obj
         (geometricPointMap (p.hom ≫ q.hom) w)) :=
-      isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
-    (maximalIdeal ↥(etaleLocalRing B S hS Z.1
+      isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
+    (maximalIdeal ↥(etaleLocalRing B S hS Z.obj
         (geometricPointMap (p.hom ≫ q.hom) w))).map
-      (etaleLocalRingMap W.2 (p.hom ≫ q.hom) w) = ⊥ := by
-  have h := congrArg (Ideal.map (etaleLocalRingMap W.2 p.hom w))
+      (etaleLocalRingMap W.property (p.hom ≫ q.hom) w) = ⊥ := by
+  have h := congrArg (Ideal.map (etaleLocalRingMap W.property p.hom w))
     (map_maximalIdeal_etaleLocalRingMap_eq_bot_of_isField B S hS q _ hfield)
   rwa [Ideal.map_map, etaleLocalRingMap_comp, Ideal.map_bot] at h
 
 /-- The étale local ring of `Spec(K)` at any geometric point is a field. -/
 private theorem isField_etaleLocalRing_fieldPoint {Z : AlgebraicSpaces B S hS}
-    (z : FieldValuedPoint B S hS Z.1)
-    (k : GeometricPoint B S hS (schemeSpace (z.siteObject B S hS Z.1)).1) :
-    IsField ↥(etaleLocalRing B S hS (schemeSpace (z.siteObject B S hS Z.1)).1 k) :=
-  isField_etaleLocalRing_yoneda (z.siteObject B S hS Z.1)
+    (z : FieldValuedPoint B S hS Z.obj)
+    (k : GeometricPoint B S hS (schemeSpace (z.siteObject B S hS Z.obj)).obj) :
+    IsField ↥(etaleLocalRing B S hS (schemeSpace (z.siteObject B S hS Z.obj)).obj k) :=
+  isField_etaleLocalRing_yoneda (z.siteObject B S hS Z.obj)
     (fun x => AlgebraicGeometry.isField_stalk_Spec_field z.carrier x) k
 
 /-- **The maximal ideal of the base dies in the étale local ring of `Spec(K)`.**  For a
@@ -119,14 +119,14 @@ The étale local ring of `Spec(K)` at any geometric point is a field, by
 algebra over the residue field of `𝒪_{Z, z̄}`, which is what
 `Module.Flat.quotient_of_isPushout` needs of its `R'` in the flatness step for a field fibre. -/
 theorem map_maximalIdeal_etaleLocalRingMap_fieldPoint_eq_bot {Z : AlgebraicSpaces B S hS}
-    (z : FieldValuedPoint B S hS Z.1)
-    (k : GeometricPoint B S hS (schemeSpace (z.siteObject B S hS Z.1)).1) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.1
+    (z : FieldValuedPoint B S hS Z.obj)
+    (k : GeometricPoint B S hS (schemeSpace (z.siteObject B S hS Z.obj)).obj) :
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.obj
         (geometricPointMap (fieldPointSpaceHom B S hS z).hom k)) :=
-      isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
-    (maximalIdeal ↥(etaleLocalRing B S hS Z.1
+      isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
+    (maximalIdeal ↥(etaleLocalRing B S hS Z.obj
         (geometricPointMap (fieldPointSpaceHom B S hS z).hom k))).map
-      (etaleLocalRingMap (schemeSpace (z.siteObject B S hS Z.1)).2
+      (etaleLocalRingMap (schemeSpace (z.siteObject B S hS Z.obj)).property
         (fieldPointSpaceHom B S hS z).hom k) = ⊥ :=
   map_maximalIdeal_etaleLocalRingMap_eq_bot_of_isField B S hS (fieldPointSpaceHom B S hS z) k
     (isField_etaleLocalRing_fieldPoint B S hS z k)
@@ -141,21 +141,21 @@ The étale local ring of `Spec(K)` at any geometric point is a field, so this is
 `AlgebraicGeometry.Space.map_maximalIdeal_etaleLocalRingMap_comp_eq_bot` applied to the
 projection of the defining square of the field fibre. -/
 theorem map_maximalIdeal_etaleLocalRingMap_fieldFibreSpace_eq_bot
-    {Y Z : AlgebraicSpaces B S hS} (h : Y ⟶ Z) (z : FieldValuedPoint B S hS Z.1)
-    (ybar : GeometricPoint B S hS (fieldFibreSpace h z).1) :
-    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.1
+    {Y Z : AlgebraicSpaces B S hS} (h : Y ⟶ Z) (z : FieldValuedPoint B S hS Z.obj)
+    (ybar : GeometricPoint B S hS (fieldFibreSpace h z).obj) :
+    letI : IsLocalRing ↥(etaleLocalRing B S hS Z.obj
         (geometricPointMap (pullback.snd h.hom (yonedaEquiv.symm z.value) ≫
           (fieldPointSpaceHom B S hS z).hom) ybar)) :=
-      isLocalRing_etaleLocalRing B S hS Z.1 Z.2 _
-    (maximalIdeal ↥(etaleLocalRing B S hS Z.1
+      isLocalRing_etaleLocalRing B S hS Z.obj Z.property _
+    (maximalIdeal ↥(etaleLocalRing B S hS Z.obj
         (geometricPointMap (pullback.snd h.hom (yonedaEquiv.symm z.value) ≫
           (fieldPointSpaceHom B S hS z).hom) ybar))).map
-      (etaleLocalRingMap (fieldFibreSpace h z).2
+      (etaleLocalRingMap (fieldFibreSpace h z).property
         (pullback.snd h.hom (yonedaEquiv.symm z.value) ≫
           (fieldPointSpaceHom B S hS z).hom) ybar) = ⊥ :=
   map_maximalIdeal_etaleLocalRingMap_comp_eq_bot B S hS
     (ObjectProperty.homMk (pullback.snd h.hom (yonedaEquiv.symm z.value)) :
-      fieldFibreSpace h z ⟶ schemeSpace (z.siteObject B S hS Z.1))
+      fieldFibreSpace h z ⟶ schemeSpace (z.siteObject B S hS Z.obj))
     (fieldPointSpaceHom B S hS z) ybar
     (isField_etaleLocalRing_fieldPoint B S hS z _)
 

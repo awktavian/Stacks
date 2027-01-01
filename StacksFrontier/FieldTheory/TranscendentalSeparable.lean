@@ -161,7 +161,7 @@ private theorem exists_finset_subset_isSeparable_adjoin_union (P V : Set Ω) {x 
     (p := fun T i ↦ (((minpoly ↥B x).coeff i : ↥B) : Ω) ∈ adjoin F ((T : Set Ω) ∪ V))
     (fun hTT' _ hi ↦ adjoin_union_mono_left hTT' V hi)
     (s := Finset.range ((minpoly ↥B x).natDegree + 1))
-    (fun i _ ↦ exists_finset_subset_mem_adjoin_union P V ((minpoly ↥B x).coeff i).2)
+    (fun i _ ↦ exists_finset_subset_mem_adjoin_union P V ((minpoly ↥B x).coeff i).property)
   refine ⟨T, hTP, isSeparable_of_le_of_coeff_mem
     (adjoin.mono F _ _ (Set.union_subset_union_left V hTP)) hx fun i ↦ ?_⟩
   by_cases hi : i ∈ Finset.range ((minpoly ↥B x).natDegree + 1)
@@ -184,7 +184,7 @@ private theorem isSeparable_lift_iff {M : IntermediateField F Ω} (D : Intermedi
   set N : IntermediateField ↥(lift D) Ω := extendScalars (lift_le D)
   let e₁ : ↥D ≃+* ↥(lift D) := (liftAlgEquiv D).toRingEquiv
   let e₂ : ↥M ≃+* ↥N :=
-    { toFun := fun y ↦ ⟨y.1, y.2⟩, invFun := fun y ↦ ⟨y.1, y.2⟩,
+    { toFun := fun y ↦ ⟨y.val, y.property⟩, invFun := fun y ↦ ⟨y.val, y.property⟩,
       left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl,
       map_mul' := fun _ _ ↦ rfl, map_add' := fun _ _ ↦ rfl }
   have he : (algebraMap ↥(lift D) ↥N).comp (e₁ : ↥D →+* ↥(lift D))
@@ -274,7 +274,7 @@ private theorem exists_finset_subset_perfectClosure_isTranscendenceBasis_isSepar
   set sF : Finset Ω := s₀.image Subtype.val with hsF
   set s : Set Ω := (sF : Set Ω) with hs
   have hsimg : s = Subtype.val '' (s₀ : Set ↥M) := by simp [hs, hsF]
-  have hsM : s ⊆ (M : Set Ω) := by rw [hsimg]; rintro _ ⟨y, -, rfl⟩; exact y.2
+  have hsM : s ⊆ (M : Set Ω) := by rw [hsimg]; rintro _ ⟨y, -, rfl⟩; exact y.property
   -- the separating transcendence basis of `M/P` is algebraically independent over `k`
   have hind : AlgebraicIndependent k ((↑) : s → Ω) := by
     have h : AlgebraicIndependent ↥P ((↑) : s → Ω) := by
@@ -285,7 +285,7 @@ private theorem exists_finset_subset_perfectClosure_isTranscendenceBasis_isSepar
   have hsepQ : ∀ x ∈ M, IsSeparable ↥(adjoin k ((P : Set Ω) ∪ s)) x := by
     intro x hx
     have h : IsSeparable ↥(lift (adjoin ↥P (s₀ : Set ↥M))) x :=
-      (isSeparable_lift_iff _ _).mpr (Algebra.IsSeparable.isSeparable _ (⟨x, hx⟩ : ↥M))
+      (isSeparable_lift_iff _ ⟨x, hx⟩).mpr (Algebra.IsSeparable.isSeparable _ _)
     rw [lift_adjoin, ← hsimg] at h
     rw [← restrictScalars_adjoin k P s]
     exact h
@@ -368,14 +368,14 @@ private theorem exists_finset_subset_perfectClosure_isSeparablyGenerated
   have hsepR : Algebra.IsSeparable ↥(adjoin ↥k' σ) ↥K' := by
     refine ⟨fun x ↦ ?_⟩
     have h : IsSeparable ↥(adjoin k ((k' : Set ↥K') ∪ σ)) x := (isSeparable_lift_iff _ _).mp
-      (isSeparable_of_le (le_of_eq hliftR.symm) (hsep (x : Ω) x.2))
+      (isSeparable_of_le (le_of_eq hliftR.symm) (hsep (x : Ω) x.property))
     exact isSeparable_of_le (le_of_eq (restrictScalars_adjoin k k' σ).symm) h
   -- and `σ` is a transcendence basis of `K'` over `k'`
   have hindK' : AlgebraicIndependent k ((↑) : σ → ↥K') := by
     refine AlgebraicIndependent.of_comp (K'.val.restrictScalars k) ?_
     let e : σ ≃ s :=
-      { toFun := fun z ↦ ⟨((z : ↥K') : Ω), z.2⟩
-        invFun := fun z ↦ ⟨⟨(z : Ω), hsK z.2⟩, z.2⟩
+      { toFun := fun z ↦ ⟨((z : ↥K') : Ω), z.property⟩
+        invFun := fun z ↦ ⟨⟨(z : Ω), hsK z.property⟩, z.property⟩
         left_inv := fun _ ↦ rfl
         right_inv := fun _ ↦ rfl }
     exact hind.comp e e.injective
@@ -471,7 +471,7 @@ Note that it is *not* Mathlib's `Algebra.IsSeparable ↥k' ↥K'`, which asks th
 `K'` have separable minimal polynomial over `k'` and therefore already forces `K'/k'` algebraic:
 that reading of the source's "separable" would make the conclusion false as soon as
 `trdeg_k K > 0`. The source's "separable" for a possibly transcendental extension is
-[stacks, 030O](2), `Algebra.IsSeparableExtension`, and for `K'/k'` it is a consequence of the
+[stacks, 030O](2), `Algebra.IsTranscendentalSeparable`, and for `K'/k'` it is a consequence of the
 conclusion here, by [stacks, 030X].
 
 Finiteness of `K'/K` and of `k'/k` is stated as `Module.Finite` alongside pure inseparability

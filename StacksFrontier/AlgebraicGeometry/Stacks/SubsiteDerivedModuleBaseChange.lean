@@ -32,9 +32,14 @@ are exact. **Stacks 07AV** asserts the two identities
 
 `g^{-1} ∘ Rf_* = Rf'_* ∘ (g')^{-1}` and `L(g')_! ∘ (f')^{-1} = f^{-1} ∘ Lg_!`
 
-on the unbounded derived categories, for sheaves of modules as well as for abelian sheaves. This
-file proves the **module** case of both identities, for both subsites. The abelian case is in
-`StacksFrontier/AlgebraicGeometry/Stacks/SubsiteDerivedPushforwardBaseChange.lean`.
+on the unbounded derived categories, for sheaves of modules as well as for abelian sheaves. It is
+proved with no hypothesis, for sheaves of modules in
+`StacksFrontier/AlgebraicGeometry/Stacks/LisseEtaleModuleDerivedBaseChange.lean` and
+`StacksFrontier/AlgebraicGeometry/Stacks/FlatFppfModuleDerivedBaseChange.lean`, and for abelian
+sheaves in `StacksFrontier/AlgebraicGeometry/Stacks/LisseEtaleDerivedBaseChange.lean` and
+`StacksFrontier/AlgebraicGeometry/Stacks/FlatFppfDerivedBaseChange.lean`. This file supplies the
+ringed square those files use (the structure maps and the degreewise functors), together with an
+earlier form of the module case, conditional on the inputs described below.
 
 The sheaves of rings are the structure sheaves of **Stacks 06TV**, with sections in `Type u`,
 and the sheaves of modules have sections in `Type (u + 1)`: the two sites have objects in
@@ -59,15 +64,16 @@ unbounded derived functors — available.
 
 * `AlgebraicGeometry.Stack.FlatFppf.nonempty_moduleInverseImage_comp_derivedPushforward_iso` and
   `AlgebraicGeometry.Stack.LisseEtale.nonempty_moduleInverseImage_comp_derivedPushforward_iso`:
-  **Stacks 07AV**, first identity, for sheaves of modules on the flat-fppf and on the
-  lisse-étale site.
+  a conditional form of the first identity of **Stacks 07AV**, for sheaves of modules on the
+  flat-fppf and on the lisse-étale site.
 * `AlgebraicGeometry.Stack.FlatFppf.nonempty_derivedLowerShriek_comp_moduleInverseImage_iso` and
   `AlgebraicGeometry.Stack.LisseEtale.nonempty_derivedLowerShriek_comp_moduleInverseImage_iso`:
-  **Stacks 07AV**, second identity, for sheaves of modules on the two sites.
+  a conditional form of the second identity of **Stacks 07AV**, for sheaves of modules on the
+  two sites.
 * `AlgebraicGeometry.Stack.nonempty_subsiteInverseImage_comp_derivedPushforward_iso` and
   `AlgebraicGeometry.Stack.nonempty_derivedSubsiteLowerShriek_comp_inverseImage_iso`: the two
   identities for an arbitrary full subsite of the site of **Stacks 06TP**, of which the four
-  tagged statements are the instantiations.
+  conditional statements above are the instantiations.
 * `AlgebraicGeometry.Stack.sheafPushforwardContinuous_ringStructureSheafCore`: **Stacks 06TW**
   for the underlying sheaves of rings, the input from which the structure map `f^♯` is built.
 
@@ -76,8 +82,8 @@ unbounded derived functors — available.
 *An isomorphism, not an equality.* A right derived functor is determined only up to a canonical
 isomorphism, so the conclusions are isomorphisms of functors, and `Rf_*`, `Rf'_*` are carried as
 data together with their comparisons from the degreewise direct images and the
-`IsRightDerivedFunctor` property, as in
-`StacksFrontier/CategoryTheory/Sites/Cohomology/DerivedPushforward/BaseChangeOverASquareOfSites.lean`.
+`IsRightDerivedFunctor` property, as in the module
+`StacksFrontier.CategoryTheory.Sites.Cohomology.DerivedPushforward.BaseChangeOverASquareOfSites`.
 Nothing in the library names the unbounded total right derived functor of
 `Stacks.SheafOfModules.pushforwardCocontinuous`.
 
@@ -90,19 +96,26 @@ instead. This is the same input that the abelian-sheaf file carries, there also 
 `hzero`.
 
 *Preservation of K-injectivity.* The hypothesis `hKinj` is that `(g')^*` carries K-injective
-complexes of `𝒪_𝒳`-modules to K-injective complexes of `𝒪_{𝒳'}`-modules. By **Stacks 08BJ**,
-`CochainComplex.isKInjective_mapHomologicalComplex_of_exact`, it follows from left exactness of
-the module-level lower shriek `g'_!` of **Stacks 0797** — right exactness being automatic, `g'_!`
-being a left adjoint — which is **Stacks 0789** (1), respectively (2), together with
-**Stacks 07AS**; that exactness is available in this development only conditionally, so
-`Stacks.SheafOfModules.isKInjective_mapHomologicalComplex_inverseImage` cannot be applied and
-the conclusion of 08BJ is granted directly.
+complexes of `𝒪_𝒳`-modules to K-injective complexes of `𝒪_{𝒳'}`-modules. This hypothesis is
+false in general, and nothing in the source supplies it. By **Stacks 08BJ**,
+`CochainComplex.isKInjective_mapHomologicalComplex_of_exact`, it would follow from left exactness
+of the module-level lower shriek `g'_!` of **Stacks 0797**. But neither **Stacks 0789** nor
+**Stacks 07AS** asserts that exactness — 07AS gives only the existence of `Lg_!`, the adjunction
+and `g^* Lg_! = id` — and it fails: for `𝒳 = 𝔸¹` the image under `g'_!` of the injective map
+`t : 𝒪 ⟶ 𝒪` of the lisse-étale structure sheaf is multiplication by `t` on `𝒪_{𝒳_{étale}}`, which
+is zero on the closed point.
+`StacksFrontier/AlgebraicGeometry/Stacks/LisseEtaleDerivedBaseChange.lean`
+calls the assertion that `(g')^*` preserves K-injectivity false. The unconditional files named
+above replace it with the true statement that restricted K-injective complexes compute `Rf'_*`.
+That is why the conditional statements here are not registered under **Stacks 07AV**.
 
 *The adjunctions of the second identity.* The second identity is the conjugate of the first
 across two composed adjunctions, so it carries the derived lower shrieks `Lg_!`, `L(g')_!` and
 the derived inverse images `f^*`, `(f')^*` as data, together with the adjunctions
-`Lg_! ⊣ g^*`, `L(g')_! ⊣ (g')^*` — **Stacks 0789** (1)/(2) and **Stacks 07AS** (2)/(4) on the
-derived categories — and `f^* ⊣ Rf_*`, `(f')^* ⊣ Rf'_*`. Given those, the identity is forced:
+`Lg_! ⊣ g^*`, `L(g')_! ⊣ (g')^*` — **Stacks 07AS** (2)/(4) on the derived categories, proved
+with no hypothesis in `StacksFrontier/AlgebraicGeometry/Stacks/SubsiteModuleDerivedLowerShriek.lean`
+but taken here as arbitrary inputs — and `f^* ⊣ Rf_*`, `(f')^* ⊣ Rf'_*`. Given those, the
+identity is forced:
 conjugation of a natural isomorphism across adjunctions is a bijection,
 `CategoryTheory.conjugateIsoEquiv`.
 
@@ -410,7 +423,7 @@ variable (hf : AlgebraicStacks.IsFlat B S hS f)
 /-- Cocontinuity of the restriction of a flat 1-morphism to the flat-fppf sites, **Stacks 07AT**
 (2), as a local instance. -/
 local instance instIsCocontinuousSiteFunctor :
-    (siteFunctor B S hS f hf).1.IsCocontinuous (topology B S hS 𝒳) (topology B S hS 𝒴) :=
+    (siteFunctor B S hS f hf).val.IsCocontinuous (topology B S hS 𝒳) (topology B S hS 𝒴) :=
   siteFunctor_isCocontinuous B S hS f hf
 
 /-- The direct image `f'_*` of sheaves of modules along the restriction `f'` of a flat
@@ -419,10 +432,10 @@ forces. -/
 abbrev restrictedModulePushforward :
     _root_.SheafOfModules.{u + 1} (subsiteRingStructureSheaf B S hS 𝒳) ⥤
       _root_.SheafOfModules.{u + 1} (subsiteRingStructureSheaf B S hS 𝒴) :=
-  pushforwardCocontinuous.{u + 1} (siteFunctor B S hS f hf).1
+  pushforwardCocontinuous.{u + 1} (siteFunctor B S hS f hf).val
     (restrictedStructureMap B S hS B.topology le_rfl f (objectProperty B S hS 𝒳)
       (objectProperty B S hS 𝒴) (topology B S hS 𝒳) (topology B S hS 𝒴)
-      (siteFunctor B S hS f hf).1 (siteFunctor B S hS f hf).2)
+      (siteFunctor B S hS f hf).val (siteFunctor B S hS f hf).property)
 
 variable
   [HasDerivedCategory.{dC} (_root_.SheafOfModules.{u + 1} (ambientRingStructureSheaf B S hS 𝒳))]
@@ -444,7 +457,8 @@ variable
 
 include αf αf'
 
-/-- **Stacks 07AV for sheaves of modules on the flat-fppf site, first identity.** Let
+/-- **A conditional form of Stacks 07AV for sheaves of modules on the flat-fppf site, first
+identity.** Let
 `f : 𝒳 ⟶ 𝒴` be a flat 1-morphism of algebraic stacks, let `g` and `g'` be the inclusions of the
 flat-fppf subsites of `𝒴` and of `𝒳`, and let `f'` be the restriction of `f` to those subsites,
 **Stacks 07AT** (2). Suppose the degree-zero square `f'_* ∘ (g')^* ≅ g^* ∘ f_*` of sheaves of
@@ -452,22 +466,12 @@ modules holds, and that `(g')^*` carries K-injective complexes to K-injective co
 
 `Rf'_* ∘ (g')^* ≅ g^* ∘ Rf_*`
 
-on the unbounded derived categories of sheaves of modules. -/
-@[stacks 07AV "the module case for the flat-fppf site, first identity: \
-`g⁻¹ ∘ Rf_* ≅ Rf'_* ∘ (g')⁻¹` on the unbounded derived categories of sheaves of modules, where \
-`g`, `g'` are the inclusions of the flat-fppf subsites of `𝒴` and of `𝒳` and `f'` is the \
-restriction of `f` given by Stacks 07AT (2). An isomorphism rather than an equality, and \
-asserted through `Nonempty`: a right derived functor is determined only up to a canonical \
-isomorphism, so `Rf_*` and `Rf'_*` are carried as data together with their comparisons `αf`, \
-`αf'` from the degreewise direct images and the `IsRightDerivedFunctor` property. Two \
-hypotheses are granted. `hzero` is the degree-zero square `f'_* ∘ (g')^* ≅ g^* ∘ f_*` on \
-sheaves of modules, which is the second assertion of Stacks 07AT (2) read on modules; the \
-general base-change theorem Stacks 0FN3 would give it from a cofinality condition on the \
-comparison functors of the index categories of Section 00XF, which is not available for this \
-square. `hKinj` is that `(g')^*` preserves K-injectivity of complexes, which is the conclusion \
-of Stacks 08BJ applied to the module-level adjunction `g'_! ⊣ (g')^*` of Stacks 0797, i.e. it \
-follows from left exactness of the module `g'_!` — Stacks 0789 (2) with Stacks 07AS (4) — which \
-this development has only conditionally. The abelian-sheaf case of the tag is not proved here."]
+on the unbounded derived categories of sheaves of modules.
+
+This is not the statement of Stacks 07AV, and it is not registered under that tag: the hypothesis
+`hKinj` is false in general (see the module docstring), and `hzero` is assumed rather than proved.
+The unconditional statement is
+`AlgebraicGeometry.Stack.FlatFppf.moduleDerivedRestrictionBaseChangeIso`. -/
 theorem nonempty_moduleInverseImage_comp_derivedPushforward_iso
     (hzero : moduleInverseImage B S hS 𝒳 ⋙ restrictedModulePushforward B S hS f hf ≅
       modulePushforward B S hS f ⋙ moduleInverseImage B S hS 𝒴)
@@ -479,7 +483,8 @@ theorem nonempty_moduleInverseImage_comp_derivedPushforward_iso
       Rf ⋙ (moduleInverseImage B S hS 𝒴).mapDerivedCategory) :=
   nonempty_subsiteInverseImage_comp_derivedPushforward_iso B S hS B.topology le_rfl f
     (objectProperty B S hS 𝒳) (objectProperty B S hS 𝒴) (topology B S hS 𝒳)
-    (topology B S hS 𝒴) (siteFunctor B S hS f hf).1 (siteFunctor B S hS f hf).2 Rf Rf' αf αf'
+    (topology B S hS 𝒴) (siteFunctor B S hS f hf).val (siteFunctor B S hS f
+        hf).property Rf Rf' αf αf'
     hzero hKinj
 
 variable
@@ -493,7 +498,8 @@ variable
   (Lg' : DerivedCategory (_root_.SheafOfModules.{u + 1} (subsiteRingStructureSheaf B S hS 𝒳)) ⥤
     DerivedCategory (_root_.SheafOfModules.{u + 1} (ambientRingStructureSheaf B S hS 𝒳)))
 
-/-- **Stacks 07AV for sheaves of modules on the flat-fppf site, second identity.** In the
+/-- **A conditional form of Stacks 07AV for sheaves of modules on the flat-fppf site, second
+identity.** In the
 situation of
 `AlgebraicGeometry.Stack.FlatFppf.nonempty_moduleInverseImage_comp_derivedPushforward_iso`,
 suppose moreover that `f^*` and `(f')^*` are left adjoint to `Rf_*` and `Rf'_*` and that `Lg_!`
@@ -501,22 +507,12 @@ and `L(g')_!` are left adjoint to `g^*` and `(g')^*` on the derived categories. 
 
 `f^* ∘ Lg_! ≅ L(g')_! ∘ (f')^*`
 
-on the unbounded derived categories of sheaves of modules. -/
-@[stacks 07AV "the module case for the flat-fppf site, second identity: \
-`L(g')_! ∘ (f')⁻¹ ≅ f⁻¹ ∘ Lg_!` on the unbounded derived categories of sheaves of modules, where \
-`g`, `g'` are the inclusions of the flat-fppf subsites of `𝒴` and of `𝒳` and `f'` is the \
-restriction of `f` given by Stacks 07AT (2). An isomorphism rather than an equality, and \
-asserted through `Nonempty`: it is the conjugate of the first identity, whose right-hand sides \
-are right derived functors and so determined only up to a canonical isomorphism, with `Rf_*`, \
-`Rf'_*` and their comparisons `αf`, `αf'` carried as data. The hypotheses granted are those of \
-the first identity — `hzero`, the degree-zero square `f'_* ∘ (g')^* ≅ g^* ∘ f_*` of Stacks 07AT \
-(2) read on modules, and `hKinj`, preservation of K-injectivity by `(g')^*`, which is \
-Stacks 08BJ for the module-level adjunction `g'_! ⊣ (g')^*` of Stacks 0797 and so follows from \
-left exactness of the module `g'_!`, Stacks 0789 (2) with Stacks 07AS (4) — together with the \
-four derived adjunctions, which also carry the derived functors they name as data: `adjg` and \
-`adjg'`, `Lg_! ⊣ g^*` and `L(g')_! ⊣ (g')^*`, the derived form of Stacks 0789 (2) and \
-Stacks 07AS (4), and `adjf` and `adjf'`, `f⁻¹ ⊣ Rf_*` and `(f')⁻¹ ⊣ Rf'_*`. The abelian-sheaf \
-case of the tag is not proved here."]
+on the unbounded derived categories of sheaves of modules.
+
+This is not the statement of Stacks 07AV, and it is not registered under that tag: besides the
+hypotheses `hzero` and `hKinj` of the first identity (`hKinj` being false in general), the four
+adjunctions are arbitrary inputs. The unconditional statement is
+`AlgebraicGeometry.Stack.FlatFppf.moduleDerivedLowerShriekBaseChangeIso`. -/
 theorem nonempty_derivedLowerShriek_comp_moduleInverseImage_iso
     (adjf : fStar ⊣ Rf) (adjf' : f'Star ⊣ Rf')
     (adjg : Lg ⊣ (moduleInverseImage B S hS 𝒴).mapDerivedCategory)
@@ -530,7 +526,8 @@ theorem nonempty_derivedLowerShriek_comp_moduleInverseImage_iso
     Nonempty (Lg ⋙ fStar ≅ f'Star ⋙ Lg') :=
   nonempty_derivedSubsiteLowerShriek_comp_inverseImage_iso B S hS B.topology le_rfl f
     (objectProperty B S hS 𝒳) (objectProperty B S hS 𝒴) (topology B S hS 𝒳)
-    (topology B S hS 𝒴) (siteFunctor B S hS f hf).1 (siteFunctor B S hS f hf).2 Rf Rf' αf αf'
+    (topology B S hS 𝒴) (siteFunctor B S hS f hf).val (siteFunctor B S hS f
+        hf).property Rf Rf' αf αf'
     fStar f'Star Lg Lg' adjf adjf' adjg adjg' hzero hKinj
 
 end FlatFppf
@@ -588,7 +585,7 @@ variable (hf : AlgebraicStacks.IsSmooth B S hS f)
 /-- Cocontinuity of the restriction of a smooth 1-morphism to the lisse-étale sites,
 **Stacks 07AT** (1), as a local instance. -/
 local instance instIsCocontinuousSiteFunctor :
-    (siteFunctor.{u, w} B S hS f hf).1.IsCocontinuous (topology.{u, w} B S hS 𝒳)
+    (siteFunctor.{u, w} B S hS f hf).val.IsCocontinuous (topology.{u, w} B S hS 𝒳)
       (topology.{u, w} B S hS 𝒴) :=
   siteFunctor_isCocontinuous.{u, w} B S hS f hf
 
@@ -598,11 +595,11 @@ forces. -/
 abbrev restrictedModulePushforward :
     _root_.SheafOfModules.{u + 1} (subsiteRingStructureSheaf B S hS 𝒳) ⥤
       _root_.SheafOfModules.{u + 1} (subsiteRingStructureSheaf B S hS 𝒴) :=
-  pushforwardCocontinuous.{u + 1} (siteFunctor.{u, w} B S hS f hf).1
+  pushforwardCocontinuous.{u + 1} (siteFunctor.{u, w} B S hS f hf).val
     (restrictedStructureMap B S hS (etaleTopology B) (etaleTopology_le_topology B) f
       (smoothObject.{u, w} B S hS 𝒳) (smoothObject.{u, w} B S hS 𝒴)
       (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴)
-      (siteFunctor.{u, w} B S hS f hf).1 (siteFunctor.{u, w} B S hS f hf).2)
+      (siteFunctor.{u, w} B S hS f hf).val (siteFunctor.{u, w} B S hS f hf).property)
 
 variable
   [HasDerivedCategory.{dC} (_root_.SheafOfModules.{u + 1} (ambientRingStructureSheaf B S hS 𝒳))]
@@ -624,7 +621,8 @@ variable
 
 include αf αf'
 
-/-- **Stacks 07AV for sheaves of modules on the lisse-étale site, first identity.** Let
+/-- **A conditional form of Stacks 07AV for sheaves of modules on the lisse-étale site, first
+identity.** Let
 `f : 𝒳 ⟶ 𝒴` be a smooth 1-morphism of algebraic stacks, let `g` and `g'` be the inclusions of
 the lisse-étale subsites of `𝒴` and of `𝒳`, and let `f'` be the restriction of `f` to those
 subsites, **Stacks 07AT** (1). Suppose the degree-zero square `f'_* ∘ (g')^* ≅ g^* ∘ f_*` of
@@ -633,22 +631,12 @@ complexes. Then
 
 `Rf'_* ∘ (g')^* ≅ g^* ∘ Rf_*`
 
-on the unbounded derived categories of sheaves of modules. -/
-@[stacks 07AV "the module case for the lisse-étale site, first identity: \
-`g⁻¹ ∘ Rf_* ≅ Rf'_* ∘ (g')⁻¹` on the unbounded derived categories of sheaves of modules, where \
-`g`, `g'` are the inclusions of the lisse-étale subsites of `𝒴` and of `𝒳` and `f'` is the \
-restriction of `f` given by Stacks 07AT (1). An isomorphism rather than an equality, and \
-asserted through `Nonempty`: a right derived functor is determined only up to a canonical \
-isomorphism, so `Rf_*` and `Rf'_*` are carried as data together with their comparisons `αf`, \
-`αf'` from the degreewise direct images and the `IsRightDerivedFunctor` property. Two \
-hypotheses are granted. `hzero` is the degree-zero square `f'_* ∘ (g')^* ≅ g^* ∘ f_*` on \
-sheaves of modules, which is the second assertion of Stacks 07AT (1) read on modules; the \
-general base-change theorem Stacks 0FN3 would give it from a cofinality condition on the \
-comparison functors of the index categories of Section 00XF, which is not available for this \
-square. `hKinj` is that `(g')^*` preserves K-injectivity of complexes, which is the conclusion \
-of Stacks 08BJ applied to the module-level adjunction `g'_! ⊣ (g')^*` of Stacks 0797, i.e. it \
-follows from left exactness of the module `g'_!` — Stacks 0789 (1) with Stacks 07AS (2) — which \
-this development has only conditionally. The abelian-sheaf case of the tag is not proved here."]
+on the unbounded derived categories of sheaves of modules.
+
+This is not the statement of Stacks 07AV, and it is not registered under that tag: the hypothesis
+`hKinj` is false in general (see the module docstring), and `hzero` is assumed rather than proved.
+The unconditional statement is
+`AlgebraicGeometry.Stack.LisseEtale.moduleDerivedRestrictionBaseChangeIso`. -/
 theorem nonempty_moduleInverseImage_comp_derivedPushforward_iso
     (hzero : moduleInverseImage B S hS 𝒳 ⋙ restrictedModulePushforward B S hS f hf ≅
       modulePushforward B S hS f ⋙ moduleInverseImage B S hS 𝒴)
@@ -661,7 +649,7 @@ theorem nonempty_moduleInverseImage_comp_derivedPushforward_iso
   nonempty_subsiteInverseImage_comp_derivedPushforward_iso B S hS (etaleTopology B)
     (etaleTopology_le_topology B) f (smoothObject.{u, w} B S hS 𝒳)
     (smoothObject.{u, w} B S hS 𝒴) (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴)
-    (siteFunctor.{u, w} B S hS f hf).1 (siteFunctor.{u, w} B S hS f hf).2 Rf Rf' αf αf'
+    (siteFunctor.{u, w} B S hS f hf).val (siteFunctor.{u, w} B S hS f hf).property Rf Rf' αf αf'
     hzero hKinj
 
 variable
@@ -675,7 +663,8 @@ variable
   (Lg' : DerivedCategory (_root_.SheafOfModules.{u + 1} (subsiteRingStructureSheaf B S hS 𝒳)) ⥤
     DerivedCategory (_root_.SheafOfModules.{u + 1} (ambientRingStructureSheaf B S hS 𝒳)))
 
-/-- **Stacks 07AV for sheaves of modules on the lisse-étale site, second identity.** In the
+/-- **A conditional form of Stacks 07AV for sheaves of modules on the lisse-étale site, second
+identity.** In the
 situation of
 `AlgebraicGeometry.Stack.LisseEtale.nonempty_moduleInverseImage_comp_derivedPushforward_iso`,
 suppose moreover that `f^*` and `(f')^*` are left adjoint to `Rf_*` and `Rf'_*` and that `Lg_!`
@@ -683,22 +672,12 @@ and `L(g')_!` are left adjoint to `g^*` and `(g')^*` on the derived categories. 
 
 `f^* ∘ Lg_! ≅ L(g')_! ∘ (f')^*`
 
-on the unbounded derived categories of sheaves of modules. -/
-@[stacks 07AV "the module case for the lisse-étale site, second identity: \
-`L(g')_! ∘ (f')⁻¹ ≅ f⁻¹ ∘ Lg_!` on the unbounded derived categories of sheaves of modules, where \
-`g`, `g'` are the inclusions of the lisse-étale subsites of `𝒴` and of `𝒳` and `f'` is the \
-restriction of `f` given by Stacks 07AT (1). An isomorphism rather than an equality, and \
-asserted through `Nonempty`: it is the conjugate of the first identity, whose right-hand sides \
-are right derived functors and so determined only up to a canonical isomorphism, with `Rf_*`, \
-`Rf'_*` and their comparisons `αf`, `αf'` carried as data. The hypotheses granted are those of \
-the first identity — `hzero`, the degree-zero square `f'_* ∘ (g')^* ≅ g^* ∘ f_*` of Stacks 07AT \
-(1) read on modules, and `hKinj`, preservation of K-injectivity by `(g')^*`, which is \
-Stacks 08BJ for the module-level adjunction `g'_! ⊣ (g')^*` of Stacks 0797 and so follows from \
-left exactness of the module `g'_!`, Stacks 0789 (1) with Stacks 07AS (2) — together with the \
-four derived adjunctions, which also carry the derived functors they name as data: `adjg` and \
-`adjg'`, `Lg_! ⊣ g^*` and `L(g')_! ⊣ (g')^*`, the derived form of Stacks 0789 (1) and \
-Stacks 07AS (2), and `adjf` and `adjf'`, `f⁻¹ ⊣ Rf_*` and `(f')⁻¹ ⊣ Rf'_*`. The abelian-sheaf \
-case of the tag is not proved here."]
+on the unbounded derived categories of sheaves of modules.
+
+This is not the statement of Stacks 07AV, and it is not registered under that tag: besides the
+hypotheses `hzero` and `hKinj` of the first identity (`hKinj` being false in general), the four
+adjunctions are arbitrary inputs. The unconditional statement is
+`AlgebraicGeometry.Stack.LisseEtale.moduleDerivedLowerShriekBaseChangeIso`. -/
 theorem nonempty_derivedLowerShriek_comp_moduleInverseImage_iso
     (adjf : fStar ⊣ Rf) (adjf' : f'Star ⊣ Rf')
     (adjg : Lg ⊣ (moduleInverseImage B S hS 𝒴).mapDerivedCategory)
@@ -713,7 +692,7 @@ theorem nonempty_derivedLowerShriek_comp_moduleInverseImage_iso
   nonempty_derivedSubsiteLowerShriek_comp_inverseImage_iso B S hS (etaleTopology B)
     (etaleTopology_le_topology B) f (smoothObject.{u, w} B S hS 𝒳)
     (smoothObject.{u, w} B S hS 𝒴) (topology.{u, w} B S hS 𝒳) (topology.{u, w} B S hS 𝒴)
-    (siteFunctor.{u, w} B S hS f hf).1 (siteFunctor.{u, w} B S hS f hf).2 Rf Rf' αf αf'
+    (siteFunctor.{u, w} B S hS f hf).val (siteFunctor.{u, w} B S hS f hf).property Rf Rf' αf αf'
     fStar f'Star Lg Lg' adjf adjf' adjg adjg' hzero hKinj
 
 end LisseEtale

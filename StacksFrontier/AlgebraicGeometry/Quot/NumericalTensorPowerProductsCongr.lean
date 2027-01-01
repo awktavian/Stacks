@@ -41,6 +41,20 @@ isomorphic to the derived pullbacks of the perfect objects `E_{j,i}` on the Noet
 * [Stacks Project, Tag 09RJ](https://stacks.math.columbia.edu/tag/09RJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -84,7 +98,6 @@ def derivedTensorPowerProductCongrIso {r : ℕ}
 
 end Congr
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -93,30 +106,34 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : Coheren
 namespace NumericalSituation
 
 variable (hf : IsSeparated B S hS D.f.hom) {r : ℕ}
-    {E E' : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.1 D.X.2) _ _
+    {E E' : Fin r → @DerivedCategory (Modules.{u, u} B S hS D.X.obj D.X.property) _ _
       (HasDerivedCategory.standard _)}
-    (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E j))
-    (hE' : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E' j))
-    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
+    (hE : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E j))
+    (hE' : ∀ j, letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E' j))
+    (e : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
       ∀ j, E j ≅ E' j) (P : (Fin r → ℤ) → ℤ)
 
 /-- **`K_n ≅ K_n'`**: for an object `(T, 𝓕)` of `Coh_{X/B}`, isomorphisms `E_j ≅ E_j'` give an
 isomorphism of the objects `Rf_{T,*}((E_1^{⊗ n_1} ⊗ ⋯ ⊗ E_r^{⊗ n_r})_T ⊗^𝐋 𝓕)` and
 `Rf_{T,*}((E_1'^{⊗ n_1} ⊗ ⋯ ⊗ E_r'^{⊗ n_r})_T ⊗^𝐋 𝓕)` of `D(𝒪_T)`. -/
 def numericalDirectImageCongrIso (A : CoherentObject D) (n : Fin r → ℤ) :
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
-    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).obj
+        (D.space A.T).property)
+    letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).obj
+        (testSpace A).property)
     (ofDerivedTensorPowerProducts hf E hE P).numericalDirectImage A n ≅
       (ofDerivedTensorPowerProducts hf E' hE' P).numericalDirectImage A n :=
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.1 D.X.2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).1 (D.space A.T).2)
-  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).1 (testSpace A).2)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS D.X.obj D.X.property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (D.space A.T).obj
+      (D.space A.T).property)
+  letI := HasDerivedCategory.standard (Modules.{u, u} B S hS (testSpace A).obj
+      (testSpace A).property)
   (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS (D.projection A.T))).mapIso
     (((Stacks.SheafOfModules.derivedTensorProductFunctor
-      (smallEtaleRingedSite B S hS (D.space A.T).1 (D.space A.T).2)).mapIso
+      (smallEtaleRingedSite B S hS (D.space A.T).obj (D.space A.T).property)).mapIso
         ((smallEtaleDerivedModulePullback B S hS (baseChangeProjection D.f A.T)).mapIso
           (derivedTensorPowerProductCongrIso e n))).app _)
 

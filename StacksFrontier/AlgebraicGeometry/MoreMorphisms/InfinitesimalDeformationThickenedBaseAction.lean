@@ -113,8 +113,8 @@ def compatibleLiftsEquivLiftsOverBaseOfBase (sq : IsPullback j h h' k)
       immersionConormalSheaf i}
     (hA : IsBaseCompatibleConormalMap i j k h h' g' a sq.w ci A) (V : X'.Opens) :
     compatibleLifts g' h' a A V ≃ liftsOverBase i j g' h' a V where
-  toFun c := ⟨c.1, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V c.1).mp c.2⟩
-  invFun c := ⟨c.1, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V c.1).mpr c.2⟩
+  toFun c := ⟨c.val, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V c.val).mp c.property⟩
+  invFun c := ⟨c.val, (isCompatibleLift_iff_of_isBaseCompatible sq ci hA V c.val).mpr c.property⟩
   left_inv _ := Subtype.ext rfl
   right_inv _ := Subtype.ext rfl
 
@@ -126,7 +126,7 @@ theorem compatibleLiftsEquivLiftsOverBaseOfBase_coe (sq : IsPullback j h h' k)
       immersionConormalSheaf i}
     (hA : IsBaseCompatibleConormalMap i j k h h' g' a sq.w ci A) (V : X'.Opens)
     (c : compatibleLifts g' h' a A V) :
-    (compatibleLiftsEquivLiftsOverBaseOfBase sq ci hA V c).1 = c.1 := rfl
+    (compatibleLiftsEquivLiftsOverBaseOfBase sq ci hA V c).val = c.val := rfl
 
 /-- **The bijection intertwines the two restriction maps.** Both
 `Stacks.Thickenings.compatibleLiftsRestrict` and `Stacks.Thickenings.liftsOverBaseRestrict`
@@ -186,8 +186,8 @@ def moduleHomSectionsEquivOfIso (e : M ≅ M') (U : W.Opens) :
     moduleHomSections M' N U ≃+ moduleHomSections M N U where
   toFun θ := e.hom.over U ≫ θ
   invFun φ := e.inv.over U ≫ φ
-  left_inv θ := Iso.map_inv_hom_id_assoc e _ θ
-  right_inv φ := Iso.map_hom_inv_id_assoc e _ φ
+  left_inv θ := Iso.inv_hom_id_map_assoc e _ θ
+  right_inv φ := Iso.hom_inv_id_map_assoc e _ φ
   map_add' _ _ := Preadditive.comp_add _ _ _ _ _ _
 
 /-- **`Stacks.Thickenings.moduleHomSectionsEquivOfIso` commutes with restriction of sections**:

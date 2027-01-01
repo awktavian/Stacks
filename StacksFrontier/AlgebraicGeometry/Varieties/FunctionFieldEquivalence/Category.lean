@@ -56,7 +56,7 @@ structure Variety.Hom {k : Type u} [Field k] (X Y : Variety k) where
   /-- The rational map is dominant. -/
   [isDominant : toRationalMap.IsDominant]
   /-- The rational map is defined over the base field. -/
-  [isOver : toRationalMap.IsOver (Spec (.of k))]
+  [isOver : toRationalMap.IsOver X.structureMap Y.structureMap]
 
 attribute [instance] Variety.Hom.isDominant Variety.Hom.isOver
 
@@ -73,8 +73,12 @@ lemma Variety.Hom.ext {k : Type u} [Field k] {X Y : Variety k} (f g : X.Hom Y)
 `Spec k`, with composition of rational maps. -/
 noncomputable instance {k : Type u} [Field k] : Category (Variety k) where
   Hom := Variety.Hom
-  id X := ⟨Scheme.RationalMap.id X.toScheme⟩
-  comp f g := ⟨f.toRationalMap.comp g.toRationalMap⟩
+  id X :=
+    { toRationalMap := Scheme.RationalMap.id X.toScheme
+      isOver := ⟨_, Scheme.Hom.isOver_toPartialMap (Category.id_comp X.structureMap), rfl⟩ }
+  comp f g :=
+    { toRationalMap := f.toRationalMap.comp g.toRationalMap
+      isOver := Scheme.RationalMap.isOver_comp _ f.isOver _ g.isOver }
   id_comp f := Variety.Hom.ext _ _ (Scheme.RationalMap.id_comp f.toRationalMap)
   comp_id f := Variety.Hom.ext _ _ (Scheme.RationalMap.comp_id f.toRationalMap)
   assoc f g h := Variety.Hom.ext _ _

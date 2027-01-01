@@ -80,7 +80,7 @@ theorem isAffineHom_baseMap (i : D.LaterIndex) : IsAffineHom (D.baseMap i) :=
 
 /-- **Stacks 01YX.** The projection `S ⟶ Sᵢ` from the limit of the inverse system is affine. -/
 theorem isAffineHom_baseProjection (i : D.LaterIndex) :
-    IsAffineHom (D.descent.limitCone.π.app (op i.1)) := by
+    IsAffineHom (D.descent.limitCone.π.app (op i.val)) := by
   have : Nonempty I := ⟨D.descent.base⟩
   have : ∀ {a b : Iᵒᵖ} (g : a ⟶ b), IsAffineHom (D.descent.system.map g) :=
     fun g => D.descent.transition_affine g
@@ -149,7 +149,7 @@ theorem isAffine_restrict_limitScheme :
 
 /-- The transition morphisms `Vⱼ ⟶ Vᵢ` of the situation restricted to an affine open of `X₀` are
 affine, both of their ends being affine schemes. -/
-theorem isAffineHom_restrict_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem isAffineHom_restrict_transition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     IsAffineHom ((D.restrict V₀ hV₀.isCompact).transition h) :=
   have := D.isAffine_restrict_schemeAt V₀ hV₀ i
   have := D.isAffine_restrict_schemeAt V₀ hV₀ j

@@ -44,6 +44,16 @@ namespace AlgebraicGeometry.Stack.AlgebraicStacks
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ChowLemmaBaseChange :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ChowLemmaBaseChange
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Chow covers along a 2-isomorphism.** The conclusion of Stacks 0CQ8 for `f` gives it for any
 1-morphism 2-isomorphic to `f`. -/
 theorem HasChowCover.of_iso {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}

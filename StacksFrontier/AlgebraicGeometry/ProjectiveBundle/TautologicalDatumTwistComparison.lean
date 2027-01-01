@@ -55,13 +55,13 @@ variable {X : Scheme.{u}} (F : X.Modules) [F.IsQuasicoherent]
 spellings of the graded ring of sections of `Sym(F)` over an affine open: it has a right
 inverse. -/
 theorem irrelevant_le_map_situationGradedHom (W : X.affineOpens) :
-    (HomogeneousIdeal.irrelevant ((symSituation F).sectionRingGrading W.1)) ≤
+    (HomogeneousIdeal.irrelevant ((symSituation F).sectionRingGrading W.val)) ≤
       (HomogeneousIdeal.irrelevant ((situationSheafGradedAlgebra F
-          (isQuasicoherentPieces_of_isQuasicoherent F)).grading W.1)).map
-        (situationGradedHom F (isQuasicoherentPieces_of_isQuasicoherent F) W.1) :=
+          (isQuasicoherentPieces_of_isQuasicoherent F)).grading W.val)).map
+        (situationGradedHom F (isQuasicoherentPieces_of_isQuasicoherent F) W.val) :=
   Stacks.RelativeProj.irrelevant_le_map_of_comp_eq_id _ _
     (Stacks.ProjectiveBundle.presentation_hmn F (isQuasicoherentPieces_of_isQuasicoherent F)
-      (⟨W.1, show IsAffineOpen W.1 from W.2⟩ : X.AffineZariskiSite))
+      (⟨W.val, show IsAffineOpen W.val from W.property⟩ : X.AffineZariskiSite))
 
 /-- **The relative twist of the `SheafGradedAlgebra` presentation of `𝐏(F)`, read on `𝐏(F)`, is
 the twisting sheaf of the situation `Sym(F)`**, in every degree. -/
@@ -74,20 +74,20 @@ def presentationTwistIsoTwistSheaf (n : ℤ) :
     (s := symSituation F)
     (situationSheafGradedAlgebra F (isQuasicoherentPieces_of_isQuasicoherent F)) n
     (bundlePresentationIso F).inv
-    (fun W => situationGradedHom F (isQuasicoherentPieces_of_isQuasicoherent F) W.1)
+    (fun W => situationGradedHom F (isQuasicoherentPieces_of_isQuasicoherent F) W.val)
     (fun W => irrelevant_le_map_situationGradedHom F W)
     (fun W => Stacks.ProjectiveBundle.relativeProjChart_presentationIso_inv F
       (isQuasicoherentPieces_of_isQuasicoherent F)
-      (⟨W.1, show IsAffineOpen W.1 from W.2⟩ : X.AffineZariskiSite))
+      (⟨W.val, show IsAffineOpen W.val from W.property⟩ : X.AffineZariskiSite))
     (fun {W W'} h => (situationGradedHom_res F (isQuasicoherentPieces_of_isQuasicoherent F)
-      W'.1 W.1 h).symm)
+      W'.val W.val h).symm)
     (fun W => isIso_twistMap_of_comp_eq_id _ _ n
       (Stacks.ProjectiveBundle.presentationInv F (isQuasicoherentPieces_of_isQuasicoherent F)
-        (⟨W.1, show IsAffineOpen W.1 from W.2⟩ : X.AffineZariskiSite))
+        (⟨W.val, show IsAffineOpen W.val from W.property⟩ : X.AffineZariskiSite))
       (Stacks.ProjectiveBundle.presentation_hmn F (isQuasicoherentPieces_of_isQuasicoherent F)
-        (⟨W.1, show IsAffineOpen W.1 from W.2⟩ : X.AffineZariskiSite))
+        (⟨W.val, show IsAffineOpen W.val from W.property⟩ : X.AffineZariskiSite))
       (Stacks.ProjectiveBundle.presentation_hnm F (isQuasicoherentPieces_of_isQuasicoherent F)
-        (⟨W.1, show IsAffineOpen W.1 from W.2⟩ : X.AffineZariskiSite)))
+        (⟨W.val, show IsAffineOpen W.val from W.property⟩ : X.AffineZariskiSite)))
 
 /-- **`𝒪_{𝐏(F)}(1)` is the tautological twist**: the degree-one twisting sheaf of the situation
 `Sym(F)` is `Stacks.RelativeProj.tautologicalDatumTwist F`. -/

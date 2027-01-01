@@ -184,19 +184,19 @@ Coherence of each twist is an instance hypothesis, as it is for
 an arbitrary `𝒪_X`-module here, so there is nothing to derive it from.  This is the hypothesis
 `hP` of `AlgebraicGeometry.Space.intersectionNumber_eq_coeff`, named — there the module is
 `i_*𝒪_Z` and the instance is discharged. -/
-def RepresentsTwistedEuler {r : ℕ} (f : X.1 ⟶ yoneda.obj (baseObject k B hk))
+def RepresentsTwistedEuler {r : ℕ} (f : X.obj ⟶ yoneda.obj (baseObject k B hk))
     (hf : IsProper B (Spec (.of k)) hk f)
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n)]
     (P : MvPolynomial (Fin r) ℚ) : Prop :=
   ∀ n : Fin r → ℤ, MvPolynomial.eval (fun j => (n j : ℚ)) P =
-    ((eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n) : ℤ) : ℚ)
+    ((eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n) : ℤ) : ℚ)
 
 /-- **The twisted Euler characteristics of `F` are the values of a rational polynomial of total
 degree at most `d`.**  This is the conclusion of Stacks 0DN4 with the degree bound left as a
@@ -208,15 +208,15 @@ weakening: without it the statement would be *false* whenever `d = ⊥`, since
 `MvPolynomial.totalDegree` is a natural number and its cast is never below `⊥`, whereas the
 source's assertion in that case is that the function vanishes identically.  This is the encoding
 the scheme-level `Stacks.TwistedSheafEuler.IsEulerNumericalPolynomial` uses for Stacks 0BEM. -/
-def HasTwistedEulerPolynomialOfDegreeLE {r : ℕ} (f : X.1 ⟶ yoneda.obj (baseObject k B hk))
+def HasTwistedEulerPolynomialOfDegreeLE {r : ℕ} (f : X.obj ⟶ yoneda.obj (baseObject k B hk))
     (hf : IsProper B (Spec (.of k)) hk f)
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n)]
     (d : WithBot ℕ∞) : Prop :=
   ∃ P : MvPolynomial (Fin r) ℚ, RepresentsTwistedEuler.{u, w} k B hk X f hf F L P ∧
     (P = 0 ∨ (P.totalDegree : WithBot ℕ∞) ≤ d)
@@ -235,36 +235,36 @@ The polynomial is automatically numerical, by
 
 **This is not proved here**, and no Stacks 0DN4 attribute is attached to it; the implementation
 notes name every missing input. -/
-def IsTwistedEulerNumericalPolynomial {r : ℕ} (f : X.1 ⟶ yoneda.obj (baseObject k B hk))
+def IsTwistedEulerNumericalPolynomial {r : ℕ} (f : X.obj ⟶ yoneda.obj (baseObject k B hk))
     (hf : IsProper B (Spec (.of k)) hk f)
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n)] : Prop :=
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n)] : Prop :=
   ∀ (Z : AlgebraicSpaces B (Spec (.of k)) hk) (i : Z ⟶ X),
     IsClosedImmersion B (Spec (.of k)) hk i.hom →
-    ∀ G : Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2,
-      IsCoherent B (Spec (.of k)) hk Z.1 Z.2 G →
+    ∀ G : Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property,
+      IsCoherent B (Spec (.of k)) hk Z.obj Z.property G →
       (F ≅ (modulePushforward B (Spec (.of k)) hk i).obj G) →
       HasTwistedEulerPolynomialOfDegreeLE.{u, w} k B hk X f hf F L
-        (dimension B (Spec (.of k)) hk Z.1 Z.2)
+        (dimension B (Spec (.of k)) hk Z.obj Z.property)
 
 /-! ### Uniqueness and numericality of the representing polynomial -/
 
 section Uniqueness
 
-variable {r : ℕ} (f : X.1 ⟶ yoneda.obj (baseObject k B hk))
+variable {r : ℕ} (f : X.obj ⟶ yoneda.obj (baseObject k B hk))
     (hf : IsProper B (Spec (.of k)) hk f)
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n)]
 
 /-- **A polynomial representing the twisted Euler characteristics is unique.**  Two rational
 polynomials whose values at every integral tuple are `χ(X, F ⊗ L₁^{⊗ n₁} ⊗ ⋯ ⊗ L_r^{⊗ n_r})` are
@@ -310,21 +310,22 @@ private theorem totalDegree_fin_zero (P : MvPolynomial (Fin 0) ℚ) : P.totalDeg
   obtain rfl : i = 0 := Finsupp.ext fun j => j.elim0
   simp
 
-variable (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
-    (F : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (L : Fin 0 → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+variable (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (F : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (L : Fin 0 → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
-    [∀ n : Fin 0 → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L n)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
+    [∀ n : Fin 0 → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L n)]
 
 /-- With no invertible modules the twisted Euler characteristics are the constant `χ(X, F)`, so
 the constant polynomial of that value represents them. -/
 theorem representsTwistedEuler_C_fin_zero :
     RepresentsTwistedEuler.{u, w} k B hk X f hf F L
-      (MvPolynomial.C ((eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L fun _ => 0) : ℤ) : ℚ)) := by
+      (MvPolynomial.C ((eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L
+            fun _ => 0) : ℤ) : ℚ)) := by
   intro n
   obtain rfl : n = fun _ => 0 := funext fun j => j.elim0
   simp
@@ -339,8 +340,8 @@ This measures exactly what the hypothesis of
 `AlgebraicGeometry.Space.hasTwistedEulerPolynomialOfDegreeLE_fin_zero` costs. -/
 theorem hasTwistedEulerPolynomialOfDegreeLE_fin_zero_iff (d : WithBot ℕ∞) :
     HasTwistedEulerPolynomialOfDegreeLE.{u, w} k B hk X f hf F L d ↔
-      (0 ≤ d ∨ eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F L fun _ => 0) = 0) := by
+      (0 ≤ d ∨ eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F L fun _ => 0) = 0) := by
   constructor
   · rintro ⟨P, hP, hP0 | hdeg⟩
     · refine Or.inr ?_
@@ -374,14 +375,14 @@ every case with invertible modules present, is not proved"]
 theorem hasTwistedEulerPolynomialOfDegreeLE_fin_zero
     (Z : AlgebraicSpaces B (Spec (.of k)) hk) (i : Z ⟶ X)
     (_hi : IsClosedImmersion B (Spec (.of k)) hk i.hom)
-    (G : Modules.{u, u} B (Spec (.of k)) hk Z.1 Z.2)
-    (_hG : IsCoherent B (Spec (.of k)) hk Z.1 Z.2 G)
+    (G : Modules.{u, u} B (Spec (.of k)) hk Z.obj Z.property)
+    (_hG : IsCoherent B (Spec (.of k)) hk Z.obj Z.property G)
     (_hF : F ≅ (modulePushforward B (Spec (.of k)) hk i).obj G)
-    (z : points B (Spec (.of k)) hk Z.1) :
+    (z : points B (Spec (.of k)) hk Z.obj) :
     HasTwistedEulerPolynomialOfDegreeLE.{u, w} k B hk X f hf F L
-      (dimension B (Spec (.of k)) hk Z.1 Z.2) :=
+      (dimension B (Spec (.of k)) hk Z.obj Z.property) :=
   (hasTwistedEulerPolynomialOfDegreeLE_fin_zero_iff.{u, w} k B hk X f hf F L _).2
-    (Or.inl (zero_le_dimension B (Spec (.of k)) hk Z.2 z))
+    (Or.inl (zero_le_dimension B (Spec (.of k)) hk Z.property z))
 
 end FinZero
 
@@ -425,19 +426,19 @@ private theorem degreeLE_sub {r : ℕ} {P Q : MvPolynomial (Fin r) ℚ} {d : Wit
   · simpa using Or.inr hP
   exact Or.inr (cast_totalDegree_le_of_le_max (MvPolynomial.totalDegree_sub P Q) hP hQ)
 
-variable {r : ℕ} (f : X.1 ⟶ yoneda.obj (baseObject k B hk))
+variable {r : ℕ} (f : X.obj ⟶ yoneda.obj (baseObject k B hk))
     (hf : IsProper B (Spec (.of k)) hk f)
-    (F₁ F₂ F₃ : Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (F₁ F₂ F₃ : Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    (L : Fin r → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O)).property (L j)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F₁ L n)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F₂ L n)]
-    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F₃ L n)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O)).property (L j)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F₁ L n)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F₂ L n)]
+    [∀ n : Fin r → ℤ, IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F₃ L n)]
     (d : WithBot ℕ∞)
 
 /-- **Additivity of the twisted Euler characteristics**, as a named hypothesis: at every
@@ -453,12 +454,12 @@ the *twisted* sequences — tensoring with an invertible module is exact — has
 modules on an algebraic space here. -/
 def HasAdditiveTwistedEuler : Prop :=
   ∀ n : Fin r → ℤ,
-    eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F₂ L n) =
-      eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F₁ L n) +
-        eulerCharacteristic.{u, w} k B hk X.1 X.2 f hf
-          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 F₃ L n)
+    eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+        (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F₂ L n) =
+      eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F₁ L n) +
+        eulerCharacteristic.{u, w} k B hk X.obj X.property f hf
+          (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property F₃ L n)
 
 /-- **Two out of three, the middle term.**  Granted the additivity of the twisted Euler
 characteristics, if the outer two modules of a short exact sequence satisfy the conclusion of

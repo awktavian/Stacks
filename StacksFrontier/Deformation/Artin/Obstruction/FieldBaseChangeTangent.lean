@@ -89,9 +89,9 @@ public def tangentBaseChangeEquiv :
         Type max (u + 1) v w) ≃
       ((tangentFunctor A' B S hS toS' hA' p
           (((Functor.chosenPullbacks p).pullbackFunctor
-            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).1
+            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).val
           (((Functor.chosenPullbacks p).pullbackFunctor
-            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).2
+            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).property
           hp hRS).functor.obj N : Type max (u + 1) v w) :=
   let : p.IsFibered := hp.isFibered
   ((tangentFunctor A B S hS toS hA p x hx hp hRS).liftEquiv M).trans
@@ -109,9 +109,9 @@ public theorem liftEquiv_tangentBaseChangeEquiv
     letI : p.IsFibered := hp.isFibered
     (tangentFunctor A' B S hS toS' hA' p
           (((Functor.chosenPullbacks p).pullbackFunctor
-            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).1
+            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).val
           (((Functor.chosenPullbacks p).pullbackFunctor
-            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).2
+            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).property
           hp hRS).liftEquiv N
         (tangentBaseChangeEquiv f B S hS toS toS' hA hA' hf M N ψ hψ p hp hRS hbij x hx z) =
       baseChangeLiftClassesEquiv f B S hS toS toS' hA hA' hf M N ψ hψ p hp hRS hbij x hx
@@ -136,18 +136,18 @@ public theorem tangentBaseChangeEquiv_map
         ((tangentFunctor A B S hS toS hA p x hx hp hRS).functor.map φ z) =
       (tangentFunctor A' B S hS toS' hA' p
           (((Functor.chosenPullbacks p).pullbackFunctor
-            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).1
+            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).val
           (((Functor.chosenPullbacks p).pullbackFunctor
-            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).2
+            (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).property
           hp hRS).functor.map φ'
         (tangentBaseChangeEquiv f B S hS toS toS' hA hA' hf M N ψ hψ p hp hRS hbij x hx z) := by
   let : p.IsFibered := hp.isFibered
   set x₀ := ((Functor.chosenPullbacks p).pullbackFunctor
     (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩ with hx₀def
-  set T' := tangentFunctor A' B S hS toS' hA' p x₀.1 x₀.2 hp hRS with hT'def
+  set T' := tangentFunctor A' B S hS toS' hA' p x₀.val x₀.property hp hRS with hT'def
   refine (T'.liftEquiv N').injective ?_
   rw [liftEquiv_tangentBaseChangeEquiv]
-  refine isPullbackOfSquareZeroLift_unique A' B S hS toS' hA' p x₀.1 x₀.2 hp φ'
+  refine isPullbackOfSquareZeroLift_unique A' B S hS toS' hA' p x₀.val x₀.property hp φ'
     (a := T'.liftEquiv N
       (tangentBaseChangeEquiv f B S hS toS toS' hA hA' hf M N ψ hψ p hp hRS hbij x hx z)) ?_ ?_
   · rw [liftEquiv_tangentBaseChangeEquiv]
@@ -232,9 +232,9 @@ public theorem tangentBaseChangeEquiv_add
     (fstP + sndP) (fstQ + sndQ) hcsum p hp hRS hbijω hbij x hx t
   have hga : ∀ b : ((tangentFunctor A' B S hS toS' hA' p
         (((Functor.chosenPullbacks p).pullbackFunctor
-          (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).1
+          (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).val
         (((Functor.chosenPullbacks p).pullbackFunctor
-          (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).2
+          (algebraOverMapOfRingHom f B S hS toS toS' hA hA' hf)).obj ⟨x, hx⟩).property
         hp hRS).functor.obj Q : Type max (u + 1) v w),
       (tangentFunctor A' B S hS toS' hA' p _ _ hp hRS).functor.map (fstQ + sndQ) b =
         (tangentFunctor A' B S hS toS' hA' p _ _ hp hRS).functor.map fstQ b +

@@ -336,28 +336,28 @@ theorem isUnramified_iff_at_identity (G : GroupAlgebraicSpace B S hS Bs hBs)
     exact hpointwise _
   intro h
   let W := unramifiedLocus B S hS G.property G.obj.X.hom
-  have hWrange : Set.range (pointsMap B S hS W.1.toFunctor W.1.ι) =
+  have hWrange : Set.range (pointsMap B S hS W.val.toFunctor W.val.ι) =
       {x : points B S hS G.obj.X.left | IsUnramifiedAt B S hS G.obj.X.hom x} :=
     range_pointsMap_unramifiedLocus B S hS G.property G.obj.X.hom
   obtain ⟨e, he⟩ :=
-    (factorsThrough_openSubspace_iff_points B S hS G.property hBs W.1 W.2
+    (factorsThrough_openSubspace_iff_points B S hS G.property hBs W.val W.property
       (MonObj.one (X := G.obj.X)).left).mpr (by
         rw [hWrange]
         rintro z ⟨b, rfl⟩
         exact h b)
-  have hdiagW : IsOpenImmersion B S hS (pullback.diagonal (W.1.ι ≫ G.obj.X.hom)) :=
-    isOpenImmersion_diagonal_of_isUnramified B S hS W.2.1 hBs _
+  have hdiagW : IsOpenImmersion B S hS (pullback.diagonal (W.val.ι ≫ G.obj.X.hom)) :=
+    isOpenImmersion_diagonal_of_isUnramified B S hS W.property.1 hBs _
       (isUnramified_ι_of_range_eq_setOf_isUnramifiedAt B S hS G.property hBs G.obj.X.hom
-        W.1 W.2 hWrange)
-  have hsection : e ≫ W.1.ι ≫ G.obj.X.hom = 𝟙 Bs := by
+        W.val W.property hWrange)
+  have hsection : e ≫ W.val.ι ≫ G.obj.X.hom = 𝟙 Bs := by
     rw [← Category.assoc, he]
     simp
   have heOpen : IsOpenImmersion B S hS e :=
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-      (isPullback_section_diagonal (W.1.ι ≫ G.obj.X.hom) e hsection) hdiagW
+      (isPullback_section_diagonal (W.val.ι ≫ G.obj.X.hom) e hsection) hdiagW
   have honeOpen : IsOpenImmersion B S hS (MonObj.one (X := G.obj.X)).left := by
     rw [← he]
-    exact (openImmersions B S hS).comp_mem e W.1.ι heOpen W.2.2
+    exact (openImmersions B S hS).comp_mem e W.val.ι heOpen W.property.2
   exact isUnramified_of_isOpenImmersion_pullbackDiagonal B S hS G.property hBs G.obj.X.hom hG
     ((MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
       (isPullback_diagonal_identity B S hS G.obj.X).flip honeOpen)

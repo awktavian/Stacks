@@ -137,17 +137,17 @@ public noncomputable def shiftModuleTowerLimitEquiv
     (shiftModuleTower T t hsurj hker).limit ≃ₗ[A] moduleTowerLimit T t := by
   let S := shiftModuleTower T t hsurj hker
   let f : S.limit →ₗ[A] moduleTowerLimit T t := {
-    toFun := fun x => ⟨fun n => x.1 (n + 1), fun n => by
-      change t n (x.1 (n + 1 + 1)) = x.1 (n + 1)
-      exact x.2 (n + 1)⟩
+    toFun := fun x => ⟨fun n => x.val (n + 1), fun n => by
+      change t n (x.val (n + 1 + 1)) = x.val (n + 1)
+      exact x.property (n + 1)⟩
     map_add' _ _ := rfl
     map_smul' _ _ := rfl }
   let g : moduleTowerLimit T t →ₗ[A] S.limit := {
-    toFun := fun x => ⟨(fun n => Nat.casesOn n (0 : Fin 0 → A) (fun k => x.1 k)), by
+    toFun := fun x => ⟨(fun n => Nat.casesOn n (0 : Fin 0 → A) (fun k => x.val k)), by
       intro n
       cases n with
       | zero => funext i; exact Fin.elim0 i
-      | succ k => exact x.2 k⟩
+      | succ k => exact x.property k⟩
     map_add' := by
       intro x y
       apply Subtype.ext
@@ -169,8 +169,8 @@ public noncomputable def shiftModuleTowerLimitEquiv
     funext n
     cases n with
     | zero =>
-        change (g (f x)).1 0 = x.1 0
-        change (0 : Fin 0 → A) = x.1 0
+        change (g (f x)).val 0 = x.val 0
+        change (0 : Fin 0 → A) = x.val 0
         funext i
         exact Fin.elim0 i
     | succ k => rfl)
@@ -181,7 +181,7 @@ public noncomputable def moduleTowerLimitProj
     [∀ n, AddCommGroup (T n)] [∀ n, Module A (T n)]
     (t : ∀ n, T (n + 1) →ₗ[A] T n) (n : ℕ) :
     moduleTowerLimit T t →ₗ[A] T n where
-  toFun x := x.1 n
+  toFun x := x.val n
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -331,8 +331,8 @@ public theorem limit_lift_functorNatSection_π
   let sh := equivShrink (F ⋙ forget (ModuleCat A)).sections s
   let c : Cone F := ModuleCat.HasLimits.limitCone F
   have hs : (c.π.app (op n)).hom sh = x n := by
-    show ModuleCat.limitπLinearMap F (op n) sh = x n
-    show ((equivShrink (F ⋙ forget (ModuleCat A)).sections).symm
+    change ModuleCat.limitπLinearMap F (op n) sh = x n
+    change ((equivShrink (F ⋙ forget (ModuleCat A)).sections).symm
       (equivShrink (F ⋙ forget (ModuleCat A)).sections s)).val (op n) = x n
     rw [Equiv.symm_apply_apply]
     rfl
@@ -353,7 +353,7 @@ public theorem moduleLimit_projection_surjective
     fun k => (F.map (homOfLE (Nat.le_succ k)).op).hom
   intro y
   obtain ⟨x, hx⟩ := invLimit.proj_surjective T t hsurj n y
-  exact ⟨_, limit_lift_functorNatSection_π F x.1 x.2 n |>.trans hx⟩
+  exact ⟨_, limit_lift_functorNatSection_π F x.val x.property n |>.trans hx⟩
 
 /-- The map from the categorical limit of `F : ℕᵒᵖ ⥤ ModuleCat A` to the module of compatible
 families, given by the limit projections. -/
@@ -377,19 +377,20 @@ public noncomputable def moduleLimitTowerEquiv
       intro x y hxy
       apply Concrete.limit_ext F x y
       intro j
-      exact congrArg (fun z => z.1 j.unop) hxy, by
+      exact congrArg (fun z => z.val j.unop) hxy, by
       intro y
       refine ⟨(limit.lift F (ModuleCat.HasLimits.limitCone F)).hom
-        (equivShrink (F ⋙ forget (ModuleCat A)).sections (functorNatSection F y.1 y.2)), ?_⟩
+        (equivShrink (F ⋙ forget (ModuleCat A)).sections
+          (functorNatSection F y.val y.property)), ?_⟩
       apply Subtype.ext
       funext n
-      exact limit_lift_functorNatSection_π F y.1 y.2 n⟩
+      exact limit_lift_functorNatSection_π F y.val y.property n⟩
 
 /-- The components of `moduleLimitTowerEquiv` are the limit projections. -/
 public theorem moduleLimitTowerEquiv_apply_coe
     {A : Type u} [CommRing A] (F : ℕᵒᵖ ⥤ ModuleCat.{u} A)
     (x : (limit F : ModuleCat.{u} A)) (n : ℕ) :
-    ((moduleLimitTowerEquiv F) x).1 n = (limit.π F (op n)).hom x := rfl
+    ((moduleLimitTowerEquiv F) x).val n = (limit.π F (op n)).hom x := rfl
 
 /-- The kernel of the projection from the limit onto level `n` is the `(n+1)`-st ideal-power
 multiple of the limit. -/
@@ -477,7 +478,7 @@ public theorem exists_desc_of_ker_le
   let f := (LinearMap.ker p.hom).liftQ q.hom hk
   refine ⟨ModuleCat.ofHom (f.comp e.symm.toLinearMap), ?_⟩
   ext x
-  show f (e.symm (e (Submodule.Quotient.mk x))) = q.hom x
+  change f (e.symm (e (Submodule.Quotient.mk x))) = q.hom x
   rw [e.symm_apply_apply]
   rfl
 
@@ -495,7 +496,7 @@ public theorem exists_natTrans_of_limitHom
   have hd (n : ℕᵒᵖ) : ∃ f : F.obj n ⟶ G.obj n,
       limit.π F n ≫ f = l ≫ limit.π G n := by
     apply exists_desc_of_ker_le _ _ (hs n.unop)
-    show LinearMap.ker (limit.π F (op n.unop)).hom ≤
+    change LinearMap.ker (limit.π F (op n.unop)).hom ≤
       LinearMap.ker ((limit.π G (op n.unop)).hom.comp l.hom)
     rw [hF, LinearMap.ker_comp, hG]
     exact Submodule.smul_top_le_comap_smul_top _ _
@@ -556,7 +557,7 @@ public theorem finiteModule_isAdicComplete
     (M : Type u) [AddCommGroup M] [Module R M] [Module.Finite R M] :
     IsAdicComplete I M :=
   isAdicComplete_of_iInf_smul_eq_bot I
-    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson_bot I))
+    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson I))
 
 /-- A finite module over the `I`-adic completion of a Noetherian ring is `I`-adically complete
 as a module over the ring itself. -/
@@ -580,7 +581,7 @@ public theorem completion_exists_approximation {A : Type u} [CommRing A]
     (AdicCompletion.eval I A n r)
   refine ⟨a, ?_⟩
   rw [AdicCompletion.pow_smul_top_eq_ker_eval hI]
-  show AdicCompletion.eval I A n (r - AdicCompletion.of I A a) = 0
+  change AdicCompletion.eval I A n (r - AdicCompletion.of I A a) = 0
   rw [map_sub, AdicCompletion.eval_of, ha, sub_self]
 
 /-- Scaling by an element of the completion and by one of its approximations agree modulo

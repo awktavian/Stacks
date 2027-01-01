@@ -15,21 +15,28 @@ then the locus of points of `|X'|` at which the inverse image `(g')^*F` is flat 
 inverse image, under `|g'| : |X'| ⟶ |X|`, of the open subset of Stacks 05WV — the locus of
 points of `|X|` at which `F` is flat over `Y`.
 
+Stacks 05WW itself, for a module of finite presentation on the small étale site and with no
+hypothesis beyond the source's own, is
+`flatLocus_modulePullback_eq_preimage_and_isOpen_of_isFinitePresentationOnSite`
+of `StacksFrontier/AlgebraicGeometry/Spaces/FlatModuleLocusBaseChangeFinitePresentation.lean`, which
+uses the proved Stacks 05VW at a geometric point.  This file gives the same two statements for
+a module whose quasi-coherence and finite presentation are read on the étale scheme charts, a
+reading under which the comparison with geometric points is not available; there the module
+form of Stacks 05VW at a point is an assumption of the statements.
+
 ## Main definitions
 
-* `AlgebraicGeometry.Space.IsFlatAtPointStableUnderBaseChange` is **Stacks 05VW read at a
-  point**, carried as a hypothesis; see the section below for what it asserts and why it is a
-  hypothesis.
+* `AlgebraicGeometry.Space.IsFlatAtPointStableUnderBaseChange`: the assertion of Stacks 05VW
+  at a point for modules quasi-coherent on the étale scheme charts.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.flatLocus_modulePullback_eq_preimage`: the set equality of
-  **Stacks 05WW**, from flatness of `g` and the carried Stacks 05VW.
-* `AlgebraicGeometry.Space.flatLocus_modulePullback_eq_preimage_and_isOpen`: **Stacks 05WW** as
-  the source states it — the locus on `|X'|` is the inverse image of the locus on `|X|`, which
-  is open by Stacks 05WV, so that locus is open as well.
+* `AlgebraicGeometry.Space.flatLocus_modulePullback_eq_preimage`: the set equality of Stacks
+  05WW for a module quasi-coherent on the charts, assuming that assertion.
+* `AlgebraicGeometry.Space.flatLocus_modulePullback_eq_preimage_and_isOpen`: the same, together
+  with openness of the locus by Stacks 05WV.
 
-## Stacks 05VW and why it is carried
+## Stacks 05VW for modules quasi-coherent on the charts
 
 The source proves Stacks 05WW by citing Stacks 05VW (Morphisms of Spaces, Lemma 67.31.3), which
 for a cartesian square as above, a quasi-coherent `F` and a point `x'` of `|X'|` over
@@ -52,13 +59,13 @@ What the assertion below asks for is weaker: it reads quasi-coherence *chartwise
 file take and of which the chart-free reading of the flat locus is not available — the passage
 `AlgebraicGeometry.Space.isQuasicoherentOnCharts_of_isQuasicoherentOnSite` runs the other way,
 and no passage from the chartwise condition to the site condition exists.  So the assertion is
-carried here as the hypothesis `h05VW`, as it is carried as the field
+an assumption of the results here, as it is the field
 `AlgebraicGeometry.Space.ModulePullbackStability.flat` of
 `StacksFrontier/AlgebraicGeometry/Quot/CoherentStackFibered.lean` and as
 `AlgebraicGeometry.Space.FlatnessSituation.IsFlatStableUnderBaseChange` of
 `StacksFrontier/AlgebraicGeometry/Spaces/UniversalFlattening.lean`.  Following the last of these,
-the carried assertion is a definition rather than a repeated quantifier block, and it carries no
-tag: it is a hypothesis-carrying form of Stacks 05VW, not a proof of it.
+the assertion is a definition rather than a repeated quantifier block, and it carries no tag: it
+states Stacks 05VW for chartwise quasi-coherent modules, it does not prove it.
 
 It is quantified over all cartesian squares, modules and points, as the source lemma is, so the
 cartesian square of the results below is consumed by it and nothing about flatness at a point
@@ -109,11 +116,12 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-! ### Stacks 05VW at a point, carried as a hypothesis -/
+/-! ### Stacks 05VW at a point, for modules quasi-coherent on the charts -/
 
-/-- **Stacks 05VW read at a point**, as an assertion to be carried as a hypothesis: in every
-cartesian square of algebraic spaces over `S` with `f : X ⟶ Y`, `g : Y' ⟶ Y`, `f' : X' ⟶ Y'`
-and `g' : X' ⟶ X`, for every quasi-coherent `𝒪_X`-module `F` and every point `x'` of `|X'|`,
+/-- The assertion of Stacks 05VW at a point, for modules quasi-coherent on the étale scheme
+charts: in every cartesian square of algebraic spaces over `S` with `f : X ⟶ Y`,
+`g : Y' ⟶ Y`, `f' : X' ⟶ Y'` and `g' : X' ⟶ X`, for every quasi-coherent `𝒪_X`-module `F`
+and every point `x'` of `|X'|`,
 
 1. if `F` is flat over `Y` at the image of `x'` in `|X|`, then the inverse image `(g')^*F` is
    flat over `Y'` at `x'`; and
@@ -124,53 +132,60 @@ Flatness at a point is membership of `AlgebraicGeometry.Space.flatLocus`, the so
 Stacks 05VV part (1), and quasi-coherence is read on the étale scheme charts, as Stacks 05VU
 and Stacks 0DLR do.
 
-This is a hypothesis-carrying form of Stacks 05VW, not a proof of it, and it therefore carries
-no tag.  Stacks 05VW at a point *is* proved for a module quasi-coherent on the small étale site;
-it is the chartwise reading of quasi-coherence here that puts it out of reach.  See the module
-docstring, and for the other places in the tree that carry the same assertion. -/
+This states Stacks 05VW for chartwise quasi-coherent modules and does not prove it, so it
+carries no tag.  Stacks 05VW at a point *is* proved for a module quasi-coherent on the small
+étale site; it is the chartwise reading of quasi-coherence here that puts it out of reach.  See
+the module docstring, also for the other places in the tree that use the same assertion. -/
 def IsFlatAtPointStableUnderBaseChange : Prop :=
   ∀ {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'} {g' : X' ⟶ X},
     IsPullback g'.hom f'.hom f.hom g.hom →
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, IsQuasicoherentOnCharts B S hS X.2 F →
-        ∀ x' : points B S hS X'.1,
-          (pointsMap B S hS X'.1 g'.hom x' ∈ flatLocus B S hS X.2 f.hom F →
-              x' ∈ flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) ∧
-            (IsFlatAt B S hS g.hom (pointsMap B S hS X'.1 f'.hom x') →
-              x' ∈ flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) →
-                pointsMap B S hS X'.1 g'.hom x' ∈ flatLocus B S hS X.2 f.hom F)
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, IsQuasicoherentOnCharts B S hS X.property F →
+        ∀ x' : points B S hS X'.obj,
+          (pointsMap B S hS X'.obj g'.hom x' ∈ flatLocus B S hS X.property f.hom F →
+              x' ∈ flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) ∧
+            (IsFlatAt B S hS g.hom (pointsMap B S hS X'.obj f'.hom x') →
+              x' ∈ flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) →
+                pointsMap B S hS X'.obj g'.hom x' ∈ flatLocus B S hS X.property f.hom F)
 
 /-! ### The flat locus of the base change -/
 
 variable {X Y X' Y' : AlgebraicSpaces B S hS}
 
-/-- **Stacks 05WW, the set equality.** In a cartesian square of algebraic spaces over `S` with
+/-- The set equality of Stacks 05WW for a module quasi-coherent on the étale scheme charts,
+assuming Stacks 05VW at a point for such modules.  For a module of finite presentation on the
+small étale site, where Stacks 05VW is proved, the equality needs no such assumption and is
+`AlgebraicGeometry.Space.flatLocus_modulePullback_eq_preimage_of_isFinitePresentationOnSite`.
+
+In a cartesian square of algebraic spaces over `S` with
 `f : X ⟶ Y`, `g : Y' ⟶ Y`, `f' : X' ⟶ Y'` and `g' : X' ⟶ X` whose base morphism `g` is flat,
 the locus of points of `|X'|` at which the inverse image `(g')^*F` of a quasi-coherent
 `𝒪_X`-module is flat over `Y'` is the inverse image under `|g'| : |X'| ⟶ |X|` of the locus of
 points of `|X|` at which `F` is flat over `Y`.
 
-Both inclusions are the two implications of Stacks 05VW at a point, carried as `h05VW`: the
+Both inclusions are the two implications of Stacks 05VW at a point, the assumption `h05VW`: the
 inclusion `⊆` is its second implication, flatness of `g` being read pointwise by Stacks 03MM
 (`AlgebraicGeometry.Space.isFlat_iff_forall_isFlatAt`), and the inclusion `⊇` is its first.  The
 finite-presentation hypotheses of Stacks 05WW are not needed for the equality; they are what
 makes the right-hand side open, by Stacks 05WV, and are carried by
 `AlgebraicGeometry.Space.flatLocus_modulePullback_eq_preimage_and_isOpen`. -/
-@[stacks 05WW "the set equality, with Stacks 05VW at a point carried as the hypothesis \
-`h05VW`; the finite-presentation hypotheses of the source are not needed for it and enter \
-through Stacks 05WV in flatLocus_modulePullback_eq_preimage_and_isOpen"]
 theorem flatLocus_modulePullback_eq_preimage
     (h05VW : IsFlatAtPointStableUnderBaseChange B S hS) {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : IsQuasicoherentOnCharts B S hS X.2 F)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : IsQuasicoherentOnCharts B S hS X.property F)
     (hg : IsFlat B S hS g.hom) :
-    flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) =
-      pointsMap B S hS X'.1 g'.hom ⁻¹' flatLocus B S hS X.2 f.hom F :=
+    flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) =
+      pointsMap B S hS X'.obj g'.hom ⁻¹' flatLocus B S hS X.property f.hom F :=
   Set.ext fun x' =>
     ⟨fun hx' => (h05VW sq F hqc x').2
       ((isFlat_iff_forall_isFlatAt B S hS g.hom).1 hg _) hx',
      fun hx => (h05VW sq F hqc x').1 hx⟩
 
-/-- **Stacks 05WW.** Let a cartesian square of algebraic spaces over `S` be given, with
+/-- Stacks 05WW for a module quasi-coherent of finite presentation on the étale scheme charts,
+assuming Stacks 05VW at a point for such modules.  For a module of finite presentation on the
+small étale site this is proved with no such assumption, as
+`flatLocus_modulePullback_eq_preimage_and_isOpen_of_isFinitePresentationOnSite`.
+
+Let a cartesian square of algebraic spaces over `S` be given, with
 `f : X ⟶ Y`, `g : Y' ⟶ Y`, `f' : X' ⟶ Y'` and `g' : X' ⟶ X`.  Assume `g` is flat, `f` is
 locally of finite presentation, and the `𝒪_X`-module `F` is quasi-coherent of finite
 presentation on the étale scheme charts.  Then the locus of points of `|X'|` at which the
@@ -178,26 +193,25 @@ inverse image `(g')^*F` is flat over `Y'` is the inverse image under `|g'| : |X'
 open subset of Stacks 05WV, and is therefore itself open.
 
 The equality is `AlgebraicGeometry.Space.flatLocus_modulePullback_eq_preimage`, which is where
-the carried Stacks 05VW and the flatness of `g` are used.  Openness of the subset of `|X|` is
+the assumed Stacks 05VW and the flatness of `g` are used.  Openness of the subset of `|X|` is
 Stacks 05WV, `AlgebraicGeometry.Space.isOpen_flatLocus_of_isFinitePresentationOnCharts`, which
 is where the two finite-presentation hypotheses are used, and the map on points is continuous by
 clause (2) of Stacks 03BX. -/
-@[stacks 05WW "the locus on the base change is the inverse image of the open subset of \
-Stacks 05WV, hence open; Stacks 05VW at a point is carried as the hypothesis `h05VW`"]
 theorem flatLocus_modulePullback_eq_preimage_and_isOpen
     (h05VW : IsFlatAtPointStableUnderBaseChange B S hS) {f : X ⟶ Y} {g : Y' ⟶ Y} {f' : X' ⟶ Y'}
     {g' : X' ⟶ X} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hg : IsFlat B S hS g.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hg : IsFlat B S hS g.hom)
     (hf : IsLocallyOfFinitePresentation B S hS f.hom)
-    (hqc : IsQuasicoherentOnCharts B S hS X.2 F)
-    (hfp : IsFinitePresentationOnCharts B S hS X.2 F) :
-    flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) =
-        pointsMap B S hS X'.1 g'.hom ⁻¹' flatLocus B S hS X.2 f.hom F ∧
-      IsOpen (flatLocus B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F)) := by
+    (hqc : IsQuasicoherentOnCharts B S hS X.property F)
+    (hfp : IsFinitePresentationOnCharts B S hS X.property F) :
+    flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) =
+        pointsMap B S hS X'.obj g'.hom ⁻¹' flatLocus B S hS X.property f.hom F ∧
+      IsOpen (flatLocus B S hS X'.property f'.hom ((modulePullback B S hS g').obj F)) := by
   have heq := flatLocus_modulePullback_eq_preimage B S hS h05VW sq F hqc hg
   refine ⟨heq, ?_⟩
   rw [heq]
-  exact (isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS X.2 f.hom F hf hqc hfp).preimage
+  exact (isOpen_flatLocus_of_isFinitePresentationOnCharts B S hS X.property f.hom F hf hqc
+      hfp).preimage
     (continuous_pointsMap B S hS g'.hom)
 
 end AlgebraicGeometry.Space

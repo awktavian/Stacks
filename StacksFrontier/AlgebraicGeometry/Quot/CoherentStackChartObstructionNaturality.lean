@@ -21,6 +21,8 @@ under the map of pulled-back ideals.
   the transport in the thickening.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -28,7 +30,6 @@ open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe u
@@ -52,7 +53,7 @@ section Transport
 
 variable [HasExt.{u + 1} (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf
     (smallEtaleRingedTopos B S hS (D.relativeSquareSituation.space x.T)).O))]
-  [HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2)]
+  [HasExt.{u + 1} (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property)]
 
 /-- **The transport of `Ext²` classes to the `Ext` groups of `x` is natural in the thickening.** -/
 theorem extGroupMap_obstructionTransport

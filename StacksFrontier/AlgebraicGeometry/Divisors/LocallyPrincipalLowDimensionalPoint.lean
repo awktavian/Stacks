@@ -42,7 +42,7 @@ theorem exists_mem_support_ringKrullDim_stalk_le_one {X : Scheme.{u}} [IsLocally
     rw [Set.not_nonempty_iff_eq_empty] at h
     exact hne ((Scheme.IdealSheafData.support_eq_bot_iff D).1 (SetLike.coe_injective h))
   obtain ⟨W, hxW, ⟨e, he⟩⟩ := hD x
-  have hWa : IsAffineOpen (W : X.Opens) := W.2
+  have hWa : IsAffineOpen (W : X.Opens) := W.property
   have : IsNoetherianRing Γ(X, W) := IsLocallyNoetherian.component_noetherian W
   set P := hWa.primeIdealOf ⟨x, hxW⟩ with hP
   have hPx : hWa.fromSpec P = x := hWa.fromSpec_primeIdealOf ⟨x, hxW⟩

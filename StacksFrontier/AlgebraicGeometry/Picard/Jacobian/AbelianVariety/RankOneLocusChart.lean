@@ -27,6 +27,10 @@ of `Stacks.PicardFunctor.smoothOfRelativeDimension_of_representsOpen`.
 * [Stacks Project, Tag 0BA0](https://stacks.math.columbia.edu/tag/0BA0)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -121,8 +125,8 @@ theorem exists_rankOneChart
       (∃ h : T.left ⟶ Wo.toScheme, h ≫ Wo.ι = m.left) →
         kernelMap f σ hσ m u₀ ∈ rankOneLocus f σ hσ T := by
     intro T m hm
-    obtain ⟨e, he⟩ := hW T
-    have h := (e ⟨m, hm⟩).2
+    refine (hW T).elim fun e he => ?_
+    have h := (e ⟨m, hm⟩).property
     rwa [he] at h
   obtain ⟨j, hjdef⟩ := R.homEquiv.surjective (κ Wb (kernelMap f σ hσ (Φ.map i) u₀))
   have hj : ∀ {T : BigFppfOver B (Spec (.of k)) hk} (t : T ⟶ Wb),
@@ -144,8 +148,7 @@ theorem exists_rankOneChart
   · -- `F` is open
     intro T c
     obtain ⟨c', rfl⟩ := (hκ T).2 c
-    obtain ⟨U, hU⟩ := hopenr (Φ.obj T) c'
-    refine ⟨U, fun {T'} h => ?_⟩
+    refine (hopenr (Φ.obj T) c').elim fun U hU => ⟨U, fun {T'} h => ?_⟩
     rw [hnat, hmemF]
     exact (hU (Φ.map h)).trans (exists_comp_ι_eq_iff_range_subset U _)
   · -- the class of `j` is in `F`
@@ -205,7 +208,7 @@ theorem exists_rankOneChart
         (RigidifiedPicard.picardFunctor f σ hσ).map
           (Over.homMk α (Category.comp_id α) : Over.mk α ⟶ Over.mk (𝟙 (Spec (.of k)))).op r₀ :=
       congrArg (fun m => kernelMap f σ hσ m r₀) hv
-    rwa [e4]
+    exact (congrArg (· + c' ∈ rankOneLocus f σ hσ (Φ.obj T)) e4).mpr hr₀
 
 end Stacks.PicardFunctor
 

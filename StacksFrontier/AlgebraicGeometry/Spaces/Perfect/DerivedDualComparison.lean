@@ -29,6 +29,16 @@ pullback along any morphism of algebraic spaces when `E` is perfect: `Lf^*(E^∨
 * [Stacks Project, Tag 08I3](https://stacks.math.columbia.edu/tag/08I3)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -48,8 +58,8 @@ model of the small étale site, is canonically isomorphic to `smallEtaleDerivedD
 on the model of the small étale ringed topos.  Both are the value at `𝒪_X` of a right adjoint of
 `- ⊗^𝐋 E`, and right adjoints are unique up to unique isomorphism. -/
 def derivedDualIsoSmallEtaleDerivedDual (X : AlgebraicSpaces B S hS)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
-    derivedDual B S hS X.1 X.2 E ≅ smallEtaleDerivedDual B S hS X E :=
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
+    derivedDual B S hS X.obj X.property E ≅ smallEtaleDerivedDual B S hS X E :=
   RingedSite.essentiallySmallDerivedDualIso _ E ≪≫
     ((RingedSite.essentiallySmallDerivedTensorSheafHomAdjunction _ E).rightAdjointUniq
       (smallEtaleDerivedTensorSheafHomAdjunction B S hS X E)).app _
@@ -58,10 +68,10 @@ def derivedDualIsoSmallEtaleDerivedDual (X : AlgebraicSpaces B S hS)
 `AlgebraicGeometry.Space.derivedDual`: for `f : X ⟶ Y` and `E ∈ D(𝒪_Y)` perfect,
 `Lf^*(E^∨) ≅ (Lf^*E)^∨`. -/
 def smallEtaleDerivedModulePullbackDerivedDualIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (E : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
-    (hE : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect E) :
-    (smallEtaleDerivedModulePullback B S hS f).obj (derivedDual B S hS Y.1 Y.2 E) ≅
-      derivedDual B S hS X.1 X.2 ((smallEtaleDerivedModulePullback B S hS f).obj E) :=
+    (E : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
+    (hE : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect E) :
+    (smallEtaleDerivedModulePullback B S hS f).obj (derivedDual B S hS Y.obj Y.property E) ≅
+      derivedDual B S hS X.obj X.property ((smallEtaleDerivedModulePullback B S hS f).obj E) :=
   (smallEtaleDerivedModulePullback B S hS f).mapIso (derivedDualIsoSmallEtaleDerivedDual Y E) ≪≫
     smallEtaleDerivedModulePullbackDualIso f E hE ≪≫
     (derivedDualIsoSmallEtaleDerivedDual X _).symm

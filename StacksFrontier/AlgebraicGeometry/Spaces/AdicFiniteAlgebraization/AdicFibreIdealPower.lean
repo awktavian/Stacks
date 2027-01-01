@@ -70,7 +70,7 @@ theorem idealPow_baseIdealSheaf_obj_of_isAffine (n : ℕ) (V : SmallEtale B (Spe
   rw [idealPowSubmodule_unit_eq_idealPow] at h
   change (Stacks.Sites.idealPow (baseIdealSheaf A ⟨X, hX⟩ I) (n + 1)).obj (op V) = _ at h
   refine h.trans ?_
-  show chartSectionIdeal B (Spec (.of A)) hA X hX (baseIdealSheaf A ⟨X, hX⟩ I) V ^ (n + 1) •
+  change chartSectionIdeal B (Spec (.of A)) hA X hX (baseIdealSheaf A ⟨X, hX⟩ I) V ^ (n + 1) •
     (⊤ : Ideal (chartRing B (Spec (.of A)) hA X hX V)) = _
   rw [smul_eq_mul, Ideal.mul_top]
   exact congrArg (· ^ (n + 1)) (baseIdealSheaf_obj_of_isAffine A ⟨X, hX⟩ I V hV)
@@ -96,7 +96,7 @@ theorem kernelIdealSheaf_adicFibreFstHom_eq_idealPow (n : ℕ) :
       Stacks.Sites.idealPow (baseIdealSheaf A ⟨X, hX⟩ I) (n + 1) := by
   refine structureSubmodule_ext_of_forall_isAffine B (Spec (.of A)) hA ⟨X, hX⟩ _ _
     fun V hV => ?_
-  have : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj V.1.left) := hV
+  have : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj V.obj.left) := hV
   rw [kernelIdealSheaf_adicFibreFstHom_obj_of_isAffine]
   refine Eq.trans ?_ (idealPow_baseIdealSheaf_obj_of_isAffine A I B hA hX n V hV).symm
   exact map_map_pow_of_comp_eq _ _ _ (appTop_chartToBaseObject_comp_ΓSpecIso_inv A B hA hX V) I

@@ -153,7 +153,7 @@ common intersection (every point lies in the complement of some `D i`) and `L i`
 theorem exists_isAmpleFamily_of_isAmpleOnComplement_cover {m : ℕ}
     (D : Fin m → X.IdealSheafData) (L : Fin m → X.Modules)
     (hD : ∀ i, Stacks.Divisors.IsEffectiveCartierDivisor (D i))
-    (hL : ∀ i, Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i))
+    (hL : ∀ i, Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i))
     (hcover : ∀ x : X, ∃ i, x ∈ (D i).support.compl)
     (hample : ∀ i, IsAmpleOnComplement (D i) (L i)) :
     ∃ (J : Type u) (N : J → X.Modules), X.IsAmpleFamily N := by

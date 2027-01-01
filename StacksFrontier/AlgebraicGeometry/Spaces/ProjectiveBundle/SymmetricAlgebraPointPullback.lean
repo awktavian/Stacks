@@ -40,7 +40,7 @@ namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   (E : SheafOfModules.{u} (structureRingSheaf B S hS X)) (T : BigFppfOver B S hS)
-  (g : yoneda.obj T ⟶ X.1)
+  (g : yoneda.obj T ⟶ X.obj)
 
 /-- **The comparison `Sym(g^*ℰ) ⟶ g^*Sym(ℰ)`** at a scheme point `g`: the unital homomorphism
 out of the symmetric algebra of `g^*ℰ` extending the pullback of the generator of `Sym(ℰ)`. -/
@@ -58,7 +58,7 @@ noncomputable def symmetricAlgebraPointPullbackHom :
       ((modulePullback B S hS (pointHom g)).obj E))
 
 /-- **The comparison `Sym(g^*ℰ) ⟶ g^*Sym(ℰ)` is an isomorphism in every degree.** -/
-instance isIso_symmetricAlgebraPointPullbackHom_app (n : ℤ) :
+theorem isIso_symmetricAlgebraPointPullbackHom_app (n : ℤ) :
     IsIso ((symmetricAlgebraPointPullbackHom E T g).app n) :=
   Stacks.Sheaves.GradedAlgebraEssentiallySmall.isIso_symmetricPullbackHom_app
     (X := smallEtaleRingedTopos B S hS (yonedaSpace B S hS T))
@@ -71,6 +71,8 @@ instance isIso_symmetricAlgebraPointPullbackHom_app (n : ℤ) :
       ((modulePullback B S hS (pointHom g)).obj E))
     (fun V x y => eq_of_heq (symmetricAlgebra_mul_comm B S hS (yonedaSpace B S hS T)
       ((modulePullback B S hS (pointHom g)).obj E) 1 1 V x y)) n
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_symmetricAlgebraPointPullbackHom_app
 
 /-- The comparison carries the generator of `Sym(g^*ℰ)` to the pullback of the generator of
 `Sym(ℰ)`. -/

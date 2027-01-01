@@ -206,7 +206,7 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
   commutation of the square of topoi, which is `...SmallSite.crisZariskiSquare`, nor the Leray
   coherence named in `crisCohomologyMap`'s docstring, which is
   `...SmallSite.crisZariskiLerayCoherence`: it is [Stacks, Proposition 07LG]
-  (`...SmallSite.crystalPairDeRhamComplex_computesCohomology`), through [Stacks, Tag 07Q9],
+  (`...SmallSite.crystalPairDeRhamDerivedPlusIso`), through [Stacks, Tag 07Q9],
   together with the monomorphism of `ℋ^0` that the cokernel half needs
   (`...SmallSite.mono_zariskiDirectImage_map_crisModuleUnit_of_isIteratedAlphaPCover`).
 
@@ -251,8 +251,8 @@ Where the tags are, and what this file contributes to them:
   directly.
 * **The mathematical content of [Stacks, Tag 07Q9]** is [Stacks, Proposition 07LG], the
   computation of the cohomology of a crystal in quasi-coherent modules by the de Rham complex of
-  the divided power envelope — `...SmallSite.crystalPairDeRhamComplex_computesCohomology` of
-  `SmallSite/CrystalDeRhamComputesCohomology.lean` — together with [Stacks, Tag 07Q7] at `a = p`
+  the divided power envelope — `...SmallSite.crystalPairDeRhamDerivedPlusIso` of
+  `SmallSite/CrystalDeRhamDerived07LG.lean` — together with [Stacks, Tag 07Q7] at `a = p`
   for the extension of [Stacks, Tag 07N1]: in Situation 07MD for the completed envelope this is
   `Crystalline.PthRootExtension.exists_homotopyInverse_completedPthRootExtension_situation` of
   `Differentials/PthRootCompletedSituation.lean`, and the splitness of `D ⟶ D'` as a map of
@@ -347,6 +347,16 @@ Where the tags are, and what this file contributes to them:
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated AlgebraicGeometry
@@ -381,6 +391,8 @@ of `f_{Zar, *}`: the sheafification of the left Kan extension along `Opens.map f
 def zariskiPullbackSheaf :
     Sheaf (opensTopology S') AddCommGrpCat.{u + 1} ⥤
       Sheaf (opensTopology S) AddCommGrpCat.{u + 1} :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (Opens.map fX.base).sheafPullback AddCommGrpCat.{u + 1}
     (opensTopology S') (opensTopology S)
 
@@ -388,6 +400,8 @@ def zariskiPullbackSheaf :
 abelian coefficients. -/
 def zariskiPushforwardAdjunction :
     zariskiPullbackSheaf S S' fX ⊣ zariskiPushforward S S' fX :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (Opens.map fX.base).sheafAdjunctionContinuous AddCommGrpCat.{u + 1}
     (opensTopology S') (opensTopology S)
 
@@ -453,8 +467,10 @@ theorem zariskiPushforward_comp_topSections :
 
 section DerivedZariski
 
-variable [HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+variable [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- **The derived Zariski direct image `Rf_{Zar, *} : D⁺(Ab(X'_Zar)) ⥤ D⁺(Ab(X_Zar))`.**  It is
 the right derived functor of `f_{Zar, *}`, which is additive and whose source has enough
@@ -464,8 +480,12 @@ injectives by
 homeomorphisms on points — this agrees with `f_{Zar, *}` degreewise, so it is the `f_*` the source
 writes; nothing below assumes that exactness. -/
 def derivedZariskiPushforwardFunctor :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     DerivedCategory.Plus (Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) ⥤
       DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (zariskiPushforward S S' fX).rightDerivedFunctorPlus
 
 /-- **The graded higher direct image `R^j f_{Zar, *} : Ab(X'_Zar) ⥤ Ab(X_Zar)`**, the degree-`j`
@@ -473,6 +493,8 @@ cohomology sheaf of `Rf_{Zar, *}`. -/
 def higherZariskiPushforward (j : ℤ) :
     Sheaf (opensTopology S) AddCommGrpCat.{u + 1} ⥤
       Sheaf (opensTopology S') AddCommGrpCat.{u + 1} :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (zariskiPushforward S S' fX).rightDerivedPlus j
 
 /-- **`R^j f_{Zar, *} I = 0` for `j ≠ 0` and `I` an injective abelian sheaf**, so `Rf_{Zar, *}I` is
@@ -480,12 +502,16 @@ concentrated in degree zero. -/
 theorem isZero_higherZariskiPushforward_of_injective
     (G : Sheaf (opensTopology S) AddCommGrpCat.{u + 1}) [Injective G] (j : ℤ) (hj : j ≠ 0) :
     IsZero ((higherZariskiPushforward S S' fX j).obj G) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   Functor.isZero_rightDerivedPlus_obj_injective (zariskiPushforward S S' fX) j hj G
 
 /-- **`R^0 f_{Zar, *} ≅ f_{Zar, *}`.**  The Zariski direct image is left exact, being a right
 adjoint, so nothing is lost in degree zero. -/
 def higherZariskiPushforwardZeroIso :
     higherZariskiPushforward S S' fX 0 ≅ zariskiPushforward S S' fX :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   haveI : PreservesFiniteLimits (zariskiPushforward S S' fX) := inferInstance
   (Stacks.DerivedIndexing.rightDerivedIso (zariskiPushforward S S' fX) 0).symm ≪≫
     (zariskiPushforward S S' fX).rightDerivedZeroIsoSelf
@@ -650,8 +676,10 @@ section Derived
 
 variable [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
   [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-  [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
 
 /-- **The derived square `Rf_{cris, *} ⋙ Ru_{X/S, *} ≅ Ru_{X'/S, *} ⋙ Rf_{Zar, *}`**, from the
 underived commutation.  Two instances of [Stacks, Tag 015M] in the form
@@ -663,6 +691,8 @@ Only the commutation `sq` is taken as an argument. -/
 def derivedZariskiSquare (sq : CrisZariskiSquare S S' fS fX hf) :
     derivedCrisDirectImageFunctor S S' fS fX hf ⋙ derivedZariskiDirectImageFunctor S' ≅
       derivedZariskiDirectImageFunctor S ⋙ derivedZariskiPushforwardFunctor S S' fX :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
+  haveI := instHasSheafifyOpensAddCommGrpCat S
   (Functor.rightDerivedFunctorPlusCompIso (crisDirectImage S S' fS fX hf)
       (zariskiDirectImage S')).symm ≪≫
     Functor.rightDerivedFunctorPlusNatIso sq ≪≫
@@ -835,9 +865,12 @@ The quantification over *every* distinguished triangle is how the source's "the 
 triangle" is read: such a triangle is unique only up to isomorphism and the conclusion is
 invariant under isomorphism.  This matches the idiom of
 `Stacks.Triangulated.pow_smul_id_eq_zero_of_chainComp`. -/
-def Annihilation07Q9 [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
-    (q : ℕ) {A B : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
+def Annihilation07Q9 [haveI := instHasSheafifyOpensAddCommGrpCat S';
+    HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+    (q : ℕ) {A B : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})}
     (α : A ⟶ B) : Prop :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S'
   ∀ (E : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}))
     (v : B ⟶ E) (wE : E ⟶ A⟦(1 : ℤ)⟧),
     Triangle.mk α v wE ∈
@@ -859,12 +892,15 @@ docstring of `crisCohomologyMap`: [Stacks, Proposition 07LG] (through
 factorization with the Zariski one across the square (`...SmallSite.crisZariskiLerayCoherence`).
 -/
 theorem smul_id_homologyFunctor_ι_obj₃_eq_zero
-    [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})] (q : ℕ)
-    {A B E : DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})} {α : A ⟶ B}
+    [haveI := instHasSheafifyOpensAddCommGrpCat S';
+      HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})] (q : ℕ)
+    {A B E : haveI := instHasSheafifyOpensAddCommGrpCat S';
+      DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})} {α : A ⟶ B}
     (h : Annihilation07Q9 S' q α) (v : B ⟶ E) (wE : E ⟶ A⟦(1 : ℤ)⟧)
-    (hT : Triangle.mk α v wE ∈
+    (hT : haveI := instHasSheafifyOpensAddCommGrpCat S'; Triangle.mk α v wE ∈
       distTriang (DerivedCategory.Plus (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})))
     (j : ℤ) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S'
     (q : ℤ) • 𝟙 ((DerivedCategory.homologyFunctor
       (Sheaf (opensTopology S') AddCommGrpCat.{u + 1}) j).obj
         (DerivedCategory.Plus.ι.obj E)) = 0 :=
@@ -889,8 +925,10 @@ Tag 07Q9] itself, for a crystal in quasi-coherent modules and the module compari
 -/
 def Statement07Q9 [HasDerivedCategory.{w} (Sheaf (smallTopology S) AddCommGrpCat.{u + 1})]
     [HasDerivedCategory.{w} (Sheaf (smallTopology S') AddCommGrpCat.{u + 1})]
-    [HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
-    [HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
+    [haveI := instHasSheafifyOpensAddCommGrpCat S;
+      HasDerivedCategory.{w'} (Sheaf (opensTopology S) AddCommGrpCat.{u + 1})]
+    [haveI := instHasSheafifyOpensAddCommGrpCat S';
+      HasDerivedCategory.{w'} (Sheaf (opensTopology S') AddCommGrpCat.{u + 1})]
     (q : ℕ) : Prop :=
   IsIteratedAlphaPCover S'.p fX → HasConstantDegree fX q →
     ∀ (sq : CrisZariskiSquare S S' fS fX hf)

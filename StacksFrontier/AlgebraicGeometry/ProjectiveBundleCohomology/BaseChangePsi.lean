@@ -33,8 +33,6 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.ProjectiveBundleCohomology
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 section Res
 
@@ -73,9 +71,9 @@ public theorem chartPush_psi_apply (D : TwistData A) (U : S.Opens) (hU : IsAffin
     (hV : V ≤ (relativeProj A).toBase ⁻¹ᵁ U)
     (z : ((relativeProj A).chart U hU ⁻¹ᵁ V : (AlgebraicGeometry.Proj (A.grading U)).Opens)) :
     ((chartPush D U hU (n : ℤ)).val.app (op V) ((D.algebra.piece (n : ℤ)).val.map (homOfLE hV).op
-        ((D.ψ n).val.app (op U) b))).1 z =
+        ((D.ψ n).val.app (op U) b))).val z =
       (degreeSection (A.grading U) n
-        ⟨DirectSum.of (A.sectionPieces U) n b, A.of_mem_grading U b⟩).1 ⟨z.1, trivial⟩ := by
+        ⟨DirectSum.of (A.sectionPieces U) n b, A.of_mem_grading U b⟩).val ⟨z.val, trivial⟩ := by
   let := D.chartData.chart_isOpenImmersion U hU
   have hres : (D.algebra.piece (n : ℤ)).val.map
         (homOfLE (((relativeProj A).chart U hU).image_preimage_le V)).op
@@ -91,14 +89,14 @@ public theorem chartPush_psi_apply (D : TwistData A) (U : S.Opens) (hU : IsAffin
     ((D.algebra.piece (n : ℤ)).val.map (eqToHom (D.chartData.chart_range U hU)).op
       ((D.ψ n).val.app (op U) b))
   have hψ := chartIso_hom_psi D U hU n b
-  show ((D.chartData.chartIso U hU (n : ℤ)).hom.val.app (op ((relativeProj A).chart U hU ⁻¹ᵁ V))
+  change ((D.chartData.chartIso U hU (n : ℤ)).hom.val.app (op ((relativeProj A).chart U hU ⁻¹ᵁ V))
       ((D.algebra.piece (n : ℤ)).val.map
         (homOfLE (((relativeProj A).chart U hU).image_preimage_le V)).op
-        ((D.algebra.piece (n : ℤ)).val.map (homOfLE hV).op ((D.ψ n).val.app (op U) b)))).1 z = _
+        ((D.algebra.piece (n : ℤ)).val.map (homOfLE hV).op ((D.ψ n).val.app (op U) b)))).val z = _
   rw [hres]
-  refine (congrArg (fun s => s.1 z) hnat).trans ?_
+  refine (congrArg (fun s => s.val z) hnat).trans ?_
   refine (congrArg (fun s => ((ProjectiveSpectrum.Proj.twistingSheaf (A.grading U) (n : ℤ)).val.map
-    (homOfLE (le_top : (relativeProj A).chart U hU ⁻¹ᵁ V ≤ ⊤)).op s).1 z) hψ).trans ?_
+    (homOfLE (le_top : (relativeProj A).chart U hU ⁻¹ᵁ V ≤ ⊤)).op s).val z) hψ).trans ?_
   rfl
 
 /-- **The chart value of a product** is the product of the chart values, at every point. -/
@@ -106,19 +104,19 @@ public theorem chartPush_mul_apply (D : TwistData A) (U : S.Opens) (hU : IsAffin
     (i j : ℤ) (V : (relativeProj A).scheme.Opens) (x : (D.algebra.piece i).val.obj (op V))
     (y : (D.algebra.piece j).val.obj (op V))
     (z : ((relativeProj A).chart U hU ⁻¹ᵁ V : (AlgebraicGeometry.Proj (A.grading U)).Opens)) :
-    ((chartPush D U hU (i + j)).val.app (op V) ((D.algebra.mul i j).app (op V) x y)).1 z =
-      ((chartPush D U hU i).val.app (op V) x).1 z *
-        ((chartPush D U hU j).val.app (op V) y).1 z := by
+    ((chartPush D U hU (i + j)).val.app (op V) ((D.algebra.mul i j).app (op V) x y)).val z =
+      ((chartPush D U hU i).val.app (op V) x).val z *
+        ((chartPush D U hU j).val.app (op V) y).val z := by
   let := D.chartData.chart_isOpenImmersion U hU
-  show ((D.chartData.chartIso U hU (i + j)).hom.val.app (op ((relativeProj A).chart U hU ⁻¹ᵁ V))
+  change ((D.chartData.chartIso U hU (i + j)).hom.val.app (op ((relativeProj A).chart U hU ⁻¹ᵁ V))
       ((D.algebra.piece (i + j)).val.map
         (homOfLE (((relativeProj A).chart U hU).image_preimage_le V)).op
-        ((D.algebra.mul i j).app (op V) x y))).1 z = _
+        ((D.algebra.mul i j).app (op V) x y))).val z = _
   have hn := (D.algebra.mul i j).naturality
     (homOfLE (((relativeProj A).chart U hU).image_preimage_le V)).op x y
   refine (congrArg (fun s => ((D.chartData.chartIso U hU (i + j)).hom.val.app
-    (op ((relativeProj A).chart U hU ⁻¹ᵁ V)) s).1 z) hn).trans ?_
-  refine (congrArg (fun s => s.1 z) (chartIso_hom_mul D U hU i j _ _ _)).trans ?_
+    (op ((relativeProj A).chart U hU ⁻¹ᵁ V)) s).val z) hn).trans ?_
+  refine (congrArg (fun s => s.val z) (chartIso_hom_mul D U hU i j _ _ _)).trans ?_
   exact Stacks.AlgebraicGeometry.TwistRigidity.absoluteTwistProduct_apply _ i j _ _ _ z
 
 end Chart
@@ -192,15 +190,15 @@ private theorem thetaLoc_eq_of_chart_apply (U : X.Opens) (hU : IsAffineOpen U) (
         (AlgebraicGeometry.Proj
           ((Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc').grading W)).Opens),
       Stacks.ProjTwistComparison.fibreMap (bundleChartRingHom g E hqc E' hqc' hE U W hW h)
-        (irrelevant_le_bundleChartRingHom g E hqc E' hqc' hE U hU W hW h) z.1
-        (((chartPush D U hU k).val.app (op V) x).1
-          ⟨_, chartBC_mem g E hqc E' hqc' hE U hU W hW h V z.1 z.2.1⟩) =
-        ((chartPush D' W hW k).val.app _ x').1 z) :
+        (irrelevant_le_bundleChartRingHom g E hqc E' hqc' hE U hU W hW h) z.val
+        (((chartPush D U hU k).val.app (op V) x).val
+          ⟨_, chartBC_mem g E hqc E' hqc' hE U hU W hW h V z.val z.property.1⟩) =
+        ((chartPush D' W hW k).val.app _ x').val z) :
     thetaLoc g E hqc E' hqc' hE D D' U hU W hW h k V x = x' := by
   refine (bijective_chartPush D' W hW k _ inf_le_right).1 ?_
   refine (chartPush_thetaLoc g E hqc E' hqc' hE D D' U hU W hW h k V x).trans ?_
   exact Subtype.ext (funext fun z =>
-    (thetaChart_apply g E hqc E' hqc' hE D U hU W hW h k V x ⟨z.1, z.2.1⟩).trans (H z))
+    (thetaChart_apply g E hqc E' hqc' hE D U hU W hW h k V x ⟨z.val, z.property.1⟩).trans (H z))
 
 /-- **The local comparison of the twists on the image of a homogeneous section**: it is the image
 under the homogeneous-section map of `𝐏(E')` of the pullback of the section. -/
@@ -231,9 +229,9 @@ public theorem thetaLoc_mul (U : X.Opens) (hU : IsAffineOpen U) (W : X'.Opens)
   refine Eq.trans ?_ (chartPush_mul_apply D' W hW i j _ _ _ z).symm
   refine (congrArg _ (chartPush_mul_apply D U hU i j V x y _)).trans ?_
   refine (map_mul _ _ _).trans ?_
-  have hx := congrArg (fun s => s.1 z)
+  have hx := congrArg (fun s => s.val z)
     (chartPush_thetaLoc g E hqc E' hqc' hE D D' U hU W hW h i V x)
-  have hy := congrArg (fun s => s.1 z)
+  have hy := congrArg (fun s => s.val z)
     (chartPush_thetaLoc g E hqc E' hqc' hE D D' U hU W hW h j V y)
   exact congrArg₂ (· * ·) hx.symm hy.symm
 
@@ -251,7 +249,8 @@ public theorem thetaGlue_mul (U : X.Opens) (hU : IsAffineOpen U) (i j : ℤ)
   have h₂ := resLE_thetaGlue g E hqc E' hqc' hE D D' U hU j V hV y k
   rw [PresheafOfModules.resLE_apply] at h₁ h₂
   rw [h₁, h₂]
-  exact (thetaLoc_mul g E hqc E' hqc' hE D D' U hU k.1.1 k.1.2 k.2 i j V x y).symm
+  exact (thetaLoc_mul g E hqc E' hqc' hE D D' U hU k.val.val k.val.property k.property i j V
+      x y).symm
 
 /-- The comparison of the twists is natural in the open. -/
 public theorem thetaFlat_naturality (n : ℤ)
@@ -348,22 +347,22 @@ public theorem psi_comp_thetaFlat (n : ℕ) :
       val_map_self (D.algebra.piece (n : ℤ)) _ _
     have hΦ := PresheafOfModules.naturality_apply
       ((Stacks.RelativeProj.symmetricSituationPullbackHom g E E' hE).app (n : ℤ)).val
-      (homOfLE i.2).op ((((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
+      (homOfLE i.property).op ((((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app
         ((Stacks.SymGraded.schemeSheafGradedAlgebra E hqc).piece (n : ℤ))).val.app (op U)) z)
-    have hψ := PresheafOfModules.naturality_apply (D'.ψ n).val (homOfLE i.2).op a
-    have hloc := thetaLoc_psi g E hqc E' hqc' hE D D' U hU i.1.1 i.1.2 i.2 n
+    have hψ := PresheafOfModules.naturality_apply (D'.ψ n).val (homOfLE i.property).op a
+    have hloc := thetaLoc_psi g E hqc E' hqc' hE D D' U hU i.val.val i.val.property i.property n
       ((relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U) le_rfl z
     rw [hz] at hloc
     refine Eq.trans ?_ hloc.symm
-    have hsps : symPullbackSection g E hqc E' hqc' hE n U i.1.1 i.2 z =
+    have hsps : symPullbackSection g E hqc E' hqc' hE n U i.val.val i.property z =
         ((Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc').piece (n : ℤ)).val.map
-          (homOfLE i.2).op a := hΦ
+          (homOfLE i.property).op a := hΦ
     rw [hsps, hψ]
     exact val_map₂ (D'.algebra.piece (n : ℤ)) _ _ _ _ _
   have hglue := eq_thetaGlue g E hqc E' hqc' hE D D' U hU (n : ℤ)
     ((relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase ⁻¹ᵁ U) le_rfl
     ((D.ψ n).val.app (op U) z) y hy
-  show ((Stacks.AlgebraicGeometry.HigherDirectImageBaseChange.pushforwardSquareIso
+  change ((Stacks.AlgebraicGeometry.HigherDirectImageBaseChange.pushforwardSquareIso
         (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E hqc)).toBase g
         (relativeProj (Stacks.SymGraded.schemeSheafGradedAlgebra E' hqc')).toBase
         (bundleBaseChange g E hqc E' hqc' hE)

@@ -82,7 +82,7 @@ This is
 `AlgebraicGeometry.Space.smallEtaleRingedToposHom_squareInverseImageRingIso_fSharpInverseImage`
 evaluated at a section. -/
 theorem app_structureSharpInverseImage_square {p : U ⟶ X} {f : X ⟶ Y} {g : U ⟶ V} {q : V ⟶ Y}
-    (h : p ≫ f = g ≫ q) (A : (SmallEtale B S hS U.1)ᵒᵖ)
+    (h : p ≫ f = g ≫ q) (A : (SmallEtale B S hS U.obj)ᵒᵖ)
     (w : ToType (((smallEtaleInverseImageRing B S hS p).obj
       (inverseImageStructureSheaf B S hS f)).obj.obj A)) :
     (structureSharpInverseImage B S hS g).hom.app A
@@ -107,13 +107,13 @@ end Square
 
 section Vanishing
 
-variable {W Bas Bas₀ : AlgebraicSpaces B S hS} (W₀ : ClosedSubspaces B S hS W.1)
+variable {W Bas Bas₀ : AlgebraicSpaces B S hS} (W₀ : ClosedSubspaces B S hS W.obj)
   (qb : W ⟶ Bas) (iB : Bas₀ ⟶ Bas)
-  (b : (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
+  (b : (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Bas₀)
   (hsq : subspaceInclusion B S hS W W₀ ≫ qb = b ≫ iB)
   {Xx : AlgebraicSpaces B S hS}
-  (e₀ : Xx ⟶ (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
-  (Cm : Modules.{u, u} B S hS Xx.1 Xx.2)
+  (e₀ : Xx ⟶ (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
+  (Cm : Modules.{u, u} B S hS Xx.obj Xx.property)
   (θ : (modulePullback B S hS e₀).obj (sheafOfDifferentials B S hS b) ⟶ Cm)
 
 include hsq in
@@ -127,7 +127,7 @@ commutative square, which is
 `θ` kills the values of `b^♯`, which is the field `d_app` of Equation
 [Stacks Project, Tag 0619]. -/
 theorem derivationFamilyOfHom_app_inverseImage_eq_zero
-    (A : (SmallEtale B S hS (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+    (A : (SmallEtale B S hS (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing B S hS
         (subspaceInclusion B S hS W W₀)).obj
       (inverseImageStructureSheaf B S hS qb)).obj.obj A)) :

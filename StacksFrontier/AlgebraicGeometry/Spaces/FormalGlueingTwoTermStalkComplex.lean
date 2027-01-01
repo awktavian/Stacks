@@ -19,7 +19,11 @@ complexes
 ((f_*G)_x̄ ⟶ (f_*(j'_*(G|_V)))_x̄) ⟶ (G_ȳ ⟶ (j'_*(G|_V))_ȳ)
 ```
 given by the canonical comparison `(f_*(-))_x̄ ⟶ (-)_ȳ` induces an isomorphism on kernels and
-an injection on cokernels. This is **Stacks 0AER**.
+an injection on cokernels. This is **Stacks 0AER**. This file proves it for a morphism whose
+underlying morphism of presheaves is relatively representable, with the direct image
+`AlgebraicGeometry.Space.smallEtaleAbelianPushforward`; Stacks 0AER for an arbitrary morphism
+is `AlgebraicGeometry.Space.isIso_kernelMap_and_mono_cokernelMap_directImageStalkMap` in
+`StacksFrontier/AlgebraicGeometry/Spaces/FormalGlueingTwoTermStalkComplexGeneral.lean`.
 
 ## The argument
 
@@ -59,7 +63,7 @@ cartesian, so a left exact functor carries `G ⟶ im φ` to an epimorphism.
 ## Main results
 
 * `AlgebraicGeometry.Space.isIso_kernelMap_and_mono_cokernelMap_pushforwardStalkMap`
-  is **Stacks 0AER**.
+  is Stacks 0AER for a morphism `f` with representable underlying morphism.
 
 ## References
 
@@ -104,15 +108,15 @@ private theorem mono_cokernelMap_of_mono_comparison {C : Type u₁} [Category.{v
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms] (α : F ⟶ G) {A A' : C} (f : A ⟶ A')
     [HasCokernel f] [HasCokernel (F.map f)] [HasCokernel (G.map f)]
     [Mono (cokernelComparison f F)] [Mono (α.app (cokernel f))] :
-    Mono (cokernel.map (F.map f) (G.map f) (α.app A) (α.app A') (α.naturality f)) := by
-  have h : cokernel.map (F.map f) (G.map f) (α.app A) (α.app A') (α.naturality f) ≫
+    Mono (cokernel.map (F.map f) (G.map f) (α.app A) (α.app A') (α.naturality f).symm) := by
+  have h : cokernel.map (F.map f) (G.map f) (α.app A) (α.app A') (α.naturality f).symm ≫
       cokernelComparison f G = cokernelComparison f F ≫ α.app (cokernel f) := by
     apply (cancel_epi (cokernel.π (F.map f))).1
     simp only [← Category.assoc, cokernel.map, cokernel.π_desc, π_comp_cokernelComparison]
     simpa only [Category.assoc, π_comp_cokernelComparison] using
       (α.naturality (cokernel.π f)).symm
   have : Mono (cokernel.map (F.map f) (G.map f) (α.app A) (α.app A')
-      (α.naturality f) ≫ cokernelComparison f G) := by
+      (α.naturality f).symm ≫ cokernelComparison f G) := by
     rw [h]
     infer_instance
   exact mono_of_mono _ (cokernelComparison f G)
@@ -224,49 +228,49 @@ variable {X Y : AlgebraicSpaces B S hS}
 
 /-- The open complement `V = Y ∖ f^{-1}Z` of the inverse image of a closed subspace `Z ⊆ X`
 along `f : Y ⟶ X`, as an algebraic space over `S`. -/
-def openComplementPreimageSpace (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1) :
+def openComplementPreimageSpace (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj) :
     AlgebraicSpaces B S hS :=
-  ⟨(openComplementOfClosedSubspace B S hS Y ⟨Z.1.preimage f.hom,
-      isClosedSubspace_preimage B S hS f.hom Z.1 X.property Y.property Z.2⟩).1.toFunctor,
-    (openComplementOfClosedSubspace B S hS Y ⟨Z.1.preimage f.hom,
-      isClosedSubspace_preimage B S hS f.hom Z.1 X.property Y.property Z.2⟩).2.1⟩
+  ⟨(openComplementOfClosedSubspace B S hS Y ⟨Z.val.preimage f.hom,
+      isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩).val.toFunctor,
+    (openComplementOfClosedSubspace B S hS Y ⟨Z.val.preimage f.hom,
+      isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩).property.1⟩
 
 /-- The inclusion `j' : V ⟶ Y` of the open complement `V = Y ∖ f^{-1}Z`. -/
-def openComplementPreimageι (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1) :
+def openComplementPreimageι (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj) :
     openComplementPreimageSpace B S hS f Z ⟶ Y :=
-  ObjectProperty.homMk (openComplementOfClosedSubspace B S hS Y ⟨Z.1.preimage f.hom,
-    isClosedSubspace_preimage B S hS f.hom Z.1 X.property Y.property Z.2⟩).1.ι
+  ObjectProperty.homMk (openComplementOfClosedSubspace B S hS Y ⟨Z.val.preimage f.hom,
+    isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩).val.ι
 
 /-- The inclusion of the open complement of `f^{-1}Z` is an open immersion. -/
 theorem isOpenImmersion_openComplementPreimageι (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     IsOpenImmersion B S hS (openComplementPreimageι B S hS f Z).hom :=
-  (openComplementOfClosedSubspace B S hS Y ⟨Z.1.preimage f.hom,
-    isClosedSubspace_preimage B S hS f.hom Z.1 X.property Y.property Z.2⟩).2.2
+  (openComplementOfClosedSubspace B S hS Y ⟨Z.val.preimage f.hom,
+    isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩).property.2
 
 /-- The inclusion of the open complement of `f^{-1}Z` is relatively representable, so that the
 direct and inverse images of abelian sheaves along it are available. -/
 theorem relativelyRepresentable_openComplementPreimageι (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     yoneda.relativelyRepresentable (openComplementPreimageι B S hS f Z).hom :=
   (isOpenImmersion_openComplementPreimageι B S hS f Z).rep
 
 /-- The points of the open complement of `f^{-1}Z` are exactly the points of `Y` outside
 `|f^{-1}Z|`. -/
 theorem range_pointsMap_openComplementPreimageι (f : Y ⟶ X)
-    (Z : ClosedSubspaces B S hS X.1) :
-    Set.range (pointsMap B S hS (openComplementPreimageSpace B S hS f Z).1
+    (Z : ClosedSubspaces B S hS X.obj) :
+    Set.range (pointsMap B S hS (openComplementPreimageSpace B S hS f Z).obj
         (openComplementPreimageι B S hS f Z).hom) =
-      (Set.range (pointsMap B S hS (Z.1.preimage f.hom).toFunctor
-        (Z.1.preimage f.hom).ι))ᶜ :=
-  subspacePointSet_openComplement B S hS Y ⟨Z.1.preimage f.hom,
-    isClosedSubspace_preimage B S hS f.hom Z.1 X.property Y.property Z.2⟩
+      (Set.range (pointsMap B S hS (Z.val.preimage f.hom).toFunctor
+        (Z.val.preimage f.hom).ι))ᶜ :=
+  subspacePointSet_openComplement B S hS Y ⟨Z.val.preimage f.hom,
+    isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property⟩
 
 /-! ### The two-term complex -/
 
 /-- The direct image `j'_*(G|_V)` along the inclusion of the open complement
 `V = Y ∖ f^{-1}Z`, the right-hand term of the two-term complexes of Stacks 0AER. -/
-def smallEtaleAbelianRestrictionPushforward (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
+def smallEtaleAbelianRestrictionPushforward (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
     (G : abelianSheaves.{u + 1} B S hS Y) : abelianSheaves.{u + 1} B S hS Y :=
   (smallEtaleAbelianPushforward.{u + 1} B S hS (openComplementPreimageι B S hS f Z)
       (relativelyRepresentable_openComplementPreimageι B S hS f Z)).obj
@@ -276,14 +280,14 @@ def smallEtaleAbelianRestrictionPushforward (f : Y ⟶ X) (Z : ClosedSubspaces B
 /-- The canonical map `G ⟶ j'_*(G|_V)`, the horizontal map of the two-term complexes of
 Stacks 0AER: the unit of the adjunction between the inverse image and the direct image of
 abelian sheaves along the inclusion `j' : V ⟶ Y` of the open complement of `f^{-1}Z`. -/
-def smallEtaleAbelianRestrictionUnit (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
+def smallEtaleAbelianRestrictionUnit (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
     (G : abelianSheaves.{u + 1} B S hS Y) :
     G ⟶ smallEtaleAbelianRestrictionPushforward B S hS f Z G :=
   (smallEtaleAbelianInverseImageAdjunction B S hS (openComplementPreimageι B S hS f Z)
     (relativelyRepresentable_openComplementPreimageι B S hS f Z)).unit.app G
 
 /-- The canonical map `G ⟶ j'_*(G|_V)` is the unit of the adjunction along `j'`. -/
-theorem smallEtaleAbelianRestrictionUnit_eq (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
+theorem smallEtaleAbelianRestrictionUnit_eq (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
     (G : abelianSheaves.{u + 1} B S hS Y) :
     smallEtaleAbelianRestrictionUnit B S hS f Z G =
       (smallEtaleAbelianInverseImageAdjunction B S hS (openComplementPreimageι B S hS f Z)
@@ -304,9 +308,9 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage (f : 
     (hf'int : IsIntegralHom B S hS f'.hom) (hf'inj : UniversallyInjective B S hS f'.hom)
     (sq : IsPullback f' i' i f) (j : V ⟶ Y)
     (hjr : yoneda.relativelyRepresentable j.hom)
-    (hcompl : (Set.range (pointsMap B S hS W.1 i'.hom))ᶜ ⊆
-      Set.range (pointsMap B S hS V.1 j.hom))
-    (y : GeometricPoint B S hS Y.1) (G H : abelianSheaves.{u + 1} B S hS Y) (u : G ⟶ H)
+    (hcompl : (Set.range (pointsMap B S hS W.obj i'.hom))ᶜ ⊆
+      Set.range (pointsMap B S hS V.obj j.hom))
+    (y : GeometricPoint B S hS Y.obj) (G H : abelianSheaves.{u + 1} B S hS Y) (u : G ⟶ H)
     (hLu : IsIso ((smallEtaleAbelianInverseImage B S hS j hjr).map u)) :
     IsIso (kernel.map
         ((smallEtaleAbelianPushforward.{u + 1} B S hS f hfr ⋙
@@ -321,7 +325,7 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage (f : 
         ((smallEtaleAbelianStalk B S hS y).map u)
         ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).app G)
         ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).app H)
-        ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).naturality u)) := by
+        ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).naturality u).symm) := by
   have hLex : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS j hjr) :=
     preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS j hjr
   have hLcol : PreservesColimits (smallEtaleAbelianInverseImage B S hS j hjr) :=
@@ -335,14 +339,14 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage (f : 
       smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y)).Additive := inferInstance
   -- The comparison is invertible at every abelian sheaf supported on `|W|`.
   have hα : ∀ P : abelianSheaves.{u + 1} B S hS Y,
-      supportOfSheaf B S hS Y.1 P ⊆ Set.range (pointsMap B S hS W.1 i'.hom) →
+      supportOfSheaf B S hS Y.obj P ⊆ Set.range (pointsMap B S hS W.obj i'.hom) →
       IsIso ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).app P) := fun P hP =>
     isIso_app_smallEtaleAbelianPushforwardStalkMap_of_support_of_isPullback B S hS f hfr i hi
       i' hi' f' hf'int hf'inj sq y P hP
   -- The kernel of a morphism with monic restriction to `V` is supported on `|W|`.
   have hsuppker : ∀ {A A' : abelianSheaves.{u + 1} B S hS Y} (g : A ⟶ A'),
       Mono ((smallEtaleAbelianInverseImage B S hS j hjr).map g) →
-      supportOfSheaf B S hS Y.1 (kernel g) ⊆ Set.range (pointsMap B S hS W.1 i'.hom) :=
+      supportOfSheaf B S hS Y.obj (kernel g) ⊆ Set.range (pointsMap B S hS W.obj i'.hom) :=
     fun g _ => supportOfSheaf_subset_of_isZero_smallEtaleAbelianInverseImage B S hS j hjr _
       hcompl _ ((isZero_kernel_of_mono _).of_iso
         (asIso (kernelComparison g (smallEtaleAbelianInverseImage B S hS j hjr))))
@@ -351,8 +355,8 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage (f : 
       (factorThruImage u)) :=
     mono_of_mono_fac (h := (smallEtaleAbelianInverseImage B S hS j hjr).map u)
       (by rw [← Functor.map_comp, image.fac])
-  have hsuppC : supportOfSheaf B S hS Y.1 (cokernel u) ⊆
-      Set.range (pointsMap B S hS W.1 i'.hom) :=
+  have hsuppC : supportOfSheaf B S hS Y.obj (cokernel u) ⊆
+      Set.range (pointsMap B S hS W.obj i'.hom) :=
     supportOfSheaf_subset_of_isZero_smallEtaleAbelianInverseImage B S hS j hjr _ hcompl _
       ((isZero_cokernel_of_epi ((smallEtaleAbelianInverseImage B S hS j hjr).map u)).of_iso
         (asIso (cokernelComparison u (smallEtaleAbelianInverseImage B S hS j hjr))).symm)
@@ -373,13 +377,13 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage (f : 
     (smallEtaleAbelianPushforward.{u + 1} B S hS i' hi'.rep) _ hessKp
   have := hJinj
   have := hemono
-  have hsuppJ : supportOfSheaf B S hS Y.1 J ⊆ Set.range (pointsMap B S hS W.1 i'.hom) :=
+  have hsuppJ : supportOfSheaf B S hS Y.obj J ⊆ Set.range (pointsMap B S hS W.obj i'.hom) :=
     supportOfSheaf_subset_of_essImage B S hS i' hi' J hJess
   have hlocsurj : Sheaf.IsLocallySurjective (cokernel.π e) :=
     (Sheaf.isLocallySurjective_iff_epi' (φ := cokernel.π e)).2 inferInstance
-  have hsuppCe : supportOfSheaf B S hS Y.1 (cokernel e) ⊆
-      Set.range (pointsMap B S hS W.1 i'.hom) := fun x hx =>
-    hsuppJ (supportOfSheaf_subset_of_isLocallySurjective B S hS Y.1 Y.property
+  have hsuppCe : supportOfSheaf B S hS Y.obj (cokernel e) ⊆
+      Set.range (pointsMap B S hS W.obj i'.hom) := fun x hx =>
+    hsuppJ (supportOfSheaf_subset_of_isLocallySurjective B S hS Y.obj Y.property
       (cokernel.π e) hx)
   have hαJ := hα J hsuppJ
   have hαCe := hα _ hsuppCe
@@ -410,8 +414,10 @@ private theorem isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage (f : 
   exact mono_cokernelMap_of_mono_comparison
     (smallEtaleAbelianPushforwardStalkMap B S hS f hfr y) u
 
-/-- **Stacks 0AER.** Let `f : Y ⟶ X` be a morphism of algebraic spaces over a scheme `S` and
-let `Z ⊆ X` be a closed subspace such that `f^{-1}Z ⟶ Z` is integral and universally
+/-- Stacks 0AER for a morphism with representable underlying morphism. Let `f : Y ⟶ X` be a
+morphism of algebraic spaces over a scheme `S` whose underlying morphism of presheaves is
+relatively representable, and let `Z ⊆ X` be a closed subspace such that `f^{-1}Z ⟶ Z` is integral
+and universally
 injective. Let `ȳ` be a geometric point of `Y`, let `x̄ = f(ȳ)` and let `G` be an abelian sheaf
 on the small étale site of `Y`. Writing `V = Y ∖ f^{-1}Z` and `j' : V ⟶ Y` for the inclusion,
 the map of two-term complexes
@@ -420,13 +426,15 @@ the map of two-term complexes
 ```
 given by the canonical comparison of
 `AlgebraicGeometry.Space.smallEtaleAbelianPushforwardStalkMap` induces an isomorphism on
-kernels and an injection on cokernels. -/
-@[stacks 0AER "isomorphism on kernels and injection on cokernels of the two-term stalk complexes"]
+kernels and an injection on cokernels.
+
+Stacks 0AER itself, for an arbitrary morphism `f`, is
+`AlgebraicGeometry.Space.isIso_kernelMap_and_mono_cokernelMap_directImageStalkMap`. -/
 theorem isIso_kernelMap_and_mono_cokernelMap_pushforwardStalkMap (f : Y ⟶ X)
-    (hfr : yoneda.relativelyRepresentable f.hom) (Z : ClosedSubspaces B S hS X.1)
-    (hint : IsIntegralHom B S hS (Z.1.fromPreimage f.hom))
-    (hinj : UniversallyInjective B S hS (Z.1.fromPreimage f.hom))
-    (y : GeometricPoint B S hS Y.1) (G : abelianSheaves.{u + 1} B S hS Y) :
+    (hfr : yoneda.relativelyRepresentable f.hom) (Z : ClosedSubspaces B S hS X.obj)
+    (hint : IsIntegralHom B S hS (Z.val.fromPreimage f.hom))
+    (hinj : UniversallyInjective B S hS (Z.val.fromPreimage f.hom))
+    (y : GeometricPoint B S hS Y.obj) (G : abelianSheaves.{u + 1} B S hS Y) :
     IsIso (kernel.map
         ((smallEtaleAbelianPushforward.{u + 1} B S hS f hfr ⋙
             smallEtaleAbelianStalk B S hS (geometricPointMap f.hom y)).map
@@ -448,9 +456,9 @@ theorem isIso_kernelMap_and_mono_cokernelMap_pushforwardStalkMap (f : Y ⟶ X)
         ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).app
           (smallEtaleAbelianRestrictionPushforward B S hS f Z G))
         ((smallEtaleAbelianPushforwardStalkMap B S hS f hfr y).naturality
-          (smallEtaleAbelianRestrictionUnit B S hS f Z G))) := by
-  have hWc : IsClosedSubspace B S hS (Z.1.preimage f.hom) :=
-    isClosedSubspace_preimage B S hS f.hom Z.1 X.property Y.property Z.2
+          (smallEtaleAbelianRestrictionUnit B S hS f Z G)).symm) := by
+  have hWc : IsClosedSubspace B S hS (Z.val.preimage f.hom) :=
+    isClosedSubspace_preimage B S hS f.hom Z.val X.property Y.property Z.property
   have hff := fullyFaithfulSmallEtaleRestrictionOfIsOpenImmersion B S hS
     (openComplementPreimageι B S hS f Z) (isOpenImmersion_openComplementPreimageι B S hS f Z)
     AddCommGrpCat.{u + 1}
@@ -471,16 +479,16 @@ theorem isIso_kernelMap_and_mono_cokernelMap_pushforwardStalkMap (f : Y ⟶ X)
       (openComplementPreimageι B S hS f Z)
       (relativelyRepresentable_openComplementPreimageι B S hS f Z)) G
   exact isIso_kernelMap_and_mono_cokernelMap_of_isIso_inverseImage B S hS f hfr
-    (ObjectProperty.homMk Z.1.ι :
-      (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.2.2
-    (ObjectProperty.homMk (Z.1.preimage f.hom).ι :
-      (⟨(Z.1.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶ Y) hWc.2
-    (ObjectProperty.homMk (Z.1.fromPreimage f.hom) :
-      (⟨(Z.1.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶
-        (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS)) hint hinj
+    (ObjectProperty.homMk Z.val.ι :
+      (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X) Z.property.2
+    (ObjectProperty.homMk (Z.val.preimage f.hom).ι :
+      (⟨(Z.val.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶ Y) hWc.2
+    (ObjectProperty.homMk (Z.val.fromPreimage f.hom) :
+      (⟨(Z.val.preimage f.hom).toFunctor, hWc.1⟩ : AlgebraicSpaces B S hS) ⟶
+        (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS)) hint hinj
     (IsPullback.of_map_of_faithful
       (F := ObjectProperty.ι (fun T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u =>
-        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage f.hom Z.1))
+        IsAlgebraicSpace B S hS T)) (Subfunctor.isPullback_preimage f.hom Z.val))
     (openComplementPreimageι B S hS f Z)
     (relativelyRepresentable_openComplementPreimageι B S hS f Z)
     (range_pointsMap_openComplementPreimageι B S hS f Z).symm.subset

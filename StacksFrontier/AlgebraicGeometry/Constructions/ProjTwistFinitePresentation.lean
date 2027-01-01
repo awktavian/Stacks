@@ -120,7 +120,7 @@ public theorem mloc_eq_twistAway
         rw [integerGrading_neg 𝒜 _ (by omega)] at hx'
         simpa using hx'
       subst hz
-      show Localization.mk (0 : A) _ ∈ twistAway 𝒜' f d t
+      change Localization.mk (0 : A) _ ∈ twistAway 𝒜' f d t
       rw [Localization.mk_zero]
       exact Submodule.zero_mem _
   · rintro z ⟨k, e, x, he, hx, rfl⟩
@@ -203,13 +203,13 @@ public theorem finitePresentation_twistSections {d : ℕ} (hd : 0 < d) {f : A} (
   have hgdz : Module.FinitePresentation (Away 𝒜 f)
       (GradedModuleDegreeZeroLocalization 𝒜 (twistGrading 𝒜 t) f) :=
     Module.FinitePresentation.of_addEquiv ε
-      { toFun := fun x => ⟨x.1, (hmem x.1).mp x.2⟩
-        invFun := fun x => ⟨x.1, (hmem x.1).mpr x.2⟩
+      { toFun := fun x => ⟨x.val, (hmem x.val).mp x.property⟩
+        invFun := fun x => ⟨x.val, (hmem x.val).mpr x.property⟩
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl
         map_add' := fun _ _ => rfl }
       (fun r x => Subtype.ext (by
-        show r.val • (x.1 : MLocAll f (M := A)) = (ε r).val • x.1
+        change r.val • (x.val : MLocAll f (M := A)) = (ε r).val • x.val
         rw [hval])) hkey
   exact Module.FinitePresentation.of_equiv
     (associatedModuleSheafStandardOpenEquiv 𝒜 (twistGrading 𝒜 t) hf hd).symm
@@ -276,13 +276,12 @@ public theorem isFinitePresentation_twistingSheaf [Algebra.FinitePresentation R 
   -- the homogeneous elements of positive degree coming from the model
   let F : (Σ m : ℕ+, 𝒜₀ (m : ℕ)) → A := fun i => e ((1 : R) ⊗ₜ[R₀] (i.2 : A₀))
   have hFmem : ∀ i : Σ m : ℕ+, 𝒜₀ (m : ℕ), F i ∈ 𝒜 (i.1 : ℕ) := fun i =>
-    hgr _ _ (Submodule.tmul_mem_baseChange_of_mem _ i.2.2)
+    hgr _ _ (Submodule.tmul_mem_baseChange_of_mem _ i.2.property)
   have hzero : ∀ c : A, c ∈ 𝒜 0 → c ∈ Algebra.adjoin (𝒜 0) (Set.range F) := fun c hc =>
     Subalgebra.algebraMap_mem _ (⟨c, hc⟩ : 𝒜 0)
   have hall : ∀ y : TensorProduct R₀ R A₀, e y ∈ Algebra.adjoin (𝒜 0) (Set.range F) := by
     intro y
-    induction y using TensorProduct.induction_on with
-    | zero => simp
+    induction y using TensorProduct.inductionOn with
     | tmul r a =>
         rw [hetmul r a, Algebra.smul_def]
         refine mul_mem (hzero _ (h0 r)) ?_
@@ -293,7 +292,7 @@ public theorem isFinitePresentation_twistingSheaf [Algebra.FinitePresentation R 
         refine sum_mem fun n _ => ?_
         rcases Nat.eq_zero_or_pos n with hn | hn
         · subst hn
-          exact hzero _ (fh.map_mem (DirectSum.decompose 𝒜₀ a 0).2)
+          exact hzero _ (fh.map_mem (DirectSum.decompose 𝒜₀ a 0).property)
         · exact Algebra.subset_adjoin
             ⟨⟨⟨n, hn⟩, DirectSum.decompose 𝒜₀ a n⟩, he1 _⟩
     | add y y' hy hy' => simpa using add_mem hy hy'
@@ -306,15 +305,15 @@ public theorem isFinitePresentation_twistingSheaf [Algebra.FinitePresentation R 
   let _ : G.IsQuasicoherent := hqc
   refine Stacks.AlgebraicGeometry.FinitePresentationLocal.isFinitePresentation_of_affineCover
     G (fun i => Proj.basicOpen 𝒜 (F i)) (TopologicalSpace.IsOpenCover.mk hcover)
-    (fun i => Proj.isAffineOpen_basicOpen 𝒜 _ (hFmem i) i.1.2) fun i => ?_
+    (fun i => Proj.isAffineOpen_basicOpen 𝒜 _ (hFmem i) i.1.property) fun i => ?_
   let _ : Module (Away 𝒜 (F i)) Γ(G, Proj.basicOpen 𝒜 (F i)) :=
     associatedModuleSheafStandardOpenModule 𝒜 (twistGrading 𝒜 t) (F i)
   let ε : Away 𝒜 (F i) ≃+* Γ(AlgebraicGeometry.Proj 𝒜, Proj.basicOpen 𝒜 (F i)) :=
-    (Proj.basicOpenIsoAway 𝒜 (F i) (hFmem i) i.1.2).commRingCatIsoToRingEquiv
+    (Proj.basicOpenIsoAway 𝒜 (F i) (hFmem i) i.1.property).commRingCatIsoToRingEquiv
   exact Module.FinitePresentation.of_addEquiv ε (AddEquiv.refl _) (fun _ _ => rfl)
-    (finitePresentation_twistSections 𝒜 h0 i.1.2 (hFmem i) t
+    (finitePresentation_twistSections 𝒜 h0 i.1.property (hFmem i) t
       (finitePresentation_twistAway_of_model (GradedRing.toSubmodules 𝒜 h0) 𝒜₀ e hgr
-        i.1.2 i.2.2 t))
+        i.1.property i.2.property t))
 
 end Absolute
 

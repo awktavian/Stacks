@@ -111,7 +111,7 @@ is injective on sections: the subgroups of sections of `Y` cut out by `α`. -/
 def uliftDescent : Cᵒᵖ ⥤ AddCommGrpCat.{t} where
   obj U := AddCommGrpCat.of (uliftDescentSubgroup α U)
   map {U _} f := AddCommGrpCat.ofHom
-    { toFun := fun x ↦ ⟨Y.map f (x : Y.obj U), uliftDescentSubgroup_mem α f x.2⟩
+    { toFun := fun x ↦ ⟨Y.map f (x : Y.obj U), uliftDescentSubgroup_mem α f x.property⟩
       map_zero' := Subtype.ext (by simp)
       map_add' := fun a b ↦ Subtype.ext (by simp) }
   map_id U := by

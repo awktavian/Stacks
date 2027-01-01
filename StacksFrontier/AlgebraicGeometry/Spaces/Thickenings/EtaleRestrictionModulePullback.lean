@@ -29,6 +29,9 @@ of Stacks 03LV is the identity on sections, so the two shapes are the same funct
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isContinuous_smallEtalePostcomp
+
 @[expose] public noncomputable section
 
 open CategoryTheory Stacks.Sheaves.ToposPullback
@@ -44,7 +47,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 comparison of the inverse image with restriction followed by the inverse-image form of the
 structure map, and on underlying sheaves of sets both are the comparison of Stacks 03LQ. -/
 theorem forget_map_etaleRestrictionStructureSheafIso_hom :
-    (sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map
         (etaleRestrictionStructureSheafIso B S hS a ha).hom = 𝟙 _ := by
   have h2 := forgetRing_fSharpInverseImage_eq_inverseImageIso B S hS a ha
   simp only [etaleRestrictionStructureSheafIso, Iso.trans_hom, Iso.symm_hom,
@@ -54,19 +57,20 @@ theorem forget_map_etaleRestrictionStructureSheafIso_hom :
   refine Eq.trans ?_ (Category.comp_id _).symm
   refine h2.trans ?_
   rw [Functor.mapIso_hom]
-  exact (inverseImageCommRingRestrictionIso_hom_forget (SmallEtale.topology B S hS U.1)
-    (SmallEtale.topology B S hS X.1) (smallEtalePostcomp B S hS a ha)
+  have hr := inverseImageCommRingRestrictionIso_hom_forget (SmallEtale.topology B S hS U.obj)
+    (SmallEtale.topology B S hS X.obj) (smallEtalePostcomp B S hS a ha)
     (smallEtaleRingedToposHom B S hS a).toToposHom
-    (smallToposMorphismTypeU_inverseImageIso B S hS a ha) (smallEtaleRingedTopos B S hS X).O).symm
+    (smallToposMorphismTypeU_inverseImageIso B S hS a ha) (smallEtaleRingedTopos B S hS X).O
+  exact hr.symm
 
 /-- The identification `a⁻¹𝒪_X ≅ 𝒪_U`, inverted and read on sheaves of rings, is the identity. -/
 theorem forget₂_map_etaleRestrictionStructureSheafIso_inv :
-    (sheafCompose (SmallEtale.topology B S hS U.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS U.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         (etaleRestrictionStructureSheafIso B S hS a ha).inv = 𝟙 _ := by
   have h := forget_map_etaleRestrictionStructureSheafIso_hom B S hS a ha
-  have hinv : (sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).map
+  have hinv : (sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).map
       (etaleRestrictionStructureSheafIso B S hS a ha).inv = 𝟙 _ := by
-    have e := ((sheafCompose (SmallEtale.topology B S hS U.1) (forget CommRingCat.{u})).mapIso
+    have e := ((sheafCompose (SmallEtale.topology B S hS U.obj) (forget CommRingCat.{u})).mapIso
       (etaleRestrictionStructureSheafIso B S hS a ha)).hom_inv_id
     rw [Functor.mapIso_hom, h, Functor.mapIso_inv] at e
     exact (Category.id_comp _).symm.trans e

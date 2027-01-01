@@ -41,9 +41,6 @@ the second half of the proof of Stacks 0GRQ.
 open CategoryTheory CategoryTheory.Limits Opposite
 open scoped TensorProduct ChangeOfRings
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u w
 
 namespace AlgebraicGeometry.Stack.AlgebraicStacks
@@ -160,28 +157,28 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- A morphism of a fibre of an algebraic stack is an isomorphism. -/
 theorem isIso_fiberInclusion_map {Z : BigFppfOver B S hS} {z z' : 𝒳.val.val.p.Fiber Z}
-    (a : z ⟶ z') : IsIso (a.1) := by
-  have : 𝒳.val.val.p.IsHomLift (𝟙 Z) a.1 := a.2
-  have := 𝒳.val.isFiberedInGroupoids.isStronglyCartesian_homLift (𝟙 Z) a.1
-  exact Functor.IsStronglyCartesian.isIso_of_base_isIso 𝒳.val.val.p (𝟙 Z) a.1
+    (a : z ⟶ z') : IsIso (a.val) := by
+  have : 𝒳.val.val.p.IsHomLift (𝟙 Z) a.val := a.property
+  have := 𝒳.val.isFiberedInGroupoids.isStronglyCartesian_homLift (𝟙 Z) a.val
+  exact Functor.IsStronglyCartesian.isIso_of_base_isIso 𝒳.val.val.p (𝟙 Z) a.val
 
 /-- The scheme of a point lying over an affine object, identified with the spectrum of its global
 sections. -/
 def fiberSpecIso {Z : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj Z)]
     (z : 𝒳.val.val.p.Fiber Z) :
-    (BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj z.1) ≅
+    (BigFppfOver.toScheme B S hS).obj (𝒳.val.val.p.obj z.val) ≅
       Spec (CommRingCat.of Γ((BigFppfOver.toScheme B S hS).obj Z, ⊤)) :=
-  eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj z.2) ≪≫
+  eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj z.property) ≪≫
     ((BigFppfOver.toScheme B S hS).obj Z).isoSpec
 
 /-- A morphism of the fibre over `Z` is compatible with the identifications `fiberSpecIso`. -/
 theorem toScheme_map_comp_fiberSpecIso {Z : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj Z)] {z z' : 𝒳.val.val.p.Fiber Z} (a : z ⟶ z') :
-    (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (a.1)) ≫
+    (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (a.val)) ≫
       (fiberSpecIso z').hom = (fiberSpecIso z).hom := by
-  have : 𝒳.val.val.p.IsHomLift (𝟙 Z) a.1 := a.2
-  exact map_comp_eqToIso_trans (BigFppfOver.toScheme B S hS) z.2 z'.2 _ _
-    (map_eq_eqToHom_of_isHomLift_id 𝒳.val.val.p (Z := Z) a.1 z.2 z'.2)
+  have : 𝒳.val.val.p.IsHomLift (𝟙 Z) a.val := a.property
+  exact map_comp_eqToIso_trans (BigFppfOver.toScheme B S hS) z.property z'.property _ _
+    (map_eq_eqToHom_of_isHomLift_id 𝒳.val.val.p (Z := Z) a.val z.property z'.property)
 
 variable {R T : Type u} [CommRing R] [CommRing T] {π : R →+* T}
   {F : quasicoherentModules B S hS 𝒳 ⥤ ModuleCat.{u} R} {xT : 𝒳.val.val.obj}
@@ -196,21 +193,21 @@ theorem eq_of_restrictEq (U : BigFppfOver B S hS)
     (c : schemeStack.{u, w} B S hS U ⟶ 𝒳) (hc : IsAffineHom B S hS c) (hsm : IsSmooth B S hS c)
     (hsurj : IsSurjective B S hS c) {Z : BigFppfOver B S hS}
     [IsAffine ((BigFppfOver.toScheme B S hS).obj Z)] {z z' : 𝒳.val.val.p.Fiber Z}
-    (a b : z ⟶ z') {χ : z.1 ⟶ xT} {χ' : z'.1 ⟶ xT}
-    (ha : RestrictEq θ χ (a.1 ≫ χ'))
-    (hb : RestrictEq θ χ (b.1 ≫ χ')) : a = b := by
+    (a b : z ⟶ z') {χ : z.val ⟶ xT} {χ' : z'.val ⟶ xT}
+    (ha : RestrictEq θ χ (a.val ≫ χ'))
+    (hb : RestrictEq θ χ (b.val ≫ χ')) : a = b := by
   let f := (fiberSpecIso z).inv ≫ (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map χ) ≫ eT.hom
   have hχ : (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map χ) ≫ eT.hom =
       (fiberSpecIso z).hom ≫ Spec.map (CommRingCat.ofHom (Spec.preimage f).hom) := by
     rw [CommRingCat.ofHom_hom, Spec.map_preimage, Iso.hom_inv_id_assoc]
   have := isIso_fiberInclusion_map a
   have := isIso_fiberInclusion_map b
-  have key : asIso a.1 = asIso b.1 := by
+  have key : asIso a.val = asIso b.val := by
     refine eq_of_restrict_hom_app_one_tmul_eq θ U c hc hsm hsurj hχ (χ' := χ')
-      (asIso (a.1)) (asIso (b.1))
+      (asIso (a.val)) (asIso (b.val))
       (toScheme_map_comp_fiberSpecIso a) (toScheme_map_comp_fiberSpecIso b) ?_ ?_
-    · exact (RestrictEq.inv_comp_iff (asIso a.1)).2 ha
-    · exact (RestrictEq.inv_comp_iff (asIso b.1)).2 hb
+    · exact (RestrictEq.inv_comp_iff (asIso a.val)).2 ha
+    · exact (RestrictEq.inv_comp_iff (asIso b.val)).2 hb
   exact Subtype.ext (congrArg Iso.hom key)
 
 end Rigidity
@@ -263,15 +260,17 @@ theorem exists_comp_eq_of_trivialization
   let X₀ : 𝒳.val.val.p.Fiber (Over.mk qT) := ⟨xT, hxT⟩
   let z₁ := pullbackFiber 𝒳.val.val.p X₀ k₁
   let z₂ := pullbackFiber 𝒳.val.val.p X₀ k₂
-  let χ₁ : z₁.1 ⟶ xT := IsPreFibered.pullbackMap X₀.2 k₁
-  let χ₂ : z₂.1 ⟶ xT := IsPreFibered.pullbackMap X₀.2 k₂
-  have : 𝒳.val.val.p.IsHomLift k₁ χ₁ := (IsPreFibered.pullbackMap.IsCartesian X₀.2 k₁).toIsHomLift
-  have : 𝒳.val.val.p.IsHomLift k₂ χ₂ := (IsPreFibered.pullbackMap.IsCartesian X₀.2 k₂).toIsHomLift
+  let χ₁ : z₁.val ⟶ xT := IsPreFibered.pullbackMap X₀.property k₁
+  let χ₂ : z₂.val ⟶ xT := IsPreFibered.pullbackMap X₀.property k₂
+  have : 𝒳.val.val.p.IsHomLift k₁ χ₁ :=
+    (IsPreFibered.pullbackMap.IsCartesian X₀.property k₁).toIsHomLift
+  have : 𝒳.val.val.p.IsHomLift k₂ χ₂ :=
+    (IsPreFibered.pullbackMap.IsCartesian X₀.property k₂).toIsHomLift
   have hχ₁ := toScheme_map_comp_overSpecIso_of_isHomLift (hxT := hxT) pr₁ g₁
-    (B.inclusion.map_preimage _) z₁.2 χ₁
+    (B.inclusion.map_preimage _) z₁.property χ₁
   have hχ₂ := toScheme_map_comp_overSpecIso_of_isHomLift (hxT := hxT) pr₂ g₂
-    (B.inclusion.map_preimage _) z₂.2 χ₂
-  have hq := eq_of_restrict_hom_app_one_tmul θ hΔ z₁.2 z₂.2 hχ₁ hχ₂
+    (B.inclusion.map_preimage _) z₂.property χ₂
+  have hq := eq_of_restrict_hom_app_one_tmul θ hΔ z₁.property z₂.property hχ₁ hχ₂
     Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap
   refine exists_spec_map_comp_eq_of_faithfullyFlat R T hπ (B.inclusion.map qT) ?_
   have h := congrArg B.inclusion.map hq
@@ -343,33 +342,36 @@ theorem exists_iso_pointPullback_of_trivialization
     exact (PreservesPullback.iso_hom_snd _ _ _).symm
   let y₁ := pullbackFiber 𝒳.val.val.p X₀ (pullback.fst v v ≫ 𝟙 V)
   let y₂ := pullbackFiber 𝒳.val.val.p X₀ (pullback.snd v v ≫ 𝟙 V)
-  let χ₁ : y₁.1 ⟶ xT := IsPreFibered.pullbackMap X₀.2 (pullback.fst v v ≫ 𝟙 V)
-  let χ₂ : y₂.1 ⟶ xT := IsPreFibered.pullbackMap X₀.2 (pullback.snd v v ≫ 𝟙 V)
+  let χ₁ : y₁.val ⟶ xT := IsPreFibered.pullbackMap X₀.property (pullback.fst v v ≫ 𝟙 V)
+  let χ₂ : y₂.val ⟶ xT := IsPreFibered.pullbackMap X₀.property (pullback.snd v v ≫ 𝟙 V)
   have i₁ : 𝒳.val.val.p.IsHomLift (pullback.fst v v ≫ 𝟙 V) χ₁ :=
-    (IsPreFibered.pullbackMap.IsCartesian X₀.2 _).toIsHomLift
+    (IsPreFibered.pullbackMap.IsCartesian X₀.property _).toIsHomLift
   have i₂ : 𝒳.val.val.p.IsHomLift (pullback.snd v v ≫ 𝟙 V) χ₂ :=
-    (IsPreFibered.pullbackMap.IsCartesian X₀.2 _).toIsHomLift
-  let e₁ := eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y₁.2) ≪≫ eP
-  let e₂ := eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y₂.2) ≪≫ eP
-  have hχ₁ := toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hfst y₁.2 χ₁
-  have hχ₂ := toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hsnd y₂.2 χ₂
+    (IsPreFibered.pullbackMap.IsCartesian X₀.property _).toIsHomLift
+  let e₁ := eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y₁.property) ≪≫ eP
+  let e₂ := eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y₂.property) ≪≫ eP
+  have hχ₁ :=
+    toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hfst y₁.property χ₁
+  have hχ₂ :=
+    toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hsnd y₂.property χ₂
   obtain ⟨a, ha, hPa⟩ := exists_iso_restrict_hom_app_one_tmul_eq θ hΔ hχ₁ hχ₂
     Algebra.TensorProduct.includeLeftRingHom_comp_algebraMap
   have ia : 𝒳.val.val.p.IsHomLift (𝟙 (pullback v v)) a.hom :=
-    isHomLift_id_of_map_comp_eqToIso 𝒳.val.val.p (BigFppfOver.toScheme B S hS) a.hom y₁.2 y₂.2
+    isHomLift_id_of_map_comp_eqToIso 𝒳.val.val.p (BigFppfOver.toScheme B S
+        hS) a.hom y₁.property y₂.property
       eP ha
   have hκĥ : RestrictEq θ χ₁ (a.hom ≫ χ₂) := (RestrictEq.inv_comp_iff a).1 hPa
   let K : GlueKernel.Kernel 𝒳.val.val.p :=
-    { V₀ := V, V := V, U := Over.mk q, τ := 𝟙 V, v := v, X₀ := X₀, E := y₁.1, κ := χ₁,
+    { V₀ := V, V := V, U := Over.mk q, τ := 𝟙 V, v := v, X₀ := X₀, E := y₁.val, κ := χ₁,
       ĥ := a.hom ≫ χ₂, isHomLift_κ := i₁,
       isHomLift_ĥ := by
         have : 𝒳.val.val.p.IsHomLift (𝟙 (pullback v v) ≫ pullback.snd v v ≫ 𝟙 V) (a.hom ≫ χ₂) :=
           inferInstance
         rwa [Category.id_comp] at this }
   have htr : ∀ ⦃Z : BigFppfOver B S hS⦄ (e₁ e₂ : Z ⟶ V) (h : e₁ ≫ v = e₂ ≫ v),
-      RestrictEq θ (IsPreFibered.pullbackMap X₀.2 (e₁ ≫ 𝟙 V))
+      RestrictEq θ (IsPreFibered.pullbackMap X₀.property (e₁ ≫ 𝟙 V))
         (Functor.Fiber.fiberInclusion.map (GlueKernel.transition hp K e₁ e₂ h) ≫
-          IsPreFibered.pullbackMap X₀.2 (e₂ ≫ 𝟙 V)) := fun Z e₁ e₂ h =>
+          IsPreFibered.pullbackMap X₀.property (e₂ ≫ 𝟙 V)) := fun Z e₁ e₂ h =>
     RestrictEq.of_eq (GlueKernel.transitionLift_fac hp K e₁ e₂ h)
       (GlueKernel.transition_fac hp K e₁ e₂ h).symm
       (RestrictEq.comp (GlueKernel.transitionLift hp K e₁ e₂ h) hκĥ)
@@ -422,7 +424,7 @@ theorem exists_iso_pointPullback_of_trivialization
       _ _ _ (congrArg (fun m => pullbackFiberHom m g) hT3)
   have hpS : 𝒳.val.val.p.IsStack
       (Scheme.fpqcPrecoverage.comap (BigFppfOver.toScheme B S hS)).toGrothendieck :=
-    isStack_fpqc_of_isQuasiAffineHom_diagonal 𝒳.val 𝒳.2
+    isStack_fpqc_of_isQuasiAffineHom_diagonal 𝒳.val 𝒳.property
       (isQuasiAffineHom_diagonal_of_viewOverIntegers B S hS (contains_terminalScheme B) 𝒳
         ⟨isRepresentableByAlgebraicSpaces_diagonal_algebraicStack B (⊤_ Scheme.{u})
           (contains_terminalScheme B) _, hΔ⟩)
@@ -440,13 +442,13 @@ theorem exists_iso_pointPullback_of_trivialization
   have hσ : 𝟙 V ≫ K.v = v ≫ 𝟙 (Over.mk q) := (Category.id_comp _).trans (Category.comp_id _).symm
   obtain ⟨x', ζ, iζ, hζ⟩ := GlueKernel.exists_stageGlue hp K (𝟙 V) v (𝟙 _) hσ hpS hv' hself hcomp
   let O := GlueKernel.stageObj K (𝟙 V)
-  let ι : O.1 ⟶ xT := IsPreFibered.pullbackMap X₀.2 (𝟙 V ≫ 𝟙 V)
+  let ι : O.val ⟶ xT := IsPreFibered.pullbackMap X₀.property (𝟙 V ≫ 𝟙 V)
   have iι : 𝒳.val.val.p.IsHomLift (𝟙 V) ι := by
     have : 𝒳.val.val.p.IsHomLift (𝟙 V ≫ 𝟙 V) ι :=
-      (IsPreFibered.pullbackMap.IsCartesian X₀.2 _).toIsHomLift
+      (IsPreFibered.pullbackMap.IsCartesian X₀.property _).toIsHomLift
     rwa [Category.comp_id] at this
   have : IsIso ι := isIso_fiberInclusion_map (z := O) (z' := X₀) ⟨ι, iι⟩
-  let ψ : xT ⟶ x'.1 := inv ι ≫ ζ
+  let ψ : xT ⟶ x'.val := inv ι ≫ ζ
   have iψ : 𝒳.val.val.p.IsHomLift v ψ := by
     have h1 : 𝒳.val.val.p.IsHomLift (𝟙 V) (inv ι) :=
       @IsHomLift.lift_id_inv_isIso _ _ _ _ 𝒳.val.val.p V _ _ ι _ iι
@@ -454,47 +456,51 @@ theorem exists_iso_pointPullback_of_trivialization
       @IsHomLift.comp _ _ _ _ 𝒳.val.val.p _ _ _ _ _ _ (𝟙 V) v (inv ι) ζ h1 iζ
     rwa [Category.id_comp] at this
   have hψ : (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map ψ) ≫
-      (overSpecIso B S hS 𝒳 x'.2).hom =
+      (overSpecIso B S hS 𝒳 x'.property).hom =
         (overSpecIso B S hS 𝒳 hxT).hom ≫ Spec.map (CommRingCat.ofHom π) :=
     (map_map_comp_eqToHom_of_isHomLift 𝒳.val.val.p (BigFppfOver.toScheme B S hS) v ψ hxT
-      x'.2).trans (congrArg ((overSpecIso B S hS 𝒳 hxT).hom ≫ ·) hv)
+      x'.property).trans (congrArg ((overSpecIso B S hS 𝒳 hxT).hom ≫ ·) hv)
   let y'₁ := pullbackFiber 𝒳.val.val.p O (pullback.fst v v)
   let y'₂ := pullbackFiber 𝒳.val.val.p O (pullback.snd v v)
-  let φ₁ : y'₁.1 ⟶ xT := GlueKernel.stageMap K (𝟙 V) (pullback.fst v v)
-  let φ₂ : y'₂.1 ⟶ xT := GlueKernel.stageMap K (𝟙 V) (pullback.snd v v)
+  let φ₁ : y'₁.val ⟶ xT := GlueKernel.stageMap K (𝟙 V) (pullback.fst v v)
+  let φ₂ : y'₂.val ⟶ xT := GlueKernel.stageMap K (𝟙 V) (pullback.snd v v)
   have hlift : ∀ f : pullback v v ⟶ V,
       𝒳.val.val.p.IsHomLift (f ≫ 𝟙 V) (GlueKernel.stageMap K (𝟙 V) f) := fun f => by
     have := (GlueKernel.stageMap_isCartesian K (𝟙 V) f).toIsHomLift
     rwa [Category.comp_id] at this
   have := hlift (pullback.fst v v)
   have := hlift (pullback.snd v v)
-  have hφ₁ := toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hfst y'₁.2 φ₁
-  have hφ₂ := toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hsnd y'₂.2 φ₂
+  have hφ₁ :=
+    toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hfst y'₁.property φ₁
+  have hφ₂ :=
+    toScheme_map_comp_overSpecIso_of_isHomLift_of_iso (hxT := hxT) eP _ _ hsnd y'₂.property φ₂
   let m := GlueKernel.stageHom hp K (𝟙 V) v (𝟙 _) hσ (pullback.fst v v) (pullback.snd v v)
     pullback.condition
-  have : IsIso m.1 := isIso_fiberInclusion_map m
-  have : 𝒳.val.val.p.IsHomLift (𝟙 (pullback v v)) m.1 := m.2
-  have ha' : (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (asIso m.1).hom) ≫
-      (eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y'₂.2) ≪≫ eP).hom =
-        (eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y'₁.2) ≪≫ eP).hom :=
-    map_comp_eqToIso_trans (BigFppfOver.toScheme B S hS) y'₁.2 y'₂.2 _ _
-      (map_eq_eqToHom_of_isHomLift_id 𝒳.val.val.p (Z := pullback v v) m.1 y'₁.2 y'₂.2)
-  have hR1 : RestrictEq θ φ₁ (m.1 ≫ φ₂) :=
+  have : IsIso m.val := isIso_fiberInclusion_map m
+  have : 𝒳.val.val.p.IsHomLift (𝟙 (pullback v v)) m.val := m.property
+  have ha' : (BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map (asIso m.val).hom) ≫
+      (eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y'₂.property) ≪≫ eP).hom =
+        (eqToIso (congrArg (BigFppfOver.toScheme B S hS).obj y'₁.property) ≪≫ eP).hom :=
+    map_comp_eqToIso_trans (BigFppfOver.toScheme B S hS) y'₁.property y'₂.property _ _
+      (map_eq_eqToHom_of_isHomLift_id 𝒳.val.val.p (Z := pullback v v) m.val y'₁.property
+          y'₂.property)
+  have hR1 : RestrictEq θ φ₁ (m.val ≫ φ₂) :=
     RestrictEq.of_eq (GlueKernel.stageLift_fac hp K (𝟙 V) v (𝟙 _) hσ _ _ pullback.condition)
       (GlueKernel.stageHom_fac hp K (𝟙 V) v (𝟙 _) hσ _ _ pullback.condition).symm
       (RestrictEq.comp (GlueKernel.stageLift hp K (𝟙 V) v (𝟙 _) hσ _ _ pullback.condition) hκĥ)
-  have hPa' : RestrictEq θ ((asIso m.1).inv ≫ φ₁) φ₂ :=
-    (RestrictEq.inv_comp_iff (asIso m.1)).2 hR1
-  have hcomp' : (asIso m.1).inv ≫ φ₁ ≫ ψ = φ₂ ≫ ψ := by
+  have hPa' : RestrictEq θ ((asIso m.val).inv ≫ φ₁) φ₂ :=
+    (RestrictEq.inv_comp_iff (asIso m.val)).2 hR1
+  have hcomp' : (asIso m.val).inv ≫ φ₁ ≫ ψ = φ₂ ≫ ψ := by
     have h := hζ (pullback.fst v v) (pullback.snd v v) pullback.condition
-    show (asIso m.1).inv ≫ (IsPreFibered.pullbackMap O.2 (pullback.fst v v) ≫ ι) ≫ inv ι ≫ ζ =
-      (IsPreFibered.pullbackMap O.2 (pullback.snd v v) ≫ ι) ≫ inv ι ≫ ζ
+    change (asIso m.val).inv ≫ (IsPreFibered.pullbackMap O.property (pullback.fst v v) ≫
+        ι) ≫ inv ι ≫ ζ =
+      (IsPreFibered.pullbackMap O.property (pullback.snd v v) ≫ ι) ≫ inv ι ≫ ζ
     simp only [Category.assoc, IsIso.hom_inv_id_assoc]
     rw [h]
-    exact Iso.inv_hom_id_assoc (asIso m.1) _
-  obtain ⟨e', he'⟩ := exists_iso_pointPullback_of_gluing θ hπ hψ hφ₁ hφ₂ (asIso m.1) ha' hPa'
+    exact Iso.inv_hom_id_assoc (asIso m.val) _
+  obtain ⟨e', he'⟩ := exists_iso_pointPullback_of_gluing θ hπ hψ hφ₁ hφ₂ (asIso m.val) ha' hPa'
     hcomp'
-  exact ⟨q, x'.1, x'.2, e', he'⟩
+  exact ⟨q, x'.val, x'.property, e', he'⟩
 
 end Descent
 

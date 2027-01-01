@@ -262,9 +262,9 @@ private lemma multiplicity_eq_finsum_of_filtration
     (hbot : N 0 = ⊥) (htop : N (Fin.last n) = ⊤) :
     I.hilbertSamuelMultiplicity M d =
       ∑ᶠ q : {q : PrimeSpectrum R // ringKrullDim (R ⧸ q.asIdeal) = d},
-        ((Module.length (Localization.AtPrime q.1.asIdeal)
-          (LocalizedModule q.1.asIdeal.primeCompl M)).toNat : ℚ) *
-          I.hilbertSamuelMultiplicity (R ⧸ q.1.asIdeal) d := by
+        ((Module.length (Localization.AtPrime q.val.asIdeal)
+          (LocalizedModule q.val.asIdeal.primeCompl M)).toNat : ℚ) *
+          I.hilbertSamuelMultiplicity (R ⧸ q.val.asIdeal) d := by
   classical
   have hpdim i : ringKrullDim (R ⧸ (p i).asIdeal) ≤ d :=
     (ringKrullDim_quotient_le_supportDim (hquot i).some).trans hd
@@ -295,7 +295,7 @@ private lemma multiplicity_eq_finsum_of_filtration
             lt_of_le_of_ne (hpdim i) fun h => hqd ((Finset.mem_filter.mp hi).2 ▸ h)
       _ = _ := (Finset.sum_subtype_eq_sum_filter _).symm
   · intro q hq
-    obtain ⟨i, hi⟩ := mem_range_of_length_ne_zero d hd N p hle hquot hbot htop q.2
+    obtain ⟨i, hi⟩ := mem_range_of_length_ne_zero d hd N p hle hquot hbot htop q.property
       fun h => Function.mem_support.mp hq (by simp [h])
     exact Finset.mem_coe.mpr
       (Finset.mem_subtype.mpr (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, hi⟩))
@@ -312,9 +312,9 @@ theorem hilbertSamuelMultiplicity_eq_finsum_localizedLength_mul
     (hd : Module.supportDim R M ≤ d) :
     I.hilbertSamuelMultiplicity M d =
       ∑ᶠ p : {p : PrimeSpectrum R // ringKrullDim (R ⧸ p.asIdeal) = d},
-        ((Module.length (Localization.AtPrime p.1.asIdeal)
-          (LocalizedModule p.1.asIdeal.primeCompl M)).toNat : ℚ) *
-          I.hilbertSamuelMultiplicity (R ⧸ p.1.asIdeal) d := by
+        ((Module.length (Localization.AtPrime p.val.asIdeal)
+          (LocalizedModule p.val.asIdeal.primeCompl M)).toNat : ℚ) *
+          I.hilbertSamuelMultiplicity (R ⧸ p.val.asIdeal) d := by
   obtain ⟨X, hbot, htop⟩ :=
     IsNoetherianRing.exists_relSeries_isQuotientEquivQuotientPrime R M
   exact multiplicity_eq_finsum_of_filtration I hI d hd X.toFun (fun i => (X.step i).2.choose)

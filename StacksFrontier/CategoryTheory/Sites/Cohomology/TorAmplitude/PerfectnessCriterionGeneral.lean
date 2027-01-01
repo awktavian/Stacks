@@ -357,7 +357,7 @@ theorem torAmplitudePerfectnessCriterion_general
           (ComplexShape.embeddingUpIntGE (a - 1)) ≫ α) i) := by
       intro i hi
       rw [HomologicalComplex.homologyMap_comp]
-      have h1 := StacksDraft.StupidTruncation.isIso_homologyMap_ιStupidTruncGE P (a - 1) i
+      have h1 := P.isIso_homologyMap_ιStupidTrunc_embeddingUpIntGE (a - 1) i
         (by omega)
       have h2 := hαiso i (by omega)
       infer_instance

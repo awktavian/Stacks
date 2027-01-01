@@ -174,10 +174,6 @@ because for `𝒳`, `𝒴`, `𝒵` not already stacks the two conditions on `H` 
 
 @[expose] public section
 
--- The endpoints of the chosen cartesian lifts compared below are spelled through
--- `Functor.pullbackFiber`, `Functor.Fiber.fiberInclusion` and `Functor.fiberFunctorOfCompEq`, so
--- the instance arguments of `IsHomLift` and `IsCartesian` are only found after unfolding those.
-set_option backward.isDefEq.respectTransparency false
 open CategoryTheory
 universe vb v u₀ u₁ u₂ u₃ u₄ u₅ u₆
 
@@ -283,7 +279,7 @@ private lemma objClause (J : GrothendieckTopology 𝒞) (h𝒴 : p𝒴.IsFibered
       objStep hf₁ hg₁ hi₁ hk₁ γ hγ δ hδ J h𝒴 h𝒴' hq' hf'₁ hg'₁ hj₁ α hα β hβ hψ hmor𝒴 P' u a
         ha1 hxV b hb1 hzV
   refine
-    ⟨Sieve.bind S₀.1 (fun V u hu => (key u hu).choose),
+    ⟨Sieve.bind S₀.arrows (fun V u hu => (key u hu).choose),
       J.transitive hS₀ _
         (fun V u hu =>
           J.superset_covering (Sieve.le_pullback_bind _ _ _ hu) (key u hu).choose_spec.1),

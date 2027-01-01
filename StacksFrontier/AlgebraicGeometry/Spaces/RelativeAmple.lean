@@ -127,8 +127,8 @@ theorem chartScheme_idEtaleChart (U : BigFppfOver B S hS) :
 space represented by a scheme `U`, read as a module on `U` itself: the small étale pullback of
 Stacks 03LU, restricted to the Zariski site of `U` by
 `AlgebraicGeometry.Space.restrictToChartScheme`. -/
-def baseChangeModule {X : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS X.1 X.2)
-    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) :
+def baseChangeModule {X : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS X.obj X.property)
+    (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) :
     ((BigFppfOver.toScheme B S hS).obj U).Modules :=
   restrictToChartScheme B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
     ((modulePullback B S hS (ObjectProperty.homMk p :
@@ -137,8 +137,9 @@ def baseChangeModule {X : AlgebraicSpaces B S hS} (L : Modules.{u, u} B S hS X.1
 
 /-- An isomorphism of modules on an algebraic space induces one of their pullbacks to a scheme
 over it. -/
-def baseChangeModuleMapIso {X : AlgebraicSpaces B S hS} {L L' : Modules.{u, u} B S hS X.1 X.2}
-    (e : L ≅ L') (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1) :
+def baseChangeModuleMapIso {X : AlgebraicSpaces B S hS}
+    {L L' : Modules.{u, u} B S hS X.obj X.property}
+    (e : L ≅ L') (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj) :
     baseChangeModule B S hS L U p ≅ baseChangeModule B S hS L' U p :=
   (restrictToChartSchemeFunctor B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
     (idEtaleChart B S hS U)).mapIso
@@ -149,8 +150,8 @@ def baseChangeModuleMapIso {X : AlgebraicSpaces B S hS} {L L' : Modules.{u, u} B
 /-- Pulling a module back along a composite `yoneda.obj U ⟶ X' ⟶ X` is pulling it back along
 `p : X' ⟶ X` and then to `U`. -/
 def baseChangeModuleCompIso {X X' : AlgebraicSpaces B S hS} (p : X' ⟶ X)
-    (L : Modules.{u, u} B S hS X.1 X.2) (U : BigFppfOver B S hS)
-    (pU : yoneda.obj U ⟶ X'.1) :
+    (L : Modules.{u, u} B S hS X.obj X.property) (U : BigFppfOver B S hS)
+    (pU : yoneda.obj U ⟶ X'.obj) :
     baseChangeModule B S hS L U (pU ≫ p.hom) ≅
       baseChangeModule B S hS ((modulePullback B S hS p).obj L) U pU :=
   (restrictToChartSchemeFunctor B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
@@ -175,9 +176,9 @@ with a morphism to `Y` and every cartesian square identifying the fibre product 
 Stacks 01VH. -/
 @[stacks 0D31]
 def IsRelativelyAmple {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (L : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+    (L : Modules.{u, u} B S hS X.obj X.property) : Prop :=
   yoneda.relativelyRepresentable f.hom ∧
-    ∀ (T U : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.1) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ T),
+    ∀ (T U : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ T),
       IsPullback p (yoneda.map q) f.hom g →
         ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
             (baseChangeModule B S hS L U p),
@@ -190,14 +191,14 @@ variable {B S hS}
 representable morphism. -/
 @[stacks 0D34 "representable"]
 theorem IsRelativelyAmple.relativelyRepresentable {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} (h : IsRelativelyAmple B S hS f L) :
+    {L : Modules.{u, u} B S hS X.obj X.property} (h : IsRelativelyAmple B S hS f L) :
     yoneda.relativelyRepresentable f.hom := h.1
 
 /-- The pullback of a relatively ample module to a scheme base change is invertible and
 relatively ample there. -/
 theorem IsRelativelyAmple.isRelativelyAmple_baseChange {X Y : AlgebraicSpaces B S hS}
-    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.1 X.2} (h : IsRelativelyAmple B S hS f L)
-    (T U : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.1) (p : yoneda.obj U ⟶ X.1) (q : U ⟶ T)
+    {f : X ⟶ Y} {L : Modules.{u, u} B S hS X.obj X.property} (h : IsRelativelyAmple B S hS f L)
+    (T U : BigFppfOver B S hS) (g : yoneda.obj T ⟶ Y.obj) (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ T)
     (hsq : IsPullback p (yoneda.map q) f.hom g) :
     ∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS L U p),
@@ -218,9 +219,9 @@ private theorem exists_isRelativelyAmple_of_iso {U T : Scheme.{u}} {f : U ⟶ T}
 
 /-- Relative ampleness depends only on the isomorphism class of the module. -/
 theorem isRelativelyAmple_congr {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {L L' : Modules.{u, u} B S hS X.1 X.2} (e : L ≅ L') :
+    {L L' : Modules.{u, u} B S hS X.obj X.property} (e : L ≅ L') :
     IsRelativelyAmple B S hS f L ↔ IsRelativelyAmple B S hS f L' := by
-  have key : ∀ {M N : Modules.{u, u} B S hS X.1 X.2}, (M ≅ N) →
+  have key : ∀ {M N : Modules.{u, u} B S hS X.obj X.property}, (M ≅ N) →
       IsRelativelyAmple B S hS f M → IsRelativelyAmple B S hS f N := fun i ⟨hrep, h⟩ =>
     ⟨hrep, fun T U g p q hsq =>
       exists_isRelativelyAmple_of_iso (baseChangeModuleMapIso B S hS i U p) (h T U g p q hsq)⟩
@@ -234,7 +235,7 @@ change of `f` is quasi-compact; for a representable morphism that is quasi-compa
 itself, by `AlgebraicGeometry.Space.presheaf_quasiCompact_iff_isQuasiCompact` (Stacks 03HD). -/
 @[stacks 0D34 "quasi-compact"]
 theorem IsRelativelyAmple.isQuasiCompact {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} (h : IsRelativelyAmple B S hS f L) :
+    {L : Modules.{u, u} B S hS X.obj X.property} (h : IsRelativelyAmple B S hS f L) :
     IsQuasiCompact B S hS f.hom := by
   refine (presheaf_quasiCompact_iff_isQuasiCompact B S hS h.1).mp ⟨h.1, ?_⟩
   intro T U g p q hsq
@@ -251,9 +252,9 @@ morphism that is separatedness of `f` itself, by `AlgebraicGeometry.Space.isSepa
 (Stacks 03KY). -/
 @[stacks 0D34 "separated", ega "II 4.6.3" "more general"]
 theorem IsRelativelyAmple.isSeparated {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y}
-    {L : Modules.{u, u} B S hS X.1 X.2} (h : IsRelativelyAmple B S hS f L) :
+    {L : Modules.{u, u} B S hS X.obj X.property} (h : IsRelativelyAmple B S hS f L) :
     IsSeparated B S hS f.hom := by
-  refine (isSeparated_iff_presheaf B S hS f.hom X.2 Y.2 h.1).mpr ⟨h.1, ?_⟩
+  refine (isSeparated_iff_presheaf B S hS f.hom X.property Y.property h.1).mpr ⟨h.1, ?_⟩
   intro T U g p q hsq
   obtain ⟨hInv, hAmp⟩ := h.2 T U g p q hsq
   exact @AlgebraicGeometry.Scheme.Modules.IsRelativelyAmple.isSeparated _ _ _ _ hInv hAmp
@@ -266,7 +267,7 @@ spaces: if `L` is `f`-ample and `f' : X' ⟶ Y'` is the base change of `f : X �
 @[stacks 0D33]
 theorem isRelativelyAmple_baseChange {X Y X' Y' : AlgebraicSpaces B S hS} {f : X ⟶ Y}
     {g : Y' ⟶ Y} {p : X' ⟶ X} {f' : X' ⟶ Y'} (hsq : IsPullback p f' f g)
-    (L : Modules.{u, u} B S hS X.1 X.2) (hL : IsRelativelyAmple B S hS f L) :
+    (L : Modules.{u, u} B S hS X.obj X.property) (hL : IsRelativelyAmple B S hS f L) :
     IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L) := by
   have hsq' : IsPullback p.hom f'.hom f.hom g.hom := AlgebraicSpaces.isPullback_hom B S hS hsq
   refine ⟨(Functor.relativelyRepresentable.isStableUnderBaseChange yoneda).of_isPullback
@@ -286,10 +287,11 @@ identity étale chart of `yoneda.obj U`, followed by
 `AlgebraicGeometry.Space.restrictToChartSchemeUnitIso` at that chart; the scheme of the chart is
 `U` itself by `AlgebraicGeometry.Space.chartScheme_idEtaleChart`. -/
 def baseChangeUnitModuleIso (X : AlgebraicSpaces B S hS) (U : BigFppfOver B S hS)
-    (p : yoneda.obj U ⟶ X.1) :
+    (p : yoneda.obj U ⟶ X.obj) :
     baseChangeModule B S hS
         (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) U p ≅
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))) U p ≅
       Stacks.Ample.unitModule ((BigFppfOver.toScheme B S hS).obj U) :=
   (restrictToChartSchemeFunctor B S hS (yoneda.obj U) (isAlgebraicSpace_yoneda B S hS U)
         (idEtaleChart B S hS U)).mapIso
@@ -312,15 +314,18 @@ theorem isQuasiAffineHom_iff_isRelativelyAmple_unit {X Y : AlgebraicSpaces B S h
     IsQuasiAffineHom B S hS f.hom ↔
       IsRelativelyAmple B S hS f
         (SheafOfModules.unit
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))) := by
-  refine Iff.trans ((isQuasiAffineHom_tfae_of_isAlgebraicSpace X.2 Y.2 f.hom).out 2 1) ?_
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O))) := by
+  refine Iff.trans ((isQuasiAffineHom_tfae_of_isAlgebraicSpace X.property Y.property
+      f.hom).out 2 1) ?_
   constructor
   · rintro ⟨hrep, h⟩
     refine ⟨hrep, fun T U g p q hsq => ?_⟩
     have : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
         (baseChangeModule B S hS
           (SheafOfModules.unit
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS X.obj X.property).O)))
           U p) :=
       Stacks.SheafOfModules.Invertible.isInvertible_of_iso _ _
         (baseChangeUnitModuleIso X U p).symm

@@ -2,6 +2,7 @@ module
 
 public import StacksFrontier.AlgebraicGeometry.Descent.AffineBaseCoveringSieveDescent
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The chart of a quotient sheaf costs nothing once its diagonal is representable

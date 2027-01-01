@@ -106,10 +106,10 @@ pushforward of a `k`-cycle vanishes. -/
 theorem properPushforward_apply_eq_zero_of_relativeDimension_ne (f : X ⟶ Y) [IsProper f]
     (hf : f ≫ sY = sX) (k : ℤ) (c : CycleGroup C sX k) (y : Y)
     (hy : relativeDimension C.dimensionFunction sY y ≠ k) :
-    (properPushforward C sX sY f hf k c).1 y = 0 := by
+    (properPushforward C sX sY f hf k c).val y = 0 := by
   by_contra hne
   exact hy ((mem_cyclesOfDimension_iff_forall_point C sY k _).mp
-    (properPushforward C sX sY f hf k c).2 y hne)
+    (properPushforward C sX sY f hf k c).property y hne)
 
 /-- The weighted pushforward of the zero cycle is the zero cycle, for arbitrary weights. -/
 theorem algebraicCycle_map_zero {V T : Scheme.{u}} (π : V ⟶ T) [QuasiCompact π]
@@ -167,7 +167,7 @@ theorem properPushforwardPrincipalDivisor_eq_zero_of_schemeDeltaDimension_ne
   have _ : IsLocallyNoetherian V.subscheme :=
     LocallyOfFiniteType.isLocallyNoetherian (V.subschemeι ≫ sX)
   have _ : IsLocallyNoetherian (V.map p).subscheme := LocallyOfFiniteType.isLocallyNoetherian sT
-  set eV := (rationalFunctionsEquivFunctionField V.subscheme).1 with heV
+  set eV := (rationalFunctionsEquivFunctionField V.subscheme).val with heV
   set f : V.subscheme.functionField := eV (g : rationalFunctions V.subscheme) with hf
   have hfne : f ≠ 0 := by
     rw [hf]
@@ -196,7 +196,7 @@ theorem properPushforwardPrincipalDivisor_eq_zero_of_schemeDeltaDimension_ne
       have hcoef := hvanish C sT π hVdim (by rw [hTdim, hdk]) f hfne
       rw [properPushforward_apply_of_relativeDimension_eq C (π ≫ sT) sT π rfl _ _ y hy, hygen,
         show (∑ᶠ x ∈ π.base ⁻¹' {genericPoint (V.map p).subscheme},
-            (principalDivisorCycle C (π ≫ sT) hVdim f).1 x * (π.residueDegree x : ℤ)) =
+            (principalDivisorCycle C (π ≫ sT) hVdim f).val x * (π.residueDegree x : ℤ)) =
             ∑ᶠ x ∈ π.base ⁻¹' {genericPoint (V.map p).subscheme},
               V.subscheme.ord f x * (π.residueDegree x : ℤ) from
           finsum_congr fun x ↦ finsum_congr fun _ ↦ by

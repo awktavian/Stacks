@@ -55,7 +55,7 @@ the length. -/
 theorem exists_isGenericPoint_component_supp_iff_length [IsLocallyNoetherian X] (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (ξ : X) :
     (∃ Z : irreducibleComponents (SheafOfModules.supp F : Set X),
-        IsGenericPoint ξ (Subtype.val '' Z.1 : Set X)) ↔
+        IsGenericPoint ξ (Subtype.val '' Z.val : Set X)) ↔
       Module.length (X.presheaf.stalk ξ) (F.presheaf.stalk ξ) ≠ ⊤ ∧
         0 < Module.length (X.presheaf.stalk ξ) (F.presheaf.stalk ξ) := by
   have hfin : Module.Finite (X.presheaf.stalk ξ) (F.presheaf.stalk ξ) :=

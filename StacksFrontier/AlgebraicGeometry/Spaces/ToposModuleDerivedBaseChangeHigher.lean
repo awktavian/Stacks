@@ -64,7 +64,8 @@ vocabulary.
 
 *The three crossings, and that they are now all performed.*  Three conventions had to be
 reconciled, and the implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/ToposModuleDerivedBaseChangeDegreewise.lean` named the first
+`StacksFrontier/AlgebraicGeometry/Spaces/ToposModuleDerivedBaseChangeDegreewise.lean` named the
+first
 two as owed.
 
 * `R^if_*` of this development is `CategoryTheory.Functor.rightDerived`, the
@@ -111,7 +112,8 @@ an implication between two others.  No `@[stacks 073K]` attribute is carried, an
 carrier `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyBaseChangeIsoBase` is
 untouched.  The same construction for a cartesian square of *schemes*, for the comparison map of
 **Stacks 0GN5**, is
-`StacksFrontier/AlgebraicGeometry/FlatModuleCohomologyBaseChange/DegreewiseComparison.lean`, and this
+`StacksFrontier/AlgebraicGeometry/FlatModuleCohomologyBaseChange/DegreewiseComparison.lean`, and
+this
 file is that one transported to the seating of algebraic spaces.
 
 ## References
@@ -123,6 +125,13 @@ file is that one transported to the seating of algebraic spaces.
 * [Stacks Project, Tag 0GN5](https://stacks.math.columbia.edu/tag/0GN5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePushforward
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -131,7 +140,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] enoughInjectives_modules
 
 -- The standard derived category of the `𝒪`-modules of an algebraic space, pinned so that it is
@@ -184,16 +192,16 @@ injective-resolution and bounded below conventions, and the comparison of the ex
 cohomology. -/
 def higherDirectImageBaseChangeSourceIso (i : ℕ) :
     (modulePushforward B S hS f).rightDerived i ⋙ modulePullback B S hS g ≅
-      DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0 ⋙
+      DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0 ⋙
         (toposModulePushforward f).rightDerivedFunctorPlus ⋙
         (modulePullback B S hS g).rightDerivedFunctorPlus ⋙
-        DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) (i : ℤ) :=
+        DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) (i : ℤ) :=
   Functor.isoWhiskerRight (higherDirectImageIso f i).symm (modulePullback B S hS g) ≪≫
     Functor.isoWhiskerRight
         (Stacks.DerivedIndexing.rightDerivedIso (toposModulePushforward f) i)
         (modulePullback B S hS g) ≪≫
       Functor.isoWhiskerLeft
-        (DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0 ⋙
+        (DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0 ⋙
           (toposModulePushforward f).rightDerivedFunctorPlus)
         (Stacks.DerivedFunctor.exactRightDerivedPlusHomologyIso
           (modulePullback B S hS g) (i : ℤ)).symm
@@ -205,10 +213,10 @@ the degree-zero embedding — which is what identifies the derived inverse image
 `𝓕' = (g')^*𝓕` in degree zero. -/
 def higherDirectImageBaseChangeTargetIso (i : ℕ) :
     modulePullback B S hS g' ⋙ (modulePushforward B S hS f').rightDerived i ≅
-      DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0 ⋙
+      DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0 ⋙
         (modulePullback B S hS g').rightDerivedFunctorPlus ⋙
         (toposModulePushforward f').rightDerivedFunctorPlus ⋙
-        DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) (i : ℤ) :=
+        DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) (i : ℤ) :=
   Functor.isoWhiskerLeft (modulePullback B S hS g') (higherDirectImageIso f' i).symm ≪≫
     Functor.isoWhiskerLeft (modulePullback B S hS g')
         (Stacks.DerivedIndexing.rightDerivedIso (toposModulePushforward f') i) ≪≫
@@ -216,7 +224,7 @@ def higherDirectImageBaseChangeTargetIso (i : ℕ) :
         (Stacks.DerivedFunctor.exactSingleFunctorRightDerivedPlusIso
           (modulePullback B S hS g') 0)
         ((toposModulePushforward f').rightDerivedFunctorPlus ⋙
-          DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) (i : ℤ))
+          DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) (i : ℤ))
 
 /-! ### The base change map of higher direct images -/
 
@@ -232,23 +240,24 @@ def higherDirectImageBaseChangeMap (comm : g' ≫ f = f' ≫ g) (i : ℕ) :
     (modulePushforward B S hS f).rightDerived i ⋙ modulePullback B S hS g ⟶
       modulePullback B S hS g' ⋙ (modulePushforward B S hS f').rightDerived i :=
   (higherDirectImageBaseChangeSourceIso f g i).hom ≫
-    Functor.whiskerLeft (DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0)
+    Functor.whiskerLeft (DerivedCategory.Plus.singleFunctor
+        (Modules.{u, u} B S hS X.obj X.property) 0)
       (Functor.whiskerRight (toposModuleDerivedBaseChangeMap f g f' g' comm)
-        (DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.1 Y'.2) (i : ℤ))) ≫
+        (DerivedCategory.Plus.homologyFunctor (Modules.{u, u} B S hS Y'.obj Y'.property) (i : ℤ))) ≫
     (higherDirectImageBaseChangeTargetIso f' g' i).inv
 
 /-- The component of the base change map of higher direct images at a module `𝓕`, written as the
 composite of the two identifications with the degree-`i` cohomology of the base change map of
 `D⁺`. -/
 theorem higherDirectImageBaseChangeMap_app (comm : g' ≫ f = f' ≫ g) (i : ℕ)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) :
     (higherDirectImageBaseChangeMap f g f' g' comm i).app 𝓕 =
       (higherDirectImageBaseChangeSourceIso f g i).hom.app 𝓕 ≫
         (DerivedCategory.Plus.homologyFunctor
-            (Modules.{u, u} B S hS Y'.1 Y'.2) (i : ℤ)).map
+            (Modules.{u, u} B S hS Y'.obj Y'.property) (i : ℤ)).map
           ((toposModuleDerivedBaseChangeMap f g f' g' comm).app
             ((DerivedCategory.Plus.singleFunctor
-              (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕)) ≫
+              (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕)) ≫
         (higherDirectImageBaseChangeTargetIso f' g' i).inv.app 𝓕 := by
   simp only [higherDirectImageBaseChangeMap, NatTrans.comp_app, Functor.whiskerLeft_app,
     Functor.whiskerRight_app]
@@ -258,13 +267,13 @@ cohomology of the base change map of `D⁺` is.**  The two identifications it is
 isomorphisms, so part (1)'s assertion in degree `i` and that cohomology map stand or fall
 together; in particular part (1) is not invertibility of something invertible by construction. -/
 theorem isIso_higherDirectImageBaseChangeMap_app_iff (comm : g' ≫ f = f' ≫ g) (i : ℕ)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((higherDirectImageBaseChangeMap f g f' g' comm i).app 𝓕) ↔
       IsIso ((DerivedCategory.Plus.homologyFunctor
-          (Modules.{u, u} B S hS Y'.1 Y'.2) (i : ℤ)).map
+          (Modules.{u, u} B S hS Y'.obj Y'.property) (i : ℤ)).map
         ((toposModuleDerivedBaseChangeMap f g f' g' comm).app
           ((DerivedCategory.Plus.singleFunctor
-            (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕))) := by
+            (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕))) := by
   rw [higherDirectImageBaseChangeMap_app, isIso_comp_left_iff, isIso_comp_right_iff]
 
 /-- **Stacks 073K, part (1) in each degree follows from part (1) in `D⁺`.**  If the base change map
@@ -275,9 +284,9 @@ every `i ≥ 0`.
 This is the direction a proof of part (1) runs in; it asserts nothing about invertibility
 itself. -/
 theorem isIso_higherDirectImageBaseChangeMap_app (comm : g' ≫ f = f' ≫ g)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2)
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property)
     (h𝓕 : IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app
-      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕)))
+      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕)))
     (i : ℕ) :
     IsIso ((higherDirectImageBaseChangeMap f g f' g' comm i).app 𝓕) := by
   rw [isIso_higherDirectImageBaseChangeMap_app_iff]
@@ -297,9 +306,9 @@ preserves a lower bound
 are `IsGE 0` and their negative cohomology vanishes — a morphism between zero objects is
 invertible with nothing assumed. -/
 theorem isIso_toposModuleDerivedBaseChangeMap_app_single_iff (comm : g' ≫ f = f' ≫ g)
-    (𝓕 : Modules.{u, u} B S hS X.1 X.2) :
+    (𝓕 : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app
-        ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕)) ↔
+        ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕)) ↔
       ∀ i : ℕ, IsIso ((higherDirectImageBaseChangeMap f g f' g' comm i).app 𝓕) := by
   refine ⟨isIso_higherDirectImageBaseChangeMap_app f g f' g' comm 𝓕, fun h => ?_⟩
   rw [DerivedCategory.Plus.isIso_iff]
@@ -307,15 +316,15 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_single_iff (comm : g' ≫ f = 
   rcases lt_or_ge n 0 with hn | hn
   · -- the coefficient sits in degree zero, so both sides are bounded below by `0`
     have := Functor.isGE_rightDerivedFunctorPlus_obj (toposModulePushforward f)
-      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕) 0
+      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕) 0
     have := Functor.isGE_rightDerivedFunctorPlus_obj (modulePullback B S hS g')
-      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕) 0
+      ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕) 0
     have := Functor.isGE_rightDerivedFunctorPlus_obj (modulePullback B S hS g)
       ((toposModulePushforward f).rightDerivedFunctorPlus.obj
-        ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕)) 0
+        ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕)) 0
     have := Functor.isGE_rightDerivedFunctorPlus_obj (toposModulePushforward f')
       ((modulePullback B S hS g').rightDerivedFunctorPlus.obj
-        ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj 𝓕)) 0
+        ((DerivedCategory.Plus.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj 𝓕)) 0
     dsimp only [Functor.comp_obj]
     exact IsZero.isIso (DerivedCategory.Plus.isZero_homology_of_isGE' _ 0 n hn)
       (DerivedCategory.Plus.isZero_homology_of_isGE' _ 0 n hn) _

@@ -50,6 +50,9 @@ quasi-coherent algebras that are finite and of finite presentation.
 * [Stacks Project, Tag 086Z](https://stacks.math.columbia.edu/tag/086Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits

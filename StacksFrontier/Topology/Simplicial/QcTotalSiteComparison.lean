@@ -103,7 +103,7 @@ abbrev qcSimplicialSpace : SimplicialObject TopCat.{u} :=
 /-- The object of `LC_qc/U_n` attached to an open subset of `|U|_n`: the open subspace, with its
 inclusion. This is the value of the comparison functor of Tag 0DAF in one simplicial degree. -/
 def qcComparisonObj (A : SimplicialOpen (qcSimplicialSpace S U)) : Over (U.obj A.degree) :=
-  (S.opensToSlice (U.obj A.degree)).1.obj A.toOpens
+  (S.opensToSlice (U.obj A.degree)).val.obj A.toOpens
 
 /-- A morphism of simplicial opens carries the source open into the target open along the
 transition map of the simplicial space, which is the hypothesis of
@@ -114,7 +114,7 @@ theorem qcComparison_mem {A B : SimplicialOpen (qcSimplicialSpace S U)}
       (((Over.map (U.map g.base)).obj (qcComparisonObj S U A)).hom :
         ((Over.map (U.map g.base)).obj (qcComparisonObj S U A)).left.obj →
           (U.obj B.degree).obj) p ∈ B.toOpens :=
-  fun p => g.le p.2
+  fun p => g.le p.property
 
 /-- The fibre morphism of the comparison functor in one simplicial degree: the restriction of
 the transition map `|U|(α)` to the two opens. It exists because the inclusion of `LC_qc` into
@@ -175,7 +175,7 @@ to check: every fibre morphism of this functor has a comparison object as its ta
 theorem qcTotalComparisonFunctor_obj_levelFunctor (n : SimplexCategoryᵒᵖ)
     (V : Opens ((qcSimplicialSpace S U).obj n)) :
     (qcTotalComparisonFunctor S U).obj ((levelFunctor (qcSimplicialSpace S U) n).obj V) =
-      { base := n, fiber := (S.opensToSlice (U.obj n)).1.obj V } := rfl
+      { base := n, fiber := (S.opensToSlice (U.obj n)).val.obj V } := rfl
 
 end Stacks.Topology.Simplicial
 

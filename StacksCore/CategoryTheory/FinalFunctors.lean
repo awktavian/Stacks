@@ -50,11 +50,14 @@ lemma CategoryTheory.Functor.final_of_isConnected_fiber {I I' : Type*} [Category
     F.Final := by
   refine ⟨fun X ↦ ?_⟩
   let ι {Y : I'} (f : X ⟶ Y) : F.Fiber Y ⥤ StructuredArrow X F := {
-    obj Y' := .mk <| f ≫ eqToHom Y'.2.symm
-    map g := StructuredArrow.homMk g.1 <|
-      (congrArg (_ ≫ ·) (@IsHomLift.fac' _ _ _ _ F _ _ _ _ (𝟙 Y) g.1 g.2)).trans (by simp) }
-  suffices h : ∀ f' : StructuredArrow X F, ∃ X' : F.Fiber X, Zigzag f' (.mk <| eqToHom X'.2.symm) by
-    refine @zigzag_isConnected _ _ ⟨.mk <| eqToHom (Classical.arbitrary (F.Fiber X)).2.symm⟩ ?_
+    obj Y' := .mk <| f ≫ eqToHom Y'.property.symm
+    map g := StructuredArrow.homMk g.val <|
+      (congrArg (_ ≫ ·) (@IsHomLift.fac' _ _ _ _ F _ _ _ _ (𝟙 Y) g.val g.property)).trans
+          (by simp) }
+  suffices h : ∀ f' : StructuredArrow X F, ∃ X' : F.Fiber X,
+      Zigzag f' (.mk <| eqToHom X'.property.symm) by
+    refine @zigzag_isConnected _ _
+        ⟨.mk <| eqToHom (Classical.arbitrary (F.Fiber X)).property.symm⟩ ?_
     intro f g
     obtain ⟨Y, hY⟩ := (h f)
     obtain ⟨Z, hZ⟩ := (h g)

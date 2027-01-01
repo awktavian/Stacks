@@ -85,7 +85,7 @@ open AlgebraicGeometry.RingedToposHom
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -232,4 +232,39 @@ end Stacks.Cohomology.DerivedPullbackOfToposHom
 
 end
 
+end
+
+@[expose] public noncomputable section
+open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
+open Stacks.Sheaves.RingedToposModules (extendScalars extendRestrictScalarsAdjunction)
+universe v u w v' u' w' v'' u'' w'' t
+namespace AlgebraicGeometry.RingedToposHom
+section Triangle
+variable {X : RingedSite.{u, v, max u v w}} {Y : RingedSite.{u', v', max u' v' w'}}
+  {Z : RingedSite.{u'', v'', w''}}
+  [X.J.HasSheafCompose (forget RingCat.{max u v w})]
+  [Y.J.HasSheafCompose (forget RingCat.{max u' v' w'})]
+  [Z.J.HasSheafCompose (forget RingCat.{w''})]
+  [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
+  [Y.J.HasSheafCompose (forget₂ CommRingCat.{max u' v' w'} RingCat.{max u' v' w'})]
+  [Z.J.HasSheafCompose (forget₂ CommRingCat.{w''} RingCat.{w''})]
+  [X.J.HasSheafCompose (forget AddCommGrpCat.{max u v w})]
+  [HasSheafify X.J AddCommGrpCat.{max u v w}]
+  [X.J.WEqualsLocallyBijective AddCommGrpCat.{max u v w}]
+  [HasSheafify Y.J AddCommGrpCat.{max u' v' w'}]
+  [Y.J.WEqualsLocallyBijective AddCommGrpCat.{max u' v' w'}]
+  (F : RingedToposHom Y Z) (G : RingedToposHom X Y)
+section DerivedPullback
+variable [Y.J.HasSheafCompose (forget AddCommGrpCat.{max u' v' w'})]
+  [HasSheafify X.J (Type (max u v w))] [HasSheafify Y.J (Type (max u' v' w'))]
+
+/-- The derived pullback along `f` exists (Tag 06YY). -/
+instance hasLeftDerivedFunctor_pullbackOnHomotopy :
+    (Stacks.Cohomology.DerivedPullbackOfToposHom.pullbackOnHomotopy G).HasLeftDerivedFunctor
+      (Stacks.Cohomology.DerivedPullbackOfToposHom.quasiIsoTarget (Y := Y)) :=
+  Stacks.Cohomology.DerivedPullbackOfToposHom.hasLeftDerivedFunctor_pullbackOnHomotopy G
+
+end DerivedPullback
+end Triangle
+end AlgebraicGeometry.RingedToposHom
 end

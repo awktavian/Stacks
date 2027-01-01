@@ -92,7 +92,7 @@ variable {S : CohenMacaulayCurveSituation.{u}}
 of [Stacks, Tag 0BS2] gives a nonzero map `ℱ ⟶ ω_X`, which is injective, so `H⁰(X, ℱ)` embeds into
 `H⁰(X, ω_X)`, of dimension `g` by equation [Stacks, Tag 0BY8]. -/
 theorem finrank_cohomology_zero_le_of_mono [IsIntegral S.X] {F L : S.X.Modules}
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] (ι : F ⟶ L) [Mono ι]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] (ι : F ⟶ L) [Mono ι]
     (hFc : F.IsCoherent) (h1 : ¬ IsZero (cohomologyOverField S.k S.f F 1)) :
     FiniteDimensional S.k (cohomologyOverField S.k S.f F 0) ∧
       Module.finrank S.k (cohomologyOverField S.k S.f F 0) ≤ genus S.f := by
@@ -116,7 +116,8 @@ the generic point**, on an integral `X` in Situation [Stacks, Tag 0B5D]: the cok
 `AlgebraicGeometry.globalSectionsHom ℒ` vanishes at the generic point. The stalk of `ℒ` there is
 a line over the function field and contains the nonzero germ of the section. -/
 theorem genericPoint_notMem_supp_cokernel_globalSectionsHom [IsIntegral S.X] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] {s : Γ(L, ⊤)} (hs : s ≠ 0) :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property
+        L] {s : Γ(L, ⊤)} (hs : s ≠ 0) :
     genericPoint S.X ∉ SheafOfModules.supp (cokernel (globalSectionsHom L)) := by
   have : IsLocallyNoetherian S.X := LocallyOfFiniteType.isLocallyNoetherian S.f
   have hev : (globalSectionsHom L).app ⊤
@@ -138,7 +139,7 @@ theorem genericPoint_notMem_supp_cokernel_globalSectionsHom [IsIntegral S.X] (L 
 global sections. -/
 @[stacks 0E3C]
 theorem isGeneratedByGlobalSections_of_two_mul_genus_le [IsIntegral S.X] (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (hL : 2 * (genus S.f : ℤ) ≤ invertibleCurveDegree S.k S.f (le_of_eq S.dimension_one) L) :
     SheafOfModules.IsGeneratedByGlobalSections L := by
   have : IsLocallyNoetherian S.X := LocallyOfFiniteType.isLocallyNoetherian S.f
@@ -205,7 +206,7 @@ the space `H⁰(X, ℒ|_Z)` of [Stacks, Tag 0E3D]. -/
 abbrev subschemeRestriction (L : S.X.Modules) (Z : S.X.IdealSheafData) : S.X.Modules :=
   (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨S.X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf
-        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.2⟩).obj L)).obj
+        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.property⟩).obj L)).obj
     ((RingedSpaceModuleAdjunction.modulePushforward Z.subschemeι.toLRSHom.toShHom).obj
       (SheafOfModules.unit (structureSheafRing Z.subscheme.toRingedSpace)))
 
@@ -213,7 +214,7 @@ abbrev subschemeRestriction (L : S.X.Modules) (Z : S.X.IdealSheafData) : S.X.Mod
 abbrev tensorStructureSheaf (L : S.X.Modules) : S.X.Modules :=
   (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨S.X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf
-        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.2⟩).obj L)).obj
+        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.property⟩).obj L)).obj
     (SheafOfModules.unit (structureSheafRing S.X.toRingedSpace))
 
 /-- The right unitor `ℒ ⊗ 𝒪_X ≅ ℒ`, as an isomorphism of `𝒪_X`-modules. -/
@@ -225,7 +226,7 @@ def tensorDivisorIdealMap (Z : S.X.IdealSheafData) (L : S.X.Modules) :
     S.idealTwist Z L ⟶ S.tensorStructureSheaf L :=
   (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨S.X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf
-        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.2⟩).obj L)).map
+        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.property⟩).obj L)).map
     (Stacks.IdealSheafSequence.divisorIdealMap Z)
 
 /-- `ℒ ⊗ 𝒪_X ⟶ ℒ|_Z`: the restriction of functions `𝒪_X ⟶ i_* 𝒪_Z` tensored with `ℒ`. -/
@@ -233,7 +234,7 @@ def tensorDivisorQuotientMap (Z : S.X.IdealSheafData) (L : S.X.Modules) :
     S.tensorStructureSheaf L ⟶ S.subschemeRestriction L Z :=
   (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
       ⟨S.X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf
-        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.2⟩).obj L)).map
+        (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.property⟩).obj L)).map
     (Stacks.IdealSheafSequence.divisorQuotientMap Z)
 
 /-- **The restriction map `ℒ ⟶ ℒ|_Z`**: `ℒ ≅ ℒ ⊗ 𝒪_X ⟶ ℒ ⊗ i_* 𝒪_Z`, induced by the restriction
@@ -251,12 +252,12 @@ theorem idealTwistι_eq (Z : S.X.IdealSheafData) (L : S.X.Modules) :
 `0 ⟶ ℒ ⊗ ℐ_Z ⟶ ℒ ⊗ 𝒪_X ⟶ ℒ ⊗ i_* 𝒪_Z ⟶ 0`. The ideal sequence is [Stacks, Tag 0C6K], and tensoring
 with an invertible module is an equivalence of categories, hence exact. -/
 theorem exists_shortExact_tensorDivisor (Z : S.X.IdealSheafData) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     ∃ hz : S.tensorDivisorIdealMap Z L ≫ S.tensorDivisorQuotientMap Z L = 0,
       (ShortComplex.mk _ _ hz).ShortExact := by
   let F : S.X.Modules ⥤ S.X.Modules := (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
     ⟨S.X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ S.X.presheaf
-      (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.2⟩).obj L
+      (forget₂ CommRingCat RingCat) S.X.ringCatSheaf.property⟩).obj L
   have : F.IsEquivalence :=
     (Stacks.SheafOfModules.isInvertible_iff_tensorLeftFunctor_isEquivalence _ _ L).mp ‹_›
   have h0 : F.PreservesZeroMorphisms := Functor.preservesZeroMorphisms_of_isLeftAdjoint _
@@ -276,7 +277,7 @@ theorem exists_shortExact_tensorDivisor (Z : S.X.IdealSheafData) (L : S.X.Module
 
 /-- `ℐ_Z ℒ ⟶ ℒ ⟶ ℒ|_Z` is zero. -/
 theorem idealTwistι_comp_subschemeRestrictionπ (Z : S.X.IdealSheafData) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     S.idealTwistι Z L ≫ S.subschemeRestrictionπ Z L = 0 := by
   rw [idealTwistι_eq, subschemeRestrictionπ, Category.assoc, Iso.hom_inv_id_assoc]
   exact (S.exists_shortExact_tensorDivisor Z L).1
@@ -285,7 +286,7 @@ theorem idealTwistι_comp_subschemeRestrictionπ (Z : S.X.IdealSheafData) (L : S
 ideal sequence `0 ⟶ ℐ_Z ⟶ 𝒪_X ⟶ i_* 𝒪_Z ⟶ 0` of [Stacks, Tag 0C6K] tensored with `ℒ`, followed
 by the right unitor `ℒ ⊗ 𝒪_X ≅ ℒ`. -/
 theorem shortExact_idealTwistι_subschemeRestrictionπ (Z : S.X.IdealSheafData) (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L] :
     (ShortComplex.mk (S.idealTwistι Z L) (S.subschemeRestrictionπ Z L)
       (S.idealTwistι_comp_subschemeRestrictionπ Z L)).ShortExact := by
   obtain ⟨hz, hT⟩ := S.exists_shortExact_tensorDivisor Z L
@@ -304,7 +305,7 @@ as `deg(Z) ≥ 1`; the surjectivity follows from `H¹(X, ℐ_Z ℒ) = 0`, which 
 since `deg(ℒ) > 2g - 2 + deg(Z)`. -/
 @[stacks 0E3D]
 theorem isGeneratedByGlobalSections_and_surjective_subschemeRestrictionπ [IsIntegral S.X]
-    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    (L : S.X.Modules) [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (Z : S.X.IdealSheafData) (hZ : topologicalKrullDim Z.subscheme ≤ 0)
     (hZne : Nonempty Z.subscheme)
     (hL : 2 * (genus S.f : ℤ) - 1 + (S.subschemeDegree Z : ℤ) ≤

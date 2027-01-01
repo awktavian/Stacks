@@ -229,7 +229,7 @@ def powQuotSmul {a : A} {c q r n : ℕ} (ha : a ∈ I ^ c) (hr : q + c = r) :
     powQuot I q n →ₗ[A] powQuot I r n :=
   Submodule.mapQ _ _
     { toFun := fun x => ⟨a * (x : A), by
-        have h : a * (x : A) ∈ I ^ c * I ^ q := Ideal.mul_mem_mul ha x.2
+        have h : a * (x : A) ∈ I ^ c * I ^ q := Ideal.mul_mem_mul ha x.property
         rw [← pow_add] at h
         exact Ideal.pow_le_pow_right (by omega) h⟩
       map_add' := fun x y => by ext; simp [mul_add]
@@ -433,7 +433,7 @@ source vanishes once `q` is large by Serre vanishing on `X`. -/
 theorem subsingleton_Hamb {i q : ℕ} (hi : 1 ≤ i) (hq : S.q₀ ≤ q) :
     Subsingleton (S.Hamb i q) := by
   obtain ⟨N, hN⟩ := S.amb_serre i hi
-  refine Nat.decreasingInduction' (P := fun r => Subsingleton (S.Hamb i r))
+  refine Nat.decreasingInduction' (motive := fun r => Subsingleton (S.Hamb i r))
     (fun r _ hr h => ?_) (Nat.le_add_right q N) (hN (q + N) (Nat.le_add_left N q))
   refine subsingleton_of_forall_eq 0 fun y => ?_
   obtain ⟨x, rfl⟩ := S.surjective_ambα hi (by omega) y
@@ -455,7 +455,7 @@ theorem bijective_camb {q : ℕ} (hq : S.q₀ ≤ q) : Function.Bijective (S.cam
       (S.amb_injective r) (S.amb_exact_mid 0 r)
       (S.amb_sq_left r) (S.amb_sq_right r) hb (S.base_sections r hr)
   obtain ⟨N, hN⟩ := S.amb_serre_sections
-  exact Nat.decreasingInduction' (P := fun r => Function.Bijective (S.camb r))
+  exact Nat.decreasingInduction' (motive := fun r => Function.Bijective (S.camb r))
     (fun r _ hr => step r (by omega)) (Nat.le_add_right q N) (hN (q + N) (Nat.le_add_left N q))
 
 end Situation

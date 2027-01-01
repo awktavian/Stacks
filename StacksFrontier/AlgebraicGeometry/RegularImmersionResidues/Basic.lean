@@ -241,19 +241,19 @@ theorem isRegularIdealSheaf_of_isQuasiRegularIdealSheaf {S X : Scheme.{u}} (p : 
   intro x hx
   obtain ⟨U, hxU, r, g, hgen, hqr⟩ :=
     (isQuasiRegularIdealSheaf_iff_exists_affine_generators X J).1 hJ x hx
-  obtain ⟨V, hxV, hVU, hoff⟩ := hshrink x hx U.1 hxU r g hgen hqr
+  obtain ⟨V, hxV, hVU, hoff⟩ := hshrink x hx U.val hxU r g hgen hqr
   refine ⟨V, hxV, r, fun j => X.presheaf.map (homOfLE hVU).op (g j), ?_,
-    isGeneratedByOn_of_le U.1 g hgen V hVU⟩
+    isGeneratedByOn_of_le U.val g hgen V hVU⟩
   rw [isRegularSequenceOn_iff_isRegularRel]
   intro i y hy
-  rw [precedingFamilyIdeal_res X.toRingedSpace U.1 g V hVU i y hy,
-    germFamily_res U.1 V hVU g y hy]
-  by_cases hle : ∀ j : Fin r, j ≤ i → germFamily X.toRingedSpace U.1 g y (hVU hy) j ∈
+  rw [precedingFamilyIdeal_res X.toRingedSpace U.val g V hVU i y hy,
+    germFamily_res U.val V hVU g y hy]
+  by_cases hle : ∀ j : Fin r, j ≤ i → germFamily X.toRingedSpace U.val g y (hVU hy) j ∈
       IsLocalRing.maximalIdeal (X.presheaf.stalk y)
-  · by_cases hall : ∀ j : Fin r, germFamily X.toRingedSpace U.1 g y (hVU hy) j ∈
+  · by_cases hall : ∀ j : Fin r, germFamily X.toRingedSpace U.val g y (hVU hy) j ∈
         IsLocalRing.maximalIdeal (X.presheaf.stalk y)
-    · exact isRegularRel_germFamily_of_isQuasiRegular p U.1 U.2 g hqr y (hVU hy) hall
-        (hflat U.1 r g hgen y (hVU hy) hall) i
+    · exact isRegularRel_germFamily_of_isQuasiRegular p U.val U.property g hqr y (hVU hy) hall
+        (hflat U.val r g hgen y (hVU hy) hall) i
     · exact hoff y hy i hle (not_forall.1 hall)
   · obtain ⟨j, hj⟩ := not_forall.1 hle
     exact isRegularRel_of_isUnit_le _ i j (not_imp.1 hj).1

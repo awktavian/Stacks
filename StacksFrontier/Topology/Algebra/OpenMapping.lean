@@ -9,8 +9,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # The open mapping lemma for topological abelian groups
 
@@ -110,7 +108,7 @@ theorem isOpen_topologicalClosure_map_of_not_isNowhereDense
     (h : ¬ IsNowhereDense (u '' (N' : Set N))) :
     IsOpen (((N'.map u).topologicalClosure) : Set M) := by
   refine AddSubgroup.isOpen_of_interior_nonempty _ ?_
-  simpa using Set.nonempty_iff_ne_empty.mpr h
+  simpa using Set.ne_empty_iff_nonempty.mp h
 
 /-- If `z` lies in the closure of `u '' S` and `H` is an open subgroup, then `z` differs from
 some `u a` with `a ∈ S` by an element of `H`. -/

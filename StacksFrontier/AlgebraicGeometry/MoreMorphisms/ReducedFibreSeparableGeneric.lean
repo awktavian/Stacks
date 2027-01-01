@@ -23,13 +23,13 @@ preimmersion, so it carries generic points to generic points and induces isomorp
 fields; so do the reduction, a surjective closed immersion, and `Spec K ⟶ Spec A`.  At a generic
 point of the reduced scheme the local ring is its residue field, so membership of the smooth locus
 is formal smoothness of a map of residue fields, which is the separability of Tag 030O by
-`Algebra.FormallySmooth.iff_isSeparableExtension`.
+`Algebra.FormallySmooth.iff_isTranscendentalSeparable`.
 
 ## Main results
 
 * `AlgebraicGeometry.Scheme.Hom.formallySmooth_stalkMap_iff_residueFieldMap`: between local rings
   which are fields, a stalk map is formally smooth exactly when the residue field map is.
-* `AlgebraicGeometry.exists_dense_open_smooth_reduction_pullback_of_isSeparableExtension`: the
+* `AlgebraicGeometry.exists_dense_open_smooth_reduction_pullback_of_isTranscendentalSeparable`: the
   dense smooth open of the reduced generic fibre.
 
 ## References
@@ -142,13 +142,13 @@ to generic points and induces isomorphisms of residue fields; at a generic point
 reduction the local ring is the residue field, which is therefore formally smooth over `K`.
 The smooth locus of the reduction contains every generic point, hence is dense. -/
 @[ega "IV 17.15.12" "Second assertion"]
-theorem exists_dense_open_smooth_reduction_pullback_of_isSeparableExtension {A : Type u}
+theorem exists_dense_open_smooth_reduction_pullback_of_isTranscendentalSeparable {A : Type u}
     [CommRing A] [IsDomain A] (K : Type u) [Field K] [Algebra A K] [IsFractionRing A K]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of A)) [LocallyOfFiniteType f]
     (hsep : ∀ x : X, x ∈ genericPoints X →
       letI : Algebra ((Spec (.of A)).residueField (f x)) (X.residueField x) :=
         (f.residueFieldMap x).hom.toAlgebra
-      Algebra.IsSeparableExtension ((Spec (.of A)).residueField (f x)) (X.residueField x)) :
+      Algebra.IsTranscendentalSeparable ((Spec (.of A)).residueField (f x)) (X.residueField x)) :
     let j : Spec (.of K) ⟶ Spec (.of A) := Spec.map (CommRingCat.ofHom (algebraMap A K))
     ∃ (Z : Scheme.{u}) (ρ : Z ⟶ (pullback f j : Scheme.{u})),
       IsClosedImmersion ρ ∧ Surjective ρ ∧ IsReduced Z ∧
@@ -177,7 +177,7 @@ theorem exists_dense_open_smooth_reduction_pullback_of_isSeparableExtension {A :
           (X.residueField (pullback.fst f j w)) :=
         (f.residueFieldMap (pullback.fst f j w)).hom.toAlgebra
       exact RingHom.formallySmooth_algebraMap.2
-        ((Algebra.FormallySmooth.iff_isSeparableExtension _ _).2 (hsep _ hx))
+        ((Algebra.FormallySmooth.iff_isTranscendentalSeparable _ _).2 (hsep _ hx))
     have hZ : IsField (I.subscheme.presheaf.stalk z) :=
       isField_stalk_of_closure_mem_irreducibleComponents _ z hz
     have hK : IsField ((Spec (.of K)).presheaf.stalk (p z)) := isField_stalk_Spec_field K _
@@ -198,7 +198,7 @@ theorem exists_dense_open_smooth_reduction_pullback_of_isSeparableExtension {A :
     ker_eq_nilradical_of_surjective _, p.smoothLocus,
     (dense_iff_closure_eq.mpr genericPoints.closure).mono hgen, ?_⟩
   apply (Scheme.Hom.smoothLocus_eq_top_iff).mp
-  show Scheme.Hom.smoothLocus (p.smoothLocus.ι ≫ p) = ⊤
+  change Scheme.Hom.smoothLocus (p.smoothLocus.ι ≫ p) = ⊤
   rw [← Scheme.Hom.preimage_smoothLocus_eq p.smoothLocus.ι p]
   simp
 

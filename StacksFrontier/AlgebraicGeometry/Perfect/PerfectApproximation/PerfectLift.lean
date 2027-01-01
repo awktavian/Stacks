@@ -155,7 +155,7 @@ theorem exists_isPerfect_lift_of_isZero_stalk {S : Scheme.{u}} [CompactSpace S]
     [QuasiSeparatedSpace S] (W Y : S.Opens) (hW : IsCompact (W : Set S))
     (hY : IsCompact (Y : Set S)) (P : DerivedCategory W.toScheme.Modules)
     (hP : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := W.toScheme.toRingedSpace) P)
-    (hPY : ∀ (i : ℤ) (x : W.toScheme), x.1 ∈ Y → IsZero (TopCat.Presheaf.stalk
+    (hPY : ∀ (i : ℤ) (x : W.toScheme), x.val ∈ Y → IsZero (TopCat.Presheaf.stalk
       (((DerivedCategory.homologyFunctor W.toScheme.Modules i).obj P).val.presheaf) x))
     (E : DerivedCategory S.Modules)
     (hE : ∀ i : ℤ, ((DerivedCategory.homologyFunctor S.Modules i).obj E).IsQuasicoherent)
@@ -177,9 +177,9 @@ theorem exists_isPerfect_lift_of_isZero_stalk {S : Scheme.{u}} [CompactSpace S]
   have hsq : IsPullback a b ι κ := isPullback_opens_inf_le le_sup_left le_sup_right
   have hcov : ∀ y : W'.toScheme, (∃ x, ι x = y) ∨ (∃ x, κ x = y) := by
     intro y
-    rcases y.2 with h | h
-    · exact Or.inl ⟨⟨y.1, h⟩, Subtype.ext (S.homOfLE_apply _ _)⟩
-    · exact Or.inr ⟨⟨y.1, h⟩, Subtype.ext (S.homOfLE_apply _ _)⟩
+    rcases y.property with h | h
+    · exact Or.inl ⟨⟨y.val, h⟩, Subtype.ext (S.homOfLE_apply _ _)⟩
+    · exact Or.inr ⟨⟨y.val, h⟩, Subtype.ext (S.homOfLE_apply _ _)⟩
   let θ : derivedRestrict W.ι ≅ derivedRestrict W'.ι ⋙ derivedRestrict ι :=
     derivedRestrictCongr (S.homOfLE_ι (le_sup_left : W ≤ W')).symm ≪≫
       derivedRestrictCompIso ι W'.ι
@@ -187,7 +187,7 @@ theorem exists_isPerfect_lift_of_isZero_stalk {S : Scheme.{u}} [CompactSpace S]
   let α₁ : P ⟶ (derivedRestrict ι).obj E' := α ≫ θ.hom.app E
   have hp : IsZero ((derivedRestrict a).obj P) :=
     isZero_derivedRestrict_of_isZero_stalk a P fun i x =>
-      hPY i (a x) ((S.homOfLE_apply _ x : (a x).1 = x.1) ▸ x.2.2)
+      hPY i (a x) ((S.homOfLE_apply _ x : (a x).val = x.val) ▸ x.property.2)
   obtain ⟨g, eg, γ, hgY, hγ⟩ :=
     exists_extension_of_isZero_derivedRestrict ι κ a b hsq hcov P hp E' α₁
   have hg : Stacks.Cohomology.PerfectComplexes.IsPerfect (X := W'.toScheme.toRingedSpace) g :=

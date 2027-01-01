@@ -68,7 +68,7 @@ theorem holdsOnEveryEtaleChart_chartStrictTransform_ι_comp {P : MorphismPropert
         HoldsOnEveryEtaleChart B S hS P c → HoldsOnEveryEtaleChart B S hS P (a ≫ c))
     (h : P (strictTransformToBlowUp ((BigFppfOver.toScheme B S hS).map g) K)) :
     HoldsOnEveryEtaleChart B S hS P
-      ((chartStrictTransform g K).1.ι ≫ yoneda.map (blowUpChartSnd g K)) := by
+      ((chartStrictTransform g K).val.ι ≫ yoneda.map (blowUpChartSnd g K)) := by
   set j := closedSubschemeOverι B S hS (blowUpChartObj g K)
     (Stacks.StrictTransform.ideal ((BigFppfOver.toScheme B S hS).map g)
       (_root_.AlgebraicGeometry.blowUpToBase K)
@@ -84,10 +84,10 @@ theorem holdsOnEveryEtaleChart_chartStrictTransform_ι_comp {P : MorphismPropert
   have h' : P ((BigFppfOver.toScheme B S hS).map (j ≫ blowUpChartSnd g K)) := by
     rw [Functor.map_comp]
     exact h
-  show HoldsOnEveryEtaleChart B S hS P
+  change HoldsOnEveryEtaleChart B S hS P
     ((Subfunctor.range (yoneda.map j)).ι ≫ yoneda.map (blowUpChartSnd g K))
   rw [hι, Category.assoc, ← Functor.map_comp]
-  exact hcomp _ _ inferInstance (chartStrictTransform g K).2.1
+  exact hcomp _ _ inferInstance (chartStrictTransform g K).property.1
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _)
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _)
     (holdsOnEveryEtaleChart_yoneda_map B S hS hP _ h')
@@ -105,10 +105,11 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransform_schemeSpaceMap
       (strictTransformToBlowUp ((BigFppfOver.toScheme B S hS).map g) K)) :
     IsFlat B S hS (strictTransformSpaceToBlowUp B S hS (schemeSpaceMap g)
         (schemeSpaceMap (blowUpObjHom Q K))
-        ((closedSubspaceOfIdeal Q K).1.preimage (schemeSpaceMap (blowUpObjHom Q K)).hom)).hom ∧
+        ((closedSubspaceOfIdeal Q K).val.preimage (schemeSpaceMap (blowUpObjHom Q K)).hom)).hom ∧
       IsLocallyOfFinitePresentation B S hS (strictTransformSpaceToBlowUp B S hS
         (schemeSpaceMap g) (schemeSpaceMap (blowUpObjHom Q K))
-        ((closedSubspaceOfIdeal Q K).1.preimage (schemeSpaceMap (blowUpObjHom Q K)).hom)).hom := by
+        ((closedSubspaceOfIdeal Q K).val.preimage
+            (schemeSpaceMap (blowUpObjHom Q K)).hom)).hom := by
   set b := schemeSpaceMap (blowUpObjHom Q K) with hbdef
   set Z := closedSubspaceOfIdeal Q K with hZdef
   have hsqY : IsPullback (yoneda.map (blowUpChartFst g K)) (yoneda.map (blowUpChartSnd g K))
@@ -119,33 +120,35 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransform_schemeSpaceMap
   set Zc := chartStrictTransform g K with hZcdef
   let P := strictTransformPullback B S hS (schemeSpaceMap g) b
   have hCh := AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (blowUpChartObj g K)
-  let C : ClosedSubspaces B S hS P.1 :=
-    ⟨Zc.1.preimage φ.inv, isClosedSubspace_preimage B S hS φ.inv Zc.1 hCh P.2 Zc.2⟩
-  have hsqC := Subfunctor.isPullback_preimage φ.inv Zc.1
-  have hti : IsIso (Zc.1.fromPreimage φ.inv) := hsqC.isIso_fst_of_isIso
-  have hCeq : C.1.ι ≫ (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom =
-      Zc.1.fromPreimage φ.inv ≫ (Zc.1.ι ≫ yoneda.map (blowUpChartSnd g K)) := by
-    show (Zc.1.preimage φ.inv).ι ≫ pullback.snd (yoneda.map g) (yoneda.map (blowUpObjHom Q K)) = _
+  let C : ClosedSubspaces B S hS P.obj :=
+    ⟨Zc.val.preimage φ.inv,
+        isClosedSubspace_preimage B S hS φ.inv Zc.val hCh P.property Zc.property⟩
+  have hsqC := Subfunctor.isPullback_preimage φ.inv Zc.val
+  have hti : IsIso (Zc.val.fromPreimage φ.inv) := hsqC.isIso_fst_of_isIso
+  have hCeq : C.val.ι ≫ (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom =
+      Zc.val.fromPreimage φ.inv ≫ (Zc.val.ι ≫ yoneda.map (blowUpChartSnd g K)) := by
+    change (Zc.val.preimage φ.inv).ι ≫ pullback.snd (yoneda.map g) (yoneda.map
+        (blowUpObjHom Q K)) = _
     rw [← hφs]
     simp only [← Category.assoc]
     rw [Subfunctor.fromPreimage_ι]
     simp
-  have hCalg : IsAlgebraicSpace B S hS C.1.toFunctor := C.2.1
+  have hCalg : IsAlgebraicSpace B S hS C.val.toFunctor := C.property.1
   have hBl := AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS (blowUpObj Q K)
   have hflatC : IsFlat B S hS
-      (C.1.ι ≫ (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom) := by
+      (C.val.ι ≫ (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom) := by
     rw [hCeq]
-    exact isFlat_comp B S hS hCalg Zc.2.1 hBl _ _
-      (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS (Zc.1.fromPreimage φ.inv)))
+    exact isFlat_comp B S hS hCalg Zc.property.1 hBl _ _
+      (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS (Zc.val.fromPreimage φ.inv)))
       (holdsOnEveryEtaleChart_chartStrictTransform_ι_comp g K Flat.isEtaleLocalOnSourceAndTarget
         (fun a c _ hF hG hH hc => isFlat_comp B S hS hF hG hH a c
           (isFlat_of_isEtale B S hS (isEtale_of_isIso B S hS a)) hc) hflat)
   have hlfpC : IsLocallyOfFinitePresentation B S hS
-      (C.1.ι ≫ (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom) := by
+      (C.val.ι ≫ (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom) := by
     rw [hCeq]
-    exact isLocallyOfFinitePresentation_comp B S hS hCalg Zc.2.1 hBl _ _
+    exact isLocallyOfFinitePresentation_comp B S hS hCalg Zc.property.1 hBl _ _
       (isLocallyOfFinitePresentation_of_isEtale B S hS
-        (isEtale_of_isIso B S hS (Zc.1.fromPreimage φ.inv)))
+        (isEtale_of_isIso B S hS (Zc.val.fromPreimage φ.inv)))
       (holdsOnEveryEtaleChart_chartStrictTransform_ι_comp g K
         LocallyOfFinitePresentation.isEtaleLocalOnSourceAndTarget
         (fun a c _ hF hG hH hc => isLocallyOfFinitePresentation_comp B S hS hF hG hH a c
@@ -159,10 +162,10 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransform_schemeSpaceMap
       O' = Stacks.StrictTransform.exceptionalComplement ((BigFppfOver.toScheme B S hS).map g)
         (_root_.AlgebraicGeometry.blowUpToBase K) (_root_.AlgebraicGeometry.exceptionalIdeal K) :=
     ⟨_, rfl⟩
-  have hZcJ : Zc.1 = Subfunctor.range (yoneda.map (closedSubschemeOverι B S hS _ J)) := by
+  have hZcJ : Zc.val = Subfunctor.range (yoneda.map (closedSubschemeOverι B S hS _ J)) := by
     subst hJ
     rfl
-  have h1 : Subfunctor.range (yoneda.map (openSubHom (blowUpChartObj g K) O')) ≤ Zc.1 := by
+  have h1 : Subfunctor.range (yoneda.map (openSubHom (blowUpChartObj g K) O')) ≤ Zc.val := by
     have hj : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map
         (closedSubschemeOverι B S hS (blowUpChartObj g K) J)) := by
       rw [toScheme_map_closedSubschemeOverι]
@@ -175,22 +178,22 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransform_schemeSpaceMap
       exact Scheme.IdealSheafData.ker_subschemeι J
     rw [hk, toScheme_map_openSubHom B S hS, hJ, hO'def, Stacks.StrictTransform.ideal_eq_ker_ι]
     exact le_rfl
-  have h2 : (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).1.preimage φ.hom ≤
+  have h2 : (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).val.preimage φ.hom ≤
       Subfunctor.range (yoneda.map (openSubHom (blowUpChartObj g K) O')) := by
     rw [← openSubspaceOfPoints_preimage_pointsToScheme]
     refine le_of_range_pointsMap_ι_subset B S hS
       (isOpenSubspace_openSubspaceOfPoints_preimage_pointsToScheme _ O') ?_
     rw [range_pointsMap_ι_openSubspaceOfPoints]
     intro x hx0
-    have hx : pointsMap B S hS _ φ.hom x ∈ subspacePointSet B S hS P.1
-        (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).1 :=
+    have hx : pointsMap B S hS _ φ.hom x ∈ subspacePointSet B S hS P.obj
+        (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).val :=
       (Set.ext_iff.mp (range_pointsMap_preimage_ι B S hS φ.hom
-        (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).1) x).1 hx0
+        (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).val) x).1 hx0
     rw [subspacePointSet_openComplement] at hx
     have e1 := Set.ext_iff.mp (range_pointsMap_preimage_ι B S hS
-      (pullback.snd (yoneda.map g) (yoneda.map (blowUpObjHom Q K))) (Z.1.preimage b.hom))
+      (pullback.snd (yoneda.map g) (yoneda.map (blowUpObjHom Q K))) (Z.val.preimage b.hom))
       (pointsMap B S hS _ φ.hom x)
-    have e2 := Set.ext_iff.mp (range_pointsMap_preimage_ι B S hS b.hom Z.1)
+    have e2 := Set.ext_iff.mp (range_pointsMap_preimage_ι B S hS b.hom Z.val)
       (pointsMap B S hS _ (pullback.snd (yoneda.map g) (yoneda.map (blowUpObjHom Q K)))
         (pointsMap B S hS _ φ.hom x))
     have hm : φ.hom ≫ pullback.snd (yoneda.map g) (yoneda.map (blowUpObjHom Q K)) ≫
@@ -206,35 +209,35 @@ theorem isFlat_and_isLocallyOfFinitePresentation_strictTransform_schemeSpaceMap
           pointsMap B S hS _ (yoneda.map (blowUpChartSnd g K ≫ blowUpObjHom Q K)) x := by
         rw [← hm]
         simp only [pointsMap_comp, Function.comp_apply]
-      show pointsMap B S hS _ (yoneda.map (blowUpObjHom Q K))
+      change pointsMap B S hS _ (yoneda.map (blowUpObjHom Q K))
           (pointsMap B S hS _ (pullback.snd (yoneda.map g) (yoneda.map (blowUpObjHom Q K)))
             (pointsMap B S hS _ φ.hom x)) ∈
-        subspacePointSet B S hS (yoneda.obj Q) (closedSubspaceOfIdeal Q K).1
+        subspacePointSet B S hS (yoneda.obj Q) (closedSubspaceOfIdeal Q K).val
       rw [key, subspacePointSet_closedSubspaceOfIdeal]
-      show pointsToScheme B S hS Q (pointsMap B S hS _
+      change pointsToScheme B S hS Q (pointsMap B S hS _
         (yoneda.map (blowUpChartSnd g K ≫ blowUpObjHom Q K)) x) ∈ (K.support : Set _)
       rw [pointsToScheme_pointsMap]
       exact h
     rw [Functor.map_comp] at hx2
-    show pointsToScheme B S hS _ x ∈ (O' : Set _)
+    change pointsToScheme B S hS _ x ∈ (O' : Set _)
     rw [hO'def]
     simp only [Stacks.StrictTransform.exceptionalComplement, Scheme.IdealSheafData.support_comap]
     exact hx2
-  have hC : (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).1 ≤ C.1 := by
+  have hC : (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).val ≤ C.val := by
     intro T x hx
     refine h1 _ (h2 _ ?_)
-    show φ.hom.app T (φ.inv.app T x) ∈
-      (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).1.obj T
+    change φ.hom.app T (φ.inv.app T x) ∈
+      (exceptionalPreimageComplement B S hS (schemeSpaceMap g) b Z).val.obj T
     have hid : φ.hom.app T (φ.inv.app T x) = x :=
       congrFun (congrArg (fun α => α.app T) φ.inv_hom_id) x
     rw [hid]
     exact hx
   have hST := strictTransformSubfunctor_eq_of_isFlat B S hS (schemeSpaceMap g) b Z hb C hC hflatC
-  show IsFlat B S hS ((strictTransformSubfunctor B S hS (schemeSpaceMap g) b
-      (Z.1.preimage b.hom)).ι ≫
+  change IsFlat B S hS ((strictTransformSubfunctor B S hS (schemeSpaceMap g) b
+      (Z.val.preimage b.hom)).ι ≫
       (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom) ∧
     IsLocallyOfFinitePresentation B S hS ((strictTransformSubfunctor B S hS (schemeSpaceMap g) b
-      (Z.1.preimage b.hom)).ι ≫
+      (Z.val.preimage b.hom)).ι ≫
       (strictTransformPullbackToBlowUp B S hS (schemeSpaceMap g) b).hom)
   rw [hST]
   exact ⟨hflatC, hlfpC⟩

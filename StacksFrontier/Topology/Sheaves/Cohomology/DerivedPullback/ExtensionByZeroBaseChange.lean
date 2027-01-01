@@ -115,7 +115,7 @@ lemma isIso_jStar_map_of_stalk_isIso {Z : TopCat.{u}}
       ((toAb O).map φ))) :
     IsIso ((jStar W O).map φ) :=
   isIso_of_stalk_isIso (resRing W O) ((jStar W O).map φ) fun u =>
-    (isIso_stalk_jStar_map_iff O W φ (W.inclusion' u) u.2).2 (h _ u.2)
+    (isIso_stalk_jStar_map_iff O W φ (W.inclusion' u) u.property).2 (h _ u.property)
 
 /-- **A morphism whose restriction to `U` is an isomorphism is invertible on every stalk inside
 `U`.**  This is the converse half of

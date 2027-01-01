@@ -91,17 +91,6 @@ theorem eqToHom_comm_of_naturality {C : Type*} [Category C] {K₁ K₂ L₁ L₂
   subst h₀
   simpa using hnat.symm
 
-/-- A functor preserving zero morphisms carries a zero object to a zero object.
-
-Module-scoped: the library carries this as `CategoryTheory.Functor.isZero_obj` in
-`StacksFrontier.AlgebraicGeometry.PseudoCoherent.TriangleLemmas`, which this file cannot import
-without inverting the `Topology` / `AlgebraicGeometry` layering. -/
-private theorem Functor.isZero_obj {C : Type*} [Category C] {D : Type*} [Category D]
-    [Limits.HasZeroMorphisms C] [Limits.HasZeroMorphisms D] (F : C ⥤ D)
-    [F.PreservesZeroMorphisms] {M : C} (h : Limits.IsZero M) : Limits.IsZero (F.obj M) := by
-  rw [Limits.IsZero.iff_id_eq_zero] at h ⊢
-  rw [← F.map_id, h, F.map_zero]
-
 end CategoryTheory
 
 namespace Stacks.SheafOfModules
@@ -598,9 +587,9 @@ vanishes.**  It is the associated sheaf of a zero presheaf of modules, and both 
 lift and sheafification preserve zero objects. -/
 theorem isZero_trivialConormalSequence_X₂ :
     IsZero (trivialConormalSequence A B a).X₂ :=
-  Functor.isZero_obj (PresheafOfModules.sheafification.{u}
+  Functor.map_isZero (PresheafOfModules.sheafification.{u}
       (quotientToRingSheaf (Opens.grothendieckTopology X) A B a))
-    (Functor.isZero_obj (liftModules.{u, u, u, u} _) (isZero_tensorPresheaf_id A B a))
+    (Functor.map_isZero (liftModules.{u, u, u, u} _) (isZero_tensorPresheaf_id A B a))
 
 /-- **The conormal sequence of the trivial presentation is `I/I² ⟶ 0`:** its left-hand map
 vanishes, its target being a zero object. -/

@@ -44,6 +44,14 @@ direction and by cover preservation in the other.
 * [Stacks Project, Tag 03LP](https://stacks.math.columbia.edu/tag/03LP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_isDenseSubsite_postcompOverEquivalence_inverse
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,19 +72,19 @@ attribute [local instance] etaleModulePullback_additive
 small étale site of `Y` is equivalent to having one of `K` at the composite chart `f ∘ W`. -/
 private theorem hasStrictlyPerfectApproximation_pullback_iff {X Y : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
-    (W : (smallEtaleRingedSite B S hS Y.1 Y.2).C) :
-    (smallEtaleRingedSite B S hS Y.1 Y.2).HasStrictlyPerfectApproximation
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (m : ℤ)
+    (W : (smallEtaleRingedSite B S hS Y.obj Y.property).C) :
+    (smallEtaleRingedSite B S hS Y.obj Y.property).HasStrictlyPerfectApproximation
         (((etaleModulePullback B S hS f hf).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) m
         W ↔
-      (smallEtaleRingedSite B S hS X.1 X.2).HasStrictlyPerfectApproximation K m
+      (smallEtaleRingedSite B S hS X.obj X.property).HasStrictlyPerfectApproximation K m
         ((smallEtaleRingedSitePostcomp B S hS f hf).obj W) :=
   exists_strictlyPerfect_approximation_reindex_iff
-    (J' := (smallEtaleRingedSite B S hS Y.1 Y.2).J.over W)
+    (J' := (smallEtaleRingedSite B S hS Y.obj Y.property).J.over W)
     (smallEtaleRingedSitePostcompOverEquivalence B S hS f hf W)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).over
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O).over
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj W))
-    ((smallEtaleRingedSite B S hS X.1 X.2).restrictComplex K
+    ((smallEtaleRingedSite B S hS X.obj X.property).restrictComplex K
       ((smallEtaleRingedSitePostcomp B S hS f hf).obj W)) m
 
 section Etale
@@ -87,11 +95,11 @@ variable {X Y : AlgebraicSpaces B S hS} (f : Y ⟶ X) (hf : IsEtale B S hS f.hom
 complex of `𝒪_X`-modules and `f : Y ⟶ X` is étale, then the étale restriction `f^*K` is an
 `m`-pseudo-coherent complex of `𝒪_Y`-modules. -/
 theorem isPseudoCoherentComplexFrom_etaleModulePullback
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (m : ℤ)
     (hK : RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2) K m) :
+      (smallEtaleRingedSite B S hS X.obj X.property) K m) :
     RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
-      (smallEtaleRingedSite B S hS Y.1 Y.2)
+      (smallEtaleRingedSite B S hS Y.obj Y.property)
       (((etaleModulePullback B S hS f hf).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) m := by
   let ψ := smallEtaleRingedSitePostcomp B S hS f hf
   refine (RingedSite.isPseudoCoherentComplexFrom_iff _ _ m).2
@@ -116,48 +124,49 @@ variable {X : AlgebraicSpaces B S hS}
 
 /-- The identity chart of the algebraic space represented by a chart `V` of `X` becomes `V`
 itself under postcomposition with the structure morphism of `V`. -/
-def postcompIdEtaleChartIso (V : (smallEtaleRingedSite B S hS X.1 X.2).C) :
+def postcompIdEtaleChartIso (V : (smallEtaleRingedSite B S hS X.obj X.property).C) :
     (smallEtaleRingedSitePostcomp B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).obj
-        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V)) ≅ V :=
+        (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V)) ≅ V :=
   ObjectProperty.isoMk _ (CostructuredArrow.isoMk (Iso.refl _) (by
     simp only [Iso.refl_hom]
     exact (Category.id_comp _).symm))
 
 /-- The sieve of all arrows into `U` whose source carries a strictly perfect approximation of
 the restriction of `K` in degrees `≥ m`. -/
-def approximationSieve (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
-    (U : (smallEtaleRingedSite B S hS X.1 X.2).C) : Sieve U where
-  arrows Z _ := (smallEtaleRingedSite B S hS X.1 X.2).HasStrictlyPerfectApproximation K m Z
+def approximationSieve (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (m : ℤ)
+    (U : (smallEtaleRingedSite B S hS X.obj X.property).C) : Sieve U where
+  arrows Z _ := (smallEtaleRingedSite B S hS X.obj X.property).HasStrictlyPerfectApproximation K m Z
   downward_closed hZ g := RingedSite.hasStrictlyPerfectApproximation_of_hom _ K m g hZ
 
 /-- The pullback of `approximationSieve K m U` along `f : V ⟶ U` is `approximationSieve K m V`. -/
-theorem approximationSieve_pullback (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (m : ℤ) {U V : (smallEtaleRingedSite B S hS X.1 X.2).C} (f : V ⟶ U) :
+theorem approximationSieve_pullback (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (m : ℤ) {U V : (smallEtaleRingedSite B S hS X.obj X.property).C} (f : V ⟶ U) :
     (approximationSieve B S hS K m U).pullback f = approximationSieve B S hS K m V :=
   rfl
 
 /-- If the restriction of `K` to the algebraic space represented by a chart `V` is
 `m`-pseudo-coherent, then the objects over which `K` admits a strictly perfect approximation
 cover `V`. -/
-theorem approximationSieve_mem_of_chart (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ)
-    (m : ℤ) (V : (smallEtaleRingedSite B S hS X.1 X.2).C)
+theorem approximationSieve_mem_of_chart (K : CochainComplex
+    (Modules.{u, u} B S hS X.obj X.property) ℤ)
+    (m : ℤ) (V : (smallEtaleRingedSite B S hS X.obj X.property).C)
     (hV : RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
-      (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2)
+      (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property)
       (((etaleModulePullback B S hS (chartToSpace B S hS X V)
         (isEtale_chartToSpace B S hS X V)).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) m) :
-    approximationSieve B S hS K m V ∈ (smallEtaleRingedSite B S hS X.1 X.2).J V := by
+    approximationSieve B S hS K m V ∈ (smallEtaleRingedSite B S hS X.obj X.property).J V := by
   let φ := chartToSpace B S hS X V
   let hφ := isEtale_chartToSpace B S hS X V
   let ψ := smallEtaleRingedSitePostcomp B S hS φ hφ
   obtain ⟨T, hT, hdata⟩ :=
     (RingedSite.isPseudoCoherentComplexFrom_iff _ _ m).1 hV
-      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.1).obj V))
+      (idEtaleChart B S hS ((SmallEtale.toOver B S hS X.obj).obj V))
   have hcov : ((Sieve.generate T).functorPushforward ψ).pullback
-      (postcompIdEtaleChartIso B S hS V).inv ∈ (smallEtaleRingedSite B S hS X.1 X.2).J V :=
-    (smallEtaleRingedSite B S hS X.1 X.2).J.pullback_stable _
+      (postcompIdEtaleChartIso B S hS V).inv ∈ (smallEtaleRingedSite B S hS X.obj X.property).J V :=
+    (smallEtaleRingedSite B S hS X.obj X.property).J.pullback_stable _
       ((SmallEtale.coverPreserving_smallEtalePostcomp B S hS φ hφ).cover_preserve hT)
-  refine (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering ?_ hcov
+  refine (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering ?_ hcov
   rintro Z k ⟨W, g, h, ⟨W₀, c, g₀, hg₀, rfl⟩, -⟩
   have h₀ := (hasStrictlyPerfectApproximation_pullback_iff B S hS φ hφ K m W₀).1
     (hdata g₀ hg₀)
@@ -167,26 +176,27 @@ theorem approximationSieve_mem_of_chart (K : CochainComplex (Modules.{u, u} B S 
 covering `{V ⟶ U}` such that the restriction of `K` to each algebraic space `V` is
 `m`-pseudo-coherent, then `K` is `m`-pseudo-coherent. -/
 theorem isPseudoCoherentComplexFrom_of_charts
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (m : ℤ)
-    (h : ∀ U : (smallEtaleRingedSite B S hS X.1 X.2).C, ∃ T : Presieve U,
-      Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.1 X.2).J U ∧
-        ∀ ⦃V : (smallEtaleRingedSite B S hS X.1 X.2).C⦄ (f : V ⟶ U), T f →
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (m : ℤ)
+    (h : ∀ U : (smallEtaleRingedSite B S hS X.obj X.property).C, ∃ T : Presieve U,
+      Sieve.generate T ∈ (smallEtaleRingedSite B S hS X.obj X.property).J U ∧
+        ∀ ⦃V : (smallEtaleRingedSite B S hS X.obj X.property).C⦄ (f : V ⟶ U), T f →
           RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
-            (smallEtaleRingedSite B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2)
+            (smallEtaleRingedSite B S hS (chartSpace B S hS X V).obj
+                (chartSpace B S hS X V).property)
             (((etaleModulePullback B S hS (chartToSpace B S hS X V)
               (isEtale_chartToSpace B S hS X V)).mapHomologicalComplex
                 (ComplexShape.up ℤ)).obj K) m) :
     RingedSite.IsPseudoCoherentComplexFrom.{u + 1, u, u, u}
-      (smallEtaleRingedSite B S hS X.1 X.2) K m := by
+      (smallEtaleRingedSite B S hS X.obj X.property) K m := by
   refine (RingedSite.isPseudoCoherentComplexFrom_iff _ _ m).2
     fun U => ?_
   obtain ⟨T, hT, hdata⟩ := h U
   refine ⟨(approximationSieve B S hS K m U).arrows, ?_, fun _ _ hZ => hZ⟩
   rw [Sieve.generate_sieve]
-  refine (smallEtaleRingedSite B S hS X.1 X.2).J.transitive hT _ ?_
+  refine (smallEtaleRingedSite B S hS X.obj X.property).J.transitive hT _ ?_
   rintro V f ⟨V₀, b, f₀, hf₀, rfl⟩
   rw [approximationSieve_pullback, ← approximationSieve_pullback B S hS K m b]
-  exact (smallEtaleRingedSite B S hS X.1 X.2).J.pullback_stable b
+  exact (smallEtaleRingedSite B S hS X.obj X.property).J.pullback_stable b
     (approximationSieve_mem_of_chart B S hS K m V₀ (hdata f₀ hf₀))
 
 end Charts

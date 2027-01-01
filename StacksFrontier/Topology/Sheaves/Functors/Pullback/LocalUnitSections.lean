@@ -97,8 +97,8 @@ theorem sheaf_eq_of_locally_eq {Z : TopCat.{v}} (F : Z.Sheaf C) {U : Opens Z}
     (h : ∀ x ∈ U, ∃ (W : Opens Z) (_ : x ∈ W) (hWU : W ≤ U),
       F.presheaf.map (homOfLE hWU).op s = F.presheaf.map (homOfLE hWU).op t) : s = t := by
   choose W hxW hWU e using h
-  refine TopCat.Sheaf.eq_of_locally_eq' F (fun x : U => W x.1 x.2) U
-    (fun x => homOfLE (hWU x.1 x.2)) ?_ s t (fun x => e x.1 x.2)
+  refine TopCat.Sheaf.eq_of_locally_eq' F (fun x : U => W x.val x.property) U
+    (fun x => homOfLE (hWU x.val x.property)) ?_ s t (fun x => e x.val x.property)
   intro x hx
   exact Opens.mem_iSup.2 ⟨⟨x, hx⟩, hxW x hx⟩
 
@@ -133,21 +133,23 @@ theorem exists_app_eq_of_locally {M N : _root_.SheafOfModules.{u} R} (φ : M ⟶
     ∃ m : M.val.obj (op U), φ.val.app (op U) m = a := by
   choose W hxW hWU m hm using h
   let ι := U
-  let W' : ι → Opens Z := fun x => W x.1 x.2
+  let W' : ι → Opens Z := fun x => W x.val x.property
   have hcomp : TopCat.Presheaf.IsCompatible (sheafOfModulesAb M).presheaf W'
-      (fun x => m x.1 x.2) := by
+      (fun x => m x.val x.property) := by
     intro x y
     apply hinj
-    change φ.val.app (op (W' x ⊓ W' y)) (M.val.map (Opens.infLELeft (W' x) (W' y)).op (m x.1 x.2)) =
-      φ.val.app (op (W' x ⊓ W' y)) (M.val.map (Opens.infLERight (W' x) (W' y)).op (m y.1 y.2))
+    change φ.val.app (op (W' x ⊓ W' y)) (M.val.map (Opens.infLELeft (W' x) (W' y)).op
+        (m x.val x.property)) =
+      φ.val.app (op (W' x ⊓ W' y)) (M.val.map (Opens.infLERight (W' x) (W' y)).op
+          (m y.val y.property))
     rw [PresheafOfModules.naturality_apply, PresheafOfModules.naturality_apply, hm, hm,
       ← PresheafOfModules.map_comp_apply, ← PresheafOfModules.map_comp_apply]
     rfl
   obtain ⟨s, hs, -⟩ := TopCat.Sheaf.existsUnique_gluing' (sheafOfModulesAb M) W' U
-    (fun x => homOfLE (hWU x.1 x.2))
-    (fun x hx => Opens.mem_iSup.2 ⟨⟨x, hx⟩, hxW x hx⟩) (fun x => m x.1 x.2) hcomp
+    (fun x => homOfLE (hWU x.val x.property))
+    (fun x hx => Opens.mem_iSup.2 ⟨⟨x, hx⟩, hxW x hx⟩) (fun x => m x.val x.property) hcomp
   let s' : M.val.obj (op U) := s
-  have hs' : ∀ i : ι, M.val.map (homOfLE (hWU i.1 i.2)).op s' = m i.1 i.2 := hs
+  have hs' : ∀ i : ι, M.val.map (homOfLE (hWU i.val i.property)).op s' = m i.val i.property := hs
   refine ⟨s', sheafOfModules_eq_of_locally_eq N _ a fun x hx => ⟨W x hx, hxW x hx, hWU x hx, ?_⟩⟩
   rw [← PresheafOfModules.naturality_apply, hs' ⟨x, hx⟩, hm]
 

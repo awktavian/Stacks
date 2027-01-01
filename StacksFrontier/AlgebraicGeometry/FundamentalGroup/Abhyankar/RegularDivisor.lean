@@ -21,8 +21,7 @@ covers `Spec (A[x]/(x^e - φ))_φ ⟶ Spec A_φ` ([Stacks, Tag 0EYF]) with `e` i
 ## Main results
 
 * `AlgebraicGeometry.exists_etale_standardTamelyRamified_of_isTamelyRamifiedInCodimensionOne`:
-  Abhyankar's lemma for a regular divisor, granted purity for regular local rings and
-  [Stacks, Tag 0EYD].
+  Abhyankar's lemma for a regular divisor, granted [Stacks, Tag 0EYD].
 * `AlgebraicGeometry.Abhyankar.isTamelyRamifiedInCodimensionOne_chart`: the cover stays tamely
   ramified in codimension one after base change to a flat regular local `Γ(X, V)`-algebra.
 * `AlgebraicGeometry.Abhyankar.isRegularLocalRing_localization_fromSpec`: the local rings
@@ -47,49 +46,47 @@ namespace AlgebraicGeometry.Abhyankar
 variable {X : Scheme.{u}} (D : X.IdealSheafData)
 
 /-- The complement of `D` meets an affine open `V` with `D(V) = (φ)` in `D(φ)`. -/
-lemma fromSpec_preimage_compl_support (V : X.affineOpens) (φ : Γ(X, V.1))
+lemma fromSpec_preimage_compl_support (V : X.affineOpens) (φ : Γ(X, V.val))
     (hφ : D.ideal V = Ideal.span {φ}) :
-    V.2.fromSpec ⁻¹ᵁ (D.support.compl : X.Opens) = PrimeSpectrum.basicOpen φ := by
+    V.property.fromSpec ⁻¹ᵁ (D.support.compl : X.Opens) = PrimeSpectrum.basicOpen φ := by
   ext y
-  have hyV : V.2.fromSpec y ∈ V.1 := V.2.range_fromSpec.subset ⟨y, rfl⟩
-  show V.2.fromSpec y ∉ D.support ↔ y ∈ PrimeSpectrum.basicOpen φ
+  have hyV : V.property.fromSpec y ∈ V.val := V.property.range_fromSpec.subset ⟨y, rfl⟩
+  change V.property.fromSpec y ∉ D.support ↔ y ∈ PrimeSpectrum.basicOpen φ
   rw [Scheme.IdealSheafData.mem_support_iff_of_mem hyV, hφ, Scheme.zeroLocus_span,
     Scheme.zeroLocus_singleton]
-  show ¬ V.2.fromSpec y ∉ X.basicOpen φ ↔ _
+  change ¬ V.property.fromSpec y ∉ X.basicOpen φ ↔ _
   rw [not_not, ← SetLike.mem_coe, ← Set.mem_preimage, ← TopologicalSpace.Opens.map_coe]
-  exact congrArg (fun W : (Spec Γ(X, V.1)).Opens ↦ y ∈ W) (V.2.fromSpec_preimage_basicOpen φ)
+  exact congrArg (fun W : (Spec Γ(X, V.val)).Opens ↦ y ∈
+      W) (V.property.fromSpec_preimage_basicOpen φ)
     |>.to_iff
 
 /-- If the closed subscheme `D` is regular, then `Γ(X, V)/D(V)` is a regular ring for every affine
 open `V` of the locally Noetherian scheme `X`. -/
 lemma isRegularRing_quotient_ideal [IsLocallyNoetherian X]
     (hDreg : ∀ z : D.subscheme, IsRegularLocalRing (D.subscheme.presheaf.stalk z))
-    (V : X.affineOpens) : IsRegularRing (Γ(X, V.1) ⧸ D.ideal V) := by
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+    (V : X.affineOpens) : IsRegularRing (Γ(X, V.val) ⧸ D.ideal V) := by
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
   let j := D.subschemeCover.f V
   have : IsOpenImmersion j := D.subschemeCover.map_prop V
-  have hreg : IsRegular (Spec (.of (Γ(X, V.1) ⧸ D.ideal V))) := by
+  have hreg : IsRegular (Spec (.of (Γ(X, V.val) ⧸ D.ideal V))) := by
     rw [isRegular_iff_regular_stalks]
     exact ⟨inferInstance, fun z ↦ (isRegularLocalRing_stalk_iff_of_isOpenImmersion j z).mpr
       (hDreg (j z))⟩
   have h := (isRegular_iff_isRegularRing_appTop _).mp hreg
   exact IsRegularRing.of_ringEquiv
-    (Scheme.ΓSpecIso (.of (Γ(X, V.1) ⧸ D.ideal V))).commRingCatIsoToRingEquiv
+    (Scheme.ΓSpecIso (.of (Γ(X, V.val) ⧸ D.ideal V))).commRingCatIsoToRingEquiv
 
 /-- The local ring of a prime divisor at its generic point has dimension one. -/
 private lemma ringKrullDim_stalk_genericPoint_eq_one {X : Scheme.{u}}
-    (Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X) :
+    (Z : AlgebraicGeometry.PrimeDivisor X) :
     ringKrullDim (X.presheaf.stalk Z.genericPoint) = 1 := by
-  have hco : Order.coheight Z.genericPoint = 1 :=
-    AlgebraicGeometry.PrimeDivisor.coheight_genericPoint
-      (⟨Z.idealSheaf, Z.integral, Z.codimension_one⟩ : AlgebraicGeometry.PrimeDivisor X)
-  rw [ringKrullDim_stalk_eq_coheight, hco]
+  rw [ringKrullDim_stalk_eq_coheight, Z.coheight_genericPoint]
   rfl
 
 /-- A regular local ring of a prime divisor at its generic point is a discrete valuation ring. -/
 @[ega "IV 21.9.8" "special case"]
 lemma exists_isDiscreteValuationRing_stalk_genericPoint {X : Scheme.{u}}
-    (Z : StacksDraft.AlgebraicGeometry.Divisors.PrimeDivisorWeilGroup.PrimeDivisor X)
+    (Z : AlgebraicGeometry.PrimeDivisor X)
     (h : IsRegularLocalRing (X.presheaf.stalk Z.genericPoint)) :
     ∃ _ : IsDomain (X.presheaf.stalk Z.genericPoint),
       IsDiscreteValuationRing (X.presheaf.stalk Z.genericPoint) := by
@@ -117,20 +114,21 @@ lemma height_comap_eq_one_of_flat {R T : Type*} [CommRing R] [CommRing T] [Algeb
 /-- The dimension of the local ring of `X` at the image of a point `y` of an affine open `V` is the
 height of `y`. -/
 lemma ringKrullDim_stalk_fromSpec {X : Scheme.{u}} (V : X.affineOpens)
-    (y : Spec Γ(X, V.1)) : ringKrullDim (X.presheaf.stalk (V.2.fromSpec y)) = y.asIdeal.height := by
+    (y : Spec Γ(X, V.val)) : ringKrullDim (X.presheaf.stalk
+        (V.property.fromSpec y)) = y.asIdeal.height := by
   exact @IsLocalization.AtPrime.ringKrullDim_eq_height _ _ y.asIdeal _ _ _
     (TopCat.Presheaf.algebra_section_stalk X.presheaf _)
-    (V.2.isLocalization_stalk' y (V.2.range_fromSpec.subset ⟨y, rfl⟩))
+    (V.property.isLocalization_stalk' y (V.property.range_fromSpec.subset ⟨y, rfl⟩))
 
 /-- A point of `Spec T` maps into `X ∖ D` along `Spec T ⟶ V ⊆ X` exactly when it lies in the
 basic open of the equation of `D` on `V`. -/
-lemma SpecMap_comp_fromSpec_mem_compl_iff (V : X.affineOpens) (φ : Γ(X, V.1))
-    (hφ : D.ideal V = Ideal.span {φ}) (T : Type u) [CommRing T] [Algebra Γ(X, V.1) T]
+lemma SpecMap_comp_fromSpec_mem_compl_iff (V : X.affineOpens) (φ : Γ(X, V.val))
+    (hφ : D.ideal V = Ideal.span {φ}) (T : Type u) [CommRing T] [Algebra Γ(X, V.val) T]
     (y : Spec (.of T)) :
-    (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.1) T)) ≫ V.2.fromSpec) y ∈
-      (D.support.compl : X.Opens) ↔ algebraMap Γ(X, V.1) T φ ∉ y.asIdeal := by
-  show Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.1) T)) y ∈
-    V.2.fromSpec ⁻¹ᵁ (D.support.compl : X.Opens) ↔ _
+    (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.val) T)) ≫ V.property.fromSpec) y ∈
+      (D.support.compl : X.Opens) ↔ algebraMap Γ(X, V.val) T φ ∉ y.asIdeal := by
+  change Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.val) T)) y ∈
+    V.property.fromSpec ⁻¹ᵁ (D.support.compl : X.Opens) ↔ _
   rw [fromSpec_preimage_compl_support D V φ hφ]
   exact Iff.rfl
 
@@ -148,27 +146,27 @@ theorem isTamelyRamifiedInCodimensionOne_chart [IsLocallyNoetherian X]
     (hDreg : ∀ z : D.subscheme, IsRegularLocalRing (D.subscheme.presheaf.stalk z))
     {Y : Scheme.{u}} (f : Y ⟶ (D.support.compl : X.Opens)) [IsFinite f] [Etale f]
     (htame : IsTamelyRamifiedInCodimensionOne (Scheme.Opens.ι (D.support.compl : X.Opens)) f)
-    (V : X.affineOpens) (φ : Γ(X, V.1)) (hφ : φ ∈ nonZeroDivisors Γ(X, V.1))
+    (V : X.affineOpens) (φ : Γ(X, V.val)) (hφ : φ ∈ nonZeroDivisors Γ(X, V.val))
     (hVφ : D.ideal V = Ideal.span {φ})
-    (T : Type u) [CommRing T] [Algebra Γ(X, V.1) T] [Module.Flat Γ(X, V.1) T]
-    [IsRegularLocalRing T] (hφT : algebraMap Γ(X, V.1) T φ ≠ 0) :
-    letI := (Localization.awayMap (algebraMap Γ(X, V.1) T) φ).toAlgebra
+    (T : Type u) [CommRing T] [Algebra Γ(X, V.val) T] [Module.Flat Γ(X, V.val) T]
+    [IsRegularLocalRing T] (hφT : algebraMap Γ(X, V.val) T φ ≠ 0) :
+    letI := (Localization.awayMap (algebraMap Γ(X, V.val) T) φ).toAlgebra
     IsTamelyRamifiedInCodimensionOne
-      (Scheme.Opens.ι (X := Spec (.of T)) (PrimeSpectrum.basicOpen (algebraMap Γ(X, V.1) T φ)))
-      (AffineFieldFactors.coverMap (R := .of T) (algebraMap Γ(X, V.1) T φ)
-        (Localization.Away (algebraMap Γ(X, V.1) T φ) ⊗[Localization.Away φ]
-          @chartRing _ (D.support.compl : X.Opens) _ V.2.fromSpec V.2.isOpenImmersion_fromSpec φ
+      (Scheme.Opens.ι (X := Spec (.of T)) (PrimeSpectrum.basicOpen (algebraMap Γ(X, V.val) T φ)))
+      (AffineFieldFactors.coverMap (R := .of T) (algebraMap Γ(X, V.val) T φ)
+        (Localization.Away (algebraMap Γ(X, V.val) T φ) ⊗[Localization.Away φ]
+          @chartRing _ (D.support.compl : X.Opens) _ V.property.fromSpec φ
             (fromSpec_preimage_compl_support D V φ hVφ) _ f)) := by
-  have := V.2.isOpenImmersion_fromSpec
-  let := (Localization.awayMap (algebraMap Γ(X, V.1) T) φ).toAlgebra
+  have := V.property.isOpenImmersion_fromSpec
+  let := (Localization.awayMap (algebraMap Γ(X, V.val) T) φ).toAlgebra
   have : IsDomain T := IsRegularLocalRing.isDomain T
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
   have hTreg := (IsLocalRing.isRegularRing_tfae (R := T)).out 1 3
   have : IsRegularRing T := hTreg.mp inferInstance
   have hψU := fromSpec_preimage_compl_support D V φ hVφ
   let U : X.Opens := D.support.compl
   let g : Spec (.of T) ⟶ X :=
-    Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.1) T)) ≫ V.2.fromSpec
+    Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.val) T)) ≫ V.property.fromSpec
   have hrange : Set.range (pullback.fst g U.ι) = {y | algebraMap _ T φ ∉ y.asIdeal} := by
     rw [Scheme.Pullback.range_fst, Scheme.Opens.range_ι]
     ext y
@@ -194,7 +192,7 @@ theorem isTamelyRamifiedInCodimensionOne_chart [IsLocallyNoetherian X]
       finite_f := inferInstance
       etale_f := inferInstance
       dense_U' := by
-        show Dense (Set.range (pullback.fst g U.ι))
+        change Dense (Set.range (pullback.fst g U.ι))
         rw [hrange]
         refine IsOpen.dense (PrimeSpectrum.basicOpen (algebraMap _ T φ)).isOpen
           ⟨⟨⊥, Ideal.isPrime_bot⟩, fun h ↦ hφT ((Submodule.mem_bot T).mp h)⟩
@@ -217,10 +215,10 @@ theorem isTamelyRamifiedInCodimensionOne_chart [IsLocallyNoetherian X]
           rw [ringKrullDim_stalk_genericPoint_eq_one] at h1
           exact_mod_cast h1.symm
         have hp := height_comap_eq_one_of_flat Z'.genericPoint.asIdeal hP hφ hφP
-        let y : Spec Γ(X, V.1) :=
-          ⟨Z'.genericPoint.asIdeal.comap (algebraMap Γ(X, V.1) T), inferInstance⟩
-        have hgy : g Z'.genericPoint = V.2.fromSpec y := rfl
-        have h1 : ringKrullDim (X.presheaf.stalk (V.2.fromSpec y)) = 1 := by
+        let y : Spec Γ(X, V.val) :=
+          ⟨Z'.genericPoint.asIdeal.comap (algebraMap Γ(X, V.val) T), inferInstance⟩
+        have hgy : g Z'.genericPoint = V.property.fromSpec y := rfl
+        have h1 : ringKrullDim (X.presheaf.stalk (V.property.fromSpec y)) = 1 := by
           rw [ringKrullDim_stalk_fromSpec, hp]
           rfl
         obtain ⟨Z, hZ⟩ := exists_primeDivisor_genericPoint_eq _ h1
@@ -228,10 +226,10 @@ theorem isTamelyRamifiedInCodimensionOne_chart [IsLocallyNoetherian X]
         rw [hZ, ← hgy]
         exact fun h ↦ (SpecMap_comp_fromSpec_mem_compl_iff D V φ hVφ T _).mp h hφP }
   have h1 := isTamelyRamifiedInCodimensionOne_of_isPullback h0EYD S htame _ _
-    (isPullback_chartU_comp U V.2.fromSpec φ hψU T) _ _
-    (isPullback_chartY_comp U V.2.fromSpec φ hψU T f)
+    (isPullback_chartU_comp U V.property.fromSpec φ hψU T) _ _
+    (isPullback_chartY_comp U V.property.fromSpec φ hψU T f)
   refine IsTamelyRamifiedInCodimensionOne.of_iso
-    (basicOpenIsoSpecAway (R := .of T) (algebraMap Γ(X, V.1) T φ)).symm (Iso.refl _) ?_ ?_ h1
+    (basicOpenIsoSpecAway (R := .of T) (algebraMap Γ(X, V.val) T φ)).symm (Iso.refl _) ?_ ?_ h1
   · rw [Iso.symm_hom, Iso.inv_comp_eq]
     exact (basicOpenIsoSpecAway_hom_SpecMap (R := .of T) _).symm
   · rw [Iso.refl_hom, Category.id_comp]
@@ -242,33 +240,35 @@ equation `φ` of `D` on `V`, then `Γ(X, V)_y` and `Γ(X, V)_y/φ` are regular l
 lemma isRegularLocalRing_localization_fromSpec [IsLocallyNoetherian X]
     (hD : Stacks.Divisors.IsEffectiveCartierDivisor D)
     (hDreg : ∀ z : D.subscheme, IsRegularLocalRing (D.subscheme.presheaf.stalk z))
-    (V : X.affineOpens) (φ : Γ(X, V.1)) (hVφ : D.ideal V = Ideal.span {φ})
-    (y : Spec Γ(X, V.1)) (hy : φ ∈ y.asIdeal) :
+    (V : X.affineOpens) (φ : Γ(X, V.val)) (hVφ : D.ideal V = Ideal.span {φ})
+    (y : Spec Γ(X, V.val)) (hy : φ ∈ y.asIdeal) :
     IsRegularLocalRing (Localization.AtPrime y.asIdeal) ∧
       IsRegularLocalRing (Localization.AtPrime y.asIdeal ⧸
-        Ideal.span {algebraMap Γ(X, V.1) (Localization.AtPrime y.asIdeal) φ}) := by
-  let x := V.2.fromSpec y
-  have hxV : x ∈ V.1 := V.2.range_fromSpec.subset ⟨y, rfl⟩
+        Ideal.span {algebraMap Γ(X, V.val) (Localization.AtPrime y.asIdeal) φ}) := by
+  let x := V.property.fromSpec y
+  have hxV : x ∈ V.val := V.property.range_fromSpec.subset ⟨y, rfl⟩
   have hxD : x ∈ D.support := by
     by_contra h
-    have h' : y ∈ V.2.fromSpec ⁻¹ᵁ (D.support.compl : X.Opens) := h
+    have h' : y ∈ V.property.fromSpec ⁻¹ᵁ (D.support.compl : X.Opens) := h
     rw [fromSpec_preimage_compl_support D V φ hVφ] at h'
     exact h' hy
-  let : Algebra Γ(X, V.1) (X.presheaf.stalk x) :=
+  let : Algebra Γ(X, V.val) (X.presheaf.stalk x) :=
     TopCat.Presheaf.algebra_section_stalk X.presheaf ⟨x, hxV⟩
-  have : IsLocalization.AtPrime (X.presheaf.stalk x) y.asIdeal := V.2.isLocalization_stalk' y hxV
-  let e : Localization.AtPrime y.asIdeal ≃ₐ[Γ(X, V.1)] X.presheaf.stalk x :=
+  have : IsLocalization.AtPrime (X.presheaf.stalk
+      x) y.asIdeal := V.property.isLocalization_stalk' y hxV
+  let e : Localization.AtPrime y.asIdeal ≃ₐ[Γ(X, V.val)] X.presheaf.stalk x :=
     IsLocalization.algEquiv y.asIdeal.primeCompl _ _
   have hreg := isRegularLocalRing_stalk_of_isEffectiveCartierDivisor_of_stalk D hD x hxD (hDreg _)
   refine ⟨IsRegularLocalRing.of_ringEquiv e.symm.toRingEquiv, ?_⟩
-  let germ := X.presheaf.germ V.1 x hxV
+  let germ := X.presheaf.germ V.val x hxV
   have hstalk : IdealSheafData.stalk D x = Ideal.span {germ.hom φ} := by
     rw [IdealSheafData.stalk_eq_map_germ D x V hxV, hVφ, Ideal.map_span, Set.image_singleton]
   let z := IdealSheafData.subschemePoint D x hxD
   let σ : (X.presheaf.stalk x ⧸ Ideal.span {germ.hom φ}) ≃+* D.subscheme.presheaf.stalk z :=
     (Ideal.quotEquivOfEq hstalk.symm).trans (IdealSheafData.subschemeStalkQuotEquiv D z)
-  have hmap : Ideal.span {germ.hom φ} = (Ideal.span {algebraMap Γ(X, V.1)
-      (Localization.AtPrime y.asIdeal) φ}).map e.toRingEquiv := by
+  have hmap : Ideal.span {germ.hom φ} =
+      (Ideal.span
+        {algebraMap Γ(X, V.val) (Localization.AtPrime y.asIdeal) φ}).map e.toRingEquiv := by
     rw [Ideal.map_span, Set.image_singleton]
     congr 2
     exact (e.commutes φ).symm
@@ -292,7 +292,7 @@ lemma isIso_sigmaDesc_SpecMap_evalRingHom {n : ℕ} (K : Fin n → CommRingCat.{
         (Scheme.Spec.mapIso τ.toCommRingCatIso.op).hom := by
     apply Sigma.hom_ext
     intro i
-    rw [Sigma.ι_desc]
+    rw [Sigma.ι_comp_desc]
     have := Sigma.ι_reindex_hom_assoc ε (fun j ↦ Spec (K' j)) i
       (sigmaSpec K' ≫ (Scheme.Spec.mapIso τ.toCommRingCatIso.op).hom)
     refine Eq.trans ?_ this.symm
@@ -325,11 +325,11 @@ lemma exists_iso_sigma_standardTamelyRamifiedCover {A : CommRingCat.{u}} (φ : A
   have hdesc : Sigma.desc (fun i ↦ standardTamelyRamifiedCover A φ (e i)) =
       Sigma.desc (fun i ↦ Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun i ↦
         Localization.Away (algebraMap A (standardTamelyRamifiedAlgebra A φ (e i)) φ)) i))) ≫
-        Spec.map (CommRingCat.ofHom (Pi.ringHom fun i ↦ Localization.awayMap
+        Spec.map (CommRingCat.ofHom (RingHom.pi fun i ↦ Localization.awayMap
           (algebraMap A (standardTamelyRamifiedAlgebra A φ (e i))) φ)) := by
     apply Sigma.hom_ext
     intro i
-    rw [Sigma.ι_desc, Sigma.ι_desc_assoc, ← Spec.map_comp]
+    rw [Sigma.ι_comp_desc, Sigma.ι_comp_desc_assoc, ← Spec.map_comp]
     rfl
   refine ⟨hY.isoPullback.symm ≪≫ Scheme.Spec.mapIso σ.toCommRingCatIso.op ≪≫
     (asIso (Sigma.desc (fun i ↦ Spec.map (CommRingCat.ofHom (Pi.evalRingHom (fun i ↦
@@ -340,7 +340,7 @@ lemma exists_iso_sigma_standardTamelyRamifiedCover {A : CommRingCat.{u}} (φ : A
   rw [← hY.isoPullback_inv_snd]
   congr 1
   rw [Functor.mapIso_hom, Iso.op_hom, RingEquiv.toCommRingCatIso_hom]
-  show Spec.map _ ≫ Spec.map _ = _
+  change Spec.map _ ≫ Spec.map _ = _
   rw [← Spec.map_comp]
   congr 1
   ext1
@@ -353,17 +353,15 @@ namespace AlgebraicGeometry
 
 open Abhyankar Stacks.FundamentalGroup
 
-/-- **Abhyankar's lemma for a regular divisor**, granted purity for regular local rings and
-[Stacks, Tag 0EYD]. Let `X` be a locally Noetherian scheme, `D ⊆ X` an effective Cartier divisor
+/-- **Abhyankar's lemma for a regular divisor**, granted [Stacks, Tag 0EYD].
+Let `X` be a locally Noetherian scheme, `D ⊆ X` an effective Cartier divisor
 which is a regular scheme, and `f : Y ⟶ X ∖ D` finite étale and tamely ramified over `X` in
 codimension one. Then every `x ∈ X` has an étale neighbourhood `Spec A ⟶ X` on which `D` is cut
 out by a nonzerodivisor `φ` with `A/φ` regular, such that the base change of `f` to
 `Spec A_φ = Spec A ×_X (X ∖ D)` is a finite disjoint union of standard tamely ramified covers
-`Spec (A[x]/(x^{eᵢ} - φ))_φ ⟶ Spec A_φ` with `eᵢ ≥ 1` invertible in `A`. The arguments are
-`h0BMA`, purity for regular local rings ([Stacks, Tag 0BMA] (1)), and `h0EYD`, the tame half of
-[Stacks, Tag 0EYD]. -/
+`Spec (A[x]/(x^{eᵢ} - φ))_φ ⟶ Spec A_φ` with `eᵢ ≥ 1` invertible in `A`. The argument
+`h0EYD` is the tame half of [Stacks, Tag 0EYD]. -/
 theorem exists_etale_standardTamelyRamified_of_isTamelyRamifiedInCodimensionOne
-    (h0BMA : PurityAtRegularLocalRings.{u})
     (h0EYD : ∀ S : CodimensionOnePullbackSetup.{u}, IsTamelyRamifiedInCodimensionOne S.U.ι S.f →
       IsTamelyRamifiedInCodimensionOne (pullback.fst S.g S.U.ι) S.pulledBackCover)
     {X : Scheme.{u}} [IsLocallyNoetherian X] (D : X.IdealSheafData)
@@ -389,30 +387,30 @@ theorem exists_etale_standardTamelyRamified_of_isTamelyRamifiedInCodimensionOne
   classical
   obtain ⟨V, hxV, φ, hφ, hVφ⟩ :=
     (Stacks.CartierAffineLocalConverse.isEffectiveCartierDivisor_iff_nonZeroDivisor D).mp hD x
-  have := V.2.isOpenImmersion_fromSpec
-  have : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
+  have := V.property.isOpenImmersion_fromSpec
+  have : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
   have hψU := fromSpec_preimage_compl_support D V φ hVφ
   let U : X.Opens := D.support.compl
-  let p : Spec Γ(X, V.1) := V.2.primeIdealOf ⟨x, hxV⟩
-  have hpx : V.2.fromSpec p = x := V.2.fromSpec_primeIdealOf ⟨x, hxV⟩
+  let p : Spec Γ(X, V.val) := V.property.primeIdealOf ⟨x, hxV⟩
+  have hpx : V.property.fromSpec p = x := V.property.fromSpec_primeIdealOf ⟨x, hxV⟩
   obtain ⟨D', _, _, hD'et, q, hq, hqp, n, e, he, ⟨σ⟩⟩ :=
-    exists_etale_kummerAway_algEquiv h0BMA φ hφ p.asIdeal
+    exists_etale_kummerAway_algEquiv φ hφ p.asIdeal
       (fun h ↦ isRegularLocalRing_localization_fromSpec D hD hDreg V φ hVφ p h)
-      (chartRing U V.2.fromSpec φ hψU f)
+      (chartRing U V.property.fromSpec φ hψU f)
       (fun _ _ hφ0 ↦ isTamelyRamifiedInCodimensionOne_chart D h0EYD hD hDreg f htame V φ hφ hVφ
         _ hφ0)
-  let := (Localization.awayMap (algebraMap Γ(X, V.1) D') φ).toAlgebra
-  have : Algebra.FiniteType Γ(X, V.1) D' := inferInstance
-  have : IsNoetherianRing D' := Algebra.FiniteType.isNoetherianRing Γ(X, V.1) D'
-  have hgEt : Etale (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.1) D'))) :=
+  let := (Localization.awayMap (algebraMap Γ(X, V.val) D') φ).toAlgebra
+  have : Algebra.FiniteType Γ(X, V.val) D' := inferInstance
+  have : IsNoetherianRing D' := Algebra.FiniteType.isNoetherianRing Γ(X, V.val) D'
+  have hgEt : Etale (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.val) D'))) :=
     (HasRingHomProperty.Spec_iff (P := @Etale)).mpr (RingHom.etale_algebraMap.mpr hD'et)
-  have hU := isPullback_chartU_comp U V.2.fromSpec φ hψU D'
-  have hY := isPullback_chartY_comp U V.2.fromSpec φ hψU D' f
-  let φ' : D' := algebraMap Γ(X, V.1) D' φ
+  have hU := isPullback_chartU_comp U V.property.fromSpec φ hψU D'
+  have hY := isPullback_chartY_comp U V.property.fromSpec φ hψU D' f
+  let φ' : D' := algebraMap Γ(X, V.val) D' φ
   have hσ : ∀ r, σ (fun i ↦ Localization.awayMap
       (algebraMap D' (standardTamelyRamifiedAlgebra D' φ' (e i))) φ' r) =
       algebraMap (Localization.Away φ') _ r := by
-    have h : σ.toRingHom.comp (Pi.ringHom fun i ↦ Localization.awayMap
+    have h : σ.toRingHom.comp (RingHom.pi fun i ↦ Localization.awayMap
         (algebraMap D' (standardTamelyRamifiedAlgebra D' φ' (e i))) φ') =
         Algebra.TensorProduct.includeLeftRingHom := by
       apply IsLocalization.ringHom_ext (Submonoid.powers φ')
@@ -428,35 +426,36 @@ theorem exists_etale_standardTamelyRamified_of_isTamelyRamifiedInCodimensionOne
       rw [σ.commutes]
       rfl
     exact fun r ↦ RingHom.congr_fun h r
-  refine ⟨.of D', Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.1) D')) ≫ V.2.fromSpec,
+  refine ⟨.of D', Spec.map (CommRingCat.ofHom (algebraMap Γ(X, V.val) D')) ≫ V.property.fromSpec,
     inferInstance, ⟨q, hq⟩, ?_, φ', inferInstance, ?_, ?_,
-    Spec.map (CommRingCat.ofHom (Localization.awayMap (algebraMap Γ(X, V.1) D') φ)) ≫
-      chartU U V.2.fromSpec φ hψU, hU.w, hU, n, e, he, ?_⟩
+    Spec.map (CommRingCat.ofHom (Localization.awayMap (algebraMap Γ(X, V.val) D') φ)) ≫
+      chartU U V.property.fromSpec φ hψU, hU.w, hU, n, e, he, ?_⟩
   · rw [← hpx]
-    show V.2.fromSpec _ = V.2.fromSpec p
+    change V.property.fromSpec _ = V.property.fromSpec p
     congr 1
     exact PrimeSpectrum.ext hqp
   · have hreg : IsSMulRegular D' φ := Module.Flat.isSMulRegular_of_nonZeroDivisors hφ
     rw [mem_nonZeroDivisors_iff_right]
     intro a ha
     apply hreg
-    show φ • a = φ • (0 : D')
+    change φ • a = φ • (0 : D')
     rwa [smul_zero, Algebra.smul_def, mul_comm]
-  · have hRq : IsRegularRing (Γ(X, V.1) ⧸ Ideal.span {φ}) := by
+  · have hRq : IsRegularRing (Γ(X, V.val) ⧸ Ideal.span {φ}) := by
       rw [← hVφ]
       exact isRegularRing_quotient_ideal D hDreg V
-    have hmap : (Ideal.span {φ}).map (algebraMap Γ(X, V.1) D') = Ideal.span {φ'} := by
+    have hmap : (Ideal.span {φ}).map (algebraMap Γ(X, V.val) D') = Ideal.span {φ'} := by
       rw [Ideal.map_span, Set.image_singleton]
-    let I : Ideal Γ(X, V.1) := Ideal.span {φ}
-    have : IsRegularRing ((Γ(X, V.1) ⧸ I) ⊗[Γ(X, V.1)] D') :=
-      Algebra.isRegularRing_of_smooth (Γ(X, V.1) ⧸ I) ((Γ(X, V.1) ⧸ I) ⊗[Γ(X, V.1)] D')
-    let e2 : D' ⊗[Γ(X, V.1)] (Γ(X, V.1) ⧸ I) ≃ₐ[Γ(X, V.1)] (Γ(X, V.1) ⧸ I) ⊗[Γ(X, V.1)] D' :=
-      Algebra.TensorProduct.comm Γ(X, V.1) D' (Γ(X, V.1) ⧸ I)
-    have : IsRegularRing (D' ⊗[Γ(X, V.1)] (Γ(X, V.1) ⧸ I)) :=
+    let I : Ideal Γ(X, V.val) := Ideal.span {φ}
+    have : IsRegularRing ((Γ(X, V.val) ⧸ I) ⊗[Γ(X, V.val)] D') :=
+      Algebra.isRegularRing_of_smooth (Γ(X, V.val) ⧸ I) ((Γ(X, V.val) ⧸ I) ⊗[Γ(X, V.val)] D')
+    let e2 : D' ⊗[Γ(X, V.val)] (Γ(X, V.val) ⧸ I) ≃ₐ[Γ(X, V.val)] (Γ(X, V.val) ⧸
+        I) ⊗[Γ(X, V.val)] D' :=
+      Algebra.TensorProduct.comm Γ(X, V.val) D' (Γ(X, V.val) ⧸ I)
+    have : IsRegularRing (D' ⊗[Γ(X, V.val)] (Γ(X, V.val) ⧸ I)) :=
       IsRegularRing.of_ringEquiv e2.symm.toRingEquiv
-    let e1 : (D' ⧸ I.map (algebraMap Γ(X, V.1) D')) ≃ₐ[D'] D' ⊗[Γ(X, V.1)] (Γ(X, V.1) ⧸ I) :=
+    let e1 : (D' ⧸ I.map (algebraMap Γ(X, V.val) D')) ≃ₐ[D'] D' ⊗[Γ(X, V.val)] (Γ(X, V.val) ⧸ I) :=
       Algebra.TensorProduct.quotIdealMapEquivTensorQuot D' I
-    have : IsRegularRing (D' ⧸ I.map (algebraMap Γ(X, V.1) D')) :=
+    have : IsRegularRing (D' ⧸ I.map (algebraMap Γ(X, V.val) D')) :=
       IsRegularRing.of_ringEquiv e1.symm.toRingEquiv
     exact IsRegularRing.of_ringEquiv (Ideal.quotEquivOfEq hmap)
   · exact exists_iso_sigma_standardTamelyRamifiedCover (A := .of D') φ' e f _ _ _ hY

@@ -40,7 +40,8 @@ along every chart, and étale charts detect isomorphisms of `𝒪_Y`-modules.
 *Why this is stated at `AlgebraicGeometry.Space.modulePullback` and not at
 `SheafOfModules.overFunctor`.*  The bounded below locality criterion
 `Stacks.SheafOfModules.isIso_rightDerivedFunctorPlus_iff_of_coversTop`
-(`StacksFrontier/CategoryTheory/Sites/Cohomology/Slice/DerivedIsomorphismLocalityBoundedBelow.lean`),
+(`DerivedIsomorphismLocalityBoundedBelow.lean`, in
+`StacksFrontier/CategoryTheory/Sites/Cohomology/Slice/`),
 tests invertibility after restriction to the *slice* site over each member of a covering family,
 taken by `SheafOfModules.overFunctor`.  The pasting law of **Stacks 0E47** at this development's
 seating — `AlgebraicGeometry.Space.toposModuleDerivedBaseChangeMap_horizontal`
@@ -73,6 +74,8 @@ runs through, at the seating that reduction's pasting law lives at.
 * [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -81,7 +84,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] enoughInjectives_modules
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)

@@ -40,6 +40,18 @@ discharges all of them.
   `uliftFreeCoverLowerShriekAcyclic_of_generatorsAcyclic`.
 -/
 
+open Stacks.Sites.FibredCategory.FibredCategorySituation in
+attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.amelioratedProjection_isContinuous
+open Stacks.Sites.FibredCategory.MorphismSituation in
+attribute [local instance] hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifyTotalTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.small_source
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -55,64 +67,58 @@ variable (S : MorphismSituation.{u₀, u₁, u₂, v₀, v₁, v₂, max w u₀ 
 attribute [local instance] HasDerivedCategory.standard
 
 /-- Sheafification of abelian presheaves exists on the amelioration, which is small. -/
-instance hasSheafifyAmelioratedTopology :
+theorem hasSheafifyAmelioratedTopology :
     HasSheafify (amelioratedSituation S).topology
       AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   hasSheafify_addCommGrpCat.{max u₁ u₂ v₁ v₂, max u₁ u₂ v₁ v₂, max w u₀ u₁ u₂ v₀ v₁ v₂}
     (amelioratedSituation S).topology
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyAmelioratedTopology
+
 /-- The weak form of sheafification on the amelioration, recorded so that the existence of the
 left adjoints of the three restrictions is found without re-deriving it. -/
-instance hasWeakSheafifyAmelioratedTopology :
+theorem hasWeakSheafifyAmelioratedTopology :
     HasWeakSheafify (amelioratedSituation S).topology
       AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
   (hasSheafifyAmelioratedTopology S).isRightAdjoint
 
-/-- Restriction along the retraction of the amelioration is a right adjoint. -/
-instance amelioratedLowerShriek_isRightAdjoint : (amelioratedLowerShriek S).IsRightAdjoint :=
-  (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (amelioratedRetraction S)
-    AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} (amelioratedSituation S).topology
-    S.sourceTopology).isRightAdjoint
-
-/-- Restriction along the inclusion of the source into the amelioration is a right adjoint. -/
-instance amelioratedInverseImage_isRightAdjoint : (amelioratedInverseImage S).IsRightAdjoint :=
-  (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (amelioratedInclusion S)
-    AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.sourceTopology
-    (amelioratedSituation S).topology).isRightAdjoint
-
-/-- Restriction along the projection of the amelioration is a right adjoint. -/
-instance amelioratedBaseInverseImage_isRightAdjoint :
-    (amelioratedSituation S).abelianInverseImage.IsRightAdjoint :=
-  (Functor.sheafPullbackConstruction.sheafAdjunctionContinuous (amelioratedProjection S)
-    AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} (amelioratedSituation S).topology
-    S.totalTopology).isRightAdjoint
+attribute [local instance] hasWeakSheafifyAmelioratedTopology
 
 /-- Every abelian presheaf on the amelioration has a pointwise right Kan extension along the
 opposite of the retraction of the amelioration. -/
-instance amelioratedRetraction_hasPointwiseRightKanExtension
+theorem amelioratedRetraction_hasPointwiseRightKanExtension
     (F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :
     (amelioratedRetraction S).op.HasPointwiseRightKanExtension F := inferInstance
 
+attribute [local instance] amelioratedRetraction_hasPointwiseRightKanExtension
+
 /-- Every abelian presheaf on the source has a pointwise right Kan extension along the opposite
 of the inclusion of the source into the amelioration. -/
-instance amelioratedInclusion_hasPointwiseRightKanExtension
+theorem amelioratedInclusion_hasPointwiseRightKanExtension
     (F : S.sourceᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :
     (amelioratedInclusion S).op.HasPointwiseRightKanExtension F := inferInstance
 
+attribute [local instance] amelioratedInclusion_hasPointwiseRightKanExtension
+
 /-- Every abelian presheaf on the amelioration has a pointwise right Kan extension along the
 opposite of the projection of the amelioration. -/
-instance amelioratedProjection_hasPointwiseRightKanExtension
+theorem amelioratedProjection_hasPointwiseRightKanExtension
     (F : (amelioratedTotal S)ᵒᵖ ⥤ AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) :
     (amelioratedProjection S).op.HasPointwiseRightKanExtension F := inferInstance
 
+attribute [local instance] amelioratedProjection_hasPointwiseRightKanExtension
+
 /-- The left derived functor of the lower-shriek functor of the projection of the amelioration,
 composed with `DerivedCategory.Qh`, exists pointwise with respect to quasi-isomorphisms. -/
-instance hasPointwiseLeftDerivedFunctor_amelioratedAbelianLowerShriekOnHomotopy :
+theorem hasPointwiseLeftDerivedFunctor_amelioratedAbelianLowerShriekOnHomotopy :
     ((amelioratedSituation S).abelianLowerShriekOnHomotopy ⋙
         DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       (HomotopyCategory.quasiIso (Sheaf (amelioratedSituation S).topology
         AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}) (ComplexShape.up ℤ)) :=
   (amelioratedSituation S).hasPointwiseLeftDerivedFunctor_abelianLowerShriekOnHomotopy
+
+attribute [local instance] hasPointwiseLeftDerivedFunctor_amelioratedAbelianLowerShriekOnHomotopy
 
 /-- For an abelian sheaf `F'` on the source, `L_n g_!(F')` is the sheaf on the total category
 associated to the presheaf `U ↦ H_n(I_U, F'_U)`, where `I_U` is the fibre over `U` of the

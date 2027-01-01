@@ -114,6 +114,10 @@ with `Koszul.DerivedSystem.cohomologyComparison` below — for which
 * [Stacks Project, Tag 08DL](https://stacks.math.columbia.edu/tag/08DL)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -163,7 +167,7 @@ local instance hasMapBifunctorSheafTensor :
         (ComplexShape.up ℤ),
       HomologicalComplex.HasMapBifunctor K₁ K₂
         (Stacks.SheafOfModules.Tensor.sheafTensor Rc) (ComplexShape.up ℤ) :=
-  fun _ _ ↦ inferInstance
+  Stacks.Topology.SheafTensorAdditiveOnOpens.hasMapBifunctorSheafTensor Rc
 
 /-- Restriction of `O_X`-modules to the opens contained in `U` is left exact. -/
 local instance preservesFiniteLimitsOver :

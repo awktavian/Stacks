@@ -58,6 +58,13 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {X Y A : AlgebraicSpaces B S hS} {π : X ⟶ Y} {bX : X ⟶ A} {bY : Y ⟶ A}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_hilbertFunctorOpenImmersion
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Generalities -/
 
 /-- A morphism factors through one leg of a cartesian square exactly when its composite with
@@ -580,11 +587,11 @@ theorem isOpenImmersion_hilbertModelMap (MX : HilbertPresheafModel bX)
         Z.family.Z.fromPreimage
           (schemeBaseChangeMap bY (HilbertFamilyOver.restrict g Z.toBase)) :=
       hsq.isoIsPullback_hom_fst _ _ _
-    show q.app U g ∈ Set.range ((hilbertModelMap hπ hopen hsep MX MY).app U) ↔
+    change q.app U g ∈ Set.range ((hilbertModelMap hπ hopen hsep MX MY).app U) ↔
       g ∈ (factorizationLocus B S hS (schemeBaseChangeOfMap hπ Ta) Z.family.Z.ι
         (Z.family.Z.ι ≫ pullback.snd bY.hom Ta.hom)).obj U
     rw [hqg, mem_range_hilbertModelMap_iff, HilbertPresheafModel.familyEquiv_map]
-    show Z.family.Z.preimage
+    change Z.family.Z.preimage
           (schemeBaseChangeMap bY (HilbertFamilyOver.restrict g Z.toBase)) ≤
         Subfunctor.range (schemeBaseChangeOfMap hπ
           (CostructuredArrow.mk (yoneda.map g ≫ Z.toBase))) ↔

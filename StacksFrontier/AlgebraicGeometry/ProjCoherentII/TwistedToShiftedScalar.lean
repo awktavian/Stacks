@@ -74,8 +74,7 @@ namespace Stacks.AlgebraicGeometry.ProjCoherentII
 universe u w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Type u} {M : Type u} {σ : Type w} {τ : Type t}
@@ -119,9 +118,9 @@ public theorem twistedToShiftedComponent_homogeneousScalar (i : ℕ) (n : ℤ) (
               map_add' := fun x y => smul_add (a : S) x y
               map_smul' := fun c m => smul_comm (a : S) c m }, fun _ => rfl, ?_⟩
     intro j m hm
-    have h := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := shiftedGrading 𝒨 n) a.2 hm
+    have h := SetLike.GradedSMul.smul_mem (A := 𝒮) (B := shiftedGrading 𝒨 n) a.property hm
     change (a : S) • m ∈ 𝒨 (((i : ℤ) + j) + n) at h
-    show (a : S) • m ∈ 𝒨 (j + ((i : ℤ) + n))
+    change (a : S) • m ∈ 𝒨 (j + ((i : ℤ) + n))
     rwa [show j + ((i : ℤ) + n) = ((i : ℤ) + j) + n from by omega]
   set ψ := associatedModuleSheafMap 𝒮 (shiftedGrading 𝒨 n)
     (shiftedGrading 𝒨 ((i : ℤ) + n)) φ hmem
@@ -129,9 +128,9 @@ public theorem twistedToShiftedComponent_homogeneousScalar (i : ℕ) (n : ℤ) (
       (ψ.val.app (op ⊤)).hom w = homogeneousScalarGlobalSections 𝒮 𝒨 i n a w := by
     intro w
     refine Subtype.ext (funext fun x => ?_)
-    show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ (w.1 x)
-        = (a : S) • w.1 x
-    exact localizedMap_eq_smul (a : S) φ hφ (w.1 x)
+    change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ (w.val x)
+        = (a : S) • w.val x
+    exact localizedMap_eq_smul (a : S) φ hφ (w.val x)
   have hsq :
       (Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor
               ⟨((AlgebraicGeometry.Proj 𝒮).toRingedSpace).presheaf,
@@ -160,13 +159,13 @@ public theorem twistedToShiftedComponent_homogeneousScalar (i : ℕ) (n : ℤ) (
       have hRv := moduleTwistMap_tmul 𝒮 𝒨 n W ς ϑ x
       have hR : ((ψ.val.app (op W)).hom (((moduleTwistMap 𝒮 𝒨 n).val.app (op W)).hom
             (toTensorSheafSection (AlgebraicGeometry.Proj 𝒮).toRingedSpace
-              (associatedModuleSheaf 𝒮 𝒨) (twistingSheaf 𝒮 n) (op W) (ς ⊗ₜ[_] ϑ)))).1 x
-          = LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ (ϑ.1 x • ς.1 x) :=
-        congrArg (LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ) hRv
+              (associatedModuleSheaf 𝒮 𝒨) (twistingSheaf 𝒮 n) (op W) (ς ⊗ₜ[_] ϑ)))).val x
+          = LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ (ϑ.val x • ς.val x) :=
+        congrArg (LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ) hRv
       rw [hLv, hR]
-      show LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl
-            (LinearMap.mul S S (a : S)) (ϑ.1 x) • ς.1 x
-          = LocalizedModule.map x.1.asHomogeneousIdeal.toIdeal.primeCompl φ (ϑ.1 x • ς.1 x)
+      change LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl
+            (LinearMap.mul S S (a : S)) (ϑ.val x) • ς.val x
+          = LocalizedModule.map x.val.asHomogeneousIdeal.toIdeal.primeCompl φ (ϑ.val x • ς.val x)
       rw [localizedMap_mul_smul, localizedMap_eq_smul (a : S) φ hφ]
     exact (congrArg
       (fun z => ((moduleTwistMap 𝒮 𝒨 ((i : ℤ) + n)).val.app (op W)).hom z) h1).trans hgoal

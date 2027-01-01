@@ -118,13 +118,13 @@ def naiveComplexHomotopyCochain : Cochain (naiveComplex P) (naiveComplex P') (-1
 `naiveComplexHomotopyZero s t`. -/
 theorem naiveComplexHomotopyCochain_v_zero :
     (naiveComplexHomotopyCochain s t).v 0 (-1) (by norm_num) = naiveComplexHomotopyZero s t := by
-  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dif_pos rfl, eqToHom_refl, eqToHom_refl,
+  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dite_eq_left rfl, eqToHom_refl, eqToHom_refl,
     Category.id_comp, Category.comp_id]
 
 /-- The components of `naiveComplexHomotopyCochain s t` out of every degree `p ≠ 0` vanish. -/
 theorem naiveComplexHomotopyCochain_v_of_ne (p q : ℤ) (hpq : p + (-1) = q) (hp : p ≠ 0) :
     (naiveComplexHomotopyCochain s t).v p q hpq = 0 := by
-  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dif_neg hp]
+  rw [naiveComplexHomotopyCochain, Cochain.mk_v, dite_eq_right hp]
 
 /-- The homotopy identity: `naiveComplexMap s = δ h + naiveComplexMap t`. -/
 theorem ofHom_naiveComplexMap_eq :
@@ -242,7 +242,7 @@ theorem isZero_homology_cotangentComplexDerived_of_isLocalCompleteIntersection
       (isGE_cotangentComplexDerivedBaseChange_of_isPolynomialAlgebra A P.Ring B hpoly) i
       (by omega)
   have h₃ : IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} B) i).obj
-      (fundamentalVertex₃.{u, u} P.Ring B)) :=
+      (fundamentalVertex₃.{u} P.Ring B)) :=
     (isZero_homology_cotangentComplex_of_isKoszulRegular_unconditional P.Ring
       (CommAlgCat.of P.Ring B) P.algebraMap_surjective
       (isKoszulRegular_ker_algebraMap_of_isLocalCompleteIntersection P hlci) i hi).of_iso
@@ -299,12 +299,12 @@ and `L_{B/A}` is isomorphic to it in `D(B)`
 (`CommAlgCat.cotangentComplexDerivedIsoNaiveComplexOfIsLocalCompleteIntersection`): by Tag 08RB
 `NL(P → B) ≅ τ_{≥ -1} L_{B/A}`, and by the fundamental triangle 08QS of `A → P → B` together with
 Tags 08QH and 08SK, `H^i(L_{B/A}) = 0` for `i ≤ -2`. -/
-@[stacks 08SL "the proposition, under the source's single hypothesis that A → B is a local \
-  complete intersection (RingHom.IsLocalCompleteIntersection, Tag 07D0). Perfect is Tag 0657 (1) \
-  and Tor amplitude is Tag 0652 (1) at the canonical derived tensor product. The isomorphism of \
-  L_{B/A} with the naive complex of a finite polynomial presentation is constructed here from \
-  Tag 08RB (Stacks.Cotangent.naiveComparisonIso), the fundamental triangle of A → P → B \
-  (Proposition 08QX), Tag 08QH and Tag 08SK",
+@[stacks 08SL "the full proposition: if A → B is a local complete intersection \
+  (RingHom.IsLocalCompleteIntersection, Tag 07D0), then L_{B/A} is a perfect object of D(B) \
+  (Tag 0657 (1)) with Tor amplitude in [-1, 0] (Tag 0652 (1), canonical derived tensor product). \
+  The isomorphism of L_{B/A} with the naive complex of a finite polynomial presentation is \
+  constructed here from Tag 08RB (Stacks.Cotangent.naiveComparisonIso), the fundamental \
+  triangle of A → P → B (Proposition 08QX), Tag 08QH and Tag 08SK",
   sga "6 0 4.3" "special case",
   sga "6 VIII 2.4" "special case",
   sga "6 XIV 2.1" "special case"]

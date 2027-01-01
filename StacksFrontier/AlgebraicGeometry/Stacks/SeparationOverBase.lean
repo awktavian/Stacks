@@ -97,17 +97,17 @@ abbrev IsQuasiDMWithRepresentableDiagonal {𝒳 𝒴 : Stack.AlgebraicStacks.{u,
   let Δ := Stack.relativeDiagonal.{u, u, u + 1} B S hS 𝒳.val 𝒴.val f.hom
   ∃ _hΔ : Stack.IsRepresentableByAlgebraicSpaces B S hS Δ.hom,
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ T.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ T.val.obj)
       (_hy : y ⋙ T.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p T.val.p y
           (CatFiberedInGroupoids.homFunctor Δ))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsLocallyQuasiFinite B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 /-- **The packaged and the witness-free quasi-DM conditions agree.** For a 1-morphism of
 *algebraic* stacks the representability of the relative diagonal by algebraic spaces is a theorem,

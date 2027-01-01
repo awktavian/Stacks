@@ -55,6 +55,13 @@ subcategory.
 * [Stacks Project, Tag 09RP](https://stacks.math.columbia.edu/tag/09RP)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isClosedUnderIsomorphisms_qcohDerived
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -62,8 +69,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -73,8 +78,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 first-order thickening of algebraic spaces with inclusion `i`, and let `K ∈ D(𝒪_Y)`. If `Li^*K`
 has quasi-coherent cohomology sheaves, so does `K`. -/
 theorem qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFirstOrderThickening
-    {Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS Y.1)
-    (hZ : IsFirstOrderThickening B S hS Y Z.1)
+    {Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS Y.obj)
+    (hZ : IsFirstOrderThickening B S hS Y Z.val)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK :
       haveI := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
@@ -82,15 +87,16 @@ theorem qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFirstOrd
       DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS Z.1.toFunctor Z.2.1).O)))
+            (smallEtaleRingedSite B S hS Z.val.toFunctor Z.property.1).O)))
         ((smallEtaleDerivedModulePullback B S hS (subspaceInclusion B S hS Y Z)).obj K)) :
     DerivedCategoryB.derivedCategoryB
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-        ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))) K := by
+        ((Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O))) K := by
   have := hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS
     (subspaceInclusion B S hS Y Z)
   have := pullbackModules_smallEtaleRingedToposHom_additive B S hS (subspaceInclusion B S hS Y Z)
-  have hi : IsClosedImmersion B S hS (subspaceInclusion B S hS Y Z).hom := Z.2.2
+  have hi : IsClosedImmersion B S hS (subspaceInclusion B S hS Y Z).hom := Z.property.2
   obtain ⟨Kh, hPK, s, hs⟩ :=
     Stacks.Cohomology.DerivedPullbackPushforwardAdjunction.hasResolutions_isKFlat
       (Y := smallEtaleRingedTopos B S hS Y)
@@ -111,13 +117,13 @@ theorem qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFirstOrd
         (DerivedCategory.homologyFunctorFactors _ n).app _) (hK n)
   have hpk := (smallEtaleModuleKFlat_pullbackMapHomotopy B S hS
     (subspaceInclusion B S hS Y Z) _ hPK).1
-  have key : ∀ (G : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1), G.IsQuasicoherentOnSite →
-      ∀ (M : Modules.{u, u} B S hS Y.1 Y.2),
+  have key : ∀ (G : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1), G.IsQuasicoherentOnSite →
+      ∀ (M : Modules.{u, u} B S hS Y.obj Y.property),
         (M ≅ (modulePushforward B S hS (subspaceInclusion B S hS Y Z)).obj G) →
         QcohDerived B S hS Y (DerivedCategory.Q.obj
           (@CochainComplex.KFlatBifunctor.rowComplex _ _ _ _ _ _ _ _
             (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-              (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)
             (Stacks.SheafOfModules.Tensor.sheafTensor_additive _) P M)) := by
     intro G hG M e
     rw [qcohDerived_Q_obj_iff]
@@ -126,49 +132,51 @@ theorem qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFirstOrd
       ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
         (HomologicalComplex.Hom.isoOfComponents
           (fun n => ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (P.X n)).mapIso e)
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (P.X n)).mapIso e)
           (fun n m _ => ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).map (P.d n m)).naturality e.hom)).symm)
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).map (P.d n m)).naturality
+              e.hom)).symm)
       (isQuasicoherentOnSite_homology_rowComplex_modulePushforward B S hS
         (subspaceInclusion B S hS Y Z) hi P hpk hpb G hG n)
   have hadd : ∀ n : ℤ,
       ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (P.X n)).Additive := fun n =>
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (P.X n)).Additive := fun n =>
     Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive _ _
   let Sm := definingIdealShortComplex B S hS Y Z
   have hSm : Sm.ShortExact := definingIdealShortComplex_shortExact B S hS Y Z
-  let Sc : ShortComplex (CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ) :=
+  let Sc : ShortComplex (CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ) :=
     ShortComplex.mk
       (@CochainComplex.KFlatBifunctor.rowComplexMapRight _ _ _ _ _ _ _ _
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)
         (Stacks.SheafOfModules.Tensor.sheafTensor_additive _) P _ _ Sm.f)
       (@CochainComplex.KFlatBifunctor.rowComplexMapRight _ _ _ _ _ _ _ _
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O)
         (Stacks.SheafOfModules.Tensor.sheafTensor_additive _) P _ _ Sm.g) (by
       refine HomologicalComplex.hom_ext _ _ fun n => ?_
-      show ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (P.X n)).map Sm.f ≫
+      change ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (P.X n)).map Sm.f ≫
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (P.X n)).map Sm.g = 0
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (P.X n)).map Sm.g = 0
       rw [← Functor.map_comp, Sm.zero, Functor.map_zero])
   have hSc : Sc.ShortExact := by
     refine HomologicalComplex.shortExact_of_degreewise_shortExact _ fun n => ?_
-    have hex : exactFunctor (Modules.{u, u} B S hS Y.1 Y.2) (Modules.{u, u} B S hS Y.1 Y.2)
+    have hex : exactFunctor (Modules.{u, u} B S hS Y.obj Y.property)
+        (Modules.{u, u} B S hS Y.obj Y.property)
         ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (smallEtaleRingedSite B S hS Y.1 Y.2).O).flip.obj (P.X n)) := hPK.2 n
+          (smallEtaleRingedSite B S hS Y.obj Y.property).O).flip.obj (P.X n)) := hPK.2 n
     obtain ⟨hlim, hcolim⟩ := (exactFunctor_iff _).1 hex
     let e := (Stacks.SheafOfModules.Tensor.sheafTensorBraiding
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O).app (P.X n)
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O).app (P.X n)
     have : PreservesFiniteLimits ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (P.X n)) :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (P.X n)) :=
       @preservesFiniteLimits_of_natIso _ _ _ _ _ _ e.symm hlim
     have : PreservesFiniteColimits ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (P.X n)) :=
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (P.X n)) :=
       @preservesFiniteColimits_of_natIso _ _ _ _ _ _ e.symm hcolim
     exact hSm.map_of_exact ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O).obj (P.X n))
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O).obj (P.X n))
   have hT := DerivedCategory.triangleOfSES_distinguished hSc
   have h₂ := (QcohDerived B S hS Y).ext_of_isTriangulatedClosed₂ _ hT
     (key _ (isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
@@ -181,9 +189,9 @@ theorem qcohDerived_of_qcohDerived_smallEtaleDerivedModulePullback_of_isFirstOrd
     ((HomologicalComplex.homologyFunctor _ (ComplexShape.up ℤ) n).mapIso
         (HomologicalComplex.Hom.isoOfComponents
           (fun n => (Stacks.SheafOfModules.sheafTensorUnitNatIsoOfSize
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).app (P.X n))
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).app (P.X n))
           (fun n m _ => ((Stacks.SheafOfModules.sheafTensorUnitNatIsoOfSize
-            (smallEtaleRingedSite B S hS Y.1 Y.2).O).hom.naturality (P.d n m)).symm)) ≪≫
+            (smallEtaleRingedSite B S hS Y.obj Y.property).O).hom.naturality (P.d n m)).symm)) ≪≫
       ((DerivedCategory.homologyFunctorFactors _ n).app P).symm ≪≫
       (DerivedCategory.homologyFunctor _ n).mapIso eK) (h₂' n)
 

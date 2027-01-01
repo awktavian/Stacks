@@ -24,8 +24,8 @@ prime coming from a generic point in that open. -/
 theorem mem_nonZeroDivisors_iff_forall_notMem
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hU : IsAffineOpen U) (r : Γ(X, U)) :
-    r ∈ Γ(X, U)⁰ ↔ ∀ η : {η : genericPoints X // η.1 ∈ U},
-      r ∉ (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal := by
+    r ∈ Γ(X, U)⁰ ↔ ∀ η : {η : genericPoints X // η.val ∈ U},
+      r ∉ (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal := by
   refine ⟨fun hr η hrη ↦ notMem_nonZeroDivisors_of_mem_mem_minimalPrimes hrη
     (primeIdealOf_mem_minimalPrimes hU η) hr, fun hr ↦ ?_⟩
   refine mem_nonZeroDivisors_iff_left.mpr fun z hz ↦ ?_
@@ -44,12 +44,13 @@ theorem mem_nonZeroDivisors_iff_forall_notMem
   have hw : Stacks.Divisors.IsWeaklyAssociatedPoint
       (SheafOfModules.unit X.ringCatSheaf) y := by
     apply (AlgebraicGeometry.isWeaklyAssociatedPrime_iff_isWeaklyAssociatedPoint
-      (SheafOfModules.unit X.ringCatSheaf) U hU y y.2).mp
-    show IsWeaklyAssociatedPrime Γ(X, U) Γ(X, U) (hU.primeIdealOf y).asIdeal
+      (SheafOfModules.unit X.ringCatSheaf) U hU y y.property).mp
+    change IsWeaklyAssociatedPrime Γ(X, U) Γ(X, U) (hU.primeIdealOf y).asIdeal
     rw [hyp]
     exact ⟨z, hq⟩
-  refine hr ⟨⟨(y : X), hass hw⟩, y.2⟩ ?_
-  rw [show (hU.primeIdealOf ⟨(y : X), y.2⟩).asIdeal = q from congrArg PrimeSpectrum.asIdeal hyp]
+  refine hr ⟨⟨(y : X), hass hw⟩, y.property⟩ ?_
+  rw [show (hU.primeIdealOf ⟨(y : X), y.property⟩).asIdeal =
+      q from congrArg PrimeSpectrum.asIdeal hyp]
   exact hq.1.2 ((Submodule.mem_annihilator_span_singleton z r).mpr
     (by simpa [smul_eq_mul, mul_comm] using hz))
 
@@ -61,19 +62,19 @@ This is the general, non-reduced, form of
 theorem isLocalization_nonZeroDivisors_pi_stalk
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hU : IsAffineOpen U) (hfin : (irreducibleComponents (U : Set X)).Finite) :
-    letI : ∀ η : {η : genericPoints X // η.1 ∈ U},
-        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+    letI : ∀ η : {η : genericPoints X // η.val ∈ U},
+        Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
     IsLocalization (nonZeroDivisors Γ(X, U))
-      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) :=
+      (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) :=
   @isLocalization_nonZeroDivisors_pi Γ(X, U) _
-    {η : genericPoints X // η.1 ∈ U} (finite_genericPoints_subtype X hfin)
-    (fun η ↦ (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal)
-    (fun η ↦ (hU.primeIdealOf ⟨η.1.1, η.2⟩).2)
-    (fun η ↦ X.presheaf.stalk η.1.1)
+    {η : genericPoints X // η.val ∈ U} (finite_genericPoints_subtype X hfin)
+    (fun η ↦ (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal)
+    (fun η ↦ (hU.primeIdealOf ⟨η.val.val, η.property⟩).isPrime)
+    (fun η ↦ X.presheaf.stalk η.val.val)
     (fun _ ↦ inferInstance)
-    (fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩)
-    (fun η ↦ hU.isLocalization_stalk ⟨η.1.1, η.2⟩)
+    (fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩)
+    (fun η ↦ hU.isLocalization_stalk ⟨η.val.val, η.property⟩)
     (primeIdealOf_mem_minimalPrimes hU) (primeIdealOf_injective hU)
     (mem_nonZeroDivisors_iff_forall_notMem hass hU)
 
@@ -86,20 +87,20 @@ noncomputable def totalQuotientObjAlgEquivPiStalk
     (hU : IsAffineOpen U) (hfin : (irreducibleComponents (U : Set X)).Finite) :
     letI : Algebra Γ(X, U) (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) :=
       (X.presheaf.toTotalQuotientPresheaf.app (Opposite.op U)).hom.toAlgebra
-    letI : ∀ η : {η : genericPoints X // η.1 ∈ U},
-        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+    letI : ∀ η : {η : genericPoints X // η.val ∈ U},
+        Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
     (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) ≃ₐ[Γ(X, U)]
-      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) :=
+      (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) :=
   @IsLocalization.algEquiv Γ(X, U) _ (nonZeroDivisors Γ(X, U))
     (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) _
     ((X.presheaf.toTotalQuotientPresheaf.app (Opposite.op U)).hom.toAlgebra)
     (AlgebraicGeometry.isLocalization_totalQuotientPresheaf_obj_of_isAffineOpen X U hU)
-    (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) _
-    (@Pi.algebra {η : genericPoints X // η.1 ∈ U} Γ(X, U)
-      (fun η : {η : genericPoints X // η.1 ∈ U} ↦ (X.presheaf.stalk η.1.1 : Type u)) _ _
-      (fun η : {η : genericPoints X // η.1 ∈ U} ↦
-        X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩))
+    (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) _
+    (@Pi.algebra {η : genericPoints X // η.val ∈ U} Γ(X, U)
+      (fun η : {η : genericPoints X // η.val ∈ U} ↦ (X.presheaf.stalk η.val.val : Type u)) _ _
+      (fun η : {η : genericPoints X // η.val ∈ U} ↦
+        X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩))
     (isLocalization_nonZeroDivisors_pi_stalk hass hU hfin)
 
 /-- The isomorphism of `totalQuotientObjAlgEquivPiStalk` is the canonical one: on the image of
@@ -110,20 +111,20 @@ with it there. -/
 theorem totalQuotientObjAlgEquivPiStalk_apply_algebraMap
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hU : IsAffineOpen U) (hfin : (irreducibleComponents (U : Set X)).Finite)
-    (r : Γ(X, U)) (η : {η : genericPoints X // η.1 ∈ U}) :
+    (r : Γ(X, U)) (η : {η : genericPoints X // η.val ∈ U}) :
     letI : Algebra Γ(X, U) (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) :=
       (X.presheaf.toTotalQuotientPresheaf.app (Opposite.op U)).hom.toAlgebra
-    letI : ∀ η : {η : genericPoints X // η.1 ∈ U},
-        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+    letI : ∀ η : {η : genericPoints X // η.val ∈ U},
+        Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+      fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
     totalQuotientObjAlgEquivPiStalk hass hU hfin
         ((X.presheaf.toTotalQuotientPresheaf.app (Opposite.op U)).hom r) η
-      = X.presheaf.germ U η.1.1 η.2 r := by
+      = X.presheaf.germ U η.val.val η.property r := by
   let : Algebra Γ(X, U) (X.presheaf.totalQuotientPresheaf.obj (Opposite.op U)) :=
     (X.presheaf.toTotalQuotientPresheaf.app (Opposite.op U)).hom.toAlgebra
-  let : ∀ η : {η : genericPoints X // η.1 ∈ U},
-      Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-    fun η ↦ X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+  let : ∀ η : {η : genericPoints X // η.val ∈ U},
+      Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+    fun η ↦ X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
   exact congrFun ((totalQuotientObjAlgEquivPiStalk hass hU hfin).commutes r) η
 
 end Stacks.AlgebraicGeometry.GenericPointSheaf

@@ -43,6 +43,10 @@ site of `X`, is that structure up to definitional eta.
 * [Stacks Project, Tag 03AJ](https://stacks.math.columbia.edu/tag/03AJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.hasWeakSheafify_denseRestrict
+attribute [local instance] AlgebraicGeometry.RingedSite.wEqualsLocallyBijective_denseRestrict
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -88,9 +92,9 @@ theorem sheafH_map_torsorClass_of_generatorMap
         (Quotient.mk (torsorSetoid (unitsAddSheaf X)) T.torsor)) =
       torsorIsoClassesEquivH1 (unitsAddSheaf { X with O := O' })
         (Quotient.mk (torsorSetoid (unitsAddSheaf { X with O := O' })) T'.torsor) := by
-  let g (U : X.Cᵒᵖ) (s : T.torsor.1.presheaf.obj U) : T'.torsor.1.presheaf.obj U :=
+  let g (U : X.Cᵒᵖ) (s : T.torsor.val.presheaf.obj U) : T'.torsor.val.presheaf.obj U :=
     (T'.sectionsEquiv U).symm ⟨α U (T.sectionsEquiv U s).val, hα_gen U (T.sectionsEquiv U s)⟩
-  have hg (U : X.Cᵒᵖ) (s : T.torsor.1.presheaf.obj U) :
+  have hg (U : X.Cᵒᵖ) (s : T.torsor.val.presheaf.obj U) :
       (T'.sectionsEquiv U (g U s)).val = α U (T.sectionsEquiv U s).val := by
     simp only [g, Equiv.apply_symm_apply]
   refine torsorIsoClassesEquivH1_naturality ψ T.torsor T'.torsor
@@ -100,14 +104,14 @@ theorem sheafH_map_torsorClass_of_generatorMap
     ext s
     apply (T'.sectionsEquiv V).injective
     apply Subtype.ext
-    show (T'.sectionsEquiv V (g V (T.torsor.1.presheaf.map f s))).val =
-      (T'.sectionsEquiv V (T'.torsor.1.presheaf.map f (g U s))).val
+    change (T'.sectionsEquiv V (g V (T.torsor.val.presheaf.map f s))).val =
+      (T'.sectionsEquiv V (T'.torsor.val.presheaf.map f (g U s))).val
     rw [hg, T'.sectionsEquiv_restrict, T.sectionsEquiv_restrict, hα_restrict, hg]
   · intro U h s
     apply (T'.sectionsEquiv U).injective
     apply Subtype.ext
-    show (T'.sectionsEquiv U (g U (T.torsor.1.act U (Multiplicative.ofAdd h) s))).val =
-      (T'.sectionsEquiv U (T'.torsor.1.act U
+    change (T'.sectionsEquiv U (g U (T.torsor.val.act U (Multiplicative.ofAdd h) s))).val =
+      (T'.sectionsEquiv U (T'.torsor.val.act U
         (Multiplicative.ofAdd (ψ.hom.app U h)) (g U s))).val
     have hψh : ψ.hom.app U h = Additive.ofMul
         (Units.map (φ.hom.app U).hom.toMonoidHom (Additive.toMul h)) := by
@@ -135,7 +139,7 @@ theorem bijective_smul_map_of_isIso {C : Type u₁} [Category.{v₁} C] {R : C�
   have hM : Function.Bijective (fun x : M.obj U => M.map g x) := by
     refine Function.bijective_iff_has_inverse.mpr ⟨fun y => M.map (inv g) y,
       fun x => ?_, fun y => ?_⟩
-    · show M.map (inv g) (M.map g x) = x
+    · change M.map (inv g) (M.map g x) = x
       rw [← M.map_comp_apply, IsIso.hom_inv_id, M.map_id]
       rfl
     · refine (M.map_comp_apply (inv g) g y).symm.trans ?_
@@ -188,14 +192,14 @@ theorem hAddEquiv_h1UnitsAddEquivPicardGroupOfEssentiallySmall_symm_classOf
     (hX : AlgebraicGeometry.RingedSite.IsLocallyRinged X)
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (hL : Stacks.SheafOfModules.IsInvertible X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L) :
     haveI := RingedSite.isEquivalence_sheafPushforward_smallFunctor X
     haveI : HasExt.{a} (Sheaf (smallModelRingedSite X).J AddCommGrpCat.{w}) := hE
     Stacks.Cohomology.DenseSubsite.hAddEquiv (RingedSite.smallTopology X) X.J
         (RingedSite.smallFunctor X) (unitsAddSheaf X) 1
         ((h1UnitsAddEquivPicardGroupOfEssentiallySmall X hX).symm
           (Stacks.SheafOfModules.Picard.classOf X.O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L hL)) =
+            (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L hL)) =
       torsorIsoClassesEquivH1 (unitsAddSheaf (smallModelRingedSite X))
         (Quotient.mk (torsorSetoid (unitsAddSheaf (smallModelRingedSite X)))
           (generatorTorsor (smallModelRingedSite X)
@@ -211,14 +215,14 @@ theorem hAddEquiv_h1UnitsAddEquivPicardGroupOfEssentiallySmall_symm_classOf
     (RingedSite.smallFunctor X) hX
   have hx := (h1UnitsAddEquivPicardGroupOfEssentiallySmall X hX).apply_symm_apply
     (Stacks.SheafOfModules.Picard.classOf X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L hL)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L hL)
   change (RingedSite.picardGroupDenseRestrictAddEquiv (RingedSite.smallTopology X) X
       (RingedSite.smallFunctor X)).symm ((h1UnitsAddEquivPicardGroup (smallModelRingedSite X) hX')
         (Stacks.Cohomology.DenseSubsite.hAddEquiv (RingedSite.smallTopology X) X.J
           (RingedSite.smallFunctor X) (unitsAddSheaf X) 1
           ((h1UnitsAddEquivPicardGroupOfEssentiallySmall X hX).symm
             (Stacks.SheafOfModules.Picard.classOf X.O.obj
-              (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L hL)))) = _ at hx
+              (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L hL)))) = _ at hx
   rw [AddEquiv.symm_apply_eq] at hx
   have hx2 := hx.trans (RingedSite.picardGroupDenseRestrictAddEquiv_classOf
     (RingedSite.smallTopology X) X (RingedSite.smallFunctor X) L hL)
@@ -241,10 +245,10 @@ theorem sheafH_map_h1UnitsAddEquivPicardGroupOfEssentiallySmall_symm
         Units.map (φ.hom.app U).hom.toMonoidHom v)
     (L : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))
     (hL : Stacks.SheafOfModules.IsInvertible X.O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L)
+      (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L)
     (L' : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf O'))
     (hL' : Stacks.SheafOfModules.IsInvertible O'.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf O').2 L')
+      (Stacks.SheafOfModules.Tensor.ringSheaf O').property L')
     (α : ∀ U : X.Cᵒᵖ, L.val.obj U → L'.val.obj U)
     (hα_restrict : ∀ {U V : X.Cᵒᵖ} (f : U ⟶ V) (s : L.val.obj U),
       α V (L.val.restrictₛₗ f s) = L'.val.restrictₛₗ f (α U s))
@@ -263,10 +267,10 @@ theorem sheafH_map_h1UnitsAddEquivPicardGroupOfEssentiallySmall_symm
     letI := picardGroupAddCommGroup { X with O := O' }
     Sheaf.H.map ψ 1 ((h1UnitsAddEquivPicardGroupOfEssentiallySmall X hX).symm
         (Stacks.SheafOfModules.Picard.classOf X.O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L hL)) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L hL)) =
       (h1UnitsAddEquivPicardGroupOfEssentiallySmall { X with O := O' } hY).symm
         (Stacks.SheafOfModules.Picard.classOf O'.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf O').2 L' hL') := by
+          (Stacks.SheafOfModules.Tensor.ringSheaf O').property L' hL') := by
   have := RingedSite.isEquivalence_sheafPushforward_smallFunctor X
   have : HasExt.{a} (Sheaf (smallModelRingedSite X).J AddCommGrpCat.{w}) := hE
   let G := RingedSite.smallFunctor X

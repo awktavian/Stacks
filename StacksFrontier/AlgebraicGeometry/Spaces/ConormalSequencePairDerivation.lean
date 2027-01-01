@@ -68,13 +68,20 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of sheaves of rings on the small étale site, as a shortcut instance for
+`HasLimit (cospan f g)`. -/
+instance (priority := high) hasPullback_sheafRingCat_conormalSequencePairDerivation
+    {X : AlgebraicSpaces B S hS} {P Q R : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
+    (f : P ⟶ R) (g : Q ⟶ R) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 section Construction
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1) (g : X ⟶ X')
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj) (g : X ⟶ X')
 
 /-- The sheaf of rings of pairs `(b, a)` of a section `b` of `𝒪_X` and a section `a` of
 `g^{-1}𝒪_{X'}` with the same image in `i_*𝒪_Z`. -/
-noncomputable abbrev subspaceFibreRing : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
+noncomputable abbrev subspaceFibreRing : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} :=
   pullback (structureSharp B S hS (subspaceInclusion B S hS X Z))
     (structureSharpRingInverseImage B S hS g ≫ structureSharp B S hS (subspaceInclusion B S hS X Z))
 
@@ -90,7 +97,7 @@ noncomputable abbrev subspaceFibreRingSnd :
 
 /-- The two components of a section of `AlgebraicGeometry.Space.subspaceFibreRing` have the same
 image in `i_*𝒪_Z`. -/
-theorem subspaceFibreRing_condition_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem subspaceFibreRing_condition_app (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (subspaceFibreRing B S hS Z g).obj.obj U) :
     ((structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app U).hom
         (((subspaceFibreRingFst B S hS Z g).hom.app U).hom x) =
@@ -104,7 +111,7 @@ theorem subspaceFibreRing_condition_app (U : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- A pair of sections with the same image in `i_*𝒪_Z` is a section of
 `AlgebraicGeometry.Space.subspaceFibreRing`. -/
-theorem exists_subspaceFibreRing (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem exists_subspaceFibreRing (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (b : (structureRingSheaf B S hS X).obj.obj U)
     (a : (structureRingSheafInverseImage B S hS g).obj.obj U)
     (h : ((structureSharp B S hS (subspaceInclusion B S hS X Z)).hom.app U).hom b =
@@ -113,7 +120,7 @@ theorem exists_subspaceFibreRing (U : (SmallEtale B S hS X.1)ᵒᵖ)
     ∃ x : (subspaceFibreRing B S hS Z g).obj.obj U,
         ((subspaceFibreRingFst B S hS Z g).hom.app U).hom x = b ∧
       ((subspaceFibreRingSnd B S hS Z g).hom.app U).hom x = a := by
-  let F := sheafToPresheaf (SmallEtale.topology B S hS X.1) RingCat.{u} ⋙ (evaluation _ _).obj U ⋙
+  let F := sheafToPresheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} ⋙ (evaluation _ _).obj U ⋙
     forget RingCat.{u}
   have hP := (IsPullback.of_hasPullback (structureSharp B S hS (subspaceInclusion B S hS X Z))
     (structureSharpRingInverseImage B S hS g ≫
@@ -129,7 +136,7 @@ theorem exists_subspaceFibreRing (U : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- The section `b - g^♯(a)` of the defining ideal sheaf of `Z` attached to a section `(b, a)` of
 `AlgebraicGeometry.Space.subspaceFibreRing`. -/
-noncomputable def subspaceFibreRingIdeal (U : (SmallEtale B S hS X.1)ᵒᵖ)
+noncomputable def subspaceFibreRingIdeal (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (subspaceFibreRing B S hS Z g).obj.obj U) :
     (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U :=
   ⟨((subspaceFibreRingFst B S hS Z g).hom.app U).hom x -
@@ -140,32 +147,34 @@ noncomputable def subspaceFibreRingIdeal (U : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- The value of `AlgebraicGeometry.Space.subspaceFibreRingIdeal`. -/
 @[simp]
-theorem subspaceFibreRingIdeal_coe (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem subspaceFibreRingIdeal_coe (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (subspaceFibreRing B S hS Z g).obj.obj U) :
-    (subspaceFibreRingIdeal B S hS Z g U x).1 =
+    (subspaceFibreRingIdeal B S hS Z g U x).val =
         ((subspaceFibreRingFst B S hS Z g).hom.app U).hom x -
       ((structureSharpRingInverseImage B S hS g).hom.app U).hom
         (((subspaceFibreRingSnd B S hS Z g).hom.app U).hom x) :=
   rfl
 
 /-- `AlgebraicGeometry.Space.subspaceFibreRingIdeal` is additive. -/
-theorem subspaceFibreRingIdeal_add (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem subspaceFibreRingIdeal_add (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x y : (subspaceFibreRing B S hS Z g).obj.obj U) :
     subspaceFibreRingIdeal B S hS Z g U (x + y) =
         subspaceFibreRingIdeal B S hS Z g U x + subspaceFibreRingIdeal B S hS Z g U y :=
   Subtype.ext (by
-    show _ = (subspaceFibreRingIdeal B S hS Z g U x).1 + (subspaceFibreRingIdeal B S hS Z g U y).1
+    change _ =
+      (subspaceFibreRingIdeal B S hS Z g U x).val + (subspaceFibreRingIdeal B S hS Z g U y).val
     simp only [subspaceFibreRingIdeal_coe, map_add]
     abel)
 
 /-- `AlgebraicGeometry.Space.subspaceFibreRingIdeal` commutes with restriction. -/
-theorem subspaceFibreRingIdeal_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (h : U ⟶ V)
+theorem subspaceFibreRingIdeal_map {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (h : U ⟶ V)
     (x : (subspaceFibreRing B S hS Z g).obj.obj U) :
     subspaceFibreRingIdeal B S hS Z g V (((subspaceFibreRing B S hS Z g).obj.map h).hom x) =
       (definingIdealSheaf B S hS X Z).toSheafOfModules.val.map h
           (subspaceFibreRingIdeal B S hS Z g U x) := by
   refine Subtype.ext ?_
-  show _ = ((structureRingSheaf B S hS X).obj.map h).hom (subspaceFibreRingIdeal B S hS Z g U x).1
+  change _ = ((structureRingSheaf B S hS X).obj.map h).hom (subspaceFibreRingIdeal B S hS Z
+      g U x).val
   have h1 := NatTrans.naturality_apply (subspaceFibreRingFst B S hS Z g).hom h x
   have h2 := NatTrans.naturality_apply (subspaceFibreRingSnd B S hS Z g).hom h x
   have h3 := NatTrans.naturality_apply (structureSharpRingInverseImage B S hS g).hom h
@@ -175,7 +184,7 @@ theorem subspaceFibreRingIdeal_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (h : U 
 
 /-- The Leibniz rule for `AlgebraicGeometry.Space.subspaceFibreRingIdeal`:
 `bb' - g^♯(aa') = b(b' - g^♯a') + g^♯(a')(b - g^♯a)`. -/
-theorem subspaceFibreRingIdeal_mul (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem subspaceFibreRingIdeal_mul (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x y : (subspaceFibreRing B S hS Z g).obj.obj U) :
     subspaceFibreRingIdeal B S hS Z g U (x * y) =
       ((subspaceFibreRingFst B S hS Z g).hom.app U).hom x • subspaceFibreRingIdeal B S hS Z g U y +
@@ -183,7 +192,7 @@ theorem subspaceFibreRingIdeal_mul (U : (SmallEtale B S hS X.1)ᵒᵖ)
           (((subspaceFibreRingSnd B S hS Z g).hom.app U).hom y) • subspaceFibreRingIdeal B S hS Z g
               U x := by
   refine Subtype.ext ?_
-  show ((subspaceFibreRingFst B S hS Z g).hom.app U).hom (x * y) -
+  change ((subspaceFibreRingFst B S hS Z g).hom.app U).hom (x * y) -
       ((structureSharpRingInverseImage B S hS g).hom.app U).hom
         (((subspaceFibreRingSnd B S hS Z g).hom.app U).hom (x * y)) =
     ((subspaceFibreRingFst B S hS Z g).hom.app U).hom x *
@@ -209,10 +218,10 @@ theorem subspaceFibreRingIdeal_mul (U : (SmallEtale B S hS X.1)ᵒᵖ)
   rw [mul_sub, mul_sub, hc, hc']
   abel
 
-variable (W : ClosedSubspaces B S hS X'.1)
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
-  (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
+variable (W : ClosedSubspaces B S hS X'.obj)
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
+  (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
   (κ : (definingIdealSheaf B S hS X Z).toSheafOfModules ⟶
     (modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M)
 
@@ -222,13 +231,13 @@ noncomputable abbrev subspaceDirectImageModule : SheafOfModules.{u} (structureRi
   (modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M
 
 /-- The additive map `(b, a) ↦ κ(b - g^♯(a))` on the sections of the ring of pairs. -/
-noncomputable def subspaceFibreDerivationFun (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+noncomputable def subspaceFibreDerivationFun (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     (subspaceFibreRing B S hS Z g).obj.obj U →+ (subspaceDirectImageModule B S hS Z M).val.obj U :=
   AddMonoidHom.mk' (fun x ↦ (κ.val.app U).hom (subspaceFibreRingIdeal B S hS Z g U x))
     (fun x y ↦ by rw [subspaceFibreRingIdeal_add, map_add])
 
 /-- The value of `AlgebraicGeometry.Space.subspaceFibreDerivationFun`. -/
-theorem subspaceFibreDerivationFun_apply (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem subspaceFibreDerivationFun_apply (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (subspaceFibreRing B S hS Z g).obj.obj U) :
     subspaceFibreDerivationFun B S hS Z g M κ U x = (κ.val.app U).hom
         (subspaceFibreRingIdeal B S hS Z g U x) :=
@@ -236,7 +245,7 @@ theorem subspaceFibreDerivationFun_apply (U : (SmallEtale B S hS X.1)ᵒᵖ)
 
 /-- The Leibniz rule for `AlgebraicGeometry.Space.subspaceFibreDerivationFun`, for the action of
 `𝒪_X` through the first projection: the defining ideal of `Z` kills `i_*M`. -/
-theorem subspaceFibreDerivationFun_mul (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem subspaceFibreDerivationFun_mul (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x y : (subspaceFibreRing B S hS Z g).obj.obj U) :
     subspaceFibreDerivationFun B S hS Z g M κ U (x * y) =
       ((subspaceFibreRingFst B S hS Z g).hom.app U).hom x • subspaceFibreDerivationFun B S hS Z g M
@@ -247,12 +256,12 @@ theorem subspaceFibreDerivationFun_mul (U : (SmallEtale B S hS X.1)ᵒᵖ)
     subspaceFibreDerivationFun_apply, subspaceFibreRingIdeal_mul, map_add, map_smul, map_smul]
   congr 1
   have h0 := definingIdealAt_smul_modulePushforward_eq_zero B S hS Z M U _
-    (subspaceFibreRingIdeal B S hS Z g U y).2
+    (subspaceFibreRingIdeal B S hS Z g U y).property
     ((κ.val.app U).hom (subspaceFibreRingIdeal B S hS Z g U x))
   exact (sub_eq_zero.mp ((sub_smul _ _ _).symm.trans h0)).symm
 
 /-- `AlgebraicGeometry.Space.subspaceFibreDerivationFun` commutes with restriction. -/
-theorem subspaceFibreDerivationFun_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (h : U ⟶ V)
+theorem subspaceFibreDerivationFun_map {U V : (SmallEtale B S hS X.obj)ᵒᵖ} (h : U ⟶ V)
     (x : (subspaceFibreRing B S hS Z g).obj.obj U) :
     subspaceFibreDerivationFun B S hS Z g M κ V (((subspaceFibreRing B S hS Z g).obj.map h).hom x) =
       (subspaceDirectImageModule B S hS Z M).val.map h
@@ -264,16 +273,16 @@ theorem subspaceFibreDerivationFun_map {U V : (SmallEtale B S hS X.1)ᵒᵖ} (h 
 /-- `AlgebraicGeometry.Space.subspaceFibreDerivationFun` kills the sections whose first component
 vanishes: such a section is `(0, a)` with `g^♯(a)` in the defining ideal of `Z`, and `κ` kills
 `g^♯(a)` because it kills the image of `g^*𝓙`. -/
-theorem subspaceFibreDerivationFun_eq_zero (hZ : IsThickening B S hS X Z.1) [IsIso f]
+theorem subspaceFibreDerivationFun_eq_zero (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (subspaceFibreRing B S hS Z g).obj.obj U)
         (hx : ((subspaceFibreRingFst B S hS Z g).hom.app U).hom x = 0) :
     subspaceFibreDerivationFun B S hS Z g M κ U x = 0 := by
   rw [subspaceFibreDerivationFun_apply]
   have hmem : ((structureSharpRingInverseImage B S hS g).hom.app U).hom
       (((subspaceFibreRingSnd B S hS Z g).hom.app U).hom x) ∈ definingIdealAt B S hS X Z U := by
-    have h := (subspaceFibreRingIdeal B S hS Z g U x).2
+    have h := (subspaceFibreRingIdeal B S hS Z g U x).property
     rw [subspaceFibreRingIdeal_coe, hx, zero_sub] at h
     simpa using (definingIdealAt B S hS X Z U).neg_mem h
   have he : subspaceFibreRingIdeal B S hS Z g U x = -⟨_, hmem⟩ := by
@@ -286,7 +295,7 @@ theorem subspaceFibreDerivationFun_eq_zero (hZ : IsThickening B S hS X Z.1) [IsI
       hsq κ hκ U _ hmem, neg_zero]
 
 /-- **The derivation datum on the ring of pairs**: `(b, a) ↦ κ(b - g^♯(a))`. -/
-noncomputable def subspaceFibreQuotientDerivation (hZ : IsThickening B S hS X Z.1) [IsIso f]
+noncomputable def subspaceFibreQuotientDerivation (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
     (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) :
     QuotientDerivation (subspaceFibreRingFst B S hS Z g)
@@ -298,12 +307,12 @@ noncomputable def subspaceFibreQuotientDerivation (hZ : IsThickening B S hS X Z.
     subspaceFibreDerivationFun_eq_zero B S hS Z g W f M κ hZ hsq hκ _ x hx
 
 /-- The first projection of `AlgebraicGeometry.Space.subspaceFibreRing` is locally surjective. -/
-theorem isLocallySurjective_subspaceFibreRingFst (hZ : IsThickening B S hS X Z.1) [IsIso f]
+theorem isLocallySurjective_subspaceFibreRingFst (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W) :
     Sheaf.IsLocallySurjective (subspaceFibreRingFst B S hS Z g) where
   imageSieve_mem {U} b := by
     obtain ⟨T, hT, hTb⟩ := exists_sub_mem_definingIdealAt B S hS Z W g f hZ hsq (op U) b
-    refine (SmallEtale.topology B S hS X.1).superset_covering (fun V h hh ↦ ?_) hT
+    refine (SmallEtale.topology B S hS X.obj).superset_covering (fun V h hh ↦ ?_) hT
     obtain ⟨c, hc⟩ := hTb V h hh
     have hc' := (mem_definingIdealAt_iff B S hS X Z (op V) _).1 hc
     rw [map_sub, sub_eq_zero] at hc'
@@ -312,18 +321,18 @@ theorem isLocallySurjective_subspaceFibreRingFst (hZ : IsThickening B S hS X Z.1
 
 /-- The descended derivation sends `b` to `κ(e)` whenever `b - g^♯(c) = e`. -/
 private theorem subspaceFibreQuotientDerivation_descend_eq
-    (hZ : IsThickening B S hS X Z.1) [IsIso f]
+    (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (b : (structureRingSheaf B S hS X).obj.obj U)
     (c : (structureRingSheafInverseImage B S hS g).obj.obj U)
     (e : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U)
-    (h : b - ((structureSharpRingInverseImage B S hS g).hom.app U).hom c = e.1) :
+    (h : b - ((structureSharpRingInverseImage B S hS g).hom.app U).hom c = e.val) :
     haveI := isLocallySurjective_subspaceFibreRingFst B S hS Z g W f hZ hsq
     (subspaceFibreQuotientDerivation B S hS Z g W f M κ hZ hsq hκ).descend b =
       (κ.val.app U).hom e := by
   have := isLocallySurjective_subspaceFibreRingFst B S hS Z g W f hZ hsq
-  have hcond := (mem_definingIdealAt_iff B S hS X Z U e.1).1 e.2
+  have hcond := (mem_definingIdealAt_iff B S hS X Z U e.val).1 e.property
   rw [← h, map_sub, sub_eq_zero] at hcond
   obtain ⟨x, hx, hx'⟩ := exists_subspaceFibreRing B S hS Z g U b c hcond
   rw [← hx, QuotientDerivation.descend_app]
@@ -331,9 +340,9 @@ private theorem subspaceFibreQuotientDerivation_descend_eq
 
 /-- The descended derivation kills `g^♯(c)`. -/
 theorem subspaceFibreQuotientDerivation_descend_structureSharpRingInverseImage
-    (hZ : IsThickening B S hS X Z.1) [IsIso f]
+    (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (c : (structureRingSheafInverseImage B S hS g).obj.obj U) :
     haveI := isLocallySurjective_subspaceFibreRingFst B S hS Z g W f hZ hsq
     (subspaceFibreQuotientDerivation B S hS Z g W f M κ hZ hsq hκ).descend
@@ -343,33 +352,33 @@ theorem subspaceFibreQuotientDerivation_descend_structureSharpRingInverseImage
 
 /-- The descended derivation restricts to `κ` on the defining ideal of `Z`. -/
 theorem subspaceFibreQuotientDerivation_descend_definingIdeal
-    (hZ : IsThickening B S hS X Z.1) [IsIso f]
+    (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (e : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
     haveI := isLocallySurjective_subspaceFibreRingFst B S hS Z g W f hZ hsq
-    (subspaceFibreQuotientDerivation B S hS Z g W f M κ hZ hsq hκ).descend e.1 =
+    (subspaceFibreQuotientDerivation B S hS Z g W f M κ hZ hsq hκ).descend e.val =
         (κ.val.app U).hom e :=
   subspaceFibreQuotientDerivation_descend_eq B S hS Z g W f M κ hZ hsq hκ U _ 0 e
-    ((congrArg _ (map_zero _)).trans (sub_zero (e.1 : (structureRingSheaf B S hS X).obj.obj U)))
+    ((congrArg _ (map_zero _)).trans (sub_zero (e.val : (structureRingSheaf B S hS X).obj.obj U)))
 
 end Construction
 
 section Factorization
 
-variable {X X' Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1) (g : X ⟶ X')
-  (W : ClosedSubspaces B S hS X'.1)
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
-  (q : X' ⟶ Y) (M : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1)
+variable {X X' Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj) (g : X ⟶ X')
+  (W : ClosedSubspaces B S hS X'.obj)
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
+  (q : X' ⟶ Y) (M : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1)
   (κ : (definingIdealSheaf B S hS X Z).toSheafOfModules ⟶
     (modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj M)
 
 /-- The descended derivation kills the sections read from the base along `g ≫ q`, which factor
 through `g^♯`. -/
-theorem subspaceFibreQuotientDerivation_descend_base (hZ : IsThickening B S hS X Z.1) [IsIso f]
+theorem subspaceFibreQuotientDerivation_descend_base (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
-    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (s : (inverseImageStructureSheaf B S hS (g ≫ q)).obj.obj V) :
     haveI := isLocallySurjective_subspaceFibreRingFst B S hS Z g W f hZ hsq
     (subspaceFibreQuotientDerivation B S hS Z g W f M κ hZ hsq hκ).descend
@@ -396,7 +405,7 @@ theorem subspaceFibreQuotientDerivation_descend_base (hZ : IsThickening B S hS X
 /-- The transpose `κ` of the factorization, as a property of the morphism `θ` out of the
 pulled back differentials. -/
 theorem conormalSequenceIdealDifferential_comp_map_descendedDifferentialsHom
-    (hZ : IsThickening B S hS X Z.1) [IsIso f]
+    (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
     (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) :
     haveI := isLocallySurjective_subspaceFibreRingFst B S hS Z g W f hZ hsq
@@ -411,7 +420,7 @@ theorem conormalSequenceIdealDifferential_comp_map_descendedDifferentialsHom
   refine Eq.trans ?_ ((descendedDifferentialsHom_spec B S hS (g ≫ q)
       (subspaceInclusion B S hS X Z) M
           (subspaceFibreQuotientDerivation B S hS Z g W f M κ hZ hsq hκ)
-      (subspaceFibreQuotientDerivation_descend_base B S hS Z g W f q M κ hZ hsq hκ) e.1).trans
+      (subspaceFibreQuotientDerivation_descend_base B S hS Z g W f q M κ hZ hsq hκ) e.val).trans
     (subspaceFibreQuotientDerivation_descend_definingIdeal B S hS Z g W f M κ hZ hsq hκ U e))
   refine (congrArg (fun x ↦ (((modulePushforward B S hS (subspaceInclusion B S hS X Z)).map
       (descendedDifferentialsHom B S hS (g ≫ q) (subspaceInclusion B S hS X Z) M
@@ -426,7 +435,7 @@ theorem conormalSequenceIdealDifferential_comp_map_descendedDifferentialsHom
 let `g : X ⟶ X'` restrict to an isomorphism `f` of `Z` onto a closed subspace `W ⊆ X'`, and let
 `q : X' ⟶ Y`.  Every morphism `k : i^*𝓘_Z ⟶ M` of `𝒪_Z`-modules whose transpose kills the image
 of `g^*𝓘_W` factors through the first arrow `𝒞_{Z/X} ⟶ i^*Ω_{X/Y}` of Stacks 05ZA. -/
-theorem exists_conormalSequenceIdealPullbackMap_comp_eq (hZ : IsThickening B S hS X Z.1) [IsIso f]
+theorem exists_conormalSequenceIdealPullbackMap_comp_eq (hZ : IsThickening B S hS X Z.val) [IsIso f]
     (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
     (hκ : idealSheafMap B S hS Z W g f hsq ≫ κ = 0) :
     ∃ h, conormalSequenceIdealPullbackMap B S hS Z (g ≫ q) ≫ h =
@@ -452,10 +461,10 @@ end Factorization
 
 section ConormalMap
 
-variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1) (g : X ⟶ X')
-  (W : ClosedSubspaces B S hS X'.1)
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj) (g : X ⟶ X')
+  (W : ClosedSubspaces B S hS X'.obj)
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
 
 private theorem comp_map_comp_eq_zero_iff {C D : Type*} [Category C] [Category D] [Preadditive C]
@@ -472,7 +481,7 @@ private theorem comp_map_comp_eq_zero_iff {C D : Type*} [Category C] [Category D
 attribute [local irreducible] modulePullback in
 /-- **A morphism out of `𝒞_{Z/X}` is killed by the conormal map of Stacks 04CP exactly when its
 transpose is killed by the map of defining ideal sheaves.** -/
-theorem conormalMap_comp_eq_zero_iff {N : Modules.{u, u} B S hS Z.1.toFunctor Z.2.1}
+theorem conormalMap_comp_eq_zero_iff {N : Modules.{u, u} B S hS Z.val.toFunctor Z.property.1}
     (k : (modulePullback B S hS (subspaceInclusion B S hS X Z)).obj
       (definingIdealSheaf B S hS X Z).toSheafOfModules ⟶ N) :
     conormalMap B S hS Z W g f hsq ≫ k = 0 ↔
@@ -490,10 +499,10 @@ end ConormalMap
 
 section Composite
 
-variable {X X' Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1) (g : X ⟶ X')
-  (W : ClosedSubspaces B S hS X'.1)
-  (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W.1.toFunctor, W.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X X' Y : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj) (g : X ⟶ X')
+  (W : ClosedSubspaces B S hS X'.obj)
+  (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W.val.toFunctor, W.property.1⟩ : AlgebraicSpaces B S hS))
   (hsq : subspaceInclusion B S hS X Z ≫ g = f ≫ subspaceInclusion B S hS X' W)
 
 private theorem comp_eq_zero_of_homEquiv_comp_map_eq_zero {C D : Type*} [Category C]
@@ -507,9 +516,10 @@ private theorem comp_eq_zero_of_homEquiv_comp_map_eq_zero {C D : Type*} [Categor
 /-- A derivation relative to a morphism whose sheaf of differentials vanishes is zero. -/
 theorem derivation_d_eq_zero_of_isZero_sheafOfDifferentials {T : AlgebraicSpaces B S hS}
     (q : X' ⟶ T)
-    (hΩ : Limits.IsZero (sheafOfDifferentials B S hS q)) (G : Modules.{u, u} B S hS X'.1 X'.2)
-    (E : G.val.Derivation' (structureSharpInverseImage B S hS q).hom)
-    (U : (SmallEtale B S hS X'.1)ᵒᵖ) (t : (structureRingSheaf B S hS X').obj.obj U) :
+    (hΩ : Limits.IsZero (sheafOfDifferentials B S hS q)) (G : Modules.{u, u} B S hS X'.obj
+        X'.property)
+    (E : PresheafOfModulesOfCommRing.Derivation' G.val (structureSharpInverseImage B S hS q).hom)
+    (U : (SmallEtale B S hS X'.obj)ᵒᵖ) (t : (structureRingSheaf B S hS X').obj.obj U) :
     E.d t = 0 := by
   have h := (differentialsHomEquiv B S hS q G).apply_symm_apply E
   rw [hΩ.eq_of_src ((differentialsHomEquiv B S hS q G).symm E) 0] at h
@@ -540,9 +550,9 @@ theorem idealSheafMap_comp_conormalSequenceIdealDifferential_eq_zero (q : X' ⟶
     (moduleSheafFunctor_map_homEquiv_idealSheafMap_comp B S hS Z W g f hsq)
   let E := pushforwardDerivation B S hS (g ≫ q) _ (conormalSequenceUnitDerivation B S hS Z (g ≫ q))
     g q (𝟙 Y) (Category.comp_id _).symm
-  have hE := derivation_d_eq_zero_of_isZero_sheafOfDifferentials B S hS q hΩ _ E V s.1
+  have hE := derivation_d_eq_zero_of_isZero_sheafOfDifferentials B S hS q hΩ _ E V s.val
   refine Eq.trans ?_ (hE.trans rfl)
-  show ((smallToposMorphismTypeU B S hS g).pushforward.map
+  change ((smallToposMorphismTypeU B S hS g).pushforward.map
       ((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X)).map
         (conormalSequenceIdealDifferential B S hS Z (g ≫ q)))).hom.app V
       (((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map
@@ -550,7 +560,7 @@ theorem idealSheafMap_comp_conormalSequenceIdealDifferential_eq_zero (q : X' ⟶
           (idealSheafMap B S hS Z W g f hsq))).hom.app V s) = _
   rw [moduleSheafFunctor_map_conormalSequenceIdealDifferential B S hS Z (g ≫ q),
     Functor.map_comp]
-  show ((smallToposMorphismTypeU B S hS g).pushforward.map
+  change ((smallToposMorphismTypeU B S hS g).pushforward.map
       (derivationHom B S hS (g ≫ q) _ (conormalSequenceUnitDerivation B S hS Z (g ≫ q)))).hom.app V
       (((Sheaf.moduleSheafFunctor (structureRingSheaf B S hS X')).map
         ((modulePullbackAdjunction B S hS g).homEquiv _ _ (idealSheafMap B S hS Z W g f hsq)) ≫

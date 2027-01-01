@@ -32,7 +32,8 @@ The components `(modulePullbackCompIso B S hS f g).hom.app M` have source
 A composite in which such a component meets a morphism spelled with `f^*(g^*M)` or `M` is
 accepted by the elaborator, but the kernel compares the two spellings by unfolding
 `AlgebraicGeometry.Space.modulePullback`, which is a deterministic timeout even at 800000
-heartbeats (for instance for the inverse comparison followed by the unit law, rewritten in a composite).
+heartbeats (for instance for the inverse comparison followed by the unit law, rewritten in a
+composite).
 With the comparisons and the unit law read through the definitions below, every statement is
 spelled with iterated inverse images only, and the same rewriting is checked at once.
 
@@ -55,7 +56,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The component of the transport of the inverse image functors along an equality of morphisms
 is the transport of the inverse images. -/
 theorem eqToIso_hom_app_modulePullback {T Y : AlgebraicSpaces B S hS} {a b : T ⟶ Y} (h : a = b)
-    (N : Modules.{u, u} B S hS Y.1 Y.2) :
+    (N : Modules.{u, u} B S hS Y.obj Y.property) :
     (eqToIso (congrArg (modulePullback B S hS) h)).hom.app N = pullbackTransport N h := by
   subst h
   rfl
@@ -75,7 +76,7 @@ theorem modulePullbackCompIso_trans_eqToIso_of_eq_id {T Y : AlgebraicSpaces B S 
   refine (Stacks.CategoryTheory.trans_eqToIso_of_refl _ _).trans ?_
   refine ((modulePushforwardCoherence B S hS).modulePullbackCompIso_id_left p).trans ?_
   rw [modulePushforwardCoherence_modulePullbackIdIso]
-  exact congrArg (fun e : modulePullback B S hS (𝟙 T) ≅ 𝟭 (Modules.{u, u} B S hS T.1 T.2) ↦
+  exact congrArg (fun e : modulePullback B S hS (𝟙 T) ≅ 𝟭 (Modules.{u, u} B S hS T.obj T.property) ↦
       Functor.isoWhiskerLeft (modulePullback B S hS p) e ≪≫ (modulePullback B S hS p).rightUnitor)
     (Stacks.CategoryTheory.eqToIso_of_refl_trans _ (modulePullbackIdIso B S hS T)).symm
 
@@ -84,7 +85,7 @@ the comparison `m^*p^*A ≅ (m ≫ p)^*A` followed by the transport along `m ≫
 transport along `m = 𝟙` followed by the unit law `(𝟙)^* ≅ 𝟭`. -/
 theorem modulePullbackCompIso_hom_app_comp_pullbackTransport_of_eq_id
     {T Y : AlgebraicSpaces B S hS} {m : T ⟶ T} (hm : m = 𝟙 T) (p : T ⟶ Y) (hmp : m ≫ p = p)
-    (A : Modules.{u, u} B S hS Y.1 Y.2) :
+    (A : Modules.{u, u} B S hS Y.obj Y.property) :
     (modulePullbackCompIso B S hS m p).hom.app A ≫ pullbackTransport A hmp =
       pullbackTransport ((modulePullback B S hS p).obj A) hm ≫
         (modulePullbackIdIso B S hS T).hom.app ((modulePullback B S hS p).obj A) :=
@@ -112,13 +113,13 @@ theorem modulePullbackCompIso_hom_app_comp_pullbackTransport_of_eq_id
 
 /-- The unit law `(𝟙)^*M ≅ M` of Stacks 03LU at a module, with its target spelled `M` (rather than
 `(𝟭 _).obj M`), so that composites with it never compare the two spellings. -/
-def modulePullbackIdApp {T : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS T.1 T.2) :
+def modulePullbackIdApp {T : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS T.obj T.property) :
     (modulePullback B S hS (𝟙 T)).obj M ⟶ M :=
   (modulePullbackIdIso B S hS T).hom.app M
 
 /-- The unit law `(𝟙)^*M ≅ M` of Stacks 03LU is natural in `M`. -/
 theorem modulePullbackIdApp_naturality {T : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS T.1 T.2} (φ : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS T.obj T.property} (φ : M ⟶ N) :
     (modulePullback B S hS (𝟙 T)).map φ ≫ modulePullbackIdApp N =
       modulePullbackIdApp M ≫ φ :=
   (modulePullbackIdIso B S hS T).hom.naturality φ
@@ -129,7 +130,7 @@ comparison `AlgebraicGeometry.Space.modulePullbackCompHom` and the unit law
 transport along `m = 𝟙` followed by `(𝟙)^*(p^*A) ≅ p^*A`. -/
 theorem modulePullbackCompHom_comp_pullbackTransport_of_eq_id {T Y : AlgebraicSpaces B S hS}
     {m : T ⟶ T} (hm : m = 𝟙 T) (p : T ⟶ Y) (hmp : m ≫ p = p)
-    (A : Modules.{u, u} B S hS Y.1 Y.2) :
+    (A : Modules.{u, u} B S hS Y.obj Y.property) :
     modulePullbackCompHom B S hS m p A ≫ pullbackTransport A hmp =
       pullbackTransport ((modulePullback B S hS p).obj A) hm ≫
         modulePullbackIdApp ((modulePullback B S hS p).obj A) :=
@@ -140,7 +141,7 @@ comparison**: for `m = 𝟙`, `(m ≫ p)^*A ⟶ m^*p^*A`, followed by the transp
 `(𝟙)^*(p^*A) ≅ p^*A`, is the transport along `m ≫ p = p`. -/
 theorem modulePullbackCompInv_comp_pullbackTransport_comp_idApp {T Y : AlgebraicSpaces B S hS}
     {m : T ⟶ T} (hm : m = 𝟙 T) (p : T ⟶ Y) (hmp : m ≫ p = p)
-    (A : Modules.{u, u} B S hS Y.1 Y.2) :
+    (A : Modules.{u, u} B S hS Y.obj Y.property) :
     modulePullbackCompInv B S hS m p A ≫
         pullbackTransport ((modulePullback B S hS p).obj A) hm ≫
           modulePullbackIdApp ((modulePullback B S hS p).obj A) =

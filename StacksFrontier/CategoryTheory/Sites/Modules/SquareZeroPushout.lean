@@ -145,7 +145,7 @@ structure PushoutData where
     app X (r • g) = r • app X g
   /-- The maps on sections commute with the restriction maps. -/
   app_map {X Y : Cᵒᵖ} (f : X ⟶ Y) (g : ↥(kernelIdeal π.hom X)) :
-    app Y ⟨(R.obj.map f).hom (g : ↥(R.obj.obj X)), Conormal.map_kernel π.hom f g.2⟩ =
+    app Y ⟨(R.obj.map f).hom (g : ↥(R.obj.obj X)), Conormal.map_kernel π.hom f g.property⟩ =
       (modules N).map f (app X g)
   /-- A local section of the kernel ideal `ℐ'` acts as zero on `𝒢`. -/
   smul_eq_zero (X : Cᵒᵖ) (g : ↥(kernelIdeal π.hom X)) (m : ↥((modules N).obj X)) :
@@ -225,7 +225,7 @@ restriction of `g`. -/
 theorem sqZeroExtMap_graphSection {X Y : Cᵒᵖ} (f : X ⟶ Y) (g : ↥(kernelIdeal π.hom X)) :
     ((modules N).sqZeroExtMap f).hom (graphSection π N ψ X g) =
       graphSection π N ψ Y ⟨(R.obj.map f).hom (g : ↥(R.obj.obj X)),
-        Conormal.map_kernel π.hom f g.2⟩ := by
+        Conormal.map_kernel π.hom f g.property⟩ := by
   refine sqZeroExt_ext ?_ ?_
   · rw [sqZeroExtFst_map, graphSection_fst, graphSection_fst]
   · rw [sqZeroExtSnd_map, graphSection_snd, graphSection_snd, map_neg, ψ.app_map]
@@ -303,7 +303,7 @@ theorem mem_graphIdeal_of_locally_mem {X : Cᵒᵖ} (s : ↥((modules N).sqZeroE
     obtain ⟨g, hg⟩ := hs f hf
     change (B.obj.map f.op).hom (π.hom.app X (sqZeroExtFst s)) = (B.obj.map f.op).hom 0
     rw [naturality_app, map_zero, ← sqZeroExtFst_map, ← hg, graphSection_fst]
-    exact g.2
+    exact g.property
   refine ⟨⟨sqZeroExtFst s, hfst⟩, sqZeroExt_ext (graphSection_fst π N ψ X _) ?_⟩
   rw [graphSection_snd, neg_eq_iff_add_eq_zero]
   refine eq_of_locally_eq (Stacks.SheafOfModules.isSheaf_forget N) hS _ _ fun Y f hf => ?_
@@ -347,7 +347,7 @@ noncomputable def quotientToTarget :
       rintro _ ⟨g, rfl⟩
       change π.hom.app X (sqZeroExtFst (graphSection π N ψ X g)) = 0
       rw [graphSection_fst]
-      exact g.2))
+      exact g.property))
   naturality {X Y} f := by
     refine CommRingCat.hom_ext (Ideal.Quotient.ringHom_ext (RingHom.ext fun w ↦ ?_))
     change π.hom.app Y (sqZeroExtFst (((modules N).sqZeroExtMap f).hom w)) =

@@ -65,7 +65,7 @@ variable {C : Type u₀} [Category.{v₀} C] {D₁ : Type u₁} [Category.{v₁}
 restricted to the full subcategory cut out by the pullback of `Q`. -/
 def EquivalenceOver.fullSubcategoryHom :
     MorphismOver ((Q.inverseImage e.inv.functor).ι ⋙ q) (Q.ι ⋙ p) where
-  functor := Q.lift ((Q.inverseImage e.inv.functor).ι ⋙ e.inv.functor) fun X => X.2
+  functor := Q.lift ((Q.inverseImage e.inv.functor).ι ⋙ e.inv.functor) fun X => X.property
   w := by
     change (Q.inverseImage e.inv.functor).ι ⋙ e.inv.functor ⋙ p = _
     rw [e.inv.w]
@@ -79,7 +79,7 @@ isomorphisms. -/
 def EquivalenceOver.fullSubcategoryInv :
     MorphismOver (Q.ι ⋙ p) ((Q.inverseImage e.inv.functor).ι ⋙ q) where
   functor := (Q.inverseImage e.inv.functor).lift (Q.ι ⋙ e.hom.functor) fun Y =>
-    Q.prop_of_iso (e.unitIso.app Y.obj) Y.2
+    Q.prop_of_iso (e.unitIso.app Y.obj) Y.property
   w := by
     change Q.ι ⋙ e.hom.functor ⋙ q = _
     rw [e.hom.w]

@@ -43,8 +43,8 @@ theorem zeroScheme_smul_of_isUnit {Y : Scheme.{u}} (M : Y.Modules)
     {v : Γ(Y, ⊤)} (hv : IsUnit v) : zeroScheme Y M (v • s) = zeroScheme Y M s := by
   refine congrArg Scheme.IdealSheafData.ofIdeals (funext fun U => congrArg Ideal.span ?_)
   obtain ⟨w, rfl⟩ := hv
-  set vU : Γ(Y, U.1) := Y.presheaf.map (homOfLE le_top).op (w : Γ(Y, ⊤))
-  set wU : Γ(Y, U.1) := Y.presheaf.map (homOfLE le_top).op ((w⁻¹ : (Γ(Y, ⊤))ˣ) : Γ(Y, ⊤))
+  set vU : Γ(Y, U.val) := Y.presheaf.map (homOfLE le_top).op (w : Γ(Y, ⊤))
+  set wU : Γ(Y, U.val) := Y.presheaf.map (homOfLE le_top).op ((w⁻¹ : (Γ(Y, ⊤))ˣ) : Γ(Y, ⊤))
   have hvw : wU * vU = 1 := by
     rw [← map_mul, Units.inv_mul, map_one]
   have hmap : M.presheaf.map (homOfLE le_top).op ((w : Γ(Y, ⊤)) • s) =

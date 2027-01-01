@@ -10,6 +10,7 @@ public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.TotalAugmentationForkLimit
 public import StacksFrontier.CategoryTheory.Sites.Simplicial.TotalAugmentationMorphism
 public import StacksFrontier.CategoryTheory.Sites.Topos.AbelianPushforwardExact
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The augmented Čech complex of an augmentation of a simplicial site

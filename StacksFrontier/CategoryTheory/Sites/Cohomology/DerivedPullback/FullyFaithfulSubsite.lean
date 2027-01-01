@@ -81,23 +81,31 @@ variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y)
 
 /-! ### Exactness of the direct image -/
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- The direct image of sheaves of modules along a morphism of ringed sites preserves finite
 limits, being a right adjoint. -/
 @[sga "4 IV 13.6" "special case"]
-instance preservesFiniteLimits_pushforwardTopos :
+theorem preservesFiniteLimits_pushforwardTopos :
     PreservesFiniteLimits f.toRingedToposSiteHom.pushforwardTopos :=
   letI := f.toRingedToposSiteHom.isContinuous
   SheafOfModules.preservesFiniteLimits_pushforward _
 
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.preservesFiniteLimits_pushforwardTopos
+
 /-- The direct image of sheaves of modules along a morphism of ringed sites whose functor is
 cocontinuous preserves finite colimits: restriction of sections along a continuous and
 cocontinuous functor commutes with sheafification. -/
-instance preservesFiniteColimits_pushforwardTopos [f.u.IsCocontinuous Y.J X.J] :
+theorem preservesFiniteColimits_pushforwardTopos [f.u.IsCocontinuous Y.J X.J] :
     PreservesFiniteColimits f.toRingedToposSiteHom.pushforwardTopos :=
   letI := f.toRingedToposSiteHom.isContinuous
   letI : f.toRingedToposSiteHom.u.IsCocontinuous Y.ringedTopos.J X.ringedTopos.J := ‹_›
   (SheafOfModules.exactFunctor_pushforward_of_isCocontinuous f.toRingedToposSiteHom.u
     f.toRingedToposSiteHom.fSharpRing).2
+
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.preservesFiniteColimits_pushforwardTopos
 
 /-! ### The derived direct image -/
 
@@ -125,10 +133,12 @@ def derivedPushforwardIso :
 
 /-- The comparison `f_* ⟶ Rf_*` from degreewise direct image is invertible at every complex, the
 direct image being exact. -/
-instance isIso_derivedPushforwardUnit :
+theorem isIso_derivedPushforwardUnit :
     IsIso (derivedPushforwardUnit.{u} f.toRingedToposSiteHom) :=
   Stacks.Cohomology.Localization.isIso_of_isRightDerivedFunctor_of_exact
     f.toRingedToposSiteHom.pushforwardTopos _ _
+
+attribute [local instance] Stacks.Cohomology.FullyFaithfulSubsite.isIso_derivedPushforwardUnit
 
 variable [(pullbackOnHomotopy f.toRingedToposSiteHom).HasLeftDerivedFunctor
   (HomotopyCategory.quasiIso
@@ -148,16 +158,27 @@ section FullyFaithful
 
 variable [f.u.Full] [f.u.Faithful] [IsIso f.fsharp]
 
+omit [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [f.u.IsCocontinuous Y.J X.J]
+    [(pullbackOnHomotopy f.toRingedToposSiteHom).HasLeftDerivedFunctor (HomotopyCategory.quasiIso
+    (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ))]
+    [f.u.Full] [f.u.Faithful] in
 /-- The structure map read on sheaves of not necessarily commutative rings is invertible as
 soon as the structure map itself is: it is its image under forgetting commutativity. -/
-instance isIso_fSharpRing : IsIso f.toRingedToposSiteHom.fSharpRing :=
+theorem isIso_fSharpRing : IsIso f.toRingedToposSiteHom.fSharpRing :=
   inferInstanceAs (IsIso ((sheafCompose Y.J (forget₂ CommRingCat.{u} RingCat.{u})).map f.fsharp))
 
+attribute [local instance] Stacks.Cohomology.FullyFaithfulSubsite.isIso_fSharpRing
+
+omit [HasSheafify Y.J AddCommGrpCat.{u}] [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+    [(pullbackOnHomotopy f.toRingedToposSiteHom).HasLeftDerivedFunctor (HomotopyCategory.quasiIso
+    (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) (ComplexShape.up ℤ))] in
 /-- **`M ≅ f_* f^* M`.** For a morphism of ringed sites whose functor is continuous,
 cocontinuous and fully faithful, and whose structure map is invertible, the unit of the
 pullback--pushforward adjunction of sheaves of modules is an isomorphism (Stacks 00XT on
 sheaves of modules). -/
-instance isIso_unit_pullbackPushforwardAdjunctionTopos :
+theorem isIso_unit_pullbackPushforwardAdjunctionTopos :
     IsIso f.toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos.unit :=
   letI := f.toRingedToposSiteHom.isContinuous
   letI : f.toRingedToposSiteHom.u.IsCocontinuous Y.ringedTopos.J X.ringedTopos.J := ‹_›
@@ -168,6 +189,9 @@ instance isIso_unit_pullbackPushforwardAdjunctionTopos :
     Y.ringedTopos.J X.ringedTopos.J (Stacks.SheafOfModules.Tensor.ringSheaf X.ringedTopos.O)
     f.toRingedToposSiteHom.fSharpRing
     f.toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos
+
+attribute [local instance]
+  Stacks.Cohomology.FullyFaithfulSubsite.isIso_unit_pullbackPushforwardAdjunctionTopos
 
 /-- The unit of the derived adjunction `Lf^* ⊣ Rf_*` of Tag 07A6 is invertible at a K-flat
 complex with flat terms: there `Lf^*` is computed by `f^*` (Tag 06YY), `Rf_*` by `f_*`, and the
@@ -234,7 +258,7 @@ instance isIso_derivedAdjunction_unit :
 /-- **The unit `K ⟶ f_* Lf^* K` is an isomorphism**, for a morphism of ringed sites whose
 functor is continuous, cocontinuous and fully faithful and whose structure map is invertible:
 `Lf^*` is fully faithful. -/
-instance isIso_derivedPullbackAdjunction_unit :
+theorem isIso_derivedPullbackAdjunction_unit :
     IsIso (derivedPullbackAdjunction f).unit := by
   rw [derivedPullbackAdjunction, Adjunction.ofNatIsoRight_unit]
   infer_instance

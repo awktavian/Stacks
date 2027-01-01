@@ -227,7 +227,7 @@ theorem isEmpty_of_openSubspaceOfPoints {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
     {W : Set (points B S hS F)} (hW : ∀ p, p ∉ W) (T : BigFppfOver B S hS)
     (x : (openSubspaceOfPoints B S hS F W).toFunctor.obj (op T)) :
     IsEmpty ((BigFppfOver.toScheme B S hS).obj T) :=
-  ⟨fun t => hW _ (x.2 ⟨(schemePointsHomeomorph B S hS T).symm t, rfl⟩)⟩
+  ⟨fun t => hW _ (x.property ⟨(schemePointsHomeomorph B S hS T).symm t, rfl⟩)⟩
 
 /-- **Every algebraic space over `F` is unchanged over an open subspace with no points.** Over
 such a subspace all sections live over test schemes with no points, where an algebraic space

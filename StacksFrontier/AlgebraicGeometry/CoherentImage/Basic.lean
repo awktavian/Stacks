@@ -60,8 +60,8 @@ semilinear, so an affine neighbourhood of each point suffices. The forward passa
 
 **The equivalence is assembled, not constructed.** `ObjectProperty.lift` gives the functor,
 `ObjectProperty.liftCompιIso` is `Iso.refl` and hence discharges the second component of the
-statement outright, and `Functor.asEquivalence` turns full + faithful + essentially surjective into an
-equivalence. Fullness of the lift comes from `Functor.Full.of_comp_faithful`, since the
+statement outright, and `Functor.asEquivalence` turns full + faithful + essentially surjective into
+an equivalence. Fullness of the lift comes from `Functor.Full.of_comp_faithful`, since the
 composite with the inclusion is `ι ⋙ i_*`.
 
 **Spelling.** `SheafOfModules.IsCoherent` of
@@ -98,7 +98,7 @@ variable {X Z : Scheme.{u}} (i : Z ⟶ X)
 second conjunct of the defining condition of `CoherentAnnihilatedModules` below, the category
 in the statement of Tag 087T, verbatim. -/
 def AnnihilatedByKer (M : X.Modules) : Prop :=
-  ∀ U : X.affineOpens, ∀ a : Γ(X, U.1), a ∈ i.ker.ideal U → ∀ m : Γ(M, U.1), a • m = 0
+  ∀ U : X.affineOpens, ∀ a : Γ(X, U.val), a ∈ i.ker.ideal U → ∀ m : Γ(M, U.val), a • m = 0
 
 /-- Restriction of a section killed by `i` is killed by `i`: naturality of `Scheme.Hom.app`.
 
@@ -140,7 +140,7 @@ theorem annihilates_of_annihilates_affineOpens [QuasiCompact i] {M : X.Modules}
   refine TopCat.Presheaf.IsSheaf.section_ext (Scheme.Modules.isSheaf M) (U := op U) ?_
   intro x hx
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hxV, hVU⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
   have hVU' : V ≤ U := hVU
   refine ⟨V, hVU', hxV, ?_⟩
   have hmem : (X.presheaf.map (homOfLE hVU').op a) ∈ i.ker.ideal ⟨V, hVaff⟩ := by
@@ -158,7 +158,7 @@ theorem annihilatedByKer_pushforward [AlgebraicGeometry.IsClosedImmersion i] (G 
   have hall := (Stacks.Tag08KS.essImage_pushforward_iff_of_isClosedImmersion i
     ((Scheme.Modules.pushforward i).obj G)).mp ⟨G, ⟨Iso.refl _⟩⟩
   intro U a ha m
-  exact hall U.1 a (Scheme.Hom.ideal_ker_le i U ha) m
+  exact hall U.val a (Scheme.Hom.ideal_ker_le i U ha) m
 
 /-! ### Essential surjectivity, with coherence -/
 

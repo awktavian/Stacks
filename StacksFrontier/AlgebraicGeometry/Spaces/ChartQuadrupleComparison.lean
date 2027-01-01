@@ -36,6 +36,9 @@ sections (`isIso_comparison_iff_chartQuadrupleChart`), for data with quasi-coher
   chart and on the transported data of its affine quadruple.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 /- Instances that come into scope here only through the base versions of imported modules,
 and that would change the elaboration below (universe joins, the small model of `D(R)`). -/
 -- This file uses the locally small derived-category models below, which are not
@@ -54,9 +57,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 /- The pro-étale copies of the size-bounded scheme instances (`boundedSchemeProperty` is the
 same predicate as `schemeSizeBelow`) would replace the fppf ones in the fibre products below. -/
@@ -265,10 +265,10 @@ def representedQuasicoherentInverseSquare :
 
 /-- The 08GH transport of `φ` is the inverse square at `K` followed by `E_{T'}⁻¹(φ)`. -/
 theorem representedQuasicoherentTransport_eq
-    (K : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-      (representedSpace T).2)
-    (K' : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T').1
-      (representedSpace T').2)
+    (K : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+      (representedSpace T).property)
+    (K' : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T').obj
+      (representedSpace T').property)
     (φ : (quasicoherentDerivedModulePullback (representedSpaceMap B S hS g)).obj K ⟶ K') :
     representedQuasicoherentTransport g K K' φ =
       (representedQuasicoherentInverseSquare g).hom.app K ≫
@@ -343,8 +343,6 @@ end Coherence
 
 section Cube
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -362,8 +360,8 @@ commutative square `p ≫ q = r ≫ s` of the site, the two pastings of the squa
 `E_T⁻¹ ⋙ Lg_0^* ≅ Lf_g^* ⋙ E_{T'}⁻¹` agree, read through the composition isomorphisms of the
 derived pullbacks of the schemes and of the algebraic spaces. -/
 theorem representedQuasicoherentInverseSquare_cube
-    (P : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-      (representedSpace T).2) :
+    (P : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+      (representedSpace T).property) :
     (Stacks.Duality.quasiCoherentDerivedPullback' (B.inclusion.map p.left)).map
         ((representedQuasicoherentInverseSquare q).hom.app P) ≫
       (representedQuasicoherentInverseSquare p).hom.app
@@ -473,8 +471,6 @@ end Cube
 
 section CoherenceHomMk
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 attribute [local instance 20000] AddCommGrpCat.FilteredColimits.forget_preservesFilteredColimits
@@ -492,7 +488,7 @@ theorem lift_comp_map_homMk {C D : Type*} {_ : Category C} {_ : Category D}
 
 /-- `Lf^*` on `D_QCoh` maps `homMk x` to `homMk (Lf^* x)`. -/
 theorem quasicoherentDerivedModulePullback_map_homMk {Y X : AlgebraicSpaces B S hS} (f : Y ⟶ X)
-    {K L : QuasicoherentDerivedCategory.{u, u} B S hS X.1 X.2} (x : K.obj ⟶ L.obj) :
+    {K L : QuasicoherentDerivedCategory.{u, u} B S hS X.obj X.property} (x : K.obj ⟶ L.obj) :
     (quasicoherentDerivedModulePullback f).map (ObjectProperty.homMk x) =
       ObjectProperty.homMk (X := (quasicoherentDerivedModulePullback f).obj K)
         (Y := (quasicoherentDerivedModulePullback f).obj L)
@@ -534,15 +530,17 @@ theorem smallEtaleDerivedModulePullbackCompIso_transport_coherence_homMk (hw :
             (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
               derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
               QuasicoherentDerivedCategory.{u, u} B S hS
-              (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).1
-              (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).2)))
+              (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).obj
+              (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S
+                  hS).property)))
         (Y := (quasicoherentDerivedModulePullback (representedSpaceMap B S hS p)).obj
           (⟨(smallEtaleDerivedModulePullback B S hS ((representedSpaceMap B S hS q)
             ≫ a)).obj K, derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
               ((representedSpaceMap B S hS q)
                 ≫ a) K hK⟩ : QuasicoherentDerivedCategory.{u, u} B S hS
-                  (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS).1
-                    (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS).2))
+                  (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS).obj
+                    (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S
+                        hS).property))
         ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS p)).map
           ((smallEtaleDerivedModulePullbackCompIso B S hS
             (representedSpaceMap B S hS q) a).hom.app K)) ≫
@@ -552,17 +550,17 @@ theorem smallEtaleDerivedModulePullbackCompIso_transport_coherence_homMk (hw :
               ≫ a)).obj K, derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
                 ((representedSpaceMap B S hS q)
                   ≫ a) K hK⟩ : QuasicoherentDerivedCategory.{u, u} B S hS
-                    (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS).1
+                    (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS).obj
                       (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ :
-                        AlgebraicSpaces B S hS).2))
+                        AlgebraicSpaces B S hS).property))
                         (Y := (⟨(smallEtaleDerivedModulePullback B S hS
                         ((representedSpaceMap B S hS r) ≫ a')).obj K',
                         derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
                         ((representedSpaceMap B S hS r) ≫ a') K' hK'⟩ :
                         QuasicoherentDerivedCategory.{u, u} B S hS
                         (⟨yoneda.obj W', isAlgebraicSpace_yoneda B S hS W'⟩ :
-                        AlgebraicSpaces B S hS).1 (⟨yoneda.obj W',
-                        isAlgebraicSpace_yoneda B S hS W'⟩ : AlgebraicSpaces B S hS).2))
+                        AlgebraicSpaces B S hS).obj (⟨yoneda.obj W',
+                        isAlgebraicSpace_yoneda B S hS W'⟩ : AlgebraicSpaces B S hS).property))
                         ((smallEtaleDerivedModulePullbackCompIso B S hS
                         (representedSpaceMap B S hS p) ((representedSpaceMap B S hS q) ≫ a)).hom.app
                         K ≫ (smallEtaleDerivedModulePullbackCongr B S hS hQ).hom.app K ≫
@@ -575,43 +573,46 @@ theorem smallEtaleDerivedModulePullbackCompIso_transport_coherence_homMk (hw :
             ((quasicoherentDerivedModulePullback (representedSpaceMap B S hS q)).obj
               (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
                 derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-                QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-                (representedSpace T).2)))
+                QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+                (representedSpace T).property)))
           (Y := (quasicoherentDerivedModulePullback (X := representedSpace T')
             (representedSpaceMap B S hS r)).obj ((quasicoherentDerivedModulePullback
               (representedSpaceMap B S hS s)).obj
                 (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
                   derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-                  (representedSpace T).2))) ((smallEtaleDerivedModulePullbackCompIso B S hS
+                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+                  (representedSpace T).property))) ((smallEtaleDerivedModulePullbackCompIso B S hS
                   (representedSpaceMap B S hS p) (representedSpaceMap B S hS q)).hom.app
                   (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
                   derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-                  (representedSpace T).2).obj ≫ (smallEtaleDerivedModulePullbackCongr
+                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+                  (representedSpace T).property).obj ≫ (smallEtaleDerivedModulePullbackCongr
                   B S hS hw).hom.app (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
                   derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-                  (representedSpace T).2).obj ≫ (smallEtaleDerivedModulePullbackCompIso B S hS
+                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+                  (representedSpace T).property).obj ≫
+                      (smallEtaleDerivedModulePullbackCompIso B S hS
                   (representedSpaceMap B S hS r) (representedSpaceMap B S hS s)).inv.app
                   (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
                   derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).1
-                  (representedSpace T).2).obj) ≫
+                  QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace T).obj
+                  (representedSpace T).property).obj) ≫
         ObjectProperty.homMk (X := (quasicoherentDerivedModulePullback
           (representedSpaceMap B S hS r)).obj ((quasicoherentDerivedModulePullback
             (representedSpaceMap B S hS s)).obj
               (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
                 derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
                 QuasicoherentDerivedCategory.{u, u} B S hS
-                (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).1
-                (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).2)))
+                (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S hS).obj
+                (⟨yoneda.obj T, isAlgebraicSpace_yoneda B S hS T⟩ : AlgebraicSpaces B S
+                    hS).property)))
           (Y := (quasicoherentDerivedModulePullback (representedSpaceMap B S hS r)).obj
             (⟨(smallEtaleDerivedModulePullback B S hS a').obj K',
               derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' K' hK'⟩ :
               QuasicoherentDerivedCategory.{u, u} B S hS
-              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S hS).1
-              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S hS).2))
+              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S hS).obj
+              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S
+                  hS).property))
           ((smallEtaleDerivedModulePullback B S hS (representedSpaceMap B S hS r)).map
             ((smallEtaleDerivedModulePullbackCompIso B S hS
               (representedSpaceMap B S hS s) a).hom.app K ≫
@@ -623,15 +624,17 @@ theorem smallEtaleDerivedModulePullbackCompIso_transport_coherence_homMk (hw :
             (⟨(smallEtaleDerivedModulePullback B S hS a').obj K',
               derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' K' hK'⟩ :
               QuasicoherentDerivedCategory.{u, u} B S hS
-              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S hS).1
-              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S hS).2))
+              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S hS).obj
+              (⟨yoneda.obj T', isAlgebraicSpace_yoneda B S hS T'⟩ : AlgebraicSpaces B S
+                  hS).property))
               (Y := (⟨(smallEtaleDerivedModulePullback B S hS
               ((representedSpaceMap B S hS r) ≫ a')).obj K',
               derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
               ((representedSpaceMap B S hS r) ≫ a') K' hK'⟩ :
               QuasicoherentDerivedCategory.{u, u} B S hS
-              (⟨yoneda.obj W', isAlgebraicSpace_yoneda B S hS W'⟩ : AlgebraicSpaces B S hS).1
-              (⟨yoneda.obj W', isAlgebraicSpace_yoneda B S hS W'⟩ : AlgebraicSpaces B S hS).2))
+              (⟨yoneda.obj W', isAlgebraicSpace_yoneda B S hS W'⟩ : AlgebraicSpaces B S hS).obj
+              (⟨yoneda.obj W', isAlgebraicSpace_yoneda B S hS W'⟩ : AlgebraicSpaces B S
+                  hS).property))
               ((smallEtaleDerivedModulePullbackCompIso B S hS
               (representedSpaceMap B S hS r) a').hom.app K') :=
   homMk_comp_eq_of_heq (by heq_congr)
@@ -761,8 +764,6 @@ section Statement
 
 attribute [local instance] BaseChangeChart.isOpenImmersion_incU BaseChangeChart.isOpenImmersion_incV
   BaseChangeChart.isOpenImmersion_incV'
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -901,14 +902,14 @@ theorem isIso_comparison_iff_chartQuadruple
         (chartSiteObjectι ch.incU))).obj
           (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
             derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1
-            (representedSpace U).2)) (Y := (⟨(smallEtaleDerivedModulePullback B S hS
+            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+            (representedSpace U).property)) (Y := (⟨(smallEtaleDerivedModulePullback B S hS
             ((representedSpaceMap B S hS (chartSiteObjectι ch.incU)) ≫ a)).obj K,
             derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
             ((representedSpaceMap B S hS (chartSiteObjectι ch.incU)) ≫ a) K hK⟩ :
             QuasicoherentDerivedCategory.{u, u} B S hS
-            (representedSpace (chartSiteObject ch.incU)).1
-            (representedSpace (chartSiteObject ch.incU)).2))
+            (representedSpace (chartSiteObject ch.incU)).obj
+            (representedSpace (chartSiteObject ch.incU)).property))
             ((smallEtaleDerivedModulePullbackCompIso B S hS
             (representedSpaceMap B S hS (chartSiteObjectι ch.incU)) a).hom.app K))
   have hnr := (representedQuasicoherentInverseSquare (chartQuadrupleι' ch hpb)).hom.naturality
@@ -916,11 +917,12 @@ theorem isIso_comparison_iff_chartQuadruple
         (representedSpaceMap B S hS g₀')).obj
           (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
             derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1
-            (representedSpace U).2)) (Y := (⟨(smallEtaleDerivedModulePullback B S hS a').obj K',
+            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+            (representedSpace U).property))
+                (Y := (⟨(smallEtaleDerivedModulePullback B S hS a').obj K',
             derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' K' hK'⟩ :
-            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U').1
-            (representedSpace U').2)) ((smallEtaleDerivedModulePullbackCompIso B S hS
+            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U').obj
+            (representedSpace U').property)) ((smallEtaleDerivedModulePullbackCompIso B S hS
             (representedSpaceMap B S hS g₀') a).hom.app K ≫
             (smallEtaleDerivedModulePullbackCongr B S hS ha').hom.app K ≫
             (smallEtaleDerivedModulePullbackCompIso B S hS a' g').inv.app K ≫
@@ -932,14 +934,14 @@ theorem isIso_comparison_iff_chartQuadruple
       derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
         ((representedSpaceMap B S hS (chartSiteObjectι ch.incU)) ≫ a) K hK⟩ :
       QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace
-        (chartSiteObject ch.incU)).1 (representedSpace (chartSiteObject ch.incU)).2)
+        (chartSiteObject ch.incU)).obj (representedSpace (chartSiteObject ch.incU)).property)
     (⟨(smallEtaleDerivedModulePullback B S hS
         ((representedSpaceMap B S hS (chartQuadrupleι' ch hpb)) ≫ a')).obj K',
       derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
         ((representedSpaceMap B S hS (chartQuadrupleι' ch hpb)) ≫ a') K' hK'⟩ :
       QuasicoherentDerivedCategory.{u, u} B S hS
-        (representedSpace (Limits.pullback (chartQuadrupleF ch) (chartQuadrupleG ch))).1
-        (representedSpace (Limits.pullback (chartQuadrupleF ch) (chartQuadrupleG ch))).2)
+        (representedSpace (Limits.pullback (chartQuadrupleF ch) (chartQuadrupleG ch))).obj
+        (representedSpace (Limits.pullback (chartQuadrupleF ch) (chartQuadrupleG ch))).property)
     (ObjectProperty.homMk
       ((smallEtaleDerivedModulePullbackCompIso B S hS
           (representedSpaceMap B S hS (Limits.pullback.fst (chartQuadrupleF ch)
@@ -954,10 +956,12 @@ theorem isIso_comparison_iff_chartQuadruple
   have ht₂ := representedQuasicoherentTransport_eq g₀'
       (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
         derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-        QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1 (representedSpace U).2)
+        QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+            (representedSpace U).property)
         (⟨(smallEtaleDerivedModulePullback B S hS a').obj K',
         derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' K' hK'⟩ :
-        QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U').1 (representedSpace U').2)
+        QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U').obj
+            (representedSpace U').property)
         (ObjectProperty.homMk ((smallEtaleDerivedModulePullbackCompIso B S hS
         (representedSpaceMap B S hS g₀') a).hom.app K ≫
         (smallEtaleDerivedModulePullbackCongr B S hS ha').hom.app K ≫
@@ -967,8 +971,8 @@ theorem isIso_comparison_iff_chartQuadruple
       (chartQuadrupleG ch)) (chartSiteObjectι ch.incU) (chartQuadrupleι' ch hpb) g₀' hw w₀
           (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
             derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1
-            (representedSpace U).2)
+            QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+            (representedSpace U).property)
   have key := chartQuadruple_transport_chase
     (Stacks.Duality.quasiCoherentDerivedPullback' (B.inclusion.map (Limits.pullback.fst
         (chartQuadrupleF ch) (chartQuadrupleG ch)).left))
@@ -992,27 +996,29 @@ theorem isIso_comparison_iff_chartQuadruple
           ≫ a)).obj K, derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
             ((representedSpaceMap B S hS (chartSiteObjectι ch.incU))
               ≫ a) K hK⟩ : QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace
-                (chartSiteObject ch.incU)).1 (representedSpace
-                  (chartSiteObject ch.incU)).2)) (S₂' :=
+                (chartSiteObject ch.incU)).obj (representedSpace
+                  (chartSiteObject ch.incU)).property)) (S₂' :=
                     (⟨(smallEtaleDerivedModulePullback B S hS ((representedSpaceMap B S hS
                       (chartQuadrupleι' ch hpb))
                         ≫ a')).obj K', derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
                           ((representedSpaceMap B S hS (chartQuadrupleι' ch hpb))
                             ≫ a') K' hK'⟩ : QuasicoherentDerivedCategory.{u, u} B S hS
                               (representedSpace (Limits.pullback (chartQuadrupleF ch)
-                                (chartQuadrupleG ch))).1 (representedSpace
-                                  (Limits.pullback (chartQuadrupleF ch) (chartQuadrupleG ch))).2))
+                                (chartQuadrupleG ch))).obj (representedSpace
+                                  (Limits.pullback (chartQuadrupleF ch)
+                                      (chartQuadrupleG ch))).property))
     (μ₁ := (representedQuasicoherentInverseSquare (chartSiteObjectι ch.incU)).app
         (⟨(smallEtaleDerivedModulePullback B S hS a).obj K,
           derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a K hK⟩ :
-          QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).1 (representedSpace U).2))
+          QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U).obj
+              (representedSpace U).property))
           (c₁ := (smallEtaleDerivedModulePullbackCompIso B S hS
           (representedSpaceMap B S hS (chartSiteObjectι ch.incU)) a).app K)
     (μ₂ := (representedQuasicoherentInverseSquare (chartQuadrupleι' ch hpb)).app
         (⟨(smallEtaleDerivedModulePullback B S hS a').obj K',
           derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ a' K' hK'⟩ :
-          QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U').1
-          (representedSpace U').2)) (c₂ := (smallEtaleDerivedModulePullbackCompIso B S hS
+          QuasicoherentDerivedCategory.{u, u} B S hS (representedSpace U').obj
+          (representedSpace U').property)) (c₂ := (smallEtaleDerivedModulePullbackCompIso B S hS
           (representedSpaceMap B S hS (chartQuadrupleι' ch hpb)) a').app K')
     key
   exact eq_of_heq (HEq.trans (by heq_congr_full) (HEq.trans (heq_of_eq fin) (by heq_congr_full)))

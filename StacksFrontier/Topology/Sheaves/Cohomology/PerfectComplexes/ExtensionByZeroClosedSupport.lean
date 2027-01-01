@@ -86,7 +86,7 @@ theorem isPerfect_jShriek_of_closedSupport
     (E : DerivedCategory (SheafOfModules.{u} (resRing U (structureSheafRing X))))
     (hE : RingedSpace.IsPerfect (X := X.restrict U.isOpenEmbedding) E)
     (hET : AlgebraicGeometry.CohomologySupportedOn (resRing U (structureSheafRing X))
-      ((fun x : Usp U ↦ x.1) ⁻¹' T) E) :
+      ((fun x : Usp U ↦ x.val) ⁻¹' T) E) :
     IsIso ((extensionByZeroToDerivedPushforward (structureSheafRing X) U Rj αj).app E) ∧
       RingedSpace.IsPerfect (X := X)
         ((jShriek U (structureSheafRing X)).mapDerivedCategory.obj E) := by
@@ -95,13 +95,13 @@ theorem isPerfect_jShriek_of_closedSupport
   refine ⟨hiso, ?_⟩
   -- The subset of the open subspace that Tag 08DP asks for, and the fact that its image is `T`.
   have himg : (X.ofRestrict U.isOpenEmbedding).hom.base ''
-      ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.1) ⁻¹' T) = T := by
+      ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.val) ⁻¹' T) = T := by
     ext x
     refine ⟨?_, fun hx ↦ ⟨⟨x, hTU hx⟩, hx, rfl⟩⟩
     rintro ⟨y, hy, rfl⟩
     exact hy
   exact (isPerfect_derivedPushforward_of_closedSupport X U
-    ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.1) ⁻¹' T) (by rwa [himg])
+    ((fun x : (X.restrict U.isOpenEmbedding).carrier => x.val) ⁻¹' T) (by rwa [himg])
     Rj αj (hRj := hRj) E hE hET).of_iso
     (asIso ((extensionByZeroToDerivedPushforward (structureSheafRing X) U Rj αj).app E)).symm
 
@@ -130,7 +130,7 @@ theorem isPerfect_jShriek_of_closedSupport_and_restrict
     (E : DerivedCategory (SheafOfModules.{u} (resRing U (structureSheafRing X))))
     (hE : RingedSpace.IsPerfect (X := X.restrict U.isOpenEmbedding) E)
     (hET : AlgebraicGeometry.CohomologySupportedOn (resRing U (structureSheafRing X))
-      ((fun x : Usp U ↦ x.1) ⁻¹' T) E) :
+      ((fun x : Usp U ↦ x.val) ⁻¹' T) E) :
     IsIso ((extensionByZeroToDerivedPushforward (structureSheafRing X) U Rj αj).app E) ∧
       RingedSpace.IsPerfect (X := X)
         ((jShriek U (structureSheafRing X)).mapDerivedCategory.obj E) ∧

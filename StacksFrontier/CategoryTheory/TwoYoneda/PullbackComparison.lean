@@ -103,7 +103,7 @@ noncomputable def pullbackFiberTwoYonedaIso (p : S ⥤ C) [p.IsPreFibered]
     (G : BasedCategory.ofFunctor (Over.forget U') ⥤ᵇ BasedCategory.ofFunctor p) :
     p.pullbackFiber ((Functor.twoYonedaEvaluation p U').obj G) i ≅ sliceObjFiber p i G :=
   Functor.fiberIsoOfCartesian (p := p) i
-    (Functor.IsPreFibered.pullbackMap ((Functor.twoYonedaEvaluation p U').obj G).2 i)
+    (Functor.IsPreFibered.pullbackMap ((Functor.twoYonedaEvaluation p U').obj G).property i)
     (G.map (sliceToTerminal i))
     (Functor.IsPreFibered.pullbackMap.IsCartesian _ _)
     (isCartesian_map_sliceToTerminal p hp i G)
@@ -135,8 +135,8 @@ lemma twoYonedaEvaluation_app_eq_pullbackFiberHom (p : S ⥤ C) [p.IsPreFibered]
     let cG := pullbackFiberTwoYonedaIso p hp i G
     let cG' := pullbackFiberTwoYonedaIso p hp i G'
     let t := sliceToTerminal i
-    let P := Functor.IsPreFibered.pullbackMap (ev.obj G).2 i
-    let P' := Functor.IsPreFibered.pullbackMap (ev.obj G').2 i
+    let P := Functor.IsPreFibered.pullbackMap (ev.obj G).property i
+    let P' := Functor.IsPreFibered.pullbackMap (ev.obj G').property i
     let e := η.app (Over.mk (𝟙 U'))
     let ph := Functor.pullbackFiberHom (ev.map η) i
     let a := Functor.Fiber.fiberInclusion.map cG.inv

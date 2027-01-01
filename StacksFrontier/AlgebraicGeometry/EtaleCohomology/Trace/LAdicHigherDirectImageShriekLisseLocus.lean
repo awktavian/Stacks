@@ -76,12 +76,12 @@ variable {B : BigEtaleSite.{u}} {ℓ : ℕ}
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
   [Fact ℓ.Prime]
 
@@ -91,7 +91,7 @@ namespace LAdicSheaf
 
 section LevelZero
 
-variable {X Y : B.Scheme} [IsNoetherian X.1] [IsNoetherian Y.1]
+variable {X Y : B.Scheme} [IsNoetherian X.obj] [IsNoetherian Y.obj]
 
 /-- **`(ℓᴹ G)₀ ≅ (ℓᴺ G)₀` for `torsionBound G ≤ N ≤ M`**, from
 `Stacks.EtaleCohomology.LAdicSheaf.torsionFreeModelLevelZeroIsoOfLE` with `M = N + k`. -/
@@ -120,15 +120,15 @@ end LevelZero
 
 section Levels
 
-variable {X : B.Scheme} [IsNoetherian X.1]
+variable {X : B.Scheme} [IsNoetherian X.obj]
 
 /-- An isomorphism of the levels `n` of two ℓ-adic sheaves is an isomorphism of their levels `n`
 read as sheaves of `ℤ_ℓ`-modules on Mathlib's small étale site. -/
 def padicTowerObjIsoOfLevelIso {F₁ F₂ : LAdicSheaf.{u, u + 1} B X ℓ} (n : ℕ)
     (e : F₁.level n ≅ F₂.level n) :
     (LAdicSheaf.padicTower B X ℓ F₁).obj (op n) ≅ (LAdicSheaf.padicTower B X ℓ F₂).obj (op n) :=
-  (SmallEtale.sheafEquiv B X.1 X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.mapIso
-    ((sheafCompose (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.mapIso
+    ((sheafCompose (SmallEtale.topology B X.obj X.property)
       (ModuleCat.restrictScalars.{u + 1, 0, 0} (PadicInt.toZModPow (n + 1)))).mapIso e)
 
 end Levels
@@ -147,13 +147,13 @@ the inverse image along `o : V ⟶ W` of a sheaf `P` of `Λ`-modules on `W`, tra
 site of Stacks 021B, is locally constant of finite type, then so is the inverse image of `P`
 along `jV' ≫ o` on Mathlib's small étale site of `V'`. -/
 theorem isFiniteTypeLocallyConstant_etaleModuleInverseImage_comp {Λ : Type} [Ring Λ]
-    {V' V W : B.Scheme} (jV' : V' ⟶ V) (o : V ⟶ W) (P : EtaleModules.{u, 0} Λ W.1)
+    {V' V W : B.Scheme} (jV' : V' ⟶ V) (o : V ⟶ W) (P : EtaleModules.{u, 0} Λ W.obj)
     (hP : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ
-      (SmallEtale.topology B V.1 V.property)
+      (SmallEtale.topology B V.obj V.property)
       (((AlgebraicGeometry.smallEtaleBaseChange B o).sheafPullback (ModuleCat.{u + 1} Λ)
-        (SmallEtale.topology B W.1 W.property) (SmallEtale.topology B V.1 V.property)).obj
+        (SmallEtale.topology B W.obj W.property) (SmallEtale.topology B V.obj V.property)).obj
           ((etaleModulesToSmallEtale B W Λ).obj P))) :
-    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} Λ V'.1.smallEtaleTopology
+    Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant.{u + 1} Λ V'.obj.smallEtaleTopology
       ((etaleModuleInverseImage.{u, 0} Λ (B.inclusion.map (jV' ≫ o))).obj P) := by
   have h₁ := Stacks.ConstantSheaf.isFiniteTypeLocallyConstant_congr _ Λ
     (etaleModulesToSmallEtalePullbackIso B Λ o P).symm hP
@@ -162,9 +162,9 @@ theorem isFiniteTypeLocallyConstant_etaleModuleInverseImage_comp {Λ : Type} [Ri
     (etaleModulesToSmallEtalePullbackIso B Λ jV'
       ((etaleModuleInverseImage.{u, 0} Λ (B.inclusion.map o)).obj P)).symm h₂
   have h₄ := (isFiniteTypeLocallyConstant_sheafEquiv_inverse_iff B V' Λ _).1 h₃
-  let Pr : ObjectProperty (EtaleModules.{u, 0} Λ V'.1) :=
+  let Pr : ObjectProperty (EtaleModules.{u, 0} Λ V'.obj) :=
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0}
-      V'.1.smallEtaleTopology Λ
+      V'.obj.smallEtaleTopology Λ
   rw [Functor.map_comp]
   exact Pr.prop_of_iso
     ((etaleModuleInverseImageCompIso Λ (B.inclusion.map jV') (B.inclusion.map o)).app P).symm h₄
@@ -179,9 +179,9 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- A Noetherian object of the big étale site is compact and quasi-separated as a scheme. -/
 private theorem compactSpace_and_quasiSeparatedSpace_inclusion_obj (X : B.Scheme)
-    [IsNoetherian X.1] :
+    [IsNoetherian X.obj] :
     CompactSpace (B.inclusion.obj X) ∧ QuasiSeparatedSpace (B.inclusion.obj X) :=
-  have hN : IsNoetherian (B.inclusion.obj X) := ‹IsNoetherian X.1›
+  have hN : IsNoetherian (B.inclusion.obj X) := ‹IsNoetherian X.obj›
   ⟨hN.toCompactSpace, @IsLocallyNoetherian.quasiSeparatedSpace _ hN.toIsLocallyNoetherian⟩
 
 variable (B ℓ) in
@@ -201,16 +201,16 @@ theorem LAdicSheaf.higherDirectImageLisseLocusInput_higherDirectImageShriek
   let Q := (LAdicSheaf.padicTower B U ℓ F).obj (op 0)
   have hm : 0 < ℓ ^ (0 + 1) := pow_pos (Fact.out : ℓ.Prime).pos _
   have hQ : ℓ ^ (0 + 1) • 𝟙 Q = 0 := LAdicSheaf.pow_nsmul_id_padicTower_obj B ℓ F 0
-  let S := DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] U.1) 0
+  let S := DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] U.obj) 0
   have hSQ : ℓ ^ (0 + 1) • 𝟙 (S.obj Q) = 0 := by
     rw [← S.map_id, ← Functor.map_nsmul, hQ, Functor.map_zero]
   let Φ := derivedLowerShriek.{u, 0} (B.inclusion.map g) jg ℤ_[ℓ]
-  let P : ℤ → EtaleModules.{u, 0} ℤ_[ℓ] W.1 := fun s =>
+  let P : ℤ → EtaleModules.{u, 0} ℤ_[ℓ] W.obj := fun s =>
     (lowerShriekHomology ℤ_[ℓ] (B.inclusion.map g) jg s).obj Q
   let eP : ∀ s, P s ≅ (DerivedCategory.Plus.homologyFunctor _ s).obj (Φ.obj (S.obj Q)) := fun s =>
     (DerivedCategory.Plus.homologyFunctor _ s).mapIso
       (Φ.mapIso ((StacksDraft.DerivedSectionsComparison.singlePlusQIso
-        (EtaleModules.{u, 0} ℤ_[ℓ] U.1)).app Q))
+        (EtaleModules.{u, 0} ℤ_[ℓ] U.obj)).app Q))
   have hPc : ∀ s, IsBigSiteConstructibleEtaleModule B W ℤ_[ℓ] (P s) := fun s =>
     IsBigSiteConstructibleEtaleModule.of_iso B ℤ_[ℓ] (eP s).symm
       (hC (B.inclusion.map g) jg ℤ_[ℓ] Q (LAdicSheaf.isConstructibleEtaleModule_padicTower F 0)
@@ -222,10 +222,10 @@ theorem LAdicSheaf.higherDirectImageLisseLocusInput_higherDirectImageShriek
     refine IsZero.of_iso ?_ (eP s)
     rcases hs with hs | hs
     · have := hGE 0 (inferInstanceAs
-        (((DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] U.1) 0).obj Q).IsGE 0))
+        (((DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] U.obj) 0).obj Q).IsGE 0))
       exact DerivedCategory.isZero_of_isGE (DerivedCategory.Plus.ι.obj (Φ.obj (S.obj Q))) 0 s hs
     · have := hLE 0 (inferInstanceAs
-        (((DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] U.1) 0).obj Q).IsLE 0))
+        (((DerivedCategory.Plus.singleFunctor (EtaleModules.{u, 0} ℤ_[ℓ] U.obj) 0).obj Q).IsLE 0))
       exact DerivedCategory.isZero_of_isLE (DerivedCategory.Plus.ι.obj (Φ.obj (S.obj Q))) (0 + N) s
         (by omega)
   obtain ⟨V, o, ho, hV, hlc⟩ := exists_isOpenImmersion_forall_isFiniteTypeLocallyConstant B ℤ_[ℓ]
@@ -234,9 +234,9 @@ theorem LAdicSheaf.higherDirectImageLisseLocusInput_higherDirectImageShriek
   refine ⟨V, o, ho, hV, ?_⟩
   intro V' U' _ _ jV' jU g' _ _ _ jg' _ hpb r
   obtain ⟨_, _⟩ := compactSpace_and_quasiSeparatedSpace_inclusion_obj V'
-  let Pr : ObjectProperty (EtaleModules.{u, 0} ℤ_[ℓ] V'.1) :=
+  let Pr : ObjectProperty (EtaleModules.{u, 0} ℤ_[ℓ] V'.obj) :=
     Stacks.ConstantSheaf.IsFiniteTypeLocallyConstantModuleSheaf.{u, u + 1, 0}
-      V'.1.smallEtaleTopology ℤ_[ℓ]
+      V'.obj.smallEtaleTopology ℤ_[ℓ]
   refine LAdicSheaf.isLisse_higherDirectImageShriek B ℓ g' jg' _ r
     (LAdicSheaf.isFiniteTypeLocallyConstant_lowerShriekTower B ℓ g' jg' _ (fun s => ?_) r)
   have hres :

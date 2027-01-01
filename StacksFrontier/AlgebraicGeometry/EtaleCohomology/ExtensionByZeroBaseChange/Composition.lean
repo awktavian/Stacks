@@ -36,7 +36,7 @@ universe u v
 namespace AlgebraicGeometry
 
 variable (B : AlgebraicGeometry.BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Contains X)
-  (U : SmallEtale B X hX) (V : SmallEtale B U.obj.left.1 U.obj.left.property)
+  (U : SmallEtale B X hX) (V : SmallEtale B U.obj.left.obj U.obj.left.property)
 
 /-- **An étale object of an étale object is an étale object.** The object of the small étale site
 of `X` attached to an object `V` of the small étale site of `U`: the same scheme, with the
@@ -49,7 +49,7 @@ public abbrev smallEtaleCompObject : SmallEtale B X hX :=
 `U ⟶ X` is composing with the composite `V ⟶ X`, as functors from the small étale site of `V` to
 the small étale site of `X`. Each component is the identity on the underlying scheme. -/
 public def smallEtalePostcomposeCompIso :
-    smallEtalePostcompose B U.obj.left.1 U.obj.left.property V ⋙
+    smallEtalePostcompose B U.obj.left.obj U.obj.left.property V ⋙
         smallEtalePostcompose B X hX U ≅
       smallEtalePostcompose B X hX (smallEtaleCompObject B X hX U V) :=
   NatIso.ofComponents
@@ -71,23 +71,23 @@ variable (Λ : Type v) [Ring Λ]
 to `V` is restricting from `X` to the composite `V ⟶ X`. -/
 public def moduleRestrictionCompIso :
     moduleRestriction.{u, v, max (u + 1) v} B X hX U Λ ⋙
-        moduleRestriction.{u, v, max (u + 1) v} B U.obj.left.1 U.obj.left.property V Λ ≅
+        moduleRestriction.{u, v, max (u + 1) v} B U.obj.left.obj U.obj.left.property V Λ ≅
       moduleRestriction.{u, v, max (u + 1) v} B X hX (smallEtaleCompObject B X hX U V) Λ :=
   Functor.sheafPushforwardContinuousComp' (smallEtalePostcomposeCompIso B X hX U V)
     (ModuleCat.{max (u + 1) v} Λ)
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- **Extension by zero of sheaves of modules composes.** Extending by zero from `V` to `U` and
 then from `U` to `X` is extending by zero from the composite `V ⟶ X`: the two functors are left
 adjoint to the two sides of `AlgebraicGeometry.moduleRestrictionCompIso`. -/
 public def moduleExtensionByZeroCompIso :
-    moduleExtensionByZero B U.obj.left.1 U.obj.left.property V Λ ⋙
+    moduleExtensionByZero B U.obj.left.obj U.obj.left.property V Λ ⋙
         moduleExtensionByZero B X hX U Λ ≅
       moduleExtensionByZero B X hX (smallEtaleCompObject B X hX U V) Λ :=
   Adjunction.leftAdjointUniq
-    (((moduleExtensionByZeroAdjunction B U.obj.left.1 U.obj.left.property V Λ).comp
+    (((moduleExtensionByZeroAdjunction B U.obj.left.obj U.obj.left.property V Λ).comp
         (moduleExtensionByZeroAdjunction B X hX U Λ)).ofNatIsoRight
       (moduleRestrictionCompIso B X hX U V Λ))
     (moduleExtensionByZeroAdjunction B X hX (smallEtaleCompObject B X hX U V) Λ)

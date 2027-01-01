@@ -69,12 +69,12 @@ variable {s s' : Situation.{u}} (g : s'.base ⟶ s.base)
 is [Stacks, Tag 01N2] for the graded base change
 `Stacks.RelativeProj.Situation.gradedBaseChange`. -/
 public theorem isPullback_toSpecZero_gradedBaseChange (W : s.base.affineOpens)
-    (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1)
+    (W' : s'.base.affineOpens) (h : W'.val ≤ g ⁻¹ᵁ W.val)
     (hΦ : ∀ m : ℕ, IsIso (Φ.app (m : ℤ))) :
     IsPullback (AlgebraicGeometry.Proj.toSpecZero (s'.chartGrading W'))
-      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.1 W'.1 h)
+      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.val W'.val h)
         (irrelevant_le_gradedBaseChange g Φ W W' h hΦ))
-      (Spec.map (CommRingCat.ofHom (gradedBaseChange g Φ W.1 W'.1 h).gradedZeroRingHom))
+      (Spec.map (CommRingCat.ofHom (gradedBaseChange g Φ W.val W'.val h).gradedZeroRingHom))
       (AlgebraicGeometry.Proj.toSpecZero (s.chartGrading W)) :=
   AlgebraicGeometry.Proj.isPullback_toSpecZero_map
     (irrelevant_le_gradedBaseChange g Φ W W' h hΦ)
@@ -85,18 +85,18 @@ public theorem isPullback_toSpecZero_gradedBaseChange (W : s.base.affineOpens)
 `Proj 𝒜(W) ⟶ W` along the restriction `W' ⟶ W` of `g`. -/
 @[ega "II 3.1.1" "more general"]
 public theorem isPullback_projInclusionToOpen_gradedBaseChange (W : s.base.affineOpens)
-    (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1)
+    (W' : s'.base.affineOpens) (h : W'.val ≤ g ⁻¹ᵁ W.val)
     (hΦ : ∀ m : ℕ, IsIso (Φ.app (m : ℤ))) :
     IsPullback
-      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.1 W'.1 h)
+      (AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.val W'.val h)
         (irrelevant_le_gradedBaseChange g Φ W W' h hΦ))
-      (projInclusionToOpen s' W'.1 W'.2) (projInclusionToOpen s W.1 W.2)
-      (g.resLE W.1 W'.1 h) := by
+      (projInclusionToOpen s' W'.val W'.property) (projInclusionToOpen s W.val W.property)
+      (g.resLE W.val W'.val h) := by
   have sq1 := (isPullback_toSpecZero_gradedBaseChange g Φ W W' h hΦ).flip
-  have sq2 := (isPullback_specMap_baseHom_baseChange g Φ W.1 W'.1 (isAffineOpen W)
+  have sq2 := (isPullback_specMap_baseHom_baseChange g Φ W.val W'.val (isAffineOpen W)
     (isAffineOpen W') h (hΦ 0)).flip
-  have sq3 : IsPullback (Spec.map (g.appLE W.1 W'.1 h)) (isAffineOpen W').isoSpec.inv
-      (isAffineOpen W).isoSpec.inv (g.resLE W.1 W'.1 h) :=
+  have sq3 : IsPullback (Spec.map (g.appLE W.val W'.val h)) (isAffineOpen W').isoSpec.inv
+      (isAffineOpen W).isoSpec.inv (g.resLE W.val W'.val h) :=
     IsPullback.of_vert_isIso
       ⟨(isoSpec_inv_resLE g (isAffineOpen W) (isAffineOpen W') h).symm⟩
   have key := (sq1.paste_vert sq2).paste_vert sq3

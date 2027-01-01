@@ -1,7 +1,7 @@
 module
 
 public import
-  StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedComplexIdentities
+StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedComplexIdentities
 public import StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamPushData
 public import StacksFrontier.AlgebraicGeometry.Duality.RelativeDualizingModule
 public import StacksFrontier.AlgebraicGeometry.Duality.CompactGeneration.StandardModel
@@ -9,7 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.Tr
 public import
   StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedPerfectOnX
 public import
-  StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedTargetTopInclusion
+StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedTargetTopInclusion
 public import
   StacksFrontier.AlgebraicGeometry.DeRham.RelativePoincareDuality.DeRhamTrace.GradedTargetCupProduct
 public import
@@ -36,6 +36,10 @@ for `f = ι ≫ π` and the description of the inclusion of the top piece
 * `AlgebraicGeometry.RelativeDualitySituation.exists_pushedPairing_eq_relativeCupProduct`
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -52,9 +56,8 @@ universe u
 
 namespace AlgebraicGeometry.RelativeDualitySituation
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable (D : RelativeDualitySituation.{u})
 

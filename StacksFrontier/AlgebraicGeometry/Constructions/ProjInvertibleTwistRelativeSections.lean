@@ -59,11 +59,11 @@ inside that open. -/
 theorem eq_of_isBasis (π : P ⟶ S) {B : Set S.Opens} (hB : Opens.IsBasis B) (F : P.Modules)
     {V : S.Opens} {s t : F.val.obj (op (π ⁻¹ᵁ V))}
     (h : ∀ W : {W : S.Opens // W ∈ B ∧ W ≤ V},
-      F.val.map (homOfLE (π.preimage_mono W.2.2)).op s =
-        F.val.map (homOfLE (π.preimage_mono W.2.2)).op t) : s = t := by
+      F.val.map (homOfLE (π.preimage_mono W.property.2)).op s =
+        F.val.map (homOfLE (π.preimage_mono W.property.2)).op t) : s = t := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf F.isSheaf
-    (fun W : {W : S.Opens // W ∈ B ∧ W ≤ V} => π ⁻¹ᵁ W.1)
-    (fun W => π.preimage_mono W.2.2) ?_ h
+    (fun W : {W : S.Opens // W ∈ B ∧ W ≤ V} => π ⁻¹ᵁ W.val)
+    (fun W => π.preimage_mono W.property.2) ?_ h
   intro p hp
   obtain ⟨W, hWB, hpW, hWV⟩ := Opens.isBasis_iff_nbhd.mp hB (show π p ∈ V from hp)
   exact Opens.mem_iSup.mpr ⟨⟨W, hWB, hWV⟩, hpW⟩
@@ -228,7 +228,7 @@ theorem squareAt_of_isBasis {B : Set S.Opens} (hB : Opens.IsBasis B)
     SquareAt π π' g hg ψA ψB θ V := by
   intro a l
   refine eq_of_isBasis π hB _ fun W => ?_
-  have h := W.2.2
+  have h := W.property.2
   refine (thetaSections_res π π' g hg θ h _).trans ?_
   refine Eq.trans ?_ (gammaTmul_res FA ((Scheme.Modules.pullback π).obj Ln)
     (π.preimage_mono h) _ _).symm
@@ -236,11 +236,11 @@ theorem squareAt_of_isBasis {B : Set S.Opens} (hB : Opens.IsBasis B)
   have hA := PresheafOfModules.naturality_apply ψA.val (homOfLE h).op a
   have hL := PresheafOfModules.naturality_apply
     ((Scheme.Modules.pullbackPushforwardAdjunction π).unit.app Ln).val (homOfLE h).op l
-  refine (congrArg (thetaSections π π' g hg θ W.1) hB'.symm).trans ?_
-  refine (congrArg (fun z => thetaSections π π' g hg θ W.1 (ψB.val.app (op W.1) z))
+  refine (congrArg (thetaSections π π' g hg θ W.val) hB'.symm).trans ?_
+  refine (congrArg (fun z => thetaSections π π' g hg θ W.val (ψB.val.app (op W.val) z))
     (gammaTmul_res An Ln h a l)).trans ?_
-  refine (hsq W.1 W.2.1 _ _).trans ?_
-  exact congrArg₂ (gammaTmul FA ((Scheme.Modules.pullback π).obj Ln) (π ⁻¹ᵁ W.1)) hA hL
+  refine (hsq W.val W.property.1 _ _).trans ?_
+  exact congrArg₂ (gammaTmul FA ((Scheme.Modules.pullback π).obj Ln) (π ⁻¹ᵁ W.val)) hA hL
 
 /-- **Over an open where `L_n` has a generator, the square of clause (2) reduces to the
 generator.** If every section of `L_n` over `W` is a multiple of `t₀`, the square holds at every
@@ -318,12 +318,7 @@ theorem upperRoute_eq_lowerRoute {V : S.Opens} (h : SquareAt π π' g hg ψA ψB
     (z : Γ(An, V) ⊗[Γ(S, V)] Γ(Ln, V)) :
     thetaSections π π' g hg θ V (ψB.val.app (op V) (gammaTensorMap An Ln V z)) =
       lowerRoute π ψA V z := by
-  induction z using TensorProduct.induction_on with
-  | zero =>
-    refine (congrArg (fun w => thetaSections π π' g hg θ V (ψB.val.app (op V) w))
-      (map_zero (gammaTensorMap An Ln V))).trans ?_
-    refine (congrArg (thetaSections π π' g hg θ V) (ψB.val.app (op V)).hom.map_zero).trans ?_
-    exact (thetaSections_zero π π' g hg θ V).trans (map_zero (lowerRoute π ψA V)).symm
+  induction z using TensorProduct.inductionOn with
   | tmul a l => exact h a l
   | add z z' hz hz' =>
     refine (congrArg (fun w => thetaSections π π' g hg θ V (ψB.val.app (op V) w))

@@ -39,17 +39,17 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [IsAlgClosed kbar]
   [Algebra k kbar]
@@ -60,7 +60,7 @@ omit [Fintype k] in
 /-- **`Hⁱ_c(X_k̄, Fₙ)` is finite on a curve**: for an ℓ-adic sheaf `F` on `X` with
 `dim X ≤ 1`, the `ℤ_ℓ`-module `Hⁱ_c(X_k̄, Fₙ)` is finite. -/
 theorem finite_geometricCompactSupportPadicCohomology_padicLevel_of_topologicalKrullDim_le_one
-    (hdim : topologicalKrullDim X.1 ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ) (n : ℕ) :
+    (hdim : topologicalKrullDim X.obj ≤ 1) (F : LAdicSheaf.{u, u + 1} B X ℓ) (i : ℤ) (n : ℕ) :
     Finite ((geometricCompactSupportPadicCohomology B X ℓ f j kbar i).obj
       (LAdicSheaf.padicLevel B X ℓ F n)) := by
   have : CompactSpace X.obj := QuasiCompact.compactSpace_of_compactSpace f

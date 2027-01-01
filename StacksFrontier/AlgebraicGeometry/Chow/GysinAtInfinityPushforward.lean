@@ -364,9 +364,9 @@ theorem val_gysinRule_extendCycleGroup_congr {X : Scheme.{u}} (p : X ⟶ C.S)
     [LocallyOfFiniteType p] (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) {K K' : ℤ} (h : K = K') (c : CycleGroup C p (K + 1))
-    (c' : CycleGroup C p (K' + 1)) (hc : c.1 = c'.1) :
-    ((gysinRule C p K L s (firstChernComponentClass C p K L)).extendCycleGroup c).1 =
-      ((gysinRule C p K' L s (firstChernComponentClass C p K' L)).extendCycleGroup c').1 := by
+    (c' : CycleGroup C p (K' + 1)) (hc : c.val = c'.val) :
+    ((gysinRule C p K L s (firstChernComponentClass C p K L)).extendCycleGroup c).val =
+      ((gysinRule C p K' L s (firstChernComponentClass C p K' L)).extendCycleGroup c').val := by
   subst h
   rw [Subtype.ext hc]
 

@@ -65,9 +65,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f : A}
@@ -173,8 +170,9 @@ theorem puncturedTwistHom_mul (p : PositiveElem 𝒜) (i j : ℤ)
     (twistMulSection 𝒜 i j (op (positiveBasicOpen 𝒜 p)) x y)
   have hB := ConcreteCategory.congr_hom (puncturedTwistHom_app 𝒜 i p) x
   have hC := ConcreteCategory.congr_hom (puncturedTwistHom_app 𝒜 j p) y
-  have h := puncturedConeTwistApp_mul 𝒜 (Classical.choose p.2) (Classical.choose_spec p.2).2
-    (Classical.choose_spec p.2).1 i j x y
+  have h :=
+      puncturedConeTwistApp_mul 𝒜 (Classical.choose p.property) (Classical.choose_spec p.property).2
+    (Classical.choose_spec p.property).1 i j x y
   exact hA.trans (h.trans (congrArg₂ (· * ·) hB.symm hC.symm))
 
 /-- **The glued punctured degreewise inclusion in degree zero is unital over a standard open** of
@@ -185,8 +183,8 @@ theorem puncturedTwistHom_one (p : PositiveElem 𝒜) :
           ((twistOne 𝒜).eval (op (positiveBasicOpen 𝒜 p)))) = 1 := by
   have hA := ConcreteCategory.congr_hom (puncturedTwistHom_app 𝒜 0 p)
     ((twistOne 𝒜).eval (op (positiveBasicOpen 𝒜 p)))
-  exact hA.trans (puncturedConeTwistApp_one 𝒜 (Classical.choose p.2)
-    (Classical.choose_spec p.2).2 (Classical.choose_spec p.2).1)
+  exact hA.trans (puncturedConeTwistApp_one 𝒜 (Classical.choose p.property)
+    (Classical.choose_spec p.property).2 (Classical.choose_spec p.property).1)
 
 /-- **Restriction in the direct image of the structure sheaf of the punctured cone is
 multiplicative**: it is a restriction map of `𝒪_U` along the inclusion of preimages. -/

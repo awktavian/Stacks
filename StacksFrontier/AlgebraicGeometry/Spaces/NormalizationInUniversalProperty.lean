@@ -253,7 +253,7 @@ theorem isIntegral_integralClosureSheaf {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
   intro V hV a
   exact isIntegralElem_of_injective ((A.locallyIntegralSections (op V)).subtype)
     Subtype.val_injective (RingHom.ext fun _ => rfl)
-    (mem_integralSections.1 (h V hV a.1 a.2))
+    (mem_integralSections.1 (h V hV a.val a.property))
 
 end AlgebraSheaf
 

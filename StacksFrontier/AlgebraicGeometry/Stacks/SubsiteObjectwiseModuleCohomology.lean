@@ -102,20 +102,20 @@ theorem subsiteSliceCohomology_eq_zero_of_le (hp : p.IsFiberedInGroupoids)
   set J := (subsiteTopology B S hS p τ P).over x with hJ
   set u := Over.post (X := x) P.ι with hu
   set Cov : ∀ U : Over x, Set { E : PreZeroHypercover.{max v w} U // E.sieve₀ ∈ J U } :=
-    fun U => { E | (∀ (j : E.1.I₀) ⦃W : Over x⦄ (g : W ⟶ U), HasPullback (E.1.f j) g) ∧
-      (∀ (j : E.1.I₀) ⦃W : Over x⦄ (g : W ⟶ U),
-        PreservesLimit (cospan (E.1.f j) g) u) } with hCov
+    fun U => { E | (∀ (j : E.val.I₀) ⦃W : Over x⦄ (g : W ⟶ U), HasPullback (E.val.f j) g) ∧
+      (∀ (j : E.val.I₀) ⦃W : Over x⦄ (g : W ⟶ U),
+        PreservesLimit (cospan (E.val.f j) g) u) } with hCov
   have hProducts : ∀ {U : Over x}
       (E : { E : PreZeroHypercover.{max v w} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-        HasProduct (fun b ↦ Over.mk (E.1.f (i b))) :=
-    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 q i
+      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+        HasProduct (fun b ↦ Over.mk (E.val.f (i b))) :=
+    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.val hE.1 q i
   have hImageProducts : ∀ {U : Over x}
       (E : { E : PreZeroHypercover.{max v w} U // E.sieve₀ ∈ J U }),
-      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → (E.1.map u).I₀),
-        HasProduct (fun b ↦ Over.mk ((E.1.map u).f (i b))) :=
+      E ∈ Cov U → ∀ (q : ℕ) (i : Fin (q + 1) → (E.val.map u).I₀),
+        HasProduct (fun b ↦ Over.mk ((E.val.map u).f (i b))) :=
     fun E _ q i =>
-      Stacks.Sites.hasProduct_fibreProducts (E.1.map u) (fun _ _ _ => inferInstance) q i
+      Stacks.Sites.hasProduct_fibreProducts (E.val.map u) (fun _ _ _ => inferInstance) q i
   have hsub := Stacks.CechSite.injective_sheaf_subsingleton_sheafH_of_functor.{max v w t, max v t}
     J ((associatedTopology B S hS p τ).over (P.ι.obj x)) u Set.univ Cov hProducts hImageProducts
     (fun E _ => ⟨Set.mem_univ _, fun _ => Set.mem_univ _, fun _ _ => Set.mem_univ _⟩)
@@ -125,8 +125,8 @@ theorem subsiteSliceCohomology_eq_zero_of_le (hp : p.IsFiberedInGroupoids)
     (fun E hE q i => by
       let := hProducts E hE
       let := hImageProducts E hE
-      let := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.1 hE.1 hE.2 q i
-      exact Stacks.CechSite.isIso_cechProductMapOfFunctor u E.1 q i)
+      let := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.val hE.1 hE.2 q i
+      exact Stacks.CechSite.isIso_cechProductMapOfFunctor u E.val q i)
     I Over.mkIdTerminal (Set.mem_univ _) (n + 1) n.succ_pos
   exact hsub.elim a 0
 

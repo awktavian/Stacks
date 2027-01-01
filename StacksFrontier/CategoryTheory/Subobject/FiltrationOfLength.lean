@@ -70,7 +70,7 @@ theorem HasFiltrationOfLength.of_iso [P.IsClosedUnderIsomorphisms] {r : ℕ} {E 
     (e : E ≅ E') (h : P.HasFiltrationOfLength r E) : P.HasFiltrationOfLength r E' := by
   cases h with
   | zero hE => exact .zero (hE.of_iso e.symm)
-  | succ ι hA hq => exact .succ (ι ≫ e.hom) hA (P.prop_of_iso (cokernelCompIsIso ι e.hom).symm hq)
+  | succ ι hA hq => exact .succ (ι ≫ e.hom) hA (P.prop_of_iso (cokernelCompIsIso e.hom ι).symm hq)
 
 /-- **Images of filtrations.** Let `G : C ⥤ D` preserve monomorphisms, zero morphisms and
 cokernels, and let `G` carry objects in `P` to objects in `Q`, a property closed under

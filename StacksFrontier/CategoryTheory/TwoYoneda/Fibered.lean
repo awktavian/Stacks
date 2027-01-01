@@ -398,9 +398,9 @@ end FiberedMor.OfFiberObj
 /-- The evaluation functor is essentially surjective. -/
 lemma fibYonedaEvaluation_essSurj (p : 𝒮 ⥤ 𝒞) [p.IsFibered] (U : 𝒞) :
     (fibYonedaEvaluation p U).EssSurj := by
-  refine ⟨fun y => ⟨FiberedMor.OfFiberObj.fiberedMor p U y.2, ⟨?_⟩⟩⟩
-  exact FiberedMor.OfFiberObj.fiberIso p U y.2
-    (FiberedMor.OfFiberObj.fiberedMor p U y.2).obj_over_unit
+  refine ⟨fun y => ⟨FiberedMor.OfFiberObj.fiberedMor p U y.property, ⟨?_⟩⟩⟩
+  exact FiberedMor.OfFiberObj.fiberIso p U y.property
+    (FiberedMor.OfFiberObj.fiberedMor p U y.property).obj_over_unit
 
 /-- **The 2-Yoneda lemma for fibred categories (Stacks 0GWI).** For a fibred category
 `p : 𝒮 ⥤ 𝒞` and an object `U : 𝒞`, the evaluation functor

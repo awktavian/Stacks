@@ -182,7 +182,7 @@ presentation has image killed by the base presentation, because the latter facto
 theorem baseChange_mem_basePresentationIdeal (X : Cᵒᵖ)
     (g : restrictedPresentationIdeal J u E a₂ e X) :
     (baseChange J u E).hom.app X g ∈ basePresentationIdeal J E a₂ e X :=
-  kernelIdeal_le_comap _ _ _ (hom_of_comp_eq (baseChange_comp_desc J u E a₂ e)) X g.2
+  kernelIdeal_le_comap _ _ _ (hom_of_comp_eq (baseChange_comp_desc J u E a₂ e)) X g.property
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- If the restricted presentation `𝒜₁[ℰ] ⟶ ℬ` is locally surjective then so is the base

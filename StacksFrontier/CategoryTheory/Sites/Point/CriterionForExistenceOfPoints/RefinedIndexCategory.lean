@@ -166,11 +166,11 @@ private lemma comp_eqToHom_leg_eq {j : N} {i i' : Instr J p j} (he : i = i') {X 
 private noncomputable def emptyInter (j : N) : Inter j (∅ : Finset (Instr J p j)) where
   X := p.obj j
   π := 𝟙 _
-  y i := notMem_empty_elim i.2
-  fac i := notMem_empty_elim i.2
+  y i := notMem_empty_elim i.property
+  fac i := notMem_empty_elim i.property
   lift := fun z _ _ => z
   lift_π := fun _ _ _ => Category.comp_id _
-  lift_y := fun _ _ _ i => notMem_empty_elim i.2
+  lift_y := fun _ _ _ i => notMem_empty_elim i.property
   hom_ext := fun _ _ h _ => by simpa using h
 
 open scoped Classical in
@@ -184,7 +184,7 @@ private noncomputable def insertY {j : N} {S : Finset (Instr J p j)} (M : Inter 
     pullback.fst (toBase i₀ M.π) (leg i₀) ≫ M.y ⟨(i : Instr J p j), h⟩
   else
     pullback.snd (toBase i₀ M.π) (leg i₀) ≫
-      eqToHom (congrArg mid ((Finset.mem_insert.1 i.2).resolve_right h)).symm
+      eqToHom (congrArg mid ((Finset.mem_insert.1 i.property).resolve_right h)).symm
 
 open scoped Classical in
 private lemma insertY_of_mem {j : N} {S : Finset (Instr J p j)} (M : Inter j S) (i₀ : Instr J p j)
@@ -198,7 +198,7 @@ private lemma insertY_of_notMem {j : N} {S : Finset (Instr J p j)} (M : Inter j 
     (h : (i : Instr J p j) ∉ S) :
     insertY M i₀ i =
       pullback.snd (toBase i₀ M.π) (leg i₀) ≫
-        eqToHom (congrArg mid ((Finset.mem_insert.1 i.2).resolve_right h)).symm :=
+        eqToHom (congrArg mid ((Finset.mem_insert.1 i.property).resolve_right h)).symm :=
   dite_eq_right h
 
 open scoped Classical in
@@ -234,12 +234,12 @@ private noncomputable def insertInter {j : N} {S : Finset (Instr J p j)} (M : In
     · rw [insertY_of_mem M i₀ i h, Category.assoc, M.fac ⟨(i : Instr J p j), h⟩, ← toBase_comp]
     · rw [insertY_of_notMem M i₀ i h]
       exact
-        comp_eqToHom_leg_eq ((Finset.mem_insert.1 i.2).resolve_right h).symm _ _
+        comp_eqToHom_leg_eq ((Finset.mem_insert.1 i.property).resolve_right h).symm _ _
           (insertInter_fac_self M i₀)
   lift := fun z c hc =>
     pullback.lift
-      (M.lift z (fun i => c ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.2⟩)
-        (fun i => hc ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.2⟩))
+      (M.lift z (fun i => c ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.property⟩)
+        (fun i => hc ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.property⟩))
       (c ⟨i₀, Finset.mem_insert_self i₀ S⟩)
       (by
         rw [← toBase_comp, M.lift_π]
@@ -252,14 +252,15 @@ private noncomputable def insertInter {j : N} {S : Finset (Instr J p j)} (M : In
     · rw [insertY_of_notMem M i₀ i h, pullback.lift_snd_assoc]
       exact
         comp_eqToHom_eq c ⟨i₀, Finset.mem_insert_self i₀ S⟩ i
-          ((Finset.mem_insert.1 i.2).resolve_right h).symm
+          ((Finset.mem_insert.1 i.property).resolve_right h).symm
   hom_ext := fun m m' hπ hy => by
     refine pullback.hom_ext ?_ ?_
     · refine M.hom_ext _ _ ?_ (fun i => ?_)
       · rw [Category.assoc, Category.assoc]
         exact hπ
-      · have hi := hy ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.2⟩
-        rw [insertY_of_mem M i₀ ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.2⟩ i.2] at hi
+      · have hi := hy ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.property⟩
+        rw [insertY_of_mem M i₀ ⟨(i : Instr J p j), Finset.mem_insert_of_mem i.property⟩
+            i.property] at hi
         rw [Category.assoc, Category.assoc]
         exact hi
     · have h₀ := hy ⟨i₀, Finset.mem_insert_self i₀ S⟩
@@ -304,8 +305,8 @@ compatible with the instructions of the target. -/
 private noncomputable def Inter.map {j j' : N} {S : Finset (Instr J p j)}
     {S' : Finset (Instr J p j')} (M : Inter j S) (M' : Inter j' S') (ψ : j ⟶ j')
     (hψ : ∀ i ∈ S', pullInstr ψ i ∈ S) : M.X ⟶ M'.X :=
-  M'.lift (M.π ≫ p.map ψ) (fun i => M.y ⟨pullInstr ψ i, hψ i i.2⟩)
-    (fun i => (M.fac ⟨pullInstr ψ i, hψ i i.2⟩).trans (toBase_pullInstr _ _ _))
+  M'.lift (M.π ≫ p.map ψ) (fun i => M.y ⟨pullInstr ψ i, hψ i i.property⟩)
+    (fun i => (M.fac ⟨pullInstr ψ i, hψ i i.property⟩).trans (toBase_pullInstr _ _ _))
 
 private lemma Inter.map_π {j j' : N} {S : Finset (Instr J p j)} {S' : Finset (Instr J p j')}
     (M : Inter j S) (M' : Inter j' S') (ψ : j ⟶ j') (hψ : ∀ i ∈ S', pullInstr ψ i ∈ S) :
@@ -314,7 +315,7 @@ private lemma Inter.map_π {j j' : N} {S : Finset (Instr J p j)} {S' : Finset (I
 
 private lemma Inter.map_y {j j' : N} {S : Finset (Instr J p j)} {S' : Finset (Instr J p j')}
     (M : Inter j S) (M' : Inter j' S') (ψ : j ⟶ j') (hψ : ∀ i ∈ S', pullInstr ψ i ∈ S) (i : S') :
-    M.map M' ψ hψ ≫ M'.y i = M.y ⟨pullInstr ψ i, hψ i i.2⟩ :=
+    M.map M' ψ hψ ≫ M'.y i = M.y ⟨pullInstr ψ i, hψ i i.property⟩ :=
   M'.lift_y _ _ _ _
 
 /-- The wide fibre product over the empty set of instructions is `p j`. -/
@@ -326,9 +327,10 @@ private noncomputable def interEmptyIso
     where
   hom := (inter hpb j ∅).π
   inv :=
-    (inter hpb j ∅).lift (𝟙 _) (fun i => notMem_empty_elim i.2) (fun i => notMem_empty_elim i.2)
+    (inter hpb j ∅).lift (𝟙 _) (fun i => notMem_empty_elim i.property) (fun i =>
+        notMem_empty_elim i.property)
   hom_inv_id := by
-    refine (inter hpb j ∅).hom_ext _ _ ?_ (fun i => notMem_empty_elim i.2)
+    refine (inter hpb j ∅).hom_ext _ _ ?_ (fun i => notMem_empty_elim i.property)
     rw [Category.assoc, (inter hpb j ∅).lift_π, Category.id_comp, Category.comp_id]
   inv_hom_id := by rw [(inter hpb j ∅).lift_π]
 
@@ -401,8 +403,8 @@ target pull back into those of the source. -/
     ⟨⟨𝟙 x.j, fun i hi => by
         rw [pullInstr_id]; exact hi⟩⟩
   comp {x y z} m₁ m₂ :=
-    ⟨⟨m₁.down.1 ≫ m₂.down.1, fun i hi => by
-        rw [pullInstr_comp]; exact m₁.down.2 _ (m₂.down.2 i hi)⟩⟩
+    ⟨⟨m₁.down.val ≫ m₂.down.val, fun i hi => by
+        rw [pullInstr_comp]; exact m₁.down.property _ (m₂.down.property i hi)⟩⟩
   id_comp _ := congrArg ULift.up (Subtype.ext (Category.id_comp _))
   comp_id _ := congrArg ULift.up (Subtype.ext (Category.comp_id _))
   assoc _ _ _ := congrArg ULift.up (Subtype.ext (Category.assoc _ _ _))
@@ -428,7 +430,7 @@ private lemma nodeComp_down {x y z : Node J p κ} (m₁ : x ⟶ y) (m₂ : y ⟶
 
 private lemma nodeHom_down_congr {x y : Node J p κ} {m m' : x ⟶ y} (h : m = m') :
     (m.down : x.j ⟶ y.j) = m'.down :=
-  congrArg (fun n : ULift _ => (n.down : Subtype _).1) h
+  congrArg (fun n : ULift _ => (n.down : Subtype _).val) h
 
 open scoped Classical in
 /-- **A node pulled back along a morphism of `N`.** The instructions of a node `x`, pulled back
@@ -515,10 +517,11 @@ private lemma node_cone_objs [IsCofiltered N] (x y : Node J p κ) :
   classical
   obtain ⟨b₀, u₀, v₀, -⟩ := IsCofilteredOrEmpty.cone_objs x.j y.j
   obtain ⟨b₁, r, hr⟩ :=
-    exists_forall_comp_eq (ι := { q : ↥x.S × ↥y.S // q.1.1.c = q.2.1.c }) (A := fun q =>
-      (sk N).obj q.1.1.1.c.jj) (fun q => u₀ ≫ q.1.1.1.φ)
+    exists_forall_comp_eq (ι := { q : ↥x.S × ↥y.S // q.1.val.c = q.2.val.c }) (A := fun q =>
+      (sk N).obj q.val.1.val.c.jj) (fun q => u₀ ≫ q.val.1.val.φ)
       (fun q =>
-        v₀ ≫ q.1.2.1.φ ≫ eqToHom (congrArg (fun c : CovData J p => (sk N).obj c.jj) q.2).symm)
+        v₀ ≫ q.val.2.val.φ ≫
+            eqToHom (congrArg (fun c : CovData J p => (sk N).obj c.jj) q.property).symm)
   have key : ∀ i ∈ (x.pull (r ≫ u₀)).S, ∀ i' ∈ (y.pull (r ≫ v₀)).S, i.c = i'.c → i = i' := by
     rintro i hi i' hi' hcc
     obtain ⟨⟨ca, ka, φa⟩, ha, rfl⟩ := Finset.mem_image.1 hi
@@ -552,7 +555,7 @@ private lemma node_cone_maps [IsCofiltered N] ⦃x y : Node J p κ⦄ (m₁ m₂
     ∃ (z : Node J p κ) (r : z ⟶ x), r ≫ m₁ = r ≫ m₂ := by
   classical
   obtain ⟨b₀, r₀, hr₀⟩ :=
-    IsCofilteredOrEmpty.cone_maps (m₁.down.1 : x.j ⟶ y.j) (m₂.down.1 : x.j ⟶ y.j)
+    IsCofilteredOrEmpty.cone_maps (m₁.down.val : x.j ⟶ y.j) (m₂.down.val : x.j ⟶ y.j)
   exact ⟨x.pull r₀, nodeHom r₀ (fun _ hi => Finset.mem_image_of_mem _ hi), nodeHom_ext _ _ hr₀⟩
 
 private lemma node_nonempty [IsCofiltered N] : Nonempty (Node J p κ) := by
@@ -576,11 +579,11 @@ private def refIncl (J : GrothendieckTopology C) (p : N ⥤ C) (κ : ∀ c : Cov
 
 private lemma refIncl_full : (refIncl J p κ).Full
     where
-  map_surjective {_ _} m := ⟨m.down.1, congrArg ULift.up (Subtype.ext rfl)⟩
+  map_surjective {_ _} m := ⟨m.down.val, congrArg ULift.up (Subtype.ext rfl)⟩
 
 private lemma refIncl_faithful : (refIncl J p κ).Faithful
     where
-  map_injective {_ _} {_ _} h := congrArg (fun m : ULift _ => (m.down : Subtype _).1) h
+  map_injective {_ _} {_ _} h := congrArg (fun m : ULift _ => (m.down : Subtype _).val) h
 
 /-- Every node maps to its own underlying index of `N`, forgetting its instructions; the underlying
 morphism of `N` is the identity. Under `Stacks.SitePoints.UniformRefinement.refSystem` this is the
@@ -621,19 +624,19 @@ target pull back into those of the source, so the projections of the source are 
 with the instructions of the target. -/
 private noncomputable def refMap {x y : Node J p κ} (m : x ⟶ y) :
     (inter hpb x.j x.S).X ⟶ (inter hpb y.j y.S).X :=
-  (inter hpb x.j x.S).map (inter hpb y.j y.S) m.down.1 m.down.2
+  (inter hpb x.j x.S).map (inter hpb y.j y.S) m.down.val m.down.property
 
 private lemma refMap_π {x y : Node J p κ} (m : x ⟶ y) :
-    refMap hpb m ≫ (inter hpb y.j y.S).π = (inter hpb x.j x.S).π ≫ p.map m.down.1 :=
+    refMap hpb m ≫ (inter hpb y.j y.S).π = (inter hpb x.j x.S).π ≫ p.map m.down.val :=
   Inter.map_π _ _ _ _
 
 private lemma refMap_π_assoc {x y : Node J p κ} (m : x ⟶ y) {Z : C} (f : p.obj y.j ⟶ Z) :
-    refMap hpb m ≫ (inter hpb y.j y.S).π ≫ f = (inter hpb x.j x.S).π ≫ p.map m.down.1 ≫ f := by
+    refMap hpb m ≫ (inter hpb y.j y.S).π ≫ f = (inter hpb x.j x.S).π ≫ p.map m.down.val ≫ f := by
   rw [← Category.assoc, refMap_π, Category.assoc]
 
 private lemma refMap_y {x y : Node J p κ} (m : x ⟶ y) (i : y.S) :
     refMap hpb m ≫ (inter hpb y.j y.S).y i =
-      (inter hpb x.j x.S).y ⟨pullInstr m.down.1 i, m.down.2 i i.2⟩ :=
+      (inter hpb x.j x.S).y ⟨pullInstr m.down.val i, m.down.property i i.property⟩ :=
   Inter.map_y _ _ _ _ _
 
 /-- Functoriality of `Stacks.SitePoints.UniformRefinement.refMap`, read on the projections of the
@@ -641,19 +644,21 @@ wide fibre product. -/
 private lemma refMap_y_comp {x y z : Node J p κ} (m₁ : x ⟶ y) (m₂ : y ⟶ z) (i : z.S) :
     refMap hpb (m₁ ≫ m₂) ≫ (inter hpb z.j z.S).y i =
       refMap hpb m₁ ≫ refMap hpb m₂ ≫ (inter hpb z.j z.S).y i := by
-  have h₂ : pullInstr m₂.down.1 (i : Instr J p z.j) ∈ y.S := m₂.down.2 i i.2
-  have h₁ : pullInstr m₁.down.1 (pullInstr m₂.down.1 (i : Instr J p z.j)) ∈ x.S := m₁.down.2 _ h₂
+  have h₂ : pullInstr m₂.down.val (i : Instr J p z.j) ∈ y.S := m₂.down.property i i.property
+  have h₁ : pullInstr m₁.down.val (pullInstr m₂.down.val
+      (i : Instr J p z.j)) ∈ x.S := m₁.down.property _ h₂
   have e₁ :
     refMap hpb (m₁ ≫ m₂) ≫ (inter hpb z.j z.S).y i =
-      (inter hpb x.j x.S).y ⟨pullInstr m₁.down.1 (pullInstr m₂.down.1 (i : Instr J p z.j)), h₁⟩ :=
+      (inter hpb x.j x.S).y ⟨pullInstr m₁.down.val
+          (pullInstr m₂.down.val (i : Instr J p z.j)), h₁⟩ :=
     (refMap_y hpb (m₁ ≫ m₂) i).trans
       (Inter.y_pullInstr_comp (inter hpb x.j x.S) (nodeComp_down m₁ m₂) _ h₁)
   have e₂ :
     refMap hpb m₁ ≫ refMap hpb m₂ ≫ (inter hpb z.j z.S).y i =
       (inter hpb x.j x.S).y
-        ⟨pullInstr m₁.down.1 (pullInstr m₂.down.1 (i : Instr J p z.j)), h₁⟩ := by
+        ⟨pullInstr m₁.down.val (pullInstr m₂.down.val (i : Instr J p z.j)), h₁⟩ := by
     rw [refMap_y hpb m₂ i]
-    exact refMap_y hpb m₁ ⟨pullInstr m₂.down.1 (i : Instr J p z.j), h₂⟩
+    exact refMap_y hpb m₁ ⟨pullInstr m₂.down.val (i : Instr J p z.j), h₂⟩
   exact e₁.trans e₂.symm
 
 /-- The refined system: the functor sending a node to its wide fibre product. -/
@@ -686,7 +691,7 @@ morphism of `N`. This is `Stacks.SitePoints.UniformRefinement.refMap_π` read th
 00YP into statements about the wide fibre products. -/
 private lemma refSystem_map_comp_refIso_hom_app {x : Node J p κ} {j : N}
     (m : x ⟶ (refIncl J p κ).obj j) :
-    (refSystem hpb κ).map m ≫ (refIso hpb κ).hom.app j = (inter hpb x.j x.S).π ≫ p.map m.down.1 :=
+    (refSystem hpb κ).map m ≫ (refIso hpb κ).hom.app j = (inter hpb x.j x.S).π ≫ p.map m.down.val :=
   refMap_π hpb m
 
 /-- The defining square of a node's wide fibre product, read through

@@ -107,7 +107,7 @@ affine opens of the base and the cardinality of the graded ring of sections over
 them. Then `size (Proj_S(𝒜)) ≤ c`. -/
 theorem size_relativeProj_le (s : Situation.{u}) {c : Cardinal.{u}} (hc : ℵ₀ ≤ c)
     (hbase : #s.base.affineOpens ≤ c)
-    (hsec : ∀ W : s.base.affineOpens, #(s.sectionRing W.1) ≤ c) :
+    (hsec : ∀ W : s.base.affineOpens, #(s.sectionRing W.val) ≤ c) :
     (relativeProj s).size ≤ c := by
   have : Nonempty s.base.affineOpens := ⟨⟨⊥, AlgebraicGeometry.isAffineOpen_bot s.base⟩⟩
   refine AlgebraicGeometry.Scheme.size_le_of_isOpenImmersion_cover (relativeProjChart s)
@@ -130,7 +130,7 @@ blowing up of Stacks 085Q, and on the blowing up of an algebraic space at a clos
 Stacks 0BHE. -/
 theorem contains_relativeProj (B : BigFppfSite.{u}) (s : Situation.{u}) {c : Cardinal.{u}}
     (hc : c < B.cutoff) (hbase : s.base.size ≤ c)
-    (hsec : ∀ W : s.base.affineOpens, #(s.sectionRing W.1) ≤ c) :
+    (hsec : ∀ W : s.base.affineOpens, #(s.sectionRing W.val) ≤ c) :
     B.Contains (Situation.relativeProj s) :=
   (Situation.size_relativeProj_le s ((Scheme.aleph0_le_size s.base).trans hbase)
     ((Scheme.mk_affineOpens_le_size s.base).trans hbase) hsec).trans_lt hc

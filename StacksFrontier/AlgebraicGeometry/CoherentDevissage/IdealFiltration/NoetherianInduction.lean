@@ -609,7 +609,7 @@ private theorem exists_integralFiltrationData {X : Scheme.{u}} [IsNoetherian X]
     · exact ⟨integralFiltrationData_of_isZero (isZero_of_supp_eq_empty G (hs.trans he))⟩
     by_cases hp : IsPreirreducible (T : Set X)
     · exact exists_integralFiltrationData_of_irreducible_support T
-        ⟨Set.nonempty_iff_ne_empty.mpr he, hp⟩ hsmall G hs
+        ⟨Set.ne_empty_iff_nonempty.mp he, hp⟩ hsmall G hs
     · rw [isPreirreducible_iff_isClosed_union_isClosed] at hp
       push Not at hp
       obtain ⟨Z₁, Z₂, hZ₁, hZ₂, hcover, hn₁, hn₂⟩ := hp

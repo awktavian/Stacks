@@ -95,7 +95,7 @@ theorem rationalFunctionPrincipalDivisorCycle_coe {n : ℤ}
     letI := (canonicalGenericFractionEmbedding D sX hX hint).nontrivial
     letI := (canonicalGenericFractionEmbedding D sX hX hint).isNoetherianRing
     letI := (canonicalGenericFractionEmbedding D sX hX hint).krullDimLE
-    (rationalFunctionPrincipalDivisorCycle D sX hX hint hn f).1 =
+    (rationalFunctionPrincipalDivisorCycle D sX hX hint hn f).val =
       principalDivisorCycleCoefficients D sX hX hint.isDecentSpace
         (canonicalGenericFractionEmbedding D sX hX hint).emb
         (f : rationalFunctions D.site D.base D.base_mem hX.1)
@@ -109,7 +109,7 @@ theorem rationalFunctionPrincipalDivisorCycle_toIntegralClosedSubspace {n : ℤ}
     (hn : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
     (f : (rationalFunctions D.site D.base D.base_mem hX.1)ˣ)
     (Z : PrimeDivisor D.site D.base D.base_mem X) :
-    (rationalFunctionPrincipalDivisorCycle D sX hX hint hn f).1
+    (rationalFunctionPrincipalDivisorCycle D sX hX hint hn f).val
         (Z.toIntegralClosedSubspace D.site D.base D.base_mem) =
       (canonicalGenericFractionEmbedding D sX hX hint).ord f Z :=
   let := (canonicalGenericFractionEmbedding D sX hX hint).nontrivial

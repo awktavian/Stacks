@@ -165,7 +165,7 @@ private theorem isCoherent_biproduct_aux :
     obtain ⟨i⟩ : Nonempty J := Fintype.card_pos_iff.mp (by omega)
     have hcard' := card_subtype_ne_eq i hcard
     have hSE := shortExact_kernelSequence_biproduct_π E i
-    have hrest := ih (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => h j.1
+    have hrest := ih (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => h j.val
     let P : ObjectProperty X.Modules := fun M => M.IsCoherent
     let : P.IsWeakSerreClass := _root_.SheafOfModules.coherentModules_isWeakSerreClass
     exact P.prop_X₂_of_shortExact hSE
@@ -198,7 +198,7 @@ private theorem isZero_cohomologyOverField_biproduct_aux (n : ℕ) :
     obtain ⟨i⟩ : Nonempty J := Fintype.card_pos_iff.mp (by omega)
     have hcard' := card_subtype_ne_eq i hcard
     have hSE := shortExact_kernelSequence_biproduct_π E i
-    have hrest := ih (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => h j.1
+    have hrest := ih (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => h j.val
     exact isZero_cohomologyOverField_of_shortExact k f hSE n
       (hrest.of_iso (cohomologyOverFieldIso k f (kernelBiproductπIso E i) n)) (h i)
 
@@ -235,7 +235,7 @@ private theorem eulerCharacteristic_biproduct_aux [IsProper f] (N : ℕ) :
     have hcard' := card_subtype_ne_eq i hcard
     have hSE := shortExact_kernelSequence_biproduct_π E i
     have hE' : ∀ j : {j // j ≠ i}, (Subtype.restrict (fun j => j ≠ i) E j).IsCoherent :=
-      fun j => hE j.1
+      fun j => hE j.val
     have hE'b : (⨁ Subtype.restrict (fun j => j ≠ i) E).IsCoherent :=
       isCoherent_biproduct_aux _ _ hcard' hE'
     have hkerC : (kernel (biproduct.π E i)).IsCoherent := by
@@ -246,13 +246,13 @@ private theorem eulerCharacteristic_biproduct_aux [IsProper f] (N : ℕ) :
         FiniteDimensional k (cohomologyOverField k f (kernel (biproduct.π E i)) n) := by
       intro n hn
       have := finiteDimensional_cohomologyOverField_biproduct k f
-        (Subtype.restrict (fun j => j ≠ i) E) n fun j => hfin j.1 n hn
+        (Subtype.restrict (fun j => j ≠ i) E) n fun j => hfin j.val n hn
       exact Module.Finite.equiv
         (cohomologyOverFieldIso k f (kernelBiproductπIso E i) n).toLinearEquiv.symm
     have hkervan : ∀ n, N ≤ n →
         IsZero (cohomologyOverField k f (kernel (biproduct.π E i)) n) := fun n hn =>
       (isZero_cohomologyOverField_biproduct_aux k f n _
-          (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => hvan j.1 n hn).of_iso
+          (Subtype.restrict (fun j => j ≠ i) E) hcard' fun j => hvan j.val n hn).of_iso
         (cohomologyOverFieldIso k f (kernelBiproductπIso E i) n)
     have hadd : @eulerCharacteristic k _ X f _ (⨁ E) hEb =
         @eulerCharacteristic k _ X f _ (kernel (biproduct.π E i)) hkerC +
@@ -269,7 +269,7 @@ private theorem eulerCharacteristic_biproduct_aux [IsProper f] (N : ℕ) :
       @eulerCharacteristic_eq_of_iso k _ X f _ (kernel (biproduct.π E i))
         (⨁ Subtype.restrict (fun j => j ≠ i) E) hkerC hE'b (kernelBiproductπIso E i),
       ih (Subtype.restrict (fun j => j ≠ i) E) hcard' hE' hE'b
-        (fun j n hn => hfin j.1 n hn) fun j n hn => hvan j.1 n hn]
+        (fun j n hn => hfin j.val n hn) fun j n hn => hvan j.val n hn]
     rw [hsub]
     exact Finset.sum_erase_add _ _ (Finset.mem_univ i)
 

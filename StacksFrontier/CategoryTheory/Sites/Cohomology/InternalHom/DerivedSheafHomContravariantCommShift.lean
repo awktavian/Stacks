@@ -76,6 +76,10 @@ localization survives in the hypothesis that is left.
 * [Stacks Project, Tag 08DH](https://stacks.math.columbia.edu/tag/08DH)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -223,16 +227,14 @@ theorem derivedSheafHomSourceShiftIsoOfKInjective_hom_naturality
       ((CategoryTheory.shiftFunctor
         (CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
         b).map u) v
-  rw [derivedSheafHomSourceShiftIsoOfKInjective_hom,
-    derivedSheafHomSourceShiftIsoOfKInjective_hom, Category.assoc,
-    reassoc_of% hn,
-    reassoc_of% hs, CategoryTheory.Functor.commShiftIso_hom_naturality_assoc, ht]
-  simp only [Category.assoc]
+  simp only [derivedSheafHomSourceShiftIsoOfKInjective_hom, Category.assoc]
+  simp only [reassoc_of% hn]
+  simp only [reassoc_of% hs]
+  simp only [CategoryTheory.Functor.commShiftIso_hom_naturality_assoc, ht]
 
 variable [HasSheafify X.J AddCommGrpCat.{u}]
   [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-omit [HasSheafify X.J AddCommGrpCat] [X.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The contravariant commutation of the derived internal Hom with the translation is natural
 in both variables for arbitrary morphisms of `D(O)`** — equivalently, the identification
 `RSheafHom(K[b], L) ≅ RSheafHom(K, L)[-b]` does not depend on the chosen K-injective models. For
@@ -313,7 +315,6 @@ def derivedSheafHomSourceShiftIso'
       (((derivedSheafHomBifunctor X).obj (op K)).obj L)⟦c⟧ :=
   derivedSheafHomSourceShiftIso X K L b ≪≫ eqToIso (by rw [show -b = c from by omega])
 
-omit [HasSheafify X.J AddCommGrpCat] [X.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- At `c = -b` the general-position commutation is the one of
 `AlgebraicGeometry.RingedSite.derivedSheafHomSourceShiftIso`. -/
 theorem derivedSheafHomSourceShiftIso'_eq
@@ -325,7 +326,6 @@ theorem derivedSheafHomSourceShiftIso'_eq
   simp only [derivedSheafHomSourceShiftIso', Iso.trans_hom, eqToIso.hom, eqToHom_refl,
     Category.comp_id]
 
-omit [HasSheafify X.J AddCommGrpCat] [X.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- **The contravariant commutation is natural in the contravariant variable alone**: the
 special case `ψ = 𝟙` of
 `AlgebraicGeometry.RingedSite.derivedSheafHomSourceShiftIso_hom_naturality`, which is the
@@ -349,7 +349,6 @@ theorem derivedSheafHomSourceShiftIso_hom_naturality_left
     Category.comp_id] at h
   exact h
 
-omit [HasSheafify X.J AddCommGrpCat] [X.J.WEqualsLocallyBijective AddCommGrpCat] in
 /-- The same naturality square for the general-position commutation
 `AlgebraicGeometry.RingedSite.derivedSheafHomSourceShiftIso'`. -/
 theorem derivedSheafHomSourceShiftIso'_hom_naturality_left

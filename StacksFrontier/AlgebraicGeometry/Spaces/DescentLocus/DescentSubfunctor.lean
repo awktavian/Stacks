@@ -42,7 +42,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.1 X.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The descent condition along a composite is the descent condition for the base change.**
 For `q : Y₀ ⟶ Y` and `h : T ⟶ Y₀`, the descent condition for `f` and `E` at `h ≫ q` is the descent
@@ -90,8 +90,8 @@ theorem hasDescentAt_of_forall_chart
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y)
-    (h : ∀ y : points B S hS Y'.1, ∃ V : SmallEtale B S hS Y'.1,
-      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.1.left) V.1.hom) ∧
+    (h : ∀ y : points B S hS Y'.obj, ∃ V : SmallEtale B S hS Y'.obj,
+      y ∈ Set.range (pointsMap B S hS (yoneda.obj V.obj.left) V.obj.hom) ∧
         HasDescentAt f E (chartToSpace B S hS Y' V ≫ g)) :
     HasDescentAt f E g := by
   rw [hasDescentAt_iff_descendsAlong]
@@ -104,14 +104,14 @@ end
 
 /-! ### The descent subfunctor -/
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.1 X.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The candidate locus of Stacks 0D23.** The subfunctor of `Y` of the points `y : h_T ⟶ Y` at
 which the descent condition holds. -/
-def descentSubfunctor : Subfunctor Y.1 where
+def descentSubfunctor : Subfunctor Y.obj where
   obj U := {y | HasDescentAt f E (sectionMap U.unop y)}
   map {U V} i y hy := by
-    change HasDescentAt f E (sectionMap V.unop (Y.1.map i.unop.op y))
+    change HasDescentAt f E (sectionMap V.unop (Y.obj.map i.unop.op y))
     rw [sectionMap_map]
     exact HasDescentAt.comp f E hy _
 
@@ -125,11 +125,11 @@ theorem isEtaleLocalOnSource_descentSubfunctor
   refine hasDescentAt_of_forall_chart f E hiso _ fun y => ?_
   obtain ⟨W, hW, hmem⟩ := hx y
   refine ⟨W, hW, ?_⟩
-  have h : HasDescentAt f E (sectionMap W.1.left (Y.1.map (yonedaEquiv W.1.hom).op x)) := hmem
+  have h : HasDescentAt f E (sectionMap W.obj.left (Y.obj.map (yonedaEquiv W.obj.hom).op x)) := hmem
   rw [sectionMap_map] at h
   have e : chartToSpace B S hS (representedAlgebraicSpace B S hS T) W =
-      representedSpaceMap B S hS (yonedaEquiv W.1.hom) :=
-    InducedCategory.hom_ext (yoneda_map_yonedaEquiv W.1.hom).symm
+      representedSpaceMap B S hS (yonedaEquiv W.obj.hom) :=
+    InducedCategory.hom_ext (yoneda_map_yonedaEquiv W.obj.hom).symm
   rwa [e]
 
 /-- **A morphism factors through the candidate locus exactly when the descent condition holds
@@ -138,16 +138,16 @@ theorem exists_lift_descentSubfunctor_iff
     (hiso : ∀ {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y),
       IsIso (structureSharp B S hS (pullback.snd f g)))
     {Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) :
-    (∃ g' : Y'.1 ⟶ (descentSubfunctor f E).toFunctor, g' ≫ (descentSubfunctor f E).ι = g.hom) ↔
+    (∃ g' : Y'.obj ⟶ (descentSubfunctor f E).toFunctor, g' ≫ (descentSubfunctor f E).ι = g.hom) ↔
       HasDescentAt f E g := by
   constructor
   · rintro ⟨g', hg'⟩
     refine hasDescentAt_of_forall_chart f E hiso g fun y => ?_
-    obtain ⟨V, hV⟩ := exists_smallEtale_mem_range B S hS Y'.2 y
+    obtain ⟨V, hV⟩ := exists_smallEtale_mem_range B S hS Y'.property y
     refine ⟨V, hV, ?_⟩
-    have hx : HasDescentAt f E (sectionMap V.1.left (g'.app _ (yonedaEquiv V.1.hom)).1) :=
-      (g'.app _ (yonedaEquiv V.1.hom)).2
-    have heq : (g'.app _ (yonedaEquiv V.1.hom)).1 = g.hom.app _ (yonedaEquiv V.1.hom) := by
+    have hx : HasDescentAt f E (sectionMap V.obj.left (g'.app _ (yonedaEquiv V.obj.hom)).val) :=
+      (g'.app _ (yonedaEquiv V.obj.hom)).property
+    have heq : (g'.app _ (yonedaEquiv V.obj.hom)).val = g.hom.app _ (yonedaEquiv V.obj.hom) := by
       rw [← hg']
       rfl
     rwa [heq, sectionMap_app, sectionMap_yonedaEquiv] at hx

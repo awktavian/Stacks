@@ -209,8 +209,8 @@ lemma exists_isCovering_of_presieves (J : Pretopology C) (V : FormalCoproduct.{m
     { f := fun p => p.1, φ := fun p => p.2.val.2 }, ?_, fun i => i.2.property⟩
   intro i
   have hEq : Presieve.ofArrows
-      (fun j : {p : (Σ j : V.I, (R j).uncurry) // p.1 = i} => j.1.2.val.1)
-      (fun j => j.1.2.val.2 ≫ eqToHom (congrArg V.obj j.2)) = R i := by
+      (fun j : {p : (Σ j : V.I, (R j).uncurry) // p.1 = i} => j.val.2.val.1)
+      (fun j => j.val.2.val.2 ≫ eqToHom (congrArg V.obj j.property)) = R i := by
     apply le_antisymm
     · intro Y f hf
       rcases hf with ⟨j⟩

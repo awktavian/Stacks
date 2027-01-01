@@ -173,11 +173,12 @@ variable {C : Type u} [SmallCategory C] [HasEqualizers C] [HasPullbacks C] (J : 
   (OC : Sheaf J.toGrothendieck CommRingCat.{u})
   (T : LocalSerreFamily.{u} (pretopologyRingedSite J OC))
 
+omit [HasEqualizers C] in
 /-- **Cohomology over `V_i` of a module of `A` vanishes above `d_V`.** For `V` in the set `B`
 of condition 0DC4 and a member `V_i` of a distinguished covering of `V`, `H^p(V_i, F)` is
 `H^p(V_i → V, F|_V)` (Stacks 03F3), which vanishes for `p > d_V` because `F|_V` lies in `A_V`. -/
-theorem isZero_moduleCohomology_of_globalProperty (V : C) (hV : T.bound.B V)
-    (𝒰 : PreZeroHypercover.{u} V) (h𝒰 : (T.bound.coverings V hV).cov 𝒰) (i : 𝒰.I₀) (p : ℕ)
+theorem isZero_moduleCohomology_of_globalProperty (V : C) (hV : V ∈ T.bound.B)
+    (𝒰 : PreZeroHypercover.{u} V) (h𝒰 : 𝒰 ∈ (T.bound.coverings V hV).cov) (i : 𝒰.I₀) (p : ℕ)
     (hp : T.bound.degreeBound V hV < (p : ℤ))
     (F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf OC))
     (hF : LocalSerreFamily.globalProperty _ T F) :
@@ -228,8 +229,8 @@ vanishes for `p > d_V`, because `F_{n,i}` lies in `A_{U_{n,i}}`, hence `F_{n,i}|
 0DC2. -/
 theorem isZero_moduleCohomology_totalLocalSerre (n : SimplexCategory)
     (i : (H.toSimplicialObject.obj (op n)).I) (W : Over ((H.toSimplicialObject.obj (op n)).obj i))
-    (hW : T.bound.B W.left) (𝒱 : PreZeroHypercover.{u} W.left)
-    (h𝒱 : (T.bound.coverings W.left hW).cov 𝒱) (k : 𝒱.I₀) (p : ℕ)
+    (hW : W.left ∈ T.bound.B) (𝒱 : PreZeroHypercover.{u} W.left)
+    (h𝒱 : 𝒱 ∈ (T.bound.coverings W.left hW).cov) (k : 𝒱.I₀) (p : ℕ)
     (hp : T.bound.degreeBound W.left hW < (p : ℤ))
     (F : SheafOfModules.{u}
       ((hypercoveringSituation J H).totalRingSheaf (hypercoveringRingedAugmentation J H OC).O))

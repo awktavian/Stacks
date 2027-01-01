@@ -162,7 +162,7 @@ private lemma subsingleton_moduleSheafification
     (hP : ∀ X, Q X → Subsingleton (P.obj (op X)))
     (X : D) (hX : Q X) :
     Subsingleton (((moduleSheafification O).obj P).val.obj (op X)) := by
-  show Subsingleton ((sheafify JD P.presheaf).obj (op X))
+  change Subsingleton ((sheafify JD P.presheaf).obj (op X))
   exact subsingleton_sheafify JD P.presheaf Q hQ hP X hX
 
 /-- **Vanishing of a higher direct image along a refining family.** Let `Q` be a family of
@@ -227,7 +227,7 @@ private lemma pushforward_preservesFiniteLimits
   let H : SheafOfModules.{w} OD ⥤ Dᵒᵖ ⥤ AddCommGrpCat.{w} :=
     SheafOfModules.forget.{w} OD ⋙ PresheafOfModules.toPresheaf OD.obj
   have : PreservesFiniteLimits (SheafOfModules.pushforward.{w} φ ⋙ H) := by
-    show PreservesFiniteLimits
+    change PreservesFiniteLimits
       ((SheafOfModules.forget OC ⋙ PresheafOfModules.toPresheaf OC.obj) ⋙
         (Functor.whiskeringLeft _ _ AddCommGrpCat.{w}).obj g.op)
     exact comp_preservesFiniteLimits _ _
@@ -274,7 +274,7 @@ private lemma flatPart_covering
       apply Sieve.generate_mono
       rintro Z g ⟨W, h, hh⟩
       refine ⟨?_, flat_pullback_snd_map G h f hh.2⟩
-      show V (pullback.snd h f ≫ f)
+      change V (pullback.snd h f ≫ f)
       rw [← pullback.condition]
       exact V.downward_closed hh.1 _
   | transitive X V W hV hW ih ih' =>
@@ -334,7 +334,7 @@ private lemma exists_flat_presieve_over
   · intro Y f hf
     simpa only [W, OrderIso.symm_apply_apply] using (Sieve.overEquiv_symm_iff W f).mpr hf.1
   · rw [GrothendieckTopology.mem_over_iff]
-    show (Sieve.overEquiv X)
+    change (Sieve.overEquiv X)
       (Sieve.generate (Presieve.functorPullback (Over.forget S) A)) ∈ P.toGrothendieck X.left
     rw [← Sieve.overEquiv_symm_generate, OrderIso.apply_symm_apply]
     exact flatPart_covering G P hP W hV
@@ -349,44 +349,44 @@ family of objects flat over `S`: the covering morphisms are open immersions, hen
 private lemma zariski_flat_refinement (B : AlgebraicGeometry.BigZariskiSite.{u})
     (S : B.Schemes) :
     ∀ X, Flat ((Over.post B.inclusion).obj X).hom →
-      ∀ V ∈ AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2 X,
+      ∀ V ∈ AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property X,
       ∃ R : Presieve X, R ≤ V.arrows ∧
-        Sieve.generate R ∈ AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2 X ∧
+        Sieve.generate R ∈ AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property X ∧
         ∀ ⦃Y⦄ (f : Y ⟶ X), R f → Flat ((Over.post B.inclusion).obj Y).hom := by
   let : PreservesLimitsOfShape WalkingCospan
       (Over.post B.inclusion ⋙ Over.forget (B.inclusion.obj S)) := by
-    show PreservesLimitsOfShape WalkingCospan (Over.forget S ⋙ B.inclusion)
+    change PreservesLimitsOfShape WalkingCospan (Over.forget S ⋙ B.inclusion)
     infer_instance
   apply exists_flat_presieve_of_precoverage (Over.post B.inclusion)
-    (AlgebraicGeometry.BigZariskiOver.precoverage B S.1 S.2)
+    (AlgebraicGeometry.BigZariskiOver.precoverage B S.obj S.property)
   rintro X R ⟨E, rfl, hE⟩ Y f ⟨i⟩
   have h := (Scheme.ofArrows_mem_precoverage_iff (@IsOpenImmersion)).mp
     (show (E.map (Over.forget S ⋙ B.inclusion)).presieve₀ ∈
       Scheme.precoverage (@IsOpenImmersion) _ from hE.1)
   have : IsOpenImmersion ((Over.forget S ⋙ B.inclusion).map (E.f i)) := h.2 i
-  show Flat ((Over.forget S ⋙ B.inclusion).map (E.f i))
+  change Flat ((Over.forget S ⋙ B.inclusion).map (E.f i))
   infer_instance
 
 /-- On the big étale site over `S`, every covering of an object flat over `S` is refined by a
 family of objects flat over `S`: the covering morphisms are étale, hence flat. -/
 private lemma etale_flat_refinement (B : AlgebraicGeometry.BigEtaleSite.{u}) (S : B.Scheme) :
     ∀ X, Flat ((Over.post B.inclusion).obj X).hom →
-      ∀ V ∈ AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2 X,
+      ∀ V ∈ AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property X,
       ∃ R : Presieve X, R ≤ V.arrows ∧
-        Sieve.generate R ∈ AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2 X ∧
+        Sieve.generate R ∈ AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property X ∧
         ∀ ⦃Y⦄ (f : Y ⟶ X), R f → Flat ((Over.post B.inclusion).obj Y).hom := by
   let : PreservesLimitsOfShape WalkingCospan
       (Over.post B.inclusion ⋙ Over.forget (B.inclusion.obj S)) := by
-    show PreservesLimitsOfShape WalkingCospan (Over.forget S ⋙ B.inclusion)
+    change PreservesLimitsOfShape WalkingCospan (Over.forget S ⋙ B.inclusion)
     infer_instance
   apply exists_flat_presieve_of_precoverage (Over.post B.inclusion)
-    (AlgebraicGeometry.BigEtaleOver.precoverage B S.1 S.2)
+    (AlgebraicGeometry.BigEtaleOver.precoverage B S.obj S.property)
   rintro X R ⟨E, rfl, hE⟩ Y f ⟨i⟩
   have h := (Scheme.ofArrows_mem_precoverage_iff (@Etale)).mp
     (show (E.map (Over.forget S ⋙ B.inclusion)).presieve₀ ∈
       Scheme.precoverage (@Etale) _ from hE.1)
   have : Etale ((Over.forget S ⋙ B.inclusion).map (E.f i)) := h.2 i
-  show Flat ((Over.forget S ⋙ B.inclusion).map (E.f i))
+  change Flat ((Over.forget S ⋙ B.inclusion).map (E.f i))
   infer_instance
 
 /-- On the big smooth site over `S`, every covering of an object flat over `S` is refined by a
@@ -394,9 +394,9 @@ family of objects flat over `S`: the covering morphisms are smooth, hence flat. 
 private lemma smooth_flat_refinement (B : AlgebraicGeometry.BigSmoothSite.{u})
     (S : B.category) :
     ∀ X, Flat ((Over.post (ObjectProperty.ι _)).obj X).hom →
-      ∀ V ∈ AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2 X,
+      ∀ V ∈ AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property X,
       ∃ R : Presieve X, R ≤ V.arrows ∧
-        Sieve.generate R ∈ AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2 X ∧
+        Sieve.generate R ∈ AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property X ∧
         ∀ ⦃Y⦄ (f : Y ⟶ X), R f → Flat ((Over.post (ObjectProperty.ι _)).obj Y).hom := by
   apply exists_flat_presieve_over (ObjectProperty.ι _) B.precoverage _ S
   rintro X R ⟨E, hE, rfl⟩ Y f ⟨i⟩
@@ -409,9 +409,9 @@ family of objects flat over `S`: the covering morphisms are syntomic, hence flat
 private lemma syntomic_flat_refinement (B : AlgebraicGeometry.BigSyntomicSite.{u})
     (S : B.category) :
     ∀ X, Flat ((Over.post B.inclusion).obj X).hom →
-      ∀ V ∈ AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2 X,
+      ∀ V ∈ AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property X,
       ∃ R : Presieve X, R ≤ V.arrows ∧
-        Sieve.generate R ∈ AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2 X ∧
+        Sieve.generate R ∈ AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property X ∧
         ∀ ⦃Y⦄ (f : Y ⟶ X), R f → Flat ((Over.post B.inclusion).obj Y).hom := by
   apply exists_flat_presieve_over B.inclusion B.precoverage _ S
   rintro X R ⟨E, rfl, hE⟩ Y f ⟨i⟩
@@ -421,9 +421,9 @@ private lemma syntomic_flat_refinement (B : AlgebraicGeometry.BigSyntomicSite.{u
 family of objects flat over `S`: the covering morphisms are flat by definition. -/
 private lemma fppf_flat_refinement (B : AlgebraicGeometry.BigFppfSite.{u}) (S : B.Schemes) :
     ∀ X, Flat ((Over.post B.inclusion).obj X).hom →
-      ∀ V ∈ AlgebraicGeometry.BigFppfOver.topology B S.1 S.2 X,
+      ∀ V ∈ AlgebraicGeometry.BigFppfOver.topology B S.obj S.property X,
       ∃ R : Presieve X, R ≤ V.arrows ∧
-        Sieve.generate R ∈ AlgebraicGeometry.BigFppfOver.topology B S.1 S.2 X ∧
+        Sieve.generate R ∈ AlgebraicGeometry.BigFppfOver.topology B S.obj S.property X ∧
         ∀ ⦃Y⦄ (f : Y ⟶ X), R f → Flat ((Over.post B.inclusion).obj Y).hom := by
   apply exists_flat_presieve_over B.inclusion B.precoverage _ S
   rintro X R ⟨E, rfl, hE⟩ Y f ⟨i⟩
@@ -489,16 +489,16 @@ private lemma subsingleton_rightDerived_pushforward
 @[stacks 07AG "big Zariski direct image"]
 public theorem bigZariskiPushforward_isParasitic
     (B : AlgebraicGeometry.BigZariskiSite.{u}) (T S : B.Schemes) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigZariskiOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigZariskiOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((SheafOfModules.pushforward.{u} φ).obj F).val := by
   intro X hX
   exact hF ((Over.pullback f).obj X)
@@ -509,34 +509,34 @@ parasitic. -/
 @[stacks 07AG "big Zariski higher direct images"]
 public theorem bigZariskiHigherDirectImage_isParasitic
     (B : AlgebraicGeometry.BigZariskiSite.{u}) (T S : B.Schemes) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigZariskiOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigZariskiOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigZariskiOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) (i : ℕ) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) (i : ℕ) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((Functor.rightDerived (C := SheafOfModules.{u} 𝒪T) (D := SheafOfModules.{u} 𝒪S)
         (SheafOfModules.pushforward.{u} φ) i).obj F).val := by
   intro X hX
   have : EnoughInjectives (SheafOfModules.{u} 𝒪T) := inferInstance
   have : IsGrothendieckAbelian.{u}
-      (Sheaf (AlgebraicGeometry.BigZariskiOver.topology B T.1 T.2) AddCommGrpCat.{u}) :=
+      (Sheaf (AlgebraicGeometry.BigZariskiOver.topology B T.obj T.property) AddCommGrpCat.{u}) :=
     Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u} _ _
-  have : HasSheafify (AlgebraicGeometry.BigZariskiOver.topology B T.1 T.2)
+  have : HasSheafify (AlgebraicGeometry.BigZariskiOver.topology B T.obj T.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigZariskiOver.topology B T.1 T.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigZariskiOver.topology B T.obj T.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
-  have : HasSheafify (AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2)
+  have : HasSheafify (AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigZariskiOver.topology B S.1 S.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigZariskiOver.topology B S.obj S.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
   exact subsingleton_rightDerived_pushforward (Over.pullback f) 𝒪T 𝒪S φ F _
     (zariski_flat_refinement B S) i (bigZariskiPushforward_isParasitic B T S f φ F hF)
-    (fun Y hY n => bigZariskiCohomology_isZero_of_isParasitic B T.1 T.2 F hF
+    (fun Y hY n => bigZariskiCohomology_isZero_of_isParasitic B T.obj T.property F hF
       ((Over.pullback f).obj Y)
       (flat_pullback_snd_map B.inclusion Y.hom f hY) _) X hX
 
@@ -545,16 +545,16 @@ public theorem bigZariskiHigherDirectImage_isParasitic
 @[stacks 07AG "big étale direct image"]
 public theorem bigEtalePushforward_isParasitic
     (B : AlgebraicGeometry.BigEtaleSite.{u}) (T S : B.Scheme) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigEtaleOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigEtaleOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((SheafOfModules.pushforward.{u} φ).obj F).val := by
   intro X hX
   exact hF ((Over.pullback f).obj X)
@@ -564,34 +564,34 @@ public theorem bigEtalePushforward_isParasitic
 @[stacks 07AG "big étale higher direct images"]
 public theorem bigEtaleHigherDirectImage_isParasitic
     (B : AlgebraicGeometry.BigEtaleSite.{u}) (T S : B.Scheme) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigEtaleOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigEtaleOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigEtaleOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) (i : ℕ) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) (i : ℕ) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((Functor.rightDerived (C := SheafOfModules.{u} 𝒪T) (D := SheafOfModules.{u} 𝒪S)
         (SheafOfModules.pushforward.{u} φ) i).obj F).val := by
   intro X hX
   have : EnoughInjectives (SheafOfModules.{u} 𝒪T) := inferInstance
   have : IsGrothendieckAbelian.{u}
-      (Sheaf (AlgebraicGeometry.BigEtaleOver.topology B T.1 T.2) AddCommGrpCat.{u}) :=
+      (Sheaf (AlgebraicGeometry.BigEtaleOver.topology B T.obj T.property) AddCommGrpCat.{u}) :=
     Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u} _ _
-  have : HasSheafify (AlgebraicGeometry.BigEtaleOver.topology B T.1 T.2)
+  have : HasSheafify (AlgebraicGeometry.BigEtaleOver.topology B T.obj T.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigEtaleOver.topology B T.1 T.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigEtaleOver.topology B T.obj T.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
-  have : HasSheafify (AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2)
+  have : HasSheafify (AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigEtaleOver.topology B S.1 S.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigEtaleOver.topology B S.obj S.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
   exact subsingleton_rightDerived_pushforward (Over.pullback f) 𝒪T 𝒪S φ F _
     (etale_flat_refinement B S) i (bigEtalePushforward_isParasitic B T S f φ F hF)
-    (fun Y hY n => bigEtaleCohomology_isZero_of_isParasitic B T.1 T.2 F hF
+    (fun Y hY n => bigEtaleCohomology_isZero_of_isParasitic B T.obj T.property F hF
       ((Over.pullback f).obj Y)
       (flat_pullback_snd_map B.inclusion Y.hom f hY) _) X hX
 
@@ -600,16 +600,16 @@ public theorem bigEtaleHigherDirectImage_isParasitic
 @[stacks 07AG "big smooth direct image"]
 public theorem bigSmoothPushforward_isParasitic
     (B : AlgebraicGeometry.BigSmoothSite.{u}) (T S : B.category) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigSmoothOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigSmoothOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post (ObjectProperty.ι _)) F.val) :
-    IsParasitic S.1 (Over.post (ObjectProperty.ι _))
+    (hF : IsParasitic T.obj (Over.post (ObjectProperty.ι _)) F.val) :
+    IsParasitic S.obj (Over.post (ObjectProperty.ι _))
       ((SheafOfModules.pushforward.{u} φ).obj F).val := by
   intro X hX
   exact hF ((Over.pullback f).obj X)
@@ -619,34 +619,34 @@ public theorem bigSmoothPushforward_isParasitic
 @[stacks 07AG "big smooth higher direct images"]
 public theorem bigSmoothHigherDirectImage_isParasitic
     (B : AlgebraicGeometry.BigSmoothSite.{u}) (T S : B.category) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigSmoothOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigSmoothOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigSmoothOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post (ObjectProperty.ι _)) F.val) (i : ℕ) :
-    IsParasitic S.1 (Over.post (ObjectProperty.ι _))
+    (hF : IsParasitic T.obj (Over.post (ObjectProperty.ι _)) F.val) (i : ℕ) :
+    IsParasitic S.obj (Over.post (ObjectProperty.ι _))
       ((Functor.rightDerived (C := SheafOfModules.{u} 𝒪T) (D := SheafOfModules.{u} 𝒪S)
         (SheafOfModules.pushforward.{u} φ) i).obj F).val := by
   intro X hX
   have : EnoughInjectives (SheafOfModules.{u} 𝒪T) := inferInstance
   have : IsGrothendieckAbelian.{u}
-      (Sheaf (AlgebraicGeometry.BigSmoothOver.topology B T.1 T.2) AddCommGrpCat.{u}) :=
+      (Sheaf (AlgebraicGeometry.BigSmoothOver.topology B T.obj T.property) AddCommGrpCat.{u}) :=
     Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u} _ _
-  have : HasSheafify (AlgebraicGeometry.BigSmoothOver.topology B T.1 T.2)
+  have : HasSheafify (AlgebraicGeometry.BigSmoothOver.topology B T.obj T.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigSmoothOver.topology B T.1 T.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigSmoothOver.topology B T.obj T.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
-  have : HasSheafify (AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2)
+  have : HasSheafify (AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigSmoothOver.topology B S.1 S.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigSmoothOver.topology B S.obj S.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
   exact subsingleton_rightDerived_pushforward (Over.pullback f) 𝒪T 𝒪S φ F _
     (smooth_flat_refinement B S) i (bigSmoothPushforward_isParasitic B T S f φ F hF)
-    (fun Y hY n => bigSmoothCohomology_isZero_of_isParasitic B T.1 T.2 F hF
+    (fun Y hY n => bigSmoothCohomology_isZero_of_isParasitic B T.obj T.property F hF
       ((Over.pullback f).obj Y)
       (flat_pullback_snd_map (ObjectProperty.ι _) Y.hom f hY) _) X hX
 
@@ -655,16 +655,16 @@ public theorem bigSmoothHigherDirectImage_isParasitic
 @[stacks 07AG "big syntomic direct image"]
 public theorem bigSyntomicPushforward_isParasitic
     (B : AlgebraicGeometry.BigSyntomicSite.{u}) (T S : B.category) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigSyntomicOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigSyntomicOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((SheafOfModules.pushforward.{u} φ).obj F).val := by
   intro X hX
   exact hF ((Over.pullback f).obj X)
@@ -674,34 +674,34 @@ public theorem bigSyntomicPushforward_isParasitic
 @[stacks 07AG "big syntomic higher direct images"]
 public theorem bigSyntomicHigherDirectImage_isParasitic
     (B : AlgebraicGeometry.BigSyntomicSite.{u}) (T S : B.category) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigSyntomicOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigSyntomicOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) (i : ℕ) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) (i : ℕ) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((Functor.rightDerived (C := SheafOfModules.{u} 𝒪T) (D := SheafOfModules.{u} 𝒪S)
         (SheafOfModules.pushforward.{u} φ) i).obj F).val := by
   intro X hX
   have : EnoughInjectives (SheafOfModules.{u} 𝒪T) := inferInstance
   have : IsGrothendieckAbelian.{u}
-      (Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B T.1 T.2) AddCommGrpCat.{u}) :=
+      (Sheaf (AlgebraicGeometry.BigSyntomicOver.topology B T.obj T.property) AddCommGrpCat.{u}) :=
     Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u} _ _
-  have : HasSheafify (AlgebraicGeometry.BigSyntomicOver.topology B T.1 T.2)
+  have : HasSheafify (AlgebraicGeometry.BigSyntomicOver.topology B T.obj T.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigSyntomicOver.topology B T.1 T.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigSyntomicOver.topology B T.obj T.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
-  have : HasSheafify (AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2)
+  have : HasSheafify (AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigSyntomicOver.topology B S.1 S.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigSyntomicOver.topology B S.obj S.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
   exact subsingleton_rightDerived_pushforward (Over.pullback f) 𝒪T 𝒪S φ F _
     (syntomic_flat_refinement B S) i (bigSyntomicPushforward_isParasitic B T S f φ F hF)
-    (fun Y hY n => bigSyntomicCohomology_isZero_of_isParasitic B T.1 T.2 F hF
+    (fun Y hY n => bigSyntomicCohomology_isZero_of_isParasitic B T.obj T.property F hF
       ((Over.pullback f).obj Y)
       (flat_pullback_snd_map B.inclusion Y.hom f hY) _) X hX
 
@@ -710,16 +710,16 @@ public theorem bigSyntomicHigherDirectImage_isParasitic
 @[stacks 07AG "big fppf direct image"]
 public theorem bigFppfPushforward_isParasitic
     (B : AlgebraicGeometry.BigFppfSite.{u}) (T S : B.Schemes) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigFppfOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigFppfOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigFppfOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigFppfOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((SheafOfModules.pushforward.{u} φ).obj F).val := by
   intro X hX
   exact hF ((Over.pullback f).obj X)
@@ -729,34 +729,34 @@ public theorem bigFppfPushforward_isParasitic
 @[stacks 07AG "big fppf higher direct images"]
 public theorem bigFppfHigherDirectImage_isParasitic
     (B : AlgebraicGeometry.BigFppfSite.{u}) (T S : B.Schemes) (f : T ⟶ S)
-    {𝒪S : Sheaf (AlgebraicGeometry.BigFppfOver.topology B S.1 S.2) RingCat.{u}}
-    {𝒪T : Sheaf (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2) RingCat.{u}}
+    {𝒪S : Sheaf (AlgebraicGeometry.BigFppfOver.topology B S.obj S.property) RingCat.{u}}
+    {𝒪T : Sheaf (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property) RingCat.{u}}
     (φ : 𝒪S ⟶
       ((Over.pullback f).sheafPushforwardContinuous RingCat.{u}
-        (AlgebraicGeometry.BigFppfOver.topology B S.1 S.2)
-        (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2)).obj
+        (AlgebraicGeometry.BigFppfOver.topology B S.obj S.property)
+        (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property)).obj
           𝒪T)
     (F : SheafOfModules.{u} 𝒪T)
-    (hF : IsParasitic T.1 (Over.post B.inclusion) F.val) (i : ℕ) :
-    IsParasitic S.1 (Over.post B.inclusion)
+    (hF : IsParasitic T.obj (Over.post B.inclusion) F.val) (i : ℕ) :
+    IsParasitic S.obj (Over.post B.inclusion)
       ((Functor.rightDerived (C := SheafOfModules.{u} 𝒪T) (D := SheafOfModules.{u} 𝒪S)
         (SheafOfModules.pushforward.{u} φ) i).obj F).val := by
   intro X hX
   have : EnoughInjectives (SheafOfModules.{u} 𝒪T) := inferInstance
   have : IsGrothendieckAbelian.{u}
-      (Sheaf (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2) AddCommGrpCat.{u}) :=
+      (Sheaf (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property) AddCommGrpCat.{u}) :=
     Sheaf.isGrothendieckAbelian_of_essentiallySmall.{u} _ _
-  have : HasSheafify (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2)
+  have : HasSheafify (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigFppfOver.topology B T.1 T.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigFppfOver.topology B T.obj T.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
-  have : HasSheafify (AlgebraicGeometry.BigFppfOver.topology B S.1 S.2)
+  have : HasSheafify (AlgebraicGeometry.BigFppfOver.topology B S.obj S.property)
       AddCommGrpCat.{u} := inferInstance
-  have : (AlgebraicGeometry.BigFppfOver.topology B S.1 S.2).WEqualsLocallyBijective
+  have : (AlgebraicGeometry.BigFppfOver.topology B S.obj S.property).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
   exact subsingleton_rightDerived_pushforward (Over.pullback f) 𝒪T 𝒪S φ F _
     (fppf_flat_refinement B S) i (bigFppfPushforward_isParasitic B T S f φ F hF)
-    (fun Y hY n => bigFppfCohomology_isZero_of_isParasitic B T.1 T.2 F hF
+    (fun Y hY n => bigFppfCohomology_isZero_of_isParasitic B T.obj T.property F hF
       ((Over.pullback f).obj Y)
       (flat_pullback_snd_map B.inclusion Y.hom f hY) _) X hX
 

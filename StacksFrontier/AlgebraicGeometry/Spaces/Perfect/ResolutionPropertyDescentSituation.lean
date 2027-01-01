@@ -109,14 +109,14 @@ chart whose every represented base change is a surjective morphism of schemes, a
 03H5 identifies that with surjectivity on points. -/
 @[stacks 0GUY "the existence of the affine surjective étale chart of the situation"]
 theorem exists_affine_isSurjective_isEtale_of_isQuasiCompactSpace
-    (X : AlgebraicSpaces B S hS) (hX : IsQuasiCompactSpace B S hS X.1) :
-    ∃ (V : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ X.1),
+    (X : AlgebraicSpaces B S hS) (hX : IsQuasiCompactSpace B S hS X.obj) :
+    ∃ (V : BigFppfOver B S hS) (φ : yoneda.obj V ⟶ X.obj),
       IsAffine ((BigFppfOver.toScheme B S hS).obj V) ∧
         IsSurjective B S hS φ ∧ IsEtale B S hS φ := by
   obtain ⟨V, φ, haffine, hsurjective, hetale⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.1 X.2).1 hX
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS X.obj X.property).1 hX
   exact ⟨V, φ, haffine,
-    (presheafSurjective_iff_isSurjective_yoneda B S hS X.1 X.2 V φ).1 hsurjective, hetale⟩
+    (presheafSurjective_iff_isSurjective_yoneda B S hS X.obj X.property V φ).1 hsurjective, hetale⟩
 
 /-- **Stacks 0GUY.** The choices fixed in the situation of the source for a quasi-compact and
 quasi-separated algebraic space `X` over `S`: an affine scheme `V` of the site with a
@@ -128,14 +128,14 @@ A chart `V` as in the first clause exists by
 `AlgebraicGeometry.Space.exists_affine_isSurjective_isEtale_of_isQuasiCompactSpace`. -/
 @[stacks 0GUY "the data chosen in the situation, and the conditions imposed on it"]
 structure ResolutionPropertyDescentSituation (X : AlgebraicSpaces B S hS)
-    (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) where
+    (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) where
   /-- The scheme of the site covering `X`. -/
   V : BigFppfOver B S hS
   /-- It is an affine scheme. -/
   isAffine_V : IsAffine ((BigFppfOver.toScheme B S hS).obj V)
   /-- The chosen morphism `φ : V → X`. -/
-  φ : yoneda.obj V ⟶ X.1
+  φ : yoneda.obj V ⟶ X.obj
   /-- It is surjective, in the point-set sense of Stacks 03ME. -/
   isSurjective_φ : IsSurjective B S hS φ
   /-- It is étale. -/
@@ -143,9 +143,9 @@ structure ResolutionPropertyDescentSituation (X : AlgebraicSpaces B S hS)
   /-- The algebraic space through which `φ` is factored. -/
   Y : AlgebraicSpaces B S hS
   /-- The chosen morphism `j : V → Y`. -/
-  j : yoneda.obj V ⟶ Y.1
+  j : yoneda.obj V ⟶ Y.obj
   /-- The chosen morphism `π : Y → X`. -/
-  π : Y.1 ⟶ X.1
+  π : Y.obj ⟶ X.obj
   /-- `j` is an open immersion. -/
   isOpenImmersion_j : IsOpenImmersion B S hS j
   /-- `π` is a finite morphism of algebraic spaces. -/

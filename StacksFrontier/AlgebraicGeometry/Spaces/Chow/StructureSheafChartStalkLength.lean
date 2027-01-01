@@ -45,22 +45,22 @@ of the local ring of a chart over itself.** If `u` is a point of an étale schem
 whose image in `|X|` is the image of the geometric point `x̄`, then the length of `𝒪_X` at `x̄` is
 the length of `𝒪_{W, u}` as a module over itself. -/
 theorem geometricLength_structureSheafModule_eq_length_chartStalk
-    (X : AlgebraicSpaces B S hS) (xbar : GeometricPoint B S hS X.1)
-    (W : SmallEtale B S hS X.1) (u : chartScheme W)
-    (hu : chartSchemeToPoints B S hS X.1 W u = xbar.image) :
+    (X : AlgebraicSpaces B S hS) (xbar : GeometricPoint B S hS X.obj)
+    (W : SmallEtale B S hS X.obj) (u : chartScheme W)
+    (hu : chartSchemeToPoints B S hS X.obj W u = xbar.image) :
     geometricLength B S hS X xbar (structureSheafModule B S hS X) =
       Module.length ((chartScheme W).presheaf.stalk u) ((chartScheme W).presheaf.stalk u) := by
   rw [geometricLength_eq_length_stalk_restrictToChart B S hS X
     (structureSheafModule B S hS X) xbar W u hu]
   let := Stacks.SheafOfModules.FlatShortExact.stalkModule
     (X := (chartScheme W).toRingedSpace)
-    (restrictToChart B S hS X.2 (structureSheafModule B S hS X) W) u
+    (restrictToChart B S hS X.property (structureSheafModule B S hS X) W) u
   let := Stacks.SheafOfModules.FlatShortExact.stalkModule
     (X := (chartScheme W).toRingedSpace)
     (SheafOfModules.unit (chartScheme W).ringCatSheaf) u
   exact Eq.trans
     (Stacks.SheafOfModules.FlatShortExact.stalkLinearEquivOfIso (X := chartScheme W)
-      (restrictToChartUnitIso B S hS X.1 X.2 W) u).length_eq
+      (restrictToChartUnitIso B S hS X.obj X.property W) u).length_eq
     (Stacks.SheafOfModules.FlatShortExact.unitAbStalkLinearEquivScheme
       (chartScheme W) u).length_eq
 

@@ -65,7 +65,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 theorem sectionFiber_map_coe {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
     (X : BigFppfOver B S hS) (y : G.obj (op X)) {W W' : (Over X)ᵒᵖ} (f : W ⟶ W')
     (x : (sectionFiber B S hS a X y).obj W) :
-    (((sectionFiber B S hS a X y).map f) x).1 = F.map f.unop.left.op x.1 := by
+    (((sectionFiber B S hS a X y).map f) x).val = F.map f.unop.left.op x.val := by
   simp [sectionFiber]
 
 section SectionFiberMap
@@ -81,15 +81,15 @@ private theorem app_comp_eq_of_comp_eq (g : F₁ ⟶ F₂) (hg : g ≫ a₂ = a�
 `y` through `a₂`. -/
 theorem app_mem_sectionFiber (g : F₁ ⟶ F₂) (hg : g ≫ a₂ = a₁) (X : BigFppfOver B S hS)
     (y : G.obj (op X)) (W : (Over X)ᵒᵖ) (x : (sectionFiber B S hS a₁ X y).obj W) :
-    a₂.app (op W.unop.left) (g.app (op W.unop.left) x.1) = G.map W.unop.hom.op y :=
-  (app_comp_eq_of_comp_eq B S hS g hg _ _).trans x.2
+    a₂.app (op W.unop.left) (g.app (op W.unop.left) x.val) = G.map W.unop.hom.op y :=
+  (app_comp_eq_of_comp_eq B S hS g hg _ _).trans x.property
 
 /-- The map on presheaves of lifts of a section of the target induced by a transformation over
 that target. -/
 def sectionFiberMap (g : F₁ ⟶ F₂) (hg : g ≫ a₂ = a₁) (X : BigFppfOver B S hS)
     (y : G.obj (op X)) :
     sectionFiber B S hS a₁ X y ⟶ sectionFiber B S hS a₂ X y where
-  app W := ↾fun x => ⟨g.app (op W.unop.left) x.1, app_mem_sectionFiber B S hS g hg X y W x⟩
+  app W := ↾fun x => ⟨g.app (op W.unop.left) x.val, app_mem_sectionFiber B S hS g hg X y W x⟩
   naturality W W' f := by
     ext x
     refine Subtype.ext ?_
@@ -100,7 +100,7 @@ underlying section under the transformation. -/
 @[simp]
 theorem sectionFiberMap_app_coe (g : F₁ ⟶ F₂) (hg : g ≫ a₂ = a₁) (X : BigFppfOver B S hS)
     (y : G.obj (op X)) (W : (Over X)ᵒᵖ) (x : (sectionFiber B S hS a₁ X y).obj W) :
-    ((sectionFiberMap B S hS g hg X y).app W x).1 = g.app (op W.unop.left) x.1 := by
+    ((sectionFiberMap B S hS g hg X y).app W x).val = g.app (op W.unop.left) x.val := by
   simp [sectionFiberMap]
 
 /-- A locally surjective transformation over the target induces locally surjective maps on the
@@ -113,13 +113,13 @@ theorem isLocallySurjective_sectionFiberMap (g : F₁ ⟶ F₂) (hg : g ≫ a₂
   refine ⟨fun {W} x => ?_⟩
   refine ((BigFppfOver.topology B S hS).over X).superset_covering ?_
     ((BigFppfOver.topology B S hS).overEquiv_symm_mem_over W _
-      (Presheaf.imageSieve_mem (BigFppfOver.topology B S hS) g (U := op W.left) x.1))
+      (Presheaf.imageSieve_mem (BigFppfOver.topology B S hS) g (U := op W.left) x.val))
   intro Z f hf
   rw [Sieve.overEquiv_symm_iff] at hf
   obtain ⟨t, ht⟩ := hf
-  have hx : a₂.app (op W.left) x.1 = G.map W.hom.op y := x.2
-  have h₂ : a₂.app (op Z.left) (F₂.map f.left.op x.1) = G.map Z.hom.op y := by
-    rw [NatTrans.naturality_apply a₂ f.left.op x.1, hx, ← Functor.map_comp_apply, ← op_comp,
+  have hx : a₂.app (op W.left) x.val = G.map W.hom.op y := x.property
+  have h₂ : a₂.app (op Z.left) (F₂.map f.left.op x.val) = G.map Z.hom.op y := by
+    rw [NatTrans.naturality_apply a₂ f.left.op x.val, hx, ← Functor.map_comp_apply, ← op_comp,
       Over.w f]
   have hcond : a₁.app (op Z.left) t = G.map Z.hom.op y := by
     rw [← app_comp_eq_of_comp_eq B S hS g hg, ht, h₂]
@@ -154,7 +154,7 @@ private theorem limitPreserving_sectionFiber_of_atlas
   have hκ : s ≫ κ = t ≫ κ := by
     ext W x
     refine Subtype.ext ?_
-    have h := congrArg (fun φ : yoneda.obj R ⟶ F => φ.app (op W.unop.left) x.1) hpb.w
+    have h := congrArg (fun φ : yoneda.obj R ⟶ F => φ.app (op W.unop.left) x.val) hpb.w
     simp only [NatTrans.comp_app, ConcreteCategory.comp_apply] at h
     simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply, TypeCat.Fun.toFun_apply,
       sectionFiberMap_app_coe, s, t, κ] using h
@@ -179,19 +179,19 @@ private theorem limitPreserving_sectionFiber_of_atlas
     obtain ⟨x₁, rfl⟩ := hπsurj W z₁
     obtain ⟨x₂, rfl⟩ := hπsurj W z₂
     rw [hηfac, hηfac] at hz
-    have hval : p.app (op W.unop.left) x₁.1 = p.app (op W.unop.left) x₂.1 := by
+    have hval : p.app (op W.unop.left) x₁.val = p.app (op W.unop.left) x₂.val := by
       simpa only [sectionFiberMap_app_coe, κ] using congrArg Subtype.val hz
-    have hlift : yoneda.map x₁.1 ≫ p = yoneda.map x₂.1 ≫ p := by
+    have hlift : yoneda.map x₁.val ≫ p = yoneda.map x₂.val ≫ p := by
       apply yonedaEquiv.injective
       rw [yonedaEquiv_comp, yonedaEquiv_comp, yonedaEquiv_yoneda_map, yonedaEquiv_yoneda_map]
       exact hval
     let w : W.unop.left ⟶ R :=
-      yoneda.preimage (hpb.lift (yoneda.map x₁.1) (yoneda.map x₂.1) hlift)
-    have hmap : yoneda.map w = hpb.lift (yoneda.map x₁.1) (yoneda.map x₂.1) hlift :=
+      yoneda.preimage (hpb.lift (yoneda.map x₁.val) (yoneda.map x₂.val) hlift)
+    have hmap : yoneda.map w = hpb.lift (yoneda.map x₁.val) (yoneda.map x₂.val) hlift :=
       yoneda.map_preimage _
-    have hw₁ : w ≫ r₁ = x₁.1 :=
+    have hw₁ : w ≫ r₁ = x₁.val :=
       yoneda.map_injective (by rw [Functor.map_comp, hmap]; exact hpb.lift_fst _ _ _)
-    have hw₂ : w ≫ r₂ = x₂.1 :=
+    have hw₂ : w ≫ r₂ = x₂.val :=
       yoneda.map_injective (by rw [Functor.map_comp, hmap]; exact hpb.lift_snd _ _ _)
     have happ₁ : (yoneda.map r₁).app (op W.unop.left) w = w ≫ r₁ := by simp
     have happ₂ : (yoneda.map r₂).app (op W.unop.left) w = w ≫ r₂ := by simp
@@ -199,7 +199,7 @@ private theorem limitPreserving_sectionFiber_of_atlas
         G.map W.unop.hom.op y := by
       rw [← app_comp_eq_of_comp_eq B S hS (yoneda.map r₁) (a₁ := (yoneda.map r₁ ≫ p) ≫ a)
         (a₂ := p ≫ a) (Category.assoc _ _ _).symm, happ₁, hw₁]
-      exact x₁.2
+      exact x₁.property
     have hs : s.app W ⟨w, hcond⟩ = x₁ := Subtype.ext (by
       simpa only [sectionFiberMap_app_coe, s, happ₁] using hw₁)
     have ht : t.app W ⟨w, hcond⟩ = x₂ := Subtype.ext (by

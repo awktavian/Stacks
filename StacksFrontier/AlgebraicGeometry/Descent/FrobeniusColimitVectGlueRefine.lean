@@ -83,7 +83,7 @@ theorem exists_cover_free_of_mem_essImage_restrict {B : Set X.Opens} (hB : Opens
     have hWV : W ≤ V s := hWO.trans (Scheme.Opens.ι_image_le _ _)
     have hrange : Set.range (X.homOfLE hWV).base ⊆ Set.range (W' i).ι.base := by
       rintro _ ⟨w, rfl⟩
-      obtain ⟨v, hv, hvw⟩ := hWO w.2
+      obtain ⟨v, hv, hvw⟩ := hWO w.property
       have : X.homOfLE hWV w = v := Subtype.ext ((Scheme.homOfLE_apply hWV w).trans hvw.symm)
       rwa [Scheme.Opens.range_ι, this]
     let g := IsOpenImmersion.lift (W' i).ι (X.homOfLE hWV) hrange

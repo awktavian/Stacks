@@ -33,36 +33,27 @@ theorem monic_X_pow_sub_X_sub_C {R : Type*} [Ring R] {p : ℕ} [Fact p.Prime] {r
   compute_degree
   exact_mod_cast (Fact.out : p.Prime).one_lt
 
-/-- For a prime `p`, the degree of `X^p - X` is `p`. -/
-@[simp]
-theorem degree_X_pow_sub_X {R : Type*} [Nontrivial R] [Ring R] {p : ℕ} [Fact p.Prime] :
-    (X ^ p - X : R[X]).degree = p := by
-  have hp : p.Prime := Fact.out
-  rw [degree_sub_eq_left_of_degree_lt (by simpa using hp.one_lt), degree_X_pow]
-
-/-- For a prime `p`, the `natDegree` of `X^p - X` is `p`. -/
-@[simp]
-theorem natDegree_X_pow_sub_X {R : Type*} [Nontrivial R] [Ring R] {p : ℕ} [Fact p.Prime] :
-    (X ^ p - X : R[X]).natDegree = p := by
-  simp [natDegree_eq_of_degree_eq_some]
-
 /-- For a prime `p`, the degree of the Artin–Schreier polynomial `X^p - X - C r` is `p`. -/
 @[simp]
 theorem degree_X_pow_sub_X_sub_C {R : Type*} [Nontrivial R] [Ring R] {p : ℕ} [Fact p.Prime]
     {r : R} : (X ^ p - X - C r).degree = ↑p := by
   have hp : p.Prime := Fact.out
-  rw [degree_sub_C (by simp [hp.pos]), degree_X_pow_sub_X]
+  rw [degree_sub_C (by simp [degree_X_pow_sub_X hp.one_lt, hp.pos]),
+    degree_X_pow_sub_X hp.one_lt]
 
 /-- For a prime `p`, the `natDegree` of the Artin–Schreier polynomial `X^p - X - C r` is `p`. -/
 theorem natDegree_X_pow_sub_X_sub_C {R : Type*} [Nontrivial R] [Ring R] {p : ℕ} [Fact p.Prime]
-    {r : R} : (X ^ p - X - C r).natDegree = p := by simp
+    {r : R} : (X ^ p - X - C r).natDegree = p := by
+  rw [natDegree_sub_C, natDegree_X_pow_sub_X (Fact.out : p.Prime).one_lt]
 
 /-- Over `(ZMod p)[X]`, the polynomial `Y^p - Y - C (X^p - X)` in the variable `Y` factors as
 `∏ i ∈ range p, (Y - C (X + i))`. This is the universal form of the Artin–Schreier factorisation
 from which the version over an arbitrary characteristic-`p` ring is obtained by base change. -/
 theorem X_pow_sub_X_sub_C_polynomial_eq_prod (p : ℕ) [Fact p.Prime] :
-    (X ^ p - X - C (X ^ p - X) : (ZMod p)[X][X]) = ∏ i ∈ range p, (X - C (X + i)) := by
-  refine monic_X_pow_sub_X_sub_C.eq_prod_X_sub_C_of_card' ?_ (by simp [- map_sub]) ?_
+    (X ^ p - X - C (X ^ p - X) : (ZMod p)[X][X]) =
+      ∏ i ∈ range p, (X - C (X + (i : (ZMod p)[X]))) := by
+  refine monic_X_pow_sub_X_sub_C.eq_prod_X_sub_C_of_card' ?_
+    (by rw [natDegree_X_pow_sub_X_sub_C, card_range]) ?_
   · refine (add_right_injective _).comp_injOn ?_
     simpa using CharP.natCast_injOn_Iio (ZMod p)[X] p
   · simp only [mem_range, map_sub, map_pow, IsRoot.def, eval_sub, eval_pow, eval_X, eval_C]
@@ -118,7 +109,7 @@ theorem irreducible_X_pow_sub_X_sub_C {F : Type*} [Field F] {p : ℕ} [Fact p.Pr
     {a : F} (ha : ∀ x, x ^ p ≠ x + a) : Irreducible (X ^ p - X - C a) := by
   have hp : p.Prime := Fact.out
   refine (monic_X_pow_sub_X_sub_C.irreducible_iff_lt_natDegree_lt ?_).mpr ?_
-  · exact ne_of_apply_ne natDegree (by simp [hp.ne_zero])
+  · exact ne_of_apply_ne natDegree (by simp [natDegree_X_pow_sub_X hp.one_lt, hp.ne_zero])
   rintro f hfm hfd ⟨g, hfg⟩
   let K := (X ^ p - X - C a).SplittingField
   have hs : ((X ^ p - X - C a).map (algebraMap F K)).Splits := IsSplittingField.splits _ _
@@ -285,11 +276,12 @@ theorem IsGalois.exists_artinSchreier_of_finrank_eq_char
     rw [IsGalois.card_aut_eq_finrank, hp]
   obtain ⟨σ, hσ⟩ := IsCyclic.exists_generator (α := Gal(K/F))
   rw [map_one, IsGalois.trace_eq_of_zpowers_eq_top hσ, IsGalois.card_aut_eq_finrank, hp] at hwk
-  replace hwk : (∑ i ∈ range p, σ.toLinearMap ^ i) w = 1 := by simpa [Module.End.coe_pow] using hwk
+  replace hwk : (∑ i ∈ range p, σ.toLinearMap ^ i) w = 1 := by
+    simpa [FunLike.coe_pow_eq_iterate] using hwk
   have hp' : p.Prime := Fact.out
   have h2p := hp'.two_le
   rw [← sub_one_pow_char_sub_one, show p - 1 = p - 2 + 1 by omega, pow_succ',
-    Module.End.mul_apply, LinearMap.sub_apply, Module.End.one_apply, sub_eq_iff_eq_add'] at hwk
+    mul_apply_eq_comp, LinearMap.sub_apply, one_apply_eq_self, sub_eq_iff_eq_add'] at hwk
   obtain ⟨a, ha⟩ := exists_minpoly_eq_X_pow_sub_X_sub_C_of_apply_eq_add_one hwk <| by
     convert IsGalois.fixedField_top (F := F) (E := K)
     rwa [Subgroup.eq_top_iff']

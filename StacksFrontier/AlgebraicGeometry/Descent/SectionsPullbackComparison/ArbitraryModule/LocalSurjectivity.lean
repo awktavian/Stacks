@@ -465,10 +465,10 @@ public instance isLocallySurjective_pullbackSectionsComparison (τ : SiteKind)
     intro i
     obtain ⟨⟨V, U, hVU, hspan⟩⟩ := i
     have hX : (⊤ : ((toScheme B S hS).obj (openSubObj B S hS T V)).Opens) ≤
-        (openSubObj B S hS T V).hom.hom ⁻¹ᵁ U := fun w _ => hVU w.2
+        (openSubObj B S hS T V).hom.hom ⁻¹ᵁ U := fun w _ => hVU w.property
     have hr : Set.range ⇑(openSubObj B S hS T V).hom.hom ⊆ (U : Set S) := by
       rintro z ⟨w, rfl⟩
-      exact hVU w.2
+      exact hVU w.property
     obtain ⟨x, hx⟩ := mem_range_app_pullbackSectionsComparison_of_mem_span B S hS F
       (homOfRangeLe B S hS U hr) hX
       (openSubSections_mem_span T.hom.hom F V U hVU hX hspan)

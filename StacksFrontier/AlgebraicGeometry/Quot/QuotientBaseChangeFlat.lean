@@ -49,9 +49,9 @@ theorem isPullback_baseChange (T : SchemesOver D.Y) :
 /-- **If `F` is flat over `Y` then `F_T` is flat over `T`** (Stacks 05VW at the cartesian square
 of the base change). This is the flatness of `F_{T'}` over `T'` that Stacks 0CZU and 0CZV derive
 from the hypothesis that `F` is flat over `B`. -/
-theorem isFlatOver_baseChangeModule (hF : IsFlatOver B S hS D.X.2 D.f.hom D.F)
+theorem isFlatOver_baseChangeModule (hF : IsFlatOver B S hS D.X.property D.f.hom D.F)
     (T : SchemesOver D.Y) :
-    IsFlatOver B S hS (D.space T).2 (D.projection T).hom (D.baseChangeModule T) := by
+    IsFlatOver B S hS (D.space T).property (D.projection T).hom (D.baseChangeModule T) := by
   have := D.quasicoherent
   have := isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
     (D.sourceProjection T) D.F D.quasicoherent

@@ -62,6 +62,18 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance hasPullbacks_presheaf_SpacesEtaleFull :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- A pullback of presheaves on the big fppf site over `S` (instance search times out without
+this shortcut). -/
+local instance (priority := high) hasPullback_presheaf_SpacesEtaleFull
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Integral, universally injective and surjective morphisms -/
 
 section UniversalHomeomorphism
@@ -170,18 +182,18 @@ private theorem exists_hom_baseChange_eq_of_universalHomeomorphism
     (hA : IsAlgebraicSpace B S hS A) (hA' : IsAlgebraicSpace B S hS A')
     (hM' : IsAlgebraicSpace B S hS M') (hW : IsAlgebraicSpace B S hS W)
     (f : X ⟶ Y) (hf : UniversalHomeomorphism B S hS f.hom)
-    {v' : A ⟶ Y.1} {v : M ⟶ Y.1} {p₁ : W ⟶ A} {p₂ : W ⟶ M}
+    {v' : A ⟶ Y.obj} {v : M ⟶ Y.obj} {p₁ : W ⟶ A} {p₂ : W ⟶ M}
     (hWsq : IsPullback p₁ p₂ v' v) (hp₁ : IsEtale B S hS p₁)
-    {wmap : W ⟶ Y.1} (hw : p₁ ≫ v' = wmap)
-    {πA : A' ⟶ A} {xA : A' ⟶ X.1} (sqA : IsPullback πA xA v' f.hom)
-    {πM : M' ⟶ M} {xM : M' ⟶ X.1} (sqM : IsPullback πM xM v f.hom)
+    {wmap : W ⟶ Y.obj} (hw : p₁ ≫ v' = wmap)
+    {πA : A' ⟶ A} {xA : A' ⟶ X.obj} (sqA : IsPullback πA xA v' f.hom)
+    {πM : M' ⟶ M} {xM : M' ⟶ X.obj} (sqM : IsPullback πM xM v f.hom)
     (hxM : IsUnramified B S hS xM) (c₀ : A' ⟶ M') (hc₀ : c₀ ≫ xM = xA) :
     ∃ a : A ⟶ M, a ≫ v = v' ∧ πA ≫ a = c₀ ≫ πM := by
   -- The base change of `W` along `f`.
   have sqW : IsPullback (pullback.fst wmap f.hom) (pullback.snd wmap f.hom) wmap f.hom :=
     IsPullback.of_hasPullback wmap f.hom
   have hP : IsAlgebraicSpace B S hS (pullback wmap f.hom) :=
-    isAlgebraicSpace_pullback B S hS wmap f.hom hW X.2 Y.2
+    isAlgebraicSpace_pullback B S hS wmap f.hom hW X.property Y.property
   -- The two projections of the base change of `W`, onto the base changes of `A` and `M`.
   obtain ⟨r₁, hr₁A, hr₁X⟩ : ∃ r₁ : pullback wmap f.hom ⟶ A',
       r₁ ≫ πA = pullback.fst wmap f.hom ≫ p₁ ∧ r₁ ≫ xA = pullback.snd wmap f.hom :=
@@ -204,7 +216,7 @@ private theorem exists_hom_baseChange_eq_of_universalHomeomorphism
     ⟨sqProd.lift (𝟙 A') c₀ (by rw [Category.id_comp, hc₀]),
       sqProd.lift_fst _ _ _, sqProd.lift_snd _ _ _⟩
   have hγopen : IsOpenImmersion B S hS γ :=
-    isOpenImmersion_graph_of_isUnramified B S hS hM' X.2 xM hxM sqProd c₀ hc₀ γ hγ₁ hγ₂
+    isOpenImmersion_graph_of_isUnramified B S hS hM' X.property xM hxM sqProd c₀ hc₀ γ hγ₁ hγ₂
   have _ : Mono γ := mono_of_presheaf_isOpenImmersion hγopen
   have hinv : inv (Subfunctor.toRange γ) = (Subfunctor.range γ).ι ≫ r₁ :=
     IsIso.inv_eq_of_hom_inv_id (by rw [← Category.assoc, Subfunctor.toRange_ι, hγ₁])
@@ -216,7 +228,8 @@ private theorem exists_hom_baseChange_eq_of_universalHomeomorphism
   have hkiso : IsIso ((Subfunctor.range γ).ι ≫ r₁) := by rw [← hinv]; infer_instance
   have hπAsurj : IsSurjective B S hS πA :=
     (isHomeomorph_pointsMap_of_isAlgebraicSpace_of_universalHomeomorphism B S hS hA
-      (universalHomeomorphism_of_isPullback B S hS X.2 hA Y.2 f.hom v' hf sqA)).surjective
+      (universalHomeomorphism_of_isPullback B S hS X.property hA Y.property f.hom v' hf
+          sqA)).surjective
   have hIso : IsIso (U'.ι ≫ p₁) :=
     isIso_of_isEtale_of_isPullback_of_isIso B S hS hU'.1 hA hA'
       (isEtale_comp B S hS (isEtale_of_isOpenImmersion B S hS hU'.2) hp₁)
@@ -250,25 +263,25 @@ private theorem exists_map_eq_spacesBaseChange_of_universalHomeomorphism (f : X 
     (hf : UniversalHomeomorphism B S hS f.hom) (D : SpacesBaseChange B S hS f)
     (V' V : SpacesEtale B S hS Y) (c : D.functor.obj V' ⟶ D.functor.obj V) :
     ∃ a : V' ⟶ V, D.functor.map a = c := by
-  have hWsq : IsPullback (pullback.fst V'.1.hom.hom V.1.hom.hom)
-      (pullback.snd V'.1.hom.hom V.1.hom.hom) V'.1.hom.hom V.1.hom.hom :=
+  have hWsq : IsPullback (pullback.fst V'.obj.hom.hom V.obj.hom.hom)
+      (pullback.snd V'.obj.hom.hom V.obj.hom.hom) V'.obj.hom.hom V.obj.hom.hom :=
     IsPullback.of_hasPullback _ _
-  have hW : IsAlgebraicSpace B S hS (pullback V'.1.hom.hom V.1.hom.hom) :=
-    isAlgebraicSpace_of_isPullback V'.1.left.property V.1.left.property Y.property.isSheaf
+  have hW : IsAlgebraicSpace B S hS (pullback V'.obj.hom.hom V.obj.hom.hom) :=
+    isAlgebraicSpace_of_isPullback V'.obj.left.property V.obj.left.property Y.property.isSheaf
       Y.property.diagonal_representable hWsq
-  have hp₁ : IsEtale B S hS (pullback.fst V'.1.hom.hom V.1.hom.hom) :=
+  have hp₁ : IsEtale B S hS (pullback.fst V'.obj.hom.hom V.obj.hom.hom) :=
     isEtale_of_isPullback B S hS
-      (ObjectProperty.homMk (pullback.snd V'.1.hom.hom V.1.hom.hom) :
-        (⟨pullback V'.1.hom.hom V.1.hom.hom, hW⟩ : AlgebraicSpaces B S hS) ⟶ V.1.left)
-      (ObjectProperty.homMk (pullback.fst V'.1.hom.hom V.1.hom.hom)) V.1.hom V'.1.hom
+      (ObjectProperty.homMk (pullback.snd V'.obj.hom.hom V.obj.hom.hom) :
+        (⟨pullback V'.obj.hom.hom V.obj.hom.hom, hW⟩ : AlgebraicSpaces B S hS) ⟶ V.obj.left)
+      (ObjectProperty.homMk (pullback.fst V'.obj.hom.hom V.obj.hom.hom)) V.obj.hom V'.obj.hom
       (IsPullback.of_map_of_faithful (ObjectProperty.ι _) hWsq.flip) V.property
   obtain ⟨a, haV, haπ⟩ := exists_hom_baseChange_eq_of_universalHomeomorphism B S hS
-    V'.1.left.property (D.functor.obj V').1.left.property (D.functor.obj V).1.left.property
+    V'.obj.left.property (D.functor.obj V').obj.left.property (D.functor.obj V).obj.left.property
     hW f hf hWsq hp₁ rfl (AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V'))
     (AlgebraicSpaces.isPullback_hom B S hS (D.isPullback V))
     (isUnramified_of_isEtale B S hS (D.functor.obj V).property) c.hom.left.hom
     (congrArg (fun k ↦ k.hom) (Over.w c.hom))
-  have hα : (ObjectProperty.homMk a : V'.1.left ⟶ V.1.left) ≫ V.1.hom = V'.1.hom :=
+  have hα : (ObjectProperty.homMk a : V'.obj.left ⟶ V.obj.left) ≫ V.obj.hom = V'.obj.hom :=
     ObjectProperty.hom_ext _ haV
   let m : V' ⟶ V := ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk a) hα)
   refine ⟨m, ObjectProperty.hom_ext _ (Over.OverMorphism.ext ((D.isPullback V).hom_ext ?_ ?_))⟩

@@ -105,21 +105,21 @@ public theorem formallyEtale_fromSource
   have hπ := formallyEtale_fromSource_comp_toTarget i π hpres hπet
   intro V₀ V hV₀ hV j hj x y hxy
   have h1 : (fromSource i π ≫ toTarget i π).app (op V₀) x =
-      (yoneda.obj T').map j.op y.1.1 :=
-    congrArg (fun p : Doubled i π V₀ => p.1.1) hxy
-  obtain ⟨u, hu, huniq⟩ := hπ V₀ V hV₀ hV j hj x y.1.1 h1
-  have hu2 : u ≫ π = y.1.1 := hu.2
+      (yoneda.obj T').map j.op y.val.1 :=
+    congrArg (fun p : Doubled i π V₀ => p.val.1) hxy
+  obtain ⟨u, hu, huniq⟩ := hπ V₀ V hV₀ hV j hj x y.val.1 h1
+  have hu2 : u ≫ π = y.val.1 := hu.2
   refine ⟨u, ⟨hu.1, ?_⟩, fun u' hu' => huniq u' ⟨hu'.1, ?_⟩⟩
   · refine Subtype.ext (Prod.ext hu2 ?_)
-    refine propext ⟨False.elim, fun hc => y.2 hc ?_⟩
+    refine propext ⟨False.elim, fun hc => y.property hc ?_⟩
     rw [← hu2]
     exact factored_of_comp_pi i π u
-  · exact congrArg (fun p : Doubled i π V => p.1.1) hu'.2
+  · exact congrArg (fun p : Doubled i π V => p.val.1) hu'.2
 
 /-- The transformation `ofTarget` is formally unramified: it is injective on sections. -/
 public theorem formallyUnramified_ofTarget : FormallyUnramified (ofTarget i π) := by
   intro V₀ V _ _ j _ x y _ z₁ z₂ hz₁ hz₂
-  exact congrArg (fun p : Doubled i π V => p.1.1) (hz₁.2.trans hz₂.2.symm)
+  exact congrArg (fun p : Doubled i π V => p.val.1) (hz₁.2.trans hz₂.2.symm)
 
 /-- The transformation `ofTarget` is not formally étale: the section `𝟙 T'` of `doubled`
 labelled true restricts over `T` to the image of `i`, but it is not the image of any section of
@@ -144,7 +144,7 @@ public theorem not_formallyEtale_ofTarget
     refine Subtype.ext (Prod.ext (Category.comp_id i).symm ?_)
     exact propext ⟨False.elim, fun hh => absurd hiFact hh.2⟩
   obtain ⟨w, hw, -⟩ := h T T' hT hT' i hi i _ hxy
-  have hFT : (False : Prop) = True := congrArg (fun p : Doubled i π T' => p.1.2) hw.2
+  have hFT : (False : Prop) = True := congrArg (fun p : Doubled i π T' => p.val.2) hw.2
   exact (hFT ▸ trivial : False)
 
 variable [HasPullbacks (BigFppfOver B S hS)]

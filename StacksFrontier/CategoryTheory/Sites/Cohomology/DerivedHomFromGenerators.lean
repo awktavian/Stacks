@@ -124,8 +124,8 @@ lemma homToHomologyZero_Q_map (L : CochainComplex A ℤ) {X : A}
     Iso.refl_trans, Iso.trans_inv, Functor.isoWhiskerLeft_inv, Category.assoc, NatTrans.comp_app,
     Functor.id_obj, HomologicalComplex.homologyFunctorSingleIso_inv_app, Functor.whiskerLeft_app,
     Functor.associator_inv_app, Category.comp_id]
-  exact (Category.assoc _ _ _).trans (congrArg (_ ≫ ·)
-    ((DerivedCategory.homologyFunctorFactors A 0).inv_hom_id_app_assoc _ _))
+  rw [Iso.inv_hom_id_app_assoc, HomologicalComplex.singleObjHomologySelfIso, Iso.trans_inv,
+    Category.assoc]
 
 /-- On the class of a cocycle `φ : X ⟶ L^0`, the comparison followed by the identification of
 `H^0` of the image of `L` with `L.homology 0` is the cohomology class of `φ`. -/

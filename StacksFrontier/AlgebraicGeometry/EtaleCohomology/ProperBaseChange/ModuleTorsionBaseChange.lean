@@ -44,6 +44,10 @@ underlying abelian sheaves. So the base change theorem for unbounded complexes o
 * [Stacks Project, Tag 0F0G](https://stacks.math.columbia.edu/tag/0F0G)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

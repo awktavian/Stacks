@@ -76,10 +76,11 @@ a tame cover `Y` at the geometric generic point takes values in the image of a b
 `k₀^{(m)} : 𝔽_{m!}[X]_X → Ω` of the Kummer tower. -/
 theorem exists_forall_mem_range_towerPoint_of_fiber (Y : TameCover k)
     (y : (tameFiberFunctor k).obj Y) :
-    ∃ m, ∀ c, (pointRingHom y.1).hom c ∈ (towerPoint k m).range :=
+    ∃ m, ∀ c, (pointRingHom y.val).hom c ∈ (towerPoint k m).range :=
   exists_forall_mem_range_towerPoint (strHom Y.obj).hom (finite_strHom Y.obj)
-    (formallyUnramified_strHom Y.obj) (pointRingHom y.1).hom
-    (pointRingHom_comp_strHom y.1 y.2) (isTamelyRamifiedInCodimensionOne_strHom Y.property.1)
+    (formallyUnramified_strHom Y.obj) (pointRingHom y.val).hom
+    (pointRingHom_comp_strHom y.val y.property) (isTamelyRamifiedInCodimensionOne_strHom
+        Y.property.1)
     (isTamelyRamifiedInCodimensionOne_strHom Y.property.2)
 
 end AlgebraicGeometry.TameMultiplicativeGroup

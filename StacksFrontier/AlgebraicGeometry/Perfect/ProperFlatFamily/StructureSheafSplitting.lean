@@ -471,12 +471,12 @@ theorem isIso_c_of_isPullback {X' S' : Scheme.{u}} {g : S' ⟶ S} {f' : X' ⟶ S
   let φ : S'.sheaf ⟶ G := ⟨f'.c⟩
   refine TopCat.Presheaf.app_surjective_of_injective_of_locally_surjective φ V
     (fun x _ => TopCat.Presheaf.stalkFunctor_map_injective_of_app_injective
-      (f := φ.1) hinj x) (fun t x hx => ?_)
+      (f := φ.hom) hinj x) (fun t x hx => ?_)
   obtain ⟨O, hxO, hO⟩ := exists_nhds_bijective_app f hfib sq x
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWsub⟩ :=
     S'.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_inter hxO hx) (O ⊓ V).isOpen
   have hWV : W ≤ V := fun y hy => (hWsub hy).2
-  obtain ⟨s, hs⟩ := (hO W hW fun y hy => (hWsub hy).1).2 (G.1.map (homOfLE hWV).op t)
+  obtain ⟨s, hs⟩ := (hO W hW fun y hy => (hWsub hy).1).2 (G.obj.map (homOfLE hWV).op t)
   exact ⟨W, hxW, homOfLE hWV, s, hs⟩
 
 end Global

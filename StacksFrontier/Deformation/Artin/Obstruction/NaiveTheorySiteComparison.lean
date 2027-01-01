@@ -85,7 +85,7 @@ public theorem isSquareZeroLiftBaseChange_iff_isSiteSquareZeroLiftBaseChange
     (a : P.liftClasses M) (b : Q.liftClasses N) :
     IsSquareZeroLiftBaseChange h f ψ a b ↔
       IsSiteSquareZeroLiftBaseChange B S hS P.obj.alg.toScheme P.obj.alg.mem
-        Q.obj.alg.toScheme Q.obj.alg.mem p P.point Q.point P.obj.obj.2 Q.obj.obj.2
+        Q.obj.alg.toScheme Q.obj.alg.mem p P.point Q.point P.obj.obj.property Q.obj.obj.property
         h.objMap f ψ a b :=
   Iff.rfl
 
@@ -101,7 +101,7 @@ public theorem
     (θ' : Q.trivialLift hp N ⟶ Q.trivialLift hp N) :
     IsInfinitesimalAutomorphismBaseChange hp h f ψ θ θ' ↔
       IsSiteInfinitesimalAutomorphismBaseChange B S hS P.obj.alg.toScheme P.obj.alg.mem
-        Q.obj.alg.toScheme Q.obj.alg.mem p P.point Q.point P.obj.obj.2 Q.obj.obj.2
+        Q.obj.alg.toScheme Q.obj.alg.mem p P.point Q.point P.obj.obj.property Q.obj.obj.property
         h.objMap f ψ hp θ θ' :=
   Iff.rfl
 

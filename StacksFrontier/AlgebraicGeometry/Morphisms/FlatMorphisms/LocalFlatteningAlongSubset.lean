@@ -157,7 +157,7 @@ private theorem flatAlongAfter_iff_of_pointwise {A : Type u} [CommRing A] [IsLoc
     (hJ : ∀ (x : E) {T : Scheme.{u}} (g : T ⟶ Spec (.of A)) (t : T),
       g t = IsLocalRing.closedPoint A →
         ((∀ y : pullback (C := Scheme.{u}) f g, pullback.snd f g y = t →
-            pullback.fst f g y = x.1 →
+            pullback.fst f g y = x.val →
               AlgebraicGeometry.IsFlatOverAt (pullback.snd f g).toLRSHom.toShHom
                 ((modulePullback (pullback.fst f g).toLRSHom.toShHom).obj F) y) ↔
           ∃ h : Spec (T.presheaf.stalk t) ⟶ (J x).subscheme,
@@ -172,7 +172,7 @@ private theorem flatAlongAfter_iff_of_pointwise {A : Type u} [CommRing A] [IsLoc
   · intro hflat
     refine hIle _ fun x => ?_
     rw [← exists_comp_subschemeι_eq_iff_le_ker]
-    exact (hJ x g t ht).mp fun y hy hyx => hflat y hy (hyx ▸ x.2)
+    exact (hJ x g t ht).mp fun y hy hyx => hflat y hy (hyx ▸ x.property)
   · intro hle y hy hyE
     exact (hJ ⟨_, hyE⟩ g t ht).mpr ((exists_comp_subschemeι_eq_iff_le_ker _ _).mpr
       ((hJI ⟨_, hyE⟩).trans hle)) y hy rfl
@@ -197,7 +197,8 @@ theorem exists_idealSheafData_flatAlongAfter_iff (A : Type u) [CommRing A] [Hens
   have := isIso_fromSpecStalk_closedPoint (.of A)
   have : HenselianLocalRing ((Spec (.of A)).presheaf.stalk s) :=
     henselian_stalk_of_spec_local A
-  have P (x : E) := exists_closedSubscheme_flatOverAt_iff_factorStalk f F x.1 s (hE x.1 x.2)
+  have P (x : E) := exists_closedSubscheme_flatOverAt_iff_factorStalk f F x.val s (hE x.val
+      x.property)
   choose J hJ using P
   exact ⟨⨆ x : E, J x, fun g t ht =>
     flatAlongAfter_iff_of_pointwise J hJ (le_iSup J) (fun _ hK => iSup_le hK) g t ht⟩
@@ -227,23 +228,23 @@ theorem exists_finitePresentation_idealSheafData_flatAlongAfter_iff (A : Type u)
       ⟨(X.affineCover.f (X.affineCover.idx x)).opensRange,
         isAffineOpen_opensRange (X.affineCover.f (X.affineCover.idx x))⟩
     refine ⟨⟨⊤, isAffineOpen_top _⟩, V, X.affineCover.covers x, by simp, ?_⟩
-    exact f.finitePresentation_appLE (isAffineOpen_top _) V.2 _
+    exact f.finitePresentation_appLE (isAffineOpen_top _) V.property _
   have hstalk (x : X) : Module.FinitePresentation (X.presheaf.stalk x) (modulesStalk F x) :=
     @Stacks.SheafOfModules.finitePresentation_stalk X.toRingedSpace F ‹_› x
   have H (x : E) :=
     exists_finitePresentation_closedSubscheme_flatOverAt_iff_factorStalk
-      f F x.1 s (hE x.1 x.2) (hfp _) (hstalk _)
+      f F x.val s (hE x.val x.property) (hfp _) (hstalk _)
   choose J hJfp hJ using H
   let U (x : E) : Set X := {z | ∀ y : (pullback f (J x).subschemeι : Scheme.{u}),
     pullback.fst f (J x).subschemeι y = z →
     AlgebraicGeometry.IsFlatOverAt (pullback.snd f (J x).subschemeι).toLRSHom.toShHom
       ((modulePullback (pullback.fst f (J x).subschemeι).toLRSHom.toShHom).obj F) y}
   have hUopen (x : E) : IsOpen (U x) := isOpen_forall_flatOverAt_above f F (J x)
-  have hxU (x : E) : x.1 ∈ U x := by
+  have hxU (x : E) : x.val ∈ U x := by
     intro y hy
     have ht : (J x).subschemeι (pullback.snd f (J x).subschemeι y) = s := by
       rw [← Scheme.Hom.comp_apply, ← pullback.condition, Scheme.Hom.comp_apply, hy]
-      exact hE x.1 x.2
+      exact hE x.val x.property
     exact (hJ x (J x).subschemeι _ ht).mpr
       ⟨(J x).subscheme.fromSpecStalk _, rfl⟩ y rfl hy
   -- a nonempty closed subscheme of `Spec A` has a point over the closed point whose
@@ -263,7 +264,7 @@ theorem exists_finitePresentation_idealSheafData_flatAlongAfter_iff (A : Type u)
     let p : Spec Γ(T, ⊤) := IsLocalRing.closedPoint Γ(T, ⊤)
     let t : T := T.isoSpec.inv p
     refine ⟨t, ?_, ?_⟩
-    · show (T.isoSpec.inv ≫ i) p = _
+    · change (T.isoSpec.inv ≫ i) p = _
       rw [← Scheme.isoSpec_inv_naturality, Scheme.isoSpec_Spec_inv, ← Spec.map_comp]
       exact AlgebraicGeometry.Spec_closedPoint (f := φ)
     · have hnat := Scheme.SpecMap_stalkMap_fromSpecStalk T.isoSpec.inv (x := p)
@@ -294,14 +295,14 @@ theorem exists_finitePresentation_idealSheafData_flatAlongAfter_iff (A : Type u)
       rw [Scheme.IdealSheafData.ker_subschemeι, ha,
         Scheme.Hom.ker_comp_of_isIso, Scheme.IdealSheafData.ker_subschemeι] at hle
       exact hle
-  have hle (x z : E) (hz : z.1 ∈ U x) : J z ≤ J x :=
+  have hle (x z : E) (hz : z.val ∈ U x) : J z ≤ J x :=
     le_of_pointed_stalk_factors _ _ fun t ht =>
       (hJ z (J x).subschemeι t ht).mp fun y _ hy => hz y hy
   obtain ⟨a, ha⟩ := hEcompact.elim_finite_subcover U hUopen
     (fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hxU ⟨x, hx⟩⟩)
   let I := a.sup J
   have hJI (z : E) : J z ≤ I := by
-    obtain ⟨x, hx, hz⟩ := Set.mem_iUnion₂.mp (ha z.2)
+    obtain ⟨x, hx, hz⟩ := Set.mem_iUnion₂.mp (ha z.property)
     exact (hle x z hz).trans (Finset.le_sup hx)
   exact ⟨I, finitePresentation_subschemeι_finsetSup J a (fun x _ => hJfp x), fun g t ht =>
     flatAlongAfter_iff_of_pointwise J hJ hJI (fun _ hK => Finset.sup_le fun x _ => hK x) g t ht⟩

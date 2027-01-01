@@ -55,6 +55,15 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/- Instance search for pullbacks of presheaves on `BigFppfOver B S hS` times out under Lean
+v4.35.0; supply the functor-category instance. -/
+local instance (priority := high) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+local instance (priority := high) {Y Z W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : Y ⟶ W)
+    (g : Z ⟶ W) : HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit (cospan f g)
+
 
 /-- A factorization through a morphism of the site, given on the underlying schemes, comes
 from a factorization in the site itself. -/
@@ -91,15 +100,15 @@ private lemma exists_schemeImage_site' {A V : BigFppfOver B S hS} (f : A ⟶ V) 
     refine B.inclusion.map_injective ?_
     rw [B.inclusion.map_comp, B.inclusion.map_preimage (X := A.left) (Y := B.obj hI)
       ((BigFppfOver.toScheme B S hS).map f).toImage, hqI]
-    show ((BigFppfOver.toScheme B S hS).map f).toImage ≫
+    change ((BigFppfOver.toScheme B S hS).map f).toImage ≫
       ((BigFppfOver.toScheme B S hS).map f).imageι = (BigFppfOver.toScheme B S hS).map f
     rw [Scheme.Hom.toImage_imageι]
   refine ⟨Over.mk (qI ≫ V.hom), Over.homMk qI, Over.homMk lI (by
-    show lI ≫ (qI ≫ V.hom) = A.hom
+    change lI ≫ (qI ≫ V.hom) = A.hom
     rw [← Category.assoc, hlI, f.w]), ?_, ?_, ?_⟩
-  · show AlgebraicGeometry.IsClosedImmersion (B.inclusion.map qI)
+  · change AlgebraicGeometry.IsClosedImmersion (B.inclusion.map qI)
     rw [hqI]; infer_instance
-  · show (B.inclusion.map qI).ker = _
+  · change (B.inclusion.map qI).ker = _
     rw [hqI, Scheme.Hom.imageι, Scheme.IdealSheafData.ker_subschemeι]
   · ext
     exact congrArg (fun k => k.hom) hlI
@@ -261,7 +270,7 @@ private theorem range_le_of_comp_locallySurjective {C : Type*} [Category C]
   rintro V k ⟨y, hy⟩
   have hn : H.map k.op (f.app U z) = f.app (op V) (F.map k.op z) :=
     (congrArg (fun m => m z) (f.naturality k.op)).symm
-  show H.map k.op (f.app U z) ∈ A.obj (op V)
+  change H.map k.op (f.app U z) ∈ A.obj (op V)
   rw [hn, ← hy]
   exact hcomp (op V) ⟨y, rfl⟩
 
@@ -280,7 +289,7 @@ private theorem subfunctor_le_of_preimage_le_of_locallySurjective {D : Type*} [C
   rintro V k ⟨y, hy⟩
   have hxy : e.app (op V) y = F.map k.op x := hy
   have hyA : y ∈ (A.preimage e).obj (op V) := by
-    show e.app (op V) y ∈ A.obj (op V)
+    change e.app (op V) y ∈ A.obj (op V)
     rw [hxy]; exact A.map k.op hx
   have hyC := hAC (op V) hyA
   change e.app (op V) y ∈ C.obj (op V) at hyC
@@ -338,9 +347,9 @@ private lemma closedSubspace_eq_of_affineOpen_cover (U : BigFppfOver B S hS)
     (A C : Subfunctor (yoneda.obj U)) (hA : IsClosedSubspace B S hS A)
     (hC : IsClosedSubspace B S hS C)
     {ι : Type*} (O : ι → ((BigFppfOver.toScheme B S hS).obj U).affineOpens)
-    (hO : ⨆ i, (O i).1 = ⊤)
-    (h : ∀ i, A.preimage (yoneda.map (siteOpenObjectι B S hS U (O i).1)) =
-      C.preimage (yoneda.map (siteOpenObjectι B S hS U (O i).1))) : A = C := by
+    (hO : ⨆ i, (O i).val = ⊤)
+    (h : ∀ i, A.preimage (yoneda.map (siteOpenObjectι B S hS U (O i).val)) =
+      C.preimage (yoneda.map (siteOpenObjectι B S hS U (O i).val))) : A = C := by
   obtain ⟨R, j, hj, rfl⟩ := exists_closedImmersion_range B S hS A hA
   obtain ⟨T, k, hk, rfl⟩ := exists_closedImmersion_range B S hS C hC
   have heq : ((BigFppfOver.toScheme B S hS).map j).ker =
@@ -348,33 +357,33 @@ private lemma closedSubspace_eq_of_affineOpen_cover (U : BigFppfOver B S hS)
     refine Scheme.IdealSheafData.ext_of_iSup_eq_top O hO ?_
     intro n
     set W := O n with hW
-    have hmap : (BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS U W.1) = W.1.ι :=
-      siteOpenObjectι_map B S hS U W.1
-    have := isClosedImmersion_map_pullback_snd B S hS j (siteOpenObjectι B S hS U W.1)
-    have := isClosedImmersion_map_pullback_snd B S hS k (siteOpenObjectι B S hS U W.1)
+    have hmap : (BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS U W.val) = W.val.ι :=
+      siteOpenObjectι_map B S hS U W.val
+    have := isClosedImmersion_map_pullback_snd B S hS j (siteOpenObjectι B S hS U W.val)
+    have := isClosedImmersion_map_pullback_snd B S hS k (siteOpenObjectι B S hS U W.val)
     have hr := h n
     rw [range_preimage_eq_of_isPullback
-        ((IsPullback.of_hasPullback j (siteOpenObjectι B S hS U W.1)).map yoneda),
+        ((IsPullback.of_hasPullback j (siteOpenObjectι B S hS U W.val)).map yoneda),
       range_preimage_eq_of_isPullback
-        ((IsPullback.of_hasPullback k (siteOpenObjectι B S hS U W.1)).map yoneda)] at hr
+        ((IsPullback.of_hasPullback k (siteOpenObjectι B S hS U W.val)).map yoneda)] at hr
     have he : ((BigFppfOver.toScheme B S hS).map
-          (pullback.snd j (siteOpenObjectι B S hS U W.1))).ker =
+          (pullback.snd j (siteOpenObjectι B S hS U W.val))).ker =
         ((BigFppfOver.toScheme B S hS).map
-          (pullback.snd k (siteOpenObjectι B S hS U W.1))).ker :=
+          (pullback.snd k (siteOpenObjectι B S hS U W.val))).ker :=
       (range_yoneda_eq_iff_ker_eq B S hS _ _).mp hr
     rw [ker_pullback_snd_of_isClosedImmersion, ker_pullback_snd_of_isClosedImmersion,
       hmap] at he
-    have : IsAffine W.1.toScheme := W.2
+    have : IsAffine W.val.toScheme := W.property
     have he' := congrArg
-      (fun I : W.1.toScheme.IdealSheafData => I.ideal ⟨⊤, isAffineOpen_top _⟩) he
+      (fun I : W.val.toScheme.IdealSheafData => I.ideal ⟨⊤, isAffineOpen_top _⟩) he
     have he'' := (Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion
-      ((BigFppfOver.toScheme B S hS).map j).ker W.1.ι ⟨⊤, isAffineOpen_top _⟩).symm.trans
+      ((BigFppfOver.toScheme B S hS).map j).ker W.val.ι ⟨⊤, isAffineOpen_top _⟩).symm.trans
         (he'.trans (Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion
-          ((BigFppfOver.toScheme B S hS).map k).ker W.1.ι ⟨⊤, isAffineOpen_top _⟩))
+          ((BigFppfOver.toScheme B S hS).map k).ker W.val.ι ⟨⊤, isAffineOpen_top _⟩))
     have he3 := Ideal.comap_injective_of_surjective _
-      (ConcreteCategory.bijective_of_isIso (W.1.ι.appIso ⊤).inv).2 he''
-    have hW' : (⟨W.1.ι ''ᵁ (⊤ : W.1.toScheme.Opens),
-        (isAffineOpen_top _).image_of_isOpenImmersion W.1.ι⟩ :
+      (ConcreteCategory.bijective_of_isIso (W.val.ι.appIso ⊤).inv).2 he''
+    have hW' : (⟨W.val.ι ''ᵁ (⊤ : W.val.toScheme.Opens),
+        (isAffineOpen_top _).image_of_isOpenImmersion W.val.ι⟩ :
         ((BigFppfOver.toScheme B S hS).obj U).affineOpens) = W := Subtype.ext (by simp)
     exact (congrArg (fun Q => ((BigFppfOver.toScheme B S hS).map j).ker.ideal Q =
       ((BigFppfOver.toScheme B S hS).map k).ker.ideal Q) hW').mp he3
@@ -536,11 +545,11 @@ private lemma schemeTheoreticImageSubfunctor_preimage_of_chart_square
         (IsPullback.of_hasPullback (pullback.snd g f) a),
       ← range_preimage_eq_of_isPullback (IsPullback.of_hasPullback g b),
       ← range_preimage_eq_of_isPullback (IsPullback.of_hasPullback g f)]
-    show (Subfunctor.range g).preimage (yoneda.map k ≫ b) =
+    change (Subfunctor.range g).preimage (yoneda.map k ≫ b) =
       (Subfunctor.range g).preimage (a ≫ f)
     rw [hcomm]
   rw [← hJT, ← hKJT, hK, hIU]
-  show (schemeTheoreticImageSubfunctor B S hS g).preimage (yoneda.map k ≫ b) =
+  change (schemeTheoreticImageSubfunctor B S hS g).preimage (yoneda.map k ≫ b) =
     (schemeTheoreticImageSubfunctor B S hS g).preimage (a ≫ f)
   rw [hcomm]
 
@@ -574,8 +583,8 @@ theorem schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact'
       (isClosedSubspace_preimage B S hS a _ hX hT hclosed)
       (ι := {p : ((BigFppfOver.toScheme B S hS).obj T).affineOpens ×
           ((BigFppfOver.toScheme B S hS).obj U).affineOpens //
-          p.1.1 ≤ (BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ p.2.1})
-      (fun d => d.1.1) ?_ ?_
+          p.1.val ≤ (BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ p.2.val})
+      (fun d => d.val.1) ?_ ?_
     · refine top_le_iff.mp fun x _ => ?_
       obtain ⟨W, hW, hxW, -⟩ := exists_isAffineOpen_mem_and_subset
         (show (BigFppfOver.toScheme B S hS).map k x ∈
@@ -584,40 +593,40 @@ theorem schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact'
         (show x ∈ (BigFppfOver.toScheme B S hS).map k ⁻¹ᵁ W from hxW)
       exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨⟨L, hL⟩, ⟨W, hW⟩⟩, hLW⟩, hxL⟩
     · intro d
-      have hi : (BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS T d.1.1.1) =
-          d.1.1.1.ι := siteOpenObjectι_map B S hS T d.1.1.1
-      have hj : (BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS U d.1.2.1) =
-          d.1.2.1.ι := siteOpenObjectι_map B S hS U d.1.2.1
+      have hi : (BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS T d.val.1.val) =
+          d.val.1.val.ι := siteOpenObjectι_map B S hS T d.val.1.val
+      have hj : (BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS U d.val.2.val) =
+          d.val.2.val.ι := siteOpenObjectι_map B S hS U d.val.2.val
       have hjOI : AlgebraicGeometry.IsOpenImmersion
-          ((BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS U d.1.2.1)) := by
+          ((BigFppfOver.toScheme B S hS).map (siteOpenObjectι B S hS U d.val.2.val)) := by
         rw [hj]; infer_instance
       have hrange : Set.range ((BigFppfOver.toScheme B S hS).map
-            (siteOpenObjectι B S hS T d.1.1.1 ≫ k)).base ⊆
+            (siteOpenObjectι B S hS T d.val.1.val ≫ k)).base ⊆
           Set.range ((BigFppfOver.toScheme B S hS).map
-            (siteOpenObjectι B S hS U d.1.2.1)).base := by
+            (siteOpenObjectι B S hS U d.val.2.val)).base := by
         rw [hj, Scheme.Opens.range_ι]
         rintro _ ⟨z, rfl⟩
-        show ((BigFppfOver.toScheme B S hS).map
-          (siteOpenObjectι B S hS T d.1.1.1 ≫ k)).base z ∈ d.1.2.1
+        change ((BigFppfOver.toScheme B S hS).map
+          (siteOpenObjectι B S hS T d.val.1.val ≫ k)).base z ∈ d.val.2.val
         rw [(BigFppfOver.toScheme B S hS).map_comp]
-        exact d.2 (by rw [hi] at *; exact z.property)
+        exact d.property (by rw [hi] at *; exact z.property)
       obtain ⟨l, hl⟩ := exists_hom_of_scheme_hom_comp B S hS
-        (siteOpenObjectι B S hS U d.1.2.1) (siteOpenObjectι B S hS T d.1.1.1 ≫ k)
+        (siteOpenObjectι B S hS U d.val.2.val) (siteOpenObjectι B S hS T d.val.1.val ≫ k)
         (AlgebraicGeometry.IsOpenImmersion.lift _ _ hrange)
         (AlgebraicGeometry.IsOpenImmersion.lift_fac _ _ hrange)
-      have hai := presheafEtale_siteOpenObjectι_comp B S hS d.1.1.1 a ha
-      have hbj := presheafEtale_siteOpenObjectι_comp B S hS d.1.2.1 b hb
-      have hc : yoneda.map l ≫ (yoneda.map (siteOpenObjectι B S hS U d.1.2.1) ≫ b) =
-          (yoneda.map (siteOpenObjectι B S hS T d.1.1.1) ≫ a) ≫ f := by
+      have hai := presheafEtale_siteOpenObjectι_comp B S hS d.val.1.val a ha
+      have hbj := presheafEtale_siteOpenObjectι_comp B S hS d.val.2.val b hb
+      have hc : yoneda.map l ≫ (yoneda.map (siteOpenObjectι B S hS U d.val.2.val) ≫ b) =
+          (yoneda.map (siteOpenObjectι B S hS T d.val.1.val) ≫ a) ≫ f := by
         rw [← Category.assoc, ← yoneda.map_comp, hl, yoneda.map_comp, Category.assoc,
           Category.assoc, ← hcomm]
       have : AlgebraicGeometry.Flat ((BigFppfOver.toScheme B S hS).map l) :=
         hf _ _ _ _ l hai hbj hc
       have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-        (siteOpenObject B S hS U d.1.2.1)) := d.1.2.2
+        (siteOpenObject B S hS U d.val.2.val)) := d.val.2.property
       exact schemeTheoreticImageSubfunctor_preimage_of_chart_square B S hS hX hY hV f g hg
-        (yoneda.map (siteOpenObjectι B S hS T d.1.1.1) ≫ a)
-        (yoneda.map (siteOpenObjectι B S hS U d.1.2.1) ≫ b) l
+        (yoneda.map (siteOpenObjectι B S hS T d.val.1.val) ≫ a)
+        (yoneda.map (siteOpenObjectι B S hS U d.val.2.val) ≫ b) l
         (isEtale_of_presheafEtale B S hS _ hai) (isEtale_of_presheafEtale B S hS _ hbj) hc
   exact le_antisymm
     (subfunctor_le_of_preimage_le_of_locallySurjective (BigFppfOver.topology B S hS) a
@@ -636,7 +645,7 @@ theorem schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact
     schemeTheoreticImageSubfunctor B S hS (pullback.snd g.hom f.hom) =
       (schemeTheoreticImageSubfunctor B S hS g.hom).preimage f.hom :=
   schemeTheoreticImageSubfunctor_pullback_snd_of_isFlat_of_isQuasiCompact' B S hS f.hom g.hom
-    X.2 Y.2 V.2 hf hg
+    X.property Y.property V.property hf hg
 
 end AlgebraicGeometry.Space
 

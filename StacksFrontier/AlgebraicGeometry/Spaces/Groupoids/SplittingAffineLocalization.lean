@@ -90,6 +90,19 @@ noncomputable section
 
 universe u
 
+/-- Pullbacks of presheaves on the big fppf site over `S`, given directly: instance search for
+them times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_splittingAffineLocalization
+    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S} :
+    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_splittingAffineLocalization
+    {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
+    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  hasPullbacks_presheaf_splittingAffineLocalization.has_limit _
+
 namespace AlgebraicGeometry.GroupoidInAlgebraicSpaces
 
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
@@ -336,7 +349,7 @@ theorem isSplitAt_restrictInvariantOpen {u : H.objects.left} (P : Splitting H u)
     (fun k : (restrictInvariantOpen P.subgroupoid V hV).arrows ⟶ H.arrows => k.left.base q)
     (invariantOpenMapArrows_arrow P.toOpenFiniteSubgroupoid V hV R)
   simp only [Over.comp_left, Scheme.Hom.comp_apply] at hcomp
-  show R.hom.mapArrows.left.base
+  change R.hom.mapArrows.left.base
     ((invariantOpenMapArrows P.toOpenFiniteSubgroupoid V hV R).left.base q) = _
   rw [hcomp, invariantOpenToArrows]
   simp only [Over.comp_left, Scheme.Hom.comp_apply]
@@ -506,11 +519,11 @@ theorem isSplitAt_of_contains_stabilizer (x : Gr.groupoid.objects.left)
     exact ⟨q, hq.trans hΘabase⟩
   refine ⟨⟨(eqToHom Gr.arrows_eq).left.base
     ((AlgebraicGeometry.stabilizerArrow Gr.groupoid).base g), hmem⟩, ?_⟩
-  show (splittingIncl G C hS hU hR hP hX p hA hB hRA Rs Q Gr).left.base
+  change (splittingIncl G C hS hU hR hP hX p hA hB hRA Rs Q Gr).left.base
     ⟨(eqToHom Gr.arrows_eq).left.base
       ((AlgebraicGeometry.stabilizerArrow Gr.groupoid).base g), hmem⟩ = _
   refine Eq.trans ?_ (eqToHom_arrows_apply_symm G p Gr _)
-  show (openOverι (AlgebraicGeometry.restrictionArrows G p)
+  change (openOverι (AlgebraicGeometry.restrictionArrows G p)
       (splittingOpens G C hS hU hR hP hX p hA hB hRA Rs Q) ≫
     eqToHom Gr.arrows_eq.symm).left.base ⟨(eqToHom Gr.arrows_eq).left.base
       ((AlgebraicGeometry.stabilizerArrow Gr.groupoid).base g), hmem⟩ = _

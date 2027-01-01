@@ -33,6 +33,15 @@ The declarations below lie in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryProducts
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules
@@ -86,7 +95,7 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_forall_isAf
     SheafOfModules.instAbelian.{u, u, u, u + 1}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X hX).O))
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X hX).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS X)
+    change EssentiallySmall.{u} (SmallEtale B S hS X)
     infer_instance
   have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X hX) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _
@@ -99,6 +108,8 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_forall_isAf
       ∀ s : H.val.obj (op W), s ∈ LinearMap.range (T.arrow.val.app (op W)).hom := by
     intro W hW s
     obtain ⟨K, hKq, hKf, hs⟩ := h W hW s
+    have : Epi (Subobject.underlyingIso K.ι).inv :=
+      @IsIso.epi_of_iso _ _ _ _ _ (Iso.isIso_inv (Subobject.underlyingIso K.ι))
     let GK : FiniteTypeQuasicoherentSubobject B S hS X hX H :=
       ⟨Subobject.mk K.ι, SheafOfModules.IsQuasicoherentOnSite.of_iso
         (Subobject.underlyingIso K.ι).symm hKq,
@@ -117,7 +128,7 @@ theorem nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_forall_isAf
     obtain ⟨O, a, rfl⟩ := (Sieve.mem_ofArrows_iff _ _ _).1 hg
     refine (Presheaf.imageSieve _ s).downward_closed ?_ a
     obtain ⟨t, ht⟩ := hgen _ (isAffine_chartScheme_openChart B S hS X W O.down)
-      (H.val.map (openChartInclusion B S hS X W O.down.1).op s)
+      (H.val.map (openChartInclusion B S hS X W O.down.val).op s)
     exact ⟨t, ht⟩
   have : IsIso T.arrow := isIso_of_mono_of_epi T.arrow
   have htop : T = ⊤ := by

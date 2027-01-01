@@ -255,7 +255,7 @@ theorem Situation.exists_trivializing_le (U : D.X.Opens) {z : D.X} (hz : z ∈ U
     ∃ (W : D.X.Opens) (_ : W ≤ U), z ∈ W ∧
       Nonempty (D.L.over W ≅ SheafOfModules.unit (D.X.ringCatSheaf.over W)) := by
   obtain ⟨U₀, -, hzU₀, -, hL⟩ := D.exists_trivializing_affineOpen_over_affine z
-  exact ⟨U₀.1 ⊓ U, inf_le_right, ⟨hzU₀, hz⟩,
+  exact ⟨U₀.val ⊓ U, inf_le_right, ⟨hzU₀, hz⟩,
     ⟨Stacks.SheafOfModules.isoUnitOverOfHom D.L (homOfLE inf_le_left) hL.some⟩⟩
 
 /-- **The comparison map lands in the degree-`(n + m)` part.** Locally on `X` every section of its
@@ -282,7 +282,7 @@ theorem Situation.gradedTwistHom_mem_sieve (p : ℕ) (m n : ℤ) (X : (Opens D.X
       ((congrArg ((D.gradedTwistHom p m n).val.app (op W)) hy.symm).trans
         (D.gradedTwistHom_tensorSectionsAt p m n (op W) y (genInt D.L eW n)))) ?_
   exact D.laurentSmul_mem_gradedLaurentForms n (genInt D.L eW n)
-    y.2
+    y.property
 
 /-- **The comparison map of clause (1) of Tag 0FUH**: multiplication by the homogeneous functions
 of the local sections of `L^{⊗ n}`, as a map
@@ -339,7 +339,7 @@ theorem Situation.bijective_gradedTwistComparison_app (p : ℕ) (m n : ℤ) {W :
           (op W) (D.gradedAt p m) (D.tensorPowerAt n) y (genInt D.L e n))
       (Subtype.ext (D.laurentSmul_genInt_injective e (p : ℤ) n
         (((hval y₁).symm.trans (congrArg Subtype.val h)).trans (hval y₂))))
-  · obtain ⟨ω, hω, hωη⟩ := D.exists_laurentSmul_genInt e m n η.2
+  · obtain ⟨ω, hω, hωη⟩ := D.exists_laurentSmul_genInt e m n η.property
     exact ⟨Stacks.SheafOfModules.tensorSectionsAt D.X.sheaf.obj D.X.ringCatSheaf.property
         (op W) (D.gradedAt p m) (D.tensorPowerAt n) ⟨ω, hω⟩ (genInt D.L e n),
       Subtype.ext ((hval ⟨ω, hω⟩).trans hωη)⟩
@@ -354,7 +354,7 @@ theorem Situation.isIso_gradedTwistComparison (p : ℕ) (m n : ℤ) :
     IsIso (D.gradedTwistComparison p m n) := by
   obtain ⟨I, U, V, hcov, -, htriv⟩ := D.exists_affine_trivializing_cover_over_affine
   refine Stacks.AlgebraicGeometry.QcohRestrictEquiv.isIso_of_coversTop
-    ((Opens.coversTop_iff (D.X : TopCat) fun i => (U i).1).mpr
+    ((Opens.coversTop_iff (D.X : TopCat) fun i => (U i).val).mpr
       (TopologicalSpace.IsOpenCover.mk hcov)) _ fun i W hW => ?_
   rw [ConcreteCategory.isIso_iff_bijective]
   exact D.bijective_gradedTwistComparison_app p m n

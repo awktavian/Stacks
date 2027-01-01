@@ -90,7 +90,8 @@ noncomputable def naiveCotangentCokernelIso :
 /-- **The universal derivation of `B` over `A` with values in the cokernel of the differential of
 `NL_{B/A}`.** -/
 noncomputable def naiveCotangentCokernelDerivation :
-    (cokernel ((naiveCotangentComplex.{v, u, w, z} J A B a).d (-1) 0)).val.Derivation' a.hom :=
+    PresheafOfModulesOfCommRing.Derivation'
+      (cokernel ((naiveCotangentComplex.{v, u, w, z} J A B a).d (-1) 0)).val a.hom :=
   (universalDerivationOfSite.{v, u, w, z} A B a).postcomp
     (naiveCotangentCokernelIso.{v, u, w, z} J A B a).inv.val
 
@@ -99,7 +100,7 @@ of `B` over `A` with values in a sheaf of modules factors through
 `Stacks.SheafOfModules.naiveCotangentCokernelDerivation` by a unique morphism. -/
 theorem existsUnique_naiveCotangentCokernelDerivation
     (F : _root_.SheafOfModules.{max w u v z} (Stacks.SheafOfModules.Tensor.ringSheaf B))
-    (D : F.val.Derivation' a.hom) :
+    (D : PresheafOfModulesOfCommRing.Derivation' F.val a.hom) :
     ∃! g : cokernel ((naiveCotangentComplex.{v, u, w, z} J A B a).d (-1) 0) ⟶ F,
       (naiveCotangentCokernelDerivation.{v, u, w, z} J A B a).postcomp g.val = D := by
   obtain ⟨f, hf, hu⟩ :=
@@ -197,7 +198,7 @@ theorem naiveCotangentCokernelDerivation_d (X : Cᵒᵖ) (b : B.obj.obj X) :
       (freeAlgebraSheafCoefficientMap J A (underlyingPresheaf J B))
       (canonicalPresentation J A B a) X (variableSection J A B X b)))
       (eqToHom_π_naiveCotangentCokernelIso_hom.{v, u, w, z} J A B a)).trans ?_
-    show (eqToIso (congrArg (fun φ ↦ moduleOfDifferentialsOfSite.{v, u, w, z} A B φ)
+    change (eqToIso (congrArg (fun φ ↦ moduleOfDifferentialsOfSite.{v, u, w, z} A B φ)
           (Stacks.Sites.FreeAlgebra.canonicalPresentation_comp_coefficientMap J A B a))).hom.val.app
         X ((Stacks.Sites.Conormal.imageDifferentialsIso.{v, u, w, z} J A
           (freeAlgebraSheaf J A (underlyingPresheaf J B)) B
@@ -213,7 +214,7 @@ theorem naiveCotangentCokernelDerivation_d (X : Cᵒᵖ) (b : B.obj.obj X) :
       eqToIso_moduleOfDifferentialsOfSite_universalDerivationOfSite_d J A B
         (Stacks.Sites.FreeAlgebra.canonicalPresentation_comp_coefficientMap J A B a),
       canonicalPresentation_variableSection]
-  show (naiveCotangentCokernelIso.{v, u, w, z} J A B a).inv.val.app X
+  change (naiveCotangentCokernelIso.{v, u, w, z} J A B a).inv.val.app X
     ((universalDerivationOfSite.{v, u, w, z} A B a).d b) = _
   rw [← h]
   exact congrArg (fun m => m.val.app X
@@ -242,7 +243,8 @@ variable {C₀ : Type u₀} [Category.{v₀} C₀] (J₀ : GrothendieckTopology 
   (β : B₀ ⟶ (F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).obj B)
   (hsq : a₀ ≫ β = ψ ≫ (F.sheafPushforwardContinuous CommRingCat.{w} J₀ J).map a)
 
-omit [HasSheafify J AddCommGrpCat.{max w u₀ v₀ u v z}]
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [HasSheafify J AddCommGrpCat.{max w u₀ v₀ u v z}]
   [J.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ v₀ u v z}]
   [HasSheafify J₀ AddCommGrpCat.{max w u₀ v₀ u v z}]
   [J₀.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ v₀ u v z}] in
@@ -268,7 +270,7 @@ theorem naiveCotangentComplexPushforwardSquareMap_f_zero_variableDifferential (X
     exact h
   rw [naiveCotangentComplexPushforwardSquareMap_f_zero]
   refine (eqToHom_comp_val_app_eqToHom_symm _ _ X _).trans ?_
-  show (eqToHom (naiveCotangentComplex_X_zero.{v, u, w, max u₀ v₀ z} J A B a).symm).val.app
+  change (eqToHom (naiveCotangentComplex_X_zero.{v, u, w, max u₀ v₀ z} J A B a).symm).val.app
     (Opposite.op (F.obj X.unop))
     ((conormalPushforwardTensorMap.{v₀, u₀, v, u, w, z} J₀ J F A B a).val.app X
     ((naiveCotangentTensorMapOfSquare.{v₀, u₀, w, max u v z} J₀ A₀ B₀ a₀ _ _ _ ψ β hsq).val.app X
@@ -292,9 +294,9 @@ sheaf of `B`-modules `T` on `C` gives the derivation `b ↦ D(β b)` of `B₀` o
 in `F_*T`, read over `B₀` along `β`. -/
 def derivationPushforwardOfSquare
     {T : _root_.SheafOfModules.{max w u₀ v₀ u v z} (Stacks.SheafOfModules.Tensor.ringSheaf B)}
-    (D : T.val.Derivation' a.hom) :
-    ((_root_.SheafOfModules.pushforward.{max w u₀ v₀ u v z}
-      (pushforwardRingHomOfSquare J₀ J F B B₀ β)).obj T).val.Derivation' a₀.hom where
+    (D : PresheafOfModulesOfCommRing.Derivation' T.val a.hom) :
+    PresheafOfModulesOfCommRing.Derivation' (((_root_.SheafOfModules.pushforward.{max w u₀ v₀ u v z}
+      (pushforwardRingHomOfSquare J₀ J F B B₀ β)).obj T).val) a₀.hom where
   d {X} := (D.d (X := Opposite.op (F.obj X.unop))).comp (β.hom.app X).hom.toAddMonoidHom
   d_mul {X} x y := (congrArg D.d (map_mul (β.hom.app X).hom x y)).trans (D.d_mul _ _)
   d_map g x := (congrArg D.d (ConcreteCategory.congr_hom (β.hom.naturality g) x)).trans
@@ -324,7 +326,7 @@ theorem naiveCotangentCokernelDerivation_postcomp_pushforward
       derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq
         ((naiveCotangentCokernelDerivation.{v, u, w, max u₀ v₀ z} J A B a).postcomp h.val) := by
   ext X x
-  show (κ ≫ (_root_.SheafOfModules.pushforward.{max w u₀ v₀ u v z}
+  change (κ ≫ (_root_.SheafOfModules.pushforward.{max w u₀ v₀ u v z}
       (pushforwardRingHomOfSquare J₀ J F B B₀ β)).map h).val.app X
       ((naiveCotangentCokernelDerivation.{v₀, u₀, w, max u v z} J₀ A₀ B₀ a₀).d x) =
     h.val.app (Opposite.op (F.obj X.unop))
@@ -357,7 +359,7 @@ theorem bijective_comp_pushforward_map_iff
     Function.Bijective (fun h : cokernel ((naiveCotangentComplex.{v, u, w, max u₀ v₀ z} J A B
         a).d (-1) 0) ⟶ T ↦ κ ≫ (_root_.SheafOfModules.pushforward.{max w u₀ v₀ u v z}
           (pushforwardRingHomOfSquare J₀ J F B B₀ β)).map h) ↔
-      Function.Bijective (fun D : T.val.Derivation' a.hom ↦
+      Function.Bijective (fun D : PresheafOfModulesOfCommRing.Derivation' T.val a.hom ↦
         derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq D) := by
   rw [← (bijective_postcomp_naiveCotangentCokernelDerivation.{v₀, u₀, w, max u v z} J₀ A₀ B₀ a₀
       _).of_comp_iff',
@@ -367,7 +369,7 @@ theorem bijective_comp_pushforward_map_iff
       a₀).postcomp g.val) ∘ fun h : cokernel ((naiveCotangentComplex.{v, u, w, max u₀ v₀ z} J A B
         a).d (-1) 0) ⟶ T ↦ κ ≫ (_root_.SheafOfModules.pushforward.{max w u₀ v₀ u v z}
           (pushforwardRingHomOfSquare J₀ J F B B₀ β)).map h) =
-      (fun D : T.val.Derivation' a.hom ↦
+      (fun D : PresheafOfModulesOfCommRing.Derivation' T.val a.hom ↦
         derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq D) ∘
         fun g ↦ (naiveCotangentCokernelDerivation.{v, u, w, max u₀ v₀ z} J A B a).postcomp
           g.val :=
@@ -397,7 +399,7 @@ theorem bijective_comp_map_iff_of_eq
     (κ : cokernel (K₀.d (-1) 0) ⟶ G.obj (cokernel (K.d (-1) 0)))
     (hκ : cokernel.π _ ≫ κ = bm.f 0 ≫ G.map (cokernel.π _)) :
     Function.Bijective (fun h : cokernel (K.d (-1) 0) ⟶ T ↦ κ ≫ G.map h) ↔
-      Function.Bijective (fun D : T.val.Derivation' a.hom ↦
+      Function.Bijective (fun D : PresheafOfModulesOfCommRing.Derivation' T.val a.hom ↦
         derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq D) := by
   subst hK₀ hK hG
   obtain rfl := eq_of_heq hbm
@@ -416,7 +418,7 @@ include hsq in
 sheaves of modules. -/
 theorem derivationPushforwardOfSquare_postcomp
     {T T' : _root_.SheafOfModules.{max w u₀ v₀ u v z} (Stacks.SheafOfModules.Tensor.ringSheaf B)}
-    (D : T.val.Derivation' a.hom) (m : T ⟶ T') :
+    (D : PresheafOfModulesOfCommRing.Derivation' T.val a.hom) (m : T ⟶ T') :
     derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq
         (D.postcomp m.val) =
       (derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq D).postcomp
@@ -446,15 +448,15 @@ theorem bijective_derivationPushforwardOfSquare_of_injective
     (adj : L ⊣ G)
     (hinj : ∀ T : _root_.SheafOfModules.{max w u₀ v₀ u v z}
         (Stacks.SheafOfModules.Tensor.ringSheaf B),
-      Function.Injective (fun D : T.val.Derivation' a.hom ↦
+      Function.Injective (fun D : PresheafOfModulesOfCommRing.Derivation' T.val a.hom ↦
         derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq D))
-    (dε : (L.obj (cokernel ((naiveCotangentComplex.{v₀, u₀, w, max u v z} J₀ A₀ B₀ a₀).d (-1)
-      0))).val.Derivation' a.hom)
+    (dε : PresheafOfModulesOfCommRing.Derivation' (L.obj (cokernel
+      ((naiveCotangentComplex.{v₀, u₀, w, max u v z} J₀ A₀ B₀ a₀).d (-1) 0))).val a.hom)
     (hdε : HEq (derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq dε)
       ((naiveCotangentCokernelDerivation.{v₀, u₀, w, max u v z} J₀ A₀ B₀ a₀).postcomp
         (adj.unit.app _).val))
     (T : _root_.SheafOfModules.{max w u₀ v₀ u v z} (Stacks.SheafOfModules.Tensor.ringSheaf B)) :
-    Function.Bijective (fun D : T.val.Derivation' a.hom ↦
+    Function.Bijective (fun D : PresheafOfModulesOfCommRing.Derivation' T.val a.hom ↦
       derivationPushforwardOfSquare.{v₀, u₀, v, u, w, z} J A B a J₀ F A₀ B₀ a₀ ψ β hsq D) := by
   subst hG
   refine ⟨hinj T, fun D₀ => ?_⟩

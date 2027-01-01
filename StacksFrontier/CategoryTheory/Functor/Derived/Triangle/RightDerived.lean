@@ -244,19 +244,19 @@ private def triangleIndex (W : MorphismProperty C) (T' : Triangle C) :
 private noncomputable def triangleIndexπ₁ (W : MorphismProperty C) (T' : Triangle C) :
     (triangleIndex W T').FullSubcategory ⥤ W.Under ⊤ T'.obj₁ :=
   MorphismProperty.Comma.lift ((triangleIndex W T').ι ⋙ Under.post Triangle.π₁)
-    (fun A => A.2.2.1) (fun _ => trivial) (fun _ => trivial)
+    (fun A => A.property.2.1) (fun _ => trivial) (fun _ => trivial)
 
 /-- The second component functor `ℐ ⥤ T'.obj₂/W` of Tag 05R9, `(s, s', s'') ↦ s'`. -/
 private noncomputable def triangleIndexπ₂ (W : MorphismProperty C) (T' : Triangle C) :
     (triangleIndex W T').FullSubcategory ⥤ W.Under ⊤ T'.obj₂ :=
   MorphismProperty.Comma.lift ((triangleIndex W T').ι ⋙ Under.post Triangle.π₂)
-    (fun A => A.2.2.2.1) (fun _ => trivial) (fun _ => trivial)
+    (fun A => A.property.2.2.1) (fun _ => trivial) (fun _ => trivial)
 
 /-- The third component functor `ℐ ⥤ T'.obj₃/W` of Tag 05R9, `(s, s', s'') ↦ s''`. -/
 private noncomputable def triangleIndexπ₃ (W : MorphismProperty C) (T' : Triangle C) :
     (triangleIndex W T').FullSubcategory ⥤ W.Under ⊤ T'.obj₃ :=
   MorphismProperty.Comma.lift ((triangleIndex W T').ι ⋙ Under.post Triangle.π₃)
-    (fun A => A.2.2.2.2) (fun _ => trivial) (fun _ => trivial)
+    (fun A => A.property.2.2.2) (fun _ => trivial) (fun _ => trivial)
 
 /-- The diagram of distinguished triangles `ℐ ⥤ Triangle H`, `(s, s', s'') ↦ F(T'')`, over which
 the source's five-lemma comparison runs. -/
@@ -276,7 +276,7 @@ index*, and the comparison morphisms `φ i` factor through `φ` at the base. -/
 private lemma triangleIndex_hom_from_base {W : MorphismProperty C} [W.ContainsIdentities]
     {T' : Triangle C} (hT' : T' ∈ distTriang C) {k : (triangleIndex W T').FullSubcategory}
     (σ : triangleIndexBase W hT' ⟶ k) :
-    ((triangleIndex W T').ι.map σ).right = k.1.hom :=
+    ((triangleIndex W T').ι.map σ).right = k.obj.hom :=
   (Category.id_comp _).symm.trans (Under.w ((triangleIndex W T').ι.map σ))
 
 /-- The morphism of `ℐ` out of the base object with target `k`: the object `k` *is* a `W`-morphism
@@ -286,7 +286,7 @@ the base object. -/
 private def triangleIndexFromBase (W : MorphismProperty C) [W.ContainsIdentities]
     {T' : Triangle C} (hT' : T' ∈ distTriang C) (k : (triangleIndex W T').FullSubcategory) :
     triangleIndexBase W hT' ⟶ k :=
-  ObjectProperty.homMk (Under.homMk k.1.hom (Category.id_comp _))
+  ObjectProperty.homMk (Under.homMk k.obj.hom (Category.id_comp _))
 
 /-- **The source's proof of Tag 05SC over the index category `ℐ`.** Let `T'` be a distinguished
 triangle of `C`, let `(A, B, Z₀, u, b, a)` be a distinguished triangle of `H` and let
@@ -332,14 +332,14 @@ private theorem exists_isEssentiallyConstantWith_obj₃ (F : C ⥤ H) [F.CommShi
   have hfy : IsFiltered (W.Under ⊤ T'.obj₂) := W.isFiltered_under_of_hasLeftCalculusOfFractions _
   -- the diagram of triangles and the comparison morphisms out of the base object
   have hNdist : ∀ i, (triangleIndexDiagram F W T').obj i ∈ distTriang H :=
-    fun i => F.map_distinguished _ i.2.1
+    fun i => F.map_distinguished _ i.property.1
   have hφ : ∀ {i j : (triangleIndex W T').FullSubcategory} (τ : i ⟶ j),
-      (φ₀ ≫ F.mapTriangle.map i.1.hom) ≫ (triangleIndexDiagram F W T').map τ =
-        φ₀ ≫ F.mapTriangle.map j.1.hom := by
+      (φ₀ ≫ F.mapTriangle.map i.obj.hom) ≫ (triangleIndexDiagram F W T').map τ =
+        φ₀ ≫ F.mapTriangle.map j.obj.hom := by
     intro i j τ
-    have hw : i.1.hom ≫ ((triangleIndex W T').ι.map τ).right = j.1.hom :=
+    have hw : i.obj.hom ≫ ((triangleIndex W T').ι.map τ).right = j.obj.hom :=
       Under.w ((triangleIndex W T').ι.map τ)
-    change (φ₀ ≫ F.mapTriangle.map i.1.hom) ≫
+    change (φ₀ ≫ F.mapTriangle.map i.obj.hom) ≫
         F.mapTriangle.map (((triangleIndex W T').ι.map τ).right) = _
     rw [Category.assoc, ← F.mapTriangle.map_comp, hw]
   -- the restriction of the two values to `ℐ`, and the comparison family out of the base object:
@@ -358,38 +358,38 @@ private theorem exists_isEssentiallyConstantWith_obj₃ (F : C ⥤ H) [F.CommShi
         (Category.comp_id _))
   have hψ₁ : ∀ {k : (triangleIndex W T').FullSubcategory} (σ : triangleIndexBase W hT' ⟶ k),
       φ₀.hom₁ ≫ (triangleIndexπ₁ W T' ⋙ indDiagram F W T'.obj₁).map σ =
-        (φ₀ ≫ F.mapTriangle.map k.1.hom).hom₁ := fun {k} σ =>
-    congrArg (fun z : T' ⟶ k.1.right => φ₀.hom₁ ≫ F.map z.hom₁)
+        (φ₀ ≫ F.mapTriangle.map k.obj.hom).hom₁ := fun {k} σ =>
+    congrArg (fun z : T' ⟶ k.obj.right => φ₀.hom₁ ≫ F.map z.hom₁)
       (triangleIndex_hom_from_base hT' σ)
   have hψ₂ : ∀ {k : (triangleIndex W T').FullSubcategory} (σ : triangleIndexBase W hT' ⟶ k),
       φ₀.hom₂ ≫ (triangleIndexπ₂ W T' ⋙ indDiagram F W T'.obj₂).map σ =
-        (φ₀ ≫ F.mapTriangle.map k.1.hom).hom₂ := fun {k} σ =>
-    congrArg (fun z : T' ⟶ k.1.right => φ₀.hom₂ ≫ F.map z.hom₂)
+        (φ₀ ≫ F.mapTriangle.map k.obj.hom).hom₂ := fun {k} σ =>
+    congrArg (fun z : T' ⟶ k.obj.right => φ₀.hom₂ ≫ F.map z.hom₂)
       (triangleIndex_hom_from_base hT' σ)
   -- the factorization property and the splitting at the first two vertices
   have hsurj₁ : ∀ (V : H) (i : (triangleIndex W T').FullSubcategory)
       (g : V ⟶ ((triangleIndexDiagram F W T').obj i).obj₁),
       ∃ (k : (triangleIndex W T').FullSubcategory) (τ : i ⟶ k) (h : V ⟶ A),
         g ≫ ((triangleIndexDiagram F W T').map τ).hom₁ =
-          h ≫ (φ₀ ≫ F.mapTriangle.map k.1.hom).hom₁ :=
+          h ≫ (φ₀ ≫ F.mapTriangle.map k.obj.hom).hom₁ :=
     fun _ i g => exists_factorization_of_pinned hxI
-      (fun k => (φ₀ ≫ F.mapTriangle.map k.1.hom).hom₁) hψ₁ i g
+      (fun k => (φ₀ ≫ F.mapTriangle.map k.obj.hom).hom₁) hψ₁ i g
   have hsurj₂ : ∀ (V : H) (i : (triangleIndex W T').FullSubcategory)
       (g : V ⟶ ((triangleIndexDiagram F W T').obj i).obj₂),
       ∃ (k : (triangleIndex W T').FullSubcategory) (τ : i ⟶ k) (h : V ⟶ B),
         g ≫ ((triangleIndexDiagram F W T').map τ).hom₂ =
-          h ≫ (φ₀ ≫ F.mapTriangle.map k.1.hom).hom₂ :=
+          h ≫ (φ₀ ≫ F.mapTriangle.map k.obj.hom).hom₂ :=
     fun _ i g => exists_factorization_of_pinned hyI
-      (fun k => (φ₀ ≫ F.mapTriangle.map k.1.hom).hom₂) hψ₂ i g
+      (fun k => (φ₀ ≫ F.mapTriangle.map k.obj.hom).hom₂) hψ₂ i g
   have hsplit₁ : ∀ i : (triangleIndex W T').FullSubcategory,
       ∃ e : ((triangleIndexDiagram F W T').obj i).obj₁ ⟶ A,
-        (φ₀ ≫ F.mapTriangle.map i.1.hom).hom₁ ≫ e = 𝟙 A := fun i =>
+        (φ₀ ≫ F.mapTriangle.map i.obj.hom).hom₁ ≫ e = 𝟙 A := fun i =>
     ⟨ιx.app ((triangleIndexπ₁ W T').obj i), by
       rw [← hψ₁ (triangleIndexFromBase W hT' i)]
       exact comp_map_comp_ι_app hxI (triangleIndexFromBase W hT' i)⟩
   have hsplit₂ : ∀ i : (triangleIndex W T').FullSubcategory,
       ∃ e : ((triangleIndexDiagram F W T').obj i).obj₂ ⟶ B,
-        (φ₀ ≫ F.mapTriangle.map i.1.hom).hom₂ ≫ e = 𝟙 B := fun i =>
+        (φ₀ ≫ F.mapTriangle.map i.obj.hom).hom₂ ≫ e = 𝟙 B := fun i =>
     ⟨ιy.app ((triangleIndexπ₂ W T').obj i), by
       rw [← hψ₂ (triangleIndexFromBase W hT' i)]
       exact comp_map_comp_ι_app hyI (triangleIndexFromBase W hT' i)⟩
@@ -398,17 +398,17 @@ private theorem exists_isEssentiallyConstantWith_obj₃ (F : C ⥤ H) [F.CommShi
       (g : V ⟶ ((triangleIndexDiagram F W T').obj i).obj₃),
       ∃ (k : (triangleIndex W T').FullSubcategory) (τ : i ⟶ k) (h : V ⟶ Z₀),
         g ≫ ((triangleIndexDiagram F W T').map τ).hom₃ =
-          h ≫ (φ₀ ≫ F.mapTriangle.map k.1.hom).hom₃ :=
+          h ≫ (φ₀ ≫ F.mapTriangle.map k.obj.hom).hom₃ :=
     exists_factorization_hom₃ (triangleIndexDiagram F W T') hNdist hZ
-      (fun i => φ₀ ≫ F.mapTriangle.map i.1.hom) hφ hsurj₁ hsurj₂ hsplit₂
+      (fun i => φ₀ ≫ F.mapTriangle.map i.obj.hom) hφ hsurj₁ hsurj₂ hsplit₂
   have hinj₃ : ∀ (V : H) (i : (triangleIndex W T').FullSubcategory) (h h' : V ⟶ Z₀),
-      h ≫ (φ₀ ≫ F.mapTriangle.map i.1.hom).hom₃ =
-          h' ≫ (φ₀ ≫ F.mapTriangle.map i.1.hom).hom₃ → h = h' :=
+      h ≫ (φ₀ ≫ F.mapTriangle.map i.obj.hom).hom₃ =
+          h' ≫ (φ₀ ≫ F.mapTriangle.map i.obj.hom).hom₃ → h = h' :=
     fun V i h h' hh => eq_of_comp_hom₃ (triangleIndexDiagram F W T') hNdist hZ
-      (fun i => φ₀ ≫ F.mapTriangle.map i.1.hom) hφ hsurj₁ hsplit₁ hsplit₂ (i := i) h h' hh
+      (fun i => φ₀ ≫ F.mapTriangle.map i.obj.hom) hφ hsurj₁ hsplit₁ hsplit₂ (i := i) h h' hh
   -- Tag 05PY(4) over `ℐ`
   have hs : ∀ {k : (triangleIndex W T').FullSubcategory} (ψ : triangleIndexBase W hT' ⟶ k),
-      (triangleIndexπ₃ W T' ⋙ indDiagram F W T'.obj₃).map ψ = F.map k.1.hom.hom₃ :=
+      (triangleIndexπ₃ W T' ⋙ indDiagram F W T'.obj₃).map ψ = F.map k.obj.hom.hom₃ :=
     fun ψ => congrArg (fun z : T' ⟶ _ => F.map z.hom₃) (triangleIndex_hom_from_base hT' ψ)
   have hfac : ∀ (V : H) (j : (triangleIndex W T').FullSubcategory)
       (g : V ⟶ (triangleIndexπ₃ W T' ⋙ indDiagram F W T'.obj₃).obj j),

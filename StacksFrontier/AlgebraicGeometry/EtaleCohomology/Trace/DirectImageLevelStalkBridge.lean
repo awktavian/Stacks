@@ -54,7 +54,7 @@ attribute [local instance] moduleCat_hasLimitsOfSize
 
 section Bridge
 
-variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y) (s : GeometricPoint Y.1)
+variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y) (s : GeometricPoint Y.obj)
   (ℓ : ℕ) [Fact ℓ.Prime]
 
 /-- **The stalk of a direct image on the two small étale sites.** For `f : X ⟶ Y` in the big
@@ -66,7 +66,7 @@ in the sheaf of `ℤ_ℓ`-modules on `X`: the composite of the comparison of sta
 public def directImageStalkBridge :
     B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ]) ⋙
         etaleModuleStalkFunctor.{u, u + 1, 0} B Y ℤ_[ℓ] s ≅
-      (SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
+      (SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor ⋙
         etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f) ⋙
           (Scheme.pointSmallEtale s.hom).sheafFiber :=
   Functor.isoWhiskerLeft _ (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B Y ℤ_[ℓ] s).symm ≪≫
@@ -76,7 +76,7 @@ public def directImageStalkBridge :
 
 /-- The comparison of stalks of direct images, componentwise. -/
 public theorem directImageStalkBridge_hom_app
-    (F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} ℤ_[ℓ])) :
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ])) :
     (directImageStalkBridge f s ℓ).hom.app F =
       (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B Y ℤ_[ℓ] s).inv.app
           ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj F) ≫
@@ -88,31 +88,31 @@ public theorem directImageStalkBridge_hom_app
 point**: the map of Tag 04FN on the bounded site corresponds to the map of stalk functors of
 Mathlib's points. -/
 public theorem directImageStalkBridge_hom_app_pointHom (a : GeometricPoint.Hom s s)
-    (F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} ℤ_[ℓ])) :
+    (F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ])) :
     (directImageStalkBridge f s ℓ).hom.app F ≫
-        (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom Y.1 a)).app
+        (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom Y.obj a)).app
           ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).obj
-            ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj F)) =
-      (geometricPointStalkMap B Y.1 Y.2 a (ModuleCat.{u + 1} ℤ_[ℓ])).app
+            ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj F)) =
+      (geometricPointStalkMap B Y.obj Y.property a (ModuleCat.{u + 1} ℤ_[ℓ])).app
           ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj F).obj ≫
         (directImageStalkBridge f s ℓ).hom.app F := by
   let P := (B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj F
   let T := GrothendieckTopology.Point.Hom.sheafFiber (A := ModuleCat.{u + 1} ℤ_[ℓ])
-    (smallEtalePointHom Y.1 a)
-  let L := (SmallEtale.sheafEquiv B Y.1 Y.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor
+    (smallEtalePointHom Y.obj a)
+  let L := (SmallEtale.sheafEquiv B Y.obj Y.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor
   let BC := (SmallEtale.sheafEquivFunctorPushforwardBaseChangeIso B f
     (ModuleCat.{u + 1} ℤ_[ℓ])).hom.app F
   have h : (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B Y ℤ_[ℓ] s).inv.app P ≫ T.app (L.obj P) =
-      (geometricPointStalkMap B Y.1 Y.2 a (ModuleCat.{u + 1} ℤ_[ℓ])).app P.obj ≫
+      (geometricPointStalkMap B Y.obj Y.property a (ModuleCat.{u + 1} ℤ_[ℓ])).app P.obj ≫
         (sheafEquivCompSheafFiberIso.{u, u + 1, 0} B Y ℤ_[ℓ] s).inv.app P :=
     NatTrans.congr_app (sheafEquivCompSheafFiberIso_inv_naturality.{u, u + 1, 0} B Y ℤ_[ℓ] a) P
   have hn : (Scheme.pointSmallEtale s.hom).sheafFiber.map BC ≫
       T.app ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).obj
-        ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj F)) =
+        ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj F)) =
       T.app (L.obj P) ≫ (Scheme.pointSmallEtale s.hom).sheafFiber.map BC :=
     T.naturality BC
   rw [directImageStalkBridge_hom_app, Category.assoc]
-  show _ ≫ (Scheme.pointSmallEtale s.hom).sheafFiber.map BC ≫ _ = _
+  change _ ≫ (Scheme.pointSmallEtale s.hom).sheafFiber.map BC ≫ _ = _
   rw [hn, ← Category.assoc, h, Category.assoc]
 
 end Bridge
@@ -126,12 +126,12 @@ public theorem etaleStalk_addMonoidHom_ext {R : Type} [Ring R]
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ ModuleCat.{u + 1} R) {M : Type (u + 1)} [AddCommGroup M]
     {g₁ g₂ : (etaleStalk B S hS s P : ModuleCat.{u + 1} R) →+ M}
     (h : ∀ (j : (geometricPointFiber B S hS s).Elementsᵒᵖ)
-      (x : P.obj ((CategoryOfElements.π (geometricPointFiber B S hS s)).op.obj j)),
-      g₁ ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x) =
-        g₂ ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x)) :
+      (x : P.obj ((Functor.Elements.π (geometricPointFiber B S hS s)).op.obj j)),
+      g₁ ((colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x) =
+        g₂ ((colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x)) :
     g₁ = g₂ := by
   have hc := (isColimitOfPreserves (forget₂ (ModuleCat.{u + 1} R) AddCommGrpCat.{u + 1})
-    (colimit.isColimit ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P)))
+    (colimit.isColimit ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P)))
   exact congrArg AddCommGrpCat.Hom.hom (hc.hom_ext (W := AddCommGrpCat.of M)
     (f := AddCommGrpCat.ofHom g₁) (f' := AddCommGrpCat.ofHom g₂) fun j => by
       ext x
@@ -142,9 +142,9 @@ private theorem etaleStalk_addMonoidHom_apply_eq {R : Type} [Ring R]
     (P : (SmallEtale B S hS)ᵒᵖ ⥤ ModuleCat.{u + 1} R) {M : Type (u + 1)} [AddCommGroup M]
     {g₁ g₂ : (etaleStalk B S hS s P : ModuleCat.{u + 1} R) →+ M}
     (h : ∀ (j : (geometricPointFiber B S hS s).Elementsᵒᵖ)
-      (x : P.obj ((CategoryOfElements.π (geometricPointFiber B S hS s)).op.obj j)),
-      g₁ ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x) =
-        g₂ ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x))
+      (x : P.obj ((Functor.Elements.π (geometricPointFiber B S hS s)).op.obj j)),
+      g₁ ((colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x) =
+        g₂ ((colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙ P) j).hom x))
     (w : (etaleStalk B S hS s P : ModuleCat.{u + 1} R)) : g₁ w = g₂ w :=
   DFunLike.congr_fun (etaleStalk_addMonoidHom_ext S hS s P h) w
 
@@ -152,7 +152,7 @@ end Germs
 
 section Level
 
-variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y) (s : GeometricPoint Y.1) {ℓ : ℕ}
+variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y) (s : GeometricPoint Y.obj) {ℓ : ℕ}
   [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B f).sheafPushforwardContinuous
@@ -172,14 +172,15 @@ variable {B : BigEtaleSite.{u}} {X Y : B.Scheme} (f : X ⟶ Y) (s : GeometricPoi
 public def levelAdjunctStalkMap (F : LAdicSheaf.{u, u + 1} B Y ℓ) (F' : LAdicSheaf.{u, u + 1} B X ℓ)
     (χ : AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImage f F ⟶ F') (n : ℕ) :
     finiteLevelStalk B Y ℓ F s n ⟶
-      etaleStalk B Y.1 Y.2 s ((levelPushforward f n).obj (F'.level n)).obj :=
-  colim.map (Functor.whiskerLeft ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op)
+      etaleStalk B Y.obj Y.property s ((levelPushforward f n).obj (F'.level n)).obj :=
+  colim.map (Functor.whiskerLeft
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op)
     (((levelAdjunction f n).homEquiv _ _) (χ.app n)).hom)
 
 /-- For `χ = 𝟙` the stalk of the adjunct is the stalk of the unit. -/
 public theorem levelAdjunctStalkMap_id (F : LAdicSheaf.{u, u + 1} B Y ℓ) (n : ℕ) :
     levelAdjunctStalkMap f s F _ (𝟙 _) n = levelUnitStalkMap f F s n := by
-  show colim.map (Functor.whiskerLeft _
+  change colim.map (Functor.whiskerLeft _
     (((levelAdjunction f n).homEquiv _ _) (𝟙 ((levelPullback f n).obj (F.level n)))).hom) = _
   rw [Adjunction.homEquiv_id]
   rfl
@@ -195,12 +196,12 @@ public def levelAdjunctPadicStalkMap (F : LAdicSheaf.{u, u + 1} B Y ℓ)
         (finiteLevelStalk B Y ℓ F s n) ⟶
       (Scheme.pointSmallEtale s.hom).sheafFiber.obj
         ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).obj
-          ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+          ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
             (LAdicSheaf.padicLevel B X ℓ F' n))) :=
   (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1))).map
       (levelAdjunctStalkMap f s F F' χ n) ≫
     (preservesColimitIso (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1)))
-      ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
         ((levelPushforward f n).obj (F'.level n)).obj)).hom ≫
     (directImageStalkBridge f s ℓ).hom.app (LAdicSheaf.padicLevel B X ℓ F' n)
 
@@ -209,38 +210,41 @@ public def levelAdjunctPadicStalkMap (F : LAdicSheaf.{u, u + 1} B Y ℓ)
 public theorem levelAdjunctPadicStalkMap_germ (F : LAdicSheaf.{u, u + 1} B Y ℓ)
     (F' : LAdicSheaf.{u, u + 1} B X ℓ)
     (χ : AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImage f F ⟶ F') (n : ℕ)
-    (j : (geometricPointFiber B Y.1 Y.2 s).Elementsᵒᵖ)
-    (x : (F.level n).obj.obj ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)) :
+    (j : (geometricPointFiber B Y.obj Y.property s).Elementsᵒᵖ)
+    (x : (F.level n).obj.obj
+        ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)) :
     (levelAdjunctPadicStalkMap f s F F' χ n).hom
-        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
           (F.level n).obj) j).hom x) =
       ((directImageStalkBridge f s ℓ).hom.app (LAdicSheaf.padicLevel B X ℓ F' n)).hom
-        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
           ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj
             (LAdicSheaf.padicLevel B X ℓ F' n)).obj) j).hom
           (((((levelAdjunction f n).homEquiv _ _) (χ.app n)).hom.app
-            ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)).hom x)) := by
+            ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)).hom
+                x)) := by
   have h1 := ConcreteCategory.congr_hom (colimit.ι_map (Functor.whiskerLeft
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op)
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op)
     (((levelAdjunction f n).homEquiv _ _) (χ.app n)).hom) j) x
   have h2 := ConcreteCategory.congr_hom (ι_preservesColimitIso_hom
     (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1)))
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
       ((levelPushforward f n).obj (F'.level n)).obj) j)
     (((((levelAdjunction f n).homEquiv _ _) (χ.app n)).hom.app
-      ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)).hom x)
-  show ((directImageStalkBridge f s ℓ).hom.app (LAdicSheaf.padicLevel B X ℓ F' n)).hom
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)).hom x)
+  change ((directImageStalkBridge f s ℓ).hom.app (LAdicSheaf.padicLevel B X ℓ F' n)).hom
     ((preservesColimitIso
       (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1)))
-      ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
         ((levelPushforward f n).obj (F'.level n)).obj)).hom.hom
       ((levelAdjunctStalkMap f s F F' χ n).hom ((colimit.ι
-        ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙ (F.level n).obj) j).hom
+        ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
+            (F.level n).obj) j).hom
           x))) = _
   refine congrArg _ ?_
   exact (congrArg (preservesColimitIso (ModuleCat.restrictScalars.{u + 1}
-    (PadicInt.toZModPow (p := ℓ) (n + 1))) ((CategoryOfElements.π
-      (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+    (PadicInt.toZModPow (p := ℓ) (n + 1))) ((Functor.Elements.π
+      (geometricPointFiber B Y.obj Y.property s)).op ⋙
         ((levelPushforward f n).obj (F'.level n)).obj)).hom.hom h1).trans h2
 
 omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
@@ -256,50 +260,51 @@ omit [∀ (n : ℕ) (S T : B.Scheme) (f : T ⟶ S),
   [AlgebraicGeometry.IsNoetherian X.obj] [AlgebraicGeometry.IsNoetherian Y.obj] in
 /-- **The comparison of stalks of direct images is natural, on germs.** -/
 public theorem directImageStalkBridge_germ_naturality
-    {F₁ F₂ : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} ℤ_[ℓ])} (g : F₁ ⟶ F₂)
-    (j : (geometricPointFiber B Y.1 Y.2 s).Elementsᵒᵖ)
+    {F₁ F₂ : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} ℤ_[ℓ])} (g : F₁ ⟶ F₂)
+    (j : (geometricPointFiber B Y.obj Y.property s).Elementsᵒᵖ)
     (y : ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj F₁).obj.obj
-      ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)) :
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)) :
     ((Scheme.pointSmallEtale s.hom).sheafFiber.map
         ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).map
-          ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map g))).hom
+          ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map g))).hom
         (((directImageStalkBridge f s ℓ).hom.app F₁).hom
-          ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+          ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
             ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj F₁).obj) j).hom y)) =
       ((directImageStalkBridge f s ℓ).hom.app F₂).hom
-        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
             ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj F₂).obj) j).hom
           ((((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).map g).hom.app
-            ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)).hom y)) := by
+            ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)).hom
+                y)) := by
   have h := ConcreteCategory.congr_hom ((directImageStalkBridge f s ℓ).hom.naturality g)
-    ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+    ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
       ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj F₁).obj) j).hom y)
   have h2 := ConcreteCategory.congr_hom (colimit.ι_map (Functor.whiskerLeft
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op)
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op)
       ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).map g).hom) j) y
   exact h.symm.trans (congrArg ((directImageStalkBridge f s ℓ).hom.app F₂).hom h2)
 
 /-- **The transition maps on germs.** -/
 public theorem stalkTransition_germ (F : LAdicSheaf.{u, u + 1} B Y ℓ) (n : ℕ)
-    (j : (geometricPointFiber B Y.1 Y.2 s).Elementsᵒᵖ)
+    (j : (geometricPointFiber B Y.obj Y.property s).Elementsᵒᵖ)
     (x : (F.level (n + 1)).obj.obj
-      ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)) :
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)) :
     LAdicSheaf.stalkTransition B Y ℓ F s n
-        ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+        ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
           (F.level (n + 1)).obj) j).hom x) =
-      (colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+      (colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
           (F.level n).obj) j).hom
         (((F.transition n).hom.app
-          ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)).hom x) := by
+          ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)).hom x) := by
   have h1 := ConcreteCategory.congr_hom (colimit.ι_map (Functor.whiskerLeft
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op) (F.transition n).hom) j) x
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op) (F.transition n).hom) j) x
   have h2 := ConcreteCategory.congr_hom (ι_preservesColimitIso_inv
     (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙ (F.level n).obj) j)
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙ (F.level n).obj) j)
     (((F.transition n).hom.app
-      ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op.obj j)).hom x)
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op.obj j)).hom x)
   exact (congrArg (preservesColimitIso (ModuleCat.restrictScalars (finiteLevelRingHom ℓ n))
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
       (F.level n).obj)).inv.hom h1).trans h2
 
 /-- **The adjuncts commute with the transition maps**, as maps of sheaves `F_{n+1} → f_* F'ₙ`. -/
@@ -341,16 +346,16 @@ public theorem levelAdjunctPadicStalkMap_transition (F : LAdicSheaf.{u, u + 1} B
     (levelAdjunctPadicStalkMap f s F F' χ n).hom (LAdicSheaf.stalkTransition B Y ℓ F s n w) =
       ((Scheme.pointSmallEtale s.hom).sheafFiber.map
         ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).map
-          ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+          ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
             (LAdicSheaf.padicTransition B X ℓ F' n)))).hom
         ((levelAdjunctPadicStalkMap f s F F' χ (n + 1)).hom w) := by
   let P₀ := levelAdjunctPadicStalkMap f s F F' χ n
   let P₁ := levelAdjunctPadicStalkMap f s F F' χ (n + 1)
   let T := (Scheme.pointSmallEtale s.hom).sheafFiber.map
     ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).map
-      ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+      ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
         (LAdicSheaf.padicTransition B X ℓ F' n)))
-  refine etaleStalk_addMonoidHom_apply_eq Y.1 Y.2 s (F.level (n + 1)).obj
+  refine etaleStalk_addMonoidHom_apply_eq Y.obj Y.property s (F.level (n + 1)).obj
     (g₁ := P₀.hom.toAddMonoidHom.comp (LAdicSheaf.stalkTransition B Y ℓ F s n).toAddMonoidHom)
     (g₂ := T.hom.toAddMonoidHom.comp P₁.hom.toAddMonoidHom) (fun j x => ?_) w
   have hsec := (congrArg (fun g => (g.hom.app _).hom x)
@@ -371,16 +376,16 @@ public theorem levelAdjunctPadicStalkMap_comp (F : LAdicSheaf.{u, u + 1} B Y ℓ
     (levelAdjunctPadicStalkMap f s F F'' (χ ≫ θ) n).hom w =
       ((Scheme.pointSmallEtale s.hom).sheafFiber.map
         ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).map
-          ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+          ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
             (LAdicSheaf.padicLevelMap θ n)))).hom
         ((levelAdjunctPadicStalkMap f s F F' χ n).hom w) := by
   let P₀ := levelAdjunctPadicStalkMap f s F F'' (χ ≫ θ) n
   let P₁ := levelAdjunctPadicStalkMap f s F F' χ n
   let T := (Scheme.pointSmallEtale s.hom).sheafFiber.map
     ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).map
-      ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
+      ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.map
         (LAdicSheaf.padicLevelMap θ n)))
-  refine etaleStalk_addMonoidHom_apply_eq Y.1 Y.2 s (F.level n).obj
+  refine etaleStalk_addMonoidHom_apply_eq Y.obj Y.property s (F.level n).obj
     (g₁ := P₀.hom.toAddMonoidHom) (g₂ := T.hom.toAddMonoidHom.comp P₁.hom.toAddMonoidHom)
     (fun j x => ?_) w
   have e : ((levelAdjunction f n).homEquiv _ _) ((χ ≫ θ).app n) =
@@ -402,7 +407,7 @@ public theorem levelAdjunctPadicStalkMap_inverseImageMap_comp {F₁ F : LAdicShe
   let P₀ := levelAdjunctPadicStalkMap f s F₁ F'
     (AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImageMap f ζ ≫ χ) n
   let P₁ := levelAdjunctPadicStalkMap f s F F' χ n
-  refine etaleStalk_addMonoidHom_apply_eq Y.1 Y.2 s (F₁.level n).obj
+  refine etaleStalk_addMonoidHom_apply_eq Y.obj Y.property s (F₁.level n).obj
     (g₁ := P₀.hom.toAddMonoidHom)
     (g₂ := P₁.hom.toAddMonoidHom.comp (finiteLevelStalkMap ζ s n).hom.toAddMonoidHom)
     (fun j x => ?_) w
@@ -425,38 +430,38 @@ public theorem levelAdjunctPadicStalkMap_stalkEnd (F : LAdicSheaf.{u, u + 1} B Y
     (χ : AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImage f F ⟶ F') (n : ℕ)
     (a : GeometricPoint.Hom s s) (w : finiteLevelStalk B Y ℓ F s n) :
     (levelAdjunctPadicStalkMap f s F F' χ n).hom ((finiteLevelStalkEnd B Y ℓ F a n).hom w) =
-      ((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom Y.1 a)).app
+      ((GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom Y.obj a)).app
         ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).obj
-          ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+          ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
             (LAdicSheaf.padicLevel B X ℓ F' n)))).hom
         ((levelAdjunctPadicStalkMap f s F F' χ n).hom w) := by
   let P₁ := levelAdjunctPadicStalkMap f s F F' χ n
-  let T := (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom Y.1 a)).app
+  let T := (GrothendieckTopology.Point.Hom.sheafFiber (smallEtalePointHom Y.obj a)).app
     ((etaleModuleDirectImage.{u, 0} ℤ_[ℓ] (B.inclusion.map f)).obj
-      ((SmallEtale.sheafEquiv B X.1 X.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+      ((SmallEtale.sheafEquiv B X.obj X.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
         (LAdicSheaf.padicLevel B X ℓ F' n)))
   let Br := (directImageStalkBridge f s ℓ).hom.app (LAdicSheaf.padicLevel B X ℓ F' n)
-  refine etaleStalk_addMonoidHom_apply_eq Y.1 Y.2 s (F.level n).obj
+  refine etaleStalk_addMonoidHom_apply_eq Y.obj Y.property s (F.level n).obj
     (g₁ := P₁.hom.toAddMonoidHom.comp (finiteLevelStalkEnd B Y ℓ F a n).hom.toAddMonoidHom)
     (g₂ := T.hom.toAddMonoidHom.comp P₁.hom.toAddMonoidHom) (fun j x => ?_) w
   have hpre := ConcreteCategory.congr_hom (colimit.ι_pre
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙ (F.level n).obj)
-    (neighborhoodFunctor B Y.1 Y.2 a).op j) x
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙ (F.level n).obj)
+    (neighborhoodFunctor B Y.obj Y.property a).op j) x
   have hpre' := ConcreteCategory.congr_hom (colimit.ι_pre
-    ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+    ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
       ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj
         (LAdicSheaf.padicLevel B X ℓ F' n)).obj)
-    (neighborhoodFunctor B Y.1 Y.2 a).op j)
+    (neighborhoodFunctor B Y.obj Y.property a).op j)
     ((((levelAdjunction f n).homEquiv _ _) (χ.app n)).hom.app _ |>.hom x)
   have hb := ConcreteCategory.congr_hom (directImageStalkBridge_hom_app_pointHom f s ℓ a
     (LAdicSheaf.padicLevel B X ℓ F' n))
-    ((colimit.ι ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+    ((colimit.ι ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
       ((B.smallPushforward f (ModuleCat.{u + 1} ℤ_[ℓ])).obj
         (LAdicSheaf.padicLevel B X ℓ F' n)).obj) j).hom
       ((((levelAdjunction f n).homEquiv _ _) (χ.app n)).hom.app _ |>.hom x))
   exact (congrArg P₁.hom hpre).trans
     ((levelAdjunctPadicStalkMap_germ f s F F' χ n
-      ((neighborhoodFunctor B Y.1 Y.2 a).op.obj j) x).trans
+      ((neighborhoodFunctor B Y.obj Y.property a).op.obj j) x).trans
     ((congrArg Br.hom hpre').symm.trans
     (hb.symm.trans (congrArg T.hom (levelAdjunctPadicStalkMap_germ f s F F' χ n j x).symm))))
 
@@ -481,7 +486,7 @@ public theorem levelAdjunctPadicStalkMap_nsmul (F : LAdicSheaf.{u, u + 1} B Y �
     (levelAdjunctPadicStalkMap f s F F' (k • χ) n).hom w =
       k • (levelAdjunctPadicStalkMap f s F F' χ n).hom w := by
   have e0 : AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImageMap f (k • 𝟙 F) = k • 𝟙 _ := by
-    show (AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImageFunctor f).map (k • 𝟙 F) = _
+    change (AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImageFunctor f).map (k • 𝟙 F) = _
     rw [Functor.map_nsmul, CategoryTheory.Functor.map_id]
     rfl
   have e : AlgebraicGeometry.SmallEtale.LAdicSheaf.inverseImageMap f (k • 𝟙 F) ≫ χ = k • χ := by
@@ -500,7 +505,7 @@ public theorem levelAdjunctStalkMap_eq_zero_of_padic (F : LAdicSheaf.{u, u + 1} 
     (LAdicSheaf.padicLevel B X ℓ F' n)).toLinearEquiv.injective
   have i1 := (preservesColimitIso
     (ModuleCat.restrictScalars.{u + 1} (PadicInt.toZModPow (p := ℓ) (n + 1)))
-      ((CategoryOfElements.π (geometricPointFiber B Y.1 Y.2 s)).op ⋙
+      ((Functor.Elements.π (geometricPointFiber B Y.obj Y.property s)).op ⋙
         ((levelPushforward f n).obj (F'.level n)).obj)).toLinearEquiv.injective
   exact i1 ((i2 (h.trans (map_zero _).symm)).trans (map_zero _).symm)
 

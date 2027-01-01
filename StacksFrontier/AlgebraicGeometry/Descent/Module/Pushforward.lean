@@ -59,15 +59,16 @@ def pushforwardMap {D E : DescentData.{u, v, w} R A} (g : D ⟶ E) :
     invariantSubmodule R A D →ₗ[R] invariantSubmodule R A E where
   toFun x := ⟨restrictHom R A g.hom x, by
     change E.transitionRestrictScalars R A
-      (restrictHom R A g.hom x.1 ⊗ₜ[R] (1 : A)) =
-        (1 : A) ⊗ₜ[R] restrictHom R A g.hom x.1
-    have h := LinearMap.congr_fun g.comm (x.1 ⊗ₜ[R] (1 : A))
+      (restrictHom R A g.hom x.val ⊗ₜ[R] (1 : A)) =
+        (1 : A) ⊗ₜ[R] restrictHom R A g.hom x.val
+    have h := LinearMap.congr_fun g.comm (x.val ⊗ₜ[R] (1 : A))
     rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearMap.rTensor_tmul] at h
     change E.transitionRestrictScalars R A
-        (restrictHom R A g.hom x.1 ⊗ₜ[R] (1 : A)) =
+        (restrictHom R A g.hom x.val ⊗ₜ[R] (1 : A)) =
       (restrictHom R A g.hom).lTensor A
-        (D.transitionRestrictScalars R A (x.1 ⊗ₜ[R] (1 : A))) at h
-    rwa [show D.transitionRestrictScalars R A (x.1 ⊗ₜ[R] (1 : A)) = (1 : A) ⊗ₜ[R] x.1 from x.2,
+        (D.transitionRestrictScalars R A (x.val ⊗ₜ[R] (1 : A))) at h
+    rwa [show D.transitionRestrictScalars R A (x.val ⊗ₜ[R] (1 : A)) =
+        (1 : A) ⊗ₜ[R] x.val from x.property,
       LinearMap.lTensor_tmul] at h⟩
   map_add' _ _ := Subtype.ext (map_add _ _ _)
   map_smul' _ _ := Subtype.ext (map_smul _ _ _)

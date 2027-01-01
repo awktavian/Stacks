@@ -86,9 +86,9 @@ theorem hasBasis_weakIdealOfDefinitionIndex {Q : Type u} [CommRing Q] [Topologic
     [IsTopologicalRing Q] [IsLinearTopology Q Q] (hQ : TopologicalRing.IsWeaklyAdmissible Q) :
     (nhds (0 : Q)).HasBasis
       (fun _ : TopologicalRing.WeakIdealOfDefinitionIndex Q => True)
-      (fun i => (i.1 : Set Q)) :=
+      (fun i => (i.val : Set Q)) :=
   (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hQ).to_hasBasis
-    (fun _ hI => ⟨⟨_, hI⟩, trivial, subset_rfl⟩) (fun i _ => ⟨i.1, i.2, subset_rfl⟩)
+    (fun _ hI => ⟨⟨_, hI⟩, trivial, subset_rfl⟩) (fun i _ => ⟨i.val, i.property, subset_rfl⟩)
 
 variable (hA : TopologicalRing.IsWeaklyAdmissible A)
   (hC : TopologicalRing.IsWeaklyAdmissible C)
@@ -101,26 +101,26 @@ noncomputable def projectionKernelIndex
     TopologicalRing.WeakIdealOfDefinitionIndex
       (TopologicalRing.CompletedTensorProduct (R := R) (M := A) (N := C)) :=
   ⟨TopologicalRing.projectionKernel (B := R)
-      (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-      (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.1)
+      (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+      (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.val)
       (hasBasis_weakIdealOfDefinitionIndex hA) (hasBasis_weakIdealOfDefinitionIndex hC)
       p.1 p.2,
     TopologicalRing.isWeakIdealOfDefinition_projectionKernel (B := R)
-      (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-      (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.1)
+      (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+      (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.val)
       (hasBasis_weakIdealOfDefinitionIndex hA) (hasBasis_weakIdealOfDefinitionIndex hC)
-      p.1 p.2 p.1.2 p.2.2⟩
+      p.1 p.2 p.1.property p.2.property⟩
 
 /-- The projection kernels increase with the pair of weak ideals of definition of the
 factors. -/
 theorem projectionKernelIndex_mono
     {p q : TopologicalRing.WeakIdealOfDefinitionIndex A ×
       TopologicalRing.WeakIdealOfDefinitionIndex C}
-    (h₁ : p.1.1 ≤ q.1.1) (h₂ : p.2.1 ≤ q.2.1) :
-    (projectionKernelIndex (R := R) hA hC p).1 ≤ (projectionKernelIndex (R := R) hA hC q).1 :=
+    (h₁ : p.1.val ≤ q.1.val) (h₂ : p.2.val ≤ q.2.val) :
+    (projectionKernelIndex (R := R) hA hC p).val ≤ (projectionKernelIndex (R := R) hA hC q).val :=
   TopologicalRing.projectionKernel_mono (B := R)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.val)
     (hasBasis_weakIdealOfDefinitionIndex hA) (hasBasis_weakIdealOfDefinitionIndex hC) h₁ h₂
 
 /-- The diagram of projection kernels of `A ⊗̂[R] C`, indexed by pairs of weak ideals of
@@ -138,10 +138,10 @@ noncomputable def projectionKernelDiagram :
 kernel `TopologicalRing.projectionKernel` of `I` and `J`. -/
 @[simp]
 theorem projectionKernelDiagram_obj_coe (p : WeakIdeals A × WeakIdeals C) :
-    ((projectionKernelDiagram hA hC).obj p).1 =
+    ((projectionKernelDiagram hA hC).obj p).val =
       TopologicalRing.projectionKernel (B := R)
-        (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-        (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.1)
+        (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+        (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.val)
         (hasBasis_weakIdealOfDefinitionIndex hA) (hasBasis_weakIdealOfDefinitionIndex hC)
         (OrderDual.ofDual p.1) (OrderDual.ofDual p.2) := rfl
 
@@ -158,10 +158,10 @@ theorem final_projectionKernelDiagram :
   refine Functor.final_of_exists_of_isFiltered _ (fun K ↦ ?_)
     (fun _ _ ↦ ⟨_, 𝟙 _, Subsingleton.elim _ _⟩)
   obtain ⟨i, j, hij⟩ := TopologicalRing.exists_projectionKernel_le (B := R)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.val)
     (hasBasis_weakIdealOfDefinitionIndex hA) (hasBasis_weakIdealOfDefinitionIndex hC)
-    (OrderDual.ofDual K).2.1
+    (OrderDual.ofDual K).property.1
   exact ⟨(OrderDual.toDual i, OrderDual.toDual j), ⟨homOfLE hij⟩⟩
 
 section Colimit
@@ -203,10 +203,10 @@ noncomputable def projectionKernelStageIso
     (p : WeakIdeals A × WeakIdeals C) :
     (BigAffineFppf.toScheme 𝔅 S hS).obj
         ((projectionKernelDiagram hA hC ⋙ E.diagram).obj p) ≅
-      Spec (.of ((A ⧸ (OrderDual.ofDual p.1).1) ⊗[R] (C ⧸ (OrderDual.ofDual p.2).1))) :=
+      Spec (.of ((A ⧸ (OrderDual.ofDual p.1).val) ⊗[R] (C ⧸ (OrderDual.ofDual p.2).val))) :=
   (Scheme.Spec.mapIso (TopologicalRing.projectionKernelQuotientRingEquiv (B := R)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex C => j.val)
     (hasBasis_weakIdealOfDefinitionIndex hA) (hasBasis_weakIdealOfDefinitionIndex hC)
     (OrderDual.ofDual p.1) (OrderDual.ofDual p.2)).toCommRingCatIso.op).symm
 

@@ -163,7 +163,7 @@ theorem cokernel_map_pullbackDualMap_realization_eq_zero {M : ModuleCat.{u} R} (
     cokernel.map (pullbackDualMap f (P.obj M)) (pullbackDualMap f (P.obj M))
         ((ringedSitePullback f).map (dualModuleSheafMap Y (P.map e)))
         (dualModuleSheafMap X ((ringedSitePullback f).map (P.map e)))
-        (pullbackDualMap_naturality f (P.map e)) = 0 := by
+        (pullbackDualMap_naturality f (P.map e)).symm = 0 := by
   obtain ⟨r, α, β, hαβ⟩ := exists_map_finFree_factorization P he
   exact cokernel_map_pullbackDualMap_eq_zero_of_factorization f _
     (isIso_pullbackDualMap_realization_finFree f P u₀ r) α β hαβ
@@ -280,7 +280,7 @@ theorem IsANCModule.cokernel_map_pullbackDualMap_tilde_eq_zero
         (dualModuleSheafMap X ((ringedSitePullback f).map
           ((specTilde (CommRingCat.of (A ⧸ I ^ n))).map (a • 𝟙 M))))
         (pullbackDualMap_naturality f
-          ((specTilde (CommRingCat.of (A ⧸ I ^ n))).map (a • 𝟙 M))) = 0 := by
+          ((specTilde (CommRingCat.of (A ⧸ I ^ n))).map (a • 𝟙 M))).symm = 0 := by
   have := specTilde_additive (CommRingCat.of (A ⧸ I ^ n))
   exact cokernel_map_pullbackDualMap_realization_eq_zero f _
     (specTildeUnitIso (CommRingCat.of (A ⧸ I ^ n))) (a • 𝟙 M)

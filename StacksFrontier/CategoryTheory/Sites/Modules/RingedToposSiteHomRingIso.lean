@@ -57,7 +57,7 @@ end Equivalence
 
 variable {C : Type u} [Category.{u} C] {J : GrothendieckTopology C}
   [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
-  {O₁ O₂ : Sheaf J CommRingCat.{u}} (e : O₁ ≅ O₂) {Y : RingedTopos.{u, u, u}}
+  {O₁ O₂ : Sheaf J CommRingCat.{u}} (e : O₁ ≅ O₂) {Y : RingedSite.{u, u, u}}
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (v : Y.C ⥤ C) [v.IsContinuous Y.J J]
   (φ₁ : Y.O ⟶ (v.sheafPushforwardContinuous CommRingCat.{u} Y.J J).obj O₁)

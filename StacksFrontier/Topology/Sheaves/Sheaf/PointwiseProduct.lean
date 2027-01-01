@@ -30,6 +30,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.SheafOfFunctions
+import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Stacks 006X — The pointwise product of a family of sets is a sheaf
@@ -40,22 +41,13 @@ topological space `X`: the presheaf `Π` with `Π(U) = ∏_{x ∈ U} A x` and re
 
 ## Main results
 
-* `presheafToTypes_isSheaf`: Mathlib's `TopCat.presheafToTypes X A`, whose sections over `U` are
-  the dependent functions `∀ x : U, A x`, is a sheaf.
+* Mathlib's `TopCat.Presheaf.toTypes_isSheaf`, tagged here: `TopCat.presheafToTypes X A`, whose
+  sections over `U` are the dependent functions `∀ x : U, A x`, is a sheaf.
 -/
 
 @[expose] public section
 
-open CategoryTheory TopCat Opposite
-
-universe u
-
-/-- Let `X` be a topological space and `A : X → Type u` a family of sets indexed by the points of
-`X`. The pointwise product presheaf `Π`, given on an open `U` by `Π(U) = ∏_{x ∈ U} A x` (encoded as
-the dependent product `∀ x : U, A x`, i.e. Mathlib's `TopCat.presheafToTypes X A`), with
-restriction sending `(a_x)_{x ∈ U}` to `(a_x)_{x ∈ V}` for `V ⊆ U`, is a sheaf of sets. -/
-@[stacks 006X]
-theorem presheafToTypes_isSheaf {X : TopCat.{u}} (A : X → Type u) :
-    (X.presheafToTypes A).IsSheaf :=
-  TopCat.Presheaf.toTypes_isSheaf X A
+-- The pointwise product presheaf `Π(U) = ∏_{x ∈ U} A x` of a family of sets `A : X → Type u`,
+-- encoded as `TopCat.presheafToTypes X A`, is a sheaf of sets.
+add_to_stacks 006X TopCat.Presheaf.toTypes_isSheaf
 

@@ -177,7 +177,7 @@ theorem exists_isCoherent_genericPoint_mem_supp_finiteDimensional {Z : Scheme.{u
       Stacks.AlgebraicGeometry.AmpleTwistAcyclicity.vanishingOverAffineBase ρ (unitModule Y) L hLρ
   let M : Y.Modules :=
     Stacks.RelativeVeryAmple.tensorModules Y (unitModule Y) (tensorPowModule Y L (n₀ : ℤ))
-  have hpow : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+  have hpow : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (tensorPowModule Y L (n₀ : ℤ)) := isInvertibleModule_tensorPowModule Y L (n₀ : ℤ)
   have hMcoh : M.IsCoherent :=
     AlgebraicGeometry.SheafOfModules.isCoherent_tensorSheaf_of_isInvertible Y

@@ -349,9 +349,9 @@ theorem isProjective_of_isFinite_of_hasAmpleInvertibleSheaf {X S : Scheme.{u}} (
     [IsFinite f] (hS : HasAmpleInvertibleSheaf.{u} S) : IsProjective f := by
   have h6 : IsProper f ∧
       ∃ (L : X.Modules) (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-          X.ringCatSheaf.2 L),
+          X.ringCatSheaf.property L),
         let : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-          X.ringCatSheaf.2 L := hL
+          X.ringCatSheaf.property L := hL
         Stacks.RelativeAmple.IsRelativelyAmple f L :=
     ⟨inferInstance, Stacks.Ample.unitModule X, inferInstance,
       Stacks.AmplePullback.isRelativelyAmple_of_isQuasiAffineHom_of_iso_unitModule f _
@@ -448,7 +448,7 @@ theorem projectiveOver_isClosedUnderFiniteCoproducts (S : Scheme.{u})
     refine ⟨?_⟩
     rintro T ⟨p⟩
     have hT : IsInitial T := (IsColimit.equivOfNatIsoOfIso p.diag.uniqueFromEmpty _ _
-      (by exact Cocone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).1 p.isColimit
+      (by exact Cocone.ext (Iso.refl _) (by rintro ⟨⟨⟩⟩))).toFun p.isColimit
     exact ObjectProperty.prop_of_iso _ ((isInitialOverInitial S).uniqueUpToIso hT)
       (isProjective_of_isEmpty (initial.to S) hS)
   have h2 : (projectiveOver S).IsClosedUnderBinaryCoproducts := by

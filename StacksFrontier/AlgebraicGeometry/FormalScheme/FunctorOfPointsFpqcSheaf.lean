@@ -119,7 +119,7 @@ theorem ltrs_hom_ext_of_flat_of_jointlySurjective {T : Scheme.{u}} {X : LTRS.{u}
     refine Subtype.ext (RingHom.ext fun r => ?_)
     refine Scheme.section_ext_of_flat_of_jointlySurjective (fun x : T => π (idx x))
       (fun x => hflat (idx x)) hsurj' W fun x => ?_
-    exact congrArg (fun k : R ⟶ _ => k.1 r) (hab x)
+    exact congrArg (fun k : R ⟶ _ => k.val r) (hab x)
   · intro x
     exact congrArg (fun m : schemeToLTRS.obj (V (idx x)) ⟶ X => m.toHom) (h (idx x))
 

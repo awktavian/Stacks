@@ -39,18 +39,24 @@ induced by the fully faithful functor `Φ : D(R) ⥤ D(𝒪)` and the counit `Φ
   Noetherian ring `R`, the derived sections of a pseudo-coherent object are pseudo-coherent.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -215,8 +221,8 @@ theorem exists_representedAffineShiftedHomEquiv_trans
       Φ F' hF' i (e ≫ ((DerivedCategory.singleFunctor _ 0).map q)⟦i⟧') = Wmap q i (Φ F hF i e))
     (hδ : ∀ (T : ShortComplex (Modules.{u, u} B S hS (yoneda.obj U)
       (isAlgebraicSpace_yoneda B S hS U))) (hT : T.ShortExact)
-      (h₁ : T.X₁.IsQuasicoherentOnSite) (h₂ : T.X₂.IsQuasicoherentOnSite)
-      (h₃ : T.X₃.IsQuasicoherentOnSite) (i : ℤ)
+      (h₁ : T.X₁.IsQuasicoherentOnSite), T.X₂.IsQuasicoherentOnSite →
+      ∀ (h₃ : T.X₃.IsQuasicoherentOnSite) (i : ℤ)
       (e : ShiftedHom L ((DerivedCategory.singleFunctor _ 0).obj T.X₃) i),
       Φ T.X₁ h₁ (i + 1) (e.comp hT.singleδ (add_comm 1 i)) = Wδ T hT i (Φ T.X₃ h₃ i e)) :
     ∃ Ξ : ∀ (N : ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj U, ⊤)) (i : ℤ),

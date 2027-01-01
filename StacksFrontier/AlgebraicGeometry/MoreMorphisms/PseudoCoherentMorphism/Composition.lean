@@ -102,10 +102,10 @@ theorem pseudoCoherent_of_comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S)
   obtain ⟨W, hxW⟩ := Opens.mem_iSup.mp hmem
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
     Y.isBasis_affineOpens.exists_subset_of_mem_open
-      (show f.base x ∈ g ⁻¹ᵁ (W : S.Opens) from hxW) (g ⁻¹ᵁ (W : S.Opens)).2
+      (show f.base x ∈ g ⁻¹ᵁ (W : S.Opens) from hxW) (g ⁻¹ᵁ (W : S.Opens)).is_open'
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, hUV⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ f ⁻¹ᵁ V from hxV) (f ⁻¹ᵁ V).2
+      (show x ∈ f ⁻¹ᵁ V from hxV) (f ⁻¹ᵁ V).is_open'
   refine ⟨⟨V, hV⟩, ⟨U, hU⟩, hxU, hUV, RingHom.PseudoCoherent.of_comp
     (g.appLE (W : S.Opens) V hVW).hom (f.appLE V U hUV).hom
     (HasRingHomProperty.appLE @PseudoCoherent g ‹_› W ⟨V, hV⟩ hVW) ?_⟩

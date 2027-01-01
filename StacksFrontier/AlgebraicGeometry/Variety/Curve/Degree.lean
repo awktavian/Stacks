@@ -106,7 +106,7 @@ field: its Euler characteristic minus the Euler characteristic of the structure 
 public noncomputable def invertibleCurveDegree (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (_hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] : ℤ :=
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] : ℤ :=
   (∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
     (Module.finrank k (cohomologyOverField k f L n) : ℤ)) -
     (∑ᶠ n : ℕ, (-1 : ℤ) ^ n *
@@ -118,7 +118,7 @@ of a finite locally free sheaf. -/
 @[simp] public theorem invertibleCurveDegree_eq_curveDegree (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     [SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1] :
     invertibleCurveDegree k f hdim L = curveDegree k f hdim L 1 := by
   simp [invertibleCurveDegree, curveDegree]
@@ -128,7 +128,7 @@ coherence needed for `eulerCharacteristic` is available. -/
 public theorem invertibleCurveDegree_eq_eulerCharacteristic_sub (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     [L.IsCoherent] [(SheafOfModules.unit X.ringCatSheaf).IsCoherent] :
     invertibleCurveDegree k f hdim L =
       eulerCharacteristic k f L -

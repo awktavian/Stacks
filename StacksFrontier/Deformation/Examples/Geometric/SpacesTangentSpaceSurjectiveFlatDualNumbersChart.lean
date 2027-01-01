@@ -63,7 +63,7 @@ theorem flat_and_isPullback_of_dualNumbers_chart (i : U₀ ⟶ U') (j : S ⟶ S'
     refine ⟨Subsingleton.elim _ _, ?_⟩
     let := (α.appLE ⊥ ⊥ hOV).hom.toAlgebra
     exact Module.Flat.of_free
-  · obtain ⟨y, hy⟩ := Set.nonempty_iff_ne_empty.mpr hVe
+  · obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.mp hVe
     have hVt : V = ⊤ := TopologicalSpace.Opens.ext (Set.eq_univ_of_forall fun z =>
       (Subsingleton.elim z y) ▸ hy)
     subst hVt

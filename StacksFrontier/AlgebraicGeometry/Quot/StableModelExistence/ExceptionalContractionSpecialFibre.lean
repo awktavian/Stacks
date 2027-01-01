@@ -108,7 +108,7 @@ theorem isStructurallyAcyclic_specialFiberMap {Y : Scheme.{u}} (pY : Y ⟶ Spec 
     let W := j ⁻¹ᵁ V
     have hsq : IsPullback ((cs ⁻¹ᵁ W).ι ≫ S.specialFiberι) (cs ∣_ W) c (W.ι ≫ j) :=
       (isPullback_morphismRestrict cs W).flip.paste_horiz sq
-    have hz := huniv hsq (by rintro _ ⟨w, rfl⟩; exact w.2)
+    have hz := huniv hsq (by rintro _ ⟨w, rfl⟩; exact w.property)
     exact
       AlgebraicGeometry.SchemeHigherDirectImage.isZero_stalk_of_isZero_rightDerivedPlus_restrict
         cs W y hyV _ (p := 1) zero_le_one (IsZero.of_iso hz (Functor.mapIso _

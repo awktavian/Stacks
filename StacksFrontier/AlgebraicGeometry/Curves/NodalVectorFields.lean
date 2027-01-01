@@ -234,7 +234,7 @@ theorem coe_apply_eq_branchPair (D : Derivation k (nodeAlg ε₁ ε₂) (nodeAlg
     (D a : B₁ × B₂) =
       (branch₁ ε₁ ε₂ D (a : B₁ × B₂).1, branch₂ ε₁ ε₂ D (a : B₁ × B₂).2) := by
   obtain ⟨U, V, hUc, hVc, hV1, hU2⟩ := deriv_vanish ε₁ ε₂ hu₁ hu₂ hreg₁ hreg₂ D
-  have hmem : ε₁ (a : B₁ × B₂).1 = ε₂ (a : B₁ × B₂).2 := a.2
+  have hmem : ε₁ (a : B₁ × B₂).1 = ε₂ (a : B₁ × B₂).2 := a.property
   refine Prod.ext ?_ ?_
   · obtain ⟨d, hd⟩ := hgen₂ ((a : B₁ × B₂).2 - algebraMap k B₂ (ε₂ (a : B₁ × B₂).2)) (by simp)
     have hprod : ((sec₂ ε₁ ε₂ d * V : nodeAlg ε₁ ε₂) : B₁ × B₂) = (0, d * u₂) := by
@@ -283,7 +283,7 @@ theorem fixes_branch₁ (D : Derivation k (nodeAlg ε₁ ε₂) (nodeAlg ε₁ �
   intro b hb
   obtain ⟨U, V, hUc, hVc, -, hU2⟩ := deriv_vanish ε₁ ε₂ hu₁ hu₂ hreg₁ hreg₂ D
   have hDU1 : ε₁ (D U : B₁ × B₂).1 = 0 := by
-    have hm : ε₁ (D U : B₁ × B₂).1 = ε₂ (D U : B₁ × B₂).2 := (D U).2
+    have hm : ε₁ (D U : B₁ × B₂).1 = ε₂ (D U : B₁ × B₂).2 := (D U).property
     rw [hm, hU2, map_zero]
   obtain ⟨c, hc⟩ := hgen₁ b hb
   have hsec : sec₁ ε₁ ε₂ u₁ = U := by
@@ -302,7 +302,7 @@ theorem fixes_branch₂ (D : Derivation k (nodeAlg ε₁ ε₂) (nodeAlg ε₁ �
   intro b hb
   obtain ⟨U, V, hUc, hVc, hV1, -⟩ := deriv_vanish ε₁ ε₂ hu₁ hu₂ hreg₁ hreg₂ D
   have hDV2 : ε₂ (D V : B₁ × B₂).2 = 0 := by
-    have hm : ε₁ (D V : B₁ × B₂).1 = ε₂ (D V : B₁ × B₂).2 := (D V).2
+    have hm : ε₁ (D V : B₁ × B₂).1 = ε₂ (D V : B₁ × B₂).2 := (D V).property
     rw [← hm, hV1, map_zero]
   obtain ⟨c, hc⟩ := hgen₂ b hb
   have hsec : sec₂ ε₁ ε₂ u₂ = V := by

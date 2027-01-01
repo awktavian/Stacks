@@ -124,7 +124,7 @@ theorem exists_infinite_subset_pairwise_not_specializes (S : Scheme.{u}) [IsNoet
           (hdgreat.2 ⟨y, hy₀, rfl⟩)
     have : Infinite T := Set.infinite_coe_iff.mpr hT
     let rank : T → Set.Iic d.toNat := fun x =>
-      ⟨(Order.coheight x.1).toNat, ENat.toNat_le_toNat (hbound x.1 x.2) hdtop.ne⟩
+      ⟨(Order.coheight x.val).toNat, ENat.toNat_le_toNat (hbound x.val x.property) hdtop.ne⟩
     obtain ⟨v, hv⟩ := Finite.exists_infinite_fiber rank
     let Fv : Set T := rank ⁻¹' {v}
     let T' : Set S := (fun x : T => (x : S)) '' Fv
@@ -132,7 +132,7 @@ theorem exists_infinite_subset_pairwise_not_specializes (S : Scheme.{u}) [IsNoet
       (Set.infinite_coe_iff.mp hv).image fun _ _ _ _ h => Subtype.val_injective h
     refine ⟨T', ?_, hT'inf, ?_⟩
     · rintro x ⟨a, -, rfl⟩
-      exact a.2
+      exact a.property
     · intro x y hx hy hne hxy
       rcases hx with ⟨a, ha, rfl⟩
       rcases hy with ⟨b, hb, rfl⟩

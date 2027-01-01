@@ -49,7 +49,7 @@ agree, as a `Γ(X, U)`-linear map; it is the identity on underlying sections. -/
 def valMap {C D : Subalg A} {U : X.Opens} (h : C.obj U = D.obj U) :
     Γ(AlgebraSheaf.underlyingModule (Subalg.toAlgebraSheaf C), U) →ₗ[Γ(X, U)]
       Γ(AlgebraSheaf.underlyingModule (Subalg.toAlgebraSheaf D), U) where
-  toFun x := ⟨x.1, h ▸ x.2⟩
+  toFun x := ⟨x.val, h ▸ x.property⟩
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
@@ -63,14 +63,15 @@ def valMapOfLE {C D : Subalg A} {U V : X.Opens} (hVU : V ≤ U) (h : C.obj V = D
       Γ(AlgebraSheaf.underlyingModule (Subalg.toAlgebraSheaf D), V) :=
   letI := moduleOfLE (AlgebraSheaf.underlyingModule (Subalg.toAlgebraSheaf C)) hVU
   letI := moduleOfLE (AlgebraSheaf.underlyingModule (Subalg.toAlgebraSheaf D)) hVU
-  { toFun x := ⟨x.1, h ▸ x.2⟩
+  { toFun x := ⟨x.val, h ▸ x.property⟩
     map_add' _ _ := rfl
     map_smul' _ _ := rfl }
 
 /-- The comparison map `valMap` is bijective. -/
 theorem bijective_valMap {C D : Subalg A} {U : X.Opens} (h : C.obj U = D.obj U) :
     Function.Bijective (valMap (C := C) (D := D) h) :=
-  ⟨fun x y e ↦ Subtype.ext (Subtype.ext_iff.mp e :), fun y ↦ ⟨⟨y.1, by rw [h]; exact y.2⟩, rfl⟩⟩
+  ⟨fun x y e ↦ Subtype.ext (Subtype.ext_iff.mp e :),
+      fun y ↦ ⟨⟨y.val, by rw [h]; exact y.property⟩, rfl⟩⟩
 
 /-- The comparison map `valMapOfLE` is bijective. -/
 theorem bijective_valMapOfLE {C D : Subalg A} {U V : X.Opens} (hVU : V ≤ U)

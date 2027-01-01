@@ -58,7 +58,7 @@ with its domain and codomain spelled as the objects of `𝒳` underlying the cho
 the object. -/
 def pullbackLift {U V : 𝒮} (x : p.Fiber U) (f : V ⟶ U) :
     Fiber.fiberInclusion.obj (pullbackFiber p x f) ⟶ Fiber.fiberInclusion.obj x :=
-  IsPreFibered.pullbackMap x.2 f
+  IsPreFibered.pullbackMap x.property f
 
 /-- The chosen cartesian lift is cartesian over the morphism it is chosen along. -/
 instance isCartesian_pullbackLift {U V : 𝒮} (x : p.Fiber U) (f : V ⟶ U) :

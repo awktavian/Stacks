@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.Relativ
 public import StacksFrontier.AlgebraicGeometry.Spaces.SchematicLocusRelative
 public import StacksFrontier.AlgebraicGeometry.Spaces.Thickenings.Universal
 import StacksCore.Tactic.EgaSgaAttribute
+import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Formally étale morphisms and first-order thickenings of algebraic spaces

@@ -177,7 +177,7 @@ namespace AlgebraicGeometry.RingedToposHom
 
 universe v u w v' u'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -226,23 +226,29 @@ universe w v₁ u₁ wD vD uD
 /-- Instance handle for the topology of a constant-coefficient ringed topos: instance search does
 not see through the projection, so a goal phrased with `(constantRingedTopos C R).J` would not
 find `Stacks.ChaoticSite.isContinuous_trivial`. -/
-instance isContinuous_constantRingedTopos (C : Type u₁) (D : Type uD) [Category.{v₁} C]
+theorem isContinuous_constantRingedTopos (C : Type u₁) (D : Type uD) [Category.{v₁} C]
     [Category.{vD} D] (g : D ⥤ C) (R : CommRingCat.{w}) (R' : CommRingCat.{wD}) :
     g.IsContinuous (constantRingedTopos D R').J (constantRingedTopos C R).J :=
   isContinuous_trivial C D g
 
+attribute [local instance] Stacks.ChaoticSite.isContinuous_constantRingedTopos
+
 /-- The same handle with the target written as the chaotic topology, which is the spelling the
 comparison isomorphisms of this file produce on one side of each equation. -/
-instance isContinuous_constantRingedTopos_source (C : Type u₁) (D : Type uD) [Category.{v₁} C]
+theorem isContinuous_constantRingedTopos_source (C : Type u₁) (D : Type uD) [Category.{v₁} C]
     [Category.{vD} D] (g : D ⥤ C) (R' : CommRingCat.{wD}) :
     g.IsContinuous (constantRingedTopos D R').J (GrothendieckTopology.trivial C) :=
   isContinuous_trivial C D g
 
+attribute [local instance] Stacks.ChaoticSite.isContinuous_constantRingedTopos_source
+
 /-- The same handle with the source written as the chaotic topology. -/
-instance isContinuous_constantRingedTopos_target (C : Type u₁) (D : Type uD) [Category.{v₁} C]
+theorem isContinuous_constantRingedTopos_target (C : Type u₁) (D : Type uD) [Category.{v₁} C]
     [Category.{vD} D] (g : D ⥤ C) (R : CommRingCat.{w}) :
     g.IsContinuous (GrothendieckTopology.trivial D) (constantRingedTopos C R).J :=
   isContinuous_trivial C D g
+
+attribute [local instance] Stacks.ChaoticSite.isContinuous_constantRingedTopos_target
 
 /-! ### Change of constant coefficients -/
 

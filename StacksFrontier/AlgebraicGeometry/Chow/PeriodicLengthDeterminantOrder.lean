@@ -94,7 +94,7 @@ theorem associatedPrimes_subset_of_extension
     associatedPrimes R V ⊆ associatedPrimes R U ∪ {q} := by
   have hrange : LinearMap.range (Submodule.inclusion hUV) = U.submoduleOf V := by
     ext z
-    exact ⟨fun ⟨u, hu⟩ => hu ▸ u.property, fun hz => ⟨⟨z.1, hz⟩, rfl⟩⟩
+    exact ⟨fun ⟨u, hu⟩ => hu ▸ u.property, fun hz => ⟨⟨z.val, hz⟩, rfl⟩⟩
   have hexact : Function.Exact (Submodule.inclusion hUV) (U.submoduleOf V).mkQ := by
     rw [LinearMap.exact_iff, Submodule.ker_mkQ, hrange]
   have hsub := associatedPrimes.subset_union_of_exact
@@ -232,7 +232,7 @@ theorem length_quotient_eq_add_of_surjective {R : Type u} {M : Type v} {N : Type
     simp only [Submodule.submoduleOf, Submodule.mem_comap, Submodule.subtype_apply,
       Submodule.mem_inf, LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
       Submodule.Quotient.mk_eq_zero]
-    exact ⟨And.right, fun h => ⟨k.2, h⟩⟩
+    exact ⟨And.right, fun h => ⟨k.property, h⟩⟩
   refine Module.length_eq_add_of_exact
     (((LinearMap.ker φ ⊓ V).submoduleOf (LinearMap.ker φ)).liftQ
       (V.mkQ ∘ₗ (LinearMap.ker φ).subtype) hkereq.le)

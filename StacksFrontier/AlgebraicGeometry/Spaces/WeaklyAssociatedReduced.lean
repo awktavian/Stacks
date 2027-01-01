@@ -196,31 +196,31 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 points of codimension zero, that is the points whose local ring has Krull dimension zero. -/
 @[stacks 0EN1]
 theorem weaklyAssociatedPointsOfSpace_eq_setOf_localRingDimension_eq_zero
-    (hred : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsReduced Y)) :
+    (hred : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsReduced Y)) :
     weaklyAssociatedPointsOfSpace B S hS X =
-      {x : points B S hS X.1 | localRingDimension B S hS x = 0} := by
+      {x : points B S hS X.obj | localRingDimension B S hS x = 0} := by
   ext x
   refine (isWeaklyAssociatedPoint_iff_moduleStalkLarge B S hS X _ x).trans
     (Iff.trans (exists_congr fun xbar => and_congr_right fun _ => ?_)
-      ((localRingDimension_eq_tfae X.2 x 0).out 2 1))
-  have hloc : IsLocalRing (etaleLocalRing B S hS X.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
-  have hred' : _root_.IsReduced (etaleLocalRing B S hS X.1 xbar) :=
-    (isReduced_etaleLocalRing_iff_hasLocalRingPropertyAtPoint X.2 xbar).mpr
-      ((isReduced_iff_forall_localRing_isReduced B S hS X.1 X.2).mp hred xbar.image)
+      ((localRingDimension_eq_tfae X.property x 0).out 2 1))
+  have hloc : IsLocalRing (etaleLocalRing B S hS X.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
+  have hred' : _root_.IsReduced (etaleLocalRing B S hS X.obj xbar) :=
+    (isReduced_etaleLocalRing_iff_hasLocalRingPropertyAtPoint X.property xbar).mpr
+      ((isReduced_iff_forall_localRing_isReduced B S hS X.obj X.property).mp hred xbar.image)
   have hlocFib : IsLocalRing
-      (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj) :=
     (pointStalkRingEquiv B S hS X xbar).symm.isLocalRing
   have hredFib : _root_.IsReduced
-      (((etaleSitePoint B S hS X.1 xbar X.2).presheafFiber (A := CommRingCat.{u})).obj
+      (((etaleSitePoint B S hS X.obj xbar X.property).presheafFiber (A := CommRingCat.{u})).obj
         (smallEtaleRingedTopos B S hS X).O.obj) :=
     isReduced_of_injective (pointStalkRingEquiv B S hS X xbar)
       (pointStalkRingEquiv B S hS X xbar).injective
   refine Iff.trans (isWeaklyAssociatedPrime_maximalIdeal_congr_semilinearEquiv (RingEquiv.refl _)
-    (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 xbar X.2)
+    (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj xbar X.property)
         (smallEtaleRingedTopos B S hS X).O).toAddEquiv
-    (fun r z => (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.1 xbar X.2)
+    (fun r z => (Stacks.unitModuleStalkLargeEquiv (etaleSitePoint B S hS X.obj xbar X.property)
         (smallEtaleRingedTopos B S hS X).O).map_smul r z)) ?_
   rw [isWeaklyAssociatedPrime_maximalIdeal_self_iff_ringKrullDim_eq_zero,
     ringKrullDim_eq_of_ringEquiv (pointStalkRingEquiv B S hS X xbar)]

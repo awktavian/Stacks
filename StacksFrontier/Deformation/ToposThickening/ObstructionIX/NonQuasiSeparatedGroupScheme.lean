@@ -164,30 +164,30 @@ private noncomputable def doubledOriginToBase {k : Type u} [Field k]
 quasi-separated, because its composite with the structure morphism to `Spec k` is not. -/
 @[sga "3 VIB 5.6.4" "special case"]
 private theorem doubledOriginToBase_not_quasiSeparated {k : Type u} [Field k]
-    (D : DoubledOriginData k) : ¬ QuasiSeparated (doubledOriginToBase D).1 := by
+    (D : DoubledOriginData k) : ¬ QuasiSeparated (doubledOriginToBase D).val := by
   classical
   let c : infiniteAffineSpace k ⟶ Spec (.of k) :=
     Spec.map (CommRingCat.ofHom (MvPolynomial.C : k →+* MvPolynomial ℕ k))
-  have hcomp : (doubledOriginToBase D).1 ≫ c = (structureMorphism D).1 := by
+  have hcomp : (doubledOriginToBase D).val ≫ c = (structureMorphism D).val := by
     apply D.glueData.openCover.hom_ext
     intro i
     let a := D.indexEquiv.symm i
     have hai : D.indexEquiv a = i := D.indexEquiv.apply_symm_apply i
     have hchart : D.chart a = (D.chartIso a).inv ≫ D.glueData.ι (D.indexEquiv a) := rfl
-    change D.glueData.ι i ≫ (doubledOriginToBase D).1 ≫ c =
-      D.glueData.ι i ≫ (structureMorphism D).1
+    change D.glueData.ι i ≫ (doubledOriginToBase D).val ≫ c =
+      D.glueData.ι i ≫ (structureMorphism D).val
     rw [← hai]
     apply (cancel_epi (D.chartIso a).inv).mp
     calc
       (D.chartIso a).inv ≫ D.glueData.ι (D.indexEquiv a) ≫
-          (doubledOriginToBase D).1 ≫ c =
-          (D.chart a ≫ (doubledOriginToBase D).1) ≫ c := by
+          (doubledOriginToBase D).val ≫ c =
+          (D.chart a ≫ (doubledOriginToBase D).val) ≫ c := by
             rw [hchart]
             simp [Category.assoc]
-      _ = c := by rw [(doubledOriginToBase D).2 a, Category.id_comp]
-      _ = D.chart a ≫ (structureMorphism D).1 := ((structureMorphism D).2 a).symm
+      _ = c := by rw [(doubledOriginToBase D).property a, Category.id_comp]
+      _ = D.chart a ≫ (structureMorphism D).val := ((structureMorphism D).property a).symm
       _ = (D.chartIso a).inv ≫ D.glueData.ι (D.indexEquiv a) ≫
-          (structureMorphism D).1 := by
+          (structureMorphism D).val := by
             rw [hchart]
             simp [Category.assoc]
   intro hqs
@@ -225,7 +225,7 @@ private noncomputable abbrev doubledOriginProductCover {k : Type u} [Field k]
     (F : { f : D.scheme ⟶ infiniteAffineSpace k //
       ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) :=
   Scheme.Pullback.openCoverOfLeftRight (doubledOriginChartCover D)
-    (doubledOriginChartCover D) F.1 F.1
+    (doubledOriginChartCover D) F.val F.val
 
 /-- The multiplication, read on the product of two charts: project to the first factor and include
 through the chart named by the product of the two labels. -/
@@ -236,7 +236,7 @@ private noncomputable def doubledOriginProductChartMap {k : Type u} [Field k]
     (p : (doubledOriginProductCover D F).I₀) :
     (doubledOriginProductCover D F).X p ⟶ D.scheme := by
   let U := doubledOriginChartCover D
-  exact pullback.fst (U.f p.1 ≫ F.1) (U.f p.2 ≫ F.1) ≫
+  exact pullback.fst (U.f p.1 ≫ F.val) (U.f p.2 ≫ F.val) ≫
     D.chart (doubledOriginLabelMul p.1 p.2)
 
 /-- On the product of two charts over the affine space the two projections agree, because both
@@ -245,10 +245,10 @@ private theorem doubledOriginProduct_fst_eq_snd {k : Type u} [Field k]
     (D : DoubledOriginData k)
     (F : { f : D.scheme ⟶ infiniteAffineSpace k //
       ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) (a b : Fin 2) :
-    pullback.fst (D.chart a ≫ F.1) (D.chart b ≫ F.1) =
-      pullback.snd (D.chart a ≫ F.1) (D.chart b ≫ F.1) := by
-  simpa only [F.2, Category.comp_id] using
-    pullback.condition (f := D.chart a ≫ F.1) (g := D.chart b ≫ F.1)
+    pullback.fst (D.chart a ≫ F.val) (D.chart b ≫ F.val) =
+      pullback.snd (D.chart a ≫ F.val) (D.chart b ≫ F.val) := by
+  simpa only [F.property, Category.comp_id] using
+    pullback.condition (f := D.chart a ≫ F.val) (g := D.chart b ≫ F.val)
 
 /-- The label multiplication respects an identification of two pairs of sections: if a test
 morphism meets the sections `a, b` where another meets `c, d`, the two meet the same product
@@ -278,25 +278,25 @@ private theorem doubledOriginProductChartMap_compatible {k : Type u} [Field k]
         doubledOriginProductChartMap D F q := by
   have h := pullback.condition (f := (doubledOriginProductCover D F).f p)
     (g := (doubledOriginProductCover D F).f q)
-  have h₁ := congrArg (· ≫ pullback.fst F.1 F.1) h
-  have h₂ := congrArg (· ≫ pullback.snd F.1 F.1) h
+  have h₁ := congrArg (· ≫ pullback.fst F.val F.val) h
+  have h₂ := congrArg (· ≫ pullback.snd F.val F.val) h
   simp only [Category.assoc, doubledOriginProductCover,
     Scheme.Pullback.openCoverOfLeftRight_f, pullback.map, pullback.lift_fst,
     pullback.lift_snd] at h₁ h₂
-  change _ ≫ pullback.fst (D.chart p.1 ≫ F.1) (D.chart p.2 ≫ F.1) ≫ D.chart p.1 =
-    _ ≫ pullback.fst (D.chart q.1 ≫ F.1) (D.chart q.2 ≫ F.1) ≫ D.chart q.1 at h₁
-  change _ ≫ pullback.snd (D.chart p.1 ≫ F.1) (D.chart p.2 ≫ F.1) ≫ D.chart p.2 =
-    _ ≫ pullback.snd (D.chart q.1 ≫ F.1) (D.chart q.2 ≫ F.1) ≫ D.chart q.2 at h₂
+  change _ ≫ pullback.fst (D.chart p.1 ≫ F.val) (D.chart p.2 ≫ F.val) ≫ D.chart p.1 =
+    _ ≫ pullback.fst (D.chart q.1 ≫ F.val) (D.chart q.2 ≫ F.val) ≫ D.chart q.1 at h₁
+  change _ ≫ pullback.snd (D.chart p.1 ≫ F.val) (D.chart p.2 ≫ F.val) ≫ D.chart p.2 =
+    _ ≫ pullback.snd (D.chart q.1 ≫ F.val) (D.chart q.2 ≫ F.val) ≫ D.chart q.2 at h₂
   rw [← doubledOriginProduct_fst_eq_snd D F p.1 p.2,
     ← doubledOriginProduct_fst_eq_snd D F q.1 q.2] at h₂
   dsimp only [doubledOriginProductChartMap]
-  apply doubledOriginLabelMul_compatible D.chart F.1 F.2
+  apply doubledOriginLabelMul_compatible D.chart F.val F.property
     (pullback.fst ((doubledOriginProductCover D F).f p)
       ((doubledOriginProductCover D F).f q) ≫
-      pullback.fst (D.chart p.1 ≫ F.1) (D.chart p.2 ≫ F.1))
+      pullback.fst (D.chart p.1 ≫ F.val) (D.chart p.2 ≫ F.val))
     (pullback.snd ((doubledOriginProductCover D F).f p)
       ((doubledOriginProductCover D F).f q) ≫
-      pullback.fst (D.chart q.1 ≫ F.1) (D.chart q.2 ≫ F.1)) p.1 p.2 q.1 q.2
+      pullback.fst (D.chart q.1 ≫ F.val) (D.chart q.2 ≫ F.val)) p.1 p.2 q.1 q.2
   · simpa only [Category.assoc] using h₁
   · simpa only [Category.assoc] using h₂
 
@@ -306,7 +306,7 @@ private noncomputable def doubledOriginMultiplicationMap {k : Type u} [Field k]
     (D : DoubledOriginData k)
     (F : { f : D.scheme ⟶ infiniteAffineSpace k //
       ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) :
-    pullback F.1 F.1 ⟶ D.scheme :=
+    pullback F.val F.val ⟶ D.scheme :=
   (doubledOriginProductCover D F).glueMorphisms
     (doubledOriginProductChartMap D F) (doubledOriginProductChartMap_compatible D F)
 
@@ -325,15 +325,15 @@ private theorem doubledOriginMultiplicationMap_base {k : Type u} [Field k]
     (D : DoubledOriginData k)
     (F : { f : D.scheme ⟶ infiniteAffineSpace k //
       ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) :
-    doubledOriginMultiplicationMap D F ≫ F.1 = pullback.fst F.1 F.1 ≫ F.1 := by
+    doubledOriginMultiplicationMap D F ≫ F.val = pullback.fst F.val F.val ≫ F.val := by
   apply (doubledOriginProductCover D F).hom_ext
   intro p
   rw [← Category.assoc, doubledOriginMultiplicationMap_chart]
   simp only [doubledOriginProductCover, Scheme.Pullback.openCoverOfLeftRight_f,
     pullback.map, pullback.lift_fst_assoc]
-  change (pullback.fst (D.chart p.1 ≫ F.1) (D.chart p.2 ≫ F.1) ≫
-    D.chart (doubledOriginLabelMul p.1 p.2)) ≫ F.1 = _
-  simp only [Category.assoc, doubledOriginChartCover_f, F.2, Category.comp_id]
+  change (pullback.fst (D.chart p.1 ≫ F.val) (D.chart p.2 ≫ F.val) ≫
+    D.chart (doubledOriginLabelMul p.1 p.2)) ≫ F.val = _
+  simp only [Category.assoc, doubledOriginChartCover_f, F.property, Category.comp_id]
   exact (Category.comp_id _).symm
 
 section GroupStructure
@@ -348,10 +348,10 @@ variable {k : Type u} [Field k] (D : DoubledOriginData k)
 label. -/
 @[sga "3 VIB 5.6.4" "partial"]
 private noncomputable def doubledOriginSection (T : Over (infiniteAffineSpace k)) (i : Fin 2) :
-    T ⟶ Over.mk F.1 :=
+    T ⟶ Over.mk F.val :=
   Over.homMk (T.hom ≫ D.chart i) (by
-    change (T.hom ≫ D.chart i) ≫ F.1 = T.hom
-    simp only [Category.assoc, F.2, Category.comp_id])
+    change (T.hom ≫ D.chart i) ≫ F.val = T.hom
+    simp only [Category.assoc, F.property, Category.comp_id])
 
 /-- The chart sections are natural in the test object. -/
 private theorem doubledOriginSection_comp {T W : Over (infiniteAffineSpace k)}
@@ -365,7 +365,7 @@ private theorem doubledOriginSection_comp {T W : Over (infiniteAffineSpace k)}
 a given morphism to the doubled-origin scheme becomes a chart section. This is the chart cover of
 the doubled-origin scheme, pulled back along that morphism. -/
 private theorem doubledOriginSection_hom_ext {T Y : Over (infiniteAffineSpace k)}
-    (a : T ⟶ Over.mk F.1) {b c : T ⟶ Y}
+    (a : T ⟶ Over.mk F.val) {b c : T ⟶ Y}
     (h : ∀ (W : Over (infiniteAffineSpace k)) (t : W ⟶ T) (i : Fin 2),
       t ≫ a = doubledOriginSection D F W i → t ≫ b = t ≫ c) : b = c := by
   apply Over.OverMorphism.ext
@@ -382,25 +382,25 @@ private theorem doubledOriginSection_hom_ext {T Y : Over (infiniteAffineSpace k)
       pullback.condition
     have hb : p ≫ T.hom = pullback.snd a.left (D.chart i) := by
       rw [← a.w, ← Category.assoc, hp, Category.assoc]
-      change _ ≫ (D.chart i ≫ F.1) = _
-      rw [F.2, Category.comp_id]
+      change _ ≫ (D.chart i ≫ F.val) = _
+      rw [F.property, Category.comp_id]
     rwa [hb]
   exact congrArg (fun f => f.left) (h W t i hi)
 
 /-- The multiplication of the doubled-origin group scheme, as a morphism over the affine space. -/
 private noncomputable def doubledOriginMulHom :
-    Over.mk F.1 ⊗ Over.mk F.1 ⟶ Over.mk F.1 :=
+    Over.mk F.val ⊗ Over.mk F.val ⟶ Over.mk F.val :=
   Over.homMk (doubledOriginMultiplicationMap D F) (doubledOriginMultiplicationMap_base D F)
 
 /-- The product of two points of the doubled-origin group scheme over a test object. -/
 @[sga "3 VIB 5.6.4" "partial"]
 private noncomputable abbrev doubledOriginMul {T : Over (infiniteAffineSpace k)}
-    (a b : T ⟶ Over.mk F.1) : T ⟶ Over.mk F.1 :=
+    (a b : T ⟶ Over.mk F.val) : T ⟶ Over.mk F.val :=
   lift a b ≫ doubledOriginMulHom D F
 
 /-- The product of two points is natural in the test object. -/
 private theorem doubledOriginMul_comp {T W : Over (infiniteAffineSpace k)}
-    (t : W ⟶ T) (a b : T ⟶ Over.mk F.1) :
+    (t : W ⟶ T) (a b : T ⟶ Over.mk F.val) :
     t ≫ doubledOriginMul D F a b = doubledOriginMul D F (t ≫ a) (t ≫ b) := by
   simp only [doubledOriginMul, comp_lift_assoc]
 
@@ -411,28 +411,28 @@ private theorem doubledOriginMul_sections (T : Over (infiniteAffineSpace k)) (i 
   apply Over.OverMorphism.ext
   let q : T.left ⟶ (doubledOriginProductCover D F).X (i, j) :=
     pullback.lift T.hom T.hom (by
-      change T.hom ≫ (D.chart i ≫ F.1) = T.hom ≫ (D.chart j ≫ F.1)
-      rw [F.2, F.2])
-  have hq_fst : q ≫ pullback.fst (D.chart i ≫ F.1) (D.chart j ≫ F.1) = T.hom :=
+      change T.hom ≫ (D.chart i ≫ F.val) = T.hom ≫ (D.chart j ≫ F.val)
+      rw [F.property, F.property])
+  have hq_fst : q ≫ pullback.fst (D.chart i ≫ F.val) (D.chart j ≫ F.val) = T.hom :=
     pullback.lift_fst _ _ _
-  have hq_snd : q ≫ pullback.snd (D.chart i ≫ F.1) (D.chart j ≫ F.1) = T.hom :=
+  have hq_snd : q ≫ pullback.snd (D.chart i ≫ F.val) (D.chart j ≫ F.val) = T.hom :=
     pullback.lift_snd _ _ _
-  have hcover_fst : (doubledOriginProductCover D F).f (i, j) ≫ pullback.fst F.1 F.1 =
-      pullback.fst (D.chart i ≫ F.1) (D.chart j ≫ F.1) ≫ D.chart i := by
+  have hcover_fst : (doubledOriginProductCover D F).f (i, j) ≫ pullback.fst F.val F.val =
+      pullback.fst (D.chart i ≫ F.val) (D.chart j ≫ F.val) ≫ D.chart i := by
     simp only [doubledOriginProductCover, Scheme.Pullback.openCoverOfLeftRight_f,
       pullback.map, doubledOriginChartCover_f]
     exact pullback.lift_fst _ _ _
-  have hcover_snd : (doubledOriginProductCover D F).f (i, j) ≫ pullback.snd F.1 F.1 =
-      pullback.snd (D.chart i ≫ F.1) (D.chart j ≫ F.1) ≫ D.chart j := by
+  have hcover_snd : (doubledOriginProductCover D F).f (i, j) ≫ pullback.snd F.val F.val =
+      pullback.snd (D.chart i ≫ F.val) (D.chart j ≫ F.val) ≫ D.chart j := by
     simp only [doubledOriginProductCover, Scheme.Pullback.openCoverOfLeftRight_f,
       pullback.map, doubledOriginChartCover_f]
     exact pullback.lift_snd _ _ _
   have hlift_fst : (lift (doubledOriginSection D F T i)
-      (doubledOriginSection D F T j)).left ≫ pullback.fst F.1 F.1 = T.hom ≫ D.chart i := by
+      (doubledOriginSection D F T j)).left ≫ pullback.fst F.val F.val = T.hom ≫ D.chart i := by
     rw [Over.lift_left]
     exact pullback.lift_fst _ _ _
   have hlift_snd : (lift (doubledOriginSection D F T i)
-      (doubledOriginSection D F T j)).left ≫ pullback.snd F.1 F.1 = T.hom ≫ D.chart j := by
+      (doubledOriginSection D F T j)).left ≫ pullback.snd F.val F.val = T.hom ≫ D.chart j := by
     rw [Over.lift_left]
     exact pullback.lift_snd _ _ _
   have hq : q ≫ (doubledOriginProductCover D F).f (i, j) =
@@ -443,13 +443,13 @@ private theorem doubledOriginMul_sections (T : Over (infiniteAffineSpace k)) (i 
   change (lift (doubledOriginSection D F T i) (doubledOriginSection D F T j)).left ≫
     doubledOriginMultiplicationMap D F = T.hom ≫ D.chart (doubledOriginLabelMul i j)
   rw [← hq, Category.assoc, doubledOriginMultiplicationMap_chart]
-  change q ≫ pullback.fst (D.chart i ≫ F.1) (D.chart j ≫ F.1) ≫
+  change q ≫ pullback.fst (D.chart i ≫ F.val) (D.chart j ≫ F.val) ≫
     D.chart (doubledOriginLabelMul i j) = _
   rw [← Category.assoc, hq_fst]
 
 /-- The chart section `0` is a left unit. -/
 private theorem doubledOriginMul_one_left {T : Over (infiniteAffineSpace k)}
-    (a : T ⟶ Over.mk F.1) :
+    (a : T ⟶ Over.mk F.val) :
     doubledOriginMul D F (doubledOriginSection D F T 0) a = a := by
   apply doubledOriginSection_hom_ext D F a
   intro W t i hi
@@ -458,7 +458,7 @@ private theorem doubledOriginMul_one_left {T : Over (infiniteAffineSpace k)}
 
 /-- The chart section `0` is a right unit. -/
 private theorem doubledOriginMul_one_right {T : Over (infiniteAffineSpace k)}
-    (a : T ⟶ Over.mk F.1) :
+    (a : T ⟶ Over.mk F.val) :
     doubledOriginMul D F a (doubledOriginSection D F T 0) = a := by
   apply doubledOriginSection_hom_ext D F a
   intro W t i hi
@@ -467,7 +467,7 @@ private theorem doubledOriginMul_one_right {T : Over (infiniteAffineSpace k)}
 
 /-- Every point is its own inverse. -/
 private theorem doubledOriginMul_self {T : Over (infiniteAffineSpace k)}
-    (a : T ⟶ Over.mk F.1) :
+    (a : T ⟶ Over.mk F.val) :
     doubledOriginMul D F a a = doubledOriginSection D F T 0 := by
   apply doubledOriginSection_hom_ext D F a
   intro W t i hi
@@ -476,13 +476,13 @@ private theorem doubledOriginMul_self {T : Over (infiniteAffineSpace k)}
 
 /-- The product of the identity with itself is the unit section. -/
 private theorem doubledOriginMul_id_id :
-    doubledOriginMul D F (𝟙 (Over.mk F.1)) (𝟙 _) =
-      toUnit (Over.mk F.1) ≫ doubledOriginSection D F _ 0 := by
+    doubledOriginMul D F (𝟙 (Over.mk F.val)) (𝟙 _) =
+      toUnit (Over.mk F.val) ≫ doubledOriginSection D F _ 0 := by
   rw [doubledOriginMul_self, doubledOriginSection_comp]
 
 /-- The multiplication is associative. -/
 private theorem doubledOriginMul_assoc {T : Over (infiniteAffineSpace k)}
-    (a b c : T ⟶ Over.mk F.1) :
+    (a b c : T ⟶ Over.mk F.val) :
     doubledOriginMul D F (doubledOriginMul D F a b) c =
       doubledOriginMul D F a (doubledOriginMul D F b c) := by
   apply doubledOriginSection_hom_ext D F a
@@ -500,25 +500,25 @@ private theorem doubledOriginMul_assoc {T : Over (infiniteAffineSpace k)}
 /-- The group structure on the doubled-origin scheme over the affine space it doubles: the fibres
 are the group of order two, with the chart label as the group element. -/
 @[instance_reducible, sga "3 VIB 5.6.4" "special case"]
-private noncomputable def doubledOriginGrpObj : GrpObj (Over.mk F.1) where
+private noncomputable def doubledOriginGrpObj : GrpObj (Over.mk F.val) where
   one := doubledOriginSection D F _ 0
   mul := doubledOriginMulHom D F
   one_mul := by
-    let X := Over.mk F.1
+    let X := Over.mk F.val
     have h : doubledOriginSection D F (𝟙_ _) 0 ▷ X =
         lift (doubledOriginSection D F (𝟙_ _ ⊗ X) 0) (snd (𝟙_ _) X) := by
       apply CartesianMonoidalCategory.hom_ext <;> simp [doubledOriginSection_comp]
     rw [h]
     exact (doubledOriginMul_one_left D F _).trans (leftUnitor_hom X).symm
   mul_one := by
-    let X := Over.mk F.1
+    let X := Over.mk F.val
     have h : X ◁ doubledOriginSection D F (𝟙_ _) 0 =
         lift (fst X (𝟙_ _)) (doubledOriginSection D F (X ⊗ 𝟙_ _) 0) := by
       apply CartesianMonoidalCategory.hom_ext <;> simp [doubledOriginSection_comp]
     rw [h]
     exact (doubledOriginMul_one_right D F _).trans (rightUnitor_hom X).symm
   mul_assoc := by
-    let X := Over.mk F.1
+    let X := Over.mk F.val
     have hleft : doubledOriginMulHom D F ▷ X =
         lift (doubledOriginMul D F (fst (X ⊗ X) X ≫ fst X X)
           (fst (X ⊗ X) X ≫ snd X X)) (snd (X ⊗ X) X) := by
@@ -552,12 +552,12 @@ private theorem doubledOriginToBase_of_id {k : Type u} [Field k]
       ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) })
     (P : MorphismProperty Scheme.{u})
     {Q : ∀ {R S : Type u} [CommRing R] [CommRing S], (R →+* S) → Prop} [HasRingHomProperty P Q]
-    (hQ : ∀ (R : Type u) [CommRing R], Q (RingHom.id R)) : P F.1 := by
+    (hQ : ∀ (R : Type u) [CommRing R], Q (RingHom.id R)) : P F.val := by
   have : ∀ i, IsAffine ((doubledOriginChartCover D).X i) :=
     fun _ => inferInstanceAs (IsAffine (infiniteAffineSpace k))
   apply (HasRingHomProperty.iff_of_source_openCover (P := P) (doubledOriginChartCover D)).2
   intro i
-  have hi : (doubledOriginChartCover D).f i ≫ F.1 = 𝟙 (infiniteAffineSpace k) := F.2 i
+  have hi : (doubledOriginChartCover D).f i ≫ F.val = 𝟙 (infiniteAffineSpace k) := F.property i
   rw [hi, Scheme.Hom.id_appTop]
   exact hQ _
 
@@ -565,7 +565,7 @@ private theorem doubledOriginToBase_of_id {k : Type u} [Field k]
 private theorem doubledOriginToBase_flat {k : Type u} [Field k]
     (D : DoubledOriginData k)
     (F : { f : D.scheme ⟶ infiniteAffineSpace k //
-      ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) : Flat F.1 :=
+      ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) : Flat F.val :=
   doubledOriginToBase_of_id D F @Flat fun _ => RingHom.Flat.id _
 
 /-- The structure morphism to the affine space is locally of finite type: on the chart cover it is
@@ -574,7 +574,7 @@ private theorem doubledOriginToBase_locallyOfFiniteType {k : Type u} [Field k]
     (D : DoubledOriginData k)
     (F : { f : D.scheme ⟶ infiniteAffineSpace k //
       ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) :
-    LocallyOfFiniteType F.1 :=
+    LocallyOfFiniteType F.val :=
   doubledOriginToBase_of_id D F @LocallyOfFiniteType fun _ =>
     RingHom.finiteType_holdsForLocalizationAway.containsIdentities _
 
@@ -584,12 +584,12 @@ private theorem doubledOriginToBase_quasiCompact {k : Type u} [Field k]
     (D : DoubledOriginData k)
     (F : { f : D.scheme ⟶ infiniteAffineSpace k //
       ∀ i : Fin 2, D.chart i ≫ f = 𝟙 (infiniteAffineSpace k) }) :
-    QuasiCompact F.1 := by
+    QuasiCompact F.val := by
   rw [quasiCompact_iff_forall_isAffineOpen]
   intro U hU
-  have hval (i : Fin 2) (y : infiniteAffineSpace k) : F.1 (D.chart i y) = y :=
-    congrArg (fun f : infiniteAffineSpace k ⟶ infiniteAffineSpace k => f y) (F.2 i)
-  have hpre : F.1 ⁻¹' (U : Set (infiniteAffineSpace k)) =
+  have hval (i : Fin 2) (y : infiniteAffineSpace k) : F.val (D.chart i y) = y :=
+    congrArg (fun f : infiniteAffineSpace k ⟶ infiniteAffineSpace k => f y) (F.property i)
+  have hpre : F.val ⁻¹' (U : Set (infiniteAffineSpace k)) =
       ⋃ i : Fin 2, D.chart i '' (U : Set (infiniteAffineSpace k)) := by
     ext x
     refine ⟨fun hx => ?_, fun hx => ?_⟩
@@ -599,7 +599,7 @@ private theorem doubledOriginToBase_quasiCompact {k : Type u} [Field k]
       simpa only [← hxy, Set.mem_preimage, hval] using hx
     · obtain ⟨i, y, hy, rfl⟩ := Set.mem_iUnion.mp hx
       simpa only [Set.mem_preimage, hval] using hy
-  change IsCompact (F.1 ⁻¹' (U : Set (infiniteAffineSpace k)))
+  change IsCompact (F.val ⁻¹' (U : Set (infiniteAffineSpace k)))
   rw [hpre]
   exact isCompact_iUnion (fun i => hU.isCompact.image (D.chart i).continuous)
 
@@ -614,7 +614,7 @@ public theorem exists_flat_finiteType_groupScheme_not_quasiSeparated
   let D := doubledOriginDatum k
   let F := doubledOriginToBase D
   let _inst := doubledOriginGrpObj D F
-  exact ⟨⟨Over.mk F.1⟩, doubledOriginToBase_flat D F,
+  exact ⟨⟨Over.mk F.val⟩, doubledOriginToBase_flat D F,
     doubledOriginToBase_locallyOfFiniteType D F, doubledOriginToBase_quasiCompact D F,
     doubledOriginToBase_not_quasiSeparated D⟩
 

@@ -43,8 +43,8 @@ degree zero to `D⁺(𝒪_{Y'})` and then through the pasting law.
 *Why a family with enough objects, and not a covering family.*  The bounded below locality
 criterion over a covering family is available —
 `Stacks.SheafOfModules.isIso_of_coversTop_rightDerivedFunctorPlus`
-(`StacksFrontier/CategoryTheory/Sites/Cohomology/Slice/DerivedIsomorphismLocalityBoundedBelow.lean`) —
-but it tests restriction to the *slice* site, taken by `SheafOfModules.overFunctor`, whereas the
+(`StacksFrontier/CategoryTheory/Sites/Cohomology/Slice/DerivedIsomorphismLocalityBoundedBelow.lean`)
+— but it tests restriction to the *slice* site, taken by `SheafOfModules.overFunctor`, whereas the
 pasting law of **Stacks 0E47** delivers the inverse image along a morphism of algebraic spaces,
 `AlgebraicGeometry.Space.modulePullback`.  Identifying the two is the transport of **Stacks 04M1**
 to sheaves of modules, which this development does not have;  the implementation notes of
@@ -75,8 +75,8 @@ through `chartToSpace B S hS Y W` for some affine chart `W` of `Y`":
 
 > `(SmallEtale.topology B S hS Y'.obj).HasEnoughObjects P`.
 
-This is the source's own "the question is local on `Y'`" step, and it is not a declaration of the library.
-The nearest available input is
+This is the source's own "the question is local on `Y'`" step, and it is not a declaration of the
+library. The nearest available input is
 `AlgebraicGeometry.Space.exists_affine_etale_chart_factorization`
 (`StacksFrontier/AlgebraicGeometry/Spaces/AffineEtaleChartFactorization.lean`), which does lift a
 morphism from a scheme to an algebraic space through an affine étale chart locally on the source —
@@ -110,6 +110,13 @@ untouched.
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.additive_toposModulePushforward
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.modules_enoughInjectives
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -118,7 +125,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] enoughInjectives_modules
 
 -- The standard derived category of the `𝒪`-modules of an algebraic space, pinned so that it is
@@ -231,7 +237,7 @@ theorem isIso_toposModuleDerivedBaseChangeMap_app_of_forall_chart_of_hasEnoughOb
     (comm : g' ≫ f = f' ≫ g)
     {P : ObjectProperty (SmallEtale B S hS Y'.obj)}
     (hP : (SmallEtale.topology B S hS Y'.obj).HasEnoughObjects P)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2))
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property))
     (hchart : ∀ V : SmallEtale B S hS Y'.obj, P V →
       ∃ (X'' : AlgebraicSpaces B S hS) (f'' : X'' ⟶ chartSpace B S hS Y' V) (g'' : X'' ⟶ X')
         (comm' : g'' ≫ f' = f'' ≫ chartToSpace B S hS Y' V)
@@ -262,7 +268,7 @@ affine schemes.
 It is still not part (1):  the hypothesis is part (1)'s conclusion over the affine charts. -/
 theorem isIso_toposModuleDerivedBaseChangeMap_app_of_forall_affine_chart
     (comm : g' ≫ f = f' ≫ g)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2))
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property))
     (hchart : ∀ V : SmallEtale B S hS Y'.obj, IsAffineChart B S hS Y'.obj V →
       ∃ (X'' : AlgebraicSpaces B S hS) (f'' : X'' ⟶ chartSpace B S hS Y' V) (g'' : X'' ⟶ X')
         (comm' : g'' ≫ f' = f'' ≫ chartToSpace B S hS Y' V)
@@ -319,7 +325,7 @@ a rectangle over a chart of `Y'` is a composite, and the two squares it factors 
 of the three maps is invertible. -/
 theorem isIso_toposModuleDerivedBaseChangeMap_app_paste (comm : g' ≫ f = f' ≫ g)
     (comm' : g'' ≫ f' = f'' ≫ h)
-    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.1 X.2))
+    (M : DerivedCategory.Plus (Modules.{u, u} B S hS X.obj X.property))
     (hsquare : IsIso ((toposModuleDerivedBaseChangeMap f g f' g' comm).app M))
     (hright : IsIso ((toposModuleDerivedBaseChangeMap f' h f'' g'' comm').app
       ((modulePullback B S hS g').rightDerivedFunctorPlus.obj M))) :

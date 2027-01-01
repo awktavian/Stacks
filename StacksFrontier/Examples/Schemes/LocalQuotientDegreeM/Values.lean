@@ -68,7 +68,7 @@ omit [IsDomain A] in
 public lemma mem_of_le_of_mem {W : Opens (PrimeSpectrum.Top A)} {q p : PrimeSpectrum A}
     (hq : q ∈ W) (hp : p.asIdeal ≤ q.asIdeal) : p ∈ W := by
   obtain ⟨_, ⟨_, ⟨b, rfl⟩, rfl⟩, hqb, hbW⟩ :=
-    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hq W.2
+    PrimeSpectrum.isBasis_basic_opens.exists_subset_of_mem_open hq W.is_open'
   exact hbW (show p ∈ basicOpen b from fun hb => hqb (hp hb))
 
 /-- A nonempty open subset of `Spec A` contains the generic point. -/
@@ -82,7 +82,7 @@ variable (A) in
 fraction field of `A`. -/
 public def toFrac : LocalizedModule (genericCompl A) A →+* FractionRing A :=
   IsLocalization.lift (M := genericCompl A) (g := algebraMap A (FractionRing A)) fun y => by
-    refine isUnit_iff_ne_zero.2 fun h => y.2 ?_
+    refine isUnit_iff_ne_zero.2 fun h => y.property ?_
     have hy : (y : A) = 0 := IsFractionRing.injective A (FractionRing A) (by simpa using h)
     simp [hy, genericPt]
 
@@ -113,24 +113,25 @@ public lemma toFrac_mk (a : A) (b : genericCompl A) :
 /-- The value in the fraction field of a section of the structure sheaf of `Spec A` over an open
 `W`: its germ at the generic point. Sections over the empty open are given the value `0`. -/
 public def genericValue {W : Opens (PrimeSpectrum.Top A)} (s : Sect A W) : FractionRing A :=
-  if hW : genericPt A ∈ W then toFrac A (s.1 ⟨genericPt A, hW⟩) else 0
+  if hW : genericPt A ∈ W then toFrac A (s.val ⟨genericPt A, hW⟩) else 0
 
 /-- On an open containing the generic point, the value of a section is the image of its germ
 there under `toFrac`. -/
 public lemma genericValue_eq {W : Opens (PrimeSpectrum.Top A)} (hW : genericPt A ∈ W)
-    (s : Sect A W) : genericValue s = toFrac A (s.1 ⟨genericPt A, hW⟩) :=
-  dif_pos hW
+    (s : Sect A W) : genericValue s = toFrac A (s.val ⟨genericPt A, hW⟩) :=
+  dite_eq_left hW
 
 /-- Two sections with the same germ at the generic point have the same value. -/
 public lemma genericValue_congr {W W' : Opens (PrimeSpectrum.Top A)} (hW : genericPt A ∈ W)
     (hW' : genericPt A ∈ W') (s : Sect A W) (s' : Sect A W')
-    (h : s.1 ⟨genericPt A, hW⟩ = s'.1 ⟨genericPt A, hW'⟩) : genericValue s = genericValue s' := by
+    (h : s.val ⟨genericPt A, hW⟩ =
+        s'.val ⟨genericPt A, hW'⟩) : genericValue s = genericValue s' := by
   rw [genericValue_eq hW, genericValue_eq hW', h]
 
 /-- The value of a section which is the constant fraction `a / b` at the generic point. -/
 public lemma genericValue_mul_eq {W : Opens (PrimeSpectrum.Top A)} (hW : genericPt A ∈ W)
     (s : Sect A W) (a : A) (b : genericCompl A)
-    (h : s.1 ⟨genericPt A, hW⟩ = LocalizedModule.mk a b) :
+    (h : s.val ⟨genericPt A, hW⟩ = LocalizedModule.mk a b) :
     genericValue s * algebraMap A (FractionRing A) (b : A) = algebraMap A (FractionRing A) a := by
   rw [genericValue_eq hW, h]
   exact toFrac_mk a b
@@ -151,14 +152,14 @@ public lemma genericValue_add {W : Opens (PrimeSpectrum.Top A)} (hW : genericPt 
 /-- On an open containing the generic point, the value of `1` is `1`. -/
 public lemma genericValue_one {W : Opens (PrimeSpectrum.Top A)} (hW : genericPt A ∈ W) :
     genericValue (1 : Sect A W) = 1 := by
-  rw [genericValue_eq hW, show (1 : Sect A W).1 ⟨genericPt A, hW⟩ = 1 from rfl, map_one]
+  rw [genericValue_eq hW, show (1 : Sect A W).val ⟨genericPt A, hW⟩ = 1 from rfl, map_one]
 
 /-- The value of `0` is `0`. -/
 public lemma genericValue_zero {W : Opens (PrimeSpectrum.Top A)} :
     genericValue (0 : Sect A W) = 0 := by
   by_cases hW : genericPt A ∈ W
-  · rw [genericValue_eq hW, show (0 : Sect A W).1 ⟨genericPt A, hW⟩ = 0 from rfl, map_zero]
-  · exact dif_neg hW
+  · rw [genericValue_eq hW, show (0 : Sect A W).val ⟨genericPt A, hW⟩ = 0 from rfl, map_zero]
+  · exact dite_eq_right hW
 
 /-- The value of a section is unchanged by restriction to a smaller nonempty open. -/
 public lemma genericValue_res {W W' : Opens (PrimeSpectrum.Top A)} (hle : W' ≤ W)
@@ -178,7 +179,7 @@ public lemma exists_fraction_genericValue {W : Opens (PrimeSpectrum.Top A)} (s :
     mem_genericCompl fun hb => hqb (hb ▸ q.asIdeal.zero_mem)
   have hgen : genericPt A ∈ basicOpen b := hb0
   refine ⟨a, b, hqb, genericValue_mul_eq (i hgen) s a ⟨b, hb0⟩ ?_⟩
-  have h := congrArg (fun t => t.1 ⟨genericPt A, hgen⟩) hconst
+  have h := congrArg (fun t => t.val ⟨genericPt A, hgen⟩) hconst
   exact h.symm
 
 /-- Conversely, a fraction `a / b` is the value of a section of the structure sheaf on the basic

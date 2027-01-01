@@ -111,36 +111,36 @@ attribute [local implicit_reducible] MorphismOfSchemeFamilies.ofRestrictBase
 variable {𝒰 : PreZeroHypercover.{u} S}
   (h𝒰 : Presieve.ofArrows 𝒰.X 𝒰.f ∈ Scheme.fpqcPrecoverage S) (D : DescentData 𝒰.f)
   (hD : ∀ U : S.affineOpens, ((MorphismOfSchemeFamilies.pullbackFunctor
-    (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.1)).functor.obj D).IsFamilyEffective)
+    (MorphismOfSchemeFamilies.ofRestrictBase 𝒰 U.val)).functor.obj D).IsFamilyEffective)
 
 /-- A chart of the datum restricted to an affine open of the base, chosen once and for all. -/
-def affineChart (U : S.affineOpens) : (pulledBackDatum (ofRestrictBase 𝒰 U.1) D).Chart :=
+def affineChart (U : S.affineOpens) : (pulledBackDatum (ofRestrictBase 𝒰 U.val) D).Chart :=
   (nonempty_chart_of_isFamilyEffective _ (hD U)).some
 
 include h𝒰 in
 /-- The comparison morphism of the chosen charts over two nested affine opens of the base
 exists. -/
-lemma exists_res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
+lemma exists_res {V U : S.affineOpens} (h : V.val ≤ U.val) :
     ∃ r : (affineChart D hD V).base.left ⟶ (affineChart D hD U).base.left,
       IsPullback r (affineChart D hD V).base.hom (affineChart D hD U).base.hom
           (S.homOfLE h) ∧
         ∀ i, (affineChart D hD V).proj i ≫ r =
           restrictBaseObjMap 𝒰 D h i ≫ (affineChart D hD U).proj i := by
   obtain ⟨r, hr, hrproj⟩ := exists_isPullback_restrictBase 𝒰 D h (affineChart D hD U)
-    (fun i ↦ ((𝒰.f i) ⁻¹ᵁ V.1).ι) (fun i ↦ (morphismRestrict_ι (𝒰.f i) V.1).symm)
+    (fun i ↦ ((𝒰.f i) ⁻¹ᵁ V.val).ι) (fun i ↦ (morphismRestrict_ι (𝒰.f i) V.val).symm)
     (funext fun i ↦ (Scheme.homOfLE_ι (𝒰.X i) ((𝒰.f i).preimage_mono h)).symm)
-    (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 V.1 h𝒰) (affineChart D hD V)
+    (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 V.val h𝒰) (affineChart D hD V)
   exact ⟨r, hr, fun i ↦ hrproj i (restrictBaseObjMap 𝒰 D h i)
     (restrictBaseObjMap_fst 𝒰 D h i) (restrictBaseObjMap_snd 𝒰 D h i)⟩
 
 /-- The comparison morphism of the chosen charts over two nested affine opens of the base. -/
-def res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
+def res {V U : S.affineOpens} (h : V.val ≤ U.val) :
     (affineChart D hD V).base.left ⟶ (affineChart D hD U).base.left :=
   (exists_res h𝒰 D hD h).choose
 
 /-- The square formed by `res`, the structure morphisms of the two charts and the inclusion
 `V ⟶ U` of the base is a pullback. -/
-lemma isPullback_res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
+lemma isPullback_res {V U : S.affineOpens} (h : V.val ≤ U.val) :
     IsPullback (res h𝒰 D hD h) (affineChart D hD V).base.hom
       (affineChart D hD U).base.hom (S.homOfLE h) :=
   (exists_res h𝒰 D hD h).choose_spec.1
@@ -148,13 +148,13 @@ lemma isPullback_res {V U : S.affineOpens} (h : V.1 ≤ U.1) :
 /-- The comparison morphism `res` is compatible with the projections of the charts and with
 `restrictBaseObjMap`. -/
 @[reassoc]
-lemma proj_comp_res {V U : S.affineOpens} (h : V.1 ≤ U.1) (i : 𝒰.I₀) :
+lemma proj_comp_res {V U : S.affineOpens} (h : V.val ≤ U.val) (i : 𝒰.I₀) :
     (affineChart D hD V).proj i ≫ res h𝒰 D hD h =
       restrictBaseObjMap 𝒰 D h i ≫ (affineChart D hD U).proj i :=
   (exists_res h𝒰 D hD h).choose_spec.2 i
 
 /-- The comparison morphisms of the chosen charts compose strictly. -/
-lemma res_trans {W V U : S.affineOpens} (hWV : W.1 ≤ V.1) (hVU : V.1 ≤ U.1) :
+lemma res_trans {W V U : S.affineOpens} (hWV : W.val ≤ V.val) (hVU : V.val ≤ U.val) :
     res h𝒰 D hD (hWV.trans hVU) = res h𝒰 D hD hWV ≫ res h𝒰 D hD hVU := by
   have hc₁ : res h𝒰 D hD (hWV.trans hVU) ≫ (affineChart D hD U).base.hom =
       (affineChart D hD W).base.hom ≫ S.homOfLE (hWV.trans hVU) :=
@@ -170,7 +170,7 @@ lemma res_trans {W V U : S.affineOpens} (hWV : W.1 ≤ V.1) (hVU : V.1 ≤ U.1) 
       Over.homMk (pullback.lift (res h𝒰 D hD hWV ≫ res h𝒰 D hD hVU)
         (affineChart D hD W).base.hom hc₂) (pullback.lift_snd _ _ _) := by
     refine Chart.hom_ext_of_proj_comp_eq_of_fpqc
-      (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 W.1 h𝒰)
+      (PreZeroHypercover.mem_fpqcPrecoverage_restrictBase 𝒰 W.val h𝒰)
       (affineChart D hD W) fun i ↦ ?_
     simp only [Over.homMk_left]
     refine pullback.hom_ext ?_ ?_
@@ -198,8 +198,8 @@ lemma exists_glued_chart :
     ∃ (X : Scheme.{u}) (p : X ⟶ S)
       (c : ∀ U : S.affineOpens, (affineChart D hD U).base.left ⟶ X),
       (∀ U : S.affineOpens,
-          IsPullback (affineChart D hD U).base.hom (c U) U.1.ι p) ∧
-        ∀ {V U : S.affineOpens} (h : V.1 ≤ U.1), res h𝒰 D hD h ≫ c U = c V :=
+          IsPullback (affineChart D hD U).base.hom (c U) U.val.ι p) ∧
+        ∀ {V U : S.affineOpens} (h : V.val ≤ U.val), res h𝒰 D hD h ≫ c U = c V :=
   Scheme.BasisGluingData.exists_isPullback_res_comp (Scheme.isBasis_affineOpens S)
     (basisGluingData h𝒰 D hD)
 

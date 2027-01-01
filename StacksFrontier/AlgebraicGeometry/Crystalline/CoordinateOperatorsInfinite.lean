@@ -84,6 +84,13 @@ says nothing about which elements of `Ω` are convergent sums of the `d x_i`.
 * [Stacks Project, Tag 07J9](https://stacks.math.columbia.edu/tag/07J9)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open scoped TensorProduct
@@ -156,7 +163,7 @@ theorem sum_tensorCoordinate_tmul_of_subset (b : Module.Basis ι D Omega) (z : M
   refine (Finset.sum_subset hs fun i _ hi ↦ ?_).symm
   rw [Finsupp.notMem_support_iff] at hi
   have hzero : tensorCoordinate (M := M) b i z = 0 := hi
-  show (tensorCoordinate (M := M) b i z) ⊗ₜ[D] b i = 0
+  change (tensorCoordinate (M := M) b i z) ⊗ₜ[D] b i = 0
   rw [hzero, TensorProduct.zero_tmul]
 
 end Coordinates

@@ -56,7 +56,6 @@ namespace Stacks.Cohomology.DerivedInternalHomPullback
 universe u
 
 attribute [local instance_reducible] StacksDraft.KFlat.modulePullback
-  CategoryTheory.sheafCompose AlgebraicGeometry.SheafedSpace.sheaf
 
 -- The monoidal structures on `Mod(𝒪_Z)` and on `Comp(Mod(𝒪_Z))`, the abelian structure on
 -- `Mod(𝒪_Z)`, and the monoidal structure on the degreewise pullback.

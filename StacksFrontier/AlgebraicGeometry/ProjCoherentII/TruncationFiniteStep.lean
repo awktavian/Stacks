@@ -66,8 +66,7 @@ namespace Stacks.AlgebraicGeometry.ProjTwistedSections
 
 universe u w
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -128,7 +127,7 @@ theorem twistedGlobalSectionsTruncation_eq_iSup_step (k B : ℤ) {δ : ℤ} (hδ
       (Set.mem_Ici.mp hm)
   · refine iSup_le fun m => Submodule.span_le.mpr ?_
     exact coe_twistedGlobalSectionsGrading_subset_truncation 𝒮 F hsmul k (m : ℤ)
-      (Finset.mem_Icc.mp m.2).1
+      (Finset.mem_Icc.mp m.property).1
 
 include hsmul in
 /-- **The degree-`≥ k` truncation of the twisted global sections is a finitely generated

@@ -55,7 +55,8 @@ variable {C : Type uC} [Category.{vC} C]
 instance isFiberedInSets_discreteProjection (P : Cᵒᵖ ⥤ Type vC) :
     (discreteProjection P).IsFiberedInSets :=
   (Functor.isFiberedInSets_iff _).2
-    ⟨(isFiberedInSetoids_discreteProjection P).1, isDiscrete_fiber_discreteProjection P⟩
+    ⟨(isFiberedInSetoids_discreteProjection P).isFiberedInGroupoids,
+        isDiscrete_fiber_discreteProjection P⟩
 
 /-- The category of elements of a presheaf of sets is a fibred category. -/
 @[sga "6 I 6.6" "partial", sga "6 I 8.5" "partial"]
@@ -75,8 +76,8 @@ noncomputable def objPresheafIso (P : Cᵒᵖ ⥤ Type vC) :
       refine ULift.ext ?_
       exact discreteFiberEquiv_eq_map_of_isHomLift P f.unop x
         (Functor.pullbackFiber (discreteProjection P) x f.unop)
-        (Functor.IsPreFibered.pullbackMap x.2 f.unop)
-        (Functor.IsPreFibered.pullbackMap.IsCartesian x.2 f.unop).toIsHomLift)
+        (Functor.IsPreFibered.pullbackMap x.property f.unop)
+        (Functor.IsPreFibered.pullbackMap.IsCartesian x.property f.unop).toIsHomLift)
 
 /-- The category of elements of a sheaf of sets on the site `(𝒞, J)` is a stack in sets. -/
 @[sga "1 XIII 1.11" "partial", sga "1 XIII 1.2"]

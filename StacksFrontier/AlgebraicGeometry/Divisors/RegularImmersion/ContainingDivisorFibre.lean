@@ -136,7 +136,7 @@ neighbourhood of `y`, then some open neighbourhood of `g y` has its inverse imag
 private theorem exists_opens_preimage_le (g : Y ⟶ X)
     (hg : Topology.IsInducing (fun z : Y => g z)) {y : Y} (A : Y.Opens) (hyA : y ∈ A) :
     ∃ O : X.Opens, g y ∈ O ∧ g ⁻¹ᵁ O ≤ A := by
-  have hmem : (A : Set Y) ∈ nhds y := A.2.mem_nhds hyA
+  have hmem : (A : Set Y) ∈ nhds y := A.is_open'.mem_nhds hyA
   rw [hg.nhds_eq_comap] at hmem
   obtain ⟨B, hB, hpre⟩ := Filter.mem_comap.mp hmem
   obtain ⟨O, hOB, hO, hxO⟩ := mem_nhds_iff.mp hB
@@ -301,7 +301,7 @@ lemma fiberιOfOpens_mem (f : X ⟶ S) (U : X.Opens) (s : S) (z : (U.ι ≫ f).f
   have h := congrArg (fun m : (U.ι ≫ f).fiber s ⟶ X => m z) (fiberιOfOpens_fiberι f U s)
   simp only [Scheme.Hom.comp_apply] at h
   rw [h]
-  exact ((U.ι ≫ f).fiberι s z).2
+  exact ((U.ι ≫ f).fiberι s z).property
 
 /-! ### The containing divisor -/
 
@@ -404,26 +404,26 @@ theorem exists_isRelativeEffectiveCartierDivisor_containing (f : X ⟶ S) [Flat 
     have hBU₀' : (B : G.Opens) ≤ ((ρ ≫ j) ≫ V.ι) ⁻¹ᵁ U₀ := by
       rw [hmeq]
       exact hBU₀
-    have hBA : (B : G.Opens) ≤ n ⁻¹ᵁ A := hnA B.1
-    have hVtop : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun z _ => z.2
+    have hBA : (B : G.Opens) ≤ n ⁻¹ᵁ A := hnA B.val
+    have hVtop : (⊤ : V.toScheme.Opens) ≤ V.ι ⁻¹ᵁ V := fun z _ => z.property
     have hBtop : (B : G.Opens) ≤ (ρ ≫ j) ⁻¹ᵁ (⊤ : V.toScheme.Opens) := fun z _ => trivial
-    have hsecL : (n.appLE A B.1 hBA).hom ((ι.appLE U₀ A hAU).hom c)
-        = ((n ≫ ι).appLE U₀ B.1 hBU₀).hom c := by
+    have hsecL : (n.appLE A B.val hBA).hom ((ι.appLE U₀ A hAU).hom c)
+        = ((n ≫ ι).appLE U₀ B.val hBU₀).hom c := by
       rw [← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
-    have hsecR : ((ρ ≫ j).appLE (⊤ : V.toScheme.Opens) B.1 hBtop).hom
+    have hsecR : ((ρ ≫ j).appLE (⊤ : V.toScheme.Opens) B.val hBtop).hom
           (V.topIso.inv.hom a)
-        = (((ρ ≫ j) ≫ V.ι).appLE U₀ B.1 hBU₀').hom c := by
+        = (((ρ ≫ j) ≫ V.ι).appLE U₀ B.val hBU₀').hom c := by
       rw [← ι_appLE_top_eq_topIso_inv V hVtop, ← CommRingCat.comp_apply,
         Scheme.Hom.appLE_comp_appLE, hadef, ← CommRingCat.comp_apply, Scheme.Hom.map_appLE]
     have hleft : ((Z.comap U.ι).comap ρ).ideal B
-        = Ideal.span {((n ≫ ι).appLE U₀ B.1 hBU₀).hom c} := by
+        = Ideal.span {((n ≫ ι).appLE U₀ B.val hBU₀).hom c} := by
       rw [← Scheme.IdealSheafData.comap_comp, hρι, Scheme.IdealSheafData.comap_comp,
-        ideal_comap_eq_span_appLE (Z.comap ι) n hA B.2 hBA hidealA, hsecL]
+        ideal_comap_eq_span_appLE (Z.comap ι) n hA B.property hBA hidealA, hsecL]
     have hright : ((DV.comap j).comap ρ).ideal B
-        = Ideal.span {(((ρ ≫ j) ≫ V.ι).appLE U₀ B.1 hBU₀').hom c} := by
+        = Ideal.span {(((ρ ≫ j) ≫ V.ι).appLE U₀ B.val hBU₀').hom c} := by
       rw [← Scheme.IdealSheafData.comap_comp,
-        ideal_comap_eq_span_appLE DV (ρ ≫ j) hT B.2 hBtop hDVideal, hsecR]
-    rw [hleft, hright, appLE_congr hmeq U₀ B.1 hBU₀' hBU₀]
+        ideal_comap_eq_span_appLE DV (ρ ≫ j) hT B.property hBtop hDVideal, hsecR]
+    rw [hleft, hright, appLE_congr hmeq U₀ B.val hBU₀' hBU₀]
 
 end Stacks.Divisors
 

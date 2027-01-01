@@ -24,8 +24,8 @@ comparison recorded as missing in the module documentation there — and so a st
 object of `D(𝒪_T)` appears at all.
 
 That is the shape the chart comparisons of
-`StacksFrontier/AlgebraicGeometry/Spaces/ChartPseudoCoherentTransport.lean` consume: both sides of the
-derived-sections dictionary at an affine étale chart of an algebraic space have been carried by
+`StacksFrontier/AlgebraicGeometry/Spaces/ChartPseudoCoherentTransport.lean` consume: both sides of
+the derived-sections dictionary at an affine étale chart of an algebraic space have been carried by
 them to the small étale site of the chart's *scheme*, and the left-hand side arrives there as
 derived sections at that site's final object, not as anything on the small Zariski site.
 
@@ -107,12 +107,12 @@ and Stacks 09VA composed, and the bare attribute for each sits on its own statem
 * [Stacks Project, Tag 0DII](https://stacks.math.columbia.edu/tag/0DII)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 attribute [local instance 10000] HasDerivedCategory.standard
 

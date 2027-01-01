@@ -69,7 +69,7 @@ public theorem completedDifferentialsLevelEquiv_transition
         (DividedPowers.pAdicIdeal
           (A := AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) p)
         (dividedPowerDifferentials (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).1)
+          (DividedPowers.completedDividedPowers J delta p hp).val)
         (Nat.add_le_add_left h cmp.quotientSystem.cutoff)) :=
   completedDifferentialsModPow_ext J delta p hp _ fun b ↦
     (congrArg _ (completedDifferentialsLevelEquiv_d (A := A) J delta p hp cmp e' b)).trans
@@ -81,7 +81,7 @@ modulo `p^{cutoff+e}` for every `e ≤ e'`. -/
 public theorem completedDifferentialsLevelEquiv_mk_of_le
     (cmp : DifferentialsCompletionComparison (A := A) J delta p hp) {e e' : ℕ} (h : e ≤ e')
     (v : dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).1)
+      (DividedPowers.completedDividedPowers J delta p hp).val)
     (w : AdicCompletion (DividedPowers.pAdicIdeal (A := B) p)
       (dividedPowerDifferentials (A := A) delta))
     (hw : completedDifferentialsLevelEquiv (A := A) J delta p hp cmp e'
@@ -99,7 +99,7 @@ public theorem completedDifferentialsLevelEquivAt_mk_of_le
     (hk : cmp.quotientSystem.cutoff + e = k) (hk' : cmp.quotientSystem.cutoff + e' = k')
     (hle : k ≤ k')
     (v : dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).1)
+      (DividedPowers.completedDividedPowers J delta p hp).val)
     (w : AdicCompletion (DividedPowers.pAdicIdeal (A := B) p)
       (dividedPowerDifferentials (A := A) delta))
     (hw : completedDifferentialsLevelEquivAt (A := A) J delta p hp cmp e' k' hk'
@@ -187,7 +187,7 @@ variable (c : ℕ)
 variable (hcontained : DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c ≤
   DividedPowers.completionIdeal Jenv p hpn)
-variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1.IsSubDPIdeal
+variable (hstable : (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val.IsSubDPIdeal
   (DividedPowers.pAdicIdeal
     (A := AdicCompletion (DividedPowers.pAdicIdeal (A := E) p) E) p ^ c))
 variable (J : Ideal B) (delta : DividedPowers J)
@@ -238,9 +238,10 @@ public theorem tensorFormsLevelComposite_level_independent (i : ℕ) :
     (tensorFormsCompletionLevelEquivAt_level_independent (A := A) Jenv deltaenv p hpn cmp e k e'
       k' hk hk' M i)
     (tensorFormsLevelEquiv (DividedPowers.completionIdeal Jenv p hpn)
-      (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).1 p c hcontained hstable M i
+      (DividedPowers.completedDividedPowers Jenv deltaenv p hpn).val p c hcontained hstable M i
       ((tensorFormsEquivOfAlgEquiv delta
-        (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable) f hf hJ hsm i).1 z))
+        (completedLevelDividedPowers Jenv deltaenv p hpn c hcontained hstable) f hf hJ hsm
+            i).val z))
 
 end Composite
 

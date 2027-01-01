@@ -62,13 +62,13 @@ theorem isAdicConstructibleModuleSheaf_of_isLisse_stratification [IsNoetherianRi
       ((proetaleModuleInverseImage.{u, v, w} (s.inclusion i) Λ).obj F)) :
     IsAdicConstructibleModuleSheaf.{w} X Λ I F := by
   intro U
-  obtain ⟨t, ht, hfac⟩ := (s.restrict U.1).exists_connectedSpace_refines
+  obtain ⟨t, ht, hfac⟩ := (s.restrict U.val).exists_connectedSpace_refines
   refine ⟨t, fun j => ?_⟩
   obtain ⟨i, q, hq, hqi⟩ := hfac j
   have : IsOpenImmersion q := hq
-  let r : (s.restrict U.1).piece i ⟶ s.piece i := ((s.inclusion i) ⁻¹ᵁ U.1).ι
-  have hr : (s.restrict U.1).inclusion i = r ≫ s.inclusion i := rfl
-  have : IsOpenImmersion r := inferInstanceAs (IsOpenImmersion ((s.inclusion i) ⁻¹ᵁ U.1).ι)
+  let r : (s.restrict U.val).piece i ⟶ s.piece i := ((s.inclusion i) ⁻¹ᵁ U.val).ι
+  have hr : (s.restrict U.val).inclusion i = r ≫ s.inclusion i := rfl
+  have : IsOpenImmersion r := inferInstanceAs (IsOpenImmersion ((s.inclusion i) ⁻¹ᵁ U.val).ι)
   have hcomp : (q ≫ r) ≫ s.inclusion i = t.inclusion j := by
     rw [Category.assoc, ← hr, hqi]
   have : ConnectedSpace (t.piece j) := ht j

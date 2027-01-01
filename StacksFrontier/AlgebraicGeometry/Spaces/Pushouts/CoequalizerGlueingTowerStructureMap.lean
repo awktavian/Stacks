@@ -55,7 +55,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The `RingCat`-valued structure map and the `CommRingCat`-valued one agree on sections. -/
 theorem structureSharp_app_eq_structureSharpCommRing_app {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (U : (SmallEtale B S hS Y.1)ᵒᵖ) (r : (structureSheaf B S hS Y.1 Y.2).obj.obj U) :
+    (U : (SmallEtale B S hS Y.obj)ᵒᵖ) (r : (structureSheaf B S hS Y.obj Y.property).obj.obj U) :
     (structureSharp B S hS f).hom.app U r = (structureSharpCommRing B S hS f).hom.app U r := by
   rw [← map_structureSharpCommRing B S hS f]
   rfl
@@ -64,7 +64,7 @@ theorem structureSharp_app_eq_structureSharpCommRing_app {X Y : AlgebraicSpaces 
 form the kernel ideal sheaf, `AlgebraicGeometry.Space.kernelIdealSheaf_obj`) exactly when the
 structure map of the direct-image algebra `Y_* 𝒪` kills it. -/
 theorem structureSharp_app_eq_zero_iff {X : AlgebraicSpaces B S hS} (Y : Over X)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) (r : (structureSheaf B S hS X.1 X.2).obj.obj U) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) (r : (structureSheaf B S hS X.obj X.property).obj.obj U) :
     (structureSharp B S hS Y.hom).hom.app U r = 0 ↔
       (pushforwardAlgebra B S hS Y).algebraMap U r = 0 := by
   rw [structureSharp_app_eq_structureSharpCommRing_app]
@@ -75,7 +75,7 @@ theorem structureSharp_app_eq_zero_iff {X : AlgebraicSpaces B S hS} (Y : Over X)
 /-- The structure map `𝒪_X ⟶ (𝟙_X)_* 𝒪_X` is bijective on every étale chart (the identity clause
 of Stacks 03G8). -/
 theorem bijective_algebraMap_pushforwardAlgebra_id (X : AlgebraicSpaces B S hS)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ) :
     Function.Bijective ((pushforwardAlgebra B S hS (Over.mk (𝟙 X))).algebraMap U) := by
   have := isIso_fSharp_id B S hS X
   have : IsIso ((smallEtaleRingedToposHom B S hS (𝟙 X)).fSharp.hom.app U) := inferInstance
@@ -86,8 +86,8 @@ variable {X : AlgebraicSpaces B S hS} {P Q : Over X} (t : Q ⟶ P)
 
 /-- The structure map `𝒪_X ⟶ Q_* 𝒪` is the composite of `𝒪_X ⟶ (𝟙_X)_* 𝒪_X` with the ring map
 `(𝟙_X)_* 𝒪_X ⟶ Q_* 𝒪` induced by `Q ⟶ 𝟙_X` over `X`. -/
-theorem pushforwardRingMap_toIdOver_algebraMap (V : SmallEtale B S hS X.1)
-    (r : (structureSheaf B S hS X.1 X.2).obj.obj (op V)) :
+theorem pushforwardRingMap_toIdOver_algebraMap (V : SmallEtale B S hS X.obj)
+    (r : (structureSheaf B S hS X.obj X.property).obj.obj (op V)) :
     (pushforwardRingMap B S hS (toIdOver B S hS Q)).hom.app (op V)
         ((pushforwardAlgebra B S hS (Over.mk (𝟙 X))).algebraMap (op V) r) =
       (pushforwardAlgebra B S hS Q).algebraMap (op V) r :=
@@ -98,11 +98,11 @@ theorem pushforwardRingMap_toIdOver_algebraMap (V : SmallEtale B S hS X.1)
 contains that of `t♯ : P_* 𝒪 ⟶ Q_* 𝒪`, then `t` factors as `Q ⟶ X ⟶ P` through a section
 `X ⟶ P` of `P ⟶ X`, which is a closed immersion. -/
 theorem exists_section_of_algebraMap_range_le (hP : IsFinite B S hS P.hom.hom)
-    (hinj : ∀ V : SmallEtale B S hS X.1,
+    (hinj : ∀ V : SmallEtale B S hS X.obj,
       Function.Injective ((pushforwardAlgebra B S hS Q).algebraMap (op V)))
-    (hrange : ∀ (V : SmallEtale B S hS X.1)
+    (hrange : ∀ (V : SmallEtale B S hS X.obj)
       (b : (pushforwardAlgebra B S hS P).right.obj.obj (op V)),
-      ∃ r : (structureSheaf B S hS X.1 X.2).obj.obj (op V),
+      ∃ r : (structureSheaf B S hS X.obj X.property).obj.obj (op V),
         (pushforwardAlgebra B S hS Q).algebraMap (op V) r =
           (pushforwardRingMap B S hS t).hom.app (op V) b) :
     ∃ c : X ⟶ P.left, IsClosedImmersion B S hS c.hom ∧ c ≫ P.hom = 𝟙 X ∧

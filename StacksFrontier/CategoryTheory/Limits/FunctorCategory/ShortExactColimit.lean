@@ -1,9 +1,11 @@
 module
 
+public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Functor.ReflectsIso.Exact
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.EpiMono
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Short exactness in a functor category, and its colimits

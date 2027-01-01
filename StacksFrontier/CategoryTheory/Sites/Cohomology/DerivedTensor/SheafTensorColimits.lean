@@ -74,6 +74,20 @@ variable {X : AlgebraicGeometry.RingedSite.{c, u, u}}
       (ComplexShape.up ℤ)]
   [HasDerivedCategory.{d} (Modules.{c, u, u} X)]
 
+/-- Supplied explicitly: since Mathlib v4.35.0 instance search for these coproducts times out. -/
+local instance (J : Type u) : HasColimitsOfShape (Discrete J)
+    (PresheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{c, u, u} X.O).obj) :=
+  PresheafOfModules.hasColimitsOfShape _ _
+
+/-- Supplied explicitly: since Mathlib v4.35.0 instance search for these coproducts times out. -/
+local instance (J : Type u) :
+    HasColimitsOfShape (Discrete J) (CochainComplex (Modules.{c, u, u} X) ℤ) :=
+  have : HasColimitsOfShape (Discrete J) (Modules.{c, u, u} X) := inferInstance
+  ⟨fun F ↦
+    have (n : ℤ) : HasColimit (F ⋙ HomologicalComplex.eval _ _ n) :=
+      HasColimitsOfShape.has_colimit _
+    ⟨⟨⟨_, HomologicalComplex.isColimitCoconeOfHasColimitEval F⟩⟩⟩⟩
+
 /-- Tensoring sheaves of modules commutes with direct sums in the second variable
 (Stacks 05NB). -/
 @[ega "0 4.1.5" "partial", sga "4 IV 12.9" "special case"]
@@ -96,9 +110,8 @@ instance preservesColimitsOfShape_tensorComplex_obj
     NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun f ↦ by
       simp only [Functor.comp_obj, Functor.comp_map, HomologicalComplex₂.totalFunctor_map,
         Iso.refl_hom, Stacks.SheafOfModules.Tensor.tensorComplex,
-        Functor.map₂HomologicalComplexReg_obj_map, HomologicalComplex.mapBifunctorMapReg,
-        HomologicalComplex.mapBifunctorMap, CategoryTheory.Functor.map_id, NatTrans.id_app,
-        Category.id_comp]
+        Functor.map₂HomologicalComplex_obj_map, HomologicalComplex.mapBifunctorMap,
+        CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
       exact (Category.comp_id _).trans (Category.id_comp _).symm)
   refine ⟨fun {D} ↦ ?_⟩
   have := CochainComplex.KFlat.preservesColimit_mapBifunctorObj D K F
@@ -130,10 +143,8 @@ instance preservesColimitsOfShape_tensorComplex_flip_obj
       (fun {K K'} f ↦ by
         have h := HomologicalComplex.mapBifunctorFlipIso_hom_naturality f (𝟙 L) F
           (ComplexShape.up ℤ)
-        -- Simplify the left side of `h` only. Its right side `mapBifunctorMap f (𝟙 L)` is
-        -- definitionally the goal's `((tensorComplex X.O).flip.obj L).map f`; simplifying it too
-        -- leaves the kernel comparing Mathlib's spelling with the copy's at each step, which more
-        -- than doubles this declaration's kernel time.
+        -- Simplify the left side of `h` only: its right side `mapBifunctorMap f (𝟙 L)` is
+        -- definitionally the goal's `((tensorComplex X.O).flip.obj L).map f`.
         conv_lhs at h => simp only [HomologicalComplex.mapBifunctorMap,
           CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
         exact h)

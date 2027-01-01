@@ -480,18 +480,18 @@ def structureMap :
 
 /-- A point of `X` lies in `D(structureMap r)` iff `r` avoids its prime ideal. -/
 theorem mem_basicOpen_structureMap (x : puncturedSpectrum k) (r : exampleRing k) :
-    x ∈ (puncturedSpectrum k).basicOpen (structureMap k r) ↔ r ∉ x.1.asIdeal := by
+    x ∈ (puncturedSpectrum k).basicOpen (structureMap k r) ↔ r ∉ x.val.asIdeal := by
   unfold structureMap
   rw [CommRingCat.hom_comp, RingHom.comp_apply,
     ← AlgebraicGeometry.Scheme.preimage_basicOpen_top (puncturedSpectrumOpens k).ι
     ((AlgebraicGeometry.Scheme.ΓSpecIso (CommRingCat.of (exampleRing k))).inv r),
     AlgebraicGeometry.Scheme.Hom.mem_preimage]
-  show (x.1 : AlgebraicGeometry.Spec (CommRingCat.of (exampleRing k))) ∈
+  change (x.val : AlgebraicGeometry.Spec (CommRingCat.of (exampleRing k))) ∈
       (AlgebraicGeometry.Spec (CommRingCat.of (exampleRing k))).basicOpen
         ((AlgebraicGeometry.Scheme.ΓSpecIso (CommRingCat.of (exampleRing k))).inv r) ↔
-      r ∉ x.1.asIdeal
+      r ∉ x.val.asIdeal
   rw [AlgebraicGeometry.basicOpen_eq_of_affine]
-  exact PrimeSpectrum.mem_basicOpen r x.1
+  exact PrimeSpectrum.mem_basicOpen r x.val
 
 /-! ### The neighbourhood `V = D(x) ∪ D(y)`, as an `OpensNearVanishing` -/
 
@@ -504,11 +504,11 @@ def nearVanishingOpen :
   openSet := (puncturedSpectrum k).basicOpen (structureMap k (coordX k)) ⊔
     (puncturedSpectrum k).basicOpen (structureMap k (coordY k))
   contains_vanishing x hx := by
-    have hp : ¬ puncturingIdeal k ≤ x.1.asIdeal := fun h =>
-      x.2 ((PrimeSpectrum.mem_zeroLocus x.1 (puncturingIdeal k : Set (exampleRing k))).mpr
+    have hp : ¬ puncturingIdeal k ≤ x.val.asIdeal := fun h =>
+      x.property ((PrimeSpectrum.mem_zeroLocus x.val (puncturingIdeal k : Set (exampleRing k))).mpr
         (by exact_mod_cast h))
     rw [TopologicalSpace.Opens.mem_sup]
-    rcases notMem_or_notMem_of_adicIdeal_le k x.1 hp hx with h | h
+    rcases notMem_or_notMem_of_adicIdeal_le k x.val hp hx with h | h
     · exact Or.inl ((mem_basicOpen_structureMap k x (coordX k)).2 h)
     · exact Or.inr ((mem_basicOpen_structureMap k x (coordY k)).2 h)
 
@@ -581,7 +581,7 @@ noncomputable def sectionX :
     (S := Localization.Away (coordX k))
     (g := structureMapAt k ((puncturedSpectrum k).basicOpen (structureMap k (coordX k))))
     (fun y => by
-      obtain ⟨n, hn⟩ := y.2
+      obtain ⟨n, hn⟩ := y.property
       rw [← hn, map_pow]
       exact (isUnit_structureMapAt_coordX k).pow n)
     (rationalFunctionAwayX k)
@@ -595,7 +595,7 @@ noncomputable def sectionY :
     (S := Localization.Away (coordY k))
     (g := structureMapAt k ((puncturedSpectrum k).basicOpen (structureMap k (coordY k))))
     (fun y => by
-      obtain ⟨n, hn⟩ := y.2
+      obtain ⟨n, hn⟩ := y.property
       rw [← hn, map_pow]
       exact (isUnit_structureMapAt_coordY k).pow n)
     (rationalFunctionAwayY k)
@@ -767,9 +767,9 @@ along `structureMapAt k U`. -/
 theorem idealSheafNearVanishing_ideal_eq_map_structureMapAt
     (U : (puncturedSpectrum k).affineOpens) :
     (idealSheafNearVanishing (exampleRing k) (adicIdeal k) (puncturingIdeal k)).ideal U =
-      Ideal.map (structureMapAt k U.1) (adicIdeal k) := by
+      Ideal.map (structureMapAt k U.val) (adicIdeal k) := by
   have h1 : (idealSheafNearVanishing (exampleRing k) (adicIdeal k) (puncturingIdeal k)).ideal U =
-      Ideal.map ((puncturedSpectrum k).presheaf.map (homOfLE (le_top (a := U.1))).op).hom
+      Ideal.map ((puncturedSpectrum k).presheaf.map (homOfLE (le_top (a := U.val))).op).hom
         (baseIdeal (exampleRing k) (adicIdeal k) (puncturedSpectrumOpens k).ι) :=
     baseIdealSheaf_ideal (exampleRing k) (adicIdeal k) (puncturedSpectrumOpens k).ι U
   have h2 : baseIdeal (exampleRing k) (adicIdeal k) (puncturedSpectrumOpens k).ι =
@@ -779,19 +779,19 @@ theorem idealSheafNearVanishing_ideal_eq_map_structureMapAt
 
 /-- A section over an affine open `U` lying in `Iⁿ·Γ(U, 𝒪_X)` lies in `Iⁿ·M` over `U`. -/
 private theorem mem_idealPowerMultiple_of_mem_map {n : ℕ}
-    (U : (puncturedSpectrum k).affineOpens) {a : (puncturedSpectrum k).presheaf.obj (op U.1)}
-    (ha : a ∈ Ideal.map (structureMapAt k U.1) (adicIdeal k ^ n)) :
+    (U : (puncturedSpectrum k).affineOpens) {a : (puncturedSpectrum k).presheaf.obj (op U.val)}
+    (ha : a ∈ Ideal.map (structureMapAt k U.val) (adicIdeal k ^ n)) :
     a ∈ (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple
           (idealSheafNearVanishing (exampleRing k) (adicIdeal k)
-            (puncturingIdeal k)) n (formalModule k)).toSubmodule.obj (op U.1) := by
+            (puncturingIdeal k)) n (formalModule k)).toSubmodule.obj (op U.val) := by
   refine Stacks.AlgebraicGeometry.IdealPower.le_idealPowerMultiple_obj _ n (formalModule k) U ?_
   rw [idealSheafNearVanishing_ideal_eq_map_structureMapAt, ← Ideal.map_pow]
-  have hle : Ideal.map (structureMapAt k U.1) (adicIdeal k ^ n) ≤
-      Ideal.map (structureMapAt k U.1) (adicIdeal k ^ n) •
-        (⊤ : Submodule ((puncturedSpectrum k).presheaf.obj (op U.1))
-          ((puncturedSpectrum k).presheaf.obj (op U.1))) := by
-    have := Submodule.map_le_smul_top (Ideal.map (structureMapAt k U.1) (adicIdeal k ^ n))
-      (LinearMap.id (R := (puncturedSpectrum k).presheaf.obj (op U.1)))
+  have hle : Ideal.map (structureMapAt k U.val) (adicIdeal k ^ n) ≤
+      Ideal.map (structureMapAt k U.val) (adicIdeal k ^ n) •
+        (⊤ : Submodule ((puncturedSpectrum k).presheaf.obj (op U.val))
+          ((puncturedSpectrum k).presheaf.obj (op U.val))) := by
+    have := Submodule.map_le_smul_top (Ideal.map (structureMapAt k U.val) (adicIdeal k ^ n))
+      (LinearMap.id (R := (puncturedSpectrum k).presheaf.obj (op U.val)))
     rwa [Submodule.map_id] at this
   exact hle ha
 
@@ -800,7 +800,7 @@ theorem isUnit_structureMapAt_coordX_of_mem_powers :
     ∀ y : Submonoid.powers (coordX k),
       IsUnit (structureMapAt k ((puncturedSpectrum k).basicOpen (structureMap k (coordX k))) y) :=
   fun y => by
-    obtain ⟨m, hm⟩ := y.2
+    obtain ⟨m, hm⟩ := y.property
     rw [← hm, map_pow]
     exact (isUnit_structureMapAt_coordX k).pow m
 
@@ -845,7 +845,7 @@ theorem isUnit_structureMapAt_coordY_of_mem_powers :
     ∀ y : Submonoid.powers (coordY k),
       IsUnit (structureMapAt k ((puncturedSpectrum k).basicOpen (structureMap k (coordY k))) y) :=
   fun y => by
-    obtain ⟨m, hm⟩ := y.2
+    obtain ⟨m, hm⟩ := y.property
     rw [← hm, map_pow]
     exact (isUnit_structureMapAt_coordY k).pow m
 
@@ -951,7 +951,7 @@ theorem π_formalSectionG_eq_zero (e : ℕ) (n : ℕᵒᵖ) (hne : n.unop ≤ e)
         (idealSheafNearVanishing (exampleRing k) (adicIdeal k) (puncturingIdeal k))
         (formalModule k) n (nearVanishingOpen k).openSet (sectionGFormal k e)).mpr
       (sectionG_pow_mem_idealPowerMultiple k e n.unop hne)
-  show ConcreteCategory.hom
+  change ConcreteCategory.hom
       (limit.π (formalSections (exampleRing k) (adicIdeal k) (puncturingIdeal k)
         (formalModule k)) n) (ConcreteCategory.hom
         (comparisonAt (exampleRing k) (adicIdeal k) (puncturingIdeal k) (formalModule k)

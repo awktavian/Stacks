@@ -79,6 +79,11 @@ left adjoint being exact — composed with 099V (2). Global sections are Mathlib
 * [Stacks Project, Tag 015E](https://stacks.math.columbia.edu/tag/015E)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+  AlgebraicGeometry.ProEtale.hasSheafify_proetale
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -117,6 +122,8 @@ theorem preservesFiniteLimits_of_etaleToProetale_adjunction
     (adj : L ⊣ X.etaleToProetale.sheafPushforwardContinuous AddCommGrpCat.{max (u + 1) v}
       X.smallEtaleTopology (Scheme.ProEt.topology X)) :
     PreservesFiniteLimits L := by
+  have := AlgebraicGeometry.ProEtale.hasSheafify_proetale.{u, v} X
+  have := AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
   have := preservesFiniteLimits_lan_etaleToProetale.{v} X
   have : RepresentablyFlat X.etaleToProetale := flat_of_preservesFiniteLimits _
   have := Functor.sheafPullbackConstruction.preservesFiniteLimits X.etaleToProetale
@@ -173,16 +180,20 @@ instance : (epsilonDirectImage.{u, v} X).Additive :=
 /-- **Stacks 099T** for the inverse image `ε⁻¹` of abelian sheaves: the unit `ℱ ⟶ ε_* ε⁻¹ ℱ` is
 an isomorphism. -/
 instance isIso_epsilonAdjunction_unit : IsIso (epsilonAdjunction.{u, v} X).unit :=
+  haveI := hasSheafify_proetale.{u, v} X
   Scheme.isIso_unit_of_etaleToProetale_addCommGrp X _
 
 /-- The direct image `ε_*` has a right derived functor on bounded below homotopy categories,
-with unit `Functor.rightDerivedFunctorPlusUnit`. -/
-local instance : ((epsilonDirectImage.{u, v} X).mapHomotopyCategoryPlus ⋙
-    DerivedCategory.Plus.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.Plus.quasiIso (Sheaf (Scheme.ProEt.topology X)
-        AddCommGrpCat.{max (u + 1) v})) :=
+with unit `Functor.rightDerivedFunctorPlusUnith`. -/
+local instance :
+    haveI := hasSheafify_proetale.{u, v} X
+    ((epsilonDirectImage.{u, v} X).mapHomotopyCategoryPlus ⋙
+      DerivedCategory.Plus.Qh).HasRightDerivedFunctor
+        (HomotopyCategory.Plus.quasiIso (Sheaf (Scheme.ProEt.topology X)
+          AddCommGrpCat.{max (u + 1) v})) :=
+  haveI := hasSheafify_proetale.{u, v} X
   Functor.HasRightDerivedFunctor.mk' (RF := (epsilonDirectImage.{u, v} X).rightDerivedFunctorPlus)
-    (α := (epsilonDirectImage.{u, v} X).rightDerivedFunctorPlusUnit)
+    (α := (epsilonDirectImage.{u, v} X).rightDerivedFunctorPlusUnith)
 
 /-! ### Higher direct images of the inverse image of an injective sheaf -/
 
@@ -195,7 +206,7 @@ theorem exists_affine_presieve_mem_smallEtaleTopology (V : X.Etale) :
   let f (i : V.left.affineCover.I₀) : W i ⟶ V :=
     MorphismProperty.Over.homMk (V.left.affineCover.f i) rfl
   refine ⟨Presieve.ofArrows W f, ?_, ?_⟩
-  · show Sieve.ofArrows W f ∈ _
+  · change Sieve.ofArrows W f ∈ _
     rw [Scheme.ofArrows_mem_smallEtaleTopology_iff]
     ext x
     simp only [Set.mem_iUnion, Set.mem_range, Set.mem_univ, iff_true]
@@ -212,8 +223,11 @@ and those cover every object. -/
 theorem isZero_rightDerived_epsilonDirectImage_of_injective
     (I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) [Injective I]
     (q : ℕ) (hq : 0 < q) :
+    haveI := hasSheafify_proetale.{u, v} X
     IsZero (((epsilonDirectImage.{u, v} X).rightDerived q).obj
-      ((epsilonInverseImage.{u, v} X).obj I)) := by
+      ((epsilonInverseImage.{u, v} X).obj I)) :=
+  haveI := hasSheafify_proetale.{u, v} X
+  by
   refine HigherDirectImageOnACover.isZero_rightDerived_pushforward_of_presieve.{max (u + 1) v}
     X.etaleToProetale q _ (fun V ↦ ?_)
   obtain ⟨P, hP, hPaff⟩ := exists_affine_presieve_mem_smallEtaleTopology X V
@@ -230,7 +244,10 @@ theorem isZero_rightDerived_epsilonDirectImage_of_injective
 site. -/
 theorem rightAcyclic_epsilonInverseImage_obj_of_injective
     (I : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) [Injective I] :
-    (epsilonDirectImage.{u, v} X).rightAcyclic ((epsilonInverseImage.{u, v} X).obj I) := by
+    haveI := hasSheafify_proetale.{u, v} X
+    (epsilonDirectImage.{u, v} X).rightAcyclic ((epsilonInverseImage.{u, v} X).obj I) :=
+  haveI := hasSheafify_proetale.{u, v} X
+  by
   have := (epsilonAdjunction.{u, v} X).isRightAdjoint
   rw [((epsilonDirectImage.{u, v} X).rightAcyclic_iff_isIso_and_isZero_rightDerivedPlus
     _).2 inferInstance]
@@ -246,7 +263,9 @@ unit of the derived adjunction `ε⁻¹ ⊣ Rε_*` on bounded below derived cate
 Here `ε⁻¹` on `D⁺` is the right derived functor of the exact functor `ε⁻¹`, that is, `ε⁻¹`
 applied termwise. -/
 theorem isIso_epsilonAdjunction_rightDerivedFunctorPlus_unit :
+    haveI := hasSheafify_proetale.{u, v} X
     IsIso (epsilonAdjunction.{u, v} X).rightDerivedFunctorPlus.unit :=
+  haveI := hasSheafify_proetale.{u, v} X
   (epsilonAdjunction.{u, v} X).isIso_rightDerivedFunctorPlus_unit
     (fun I _ ↦ rightAcyclic_epsilonInverseImage_obj_of_injective X I)
 
@@ -255,9 +274,12 @@ map `ℱ ⟶ ε_* ε⁻¹ ℱ` is an isomorphism and the higher direct images `R
 vanish. -/
 theorem isIso_unit_app_and_isZero_rightDerived_epsilonDirectImage
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
+    haveI := hasSheafify_proetale.{u, v} X
     IsIso ((epsilonAdjunction.{u, v} X).unit.app F) ∧
       ∀ q : ℕ, 0 < q → IsZero (((epsilonDirectImage.{u, v} X).rightDerived q).obj
-        ((epsilonInverseImage.{u, v} X).obj F)) := by
+        ((epsilonInverseImage.{u, v} X).obj F)) :=
+  haveI := hasSheafify_proetale.{u, v} X
+  by
   refine ⟨inferInstance, fun q hq ↦ ?_⟩
   have := (epsilonAdjunction.{u, v} X).isRightAdjoint
   have hF := (epsilonAdjunction.{u, v} X).rightAcyclic_obj_of_isIso_unit
@@ -296,17 +318,26 @@ instance : (epsilonDirectImage.{u, v} X).PreservesInjectiveObjects :=
     (epsilonAdjunction.{u, v} X)
 
 /-- The unit of the derived adjunction `ε⁻¹ ⊣ Rε_*` on `D⁺(X_étale)` is an isomorphism. -/
-instance : IsIso (epsilonAdjunction.{u, v} X).rightDerivedFunctorPlus.unit :=
+instance :
+    haveI := hasSheafify_proetale.{u, v} X
+    IsIso (epsilonAdjunction.{u, v} X).rightDerivedFunctorPlus.unit :=
+  haveI := hasSheafify_proetale.{u, v} X
   isIso_epsilonAdjunction_rightDerivedFunctorPlus_unit X
 
 /-- The functor `ε⁻¹ : D⁺(X_étale) ⥤ D⁺(X_proétale)` is full. -/
-instance : (epsilonInverseImage.{u, v} X).mapDerivedCategoryPlus.Full :=
+instance :
+    haveI := hasSheafify_proetale.{u, v} X
+    (epsilonInverseImage.{u, v} X).mapDerivedCategoryPlus.Full :=
+  haveI := hasSheafify_proetale.{u, v} X
   have := (epsilonAdjunction.{u, v} X).rightDerivedFunctorPlus.fullyFaithfulLOfIsIsoUnit.full
   Functor.Full.of_iso
     (Stacks.DerivedFunctor.exactMapDerivedCategoryPlusIso (epsilonInverseImage.{u, v} X)).symm
 
 /-- The functor `ε⁻¹ : D⁺(X_étale) ⥤ D⁺(X_proétale)` is faithful. -/
-instance : (epsilonInverseImage.{u, v} X).mapDerivedCategoryPlus.Faithful :=
+instance :
+    haveI := hasSheafify_proetale.{u, v} X
+    (epsilonInverseImage.{u, v} X).mapDerivedCategoryPlus.Faithful :=
+  haveI := hasSheafify_proetale.{u, v} X
   have := (epsilonAdjunction.{u, v} X).rightDerivedFunctorPlus.fullyFaithfulLOfIsIsoUnit.faithful
   Functor.Faithful.of_iso
     (Stacks.DerivedFunctor.exactMapDerivedCategoryPlusIso (epsilonInverseImage.{u, v} X)).symm
@@ -314,15 +345,18 @@ instance : (epsilonInverseImage.{u, v} X).mapDerivedCategoryPlus.Faithful :=
 /-- The inverse image `ε⁻¹` carries the constant sheaf `ℤ` on the small étale site to the
 constant sheaf `ℤ` on the small pro-étale site. -/
 def constantSheafCompEpsilonInverseImageIso :
+    haveI := hasSheafify_proetale.{u, v} X
     constantSheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ⋙
         epsilonInverseImage.{u, v} X ≅
       constantSheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v} :=
+  haveI := hasSheafify_proetale.{u, v} X
   Stacks.ExtAdjunction.constantSheafPullbackIso (epsilonAdjunction.{u, v} X)
     (isTerminalEtaleFinal X) (isTerminalEtaleToProetaleObjEtaleFinal X)
     (Stacks.ExtAdjunction.restrictSections _ _ _)
 
 variable [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v})]
+  [haveI := hasSheafify_proetale.{u, v} X;
+    HasExt.{w} (Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v})]
 
 /-- **Stacks 099W (1).** For an abelian sheaf `ℱ` on `X_étale`,
 `H^i(X_étale, ℱ) = H^i(X_proétale, ε⁻¹ℱ)` for all `i`, naturally in `ℱ`. Cohomology is
@@ -330,9 +364,11 @@ variable [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 the exact functor `ε⁻¹`, which is fully faithful on bounded below derived categories by
 Stacks 099V. -/
 def epsilonInverseImageCompFunctorHIso (n : ℕ) :
+    haveI := hasSheafify_proetale.{u, v} X
     epsilonInverseImage.{u, v} X ⋙
         Sheaf.functorH.{w, max (u + 1) v, u, u + 1} (Scheme.ProEt.topology X) n ≅
       Sheaf.functorH.{w, max (u + 1) v, u, u + 1} X.smallEtaleTopology n :=
+  haveI := hasSheafify_proetale.{u, v} X
   Stacks.ExtAdjunction.functorHComparisonIsoOfBijective (constantSheafCompEpsilonInverseImageIso X)
     n (fun F ↦ by
       have h₁ := (epsilonInverseImage.{u, v} X).mapExt_bijective_of_mapDerivedCategoryPlus.{w, w}
@@ -352,14 +388,19 @@ local instance : (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).A
   Stacks.Cohomology.ColimitsOfCohomology.additive_sheafΓ _ _
 
 /-- The global sections functor on abelian sheaves on `X_proétale` is additive. -/
-local instance : (Sheaf.Γ (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}).Additive :=
+local instance :
+    haveI := hasSheafify_proetale.{u, v} X
+    (Sheaf.Γ (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}).Additive :=
+  haveI := hasSheafify_proetale.{u, v} X
   Stacks.Cohomology.ColimitsOfCohomology.additive_sheafΓ _ _
 
 /-- Restriction to the small étale site followed by global sections is global sections on the
 small pro-étale site: `Γ(X_étale, ε_* -) = Γ(X_proétale, -)`. -/
 def epsilonDirectImageCompΓIso :
+    haveI := hasSheafify_proetale.{u, v} X
     epsilonDirectImage.{u, v} X ⋙ Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} ≅
       Sheaf.Γ (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v} :=
+  haveI := hasSheafify_proetale.{u, v} X
   Stacks.Cohomology.BiggerSiteGlobal.gammaCompRestrictionIso _ _ X.etaleToProetale _
     (isTerminalEtaleFinal X) (isTerminalEtaleToProetaleObjEtaleFinal X) rfl
 
@@ -368,9 +409,11 @@ def epsilonDirectImageCompΓIso :
 identification `RΓ(X_proétale, -) = RΓ(X_étale, Rε_* -)` (`ε_*` preserves injectives, its left
 adjoint being exact) with `K = Rε_* ε⁻¹ K` (Stacks 099V (2)). -/
 def rightDerivedFunctorPlusΓIso :
+    haveI := hasSheafify_proetale.{u, v} X
     (Sheaf.Γ X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlus ≅
       (epsilonInverseImage.{u, v} X).rightDerivedFunctorPlus ⋙
         (Sheaf.Γ (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v}).rightDerivedFunctorPlus :=
+  haveI := hasSheafify_proetale.{u, v} X
   (Functor.leftUnitor _).symm ≪≫
     Functor.isoWhiskerRight (asIso (epsilonAdjunction.{u, v} X).rightDerivedFunctorPlus.unit) _ ≪≫
     Functor.associator _ _ _ ≪≫

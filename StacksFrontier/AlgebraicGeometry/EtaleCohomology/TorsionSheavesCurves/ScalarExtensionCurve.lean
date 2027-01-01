@@ -111,6 +111,7 @@ instance : IsOpenImmersion (scalarExtensionOpenImmersion k' fbar j) := by
   unfold scalarExtensionOpenImmersion
   infer_instance
 
+omit [IsOpenImmersion j] in
 /-- The base change of `j` commutes with the structure morphisms of `X_{k'}` and `X̄_{k'}` to
 `Spec k'`. -/
 @[reassoc (attr := simp)]
@@ -120,6 +121,7 @@ theorem scalarExtensionOpenImmersion_snd :
       Stacks.ArtinSchreier.scalarExtensionStructure (k' := k') (j ≫ fbar) := by
   simp [scalarExtensionOpenImmersion]
 
+omit [IsOpenImmersion j] in
 /-- The image of `X_{k'} ⟶ X̄_{k'}` is the preimage of the image of `j` under the projection
 `X̄_{k'} ⟶ X̄`. -/
 theorem range_scalarExtensionOpenImmersion :
@@ -169,6 +171,7 @@ theorem existsUnique_scalarExtensionFst_eq_of_isAlgClosed [IsAlgClosed k]
   obtain ⟨b, rfl⟩ := hmem z' hz'
   rw [Subsingleton.elim a b]
 
+omit [IsOpenImmersion j] in
 /-- **The number of punctures is unchanged by extending the algebraically closed ground
 field**: if the complement of `j : X ⟶ X̄` consists of closed points, the complement of its base
 change has the same number of points. -/
@@ -179,11 +182,14 @@ theorem natCard_compl_range_scalarExtensionOpenImmersion [IsAlgClosed k]
       Nat.card ↥(Set.range j.base)ᶜ := by
   rw [range_scalarExtensionOpenImmersion, ← Set.preimage_compl]
   refine Nat.card_congr (Equiv.ofBijective
-    (fun z => ⟨(scalarExtensionFst k k' fbar).base z.1, z.2⟩) ⟨fun a b hab => ?_, fun y => ?_⟩)
-  · obtain ⟨z, -, hz⟩ := existsUnique_scalarExtensionFst_eq_of_isAlgClosed k' fbar _ (hcl _ a.2)
-    exact Subtype.ext ((hz a.1 rfl).trans (hz b.1 (congrArg Subtype.val hab).symm).symm)
-  · obtain ⟨z, hz, -⟩ := existsUnique_scalarExtensionFst_eq_of_isAlgClosed k' fbar y.1 (hcl _ y.2)
-    exact ⟨⟨z, by rw [Set.mem_preimage, hz]; exact y.2⟩, Subtype.ext hz⟩
+    (fun z => ⟨(scalarExtensionFst k k' fbar).base z.val, z.property⟩)
+        ⟨fun a b hab => ?_, fun y => ?_⟩)
+  · obtain ⟨z, -,
+      hz⟩ := existsUnique_scalarExtensionFst_eq_of_isAlgClosed k' fbar _ (hcl _ a.property)
+    exact Subtype.ext ((hz a.val rfl).trans (hz b.val (congrArg Subtype.val hab).symm).symm)
+  · obtain ⟨z, hz,
+      -⟩ := existsUnique_scalarExtensionFst_eq_of_isAlgClosed k' fbar y.val (hcl _ y.property)
+    exact ⟨⟨z, by rw [Set.mem_preimage, hz]; exact y.property⟩, Subtype.ext hz⟩
 
 end Punctures
 

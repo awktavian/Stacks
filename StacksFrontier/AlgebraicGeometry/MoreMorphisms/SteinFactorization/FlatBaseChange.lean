@@ -120,8 +120,8 @@ public theorem isIso_c_of_isPullback_of_flat (H : IsPullback v a' a u)
     [QuasiCompact a] [QuasiSeparated a] [Flat u] (hc : IsIso a.c) :
     IsIso a'.c := by
   refine isIso_c_of_isIso_app_basicOpen a'
-    (ι := Σ V : Z.affineOpens, { V' : Z'.affineOpens // V'.1 ≤ u ⁻¹ᵁ V.1 })
-    (fun p ↦ p.2.1.1) (fun p ↦ p.2.1.2) ?_ ?_
+    (ι := Σ V : Z.affineOpens, { V' : Z'.affineOpens // V'.val ≤ u ⁻¹ᵁ V.val })
+    (fun p ↦ p.2.val.val) (fun p ↦ p.2.val.property) ?_ ?_
   · rw [eq_top_iff]
     intro x _
     obtain ⟨V, hV, hxV, -⟩ := Opens.isBasis_iff_nbhd.mp Z.isBasis_affineOpens
@@ -130,8 +130,8 @@ public theorem isIso_c_of_isPullback_of_flat (H : IsPullback v a' a u)
       (show x ∈ u ⁻¹ᵁ V from hxV)
     exact Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, ⟨⟨V', hV'⟩, hle⟩⟩, hxV'⟩
   · intro p r
-    exact isIso_app_of_isPullback_of_flat H hc p.1.2 (p.2.1.2.basicOpen r)
-      ((Z'.basicOpen_le r).trans p.2.2)
+    exact isIso_app_of_isPullback_of_flat H hc p.1.property (p.2.val.property.basicOpen r)
+      ((Z'.basicOpen_le r).trans p.2.property)
 
 end Stacks.AlgebraicGeometry
 
@@ -193,24 +193,24 @@ are an isomorphism because `f_T` is universally closed, it gives the sections of
 base-changed first factor, which are an isomorphism because `g` is flat. -/
 private theorem isIso_normalizationPullback_app (V : T.affineOpens) :
     IsIso ((f.normalizationPullback g).app
-      (pullback.snd f.fromNormalization g ⁻¹ᵁ V.1)) := by
-  have hpre : f.normalizationPullback g ⁻¹ᵁ (pullback.snd f.fromNormalization g ⁻¹ᵁ V.1) =
-      (pullback.snd f g).fromNormalization ⁻¹ᵁ V.1 := by
+      (pullback.snd f.fromNormalization g ⁻¹ᵁ V.val)) := by
+  have hpre : f.normalizationPullback g ⁻¹ᵁ (pullback.snd f.fromNormalization g ⁻¹ᵁ V.val) =
+      (pullback.snd f g).fromNormalization ⁻¹ᵁ V.val := by
     rw [← Scheme.Hom.comp_preimage, Scheme.Hom.normalizationPullback_snd]
   have hfst : IsIso ((pullback.snd f g).toNormalization.app
-      (f.normalizationPullback g ⁻¹ᵁ (pullback.snd f.fromNormalization g ⁻¹ᵁ V.1))) := by
+      (f.normalizationPullback g ⁻¹ᵁ (pullback.snd f.fromNormalization g ⁻¹ᵁ V.val))) := by
     rw [hpre]
-    exact isIso_app_toNormalization (pullback.snd f g) V.2
+    exact isIso_app_toNormalization (pullback.snd f g) V.property
   have hbc : IsIso ((toNormalizationBaseChange f g).app
-      (pullback.snd f.fromNormalization g ⁻¹ᵁ V.1)) :=
+      (pullback.snd f.fromNormalization g ⁻¹ᵁ V.val)) :=
     have := isIso_c_toNormalizationBaseChange f g
     inferInstance
   have hmap : ∀ {V₁ V₂ : (pullback f g).Opens} (h : V₁ = V₂),
       IsIso ((pullback f g).presheaf.map (eqToHom h).op) := fun _ ↦ inferInstance
   have hcomp : IsIso ((f.normalizationPullback g).app
-      (pullback.snd f.fromNormalization g ⁻¹ᵁ V.1) ≫
+      (pullback.snd f.fromNormalization g ⁻¹ᵁ V.val) ≫
         (pullback.snd f g).toNormalization.app
-          (f.normalizationPullback g ⁻¹ᵁ (pullback.snd f.fromNormalization g ⁻¹ᵁ V.1))) := by
+          (f.normalizationPullback g ⁻¹ᵁ (pullback.snd f.fromNormalization g ⁻¹ᵁ V.val))) := by
     rw [← Scheme.Hom.comp_app, Scheme.Hom.congr_app (toNormalization_normalizationPullback f g)]
     exact @IsIso.comp_isIso _ _ _ _ _ _ _ hbc (hmap _)
   exact IsIso.of_isIso_comp_right _ ((pullback.snd f g).toNormalization.app _)
@@ -226,14 +226,14 @@ comparison morphism matches the two factors, this is the assertion that the whol
 is obtained from that of `f` by base change. -/
 @[stacks 03GY "flat_base_change", ega "III 4.3.4" "more general"]
 public instance isIso_normalizationPullback : IsIso (f.normalizationPullback g) := by
-  have hcov : ⨆ V : T.affineOpens, pullback.snd f.fromNormalization g ⁻¹ᵁ V.1 = ⊤ :=
+  have hcov : ⨆ V : T.affineOpens, pullback.snd f.fromNormalization g ⁻¹ᵁ V.val = ⊤ :=
     (pullback.snd f.fromNormalization g).iSup_preimage_eq_top (iSup_affineOpens_eq_top T)
   have h : MorphismProperty.isomorphisms Scheme.{u} (f.normalizationPullback g) := by
     rw [IsZariskiLocalAtTarget.iff_of_iSup_eq_top
       (P := MorphismProperty.isomorphisms Scheme.{u}) _ hcov]
     intro V
     exact (isIso_morphismRestrict_iff_isIso_app (f.normalizationPullback g)
-      (V.2.preimage (pullback.snd f.fromNormalization g))).mpr
+      (V.property.preimage (pullback.snd f.fromNormalization g))).mpr
       (isIso_normalizationPullback_app f g V)
   exact h
 

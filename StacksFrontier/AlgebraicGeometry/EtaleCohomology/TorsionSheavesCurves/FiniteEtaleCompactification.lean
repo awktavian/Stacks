@@ -124,6 +124,10 @@ theorem IsConstructibleOnEveryBigSite.of_shortExact {S : Scheme.{u}}
     {T : ShortComplex (Sheaf S.smallEtaleTopology AddCommGrpCat.{u + 1})} (hT : T.ShortExact)
     (h₁ : IsConstructibleOnEveryBigSite T.X₁) (h₃ : IsConstructibleOnEveryBigSite T.X₃) :
     IsConstructibleOnEveryBigSite T.X₂ := fun B hS _ _ ↦
+  -- instance search for `PreservesZeroMorphisms` of an equivalence's inverse now goes slowly
+  -- through the initial object (to_dual reordered Mathlib's instances): give it through `Full`
+  have := Functor.preservesZeroMorphisms_of_full
+    (SmallEtale.sheafEquiv B S hS AddCommGrpCat.{u + 1}).inverse
   isConstructibleAbelianSheaf_of_shortExact B (B.obj S hS)
     (hT.map_of_exact (SmallEtale.sheafEquiv B S hS AddCommGrpCat.{u + 1}).inverse)
     (h₁ B hS) (h₃ B hS)

@@ -160,14 +160,15 @@ private instance : Nonempty (kerFinitePresentationIndex f) :=
 /-- The indices are directed: the sum of two of them is one, because the scheme-theoretic
 intersection of two finitely presented closed subschemes is finitely presented. -/
 private instance : IsDirected (kerFinitePresentationIndex f) (· ≤ ·) :=
-  ⟨fun A B => ⟨⟨A.1 ⊔ B.1,
-    Stacks.Flatness.finitePresentation_subschemeι_sup A.2.1 B.2.1, sup_le A.2.2 B.2.2⟩,
+  ⟨fun A B => ⟨⟨A.val ⊔ B.val,
+    Stacks.Flatness.finitePresentation_subschemeι_sup A.property.1 B.property.1,
+        sup_le A.property.2 B.property.2⟩,
     Subtype.coe_le_coe.mp le_sup_left, Subtype.coe_le_coe.mp le_sup_right⟩⟩
 
 /-- The ideal sheaf of the closed immersion of a stage is contained in that of `f`. -/
 private theorem ker_subschemeι_le (A : kerFinitePresentationIndex f) :
-    (A.1).subschemeι.ker ≤ f.ker :=
-  (Scheme.IdealSheafData.ker_subschemeι A.1).le.trans A.2.2
+    (A.val).subschemeι.ker ≤ f.ker :=
+  (Scheme.IdealSheafData.ker_subschemeι A.val).le.trans A.property.2
 
 /-- The inverse system over `Y` of the finitely presented closed subschemes of `Y` containing
 the closed subscheme `f` cuts out.  Its transition morphisms are the inclusions of closed
@@ -180,7 +181,7 @@ of `AlgebraicGeometry.Scheme.IdealSheafData.subscheme`, which is built from glue
 expensive. -/
 private noncomputable def kerFinitePresentationDiagram :
     (kerFinitePresentationIndex f)ᵒᵖ ⥤ Scheme.{u} where
-  obj A := (A.unop.1).subscheme
+  obj A := (A.unop.val).subscheme
   map g := Scheme.IdealSheafData.inclusion g.unop.le
   map_id _ := Scheme.IdealSheafData.inclusion_id _
   map_comp _ _ := (Scheme.IdealSheafData.inclusion_comp _ _).symm
@@ -189,15 +190,15 @@ private noncomputable def kerFinitePresentationDiagram :
 commute with the closed immersions into `Y`. -/
 private theorem kerFinitePresentationDiagram_map_comp_subschemeι
     {A B : (kerFinitePresentationIndex f)ᵒᵖ} (g : A ⟶ B) :
-    (kerFinitePresentationDiagram f).map g ≫ (B.unop.1).subschemeι =
-      (A.unop.1).subschemeι :=
+    (kerFinitePresentationDiagram f).map g ≫ (B.unop.val).subschemeι =
+      (A.unop.val).subschemeι :=
   Scheme.IdealSheafData.inclusion_subschemeι g.unop.le
 
 /-- The closed immersions into `Y` of the stages of the system, as a morphism to the constant
 diagram on `Y`. -/
 private noncomputable def kerFinitePresentationStructure :
     kerFinitePresentationDiagram f ⟶ (Functor.const (kerFinitePresentationIndex f)ᵒᵖ).obj Y where
-  app A := (A.unop.1).subschemeι
+  app A := (A.unop.val).subschemeι
   naturality _ _ g := (kerFinitePresentationDiagram_map_comp_subschemeι f g).trans
     (Category.comp_id _).symm
 
@@ -205,30 +206,30 @@ private noncomputable def kerFinitePresentationStructure :
 private theorem isClosedImmersion_kerFinitePresentationStructure_app
     (A : (kerFinitePresentationIndex f)ᵒᵖ) :
     IsClosedImmersion ((kerFinitePresentationStructure f).app A) :=
-  inferInstanceAs (IsClosedImmersion ((A.unop.1).subschemeι))
+  inferInstanceAs (IsClosedImmersion ((A.unop.val).subschemeι))
 
 /-- The closed immersions of the stages of the system into `Y` are monomorphisms. -/
 private theorem mono_kerFinitePresentationStructure_app
     (A : (kerFinitePresentationIndex f)ᵒᵖ) :
     Mono ((kerFinitePresentationStructure f).app A) :=
-  inferInstanceAs (Mono ((A.unop.1).subschemeι))
+  inferInstanceAs (Mono ((A.unop.val).subschemeι))
 
 /-- The ideal sheaf of the closed immersion of a stage into `Y` is the ideal sheaf data indexing
 that stage. -/
 private theorem ker_kerFinitePresentationStructure_app
     (A : (kerFinitePresentationIndex f)ᵒᵖ) :
-    ((kerFinitePresentationStructure f).app A).ker = (A.unop.1 : Y.IdealSheafData) :=
+    ((kerFinitePresentationStructure f).app A).ker = (A.unop.val : Y.IdealSheafData) :=
   Scheme.IdealSheafData.ker_subschemeι _
 
 /-- The closed immersion of `X` into a stage of the system. -/
 private noncomputable def kerFinitePresentationLift [IsClosedImmersion f]
-    (A : kerFinitePresentationIndex f) : X ⟶ (A.1).subscheme :=
-  IsClosedImmersion.lift (A.1).subschemeι f (ker_subschemeι_le f A)
+    (A : kerFinitePresentationIndex f) : X ⟶ (A.val).subscheme :=
+  IsClosedImmersion.lift (A.val).subschemeι f (ker_subschemeι_le f A)
 
 @[simp]
 private theorem kerFinitePresentationLift_fac [IsClosedImmersion f]
     (A : kerFinitePresentationIndex f) :
-    kerFinitePresentationLift f A ≫ (A.1).subschemeι = f :=
+    kerFinitePresentationLift f A ≫ (A.val).subschemeι = f :=
   IsClosedImmersion.lift_fac _ _ _
 
 /-- The closed immersion of `X` into a stage composed with a transition morphism of the system
@@ -237,7 +238,7 @@ private theorem kerFinitePresentationLift_comp_map [IsClosedImmersion f]
     {A B : (kerFinitePresentationIndex f)ᵒᵖ} (g : A ⟶ B) :
     kerFinitePresentationLift f A.unop ≫ (kerFinitePresentationDiagram f).map g =
       kerFinitePresentationLift f B.unop := by
-  refine (cancel_mono ((B.unop.1).subschemeι)).1 ?_
+  refine (cancel_mono ((B.unop.val).subschemeι)).1 ?_
   exact (Category.assoc _ _ _).trans <|
     (congrArg _ (kerFinitePresentationDiagram_map_comp_subschemeι f g)).trans <|
     (kerFinitePresentationLift_fac f A.unop).trans (kerFinitePresentationLift_fac f B.unop).symm
@@ -295,7 +296,7 @@ theorem exists_isLimit_closedImmersion_finitePresentation {X Y : Scheme.{u}} (f 
       (iSup_ker_kerFinitePresentationStructure f)
       (mono_kerFinitePresentationStructure_app f),
     NatTrans.ext (funext (kerFinitePresentationProjection_comp_structure f)),
-    fun A => ⟨isClosedImmersion_kerFinitePresentationStructure_app f A, A.unop.2.1⟩⟩
+    fun A => ⟨isClosedImmersion_kerFinitePresentationStructure_app f A, A.unop.property.1⟩⟩
 
 end AlgebraicGeometry
 

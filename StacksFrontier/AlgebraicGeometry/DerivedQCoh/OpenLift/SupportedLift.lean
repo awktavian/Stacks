@@ -152,7 +152,7 @@ theorem exists_coneTower_restrict_iso_biprod (R : C ⥤ D) [R.CommShift ℤ] [R.
   suffices H : ∀ m : ℕ, m ≤ r → ∃ (E : C) (G : D) (_ : G ⊞ F ≅ R.obj E), Q E ∧
       (∀ i, s' i • 𝟙 (R.obj E) = 0) ∧ ∀ i : Fin r, i.val < m → ∃ k : ℕ, s i ^ k • 𝟙 E = 0 by
     obtain ⟨E, G, b, hE, -, hk⟩ := H r le_rfl
-    exact ⟨E, G, b, hE, fun i => hk i i.2⟩
+    exact ⟨E, G, b, hE, fun i => hk i i.isLt⟩
   intro m
   induction m with
   | zero => exact fun _ => ⟨E₀, G₀, b₀, hE₀, hs, fun i hi => absurd hi (Nat.not_lt_zero _)⟩
@@ -163,7 +163,7 @@ theorem exists_coneTower_restrict_iso_biprod (R : C ⥤ D) [R.CommShift ℤ] [R.
     obtain ⟨Z, g, h, hT⟩ := distinguished_cocone_triangle (s j • 𝟙 E)
     have hT' := R.map_distinguished _ hT
     have h0 : (R.mapTriangle.obj (Triangle.mk (s j • 𝟙 E) g h)).mor₁ = 0 := by
-      show R.map (s j • 𝟙 E) = 0
+      change R.map (s j • 𝟙 E) = 0
       rw [hR, Functor.map_id, hRE]
     obtain ⟨e⟩ := nonempty_iso_biprod_shift_of_mor₁_eq_zero _ hT' h0
     have hRZ : ∀ i, s' i • 𝟙 (R.obj Z) = 0 := fun i =>

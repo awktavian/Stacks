@@ -114,7 +114,11 @@ public structure RegularModelSituation where
     genericFiberIso.hom ≫ pullback.snd X_to_R
       (Spec.map (CommRingCat.ofHom (algebraMap R K))) = C_to_K
 
-attribute [instance]
+/- The projections are instances inside `Stacks.Models` only: as global instances, through the
+projections of an unknown `RegularModelSituation`, they would apply to every instance problem of
+these classes whose arguments are still metavariables (`CommRing ?R`, `Field ?k`,
+`QuasiCompact ?f`, ...), in every importing file. -/
+attribute [scoped instance]
   RegularModelSituation.commRingR
   RegularModelSituation.isDomainR
   RegularModelSituation.isDiscreteValuationRingR

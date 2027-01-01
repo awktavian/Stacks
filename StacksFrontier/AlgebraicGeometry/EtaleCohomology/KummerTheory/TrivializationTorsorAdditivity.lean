@@ -71,9 +71,9 @@ variable {C : Type v} [Category.{u} C] (J : GrothendieckTopology C) (F : C ⥤ S
     (L M : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
     (hL : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property L)
     (hM : IsInvertible (schemeFunctionsRingedSite J F hO).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 M)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).property M)
     (al : tpow (schemeFunctionsRingedSite J F hO) L n ≅
       SheafOfModules.unit
         (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O))
@@ -122,7 +122,8 @@ theorem trivializationTorsor_class_add :
           (tensorSheafOfModules (schemeFunctionsRingedSite J F hO) L M)
           (Stacks.SheafOfModules.isInvertible_tensorSheaf
             (schemeFunctionsRingedSite J F hO).O.obj
-            (Stacks.SheafOfModules.Tensor.ringSheaf (schemeFunctionsRingedSite J F hO).O).2 L M)
+            (Stacks.SheafOfModules.Tensor.ringSheaf
+                (schemeFunctionsRingedSite J F hO).O).property L M)
           (tensorTriv (schemeFunctionsRingedSite J F hO) L M n al bl))) := by
   refine torsorClass_add_of_equivariant' (rootsOfUnitySheaf J F h n) _ _ _
     (normalizedTensorPairing (schemeFunctionsRingedSite J F hO) L M n al bl) ?_

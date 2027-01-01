@@ -109,7 +109,8 @@ private theorem exists_affine_open_mem_range (W₀ : BigFppfOver B S hS)
     ((BigFppfOver.toScheme B S hS).obj W₀).isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ w₀) isOpen_univ
   let V₀ : ((BigFppfOver.toScheme B S hS).obj W₀).Opens := V₀'
-  have hcV : B.Contains V₀.toScheme := BigFppfSite.contains_of_isOpenImmersion B V₀.ι W₀.left.2
+  have hcV : B.Contains V₀.toScheme :=
+    BigFppfSite.contains_of_isOpenImmersion B V₀.ι W₀.left.property
   let Vs : BigFppfOver B S hS :=
     schemeSiteObject B hS (X := Over.mk (V₀.ι ≫ ((siteToOver B hS).obj W₀).hom)) hcV
   let ιV : Vs ⟶ W₀ := BigFppfOver.homOfCompEq B S hS (T := Vs) (W := W₀) V₀.ι rfl

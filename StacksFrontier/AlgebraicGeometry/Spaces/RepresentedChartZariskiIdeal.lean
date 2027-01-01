@@ -127,7 +127,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The comparison of scalars of the chart sections identification is the inverse of
 `AlgebraicGeometry.Scheme.Opens.topIso`, on elements.** -/
 theorem chartSectionsRingHom_apply_eq_topIso_inv (X : AlgebraicSpaces B S hS)
-    (A : SmallEtale B S hS X.1) (W : (chartScheme A).Opens) (r : Γ(chartScheme A, W)) :
+    (A : SmallEtale B S hS X.obj) (W : (chartScheme A).Opens) (r : Γ(chartScheme A, W)) :
     chartSectionsRingHom B S hS X A W r = W.topIso.inv.hom r :=
   (congrArg (fun y => W.topIso.inv.hom y)
       (openChartTopRingHom_chartSectionsRingHom B S hS X A W r)).symm.trans
@@ -142,7 +142,7 @@ Zariski open of the representing scheme cuts out is the inclusion of that open.*
 theorem toScheme_map_yonedaEquiv_openChart_selfChart
     (W : (chartScheme (selfChart B S hS V)).Opens) :
     (BigFppfOver.toScheme B S hS).map
-        (yonedaEquiv (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).1.hom) =
+        (yonedaEquiv (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).obj.hom) =
       W.ι :=
   (congrArg (fun m => (BigFppfOver.toScheme B S hS).map m)
       (((congrArg (fun z => yonedaEquiv z)
@@ -155,10 +155,10 @@ theorem isPullback_representedChart_toScheme {R : BigFppfOver B S hS} (j : R ⟶
     (P : SmallEtale B S hS (yoneda.obj V)) :
     IsPullback
       ((BigFppfOver.toScheme B S hS).map
-        ((relativelyRepresentable_yoneda_map B S hS j).snd P.1.hom))
+        ((relativelyRepresentable_yoneda_map B S hS j).snd P.obj.hom))
       ((BigFppfOver.toScheme B S hS).map
-        (yonedaEquiv ((relativelyRepresentable_yoneda_map B S hS j).fst P.1.hom)))
-      ((BigFppfOver.toScheme B S hS).map (yonedaEquiv P.1.hom))
+        (yonedaEquiv ((relativelyRepresentable_yoneda_map B S hS j).fst P.obj.hom)))
+      ((BigFppfOver.toScheme B S hS).map (yonedaEquiv P.obj.hom))
       ((BigFppfOver.toScheme B S hS).map j) :=
   (isPullback_representedChart_schemes B S hS j
     (relativelyRepresentable_yoneda_map B S hS j) P).map B.inclusion
@@ -171,10 +171,10 @@ theorem isPullback_snd_openChart_selfChart {R : BigFppfOver B S hS} (j : R ⟶ V
     IsPullback
       ((BigFppfOver.toScheme B S hS).map
         ((relativelyRepresentable_yoneda_map B S hS j).snd
-          (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).1.hom))
+          (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).obj.hom))
       ((BigFppfOver.toScheme B S hS).map
         (yonedaEquiv ((relativelyRepresentable_yoneda_map B S hS j).fst
-          (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).1.hom)))
+          (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).obj.hom)))
       W.ι ((BigFppfOver.toScheme B S hS).map j) :=
   toScheme_map_yonedaEquiv_openChart_selfChart B S hS V W ▸
     isPullback_representedChart_toScheme B S hS V j
@@ -205,7 +205,7 @@ theorem openChartIdeal_kernelIdealSheaf_selfChart
           (op (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W))
       = RingHom.ker (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
           ((relativelyRepresentable_yoneda_map B S hS j).snd
-            (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).1.hom)).op).hom := by
+            (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W).obj.hom)).op).hom := by
     rw [kernelIdealSheaf_obj, ker_structureSharp_eq B S hS (representedSpaceMap B S hS j)
       (relativelyRepresentable_yoneda_map B S hS j)
       (openChart B S hS (yoneda.obj V) (selfChart B S hS V) W),

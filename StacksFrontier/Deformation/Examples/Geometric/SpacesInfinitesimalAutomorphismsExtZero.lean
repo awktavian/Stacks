@@ -56,21 +56,25 @@ variable {X Y : AlgebraicSpaces B S hS}
 /-- The `f♯`-derivations of `𝒪_X` with values in an `𝒪_X`-module form an abelian group, under
 pointwise addition.  This is `AlgebraicGeometry.SheafOfModules.derivationAddCommGroup`, stated at
 the spelling of the ring sheaf of `Modules`, which instance search does not unfold. -/
-instance derivationAddCommGroupModules.{m} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.1 X.2) :
-    AddCommGroup (F.val.Derivation' (structureSharpInverseImage B S hS f).hom) :=
+@[instance_reducible]
+def derivationAddCommGroupModules.{m} (f : X ⟶ Y) (F : Modules.{u, m} B S hS X.obj X.property) :
+    AddCommGroup
+      (PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom) :=
   AlgebraicGeometry.SheafOfModules.derivationAddCommGroup (M := F.val) _
+
+attribute [local instance] AlgebraicGeometry.Space.derivationAddCommGroupModules
 
 /-- **The universal property of `Ω_{X/Y}`, additively.**  Postcomposition with the universal
 derivation `d_{X/Y}` is an isomorphism of abelian groups `Hom(Ω_{X/Y}, F) ≃+ Der_Y(𝒪_X, F)`. -/
-def differentialsHomAddEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
+def differentialsHomAddEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) :
     (sheafOfDifferentials B S hS f ⟶ F) ≃+
-      F.val.Derivation' (structureSharpInverseImage B S hS f).hom :=
+      PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom :=
   { differentialsHomEquiv B S hS f F with
     map_add' := fun g h => by ext U x; rfl }
 
 /-- `differentialsHomAddEquiv` sends `g : Ω_{X/Y} ⟶ F` to the universal derivation `d_{X/Y}`
 followed by `g`. -/
-theorem differentialsHomAddEquiv_apply (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2)
+theorem differentialsHomAddEquiv_apply (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property)
     (g : sheafOfDifferentials B S hS f ⟶ F) :
     differentialsHomAddEquiv B S hS f F g = (universalDerivation B S hS f).postcomp g.val :=
   rfl
@@ -78,10 +82,11 @@ theorem differentialsHomAddEquiv_apply (f : X ⟶ Y) (F : Modules.{u, u} B S hS 
 /-- **Derivations into a universe lift.**  A derivation of `𝒪_X` over `f⁻¹𝒪_Y` with values in
 the sections of `F` raised to a larger universe is a derivation with values in `F`: both are
 compatible families of additive maps into the same groups, up to `ULift`. -/
-def derivationULiftAddEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
-    ((Stacks.SheafOfModules.moduleULift.{u + 1, u} _).obj F).val.Derivation'
+def derivationULiftAddEquiv (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.obj X.property) :
+    PresheafOfModulesOfCommRing.Derivation'
+        ((Stacks.SheafOfModules.moduleULift.{u + 1, u} _).obj F).val
         (structureSharpInverseImage B S hS f).hom ≃+
-      F.val.Derivation' (structureSharpInverseImage B S hS f).hom where
+      PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom where
   toFun D :=
     { d := fun {U} =>
         { toFun := fun x => (D.d (X := U) x).down
@@ -115,7 +120,7 @@ def siteDifferentialsHomAddEquiv (f : X ⟶ Y) (G : NaiveCotangentModules B S hS
     (AlgebraicGeometry.SheafOfModules.moduleOfDifferentialsOfSite.{u, u + 1, u, u}
         (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
         (structureSharpInverseImage B S hS f) ⟶ G) ≃+
-      G.val.Derivation' (structureSharpInverseImage B S hS f).hom :=
+      PresheafOfModulesOfCommRing.Derivation' G.val (structureSharpInverseImage B S hS f).hom :=
   AddEquiv.ofBijective
     (AddMonoidHom.mk' (fun g => (SheafOfModules.universalDerivationOfSite.{u, u + 1, u, u}
           (inverseImageStructureSheaf B S hS f) (smallEtaleRingedTopos B S hS X).O
@@ -127,7 +132,7 @@ def siteDifferentialsHomAddEquiv (f : X ⟶ Y) (G : NaiveCotangentModules B S hS
 
 /-- The coefficient `F` of the `Ext` groups out of `NL_{X/Y}`: an `𝒪_X`-module with its sections
 raised to the universe of `NL_{X/Y}`. -/
-abbrev naiveCotangentCoefficient (F : Modules.{u, u} B S hS X.1 X.2) :
+abbrev naiveCotangentCoefficient (F : Modules.{u, u} B S hS X.obj X.property) :
     NaiveCotangentModules B S hS X :=
   (Stacks.SheafOfModules.moduleULift.{u + 1, u} _).obj F
 
@@ -137,12 +142,13 @@ variable [HasDerivedCategory.{w} (NaiveCotangentModules B S hS X)]
 algebraic spaces and an `𝒪_X`-module `F`, `Ext⁰_{𝒪_X}(NL_{X/Y}, F) = Der_Y(𝒪_X, F)`, the
 coefficient of the `Ext` group being `F` with its sections raised to the universe of
 `NL_{X/Y}`. -/
-def naiveCotangentExtZeroAddEquivDerivations (f : X ⟶ Y) (F : Modules.{u, u} B S hS X.1 X.2) :
+def naiveCotangentExtZeroAddEquivDerivations (f : X ⟶
+    Y) (F : Modules.{u, u} B S hS X.obj X.property) :
     DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
         ((DerivedCategory.singleFunctor _ 0).obj (naiveCotangentCoefficient B S hS F)) 0 ≃+
-      F.val.Derivation' (structureSharpInverseImage B S hS f).hom :=
+      PresheafOfModulesOfCommRing.Derivation' F.val (structureSharpInverseImage B S hS f).hom :=
   ((Stacks.SheafOfModules.naiveCotangentExtZeroAddEquiv.{u, u + 1, u, u, w}
-      (SmallEtale.topology B S hS X.1) (inverseImageStructureSheaf B S hS f)
+      (SmallEtale.topology B S hS X.obj) (inverseImageStructureSheaf B S hS f)
       (smallEtaleRingedTopos B S hS X).O (structureSharpInverseImage B S hS f)
       (naiveCotangentCoefficient B S hS F)).trans
     (siteDifferentialsHomAddEquiv B S hS f _)).trans
@@ -153,7 +159,7 @@ algebraic spaces and an `𝒪_X`-module `F`, `Ext⁰_{𝒪_X}(NL_{X/Y}, F) = Hom
 with `Ω_{X/Y}` the sheaf of differentials of Stacks 04CT: both are the `f♯`-derivations of
 `𝒪_X` with values in `F`. -/
 def naiveCotangentExtZeroAddEquivDifferentialsHom (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
         ((DerivedCategory.singleFunctor _ 0).obj (naiveCotangentCoefficient B S hS F)) 0 ≃+
       (sheafOfDifferentials B S hS f ⟶ F) :=

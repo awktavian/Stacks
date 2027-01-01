@@ -65,15 +65,15 @@ def IsRegularSequenceOnZeroScheme (C : ChowSituation.{u}) {X : Scheme.{u}} (q : 
     [LocallyOfFiniteType q] (E : X.Modules) (s : Γ(E, ⊤)) (r : ℕ) (m : ℤ) : Prop :=
   ∀ ξ : genericPoints (RegularSectionSequence.zeroScheme X E s).subscheme,
     relativeDimension C.dimensionFunction q
-        ((RegularSectionSequence.zeroScheme X E s).subschemeι ξ.1) = m →
+        ((RegularSectionSequence.zeroScheme X E s).subschemeι ξ.val) = m →
       ∃ rs : List (X.presheaf.stalk
-          ((RegularSectionSequence.zeroScheme X E s).subschemeι ξ.1)),
+          ((RegularSectionSequence.zeroScheme X E s).subschemeι ξ.val)),
         rs.length = r ∧
         RingTheory.Sequence.IsRegular
-          (X.presheaf.stalk ((RegularSectionSequence.zeroScheme X E s).subschemeι ξ.1))
+          (X.presheaf.stalk ((RegularSectionSequence.zeroScheme X E s).subschemeι ξ.val))
           rs ∧
         Ideal.ofList rs =
-          RingHom.ker ((RegularSectionSequence.zeroScheme X E s).subschemeι.stalkMap ξ.1).hom
+          RingHom.ker ((RegularSectionSequence.zeroScheme X E s).subschemeι.stalkMap ξ.val).hom
 
 /-- The fundamental classes of a closed immersion in two degrees known to be equal are
 heterogeneously equal. -/
@@ -133,10 +133,10 @@ theorem chernCap_one_cap_fundamentalCycle_eq_zeroScheme (C : ChowSituation.{u}) 
   -- the regularity hypothesis, for any presentation of the zero scheme
   have hkey : ∀ (D : X.IdealSheafData), D = RegularSectionSequence.zeroScheme X L s →
       ∀ ξ : genericPoints D.subscheme,
-        relativeDimension C.dimensionFunction q (D.subschemeι ξ.1) = k →
-        ∃ a : X.presheaf.stalk (D.subschemeι ξ.1),
-          IsSMulRegular (X.presheaf.stalk (D.subschemeι ξ.1)) a ∧
-          RingHom.ker (D.subschemeι.stalkMap ξ.1).hom = Ideal.span {a} := by
+        relativeDimension C.dimensionFunction q (D.subschemeι ξ.val) = k →
+        ∃ a : X.presheaf.stalk (D.subschemeι ξ.val),
+          IsSMulRegular (X.presheaf.stalk (D.subschemeι ξ.val)) a ∧
+          RingHom.ker (D.subschemeι.stalkMap ξ.val).hom = Ideal.span {a} := by
     intro D hD
     subst hD
     intro ξ hξ
@@ -152,20 +152,20 @@ theorem chernCap_one_cap_fundamentalCycle_eq_zeroScheme (C : ChowSituation.{u}) 
         ((Scheme.Modules.pullback (𝟙 X)).obj L) (t.eval (op ⊤))).subscheme,
       relativeDimension C.dimensionFunction (𝟙 X ≫ q)
           ((Stacks.Divisors.zeroScheme X ((Scheme.Modules.pullback (𝟙 X)).obj L)
-            (t.eval (op ⊤))).subschemeι ξ.1) = k →
+            (t.eval (op ⊤))).subschemeι ξ.val) = k →
         Function.Injective (ConcreteCategory.hom
           ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u}
             ((Stacks.Divisors.zeroScheme X ((Scheme.Modules.pullback (𝟙 X)).obj L)
-              (t.eval (op ⊤))).subschemeι ξ.1)).map
+              (t.eval (op ⊤))).subschemeι ξ.val)).map
             ((Scheme.Modules.toPresheaf X).map
               (((Scheme.Modules.pullback (𝟙 X)).obj L).unitHomEquiv.symm t)))) := by
     intro ξ hξ
     have hξ' : relativeDimension C.dimensionFunction q
         ((Stacks.Divisors.zeroScheme X ((Scheme.Modules.pullback (𝟙 X)).obj L)
-          (t.eval (op ⊤))).subschemeι ξ.1) = k := by
+          (t.eval (op ⊤))).subschemeι ξ.val) = k := by
       simpa only [Category.id_comp] using hξ
     obtain ⟨a, ha, hker⟩ := hkey _ hZeq ξ hξ'
-    exact injective_stalk_unitHomEquiv_symm_of_ker_eq_span _ t ξ.1 a ha hker
+    exact injective_stalk_unitHomEquiv_symm_of_ker_eq_span _ t ξ.val a ha hker
   have h02SQ := Stacks.ChernCap42.firstChernClassCapOfInvertible_closedSubscheme_eq_zeroScheme
     C q (𝟙 X) k L t hY hD hs
   -- assemble

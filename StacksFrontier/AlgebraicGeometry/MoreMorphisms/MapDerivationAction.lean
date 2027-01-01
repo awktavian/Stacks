@@ -289,7 +289,7 @@ theorem derivationAction_comm [IsAffine X'] [IsAffine Y'] (hi : IsFirstOrderThic
   have hker : i.appTop.hom
       ((θ (KaehlerDifferential.D _ _ (j.appTop.hom x)) : RingHom.ker i.appTop.hom) :
         Γ(X', (⊤ : X'.Opens))) = 0 :=
-    RingHom.mem_ker.mp (θ (KaehlerDifferential.D _ _ (j.appTop.hom x))).2
+    RingHom.mem_ker.mp (θ (KaehlerDifferential.D _ _ (j.appTop.hom x))).property
   rw [← appTop_comp_apply, ← appTop_comp_apply, derivationAction_appTop, map_add, hker,
     appTop_comm_of_comm comm_a x, add_zero]
 
@@ -332,7 +332,7 @@ theorem derivationAction_conormalMap [IsAffine X'] [IsAffine Y']
   let := Smooth.thickeningKerModule hj
   intro θ
   refine LinearMap.ext fun z ↦ Subtype.ext ?_
-  have hz : j.appTop.hom (z : Γ(Y', (⊤ : Y'.Opens))) = 0 := RingHom.mem_ker.mp z.2
+  have hz : j.appTop.hom (z : Γ(Y', (⊤ : Y'.Opens))) = 0 := RingHom.mem_ker.mp z.property
   rw [conormalMap_apply, conormalMap_apply, derivationAction_appTop, hz, map_zero, map_zero,
     ZeroMemClass.coe_zero, add_zero]
 

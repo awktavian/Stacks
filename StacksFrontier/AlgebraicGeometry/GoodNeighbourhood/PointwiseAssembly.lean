@@ -122,7 +122,7 @@ theorem exists_elementaryFibrationNeighbourhood_of_goodSections (k : Type u) [Fi
     ext y
     constructor
     · rintro ⟨a, rfl⟩
-      exact a.2
+      exact a.property
     · intro hy
       obtain ⟨b, hb⟩ := hUW hy
       exact ⟨⟨b, show j₀ b ∈ U from hb ▸ hy⟩, hb⟩

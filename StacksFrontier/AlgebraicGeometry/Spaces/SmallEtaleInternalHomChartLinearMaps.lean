@@ -22,7 +22,8 @@ Three identifications from the library compose to give it, and nothing else is n
 * a section of the internal Hom over `A` *is* a morphism of the two restrictions to the slice,
   which is a morphism of sheaves of modules on the slice because the two restrictions are
   sheaves — `AlgebraicGeometry.Space.smallEtaleInternalHomChartHomEquiv` of
-  `StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleInternalHomChartHom`, used here at the algebraic
+  `StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleInternalHomChartHom`, used here at the
+  algebraic
   space `X`, which is the full faithfulness of `CategoryTheory.SheafOfModules.forget` and so only
   wraps and unwraps the one-field structure `CategoryTheory.SheafOfModules.Hom`;
 * morphisms on the slice at a chart are morphisms of the quasi-coherent modules the two become
@@ -125,10 +126,10 @@ does not find `CategoryTheory.Category (Over A)` for a chart `A` of
 `AlgebraicGeometry.Space.SmallEtale`; the `show` restates it at the spelling of
 `AlgebraicGeometry.Space.structureRingSheaf`, where `.val` elaborates. -/
 theorem smallEtaleInternalHomChartHomEquiv_apply_val
-    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1)
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A)) :
+    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj)
+    (α : (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A)) :
     (show G.over A ⟶ G'.over A from
-      smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A α).val = α :=
+      smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A α).val = α :=
   rfl
 
 /-- **A section of the internal Hom over an étale chart is a morphism of the inverse images to
@@ -144,11 +145,11 @@ by the slice form of [Stacks Project, Tag 04M0] together with Equation
 Nothing is carried: neither module has to be quasi-coherent and the chart's scheme need not be
 affine. -/
 noncomputable def smallEtaleInternalHomChartPullbackHomEquiv
-    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1) :
-    (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A) ≃
+    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj) :
+    (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A) ≃
       ((modulePullback B S hS (chartToSpace B S hS X A)).obj G ⟶
         (modulePullback B S hS (chartToSpace B S hS X A)).obj G') :=
-  (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A).trans
+  (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A).trans
     ((chartSmallEtaleRestrictionHomEquiv B S hS X G G' A).trans
       (Iso.homCongr (chartModuleRestrictionIsoChartSmallEtaleRestriction B S hS X G A).symm
         (chartModuleRestrictionIsoChartSmallEtaleRestriction B S hS X G' A).symm))
@@ -171,14 +172,14 @@ quasi-coherence of the two modules and affineness of the chart. -/
 noncomputable def smallEtaleInternalHomChartLinearEquiv
     (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hG : G.IsQuasicoherentOnSite) (hG' : G'.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) [IsAffine (chartScheme A)] :
-    (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A) ≃
+    (A : SmallEtale B S hS X.obj) [IsAffine (chartScheme A)] :
+    (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A) ≃
       (↑Γ(chartSchemeModule B S hS X G hG A, (⊤ : (chartScheme A).Opens)) →ₗ[
           Γ(chartScheme A, (⊤ : (chartScheme A).Opens))]
         ↑Γ(chartSchemeModule B S hS X G' hG' A, (⊤ : (chartScheme A).Opens))) :=
   haveI := isQuasicoherent_chartSchemeModule B S hS X G hG A
   haveI := isQuasicoherent_chartSchemeModule B S hS X G' hG' A
-  ((smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A).trans
+  ((smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A).trans
       (chartSchemeModuleHomEquiv B S hS X G G' hG hG' A)).trans
     (Equiv.ofBijective _ Stacks.AlgebraicGeometry.ModuleLimits.bijective_appTopₗ)
 
@@ -188,12 +189,12 @@ twist of its own beyond the three it is composed of. -/
 theorem smallEtaleInternalHomChartLinearEquiv_apply
     (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (hG : G.IsQuasicoherentOnSite) (hG' : G'.IsQuasicoherentOnSite)
-    (A : SmallEtale B S hS X.1) [IsAffine (chartScheme A)]
-    (α : (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A)) :
+    (A : SmallEtale B S hS X.obj) [IsAffine (chartScheme A)]
+    (α : (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A)) :
     smallEtaleInternalHomChartLinearEquiv B S hS X G G' hG hG' A α =
       Stacks.AlgebraicGeometry.ModuleLimits.appTopₗ
         (chartSchemeModuleHomEquiv B S hS X G G' hG hG' A
-          (smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A α)) :=
+          (smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A α)) :=
   rfl
 
 /-- **A section of the internal Hom at an affine chart, read through given presentations of the
@@ -211,22 +212,22 @@ global sections.  The passage from the isomorphisms to the bijection of morphism
 [Stacks Project, Tag 0GN7] composed with the affine case of
 [Stacks Project, Tag 01PC]; it carries only quasi-coherence of `M₀` and `N₀`. -/
 noncomputable def smallEtaleInternalHomChartAssociatedLinearEquiv
-    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1)
+    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj)
     [IsAffine (chartScheme A)]
     (M₀ N₀ : (chartScheme A).Modules) [M₀.IsQuasicoherent] [N₀.IsQuasicoherent]
     (eG : (modulePullback B S hS (chartToSpace B S hS X A)).obj G ≅
-      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj A)
-        (chartSpace B S hS X A).2).obj M₀)
+      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj A)
+        (chartSpace B S hS X A).property).obj M₀)
     (eG' : (modulePullback B S hS (chartToSpace B S hS X A)).obj G' ≅
-      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj A)
-        (chartSpace B S hS X A).2).obj N₀) :
-    (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A) ≃
+      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj A)
+        (chartSpace B S hS X A).property).obj N₀) :
+    (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A) ≃
       (↑Γ(M₀, (⊤ : (chartScheme A).Opens)) →ₗ[Γ(chartScheme A, (⊤ : (chartScheme A).Opens))]
         ↑Γ(N₀, (⊤ : (chartScheme A).Opens))) :=
   (smallEtaleInternalHomChartPullbackHomEquiv B S hS X G G' A).trans
     ((Iso.homCongr eG eG').trans
       (representedAssociatedModuleHomEquivLinearMap B S hS
-        ((SmallEtale.toOver B S hS X.1).obj A) (chartSpace B S hS X A).2 M₀ N₀))
+        ((SmallEtale.toOver B S hS X.obj).obj A) (chartSpace B S hS X A).property M₀ N₀))
 
 end AlgebraicGeometry.Space
 

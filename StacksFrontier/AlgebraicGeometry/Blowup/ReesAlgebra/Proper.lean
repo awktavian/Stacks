@@ -71,28 +71,28 @@ degree-zero homogeneous sections over an affine open: the degree-zero piece is `
 section corresponds to `1`, and the base action corresponds to multiplication. -/
 theorem reesSituation_bijective_smul_one (U : X.affineOpens) :
     Function.Bijective
-      (fun r : X.ringCatSheaf.obj.obj (op U.1) =>
-        r • (reesSituation I).algebra.one.eval (op U.1)) := by
+      (fun r : X.ringCatSheaf.obj.obj (op U.val) =>
+        r • (reesSituation I).algebra.one.eval (op U.val)) := by
   set e := (reesAlgebraData I).pieceEquiv 0 (le_refl 0) U with he
-  have key (r : X.ringCatSheaf.obj.obj (op U.1)) :
-      ((e (r • (reesSituation I).algebra.one.eval (op U.1)) :
-        ↥(I.ideal U ^ (0 : ℤ).toNat)) : X.presheaf.obj (op U.1)) =
-        (show X.presheaf.obj (op U.1) from r) := by
+  have key (r : X.ringCatSheaf.obj.obj (op U.val)) :
+      ((e (r • (reesSituation I).algebra.one.eval (op U.val)) :
+        ↥(I.ideal U ^ (0 : ℤ).toNat)) : X.presheaf.obj (op U.val)) =
+        (show X.presheaf.obj (op U.val) from r) := by
     rw [he, (reesAlgebraData I).pieceEquiv_smul 0 (le_refl 0) U r
-      ((reesAlgebraData I).algebra.one.eval (op U.1)),
+      ((reesAlgebraData I).algebra.one.eval (op U.val)),
       (reesAlgebraData I).pieceEquiv_one U, mul_one]
   refine ⟨fun r r' hr => ?_, fun a => ?_⟩
   · have := congrArg (fun x => ((e x : ↥(I.ideal U ^ (0 : ℤ).toNat)) :
-      X.presheaf.obj (op U.1))) hr
+      X.presheaf.obj (op U.val))) hr
     rwa [key r, key r'] at this
-  · exact ⟨(e a : X.presheaf.obj (op U.1)), e.injective (Subtype.ext (key _))⟩
+  · exact ⟨(e a : X.presheaf.obj (op U.val)), e.injective (Subtype.ext (key _))⟩
 
 /-- The degree-zero identification of the chart of the Rees algebra over an affine open is an
 isomorphism. This is the hypothesis `hb` of the transfer results of
 `StacksFrontier/AlgebraicGeometry/RelativeProj/LocalAtBase.lean`. -/
 theorem isIso_sectionRingZeroMap_reesSituation (U : X.affineOpens) :
-    IsIso ((reesSituation I).sectionRingZeroMap U.1) :=
-  (reesSituation I).isIso_sectionRingZeroMap U.1 (reesSituation_bijective_smul_one I U)
+    IsIso ((reesSituation I).sectionRingZeroMap U.val) :=
+  (reesSituation I).isIso_sectionRingZeroMap U.val (reesSituation_bijective_smul_one I U)
 
 /-! ### Generation in degree one -/
 
@@ -101,7 +101,7 @@ equivalence `M ≃+ J` is everything. -/
 private theorem mem_of_forall_exists_coe_eq {M A : Type*} [AddCommGroup M] [CommRing A]
     {J : Ideal A} (e : M ≃+ J) (P : AddSubgroup M) (h : ∀ v ∈ J, ∃ p ∈ P, (e p : A) = v)
     (z : M) : z ∈ P := by
-  obtain ⟨p, hp, hpz⟩ := h _ (e z).2
+  obtain ⟨p, hp, hpz⟩ := h _ (e z).property
   exact e.injective (Subtype.ext hpz) ▸ hp
 
 /-- **A Rees algebra datum of a quasi-coherent ideal sheaf is generated in degree one over an
@@ -115,7 +115,7 @@ datum is therefore free, and it is what lets the transparently constructed
 `Stacks.Blowup.reesAlgebraData` be fed to it too — needed to put generation in degree one on the
 `Stacks.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra` substrate. -/
 theorem ReesAlgebraData.isGeneratedInDegreeOne (d : ReesAlgebraData I) (U : X.affineOpens) :
-    d.algebra.IsGeneratedInDegreeOne (op U.1) := by
+    d.algebra.IsGeneratedInDegreeOne (op U.val) := by
   intro n P hP
   have hn1 : ((1 : ℤ) + (n : ℤ)).toNat = n + 1 := by omega
   set e1 := d.pieceEquiv 1 (by norm_num) U with he1
@@ -125,7 +125,7 @@ theorem ReesAlgebraData.isGeneratedInDegreeOne (d : ReesAlgebraData I) (U : X.af
   rw [hn1, pow_succ', ← pow_one (I.ideal U)] at hv
   refine Submodule.mul_induction_on hv ?_ ?_
   · intro a ha b hb
-    refine ⟨(d.algebra.mul 1 (n : ℤ)).app (op U.1)
+    refine ⟨(d.algebra.mul 1 (n : ℤ)).app (op U.val)
       (e1.symm ⟨a, ha⟩) (en.symm ⟨b, by simpa using hb⟩), hP _ _, ?_⟩
     rw [he, d.pieceEquiv_mul 1 (n : ℤ) (by norm_num) (by positivity) U, he1, hen]
     simp
@@ -136,26 +136,26 @@ theorem ReesAlgebraData.isGeneratedInDegreeOne (d : ReesAlgebraData I) (U : X.af
 `AlgebraicGeometry.ReesAlgebraData.pieceEquiv` this is `Iⁿ⁺¹ = I · Iⁿ`, so every element of degree
 `n + 1` is a sum of products of a degree-one section with a degree-`n` one. -/
 theorem reesSituation_isGeneratedInDegreeOne (U : X.affineOpens) :
-    (reesSituation I).algebra.IsGeneratedInDegreeOne (op U.1) :=
+    (reesSituation I).algebra.IsGeneratedInDegreeOne (op U.val) :=
   ReesAlgebraData.isGeneratedInDegreeOne I (reesAlgebraData I) U
 
 /-- A finite generating set of the ideal over an affine open gives a finite family of degree-one
 homogeneous sections spanning the degree-one sections over the structure-sheaf sections. -/
 theorem exists_finset_span_reesSituation_degreeOne (U : X.affineOpens)
     (hfg : (I.ideal U).FG) :
-    ∃ g : Finset ((reesSituation I).sectionPieces U.1 1),
-      Submodule.span (X.ringCatSheaf.obj.obj (op U.1))
-        (g : Set ((reesSituation I).sectionPieces U.1 1)) = ⊤ := by
+    ∃ g : Finset ((reesSituation I).sectionPieces U.val 1),
+      Submodule.span (X.ringCatSheaf.obj.obj (op U.val))
+        (g : Set ((reesSituation I).sectionPieces U.val 1)) = ⊤ := by
   classical
   obtain ⟨s, hs⟩ := hfg
   set e1 := (reesAlgebraData I).pieceEquiv 1 (by norm_num) U with he1
   have hmem : ∀ a ∈ s, a ∈ I.ideal U ^ (1 : ℤ).toNat := fun a ha => by
     simpa using hs ▸ Submodule.subset_span ha
-  set g : Finset ((reesSituation I).sectionPieces U.1 1) :=
-    s.attach.image fun a => e1.symm ⟨a.1, hmem a.1 a.2⟩ with hg
+  set g : Finset ((reesSituation I).sectionPieces U.val 1) :=
+    s.attach.image fun a => e1.symm ⟨a.val, hmem a.val a.property⟩ with hg
   refine ⟨g, top_unique fun z _ => mem_of_forall_exists_coe_eq e1
-    (Submodule.span (X.ringCatSheaf.obj.obj (op U.1))
-      (g : Set ((reesSituation I).sectionPieces U.1 1))).toAddSubgroup (fun v hv => ?_) z⟩
+    (Submodule.span (X.ringCatSheaf.obj.obj (op U.val))
+      (g : Set ((reesSituation I).sectionPieces U.val 1))).toAddSubgroup (fun v hv => ?_) z⟩
   rw [Int.toNat_one, pow_one, ← hs] at hv
   induction hv using Submodule.span_induction with
   | mem a ha =>
@@ -169,20 +169,20 @@ theorem exists_finset_span_reesSituation_degreeOne (U : X.affineOpens)
       exact ⟨p + q, Submodule.add_mem _ hp hq, by rw [map_add]; push_cast [hpx, hqy]; ring⟩
   | smul r x _ hx =>
       obtain ⟨p, hp, hpx⟩ := hx
-      refine ⟨(show X.ringCatSheaf.obj.obj (op U.1) from r) • p,
+      refine ⟨(show X.ringCatSheaf.obj.obj (op U.val) from r) • p,
         Submodule.smul_mem _ _ hp, ?_⟩
       rw [he1, (reesAlgebraData I).pieceEquiv_smul 1 (by norm_num) U
-        (show X.ringCatSheaf.obj.obj (op U.1) from r) p, ← he1, hpx]
+        (show X.ringCatSheaf.obj.obj (op U.val) from r) p, ← he1, hpx]
       exact (smul_eq_mul _ _).symm
 
 /-- The section ring of the Rees algebra over an affine open is a finite-type algebra over its
 degree-zero part, as soon as the ideal is finitely generated there. This is the hypothesis `hft`
 of the transfer results of `StacksFrontier/AlgebraicGeometry/RelativeProj/LocalAtBase.lean`. -/
 theorem finiteType_sectionRing_reesSituation (U : X.affineOpens) (hfg : (I.ideal U).FG) :
-    Algebra.FiniteType ((reesSituation I).sectionRingGrading U.1 0)
-      ((reesSituation I).sectionRing U.1) := by
+    Algebra.FiniteType ((reesSituation I).sectionRingGrading U.val 0)
+      ((reesSituation I).sectionRing U.val) := by
   obtain ⟨g, hg⟩ := exists_finset_span_reesSituation_degreeOne I U hfg
-  exact (reesSituation I).finiteType_sectionRing U.1
+  exact (reesSituation I).finiteType_sectionRing U.val
     (reesSituation_isGeneratedInDegreeOne I U) g hg
 
 /-! ### Properness -/

@@ -167,17 +167,17 @@ variable {R₁ R₂ R₃ : BigFppfOver B S hS} (a₁ : R₃ ⟶ R₁) (a₂ : R�
 /-- The first scheme of `AlgebraicGeometry.Space.closedImmersionSpanSituation`, read back as an
 object of the site, is the first object of the span. -/
 theorem closedImmersionSpanSituation_fppfOverX :
-    fppfOverX (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₁.left.2 = R₁ := rfl
+    fppfOverX (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₁.left.property = R₁ := rfl
 
 /-- The second scheme of `AlgebraicGeometry.Space.closedImmersionSpanSituation`, read back as an
 object of the site, is the second object of the span. -/
 theorem closedImmersionSpanSituation_fppfOverY :
-    fppfOverY (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₂.left.2 = R₂ := rfl
+    fppfOverY (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₂.left.property = R₂ := rfl
 
 /-- The common source of `AlgebraicGeometry.Space.closedImmersionSpanSituation`, read back as an
 object of the site, is the source of the span. -/
 theorem closedImmersionSpanSituation_fppfOverZ :
-    fppfOverZ (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₃.left.2 = R₃ := rfl
+    fppfOverZ (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₃.left.property = R₃ := rfl
 
 /-- The structure morphism of the first scheme of
 `AlgebraicGeometry.Space.closedImmersionSpanSituation` is that of the first object of the span. -/
@@ -193,13 +193,15 @@ theorem closedImmersionSpanSituation_pY :
 /-- The first morphism of `AlgebraicGeometry.Space.closedImmersionSpanSituation`, read back as a
 morphism of the site, is the first morphism of the span. -/
 theorem closedImmersionSpanSituation_fppfOverI :
-    fppfOverI (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₁.left.2 R₃.left.2
+    fppfOverI (closedImmersionSpanSituation B S hS a₁ a₂ ha₁
+        ha₂) B hS R₁.left.property R₃.left.property
       = a₁ := rfl
 
 /-- The second morphism of `AlgebraicGeometry.Space.closedImmersionSpanSituation`, read back as a
 morphism of the site, is the second morphism of the span. -/
 theorem closedImmersionSpanSituation_fppfOverJ :
-    fppfOverJ (closedImmersionSpanSituation B S hS a₁ a₂ ha₁ ha₂) B hS R₂.left.2 R₃.left.2
+    fppfOverJ (closedImmersionSpanSituation B S hS a₁ a₂ ha₁
+        ha₂) B hS R₂.left.property R₃.left.property
       = a₂ := rfl
 
 end Situation
@@ -265,7 +267,7 @@ theorem isPushout_yoneda_of_ker_eq_inf {V R₁ R₂ R₃ R₄ : BigFppfOver B S 
       ((BigFppfOver.toScheme B S hS).map b₁) ((BigFppfOver.toScheme B S hS).map b₂) hsq
   have hP : B.Contains
       (pushoutScheme (closedImmersionSpanSituation B S hS a₁ a₂ hA₁ hA₂)) :=
-    lt_of_le_of_lt (pushoutScheme_size_le _) (max_lt R₁.left.2 R₂.left.2)
+    lt_of_le_of_lt (pushoutScheme_size_le _) (max_lt R₁.left.property R₂.left.property)
   -- lift the comparison isomorphism to the site
   have hbase : σ.hom ≫ B.inclusion.map R₄.hom =
       pushoutToBase (closedImmersionSpanSituation B S hS a₁ a₂ hA₁ hA₂) := by
@@ -281,7 +283,8 @@ theorem isPushout_yoneda_of_ker_eq_inf {V R₁ R₂ R₃ R₄ : BigFppfOver B S 
       exact toScheme_map_comp_inclusion_hom B S hS b₂
   -- transport Tag 0EDP along it
   refine (pushout_isPushout_algebraicSpaces (closedImmersionSpanSituation B S hS a₁ a₂ hA₁ hA₂)
-      B hS R₁.left.2 R₂.left.2 R₃.left.2 hP).of_iso (Iso.refl _) (Iso.refl _) (Iso.refl _)
+      B hS R₁.left.property R₂.left.property R₃.left.property hP).of_iso (Iso.refl _) (Iso.refl
+          _) (Iso.refl _)
     (ObjectProperty.isoMk _ (yoneda.mapIso (siteIsoOfSchemeIso B S hS σ hbase))) ?_ ?_ ?_ ?_
   all_goals apply ObjectProperty.hom_ext
   · exact congrArg yoneda.map

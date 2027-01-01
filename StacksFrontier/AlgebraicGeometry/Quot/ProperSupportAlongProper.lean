@@ -76,21 +76,22 @@ the form of the proper-support condition on an object of `Coh_{X/Y}` (Stacks 08K
 projection `X_T ⟶ T` is locally of finite type, the support is closed, and it is proper over `T`
 in the sense of Stacks 0CZD. -/
 theorem exists_isProperOver_support_of_isProper (hf : IsProper B S hS D.f.hom)
-    (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     [SheafOfModules.IsFiniteTypeOnSite F] :
     ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T F)),
-      IsProperOver B S hS (D.space T).2
-        ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom hp (D.support T F) hU :=
+      IsProperOver B S hS (D.space T).property
+        ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom hp (D.support
+            T F) hU :=
   ⟨Space.isLocallyOfFiniteType_projection D T,
-    hasProperSupport_toSheaf_of_isProper B S hS (D.space T).2
-      ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom
+    hasProperSupport_toSheaf_of_isProper B S hS (D.space T).property
+      ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom
       (Space.isLocallyOfFiniteType_projection D T) (Space.isProper_projection D hf T) F⟩
 
 /-- **For `f` proper, the scheme-theoretic support of a finite type quasi-coherent module on
 `X_T` is proper over `T`.** -/
 theorem isProper_schemeTheoreticSupport_of_isProper (hf : IsProper B S hS D.f.hom)
-    (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (T : SchemesOver D.Y) (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F) :
     IsProper B S hS ((schemeTheoreticSupport B S hS (D.space T) F).ι ≫ (D.projection T).hom) :=
   Space.isProper_schemeTheoreticSupport_of_isProper B S hS (D.space T)
@@ -101,9 +102,9 @@ theorem isProper_schemeTheoreticSupport_of_isProper (hf : IsProper B S hS D.f.ho
 `X_T` flat over `T`**: the proper-support condition of Stacks 08KB holds automatically. -/
 @[simps T F]
 def objectOfIsProper (hf : IsProper B S hS D.f.hom) (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) (hqc : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) (hqc : F.IsQuasicoherentOnSite)
     (hfp : F.IsFinitePresentationOnSite)
-    (hflat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F) : CoherentObject D where
+    (hflat : IsFlatOver B S hS (D.space T).property (D.projection T).hom F) : CoherentObject D where
   T := T
   F := F
   quasicoherent := hqc
@@ -128,11 +129,11 @@ theorem isProper_projection (hf : IsProper B S hS D.f.hom) (T : SchemesOver D.Y)
 
 /-- **For `f` proper, a module of finite type on `X_T` has support proper over `T`.** -/
 theorem isProperlySupportedOver_of_isProper (hf : IsProper B S hS D.f.hom)
-    (T : SchemesOver D.Y) (G : Modules.{u, u} B S hS (D.space T).1 (D.space T).2)
+    (T : SchemesOver D.Y) (G : Modules.{u, u} B S hS (D.space T).obj (D.space T).property)
     [SheafOfModules.IsFiniteTypeOnSite G] :
     D.IsProperlySupportedOver T G :=
-  hasProperSupport_toSheaf_of_isProper B S hS (D.space T).2
-    ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom
+  hasProperSupport_toSheaf_of_isProper B S hS (D.space T).property
+    ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom
     (D.isLocallyOfFiniteType_projection T) (D.isProper_projection hf T) G
 
 /-- **For `f` proper, `Quot_{F/X/Y}(T) = Q^{fp}_{F/X/Y}(T)`**: a finitely presented quotient

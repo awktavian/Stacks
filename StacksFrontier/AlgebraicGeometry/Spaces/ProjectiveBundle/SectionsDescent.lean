@@ -69,7 +69,7 @@ theorem comp_homOfPoints (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ F) :
     g ≫ homOfPoints k hk = k T g := by
   apply yonedaEquiv.injective
   rw [yonedaEquiv_comp]
-  show yonedaEquiv (k T (yonedaEquiv.symm (yonedaEquiv g))) = _
+  change yonedaEquiv (k T (yonedaEquiv.symm (yonedaEquiv g))) = _
   rw [Equiv.symm_apply_apply]
 
 end HomOfPoints
@@ -91,14 +91,14 @@ variable {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (p : F ⟶ G)
 restriction of `x`. -/
 theorem yoneda_map_comp_point_comp {T T' : BigFppfOver B S hS} (h : T' ⟶ T)
     {x : yoneda.obj T ⟶ G} (u : {u : yoneda.obj T ⟶ F // u ≫ p = x}) :
-    (yoneda.map h ≫ u.1) ≫ p = yoneda.map h ≫ x := by
-  rw [Category.assoc, u.2]
+    (yoneda.map h ≫ u.val) ≫ p = yoneda.map h ≫ x := by
+  rw [Category.assoc, u.property]
 
 /-- The same, for a point given only up to equality. -/
 theorem yoneda_map_comp_point_comp_of_eq {T T' : BigFppfOver B S hS} (h : T' ⟶ T)
     {x : yoneda.obj T ⟶ G} {x' : yoneda.obj T' ⟶ G} (hx : yoneda.map h ≫ x = x')
     (u : {u : yoneda.obj T ⟶ F // u ≫ p = x}) :
-    (yoneda.map h ≫ u.1) ≫ p = x' := by
+    (yoneda.map h ≫ u.val) ≫ p = x' := by
   rw [yoneda_map_comp_point_comp p h u, hx]
 
 /-- A point `x` of the target followed by a section of `p` lies over `x`. -/
@@ -108,10 +108,10 @@ theorem comp_section_comp {T : BigFppfOver B S hS} (x : yoneda.obj T ⟶ G) {s :
 
 end PointLemmas
 
-variable (X : AlgebraicSpaces B S hS) (E : Modules.{u, u} B S hS X.1 X.2)
+variable (X : AlgebraicSpaces B S hS) (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- The pullback of a class of invertible quotients of `ℰ` to a scheme point `g` of `X`. -/
-abbrev pointRestrictClass (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1) :
+abbrev pointRestrictClass (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.obj) :
     InvertibleQuotientClass X E → InvertibleQuotientClass (yonedaSpace B S hS T)
       ((modulePullback B S hS (pointHom g)).obj E) :=
   invertibleQuotientBaseChangeClass (pointHom g) (Iso.refl _)
@@ -125,7 +125,7 @@ abbrev yonedaSpaceMap {T T' : BigFppfOver B S hS} (h : T' ⟶ T) :
 /-- Restricting a class of invertible quotients to a point and then along a morphism of test
 objects is restricting it to the composite point. -/
 theorem pointRestrictClass_comp (T T' : BigFppfOver B S hS) (h : T' ⟶ T)
-    (g : yoneda.obj T ⟶ X.1) (c : InvertibleQuotientClass X E) :
+    (g : yoneda.obj T ⟶ X.obj) (c : InvertibleQuotientClass X E) :
     invertibleQuotientBaseChangeClass (yonedaSpaceMap h)
         ((modulePullbackCompIso B S hS (yonedaSpaceMap h) (pointHom g)).app E).symm
         (pointRestrictClass X E T g c) =
@@ -138,21 +138,21 @@ theorem pointRestrictClass_comp (T T' : BigFppfOver B S hS) (h : T' ⟶ T)
   rfl
 
 variable {P : AlgebraicSpaces B S hS} (π : P ⟶ X)
-  (e : ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1),
-    {u : yoneda.obj T ⟶ P.1 // u ≫ π.hom = g} ≃
+  (e : ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.obj),
+    {u : yoneda.obj T ⟶ P.obj // u ≫ π.hom = g} ≃
       InvertibleQuotientClass (yonedaSpace B S hS T) ((modulePullback B S hS (pointHom g)).obj E))
-  (he : ∀ (T T' : BigFppfOver B S hS) (h : T' ⟶ T) (g : yoneda.obj T ⟶ X.1)
-    (u : {u : yoneda.obj T ⟶ P.1 // u ≫ π.hom = g}),
-    e T' (yoneda.map h ≫ g) ⟨yoneda.map h ≫ u.1, yoneda_map_comp_point_comp π.hom h u⟩ =
+  (he : ∀ (T T' : BigFppfOver B S hS) (h : T' ⟶ T) (g : yoneda.obj T ⟶ X.obj)
+    (u : {u : yoneda.obj T ⟶ P.obj // u ≫ π.hom = g}),
+    e T' (yoneda.map h ≫ g) ⟨yoneda.map h ≫ u.val, yoneda_map_comp_point_comp π.hom h u⟩ =
       invertibleQuotientBaseChangeClass (yonedaSpaceMap h)
         ((modulePullbackCompIso B S hS (yonedaSpaceMap h) (pointHom g)).app E).symm (e T g u))
 
 include he in
 /-- The naturality hypothesis, at a point given as a composite only up to equality. -/
 theorem pointsEquiv_natural_of_eq (T T' : BigFppfOver B S hS) (h : T' ⟶ T)
-    (g : yoneda.obj T ⟶ X.1) (g' : yoneda.obj T' ⟶ X.1) (hg : yoneda.map h ≫ g = g')
-    (u : {u : yoneda.obj T ⟶ P.1 // u ≫ π.hom = g}) :
-    e T' g' ⟨yoneda.map h ≫ u.1, yoneda_map_comp_point_comp_of_eq π.hom h hg u⟩ =
+    (g : yoneda.obj T ⟶ X.obj) (g' : yoneda.obj T' ⟶ X.obj) (hg : yoneda.map h ≫ g = g')
+    (u : {u : yoneda.obj T ⟶ P.obj // u ≫ π.hom = g}) :
+    e T' g' ⟨yoneda.map h ≫ u.val, yoneda_map_comp_point_comp_of_eq π.hom h hg u⟩ =
       invertibleQuotientBaseChangeClass (yonedaSpaceMap h)
         (eqToIso (congrArg (fun k => (modulePullback B S hS (pointHom k)).obj E) hg.symm) ≪≫
           ((modulePullbackCompIso B S hS (yonedaSpaceMap h) (pointHom g)).app E).symm)
@@ -164,20 +164,20 @@ theorem pointsEquiv_natural_of_eq (T T' : BigFppfOver B S hS) (h : T' ⟶ T)
 /-- The point of `P` over a scheme point `g` of `X` attached to a class `c` of invertible
 quotients of `ℰ`: the one corresponding to the pullback of `c` to `g`. -/
 def pointOfClass (c : InvertibleQuotientClass X E) (T : BigFppfOver B S hS)
-    (g : yoneda.obj T ⟶ X.1) : yoneda.obj T ⟶ P.1 :=
-  ((e T g).symm (pointRestrictClass X E T g c)).1
+    (g : yoneda.obj T ⟶ X.obj) : yoneda.obj T ⟶ P.obj :=
+  ((e T g).symm (pointRestrictClass X E T g c)).val
 
 /-- The point `pointOfClass X E π e c T g` of `P` lies over `g`. -/
 theorem pointOfClass_comp (c : InvertibleQuotientClass X E) (T : BigFppfOver B S hS)
-    (g : yoneda.obj T ⟶ X.1) : pointOfClass X E π e c T g ≫ π.hom = g :=
-  ((e T g).symm (pointRestrictClass X E T g c)).2
+    (g : yoneda.obj T ⟶ X.obj) : pointOfClass X E π e c T g ≫ π.hom = g :=
+  ((e T g).symm (pointRestrictClass X E T g c)).property
 
 /-- A point over `g` corresponds to the pullback of `c` to `g` exactly when it is
 `pointOfClass X E π e c T g`. -/
 private theorem pointsEquiv_eq_pointRestrictClass_iff (c : InvertibleQuotientClass X E)
-    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1)
-    (u : {u : yoneda.obj T ⟶ P.1 // u ≫ π.hom = g}) :
-    e T g u = pointRestrictClass X E T g c ↔ u.1 = pointOfClass X E π e c T g := by
+    (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.obj)
+    (u : {u : yoneda.obj T ⟶ P.obj // u ≫ π.hom = g}) :
+    e T g u = pointRestrictClass X E T g c ↔ u.val = pointOfClass X E π e c T g := by
   rw [← Equiv.eq_symm_apply, Subtype.ext_iff]
   rfl
 
@@ -185,7 +185,7 @@ include he in
 /-- The points `pointOfClass X E π e c` are compatible with restriction along morphisms of test
 objects. -/
 theorem pointOfClass_natural (c : InvertibleQuotientClass X E) (T T' : BigFppfOver B S hS)
-    (h : T' ⟶ T) (g : yoneda.obj T ⟶ X.1) :
+    (h : T' ⟶ T) (g : yoneda.obj T ⟶ X.obj) :
     pointOfClass X E π e c T' (yoneda.map h ≫ g) = yoneda.map h ≫ pointOfClass X E π e c T g := by
   have := he T T' h g ((e T g).symm (pointRestrictClass X E T g c))
   rw [Equiv.apply_symm_apply, pointRestrictClass_comp] at this
@@ -199,7 +199,7 @@ def sectionOfClass (c : InvertibleQuotientClass X E) : X ⟶ P :=
 /-- Precomposing the section attached to `c` with a point `g` of `X` gives
 `pointOfClass X E π e c T g`. -/
 theorem comp_sectionOfClass_hom (c : InvertibleQuotientClass X E) (T : BigFppfOver B S hS)
-    (g : yoneda.obj T ⟶ X.1) :
+    (g : yoneda.obj T ⟶ X.obj) :
     g ≫ (sectionOfClass X E π e he c).hom = pointOfClass X E π e c T g :=
   comp_homOfPoints (pointOfClass X E π e c)
     (fun T T' h g => pointOfClass_natural X E π e he c T T' h g) T g
@@ -209,13 +209,13 @@ theorem sectionOfClass_comp (c : InvertibleQuotientClass X E) :
     sectionOfClass X E π e he c ≫ π = 𝟙 X := by
   ext1
   refine hom_ext_yoneda fun T g => ?_
-  show g ≫ (sectionOfClass X E π e he c).hom ≫ π.hom = g ≫ 𝟙 X.1
+  change g ≫ (sectionOfClass X E π e he c).hom ≫ π.hom = g ≫ 𝟙 X.obj
   rw [← Category.assoc, comp_sectionOfClass_hom X E π e he c T g, pointOfClass_comp,
     Category.comp_id]
 
 /-- The family of classes of invertible quotients on the étale charts of `X` attached to a
 section of `π`: at a chart `U`, the class corresponding to the point `U ⟶ X ⟶ P`. -/
-def chartClassOfSection (σ : X ⟶ P) (hσ : σ ≫ π = 𝟙 X) (U : SmallEtale B S hS X.1) :
+def chartClassOfSection (σ : X ⟶ P) (hσ : σ ≫ π = 𝟙 X) (U : SmallEtale B S hS X.obj) :
     InvertibleQuotientClass (chartSpace B S hS X U) ((chartModuleRestriction B S hS X U).obj E) :=
   e U.obj.left U.obj.hom
     ⟨U.obj.hom ≫ σ.hom, comp_section_comp π.hom _ (congrArg InducedCategory.Hom.hom hσ)⟩
@@ -226,15 +226,15 @@ compatible with the transition morphisms. -/
 theorem isCompatible_chartClassOfSection (σ : X ⟶ P) (hσ : σ ≫ π = 𝟙 X) :
     IsCompatibleChartQuotientFamily X E (chartClassOfSection X E π e σ hσ) := by
   intro V U f
-  have hσ' : σ.hom ≫ π.hom = 𝟙 X.1 := congrArg InducedCategory.Hom.hom hσ
+  have hσ' : σ.hom ≫ π.hom = 𝟙 X.obj := congrArg InducedCategory.Hom.hom hσ
   have h := pointsEquiv_natural_of_eq X E π e he U.obj.left V.obj.left f.hom.left U.obj.hom
     V.obj.hom (CostructuredArrow.w f.hom) ⟨U.obj.hom ≫ σ.hom, comp_section_comp π.hom _ hσ'⟩
   have hsub : (⟨V.obj.hom ≫ σ.hom, comp_section_comp π.hom _ hσ'⟩ :
-        {u : yoneda.obj V.obj.left ⟶ P.1 // u ≫ π.hom = V.obj.hom}) =
+        {u : yoneda.obj V.obj.left ⟶ P.obj // u ≫ π.hom = V.obj.hom}) =
       ⟨yoneda.map f.hom.left ≫ U.obj.hom ≫ σ.hom, by
         simpa only [Category.assoc, hσ', Category.comp_id] using CostructuredArrow.w f.hom⟩ :=
     Subtype.ext (by
-      show V.obj.hom ≫ σ.hom = yoneda.map f.hom.left ≫ U.obj.hom ≫ σ.hom
+      change V.obj.hom ≫ σ.hom = yoneda.map f.hom.left ≫ U.obj.hom ≫ σ.hom
       rw [← Category.assoc, CostructuredArrow.w f.hom])
   have hiso : (chartModuleRestrictionTransitions B S hS X E f).symm =
       eqToIso (congrArg (fun k => (modulePullback B S hS (pointHom k)).obj E)
@@ -254,7 +254,7 @@ def classOfSection (σ : X ⟶ P) (hσ : σ ≫ π = 𝟙 X) : InvertibleQuotien
 /-- The restriction of `classOfSection X E π e he σ hσ` to an étale chart `U` of `X` is
 `chartClassOfSection X E π e σ hσ U`. -/
 theorem chartRestrictClass_classOfSection (σ : X ⟶ P) (hσ : σ ≫ π = 𝟙 X)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     chartRestrictClass X E U (classOfSection X E π e he σ hσ) =
       chartClassOfSection X E π e σ hσ U :=
   (exists_chartRestrictClass_eq X E _
@@ -272,11 +272,11 @@ theorem classOfSection_sectionOfClass (c : InvertibleQuotientClass X E) :
 /-- The section attached to the class `classOfSection X E π e he σ hσ` is `σ`. -/
 theorem sectionOfClass_classOfSection (σ : X ⟶ P) (hσ : σ ≫ π = 𝟙 X) :
     sectionOfClass X E π e he (classOfSection X E π e he σ hσ) = σ := by
-  obtain ⟨U, b, hsurj, hetale⟩ := X.2.exists_atlas
+  obtain ⟨U, b, hsurj, hetale⟩ := X.property.exists_atlas
   ext1
-  refine hom_ext_of_etale_atlas B S hS X.2.isSheaf P.2.isSheaf b hsurj hetale ?_
+  refine hom_ext_of_etale_atlas B S hS X.property.isSheaf P.property.isSheaf b hsurj hetale ?_
   rw [comp_sectionOfClass_hom, pointOfClass]
-  let V : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk b, hetale⟩
+  let V : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk b, hetale⟩
   have hV := chartRestrictClass_classOfSection X E π e he σ hσ V
   change pointRestrictClass X E U b _ = e U b _ at hV
   rw [hV, Equiv.symm_apply_apply]
@@ -284,9 +284,9 @@ theorem sectionOfClass_classOfSection (σ : X ⟶ P) (hσ : σ ≫ π = 𝟙 X) 
 
 /-- **The sections of `π` are the classes of invertible quotients of `ℰ`.** -/
 def sectionsEquivOfPointsEquiv : { σ : X ⟶ P // σ ≫ π = 𝟙 X } ≃ InvertibleQuotientClass X E where
-  toFun σ := classOfSection X E π e he σ.1 σ.2
+  toFun σ := classOfSection X E π e he σ.val σ.property
   invFun c := ⟨sectionOfClass X E π e he c, sectionOfClass_comp X E π e he c⟩
-  left_inv σ := Subtype.ext (sectionOfClass_classOfSection X E π e he σ.1 σ.2)
+  left_inv σ := Subtype.ext (sectionOfClass_classOfSection X E π e he σ.val σ.property)
   right_inv c := classOfSection_sectionOfClass X E π e he c
 
 /-- **The bijection is characterized pointwise**: it sends a section `σ` to the class `c` exactly
@@ -295,13 +295,14 @@ pullback of `c` to `g`. -/
 theorem sectionsEquivOfPointsEquiv_eq_iff (σ : { σ : X ⟶ P // σ ≫ π = 𝟙 X })
     (c : InvertibleQuotientClass X E) :
     sectionsEquivOfPointsEquiv X E π e he σ = c ↔
-      ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.1),
-        e T g ⟨g ≫ σ.1.hom, comp_section_comp π.hom g (congrArg InducedCategory.Hom.hom σ.2)⟩ =
+      ∀ (T : BigFppfOver B S hS) (g : yoneda.obj T ⟶ X.obj),
+        e T g ⟨g ≫ σ.val.hom,
+            comp_section_comp π.hom g (congrArg InducedCategory.Hom.hom σ.property)⟩ =
           pointRestrictClass X E T g c := by
   constructor
   · rintro rfl T g
     have h := comp_sectionOfClass_hom X E π e he (sectionsEquivOfPointsEquiv X E π e he σ) T g
-    have hσ : sectionOfClass X E π e he (sectionsEquivOfPointsEquiv X E π e he σ) = σ.1 :=
+    have hσ : sectionOfClass X E π e he (sectionsEquivOfPointsEquiv X E π e he σ) = σ.val :=
       congrArg Subtype.val ((sectionsEquivOfPointsEquiv X E π e he).symm_apply_apply σ)
     rw [hσ] at h
     exact (pointsEquiv_eq_pointRestrictClass_iff X E π e _ T g _).2 h
@@ -310,7 +311,7 @@ theorem sectionsEquivOfPointsEquiv_eq_iff (σ : { σ : X ⟶ P // σ ≫ π = �
     refine Subtype.ext ?_
     ext1
     refine hom_ext_yoneda fun T g => ?_
-    show g ≫ σ.1.hom = g ≫ (sectionOfClass X E π e he c).hom
+    change g ≫ σ.val.hom = g ≫ (sectionOfClass X E π e he c).hom
     rw [comp_sectionOfClass_hom]
     exact (pointsEquiv_eq_pointRestrictClass_iff X E π e c T g _).1 (h T g)
 

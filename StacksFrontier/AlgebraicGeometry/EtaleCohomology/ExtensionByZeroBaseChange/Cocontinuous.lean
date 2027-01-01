@@ -43,16 +43,16 @@ site of `U` to the small étale site of `X`: under the equivalence of the small 
 functor of that slice, which is cocontinuous. -/
 public instance smallEtalePostcompose_isCocontinuous :
     (smallEtalePostcompose B X hX U).IsCocontinuous
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (SmallEtale.topology B X hX) := by
   have hslice : (smallEtaleEquivalenceOver B X hX U).functor.IsCocontinuous
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       ((SmallEtale.topology B X hX).over U) := by
     rw [← smallEtaleEquivalenceOver_topology B X hX U]
     infer_instance
   rw [← smallEtaleEquivalenceOver_restriction B X hX U]
   exact isCocontinuous_comp (smallEtaleEquivalenceOver B X hX U).functor (Over.forget U)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     ((SmallEtale.topology B X hX).over U)
 
 end AlgebraicGeometry

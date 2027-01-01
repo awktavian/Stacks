@@ -166,7 +166,7 @@ fundamental cycle `[Y]` to `1`. -/
 def cycleDegree (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y ⟶ D.space) (hY : D.IsGood sY)
     {p : X ⟶ Y} (hbase : p ≫ sY = sX) (hp : IsProper D.site D.base D.base_mem p)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sX 0) : ℤ :=
-  (properPushforward D sX hX sY hY hbase hp.2.1.2 0 α).1 W
+  (properPushforward D sX hX sY hY hbase hp.2.1.2 0 α).val W
 
 /-- **Stacks 0ESH, in the shape in which this library presents a cycle.** Let `p : X ⟶ Y` be a
 proper morphism of good algebraic spaces over the base with `|Y|` a single point and with the
@@ -199,7 +199,7 @@ theorem cycleDegree_eq_finsum (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y �
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sX 0) :
     cycleDegree D sX hX sY hY hbase hp W α =
-      ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X, α.1 Z *
+      ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X, α.val Z *
         (cycleResidueDegree D sX hX sY hY p
           (Z.ambientGenericPoint D.site D.base D.base_mem) : ℤ) := by
   have huniv : {Z : IntegralClosedSubspace D.site D.base D.base_mem X |
@@ -208,10 +208,10 @@ theorem cycleDegree_eq_finsum (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y �
       cycleImageSubspace_eq_of_subsingleton_points D sY hY hpt p Z W
   rw [cycleDegree, properPushforward_coe, properPushforwardCoeff, huniv, finsum_mem_univ]
   refine finsum_congr fun Z => ?_
-  by_cases hZ : α.1 Z = 0
+  by_cases hZ : α.val Z = 0
   · rw [hZ, zero_mul, zero_mul]
   · have hd : deltaDimension D sY (cycleImageSubspace D sY hY p Z) = deltaDimension D sX Z := by
-      rw [cycleImageSubspace_eq_of_subsingleton_points D sY hY hpt p Z W, α.2.2 Z hZ]
+      rw [cycleImageSubspace_eq_of_subsingleton_points D sY hY hpt p Z W, α.property.2 Z hZ]
       exact hδ _
     rw [properPushforwardWeight_eq_cycleResidueDegree D sX hX sY hY p hd]
 
@@ -238,14 +238,14 @@ theorem cycleDegree_eq_sum (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY : Y ⟶ D
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sX 0)
     {J : Type v} [Fintype J] (Z : J → IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hZ : Function.Injective Z) (n : J → ℤ) (hn : ∀ i, α.1 (Z i) = n i)
+    (hZ : Function.Injective Z) (n : J → ℤ) (hn : ∀ i, α.val (Z i) = n i)
     (hsupp : ∀ T : IntegralClosedSubspace D.site D.base D.base_mem X,
-      (∀ i, Z i ≠ T) → α.1 T = 0) :
+      (∀ i, Z i ≠ T) → α.val T = 0) :
     cycleDegree D sX hX sY hY hbase hp W α =
       ∑ i : J, n i * (cycleResidueDegree D sX hX sY hY p
         ((Z i).ambientGenericPoint D.site D.base D.base_mem) : ℤ) := by
   have hrange : ∀ T ∈ Function.support (fun T : IntegralClosedSubspace D.site D.base D.base_mem X
-      => α.1 T * (cycleResidueDegree D sX hX sY hY p
+      => α.val T * (cycleResidueDegree D sX hX sY hY p
         (T.ambientGenericPoint D.site D.base D.base_mem) : ℤ)),
       T ∈ (Set.univ : Set (IntegralClosedSubspace D.site D.base D.base_mem X)) ↔
         T ∈ Set.range Z := by

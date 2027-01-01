@@ -233,7 +233,7 @@ theorem spacesBaseChange_pushforward_compTypeU_assoc (f : V ⟶ W) (g : W ⟶ X)
 of the small étale topoi obey the associativity cocycle law. -/
 @[stacks 03G2 "part (3), associativity of the composition isomorphism"]
 theorem smallToposMorphismTypeU_comp_assoc (f : V ⟶ W) (g : W ⟶ X) (h : X ⟶ Y)
-    (M : Sheaf (SmallEtale.topology B S hS V.1) (Type u)) :
+    (M : Sheaf (SmallEtale.topology B S hS V.obj) (Type u)) :
     (smallToposMorphismTypeU B S hS h).pushforward.map
           ((smallToposMorphismTypeU_comp B S hS f g).hom.app M) ≫
         (smallToposMorphismTypeU_comp B S hS (f ≫ g) h).hom.app M =
@@ -268,7 +268,7 @@ obeys the associativity cocycle law.  On the underlying sheaves of sets the firs
 identity and the second is the comparison of Stacks 03G2, part (3), so this is
 `AlgebraicGeometry.Space.smallToposMorphismTypeU_comp_assoc`. -/
 theorem pushforwardModulesCompAt_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
-    (M : Modules.{u, u} B S hS W.1 W.2) :
+    (M : Modules.{u, u} B S hS W.obj W.property) :
     (smallEtaleRingedToposHom B S hS h).pushforwardModules.map
           ((pushforwardModulesCompAt B S hS f g).hom.app M) ≫
         (pushforwardModulesCompAt B S hS (f ≫ g) h).hom.app M =
@@ -276,7 +276,8 @@ theorem pushforwardModulesCompAt_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
           ((smallEtaleRingedToposHom B S hS f).pushforwardModules.obj M) ≫
         (pushforwardModulesCompAt B S hS f (g ≫ h)).hom.app M := by
   refine hom_ext_moduleSheafFunctor
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)) ?_
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O)) ?_
   simp only [pushforwardModulesCompAt, Iso.trans_hom, Iso.symm_hom, NatTrans.comp_app,
     pushforwardModulesCompTransport, RingedToposHom.pushforwardModulesIsoOfNatIso,
     NatIso.ofComponents_hom_app, RingedToposHom.pushforwardModulesIsoAppOfNatIso,
@@ -284,7 +285,8 @@ theorem pushforwardModulesCompAt_assoc (f : W ⟶ X) (g : X ⟶ Y) (h : Y ⟶ Z)
     RingedToposHom.pushforwardModulesCompIsoApp]
   exact smallToposMorphismTypeU_comp_assoc B S hS f g h
     ((Sheaf.moduleSheafFunctor
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS W.1 W.2).O))).obj M)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS W.obj W.property).O))).obj M)
 
 end AlgebraicGeometry.Space
 

@@ -55,7 +55,7 @@ section HsiteHEq
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (Φ : ∀ {X Y : AlgebraicSpaces B S hS}, (X ⟶ Y) →
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2)
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property)
   (κ : ∀ {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z), Φ g ⋙ Φ f ≅ Φ (f ≫ g))
 
 /-- **The hypothesis `hsite` of the target square at `r = 𝟙`, for a family heterogeneously
@@ -71,7 +71,7 @@ theorem modulePullback_map_comp_idIso_app_hom_comp_id_of_heq
     (hΦ : HEq (@Φ) (@modulePullback B S hS)) (hκ : HEq (@κ) (@modulePullbackCompIso B S hS))
     {R Fs Y : AlgebraicSpaces B S hS} {v : R ⟶ Y} {c : R ⟶ Fs} {q : Fs ⟶ R}
     {r : R ⟶ R} (hcq : c ≫ q = r) (hv : r ≫ v = v)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {Zr Zcq : Modules.{u, u} B S hS R.1 R.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {Zr Zcq : Modules.{u, u} B S hS R.obj R.property}
     {ζ : (Φ v).obj M ≅ Zr} {ρr : (Φ r).obj Zr ≅ Zcq} {Fc : Zcq ⟶ Zr}
     {τv : (Φ (r ≫ v)).obj M ⟶ (Φ v).obj M} (hτv : τv = eqToHom (congrArg (fun k => (Φ k).obj M) hv))
     (hr : r = 𝟙 R) (hZcq : Zcq = Zr) (hρ : HEq ρr ((modulePullbackIdIso B S hS R).app Zr))

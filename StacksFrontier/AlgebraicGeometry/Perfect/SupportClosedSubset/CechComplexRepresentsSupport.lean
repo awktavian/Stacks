@@ -119,7 +119,7 @@ public def mapHomologyIso {A B : Type*} [Category* A] [Category* B] [Abelian A] 
 public theorem isEmpty_ordIndex_of_le {c p : ℕ} (h : c ≤ p) :
     IsEmpty (CechCochains.OrdIndex (I := Fin c) p) := by
   refine ⟨fun s => ?_⟩
-  have hc := Fintype.card_le_of_injective s.1 s.2.injective
+  have hc := Fintype.card_le_of_injective s.val s.property.injective
   simp only [Fintype.card_fin] at hc
   omega
 

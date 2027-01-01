@@ -93,12 +93,12 @@ abbrev zariskiReading (T : BigFppfOver B S hS)
 variable {X : AlgebraicSpaces B S hS}
 
 /-- A scheme point of an algebraic space, as a morphism of algebraic spaces. -/
-abbrev pointHom {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.1) : yonedaSpace B S hS T ⟶ X :=
+abbrev pointHom {T : BigFppfOver B S hS} (f : yoneda.obj T ⟶ X.obj) : yonedaSpace B S hS T ⟶ X :=
   ObjectProperty.homMk f
 
 /-- The pullback of a graded algebra on `X` to the small étale site of a scheme point. -/
 abbrev etalePointAlgebra (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) :
     SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS (yonedaSpace B S hS T)) :=
   (gradedPull (X := smallEtaleRingedTopos B S hS (yonedaSpace B S hS T))
     (Y := smallEtaleRingedTopos B S hS X)
@@ -107,9 +107,9 @@ abbrev etalePointAlgebra (A : SheafOfModules.GradedAlgebra.{u, u} (structureRing
 /-- Commutativity passes to the pullback to a scheme point. -/
 theorem etalePointAlgebra_mul_comm
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (hA : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (A.piece i).val.obj U)
+    (hA : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (A.piece i).val.obj U)
       (b : (A.piece j).val.obj U), HEq ((A.mul i j).app U a b) ((A.mul j i).app U b a))
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1) (i j : ℤ)
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj) (i j : ℤ)
     (U : (SmallEtale B S hS (yoneda.obj T))ᵒᵖ)
     (a : ((etalePointAlgebra A T f).piece i).val.obj U)
     (b : ((etalePointAlgebra A T f).piece j).val.obj U) :
@@ -123,7 +123,7 @@ theorem etalePointAlgebra_mul_comm
 theorem etalePointAlgebra_eq_zero
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X)) (n : ℤ)
     (hn : Limits.IsZero (A.piece n))
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.1)
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X.obj)
     (U : (SmallEtale B S hS (yoneda.obj T))ᵒᵖ)
     (x : ((etalePointAlgebra A T f).piece n).val.obj U) : x = 0 :=
   have := (modulePullbackAdjunction B S hS (pointHom f)).isLeftAdjoint
@@ -152,7 +152,7 @@ variable (s : RelativeProjSituation.{u, u})
 the algebraic space, as graded algebra data of Situation 01NN on the scheme of the test object:
 the pullback of `𝒜` to the small étale site of the represented algebraic space, read on the
 Zariski opens of the scheme. -/
-def pointAlgebra (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1) :
+def pointAlgebra (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj) :
     Stacks.AlgebraicGeometry.RelativeProjBridge.SheafGradedAlgebra
       ((BigFppfOver.toScheme s.site s.base s.containsBase).obj T) :=
   Stacks.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra
@@ -170,7 +170,7 @@ of the point, with commutativity, the vanishing in negative degrees and quasi-co
 `AlgebraicGeometry.Space.etalePointAlgebra_eq_zero` and
 `AlgebraicGeometry.Space.isQuasicoherent_zariskiReading_piece`. -/
 theorem pointAlgebra_def (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) :
+    (f : yoneda.obj T ⟶ s.space.obj) :
     s.pointAlgebra T f =
       Stacks.AlgebraicGeometry.SheafSymmetricAlgebra.toSheafGradedAlgebra
         (zariskiReading T (etalePointAlgebra s.algebra T f))
@@ -184,7 +184,7 @@ theorem pointAlgebra_def (T : BigFppfOver s.site s.base s.containsBase)
 /-- The homogeneous pieces of the restriction `f^*𝒜` are the Zariski readings of the pullbacks of
 the homogeneous pieces of `𝒜`. -/
 theorem pointAlgebra_piece (T : BigFppfOver s.site s.base s.containsBase)
-    (f : yoneda.obj T ⟶ s.space.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ s.space.obj) (n : ℤ) :
     (s.pointAlgebra T f).piece n =
       (zariskiReading T (etalePointAlgebra s.algebra T f)).piece n := by
   rw [pointAlgebra_def]

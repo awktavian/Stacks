@@ -211,7 +211,7 @@ theorem existsUnique_twoIso_of_isoClassMap_eq_univ {G H : 𝒮 ⥤ 𝒯} (hG : G
   have hx := congrArg (fun t : p.isoClassPresheaf ⟶ q.isoClassPresheaf =>
     t.app (op (p.obj x)) (isoClassMk p (⟨x, rfl⟩ : p.Fiber (p.obj x)))) h
   obtain ⟨e⟩ := exists_iso_of_isoClassMk_eq hx
-  exact ⟨Fiber.fiberInclusion.map e.hom, e.hom.2⟩
+  exact ⟨Fiber.fiberInclusion.map e.hom, e.hom.property⟩
 
 end TwoIso
 
@@ -241,7 +241,7 @@ the restriction of `[y]` along `p(ψ)`; applying `φ` and using its naturality, 
 restriction of `φ([y])`, that is the class of a pullback of the chosen representative of
 `φ([y])`. -/
 lemma exists_isHomLift_isoClassLiftFiber_univ {x y : 𝒮} (ψ : x ⟶ y) :
-    ∃ χ : (isoClassLiftFiberUniv φ x).1 ⟶ (isoClassLiftFiberUniv φ y).1,
+    ∃ χ : (isoClassLiftFiberUniv φ x).val ⟶ (isoClassLiftFiberUniv φ y).val,
       q.IsHomLift (p.map ψ) χ := by
   have hcart : p.IsCartesian (p.map ψ) ψ :=
     have := hp.isFiberedInGroupoids.isStronglyCartesian ψ
@@ -257,15 +257,17 @@ lemma exists_isHomLift_isoClassLiftFiber_univ {x y : 𝒮} (ψ : x ⟶ y) :
       ← isoClassMk_isoClassLiftFiber_univ φ y, isoClassPresheaf_map_isoClassMk]
   obtain ⟨e⟩ := exists_iso_of_isoClassMk_eq key
   refine ⟨Fiber.fiberInclusion.map e.hom ≫
-    IsPreFibered.pullbackMap (isoClassLiftFiberUniv φ y).2 (p.map ψ), ?_⟩
+    IsPreFibered.pullbackMap (isoClassLiftFiberUniv φ y).property (p.map ψ), ?_⟩
   exact isHomLift_comp_of_isHomLift_id q (Fiber.fiberInclusion.map e.hom)
-    (IsPreFibered.pullbackMap (isoClassLiftFiberUniv φ y).2 (p.map ψ)) (p.map ψ) e.hom.2
-    (IsPreFibered.pullbackMap.IsCartesian (isoClassLiftFiberUniv φ y).2 (p.map ψ)).toIsHomLift
+    (IsPreFibered.pullbackMap (isoClassLiftFiberUniv φ y).property (p.map ψ)) (p.map
+        ψ) e.hom.property
+    (IsPreFibered.pullbackMap.IsCartesian (isoClassLiftFiberUniv φ y).property
+        (p.map ψ)).toIsHomLift
 
 /-- The morphism of `𝒯` between the chosen representatives lying over `p(ψ)`. It is the *unique*
 such morphism, since the fibres of `q` are thin; that is why it is functorial. -/
 noncomputable def isoClassLiftMapUniv {x y : 𝒮} (ψ : x ⟶ y) :
-    (isoClassLiftFiberUniv φ x).1 ⟶ (isoClassLiftFiberUniv φ y).1 :=
+    (isoClassLiftFiberUniv φ x).val ⟶ (isoClassLiftFiberUniv φ y).val :=
   (exists_isHomLift_isoClassLiftFiber_univ φ ψ).choose
 
 /-- `CategoryTheory.Functor.isoClassLiftMapUniv φ ψ` lies over `p(ψ)`. -/
@@ -278,12 +280,12 @@ instance isHomLift_isoClassLiftMap_univ {x y : 𝒮} (ψ : x ⟶ y) :
 the unique morphism of `𝒯` between the chosen representatives lying over the given morphism of
 `𝒞`. Functoriality is that uniqueness. -/
 noncomputable def isoClassLiftFunctorUniv : 𝒮 ⥤ 𝒯 where
-  obj x := (isoClassLiftFiberUniv φ x).1
+  obj x := (isoClassLiftFiberUniv φ x).val
   map ψ := isoClassLiftMapUniv φ ψ
   map_id x := by
-    have h2 : q.IsHomLift (p.map (𝟙 x)) (𝟙 (isoClassLiftFiberUniv φ x).1) := by
+    have h2 : q.IsHomLift (p.map (𝟙 x)) (𝟙 (isoClassLiftFiberUniv φ x).val) := by
       rw [p.map_id]
-      exact IsHomLift.id (isoClassLiftFiberUniv φ x).2
+      exact IsHomLift.id (isoClassLiftFiberUniv φ x).property
     exact hom_unique_of_isFiberedInSetoids (p.map (𝟙 x)) (isoClassLiftMapUniv φ (𝟙 x)) _
       (isHomLift_isoClassLiftMap_univ φ (𝟙 x)) h2
   map_comp ψ χ := by
@@ -302,7 +304,7 @@ lemma isoClassLiftFunctor_map_univ {x y : 𝒮} (ψ : x ⟶ y) :
 
 /-- The functor of `CategoryTheory.Functor.isoClassLiftFunctorUniv` is a 1-morphism over `𝒞`. -/
 lemma isoClassLiftFunctor_comp_eq_univ : isoClassLiftFunctorUniv φ ⋙ q = p := by
-  refine Functor.ext (fun x => (isoClassLiftFiberUniv φ x).2) fun _ _ ψ => ?_
+  refine Functor.ext (fun x => (isoClassLiftFiberUniv φ x).property) fun _ _ ψ => ?_
   exact IsHomLift.fac' q (p.map ψ) (isoClassLiftMapUniv φ ψ)
 
 /-- At an object of an arbitrary fibre, the class of the image under
@@ -358,7 +360,7 @@ variable {p𝒳 p𝒴 p𝒵 F G}
 /-- The comparison isomorphism of an object of a fibre of the 2-fibre product is vertical. -/
 private lemma isHomLift_iso_hom_of_fiber {U : 𝒞}
     (A : (TwoFibreProductOver.structureFunctor p𝒳 p𝒴 p𝒵 F G).Fiber U) :
-    p𝒵.IsHomLift (𝟙 U) A.1.iso.hom := by
+    p𝒵.IsHomLift (𝟙 U) A.val.iso.hom := by
   obtain ⟨P, hP⟩ := A
   subst hP
   exact P.vertical
@@ -378,12 +380,12 @@ lemma twoFibreProduct_hbase_compat_univ {U : 𝒞}
       (twoFibreProductFiberFstUniv p𝒳 p𝒴 p𝒵 F G U).obj B)
     (δ : (twoFibreProductFiberSndUniv p𝒳 p𝒴 p𝒵 F G U).obj A ⟶
       (twoFibreProductFiberSndUniv p𝒳 p𝒴 p𝒵 F G U).obj B) :
-    eqToHom A.1.hy.symm ≫ p𝒴.map (Fiber.fiberInclusion.map δ) ≫ eqToHom B.1.hy
-      = eqToHom A.1.hx.symm ≫ p𝒳.map (Fiber.fiberInclusion.map γ) ≫ eqToHom B.1.hx :=
-  (eqToHom_comp_map_comp_eqToHom p𝒴 (Fiber.fiberInclusion.map δ) δ.2 A.1.hy B.1.hy
-      (A.2.trans B.2.symm)).trans
-    (eqToHom_comp_map_comp_eqToHom p𝒳 (Fiber.fiberInclusion.map γ) γ.2 A.1.hx B.1.hx
-      (A.2.trans B.2.symm)).symm
+    eqToHom A.val.hy.symm ≫ p𝒴.map (Fiber.fiberInclusion.map δ) ≫ eqToHom B.val.hy
+      = eqToHom A.val.hx.symm ≫ p𝒳.map (Fiber.fiberInclusion.map γ) ≫ eqToHom B.val.hx :=
+  (eqToHom_comp_map_comp_eqToHom p𝒴 (Fiber.fiberInclusion.map δ) δ.property A.val.hy B.val.hy
+      (A.property.trans B.property.symm)).trans
+    (eqToHom_comp_map_comp_eqToHom p𝒳 (Fiber.fiberInclusion.map γ) γ.property A.val.hx B.val.hx
+      (A.property.trans B.property.symm)).symm
 
 include hF hG in
 /-- The comparison square of `CategoryTheory.TwoFibreProductOver.Hom.mk'` commutes automatically
@@ -396,14 +398,14 @@ lemma twoFibreProduct_square_univ {U : 𝒞}
       (twoFibreProductFiberFstUniv p𝒳 p𝒴 p𝒵 F G U).obj B)
     (δ : (twoFibreProductFiberSndUniv p𝒳 p𝒴 p𝒵 F G U).obj A ⟶
       (twoFibreProductFiberSndUniv p𝒳 p𝒴 p𝒵 F G U).obj B) :
-    F.map (Fiber.fiberInclusion.map γ) ≫ B.1.iso.hom
-      = A.1.iso.hom ≫ G.map (Fiber.fiberInclusion.map δ) := by
+    F.map (Fiber.fiberInclusion.map γ) ≫ B.val.iso.hom
+      = A.val.iso.hom ≫ G.map (Fiber.fiberInclusion.map δ) := by
   refine hom_unique_of_fiber_isThin p𝒵 (𝟙 U) (hp𝒵.fiber_isThin U) _ _ ?_ ?_
   · exact isHomLift_id_comp p𝒵 _ _
-      (isHomLift_map_of_comp_eq_general hF.comp_eq (𝟙 U) (Fiber.fiberInclusion.map γ) γ.2)
+      (isHomLift_map_of_comp_eq_general hF.comp_eq (𝟙 U) (Fiber.fiberInclusion.map γ) γ.property)
       (isHomLift_iso_hom_of_fiber B)
   · exact isHomLift_id_comp p𝒵 _ _ (isHomLift_iso_hom_of_fiber A)
-      (isHomLift_map_of_comp_eq_general hG.comp_eq (𝟙 U) (Fiber.fiberInclusion.map δ) δ.2)
+      (isHomLift_map_of_comp_eq_general hG.comp_eq (𝟙 U) (Fiber.fiberInclusion.map δ) δ.property)
 
 include hF hG in
 /-- The morphism of the fibre of the 2-fibre product over `U` determined by a pair of morphisms of
@@ -418,11 +420,11 @@ def twoFibreProductFiberHomMkUniv {U : 𝒞}
   ⟨TwoFibreProductOver.Hom.mk' (Fiber.fiberInclusion.map γ) (Fiber.fiberInclusion.map δ)
       (twoFibreProduct_hbase_compat_univ γ δ) (twoFibreProduct_square_univ hF hG γ δ), by
     refine IsHomLift.of_fac' (TwoFibreProductOver.structureFunctor p𝒳 p𝒴 p𝒵 F G) (𝟙 U) _
-      A.2 B.2 ?_
-    change eqToHom A.1.hx.symm ≫ p𝒳.map (Fiber.fiberInclusion.map γ) ≫ eqToHom B.1.hx
-      = eqToHom A.2 ≫ 𝟙 U ≫ eqToHom B.2.symm
-    refine Eq.trans (eqToHom_comp_map_comp_eqToHom p𝒳 (Fiber.fiberInclusion.map γ) γ.2
-      A.1.hx B.1.hx (A.2.trans B.2.symm)) ?_
+      A.property B.property ?_
+    change eqToHom A.val.hx.symm ≫ p𝒳.map (Fiber.fiberInclusion.map γ) ≫ eqToHom B.val.hx
+      = eqToHom A.property ≫ 𝟙 U ≫ eqToHom B.property.symm
+    refine Eq.trans (eqToHom_comp_map_comp_eqToHom p𝒳 (Fiber.fiberInclusion.map γ) γ.property
+      A.val.hx B.val.hx (A.property.trans B.property.symm)) ?_
     simp only [Category.id_comp, eqToHom_trans]
     rfl⟩
 
@@ -514,7 +516,7 @@ lemma isoClassMk_twoFibreProduct_compat_univ {U : 𝒞}
     isoClassFun hF U (isoClassMk p𝒳 ((twoFibreProductFiberFstUniv p𝒳 p𝒴 p𝒵 F G U).obj P))
       = isoClassFun hG U
         (isoClassMk p𝒴 ((twoFibreProductFiberSndUniv p𝒳 p𝒴 p𝒵 F G U).obj P)) :=
-  isoClassMk_eq_of_iso (Fiber.isoMk P.1.iso (isHomLift_iso_hom_of_fiber P))
+  isoClassMk_eq_of_iso (Fiber.isoMk P.val.iso (isHomLift_iso_hom_of_fiber P))
 
 /-- The map of Stacks 04SD at `U`: the isomorphism class of an object of the fibre of the
 2-fibre product `𝒳 ×_𝒵 𝒴` over `U` goes to the pair of the isomorphism classes of its two
@@ -561,8 +563,8 @@ lemma twoFibreProductIsoClassMap_surjective_univ (U : 𝒞) :
   obtain ⟨x, rfl⟩ := isoClassMk_surjective c₁
   obtain ⟨y, rfl⟩ := isoClassMk_surjective c₂
   obtain ⟨e⟩ := exists_iso_of_isoClassMk_eq hc
-  refine ⟨isoClassMk _ ⟨TwoFibreProductOver.mk U x.1 y.1 x.2 y.2
-    (Fiber.fiberInclusion.mapIso e) e.hom.2, rfl⟩, ?_⟩
+  refine ⟨isoClassMk _ ⟨TwoFibreProductOver.mk U x.val y.val x.property y.property
+    (Fiber.fiberInclusion.mapIso e) e.hom.property, rfl⟩, ?_⟩
   refine Subtype.ext (Prod.ext ?_ ?_)
   · exact congrArg (isoClassMk p𝒳) (Subtype.ext rfl)
   · exact congrArg (isoClassMk p𝒴) (Subtype.ext rfl)

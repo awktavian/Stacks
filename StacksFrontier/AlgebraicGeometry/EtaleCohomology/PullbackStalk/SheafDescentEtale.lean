@@ -103,7 +103,7 @@ namespace AlgebraicGeometry
 variable (B : BigEtaleSite.{u}) (S : B.Scheme)
 
 /-- The morphism of schemes underlying a morphism of the small étale site of `S` is étale. -/
-public instance etale_inclusion_map_hom_left {V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V) :
+public instance etale_inclusion_map_hom_left {V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V) :
     Etale (B.inclusion.map φ.hom.left) :=
   B.etale_map_of_postcomp φ.hom.left V.obj.hom V'.obj.hom V'.property V.property (Over.w φ.hom)
 
@@ -118,12 +118,12 @@ public instance preservesPullbacks_smallEtaleForget :
 `AlgebraicGeometry.smallEtaleEquivalenceOver`: sheaves on the slice of the small étale site of `S`
 at `V` are sheaves on the small étale site of the scheme `V`. Its inverse is restriction along the
 inverse of the slice equivalence. -/
-public abbrev smallEtaleSliceSheafEquiv (V : SmallEtale B S.1 S.property) :
-    Sheaf ((SmallEtale.topology B S.1 S.property).over V) (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) (Type (u + 1)) :=
-  ((smallEtaleEquivalenceOver B S.1 S.property V).sheafCongr
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property)
-    ((SmallEtale.topology B S.1 S.property).over V) (Type (u + 1))).symm
+public abbrev smallEtaleSliceSheafEquiv (V : SmallEtale B S.obj S.property) :
+    Sheaf ((SmallEtale.topology B S.obj S.property).over V) (Type (u + 1)) ≌
+      Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) (Type (u + 1)) :=
+  ((smallEtaleEquivalenceOver B S.obj S.property V).sheafCongr
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property)
+    ((SmallEtale.topology B S.obj S.property).over V) (Type (u + 1))).symm
 
 /-- **The pseudofunctor of small étale sheaves of the objects of the small étale site of `S`,
 transported from the pseudofunctor of slices.** Its fibre over `V` is the category of sheaves of
@@ -131,9 +131,9 @@ sets on the small étale site of the scheme `V`; it is the transport of
 `CategoryTheory.GrothendieckTopology.pseudofunctorOver` along the equivalences
 `AlgebraicGeometry.smallEtaleSliceSheafEquiv`. -/
 public abbrev smallEtaleSliceSheafSystem :
-    Pseudofunctor (LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ) Cat :=
+    Pseudofunctor (LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ) Cat :=
   Pseudofunctor.transport
-    ((SmallEtale.topology B S.1 S.property).pseudofunctorOver (Type (u + 1)))
+    ((SmallEtale.topology B S.obj S.property).pseudofunctorOver (Type (u + 1)))
     (fun a => ((smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.restrict
       (_root_.AlgebraicGeometry.SmallEtaleGluing.forget B S)).obj a)
     (fun a => smallEtaleSliceSheafEquiv B S (unop a.as))
@@ -143,69 +143,70 @@ public abbrev smallEtaleSliceSheafSystem :
 /-- The slice of the small étale site of `S` at `V'`, read as the small étale site of the scheme
 `V'` and then composed into the small étale site of the scheme `V` along the morphism underlying
 `φ : V' ⟶ V`. -/
-public abbrev smallEtaleSlicePostcompose {V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V) :
-    Over V' ⥤ SmallEtale B V.obj.left.1 V.obj.left.property :=
-  (smallEtaleEquivalenceOver B S.1 S.property V').inverse ⋙
-    smallEtalePostcompose B V.obj.left.1 V.obj.left.property (SmallEtale.ofEtaleHom B φ.hom.left)
+public abbrev smallEtaleSlicePostcompose {V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V) :
+    Over V' ⥤ SmallEtale B V.obj.left.obj V.obj.left.property :=
+  (smallEtaleEquivalenceOver B S.obj S.property V').inverse ⋙
+    smallEtalePostcompose B V.obj.left.obj V.obj.left.property (SmallEtale.ofEtaleHom B φ.hom.left)
 
 /-- `AlgebraicGeometry.smallEtaleSlicePostcompose` is continuous, being a composite of two
 continuous functors of sites. -/
-public instance isContinuous_smallEtaleSlicePostcompose {V' V : SmallEtale B S.1 S.property}
+public instance isContinuous_smallEtaleSlicePostcompose {V' V : SmallEtale B S.obj S.property}
     (φ : V' ⟶ V) :
-    (smallEtaleSlicePostcompose B S φ).IsContinuous ((SmallEtale.topology B S.1 S.property).over V')
-      (SmallEtale.topology B V.obj.left.1 V.obj.left.property) :=
-  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B V'.obj.left.1 V'.obj.left.property) _
+    (smallEtaleSlicePostcompose B S
+        φ).IsContinuous ((SmallEtale.topology B S.obj S.property).over V')
+      (SmallEtale.topology B V.obj.left.obj V.obj.left.property) :=
+  Functor.isContinuous_comp _ _ _ (SmallEtale.topology B V'.obj.left.obj V'.obj.left.property) _
 
 /-- The first half of `AlgebraicGeometry.smallEtaleSliceOverMapPullbackIso`: the slice pullback
 along `φ`, read through the slice equivalence at the target, is restriction along
 `AlgebraicGeometry.smallEtaleSlicePostcompose`. -/
-public def smallEtaleSliceOverMapIso {V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V) :
+public def smallEtaleSliceOverMapIso {V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V) :
     (smallEtaleSliceSheafEquiv B S V).inverse ⋙
-        (SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) φ ≅
+        (SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) φ ≅
       (smallEtaleSlicePostcompose B S φ).sheafPushforwardContinuous (Type (u + 1))
-        ((SmallEtale.topology B S.1 S.property).over V')
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property) :=
+        ((SmallEtale.topology B S.obj S.property).over V')
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property) :=
   @Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
-    (Iso.refl _ : Over.map φ ⋙ (smallEtaleEquivalenceOver B S.1 S.property V).inverse ≅
+    (Iso.refl _ : Over.map φ ⋙ (smallEtaleEquivalenceOver B S.obj S.property V).inverse ≅
       smallEtaleSlicePostcompose B S φ)
     (Type (u + 1)) _
-    ((SmallEtale.topology B S.1 S.property).over V')
-    ((SmallEtale.topology B S.1 S.property).over V)
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property) _ _
+    ((SmallEtale.topology B S.obj S.property).over V')
+    ((SmallEtale.topology B S.obj S.property).over V)
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property) _ _
     (isContinuous_smallEtaleSlicePostcompose B S φ)
 
 /-- The second half of `AlgebraicGeometry.smallEtaleSliceOverMapPullbackIso`: restriction along
 composition with the morphism underlying `φ`, read through the slice equivalence at the source,
 is restriction along `AlgebraicGeometry.smallEtaleSlicePostcompose`. -/
-public def smallEtaleSlicePostcomposeIso {V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V) :
-    (smallEtalePostcompose B V.obj.left.1 V.obj.left.property
+public def smallEtaleSlicePostcomposeIso {V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V) :
+    (smallEtalePostcompose B V.obj.left.obj V.obj.left.property
         (SmallEtale.ofEtaleHom B φ.hom.left)).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B V'.obj.left.1 V'.obj.left.property)
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property) ⋙
+        (SmallEtale.topology B V'.obj.left.obj V'.obj.left.property)
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property) ⋙
         (smallEtaleSliceSheafEquiv B S V').inverse ≅
       (smallEtaleSlicePostcompose B S φ).sheafPushforwardContinuous (Type (u + 1))
-        ((SmallEtale.topology B S.1 S.property).over V')
-        (SmallEtale.topology B V.obj.left.1 V.obj.left.property) :=
+        ((SmallEtale.topology B S.obj S.property).over V')
+        (SmallEtale.topology B V.obj.left.obj V.obj.left.property) :=
   @Functor.sheafPushforwardContinuousComp' _ _ _ _ _ _ _ _ _
-    (Iso.refl _ : (smallEtaleEquivalenceOver B S.1 S.property V').inverse ⋙
-        smallEtalePostcompose B V.obj.left.1 V.obj.left.property
+    (Iso.refl _ : (smallEtaleEquivalenceOver B S.obj S.property V').inverse ⋙
+        smallEtalePostcompose B V.obj.left.obj V.obj.left.property
           (SmallEtale.ofEtaleHom B φ.hom.left) ≅ smallEtaleSlicePostcompose B S φ)
     (Type (u + 1)) _
-    ((SmallEtale.topology B S.1 S.property).over V')
-    (SmallEtale.topology B V'.obj.left.1 V'.obj.left.property)
-    (SmallEtale.topology B V.obj.left.1 V.obj.left.property) _
+    ((SmallEtale.topology B S.obj S.property).over V')
+    (SmallEtale.topology B V'.obj.left.obj V'.obj.left.property)
+    (SmallEtale.topology B V.obj.left.obj V.obj.left.property) _
     (isContinuous_smallEtalePostcompose_ofEtaleHom_source B φ.hom.left)
     (isContinuous_smallEtaleSlicePostcompose B S φ)
 
 /-- The comparison of the slice pullback with restriction along composition, with the
 identification of Stacks 03S3 removed: the composite of the two halves above. -/
-public def smallEtaleSliceMate {V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V) :
+public def smallEtaleSliceMate {V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V) :
     (smallEtaleSliceSheafEquiv B S V).inverse ⋙
-        (SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) φ ⟶
-      (smallEtalePostcompose B V.obj.left.1 V.obj.left.property
+        (SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) φ ⟶
+      (smallEtalePostcompose B V.obj.left.obj V.obj.left.property
           (SmallEtale.ofEtaleHom B φ.hom.left)).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B V'.obj.left.1 V'.obj.left.property)
-          (SmallEtale.topology B V.obj.left.1 V.obj.left.property) ⋙
+          (SmallEtale.topology B V'.obj.left.obj V'.obj.left.property)
+          (SmallEtale.topology B V.obj.left.obj V.obj.left.property) ⋙
         (smallEtaleSliceSheafEquiv B S V').inverse :=
   (smallEtaleSliceOverMapIso B S φ).hom ≫ (smallEtaleSlicePostcomposeIso B S φ).inv
 
@@ -215,10 +216,10 @@ underlying `φ` agree through the slice equivalences at `V` and at `V'`: by Stac
 image is restriction along composition, and both sides are restriction along
 `AlgebraicGeometry.smallEtaleSlicePostcompose`. -/
 @[sga "4 VII 1.6"]
-public def smallEtaleOverMapPullbackInverseImageIso {V' V : SmallEtale B S.1 S.property}
+public def smallEtaleOverMapPullbackInverseImageIso {V' V : SmallEtale B S.obj S.property}
     (φ : V' ⟶ V) :
     (smallEtaleSliceSheafEquiv B S V).inverse ⋙
-        (SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) φ ≅
+        (SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) φ ≅
       B.smallInverseImage φ.hom.left (Type (u + 1)) ⋙ (smallEtaleSliceSheafEquiv B S V').inverse :=
   smallEtaleSliceOverMapIso B S φ ≪≫
     (Functor.isoWhiskerRight (smallInverseImageIsoPostcomposePushforward B φ.hom.left
@@ -227,9 +228,9 @@ public def smallEtaleOverMapPullbackInverseImageIso {V' V : SmallEtale B S.1 S.p
 
 /-- The comparison of the slice pullback with the inverse image is the composite of its two halves
 and the identification of Stacks 03S3. -/
-public theorem overMapPullbackInverseImageIso_hom_app {V' V : SmallEtale B S.1 S.property}
+public theorem overMapPullbackInverseImageIso_hom_app {V' V : SmallEtale B S.obj S.property}
     (φ : V' ⟶ V)
-    (M : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) (Type (u + 1))) :
+    (M : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) (Type (u + 1))) :
     (smallEtaleOverMapPullbackInverseImageIso B S φ).hom.app M =
       (smallEtaleSliceMate B S φ).app M ≫
         (smallEtaleSliceSheafEquiv B S V').inverse.map
@@ -239,9 +240,9 @@ public theorem overMapPullbackInverseImageIso_hom_app {V' V : SmallEtale B S.1 S
 /-- **The slice pullback is the inverse image**, as an isomorphism onto the inverse image itself:
 the transition functor of `AlgebraicGeometry.smallEtaleSliceSheafSystem` along `φ` is the inverse
 image along the morphism of schemes underlying `φ`. -/
-public def smallEtaleSliceOverMapPullbackIso {V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V) :
+public def smallEtaleSliceOverMapPullbackIso {V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V) :
     (smallEtaleSliceSheafEquiv B S V).inverse ⋙
-        (SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) φ ⋙
+        (SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) φ ⋙
         (smallEtaleSliceSheafEquiv B S V').functor ≅
       B.smallInverseImage φ.hom.left (Type (u + 1)) :=
   (Functor.associator _ _ _).symm ≪≫
@@ -253,9 +254,9 @@ public def smallEtaleSliceOverMapPullbackIso {V' V : SmallEtale B S.1 S.property
     Functor.rightUnitor _
 
 /-- The comparison `AlgebraicGeometry.smallEtaleSliceOverMapPullbackIso`, at a sheaf. -/
-public theorem smallEtaleSliceOverMapPullbackIso_hom_app {V' V : SmallEtale B S.1 S.property}
+public theorem smallEtaleSliceOverMapPullbackIso_hom_app {V' V : SmallEtale B S.obj S.property}
     (φ : V' ⟶ V)
-    (M : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) (Type (u + 1))) :
+    (M : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) (Type (u + 1))) :
     (smallEtaleSliceOverMapPullbackIso B S φ).hom.app M =
       (smallEtaleSliceSheafEquiv B S V').functor.map
           ((smallEtaleOverMapPullbackInverseImageIso B S φ).hom.app M) ≫
@@ -266,8 +267,8 @@ public theorem smallEtaleSliceOverMapPullbackIso_hom_app {V' V : SmallEtale B S.
 
 /-- `AlgebraicGeometry.smallEtaleSliceMate` is the identity on sections: the two functors of sites
 it compares are equal on the nose. -/
-public theorem smallEtaleSliceMate_app_hom_app {V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V)
-    (M : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) (Type (u + 1)))
+public theorem smallEtaleSliceMate_app_hom_app {V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V)
+    (M : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) (Type (u + 1)))
     (T : (Over V')ᵒᵖ) :
     ((smallEtaleSliceMate B S φ).app M).hom.app T = 𝟙 _ := by
   have h : ((smallEtaleSliceMate B S φ).app M).hom.app T =
@@ -284,20 +285,20 @@ public theorem smallEtaleSliceMate_app_hom_app {V' V : SmallEtale B S.1 S.proper
 identity of an object of the small étale site of `S`, the composite of
 `AlgebraicGeometry.smallEtaleSliceMate` with the strict identity comparison of the restriction
 functor is the identity comparison of the slice pullback. -/
-public theorem smallEtaleSliceMate_id (V : SmallEtale B S.1 S.property) :
+public theorem smallEtaleSliceMate_id (V : SmallEtale B S.obj S.property) :
     (smallEtaleSliceOverMapIso B S (𝟙 V)).hom ≫ (smallEtaleSlicePostcomposeIso B S (𝟙 V)).inv ≫
         Functor.whiskerRight (smallEtalePostcomposeSheafId B (Type (u + 1)) V.obj.left).hom
           (smallEtaleSliceSheafEquiv B S V).inverse =
       Functor.whiskerLeft (smallEtaleSliceSheafEquiv B S V).inverse
-        ((SmallEtale.topology B S.1 S.property).overMapPullbackId (Type (u + 1)) V).hom := by
+        ((SmallEtale.topology B S.obj S.property).overMapPullbackId (Type (u + 1)) V).hom := by
   refine NatTrans.ext (funext fun M ↦ Sheaf.hom_ext (NatTrans.ext (funext fun T ↦ ?_)))
   have h3 : (((smallEtaleSliceSheafEquiv B S V).inverse.map
         ((smallEtalePostcomposeSheafId B (Type (u + 1)) V.obj.left).hom.app M)).hom.app T) =
       M.obj.map ((smallEtalePostcomposeId B V.obj.left).inv.app
-        ((smallEtaleEquivalenceOver B S.1 S.property V).inverse.obj (unop T))).op ≫ 𝟙 _ := rfl
+        ((smallEtaleEquivalenceOver B S.obj S.property V).inverse.obj (unop T))).op ≫ 𝟙 _ := rfl
   have hsite : (smallEtalePostcomposeId B V.obj.left).inv.app
-        ((smallEtaleEquivalenceOver B S.1 S.property V).inverse.obj (unop T)) =
-      (smallEtaleEquivalenceOver B S.1 S.property V).inverse.map
+        ((smallEtaleEquivalenceOver B S.obj S.property V).inverse.obj (unop T)) =
+      (smallEtaleEquivalenceOver B S.obj S.property V).inverse.map
         ((Over.mapId V).inv.app (unop T)) := rfl
   have hm := smallEtaleSliceMate_app_hom_app B S (𝟙 V) M T
   simp only [smallEtaleSliceMate, NatTrans.comp_app, ObjectProperty.FullSubcategory.comp_hom]
@@ -310,17 +311,17 @@ public theorem smallEtaleSliceMate_id (V : SmallEtale B S.1 S.property) :
 
 /-- **The identification of the slice pullback with the inverse image is compatible with
 identities.** -/
-public theorem overMapPullbackInverseImageIso_id (V : SmallEtale B S.1 S.property) :
+public theorem overMapPullbackInverseImageIso_id (V : SmallEtale B S.obj S.property) :
     (smallEtaleOverMapPullbackInverseImageIso B S (𝟙 V)).hom ≫
         Functor.whiskerRight
           (Adjunction.leftAdjointIdIso (B.smallPullbackAdjunction (𝟙 V.obj.left) (Type (u + 1)))
             (Functor.sheafPushforwardContinuousId'
-              (C := SmallEtale B V.obj.left.1 V.obj.left.property)
+              (C := SmallEtale B V.obj.left.obj V.obj.left.property)
               (smallEtaleBaseChange_idIso B V.obj.left) (Type (u + 1))
-              (SmallEtale.topology B V.obj.left.1 V.obj.left.property))).hom
+              (SmallEtale.topology B V.obj.left.obj V.obj.left.property))).hom
           (smallEtaleSliceSheafEquiv B S V).inverse =
       Functor.whiskerLeft (smallEtaleSliceSheafEquiv B S V).inverse
-        ((SmallEtale.topology B S.1 S.property).overMapPullbackId (Type (u + 1)) V).hom := by
+        ((SmallEtale.topology B S.obj S.property).overMapPullbackId (Type (u + 1)) V).hom := by
   rw [smallInverseImageIsoPostcomposePushforward_id B (Type (u + 1)) V.obj.left,
     Functor.whiskerRight_comp]
   have he : (smallEtaleOverMapPullbackInverseImageIso B S (𝟙 V)).hom =
@@ -344,21 +345,21 @@ public theorem overMapPullbackInverseImageIso_id (V : SmallEtale B S.1 S.propert
 /-- **The comparison with restriction along composition is compatible with composition.** This is
 the composition coherence with the identification of Stacks 03S3 removed; it holds because the
 underlying functors of sites agree on the nose. -/
-public theorem smallEtaleSliceMate_comp {V'' V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V)
+public theorem smallEtaleSliceMate_comp {V'' V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V)
     (ψ : V'' ⟶ V')
-    (M : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) (Type (u + 1))) :
+    (M : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) (Type (u + 1))) :
     (smallEtaleSliceMate B S (ψ ≫ φ)).app M ≫
         (smallEtaleSliceSheafEquiv B S V'').inverse.map
           ((smallEtalePostcomposeSheafComp B (Type (u + 1)) ψ.hom.left φ.hom.left).inv.app M) =
-      ((SmallEtale.topology B S.1 S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
+      ((SmallEtale.topology B S.obj S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
           ((smallEtaleSliceSheafEquiv B S V).inverse.obj M) ≫
-        ((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) ψ).map
+        ((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) ψ).map
             ((smallEtaleSliceMate B S φ).app M) ≫
           (smallEtaleSliceMate B S ψ).app
-            ((smallEtalePostcompose B V.obj.left.1 V.obj.left.property
+            ((smallEtalePostcompose B V.obj.left.obj V.obj.left.property
                 (SmallEtale.ofEtaleHom B φ.hom.left)).sheafPushforwardContinuous (Type (u + 1))
-              (SmallEtale.topology B V'.obj.left.1 V'.obj.left.property)
-              (SmallEtale.topology B V.obj.left.1 V.obj.left.property) |>.obj M) := by
+              (SmallEtale.topology B V'.obj.left.obj V'.obj.left.property)
+              (SmallEtale.topology B V.obj.left.obj V.obj.left.property) |>.obj M) := by
   refine Sheaf.hom_ext (NatTrans.ext (funext fun T ↦ ?_))
   simp only [ObjectProperty.FullSubcategory.comp_hom, NatTrans.comp_app]
   have hL1 : ((smallEtaleSliceMate B S (ψ ≫ φ)).app M).hom.app T = 𝟙 _ :=
@@ -367,23 +368,23 @@ public theorem smallEtaleSliceMate_comp {V'' V' V : SmallEtale B S.1 S.property}
         ((smallEtalePostcomposeSheafComp B (Type (u + 1)) ψ.hom.left φ.hom.left).inv.app
           M)).hom.app T) =
       M.obj.map ((smallEtalePostcomposeComp B ψ.hom.left φ.hom.left).hom.app
-        ((smallEtaleEquivalenceOver B S.1 S.property V'').inverse.obj (unop T))).op := rfl
-  have hR1 : ((((SmallEtale.topology B S.1 S.property).overMapPullbackComp (Type (u + 1))
+        ((smallEtaleEquivalenceOver B S.obj S.property V'').inverse.obj (unop T))).op := rfl
+  have hR1 : ((((SmallEtale.topology B S.obj S.property).overMapPullbackComp (Type (u + 1))
         ψ φ).inv.app ((smallEtaleSliceSheafEquiv B S V).inverse.obj M)).hom.app T) =
-      M.obj.map ((smallEtaleEquivalenceOver B S.1 S.property V).inverse.map
+      M.obj.map ((smallEtaleEquivalenceOver B S.obj S.property V).inverse.map
         ((Over.mapComp ψ φ).inv.app (unop T))).op := rfl
-  have hR2 : ((((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) ψ).map
+  have hR2 : ((((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) ψ).map
         ((smallEtaleSliceMate B S φ).app M)).hom.app T) = 𝟙 _ :=
     smallEtaleSliceMate_app_hom_app B S φ M _
   have hR3 : ((smallEtaleSliceMate B S ψ).app
-        ((smallEtalePostcompose B V.obj.left.1 V.obj.left.property
+        ((smallEtalePostcompose B V.obj.left.obj V.obj.left.property
             (SmallEtale.ofEtaleHom B φ.hom.left)).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B V'.obj.left.1 V'.obj.left.property)
-          (SmallEtale.topology B V.obj.left.1 V.obj.left.property) |>.obj M)).hom.app T =
+          (SmallEtale.topology B V'.obj.left.obj V'.obj.left.property)
+          (SmallEtale.topology B V.obj.left.obj V.obj.left.property) |>.obj M)).hom.app T =
       𝟙 _ := smallEtaleSliceMate_app_hom_app B S ψ _ T
   have hsite : (smallEtalePostcomposeComp B ψ.hom.left φ.hom.left).hom.app
-        ((smallEtaleEquivalenceOver B S.1 S.property V'').inverse.obj (unop T)) =
-      (smallEtaleEquivalenceOver B S.1 S.property V).inverse.map
+        ((smallEtaleEquivalenceOver B S.obj S.property V'').inverse.obj (unop T)) =
+      (smallEtaleEquivalenceOver B S.obj S.property V).inverse.map
         ((Over.mapComp ψ φ).inv.app (unop T)) := rfl
   rw [hL1, hL2, hR1, hR2, hR3, hsite]
   exact (Category.id_comp _).trans
@@ -395,14 +396,14 @@ and composed with the composition comparison of the inverse images, is the compo
 comparison of the restriction functors followed by the two inverted identifications. -/
 public theorem smallInverseImageIsoPostcomposePushforward_inv_comp {T'' T' T : B.Scheme}
     (h : T'' ⟶ T') (k : T' ⟶ T) [Etale (B.inclusion.map h)] [Etale (B.inclusion.map k)]
-    (M : Sheaf (SmallEtale.topology B T.1 T.property) (Type (u + 1))) :
+    (M : Sheaf (SmallEtale.topology B T.obj T.property) (Type (u + 1))) :
     (smallInverseImageIsoPostcomposePushforward B (h ≫ k) (Type (u + 1))).inv.app M ≫
         (smallEtaleMorphism_comp_inverseImageIso B T'' T' T h k).inv.app M =
       (smallEtalePostcomposeSheafComp B (Type (u + 1)) h k).inv.app M ≫
         (smallInverseImageIsoPostcomposePushforward B h (Type (u + 1))).inv.app
-          ((smallEtalePostcompose B T.1 T.property
+          ((smallEtalePostcompose B T.obj T.property
               (SmallEtale.ofEtaleHom B k)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B T'.1 T'.property) (SmallEtale.topology B T.1 T.property)
+            (SmallEtale.topology B T'.obj T'.property) (SmallEtale.topology B T.obj T.property)
               |>.obj M) ≫
           (B.smallInverseImage h (Type (u + 1))).map
             ((smallInverseImageIsoPostcomposePushforward B k (Type (u + 1))).inv.app M) := by
@@ -412,9 +413,9 @@ public theorem smallInverseImageIsoPostcomposePushforward_inv_comp {T'' T' T : B
         ((B.smallInverseImage h (Type (u + 1))).map
             ((smallInverseImageIsoPostcomposePushforward B k (Type (u + 1))).hom.app M) ≫
           (smallInverseImageIsoPostcomposePushforward B h (Type (u + 1))).hom.app
-            ((smallEtalePostcompose B T.1 T.property
+            ((smallEtalePostcompose B T.obj T.property
                 (SmallEtale.ofEtaleHom B k)).sheafPushforwardContinuous (Type (u + 1))
-              (SmallEtale.topology B T'.1 T'.property) (SmallEtale.topology B T.1 T.property)
+              (SmallEtale.topology B T'.obj T'.property) (SmallEtale.topology B T.obj T.property)
                 |>.obj M)) =
       (smallInverseImageIsoPostcomposePushforward B (h ≫ k) (Type (u + 1))).hom.app M ≫
         (smallEtalePostcomposeSheafComp B (Type (u + 1)) h k).inv.app M := hSB0
@@ -422,9 +423,9 @@ public theorem smallInverseImageIsoPostcomposePushforward_inv_comp {T'' T' T : B
       ((smallInverseImageIsoPostcomposePushforward B (h ≫ k) (Type (u + 1))).hom.app M ≫
         (smallEtalePostcomposeSheafComp B (Type (u + 1)) h k).inv.app M) ≫
         (smallInverseImageIsoPostcomposePushforward B h (Type (u + 1))).inv.app
-          ((smallEtalePostcompose B T.1 T.property
+          ((smallEtalePostcompose B T.obj T.property
               (SmallEtale.ofEtaleHom B k)).sheafPushforwardContinuous (Type (u + 1))
-            (SmallEtale.topology B T'.1 T'.property) (SmallEtale.topology B T.1 T.property)
+            (SmallEtale.topology B T'.obj T'.property) (SmallEtale.topology B T.obj T.property)
               |>.obj M) ≫
           (B.smallInverseImage h (Type (u + 1))).map
             ((smallInverseImageIsoPostcomposePushforward B k (Type (u + 1))).inv.app M) := by
@@ -436,15 +437,15 @@ public theorem smallInverseImageIsoPostcomposePushforward_inv_comp {T'' T' T : B
 
 /-- **The identification of the slice pullback with the inverse image is compatible with
 composition.** -/
-public theorem overMapPullbackInverseImageIso_comp {V'' V' V : SmallEtale B S.1 S.property}
+public theorem overMapPullbackInverseImageIso_comp {V'' V' V : SmallEtale B S.obj S.property}
     (φ : V' ⟶ V) (ψ : V'' ⟶ V')
-    (M : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) (Type (u + 1))) :
+    (M : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) (Type (u + 1))) :
     (smallEtaleOverMapPullbackInverseImageIso B S (ψ ≫ φ)).hom.app M ≫
         (smallEtaleSliceSheafEquiv B S V'').inverse.map
           ((smallEtaleMorphism_comp_inverseImageIso B _ _ _ ψ.hom.left φ.hom.left).inv.app M) =
-      ((SmallEtale.topology B S.1 S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
+      ((SmallEtale.topology B S.obj S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
           ((smallEtaleSliceSheafEquiv B S V).inverse.obj M) ≫
-        ((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) ψ).map
+        ((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) ψ).map
             ((smallEtaleOverMapPullbackInverseImageIso B S φ).hom.app M) ≫
           (smallEtaleOverMapPullbackInverseImageIso B S ψ).hom.app
             ((B.smallInverseImage φ.hom.left (Type (u + 1))).obj M) := by
@@ -472,23 +473,23 @@ public theorem overMapPullbackInverseImageIso_comp {V'' V' V : SmallEtale B S.1 
 /-- The identity constraint of the restricted pseudofunctor of small étale sheaves, read on
 sheaves, is the identity comparison of the inverse image. -/
 public theorem smallEtaleSheafPullbackSystem_restrict_mapId_hom_app
-    (a : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ)
-    (M : Sheaf (SmallEtale.topology B (unop a.as).obj.left.1 (unop a.as).obj.left.property)
+    (a : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ)
+    (M : Sheaf (SmallEtale.topology B (unop a.as).obj.left.obj (unop a.as).obj.left.property)
       (Type (u + 1))) :
     (((smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.restrict
         (_root_.AlgebraicGeometry.SmallEtaleGluing.forget B S)).mapId a).hom.toNatTrans.app M =
       (Adjunction.leftAdjointIdIso (B.smallPullbackAdjunction (𝟙 (unop a.as).obj.left)
         (Type (u + 1))) (Functor.sheafPushforwardContinuousId'
-          (C := SmallEtale B (unop a.as).obj.left.1 (unop a.as).obj.left.property)
+          (C := SmallEtale B (unop a.as).obj.left.obj (unop a.as).obj.left.property)
           (smallEtaleBaseChange_idIso B (unop a.as).obj.left) (Type (u + 1))
-          (SmallEtale.topology B (unop a.as).obj.left.1
+          (SmallEtale.topology B (unop a.as).obj.left.obj
             (unop a.as).obj.left.property))).hom.app M := rfl
 
 /-- The composition constraint of the restricted pseudofunctor of small étale sheaves, read on
 sheaves, is the inverse of `AlgebraicGeometry.smallEtaleMorphism_comp_inverseImageIso`. -/
 public theorem smallEtaleSheafPullbackSystem_restrict_mapComp_hom_app
-    {a b c : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ} (f : a ⟶ b) (g : b ⟶ c)
-    (M : Sheaf (SmallEtale.topology B (unop a.as).obj.left.1 (unop a.as).obj.left.property)
+    {a b c : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ} (f : a ⟶ b) (g : b ⟶ c)
+    (M : Sheaf (SmallEtale.topology B (unop a.as).obj.left.obj (unop a.as).obj.left.property)
       (Type (u + 1))) :
     (((smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.restrict
         (_root_.AlgebraicGeometry.SmallEtaleGluing.forget B S)).mapComp f g).hom.toNatTrans.app M =
@@ -498,19 +499,19 @@ public theorem smallEtaleSheafPullbackSystem_restrict_mapComp_hom_app
 /-- The identity coherence of `AlgebraicGeometry.smallEtaleSliceSheafSystemStrongTrans`, at a
 sheaf. -/
 public theorem smallEtaleSliceSheafSystemStrongTrans_naturality_id_app
-    (a : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ)
-    (M : Sheaf (SmallEtale.topology B (unop a.as).obj.left.1 (unop a.as).obj.left.property)
+    (a : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ)
+    (M : Sheaf (SmallEtale.topology B (unop a.as).obj.left.obj (unop a.as).obj.left.property)
       (Type (u + 1))) :
     (smallEtaleSliceOverMapPullbackIso B S (𝟙 (unop a.as))).hom.app M ≫
         (Adjunction.leftAdjointIdIso
           (B.smallPullbackAdjunction (𝟙 (unop a.as).obj.left) (Type (u + 1)))
           (Functor.sheafPushforwardContinuousId'
-            (C := SmallEtale B (unop a.as).obj.left.1 (unop a.as).obj.left.property)
+            (C := SmallEtale B (unop a.as).obj.left.obj (unop a.as).obj.left.property)
             (smallEtaleBaseChange_idIso B (unop a.as).obj.left) (Type (u + 1))
-            (SmallEtale.topology B (unop a.as).obj.left.1
+            (SmallEtale.topology B (unop a.as).obj.left.obj
               (unop a.as).obj.left.property))).hom.app M =
       (smallEtaleSliceSheafEquiv B S (unop a.as)).functor.map
-          (((SmallEtale.topology B S.1 S.property).overMapPullbackId (Type (u + 1))
+          (((SmallEtale.topology B S.obj S.property).overMapPullbackId (Type (u + 1))
             (unop a.as)).hom.app ((smallEtaleSliceSheafEquiv B S (unop a.as)).inverse.obj M)) ≫
         (smallEtaleSliceSheafEquiv B S (unop a.as)).counitIso.hom.app M :=
   glueCounit (smallEtaleSliceSheafEquiv B S (unop a.as))
@@ -520,28 +521,28 @@ public theorem smallEtaleSliceSheafSystemStrongTrans_naturality_id_app
 /-- The composition coherence of `AlgebraicGeometry.smallEtaleSliceSheafSystemStrongTrans`, at a
 sheaf. -/
 public theorem smallEtaleSliceSheafSystemStrongTrans_naturality_comp_app
-    {V'' V' V : SmallEtale B S.1 S.property} (φ : V' ⟶ V) (ψ : V'' ⟶ V')
-    (M : Sheaf (SmallEtale.topology B V.obj.left.1 V.obj.left.property) (Type (u + 1))) :
+    {V'' V' V : SmallEtale B S.obj S.property} (φ : V' ⟶ V) (ψ : V'' ⟶ V')
+    (M : Sheaf (SmallEtale.topology B V.obj.left.obj V.obj.left.property) (Type (u + 1))) :
     (smallEtaleSliceOverMapPullbackIso B S (ψ ≫ φ)).hom.app M ≫
         (smallEtaleMorphism_comp_inverseImageIso B _ _ _ ψ.hom.left φ.hom.left).inv.app M =
       (smallEtaleSliceSheafEquiv B S V'').functor.map
-          (((SmallEtale.topology B S.1 S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
+          (((SmallEtale.topology B S.obj S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
             ((smallEtaleSliceSheafEquiv B S V).inverse.obj M)) ≫
         (smallEtaleSliceSheafEquiv B S V'').functor.map
-          (((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) ψ).map
+          (((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) ψ).map
             ((smallEtaleSliceSheafEquiv B S V').unitIso.hom.app
-              (((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) φ).obj
+              (((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) φ).obj
                 ((smallEtaleSliceSheafEquiv B S V).inverse.obj M)))) ≫
         ((smallEtaleSliceSheafEquiv B S V'').functor.map
             ((smallEtaleOverMapPullbackInverseImageIso B S ψ).hom.app
               ((smallEtaleSliceSheafEquiv B S V').functor.obj
-                (((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) φ).obj
+                (((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) φ).obj
                   ((smallEtaleSliceSheafEquiv B S V).inverse.obj M)))) ≫
           (smallEtaleSliceSheafEquiv B S V'').counitIso.hom.app
             (((smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.map
                 ψ.hom.left.op.toLoc).toFunctor.obj
               ((smallEtaleSliceSheafEquiv B S V').functor.obj
-                (((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) φ).obj
+                (((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) φ).obj
                   ((smallEtaleSliceSheafEquiv B S V).inverse.obj M))))) ≫
         ((smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.map
             ψ.hom.left.op.toLoc).toFunctor.map
@@ -555,11 +556,11 @@ public theorem smallEtaleSliceSheafSystemStrongTrans_naturality_comp_app
       ((smallEtaleMorphism_comp_inverseImageIso B _ _ _ ψ.hom.left φ.hom.left).inv.app M) _
       (overMapPullbackInverseImageIso_comp B S φ ψ M)).trans
     (glueComp (smallEtaleSliceSheafEquiv B S V') (smallEtaleSliceSheafEquiv B S V'')
-      ((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1)) ψ)
+      ((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1)) ψ)
       (B.smallInverseImage ψ.hom.left (Type (u + 1)))
       (smallEtaleOverMapPullbackInverseImageIso B S ψ)
       ((smallEtaleOverMapPullbackInverseImageIso B S φ).hom.app M)
-      (((SmallEtale.topology B S.1 S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
+      (((SmallEtale.topology B S.obj S.property).overMapPullbackComp (Type (u + 1)) ψ φ).inv.app
         ((smallEtaleSliceSheafEquiv B S V).inverse.obj M))).symm
 
 /-! ### The strong transformation -/
@@ -595,14 +596,14 @@ public def smallEtaleSliceSheafSystemStrongTrans :
     · simp only [Cat.Hom₂.comp_app, Cat.whiskerRight_app, Cat.whiskerLeft_app,
         Cat.associator_hom_app, Cat.associator_inv_app, eqToHom_refl, Category.id_comp,
         Category.comp_id]
-      change _ = (((SmallEtale.topology B S.1 S.property).pseudofunctorOver
+      change _ = (((SmallEtale.topology B S.obj S.property).pseudofunctorOver
             (Type (u + 1))).transportMapComp
             (fun a ↦ (smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.obj
               { as := op ((_root_.AlgebraicGeometry.SmallEtaleGluing.forget B S).obj (unop a.as)) })
             (fun a ↦ smallEtaleSliceSheafEquiv B S (unop a.as)) f g).hom.toNatTrans.app M ≫
           (smallEtaleSliceOverMapPullbackIso B S g.as.unop).hom.app
             ((smallEtaleSliceSheafEquiv B S (unop b.as)).functor.obj
-              (((SmallEtale.topology B S.1 S.property).overMapPullback (Type (u + 1))
+              (((SmallEtale.topology B S.obj S.property).overMapPullback (Type (u + 1))
                 f.as.unop).obj ((smallEtaleSliceSheafEquiv B S (unop a.as)).inverse.obj M))) ≫
           ((smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.map
               g.as.unop.hom.left.op.toLoc).toFunctor.map
@@ -614,7 +615,7 @@ public def smallEtaleSliceSheafSystemStrongTrans :
 /-- The components of `AlgebraicGeometry.smallEtaleSliceSheafSystemStrongTrans` are equivalences,
 being identities. -/
 public instance isEquivalence_smallEtaleSliceSheafSystemStrongTrans_app
-    (a : LocallyDiscrete (SmallEtale B S.1 S.property)ᵒᵖ) :
+    (a : LocallyDiscrete (SmallEtale B S.obj S.property)ᵒᵖ) :
     ((smallEtaleSliceSheafSystemStrongTrans B S).app a).toFunctor.IsEquivalence :=
   Functor.isEquivalence_refl
 
@@ -629,16 +630,16 @@ public theorem isEquivalence_toDescentData_smallEtaleSheafPullbackSystem_of_etal
     {I : Type t} {X : I → B.Scheme} (f : ∀ i, X i ⟶ S) [∀ i, Etale (B.inclusion.map (f i))]
     (hsurj : ∀ s : B.inclusion.obj S, ∃ i, s ∈ Set.range (B.inclusion.map (f i))) :
     ((smallEtaleSheafPullbackSystemGeneral B).pseudofunctor.toDescentData f).IsEquivalence := by
-  let U : I → SmallEtale B S.1 S.property := fun i ↦ SmallEtale.ofEtaleHom B (f i)
-  let p : ∀ i, U i ⟶ SmallEtale.final B S.1 S.property := fun i ↦
+  let U : I → SmallEtale B S.obj S.property := fun i ↦ SmallEtale.ofEtaleHom B (f i)
+  let p : ∀ i, U i ⟶ SmallEtale.final B S.obj S.property := fun i ↦
     ObjectProperty.homMk (Over.homMk (f i))
   have hcov : Sieve.ofArrows U p ∈
-      SmallEtale.topology B S.1 S.property (SmallEtale.final B S.1 S.property) :=
-    SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective B S.1 S.property U p hsurj
+      SmallEtale.topology B S.obj S.property (SmallEtale.final B S.obj S.property) :=
+    SmallEtale.generate_ofArrows_mem_topology_of_jointlySurjective B S.obj S.property U p hsurj
   have h1 : ((smallEtaleSliceSheafSystem B S).toDescentData p).IsEquivalence :=
     (Pseudofunctor.isEquivalence_toDescentData_transport_iff _ _ _ p).mp
       (GrothendieckTopology.isEquivalence_toDescentData_pseudofunctorOver
-        (SmallEtale.topology B S.1 S.property) (Type (u + 1)) p hcov)
+        (SmallEtale.topology B S.obj S.property) (Type (u + 1)) p hcov)
   have h2 := ((smallEtaleSliceSheafSystemStrongTrans B S).isEquivalence_toDescentData_iff p
     (isEquivalence_smallEtaleSliceSheafSystemStrongTrans_app B S)).mp h1
   exact (Pseudofunctor.isEquivalence_toDescentData_restrict_iff_of_preserves

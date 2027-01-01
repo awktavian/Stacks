@@ -108,10 +108,10 @@ theorem isFiniteType_sup (N₁ N₂ : M.Submodule) (h₁ : N₁.toSheafOfModules
   choose n₁ s₁ hs₁ using hg₁
   choose n₂ s₂ hs₂ using hg₂
   let K := {Z : C // ∃ i j, Nonempty (Z ⟶ U₁ i) ∧ Nonempty (Z ⟶ U₂ j)}
-  choose i₁ i₂ hK using fun k : K => k.2
-  let f₁ : ∀ k : K, k.1 ⟶ U₁ (i₁ k) := fun k => (hK k).1.some
-  let f₂ : ∀ k : K, k.1 ⟶ U₂ (i₂ k) := fun k => (hK k).2.some
-  have hW : J.CoversTop (fun k : K => k.1) := by
+  choose i₁ i₂ hK using fun k : K => k.property
+  let f₁ : ∀ k : K, k.val ⟶ U₁ (i₁ k) := fun k => (hK k).1.some
+  let f₂ : ∀ k : K, k.val ⟶ U₂ (i₂ k) := fun k => (hK k).2.some
+  have hW : J.CoversTop (fun k : K => k.val) := by
     intro Z
     refine J.superset_covering ?_ (J.intersection_covering (hU₁ Z) (hU₂ Z))
     intro T f hf
@@ -120,13 +120,13 @@ theorem isFiniteType_sup (N₁ N₂ : M.Submodule) (h₁ : N₁.toSheafOfModules
     exact (Sieve.mem_ofObjects_iff _ f).2 ⟨⟨T, i, j, ⟨a⟩, ⟨b⟩⟩, ⟨𝟙 T⟩⟩
   let e₁ := Submodule.homOfLE (le_sup_left : N₁ ≤ N₁ ⊔ N₂)
   let e₂ := Submodule.homOfLE (le_sup_right : N₂ ≤ N₁ ⊔ N₂)
-  let gen : ∀ k : K, Fin (n₁ (i₁ k) + n₂ (i₂ k)) → (N₁ ⊔ N₂).toSheafOfModules.val.obj (op k.1) :=
+  let gen : ∀ k : K, Fin (n₁ (i₁ k) + n₂ (i₂ k)) → (N₁ ⊔ N₂).toSheafOfModules.val.obj (op k.val) :=
     fun k => Fin.append
       (fun a => e₁.val.app _ (N₁.toSheafOfModules.val.restrictₛₗ (f₁ k).op (s₁ (i₁ k) a)))
       (fun b => e₂.val.app _ (N₂.toSheafOfModules.val.restrictₛₗ (f₂ k).op (s₂ (i₂ k) b)))
   refine isFiniteType_of_isFiniteTypeSections' _
-    ⟨⟨K, fun k => k.1, hW, fun k => ⟨_, gen k, fun V f t => ?_⟩⟩⟩
-  obtain ⟨T, hT, hsum⟩ := mem_sup_iff.1 t.2
+    ⟨⟨K, fun k => k.val, hW, fun k => ⟨_, gen k, fun V f t => ?_⟩⟩⟩
+  obtain ⟨T, hT, hsum⟩ := mem_sup_iff.1 t.property
   choose a ha b hb hab using hsum
   choose S₁ hS₁ c₁ using fun ⦃Y : C⦄ (g : Y ⟶ V) (hg : T g) =>
     generatesLocally_restrict (f₁ k) (hs₁ (i₁ k)) Y (g ≫ f) ⟨a g hg, ha g hg⟩
@@ -139,7 +139,7 @@ theorem isFiniteType_sup (N₁ N₂ : M.Submodule) (h₁ : N₁.toSheafOfModules
   obtain ⟨d₂, hd₂⟩ := c₂ g hg W h hh₂
   refine ⟨Fin.append d₁ d₂, ?_⟩
   have hn : ∀ (N : M.Submodule) (e : N.toSheafOfModules ⟶ (N₁ ⊔ N₂).toSheafOfModules) (U : C)
-      (u : k.1 ⟶ U) (x : N.toSheafOfModules.val.obj (op U)),
+      (u : k.val ⟶ U) (x : N.toSheafOfModules.val.obj (op U)),
       (N₁ ⊔ N₂).toSheafOfModules.val.restrictₛₗ ((h ≫ g) ≫ f).op
           (e.val.app _ (N.toSheafOfModules.val.restrictₛₗ u.op x)) =
         e.val.app _ (N.toSheafOfModules.val.restrictₛₗ (h ≫ g ≫ f).op
@@ -149,9 +149,9 @@ theorem isFiniteType_sup (N₁ N₂ : M.Submodule) (h₁ : N₁.toSheafOfModules
   rw [Fin.sum_univ_add]
   simp only [gen, Fin.append_left, Fin.append_right, hn, ← map_smul, ← map_sum, hd₁, hd₂]
   apply Subtype.ext
-  change M.val.map h.op (a g hg) + M.val.map h.op (b g hg) = M.val.map (h ≫ g).op t.1
+  change M.val.map h.op (a g hg) + M.val.map h.op (b g hg) = M.val.map (h ≫ g).op t.val
   rw [← map_add, hab g hg, op_comp]
-  exact (M.val.map_comp_apply g.op h.op t.1).symm
+  exact (M.val.map_comp_apply g.op h.op t.val).symm
 
 end FiniteType
 

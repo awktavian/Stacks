@@ -153,7 +153,7 @@ variable {O}
 /-- A global function restricts to a global function: the defining compatibility of a
 compatible family of sections of `O`. -/
 theorem globalSectionEvalHom_naturality {X Y : Cᵒᵖ} (f : X ⟶ Y) (a : GlobalFunctionRing O) :
-    (O.obj.map f).hom (globalSectionEvalHom O X a) = globalSectionEvalHom O Y a := a.2 f
+    (O.obj.map f).hom (globalSectionEvalHom O X a) = globalSectionEvalHom O Y a := a.property f
 
 /-- The restriction map of `O` along `f`, as a map of modules over the global functions. -/
 def restrictionLinearMap {X Y : Cᵒᵖ} (f : X ⟶ Y) :
@@ -623,8 +623,10 @@ def sectionTensorHomEquiv (M : ModuleCat.{max u r w} (GlobalFunctionRing O))
 /-- **The functor `M ↦ M ⊗_A 𝒪` is left adjoint to global sections.**
 
 Consequently it preserves all colimits; in particular it is right exact, which is what a
-presentation of `M` by free `A`-modules is used for. -/
-@[stacks 07UZ "the module M ⊗_A 𝒪_X of the statement, as the left adjoint of global sections"]
+presentation of `M` by free `A`-modules is used for.  This is a construction used towards
+Stacks 07UZ, which is proved in full, and registered, as
+`AlgebraicGeometry.Space.CohomologyVanishingSituation.isIso_unit_tensorSheaf` and
+`AlgebraicGeometry.Space.CohomologyVanishingSituation.globalSectionsTensorLinearEquiv`. -/
 def sectionTensorSheafAdjunction :
     sectionTensorSheafFunctor O ⊣ globalSectionsFunctor (ringSheafOfSite O) :=
   Adjunction.mkOfHomEquiv

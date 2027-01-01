@@ -104,11 +104,13 @@ below — the convention of
 * [Stacks Project, Tag 03FJ](https://stacks.math.columbia.edu/tag/03FJ)
 * [Stacks Project, Tag 09LX](https://stacks.math.columbia.edu/tag/09LX)
 -/
+
+attribute [local instance 100] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_above
+attribute [local instance 100]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_above
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe m u
 
@@ -287,7 +289,8 @@ theorem isQuasicoherentOnSite_of_isCartesianOnAffineCharts_enlarged
     G.IsQuasicoherentOnSite :=
   Stacks.SheafOfModules.isQuasicoherentOnSite_of_coversTop_hasGlobalPresentation G
     (SmallEtale.coversTop_affineCharts B S hS F)
-    fun V => hasGlobalPresentation_over_of_isCartesianOnAffineCharts B S hS F hF G hG V.1 V.2
+    fun V =>
+      hasGlobalPresentation_over_of_isCartesianOnAffineCharts B S hS F hF G hG V.val V.property
 
 /-- **The base change comparison of the middle term of a short exact sequence**, at a free module
 universe.  Let `T : 0 → T.X₁ → T.X₂ → T.X₃ → 0` be a short exact sequence of `𝒪_F`-modules and

@@ -138,14 +138,14 @@ theorem locallyClosed_restrictedProperty (J : GrothendieckTopology 𝒞)
     LocallyClosed (restrict p Q) (restrictedProperty Q P) J := by
   have := isFibered_restrict_of_closed p Q hQ
   intro U ι Uᵢ fᵢ hgen x hx
-  refine isoOverId_of_prop (hP3 Uᵢ fᵢ hgen x.1.obj x.2 x.1.property fun i => ?_)
+  refine isoOverId_of_prop (hP3 Uᵢ fᵢ hgen x.val.obj x.property x.val.property fun i => ?_)
   obtain ⟨y', hy', e, he⟩ := hx i
-  let π : (pullbackFiber (restrict p Q) x (fᵢ i)).1 ⟶ x.1 :=
-    IsPreFibered.pullbackMap x.2 (fᵢ i)
+  let π : (pullbackFiber (restrict p Q) x (fᵢ i)).val ⟶ x.val :=
+    IsPreFibered.pullbackMap x.property (fᵢ i)
   have hinv : (restrict p Q).IsHomLift (𝟙 (Uᵢ i)) e.inv := by
     have := IsHomLift.lift_id_inv (restrict p Q)
-      ((restrict p Q).obj (pullbackFiber (restrict p Q) x (fᵢ i)).1) e
-    rw [(pullbackFiber (restrict p Q) x (fᵢ i)).2] at this
+      ((restrict p Q).obj (pullbackFiber (restrict p Q) x (fᵢ i)).val) e
+    rw [(pullbackFiber (restrict p Q) x (fᵢ i)).property] at this
     exact this
   have hcomp : (restrict p Q).IsStronglyCartesian (𝟙 (Uᵢ i) ≫ fᵢ i) (e.inv ≫ π) :=
     inferInstance

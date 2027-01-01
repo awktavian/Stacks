@@ -129,17 +129,17 @@ construction available when `M` is not quasi-coherent. -/
 public noncomputable def idealPowerMultiple (I : X.IdealSheafData) (n : ℕ) (M : X.Modules) :
     M.Submodule :=
   sInf { N | ∀ U : X.affineOpens,
-    I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ N.toSubmodule.obj (op U.1) }
+    I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤ N.toSubmodule.obj (op U.val) }
 
 /-- The subsheaf `I ^ n • M` satisfies its own defining affine-local lower bound. -/
 public lemma le_idealPowerMultiple_obj (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     (U : X.affineOpens) :
     I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤
-      (idealPowerMultiple I n M).toSubmodule.obj (op U.1) := by
+      (idealPowerMultiple I n M).toSubmodule.obj (op U.val) := by
   change _ ≤ (sInf ((fun P : M.Submodule => P.toSubmodule) ''
     {P : M.Submodule | ∀ V : X.affineOpens,
       I.ideal V ^ n • (⊤ : Submodule Γ(X, V) Γ(M, V)) ≤
-        P.toSubmodule.obj (op V.1)})).obj (op U.1)
+        P.toSubmodule.obj (op V.val)})).obj (op U.val)
   rw [PresheafOfModules.Submodule.sInf_obj]
   refine le_iInf₂ fun P hP ↦ ?_
   obtain ⟨Q, hQ, rfl⟩ := hP
@@ -152,8 +152,8 @@ public lemma idealPowerMultiple_le_iff (I : X.IdealSheafData) (n : ℕ) (M : X.M
     idealPowerMultiple I n M ≤ N ↔
       ∀ U : X.affineOpens,
         I.ideal U ^ n • (⊤ : Submodule Γ(X, U) Γ(M, U)) ≤
-          N.toSubmodule.obj (op U.1) :=
-  ⟨fun h U ↦ (le_idealPowerMultiple_obj I n M U).trans (h (op U.1)), fun h ↦ sInf_le h⟩
+          N.toSubmodule.obj (op U.val) :=
+  ⟨fun h U ↦ (le_idealPowerMultiple_obj I n M U).trans (h (op U.val)), fun h ↦ sInf_le h⟩
 
 /-- The ideal-power filtration is decreasing: `I ^ m • M ≤ I ^ n • M` for `n ≤ m`. -/
 public lemma idealPowerMultiple_antitone (I : X.IdealSheafData) (M : X.Modules) {n m : ℕ}

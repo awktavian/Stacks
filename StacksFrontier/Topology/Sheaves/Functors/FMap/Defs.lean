@@ -64,10 +64,10 @@ Stacks text. -/
 @[stacks 008J]
 def IsStacksCompatible
     (G : TopCat.Sheaf (Type u) Y) (F : TopCat.Sheaf (Type u) X)
-    (app : ∀ V : Opens Y, G.1.obj (op V) → F.1.obj (op ((Opens.map f).obj V))) :
+    (app : ∀ V : Opens Y, G.obj.obj (op V) → F.obj.obj (op ((Opens.map f).obj V))) :
     Prop :=
-  ∀ {V V' : Opens Y} (hV : V' ⟶ V) (s : G.1.obj (op V)),
-    F.1.map ((Opens.map f).map hV).op (app V s) = app V' (G.1.map hV.op s)
+  ∀ {V V' : Opens Y} (hV : V' ⟶ V) (s : G.obj.obj (op V)),
+    F.obj.map ((Opens.map f).map hV).op (app V s) = app V' (G.obj.map hV.op s)
 
 /-- A family of section-level maps `app V : G(V) → F(f⁻¹V)` satisfies the compatibility square of
 Stacks 008J if and only if it is the family of components of a morphism of sheaves
@@ -75,10 +75,10 @@ Stacks 008J if and only if it is the family of components of a morphism of sheav
 family assembles into a natural transformation of the underlying presheaves. -/
 theorem isStacksCompatible_iff_pushforward_hom
     (G : TopCat.Sheaf (Type u) Y) (F : TopCat.Sheaf (Type u) X)
-    (app : ∀ V : Opens Y, G.1.obj (op V) → F.1.obj (op ((Opens.map f).obj V))) :
+    (app : ∀ V : Opens Y, G.obj.obj (op V) → F.obj.obj (op ((Opens.map f).obj V))) :
     IsStacksCompatible f G F app ↔
       ∃ η : FMap f G F,
-        ∀ (V : Opens Y) (s : G.1.obj (op V)),
+        ∀ (V : Opens Y) (s : G.obj.obj (op V)),
           ((TopCat.Sheaf.forget (Type u) Y).map η).app (op V) s = app V s := by
   refine ⟨fun hcompat => ?_, fun ⟨η, hrec⟩ V V' hV s => ?_⟩
   · -- Package `app` as a natural transformation between underlying presheaves.
@@ -88,5 +88,5 @@ theorem isStacksCompatible_iff_pushforward_hom
     ext s
     exact (hcompat φ.unop s).symm
   · -- Naturality of `η.val` at `hV.op` gives the Stacks compatibility square.
-    rw [← hrec V s, ← hrec V' (G.1.map hV.op s)]
+    rw [← hrec V s, ← hrec V' (G.obj.map hV.op s)]
     exact (NatTrans.naturality_apply ((TopCat.Sheaf.forget (Type u) Y).map η) hV.op s).symm

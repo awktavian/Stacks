@@ -66,10 +66,10 @@ still missing, on top of what this file provides, is exactly the `step` hypothes
 `Stacks.ResolutionOfSurfaces.factorsAsPointBlowups_of_pointBlowupStep`, and for that:
 
 * the induction on the length of the chain of [Stacks, Tag 0C5H] which reduces step 2 to a
-  single blowup `π : X' ⟶ X`, together with the three hypotheses that the library's form of that
-  tag, `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_resolving_partialMap`, carries
-  ([Stacks, Tag 0AGT], [Stacks, Tag 0AHI] and the [Stacks, Tag 0BX7] plus [Stacks, Tag 081T]
-  reduction);
+  single blowup `π : X' ⟶ X` (the tag itself is
+  `Stacks.ResolutionOfSurfaces.exists_pointBlowupChain_resolving_partialMap_of_dim_two`, with
+  [Stacks, Tag 0AGT], [Stacks, Tag 0AHI] and the [Stacks, Tag 0BX7] plus [Stacks, Tag 081T]
+  reduction all discharged);
 * the data this file consumes as hypotheses, produced from that reduction: that the exceptional
   curve of the blowup of a regular surface at a closed point is an exceptional curve of the first
   kind presented as `𝐏¹_k` (the globalization of [Stacks, Tag 0AGR] and [Stacks, Tag 0C5K]), and
@@ -132,11 +132,11 @@ public theorem exists_maximal_isomorphism_open {X Y : Scheme.{u}} (f : Y ⟶ X) 
   apply IsZariskiLocalAtTarget.of_forall_exists_morphismRestrict
     (P := MorphismProperty.isomorphisms Scheme)
   intro x
-  obtain ⟨V, hV, hxV⟩ := TopologicalSpace.Opens.mem_sSup.mp x.2
+  obtain ⟨V, hV, hxV⟩ := TopologicalSpace.Opens.mem_sSup.mp x.property
   refine ⟨U.ι ⁻¹ᵁ V, hxV, ?_⟩
   rw [(MorphismProperty.isomorphisms Scheme).arrow_mk_iso_iff
     (morphismRestrictRestrict f U (U.ι ⁻¹ᵁ V))]
-  show IsIso (f ∣_ U.ι ''ᵁ U.ι ⁻¹ᵁ V)
+  change IsIso (f ∣_ U.ι ''ᵁ U.ι ⁻¹ᵁ V)
   rw [Scheme.Hom.image_preimage_eq_opensRange_inf,
     Scheme.Opens.opensRange_ι, inf_eq_right.mpr (le_sSup hV)]
   exact hV
@@ -158,7 +158,7 @@ public theorem exists_isClosed_singleton_notMem_isomorphism_open {X Y : Scheme.{
     have : IsIso (f ∣_ (⊤ : Y.Opens)) := hUtop ▸ hU.1
     exact hiso
       (Stacks.AlgebraicGeometry.InvertibleFiniteDescent.isIso_of_isIso_morphismRestrict_top f)
-  obtain ⟨y, hyU, hyclosed⟩ := (isClosed_compl_iff.mpr U.2).exists_closed_singleton hUne
+  obtain ⟨y, hyU, hyclosed⟩ := (isClosed_compl_iff.mpr U.is_open').exists_closed_singleton hUne
   exact ⟨y, hyclosed, hyU⟩
 
 /-! ### Step 5(iii): a finite fibre over a regular point lies in the isomorphism locus -/
@@ -269,7 +269,7 @@ public theorem false_of_exceptionalCurvePair_of_notMem_isomorphismLocus
     intro z hz
     obtain ⟨w, rfl⟩ := hπ z
     have hbw : f' w ∈ (b ⁻¹' {y} : Set Y') := by
-      show b (f' w) = y
+      change b (f' w) = y
       rw [← Scheme.Hom.comp_apply, hsq, Scheme.Hom.comp_apply]
       exact hz
     obtain ⟨w₀, hw₀⟩ := hbfib hbw

@@ -27,6 +27,8 @@ read on one chart only.
 * [Stacks Project, Tag 05VU](https://stacks.math.columbia.edu/tag/05VU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -44,17 +46,17 @@ underlying scheme, surjective onto `X`, with structure morphism `α : U ⟶ Spec
 a flat `R`-module through `α`, then `G` is flat over `Spec R` (Stacks 05VV). -/
 theorem isFlatOver_of_flat_sections_of_isSurjective {R : CommRingCat.{u}}
     {hR : B.Contains (Spec R)} {b : Spec R ⟶ S} {X : AlgebraicSpaces B S hS}
-    (p : X ⟶ schemeSpace (siteObject B S hS hR b)) (G : Modules.{u, u} B S hS X.1 X.2)
-    [hG : G.IsQuasicoherentOnSite] (U : SmallEtale B S hS X.1) [IsAffine (chartScheme U)]
+    (p : X ⟶ schemeSpace (siteObject B S hS hR b)) (G : Modules.{u, u} B S hS X.obj X.property)
+    [hG : G.IsQuasicoherentOnSite] (U : SmallEtale B S hS X.obj) [IsAffine (chartScheme U)]
     (hU : Function.Surjective (pointsMap B S hS (yoneda.obj U.obj.left) U.obj.hom))
-    (α : (SmallEtale.toOver B S hS X.1).obj U ⟶ siteObject B S hS hR b)
-    (hα : U.1.hom ≫ p.hom = yoneda.map α)
+    (α : (SmallEtale.toOver B S hS X.obj).obj U ⟶ siteObject B S hS hR b)
+    (hα : U.obj.hom ≫ p.hom = yoneda.map α)
     (hflat :
       let : Module R (G.val.obj (op U)) := Module.compHom _
         ((Scheme.ΓSpecIso R).inv ≫ ((BigFppfOver.toScheme B S hS).map α).appTop).hom
       Module.Flat R (G.val.obj (op U))) :
-    IsFlatOver B S hS X.2 p.hom G := by
-  let d : ChartDiagram B S hS X.1 (schemeSpace (siteObject B S hS hR b)).1 p.hom :=
+    IsFlatOver B S hS X.property p.hom G := by
+  let d : ChartDiagram B S hS X.obj (schemeSpace (siteObject B S hS hR b)).obj p.hom :=
     { U := U
       V := selfChart B S hS (siteObject B S hS hR b)
       g := α
@@ -74,7 +76,7 @@ theorem isFlatOver_of_flat_sections_of_isSurjective {R : CommRingCat.{u}}
   have h2 : AlgebraicGeometry.IsFlatOver f.toLRSHom.toShHom
       (chartRestrictionSheaf B S hS X G U) :=
     (isFlatOver_overSpec_iff_flat_sections f (chartRestrictionSheaf B S hS X G U)).2 h1
-  have hd : IsFlatOverOnChartDiagram B S hS X.2 G d :=
+  have hd : IsFlatOverOnChartDiagram B S hS X.property G d :=
     (AlgebraicGeometry.isFlatOver_iff_of_moduleIso _
       (restrictToChartIsoChartRestrictionSheaf B S hS X G U)).2 h2
   exact (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS p G).2

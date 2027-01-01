@@ -118,7 +118,7 @@ theorem finite_irreducibleComponents_of_mapsTo_injOn_genericPoints {A X : Scheme
     ∀ U : A.Opens, IsCompact (U : Set A) → (irreducibleComponents U).Finite := by
   classical
   let V (i : X.affineCover.I₀) : X.Opens := (X.affineCover.f i).opensRange
-  have hfiniteV (i : X.affineCover.I₀) : {η : genericPoints X | η.1 ∈ V i}.Finite :=
+  have hfiniteV (i : X.affineCover.I₀) : {η : genericPoints X | η.val ∈ V i}.Finite :=
     (genericPoints.finite (hX (V i) (isAffineOpen_opensRange (X.affineCover.f i)).isCompact))
       |>.of_injective (Scheme.genericPointsInOpenEquiv X (V i))
         (Scheme.genericPointsInOpenEquiv X (V i)).injective
@@ -129,17 +129,17 @@ theorem finite_irreducibleComponents_of_mapsTo_injOn_genericPoints {A X : Scheme
       obtain ⟨i, hi⟩ := X.affineCover.exists_eq (b y)
       exact Set.mem_iUnion.mpr ⟨i, Scheme.Hom.mem_opensRange.mpr hi⟩)
   let S : Set (genericPoints X) :=
-    ⋃ i ∈ (t : Set X.affineCover.I₀), {η : genericPoints X | η.1 ∈ V i}
+    ⋃ i ∈ (t : Set X.affineCover.I₀), {η : genericPoints X | η.val ∈ V i}
   have hS : S.Finite := t.finite_toSet.biUnion fun i _ => hfiniteV i
-  let g : {η : genericPoints A // η.1 ∈ U} → {ξ : genericPoints X // ξ ∈ S} :=
-    fun η => ⟨⟨b η.1.1, hmaps η.1.2⟩, by
-      obtain ⟨i, hi, hiy⟩ := Set.mem_iUnion₂.mp (ht η.2)
+  let g : {η : genericPoints A // η.val ∈ U} → {ξ : genericPoints X // ξ ∈ S} :=
+    fun η => ⟨⟨b η.val.val, hmaps η.val.property⟩, by
+      obtain ⟨i, hi, hiy⟩ := Set.mem_iUnion₂.mp (ht η.property)
       exact Set.mem_iUnion₂.mpr ⟨i, hi, hiy⟩⟩
   have hginj : Function.Injective g := fun η ξ heq =>
-    Subtype.ext (Subtype.ext (hinj η.1.2 ξ.1.2
-      (congrArg (fun z : {ξ : genericPoints X // ξ ∈ S} => z.1.1) heq)))
+    Subtype.ext (Subtype.ext (hinj η.val.property ξ.val.property
+      (congrArg (fun z : {ξ : genericPoints X // ξ ∈ S} => z.val.val) heq)))
   have : Finite {ξ : genericPoints X // ξ ∈ S} := hS.to_subtype
-  have : Finite {η : genericPoints A // η.1 ∈ U} := Finite.of_injective g hginj
+  have : Finite {η : genericPoints A // η.val ∈ U} := Finite.of_injective g hginj
   have : Finite (genericPoints (U : Set A)) :=
     Finite.of_equiv _ (Scheme.genericPointsInOpenEquiv A U)
   have : QuasiSober (U : Set A) := U.isOpen.isOpenEmbedding_subtypeVal.quasiSober
@@ -207,15 +207,15 @@ theorem isPullback_normalizationSchemeMap_of_flat_preimmersion
     pullback.lift (normalizationSchemeMap φ hX hY) (X.normalization hX) hsq with hliftdef
   obtain ⟨u, hu, -⟩ := Scheme.existsUnique_lift_normalization hX
     (pullback.snd (Y.normalization hY) φ)
-    (fun η ↦ mem_genericPoints_pullbackSnd φ hY η.2)
+    (fun η ↦ mem_genericPoints_pullbackSnd φ hY η.property)
   have hunique := Scheme.existsUnique_lift_normalization hX (X.normalization hX)
-    (fun η ↦ Scheme.normalization_mem_genericPoints X hX η.2)
+    (fun η ↦ Scheme.normalization_mem_genericPoints X hX η.property)
   have hliftu : lift ≫ u = 𝟙 (X.normalizationScheme hX) :=
     hunique.unique (by rw [Category.assoc, hu, hliftdef, pullback.lift_snd])
       (Category.id_comp _)
   have huniqueY := Scheme.existsUnique_lift_normalization hY
     (pullback.fst (Y.normalization hY) φ ≫ Y.normalization hY)
-    (fun η ↦ mem_genericPoints_pullbackFst_normalization φ hY η.2)
+    (fun η ↦ mem_genericPoints_pullbackFst_normalization φ hY η.property)
   have hfst : u ≫ normalizationSchemeMap φ hX hY = pullback.fst (Y.normalization hY) φ :=
     huniqueY.unique
       (by rw [Category.assoc, hsq, ← Category.assoc, hu, pullback.condition]) rfl

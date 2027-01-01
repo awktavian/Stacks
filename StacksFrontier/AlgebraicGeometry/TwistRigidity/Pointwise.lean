@@ -54,9 +54,8 @@ universe u w
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
+attribute [local implicit_reducible]
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### One local ring -/
 
@@ -64,7 +63,7 @@ attribute [local instance_reducible] ProjectiveSpectrum.top
 public theorem isUnit_mkOne (P : Submonoid S) {c : S} (hc : c ∈ P) :
     IsUnit (LocalizedModule.mk c (1 : P)) := by
   refine IsUnit.of_mul_eq_one (b := Localization.mk 1 ⟨c, hc⟩) ?_
-  show Localization.mk c (1 : P) * Localization.mk 1 ⟨c, hc⟩ = 1
+  change Localization.mk c (1 : P) * Localization.mk 1 ⟨c, hc⟩ = 1
   rw [Localization.mk_mul, ← Localization.mk_one]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp))
 
@@ -78,7 +77,7 @@ public theorem eq_of_mkOne_mul_eq (P : Submonoid S) {c : S} (hc : c ∈ P)
 public theorem mkOne_mul_mk (P : Submonoid S) (β : S) {c : S} (hc : c ∈ P) :
     LocalizedModule.mk c (1 : P) * LocalizedModule.mk β ⟨c, hc⟩
       = LocalizedModule.mk β (1 : P) := by
-  show Localization.mk c (1 : P) * Localization.mk β ⟨c, hc⟩ = Localization.mk β (1 : P)
+  change Localization.mk c (1 : P) * Localization.mk β ⟨c, hc⟩ = Localization.mk β (1 : P)
   rw [Localization.mk_mul]
   exact Localization.mk_eq_mk_iff.mpr (Localization.r_of_eq (by simp [mul_comm]))
 
@@ -90,12 +89,12 @@ variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
 is the product of the two local values. -/
 public theorem absoluteTwistProduct_apply (i j : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 i).val.obj (op V)) (b : (twistingSheaf 𝒜 j).val.obj (op V)) (x : V) :
-    (absoluteTwistProduct 𝒜 i j V a b).1 x = a.1 x * b.1 x :=
+    (absoluteTwistProduct 𝒜 i j V a b).val x = a.val x * b.val x :=
   Stacks.AlgebraicGeometry.TwistTensor.twistMultiplicationMap_tmul 𝒜 i j V a b x
 
 /-- Two equal sections of a twist have equal values at every point. -/
 public theorem twist_val_congr {n : ℤ} {V : Opens (ProjectiveSpectrum.top 𝒜)}
-    {s s' : (twistingSheaf 𝒜 n).val.obj (op V)} (h : s = s') (y : V) : s.1 y = s'.1 y := by
+    {s s' : (twistingSheaf 𝒜 n).val.obj (op V)} (h : s = s') (y : V) : s.val y = s'.val y := by
   rw [h]
 
 /-! ### The homogeneous sections, restricted to an open -/
@@ -110,18 +109,18 @@ public def degreeSectionOn (k : ℕ) {c : S} (hc : c ∈ 𝒜 k)
 /-- The value of `degreeSectionOn 𝒜 k hc V` at every point is `c / 1`. -/
 public theorem degreeSectionOn_apply (k : ℕ) {c : S} (hc : c ∈ 𝒜 k)
     (V : Opens (ProjectiveSpectrum.top 𝒜)) (y : V) :
-    (degreeSectionOn 𝒜 k hc V).1 y =
-      LocalizedModule.mk c (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl) :=
-  degreeSection_apply 𝒜 k ⟨c, hc⟩ ⟨y.1, trivial⟩
+    (degreeSectionOn 𝒜 k hc V).val y =
+      LocalizedModule.mk c (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl) :=
+  degreeSection_apply 𝒜 k ⟨c, hc⟩ ⟨y.val, trivial⟩
 
 /-- Multiplying a section all of whose values are the fraction `β / c` by the homogeneous section
 of `c` produces a section all of whose values are `β / 1`. -/
 public theorem degreeSectionOn_mul_apply (k : ℕ) {c : S} (hc : c ∈ 𝒜 k) (n : ℤ)
     (V : Opens (ProjectiveSpectrum.top 𝒜)) (t : (twistingSheaf 𝒜 n).val.obj (op V)) {β : S}
-    (hnv : ∀ y : V, c ∉ y.1.asHomogeneousIdeal)
-    (hval : ∀ y : V, t.1 y = LocalizedModule.mk β ⟨c, hnv y⟩) (y : V) :
-    (absoluteTwistProduct 𝒜 (k : ℤ) n V (degreeSectionOn 𝒜 k hc V) t).1 y =
-      LocalizedModule.mk β (1 : y.1.asHomogeneousIdeal.toIdeal.primeCompl) := by
+    (hnv : ∀ y : V, c ∉ y.val.asHomogeneousIdeal)
+    (hval : ∀ y : V, t.val y = LocalizedModule.mk β ⟨c, hnv y⟩) (y : V) :
+    (absoluteTwistProduct 𝒜 (k : ℤ) n V (degreeSectionOn 𝒜 k hc V) t).val y =
+      LocalizedModule.mk β (1 : y.val.asHomogeneousIdeal.toIdeal.primeCompl) := by
   refine Eq.trans (absoluteTwistProduct_apply 𝒜 (k : ℤ) n V (degreeSectionOn 𝒜 k hc V) t y) ?_
   rw [degreeSectionOn_apply 𝒜 k hc V y, hval y]
   exact mkOne_mul_mk _ β (hnv y)

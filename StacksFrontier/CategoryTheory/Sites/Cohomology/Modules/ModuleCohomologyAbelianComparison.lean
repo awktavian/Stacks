@@ -78,8 +78,8 @@ def unitHomAddEquivOfIsTerminal (M : SheafOfModules.{max u v w} R) :
     · intro s s' h
       apply Subtype.ext
       funext X
-      have hs := s.2 (hT.from X.unop).op
-      have hs' := s'.2 (hT.from X.unop).op
+      have hs := s.property (hT.from X.unop).op
+      have hs' := s'.property (hT.from X.unop).op
       change M.val.presheaf.map (hT.from X.unop).op (s.eval (op T)) = s.eval X at hs
       change M.val.presheaf.map (hT.from X.unop).op (s'.eval (op T)) = s'.eval X at hs'
       change s.eval X = s'.eval X

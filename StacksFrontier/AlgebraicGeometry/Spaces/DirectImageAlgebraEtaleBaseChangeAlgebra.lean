@@ -74,11 +74,11 @@ theorem structureSharp_comp_directImageAlgebraEtaleBaseChangeRingIso (sq : IsPul
 /-- Forgetting commutativity in the structure-algebra map of an étale restriction is the étale
 restriction of the structure-algebra map. -/
 theorem forgetCommRingSheaf_map_etaleAlgebraRestriction_hom
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hg : IsEtale B S hS g.hom) :
-    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (hg : IsEtale B S hS g.hom) :
+    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((etaleAlgebraRestriction.{u, u} B S hS g hg).obj A).hom =
       (smallEtaleRingRestriction B S hS g hg).map
-        ((sheafCompose (SmallEtale.topology B S hS Y.1)
+        ((sheafCompose (SmallEtale.topology B S hS Y.obj)
           (forget₂ CommRingCat.{u} RingCat.{u})).map A.hom) :=
   rfl
 
@@ -86,7 +86,7 @@ theorem forgetCommRingSheaf_map_etaleAlgebraRestriction_hom
 after forgetting commutativity. -/
 theorem forgetCommRingSheaf_map_etaleAlgebraRestriction_pushforwardAlgebra_hom
     (hg : IsEtale B S hS g.hom) :
-    (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget₂ CommRingCat.{u} RingCat.{u})).map
+    (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget₂ CommRingCat.{u} RingCat.{u})).map
         ((etaleAlgebraRestriction.{u, u} B S hS g hg).obj
           (pushforwardAlgebra B S hS (Over.mk f))).hom =
       (smallEtaleRingRestriction B S hS g hg).map (structureSharp B S hS f) :=
@@ -107,7 +107,7 @@ def pushforwardAlgebraEtaleBaseChangeRingIso (sq : IsPullback i f' f g)
       ((etaleAlgebraRestriction.{u, u} B S hS g hg).obj
         (pushforwardAlgebra B S hS (Over.mk f))).right :=
   (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-    (SmallEtale.topology B S hS Y'.1)).preimageIso
+    (SmallEtale.topology B S hS Y'.obj)).preimageIso
       (directImageAlgebraEtaleBaseChangeRingIso B S hS i f' f g sq hg)
 
 /-- The comparison `AlgebraicGeometry.Space.pushforwardAlgebraEtaleBaseChangeRingIso` carries the
@@ -118,11 +118,11 @@ theorem hom_comp_pushforwardAlgebraEtaleBaseChangeRingIso (sq : IsPullback i f' 
         (pushforwardAlgebraEtaleBaseChangeRingIso B S hS i f' f g sq hg).hom =
       ((etaleAlgebraRestriction.{u, u} B S hS g hg).obj
         (pushforwardAlgebra B S hS (Over.mk f))).hom := by
-  let hF := fullyFaithfulForgetCommRingSheaf.{u, u, u + 1} (SmallEtale.topology B S hS Y'.1)
+  let hF := fullyFaithfulForgetCommRingSheaf.{u, u, u + 1} (SmallEtale.topology B S hS Y'.obj)
   refine hF.map_injective ?_
   rw [Functor.map_comp]
   erw [forgetCommRingSheaf_map_fSharp B S hS f']
-  rw [show ((sheafCompose (SmallEtale.topology B S hS Y'.1)
+  rw [show ((sheafCompose (SmallEtale.topology B S hS Y'.obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).map
       (pushforwardAlgebraEtaleBaseChangeRingIso B S hS i f' f g sq hg).hom) =
       (directImageAlgebraEtaleBaseChangeRingIso B S hS i f' f g sq hg).hom from
@@ -134,14 +134,14 @@ theorem hom_comp_pushforwardAlgebraEtaleBaseChangeRingIso (sq : IsPullback i f' 
 `AlgebraicGeometry.Space.hom_comp_pushforwardAlgebraEtaleBaseChangeRingIso`, read on sections
 over an étale chart of `Y'`. -/
 theorem pushforwardAlgebraEtaleBaseChangeRingIso_algebraMap (sq : IsPullback i f' f g)
-    (hg : IsEtale B S hS g.hom) (U : (SmallEtale B S hS Y'.1)ᵒᵖ)
-    (r : (structureSheaf B S hS Y'.1 Y'.2).obj.obj U) :
+    (hg : IsEtale B S hS g.hom) (U : (SmallEtale B S hS Y'.obj)ᵒᵖ)
+    (r : (structureSheaf B S hS Y'.obj Y'.property).obj.obj U) :
     ((pushforwardAlgebraEtaleBaseChangeRingIso B S hS i f' f g sq hg).hom.hom.app U).hom
         ((pushforwardAlgebra B S hS (Over.mk f')).algebraMap U r) =
       ((etaleAlgebraRestriction.{u, u} B S hS g hg).obj
         (pushforwardAlgebra B S hS (Over.mk f))).algebraMap U r :=
   ConcreteCategory.congr_hom
-    (congrArg (fun m : structureSheaf B S hS Y'.1 Y'.2 ⟶
+    (congrArg (fun m : structureSheaf B S hS Y'.obj Y'.property ⟶
         ((etaleAlgebraRestriction.{u, u} B S hS g hg).obj
           (pushforwardAlgebra B S hS (Over.mk f))).right ↦ m.hom.app U)
       (hom_comp_pushforwardAlgebraEtaleBaseChangeRingIso B S hS i f' f g sq hg)) r

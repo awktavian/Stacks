@@ -62,9 +62,9 @@ public theorem normalizationQuotient_iso_coproduct_skyscraperModule (X : Scheme.
     Nonempty
       (normalizationQuotient X (finite_irreducibleComponents_of_isNagataScheme X hX) ≅
         ∐ fun z : singularLocus X =>
-          skyscraperModule X z.1
+          skyscraperModule X z.val
             (normalizationQuotientStalk X
-              (finite_irreducibleComponents_of_isNagataScheme X hX) z.1)) := by
+              (finite_irreducibleComponents_of_isNagataScheme X hX) z.val)) := by
   let _ : DiscreteTopology (singularLocus X) :=
     discreteTopology_singularLocus_of_isNagataScheme X hX hdim.le
   exact sheaf_iso_coproduct_skyscraper_of_closed_discrete_support _ (singularLocus X)

@@ -117,11 +117,13 @@ priority of Mathlib's applicable instances sends search the right way.  Both att
 * [Stacks Project, Tag 015Z](https://stacks.math.columbia.edu/tag/015Z)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -189,13 +191,13 @@ noncomputable def moduleHigherPushforwardEtaleBaseChangeComparison (sq : IsPullb
     (h03F3 : (etaleModulePullback B S hS i
       (isEtale_of_isPullback B S hS f' i g f sq.flip hg)).PreservesInjectiveObjects)
     (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
     (modulePushforward B S hS f).rightDerived n ⋙ etaleModulePullback B S hS g hg ⟶
       etaleModulePullback B S hS i (isEtale_of_isPullback B S hS f' i g f sq.flip hg) ⋙
         (modulePushforward B S hS f').rightDerived n := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
   have := etaleModulePullback_additive B S hS i
     (isEtale_of_isPullback B S hS f' i g f sq.flip hg)
   have := etaleModulePullback_additive B S hS g hg
@@ -234,8 +236,8 @@ theorem isIso_moduleHigherPushforwardEtaleBaseChangeComparison (sq : IsPullback 
       (isEtale_of_isPullback B S hS f' i g f sq.flip hg)).PreservesInjectiveObjects)
     (hβ : IsIso (moduleEtaleBaseChangeComparison B S hS i f' f g sq hg)) (n : ℕ) :
     IsIso (moduleHigherPushforwardEtaleBaseChangeComparison B S hS i f' f g sq hg h03F3 n) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := hasInjectiveResolutions_modules B S hS X'.1 X'.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X'.obj X'.property
   have := etaleModulePullback_additive B S hS i
     (isEtale_of_isPullback B S hS f' i g f sq.flip hg)
   have := etaleModulePullback_additive B S hS g hg

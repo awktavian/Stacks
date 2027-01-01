@@ -198,7 +198,7 @@ end Stacks.SheafOfModules
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The quotient of `𝒪_X` by the defining ideal sheaf of a closed subspace is of finite
 presentation as soon as that ideal sheaf is of finite type.**
@@ -261,7 +261,7 @@ sequence of Stacks 09RP in degree zero it is
 `AlgebraicGeometry.Space.isFiniteTypeOnSite_definingIdealSheaf_of_isFinitePresentationOnSite`. -/
 theorem isFinitePresentationOnSite_pushforwardStructureSheaf_of_isFinitePresentation
     {T : AlgebraicSpaces B S hS} (p : X ⟶ T) (hp : IsFinitePresentation B S hS p.hom)
-    (hchart : ∀ (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.1),
+    (hchart : ∀ (V : BigFppfOver B S hS) (b : yoneda.obj V ⟶ X.obj),
       (MorphismProperty.inverseImage
         (@_root_.AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS)).presheaf b →
@@ -271,17 +271,17 @@ theorem isFinitePresentationOnSite_pushforwardStructureSheaf_of_isFinitePresenta
       (SheafOfModules.IsFiniteTypeOnSite
           (kernelIdealSheaf B S hS (subspaceInclusion B S hS X Z)).toSheafOfModules ↔
         ∀ A : ((BigFppfOver.toScheme B S hS).obj V).affineOpens,
-          (((BigFppfOver.toScheme B S hS).map (Z.2.2.rep.snd b)).ker.ideal A).FG))
+          (((BigFppfOver.toScheme B S hS).map (Z.property.2.rep.snd b)).ker.ideal A).FG))
     (hZT : IsFinitePresentation B S hS ((subspaceInclusion B S hS X Z).hom ≫ p.hom)) :
     (pushforwardStructureSheaf B S hS X Z).IsFinitePresentationOnSite := by
   have hi : IsFinitePresentation B S hS (subspaceInclusion B S hS X Z).hom :=
-    isFinitePresentation_of_comp_of_isClosedImmersion B S hS Z.2.1 X.property T.property
-      (subspaceInclusion B S hS X Z).hom p.hom Z.2.2
+    isFinitePresentation_of_comp_of_isClosedImmersion B S hS Z.property.1 X.property T.property
+      (subspaceInclusion B S hS X Z).hom p.hom Z.property.2
       (isLocallyOfFiniteType_of_isLocallyOfFinitePresentation B S hS hp.1) hZT
   refine isFinitePresentationOnSite_pushforwardStructureSheaf B S hS X Z ?_
   rw [← kernelIdealSheaf_eq_definingIdealSheaf B S hS X Z]
   exact (isFinitePresentation_iff_isFiniteTypeOnSite_kernelIdealSheaf_of_chart B S hS
-    (subspaceInclusion B S hS X Z) Z.2.2 hchart).mp hi
+    (subspaceInclusion B S hS X Z) Z.property.2 hchart).mp hi
 
 end AlgebraicGeometry.Space
 

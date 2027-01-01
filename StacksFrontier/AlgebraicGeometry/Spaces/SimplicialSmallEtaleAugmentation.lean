@@ -74,7 +74,7 @@ instance constForget_isContinuous :
     rintro U R ⟨E, hE, rfl⟩
     refine Presieve.isSheafFor_ofArrows_map_of_isSheafFor_simplicialSmallEtaleSite
       (degreeInclusion ((Functor.const _).obj Z) U.degree) _ E.X E.f ?_
-    exact (Presieve.isSheafFor_iff_generate _).2 ((isSheaf_iff_isSheaf_of_type _ _).1 G.2 _
+    exact (Presieve.isSheafFor_iff_generate _).2 ((isSheaf_iff_isSheaf_of_type _ _).1 G.property _
       (Precoverage.generate_mem_toGrothendieck
         ((SpacesEtale.mem_precoverage_iff B S hS Z).2 ⟨E, rfl, hE⟩)))
 

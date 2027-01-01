@@ -137,7 +137,7 @@ theorem irreducible_equation (k : Type*) [Field k] : Irreducible (equation k) :=
   have hmonic : f.Monic := by simp only [f]; monicity!
   have hdeg : f.degree = 3 := by simp only [f]; compute_degree!
   have hP : (Ideal.span {(X 1 : MvPolynomial (Fin 2) k)}).IsPrime :=
-    (Ideal.span_singleton_prime (X_ne_zero 1)).mpr X_prime
+    (Ideal.span_singleton_prime (X_ne_zero 1)).mpr prime_X
   refine Polynomial.irreducible_of_eisenstein_criterion hP ?_ ?_ (by rw [hdeg]; decide) ?_
     hmonic.isPrimitive
   · rw [hmonic.leadingCoeff]

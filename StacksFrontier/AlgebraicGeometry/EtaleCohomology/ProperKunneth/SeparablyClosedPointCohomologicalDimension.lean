@@ -45,10 +45,14 @@ variable {Ω : Type u} [Field Ω] [IsSepClosed Ω] {Y : Scheme.{u}} (g : Y ⟶ S
 sections of `F` on `Y`**, for `g : Y ⟶ Spec Ω` and `Ω` separably closed. -/
 def etaleAbelianSheafFiberRightDerivedDirectImageIsoRightDerivedΓ
     (F : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (n : ℕ) :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
     (((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v})).obj
       (((etaleAbelianDirectImage.{u, v} g).rightDerived n).obj F) ≅
     ((Sheaf.Γ Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}).rightDerived n).obj F :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
   let S := ((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber
     (A := AddCommGrpCat.{max (u + 1) v})
   S.mapIso (Stacks.DerivedFunctor.homologyTotalRightDerivedSingleIso
@@ -73,7 +77,9 @@ equivalence. -/
 theorem isZero_of_isZero_sheafFiber_of_isSepClosed
     (G : Sheaf (Spec (.of Ω)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
     (hG : IsZero ((((pointSmallEtale (𝟙 (Spec (.of Ω)))).ulift.{max (u + 1) v}).sheafFiber
-      (A := AddCommGrpCat.{max (u + 1) v})).obj G)) : IsZero G := by
+      (A := AddCommGrpCat.{max (u + 1) v})).obj G)) : IsZero G :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of Ω))
+  by
   have := isEquivalence_globalSections_of_isSepClosed Ω AddCommGrpCat.{max (u + 1) v}
   let Γ := Sheaf.Γ (Spec (.of Ω)).smallEtaleTopology AddCommGrpCat.{max (u + 1) v}
   exact (Γ.inv.map_isZero (hG.of_iso ((sheafFiberUliftIdIsoGamma.{u, v} Ω).app G).symm)).of_iso

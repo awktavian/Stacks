@@ -95,7 +95,7 @@ variable {K L M : HomologicalComplex₂ AddCommGrpCat.{u} (ComplexShape.up ℕ) 
 complexes: the component in column `p` and row `q` is the component of the map. -/
 def productTotalXMap (φ : K ⟶ L) (n : ℤ) : K.productTotalX n ⟶ L.productTotalX n :=
   AddCommGrpCat.ofHom
-    { toFun x i := (φ.f i.1.1).f i.1.2 (x i)
+    { toFun x i := (φ.f i.val.1).f i.val.2 (x i)
       map_zero' := funext fun _ => map_zero _
       map_add' _ _ := funext fun _ => map_add _ _ _ }
 
@@ -104,7 +104,7 @@ component of the map of double complexes. -/
 @[simp]
 lemma productTotalXMap_apply (φ : K ⟶ L) (n : ℤ) (x : K.productTotalX n)
     (i : {pq : ℕ × ℤ // (pq.1 : ℤ) + pq.2 = n}) :
-    productTotalXMap φ n x i = (φ.f i.1.1).f i.1.2 (x i) :=
+    productTotalXMap φ n x i = (φ.f i.val.1).f i.val.2 (x i) :=
   rfl
 
 private lemma hom_f_d_apply (φ : K ⟶ L) (p : ℕ) (q q' : ℤ) (x : (K.X p).X q) :
@@ -313,7 +313,7 @@ quasi-isomorphism of complexes"]
 instance quasiIso_totalSectionsToProductTotal
     (I : CochainComplex (Sheaf S.totalTopology Ab.{u}) ℤ) [I.IsKInjective] :
     QuasiIso (S.totalSectionsToProductTotal I) := by
-  haveI := CochainComplex.HomComplex.homComplexMap_quasiIso
+  have := CochainComplex.HomComplex.homComplexMap_quasiIso
     S.integerCochainAugmentation (𝟙 I)
   dsimp only [totalSectionsToProductTotal]
   infer_instance

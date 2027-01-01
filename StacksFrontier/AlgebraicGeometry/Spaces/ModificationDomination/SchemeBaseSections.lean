@@ -66,34 +66,35 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 are a `U`-admissible blowup `b : Y' ⟶ Y` and a morphism `g : Y' ⟶ X` with `g ≫ f = b` whose
 restriction to `b⁻¹(U)` is `s` composed with the restriction of `b`. -/
 def DominatesSections (Y : AlgebraicSpaces B S hS) : Prop :=
-  ∀ (U : OpenSubspaces B S hS Y.1), IsQuasiCompactSpace B S hS U.1.toFunctor →
+  ∀ (U : OpenSubspaces B S hS Y.obj), IsQuasiCompactSpace B S hS U.val.toFunctor →
     ∀ (X : AlgebraicSpaces B S hS) (f : X ⟶ Y), IsProper B S hS f.hom →
-      ∀ s : U.1.toFunctor ⟶ X.1, s ≫ f.hom = U.1.ι →
+      ∀ s : U.val.toFunctor ⟶ X.obj, s ≫ f.hom = U.val.ι →
         ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ Y), IsAdmissibleBlowup B S hS U b ∧
           ∃ g : Y' ⟶ X, g ≫ f = b ∧
-            (U.1.preimage b.hom).ι ≫ g.hom = U.1.fromPreimage b.hom ≫ s
+            (U.val.preimage b.hom).ι ≫ g.hom = U.val.fromPreimage b.hom ≫ s
 
 /-- **Admissible blowups transport along an isomorphism of the base.** If `b : Y' ⟶ Y₂` is a
 `U₂`-admissible blowup and `e : Y₁ ≅ Y₂`, then `b ≫ e⁻¹` is an `e⁻¹(U₂)`-admissible blowup
 of `Y₁`. -/
 theorem IsAdmissibleBlowup.comp_inv {Y₁ Y₂ Y' : AlgebraicSpaces B S hS} (e : Y₁ ≅ Y₂)
-    (U₂ : OpenSubspaces B S hS Y₂.1) {b : Y' ⟶ Y₂} (hb : IsAdmissibleBlowup B S hS U₂ b) :
+    (U₂ : OpenSubspaces B S hS Y₂.obj) {b : Y' ⟶ Y₂} (hb : IsAdmissibleBlowup B S hS U₂ b) :
     IsAdmissibleBlowup B S hS
-      ⟨U₂.1.preimage e.hom.hom, isOpenSubspace_preimage B S hS e.hom.hom U₂.1 Y₂.2 Y₁.2 U₂.2⟩
+      ⟨U₂.val.preimage e.hom.hom,
+          isOpenSubspace_preimage B S hS e.hom.hom U₂.val Y₂.property Y₁.property U₂.property⟩
       (b ≫ e.inv) := by
   obtain ⟨Z, hZfp, hZdisj, hZb⟩ := hb
   have hsq : IsPullback (b ≫ e.inv) (𝟙 Y') e.hom b :=
     IsPullback.of_vert_isIso ⟨by simp⟩
   have hflat : IsFlat B S hS e.hom.hom := by
     have : IsIso e.hom.hom := inferInstanceAs (IsIso ((ObjectProperty.ι _).map e.hom))
-    exact isFlat_of_isIso e.hom.hom Y₂.2
+    exact isFlat_of_isIso e.hom.hom Y₂.property
   refine ⟨preimageClosedSubspace e.hom Z, ?_, ?_,
     isBlowupAlong_preimage_of_isPullback_of_isFlat hflat hZb hsq⟩
   · exact isFinitePresentation_of_isPullback B S hS
-      (preimageClosedSubspace e.hom Z).2.1 Z.2.1 Y₁.2 Y₂.2
-      (Subfunctor.isPullback_preimage e.hom.hom Z.1) hZfp
-  · show Disjoint (subspacePointSet B S hS Y₁.1 (U₂.1.preimage e.hom.hom))
-      (subspacePointSet B S hS Y₁.1 (Z.1.preimage e.hom.hom))
+      (preimageClosedSubspace e.hom Z).property.1 Z.property.1 Y₁.property Y₂.property
+      (Subfunctor.isPullback_preimage e.hom.hom Z.val) hZfp
+  · change Disjoint (subspacePointSet B S hS Y₁.obj (U₂.val.preimage e.hom.hom))
+      (subspacePointSet B S hS Y₁.obj (Z.val.preimage e.hom.hom))
     rw [subspacePointSet_preimage B S hS, subspacePointSet_preimage B S hS]
     exact hZdisj.preimage _
 
@@ -103,26 +104,28 @@ theorem dominatesSections_schemeSpace_aux (hZ : B.Contains (⊤_ Scheme.{u})) (R
     [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj R)]
     (U₀ : ((BigFppfOver.toScheme B S hS).obj R).Opens)
     (hU₀ : IsCompact (U₀ : Set ((BigFppfOver.toScheme B S hS).obj R)))
-    (U : OpenSubspaces B S hS (schemeSpace R).1)
-    (hUeq : U.1 = openSubspaceOfPoints B S hS (yoneda.obj R)
+    (U : OpenSubspaces B S hS (schemeSpace R).obj)
+    (hUeq : U.val = openSubspaceOfPoints B S hS (yoneda.obj R)
       (pointsToScheme B S hS R ⁻¹' (U₀ : Set _)))
-    (hUqc : IsQuasiCompactSpace B S hS U.1.toFunctor)
+    (hUqc : IsQuasiCompactSpace B S hS U.val.toFunctor)
     (X : AlgebraicSpaces B S hS) (f : X ⟶ schemeSpace R) (hf : IsProper B S hS f.hom)
-    (s : U.1.toFunctor ⟶ X.1) (hs : s ≫ f.hom = U.1.ι) :
+    (s : U.val.toFunctor ⟶ X.obj) (hs : s ≫ f.hom = U.val.ι) :
     ∃ (Y' : AlgebraicSpaces B S hS) (b : Y' ⟶ schemeSpace R), IsAdmissibleBlowup B S hS U b ∧
       ∃ g : Y' ⟶ X, g ≫ f = b ∧
-        (U.1.preimage b.hom).ι ≫ g.hom = U.1.fromPreimage b.hom ≫ s := by
+        (U.val.preimage b.hom).ι ≫ g.hom = U.val.fromPreimage b.hom ≫ s := by
   have hQ := AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS R
-  have hUι : IsQuasiCompact B S hS U.1.ι :=
+  have hUι : IsQuasiCompact B S hS U.val.ι :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hQ
-      (isAbsolutelyQuasiSeparated_yoneda_obj B S hS hZ R inferInstance) hUqc U.1.ι
+      (isAbsolutelyQuasiSeparated_yoneda_obj B S hS hZ R inferInstance) hUqc U.val.ι
   have hXtcl : IsClosedSubspace B S hS (schemeTheoreticImageSubfunctor B S hS s) :=
-    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS s X.2
-  have hiso : IsIso (pullback.snd ((schemeTheoreticImageSubfunctor B S hS s).ι ≫ f.hom) U.1.ι) :=
-    isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS X.2 hQ f.hom hf.1
-      U.1 U.2 hUι s hs
+    isClosedSubspace_schemeTheoreticImageSubfunctor B S hS s X.property
+  have hiso : IsIso (pullback.snd ((schemeTheoreticImageSubfunctor B S hS s).ι ≫ f.hom) U.val.ι) :=
+    isIso_pullback_snd_schemeTheoreticImageSubfunctor_comp_of_section B S hS X.property hQ
+      f.hom hf.1
+      U.val U.property hUι s hs
   have hft : IsProper B S hS ((schemeTheoreticImageSubfunctor B S hS s).ι ≫ f.hom) :=
-    isProper_comp B S hS hXtcl.1 X.2 hQ _ _ (isProper_of_isClosedImmersion B S hS hXtcl.1 X.2 _
+    isProper_comp B S hS hXtcl.1 X.property hQ _ _ (isProper_of_isClosedImmersion B S hS hXtcl.1
+        X.property _
       hXtcl.2) hf
   have hiso' : IsIso (pullback.snd (Over.mk ((schemeTheoreticImageSubfunctor B S hS s).ι ≫
       f.hom)).hom (openSubspaceOfPoints B S hS (yoneda.obj R)
@@ -137,22 +140,24 @@ theorem dominatesSections_schemeSpace_aux (hZ : B.Contains (⊤_ Scheme.{u})) (R
   refine ⟨Y', b, hUU ▸ hb, ObjectProperty.homMk (g ≫ (schemeTheoreticImageSubfunctor B S hS s).ι),
     ?_, ?_⟩
   · refine ObjectProperty.hom_ext _ ?_
-    show (g ≫ (schemeTheoreticImageSubfunctor B S hS s).ι) ≫ f.hom = b.hom
+    change (g ≫ (schemeTheoreticImageSubfunctor B S hS s).ι) ≫ f.hom = b.hom
     exact (Category.assoc _ _ _).trans hg
-  · let st : U.1.toFunctor ⟶ (schemeTheoreticImageSubfunctor B S hS s).toFunctor :=
+  · let st : U.val.toFunctor ⟶ (schemeTheoreticImageSubfunctor B S hS s).toFunctor :=
       Subfunctor.lift s (range_le_schemeTheoreticImageSubfunctor B S hS s)
     have hst : st ≫ (schemeTheoreticImageSubfunctor B S hS s).ι = s := Subfunctor.lift_ι _ _
     have h := eq_of_comp_eq_of_isIso_pullback_snd
-      ((schemeTheoreticImageSubfunctor B S hS s).ι ≫ f.hom) U.1
-      (p := (U.1.preimage b.hom).ι ≫ g) (q := U.1.fromPreimage b.hom ≫ st) (U.1.fromPreimage b.hom)
+      ((schemeTheoreticImageSubfunctor B S hS s).ι ≫ f.hom) U.val
+      (p := (U.val.preimage b.hom).ι ≫ g) (q := U.val.fromPreimage b.hom ≫
+          st) (U.val.fromPreimage b.hom)
       (by
         rw [Category.assoc]
-        show (U.1.preimage b.hom).ι ≫ g ≫ (Over.mk ((schemeTheoreticImageSubfunctor B S hS s).ι ≫
+        change (U.val.preimage b.hom).ι ≫ g ≫
+          (Over.mk ((schemeTheoreticImageSubfunctor B S hS s).ι ≫
           f.hom)).hom = _
-        exact (congrArg ((U.1.preimage b.hom).ι ≫ ·) hg).trans
+        exact (congrArg ((U.val.preimage b.hom).ι ≫ ·) hg).trans
           (Subfunctor.fromPreimage_ι _ _).symm)
       (by rw [Category.assoc, ← Category.assoc st, hst, hs])
-    show (U.1.preimage b.hom).ι ≫ g ≫ (schemeTheoreticImageSubfunctor B S hS s).ι = _
+    change (U.val.preimage b.hom).ι ≫ g ≫ (schemeTheoreticImageSubfunctor B S hS s).ι = _
     rw [← Category.assoc, h, Category.assoc, hst]
 
 /-- **A quasi-compact quasi-separated scheme of the site dominates sections.** -/
@@ -161,49 +166,52 @@ theorem dominatesSections_schemeSpace (hZ : B.Contains (⊤_ Scheme.{u})) (R : B
     [QuasiSeparatedSpace ((BigFppfOver.toScheme B S hS).obj R)] :
     DominatesSections (schemeSpace R) := by
   intro U hUqc X f hf s hs
-  have hAc : IsCompact (Set.range (pointsMap B S hS U.1.toFunctor U.1.ι)) := by
-    have := compactSpace_points_of_isQuasiCompactSpace B S hS U.2.1 hUqc
-    exact isCompact_range (continuous_pointsMap B S hS U.1.ι)
+  have hAc : IsCompact (Set.range (pointsMap B S hS U.val.toFunctor U.val.ι)) := by
+    have := compactSpace_points_of_isQuasiCompactSpace B S hS U.property.1 hUqc
+    exact isCompact_range (continuous_pointsMap B S hS U.val.ι)
   let U₀ : ((BigFppfOver.toScheme B S hS).obj R).Opens :=
-    ⟨schemePointsHomeomorph B S hS R '' Set.range (pointsMap B S hS U.1.toFunctor U.1.ι),
+    ⟨schemePointsHomeomorph B S hS R '' Set.range (pointsMap B S hS U.val.toFunctor U.val.ι),
       (schemePointsHomeomorph B S hS R).isOpenMap _
-        (isOpen_range_pointsMap_of_isOpenImmersion B S hS U.1.ι U.2.2)⟩
+        (isOpen_range_pointsMap_of_isOpenImmersion B S hS U.val.ι U.property.2)⟩
   have hU₀c : IsCompact (U₀ : Set ((BigFppfOver.toScheme B S hS).obj R)) :=
     hAc.image (schemePointsHomeomorph B S hS R).continuous
-  have hUeq : U.1 = openSubspaceOfPoints B S hS (yoneda.obj R)
+  have hUeq : U.val = openSubspaceOfPoints B S hS (yoneda.obj R)
       (pointsToScheme B S hS R ⁻¹' (U₀ : Set _)) := by
     rw [show pointsToScheme B S hS R ⁻¹' (U₀ : Set _) = _ from
       (schemePointsHomeomorph B S hS R).preimage_image _]
     exact eq_openSubspaceOfPoints_range_pointsMap B S hS
-      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS R) U.1 U.2
+      (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS R) U.val U.property
   exact dominatesSections_schemeSpace_aux hZ R U₀ hU₀c U hUeq hUqc X f hf s hs
 
 /-- **Dominating sections transports along an isomorphism of algebraic spaces.** -/
 theorem DominatesSections.of_iso {Y₁ Y₂ : AlgebraicSpaces B S hS} (e : Y₁ ≅ Y₂)
     (h : DominatesSections Y₂) : DominatesSections Y₁ := by
   intro U hUqc X f hf s hs
-  have hinv : e.inv.hom ≫ e.hom.hom = 𝟙 Y₂.1 := congrArg (fun m => m.hom) e.inv_hom_id
-  have hhom : e.hom.hom ≫ e.inv.hom = 𝟙 Y₁.1 := congrArg (fun m => m.hom) e.hom_inv_id
+  have hinv : e.inv.hom ≫ e.hom.hom = 𝟙 Y₂.obj := congrArg (fun m => m.hom) e.inv_hom_id
+  have hhom : e.hom.hom ≫ e.inv.hom = 𝟙 Y₁.obj := congrArg (fun m => m.hom) e.hom_inv_id
   have : IsIso e.inv.hom := ⟨e.hom.hom, hinv, hhom⟩
   have : IsIso e.hom.hom := ⟨e.inv.hom, hhom, hinv⟩
-  let U' : OpenSubspaces B S hS Y₂.1 :=
-    ⟨U.1.preimage e.inv.hom, isOpenSubspace_preimage B S hS e.inv.hom U.1 Y₁.2 Y₂.2 U.2⟩
-  have : IsIso (U.1.fromPreimage e.inv.hom) :=
-    (Subfunctor.isPullback_preimage e.inv.hom U.1).isIso_fst_of_isIso
-  have hU'qc : IsQuasiCompactSpace B S hS U'.1.toFunctor :=
-    IsQuasiCompactSpace.of_iso B S hS hUqc (asIso (U.1.fromPreimage e.inv.hom)).symm
+  let U' : OpenSubspaces B S hS Y₂.obj :=
+    ⟨U.val.preimage e.inv.hom,
+        isOpenSubspace_preimage B S hS e.inv.hom U.val Y₁.property Y₂.property U.property⟩
+  have : IsIso (U.val.fromPreimage e.inv.hom) :=
+    (Subfunctor.isPullback_preimage e.inv.hom U.val).isIso_fst_of_isIso
+  have hU'qc : IsQuasiCompactSpace B S hS U'.val.toFunctor :=
+    IsQuasiCompactSpace.of_iso B S hS hUqc (asIso (U.val.fromPreimage e.inv.hom)).symm
   have hf' : IsProper B S hS (f ≫ e.hom).hom :=
-    isProper_comp B S hS X.2 Y₁.2 Y₂.2 _ _ hf (isProper_of_isIso B S hS e.hom.hom)
-  have hs' : (U.1.fromPreimage e.inv.hom ≫ s) ≫ (f ≫ e.hom).hom = U'.1.ι := by
-    show (U.1.fromPreimage e.inv.hom ≫ s) ≫ f.hom ≫ e.hom.hom = U'.1.ι
+    isProper_comp B S hS X.property Y₁.property Y₂.property _ _ hf (isProper_of_isIso B S hS
+        e.hom.hom)
+  have hs' : (U.val.fromPreimage e.inv.hom ≫ s) ≫ (f ≫ e.hom).hom = U'.val.ι := by
+    change (U.val.fromPreimage e.inv.hom ≫ s) ≫ f.hom ≫ e.hom.hom = U'.val.ι
     rw [Category.assoc, ← Category.assoc s, hs, ← Category.assoc, Subfunctor.fromPreimage_ι,
       Category.assoc, hinv, Category.comp_id]
   obtain ⟨Y', b, hb, g, hg, hext⟩ := h U' hU'qc X (f ≫ e.hom) hf' _ hs'
-  have hUU : (⟨U'.1.preimage e.hom.hom,
-      isOpenSubspace_preimage B S hS e.hom.hom U'.1 Y₂.2 Y₁.2 U'.2⟩ : OpenSubspaces B S hS Y₁.1) =
+  have hUU : (⟨U'.val.preimage e.hom.hom,
+      isOpenSubspace_preimage B S hS e.hom.hom U'.val Y₂.property Y₁.property
+          U'.property⟩ : OpenSubspaces B S hS Y₁.obj) =
       U := by
     refine Subtype.ext ?_
-    show (U.1.preimage e.inv.hom).preimage e.hom.hom = U.1
+    change (U.val.preimage e.inv.hom).preimage e.hom.hom = U.val
     rw [← Subfunctor.preimage_comp, hhom, Subfunctor.preimage_id]
   refine ⟨Y', b ≫ e.inv, hUU ▸ IsAdmissibleBlowup.comp_inv e U' hb, g, ?_, hext⟩
   rw [← hg, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]

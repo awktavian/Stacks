@@ -113,7 +113,7 @@ theorem hasRelativeProperty_diagonal_of_twoFibreProductProjection
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : (CatFiberedInGroupoids.product 𝒯₁ 𝒯₂).val.obj,
             ∃ φ : (CatFiberedInGroupoids.homFunctor
-              (CatFiberedInGroupoids.productMap x y)).obj z ⟶ q.1,
+              (CatFiberedInGroupoids.productMap x y)).obj z ⟶ q.val,
               (CatFiberedInGroupoids.product 𝒳 𝒳).val.p.IsHomLift k φ)
     (hP : HasRelativeProperty B S hS P (relativeDiagonalSquare B S hS 𝒯₁ 𝒯₂ 𝒳 x y).fst
       (isRepresentableByAlgebraicSpaces_twoFibreProductProjection.{u, v, w}
@@ -141,12 +141,12 @@ theorem hasRelativeProperty_diagonal_of_localEssSurj
     (hx : ∀ (U : BigFppfOver B S hS) (q : 𝒳.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒯₁.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor x).obj z ⟶ q.1,
+          ∃ z : 𝒯₁.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor x).obj z ⟶ q.val,
             𝒳.val.p.IsHomLift k φ)
     (hy : ∀ (U : BigFppfOver B S hS) (q : 𝒳.val.p.Fiber U),
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
-          ∃ z : 𝒯₂.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor y).obj z ⟶ q.1,
+          ∃ z : 𝒯₂.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor y).obj z ⟶ q.val,
             𝒳.val.p.IsHomLift k φ)
     (hP : HasRelativeProperty B S hS P
       (relativeDiagonalSquare.{u, u, u} B S hS 𝒯₁ 𝒯₂ 𝒳 x y).fst

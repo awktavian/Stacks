@@ -138,6 +138,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance hasPullbacks_presheaf_flatDeformation :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_flatDeformation
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 0CGX, part (2).** Flatness of a morphism of algebraic spaces is invariant under a
 flat deformation. -/
 @[stacks 0CGX "part (2): flat"]
@@ -159,7 +169,7 @@ onto its range with the inclusion of the range. -/
 private theorem bijective_pointsMap_of_isThickening_range {X X' : AlgebraicSpaces B S hS}
     (i : X ⟶ X') [Mono i.hom]
     (hi : IsThickening B S hS X' (Subfunctor.range i.hom)) :
-    Function.Bijective (pointsMap B S hS X.1 i.hom) := by
+    Function.Bijective (pointsMap B S hS X.obj i.hom) := by
   refine ⟨pointsMap_injective_of_mono B S hS i.hom, ?_⟩
   rw [← Subfunctor.toRange_ι i.hom, pointsMap_comp]
   exact hi.2.comp (isSurjective_of_isIso_presheaf B S hS _)

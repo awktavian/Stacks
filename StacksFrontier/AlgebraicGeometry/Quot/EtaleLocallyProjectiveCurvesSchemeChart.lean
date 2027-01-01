@@ -56,7 +56,7 @@ local notation "𝒯" => BigFppfOver.toScheme B integerBase hZ
 residue field read as a scheme over the integers. -/
 def residueFieldIntegerMap (X : CurveFamily B hZ) (s : (𝒯).obj X.base) :
     integerSiteObject B hZ (B.residueField_spec_contains X.base.left.property s) ⟶ X.base :=
-  Over.homMk (⟨X.base.left.1.fromSpecResidueField s⟩ :
+  Over.homMk (⟨X.base.left.obj.fromSpecResidueField s⟩ :
       B.obj (B.residueField_spec_contains X.base.left.property s) ⟶ X.base.left) (by
     apply ObjectProperty.hom_ext
     exact specULiftZIsTerminal.hom_ext _ _)
@@ -127,8 +127,8 @@ theorem exists_elementaryEtaleChart_of_mem_fibre (X : CurveFamily B hZ) (s : (�
     (j : yoneda.obj V ⟶ X.total.obj)
     (hsq : IsPullback j (yoneda.map v) X.toBase.hom (yoneda.map (residueFieldIntegerMap X s)))
     (x : (𝒯).obj V) :
-    ∃ (W : BigFppfOver B integerBase hZ) (e : yoneda.obj W ⟶ X.total.obj) (w : W.left.1)
-      (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) (gW : W ⟶ X.base),
+    ∃ (W : BigFppfOver B integerBase hZ) (e : yoneda.obj W ⟶ X.total.obj) (w : W.left.obj)
+      (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) (gW : W ⟶ X.base),
       (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e ∧
       Mono (yoneda.map (Space.residueFieldMap B integerBase hZ W w hw) ≫ e) ∧
       e ≫ X.toBase.hom = yoneda.map gW ∧ IsAffine ((𝒯).obj W) ∧
@@ -164,7 +164,7 @@ theorem exists_elementaryEtaleChart_of_mem_fibre (X : CurveFamily B hZ) (s : (�
         B.contains_terminal X₁ habs)
   let r := residueFieldIntegerMap X s
   have hrange : Set.range ((𝒯).map r) ⊆ Set.range S₁.ι := by
-    show Set.range (((𝒯).obj X.base).fromSpecResidueField s) ⊆ _
+    change Set.range (((𝒯).obj X.base).fromSpecResidueField s) ⊆ _
     rwa [Scheme.range_fromSpecResidueField, Scheme.Opens.range_ι, Set.singleton_subset_iff]
   let l : (𝒯).obj (integerSiteObject B hZ (B.residueField_spec_contains X.base.left.property s)) ⟶
       (S₁ : Scheme.{u}) := IsOpenImmersion.lift S₁.ι ((𝒯).map r) hrange
@@ -234,8 +234,8 @@ theorem exists_chartDivisor_of_fibre_equation (X : CurveFamily B hZ) (s : (𝒯)
     {A : ((𝒯).obj V).Opens} (hA : IsAffineOpen A) (f : Γ((𝒯).obj V, A)) (hf : _root_.IsRegular f)
     {x : (𝒯).obj V} (hxA : x ∈ A) (hx : x ∉ ((𝒯).obj V).basicOpen f) (O : ((𝒯).obj V).Opens)
     (hxO : x ∈ O) (hiso : ∀ y ∈ O, y ∈ A → y ∉ ((𝒯).obj V).basicOpen f → y = x)
-    {W : BigFppfOver B integerBase hZ} (e : yoneda.obj W ⟶ X.total.obj) (w : W.left.1)
-    (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) (gW : W ⟶ X.base)
+    {W : BigFppfOver B integerBase hZ} (e : yoneda.obj W ⟶ X.total.obj) (w : W.left.obj)
+    (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) (gW : W ⟶ X.base)
     (he : (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e)
     (hgW : e ≫ X.toBase.hom = yoneda.map gW) [IsAffine ((𝒯).obj W)]
     [LocallyOfFiniteType ((𝒯).map gW)]

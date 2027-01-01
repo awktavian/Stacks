@@ -45,9 +45,9 @@ variable {C : Type u} [Category.{v} C] {F G H : Cᵒᵖ ⥤ Type a} (mF : F ⟶ 
 the pairs of sections of `F` and `G` over `U` with the same image in `H`. -/
 def fibreProduct : Cᵒᵖ ⥤ Type a where
   obj U := {ab : F.obj U × G.obj U // mF.app U ab.1 = mG.app U ab.2}
-  map {_ V} k := ↾fun ab => ⟨(F.map k ab.1.1, G.map k ab.1.2), by
-    change mF.app V (F.map k ab.1.1) = mG.app V (G.map k ab.1.2)
-    rw [mF.naturality_apply, mG.naturality_apply, ab.2]⟩
+  map {_ V} k := ↾fun ab => ⟨(F.map k ab.val.1, G.map k ab.val.2), by
+    change mF.app V (F.map k ab.val.1) = mG.app V (G.map k ab.val.2)
+    rw [mF.naturality_apply, mG.naturality_apply, ab.property]⟩
   map_id _ := by
     apply ConcreteCategory.hom_ext
     intro ab
@@ -61,22 +61,22 @@ def fibreProduct : Cᵒᵖ ⥤ Type a where
 
 /-- The first projection of the fibre product of presheaves. -/
 def fibreProductFst : fibreProduct mF mG ⟶ F where
-  app _ := ↾fun ab => ab.1.1
+  app _ := ↾fun ab => ab.val.1
   naturality _ _ _ := rfl
 
 /-- The second projection of the fibre product of presheaves. -/
 def fibreProductSnd : fibreProduct mF mG ⟶ G where
-  app _ := ↾fun ab => ab.1.2
+  app _ := ↾fun ab => ab.val.2
   naturality _ _ _ := rfl
 
 /-- The value of the first projection on a section of the fibre product. -/
 @[simp] theorem fibreProductFst_app_apply {U : Cᵒᵖ} (ab : (fibreProduct mF mG).obj U) :
-    (fibreProductFst mF mG).app U ab = ab.1.1 :=
+    (fibreProductFst mF mG).app U ab = ab.val.1 :=
   rfl
 
 /-- The value of the second projection on a section of the fibre product. -/
 @[simp] theorem fibreProductSnd_app_apply {U : Cᵒᵖ} (ab : (fibreProduct mF mG).obj U) :
-    (fibreProductSnd mF mG).app U ab = ab.1.2 :=
+    (fibreProductSnd mF mG).app U ab = ab.val.2 :=
   rfl
 
 /-- The morphism into the fibre product induced by a pair of morphisms agreeing in `H`. -/
@@ -99,7 +99,7 @@ theorem isPullback_fibreProduct :
   refine IsPullback.mk' ?_ (fun {_} {φ φ'} hφ hψ => ?_)
     (fun {_} a b hab => ⟨fibreProductLift mF mG a b hab, rfl, rfl⟩)
   · ext U ab
-    exact ab.2
+    exact ab.property
   · ext U x
     exact Subtype.ext (Prod.ext (congrArg (fun η : _ ⟶ F => η.app U x) hφ)
       (congrArg (fun η : _ ⟶ G => η.app U x) hψ))

@@ -100,13 +100,13 @@ def homOfOpenSubspaceOfPointsEmpty {Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   app A := ↾fun x =>
     (hQ.nonempty_obj_of_bot_mem (BigFppfOver.topology B S hS)
       (BigFppfOver.bot_mem_topology A.unop
-        (isEmpty_of_mem_openSubspaceOfPoints_empty B S hS x.2))).some
+        (isEmpty_of_mem_openSubspaceOfPoints_empty B S hS x.property))).some
   naturality := by
     intro A A' k
     ext x
     have := hQ.subsingleton_obj_of_bot_mem (BigFppfOver.topology B S hS)
       (BigFppfOver.bot_mem_topology A'.unop (isEmpty_of_mem_openSubspaceOfPoints_empty B S hS
-        ((openSubspaceOfPoints B S hS F ∅).toFunctor.map k x).2))
+        ((openSubspaceOfPoints B S hS F ∅).toFunctor.map k x).property))
     exact Subsingleton.elim _ _
 
 /-- Two morphisms from the empty open subspace to a sheaf are equal. -/
@@ -116,7 +116,7 @@ theorem hom_ext_openSubspaceOfPointsEmpty {Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Ty
   ext A x
   have := hQ.subsingleton_obj_of_bot_mem (BigFppfOver.topology B S hS)
     (BigFppfOver.bot_mem_topology A.unop
-      (isEmpty_of_mem_openSubspaceOfPoints_empty B S hS x.2))
+      (isEmpty_of_mem_openSubspaceOfPoints_empty B S hS x.property))
   exact Subsingleton.elim _ _
 
 /-- **The empty open subspace has finite projection to anything.** It is the initial object
@@ -220,7 +220,7 @@ theorem sectionMap_comp_baseMap
     sectionMap P opr hres ≫ P.baseMap = 𝟙 Y.obj := by
   ext T y
   apply yonedaEquiv.symm.injective
-  show yonedaEquiv.symm (P.baseMap.app T ((sectionMap P opr hres).app T y)) =
+  change yonedaEquiv.symm (P.baseMap.app T ((sectionMap P opr hres).app T y)) =
     yonedaEquiv.symm y
   rw [P.baseMap_spec, sections_sectionMap]
   rfl

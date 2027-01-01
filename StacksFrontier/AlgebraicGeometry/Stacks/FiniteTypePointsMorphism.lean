@@ -109,24 +109,24 @@ theorem mapsTo_finiteTypePoints {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS} (f :
 /-- An affine open of a scheme of the site, as an object of the site over that scheme. -/
 public def affChart {B S hS} (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) : BigFppfOver B S hS :=
-  Over.mk (⟨i.1.ι ≫ B.inclusion.map U.hom⟩ :
-    B.obj (Scheme.size_lt_of_isOpenImmersion i.1.ι U.left.property) ⟶ B.obj hS)
+  Over.mk (⟨i.val.ι ≫ B.inclusion.map U.hom⟩ :
+    B.obj (Scheme.size_lt_of_isOpenImmersion i.val.ι U.left.property) ⟶ B.obj hS)
 
 /-- The inclusion of an affine open of a scheme of the site, as a morphism of the site. -/
 public def affChartHom {B S hS} (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) : affChart U i ⟶ U :=
-  Over.homMk ⟨i.1.ι⟩ (by rfl)
+  Over.homMk ⟨i.val.ι⟩ (by rfl)
 
 /-- The morphism of schemes underlying the inclusion of an affine open chart is the inclusion of
 that open subscheme. -/
 public theorem affChartHom_toScheme {B S hS} (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
-    (BigFppfOver.toScheme B S hS).map (affChartHom U i) = i.1.ι := rfl
+    (BigFppfOver.toScheme B S hS).map (affChartHom U i) = i.val.ι := rfl
 
 /-- An affine open chart of a scheme of the site is affine. -/
 public theorem isAffine_affChart {B S hS} (U : BigFppfOver B S hS)
     (i : ((BigFppfOver.toScheme B S hS).obj U).affineOpens) :
-    IsAffine ((BigFppfOver.toScheme B S hS).obj (affChart U i)) := i.2
+    IsAffine ((BigFppfOver.toScheme B S hS).obj (affChart U i)) := i.property
 
 /-- The inclusion of an affine open chart is smooth, being an open immersion. -/
 public theorem smooth_affChartHom {B S hS} (U : BigFppfOver B S hS)

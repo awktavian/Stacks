@@ -143,7 +143,7 @@ lemma isCompact_iff_isCompact_restrictToClosedPoints [JacobsonSpace X] {O : Set 
     intro ι U hUopen hUcover
     have hcover : restrictToClosedPoints O ⊆ ⋃ i, Subtype.val ⁻¹' (U i) := fun x hx =>
       mem_iUnion.mpr (mem_iUnion.mp (hUcover hx) : ∃ i, (x : X) ∈ U i)
-    obtain ⟨s, hs⟩ := hK _ (fun i => (hUopen i).preimage continuous_subtype_val) hcover
+    obtain ⟨s, hs⟩ := hK _ (fun i => (hUopen i).preimage continuous_subtypeVal) hcover
     refine ⟨s, hsub _ (isOpen_biUnion fun i _ => hUopen i) fun y hy => ?_⟩
     obtain ⟨i, hi, hyi⟩ := mem_iUnion₂.mp
       (hs (show (⟨y, hy.2⟩ : closedPoints X) ∈ restrictToClosedPoints O from hy.1))
@@ -168,7 +168,7 @@ lemma isRetrocompact_iff_isRetrocompact_restrictToClosedPoints [JacobsonSpace X]
   · intro hRetro K hK hKopen
     rw [isCompact_iff_isCompact_restrictToClosedPoints (hU.inter hKopen), hinter]
     exact hRetro ((isCompact_iff_isCompact_restrictToClosedPoints hKopen).mp hK)
-      (hKopen.preimage continuous_subtype_val)
+      (hKopen.preimage continuous_subtypeVal)
 
 /-- In a Jacobson space, every nonempty constructible set contains a closed point. -/
 @[ega "IV 10.3.1" "partial", ega "IV 8.1.3" "more general"]
@@ -187,7 +187,7 @@ is Mathlib's `Topology.IsConstructible.preimage`. -/
 theorem isConstructible_restrictToClosedPoints [JacobsonSpace X] {E : Set X}
     (hE : IsConstructible E) : IsConstructible (restrictToClosedPoints E) := by
   rw [restrictToClosedPoints]
-  exact hE.preimage continuous_subtype_val fun _ hUopen hUcomp =>
+  exact hE.preimage continuous_subtypeVal fun _ hUopen hUcomp =>
     (isRetrocompact_iff_isRetrocompact_restrictToClosedPoints hUopen).mp hUcomp
 
 /-- The correspondence of Stacks 005Y reflects inclusions: constructible subsets `E, F` of a
@@ -227,7 +227,7 @@ commutes with unions and complements. -/
 theorem restrictToClosedPoints_bijective [JacobsonSpace X] :
     Function.Bijective
       (fun E : {E : Set X // IsConstructible E} =>
-        (⟨restrictToClosedPoints E.1, isConstructible_restrictToClosedPoints E.2⟩ :
+        (⟨restrictToClosedPoints E.val, isConstructible_restrictToClosedPoints E.property⟩ :
           {F : Set (closedPoints X) // IsConstructible F})) := by
   constructor
   · rintro ⟨E, hE⟩ ⟨F, hF⟩ heq
@@ -263,7 +263,7 @@ theorem isOpen_and_isRetrocompact_iff_on_closedPoints [JacobsonSpace X] {E : Set
     (hE : IsConstructible E) :
     (IsOpen E ∧ IsRetrocompact E) ↔
       (IsOpen (restrictToClosedPoints E) ∧ IsRetrocompact (restrictToClosedPoints E)) := by
-  refine ⟨fun ⟨hEo, hEr⟩ => ⟨hEo.preimage continuous_subtype_val,
+  refine ⟨fun ⟨hEo, hEr⟩ => ⟨hEo.preimage continuous_subtypeVal,
     (isRetrocompact_iff_isRetrocompact_restrictToClosedPoints hEo).mp hEr⟩, ?_⟩
   rintro ⟨hΦo, hΦr⟩
   obtain ⟨U, hUo, hUeq⟩ := isOpen_induced_iff.mp hΦo

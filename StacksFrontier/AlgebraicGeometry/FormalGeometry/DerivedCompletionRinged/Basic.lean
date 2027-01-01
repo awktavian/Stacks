@@ -53,6 +53,10 @@ the namespace.
 * [Stacks Project, Tag 0999](https://stacks.math.columbia.edu/tag/0999)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -64,15 +68,23 @@ universe u v r w
 
 namespace AlgebraicGeometry.RingedSite
 
-/-- Sheafification in any module universe containing the site universes. -/
-instance moduleHasSheafify
+/-- Sheafification in any module universe containing the site universes.
+
+Not an instance: its coefficient universe is not determined by the goal and includes the universe of
+the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
+universes written, at a coefficient universe the plus construction does not reach. -/
+theorem moduleHasSheafify
     {C : Type u} [Category.{v} C] [Small.{w} C] [LocallySmall.{w} C]
     (J : GrothendieckTopology C) :
     HasSheafify J AddCommGrpCat.{w} :=
   GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall J
 
-/-- Sheafification detects local bijections in the enlarged module universe. -/
-instance moduleWEqualsLocallyBijective
+/-- Sheafification detects local bijections in the enlarged module universe.
+
+Not an instance: its coefficient universe is not determined by the goal and includes the universe of
+the site, where instance search uses Mathlib's plus construction; use it explicitly, with its
+universes written, at a coefficient universe the plus construction does not reach. -/
+theorem moduleWEqualsLocallyBijective
     {C : Type u} [Category.{v} C] [Small.{w} C] [LocallySmall.{w} C]
     (J : GrothendieckTopology C) :
     J.WEqualsLocallyBijective AddCommGrpCat.{w} := by
@@ -118,10 +130,16 @@ theorem isDerivedCompleteAt_iff_of_iso
 def IsDerivedComplete (X : RingedSite.{u, v, r})
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    (K : DerivedCategory
-      (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) : Prop :=
+    (K : haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+      haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+      DerivedCategory
+        (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) : Prop :=
+  haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
   ∀ (U : X.C) (f : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj (Opposite.op U)),
     f ∈ I.toSubmodule.obj (Opposite.op U) →
+      haveI := hasSheafifyAddCommGroup.{max u v, v, max u v w} (X.J.over U)
+      haveI := wEqualsLocallyBijectiveAddCommGroup.{max u v, v, max u v w} (X.J.over U)
       let R := ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).over U
       let A := SheafOfModules.{max u v w} R
       letI : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
@@ -148,11 +166,17 @@ derived restriction to every slice site. -/
 theorem isDerivedComplete_iff (X : RingedSite.{u, v, r})
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    (K : DerivedCategory
-      (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
+    (K : haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+      haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+      DerivedCategory
+        (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))) :
+    haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+    haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
     IsDerivedComplete.{u, v, r, w} X I K ↔
       ∀ (U : X.C) (f : ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).obj.obj (Opposite.op U)),
         f ∈ I.toSubmodule.obj (Opposite.op U) →
+          haveI := hasSheafifyAddCommGroup.{max u v, v, max u v w} (X.J.over U)
+          haveI := wEqualsLocallyBijectiveAddCommGroup.{max u v, v, max u v w} (X.J.over U)
           let R := ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).over U
           let A := SheafOfModules.{max u v w} R
           letI : Linear (CatCenter A) A :=
@@ -180,18 +204,24 @@ category of sheaves of modules. -/
 theorem isDerivedComplete_iff_of_iso (X : RingedSite.{u, v, r})
     (I : SheafOfModules.Submodule
       (SheafOfModules.unit ((Stacks.SheafOfModules.Tensor.ringSheaf X.O))))
-    {K L : DerivedCategory
-      (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))}
+    {K L : haveI := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+      haveI := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
+      DerivedCategory
+        (SheafOfModules.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)))}
     (e : K ≅ L) :
     IsDerivedComplete.{u, v, r, w} X I K ↔ IsDerivedComplete.{u, v, r, w} X I L := by
+  have := hasSheafifyAddCommGroup.{u, v, max u v w} X.J
+  have := wEqualsLocallyBijectiveAddCommGroup.{u, v, max u v w} X.J
   unfold IsDerivedComplete
   constructor <;> intro h U f hf
   all_goals
+    have := hasSheafifyAddCommGroup.{max u v, v, max u v w} (X.J.over U)
+    have := wEqualsLocallyBijectiveAddCommGroup.{max u v, v, max u v w} (X.J.over U)
     let R := ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)).over U
     let A := SheafOfModules.{max u v w} R
     let : Linear (CatCenter A) A := Linear.ofRingMorphism (RingHom.id (CatCenter A))
     let : ∀ V : (Over U)ᵒᵖ, IsMulCommutative (R.obj.obj V) := fun V ↦ by
-      show IsMulCommutative (X.O.obj.obj (Opposite.op V.unop.left))
+      change IsMulCommutative (X.O.obj.obj (Opposite.op V.unop.left))
       infer_instance
     let F := SheafOfModules.overFunctor.{max u v w} ((Stacks.SheafOfModules.Tensor.ringSheaf X.O)) U
     obtain ⟨hAdd, hLim, hColim, hProducts, hComplete⟩ := h U f hf

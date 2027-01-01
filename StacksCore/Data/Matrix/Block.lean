@@ -13,4 +13,4 @@ is `M i`, reindexed by `equivSndEq m i` on each side. -/
     {m o R : Type*} [DecidableEq o] [Zero R] (M : o → Matrix m m R) (i : o) :
     (blockDiagonal M).toSquareBlock Prod.snd i =
       (M i).reindex (equivSndEq m i) (equivSndEq m i) := ext fun p q ↦ by
-  simp [Matrix.toSquareBlock_def, blockDiagonal_apply, p.2, q.2]
+  simp [Matrix.toSquareBlock_def, blockDiagonal_apply, p.property, q.property]

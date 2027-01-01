@@ -64,7 +64,7 @@ theorem projToSpecCoeff_eq_projModelToSpec (A : Type u) [CommRing A] (n : ℕ) :
 
 /-- The class of the pullback of an invertible module is the pullback of its class. -/
 theorem pullbackPicardHom_picardClassOf {X Y : Scheme.{u}} (f : X ⟶ Y) (L : Y.Modules)
-    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 L) :
+    (hL : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property L) :
     pullbackPicardHom f (Stacks.WeilCohomology.picardClassOf Y L hL) =
       Stacks.WeilCohomology.picardClassOf X ((Scheme.Modules.pullback f).obj L)
         (Stacks.WeilCohomology.isInvertible_pullback_obj f L hL) :=

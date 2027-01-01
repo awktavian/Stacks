@@ -88,55 +88,57 @@ affine étale site**: they are cartesian there
 (`Stacks.PresheafOfModules.isIso_restrictionBaseChange_symPowInt`), and a cartesian presheaf of
 modules on the affine étale site is a sheaf by flat descent. -/
 theorem isSheaf_affineEtale_symPowInt (hF : IsCartesianOnAffineCharts F) (n : ℕ) :
-    Presheaf.IsSheaf (AffineEtale.topology B S hS W.1)
-      ((AffineEtale.inclusion B S hS W.1).op ⋙
+    Presheaf.IsSheaf (AffineEtale.topology B S hS W.obj)
+      ((AffineEtale.inclusion B S hS W.obj).op ⋙
         (PresheafOfModules.symPowInt.{u, u + 1, u, u} (n : ℤ) F.val).presheaf) := by
-  let F' : PresheafOfModules.{u} (affineEtaleChartRings B S hS W.1 ⋙ forget₂ CommRingCat RingCat) :=
-    (PresheafOfModules.pushforward₀ (AffineEtale.inclusion B S hS W.1)
-      (structurePresheaf B S hS W.1 ⋙ forget₂ CommRingCat RingCat)).obj F.val
-  have hF' : ∀ {X Y : (AffineEtale B S hS W.1)ᵒᵖ} (f : X ⟶ Y),
+  let F' : PresheafOfModules.{u} (affineEtaleChartRings B S hS W.obj ⋙ forget₂ CommRingCat
+      RingCat) :=
+    (PresheafOfModules.pushforward₀ (AffineEtale.inclusion B S hS W.obj)
+      (structurePresheaf B S hS W.obj ⋙ forget₂ CommRingCat RingCat)).obj F.val
+  have hF' : ∀ {X Y : (AffineEtale B S hS W.obj)ᵒᵖ} (f : X ⟶ Y),
       IsIso (Stacks.PresheafOfModules.restrictionBaseChange F' f) := fun {X Y} f =>
-    (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.1 W.2 F f.unop.hom).1
+    (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.obj W.property F
+        f.unop.hom).1
       (hF _ _ X.unop.property Y.unop.property f.unop.hom)
   refine
     Stacks.PresheafOfModules.isSheaf_of_cartesian_of_flat_refinements'.{u, u + 1, u, u, u, u + 1}
-      (AffineEtale.toScheme B S hS W.1) (affineEtaleChartRings B S hS W.1) ?_ ?_
+      (AffineEtale.toScheme B S hS W.obj) (affineEtaleChartRings B S hS W.obj) ?_ ?_
       (PresheafOfModules.symPowInt (n : ℤ) F')
       (fun f => have := hF' f; Stacks.PresheafOfModules.isIso_restrictionBaseChange_symPowInt
         (n : ℤ) F' f)
-      (AffineEtale.topology B S hS W.1) ?_
+      (AffineEtale.topology B S hS W.obj) ?_
   · intro U E hfin hE
     have _ := hfin
     obtain ⟨hcov, hfl⟩ := (Scheme.presieve₀_mem_precoverage_iff
-      (E.map (AffineEtale.toScheme B S hS W.1))).mp hE
-    exact faithfullyFlat_pi_affineEtaleChartRings B S hS W.1 E.X E.f hcov hfl
+      (E.map (AffineEtale.toScheme B S hS W.obj))).mp hE
+    exact faithfullyFlat_pi_affineEtaleChartRings B S hS W.obj E.X E.f hcov hfl
   · intro _ _ _ _ _ _ _ _ h
-    exact isPushout_affineEtaleChartRings B S hS W.1 h
+    exact isPushout_affineEtaleChartRings B S hS W.obj h
   · intro U T hT
-    exact Stacks.Sites.exists_finite_flat_refinement (AffineEtale.toScheme B S hS W.1)
-      (AffineEtale.precoverage B S hS W.1) (affineEtale_covering_finite_flat B S hS W.1) T hT
+    exact Stacks.Sites.exists_finite_flat_refinement (AffineEtale.toScheme B S hS W.obj)
+      (AffineEtale.precoverage B S hS W.obj) (affineEtale_covering_finite_flat B S hS W.obj) T hT
 
 /-- **Over an affine chart the sheafification unit of a sectionwise symmetric power is an
 isomorphism**, the affine charts forming a dense subsite on which the presheaf is already a sheaf.
 -/
 theorem isIso_symmetricAlgebra_unit_app (hF : IsCartesianOnAffineCharts F) (n : ℕ)
-    (U : SmallEtale B S hS W.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
+    (U : SmallEtale B S hS W.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     IsIso (((PresheafOfModules.sheafificationAdjunction.{u}
         (𝟙 (structureRingSheaf B S hS W).obj)).unit.app
           (PresheafOfModules.symPowInt.{u, u + 1, u, u} (n : ℤ) F.val)).app (op U)) := by
-  have hsp := AffineEtale.inclusion_isSpecialCocontinuous B S hS W.1 W.2
-  let _ : (AffineEtale.inclusion B S hS W.1).IsCocontinuous
-    (AffineEtale.topology B S hS W.1) (SmallEtale.topology B S hS W.1) := hsp.1
-  let _ : (AffineEtale.inclusion B S hS W.1).IsDenseSubsite
-    (AffineEtale.topology B S hS W.1) (SmallEtale.topology B S hS W.1) := hsp.2
-  have h : IsIso ((toSheafify (SmallEtale.topology B S hS W.1)
+  have hsp := AffineEtale.inclusion_isSpecialCocontinuous B S hS W.obj W.property
+  let _ : (AffineEtale.inclusion B S hS W.obj).IsCocontinuous
+    (AffineEtale.topology B S hS W.obj) (SmallEtale.topology B S hS W.obj) := hsp.1
+  let _ : (AffineEtale.inclusion B S hS W.obj).IsDenseSubsite
+    (AffineEtale.topology B S hS W.obj) (SmallEtale.topology B S hS W.obj) := hsp.2
+  have h : IsIso ((toSheafify (SmallEtale.topology B S hS W.obj)
       (PresheafOfModules.symPowInt.{u, u + 1, u, u} (n : ℤ) F.val).presheaf).app
-        (op ((AffineEtale.inclusion B S hS W.1).obj ⟨U, hU⟩))) :=
+        (op ((AffineEtale.inclusion B S hS W.obj).obj ⟨U, hU⟩))) :=
     Presheaf.isIso_toSheafify_app_of_isDenseSubsite _ _ _ _
       (isSheaf_affineEtale_symPowInt B S hS W F hF n) ⟨U, hU⟩
   have key := @PresheafOfModules.toPresheaf_map_sheafificationAdjunction_unit_app _ _
-    (SmallEtale.topology B S hS W.1) _ (structureRingSheaf B S hS W) (𝟙 _)
+    (SmallEtale.topology B S hS W.obj) _ (structureRingSheaf B S hS W) (𝟙 _)
     (isLocallyInjective_id_structureRingSheaf B S hS W)
     (isLocallySurjective_id_structureRingSheaf B S hS W)
     (wEqualsLocallyBijective_smallEtale B S hS W) (hasWeakSheafify_smallEtale B S hS W)
@@ -157,35 +159,35 @@ comparison is an isomorphism. -/
 theorem isCartesianOnAffineCharts_symmetricAlgebra_piece (hF : IsCartesianOnAffineCharts F)
     (n : ℕ) : IsCartesianOnAffineCharts ((symmetricAlgebra B S hS W F).piece (n : ℤ)) := by
   intro U V hU hV f
-  refine (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.1 W.2
+  refine (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.obj W.property
     ((symmetricAlgebra B S hS W F).piece (n : ℤ)) f).2 ?_
   let η := (PresheafOfModules.sheafificationAdjunction.{u}
     (𝟙 (structureRingSheaf B S hS W).obj)).unit.app
       (PresheafOfModules.symPowInt.{u, u + 1, u, u} (n : ℤ) F.val)
   have hnat := Stacks.PresheafOfModules.restrictionBaseChange_naturality.{u + 1, u, u, u}
-    (R := structurePresheaf B S hS W.1) η f.op
+    (R := structurePresheaf B S hS W.obj) η f.op
   have hX : IsIso (η.app (op U)) := isIso_symmetricAlgebra_unit_app B S hS W F hF n U hU
   have hY : IsIso (η.app (op V)) := isIso_symmetricAlgebra_unit_app B S hS W F hF n V hV
   have hP : IsIso (Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u, u}
-      (R := structurePresheaf B S hS W.1)
+      (R := structurePresheaf B S hS W.obj)
       (PresheafOfModules.symPowInt.{u, u + 1, u, u} (n : ℤ) F.val) f.op) :=
     have : IsIso (Stacks.PresheafOfModules.restrictionBaseChange
-        (R := structurePresheaf B S hS W.1) F.val f.op) :=
-      (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.1 W.2 F f).1
+        (R := structurePresheaf B S hS W.obj) F.val f.op) :=
+      (bijective_sectionsBaseChange_iff_isIso_restrictionBaseChange B S hS W.obj W.property F f).1
         (hF U V hU hV f)
     Stacks.PresheafOfModules.isIso_restrictionBaseChange_symPowInt
-      (O := structurePresheaf B S hS W.1) (n : ℤ) F.val f.op
-  have h2 : IsIso ((ModuleCat.extendScalars ((structurePresheaf B S hS W.1).map f.op).hom).map
+      (O := structurePresheaf B S hS W.obj) (n : ℤ) F.val f.op
+  have h2 : IsIso ((ModuleCat.extendScalars ((structurePresheaf B S hS W.obj).map f.op).hom).map
       (η.app (op U)) ≫ Stacks.PresheafOfModules.restrictionBaseChange
-        (R := structurePresheaf B S hS W.1) _ f.op) := by
+        (R := structurePresheaf B S hS W.obj) _ f.op) := by
     rw [hnat]
     exact @IsIso.comp_isIso _ _ _ _ _ _ _ hP hY
-  have : IsIso ((ModuleCat.extendScalars ((structurePresheaf B S hS W.1).map f.op).hom).map
+  have : IsIso ((ModuleCat.extendScalars ((structurePresheaf B S hS W.obj).map f.op).hom).map
       (η.app (op U))) := @Functor.map_isIso _ _ _ _ _ _ _ _ hX
   exact IsIso.of_isIso_comp_left
-    ((ModuleCat.extendScalars ((structurePresheaf B S hS W.1).map f.op).hom).map (η.app (op U)))
+    ((ModuleCat.extendScalars ((structurePresheaf B S hS W.obj).map f.op).hom).map (η.app (op U)))
     (Stacks.PresheafOfModules.restrictionBaseChange.{u + 1, u, u, u}
-      (R := structurePresheaf B S hS W.1)
+      (R := structurePresheaf B S hS W.obj)
       ((PresheafOfModules.sheafification.{u} (𝟙 (structureRingSheaf B S hS W).obj) ⋙
         SheafOfModules.forget (structureRingSheaf B S hS W) ⋙
           PresheafOfModules.restrictScalars (𝟙 (structureRingSheaf B S hS W).obj)).obj
@@ -202,10 +204,10 @@ theorem isQuasicoherentOnSite_symmetricAlgebra_piece_of_isCartesianOnAffineChart
 /-- **Over an affine chart `U` the sections of `Symⁿ(ℱ)` are no more than those of `𝒪(U)`, of
 `ℱ(U)` and `ℵ₀`**: they are `Symⁿ_{𝒪(U)}(ℱ(U))`. -/
 theorem mk_symmetricAlgebra_piece_sections_le (hF : IsCartesianOnAffineCharts F) (n : ℕ)
-    (U : SmallEtale B S hS W.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS W.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
+    (U : SmallEtale B S hS W.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS W.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
     Cardinal.mk (((symmetricAlgebra B S hS W F).piece (n : ℤ)).val.obj (op U)) ≤
-      max (max (Cardinal.mk ((structureSheaf B S hS W.1 W.2).obj.obj (op U)))
+      max (max (Cardinal.mk ((structureSheaf B S hS W.obj W.property).obj.obj (op U)))
         (Cardinal.mk (F.val.obj (op U)))) Cardinal.aleph0 := by
   have hX := isIso_symmetricAlgebra_unit_app B S hS W F hF n U hU
   rw [ConcreteCategory.isIso_iff_bijective] at hX

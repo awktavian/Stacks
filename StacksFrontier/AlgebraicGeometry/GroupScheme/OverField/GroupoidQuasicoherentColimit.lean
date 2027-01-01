@@ -256,13 +256,13 @@ theorem isFiltered_cardinalGeneratedSubobject (M : QuasicoherentModule G) {κ : 
   · intro A B
     have hSgen : CardinalGeneration.IsCardinalGenerated.{u, u, u}
         ((QuasicoherentModule.forget G).obj
-          ((A.1 : QuasicoherentModule G) ⨿ (B.1 : QuasicoherentModule G))) κ := by
+          ((A.obj : QuasicoherentModule G) ⨿ (B.obj : QuasicoherentModule G))) κ := by
       refine CardinalGeneration.isCardinalGenerated_of_iso κ
         (PreservesColimitPair.iso (QuasicoherentModule.forget G)
-          (A.1 : QuasicoherentModule G) (B.1 : QuasicoherentModule G)) ?_
-      exact CardinalGeneration.isCardinalGenerated_coprod hκ A.2 B.2
-    let f : (A.1 : QuasicoherentModule G) ⨿ (B.1 : QuasicoherentModule G) ⟶ M :=
-      coprod.desc A.1.arrow B.1.arrow
+          (A.obj : QuasicoherentModule G) (B.obj : QuasicoherentModule G)) ?_
+      exact CardinalGeneration.isCardinalGenerated_coprod hκ A.property B.property
+    let f : (A.obj : QuasicoherentModule G) ⨿ (B.obj : QuasicoherentModule G) ⟶ M :=
+      coprod.desc A.obj.arrow B.obj.arrow
     let I : Subobject M := imageSubobject f
     have hp : Epi (factorThruImageSubobject f) := by
       dsimp only [factorThruImageSubobject]
@@ -272,14 +272,14 @@ theorem isFiltered_cardinalGeneratedSubobject (M : QuasicoherentModule G) {κ : 
       @CardinalGeneration.isCardinalGenerated_of_epi _ _ _ _ _ _ _ _ _
         ((QuasicoherentModule.forget G).map (factorThruImageSubobject f))
         (@Functor.map_epi _ _ _ _ (QuasicoherentModule.forget G) _ _ _ _ hp) κ hSgen
-    have hA : A.1 ≤ I := by
+    have hA : A.obj ≤ I := by
       refine Subobject.le_of_comm (coprod.inl ≫ factorThruImageSubobject f) ?_
-      show (coprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.1.arrow
+      change (coprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.obj.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       exact coprod.inl_desc _ _
-    have hB : B.1 ≤ I := by
+    have hB : B.obj ≤ I := by
       refine Subobject.le_of_comm (coprod.inr ≫ factorThruImageSubobject f) ?_
-      show (coprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = B.1.arrow
+      change (coprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = B.obj.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       exact coprod.inr_desc _ _
     exact ⟨⟨I, hgen⟩, P.homMk (homOfLE hA), P.homMk (homOfLE hB), trivial⟩

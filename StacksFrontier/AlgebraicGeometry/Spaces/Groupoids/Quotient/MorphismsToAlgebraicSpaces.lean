@@ -116,11 +116,11 @@ theorem obj_eq_mk_natTransOfBasedFunctor
 to its restriction, on the nose. -/
 theorem restrictedMorphism_spec :
     BasedFunctor.comp (quotientStackProjection G) f =
-      (associatedMap C S hS (restrictedMorphism G f).hom).1.hom := by
+      (associatedMap C S hS (restrictedMorphism G f).hom).val.hom := by
   refine BasedCategory.BasedFunctor.ext' ?_
   refine Functor.IsFiberedInSets.eq_of_obj_eq
     (fibredCategory C S hS G.objects.obj).val.p (fibredCategory C S hS Y.obj).val.p _ _
-    (restrictedBasedFunctor G f).w (associatedMap C S hS (restrictedMorphism G f).hom).1.hom.w
+    (restrictedBasedFunctor G f).w (associatedMap C S hS (restrictedMorphism G f).hom).val.hom.w
     (fun x => ?_)
   exact (obj_eq_mk_natTransOfBasedFunctor (restrictedBasedFunctor G f) x).trans
     (associatedMap_obj C S hS (restrictedMorphism G f).hom x).symm
@@ -129,8 +129,8 @@ theorem restrictedMorphism_spec :
 `a` itself. -/
 theorem natTransOfBasedFunctor_associatedMap
     {F Y' : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ Y') :
-    PresheafOfCategories.natTransOfBasedFunctor (associatedMap C S hS a).1.hom.toFunctor
-      (associatedMap C S hS a).1.hom.w = a := by
+    PresheafOfCategories.natTransOfBasedFunctor (associatedMap C S hS a).val.hom.toFunctor
+      (associatedMap C S hS a).val.hom.w = a := by
   ext T g
   refine (PresheafOfCategories.elementOf_congr (F := Y') _ rfl
     (associatedMap_obj C S hS a
@@ -154,9 +154,9 @@ theorem restrictedMorphism_quotientStackOfInvariant (φ : G.objects ⟶ Y)
 point of the arrow space agree. -/
 theorem obj_quotientStackProjection_source_eq_target
     (x : (fibredCategory C S hS G.arrows.obj).val.obj) :
-    f.obj ((BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
+    f.obj ((BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
         (quotientStackProjection G)).obj x) =
-      f.obj ((BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+      f.obj ((BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
         (quotientStackProjection G)).obj x) := by
   have := (quotientStackTwoArrow G).isHomLift' x
   have : (fibredCategory C S hS Y.obj).val.p.IsHomLift
@@ -165,16 +165,16 @@ theorem obj_quotientStackProjection_source_eq_target
     Functor.isHomLift_map_of_comp_eq f.w _ _
   have : (fibredCategory C S hS Y.obj).val.p.IsHomLift
       (𝟙 ((fibredCategory C S hS G.arrows.obj).val.p.obj x))
-      (𝟙 (f.obj ((BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+      (𝟙 (f.obj ((BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
         (quotientStackProjection G)).obj x))) :=
     IsHomLift.id (BasedFunctor.w_obj
       (BasedFunctor.comp
-        (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+        (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
           (quotientStackProjection G)) f) x)
   exact (Functor.IsFiberedInSets.eq_of_isHomLift (fibredCategory C S hS Y.obj).val.p
     (𝟙 ((fibredCategory C S hS G.arrows.obj).val.p.obj x))
     (f.toFunctor.map ((quotientStackTwoArrow G).app x))
-    (𝟙 (f.obj ((BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+    (𝟙 (f.obj ((BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
       (quotientStackProjection G)).obj x)))).choose
 
 /-- The restriction of a 1-morphism `[U/R] ⟶ Y` along the projection is `R`-invariant. -/
@@ -184,13 +184,13 @@ theorem restrictedMorphism_isInvariant :
   refine ObjectProperty.hom_ext _ ?_
   ext T a
   set x : (fibredCategory C S hS G.arrows.obj).val.obj := ⟨T.unop, Discrete.mk a⟩
-  have hsrc : (BasedFunctor.comp (associatedMap C S hS G.source.hom).1.hom
+  have hsrc : (BasedFunctor.comp (associatedMap C S hS G.source.hom).val.hom
       (quotientStackProjection G)).obj x =
       (quotientStackProjection G).obj
         (⟨T.unop, Discrete.mk (G.source.hom.app T a)⟩ :
           (fibredCategory C S hS G.objects.obj).val.obj) :=
     congrArg (quotientStackProjection G).obj (associatedMap_obj C S hS G.source.hom x)
-  have htgt : (BasedFunctor.comp (associatedMap C S hS G.target.hom).1.hom
+  have htgt : (BasedFunctor.comp (associatedMap C S hS G.target.hom).val.hom
       (quotientStackProjection G)).obj x =
       (quotientStackProjection G).obj
         (⟨T.unop, Discrete.mk (G.target.hom.app T a)⟩ :
@@ -212,7 +212,7 @@ noncomputable abbrev fiberImage
     (L : quotientStack G ⥤ᵇ (fibredCategory C S hS Y.obj).val)
     (T : BigFppfOver C S hS) (x : (quotientStack G).p.Fiber T) :
     (fibredCategory C S hS Y.obj).val.p.Fiber T :=
-  ⟨L.obj x.1, (Functor.congr_obj L.w x.1).trans x.2⟩
+  ⟨L.obj x.val, (Functor.congr_obj L.w x.val).trans x.property⟩
 
 /-- The section of `Y` named by the image of an object of a fibre of `[U/R]` is compatible with
 restriction: the image of a chosen pullback is a pullback of the image. -/
@@ -223,7 +223,7 @@ theorem discreteFiberEquiv_fiberImage_pullback
         (fiberImage G L V (Functor.pullbackFiber (quotientStack G).p x g)) =
       Y.obj.map g.op (PresheafOfCategories.discreteFiberEquiv Y.obj T (fiberImage G L T x)) :=
   PresheafOfCategories.discreteFiberEquiv_eq_map_of_isHomLift Y.obj g _ _
-    (L.toFunctor.map (Functor.IsPreFibered.pullbackMap x.2 g))
+    (L.toFunctor.map (Functor.IsPreFibered.pullbackMap x.property g))
     (Functor.isHomLift_map_of_comp_eq L.w g _)
 
 /-- A morphism of a fibre of `[U/R]` is carried by a 1-morphism into `Y` to an equality. -/
@@ -232,9 +232,9 @@ theorem fiberImage_eq_of_hom
     {T : BigFppfOver C S hS} {x y : (quotientStack G).p.Fiber T} (m : x ⟶ y) :
     fiberImage G L T x = fiberImage G L T y := by
   refine (PresheafOfCategories.isDiscrete_fiber_discreteProjection Y.obj T).eq_of_hom ?_
-  refine ⟨L.toFunctor.map m.1, ?_⟩
-  have := m.2
-  exact Functor.isHomLift_map_of_comp_eq L.w (𝟙 T) m.1
+  refine ⟨L.toFunctor.map m.val, ?_⟩
+  have := m.property
+  exact Functor.isHomLift_map_of_comp_eq L.w (𝟙 T) m.val
 
 /-- Two 1-morphisms `[U/R] ⟶ Y` which agree after composing with the projection `π : U ⟶ [U/R]` are
 equal. -/
@@ -254,13 +254,13 @@ theorem restriction_injective
     have he := congrArg
       (fun L : (fibredCategory C S hS G.objects.obj).val ⥤ᵇ
           (fibredCategory C S hS Y.obj).val =>
-        L.obj ⟨((quotientPrestackEquivalence G).inverse.obj a.1).base,
-          Discrete.mk ((quotientPrestackEquivalence G).inverse.obj a.1).fiber⟩) h
+        L.obj ⟨((quotientPrestackEquivalence G).inverse.obj a.val).base,
+          Discrete.mk ((quotientPrestackEquivalence G).inverse.obj a.val).fiber⟩) h
     change F.obj ((quotientStackProjection G).obj _) =
       K.obj ((quotientStackProjection G).obj _) at he
     have hp := quotientStackProjection_obj G
-      (⟨((quotientPrestackEquivalence G).inverse.obj a.1).base,
-        Discrete.mk ((quotientPrestackEquivalence G).inverse.obj a.1).fiber⟩ :
+      (⟨((quotientPrestackEquivalence G).inverse.obj a.val).base,
+        Discrete.mk ((quotientPrestackEquivalence G).inverse.obj a.val).fiber⟩ :
         (fibredCategory C S hS G.objects.obj).val.obj)
     exact (congrArg F.obj hp).symm.trans (he.trans (congrArg K.obj hp))
   have hfiber : ∀ (T : BigFppfOver C S hS) (x : (quotientStack G).p.Fiber T),
@@ -303,7 +303,7 @@ noncomputable def quotientStackHomEquivInvariant :
       exact congrArg
         (fun ψ : {ψ : G.objects ⟶ Y //
             Space.IsInvariant (Space.groupoidPreRelation G) ψ.hom} =>
-          (associatedMap C S hS ψ.val.hom).1.hom) hFK,
+          (associatedMap C S hS ψ.val.hom).val.hom) hFK,
      by
       intro ψ
       refine ⟨quotientStackOfInvariant G ψ.val ((isInvariant_iff G ψ.val).1 ψ.property),
@@ -323,7 +323,7 @@ corresponding to an `R`-invariant morphism `φ : U ⟶ Y` restricts along the pr
 theorem quotientStackHomEquivInvariant_spec
     (f : quotientStack G ⥤ᵇ (fibredCategory C S hS Y.obj).val) :
     BasedFunctor.comp (quotientStackProjection G) f =
-      (associatedMap C S hS (quotientStackHomEquivInvariant G Y f).val.hom).1.hom :=
+      (associatedMap C S hS (quotientStackHomEquivInvariant G Y f).val.hom).val.hom :=
   restrictedMorphism_spec G f
 
 end Equivalence

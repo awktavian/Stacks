@@ -72,11 +72,7 @@ end Binary
 
 section Family
 
--- The index type is `Type 0` only because `biproduct.total` is: it lives in a section declared
--- `variable {J : Type} [Fintype J]` in `Mathlib.CategoryTheory.Preadditive.Biproducts`. Once
--- mathlib#43473 (which generalizes that file's universes) lands in our pin, widen `J` to
--- `Type*` here and the proofs below go through unchanged.
-variable {J : Type} [Fintype J] {X Y : J → C} [HasBiproduct X] [HasBiproduct Y]
+variable {J : Type*} [Fintype J] {X Y : J → C} [HasBiproduct X] [HasBiproduct Y]
   [∀ j, ExactPairing (X j) (Y j)]
 
 omit [MonoidalCategory C] [MonoidalPreadditive C] in

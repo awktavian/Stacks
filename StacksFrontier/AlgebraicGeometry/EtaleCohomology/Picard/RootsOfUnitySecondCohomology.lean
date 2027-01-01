@@ -51,6 +51,10 @@ The quotient `Pic(X)/n Pic(X)` is written as the quotient by the range of
 `nsmulAddMonoidHom n`.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -91,6 +95,17 @@ theorem _root_.AddSubgroup.map_range_nsmulAddMonoidHom {A B : Type*} [AddCommGro
     exact ⟨n • e.symm b', ⟨e.symm b', rfl⟩, by simp⟩
 
 include hn0 hX in
+/-- The image of the kernel of the Kummer coboundary `H¹(X, 𝐆_m) → H²(X, μ_n)` under
+`H¹(X, 𝐆_m) ≃ Pic(X)` is `n Pic(X)`. -/
+theorem map_ker_kummerδ_one :
+    (kummerδ.{w, u, v} X hn0 hX 1).ker.map
+        (etaleH1MultiplicativeAddEquivPicard.{w, v, u} X :
+          Sheaf.H.{w} (multiplicativeSheaf.{u, v} X) 1 →+ Picard.ofScheme X) =
+      (nsmulAddMonoidHom n : Picard.ofScheme X →+ Picard.ofScheme X).range :=
+  (congrArg (AddSubgroup.map _) (ker_kummerδ_one X hn0 hX)).trans
+    (AddSubgroup.map_range_nsmulAddMonoidHom _ n)
+
+include hn0 hX in
 /-- **`H²_étale(X, μ_n) ≅ Pic(X)/n Pic(X)`** when `n` is invertible on `X` and
 `H²_étale(X, 𝐆_m) = 0`: the Kummer coboundary is then onto, with kernel `n H¹(X, 𝐆_m)`, and
 `H¹(X, 𝐆_m) = Pic(X)` by Stacks 03P8. -/
@@ -101,7 +116,7 @@ def h2RootsOfUnityAddEquivPicardQuotient
   (QuotientAddGroup.quotientKerEquivOfSurjective (kummerδ.{w, u, v} X hn0 hX 1)
       (surjective_kummerδ_one X hn0 hX h2)).symm.trans
     (QuotientAddGroup.congr _ _ (etaleH1MultiplicativeAddEquivPicard.{w, v, u} X)
-      (by rw [ker_kummerδ_one X hn0 hX]; exact AddSubgroup.map_range_nsmulAddMonoidHom _ n))
+      (map_ker_kummerδ_one X hn0 hX))
 
 
 /-- **`P/nP ≅ 𝐙/n𝐙` from an onto degree with `n`-divisible kernel.** Let `d : P →+ ℤ` be onto and

@@ -72,8 +72,7 @@ namespace Stacks.AlgebraicGeometry.ProjSerreCorrespondence
 universe u w t
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Type u} {M : Type u} {σ : Type w} {τ : Type t}
@@ -125,7 +124,7 @@ theorem globalSectionsModuleMap_smul_of (i : ℕ) (n : ℤ) (a : 𝒮 i)
   have hmem : ((a : S) • (DirectSum.of (fun k : ℤ => shiftedSectionsComponent 𝒮 𝒨 k) n t :
       shiftedModuleGlobalSections 𝒮 𝒨)) ∈
       shiftedModuleGlobalSectionsGrading 𝒮 𝒨 ((i : ℤ) + n) :=
-    (globalSectionsModuleMap 𝒮 𝒨).gradedSMul.smul_mem a.2
+    (globalSectionsModuleMap 𝒮 𝒨).gradedSMul.smul_mem a.property
       ((DirectSum.mem_rangeGrading ℤ (fun k : ℤ => shiftedSectionsComponent 𝒮 𝒨 k) n _).mpr
         ⟨t, rfl⟩)
   obtain ⟨w, hw⟩ :=

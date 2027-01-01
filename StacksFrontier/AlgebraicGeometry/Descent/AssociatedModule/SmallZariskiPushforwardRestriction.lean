@@ -128,11 +128,11 @@ public theorem appTop_square_of_comp {X Y S' T' : Scheme.{u}} (g : T' ⟶ S')
 variable (B : BigZariskiSite.{u}) {S T : B.Schemes} (f : T ⟶ S)
 
 /-- The morphism of schemes underlying a morphism of the big Zariski site. -/
-public abbrev schemeHom : T.1 ⟶ S.1 := B.inclusion.map f
+public abbrev schemeHom : T.obj ⟶ S.obj := B.inclusion.map f
 
 section Geometric
 
-variable (W : SmallZariski B S.1 S.property)
+variable (W : SmallZariski B S.obj S.property)
 
 /-- The structure morphism of an object of the small Zariski site of `S` is an open
 immersion. -/
@@ -160,8 +160,8 @@ public theorem baseChangeLeft_snd :
 
 /-- The open image of the base change of `W` is the preimage of the open image of `W`. -/
 public theorem smallZariskiToOpens_baseChange :
-    (smallZariskiToOpens B T.1 T.property).obj ((smallZariskiBaseChange B f).obj W) =
-      (schemeHom B f) ⁻¹ᵁ (smallZariskiToOpens B S.1 S.property).obj W := by
+    (smallZariskiToOpens B T.obj T.property).obj ((smallZariskiBaseChange B f).obj W) =
+      (schemeHom B f) ⁻¹ᵁ (smallZariskiToOpens B S.obj S.property).obj W := by
   have h : (baseChangeLeft B f W ≫
         pullback.snd (B.inclusion.map W.obj.hom) (schemeHom B f)).opensRange =
       (schemeHom B f) ⁻¹ᵁ (B.inclusion.map W.obj.hom).opensRange := by
@@ -192,23 +192,23 @@ public theorem smallZariskiToOpens_opensToSmallZariski (S' : Scheme.{u}) (hS' : 
 /-- Taking preimages along `f` is a continuous functor of the Zariski sites of the spaces. -/
 public instance isContinuous_opensMap :
     (Opens.map (schemeHom B f).base).IsContinuous
-      (Opens.grothendieckTopology ↥S.1) (Opens.grothendieckTopology ↥T.1) :=
+      (Opens.grothendieckTopology ↥S.obj) (Opens.grothendieckTopology ↥T.obj) :=
   Functor.isContinuous_of_coverPreserving (compatiblePreserving_opens_map _)
     (coverPreserving_opens_map _)
 
 /-- Taking the preimage of an open of `S` and including it into the small Zariski site of `T`
 is a continuous functor. -/
 public instance isContinuous_opensMap_comp_opensToSmallZariski :
-    (Opens.map (schemeHom B f).base ⋙ opensToSmallZariski B T.1 T.property).IsContinuous
-      (Opens.grothendieckTopology ↥S.1) (topology B T.1 T.property) :=
+    (Opens.map (schemeHom B f).base ⋙ opensToSmallZariski B T.obj T.property).IsContinuous
+      (Opens.grothendieckTopology ↥S.obj) (topology B T.obj T.property) :=
   @Functor.isContinuous_comp _ _ _ _ _ _ _ _ _ _ _ (isContinuous_opensMap B f) inferInstance
 
 /-- Including an open of `S` into the small Zariski site of `S` and base-changing along `f` is
 a continuous functor. -/
 public instance isContinuous_opensToSmallZariski_comp_baseChange :
-    (opensToSmallZariski B S.1 S.property ⋙ smallZariskiBaseChange B f).IsContinuous
-      (Opens.grothendieckTopology ↥S.1) (topology B T.1 T.property) :=
-  Functor.isContinuous_comp _ _ _ (topology B S.1 S.property) _
+    (opensToSmallZariski B S.obj S.property ⋙ smallZariskiBaseChange B f).IsContinuous
+      (Opens.grothendieckTopology ↥S.obj) (topology B T.obj T.property) :=
+  Functor.isContinuous_comp _ _ _ (topology B S.obj S.property) _
 
 /-! ### The geometric half of the square -/
 
@@ -222,15 +222,15 @@ equivalence, so it is enough to give the isomorphism after taking open images.  
 `AlgebraicGeometry.SmallZariski.smallZariskiToOpens_baseChange`, and the naturality is automatic,
 the opens of a space being a lattice. -/
 public noncomputable def baseChangeOpensIso :
-    Opens.map (schemeHom B f).base ⋙ opensToSmallZariski B T.1 T.property ≅
-      opensToSmallZariski B S.1 S.property ⋙ smallZariskiBaseChange B f :=
-  Functor.fullyFaithfulCancelRight (smallZariskiToOpens B T.1 T.property)
+    Opens.map (schemeHom B f).base ⋙ opensToSmallZariski B T.obj T.property ≅
+      opensToSmallZariski B S.obj S.property ⋙ smallZariskiBaseChange B f :=
+  Functor.fullyFaithfulCancelRight (smallZariskiToOpens B T.obj T.property)
     (NatIso.ofComponents
       (fun V => eqToIso (by
-        change (smallZariskiToOpens B T.1 T.property).obj
-            ((opensToSmallZariski B T.1 T.property).obj ((schemeHom B f) ⁻¹ᵁ V)) =
-          (smallZariskiToOpens B T.1 T.property).obj ((smallZariskiBaseChange B f).obj
-            ((opensToSmallZariski B S.1 S.property).obj V))
+        change (smallZariskiToOpens B T.obj T.property).obj
+            ((opensToSmallZariski B T.obj T.property).obj ((schemeHom B f) ⁻¹ᵁ V)) =
+          (smallZariskiToOpens B T.obj T.property).obj ((smallZariskiBaseChange B f).obj
+            ((opensToSmallZariski B S.obj S.property).obj V))
         rw [smallZariskiToOpens_opensToSmallZariski, smallZariskiToOpens_baseChange,
           smallZariskiToOpens_opensToSmallZariski]))
       (fun _ => Subsingleton.elim _ _))
@@ -246,16 +246,16 @@ ringed sites `AlgebraicGeometry.smallZariskiRingedSiteHom` of Stacks 070R (2) wi
 commutativity of the sections forgotten; sheaves of modules are indexed by a sheaf of rings, so
 this is the form over which pushforward of sheaves of modules along `f_small` is taken. -/
 public noncomputable def structureMapRing :
-    structureSheaf B S.1 S.property ⟶
+    structureSheaf B S.obj S.property ⟶
       ((smallZariskiBaseChange B f).sheafPushforwardContinuous RingCat.{u}
-          (topology B S.1 S.property) (topology B T.1 T.property)).obj
-        (structureSheaf B T.1 T.property) :=
+          (topology B S.obj S.property) (topology B T.obj T.property)).obj
+        (structureSheaf B T.obj T.property) :=
   ObjectProperty.homMk (Functor.whiskerRight (smallZariskiRingedSiteHom B f).fsharp.hom
     (forget₂ CommRingCat.{u} RingCat.{u}))
 
 /-- The structure map of `f_small` is pullback of functions along the base-change projection. -/
 @[simp]
-public theorem structureMapRing_hom_app (W : SmallZariski B S.1 S.property) :
+public theorem structureMapRing_hom_app (W : SmallZariski B S.obj S.property) :
     (structureMapRing B f).hom.app (op W) =
       (forget₂ CommRingCat.{u} RingCat.{u}).map
         (Scheme.Γ.map (op (baseChangeLeft B f W ≫
@@ -269,27 +269,27 @@ public theorem structureMapRing_hom_app (W : SmallZariski B S.1 S.property) :
 there and pulling it back along the base-change projection and the comparison of
 `AlgebraicGeometry.SmallZariski.baseChangeOpensIso` is pulling it back along `f` and reading it
 as a global function on the object attached to `f⁻¹(V)`. -/
-public theorem appTop_baseChangeOpens (V : S.1.Opens) :
-    (S.1.presheaf.map (homOfLE
-            (smallZariskiToOpens_opensToSmallZariski B S.1 S.property V).le).op ≫
-          (IsOpenImmersion.ΓIsoTop (smallZariskiOpenImmersion B S.1 S.property
-            ((opensToSmallZariski B S.1 S.property).obj V))).inv) ≫
+public theorem appTop_baseChangeOpens (V : S.obj.Opens) :
+    (S.obj.presheaf.map (homOfLE
+            (smallZariskiToOpens_opensToSmallZariski B S.obj S.property V).le).op ≫
+          (IsOpenImmersion.ΓIsoTop (smallZariskiOpenImmersion B S.obj S.property
+            ((opensToSmallZariski B S.obj S.property).obj V))).inv) ≫
         (B.inclusion.map ((baseChangeOpensIso B f).hom.app V).hom.left ≫
-          (baseChangeLeft B f ((opensToSmallZariski B S.1 S.property).obj V) ≫
+          (baseChangeLeft B f ((opensToSmallZariski B S.obj S.property).obj V) ≫
             pullback.fst
-              (B.inclusion.map ((opensToSmallZariski B S.1 S.property).obj V).obj.hom)
+              (B.inclusion.map ((opensToSmallZariski B S.obj S.property).obj V).obj.hom)
               (schemeHom B f))).appTop =
       (schemeHom B f).app V ≫
-        (T.1.presheaf.map (homOfLE
-              (smallZariskiToOpens_opensToSmallZariski B T.1 T.property
+        (T.obj.presheaf.map (homOfLE
+              (smallZariskiToOpens_opensToSmallZariski B T.obj T.property
                 ((schemeHom B f) ⁻¹ᵁ V)).le).op ≫
-          (IsOpenImmersion.ΓIsoTop (smallZariskiOpenImmersion B T.1 T.property
-            ((opensToSmallZariski B T.1 T.property).obj ((schemeHom B f) ⁻¹ᵁ V)))).inv) := by
+          (IsOpenImmersion.ΓIsoTop (smallZariskiOpenImmersion B T.obj T.property
+            ((opensToSmallZariski B T.obj T.property).obj ((schemeHom B f) ⁻¹ᵁ V)))).inv) := by
   refine appTop_square_of_comp (schemeHom B f) _ _ _ ?_ V _ _
   have h₂ : B.inclusion.map ((baseChangeOpensIso B f).hom.app V).hom.left ≫
         B.inclusion.map ((smallZariskiBaseChange B f).obj
-          ((opensToSmallZariski B S.1 S.property).obj V)).obj.hom =
-      B.inclusion.map ((opensToSmallZariski B T.1 T.property).obj
+          ((opensToSmallZariski B S.obj S.property).obj V)).obj.hom =
+      B.inclusion.map ((opensToSmallZariski B T.obj T.property).obj
         ((schemeHom B f) ⁻¹ᵁ V)).obj.hom := by
     rw [← B.inclusion.map_comp]
     exact congrArg B.inclusion.map (Over.w ((baseChangeOpensIso B f).hom.app V).hom)
@@ -300,12 +300,12 @@ square of ringed sites: over an open `V` of `S` both composites are the map of g
 of `AlgebraicGeometry.SmallZariski.appTop_baseChangeOpens`, with the commutativity of the
 sections forgotten. -/
 public theorem structureMap_comp_baseChangeOpensIso :
-    SheafOfModules.comparisonComp (structureMap B S.1 S.property) (structureMapRing B f) ≫
+    SheafOfModules.comparisonComp (structureMap B S.obj S.property) (structureMapRing B f) ≫
         (Functor.sheafPushforwardContinuousNatTrans (baseChangeOpensIso B f).hom RingCat.{u}
-          (Opens.grothendieckTopology ↥S.1) (topology B T.1 T.property)).app
-          (structureSheaf B T.1 T.property) =
+          (Opens.grothendieckTopology ↥S.obj) (topology B T.obj T.property)).app
+          (structureSheaf B T.obj T.property) =
       SheafOfModules.comparisonComp (schemeHom B f).toRingCatSheafHom
-        (structureMap B T.1 T.property) := by
+        (structureMap B T.obj T.property) := by
   apply ObjectProperty.hom_ext
   refine NatTrans.ext (funext fun V => ?_)
   exact congrArg (forget₂ CommRingCat.{u} RingCat.{u}).map (appTop_baseChangeOpens B f V.unop)
@@ -335,24 +335,24 @@ Both routes round the square are pushforwards of sheaves of modules, so this is
 `AlgebraicGeometry.SmallZariski.baseChangeOpensIso` and
 `AlgebraicGeometry.SmallZariski.structureMap_comp_baseChangeOpensIso` in the middle. -/
 public noncomputable def restrictModulePushforwardSquareIso :
-    SheafOfModules.pushforward.{u} (structureMapRing B f) ⋙ restrictModule B S.1 S.property ≅
-      restrictModule B T.1 T.property ⋙ Scheme.Modules.pushforward (schemeHom B f) :=
-  SheafOfModules.pushforwardComp.{u} (structureMap B S.1 S.property)
+    SheafOfModules.pushforward.{u} (structureMapRing B f) ⋙ restrictModule B S.obj S.property ≅
+      restrictModule B T.obj T.property ⋙ Scheme.Modules.pushforward (schemeHom B f) :=
+  SheafOfModules.pushforwardComp.{u} (structureMap B S.obj S.property)
       (structureMapRing B f) ≪≫
     SheafOfModules.pushforwardCongr₂.{u}
-      (SheafOfModules.comparisonComp (structureMap B S.1 S.property) (structureMapRing B f))
+      (SheafOfModules.comparisonComp (structureMap B S.obj S.property) (structureMapRing B f))
       (baseChangeOpensIso B f) (structureMap_comp_baseChangeOpensIso B f) ≪≫
     (SheafOfModules.pushforwardComp.{u} (schemeHom B f).toRingCatSheafHom
-      (structureMap B T.1 T.property)).symm
+      (structureMap B T.obj T.property)).symm
 
 /-- **The direct image along `f_small` commutes with restriction to the opens of the space**, at
 one module. -/
 public noncomputable def restrictModulePushforwardObjIso
-    (𝓖 : SheafOfModules.{u} (structureSheaf B T.1 T.property)) :
-    (restrictModule B S.1 S.property).obj
+    (𝓖 : SheafOfModules.{u} (structureSheaf B T.obj T.property)) :
+    (restrictModule B S.obj S.property).obj
         ((SheafOfModules.pushforward.{u} (structureMapRing B f)).obj 𝓖) ≅
       (Scheme.Modules.pushforward (schemeHom B f)).obj
-        ((restrictModule B T.1 T.property).obj 𝓖) :=
+        ((restrictModule B T.obj T.property).obj 𝓖) :=
   (restrictModulePushforwardSquareIso B f).app 𝓖
 
 end AlgebraicGeometry.SmallZariski

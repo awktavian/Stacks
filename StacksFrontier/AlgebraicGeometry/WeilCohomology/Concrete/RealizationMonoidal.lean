@@ -65,24 +65,24 @@ theorem bijective_restrict_of_bijective (n : ℤ) :
   refine ⟨fun x y h ↦ Subtype.ext (hbij.1 (congrArg Subtype.val h)), fun c ↦ ?_⟩
   obtain ⟨m, hm⟩ := hbij.2 c
   refine ⟨DirectSum.decompose 𝒜 m n, Subtype.ext ?_⟩
-  show φ (DirectSum.decompose 𝒜 m n) = c
+  change φ (DirectSum.decompose 𝒜 m n) = c
   have hsum : φ m = ∑ i ∈ (DirectSum.decompose 𝒜 m).support, φ (DirectSum.decompose 𝒜 m i) := by
     conv_lhs => rw [← DirectSum.sum_support_decompose 𝒜 m]
     rw [map_sum]
-  have hmem : φ m ∈ 𝒞 n := hm ▸ c.2
+  have hmem : φ m ∈ 𝒞 n := hm ▸ c.property
   have hc : (DirectSum.decompose 𝒞 (φ m) n : P) = φ m := DirectSum.decompose_of_mem_same 𝒞 hmem
   have key : (DirectSum.decompose 𝒞 (φ m) n : P) = φ (DirectSum.decompose 𝒜 m n) := by
-    rw [hsum, DirectSum.decompose_sum, DFinsupp.finset_sum_apply,
-      AddSubmonoidClass.coe_finset_sum]
+    rw [hsum, DirectSum.decompose_sum, DFinsupp.finsetSum_apply,
+      AddSubmonoidClass.coe_finsetSum]
     by_cases hn : n ∈ (DirectSum.decompose 𝒜 m).support
     · rw [Finset.sum_eq_single n (fun i _ hin ↦ by
-        rw [DirectSum.decompose_of_mem_ne 𝒞 (hφ i _ (DirectSum.decompose 𝒜 m i).2) hin])
+        rw [DirectSum.decompose_of_mem_ne 𝒞 (hφ i _ (DirectSum.decompose 𝒜 m i).property) hin])
         (fun h ↦ absurd hn h),
-        DirectSum.decompose_of_mem_same 𝒞 (hφ n _ (DirectSum.decompose 𝒜 m n).2)]
+        DirectSum.decompose_of_mem_same 𝒞 (hφ n _ (DirectSum.decompose 𝒜 m n).property)]
     · have h0 : DirectSum.decompose 𝒜 m n = 0 := DFinsupp.notMem_support_iff.1 hn
       rw [h0, ZeroMemClass.coe_zero, map_zero]
       exact Finset.sum_eq_zero fun i hi ↦ DirectSum.decompose_of_mem_ne 𝒞
-        (hφ i _ (DirectSum.decompose 𝒜 m i).2) (fun h ↦ hn (h ▸ hi))
+        (hφ i _ (DirectSum.decompose 𝒜 m i).property) (fun h ↦ hn (h ▸ hi))
   rw [← key, hc, hm]
 
 /-- **A bijective graded linear map is an isomorphism of graded modules.** -/
@@ -157,15 +157,14 @@ theorem corrFunctorμIso_hom_apply (X Y : DegreeZero ℚ (CorrespondenceCategory
     ((corrFunctorμIso hA hB hC X Y).hom n).hom
         ((ιTensorObj ((corrFunctor hA hB hC).obj X) ((corrFunctor hA hB hC).obj Y) p q n h).hom
           (a ⊗ₜ b)) =
-      (⟨W.pull (fst X.as Y.as) a.1 * W.pull (snd X.as Y.as) b.1,
-        h ▸ (SetLike.GradedMul.mul_mem (W.pull_grade (fst X.as Y.as) p _ a.2)
-          (W.pull_grade (snd X.as Y.as) q _ b.2) :
-            W.pull (fst X.as Y.as) a.1 * W.pull (snd X.as Y.as) b.1 ∈
+      (⟨W.pull (fst X.as Y.as) a.val * W.pull (snd X.as Y.as) b.val,
+        h ▸ (SetLike.GradedMul.mul_mem (W.pull_grade (fst X.as Y.as) p _ a.property)
+          (W.pull_grade (snd X.as Y.as) q _ b.property) :
+            W.pull (fst X.as Y.as) a.val * W.pull (snd X.as Y.as) b.val ∈
               W.grade (prod X.as Y.as) (p + q))⟩ : W.grade (prod X.as Y.as) n) :=
   kunnethIso_hom_apply _ _ _ _ _ _ p q n h a b
 
 omit [CharZero F] in
-include hB hC in
 /-- `F ≅ H^*(Spec k)` respects the gradings (Stacks 0FHE). -/
 theorem algebraMap_mem_grade_point (n : ℤ) (c : F)
     (hc : c ∈ concentratedGrading (R := F) F 0 n) :
@@ -183,7 +182,7 @@ def corrFunctorεIso :
   letI := concentratedDecomposition (R := F) F 0
   isoTensorUnitConcentrated.symm ≪≫
     gradedIsoOfBijective (concentratedGrading (R := F) F 0) (W.grade (point k))
-      (Algebra.linearMap F (W.H (point k))) (algebraMap_mem_grade_point hA hB hC)
+      (Algebra.linearMap F (W.H (point k))) (algebraMap_mem_grade_point (W := W))
       (algebraMap_point_bijective hB.kunnethIsomorphism hC.point)
 
 /-! ### The functor on graphs and on tensor products -/
@@ -228,7 +227,7 @@ theorem val_tensorHom {X₁ Y₁ X₂ Y₂ : DegreeZero ℚ (CorrespondenceCateg
     (X₁ := GradedCompositionData.Obj.mk X₁.as) (Y₁ := GradedCompositionData.Obj.mk Y₁.as)
     (X₂ := GradedCompositionData.Obj.mk X₂.as) (Y₂ := GradedCompositionData.Obj.mk Y₂.as) _ _)
   rw [← DirectSum.lof_eq_of ℚ, ← DirectSum.lof_eq_of ℚ]
-  show DegreeZero.val f ⊗ₘ DegreeZero.val g = ChowMotiveCat.homOf 0 _ ⊗ₘ ChowMotiveCat.homOf 0 _
+  change DegreeZero.val f ⊗ₘ DegreeZero.val g = ChowMotiveCat.homOf 0 _ ⊗ₘ ChowMotiveCat.homOf 0 _
   rw [← val_eq_homOf, ← val_eq_homOf]
 
 /-- The tensor law, for the tensor product of correspondences of the category of
@@ -240,8 +239,8 @@ theorem corrMap_tensorCorr (X X' Y Y' : (SmoothProjectiveScheme k).FullSubcatego
         (SmoothProjectiveCorr.toCorr (X ⊗ X') (Y ⊗ Y') (0 + 0)
           (CorrespondenceCategory.tensorCorr 0 0 c c'))
         ⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X X') p _ a.2)
-            (W.pull_grade (snd X X') q _ a'.2) :
+          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X X') p _ a.property)
+            (W.pull_grade (snd X X') q _ a'.property) :
               W.pull (fst X X') a * W.pull (snd X X') a' ∈ W.grade (prod X X') (p + q))⟩ :
         W.H (Y ⊗ Y')) =
       W.pull (fst Y Y') (corrMap hA hB hC X Y 0 p (SmoothProjectiveCorr.toCorr X Y 0 c) a) *
@@ -257,8 +256,8 @@ theorem corrMap_tensor_of_eq (X X' Y Y' : (SmoothProjectiveScheme k).FullSubcate
     (h₁ : X ⊗ X' = Z₁) (h₂ : Y ⊗ Y' = Z₂) (T : SmoothProjectiveCorr Z₁ Z₂ (0 + 0))
     (hT : T ≍ CorrespondenceCategory.tensorCorr 0 0 c c') (e : W.grade Z₁ (p + q))
     (he : e ≍ (⟨W.pull (fst X X') a * W.pull (snd X X') a',
-          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X X') p _ a.2)
-            (W.pull_grade (snd X X') q _ a'.2) :
+          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X X') p _ a.property)
+            (W.pull_grade (snd X X') q _ a'.property) :
               W.pull (fst X X') a * W.pull (snd X X') a' ∈ W.grade (prod X X') (p + q))⟩ :
         W.grade (X ⊗ X') (p + q)))
     (v : W.H Z₂) (hv : v ≍ (W.pull (fst Y Y')
@@ -276,8 +275,8 @@ theorem corrHomMap_tensorHom {X₁ Y₁ X₂ Y₂ : DegreeZero ℚ (Corresponden
     (f : X₁ ⟶ Y₁) (g : X₂ ⟶ Y₂) {p q : ℤ} (a : W.grade X₁.as p) (a' : W.grade X₂.as q) :
     (corrHomMap hA hB hC (f ⊗ₘ g) (p + q)
         ⟨W.pull (fst X₁.as X₂.as) a * W.pull (snd X₁.as X₂.as) a',
-          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X₁.as X₂.as) p _ a.2)
-            (W.pull_grade (snd X₁.as X₂.as) q _ a'.2) :
+          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X₁.as X₂.as) p _ a.property)
+            (W.pull_grade (snd X₁.as X₂.as) q _ a'.property) :
               W.pull (fst X₁.as X₂.as) a * W.pull (snd X₁.as X₂.as) a' ∈
                 W.grade (prod X₁.as X₂.as) (p + q))⟩ :
         W.H (Y₁ ⊗ Y₂).as) =
@@ -289,8 +288,8 @@ theorem corrHomMap_tensorHom {X₁ Y₁ X₂ Y₂ : DegreeZero ℚ (Corresponden
     (CorrespondenceCategory.tensorCorr 0 0 (ChowMotiveCat.component 0 (DegreeZero.val f))
       (ChowMotiveCat.component 0 (DegreeZero.val g))) HEq.rfl
     ⟨W.pull (fst X₁.as X₂.as) a * W.pull (snd X₁.as X₂.as) a',
-      (SetLike.GradedMul.mul_mem (W.pull_grade (fst X₁.as X₂.as) p _ a.2)
-        (W.pull_grade (snd X₁.as X₂.as) q _ a'.2) :
+      (SetLike.GradedMul.mul_mem (W.pull_grade (fst X₁.as X₂.as) p _ a.property)
+        (W.pull_grade (snd X₁.as X₂.as) q _ a'.property) :
           W.pull (fst X₁.as X₂.as) a * W.pull (snd X₁.as X₂.as) a' ∈
             W.grade (prod X₁.as X₂.as) (p + q))⟩ HEq.rfl
     (W.pull (fst Y₁.as Y₂.as) (corrHomMap hA hB hC f p a) *
@@ -313,8 +312,8 @@ theorem corrHomMap_tensorHom {X₁ Y₁ X₂ Y₂ : DegreeZero ℚ (Corresponden
       (corrMap_component_homOf hA hB hC _ _ (p + q) (0 + 0) (add_zero 0) _))
   exact (congrArg (fun φ : W.grade (X₁ ⊗ X₂).as (p + q) →ₗ[F] W.grade (Y₁ ⊗ Y₂).as (p + q) ↦
     ((φ ⟨W.pull (fst X₁.as X₂.as) a * W.pull (snd X₁.as X₂.as) a',
-      (SetLike.GradedMul.mul_mem (W.pull_grade (fst X₁.as X₂.as) p _ a.2)
-        (W.pull_grade (snd X₁.as X₂.as) q _ a'.2) :
+      (SetLike.GradedMul.mul_mem (W.pull_grade (fst X₁.as X₂.as) p _ a.property)
+        (W.pull_grade (snd X₁.as X₂.as) q _ a'.property) :
           W.pull (fst X₁.as X₂.as) a * W.pull (snd X₁.as X₂.as) a' ∈
             W.grade (prod X₁.as X₂.as) (p + q))⟩ : W.grade (Y₁ ⊗ Y₂).as (p + q)) :
         W.H (Y₁ ⊗ Y₂).as)) hmap).trans key
@@ -328,8 +327,8 @@ theorem corrHomMap_whiskerRight {X Y : DegreeZero ℚ (CorrespondenceCategory k)
     (a' : W.grade X'.as q) :
     (corrHomMap hA hB hC (f ▷ X') (p + q)
         ⟨W.pull (fst X.as X'.as) a * W.pull (snd X.as X'.as) a',
-          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X.as X'.as) p _ a.2)
-            (W.pull_grade (snd X.as X'.as) q _ a'.2) :
+          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X.as X'.as) p _ a.property)
+            (W.pull_grade (snd X.as X'.as) q _ a'.property) :
               W.pull (fst X.as X'.as) a * W.pull (snd X.as X'.as) a' ∈
                 W.grade (prod X.as X'.as) (p + q))⟩ :
         W.H (Y ⊗ X').as) =
@@ -343,8 +342,8 @@ theorem corrHomMap_whiskerLeft (X : DegreeZero ℚ (CorrespondenceCategory k))
     (b : W.grade Y.as q) :
     (corrHomMap hA hB hC (X ◁ g) (p + q)
         ⟨W.pull (fst X.as Y.as) a * W.pull (snd X.as Y.as) b,
-          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X.as Y.as) p _ a.2)
-            (W.pull_grade (snd X.as Y.as) q _ b.2) :
+          (SetLike.GradedMul.mul_mem (W.pull_grade (fst X.as Y.as) p _ a.property)
+            (W.pull_grade (snd X.as Y.as) q _ b.property) :
               W.pull (fst X.as Y.as) a * W.pull (snd X.as Y.as) b ∈
                 W.grade (prod X.as Y.as) (p + q))⟩ :
         W.H (X ⊗ Y').as) =
@@ -450,7 +449,7 @@ theorem rightUnitor_inv_fst (X : (SmoothProjectiveScheme k).FullSubcategory) :
 theorem corrFunctor_map_apply_of_eq_pullDeg {X Y : DegreeZero ℚ (CorrespondenceCategory k)}
     (f : X ⟶ Y) (g : Y.as ⟶ X.as) (n : ℤ) (h : corrHomMap hA hB hC f n = W.pullDeg g n)
     (a : (corrFunctor hA hB hC).obj X n) :
-    (((corrFunctor hA hB hC).map f n).hom a).1 = W.pull g a.1 :=
+    (((corrFunctor hA hB hC).map f n).hom a).val = W.pull g a.val :=
   congrArg (fun φ : W.grade X.as n →ₗ[F] W.grade Y.as n ↦ (φ a : W.H Y.as)) h
 
 /-- The Künneth isomorphisms are compatible with the associativity constraints. -/
@@ -472,19 +471,19 @@ theorem corrFunctorμIso_associativity (X Y Z : DegreeZero ℚ (CorrespondenceCa
     (corrHomMap_associator_hom hA hB hC X Y Z n) _).trans ?_)
   exact (pull_exterior_assoc W (α_ X.as Y.as Z.as).inv
     (associator_inv_fst_fst X.as Y.as Z.as) (associator_inv_fst_snd X.as Y.as Z.as)
-    (associator_inv_snd X.as Y.as Z.as) x.1 y.1 z.1)
+    (associator_inv_snd X.as Y.as Z.as) x.val y.val z.val)
 
 /-- The unit `F ≅ H^*(Spec k)` sends `1` to `1`. -/
 theorem corrFunctorεIso_hom_unitOne :
-    (((corrFunctorεIso hA hB hC).hom 0).hom unitOne).1 = 1 := by
+    (((corrFunctorεIso hA hB hC).hom 0).hom unitOne).val = 1 := by
   have h : (((isoTensorUnitConcentrated (R := F)).inv 0).hom unitOne : F) = 1 := by
     have e : (GradedObject.singleObjApplyIsoOfEq 0 (𝟙_ (ModuleCat.{w} F)) 0 rfl).hom.hom
         ((GradedObject.singleObjApplyIsoOfEq 0 (𝟙_ (ModuleCat.{w} F)) 0 rfl).inv.hom 1) = 1 := by
       rw [← ModuleCat.comp_apply, Iso.inv_hom_id, ModuleCat.id_apply]
     simp only [isoTensorUnitConcentrated, unitOne, tensorUnit₀, GradedObject.singleObjApplyIso,
-      GradedObject.isoMk, dif_pos]
+      GradedObject.isoMk, dite_eq_left]
     exact e
-  show Algebra.linearMap F (W.H (point k))
+  change Algebra.linearMap F (W.H (point k))
     (((isoTensorUnitConcentrated (R := F)).inv 0).hom unitOne : F) = 1
   rw [h, Algebra.linearMap_apply, map_one]
 
@@ -505,7 +504,7 @@ theorem corrFunctor_left_unitality (X : DegreeZero ℚ (CorrespondenceCategory k
     refine Subtype.ext (Eq.symm ((corrFunctor_map_apply_of_eq_pullDeg hA hB hC _ _ q
       (corrHomMap_leftUnitor_hom hA hB hC X q) _).trans ?_))
     exact pull_exterior_leftUnit W (λ_ X.as).inv (leftUnitor_inv_snd X.as) _
-      (corrFunctorεIso_hom_unitOne hA hB hC) x.1
+      (corrFunctorεIso_hom_unitOne hA hB hC) x.val
   · obtain rfl : u = 0 := (subsingleton_tensorUnit_apply hp).elim _ _
     simp only [TensorProduct.zero_tmul, map_zero]
 
@@ -526,7 +525,7 @@ theorem corrFunctor_right_unitality (X : DegreeZero ℚ (CorrespondenceCategory 
     refine Subtype.ext (Eq.symm ((corrFunctor_map_apply_of_eq_pullDeg hA hB hC _ _ p
       (corrHomMap_rightUnitor_hom hA hB hC X p) _).trans ?_))
     exact pull_exterior_rightUnit W (ρ_ X.as).inv (rightUnitor_inv_fst X.as) _
-      (corrFunctorεIso_hom_unitOne hA hB hC) x.1
+      (corrFunctorεIso_hom_unitOne hA hB hC) x.val
   · obtain rfl : u = 0 := (subsingleton_tensorUnit_apply hq).elim _ _
     simp only [TensorProduct.tmul_zero, map_zero]
 
@@ -595,7 +594,7 @@ theorem corrFunctor_braided (X Y : DegreeZero ℚ (CorrespondenceCategory k)) :
   refine Subtype.ext ((corrFunctor_map_apply_of_eq_pullDeg hA hB hC _ _ (p + q)
     (corrHomMap_braiding_hom hA hB hC X Y (p + q)) _).trans ?_)
   exact pull_exterior_braid W (β_ X.as Y.as).inv (braiding_inv_fst X.as Y.as)
-    (braiding_inv_snd X.as Y.as) x.1 y.1 x.2 y.2
+    (braiding_inv_snd X.as Y.as) x.val y.val x.property y.property
 
 /-- **The realization is a functor of symmetric monoidal categories**, for the Koszul-signed
 symmetry of graded `F`-vector spaces (`GradedObject.koszulSymmetricCategory`). -/

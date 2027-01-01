@@ -55,8 +55,8 @@ namespace AlgebraicGeometry
 private theorem sheaf_sections_ext_of_cover
     {T : TopCat.{u}} (G : TopCat.Sheaf Ab.{u} T) (V : TopologicalSpace.Opens T)
     {ι : Type u} (U : ι → TopologicalSpace.Opens T) (iUV : ∀ j, U j ⟶ V)
-    (hcover : V ≤ ⨆ j, U j) (x y : G.1.obj (op V))
-    (hxy : ∀ j, G.1.map (iUV j).op x = G.1.map (iUV j).op y) : x = y :=
+    (hcover : V ≤ ⨆ j, U j) (x y : G.obj.obj (op V))
+    (hxy : ∀ j, G.obj.map (iUV j).op x = G.obj.map (iUV j).op y) : x = y :=
   G.eq_of_locally_eq' U V iUV hcover x y hxy
 
 /-- A morphism of the conormal graded algebras over a commutative square.
@@ -221,17 +221,17 @@ private theorem conormalChartHom_smul
         ((show Z'.ringCatSheaf.obj.obj (op W) from r) • a) =
       (show Z.ringCatSheaf.obj.obj (op (conormalChartOpen j)) from
         Z.presheaf.map (homOfLE
-          (square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
+          (square_chart_preimage_le i i' f g comm j.U.val j.U'.val
             j.ambient_compatible)).op
-          ((f.app (i' ⁻¹ᵁ j.U'.1)).hom
+          ((f.app (i' ⁻¹ᵁ j.U'.val)).hom
             ((Z'.presheaf.map (homOfLE j.target_subset).op).hom r))) •
         conormalChartHom i i' f g comm V W hVW n j a := by
   rw [conormalChartHom_apply, conormalChartHom_apply]
   rw [PresheafOfModules.map_smul]
   exact chartConormalMap_smul i i' f g comm j.U j.U' j.ambient_compatible
-    (isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder)
-    (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder)
-    (square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
+    (isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder)
+    (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder)
+    (square_chart_preimage_le i i' f g comm j.U.val j.U'.val
       j.ambient_compatible) n
     ((Z'.presheaf.map (homOfLE j.target_subset).op).hom r)
     ((((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.map
@@ -260,15 +260,15 @@ def ConormalAlgebraHom.IsCanonical {Z X Z' X' : Scheme.{u}}
     [IsImmersion i] [IsImmersion i']
     (H : ConormalAlgebraHom i i' f) : Prop :=
   ∀ (U : X.affineOpens) (U' : X'.affineOpens)
-    (hGU : U.1 ≤ g ⁻¹ᵁ U'.1)
-    (hZU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (hZ'U' : IsClosedImmersion (i'.resLE U'.1 (i' ⁻¹ᵁ U'.1) le_rfl))
-    (hFU : (i ⁻¹ᵁ U.1) ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.1))
+    (hGU : U.val ≤ g ⁻¹ᵁ U'.val)
+    (hZU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (hZ'U' : IsClosedImmersion (i'.resLE U'.val (i' ⁻¹ᵁ U'.val) le_rfl))
+    (hFU : (i ⁻¹ᵁ U.val) ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.val))
     (n : ℕ) (a : ↥(Stacks.Conormal.chartIdeal i' U' ^ n))
     (b : ↥(Stacks.Conormal.chartIdeal i U ^ n)),
-      (b : Γ(X, U.1)) =
-        X.presheaf.map (homOfLE hGU).op ((g.app U'.1).hom (a : Γ(X', U'.1))) →
-      H.map (n : ℤ) (i ⁻¹ᵁ U.1) (i' ⁻¹ᵁ U'.1) hFU
+      (b : Γ(X, U.val)) =
+        X.presheaf.map (homOfLE hGU).op ((g.app U'.val).hom (a : Γ(X', U'.val))) →
+      H.map (n : ℤ) (i ⁻¹ᵁ U.val) (i' ⁻¹ᵁ U'.val) hFU
           ((Stacks.Conormal.conormalAlgebra i').localMap U' hZ'U' n a) =
         (Stacks.Conormal.conormalAlgebra i).localMap U hZU n b
 
@@ -278,33 +278,33 @@ private theorem ConormalAlgebraHom.IsCanonical.map_eq_chartConormalMap
     (comm : f ≫ i' = i ≫ g) (H : ConormalAlgebraHom i i' f)
     (hH : ConormalAlgebraHom.IsCanonical i i' f g H)
     (U : X.affineOpens) (U' : X'.affineOpens)
-    (hGU : U.1 ≤ g ⁻¹ᵁ U'.1)
-    (hZU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (hZ'U' : IsClosedImmersion (i'.resLE U'.1 (i' ⁻¹ᵁ U'.1) le_rfl))
-    (hFU : i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.1)) (n : ℕ)
+    (hGU : U.val ≤ g ⁻¹ᵁ U'.val)
+    (hZU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (hZ'U' : IsClosedImmersion (i'.resLE U'.val (i' ⁻¹ᵁ U'.val) le_rfl))
+    (hFU : i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.val)) (n : ℕ)
     (x : ((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.obj
-      (op (i' ⁻¹ᵁ U'.1))) :
-    H.map (n : ℤ) (i ⁻¹ᵁ U.1) (i' ⁻¹ᵁ U'.1) hFU x =
+      (op (i' ⁻¹ᵁ U'.val))) :
+    H.map (n : ℤ) (i ⁻¹ᵁ U.val) (i' ⁻¹ᵁ U'.val) hFU x =
       chartConormalMap i i' f g comm U U' hGU hZU hZ'U' hFU n x := by
   obtain ⟨a, rfl⟩ :=
     (Stacks.Conormal.conormalAlgebra i').localMap_surjective U' hZ'U' n x
   let b : ↥(Stacks.Conormal.chartIdeal i U ^ n) :=
-    ⟨X.presheaf.map (homOfLE hGU).op ((g.app U'.1).hom (a : Γ(X', U'.1))),
+    ⟨X.presheaf.map (homOfLE hGU).op ((g.app U'.val).hom (a : Γ(X', U'.val))),
       chartIdealPow_map_mem i i' f g comm U U' hGU hFU n a⟩
-  have hb : (b : Γ(X, U.1)) =
-      X.presheaf.map (homOfLE hGU).op ((g.app U'.1).hom (a : Γ(X', U'.1))) := rfl
+  have hb : (b : Γ(X, U.val)) =
+      X.presheaf.map (homOfLE hGU).op ((g.app U'.val).hom (a : Γ(X', U'.val))) := rfl
   let b' : ↥(Stacks.Conormal.chartIdeal i U ^ n) :=
-    ⟨(g.appLE U'.1 U.1 hGU).hom (a : Γ(X', U'.1)),
+    ⟨(g.appLE U'.val U.val hGU).hom (a : Γ(X', U'.val)),
       chartIdealPow_map_mem i i' f g comm U U' hGU hFU n a⟩
   have hb' : b = b' := by
     apply Subtype.ext
-    show (g.app U'.1 ≫ X.presheaf.map (homOfLE hGU).op).hom
-        (a : Γ(X', U'.1)) =
-      (g.app U'.1 ≫ X.presheaf.map (homOfLE hGU).op).hom
-        (a : Γ(X', U'.1))
+    change (g.app U'.val ≫ X.presheaf.map (homOfLE hGU).op).hom
+        (a : Γ(X', U'.val)) =
+      (g.app U'.val ≫ X.presheaf.map (homOfLE hGU).op).hom
+        (a : Γ(X', U'.val))
     rfl
   calc
-    H.map (n : ℤ) (i ⁻¹ᵁ U.1) (i' ⁻¹ᵁ U'.1) hFU
+    H.map (n : ℤ) (i ⁻¹ᵁ U.val) (i' ⁻¹ᵁ U'.val) hFU
         ((Stacks.Conormal.conormalAlgebra i').localMap U' hZ'U' n a) =
       (Stacks.Conormal.conormalAlgebra i).localMap U hZU n b :=
         hH U U' hGU hZU hZ'U' hFU n a b hb
@@ -323,11 +323,11 @@ structure CanonicalConormalAlgebraHom {Z X Z' X' : Scheme.{u}}
   /-- The ambient ring map carries every ideal power into the corresponding
   ideal power on compatible affine closed-immersion charts. -/
   map_ideal_pow (U : X.affineOpens) (U' : X'.affineOpens)
-      (hGU : U.1 ≤ g ⁻¹ᵁ U'.1)
-      (hZU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-      (hZ'U' : IsClosedImmersion (i'.resLE U'.1 (i' ⁻¹ᵁ U'.1) le_rfl))
+      (hGU : U.val ≤ g ⁻¹ᵁ U'.val)
+      (hZU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+      (hZ'U' : IsClosedImmersion (i'.resLE U'.val (i' ⁻¹ᵁ U'.val) le_rfl))
       (n : ℕ) (a : ↥(Stacks.Conormal.chartIdeal i' U' ^ n)) :
-    X.presheaf.map (homOfLE hGU).op ((g.app U'.1).hom (a : Γ(X', U'.1))) ∈
+    X.presheaf.map (homOfLE hGU).op ((g.app U'.val).hom (a : Γ(X', U'.val))) ∈
       Stacks.Conormal.chartIdeal i U ^ n
   /-- On affine charts, `hom` is induced by the ring maps of `g`. -/
   chart : ConormalAlgebraHom.IsCanonical i i' f g hom
@@ -342,7 +342,7 @@ private lemma conormalPiece_negative_subsingleton {Z X : Scheme.{u}}
     (Stacks.Conormal.conormalAlgebra i).negative_isZero n hn
   have hid : 𝟙 F = 0 := (CategoryTheory.Limits.IsZero.iff_id_eq_zero F).mp hzero
   have hzeroVal : (0 : F ⟶ F).val = 0 := by
-    show (SheafOfModules.forget Z.ringCatSheaf).map
+    change (SheafOfModules.forget Z.ringCatSheaf).map
       (0 : F ⟶ F) = 0
     exact (SheafOfModules.forget Z.ringCatSheaf).map_zero F F
   have hidVal : 𝟙 F.val = 0 := by
@@ -370,9 +370,9 @@ lemma conormal_sections_ext_of_affineCharts
     (comm : f ≫ i' = i ≫ g) (n : ℤ) (V : Z.Opens) (W : Z'.Opens)
     (hVW : V ≤ f ⁻¹ᵁ W)
     (x y : ((Stacks.Conormal.conormalAlgebra i).algebra.piece n).val.obj (op V))
-    (hxy : ∀ (U : X.affineOpens) (U' : X'.affineOpens) (hU : i ⁻¹ᵁ U.1 ≤ V)
-      (_hU' : i' ⁻¹ᵁ U'.1 ≤ W) (_hcob : U.1 ≤ i.coborderRange)
-      (_hcob' : U'.1 ≤ i'.coborderRange) (_hg : U.1 ≤ g ⁻¹ᵁ U'.1),
+    (hxy : ∀ (U : X.affineOpens) (U' : X'.affineOpens) (hU : i ⁻¹ᵁ U.val ≤ V)
+      (_hU' : i' ⁻¹ᵁ U'.val ≤ W) (_hcob : U.val ≤ i.coborderRange)
+      (_hcob' : U'.val ≤ i'.coborderRange) (_hg : U.val ≤ g ⁻¹ᵁ U'.val),
       ((Stacks.Conormal.conormalAlgebra i).algebra.piece n).val.map (homOfLE hU).op x =
         ((Stacks.Conormal.conormalAlgebra i).algebra.piece n).val.map (homOfLE hU).op y) :
     x = y :=
@@ -393,20 +393,20 @@ private lemma conormalAlgebraMapAt_smul
   apply conormal_sections_ext_charts i i' f g comm (n : ℤ) V W hVW
   intro j
   have heq : Z'.presheaf.map (homOfLE j.target_subset).op ≫
-      f.appLE (i' ⁻¹ᵁ j.U'.1) (i ⁻¹ᵁ j.U.1)
-        (square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
+      f.appLE (i' ⁻¹ᵁ j.U'.val) (i ⁻¹ᵁ j.U.val)
+        (square_chart_preimage_le i i' f g comm j.U.val j.U'.val
           j.ambient_compatible) =
       f.appLE W V hVW ≫ Z.presheaf.map (homOfLE j.source_subset).op := by
     rw [f.map_appLE, f.appLE_map]
   have hscal : (show Z.ringCatSheaf.obj.obj (op (conormalChartOpen j)) from
         Z.presheaf.map (homOfLE
-            (square_chart_preimage_le i i' f g comm j.U.1 j.U'.1
+            (square_chart_preimage_le i i' f g comm j.U.val j.U'.val
               j.ambient_compatible)).op
-          ((f.app (i' ⁻¹ᵁ j.U'.1)).hom
+          ((f.app (i' ⁻¹ᵁ j.U'.val)).hom
             ((Z'.presheaf.map (homOfLE j.target_subset).op).hom r))) =
       Z.ringCatSheaf.obj.map (homOfLE j.source_subset).op
         (show Z.ringCatSheaf.obj.obj (op V) from (f.appLE W V hVW).hom r) :=
-    congrArg (fun q : Γ(Z', W) ⟶ Γ(Z, i ⁻¹ᵁ j.U.1) => q.hom r) heq
+    congrArg (fun q : Γ(Z', W) ⟶ Γ(Z, i ⁻¹ᵁ j.U.val) => q.hom r) heq
   exact (conormalAlgebraMapAt_restrict i i' f g comm n V W hVW j _).trans
     ((conormalChartHom_smul i i' f g comm V W hVW n j r a).trans
       ((congrArg₂ (· • ·) hscal
@@ -448,9 +448,9 @@ private lemma conormalAlgebraMapAt_mul
       (conormalAlgebraMapAt i i' f g comm m V W hVW b) := by
   apply conormal_sections_ext_charts i i' f g comm ((n + m : ℕ) : ℤ) V W hVW
   intro j
-  have hZU := isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder
-  have hZ'U' := isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder
-  have hFU := square_chart_preimage_le i i' f g comm j.U.1 j.U'.1 j.ambient_compatible
+  have hZU := isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder
+  have hZ'U' := isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder
+  have hFU := square_chart_preimage_le i i' f g comm j.U.val j.U'.val j.ambient_compatible
   have ha := (conormalAlgebraMapAt_restrict i i' f g comm n V W hVW j a).trans
     (conormalChartHom_apply i i' f g comm V W hVW n j a)
   have hb := (conormalAlgebraMapAt_restrict i i' f g comm m V W hVW j b).trans
@@ -483,28 +483,28 @@ private lemma conormalAlgebraMapAt_one
     ((conormalChartHom_apply i i' f g comm V W hVW 0 j _).trans ?_)
   simp only [PresheafOfModules.sections.eval, PresheafOfModules.sections_property]
   exact chartConormalMap_one i i' f g comm j.U j.U' j.ambient_compatible
-    (isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder)
-    (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder)
-    (square_chart_preimage_le i i' f g comm j.U.1 j.U'.1 j.ambient_compatible)
+    (isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder)
+    (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder)
+    (square_chart_preimage_le i i' f g comm j.U.val j.U'.val j.ambient_compatible)
 
 private lemma conormalAlgebraMapAt_chart
     {Z X Z' X' : Scheme.{u}} (i : Z ⟶ X) (i' : Z' ⟶ X')
     (f : Z ⟶ Z') (g : X ⟶ X') [IsImmersion i] [IsImmersion i']
     (comm : f ≫ i' = i ≫ g)
-    (U : X.affineOpens) (U' : X'.affineOpens) (hGU : U.1 ≤ g ⁻¹ᵁ U'.1)
-    (hZU : IsClosedImmersion (i.resLE U.1 (i ⁻¹ᵁ U.1) le_rfl))
-    (hZ'U' : IsClosedImmersion (i'.resLE U'.1 (i' ⁻¹ᵁ U'.1) le_rfl))
-    (hFU : i ⁻¹ᵁ U.1 ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.1)) (n : ℕ)
+    (U : X.affineOpens) (U' : X'.affineOpens) (hGU : U.val ≤ g ⁻¹ᵁ U'.val)
+    (hZU : IsClosedImmersion (i.resLE U.val (i ⁻¹ᵁ U.val) le_rfl))
+    (hZ'U' : IsClosedImmersion (i'.resLE U'.val (i' ⁻¹ᵁ U'.val) le_rfl))
+    (hFU : i ⁻¹ᵁ U.val ≤ f ⁻¹ᵁ (i' ⁻¹ᵁ U'.val)) (n : ℕ)
     (a : ((Stacks.Conormal.conormalAlgebra i').algebra.piece (n : ℤ)).val.obj
-      (op (i' ⁻¹ᵁ U'.1))) :
-    conormalAlgebraMapAt i i' f g comm n (i ⁻¹ᵁ U.1) (i' ⁻¹ᵁ U'.1) hFU a =
+      (op (i' ⁻¹ᵁ U'.val))) :
+    conormalAlgebraMapAt i i' f g comm n (i ⁻¹ᵁ U.val) (i' ⁻¹ᵁ U'.val) hFU a =
       chartConormalMap i i' f g comm U U' hGU hZU hZ'U' hFU n a := by
-  let J := ConormalChartRefinement i i' f g (i ⁻¹ᵁ U.1) (i' ⁻¹ᵁ U'.1) U.1 U'.1
-  apply conormal_sections_ext i (n : ℤ) (i ⁻¹ᵁ U.1)
-    (fun j : J => i ⁻¹ᵁ j.U.1) (fun j => j.source_subset)
-    (conormalChartRefinement_cover i i' f g comm _ _ U.1 U'.1 le_rfl le_rfl hFU)
+  let J := ConormalChartRefinement i i' f g (i ⁻¹ᵁ U.val) (i' ⁻¹ᵁ U'.val) U.val U'.val
+  apply conormal_sections_ext i (n : ℤ) (i ⁻¹ᵁ U.val)
+    (fun j : J => i ⁻¹ᵁ j.U.val) (fun j => j.source_subset)
+    (conormalChartRefinement_cover i i' f g comm _ _ U.val U'.val le_rfl le_rfl hFU)
   intro j
-  let c : ConormalChartIndex i i' f g (i ⁻¹ᵁ U.1) (i' ⁻¹ᵁ U'.1) := {
+  let c : ConormalChartIndex i i' f g (i ⁻¹ᵁ U.val) (i' ⁻¹ᵁ U'.val) := {
     U := j.U
     U' := j.U'
     source_subset := j.source_subset
@@ -516,9 +516,9 @@ private lemma conormalAlgebraMapAt_chart
     ((conormalChartHom_apply i i' f g comm _ _ hFU n c a).trans
       (chartConormalMap_restrict_both i i' f g comm U j.U U' j.U'
         j.source_refines j.target_refines hGU j.ambient_compatible hZU
-        (isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder) hZ'U'
-        (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder) hFU
-        (square_chart_preimage_le i i' f g comm j.U.1 j.U'.1 j.ambient_compatible)
+        (isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder) hZ'U'
+        (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder) hFU
+        (square_chart_preimage_le i i' f g comm j.U.val j.U'.val j.ambient_compatible)
         n a).symm)
 
 private lemma ConormalAlgebraHom.IsCanonical.map_eq_glued
@@ -531,14 +531,14 @@ private lemma ConormalAlgebraHom.IsCanonical.map_eq_glued
     H.map (n : ℤ) V W hVW a = conormalAlgebraMapAt i i' f g comm n V W hVW a := by
   apply conormal_sections_ext_charts i i' f g comm (n : ℤ) V W hVW
   intro j
-  have hFU := square_chart_preimage_le i i' f g comm j.U.1 j.U'.1 j.ambient_compatible
+  have hFU := square_chart_preimage_le i i' f g comm j.U.val j.U'.val j.ambient_compatible
   exact (H.map_restrict_target (n : ℤ) V (conormalChartOpen j) j.source_subset W hVW a).trans
-    (((H.map_restrict_source (n : ℤ) (i ⁻¹ᵁ j.U.1) W (i' ⁻¹ᵁ j.U'.1) j.target_subset
+    (((H.map_restrict_source (n : ℤ) (i ⁻¹ᵁ j.U.val) W (i' ⁻¹ᵁ j.U'.val) j.target_subset
           hFU (le_trans j.source_subset hVW) a).symm).trans
       ((ConormalAlgebraHom.IsCanonical.map_eq_chartConormalMap i i' f g comm H hH j.U j.U'
             j.ambient_compatible
-            (isClosedImmersion_resLE_of_le_coborderRange i j.U.1 j.source_coborder)
-            (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.1 j.target_coborder)
+            (isClosedImmersion_resLE_of_le_coborderRange i j.U.val j.source_coborder)
+            (isClosedImmersion_resLE_of_le_coborderRange i' j.U'.val j.target_coborder)
             hFU n _).trans
         ((conormalAlgebraMapAt_restrict i i' f g comm n V W hVW j a).trans
           (conormalChartHom_apply i i' f g comm V W hVW n j a)).symm))
@@ -608,7 +608,7 @@ noncomputable def conormalAlgebraHom {Z X Z' X' : Scheme.{u}}
   refine ⟨gluedConormalAlgebraHom i i' f g comm, ?_, ?_, ?_⟩
   · intro U U' hGU hZU hZ'U' n a
     exact chartIdealPow_map_mem i i' f g comm U U' hGU
-      (square_chart_preimage_le i i' f g comm U.1 U'.1 hGU) n a
+      (square_chart_preimage_le i i' f g comm U.val U'.val hGU) n a
   · intro U U' hGU hZU hZ'U' hFU n a b hb
     change conormalAlgebraMapAt i i' f g comm n _ _ hFU _ = _
     rw [conormalAlgebraMapAt_chart i i' f g comm U U' hGU hZU hZ'U' hFU n,

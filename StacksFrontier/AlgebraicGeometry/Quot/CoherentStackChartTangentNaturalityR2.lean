@@ -33,6 +33,9 @@ naturality of `T_x(M) = Ext¹(𝒢, 𝒢 ⊗ M)` in `M` in the second proof of S
 * [Stacks Project, Tag 08WA](https://stacks.math.columbia.edu/tag/08WA)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.additive_smallEtaleRingedToposHom_pushforwardModules
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -41,7 +44,6 @@ open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 -- TC for (smallEtaleRingedTopos X).J.HasSheafCompose (forget RingCat) exceeds 1000
@@ -135,9 +137,6 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   [IsAffine ((BigFppfOver.toScheme B S hS).obj T'.left)]
   [IsAffine ((BigFppfOver.toScheme B S hS).obj T'₂.left)]
 
-set_option maxHeartbeats 400000 in
--- The kernel's check of the final `rfl` needs more than the default 200000 heartbeats
--- (it passes at 400000).
 /-- **`λ` through `f̃^*t̃^*𝒥̃ ≅ f_T^*𝒥`**: the map of pulled-back ideals of the relative squares
 is `λ_g` pulled back along `X_T ⟶ T`, read through
 `AlgebraicGeometry.Space.CoherentSituation.relativeSquareThickeningTestIdealIso`. -/

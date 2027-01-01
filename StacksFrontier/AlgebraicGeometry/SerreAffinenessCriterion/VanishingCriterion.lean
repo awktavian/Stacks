@@ -74,7 +74,7 @@ theorem isAffine_of_forall_isZero_H1_ideal (X : Scheme.{u}) [CompactSpace X]
     obtain ⟨U, hxU⟩ : ∃ U : X.affineOpens, x ∈ (U : X.Opens) :=
       Opens.mem_iSup.mp ((iSup_affineOpens_eq_top X).ge (Set.mem_univ x))
     obtain ⟨r, hxr, hrU⟩ := exists_basicOpen_mem_le hH (U : X.Opens) x hxU hx
-    exact ⟨r, hxr, U, U.2, hrU⟩
+    exact ⟨r, hxr, U, U.property, hrU⟩
   refine Stacks.SerreAffinenessCriterion.isAffine_of_forall_isClosed_singleton_of_span_eq_top X
     (fun x _ => Stacks.SerreAffinenessCriterion.exists_isAffineOpen_basicOpen_mem_of_le X H₁ x)
     (fun s _ hcov => ?_)
@@ -89,7 +89,7 @@ theorem isAffine_of_forall_isZero_H1_ideal (X : Scheme.{u}) [CompactSpace X]
       · rintro _ ⟨i, rfl⟩
         cases i with
         | none => exact Set.mem_insert _ _
-        | some j => exact Set.mem_insert_of_mem _ j.2
+        | some j => exact Set.mem_insert_of_mem _ j.property
       · rintro r hr
         rcases hr with rfl | hr
         · exact ⟨none, rfl⟩

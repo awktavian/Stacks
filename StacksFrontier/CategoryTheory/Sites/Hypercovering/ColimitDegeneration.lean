@@ -168,10 +168,10 @@ lemma exists_isCoveringOver_of_presieves (V : FormalCoproduct.{v} (Over X))
   intro i
   have hEq : Presieve.ofArrows
       (fun j : {p : (Σ j : V.I, (R j).uncurry) // p.1 = i} =>
-        (Over.mk (j.1.2.val.2 ≫ (V.obj j.1.1).hom) : Over X).left)
-      (fun j => (Over.homMk j.1.2.val.2 :
-          (Over.mk (j.1.2.val.2 ≫ (V.obj j.1.1).hom) : Over X) ⟶ V.obj j.1.1).left ≫
-        eqToHom (congrArg (fun k => (V.obj k).left) j.2)) = R i := by
+        (Over.mk (j.val.2.val.2 ≫ (V.obj j.val.1).hom) : Over X).left)
+      (fun j => (Over.homMk j.val.2.val.2 :
+          (Over.mk (j.val.2.val.2 ≫ (V.obj j.val.1).hom) : Over X) ⟶ V.obj j.val.1).left ≫
+        eqToHom (congrArg (fun k => (V.obj k).left) j.property)) = R i := by
     apply le_antisymm
     · intro Y f hf
       rcases hf with ⟨j⟩
@@ -246,7 +246,7 @@ lemma isLocallyZero_cohomologyPresheaf (J : Pretopology C)
     IsLocallyZero J ((Sheaf.cohomologyPresheafFunctor J.toGrothendieck q).obj F) := by
   intro U ξ
   obtain ⟨S, hS⟩ := Stacks.Cohomology.Locality.cohomologyPresheaf_locally_zero F q hq U ξ
-  obtain ⟨R, hRmem, hRle⟩ := (Pretopology.mem_toGrothendieck J U S.1).1 S.2
+  obtain ⟨R, hRmem, hRle⟩ := (Pretopology.mem_toGrothendieck J U S.val).1 S.property
   exact ⟨R, hRmem, fun {Y} g hg => hS ⟨Y, g, hRle _ _ hg⟩⟩
 
 /-! ### The colimit over the hypercoverings -/

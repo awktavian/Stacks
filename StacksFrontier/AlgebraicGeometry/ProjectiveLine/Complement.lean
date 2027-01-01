@@ -97,7 +97,7 @@ theorem compl_coe_basicOpen_X_eq_singleton (k : Type u) [Field k] (i : Fin 2) :
     ((Proj.basicOpen (grading k) (MvPolynomial.X i) : Set (Proj (grading k))))ᶜ =
       ({pointOfCoord k i} : Set (ProjectiveSpectrum (grading k))) :=
   compl_coe_basicOpen_eq_singleton (MvPolynomial.isHomogeneous_X k i)
-    MvPolynomial.X_prime.irreducible
+    MvPolynomial.prime_X.irreducible
 
 /-- The complement of the standard chart `D₊(Tᵢ)` of `ℙ¹_k`, read as the complement of the range
 of the open immersion of that chart. -/

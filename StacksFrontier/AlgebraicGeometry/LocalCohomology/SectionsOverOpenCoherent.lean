@@ -89,21 +89,21 @@ over every affine open no longer depend on the exponent. This is a form of [Stac
 theorem exists_eventually_constant_idealPowerAnnihilator [IsNoetherian X] (I : X.IdealSheafData)
     (F : X.Modules) [F.IsCoherent] :
     ∃ n : ℕ, ∀ N : ℕ, n ≤ N → ∀ U : X.affineOpens,
-      (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op U.1) =
-        (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op U.1) := by
+      (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op U.val) =
+        (idealPowerAnnihilator I.unitSubmodule F n).toSubmodule.obj (op U.val) := by
   obtain ⟨n, hn⟩ := exists_eventually_constant_quasicoherentSubmodules X F
     (fun k => idealPowerAnnihilator I.unitSubmodule F k)
     (fun _ => inferInstance)
     (fun _ _ h => SheafOfModules.Submodule.le_iff.2 (idealPowerAnnihilator_monotone _ F h))
-  exact ⟨n, fun N hN U => congrArg (fun P => P.toSubmodule.obj (op U.1)) (hn N hN)⟩
+  exact ⟨n, fun N hN U => congrArg (fun P => P.toSubmodule.obj (op U.val)) (hn N hN)⟩
 
 /-- On a Noetherian scheme a sufficiently high ideal multiple of a coherent module meets *every*
 subsheaf of `I`-power torsion in zero, tested on the sections over each affine open. -/
 theorem exists_idealPow_smul_inf_annihilator_eq_bot [IsNoetherian X] (I : X.IdealSheafData)
     (F : X.Modules) [F.IsCoherent] :
     ∃ m : ℕ, ∀ (N : ℕ) (U : X.affineOpens),
-      (I.ideal U ^ m • (⊤ : Submodule Γ(X, U.1) Γ(F, U.1))) ⊓
-          (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op U.1) =
+      (I.ideal U ^ m • (⊤ : Submodule Γ(X, U.val) Γ(F, U.val))) ⊓
+          (idealPowerAnnihilator I.unitSubmodule F N).toSubmodule.obj (op U.val) =
         ⊥ := by
   obtain ⟨n, hn⟩ := exists_eventually_constant_idealPowerAnnihilator I F
   obtain ⟨m, hm⟩ := exists_idealPow_smul_inf_idealPowerAnnihilator_eq_bot_of_stabilizes
@@ -116,10 +116,10 @@ theorem exists_noIdealTorsion_idealPowerMultiple [IsNoetherian X] (I : X.IdealSh
     (F : X.Modules) [F.IsCoherent] :
     ∃ m : ℕ, NoIdealTorsion I (idealPowerMultiple I m F).toModules := by
   obtain ⟨m, hm⟩ := exists_idealPow_smul_inf_annihilator_eq_bot I F
-  refine ⟨m, fun U y hy => Subtype.ext <| (Submodule.eq_bot_iff _).1 (hm 1 U) y.1 ⟨?_, ?_⟩⟩
+  refine ⟨m, fun U y hy => Subtype.ext <| (Submodule.eq_bot_iff _).1 (hm 1 U) y.val ⟨?_, ?_⟩⟩
   · rw [← idealPowerMultiple_obj_affine_of_isQuasicoherent I m F U]
-    exact y.2
-  · refine (mem_idealPowerAnnihilator_affine_iff I.unitSubmodule F 1 U.2 _).2 fun b hb => ?_
+    exact y.property
+  · refine (mem_idealPowerAnnihilator_affine_iff I.unitSubmodule F 1 U.property _).2 fun b hb => ?_
     rw [pow_one] at hb
     exact congrArg Subtype.val (hy b (by rw [← I.unitSubmodule_obj_affine U]; exact hb))
 
@@ -143,7 +143,7 @@ of a morphism `I ^ n • 𝒪_X ⟶ F`. -/
 theorem canonicalMapToSections_surjective_of_isCoherent [IsNoetherian X] (I : X.IdealSheafData)
     (F : X.Modules) [F.IsCoherent]
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType] :
-    Function.Surjective (canonicalMapToSections I F).1 := by
+    Function.Surjective (canonicalMapToSections I F).val := by
   rw [canonicalMapToSections_surjective_iff]
   intro s
   obtain ⟨m, hm⟩ := exists_noIdealTorsion_idealPowerMultiple I F
@@ -163,7 +163,7 @@ is a bijection: the second clause of [Stacks, Tag 01YB] for a coherent module. -
 theorem canonicalMapToSections_bijective_of_isCoherent [IsNoetherian X] (I : X.IdealSheafData)
     (F : X.Modules) [F.IsCoherent]
     [((idealPowerMultiple I 1 (unitModule X)).toModules).IsFiniteType] :
-    Function.Bijective (canonicalMapToSections I F).1 :=
+    Function.Bijective (canonicalMapToSections I F).val :=
   ⟨canonicalMapToSections_injective I F,
     canonicalMapToSections_surjective_of_isCoherent I F⟩
 

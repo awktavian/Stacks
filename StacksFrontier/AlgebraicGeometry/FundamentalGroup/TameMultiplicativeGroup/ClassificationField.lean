@@ -59,8 +59,8 @@ theorem isFractionRing_adjoin_inv {s : K} (hs : s ≠ 0) [IsFractionRing (Algebr
     (faithfulSMul_iff_algebraMap_injective _ _).mpr Subtype.val_injective
   refine IsFractionRing.of_field _ _ fun z ↦ ?_
   obtain ⟨a, b, hb, rfl⟩ := IsFractionRing.div_surjective (A := Algebra.adjoin F {s}) z
-  obtain ⟨n, a', ha', ha⟩ := exists_mem_adjoin_inv_mul_pow hs a.2
-  obtain ⟨m, b', hb', hbeq⟩ := exists_mem_adjoin_inv_mul_pow hs b.2
+  obtain ⟨n, a', ha', ha⟩ := exists_mem_adjoin_inv_mul_pow hs a.property
+  obtain ⟨m, b', hb', hbeq⟩ := exists_mem_adjoin_inv_mul_pow hs b.property
   refine ⟨⟨a' * s⁻¹ ^ m, mul_mem ha' (pow_mem hinv m)⟩,
     ⟨b' * s⁻¹ ^ n, mul_mem hb' (pow_mem hinv n)⟩, ?_⟩
   have hb0 : (b : K) ≠ 0 := fun h0 ↦ nonZeroDivisors.ne_zero hb (Subtype.ext h0)
@@ -76,7 +76,7 @@ theorem isFractionRing_adjoin_gen {Ω : Type*} [Field Ω] [Algebra F Ω] (t : Ω
   have : FaithfulSMul (Algebra.adjoin F {IntermediateField.AdjoinSimple.gen F t}) F⟮t⟯ :=
     (faithfulSMul_iff_algebraMap_injective _ _).mpr Subtype.val_injective
   refine IsFractionRing.of_field _ _ fun z ↦ ?_
-  obtain ⟨r, r', h⟩ := (IntermediateField.mem_adjoin_simple_iff F (z : Ω)).mp z.2
+  obtain ⟨r, r', h⟩ := (IntermediateField.mem_adjoin_simple_iff F (z : Ω)).mp z.property
   refine ⟨⟨aeval (IntermediateField.AdjoinSimple.gen F t) r, aeval_mem_adjoin_singleton F _⟩,
     ⟨aeval (IntermediateField.AdjoinSimple.gen F t) r', aeval_mem_adjoin_singleton F _⟩,
     Subtype.ext ?_⟩

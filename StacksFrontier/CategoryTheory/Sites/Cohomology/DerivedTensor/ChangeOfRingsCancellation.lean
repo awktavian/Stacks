@@ -74,7 +74,7 @@ specialisation but asserts something else, and the change-of-rings tags 03EX and
 exactness and the comparison with degreewise pullback.
 
 The universes collapse to one: that is inherited from the derived pullback of ringed topoi,
-which is stated for `AlgebraicGeometry.RingedTopos` with its site, its hom types and the
+which is stated for `AlgebraicGeometry.RingedSite` with its site, its hom types and the
 sections of its structure sheaf in a single universe.
 
 ## References
@@ -83,6 +83,9 @@ sections of its structure sheaf in a single universe.
 * [Stacks Project, Tag 06YY](https://stacks.math.columbia.edu/tag/06YY)
 * [Stacks Project, Tag 0942](https://stacks.math.columbia.edu/tag/0942)
 -/
+
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
 
 @[expose] public noncomputable section
 
@@ -125,7 +128,7 @@ variable {O O' O'' : Sheaf J CommRingCat.{u}}
 coefficient change, so this is the existence instance for one; it is restated at the composite
 spelling because `AlgebraicGeometry.RingedToposSiteHom.comp` does not unfold at instance
 transparency. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange_comp (α : O ⟶ O')
+theorem hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange_comp (α : O ⟶ O')
     (β : O' ⟶ O'') :
     (pullbackOnHomotopy ((RingedToposSiteHom.coefficientChange.{u, u, u} J α).comp
         (RingedToposSiteHom.coefficientChange.{u, u, u} J β))).HasLeftDerivedFunctor
@@ -133,6 +136,8 @@ instance hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange_comp (α : O
         (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos J O).O))
         (ComplexShape.up ℤ)) :=
   hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange (α ≫ β)
+
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange_comp
 
 /-- **Derived change of coefficients is functorial**: `(K ⊗^L_O O') ⊗^L_{O'} O''` is
 `K ⊗^L_O O''`, naturally in `K`.
@@ -178,6 +183,8 @@ def derivedCoefficientChangeCompObjIso (α : O ⟶ O') (β : O' ⟶ O'')
 
 end Composition
 
+attribute [local instance] hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange_comp
+
 section Cancellation
 
 open Stacks.SheafOfModules AlgebraicGeometry.RingedSite
@@ -185,15 +192,15 @@ open Stacks.SheafOfModules AlgebraicGeometry.RingedSite
 variable {O O' O'' : Sheaf J CommRingCat.{u}}
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O'').Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} O'').obj M).Additive]
-  [∀ (K L : CochainComplex (Modules.{u, u, u} (ringedTopos J O'').toRingedSite) ℤ),
+  [∀ (K L : CochainComplex (Modules.{u, u, u} (ringedTopos J O'')) ℤ),
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor O'') (ComplexShape.up ℤ)]
 
 /-- Derived tensoring over `O''` with a fixed second factor `G`, that is `E ↦ E ⊗^L_{O''} G`. -/
-abbrev derivedTensorRight (T : DerivedTensorProduct (ringedTopos J O'').toRingedSite)
-    (G : DerivedModules (ringedTopos J O'').toRingedSite) :
-    DerivedModules (ringedTopos J O'').toRingedSite ⥤
-      DerivedModules (ringedTopos J O'').toRingedSite :=
+abbrev derivedTensorRight (T : DerivedTensorProduct (ringedTopos J O''))
+    (G : DerivedModules (ringedTopos J O'')) :
+    DerivedModules (ringedTopos J O'') ⥤
+      DerivedModules (ringedTopos J O'') :=
   T.tensor.flip.obj G
 
 /-- **The change-of-rings cancellation.** For maps `α : O ⟶ O'` and `β : O' ⟶ O''` of sheaves of
@@ -209,8 +216,8 @@ The composite `α ≫ β` is named by the parameter `γ`, so that a tower of coe
 supply its own identification of the composite; `derivedTensorCancellationIso` below is the case
 `γ = α ≫ β`. -/
 def derivedTensorCancellationIsoOfEq (α : O ⟶ O') (β : O' ⟶ O'') (γ : O ⟶ O'')
-    (hγ : α ≫ β = γ) (T : DerivedTensorProduct (ringedTopos J O'').toRingedSite)
-    (G : DerivedModules (ringedTopos J O'').toRingedSite) :
+    (hγ : α ≫ β = γ) (T : DerivedTensorProduct (ringedTopos J O''))
+    (G : DerivedModules (ringedTopos J O'')) :
     derivedCoefficientChange α ⋙ derivedCoefficientChange β ⋙ derivedTensorRight T G ≅
       derivedCoefficientChange γ ⋙ derivedTensorRight T G :=
   (Functor.associator _ _ _).symm ≪≫
@@ -220,8 +227,8 @@ def derivedTensorCancellationIsoOfEq (α : O ⟶ O') (β : O' ⟶ O'') (γ : O �
 /-- **The change-of-rings cancellation**, with the intermediate ring cancelled against the
 composite `α ≫ β`: `(K ⊗^L_O O') ⊗^L_{O'} G ≅ K ⊗^L_O G`, naturally in `K`. -/
 def derivedTensorCancellationIso (α : O ⟶ O') (β : O' ⟶ O'')
-    (T : DerivedTensorProduct (ringedTopos J O'').toRingedSite)
-    (G : DerivedModules (ringedTopos J O'').toRingedSite) :
+    (T : DerivedTensorProduct (ringedTopos J O''))
+    (G : DerivedModules (ringedTopos J O'')) :
     derivedCoefficientChange α ⋙ derivedCoefficientChange β ⋙ derivedTensorRight T G ≅
       derivedCoefficientChange (α ≫ β) ⋙ derivedTensorRight T G :=
   derivedTensorCancellationIsoOfEq α β (α ≫ β) rfl T G
@@ -229,8 +236,8 @@ def derivedTensorCancellationIso (α : O ⟶ O') (β : O' ⟶ O'')
 /-- The change-of-rings cancellation at an object `K` of `D(O)`:
 `(K ⊗^L_O O') ⊗^L_{O'} G ≅ K ⊗^L_O G`. -/
 def derivedTensorCancellation (α : O ⟶ O') (β : O' ⟶ O'')
-    (T : DerivedTensorProduct (ringedTopos J O'').toRingedSite)
-    (G : DerivedModules (ringedTopos J O'').toRingedSite)
+    (T : DerivedTensorProduct (ringedTopos J O''))
+    (G : DerivedModules (ringedTopos J O''))
     (K : DerivedCategory
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos J O).O))) :
     (T.tensor.obj
@@ -241,17 +248,17 @@ def derivedTensorCancellation (α : O ⟶ O') (β : O' ⟶ O'')
 /-- The change-of-rings cancellation for a sheaf of `O''`-modules `G`, read in degree zero:
 `(K ⊗^L_O O') ⊗^L_{O'} G ≅ K ⊗^L_O G`. -/
 def derivedTensorCancellationModule (α : O ⟶ O') (β : O' ⟶ O'')
-    (T : DerivedTensorProduct (ringedTopos J O'').toRingedSite)
-    (G : Modules.{u, u, u} (ringedTopos J O'').toRingedSite)
+    (T : DerivedTensorProduct (ringedTopos J O''))
+    (G : Modules.{u, u, u} (ringedTopos J O''))
     (K : DerivedCategory
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos J O).O))) :
     (T.tensor.obj
           ((derivedCoefficientChange β).obj ((derivedCoefficientChange α).obj K))).obj
         ((DerivedCategory.singleFunctor
-          (Modules.{u, u, u} (ringedTopos J O'').toRingedSite) 0).obj G) ≅
+          (Modules.{u, u, u} (ringedTopos J O'')) 0).obj G) ≅
       (T.tensor.obj ((derivedCoefficientChange (α ≫ β)).obj K)).obj
         ((DerivedCategory.singleFunctor
-          (Modules.{u, u, u} (ringedTopos J O'').toRingedSite) 0).obj G) :=
+          (Modules.{u, u, u} (ringedTopos J O'')) 0).obj G) :=
   derivedTensorCancellation α β T _ K
 
 end Cancellation
@@ -274,11 +281,11 @@ def adicDerivedTensorCancellationIso (I : IdealSubsheaf O) {m n : ℕ} (h : m �
     [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         (adicQuotient I m)).obj M).Additive]
     [∀ (K L : CochainComplex
-        (Modules.{u, u, u} (ringedTopos J (adicQuotient I m)).toRingedSite) ℤ),
+        (Modules.{u, u, u} (ringedTopos J (adicQuotient I m))) ℤ),
       HomologicalComplex.HasMapBifunctor K L
         (Stacks.SheafOfModules.Tensor.sheafTensor (adicQuotient I m)) (ComplexShape.up ℤ)]
-    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I m)).toRingedSite)
-    (G : DerivedModules (ringedTopos J (adicQuotient I m)).toRingedSite) :
+    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I m)))
+    (G : DerivedModules (ringedTopos J (adicQuotient I m))) :
     derivedCoefficientChange (toAdicQuotient I n) ⋙
         derivedCoefficientChange (adicQuotientMap I h) ⋙ derivedTensorRight T G ≅
       derivedCoefficientChange (toAdicQuotient I m) ⋙ derivedTensorRight T G :=
@@ -291,11 +298,11 @@ def adicDerivedTensorCancellation (I : IdealSubsheaf O) {m n : ℕ} (h : m ≤ n
     [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         (adicQuotient I m)).obj M).Additive]
     [∀ (K L : CochainComplex
-        (Modules.{u, u, u} (ringedTopos J (adicQuotient I m)).toRingedSite) ℤ),
+        (Modules.{u, u, u} (ringedTopos J (adicQuotient I m))) ℤ),
       HomologicalComplex.HasMapBifunctor K L
         (Stacks.SheafOfModules.Tensor.sheafTensor (adicQuotient I m)) (ComplexShape.up ℤ)]
-    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I m)).toRingedSite)
-    (G : DerivedModules (ringedTopos J (adicQuotient I m)).toRingedSite)
+    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I m)))
+    (G : DerivedModules (ringedTopos J (adicQuotient I m)))
     (K : DerivedCategory
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos J O).O))) :
     (T.tensor.obj ((derivedCoefficientChange (adicQuotientMap I h)).obj
@@ -313,20 +320,20 @@ def adicDerivedTensorCancellationModule (I : IdealSubsheaf O) {m n : ℕ} (h : m
     [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         (adicQuotient I m)).obj M).Additive]
     [∀ (K L : CochainComplex
-        (Modules.{u, u, u} (ringedTopos J (adicQuotient I m)).toRingedSite) ℤ),
+        (Modules.{u, u, u} (ringedTopos J (adicQuotient I m))) ℤ),
       HomologicalComplex.HasMapBifunctor K L
         (Stacks.SheafOfModules.Tensor.sheafTensor (adicQuotient I m)) (ComplexShape.up ℤ)]
-    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I m)).toRingedSite)
-    (G : Modules.{u, u, u} (ringedTopos J (adicQuotient I m)).toRingedSite)
+    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I m)))
+    (G : Modules.{u, u, u} (ringedTopos J (adicQuotient I m)))
     (K : DerivedCategory
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos J O).O))) :
     (T.tensor.obj ((derivedCoefficientChange (adicQuotientMap I h)).obj
           ((derivedCoefficientChange (toAdicQuotient I n)).obj K))).obj
         ((DerivedCategory.singleFunctor
-          (Modules.{u, u, u} (ringedTopos J (adicQuotient I m)).toRingedSite) 0).obj G) ≅
+          (Modules.{u, u, u} (ringedTopos J (adicQuotient I m))) 0).obj G) ≅
       (T.tensor.obj ((derivedCoefficientChange (toAdicQuotient I m)).obj K)).obj
         ((DerivedCategory.singleFunctor
-          (Modules.{u, u, u} (ringedTopos J (adicQuotient I m)).toRingedSite) 0).obj G) :=
+          (Modules.{u, u, u} (ringedTopos J (adicQuotient I m))) 0).obj G) :=
   adicDerivedTensorCancellation I h T _ K
 
 /-- The case `m = 1` of the adic cancellation, comparing the quotient by `Iⁿ` with the quotient
@@ -338,11 +345,11 @@ def adicDerivedTensorCancellationOne (I : IdealSubsheaf O) {n : ℕ} (hn : 1 ≤
     [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         (adicQuotient I 1)).obj M).Additive]
     [∀ (K L : CochainComplex
-        (Modules.{u, u, u} (ringedTopos J (adicQuotient I 1)).toRingedSite) ℤ),
+        (Modules.{u, u, u} (ringedTopos J (adicQuotient I 1))) ℤ),
       HomologicalComplex.HasMapBifunctor K L
         (Stacks.SheafOfModules.Tensor.sheafTensor (adicQuotient I 1)) (ComplexShape.up ℤ)]
-    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I 1)).toRingedSite)
-    (G : DerivedModules (ringedTopos J (adicQuotient I 1)).toRingedSite)
+    (T : DerivedTensorProduct (ringedTopos J (adicQuotient I 1)))
+    (G : DerivedModules (ringedTopos J (adicQuotient I 1)))
     (K : DerivedCategory
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos J O).O))) :
     (T.tensor.obj ((derivedCoefficientChange (adicQuotientMap I hn)).obj

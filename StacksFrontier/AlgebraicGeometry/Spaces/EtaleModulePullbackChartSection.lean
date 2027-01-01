@@ -140,14 +140,14 @@ morphism**: the chart `U` of `X` above its image `h ∘ U` under postcomposition
 The sections of the étale restriction of a module to `X` over `U` are its sections over `h ∘ U`
 (`AlgebraicGeometry.Space.etaleModulePullback_obj_val_obj`), so this is the diagram at which a
 comparison of the pullback with the étale restriction is read on sections. -/
-def postcompChartDiagram (h : X ⟶ Y) (hh : IsEtale B S hS h.hom) (U : SmallEtale B S hS X.1) :
-    ChartDiagram B S hS X.1 Y.1 h.hom where
+def postcompChartDiagram (h : X ⟶ Y) (hh : IsEtale B S hS h.hom) (U : SmallEtale B S hS X.obj) :
+    ChartDiagram B S hS X.obj Y.obj h.hom where
   U := U
   V := (smallEtalePostcomp B S hS h hh).obj U
-  g := 𝟙 ((SmallEtale.toOver B S hS X.1).obj U)
-  comm := (Category.id_comp (U.1.hom ≫ h.hom)).symm.trans
-    (congrArg (fun m ↦ m ≫ ((smallEtalePostcomp B S hS h hh).obj U).1.hom)
-      (yoneda.map_id ((SmallEtale.toOver B S hS X.1).obj U)).symm)
+  g := 𝟙 ((SmallEtale.toOver B S hS X.obj).obj U)
+  comm := (Category.id_comp (U.obj.hom ≫ h.hom)).symm.trans
+    (congrArg (fun m ↦ m ≫ ((smallEtalePostcomp B S hS h hh).obj U).obj.hom)
+      (yoneda.map_id ((SmallEtale.toOver B S hS X.obj).obj U)).symm)
 
 /-! ### The chart projection against a morphism of modules -/
 
@@ -160,8 +160,8 @@ sheaves of *sets*, and this is its naturality at the underlying morphism of shea
 `ψ`; the direct images of the two developments have the same underlying sheaf of sets, which is
 what lets one chart projection serve both. -/
 theorem val_app_moduleChartProjection (f : X ⟶ Y)
-    {N N' : Modules.{u, u} B S hS X.1 X.2} (ψ : N ⟶ N')
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    {N N' : Modules.{u, u} B S hS X.obj X.property} (ψ : N ⟶ N')
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (x : ((modulePushforward B S hS f).obj N).val.obj (op d.V)) :
     ψ.val.app (op d.U)
         ((moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app
@@ -184,7 +184,7 @@ the chart projection of the value of the unit of
 `AlgebraicGeometry.Space.modulePullbackAdjunction`.  That is the spelling in which Stacks 03LW
 can be moved onto the adjunction. -/
 theorem modulePullbackChartSection_eq_moduleChartProjection (f : X ⟶ Y)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (s : G.val.obj (op d.V)) :
     modulePullbackChartSection B S hS f G d s
       = (moduleChartProjection B S hS f d.V (indexOfChartDiagram B S hS f d)).app
@@ -210,7 +210,7 @@ by the naturality of the chart projection
 Stacks 03LU and is absorbed into the étale unit by
 `AlgebraicGeometry.Space.etaleModulePullbackAdjunction_unit_app`. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_val_app_chartSection
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (d : ChartDiagram B S hS X.1 Y.1 h.hom)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (d : ChartDiagram B S hS X.obj Y.obj h.hom)
     (s : G.val.obj (op d.V)) :
     ((modulePullbackIsoEtaleModulePullback B S hS h hh).hom.app G).val.app (op d.U)
         (modulePullbackChartSection B S hS h G d s)
@@ -246,9 +246,9 @@ The two forms are identified by `AlgebraicGeometry.Space.smallEtaleComparisonRan
 cocontinuous sheaf adjunction, so the exchange of the two counits is
 `CategoryTheory.Adjunction.rightAdjointUniq_hom_app_counit`; the restriction along the morphism
 of charts is moved past the comparison by its naturality. -/
-theorem moduleChartProjection_app_eq_counitIso (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem moduleChartProjection_app_eq_counitIso (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op)
-    (Q : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (Q : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
     (y : ((smallEtaleDirectImage B S hS f).obj Q).obj.obj (op V)) :
     (moduleChartProjection B S hS f V j).app Q y =
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.counitIso.hom.app Q).hom.app
@@ -260,9 +260,9 @@ theorem moduleChartProjection_app_eq_counitIso (f : X ⟶ Y) (V : SmallEtale B S
   have hc := Adjunction.rightAdjointUniq_hom_app_counit
     (smallEtaleComparisonRestriction B S hS X).asEquivalence.toAdjunction
     ((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous (Type u)
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) Q
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) Q
   refine Eq.trans (congrArg (fun z ↦ (((comparisonFunctor B S hS X).sheafAdjunctionCocontinuous
-      (Type u) (SmallEtale.topology B S hS X.1)
+      (Type u) (SmallEtale.topology B S hS X.obj)
       (SpacesEtale.topology B S hS X)).counit.app Q).hom.app j.right z) hnat.symm) ?_
   exact congrArg (fun m : (smallEtaleComparisonRestriction B S hS X).obj
       ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj Q) ⟶ Q ↦
@@ -282,7 +282,7 @@ This is `AlgebraicGeometry.Space.counitIso_hom_app_restrictionAdjunction_unit` r
 `AlgebraicGeometry.Space.moduleChartProjection_app_eq_counitIso`. -/
 theorem moduleChartProjection_smallEtaleSetRestrictionAdjunction_unit
     (h : X ⟶ Y) (hh : IsEtale B S hS h.hom)
-    (P : Sheaf (SmallEtale.topology B S hS Y.1) (Type u)) (W : SmallEtale B S hS Y.1)
+    (P : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)) (W : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS h W)) (comparisonFunctor B S hS X).op)
     (x : P.obj.obj (op W))
     (nu : (smallEtalePostcomp B S hS h hh).obj j.right.unop ⟶ W)
@@ -304,7 +304,7 @@ that diagram, which is an identity, by
 `AlgebraicGeometry.Space.chartBaseChangeMap_indexOfChartDiagram`; and
 `AlgebraicGeometry.Space.SmallEtale.toOver` is faithful. -/
 theorem eq_id_of_comparisonFunctor_map_eq_postcompChartDiagram (h : X ⟶ Y)
-    (hh : IsEtale B S hS h.hom) (U : SmallEtale B S hS X.1)
+    (hh : IsEtale B S hS h.hom) (U : SmallEtale B S hS X.obj)
     (nu : (smallEtalePostcomp B S hS h hh).obj U ⟶ (smallEtalePostcomp B S hS h hh).obj U)
     (hnu : (comparisonFunctor B S hS Y).map nu =
       (spacesEtalePostcomp B S hS h hh).map
@@ -312,13 +312,13 @@ theorem eq_id_of_comparisonFunctor_map_eq_postcompChartDiagram (h : X ⟶ Y)
         (spacesEtalePostcompBaseChangeAdjunction B S hS h hh).counit.app
           ((comparisonFunctor B S hS Y).obj ((smallEtalePostcomp B S hS h hh).obj U))) :
     nu = 𝟙 ((smallEtalePostcomp B S hS h hh).obj U) := by
-  refine (SmallEtale.toOver B S hS Y.1).map_injective ?_
+  refine (SmallEtale.toOver B S hS Y.obj).map_injective ?_
   refine Eq.trans (toOver_map_eq_chartBaseChangeMap B S hS h hh
     ((smallEtalePostcomp B S hS h hh).obj U)
     (indexOfChartDiagram B S hS h (postcompChartDiagram B S hS h hh U)) nu hnu) ?_
   refine Eq.trans (chartBaseChangeMap_indexOfChartDiagram B S hS h
     (postcompChartDiagram B S hS h hh U)) ?_
-  exact ((SmallEtale.toOver B S hS Y.1).map_id
+  exact ((SmallEtale.toOver B S hS Y.obj).map_id
     ((smallEtalePostcomp B S hS h hh).obj U)).symm
 
 /-- **Over the chart diagram of a single chart, the chart projection of the unit of the étale
@@ -333,8 +333,8 @@ morphism of charts of `AlgebraicGeometry.Space.postcompChartDiagram`, which
 an identity; the morphism itself is supplied by the fullness of the comparison functor of
 Stacks 03G1, as in `AlgebraicGeometry.Space.structureSharpSet_eq_unit`. -/
 theorem moduleChartProjection_smallEtaleSetRestrictionAdjunction_unit_postcomp (h : X ⟶ Y)
-    (hh : IsEtale B S hS h.hom) (P : Sheaf (SmallEtale.topology B S hS Y.1) (Type u))
-    (U : SmallEtale B S hS X.1)
+    (hh : IsEtale B S hS h.hom) (P : Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))
+    (U : SmallEtale B S hS X.obj)
     (x : P.obj.obj (op ((smallEtalePostcomp B S hS h hh).obj U))) :
     (moduleChartProjection B S hS h ((smallEtalePostcomp B S hS h hh).obj U)
           (indexOfChartDiagram B S hS h (postcompChartDiagram B S hS h hh U))).app
@@ -369,7 +369,7 @@ sections only after Stacks 03LV is composed on. -/
 
 /-- The chart projection of the two units, which agree on sections. -/
 private theorem moduleChartProjection_etaleModulePullbackAdjunction_unit
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj)
     (s : G.val.obj (op ((smallEtalePostcomp B S hS h hh).obj U))) :
     (moduleChartProjection B S hS h ((smallEtalePostcomp B S hS h hh).obj U)
         (indexOfChartDiagram B S hS h (postcompChartDiagram B S hS h hh U))).app
@@ -403,7 +403,7 @@ the unit of Stacks 03LU by the unit of the sheaf-of-sets restriction adjunction,
 `AlgebraicGeometry.Space.moduleChartProjection_smallEtaleSetRestrictionAdjunction_unit_postcomp`
 evaluates its chart projection. -/
 theorem modulePullbackIsoEtaleModulePullback_hom_val_app_chartSection_postcomp
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (U : SmallEtale B S hS X.1)
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (U : SmallEtale B S hS X.obj)
     (s : G.val.obj (op ((smallEtalePostcomp B S hS h hh).obj U))) :
     ((modulePullbackIsoEtaleModulePullback B S hS h hh).hom.app G).val.app (op U)
         (modulePullbackChartSection B S hS h G

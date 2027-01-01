@@ -21,9 +21,11 @@ Nothing here is registered.
 * [Stacks Project, Tag 0DLL](https://stacks.math.columbia.edu/tag/0DLL)
 -/
 
-@[expose] public noncomputable section
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+@[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Deformation.Artin Deformation.ComplexLift
   Stacks.TensorByBaseModule
@@ -66,13 +68,13 @@ It is **internal, 0DLL-G4-2, pending**. -/
 def FibreLiftAutPullback (hK : DerivedCategory.TStructure.t.minus x₀.E) : Prop :=
   ∀ {V W : FGModuleCat.{u} k} (f : V ⟶ W)
     (a : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V))
-    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.1.right ⟶ a.1.right),
+    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.val.right ⟶ a.val.right),
     (TwoFibreProductOver.structureFunctor (complexesFunctor D) (Over.map x₀.T.left.hom)
         (baseProj D.Y) (complexesToBaseObjects D)
         (schemePointToBase D.Y x₀.T.left x₀.T.hom)).IsHomLift
       (squareZeroOverMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ)
         ((fgSiteModule B hk).map f)) φ →
-    b.1.hom ≫ φ = a.1.hom →
+    b.val.hom ≫ φ = a.val.hom →
     ∃ e : (coefficientReductionBaseChange.{d, u + 1} (fieldPointCoefficientMap D iΛ x₀ hx₀ hk)
           f).functor.obj (fibreLiftDerivedLift (hDer := hDer V) a hK).K.obj ≅
         (fibreLiftDerivedLift (hDer := hDer W) b hK).K.obj,
@@ -84,14 +86,14 @@ def FibreLiftAutPullback (hK : DerivedCategory.TStructure.t.minus x₀.E) : Prop
           (coefficientReductionBaseChange.{d, u + 1}
             (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f)).identification.hom ∧
       ∀ α : Aut (fibreLiftDerivedLift (hDer := hDer V) a hK).K.obj,
-        φ.a.fibre ≫ (fibreDataComplexAut (hDer := hDer W) b.1.right.x b.1.hom.a
+        φ.a.fibre ≫ (fibreDataComplexAut (hDer := hDer W) b.val.right.x b.val.hom.a
             (fibreLiftRetraction b) (fibreLiftSection_comp_retraction b)
             (isSquareZeroClosedImmersion_fibreLiftSection b) (fibreLiftScheme_left_eq b)
             (fibreLiftSection_conj b) hK
-            (e.symm ≪≫ (coefficientReductionBaseChange.{d, u + 1}
-              (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f).functor.mapIso α ≪≫ e)).hom =
+            (Aut.of (e.symm ≪≫ (coefficientReductionBaseChange.{d, u + 1}
+              (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f).functor.mapIso α.asIso ≪≫ e))).hom =
           ((smallEtaleDerivedPullbackData B S hS).pull (D.relativeMap φ.a.base)).map
-            (fibreDataComplexAut (hDer := hDer V) a.1.right.x a.1.hom.a
+            (fibreDataComplexAut (hDer := hDer V) a.val.right.x a.val.hom.a
               (fibreLiftRetraction a) (fibreLiftSection_comp_retraction a)
               (isSquareZeroClosedImmersion_fibreLiftSection a) (fibreLiftScheme_left_eq a)
               (fibreLiftSection_conj a) hK α).hom ≫ φ.a.fibre
@@ -102,13 +104,13 @@ base change of the lift of `E₀` of `a` isomorphic to the lift of `E₀` of `b`
 theorem FibreLiftAutPullback.isomorphic {hK : DerivedCategory.TStructure.t.minus x₀.E}
     (h : FibreLiftAutPullback (hDer := hDer) hK) {V W : FGModuleCat.{u} k} (f : V ⟶ W)
     (a : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj V))
-    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.1.right ⟶ a.1.right)
+    (b : FibreLift D iΛ x₀ hx₀ hk ((fgSiteModule B hk).obj W)) (φ : b.val.right ⟶ a.val.right)
     (hφ : (TwoFibreProductOver.structureFunctor (complexesFunctor D) (Over.map x₀.T.left.hom)
         (baseProj D.Y) (complexesToBaseObjects D)
         (schemePointToBase D.Y x₀.T.left x₀.T.hom)).IsHomLift
       (squareZeroOverMap k B S hS (Spec.map (CommRingCat.ofHom (algebraMap Λ k)) ≫ iΛ)
         ((fgSiteModule B hk).map f)) φ)
-    (hw : b.1.hom ≫ φ = a.1.hom) :
+    (hw : b.val.hom ≫ φ = a.val.hom) :
     DerivedLift.Isomorphic
       ((fibreLiftDerivedLift (hDer := hDer V) a hK).baseChange
         (coefficientReductionBaseChange.{d, u + 1} (fieldPointCoefficientMap D iΛ x₀ hx₀ hk) f))

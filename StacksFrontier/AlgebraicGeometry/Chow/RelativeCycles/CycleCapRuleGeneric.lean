@@ -61,7 +61,7 @@ theorem cycleAssociatedToClosedSubscheme_zeroScheme_unitModule_apply (C : ChowSi
     [IsLocallyNoetherian X] {n : ℤ}
     (hn : schemeDeltaDimension C q = (n : EInt)) (F : Γ(X, ⊤)) (hF : F ≠ 0) (x : X) :
     (cycleAssociatedToClosedSubscheme C q
-        (Stacks.Divisors.zeroScheme X (Scheme.unitModule X) F).subschemeι (n - 1)).1 x =
+        (Stacks.Divisors.zeroScheme X (Scheme.unitModule X) F).subschemeι (n - 1)).val x =
       X.ord (X.germToFunctionField ⊤ F) x := by
   set D := Stacks.Divisors.zeroScheme X (Scheme.unitModule X) F with hD
   by_cases hco : coheight x = 1
@@ -79,12 +79,12 @@ theorem cycleAssociatedToClosedSubscheme_zeroScheme_unitModule_apply (C : ChowSi
       have htop := (IdealSheafData.stalk_eq_top_iff_notMem_support _ _).mpr hnot
       rw [hstalk] at htop
       rw [← Scheme.algebraMap_germ_eq_germToFunctionField X (show x ∈ (⊤ : X.Opens) from trivial)
-          F, Scheme.ord_algebraMap_of_isUnit hco (Ideal.span_singleton_eq_top.mp htop)]
+          F, Scheme.ord_algebraMap_eq_zero_of_isUnit (Ideal.span_singleton_eq_top.mp htop)]
   · rw [Scheme.ord_eq_zero_of_coheight_neq_one hco]
     by_contra hne
     exact hco ((relativeDimension_eq_sub_one_iff_coheight_eq_one C q hn x).mp
       ((mem_cyclesOfDimension_iff_forall_point C q (n - 1) _).mp
-        (cycleAssociatedToClosedSubscheme C q D.subschemeι (n - 1)).2 x hne))
+        (cycleAssociatedToClosedSubscheme C q D.subschemeι (n - 1)).property x hne))
 
 /-! ### The affine line over an affine integral scheme -/
 
@@ -152,7 +152,7 @@ theorem ord_lineCoordinate [IsNoetherianRing R] (z : Spec (CommRingCat.of R[X]))
     exact hg0 (by rw [this, map_zero])
   have hz : C (X : R[X]).leadingCoeff ∉ z.asIdeal := by
     rw [leadingCoeff_X, map_one]
-    exact z.2.ne_top ∘ (Ideal.eq_top_iff_one _).mpr
+    exact z.isPrime.ne_top ∘ (Ideal.eq_top_iff_one _).mpr
   exact ord_germToFunctionField_spec_eq q hq hq0 hXq X_ne_zero hmin z hz
 
 /-- A nonzero element of `A` is a nonzero global function on `Spec A`. -/
@@ -186,11 +186,11 @@ theorem cycleAssociatedToClosedSubscheme_zeroScheme_lineCoordinate_mul_apply
         (Stacks.Divisors.zeroScheme (Spec (CommRingCat.of (Polynomial R)))
           (Scheme.unitModule (Spec (CommRingCat.of (Polynomial R))))
           ((Scheme.ΓSpecIso (CommRingCat.of (Polynomial R))).inv
-            (Polynomial.X * Polynomial.C φ))).subschemeι n).1 z =
+            (Polynomial.X * Polynomial.C φ))).subschemeι n).val z =
       (if z = lineZero R (genericPoint (Spec R)) then 1 else 0) +
         (flatPullback C q'' q (lineProj R) hq 1 (relativeDimension_specMap_C R)
           (n - 1) (principalDivisorCycle C q hn
-            ((Spec R).germToFunctionField ⊤ ((Scheme.ΓSpecIso R).inv φ)))).1 z := by
+            ((Spec R).germToFunctionField ⊤ ((Scheme.ΓSpecIso R).inv φ)))).val z := by
   subst hq
   have : Nonempty (⊤ : (Spec (CommRingCat.of (Polynomial R))).Opens) := ⟨⟨z, trivial⟩⟩
   have hn'' := schemeDeltaDimension_eq_add_of_flat C (lineProj R ≫ q) q (lineProj R) rfl 1
@@ -293,39 +293,39 @@ theorem gysinCycleMapPushforward_apply_eq_zero_of_forall_specializes (C : ChowSi
       (Stacks.Divisors.zeroScheme P L s).subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback (Stacks.Divisors.zeroScheme P L s).subschemeι).obj L))
     (ζ : CycleGroup C q (k + 1)) (v : P)
-    (hv : ∀ x : P, ζ.1 x ≠ 0 → x ⤳ v → x ∈ (Stacks.Divisors.zeroScheme P L s).support) :
-    (gysinCycleMapPushforward C q k L s htriv ζ).1 v = 0 := by
+    (hv : ∀ x : P, ζ.val x ≠ 0 → x ⤳ v → x ∈ (Stacks.Divisors.zeroScheme P L s).support) :
+    (gysinCycleMapPushforward C q k L s htriv ζ).val v = 0 := by
   rw [gysinCycleMapPushforward_apply, properPushforward_apply_of_isClosedImmersion]
   refine finsum_mem_eq_zero_of_forall_eq_zero fun y hy ↦ ?_
   rw [isGysinCycleMap_gysinCycleMap C q k L s htriv
-      (fun x : cycleSupportIndex ζ ↦ integralComponentAt x.1)
-      (fun x ↦ isIntegral_integralComponentAt x.1)
+      (fun x : cycleSupportIndex ζ ↦ integralComponentAt x.val)
+      (fun x ↦ isIntegral_integralComponentAt x.val)
       (fun x ↦ schemeDeltaDimension_cycleSupportIndex ζ x)
-      (locallyFinite_support_integralComponentAt ζ) (fun x ↦ ζ.1 x.1) ζ
+      (locallyFinite_support_integralComponentAt ζ) (fun x ↦ ζ.val x.val) ζ
       (cycle_eq_finsum_primeCycles ζ) y]
   refine finsum_eq_zero_of_forall_eq_zero fun x ↦ ?_
-  by_cases hle : Stacks.Divisors.zeroScheme P L s ≤ integralComponentAt x.1
-  · rw [gysinCycleMapComponent_of_le C q k L s _ (isIntegral_integralComponentAt x.1)
+  by_cases hle : Stacks.Divisors.zeroScheme P L s ≤ integralComponentAt x.val
+  · rw [gysinCycleMapComponent_of_le C q k L s _ (isIntegral_integralComponentAt x.val)
       (schemeDeltaDimension_cycleSupportIndex ζ x) hle]
     simp
-  · rw [gysinCycleMapComponent_of_not_le C q k L s _ (isIntegral_integralComponentAt x.1)
+  · rw [gysinCycleMapComponent_of_not_le C q k L s _ (isIntegral_integralComponentAt x.val)
       (schemeDeltaDimension_cycleSupportIndex ζ x) hle]
     by_contra hne
     have hmem := support_cycleAssociatedToClosedSubscheme_subset C _ _ k
       (right_ne_zero_of_mul hne)
     rw [Scheme.IdealSheafData.range_subschemeι, Scheme.IdealSheafData.support_comap] at hmem
-    have hsp : x.1 ⤳ v := by
-      have h1 : (Stacks.Divisors.zeroScheme P L s).subschemeι.base y ∈ closure {x.1} := by
+    have hsp : x.val ⤳ v := by
+      have h1 : (Stacks.Divisors.zeroScheme P L s).subschemeι.base y ∈ closure {x.val} := by
         rw [← coe_support_integralComponentAt]
         exact hmem
       rw [hy] at h1
       exact specializes_iff_mem_closure.mpr h1
-    exact hle ((le_integralComponentAt_iff_mem_support _ _).mpr (hv x.1 x.2 hsp))
+    exact hle ((le_integralComponentAt_iff_mem_support _ _).mpr (hv x.val x.property hsp))
 
 /-- The fundamental cycle does not see how the structure morphism to the base is written. -/
 theorem fundamentalCycle_val_congr (C : ChowSituation.{u}) {T : Scheme.{u}} {q q' : T ⟶ C.S}
     [LocallyOfFiniteType q] [LocallyOfFiniteType q'] (h : q = q') (k : ℤ) :
-    (fundamentalCycle C q k).1 = (fundamentalCycle C q' k).1 := by
+    (fundamentalCycle C q k).val = (fundamentalCycle C q' k).val := by
   subst h
   rfl
 
@@ -335,7 +335,7 @@ generic point. -/
 theorem fundamentalCycle_apply_of_isIntegral (C : ChowSituation.{u}) {T : Scheme.{u}}
     (q : T ⟶ C.S) [LocallyOfFiniteType q] [IsIntegral T] {k : ℤ}
     (hk : schemeDeltaDimension C q = (k : EInt)) (x : T) :
-    (fundamentalCycle C q k).1 x = if x = genericPoint T then 1 else 0 := by
+    (fundamentalCycle C q k).val x = if x = genericPoint T then 1 else 0 := by
   split_ifs with hx
   · subst hx
     exact cycleAssociatedToClosedSubscheme_isIntegral_apply_genericPoint C q (𝟙 T) k
@@ -349,7 +349,7 @@ theorem properPushforward_fundamentalCycle_apply (C : ChowSituation.{u}) {T T' :
     (q : T ⟶ C.S) [LocallyOfFiniteType q] (q' : T' ⟶ C.S) [LocallyOfFiniteType q']
     [IsIntegral T] (i : T ⟶ T') [IsClosedImmersion i] (hi : i ≫ q' = q) {k : ℤ}
     (hk : schemeDeltaDimension C q = (k : EInt)) (z : T') :
-    (properPushforward C q q' i hi k (fundamentalCycle C q k)).1 z =
+    (properPushforward C q q' i hi k (fundamentalCycle C q k)).val z =
       if z = i (genericPoint T) then 1 else 0 := by
   rw [properPushforward_apply_of_isClosedImmersion]
   split_ifs with hz
@@ -436,7 +436,7 @@ theorem CompatibleCycleCapRule.cap_fundamentalCycle_apply_eq_zero_of_spec
     (g : Spec R ⟶ Y) [LocallyOfFiniteType g] {k : ℤ}
     (hk : schemeDeltaDimension C (g ≫ sY) = (k : EInt)) (w : ↥(pullback p g))
     (hw : (pullback.snd p g).base w ≠ genericPoint (Spec R)) :
-    (c.cap g k (fundamentalCycle C (g ≫ sY) k)).1 w = 0 := by
+    (c.cap g k (fundamentalCycle C (g ≫ sY) k)).val w = 0 := by
   have : IsLocallyNoetherian (Spec R) := LocallyOfFiniteType.isLocallyNoetherian (g ≫ sY)
   have : IsNoetherianRing R := isLocallyNoetherian_Spec.mp inferInstance
   by_contra hne
@@ -490,12 +490,12 @@ theorem CompatibleCycleCapRule.cap_fundamentalCycle_apply_eq_zero_of_spec
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun z ↦ ?_)
     rw [cycleAssociatedToClosedSubscheme_zeroScheme_lineCoordinate_mul_apply R C (g ≫ sY)
       ((lineProj R ≫ g) ≫ sY) (Category.assoc _ _ _).symm hk hφ0 z]
-    change _ = A.1 z + B.1 z
+    change _ = A.val z + B.val z
     rw [hA, properPushforward_fundamentalCycle_apply C _ _ (lineZero R) _ hkσ z]
     rfl
   -- the Gysin compatibility, read at the point of the zero section over `w`
   set w₀ := (lineZeroBaseChange (p := p) R g).base w with hw₀
-  have hG := congrArg (fun ζ ↦ ζ.1 w₀) (c.cap_gysinCycleMapPushforward (lineProj R ≫ g)
+  have hG := congrArg (fun ζ ↦ ζ.val w₀) (c.cap_gysinCycleMapPushforward (lineProj R ≫ g)
     (Scheme.unitModule _) ((Scheme.ΓSpecIso _).inv (Polynomial.X * Polynomial.C φ)) htriv k
     (fundamentalCycle C ((lineProj R ≫ g) ≫ sY) (k + 1)))
   simp only at hG
@@ -508,8 +508,8 @@ theorem CompatibleCycleCapRule.cap_fundamentalCycle_apply_eq_zero_of_spec
     rw [lineZeroBaseChange_bivariantBaseChangeMap]
     rfl
   -- the term of the zero section is `c ∩ [Spec R]` at `w`
-  have hAterm : (c.cap (lineProj R ≫ g) k A).1 w₀ =
-      (c.cap g k (fundamentalCycle C (g ≫ sY) k)).1 w := by
+  have hAterm : (c.cap (lineProj R ≫ g) k A).val w₀ =
+      (c.cap g k (fundamentalCycle C (g ≫ sY) k)).val w := by
     have hpt : w₀ = (bivariantBaseChangeMap p (lineProj R ≫ g) (lineZero R)).base
         ((pullback.congrHom (rfl : p = p) hσ).inv.base w) := by
       rw [hw₀, ← congrHom_inv_bivariantBaseChangeMap_lineZero R g hσ]
@@ -523,12 +523,12 @@ theorem CompatibleCycleCapRule.cap_fundamentalCycle_apply_eq_zero_of_spec
     rw [Iso.inv_hom_id]
     rfl
   -- the term of the inverse image of `div φ` vanishes for dimension reasons
-  have hBterm : (c.cap (lineProj R ≫ g) k B).1 w₀ = 0 := by
+  have hBterm : (c.cap (lineProj R ≫ g) k B).val w₀ = 0 := by
     have h1 := c.cap_flatPullback g (lineProj R) 1 hrel (k - 1) Dφ
     rw [c.cap_val_congr (lineProj R ≫ g) (by push_cast; ring : k = k - 1 + ((1 : ℕ) : ℤ)) B _
       rfl, h1, flatPullback_apply]
     rw [hpt]
-    by_cases h0 : (c.cap g (k - 1) Dφ).1 w = 0
+    by_cases h0 : (c.cap g (k - 1) Dφ).val w = 0
     · rw [h0, zero_mul]
     · have := relativeDimension_eq_of_cycleGroup_apply_ne_zero C _ _ w h0
       omega
@@ -544,11 +544,11 @@ theorem CompatibleCycleCapRule.cap_fundamentalCycle_apply_eq_zero_of_spec
         (pullback.snd p (lineProj R ≫ g)) _ _ htriv)
       (cycleGroupCongr C _ (add_assoc (r : ℤ) k 1).symm
         (c.cap (lineProj R ≫ g) (k + 1)
-          (fundamentalCycle C ((lineProj R ≫ g) ≫ sY) (k + 1))))).1 w₀ = 0 := by
+          (fundamentalCycle C ((lineProj R ≫ g) ≫ sY) (k + 1))))).val w₀ = 0 := by
     refine gysinCycleMapPushforward_apply_eq_zero_of_forall_specializes C _ _ _ _ _ _ w₀ ?_
     intro x hx hxw
     have hx' : (c.cap (lineProj R ≫ g) (k + ((1 : ℕ) : ℤ))
-        (fundamentalCycle C ((lineProj R ≫ g) ≫ sY) (k + ((1 : ℕ) : ℤ)))).1 x ≠ 0 := by
+        (fundamentalCycle C ((lineProj R ≫ g) ≫ sY) (k + ((1 : ℕ) : ℤ)))).val x ≠ 0 := by
       rw [c.cap_val_congr (lineProj R ≫ g) (by push_cast; ring : k + ((1 : ℕ) : ℤ) = k + 1) _
         (fundamentalCycle C ((lineProj R ≫ g) ≫ sY) (k + 1)) (by congr 1)]
       exact hx
@@ -575,8 +575,8 @@ theorem CompatibleCycleCapRule.cap_fundamentalCycle_apply_eq_zero_of_spec
     have hmemD := mem_support_zeroScheme_unitModule_spec (Polynomial.X * Polynomial.C φ) _
       (Ideal.mul_mem_left _ _ hCφ)
     exact (mem_support_bivariantPullbackZeroScheme p (lineProj R ≫ g) _ _ x).mpr hmemD
-  have hsum : (c.cap (lineProj R ≫ g) k (A + B)).1 w₀ =
-      (c.cap (lineProj R ≫ g) k A).1 w₀ + (c.cap (lineProj R ≫ g) k B).1 w₀ := by
+  have hsum : (c.cap (lineProj R ≫ g) k (A + B)).val w₀ =
+      (c.cap (lineProj R ≫ g) k A).val w₀ + (c.cap (lineProj R ≫ g) k B).val w₀ := by
     rw [map_add]
     rfl
   rw [← map_add, hsum, hAterm, hBterm, add_zero, hRHS] at hG
@@ -603,7 +603,7 @@ theorem CompatibleCycleCapRule.cap_fundamentalCycle_apply_eq_zero
     (c : CompatibleCycleCapRule C sY p r) {T : Scheme.{u}} [IsIntegral T] (g : T ⟶ Y)
     [LocallyOfFiniteType g] {k : ℤ} (hk : schemeDeltaDimension C (g ≫ sY) = (k : EInt))
     (w : ↥(pullback p g)) (hw : (pullback.snd p g).base w ≠ genericPoint T) :
-    (c.cap g k (fundamentalCycle C (g ≫ sY) k)).1 w = 0 := by
+    (c.cap g k (fundamentalCycle C (g ≫ sY) k)).val w = 0 := by
   obtain ⟨V, hV, htV⟩ : ∃ V : T.Opens, IsAffineOpen V ∧ (pullback.snd p g).base w ∈ V := by
     obtain ⟨_, ⟨V, hV, rfl⟩, htV, -⟩ := T.isBasis_affineOpens.exists_subset_of_mem_open
       (Set.mem_univ ((pullback.snd p g).base w)) isOpen_univ

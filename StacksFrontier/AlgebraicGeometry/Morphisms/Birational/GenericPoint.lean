@@ -84,8 +84,8 @@ theorem genericResidueFieldTranscendenceDegreeAt_eq_zero {X Y : Scheme.{u}}
     [IsIntegral X] (f : X ⟶ Y) (hf : IsBirational f) (x : X) :
     genericResidueFieldTranscendenceDegreeAt f x = 0 := by
   refine le_antisymm (iSup_le fun ξ => ?_) zero_le
-  have hξ : (ξ.1 : X) = genericPoint X := by
-    simpa [genericPoints_eq_singleton] using (ξ.1.2 : (ξ.1 : X) ∈ genericPoints X)
+  have hξ : (ξ.val : X) = genericPoint X := by
+    simpa [genericPoints_eq_singleton] using (ξ.val.property : (ξ.val : X) ∈ genericPoints X)
   rw [hξ]
   exact (residueFieldTranscendenceDegree_genericPoint_eq_zero f hf).le
 

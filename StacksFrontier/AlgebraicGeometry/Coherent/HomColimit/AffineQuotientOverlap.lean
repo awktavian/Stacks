@@ -83,8 +83,8 @@ variable {X : Scheme.{u}}
 /-- The underlying ring element of the section of `Iⁿ` over an affine open `W` corresponding to
 `y ∈ I(W)ⁿ` is `y` itself. -/
 theorem idealPowAffineSectionsEquiv_symm_coe (I : X.IdealSheafData) (n : ℕ)
-    (W : X.affineOpens) (y : ↥(I.ideal W ^ n : Ideal Γ(X, W.1))) :
-    (((idealPowAffineSectionsEquiv I n W).symm y).1 : Γ(X, W.1)) = (y.1 : Γ(X, W.1)) := rfl
+    (W : X.affineOpens) (y : ↥(I.ideal W ^ n : Ideal Γ(X, W.val))) :
+    (((idealPowAffineSectionsEquiv I n W).symm y).val : Γ(X, W.val)) = (y.val : Γ(X, W.val)) := rfl
 
 section
 
@@ -96,11 +96,11 @@ variable (I : X.IdealSheafData) (F : X.Modules) [F.IsQuasicoherent]
 `W`, conjugated by the two identifications of sections over an affine open.  This inverts
 `Stacks.AlgebraicGeometry.IdealPowerColimit.affineQuotientHomOnSections`. -/
 noncomputable def affineQuotientLinearMap
-    (θ : Scheme.Modules.restrict (idealPow I n) W.1.ι ⟶
-      Scheme.Modules.restrict (quotientModule I F n) W.1.ι) :
-    ↥(I.ideal W ^ n : Ideal Γ(X, W.1)) →ₗ[Γ(X, W.1)] affineQuotient I F n W where
+    (θ : Scheme.Modules.restrict (idealPow I n) W.val.ι ⟶
+      Scheme.Modules.restrict (quotientModule I F n) W.val.ι) :
+    ↥(I.ideal W ^ n : Ideal Γ(X, W.val)) →ₗ[Γ(X, W.val)] affineQuotient I F n W where
   toFun x := (quotientSectionsAffineEquiv I F n hFG W).symm
-    (restrictSections θ W.1 le_rfl ((idealPowAffineSectionsEquiv I n W).symm x))
+    (restrictSections θ W.val le_rfl ((idealPowAffineSectionsEquiv I n W).symm x))
   map_add' x y := by
     simp only [map_add, restrictSections_add]
   map_smul' r x := by
@@ -109,12 +109,12 @@ noncomputable def affineQuotientLinearMap
 /-- The value of `affineQuotientLinearMap` at `x ∈ I(W)ⁿ` is the value of the sectionwise family
 of `θ` at `W` on the section of `Iⁿ` corresponding to `x`, transported to `Γ(F, W)/Γ(F, W)_n`. -/
 theorem affineQuotientLinearMap_apply
-    (θ : Scheme.Modules.restrict (idealPow I n) W.1.ι ⟶
-      Scheme.Modules.restrict (quotientModule I F n) W.1.ι)
-    (x : ↥(I.ideal W ^ n : Ideal Γ(X, W.1))) :
+    (θ : Scheme.Modules.restrict (idealPow I n) W.val.ι ⟶
+      Scheme.Modules.restrict (quotientModule I F n) W.val.ι)
+    (x : ↥(I.ideal W ^ n : Ideal Γ(X, W.val))) :
     affineQuotientLinearMap I F hFG n W θ x
       = (quotientSectionsAffineEquiv I F n hFG W).symm
-          (restrictSections θ W.1 le_rfl ((idealPowAffineSectionsEquiv I n W).symm x)) :=
+          (restrictSections θ W.val le_rfl ((idealPowAffineSectionsEquiv I n W).symm x)) :=
   rfl
 
 /-! ### The overlap comparison -/
@@ -130,27 +130,27 @@ This is the injectivity half of [Stacks, Tag 01PM] read on `𝒪_X`-modules; the
 to be raised, as the two morphisms differ by one killed by a power of `I` which is not bounded by
 `n`. -/
 theorem exists_raiseExponent_eq_of_oneSection_eq
-    (θ θ' : Scheme.Modules.restrict (idealPow I n) W.1.ι ⟶
-      Scheme.Modules.restrict (quotientModule I F n) W.1.ι)
-    (hagree : ∀ (V : X.Opens) (hVW : V ≤ W.1) (hVU : V ≤ (I.support.compl : X.Opens)),
+    (θ θ' : Scheme.Modules.restrict (idealPow I n) W.val.ι ⟶
+      Scheme.Modules.restrict (quotientModule I F n) W.val.ι)
+    (hagree : ∀ (V : X.Opens) (hVW : V ≤ W.val) (hVU : V ≤ (I.support.compl : X.Opens)),
       restrictSections θ V hVW ((idealPow I n).presheaf.map (homOfLE hVU).op (oneSection I n))
         = restrictSections θ' V hVW
             ((idealPow I n).presheaf.map (homOfLE hVU).op (oneSection I n))) :
-    ∃ N : ℕ, raiseExponent I F (Nat.le_add_right n N) W.1 θ
-      = raiseExponent I F (Nat.le_add_right n N) W.1 θ' := by
+    ∃ N : ℕ, raiseExponent I F (Nat.le_add_right n N) W.val θ
+      = raiseExponent I F (Nat.le_add_right n N) W.val θ' := by
   classical
   let := isQuasicoherent_quotientModule I F n hFG
-  set δ : ↥(I.ideal W ^ n : Ideal Γ(X, W.1)) →ₗ[Γ(X, W.1)] affineQuotient I F n W :=
+  set δ : ↥(I.ideal W ^ n : Ideal Γ(X, W.val)) →ₗ[Γ(X, W.val)] affineQuotient I F n W :=
     affineQuotientLinearMap I F hFG n W θ - affineQuotientLinearMap I F hFG n W θ' with hδdef
-  have hkey : ∀ (f : Γ(X, W.1)) (hf : f ∈ I.ideal W),
+  have hkey : ∀ (f : Γ(X, W.val)) (hf : f ∈ I.ideal W),
       ∃ k : ℕ, f ^ k • δ ⟨f ^ n, Ideal.pow_mem_pow hf n⟩ = 0 := by
     intro f hf
-    have hDW : X.basicOpen f ≤ W.1 := X.basicOpen_le f
+    have hDW : X.basicOpen f ≤ W.val := X.basicOpen_le f
     have hDU : X.basicOpen f ≤ (I.support.compl : X.Opens) := basicOpen_le_compl_support I W hf
-    set x : Γ(idealPow I n, W.1) :=
+    set x : Γ(idealPow I n, W.val) :=
       (idealPowAffineSectionsEquiv I n W).symm ⟨f ^ n, Ideal.pow_mem_pow hf n⟩ with hxdef
-    set z : Γ(quotientModule I F n, W.1) :=
-      restrictSections θ W.1 le_rfl x - restrictSections θ' W.1 le_rfl x with hzdef
+    set z : Γ(quotientModule I F n, W.val) :=
+      restrictSections θ W.val le_rfl x - restrictSections θ' W.val le_rfl x with hzdef
     have hxres : (idealPow I n).presheaf.map (homOfLE hDW).op x
         = (X.presheaf.map (homOfLE hDW).op f) ^ n •
             (idealPow I n).presheaf.map (homOfLE hDU).op (oneSection I n) :=
@@ -158,12 +158,12 @@ theorem exists_raiseExponent_eq_of_oneSection_eq
         rw [val_map_idealPow, hxdef, idealPowAffineSectionsEquiv_symm_coe, map_pow])
     have hzres : (quotientModule I F n).presheaf.map (homOfLE hDW).op z = 0 := by
       rw [hzdef, map_sub, sub_eq_zero,
-        ← restrictSections_res θ (X.basicOpen f) W.1 hDW le_rfl x,
-        ← restrictSections_res θ' (X.basicOpen f) W.1 hDW le_rfl x, hxres,
+        ← restrictSections_res θ (X.basicOpen f) W.val hDW le_rfl x,
+        ← restrictSections_res θ' (X.basicOpen f) W.val hDW le_rfl x, hxres,
         restrictSections_smul, restrictSections_smul, hagree (X.basicOpen f) hDW hDU]
     obtain ⟨k, hk⟩ :=
       Stacks.AlgebraicGeometry.QcqsLocalization.exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact
-        (quotientModule I F n) W.2.isCompact f rfl hDW z hzres
+        (quotientModule I F n) W.property.isCompact f rfl hDW z hzres
     refine ⟨k, ?_⟩
     have hval : δ ⟨f ^ n, Ideal.pow_mem_pow hf n⟩
         = (quotientSectionsAffineEquiv I F n hFG W).symm z := by
@@ -171,20 +171,20 @@ theorem exists_raiseExponent_eq_of_oneSection_eq
         affineQuotientLinearMap_apply, ← map_sub]
     rw [hval, ← map_smul, hk, map_zero]
   obtain ⟨N, hN⟩ := IdealPowerSections.exists_comp_inclusion_eq_zero
-    Γ(X, W.1) (I.ideal W) (affineQuotient I F n W) (hFG W) n δ hkey
+    Γ(X, W.val) (I.ideal W) (affineQuotient I F n W) (hFG W) n δ hkey
   let : (idealPow I (n + N)).IsQuasicoherent :=
     Stacks.Algebraization.idealPowerMultiple_isQuasicoherent I (n + N) (structureModule X)
   let := isQuasicoherent_quotientModule I F (n + N) hFG
   refine ⟨N, restrictSections_ext_of_isAffineOpen
-    (show IsAffineOpen (W.1 : X.Opens) from W.2) fun y => ?_⟩
+    (show IsAffineOpen (W.val : X.Opens) from W.property) fun y => ?_⟩
   have hinc : idealPowAffineSectionsEquiv I n W
-        ((idealPowMap I (Nat.le_add_right n N)).app W.1 y)
+        ((idealPowMap I (Nat.le_add_right n N)).app W.val y)
       = Submodule.inclusion
           (Ideal.pow_le_pow_right (I := I.ideal W) (Nat.le_add_right n N))
           (idealPowAffineSectionsEquiv I (n + N) W y) :=
-    Subtype.ext (val_idealPowMap_app I (Nat.le_add_right n N) W.1 y)
+    Subtype.ext (val_idealPowMap_app I (Nat.le_add_right n N) W.val y)
   have hzero : δ (idealPowAffineSectionsEquiv I n W
-      ((idealPowMap I (Nat.le_add_right n N)).app W.1 y)) = 0 := by
+      ((idealPowMap I (Nat.le_add_right n N)).app W.val y)) = 0 := by
     rw [hinc]
     simpa using LinearMap.congr_fun hN (idealPowAffineSectionsEquiv I (n + N) W y)
   rw [hδdef, LinearMap.sub_apply, sub_eq_zero, affineQuotientLinearMap_apply,

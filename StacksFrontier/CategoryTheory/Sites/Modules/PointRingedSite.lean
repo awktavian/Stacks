@@ -70,9 +70,11 @@ theorem ringSheaf_map {U V : (site A).Cᵒᵖ} (g : U ⟶ V)
 section Modules
 
 /-- On the chaotic site every presheaf of modules is a sheaf. -/
-instance forget_essSurj :
+theorem forget_essSurj :
     (SheafOfModules.forget (Stacks.SheafOfModules.Tensor.ringSheaf (site A).O)).EssSurj where
   mem_essImage P := ⟨⟨P, Presheaf.isSheaf_bot _⟩, ⟨Iso.refl _⟩⟩
+
+attribute [local instance] Stacks.PointRingedSite.forget_essSurj
 
 /-- **On the chaotic site, sheaves of modules are presheaves of modules.** -/
 instance forget_isEquivalence :
@@ -84,19 +86,13 @@ abbrev ev : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (site A).
   SheafOfModules.forget _ ⋙ PresheafOfModules.evaluation _ (op (pt A))
 
 /-- Taking sections over the point is faithful. -/
-instance ev_faithful : (ev A).Faithful where
+theorem ev_faithful : (ev A).Faithful where
   map_injective {M N} f g h := by
     refine SheafOfModules.Hom.ext (PresheafOfModules.hom_ext fun U => ?_)
     obtain rfl := eq_op_pt A U
     exact h
 
-/-- Taking sections over the point preserves finite limits. -/
-instance ev_preservesFiniteLimits : PreservesFiniteLimits (ev A) :=
-  comp_preservesFiniteLimits _ _
-
-/-- Taking sections over the point preserves finite colimits. -/
-instance ev_preservesFiniteColimits : PreservesFiniteColimits (ev A) :=
-  comp_preservesFiniteColimits _ _
+attribute [local instance] Stacks.PointRingedSite.ev_faithful
 
 /-- **A short complex of sheaves of modules on the point is short exact as soon as its sections
 over the point are.** -/
@@ -108,6 +104,10 @@ theorem shortExact_of_evaluation
   epi_g := (ev A).epi_of_epi_map h.epi_g
 
 end Modules
+
+attribute [local instance] Stacks.PointRingedSite.ev_faithful
+
+attribute [local instance] Stacks.PointRingedSite.forget_essSurj
 
 section Ideal
 

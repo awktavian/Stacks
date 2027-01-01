@@ -69,11 +69,6 @@ theorem commShift_leftAdjointUniq_hom {F F' : C ⥤ D} {G : D ⥤ C} (adj1 : F �
 
 end CategoryTheory.Adjunction
 
-/- `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is stated for sheaves of modules in a `max`
-universe and makes the universe unifier get stuck on the abelian structure of `SheafOfModules.{u}`;
-Mathlib's instance is the one the derived categories here are taken for. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe d d' d₀ v' u u'
 
 namespace Deformation.ComplexLift

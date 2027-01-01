@@ -42,7 +42,7 @@ so is `Φ_K`, by [Stacks, Tag 0FZV] (`AlgebraicGeometry.AreSiblingsPerfect.isEqu
 
 * `Stacks.AlgebraicGeometry.DerivedVarieties.Orlov.essSurj_of_fixes_zeroDimensional`:
   a fully faithful `F` fixing the zero-dimensional sheaves is essentially surjective.
-* `Stacks.AlgebraicGeometry.DerivedVarieties.Orlov.exists_areSiblingsPerfect_of_fixes_zeroDimensional`:
+* `Orlov.exists_areSiblingsPerfect_of_fixes_zeroDimensional`:
   [Stacks, Tag 0G27].
 * `Stacks.AlgebraicGeometry.DerivedVarieties.Orlov.twistOfFixingZeroDimensional`:
   `AlgebraicGeometry.TwistOfFixingZeroDimensional k` over an algebraically closed field.
@@ -50,7 +50,7 @@ so is `Φ_K`, by [Stacks, Tag 0FZV] (`AlgebraicGeometry.AreSiblingsPerfect.isEqu
   of `M ↦ Lf^*M ⊗^𝐋 ℒ`.
 * `Stacks.AlgebraicGeometry.DerivedVarieties.Orlov.perfectFourierMukaiOverInverseTwistIso`: its
   composite with a Fourier-Mukai functor is the Fourier-Mukai functor of the twisted kernel.
-* `Stacks.AlgebraicGeometry.DerivedVarieties.Orlov.exists_areSiblingsPerfectRegularSource_perfectFourierMukaiOver`:
+* `Orlov.exists_areSiblingsPerfectRegularSource_perfectFourierMukaiOver`:
   [Stacks, Tag 0G06].
 * `AlgebraicGeometry.exists_perfectFourierMukaiOver_agrees_zeroDimensional`: the functor `G` of
   [Stacks, Section 0G07], read in `D_perf(𝒪_Y)`.
@@ -86,6 +86,10 @@ so is `Φ_K`, by [Stacks, Tag 0FZV] (`AlgebraicGeometry.AreSiblingsPerfect.isEqu
 * [Stacks Project, Tag 0FZV](https://stacks.math.columbia.edu/tag/0FZV)
 * [Stacks Project, Tag 0FZZ](https://stacks.math.columbia.edu/tag/0FZZ)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -153,7 +157,7 @@ theorem exists_areSiblingsPerfect_of_fixes_zeroDimensional (hX : IsRegular X.lef
         Nonempty ((F.obj ⟨_, h𝓕⟩).obj ≅ (DerivedCategory.singleFunctor X.left.Modules 0).obj 𝓕)) :
     haveI : IsNoetherian X.left := isNoetherian_of_locallyOfFiniteType X.hom
     ∃ (f : X.left ≅ X.left) (L : X.left.Modules)
-      (hL : Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.2 L),
+      (hL : Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.property L),
       f.hom ≫ X.hom = X.hom ∧ (∀ x : X.left, f.hom x = x) ∧
       @AreSiblingsPerfect X.left X.left hX hX _ _ F
         (perfectPullbackDerivedTensor f.hom L (isPerfect_single_of_isInvertible hX L hL))
@@ -192,7 +196,7 @@ theorem twistOfFixingZeroDimensional (K : Type u) [Field K] [IsAlgClosed K] :
 section QuasiInverse
 
 variable {X : Scheme.{u}} (hX : IsRegular X) [IsNoetherian X] (f : X ≅ X) (L : X.Modules)
-  (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L)
+  (hL : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L)
 
 /-- **The functor `M ↦ L(f⁻¹)^*(M ⊗^𝐋 ℒ^∨)` on perfect complexes**, for an automorphism `f` and an
 invertible module `ℒ` with dual `ℒ^∨`: a quasi-inverse of `M ↦ Lf^*M ⊗^𝐋 ℒ`
@@ -200,13 +204,13 @@ invertible module `ℒ` with dual `ℒ^∨`: a quasi-inverse of `M ↦ Lf^*M ⊗
 def perfectInverseTwist : PerfectDerivedCategory X ⥤ PerfectDerivedCategory X :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙
       dtenR X ((DerivedCategory.singleFunctor X.Modules 0).obj
-        (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 L)) ⋙ dpull f.inv)
+        (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property L)) ⋙ dpull f.inv)
     fun E => by
       have := hL
       exact RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ _
         (isPerfect_dtenR _ _ E.property (isPerfect_single_of_isInvertible hX _
           (Stacks.SheafOfModules.Invertible.isInvertible_dualSheaf X.presheaf
-            X.ringCatSheaf.2 L)))
+            X.ringCatSheaf.property L)))
 
 /-- **`M ↦ L(f⁻¹)^*(M ⊗^𝐋 ℒ^∨)` is a right inverse of `M ↦ Lf^*M ⊗^𝐋 ℒ`**:
 `Lf^* L(f⁻¹)^* ≅ 𝟭` ([Stacks, Tag 0D5S]), and `(M ⊗^𝐋 ℒ^∨) ⊗^𝐋 ℒ ≅ M ⊗^𝐋 (ℒ^∨ ⊗ ℒ) ≅ M`, the
@@ -217,13 +221,13 @@ def perfectInverseTwistCompIso :
       𝟭 _ :=
   haveI := hL
   letI := Scheme.Modules.canonicalDerivedMonoidal X
-  let L' := Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 L
-  have hev := Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.2 L
+  let L' := Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property L
+  have hev := Stacks.SheafOfModules.Invertible.isIso_evaluation X.presheaf X.ringCatSheaf.property L
   let e : (DerivedCategory.singleFunctor X.Modules 0).obj L' ⊗
       (DerivedCategory.singleFunctor X.Modules 0).obj L ≅ 𝟙_ _ :=
     (singleDerivedTensorIso X L (isFlat_of_isInvertible L hL)).app L' ≪≫
       (DerivedCategory.singleFunctor X.Modules 0).mapIso
-        (@asIso _ _ _ _ (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.2 L) hev)
+        (@asIso _ _ _ _ (Stacks.SheafOfModules.evaluation X.presheaf X.ringCatSheaf.property L) hev)
   let ρ : MonoidalCategory.tensorRight (𝟙_ (DerivedCategory X.Modules)) ≅ 𝟭 _ :=
     NatIso.ofComponents (fun M => ρ_ M) (fun φ => by simp)
   ((ObjectProperty.fullyFaithfulι _).whiskeringRight _).preimageIso
@@ -242,15 +246,16 @@ and on a Noetherian scheme that is coherence, [Stacks, Tag 01XZ]). -/
 theorem isCoherent_pullback_tensor_dualSheaf (M : X.Modules) (hM : M.IsCoherent) :
     ((Scheme.Modules.pullback f.inv).obj
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).flip.obj
-        (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 L)).obj M)).IsCoherent := by
+        (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property L)).obj
+            M)).IsCoherent := by
   have := hL
   have := hM
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
-      (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 L) :=
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+      (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property L) :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).1
-      (Stacks.SheafOfModules.Invertible.isInvertible_dualSheaf X.presheaf X.ringCatSheaf.2 L)
+      (Stacks.SheafOfModules.Invertible.isInvertible_dualSheaf X.presheaf X.ringCatSheaf.property L)
   have h₁ := AlgebraicGeometry.SheafOfModules.isCoherent_tensorSheaf_of_isInvertible X M
-    (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 L)
+    (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property L)
   obtain ⟨hq, hft⟩ :=
     (CoherentOfFiniteType.isCoherent_iff_isQuasicoherent_and_isFiniteType _).1 h₁
   refine (CoherentOfFiniteType.isCoherent_iff_isQuasicoherent_and_isFiniteType _).2
@@ -263,7 +268,7 @@ def coherentInverseTwist :
       AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf :=
   ObjectProperty.lift _ (coherentToModules X ⋙
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.sheaf).flip.obj
-        (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 L) ⋙
+        (Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property L) ⋙
       Scheme.Modules.pullback f.inv)
     fun M => isCoherent_pullback_tensor_dualSheaf f L hL M.obj M.property
 
@@ -273,9 +278,9 @@ def perfectCoherentSingleFunctorCompPerfectInverseTwistIso :
     perfectCoherentSingleFunctor hX ⋙ perfectInverseTwist hX f L hL ≅
       coherentInverseTwist f L hL ⋙ perfectCoherentSingleFunctor hX :=
   haveI := hL
-  let L' := Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.2 L
-  have hL' : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L' :=
-    Stacks.SheafOfModules.Invertible.isInvertible_dualSheaf X.presheaf X.ringCatSheaf.2 L
+  let L' := Stacks.SheafOfModules.dualSheaf X.presheaf X.ringCatSheaf.property L
+  have hL' : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L' :=
+    Stacks.SheafOfModules.Invertible.isInvertible_dualSheaf X.presheaf X.ringCatSheaf.property L
   let e₁ : DerivedCategory.singleFunctor X.Modules 0 ⋙ dpull f.inv ≅
       Scheme.Modules.pullback f.inv ⋙ DerivedCategory.singleFunctor X.Modules 0 :=
     Functor.isoWhiskerLeft (DerivedCategory.singleFunctor X.Modules 0)
@@ -337,9 +342,10 @@ is `M ↦ Φ_P(L(f⁻¹)^*(M ⊗^𝐋 ℒ^∨))` (`perfectFourierMukaiOverInvers
 def inverseTwistKernel : DerivedCategory (pullback X.hom Y.hom).Modules :=
   (dtenR _ ((dpull (pullbackMapIsoOfIso Y.hom f hf).hom).obj P)).obj
     ((fourierMukaiPullback X.hom Y.hom).obj ((DerivedCategory.singleFunctor X.left.Modules 0).obj
-      (Stacks.SheafOfModules.dualSheaf X.left.presheaf X.left.ringCatSheaf.2 L)))
+      (Stacks.SheafOfModules.dualSheaf X.left.presheaf X.left.ringCatSheaf.property L)))
 
-variable {Y} {L} (hL : Stacks.SheafOfModules.IsInvertible X.left.presheaf X.left.ringCatSheaf.2 L)
+variable {Y} {L} (hL : Stacks.SheafOfModules.IsInvertible X.left.presheaf
+    X.left.ringCatSheaf.property L)
   {P} (hP : IsPerfect (X := (pullback X.hom Y.hom).toRingedSpace) P) (hX : IsRegular X.left)
   [IsNoetherian X.left] [IsNoetherian Y.left]
 
@@ -352,7 +358,7 @@ theorem isPerfect_inverseTwistKernel :
   exact isPerfect_dtenR _ _ (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback.{u} _ _
       (isPerfect_single_of_isInvertible hX _
         (Stacks.SheafOfModules.Invertible.isInvertible_dualSheaf X.left.presheaf
-          X.left.ringCatSheaf.2 L)))
+          X.left.ringCatSheaf.property L)))
     (RingedSpace.KFlatDerivedPullback.isPerfect_derivedPullback _ P hP)
 
 /-- **Precomposing a Fourier-Mukai functor with `M ↦ L(f⁻¹)^*(M ⊗^𝐋 ℒ^∨)` twists its kernel**:

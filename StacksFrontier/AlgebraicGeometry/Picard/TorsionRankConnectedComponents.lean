@@ -153,7 +153,7 @@ theorem picardTorsion_bound_of_connectedComponents (K : Type u) [Field K] [IsAlg
     have ⟨c, y, hy⟩ := hcoverpt x
     ⟨c, hy ▸ Set.mem_range_self y⟩
   have hopen : ∀ c, IsOpen (Set.range (U c).ι.base) := fun c ↦ by
-    rw [hrange]; exact (U c).2
+    rw [hrange]; exact (U c).is_open'
   -- The bound on each component.
   have hbound : ∀ c, FiniteDimensional (ZMod ℓ)
       (AddSubgroup.torsionBy (ofScheme (U c).toScheme) (ℓ : ℤ)) ∧

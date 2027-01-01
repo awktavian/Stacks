@@ -179,7 +179,8 @@ modulo the identification of the two composite étale restrictions, which is an 
 functors because `AlgebraicGeometry.Space.smallEtalePostcomp` composes strictly.
 
 That is `AlgebraicGeometry.Space.modulePullbackCompIso_hom_comp_etaleRestriction` in
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePullbackCompIsoEtaleRestriction.lean`, whose
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePullbackCompIsoEtaleRestriction.lean`,
+whose
 one hypothesis is that the two adjunctions of étale restriction along the composite — the one
 assembled from the two factors through
 `AlgebraicGeometry.Space.modulePushforwardCompIso`, which is
@@ -189,7 +190,8 @@ That hypothesis is proved for any composable pair of étale morphisms, with no r
 by `AlgebraicGeometry.Space.etaleModulePullbackCompAdjunction_unit` in
 `StacksFrontier/AlgebraicGeometry/Spaces/EtaleModuleUnitCompJoin.lean`.  The route through the chart
 projection, whose ingredients are in
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePullbackCompUnitEq.lean`, reached it only at
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleModulePullbackCompUnitEq.lean`, reached it only
+at
 a representable morphism: both units are morphisms into the direct image along the composite,
 hence determined by their chart projections, and both chart projections are restriction of
 sections along the
@@ -204,7 +206,8 @@ hypothesis and states both squares unconditionally.
 On that the four-step assembly that the corresponding statement for sheaves of sets performs in
 `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleChartGlueingEquivalence.lean` goes through for
 modules, in
-`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleChartModuleGlueingEquivalence.lean`: the chartwise
+`StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleChartModuleGlueingEquivalence.lean`: the
+chartwise
 reading of a slice-indexed datum, its faithfulness and fullness from the fibrewise equivalence
 `AlgebraicGeometry.Space.isEquivalence_chartModuleSliceReindex`, its essential surjectivity from
 a quasi-inverse datum, and the identification of
@@ -238,9 +241,9 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 spaces represented by a morphism of étale scheme charts of `X`.  This is the functor
 `f_{small}^*` in which the source states the transition isomorphisms. -/
 @[stacks 03LY "the chartwise pullback of modules"]
-noncomputable def chartModuleInverseImage {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
-    Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 ⥤
-      Modules.{u, u} B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2 :=
+noncomputable def chartModuleInverseImage {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
+    Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property ⥤
+      Modules.{u, u} B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X V).property :=
   modulePullback B S hS (chartMap B S hS X f)
 
 /-- **Stacks 03LY.** The canonical comparison of successive chartwise pullbacks of modules with
@@ -250,7 +253,7 @@ Stacks 03LU, read through the equality `chartMap g ≫ chartMap f = chartMap (g 
 It is this comparison that makes the cocycle condition
 `AlgebraicGeometry.Space.IsChartModuleCocycle` a statement rather than a type error. -/
 @[stacks 03LY "canonical comparison of chartwise pullbacks"]
-noncomputable def chartModuleInverseImageComp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+noncomputable def chartModuleInverseImageComp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     chartModuleInverseImage B S hS X f ⋙ chartModuleInverseImage B S hS X g ≅
       chartModuleInverseImage B S hS X (g ≫ f) :=
@@ -259,16 +262,16 @@ noncomputable def chartModuleInverseImageComp {W V U : SmallEtale B S hS X.1} (f
 
 /-- Restriction of an `𝒪_X`-module to an étale scheme chart, by pullback of modules along the
 structure morphism of the chart. -/
-noncomputable def chartModuleRestriction (U : SmallEtale B S hS X.1) :
-    Modules.{u, u} B S hS X.1 X.2 ⥤
-      Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2 :=
+noncomputable def chartModuleRestriction (U : SmallEtale B S hS X.obj) :
+    Modules.{u, u} B S hS X.obj X.property ⥤
+      Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property :=
   modulePullback B S hS (chartToSpace B S hS X U)
 
 /-- **Stacks 03LY.** Restriction of a module to a chart commutes canonically with further
 chartwise pullback along a morphism of charts: the composite of the structure morphism of the
 larger chart with the morphism of charts is the structure morphism of the smaller chart. -/
 @[stacks 03LY "compatibility of chart restriction with the chartwise pullback"]
-noncomputable def chartModuleRestrictionComp {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+noncomputable def chartModuleRestrictionComp {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     chartModuleRestriction B S hS X U ⋙ chartModuleInverseImage B S hS X f ≅
       chartModuleRestriction B S hS X V :=
   modulePullbackCompIso B S hS (chartMap B S hS X f) (chartToSpace B S hS X U) ≪≫
@@ -286,18 +289,18 @@ reconciling that with `g^*(f^*M)` means reducing `AlgebraicGeometry.Space.module
 which terminates when `M` is given, and does not when `M` is any term that must itself be
 reduced to be recognised, such as the value of a chartwise family at `U`.  Here the
 reconciliation happens once, at a variable `M`, and never again. -/
-noncomputable def chartModuleInverseImageCompApp {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+noncomputable def chartModuleInverseImageCompApp {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V)
-    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2) :
+    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property) :
     (chartModuleInverseImage B S hS X g).obj ((chartModuleInverseImage B S hS X f).obj M) ⟶
       (chartModuleInverseImage B S hS X (g ≫ f)).obj M :=
   (chartModuleInverseImageComp B S hS X f g).hom.app M
 
 /-- `AlgebraicGeometry.Space.chartModuleInverseImageCompApp` is the component of
 `AlgebraicGeometry.Space.chartModuleInverseImageComp`. -/
-theorem chartModuleInverseImageCompApp_eq {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem chartModuleInverseImageCompApp_eq {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V)
-    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2) :
+    (M : Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property) :
     chartModuleInverseImageCompApp B S hS X f g M =
       (chartModuleInverseImageComp B S hS X f g).hom.app M := rfl
 
@@ -305,14 +308,14 @@ theorem chartModuleInverseImageCompApp_eq {W V U : SmallEtale B S hS X.1} (f : V
 
 /-- **Datum (1) of Stacks 03LY**: a sheaf `F_U` of `𝒪_U`-modules on the small étale site of
 every étale scheme chart `U` of the algebraic space `X`. -/
-abbrev ChartModuleFamily := ∀ U : SmallEtale B S hS X.1,
-  Modules.{u, u} B S hS (chartSpace B S hS X U).1 (chartSpace B S hS X U).2
+abbrev ChartModuleFamily := ∀ U : SmallEtale B S hS X.obj,
+  Modules.{u, u} B S hS (chartSpace B S hS X U).obj (chartSpace B S hS X U).property
 
 /-- **Datum (2) of Stacks 03LY**: for a chartwise family of modules, an isomorphism
 `c_f : f^*F_U ≅ F_V` for every morphism `f : V ⟶ U` of étale scheme charts of `X`, where `f^*`
 is the chartwise pullback of modules. -/
 abbrev ChartModuleTransitions (sheaf : ChartModuleFamily B S hS X) :=
-  ∀ {V U : SmallEtale B S hS X.1} (f : V ⟶ U),
+  ∀ {V U : SmallEtale B S hS X.obj} (f : V ⟶ U),
     (chartModuleInverseImage B S hS X f).obj (sheaf U) ≅ sheaf V
 
 /-- **The cocycle condition of Stacks 03LY**: for composable morphisms `g : W ⟶ V` and
@@ -323,7 +326,7 @@ the pullback along the composite, taken at `F_U` by
 `AlgebraicGeometry.Space.chartModuleInverseImageCompApp`. -/
 def IsChartModuleCocycle (sheaf : ChartModuleFamily B S hS X)
     (transition : ChartModuleTransitions B S hS X sheaf) : Prop :=
-  ∀ {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V),
+  ∀ {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V),
     (chartModuleInverseImage B S hS X g).map (transition f).hom ≫ (transition g).hom =
       chartModuleInverseImageCompApp B S hS X f g (sheaf U) ≫ (transition (g ≫ f)).hom
 
@@ -346,9 +349,9 @@ commuting with the transition isomorphisms. -/
 @[ext]
 structure Hom (D E : ChartModuleGlueingData B S hS X) where
   /-- the morphism `F_U ⟶ G_U` of modules on the small étale site of the chart `U` -/
-  app (U : SmallEtale B S hS X.1) : D.sheaf U ⟶ E.sheaf U
+  app (U : SmallEtale B S hS X.obj) : D.sheaf U ⟶ E.sheaf U
   /-- compatibility with the transition isomorphisms -/
-  w {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+  w {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartModuleInverseImage B S hS X f).map (app U) ≫ (E.transition f).hom =
       (D.transition f).hom ≫ app V
 
@@ -365,12 +368,12 @@ noncomputable instance : Category (ChartModuleGlueingData B S hS X) where
         rw [Functor.map_comp, Category.assoc, Hom.w, ← Category.assoc, Hom.w, Category.assoc] }
 
 /-- The identity morphism of a chartwise glueing datum is the identity on every chart. -/
-@[simp] lemma id_app (D : ChartModuleGlueingData B S hS X) (U : SmallEtale B S hS X.1) :
+@[simp] lemma id_app (D : ChartModuleGlueingData B S hS X) (U : SmallEtale B S hS X.obj) :
     Hom.app (𝟙 D) U = 𝟙 (D.sheaf U) := rfl
 
 /-- Morphisms of chartwise glueing data compose chart by chart. -/
 @[simp] lemma comp_app {D E F : ChartModuleGlueingData B S hS X} (α : D ⟶ E) (β : E ⟶ F)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     Hom.app (α ≫ β) U = Hom.app α U ≫ Hom.app β U := rfl
 
 /-- Two morphisms of chartwise glueing data that agree on every chart are equal. -/
@@ -396,7 +399,7 @@ end ChartModuleGlueingData
 /-- The canonical comparison of successive chartwise pullbacks is the comparison of Stacks 03LU
 for a composite presented as a single morphism of algebraic spaces, read in the splitting
 direction. -/
-theorem chartModuleInverseImageComp_eq {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem chartModuleInverseImageComp_eq {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     chartModuleInverseImageComp B S hS X f g =
       (modulePullbackTriangle B S hS (chartMap_comp B S hS X f g)).symm := rfl
@@ -404,7 +407,7 @@ theorem chartModuleInverseImageComp_eq {W V U : SmallEtale B S hS X.1} (f : V �
 /-- The compatibility of chart restriction with the chartwise pullback is the comparison of
 Stacks 03LU for a composite presented as a single morphism of algebraic spaces, read in the
 splitting direction. -/
-theorem chartModuleRestrictionComp_eq {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem chartModuleRestrictionComp_eq {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     chartModuleRestrictionComp B S hS X f =
       (modulePullbackTriangle B S hS (chartMap_comp_chartToSpace B S hS X f)).symm := rfl
 
@@ -414,7 +417,7 @@ the smallest chart is reached the same way through either intermediate chart.
 
 This is the associativity coherence `AlgebraicGeometry.Space.modulePullbackTriangle_assoc` of
 Stacks 03LU at the three morphisms `chartMap g`, `chartMap f` and `chartToSpace U`. -/
-theorem chartModuleRestrictionComp_cocycle {W V U : SmallEtale B S hS X.1} (f : V ⟶ U)
+theorem chartModuleRestrictionComp_cocycle {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (g : W ⟶ V) :
     Functor.isoWhiskerLeft (chartModuleRestriction B S hS X U)
           (chartModuleInverseImageComp B S hS X f g) ≪≫
@@ -443,8 +446,8 @@ This is the condition that `AlgebraicGeometry.Space.IsChartModuleCocycle` names,
 the family of restrictions; see the discussion in the module documentation of why the term of
 that predicate's type does not follow. -/
 @[stacks 03LY "the cocycle condition for the chartwise restrictions of a module"]
-theorem chartModuleRestrictionComp_cocycle_app (F : Modules.{u, u} B S hS X.1 X.2)
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartModuleRestrictionComp_cocycle_app (F : Modules.{u, u} B S hS X.obj X.property)
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     (chartModuleInverseImage B S hS X g).map
           ((chartModuleRestrictionComp B S hS X f).app F).hom ≫
         ((chartModuleRestrictionComp B S hS X g).app F).hom =
@@ -463,8 +466,8 @@ scheme charts of `X`: the transitions are the comparisons
 The four components are listed one by one rather than the comparison at `F` being handed over
 whole; see the implementation notes for why that is what makes the cocycle condition
 reachable. -/
-noncomputable def chartModuleRestrictionTransitions (F : Modules.{u, u} B S hS X.1 X.2)
-    {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+noncomputable def chartModuleRestrictionTransitions (F : Modules.{u, u} B S hS X.obj X.property)
+    {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartModuleInverseImage B S hS X f).obj ((chartModuleRestriction B S hS X U).obj F) ≅
       (chartModuleRestriction B S hS X V).obj F where
   hom := ((chartModuleRestrictionComp B S hS X f).app F).hom
@@ -475,16 +478,16 @@ noncomputable def chartModuleRestrictionTransitions (F : Modules.{u, u} B S hS X
 /-- The transition of the restriction family is the comparison
 `AlgebraicGeometry.Space.chartModuleRestrictionComp` at the module, read as a morphism out of
 the uncomposed object. -/
-theorem chartModuleRestrictionTransitions_hom (F : Modules.{u, u} B S hS X.1 X.2)
-    {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem chartModuleRestrictionTransitions_hom (F : Modules.{u, u} B S hS X.obj X.property)
+    {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (chartModuleRestrictionTransitions B S hS X F f).hom =
       ((chartModuleRestrictionComp B S hS X f).app F).hom := rfl
 
 /-- The transitions of the restriction family are natural in the module: a morphism of
 `𝒪_X`-modules restricts to a morphism of the chartwise families commuting with them.  This is
 the naturality of `AlgebraicGeometry.Space.chartModuleRestrictionComp`. -/
-theorem chartModuleRestrictionComp_naturality {V U : SmallEtale B S hS X.1} (f : V ⟶ U)
-    {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G) :
+theorem chartModuleRestrictionComp_naturality {V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
+    {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G) :
     (chartModuleInverseImage B S hS X f).map ((chartModuleRestriction B S hS X U).map φ) ≫
         ((chartModuleRestrictionComp B S hS X f).app G).hom =
       ((chartModuleRestrictionComp B S hS X f).app F).hom ≫
@@ -494,8 +497,8 @@ theorem chartModuleRestrictionComp_naturality {V U : SmallEtale B S hS X.1} (f :
 /-- The compatibility of the restrictions of a morphism of `𝒪_X`-modules with the transitions of
 the restriction family, read out of the uncomposed objects by
 `CategoryTheory.Functor.comp_app_naturality_of_eq`. -/
-theorem chartModuleRestrictionTransitions_naturality {V U : SmallEtale B S hS X.1} (f : V ⟶ U)
-    {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G) :
+theorem chartModuleRestrictionTransitions_naturality {V U : SmallEtale B S hS X.obj} (f : V ⟶ U)
+    {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G) :
     (chartModuleInverseImage B S hS X f).map ((chartModuleRestriction B S hS X U).map φ) ≫
         (chartModuleRestrictionTransitions B S hS X G f).hom =
       (chartModuleRestrictionTransitions B S hS X F f).hom ≫
@@ -513,8 +516,8 @@ The condition itself is the associativity coherence
 `AlgebraicGeometry.Space.chartModuleRestrictionComp_cocycle`; the passage from the components of
 the comparisons of composite functors to morphisms out of the uncomposed objects is
 `CategoryTheory.Functor.cocycle_app_of_iso_of_eq`. -/
-theorem chartModuleRestrictionTransitions_cocycle (F : Modules.{u, u} B S hS X.1 X.2)
-    {W V U : SmallEtale B S hS X.1} (f : V ⟶ U) (g : W ⟶ V) :
+theorem chartModuleRestrictionTransitions_cocycle (F : Modules.{u, u} B S hS X.obj X.property)
+    {W V U : SmallEtale B S hS X.obj} (f : V ⟶ U) (g : W ⟶ V) :
     (chartModuleInverseImage B S hS X g).map
           (chartModuleRestrictionTransitions B S hS X F f).hom ≫
         (chartModuleRestrictionTransitions B S hS X F g).hom =
@@ -533,14 +536,14 @@ theorem chartModuleRestrictionTransitions_cocycle (F : Modules.{u, u} B S hS X.1
 
 /-- **Datum (1) of Stacks 03LY for an `𝒪_X`-module**: the family of its restrictions to the
 étale scheme charts of `X`. -/
-noncomputable def chartModuleRestrictionFamily (F : Modules.{u, u} B S hS X.1 X.2) :
+noncomputable def chartModuleRestrictionFamily (F : Modules.{u, u} B S hS X.obj X.property) :
     ChartModuleFamily B S hS X :=
   fun U ↦ (chartModuleRestriction B S hS X U).obj F
 
 /-- **Datum (2) of Stacks 03LY for an `𝒪_X`-module**: the transitions of the family of its
 restrictions to the charts. -/
 noncomputable def chartModuleRestrictionTransitionFamily
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     ChartModuleTransitions B S hS X (chartModuleRestrictionFamily B S hS X F) :=
   fun {_ _} f ↦ chartModuleRestrictionTransitions B S hS X F f
 
@@ -551,7 +554,7 @@ spelling in which it is proved to the one the predicate's instantiation produces
 `CategoryTheory.Functor.map_comp_eq_comp_of_heq`. -/
 @[stacks 03LY "the cocycle condition for the chartwise restrictions, as a term of the predicate"]
 theorem isChartModuleCocycle_chartModuleRestrictionTransitionFamily
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     IsChartModuleCocycle B S hS X (chartModuleRestrictionFamily B S hS X F)
       (chartModuleRestrictionTransitionFamily B S hS X F) := by
   intro W V U f g
@@ -567,7 +570,7 @@ theorem isChartModuleCocycle_chartModuleRestrictionTransitionFamily
 charts of `X`, the comparisons `AlgebraicGeometry.Space.chartModuleRestrictionComp` as the
 transition isomorphisms, and the cocycle condition they satisfy. -/
 @[stacks 03LY "the chartwise glueing datum of a module"]
-noncomputable def canonicalChartModuleGlueingData (F : Modules.{u, u} B S hS X.1 X.2) :
+noncomputable def canonicalChartModuleGlueingData (F : Modules.{u, u} B S hS X.obj X.property) :
     ChartModuleGlueingData B S hS X :=
   ⟨chartModuleRestrictionFamily B S hS X F,
     chartModuleRestrictionTransitionFamily B S hS X F,
@@ -575,14 +578,14 @@ noncomputable def canonicalChartModuleGlueingData (F : Modules.{u, u} B S hS X.1
 
 /-- The chartwise glueing datum of a module carries the restriction of the module to each
 chart, by `rfl`. -/
-theorem canonicalChartModuleGlueingData_sheaf (F : Modules.{u, u} B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1) :
+theorem canonicalChartModuleGlueingData_sheaf (F : Modules.{u, u} B S hS X.obj X.property)
+    (U : SmallEtale B S hS X.obj) :
     (canonicalChartModuleGlueingData B S hS X F).sheaf U =
       (chartModuleRestriction B S hS X U).obj F := rfl
 
 /-- Its transitions are `AlgebraicGeometry.Space.chartModuleRestrictionTransitions`, by `rfl`. -/
-theorem canonicalChartModuleGlueingData_transition (F : Modules.{u, u} B S hS X.1 X.2)
-    {V U : SmallEtale B S hS X.1} (f : V ⟶ U) :
+theorem canonicalChartModuleGlueingData_transition (F : Modules.{u, u} B S hS X.obj X.property)
+    {V U : SmallEtale B S hS X.obj} (f : V ⟶ U) :
     (canonicalChartModuleGlueingData B S hS X F).transition f =
       chartModuleRestrictionTransitions B S hS X F f := rfl
 
@@ -592,7 +595,7 @@ comparisons `AlgebraicGeometry.Space.chartModuleRestrictionComp` as transitions.
 functor is an equivalence is Stacks 03LY. -/
 @[stacks 03LY "the canonical chartwise description of modules"]
 noncomputable def chartModuleGlueingFunctor :
-    Modules.{u, u} B S hS X.1 X.2 ⥤ ChartModuleGlueingData B S hS X where
+    Modules.{u, u} B S hS X.obj X.property ⥤ ChartModuleGlueingData B S hS X where
   obj F := canonicalChartModuleGlueingData B S hS X F
   map {_ _} φ :=
     { app := fun U ↦ (chartModuleRestriction B S hS X U).map φ
@@ -604,14 +607,14 @@ noncomputable def chartModuleGlueingFunctor :
 
 /-- The canonical chartwise description carries a module to the family of its restrictions to
 the charts, by `rfl`. -/
-theorem chartModuleGlueingFunctor_obj_sheaf (F : Modules.{u, u} B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1) :
+theorem chartModuleGlueingFunctor_obj_sheaf (F : Modules.{u, u} B S hS X.obj X.property)
+    (U : SmallEtale B S hS X.obj) :
     ((chartModuleGlueingFunctor B S hS X).obj F).sheaf U =
       (chartModuleRestriction B S hS X U).obj F := rfl
 
 /-- On morphisms, the canonical chartwise description is restriction to the charts, by `rfl`. -/
-theorem chartModuleGlueingFunctor_map_app {F G : Modules.{u, u} B S hS X.1 X.2} (φ : F ⟶ G)
-    (U : SmallEtale B S hS X.1) :
+theorem chartModuleGlueingFunctor_map_app {F G : Modules.{u, u} B S hS X.obj X.property} (φ : F ⟶ G)
+    (U : SmallEtale B S hS X.obj) :
     ChartModuleGlueingData.Hom.app ((chartModuleGlueingFunctor B S hS X).map φ) U =
       (chartModuleRestriction B S hS X U).map φ := rfl
 

@@ -392,14 +392,14 @@ omit [CharP k 2] in
 theorem baseChange_alpha_apply (t : Spec (.of (funField k)))
     (x : (pullback.snd (planeHom k) (funFieldOver k).hom).fiber t) :
     (baseChangeFamilyOfIsPullback (pullback.snd (planeHom k) (squareObj k).obj.hom)
-      (isPullback_overBaseChange (planeHom k) (diagPt k)) 0 (alpha k).1.1 t :
+      (isPullback_overBaseChange (planeHom k) (diagPt k)) 0 (alpha k).val.val t :
         AlgebraicCycle _ ℤ) x =
       open Classical in
       if (pullback.snd (planeHom k) (funFieldOver k).hom).fiberι t x = coordSection k t
       then 2 else 0 := by
   classical
   have hj : ∀ j, baseChangeFamilyOfIsPullback (pullback.snd (planeHom k) (squareObj k).obj.hom)
-      (isPullback_overBaseChange (planeHom k) (diagPt k)) 0 (graphCycle k (proj k j)).1.1 =
+      (isPullback_overBaseChange (planeHom k) (diagPt k)) 0 (graphCycle k (proj k j)).val.val =
       familyAssociatedToClosedSubscheme (pullback.snd (planeHom k) (funFieldOver k).hom)
         (coordSection k) 0 := by
     intro j
@@ -413,7 +413,8 @@ theorem baseChange_alpha_apply (t : Spec (.of (funField k)))
   have hval := familyAssociatedToClosedSubscheme_apply_of_section
     (pullback.snd (planeHom k) (funFieldOver k).hom) (coordSection k)
     (graphSection_snd (planeHom k) (coordPt k)) t x
-  rw [show (alpha k).1.1 = (graphCycle k (proj k 0)).1.1 + (graphCycle k (proj k 1)).1.1 from rfl,
+  rw [show (alpha k).val.val = (graphCycle k (proj k 0)).val.val +
+      (graphCycle k (proj k 1)).val.val from rfl,
     baseChangeFamilyOfIsPullback_add, hj, hj, Pi.add_apply, AddSubgroup.coe_add,
     Function.locallyFinsuppWithin.coe_add, Pi.add_apply, hval]
   split_ifs <;> norm_num
@@ -424,7 +425,7 @@ theorem baseChange_alpha_apply (t : Spec (.of (funField k)))
 diagonal. -/
 def symToSquareField : sym k →ₐ[k] squareField k :=
   ((diagonalPoint k).comp (sym k).val).codRestrict (squareField k).toSubalgebra
-    fun x => diagonalPoint_mem_squareField k x.2
+    fun x => diagonalPoint_mem_squareField k x.property
 
 /-- The generic point `η` of the image of the diagonal, `Spec K₀ ⟶ Sym²(X)`. -/
 abbrev symPt : squareFieldOver k ⟶ (symObj k).obj := specOverHom k (symToSquareField k)
@@ -453,7 +454,7 @@ private theorem false_of_baseChange_fieldExt_eq_alpha (O : Over (Spec (.of k)))
     (h : baseChangeFamilyOfIsPullback (pullback.snd (planeHom k) O.hom)
         (isPullback_overBaseChange (planeHom k) (fieldExt k ≫ ε)) 0 γ =
       baseChangeFamilyOfIsPullback (pullback.snd (planeHom k) (squareObj k).obj.hom)
-        (isPullback_overBaseChange (planeHom k) (diagPt k)) 0 (alpha k).1.1) : False := by
+        (isPullback_overBaseChange (planeHom k) (diagPt k)) 0 (alpha k).val.val) : False := by
   classical
   let t : Spec (.of (funField k)) := Nonempty.some inferInstance
   obtain ⟨Q, hQ⟩ := exists_fiber_coordSection k t
@@ -475,7 +476,7 @@ no cycle β whose pullback to W is α"]
 theorem baseChange_quot_ne_alpha
     (β : FamilyOfCycles (pullback.snd (planeHom k) (symObj k).obj.hom) 0) :
     baseChangeFamilyOfIsPullback (pullback.snd (planeHom k) (symObj k).obj.hom)
-      (isPullback_overBaseChange (planeHom k) (quot k).hom) 0 β ≠ (alpha k).1.1 := by
+      (isPullback_overBaseChange (planeHom k) (quot k).hom) 0 β ≠ (alpha k).val.val := by
   intro heq
   exact false_of_baseChange_fieldExt_eq_alpha k _ β (symPt k) (by
     rw [fieldExt_comp_symPt, ← baseChangeFamilyOfIsPullback_overBaseChange_comp, heq])
@@ -484,14 +485,14 @@ theorem baseChange_quot_ne_alpha
 `β ∈ z^eff(X ×_k Sym²(X) / Sym²(X), 0)` maps to `α` under `q : W ⟶ Sym²(X)`. -/
 theorem map_quot_ne_alpha (β : Cyc k (symObj k)) :
     effectiveRelativeCyclesMap (planeHom k) 0 (quot k) β ≠ alpha k := fun heq =>
-  baseChange_quot_ne_alpha k β.1.1 (congrArg (fun γ : Cyc k (squareObj k) => γ.1.1) heq)
+  baseChange_quot_ne_alpha k β.val.val (congrArg (fun γ : Cyc k (squareObj k) => γ.val.val) heq)
 
 /-! ### The same over a basic open around the generic point of the image of the diagonal -/
 
 /-- A monoid map sends every power of an element with unit image to a unit. -/
 private theorem isUnit_map_of_mem_powers {M N : Type*} [Monoid M] [Monoid N] (f : M →* N) {h : M}
     (hh : IsUnit (f h)) (y : Submonoid.powers h) : IsUnit (f y) :=
-  Submonoid.powers_le.mpr (show h ∈ (IsUnit.submonoid N).comap f from hh) y.2
+  Submonoid.powers_le.mpr (show h ∈ (IsUnit.submonoid N).comap f from hh) y.property
 
 variable {k} in
 omit [CharP k 2] in
@@ -542,7 +543,7 @@ theorem fieldExt_comp_symPtAway (h : sym k) (hh : diagonalPoint k h ≠ 0) :
   change specOverHom k _ ≫ specOverHom k _ = specOverHom k _ ≫ specOverHom k _
   rw [specOverHom_comp, specOverHom_comp]
   congr 1
-  apply AlgHom.coe_ringHom_injective
+  apply AlgHom.toRingHom_injective
   apply IsLocalization.ringHom_ext (Submonoid.powers h)
   ext b
   simp only [RingHom.coe_comp, Function.comp_apply, AlgHom.coe_toRingHom, AlgHom.coe_comp]
@@ -561,9 +562,9 @@ theorem map_quotAway_ne (h : sym k) (hh : diagonalPoint k h ≠ 0) (β : Cyc k (
     effectiveRelativeCyclesMap (planeHom k) 0 (quotAway k h) β ≠
       effectiveRelativeCyclesMap (planeHom k) 0 (squareAwayι k h) (alpha k) := by
   intro heq
-  have h1 := congrArg (fun γ : Cyc k (squareAwayObj k h) => γ.1.1) heq
+  have h1 := congrArg (fun γ : Cyc k (squareAwayObj k h) => γ.val.val) heq
   simp only [effectiveRelativeCyclesMap_coe] at h1
-  exact false_of_baseChange_fieldExt_eq_alpha k _ β.1.1 (symPtAway k h hh) (by
+  exact false_of_baseChange_fieldExt_eq_alpha k _ β.val.val (symPtAway k h hh) (by
     rw [fieldExt_comp_symPtAway, ← baseChangeFamilyOfIsPullback_overBaseChange_comp, h1,
       baseChangeFamilyOfIsPullback_overBaseChange_comp, diagPtAway_comp_ι])
 
@@ -775,7 +776,7 @@ instance isIntegrallyClosed_sym : IsIntegrallyClosed (sym k) := by
   -- `r` is invariant
   have hσr : swap k r = r := by
     have h1 := congrArg (swap k) har
-    rw [map_mul, swap_sym a.2, swap_sym b.2] at h1
+    rw [map_mul, swap_sym a.property, swap_sym b.property] at h1
     exact mul_right_cancel₀ hb0 (h1.symm.trans har)
   refine ⟨⟨r, (mem_sym_iff r).mpr hσr⟩, ?_⟩
   have hbB : algebraMap (sym k) (FractionRing (sym k)) b ≠ 0 :=

@@ -35,28 +35,28 @@ open StrictlyPerfect (OXMod)
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase} (F : CurveFamily B hZ)
 
 /-- The morphism of schemes `U ⟶ S` of an étale chart `U` of the total space. -/
-abbrev chartMorphism (U : Space.SmallEtale B integerBase hZ F.total.1) :
+abbrev chartMorphism (U : Space.SmallEtale B integerBase hZ F.total.obj) :
     Space.chartScheme U ⟶ (BigFppfOver.toScheme B integerBase hZ).obj F.base :=
   (BigFppfOver.toScheme B integerBase hZ).map (F.chartToBase U)
 
 /-- The morphism `U ⟶ S` of an étale chart `U` of the total space is flat. -/
-instance (U : Space.SmallEtale B integerBase hZ F.total.1) : Flat (F.chartMorphism U) :=
+instance (U : Space.SmallEtale B integerBase hZ F.total.obj) : Flat (F.chartMorphism U) :=
   F.flat_chartToBase U
 
 /-- The morphism `U ⟶ S` of an étale chart `U` of the total space is locally of finite
 presentation. -/
-instance (U : Space.SmallEtale B integerBase hZ F.total.1) :
+instance (U : Space.SmallEtale B integerBase hZ F.total.obj) :
     LocallyOfFinitePresentation (F.chartMorphism U) :=
   F.locallyOfFinitePresentation_chartToBase U
 
 /-- **The relative dualizing complex of an étale chart** `ω^•_{U/S}`. -/
-abbrev chartDualizingComplex (U : Space.SmallEtale B integerBase hZ F.total.1) :
+abbrev chartDualizingComplex (U : Space.SmallEtale B integerBase hZ F.total.obj) :
     @DerivedCategory (OXMod.{u, u} (Space.chartScheme U).toRingedSpace) _ _
       (HasDerivedCategory.standard _) :=
   Scheme.Hom.relDualizingComplex (F.chartMorphism U)
 
 /-- **The relative dualizing sheaf of an étale chart** `ω_{U/S} = H^{-1}(ω^•_{U/S})`. -/
-def chartDualizingSheaf (U : Space.SmallEtale B integerBase hZ F.total.1) :
+def chartDualizingSheaf (U : Space.SmallEtale B integerBase hZ F.total.obj) :
     (Space.chartScheme U).Modules :=
   letI := HasDerivedCategory.standard (Space.chartScheme U).Modules
   (DerivedCategory.homologyFunctor (Space.chartScheme U).Modules (-1)).obj
@@ -66,14 +66,14 @@ variable {F}
 
 /-- For a nodal family, the shape of the relative dualizing complex of a chart. -/
 theorem chartDualizingComplex_shape (hF : Space.IsAtWorstNodalOfRelativeDimensionOne B
-      integerBase hZ F.toBase.hom) (U : Space.SmallEtale B integerBase hZ F.total.1) :
+      integerBase hZ F.toBase.hom) (U : Space.SmallEtale B integerBase hZ F.total.obj) :
     letI := HasDerivedCategory.standard (Space.chartScheme U).Modules
     (∀ j : ℤ, j ≠ -1 → IsZero ((DerivedCategory.homologyFunctor (Space.chartScheme U).Modules j).obj
         (F.chartDualizingComplex U))) ∧
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         (F.chartDualizingSheaf U) 1 ∧
       AlgebraicGeometry.SheafOfModules.IsInvertible (Space.chartScheme U).presheaf
-        (Space.chartScheme U).ringCatSheaf.2 (F.chartDualizingSheaf U) ∧
+        (Space.chartScheme U).ringCatSheaf.property (F.chartDualizingSheaf U) ∧
       Nonempty (F.chartDualizingComplex U ≅
         (DerivedCategory.singleFunctor (Space.chartScheme U).Modules (-1)).obj
           (F.chartDualizingSheaf U)) :=
@@ -85,7 +85,7 @@ theorem chartDualizingComplex_shape (hF : Space.IsAtWorstNodalOfRelativeDimensio
 
 /-- For a nodal family, the relative dualizing sheaf of a chart is invertible. -/
 theorem isInvertibleModule_chartDualizingSheaf (hF : Space.IsAtWorstNodalOfRelativeDimensionOne B
-      integerBase hZ F.toBase.hom) (U : Space.SmallEtale B integerBase hZ F.total.1) :
+      integerBase hZ F.toBase.hom) (U : Space.SmallEtale B integerBase hZ F.total.obj) :
     Stacks.Ample.IsInvertibleModule (Space.chartScheme U) (F.chartDualizingSheaf U) :=
   (Stacks.InvertibleRankOneScheme.isInvertibleModule_iff_isFiniteLocallyFreeOfRank_one _ _).mpr
     (chartDualizingComplex_shape hF U).2.1

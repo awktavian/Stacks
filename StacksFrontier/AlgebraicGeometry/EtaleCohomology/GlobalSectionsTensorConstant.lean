@@ -12,7 +12,6 @@ public import Mathlib.LinearAlgebra.TensorProduct.Map
 public import Mathlib.RingTheory.Flat.TorsionFree
 public import StacksFrontier.AlgebraicGeometry.EilenbergWatts.Devissage
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.DirectSumsOfEtaleCohomology
-import StacksCore.Tactic.StacksAttribute
 
 /-!
 # Pulling a flat constant coefficient group out of étale cohomology
@@ -63,12 +62,14 @@ free `ℤ`-modules of finite rank, where it is additivity of cohomology over a f
 
 ## Implementation notes
 
-*What is proved and what is not.* The source states its lemma for arbitrary `E ∈ D⁺(X_étale)`
-and `K ∈ D⁺(ℤ)` and reduces it, through stupid truncations, to the case of a single sheaf and a
-single flat module. Only that case is proved here. The reduction needs a derived tensor product
-of abelian sheaves on a site and a derived constant-coefficient functor
-`D⁺(ℤ) ⥤ D⁺(X_étale)`; neither is available, so the general statement cannot yet be written
-down, let alone proved. The hypotheses on `ℰ` and `M` are explicit binders below.
+*Relation to the full statement.* The source states its lemma for arbitrary
+`E ∈ D⁺(X_étale)` and `K ∈ D⁺(ℤ)` and reduces it, through stupid truncations, to the case of a
+single sheaf and a single flat module, which is the case treated in this file, for abelian
+sheaves. The full statement, for the derived tensor product of sheaves of modules over the
+lifted integers and the derived constant sheaf on complexes, is
+`nonempty_derivedSections_tensor_derivedConstantSheaf_iso` (namespace
+`Stacks.EtaleCohomology.DerivedTensorConstant`) in
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.DerivedGlobalSectionsTensorConstant`.
 
 *Flatness rather than Lazard's theorem.* The source invokes Lazard's theorem to present a flat
 module as a filtered colimit of free modules of finite rank. Over `ℤ` the presentation is
@@ -122,6 +123,10 @@ universe, so [Stacks, Tag 03Q5] applies to it.
 * [Stacks Project, Tag 058G](https://stacks.math.columbia.edu/tag/058G)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite Submodule TensorProduct
@@ -139,8 +144,8 @@ noncomputable def tensorConstLeft (A : Type w) [AddCommGroup A] :
   obj M := AddCommGrpCat.of (A ⊗[ℤ] M)
   map {M N} f := AddCommGrpCat.ofHom
     (LinearMap.lTensor A (AddMonoidHom.toIntLinearMap f.hom)).toAddMonoidHom
-  map_id M := by ext x; induction x using TensorProduct.induction_on <;> simp_all
-  map_comp f g := by ext x; induction x using TensorProduct.induction_on <;> simp_all
+  map_id M := by ext x; induction x using TensorProduct.inductionOn <;> simp_all
+  map_comp f g := by ext x; induction x using TensorProduct.inductionOn <;> simp_all
 
 /-- The right adjoint of `tensorConstLeft A`: the functor `T ↦ Hom_ℤ(A, T)`. -/
 noncomputable def homConstLeft (A : Type w) [AddCommGroup A] :
@@ -249,27 +254,27 @@ theorem intHom_apply {M : AddCommGrpCat.{w}} (m : M) (k : intObj.{w}) :
 theorem intHom_add {M : AddCommGrpCat.{w}} (m m' : M) :
     intHom (m + m') = intHom m + intHom m' := by
   ext k
-  show k.down • (m + m') = k.down • m + k.down • m'
+  change k.down • (m + m') = k.down • m + k.down • m'
   exact smul_add _ _ _
 
 theorem intHom_zsmul {M : AddCommGrpCat.{w}} (c : ℤ) (m : M) :
     intHom (c • m) = c • intHom m := by
   ext k
-  show k.down • (c • m) = c • (k.down • m)
+  change k.down • (c • m) = c • (k.down • m)
   exact smul_comm _ _ _
 
 theorem intHom_comp {M N : AddCommGrpCat.{w}} (m : M) (φ : M ⟶ N) :
     intHom (φ.hom m) = intHom m ≫ φ := by
   ext k
-  show k.down • (φ.hom m) = φ.hom (k.down • m)
+  change k.down • (φ.hom m) = φ.hom (k.down • m)
   exact (map_zsmul φ.hom _ _).symm
 
 theorem intHom_eq_zsmul_id (k : ℤ) :
     intHom (M := intObj.{w}) (ULift.up k) = k • CategoryStruct.id intObj.{w} := by
   refine AddCommGrpCat.hom_ext (AddMonoidHom.ext fun j => ?_)
-  show j.down • (ULift.up k : ULift.{w} ℤ) = k • j
+  change j.down • (ULift.up k : ULift.{w} ℤ) = k • j
   refine ULift.down_injective ?_
-  show j.down * k = k * j.down
+  change j.down * k = k * j.down
   exact mul_comm _ _
 
 /-! ### The canonical comparison for an additive endofunctor -/
@@ -373,28 +378,28 @@ abbrev FGSub (M : AddCommGrpCat.{w}) := {N : Submodule ℤ (M : Type w) // N.FG}
 /-- The diagram of finitely generated subgroups of `M`, with the inclusions as transition
 maps. -/
 noncomputable def fgDiagram (M : AddCommGrpCat.{w}) : FGSub M ⥤ AddCommGrpCat.{w} where
-  obj N := AddCommGrpCat.of (N.1 : Type w)
+  obj N := AddCommGrpCat.of (N.val : Type w)
   map {_ _} h := AddCommGrpCat.ofHom (Submodule.inclusion (leOfHom h)).toAddMonoidHom
 
 /-- The cocone on `fgDiagram M` given by the inclusions of the finitely generated subgroups
 into `M`. -/
 noncomputable def fgCocone (M : AddCommGrpCat.{w}) : Cocone (fgDiagram M) where
   pt := M
-  ι := { app := fun N => AddCommGrpCat.ofHom N.1.subtype.toAddMonoidHom
+  ι := { app := fun N => AddCommGrpCat.ofHom N.val.subtype.toAddMonoidHom
          naturality := by intros; rfl }
 
 /-- The value of a cocone leg on an element `x` does not depend on which finitely generated
 subgroup containing `x` the leg is taken at. -/
 theorem fgCocone_app_apply_eq (t : Cocone (fgDiagram M)) (B C : FGSub M)
-    (x : M) (hB : x ∈ B.1) (hC : x ∈ C.1) :
+    (x : M) (hB : x ∈ B.val) (hC : x ∈ C.val) :
     (t.ι.app B).hom ⟨x, hB⟩ = (t.ι.app C).hom ⟨x, hC⟩ := by
-  have key : ∀ (P Q : FGSub M) (h : P ≤ Q) (y : M) (hP : y ∈ P.1),
+  have key : ∀ (P Q : FGSub M) (h : P ≤ Q) (y : M) (hP : y ∈ P.val),
       (t.ι.app P).hom ⟨y, hP⟩ = (t.ι.app Q).hom ⟨y, h hP⟩ := by
     intro P Q h y hP
     exact (DFunLike.congr_fun
-      (AddCommGrpCat.hom_ext_iff.mp (t.w (homOfLE h))) (⟨y, hP⟩ : P.1)).symm
-  rw [key B ⟨B.1 ⊔ C.1, B.2.sup C.2⟩ le_sup_left x hB,
-    key C ⟨B.1 ⊔ C.1, B.2.sup C.2⟩ le_sup_right x hC]
+      (AddCommGrpCat.hom_ext_iff.mp (t.w (homOfLE h))) (⟨y, hP⟩ : P.val)).symm
+  rw [key B ⟨B.val ⊔ C.val, B.property.sup C.property⟩ le_sup_left x hB,
+    key C ⟨B.val ⊔ C.val, B.property.sup C.property⟩ le_sup_right x hC]
 
 /-- The map out of `M` induced by a cocone on the diagram of finitely generated subgroups: an
 element `x` is sent to the value of the cocone leg at the subgroup it generates. -/
@@ -415,13 +420,13 @@ noncomputable def fgDesc (t : Cocone (fgDiagram M)) : M ⟶ t.pt :=
             (fg_span_singleton x).sup (fg_span_singleton y)⟩ with hC
         rw [fgCocone_app_apply_eq t _ C (x + y) _ (add_mem hx hy),
           fgCocone_app_apply_eq t _ C x _ hx, fgCocone_app_apply_eq t _ C y _ hy]
-        exact map_add (t.ι.app C).hom (⟨x, hx⟩ : C.1) ⟨y, hy⟩ }
+        exact map_add (t.ι.app C).hom (⟨x, hx⟩ : C.val) ⟨y, hy⟩ }
 
 /-- **An abelian group is the filtered colimit of its finitely generated subgroups.** -/
 noncomputable def fgCoconeIsColimit (M : AddCommGrpCat.{w}) : IsColimit (fgCocone M) where
   desc t := fgDesc t
   fac t N := AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x =>
-    fgCocone_app_apply_eq t _ N x.1 _ x.2)
+    fgCocone_app_apply_eq t _ N x.val _ x.property)
   uniq _ _ hm := AddCommGrpCat.hom_ext (AddMonoidHom.ext fun x =>
     DFunLike.congr_fun (AddCommGrpCat.hom_ext_iff.mp
       (hm ⟨(ℤ : Type) ∙ x, fg_span_singleton x⟩))
@@ -438,8 +443,8 @@ theorem isIso_tensorComp_app_of_flat (N : AddCommGrpCat.{w})
     Submodule.isTorsionFree_iff_torsion_eq_bot.mpr Module.Flat.torsion_eq_bot
   refine Stacks.EilenbergWatts.isIso_app_of_isColimit (tensorComp F)
     (fgCoconeIsColimit N) (fun P => ?_)
-  have : Module.Finite ℤ (P.1 : Type w) := Module.Finite.iff_fg.mpr P.2
-  exact isIso_tensorComp_app_of_free_finite F (AddCommGrpCat.of (P.1 : Type w))
+  have : Module.Finite ℤ (P.val : Type w) := Module.Finite.iff_fg.mpr P.property
+  exact isIso_tensorComp_app_of_free_finite F (AddCommGrpCat.of (P.val : Type w))
 
 /-! ### Tensoring a sheaf by a constant sheaf -/
 
@@ -587,10 +592,6 @@ finitely generated subgroups, which are free of finite rank because `M` is torsi
 comparison is invertible there by additivity of cohomology over a finite direct sum; and both
 sides commute with the filtered colimit, the left because `- ⊗_ℤ M` is a left adjoint and the
 right by [Stacks, Tag 03Q5]. -/
-@[stacks 0F0E "steps 6-8 of the proof only: the case where `E` in `D⁺(X_étale)` is a single
-abelian sheaf in one degree and `K` in `D⁺(ℤ)` is a single flat `ℤ`-module in one degree, both
-carried as explicit hypotheses, so that the assertion reads `H^p(X, E ⊗_ℤ K̲) = H^p(X, E) ⊗_ℤ K`;
-the reductions of steps 1-5 and the statement for general `E` and `K` are not proved here"]
 theorem isIso_etaleTensorConstComparison (X : Scheme.{u})
     [CompactSpace X] [QuasiSeparatedSpace X] (p : ℕ)
     (E : Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})

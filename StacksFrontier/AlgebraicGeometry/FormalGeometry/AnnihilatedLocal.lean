@@ -142,28 +142,28 @@ public def IsAffineLocalKernelCokernelAnnihilated {X : Scheme.{u}} [IsLocallyNoe
     (𝒦 : X.IdealSheafData) {ℐ : X.IdealSheafData}
     {F G : Stacks.Coherent.CoherentAdicSystems ℐ} (α : F ⟶ G) (U : X.affineOpens) : Prop :=
   IsAffineKernelCokernelAnnihilated
-    ((𝒦.comap U.1.ι).ideal ⟨⊤, @isAffineOpen_top U.1.toScheme U.2⟩)
-    ((Stacks.Coherent.restrictFunctor ℐ U.1.ι).map α)
+    ((𝒦.comap U.val.ι).ideal ⟨⊤, @isAffineOpen_top U.val.toScheme U.property⟩)
+    ((Stacks.Coherent.restrictFunctor ℐ U.val.ι).map α)
 
 /-- The ring of global sections of an affine open of a locally Noetherian scheme, read on the
 open subscheme, is Noetherian. -/
 public theorem isNoetherianRing_affineOpen_toScheme {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (U : X.affineOpens) : IsNoetherianRing Γ(U.1.toScheme, ⊤) := by
-  have hNRX : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
+    (U : X.affineOpens) : IsNoetherianRing Γ(U.val.toScheme, ⊤) := by
+  have hNRX : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
   exact isNoetherianRing_of_ringEquiv _
-    (Scheme.restrictFunctorΓ.app (op U.1)).symm.commRingCatIsoToRingEquiv
+    (Scheme.restrictFunctorΓ.app (op U.val)).symm.commRingCatIsoToRingEquiv
 
 /-- Over an affine open, condition (1) for the restricted morphism is condition (2). -/
 private theorem isKernelCokernelAnnihilatedByPower_restrict_iff {X : Scheme.{u}}
     [IsLocallyNoetherian X] (ℐ 𝒦 : X.IdealSheafData)
     {F G : Stacks.Coherent.CoherentAdicSystems ℐ} (α : F ⟶ G) (U : X.affineOpens) :
-    IsKernelCokernelAnnihilatedByPower (𝒦.comap U.1.ι)
-      ((Stacks.Coherent.restrictFunctor ℐ U.1.ι).map α).hom ↔
+    IsKernelCokernelAnnihilatedByPower (𝒦.comap U.val.ι)
+      ((Stacks.Coherent.restrictFunctor ℐ U.val.ι).map α).hom ↔
     IsAffineLocalKernelCokernelAnnihilated 𝒦 α U := by
-  have hAff : IsAffine U.1.toScheme := U.2
-  have hNR : IsNoetherianRing Γ(U.1.toScheme, ⊤) := isNoetherianRing_affineOpen_toScheme U
-  exact isKernelCokernelAnnihilatedByPower_iff_affine (ℐ.comap U.1.ι) (𝒦.comap U.1.ι)
-    ((Stacks.Coherent.restrictFunctor ℐ U.1.ι).map α)
+  have hAff : IsAffine U.val.toScheme := U.property
+  have hNR : IsNoetherianRing Γ(U.val.toScheme, ⊤) := isNoetherianRing_affineOpen_toScheme U
+  exact isKernelCokernelAnnihilatedByPower_iff_affine (ℐ.comap U.val.ι) (𝒦.comap U.val.ι)
+    ((Stacks.Coherent.restrictFunctor ℐ U.val.ι).map α)
 
 /-- **Tag 0888, (1) ⟹ (2).** -/
 public theorem isAffineLocal_of_isKernelCokernelAnnihilatedByPower {X : Scheme.{u}}
@@ -172,16 +172,16 @@ public theorem isAffineLocal_of_isKernelCokernelAnnihilatedByPower {X : Scheme.{
     (h : IsKernelCokernelAnnihilatedByPower 𝒦 α.hom) (U : X.affineOpens) :
     IsAffineLocalKernelCokernelAnnihilated 𝒦 α U :=
   (isKernelCokernelAnnihilatedByPower_restrict_iff ℐ 𝒦 α U).1
-    (isKernelCokernelAnnihilatedByPower_restrictFunctor_map U.1.ι ℐ 𝒦 α h)
+    (isKernelCokernelAnnihilatedByPower_restrictFunctor_map U.val.ι ℐ 𝒦 α h)
 
 /-- **Tag 0888, (3) ⟹ (1).** -/
 public theorem isKernelCokernelAnnihilatedByPower_of_affineLocal_cover {X : Scheme.{u}}
     [IsLocallyNoetherian X] (ℐ 𝒦 : X.IdealSheafData)
     {F G : Stacks.Coherent.CoherentAdicSystems ℐ} (α : F ⟶ G)
-    {J : Type u} [Finite J] (U : J → X.affineOpens) (hU : iSup (fun j => (U j).1) = ⊤)
+    {J : Type u} [Finite J] (U : J → X.affineOpens) (hU : iSup (fun j => (U j).val) = ⊤)
     (h : ∀ j, IsAffineLocalKernelCokernelAnnihilated 𝒦 α (U j)) :
     IsKernelCokernelAnnihilatedByPower 𝒦 α.hom :=
-  isKernelCokernelAnnihilatedByPower_of_restrict ℐ 𝒦 α (fun j => (U j).1) hU fun j =>
+  isKernelCokernelAnnihilatedByPower_of_restrict ℐ 𝒦 α (fun j => (U j).val) hU fun j =>
     (isKernelCokernelAnnihilatedByPower_restrict_iff ℐ 𝒦 α (U j)).2 (h j)
 
 /-! ### The three conditions -/
@@ -205,13 +205,13 @@ public theorem isKernelCokernelAnnihilatedByPower_tfae {X : Scheme.{u}} [IsNoeth
       [IsKernelCokernelAnnihilatedByPower 𝒦 α.hom,
         ∀ U : X.affineOpens, IsAffineLocalKernelCokernelAnnihilated 𝒦 α U,
         ∃ (J : Type u) (_ : Finite J) (U : J → X.affineOpens),
-          iSup (fun j => (U j).1) = ⊤ ∧
+          iSup (fun j => (U j).val) = ⊤ ∧
             ∀ j, IsAffineLocalKernelCokernelAnnihilated 𝒦 α (U j)] := by
   tfae_have 1 → 2 := fun h => isAffineLocal_of_isKernelCokernelAnnihilatedByPower ℐ 𝒦 α h
   tfae_have 2 → 3 := by
     intro h
-    have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun A : X.affineOpens => A.1) := by
-      have heq : Set.range (fun A : X.affineOpens => A.1) = X.affineOpens := by
+    have hbasis : TopologicalSpace.Opens.IsBasis (Set.range fun A : X.affineOpens => A.val) := by
+      have heq : Set.range (fun A : X.affineOpens => A.val) = X.affineOpens := by
         ext W
         exact ⟨fun ⟨A, hA⟩ => hA ▸ A.property, fun hW => ⟨⟨W, hW⟩, rfl⟩⟩
       rw [heq]

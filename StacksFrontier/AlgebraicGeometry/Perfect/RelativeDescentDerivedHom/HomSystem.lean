@@ -335,7 +335,7 @@ variable {I : Type v} [Preorder I] [IsDirected I (· ≤ ·)] (D : RelativeDesce
 /-! ### Factorisations of the transition and projection morphisms -/
 
 /-- The transition morphism to a later stage lies over `X₀`: `f_{ji} ≫ f_{i0} = f_{j0}`. -/
-theorem transition_comp_toFixedStage {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem transition_comp_toFixedStage {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.transition h ≫ D.toFixedStage i = D.toFixedStage j :=
   pullback.lift_fst _ _ _
 
@@ -346,11 +346,12 @@ theorem projection_comp_toFixedStage (i : D.LaterIndex) :
 
 /-- The transition morphism from a stage to itself is the identity. -/
 theorem transition_refl (i : D.LaterIndex) :
-    D.transition (le_refl i.1) = 𝟙 (D.schemeAt i) := by
+    D.transition (le_refl i.val) = 𝟙 (D.schemeAt i) := by
   apply pullback.hom_ext <;> simp [transition]
 
 /-- The transition morphisms compose: `f_{kj} ≫ f_{ji} = f_{ki}`. -/
-theorem transition_comp_transition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1) :
+theorem transition_comp_transition {i j k : D.LaterIndex} (hij : i.val ≤
+    j.val) (hjk : j.val ≤ k.val) :
     D.transition hjk ≫ D.transition hij = D.transition (hij.trans hjk) := by
   apply pullback.hom_ext
   · simp only [transition, Category.assoc, pullback.lift_fst]
@@ -361,7 +362,7 @@ theorem transition_comp_transition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (h
 
 /-- The projections from the limit are compatible with the transition morphisms:
 `fⱼ ≫ f_{ji} = fᵢ`. -/
-theorem projection_comp_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem projection_comp_transition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.projection j ≫ D.transition h = D.projection i := by
   apply pullback.hom_ext
   · simp only [transition, projection, Category.assoc, pullback.lift_fst]
@@ -377,8 +378,8 @@ theorem nonempty_laterIndex : Nonempty D.LaterIndex :=
 theorem isDirected_laterIndex : IsDirected D.LaterIndex (· ≤ ·) := by
   constructor
   intro i j
-  obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.1 j.1
-  exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
+  obtain ⟨k, hik, hjk⟩ := directed_of (· ≤ ·) i.val j.val
+  exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
 
 /-! ### The system of derived morphism sets -/
 
@@ -386,7 +387,7 @@ variable (K₀ L₀ : DerivedCategory (SheafOfModules.{u} (structureSheafRing D.
 
 /-- The transition map from `Hom_{D(𝒪_{Xᵢ})}(Lf_{i0}^*K₀, Lf_{i0}^*L₀)` to
 `Hom_{D(𝒪_{Xⱼ})}(Lf_{j0}^*K₀, Lf_{j0}^*L₀)` for `i ≤ j`, given by applying `Lf_{ji}^*`. -/
-def homTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+def homTransition {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
     (derivedPullback (D.toFixedStage j).toLRSHom.toShHom).obj K₀ ⟶
@@ -407,12 +408,13 @@ def homComparison (i : D.LaterIndex)
 /-- The transition map of the system of derived morphism sets at a stage to itself is the
 identity. -/
 theorem homTransition_refl (i : D.LaterIndex) :
-    D.homTransition K₀ L₀ (le_refl i.1) = id :=
+    D.homTransition K₀ L₀ (le_refl i.val) = id :=
   funext fun φ ↦ Stacks.DerivedPullback.schemeFactorHom_id (D.transition_refl i)
-    (D.toFixedStage i) (D.transition_comp_toFixedStage (le_refl i.1)) K₀ L₀ φ
+    (D.toFixedStage i) (D.transition_comp_toFixedStage (le_refl i.val)) K₀ L₀ φ
 
 /-- The transition maps of the system of derived morphism sets compose. -/
-theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1)
+theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.val ≤
+    j.val) (hjk : j.val ≤ k.val)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
     D.homTransition K₀ L₀ hjk (D.homTransition K₀ L₀ hij φ) =
@@ -425,7 +427,7 @@ theorem homTransition_homTransition {i j k : D.LaterIndex} (hij : i.1 ≤ j.1) (
 
 /-- The comparison maps of the system of derived morphism sets are compatible with its transition
 maps, so they define a map out of the colimit over the stages. -/
-theorem homComparison_homTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homComparison_homTransition {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
     D.homComparison K₀ L₀ j (D.homTransition K₀ L₀ h φ) = D.homComparison K₀ L₀ i φ :=
@@ -448,7 +450,7 @@ def HomDescent : Prop :=
       (φ φ' : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
         (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀),
       D.homComparison K₀ L₀ i φ = D.homComparison K₀ L₀ i φ' →
-        ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1),
+        ∃ (j : D.LaterIndex) (h : i.val ≤ j.val),
           D.homTransition K₀ L₀ h φ = D.homTransition K₀ L₀ h φ'
 
 /-! ### The system of derived morphism sets as a functor -/
@@ -616,7 +618,7 @@ theorem opensRange_restrictToAmbientLimit :
     (D.descent.limitCone.π.app (op D.descent.base)) U₀
 
 /-- The inclusions `Uᵢ ⟶ Xᵢ` are compatible with the transition morphisms. -/
-theorem restrictToAmbient_transition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem restrictToAmbient_transition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     (D.restrict U₀ hU₀).transition h ≫ D.restrictToAmbient U₀ hU₀ i =
       D.restrictToAmbient U₀ hU₀ j ≫ D.transition h := by
   apply pullback.hom_ext
@@ -642,7 +644,7 @@ theorem restrictToAmbient_projection (i : D.LaterIndex) :
   · rw [Category.assoc, D.restrictToAmbient_comp_snd U₀ hU₀ i, Category.assoc,
       show D.projection i ≫ pullback.snd D.X₀.hom (D.baseMap i) =
           pullback.snd D.X₀.hom (D.descent.limitCone.π.app (op D.descent.base)) ≫
-            D.descent.limitCone.π.app (op i.1) from pullback.lift_snd _ _ _,
+            D.descent.limitCone.π.app (op i.val) from pullback.lift_snd _ _ _,
       ← Category.assoc, D.restrictToAmbientLimit_comp_snd U₀ hU₀]
     exact pullback.lift_snd _ _ _
 
@@ -701,7 +703,7 @@ def homRestrictToOpenLimit
 
 /-- Restriction to `U₀` is a map of systems of derived morphism sets. It commutes with the
 transition maps of the ambient situation and of the restricted one. -/
-theorem homTransition_homRestrictToOpen {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_homRestrictToOpen {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj K₀ ⟶
       (derivedPullback (D.toFixedStage i).toLRSHom.toShHom).obj L₀) :
     (D.restrict U₀ hU₀).homTransition ((derivedPullback U₀.ι.toLRSHom.toShHom).obj K₀)

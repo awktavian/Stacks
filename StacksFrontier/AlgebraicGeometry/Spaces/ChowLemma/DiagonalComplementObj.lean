@@ -100,8 +100,8 @@ theorem isRepresentable_underlying_diagonalComplement (U : SpacesEtale B S hS X)
     (underlying B S hS X (diagonalComplement B S hS X U (n + 1) hsep)).obj.IsRepresentable :=
   isRepresentable_of_isOpenSubspace B S hS
     (isRepresentable_underlying_selfProd_succ B S hS X U hU n)
-    (diagonalComplementSubspace B S hS X U (n + 1) hsep).1
-    (diagonalComplementSubspace B S hS X U (n + 1) hsep).2
+    (diagonalComplementSubspace B S hS X U (n + 1) hsep).val
+    (diagonalComplementSubspace B S hS X U (n + 1) hsep).property
 
 /-- The complement of the diagonals in a nonempty finite self-product of a representable
 object of the spaces-étale site of `X` is represented by an object of the big fppf category

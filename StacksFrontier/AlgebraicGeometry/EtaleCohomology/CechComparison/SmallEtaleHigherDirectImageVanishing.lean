@@ -81,7 +81,8 @@ public theorem generate_affineOpensPresieve_mem (V : S.Opens) :
     Sieve.generate (affineOpensPresieve S V) ∈ Opens.grothendieckTopology S V := by
   rw [Opens.mem_grothendieckTopology]
   intro x hx
-  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ := S.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+  obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
+    S.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
   exact ⟨W, homOfLE hWV, ⟨W, 𝟙 W, homOfLE hWV, hW, by simp⟩, hxW⟩
 
 /-- **An affine open of `S`, read as an object of the small étale site, has affine total
@@ -100,7 +101,8 @@ public theorem isZero_rightDerived_pushforward_opensToEtale (F : S.Modules)
         (((Scheme.Etale.forget S).sheafPushforwardContinuous AddCommGrpCat.{u}
           (Scheme.smallEtaleTopology S) (Scheme.fpqcTopology.{u}.over S)).obj
             (fpqcOverAssociatedSheaf S F))) := by
-  refine isZero_rightDerived_pushforward_of_presieve (opensToEtale S) p _ (fun V ↦ ?_)
+  refine isZero_rightDerived_pushforward_of_presieve (opensToEtale S) p
+    (_ : Sheaf (Scheme.smallEtaleTopology S) AddCommGrpCat.{u}) (fun V ↦ ?_)
   refine ⟨affineOpensPresieve S V, generate_affineOpensPresieve_mem S V, fun W g hg ↦ ?_⟩
   exact (isZero_sheafCohomology_succ_smallEtaleAffine S F ((opensToEtale S).obj W)
       (mem_smallEtaleAffineObjects_opensToEtale S hg) p hp).of_iso

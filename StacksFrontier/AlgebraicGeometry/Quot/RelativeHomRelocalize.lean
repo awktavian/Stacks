@@ -57,7 +57,7 @@ over `S`. -/
 def relocalizeSpacesFunctorSE : AlgebraicSpaces B W hW ⥤ AlgebraicSpaces B S hS where
   obj := relocalizeSpaceSE B W S hW hS h
   map := relocalizeHomSE B W S hW hS h
-  map_id X := ObjectProperty.hom_ext _ ((OverShriek.relocalizePresheafFunctor h).map_id X.1)
+  map_id X := ObjectProperty.hom_ext _ ((OverShriek.relocalizePresheafFunctor h).map_id X.obj)
   map_comp _ _ := rfl
 
 /-- The lower-shriek extension on the algebraic spaces over `X`: `Z ⟶ X` goes to
@@ -84,27 +84,27 @@ variable {X : AlgebraicSpaces B W hW}
 `(Λ z)^*(E F) ⟶ (Λ z)^*(E G)`: apply the equivalence `E` and conjugate by
 `AlgebraicGeometry.Space.relocalizeModulePullbackIsoSE`. -/
 def relocalizeHomEquiv (Z : Over X) (hZ : yoneda.relativelyRepresentable Z.hom.hom)
-    (F G : Modules.{u, u} B W hW X.1 X.2) :
+    (F G : Modules.{u, u} B W hW X.obj X.property) :
     ((modulePullback B W hW Z.hom).obj F ⟶ (modulePullback B W hW Z.hom).obj G) ≃
       ((modulePullback B S hS (relocalizeHomSE B W S hW hS h Z.hom)).obj
-          ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor.obj F) ⟶
+          ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor.obj F) ⟶
         (modulePullback B S hS (relocalizeHomSE B W S hW hS h Z.hom)).obj
-          ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor.obj G)) :=
-  ((relocalizeModulesEquivalenceSE B W S hW hS h Z.left.2
-      (relocalizeSpaceSE B W S hW hS h Z.left).2).fullyFaithfulFunctor.homEquiv).trans
+          ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor.obj G)) :=
+  ((relocalizeModulesEquivalenceSE B W S hW hS h Z.left.property
+      (relocalizeSpaceSE B W S hW hS h Z.left).property).fullyFaithfulFunctor.homEquiv).trans
     (((relocalizeModulePullbackIsoSE B W S hW hS h Z.hom hZ).app F).homCongr
       ((relocalizeModulePullbackIsoSE B W S hW hS h Z.hom hZ).app G))
 
 /-- `AlgebraicGeometry.Space.relocalizeHomEquiv` written out. -/
 theorem relocalizeHomEquiv_apply (Z : Over X) (hZ : yoneda.relativelyRepresentable Z.hom.hom)
-    (F G : Modules.{u, u} B W hW X.1 X.2)
+    (F G : Modules.{u, u} B W hW X.obj X.property)
     (a : (modulePullback B W hW Z.hom).obj F ⟶ (modulePullback B W hW Z.hom).obj G) :
     relocalizeHomEquiv B W S hW hS h Z hZ F G a =
       (relocalizeModulePullbackIsoSE B W S hW hS h Z.hom hZ).inv.app F ≫
-        (relocalizeModulesEquivalenceSE B W S hW hS h Z.left.2
-          (relocalizeSpaceSE B W S hW hS h Z.left).2).functor.map a ≫
+        (relocalizeModulesEquivalenceSE B W S hW hS h Z.left.property
+          (relocalizeSpaceSE B W S hW hS h Z.left).property).functor.map a ≫
         (relocalizeModulePullbackIsoSE B W S hW hS h Z.hom hZ).hom.app G :=
   rfl
 
@@ -118,7 +118,7 @@ theorem relocalizeHomEquiv_conjHom {Z Z' : Over X} (m : Z' ⟶ Z)
     (hm : yoneda.relativelyRepresentable m.left.hom)
     (hΛ : relocalizeHomSE B W S hW hS h m.left ≫ relocalizeHomSE B W S hW hS h Z.hom =
       relocalizeHomSE B W S hW hS h Z'.hom)
-    (F G : Modules.{u, u} B W hW X.1 X.2)
+    (F G : Modules.{u, u} B W hW X.obj X.property)
     (a : (modulePullback B W hW Z.hom).obj F ⟶ (modulePullback B W hW Z.hom).obj G) :
     relocalizeHomEquiv B W S hW hS h Z' hZ' F G
         (Functor.conjHom (modulePullbackTriangle B W hW (Over.w m)) a) =
@@ -134,26 +134,26 @@ theorem relocalizeHomEquiv_conjHom {Z Z' : Over X} (m : Z' ⟶ Z)
   simp only [Functor.comp_map] at nat
   have mid : (relocalizeModulePullbackIsoSE B W S hW hS h m.left hm).inv.app
         ((modulePullback B W hW Z.hom).obj F) ≫
-      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.2
-        (relocalizeSpaceSE B W S hW hS h Z'.left).2).functor.map
+      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.property
+        (relocalizeSpaceSE B W S hW hS h Z'.left).property).functor.map
           ((modulePullbackTriangle B W hW (Over.w m)).inv.app F) ≫
-      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.2
-        (relocalizeSpaceSE B W S hW hS h Z'.left).2).functor.map
+      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.property
+        (relocalizeSpaceSE B W S hW hS h Z'.left).property).functor.map
           ((modulePullbackTriangle B W hW (Over.w m)).hom.app F) ≫
-      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.2
-        (relocalizeSpaceSE B W S hW hS h Z'.left).2).functor.map
+      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.property
+        (relocalizeSpaceSE B W S hW hS h Z'.left).property).functor.map
           ((modulePullback B W hW m.left).map a) ≫
-      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.2
-        (relocalizeSpaceSE B W S hW hS h Z'.left).2).functor.map
+      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.property
+        (relocalizeSpaceSE B W S hW hS h Z'.left).property).functor.map
           ((modulePullbackTriangle B W hW (Over.w m)).inv.app G) ≫
-      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.2
-        (relocalizeSpaceSE B W S hW hS h Z'.left).2).functor.map
+      (relocalizeModulesEquivalenceSE B W S hW hS h Z'.left.property
+        (relocalizeSpaceSE B W S hW hS h Z'.left).property).functor.map
           ((modulePullbackTriangle B W hW (Over.w m)).hom.app G) ≫
       (relocalizeModulePullbackIsoSE B W S hW hS h m.left hm).hom.app
         ((modulePullback B W hW Z.hom).obj G) =
       (modulePullback B S hS (relocalizeHomSE B W S hW hS h m.left)).map
-        ((relocalizeModulesEquivalenceSE B W S hW hS h Z.left.2
-          (relocalizeSpaceSE B W S hW hS h Z.left).2).functor.map a) := by
+        ((relocalizeModulesEquivalenceSE B W S hW hS h Z.left.property
+          (relocalizeSpaceSE B W S hW hS h Z.left).property).functor.map a) := by
     simp only [← Functor.map_comp_assoc, Iso.inv_hom_id_app_assoc, Iso.inv_hom_id_app,
       Functor.comp_obj, Category.comp_id]
     rw [← reassoc_of% nat, Iso.inv_hom_id_app]
@@ -162,7 +162,7 @@ theorem relocalizeHomEquiv_conjHom {Z Z' : Over X} (m : Z' ⟶ Z)
 
 /-- The action of the relative Hom functor on the opposite of a morphism over `Y`. -/
 theorem moduleHomOver_map_op {Y : AlgebraicSpaces B S hS} {Z Z' : Over Y} (m : Z' ⟶ Z)
-    (hc : ModulePushforwardCoherence B S hS) (F G : Modules.{u, u} B S hS Y.1 Y.2) :
+    (hc : ModulePushforwardCoherence B S hS) (F G : Modules.{u, u} B S hS Y.obj Y.property) :
     (moduleHomOver hc F G).map m.op =
       ↾(Functor.conjHom (M := F) (N := G) (modulePullbackTriangle B S hS (Over.w m))) :=
   rfl
@@ -171,43 +171,43 @@ theorem moduleHomOver_map_op {Y : AlgebraicSpaces B S hS} {Z Z' : Over Y} (m : Z
 functors. -/
 def relocalizeModuleHomOverEquiv (hc : ModulePushforwardCoherence B W hW)
     (hc' : ModulePushforwardCoherence B S hS) (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (F G : Modules.{u, u} B W hW X.1 X.2) :
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (F G : Modules.{u, u} B W hW X.obj X.property) :
     (moduleHomOver hc F G).obj (Opposite.op Z) ≃
       (moduleHomOver (X := relocalizeSpaceSE B W S hW hS h X) hc'
-          ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor.obj F)
-          ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor.obj G)).obj
+          ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor.obj F)
+          ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor.obj G)).obj
         (Opposite.op ((relocalizeOver B W S hW hS h X).obj Z)) :=
   relocalizeHomEquiv B W S hW hS h Z hZ F G
 
 /-- `AlgebraicGeometry.Space.relocalizeModuleHomOverEquiv` written out. -/
 theorem relocalizeModuleHomOverEquiv_apply (hc : ModulePushforwardCoherence B W hW)
     (hc' : ModulePushforwardCoherence B S hS) (Z : Over X)
-    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (F G : Modules.{u, u} B W hW X.1 X.2)
+    (hZ : yoneda.relativelyRepresentable Z.hom.hom) (F G : Modules.{u, u} B W hW X.obj X.property)
     (a : (moduleHomOver hc F G).obj (Opposite.op Z)) :
     relocalizeModuleHomOverEquiv B W S hW hS h hc hc' Z hZ F G a =
       (relocalizeModulePullbackIsoSE B W S hW hS h Z.hom hZ).inv.app F ≫
-        (relocalizeModulesEquivalenceSE B W S hW hS h Z.left.2
-          (relocalizeSpaceSE B W S hW hS h Z.left).2).functor.map a ≫
+        (relocalizeModulesEquivalenceSE B W S hW hS h Z.left.property
+          (relocalizeSpaceSE B W S hW hS h Z.left).property).functor.map a ≫
         (relocalizeModulePullbackIsoSE B W S hW hS h Z.hom hZ).hom.app G :=
   rfl
 
 /-- The action of the relocalized relative Hom functor on the image of a morphism over `X`,
 with the triangle spelled through `AlgebraicGeometry.Space.relocalizeHomSE`. -/
 theorem moduleHomOver_map_relocalizeOver {Z Z' : Over X} (m : Z' ⟶ Z)
-    (hc' : ModulePushforwardCoherence B S hS) (F G : Modules.{u, u} B W hW X.1 X.2) :
+    (hc' : ModulePushforwardCoherence B S hS) (F G : Modules.{u, u} B W hW X.obj X.property) :
     (moduleHomOver (X := relocalizeSpaceSE B W S hW hS h X) hc'
-        ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-          (relocalizeSpaceSE B W S hW hS h X).2).functor.obj F)
-        ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-          (relocalizeSpaceSE B W S hW hS h X).2).functor.obj G)).map
+        ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+          (relocalizeSpaceSE B W S hW hS h X).property).functor.obj F)
+        ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+          (relocalizeSpaceSE B W S hW hS h X).property).functor.obj G)).map
         ((relocalizeOver B W S hW hS h X).map m).op =
       ↾(Functor.conjHom
-        (M := ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-          (relocalizeSpaceSE B W S hW hS h X).2).functor.obj F))
-        (N := ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-          (relocalizeSpaceSE B W S hW hS h X).2).functor.obj G))
+        (M := ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+          (relocalizeSpaceSE B W S hW hS h X).property).functor.obj F))
+        (N := ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+          (relocalizeSpaceSE B W S hW hS h X).property).functor.obj G))
         (modulePullbackTriangle B S hS (f := relocalizeHomSE B W S hW hS h m.left)
           (g := relocalizeHomSE B W S hW hS h Z.hom) (k := relocalizeHomSE B W S hW hS h Z'.hom)
           (congrArg (relocalizeHomSE B W S hW hS h) (Over.w m)))) :=
@@ -220,15 +220,15 @@ theorem relocalizeModuleHomOverEquiv_naturality {Z Z' : Over X} (m : Z' ⟶ Z)
     (hZ' : yoneda.relativelyRepresentable Z'.hom.hom)
     (hm : yoneda.relativelyRepresentable m.left.hom)
     (hc : ModulePushforwardCoherence B W hW) (hc' : ModulePushforwardCoherence B S hS)
-    (F G : Modules.{u, u} B W hW X.1 X.2) :
+    (F G : Modules.{u, u} B W hW X.obj X.property) :
     (moduleHomOver hc F G).map m.op ≫
         (relocalizeModuleHomOverEquiv B W S hW hS h hc hc' Z' hZ' F G).toIso.hom =
       (relocalizeModuleHomOverEquiv B W S hW hS h hc hc' Z hZ F G).toIso.hom ≫
         (moduleHomOver (X := relocalizeSpaceSE B W S hW hS h X) hc'
-            ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-              (relocalizeSpaceSE B W S hW hS h X).2).functor.obj F)
-            ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-              (relocalizeSpaceSE B W S hW hS h X).2).functor.obj G)).map
+            ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+              (relocalizeSpaceSE B W S hW hS h X).property).functor.obj F)
+            ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+              (relocalizeSpaceSE B W S hW hS h X).property).functor.obj G)).map
           ((relocalizeOver B W S hW hS h X).map m).op := by
   rw [moduleHomOver_map_op, moduleHomOver_map_relocalizeOver B W S hW hS h m hc' F G]
   exact ofHom_comp_eq_comp _ _ _ _ fun a =>
@@ -243,13 +243,13 @@ def relocalizeModuleHomOverIso {C : Type*} [Category* C] (P : C ⥤ Over X)
     (hP : ∀ c, yoneda.relativelyRepresentable (P.obj c).hom.hom)
     (hPm : ∀ {c c' : C} (f : c ⟶ c'), yoneda.relativelyRepresentable (P.map f).left.hom)
     (hc : ModulePushforwardCoherence B W hW) (hc' : ModulePushforwardCoherence B S hS)
-    (F G : Modules.{u, u} B W hW X.1 X.2) :
+    (F G : Modules.{u, u} B W hW X.obj X.property) :
     P.op ⋙ moduleHomOver hc F G ≅ (P ⋙ relocalizeOver B W S hW hS h X).op ⋙
       (moduleHomOver (X := relocalizeSpaceSE B W S hW hS h X) hc'
-          ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor.obj F)
-          ((relocalizeModulesEquivalenceSE B W S hW hS h X.2
-            (relocalizeSpaceSE B W S hW hS h X).2).functor.obj G)) :=
+          ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor.obj F)
+          ((relocalizeModulesEquivalenceSE B W S hW hS h X.property
+            (relocalizeSpaceSE B W S hW hS h X).property).functor.obj G)) :=
   NatIso.ofComponents
     (fun c => (relocalizeModuleHomOverEquiv B W S hW hS h hc hc' (P.op.obj c).unop (hP c.unop)
       F G).toIso)

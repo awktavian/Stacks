@@ -89,9 +89,9 @@ def alternatingCechModulePush :
     rintro p q (rfl : p + 1 = q)
     rw [alternatingCechModuleComplex_d, alternatingCechModuleComplex_d]
     refine ModuleCat.hom_ext (LinearMap.ext fun s => Subtype.ext ?_)
-    change CechCochains.cechD U G.presheaf p (Stacks.Cohomology.CechOne.push U ψ p s.1) =
-      Stacks.Cohomology.CechOne.push U ψ (p + 1) (CechCochains.cechD U F.presheaf p s.1)
-    exact (Stacks.Cohomology.CechOne.push_cechD U ψ p s.1).symm
+    change CechCochains.cechD U G.presheaf p (Stacks.Cohomology.CechOne.push U ψ p s.val) =
+      Stacks.Cohomology.CechOne.push U ψ (p + 1) (CechCochains.cechD U F.presheaf p s.val)
+    exact (Stacks.Cohomology.CechOne.push_cechD U ψ p s.val).symm
 
 /-- The push commutes with the inclusion of the alternating complex. -/
 theorem alternatingCechModulePush_inclusion :
@@ -120,7 +120,7 @@ theorem exists_inverseImageStructureMap_app_eq_baseRingHom (W : X.Opens) (a : A)
       (TopCat.Sheaf.pushforward CommRingCat h.base).obj X.sheaf := ⟨h.c⟩
   have htriangle : baseUnit ≫ (TopCat.Sheaf.pushforward CommRingCat h.base).map
       (inverseImageStructureMap h) = structureMap := by
-    show baseAdjunction.homEquiv (Spec (.of A)).sheaf X.sheaf (inverseImageStructureMap h) =
+    change baseAdjunction.homEquiv (Spec (.of A)).sheaf X.sheaf (inverseImageStructureMap h) =
       structureMap
     exact (baseAdjunction.homEquiv (Spec (.of A)).sheaf X.sheaf).apply_symm_apply structureMap
   let a₀ : Γ(Spec (.of A), ⊤) := (_root_.AlgebraicGeometry.toSpecΓ (CommRingCat.of A)).hom a
@@ -131,7 +131,7 @@ theorem exists_inverseImageStructureMap_app_eq_baseRingHom (W : X.Opens) (a : A)
     ((baseUnit.hom.app (op ⊤)).hom a₀)
   have htop := ConcreteCategory.congr_hom
     (congrArg (fun φ => φ.hom.app (op (⊤ : Opens (Spec (.of A))))) htriangle) a₀
-  show _ = (X.presheaf.map (homOfLE le_top).op).hom ((h.appTop).hom a₀)
+  change _ = (X.presheaf.map (homOfLE le_top).op).hom ((h.appTop).hom a₀)
   exact hnat.trans (congrArg (X.presheaf.map (homOfLE le_top).op).hom htop)
 
 /-- The de Rham differential `Ω^p_{X/S} ⟶ Ω^{p+1}_{X/S}`, as a morphism of the underlying

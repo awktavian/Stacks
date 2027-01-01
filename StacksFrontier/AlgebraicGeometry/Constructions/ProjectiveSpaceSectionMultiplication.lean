@@ -339,8 +339,8 @@ theorem isIso_unit_app_cokernel_twistSectionMulNegOne (F : (projectiveSpaceOver 
     exact AlgebraicGeometry.isIso_unit_app_cokernel_tensorSection' (projectiveSpaceOver n S)
       (twistOver n S 1) s (tensorModules (projectiveSpaceOver n S) F (twistOver n S (-1)))
   exact isIso_unit_app_of_isoSource _
-    ((Limits.cokernelCompIsIso (twistNegOneMulSection n S F s)
-        (twistNegOneTensorIso n S F).hom).symm ≪≫
+    ((Limits.cokernelCompIsIso (twistNegOneTensorIso n S F).hom
+        (twistNegOneMulSection n S F s)).symm ≪≫
       Limits.cokernelIsoOfEq (twistSectionMulNegOne_eq_comp n S F s).symm) h
 
 /-- **The restriction map `ℱ ⟶ i_* i^* ℱ` is the cokernel of multiplication by `s`**, on the two

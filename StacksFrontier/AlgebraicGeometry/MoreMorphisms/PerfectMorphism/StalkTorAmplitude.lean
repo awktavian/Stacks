@@ -15,6 +15,8 @@ public import StacksFrontier.Homology.TorAmplitude.FlatResolution
 public import StacksFrontier.Homology.TorAmplitude.Local
 public import StacksFrontier.Homology.TorAmplitude.ProjectiveResolutionModel
 public import StacksFrontier.Homology.TorAmplitude.SingleOfCanonical
+import StacksFrontier.Algebra.Homology.Resolution.ProjectiveDimensionTruncation
+import StacksFrontier.RingTheory.PseudoCoherentMap.PerfectPresentation
 
 /-!
 # Perfectness passes to the local rings
@@ -54,15 +56,15 @@ the form Stacks 09PW consumes, and it is the last result below.
 ## Implementation notes
 
 Tor amplitude appears here in two renderings and both are needed.  Perfectness of a ring map
-records it against an arbitrary certified derived tensor product
-(`StacksDraft.TorAmplitude.CertifiedDerivedTensoring`), whereas the localisation theorem Stacks
+gives it against any certified derived tensor product
+(`Algebra.Perfect.moduleHasFiniteTorDimension`), whereas the localisation theorem Stacks
 0B67 is stated for the projective-resolution rendering
 `StacksDraft.TorAmplitude.FaithfullyFlat.HasTorAmplitude`.  The two are compared by
 `StacksDraft.TorAmplitude.hasTorAmplitude_iff_hasTorAmplitude0DJF`, which needs a K-flat,
 bounded-above, termwise flat model of the object; `hasTorAmplitude0DJF_single_of_canonical`
 below supplies that model for a module placed in degree zero, by taking its projective
-resolution.  The certificate fed to the defining condition of perfectness is built here as a
-structure literal rather than taken from
+resolution.  Finite Tor dimension is read at `StacksDraft.TorAmplitude.canonicalTensorComparison`
+and `StacksDraft.TorAmplitude.canonicalTensorIsLeftDerived` directly, rather than through
 `StacksDraft.TorAmplitude.canonicalCertifiedDerivedTensoring`, because the latter is not exposed
 and its field projections therefore do not reduce against the shape the comparison lemmas are
 stated in.
@@ -87,7 +89,8 @@ What is proved here is the implication from perfectness to finite Tor dimension 
 rings, read on a chart. Stacks 069C itself is `AlgebraicGeometry.perfect_tfae` of
 `StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.RelativeTorDimensionClause`; its
 implication (1) ⟹ (3) is `AlgebraicGeometry.Perfect.hasFiniteTorDimensionCanonical_stalk` of
-`StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.PerfectIffStalkTorDimension`, which is
+`StacksFrontier.AlgebraicGeometry.MoreMorphisms.PerfectMorphism.PerfectIffStalkTorDimension`,
+which is
 `AlgebraicGeometry.Perfect.hasTorAmplitudeAt_of_perfect` below transported from the chart to the
 stalk.
 
@@ -127,7 +130,7 @@ theorem under_primeIdealOf_eq {X S : Scheme.{u}} (f : X ⟶ S) {x : X}
     Ideal.under Γ(S, V) (hU.primeIdealOf ⟨x, hxU⟩).asIdeal =
       (hV.primeIdealOf ⟨f.base x, hUV hxU⟩).asIdeal := by
   let _ : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
-  show Ideal.comap (algebraMap Γ(S, V) Γ(X, U)) _ = _
+  change Ideal.comap (algebraMap Γ(S, V) Γ(X, U)) _ = _
   rw [RingHom.algebraMap_toAlgebra]
   exact congrArg PrimeSpectrum.asIdeal
     (IsAffineOpen.comap_primeIdealOf_appLE V hV U hU hUV hxU)
@@ -151,11 +154,10 @@ theorem hasTorAmplitudeAt_of_perfect {X S : Scheme.{u}} (f : X ⟶ S) [Perfect f
         ((CochainComplex.singleFunctor (ModuleCat.{u} Γ(X, U)) 0).obj
           (ModuleCat.of Γ(X, U) Γ(X, U))) q a b := by
   let _ : Algebra Γ(S, V) Γ(X, U) := (f.appLE V U hUV).hom.toAlgebra
-  obtain ⟨a, b, hamp⟩ :=
-    (Perfect.perfect_appLE f U hU V hV hUV
-      { tensor := (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct Γ(S, V)).tensor
-        comparison := canonicalTensorComparison Γ(S, V)
-        isLeftDerived := canonicalTensorIsLeftDerived Γ(S, V) }).2
+  have : Algebra.Perfect Γ(S, V) Γ(X, U) :=
+    RingHom.perfect_algebraMap.mp (HasRingHomProperty.appLE @Perfect f ‹_› ⟨V, hV⟩ ⟨U, hU⟩ hUV)
+  obtain ⟨a, b, hamp⟩ := Algebra.Perfect.moduleHasFiniteTorDimension (B := Γ(X, U))
+    (canonicalTensorComparison Γ(S, V)) (canonicalTensorIsLeftDerived Γ(S, V))
   have hQ : HasTorAmplitude
       (CochainComplex.DerivedTensor.canonicalDerivedTensorProduct Γ(S, V)).tensor
       (canonicalTensorComparison Γ(S, V)) (canonicalTensorIsLeftDerived Γ(S, V))
@@ -203,7 +205,7 @@ theorem hasProjectiveDimensionLE_restrictScalars_ringEquiv {R S : Type u} [CommR
       rw [← projective_iff_hasProjectiveDimensionLT_one] at hle ⊢
       exact (ModuleCat.restrictScalars.{u} (e : R →+* S)).projective_obj_of_projective hle
   | succ n ih =>
-      rcases ModuleCat.enoughProjectives.1 M with ⟨⟨P, f⟩⟩
+      rcases ModuleCat.enoughProjectives.presentation M with ⟨⟨P, f⟩⟩
       let T := ShortComplex.mk (kernel.ι f) f (kernel.condition f)
       have T_exact : T.ShortExact := { exact := ShortComplex.exact_kernel f }
       let TS := T.map (ModuleCat.restrictScalars.{u} (e : R →+* S))
@@ -228,7 +230,7 @@ private theorem hasTorAmplitudeCanonical_single_of_0DJF
       (DerivedCategory.Q.obj ((CochainComplex.singleFunctor (ModuleCat.{u} R) 0).obj M)) a b := by
   let P := FaithfullyFlat.projResComplex M
   have hPle : P.IsStrictlyLE 0 := by
-    show CochainComplex.IsStrictlyLE
+    change CochainComplex.IsStrictlyLE
       ((CategoryTheory.ProjectiveResolution.of M).complex.extend
         ComplexShape.embeddingDownNat) 0
     infer_instance
@@ -239,7 +241,7 @@ private theorem hasTorAmplitudeCanonical_single_of_0DJF
     (CategoryTheory.ProjectiveResolution.of M).π'
   have hq : QuasiIso q := by
     dsimp [q]
-    show QuasiIso
+    change QuasiIso
       (HomologicalComplex.extendMap (CategoryTheory.ProjectiveResolution.of M).π
         ComplexShape.embeddingDownNat ≫ _)
     have hπ' : QuasiIso (HomologicalComplex.extendMap
@@ -304,7 +306,7 @@ private theorem hasTorAmplitude0DJF_single_localization_of_hasTorAmplitudeAt
           (ModuleCat.of B B))
         (TensorProduct.AlgebraTensorModule.rid B (Localization.AtPrime q)
           (Localization.AtPrime q))).toModuleIso
-    show restr.obj (ext.obj (ModuleCat.of B B)) ≅
+    change restr.obj (ext.obj (ModuleCat.of B B)) ≅
       restr.obj (ModuleCat.of (Localization.AtPrime q) (Localization.AtPrime q))
     exact restr.mapIso eExt
   exact hasTorAmplitude0DJF_of_isoComplex
@@ -320,17 +322,7 @@ private theorem exists_hasProjectiveDimensionLE_of_isPerfect_single (R : Type u)
     ∃ n : ℕ, HasProjectiveDimensionLE (ModuleCat.of R M) n := by
   obtain ⟨d, F, hF, hzeroF⟩ :=
     (StacksDraft.Perfect.isPerfectModule_iff_exists_finite_projective_resolution (R := R) M).mp h
-  let G : (isProjective (ModuleCat.{u} R)).LeftResolution (ModuleCat.of R M) :=
-    { complex := F.complex
-      property i := by
-        have _ : Module.Projective R (F.complex.X i) := (hF i).2
-        exact ModuleCat.projective_of_categoryTheory_projective (F.complex.X i)
-      π := F.π
-      quasiIso := F.quasiIso }
-  have hres : ∃ G : (isProjective (ModuleCat.{u} R)).LeftResolution (ModuleCat.of R M),
-      ∀ i, d < i → IsZero (G.complex.X i) := ⟨G, hzeroF⟩
-  exact ⟨d, ((CategoryTheory.hasProjectiveDimensionLE_tfae_leftResolution
-    (ModuleCat.of R M) d).out 2 1).mp hres⟩
+  exact ⟨d, F.hasProjectiveDimensionLE (fun i => (hF i).2) hzeroF⟩
 
 /-- **From a Tor-amplitude bound at a prime to finite projective dimension of the local rings.**
 If the structure of `B` as an `A`-module has Tor amplitude in `[a, b]` after localising at a
@@ -494,7 +486,7 @@ theorem exists_hasProjectiveDimensionLE_stalk_of_perfect {Z Y : Scheme.{u}} (i :
   obtain ⟨_, ⟨W, hW, rfl⟩, hzW, -⟩ := Y.isBasis_affineOpens.exists_subset_of_mem_open
     (Set.mem_univ (i.base z)) isOpen_univ
   obtain ⟨_, ⟨U, hU, rfl⟩, hzU, hUW⟩ := Z.isBasis_affineOpens.exists_subset_of_mem_open
-    hzW (i ⁻¹ᵁ W).2
+    hzW (i ⁻¹ᵁ W).is_open'
   let _ : Algebra Γ(Y, W) Γ(Z, U) := (i.appLE W U hUW).hom.toAlgebra
   let _ := Y.presheaf.algebra_section_stalk (⟨i.base z, hzW⟩ : W)
   let _ := Z.presheaf.algebra_section_stalk (⟨z, hzU⟩ : U)

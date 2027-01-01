@@ -16,8 +16,6 @@ open AlgebraicGeometry AlgebraicGeometry.Scheme
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [-instance] Stacks.SheafOfModules.coefficientSheafification
-
 attribute [-instance] Stacks.EtaleCohomology.etaleAbelianDirectImage_additive
 
 universe u w

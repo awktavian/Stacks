@@ -49,14 +49,14 @@ private theorem exists_pullback_iso_aux {X Y : Scheme.{u}}
     (hglobal : IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ fX.appTop))
     (hnodal : letI : X.Over (Spec (.of k)) := ⟨fX⟩
       Stacks.Curves.HasAtWorstNodalSingularities k X)
-    (N : X.Modules) (hNinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N)
-    (hN : ∀ ζ : genericPointsOne X, (∃ y : Y, ∀ x ∈ closure ({ζ.1} : Set X), c x = y) →
+    (N : X.Modules) (hNinv : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N)
+    (hN : ∀ ζ : genericPointsOne X, (∃ y : Y, ∀ x ∈ closure ({ζ.val} : Set X), c x = y) →
       @invertibleCurveDegree k _ (reducedComponent X ζ) (reducedComponentι X ζ ≫ fX)
           (@isProper_reducedComponentι_comp k _ X fX hproper ζ)
           (topologicalKrullDim_reducedComponent_le X hdim.le ζ)
           ((Scheme.Modules.pullback (reducedComponentι X ζ)).obj N)
           (@SheafOfModules.isInvertible_pullback _ _ (reducedComponentι X ζ) N hNinv) = 0) :
-    ∃ (N' : Y.Modules) (_ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N'),
+    ∃ (N' : Y.Modules) (_ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N'),
       Nonempty ((Scheme.Modules.pullback c).obj N' ≅ N) := by
   induction hseq with
   | identity X fX => exact ⟨N, hNinv, ⟨(Scheme.Modules.pullbackId X).app N⟩⟩
@@ -89,11 +89,11 @@ private theorem exists_pullback_iso_aux {X Y : Scheme.{u}}
     -- `N` has degree zero on the bridge, hence is trivial there
     obtain ⟨ζC, hζC, ψ, hψ, hψι⟩ :=
       Stacks.Curves.exists_genericPointsOne_reducedComponent_iso_of_isRationalBridge hdim hCb
-    have hdegR := hN ζC ⟨(c ≫ d).base ζC.1, fun x hx => by
+    have hdegR := hN ζC ⟨(c ≫ d).base ζC.val, fun x hx => by
       rw [Scheme.Hom.comp_apply, Scheme.Hom.comp_apply]
       congr 1
       have hxC : x ∈ (C.support : Set X) := hζC ▸ hx
-      have hζ : ζC.1 ∈ (C.support : Set X) := hζC ▸ subset_closure rfl
+      have hζ : ζC.val ∈ (C.support : Set X) := hζC ▸ subset_closure rfl
       exact Stacks.Curves.subsingleton_image_contraction_bridge hc ⟨x, hxC, rfl⟩ ⟨_, hζ, rfl⟩⟩
     have := isProper_reducedComponentι_comp k fX ζC
     have := SheafOfModules.isInvertible_pullback (reducedComponentι X ζC) N
@@ -104,7 +104,7 @@ private theorem exists_pullback_iso_aux {X Y : Scheme.{u}}
       hCb
     have hcongr : ∀ (f₁ f₂ : C.subscheme ⟶ Spec (.of k)) [IsProper f₁] [IsProper f₂],
         f₁ = f₂ → ∀ (h : topologicalKrullDim C.subscheme ≤ 1) (M : C.subscheme.Modules)
-          [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.2 M],
+          [SheafOfModules.IsInvertible C.subscheme.presheaf C.subscheme.ringCatSheaf.property M],
           invertibleCurveDegree k f₁ h M = invertibleCurveDegree k f₂ h M := by
       intro f₁ f₂ _ _ hf h M _
       subst hf
@@ -130,10 +130,10 @@ private theorem exists_pullback_iso_aux {X Y : Scheme.{u}}
     obtain ⟨M, hM, ⟨eM⟩⟩ :=
       Stacks.Curves.exists_pullback_iso_of_pullback_subschemeι_iso_unit_contraction_bridge hdim
         hnodal hc N eC
-    have hM' : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M :=
+    have hM' : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M :=
       Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hM
     -- the descended module has degree zero on the components contracted by `d`
-    have hNM : ∀ ζ₁ : genericPointsOne Y, (∃ z : Z, ∀ y ∈ closure ({ζ₁.1} : Set Y), d y = z) →
+    have hNM : ∀ ζ₁ : genericPointsOne Y, (∃ z : Z, ∀ y ∈ closure ({ζ₁.val} : Set Y), d y = z) →
         @invertibleCurveDegree k _ (reducedComponent Y ζ₁) (reducedComponentι Y ζ₁ ≫ fY)
           (@isProper_reducedComponentι_comp k _ Y fY hgp ζ₁)
           (topologicalKrullDim_reducedComponent_le Y hgdim.le ζ₁)
@@ -172,14 +172,14 @@ theorem IsIteratedContractionOfRationalBridges.exists_pullback_iso_of_invertible
     (hglobal : IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ fX.appTop))
     (hnodal : letI : X.Over (Spec (.of k)) := ⟨fX⟩;
       Stacks.Curves.HasAtWorstNodalSingularities k X)
-    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 N]
-    (hN : ∀ ζ : genericPointsOne X, (∃ y : Y, ∀ x ∈ closure ({ζ.1} : Set X), c x = y) →
+    (N : X.Modules) [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property N]
+    (hN : ∀ ζ : genericPointsOne X, (∃ y : Y, ∀ x ∈ closure ({ζ.val} : Set X), c x = y) →
       @invertibleCurveDegree k _ (reducedComponent X ζ) (reducedComponentι X ζ ≫ fX)
           (isProper_reducedComponentι_comp k fX ζ)
           (topologicalKrullDim_reducedComponent_le X hdim.le ζ)
           ((Scheme.Modules.pullback (reducedComponentι X ζ)).obj N)
           (SheafOfModules.isInvertible_pullback (reducedComponentι X ζ) N) = 0) :
-    ∃ (N' : Y.Modules) (_ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N'),
+    ∃ (N' : Y.Modules) (_ : SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N'),
       Nonempty ((Scheme.Modules.pullback c).obj N' ≅ N) := by
   exact exists_pullback_iso_aux hseq inferInstance hdim hglobal hnodal N inferInstance hN
 
@@ -191,8 +191,8 @@ theorem isAmple_of_invertibleCurveDegree_pullback_pos {X Y : Scheme.{u}}
     (fX : X ⟶ Spec (.of k)) (fY : Y ⟶ Spec (.of k)) [IsProper fX] [IsProper fY]
     (c : X ⟶ Y) (hc : c ≫ fY = fX) (hsurj : Function.Surjective c)
     (hdimX : topologicalKrullDim X ≤ 1) (hdimY : topologicalKrullDim Y ≤ 1)
-    (N' : Y.Modules) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N']
-    (hN : ∀ ζ : genericPointsOne X, ¬ (∃ y : Y, ∀ x ∈ closure ({ζ.1} : Set X), c x = y) →
+    (N' : Y.Modules) [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N']
+    (hN : ∀ ζ : genericPointsOne X, ¬ (∃ y : Y, ∀ x ∈ closure ({ζ.val} : Set X), c x = y) →
       0 < @invertibleCurveDegree k _ (reducedComponent X ζ) (reducedComponentι X ζ ≫ fX)
           (isProper_reducedComponentι_comp k fX ζ)
           (topologicalKrullDim_reducedComponent_le X hdimX ζ)

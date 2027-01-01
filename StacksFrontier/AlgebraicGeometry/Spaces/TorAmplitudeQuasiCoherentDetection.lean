@@ -38,14 +38,16 @@ The hypothesis `a ≤ b` of the source is not used.
 * [Stacks Project, Tag 08E9](https://stacks.math.columbia.edu/tag/08E9)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u d
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 
 namespace AlgebraicGeometry.Space
@@ -54,18 +56,16 @@ open Stacks.SheafOfModules (DerivedTensorProduct)
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- Condition (2) of Stacks 08IL does not depend on the derived tensor product it is read
 against. -/
 theorem HasTorAmplitudeOnQuasicoherent.of_derivedTensorProduct {X : AlgebraicSpaces B S hS}
-    {T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2)}
-    (T' : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
-    {E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)} {a b : ℤ}
-    (h : HasTorAmplitudeOnQuasicoherent B S hS X.2 T E a b) :
-    HasTorAmplitudeOnQuasicoherent B S hS X.2 T' E a b := fun M hM i hi => by
+    {T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property)}
+    (T' : DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property))
+    {E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)} {a b : ℤ}
+    (h : HasTorAmplitudeOnQuasicoherent B S hS X.property T E a b) :
+    HasTorAmplitudeOnQuasicoherent B S hS X.property T' E a b := fun M hM i hi => by
   obtain ⟨e⟩ := DerivedTensorProduct.nonempty_tensorSingleIso T T' E M
   exact (h M hM i hi).of_iso ((DerivedCategory.homologyFunctor _ i).mapIso e.symm)
 
@@ -83,20 +83,20 @@ quasi-separated (`AlgebraicGeometry.Space.hasTorAmplitudeOnQuasicoherent_chart`)
 @[stacks 08IL]
 theorem hasTorAmplitude_iff_hasTorAmplitudeOnQuasicoherent_standardModel
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.1 X.2))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (hE : QcohDerived B S hS X E)
+    (X : AlgebraicSpaces B S hS) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (T : DerivedTensorProduct (smallEtaleRingedSite B S hS X.obj X.property))
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (hE : QcohDerived B S hS X E)
     (a b : ℤ) :
     DerivedTensorProduct.HasTorAmplitude T E a b ↔
-      HasTorAmplitudeOnQuasicoherent B S hS X.2 T E a b := by
-  refine ⟨hasTorAmplitudeOnQuasicoherent_of_hasTorAmplitude B S hS X.2 T E a b, fun h => ?_⟩
+      HasTorAmplitudeOnQuasicoherent B S hS X.property T E a b := by
+  refine ⟨hasTorAmplitudeOnQuasicoherent_of_hasTorAmplitude B S hS X.property T E a b, fun h => ?_⟩
   refine (DerivedTensorProduct.hasTorAmplitude_congr (smallEtaleDerivedTensorProduct B S hS X) T
     E a b).mp ?_
   have h₀ := h.of_derivedTensorProduct (smallEtaleDerivedTensorProduct B S hS X)
   refine hasTorAmplitude_of_forall_isAffineChart B S hS X E a b fun A hA => ?_
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj A)) := hA
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj A)) := hA
   exact hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent_representedAffine B S hS
-    ((SmallEtale.toOver B S hS X.1).obj A) _
+    ((SmallEtale.toOver B S hS X.obj).obj A) _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS X A) E hE) a b
     (hasTorAmplitudeOnQuasicoherent_chart B S hS hZ X hXqs E a b h₀ A hA)
 

@@ -181,7 +181,7 @@ theorem homOf_projector (M : ChowMotiveCat k) : homOf 0 M.projector = M.p :=
 theorem projector_comp_projector (M : ChowMotiveCat k) :
     (canonicalCorrespondenceCompositionData k).comp M.projector M.projector = M.projector := by
   apply homOf_injective 0
-  show homOf (0 + 0) _ = _
+  change homOf (0 + 0) _ = _
   rw [← homOf_comp_homOf, homOf_projector, M.idem]
 
 /-- The scheme of the motive `(X, p, m)` is `X`. -/
@@ -210,7 +210,7 @@ theorem mk'_twist (X : (SmoothProjectiveScheme k).FullSubcategory) (p : SmoothPr
 theorem mk'_eta (M : ChowMotiveCat k) :
     mk' M.scheme M.projector (projector_comp_projector M) M.twist = M := by
   obtain ⟨X, p, p_mem, idem, m⟩ := M
-  show TwistedKaroubi.mk _ _ _ _ _ = _
+  change TwistedKaroubi.mk _ _ _ _ _ = _
   congr
   exact homOf_projector _
 
@@ -249,7 +249,7 @@ theorem mem_corrHom_iff {M N : ChowMotiveCat k}
           (0 + (N.twist - M.twist) + 0)
           ((canonicalCorrespondenceCompositionData k).comp
             ((canonicalCorrespondenceCompositionData k).comp M.projector c) N.projector) := by
-  show homOf _ a ∈ TwistedKaroubi.homSubmodule M N ↔ _
+  change homOf _ a ∈ TwistedKaroubi.homSubmodule M N ↔ _
   rw [TwistedKaroubi.mem_homSubmodule_iff]
   constructor
   · rintro ⟨b, hb, hab⟩
@@ -270,32 +270,32 @@ def homEquiv (M N : ChowMotiveCat k) : (M ⟶ N) ≃ₗ[ℚ] corrHom M N where
   toFun f := ⟨component _ f.val, by
     change homOf (N.twist - M.twist) (component (N.twist - M.twist) f.val) ∈
       TwistedKaroubi.homSubmodule M N
-    rw [homOf_component f.2.1]
-    exact f.2⟩
-  invFun c := TwistedKaroubi.Hom.mk (homOf _ c.1) c.2
-  left_inv f := TwistedKaroubi.hom_ext (homOf_component f.2.1)
-  right_inv c := Subtype.ext (component_homOf c.1)
+    rw [homOf_component f.property.1]
+    exact f.property⟩
+  invFun c := TwistedKaroubi.Hom.mk (homOf _ c.val) c.property
+  left_inv f := TwistedKaroubi.hom_ext (homOf_component f.property.1)
+  right_inv c := Subtype.ext (component_homOf c.val)
   map_add' f g := Subtype.ext (map_add (component _) f.val g.val)
   map_smul' r f := Subtype.ext (map_smul (component _) r f.val)
 
 /-- The correspondence of a morphism `f : M ⟶ N` is the degree-`(n - m)` component of `f`. -/
 @[simp]
 theorem homEquiv_apply_coe {M N : ChowMotiveCat k} (f : M ⟶ N) :
-    (homEquiv M N f).1 = component _ f.val :=
+    (homEquiv M N f).val = component _ f.val :=
   rfl
 
 /-- The image in the total module of the correspondence of `f : M ⟶ N` is the underlying
 morphism of `f`. -/
 theorem homOf_homEquiv {M N : ChowMotiveCat k} (f : M ⟶ N) :
-    homOf _ (homEquiv M N f).1 = f.val :=
-  homOf_component f.2.1
+    homOf _ (homEquiv M N f).val = f.val :=
+  homOf_component f.property.1
 
 /-- The identity morphism of the motive `(X, p, m)` is the projector `p` (compared after
 `DirectSum.of`, the degree `m - m` being `0`). -/
 @[stacks 0FGA "the identity of (X, p, m) is p"]
 theorem homEquiv_id (M : ChowMotiveCat k) :
     DirectSum.of (fun i ↦ SmoothProjectiveCorr M.scheme M.scheme i) (M.twist - M.twist)
-        (homEquiv M M (𝟙 M)).1 =
+        (homEquiv M M (𝟙 M)).val =
       DirectSum.of (fun i ↦ SmoothProjectiveCorr M.scheme M.scheme i) 0 M.projector := by
   rw [of_eq_of_iff_homOf_eq]
   rw [homOf_homEquiv, homOf_projector]
@@ -308,11 +308,11 @@ equal). -/
 @[stacks 0FGA "composition of morphisms of motives is composition of correspondences"]
 theorem homEquiv_comp {M N P : ChowMotiveCat k} (f : M ⟶ N) (g : N ⟶ P) :
     DirectSum.of (fun i ↦ SmoothProjectiveCorr M.scheme P.scheme i) (P.twist - M.twist)
-        (homEquiv M P (f ≫ g)).1 =
+        (homEquiv M P (f ≫ g)).val =
       DirectSum.of (fun i ↦ SmoothProjectiveCorr M.scheme P.scheme i)
         ((N.twist - M.twist) + (P.twist - N.twist))
-        ((canonicalCorrespondenceCompositionData k).comp (homEquiv M N f).1
-          (homEquiv N P g).1) := by
+        ((canonicalCorrespondenceCompositionData k).comp (homEquiv M N f).val
+          (homEquiv N P g).val) := by
   rw [of_eq_of_iff_homOf_eq]
   rw [homOf_homEquiv, ← homOf_comp_homOf, homOf_homEquiv, homOf_homEquiv]
   rfl
@@ -365,7 +365,7 @@ theorem h_obj_twist (X : (SmoothProjectiveScheme k).FullSubcategory) :
 `[Γ_f] ∈ Corr⁰(X, Y)`. -/
 @[stacks 0FGA "h(f) = [Gamma_f]"]
 theorem homEquiv_h_map {X Y : (SmoothProjectiveScheme k).FullSubcategory} (f : Y ⟶ X) :
-    (homEquiv _ _ ((h k).map f.op)).1 = graphCorrespondenceSP f :=
+    (homEquiv _ _ ((h k).map f.op)).val = graphCorrespondenceSP f :=
   component_homOf (r := 0) (graphCorrespondenceSP f)
 
 /-! ### Tate motives -/

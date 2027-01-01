@@ -141,9 +141,7 @@ open CochainComplex CochainComplex.HomComplex
 
 universe u
 
-attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
   PresheafOfModules.pushforward
@@ -157,7 +155,6 @@ attribute [local implicit_reducible]
   SheafOfModules.overFunctor
   SheafOfModules.toSheaf
   SheafOfModules.forget
-  TopCat.Sheaf
   structureSheafRing
   RingedSpaceModuleAdjunction.modulePushforward
   _root_.internalHom
@@ -166,7 +163,6 @@ attribute [local implicit_reducible]
   _root_.ORestr
   Stacks.SheafOfModules.InternalHom.internalHomSecondFunctor
 
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 namespace Stacks.PresheafOfModules.InternalHom
 
@@ -197,6 +193,7 @@ def internalHomPrecomp {F F' : _root_.SheafOfModules.{u} (Tensor.ringSheaf O)} (
       (internalHomSecondFunctor.{u, u, u, u} J O F).obj G :=
   ⟨Stacks.PresheafOfModules.InternalHom.internalHomMapLeft O.obj f.val⟩
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- On sections over `U`, precomposition in the first variable of the internal Hom is
 precomposition with the restriction of the inducing morphism. -/
 theorem internalHomPrecomp_val_app
@@ -208,6 +205,7 @@ theorem internalHomPrecomp_val_app
       (_root_.restrFun O.obj U).map f.val ≫ α :=
   rfl
 
+omit [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- On sections over `U`, the covariant action of the internal Hom in its second variable is
 postcomposition with the restriction of the inducing morphism. -/
 theorem internalHomSecondFunctor_map_val_app

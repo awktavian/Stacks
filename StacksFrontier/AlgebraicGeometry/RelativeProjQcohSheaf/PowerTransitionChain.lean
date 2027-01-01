@@ -205,7 +205,7 @@ degree over `f : T ⟶ S` are *cofinally equal* when, after the transitions
 `F_d(T) → F_e(T)` into some common multiple `e` of their degrees, their classes are already
 equal in `F_e(T)`. -/
 def CofinallyEqual (x y : PositiveQuadruple f A) : Prop :=
-  ∃ (e a a' : ℤ) (ha : 0 < a) (ha' : 0 < a') (h : a * x.1.1 = e) (h' : a' * y.1.1 = e),
+  ∃ (e a a' : ℤ) (ha : 0 < a) (ha' : 0 < a') (h : a * x.1.val = e) (h' : a' * y.1.val = e),
     Fd.congrDegree h (Fd.scale ha (Fd.mk f x.2)) =
       Fd.congrDegree h' (Fd.scale ha' (Fd.mk f y.2))
 
@@ -213,7 +213,7 @@ def CofinallyEqual (x y : PositiveQuadruple f A) : Prop :=
 degree for `x, y` and one for `y, z` are carried into a single one by two further transitions,
 which compose by `Fd.congrDegree_scale_congrDegree_scale`. -/
 theorem cofinallyEqual_equivalence : Equivalence (CofinallyEqual (f := f) (A := A)) where
-  refl x := ⟨1 * x.1.1, 1, 1, one_pos, one_pos, rfl, rfl, rfl⟩
+  refl x := ⟨1 * x.1.val, 1, 1, one_pos, one_pos, rfl, rfl, rfl⟩
   symm := fun ⟨e, a, a', ha, ha', h, h', hEq⟩ => ⟨e, a', a, ha', ha, h', h, hEq.symm⟩
   trans := by
     rintro x y z ⟨e₁, a, a', ha, ha', h, h', eq₁⟩ ⟨e₂, b, b', hb, hb', k, k', eq₂⟩
@@ -232,11 +232,12 @@ theorem unionRel_le_cofinallyEqual :
   intro x y hxy
   induction hxy with
   | @strict c P Q h =>
-      exact ⟨1 * c.1, 1, 1, one_pos, one_pos, rfl, rfl, by rw [(Fd.mk_eq_mk_iff P Q).mpr h]⟩
+      exact ⟨1 * c.val, 1, 1, one_pos, one_pos, rfl, rfl, by rw [(Fd.mk_eq_mk_iff P Q).mpr h]⟩
   | @equivalent c c' P Q h =>
-      refine ⟨c'.1 * c.1, c'.1, c.1, c'.2, c.2, rfl, mul_comm c.1 c'.1, ?_⟩
+      refine ⟨c'.val * c.val, c'.val, c.val, c'.property, c.property, rfl,
+          mul_comm c.val c'.val, ?_⟩
       rw [Fd.congrDegree_self]
-      exact Fd.scale_eq_of_equivalent c.2 c'.2 h
+      exact Fd.scale_eq_of_equivalent c.property c'.property h
 
 /-! ### The colimit statement -/
 

@@ -271,32 +271,24 @@ public abbrev toZariskiToposHom :
 
 /-! ### The pullback of modules along `ε` -/
 
-/-- The pushforward of sheaves of modules along `ε` is a right adjoint, the associated-module
-functor of Stacks 03DU (4) being its left adjoint.
-
-This is `AlgebraicGeometry.SmallEtale.associatedModuleAdjunction` read at the spelling the
-pullback of Stacks 03D6 asks for.  The restatement is needed because the target of `fSharpRing`
-is spelled with `Functor.sheafPushforwardContinuous`, which does not unfold at instance
-transparency. -/
-public instance sheafPushforward_toZariskiRingedToposHom_isRightAdjoint :
-    (SheafOfModules.pushforward.{u}
-      (toZariskiRingedToposHom B S hS).fSharpRing).IsRightAdjoint :=
-  (associatedModuleAdjunction B S hS).isRightAdjoint
-
 /-- Sheafification of abelian presheaves on the small étale site, at the spelling
 `(ringedTopos B S hS).J` rather than `topology B S hS`.  `AlgebraicGeometry.SmallEtale.ringedTopos`
 does not unfold at instance transparency, so the instance
 `AlgebraicGeometry.SmallEtale.hasWeakSheafify_smallEtale` is not found at that spelling. -/
-public instance hasWeakSheafify_ringedTopos_J :
+public theorem hasWeakSheafify_ringedTopos_J :
     HasWeakSheafify (ringedTopos B S hS).J AddCommGrpCat.{u} :=
   (inferInstance : HasWeakSheafify (topology B S hS) AddCommGrpCat.{u})
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasWeakSheafify_ringedTopos_J
 
 /-- Local bijectivity of the weak equivalences of abelian presheaves on the small étale site, at
 the `(ringedTopos B S hS).J` spelling, for the same reason as
 `hasWeakSheafify_ringedTopos_J`. -/
-public instance wEqualsLocallyBijective_ringedTopos_J :
+public theorem wEqualsLocallyBijective_ringedTopos_J :
     (ringedTopos B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
   (inferInstance : (topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u})
+
+attribute [local instance] AlgebraicGeometry.SmallEtale.wEqualsLocallyBijective_ringedTopos_J
 
 /-- **Stacks 03D6, part (2), at `ε`.** The pullback of sheaves of modules along `ε`, in the
 general form of
@@ -310,29 +302,13 @@ not necessarily commutative rings is `AlgebraicGeometry.SmallEtale.structureMap`
 
 The point of the statement is the *left* hand side.  Stacks 03D6, part (2) in the form stated for
 `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos` is not typeable at `ε` at all, requiring
-both ringed topoi to be `RingedTopos.{w, w, w}` while the small étale site of a scheme is a
-`RingedTopos.{u, u + 1, u}`; the general form is, and at `ε` it is the functor the development
+both ringed topoi to be `RingedSite.{w, w, w}` while the small étale site of a scheme is a
+`RingedSite.{u + 1, u, u}`; the general form is, and at `ε` it is the functor the development
 already uses. -/
 public theorem pullbackToposGeneral_toZariskiRingedToposHom :
     (toZariskiRingedToposHom B S hS).pullbackToposGeneral = associatedModule B S hS := rfl
 
 /-! ### What the exactness of `ε^*` reduces to -/
-
-/-- Sheafification of abelian presheaves on the small étale site, at the
-`(smallEtaleRingedSite B S hS).toRingedTopos.J` spelling.  This is the spelling the
-morphism of ringed topoi attached to a `RingedSite.HomGeneral` is stated at, and neither
-`AlgebraicGeometry.smallEtaleRingedSite` nor `AlgebraicGeometry.RingedSite.toRingedTopos`
-unfolds at instance transparency. -/
-public instance hasWeakSheafify_toRingedTopos_addCommGrpCat :
-    HasWeakSheafify (smallEtaleRingedSite B S hS).toRingedTopos.J AddCommGrpCat.{u} :=
-  (inferInstance : HasWeakSheafify (topology B S hS) AddCommGrpCat.{u})
-
-/-- Local bijectivity of the weak equivalences of abelian presheaves on the small étale site,
-at the `(smallEtaleRingedSite B S hS).toRingedTopos.J` spelling. -/
-public instance wEqualsLocallyBijective_toRingedTopos_addCommGrpCat :
-    (smallEtaleRingedSite B S hS).toRingedTopos.J.WEqualsLocallyBijective
-      AddCommGrpCat.{u} :=
-  (inferInstance : (topology B S hS).WEqualsLocallyBijective AddCommGrpCat.{u})
 
 /-- **Stacks 04JC, second assertion, read at `ε`.**  The pullback of sheaves of modules along
 the morphism of ringed topoi attached to `ε` is exact as soon as the inverse-image form of its

@@ -91,7 +91,7 @@ theorem exists_primeIdealOf_eq (hU : IsAffineOpen U) (m : Ideal Γ(X, U)) (hm : 
 theorem notMem_primeIdealOf_of_mem_basicOpen (hU : IsAffineOpen U) (g : Γ(X, U)) (y : U)
     (hyg : (y : X) ∈ X.basicOpen g) : g ∉ (hU.primeIdealOf y).asIdeal := by
   have h₁ : hU.primeIdealOf y ∈ hU.fromSpec ⁻¹ᵁ X.basicOpen g := by
-    show hU.fromSpec (hU.primeIdealOf y) ∈ X.basicOpen g
+    change hU.fromSpec (hU.primeIdealOf y) ∈ X.basicOpen g
     rw [hU.fromSpec_primeIdealOf y]
     exact hyg
   rw [hU.fromSpec_preimage_basicOpen] at h₁
@@ -136,8 +136,8 @@ theorem isKoszulRegular_of_isKoszulRegularSequenceOn (hU : IsAffineOpen U)
   obtain ⟨y, hmy⟩ := exists_primeIdealOf_eq X hU m hm
   have hz' : Koszul.d (Koszul.seqDual (resFamily X.toRingedSpace (le_refl U) f)) n z = 0 := by
     rw [resFamily_self]; exact hz
-  obtain ⟨W, hWU, hyW, w, hw⟩ := h U (le_refl U) n z hz' y.1 y.2
-  obtain ⟨g, hgW, hyg⟩ := hU.exists_basicOpen_le (⟨y.1, hyW⟩ : W) y.2
+  obtain ⟨W, hWU, hyW, w, hw⟩ := h U (le_refl U) n z hz' y.val y.property
+  obtain ⟨g, hgW, hyg⟩ := hU.exists_basicOpen_le (⟨y.val, hyW⟩ : W) y.property
   have := hU.isLocalization_basicOpen g
   obtain ⟨t, htT, hta⟩ := exists_smul_mem_range_d (Submonoid.powers g) Γ(X, X.basicOpen g) f n z
     (extRes_mem_range_d_of_witness X U f (hWU.trans (le_refl U)) g hgW n z w hw)

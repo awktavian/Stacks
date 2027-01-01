@@ -132,6 +132,18 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+local instance hasPullbacks_presheaf_Radicial (B : BigFppfSite.{u}) (S : Scheme.{u})
+    (hS : B.Contains S) : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Shortcut for a single pullback of presheaves on the big fppf site over `S`. -/
+local instance (priority := high) hasPullback_presheaf_Radicial (B : BigFppfSite.{u})
+    (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- **Stacks 0481.** A morphism of algebraic spaces over `S` is *radicial* if for every
 field `k` in the chosen site and every `k`-valued point of the target, the reduction of the
 fibre is either empty or is represented, over `Spec(k)`, by the spectrum of a purely
@@ -288,7 +300,7 @@ private theorem eq_of_isRadicial_section
   let p₂ : yoneda.obj T ⟶ P := pullback.lift (𝟙 _) iy (by simp [hcomp, g, iy])
   have liftZ (p : yoneda.obj T ⟶ P) : ∃ r : yoneda.obj T ⟶ Z.toFunctor, r ≫ Z.ι = p :=
     exists_lift_reducedClosedSubspace_yoneda B S hS hP (by
-      show IsReduced (Spec (.of K))
+      change IsReduced (Spec (.of K))
       infer_instance) p
   obtain ⟨r₁, hr₁⟩ := liftZ p₁
   obtain ⟨r₂, hr₂⟩ := liftZ p₂
@@ -304,10 +316,10 @@ private theorem eq_of_isRadicial_section
         (r ≫ e.hom) ≫ yoneda.map m = 𝟙 _ := by
       rw [hproj.symm]
       simpa [Category.assoc] using hr
-    have hr : r₁ = r₂ := (cancel_mono e.hom).mp <|
+    have hr : r₁ = r₂ := (Iso.cancel_iso_hom_right _ _ e).mp <|
       eq_of_comp_yoneda_map_eq_id B S hS m eT eU hstruct
-        (hsection r₁ (by rw [hr₁]; simp [p₁, pullback.lift_fst]))
-        (hsection r₂ (by rw [hr₂]; simp [p₂, pullback.lift_fst]))
+        (hsection r₁ (by rw [hr₁]; simp [p₁]))
+        (hsection r₂ (by rw [hr₂]; simp [p₂]))
     have hp : p₁ = p₂ := by rw [← hr₁, ← hr₂, hr]
     have hix : ix = iy := by
       simpa [p₁, p₂, pullback.lift_snd] using congrArg (fun q => q ≫ pullback.snd g f) hp
@@ -390,7 +402,7 @@ private theorem subsingleton_points_yoneda_of_isoSpec
     (eT : (BigFppfOver.toScheme B S hS).obj T ≅ Spec (.of k)) :
     Subsingleton (points B S hS (yoneda.obj T)) := by
   have h1 : Subsingleton (Spec (.of k)) := by
-    show Subsingleton (PrimeSpectrum k); infer_instance
+    change Subsingleton (PrimeSpectrum k); infer_instance
   have h2 : Subsingleton ((BigFppfOver.toScheme B S hS).obj T) :=
     ⟨fun x y => eT.hom.injective (h1.elim _ _)⟩
   exact (pointsEquivScheme B S hS T).subsingleton
@@ -422,7 +434,7 @@ private theorem isClosedImmersion_of_isImmersion_of_isSurjective
   have : Surjective ((BigFppfOver.toScheme B S hS).map snd) :=
     ((presheafSurjective_iff_isSurjective B S hS hF hG h himm.rep).2
       hsurj).property g fst snd hp
-  show _root_.AlgebraicGeometry.IsClosedImmersion
+  change _root_.AlgebraicGeometry.IsClosedImmersion
     ((BigFppfOver.toScheme B S hS).map snd)
   rw [_root_.AlgebraicGeometry.IsClosedImmersion.iff_isPreimmersion]
   refine ⟨inferInstance, ?_⟩
@@ -444,7 +456,7 @@ private theorem universallyInjective_map_of_universallyInjective_yoneda
     intro y
     obtain ⟨x, hx⟩ := hd (pointsMap B S hS _ (PreservesPullback.iso yoneda m m).hom y)
     refine ⟨x, (pointsEquivOfIso B S hS (PreservesPullback.iso yoneda m m)).injective ?_⟩
-    show pointsMap B S hS _ (PreservesPullback.iso yoneda m m).hom
+    change pointsMap B S hS _ (PreservesPullback.iso yoneda m m).hom
       (pointsMap B S hS _ (yoneda.map (pullback.diagonal m)) x) = _
     rw [← pointsMap_comp_apply, map_diagonal_comp_preservesPullbackIso]
     exact hx
@@ -538,7 +550,7 @@ theorem isRadicial_of_universallyInjective_of_isDecent
   let hP : IsAlgebraicSpace B S hS P :=
     isAlgebraicSpace_pullback B S hS g f (isAlgebraicSpace_yoneda B S hS T) hX hY
   let Z := reducedClosedSubspace B S hS P hP Set.univ isClosed_univ
-  show IsEmpty (points B S hS Z.toFunctor) ∨ _
+  change IsEmpty (points B S hS Z.toFunctor) ∨ _
   have hPsub := subsingleton_points_pullback_of_universallyInjective B S hS f hinj eT g
   have hZalg : IsAlgebraicSpace B S hS Z.toFunctor :=
     (isClosedSubspace_reducedClosedSubspace B S hS P hP Set.univ isClosed_univ).1
@@ -558,6 +570,8 @@ theorem isRadicial_of_universallyInjective_of_isDecent
   right
   obtain ⟨M, L, hL, ⟨eU⟩, ⟨e⟩⟩ :=
     exists_iso_yoneda_spec_of_subsingleton_points B S hS hZalg hZdec hne hZsub hZred
+  have hZι : Mono Z.ι := inferInstance
+  have : Mono (e.inv ≫ Z.ι) := mono_comp _ _
   obtain ⟨m, inst, hpure, hm, hstr⟩ :=
     exists_isPurelyInseparable_of_mono_pullback B S hS hX hY f hinj eU eT g (e.inv ≫ Z.ι)
   exact ⟨L, hL, inst, hpure, M, m, eU, e, by simpa using hm.symm, hstr⟩
@@ -658,7 +672,7 @@ theorem isSurjective_of_isWeaklyRadicial
     rw [pointsMap_class]
     refine FieldValuedPoint.class_eq_class_of_hasCommonExtension B S hS Y
       ⟨p, ⟨𝟙 _, ?_⟩, FieldValuedPoint.dominates_refl B S hS Y p⟩
-    show Y.map (𝟙 (Opposite.op T)) (g.app (Opposite.op T) (𝟙 T)) = p.value
+    change Y.map (𝟙 (Opposite.op T)) (g.app (Opposite.op T) (𝟙 T)) = p.value
     simpa using hval
   calc pointsMap B S hS X f (pointsMap B S hS (pullback g f) (pullback.snd g f) z)
       = pointsMap B S hS (pullback g f) (pullback.snd g f ≫ f) z := by
@@ -739,7 +753,7 @@ condition (1) of Stacks 03JU, which is equivalent to condition (4): a monomorphi
 spectrum of a field `L` representing the point. The composite `Spec(L) ⟶ Spec(K)` is
 universally injective, a monomorphism being universally injective, so `K ⊂ L` is purely
 inseparable, exactly as in the proof of Stacks 0484. -/
-@[stacks 049E "analogue of 0484: (β) + universally injective + surjective ⇒ weakly radicial"]
+@[stacks 049E "corrected form of the analogue of 0484, with surjectivity added"]
 theorem isWeaklyRadicial_of_universallyInjective_of_hasPropertyBeta
     {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
@@ -814,7 +828,7 @@ theorem exists_universallyInjective_hasPropertyBeta_not_isWeaklyRadicial
     exact max_lt B.aleph0_lt_cutoff (lt_of_le_of_lt (by simp) B.aleph0_lt_cutoff)
   let E : BigFppfOver B S hS := Over.mk (⟨e ≫ s⟩ : B.obj hE ⟶ B.obj hS)
   have hEmpty : IsEmpty ((BigFppfOver.toScheme B S hS).obj E) := by
-    show IsEmpty (PrimeSpectrum PUnit.{u + 1})
+    change IsEmpty (PrimeSpectrum PUnit.{u + 1})
     infer_instance
   let m : E ⟶ T := Over.homMk (ObjectProperty.homMk e) rfl
   refine ⟨yoneda.obj E, yoneda.obj T, isAlgebraicSpace_yoneda B S hS E,

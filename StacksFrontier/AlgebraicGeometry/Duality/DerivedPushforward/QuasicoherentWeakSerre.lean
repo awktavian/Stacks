@@ -133,7 +133,7 @@ theorem isQuasicoherent_X₂_of_shortExact {X : Scheme.{u}} {S : ShortComplex X.
   refine isQuasicoherent_of_restrict_affineOpens _ fun V ↦ ?_
   obtain ⟨hS', h₁', h₃'⟩ :=
     shortExact_map_restrictFunctor_isQuasicoherent (V : X.Opens).ι hS h₁ h₃
-  exact isQuasicoherent_X₂_of_shortExact_of_isoSpec V.2.isoSpec hS' h₁' h₃'
+  exact isQuasicoherent_X₂_of_shortExact_of_isoSpec V.property.isoSpec hS' h₁' h₃'
 
 /-! ### The weak Serre subcategory -/
 

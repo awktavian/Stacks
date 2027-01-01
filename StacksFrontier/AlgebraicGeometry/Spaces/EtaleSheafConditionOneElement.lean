@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Limits.Yoneda
 public import Mathlib.CategoryTheory.Sites.EqualizerSheafCondition
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleComparison
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Computing a sheaf on the spaces-étale site from its restriction to the scheme charts
@@ -94,7 +95,7 @@ and a morphism `V → U` of the spaces-étale site which is étale and surjectiv
 one-element family `{V → U}` is a covering family of the spaces-étale site of `X`. -/
 @[stacks 03H7 "the one-element covering by a scheme"]
 theorem exists_etaleChart_singleton_covering (U : SpacesEtale B S hS X) :
-    ∃ (V : SmallEtale B S hS X.1) (f : (comparisonFunctor B S hS X).obj V ⟶ U),
+    ∃ (V : SmallEtale B S hS X.obj) (f : (comparisonFunctor B S hS X).obj V ⟶ U),
       IsEtale B S hS ((SpacesEtale.toSpaces B S hS X).map f).hom ∧
       IsSurjective B S hS ((SpacesEtale.toSpaces B S hS X).map f).hom ∧
       SpacesEtale.IsCovering B S hS X ⟨U, PreZeroHypercover.singleton.{u + 1} f⟩ := by
@@ -104,7 +105,7 @@ theorem exists_etaleChart_singleton_covering (U : SpacesEtale B S hS X) :
   have hbEtale : IsEtale B S hS (a ≫ (((SpacesEtale.inclusion B S hS X).obj U).hom.hom)) :=
     isEtale_comp B S hS haEtale U.property
   have hsurj : IsSurjective B S hS a :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS Usp.1 Usp.property T a).mp hasurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS Usp.obj Usp.property T a).mp hasurj
   refine ⟨⟨CostructuredArrow.mk (a ≫ (((SpacesEtale.inclusion B S hS X).obj U).hom.hom)),
       presheaf_etale_of_isEtale B S hS hbEtale⟩,
     ObjectProperty.homMk (Over.homMk (ObjectProperty.homMk a) rfl), haEtale, hsurj,
@@ -113,7 +114,7 @@ theorem exists_etaleChart_singleton_covering (U : SpacesEtale B S hS X) :
 /-- The one-element covering of `AlgebraicGeometry.Space.exists_etaleChart_singleton_covering`
 generates a covering sieve of the spaces-étale topology. -/
 theorem singleton_generate_mem_topology {U : SpacesEtale B S hS X}
-    {V : SmallEtale B S hS X.1} (f : (comparisonFunctor B S hS X).obj V ⟶ U)
+    {V : SmallEtale B S hS X.obj} (f : (comparisonFunctor B S hS X).obj V ⟶ U)
     (hf : SpacesEtale.IsCovering B S hS X ⟨U, PreZeroHypercover.singleton.{u + 1} f⟩) :
     Sieve.generate (Presieve.singleton f) ∈ SpacesEtale.topology B S hS X U := by
   rw [show Presieve.singleton f = (PreZeroHypercover.singleton.{u + 1} f).presieve₀ from
@@ -125,7 +126,7 @@ theorem singleton_generate_mem_topology {U : SpacesEtale B S hS X}
 /-- The fibre product of a scheme over an algebraic space `Y` with itself is a scheme, and
 one projection is étale as soon as the given morphism is. -/
 theorem exists_isPullback_yoneda_self_of_isEtale (V' : BigFppfOver B S hS)
-    (Y : AlgebraicSpaces B S hS) (u : yoneda.obj V' ⟶ Y.1) (hu : IsEtale B S hS u) :
+    (Y : AlgebraicSpaces B S hS) (u : yoneda.obj V' ⟶ Y.obj) (hu : IsEtale B S hS u) :
     ∃ (W' : BigFppfOver B S hS) (p' q' : W' ⟶ V'),
       IsPullback (yoneda.map p') (yoneda.map q') u u ∧ IsEtale B S hS (yoneda.map p') := by
   have huPre : (MorphismProperty.inverseImage
@@ -146,12 +147,12 @@ of `X` and a pair of morphisms `p, q : W → V` of the *small* étale site whose
 comparison functor exhibit `W` as the fibre product `V ×_U V` in the spaces-étale site. -/
 @[stacks 03H7 "the fibre product is a scheme"]
 theorem exists_etaleChart_isPullback_self (U : SpacesEtale B S hS X)
-    (V : SmallEtale B S hS X.1) (f : (comparisonFunctor B S hS X).obj V ⟶ U) :
-    ∃ (W : SmallEtale B S hS X.1) (p q : W ⟶ V),
+    (V : SmallEtale B S hS X.obj) (f : (comparisonFunctor B S hS X).obj V ⟶ U) :
+    ∃ (W : SmallEtale B S hS X.obj) (p q : W ⟶ V),
       IsPullback ((comparisonFunctor B S hS X).map p)
         ((comparisonFunctor B S hS X).map q) f f := by
   have hwf : ((SpacesEtale.toSpaces B S hS X).map f).hom ≫
-      (((SpacesEtale.inclusion B S hS X).obj U).hom.hom) = V.1.hom :=
+      (((SpacesEtale.inclusion B S hS X).obj U).hom.hom) = V.obj.hom :=
     congrArg (fun k => k.hom) ((SpacesEtale.inclusion B S hS X).map f).w
   have huEtale : IsEtale B S hS (((SpacesEtale.toSpaces B S hS X).map f).hom) :=
     isEtale_of_isEtale_over B S hS
@@ -160,14 +161,14 @@ theorem exists_etaleChart_isPullback_self (U : SpacesEtale B S hS X)
       (((SpacesEtale.inclusion B S hS X).obj ((comparisonFunctor B S hS X).obj V)).hom.hom)
       (((SpacesEtale.inclusion B S hS X).obj U).hom.hom)
       ((comparisonFunctor B S hS X).obj V).property U.property hwf
-  obtain ⟨W', p', q', hpb, hp'⟩ := exists_isPullback_yoneda_self_of_isEtale B S hS V.1.left
+  obtain ⟨W', p', q', hpb, hp'⟩ := exists_isPullback_yoneda_self_of_isEtale B S hS V.obj.left
     ((SpacesEtale.toSpaces B S hS X).obj U) (((SpacesEtale.toSpaces B S hS X).map f).hom)
     huEtale
-  have hWEtale : IsEtale B S hS (yoneda.map p' ≫ V.1.hom) :=
-    isEtale_comp B S hS hp' (isEtale_of_presheaf_etale B S hS V.2)
-  have hcomm : yoneda.map q' ≫ V.1.hom = yoneda.map p' ≫ V.1.hom := by
+  have hWEtale : IsEtale B S hS (yoneda.map p' ≫ V.obj.hom) :=
+    isEtale_comp B S hS hp' (isEtale_of_presheaf_etale B S hS V.property)
+  have hcomm : yoneda.map q' ≫ V.obj.hom = yoneda.map p' ≫ V.obj.hom := by
     rw [← hwf]; erw [← Category.assoc, ← Category.assoc, hpb.w]
-  refine ⟨⟨CostructuredArrow.mk (yoneda.map p' ≫ V.1.hom),
+  refine ⟨⟨CostructuredArrow.mk (yoneda.map p' ≫ V.obj.hom),
       presheaf_etale_of_isEtale B S hS hWEtale⟩,
     ObjectProperty.homMk (CostructuredArrow.homMk p' rfl),
     ObjectProperty.homMk (CostructuredArrow.homMk q' hcomm), ?_⟩
@@ -182,7 +183,7 @@ variable {A : Type w} [Category.{w'} A]
 an étale scheme chart `V` are the sections over `V` of the restriction of `P` to the small étale
 site. -/
 theorem comparison_restriction_obj (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     ((comparisonFunctor B S hS X).op ⋙ P).obj (Opposite.op V) =
       P.obj (Opposite.op ((comparisonFunctor B S hS X).obj V)) := rfl
 
@@ -190,7 +191,7 @@ theorem comparison_restriction_obj (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
 a morphism of étale scheme charts is the restriction map of the restriction of `P` to the small
 étale site. -/
 theorem comparison_restriction_map (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
-    {V W : SmallEtale B S hS X.1} (p : W ⟶ V) :
+    {V W : SmallEtale B S hS X.obj} (p : W ⟶ V) :
     ((comparisonFunctor B S hS X).op ⋙ P).map p.op =
       P.map ((comparisonFunctor B S hS X).map p).op := rfl
 
@@ -202,7 +203,7 @@ theorem comparison_restriction_map (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
 on the spaces-étale site the fork `P(U) → P(V) ⇉ P(W)` is a limit. -/
 noncomputable def isLimitForkOfEtaleChartCovering (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P)
-    {U : SpacesEtale B S hS X} {V W : SmallEtale B S hS X.1} {p q : W ⟶ V}
+    {U : SpacesEtale B S hS X} {V W : SmallEtale B S hS X.obj} {p q : W ⟶ V}
     {f : (comparisonFunctor B S hS X).obj V ⟶ U}
     (hf : SpacesEtale.IsCovering B S hS X ⟨U, PreZeroHypercover.singleton.{u + 1} f⟩)
     (hpb : IsPullback ((comparisonFunctor B S hS X).map p)
@@ -226,8 +227,8 @@ is an equalizer diagram, the two parallel arrows being restriction along `p` and
 @[stacks 03H7 "the equalizer diagram"]
 theorem exists_isLimit_fork_of_isSheaf (P : (SpacesEtale B S hS X)ᵒᵖ ⥤ A)
     (hP : Presheaf.IsSheaf (SpacesEtale.topology B S hS X) P) (U : SpacesEtale B S hS X) :
-    ∃ (V : SmallEtale B S hS X.1) (f : (comparisonFunctor B S hS X).obj V ⟶ U)
-      (W : SmallEtale B S hS X.1) (p q : W ⟶ V)
+    ∃ (V : SmallEtale B S hS X.obj) (f : (comparisonFunctor B S hS X).obj V ⟶ U)
+      (W : SmallEtale B S hS X.obj) (p q : W ⟶ V)
       (_ : IsPullback ((comparisonFunctor B S hS X).map p)
         ((comparisonFunctor B S hS X).map q) f f)
       (w : P.map f.op ≫ ((comparisonFunctor B S hS X).op ⋙ P).map p.op =

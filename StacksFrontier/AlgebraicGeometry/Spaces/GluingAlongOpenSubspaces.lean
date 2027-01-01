@@ -98,7 +98,7 @@ theorem exists_isPushout_isElementaryDistinguishedSquare_of_isOpenImmersion
         IsPushout e₁ e₂ i₁ (ObjectProperty.homMk (ε.hom ≫ Uw.ι)) := by
   have : Mono e₁.hom := mono_of_isOpenImmersion B S hS _ he₁
   have hV' : IsOpenSubspace B S hS (Subfunctor.range e₁.hom) :=
-    isOpenSubspace_range_of_open B S hS e₁.hom X₁₂.2 he₁
+    isOpenSubspace_range_of_open B S hS e₁.hom X₁₂.property he₁
   let t : X₁₂.obj ≅ (Subfunctor.range e₁.hom).toFunctor := asIso (Subfunctor.toRange e₁.hom)
   have hf' : IsOpenImmersion B S hS (t.inv ≫ e₂.hom) :=
     isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS _) he₂
@@ -144,7 +144,7 @@ theorem exists_isPushout_isOpenImmersion_of_isOpenImmersion
     exact hpo.inl_isoIsPushout_hom _ _ hpo'.flip
   refine ⟨W, i₁, ObjectProperty.homMk (ε.hom ≫ Uw.ι), hpo, ?_, ?_, Uw, ε, rfl, hsq⟩
   · rw [hφ]
-    show IsOpenImmersion B S hS ((ε'.hom ≫ Uw'.ι) ≫ φ.inv.hom)
+    change IsOpenImmersion B S hS ((ε'.hom ≫ Uw'.ι) ≫ φ.inv.hom)
     exact isOpenImmersion_comp B S hS _ _
       (isOpenImmersion_comp B S hS _ _ (isOpenImmersion_of_isIso B S hS _)
         hsq'.isOpenSubspace.2)
@@ -173,9 +173,10 @@ theorem isPullback_of_isClosedImmersion_lift
   have : Mono e₁.hom := mono_of_isOpenImmersion B S hS _ he₁
   have : Mono i₂.hom := mono_of_isOpenImmersion B S hS _ hi₂
   set R := Subfunctor.range i₂.hom with hRdef
-  have hR : IsOpenSubspace B S hS R := isOpenSubspace_range_of_open B S hS i₂.hom X₂.2 hi₂
+  have hR : IsOpenSubspace B S hS R := isOpenSubspace_range_of_open B S hS i₂.hom X₂.property hi₂
   set N := R.preimage i₁.hom with hNdef
-  have hN : IsOpenSubspace B S hS N := isOpenSubspace_preimage B S hS i₁.hom R W.2 X₁.2 hR
+  have hN : IsOpenSubspace B S hS N :=
+    isOpenSubspace_preimage B S hS i₁.hom R W.property X₁.property hR
   have hRι : inv (Subfunctor.toRange i₂.hom) ≫ i₂.hom = R.ι :=
     Subfunctor.inv_toRange_comp_of_mono i₂.hom
   let γ : N.toFunctor ⟶ X₂.obj := R.fromPreimage i₁.hom ≫ inv (Subfunctor.toRange i₂.hom)
@@ -187,9 +188,9 @@ theorem isPullback_of_isClosedImmersion_lift
   set c := (pullback.lift e₁.hom e₂.hom hg :
         X₁₂.obj ⟶ pullback (i₁.hom ≫ g.hom) (i₂.hom ≫ g.hom)) with hcdef
   have hP : IsAlgebraicSpace B S hS (pullback (i₁.hom ≫ g.hom) (i₂.hom ≫ g.hom)) :=
-    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS _ _ X₁.2 X₂.2 Y.2
+    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS _ _ X₁.property X₂.property Y.property
   have hcR : IsClosedSubspace B S hS (Subfunctor.range c) :=
-    isClosedSubspace_range_of_isClosedImmersion B S hS c X₁₂.2 hc
+    isClosedSubspace_range_of_isClosedImmersion B S hS c X₁₂.property hc
   have hC : IsClosedSubspace B S hS ((Subfunctor.range c).preimage Γ) :=
     isClosedSubspace_preimage B S hS Γ _ hP hN.1 hcR
   set D' := D.preimage N.ι with hD'def
@@ -343,8 +344,9 @@ theorem isSeparated_of_isPullback_of_isClosedImmersion_lift
   have hP : ∀ {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ Y.obj) (b : G ⟶ Y.obj),
       IsAlgebraicSpace B S hS F → IsAlgebraicSpace B S hS G →
         IsAlgebraicSpace B S hS (pullback a b) := fun a b hF hG =>
-    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS a b hF hG Y.2
-  refine isSeparated_of_elementaryDistinguishedSquare B S hS W.2 Y.2 g.hom Uw i₁.hom hsq ?_ hg₁
+    AlgebraicGeometry.isAlgebraicSpace_pullback B S hS a b hF hG Y.property
+  refine isSeparated_of_elementaryDistinguishedSquare B S hS W.property Y.property g.hom Uw i₁.hom
+    hsq ?_ hg₁
     ?_ ?_
   · rw [hUwg]
     exact isSeparated_comp B S hS _ _ (isSeparated_of_isIso B S hS _) hg₂
@@ -356,7 +358,7 @@ theorem isSeparated_of_isPullback_of_isClosedImmersion_lift
       · simp
     refine isClosedMorphism_of_isClosedImmersion B S hS
       (AlgebraicGeometry.isAlgebraicSpace_pullback B S hS _ _ hsq.isOpenSubspace.1
-        hsq.isAlgebraicSpace W.2) (hP _ _ hsq.isOpenSubspace.1 hsq.isAlgebraicSpace) _ ?_
+        hsq.isAlgebraicSpace W.property) (hP _ _ hsq.isOpenSubspace.1 hsq.isAlgebraicSpace) _ ?_
     refine isClosedImmersion_mapDesc_of_isPullback hpb' g.hom ?_
     exact isClosedImmersion_lift_of_iso _ (isClosedImmersion_lift_swap _ hc) ε
       (by rw [hUwg, Iso.hom_inv_id_assoc]; rfl)
@@ -370,7 +372,7 @@ theorem isSeparated_of_isPullback_of_isClosedImmersion_lift
     rw [heq]
     refine isClosedMorphism_of_isClosedImmersion B S hS
       (AlgebraicGeometry.isAlgebraicSpace_pullback B S hS _ _ hsq.isAlgebraicSpace
-        hsq.isAlgebraicSpace W.2) (hP _ _ hsq.isAlgebraicSpace hsq.isAlgebraicSpace) _ ?_
+        hsq.isAlgebraicSpace W.property) (hP _ _ hsq.isAlgebraicSpace hsq.isAlgebraicSpace) _ ?_
     exact isClosedImmersion_comp B S hS _ _ (isClosedImmersion_of_isIso B S hS _) hg₁
 
 /-- **A space covered by an elementary distinguished square of finite type pieces is of finite
@@ -385,10 +387,10 @@ is quasi-compact. -/
 theorem isFiniteType_of_isElementaryDistinguishedSquare (hZ : B.Contains (⊤_ Scheme.{u}))
     {V W Y : AlgebraicSpaces B S hS} {Uw : Subfunctor W.obj} {f : V ⟶ W}
     (hsq : IsElementaryDistinguishedSquare B S hS W.property Uw f.hom) (g : W ⟶ Y)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj) (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
     (hU : IsFiniteType B S hS (Uw.ι ≫ g.hom)) (hV : IsFiniteType B S hS (f.hom ≫ g.hom)) :
     IsFiniteType B S hS g.hom := by
-  have hcov := isEtaleCovering_of_isElementaryDistinguishedSquare B S hS W.2 Uw f.hom hsq
+  have hcov := isEtaleCovering_of_isElementaryDistinguishedSquare B S hS W.property Uw f.hom hsq
   let Q : Bool → AlgebraicSpaces B S hS := fun
     | false => ⟨Uw.toFunctor, hsq.isOpenSubspace.1⟩
     | true => V
@@ -399,23 +401,24 @@ theorem isFiniteType_of_isElementaryDistinguishedSquare (hZ : B.Contains (⊤_ S
     | false => hU
     | true => hV
   have hQqc : ∀ j, IsQuasiCompactSpace B S hS (Q j).obj := fun j =>
-    IsQuasiCompactSpace.of_iso B S hS ((hft j).2 Y.1 Y.2 hYqc (𝟙 Y.1))
-      (asIso (pullback.snd (𝟙 Y.1) ((q j).hom ≫ g.hom)))
+    IsQuasiCompactSpace.of_iso B S hS ((hft j).2 Y.obj Y.property hYqc (𝟙 Y.obj))
+      (asIso (pullback.snd (𝟙 Y.obj) ((q j).hom ≫ g.hom)))
   have hsurj : (⋃ j, Set.range (pointsMap B S hS (Q j).obj (q j).hom)) = Set.univ := by
     refine Set.eq_univ_iff_forall.2 fun x => ?_
     obtain ⟨j, hx⟩ := Set.mem_iUnion.1 (Set.eq_univ_iff_forall.1 hcov.jointly_surjective x)
     exact Set.mem_iUnion.2 ⟨j, by cases j <;> exact hx⟩
   have hWqc : IsQuasiCompactSpace B S hS W.obj := by
-    refine isQuasiCompactSpace_of_finite_jointly_surjective B S hS (fun j => (Q j).2) W.2
+    refine isQuasiCompactSpace_of_finite_jointly_surjective B S hS (fun j =>
+        (Q j).property) W.property
       (fun j => (q j).hom) ?_ hQqc
     exact hsurj
-  refine ⟨?_, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.2 hYqs hWqc g.hom⟩
+  refine ⟨?_, isQuasiCompact_of_isQuasiCompactSpace B S hS hZ Y.property hYqs hWqc g.hom⟩
   let P : MorphismProperty (AlgebraicSpaces B S hS) :=
     fun ⦃_ _ : AlgebraicSpaces B S hS⦄ k => IsLocallyOfFiniteType B S hS k.hom
   have hR : Presieve.ofArrows Q q ∈ Topology.precoverage.{u, 0} .fppf B S hS W := by
-    refine ⟨Bool, _, _, rfl, W.2, fun j => (Q j).2, ?_⟩
+    refine ⟨Bool, _, _, rfl, W.property, fun j => (Q j).property, ?_⟩
     have hf := isFppfCovering_of_isEtaleCovering B S hS hcov
-    refine ⟨W.2, fun j => (Q j).2, fun j => ?_, fun j => ?_, ?_⟩
+    refine ⟨W.property, fun j => (Q j).property, fun j => ?_, fun j => ?_, ?_⟩
     · cases j
       · exact hf.flat false
       · exact hf.flat true

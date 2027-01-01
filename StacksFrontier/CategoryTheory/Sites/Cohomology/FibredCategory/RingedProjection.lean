@@ -29,7 +29,7 @@ rings.
 These are the two parts of Stacks 08P8 that could not be stated when the rest of the tag was
 formalized. The inverse image of a sheaf of *commutative* rings along a morphism of topoi had
 been removed from this development, so `O_C = π⁻¹O_D` could not be typed at all:
-`AlgebraicGeometry.RingedTopos.O` is a `Sheaf J CommRingCat`, while the surviving
+`AlgebraicGeometry.RingedSite.O` is a `Sheaf J CommRingCat`, while the surviving
 `Stacks.Sheaves.ToposPushforward.inverseImageRingSheaf` is valued in `Sheaf J RingCat`. It is
 now available again as
 `Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor`, with its adjunction
@@ -81,7 +81,7 @@ variable (s : FibredCategorySituation.{uD, vD, uC, vC, w})
 /-- **Stacks 08P8, the inverse-image structure sheaf.** The total ringed topos, with
 `O_C = π⁻¹O_D`. -/
 @[stacks 08P8 "inverse-image structure sheaf"]
-def totalRingedTopos : RingedTopos.{vC, uC, max w uD vD uC vC} where
+def totalRingedTopos : RingedSite.{uC, vC, max w uD vD uC vC} where
   C := s.C
   J := s.topology
   O := (inverseImageCommRingFunctor s.projection).obj s.liftedBaseSheaf

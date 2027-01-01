@@ -186,7 +186,7 @@ theorem Scheme.Hom.hasEmbeddingDimensionLE_of_finrank_dottedTangentArrow {X S : 
   obtain ⟨U, hxU, hUW, D, j, g, hj, hg, hjg⟩ :=
     exists_closedImmersion_smoothFactorization f x ⟨W, hW⟩ hxW e
       ((finrank_relativeCotangentSpace_eq_finrank_dottedTangentArrow f x).trans (he x))
-  refine ⟨U.1, hxU, D, j, g ≫ W.ι, hj, ?_, ?_⟩
+  refine ⟨U.val, hxU, D, j, g ≫ W.ι, hj, ?_, ?_⟩
   · have := hg
     have h : SmoothOfRelativeDimension (e + 0) (g ≫ W.ι) := inferInstance
     rwa [Nat.add_zero] at h

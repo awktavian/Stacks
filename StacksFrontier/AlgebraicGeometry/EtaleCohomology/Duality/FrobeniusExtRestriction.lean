@@ -91,7 +91,7 @@ theorem inverseImage_frobeniusBaseChangeTwist_constant_comp_counit :
   have htw :=
     transportedConstantTwist_frobeniusBaseChangeTwist_eq_constantSelfMapTwist Λ Y kbar p q hcard M
   rw [← hcounit, ← Category.assoc, ← Functor.map_comp, Category.assoc, ← Adjunction.homEquiv_counit]
-  show (adj.homEquiv _ _).symm (transportedConstantTwist.{u, 0} Λ M (fieldBaseChangeProj Y kbar) π
+  change (adj.homEquiv _ _).symm (transportedConstantTwist.{u, 0} Λ M (fieldBaseChangeProj Y kbar) π
     ((frobeniusBaseChangeTwist.{u, 0} Λ Y kbar p q hcard).app
       (etaleModuleConstantSheaf Λ M Y.left))) = _
   rw [htw, constantSelfMapTwist, Equiv.symm_apply_apply]
@@ -124,10 +124,9 @@ theorem adjunctionExtMap_frobeniusBaseChangeTwist_constant {i : ℕ}
   rw [adjunctionExtMap_eq_etaleModuleExtRestriction Λ
       (geometricFrobeniusBaseChange Y kbar p q hcard),
     Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, etaleModuleExtRestriction_comp_mk₀,
-    Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, constantExtRestriction_eq]
-  refine (Ext.comp_assoc_of_third_deg_zero _ _ _ (add_zero i)).trans ?_
-  rw [Ext.mk₀_comp_mk₀, Category.assoc, inverseImage_frobeniusBaseChangeTwist_constant_comp_counit]
-  rfl
+    Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, constantExtRestriction_eq,
+    etaleModuleExtRestriction_comp_mk₀, Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀,
+    ← Functor.map_comp_assoc, inverseImage_frobeniusBaseChangeTwist_constant_comp_counit]
 
 section CompactSupport
 
@@ -188,9 +187,7 @@ theorem compactSupportFrobeniusSingleIsoExt_canonical_constant (K : EtaleModules
   simp only [CategoryTheory.Functor.map_id, Category.id_comp, etaleModuleExtRestriction_comp_mk₀,
     Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀] at h2 ⊢
   refine Eq.trans ?_ h2
-  refine Eq.symm ((Ext.comp_assoc_of_third_deg_zero _ _ _ (add_zero i)).trans ?_)
-  rw [Ext.mk₀_comp_mk₀, Category.assoc]
-  rfl
+  rw [Category.assoc]
 
 end CompactSupport
 

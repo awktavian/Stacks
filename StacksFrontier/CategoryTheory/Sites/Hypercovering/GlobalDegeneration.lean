@@ -525,8 +525,10 @@ coefficient sheaf. -/
 @[sga "4 V 7.4.0" "partial"]
 abbrev globalSpectralSequenceAtMap {K L : HypercoveringOfTerminal.{w} J} (ψ : L.Hom K) :
     globalSpectralSequenceAt.{w} J F K ⟶ globalSpectralSequenceAt.{w} J F L :=
-  (hypercoverPresheafSpectralSequenceFunctorMap.{v, w, v, u} J
-    (⊤_ (Cᵒᵖ ⥤ Type v)) ψ.simplicialHom).app F
+  -- The presheaf is `_`, read off the type of `ψ`: a `⊤_ (Cᵒᵖ ⥤ Type v)` written here is not
+  -- syntactically the final presheaf of `HypercoveringOfTerminal`, and as `terminal` is
+  -- reducible, matching the two spellings unfolds the spectral sequence.
+  (hypercoverPresheafSpectralSequenceFunctorMap.{v, w, v, u} J _ ψ.simplicialHom).app F
 
 omit [HasBinaryProducts C] in
 /-- The identity refinement induces the identity morphism of spectral sequences. -/
@@ -535,8 +537,7 @@ lemma globalSpectralSequenceAtMap_id (K : HypercoveringOfTerminal.{w} J) :
     globalSpectralSequenceAtMap.{w} J F (homOfSimplicialHom.{w} (𝟙 _) : K.Hom K) =
       𝟙 _ :=
   congrArg (fun t ↦ NatTrans.app t F)
-    (hypercoverPresheafSpectralSequenceFunctorMap_id.{v, w, v, u} J
-      (⊤_ (Cᵒᵖ ⥤ Type v)) K)
+    (hypercoverPresheafSpectralSequenceFunctorMap_id.{v, w, v, u} J _ K)
 
 omit [HasBinaryProducts C] in
 /-- **Composing two refinements composes the induced morphisms of spectral sequences**, in the
@@ -547,8 +548,8 @@ lemma globalSpectralSequenceAtMap_comp {K L M : HypercoveringOfTerminal.{w} J}
     globalSpectralSequenceAtMap.{w} J F (χ.comp ψ) =
       globalSpectralSequenceAtMap.{w} J F ψ ≫ globalSpectralSequenceAtMap.{w} J F χ :=
   congrArg (fun t ↦ NatTrans.app t F)
-    (hypercoverPresheafSpectralSequenceFunctorMap_comp.{v, w, v, u} J
-      (⊤_ (Cᵒᵖ ⥤ Type v)) χ.simplicialHom ψ.simplicialHom)
+    (hypercoverPresheafSpectralSequenceFunctorMap_comp.{v, w, v, u} J _
+      χ.simplicialHom ψ.simplicialHom)
 
 /-- **The second page of the hypercovering spectral sequence at the final presheaf and `(p, q')`
 is `Ȟ^p(K, H̲^{q'}(F))`**: the component at `F` of `hypercoverPresheafPageTwoIso`. -/
@@ -569,7 +570,7 @@ lemma globalPageTwoIso_naturality (p q' : ℕ) {K L : HypercoveringOfTerminal.{w
         (presheafCechCohomologyFunctorMap J (⊤_ (Cᵒᵖ ⥤ Type v)) ψ p).app
           (((sheafToPresheaf J.toGrothendieck
             AddCommGrpCat.{max (max u v) (max v w)}).rightDerived q').obj F) :=
-  ψ.hypercoverPresheafPageTwoIso_naturality J (⊤_ (Cᵒᵖ ⥤ Type v)) p q' F
+  ψ.hypercoverPresheafPageTwoIso_naturality J _ p q' F
 
 /-- **Every element of the second page `E₂^{p,q'}` of the spectral sequence of a hypercovering of
 the final presheaf dies after a refinement**, for `q' > 0`.  The coefficient presheaf is locally
@@ -644,6 +645,8 @@ abbrev cechToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :=
         AddCommGrpCat.{max (max u v) (max v w)}).rightDerivedZeroIsoSelf.inv.app F) ≫
     (globalPageTwoIso.{w} J F i 0 K).inv
 
+omit [HasBinaryProducts C]
+  [HasExt (Sheaf J.toGrothendieck AddCommGrpCat.{max (max u v) (max v w)})] in
 /-- `cechToPageTwoZero` is an isomorphism: both of its factors are. -/
 lemma isIso_cechToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
     IsIso (cechToPageTwoZero.{w} J F K i) := by
@@ -654,6 +657,7 @@ lemma isIso_cechToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
   have h₂ : IsIso ((globalPageTwoIso.{w} J F i 0 K).inv) := inferInstance
   exact IsIso.comp_isIso' h₁ h₂
 
+omit [HasBinaryProducts C] in
 /-- **The canonical comparison `globalCechEdge` is `cechToPageTwoZero` followed by the bottom-row
 edge map of the abutment.** -/
 lemma cechToPageTwoZero_comp_bottomRowEdge (K : HypercoveringOfTerminal.{w} J)
@@ -692,12 +696,15 @@ lemma cechCohomologyFunctorMap_comp_cechToPageTwoZero
   simp only [Category.assoc]
   rw [← hB]
 
+omit [HasBinaryProducts C]
+  [HasExt (Sheaf J.toGrothendieck AddCommGrpCat.{max (max u v) (max v w)})] in
 /-- `cechToPageTwoZero` is a monomorphism, being an isomorphism. -/
 lemma mono_cechToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
     Mono (cechToPageTwoZero.{w} J F K i) := by
   have := isIso_cechToPageTwoZero.{w} J F K i
   infer_instance
 
+omit [HasBinaryProducts C] in
 /-- **The canonical comparison `globalCechEdge` factors as `cechToPageTwoZero` followed by the
 edge epimorphism `E₂^{i,0} ⟶ E_∞^{i,0}` followed by a monomorphism**: the bottom-row edge map of
 the abutment, unfolded into its four factors. -/
@@ -713,7 +720,6 @@ lemma cechToPageTwoZero_comp_edgeEpi_comp (K : HypercoveringOfTerminal.{w} J) (i
     (globalAbutment J K).bottomRowEdge_app_eq' i F]
   dsimp only [Stacks.Cohomology.Leray.FunctorialFirstQuadrantAbutsTo.bottomRowGrHom,
     globalSpectralSequenceAt]
-  rfl
 
 /-! ### The canonical comparison with its source written as the Čech cohomology group -/
 
@@ -725,12 +731,15 @@ def cechCohomologyToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
       ((globalSpectralSequenceAt.{w} J F K).page 2 le_rfl).X (i, 0) :=
   cechToPageTwoZero.{w} J F K i
 
+omit [HasBinaryProducts C]
+  [HasExt (Sheaf J.toGrothendieck AddCommGrpCat.{max (max u v) (max v w)})] in
 /-- `cechCohomologyToPageTwoZero` is a monomorphism, being `cechToPageTwoZero`, which is an
 isomorphism. -/
 lemma mono_cechCohomologyToPageTwoZero (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
     Mono (cechCohomologyToPageTwoZero.{w} J F K i) :=
   mono_cechToPageTwoZero.{w} J F K i
 
+omit [HasBinaryProducts C] in
 /-- **The canonical comparison `cechCohomologyEdge` factors as `cechCohomologyToPageTwoZero`
 followed by the edge epimorphism `E₂^{i,0} ⟶ E_∞^{i,0}` followed by a monomorphism.** -/
 lemma cechCohomologyToPageTwoZero_comp_edgeEpi_comp (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
@@ -767,6 +776,7 @@ lemma mono_edgeEpi_tail (K : HypercoveringOfTerminal.{w} J) (i : ℕ) :
     (mono_comp' ((globalAbutment J K).mono_evalHomForget_app i F)
       (IsIso.mono_of_iso (((globalAbutment J K).abutmentIso i).hom.app F)))
 
+omit [HasBinaryProducts C] in
 /-- **A Čech class that the canonical comparison `cechCohomologyEdge` kills is killed, after
 `cechCohomologyToPageTwoZero`, by the edge epimorphism `E₂^{i,0} ⟶ E_∞^{i,0}` of the second
 page.** -/

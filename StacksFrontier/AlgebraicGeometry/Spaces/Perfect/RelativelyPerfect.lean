@@ -62,6 +62,13 @@ the formula.
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -72,7 +79,7 @@ universe u d e
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.1 X.2)]
+    [HasDerivedCategory.{d} (Modules.{u, u} B S hS X.obj X.property)]
     [HasDerivedCategory.{e} (RingedSite.Modules.{u + 1, u, u} (inverseImageRingedSite B S hS f))]
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
@@ -101,8 +108,8 @@ isRelativelyPerfect_iff_isPerfectRelativeTo"]
 def IsRelativelyPerfect
     (_hflat : IsFlat B S hS f.hom)
     (_hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) : Prop :=
-  (smallEtaleRingedSite B S hS X.1 X.2).IsPseudoCoherent E ∧
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) : Prop :=
+  (smallEtaleRingedSite B S hS X.obj X.property).IsPseudoCoherent E ∧
     Stacks.SheafOfModules.DerivedTensorProduct.LocallyHasFiniteTorDimension
       (fun U => Stacks.SheafOfModules.canonicalDerivedTensorProduct
         ((inverseImageRingedSite B S hS f).over U))
@@ -118,7 +125,7 @@ theorem isRelativelyPerfect_iff_isPerfectRelativeTo
     (T : ∀ U : (inverseImageRingedSite B S hS f).C,
       Stacks.SheafOfModules.DerivedTensorProduct.{u + 1, u, u, e}
         ((inverseImageRingedSite B S hS f).over U))
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsRelativelyPerfect B S hS f hflat hlfp E ↔ IsPerfectRelativeTo B S hS f hflat hlfp T E :=
   and_congr_right fun _ =>
     Stacks.SheafOfModules.DerivedTensorProduct.locallyHasFiniteTorDimension_congr _ T _
@@ -127,7 +134,7 @@ theorem isRelativelyPerfect_iff_isPerfectRelativeTo
 theorem isRelativelyPerfect_iff_isPerfectRelativeToCanonical
     (hflat : IsFlat B S hS f.hom)
     (hlfp : IsLocallyOfFinitePresentation B S hS f.hom)
-    (E : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsRelativelyPerfect B S hS f hflat hlfp E ↔
       IsPerfectRelativeToCanonical B S hS f hflat hlfp E :=
   Iff.rfl

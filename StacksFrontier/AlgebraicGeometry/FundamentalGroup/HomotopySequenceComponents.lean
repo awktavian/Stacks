@@ -143,22 +143,22 @@ theorem geometricFiber_pair_subsingleton_of_section
   obtain ⟨hiOpen, hiClosed⟩ := finiteEtaleSection_isOpenAndClosed p i hi
   have hfactor (q : {q : x.source ⟶ A //
       q ≫ c = x.hom ≫ i ≫ c ∧ q ≫ p = x.hom}) :
-      ∃ a : x.source ⟶ X, q.1 = a ≫ i := by
-    have hrange : Set.range q.1.base ⊆ Set.range i.base := by
+      ∃ a : x.source ⟶ X, q.val = a ≫ i := by
+    have hrange : Set.range q.val.base ⊆ Set.range i.base := by
       rintro _ ⟨ξ, rfl⟩
       have hxy : c.base (i.base (x.hom.base ξ)) = (x.hom ≫ i ≫ c).base ξ := by simp
-      have hz : c.base (q.1.base ξ) = (x.hom ≫ i ≫ c).base ξ := by
-        simpa using congrArg (fun g : x.source ⟶ T => g.base ξ) q.2.1
+      have hz : c.base (q.val.base ξ) = (x.hom ≫ i ≫ c).base ξ := by
+        simpa using congrArg (fun g : x.source ⟶ T => g.base ξ) q.property.1
       exact fiber_subset_of_clopen_component c.base c.continuous hcomponents
         ⟨i.isClosedMap.isClosed_range, hiOpen.isOpen_range⟩
         (x := i.base (x.hom.base ξ)) (Set.mem_range_self (x.hom.base ξ)) hxy hz
-    exact ⟨IsOpenImmersion.lift i q.1 hrange,
-      (IsOpenImmersion.lift_fac i q.1 hrange).symm⟩
+    exact ⟨IsOpenImmersion.lift i q.val hrange,
+      (IsOpenImmersion.lift_fac i q.val hrange).symm⟩
   refine ⟨fun q q' => Subtype.ext ?_⟩
   obtain ⟨a, ha⟩ := hfactor q
   obtain ⟨a', ha'⟩ := hfactor q'
-  have hxa : a = x.hom := by rw [← q.2.2, ha, Category.assoc, hi, Category.comp_id]
-  have hxa' : a' = x.hom := by rw [← q'.2.2, ha', Category.assoc, hi, Category.comp_id]
+  have hxa : a = x.hom := by rw [← q.property.2, ha, Category.assoc, hi, Category.comp_id]
+  have hxa' : a' = x.hom := by rw [← q'.property.2, ha', Category.assoc, hi, Category.comp_id]
   rw [ha, hxa, ha', hxa']
 
 end AlgebraicGeometry

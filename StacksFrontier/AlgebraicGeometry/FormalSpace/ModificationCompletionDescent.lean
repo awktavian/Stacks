@@ -186,8 +186,8 @@ theorem solution_of_factors_openSubspaceOfPoints_compl
         (completionMap B S hS q T).app Zo y := by
       apply Subtype.ext
       apply ULift.ext
-      change f.app Zo (k.app Zo y.1.down) = q.app Zo y.1.down
-      exact congrFun (congrArg (fun α => α.app Zo) hkf) y.1.down
+      change f.app Zo (k.app Zo y.val.down) = q.app Zo y.val.down
+      exact congrFun (congrArg (fun α => α.app Zo) hkf) y.val.down
     change _ = ŵ.app Zo ((completionMap B S hS q T).app Zo y)
     rw [← h2]
     exact (congrFun (congrArg (fun α => α.app Zo) hcompat)
@@ -246,10 +246,10 @@ theorem eq_of_solution {X' X W : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     rintro Zo _ ⟨y, rfl⟩
     rw [mem_openSubspaceOfPoints_iff]
     change Set.range (pointsMap B S hS (yoneda.obj Zo.unop)
-      (yonedaEquiv.symm (q.app (op Zo.unop) y.1))) ⊆ Tᶜ
+      (yonedaEquiv.symm (q.app (op Zo.unop) y.val))) ⊆ Tᶜ
     rw [range_pointsMap_yonedaEquiv_symm_app]
     rintro _ ⟨x, hx, rfl⟩
-    exact y.2 hx
+    exact y.property hx
   set g := Subfunctor.lift (ιV ≫ q) hle
   have hg : ιV ≫ q = g ≫ (openSubspaceOfPoints B S hS X Tᶜ).ι := (Subfunctor.lift_ι _ _).symm
   rw [comp_eq_of_pullback_snd_comp_eq B S hS f _ q a w' ha₁ ιV g hg,
@@ -403,8 +403,8 @@ theorem morToModificationCompletion_eq_of_solution_atlas {X' X W : (BigFppfOver 
   · -- the comparison with `ŵ`, on sections, after the base change of the atlas
     change (completionSubfunctor B S hS X T).ι ≫ Functor.whiskerRight w uliftFunctor.{u + 1} = ŵ
     ext Zo y
-    have hx := y.2
-    set x := y.1.down with hxdef
+    have hx := y.property
+    set x := y.val.down with hxdef
     set g : yoneda.obj Zo.unop ⟶ X := yonedaEquiv.symm x with hg
     have hrep := hpet.rep
     set r := hrep.snd g
@@ -575,16 +575,16 @@ theorem exists_morToModificationCompletion_eq_of_etale_local
   let I := Option {v : points B S hS (yoneda.obj Va) // pointsMap B S hS _ p v ∈ T}
   let Pf : I → BigFppfOver B S hS := fun i => match i with
     | none => PU
-    | some v => P v.1 v.2
+    | some v => P v.val v.property
   let rf : ∀ i, Pf i ⟶ Va := fun i => match i with
     | none => rU
-    | some v => r v.1 v.2
+    | some v => r v.val v.property
   let wf : ∀ i, yoneda.obj (Pf i) ⟶ W := fun i => match i with
     | none => gU ≫ inv (pullback.snd f j) ≫ pullback.fst f j ≫ w'
-    | some v => wP v.1 v.2
+    | some v => wP v.val v.property
   have hrf : ∀ i, Etale ((BigFppfOver.toScheme B S hS).map (rf i)) := by
     rintro (_ | v)
-    exacts [hrUet, hr v.1 v.2]
+    exacts [hrUet, hr v.val v.property]
   have hwf : ∀ i, (pullback.snd f (yoneda.map (rf i) ≫ p) ≫ wf i =
         pullback.fst f (yoneda.map (rf i) ≫ p) ≫ w') ∧
       (completionSubfunctor B S hS (yoneda.obj (Pf i))
@@ -593,7 +593,7 @@ theorem exists_morToModificationCompletion_eq_of_etale_local
         completionMap B S hS (yoneda.map (rf i) ≫ p) T ≫ ŵ := by
     rintro (_ | v)
     · exact ⟨hU₁, hU₂⟩
-    · exact ⟨hw₁ v.1 v.2, hw₂ v.1 v.2⟩
+    · exact ⟨hw₁ v.val v.property, hw₂ v.val v.property⟩
   have hcov : Sieve.generate (Presieve.ofArrows Pf rf) ∈ BigFppfOver.topology B S hS Va := by
     have hflat : ∀ i, Flat (B.inclusion.map (rf i).left) := fun i => by
       have := hrf i

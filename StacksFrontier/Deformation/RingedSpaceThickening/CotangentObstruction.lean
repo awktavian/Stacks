@@ -362,18 +362,18 @@ theorem cotangentObstruction_eq_zero_iff :
       ((DerivedCategory.Q (C := structureModules X)).obj
           (RingedSpace.naiveCotangentComplex (f ≫ t)) ⟶
         ((DerivedCategory.singleFunctor (structureModules X) 0).obj G)⟦(1 : ℤ)⟧) :=
-    fun P => have := P.1.presentation_isLocallySurjective; P.1.toPresented.extClass
+    fun P => have := P.val.presentation_isLocallySurjective; P.val.toPresented.extClass
   have hcls : Function.Surjective cls := fun ζ =>
     let ⟨P, hP, h⟩ := exists_ideal_bijective_extClass_eq (f := f ≫ t) (G := G) ζ
     ⟨⟨P, hP⟩, h⟩
-  have hγ : ∀ E, pulledIdealToNaive f ht ≫ cls E = -(pulledIdealShiftHom f t G E.1.idealMap) :=
+  have hγ : ∀ E, pulledIdealToNaive f ht ≫ cls E = -(pulledIdealShiftHom f t G E.val.idealMap) :=
     fun E => (congrArg (· ≫ cls E) (pulledIdealToNaive_eq f ht)).trans
-      (idealToNaiveCotangent_comp_extClass f t E.1)
+      (idealToNaiveCotangent_comp_extClass f t E.val)
   have key := shiftedHom_comp_eq_zero_iff_exists _ (cotangentTowerConnecting_distTriang f t)
     (DerivedCategory.Q.map (Stacks.Sheaves.RingedSpaceCotangent.canonicalNaiveComparison (f ≫ t)))
     hπ (firstVertexToPulledIdeal f ht) (pulledIdealToNaive f ht)
     (cotangentBaseChange_comp_canonicalNaiveComparison f ht) (pulledIdealShiftHom f t G) hinj cls
-    hcls (fun E => E.1.idealMap) hγ c
+    hcls (fun E => E.val.idealMap) hγ c
   refine key.trans ⟨?_, ?_⟩
   · rintro ⟨⟨P, hP⟩, h⟩
     exact ⟨P.toDeformationSolution hP ht ((P.idealMap_eq_iff c).1 h)⟩

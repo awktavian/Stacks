@@ -86,7 +86,7 @@ public theorem isOpen_freeLocus {X : Scheme.{u}} (F : X.Modules) :
     IsOpen (freeLocus F) :=
   isOpen_iff_forall_mem_open.mpr fun _ hx => by
     obtain ⟨U, hxU, n, e⟩ := hx
-    exact ⟨U, fun y hy => ⟨U, hy, n, e⟩, U.2, hxU⟩
+    exact ⟨U, fun y hy => ⟨U, hy, n, e⟩, U.is_open', hxU⟩
 
 /-- Flatness transported along an equality of the module structures involved. -/
 private theorem flat_of_instance_eq {R N : Type u} [CommRing R] [AddCommGroup N]

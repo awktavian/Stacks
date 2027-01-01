@@ -116,7 +116,7 @@ theorem exists_isInvariantOpen_isCompact_between
   have hWE : (W : Set G.objects.left) ⊆ E := subset_target_image_source_preimage G _
   have hEgen : StableUnderGeneralization E :=
     (Flat.generalizingMap G.target.left).stableUnderGeneralization_image
-      (W.2.stableUnderGeneralization.preimage G.source.left.continuous)
+      (W.is_open'.stableUnderGeneralization.preimage G.source.left.continuous)
   obtain ⟨Idx, hIdx, V, hV, hEV⟩ :=
     target_image_source_preimage_eq_iInter_compact_open G W hW
   obtain ⟨i₀⟩ := hIdx
@@ -125,7 +125,7 @@ theorem exists_isInvariantOpen_isCompact_between
     rw [hEdef, hEV]
     exact Set.iInter_subset _ i₀
   set Z : Set G.objects.left := (W' : Set G.objects.left)ᶜ with hZdef
-  have hZclosed : IsClosed Z := (W' : G.objects.left.Opens).2.isClosed_compl
+  have hZclosed : IsClosed Z := (W' : G.objects.left.Opens).is_open'.isClosed_compl
   set T : Set G.objects.left :=
     G.target.left.base '' (G.source.left.base ⁻¹' Z) with hTdef
   have hZT : Z ⊆ T := subset_target_image_source_preimage G Z

@@ -117,7 +117,7 @@ theorem flatPullback_torSubvarietyProductOfBound (K : Type u) [Field K] {X Y : S
           ⟨torSubvarietyProductOfBound (fieldChowSituation K) sY hY n h,
             intersectionProductCycle_mem_cyclesOfDimension (fieldChowSituation K) sY hY
               (structureSheafAt v) (structureSheafAt w) (isCoherent_structureSheafAt v)
-              (isCoherent_structureSheafAt w) n h⟩).1 =
+              (isCoherent_structureSheafAt w) n h⟩).val =
       intersectionProductCycle (fieldChowSituation K) sX hX
         ((Scheme.Modules.pullback f).obj (structureSheafAt v))
         ((Scheme.Modules.pullback f).obj (structureSheafAt w))

@@ -37,8 +37,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (hZ : B.Contains (⊤_ Scheme.{u}))
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The open immersion of an elementary distinguished square is a monomorphism of presheaves. -/
 instance mono_edsOpenHom_hom : Mono (edsOpenHom B S hS hsq).hom :=
@@ -80,36 +80,36 @@ theorem isQuasiSeparated_edsFst (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V) 
     (isQuasiSeparated_edsEtaleHom (hsq := hsq) B S hS hZ hVqs)
 
 /-- The open subspace of the square is quasi-separated when `W` is. -/
-theorem isAbsolutelyQuasiSeparated_edsOpen (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1) :
-    IsAbsolutelyQuasiSeparated B S hS hZ (edsOpen B S hS hsq).1 :=
-  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (edsOpen B S hS hsq).2 hWqs
+theorem isAbsolutelyQuasiSeparated_edsOpen (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj) :
+    IsAbsolutelyQuasiSeparated B S hS hZ (edsOpen B S hS hsq).obj :=
+  isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ (edsOpen B S hS hsq).property hWqs
     (isQuasiSeparated_edsOpenHom B S hS hsq)
 
 /-- The open immersion of the square is quasi-compact when `U` is quasi-compact and `W` is
 quasi-separated. -/
-theorem isQuasiCompact_edsOpenHom (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
+theorem isQuasiCompact_edsOpenHom (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
     (hUqc : IsQuasiCompactSpace B S hS Uo.toFunctor) :
     IsQuasiCompact B S hS (edsOpenHom B S hS hsq).hom :=
-  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs hUqc _
+  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs hUqc _
 
 /-- The étale morphism of the square is quasi-compact when `V` is quasi-compact and `W` is
 quasi-separated. -/
-theorem isQuasiCompact_edsEtaleHom (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
+theorem isQuasiCompact_edsEtaleHom (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
     (hVqc : IsQuasiCompactSpace B S hS V) :
     IsQuasiCompact B S hS (edsEtaleHom B S hS hsq).hom :=
-  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.2 hWqs hVqc _
+  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ W.property hWqs hVqc _
 
 /-- The projection `P ⟶ V` is quasi-compact when `P` is quasi-compact and `V` quasi-separated. -/
 theorem isQuasiCompact_edsSnd (hVqs : IsAbsolutelyQuasiSeparated B S hS hZ V)
-    (hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1) :
+    (hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).obj) :
     IsQuasiCompact B S hS (edsSnd B S hS hsq).hom :=
   isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hsq.isAlgebraicSpace hVqs hPqc _
 
 /-- The projection `P ⟶ U` is quasi-compact when `P` is quasi-compact and `W` quasi-separated. -/
-theorem isQuasiCompact_edsFst (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.1)
-    (hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).1) :
+theorem isQuasiCompact_edsFst (hWqs : IsAbsolutelyQuasiSeparated B S hS hZ W.obj)
+    (hPqc : IsQuasiCompactSpace B S hS (edsInter B S hS hsq).obj) :
     IsQuasiCompact B S hS (edsFst B S hS hsq).hom :=
-  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ (edsOpen B S hS hsq).2
+  isQuasiCompact_of_isQuasiCompactSpace B S hS hZ (edsOpen B S hS hsq).property
     (isAbsolutelyQuasiSeparated_edsOpen B S hS hZ hWqs) hPqc _
 
 end AlgebraicGeometry.Space

@@ -17,9 +17,6 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 noncomputable section

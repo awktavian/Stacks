@@ -33,6 +33,8 @@ scheme `S`, let `P = U ×_X V` be its intersection and set `T = |X| \ |U|`.  Sta
 * `AlgebraicGeometry.Space.isIso_supportedShriekToPushforward_of_supported`:
   **clause (2)(c)**, the comparison `j_!F ⟶ Rj_*F` of
   `AlgebraicGeometry.Space.supportedShriekToPushforward`.
+* `AlgebraicGeometry.Space.isIso_of_cohomologySupportedOn_edsEtale`: **Stacks 08GG**, all
+  five clauses together.
 
 ## The argument
 
@@ -85,6 +87,11 @@ carried.
 * [Stacks Project, Tag 08HA](https://stacks.math.columbia.edu/tag/08HA)
 * [Stacks Project, Tag 04K5](https://stacks.math.columbia.edu/tag/04K5)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -161,8 +168,8 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- **Restriction to the étale space of an elementary distinguished square is bijective on
 shifted morphisms whose groups over the open subspace and over the intersection vanish.**  Let
@@ -174,7 +181,7 @@ vanish, so injectivity is the exactness at `Hom(G, E[m])` after the boundary out
 group over `P` in degree `m - 1`, and surjectivity is the exactness at the sum, the difference
 map landing in the zero group over `P` in degree `m`. -/
 theorem bijective_shiftedHomMap_edsEtale_of_forall_eq_zero
-    (G E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (G E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hU : ∀ (m : ℤ) (x : (etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj G ⟶
         ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
@@ -223,7 +230,7 @@ theorem bijective_shiftedHomMap_edsEtale_of_forall_eq_zero
 the open subspace and over the intersection.**  If `E|_U = 0` and `E|_P = 0`, then
 `G ⟶ E` and `G|_V ⟶ E|_V` correspond bijectively under restriction, for every `G`. -/
 theorem bijective_map_edsEtale_of_isZero_target
-    (G E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (G E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hU : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E))
     (hP : IsZero ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
@@ -240,7 +247,7 @@ theorem bijective_map_edsEtale_of_isZero_target
 the open subspace and over the intersection.**  If `E|_U = 0` and `E|_P = 0`, then
 `E ⟶ G` and `E|_V ⟶ G|_V` correspond bijectively under restriction, for every `G`. -/
 theorem bijective_map_edsEtale_of_isZero_source
-    (E G : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    (E G : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
     (hU : IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
       (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E))
     (hP : IsZero ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
@@ -255,8 +262,8 @@ theorem bijective_map_edsEtale_of_isZero_source
 /-- **An object of `D(𝒪_X)` supported on `T = |X| \ |U|` restricts to zero on the open
 subspace and on the intersection.** -/
 theorem isZero_edsOpen_and_edsInter_of_cohomologySupportedOn
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E) :
     IsZero ((etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
         (isEtale_edsOpenHom B S hS hsq)).mapDerivedCategory.obj E) ∧
       IsZero ((etaleModulePullback.{u, u} B S hS (edsInterHom B S hS hsq)
@@ -278,12 +285,12 @@ image, is an isomorphism. Rj_* is any right adjoint of derived restriction, whic
 unit; a total right derived functor of j_* is one, by
 etaleModulePullbackDerivedPushforwardAdjunction"]
 theorem isIso_unit_derivedRestrict_of_cohomologySupportedOn
-    {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+    {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
     (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory ⊣ RpushD)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E) :
     IsIso (adjPush.unit.app E) :=
   have h := isZero_edsOpen_and_edsInter_of_cohomologySupportedOn B S hS hsq E hE
   Adjunction.isIso_unit_app_of_bijective_map adjPush E fun G =>
@@ -298,12 +305,12 @@ j_!(E|_V) ⟶ E, the counit of the adjunction between derived extension by zero 
 restriction, is an isomorphism. j_! is any left adjoint of derived restriction, which pins it and
 its counit; the derived functor of etaleModuleLowerShriek is one"]
 theorem isIso_counit_derivedRestrict_of_cohomologySupportedOn
-    {shriekD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+    {shriekD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
     (adjShriek : shriekD ⊣ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
-    (hE : CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo) E) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
+    (hE : CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E) :
     IsIso (adjShriek.counit.app E) :=
   have h := isZero_edsOpen_and_edsInter_of_cohomologySupportedOn B S hS hsq E hE
   Adjunction.isIso_counit_app_of_bijective_map adjShriek E fun G =>
@@ -312,8 +319,8 @@ theorem isIso_counit_derivedRestrict_of_cohomologySupportedOn
 /-- **The image of the points of the intersection of an elementary distinguished square lies
 over the open subspace.** -/
 theorem range_pointsMap_edsSnd_subset_preimage :
-    Set.range (pointsMap B S hS (edsInter B S hS hsq).1 (edsSnd B S hS hsq).hom) ⊆
-      pointsMap B S hS (edsEtale B S hS hsq).1 (edsEtaleHom B S hS hsq).hom ⁻¹'
+    Set.range (pointsMap B S hS (edsInter B S hS hsq).obj (edsSnd B S hS hsq).hom) ⊆
+      pointsMap B S hS (edsEtale B S hS hsq).obj (edsEtaleHom B S hS hsq).hom ⁻¹'
         Set.range (pointsMap B S hS Uo.toFunctor Uo.ι) := by
   have hw : (edsInterHom B S hS hsq).hom =
       (edsSnd B S hS hsq).hom ≫ (edsEtaleHom B S hS hsq).hom :=
@@ -326,9 +333,9 @@ theorem range_pointsMap_edsSnd_subset_preimage :
 
 /-- **An object of `D(𝒪_V)` supported on `j^{-1}T` restricts to zero on the intersection.** -/
 theorem isZero_edsRestrictSnd_of_cohomologySupportedOn
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsZero ((etaleModulePullback.{u, u} B S hS (edsSnd B S hS hsq)
       (isEtale_edsSnd B S hS hsq)).mapDerivedCategory.obj F) :=
@@ -341,11 +348,11 @@ theorem isZero_edsRestrictSnd_of_cohomologySupportedOn
 `T = |X| \ |U|`.**  Its restriction to `P` vanishes, so Stacks 08HA at the cartesian square
 `P = U ×_X V` makes `(j_!F)|_U ≅ p_!(F|_P)` vanish. -/
 theorem cohomologySupportedOn_lowerShriek_of_cohomologySupportedOn
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
-    CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo)
+    CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo)
       ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.obj F) := by
   have hbc := isIso_derivedRestrictExtensionByZeroMap B S hS
@@ -370,9 +377,9 @@ theorem cohomologySupportedOn_lowerShriek_of_cohomologySupportedOn
 `F` supported on `j^{-1}T`: clause (1)(b) at `j_!F` inverts the counit there, the triangle
 identity then inverts `j_!` of the unit, and `j_!` reflects isomorphisms. -/
 theorem isIso_unit_mapDerivedCategory_lowerShriek_of_cohomologySupportedOn
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.unit.app F) := by
@@ -397,13 +404,13 @@ F ⟶ (j_!F)|_V, the unit of the adjunction between derived extension by zero an
 restriction, is an isomorphism. j_! is any left adjoint of derived restriction, which pins it and
 its unit; the derived functor of etaleModuleLowerShriek is one"]
 theorem isIso_unit_derivedShriek_of_cohomologySupportedOn
-    {shriekD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+    {shriekD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
     (adjShriek : shriekD ⊣ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory)
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso (adjShriek.unit.app F) := by
   have hcanon := isIso_unit_mapDerivedCategory_lowerShriek_of_cohomologySupportedOn
@@ -416,15 +423,15 @@ theorem isIso_unit_derivedShriek_of_cohomologySupportedOn
 the canonical extension by zero, which is supported on `T`, and the unit of `(-)|_V ⊣ Rj_*` is
 natural. -/
 theorem isIso_unit_derivedRestrict_shriek_of_cohomologySupportedOn
-    {shriekD RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+    {shriekD RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
     (adjShriek : shriekD ⊣ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory)
     (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory ⊣ RpushD)
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso (adjPush.unit.app (shriekD.obj F)) := by
   rw [NatTrans.isIso_app_iff_of_iso adjPush.unit
@@ -444,13 +451,13 @@ direct image, is an isomorphism. Rj_* is any right adjoint of derived restrictio
 and its counit; a total right derived functor of j_* is one, by
 etaleModulePullbackDerivedPushforwardAdjunction"]
 theorem isIso_counit_derivedPushforward_of_cohomologySupportedOn
-    {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+    {RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
     (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory ⊣ RpushD)
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso (adjPush.counit.app F) := by
   have hunit : IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
@@ -476,15 +483,15 @@ adjunct under derived restriction ⊣ Rj_* of the inverse of the unit F ⟶ (j_!
 invertible by clause (2)(a), isIso_unit_derivedShriek_of_cohomologySupportedOn. j_! and Rj_* are
 any left and right adjoints of derived restriction"]
 theorem isIso_supportedShriekToPushforward_of_supported
-    {shriekD RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-        (edsEtale B S hS hsq).2) ⥤ DerivedCategory (Modules.{u, u} B S hS W.1 W.2)}
+    {shriekD RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
     (adjShriek : shriekD ⊣ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory)
     (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory ⊣ RpushD)
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
-    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
+    (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
       (edsEtalePreimageComplementPoints B S hS hsq) F) :
     IsIso (supportedShriekToPushforward B S hS hsq adjShriek adjPush F
       (isIso_unit_derivedShriek_of_cohomologySupportedOn B S hS hsq adjShriek F hF)) := by
@@ -494,6 +501,46 @@ theorem isIso_supportedShriekToPushforward_of_supported
   unfold supportedShriekToPushforward
   rw [Adjunction.homEquiv_unit]
   infer_instance
+
+/-- Let `S` be a scheme, let `(U ⊆ X, j : V ⟶ X)` be an elementary distinguished square of
+algebraic spaces over `S` and set `T = |X| \ |U|`.  Let `j_!` and `Rj_*` be a left and a right
+adjoint of derived restriction `(-)|_V : D(𝒪_X) ⥤ D(𝒪_V)`.
+
+1. If `E` in `D(𝒪_X)` is supported on `T`, then (a) `E ⟶ Rj_*(E|_V)` and (b) `j_!(E|_V) ⟶ E`
+   are isomorphisms.
+2. If `F` in `D(𝒪_V)` is supported on `j^{-1}T`, then (a) `F ⟶ (j_!F)|_V`, (b)
+   `(Rj_*F)|_V ⟶ F` and (c) `j_!F ⟶ Rj_*F` are isomorphisms.
+
+The maps of (1)(a), (1)(b), (2)(a), (2)(b) are the units and counits of the two adjunctions,
+and the map of (2)(c) is `AlgebraicGeometry.Space.supportedShriekToPushforward`. -/
+@[stacks 08GG "all five clauses: for E in D(O_X) supported on T = |X| \\ |U| the unit
+E ⟶ Rj_*(E|_V) and the counit j_!(E|_V) ⟶ E are isomorphisms, and for F in D(O_V) supported on
+the preimage of T the unit F ⟶ (j_!F)|_V, the counit (Rj_*F)|_V ⟶ F and the comparison
+j_!F ⟶ Rj_*F are isomorphisms. j_! and Rj_* are any left and right adjoints of derived
+restriction, which pins them and their units and counits; the derived functor of
+etaleModuleLowerShriek and a total right derived functor of j_* are such adjoints"]
+theorem isIso_of_cohomologySupportedOn_edsEtale
+    {shriekD RpushD : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property) ⥤ DerivedCategory (Modules.{u, u} B S hS W.obj W.property)}
+    (adjShriek : shriekD ⊣ (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
+      (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory)
+    (adjPush : (etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
+      (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory ⊣ RpushD) :
+    (∀ E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property),
+      CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo) E →
+        IsIso (adjPush.unit.app E) ∧ IsIso (adjShriek.counit.app E)) ∧
+    (∀ (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+        (edsEtale B S hS hsq).property))
+      (hF : CohomologySupportedOn B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property
+        (edsEtalePreimageComplementPoints B S hS hsq) F),
+        IsIso (adjShriek.unit.app F) ∧ IsIso (adjPush.counit.app F) ∧
+          IsIso (supportedShriekToPushforward B S hS hsq adjShriek adjPush F
+            (isIso_unit_derivedShriek_of_cohomologySupportedOn B S hS hsq adjShriek F hF))) :=
+  ⟨fun E hE => ⟨isIso_unit_derivedRestrict_of_cohomologySupportedOn B S hS hsq adjPush E hE,
+      isIso_counit_derivedRestrict_of_cohomologySupportedOn B S hS hsq adjShriek E hE⟩,
+    fun F hF => ⟨isIso_unit_derivedShriek_of_cohomologySupportedOn B S hS hsq adjShriek F hF,
+      isIso_counit_derivedPushforward_of_cohomologySupportedOn B S hS hsq adjPush F hF,
+      isIso_supportedShriekToPushforward_of_supported B S hS hsq adjShriek adjPush F hF⟩⟩
 
 end Square
 

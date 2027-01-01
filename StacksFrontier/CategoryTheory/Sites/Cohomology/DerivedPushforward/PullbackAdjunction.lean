@@ -77,7 +77,7 @@ It is assumed in the form `CategoryTheory.IsGrothendieckAbelian.{w} X.Modules` r
 the two hypotheses `UnivLE.{u, w}` and `UnivLE.{v, w}` of
 `Stacks.SheafOfModules.Small.isGrothendieckAbelian_sheafOfModules`, which is the usual route to
 it. That route is strictly narrower: the small étale ringed topos of an algebraic space is
-`AlgebraicGeometry.RingedTopos.{u, u + 1, u}`, so it asks the unsynthesizable
+`AlgebraicGeometry.RingedSite.{u + 1, u, u}`, so it asks the unsynthesizable
 `UnivLE.{u + 1, u}`, while its modules are Grothendieck abelian at `u` all the same by essential
 smallness of the site (`AlgebraicGeometry.Space.isGrothendieckAbelian_modules`). A consumer
 holding the two `UnivLE` instances has this one synthesized for it, so nothing is lost.
@@ -101,7 +101,7 @@ universe w w' v u v' u'
 open AlgebraicGeometry.RingedToposHom
 open Stacks.SheafOfModules
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -115,7 +115,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 /-- The class of quasi-isomorphisms of the unbounded homotopy category of `Mod(O_D)`, the class
 at which `D(O_D)` is the localization and relative to which `Lf^*` is derived. -/
-abbrev targetQuasiIso (Y : RingedTopos.{v', u', w'})
+abbrev targetQuasiIso (Y : RingedSite.{u', v', w'})
     [Y.J.HasSheafCompose (forget RingCat.{w'})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
     [Y.J.HasSheafCompose (forget AddCommGrpCat.{w'})] [HasSheafify Y.J AddCommGrpCat.{w'}]
@@ -127,7 +127,7 @@ abbrev targetQuasiIso (Y : RingedTopos.{v', u', w'})
 
 /-- The class of quasi-isomorphisms of the unbounded homotopy category of `Mod(O_C)`, relative
 to which `Rf_*` is derived. -/
-abbrev sourceQuasiIso (X : RingedTopos.{v, u, w}) [X.J.HasSheafCompose (forget RingCat.{w})]
+abbrev sourceQuasiIso (X : RingedSite.{u, v, w}) [X.J.HasSheafCompose (forget RingCat.{w})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] [HasSheafify X.J AddCommGrpCat.{w}]
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}] :

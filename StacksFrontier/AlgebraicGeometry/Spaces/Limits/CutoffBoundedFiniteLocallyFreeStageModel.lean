@@ -75,11 +75,11 @@ This is `AlgebraicGeometry.Space.exists_isFiniteLocallyFreeOnSite_stage_model` w
 the cofinality of the cutoff traded for `AlgebraicGeometry.Space.IsCutoffBoundedSystem`. -/
 theorem exists_isFiniteLocallyFreeOnSite_stage_model
     (F : Modules.{u, u} B S hS
-      (limitAlgebraicSpace B S hS D hc hD hAffine).1
-      (limitAlgebraicSpace B S hS D hc hD hAffine).2)
+      (limitAlgebraicSpace B S hS D hc hD hAffine).obj
+      (limitAlgebraicSpace B S hS D hc hD hAffine).property)
     (hF : SheafOfModules.IsFiniteLocallyFreeOnSite F) :
-    ∃ (i : I) (Fᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-        (stageAlgebraicSpace B S hS D hD i).2),
+    ∃ (i : I) (Fᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+        (stageAlgebraicSpace B S hS D hD i).property),
       SheafOfModules.IsFiniteLocallyFreeOnSite Fᵢ ∧
         Nonempty (F ≅ (modulePullback B S hS
           (limitProjection B S hS D hc hD hAffine i)).obj Fᵢ) := by
@@ -99,11 +99,11 @@ This is `AlgebraicGeometry.Space.exists_isInvertibleModule_stage_model` with the
 cofinality of the cutoff traded for `AlgebraicGeometry.Space.IsCutoffBoundedSystem`. -/
 theorem exists_isInvertibleModule_stage_model
     (L : Modules.{u, u} B S hS
-      (limitAlgebraicSpace B S hS D hc hD hAffine).1
-      (limitAlgebraicSpace B S hS D hc hD hAffine).2)
+      (limitAlgebraicSpace B S hS D hc hD hAffine).obj
+      (limitAlgebraicSpace B S hS D hc hD hAffine).property)
     (hL : IsInvertibleModule (limitAlgebraicSpace B S hS D hc hD hAffine) L) :
-    ∃ (i : I) (Lᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).1
-        (stageAlgebraicSpace B S hS D hD i).2),
+    ∃ (i : I) (Lᵢ : Modules.{u, u} B S hS (stageAlgebraicSpace B S hS D hD i).obj
+        (stageAlgebraicSpace B S hS D hD i).property),
       IsInvertibleModule (stageAlgebraicSpace B S hS D hD i) Lᵢ ∧
         Nonempty (L ≅ (modulePullback B S hS
           (limitProjection B S hS D hc hD hAffine i)).obj Lᵢ) := by
@@ -151,7 +151,7 @@ projection of the limit of the system, read back through the isomorphism, is the
 the projection of the chosen cone. -/
 theorem nonempty_iso_modulePullback_homMk_of_iso {X Y : AlgebraicSpaces B S hS} (e : X ≅ Y)
     {Z : AlgebraicSpaces B S hS} (p : X ⟶ Z) (q : Y ⟶ Z) (hpq : e.inv ≫ p = q)
-    (L : Modules.{u, u} B S hS Y.1 Y.2) (M : Modules.{u, u} B S hS Z.1 Z.2)
+    (L : Modules.{u, u} B S hS Y.obj Y.property) (M : Modules.{u, u} B S hS Z.obj Z.property)
     (eL : (modulePullback B S hS e.hom).obj L ≅ (modulePullback B S hS p).obj M) :
     Nonempty (L ≅ (modulePullback B S hS q).obj M) :=
   ⟨((modulePullbackIdIso B S hS Y).app L).symm ≪≫

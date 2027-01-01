@@ -115,8 +115,8 @@ abbrev FiniteEtaleCartesianTriple (s : PushoutAlongClosedImmersionAndIntegralSit
 of the underlying cartesian diagrams. -/
 instance (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     Category (FiniteEtaleCartesianTriple s) where
-  Hom d e := CartesianTripleHom d.1 e.1
-  id d := CartesianTripleHom.id d.1
+  Hom d e := CartesianTripleHom d.val e.val
+  id d := CartesianTripleHom.id d.val
   comp a b := CartesianTripleHom.comp a b
   id_comp a := by
     apply CartesianTripleHom.ext <;> simp [CartesianTripleHom.comp, CartesianTripleHom.id]
@@ -130,11 +130,11 @@ morphisms it is the morphism of pushouts induced by the three components. -/
 noncomputable def finiteEtaleTripleToOver
     (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     FiniteEtaleCartesianTriple s ⥤ FiniteEtaleOver (pushoutScheme s) where
-  obj d := MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) (pushoutMap s d.1)
-    (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1)
+  obj d := MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) (pushoutMap s d.val)
+    (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1)
   map {d e} m := MorphismProperty.Over.homMk (triplePushoutMap m)
     (triplePushoutMap_comp_pushoutMap m)
-  map_id d := by ext; exact triplePushoutMap_id d.1
+  map_id d := by ext; exact triplePushoutMap_id d.val
   map_comp m n := by ext; exact triplePushoutMap_comp m n
 
 /-- The cover `Z' ⟶ Z` of a cartesian triple is canonically the base change along `j` of its
@@ -219,25 +219,25 @@ private theorem comp_baseChange_map_eq_iff {X Y : Scheme.{u}} (g : X ⟶ Y)
 /-- A morphism of finite étale cartesian triples, read on the covers of `Y`. -/
 noncomputable def tripleHomY {s : PushoutAlongClosedImmersionAndIntegralSituation.{u}}
     {d e : FiniteEtaleCartesianTriple s} (m : d ⟶ e) :
-    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.1.g d.2.2.1 :
+    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.val.g d.property.2.1 :
         FiniteEtaleOver s.Y) ⟶
-      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.1.g e.2.2.1 :=
+      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.val.g e.property.2.1 :=
   MorphismProperty.Over.homMk m.y m.overY
 
 /-- A morphism of finite étale cartesian triples, read on the covers of `X`. -/
 noncomputable def tripleHomX {s : PushoutAlongClosedImmersionAndIntegralSituation.{u}}
     {d e : FiniteEtaleCartesianTriple s} (m : d ⟶ e) :
-    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.1.f d.2.1 :
+    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.val.f d.property.1 :
         FiniteEtaleOver s.X) ⟶
-      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.1.f e.2.1 :=
+      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.val.f e.property.1 :=
   MorphismProperty.Over.homMk m.x m.overX
 
 /-- A morphism of finite étale cartesian triples, read on the covers of `Z`. -/
 noncomputable def tripleHomZ {s : PushoutAlongClosedImmersionAndIntegralSituation.{u}}
     {d e : FiniteEtaleCartesianTriple s} (m : d ⟶ e) :
-    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.1.h d.2.2.2 :
+    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.val.h d.property.2.2 :
         FiniteEtaleOver s.Z) ⟶
-      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.1.h e.2.2.2 :=
+      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.val.h e.property.2.2 :=
   MorphismProperty.Over.homMk m.z m.overZ
 
 /-- The identification of `Z'` with the base change of `Y'` along `j` is natural in the
@@ -245,28 +245,32 @@ cartesian triple. -/
 theorem tripleIsoRight_naturality
     {s : PushoutAlongClosedImmersionAndIntegralSituation.{u}}
     {d e : FiniteEtaleCartesianTriple s} (m : d ⟶ e) :
-    (finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).hom ≫
+    (finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).hom ≫
         (finiteEtaleBaseChange s.j).map (tripleHomY m) =
-      tripleHomZ m ≫ (finiteEtaleTripleIsoRight e.1 e.2.2.1 e.2.2.2).hom :=
+      tripleHomZ m ≫ (finiteEtaleTripleIsoRight e.val e.property.2.1 e.property.2.2).hom :=
   (comp_baseChange_map_eq_iff s.j _ _ _ _).2 <|
     (Category.assoc _ _ _).symm.trans <|
-      (congrArg (· ≫ m.y) (finiteEtaleTripleIsoRight_hom_left_fst d.1 d.2.2.1 d.2.2.2)).trans <|
+      (congrArg (· ≫ m.y)
+          (finiteEtaleTripleIsoRight_hom_left_fst d.val d.property.2.1 d.property.2.2)).trans <|
         m.right.trans
-          (congrArg (m.z ≫ ·) (finiteEtaleTripleIsoRight_hom_left_fst e.1 e.2.2.1 e.2.2.2).symm)
+          (congrArg (m.z ≫ ·)
+              (finiteEtaleTripleIsoRight_hom_left_fst e.val e.property.2.1 e.property.2.2).symm)
 
 /-- The identification of `Z'` with the base change of `X'` along `i` is natural in the
 cartesian triple. -/
 theorem tripleIsoLeft_naturality
     {s : PushoutAlongClosedImmersionAndIntegralSituation.{u}}
     {d e : FiniteEtaleCartesianTriple s} (m : d ⟶ e) :
-    (finiteEtaleTripleIsoLeft d.1 d.2.1 d.2.2.2).hom ≫
+    (finiteEtaleTripleIsoLeft d.val d.property.1 d.property.2.2).hom ≫
         (finiteEtaleBaseChange s.i).map (tripleHomX m) =
-      tripleHomZ m ≫ (finiteEtaleTripleIsoLeft e.1 e.2.1 e.2.2.2).hom :=
+      tripleHomZ m ≫ (finiteEtaleTripleIsoLeft e.val e.property.1 e.property.2.2).hom :=
   (comp_baseChange_map_eq_iff s.i _ _ _ _).2 <|
     (Category.assoc _ _ _).symm.trans <|
-      (congrArg (· ≫ m.x) (finiteEtaleTripleIsoLeft_hom_left_fst d.1 d.2.1 d.2.2.2)).trans <|
+      (congrArg (· ≫ m.x)
+          (finiteEtaleTripleIsoLeft_hom_left_fst d.val d.property.1 d.property.2.2)).trans <|
         m.left.trans
-          (congrArg (m.z ≫ ·) (finiteEtaleTripleIsoLeft_hom_left_fst e.1 e.2.1 e.2.2.2).symm)
+          (congrArg (m.z ≫ ·)
+              (finiteEtaleTripleIsoLeft_hom_left_fst e.val e.property.1 e.property.2.2).symm)
 
 /-- A finite étale cartesian triple, read as an object of the 2-fibre product
 `FÉt_Y ×_{FÉt_Z} FÉt_X`: its covers of `Y` and of `X`, together with the identification of their
@@ -275,24 +279,26 @@ noncomputable def finiteEtaleTripleToCategoricalPullback
     (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     FiniteEtaleCartesianTriple s ⥤
       CategoricalPullback (finiteEtaleBaseChange s.j) (finiteEtaleBaseChange s.i) where
-  obj d := ⟨MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.1.g d.2.2.1,
-    MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.1.f d.2.1,
-    (finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).symm ≪≫
-      finiteEtaleTripleIsoLeft d.1 d.2.1 d.2.2.2⟩
+  obj d := ⟨MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.val.g d.property.2.1,
+    MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.val.f d.property.1,
+    (finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).symm ≪≫
+      finiteEtaleTripleIsoLeft d.val d.property.1 d.property.2.2⟩
   map {d e} m :=
     { fst := tripleHomY m
       snd := tripleHomX m
-      w := (cancel_epi (finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).hom).1
+      w := (cancel_epi (finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).hom).1
         (((Category.assoc _ _ _).symm.trans
-            (congrArg (· ≫ ((finiteEtaleTripleIsoRight e.1 e.2.2.1 e.2.2.2).inv ≫
-              (finiteEtaleTripleIsoLeft e.1 e.2.1 e.2.2.2).hom))
+            (congrArg (· ≫ ((finiteEtaleTripleIsoRight e.val e.property.2.1 e.property.2.2).inv ≫
+              (finiteEtaleTripleIsoLeft e.val e.property.1 e.property.2.2).hom))
               (tripleIsoRight_naturality m))).trans
           (((Category.assoc _ _ _).trans
               (congrArg (tripleHomZ m ≫ ·)
-                (Iso.hom_inv_id_assoc (finiteEtaleTripleIsoRight e.1 e.2.2.1 e.2.2.2) _))).trans
+                (Iso.hom_inv_id_assoc
+                    (finiteEtaleTripleIsoRight e.val e.property.2.1 e.property.2.2) _))).trans
             ((tripleIsoLeft_naturality m).symm.trans
-              ((Iso.hom_inv_id_assoc (finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2) _).symm.trans
-                (congrArg ((finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).hom ≫ ·)
+              ((Iso.hom_inv_id_assoc (finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2)
+                  _).symm.trans
+                (congrArg ((finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).hom ≫ ·)
                   (Category.assoc _ _ _).symm))))) }
   map_id _ := CategoricalPullback.hom_ext
     (MorphismProperty.Over.Hom.ext rfl) (MorphismProperty.Over.Hom.ext rfl)
@@ -312,7 +318,7 @@ instance finiteEtaleTripleToOver_full
     (s : PushoutAlongClosedImmersionAndIntegralSituation.{u}) :
     (finiteEtaleTripleToOver s).Full where
   map_surjective {d e} f := by
-    obtain ⟨m, hm⟩ := exists_cartesianTripleHom_of_comp_pushoutMap d.1 e.1 f.left
+    obtain ⟨m, hm⟩ := exists_cartesianTripleHom_of_comp_pushoutMap d.val e.val f.left
       (MorphismProperty.Over.w f)
     exact ⟨m, MorphismProperty.Over.Hom.ext hm⟩
 
@@ -388,7 +394,7 @@ instance finiteEtaleTripleToCategoricalPullback_faithful
     have hy : m.y = n.y := congrArg (fun q ↦ q.left) (congrArg (fun q ↦ q.fst) h)
     have hx : m.x = n.x := congrArg (fun q ↦ q.left) (congrArg (fun q ↦ q.snd) h)
     refine CartesianTripleHom.ext hx hy ?_
-    refine e.1.left_isPullback.hom_ext ?_ ?_
+    refine e.val.left_isPullback.hom_ext ?_ ?_
     · rw [← m.left, ← n.left, hx]
     · rw [m.overZ, n.overZ]
 
@@ -592,40 +598,44 @@ cartesian triple. -/
 theorem pushoutRestrictionIsoRight_naturality
     {s : PushoutAlongClosedImmersionAndIntegralSituation.{u}}
     {d e : FiniteEtaleCartesianTriple s} (m : d ⟶ e) :
-    (pushoutRestrictionIsoRight d.1 (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.2.1).hom ≫
+    (pushoutRestrictionIsoRight d.val (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1)
+        d.property.2.1).hom ≫
         (finiteEtaleBaseChange (pushoutInr s)).map ((finiteEtaleTripleToOver s).map m) =
       tripleHomY m ≫
-        (pushoutRestrictionIsoRight e.1 (finiteEtale_pushoutMap s e.1 e.2.1 e.2.2.1)
-          e.2.2.1).hom :=
+        (pushoutRestrictionIsoRight e.val
+            (finiteEtale_pushoutMap s e.val e.property.1 e.property.2.1)
+          e.property.2.1).hom :=
   (comp_baseChange_map_eq_iff (pushoutInr s) _ _ _ _).2 <|
     (Category.assoc _ _ _).symm.trans <|
       (congrArg (· ≫ triplePushoutMap m)
-          (pushoutRestrictionIsoRight_hom_left_fst d.1
-            (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.2.1)).trans <|
+          (pushoutRestrictionIsoRight_hom_left_fst d.val
+            (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1) d.property.2.1)).trans <|
         (pushoutInr_comp_triplePushoutMap m).trans
           (congrArg (m.y ≫ ·)
-            (pushoutRestrictionIsoRight_hom_left_fst e.1
-              (finiteEtale_pushoutMap s e.1 e.2.1 e.2.2.1) e.2.2.1).symm)
+            (pushoutRestrictionIsoRight_hom_left_fst e.val
+              (finiteEtale_pushoutMap s e.val e.property.1 e.property.2.1) e.property.2.1).symm)
 
 /-- The identification of `X'` with the restriction to `X` of the upper pushout is natural in the
 cartesian triple. -/
 theorem pushoutRestrictionIsoLeft_naturality
     {s : PushoutAlongClosedImmersionAndIntegralSituation.{u}}
     {d e : FiniteEtaleCartesianTriple s} (m : d ⟶ e) :
-    (pushoutRestrictionIsoLeft d.1 (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.1).hom ≫
+    (pushoutRestrictionIsoLeft d.val (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1)
+        d.property.1).hom ≫
         (finiteEtaleBaseChange (pushoutInl s)).map ((finiteEtaleTripleToOver s).map m) =
       tripleHomX m ≫
-        (pushoutRestrictionIsoLeft e.1 (finiteEtale_pushoutMap s e.1 e.2.1 e.2.2.1)
-          e.2.1).hom :=
+        (pushoutRestrictionIsoLeft e.val
+            (finiteEtale_pushoutMap s e.val e.property.1 e.property.2.1)
+          e.property.1).hom :=
   (comp_baseChange_map_eq_iff (pushoutInl s) _ _ _ _).2 <|
     (Category.assoc _ _ _).symm.trans <|
       (congrArg (· ≫ triplePushoutMap m)
-          (pushoutRestrictionIsoLeft_hom_left_fst d.1
-            (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.1)).trans <|
+          (pushoutRestrictionIsoLeft_hom_left_fst d.val
+            (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1) d.property.1)).trans <|
         (pushoutInl_comp_triplePushoutMap m).trans
           (congrArg (m.x ≫ ·)
-            (pushoutRestrictionIsoLeft_hom_left_fst e.1
-              (finiteEtale_pushoutMap s e.1 e.2.1 e.2.2.1) e.2.1).symm)
+            (pushoutRestrictionIsoLeft_hom_left_fst e.val
+              (finiteEtale_pushoutMap s e.val e.property.1 e.property.2.1) e.property.1).symm)
 
 /-- Reading a finite étale cartesian triple in the 2-fibre product `FÉt_Y ×_{FÉt_Z} FÉt_X` is
 the same as taking its pushout and then restricting that finite étale cover of `Y ⨿_Z X` back to
@@ -637,14 +647,18 @@ noncomputable def finiteEtaleTripleToOverCompRestrictionIso
       finiteEtaleTripleToCategoricalPullback s :=
   NatIso.ofComponents
     (fun d ↦ CategoricalPullback.mkIso
-      (pushoutRestrictionIsoRight d.1 (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.2.1).symm
-      (pushoutRestrictionIsoLeft d.1 (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.1).symm
+      (pushoutRestrictionIsoRight d.val (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1)
+          d.property.2.1).symm
+      (pushoutRestrictionIsoLeft d.val (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1)
+          d.property.1).symm
       (inv_comp_eq_comp_inv
         ((finiteEtaleBaseChange s.j).mapIso
-          (pushoutRestrictionIsoRight d.1 (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.2.1))
+          (pushoutRestrictionIsoRight d.val
+              (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1) d.property.2.1))
         ((finiteEtaleBaseChange s.i).mapIso
-          (pushoutRestrictionIsoLeft d.1 (finiteEtale_pushoutMap s d.1 d.2.1 d.2.2.1) d.2.1))
-        (pushoutRestrictionIso_compatibility d.1 d.2.1 d.2.2.1 d.2.2.2)))
+          (pushoutRestrictionIsoLeft d.val
+              (finiteEtale_pushoutMap s d.val d.property.1 d.property.2.1) d.property.1))
+        (pushoutRestrictionIso_compatibility d.val d.property.1 d.property.2.1 d.property.2.2)))
     (fun m ↦ CategoricalPullback.hom_ext
       (comp_inv_eq_inv_comp _ _ (pushoutRestrictionIsoRight_naturality m))
       (comp_inv_eq_inv_comp _ _ (pushoutRestrictionIsoLeft_naturality m)))
@@ -661,26 +675,27 @@ integral side. -/
 noncomputable def categoricalPullbackHomZ {d e : FiniteEtaleCartesianTriple s}
     (φ : (finiteEtaleTripleToCategoricalPullback s).obj d ⟶
       (finiteEtaleTripleToCategoricalPullback s).obj e) :
-    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.1.h d.2.2.2 :
+    (MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) d.val.h d.property.2.2 :
         FiniteEtaleOver s.Z) ⟶
-      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.1.h e.2.2.2 :=
-  (finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).hom ≫
+      MorphismProperty.Over.mk (⊤ : MorphismProperty Scheme.{u}) e.val.h e.property.2.2 :=
+  (finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).hom ≫
     (finiteEtaleBaseChange s.j).map φ.fst ≫
-      (finiteEtaleTripleIsoRight e.1 e.2.2.1 e.2.2.2).inv
+      (finiteEtaleTripleIsoRight e.val e.property.2.1 e.property.2.2).inv
 
 /-- By construction the component over `Z` is compatible with the identifications of the covers
 of `Z` with the base changes of the covers of `Y`. -/
 theorem categoricalPullbackHomZ_comp_isoRight {d e : FiniteEtaleCartesianTriple s}
     (φ : (finiteEtaleTripleToCategoricalPullback s).obj d ⟶
       (finiteEtaleTripleToCategoricalPullback s).obj e) :
-    categoricalPullbackHomZ φ ≫ (finiteEtaleTripleIsoRight e.1 e.2.2.1 e.2.2.2).hom =
-      (finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).hom ≫
+    categoricalPullbackHomZ φ ≫ (finiteEtaleTripleIsoRight e.val e.property.2.1
+        e.property.2.2).hom =
+      (finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).hom ≫
         (finiteEtaleBaseChange s.j).map φ.fst :=
   (Category.assoc _ _ _).trans
-    (congrArg ((finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).hom ≫ ·)
+    (congrArg ((finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).hom ≫ ·)
       ((Category.assoc _ _ _).trans
         ((congrArg ((finiteEtaleBaseChange s.j).map φ.fst ≫ ·)
-            (Iso.inv_hom_id (finiteEtaleTripleIsoRight e.1 e.2.2.1 e.2.2.2))).trans
+            (Iso.inv_hom_id (finiteEtaleTripleIsoRight e.val e.property.2.1 e.property.2.2))).trans
           (Category.comp_id _))))
 
 /-- The component over `Z` is also compatible with the identifications of the covers of `Z` with
@@ -689,11 +704,11 @@ the 2-fibre product. -/
 theorem categoricalPullbackHomZ_comp_isoLeft {d e : FiniteEtaleCartesianTriple s}
     (φ : (finiteEtaleTripleToCategoricalPullback s).obj d ⟶
       (finiteEtaleTripleToCategoricalPullback s).obj e) :
-    categoricalPullbackHomZ φ ≫ (finiteEtaleTripleIsoLeft e.1 e.2.1 e.2.2.2).hom =
-      (finiteEtaleTripleIsoLeft d.1 d.2.1 d.2.2.2).hom ≫
+    categoricalPullbackHomZ φ ≫ (finiteEtaleTripleIsoLeft e.val e.property.1 e.property.2.2).hom =
+      (finiteEtaleTripleIsoLeft d.val d.property.1 d.property.2.2).hom ≫
         (finiteEtaleBaseChange s.i).map φ.snd :=
   (Category.assoc _ _ _).trans
-    ((congrArg ((finiteEtaleTripleIsoRight d.1 d.2.2.1 d.2.2.2).hom ≫ ·)
+    ((congrArg ((finiteEtaleTripleIsoRight d.val d.property.2.1 d.property.2.2).hom ≫ ·)
         ((Category.assoc _ _ _).trans (φ.w.trans (Category.assoc _ _ _)))).trans
       (Iso.hom_inv_id_assoc _ _))
 
@@ -701,25 +716,27 @@ theorem categoricalPullbackHomZ_comp_isoLeft {d e : FiniteEtaleCartesianTriple s
 theorem categoricalPullbackHomZ_left_comp_i' {d e : FiniteEtaleCartesianTriple s}
     (φ : (finiteEtaleTripleToCategoricalPullback s).obj d ⟶
       (finiteEtaleTripleToCategoricalPullback s).obj e) :
-    (categoricalPullbackHomZ φ).left ≫ e.1.i' = d.1.i' ≫ φ.snd.left :=
+    (categoricalPullbackHomZ φ).left ≫ e.val.i' = d.val.i' ≫ φ.snd.left :=
   ((congrArg ((categoricalPullbackHomZ φ).left ≫ ·)
-      (finiteEtaleTripleIsoLeft_hom_left_fst e.1 e.2.1 e.2.2.2).symm).trans
+      (finiteEtaleTripleIsoLeft_hom_left_fst e.val e.property.1 e.property.2.2).symm).trans
     ((comp_baseChange_map_eq_iff s.i _ _ _ _).1
       (categoricalPullbackHomZ_comp_isoLeft φ).symm).symm).trans
     ((Category.assoc _ _ _).symm.trans
-      (congrArg (· ≫ φ.snd.left) (finiteEtaleTripleIsoLeft_hom_left_fst d.1 d.2.1 d.2.2.2)))
+      (congrArg (· ≫ φ.snd.left)
+          (finiteEtaleTripleIsoLeft_hom_left_fst d.val d.property.1 d.property.2.2)))
 
 /-- The component over `Z` commutes with the two integral morphisms of the triples. -/
 theorem categoricalPullbackHomZ_left_comp_j' {d e : FiniteEtaleCartesianTriple s}
     (φ : (finiteEtaleTripleToCategoricalPullback s).obj d ⟶
       (finiteEtaleTripleToCategoricalPullback s).obj e) :
-    (categoricalPullbackHomZ φ).left ≫ e.1.j' = d.1.j' ≫ φ.fst.left :=
+    (categoricalPullbackHomZ φ).left ≫ e.val.j' = d.val.j' ≫ φ.fst.left :=
   ((congrArg ((categoricalPullbackHomZ φ).left ≫ ·)
-      (finiteEtaleTripleIsoRight_hom_left_fst e.1 e.2.2.1 e.2.2.2).symm).trans
+      (finiteEtaleTripleIsoRight_hom_left_fst e.val e.property.2.1 e.property.2.2).symm).trans
     ((comp_baseChange_map_eq_iff s.j _ _ _ _).1
       (categoricalPullbackHomZ_comp_isoRight φ).symm).symm).trans
     ((Category.assoc _ _ _).symm.trans
-      (congrArg (· ≫ φ.fst.left) (finiteEtaleTripleIsoRight_hom_left_fst d.1 d.2.2.1 d.2.2.2)))
+      (congrArg (· ≫ φ.fst.left)
+          (finiteEtaleTripleIsoRight_hom_left_fst d.val d.property.2.1 d.property.2.2)))
 
 /-- Reading a finite étale triple in the 2-fibre product is full: a pair of morphisms of covers
 of `Y` and of `X` compatible over `Z` is a morphism of cartesian triples, its component over `Z`

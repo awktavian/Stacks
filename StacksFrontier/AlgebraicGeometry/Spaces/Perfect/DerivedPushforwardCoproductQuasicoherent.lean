@@ -28,6 +28,12 @@ does on every affine `Y` étale over `X`. This is the reduction step of [Stacks,
 * [Stacks Project, Tag 08F4](https://stacks.math.columbia.edu/tag/08F4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -36,8 +42,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] etaleModulePullback_additive
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
@@ -49,21 +53,21 @@ the schemes (Stacks 07D9). -/
 theorem preservesColimitsOfShape_discrete_derivedCategoryQ_modules (Y : AlgebraicSpaces B S hS)
     (J : Type u) :
     PreservesColimitsOfShape (Discrete J)
-      (DerivedCategory.Q (C := Modules.{u, u} B S hS Y.1 Y.2)) :=
-  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
+      (DerivedCategory.Q (C := Modules.{u, u} B S hS Y.obj Y.property)) :=
+  have := isGrothendieckAbelian_modules B S hS Y.obj Y.property
   CochainComplex.KFlat.CoproductBridge.derivedCategory_Q_preservesCoproductsOfShape _
     ⟨inferInstance, fun _ => ⟨inferInstance, inferInstance⟩⟩ J
 
 /-- `D(𝒪_Y)` has direct sums indexed in the universe of the schemes (Stacks 07D9). -/
 theorem hasCoproducts_derivedCategory_modules (Y : AlgebraicSpaces B S hS) :
-    HasCoproducts.{u} (DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) := fun J => by
-  have := isGrothendieckAbelian_modules B S hS Y.1 Y.2
+    HasCoproducts.{u} (DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) := ⟨fun J => by
+  have := isGrothendieckAbelian_modules B S hS Y.obj Y.property
   have := preservesColimitsOfShape_discrete_derivedCategoryQ_modules B S hS Y J
   refine ⟨fun F => ?_⟩
-  let K : Discrete J ⥤ CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ :=
+  let K : Discrete J ⥤ CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ :=
     Discrete.functor fun j => DerivedCategory.Q.objPreimage (F.obj ⟨j⟩)
   exact hasColimit_of_iso (F := K ⋙ DerivedCategory.Q)
-    (Discrete.natIso fun j => (DerivedCategory.Q.objObjPreimageIso (F.obj j)).symm)
+    (Discrete.natIso fun j => (DerivedCategory.Q.objObjPreimageIso (F.obj j)).symm)⟩
 
 attribute [local instance] hasCoproducts_derivedCategory_modules
 
@@ -74,9 +78,9 @@ section Quasicoherent
 direct sum of any family indexed in the universe of the schemes. -/
 theorem isIso_sigmaComparison_etaleModulePullback_mapDerivedCategory
     {Y W : AlgebraicSpaces B S hS} (e : Y ⟶ W) (he : IsEtale B S hS e.hom) {J : Type u}
-    (K : J → DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (K : J → DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     IsIso (sigmaComparison (etaleModulePullback.{u, u} B S hS e he).mapDerivedCategory K) := by
-  have := isGrothendieckAbelian_modules B S hS W.1 W.2
+  have := isGrothendieckAbelian_modules B S hS W.obj W.property
   have := preservesColimitsOfShape_discrete_derivedCategoryQ_modules B S hS W J
   have := preservesColimitsOfShape_discrete_derivedCategoryQ_modules B S hS Y J
   have := preservesColimitsOfSize_etaleModulePullback B S hS e he
@@ -98,39 +102,43 @@ theorem isIso_sigmaComparison_derivedPushforward_of_affine_quasicoherent
     {T : Type*} [Category T] [Preadditive T] [HasZeroObject T] [HasShift T ℤ]
     [∀ n : ℤ, (shiftFunctor T n).Additive] [Pretriangulated T] (J : Type u)
     [HasCoproductsOfShape J T] (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X Z : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (x : X ⟶ Z)
-    (G : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤ T) [G.Additive]
+    {X Z : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (x : X ⟶ Z)
+    (G : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤ T) [G.Additive]
     [G.CommShift ℤ] [G.IsTriangulated]
     (haff : ∀ (Y : AlgebraicSpaces B S hS) (y : Y ⟶ X), IsEtale B S hS y.hom →
-      IsAffineSpace B S hS Y.1 → ∀ K : J → DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2),
+      IsAffineSpace B S hS Y.obj → ∀ K : J →
+          DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property),
       (∀ j, DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
         (K j)) →
-      ∀ (R : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-          DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+      ∀ (R : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+          DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
         (α : (modulePushforward B S hS (y ≫ x)).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
           DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R),
         R.IsRightDerivedFunctor α
-          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ)) →
+          (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ)) →
         IsIso (sigmaComparison (R ⋙ G) K))
-    (K : J → DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (K : J → DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hK : ∀ j, DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O)))
         (K j))
-    (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2))
+    (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property))
     (α : (modulePushforward B S hS x).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
     [R.IsRightDerivedFunctor α
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))] :
     IsIso (sigmaComparison (R ⋙ G) K) :=
   isIso_sigmaComparison_derivedPushforward_of_affine B S hS J hZ hXqc hXqs x G
     (fun Y K => ∀ j, DerivedCategoryB.derivedCategoryB
         (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)))
+          ((Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS Y.obj Y.property).O)))
         (K j))
     (fun e he K hK j => derivedQuasicoherent_etaleModulePullback B S hS e he (K j) (hK j))
     (fun e he K _ => isIso_sigmaComparison_etaleModulePullback_mapDerivedCategory B S hS e he K)

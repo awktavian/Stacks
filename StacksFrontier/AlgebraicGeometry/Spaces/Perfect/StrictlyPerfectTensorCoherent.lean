@@ -24,6 +24,14 @@ reduces to a single retract of `𝒪_Z^{⊕ n}`, where it is the unit law.
 * `AlgebraicGeometry.Space.derivedCategoryB_isCoherent_tensor_of_strictlyPerfect`
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -32,8 +40,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-
 attribute [local instance 10000] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (Z : AlgebraicSpaces B S hS)
@@ -41,14 +47,14 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (Z : Algebra
 /-- The objects of `D(𝒪_Z)` with coherent cohomology. -/
 abbrev coherentDerivedObjects : ObjectProperty
     (DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) :=
-  DerivedCategoryB.derivedCategoryB (isCoherent.{u, u} B S hS Z.1 Z.2)
+  DerivedCategoryB.derivedCategoryB (isCoherent.{u, u} B S hS Z.obj Z.property)
 
 /-- Coherence, read on the modules of `ringedToposStructureRingSheaf`, is a weak Serre class. -/
 theorem isWeakSerre_isCoherent_smallEtale :
     WeakSerre.IsWeakSerre (A := SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))
-      (isCoherent.{u, u} B S hS Z.1 Z.2) :=
+      (isCoherent.{u, u} B S hS Z.obj Z.property) :=
   @WeakSerre.isWeakSerre_of_isWeakSerreClass _ _ _ _
-    (isCoherent_isWeakSerreClass_smallEtale B S hS Z.1 Z.2)
+    (isCoherent_isWeakSerreClass_smallEtale B S hS Z.obj Z.property)
 
 /-- The objects of `D(𝒪_Z)` with coherent cohomology form a triangulated subcategory. -/
 instance coherentDerived_isTriangulated : (coherentDerivedObjects Z).IsTriangulated :=
@@ -63,7 +69,8 @@ instance coherentDerived_isClosedUnderIsomorphisms :
 /-- **A bounded complex of coherent modules has coherent cohomology.** -/
 theorem derivedCategoryB_isCoherent_Q_of_isCoherent
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) ℤ)
-    (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hG : ∀ n, IsCoherent B S hS Z.1 Z.2 (G.X n)) :
+    (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hG : ∀ n,
+        IsCoherent B S hS Z.obj Z.property (G.X n)) :
     coherentDerivedObjects Z (DerivedCategory.Q.obj G) :=
   StacksDraft.ExtremalDegrees.prop_map_Q_of_terms (𝟭 _) (coherentDerivedObjects Z) G hGb fun i _ =>
     (DerivedCategoryB.derivedCategoryBPlus_singleFunctor_obj _
@@ -109,11 +116,12 @@ perfect and `𝒢^•` a bounded complex of coherent modules. On an affine étal
 `Lp^*E` has a strictly perfect model and `p^*𝒢^•` is a bounded complex of coherent modules, so the
 cohomology of `Lp^*(E ⊗^L 𝒢^•)` is coherent and its sections over `W` are finite. -/
 theorem derivedCategoryB_isCoherent_tensor_of_isPerfect
-    (hN : HasEtaleLocalProperty B S hS Z.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (hN : HasEtaleLocalProperty B S hS Z.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
-    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.1 Z.2) E)
+    (hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.obj Z.property) E)
     (G : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) ℤ)
-    (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hG : ∀ n, IsCoherent B S hS Z.1 Z.2 (G.X n)) :
+    (hGb : {i : ℤ | ¬ IsZero (G.X i)}.Finite) (hG : ∀ n,
+        IsCoherent B S hS Z.obj Z.property (G.X n)) :
     coherentDerivedObjects Z
       (((smallEtaleDerivedTensor B S hS Z).obj E).obj (DerivedCategory.Q.obj G)) := by
   set K := ((smallEtaleDerivedTensor B S hS Z).obj E).obj (DerivedCategory.Q.obj G)
@@ -123,9 +131,10 @@ theorem derivedCategoryB_isCoherent_tensor_of_isPerfect
   have hKq : QcohDerived B S hS Z K :=
     qcohDerived_smallEtaleDerivedTensor Z E _ (qcohDerived_of_isPerfect_derivedCategoryB Z E hE) hGq
   intro k
-  refine isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Z.1 Z.2 hN _
+  refine isCoherent_of_isQuasicoherentOnSite_of_forall_affine_moduleFinite B S hS Z.obj
+    Z.property hN _
     (hKq k) fun A hA => ?_
-  let U₀ := (SmallEtale.toOver B S hS Z.1).obj A
+  let U₀ := (SmallEtale.toOver B S hS Z.obj).obj A
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj U₀) := hA
   have : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj U₀) :=
     isLocallyNoetherian_chart B S hS hN A
@@ -164,12 +173,12 @@ theorem derivedCategoryB_isCoherent_tensor_of_isPerfect
       (isAlgebraicSpace_yoneda B S hS U₀)) k).obj
         ((smallEtaleDerivedModulePullback B S hS p).obj K) ≅
       (etaleModulePullback.{u, u} B S hS p hp).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) k).obj K) :=
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.obj Z.property) k).obj K) :=
     smallEtaleDerivedModulePullbackHomologyIsoOfIsEtale p hp K k ≪≫
       (modulePullbackIsoEtaleModulePullback B S hS p hp).app _
   have hcoh : IsCoherent B S hS (yoneda.obj U₀) (isAlgebraicSpace_yoneda B S hS U₀)
       ((etaleModulePullback.{u, u} B S hS p hp).obj
-        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.1 Z.2) k).obj K)) :=
+        ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Z.obj Z.property) k).obj K)) :=
     isCoherent_of_iso B S hS _ ((DerivedCategory.homologyFunctor _ k).mapIso e.symm ≪≫ eH) (hW k)
   exact moduleFinite_sections_of_isCoherent B S hS (yoneda.obj U₀)
     (isAlgebraicSpace_yoneda B S hS U₀) _ hcoh (V := idEtaleChart B S hS U₀) hA

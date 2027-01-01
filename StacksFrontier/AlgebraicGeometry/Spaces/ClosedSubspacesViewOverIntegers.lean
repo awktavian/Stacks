@@ -66,26 +66,26 @@ of closed subspaces of the view of `Y` over the terminal scheme, with `Z' i` iso
 view of `Z i` and the intersection of the `Z' i` isomorphic to the view of the intersection of
 the `Z i`. -/
 theorem exists_closedSubspaces_viewOverIntegers (Y : AlgebraicSpaces B S hS) {ι : Type u}
-    [Preorder ι] (Z : ι → ClosedSubspaces B S hS Y.1)
-    (hZmono : ∀ ⦃i j⦄, i ≤ j → (Z j).1 ≤ (Z i).1) :
-    ∃ (Z' : ι → ClosedSubspaces B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.1)),
-      (∀ ⦃i j⦄, i ≤ j → (Z' j).1 ≤ (Z' i).1) ∧
-      (∀ i, Nonempty ((Z' i).1.toFunctor ≅ viewOverIntegers B S hS hZ (Z i).1.toFunctor)) ∧
-      Nonempty ((⨅ i, (Z' i).1).toFunctor ≅
-        viewOverIntegers B S hS hZ (⨅ i, (Z i).1).toFunctor) := by
+    [Preorder ι] (Z : ι → ClosedSubspaces B S hS Y.obj)
+    (hZmono : ∀ ⦃i j⦄, i ≤ j → (Z j).val ≤ (Z i).val) :
+    ∃ (Z' : ι → ClosedSubspaces B (⊤_ Scheme.{u}) hZ (viewOverIntegers B S hS hZ Y.obj)),
+      (∀ ⦃i j⦄, i ≤ j → (Z' j).val ≤ (Z' i).val) ∧
+      (∀ i, Nonempty ((Z' i).val.toFunctor ≅ viewOverIntegers B S hS hZ (Z i).val.toFunctor)) ∧
+      Nonempty ((⨅ i, (Z' i).val).toFunctor ≅
+        viewOverIntegers B S hS hZ (⨅ i, (Z i).val).toFunctor) := by
   let k : B.obj hS ⟶ B.obj hZ := ⟨terminal.from S⟩
   set Λ := OverShriek.relocalizePresheafFunctor k
-  refine ⟨fun i => ⟨Subfunctor.range (Λ.map (Z i).1.ι),
+  refine ⟨fun i => ⟨Subfunctor.range (Λ.map (Z i).val.ι),
     isClosedSubspace_range_of_isClosedImmersion B _ hZ _
-      (isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hZ) k _ (Z i).2.1)
-      (isClosedImmersion_relocalize B S hS hZ k (Z i).2.2)⟩, ?_, ?_, ?_⟩
+      (isAlgebraicSpace_relocalize B (B.obj hS) (B.obj hZ) k _ (Z i).property.1)
+      (isClosedImmersion_relocalize B S hS hZ k (Z i).property.2)⟩, ?_, ?_, ?_⟩
   · intro i j hij
-    show Subfunctor.range (Λ.map (Z j).1.ι) ≤ Subfunctor.range (Λ.map (Z i).1.ι)
+    change Subfunctor.range (Λ.map (Z j).val.ι) ≤ Subfunctor.range (Λ.map (Z i).val.ι)
     rw [← Subfunctor.homOfLe_ι (hZmono hij), Λ.map_comp]
     exact Subfunctor.range_comp_le _ _
-  · exact fun i => ⟨(asIso (Subfunctor.toRange (Λ.map (Z i).1.ι))).symm⟩
-  · refine ⟨eqToIso ?_ ≪≫ (asIso (Subfunctor.toRange (Λ.map (⨅ i, (Z i).1).ι))).symm⟩
+  · exact fun i => ⟨(asIso (Subfunctor.toRange (Λ.map (Z i).val.ι))).symm⟩
+  · refine ⟨eqToIso ?_ ≪≫ (asIso (Subfunctor.toRange (Λ.map (⨅ i, (Z i).val).ι))).symm⟩
     exact congrArg Subfunctor.toFunctor
-      (range_viewOverIntegers_map_ι_iInf B S hS hZ fun i => (Z i).1).symm
+      (range_viewOverIntegers_map_ι_iInf B S hS hZ fun i => (Z i).val).symm
 
 end AlgebraicGeometry.Space

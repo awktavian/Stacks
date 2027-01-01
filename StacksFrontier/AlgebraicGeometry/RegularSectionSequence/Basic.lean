@@ -271,7 +271,7 @@ already a quasi-coherent ideal sheaf. This definition is that one with the inver
 instance dropped, so that it can be written for an arbitrary `M`. -/
 def zeroScheme (X : Scheme.{u}) (M : X.Modules) (t : Γ(M, ⊤)) : X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U =>
-    Ideal.span {a : Γ(X, U.1) | ∃ φ : Γ(M, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1),
+    Ideal.span {a : Γ(X, U.val) | ∃ φ : Γ(M, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val),
       a = φ (M.presheaf.map (homOfLE le_top).op t)}
 
 /-- **The label `regular_section_sequence` of Stacks Tag 0C6K, in its own shape**, on the two

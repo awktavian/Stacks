@@ -58,10 +58,10 @@ invertible module is finite locally free of rank one, hence trivial near every p
 theorem exists_mem_schemePullbackClass_eq_zero {Y : Scheme.{u}} (N : ofScheme Y) (y : Y) :
     ∃ U : Y.Opens, y ∈ U ∧ schemePullbackClass U.ι N = 0 := by
   classical
-  have hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+  have hL : Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (picardRepresentative Y.toRingedSpace N).obj :=
     (picardRepresentative Y.toRingedSpace N).property
-  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+  have hL' : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (picardRepresentative Y.toRingedSpace N).obj :=
     (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
       Y.presheaf _ _).mp hL

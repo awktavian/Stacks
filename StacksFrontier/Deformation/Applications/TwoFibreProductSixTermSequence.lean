@@ -85,9 +85,9 @@ variable (𝓕 : BasedCategory.{v₁, u₁} (ArtinianLocalAlgCat.{u, max v w, w}
   (h𝓕 : IsPredeformationCategory.{u, v, w} 𝓕.p)
   (h𝓖 : IsPredeformationCategory.{u, v, w} 𝓖.p)
   (hS2𝓕 : SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓕 h𝓕.cofibered)))
+    (Functor.Elements.π (isomorphismClasses 𝓕 h𝓕.cofibered)))
   (hS2𝓖 : SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓖 h𝓖.cofibered)))
+    (Functor.Elements.π (isomorphismClasses 𝓖 h𝓖.cofibered)))
 
 /-- The value of the linear lift at a coordinate module has the isomorphism classes over the
 square-zero extension by that module as underlying set. -/
@@ -148,7 +148,7 @@ public theorem associatedTangentLiftFun_naturality {M N : FGModuleCat.{max v w} 
         (cast (associatedTangentLift_carrier.{u, v, w} 𝓕 h𝓕 hS2𝓕 M) z)))
   rw [cast_symm_cancel] at hG
   refine (Equiv.cast (associatedTangentLift_carrier.{u, v, w} 𝓖 h𝓖 hS2𝓖 N)).injective ?_
-  show cast (associatedTangentLift_carrier.{u, v, w} 𝓖 h𝓖 hS2𝓖 N)
+  change cast (associatedTangentLift_carrier.{u, v, w} 𝓖 h𝓖 hS2𝓖 N)
       (cast (associatedTangentLift_carrier.{u, v, w} 𝓖 h𝓖 hS2𝓖 N).symm _) =
     cast (associatedTangentLift_carrier.{u, v, w} 𝓖 h𝓖 hS2𝓖 N) _
   rw [cast_symm_cancel, hG]
@@ -185,7 +185,7 @@ public theorem associatedTangentLiftMap_classOf (M : FGModuleCat.{max v w} k)
       cast (associatedTangentLift_carrier.{u, v, w} 𝓖 h𝓖 hS2𝓖 M).symm
         (classOf 𝓖 h𝓖.cofibered
           ((fiberFunctor φ ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M)).obj x)) := by
-  show cast _ (mapIsomorphismClasses h𝓕.cofibered h𝓖.cofibered φ _ (cast _ (cast _ _))) = _
+  change cast _ (mapIsomorphismClasses h𝓕.cofibered h𝓖.cofibered φ _ (cast _ (cast _ _))) = _
   rw [cast_symm_cancel, mapIsomorphismClasses_classOf]
 
 /-! ### The zero of the tangent-space lift -/
@@ -219,7 +219,7 @@ is the zero of the tangent space read on representatives: the pushforward of any
 along `k[M] → k → k[M]` is the trivial deformation. -/
 public theorem associatedTangentLift_classOf_eq_zero (M : FGModuleCat.{max v w} k)
     (x x' : 𝓕.p.Fiber ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-    (a : x.1 ⟶ x'.1)
+    (a : x.val ⟶ x'.val)
     [𝓕.p.IsHomLift ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).map (0 : M ⟶ M)) a] :
     cast (associatedTangentLift_carrier.{u, v, w} 𝓕 h𝓕 hS2𝓕 M).symm
       (classOf 𝓕 h𝓕.cofibered x') = 0 := by
@@ -265,20 +265,20 @@ public theorem inducedInfinitesimalLinearMapOfEq_spec (Φ : F ⥤ G) {x₀ : F}
     letI := naturalLocalizedTangentModule P hp
     letI := naturalLocalizedTangentAddCommGroup Q hq
     letI := naturalLocalizedTangentModule Q hq
-    ∃ H : (Q.obj (dualNumbersUnder (p := q) (x := Φ.obj x₀))).1 ⟶
-        Φ.obj (P.obj (dualNumbersUnder (p := p) (x := x₀))).1,
+    ∃ H : (Q.obj (dualNumbersUnder (p := q) (x := Φ.obj x₀))).val ⟶
+        Φ.obj (P.obj (dualNumbersUnder (p := p) (x := x₀))).val,
       q.IsHomLift (𝟙 (dualNumbersUnder (p := q) (x := Φ.obj x₀)).right) H ∧
         Q.inclusion (dualNumbersUnder (p := q) (x := Φ.obj x₀)) ≫ H =
           Φ.map (P.inclusion (dualNumbersUnder (p := p) (x := x₀))) ∧
         ∀ a, (localizedTangentEquivKernel Q
-            (inducedInfinitesimalLinearMapOfEq Φ hw hp hq P Q a)).1.hom.val ≫ H =
-          H ≫ Φ.map (localizedTangentEquivKernel P a).1.hom.val := by
+            (inducedInfinitesimalLinearMapOfEq Φ hw hp hq P Q a)).val.asIso.hom.val ≫ H =
+          H ≫ Φ.map (localizedTangentEquivKernel P a).val.asIso.hom.val := by
   subst hw
   refine ⟨comparisonPushforward Φ P Q (dualNumbersUnder (p := Φ ⋙ q) (x := x₀)),
     comparisonPushforward_isHomLift Φ P Q _,
     inclusion_comp_comparisonPushforward Φ P Q _, fun a => ?_⟩
-  show (localizedTangentEquivKernel Q
-    (inducedInfinitesimalLinearMap Φ P Q hp hq a)).1.hom.val ≫ _ = _
+  change (localizedTangentEquivKernel Q
+    (inducedInfinitesimalLinearMap Φ P Q hp hq a)).val.asIso.hom.val ≫ _ = _
   rw [inducedInfinitesimalLinearMap_apply Φ P Q hp hq a]
   rw [Category.assoc, Category.assoc, comparisonPushforwardInv_comp, Category.comp_id]
 
@@ -461,8 +461,8 @@ public noncomputable def boundaryCompareFst
     {pF : F ⥤ ArtinianLocalAlgCat.{u, max v w, w} Λ k} (f : H ⥤ F) {y₀ : H}
     (PH : ChosenPushforwardsAt (f ⋙ pF) y₀) (PF : ChosenPushforwardsAt pF (f.obj y₀))
     (hcofF : IsCofiberedInGroupoids pF) (M : FGModuleCat.{max v w} k) :
-    (PF.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).1 ≅
-      f.obj (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).1 :=
+    (PF.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).val ≅
+      f.obj (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).val :=
   letI := PF.inclusion_cocartesian (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)
   letI := isStronglyCocartesian_boundaryFst.{u, v, w} f PH hcofF M
   cocartesianCompare pF (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M).hom
@@ -479,8 +479,8 @@ public noncomputable def boundaryCompareSnd
     (hcmp : pF.IsHomLift (𝟙 ((f ⋙ pF).obj y₀)) cmp.hom)
     (PG : ChosenPushforwardsAt (g ⋙ pF) z₀) (PF : ChosenPushforwardsAt pF (f.obj y₀))
     (hcofF : IsCofiberedInGroupoids pF) (M : FGModuleCat.{max v w} k) :
-    (PF.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).1 ≅
-      g.obj (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀) M)).1 :=
+    (PF.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).val ≅
+      g.obj (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀) M)).val :=
   letI := isStronglyCocartesian_of_isCofiberedInGroupoids hcofF
     (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M).hom
     (cmp.hom ≫ g.map
@@ -537,20 +537,20 @@ public noncomputable def boundaryObject
     (α : Aut (PF.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M))) :
     TwoFibreProductOver (f ⋙ pF) (g ⋙ pF) pF f g where
   base := (squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M
-  x := (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).1
-  y := (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀) M)).1
-  hx := (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).2
-  hy := (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀) M)).2
+  x := (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).val
+  y := (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀) M)).val
+  hx := (PH.obj (squareZeroCrossUnder.{u, v, w} ((f ⋙ pF).obj y₀) M)).property
+  hy := (PG.obj (squareZeroCrossUnder.{u, v, w} ((g ⋙ pF).obj z₀) M)).property
   iso := (boundaryCompareFst.{u, v, w} f PH PF hcofF M).symm ≪≫
-    Functor.Fiber.fiberInclusion.mapIso α ≪≫
+    Functor.Fiber.fiberInclusion.mapIso α.asIso ≪≫
       boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hcofF M
   vertical := by
     have h1 := (isHomLift_boundaryCompareFst.{u, v, w} f PH PF hcofF M).2
     have h2 := (isHomLift_boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hcofF M).1
     have h3 : pF.IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-        (Functor.Fiber.fiberInclusion.map α.hom) := α.hom.2
+        (Functor.Fiber.fiberInclusion.map α.asIso.hom) := α.asIso.hom.property
     have h4 : pF.IsHomLift (𝟙 ((squareZeroExtensionArtinian.{u, w, max v w} Λ k).obj M))
-        (Functor.Fiber.fiberInclusion.map α.hom ≫
+        (Functor.Fiber.fiberInclusion.map α.asIso.hom ≫
           (boundaryCompareSnd.{u, v, w} f g hzy hcmp PG PF hcofF M).hom) :=
       @IsHomLift.comp_of_lift_id _ _ _ _ pF _ _ _ _ _ _ h3 h2
     exact @IsHomLift.comp_of_lift_id _ _ _ _ pF _ _ _ _ _ _ h1 h4
@@ -586,7 +586,7 @@ public noncomputable def boundaryFun
     (hpreW : IsPredeformationCategory.{u, v, w}
       (BasedCategory.ofFunctor
         (TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g)).p)
-    (hS2W : SchlessingerConditionS2 (CategoryOfElements.π (isomorphismClasses
+    (hS2W : SchlessingerConditionS2 (Functor.Elements.π (isomorphismClasses
       (BasedCategory.ofFunctor
         (TwoFibreProductOver.structureFunctor (f ⋙ pF) (g ⋙ pF) pF f g)) hpreW.cofibered)))
     (M : FGModuleCat.{max v w} k)

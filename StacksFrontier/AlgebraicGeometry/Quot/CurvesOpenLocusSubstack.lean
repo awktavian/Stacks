@@ -88,36 +88,37 @@ morphism when read as an algebraic space over `S`, through the equivalence of St
 theorem Space.isOpenImmersion_algebraicSpaceMap_of_iso_yoneda
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (U : BigFppfOver B S hS)
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
-    (V : BigFppfOver B U.left.1 U.left.2)
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
+    (V : BigFppfOver B U.left.obj U.left.property)
     (hV : _root_.AlgebraicGeometry.IsOpenImmersion (B.inclusion.map V.hom))
     (e : F ≅ yoneda.obj V) :
     Space.IsOpenImmersion B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩)).hom := by
   classical
-  let i := spacesOverSmallerBaseFunctorForgetIso B U.left.1 S U.left.2 hS U.hom
-  let K := spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom
+  let i := spacesOverSmallerBaseFunctorForgetIso B U.left.obj S U.left.property hS U.hom
+  let K := spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom
   let V' : BigFppfOver B S hS := Over.mk (V.hom ≫ U.hom)
   let j' : V' ⟶ Over.mk U.hom := Over.homMk V.hom rfl
-  let d : (K.obj ⟨F, hF⟩).1.left ≅ yoneda.obj V' :=
+  let d : (K.obj ⟨F, hF⟩).obj.left ≅ yoneda.obj V' :=
     i.app ⟨F, hF⟩ ≪≫
       (OverShriek.relocalizePresheafFunctor U.hom).mapIso e ≪≫
       (OverShriek.relocalizeYonedaIso U.hom).app V
-  have hd : (K.obj ⟨F, hF⟩).1.hom = d.hom ≫ yoneda.map j' := by
+  have hd : (K.obj ⟨F, hF⟩).obj.hom = d.hom ≫ yoneda.map j' := by
     ext W x
     let s := (i.hom.app ⟨F, hF⟩).app W x
     have hx : (i.inv.app ⟨F, hF⟩).app W s = x :=
       congrArg (fun t => t.app W x) (i.app ⟨F, hF⟩).hom_inv_id
     have hs := spacesOverSmallerBaseFunctor_hom_app_forgetIso_inv_app
-      B U.left.1 S U.left.2 hS U.hom ⟨F, hF⟩ W s
+      B U.left.obj S U.left.property hS U.hom ⟨F, hF⟩ W s
     rw [hx] at hs
     apply Over.OverMorphism.ext
-    show (((K.obj ⟨F, hF⟩).1.hom).app W x).left = (d.hom.app W x).left ≫ V.hom
+    change (((K.obj ⟨F, hF⟩).obj.hom).app W x).left = (d.hom.app W x).left ≫ V.hom
     rw [hs]
-    show s.1.1 = (d.hom.app W x).left ≫ V.hom
-    let q : Over.mk s.1.1 ⟶ V := e.hom.app (Opposite.op (Over.mk s.1.1)) s.1.2
+    change s.val.1 = (d.hom.app W x).left ≫ V.hom
+    let q : Over.mk s.val.1 ⟶ V := e.hom.app (Opposite.op (Over.mk s.val.1)) s.val.2
     have hq : (d.hom.app W x).left = q.left := rfl
     rw [hq]
     exact (Over.w q).symm
@@ -136,7 +137,7 @@ theorem Space.isOpenImmersion_algebraicSpaceMap_of_iso_yoneda
         (@AlgebraicGeometry.IsOpenImmersion.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))
   have : P.RespectsIso := inferInstance
-  show P ((K.obj ⟨F, hF⟩).1.hom)
+  change P ((K.obj ⟨F, hF⟩).obj.hom)
   rw [hd]
   exact MorphismProperty.RespectsIso.precomp P d.hom (yoneda.map j') hj
 
@@ -177,9 +178,9 @@ theorem fullSubcategory_comp_isFiberedInGroupoids (hp : p.IsFiberedInGroupoids) 
 /-- There is at most one morphism of the site into an object whose structure morphism is an open
 immersion: an open immersion is a monomorphism. -/
 theorem subsingleton_hom_of_isOpenImmersion {U : BigFppfOver B S hS}
-    (V : BigFppfOver B U.left.1 U.left.2)
+    (V : BigFppfOver B U.left.obj U.left.property)
     (hV : _root_.AlgebraicGeometry.IsOpenImmersion (B.inclusion.map V.hom))
-    (T : BigFppfOver B U.left.1 U.left.2) : Subsingleton (T ⟶ V) := by
+    (T : BigFppfOver B U.left.obj U.left.property) : Subsingleton (T ⟶ V) := by
   let : Mono (B.inclusion.map V.hom) := hV.mono
   constructor
   intro f g
@@ -194,10 +195,10 @@ over an open subscheme `V ⊂ U`, the base change of the inclusion of the full s
 `y` is equivalent over the site to the category of elements of the presheaf represented by
 `V`. -/
 theorem nonempty_equivalenceOver_baseChange_of_open (hp : p.IsFiberedInGroupoids)
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ D)
-    (hy : y ⋙ p = Over.map U.hom) (V : BigFppfOver B U.left.1 U.left.2)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ D)
+    (hy : y ⋙ p = Over.map U.hom) (V : BigFppfOver B U.left.obj U.left.property)
     (hV : _root_.AlgebraicGeometry.IsOpenImmersion (B.inclusion.map V.hom))
-    (hchar : ∀ T : BigFppfOver B U.left.1 U.left.2, P (y.obj T) ↔ Nonempty (T ⟶ V)) :
+    (hchar : ∀ T : BigFppfOver B U.left.obj U.left.property, P (y.obj T) ↔ Nonempty (T ⟶ V)) :
     Nonempty (StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) (P.ι ⋙ p) p y P.ι)
       (presheafOfCategories (yoneda.obj V ⋙ typeToCat)).p) := by
@@ -220,11 +221,11 @@ theorem nonempty_equivalenceOver_baseChange_of_open (hp : p.IsFiberedInGroupoids
       (fun W => Functor.Fiber.full_mapOfComp hrfl W) A C
     have : IsIso f := (hgroup.fiber_isGroupoid T.unop).all_isIso f
     exact Functor.isoClassMk_eq_of_iso (asIso f)
-  have hprop : ∀ (T : BigFppfOver B U.left.1 U.left.2) (A : q.Fiber T), P (y.obj T) := by
+  have hprop : ∀ (T : BigFppfOver B U.left.obj U.left.property) (A : q.Fiber T), P (y.obj T) := by
     intro T A
     obtain ⟨A, rfl⟩ := A
     exact hP A.iso.hom A.y.property
-  let fibreOf : ∀ (T : BigFppfOver B U.left.1 U.left.2), P (y.obj T) → q.Fiber T :=
+  let fibreOf : ∀ (T : BigFppfOver B U.left.obj U.left.property), P (y.obj T) → q.Fiber T :=
     fun T h => ⟨{ base := (Over.map U.hom).obj T
                   x := T
                   y := ⟨y.obj T, h⟩
@@ -250,18 +251,19 @@ include hP in
 /-- In the situation of `AlgebraicGeometry.nonempty_equivalenceOver_baseChange_of_open`, every
 algebraic space representing the base change has open immersion structure morphism. -/
 theorem isOpenImmersion_of_baseChange_of_open (hp : p.IsFiberedInGroupoids)
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ D)
-    (hy : y ⋙ p = Over.map U.hom) (V : BigFppfOver B U.left.1 U.left.2)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ D)
+    (hy : y ⋙ p = Over.map U.hom) (V : BigFppfOver B U.left.obj U.left.property)
     (hV : _root_.AlgebraicGeometry.IsOpenImmersion (B.inclusion.map V.hom))
-    (hchar : ∀ T : BigFppfOver B U.left.1 U.left.2, P (y.obj T) ↔ Nonempty (T ⟶ V))
-    (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    (hchar : ∀ T : BigFppfOver B U.left.obj U.left.property, P (y.obj T) ↔ Nonempty (T ⟶ V))
+    (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (eF : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U.hom) (P.ι ⋙ p) p y P.ι)
       (presheafOfCategories (F ⋙ typeToCat)).p) :
     Space.IsOpenImmersion B S hS
       (algebraicSpaceMap B S hS U
-        ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom := by
+        ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+            ⟨F, hF⟩)).hom := by
   obtain ⟨eV⟩ := nonempty_equivalenceOver_baseChange_of_open p P hP hp U y hy V hV hchar
   set q := TwoFibreProductOver.fst (Over.map U.hom) (P.ι ⋙ p) p y P.ι
   have hgroup : q.IsFiberedInGroupoids :=
@@ -321,7 +323,7 @@ theorem exists_factorization_curvesSubInclusion_iff (U : BigFppfOver B integerBa
     have e := ((BasedNatTrans.forgetful _ _).mapIso α).app (Over.mk (𝟙 U.left))
     exact hP e.inv (g.obj (Over.mk (𝟙 U.left))).property
   · intro h
-    have hall : ∀ T : BigFppfOver B U.left.1 U.left.2, P (y.obj T) := fun T =>
+    have hall : ∀ T : BigFppfOver B U.left.obj U.left.property, P (y.obj T) := fun T =>
       hP (y.map (Over.homMk T.hom (by simp) : T ⟶ Over.mk (𝟙 U.left))) h
     exact ⟨⟨P.lift y.toFunctor hall, y.w⟩, ⟨BasedNatIso.id _⟩⟩
 
@@ -360,13 +362,13 @@ The open is the open subspace of condition (o) for the family `y(id_U)`, represe
 subscheme of `U` by part (1) of Stacks 03BZ; the family `y(T)` maps to `y(id_U)` over the structure
 morphism of `T`, so it has `P` exactly when that structure morphism factors through the open. -/
 theorem exists_open_over_iff_of_exists_isOpenSubspace (U : BigFppfOver B integerBase hZ)
-    (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ)
+    (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ)
     (hy : y ⋙ curvesProjectionOver B hZ = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.1 U.left.2,
+    ∃ V : BigFppfOver B U.left.obj U.left.property,
       IsOpenImmersion (B.inclusion.map V.hom) ∧
-      ∀ T : BigFppfOver B U.left.1 U.left.2, P (y.obj T) ↔ Nonempty (T ⟶ V) := by
+      ∀ T : BigFppfOver B U.left.obj U.left.property, P (y.obj T) ↔ Nonempty (T ⟶ V) := by
   classical
-  let T₀ : BigFppfOver B U.left.1 U.left.2 := Over.mk (𝟙 U.left)
+  let T₀ : BigFppfOver B U.left.obj U.left.property := Over.mk (𝟙 U.left)
   let G := y.obj T₀
   have h₁ : G.base = (Over.map U.hom).obj T₀ := congrArg (fun F => F.obj T₀) hy
   have h₂ : (Over.map U.hom).obj T₀ = U := by cases U; congr 1
@@ -386,13 +388,14 @@ theorem exists_open_over_iff_of_exists_isOpenSubspace (U : BigFppfOver B integer
   have hj : IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map j) :=
     hW.2.property_snd (𝟙 (yoneda.obj G.base))
   let e : yoneda.obj V₀ ≅ W.toFunctor := asIso eMap
-  have he : e.hom ≫ W.ι = yoneda.map j := by simpa [e, eMap, j] using hpb.w
+  have he : e.hom ≫ W.ι = yoneda.map j := by
+    simpa only [e, eMap, j, asIso_hom, Category.comp_id] using hpb.w
   have he' : e.inv ≫ yoneda.map j = W.ι := by
     rw [← he, ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
   let j' : V₀ ⟶ U := j ≫ β.hom
-  let V' : BigFppfOver B U.left.1 U.left.2 := Over.mk j'.left
+  let V' : BigFppfOver B U.left.obj U.left.property := Over.mk j'.left
   have hj' : IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map j') := by
-    show IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
+    change IsOpenImmersion ((BigFppfOver.toScheme B integerBase hZ).map (j ≫ β.hom))
     rw [Functor.map_comp]
     infer_instance
   refine ⟨V', hj', fun T => ?_⟩
@@ -469,7 +472,7 @@ theorem isRepresentableByAlgebraicSpaces_curvesSubInclusion :
   dsimp only
   intro y hy
   obtain ⟨V, hV, hchar⟩ := exists_open_over_iff_of_exists_isOpenSubspace B hZ P hO U y hy
-  exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.1 U.left.2 V,
+  exact ⟨yoneda.obj V, isAlgebraicSpace_yoneda B U.left.obj U.left.property V,
     nonempty_equivalenceOver_baseChange_of_open _ P
       (prop_of_hom_of_exists_isOpenSubspace B hZ P hO) (curvesFiberedCategory B hZ).property
       U y hy V hV hchar⟩

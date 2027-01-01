@@ -150,7 +150,7 @@ affine by the typing of `AlgebraicGeometry.Space.normalizationIn`, and an affine
 algebraic spaces is separated (**Stacks 03KM**). -/
 theorem isSeparated_normalizationIn :
     IsSeparated B S hS (normalizationIn B S hS E f hqc').obj.hom.hom :=
-  isSeparated_of_isAffineHom B S hS _ (normalizationIn B S hS E f hqc').obj.left.2 Y.2
+  isSeparated_of_isAffineHom B S hS _ (normalizationIn B S hS E f hqc').obj.left.property Y.property
     (normalizationIn B S hS E f hqc').property
 
 /-- The structure morphism `π : Y' ⟶ Y` of the normalization of `Y` in `X` is quasi-separated,
@@ -174,8 +174,8 @@ composite `f = f' ≫ π` is universally closed and `π` is separated. -/
 theorem universallyClosed_toNormalizationIn
     (hfuc : UniversallyClosed B S hS f.hom) :
     UniversallyClosed B S hS (toNormalizationIn B S hS E C f hqc hqc' hid).left.hom := by
-  refine universallyClosed_of_comp_of_isSeparated B S hS X.2
-    (normalizationIn B S hS E f hqc').obj.left.2 Y.2 _ _ ?_
+  refine universallyClosed_of_comp_of_isSeparated B S hS X.property
+    (normalizationIn B S hS E f hqc').obj.left.property Y.property _ _ ?_
     (isSeparated_normalizationIn B S hS E f hqc')
   rwa [toNormalizationIn_comp_hom B S hS E C f hqc hqc' hid]
 
@@ -186,10 +186,10 @@ Stacks 04XW — and `π` is quasi-separated. -/
 theorem isQuasiCompact_toNormalizationIn
     (hfuc : UniversallyClosed B S hS f.hom) :
     IsQuasiCompact B S hS (toNormalizationIn B S hS E C f hqc hqc' hid).left.hom := by
-  refine isQuasiCompact_of_comp_of_isQuasiSeparated B S hS _ _ X.2 Y.2 ?_
+  refine isQuasiCompact_of_comp_of_isQuasiSeparated B S hS _ _ X.property Y.property ?_
     (isQuasiSeparated_normalizationIn B S hS E f hqc')
   rw [toNormalizationIn_comp_hom B S hS E C f hqc hqc' hid]
-  exact isQuasiCompact_of_universallyClosed B S hS X.2 Y.2 f.hom hfuc
+  exact isQuasiCompact_of_universallyClosed B S hS X.property Y.property f.hom hfuc
 
 /-- **Stacks 0A19, clause (1): `f'` is quasi-separated.**  By Stacks 03KR, since the composite
 `f = f' ≫ π` is quasi-separated.  Nothing is required of `π`. -/
@@ -256,8 +256,8 @@ theorem isSurjective_toNormalizationIn
     (hfuc : UniversallyClosed B S hS f.hom) :
     IsSurjective B S hS (toNormalizationIn B S hS E C f hqc hqc' hid).left.hom :=
   isSurjective_of_isRelativeNormalization B S hS
-    (isRelativeNormalization_toNormalizationIn P D f hqc hqc' hid hloc) X.2
-    (normalizationIn B S hS E f hqc').obj.left.2
+    (isRelativeNormalization_toNormalizationIn P D f hqc hqc' hid hloc) X.property
+    (normalizationIn B S hS E f hqc').obj.left.property
     (isQuasiCompact_toNormalizationIn B S hS E C f hqc hqc' hid hfuc)
     (universallyClosed_toNormalizationIn B S hS E C f hqc hqc' hid hfuc)
 
@@ -361,8 +361,8 @@ theorem steinFactorization_universallyClosed
 @[stacks 0A1B "part (1): the morphism to the normalization is proper"]
 theorem isProper_toNormalizationIn (hf : IsProper B S hS f.hom) :
     IsProper B S hS (toNormalizationIn B S hS E C f hqc hqc' hid).left.hom := by
-  refine isProper_of_comp_of_isSeparated B S hS X.2
-    (normalizationIn B S hS E f hqc').obj.left.2 Y.2 _ _ ?_
+  refine isProper_of_comp_of_isSeparated B S hS X.property
+    (normalizationIn B S hS E f hqc').obj.left.property Y.property _ _ ?_
     (isSeparated_normalizationIn B S hS E f hqc')
   rwa [toNormalizationIn_comp_hom B S hS E C f hqc hqc' hid]
 

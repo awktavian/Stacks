@@ -62,17 +62,17 @@ variable {s s' s'' : Situation.{u}} (g : s'.base ⟶ s.base) (q : s''.base ⟶ s
 of `S` with `W'' ⊆ q⁻¹W'` and `W' ⊆ g⁻¹W`. -/
 public abbrev CompBaseChangeIndex (g : s'.base ⟶ s.base) (q : s''.base ⟶ s'.base) : Type u :=
   {t : s''.base.affineOpens × s'.base.affineOpens × s.base.affineOpens //
-    t.1.1 ≤ q ⁻¹ᵁ t.2.1.1 ∧ t.2.1.1 ≤ g ⁻¹ᵁ t.2.2.1}
+    t.1.val ≤ q ⁻¹ᵁ t.2.1.val ∧ t.2.1.val ≤ g ⁻¹ᵁ t.2.2.val}
 
 /-- The first member of a triple lies in the preimage of the third along the composite. -/
 public theorem CompBaseChangeIndex.le_preimage_comp (t : CompBaseChangeIndex g q) :
-    t.1.1.1 ≤ (q ≫ g) ⁻¹ᵁ t.1.2.2.1 := by
+    t.val.1.val ≤ (q ≫ g) ⁻¹ᵁ t.val.2.2.val := by
   rw [Scheme.Hom.comp_preimage]
-  exact fun z hz => t.2.2 (t.2.1 hz)
+  exact fun z hz => t.property.2 (t.property.1 hz)
 
 /-- **Every point of `S''` lies in the first member of some `t : CompBaseChangeIndex g q`.** -/
 public theorem exists_compBaseChangeIndex (y : s''.base) :
-    ∃ t : CompBaseChangeIndex g q, y ∈ t.1.1.1 := by
+    ∃ t : CompBaseChangeIndex g q, y ∈ t.val.1.val := by
   obtain ⟨W, hW, hgy, -⟩ := Opens.isBasis_iff_nbhd.mp s.base.isBasis_affineOpens
     (show g.base (q.base y) ∈ (⊤ : s.base.Opens) from trivial)
   obtain ⟨W', hW', hqy, hle'⟩ := Opens.isBasis_iff_nbhd.mp s'.base.isBasis_affineOpens
@@ -87,15 +87,15 @@ public theorem exists_compBaseChangeIndex (y : s''.base) :
 first member of a triple `W'' ⊆ q⁻¹W'`, `W' ⊆ g⁻¹W` of affine opens. -/
 public def compBaseChangeCover : (relativeProj s'').OpenCover :=
   Scheme.Cover.mkOfCovers (CompBaseChangeIndex g q)
-    (fun t => Proj (s''.sectionRingGrading t.1.1.1)) (fun t => relativeProjChart s'' t.1.1)
+    (fun t => Proj (s''.sectionRingGrading t.val.1.val)) (fun t => relativeProjChart s'' t.val.1)
     (fun x => by
       obtain ⟨t, hy⟩ := exists_compBaseChangeIndex g q (relativeProjToBase s'' x)
-      obtain ⟨y, hyx⟩ := (mem_opensRange_relativeProjChart s'' t.1.1 x).mpr hy
+      obtain ⟨y, hyx⟩ := (mem_opensRange_relativeProjChart s'' t.val.1 x).mpr hy
       exact ⟨t, y, hyx⟩)
 
 /-- The component of `compBaseChangeCover g q` at a triple is the chart over its first member. -/
 @[simp] public theorem compBaseChangeCover_f (t : CompBaseChangeIndex g q) :
-    (compBaseChangeCover g q).f t = relativeProjChart s'' t.1.1 := rfl
+    (compBaseChangeCover g q).f t = relativeProjChart s'' t.val.1 := rfl
 
 /-- **The comparison morphism depends only on the identification**: equal identifications give
 equal comparison morphisms, whatever the proofs of invertibility. -/
@@ -115,7 +115,7 @@ variable (Φ : SheafOfModules.GradedAlgebra.UnitalHom
 /-- The restriction of the comparison morphism to the chart over an affine open `W'` of `S'`
 with `W' ⊆ g⁻¹W` is the chart comparison morphism over the pair `(W, W')`. -/
 public theorem relativeProjChart_comp_relativeProjBaseChange' (W : s.base.affineOpens)
-    (W' : s'.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1) :
+    (W' : s'.base.affineOpens) (h : W'.val ≤ g ⁻¹ᵁ W.val) :
     relativeProjChart s' W' ≫ relativeProjBaseChange g Φ hΦ = chartBaseChangeHom g Φ hΦ W W' h :=
   relativeProjChart_comp_relativeProjBaseChange g Φ hΦ ⟨(W', W), h⟩
 
@@ -153,33 +153,34 @@ include hcomp in
 /-- **The composition law on a chart.** The chart base change along `q` followed by the chart
 comparison morphism along `g` is the chart comparison morphism along `q ≫ g`. -/
 public theorem chartBaseChangeHom_comp (W : s.base.affineOpens) (W' : s'.base.affineOpens)
-    (W'' : s''.base.affineOpens) (h : W'.1 ≤ g ⁻¹ᵁ W.1) (h' : W''.1 ≤ q ⁻¹ᵁ W'.1)
-    (h'' : W''.1 ≤ (q ≫ g) ⁻¹ᵁ W.1) :
-    AlgebraicGeometry.Proj.map (gradedBaseChange q Ψ W'.1 W''.1 h')
+    (W'' : s''.base.affineOpens) (h : W'.val ≤ g ⁻¹ᵁ W.val) (h' : W''.val ≤ q ⁻¹ᵁ W'.val)
+    (h'' : W''.val ≤ (q ≫ g) ⁻¹ᵁ W.val) :
+    AlgebraicGeometry.Proj.map (gradedBaseChange q Ψ W'.val W''.val h')
           (irrelevant_le_gradedBaseChange q Ψ W' W'' h' hΨ) ≫
         chartBaseChangeHom g Φ hΦ W W' h =
       chartBaseChangeHom (q ≫ g) Θ hΘ W W'' h'' := by
   rw [chartBaseChangeHom, chartBaseChangeHom, ← Category.assoc,
     ← AlgebraicGeometry.Proj.map_comp,
     AlgebraicGeometry.Proj.map_congr
-      (gradedBaseChange_comp g q Φ Ψ Θ W.1 W'.1 W''.1 h h' h''
-        (fun n a => pieceSectionHom_comp g q Φ Ψ Θ n (hcomp n) W.1 W'.1 W''.1 h h' h'' a)) _
+      (gradedBaseChange_comp g q Φ Ψ Θ W.val W'.val W''.val h h' h''
+        (fun n a => pieceSectionHom_comp g q Φ Ψ Θ n (hcomp n) W.val W'.val W''.val h h' h'' a)) _
       (irrelevant_le_gradedBaseChange (q ≫ g) Θ W W'' h'' hΘ)]
 
 include hcomp in
 /-- **The composition law on one chart of the triple-indexed cover**: the two morphisms out of
 `relativeProj s''` agree after composing with the chart over the first member of a triple. -/
 public theorem relativeProjChart_comp_relativeProjBaseChange_comp (t : CompBaseChangeIndex g q) :
-    relativeProjChart s'' t.1.1 ≫ relativeProjBaseChange q Ψ hΨ ≫
+    relativeProjChart s'' t.val.1 ≫ relativeProjBaseChange q Ψ hΨ ≫
         relativeProjBaseChange g Φ hΦ =
-      relativeProjChart s'' t.1.1 ≫ relativeProjBaseChange (q ≫ g) Θ hΘ := by
+      relativeProjChart s'' t.val.1 ≫ relativeProjBaseChange (q ≫ g) Θ hΘ := by
   rw [← Category.assoc,
-    relativeProjChart_comp_relativeProjBaseChange' q Ψ hΨ t.1.2.1 t.1.1 t.2.1,
+    relativeProjChart_comp_relativeProjBaseChange' q Ψ hΨ t.val.2.1 t.val.1 t.property.1,
     chartBaseChangeHom, Category.assoc,
-    relativeProjChart_comp_relativeProjBaseChange' g Φ hΦ t.1.2.2 t.1.2.1 t.2.2,
-    chartBaseChangeHom_comp g q Φ hΦ Ψ hΨ Θ hΘ hcomp t.1.2.2 t.1.2.1 t.1.1 t.2.2 t.2.1
+    relativeProjChart_comp_relativeProjBaseChange' g Φ hΦ t.val.2.2 t.val.2.1 t.property.2,
+    chartBaseChangeHom_comp g q Φ hΦ Ψ hΨ Θ hΘ hcomp t.val.2.2 t.val.2.1 t.val.1 t.property.2
+        t.property.1
       (CompBaseChangeIndex.le_preimage_comp g q t),
-    relativeProjChart_comp_relativeProjBaseChange' (q ≫ g) Θ hΘ t.1.2.2 t.1.1
+    relativeProjChart_comp_relativeProjBaseChange' (q ≫ g) Θ hΘ t.val.2.2 t.val.1
       (CompBaseChangeIndex.le_preimage_comp g q t)]
 
 include hcomp in

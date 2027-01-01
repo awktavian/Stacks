@@ -213,7 +213,7 @@ public theorem isZero_homology_derivedSupportedSections_of_locallyKoszulRegular_
   have hfaff : ∀ W : (V x).toScheme.affineOpens,
       Koszul.IsKoszulRegular
         (fun j => TopCat.Presheaf.restrictOpen (f x j) (W : (V x).toScheme.Opens) le_top) :=
-    fun W => isKoszulRegular_restrictOpen_of_isAffine (f x) (hfK x) W.1 W.2
+    fun W => isKoszulRegular_restrictOpen_of_isAffine (f x) (hfK x) W.val W.property
   have key : ∀ (Z' : Set (V x).toScheme) (hZ'' : IsClosed Z'),
       Z' = equationsClosedSet (f x) →
       IsZero ((DerivedCategory.homologyFunctor

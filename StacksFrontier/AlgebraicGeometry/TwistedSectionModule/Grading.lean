@@ -126,11 +126,11 @@ noncomputable instance instDecomposition : DirectSum.Decomposition (moduleGradin
     | zero => simp
     | of z w =>
         obtain ⟨m⟩ | ⟨k⟩ := z
-        · obtain ⟨t, ht⟩ := w.2
+        · obtain ⟨t, ht⟩ := w.property
           rw [DirectSum.coeAddMonoidHom_of, ← ht, decomposeZ_of]
           exact congrArg _ (Subtype.ext ht)
         · have hw : (w : twistModule F L) = 0 := by
-            simpa [moduleGrading_negSucc] using w.2
+            simpa [moduleGrading_negSucc] using w.property
           rw [DirectSum.coeAddMonoidHom_of, hw, map_zero,
             show w = 0 from Subtype.ext hw, map_zero]
     | add x y hx hy => rw [map_add, map_add, hx, hy]

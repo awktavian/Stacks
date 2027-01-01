@@ -44,8 +44,7 @@ theorem Stacks.bijective_one_tmul_comp {R R' M N : Type*} [CommRing R] [CommRing
   suffices h : ∃ m : M, (1 : R') ⊗ₜ[R] m = t by
     obtain ⟨m, rfl⟩ := h
     exact ⟨m, rfl⟩
-  induction t using TensorProduct.induction_on with
-  | zero => exact ⟨0, TensorProduct.tmul_zero _ _⟩
+  induction t using TensorProduct.inductionOn with
   | tmul r' m =>
     obtain ⟨r, rfl⟩ := hφ.2 r'
     refine ⟨r • m, ?_⟩
@@ -62,10 +61,10 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 
 /-- **Chart sections are bijective over affine charts along a bijective change of rings.** -/
 theorem bijective_modulePullbackChartSection {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
-    (N : Modules.{u, u} C S hS Y.1 Y.2) (hN : N.IsQuasicoherentOnSite)
-    (d : ChartDiagram C S hS X.1 Y.1 f.hom)
-    (haU : IsAffine ((SmallEtale.toOver C S hS X.1 ⋙ BigFppfOver.toScheme C S hS).obj d.U))
-    (haV : IsAffine ((SmallEtale.toOver C S hS Y.1 ⋙ BigFppfOver.toScheme C S hS).obj d.V))
+    (N : Modules.{u, u} C S hS Y.obj Y.property) (hN : N.IsQuasicoherentOnSite)
+    (d : ChartDiagram C S hS X.obj Y.obj f.hom)
+    (haU : IsAffine ((SmallEtale.toOver C S hS X.obj ⋙ BigFppfOver.toScheme C S hS).obj d.U))
+    (haV : IsAffine ((SmallEtale.toOver C S hS Y.obj ⋙ BigFppfOver.toScheme C S hS).obj d.V))
     (hφ : Function.Bijective (chartDiagramRestrict C S hS f d)) :
     Function.Bijective (modulePullbackChartSection C S hS f N d) := by
   let := chartDiagramAlgebra C S hS f d
@@ -80,22 +79,23 @@ theorem bijective_modulePullbackChartSection {X Y : AlgebraicSpaces C S hS} (f :
 
 /-- **Chart sections are compatible with restriction of the target chart.** -/
 theorem modulePullbackChartSection_restrictTarget {X Y : AlgebraicSpaces C S hS} (f : X ⟶ Y)
-    (N : Modules.{u, u} C S hS Y.1 Y.2) {U : SmallEtale C S hS X.1} {V V' : SmallEtale C S hS Y.1}
+    (N : Modules.{u, u} C S hS Y.obj
+        Y.property) {U : SmallEtale C S hS X.obj} {V V' : SmallEtale C S hS Y.obj}
     (j : V' ⟶ V)
-    (g : (SmallEtale.toOver C S hS X.1).obj U ⟶ (SmallEtale.toOver C S hS Y.1).obj V')
-    (h : U.1.hom ≫ f.hom = yoneda.map (g ≫ (SmallEtale.toOver C S hS Y.1).map j) ≫ V.1.hom)
-    (h' : U.1.hom ≫ f.hom = yoneda.map g ≫ V'.1.hom) (s : N.val.obj (op V)) :
-    modulePullbackChartSection C S hS f N ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.1).map j, h⟩ s =
+    (g : (SmallEtale.toOver C S hS X.obj).obj U ⟶ (SmallEtale.toOver C S hS Y.obj).obj V')
+    (h : U.obj.hom ≫ f.hom = yoneda.map (g ≫ (SmallEtale.toOver C S hS Y.obj).map j) ≫ V.obj.hom)
+    (h' : U.obj.hom ≫ f.hom = yoneda.map g ≫ V'.obj.hom) (s : N.val.obj (op V)) :
+    modulePullbackChartSection C S hS f N ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.obj).map j, h⟩ s =
       modulePullbackChartSection C S hS f N ⟨U, V', g, h'⟩ (N.val.map j.op s) := by
   have hn := (modulePullbackChartFMap C S hS f N).naturality
-    ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.1).map j, h⟩ ⟨U, V', g, h'⟩ (𝟙 U) j
+    ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.obj).map j, h⟩ ⟨U, V', g, h'⟩ (𝟙 U) j
     (by simp) s
   have h1 := modulePullbackChartFMap_app C S hS f N
-    ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.1).map j, h⟩ s
+    ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.obj).map j, h⟩ s
   have h2 := modulePullbackChartFMap_app C S hS f N ⟨U, V', g, h'⟩ (N.val.map j.op s)
   have h3 := PresheafOfModules.map_id_apply ((modulePullback C S hS f).obj N).val (op U)
     ((modulePullbackChartFMap C S hS f N).app
-      ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.1).map j, h⟩ s)
+      ⟨U, V, g ≫ (SmallEtale.toOver C S hS Y.obj).map j, h⟩ s)
   exact h1.symm.trans (h3.symm.trans (hn.symm.trans h2))
 
 end AlgebraicGeometry.Space
@@ -151,9 +151,9 @@ theorem pointSectionRestrict_chartPointSection {W₁ W₂ : Space.SmallEtale C S
       𝟙 _ ≫ (Space.SmallEtale.toOver C S hS G.objects.obj).map i := by
     rw [Category.comp_id, Category.id_comp]
     rfl
-  have h₂ : (Space.selfChart C S hS (chartPoint G W₁).base).1.hom ≫
+  have h₂ : (Space.selfChart C S hS (chartPoint G W₁).base).obj.hom ≫
       (pointMap G (chartPoint G W₁)).hom =
-      yoneda.map (𝟙 _ ≫ (Space.SmallEtale.toOver C S hS G.objects.obj).map i) ≫ W₂.1.hom := by
+      yoneda.map (𝟙 _ ≫ (Space.SmallEtale.toOver C S hS G.objects.obj).map i) ≫ W₂.obj.hom := by
     rw [← hg]
     exact h₁
   have e := Space.modulePullbackChartSection_restrictTarget (pointMap G (chartPoint G W₁))

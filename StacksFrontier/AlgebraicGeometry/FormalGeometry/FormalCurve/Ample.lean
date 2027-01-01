@@ -105,19 +105,19 @@ theorem exists_invertibleTower {Xn : ℕ → Scheme.{u}} (i : ∀ n, Xn n ⟶ Xn
       L 0 = L₀ ∧ Nonempty (∀ n, (Scheme.Modules.pullback (i n)).obj (L (n + 1)) ≅ L n) := by
   have step : ∀ (n : ℕ) (M : {M : (Xn n).Modules // Stacks.Ample.IsInvertibleModule (Xn n) M}),
       ∃ M' : {M : (Xn (n + 1)).Modules // Stacks.Ample.IsInvertibleModule (Xn (n + 1)) M},
-        Nonempty ((Scheme.Modules.pullback (i n)).obj M'.1 ≅ M.1) := by
+        Nonempty ((Scheme.Modules.pullback (i n)).obj M'.val ≅ M.val) := by
     intro n M
-    have := M.2
+    have := M.property
     obtain ⟨M', hM', ⟨e⟩⟩ :=
       Stacks.LiftInvertible.exists_modulePullback_iso_of_isClosedImmersion_of_dimension_le_one
-        (Xn (n + 1)) (Xn n) (i n) (hdim (n + 1)) M.1
+        (Xn (n + 1)) (Xn n) (i n) (hdim (n + 1)) M.val
     exact ⟨⟨M', hM'⟩, ⟨e⟩⟩
   choose g hg using step
   let T : ∀ n, {M : (Xn n).Modules // Stacks.Ample.IsInvertibleModule (Xn n) M} :=
     fun n => Nat.rec (motive := fun m =>
       {M : (Xn m).Modules // Stacks.Ample.IsInvertibleModule (Xn m) M}) ⟨L₀, inferInstance⟩
       (fun m Tm => g m Tm) n
-  exact ⟨fun n => (T n).1, fun n => (T n).2, rfl, ⟨fun n => (hg n (T n)).some⟩⟩
+  exact ⟨fun n => (T n).val, fun n => (T n).property, rfl, ⟨fun n => (hg n (T n)).some⟩⟩
 
 end Stacks.FormalCurve
 

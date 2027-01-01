@@ -67,7 +67,7 @@ public theorem isThin_fiber_of_infinitesimalAutomorphisms_eq_bot (hD : IsDeforma
     {Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     {x₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k)} {xε : p.Fiber Aε}
     (g : residueFieldObject.{u, v, w} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, v, w} Λ k)
-    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
     (htriv : infinitesimalAutomorphisms hD.predeformation.cofibered g e hpair i hi = ⊥)
     (A : ArtinianLocalAlgCat.{u, max v w, w} Λ k) : Quiver.IsThin (p.Fiber A) := by
   have hp := hD.predeformation.cofibered
@@ -77,36 +77,37 @@ public theorem isThin_fiber_of_infinitesimalAutomorphisms_eq_bot (hD : IsDeforma
     intro x a
     let r : A ⟶ residueFieldObject.{u, v, w} Λ k :=
       (ArtinianLocalAlgCat.isTerminal_of_maximalIdeal_eq_bot _ hmax).from A
-    obtain ⟨y, ι, hι⟩ := exists_pushforward hp r x.1 x.2
+    obtain ⟨y, ι, hι⟩ := exists_pushforward hp r x.val x.property
     have hy : p.obj y = residueFieldObject.{u, v, w} Λ k := IsHomLift.codomain_eq p r ι
     obtain ⟨-, hu⟩ := (CategoryTheory.equiv_punit_iff_unique _).mp hD.predeformation.specialFiber
     let m : Functor.Fiber.mk (p := p) hy ⟶ x₀ := (hu (Functor.Fiber.mk hy) x₀).some.default
-    let m₁ : y ⟶ x₀.1 := m.1
-    let f : x.1 ⟶ x₀.1 := ι ≫ m₁
+    let m₁ : y ⟶ x₀.val := m.val
+    let f : x.val ⟶ x₀.val := ι ≫ m₁
     have hf : p.IsHomLift r f := by
-      have : p.IsHomLift (𝟙 (residueFieldObject.{u, v, w} Λ k)) m₁ := m.2
+      have : p.IsHomLift (𝟙 (residueFieldObject.{u, v, w} Λ k)) m₁ := m.property
       have : p.IsHomLift r ι := hι
       exact IsHomLift.comp_lift_id_right' (p := p) r ι (residueFieldObject.{u, v, w} Λ k) m₁
     have hbot := relativeInfinitesimalAutomorphisms_eq_bot hD.satisfiesRS (x' := x) (x := x₀)
       (x₀ := x₀) (xε := xε) r f hf
-      (ArtinianLocalAlgCat.hom_surjective _ _ hmax r) (𝟙 _) (𝟙 x₀.1) (IsHomLift.id x₀.2)
+      (ArtinianLocalAlgCat.hom_surjective _ _ hmax r) (𝟙 _) (𝟙 x₀.val) (IsHomLift.id x₀.property)
       g e hpair i hi htriv
     have : IsIso a := (fiber_isGroupoid p hp A).all_isIso a
-    have hcomm : a.1 ≫ f = f := by
-      have ha : p.map a.1 = 𝟙 (p.obj x.1) := map_eq_id_of_isHomLift_id a.1 a.2
-      obtain ⟨χ, ⟨hχmap, hχfac⟩, -⟩ := exists_unique_cofibered_factor hp f (a.1 ≫ f)
-        (𝟙 (p.obj x₀.1)) (by rw [Category.comp_id, Functor.map_comp p a.1 f, ha, Category.id_comp])
+    have hcomm : a.val ≫ f = f := by
+      have ha : p.map a.val = 𝟙 (p.obj x.val) := map_eq_id_of_isHomLift_id a.val a.property
+      obtain ⟨χ, ⟨hχmap, hχfac⟩, -⟩ := exists_unique_cofibered_factor hp f (a.val ≫ f)
+        (𝟙 (p.obj
+            x₀.val)) (by rw [Category.comp_id, Functor.map_comp p a.val f, ha, Category.id_comp])
       have hχlift : p.IsHomLift (𝟙 (residueFieldObject.{u, v, w} Λ k)) χ :=
-        IsHomLift.of_fac p _ χ x₀.2 x₀.2 (by rw [hχmap]; simp)
-      have hχid : χ = 𝟙 x₀.1 := congrArg Subtype.val
+        IsHomLift.of_fac p _ χ x₀.property x₀.property (by rw [hχmap]; simp)
+      have hχid : χ = 𝟙 x₀.val := congrArg Subtype.val
         ((isThin_specialFiber hD.predeformation x₀ x₀).elim (⟨χ, hχlift⟩ : x₀ ⟶ x₀) (𝟙 x₀))
       rw [← hχfac, hχid, Category.comp_id]
-    let α : Aut x := asIso a
+    let α : Aut x := .of (asIso a)
     have hmem : α ∈ relativeInfinitesimalAutomorphisms hp r f hf :=
       (mem_relativeInfinitesimalAutomorphisms_iff hp r f hf α).mpr hcomm
     rw [hbot] at hmem
     have h1 : α = 1 := (Subgroup.mem_bot).mp hmem
-    exact congrArg Iso.hom h1
+    exact congrArg (fun β : Aut x ↦ β.asIso.hom) h1
   refine fun x y ↦ ⟨fun φ ψ ↦ ?_⟩
   have : IsIso ψ := (fiber_isGroupoid p hp A).all_isIso ψ
   calc φ = (φ ≫ inv ψ) ≫ ψ := by simp
@@ -119,7 +120,7 @@ public theorem isDeformationFunctor_isomorphismClasses_of_infinitesimalAutomorph
     {Aε : ArtinianLocalAlgCat.{u, max v w, w} Λ k}
     {x₀ : p.Fiber (residueFieldObject.{u, v, w} Λ k)} {xε : p.Fiber Aε}
     (g : residueFieldObject.{u, v, w} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, v, w} Λ k)
-    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.1 ⟶ xε.1) (hi : p.IsHomLift g i)
+    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.val ⟶ xε.val) (hi : p.IsHomLift g i)
     (htriv : infinitesimalAutomorphisms hD.predeformation.cofibered g e hpair i hi = ⊥) :
     IsDeformationFunctor
       (isomorphismClasses (BasedCategory.ofFunctor p) hD.predeformation.cofibered) := by
@@ -131,7 +132,7 @@ public theorem isDeformationFunctor_isomorphismClasses_of_infinitesimalAutomorph
   have ha : a.hom = 𝟙 x :=
     ((isThin_fiber_of_infinitesimalAutomorphisms_eq_bot hD g e hpair i hi htriv A) x x).elim _ _
   rw [Iso.refl_hom, ha]
-  show 𝟙 x'.1 ≫ φ = φ ≫ 𝟙 x.1
+  change 𝟙 x'.val ≫ φ = φ ≫ 𝟙 x.val
   simp
 
 end Thin
@@ -149,12 +150,12 @@ public theorem exists_hull_isomorphismClasses_of_isDeformationCategory (hΛ : Is
     (hfin :
       letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
       letI : Fact (SchlessingerConditionS2
-        (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
+        (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
         ⟨Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD⟩
       FiniteDimensional k
         (artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :
     let G := isomorphismClasses 𝓕 hD.predeformation.cofibered
-    ∃ ξ : FormalObject (CategoryOfElements.π G),
+    ∃ ξ : FormalObject (Functor.Elements.π G),
       IsHull (categoryOfElements_projection_isCofibered G) ξ := by
   intro G
   let : IsNoetherianRing Λ := hΛ.isNoetherianRing
@@ -163,7 +164,7 @@ public theorem exists_hull_isomorphismClasses_of_isDeformationCategory (hΛ : Is
   let hS2 := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD
   let : Fact (IsPredeformationCategory.{u, w, w} 𝓕.p) := ⟨hD.predeformation⟩
   let : Fact (SchlessingerConditionS2
-    (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
+    (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) := ⟨hS2⟩
   let : FiniteDimensional k (tangentSpaceArtinian.{u, w, w} Λ k
       (isomorphismClasses 𝓕 hD.predeformation.cofibered)) :=
     finiteDimensional_tangentSpaceArtinian_of_artinianTangentSpace 𝓕 hD.predeformation hS2 hfin
@@ -183,14 +184,14 @@ public theorem isProrepresentableULift_isomorphismClasses_of_infinitesimalAutomo
     (hfin :
       letI : Fact (IsPredeformationCategory 𝓕.p) := ⟨hD.predeformation⟩
       letI : Fact (SchlessingerConditionS2
-        (CategoryOfElements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
+        (Functor.Elements.π (isomorphismClasses 𝓕 hD.predeformation.cofibered))) :=
         ⟨Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD⟩
       FiniteDimensional k
         (artinianTangentSpace Λ k (isomorphismClasses 𝓕 hD.predeformation.cofibered)))
     {Aε : ArtinianLocalAlgCat.{u, w, w} Λ k}
     {x₀ : 𝓕.p.Fiber (residueFieldObject.{u, w, w} Λ k)} {xε : 𝓕.p.Fiber Aε}
     (g : residueFieldObject.{u, w, w} Λ k ⟶ Aε) (e : Aε ⟶ residueFieldObject.{u, w, w} Λ k)
-    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.1 ⟶ xε.1) (hi : 𝓕.p.IsHomLift g i)
+    (hpair : IsCanonicalDualNumberPair g e) (i : x₀.val ⟶ xε.val) (hi : 𝓕.p.IsHomLift g i)
     (htriv : infinitesimalAutomorphisms hD.predeformation.cofibered g e hpair i hi = ⊥) :
     IsProrepresentableULift (isomorphismClasses 𝓕 hD.predeformation.cofibered) := by
   let : IsNoetherianRing Λ := hΛ.isNoetherianRing
@@ -200,7 +201,7 @@ public theorem isProrepresentableULift_isomorphismClasses_of_infinitesimalAutomo
       (p := 𝓕.p) hD g e hpair i hi htriv
   refine (isProrepresentableULift_iff_isDeformationFunctor _).2 ⟨hDF, ?_, ?_⟩
   · let G := isomorphismClasses 𝓕 hD.predeformation.cofibered
-    let 𝓖 := BasedCategory.ofFunctor (CategoryOfElements.π G)
+    let 𝓖 := BasedCategory.ofFunctor (Functor.Elements.π G)
     let hDel := (isDeformationCategory_iff G).2 hDF
     let hS2el := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓖 hDel
     let hS2 := Artin.schlessingerConditionS2_isomorphismClasses_of_isDeformationCategory 𝓕 hD

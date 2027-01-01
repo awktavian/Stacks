@@ -145,11 +145,11 @@ Over a chart of `X` carrying an affine chart diagram over `g` the map is surject
 by `AlgebraicGeometry.Space.surjective_idealSheafMap_val_app`, so the image sieve of any section
 contains the morphisms out of such charts; it is therefore a covering sieve by
 `AlgebraicGeometry.Space.mem_topology_of_hasAffineChartDiagram`. -/
-theorem isLocallySurjective_idealSheafMap (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+theorem isLocallySurjective_idealSheafMap (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj) :
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       ((PresheafOfModules.toPresheaf
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).map
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).map
         (idealSheafMap B S hS (preimageSubspace B S hS g Z') Z' g
           (preimageProjection B S hS g Z')
           (conormalEtaleRestrictionSquare B S hS g Z')).val) := by
@@ -168,7 +168,7 @@ theorem isLocallySurjective_idealSheafMap (g : X ⟶ X') (Z' : ClosedSubspaces B
 epimorphism.**  A locally surjective morphism of sheaves of modules is an epimorphism by
 `Stacks.SheafOfModules.EpiMono.epi_of_isLocallySurjective`, which is the clause of
 [Stacks Project, Tag 01AH] for sheaves of modules. -/
-theorem epi_idealSheafMap (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1) :
+theorem epi_idealSheafMap (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj) :
     Epi (idealSheafMap B S hS (preimageSubspace B S hS g Z') Z' g
       (preimageProjection B S hS g Z')
       (conormalEtaleRestrictionSquare B S hS g Z')) :=
@@ -179,9 +179,9 @@ theorem epi_idealSheafMap (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1) :
 
 section Square
 
-variable (Z : ClosedSubspaces B S hS X.1) (Z' : ClosedSubspaces B S hS X'.1) (g : X ⟶ X')
-    (f : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-      (⟨Z'.1.toFunctor, Z'.2.1⟩ : AlgebraicSpaces B S hS))
+variable (Z : ClosedSubspaces B S hS X.obj) (Z' : ClosedSubspaces B S hS X'.obj) (g : X ⟶ X')
+    (f : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+      (⟨Z'.val.toFunctor, Z'.property.1⟩ : AlgebraicSpaces B S hS))
 
 /-- **The defining equation of `AlgebraicGeometry.Space.conormalMap`**: the canonical map of
 conormal modules of a commutative square is the comparison isomorphism
@@ -227,7 +227,7 @@ Surjectivity of a map of modules on the small étale site means that the map is 
 which by [Stacks Project, Tag 01AH] is local surjectivity; the chartwise statement behind it is
 `AlgebraicGeometry.Space.surjective_idealSheafMap_val_app`. -/
 @[stacks 04CQ "surjectivity"]
-theorem epi_conormalMap (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.1) :
+theorem epi_conormalMap (g : X ⟶ X') (Z' : ClosedSubspaces B S hS X'.obj) :
     Epi (conormalMap B S hS (preimageSubspace B S hS g Z') Z' g
       (preimageProjection B S hS g Z')
       (conormalEtaleRestrictionSquare B S hS g Z')) :=
@@ -252,8 +252,8 @@ holds for any pair, so the hypothesis is not used and its name is prefixed accor
 The exactness in the middle is not proved; see the "What is not proved" section of this file,
 which also names the composite-is-zero clause. -/
 @[stacks 06BD "exactness at the right term"]
-theorem epi_conormalMap_closedSubspaces (Y Z : ClosedSubspaces B S hS X.1)
-    (_hZY : Z.1 ≤ Y.1) :
+theorem epi_conormalMap_closedSubspaces (Y Z : ClosedSubspaces B S hS X.obj)
+    (_hZY : Z.val ≤ Y.val) :
     Epi (conormalMap B S hS
       (preimageSubspace B S hS (subspaceInclusion B S hS X Y) Z) Z
       (subspaceInclusion B S hS X Y)

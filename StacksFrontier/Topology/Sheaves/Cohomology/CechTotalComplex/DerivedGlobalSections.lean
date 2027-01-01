@@ -152,10 +152,10 @@ noncomputable def globalSectionsHomotopyBridgeIso
           ((abelianGlobalSections X R).mapHomotopyCategoryPlus.obj
             ((HomotopyCategory.Plus.quotient (SheafOfModules.{u} R)).obj K)) ≅
         (HomotopyCategory.quotient AddCommGrpCat.{u} (up ℤ)).obj
-          (((abelianGlobalSections X R).mapHomologicalComplex (up ℤ)).obj K.1)
+          (((abelianGlobalSections X R).mapHomologicalComplex (up ℤ)).obj K.obj)
     exact ((abelianGlobalSections X R).mapHomotopyCategory (up ℤ)).mapIso
         ((HomotopyCategory.Plus.quotientCompιIso (SheafOfModules.{u} R)).app K) ≪≫
-      ((abelianGlobalSections X R).mapHomotopyCategoryFactors (up ℤ)).app K.1
+      ((abelianGlobalSections X R).mapHomotopyCategoryFactors (up ℤ)).app K.obj
   · intro K L f
     cat_disch
 
@@ -178,7 +178,7 @@ noncomputable def globalSectionsToDerivedNat
       (DerivedCategory.Plus.QhCompιIsoιCompQh AddCommGrpCat.{u}).inv ≫
     Functor.whiskerRight
       (Functor.whiskerLeft (HomotopyCategory.Plus.quotient (SheafOfModules.{u} R))
-        (abelianGlobalSections X R).rightDerivedFunctorPlusUnit)
+        (abelianGlobalSections X R).rightDerivedFunctorPlusUnith)
       DerivedCategory.Plus.ι ≫
     Functor.whiskerRight
       (Functor.whiskerRight
@@ -226,7 +226,7 @@ theorem globalSectionsToCechDerived_refinement
   funext K
   have h := NatTrans.congr_app
     (globalSectionsToCech_refinement_map X U V t e)
-    ((underlyingPresheafComplexFunctor X R).obj K.1)
+    ((underlyingPresheafComplexFunctor X R).obj K.obj)
   exact (DerivedCategory.Q.map_comp _ _).symm.trans (congrArg DerivedCategory.Q.map h)
 
 /-- A functorial comparison from the total Čech complex to derived global sections,
@@ -264,11 +264,11 @@ theorem isIso_globalSectionsToCechDerived_of_injective
     (R : Sheaf (Opens.grothendieckTopology X) RingCat.{u}) {I : Type u}
     (U : I → Opens X) (hU : ⊤ = iSup U)
     (L : CochainComplex.Plus (SheafOfModules.{u} R))
-    (hL : ∀ n : ℤ, Injective (L.1.X n)) :
+    (hL : ∀ n : ℤ, Injective (L.obj.X n)) :
     IsIso ((globalSectionsToCechDerived X R U).app L) := by
-  have := quasiIso_globalSectionsToCech_of_injective X U hU L.1 L.2 hL
-  show IsIso (DerivedCategory.Q.map
-    ((globalSectionsToCech X U).app ((underlyingPresheafComplexFunctor X R).obj L.1)))
+  have := quasiIso_globalSectionsToCech_of_injective X U hU L.obj L.property hL
+  change IsIso (DerivedCategory.Q.map
+    ((globalSectionsToCech X U).app ((underlyingPresheafComplexFunctor X R).obj L.obj)))
   infer_instance
 
 /-- Derived global sections invert quasi-isomorphisms of bounded below complexes. -/
@@ -294,7 +294,7 @@ theorem CechToDerivedGlobalSectionsSystem.map_eq_of_injective_resolution
     (U : I → Opens X) (hU : ⊤ = iSup U)
     {K L : CochainComplex.Plus (SheafOfModules.{u} R)}
     (f : K ⟶ L) [QuasiIso f.hom]
-    (hL : ∀ n : ℤ, Injective (L.1.X n)) :
+    (hL : ∀ n : ℤ, Injective (L.obj.X n)) :
     letI := isIso_globalSectionsToCechDerived_of_injective X R U hU L hL
     (S.map U hU).app K =
       (cechDerivedFunctor X R U).map f ≫
@@ -302,6 +302,8 @@ theorem CechToDerivedGlobalSectionsSystem.map_eq_of_injective_resolution
           globalSectionsToDerived X R L ≫
             inv ((derivedGlobalSectionsFunctor X R).map f) := by
   have := isIso_globalSectionsToCechDerived_of_injective X R U hU L hL
+  have hf : Mono ((derivedGlobalSectionsFunctor X R).map f) :=
+    (derivedGlobalSectionsFunctor_map_isIso X R f).mono_of_iso
   rw [← cancel_mono ((derivedGlobalSectionsFunctor X R).map f),
     Category.assoc, Category.assoc, Category.assoc, IsIso.inv_hom_id,
     Category.comp_id, ← (S.map U hU).naturality f]
@@ -367,7 +369,7 @@ theorem isIso_globalSectionsToCechDerived_injectiveResolution
     IsIso ((globalSectionsToCechDerived X R U).app
       ((injectiveResolutionFunctor X R).obj K)) := by
   refine isIso_globalSectionsToCechDerived_of_injective X R U hU _ fun n => ?_
-  show Injective ((InjectiveObject.ι (SheafOfModules.{u} R)).obj _)
+  change Injective ((InjectiveObject.ι (SheafOfModules.{u} R)).obj _)
   infer_instance
 
 /-- On the functorial injective resolution, the Čech augmentation is an isomorphism. -/
@@ -466,7 +468,7 @@ theorem globalSectionsToCechDerived_comp_cechToDerivedComparison
     ((globalSectionsToCechDerived X R U).naturality η).symm
   have hβ : (globalSectionsToCechDerived X R U).app K' ≫ β.inv.app K = 𝟙 _ :=
     β.hom_inv_id_app K
-  show (globalSectionsToCechDerived X R U).app K ≫
+  change (globalSectionsToCechDerived X R U).app K ≫
     (Functor.leftUnitor F).inv.app K ≫ (𝟭 _ ⋙ F).map η ≫
       β.inv.app K ≫ (globalSectionsToDerivedNat X R).app K' ≫
         ρ.inv.app K = _

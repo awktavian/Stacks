@@ -118,7 +118,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The multiplication of the graded algebra of the powers of the kernel ideal sheaf is
 commutative between two equal degrees.** -/
 theorem kernelIdealGradedAlgebra_mul_comm (f : X ⟶ Y) (i : ℤ)
-    (V : (SmallEtale B S hS Y.1)ᵒᵖ)
+    (V : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (x y : ((kernelIdealGradedAlgebra B S hS f).piece i).val.obj V) :
     ((kernelIdealGradedAlgebra B S hS f).mul i i).app V x y =
       ((kernelIdealGradedAlgebra B S hS f).mul i i).app V y x :=
@@ -129,7 +129,7 @@ theorem kernelIdealGradedAlgebra_mul_comm (f : X ⟶ Y) (i : ℤ)
 algebra is the inverse image of the graded algebra of the powers of the kernel ideal sheaf, whose
 multiplication is the commutative multiplication of sections of `𝒪_X`, and commutativity in two
 equal degrees survives a pullback of sheaves of graded algebras. -/
-theorem conormalAlgebra_mul_one_one_comm (i : Z ⟶ X) (U : (SmallEtale B S hS Z.1)ᵒᵖ)
+theorem conormalAlgebra_mul_one_one_comm (i : Z ⟶ X) (U : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (s u : ((conormalAlgebra B S hS i).piece 1).val.obj U) :
     ((conormalAlgebra B S hS i).mul 1 1).app U s u =
       ((conormalAlgebra B S hS i).mul 1 1).app U u s :=

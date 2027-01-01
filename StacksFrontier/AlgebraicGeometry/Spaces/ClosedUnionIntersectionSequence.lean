@@ -103,6 +103,8 @@ checks types at a reduced transparency.
 * [Stacks Project, Tag 03MB](https://stacks.math.columbia.edu/tag/03MB)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -262,8 +264,9 @@ theorem shortExact_biprod_of_ker_eq_inf_sup
   have hcoker : IsColimit (CokernelCofork.ofπ (biprod.desc bI (-bJ))
       (biprod_lift_comp_biprod_desc_eq_zero B S hS F hF πU πI πJ πV hπU aI aJ bI bJ
         haI haJ hbI hbJ)) :=
-    CokernelCofork.IsColimit.ofπ _ _ (fun t ht => (hdesc t ht).1) (fun t ht => (hdesc t ht).2)
-      (fun t ht m hm => by rw [← (hdesc t ht).2] at hm; exact (cancel_epi _).1 hm)
+    CokernelCofork.IsColimit.ofπ _ _ (fun t ht => (hdesc t ht).val) (fun t ht =>
+        (hdesc t ht).property)
+      (fun t ht m hm => by rw [← (hdesc t ht).property] at hm; exact (cancel_epi _).1 hm)
   exact ShortComplex.ShortExact.mk'
     (ShortComplex.exact_of_g_is_cokernel _ hcoker)
     (mono_biprod_lift_of_ker_eq_inf B S hS F hF πU πI πJ hπU hU hI hJ aI aJ haI haJ)
@@ -281,7 +284,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- A smaller closed subspace has a larger kernel of the structure projection.  This is
 `AlgebraicGeometry.Space.definingIdealSheaf_antitone` read through
 `AlgebraicGeometry.Space.ker_structureProjection`. -/
-theorem ker_structureProjection_le (W W' : ClosedSubspaces B S hS X.1) (h : W.1 ≤ W'.1) :
+theorem ker_structureProjection_le (W W' : ClosedSubspaces B S hS X.obj) (h : W.val ≤ W'.val) :
     SheafOfModules.Submodule.ker (structureProjection B S hS X W') ≤
       SheafOfModules.Submodule.ker (structureProjection B S hS X W) := by
   rw [ker_structureProjection, ker_structureProjection]
@@ -298,27 +301,27 @@ projection of `W'` is an epimorphism.  That factorization is the canonical map:
 `AlgebraicGeometry.Space.eq_closedSubspaceRestriction` records that nothing else is compatible
 with the two projections from `𝒪_X`. -/
 noncomputable def closedSubspaceRestriction
-    (W W' : ClosedSubspaces B S hS X.1) (h : W.1 ≤ W'.1) :
+    (W W' : ClosedSubspaces B S hS X.obj) (h : W.val ≤ W'.val) :
     pushforwardStructureSheaf B S hS X W' ⟶ pushforwardStructureSheaf B S hS X W :=
   (CokernelCofork.IsColimit.desc' (isColimitCokernelCofork B S hS X W')
     (structureProjection B S hS X W)
-    ((le_ker_iff_ι_comp_eq_zero B S hS X.1 X.2 _ (structureProjection B S hS X W)).1
-      (ker_structureProjection_le B S hS X W W' h))).1
+    ((le_ker_iff_ι_comp_eq_zero B S hS X.obj X.property _ (structureProjection B S hS X W)).1
+      (ker_structureProjection_le B S hS X W W' h))).val
 
 /-- **The canonical map is compatible with the structure projections from `𝒪_X`.** -/
 @[simp]
 theorem structureProjection_comp_closedSubspaceRestriction
-    (W W' : ClosedSubspaces B S hS X.1) (h : W.1 ≤ W'.1) :
+    (W W' : ClosedSubspaces B S hS X.obj) (h : W.val ≤ W'.val) :
     structureProjection B S hS X W' ≫ closedSubspaceRestriction B S hS X W W' h =
       structureProjection B S hS X W :=
   (CokernelCofork.IsColimit.desc' (isColimitCokernelCofork B S hS X W')
     (structureProjection B S hS X W)
-    ((le_ker_iff_ι_comp_eq_zero B S hS X.1 X.2 _ (structureProjection B S hS X W)).1
-      (ker_structureProjection_le B S hS X W W' h))).2
+    ((le_ker_iff_ι_comp_eq_zero B S hS X.obj X.property _ (structureProjection B S hS X W)).1
+      (ker_structureProjection_le B S hS X W W' h))).property
 
 /-- **The canonical map is the only map compatible with the structure projections from `𝒪_X`**,
 because the structure projection of the larger subspace is an epimorphism. -/
-theorem eq_closedSubspaceRestriction (W W' : ClosedSubspaces B S hS X.1) (h : W.1 ≤ W'.1)
+theorem eq_closedSubspaceRestriction (W W' : ClosedSubspaces B S hS X.obj) (h : W.val ≤ W'.val)
     (r : pushforwardStructureSheaf B S hS X W' ⟶ pushforwardStructureSheaf B S hS X W)
     (hr : structureProjection B S hS X W' ≫ r = structureProjection B S hS X W) :
     r = closedSubspaceRestriction B S hS X W W' h := by
@@ -333,30 +336,31 @@ end Restriction
 section Sequence
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (Y Z : ClosedSubspaces B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (Y Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The first map of the sequence of Stacks 0CZ1**, `𝒪_{Y ∪ Z} ⟶ 𝒪_Y × 𝒪_Z`: the lift of the
 two canonical maps `𝒪_{Y ∪ Z} ⟶ 𝒪_Y` and `𝒪_{Y ∪ Z} ⟶ 𝒪_Z`. -/
 noncomputable def unionToBiprodStructureSheaves :
-    pushforwardStructureSheaf B S hS X (schemeTheoreticUnion B S hS X.1 X.2 Y Z) ⟶
+    pushforwardStructureSheaf B S hS X (schemeTheoreticUnion B S hS X.obj X.property Y Z) ⟶
       pushforwardStructureSheaf B S hS X Y ⊞ pushforwardStructureSheaf B S hS X Z :=
   biprod.lift
     (closedSubspaceRestriction B S hS X Y _
-      (le_schemeTheoreticUnion_left B S hS X.2 Y Z))
+      (le_schemeTheoreticUnion_left B S hS X.property Y Z))
     (closedSubspaceRestriction B S hS X Z _
-      (le_schemeTheoreticUnion_right B S hS X.2 Y Z))
+      (le_schemeTheoreticUnion_right B S hS X.property Y Z))
 
 /-- **The second map of the sequence of Stacks 0CZ1**, `𝒪_Y × 𝒪_Z ⟶ 𝒪_{Y ∩ Z}`: the canonical
 map `𝒪_Y ⟶ 𝒪_{Y ∩ Z}` on the first summand and the *negative* of the canonical map
 `𝒪_Z ⟶ 𝒪_{Y ∩ Z}` on the second, as the tag prescribes. -/
 noncomputable def biprodStructureSheavesToIntersection :
     pushforwardStructureSheaf B S hS X Y ⊞ pushforwardStructureSheaf B S hS X Z ⟶
-      pushforwardStructureSheaf B S hS X (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) :=
+      pushforwardStructureSheaf B S hS X (schemeTheoreticIntersection B S hS X.obj
+          X.property Y Z) :=
   biprod.desc
     (closedSubspaceRestriction B S hS X
-      (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) Y inf_le_left)
+      (schemeTheoreticIntersection B S hS X.obj X.property Y Z) Y inf_le_left)
     (-(closedSubspaceRestriction B S hS X
-      (schemeTheoreticIntersection B S hS X.1 X.2 Y Z) Z inf_le_right))
+      (schemeTheoreticIntersection B S hS X.obj X.property Y Z) Z inf_le_right))
 
 /-- The kernel of the structure projection of the scheme-theoretic union is the meet of the
 kernels of the structure projections of the two subspaces.  This is
@@ -364,7 +368,7 @@ kernels of the structure projections of the two subspaces.  This is
 Stacks 0CYZ, read through `AlgebraicGeometry.Space.ker_structureProjection`. -/
 theorem ker_structureProjection_schemeTheoreticUnion :
     SheafOfModules.Submodule.ker
-        (structureProjection B S hS X (schemeTheoreticUnion B S hS X.1 X.2 Y Z)) =
+        (structureProjection B S hS X (schemeTheoreticUnion B S hS X.obj X.property Y Z)) =
       SheafOfModules.Submodule.ker (structureProjection B S hS X Y) ⊓
         SheafOfModules.Submodule.ker (structureProjection B S hS X Z) := by
   rw [ker_structureProjection, ker_structureProjection, ker_structureProjection]
@@ -376,7 +380,7 @@ the kernels of the structure projections of the two subspaces.  This is
 of Stacks 0CYZ, read through `AlgebraicGeometry.Space.ker_structureProjection`. -/
 theorem ker_structureProjection_schemeTheoreticIntersection :
     SheafOfModules.Submodule.ker
-        (structureProjection B S hS X (schemeTheoreticIntersection B S hS X.1 X.2 Y Z)) =
+        (structureProjection B S hS X (schemeTheoreticIntersection B S hS X.obj X.property Y Z)) =
       SheafOfModules.Submodule.ker (structureProjection B S hS X Y) ⊔
         SheafOfModules.Submodule.ker (structureProjection B S hS X Z) := by
   rw [ker_structureProjection, ker_structureProjection, ker_structureProjection]
@@ -386,10 +390,10 @@ theorem ker_structureProjection_schemeTheoreticIntersection :
 theorem unionToBiprodStructureSheaves_comp_biprodStructureSheavesToIntersection :
     unionToBiprodStructureSheaves B S hS X Y Z ≫
       biprodStructureSheavesToIntersection B S hS X Y Z = 0 :=
-  biprod_lift_comp_biprod_desc_eq_zero B S hS X.1 X.2
-    (structureProjection B S hS X (schemeTheoreticUnion B S hS X.1 X.2 Y Z))
+  biprod_lift_comp_biprod_desc_eq_zero B S hS X.obj X.property
+    (structureProjection B S hS X (schemeTheoreticUnion B S hS X.obj X.property Y Z))
     (structureProjection B S hS X Y) (structureProjection B S hS X Z)
-    (structureProjection B S hS X (schemeTheoreticIntersection B S hS X.1 X.2 Y Z))
+    (structureProjection B S hS X (schemeTheoreticIntersection B S hS X.obj X.property Y Z))
     (epi_structureProjection B S hS X _) _ _ _ _
     (structureProjection_comp_closedSubspaceRestriction B S hS X Y _ _)
     (structureProjection_comp_closedSubspaceRestriction B S hS X Z _ _)
@@ -398,7 +402,8 @@ theorem unionToBiprodStructureSheaves_comp_biprodStructureSheavesToIntersection 
 
 /-- **The sequence of Stacks 0CZ1**,
 `𝒪_{Y ∪ Z} ⟶ 𝒪_Y × 𝒪_Z ⟶ 𝒪_{Y ∩ Z}`, as a short complex of `𝒪_X`-modules. -/
-noncomputable def unionIntersectionShortComplex : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+noncomputable def unionIntersectionShortComplex : ShortComplex (Modules.{u, u} B S hS X.obj
+    X.property) :=
   ShortComplex.mk (unionToBiprodStructureSheaves B S hS X Y Z)
     (biprodStructureSheavesToIntersection B S hS X Y Z)
     (unionToBiprodStructureSheaves_comp_biprodStructureSheavesToIntersection B S hS X Y Z)
@@ -422,10 +427,10 @@ intersection are the meet and the join of the kernels for `Y` and `Z`. -/
 subspaces and the intersection"]
 theorem unionIntersectionShortComplex_shortExact :
     (unionIntersectionShortComplex B S hS X Y Z).ShortExact :=
-  shortExact_biprod_of_ker_eq_inf_sup B S hS X.1 X.2
-    (structureProjection B S hS X (schemeTheoreticUnion B S hS X.1 X.2 Y Z))
+  shortExact_biprod_of_ker_eq_inf_sup B S hS X.obj X.property
+    (structureProjection B S hS X (schemeTheoreticUnion B S hS X.obj X.property Y Z))
     (structureProjection B S hS X Y) (structureProjection B S hS X Z)
-    (structureProjection B S hS X (schemeTheoreticIntersection B S hS X.1 X.2 Y Z))
+    (structureProjection B S hS X (schemeTheoreticIntersection B S hS X.obj X.property Y Z))
     (epi_structureProjection B S hS X _) (epi_structureProjection B S hS X _)
     (epi_structureProjection B S hS X _) (epi_structureProjection B S hS X _)
     (ker_structureProjection_schemeTheoreticUnion B S hS X Y Z) rfl rfl

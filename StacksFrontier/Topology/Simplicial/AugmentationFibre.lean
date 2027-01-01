@@ -86,10 +86,10 @@ private theorem augmentation_app_map_apply {n m : SimplexCategoryᵒᵖ} (φ : n
 
 /-- The simplicial structure maps of `X` carry `a_n⁻¹(V)` into `a_m⁻¹(V)`. -/
 theorem fibreSpace_mapsTo {n m : SimplexCategoryᵒᵖ} (φ : n ⟶ m)
-    (x : ↥(fibreOpens X Y a V n)) : X.map φ x.1 ∈ fibreOpens X Y a V m := by
-  show a.app m (X.map φ x.1) ∈ V
+    (x : ↥(fibreOpens X Y a V n)) : X.map φ x.val ∈ fibreOpens X Y a V m := by
+  change a.app m (X.map φ x.val) ∈ V
   rw [augmentation_app_map_apply X Y a φ]
-  exact x.2
+  exact x.property
 
 /-- **The fibre product `X ×_Y V` of a simplicial space with an open of its augmentation
 target.** Its degree-`n` space is the open subspace `a_n⁻¹(V)` of `X_n`, and a simplex map acts
@@ -97,17 +97,17 @@ by restricting the corresponding structure map of `X`. -/
 def fibreSpace : SimplicialObject TopCat.{u} where
   obj n := TopCat.of ↥(fibreOpens X Y a V n)
   map φ := TopCat.ofHom
-    ⟨fun x => ⟨X.map φ x.1, fibreSpace_mapsTo X Y a V φ x⟩,
-      Continuous.subtype_mk ((X.map φ).hom.continuous.comp continuous_subtype_val)
+    ⟨fun x => ⟨X.map φ x.val, fibreSpace_mapsTo X Y a V φ x⟩,
+      Continuous.subtype_mk ((X.map φ).hom.continuous.comp continuous_subtypeVal)
         (fibreSpace_mapsTo X Y a V φ)⟩
   map_id n := TopCat.hom_ext (ContinuousMap.ext fun x =>
-    Subtype.ext (ConcreteCategory.congr_hom (X.map_id n) x.1))
+    Subtype.ext (ConcreteCategory.congr_hom (X.map_id n) x.val))
   map_comp φ ψ := TopCat.hom_ext (ContinuousMap.ext fun x =>
-    Subtype.ext (Functor.map_comp_apply X φ ψ x.1))
+    Subtype.ext (Functor.map_comp_apply X φ ψ x.val))
 
 /-- The underlying point of `X_n` of a point of the degree-`n` space of `X ×_Y V`. -/
 abbrev fibrePt {n : SimplexCategoryᵒᵖ} (x : (fibreSpace X Y a V).obj n) : X.obj n :=
-  (x : ↥(fibreOpens X Y a V n)).1
+  (x : ↥(fibreOpens X Y a V n)).val
 
 /-- A point of `X_n` lying in `a_n⁻¹(V)`, as a point of the degree-`n` space of `X ×_Y V`. -/
 abbrev fibreMk {n : SimplexCategoryᵒᵖ} (y : X.obj n) (h : y ∈ fibreOpens X Y a V n) :
@@ -117,7 +117,7 @@ abbrev fibreMk {n : SimplexCategoryᵒᵖ} (y : X.obj n) (h : y ∈ fibreOpens X
 /-- The underlying point of a point of `X ×_Y V` lies in `a_n⁻¹(V)`. -/
 theorem fibrePt_mem {n : SimplexCategoryᵒᵖ} (x : (fibreSpace X Y a V).obj n) :
     fibrePt X Y a V x ∈ fibreOpens X Y a V n :=
-  (x : ↥(fibreOpens X Y a V n)).2
+  (x : ↥(fibreOpens X Y a V n)).property
 
 /-- Taking the underlying point of `X_n` is injective on the degree-`n` space of `X ×_Y V`. -/
 theorem fibrePt_injective (n : SimplexCategoryᵒᵖ) :
@@ -131,7 +131,7 @@ theorem fibrePt_map {n m : SimplexCategoryᵒᵖ} (φ : n ⟶ m) (x : (fibreSpac
 
 /-- **The levelwise open immersion `X ×_Y V ⟶ X`.** -/
 def fibreInclusion : fibreSpace X Y a V ⟶ X where
-  app _ := TopCat.ofHom ⟨fibrePt X Y a V, continuous_subtype_val⟩
+  app _ := TopCat.ofHom ⟨fibrePt X Y a V, continuous_subtypeVal⟩
   naturality _ _ _ := TopCat.hom_ext (ContinuousMap.ext fun _ => rfl)
 
 /-- The inclusion `X ×_Y V ⟶ X` sends a point to its underlying point of `X_n`. -/
@@ -146,13 +146,13 @@ namespace Fibre
 /-- The open of `X_n` underlying an open of the degree-`n` space of `X ×_Y V`. -/
 def imageOpens {n : SimplexCategoryᵒᵖ} (W : Opens ((fibreSpace X Y a V).obj n)) :
     Opens (X.obj n) :=
-  ⟨fibrePt X Y a V '' W.1,
+  ⟨fibrePt X Y a V '' W.carrier,
     ((fibreOpens X Y a V n).isOpenEmbedding'.isOpen_iff_image_isOpen).1 W.isOpen⟩
 
 /-- The open of the degree-`n` space of `X ×_Y V` cut out by an open of `X_n`. -/
 def preimageOpens {n : SimplexCategoryᵒᵖ} (U : Opens (X.obj n)) :
     Opens ((fibreSpace X Y a V).obj n) :=
-  ⟨fibrePt X Y a V ⁻¹' U.1, U.isOpen.preimage continuous_subtype_val⟩
+  ⟨fibrePt X Y a V ⁻¹' U.carrier, U.isOpen.preimage continuous_subtypeVal⟩
 
 /-- A point of `X ×_Y V` lies in the open cut out by `U` iff its underlying point lies in `U`. -/
 @[simp]
@@ -259,7 +259,7 @@ theorem le_fibreOpens_of_hom {U : SimplicialOpen X}
   intro x hx
   have h1 : X.map g.base x ∈ fibreOpens X Y a V W.degree :=
     imageOpens_le X Y a V W.toOpens (SimplicialOpen.Hom.le g hx)
-  show a.app U.degree x ∈ V
+  change a.app U.degree x ∈ V
   rw [← augmentation_app_map_apply X Y a g.base]
   exact h1
 

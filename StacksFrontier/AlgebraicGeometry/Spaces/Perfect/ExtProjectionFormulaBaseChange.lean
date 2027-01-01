@@ -20,6 +20,10 @@ This file assembles the base change of the complex `L` of Stacks 08JR (B).
   preimage of the quasi-compact neighbourhood is pulling back the restriction of `E`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -28,20 +32,16 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] HasDerivedCategory.standard
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS}
 
 section Restriction
 
-variable {Uo : Subfunctor X.1} {V : Subfunctor X.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS X.2 Uo V.ι) (g' : X' ⟶ X)
-  {Uo' : Subfunctor X'.1}
-  (hsq' : IsElementaryDistinguishedSquare B S hS X'.2 Uo' (V.preimage g'.hom).ι)
+variable {Uo : Subfunctor X.obj} {V : Subfunctor X.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS X.property Uo V.ι) (g' : X' ⟶ X)
+  {Uo' : Subfunctor X'.obj}
+  (hsq' : IsElementaryDistinguishedSquare B S hS X'.property Uo' (V.preimage g'.hom).ι)
 
 /-- **Restriction to the preimage neighbourhood commutes with derived pullback**:
 `(L(g')^*E)|_{g'⁻¹V} ≅ L(g'|)^*(E|_V)`, both being derived pullbacks along `g'⁻¹V ⟶ X`

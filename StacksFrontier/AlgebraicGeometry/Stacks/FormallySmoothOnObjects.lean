@@ -62,12 +62,12 @@ def IsFormallySmoothOnObjects
   let compare := fun (U U' : BigFppfOver B S hS)
       (i : U ⟶ U') (x' : 𝒳.val.p.Fiber U') =>
     Functor.fiberIsoOfCartesian (p := 𝒴.val.p) i
-      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').2 i)
-      (F.map (Functor.IsPreFibered.pullbackMap x'.2 i))
+      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').property i)
+      (F.map (Functor.IsPreFibered.pullbackMap x'.property i))
       (by infer_instance)
       (@Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian _ _ _ _ _ _ _ _ _ _ _
         (CatFiberedInGroupoids.isStronglyCartesian_map p i
-          (Functor.IsPreFibered.pullbackMap x'.2 i)))
+          (Functor.IsPreFibered.pullbackMap x'.property i)))
   ∀ (U U' : BigFppfOver B S hS) (i : U ⟶ U'),
     IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
     IsAffine ((BigFppfOver.toScheme B S hS).obj U') →
@@ -98,12 +98,12 @@ def IsFormallySmoothOnObjectsOn
   let compare := fun (U U' : BigFppfOver B S hS)
       (i : U ⟶ U') (x' : 𝒳.val.p.Fiber U') =>
     Functor.fiberIsoOfCartesian (p := 𝒴.val.p) i
-      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').2 i)
-      (F.map (Functor.IsPreFibered.pullbackMap x'.2 i))
+      (Functor.IsPreFibered.pullbackMap ((pU U').obj x').property i)
+      (F.map (Functor.IsPreFibered.pullbackMap x'.property i))
       (by infer_instance)
       (@Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian _ _ _ _ _ _ _ _ _ _ _
         (CatFiberedInGroupoids.isStronglyCartesian_map p i
-          (Functor.IsPreFibered.pullbackMap x'.2 i)))
+          (Functor.IsPreFibered.pullbackMap x'.property i)))
   ∀ (U U' : BigFppfOver B S hS) (i : U ⟶ U'),
     IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
     IsAffine ((BigFppfOver.toScheme B S hS).obj U') → P U' →

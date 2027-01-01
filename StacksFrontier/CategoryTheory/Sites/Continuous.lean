@@ -111,7 +111,6 @@ private theorem isAlmostDirected_costructuredArrow
   exact ⟨isFiltered_component_of_cocone_and_coequaliser
     (hasSpanCocone_of_equivalence e hspan) (hasCoequalizingHom_of_equivalence e hcoeq)⟩
 
-set_option backward.defeqAttrib.useBackward true in
 set_option backward.isDefEq.respectTransparency false in
 /-- The evaluation of `F.lan` at `X` is the colimit over the costructured arrows over `X`. -/
 private noncomputable def lanCompEvaluationIsoColim.{s₁, s₂, s₃, x₁, x₂, x₃}

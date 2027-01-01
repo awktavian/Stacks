@@ -239,6 +239,9 @@ private lemma unit_forget_chase {C : Type*} [Category* C] {A B D₁ D₂ E : C} 
     (hg : gX ≫ gXi = 𝟙 E) : uY ≫ gY ≫ r ≫ gXi = uX := by
   rw [← Category.assoc, hY, ← Category.assoc, hs, ← hX, Category.assoc, hg, Category.comp_id]
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal in
 /-- **The comparison unit through the underlying abelian sheaves, pointwise**: at a complex `K`
 of modules it is the unit of derived sections of abelian sheaves at the underlying complex,
 followed by the identification of the underlying complex in the derived category. -/
@@ -544,6 +547,91 @@ private lemma rho_chase_left {D : Type*} [Category* D] {o₀ o₁ o₂ o₃ o₆
   rw [hσ, Category.assoc, hN, ← Category.assoc, ← h1]
   simp only [Category.assoc]
 
+/-- The inverse of the single-functor comparison
+`CategoryTheory.Functor.mapDerivedCategorySingleFunctor` in degree `n`, read at the homotopy
+category: the identification of the single functor with the single functor into the homotopy
+category followed by `Qh`, the termwise comparison of `F` on a single complex, the inverse of
+`CategoryTheory.Functor.mapDerivedCategoryFactorsh` and the inverse identification on the source
+side. At variables. -/
+private lemma mapDerivedCategorySingleFunctor_inv_app_of_degree {C A : Type*} [Category* C]
+    [Category* A] [Abelian C] [Abelian A] [HasDerivedCategory C] [HasDerivedCategory A]
+    (F : C ⥤ A) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] (n : ℤ)
+    (M : C) :
+    (DerivedCategory.singleFunctorIsoCompQh A n).hom.app (F.obj M) ≫
+        DerivedCategory.Qh.map ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map
+          ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) n).inv.app M)) ≫
+        F.mapDerivedCategoryFactorsh.inv.app ((HomotopyCategory.singleFunctor C n).obj M) ≫
+        F.mapDerivedCategory.map ((DerivedCategory.singleFunctorIsoCompQh C n).inv.app M) =
+      (F.mapDerivedCategorySingleFunctor n).inv.app M :=
+  rho_chase_right _ _ _ _ _ _ _ _
+    (mapDerivedCategorySingleFunctor_hom_app_comp_singleFunctorIsoCompQh_of_degree F n M)
+    (F.mapDerivedCategory.mapIso ((DerivedCategory.singleFunctorIsoCompQh C n).app M)).hom_inv_id
+    (Iso.hom_inv_id_app _ _) (Iso.inv_hom_id_app _ _)
+
+/-- The comparison `CategoryTheory.Functor.mapDerivedCategorySingleFunctor` at `P.obj M`, read at
+the homotopy category after an additive functor `P`: `F.mapDerivedCategory` of the identification
+of the single functor of `C` with the one through the homotopy category followed by `Qh` of the
+comparison of `P` with the single functors there, followed by the factorization
+`CategoryTheory.Functor.mapDerivedCategoryFactorsh`, is the comparison followed by the
+identification on the side of `A` and by the termwise comparison of single complexes for `P ⋙ F`.
+The leading identity is the shape in which `coefficientSingleMap_eq` produces the left-hand side.
+This is the `(X, f⁻¹𝒪_S)`-half of `forgetSingle_coefficient`, at variables. -/
+private lemma mapDerivedCategory_map_comp_mapDerivedCategoryFactorsh_hom_app_of_degree
+    {C₁ C A : Type*} [Category* C₁] [Category* C] [Category* A] [Abelian C₁] [Abelian C]
+    [Abelian A] [HasDerivedCategory C] [HasDerivedCategory A] (P : C₁ ⥤ C) [P.Additive]
+    (F : C ⥤ A) [F.Additive] [PreservesFiniteLimits F] [PreservesFiniteColimits F] (n : ℤ)
+    (M : C₁) :
+    F.mapDerivedCategory.map
+        ((DerivedCategory.singleFunctor C n).map (𝟙 (P.obj M)) ≫
+          (DerivedCategory.singleFunctorIsoCompQh C n).hom.app (P.obj M) ≫
+          DerivedCategory.Qh.map ((P.mapHomotopyCategorySingleFunctor n).inv.app M)) ≫
+      F.mapDerivedCategoryFactorsh.hom.app
+          ((P.mapHomotopyCategory (ComplexShape.up ℤ)).obj
+            ((HomotopyCategory.singleFunctor C₁ n).obj M)) =
+      (F.mapDerivedCategorySingleFunctor n).hom.app (P.obj M) ≫
+        (DerivedCategory.singleFunctorIsoCompQh A n).hom.app (F.obj (P.obj M)) ≫
+        DerivedCategory.Qh.map ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).map
+          ((HomologicalComplex.singleMapHomologicalComplex (P ⋙ F)
+            (ComplexShape.up ℤ) n).inv.app M)) := by
+  have h1 := mapDerivedCategorySingleFunctor_hom_app_comp_singleFunctorIsoCompQh_of_degree F n
+    (P.obj M)
+  have hN := F.mapDerivedCategoryFactorsh.hom.naturality
+    ((P.mapHomotopyCategorySingleFunctor n).inv.app M)
+  dsimp only [Functor.comp_map] at hN
+  have hq : (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map
+        ((HomologicalComplex.singleMapHomologicalComplex F (ComplexShape.up ℤ) n).inv.app
+          (P.obj M)) ≫
+      (F.mapHomotopyCategory (ComplexShape.up ℤ)).map
+        ((P.mapHomotopyCategorySingleFunctor n).inv.app M) =
+      (HomotopyCategory.quotient A (ComplexShape.up ℤ)).map
+        ((HomologicalComplex.singleMapHomologicalComplex (P ⋙ F)
+          (ComplexShape.up ℤ) n).inv.app M) := by
+    rw [Stacks.DerivedIndexing.mapHomotopyCategorySingleFunctor_inv_app_degree]
+    exact (Functor.map_comp _ _ _).symm.trans
+      (congrArg _ (singleMapHomologicalComplex_inv_comp P F n M))
+  have hσ : F.mapDerivedCategory.map
+        ((DerivedCategory.singleFunctor C n).map (𝟙 (P.obj M)) ≫
+          (DerivedCategory.singleFunctorIsoCompQh C n).hom.app (P.obj M) ≫
+          DerivedCategory.Qh.map ((P.mapHomotopyCategorySingleFunctor n).inv.app M)) =
+      F.mapDerivedCategory.map ((DerivedCategory.singleFunctorIsoCompQh C n).hom.app (P.obj M)) ≫
+        F.mapDerivedCategory.map
+          (DerivedCategory.Qh.map ((P.mapHomotopyCategorySingleFunctor n).inv.app M)) := by
+    rw [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp]
+  exact rho_chase_left _ _ _ _ _ _ _ _ _ _ _ hσ hN h1
+    (((DerivedCategory.Qh (C := A)).map_comp _ _).symm.trans
+      (congrArg (DerivedCategory.Qh (C := A)).map hq)) rfl
+
+/-- The assembly of `forgetSingle_coefficient` from its two halves, at variables: the two halves
+meet at `Q` and `m` on one side and at `Q'` and `m'` on the other, which are the same morphisms
+written over `X♭` and over `X`. -/
+private lemma forgetSingle_coefficient_chase {D : Type*} [Category* D] {o₀ o₂ o₃ o₄ o₅ o₇ o₈ : D}
+    (σ₀ : o₀ ⟶ o₂) (fh₂ : o₂ ⟶ o₃) (fi : o₃ ⟶ o₄) (τ : o₄ ⟶ o₅) (S : o₀ ⟶ o₇)
+    (SXi : o₇ ⟶ o₅) (Q Q' : o₇ ⟶ o₈) (m m' : o₈ ⟶ o₃) (hB : σ₀ ≫ fh₂ = S ≫ Q ≫ m)
+    (hQ : Q = Q') (hm : m = m') (hX : Q' ≫ m' ≫ fi ≫ τ = SXi) :
+    σ₀ ≫ fh₂ ≫ fi ≫ τ = S ≫ SXi := by
+  subst hQ hm
+  rw [← hX, ← reassoc_of% hB]
+
 /-- **The identification of the underlying abelian complexes of `c_*ℳ[-a]` and `ℳ[-a]`** built
 from the comparisons through the homotopy category is the one through the single functors of
 abelian sheaves. -/
@@ -564,43 +652,9 @@ theorem forgetSingle_coefficient (a : ℤ) (A : RModules X.toRingedSpace) :
       (forgetSingle (inverseImageBase f) a).hom.app
           ((modulePushforward (toInverseImageBase f)).obj A) ≫
         (forgetSingle X.toRingedSpace a).inv.app A := by
-  have h1 := mapDerivedCategorySingleFunctor_hom_app_comp_singleFunctorIsoCompQh_of_degree
-    (forgetModules (inverseImageBase f)) a ((modulePushforward (toInverseImageBase f)).obj A)
-  have h2 := mapDerivedCategorySingleFunctor_hom_app_comp_singleFunctorIsoCompQh_of_degree
-    (forgetModules X.toRingedSpace) a A
-  have hN := (forgetModules (inverseImageBase f)).mapDerivedCategoryFactorsh.hom.naturality
-    ((Functor.mapHomotopyCategorySingleFunctor (modulePushforward (toInverseImageBase f))
-      a).inv.app A)
-  dsimp only [Functor.comp_map] at hN
-  have hq : (HomotopyCategory.quotient (AbSheaves (inverseImageBase f)) (ComplexShape.up ℤ)).map
-        ((HomologicalComplex.singleMapHomologicalComplex (forgetModules (inverseImageBase f))
-          (ComplexShape.up ℤ) a).inv.app ((modulePushforward (toInverseImageBase f)).obj A)) ≫
-      ((forgetModules (inverseImageBase f)).mapHomotopyCategory (ComplexShape.up ℤ)).map
-        ((Functor.mapHomotopyCategorySingleFunctor (modulePushforward (toInverseImageBase f))
-          a).inv.app A) =
-      (HomotopyCategory.quotient (AbSheaves (inverseImageBase f)) (ComplexShape.up ℤ)).map
-        ((HomologicalComplex.singleMapHomologicalComplex
-          (modulePushforward (toInverseImageBase f) ⋙ forgetModules (inverseImageBase f))
-          (ComplexShape.up ℤ) a).inv.app A) := by
-    rw [Stacks.DerivedIndexing.mapHomotopyCategorySingleFunctor_inv_app_degree]
-    exact (Functor.map_comp _ _ _).symm.trans (congrArg _ (singleMapHomologicalComplex_inv_comp
-      (modulePushforward (toInverseImageBase f)) (forgetModules (inverseImageBase f)) a A))
-  have hM := congrArg (DerivedCategory.Qh (C := AbSheaves (inverseImageBase f))).map hq
-  have hM' := ((DerivedCategory.Qh (C := AbSheaves (inverseImageBase f))).map_comp _ _).symm.trans
-    (hM.trans (forget_pushforward_singleMap f a A))
-  have hσ : (forgetModules (inverseImageBase f)).mapDerivedCategory.map
-        ((DerivedCategory.singleFunctor _ a).map (𝟙 _) ≫
-          (DerivedCategory.singleFunctorIsoCompQh (RModules (inverseImageBase f)) a).hom.app
-            ((modulePushforward (toInverseImageBase f)).obj A) ≫
-          DerivedCategory.Qh.map ((Functor.mapHomotopyCategorySingleFunctor
-            (modulePushforward (toInverseImageBase f)) a).inv.app A)) =
-      (forgetModules (inverseImageBase f)).mapDerivedCategory.map
-          ((DerivedCategory.singleFunctorIsoCompQh (RModules (inverseImageBase f)) a).hom.app
-            ((modulePushforward (toInverseImageBase f)).obj A)) ≫
-        (forgetModules (inverseImageBase f)).mapDerivedCategory.map
-          (DerivedCategory.Qh.map ((Functor.mapHomotopyCategorySingleFunctor
-            (modulePushforward (toInverseImageBase f)) a).inv.app A)) := by
-    rw [CategoryTheory.Functor.map_id, Category.id_comp, Functor.map_comp]
+  -- The two halves are written over `X♭` and over `X`. They are compared at two morphisms: the
+  -- identification of the single functors of abelian sheaves through the homotopy category
+  -- (`hQ`), and the termwise comparison of single complexes (`forget_pushforward_singleMap`).
   have hQ : (DerivedCategory.singleFunctorIsoCompQh (AbSheaves (inverseImageBase f)) a).hom.app
         ((forgetModules (inverseImageBase f)).obj
           ((modulePushforward (toInverseImageBase f)).obj A)) =
@@ -609,18 +663,11 @@ theorem forgetSingle_coefficient (a : ℤ) (A : RModules X.toRingedSpace) :
     rw [Stacks.DerivedIndexing.singleFunctorIsoCompQh_hom_app,
       Stacks.DerivedIndexing.singleFunctorIsoCompQh_hom_app]
     rfl
-  have hX := rho_chase_right _ ((forgetSingle X.toRingedSpace a).inv.app A) _ _ _ _
-    ((forgetModules X.toRingedSpace).mapDerivedCategoryFactorsh.inv.app
-      ((HomotopyCategory.singleFunctor (RModules X.toRingedSpace) a).obj A))
-    ((forgetModules X.toRingedSpace).mapDerivedCategory.map
-      ((DerivedCategory.singleFunctorIsoCompQh (RModules X.toRingedSpace) a).inv.app A)) h2
-    (by rw [← Functor.map_comp, Iso.hom_inv_id_app, CategoryTheory.Functor.map_id]; rfl)
-    (Iso.hom_inv_id_app _ _) (Iso.inv_hom_id_app _ _)
-  have hB := rho_chase_left _ _ _ _ _ _ _ _ _ _ _ hσ hN h1 hM' hQ
-  refine (Category.assoc _ _ _).symm.trans ?_
-  refine (congrArg (· ≫ _) hB).trans ?_
-  refine (Category.assoc _ _ _).trans ?_
-  exact congrArg (_ ≫ ·) ((Category.assoc _ _ _).trans hX)
+  exact forgetSingle_coefficient_chase _ _ _ _ _ _ _ _ _ _
+    (mapDerivedCategory_map_comp_mapDerivedCategoryFactorsh_hom_app_of_degree
+      (modulePushforward (toInverseImageBase f)) (forgetModules (inverseImageBase f)) a A)
+    hQ (forget_pushforward_singleMap f a A)
+    (mapDerivedCategorySingleFunctor_inv_app_of_degree (forgetModules X.toRingedSpace) a A)
 
 /-- The algebra of `coefficientSingleMap_eq_forget`, at variables. -/
 private lemma xi_chase {C D : Type*} [Category* C] [Category* D] (G : D ⥤ C)

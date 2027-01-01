@@ -74,7 +74,7 @@ noncomputable abbrev regularSectionsLocalizationModuleSetUp
 
 section Descent
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
 
 /-- **The local fraction rule as an `f`-map at the universe of the objects of the site.**  The
 `f`-map `AlgebraicGeometry.Space.fmapMeromorphicSections` of the sectionwise localizations,
@@ -82,10 +82,10 @@ lifted from the universe of the structure rings to the universe of the objects o
 sites, which is where the descent of Stacks 03G4 is instantiated. -/
 noncomputable def fmapMeromorphicSectionsSetUp
     (hf : PullbacksMeromorphicSections B S hS f.hom) :
-    FMap B S hS X.1 Y.1 f.hom
-      (regularSectionsLocalizationModuleSetUp B S hS X.1 X.2
+    FMap B S hS X.obj Y.obj f.hom
+      (regularSectionsLocalizationModuleSetUp B S hS X.obj X.property
         ((modulePullback B S hS f).obj M))
-      (regularSectionsLocalizationModuleSetUp B S hS Y.1 Y.2 M) where
+      (regularSectionsLocalizationModuleSetUp B S hS Y.obj Y.property M) where
   app d s := ULift.up (chartPullbackMeromorphicSections B S hS f M hf d s.down)
   naturality d d' i j h s :=
     congrArg ULift.up (chartPullbackMeromorphicSections_comp B S hS f M hf d d' i j h s.down)
@@ -102,12 +102,12 @@ This is the descent of Stacks 03G4 applied to
 to be a sheaf — the sectionwise localizations are not one. -/
 noncomputable def meromorphicSectionsDescendedHom
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (i : F ≅ (comparisonRestriction B S hS X).obj H)
-    (α : regularSectionsLocalizationModuleSetUp B S hS X.1 X.2
+    (α : regularSectionsLocalizationModuleSetUp B S hS X.obj X.property
       ((modulePullback B S hS f).obj M) ⟶ F.obj) :
-    regularSectionsLocalizationModuleSetUp B S hS Y.1 Y.2 M ⟶
+    regularSectionsLocalizationModuleSetUp B S hS Y.obj Y.property M ⟶
       ((spacesDirectImageRestriction B S hS f).obj H).obj :=
   descendedHomPresheaf B S hS f F _ H i
     (FMap.compSource B S hS f (fmapMeromorphicSectionsSetUp B S hS f M hf) α)
@@ -117,14 +117,14 @@ cartesian base change of a chart `V` of `Y`: it is the fraction rule of the char
 arrow determines, followed by the presentation of `F`. -/
 theorem meromorphicSectionsDescendedHom_restrict
     (hf : PullbacksMeromorphicSections B S hS f.hom)
-    (F : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (H : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (i : F ≅ (comparisonRestriction B S hS X).obj H)
-    (α : regularSectionsLocalizationModuleSetUp B S hS X.1 X.2
+    (α : regularSectionsLocalizationModuleSetUp B S hS X.obj X.property
       ((modulePullback B S hS f).obj M) ⟶ F.obj)
-    (U : SmallEtale B S hS X.1) (V : SmallEtale B S hS Y.1)
+    (U : SmallEtale B S hS X.obj) (V : SmallEtale B S hS Y.obj)
     (k : (comparisonFunctor B S hS X).obj U ⟶ chartBaseChange B S hS f V)
-    (s : (regularSectionsLocalizationModuleSetUp B S hS Y.1 Y.2 M).obj (op V)) :
+    (s : (regularSectionsLocalizationModuleSetUp B S hS Y.obj Y.property M).obj (op V)) :
     H.obj.map k.op
         ((meromorphicSectionsDescendedHom B S hS f M hf F H i α).app (op V) s) =
       i.hom.hom.app (op U) (α.app (op U) (ULift.up

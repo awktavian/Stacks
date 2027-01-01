@@ -76,7 +76,7 @@ def equalizerSectionsEquiv :
     ⟨fun y₁ _ h => (existsUnique_equalizer_ι_app_eq f g X
         ((equalizer.ι f g).hom.app X y₁) (equalizer_ι_app_condition f g X y₁)).unique rfl
         (congr_arg Subtype.val h).symm,
-      fun x => ((existsUnique_equalizer_ι_app_eq f g X x.1 x.2).exists.imp
+      fun x => ((existsUnique_equalizer_ι_app_eq f g X x.val x.property).exists.imp
         fun _ hz => Subtype.ext hz)⟩
 
 /-- `Stacks.Sheaves.TypeSheaf.equalizerSectionsEquiv` is given by applying

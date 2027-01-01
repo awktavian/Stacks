@@ -51,8 +51,9 @@ theorem exists_roof_of_locallySmall
   obtain ⟨D', _, _, _, _, _, _, e', _, _, _, _, _, _, hD'⟩ :=
     exists_triangulatedEquivalence_of_locallySmall.{w} T'
   have := hD' inferInstance
-  have : HasCoproducts.{w} D := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse
-  have : HasCoproducts.{w} D' := fun _ => Adjunction.hasColimitsOfShape_of_equivalence e'.inverse
+  have : HasCoproducts.{w} D := ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e.inverse⟩
+  have : HasCoproducts.{w} D' :=
+    ⟨fun _ => Adjunction.hasColimitsOfShape_of_equivalence e'.inverse⟩
   let hGff := adj.fullyFaithfulROfIsIsoCounit
   have : G.Full := hGff.full
   have : G.Faithful := hGff.faithful

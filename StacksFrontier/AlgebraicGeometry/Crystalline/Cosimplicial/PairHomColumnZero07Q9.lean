@@ -36,6 +36,13 @@ is used in the proof of [Stacks, Lemma 60.22.4, Tag 07Q9].
 * [Stacks Project, Proposition 60.21.3, Tag 07LG](https://stacks.math.columbia.edu/tag/07LG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public noncomputable section
 
 universe u v w
@@ -139,7 +146,7 @@ theorem columnMap_zero_columnZeroIso07Q9 :
     F.columnMap 0 ≫ W'.toCosimplicialCompletedModule.columnZeroIso.hom =
       W.toCosimplicialCompletedModule.columnZeroIso.hom ≫ F.carrierMap07Q9 :=
   NatTrans.ext (funext fun n => AddCommGrpCat.ext fun x =>
-    ULift.ext _ _ (F.columnZeroEquiv_tensorApp07Q9 n.len x))
+    ULift.ext (F.columnZeroEquiv_tensorApp07Q9 n.len x))
 
 /-- **The morphism of the Moore complexes of the columns zero induced by `F` is, through the
 identifications of the columns zero with the cosimplicial modules, the Moore complex of the

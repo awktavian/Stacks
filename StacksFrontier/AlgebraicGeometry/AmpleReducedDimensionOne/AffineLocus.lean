@@ -93,9 +93,9 @@ isomorphism moves that to `v` because a nonvanishing locus depends on a section 
 value over `⊤`. -/
 theorem preimage_nonvanishingOpen_eq_of_iso
     {Z : Scheme.{u}} (f : Z ⟶ X) (M : X.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 M]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property M]
     (t : M.sections) (N : Z.Modules)
-    [AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.2 N]
+    [AlgebraicGeometry.SheafOfModules.IsInvertible Z.presheaf Z.ringCatSheaf.property N]
     (v : N.sections)
     (e : (modulePullback f.toLRSHom.toShHom).obj M ≅ N)
     (hev : e.hom.val.app (op ⊤)
@@ -141,10 +141,10 @@ theorem isAffineOpen_of_isAffineOpen_preimage [AlgebraicGeometry.IsReduced X]
   refine Stacks.AffineClosedUnion.isAffine_of_isClosedImmersion_iUnion
     (X := U.toScheme) (fun i => f i ∣_ U) ?_
   refine Set.eq_univ_of_forall fun y => Set.mem_iUnion.mpr ?_
-  obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp (hcov y.2)
+  obtain ⟨i, z, hz⟩ := Set.mem_iUnion.mp (hcov y.property)
   refine ⟨i, ⟨z, ?_⟩, Subtype.ext ?_⟩
-  · show (f i) z ∈ U
-    rw [hz]; exact y.2
+  · change (f i) z ∈ U
+    rw [hz]; exact y.property
   · exact (morphismRestrict_base_coe (f i) U _).trans hz
 
 /-- **The one-piece case: an open contained in the range of a single closed immersion is affine

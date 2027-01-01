@@ -140,7 +140,7 @@ lemma pointFiberMap_comp_hom (f : 𝒳 ⟶ 𝒴)
     pointFiberMap B S hS Z hZ f x₁ x₃ W z (φ ≫ ψ) =
       pointFiberMap B S hS Z hZ f x₁ x₂ W z φ ≫ pointFiberMap B S hS Z hZ f x₂ x₃ W z ψ :=
   Functor.Fiber.hom_ext (by
-    show f.hom.hom.toFunctor.map (Functor.Fiber.fiberInclusion.map (φ ≫ ψ)) =
+    change f.hom.hom.toFunctor.map (Functor.Fiber.fiberInclusion.map (φ ≫ ψ)) =
       f.hom.hom.toFunctor.map (Functor.Fiber.fiberInclusion.map φ) ≫
         f.hom.hom.toFunctor.map (Functor.Fiber.fiberInclusion.map ψ)
     simp only [CategoryTheory.Functor.map_comp])
@@ -151,7 +151,7 @@ lemma pointFiberMap_id_hom (f : 𝒳 ⟶ 𝒴)
     (W : BigFppfOver B S hS) (z : Z.obj (Opposite.op W)) :
     pointFiberMap B S hS Z hZ f x x W z (𝟙 _) = 𝟙 _ :=
   Functor.Fiber.hom_ext (by
-    show f.hom.hom.toFunctor.map
+    change f.hom.hom.toFunctor.map
       (Functor.Fiber.fiberInclusion.map (𝟙 (pointFiber B S hS Z hZ x W z))) =
         Functor.Fiber.fiberInclusion.map (𝟙 (pointFiber B S hS Z hZ (x ≫ f) W z))
     simp only [CategoryTheory.Functor.map_id]
@@ -263,8 +263,8 @@ the isomorphisms they name are, read over that point.** -/
 lemma isomSection_eq_of_pointHomCongr (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳)
     {W : (BigFppfOver B S hS)ᵒᵖ} (s t : isomSection B S hS Z hZ x₁ x₂ W) (z : Z.obj W)
     (hs : s.1 = z) (ht : t.1 = z)
-    (h : pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.1 =
-      pointHomCongr B S hS Z hZ x₁ x₂ ht t.2.1) : s = t := by
+    (h : pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.val =
+      pointHomCongr B S hS Z hZ x₁ x₂ ht t.2.val) : s = t := by
   obtain ⟨zs, φ, hφ⟩ := s
   obtain ⟨zt, ψ, hψ⟩ := t
   replace hs : zs = z := hs
@@ -278,8 +278,8 @@ lemma relativeIsomSection_eq_of_pointHomCongr (f : 𝒳 ⟶ 𝒴)
     (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳) (α : x₁ ≫ f ⟶ x₂ ≫ f)
     {W : (BigFppfOver B S hS)ᵒᵖ} (s t : relativeIsomSection B S hS Z hZ f x₁ x₂ α W)
     (z : Z.obj W) (hs : s.1 = z) (ht : t.1 = z)
-    (h : pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.1 =
-      pointHomCongr B S hS Z hZ x₁ x₂ ht t.2.1) : s = t := by
+    (h : pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.val =
+      pointHomCongr B S hS Z hZ x₁ x₂ ht t.2.val) : s = t := by
   obtain ⟨zs, φ, hφ⟩ := s
   obtain ⟨zt, ψ, hψ⟩ := t
   replace hs : zs = z := hs
@@ -354,8 +354,8 @@ lemma pointRestrict_pointHomCongr_section
     (z₁ : Z.obj W₁) (z₂ : Z.obj W₂) (hs : s.1 = z₁) (hs' : s'.1 = z₂)
     (hz : z₂ = Z.map g z₁) :
     pointRestrict B S hS Z hZ x₁ x₂ g z₁ z₂ hz
-        (pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.1) =
-      pointHomCongr B S hS Z hZ x₁ x₂ hs' s'.2.1 := by
+        (pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.val) =
+      pointHomCongr B S hS Z hZ x₁ x₂ hs' s'.2.val := by
   subst hnat
   obtain ⟨z, φ, hφ⟩ := s
   replace hs : z = z₁ := hs
@@ -374,8 +374,8 @@ lemma pointRestrict_pointHomCongr_relativeIsomSection (f : 𝒳 ⟶ 𝒴)
     (z₁ : Z.obj W₁) (z₂ : Z.obj W₂) (hs : s.1 = z₁) (hs' : s'.1 = z₂)
     (hz : z₂ = Z.map g z₁) :
     pointRestrict B S hS Z hZ x₁ x₂ g z₁ z₂ hz
-        (pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.1) =
-      pointHomCongr B S hS Z hZ x₁ x₂ hs' s'.2.1 := by
+        (pointHomCongr B S hS Z hZ x₁ x₂ hs s.2.val) =
+      pointHomCongr B S hS Z hZ x₁ x₂ hs' s'.2.val := by
   subst hnat
   obtain ⟨z, φ, hφ⟩ := s
   replace hs : z = z₁ := hs
@@ -398,7 +398,7 @@ site of `U`, where a representable-diagonal hypothesis on a stack can be used. -
 theorem isRepresentableByAlgebraicSpaces_of_isAlgebraicSpace_fibreOfSection
     {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (a : F ⟶ G)
     (h : ∀ (U : BigFppfOver B S hS) (β : yoneda.obj (Over.mk U.hom) ⟶ G),
-      IsAlgebraicSpace B U.left.1 U.left.2 (OverShriek.fibreOfSection U.hom a β)) :
+      IsAlgebraicSpace B U.left.obj U.left.property (OverShriek.fibreOfSection U.hom a β)) :
     Space.IsRepresentableByAlgebraicSpaces B S hS a := fun U ξ =>
   Space.isAlgebraicSpace_of_iso B S hS
     (OverShriek.isPullback_relocalizeFibreOfSectionMap U.hom a ξ).flip.isoPullback
@@ -414,7 +414,7 @@ variable (U : BigFppfOver B S hS) (β : yoneda.obj (Over.mk U.hom) ⟶ Z)
 
 /-- The point of `Z` over an object `τ` of the big fppf site of `U` named by a section `β` of `Z`
 over `U`: the restriction of `β` along the tautological morphism of `τ`. -/
-abbrev slicePointElt (τ : BigFppfOver B U.left.1 U.left.2) :
+abbrev slicePointElt (τ : BigFppfOver B U.left.obj U.left.property) :
     Z.obj (Opposite.op ((Over.map U.hom).obj τ)) :=
   β.app (Opposite.op ((Over.map U.hom).obj τ)) (OverShriek.overMapTautHom U.hom τ)
 
@@ -422,7 +422,7 @@ abbrev slicePointElt (τ : BigFppfOver B U.left.1 U.left.2) :
 `Z` over `U`**: evaluate the algebraic-space-valued point `x` of `𝒳` on the point of `Z` that
 the section names. -/
 abbrev slicePointFunctor (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳) :
-    BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj :=
+    BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj :=
   pointOfSchemePoint B S hS U β ⋙ x.hom.hom.toFunctor
 
 /-- `AlgebraicGeometry.Stack.slicePointFunctor` is a scheme-valued point: it lies over
@@ -437,7 +437,7 @@ lemma slicePointFunctor_comp_eq (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 
 `AlgebraicGeometry.Stack.pointOfSchemePoint` assigns to a morphism of the site of `U` is the one
 `AlgebraicGeometry.Stack.spacePointHom` names: a morphism of a category of elements is
 determined by the morphism of the base it lies over. -/
-lemma pointOfSchemePoint_map_eq {τ₁ τ₂ : BigFppfOver B U.left.1 U.left.2} (h : τ₁ ⟶ τ₂)
+lemma pointOfSchemePoint_map_eq {τ₁ τ₂ : BigFppfOver B U.left.obj U.left.property} (h : τ₁ ⟶ τ₂)
     (hz : slicePointElt B S hS Z U β τ₁ =
       Z.map ((Over.map U.hom).map h).op (slicePointElt B S hS Z U β τ₂)) :
     (pointOfSchemePoint B S hS U β).map h =
@@ -450,7 +450,7 @@ isomorphism sheaf.** Both are defined by the universal property of the image und
 same cartesian morphism of the category of elements of `Z`. -/
 lemma vertHomRestrict_eq_pointRestrict
     (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳)
-    {τ₁ τ₂ : BigFppfOver B U.left.1 U.left.2} (h : τ₁ ⟶ τ₂)
+    {τ₁ τ₂ : BigFppfOver B U.left.obj U.left.property} (h : τ₁ ⟶ τ₂)
     (hz : slicePointElt B S hS Z U β τ₁ =
       Z.map ((Over.map U.hom).map h).op (slicePointElt B S hS Z U β τ₂))
     (φ : pointFiber B S hS Z hZ x₁ ((Over.map U.hom).obj τ₂)
@@ -484,11 +484,12 @@ noncomputable def fibreOfSectionIsoVertHomPresheaf
           (slicePointFunctor_comp_eq.{u, w} B S hS Z hZ U β x₂)) :=
   NatIso.ofComponents
     (fun τ =>
-      (Equiv.mk (fun s => pointHomCongr B S hS Z hZ x₁ x₂ s.2 s.1.2.1)
+      (Equiv.mk (fun s => pointHomCongr B S hS Z hZ x₁ x₂ s.property s.val.2.val)
         (fun φ => ⟨⟨slicePointElt B S hS Z U β τ.unop,
             ⟨φ, isIso_fiberHom B S hS 𝒳 _⟩⟩, rfl⟩)
-        (fun s => Subtype.ext (isomSection_eq_of_pointHomCongr B S hS Z hZ x₁ x₂ _ _ _ rfl s.2
-          (pointHomCongr_eq B S hS Z hZ x₁ x₂ _ _)))
+        (fun s =>
+          Subtype.ext (isomSection_eq_of_pointHomCongr B S hS Z hZ x₁ x₂ _ _ _ rfl s.property
+            (pointHomCongr_eq B S hS Z hZ x₁ x₂ _ _)))
         (fun φ => pointHomCongr_eq B S hS Z hZ x₁ x₂ _ _)).toIso)
     (fun {τ₁ τ₂} g => by
       refine ConcreteCategory.hom_ext _ _ fun s => ?_
@@ -496,9 +497,9 @@ noncomputable def fibreOfSectionIsoVertHomPresheaf
       refine ((vertHomRestrict_eq_pointRestrict B S hS Z hZ U β x₁ x₂ g.unop
         (PresheafOfCategories.app_overMapTautHom_map U.hom β g.unop).symm _).trans ?_).symm
       exact pointRestrict_pointHomCongr_section B S hS Z hZ x₁ x₂
-        ((Over.map U.hom).map g.unop).op s.1 _ rfl _ _ s.2
+        ((Over.map U.hom).map g.unop).op s.val _ rfl _ _ s.property
         ((OverShriek.fibreOfSection U.hom
-          (isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂) β).map g s).2 _)
+          (isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂) β).map g s).property _)
 
 /-- **The fibre of the structure morphism of `Isom_𝒳(x₁, x₂)` over a section of `Z` is an
 algebraic space over `U`.** It is the sheaf of vertical morphisms between two scheme-valued
@@ -508,7 +509,7 @@ diagonal of an algebraic stack is representable by algebraic spaces, which is it
 (1). -/
 theorem isAlgebraicSpace_fibreOfSection_isomSpaceOverSpaceProj
     (x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳) :
-    IsAlgebraicSpace B U.left.1 U.left.2
+    IsAlgebraicSpace B U.left.obj U.left.property
       (OverShriek.fibreOfSection U.hom (isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂) β) := by
   obtain ⟨F, hF, hE⟩ :=
     SelfIntersection.hasRepresentableDiagonal_of_isAlgebraicStack B S hS 𝒳.val 𝒳.property U
@@ -519,9 +520,9 @@ theorem isAlgebraicSpace_fibreOfSection_isomSpaceOverSpaceProj
   obtain ⟨i⟩ := (nonempty_equivalenceOver_fst_iff 𝒳.val.isFiberedInGroupoids
     (pairFunctor_comp (slicePointFunctor_comp_eq.{u, w} B S hS Z hZ U β x₁)
       (slicePointFunctor_comp_eq.{u, w} B S hS Z hZ U β x₂)) F).1 hE
-  refine Space.isAlgebraicSpace_of_iso B U.left.1 U.left.2
+  refine Space.isAlgebraicSpace_of_iso B U.left.obj U.left.property
     (fibreOfSectionIsoVertHomPresheaf B S hS Z hZ U β x₁ x₂).symm ?_
-  refine AlgebraicGeometry.isAlgebraicSpace_of_iso B U.left.1 U.left.2 ?_ hF
+  refine AlgebraicGeometry.isAlgebraicSpace_of_iso B U.left.obj U.left.property ?_ hF
   let eF : F ⋙ uliftFunctor.{u, u} ≅ F :=
     Functor.isoWhiskerLeft F uliftFunctorTrivial ≪≫ Functor.rightUnitor F
   exact (Functor.isoWhiskerLeft _ uliftFunctorTrivial ≪≫

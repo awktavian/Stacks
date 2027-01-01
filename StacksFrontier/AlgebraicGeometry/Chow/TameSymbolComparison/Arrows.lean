@@ -237,16 +237,16 @@ theorem milnorChainBoundary_zero_eq (hfin : HasFiniteNormalizationPointClosureSt
       pointwiseDivisorDifferential C p j a := by
   have := LocallyOfFiniteType.isLocallyNoetherian p
   refine Subtype.ext (funext fun (y : pointsOfDimension C p j) ↦ ?_)
-  apply (milnorKTheoryZeroAddEquiv (X.residueField y.1)).injective
+  apply (milnorKTheoryZeroAddEquiv (X.residueField y.val)).injective
   refine Eq.trans ?_ (pointwiseDivisorDifferential_apply_eq_finsum C p j a y).symm
-  refine ((milnorKTheoryZeroAddEquiv (X.residueField y.1)).toAddMonoidHom.map_finsum
+  refine ((milnorKTheoryZeroAddEquiv (X.residueField y.val)).toAddMonoidHom.map_finsum
     (finite_support_dimMilnorChainBoundaryTerm _ 0 j a y)).trans ?_
   refine finsum_congr fun (x' : pointsOfDimension C p (j + 1)) ↦ ?_
-  by_cases hs : (x'.1 : X) ⤳ (y.1 : X)
-  · exact (congrArg (milnorKTheoryZeroAddEquiv (X.residueField y.1))
+  by_cases hs : (x'.val : X) ⤳ (y.val : X)
+  · exact (congrArg (milnorKTheoryZeroAddEquiv (X.residueField y.val))
       (dimMilnorChainBoundaryTerm_of_specializes _ _ _ _ _ _ hs)).trans
       (milnorKTheoryZeroAddEquiv_pointClosureTameSymbol_zero hfin _ _ _ _)
-  · exact (congrArg (milnorKTheoryZeroAddEquiv (X.residueField y.1))
+  · exact (congrArg (milnorKTheoryZeroAddEquiv (X.residueField y.val))
       (dimMilnorChainBoundaryTerm_of_not_specializes _ _ _ _ _ _ hs)).trans
       ((map_zero _).trans (pointClosureOrd_eq_zero_of_notMem_closure C p _ _
         (fun hm ↦ hs (specializes_iff_mem_closure.mpr hm))).symm)
@@ -264,8 +264,8 @@ relative dimension `j + 2`. -/
 def twoChainToPointwise (j : ℤ)
     (ξ : DimMilnorChainGroup X (relativeDimension C.dimensionFunction p) (j + 1 + 1) 2) :
     PointwiseKTwoGroup C p j :=
-  ⟨fun x ↦ ξ.1 ((pointsOfDimensionAddOneAddOneEquiv C p j).symm x), fun U hU ↦
-    ((ξ.2 U hU).image (pointsOfDimensionAddOneAddOneEquiv C p j)).subset fun x hx ↦
+  ⟨fun x ↦ ξ.val ((pointsOfDimensionAddOneAddOneEquiv C p j).symm x), fun U hU ↦
+    ((ξ.property U hU).image (pointsOfDimensionAddOneAddOneEquiv C p j)).subset fun x hx ↦
       ⟨(pointsOfDimensionAddOneAddOneEquiv C p j).symm x, hx, Equiv.apply_symm_apply _ _⟩⟩
 
 /-- **The first arrow of Stacks 0EAY at `i = 1` is the tame-symbol differential of Stacks 0GU9**,
@@ -281,13 +281,13 @@ theorem milnorChainBoundary_one_apply_eq (hfin : HasFiniteNormalizationPointClos
   refine Eq.trans ?_ (pointwiseMilnorBoundary_apply C p j _ x').symm
   refine (finsum_comp_equiv (pointsOfDimensionAddOneAddOneEquiv C p j).symm).symm.trans ?_
   refine finsum_congr fun x ↦ ?_
-  by_cases hs : (x.1 : X) ⤳ (x'.1 : X)
+  by_cases hs : (x.val : X) ⤳ (x'.val : X)
   · refine (dimMilnorChainBoundaryTerm_of_specializes _ _ _ _ _ _ hs).trans (Eq.trans ?_
       (pointwiseMilnorBoundaryTerm_of_specializes C p j _ x x' hs
         (ringKrullDim_eq_one_of_mem _ (relativeDimension_lt_of_specializes C p) (j + 1)
           (x := (pointsOfDimensionAddOneAddOneEquiv C p j).symm x) hs)).symm)
     exact DFunLike.congr_fun
-      (pointClosureTameSymbol_one_eq_pointClosureMilnorBoundary (C := C) (p := p) hfin x.1
+      (pointClosureTameSymbol_one_eq_pointClosureMilnorBoundary (C := C) (p := p) hfin x.val
         (specializes_iff_mem_closure.mp hs) _) _
   · exact (dimMilnorChainBoundaryTerm_of_not_specializes _ _ _ _ _ _ hs).trans
       (pointwiseMilnorBoundaryTerm_of_not_specializes C p j _ x x' hs).symm
@@ -313,7 +313,7 @@ arrows Stacks.Chow.milnorChainBoundary is zero, and it follows from Lemma 0EAX. 
 locally of finite type over the base of chapter 42 with the induced dimension function, and for X \
 whose local rings of dimension one at the closures of points have finite normalization -- the \
 case of a Nagata, in particular an excellent, X, which is the setting in which the remark \
-constructs ∂_A by normalization and norm maps. There ∂_A is the tame symbol d_A of Section 42.5 in \
+constructs ∂_A by normalization and norm maps. There ∂_A is the symbol d_A of Stacks 02Q1 in \
 degree two and ord_A in degree one, so the arrows are the differentials of Stacks 0GU9, whose \
 composite vanishes by Lemma 0EAX"]
 theorem milnorChainBoundary_comp_milnorChainBoundary_eq_zero

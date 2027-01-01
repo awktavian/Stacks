@@ -51,17 +51,17 @@ theorem image_supportOfFamily_restrictedFamily
     letI : LocallyOfFiniteType fU := by
       let : LocallyOfFiniteType (fU ≫ i) := h ▸ inferInstance
       exact locallyOfFiniteType_of_comp fU i
-    j '' (supportOfFamily fU (restrictedFamily f fU j i h r α).1) =
+    j '' (supportOfFamily fU (restrictedFamily f fU j i h r α).val) =
       Set.range j ∩ supportOfFamily f α := by
   let : LocallyOfFiniteType fU := by
     let : LocallyOfFiniteType (fU ≫ i) := h ▸ inferInstance
     exact locallyOfFiniteType_of_comp fU i
-  let β := (restrictedFamily f fU j i h r α).1
+  let β := (restrictedFamily f fU j i h r α).val
   have hcoeff (t : V) (y : fU.fiber t) :
       (β t : AlgebraicCycle (fU.fiber t) ℤ) y =
         (α (i t) : AlgebraicCycle (f.fiber (i t)) ℤ)
           (restrictedFiberMap f fU j i h t y) :=
-    (restrictedFamily f fU j i h r α).2 t y
+    (restrictedFamily f fU j i h r α).property t y
   have htsupport (t : V) :
       tsupport (β t : AlgebraicCycle (fU.fiber t) ℤ) =
         (restrictedFiberMap f fU j i h t) ⁻¹'

@@ -158,32 +158,32 @@ private theorem isScalarTower_sections_stalk (k : Type u) [Field k] (X : Scheme.
 /-- A local complete intersection over a field has complete-intersection local rings. -/
 private theorem stalk_completeIntersection_of_lci (k : Type u) [Field k] (X : Scheme.{u})
     (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (U : X.affineOpens) (x : X)
-    (hx : x ∈ U.1) :
-    letI : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    (hx : x ∈ U.val) :
+    letI : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
     letI : Algebra k (X.presheaf.stalk x) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
         X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
-    _root_.IsLocalCompleteIntersection k Γ(X, U.1) →
+    _root_.IsLocalCompleteIntersection k Γ(X, U.val) →
       IsCompleteIntersection k (X.presheaf.stalk x) := by
-  let : Algebra k Γ(X, U.1) :=
-    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+  let : Algebra k Γ(X, U.val) :=
+    ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
   let : Algebra k (X.presheaf.stalk x) :=
     ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
       X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
   intro h
-  let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-    (X.presheaf.germ U.1 x hx).hom.toAlgebra
-  have := isScalarTower_sections_stalk k X f U.1 x hx
+  let : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+    (X.presheaf.germ U.val x hx).hom.toAlgebra
+  have := isScalarTower_sections_stalk k X f U.val x hx
     (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)
     (RingHom.algebraMap_toAlgebra _)
-  let q : Ideal Γ(X, U.1) := (U.2.primeIdealOf ⟨x, hx⟩).asIdeal
-  have : q.IsPrime := (U.2.primeIdealOf ⟨x, hx⟩).isPrime
-  have : IsLocalization.AtPrime (X.presheaf.stalk x) q := U.2.isLocalization_stalk ⟨x, hx⟩
-  have : Algebra.FiniteType k Γ(X, U.1) := by
+  let q : Ideal Γ(X, U.val) := (U.property.primeIdealOf ⟨x, hx⟩).asIdeal
+  have : q.IsPrime := (U.property.primeIdealOf ⟨x, hx⟩).isPrime
+  have : IsLocalization.AtPrime (X.presheaf.stalk x) q := U.property.isLocalization_stalk ⟨x, hx⟩
+  have : Algebra.FiniteType k Γ(X, U.val) := by
     obtain ⟨s, hs, hg⟩ := h
     exact Algebra.FiniteType.of_span_eq_top_target s hs (fun g hgs => (hg g hgs).finiteType)
-  have hci := ((_root_.IsLocalCompleteIntersection.tfae k Γ(X, U.1)).out 1 2).mp h
+  have hci := ((_root_.IsLocalCompleteIntersection.tfae k Γ(X, U.val)).out 1 2).mp h
   exact hci q (X.presheaf.stalk x)
 
 /-- **Stacks Project, Tag 01UG.** For a scheme locally of finite type over a field, being a
@@ -204,13 +204,13 @@ theorem localCompleteIntersection_tfae (k : Type u) [Field k]
       IsCompleteIntersection k (X.presheaf.stalk x)
     List.TFAE [
       IsLocalCompleteIntersectionOverField f,
-      ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧ globalCI U.1,
+      ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧ globalCI U.val,
       ∀ x : X, localCI x] := by
   tfae_have 1 → 3 := by
     intro hf x
     obtain ⟨U, hxU, V, hUV, hsyn⟩ := (syntomicAt_iff f x).mp (hf x)
-    have hfxV : f x ∈ V.1 := hUV hxU
-    have hVtop : V.1 = ⊤ := by
+    have hfxV : f x ∈ V.val := hUV hxU
+    have hVtop : V.val = ⊤ := by
       apply le_antisymm le_top
       intro y _
       have hy : y = f x := by
@@ -223,89 +223,89 @@ theorem localCompleteIntersection_tfae (k : Type u) [Field k]
       exact hfxV
     have hV : V = ⟨(⊤ : (Spec (.of k)).Opens), isAffineOpen_top _⟩ := Subtype.ext hVtop
     subst V
-    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.val) := (f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
     exact stalk_completeIntersection_of_lci k X f U x hxU
-      ((syntomic_sections_iff_isLocalCompleteIntersection k X f U.1 (by simp)
+      ((syntomic_sections_iff_isLocalCompleteIntersection k X f U.val (by simp)
         (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)).mp hsyn)
   tfae_have 3 → 2 := by
     intro h x
     obtain ⟨_, ⟨U₀, hU₀, rfl⟩, hxU, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     let U : X.affineOpens := ⟨U₀, hU₀⟩
-    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.val) := (f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
     let : Algebra k (X.presheaf.stalk x) :=
       ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appTop ≫
         X.presheaf.germ ⊤ x (by simp)).hom.toAlgebra
-    let : Algebra Γ(X, U.1) (X.presheaf.stalk x) :=
-      (X.presheaf.germ U.1 x hxU).hom.toAlgebra
-    have := isScalarTower_sections_stalk k X f U.1 x hxU
+    let : Algebra Γ(X, U.val) (X.presheaf.stalk x) :=
+      (X.presheaf.germ U.val x hxU).hom.toAlgebra
+    have := isScalarTower_sections_stalk k X f U.val x hxU
       (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)
       (RingHom.algebraMap_toAlgebra _)
-    let q : Ideal Γ(X, U.1) := (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal
-    have : q.IsPrime := (U.2.primeIdealOf ⟨x, hxU⟩).isPrime
+    let q : Ideal Γ(X, U.val) := (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal
+    have : q.IsPrime := (U.property.primeIdealOf ⟨x, hxU⟩).isPrime
     have : IsLocalization.AtPrime (X.presheaf.stalk x) q :=
-      U.2.isLocalization_stalk ⟨x, hxU⟩
-    have : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1) :=
-      f.finiteType_appLE (isAffineOpen_top _) U.2 (by simp)
+      U.property.isLocalization_stalk ⟨x, hxU⟩
+    have : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.val) :=
+      f.finiteType_appLE (isAffineOpen_top _) U.property (by simp)
     let : Algebra k Γ(Spec (.of k), ⊤) :=
       (CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom.toAlgebra
-    have : IsScalarTower k Γ(Spec (.of k), ⊤) Γ(X, U.1) := by
+    have : IsScalarTower k Γ(Spec (.of k), ⊤) Γ(X, U.val) := by
       apply IsScalarTower.of_algebraMap_eq
       intro a
       simp only [RingHom.algebraMap_toAlgebra]
-      change ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom a =
-        (f.appLE ⊤ U.1 (by simp)).hom
+      change ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom a =
+        (f.appLE ⊤ U.val (by simp)).hom
           ((CommRingCat.ofHom (RingHom.id k) ≫ (Scheme.ΓSpecIso (.of k)).inv).hom a)
       simp only [CommRingCat.hom_comp, RingHom.coe_comp, Function.comp_apply]
       rfl
     have : Algebra.FiniteType k Γ(Spec (.of k), ⊤) := RingHom.finiteType_algebraMap.mp
       (.of_surjective _ (bijective_algebraMap_specGlobalSections k).2)
-    have : Algebra.FiniteType k Γ(X, U.1) :=
+    have : Algebra.FiniteType k Γ(X, U.val) :=
       Algebra.FiniteType.trans (inferInstance : Algebra.FiniteType k Γ(Spec (.of k), ⊤))
-        (inferInstance : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.1))
+        (inferInstance : Algebra.FiniteType Γ(Spec (.of k), ⊤) Γ(X, U.val))
     obtain ⟨g, hgq, hgci⟩ :=
-      ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.1) q
+      ((IsCompleteIntersection.localization_atPrime_tfae.{u, u, u, u} k Γ(X, U.val) q
         (X.presheaf.stalk x)).out 1 3).mp (h x)
     let V : X.affineOpens := X.affineBasicOpen g
-    have hxV : x ∈ V.1 := by
+    have hxV : x ∈ V.val := by
       change x ∈ X.basicOpen g
-      rw [← U.2.fromSpec_image_basicOpen]
-      exact ⟨U.2.primeIdealOf ⟨x, hxU⟩, (PrimeSpectrum.mem_basicOpen g _).2 hgq,
-        U.2.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
-    let : Algebra Γ(X, U.1) Γ(X, V.1) :=
+      rw [← U.property.fromSpec_image_basicOpen]
+      exact ⟨U.property.primeIdealOf ⟨x, hxU⟩, (PrimeSpectrum.mem_basicOpen g _).2 hgq,
+        U.property.fromSpec_primeIdealOf ⟨x, hxU⟩⟩
+    let : Algebra Γ(X, U.val) Γ(X, V.val) :=
       (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom.toAlgebra
-    let : Algebra k Γ(X, V.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ V.1 (by simp)).hom.toAlgebra
-    have : IsScalarTower k Γ(X, U.1) Γ(X, V.1) := by
+    let : Algebra k Γ(X, V.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ V.val (by simp)).hom.toAlgebra
+    have : IsScalarTower k Γ(X, U.val) Γ(X, V.val) := by
       apply IsScalarTower.of_algebraMap_eq
       intro a
       simp only [RingHom.algebraMap_toAlgebra]
-      have hUtop : U.1 ≤ f ⁻¹ᵁ (⊤ : (Spec (.of k)).Opens) := by simp
-      have hVtop : V.1 ≤ f ⁻¹ᵁ (⊤ : (Spec (.of k)).Opens) := by simp
+      have hUtop : U.val ≤ f ⁻¹ᵁ (⊤ : (Spec (.of k)).Opens) := by simp
+      have hVtop : V.val ≤ f ⁻¹ᵁ (⊤ : (Spec (.of k)).Opens) := by simp
       have hcomp :
-          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 hUtop) ≫
+          ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val hUtop) ≫
               X.presheaf.map (homOfLE (X.basicOpen_le g)).op =
-            (Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ V.1 hVtop := by
+            (Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ V.val hVtop := by
         rw [Category.assoc, f.appLE_map hUtop (homOfLE (X.basicOpen_le g)).op]
         rfl
-      exact (congrArg (fun φ : CommRingCat.of k ⟶ CommRingCat.of Γ(X, V.1) => φ.hom a)
+      exact (congrArg (fun φ : CommRingCat.of k ⟶ CommRingCat.of Γ(X, V.val) => φ.hom a)
         hcomp).symm
-    have : IsLocalization.Away g Γ(X, V.1) := U.2.isLocalization_basicOpen g
-    let e : Localization.Away g ≃ₐ[Γ(X, U.1)] Γ(X, V.1) :=
-      IsLocalization.algEquiv (.powers g) (Localization.Away g) Γ(X, V.1)
+    have : IsLocalization.Away g Γ(X, V.val) := U.property.isLocalization_basicOpen g
+    let e : Localization.Away g ≃ₐ[Γ(X, U.val)] Γ(X, V.val) :=
+      IsLocalization.algEquiv (.powers g) (Localization.Away g) Γ(X, V.val)
     exact ⟨V, hxV, gci_transport k (e.restrictScalars k) hgci⟩
   tfae_have 2 → 1 := by
     intro h x
     obtain ⟨U, hxU, hgci⟩ := h x
-    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := (f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
-    let : Algebra k Γ(X, U.1) :=
-      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.1 (by simp)).hom.toAlgebra
+    let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.val) := (f.appLE ⊤ U.val (by simp)).hom.toAlgebra
+    let : Algebra k Γ(X, U.val) :=
+      ((Scheme.ΓSpecIso (.of k)).inv ≫ f.appLE ⊤ U.val (by simp)).hom.toAlgebra
     exact (syntomicAt_iff f x).mpr ⟨U, hxU, ⟨⊤, isAffineOpen_top _⟩, by simp,
-      (syntomic_sections_iff_isLocalCompleteIntersection k X f U.1 (by simp)
+      (syntomic_sections_iff_isLocalCompleteIntersection k X f U.val (by simp)
         (RingHom.algebraMap_toAlgebra _) (RingHom.algebraMap_toAlgebra _)).mpr
         hgci.isLocalCompleteIntersection⟩
   tfae_finish

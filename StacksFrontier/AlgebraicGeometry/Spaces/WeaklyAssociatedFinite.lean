@@ -90,36 +90,36 @@ points, in the terminology of the source — meet every quasi-compact open subse
 finite set. -/
 @[stacks 0CUN]
 theorem weaklyAssociatedPoints_inter_finite
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
-    (F : Modules.{u, u} B S hS X.1 X.2) [hF : IsCoherent B S hS X.1 X.2 F]
-    (W : Set (points B S hS X.1)) (_hWopen : IsOpen W) (hWcompact : IsCompact W) :
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun Y : Scheme.{u} => IsLocallyNoetherian Y))
+    (F : Modules.{u, u} B S hS X.obj X.property) [hF : IsCoherent B S hS X.obj X.property F]
+    (W : Set (points B S hS X.obj)) (_hWopen : IsOpen W) (hWcompact : IsCompact W) :
     (weaklyAssociatedPoints B S hS X F ∩ W).Finite := by
   have : F.IsQuasicoherentOnSite := hF.toIsQuasicoherentOnSite
   -- An affine étale chart of `X` whose image on points covers `W`.
   obtain ⟨Z, c, hZaff, hc, hWsub⟩ :=
-    exists_affine_etale_chart_of_isCompact B S hS X.1 X.2 hWcompact
-  let A : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk c, hc⟩
+    exists_affine_etale_chart_of_isCompact B S hS X.obj X.property hWcompact
+  let A : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk c, hc⟩
   -- Its scheme is affine and, by Stacks 03E8, locally Noetherian.
   have haff : IsAffine (chartScheme A) := hZaff
   have : IsLocallyNoetherian (chartScheme A) :=
-    (exists_atlas_iff_forall_etale B S hS X.1
-      (fun Y : Scheme.{u} => IsLocallyNoetherian Y) X.2).mp hX Z c hc
-  have hNA : IsNoetherianAffineChart B S hS X.1 A :=
+    (exists_atlas_iff_forall_etale B S hS X.obj
+      (fun Y : Scheme.{u} => IsLocallyNoetherian Y) X.property).mp hX Z c hc
+  have hNA : IsNoetherianAffineChart B S hS X.obj A :=
     ⟨hZaff, IsLocallyNoetherian.component_noetherian ⟨⊤, isAffineOpen_top (chartScheme A)⟩⟩
   -- Every point of `W` comes from a point of the chart's scheme.
-  have himg : ∀ x ∈ W, ∃ w : chartScheme A, chartSchemeToPoints B S hS X.1 A w = x := by
+  have himg : ∀ x ∈ W, ∃ w : chartScheme A, chartSchemeToPoints B S hS X.obj A w = x := by
     intro x hx
     obtain ⟨p, hp⟩ := hWsub hx
     refine ⟨pointsEquivScheme B S hS Z p, ?_⟩
-    have hsymm : (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj A)).symm
+    have hsymm : (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj A)).symm
         (pointsEquivScheme B S hS Z p) = p :=
       (pointsEquivScheme B S hS Z).symm_apply_apply p
     rw [chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm, hsymm]
     exact hp
   -- Stacks 0CTW carries each weakly associated point of `F` in `W` to one of the restriction.
   have hsub : weaklyAssociatedPoints B S hS X F ∩ W ⊆
-      chartSchemeToPoints B S hS X.1 A ''
-        Stacks.Divisors.weaklyAssociatedPoints (restrictToChart B S hS X.2 F A) := by
+      chartSchemeToPoints B S hS X.obj A ''
+        Stacks.Divisors.weaklyAssociatedPoints (restrictToChart B S hS X.property F A) := by
     rintro x ⟨hxass, hxW⟩
     obtain ⟨w, hw⟩ := himg x hxW
     refine ⟨w, ?_, hw⟩

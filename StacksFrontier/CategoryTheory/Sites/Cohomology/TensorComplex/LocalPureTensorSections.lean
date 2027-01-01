@@ -167,10 +167,11 @@ coproduct. -/
 public def isColimitCofanιMapBifunctor :
     IsColimit (Cofan.mk ((mapBifunctor K₁ K₂ F (ComplexShape.up ℤ)).X n)
       (fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
-        ιMapBifunctor K₁ K₂ F (ComplexShape.up ℤ) ij.1.1 ij.1.2 n (by simpa using ij.2))) := by
+        ιMapBifunctor K₁ K₂ F (ComplexShape.up ℤ) ij.val.1 ij.val.2 n
+            (by simpa using ij.property))) := by
   refine Cofan.IsColimit.mk _
     (fun s => mapBifunctorDesc (fun i j h => s.inj ⟨(i, j), by simpa using h⟩))
-    (fun s ij => ι_mapBifunctorDesc _ ij.1.1 ij.1.2 (by simpa using ij.2))
+    (fun s ij => ι_mapBifunctorDesc _ ij.val.1 ij.val.2 (by simpa using ij.property))
     (fun s m hm => mapBifunctor.hom_ext fun i j h => ?_)
   rw [ι_mapBifunctorDesc]
   exact hm ⟨(i, j), by simpa using h⟩
@@ -203,7 +204,7 @@ a coproduct of presheaves of modules, and evaluation at `W` preserves it. -/
 public def isColimitCofanTensorTotalPresheafSections :
     IsColimit (Cofan.mk (((tensorTotalPresheaf X A B).X n).obj (op W))
       (fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
-        ιTensorTotalPresheafSections X A B n W ij.1.1 ij.1.2 ij.2)) :=
+        ιTensorTotalPresheafSections X A B n W ij.val.1 ij.val.2 ij.property)) :=
   isColimitCofanMkObjOfIsColimit
     (PresheafOfModules.evaluation (Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj (op W)) _ _
     (HomologicalComplex.isColimitCofanιMapBifunctor (underlyingPresheafComplex X A)
@@ -226,16 +227,17 @@ public theorem exists_sum_tmul_tensorTotalPresheaf
   choose m a b hab using fun ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n} =>
     TensorProduct.exists_sum_tmul_eq (y ij)
   have key : ∀ ij : {ij : ℤ × ℤ // ij.1 + ij.2 = n},
-      (ιTensorTotalPresheafSections X A B n W ij.1.1 ij.1.2 ij.2).hom (y ij) =
-        ∑ j : Fin (m ij), (ιTensorTotalPresheafSections X A B n W ij.1.1 ij.1.2 ij.2).hom
+      (ιTensorTotalPresheafSections X A B n W ij.val.1 ij.val.2 ij.property).hom (y ij) =
+        ∑ j : Fin (m ij), (ιTensorTotalPresheafSections X A B n W ij.val.1 ij.val.2 ij.property).hom
           (a ij j ⊗ₜ[(Stacks.SheafOfModules.Tensor.ringSheaf X.O).obj.obj (op W)] b ij j) := by
     intro ij
     rw [hab ij]
-    exact map_sum (ιTensorTotalPresheafSections X A B n W ij.1.1 ij.1.2 ij.2).hom _ Finset.univ
-  refine ⟨(ij : {x // x ∈ S}) × Fin (m ij.1), inferInstance,
-    fun j => (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}).1.1,
-    fun j => (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}).1.2,
-    fun j => (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}).2,
+    exact map_sum (ιTensorTotalPresheafSections X A B n W ij.val.1 ij.val.2
+        ij.property).hom _ Finset.univ
+  refine ⟨(ij : {x // x ∈ S}) × Fin (m ij.val), inferInstance,
+    fun j => (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}).val.1,
+    fun j => (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}).val.2,
+    fun j => (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}).property,
     fun j => a (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}) j.2,
     fun j => b (j.1 : {ij : ℤ × ℤ // ij.1 + ij.2 = n}) j.2, ?_⟩
   rw [Fintype.sum_sigma, hy, ← Finset.sum_coe_sort S]

@@ -17,10 +17,11 @@ in `D(Aₙ)`, then `τₙ` is an isomorphism.
 
 ## Main results
 
-* `DerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_isIso_etaleStage`: `τₙ` is
+* `SeparatedDerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_isIso_etaleStage`: `τₙ` is
   invertible if its restriction to `Uₙ` is on `RΓ(Uₙ, -)`, for one affine `U` étale and
   surjective over `X`.
-* `DerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace`: every `τₙ`
+* `SeparatedDerivedExistenceSystem.isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace`: every
+  `τₙ`
   is invertible if it is on `RΓ(Uₙ, -)` for every affine `U` étale over `X`.
 
 ## References
@@ -29,6 +30,9 @@ in `D(Aₙ)`, then `τₙ` is an isomorphism.
 * [Stacks Project, Tag 0DIP](https://stacks.math.columbia.edu/tag/0DIP)
 * [Stacks Project, Tag 03H6](https://stacks.math.columbia.edu/tag/03H6)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
 
 @[expose] public noncomputable section
 
@@ -39,12 +43,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
+namespace SeparatedDerivedExistenceSystem
 
-namespace DerivedExistenceSystem
-
-variable (D : DerivedExistenceSystem.{u})
+variable (D : SeparatedDerivedExistenceSystem.{u})
 
 section Coherator
 
@@ -59,7 +60,7 @@ theorem isIso_coheratorLimitPullbackMap_of_isIso_etaleStage (n : ℕ)
     {U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase} (j : U ⟶ D.X.left)
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
     (hjs : IsSurjective D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.1)
+    (hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
     (h : IsIso ((representedAffineDerivedSections D.B (limitBase D.system) D.containsLimitBase
         (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).map
       ((derivedModulePushforward D.B (limitBase D.system) D.containsLimitBase
@@ -92,7 +93,7 @@ is an isomorphism. -/
 theorem isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace
     (h : ∀ (n : ℕ) (U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase)
       (j : U ⟶ D.X.left), IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom →
-      IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.1 →
+      IsAffineSpace D.B (limitBase D.system) D.containsLimitBase U.obj →
       IsIso ((representedAffineDerivedSections D.B (limitBase D.system) D.containsLimitBase
           (baseObjectAt D.system D.B D.containsLimitBase D.containsBaseAt n)).map
         ((derivedModulePushforward D.B (limitBase D.system) D.containsLimitBase
@@ -102,17 +103,17 @@ theorem isIso_coheratorLimitPullbackMap_of_forall_isAffineSpace
     (n : ℕ) : IsIso (D.coheratorLimitPullbackMap DQ adj n) := by
   obtain ⟨U, f, hUaff, hfsurj, hfet⟩ :=
     (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover D.B (limitBase D.system)
-      D.containsLimitBase D.X.left.1 D.X.left.2).mp D.isQuasiCompactSpace_X
+      D.containsLimitBase D.X.left.obj D.X.left.property).mp D.isQuasiCompactSpace_X
   let j : schemeSpace U ⟶ D.X.left := ObjectProperty.homMk f
-  have hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase (schemeSpace U).1 :=
+  have hU : IsAffineSpace D.B (limitBase D.system) D.containsLimitBase (schemeSpace U).obj :=
     isAffineSpace_yoneda D.B (limitBase D.system) D.containsLimitBase U hUaff
   exact D.isIso_coheratorLimitPullbackMap_of_isIso_etaleStage DQ adj n j hfet
     ((presheafSurjective_iff_isSurjective_yoneda D.B (limitBase D.system) D.containsLimitBase
-      D.X.left.1 D.X.left.2 U f).1 hfsurj) hU (h n _ j hfet hU)
+      D.X.left.obj D.X.left.property U f).1 hfsurj) hU (h n _ j hfet hU)
 
 end Coherator
 
-end DerivedExistenceSystem
+end SeparatedDerivedExistenceSystem
 
 end AlgebraicGeometry.Space
 

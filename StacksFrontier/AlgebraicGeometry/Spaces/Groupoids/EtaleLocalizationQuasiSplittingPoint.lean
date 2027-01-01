@@ -252,7 +252,7 @@ theorem mem_finitePartWithSection_of_containsSection :
     F.unit_source).mem_iff]
   refine containsSection_restrict (G.realization C hS hU hR hP).source F.unit F.unit_source
     ((finiteOpenSubspaceEquiv C S hS (G.realization C hS hU hR hP).source
-      (schemeSpace (schemeSiteObject C hS (X := residueOver G u) hK))).1.symm
+      (schemeSpace (schemeSiteObject C hS (X := residueOver G u) hK))).val.symm
       (fibreFiniteOpenSubspace G C hS hU hR u hK hP W hWfin))
     ?_ (schemeSiteObject C hS (X := residueOver G u) hK)
     (𝟙 (schemeSiteObject C hS (X := residueOver G u) hK))

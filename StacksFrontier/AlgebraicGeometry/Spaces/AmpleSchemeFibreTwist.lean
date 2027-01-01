@@ -74,6 +74,9 @@ this development.  The twist `𝒢_d = ℱ ⊗ ℒ^{⊗ d}` is the tensor produc
 * [Stacks Project, Tag 0D31](https://stacks.math.columbia.edu/tag/0D31)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite MonoidalCategory
@@ -84,7 +87,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] modulesMonoidalCategory
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -105,7 +107,7 @@ of the big fppf site over `S`, as an object of that site.  It is contained in th
 `Spec κ(y) ⟶ Y` is a quasi-compact monomorphism. -/
 def residuePointObject (Y : BigFppfOver B S hS) (y : (BigFppfOver.toScheme B S hS).obj Y) :
     BigFppfOver B S hS :=
-  siteObject B S hS (BigFppfSite.residueField_spec_contains B Y.left.2 y)
+  siteObject B S hS (BigFppfSite.residueField_spec_contains B Y.left.property y)
     (((BigFppfOver.toScheme B S hS).obj Y).fromSpecResidueField y ≫ Y.hom.hom)
 
 /-- The canonical morphism `Spec κ(y) ⟶ Y` in the site. -/
@@ -133,24 +135,27 @@ abbrev zariskiModule (Y : BigFppfOver B S hS)
     (idEtaleChart B S hS Y)
 
 /-- The global sections `Γ(Z, 𝓜)` of a module on an algebraic space. -/
-abbrev spaceModuleSections (Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.1 Z.2) :
-    ModuleCat (RingCat.sectionsSubring (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O).obj) :=
-  (globalSectionsFunctor.{u + 1, u, u, u} (ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O)).obj
+abbrev spaceModuleSections (Z : AlgebraicSpaces B S hS) (M : Modules.{u, u} B S hS Z.obj
+    Z.property) :
+    ModuleCat (RingCat.sectionsSubring
+        (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O).obj) :=
+  (globalSectionsFunctor.{u + 1, u, u, u}
+      (ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O)).obj
     M
 
 /-- Pulling a module back along two equal morphisms gives isomorphic global sections. -/
 def spaceModuleSectionsPullbackCongr {Z Z' : AlgebraicSpaces B S hS} {g g' : Z' ⟶ Z} (h : g = g')
-    (G : Modules.{u, u} B S hS Z.1 Z.2) :
+    (G : Modules.{u, u} B S hS Z.obj Z.property) :
     spaceModuleSections Z' ((modulePullback B S hS g).obj G) ≅
       spaceModuleSections Z' ((modulePullback B S hS g').obj G) :=
   (globalSectionsFunctor.{u + 1, u, u, u}
-    (ringSheaf (smallEtaleRingedSite B S hS Z'.1 Z'.2).O)).mapIso
+    (ringSheaf (smallEtaleRingedSite B S hS Z'.obj Z'.property).O)).mapIso
       (eqToIso (congrArg (fun k => (modulePullback B S hS k).obj G) h))
 
 /-- A morphism `h_U ⟶ X` from the algebraic space represented by an object of the site, as a
 morphism of `AlgebraicGeometry.Space.AlgebraicSpaces`. -/
 abbrev representedPointHom (U : BigFppfOver B S hS) {X : AlgebraicSpaces B S hS}
-    (j : yoneda.obj U ⟶ X.1) : representedAlgebraicSpace B S hS U ⟶ X :=
+    (j : yoneda.obj U ⟶ X.obj) : representedAlgebraicSpace B S hS U ⟶ X :=
   ObjectProperty.homMk j
 
 /-- **The restriction of a section to a scheme lying over `X_V`.**  Let `p_V : X_V ⟶ X` be a
@@ -160,8 +165,8 @@ morphism of algebraic spaces, `U` an object of the site and `j_V : h_U ⟶ X_V` 
 (`AlgebraicGeometry.Space.globalSectionsPullbackMap`, the unit of Stacks 03LU on global sections)
 and identifying `j_V^* p_V^* 𝒢` with `p^* 𝒢` (`AlgebraicGeometry.Space.modulePullbackCompIso`). -/
 def restrictSectionAlong {X XV : AlgebraicSpaces B S hS} (pV : XV ⟶ X) (U : BigFppfOver B S hS)
-    (jV : yoneda.obj U ⟶ XV.1) (p : yoneda.obj U ⟶ X.1) (h : jV ≫ pV.hom = p)
-    (G : Modules.{u, u} B S hS X.1 X.2)
+    (jV : yoneda.obj U ⟶ XV.obj) (p : yoneda.obj U ⟶ X.obj) (h : jV ≫ pV.hom = p)
+    (G : Modules.{u, u} B S hS X.obj X.property)
     (s : spaceModuleSections XV ((modulePullback B S hS pV).obj G)) :
     spaceModuleSections (representedAlgebraicSpace B S hS U)
       ((modulePullback B S hS (ObjectProperty.homMk p :
@@ -196,8 +201,8 @@ scheme fibre `p : h_U ⟶ X`:
 The second clause is surjectivity of `f_*(𝒢)_y ⟶ H^0(X_y, 𝒢|_{X_y})`; see the module
 documentation. -/
 def AmpleSchemeFibreTwistConclusion (f : X ⟶ representedAlgebraicSpace B S hS Y)
-    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.1)
-    (G : Modules.{u, u} B S hS X.1 X.2) : Prop :=
+    (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS) (p : yoneda.obj U ⟶ X.obj)
+    (G : Modules.{u, u} B S hS X.obj X.property) : Prop :=
   letI := modulePushforward_additive B S hS f
   (∀ i : ℕ, 0 < i →
     IsZero ((zariskiModule Y (((modulePushforward B S hS f).rightDerived i).obj G)).presheaf.stalk
@@ -211,7 +216,7 @@ def AmpleSchemeFibreTwistConclusion (f : X ⟶ representedAlgebraicSpace B S hS 
         (fW : XW ⟶ representedAlgebraicSpace B S hS (openSiteObject B S hS Y W)),
         IsPullback pW fW f
           (ObjectProperty.homMk (yoneda.map (openSiteObjectHom B S hS Y W))) →
-        ∀ (jW : yoneda.obj U ⟶ XW.1) (h : jW ≫ pW.hom = p),
+        ∀ (jW : yoneda.obj U ⟶ XW.obj) (h : jW ≫ pW.hom = p),
           ∃ s : spaceModuleSections XW ((modulePullback B S hS pW).obj G),
             restrictSectionAlong pW U jW p h G s = t
 
@@ -231,12 +236,12 @@ def AmpleSchemeFibreTwistStatement (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : 
     [_root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B S hS).obj Y)]
     (X : AlgebraicSpaces B S hS) (f : X ⟶ representedAlgebraicSpace B S hS Y),
     IsProper B S hS f.hom →
-    ∀ (L : Modules.{u, u} B S hS X.1 X.2)
-      [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.1 X.2).obj
-        (structureRingPresheaf_isSheaf B S hS X.1 X.2) L]
-      (F : Modules.{u, u} B S hS X.1 X.2), IsCoherent B S hS X.1 X.2 F →
+    ∀ (L : Modules.{u, u} B S hS X.obj X.property)
+      [Stacks.SheafOfModules.IsInvertible (structureSheaf B S hS X.obj X.property).obj
+        (structureRingPresheaf_isSheaf B S hS X.obj X.property) L]
+      (F : Modules.{u, u} B S hS X.obj X.property), IsCoherent B S hS X.obj X.property F →
     ∀ (y : (BigFppfOver.toScheme B S hS).obj Y) (U : BigFppfOver B S hS)
-      (p : yoneda.obj U ⟶ X.1) (q : U ⟶ residuePointObject Y y),
+      (p : yoneda.obj U ⟶ X.obj) (q : U ⟶ residuePointObject Y y),
       IsPullback p (yoneda.map q) f.hom (yoneda.map (residuePointHom Y y)) →
       (∃ hL : Stacks.Ample.IsInvertibleModule ((BigFppfOver.toScheme B S hS).obj U)
           (baseChangeModule B S hS L U p),

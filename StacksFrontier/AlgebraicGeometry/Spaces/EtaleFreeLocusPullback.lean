@@ -74,6 +74,10 @@ uses it in: nothing in the argument is about test schemes, and the relative map 
 * [Stacks Project, Tag 02X2](https://stacks.math.columbia.edu/tag/02X2)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -84,13 +88,22 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Fibre products of presheaves on the big fppf site, supplied directly: under Lean v4.35.0
+instance search for `HasLimit (cospan f.hom g.hom)` times out. -/
+private theorem hasPullbacksPresheaf : HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  inferInstance
+
+local instance (priority := high) hasPullbackHom {X Y Z : AlgebraicSpaces B S hS}
+    (f : X ⟶ Z) (g : Y ⟶ Z) : HasLimit (cospan f.hom g.hom) :=
+  @HasLimitsOfShape.has_limit _ _ _ _ (hasPullbacksPresheaf B S hS) _
+
 /-- In a cartesian square over `a` and `p`, with `a` étale and `x'` above a point of `V`, the
 projection to `X'` is étale and has `x'` in the image on points. -/
 private theorem isEtale_and_mem_range_of_isPullback {X X' V W : AlgebraicSpaces B S hS}
     {a : V ⟶ X} {p : X' ⟶ X} {fst : W ⟶ V} {snd : W ⟶ X'} (sq : IsPullback fst snd a p)
-    (hae : IsEtale B S hS a.hom) {v : points B S hS V.1} {x' : points B S hS X'.1}
-    (hv : pointsMap B S hS V.1 a.hom v = pointsMap B S hS X'.1 p.hom x') :
-    IsEtale B S hS snd.hom ∧ x' ∈ Set.range (pointsMap B S hS W.1 snd.hom) := by
+    (hae : IsEtale B S hS a.hom) {v : points B S hS V.obj} {x' : points B S hS X'.obj}
+    (hv : pointsMap B S hS V.obj a.hom v = pointsMap B S hS X'.obj p.hom x') :
+    IsEtale B S hS snd.hom ∧ x' ∈ Set.range (pointsMap B S hS W.obj snd.hom) := by
   obtain ⟨w, -, hw⟩ := exists_points_of_isPullback B S hS
     (AlgebraicSpaces.isPullback_hom B S hS sq) v x' hv
   exact ⟨isEtale_of_isPullback B S hS _ _ a p sq hae, w, hw⟩
@@ -105,17 +118,17 @@ image along each is compared with the two-step inverse image by
 `AlgebraicGeometry.Space.modulePullbackCompIso`, and the inverse image of the structure sheaf is
 the structure sheaf by `AlgebraicGeometry.Space.modulePullbackUnitIso`. -/
 def modulePullbackFiberProductUnitIso {X X' V : AlgebraicSpaces B S hS} (p : X' ⟶ X) (a : V ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (e : (modulePullback B S hS a).obj F ≅
       SheafOfModules.unit
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O)) :
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.obj V.property).O)) :
     (modulePullback B S hS
           (ObjectProperty.homMk (pullback.snd a.hom p.hom) :
             AlgebraicSpaces.fiberProduct B S hS a p ⟶ X')).obj
         ((modulePullback B S hS p).obj F) ≅
       SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (AlgebraicSpaces.fiberProduct B S hS a p).1
-        (AlgebraicSpaces.fiberProduct B S hS a p).2).O) :=
+        (AlgebraicSpaces.fiberProduct B S hS a p).obj
+        (AlgebraicSpaces.fiberProduct B S hS a p).property).O) :=
   (modulePullbackCompIso B S hS
       (ObjectProperty.homMk (pullback.snd a.hom p.hom) :
         AlgebraicSpaces.fiberProduct B S hS a p ⟶ X') p).app F ≪≫
@@ -142,8 +155,8 @@ fibre product `V ×_X X'` of the given one with `p`; it is étale over `X'` by S
 carries a point above the given one by Stacks 03H4, and the trivialization transports by
 `AlgebraicGeometry.Space.modulePullbackFiberProductUnitIso`. -/
 theorem preimage_etaleRankOneFreeLocus_subset {X X' : AlgebraicSpaces B S hS} (p : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    pointsMap B S hS X'.1 p.hom ⁻¹' etaleRankOneFreeLocus B S hS F ⊆
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    pointsMap B S hS X'.obj p.hom ⁻¹' etaleRankOneFreeLocus B S hS F ⊆
       etaleRankOneFreeLocus B S hS ((modulePullback B S hS p).obj F) := by
   rintro x' ⟨V, a, hae, ⟨v, hv⟩, ⟨e⟩⟩
   obtain ⟨het, hw⟩ := isEtale_and_mem_range_of_isPullback B S hS
@@ -158,9 +171,10 @@ theorem preimage_etaleRankOneFreeLocus_subset {X X' : AlgebraicSpaces B S hS} (p
 free module is a coproduct diagram, so transporting it along the isomorphism exhibits `M` as a
 coproduct of copies of the structure sheaf. -/
 theorem isFreeModule_of_iso_free (V : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS V.1 V.2) (I : Type u)
+    (M : Modules.{u, u} B S hS V.obj V.property) (I : Type u)
     (e : SheafOfModules.free
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O) I ≅ M) :
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS V.obj V.property).O) I ≅ M) :
     IsFreeModule B S hS V M :=
   ⟨I, (Stacks.SheafOfModules.exists_isColimitCofan_of_iso_free e).choose,
     (Stacks.SheafOfModules.exists_isColimitCofan_of_iso_free e).choose_spec⟩
@@ -169,9 +183,10 @@ theorem isFreeModule_of_iso_free (V : AlgebraicSpaces B S hS)
 `AlgebraicGeometry.Space.isFreeModule_of_iso_free`, obtained from the colimiting cofan that
 `AlgebraicGeometry.Space.IsFreeModule` provides. -/
 theorem exists_iso_free_of_isFreeModule (V : AlgebraicSpaces B S hS)
-    (M : Modules.{u, u} B S hS V.1 V.2) (hM : IsFreeModule B S hS V M) :
+    (M : Modules.{u, u} B S hS V.obj V.property) (hM : IsFreeModule B S hS V M) :
     ∃ I : Type u, Nonempty (M ≅ SheafOfModules.free
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O) I) := by
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS V.obj V.property).O) I) := by
   obtain ⟨I, ι, hι⟩ := hM
   exact ⟨I, ⟨(Stacks.SheafOfModules.nonempty_iso_free_of_exists_isColimitCofan
     (I := I) ⟨ι, hι⟩).some.symm⟩⟩
@@ -183,16 +198,17 @@ of the unit module; the comparison chain is the same, and the last step is
 coproducts, being a left adjoint — in place of
 `AlgebraicGeometry.Space.modulePullbackUnitIso`. -/
 def modulePullbackFiberProductFreeIso {X X' V : AlgebraicSpaces B S hS} (p : X' ⟶ X) (a : V ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) (I : Type u)
+    (F : Modules.{u, u} B S hS X.obj X.property) (I : Type u)
     (e : (modulePullback B S hS a).obj F ≅ SheafOfModules.free
-      (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS V.1 V.2).O) I) :
+      (R := Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS V.obj V.property).O) I) :
     (modulePullback B S hS
           (ObjectProperty.homMk (pullback.snd a.hom p.hom) :
             AlgebraicSpaces.fiberProduct B S hS a p ⟶ X')).obj
         ((modulePullback B S hS p).obj F) ≅
       SheafOfModules.free (R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (AlgebraicSpaces.fiberProduct B S hS a p).1
-        (AlgebraicSpaces.fiberProduct B S hS a p).2).O) I :=
+        (AlgebraicSpaces.fiberProduct B S hS a p).obj
+        (AlgebraicSpaces.fiberProduct B S hS a p).property).O) I :=
   (modulePullbackCompIso B S hS
       (ObjectProperty.homMk (pullback.snd a.hom p.hom) :
         AlgebraicSpaces.fiberProduct B S hS a p ⟶ X') p).app F ≪≫
@@ -218,8 +234,8 @@ carrying a point above the given one by Stacks 03H4; the trivialization transpor
 `AlgebraicGeometry.Space.modulePullbackFiberProductFreeIso`, the index type being unchanged
 because the inverse image preserves coproducts. -/
 theorem preimage_etaleFreeLocus_subset {X X' : AlgebraicSpaces B S hS} (p : X' ⟶ X)
-    (F : Modules.{u, u} B S hS X.1 X.2) :
-    pointsMap B S hS X'.1 p.hom ⁻¹' etaleFreeLocus B S hS F ⊆
+    (F : Modules.{u, u} B S hS X.obj X.property) :
+    pointsMap B S hS X'.obj p.hom ⁻¹' etaleFreeLocus B S hS F ⊆
       etaleFreeLocus B S hS ((modulePullback B S hS p).obj F) := by
   rintro x' ⟨V, a, hae, ⟨v, hv⟩, hfree⟩
   obtain ⟨I, ⟨e⟩⟩ := exists_iso_free_of_isFreeModule B S hS V _ hfree

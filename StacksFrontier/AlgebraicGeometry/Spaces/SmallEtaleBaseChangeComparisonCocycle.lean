@@ -50,7 +50,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The cartesian projection of small-chart base change, read in the spaces-étale site: it is
 the Yoneda image of the projection of `AlgebraicGeometry.Space.smallBaseChangeProjection`. -/
 theorem smallBaseChange_projection_app_hom (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     ((smallBaseChange_projection B S hS f hf).app V).hom =
       yoneda.map ((smallBaseChangeProjection B S hS f hf).app V) :=
   rfl
@@ -64,7 +64,7 @@ This is the Yoneda image of
 `AlgebraicGeometry.Space.smallBaseChange_comp_inv_projection`. -/
 theorem smallBaseChange_comparison_comp_projection (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
     ((comparisonFunctor B S hS X).map
             ((smallBaseChange_comp B S hS f g hf hg hfg).inv.app V)).hom.left ≫
           (smallBaseChange_projection B S hS f hf).app
@@ -130,7 +130,7 @@ down by the two cartesian projections, where it is
 `AlgebraicGeometry.Space.smallBaseChange_comp_inv_projection`. -/
 theorem smallBaseChange_comparison_comp (f : X ⟶ Y) (g : Y ⟶ Z)
     (hf : yoneda.relativelyRepresentable f.hom) (hg : yoneda.relativelyRepresentable g.hom)
-    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.1) :
+    (hfg : yoneda.relativelyRepresentable (f ≫ g).hom) (V : SmallEtale B S hS Z.obj) :
     (comparisonFunctor B S hS X).map
           ((smallBaseChange_comp B S hS f g hf hg hfg).inv.app V) ≫
         (smallBaseChange_comparison B S hS f hf).hom.app

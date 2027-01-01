@@ -37,6 +37,9 @@ affineness enters only through the affine case of the section form of Stacks 082
 * [Stacks Project, Tag 0853](https://stacks.math.columbia.edu/tag/0853)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -59,10 +62,10 @@ over affine charts of `V`, so each lies in a finite type quasi-coherent submodul
 (`AlgebraicGeometry.Space.exists_submodule_isFiniteType_mem_of_isAffineSpace`); an upper bound
 of those contains them all, hence contains `𝒢` after restriction. -/
 theorem exists_isFiniteType_le_etaleSubmoduleRestrict_of_isAffineSpace
-    {V : AlgebraicSpaces B S hS} (hVa : IsAffineSpace B S hS V.1)
-    {F : Modules.{u, u} B S hS V.1 V.2} (hF : F.IsQuasicoherentOnSite)
+    {V : AlgebraicSpaces B S hS} (hVa : IsAffineSpace B S hS V.obj)
+    {F : Modules.{u, u} B S hS V.obj V.property} (hF : F.IsQuasicoherentOnSite)
     {Y : AlgebraicSpaces B S hS} (g : Y ⟶ V) (hg : IsEtale B S hS g.hom)
-    (hYqc : IsQuasiCompactSpace B S hS Y.1)
+    (hYqc : IsQuasiCompactSpace B S hS Y.obj)
     (G : ((etaleModulePullback.{u, u} B S hS g hg).obj F).Submodule)
     (hG : G.toSheafOfModules.IsFiniteType) :
     ∃ K : F.Submodule,
@@ -72,10 +75,10 @@ theorem exists_isFiniteType_le_etaleSubmoduleRestrict_of_isAffineSpace
   obtain ⟨ι, hι, T, s, hTaff, -, hgen⟩ :=
     exists_finite_affine_sections_of_isFiniteType B S hS hYqc G hG
   have := hι
-  have haff : ∀ i, IsAffine ((SmallEtale.toOver B S hS V.1 ⋙ BigFppfOver.toScheme B S hS).obj
+  have haff : ∀ i, IsAffine ((SmallEtale.toOver B S hS V.obj ⋙ BigFppfOver.toScheme B S hS).obj
       ((smallEtalePostcomp B S hS g hg).obj (T i))) := hTaff
   choose K hK hmem using fun i =>
-    exists_submodule_isFiniteType_mem_of_isAffineSpace B S hS V.2 hVa F hF
+    exists_submodule_isFiniteType_mem_of_isAffineSpace B S hS V.property hVa F hF
       ((smallEtalePostcomp B S hS g hg).obj (T i)) (haff i) (s i)
   obtain ⟨K', hK', hle⟩ := exists_submodule_isFiniteType_forall_le B S hS hF K hK
   refine ⟨K', hK', hgen _ fun i => ?_⟩

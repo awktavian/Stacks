@@ -5,6 +5,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.FpqcCoveringBaseChange
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.CategoryOfPrincipalHomogeneousSpaces
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.TorsorLocality
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupSpaces.TorsorsForChangeGroup
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # The category of principal homogeneous spaces is fibred in groupoids

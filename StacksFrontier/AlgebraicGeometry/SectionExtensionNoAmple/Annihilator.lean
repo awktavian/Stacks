@@ -64,16 +64,18 @@ theorem exists_finite_affine_cover {W : X.Opens} (hW : IsCompact (W : Set X)) :
     ∃ (ι : Type u) (_ : Finite ι) (V : ι → X.Opens),
       (∀ i, IsAffineOpen (V i)) ∧ (∀ i, V i ≤ W) ∧ W ≤ ⨆ i, V i := by
   classical
-  have hcov : (W : Set X) ⊆ ⋃ V : {V : X.affineOpens // (V.1 : X.Opens) ≤ W},
-      ((V.1.1 : X.Opens) : Set X) := by
+  have hcov : (W : Set X) ⊆ ⋃ V : {V : X.affineOpens // (V.val : X.Opens) ≤ W},
+      ((V.val.val : X.Opens) : Set X) := by
     intro x hx
-    obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx W.2
+    obtain ⟨-, ⟨V, hV, rfl⟩, hxV,
+        hVW⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx W.is_open'
     exact Set.mem_iUnion.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
   obtain ⟨T, hT⟩ := hW.elim_finite_subcover
-    (fun V : {V : X.affineOpens // (V.1 : X.Opens) ≤ W} => ((V.1.1 : X.Opens) : Set X))
-    (fun V => V.1.1.2) hcov
-  refine ⟨{i : {V : X.affineOpens // (V.1 : X.Opens) ≤ W} // i ∈ T}, inferInstance,
-    fun i => (i.1.1.1 : X.Opens), fun i => i.1.1.2, fun i => i.1.2, fun x hx => ?_⟩
+    (fun V : {V : X.affineOpens // (V.val : X.Opens) ≤ W} => ((V.val.val : X.Opens) : Set X))
+    (fun V => V.val.val.is_open') hcov
+  refine ⟨{i : {V : X.affineOpens // (V.val : X.Opens) ≤ W} // i ∈ T}, inferInstance,
+    fun i => (i.val.val.val : X.Opens), fun i => i.val.val.property, fun i => i.val.property,
+        fun x hx => ?_⟩
   obtain ⟨i, hiT, hxi⟩ := Set.mem_iUnion₂.mp (hT hx)
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨i, hiT⟩, hxi⟩
 
@@ -108,7 +110,7 @@ theorem exists_pow_smul_eq_zero_of_isCompact (F : X.Modules) [F.IsQuasicoherent]
   refine ⟨k, TopCat.Sheaf.eq_of_locally_eq' (⟨F.presheaf, F.isSheaf⟩ : TopCat.Sheaf Ab X) V W
     (fun i => homOfLE (hVW i)) hcover _ _ fun i => ?_⟩
   have hz : F.presheaf.map (homOfLE (hVW i)).op (0 : Γ(F, W)) = 0 := by simp
-  show F.presheaf.map (homOfLE (hVW i)).op (f ^ k • c)
+  change F.presheaf.map (homOfLE (hVW i)).op (f ^ k • c)
     = F.presheaf.map (homOfLE (hVW i)).op 0
   rw [hz, Scheme.Modules.map_smul, map_pow,
     show k = k - e i + e i from (Nat.sub_add_cancel (hk i)).symm, pow_add, mul_smul, he i,

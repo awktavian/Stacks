@@ -322,7 +322,7 @@ an étale chart; so the pair is an object of the small étale site of the stage.
 It is the *same* object of the site the chart system carries, so the underlying scheme is on the
 nose the value of `AlgebraicGeometry.Space.LimitSituation.stagesSchemeDiagram`; see
 `AlgebraicGeometry.Space.LimitSituation.toScheme_stagesEtaleChart`. -/
-noncomputable def stagesEtaleChart (i : A.Stages) : SmallEtale B S hS (A.stage i.1).obj :=
+noncomputable def stagesEtaleChart (i : A.Stages) : SmallEtale B S hS (A.stage i.val).obj :=
   ⟨CostructuredArrow.mk (C.stageMap ((stagesOverEquivalence A).functor.obj (op i))),
     C.isEtaleChart_stageMap hf₀ _⟩
 
@@ -331,14 +331,14 @@ transport: the object of the site underlying the étale chart is the chart syste
 reindexed diagram of schemes is that object read as a scheme. -/
 theorem toScheme_stagesEtaleChart (i : A.Stages) :
     (BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS (A.stage i.1).obj).obj (A.stagesEtaleChart C hf₀ i))
+        ((SmallEtale.toOver B S hS (A.stage i.val).obj).obj (A.stagesEtaleChart C hf₀ i))
       = (stagesSchemeDiagram A C).obj (op i) :=
   rfl
 
 /-- **The chart of a stage is surjective on points** as soon as the chart of the chosen stage
 is. -/
 theorem isSurjective_stagesEtaleChart (hsurj : IsSurjective B S hS f₀) (i : A.Stages) :
-    IsSurjective B S hS (A.stagesEtaleChart C hf₀ i).1.hom :=
+    IsSurjective B S hS (A.stagesEtaleChart C hf₀ i).obj.hom :=
   C.isSurjective_stageMap hsurj _
 
 section Relation
@@ -367,7 +367,7 @@ theorem appTopHom_stagesSchemeHom (ht : t ≫ f₀ = g₀) (i : A.Stages)
     (a : Γ((stagesSchemeDiagram A C).obj (op i), ⊤)) :
     appTopHom (stagesSchemeHom A C E ht) i a
       = ((BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS (A.stage i.1).obj).map
+          ((SmallEtale.toOver B S hS (A.stage i.val).obj).map
             (A.stagesEtaleChartMap C hf₀ E hg₀ ht i))).appTop.hom a :=
   rfl
 
@@ -384,22 +384,22 @@ terminal object become the chart's own structure morphism by
 theorem isPullback_comparisonFunctor_stagesEtaleChartMap
     (ht : t ≫ f₀ = g₀) (hu : u ≫ f₀ = g₀) (hpb : IsPullback t u f₀ f₀) (i : A.Stages) :
     IsPullback
-      ((comparisonFunctor B S hS (A.stage i.1)).map
+      ((comparisonFunctor B S hS (A.stage i.val)).map
         (A.stagesEtaleChartMap C hf₀ E hg₀ ht i))
-      ((comparisonFunctor B S hS (A.stage i.1)).map
+      ((comparisonFunctor B S hS (A.stage i.val)).map
         (A.stagesEtaleChartMap C hf₀ E hg₀ hu i))
-      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.1)).from
-        ((comparisonFunctor B S hS (A.stage i.1)).obj (A.stagesEtaleChart C hf₀ i)))
-      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.1)).from
-        ((comparisonFunctor B S hS (A.stage i.1)).obj (A.stagesEtaleChart C hf₀ i))) := by
+      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.val)).from
+        ((comparisonFunctor B S hS (A.stage i.val)).obj (A.stagesEtaleChart C hf₀ i)))
+      ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.val)).from
+        ((comparisonFunctor B S hS (A.stage i.val)).obj (A.stagesEtaleChart C hf₀ i))) := by
   refine IsPullback.of_map_of_faithful
-    (SpacesEtale.toSpaces B S hS (A.stage i.1) ⋙ ObjectProperty.ι _) ?_
-  have hfrom : (SpacesEtale.toSpaces B S hS (A.stage i.1) ⋙ ObjectProperty.ι _).map
-        ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.1)).from
-          ((comparisonFunctor B S hS (A.stage i.1)).obj (A.stagesEtaleChart C hf₀ i)))
+    (SpacesEtale.toSpaces B S hS (A.stage i.val) ⋙ ObjectProperty.ι _) ?_
+  have hfrom : (SpacesEtale.toSpaces B S hS (A.stage i.val) ⋙ ObjectProperty.ι _).map
+        ((SpacesEtale.isTerminal_idObj B S hS (A.stage i.val)).from
+          ((comparisonFunctor B S hS (A.stage i.val)).obj (A.stagesEtaleChart C hf₀ i)))
       = C.stageMap ((stagesOverEquivalence A).functor.obj (op i)) :=
     congrArg (fun k => k.hom) (SpacesEtale.toSpaces_map_from_idObj B S hS
-      ((comparisonFunctor B S hS (A.stage i.1)).obj (A.stagesEtaleChart C hf₀ i)))
+      ((comparisonFunctor B S hS (A.stage i.val)).obj (A.stagesEtaleChart C hf₀ i)))
   rw [hfrom]
   exact C.isPullback_yoneda_inducedMap E ht hu hpb _
 
@@ -476,15 +476,15 @@ theorem isSectionsColimit_of_limitEqualizerPresentation_of_unit
         (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i),
       (A.chartEqualizerPresentation hf₀ hsurj hpb j
           (A.stageTransition (SheafOfModules.unit
-            (structureRingSheaf B S hS (A.stage A.base))) i j h σ)).1
+            (structureRingSheaf B S hS (A.stage A.base))) i j h σ)).val
         = ((A.chartStagesDiagram U₀ f₀).map (homOfLE h).op).appTop.hom
-            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).1)
+            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).val)
     (heT : ∀ (i : A.Stages) (σ : A.stageSections
         (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) i),
       (eT (A.stageProjection (SheafOfModules.unit
-            (structureRingSheaf B S hS (A.stage A.base))) hX i σ)).1
+            (structureRingSheaf B S hS (A.stage A.base))) hX i σ)).val
         = ((A.chartStagesCone U₀ f₀ hI).π.app (op i)).appTop.hom
-            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).1) :
+            (A.chartEqualizerPresentation hf₀ hsurj hpb i σ).val) :
     A.IsSectionsColimit
       (SheafOfModules.unit (structureRingSheaf B S hS (A.stage A.base))) hX :=
   A.isSectionsColimit_of_equalizerPresentation_of_relationChart _ hX hI f₀ hpb

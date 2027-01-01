@@ -46,6 +46,10 @@ multiplication by the functions pulled back from `V`.
 * [Stacks Project, Tag 0CZI](https://stacks.math.columbia.edu/tag/0CZI)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
@@ -53,8 +57,6 @@ open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -65,12 +67,14 @@ on `T`, the inverse image of multiplication by `h^♯ x` on `M` is multiplicatio
 `AlgebraicGeometry.Space.modulePushforward_map_globalSmul_pullbackToGlobalFunctions`. -/
 theorem modulePullback_map_globalSmul_pullbackToGlobalFunctions {X Y : AlgebraicSpaces B S hS}
     (f : X ⟶ Y) {T : BigFppfOver B S hS} (h : Y ⟶ schemeSpace T)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (x : Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) :
     (modulePullback B S hS f).map
         (globalSmul
-            ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+            ((Stacks.SheafOfModules.Tensor.ringSheaf
+                (smallEtaleRingedSite B S hS Y.obj Y.property).O))
           (pullbackToGlobalFunctions B S hS Y T h x) M) =
-      globalSmul ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+      globalSmul ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))
         (pullbackToGlobalFunctions B S hS X T (f ≫ h) x) ((modulePullback B S hS f).obj M) :=
   Stacks.SheafOfModules.map_globalSmul_of_adjunction (modulePullbackAdjunction B S hS f) _ _
     (fun N => modulePushforward_map_globalSmul_pullbackToGlobalFunctions B S hS f h N x) M
@@ -80,10 +84,10 @@ functions of that object, acting on both sides through the pulled-back functions
 theorem modulePullback_linear_objectRingHom (V : BigFppfOver B S hS)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (h : Y ⟶ schemeSpace V) :
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
       (objectRingHom V h)
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
       (objectRingHom V (f ≫ h))
     (modulePullback B S hS f).Linear Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
   Stacks.SheafOfModules.linear_of_map_globalSmul _ _ _
@@ -104,12 +108,12 @@ theorem moduleFinite_hom_of_hasProperSupport_toAffineObject (V : BigFppfOver B S
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     [IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj V)] {X : AlgebraicSpaces B S hS}
     (f : X ⟶ schemeSpace V) (hf : IsLocallyOfFiniteType B S hS f.hom)
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : IsCoherent B S hS X.1 X.2 M)
-    (hN : IsCoherent B S hS X.1 X.2 N)
-    (hsupp : HasProperSupport B S hS X.2 (schemeSpace V).2 f.hom hf
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : IsCoherent B S hS X.obj X.property M)
+    (hN : IsCoherent B S hS X.obj X.property N)
+    (hsupp : HasProperSupport B S hS X.property (schemeSpace V).property f.hom hf
       ((SheafOfModules.toSheaf _).obj N)) :
     letI := Stacks.SheafOfModules.linearOver
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
       (objectRingHom V f)
     Module.Finite Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) (M ⟶ N) := by
   have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj V, ⊤) :=
@@ -118,8 +122,9 @@ theorem moduleFinite_hom_of_hasProperSupport_toAffineObject (V : BigFppfOver B S
   have hVN : HasEtaleLocalProperty B S hS (yoneda.obj V)
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
     hasEtaleLocalProperty_of_representable B S hS _ _ V (Iso.refl _) inferInstance
-  have hXN : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.2 (schemeSpace V).2 f.hom hf hVN
+  have hXN : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS X.property (schemeSpace
+        V).property f.hom hf hVN
   have hNft : SheafOfModules.IsFiniteTypeOnSite N :=
     isFiniteTypeOnSite_of_isCoherentOnSite B S hS X N
   -- the scheme-theoretic support `i : Z ⟶ X` of `N` and the module `G` on it with `i_*G ≅ N`
@@ -127,45 +132,45 @@ theorem moduleFinite_hom_of_hasProperSupport_toAffineObject (V : BigFppfOver B S
   let i := closedSubspaceInclusion B S hS X Z
   have hex := exists_module_on_schemeTheoreticSupport B S hS X N hN.toIsQuasicoherentOnSite
     (Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite N hNft)
-  let G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).1
-      (closedSubspaceToSpace B S hS X Z).2 := hex.choose_spec.choose
+  let G : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).obj
+      (closedSubspaceToSpace B S hS X Z).property := hex.choose_spec.choose
   have hGqc : G.IsQuasicoherentOnSite := hex.choose_spec.choose_spec.1
   let e : (modulePushforward B S hS i).obj G ≅ N := hex.choose_spec.choose_spec.2.some
-  have hG : IsCoherent B S hS (closedSubspaceToSpace B S hS X Z).1
-      (closedSubspaceToSpace B S hS X Z).2 G :=
+  have hG : IsCoherent B S hS (closedSubspaceToSpace B S hS X Z).obj
+      (closedSubspaceToSpace B S hS X Z).property G :=
     isCoherent_module_on_coherentSchemeTheoreticSupport B S hS X hXN N G hGqc e
   -- `Z` is proper over `V`
   let g : closedSubspaceToSpace B S hS X Z ⟶ schemeSpace V := i ≫ f
   have hg : IsProper B S hS g.hom :=
     (isProper_schemeTheoreticSupport_iff_isProperOver B S hS X (schemeSpace V) f.hom hf N
       hN.toIsQuasicoherentOnSite hNft hsupp.1).2 hsupp.2
-  have hZN : HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).1
+  have hZN : HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (closedSubspaceToSpace B S hS X Z).2
-      (schemeSpace V).2 g.hom hg.2.1.1 hVN
-  have : Fact (HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).1
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (closedSubspaceToSpace B S hS X Z).property
+      (schemeSpace V).property g.hom hg.2.1.1 hVN
+  have : Fact (HasEtaleLocalProperty B S hS (closedSubspaceToSpace B S hS X Z).obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T)) := ⟨hZN⟩
-  have hiM : IsCoherent B S hS (closedSubspaceToSpace B S hS X Z).1
-      (closedSubspaceToSpace B S hS X Z).2 ((modulePullback B S hS i).obj M) :=
+  have hiM : IsCoherent B S hS (closedSubspaceToSpace B S hS X Z).obj
+      (closedSubspaceToSpace B S hS X Z).property ((modulePullback B S hS i).obj M) :=
     isCoherent_modulePullback B S hS i M hM
   -- the linear structures
   let R := Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
   let LX := Stacks.SheafOfModules.linearOver
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
     (objectRingHom V f)
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).1
-    (closedSubspaceToSpace B S hS X Z).2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z).obj
+    (closedSubspaceToSpace B S hS X Z).property)
   let LZ := Stacks.SheafOfModules.linearOver
     (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-      (closedSubspaceToSpace B S hS X Z).1 (closedSubspaceToSpace B S hS X Z).2).O)
+      (closedSubspaceToSpace B S hS X Z).obj (closedSubspaceToSpace B S hS X Z).property).O)
     (objectRingHom V g)
   have := modulePushforward_additive B S hS i
   have : (modulePullback B S hS i).Additive :=
     Adjunction.left_adjoint_additive (modulePullbackAdjunction B S hS i)
   have : (modulePullback B S hS i).Linear R := modulePullback_linear_objectRingHom V i f
   -- Stacks 0D0T on `Z`
-  have hW := isWeakSerre_isCoherent B S hS (closedSubspaceToSpace B S hS X Z).1
-    (closedSubspaceToSpace B S hS X Z).2
+  have hW := isWeakSerre_isCoherent B S hS (closedSubspaceToSpace B S hS X Z).obj
+    (closedSubspaceToSpace B S hS X Z).property
   let D₁ := (DerivedCategory.singleFunctor _ 0).obj ((modulePullback B S hS i).obj M)
   let D₂ := (DerivedCategory.singleFunctor _ 0).obj G
   have hfin : Module.Finite R (D₁ ⟶ D₂⟦(0 : ℤ)⟧) :=

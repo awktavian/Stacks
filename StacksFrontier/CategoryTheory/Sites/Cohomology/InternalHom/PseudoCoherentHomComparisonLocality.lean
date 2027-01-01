@@ -115,18 +115,26 @@ def sliceDerivedRestriction :
   (Stacks.DerivedTensor.ExtensionByZero.restriction X W).mapDerivedCategory
 
 /-- Derived restriction to the slice over `W` is monoidal. -/
-instance : (sliceDerivedRestriction X W).Monoidal :=
+@[instance_reducible]
+def monoidal_sliceDerivedRestriction : (sliceDerivedRestriction X W).Monoidal :=
   Stacks.Cohomology.DerivedRestriction.mapDerivedCategoryMonoidal X W
 
+attribute [local instance] AlgebraicGeometry.RingedSite.monoidal_sliceDerivedRestriction
+
 /-- Derived restriction to the slice over `W` commutes with shifts. -/
-instance : (sliceDerivedRestriction X W).CommShift ℤ :=
+@[instance_reducible]
+def commShift_sliceDerivedRestriction : (sliceDerivedRestriction X W).CommShift ℤ :=
   inferInstanceAs
     ((Stacks.DerivedTensor.ExtensionByZero.restriction X W).mapDerivedCategory.CommShift ℤ)
 
+attribute [local instance] AlgebraicGeometry.RingedSite.commShift_sliceDerivedRestriction
+
 /-- Derived restriction to the slice over `W` is triangulated. -/
-instance : (sliceDerivedRestriction X W).IsTriangulated :=
+theorem isTriangulated_sliceDerivedRestriction : (sliceDerivedRestriction X W).IsTriangulated :=
   inferInstanceAs
     ((Stacks.DerivedTensor.ExtensionByZero.restriction X W).mapDerivedCategory.IsTriangulated)
+
+attribute [local instance] AlgebraicGeometry.RingedSite.isTriangulated_sliceDerivedRestriction
 
 /-- Derived extension by zero from the slice over `W`, as a functor between the derived
 categories of the ringed sites `X.over W` and `X`. -/
@@ -143,19 +151,28 @@ def sliceDerivedAdjunction : sliceDerivedExtensionByZero X W ⊣ sliceDerivedRes
 /-- When `X` has binary products and `Over.forget W` has invertible unit for its adjunction with
 `Over.star W`, the unit of the adjunction between derived extension by zero and derived
 restriction is an isomorphism. -/
-instance [HasBinaryProducts X.C] [IsIso (Over.forgetAdjStar W).unit] :
+theorem isIso_sliceDerivedAdjunction_unit
+    [HasBinaryProducts X.C] [IsIso (Over.forgetAdjStar W).unit] :
     IsIso (sliceDerivedAdjunction X W).unit :=
   isIso_derivedExtensionByZeroRestrictionAdjunction_unit X W
 
+attribute [local instance] AlgebraicGeometry.RingedSite.isIso_sliceDerivedAdjunction_unit
+
 /-- Derived extension by zero from the slice over `W` commutes with shifts. -/
-instance : (sliceDerivedExtensionByZero X W).CommShift ℤ :=
+@[instance_reducible]
+def commShift_sliceDerivedExtensionByZero : (sliceDerivedExtensionByZero X W).CommShift ℤ :=
   inferInstanceAs ((SheafOfModules.pullback.{u} (F := Over.forget W)
     (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over W))).mapDerivedCategory.CommShift ℤ)
 
+attribute [local instance] AlgebraicGeometry.RingedSite.commShift_sliceDerivedExtensionByZero
+
 /-- Derived extension by zero from the slice over `W` is triangulated. -/
-instance : (sliceDerivedExtensionByZero X W).IsTriangulated :=
+theorem isTriangulated_sliceDerivedExtensionByZero :
+    (sliceDerivedExtensionByZero X W).IsTriangulated :=
   inferInstanceAs ((SheafOfModules.pullback.{u} (F := Over.forget W)
     (𝟙 ((Stacks.SheafOfModules.Tensor.ringSheaf X.O).over W))).mapDerivedCategory.IsTriangulated)
+
+attribute [local instance] AlgebraicGeometry.RingedSite.isTriangulated_sliceDerivedExtensionByZero
 
 /-- Restriction of the class of a complex is the class of its restriction. -/
 def sliceDerivedRestrictionQIso
@@ -223,6 +240,18 @@ theorem isIso_homologyMap_sliceDerivedExtensionByZero_map {K L} (g : K ⟶ L) (j
 end Extension
 
 end Typed
+
+attribute [local instance] AlgebraicGeometry.RingedSite.commShift_sliceDerivedExtensionByZero
+
+attribute [local instance] AlgebraicGeometry.RingedSite.commShift_sliceDerivedRestriction
+
+attribute [local instance] AlgebraicGeometry.RingedSite.isIso_sliceDerivedAdjunction_unit
+
+attribute [local instance] AlgebraicGeometry.RingedSite.isTriangulated_sliceDerivedExtensionByZero
+
+attribute [local instance] AlgebraicGeometry.RingedSite.isTriangulated_sliceDerivedRestriction
+
+attribute [local instance] AlgebraicGeometry.RingedSite.monoidal_sliceDerivedRestriction
 
 section Main
 

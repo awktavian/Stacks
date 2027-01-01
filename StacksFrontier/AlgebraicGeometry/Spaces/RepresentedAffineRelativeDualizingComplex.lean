@@ -54,6 +54,16 @@ those of the schemes at the locally small model, the model of
 * [Stacks Project, Tag 0E6Q](https://stacks.math.columbia.edu/tag/0E6Q)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.
@@ -64,9 +74,6 @@ attribute [local instance] AlgebraicGeometry.Scheme.Modules.hasDerivedCategory
 open CategoryTheory CategoryTheory.Limits
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace StacksDraft.DerivedModel
 
@@ -120,14 +127,14 @@ def homologyRepresentedDualityEquivalenceIso
     (K : Stacks.Duality.quasiCoherentDerivedCategory
       (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) (n : ℤ) :
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (representedSpace T).1 (representedSpace T).2)
+      (Modules.{u, u} B S hS (representedSpace T).obj (representedSpace T).property)
     (DerivedCategory.homologyFunctor _ n).obj
         ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj K).obj ≅
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T).obj
         ((DerivedCategory.homologyFunctor
           (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules n).obj K.obj) :=
   letI := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS (representedSpace T).1 (representedSpace T).2)
+    (Modules.{u, u} B S hS (representedSpace T).obj (representedSpace T).property)
   (representedZariskiDerivedPullbackHomologyIso B S hS T n).app
       ((Stacks.Duality.quasiCoherentDerivedCategoryModelEquiv
         (representedSchemeRepresentedZariskiRingedToposHom B S hS T)).inverse.obj K).obj ≪≫
@@ -149,10 +156,10 @@ theorem isLE_representedDualityEquivalence_functor_obj
     (K : Stacks.Duality.quasiCoherentDerivedCategory
       (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) (d : ℤ) (hK : K.obj.IsLE d) :
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (representedSpace T).1 (representedSpace T).2)
+      (Modules.{u, u} B S hS (representedSpace T).obj (representedSpace T).property)
     ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj K).obj.IsLE d := by
   let := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS (representedSpace T).1 (representedSpace T).2)
+    (Modules.{u, u} B S hS (representedSpace T).obj (representedSpace T).property)
   rw [DerivedCategory.isLE_iff]
   intro i hi
   exact IsZero.of_iso (Functor.map_isZero _ ((DerivedCategory.isLE_iff K.obj d).1 hK i hi))
@@ -167,7 +174,7 @@ def restrictToChartSchemeHomologyRepresentedDualityEquivalenceIso
     (K : Stacks.Duality.quasiCoherentDerivedCategory
       (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) (n : ℤ) :
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (representedSpace T).1 (representedSpace T).2)
+      (Modules.{u, u} B S hS (representedSpace T).obj (representedSpace T).property)
     restrictToChartScheme B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)
         ((DerivedCategory.homologyFunctor _ n).obj
           ((representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj K).obj)
@@ -175,7 +182,7 @@ def restrictToChartSchemeHomologyRepresentedDualityEquivalenceIso
       (DerivedCategory.homologyFunctor
         (representedSchemeRepresentedZariskiRingedToposHom B S hS T).Modules n).obj K.obj :=
   letI := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS (representedSpace T).1 (representedSpace T).2)
+    (Modules.{u, u} B S hS (representedSpace T).obj (representedSpace T).property)
   restrictToChartSchemeMapIso B S hS (isAlgebraicSpace_yoneda B S hS T)
       (homologyRepresentedDualityEquivalenceIso T K n ≪≫
         (representedZariskiModulePullbackAssociatedModuleIsoRepresentedZariskiModuleAdjunction
@@ -188,7 +195,7 @@ def representedDualityEquivalenceDerivedStructureSheafIso :
     (representedDualityQuasicoherentDerivedEquivalence B S hS T).functor.obj
         (Stacks.Duality.DerivedPushforward.derivedStructureSheaf
           (representedSchemeRepresentedZariskiRingedToposHom B S hS T)) ≅
-      derivedStructureSheaf B S hS (schemeSpace T).1 (schemeSpace T).2 :=
+      derivedStructureSheaf B S hS (schemeSpace T).obj (schemeSpace T).property :=
   ObjectProperty.isoMk _
     (StacksDraft.DerivedModel.mapDerivedCategorySingleObjIso
       (representedZariskiModulePullbackRepresentedZariskiPullbackExact B S hS T)
@@ -220,7 +227,8 @@ def affineRelativeDualizingComplexRepresentedIso :
       (isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS (schemeSpaceMap φ).hom
         (isAffineSpace_yoneda B S hS T inferInstance) hfp.2.1)
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ
-        (schemeSpaceMap φ).hom (schemeSpace V).2 (isAffineSpace_yoneda B S hS T inferInstance)
+        (schemeSpaceMap φ).hom (schemeSpace V).property
+            (isAffineSpace_yoneda B S hS T inferInstance)
         hfp.2.2)
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
         (isAffineSpace_yoneda B S hS T inferInstance))).mapIso
@@ -229,7 +237,8 @@ def affineRelativeDualizingComplexRepresentedIso :
       (isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS (schemeSpaceMap φ).hom
         (isAffineSpace_yoneda B S hS T inferInstance) hfp.2.1)
       (isAbsolutelyQuasiSeparated_of_isQuasiSeparated_of_isAffineSpace B S hS hZ
-        (schemeSpaceMap φ).hom (schemeSpace V).2 (isAffineSpace_yoneda B S hS T inferInstance)
+        (schemeSpaceMap φ).hom (schemeSpace V).property
+            (isAffineSpace_yoneda B S hS T inferInstance)
         hfp.2.2)
       (isAffineSpace_yoneda B S hS T inferInstance).isQuasiCompactSpace
       (isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ
@@ -244,13 +253,13 @@ theorem isLE_affineRelativeDualizingComplex_of_isLE (d : ℤ)
     (hd : (C1590Private.relativeDualizingComplex ((BigFppfOver.toScheme B S hS).map φ)).obj.IsLE
       d) :
     letI := HasDerivedCategory.standard
-      (Modules.{u, u} B S hS (schemeSpace V).1 (schemeSpace V).2)
+      (Modules.{u, u} B S hS (schemeSpace V).obj (schemeSpace V).property)
     (affineRelativeDualizingComplex hZ (schemeSpaceMap φ) hfp
       (isAffineSpace_yoneda B S hS T inferInstance)).obj.IsLE d := by
   let := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS (schemeSpace V).1 (schemeSpace V).2)
+    (Modules.{u, u} B S hS (schemeSpace V).obj (schemeSpace V).property)
   let := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS (representedSpace V).1 (representedSpace V).2)
+    (Modules.{u, u} B S hS (representedSpace V).obj (representedSpace V).property)
   have := isLE_representedDualityEquivalence_functor_obj V _ d hd
   exact DerivedCategory.TStructure.t.isLE_of_iso
     (X := ((representedDualityQuasicoherentDerivedEquivalence B S hS V).functor.obj
@@ -268,10 +277,10 @@ def restrictToChartSchemeAffineRelativeDualizingSheafIso :
       (C1590Private.relativeDualizingSheaf ((BigFppfOver.toScheme B S hS).map φ) :
         ((BigFppfOver.toScheme B S hS).obj V).Modules) :=
   letI := HasDerivedCategory.standard
-    (Modules.{u, u} B S hS (representedSpace V).1 (representedSpace V).2)
+    (Modules.{u, u} B S hS (representedSpace V).obj (representedSpace V).property)
   restrictToChartSchemeMapIso B S hS (isAlgebraicSpace_yoneda B S hS V)
       ((DerivedCategory.homologyFunctor
-        (Modules.{u, u} B S hS (representedSpace V).1 (representedSpace V).2) (-1)).mapIso
+        (Modules.{u, u} B S hS (representedSpace V).obj (representedSpace V).property) (-1)).mapIso
         ((ObjectProperty.ι _).mapIso (affineRelativeDualizingComplexRepresentedIso hZ φ hfp)))
       (idEtaleChart B S hS V) ≪≫
     restrictToChartSchemeHomologyRepresentedDualityEquivalenceIso V _ (-1)

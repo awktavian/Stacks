@@ -157,7 +157,7 @@ theorem degreeZeroShiftMap_surjective (hψ : ∀ (i : ℤ) (x : M), x ∈ 𝒨 i
       (degreeZeroShiftMap 𝒜 𝒨 𝒩 ψ e hg hψ)).range
   suffices hle : Stacks.GradedLocalization.gradedPiece 𝒜 𝒩 g e ≤ H by
     intro y
-    obtain ⟨z, hz⟩ := hle y.2
+    obtain ⟨z, hz⟩ := hle y.property
     exact ⟨z, Subtype.ext hz⟩
   refine (AddSubgroup.closure_le H).mpr ?_
   rintro y ⟨d', n, hgd', x', hx', rfl⟩

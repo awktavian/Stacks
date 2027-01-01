@@ -377,7 +377,7 @@ theorem cotangentMap_germSelfHom_eq_canonicalStalkHom :
   refine Eq.trans (Algebra.Extension.Cotangent.map_mk _ _) ?_
   refine Eq.symm (Eq.trans (Algebra.Extension.Cotangent.map_mk _ g) ?_)
   exact congrArg Algebra.Extension.Cotangent.mk (Subtype.ext
-    (DFunLike.congr_fun (germPolynomialHom_comp_map f hVU hx hfx) g.1).symm)
+    (DFunLike.congr_fun (germPolynomialHom_comp_map f hVU hx hfx) g.val).symm)
 
 /-- **The germ square composes to the canonical square, in degree `0`.**  The degree `0`
 counterpart of

@@ -3,6 +3,7 @@ module
 public import StacksFrontier.Topology.Sheaves.Cohomology.ModuleComparison.ComparisonAndDegreeZero
 public import StacksFrontier.Topology.Sheaves.Cohomology.SpectralSpaceLimit.DegreeZero
 public import StacksFrontier.Topology.Sheaves.Cohomology.SpectralSpaceLimit.PullbackAsAMorphismOfDeltaFunctors
+public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 
 /-!
 # The `Ext`-side comparison map is the map prescribed by Tag 0A37
@@ -101,6 +102,10 @@ statement above is in that same module.
 * [Stacks Project, Tag 0A37](https://stacks.math.columbia.edu/tag/0A37)
 * [Stacks Project, Tag 03FD](https://stacks.math.columbia.edu/tag/03FD)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 @[expose] public noncomputable section
 
@@ -294,34 +299,34 @@ variable {X Y : TopCat.{u}} (f : X ⟶ Y) (V : Opens ↥Y) (U : Opens ↥X)
   (h : U ≤ (Opens.map f).obj V)
 
 /-- The corepresentation of sections over `V` by `freeOfOpen V`. -/
-abbrev repV : abSections V ≅ preadditiveCoyoneda.obj (op (freeOfOpen V)) :=
+abbrev repV : abSections V ≅ preadditiveCoyoneda.obj (op (freeOfOpen.{u} V)) :=
   evaluationRepresentation (Opens.grothendieckTopology ↥Y) V
 
 /-- The corepresentation of sections over `U` by `freeOfOpen U`. -/
-abbrev repU : abSections U ≅ preadditiveCoyoneda.obj (op (freeOfOpen U)) :=
+abbrev repU : abSections U ≅ preadditiveCoyoneda.obj (op (freeOfOpen.{u} U)) :=
   evaluationRepresentation (Opens.grothendieckTopology ↥X) U
 
 /-- The unit of the inverse-image/direct-image adjunction at `freeOfOpen V`, with its target
 written as the direct image of the inverse image rather than as the composite functor. -/
-abbrev pullbackUnit : freeOfOpen V ⟶
-    (Spaces.sheafPushforward f).obj ((sheafPullback f).obj (freeOfOpen V)) :=
-  (Spaces.sheafAdjunction f).unit.app (freeOfOpen V)
+abbrev pullbackUnit : freeOfOpen.{u} V ⟶
+    (Spaces.sheafPushforward f).obj ((sheafPullback f).obj (freeOfOpen.{u} V)) :=
+  (Spaces.sheafAdjunction f).unit.app (freeOfOpen.{u} V)
 
 /-- **The defining property of
 `Stacks.Cohomology.AbelianColimit.freeOfOpenPullbackMap`, read on sections.**  The section of
 `f⁻¹ (freeOfOpen V)` over `U` that the pullback map of corepresenting objects corresponds to is
 the tautological section carried across the adjunction unit and restricted to `U`. -/
 theorem repU_inv_freeOfOpenPullbackMap :
-    (repU U).inv.app ((sheafPullback f).obj (freeOfOpen V)) (freeOfOpenPullbackMap f V U h) =
-      ((sheafPullback f).obj (freeOfOpen V)).obj.map (homOfLE h).op
+    (repU U).inv.app ((sheafPullback f).obj (freeOfOpen.{u} V)) (freeOfOpenPullbackMap f V U h) =
+      ((sheafPullback f).obj (freeOfOpen.{u} V)).obj.map (homOfLE h).op
         ((repV V).inv.app
-          ((Spaces.sheafPushforward f).obj ((sheafPullback f).obj (freeOfOpen V)))
+          ((Spaces.sheafPushforward f).obj ((sheafPullback f).obj (freeOfOpen.{u} V)))
           (pullbackUnit f V)) := by
   rw [evaluationRepresentation_inv_app_apply (Z := ↥X) U _ (freeOfOpenPullbackMap f V U h),
     evaluationRepresentation_inv_app_apply (Z := ↥Y) V _
       (pullbackUnit f V)]
   exact (congrArg
-      (fun z => freeEvaluationHomAddEquiv U ((sheafPullback f).obj (freeOfOpen V)).obj z)
+      (fun z => freeEvaluationHomAddEquiv U ((sheafPullback f).obj (freeOfOpen.{u} V)).obj z)
       (Equiv.apply_symm_apply _ _)).trans (AddEquiv.apply_symm_apply _ _)
 
 /-- **The one computation that connects the two descriptions of the comparison arrows.**  The
@@ -339,7 +344,7 @@ theorem coyonedaMapComp_comp_eq_sectionsRestrictMap
     (G : Sheaf (Opens.grothendieckTopology ↥Y) AddCommGrpCat.{u})
     (F : Sheaf (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u})
     (φ : G ⟶ (Spaces.sheafPushforward f).obj F) :
-    (coyonedaMapComp (sheafPullback f) (freeOfOpen U) (freeOfOpen V)
+    (coyonedaMapComp (sheafPullback f) (freeOfOpen.{u} U) (freeOfOpen.{u} V)
           (freeOfOpenPullbackMap f V U h)).app G ≫
         (repU U).inv.app ((sheafPullback f).obj G) ≫
         (abSections U).map (((Spaces.sheafAdjunction f).homEquiv G F).symm φ) =
@@ -349,30 +354,30 @@ theorem coyonedaMapComp_comp_eq_sectionsRestrictMap
   set ρ := freeOfOpenPullbackMap f V U h with hρ
   set σ' := (adj.homEquiv G F).symm φ with hσ'
   ext t
-  set v := (adj.homEquiv (freeOfOpen V) F).symm (t ≫ φ) with hv
+  set v := (adj.homEquiv (freeOfOpen.{u} V) F).symm (t ≫ φ) with hv
   set τ := (repV V).inv.app
-    ((Spaces.sheafPushforward f).obj ((sheafPullback f).obj (freeOfOpen V)))
+    ((Spaces.sheafPushforward f).obj ((sheafPullback f).obj (freeOfOpen.{u} V)))
     (pullbackUnit f V) with hτ
   have e1 := NatTrans.naturality_apply (repU U).inv σ'
-    ((coyonedaMapComp (sheafPullback f) (freeOfOpen U) (freeOfOpen V) ρ).app G t)
+    ((coyonedaMapComp (sheafPullback f) (freeOfOpen.{u} U) (freeOfOpen.{u} V) ρ).app G t)
   have e2 : (ρ ≫ (sheafPullback f).map t) ≫ σ' = ρ ≫ v :=
     (Category.assoc ρ ((sheafPullback f).map t) σ').trans
       (congrArg (fun z => ρ ≫ z) (Adjunction.homEquiv_naturality_left_symm adj t φ).symm)
   have e2' : (repU U).inv.app F ((ρ ≫ (sheafPullback f).map t) ≫ σ') =
       (repU U).inv.app F (ρ ≫ v) :=
-    congrArg (fun z : freeOfOpen U ⟶ F => (repU U).inv.app F z) e2
+    congrArg (fun z : freeOfOpen.{u} U ⟶ F => (repU U).inv.app F z) e2
   have e3 := NatTrans.naturality_apply (repU U).inv v
-    (ρ : freeOfOpen U ⟶ (sheafPullback f).obj (freeOfOpen V))
+    (ρ : freeOfOpen.{u} U ⟶ (sheafPullback f).obj (freeOfOpen.{u} V))
   have e4 : (abSections U).map v
-        ((repU U).inv.app ((sheafPullback f).obj (freeOfOpen V)) ρ) =
+        ((repU U).inv.app ((sheafPullback f).obj (freeOfOpen.{u} V)) ρ) =
       (abSections U).map v
-        (((sheafPullback f).obj (freeOfOpen V)).obj.map (homOfLE h).op τ) :=
+        (((sheafPullback f).obj (freeOfOpen.{u} V)).obj.map (homOfLE h).op τ) :=
     congrArg
-      (fun z : (abSections U).obj ((sheafPullback f).obj (freeOfOpen V)) =>
+      (fun z : (abSections U).obj ((sheafPullback f).obj (freeOfOpen.{u} V)) =>
         (abSections U).map v z)
       (repU_inv_freeOfOpenPullbackMap f V U h)
   have e5 : (abSections U).map v
-        (((sheafPullback f).obj (freeOfOpen V)).obj.map (homOfLE h).op τ) =
+        (((sheafPullback f).obj (freeOfOpen.{u} V)).obj.map (homOfLE h).op τ) =
       F.obj.map (homOfLE h).op
         ((abSections V).map ((Spaces.sheafPushforward f).map v) τ) :=
     ConcreteCategory.congr_hom (v.hom.naturality (homOfLE h).op) τ
@@ -395,14 +400,14 @@ theorem derivedSectionsMap_comp_eq_sectionsRestrictMap
     (G : Sheaf (Opens.grothendieckTopology ↥Y) AddCommGrpCat.{u})
     (F : Sheaf (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u})
     (φ : G ⟶ (Spaces.sheafPushforward f).obj F) :
-    (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen U) (repU U)
-          (abSections V) (freeOfOpen V) (repV V) (freeOfOpenPullbackMap f V U h)).app G ≫
+    (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen.{u} U) (repU U)
+          (abSections V) (freeOfOpen.{u} V) (repV V) (freeOfOpenPullbackMap f V U h)).app G ≫
         (abSections U).map (((Spaces.sheafAdjunction f).homEquiv G F).symm φ) =
       Stacks.Cohomology.SpectralLimit.sectionsRestrictMap f φ V U h := by
-  have hd : (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen U) (repU U)
-        (abSections V) (freeOfOpen V) (repV V) (freeOfOpenPullbackMap f V U h)).app G =
+  have hd : (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen.{u} U) (repU U)
+        (abSections V) (freeOfOpen.{u} V) (repV V) (freeOfOpenPullbackMap f V U h)).app G =
       (repV V).hom.app G ≫
-        (coyonedaMapComp (sheafPullback f) (freeOfOpen U) (freeOfOpen V)
+        (coyonedaMapComp (sheafPullback f) (freeOfOpen.{u} U) (freeOfOpen.{u} V)
           (freeOfOpenPullbackMap f V U h)).app G ≫
         (repU U).inv.app ((sheafPullback f).obj G) := rfl
   rw [hd, Category.assoc, Category.assoc,
@@ -422,8 +427,8 @@ spelling, although the two are equal by
 and crossing it inside a composite costs the `whnf` budget at the `TopCat` spelling. -/
 def H'isoRightDerivedSections {Z : Type u} [TopologicalSpace Z]
     [HasSheafify (Opens.grothendieckTopology Z) AddCommGrpCat.{u}] (U : Opens Z) (p : ℕ) :
-    extFunctorObj (freeOfOpen U) p ≅ (abSections U).rightDerived p :=
-  extFunctorObjIsoRightDerived (abSections U) (freeOfOpen U)
+    extFunctorObj (freeOfOpen.{u} U) p ≅ (abSections U).rightDerived p :=
+  extFunctorObjIsoRightDerived (abSections U) (freeOfOpen.{u} U)
     (evaluationRepresentation (Opens.grothendieckTopology Z) U) p
 
 /-- `Stacks.Cohomology.AbelianColimit.rightDerivedSectionsDeltaFunctor` is the transport of
@@ -467,9 +472,9 @@ def extSpacePullbackMap {X Y : TopCat.{u}} (f : X ⟶ Y)
     {F : Sheaf (Opens.grothendieckTopology ↥X) AddCommGrpCat.{u}}
     (φ : G ⟶ (Spaces.sheafPushforward f).obj F)
     (V : Opens ↥Y) (U : Opens ↥X) (h : U ≤ (Opens.map f).obj V) (p : ℕ) :
-    (extFunctorObj (freeOfOpen V) p).obj G ⟶ (extFunctorObj (freeOfOpen U) p).obj F :=
+    (extFunctorObj (freeOfOpen.{u} V) p).obj G ⟶ (extFunctorObj (freeOfOpen.{u} U) p).obj F :=
   (extMapComp (sheafPullback f) (freeOfOpenPullbackMap f V U h) p).app G ≫
-    (extFunctorObj (freeOfOpen U) p).map (((Spaces.sheafAdjunction f).homEquiv G F).symm φ)
+    (extFunctorObj (freeOfOpen.{u} U) p).map (((Spaces.sheafAdjunction f).homEquiv G F).symm φ)
 
 /-- `extSpacePullbackMap` is `Stacks.Cohomology.AbelianColimit.H'spacePullback`
 followed by the map induced by the adjoint of the `f`-map. -/
@@ -494,11 +499,11 @@ theorem extMapComp_conj_zero_app {X Y : TopCat.{u}} (f : X ⟶ Y)
         (extMapComp (sheafPullback f) (freeOfOpenPullbackMap f V U h) 0).app G ≫
         (H'isoRightDerivedSections U 0).hom.app ((sheafPullback f).obj G) =
       (abSections V).rightDerivedZeroIsoSelf.hom.app G ≫
-        (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen U) (repU U)
-          (abSections V) (freeOfOpen V) (repV V) (freeOfOpenPullbackMap f V U h)).app G ≫
+        (derivedSectionsMap (sheafPullback f) (abSections U) (freeOfOpen.{u} U) (repU U)
+          (abSections V) (freeOfOpen.{u} V) (repV V) (freeOfOpenPullbackMap f V U h)).app G ≫
         (abSections U).toRightDerivedZero.app ((sheafPullback f).obj G) := by
   have hA := NatTrans.congr_app (extMapComp_conj_zero (sheafPullback f) (abSections U)
-    (freeOfOpen U) (repU U) (abSections V) (freeOfOpen V) (repV V)
+    (freeOfOpen.{u} U) (repU U) (abSections V) (freeOfOpen.{u} V) (repV V)
     (freeOfOpenPullbackMap f V U h)) G
   exact hA
 

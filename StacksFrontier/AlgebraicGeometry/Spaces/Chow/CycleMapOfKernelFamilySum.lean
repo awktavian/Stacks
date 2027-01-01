@@ -74,14 +74,14 @@ theorem sub (h : IsCycleMapOfKernel D sX sT π Φ φ) {Ψ : CycleGroup D sX a �
     (h' : IsCycleMapOfKernel D sX sT π Ψ ψ) :
     IsCycleMapOfKernel D sX sT π (Φ - Ψ) fun W => φ W - ψ W where
   apply α Z := by
-    show (Φ α).1 Z - (Ψ α).1 Z = _
+    change (Φ α).val Z - (Ψ α).val Z = _
     rw [h.apply, h'.apply, ← finsum_sub_distrib (h.finite_support α Z) (h'.finite_support α Z)]
     refine finsum_congr fun W => ?_
-    show _ = α.1 W * ((φ W).1 Z - (ψ W).1 Z)
+    change _ = α.val W * ((φ W).val Z - (ψ W).val Z)
     rw [mul_sub]
   support W Z hZ := by
-    change (φ W).1 Z - (ψ W).1 Z ≠ 0 at hZ
-    by_cases h0 : (φ W).1 Z = 0
+    change (φ W).val Z - (ψ W).val Z ≠ 0 at hZ
+    by_cases h0 : (φ W).val Z = 0
     · rw [h0, zero_sub, neg_ne_zero] at hZ
       exact h'.support W Z hZ
     · exact h.support W Z h0
@@ -93,32 +93,32 @@ lying over `|W|`. Then `Φ(α)` is the locally finite sum of the `α(W) c_{W,j}`
 `(W, j)`. -/
 theorem eq_cycleFamilySum (h : IsCycleMapOfKernel D sX sT π Φ φ) (hπ : Continuous π)
     (hT : D.IsGood sT) (α : CycleGroup D sX a)
-    {J : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0} → Type v}
+    {J : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0} → Type v}
     (V : ∀ W, J W → IntegralClosedSubspace D.site D.base D.base_mem T)
     (hV : ∀ W, LocallyFinite fun j : J W =>
       subspacePointSet D.site D.base D.base_mem T (V W j).subspace)
     (hVW : ∀ W j, subspacePointSet D.site D.base D.base_mem T (V W j).subspace ⊆
-      π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.1.subspace)
+      π ⁻¹' subspacePointSet D.site D.base D.base_mem X W.val.subspace)
     (c : ∀ W j, CycleGroup D ((V W j).subspace.ι ≫ sT) b)
-    (hφ : ∀ W, φ W.1 = cycleFamilySum D sT hT (V W) (hV W) b (c W))
+    (hφ : ∀ W, φ W.val = cycleFamilySum D sT hT (V W) (hV W) b (c W))
     (hfin : LocallyFinite fun p : Σ W, J W =>
       subspacePointSet D.site D.base D.base_mem T (V p.1 p.2).subspace :=
       locallyFinite_sigma_of_subset
-        ((α.2.1.comp_injective Subtype.val_injective).preimage_continuous hπ |>.subset
-          fun W => by simp [W.2]) hV hVW) :
+        ((α.property.1.comp_injective Subtype.val_injective).preimage_continuous hπ |>.subset
+          fun W => by simp [W.property]) hV hVW) :
     Φ α = cycleFamilySum D sT hT (fun p : Σ W, J W => V p.1 p.2) hfin b
-      fun p => α.1 p.1.1 • c p.1 p.2 := by
+      fun p => α.val p.1.val • c p.1 p.2 := by
   refine Subtype.ext (funext fun Z => ?_)
-  show (Φ α).1 Z = (cycleFamilySum D sT hT _ hfin b _).1 Z
+  show (Φ α).val Z = (cycleFamilySum D sT hT _ hfin b _).val Z
   rw [h.apply, cycleFamilySum_apply,
     Stacks.Chow.finsum_sigma _ (finite_support_cycleFamilyCoeff D sT hT _ hfin b _ Z)]
-  have hsub : (∑ᶠ W, α.1 W * (φ W).1 Z) =
-      ∑ᶠ W : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.1 W ≠ 0},
-        α.1 W.1 * (φ W.1).1 Z := by
-    rw [finsum_subtype_eq_finsum_cond (p := fun W => α.1 W ≠ 0)
-      (f := fun W => α.1 W * (φ W).1 Z)]
+  have hsub : (∑ᶠ W, α.val W * (φ W).val Z) =
+      ∑ᶠ W : {W : IntegralClosedSubspace D.site D.base D.base_mem X // α.val W ≠ 0},
+        α.val W.val * (φ W.val).val Z := by
+    rw [finsum_subtype_eq_finsum_cond (p := fun W => α.val W ≠ 0)
+      (f := fun W => α.val W * (φ W).val Z)]
     refine finsum_congr fun W => ?_
-    by_cases hW : α.1 W = 0
+    by_cases hW : α.val W = 0
     · rw [finsum_eq_if, ite_eq_right (not_not.2 hW), hW, zero_mul]
     · rw [finsum_eq_if, ite_eq_left hW]
   rw [hsub]
@@ -126,7 +126,7 @@ theorem eq_cycleFamilySum (h : IsCycleMapOfKernel D sX sT π Φ φ) (hπ : Conti
   rw [hφ W, cycleFamilySum_apply, mul_finsum]
   refine finsum_congr fun j => ?_
   rw [map_zsmul]
-  show _ = α.1 W.1 • ((integralClosedSubspacePushforward D sT hT (V W j) b) (c W j)).1 Z
+  change _ = α.val W.val • ((integralClosedSubspacePushforward D sT hT (V W j) b) (c W j)).val Z
   rw [smul_eq_mul]
 
 end IsCycleMapOfKernel

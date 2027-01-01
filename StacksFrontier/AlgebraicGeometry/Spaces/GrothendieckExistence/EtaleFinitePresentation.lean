@@ -36,20 +36,20 @@ variable (D : FlatSheafExistenceSituation.{u})
 /-- **An étale quasi-compact quasi-separated `U` over `X` is of finite presentation over `A`.** -/
 theorem isFinitePresentation_comp_hom_of_isEtale {U : AlgebraicSpaces D.B D.S D.containsLimitBase}
     (j : U ⟶ D.X.left) (hj : IsEtale D.B D.S D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.1)
-    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.1) :
+    (hUqc : IsQuasiCompactSpace D.B D.S D.containsLimitBase U.obj)
+    (hUqs : IsAbsolutelyQuasiSeparated D.B D.S D.containsLimitBase D.B.contains_terminal U.obj) :
     IsFinitePresentation D.B D.S D.containsLimitBase (j ≫ D.X.hom).hom :=
-  ⟨isLocallyOfFinitePresentation_comp D.B D.S D.containsLimitBase U.2 D.X.left.2
-      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2 j.hom D.X.hom.hom
+  ⟨isLocallyOfFinitePresentation_comp D.B D.S D.containsLimitBase U.property D.X.left.property
+      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property j.hom D.X.hom.hom
       (isLocallyOfFinitePresentation_of_isEtale D.B D.S D.containsLimitBase hj)
       D.finitePresentation.1,
-    isQuasiCompact_comp D.B D.S D.containsLimitBase D.X.left.2
-      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2 j.hom D.X.hom.hom
+    isQuasiCompact_comp D.B D.S D.containsLimitBase D.X.left.property
+      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property j.hom D.X.hom.hom
       (isQuasiCompact_of_isQuasiCompactSpace D.B D.S D.containsLimitBase D.B.contains_terminal
-        D.X.left.2 D.isAbsolutelyQuasiSeparated hUqc j.hom)
+        D.X.left.property D.isAbsolutelyQuasiSeparated hUqc j.hom)
       D.finitePresentation.2.1,
     isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source D.B D.S D.containsLimitBase
-      D.B.contains_terminal U.2 hUqs _⟩
+      D.B.contains_terminal U.property hUqs _⟩
 
 end FlatSheafExistenceSituation
 

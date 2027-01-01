@@ -74,7 +74,7 @@ def fibreCarrier (W : (projectiveLineProduct f).IdealSheafData) : Set X :=
 
 /-- The support of the fibre difference of `W` is contained in the carrier of `W`. -/
 theorem support_fibreDifference_subset (W : (projectiveLineProduct f).IdealSheafData) :
-    Function.support (fibreDifference C f k W).1 ⊆ fibreCarrier C f W := by
+    Function.support (fibreDifference C f k W).val ⊆ fibreCarrier C f W := by
   intro x hx
   have hmem : x ∈ ((zeroFiber f W).support : Set X) ∪ ((infinityFiber f W).support : Set X) := by
     by_contra h
@@ -82,8 +82,8 @@ theorem support_fibreDifference_subset (W : (projectiveLineProduct f).IdealSheaf
     obtain ⟨h0, hinf⟩ := h
     rw [← Scheme.IdealSheafData.range_subschemeι] at h0 hinf
     refine hx ?_
-    show (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).1 x -
-      (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).1 x = 0
+    change (cycleAssociatedToClosedSubscheme C f (zeroFiber f W).subschemeι k).val x -
+      (cycleAssociatedToClosedSubscheme C f (infinityFiber f W).subschemeι k).val x = 0
     rw [cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range C f
         (zeroFiber f W).subschemeι k h0,
       cycleAssociatedToClosedSubscheme_apply_eq_zero_of_notMem_range C f
@@ -114,19 +114,19 @@ theorem exists_familyFibreDifferenceSum {J : Type u}
     (W : J → (projectiveLineProduct f).IdealSheafData)
     (hLoc : LocallyFinite (fun j ↦ ((W j).support : Set (projectiveLineProduct f)))) :
     ∃ α : CycleGroup C f k,
-      ∀ x : X, α.1 x = familyFibreDifferenceCoefficient C f k W x := by
+      ∀ x : X, α.val x = familyFibreDifferenceCoefficient C f k W x := by
   have hloc := locallyFiniteSupport_finsum_of_locallyFinite
     (fun j ↦ fibreCarrier C f (W j)) (locallyFinite_fibreCarrier C f W hLoc)
-    (fun j x ↦ (fibreDifference C f k (W j)).1 x)
+    (fun j x ↦ (fibreDifference C f k (W j)).val x)
     (fun j ↦ support_fibreDifference_subset C f k (W j))
-    (fun j ↦ (fibreDifference C f k (W j)).1.locallyFiniteSupport)
+    (fun j ↦ (fibreDifference C f k (W j)).val.locallyFiniteSupport)
   refine ⟨⟨⟨familyFibreDifferenceCoefficient C f k W, by simp, fun z _ ↦ hloc z⟩, ?_⟩,
     fun x ↦ rfl⟩
   intro Z hZ
-  obtain ⟨j, hj⟩ : ∃ j, (fibreDifference C f k (W j)).1 Z.isIrreducible.genericPoint ≠ 0 := by
+  obtain ⟨j, hj⟩ : ∃ j, (fibreDifference C f k (W j)).val Z.isIrreducible.genericPoint ≠ 0 := by
     by_contra! h
     exact hZ ((finsum_congr h).trans finsum_zero)
-  exact (mem_cyclesOfDimension C f k _).1 (fibreDifference C f k (W j)).2 Z hj
+  exact (mem_cyclesOfDimension C f k _).1 (fibreDifference C f k (W j)).property Z hj
 
 /-! ### The one-member obligation -/
 
@@ -137,7 +137,7 @@ carrier. -/
 def FibreCyclesRationallyEquivalentWithin : Prop :=
   ∀ W : (projectiveLineProduct f).IdealSheafData, IsIntegral W.subscheme →
     (∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1) →
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1) →
     ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection f) →
     ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f) →
     IsRationallyEquivalentToZeroWithin C f k (fibreDifference C f k W) (fibreCarrier C f W)

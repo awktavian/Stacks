@@ -109,7 +109,7 @@ theorem exists_isZero_h1_transitionIdeal [IsNoetherianRing A] [IsProper (q 0)]
   have : ∀ k, IsClosedImmersion (t k) := isClosedImmersion_transition q t hcart
   let := hL 0
   obtain ⟨s, hs⟩ := (IsNoetherian.noetherian I : I.FG)
-  have ha : ∀ x : (s : Set A), (x : A) ∈ I := fun x => hs ▸ Ideal.subset_span x.2
+  have ha : ∀ x : (s : Set A), (x : A) ∈ I := fun x => hs ▸ Ideal.subset_span x.property
   have hspan : Ideal.span (Set.range (fun x : (s : Set A) => (x : A))) = I := by
     rw [Subtype.range_coe]; exact hs
   obtain ⟨d₀, hd₀⟩ := exists_isZero_Hgroup_towerModule q t hcart (fun x : (s : Set A) => (x : A))

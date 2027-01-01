@@ -78,7 +78,7 @@ family* when the corresponding family of natural transformations is an étale co
 sense of Stacks 041E. -/
 abbrev IsEtaleCoveringFamily (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (E : Covering (AlgebraicSpaces B S hS)) : Prop :=
-  IsEtaleCovering B S hS (fun i => (E.2.X i).1) (fun i => (E.2.f i).hom)
+  IsEtaleCovering B S hS (fun i => (E.2.X i).obj) (fun i => (E.2.f i).hom)
 
 end Space
 

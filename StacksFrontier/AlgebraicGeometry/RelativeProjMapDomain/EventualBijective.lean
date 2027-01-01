@@ -162,8 +162,8 @@ public theorem isIso_relativeMapHom_of_eventually_isIso
     (hψ : ∀ᶠ d : ℕ in atTop, IsIso (ψ.app (d : ℤ))) :
     IsIso (Tag07ZGMorphism.relativeMapHom ψ) :=
   Tag07ZGMorphism.of_forall_chart ψ (P := MorphismProperty.isomorphisms Scheme.{u}) fun V =>
-    RelativeProjChain.isIso_mapHom_of_eventually_bijective (A.grading V.1) (B.grading V.1)
-      (ψ.sectionHom V.1) (eventually_bijective_gradedAddHom ψ hψ V.1)
+    RelativeProjChain.isIso_mapHom_of_eventually_bijective (A.grading V.val) (B.grading V.val)
+      (ψ.sectionHom V.val) (eventually_bijective_gradedAddHom ψ hψ V.val)
 
 /-! ### The maps on twists -/
 

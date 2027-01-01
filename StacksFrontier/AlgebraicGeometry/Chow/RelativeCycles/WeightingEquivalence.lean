@@ -56,17 +56,18 @@ variable {X S : Scheme.{u}} (f : X ⟶ S)
 `w_α : X → ℤ` is a weighting of `f`. -/
 @[stacks 0H5P "clause (1): the map attached to a relative zero-cycle is a weighting"]
 theorem isWeighting_relativeCycleWeight (α : relativeCycles f 0) :
-    IsWeighting f (relativeCycleWeight f α.1) := by
-  refine isWeighting_relativeCycleWeight_of_dvr_case f α.1
-    ((mem_relativeCycles f 0 α.1).1 α.2) (fun R _ _ _ c ↦ ?_) (fun R _ _ _ W p _ _ _ γ hγ ↦ ?_)
-  · exact relativeCycleWeight_baseChangeFamily f c α.1
+    IsWeighting f (relativeCycleWeight f α.val) := by
+  refine isWeighting_relativeCycleWeight_of_dvr_case f α.val
+    ((mem_relativeCycles f 0 α.val).1 α.property) (fun R _ _ _ c ↦ ?_)
+        (fun R _ _ _ W p _ _ _ γ hγ ↦ ?_)
+  · exact relativeCycleWeight_baseChangeFamily f c α.val
   · exact isWeighting_relativeCycleWeight_of_isDiscreteValuationRing p γ hγ
 
 /-- A family of cycles whose weight is `n·w` for a weighting `w` is a relative zero-cycle. -/
 private theorem exists_relativeCycle_of_weight_eq_nsmul [CompactSpace X] (w : X → ℤ)
     (hw : IsWeighting f w) (n : ℕ)
     (c : FamilyOfCycles f 0) (hc : ∀ x, relativeCycleWeight f c x = n * w x) :
-    ∃ α : relativeCycles f 0, ∀ x, (n : ℤ) * w x = relativeCycleWeight f α.1 x :=
+    ∃ α : relativeCycles f 0, ∀ x, (n : ℤ) * w x = relativeCycleWeight f α.val x :=
   ⟨⟨c, (mem_relativeCycles f 0 _).2 (isRelativeCycle_of_relativeCycleWeight_eq_nsmul f w hw n c hc
     (fun _ _ _ _ d ↦ relativeCycleWeight_baseChangeFamily f d _) fun _ _ _ _ d γ hγ ↦
       isWeighting_relativeCycleWeight_of_isDiscreteValuationRing (pullback.snd f d) γ hγ)⟩,
@@ -81,7 +82,7 @@ relative zero-cycle, for a quasi-compact source"]
 theorem exists_relativeCycle_nsmul_eq_relativeCycleWeight [CompactSpace X] (w : X → ℤ)
     (hw : IsWeighting f w) :
     ∃ (n : ℕ) (α : relativeCycles f 0), 0 < n ∧
-      ∀ x : X, (n : ℤ) * w x = relativeCycleWeight f α.1 x := by
+      ∀ x : X, (n : ℤ) * w x = relativeCycleWeight f α.val x := by
   obtain ⟨n, hnpos, hfin, hdvd⟩ := AlgebraicGeometry.exists_pos_forall_finInsepDegree_dvd f
   obtain ⟨α, hα⟩ := exists_relativeCycle_of_weight_eq_nsmul f w hw n _
     (relativeCycleWeight_cycleOfWeighting f w n hfin hdvd)
@@ -95,7 +96,7 @@ theorem exists_relativeCycle_primePow_nsmul_eq_relativeCycleWeight [CompactSpace
     [Fact p.Prime] (σ : S ⟶ Spec (CommRingCat.of (ULift.{u} (ZMod p)))) (w : X → ℤ)
     (hw : IsWeighting f w) :
     ∃ (e : ℕ) (α : relativeCycles f 0), 0 < p ^ e ∧
-      ∀ x : X, ((p ^ e : ℕ) : ℤ) * w x = relativeCycleWeight f α.1 x := by
+      ∀ x : X, ((p ^ e : ℕ) : ℤ) * w x = relativeCycleWeight f α.val x := by
   obtain ⟨e, hfin, hdvd⟩ := AlgebraicGeometry.exists_primePow_forall_finInsepDegree_dvd f p
     (AlgebraicGeometry.expChar_residueField_of_over_zmod p σ)
   obtain ⟨α, hα⟩ := exists_relativeCycle_of_weight_eq_nsmul f w hw (p ^ e) _

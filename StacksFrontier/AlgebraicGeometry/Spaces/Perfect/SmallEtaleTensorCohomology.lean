@@ -21,6 +21,8 @@ short exact sequences `0 → ℱ₁ → ℱ₂ → ℱ₃ → 0`, for an arbitra
 * `AlgebraicGeometry.Space.extPerfectExtGroupDelta`: the boundary maps of `Ext^i(E, 𝒢^• ⊗ f^*ℱ)`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(R)` for `R`-modules.
@@ -34,9 +36,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
 attribute [local instance] pointTopology
 attribute [local instance 20000] ModuleCat.hasDerivedCategory
@@ -49,10 +48,10 @@ abbrev smallEtaleTensorCohomology
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (F : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (i : ℤ) :
     AddCommGrpCat.{u + 1} :=
-  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
       AddCommGrpCat.{u + 1}).obj (((DerivedCategory.homologyFunctor
-        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).shift i).obj
-      ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).obj
+        (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) 0).shift i).obj
+      ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).obj
         (((smallEtaleDerivedTensor B S hS Y).obj K).obj (extPerfectSingle B S hS F))))
 
 /-- **The map `H^i(Y, K ⊗^L ℱ) ⟶ H^i(Y, K ⊗^L ℱ')` induced by `ℱ ⟶ ℱ'`.** -/
@@ -60,10 +59,10 @@ abbrev smallEtaleTensorCohomologyMap
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     {F F' : SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)} (q : F ⟶ F') (i : ℤ) :
     smallEtaleTensorCohomology B S hS K F i ⟶ smallEtaleTensorCohomology B S hS K F' i :=
-  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
     AddCommGrpCat.{u + 1}).map (((DerivedCategory.homologyFunctor
-      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).shift i).map
-    ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).map
+      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) 0).shift i).map
+    ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).map
       (((smallEtaleDerivedTensor B S hS Y).obj K).map (extPerfectSingleMap B S hS q))))
 
 /-- **The boundary map `H^i(Y, K ⊗^L ℱ₃) ⟶ H^{i+1}(Y, K ⊗^L ℱ₁)`** of a short exact sequence
@@ -74,10 +73,10 @@ abbrev smallEtaleTensorCohomologyDelta
     (T : ShortComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hT : T.ShortExact) (i j : ℤ) (h : i + 1 = j) :
     smallEtaleTensorCohomology B S hS K T.X₃ i ⟶ smallEtaleTensorCohomology B S hS K T.X₁ j :=
-  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2))
+  (forget₂ (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property))
     AddCommGrpCat.{u + 1}).map ((DerivedCategory.homologyFunctor
-      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.1 Y.2)) 0).homologySequenceδ
-    ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.1 Y.2).mapTriangle.obj
+      (ModuleCat.{u + 1} (globalSectionRingSmallEtale B S hS Y.obj Y.property)) 0).homologySequenceδ
+    ((derivedModuleGlobalSectionsSmallEtaleAtModel B S hS Y.obj Y.property).mapTriangle.obj
       (((smallEtaleDerivedTensor B S hS Y).obj K).mapTriangle.obj
         (DerivedCategory.triangleOfSES (hT.map_of_exact (HomologicalComplex.single
           (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) (ComplexShape.up ℤ)

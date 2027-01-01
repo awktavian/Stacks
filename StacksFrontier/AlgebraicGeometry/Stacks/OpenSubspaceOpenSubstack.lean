@@ -95,14 +95,14 @@ theorem isOpenImmersion_algebraicSpaceStackMap_of_isOpenImmersion
   have : (Space.openImmersionProperty B S hS).IsLocalAtTarget
       (Space.Topology.fppf.precoverage.{u, u} B S hS) :=
     Space.openImmersion_isLocalAtTarget_fppf.{u, u} B S hS
-  have hrep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS g).1.hom :=
+  have hrep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS g).val.hom :=
     isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-      (associatedMap B S hS g).1
+      (associatedMap B S hS g).val
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS T hT)
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS G hG)
   refine ⟨hrep, ?_⟩
   refine (hasRelativeProperty_iff_prop_representingMap.{u, u} B S hS
-    (Space.openImmersionProperty B S hS) (associatedMap B S hS g).1 hrep T G hT hG
+    (Space.openImmersionProperty B S hS) (associatedMap B S hS g).val hrep T G hT hG
     (StacksRepresentableCFG.EquivalenceOver.refl _)
     (StacksRepresentableCFG.EquivalenceOver.refl _)).mpr ?_
   rw [representingMap_associatedMap B S hS T G g]

@@ -103,7 +103,7 @@ the base thickening, whereas `compatibilityObstruction` takes values in the sect
 the reduction of **Stacks 08UG**, while here the base thickening lives on the site of `ℬ` and the
 source thickening on the site of `𝒞`, with `f` between them.
 
-**Universes.** The source ringed topos is `AlgebraicGeometry.RingedTopos.{u, u, u}`, inherited
+**Universes.** The source ringed topos is `AlgebraicGeometry.RingedSite.{u, u, u}`, inherited
 from `classesEquivExt`; the base ringed topos, the ambient pretriangulated category and the
 comparison group are unconstrained.
 
@@ -118,7 +118,7 @@ comparison group are unconstrained.
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated ZeroObject
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open AlgebraicGeometry.RingedSpaceThickening
 open Stacks.Sheaves.Differentials (underlyingRingSheaf)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
@@ -127,7 +127,7 @@ universe u v' u' w' v₃ u₃
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -138,7 +138,7 @@ variable {X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
 
 /-- The base ringed topos `(Sh(ℬ), 𝒪_{ℬ'})` carrying the thickened structure sheaf: the site of
 the base with `baseExtension` as its sheaf of rings. -/
-abbrev thickenedBase : RingedTopos.{v', u', w'} :=
+abbrev thickenedBase : RingedSite.{u', v', w'} :=
   { C := B.C, J := B.J, O := S.baseExtension }
 
 /-- The composite `t ∘ f : (Sh(𝒞), 𝒪) ⟶ (Sh(ℬ), 𝒪_{ℬ'})`: the morphism of the problem followed
@@ -253,17 +253,17 @@ def solutionEquivSquareZero :
          rw [map_zero, map_zero]
          rfl }, P.baseMap_ideal⟩
   invFun Q :=
-    { extension := Q.1.extension
-      reduction := Q.1.reduction
-      locallySurjective := Q.1.locallySurjective
-      squareZero := Q.1.squareZero
-      baseMap := Q.1.baseMap
+    { extension := Q.val.extension
+      reduction := Q.val.reduction
+      locallySurjective := Q.val.locallySurjective
+      squareZero := Q.val.squareZero
+      baseMap := Q.val.baseMap
       baseMap_reduction :=
-        Q.1.baseMap_reduction.trans S.toThickenedBase_map_id_comp
-      kernelInclusion := Q.1.kernelInclusion
-      kernelZero := Q.1.kernelZero
-      kernelUniversal := Q.1.kernelUniversal
-      baseMap_ideal := Q.2 }
+        Q.val.baseMap_reduction.trans S.toThickenedBase_map_id_comp
+      kernelInclusion := Q.val.kernelInclusion
+      kernelZero := Q.val.kernelZero
+      kernelUniversal := Q.val.kernelUniversal
+      baseMap_ideal := Q.property }
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -271,8 +271,8 @@ def solutionEquivSquareZero :
 solutions over the thickened base. -/
 def isoSquareZero {P₁ P₂ : S.CompatibleFirstOrderThickening}
     (e : CompatibleFirstOrderThickening.Iso P₁ P₂) :
-    CompatibleFirstOrderThickening.Iso (S.solutionEquivSquareZero P₁).1
-      (S.solutionEquivSquareZero P₂).1 where
+    CompatibleFirstOrderThickening.Iso (S.solutionEquivSquareZero P₁).val
+      (S.solutionEquivSquareZero P₂).val where
   hom := e.hom
   reduction_comm := e.reduction_comm
   baseMap_comm := e.baseMap_comm
@@ -281,8 +281,8 @@ def isoSquareZero {P₁ P₂ : S.CompatibleFirstOrderThickening}
 /-- An isomorphism of the solutions over the thickened base, read as one of the solutions of the
 original problem. -/
 def isoOfSquareZero {P₁ P₂ : S.CompatibleFirstOrderThickening}
-    (e : CompatibleFirstOrderThickening.Iso (S.solutionEquivSquareZero P₁).1
-      (S.solutionEquivSquareZero P₂).1) :
+    (e : CompatibleFirstOrderThickening.Iso (S.solutionEquivSquareZero P₁).val
+      (S.solutionEquivSquareZero P₂).val) :
     CompatibleFirstOrderThickening.Iso P₁ P₂ where
   hom := e.hom
   reduction_comm := e.reduction_comm
@@ -293,8 +293,8 @@ def isoOfSquareZero {P₁ P₂ : S.CompatibleFirstOrderThickening}
 solutions over the thickened base are. -/
 theorem isomorphic_iff_squareZero (P₁ P₂ : S.CompatibleFirstOrderThickening) :
     CompatibleFirstOrderThickening.Isomorphic P₁ P₂ ↔
-      CompatibleFirstOrderThickening.Isomorphic (S.solutionEquivSquareZero P₁).1
-        (S.solutionEquivSquareZero P₂).1 :=
+      CompatibleFirstOrderThickening.Isomorphic (S.solutionEquivSquareZero P₁).val
+        (S.solutionEquivSquareZero P₂).val :=
   ⟨fun h => h.elim fun e => ⟨S.isoSquareZero e⟩,
     fun h => h.elim fun e => ⟨S.isoOfSquareZero e⟩⟩
 
@@ -437,7 +437,7 @@ theorem isCompatibleWithIdeal_iff_idealObstruction_eq_zero
   constructor
   · intro hc
     refine funext fun U => funext fun a => ?_
-    show S.idealObstruction Q U a = (0 : S.G.val.obj U)
+    change S.idealObstruction Q U a = (0 : S.G.val.obj U)
     refine S.kincl_injective Q U ?_
     rw [S.kincl_idealObstruction Q U a, S.kincl_zero, S.idealDifference_eq, hc U a, sub_self]
   · intro hz U a
@@ -518,7 +518,13 @@ extension induces `c` exactly when its obstruction vanishes is
 `isCompatibleWithIdeal_iff_idealObstruction_eq_zero`, and the obstruction descends to `Ext¹`
 through `idealObstruction_of_iso`. The hypotheses are exactly those of `classesEquivExt`; see the
 implementation notes of this file. -/
-@[stacks 0GQ9 "the canonical bijection between the isomorphism classes of solutions of the problem of 08UF and the fibre over 0 of `compatibilityObstruction` on Ext¹ of a FIXED presentation. Carried: ONLY the five inputs of Tag 0GQ5 at the trivial-ideal problem. The cutting-out condition is PROVED, not assumed: the obstruction is the sectionwise difference between the map a square-zero extension of f⁻¹O_B'-algebras induces on f⁻¹J and the prescribed c, read in G, and it is shown to depend only on the Ext class. It is NOT the source's comparison map, whose target Ext¹(Lf^*NL_{O_B/O_B'}, G) needs the derived pullback Lf^*, absent from the library"]
+@[stacks 0GQ9 "the canonical bijection between the isomorphism classes of solutions of the problem \
+of 08UF and the fibre over 0 of `compatibilityObstruction` on Ext¹ of a FIXED presentation. \
+Carried: ONLY the five inputs of Tag 0GQ5 at the trivial-ideal problem. The cutting-out condition \
+is PROVED, not assumed: the obstruction is the sectionwise difference between the map a \
+square-zero extension of f⁻¹O_B'-algebras induces on f⁻¹J and the prescribed c, read in G, and it \
+is shown to depend only on the Ext class. It is NOT the source's comparison map, whose target \
+Ext¹(Lf^*NL_{O_B/O_B'}, G) needs the derived pullback Lf^*, absent from the library"]
 def classesEquivFibre
     (P : NaiveCotangentTwoTerm single)
     (xi : S.squareZeroProblem.CompatibleFirstOrderThickening →

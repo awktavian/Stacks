@@ -91,7 +91,7 @@ variable {ι : Type v} {X : Scheme.{u}} {L : ι → X.Modules}
 theorem isInvertibleModule_tensorPow (hL : X.IsAmpleFamily L) (i : ι) (n : ℕ) :
     Stacks.Ample.IsInvertibleModule X (X.tensorPow (L i) n) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible
-    X.presheaf X.ringCatSheaf.2 _).mp
+    X.presheaf X.ringCatSheaf.property _).mp
       (Stacks.AlgebraicGeometry.ProjRepresentsF1.isInvertible_tensorPowerNat (L i)
         (hL.isInvertible i) n)
 
@@ -246,7 +246,7 @@ theorem IsRegular.hasResolutionProperty (X : Scheme.{u}) [CompactSpace X]
     fun x _ => Set.mem_iUnion.mpr ⟨x, hUmem x⟩
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : X => (U x : Set X))
     (fun x => (U x).isOpen) hcov
-  let ξ : Fin t.card → X := fun k => (t.equivFin.symm k).1
+  let ξ : Fin t.card → X := fun k => (t.equivFin.symm k).val
   refine hasResolutionProperty_of_isNoetherian_of_isEffectiveCartierDivisor
     (fun k => U (ξ k)) (fun k => D (ξ k)) (fun k => hUaff (ξ k)) ?_ (fun k => hDeff (ξ k))
     (fun k => hDsupp (ξ k))

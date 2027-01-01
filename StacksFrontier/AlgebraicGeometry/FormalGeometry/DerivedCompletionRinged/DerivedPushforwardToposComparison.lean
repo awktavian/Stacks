@@ -45,7 +45,6 @@ universe u
 namespace AlgebraicGeometry.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 
 variable {X Y : RingedSite.{u, u, u}} (f : RingedSite.Hom X Y)

@@ -83,7 +83,7 @@ public theorem bijective_heckeFamily_inv_smul (hd : IsHeckeDataAt v π lam g₀ 
         · rw [_root_.mul_inv_rev, mul_smul, smul_lattice, smul_lattice, smul_lattice,
             standard_lattice, h₁]
           exact (isHeckeSublattice_translate_iff _).2
-            (isHeckeSublattice_heckeSublattice k hd.isUniformizer hd.isResidueSystem j)⟩ :
+            (isHeckeSublattice_heckeSublattice k hd.isUniformizer j)⟩ :
         {Λ' : AdelicLattice K 2 // IsHeckeNeighbour v (x⁻¹ • standard K 2) Λ'}) := by
   have hloc := bijective_heckeSublattice_translate k hd.isUniformizer hd.isResidueSystem
     (glAt K 2 v x⁻¹)
@@ -94,18 +94,19 @@ public theorem bijective_heckeFamily_inv_smul (hd : IsHeckeDataAt v π lam g₀ 
       (glAt_heckeFamily_inv k hd j).1, ← translate_mul]
   refine ⟨fun j j' hjj' => hloc.1 (Subtype.ext ?_), fun Λ' => ?_⟩
   · have := congrArg (fun Λ : {Λ' : AdelicLattice K 2 //
-      IsHeckeNeighbour v (x⁻¹ • standard K 2) Λ'} => Λ.1.lattice v) hjj'
+      IsHeckeNeighbour v (x⁻¹ • standard K 2) Λ'} => Λ.val.lattice v) hjj'
     simpa only [hv] using this
-  · obtain ⟨j, hj⟩ := hloc.2 ⟨Λ'.1.lattice v, by
-      have := Λ'.2.2
+  · obtain ⟨j, hj⟩ := hloc.2 ⟨Λ'.val.lattice v, by
+      have := Λ'.property.2
       rwa [smul_lattice, standard_lattice] at this⟩
     refine ⟨j, Subtype.ext (AdelicLattice.ext (funext fun w => ?_))⟩
     by_cases hw : w = v
     · subst hw
       rw [hv]
       exact congrArg Subtype.val hj
-    · show ((heckeFamily g₀ g j * x)⁻¹ • standard K 2).lattice w = Λ'.1.lattice w
-      rw [Λ'.2.1 w hw, _root_.mul_inv_rev, mul_smul, smul_lattice, smul_lattice, smul_lattice,
+    · change ((heckeFamily g₀ g j * x)⁻¹ • standard K 2).lattice w = Λ'.val.lattice w
+      rw [Λ'.property.1 w hw, _root_.mul_inv_rev, mul_smul, smul_lattice, smul_lattice,
+          smul_lattice,
         standard_lattice, (glAt_heckeFamily_inv k hd j).2 w hw, translate_one]
 
 include k in
@@ -115,10 +116,10 @@ include k in
 public theorem heckeOperator_eq_finsum {Λ : Type w} [AddCommMonoid Λ]
     (hd : IsHeckeDataAt v π lam g₀ g) (F : AdelicLattice K 2 → Λ) (x : GL (Fin 2) (AdeleRing K)) :
     heckeOperator g₀ g (fun y => F (y⁻¹ • standard K 2)) x =
-      ∑ᶠ Λ' : {Λ' : AdelicLattice K 2 // IsHeckeNeighbour v (x⁻¹ • standard K 2) Λ'}, F Λ'.1 := by
+      ∑ᶠ Λ' : {Λ' : AdelicLattice K 2 // IsHeckeNeighbour v (x⁻¹ • standard K 2) Λ'}, F Λ'.val := by
   rw [heckeOperator_eq_sum, ← finsum_eq_sum_of_fintype]
   exact finsum_comp_equiv (Equiv.ofBijective _ (bijective_heckeFamily_inv_smul k hd x))
-    (f := fun Λ' => F Λ'.1)
+    (f := fun Λ' => F Λ'.val)
 
 end AdelicLattice
 

@@ -73,8 +73,8 @@ monomorphism of schemes.
 `Crystalline.GlobalCrystallineSituation.mono_restrictι` of
 `StacksFrontier/AlgebraicGeometry/Crystalline/BigSite/SituationRestrict.lean` is this instance for
 the divided power base of a crystalline situation; it is `DividedPowerScheme.mono_of_mono_hom` of
-`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Functoriality.lean`, which this file does not
-import, applied there.  The two overlap and should be merged once the import graph allows it. -/
+`StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Functoriality.lean`, which this file does
+not import, applied there.  The two overlap and should be merged once the import graph allows it. -/
 instance mono_restrictι (V : Y.scheme.Opens) : Mono (Y.restrictι V) where
   right_cancellation {_} _ _ h :=
     Hom.ext ((cancel_mono V.ι).1 (congrArg Hom.hom h))
@@ -88,7 +88,7 @@ definition one whose image under `g` lies in `V`. -/
 theorem range_restrictι_comp_subset :
     Set.range (X.restrictι (g.hom ⁻¹ᵁ V) ≫ g).hom.base ⊆ (V : Set Y.scheme) := by
   rintro _ ⟨x, rfl⟩
-  exact x.2
+  exact x.property
 
 /-- **The restriction of a morphism of divided power schemes to the preimage of an open of the
 target**, the factorization of `X|_{g⁻¹V} ⟶ X ⟶ Y` through `Y|_V` given by
@@ -109,11 +109,11 @@ theorem range_subset_preimage_of_restrictι_comp {a : Z ⟶ Y.restrict V} {b : Z
     (h : a ≫ Y.restrictι V = b ≫ g) :
     Set.range b.hom.base ⊆ ((g.hom ⁻¹ᵁ V : X.scheme.Opens) : Set X.scheme) := by
   rintro _ ⟨z, rfl⟩
-  have hz : g.hom.base (b.hom.base z) = (a.hom.base z).1 :=
+  have hz : g.hom.base (b.hom.base z) = (a.hom.base z).val :=
     congrArg (fun k : Z ⟶ Y ↦ k.hom.base z) h.symm
-  show g.hom.base (b.hom.base z) ∈ V
+  change g.hom.base (b.hom.base z) ∈ V
   rw [hz]
-  exact (a.hom.base z).2
+  exact (a.hom.base z).property
 
 /-- **Restriction to an open is a fibre square of divided power schemes**: the restriction of `X`
 to the preimage of an open `V` of `Y` is the fibre product of `g : X ⟶ Y` with `Y|_V ⟶ Y`.

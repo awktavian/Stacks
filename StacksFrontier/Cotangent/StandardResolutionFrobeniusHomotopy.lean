@@ -587,7 +587,7 @@ private noncomputable def cylinderBoundaryEvaluation (hp : p.Prime) (A : Type u)
     (B : CommAlgCat.{max u v} A) (hA : (p : A) = 0) :
     (resolutionCylinderBoundary.{u, v} A B : SSet.{max u v}) ⟶
       (standardResolution.{u, max u v} A B).left ⋙ forget (CommAlgCat.{max u v} A) where
-  app n := ↾fun x => (endpointEndo p hp A B hA (x.1.2.toOrderHom 0)).app n x.1.1
+  app n := ↾fun x => (endpointEndo p hp A B hA (x.val.2.toOrderHom 0)).app n x.val.1
   naturality {n m} f := by
     apply ConcreteCategory.hom_ext
     intro z
@@ -746,24 +746,24 @@ private theorem PolynomialHomotopyStage.augmentation_apply
     {hA : (p : A) = 0} {d : ℕ} (h : PolynomialHomotopyStage.{u, v} p hp A B hA d)
     (n : SimplexCategoryᵒᵖ) (x : (resolutionCylinderFiltration A B d).obj n) :
     standardResolutionAugmentationHom A B n (h.hom.app n x) =
-      (standardResolutionAugmentationHom A B n x.1.1) ^ p := by
+      (standardResolutionAugmentationHom A B n x.val.1) ^ p := by
   let f : n ⟶ op ⦋0⦌ := (SimplexCategory.const ⦋0⦌ n.unop 0).op
-  have ht : (resolutionCylinder A B).map f x.1 =
-      ((standardResolution.{u, max u v} A B).left.map f x.1.1,
-        SimplexCategory.const ⦋0⦌ ⦋1⦌ (x.1.2.toOrderHom 0)) := by
-    change (_, (SimplexCategory.const ⦋0⦌ n.unop 0) ≫ x.1.2) = (_, _)
+  have ht : (resolutionCylinder A B).map f x.val =
+      ((standardResolution.{u, max u v} A B).left.map f x.val.1,
+        SimplexCategory.const ⦋0⦌ ⦋1⦌ (x.val.2.toOrderHom 0)) := by
+    change (_, (SimplexCategory.const ⦋0⦌ n.unop 0) ≫ x.val.2) = (_, _)
     exact congrArg (fun t =>
-      ((standardResolution.{u, max u v} A B).left.map f x.1.1, t))
-      (SimplexCategory.const_comp ⦋0⦌ x.1.2 0)
+      ((standardResolution.{u, max u v} A B).left.map f x.val.1, t))
+      (SimplexCategory.const_comp ⦋0⦌ x.val.2 0)
   have he : (standardResolution.{u, max u v} A B).left.map f (h.hom.app n x) =
-      (endpointEndo p hp A B hA (x.1.2.toOrderHom 0)).app (op ⦋0⦌)
-        ((standardResolution.{u, max u v} A B).left.map f x.1.1) := by
-    rw [h.naturality_apply p f x.1 x.2]
-    have heq : (⟨(resolutionCylinder A B).map f x.1,
-        (resolutionCylinderFiltration A B d).map f x.2⟩ :
+      (endpointEndo p hp A B hA (x.val.2.toOrderHom 0)).app (op ⦋0⦌)
+        ((standardResolution.{u, max u v} A B).left.map f x.val.1) := by
+    rw [h.naturality_apply p f x.val x.property]
+    have heq : (⟨(resolutionCylinder A B).map f x.val,
+        (resolutionCylinderFiltration A B d).map f x.property⟩ :
         (resolutionCylinderFiltration A B d).obj (op ⦋0⦌)) =
-      ⟨((standardResolution.{u, max u v} A B).left.map f x.1.1,
-        SimplexCategory.const ⦋0⦌ ⦋1⦌ (x.1.2.toOrderHom 0)),
+      ⟨((standardResolution.{u, max u v} A B).left.map f x.val.1,
+        SimplexCategory.const ⦋0⦌ ⦋1⦌ (x.val.2.toOrderHom 0)),
         cylinder_constant_mem A B d _ _ _⟩ := Subtype.ext ht
     rw [heq, h.endpoint]
   rw [← augmentation_map_apply A B f, he, endpointEndo_augmentation, augmentation_map_apply]
@@ -826,14 +826,14 @@ private theorem PolynomialHomotopyStage.ringMaps_agree_on_filtration
         (resolutionCylinderFiltration A B d).obj _),
       F t (resolutionVariable A B d v) = h.hom.app _ ⟨(resolutionVariable A B d v, t), hv⟩) :
     ∀ z : (resolutionCylinderFiltration A B d).obj (op ⦋d⦌),
-      F z.1.2 z.1.1 = h.hom.app _ z := by
+      F z.val.2 z.val.1 = h.hom.app _ z := by
   rintro ⟨⟨x, t⟩, hx⟩
   change (x, t) ∈ Set.range ((resolutionCylinderBoundary A B).ι.app _) ∨
     (x, t) ∈ ((resolutionCylinder A B).skeleton d).obj _ at hx
   rcases hx with hx | hx
   · obtain ⟨z, hz⟩ := hx
     have hb : ∃ b : Fin 2, t = SimplexCategory.const ⦋d⦌ ⦋1⦌ b := by
-      obtain ⟨b, hb⟩ : ∃ b : Fin 2, z.1.2 = SimplexCategory.const ⦋d⦌ ⦋1⦌ b := z.2
+      obtain ⟨b, hb⟩ : ∃ b : Fin 2, z.val.2 = SimplexCategory.const ⦋d⦌ ⦋1⦌ b := z.property
       exact ⟨b, (congrArg Prod.snd hz).symm.trans hb⟩
     obtain ⟨b, rfl⟩ := hb
     have he : F (SimplexCategory.const ⦋d⦌ ⦋1⦌ b) =
@@ -966,7 +966,7 @@ private theorem exists_skeleton_extension (X Y : SSet.{v}) (U : X.Subcomplex) (d
         (SSet.boundary d).ι ≫ SSet.yonedaEquiv.symm (F c.simplex)) :
     ∃ H : (SSet.skeletonOfMono U.ι (d + 1) : SSet) ⟶ Y,
       r U.ι d ≫ H = h ∧
-      ∀ x : (SSet.skeletonOfMono U.ι (d + 1)).obj (op ⦋d⦌), H.app _ x = F x.1 := by
+      ∀ x : (SSet.skeletonOfMono U.ι (d + 1)).obj (op ⦋d⦌), H.app _ x = F x.val := by
   classical
   let k : sigmaStdSimplex U.ι d ⟶ Y :=
     Sigma.desc (fun c : Cell U.ι d => SSet.yonedaEquiv.symm (F c.simplex))

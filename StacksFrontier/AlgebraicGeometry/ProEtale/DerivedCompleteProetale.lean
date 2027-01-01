@@ -66,6 +66,8 @@ completeness `isDerivedComplete_iff_homology` applies to.
 * [Stacks Project, Tag 09BY](https://stacks.math.columbia.edu/tag/09BY)
 -/
 
+attribute [local instance] AlgebraicGeometry.ProEtale.constantCoefficientRingMap_isLocallyInjective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -76,11 +78,6 @@ namespace AlgebraicGeometry.ProEtale
 
 attribute [local instance] HasDerivedCategory.standard
 
--- The universe-polymorphic instance `hasSheafify_proetale_addCommGrpCat` asks instance search to
--- solve `max (u + 1) ?v` against the value universe `max (u + 1) r w` of the modules here, which
--- the universe unifier cannot do; the sheafification it would supply is found without it.
-attribute [-instance] AlgebraicGeometry.ProEtale.hasSheafify_proetale_addCommGrpCat
-
 variable (X : Scheme.{u}) (Λ : Type r) [CommRing Λ]
   (J : SheafOfModules.Submodule (SheafOfModules.unit
     ((Stacks.SheafOfModules.Tensor.ringSheaf (constantCoefficientRingedSite.{u, r, w} X Λ).O))))
@@ -88,24 +85,40 @@ variable (X : Scheme.{u}) (Λ : Type r) [CommRing Λ]
 /-- **Stacks 099Q (5) on `X_proét`.** An object of `D(X_proét, Λ)` is derived complete along a
 sheaf of ideals of `\underline{Λ}` exactly when each of its cohomology sheaves is. -/
 theorem isDerivedComplete_iff_homology (K : DerivedSheaves.{u, r, w} X Λ) :
+    haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+      (constantCoefficientRingedSite.{u, r, w} X Λ).J
+    haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+      (constantCoefficientRingedSite.{u, r, w} X Λ).J
     RingedSite.IsDerivedComplete.{u + 1, u, max (u + 1) r w, max r w}
         (constantCoefficientRingedSite.{u, r, w} X Λ) J K ↔
       ∀ p : ℤ, RingedSite.IsDerivedComplete.{u + 1, u, max (u + 1) r w, max r w}
         (constantCoefficientRingedSite.{u, r, w} X Λ) J
         ((DerivedCategory.singleFunctor _ 0).obj
           ((DerivedCategory.homologyFunctor _ p).obj K)) :=
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
   RingedSite.isDerivedComplete_iff_homology_of_sliceTestingFamily.{u + 1, u, max r w} _ J
     (Scheme.ProEt.testingFamily.{max (u + 1) r w} X) K
 
 /-- **Stacks 099Q (1) on `X_proét`.** The derived complete sheaves of modules over
 `\underline{Λ}` form a weak Serre subcategory. -/
 theorem derivedCompleteSheaves_isWeakSerreClass :
+    haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+      (constantCoefficientRingedSite.{u, r, w} X Λ).J
+    haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+      (constantCoefficientRingedSite.{u, r, w} X Λ).J
     ObjectProperty.IsWeakSerreClass
       (fun F : RingedSite.Modules.{u + 1, u, max (u + 1) r w}
           (constantCoefficientRingedSite.{u, r, w} X Λ) =>
         RingedSite.IsDerivedComplete.{u + 1, u, max (u + 1) r w, max r w}
           (constantCoefficientRingedSite.{u, r, w} X Λ) J
           ((DerivedCategory.singleFunctor _ 0).obj F)) :=
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
   RingedSite.derivedCompleteSheaves_isWeakSerreClass_of_sliceTestingFamily.{u + 1, u, max r w} _
     (Scheme.ProEt.testingFamily.{max (u + 1) r w} X) J
 
@@ -117,11 +130,20 @@ theorem isZero_of_isDerivedComplete_of_idealPowerProduct_eq_top
       (J.toSubmodule.obj (op U)).FG)
     (F : RingedSite.Modules.{u + 1, u, max (u + 1) r w}
       (constantCoefficientRingedSite.{u, r, w} X Λ))
-    (hF : RingedSite.IsDerivedComplete.{u + 1, u, max (u + 1) r w, max r w}
-      (constantCoefficientRingedSite.{u, r, w} X Λ) J
-      ((DerivedCategory.singleFunctor _ 0).obj F))
+    (hF :
+      haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+        (constantCoefficientRingedSite.{u, r, w} X Λ).J
+      haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+        (constantCoefficientRingedSite.{u, r, w} X Λ).J
+      RingedSite.IsDerivedComplete.{u + 1, u, max (u + 1) r w, max r w}
+        (constantCoefficientRingedSite.{u, r, w} X Λ) J
+        ((DerivedCategory.singleFunctor _ 0).obj F))
     (hJF : RingedSite.idealPowerProductOfSize.{u + 1, u, max r w} _ J F 1 = ⊤) :
     IsZero F :=
+  haveI := RingedSite.moduleHasSheafify.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
+  haveI := RingedSite.moduleWEqualsLocallyBijective.{u + 1, u, max (u + 1) r w}
+    (constantCoefficientRingedSite.{u, r, w} X Λ).J
   RingedSite.isZero_of_isDerivedComplete_of_idealProduct_eq_top_of_sliceTestingFamily.{u + 1, u,
     max r w} _ (Scheme.ProEt.testingFamily.{max (u + 1) r w} X) J hJ F hF hJF
 
@@ -190,7 +212,7 @@ def idealSheafSection {l : Λ} (hl : l ∈ I) :
 /-- The value of `idealSheafSection` over `V` is the section of `\underline{Λ}` given by `l`. -/
 @[simp]
 theorem idealSheafSection_eval {l : Λ} (hl : l ∈ I) (V : X.ProEt) :
-    ((idealSheafSection.{u, r, w} X Λ I hl).eval (op V)).1 =
+    ((idealSheafSection.{u, r, w} X Λ I hl).eval (op V)).val =
       coefficientSectionsMap.{u, r, w} X Λ V l := rfl
 
 /-- **`I·\underline{Λ}` is locally generated by the generators of `I`.** If `g` generates `I`,
@@ -289,7 +311,7 @@ theorem constantCoefficientIdealSheaf_obj_eq_map (W : X.ProEt)
     rw [htop]; trivial
   refine Submodule.span_induction (p := fun (x : ↥((constantCoefficientIdealSheaf.{u, r, w}
       X Λ I).obj (op W))) _ => (show ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (constantCoefficientRingedSite.{u, r, w} X Λ).O)).obj.obj (op W) from x.1) ∈
+        (constantCoefficientRingedSite.{u, r, w} X Λ).O)).obj.obj (op W) from x.val) ∈
           I.map (coefficientSectionsMap.{u, r, w} X Λ W)) ?_ ?_ ?_ ?_ hmem
   · rintro _ ⟨k, rfl⟩
     exact Ideal.mem_map_of_mem _ (hgI k.down)

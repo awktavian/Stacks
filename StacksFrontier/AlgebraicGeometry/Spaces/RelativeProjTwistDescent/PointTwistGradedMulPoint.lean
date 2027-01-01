@@ -116,7 +116,7 @@ variable (s : RelativeProjSituation.{u, m})
 section Point
 
 variable (Px : Presentation s.site s.base s.containsBase s.space.obj s.space.property)
-  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.1)
+  (T : BigFppfOver s.site s.base s.containsBase) (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- **The base change identification of Stacks 084D is unital**: for a scheme point
 `f : T ⟶ X`, the identification `(T ×_X P ⟶ P)^*𝒪_P(0) ≅ 𝒪(0)^a` of

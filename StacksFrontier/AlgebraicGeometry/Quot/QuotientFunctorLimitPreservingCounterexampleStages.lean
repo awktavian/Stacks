@@ -396,7 +396,7 @@ def isColimitFractionCocone : IsColimit fractionCocone.{u} := by
   · intro x
     obtain ⟨x, rfl⟩ : ∃ x' : FractionRing ℚ[X], ULift.up x' = x := ⟨ULift.down x, rfl⟩
     obtain ⟨⟨p, q⟩, rfl⟩ := IsLocalization.mk'_surjective (nonZeroDivisors ℚ[X]) x
-    have hq : (q : ℚ[X]) ≠ 0 := nonZeroDivisors.ne_zero q.2
+    have hq : (q : ℚ[X]) ≠ 0 := nonZeroDivisors.ne_zero q.property
     refine ⟨Opposite.op ⟨q, hq⟩, ULift.up (IsLocalization.mk' (StageRing (q : ℚ[X])) p
       (⟨q, Submonoid.mem_powers _⟩ : Submonoid.powers (q : ℚ[X]))), ?_⟩
     exact congrArg ULift.up (toFraction_mk' hq p).symm

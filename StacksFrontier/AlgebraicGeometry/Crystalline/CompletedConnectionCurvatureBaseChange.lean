@@ -32,6 +32,13 @@ The curvature of a completed connection `∇ : M → M ⊗̂_D Ω¹` is the comp
 * [Stacks Project, Lemma 60.17.5, Tag 07L5](https://stacks.math.columbia.edu/tag/07L5)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open DividedPowers
@@ -60,8 +67,7 @@ public theorem rawDifferential_one_smul_add_wedgeFlip (c : D) (y : M ⊗[D] Om 1
       c • rawDifferential p D Om wedge deRham M nabla hleib 1 y +
         toCompletedTensor p D (Om (1 + 1)) M
           (LinearMap.lTensor M ((wedge 1).flip (dmap c)) y) := by
-  induction y using TensorProduct.induction_on with
-  | zero => simp
+  induction y using TensorProduct.inductionOn with
   | tmul m ω =>
     rw [TensorProduct.smul_tmul', rawDifferential_tmul, rawDifferential_tmul, nabla.leibniz,
       map_add, LinearMap.map_smul, wedgeMap_of_tmul, LinearMap.lTensor_tmul,

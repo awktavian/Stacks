@@ -118,7 +118,7 @@ theorem exists_iso_yoneda_of_eq_range {R U : BigFppfOver B S hS} (j : R ⟶ U)
     · have hinj := (NatTrans.mono_iff_mono_app (yoneda.map j)).1 hmono T
       rw [mono_iff_injective] at hinj
       exact hinj (congrArg Subtype.val hab)
-    · obtain ⟨a, ha⟩ : y.1 ∈ (Subfunctor.range (yoneda.map j)).obj T := hY ▸ y.2
+    · obtain ⟨a, ha⟩ : y.val ∈ (Subfunctor.range (yoneda.map j)).obj T := hY ▸ y.property
       exact ⟨a, Subtype.ext ha⟩
   exact ⟨asIso φ, hφ⟩
 
@@ -232,7 +232,7 @@ theorem cycleClosedPushforward_yoneda_map_apply {R U : BigFppfOver D.site D.base
     rw [h, cycleClosedPushforward_apply_pushforward, hβ,
       Stacks.Chow.algebraicCycle_map_relativeDimension_apply_image C (j₀ ≫ s₀) s₀ j₀ rfl]
   · rw [cycleClosedPushforward_apply_of_forall_ne]
-    · show (0 : ℤ) = ∑ᶠ z ∈ j₀.base ⁻¹' {x}, _
+    · change (0 : ℤ) = ∑ᶠ z ∈ j₀.base ⁻¹' {x}, _
       rw [Set.preimage_singleton_eq_empty.2 hx, finsum_mem_empty]
     · intro Z hZ
       apply hx
@@ -285,7 +285,7 @@ theorem cycleClosedPushforward_principalDivisorCycleCoefficients_yoneda_map
     (f : (rationalFunctions D.site D.base D.base_mem (isAlgebraicSpace_yoneda _ _ _ R))ˣ)
     (g : (Stacks.Chow.rationalFunctions V.subscheme)ˣ)
     (hfg : haveI := isLocallyNoetherian_of_isGood_yoneda D sR hR
-      (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).1
+      (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).val
           (g : Stacks.Chow.rationalFunctions V.subscheme) =
         Stacks.Chow.functionFieldRingEquivOfIso ε (representedFunctionFieldMap _ _ _ R f))
     (x : (BigFppfOver.toScheme D.site D.base D.base_mem).obj U) :
@@ -308,7 +308,7 @@ theorem cycleClosedPushforward_principalDivisorCycleCoefficients_yoneda_map
     (Stacks.Chow.principalCycle _ (representedFunctionFieldMap _ _ _ R f)) _ (fun y => by
       rw [principalDivisorCycleCoefficients_eq_principalCycle D sR hR f,
         IntegralClosedSubspace.schemeGenericPoint_equivSchemePoints_symm])]
-  show _ = AlgebraicCycle.map V.subschemeι _ _ _ x
+  change _ = AlgebraicCycle.map V.subschemeι _ _ _ x
   rw [hfg, Stacks.Chow.map_principalCycle_eq_map_subschemeι_of_iso C s₀ _ V ε hε]
 
 end Pushforward
@@ -390,7 +390,7 @@ theorem IntegralClosedSubspace.exists_principalDivisorPushforward_eq
   have hf' : IsUnit (rationalFunctionsMapIso hR.1 e.symm f) := hf.map _
   let Ψ := (representedFunctionFieldEquiv D.site D.base D.base_mem R).trans
     ((Stacks.Chow.functionFieldRingEquivOfIso ε).trans
-      (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).1.symm)
+      (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).val.symm)
   refine ⟨Units.map Ψ.toMonoidHom hf'.unit, fun x => ?_⟩
   have hij : e.symm.hom ≫ yoneda.map j = W.subspace.ι := by
     rw [← he, Iso.symm_hom, Iso.inv_hom_id_assoc]
@@ -399,7 +399,7 @@ theorem IntegralClosedSubspace.exists_principalDivisorPushforward_eq
     (isClosedImmersion_of_isIso D.site D.base D.base_mem e.symm.hom) hj' W.isClosedSubspace.2, htr]
   exact cycleClosedPushforward_principalDivisorCycleCoefficients_yoneda_map j hj' _ hR s₀ V ε hε
     hf'.unit _ (by
-      show (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).1
+      change (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).val
         (Ψ (rationalFunctionsMapIso hR.1 e.symm f)) = _
       simp only [Ψ, RingEquiv.trans_apply, RingEquiv.apply_symm_apply]
       rfl) x
@@ -439,7 +439,7 @@ theorem IntegralClosedSubspace.exists_cycleClosedPushforward_eq
   have hW := isGood_integralClosedSubspace D sX hX W
   let Ψ := (representedFunctionFieldEquiv D.site D.base D.base_mem R).trans
     ((Stacks.Chow.functionFieldRingEquivOfIso ε).trans
-      (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).1.symm)
+      (Stacks.Chow.rationalFunctionsEquivFunctionField V.subscheme).val.symm)
   let f' := Units.map Ψ.symm.toMonoidHom g
   have htr := cycleClosedPushforward_principalDivisorCycleCoefficients_of_iso D
     (yoneda.map j ≫ sX) hR (W.subspace.ι ≫ sX) hW (isDecentSpace_yoneda _ _ _ R)
@@ -452,7 +452,7 @@ theorem IntegralClosedSubspace.exists_cycleClosedPushforward_eq
     (isClosedImmersion_of_isIso D.site D.base D.base_mem e.hom) W.isClosedSubspace.2 hj']
   exact cycleClosedPushforward_principalDivisorCycleCoefficients_yoneda_map j hj' _ hR s₀ V ε hε
     f' g (by
-      show _ = Stacks.Chow.functionFieldRingEquivOfIso ε
+      change _ = Stacks.Chow.functionFieldRingEquivOfIso ε
         (representedFunctionFieldEquiv D.site D.base D.base_mem R (Ψ.symm g))
       simp only [Ψ, RingEquiv.symm_trans_apply, RingEquiv.apply_symm_apply, RingEquiv.symm_symm]) x
 

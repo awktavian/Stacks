@@ -77,11 +77,11 @@ def HoldsAffineLocally (P : Opens X → Prop) : Prop :=
 theorem exists_cover_of_holdsAffineLocally (P : Opens X → Prop) (hP : HoldsAffineLocally X P) :
     ∃ (ι : Type u) (Y : ι → Opens X), (Opens.grothendieckTopology X).CoversTop Y ∧
       ∀ i, IsAffineOpen (Y i) ∧ P (Y i) := by
-  refine ⟨{ V : Opens X // IsAffineOpen V ∧ P V }, fun p ↦ p.1, ?_, fun p ↦ p.2⟩
+  refine ⟨{ V : Opens X // IsAffineOpen V ∧ P V }, fun p ↦ p.val, ?_, fun p ↦ p.property⟩
   rw [Opens.coversTop_iff]
   refine .mk <| eq_top_iff.2 fun x _ ↦ ?_
   obtain ⟨V, hxV, hPV⟩ := hP x
-  exact Opens.mem_iSup.2 ⟨⟨V, V.2, hPV⟩, hxV⟩
+  exact Opens.mem_iSup.2 ⟨⟨V, V.property, hPV⟩, hxV⟩
 
 /-- A property holding affine locally holds on a family of opens covering `X`. -/
 private theorem exists_cover_of_holdsAffineLocally' (P : Opens X → Prop)

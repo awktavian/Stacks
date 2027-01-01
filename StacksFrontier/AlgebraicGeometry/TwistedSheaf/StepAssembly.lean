@@ -146,7 +146,7 @@ section SuppUniv
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
 
 /-- **The first-difference identity of [Stacks, Tag 0BEM] on a scheme without embedded points,
 for a coherent sheaf of full support without embedded associated points.**
@@ -203,7 +203,7 @@ section Assembly
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
 
 /-- **The first-difference identity of [Stacks, Tag 0BEM] for a coherent sheaf without embedded
 associated points**, on an arbitrary scheme proper over a field, given [Stacks, Tag 02O6].
@@ -235,7 +235,7 @@ theorem isTwistDifferenceStep_hasNoEmbeddedAssociatedPoints [IsProper f]
   have _hG'c : G'.IsCoherent := hG'c
   -- the closed subscheme of Tag 02OM, its structure morphism and the pulled back twisting sheaves
   have hinv : ∀ j, SheafOfModules.IsInvertible
-      (annihilatorIdeal G).subscheme.presheaf (annihilatorIdeal G).subscheme.ringCatSheaf.2
+      (annihilatorIdeal G).subscheme.presheaf (annihilatorIdeal G).subscheme.ringCatSheaf.property
       ((Scheme.Modules.pullback ι).obj (L j)) :=
     fun j => SheafOfModules.isInvertible_pullback ι (L j)
   have hfin' := forall_finiteDimensional_cohomologyOverField_of_isClosedImmersion k f

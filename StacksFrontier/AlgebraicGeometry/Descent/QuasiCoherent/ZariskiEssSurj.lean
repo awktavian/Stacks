@@ -317,7 +317,7 @@ private theorem isIso_pushUnit_homOfLE_app_of_inf_le {S : Scheme.{u}} (Ua W V : 
   refine isIso_pushUnit_app_app Ua.ι (S.homOfLE haW) W.ι (S.homOfLE_ι haW) A V ?_
   rw [Scheme.opensRange_homOfLE]
   intro x hx
-  exact hV ⟨hx, x.2⟩
+  exact hV ⟨hx, x.property⟩
 
 /-- `CategoryTheory.Pseudofunctor.LocallyDiscreteOpToCat.pullHom` for
 `AlgebraicGeometry.modulePullbackPseudofunctor`, written out.  This generalises

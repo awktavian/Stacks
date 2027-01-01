@@ -69,34 +69,34 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The spectrum of the total ring of fractions of the global sections of an affine object of
 the big fppf site is again an object of that site: it is the spectrum of a localization of the
 global sections, which does not increase size beyond the site's cutoff. -/
-theorem contains_specTotalFractionRing (U : BigFppfOver B S hS) [IsAffine U.left.1] :
-    B.Contains (Spec (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))) := by
-  have hU : (Spec (CommRingCat.of Γ(U.left.1, ⊤))).size < B.cutoff := by
+theorem contains_specTotalFractionRing (U : BigFppfOver B S hS) [IsAffine U.left.obj] :
+    B.Contains (Spec (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))) := by
+  have hU : (Spec (CommRingCat.of Γ(U.left.obj, ⊤))).size < B.cutoff := by
     rw [Scheme.size_Spec]
-    exact (Scheme.size_of_isAffine U.left.1) ▸ U.left.2
+    exact (Scheme.size_of_isAffine U.left.obj) ▸ U.left.property
   exact Scheme.size_Spec_lt_of_isLocalization B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
-    (Γ(U.left.1, ⊤))⁰ (FractionRing Γ(U.left.1, ⊤)) hU
+    (Γ(U.left.obj, ⊤))⁰ (FractionRing Γ(U.left.obj, ⊤)) hU
 
 /-- The spectrum of the total ring of fractions of the global sections of an affine object of
 the big fppf site, as an object of that site over `S`. -/
-noncomputable def totalFractionObject (U : BigFppfOver B S hS) [IsAffine U.left.1] :
+noncomputable def totalFractionObject (U : BigFppfOver B S hS) [IsAffine U.left.obj] :
     BigFppfOver B S hS :=
-  Over.mk (⟨U.left.1.fromSpecTotalFractionRing ≫ U.hom.1⟩ :
+  Over.mk (⟨U.left.obj.fromSpecTotalFractionRing ≫ U.hom.hom⟩ :
     B.obj (contains_specTotalFractionRing B S hS U) ⟶ B.obj hS)
 
 /-- The canonical morphism from the spectrum of the total ring of fractions of the global
 sections of an affine object of the big fppf site to that object. -/
-noncomputable def totalFractionObjectMap (U : BigFppfOver B S hS) [IsAffine U.left.1] :
+noncomputable def totalFractionObjectMap (U : BigFppfOver B S hS) [IsAffine U.left.obj] :
     totalFractionObject B S hS U ⟶ U :=
-  Over.homMk (⟨U.left.1.fromSpecTotalFractionRing⟩ :
+  Over.homMk (⟨U.left.obj.fromSpecTotalFractionRing⟩ :
     B.obj (contains_specTotalFractionRing B S hS U) ⟶ U.left)
 
 /-- The underlying morphism of schemes of `totalFractionObjectMap` is the canonical morphism
 `Spec Q(Γ(U, 𝒪_U)) → U`. -/
 @[simp]
-theorem toScheme_map_totalFractionObjectMap (U : BigFppfOver B S hS) [IsAffine U.left.1] :
+theorem toScheme_map_totalFractionObjectMap (U : BigFppfOver B S hS) [IsAffine U.left.obj] :
     (BigFppfOver.toScheme B S hS).map (totalFractionObjectMap B S hS U) =
-      U.left.1.fromSpecTotalFractionRing := rfl
+      U.left.obj.fromSpecTotalFractionRing := rfl
 
 variable {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 
@@ -109,8 +109,8 @@ The point set of a dense open subspace of `X` pulls back to a dense open subset 
 because `|c|` is open by Stacks 03IR, and the image of `Spec Q(Γ(U, 𝒪_U))` in `|U|` consists
 of generic points of irreducible components, which lie in every dense open subset. -/
 theorem factorsThroughDenseOpens_totalFractionObject (hX : IsAlgebraicSpace B S hS X)
-    (U : BigFppfOver B S hS) [IsAffine U.left.1] [IsReduced U.left.1]
-    [IsLocallyNoetherian U.left.1] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c) :
+    (U : BigFppfOver B S hS) [IsAffine U.left.obj] [IsReduced U.left.obj]
+    [IsLocallyNoetherian U.left.obj] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c) :
     FactorsThroughDenseOpens B S hS hX (totalFractionObject B S hS U)
       (yoneda.map (totalFractionObjectMap B S hS U) ≫ c) := by
   intro V hV
@@ -130,12 +130,12 @@ theorem factorsThroughDenseOpens_totalFractionObject (hX : IsAlgebraicSpace B S 
   have hD'dense : Dense (e.symm ⁻¹' D) :=
     hDdense.preimage e.symm.isOpenMap
   rintro y ⟨z, rfl⟩
-  have hmem : U.left.1.fromSpecTotalFractionRing.base
+  have hmem : U.left.obj.fromSpecTotalFractionRing.base
       (schemePointsHomeomorph B S hS (totalFractionObject B S hS U) z) ∈ e.symm ⁻¹' D :=
-    U.left.1.fromSpecTotalFractionRing_mem_of_dense hD'open hD'dense _
+    U.left.obj.fromSpecTotalFractionRing_mem_of_dense hD'open hD'dense _
   have hnat : e (pointsMap B S hS (yoneda.obj (totalFractionObject B S hS U))
       (yoneda.map (totalFractionObjectMap B S hS U)) z) =
-      U.left.1.fromSpecTotalFractionRing.base
+      U.left.obj.fromSpecTotalFractionRing.base
         (schemePointsHomeomorph B S hS (totalFractionObject B S hS U) z) :=
     pointsToScheme_pointsMap B S hS (totalFractionObjectMap B S hS U) z
   rw [← hnat, Set.mem_preimage, e.symm_apply_apply] at hmem
@@ -146,10 +146,10 @@ theorem factorsThroughDenseOpens_totalFractionObject (hX : IsAlgebraicSpace B S 
 total ring of fractions of the global sections of an étale affine chart, obtained by pulling
 rational functions back along the morphism `Spec Q(Γ(U, 𝒪_U)) → X`. -/
 noncomputable def rationalFunctionsToTotalFractionRing (hX : IsAlgebraicSpace B S hS X)
-    (U : BigFppfOver B S hS) [IsAffine U.left.1] [IsReduced U.left.1]
-    [IsLocallyNoetherian U.left.1] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c) :
-    rationalFunctions B S hS hX →+* FractionRing Γ(U.left.1, ⊤) :=
-  ((Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.1, ⊤)))).hom.hom).comp
+    (U : BigFppfOver B S hS) [IsAffine U.left.obj] [IsReduced U.left.obj]
+    [IsLocallyNoetherian U.left.obj] (c : yoneda.obj U ⟶ X) (hc : IsEtale B S hS c) :
+    rationalFunctions B S hS hX →+* FractionRing Γ(U.left.obj, ⊤) :=
+  ((Scheme.ΓSpecIso (CommRingCat.of (FractionRing Γ(U.left.obj, ⊤)))).hom.hom).comp
     (evalSiteRingHom B S hS hX
       (factorsThroughDenseOpens_totalFractionObject B S hS hX U c hc))
 

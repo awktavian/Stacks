@@ -128,17 +128,17 @@ private theorem exists_standardOpenCover_refines (V : X.Opens) (hV : IsAffineOpe
     intro x
     have hxcover : (x : X) ∈ ⨆ i, W.obj i := by
       rw [W.iSup_eq, hWV]
-      exact x.2
+      exact x.property
     obtain ⟨i, hxi⟩ := Opens.mem_iSup.mp hxcover
     obtain ⟨A, hA, hxA, hAW⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open hxi (W.obj i).isOpen
     obtain ⟨A', hA', rfl⟩ := hA
     obtain ⟨f, g, hfg, hxfb⟩ :=
-      exists_basicOpen_le_affine_inter hV hA' x.1 ⟨x.2, hxA⟩
+      exists_basicOpen_le_affine_inter hV hA' x.val ⟨x.property, hxA⟩
     exact ⟨i, f, hfg ▸ (X.basicOpen_le g).trans hAW, hxfb⟩
   choose i₀ f₀ hsub₀ hx₀ using hlocal
   obtain ⟨t, ht⟩ := hV.isCompact.elim_finite_subcover
-    (fun x : V ↦ (X.basicOpen (f₀ x) : Set X)) (fun x ↦ (X.basicOpen (f₀ x)).2)
+    (fun x : V ↦ (X.basicOpen (f₀ x) : Set X)) (fun x ↦ (X.basicOpen (f₀ x)).is_open')
     (fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hx₀ ⟨x, hx⟩⟩)
   let e : t ≃ Fin (Fintype.card t) := Fintype.equivFin t
   refine ⟨Fintype.card t, fun j ↦ f₀ (e.symm j), ?_, hWV.symm, fun j ↦ ⟨i₀ (e.symm j.down), ?_⟩⟩
@@ -181,7 +181,7 @@ private theorem isZero_sheafification_of_isZero_on_affineOpens {S : Scheme.{u}}
       AddCommGrpCat.{u}).obj P) := by
   let J := Opens.grothendieckTopology (TopCat.of S)
   let F := (presheafToSheaf J AddCommGrpCat.{u}).obj P
-  let Ftop : TopCat.Sheaf AddCommGrpCat.{u} (TopCat.of S) := ⟨F.1, F.2⟩
+  let Ftop : TopCat.Sheaf AddCommGrpCat.{u} (TopCat.of S) := ⟨F.obj, F.property⟩
   have hTop : IsZero Ftop := by
     rw [TopCat.Sheaf.isZero_iff_stalkFunctor_obj_isZero]
     intro x
@@ -195,7 +195,7 @@ private theorem isZero_sheafification_of_isZero_on_affineOpens {S : Scheme.{u}}
     (Functor.isZero_iff _).mp
       (Functor.map_isZero (TopCat.Sheaf.forget AddCommGrpCat.{u} (TopCat.of S)) hTop)
   exact IsZero.of_full_of_faithful_of_isZero (sheafToPresheaf J AddCommGrpCat) F
-    ((Functor.isZero_iff F.1).2 hFtop)
+    ((Functor.isZero_iff F.obj).2 hFtop)
 
 /-- **[Stacks, Tag 01XC] in a natural degree.** If `f : X ⟶ S` is an affine morphism of schemes
 and `F` is a quasi-coherent `𝒪_X`-module, then `Rⁿ f_* F` vanishes for every `n > 0`. -/

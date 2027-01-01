@@ -123,14 +123,14 @@ theorem isZero_sheafification_of_isZero_on_basis {T : TopCat.{u}} {B : Set (Open
     IsZero ((presheafToSheaf (Opens.grothendieckTopology T) AddCommGrpCat.{u}).obj P) := by
   set J := Opens.grothendieckTopology (T : Type u) with hJ
   set F := (presheafToSheaf J AddCommGrpCat.{u}).obj P with hF
-  have hStalkSheafify (x : T) : IsZero (TopCat.Presheaf.stalk F.1 x) := by
+  have hStalkSheafify (x : T) : IsZero (TopCat.Presheaf.stalk F.obj x) := by
     refine (Stacks.Cohomology.Affine.isZero_stalk_of_isZero_on_basis hB P hP x).of_iso ?_
     have hUnit : IsIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
         ((sheafificationAdjunction J AddCommGrpCat.{u}).unit.app P)) :=
       TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x AddCommGrpCat.{u} P
     exact (asIso ((TopCat.Presheaf.stalkFunctor AddCommGrpCat.{u} x).map
       ((sheafificationAdjunction J AddCommGrpCat.{u}).unit.app P))).symm
-  have hF1 : IsZero F.1 := isZero_presheaf_of_isZero_stalks ⟨F.1, F.2⟩ hStalkSheafify
+  have hF1 : IsZero F.obj := isZero_presheaf_of_isZero_stalks ⟨F.obj, F.property⟩ hStalkSheafify
   exact IsZero.of_full_of_faithful_of_isZero (sheafToPresheaf J AddCommGrpCat.{u}) F hF1
 
 end Sheafification

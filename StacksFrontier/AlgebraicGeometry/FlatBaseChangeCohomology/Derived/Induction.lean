@@ -265,10 +265,10 @@ theorem baseChangeIsIso_ι_of_isCompact {Y T : Scheme.{u}} [IsAffine T] (k : Y �
   have : QuasiSeparatedSpace Y := (quasiSeparated_iff_quasiSeparatedSpace k).mp inferInstance
   refine baseChangeIsIso_of_cover_base W.ι (fun B : Y.affineOpens => (B : Y.Opens))
     (iSup_affineOpens_eq_top Y) (fun B => ?_)
-  have : IsAffine (B : Y.Opens).toScheme := B.2
+  have : IsAffine (B : Y.Opens).toScheme := B.property
   have hc : IsCompact ((W.ι ⁻¹ᵁ (B : Y.Opens) : W.toScheme.Opens) : Set W.toScheme) := by
     have h₁ : IsCompact ((W : Set Y) ∩ (B : Set Y)) :=
-      QuasiSeparatedSpace.inter_isCompact _ _ W.2 hW B.1.2 B.2.isCompact
+      QuasiSeparatedSpace.inter_isCompact _ _ W.is_open' hW B.val.is_open' B.property.isCompact
     have h₂ : (W : Set Y) ∩ (B : Set Y) ⊆ Set.range W.ι.base := by
       rw [← Scheme.Hom.coe_opensRange, Scheme.Opens.opensRange_ι]
       exact Set.inter_subset_left
@@ -277,7 +277,7 @@ theorem baseChangeIsIso_ι_of_isCompact {Y T : Scheme.{u}} [IsAffine T] (k : Y �
         ((W.ι ⁻¹ᵁ (B : Y.Opens) : W.toScheme.Opens) : Set W.toScheme) := by
       ext x
       simp only [Set.mem_preimage, Set.mem_inter_iff, SetLike.mem_coe]
-      exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
+      exact ⟨fun h => h.2, fun h => ⟨x.property, h⟩⟩
     exact h₄ ▸ h₃
   have : CompactSpace (W.ι ⁻¹ᵁ (B : Y.Opens)).toScheme := isCompact_iff_compactSpace.mp hc
   have : QuasiCompact (W.ι ∣_ (B : Y.Opens)) := (quasiCompact_iff_compactSpace _).mpr inferInstance
@@ -308,7 +308,7 @@ theorem baseChangeIsIso_of_quasiSeparated_of_cover (n : ℕ) :
     have hV : IsAffine V.toScheme := hAff (Fin.last n)
     have hUc : IsCompact (U : Set Y) := isCompact_iSup_affine _ fun i => hAff _
     have hUVc : IsCompact ((U ⊓ V : Y.Opens) : Set Y) :=
-      QuasiSeparatedSpace.inter_isCompact _ _ U.2 hUc V.2 (hAff _).isCompact
+      QuasiSeparatedSpace.inter_isCompact _ _ U.is_open' hUc V.is_open' (hAff _).isCompact
     refine baseChangeIsIso_of_cover_source_of_pairs k U V hUV
       ⟨baseChangeIsIso_ι_of_isCompact k _ hUc, ?_⟩
       ⟨baseChangeIsIso_ι_of_isCompact k _ (hAff _).isCompact, baseChangeIsIso_of_isAffineHom _⟩
@@ -342,7 +342,7 @@ theorem baseChangeIsIso {X S : Scheme.{u}} (f : X ⟶ S) [QuasiCompact f] [Quasi
     BaseChangeIsIso f :=
   baseChangeIsIso_of_cover_base f (fun B : S.affineOpens => (B : S.Opens))
     (iSup_affineOpens_eq_top S) (fun B =>
-      have : IsAffine (B : S.Opens).toScheme := B.2
+      have : IsAffine (B : S.Opens).toScheme := B.property
       baseChangeIsIso_of_isAffine (f ∣_ (B : S.Opens)))
 
 end QuasiSeparated

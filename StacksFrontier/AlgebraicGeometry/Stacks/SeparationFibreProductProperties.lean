@@ -100,27 +100,28 @@ theorem prop_baseChange_of_isTwoFibreProduct
     (R : Bicategory.TwoCommSq g f)
     (hR : Bicategory.IsTwoFibreProduct R)
     (hPf : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
       (_hy : y ⋙ 𝒴.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.p 𝒴.val.p y
             (CatFiberedInGroupoids.homFunctor f))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒵.val.obj)
+      (z : BigFppfOver B U.left.obj U.left.property ⥤ 𝒵.val.obj)
       (_hz : z ⋙ 𝒵.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) R.pt.val.p 𝒵.val.p z
             (CatFiberedInGroupoids.homFunctor R.fst))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) := by
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+              ⟨F, hF⟩)) := by
   intro U z hz F hF he
   refine hPf U (z ⋙ CatFiberedInGroupoids.homFunctor g)
     (by rw [Functor.assoc, CatFiberedInGroupoids.homFunctor_comp_p, hz]) F hF ?_
@@ -140,11 +141,11 @@ six specialisations. -/
 theorem prop_mapBase_of_prop_relativeDiagonal
     (P : MorphismProperty (AlgebraicSpaces B S hS))
     (hP : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS h h).val.val.obj)
       (_hy : y ⋙ (twoFibreProduct B S hS h h).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒵.val.val.p
             (twoFibreProduct B S hS h h).val.val.p y
@@ -152,13 +153,13 @@ theorem prop_mapBase_of_prop_relativeDiagonal
               (relativeDiagonal.{u, u, u + 1} B S hS 𝒵.val 𝒯.val h.hom)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS (f ≫ h) (g ≫ h)).val.val.obj)
       (_hz : z ⋙ (twoFibreProduct B S hS (f ≫ h) (g ≫ h)).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (twoFibreProduct B S hS f g).val.val.p
@@ -166,7 +167,7 @@ theorem prop_mapBase_of_prop_relativeDiagonal
             (CatFiberedInGroupoids.homFunctor (mapBase B S hS f g h).hom))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)) :=
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)) :=
   prop_baseChange_of_isTwoFibreProduct.{u, u, u} B S hS P 𝒵.val
     (twoFibreProduct B S hS h h).val (twoFibreProduct B S hS (f ≫ h) (g ≫ h)).val
     (relativeDiagonal.{u, u, u + 1} B S hS 𝒵.val 𝒯.val h.hom) (mapCospan B S hS f g h).hom
@@ -198,11 +199,11 @@ theorem isSeparated_mapBase
 @[stacks 050H "part (4): unramified"]
 theorem isUnramified_mapBase_of_isDM (hh : Stack.IsDM B S hS h) :
     ∀ (U : BigFppfOver B S hS)
-      (z : BigFppfOver B U.left.1 U.left.2 ⥤
+      (z : BigFppfOver B U.left.obj U.left.property ⥤
         (twoFibreProduct B S hS (f ≫ h) (g ≫ h)).val.val.obj)
       (_hz : z ⋙ (twoFibreProduct B S hS (f ≫ h) (g ≫ h)).val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom)
             (twoFibreProduct B S hS f g).val.val.p
@@ -211,7 +212,8 @@ theorem isUnramified_mapBase_of_isDM (hh : Stack.IsDM B S hS h) :
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         Space.IsUnramified B S hS
           (algebraicSpaceMap B S hS U
-            ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom :=
+            ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
+                ⟨F, hF⟩)).hom :=
   prop_mapBase_of_prop_relativeDiagonal B S hS f g h
     (fun _ _ m => Space.IsUnramified B S hS m.hom) hh.2
 

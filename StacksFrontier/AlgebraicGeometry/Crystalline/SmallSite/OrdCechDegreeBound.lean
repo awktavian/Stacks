@@ -92,6 +92,13 @@ weakenings of anything:
 * [Stacks Project, Tag 012Z](https://stacks.math.columbia.edu/tag/012Z)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -110,7 +117,7 @@ variable {S : GlobalCrystallineSituation.{u}} {Λ : Type u} [LinearOrder Λ]
 injection of an `(n + 1)`-element type into `Λ`. -/
 theorem OrdCechTuple.card_le [Finite Λ] {n : ℕ} (β : OrdCechTuple Λ n) :
     n + 1 ≤ Nat.card Λ := by
-  simpa using Nat.card_le_card_of_injective β.1 β.2.injective
+  simpa using Nat.card_le_card_of_injective β.val β.property.injective
 
 /-- **A covering with `#Λ` members has no strictly increasing tuples of length `> #Λ`**, so the
 alternating Čech complex of [Stacks, Tag 07MN] has no terms in Čech degree `≥ #Λ`. -/
@@ -125,7 +132,7 @@ local de Rham term in that bidegree does**, being their product. -/
 theorem isZero_ordCechTerm_of_isZero (K : OrdDeRhamSystem T F) {n m : ℕ}
     (h : ∀ β : OrdCechTuple Λ n, IsZero ((K.complex n β).X m)) :
     IsZero (ordCechTerm K n m) := by
-  show IsZero (∏ᶜ fun β : OrdCechTuple Λ n => (K.complex n β).X m)
+  change IsZero (∏ᶜ fun β : OrdCechTuple Λ n => (K.complex n β).X m)
   rw [IsZero.iff_id_eq_zero]
   exact Pi.hom_ext _ _ fun β => (h β).eq_of_tgt _ _
 
@@ -252,10 +259,10 @@ re-targeted.
 So this measures that step: what [Stacks, Tag 07LM] has to supply for it is exactly the family
 `e`, and nothing about the de Rham complexes themselves.  The vanishing clause of
 [Stacks, Tag 07LM] is `...SmallSite.Vanishing07LM` of
-`StacksFrontier/AlgebraicGeometry/Crystalline/CrystalDeRhamComplex.lean`.  It is proved, as `...SmallSite.vanishing07LM` of
-`SmallSite/Vanishing07LMProof.lean`.  That does not yet give `e`, and nothing here supplies it:
-the assertion of [Stacks, Tag 07LM] that the two cohomologies agree is available only at
-`F = 𝒪_{X/S}`, where the de Rham complex exists, and only in the form
+`StacksFrontier/AlgebraicGeometry/Crystalline/CrystalDeRhamComplex.lean`.  It is proved, as
+`...SmallSite.vanishing07LM` of `SmallSite/Vanishing07LMProof.lean`.  That does not yet give `e`,
+and nothing here supplies it: the assertion of [Stacks, Tag 07LM] that the two cohomologies agree is
+available only at `F = 𝒪_{X/S}`, where the de Rham complex exists, and only in the form
 `...SmallSite.isIso_derivedZariskiDirectImageFunctor_map_crysDeRhamPlusTruncation` — an
 isomorphism after `Ru_{X/S, *}` rather than the degreewise isomorphism of the groups
 `H^j(Cris(X/S), −)` this theorem consumes. -/

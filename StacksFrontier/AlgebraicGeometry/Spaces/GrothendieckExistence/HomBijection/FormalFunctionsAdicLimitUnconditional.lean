@@ -53,15 +53,14 @@ of the terms of the two towers
 * [Stacks Project, Tag 02OC](https://stacks.math.columbia.edu/tag/02OC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Stacks.IntertwinedFiltration Stacks.IntertwinedFiltration.C1573
 open Stacks.Cohomology.SiteModules
 open scoped IsMulCommutative
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u
 
@@ -74,8 +73,8 @@ section Tower
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X : AlgebraicSpaces B S hS} {A : Type u} [CommRing A]
   (φ : A →+* ↥(GlobalSectionRing
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
-  (F : Modules.{u, u} B S hS X.1 X.2) (I : Ideal A) (p : ℕ)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))))
+  (F : Modules.{u, u} B S hS X.obj X.property) (I : Ideal A) (p : ℕ)
 
 /-- The limit `lim_n Hᵖ(X, F / Iⁿ F)`. -/
 abbrev cohomologyIdealQuotientLimit :=
@@ -106,9 +105,10 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {V : BigFppf
   (α : A ≃+* Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) {X : AlgebraicSpaces B S hS}
   (f : X ⟶ schemeSpace V) (hf : IsProper B S hS f.hom)
   (φ : A →+* ↥(GlobalSectionRing
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))))
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))))
   (hφ : ∀ a, φ a = pullbackToGlobalFunctions B S hS X V f (α a))
-  (F : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 F] (I : Ideal A) (p : ℕ)
+  (F : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property F] (I : Ideal
+      A) (p : ℕ)
 
 /-- The shift `c₁` of clause (1) of Stacks 08AY, over an affine object of the site. -/
 def formalFunctionsShiftOfIsAffine : ℕ :=
@@ -147,7 +147,8 @@ section Situation
 variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec (.of A))}
   {X : AlgebraicSpaces B (Spec (.of A)) hA} [IsNoetherianRing A]
   (f : X ⟶ schemeSpace (baseObject A B hA)) (hf : IsProper B (Spec (.of A)) hA f.hom)
-  (F : Modules.{u, u} B (Spec (.of A)) hA X.1 X.2) [IsCoherent B (Spec (.of A)) hA X.1 X.2 F]
+  (F : Modules.{u, u} B (Spec (.of A)) hA X.obj X.property) [IsCoherent B (Spec (.of A)) hA X.obj
+      X.property F]
   (I : Ideal A) (p : ℕ)
 
 /-- The shift `c₁` of clause (1) of Stacks 08AY. -/
@@ -158,10 +159,10 @@ def formalFunctionsShift : ℕ :=
 `Hᵖ(X, F) / Iⁿ Hᵖ(X, F) ⟶ Hᵖ(X, F / Iⁿ F)` define an isomorphism
 `Hᵖ(X, F)^∧ ⟶ lim_n Hᵖ(X, F / Iⁿ F)` from the `I`-adic completion. -/
 def formalFunctionsEquiv :
-    AdicCompletion I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F) ≃ₗ[A]
-      cohomologyIdealQuotientLimit (baseRingHom A B hA X.1 X.2) F I p :=
+    AdicCompletion I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F) ≃ₗ[A]
+      cohomologyIdealQuotientLimit (baseRingHom A B hA X.obj X.property) F I p :=
   adicCompletionEquivTowerLimitOfEventualRange _ _
-    (cohomologyIdealQuotientProj (baseRingHom A B hA X.1 X.2) F I p) I
+    (cohomologyIdealQuotientProj (baseRingHom A B hA X.obj X.property) F I p) I
     (formalFunctionsShift f hf F I p)
     (fun _ _ h => cohomologyIdealQuotientTr_comp_proj _ F I p h)
     (pow_smul_top_le_ker_cohomologyIdealQuotientProj _ F I p)
@@ -172,10 +173,10 @@ def formalFunctionsEquiv :
 component of the image of `w ∈ Hᵖ(X, F)^∧` is the image of the `n`-th component of `w` under
 `Hᵖ(X, F) / Iⁿ Hᵖ(X, F) ⟶ Hᵖ(X, F / Iⁿ F)`. -/
 theorem formalFunctionsEquiv_apply
-    (w : AdicCompletion I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F)) (n : ℕ) :
+    (w : AdicCompletion I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F)) (n : ℕ) :
     ((formalFunctionsEquiv f hf F I p w : cohomologyIdealQuotientLimit _ F I p) :
-      ∀ k, cohomologyIdealQuotient (baseRingHom A B hA X.1 X.2) F I p k) n =
-      adicQuotientMap _ (cohomologyIdealQuotientProj (baseRingHom A B hA X.1 X.2) F I p) I
+      ∀ k, cohomologyIdealQuotient (baseRingHom A B hA X.obj X.property) F I p k) n =
+      adicQuotientMap _ (cohomologyIdealQuotientProj (baseRingHom A B hA X.obj X.property) F I p) I
         (pow_smul_top_le_ker_cohomologyIdealQuotientProj _ F I p) n (w.val n) :=
   adicCompletionEquivTowerLimitOfEventualRange_apply _ _ _ I _ _ _ _ _ w n
 
@@ -183,7 +184,7 @@ theorem formalFunctionsEquiv_apply
 topologies. -/
 theorem isHomeomorph_formalFunctionsEquiv :
     @IsHomeomorph _ _
-      (adicCompletionLimitTopology I (cohomologyRes (baseRingHom A B hA X.1 X.2) p F))
+      (adicCompletionLimitTopology I (cohomologyRes (baseRingHom A B hA X.obj X.property) p F))
       (towerLimitTopology _ _) (formalFunctionsEquiv f hf F I p) :=
   isHomeomorph_adicCompletionEquivTowerLimitOfEventualRange _ _ _ I _ _ _ _ _
 
@@ -193,11 +194,12 @@ include hf in
 `Hᵖ(X, F) ⟶ lim_n Hᵖ(X, F / Iⁿ F)` is an isomorphism for every `p`. -/
 theorem bijective_cohomologyToIdealQuotientLimit [IsAdicComplete I A] :
     Function.Bijective
-      (cohomologyToIdealQuotientLimit (baseRingHom A B hA X.1 X.2) F I p) := by
-  have := moduleFinite_cohomology_of_isProper X.1 X.2 f.hom hf F p
+      (cohomologyToIdealQuotientLimit (baseRingHom A B hA X.obj X.property) F I p) := by
+  have := moduleFinite_cohomology_of_isProper X.obj X.property f.hom hf F p
   have := isAdicComplete_of_iInf_smul_eq_bot I
-    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson_bot I) :
-      ⨅ n : ℕ, (I ^ n • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.1 X.2) p F))) = ⊥)
+    (Ideal.iInf_pow_smul_eq_bot_of_le_jacobson I (IsAdicComplete.le_jacobson I) :
+      ⨅ n : ℕ,
+          (I ^ n • (⊤ : Submodule A (cohomologyRes (baseRingHom A B hA X.obj X.property) p F))) = ⊥)
   exact bijective_towerLimitLift_of_isAdicComplete _ _ _ I
     (pow_smul_top_le_ker_cohomologyIdealQuotientProj _ F I p) (formalFunctionsShift f hf F I p)
     _ (exists_ker_cohomologyIdealQuotientProj_le f hf F I p).choose_spec
@@ -206,8 +208,8 @@ theorem bijective_cohomologyToIdealQuotientLimit [IsAdicComplete I A] :
 include hf in
 /-- Stacks 08B0 as an isomorphism `Hᵖ(X, F) ≃ lim_n Hᵖ(X, F / Iⁿ F)`. -/
 def cohomologyEquivIdealQuotientLimit [IsAdicComplete I A] :
-    cohomologyRes (baseRingHom A B hA X.1 X.2) p F ≃ₗ[A]
-      cohomologyIdealQuotientLimit (baseRingHom A B hA X.1 X.2) F I p :=
+    cohomologyRes (baseRingHom A B hA X.obj X.property) p F ≃ₗ[A]
+      cohomologyIdealQuotientLimit (baseRingHom A B hA X.obj X.property) F I p :=
   LinearEquiv.ofBijective _ (bijective_cohomologyToIdealQuotientLimit f hf F I p)
 
 end Situation

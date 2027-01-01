@@ -122,7 +122,7 @@ theorem exists_presents (U : BigFppfOver B _ hZ) [IsNoetherian (B.inclusion.obj 
     Over.w ((ObjectProperty.ι _).map E.hom)
   -- the transported polarization is coherent
   have hinv : SheafOfModules.IsInvertible c₁.out.obj.left.presheaf
-      c₁.out.obj.left.ringCatSheaf.2 ((Scheme.Modules.pullback e.hom).obj x.lineBundle) :=
+      c₁.out.obj.left.ringCatSheaf.property ((Scheme.Modules.pullback e.hom).obj x.lineBundle) :=
     have := x.invertible
     Stacks.RingedSpace.algebraicGeometryIsInvertible_modulePullback e.hom.toLRSHom.toShHom
       x.lineBundle
@@ -176,7 +176,7 @@ the big fppf site of `Spec(ℤ)` whose underlying scheme is the spectrum of a fi
 type over `Spec(ℤ)`, the fibre of `𝒫olarized` over `U` has countably many isomorphism
 classes. -/
 theorem countable_isoClasses_polarizedFiber (U : BigFppfOver B _ hZ) (k : Type u) [Field k]
-    (hU : U.left.1 = Spec (.of k)) (hft : Deformation.Artin.IsFiniteTypeOver B _ hZ U) :
+    (hU : U.left.obj = Spec (.of k)) (hft : Deformation.Artin.IsFiniteTypeOver B _ hZ U) :
     Countable (Quotient (isIsomorphicSetoid
       ((polarizedSliceProjection B hZ (isTerminal_obj_specULiftZ B hZ)).Fiber U))) := by
   classical
@@ -198,9 +198,9 @@ theorem countable_isoClasses_polarizedFiber (U : BigFppfOver B _ hZ) (k : Type u
     infer_instance
   have := countable_code hK
   let p := polarizedSliceProjection B hZ (isTerminal_obj_specULiftZ B hZ)
-  have hbase : ∀ x : p.Fiber U, x.1.base = U.left := fun x => congrArg Comma.left x.2
-  have hpres : ∀ x : p.Fiber U, ∃ c, Presents B hZ U x.1 (hbase x) c :=
-    fun x => exists_presents U x.1 (hbase x)
+  have hbase : ∀ x : p.Fiber U, x.val.base = U.left := fun x => congrArg Comma.left x.property
+  have hpres : ∀ x : p.Fiber U, ∃ c, Presents B hZ U x.val (hbase x) c :=
+    fun x => exists_presents U x.val (hbase x)
   choose code hcode using hpres
   have hgrp : IsGroupoid (p.Fiber U) :=
     Functor.IsFiberedInGroupoids.fiber_isGroupoid
@@ -211,9 +211,9 @@ theorem countable_isoClasses_polarizedFiber (U : BigFppfOver B _ hZ) (k : Type u
   rw [← Quotient.out_eq q, ← Quotient.out_eq q']
   apply Quotient.sound
   obtain ⟨φ, hφ⟩ := exists_iso_of_presents U (hbase q.out) (hbase q'.out) (hcode q.out)
-    ((congrArg (Presents B hZ U q'.out.1 (hbase q'.out)) hqq).mpr (hcode q'.out))
+    ((congrArg (Presents B hZ U q'.out.val (hbase q'.out)) hqq).mpr (hcode q'.out))
   have hlift : p.IsHomLift (𝟙 U) φ := by
-    refine IsHomLift.of_fac' p (𝟙 U) φ q.out.2 q'.out.2 ?_
+    refine IsHomLift.of_fac' p (𝟙 U) φ q.out.property q'.out.property ?_
     apply Over.OverMorphism.ext
     simp only [Over.comp_left, Over.eqToHom_left, Category.id_comp]
     change φ.baseMap = _

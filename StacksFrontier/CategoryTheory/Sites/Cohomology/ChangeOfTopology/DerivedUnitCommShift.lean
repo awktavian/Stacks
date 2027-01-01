@@ -3,6 +3,7 @@ module
 public import StacksFrontier.Algebra.Homology.HomotopyCategory.InducedCommShift
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.ChangeOfTopology.DerivedBaseChange
 public import StacksFrontier.Homology.DerivedIndexing.Basic
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # The derived change-of-topology unit commutes with the shift
@@ -146,7 +147,7 @@ instance commShift_derivedComparisonUnit (S : CohomologyComparison C) (X : C) :
       DerivedCategory.Plus.Qh ≫
     (Functor.associator L.mapHomotopyCategoryPlus R.mapHomotopyCategoryPlus
       DerivedCategory.Plus.Qh).hom ≫
-    Functor.whiskerLeft L.mapHomotopyCategoryPlus R.rightDerivedFunctorPlusUnit ≫
+    Functor.whiskerLeft L.mapHomotopyCategoryPlus R.rightDerivedFunctorPlusUnith ≫
     (Functor.associator L.mapHomotopyCategoryPlus DerivedCategory.Plus.Qh
       R.rightDerivedFunctorPlus).inv ≫
     Functor.whiskerRight L.mapDerivedCategoryPlusFactorsh.inv R.rightDerivedFunctorPlus ≫

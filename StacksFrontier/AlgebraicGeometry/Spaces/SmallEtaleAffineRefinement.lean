@@ -136,7 +136,7 @@ An isomorphism is an open immersion, hence étale, and it is surjective; this is
 axiom of the étale pretopology. -/
 theorem Scheme.etalePrecoverage_hasIsos : Scheme.etalePrecoverage.{u}.HasIsos :=
   ⟨fun {_ T} f _ => by
-    show Presieve.singleton f ∈ Scheme.etalePretopology T
+    change Presieve.singleton f ∈ Scheme.etalePretopology T
     exact Scheme.etalePretopology.has_isos f⟩
 
 /-- The étale precoverage of schemes is stable under refinement by étale covering families:
@@ -195,7 +195,7 @@ relaxed. -/
 theorem exists_finset_ofArrows_mem_etalePrecoverage {T : Scheme.{u}} [CompactSpace T]
     {I : Type*} {X : I → Scheme.{u}} {f : ∀ i, X i ⟶ T}
     (hf : Presieve.ofArrows X f ∈ Scheme.etalePrecoverage T) :
-    ∃ s : Finset I, Presieve.ofArrows (fun i : {i // i ∈ s} ↦ X i.1) (fun i ↦ f i.1) ∈
+    ∃ s : Finset I, Presieve.ofArrows (fun i : {i // i ∈ s} ↦ X i.val) (fun i ↦ f i.val) ∈
       Scheme.etalePrecoverage T := by
   classical
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff] at hf
@@ -210,7 +210,7 @@ theorem exists_finset_ofArrows_mem_etalePrecoverage {T : Scheme.{u}} [CompactSpa
     (fun x _ ↦ by obtain ⟨i, hi⟩ := hsurj x; exact Set.mem_iUnion.2 ⟨i, hi⟩)
   refine ⟨s, ?_⟩
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
-  refine ⟨fun x ↦ ?_, fun i ↦ hprop i.1⟩
+  refine ⟨fun x ↦ ?_, fun i ↦ hprop i.val⟩
   obtain ⟨i, hi, hx⟩ := Set.mem_iUnion₂.1 (hs (Set.mem_univ x))
   exact ⟨⟨i, hi⟩, hx⟩
 
@@ -295,14 +295,14 @@ theorem etalePrecoverage_openChartInclusion (W : SmallEtale B S hS F) :
         (fun O : ((BigFppfOver.toScheme B S hS).obj
             ((SmallEtale.toOver B S hS F).obj W)).affineOpens ↦
           (BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS F).obj (openChart B S hS F W O.1)))
+            ((SmallEtale.toOver B S hS F).obj (openChart B S hS F W O.val)))
         (fun O ↦ (BigFppfOver.toScheme B S hS).map
-          ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F W O.1))) ∈
+          ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F W O.val))) ∈
       Scheme.etalePrecoverage
         ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj W)) := by
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
   refine ⟨fun x ↦ ?_, fun O ↦ etale_toScheme_toOver_map B S hS F
-    (openChartInclusion B S hS F W O.1)⟩
+    (openChartInclusion B S hS F W O.val)⟩
   have hx : x ∈ (⊤ : ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS F).obj W)).Opens) := trivial
   rw [← iSup_affineOpens_eq_top] at hx
@@ -336,8 +336,8 @@ theorem exists_affine_etale_ofArrows (W : SmallEtale B S hS F) :
     (etalePrecoverage_openChartInclusion B S hS F W)
   refine ⟨ULift.{u + 1} ((BigFppfOver.toScheme B S hS).obj
       ((SmallEtale.toOver B S hS F).obj W)).affineOpens,
-    fun O ↦ openChart B S hS F W O.down.1,
-    fun O ↦ openChartInclusion B S hS F W O.down.1, fun O ↦ ?_,
+    fun O ↦ openChart B S hS F W O.down.val,
+    fun O ↦ openChartInclusion B S hS F W O.down.val, fun O ↦ ?_,
     ofArrows_mem_topology B S hS F _ _ hpre, hpre⟩
   exact inferInstanceAs (IsAffine (O.down : _))
 
@@ -413,8 +413,8 @@ theorem exists_finite_affine_etale_ofArrows_le {x : SmallEtale B S hS F}
   obtain ⟨s, hs⟩ := Scheme.exists_finset_ofArrows_mem_etalePrecoverage hcomp
   have hfin := Scheme.mem_etalePrecoverage_of_equiv s.equivFin.symm hs
   simp only [Functor.map_comp] at hfin
-  exact ⟨s.card, fun i ↦ yi (s.equivFin.symm i).1.1 (s.equivFin.symm i).1.2,
-    fun i ↦ ψi (s.equivFin.symm i).1.1 (s.equivFin.symm i).1.2 ≫ E.f (s.equivFin.symm i).1.1,
+  exact ⟨s.card, fun i ↦ yi (s.equivFin.symm i).val.1 (s.equivFin.symm i).val.2,
+    fun i ↦ ψi (s.equivFin.symm i).val.1 (s.equivFin.symm i).val.2 ≫ E.f (s.equivFin.symm i).val.1,
     fun i ↦ haffi _ _, fun i ↦ Sv.downward_closed (hRS _ _ (Presieve.ofArrows.mk _)) _,
     ofArrows_mem_topology B S hS F _ _ hfin, hfin⟩
 

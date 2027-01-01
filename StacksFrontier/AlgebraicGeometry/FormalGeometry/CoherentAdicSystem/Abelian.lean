@@ -167,27 +167,27 @@ public instance isIso_coimageImageComparison {X : Scheme.{u}} [IsNoetherian X]
     (I : X.IdealSheafData) {F G : CoherentAdicSystems I} (α : F ⟶ G) :
     IsIso (Abelian.coimageImageComparison α) := by
   refine isIso_of_isIso_restrictFunctor_map_system I (Abelian.coimageImageComparison α)
-    (fun U : X.affineOpens => U.1) (iSup_affineOpens_eq_top X) fun U => ?_
-  have hY : IsNoetherian U.1.toScheme := isNoetherian_of_isOpenImmersion U.1.ι
-  have hAff : IsAffine U.1.toScheme := U.2
+    (fun U : X.affineOpens => U.val) (iSup_affineOpens_eq_top X) fun U => ?_
+  have hY : IsNoetherian U.val.toScheme := isNoetherian_of_isOpenImmersion U.val.ι
+  have hAff : IsAffine U.val.toScheme := U.property
   have hcomp := Abelian.PreservesCoimage.hom_coimageImageComparison
-    (restrictFunctor I U.1.ι) α
-  have h1 : IsIso (Abelian.coimageImageComparison ((restrictFunctor I U.1.ι).map α)) :=
-    isIso_coimageImageComparison_of_isAffine (I.comap U.1.ι) _
-  have hbig : IsIso ((Abelian.PreservesCoimage.iso (restrictFunctor I U.1.ι) α).hom ≫
-      Abelian.coimageImageComparison ((restrictFunctor I U.1.ι).map α) ≫
-        (Abelian.PreservesImage.iso (restrictFunctor I U.1.ι) α).inv) := inferInstance
-  have heq : (restrictFunctor I U.1.ι).map (Abelian.coimageImageComparison α) =
-      (Abelian.PreservesCoimage.iso (restrictFunctor I U.1.ι) α).hom ≫
-        Abelian.coimageImageComparison ((restrictFunctor I U.1.ι).map α) ≫
-          (Abelian.PreservesImage.iso (restrictFunctor I U.1.ι) α).inv :=
+    (restrictFunctor I U.val.ι) α
+  have h1 : IsIso (Abelian.coimageImageComparison ((restrictFunctor I U.val.ι).map α)) :=
+    isIso_coimageImageComparison_of_isAffine (I.comap U.val.ι) _
+  have hbig : IsIso ((Abelian.PreservesCoimage.iso (restrictFunctor I U.val.ι) α).hom ≫
+      Abelian.coimageImageComparison ((restrictFunctor I U.val.ι).map α) ≫
+        (Abelian.PreservesImage.iso (restrictFunctor I U.val.ι) α).inv) := inferInstance
+  have heq : (restrictFunctor I U.val.ι).map (Abelian.coimageImageComparison α) =
+      (Abelian.PreservesCoimage.iso (restrictFunctor I U.val.ι) α).hom ≫
+        Abelian.coimageImageComparison ((restrictFunctor I U.val.ι).map α) ≫
+          (Abelian.PreservesImage.iso (restrictFunctor I U.val.ι) α).inv :=
     (Category.comp_id _).symm.trans
-      ((congrArg (fun z => (restrictFunctor I U.1.ι).map
+      ((congrArg (fun z => (restrictFunctor I U.val.ι).map
             (Abelian.coimageImageComparison α) ≫ z)
-          (Abelian.PreservesImage.iso (restrictFunctor I U.1.ι) α).hom_inv_id.symm).trans
+          (Abelian.PreservesImage.iso (restrictFunctor I U.val.ι) α).hom_inv_id.symm).trans
         ((Category.assoc _ _ _).symm.trans
           ((congrArg (fun z => z ≫
-              (Abelian.PreservesImage.iso (restrictFunctor I U.1.ι) α).inv)
+              (Abelian.PreservesImage.iso (restrictFunctor I U.val.ι) α).inv)
             hcomp.symm).trans (Category.assoc _ _ _))))
   exact Eq.mpr (congrArg (fun z => IsIso z) heq) hbig
 

@@ -80,20 +80,20 @@ def pullbackIso {U V : 𝒮} (φ : V ⟶ U) (a : F.obj ⟨op U⟩) :
   have := isStronglyCartesian_homCartesianLift a φ
   Functor.fiberIsoOfCartesian (z := (fiberι F V).obj ((F.map φ.op.toLoc).toFunctor.obj a))
     (z' := (IsFibered.fiberPullback (p := forget F) φ).obj ((fiberι F U).obj a)) φ
-    (cartesianLift a φ) (IsPreFibered.pullbackMap ((fiberι F U).obj a).2 φ)
+    (cartesianLift a φ) (IsPreFibered.pullbackMap ((fiberι F U).obj a).property φ)
     (IsStronglyCartesian.isCartesian_of_isStronglyCartesian (forget F) φ (cartesianLift a φ))
-    (IsPreFibered.pullbackMap.IsCartesian ((fiberι F U).obj a).2 φ)
+    (IsPreFibered.pullbackMap.IsCartesian ((fiberι F U).obj a).property φ)
 
 /-- The isomorphism `pullbackIso F φ a`, followed by the chosen cartesian lift, is the cartesian
 lift of `φ` at `a`. -/
 @[reassoc (attr := simp)]
 lemma pullbackIso_hom_fac {U V : 𝒮} (φ : V ⟶ U) (a : F.obj ⟨op U⟩) :
     Fiber.fiberInclusion.map (pullbackIso F φ a).hom ≫
-      IsPreFibered.pullbackMap ((fiberι F U).obj a).2 φ = cartesianLift a φ := by
+      IsPreFibered.pullbackMap ((fiberι F U).obj a).property φ = cartesianLift a φ := by
   have := isStronglyCartesian_homCartesianLift a φ
   exact Functor.fiberIsoOfCartesian_hom_fac _ _ _
     (IsStronglyCartesian.isCartesian_of_isStronglyCartesian (forget F) φ (cartesianLift a φ))
-    (IsPreFibered.pullbackMap.IsCartesian ((fiberι F U).obj a).2 φ)
+    (IsPreFibered.pullbackMap.IsCartesian ((fiberι F U).obj a).property φ)
 
 /-- The naturality isomorphism of the comparison of `F` with the pullback pseudofunctor. -/
 def pullbackNatIso {U V : 𝒮} (φ : V ⟶ U) :
@@ -101,8 +101,8 @@ def pullbackNatIso {U V : 𝒮} (φ : V ⟶ U) :
       fiberι F U ⋙ IsFibered.fiberPullback (p := forget F) φ :=
   NatIso.ofComponents (pullbackIso F φ) fun {a b} ψ ↦ by
     apply Functor.fiber_hom_ext_of_cartesian φ
-      (IsPreFibered.pullbackMap ((fiberι F U).obj b).2 φ)
-      (IsPreFibered.pullbackMap.IsCartesian ((fiberι F U).obj b).2 φ)
+      (IsPreFibered.pullbackMap ((fiberι F U).obj b).property φ)
+      (IsPreFibered.pullbackMap.IsCartesian ((fiberι F U).obj b).property φ)
     simp only [Functor.comp_map, Functor.map_comp]
     refine (Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (pullbackIso_hom_fac F φ b)).trans
       ((cartesianLift_naturality F φ ψ).trans ?_))
@@ -133,7 +133,7 @@ def toPullbackStrongTrans :
     have h2 : Fiber.fiberInclusion.map
         (((IsFibered.pullbackPseudofunctor (forget F)).mapId a).hom.toNatTrans.app
           ((fiberι F a.as.unop).obj x)) =
-        IsPreFibered.pullbackMap ((fiberι F a.as.unop).obj x).2 (𝟙 _) :=
+        IsPreFibered.pullbackMap ((fiberι F a.as.unop).obj x).property (𝟙 _) :=
       (IsFibered.pbMapId_hom_app _ a _).trans (IsFibered.cmpUnderlying_cartPullback_cartId _ _)
     refine (Functor.map_comp _ _ _).trans ((congrArg (_ ≫ ·) h2).trans ?_)
     exact (pullbackIso_hom_fac F (𝟙 _) x).trans (cartesianLift_id F x)

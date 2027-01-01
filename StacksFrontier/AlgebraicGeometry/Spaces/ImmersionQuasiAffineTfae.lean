@@ -326,12 +326,12 @@ theorem exists_representing_of_zariskiCover_of_isAffine {P : MorphismProperty Sc
         ((hU.1 i).2.rep.snd g)).isOpenEmbedding.isOpen_range)
     fun y _ => Set.mem_iUnion.2 (exists_mem_range_snd_of_zariskiCover B S hS hU g y)
   have hσcov : ∀ y : (BigFppfOver.toScheme B S hS).obj Z, ∃ i : {i // i ∈ σ},
-      y ∈ Set.range ((BigFppfOver.toScheme B S hS).map ((hU.1 i.1).2.rep.snd g)) := by
+      y ∈ Set.range ((BigFppfOver.toScheme B S hS).map ((hU.1 i.val).2.rep.snd g)) := by
     intro y
     obtain ⟨i, hi, hy⟩ := Set.mem_iUnion₂.1 (hσ (Set.mem_univ y))
     exact ⟨⟨i, hi⟩, hy⟩
   have hcontains : ∀ (Z' : Scheme.{u}) (k : ∀ i : {i // i ∈ σ},
-      (BigFppfOver.toScheme B S hS).obj (W i.1) ⟶ Z'),
+      (BigFppfOver.toScheme B S hS).obj (W i.val) ⟶ Z'),
       (∀ i, _root_.AlgebraicGeometry.IsOpenImmersion (k i)) →
       (∀ z : Z', ∃ i, z ∈ Set.range (k i)) → B.Contains Z' := by
     intro Z' k hk hkcov
@@ -340,13 +340,13 @@ theorem exists_representing_of_zariskiCover_of_isAffine {P : MorphismProperty Sc
     · have := hk
       exact B.contains_of_openCover
         (lt_of_lt_of_le (Cardinal.lt_aleph0_of_finite _) B.aleph0_lt_cutoff_cof.le)
-        k hkcov fun i => (W i.1).left.property
+        k hkcov fun i => (W i.val).left.property
   obtain ⟨Y₀, e, p₀, hp₀, hPp₀⟩ := exists_representing_over_of_openCover B S hS hP
     (BigFppfOver.isSheaf_pullback_yoneda_obj f g hF.isSheaf hG.isSheaf)
     (pullback.snd f g)
-    (V := fun i : {i // i ∈ σ} => (hU.1 i.1).2.rep.pullback g) (W := fun i => W i.1)
-    (u := fun i => (hU.1 i.1).2.rep.snd g) (p := fun i => p i.1) (q := fun i => q i.1)
-    (fun i => hu i.1) hσcov (fun i => hpb i.1) (fun i => hPp i.1) hcontains
+    (V := fun i : {i // i ∈ σ} => (hU.1 i.val).2.rep.pullback g) (W := fun i => W i.val)
+    (u := fun i => (hU.1 i.val).2.rep.snd g) (p := fun i => p i.val) (q := fun i => q i.val)
+    (fun i => hu i.val) hσcov (fun i => hpb i.val) (fun i => hPp i.val) hcontains
   exact ⟨Y₀, p₀, e.inv ≫ pullback.fst f g, isPullback_of_iso_pullback_snd f g e hp₀, hPp₀⟩
 
 /-- **A Zariski-local property on the members of a Zariski covering holds everywhere.**

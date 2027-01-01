@@ -97,7 +97,7 @@ theorem Scheme.nonempty_iInter_of_antitone_le_affineOpen {Z : Scheme.{u}} {U : Z
   have hemb : IsOpenEmbedding U.ι.base := Scheme.Hom.isOpenEmbedding U.ι
   have hrange : Set.range U.ι.base = (U : Set Z) := Scheme.Opens.range_ι U
   set W : ℕ → Set U.toScheme := fun n => U.ι.base ⁻¹' (V n : Set Z) with hWdef
-  have hWopen : ∀ n, IsOpen (W n) := fun n => (V n).2.preimage hemb.continuous
+  have hWopen : ∀ n, IsOpen (W n) := fun n => (V n).is_open'.preimage hemb.continuous
   have hWc : ∀ n, IsCompact (W n) := fun n =>
     hemb.isEmbedding.toIsInducing.isCompact_preimage' (hVc n) (by rw [hrange]; exact hVle n)
   have hWdir : Directed (· ⊇ ·) W := fun i j =>

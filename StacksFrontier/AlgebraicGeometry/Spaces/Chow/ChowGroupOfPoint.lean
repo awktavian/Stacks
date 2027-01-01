@@ -98,7 +98,7 @@ def cycleGroupZeroEquivInt (sY : Y ⟶ D.space) (hY : D.IsGood sY)
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) :
     CycleGroup D sY 0 ≃+ ℤ where
-  toFun α := α.1 W
+  toFun α := α.val W
   invFun n :=
     n • cycleOfIntegralClosedSubspace D sY 0 W
       (deltaDimension_eq_zero_of_deltaValue_eq_zero D sY hδ W)
@@ -121,7 +121,7 @@ theorem cycleGroupZeroEquivInt_apply (sY : Y ⟶ D.space) (hY : D.IsGood sY)
     (hpt : Subsingleton (points D.site D.base D.base_mem Y))
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sY 0) :
-    cycleGroupZeroEquivInt D sY hY hpt hδ W α = α.1 W :=
+    cycleGroupZeroEquivInt D sY hY hpt hδ W α = α.val W :=
   rfl
 
 /-- **The Chow group of zero cycles on a point.** If `|Y|` is a single point and the induced
@@ -145,7 +145,7 @@ theorem chowGroupZeroEquivInt_chowClass (sY : Y ⟶ D.space) (hY : D.IsGood sY)
     (hpt : Subsingleton (points D.site D.base D.base_mem Y))
     (hδ : ∀ y : points D.site D.base D.base_mem Y, D.deltaValue sY y = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem Y) (α : CycleGroup D sY 0) :
-    chowGroupZeroEquivInt.{v} D sY hY hpt hδ W (chowClass.{v} D sY hY 0 α) = α.1 W :=
+    chowGroupZeroEquivInt.{v} D sY hY hpt hδ W (chowClass.{v} D sY hY 0 α) = α.val W :=
   rfl
 
 /-- The isomorphism `CH_0(Y) ≅ ℤ` sends the class of `[W]` to `1`. -/

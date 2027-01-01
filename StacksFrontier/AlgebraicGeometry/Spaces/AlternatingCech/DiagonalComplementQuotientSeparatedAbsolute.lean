@@ -90,7 +90,7 @@ theorem isAbsolutelySeparated_of_iso {F G : (BigFppfOver B S hS)ᵒᵖ ⥤ Type 
     (hG : IsAbsolutelySeparated B S hS hZ G) :
     IsAbsolutelySeparated B S hS hZ F :=
   isAbsolutelySeparated_of_isSeparated B S hS hZ hG
-    (isSeparated_of_mono e.hom inferInstance)
+    (isSeparated_of_mono e.hom (IsIso.mono_of_iso e.hom))
 
 variable (X : AlgebraicSpaces B S hS)
 
@@ -111,7 +111,7 @@ The empty self-product is excluded, and has to be: it is a final object of the s
 underlying algebraic space is `X`, and `X` is not assumed separated. -/
 theorem isAbsolutelySeparated_underlying_selfProd_succ (U : SpacesEtale B S hS X)
     (hU : IsAbsolutelySeparated B S hS hZ (underlying B S hS X U).obj)
-    (hsep : IsSeparated B S hS U.1.hom.hom) :
+    (hsep : IsSeparated B S hS U.obj.hom.hom) :
     ∀ n : ℕ, IsAbsolutelySeparated B S hS hZ
       (underlying B S hS X (selfProd B S hS X U (n + 1))).obj
   | 0 =>
@@ -120,27 +120,27 @@ theorem isAbsolutelySeparated_underlying_selfProd_succ (U : SpacesEtale B S hS X
           (underlyingSelfProdOneIso B S hS X U)) hU
   | n + 1 =>
       isAbsolutelySeparated_of_iso B S hS hZ
-        (((pullbackFiberProductIso B S hS U.1.hom
-            (selfProd B S hS X U (n + 1)).1.hom).symm.trans
+        (((pullbackFiberProductIso B S hS U.obj.hom
+            (selfProd B S hS X U (n + 1)).obj.hom).symm.trans
           ((ObjectProperty.ι (algebraicSpaceProperty B S hS)).mapIso
             (underlyingSelfProdSuccIso B S hS X U (n + 1)).symm)).symm)
         (isAbsolutelySeparated_of_isSeparated B S hS hZ
           (isAbsolutelySeparated_underlying_selfProd_succ U hU hsep n)
-          (isSeparated_pullbackSnd B S hS (selfProd B S hS X U (n + 1)).1.hom.hom hsep))
+          (isSeparated_pullbackSnd B S hS (selfProd B S hS X U (n + 1)).obj.hom.hom hsep))
 
 /-- **The space `W_{n+1}` of [Stacks, Tag 0726] is a separated algebraic space** when the
 algebraic space underlying the chart is separated and the structure morphism of the chart is
 separated.  Its inclusion into the self-product is the inclusion of a subfunctor, hence a
 monomorphism. -/
 theorem isAbsolutelySeparated_underlying_diagonalComplement (U : SpacesEtale B S hS X) (n : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
     (hU : IsAbsolutelySeparated B S hS hZ (underlying B S hS X U).obj) :
     IsAbsolutelySeparated B S hS hZ
       (underlying B S hS X (diagonalComplement B S hS X U (n + 1) hsep)).obj :=
   isAbsolutelySeparated_of_isSeparated B S hS hZ
     (isAbsolutelySeparated_underlying_selfProd_succ B S hS hZ X U hU hsep n)
     (isSeparated_of_mono
-      (Subfunctor.ι (diagonalComplementSubspace B S hS X U (n + 1) hsep).1)
+      (Subfunctor.ι (diagonalComplementSubspace B S hS X U (n + 1) hsep).val)
       (inferInstanceAs (Mono (Subfunctor.ι _))))
 
 variable [HasSheafify (BigFppfOver.topology B S hS) (Type u)]
@@ -157,7 +157,7 @@ universally closed because it is finite locally free after every representable b
 It is the clause "since `U` is separated, the schemes `W_p` are separated, hence `U_p` is
 separated" of the proof of [Stacks, Tag 072C]. -/
 theorem isAbsolutelySeparated_diagonalComplementQuotient (U : SpacesEtale B S hS X) (p : ℕ)
-    (hsep : IsSeparated B S hS U.1.hom.hom)
+    (hsep : IsSeparated B S hS U.obj.hom.hom)
     (hUrep : (underlying B S hS X U).obj.IsRepresentable)
     (hU : IsAbsolutelySeparated B S hS hZ (underlying B S hS X U).obj) :
     IsAbsolutelySeparated B S hS hZ

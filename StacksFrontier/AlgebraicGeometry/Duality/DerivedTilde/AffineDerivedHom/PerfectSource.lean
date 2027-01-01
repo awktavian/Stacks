@@ -217,20 +217,19 @@ functoriality in the two variables at once is available from `Functor.map_comp`.
 private abbrev sheafDerivedHom (R : CommRingCat.{u}) :=
   CategoryTheory.Functor.uncurry.obj (specRHom R).hom
 
-private instance kInjectiveResolution_isKInjective (R : CommRingCat.{u})
+private theorem kInjectiveResolution_isKInjective (R : CommRingCat.{u})
     (F : CochainComplex ((Spec R).Modules) ℤ) :
     ((kInjectiveResolution (specSite R)).obj F).IsKInjective :=
   Stacks.Injectives.kInjectiveResolutionFunctor_obj_isKInjective _ F
 
-private instance kInjectiveAugmentation_quasiIso (R : CommRingCat.{u})
+attribute [local instance] AlgebraicGeometry.kInjectiveResolution_isKInjective
+
+private theorem kInjectiveAugmentation_quasiIso (R : CommRingCat.{u})
     (F : CochainComplex ((Spec R).Modules) ℤ) :
     QuasiIso ((kInjectiveAugmentation (specSite R)).app F) :=
   Stacks.Injectives.kInjectiveResolutionInclusion_quasiIso _ F
 
-private instance isIso_Q_map_kInjectiveAugmentation (R : CommRingCat.{u})
-    (F : CochainComplex ((Spec R).Modules) ℤ) :
-    IsIso (DerivedCategory.Q.map ((kInjectiveAugmentation (specSite R)).app F)) :=
-  (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2 inferInstance
+attribute [local instance] AlgebraicGeometry.kInjectiveAugmentation_quasiIso
 
 /-! ### The derived comparison on models -/
 

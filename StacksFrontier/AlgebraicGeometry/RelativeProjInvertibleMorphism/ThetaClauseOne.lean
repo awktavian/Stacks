@@ -84,39 +84,41 @@ theorem thetaPush_psiU (V : S.Opens) (d : ℕ) (a : Γ(A.piece (d : ℤ), V)) :
       (tensorPowerModule T P.L d).presheaf.map (homOfLE (P.image_preimage_preimage_le V)).op
         ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare P.L d).hom.app (f ⁻¹ᵁ V)
           (P.value d V a)) := by
-  let U : {m : S.affineOpens // m.1 ≤ V} → (relativeProj A).scheme.Opens := fun m =>
-    (relativeProj A).toBase ⁻¹ᵁ m.1.1
+  let U : {m : S.affineOpens // m.val ≤ V} → (relativeProj A).scheme.Opens := fun m =>
+    (relativeProj A).toBase ⁻¹ᵁ m.val.val
   have hU : ∀ m, U m ≤ (relativeProj A).toBase ⁻¹ᵁ V := fun m =>
-    (relativeProj A).toBase.preimage_mono m.2
+    (relativeProj A).toBase.preimage_mono m.property
   have hcov : (relativeProj A).toBase ⁻¹ᵁ V ≤ ⨆ m, U m := by
     intro x hx
     obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWV⟩ :=
-      S.isBasis_affineOpens.exists_subset_of_mem_open hx V.2
+      S.isBasis_affineOpens.exists_subset_of_mem_open hx V.is_open'
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWV⟩, hxW⟩
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (P.pushK d).isSheaf U hU hcov
     fun m => ?_
-  have hm := RelativeProjTwistGlue.chart_image_top (relativeProj A) m.1.1 m.1.2
+  have hm := RelativeProjTwistGlue.chart_image_top (relativeProj A) m.val.val m.val.property
   have e1 := Stacks.AlgebraicGeometry.ModuleLimits.Hom_app_presheaf_map (P.thetaPush d) (hU m)
     (psiU A d V a)
   have e2 : (Otw A d).presheaf.map (homOfLE (hU m)).op (psiU A d V a) =
-      (Otw A d).presheaf.map (homOfLE (le_refl ((relativeProj A).toBase ⁻¹ᵁ m.1.1))).op
-        (psiU A d m.1.1 ((A.piece (d : ℤ)).presheaf.map (homOfLE m.2).op a)) :=
-    (psiU_res d m.2 a).symm.trans (map_id_apply _ _ _).symm
-  have e3 := P.thetaPush_app_eq_localApp m.1.1 m.1.2 d hm
-    ((Otw A d).presheaf.map (homOfLE (le_refl ((relativeProj A).toBase ⁻¹ᵁ m.1.1))).op
-        (psiU A d m.1.1 ((A.piece (d : ℤ)).presheaf.map (homOfLE m.2).op a)))
-  have e4 := P.localApp_thetaLoc_psiU m.1.1 m.1.2 d hm le_rfl (P.image_preimage_preimage_le m.1.1)
-    ((A.piece (d : ℤ)).presheaf.map (homOfLE m.2).op a)
+      (Otw A d).presheaf.map (homOfLE (le_refl ((relativeProj A).toBase ⁻¹ᵁ m.val.val))).op
+        (psiU A d m.val.val ((A.piece (d : ℤ)).presheaf.map (homOfLE m.property).op a)) :=
+    (psiU_res d m.property a).symm.trans (map_id_apply _ _ _).symm
+  have e3 := P.thetaPush_app_eq_localApp m.val.val m.val.property d hm
+    ((Otw A d).presheaf.map (homOfLE (le_refl ((relativeProj A).toBase ⁻¹ᵁ m.val.val))).op
+        (psiU A d m.val.val ((A.piece (d : ℤ)).presheaf.map (homOfLE m.property).op a)))
+  have e4 := P.localApp_thetaLoc_psiU m.val.val m.val.property d hm le_rfl
+    (P.image_preimage_preimage_le m.val.val)
+    ((A.piece (d : ℤ)).presheaf.map (homOfLE m.property).op a)
   have e6 := pushforward_restrict_map P.coveringOpen.ι (P.globalMorphism (relativeProj A))
     (tensorPowerModule T P.L d) (homOfLE (hU m))
     ((tensorPowerModule T P.L d).presheaf.map (homOfLE (P.image_preimage_preimage_le V)).op
       ((Stacks.AlgebraicGeometry.CoherentMulSections.powCompare P.L d).hom.app (f ⁻¹ᵁ V)
         (P.value d V a)))
   refine e1.trans ((congrArg ((P.thetaPush d).app _) e2).trans (e3.trans (e4.trans
-    ((congrArg ((tensorPowerModule T P.L d).presheaf.map _) (P.powValue_res d m.2 a)).trans ?_))))
+    ((congrArg ((tensorPowerModule T P.L d).presheaf.map _)
+        (P.powValue_res d m.property a)).trans ?_))))
   refine Eq.trans ?_ e6.symm
   have hX : P.coveringOpen.ι ''ᵁ (P.globalMorphism (relativeProj A) ⁻¹ᵁ U m) ≤ f ⁻¹ᵁ V :=
-    (P.image_preimage_preimage_le m.1.1).trans (f.preimage_mono m.2)
+    (P.image_preimage_preimage_le m.val.val).trans (f.preimage_mono m.property)
   exact (map_map _ _ _ (homOfLE hX).op _).trans (map_map _ _ _ (homOfLE hX).op _).symm
 
 /-! ### `θ` itself -/

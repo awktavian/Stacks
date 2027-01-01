@@ -627,15 +627,15 @@ theorem isLocallyConstructible_separableDegreeWeightedFiberSum_levelSet
   have hlevel : ∀ k : ℤ, IsLocallyConstructible {x : X | w x = k} := fun k ↦
     isLocallyConstructible_weighting_levelSet hw k
   refine (isLocallyConstructible_iff_forall_affineOpens _).mpr fun U ↦ ?_
-  have : IsAffine U.1.toScheme := U.2
-  have hsq : IsPullback (f ⁻¹ᵁ U.1).ι (f ∣_ U.1) f U.1.ι :=
-    (isPullback_morphismRestrict f U.1).flip
-  have hlocal := isLocallyConstructible_levelSet_of_isAffine_target (f ∣_ U.1)
-    (w := w ∘ (f ⁻¹ᵁ U.1).ι)
-    (fun k ↦ isLocallyConstructible_preimage (f ⁻¹ᵁ U.1).ι (hlevel k)) n
-  have hset := preimage_levelSet_separableDegreeWeightedFiberSum f (f ⁻¹ᵁ U.1).ι (f ∣_ U.1)
-    U.1.ι hsq w n
-  rw [show (U.1 : Set Y) ↓∩ _ = _ from hset]
+  have : IsAffine U.val.toScheme := U.property
+  have hsq : IsPullback (f ⁻¹ᵁ U.val).ι (f ∣_ U.val) f U.val.ι :=
+    (isPullback_morphismRestrict f U.val).flip
+  have hlocal := isLocallyConstructible_levelSet_of_isAffine_target (f ∣_ U.val)
+    (w := w ∘ (f ⁻¹ᵁ U.val).ι)
+    (fun k ↦ isLocallyConstructible_preimage (f ⁻¹ᵁ U.val).ι (hlevel k)) n
+  have hset := preimage_levelSet_separableDegreeWeightedFiberSum f (f ⁻¹ᵁ U.val).ι (f ∣_ U.val)
+    U.val.ι hsq w n
+  rw [show (U.val : Set Y) ↓∩ _ = _ from hset]
   exact hlocal.isConstructible_of_subset_of_isCompact (Set.subset_univ _) isCompact_univ
 
 end AlgebraicGeometry

@@ -82,10 +82,10 @@ theorem ContinuousModuleLevelDichotomy.of_isogeny
     LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (functor_map_comp_eq_nsmul_id Uf hgf)) x
   have hfg' : ∀ y, f' (g' y) = ℓ ^ c • y := fun y =>
     LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (functor_map_comp_eq_nsmul_id Uf hfg)) y
-  have hf : ∀ h x, f' ((M.obj.obj.obj.ρ h).hom x) = (M'.obj.obj.obj.ρ h).hom (f' x) :=
+  have hf : ∀ h x, f' ((M.obj.obj.obj.ρ h).asHom.hom x) = (M'.obj.obj.obj.ρ h).asHom.hom (f' x) :=
     fun h x => LinearMap.congr_fun (congrArg ModuleCat.Hom.hom (f.hom.hom.hom.comm h)) x
   intro W hW hne x
-  have hmapW : ∀ h, ∀ y ∈ W.map f', (M'.obj.obj.obj.ρ h).hom y ∈ W.map f' := by
+  have hmapW : ∀ h, ∀ y ∈ W.map f', (M'.obj.obj.obj.ρ h).asHom.hom y ∈ W.map f' := by
     rintro h _ ⟨x, hx, rfl⟩
     exact ⟨_, hW h x hx, hf h x⟩
   obtain ⟨x₀, hx₀, hx₀N⟩ := hne
@@ -110,9 +110,9 @@ locally constant of finite type on a connected `X` and `f : A ⟶ A'`, `g : A' �
 `g ∘ f = ℓᶜ` and `f ∘ g = ℓᶜ`, the dichotomy at `N, c₀` of the monodromy of `A'` at `x̄` gives the
 dichotomy at `N + c, c₀ + c` of the monodromy of `A` at `x̄`. -/
 theorem continuousModuleLevelDichotomy_of_isogeny (B : BigEtaleSite.{u}) (X : B.Scheme)
-    [ConnectedSpace X.1] (x : GeometricPoint X.1) {A A' : EtaleModules.{u, 0} Λ X.1}
-    (hA : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology A)
-    (hA' : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology A')
+    [ConnectedSpace X.obj] (x : GeometricPoint X.obj) {A A' : EtaleModules.{u, 0} Λ X.obj}
+    (hA : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology A)
+    (hA' : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology A')
     (f : A ⟶ A') (g : A' ⟶ A) {ℓ c : ℕ} (hgf : f ≫ g = ℓ ^ c • 𝟙 A)
     (hfg : g ≫ f = ℓ ^ c • 𝟙 A') {N c₀ : ℕ}
     (h : ContinuousModuleLevelDichotomy
@@ -124,10 +124,10 @@ theorem continuousModuleLevelDichotomy_of_isogeny (B : BigEtaleSite.{u}) (X : B.
   let E := finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ
   have : E.functor.Additive := (additive_of_equivalence_finiteTypeContinuousModule E).2
   let f₁ : (⟨A, hA⟩ : ObjectProperty.FullSubcategory
-      (fun F => Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology F)) ⟶
+      (fun F => Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology F)) ⟶
       ⟨A', hA'⟩ := ObjectProperty.homMk f
   let g₁ : (⟨A', hA'⟩ : ObjectProperty.FullSubcategory
-      (fun F => Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology F)) ⟶
+      (fun F => Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology F)) ⟶
       ⟨A, hA⟩ := ObjectProperty.homMk g
   have hgf₁ : f₁ ≫ g₁ = ℓ ^ c • 𝟙 _ :=
     (ObjectProperty.fullyFaithfulι _).map_injective (by
@@ -144,13 +144,13 @@ connected schemes of `B` and `F` locally constant of finite type on `X`, the dic
 of the monodromy of `f⁻¹ F` at `ȳ` gives the dichotomy of the monodromy of `F` at every geometric
 point of `X`. -/
 theorem continuousModuleLevelDichotomy_of_inverseImage (B : BigEtaleSite.{u}) {X Y : B.Scheme}
-    [ConnectedSpace X.1] [ConnectedSpace Y.1] (f : Y ⟶ X) {F : EtaleModules.{u, 0} Λ X.1}
-    (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.1.smallEtaleTopology F)
-    (hF' : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ Y.1.smallEtaleTopology
-      ((etaleModuleInverseImage.{u, 0} Λ f.hom).obj F)) {ℓ N c₀ : ℕ} (y : GeometricPoint Y.1)
+    [ConnectedSpace X.obj] [ConnectedSpace Y.obj] (f : Y ⟶ X) {F : EtaleModules.{u, 0} Λ X.obj}
+    (hF : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ X.obj.smallEtaleTopology F)
+    (hF' : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ Y.obj.smallEtaleTopology
+      ((etaleModuleInverseImage.{u, 0} Λ f.hom).obj F)) {ℓ N c₀ : ℕ} (y : GeometricPoint Y.obj)
     (hdich : ContinuousModuleLevelDichotomy
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B Y y Λ).functor.obj ⟨_, hF'⟩)
-      ℓ N c₀) (x : GeometricPoint X.1) :
+      ℓ N c₀) (x : GeometricPoint X.obj) :
     ContinuousModuleLevelDichotomy
       ((finiteTypeLocallyConstantModuleSheafEquivalenceEtaleSite B X x Λ).functor.obj ⟨F, hF⟩)
       ℓ N c₀ := by

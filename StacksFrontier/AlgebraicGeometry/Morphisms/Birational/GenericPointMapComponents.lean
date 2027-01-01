@@ -81,7 +81,7 @@ public structure IrreducibleComponentReduction where
   componentOpen : Fin C.numberOfComponents → denseOpen.toScheme.Opens
   componentOpen_carrier (i) :
     (componentOpen i : Set denseOpen.toScheme) =
-      {x : denseOpen.toScheme | x.1 ∈ (C.components i : Set C.X)}
+      {x : denseOpen.toScheme | x.val ∈ (C.components i : Set C.X)}
   pairwise_disjoint_componentOpen :
     ∀ i j, i ≠ j → Disjoint (componentOpen i) (componentOpen j)
   iSup_componentOpen : (⨆ i, componentOpen i) = ⊤
@@ -97,23 +97,23 @@ public structure IrreducibleComponentReduction where
   componentGenericPointMap_point (i)
       (f : ComponentRationalMapsOver C denseOpen (componentOpen i))
       (g : (componentOpen i).toScheme.PartialMap C.Y)
-      (represents : g.toRationalMap = f.1)
+      (represents : g.toRationalMap = f.val)
       (over : g.hom ≫ C.toBaseTarget =
         g.domain.ι ≫ (componentOpen i).ι ≫ denseOpen.ι ≫ C.toBaseSource)
-      (x : g.domain) (hx : x.1.1.1 = C.genericPoint i) :
+      (x : g.domain) (hx : x.val.val.val = C.genericPoint i) :
       (componentGenericPointMap i f).point = g.hom x
   /-- The componentwise stalk map is the representative's stalk map, using
   the canonical stalk isomorphisms of the intervening open immersions. -/
   componentGenericPointMap_stalk (i)
       (f : ComponentRationalMapsOver C denseOpen (componentOpen i))
       (g : (componentOpen i).toScheme.PartialMap C.Y)
-      (represents : g.toRationalMap = f.1)
+      (represents : g.toRationalMap = f.val)
       (over : g.hom ≫ C.toBaseTarget =
         g.domain.ι ≫ (componentOpen i).ι ≫ denseOpen.ι ≫ C.toBaseSource)
-      (x : g.domain) (hx : x.1.1.1 = C.genericPoint i) :
+      (x : g.domain) (hx : x.val.val.val = C.genericPoint i) :
       HEq (componentGenericPointMap i f).stalkMap
         (g.hom.stalkMap x ≫ (g.domain.stalkIso x).hom ≫
-          ((componentOpen i).stalkIso x.1).hom ≫ (denseOpen.stalkIso x.1.1).hom)
+          ((componentOpen i).stalkIso x.val).hom ≫ (denseOpen.stalkIso x.val.val).hom)
   /-- Under the product decomposition, componentwise evaluation is the
   original generic-point map. -/
   componentGenericPointMap_restrict (f : C.RationalMapsOver) :
@@ -172,7 +172,7 @@ private lemma disjointComponentLocus_carrier :
       {x | ∀ i j, i ≠ j → x ∉ (C.components i : Set C.X) ∩ (C.components j : Set C.X)} := by
   ext x
   classical
-  simp [disjointComponentLocus]
+  simp [disjointComponentLocus, ← not_and_or]
 
 private lemma dense_disjointComponentLocus :
     Dense (disjointComponentLocus C : Set C.X) := by
@@ -196,45 +196,45 @@ private noncomputable def componentOpenAux (i : Fin C.numberOfComponents) :
     · exact isClosed_of_mem_irreducibleComponents _ (C.components j).property
   let W : C.X.Opens := ⟨excludedᶜ, hexcluded.isOpen_compl⟩
   refine ⟨{x : (disjointComponentLocus C).toScheme |
-    x.1 ∈ (C.components i : Set C.X)}, ?_⟩
+    x.val ∈ (C.components i : Set C.X)}, ?_⟩
   have hcarrier :
       ({x : (disjointComponentLocus C).toScheme |
-        x.1 ∈ (C.components i : Set C.X)} :
+        x.val ∈ (C.components i : Set C.X)} :
         Set (disjointComponentLocus C).toScheme) =
         Subtype.val ⁻¹' (W : Set C.X) := by
     ext x
-    change x.1 ∈ (C.components i : Set C.X) ↔ x.1 ∉ excluded
+    change x.val ∈ (C.components i : Set C.X) ↔ x.val ∉ excluded
     constructor
     · intro hxi hx
       rw [Set.mem_iUnion] at hx
       obtain ⟨j, hj⟩ := hx
       split_ifs at hj with hji
       · simp at hj
-      · have hxprop : ∀ p q, p ≠ q → x.1 ∉
+      · have hxprop : ∀ p q, p ≠ q → x.val ∉
             (C.components p : Set C.X) ∩ (C.components q : Set C.X) :=
-          (congrArg (fun s : Set C.X => x.1 ∈ s)
-            (disjointComponentLocus_carrier C)).mp x.2
+          (congrArg (fun s : Set C.X => x.val ∈ s)
+            (disjointComponentLocus_carrier C)).mp x.property
         have hdisj := hxprop i j (Ne.symm hji)
         exact hdisj ⟨hxi, hj⟩
     · intro hx
       by_contra hxi
-      obtain ⟨j, hxj⟩ := exists_mem_component C x.1
+      obtain ⟨j, hxj⟩ := exists_mem_component C x.val
       have hji : j ≠ i := by
         intro hji
         apply hxi
         simpa [hji] using hxj
-      have : x.1 ∈ excluded := by
+      have : x.val ∈ excluded := by
         rw [Set.mem_iUnion]
         refine ⟨j, ?_⟩
         simp [hji, hxj]
       exact (hx this).elim
   rw [hcarrier]
-  exact (W.2.preimage continuous_subtype_val)
+  exact (W.is_open'.preimage continuous_subtypeVal)
 
 private lemma componentOpenAux_carrier (i : Fin C.numberOfComponents) :
     (componentOpenAux C i : Set (disjointComponentLocus C).toScheme) =
       {x : (disjointComponentLocus C).toScheme |
-        x.1 ∈ (C.components i : Set C.X)} :=
+        x.val ∈ (C.components i : Set C.X)} :=
   rfl
 
 private lemma pairwise_disjoint_componentOpenAux (i j : Fin C.numberOfComponents)
@@ -242,10 +242,10 @@ private lemma pairwise_disjoint_componentOpenAux (i j : Fin C.numberOfComponents
   apply (TopologicalSpace.Opens.coe_disjoint).mp
   rw [Set.disjoint_left]
   intro x hxi hxj
-  have hxprop : ∀ p q, p ≠ q → (x.1 : C.X) ∉
+  have hxprop : ∀ p q, p ≠ q → (x.val : C.X) ∉
       (C.components p : Set C.X) ∩ (C.components q : Set C.X) :=
-    (congrArg (fun s : Set C.X => (x.1 : C.X) ∈ s)
-      (disjointComponentLocus_carrier C)).mp x.2
+    (congrArg (fun s : Set C.X => (x.val : C.X) ∈ s)
+      (disjointComponentLocus_carrier C)).mp x.property
   exact hxprop i j hij ⟨hxi, hxj⟩
 
 private lemma iSup_componentOpenAux_eq_top :
@@ -258,7 +258,7 @@ private lemma iSup_componentOpenAux_eq_top :
     simp
   · intro _
     change x ∈ ⋃ i : Fin C.numberOfComponents, (componentOpenAux C i : Set _)
-    obtain ⟨i, hxi⟩ := exists_mem_component C x.1
+    obtain ⟨i, hxi⟩ := exists_mem_component C x.val
     exact Set.mem_iUnion.mpr ⟨i, hxi⟩
 
 private lemma componentGenericPoint_mem_componentOpenAux
@@ -281,9 +281,9 @@ private lemma componentOpenAux_preimage_dense
   intro A hA hne
   obtain ⟨x, hx⟩ := hne
   let A' : (componentOpenAux C i).toScheme.Opens := ⟨A, hA⟩
-  have hxcomp : e x ∈ (C.components i : Set C.X) := x.2
+  have hxcomp : e x ∈ (C.components i : Set C.X) := x.property
   have hηA : C.genericPoint i ∈ e ''ᵁ A' :=
-    (C.isGenericPoint i).mem_open_set_iff (e ''ᵁ A').2 |>.2 ⟨e x, hxcomp, ⟨x, hx, rfl⟩⟩
+    (C.isGenericPoint i).mem_open_set_iff (e ''ᵁ A').is_open' |>.2 ⟨e x, hxcomp, ⟨x, hx, rfl⟩⟩
   obtain ⟨y, hy, hyeq⟩ := hηA
   refine ⟨y, hy, ?_⟩
   change (e.base y) ∈ W
@@ -319,12 +319,10 @@ private noncomputable def restrictRationalMapToComponent (i : Fin C.numberOfComp
   let rep := representativeOver C f
   let p := pullbackComponentPartialMap C i rep (componentOpenAux_preimage_dense C i rep.domain
     (genericPoint_mem_dense_open C rep.domain rep.dense_domain i))
-  let : (componentOpenAux C i).toScheme.Over C.S :=
-    ⟨(componentOpenAux C i).ι ≫ (disjointComponentLocus C).ι ≫ C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  have : p.IsOver C.S := (Scheme.PartialMap.isOver_iff).mpr
+  have : p.IsOver ((componentOpenAux C i).ι ≫ (disjointComponentLocus C).ι ≫ C.toBaseSource)
+      C.toBaseTarget := Scheme.PartialMap.isOver_iff.mpr
     (pullbackComponentPartialMap_over C i rep _ (representativeOver_base C f))
-  exact ⟨p.toRationalMap, (Scheme.RationalMap.isOver_iff).mp inferInstance⟩
+  exact ⟨p.toRationalMap, Scheme.RationalMap.isOver_iff.mp inferInstance⟩
 
 private lemma pullbackComponentPartialMap_equiv
     (i : Fin C.numberOfComponents) (g h : C.X.PartialMap C.Y)
@@ -402,7 +400,7 @@ private lemma componentRepresentative_generic_mem
     (U : C.X.Opens) (hU : Dense (U : Set C.X))
     (V : Fin C.numberOfComponents → U.toScheme.Opens)
     (hVcarrier : ∀ i, (V i : Set U.toScheme) =
-      {x : U.toScheme | x.1 ∈ (C.components i : Set C.X)})
+      {x : U.toScheme | x.val ∈ (C.components i : Set C.X)})
     (g : ∀ i, (V i).toScheme.PartialMap C.Y) (i : Fin C.numberOfComponents) :
     C.genericPoint i ∈ (⨆ j, ((V j).ι ≫ U.ι) ''ᵁ (g j).domain : C.X.Opens) := by
   refine (le_iSup (fun j ↦ ((V j).ι ≫ U.ι) ''ᵁ (g j).domain) i) ?_
@@ -419,10 +417,10 @@ private lemma componentRepresentative_generic_mem
   obtain ⟨y, hy⟩ := (g i).dense_domain.nonempty
   let x : (g i).domain := ⟨y, hy⟩
   have hxcomponent (x : (g i).domain) : e x ∈ (C.components i : Set C.X) :=
-    (congrArg (fun W : Set U.toScheme => x.1.1 ∈ W) (hVcarrier i)).mp x.1.2
+    (congrArg (fun W : Set U.toScheme => x.val.val ∈ W) (hVcarrier i)).mp x.val.property
   have hη : C.genericPoint i ∈ W :=
-    (IsGenericPoint.mem_open_set_iff (C.isGenericPoint i) W.2).2
-      ⟨e x, hxcomponent x, ⟨x, x.2, rfl⟩⟩
+    (IsGenericPoint.mem_open_set_iff (C.isGenericPoint i) W.is_open').2
+      ⟨e x, hxcomponent x, ⟨x, x.property, rfl⟩⟩
   simpa [W, e] using hη
 
 private lemma componentOpenAux_genericPoint_isGeneric (i : Fin C.numberOfComponents) :
@@ -445,7 +443,7 @@ private lemma componentOpenAux_genericPoint_isGeneric (i : Fin C.numberOfCompone
     componentGenericPoint_mem_componentOpenAux C i⟩
   let e : V.toScheme ⟶ C.X := V.ι ≫ U.ι
   have hη : e ηV = C.genericPoint i := rfl
-  have hx : e x ∈ (C.components i : Set C.X) := (componentOpenAux_carrier C i).le x.2
+  have hx : e x ∈ (C.components i : Set C.X) := (componentOpenAux_carrier C i).le x.property
   refine (e.isOpenEmbedding.isInducing.specializes_iff).mp ?_
   rw [hη]
   exact (C.isGenericPoint i).specializes hx
@@ -464,7 +462,7 @@ private lemma componentOpenAux_genericPoint_mem (i : Fin C.numberOfComponents)
     componentGenericPoint_mem_componentOpenAux C i⟩
   let : Nonempty (componentOpenAux C i).toScheme := ⟨η⟩
   apply (IsGenericPoint.mem_open_set_iff
-    (componentOpenAux_genericPoint_isGeneric C i) W.2).2
+    (componentOpenAux_genericPoint_isGeneric C i) W.is_open').2
   obtain ⟨x, hx⟩ := hW.nonempty
   exact ⟨x, Set.mem_univ _, hx⟩
 
@@ -502,9 +500,9 @@ private lemma stalkMap_eqToHom_naturality {X Y : Scheme} (f : X ⟶ Y)
       right_inv := by
         intro Z
         apply Subtype.ext
-        have hZ' : Z.1 = Set.univ := by
+        have hZ' : Z.val = Set.univ := by
           apply Set.mem_singleton_iff.mp
-          simpa [irreducibleComponents_eq_singleton] using Z.2
+          simpa [irreducibleComponents_eq_singleton] using Z.property
         exact hZ'.symm }
     genericPoint := fun _ ↦ η
     isGenericPoint := by
@@ -530,7 +528,7 @@ private noncomputable def componentGenericPointMapAux
   intro f
   let : IrreducibleSpace Ci.X := componentOpenAux_irreducibleSpace C i
   let j : Fin 1 := 0
-  let gi : Ci.RationalMapsOver := ⟨f.1, f.2⟩
+  let gi : Ci.RationalMapsOver := ⟨f.val, f.property⟩
   let gp := Ci.genericPointMapForRationalMaps
   let data := gp.toFun gi j
   let ζ : V.toScheme := Ci.genericPoint j
@@ -617,11 +615,11 @@ private lemma componentGenericPointMapAux_point
     (f : ComponentRationalMapsOver C (disjointComponentLocus C)
       (componentOpenAux C i))
     (g : (componentOpenAux C i).toScheme.PartialMap C.Y)
-    (represents : g.toRationalMap = f.1)
+    (represents : g.toRationalMap = f.val)
     (over : g.hom ≫ C.toBaseTarget =
       g.domain.ι ≫ (componentOpenAux C i).ι ≫
         (disjointComponentLocus C).ι ≫ C.toBaseSource)
-    (x : g.domain) (hx : x.1.1.1 = C.genericPoint i) :
+    (x : g.domain) (hx : x.val.val.val = C.genericPoint i) :
     (componentGenericPointMapAux C i f).point = g.hom x := by
   classical
   let U := disjointComponentLocus C
@@ -634,7 +632,7 @@ private lemma componentGenericPointMapAux_point
   let e : V.toScheme ⟶ C.X := V.ι ≫ U.ι
   let Ci := componentGenericPointContext C i ηV hηV
   let j : Fin 1 := 0
-  let gi : Ci.RationalMapsOver := ⟨f.1, f.2⟩
+  let gi : Ci.RationalMapsOver := ⟨f.val, f.property⟩
   let gp := Ci.genericPointMapForRationalMaps
   let data := gp.toFun gi j
   have hmem : ηV ∈ g.domain :=
@@ -655,15 +653,15 @@ private lemma componentGenericPointMapAux_stalk
     (f : ComponentRationalMapsOver C (disjointComponentLocus C)
       (componentOpenAux C i))
     (g : (componentOpenAux C i).toScheme.PartialMap C.Y)
-    (represents : g.toRationalMap = f.1)
+    (represents : g.toRationalMap = f.val)
     (over : g.hom ≫ C.toBaseTarget =
       g.domain.ι ≫ (componentOpenAux C i).ι ≫
         (disjointComponentLocus C).ι ≫ C.toBaseSource)
-    (x : g.domain) (hx : x.1.1.1 = C.genericPoint i) :
+    (x : g.domain) (hx : x.val.val.val = C.genericPoint i) :
     HEq (componentGenericPointMapAux C i f).stalkMap
       (g.hom.stalkMap x ≫ (g.domain.stalkIso x).hom ≫
-        ((componentOpenAux C i).stalkIso x.1).hom ≫
-        ((disjointComponentLocus C).stalkIso x.1.1).hom) := by
+        ((componentOpenAux C i).stalkIso x.val).hom ≫
+        ((disjointComponentLocus C).stalkIso x.val.val).hom) := by
   classical
   let U := disjointComponentLocus C
   let V := componentOpenAux C i
@@ -675,7 +673,7 @@ private lemma componentGenericPointMapAux_stalk
   let e : V.toScheme ⟶ C.X := V.ι ≫ U.ι
   let Ci := componentGenericPointContext C i ηV hηV
   let j : Fin 1 := 0
-  let gi : Ci.RationalMapsOver := ⟨f.1, f.2⟩
+  let gi : Ci.RationalMapsOver := ⟨f.val, f.property⟩
   let gp := Ci.genericPointMapForRationalMaps
   let data := gp.toFun gi j
   let ζ : V.toScheme := Ci.genericPoint j
@@ -702,58 +700,58 @@ private lemma componentGenericPointMapAux_stalk
   have hxeq : x = xη := Subtype.ext (Subtype.ext (Subtype.ext hx))
   subst x
   have hstalk : HEq (eStalkIso.inv ≫ stalkTransport)
-      ((V.stalkIso ζ).hom ≫ (U.stalkIso ζ.1).hom) := by
+      ((V.stalkIso ζ).hom ≫ (U.stalkIso ζ.val).hom) := by
     apply heq_of_eq
     cases hζ
     dsimp [stalkTransport]
     apply (cancel_mono (e.stalkMap ζ)).mp
     calc
       eStalkIso.inv ≫ e.stalkMap ζ = 𝟙 _ := eStalkIso.inv_hom_id
-      _ = (V.stalkIso ζ).hom ≫ (U.stalkIso ζ.1).hom ≫ e.stalkMap ζ := by
+      _ = (V.stalkIso ζ).hom ≫ (U.stalkIso ζ.val).hom ≫ e.stalkMap ζ := by
         rw [Scheme.Hom.stalkMap_comp]
         rw [← Scheme.Opens.stalkIso_inv U (V.ι ζ)]
         rw [← Scheme.Opens.stalkIso_inv V ζ]
-        have hUpt : ζ.1 = V.ι ζ := rfl
-        have hUhom : HEq (U.stalkIso ζ.1).hom
+        have hUpt : ζ.val = V.ι ζ := rfl
+        have hUhom : HEq (U.stalkIso ζ.val).hom
             (U.stalkIso (V.ι ζ)).hom :=
           heq_apply_of_eq (fun z ↦ (U.stalkIso z).hom) hUpt
         have hUcomp := CategoryTheory.heq_comp
-          (f := (U.stalkIso ζ.1).hom)
+          (f := (U.stalkIso ζ.val).hom)
           (g := (U.stalkIso (V.ι ζ)).inv)
           (f' := (U.stalkIso (V.ι ζ)).hom)
           (g' := (U.stalkIso (V.ι ζ)).inv)
           (congrArg U.toScheme.presheaf.stalk hUpt)
           (congrArg C.X.presheaf.stalk (congrArg U.ι hUpt)) rfl hUhom HEq.rfl
         have hUcomp' : HEq
-            ((U.stalkIso ζ.1).hom ≫ (U.stalkIso (V.ι ζ)).inv)
+            ((U.stalkIso ζ.val).hom ≫ (U.stalkIso (V.ι ζ)).inv)
             (𝟙 (U.toScheme.presheaf.stalk (V.ι ζ))) := by
           simpa only [Iso.hom_inv_id] using hUcomp
         have hVcomp := CategoryTheory.heq_comp
           (f := (V.stalkIso ζ).hom)
-          (g := (U.stalkIso ζ.1).hom ≫ (U.stalkIso (V.ι ζ)).inv)
+          (g := (U.stalkIso ζ.val).hom ≫ (U.stalkIso (V.ι ζ)).inv)
           (f' := (V.stalkIso ζ).hom)
           (g' := 𝟙 (U.toScheme.presheaf.stalk (V.ι ζ))) rfl
           (congrArg U.toScheme.presheaf.stalk hUpt) rfl HEq.rfl hUcomp'
         have hVcomp' := CategoryTheory.heq_comp
           (f := (V.stalkIso ζ).hom ≫
-            ((U.stalkIso ζ.1).hom ≫ (U.stalkIso (V.ι ζ)).inv))
+            ((U.stalkIso ζ.val).hom ≫ (U.stalkIso (V.ι ζ)).inv))
           (g := (V.stalkIso ζ).inv)
           (f' := (V.stalkIso ζ).hom)
           (g' := (V.stalkIso ζ).inv) rfl rfl rfl hVcomp HEq.rfl
         have hRHS :
             ((V.stalkIso ζ).hom ≫
-              ((U.stalkIso ζ.1).hom ≫ (U.stalkIso (V.ι ζ)).inv)) ≫
+              ((U.stalkIso ζ.val).hom ≫ (U.stalkIso (V.ι ζ)).inv)) ≫
                 (V.stalkIso ζ).inv = 𝟙 _ :=
           eq_of_heq (by
             simpa only [Category.id_comp, Iso.hom_inv_id] using hVcomp')
         calc
           𝟙 _ = ((V.stalkIso ζ).hom ≫
-              ((U.stalkIso ζ.1).hom ≫ (U.stalkIso (V.ι ζ)).inv)) ≫
+              ((U.stalkIso ζ.val).hom ≫ (U.stalkIso (V.ι ζ)).inv)) ≫
                 (V.stalkIso ζ).inv := hRHS.symm
-          _ = (V.stalkIso ζ).hom ≫ (U.stalkIso ζ.1).hom ≫
+          _ = (V.stalkIso ζ).hom ≫ (U.stalkIso ζ.val).hom ≫
               (U.stalkIso (V.ι ζ)).inv ≫ (V.stalkIso ζ).inv := by
             let a := (V.stalkIso ζ).hom
-            let b := (U.stalkIso ζ.1).hom
+            let b := (U.stalkIso ζ.val).hom
             let c := (U.stalkIso (V.ι ζ)).inv
             let d := (V.stalkIso ζ).inv
             change ((a ≫ (b ≫ c)) ≫ d) = a ≫ (b ≫ (c ≫ d))
@@ -764,7 +762,7 @@ private lemma componentGenericPointMapAux_stalk
     (eq2 := rfl) (eq3 := rfl) hmap hstalk
   change HEq (data.stalkMap ≫ eStalkIso.inv ≫ stalkTransport)
     (g.hom.stalkMap xη ≫ (g.domain.stalkIso xη).hom ≫
-      (V.stalkIso xη.1).hom ≫ (U.stalkIso xη.1.1).hom)
+      (V.stalkIso xη.val).hom ≫ (U.stalkIso xη.val.val).hom)
   exact htotal
 
 /-- On the cover of `⨆ i, T i` by pairwise disjoint opens `T i`, any family of morphisms out of
@@ -792,24 +790,24 @@ private lemma iSupOpenCover_compat_of_disjoint {X Y : Scheme.{u}} {ι : Type*}
       intro x hx y hy hxy
       obtain ⟨a, rfl⟩ := hx
       obtain ⟨b, hb⟩ := hy
-      have hab : a.1 = b.1 := by
+      have hab : a.val = b.val := by
         calc
-          a.1 = (cover.f i a).1 := by
-            change a.1 = (X.homOfLE (le_iSup T i) a).1
+          a.val = (cover.f i a).val := by
+            change a.val = (X.homOfLE (le_iSup T i) a).val
             exact (Scheme.homOfLE_apply _ _).symm
-          _ = (cover.f j b).1 := congrArg Subtype.val (hxy.trans hb.symm)
-          _ = b.1 := by
-            change (X.homOfLE (le_iSup T j) b).1 = b.1
+          _ = (cover.f j b).val := congrArg Subtype.val (hxy.trans hb.symm)
+          _ = b.val := by
+            change (X.homOfLE (le_iSup T j) b).val = b.val
             exact Scheme.homOfLE_apply _ _
       exact (Set.disjoint_left.mp (TopologicalSpace.Opens.coe_disjoint.mpr
-        (hdisj i j hij))) a.2 (hab ▸ b.2)
+        (hdisj i j hij))) a.property (hab ▸ b.property)
     exact IsInitial.hom_ext (isInitialOfIsEmpty (X := Limits.pullback _ _)) _ _
 
 private noncomputable def assembleComponentPartialMaps
     (U : C.X.Opens) (hU : Dense (U : Set C.X))
     (V : Fin C.numberOfComponents → U.toScheme.Opens)
     (hVcarrier : ∀ i, (V i : Set U.toScheme) =
-      {x : U.toScheme | x.1 ∈ (C.components i : Set C.X)})
+      {x : U.toScheme | x.val ∈ (C.components i : Set C.X)})
     (hVdisj : ∀ i j, i ≠ j → Disjoint (V i) (V j))
     (g : ∀ i, (V i).toScheme.PartialMap C.Y) :
     C.X.PartialMap C.Y := by
@@ -827,7 +825,7 @@ private lemma iSupOpenCover_f_assembleComponentPartialMaps
     (U : C.X.Opens) (hU : Dense (U : Set C.X))
     (V : Fin C.numberOfComponents → U.toScheme.Opens)
     (hVcarrier : ∀ i, (V i : Set U.toScheme) =
-      {x : U.toScheme | x.1 ∈ (C.components i : Set C.X)})
+      {x : U.toScheme | x.val ∈ (C.components i : Set C.X)})
     (hVdisj : ∀ i j, i ≠ j → Disjoint (V i) (V j))
     (g : ∀ i, (V i).toScheme.PartialMap C.Y) (i : Fin C.numberOfComponents) :
     (Scheme.Opens.iSupOpenCover fun j ↦ ((V j).ι ≫ U.ι) ''ᵁ (g j).domain).f i ≫
@@ -928,29 +926,27 @@ private noncomputable def chooseComponentRepresentative
     {g : (V i).toScheme.PartialMap C.Y //
       g.hom ≫ C.toBaseTarget =
         g.domain.ι ≫ (V i).ι ≫ U.ι ≫ C.toBaseSource ∧
-      g.toRationalMap = f.1} := by
-  let : (V i).toScheme.Over C.S :=
-    ⟨(V i).ι ≫ U.ι ≫ C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  have : f.1.IsOver C.S := (Scheme.RationalMap.isOver_iff).mpr f.2
+      g.toRationalMap = f.val} := by
+  have : f.val.IsOver ((V i).ι ≫ U.ι ≫ C.toBaseSource) C.toBaseTarget :=
+    Scheme.RationalMap.isOver_iff.mpr f.property
   let hrep : ∃ g : (V i).toScheme.PartialMap C.Y,
-      g.IsOver C.S ∧ g.toRationalMap = f.1 :=
-    f.1.exists_partialMap_over C.S
+      g.IsOver ((V i).ι ≫ U.ι ≫ C.toBaseSource) C.toBaseTarget ∧ g.toRationalMap = f.val :=
+    f.val.exists_partialMap_over _ _
   let g := Classical.choose hrep
   have hspec := Classical.choose_spec hrep
-  exact ⟨g, ⟨(Scheme.PartialMap.isOver_iff).mp hspec.1, hspec.2⟩⟩
+  exact ⟨g, ⟨hspec.1.over, hspec.2⟩⟩
 
 private noncomputable def assembleComponentRationalMaps
     (U : C.X.Opens) (hU : Dense (U : Set C.X))
     (V : Fin C.numberOfComponents → U.toScheme.Opens)
     (hVcarrier : ∀ i, (V i : Set U.toScheme) =
-      {x : U.toScheme | x.1 ∈ (C.components i : Set C.X)})
+      {x : U.toScheme | x.val ∈ (C.components i : Set C.X)})
     (hVdisj : ∀ i j, i ≠ j → Disjoint (V i) (V j))
     (f : ∀ i, ComponentRationalMapsOver C U (V i)) :
     C.RationalMapsOver := by
   classical
   let rep (i : Fin C.numberOfComponents) := chooseComponentRepresentative C U V i (f i)
-  let g (i : Fin C.numberOfComponents) := (rep i).1
+  let g (i : Fin C.numberOfComponents) := (rep i).val
   let p := assembleComponentPartialMaps C U hU V hVcarrier hVdisj g
   let e (i : Fin C.numberOfComponents) : (V i).toScheme ⟶ C.X :=
     (V i).ι ≫ U.ι
@@ -974,7 +970,7 @@ private noncomputable def assembleComponentRationalMaps
           ((g i).hom ≫ C.toBaseTarget) := rfl
       _ = ((e i).isoImage (g i).domain).inv ≫
           ((g i).domain.ι ≫ e i ≫ C.toBaseSource) :=
-            congrArg (fun q => ((e i).isoImage (g i).domain).inv ≫ q) (rep i).2.1
+            congrArg (fun q => ((e i).isoImage (g i).domain).inv ≫ q) (rep i).property.1
       _ = ((e i).isoImage (g i).domain).inv ≫
           (g i).domain.ι ≫ e i ≫ C.toBaseSource := by simp only
       _ = (T i).ι ≫ C.toBaseSource := by
@@ -990,10 +986,8 @@ private noncomputable def assembleComponentRationalMaps
       rw [hcover]
       exact Category.assoc _ _ _
     exact h₁.trans h₂
-  let : C.X.Over C.S := ⟨C.toBaseSource⟩
-  let : C.Y.Over C.S := ⟨C.toBaseTarget⟩
-  have : p.IsOver C.S := (Scheme.PartialMap.isOver_iff).mpr hp
-  exact ⟨p.toRationalMap, (Scheme.RationalMap.isOver_iff).mp inferInstance⟩
+  have : p.IsOver C.toBaseSource C.toBaseTarget := Scheme.PartialMap.isOver_iff.mpr hp
+  exact ⟨p.toRationalMap, Scheme.RationalMap.isOver_iff.mp inferInstance⟩
 
 private lemma assembleComponentPullbacks_equiv
     (g : C.X.PartialMap C.Y)
@@ -1124,8 +1118,8 @@ private lemma partialMaps_equiv_of_component_pullbacks_equiv
     let : Nonempty (V i).toScheme := ⟨⟨ηU, hηV⟩⟩
     obtain ⟨x, hx⟩ := (hWi i).nonempty
     have hxcomp : e i x ∈ (C.components i : Set C.X) :=
-      (congrArg (fun s : Set U.toScheme => x.1 ∈ s) (componentOpenAux_carrier C i)).mp x.2
-    exact (C.isGenericPoint i).mem_open_set_iff (T i).2 |>.2 ⟨e i x, hxcomp, x, hx, rfl⟩
+      (congrArg (fun s : Set U.toScheme => x.val ∈ s) (componentOpenAux_carrier C i)).mp x.property
+    exact (C.isGenericPoint i).mem_open_set_iff (T i).is_open' |>.2 ⟨e i x, hxcomp, x, hx, rfl⟩
   let D : C.X.Opens := ⨆ i, T i
   have hD : Dense (D : Set C.X) :=
     dense_of_generic_points_mem_open C D (fun i ↦ le_iSup T i (hTη i))
@@ -1202,7 +1196,7 @@ private theorem irreducibleComponentReduction_package :
   let V := componentOpenAux C
   let hU := dense_disjointComponentLocus C
   let hcarrier : ∀ i, (V i : Set U.toScheme) =
-      {x : U.toScheme | x.1 ∈ (C.components i : Set C.X)} :=
+      {x : U.toScheme | x.val ∈ (C.components i : Set C.X)} :=
     fun i ↦ componentOpenAux_carrier C i
   let hdisj : ∀ i j, i ≠ j → Disjoint (V i) (V j) :=
     fun i j hij ↦ pairwise_disjoint_componentOpenAux C i j hij
@@ -1231,10 +1225,10 @@ private theorem irreducibleComponentReduction_package :
         fun i ↦ restrictRationalMapToComponent C i f
       let reps : ∀ i : Fin C.numberOfComponents,
           (V i).toScheme.PartialMap C.Y :=
-        fun i ↦ (chooseComponentRepresentative C U V i (fc i)).1
+        fun i ↦ (chooseComponentRepresentative C U V i (fc i)).val
       let p := assembleComponentPartialMaps C U hU V hcarrier hdisj reps
       let assembled := assembleComponentRationalMaps C U hU V hcarrier hdisj fc
-      have hassembled : assembled.1 = p.toRationalMap := rfl
+      have hassembled : assembled.val = p.toRationalMap := rfl
       let r := representativeOver C f
       have hrη : ∀ i, C.genericPoint i ∈ r.domain :=
         fun i ↦ genericPoint_mem_dense_open C r.domain r.dense_domain i
@@ -1249,14 +1243,14 @@ private theorem irreducibleComponentReduction_package :
         have hlocal := assembleComponentPartialMaps_local_equiv C reps i (hpη i)
         let q := pullbackComponentPartialMap C i r
           (componentOpenAux_preimage_dense C i r.domain (hrη i))
-        have hrestrict : (fc i).1 = q.toRationalMap := rfl
+        have hrestrict : (fc i).val = q.toRationalMap := rfl
         have hrep : (reps i).toRationalMap = q.toRationalMap :=
-          ((chooseComponentRepresentative C U V i (fc i)).2.2).trans hrestrict
+          ((chooseComponentRepresentative C U V i (fc i)).property.2).trans hrestrict
         exact hlocal.trans
           ((Scheme.PartialMap.toRationalMap_eq_iff).mp hrep)
       have hpeq : p.equiv r :=
         partialMaps_equiv_of_component_pullbacks_equiv C p r hpη hrη hcomponent
-      change assembled.1 = f.1
+      change assembled.val = f.val
       rw [hassembled]
       exact (Scheme.PartialMap.toRationalMap_eq_iff).mpr hpeq |>.trans
         (representativeOver_toRationalMap C f)
@@ -1265,10 +1259,10 @@ private theorem irreducibleComponentReduction_package :
       apply Subtype.ext
       let reps : ∀ j : Fin C.numberOfComponents,
           (componentOpenAux C j).toScheme.PartialMap C.Y :=
-        fun j ↦ (chooseComponentRepresentative C U V j (f j)).1
+        fun j ↦ (chooseComponentRepresentative C U V j (f j)).val
       let p := assembleComponentPartialMaps C U hU V hcarrier hdisj reps
       let global := assembleComponentRationalMaps C U hU V hcarrier hdisj f
-      have hglobal : global.1 = p.toRationalMap := rfl
+      have hglobal : global.val = p.toRationalMap := rfl
       let r := representativeOver C global
       have hr : r.equiv p := by
         apply (Scheme.PartialMap.toRationalMap_eq_iff).mp
@@ -1286,11 +1280,11 @@ private theorem irreducibleComponentReduction_package :
       have hlocal := assembleComponentPartialMaps_local_equiv C reps i hpη
       have hcomp : q.equiv (reps i) := hq.trans hlocal
       have hrestrict :
-          (restrictRationalMapToComponent C i global).1 = q.toRationalMap := rfl
-      change (restrictRationalMapToComponent C i global).1 = (f i).1
+          (restrictRationalMapToComponent C i global).val = q.toRationalMap := rfl
+      change (restrictRationalMapToComponent C i global).val = (f i).val
       rw [hrestrict]
       exact (Scheme.PartialMap.toRationalMap_eq_iff).mpr hcomp |>.trans
-        (chooseComponentRepresentative C U V i (f i)).2.2
+        (chooseComponentRepresentative C U V i (f i)).property.2
   · exact componentGenericPointMapAux_point C
   · exact componentGenericPointMapAux_stalk C
   · intro f
@@ -1317,7 +1311,7 @@ private theorem irreducibleComponentReduction_package :
     let x0 : r.domain.toScheme := res xq
     let x0' : r.domain.toScheme := ⟨C.genericPoint i, hηr⟩
     let fi := restrictRationalMapToComponent C i f
-    have hqrep : q.toRationalMap = fi.1 := rfl
+    have hqrep : q.toRationalMap = fi.val := rfl
     have hqover := pullbackComponentPartialMap_over C i r
       (componentOpenAux_preimage_dense C i r.domain hηr) (representativeOver_base C f)
     let A := componentGenericPointMapAux C i fi
@@ -1326,26 +1320,26 @@ private theorem irreducibleComponentReduction_package :
       componentGenericPointMapAux_point C i fi q hqrep hqover xq (by rfl)
     have hAStalk₀ : HEq A.stalkMap
         (q.hom.stalkMap xq ≫ (q.domain.stalkIso xq).hom ≫
-          (V.stalkIso xq.1).hom ≫ (U.stalkIso xq.1.1).hom) :=
+          (V.stalkIso xq.val).hom ≫ (U.stalkIso xq.val.val).hom) :=
       componentGenericPointMapAux_stalk C i fi q hqrep hqover xq (by rfl)
-    have hUpt : xq.1.1 = V.ι xq.1 := rfl
-    have hUhom : HEq (U.stalkIso xq.1.1).hom
-        (U.stalkIso (V.ι xq.1)).hom :=
+    have hUpt : xq.val.val = V.ι xq.val := rfl
+    have hUhom : HEq (U.stalkIso xq.val.val).hom
+        (U.stalkIso (V.ι xq.val)).hom :=
       heq_apply_of_eq (fun z ↦ (U.stalkIso z).hom) hUpt
     have hAStalk : HEq A.stalkMap
         (q.hom.stalkMap xq ≫ (q.domain.stalkIso xq).hom ≫
-          (V.stalkIso xq.1).hom ≫ (U.stalkIso (V.ι xq.1)).hom) :=
+          (V.stalkIso xq.val).hom ≫ (U.stalkIso (V.ι xq.val)).hom) :=
       hAStalk₀.trans (CategoryTheory.heq_comp
         (f := q.hom.stalkMap xq ≫ (q.domain.stalkIso xq).hom ≫
-          (V.stalkIso xq.1).hom)
-        (g := (U.stalkIso xq.1.1).hom)
+          (V.stalkIso xq.val).hom)
+        (g := (U.stalkIso xq.val.val).hom)
         (f' := q.hom.stalkMap xq ≫ (q.domain.stalkIso xq).hom ≫
-          (V.stalkIso xq.1).hom)
-        (g' := (U.stalkIso (V.ι xq.1)).hom)
+          (V.stalkIso xq.val).hom)
+        (g' := (U.stalkIso (V.ι xq.val)).hom)
         rfl (congrArg U.toScheme.presheaf.stalk hUpt)
         (congrArg C.X.presheaf.stalk (congrArg U.ι hUpt)) HEq.rfl hUhom)
-    have hresPoint : x0.1 = e xq.1 := by
-      change (res xq).1 = e xq.1
+    have hresPoint : x0.val = e xq.val := by
+      change (res xq).val = e xq.val
       rw [Scheme.Hom.coe_resLE_apply]
     let κ := C.X.presheaf.stalkCongr (.of_eq hresPoint)
     have hBpoint : B.point = r.hom x0' :=
@@ -1356,7 +1350,7 @@ private theorem irreducibleComponentReduction_package :
     have hqpoint : q.hom xq = r.hom x0 := rfl
     have hidx : x0 = x0' := by
       apply Subtype.ext
-      change (res xq).1 = C.genericPoint i
+      change (res xq).val = C.genericPoint i
       rw [Scheme.Hom.coe_resLE_apply]
       change (U.ι (V.ι ηV)) = _
       rfl
@@ -1372,7 +1366,7 @@ private theorem irreducibleComponentReduction_package :
         dsimp [κ]
         rw [stalkCongr_hom_eqToHom] <;> try assumption
         exact (heq_of_eqToHom_right
-          (X := C.X) (x := x0.1) (y := e xq.1)
+          (X := C.X) (x := x0.val) (y := e xq.val)
           (f := m x0)
           (g := m x0 ≫ eqToHom (congrArg C.X.presheaf.stalk hresPoint))
           hresPoint (by simp)).symm
@@ -1385,36 +1379,36 @@ private theorem irreducibleComponentReduction_package :
         (representativeOver_base C f)
         (fun j ↦ genericPoint_mem_dense_open C r.domain r.dense_domain j) i
     have hresSquare :
-      (r.domain.stalkIso x0).hom ≫ κ.hom ≫ e.stalkMap xq.1 =
+      (r.domain.stalkIso x0).hom ≫ κ.hom ≫ e.stalkMap xq.val =
           res.stalkMap xq ≫ (q.domain.stalkIso xq).hom := by
       simpa [κ, Scheme.Hom.resLEStalkMap,
         TopCat.Presheaf.stalkCongr_hom] using
           (Scheme.Hom.resLEStalkMap e hpre xq).hom.w
     have heCancel :
-        e.stalkMap xq.1 ≫ (V.stalkIso xq.1).hom ≫
-          (U.stalkIso (V.ι xq.1)).hom = 𝟙 _ := by
+        e.stalkMap xq.val ≫ (V.stalkIso xq.val).hom ≫
+          (U.stalkIso (V.ι xq.val)).hom = 𝟙 _ := by
       dsimp [e]
       rw [Scheme.Hom.stalkMap_comp]
-      rw [← Scheme.Opens.stalkIso_inv U (V.ι xq.1)]
-      rw [← Scheme.Opens.stalkIso_inv V xq.1]
-      let I := V.stalkIso xq.1 ≪≫ U.stalkIso (V.ι xq.1)
+      rw [← Scheme.Opens.stalkIso_inv U (V.ι xq.val)]
+      rw [← Scheme.Opens.stalkIso_inv V xq.val]
+      let I := V.stalkIso xq.val ≪≫ U.stalkIso (V.ι xq.val)
       calc
-        _ = ((U.stalkIso (V.ι xq.1)).inv ≫ (V.stalkIso xq.1).inv) ≫
-              ((V.stalkIso xq.1).hom ≫ (U.stalkIso (V.ι xq.1)).hom) :=
+        _ = ((U.stalkIso (V.ι xq.val)).inv ≫ (V.stalkIso xq.val).inv) ≫
+              ((V.stalkIso xq.val).hom ≫ (U.stalkIso (V.ι xq.val)).hom) :=
           Category.assoc _ _ _
         _ = 𝟙 _ := I.inv_hom_id
-    have heCancel' : e.stalkMap xq.1 ≫
-        ((V.stalkIso xq.1).hom ≫ (U.stalkIso (V.ι xq.1)).hom) = 𝟙 _ := by
+    have heCancel' : e.stalkMap xq.val ≫
+        ((V.stalkIso xq.val).hom ≫ (U.stalkIso (V.ι xq.val)).hom) = 𝟙 _ := by
       simpa [Category.assoc] using heCancel
     have htransport :
         res.stalkMap xq ≫ (q.domain.stalkIso xq).hom ≫
-          (V.stalkIso xq.1).hom ≫ (U.stalkIso (V.ι xq.1)).hom =
+          (V.stalkIso xq.val).hom ≫ (U.stalkIso (V.ι xq.val)).hom =
         (r.domain.stalkIso x0).hom ≫ κ.hom := by
       calc
         _ = _ := by
           simpa only [Category.assoc] using
-            congrArg (fun k ↦ k ≫ (V.stalkIso xq.1).hom ≫
-              (U.stalkIso (V.ι xq.1)).hom) hresSquare.symm
+            congrArg (fun k ↦ k ≫ (V.stalkIso xq.val).hom ≫
+              (U.stalkIso (V.ι xq.val)).hom) hresSquare.symm
         _ = _ := by
           rw [heCancel']
           exact congrArg (fun k ↦ (r.domain.stalkIso x0).hom ≫ k)
@@ -1426,14 +1420,14 @@ private theorem irreducibleComponentReduction_package :
     cases hqpoint
     have hbridge0 : HEq
         (q.hom.stalkMap xq ≫ (q.domain.stalkIso xq).hom ≫
-          (V.stalkIso xq.1).hom ≫ (U.stalkIso (V.ι xq.1)).hom)
+          (V.stalkIso xq.val).hom ≫ (U.stalkIso (V.ι xq.val)).hom)
         (r.hom.stalkMap x0 ≫ (r.domain.stalkIso x0).hom ≫ κ.hom) := by
       have h := congrArg (fun k ↦ r.hom.stalkMap x0 ≫ k) htransport
       rw [← Category.assoc, ← hqStalk] at h
       exact heq_of_eq h
     have hbridge : HEq
         (q.hom.stalkMap xq ≫ (q.domain.stalkIso xq).hom ≫
-          (V.stalkIso xq.1).hom ≫ (U.stalkIso (V.ι xq.1)).hom)
+          (V.stalkIso xq.val).hom ≫ (U.stalkIso (V.ι xq.val)).hom)
         (r.hom.stalkMap x0' ≫ (r.domain.stalkIso x0').hom) :=
       hbridge0.trans htarget
     have hstalk : HEq A.stalkMap B.stalkMap :=

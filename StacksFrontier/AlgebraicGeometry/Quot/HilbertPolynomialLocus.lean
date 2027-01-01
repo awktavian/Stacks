@@ -63,10 +63,10 @@ universe u
 namespace AlgebraicGeometry.Space.CoherentObject
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : CoherentSituation B S hS}
-  (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+  (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
 
 /-- **The locus of a Hilbert polynomial.**  For an object `(T, 𝓕)` of `Coh_{X/B}` and
 `P : ℤ → ℤ`, the set of points `t ∈ T` with `P(n) = χ(X_t, 𝓕_t ⊗ L_t^{⊗ n})` for every `n`. -/
@@ -97,7 +97,7 @@ theorem mem_hilbertPolynomialLocus_twistedEuler (A : CoherentObject D) (t : A.te
 /-- **The loci of the numerical polynomials cover the test scheme.** -/
 theorem iUnion_hilbertPolynomialLocus (A : CoherentObject D) :
     ⋃ P : {P : ℤ → ℤ // ∃ p : Polynomial ℚ, ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)},
-      hilbertPolynomialLocus L A P.1 = Set.univ :=
+      hilbertPolynomialLocus L A P.val = Set.univ :=
   Set.eq_univ_of_forall fun t => Set.mem_iUnion.2
     ⟨⟨_, (mem_hilbertPolynomialLocus_twistedEuler L A t).1⟩,
       (mem_hilbertPolynomialLocus_twistedEuler L A t).2⟩
@@ -123,10 +123,10 @@ open Topology
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {D : CoherentSituation B S hS}
-  (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+  (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
 
 /-- **The locus of a Hilbert polynomial pulls back along morphisms of `Coh_{X/B}`**: for a
 morphism `A' ⟶ A` lying over `h : T' ⟶ T`, the locus of `P` in `T'` is the preimage under `h` of

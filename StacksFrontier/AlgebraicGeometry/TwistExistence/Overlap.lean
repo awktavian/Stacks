@@ -96,8 +96,6 @@ end PresheafOfModules
 
 namespace Stacks.AlgebraicGeometry.TwistExistence
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra S}
 
@@ -212,8 +210,8 @@ public theorem fixesResDegreeSections_overlapEndo :
     RelativeTwistRigidity.FixesResDegreeSections (A.res h)
       (overlapEndo D E W U h hW hU) := by
   intro k c
-  obtain ⟨b, hb⟩ := c.2
-  have hw : (⟨(A.res h) (c : A.sectionRing U), (A.res h).map_mem c.2⟩ : A.grading W k) =
+  obtain ⟨b, hb⟩ := c.property
+  have hw : (⟨(A.res h) (c : A.sectionRing U), (A.res h).map_mem c.property⟩ : A.grading W k) =
       ⟨DirectSum.of (A.sectionPieces W) k (A.resPiece h k b),
         A.of_mem_grading W (A.resPiece h k b)⟩ :=
     Subtype.ext ((congrArg (fun z : A.sectionRing U => (A.res h) z) hb).symm.trans
@@ -288,13 +286,15 @@ public theorem cmp_agreeOn (D E : TwistData A) (P Q : S.Opens) (hP : IsAffineOpe
     (hVP : V ≤ (relativeProj A).toBase ⁻¹ᵁ P) (hVQ : V ≤ (relativeProj A).toBase ⁻¹ᵁ Q) :
     ChartTransRelativeProj.AgreeOn (cmp D E P hP n) (cmp D E Q hQ n) V hVP hVQ := by
   refine ChartTransRelativeProj.agreeOn_of_cover (E.algebra.piece n).isSheaf _ _
-    (fun r : {r : S.affineOpens // (r.1 : S.Opens) ≤ P ⊓ Q} =>
-      (relativeProj A).toBase ⁻¹ᵁ (r.1.1 : S.Opens))
+    (fun r : {r : S.affineOpens // (r.val : S.Opens) ≤ P ⊓ Q} =>
+      (relativeProj A).toBase ⁻¹ᵁ (r.val.val : S.Opens))
     (fun r V' hV'P hV'Q hV'r x => ?_) V hVP hVQ
     (ChartTransRelativeProj.le_iSup_preimage_inf A P Q V hVP hVQ)
-  refine Eq.trans (cmp_agreeOn_nested D E (r.1.1 : S.Opens) P (r.2.trans inf_le_left) r.1.2 hP n
+  refine Eq.trans (cmp_agreeOn_nested D E (r.val.val : S.Opens) P (r.property.trans inf_le_left)
+      r.val.property hP n
     V' hV'P hV'r x) ?_
-  exact (cmp_agreeOn_nested D E (r.1.1 : S.Opens) Q (r.2.trans inf_le_right) r.1.2 hQ n
+  exact (cmp_agreeOn_nested D E (r.val.val : S.Opens) Q (r.property.trans inf_le_right)
+      r.val.property hQ n
     V' hV'Q hV'r x).symm
 
 end Stacks.AlgebraicGeometry.TwistExistence

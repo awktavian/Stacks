@@ -123,7 +123,7 @@ theorem exists_fin_mem_adjoin_range_subset {R : Type*} {A : Type u} {σ : Type w
     intro i
     refine Fin.lastCases ?_ (fun k => ?_) i
     · simpa only [hy, Fin.lastCases_last] using zero_mem (𝒜 1)
-    · simpa only [hy, Fin.lastCases_castSucc] using hmemU _ (eqv.symm k).2
+    · simpa only [hy, Fin.lastCases_castSucc] using hmemU _ (eqv.symm k).property
   refine ⟨m, fun i => ⟨y i, hyone i⟩,
     fun a ha => ⟨_, hyval a (Finset.mem_union_right _ ha)⟩, fun t ht => ?_⟩
   refine Algebra.adjoin_mono (fun a ha => ?_) (hmem t)
@@ -212,7 +212,7 @@ theorem mem_closure_overlap
         {pullbackAway ((symAlgebra E).grading (⊤ : S.Opens)) α le_rfl
           (Away.mk ((symAlgebra E).grading (⊤ : S.Opens)) hg 1
             ((Y i : (symAlgebra E).sectionRing ⊤) ^ dg)
-            (by simpa using SetLike.pow_mem_graded dg (Y i).2))}) := by
+            (by simpa using SetLike.pow_mem_graded dg (Y i).property))}) := by
   classical
   refine Subring.closure_le.mpr ?_ (htt v)
   rintro z (⟨r, rfl⟩ | ⟨z₀, hz₀, rfl⟩)
@@ -281,7 +281,7 @@ theorem exists_cuttingSection
           {pullbackAway ((symAlgebra E).grading (⊤ : S.Opens)) α le_rfl
             (Away.mk ((symAlgebra E).grading (⊤ : S.Opens)) hgg 1
               ((Y i : (symAlgebra E).sectionRing ⊤) ^ (1 + dj))
-              (by simpa using SetLike.pow_mem_graded (1 + dj) (Y i).2))})) :
+              (by simpa using SetLike.pow_mem_graded (1 + dj) (Y i).property))})) :
     ∃ t : Γ(projectiveSpaceOver n S,
         Stacks.ChartImmersionAssembly.chartOpenOver n S i ⊤),
       p ⁻¹ᵁ (projectiveSpaceOver n S).basicOpen t =
@@ -291,13 +291,13 @@ theorem exists_cuttingSection
   classical
   subst hqq
   have hq : ((Y i : (symAlgebra E).sectionRing ⊤)) ∈
-      (symAlgebra E).grading (⊤ : S.Opens) 1 := (Y i).2
+      (symAlgebra E).grading (⊤ : S.Opens) 1 := (Y i).property
   have hdgg : 0 < 1 + dj := Nat.lt_of_lt_of_le Nat.zero_lt_one (Nat.le_add_right 1 dj)
   have hmul : ((Y i : (symAlgebra E).sectionRing ⊤)) * ffj ∈
       (symAlgebra E).grading (⊤ : S.Opens) ((1 + dj) • 1) := by simpa using hgg
   have hpow : ((Y i : (symAlgebra E).sectionRing ⊤)) ^ (1 + dj) ∈
       (symAlgebra E).grading (⊤ : S.Opens) (1 • (1 + dj)) := by
-    simpa using SetLike.pow_mem_graded (1 + dj) (Y i).2
+    simpa using SetLike.pow_mem_graded (1 + dj) (Y i).property
   have hgq : ProjectiveSpectrum.basicOpen ((symAlgebra E).grading (⊤ : S.Opens))
         (((Y i : (symAlgebra E).sectionRing ⊤)) * ffj) ≤
       ProjectiveSpectrum.basicOpen ((symAlgebra E).grading (⊤ : S.Opens))
@@ -565,7 +565,7 @@ theorem projCoordinateImmersion : ProjCoordinateImmersion.{u} := by
     obtain ⟨j, hj⟩ := hcovff x
     obtain ⟨i, hi⟩ := hcovy₀ x
     refine TopologicalSpace.Opens.mem_iSup.mpr ⟨(i, j), ?_⟩
-    show α.base x ∈ AlgebraicGeometry.Proj.basicOpen
+    change α.base x ∈ AlgebraicGeometry.Proj.basicOpen
       ((symAlgebra E).grading (⊤ : S.Opens)) (y₀ i * ff j)
     rw [AlgebraicGeometry.Proj.basicOpen_mul]
     exact ⟨hi, hj⟩

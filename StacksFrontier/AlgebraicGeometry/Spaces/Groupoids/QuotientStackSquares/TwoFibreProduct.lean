@@ -48,6 +48,12 @@ Stacks 044R. The square
 
 * `AlgebraicGeometry.Stack.quotientStack_twoFibreProduct`: **Stacks 04M9** — the square is a
   2-fibre product.
+* `AlgebraicGeometry.Stack.isFinalTwoCommSq_relativeProductSquare` and
+  `AlgebraicGeometry.Stack.isFinalTwoCommSq_of_isTwoFibreProduct_of_isStackInGroupoids`: the
+  relative product of a
+  cospan of stacks in groupoids, and every terminal object of the quotient category of squares
+  over such a cospan, is a 2-fibre product in the sense of Stacks 003Q, with the uniqueness of
+  the 2-isomorphism of Stacks 003P (2).
 * `AlgebraicGeometry.Stack.quotientStack_twoCartesian_source_target`: **Stacks 04P6**, the
   displayed 2-cartesian diagram of More on Groupoids in Spaces, Section 1, with its apex `R`, legs
   `s` and `t`, projections `π` and canonical 2-arrow written out in the statement.
@@ -111,7 +117,7 @@ def liftedAssociatedMap
     liftedFibredCategory X ⥤ᵇ liftedFibredCategory Y :=
   BasedFunctor.comp
     (BasedFunctor.comp (liftedFibredCategoryDown X)
-      (associatedMap C S hS a.hom).1.hom)
+      (associatedMap C S hS a.hom).val.hom)
     ⟨ULiftHom.up, rfl⟩
 
 /-- The projection of the enlarged object space to the quotient stack. -/
@@ -236,7 +242,7 @@ private theorem pointwiseToQuotientStack_fullyFaithful
     (isomPresheaf_equiv_arrowFiber C S hS G)
   let := hf
   let := hi
-  show ((quotientPrestackEquivalence G).functor ⋙
+  change ((quotientPrestackEquivalence G).functor ⋙
     toQuotientStack G).Full ∧
     ((quotientPrestackEquivalence G).functor ⋙
     toQuotientStack G).Faithful
@@ -251,8 +257,8 @@ private theorem pointwise_hom_ext
     (G : GroupoidInAlgebraicSpaces C S hS B)
     {x y : pointwiseCategory G} (f g : x ⟶ y)
     (hb : f.base = g.base)
-    (hr : (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op x.base) _ _ f.fiber).1 =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op x.base) _ _ g.fiber).1) :
+    (hr : (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op x.base) _ _ f.fiber).val =
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op x.base) _ _ g.fiber).val) :
     f = g := by
   cases f with | mk fb ff =>
     cases g with | mk gb gf =>
@@ -280,7 +286,7 @@ private theorem pointwiseArrow_value
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : BigFppfOver C S hS) (r : G.arrows.obj.obj (Opposite.op T)) :
     (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _
-      (pointwiseArrow G T r).fiber).1 = r :=
+      (pointwiseArrow G T r).fiber).val = r :=
   (quotientStackTwoArrow_app G ⟨T, Discrete.mk r⟩).choose_spec.2.1
 
 private theorem pointwiseArrow_image
@@ -294,10 +300,10 @@ private theorem pointwise_arrow_endpoints
     (G : GroupoidInAlgebraicSpaces C S hS B)
     (T : BigFppfOver C S hS) (x y : G.objects.obj.obj (Opposite.op T))
     (f : (⟨T, x⟩ : pointwiseCategory G) ⟶ ⟨T, y⟩) (hf : f.base = 𝟙 T) :
-    let r := (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1
+    let r := (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val
     G.source.hom.app (Opposite.op T) r = x ∧
       G.target.hom.app (Opposite.op T) r = y := by
-  have h := (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).2
+  have h := (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).property
   refine ⟨h.1, ?_⟩
   exact h.2.trans (by change G.objects.obj.map f.base.op y = y; simp [hf])
 
@@ -352,8 +358,8 @@ private theorem pointwise_map_heq_of_value
     (f : (⟨T, x⟩ : pointwiseCategory G) ⟶ ⟨T, y⟩)
     (g : (⟨T, x'⟩ : pointwiseCategory G) ⟶ ⟨T, y'⟩)
     (hb : f.base = g.base)
-    (hr : (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1 =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1) :
+    (hr : (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val =
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val) :
     HEq ((pointwiseToQuotientStack G).map f)
       ((pointwiseToQuotientStack G).map g) := by
   subst x' y'
@@ -368,8 +374,8 @@ private theorem pointwise_value_eq_of_map_heq
     (g : (⟨T, x'⟩ : pointwiseCategory G) ⟶ ⟨T, y'⟩)
     (h : HEq ((pointwiseToQuotientStack G).map f)
       ((pointwiseToQuotientStack G).map g)) :
-    (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).1 =
-      (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1 := by
+    (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ f.fiber).val =
+      (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val := by
   subst x' y'
   let := (pointwiseToQuotientStack_fullyFaithful G).2
   have he := (pointwiseToQuotientStack G).map_injective (eq_of_heq h)
@@ -490,7 +496,7 @@ private theorem comparison_obj_surjective
       (evaluationGroupoidFunctor G.toGroupoidInFunctors)).p (𝟙 T) g
     change g.base = eqToHom (rfl : T = T) ≫ 𝟙 T ≫ eqToHom (rfl : T = T) at hh
     simpa using hh
-  let r := (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).1
+  let r := (G.toGroupoidInFunctors.evaluationArrowEquiv (Opposite.op T) _ _ g.fiber).val
   obtain ⟨hs, ht⟩ := pointwise_arrow_endpoints G T x y g hgb
   refine ⟨⟨T, Discrete.mk r⟩, relativeProduct_ext G _ _ rfl ?_ ?_ ?_⟩
   · exact (comparison_source G T r).trans (by rw [hs])
@@ -835,7 +841,7 @@ theorem relativeProductPreHom_rel (T : Bicategory.TwoCommSq h₀ s₀)
         h₀.hom.toFunctor s₀.hom.toFunctor).hom ≫
         Functor.whiskerRight b.hom s₀.hom.toFunctor := by
     ext w
-    show h₀.hom.toFunctor.map (a.hom.app w) ≫ t.hom.app w =
+    change h₀.hom.toFunctor.map (a.hom.app w) ≫ t.hom.app w =
       (γ.obj w).iso.hom ≫ s₀.hom.toFunctor.map (b.hom.app w)
     have hfwd : T.iso.hom.hom.toNatTrans.app w ≫
         s₀.hom.toFunctor.map (F.isoSnd.hom.hom.toNatTrans.app w) =
@@ -870,6 +876,36 @@ noncomputable def relativeProductIsTerminal :
   Limits.IsTerminal.ofUniqueHom (fun T => Quotient.mk _ (relativeProductPreHom h₀ s₀ hprod T))
     fun T q => Quotient.inductionOn q fun F =>
       Quotient.sound (relativeProductPreHom_rel h₀ s₀ hprod T F)
+
+/-- **The projections of the relative product jointly detect 2-cells.** A morphism of the explicit
+2-fibre product over the site is determined by its two components. -/
+theorem legsDetectTwoCells_relativeProductSquare :
+    (relativeProductSquare h₀ s₀ hprod).LegsDetectTwoCells := by
+  intro t a b η θ hfst hsnd
+  apply Bicategory.InducedBicategory.hom₂_ext
+  apply BasedNatTrans.ext
+  ext w
+  exact Hom.ext' (congrArg (fun ε => ε.hom.toNatTrans.app w) hfst)
+    (congrArg (fun ε => ε.hom.toNatTrans.app w) hsnd)
+
+/-- **The relative product is a 2-fibre product in the sense of Stacks 003Q** in the 2-category
+of stacks in groupoids: a final object of the 2-category of 2-commutative diagrams over the
+cospan, any two 1-morphisms into it being isomorphic by a unique 2-morphism. -/
+noncomputable def isFinalTwoCommSq_relativeProductSquare :
+    Bicategory.IsFinalTwoCommSq (relativeProductSquare h₀ s₀ hprod) :=
+  Bicategory.isFinalTwoCommSq_of_legsDetect (relativeProductIsTerminal h₀ s₀ hprod)
+    (legsDetectTwoCells_relativeProductSquare h₀ s₀ hprod)
+
+variable {h₀ s₀} in
+/-- **For a cospan of stacks in groupoids whose explicit 2-fibre product is a stack in groupoids,
+the two notions of 2-fibre product agree**: every terminal object of the quotient category of
+2-commutative squares over the cospan is a final object of the 2-category of 2-commutative
+diagrams (Stacks 003Q). -/
+noncomputable def isFinalTwoCommSq_of_isTwoFibreProduct_of_isStackInGroupoids
+    {P : Bicategory.TwoCommSq h₀ s₀}
+    (hP : Bicategory.IsTwoFibreProduct P) : Bicategory.IsFinalTwoCommSq P :=
+  Bicategory.isFinalTwoCommSq_of_isTwoFibreProduct_of_legsDetect hP
+    (relativeProductIsTerminal h₀ s₀ hprod) (legsDetectTwoCells_relativeProductSquare h₀ s₀ hprod)
 
 end Terminality
 

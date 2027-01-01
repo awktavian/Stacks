@@ -76,7 +76,7 @@ structure RelSolutionPresentation (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : 
   /-- The identification is natural in the chart. -/
   equiv_naturality {U U' : SmallEtale B S hS} (j : U' ⟶ U) (k : U ⟶ openObj B S hS T)
     (f : U ⟶ obj) (i : Fin n) :
-    (equiv U' (j ≫ k) (j ≫ f)).1 i = smallEtaleRestrict B S hS j ((equiv U k f).1 i)
+    (equiv U' (j ≫ k) (j ≫ f)).val i = smallEtaleRestrict B S hS j ((equiv U k f).val i)
 
 namespace RelSolutionPresentation
 
@@ -86,7 +86,7 @@ variable {B : BigEtaleSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T : S.Open
 
 /-- The coordinates do not depend on the (unique) morphism to `T`. -/
 theorem equiv_congr (U : SmallEtale B S hS) (k k' : U ⟶ openObj B S hS T) (f : U ⟶ pres.obj) :
-    (pres.equiv U k f).1 = (pres.equiv U k' f).1 := by
+    (pres.equiv U k f).val = (pres.equiv U k' f).val := by
   obtain rfl := Subsingleton.elim k k'
   rfl
 
@@ -97,10 +97,10 @@ abbrev sheaf : Sheaf (SmallEtale.topology B S hS) (Type u) :=
 /-- The `i`-th coordinate of a chart-valued point of `W`. -/
 def coord (i : Fin n) : pres.sheaf ⟶ setStructureSheaf B S hS where
   hom :=
-    { app := fun U => TypeCat.ofHom fun f => (pres.equiv U.unop (f ≫ pres.over) f).1 i
+    { app := fun U => TypeCat.ofHom fun f => (pres.equiv U.unop (f ≫ pres.over) f).val i
       naturality := fun U U' j => TypeCat.homEquiv.injective (funext fun f => by
-        change (pres.equiv U'.unop ((j.unop ≫ f) ≫ pres.over) (j.unop ≫ f)).1 i =
-          smallEtaleRestrict B S hS j.unop ((pres.equiv U.unop (f ≫ pres.over) f).1 i)
+        change (pres.equiv U'.unop ((j.unop ≫ f) ≫ pres.over) (j.unop ≫ f)).val i =
+          smallEtaleRestrict B S hS j.unop ((pres.equiv U.unop (f ≫ pres.over) f).val i)
         rw [pres.equiv_congr _ _ (j.unop ≫ f ≫ pres.over)]
         exact pres.equiv_naturality j.unop _ f i) }
 
@@ -108,14 +108,14 @@ def coord (i : Fin n) : pres.sheaf ⟶ setStructureSheaf B S hS where
 corresponds to, read through the morphism to `T` that `f` itself determines. -/
 @[simp]
 theorem coord_hom_app (i : Fin n) (U : (SmallEtale B S hS)ᵒᵖ) (f : U.unop ⟶ pres.obj) :
-    (pres.coord i).hom.app U f = (pres.equiv U.unop (f ≫ pres.over) f).1 i :=
+    (pres.coord i).hom.app U f = (pres.equiv U.unop (f ≫ pres.over) f).val i :=
   rfl
 
 /-- The coordinates of a chart-valued point may be read through any morphism from the chart
 to `T`, since there is at most one. -/
 theorem coord_hom_app' (i : Fin n) (U : (SmallEtale B S hS)ᵒᵖ) (f : U.unop ⟶ pres.obj)
     (k : U.unop ⟶ openObj B S hS T) :
-    (pres.coord i).hom.app U f = (pres.equiv U.unop k f).1 i :=
+    (pres.coord i).hom.app U f = (pres.equiv U.unop k f).val i :=
   congrFun (pres.equiv_congr _ _ _ f) i
 
 /-- Two morphisms of sheaves of sets which agree on all sections are equal. -/
@@ -150,7 +150,7 @@ theorem existsUnique_hom (F : Sheaf (SmallEtale.topology B S hS) (Type u))
   let a : ∀ U : (SmallEtale B S hS)ᵒᵖ, F.obj.obj U → (U.unop ⟶ pres.obj) :=
     fun U t => (pres.equiv U.unop (π.hom.app U t)).symm ⟨fun i => (s i).hom.app U t, hs U t⟩
   have hcoord : ∀ (U : (SmallEtale B S hS)ᵒᵖ) (t : F.obj.obj U) (i : Fin n),
-      (pres.equiv U.unop (π.hom.app U t) (a U t)).1 i = (s i).hom.app U t :=
+      (pres.equiv U.unop (π.hom.app U t) (a U t)).val i = (s i).hom.app U t :=
     fun U t i => congrFun (congrArg Subtype.val
       ((pres.equiv U.unop (π.hom.app U t)).apply_symm_apply ⟨fun j => (s j).hom.app U t, hs U t⟩)) i
   have hπ : ∀ (U U' : (SmallEtale B S hS)ᵒᵖ) (k : U ⟶ U') (t : F.obj.obj U),
@@ -254,16 +254,16 @@ ring. -/
 theorem isSolution_germ_equiv (U : SmallEtale B S hS) (x : p.fiber.obj U) (f : U ⟶ pres.obj) :
     MvPolynomial.IsSolution P
       ((smallEtaleGermHom B S hS p U₀ x₀).comp (relCoeff B S hS T ψ k₀))
-      (fun i => smallEtaleGermHom B S hS p U x ((pres.equiv U (f ≫ pres.over) f).1 i)) :=
+      (fun i => smallEtaleGermHom B S hS p U x ((pres.equiv U (f ≫ pres.over) f).val i)) :=
   (smallEtaleGermHom_comp_relCoeff_eq B S hS T ψ p x x₀ (f ≫ pres.over) k₀) ▸
     MvPolynomial.isSolution_comp _ (smallEtaleGermHom B S hS p U x)
-      (pres.equiv U (f ≫ pres.over) f).2
+      (pres.equiv U (f ≫ pres.over) f).property
 
 /-- The germs of the coordinates of a chart-valued point of `W`, as a solution in the stalk. -/
 def stalkSolutionFamily (U : SmallEtale B S hS) (x : p.fiber.obj U) :
     pres.sheaf.obj.obj (op U) ⟶ relStalkSolutionSet B S hS T ψ p x₀ k₀ P :=
   TypeCat.ofHom fun f => ⟨fun i => smallEtaleGermHom B S hS p U x
-      ((pres.equiv U (f ≫ pres.over) f).1 i), pres.isSolution_germ_equiv p x₀ k₀ U x f⟩
+      ((pres.equiv U (f ≫ pres.over) f).val i), pres.isSolution_germ_equiv p x₀ k₀ U x f⟩
 
 /-- The families of germs are compatible with the transition maps of the point, which is what
 lets them be assembled into a map out of the stalk. -/
@@ -272,8 +272,8 @@ theorem stalkSolutionFamily_compat ⦃U U' : SmallEtale B S hS⦄ (k : U ⟶ U')
     pres.sheaf.obj.map k.op ≫ pres.stalkSolutionFamily p x₀ k₀ U x =
       pres.stalkSolutionFamily p x₀ k₀ U' (p.fiber.map k x) := by
   refine TypeCat.homEquiv.injective (funext fun f => Subtype.ext (funext fun i => ?_))
-  show smallEtaleGermHom B S hS p U x ((pres.equiv U ((k ≫ f) ≫ pres.over) (k ≫ f)).1 i) =
-    smallEtaleGermHom B S hS p U' (p.fiber.map k x) ((pres.equiv U' (f ≫ pres.over) f).1 i)
+  change smallEtaleGermHom B S hS p U x ((pres.equiv U ((k ≫ f) ≫ pres.over) (k ≫ f)).val i) =
+    smallEtaleGermHom B S hS p U' (p.fiber.map k x) ((pres.equiv U' (f ≫ pres.over) f).val i)
   rw [pres.equiv_congr _ _ (k ≫ f ≫ pres.over), pres.equiv_naturality k _ f i,
     ← smallEtaleGermHom_comp_restrict B S hS p k x]
   rfl
@@ -293,8 +293,8 @@ abbrev stalkSolution :
 coordinates of `f`. -/
 theorem stalkSolution_toPresheafFiber_coe (U : SmallEtale B S hS) (x : p.fiber.obj U)
     (f : U ⟶ pres.obj) (i : Fin n) :
-    (pres.stalkSolution p x₀ k₀ (p.toPresheafFiber U x pres.sheaf.obj f)).1 i =
-      smallEtaleGermHom B S hS p U x ((pres.equiv U (f ≫ pres.over) f).1 i) := by
+    (pres.stalkSolution p x₀ k₀ (p.toPresheafFiber U x pres.sheaf.obj f)).val i =
+      smallEtaleGermHom B S hS p U x ((pres.equiv U (f ≫ pres.over) f).val i) := by
   have h := ConcreteCategory.congr_hom (p.toPresheafFiber_presheafFiberDesc
     (pres.stalkSolutionFamily p x₀ k₀) (pres.stalkSolutionFamily_compat p x₀ k₀) U x) f
   exact congrFun (congrArg Subtype.val h) i
@@ -308,8 +308,8 @@ theorem injective_stalkSolution : Function.Injective (pres.stalkSolution p x₀ 
   let f₁ : U ⟶ pres.obj := e₁
   let f₂ : U ⟶ pres.obj := e₂
   let kU : U ⟶ openObj B S hS T := f₁ ≫ pres.over
-  have hco : ∀ i, smallEtaleGermHom B S hS p U x ((pres.equiv U kU f₁).1 i) =
-      smallEtaleGermHom B S hS p U x ((pres.equiv U kU f₂).1 i) := by
+  have hco : ∀ i, smallEtaleGermHom B S hS p U x ((pres.equiv U kU f₁).val i) =
+      smallEtaleGermHom B S hS p U x ((pres.equiv U kU f₂).val i) := by
     intro i
     rw [← pres.coord_hom_app' i (op U) f₁ kU, ← pres.coord_hom_app' i (op U) f₂ kU,
       pres.coord_hom_app, pres.coord_hom_app,
@@ -318,7 +318,7 @@ theorem injective_stalkSolution : Function.Injective (pres.stalkSolution p x₀ 
     exact congrFun (congrArg Subtype.val h) i
   obtain ⟨W, k, z, hz, hk⟩ :=
     exists_restrict_eq_of_forall_germ_eq p (SmallEtale.commRingStructureSheaf B S hS).obj n U x
-      (fun i => (pres.equiv U kU f₁).1 i) (fun i => (pres.equiv U kU f₂).1 i) hco
+      (fun i => (pres.equiv U kU f₁).val i) (fun i => (pres.equiv U kU f₂).val i) hco
   have hcomp : k ≫ f₁ = k ≫ f₂ :=
     (pres.equiv W (k ≫ kU)).injective (Subtype.ext (funext fun i => by
       rw [pres.equiv_naturality k kU f₁ i, pres.equiv_naturality k kU f₂ i]

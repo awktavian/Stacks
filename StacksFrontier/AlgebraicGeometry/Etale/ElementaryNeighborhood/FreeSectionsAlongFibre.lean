@@ -554,9 +554,7 @@ private lemma baseChangeChartMap_etale {X S T T' Y : Scheme.{u}}
   have he : baseChangeChartMap f a r p = b ≫ (pullbackLeftPullbackSndIso f a r).hom := by
     apply pullback.hom_ext
     · simp [baseChangeChartMap, b, pullback.map, q, Category.assoc]
-      simp only [← Category.assoc, pullback.lift_fst]
     · simp [baseChangeChartMap, b, pullback.map, q, Category.assoc]
-      simp only [pullback.lift_snd]
   rw [he]
   exact MorphismProperty.comp_mem @Etale _ _ hb inferInstance
 
@@ -770,40 +768,39 @@ private lemma exists_free_sections_of_charts {X S : Scheme.{u}} (f : X ⟶ S) [Q
   obtain ⟨V, hV, hdom⟩ := finite_common_elementary_neighborhood s t U hU
   let ι := {x : f.fiber s // x ∈ t}
   let : Finite ι := inferInstance
-  let h (i : ι) : V ⟶ U i.1 := (hdom i.1 i.2).some
-  let aMap (i : ι) : Spec (.of ((U i.1).scheme.presheaf.stalk (U i.1).point)) ⟶ S :=
-    (U i.1).scheme.fromSpecStalk (U i.1).point ≫ (U i.1).toBase
+  let h (i : ι) : V ⟶ U i.val := (hdom i.val i.property).some
+  let aMap (i : ι) : Spec (.of ((U i.val).scheme.presheaf.stalk (U i.val).point)) ⟶ S :=
+    (U i.val).scheme.fromSpecStalk (U i.val).point ≫ (U i.val).toBase
   let T : Scheme.{u} := Spec (.of (V.scheme.presheaf.stalk V.point))
   let aV : T ⟶ S := V.scheme.fromSpecStalk V.point ≫ V.toBase
-  let r (i : ι) : T ⟶ Spec (.of ((U i.1).scheme.presheaf.stalk (U i.1).point)) :=
+  let r (i : ι) : T ⟶ Spec (.of ((U i.val).scheme.presheaf.stalk (U i.val).point)) :=
     Spec.map (neighborhoodStalkMap (h i))
   have hr (i : ι) : r i ≫ aMap i = aV := neighborhoodStalkMap_over_base (h i)
-  let q (i : ι) : Y i.1 ⟶ Spec (.of ((U i.1).scheme.presheaf.stalk (U i.1).point)) :=
-    p i.1 ≫ pullback.snd f (aMap i)
+  let q (i : ι) : Y i.val ⟶ Spec (.of ((U i.val).scheme.presheaf.stalk (U i.val).point)) :=
+    p i.val ≫ pullback.snd f (aMap i)
   let Z (i : ι) : Scheme.{u} := pullback (q i) (r i)
-  have (i : ι) : IsAffine (Y i.1) := hAff i.1
-  have (i : ι) : Etale (p i.1) := hp i.1
+  have (i : ι) : IsAffine (Y i.val) := hAff i.val
+  have (i : ι) : Etale (p i.val) := hp i.val
   have (i : ι) : IsAffine (Z i) := by
     dsimp [Z]
     infer_instance
   have : IsAffine (∐ Z) := inferInstance
   let pChart (i : ι) : Z i ⟶ pullback f aV :=
-    baseChangeChartMap f (aMap i) (r i) (p i.1) ≫ (pullback.congrHom rfl (hr i)).hom
+    baseChangeChartMap f (aMap i) (r i) (p i.val) ≫ (pullback.congrHom rfl (hr i)).hom
   have (i : ι) : Etale (pChart i) := by
     dsimp [pChart]
     exact MorphismProperty.comp_mem @Etale _ _
-      (baseChangeChartMap_etale f (aMap i) (r i) (p i.1)) inferInstance
+      (baseChangeChartMap_etale f (aMap i) (r i) (p i.val)) inferInstance
   let P : (∐ Z) ⟶ pullback f aV := Sigma.desc pChart
   have : Etale P := etale_sigma_desc _ Z pChart
   have hpChart_fst (i : ι) : pChart i ≫ pullback.fst f aV =
-      pullback.fst (q i) (r i) ≫ p i.1 ≫ pullback.fst f (aMap i) := by
+      pullback.fst (q i) (r i) ≫ p i.val ≫ pullback.fst f (aMap i) := by
     simp [pChart, baseChangeChartMap, pullback.congrHom, Category.assoc]
-    simp only [← Category.assoc, pullback.lift_fst, Category.comp_id]
+    simp only [← Category.assoc]
     rfl
   have hpChart_snd (i : ι) : pChart i ≫ pullback.snd f aV =
       pullback.snd (q i) (r i) := by
     simp [pChart, baseChangeChartMap, pullback.congrHom, Category.assoc]
-    simp only [← Category.assoc, pullback.lift_snd, Category.comp_id]
     rfl
   have hcomm : (P ≫ pullback.fst f aV) ≫ f = (P ≫ pullback.snd f aV) ≫ aV := by
     simp only [Category.assoc, pullback.condition]
@@ -811,7 +808,7 @@ private lemma exists_free_sections_of_charts {X S : Scheme.{u}} (f : X ⟶ S) [Q
   have hdescG : Sigma.desc gChart = P ≫ pullback.fst f aV := by
     apply Sigma.hom_ext
     intro i
-    simp [gChart, P, ← Category.assoc, Sigma.ι_desc]
+    simp [gChart, P, ← Category.assoc]
   let qChart (i : ι) : Z i ⟶ T := pullback.snd (q i) (r i)
   have hdescQ : Sigma.desc qChart = P ≫ pullback.snd f aV := by
     apply Sigma.hom_ext
@@ -833,14 +830,14 @@ private lemma exists_free_sections_of_charts {X S : Scheme.{u}} (f : X ⟶ S) [Q
       obtain ⟨zj, hzfst, hzsnd⟩ :=
         Scheme.Pullback.exists_preimage_pullback (f := q j) (g := r j) y₀ tV hyEq
       refine ⟨Sigma.ι Z j zj, ?_, ?_⟩
-      · show (P ≫ pullback.snd f aV) (Sigma.ι Z j zj) = tV
+      · change (P ≫ pullback.snd f aV) (Sigma.ι Z j zj) = tV
         have hh : (Sigma.ι Z j ≫ P ≫ pullback.snd f aV) zj = tV := by
-          rw [← Category.assoc, Sigma.ι_desc, hpChart_snd]
+          rw [← Category.assoc, Sigma.ι_comp_desc, hpChart_snd]
           exact hzsnd
         simpa only [Scheme.Hom.comp_apply] using hh
       · have hz : f.fiberι s z = z₀ := f.fiberι_fiberHomeo_symm s ⟨z₀, hz₀⟩
         have hh : (Sigma.ι Z j ≫ P ≫ pullback.fst f aV) zj = z₀ := by
-          rw [← Category.assoc, Sigma.ι_desc, hpChart_fst]
+          rw [← Category.assoc, Sigma.ι_comp_desc, hpChart_fst]
           simp only [Scheme.Hom.comp_apply, hzfst]
           change (p i ≫ pullback.fst f (aMap j)) y₀ = z₀
           exact hgy₀.trans hz
@@ -852,19 +849,19 @@ private lemma exists_free_sections_of_charts {X S : Scheme.{u}} (f : X ⟶ S) [Q
   · intro hqfp
     rw [← hdescQ]
     refine finitePresentation_sigma_desc Z qChart fun i => ?_
-    have := (hqfp i.1).1
+    have := (hqfp i.val).1
     infer_instance
   · intro hFfp
     rw [← hdescG]
     refine isFinitePresentation_sigma Z gChart F (fun i => ?_)
-    let k : Z i ⟶ Y i.1 := pullback.fst (q i) (r i)
-    let g0 : Y i.1 ⟶ X := p i.1 ≫ pullback.fst f (aMap i)
+    let k : Z i ⟶ Y i.val := pullback.fst (q i) (r i)
+    let g0 : Y i.val ⟶ X := p i.val ≫ pullback.fst f (aMap i)
     have hk : k ≫ g0 = gChart i := by
       simpa only [Category.assoc] using (hpChart_fst i).symm
     let e : (Scheme.Modules.pullback k).obj ((Scheme.Modules.pullback g0).obj F) ≅
         (Scheme.Modules.pullback (gChart i)).obj F :=
       (Scheme.Modules.pullbackComp k g0).app F ≪≫ (Scheme.Modules.pullbackCongr hk).app F
-    have hG0 : ((Scheme.Modules.pullback g0).obj F).IsFinitePresentation := hFfp i.1
+    have hG0 : ((Scheme.Modules.pullback g0).obj F).IsFinitePresentation := hFfp i.val
     have hpb : ((Scheme.Modules.pullback k).obj
         ((Scheme.Modules.pullback g0).obj F)).IsFinitePresentation :=
       @Stacks.SheafOfModules.modulePullback_isFinitePresentation _ _ k.toLRSHom.toShHom
@@ -874,11 +871,12 @@ private lemma exists_free_sections_of_charts {X S : Scheme.{u}} (f : X ⟶ S) [Q
     refine free_globalSections_sigma (.of (V.scheme.presheaf.stalk V.point)) Z gChart F
       (P ≫ pullback.snd f aV) qChart (fun i => ?_) (fun i => ?_)
     · change (Sigma.ι Z i ≫ P) ≫ pullback.snd f aV = pullback.snd (q i) (r i)
-      rw [Sigma.ι_desc, hpChart_snd]
+      rw [Sigma.ι_comp_desc, hpChart_snd]
     · exact free_sections_pullback_base_change
-        (.of ((U i.1).scheme.presheaf.stalk (U i.1).point)) (.of (V.scheme.presheaf.stalk V.point))
-        (neighborhoodStalkMap (h i)) (q i) (p i.1 ≫ pullback.fst f (aMap i)) F (gChart i)
-        (by simpa only [Category.assoc] using (hpChart_fst i).symm) (hfree i.1)
+        (.of ((U i.val).scheme.presheaf.stalk (U i.val).point)) (.of
+            (V.scheme.presheaf.stalk V.point))
+        (neighborhoodStalkMap (h i)) (q i) (p i.val ≫ pullback.fst f (aMap i)) F (gChart i)
+        (by simpa only [Category.assoc] using (hpChart_fst i).symm) (hfree i.val)
 
 
 /-! ### Tag 05L0 -/
@@ -1153,11 +1151,11 @@ theorem exists_free_sections_along_fibre_of_neighborhoodHom {X S : Scheme.{u}} (
         m ≫ (pullbackLeftPullbackSndIso f aU r).hom ≫ (pullback.congrHom rfl hr).hom := by
       apply pullback.hom_ext
       · simp only [m, g', p, Category.assoc, pullback.lift_fst, pullback.congrHom_hom,
-          Category.comp_id, pullbackLeftPullbackSndIso_hom_fst_assoc, pullback.lift_fst_assoc]
+          Category.comp_id]
         rw [pullbackLeftPullbackSndIso_hom_fst, ← Category.assoc, pullback.lift_fst,
           Category.assoc, pullback.lift_fst]
       · simp only [m, q', Category.assoc, pullback.lift_snd, pullback.congrHom_hom,
-          Category.comp_id, pullbackLeftPullbackSndIso_hom_snd, pullback.lift_snd_assoc]
+          Category.comp_id, pullbackLeftPullbackSndIso_hom_snd]
     rw [hlift]
     exact MorphismProperty.comp_mem @Etale _ _ hm
       (MorphismProperty.comp_mem @Etale _ _ inferInstance inferInstance)

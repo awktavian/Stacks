@@ -239,26 +239,26 @@ variable [IsOpenImmersion (projHomOfIsAmple L hL)] in
 theorem twistSquare_chart (F : X.Modules) (n : ℕ) (c : GoodChart L hL)
     (a : Γ((tildeFunctor L).obj F, chartOpen L hL c)) (b : Γ(twistY L n, chartOpen L hL c)) :
     Stacks.SectionTensorFormula.tensorSection F (natTensorPow L n)
-        (localDivision L F c.1.val le_rfl
+        (localDivision L F c.val.val le_rfl
           (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
-            (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val)
-            c.1.deg_pos a))
-        (localDivision L (natTensorPow L n) c.1.val le_rfl
+            (moduleGrading F L) (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val)
+            c.val.deg_pos a))
+        (localDivision L (natTensorPow L n) c.val.val le_rfl
           (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
             (moduleGrading (natTensorPow L n) L)
-            (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+            (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
             (Scheme.Modules.Hom.app (inv (unitSheafNat L n)) (chartOpen L hL c) b))) =
-      localDivision L (F ⊗ natTensorPow L n) c.1.val le_rfl
+      localDivision L (F ⊗ natTensorPow L n) c.val.val le_rfl
         (ProjectiveSpectrum.Proj.associatedModuleSheafStandardOpenEquiv (grading L)
           (moduleGrading (F ⊗ natTensorPow L n) L)
-          (Stacks.ExternalGrading.of_mem_summand c.1.deg c.1.val) c.1.deg_pos
+          (Stacks.ExternalGrading.of_mem_summand c.val.deg c.val.val) c.val.deg_pos
           (Scheme.Modules.Hom.app (inv (identSheafNat L F n)) (chartOpen L hL c)
             (Scheme.Modules.Hom.app (Stacks.AlgebraicGeometry.ProjShifted.moduleTwistMap
               (grading L) (moduleGrading F L) n) (chartOpen L hL c)
               (Stacks.SheafOfModules.TensorStalkRingedSpace.toTensorSheafSection
                 (AlgebraicGeometry.Proj (grading L)).toRingedSpace _ _
                 (op (chartOpen L hL c)) (a ⊗ₜ b))))) :=
-  twistSquare_basicOpen L F n c.1.val c.1.deg_pos le_rfl a b
+  twistSquare_basicOpen L F n c.val.val c.val.deg_pos le_rfl a b
 
 /-- **`θ_{𝓛^{⊗ n}}`, read on `f^*𝒪_Y(n)`**: Tag 01QJ's comparison for `𝓛^{⊗ n}`, precomposed with
 the pullback of the identification `𝒪_Y(n) ≅ (Γ_*(X, 𝓛, 𝓛^{⊗ n}))~`. Assertion (i) of Stacks Tag
@@ -288,7 +288,7 @@ theorem twistSquare (F : X.Modules) (n : ℕ) :
         (Scheme.Modules.pullback (projHomOfIsAmple L hL)).map (inv (identSheafNat L F n)) ≫
         (pullbackTildeComparison L hL).app (F ⊗ natTensorPow L n) := by
   have := Stacks.SectionRingProjImmersion.isOpenImmersion_projHomOfIsAmple L hL
-  refine monoidal_hom_ext_of_isBasis (fun c : GoodChart L hL => nvOpen L c.1.val)
+  refine monoidal_hom_ext_of_isBasis (fun c : GoodChart L hL => nvOpen L c.val.val)
     (Stacks.SectionRingProjQuasicoherent.isBasis_goodChart L hL) fun c x y => ?_
   obtain ⟨a, rfl⟩ := pullbackSection_surjective L hL _ c x
   obtain ⟨b, rfl⟩ := pullbackSection_surjective L hL _ c y

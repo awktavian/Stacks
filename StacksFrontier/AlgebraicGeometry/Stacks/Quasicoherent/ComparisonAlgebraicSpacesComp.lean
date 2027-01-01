@@ -69,34 +69,34 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   (r : 𝒳 ⥤ BigFppfOver B S hS)
   (hp₀ : p₀.IsFiberedInGroupoids) (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
   (eW : StacksRepresentableCFG.EquivalenceOver p₀
-    (presheafOfCategories (W.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (W.obj ⋙ typeToCat)).p)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
   (b : 𝒲 ⥤ 𝒰) (a : 𝒰 ⥤ 𝒱) (c : 𝒲 ⥤ 𝒱) (h : 𝒲 ⥤ 𝒳) (f : 𝒰 ⥤ 𝒳) (g : 𝒱 ⥤ 𝒳)
   (hh : p₀.IsFibredOneMorphism r h) (hf : p.IsFibredOneMorphism r f)
   (hg : q.IsFibredOneMorphism r g)
   (ψ : b ⋙ f ≅ h) (φ : a ⋙ g ≅ f) (χ : c ⋙ g ≅ h)
   (bSpace : W ⟶ U) (aSpace : U ⟶ V)
-  (hb : schemeChartFunctor B S hS W.1 p₀ eW ⋙ b ≅
-    CostructuredArrow.map bSpace.hom ⋙ schemeChartFunctor B S hS U.1 p eU)
-  (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
-  (hc : schemeChartFunctor B S hS W.1 p₀ eW ⋙ c ≅
-    CostructuredArrow.map (bSpace ≫ aSpace).hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+  (hb : schemeChartFunctor B S hS W.obj p₀ eW ⋙ b ≅
+    CostructuredArrow.map bSpace.hom ⋙ schemeChartFunctor B S hS U.obj p eU)
+  (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
+  (hc : schemeChartFunctor B S hS W.obj p₀ eW ⋙ c ≅
+    CostructuredArrow.map (bSpace ≫ aSpace).hom ⋙ schemeChartFunctor B S hS V.obj q eV)
   (hr : r.IsFiberedInGroupoids)
   (hψ : ∀ X : 𝒲, r.IsHomLift (𝟙 (r.obj (h.obj X))) (ψ.inv.app X))
   (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
   (hχ : ∀ X : 𝒲, r.IsHomLift (𝟙 (r.obj (h.obj X))) (χ.inv.app X))
-  (hbb : ∀ Z : CostructuredArrow yoneda W.1,
-    p.IsHomLift (𝟙 (p.obj (b.obj ((schemeChartFunctor B S hS W.1 p₀ eW).obj Z))))
+  (hbb : ∀ Z : CostructuredArrow yoneda W.obj,
+    p.IsHomLift (𝟙 (p.obj (b.obj ((schemeChartFunctor B S hS W.obj p₀ eW).obj Z))))
       (hb.hom.app Z))
-  (hab : ∀ Z : CostructuredArrow yoneda U.1,
-    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+  (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
       (ha.hom.app Z))
-  (hcc : ∀ Z : CostructuredArrow yoneda W.1,
-    q.IsHomLift (𝟙 (q.obj (c.obj ((schemeChartFunctor B S hS W.1 p₀ eW).obj Z))))
+  (hcc : ∀ Z : CostructuredArrow yoneda W.obj,
+    q.IsHomLift (𝟙 (q.obj (c.obj ((schemeChartFunctor B S hS W.obj p₀ eW).obj Z))))
       (hc.hom.app Z))
 
 /-- Restriction along two composable morphisms is restriction along a morphism equal to their
@@ -111,11 +111,11 @@ theorem _root_.PresheafOfModules.map_op_map_op_eq {C : Type*} [Category C] {R : 
 section Values
 
 variable (ℱ : inheritedEtaleModules.{u, v'', w'', u} B S hS r hr)
-  {U₀ : SmallEtale B S hS W.1} {V₀ : SmallEtale B S hS U.1} {W₀ : SmallEtale B S hS V.1}
-  (x : (SmallEtale.toOver B S hS W.1).obj U₀ ⟶ (SmallEtale.toOver B S hS U.1).obj V₀)
-  (y : (SmallEtale.toOver B S hS U.1).obj V₀ ⟶ (SmallEtale.toOver B S hS V.1).obj W₀)
-  (hx : U₀.1.hom ≫ bSpace.hom = yoneda.map x ≫ V₀.1.hom)
-  (hy : V₀.1.hom ≫ aSpace.hom = yoneda.map y ≫ W₀.1.hom)
+  {U₀ : SmallEtale B S hS W.obj} {V₀ : SmallEtale B S hS U.obj} {W₀ : SmallEtale B S hS V.obj}
+  (x : (SmallEtale.toOver B S hS W.obj).obj U₀ ⟶ (SmallEtale.toOver B S hS U.obj).obj V₀)
+  (y : (SmallEtale.toOver B S hS U.obj).obj V₀ ⟶ (SmallEtale.toOver B S hS V.obj).obj W₀)
+  (hx : U₀.obj.hom ≫ bSpace.hom = yoneda.map x ≫ V₀.obj.hom)
+  (hy : V₀.obj.hom ≫ aSpace.hom = yoneda.map y ≫ W₀.obj.hom)
   (s : (etaleRestrictedModuleInverseImage B S hS q r hq hr eV g hg ℱ).val.obj (op W₀))
 
 /-- The two-step side of the composition law on an iterated chart section: restriction of
@@ -161,12 +161,12 @@ chart diagrams over `W ⟶ U` and `U ⟶ V`, the comparison morphism of the tria
 composite diagram is the comparison morphism of `ψ` followed by that of `φ`, then
 `b_small^*(c_φ) ≫ c_ψ` is the comparison of Stacks 03LU followed by `c_χ`. -/
 theorem comparisonAlgebraicSpacesModules_comp
-    (hcomp : ∀ {U₀ : SmallEtale B S hS W.1} {V₀ : SmallEtale B S hS U.1}
-      {W₀ : SmallEtale B S hS V.1}
-      (x : (SmallEtale.toOver B S hS W.1).obj U₀ ⟶ (SmallEtale.toOver B S hS U.1).obj V₀)
-      (y : (SmallEtale.toOver B S hS U.1).obj V₀ ⟶ (SmallEtale.toOver B S hS V.1).obj W₀)
-      (hx : U₀.1.hom ≫ bSpace.hom = yoneda.map x ≫ V₀.1.hom)
-      (hy : V₀.1.hom ≫ aSpace.hom = yoneda.map y ≫ W₀.1.hom),
+    (hcomp : ∀ {U₀ : SmallEtale B S hS W.obj} {V₀ : SmallEtale B S hS U.obj}
+      {W₀ : SmallEtale B S hS V.obj}
+      (x : (SmallEtale.toOver B S hS W.obj).obj U₀ ⟶ (SmallEtale.toOver B S hS U.obj).obj V₀)
+      (y : (SmallEtale.toOver B S hS U.obj).obj V₀ ⟶ (SmallEtale.toOver B S hS V.obj).obj W₀)
+      (hx : U₀.obj.hom ≫ bSpace.hom = yoneda.map x ≫ V₀.obj.hom)
+      (hy : V₀.obj.hom ≫ aSpace.hom = yoneda.map y ≫ W₀.obj.hom),
       comparisonMorphism B S hS p₀ q eW eV c h g χ (bSpace ≫ aSpace) hc
           (ChartDiagram.comp B S hS bSpace aSpace x y hx hy) =
         comparisonMorphism B S hS p₀ p eW eU b h f ψ bSpace hb ⟨U₀, V₀, x, hx⟩ ≫

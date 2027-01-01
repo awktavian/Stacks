@@ -44,6 +44,18 @@ the computation of `Hⁱ(RΓ(X, P^∨) ⊗^L_R M)` used in the proof of Stacks 0
 * [Stacks Project, Tag 06XS](https://stacks.math.columbia.edu/tag/06XS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_baseRingPointModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.additive_spacesEtaleModelModulesEquiv_functor
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite
@@ -56,9 +68,9 @@ namespace Stacks.Cohomology.ProjectionFormulaDualHom
 open Stacks.Cohomology.DerivedPullbackPushforwardAdjunction AlgebraicGeometry.RingedSite
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -94,20 +106,20 @@ map of Stacks 0B56 at `P^∨` be invertible at every `K`. Then
 `Lf^* ⊣ Rf_*` with `Lf^*𝒪_Y = 𝒪_X`, and the projection formula. -/
 def derivedPullbackCoyonedaTensorIso
     (P : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
-    (hP : X.toRingedSite.IsPerfect P)
+    (hP : X.IsPerfect P)
     (hpf : ∀ K, IsIso (ProjectionFormulaOnRingedTopoi.projectionFormulaMap f hmos
-      (derivedDual X.toRingedSite P) K)) :
+      (derivedDual X P) K)) :
     derivedPullback f ⋙ coyoneda.obj (op P) ≅
       (Stacks.DerivedTensor.RingedSite.derivedTensorProductFunctor Y.O).obj
-          ((derivedPushforward f).obj (derivedDual X.toRingedSite P)) ⋙
-        coyoneda.obj (op (derivedStructureSheaf Y.toRingedSite)) :=
-  Functor.isoWhiskerLeft (derivedPullback f) (coyonedaDualTensorIso X.toRingedSite P hP).symm ≪≫
+          ((derivedPushforward f).obj (derivedDual X P)) ⋙
+        coyoneda.obj (op (derivedStructureSheaf Y)) :=
+  Functor.isoWhiskerLeft (derivedPullback f) (coyonedaDualTensorIso X P hP).symm ≪≫
     Functor.isoWhiskerLeft (derivedPullback f)
       (Functor.isoWhiskerLeft _ (coyoneda.mapIso
         (Stacks.Sheaves.DerivedPullback.derivedPullbackUnitIso f hmos).op)) ≪≫
     Functor.isoWhiskerLeft (derivedPullback f) (Functor.isoWhiskerLeft _
       ((DerivedPullbackOnRingedTopoi.derivedAdjunction f hmos).compCoyonedaIso.app
-        (op (derivedStructureSheaf Y.toRingedSite)))) ≪≫
+        (op (derivedStructureSheaf Y)))) ≪≫
     Functor.isoWhiskerLeft (derivedPullback f) (Functor.associator _ _ _).symm ≪≫
     (Functor.associator _ _ _).symm ≪≫
     Functor.isoWhiskerRight (projectionFormulaNatIso f hmos _ hpf) _
@@ -117,11 +129,8 @@ end Stacks.Cohomology.ProjectionFormulaDualHom
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance] HasDerivedCategory.standard
-attribute [-instance] SheafOfModules.hasColimitsOfShape_discrete_derivedCategory
+attribute [-instance] SheafOfModules.hasCoproducts_derivedCategory
 attribute [local instance high] sheafTensor_additive_ringedSite sheafTensor_obj_additive_ringedSite
 
 section Point
@@ -176,7 +185,7 @@ def pointHomologyShiftCoyonedaIso (i : ℤ) :
         forget (ModuleCat.{u} R) ⋙ uliftFunctor.{u + 1} ≅
       shiftFunctor (DerivedCategory (pointRingedTopos (CommRingCat.of R)).Modules) i ⋙
         coyoneda.obj (op (RingedSite.derivedStructureSheaf
-          (pointRingedTopos (CommRingCat.of R)).toRingedSite)) :=
+          (pointRingedTopos (CommRingCat.of R)))) :=
   let A := (DerivedCategory.singleFunctor (ModuleCat.{u} R) i).obj (ModuleCat.of R R)
   let D := DerivedCategory (pointRingedTopos (CommRingCat.of R)).Modules
   Functor.isoWhiskerLeft (pointDerivedEquiv (R := R)).functor
@@ -184,7 +193,7 @@ def pointHomologyShiftCoyonedaIso (i : ℤ) :
     ((pointDerivedEquiv (R := R)).symm.toAdjunction.compCoyonedaIso.app (op A)).symm ≪≫
     coyoneda.mapIso (pointDerivedEquivInverseSingleIso i).op ≪≫
     (shiftEquiv D i).symm.toAdjunction.compCoyonedaIso.app
-      (op (RingedSite.derivedStructureSheaf (pointRingedTopos (CommRingCat.of R)).toRingedSite))
+      (op (RingedSite.derivedStructureSheaf (pointRingedTopos (CommRingCat.of R))))
 
 end Point
 
@@ -206,13 +215,13 @@ image along `X ⟶ (pt, R)`), the `i`-th cohomology of `L ⊗^L K`, read in `D(R
 def pointHomologyTensorPullbackCoyonedaIso (hZ : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (P : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hP : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect P) (i : ℤ) :
+    (hP : (spacesEtaleModelRingedTopos B S hS X).IsPerfect P) (i : ℤ) :
     letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
     (pointDerivedTensor (R := baseRing B S hS T)).obj
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
-          (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite P)) ⋙
+          (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X) P)) ⋙
         (pointDerivedEquiv (R := baseRing B S hS T)).functor ⋙
         DerivedCategory.homologyFunctor (ModuleCat.{u} (baseRing B S hS T)) i ⋙
         forget (ModuleCat.{u} (baseRing B S hS T)) ⋙ uliftFunctor.{u + 1} ≅
@@ -223,15 +232,16 @@ def pointHomologyTensorPullbackCoyonedaIso (hZ : B.Contains (⊤_ Scheme.{u}))
   let f' := spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f)
   let hmos := isMorphismOfSites_spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f)
   let L := (derivedPushforward f').obj
-    (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite P)
+    (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X) P)
   let TL := (pointDerivedTensor (R := baseRing B S hS T)).obj L
   let O := coyoneda.obj (op (RingedSite.derivedStructureSheaf
-    (pointRingedTopos (CommRingCat.of (baseRing B S hS T))).toRingedSite))
+    (pointRingedTopos (CommRingCat.of (baseRing B S hS T)))))
   have hpf : ∀ K, IsIso (Stacks.Cohomology.ProjectionFormulaOnRingedTopoi.projectionFormulaMap f'
-      hmos (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite P) K) :=
+      hmos (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X) P) K) :=
     fun K => isIso_projectionFormulaMap_spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f)
       hZ hXqc hXqs _
-      (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.1 X.2 _
+      (derivedCategoryB_isQuasicoherentOnSite_of_isPerfect_of_isAlgebraicSpace B S hS X.obj
+          X.property _
         (isPerfect_spacesEtaleModelModulesEquiv_functor B S hS X _
           (RingedSite.isPerfect_derivedDual _ _ hP))) K
   Functor.isoWhiskerLeft TL (pointHomologyShiftCoyonedaIso i) ≪≫
@@ -257,9 +267,9 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_derivedDual_of_pre
     (hZ : B.Contains (⊤_ Scheme.{u}))
     (f : X ⟶ schemeSpace T) (hflat : IsFlat B S hS f.hom)
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (hXqc : IsQuasiCompactSpace B S hS X.1) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+    (hXqc : IsQuasiCompactSpace B S hS X.obj) (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (P : DerivedCategory (spacesEtaleModelRingedTopos B S hS X).Modules)
-    (hP : (spacesEtaleModelRingedTopos B S hS X).toRingedSite.IsPerfect P)
+    (hP : (spacesEtaleModelRingedTopos B S hS X).IsPerfect P)
     (hprod : letI := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
       ∀ (A : Type u) (i : ℤ),
         PreservesLimit (Discrete.functor fun _ : A => ModuleCat.of (baseRing B S hS T)
@@ -271,12 +281,12 @@ theorem isPseudoCoherent_pointDerivedEquiv_derivedPushforward_derivedDual_of_pre
     StacksDraft.PseudoCoherence.IsPseudoCoherent
       ((pointDerivedEquiv (R := baseRing B S hS T)).functor.obj
         ((derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
-          (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite P))) := by
+          (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X) P))) := by
   let := hasLeftDerivedFunctor_pullbackOnHomotopy_toBaseRing f hflat hT
   let R := baseRing B S hS T
   let e := baseRingPointModulesEquiv (R := R)
   let L := (derivedPushforward (spacesEtaleModelToBaseRing B S hS X (baseRingHomOfMap f))).obj
-    (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X).toRingedSite P)
+    (RingedSite.derivedDual (spacesEtaleModelRingedTopos B S hS X) P)
   obtain ⟨c, hc⟩ :=
     exists_isLE_derivedPushforward_spacesEtaleModelToBaseRing_of_isPerfect B S hS hZ hXqc hXqs
       (baseRingHomOfMap f) _ (RingedSite.isPerfect_derivedDual _ _ hP)

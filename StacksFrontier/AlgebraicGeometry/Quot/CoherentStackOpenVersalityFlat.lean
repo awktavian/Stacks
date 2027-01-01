@@ -63,10 +63,10 @@ theorem isOpenVersality_coherentCFG_of_isTerminal_of_isFlat
       {M N : SiteModule A B} (f : M ⟶ N), Function.Surjective f.hom →
       D.TestRelativeIdealSquareCompatible hY hflat hx
         (squareZeroModuleThickeningHom (S := S) (hS := hS) (toS := toS) (hA := hA) f) →
-      ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+      ∀ (t : (tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
         D.satisfiesRSStar_coherentCFG).functor.obj M),
       chartTangentEquiv hY hx N hflat D.satisfiesRSStar_coherentCFG
-          ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).2
+          ((tangentFunctor A B S hS toS hA (coherentCFG D).val.p x hx (coherentCFG D).property
             D.satisfiesRSStar_coherentCFG).functor.map f t) =
         D.extGroupMap x (D.chartRingEquiv x hx) f.hom 1
           (chartTangentEquiv hY hx M hflat D.satisfiesRSStar_coherentCFG t)) :

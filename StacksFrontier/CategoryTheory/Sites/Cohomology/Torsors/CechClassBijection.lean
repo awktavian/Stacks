@@ -92,7 +92,7 @@ lemma pushCochain_mem_cocycles1 {F F' : Cᵒᵖ ⥤ AddCommGrpCat.{a}} (φ : F �
     (z : cocycles1 E F) :
     pushCochain E φ 1 (z : cechCochain E F 1) ∈ cocycles1 E F' := by
   have hz : cechDifferential E F 1 (z : cechCochain E F 1) = 0 :=
-    AddMonoidHom.mem_ker.1 z.2
+    AddMonoidHom.mem_ker.1 z.property
   refine AddMonoidHom.mem_ker.2 ?_
   rw [cechDifferential_pushCochain, hz, map_zero]
 

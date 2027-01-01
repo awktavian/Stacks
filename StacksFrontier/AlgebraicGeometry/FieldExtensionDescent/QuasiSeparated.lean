@@ -56,8 +56,8 @@ public theorem quasiSeparatedSpace_of_surjective_of_quasiCompact {Y X : Scheme.{
   rw [quasiSeparatedSpace_iff_forall_affineOpens]
   intro U V
   have h := (QuasiSeparatedSpace.inter_isCompact _ _
-    (p ⁻¹ᵁ U.1).2 (p.isCompact_preimage U.2.isCompact)
-    (p ⁻¹ᵁ V.1).2 (p.isCompact_preimage V.2.isCompact)).image p.continuous
+    (p ⁻¹ᵁ U.val).is_open' (p.isCompact_preimage U.property.isCompact)
+    (p ⁻¹ᵁ V.val).is_open' (p.isCompact_preimage V.property.isCompact)).image p.continuous
   simpa [← Set.preimage_inter, Set.image_preimage_eq _ p.surjective] using h
 
 section FaithfullyFlat

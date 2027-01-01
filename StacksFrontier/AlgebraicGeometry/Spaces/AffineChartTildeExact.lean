@@ -23,6 +23,12 @@ at every quasi-coherent `F`, and that `Φ` is exact (Stacks 01I9 at the affine c
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.isIso_affineChartTildeAdjunction_unit
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -31,22 +37,18 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (Y : AlgebraicSpaces B S hS) {A : SmallEtale B S hS Y.1}
+  (Y : AlgebraicSpaces B S hS) {A : SmallEtale B S hS Y.obj}
 
 /-- The inverse of the equivalence `Over A ≌ C` at a terminal object is a dense subsite. -/
 instance isDenseSubsite_equivalenceOfIsTerminal_inverse (hA : IsTerminal A) :
     (Over.equivalenceOfIsTerminal hA).inverse.IsDenseSubsite
-      (SmallEtale.topology B S hS Y.1) ((SmallEtale.topology B S hS Y.1).over A) := by
+      (SmallEtale.topology B S hS Y.obj) ((SmallEtale.topology B S hS Y.obj).over A) := by
   have : (Over.equivalenceOfIsTerminal hA).functor.IsCocontinuous
-      ((SmallEtale.topology B S hS Y.1).over A) (SmallEtale.topology B S hS Y.1) :=
+      ((SmallEtale.topology B S hS Y.obj).over A) (SmallEtale.topology B S hS Y.obj) :=
     inferInstanceAs ((Over.forget A).IsCocontinuous _ _)
   exact Equivalence.isDenseSubsite_inverse_of_isCocontinuous
-    ((SmallEtale.topology B S hS Y.1).over A) (SmallEtale.topology B S hS Y.1)
+    ((SmallEtale.topology B S hS Y.obj).over A) (SmallEtale.topology B S hS Y.obj)
     (Over.equivalenceOfIsTerminal hA)
 
 section Chart
@@ -67,15 +69,15 @@ theorem isQuasicoherentOnSite_terminalChartModuleEquivalence_inverse_obj
     (isQuasicoherentOnSite_representedSmallEtaleModule_iff B S hS _ N).2 hN
   have h₂ : (E₂.inverse.obj (E₃.functor.obj N)).IsQuasicoherentOnSite := by
     refine (@Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff _ _ _ _
-      ((SmallEtale.topology B S hS Y.1).over A)
-      (SmallEtale.topology B S hS (chartSpace B S hS Y A).1)
-      (SmallEtale.chartLocalizationEquivalence B S hS Y.1 A)
+      ((SmallEtale.topology B S hS Y.obj).over A)
+      (SmallEtale.topology B S hS (chartSpace B S hS Y A).obj)
+      (SmallEtale.chartLocalizationEquivalence B S hS Y.obj A)
       (isContinuous_chartLocalization_chartSpace B S hS Y A)
       ((structureRingSheaf B S hS Y).over A)
       (isDenseSubsite_chartLocalizationEquivalence_inverse B S hS Y A) _).1 ?_
     exact SheafOfModules.IsQuasicoherentOnSite.of_iso (E₂.counitIso.app _).symm h₃
   refine (Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff
-    (J := SmallEtale.topology B S hS Y.1) (J' := (SmallEtale.topology B S hS Y.1).over A)
+    (J := SmallEtale.topology B S hS Y.obj) (J' := (SmallEtale.topology B S hS Y.obj).over A)
     (Over.equivalenceOfIsTerminal hA) (structureRingSheaf B S hS Y) _).1 ?_
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso (E₁.counitIso.app _).symm h₂
 
@@ -98,7 +100,7 @@ theorem isQuasicoherentOnSite_affineChartTilde_obj
   isQuasicoherentOnSite_chartTildeFunctor_obj B S hS Y hA _
 
 /-- **The counit `Φ Γ(A, F) ⟶ F` is invertible at a quasi-coherent `F`.** -/
-theorem isIso_affineChartTildeAdjunction_counit_app (F : Modules.{u, u} B S hS Y.1 Y.2)
+theorem isIso_affineChartTildeAdjunction_counit_app (F : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) :
     IsIso ((affineChartTildeAdjunction B S hS Y hA).counit.app F) := by
   let adj := affineChartTildeAdjunction B S hS Y hA
@@ -116,14 +118,17 @@ theorem isIso_affineChartTildeAdjunction_counit_app (F : Modules.{u, u} B S hS Y
       ((SheafOfModules.evaluation (structureRingSheaf B S hS Y) (op A)).map (adj.counit.app F)))
 
 /-- `Φ` is right exact, being a left adjoint. -/
-instance preservesFiniteColimits_affineChartTilde :
+theorem preservesFiniteColimits_affineChartTilde :
     PreservesFiniteColimits (affineChartTilde B S hS Y hA) := by
   have := (affineChartTildeAdjunction B S hS Y hA).leftAdjoint_preservesColimits
   infer_instance
 
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteColimits_affineChartTilde
+
 include hA in
 /-- A quasi-coherent module with no sections over the terminal affine chart is zero. -/
-theorem isZero_of_isZero_val_app_of_isQuasicoherentOnSite (K : Modules.{u, u} B S hS Y.1 Y.2)
+theorem isZero_of_isZero_val_app_of_isQuasicoherentOnSite (K : Modules.{u, u} B S hS Y.obj
+    Y.property)
     (hK : K.IsQuasicoherentOnSite)
     (h : IsZero ((SheafOfModules.evaluation (structureRingSheaf B S hS Y) (op A)).obj K)) :
     IsZero K := by
@@ -138,7 +143,7 @@ theorem mono_affineChartTilde_map
     {M N : ModuleCat.{u} ((structureRingSheaf B S hS Y).obj.obj (op A))}
     (f : M ⟶ N) [Mono f] : Mono ((affineChartTilde B S hS Y hA).map f) := by
   let adj := affineChartTildeAdjunction B S hS Y hA
-  let Γ : Modules.{u, u} B S hS Y.1 Y.2 ⥤ _ :=
+  let Γ : Modules.{u, u} B S hS Y.obj Y.property ⥤ _ :=
     SheafOfModules.evaluation (structureRingSheaf B S hS Y) (op A)
   let Φf := (affineChartTilde B S hS Y hA).map f
   have hnat : adj.unit.app M ≫ Γ.map Φf = f ≫ adj.unit.app N := (adj.unit.naturality f).symm
@@ -153,7 +158,7 @@ theorem mono_affineChartTilde_map
   have hKq : (kernel Φf).IsQuasicoherentOnSite :=
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Y.1 Y.2).O))).prop_kernel
+        (smallEtaleRingedSite B S hS Y.obj Y.property).O))).prop_kernel
       Φf (isQuasicoherentOnSite_affineChartTilde_obj B S hS Y hA M)
       (isQuasicoherentOnSite_affineChartTilde_obj B S hS Y hA N)
   have : Γ.PreservesMonomorphisms := Functor.preservesMonomorphisms_of_adjunction adj

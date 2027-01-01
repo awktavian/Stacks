@@ -47,11 +47,13 @@ No `@[stacks 08AR]` attribute is attached: the integral witness is carried as a 
 * [Stacks Project, Tag 04ZL](https://stacks.math.columbia.edu/tag/04ZL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -72,20 +74,22 @@ type is finiteness of the sections over every affine chart
 (`AlgebraicGeometry.Space.isFiniteTypeOnSite_iff_forall_affine_moduleFinite`).  The sections of
 `M` over `V` are the sections of `M|_V` over the identity chart of `V`. -/
 theorem isCoherent_of_forall_affine_chart (Y : AlgebraicSpaces B S hS)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite)
-    (h : ∀ V : SmallEtale B S hS Y.1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
-      IsCoherent B S hS (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite)
+    (h : ∀ V : SmallEtale B S hS Y.obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
+      IsCoherent B S hS (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property
         ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).obj M)) :
-    IsCoherent B S hS Y.1 Y.2 M := by
-  have : Fact (HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
+    IsCoherent B S hS Y.obj Y.property M := by
+  have : Fact (HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hY⟩
-  refine (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS Y.1 Y.2 M).2 ⟨hM, ?_⟩
+  refine (isCoherent_iff_isQuasicoherentOnSite_and_isFiniteType B S hS Y.obj Y.property
+      M).2 ⟨hM, ?_⟩
   refine Stacks.SheafOfModules.presheafIsFiniteType_of_isFiniteTypeOnSite _ ?_
-  refine (isFiniteTypeOnSite_iff_forall_affine_moduleFinite B S hS Y.1 Y.2 M
-    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.1 Y.2 M hM)).2 fun V hV ↦ ?_
+  refine (isFiniteTypeOnSite_iff_forall_affine_moduleFinite B S hS Y.obj Y.property M
+    (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS Y.obj Y.property M
+        hM)).2 fun V hV ↦ ?_
   have hN := h V hV
   have : SheafOfModules.IsCoherentOnSite
       ((etaleModulePullback B S hS (chartToSpace B S hS Y V)
@@ -94,20 +98,20 @@ theorem isCoherent_of_forall_affine_chart (Y : AlgebraicSpaces B S hS)
     (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS _ _ _
       hN.toIsQuasicoherentOnSite)).1
     (isFiniteTypeOnSite_of_isCoherentOnSite B S hS (chartSpace B S hS Y V) _)
-    (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.1).obj V)) hV
+    (idEtaleChart B S hS ((SmallEtale.toOver B S hS Y.obj).obj V)) hV
 
 /-- The restriction of a coherent module along an étale morphism into a locally Noetherian
 algebraic space is coherent: it is the pullback of Stacks 03LU
 (`AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`), which preserves coherence by
 `AlgebraicGeometry.Space.isCoherent_modulePullback`. -/
 theorem isCoherent_etaleModulePullback_of_isCoherent {X Y : AlgebraicSpaces B S hS}
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (g : X ⟶ Y) (hg : IsEtale B S hS g.hom) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (hG : IsCoherent B S hS Y.1 Y.2 G) :
-    IsCoherent B S hS X.1 X.2 ((etaleModulePullback B S hS g hg).obj G) :=
-  have : Fact (HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (g : X ⟶ Y) (hg : IsEtale B S hS g.hom) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (hG : IsCoherent B S hS Y.obj Y.property G) :
+    IsCoherent B S hS X.obj X.property ((etaleModulePullback B S hS g hg).obj G) :=
+  have : Fact (HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hX⟩
-  isCoherent_of_iso B S hS X.2 ((modulePullbackIsoEtaleModulePullback B S hS g hg).app G)
+  isCoherent_of_iso B S hS X.property ((modulePullbackIsoEtaleModulePullback B S hS g hg).app G)
     (isCoherent_modulePullback B S hS g G hG)
 
 variable {X Y : AlgebraicSpaces B S hS}
@@ -127,31 +131,32 @@ theorem isCoherent_rightDerived_of_isProper_of_affineBase
       IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) →
       ∀ (X' : AlgebraicSpaces B S hS) (f' : X' ⟶ schemeSpace T),
         IsProper B S hS f'.hom →
-        ∀ F' : Modules.{u, u} B S hS X'.1 X'.2, IsCoherent B S hS X'.1 X'.2 F' →
+        ∀ F' : Modules.{u, u} B S hS X'.obj X'.property, IsCoherent B S hS X'.obj X'.property F' →
           HasCoherentHigherDirectImages B S hS f' F')
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived n).obj F) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (n : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived n).obj F) := by
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   refine isCoherent_of_forall_affine_chart B S hS Y hY _
     (isQuasicoherentOnSite_rightDerived_modulePushforward_of_isSeparated B S hS f hf.2.1.2 hf.1
       F hF.toIsQuasicoherentOnSite n) fun V hV ↦ ?_
-  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).1
-    (chartBaseChangeSpace B S hS f V).2
+  have := hasInjectiveResolutions_modules B S hS (chartBaseChangeSpace B S hS f V).obj
+    (chartBaseChangeSpace B S hS f V).property
   have sq := isPullback_chartBaseChangeInclusion B S hS f V
   have hVN : IsLocallyNoetherian
-      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) :=
-    (exists_atlas_iff_forall_etale B S hS Y.1 (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)
-      Y.2).1 hY V.obj.left V.obj.hom V.property
+      ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) :=
+    (exists_atlas_iff_forall_etale B S hS Y.obj (fun T : Scheme.{u} ↦ IsLocallyNoetherian T)
+      Y.property).1 hY V.obj.left V.obj.hom V.property
   have hf' : IsProper B S hS (chartBaseChangeProjection B S hS f V).hom :=
-    isProper_of_isPullback B S hS (chartBaseChangeSpace B S hS f V).2 X.2
-      (isAlgebraicSpace_yoneda B S hS _) Y.2
+    isProper_of_isPullback B S hS (chartBaseChangeSpace B S hS f V).property X.property
+      (isAlgebraicSpace_yoneda B S hS _) Y.property
       (AlgebraicSpaces.isPullback_hom _ _ _ sq) hf
-  have hUN : HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS f V).1
+  have hUN : HasEtaleLocalProperty B S hS (chartBaseChangeSpace B S hS f V).obj
       (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) :=
-    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (chartBaseChangeSpace B S hS f V).2
+    isLocallyNoetherian_of_isLocallyOfFiniteType B S hS (chartBaseChangeSpace B S hS f V).property
       (isAlgebraicSpace_yoneda B S hS _) _ hf'.2.1.1
       (hasEtaleLocalProperty_chart B S hS _ V hVN)
   exact isCoherent_of_iso B S hS _
@@ -185,10 +190,11 @@ theorem isCoherent_rightDerived_of_isProper_of_witness
         IsProper B S hS f'.hom →
         HasCoherentWitnessOnIntegralSubspaces B S hS X' (HasCoherentHigherDirectImages B S hS f'))
     (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
-    (hY : HasEtaleLocalProperty B S hS Y.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
-    IsCoherent B S hS Y.1 Y.2 (((modulePushforward B S hS f).rightDerived n).obj F) := by
+    (hY : HasEtaleLocalProperty B S hS Y.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V))
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (n : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
+    IsCoherent B S hS Y.obj Y.property (((modulePushforward B S hS f).rightDerived n).obj F) := by
   refine isCoherent_rightDerived_of_isProper_of_affineBase B S hS
     (fun T hT hTN X' f' hf' F' hF' ↦ ?_) f hf hY F hF n
   have hZ := BigFppfSite.contains_terminal B
@@ -199,9 +205,11 @@ theorem isCoherent_rightDerived_of_isProper_of_witness
     ⟨IsAffineSpace.isQuasiCompactSpace ⟨T, hT, ⟨Iso.refl _⟩⟩,
       isAbsolutelyQuasiSeparated_of_isQuasiSeparatedScheme B S hS _ hZ
         ⟨T, inferInstance, ⟨Functor.representableByEquiv.symm (Iso.refl _)⟩⟩, hTY⟩
-  have hX'noeth : IsNoetherian B S hS hZ X'.1 :=
-    isNoetherian_of_isFinitePresentation B S hS hZ f'.hom X'.2 (isAlgebraicSpace_yoneda B S hS T)
-      (isFinitePresentation_of_isFiniteType B S hS X'.2 (isAlgebraicSpace_yoneda B S hS T) f'.hom
+  have hX'noeth : IsNoetherian B S hS hZ X'.obj :=
+    isNoetherian_of_isFinitePresentation B S hS hZ f'.hom X'.property (isAlgebraicSpace_yoneda
+        B S hS T)
+      (isFinitePresentation_of_isFiniteType B S hS X'.property
+          (isAlgebraicSpace_yoneda B S hS T) f'.hom
         hTY hf'.2.1 (isQuasiSeparated_of_isSeparated B S hS hf'.1)) hTnoeth
   exact isCoherent_rightDerived_modulePushforward_of_isNoetherian_source B S hS hZ f' hX'noeth hTY
     (quasicoherentHigherDirectImages_of_isSeparated B S hS f' hf'.2.1.2 hf'.1)

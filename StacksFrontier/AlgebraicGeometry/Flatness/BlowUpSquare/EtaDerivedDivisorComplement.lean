@@ -134,7 +134,7 @@ theorem nonempty_etaDerivedPullbackRestrict_divisorComplement
   have hempty : ((S.D.comap b).comap (b ⁻¹ᵁ S.divisorComplement).ι).supportSet = ∅ := by
     rw [← Scheme.IdealSheafData.comap_comp]
     exact Stacks.Divisors.Eta.supportSet_comap_eq_empty S.D _ fun y =>
-      Scheme.IdealSheafData.mem_supportSet_iff_mem_support.not.2 y.2
+      Scheme.IdealSheafData.mem_supportSet_iff_mem_support.not.2 y.property
   have hk : Stacks.Divisors.IsPullbackDefined (b ⁻¹ᵁ S.divisorComplement).ι (S.D.comap b) :=
     Stacks.Divisors.isEffectiveCartierDivisor_of_supportSet_eq_empty _ fun y => by
       rw [hempty]; exact Set.notMem_empty y

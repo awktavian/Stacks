@@ -148,10 +148,10 @@ theorem isAffineSpace_underlying_selfProd_succ (U : SpacesEtale B S hS X)
   | n + 1 =>
       IsAffineSpace.of_iso
         (IsAffineSpace.of_isPullback_of_isAbsolutelySeparated B S hS hZ
-          (IsPullback.of_hasPullback U.1.hom.hom (selfProd B S hS X U (n + 1)).1.hom.hom) hX hU
+          (IsPullback.of_hasPullback U.obj.hom.hom (selfProd B S hS X U (n + 1)).obj.hom.hom) hX hU
           (isAffineSpace_underlying_selfProd_succ U hU hX n))
-        ((pullbackFiberProductIso B S hS U.1.hom
-          (selfProd B S hS X U (n + 1)).1.hom).symm.trans
+        ((pullbackFiberProductIso B S hS U.obj.hom
+          (selfProd B S hS X U (n + 1)).obj.hom).symm.trans
           ((ObjectProperty.ι (algebraicSpaceProperty B S hS)).mapIso
             (underlyingSelfProdSuccIso B S hS X U (n + 1)).symm))
 

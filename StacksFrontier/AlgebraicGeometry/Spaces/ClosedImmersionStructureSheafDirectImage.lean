@@ -113,14 +113,14 @@ The stalk of `𝒪_X` at `x̄` is `𝒪_{X, x̄}`, and the scalars are restricte
 homomorphism `𝒪_{Y, ȳ} → 𝒪_{X, x̄}` of Stacks 04NG whose flatness is flatness of `f` at the
 point. -/
 theorem isFlatOverAtGeometricPoint_structureSheafModule_iff (f : X ⟶ Y)
-    (x : GeometricPoint B S hS X.1) :
+    (x : GeometricPoint B S hS X.obj) :
     IsFlatOverAtGeometricPoint B S hS f (structureSheafModule B S hS X) x ↔
       IsFlatAt B S hS f.hom x.image := by
-  refine Iff.trans ?_ (isFlatAt_iff_etaleLocalRingMap_flat X.2 Y.2 f.hom x).symm
-  set Rt := etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x) with hRt
-  set R := etaleLocalRing B S hS X.1 x with hR
+  refine Iff.trans ?_ (isFlatAt_iff_etaleLocalRingMap_flat X.property Y.property f.hom x).symm
+  set Rt := etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x) with hRt
+  set R := etaleLocalRing B S hS X.obj x with hR
   set M := geometricModuleStalk B S hS X x (structureSheafModule B S hS X) with hM
-  set γ := etaleLocalRingMap X.2 f.hom x with hγ
+  set γ := etaleLocalRingMap X.property f.hom x with hγ
   let e : M ≃ₗ[R] R := structureSheafGeometricStalkEquiv B S hS X x
   let _ : Module Rt M := Module.compHom M γ
   let _ : Module Rt R := Module.compHom R γ
@@ -137,11 +137,11 @@ Every point of `|X|` is the image of a geometric point by
 `AlgebraicGeometry.Space.exists_geometricRepresentative`, and at a geometric point the two
 conditions agree. -/
 theorem isFlat_iff_forall_isFlatOverAtGeometricPoint_structureSheafModule (f : X ⟶ Y) :
-    IsFlat B S hS f.hom ↔ ∀ x : GeometricPoint B S hS X.1,
+    IsFlat B S hS f.hom ↔ ∀ x : GeometricPoint B S hS X.obj,
       IsFlatOverAtGeometricPoint B S hS f (structureSheafModule B S hS X) x := by
   refine Iff.trans (isFlat_iff_forall_isFlatAt B S hS f.hom) ⟨fun h x => ?_, fun h pt => ?_⟩
   · exact (isFlatOverAtGeometricPoint_structureSheafModule_iff B S hS f x).2 (h x.image)
-  · obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.1 pt
+  · obtain ⟨xbar, hxbar⟩ := exists_geometricRepresentative B S hS X.obj pt
     subst hxbar
     exact (isFlatOverAtGeometricPoint_structureSheafModule_iff B S hS f xbar).1 (h xbar)
 
@@ -161,7 +161,7 @@ image of a geometric point exactly when the composite is flat there.**  For a cl
 The stalk of `i_*𝒪_Z` at `i(z̄)` is the stalk of `𝒪_Z` at `z̄`, which is `𝒪_{Z, z̄}`.  No
 hypothesis beyond the closed immersion. -/
 theorem isFlatOverAtGeometricPoint_chartDirectImage_structureSheafModule_iff (i : Z ⟶ X)
-    (hi : IsClosedImmersion B S hS i.hom) (g : X ⟶ T) (zbar : GeometricPoint B S hS Z.1) :
+    (hi : IsClosedImmersion B S hS i.hom) (g : X ⟶ T) (zbar : GeometricPoint B S hS Z.obj) :
     IsFlatOverAtGeometricPoint B S hS g
         (chartDirectImage B S hS i hi (structureSheafModule B S hS Z))
         (geometricPointMap i.hom zbar) ↔
@@ -178,7 +178,7 @@ No hypothesis beyond the closed immersion: the stalk comparison needs none, and 
 the identification of the stalk of a structure sheaf with an étale local ring. -/
 theorem isFlat_comp_iff_isFlatOverAtGeometricPoint_chartDirectImage (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (g : X ⟶ T) :
-    IsFlat B S hS (i ≫ g).hom ↔ ∀ zbar : GeometricPoint B S hS Z.1,
+    IsFlat B S hS (i ≫ g).hom ↔ ∀ zbar : GeometricPoint B S hS Z.obj,
       IsFlatOverAtGeometricPoint B S hS g
         (chartDirectImage B S hS i hi (structureSheafModule B S hS Z))
         (geometricPointMap i.hom zbar) := by
@@ -201,10 +201,10 @@ itself it is automatic. -/
 theorem isFlat_comp_of_isFlatOver_chartDirectImage (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) (g : X ⟶ T)
     [(chartDirectImage B S hS i hi (structureSheafModule B S hS Z)).IsQuasicoherentOnSite]
-    (h : IsFlatOver B S hS X.2 g.hom
+    (h : IsFlatOver B S hS X.property g.hom
       (chartDirectImage B S hS i hi (structureSheafModule B S hS Z))) :
     IsFlat B S hS (i ≫ g).hom := by
-  have h2 : IsFlatOver B S hS Z.2 (i ≫ g).hom (structureSheafModule B S hS Z) :=
+  have h2 : IsFlatOver B S hS Z.property (i ≫ g).hom (structureSheafModule B S hS Z) :=
     isFlatOver_of_isFlatOver_chartDirectImage B S hS i hi g
       (structureSheafModule B S hS Z) h
   refine (isFlat_comp_iff_isFlatOverAtGeometricPoint_chartDirectImage B S hS i hi g).2
@@ -227,14 +227,14 @@ itself it is automatic. -/
 theorem range_subset_supportOfSheaf_chartDirectImage_structureSheafModule (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
     [(chartDirectImage B S hS i hi (structureSheafModule B S hS Z)).IsQuasicoherentOnSite] :
-    Set.range (pointsMap B S hS Z.1 i.hom) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+    Set.range (pointsMap B S hS Z.obj i.hom) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
         (chartDirectImage B S hS i hi (structureSheafModule B S hS Z))) := by
   refine Set.Subset.trans (le_of_eq ?_)
     (image_supportOfSheaf_subset_supportOfSheaf_chartDirectImage B S hS i hi
       (structureSheafModule B S hS Z))
-  refine Eq.trans (Set.image_univ (f := pointsMap B S hS Z.1 i.hom)).symm ?_
-  exact congrArg (fun A => pointsMap B S hS Z.1 i.hom '' A)
+  refine Eq.trans (Set.image_univ (f := pointsMap B S hS Z.obj i.hom)).symm ?_
+  exact congrArg (fun A => pointsMap B S hS Z.obj i.hom '' A)
     (supportOfSheaf_structureSheafModule B S hS Z).symm
 
 /-- **The support of `i_*𝒪_Z` meets the image of `|Z|` exactly in that image.**  The
@@ -244,10 +244,10 @@ the shape of `AlgebraicGeometry.Space.supportOfSheaf_chartDirectImage_inter_rang
 theorem supportOfSheaf_chartDirectImage_structureSheafModule_inter_range (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
     [(chartDirectImage B S hS i hi (structureSheafModule B S hS Z)).IsQuasicoherentOnSite] :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj
           (chartDirectImage B S hS i hi (structureSheafModule B S hS Z))) ∩
-        Set.range (pointsMap B S hS Z.1 i.hom) =
-      Set.range (pointsMap B S hS Z.1 i.hom) :=
+        Set.range (pointsMap B S hS Z.obj i.hom) =
+      Set.range (pointsMap B S hS Z.obj i.hom) :=
   Set.inter_eq_self_of_subset_right
     (range_subset_supportOfSheaf_chartDirectImage_structureSheafModule B S hS i hi)
 

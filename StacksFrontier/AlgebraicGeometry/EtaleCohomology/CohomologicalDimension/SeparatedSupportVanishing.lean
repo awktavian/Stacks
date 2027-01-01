@@ -97,8 +97,8 @@ theorem subsingleton_H_of_smallEtaleSupport_subset_of_separatedBound (K : Type u
     have hdim : topologicalKrullDim J.subscheme ≤ a := by
       rw [topologicalKrullDim_eq_iSup_trdeg_residueField K J.subscheme (i₀ ≫ f)]
       refine iSup_le fun z => ?_
-      have htr := trdeg_residueField_of_surjectiveOnStalks K f i₀ z.1
-      have hz : i₀ z.1 ∈ E := hWE (hrange ▸ ⟨z.1, rfl⟩)
+      have htr := trdeg_residueField_of_surjectiveOnStalks K f i₀ z.val
+      have hz : i₀ z.val ∈ E := hWE (hrange ▸ ⟨z.val, rfl⟩)
       simp only [E, Scheme.trdegLESet, Set.mem_ofPred_eq] at hz
       rw [htr] at hz
       exact_mod_cast Cardinal.toENat_le_natCast.2 hz

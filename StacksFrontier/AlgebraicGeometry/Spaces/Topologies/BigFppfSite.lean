@@ -82,7 +82,7 @@ family* when the corresponding family of natural transformations is an fppf cove
 sense of Stacks 03Y8. -/
 abbrev IsFppfCoveringFamily (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (E : Covering (AlgebraicSpaces B S hS)) : Prop :=
-  IsFppfCovering B S hS (fun i => (E.2.X i).1) (fun i => (E.2.f i).hom)
+  IsFppfCovering B S hS (fun i => (E.2.X i).obj) (fun i => (E.2.f i).hom)
 
 /-! ### Finite limits in the slices of the algebraic spaces over a scheme -/
 

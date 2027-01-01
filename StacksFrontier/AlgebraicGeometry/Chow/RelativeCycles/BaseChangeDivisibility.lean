@@ -214,7 +214,7 @@ theorem closedSubschemeCycleCoeff_eq_ite_of_subsingleton (C : ChowSituation.{u})
     exact componentMultiplicity_eq_one_of_isReduced i _
   · rw [ite_eq_right hx, dite_eq_right]
     rintro ⟨ξ, hξ, -⟩
-    exact hx (by rw [← hξ, Subsingleton.elim ξ.1 z])
+    exact hx (by rw [← hξ, Subsingleton.elim ξ.val z])
 
 /-- The relative dimension of a point at which a morphism to the spectrum of a field is an
 isomorphism vanishes. -/

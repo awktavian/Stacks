@@ -73,16 +73,16 @@ namespace Stacks.Chow
 /-- **Two height-one primes, one contained in the other, are equal.** A strict inclusion of primes
 raises the height, and both heights are `1`. -/
 theorem heightOnePrime_eq_of_asIdeal_le {A : Type u} [CommRing A] (p q : HeightOnePrime A)
-    (h : p.1.asIdeal ≤ q.1.asIdeal) : p = q := by
+    (h : p.val.asIdeal ≤ q.val.asIdeal) : p = q := by
   rcases eq_or_lt_of_le ((PrimeSpectrum.asIdeal_le_asIdeal _ _).mp h) with heq | hlt
   · exact Subtype.ext heq
   · exfalso
-    have hfin : Order.height p.1 < ⊤ := by
-      rw [← PrimeSpectrum.height_eq_orderHeight, p.2]
+    have hfin : Order.height p.val < ⊤ := by
+      rw [← PrimeSpectrum.height_eq_orderHeight, p.property]
       exact ENat.natCast_lt_top 1
-    have hlt' : Order.height p.1 < Order.height q.1 := Order.height_strictMono hlt hfin
+    have hlt' : Order.height p.val < Order.height q.val := Order.height_strictMono hlt hfin
     rw [← PrimeSpectrum.height_eq_orderHeight, ← PrimeSpectrum.height_eq_orderHeight,
-      p.2, q.2] at hlt'
+      p.property, q.property] at hlt'
     exact lt_irrefl _ hlt'
 
 variable (k : Type u) [Field k]
@@ -91,7 +91,7 @@ variable (k : Type u) [Field k]
 generates.** -/
 theorem eq_mvPolynomialHeightOnePrimeX_of_mem (i : Fin 2)
     (p : HeightOnePrime (MvPolynomial (Fin 2) k))
-    (hp : (MvPolynomial.X i : MvPolynomial (Fin 2) k) ∈ p.1.asIdeal) :
+    (hp : (MvPolynomial.X i : MvPolynomial (Fin 2) k) ∈ p.val.asIdeal) :
     p = mvPolynomialHeightOnePrimeX k i :=
   (heightOnePrime_eq_of_asIdeal_le (mvPolynomialHeightOnePrimeX k i) p
     (by
@@ -113,27 +113,27 @@ maximal ideal of `k[X₀, X₁] / (X_i)`, so its order of vanishing there is `1`
 is why a unit of the localization cannot be treated like a unit of `k[X₀, X₁]`, whose order of
 vanishing is `0` by `Stacks.Chow.heightOneOrd_eq_zero_of_isUnit`. -/
 theorem heightOneOrd_unit_mvPolynomialX_eq_one {i j : Fin 2} (hij : i ≠ j)
-    (hau : IsUnit ((toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+    (hau : IsUnit ((toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).val.asIdeal
       (mvPolynomialX k j) : Localization.AtPrime
-        (mvPolynomialHeightOnePrimeX k i).1.asIdeal))) :
+        (mvPolynomialHeightOnePrimeX k i).val.asIdeal))) :
     heightOneOrd (MvPolynomial.ringKrullDim_fin_two k) (mvPolynomialHeightOnePrimeX k i)
         (Units.map (residue (Localization.AtPrime
-          (mvPolynomialHeightOnePrimeX k i).1.asIdeal)).toMonoidHom hau.unit) = 1 := by
+          (mvPolynomialHeightOnePrimeX k i).val.asIdeal)).toMonoidHom hau.unit) = 1 := by
   have hcoe : ((Units.map (residue (Localization.AtPrime
-        (mvPolynomialHeightOnePrimeX k i).1.asIdeal)).toMonoidHom hau.unit :
+        (mvPolynomialHeightOnePrimeX k i).val.asIdeal)).toMonoidHom hau.unit :
       (ResidueField (Localization.AtPrime
-        (mvPolynomialHeightOnePrimeX k i).1.asIdeal))ˣ) :
+        (mvPolynomialHeightOnePrimeX k i).val.asIdeal))ˣ) :
         ResidueField (Localization.AtPrime
-          (mvPolynomialHeightOnePrimeX k i).1.asIdeal)) =
-      residue (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal)
+          (mvPolynomialHeightOnePrimeX k i).val.asIdeal)) =
+      residue (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal)
         (algebraMap (MvPolynomial (Fin 2) k)
-          (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal)
+          (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal)
           (MvPolynomial.X j)) := by
     rw [Units.coe_map, hau.unit_spec]
     rfl
   have hquot : Ring.ord
-      (MvPolynomial (Fin 2) k ⧸ (mvPolynomialHeightOnePrimeX k i).1.asIdeal)
-      (Ideal.Quotient.mk (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+      (MvPolynomial (Fin 2) k ⧸ (mvPolynomialHeightOnePrimeX k i).val.asIdeal)
+      (Ideal.Quotient.mk (mvPolynomialHeightOnePrimeX k i).val.asIdeal
         (MvPolynomial.X j)) = 1 :=
     ord_eq_one_of_isMaximal (isMaximal_span_quotientMk_mvPolynomialX k hij)
   rw [heightOneOrd_eq_ord_quotient (MvPolynomial.ringKrullDim_fin_two k)
@@ -151,31 +151,31 @@ So the summand at that prime is not zero, and the reciprocity relation for this 
 instance of any result which makes the summands vanish individually. -/
 theorem exists_factorization_order_ne_mvPolynomialX {i j : Fin 2} (hij : i ≠ j) :
     ∃ (π : nonZeroDivisors
-        (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal))
-      (u v : (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal)ˣ)
+        (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal))
+      (u v : (Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal)ˣ)
       (e f : ℕ),
-      (toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+      (toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).val.asIdeal
             (mvPolynomialX k j) :
-          Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal) =
-        u * (π : Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal) ^ e ∧
-      (toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+          Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal) =
+        u * (π : Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal) ^ e ∧
+      (toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).val.asIdeal
             (mvPolynomialX k i) :
-          Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal) =
-        v * (π : Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal) ^ f ∧
+          Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal) =
+        v * (π : Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal) ^ f ∧
       (f : ℤ) * heightOneOrd (MvPolynomial.ringKrullDim_fin_two k)
             (mvPolynomialHeightOnePrimeX k i)
             (Units.map (residue (Localization.AtPrime
-              (mvPolynomialHeightOnePrimeX k i).1.asIdeal)).toMonoidHom u) ≠
+              (mvPolynomialHeightOnePrimeX k i).val.asIdeal)).toMonoidHom u) ≠
         (e : ℤ) * heightOneOrd (MvPolynomial.ringKrullDim_fin_two k)
             (mvPolynomialHeightOnePrimeX k i)
             (Units.map (residue (Localization.AtPrime
-              (mvPolynomialHeightOnePrimeX k i).1.asIdeal)).toMonoidHom v) := by
+              (mvPolynomialHeightOnePrimeX k i).val.asIdeal)).toMonoidHom v) := by
   have hau : IsUnit ((toLocalizationNonZeroDivisor
-      (mvPolynomialHeightOnePrimeX k i).1.asIdeal (mvPolynomialX k j) :
-        Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).1.asIdeal)) :=
-    isUnit_toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+      (mvPolynomialHeightOnePrimeX k i).val.asIdeal (mvPolynomialX k j) :
+        Localization.AtPrime (mvPolynomialHeightOnePrimeX k i).val.asIdeal)) :=
+    isUnit_toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).val.asIdeal
       (mvPolynomialX k j) (notMem_span_mvPolynomialX k hij)
-  refine ⟨toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).1.asIdeal
+  refine ⟨toLocalizationNonZeroDivisor (mvPolynomialHeightOnePrimeX k i).val.asIdeal
       (mvPolynomialX k i), hau.unit, 1, 0, 1, ?_, ?_, ?_⟩
   · rw [pow_zero, mul_one, hau.unit_spec]
   · rw [pow_one, Units.val_one, one_mul]
@@ -206,10 +206,10 @@ theorem tameSymbolOrderAt_finsum_mvPolynomialX_eq_zero {i j : Fin 2} (hij : i �
       p ∈ ({mvPolynomialHeightOnePrimeX k i, mvPolynomialHeightOnePrimeX k j} :
         Finset (HeightOnePrime (MvPolynomial (Fin 2) k))) := by
     intro p hp
-    by_cases hj : (MvPolynomial.X j : MvPolynomial (Fin 2) k) ∈ p.1.asIdeal
+    by_cases hj : (MvPolynomial.X j : MvPolynomial (Fin 2) k) ∈ p.val.asIdeal
     · exact Finset.mem_insert_of_mem
         (Finset.mem_singleton.mpr (eq_mvPolynomialHeightOnePrimeX_of_mem k j p hj))
-    · by_cases hi : (MvPolynomial.X i : MvPolynomial (Fin 2) k) ∈ p.1.asIdeal
+    · by_cases hi : (MvPolynomial.X i : MvPolynomial (Fin 2) k) ∈ p.val.asIdeal
       · rw [eq_mvPolynomialHeightOnePrimeX_of_mem k i p hi]
         exact Finset.mem_insert_self _ _
       · exact absurd (tameSymbolOrderAt_eq_zero (MvPolynomial.ringKrullDim_fin_two k) p

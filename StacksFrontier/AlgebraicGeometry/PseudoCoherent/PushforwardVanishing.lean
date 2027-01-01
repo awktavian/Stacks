@@ -101,7 +101,7 @@ public theorem isZero_restrictModules_pushforward_of_preimage_eq_bot
   have hle : U.isOpenEmbedding.functor.obj W.unop ≤ U := by
     intro y hy
     obtain ⟨z, -, rfl⟩ := hy
-    exact z.2
+    exact z.property
   refine subsingleton_sections_of_eq_bot F (W := (Opens.map i.hom.base).obj
     (U.isOpenEmbedding.functor.obj W.unop)) ?_
   rw [eq_bot_iff, ← hU]
@@ -131,7 +131,7 @@ public theorem isZero_derivedRestrict_derivedPushforward_of_preimage_eq_bot
     (hU : (Opens.map i.hom.base).obj U = ⊥) (E : DerivedCategory (OXMod.{u, u} Z)) :
     IsZero ((derivedRestrictModules X U).obj ((derivedPushforwardOXMod i hi).obj E)) := by
   set K := DerivedCategory.Q.objPreimage E
-  refine IsZero.of_iso (DerivedCategory.Q.isZero_obj
+  refine IsZero.of_iso (DerivedCategory.Q.map_isZero
     (isZero_restrictComplex_pushforward_of_preimage_eq_bot i U hU K))
     ((derivedPushforwardOXMod i hi ⋙ derivedRestrictModules X U).mapIso
       (Functor.objObjPreimageIso DerivedCategory.Q E).symm ≪≫
@@ -153,13 +153,13 @@ public theorem exists_strictlyPerfect_approximation_of_isZero {Y : RingedSpace.{
         (∀ j : ℤ, m < j → IsIso ((DerivedCategory.homologyFunctor _ j).map α)) ∧
         Epi ((DerivedCategory.homologyFunctor _ m).map α) := by
   have hQ : IsZero (DerivedCategory.Q.obj (0 : CochainComplex (OXMod.{u, u} Y) ℤ)) :=
-    DerivedCategory.Q.isZero_obj (isZero_zero _)
+    DerivedCategory.Q.map_isZero (isZero_zero _)
   refine ⟨0, isStrictlyPerfect_of_forall_isZero fun j =>
-      (HomologicalComplex.eval _ (ComplexShape.up ℤ) j).isZero_obj (isZero_zero _), 0,
+      (HomologicalComplex.eval _ (ComplexShape.up ℤ) j).map_isZero (isZero_zero _), 0,
     fun j _ => ?_, ?_⟩
-  · exact ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) j).isZero_obj hQ).isIso
-      ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) j).isZero_obj hF) _
-  · exact ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) m).isZero_obj hF).epi _
+  · exact ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) j).map_isZero hQ).isIso
+      ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) j).map_isZero hF) _
+  · exact ((DerivedCategory.homologyFunctor (OXMod.{u, u} Y) m).map_isZero hF).epi _
 
 /-- **Stacks 09VA at a point outside `Z`.** Let `i : Z ⟶ X` be a morphism of ringed spaces whose
 underlying continuous map is a closed embedding and let `x` be a point of `X` not in the image of

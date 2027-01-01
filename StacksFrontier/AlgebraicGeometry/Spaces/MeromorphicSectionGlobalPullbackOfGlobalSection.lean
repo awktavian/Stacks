@@ -40,6 +40,8 @@ The meromorphic section of a global section is also natural in the module: a mor
 * [Stacks Project, Tag 0EN5](https://stacks.math.columbia.edu/tag/0EN5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -72,20 +74,20 @@ theorem sectionsMap_meromorphicSectionSheafMap_globalSectionMeromorphic
   rw [meromorphicSectionModuleMap_tmul]
   rfl
 
-variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2)
+variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property)
     (hf : PullbacksMeromorphicSections B S hS f.hom)
 
 /-- The pullback of the meromorphic section of a global section, over the chart of `X` of a
 commuting square of étale scheme charts, is the meromorphic section of the pulled-back global
 section there. -/
 theorem pullbackMeromorphicSection_globalSectionMeromorphic_eval_chartDiagram (σ : M.sections)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     (pullbackMeromorphicSection B S hS f M hf
-        (globalSectionMeromorphic B S hS Y.2 M σ)).eval (op d.U) =
-      (globalSectionMeromorphic B S hS X.2 ((modulePullback B S hS f).obj M)
+        (globalSectionMeromorphic B S hS Y.property M σ)).eval (op d.U) =
+      (globalSectionMeromorphic B S hS X.property ((modulePullback B S hS f).obj M)
         (modulePullbackSections B S hS f M σ)).eval (op d.U) := by
   rw [pullbackMeromorphicSection_eval_chartDiagram B S hS f M hf _ d _
-      (globalSectionMeromorphic_eval B S hS Y.2 M σ d.V),
+      (globalSectionMeromorphic_eval B S hS Y.property M σ d.V),
     chartPullbackMeromorphicSectionsSheaf_tmul, map_one, globalSectionMeromorphic_eval,
     modulePullbackChartFMap_app]
   congr 2
@@ -95,12 +97,12 @@ theorem pullbackMeromorphicSection_globalSectionMeromorphic_eval_chartDiagram (�
 the pulled-back global section**: `f^*(σ) = (f^*σ)` in `Γ(X, 𝒦_X(f^*M))`, for a global section
 `σ` of `M`. -/
 theorem pullbackMeromorphicSection_globalSectionMeromorphic (σ : M.sections) :
-    pullbackMeromorphicSection B S hS f M hf (globalSectionMeromorphic B S hS Y.2 M σ) =
-      globalSectionMeromorphic B S hS X.2 ((modulePullback B S hS f).obj M)
+    pullbackMeromorphicSection B S hS f M hf (globalSectionMeromorphic B S hS Y.property M σ) =
+      globalSectionMeromorphic B S hS X.property ((modulePullback B S hS f).obj M)
         (modulePullbackSections B S hS f M σ) := by
   refine PresheafOfModules.sections_ext _ _ fun U => ?_
   obtain ⟨I, W, a, d, hdU, -, -, hcov⟩ := exists_affine_chartDiagram_ofArrows B S hS f U.unop
-  refine meromorphicSectionSheaf_eq_of_cover B S hS X.1 X.2
+  refine meromorphicSectionSheaf_eq_of_cover B S hS X.obj X.property
     ((modulePullback B S hS f).obj M) U.unop W a hcov _ _ fun i => ?_
   rw [PresheafOfModules.sections_property _ (a i).op,
     PresheafOfModules.sections_property _ (a i).op]

@@ -54,7 +54,7 @@ private lemma finite_range_of_factors_through_finite
     (h : ∀ g g', q g = q g' → f g = f g') : (Set.range f).Finite := by
   classical
   have hsub : Set.range f ⊆
-      (fun b : ↥(Set.range q) => f b.2.choose) '' (Set.univ : Set ↥(Set.range q)) := by
+      (fun b : ↥(Set.range q) => f b.property.choose) '' (Set.univ : Set ↥(Set.range q)) := by
     rintro _ ⟨g, rfl⟩
     refine ⟨⟨q g, g, rfl⟩, Set.mem_univ _, ?_⟩
     exact h _ _ (Exists.choose_spec (⟨g, rfl⟩ : ∃ x, q x = q g))
@@ -89,7 +89,7 @@ public theorem continuous_galoisActionOnGeometricIrreducibleComponents
     Continuous (fun p : MulOpposite (K ≃ₐ[k] K) ×
         (galoisActionOnGeometricIrreducibleComponents k K X).V =>
       ConcreteCategory.hom
-        ((galoisActionOnGeometricIrreducibleComponents k K X).ρ p.1) p.2) := by
+        ((galoisActionOnGeometricIrreducibleComponents k K X).ρ p.1).asHom p.2) := by
   let A := galoisActionOnGeometricIrreducibleComponents k K X
   let G := MulOpposite (K ≃ₐ[k] K)
   let : IsGalois k K :=
@@ -97,7 +97,7 @@ public theorem continuous_galoisActionOnGeometricIrreducibleComponents
   let : TopologicalSpace A.V := ⊥
   have : DiscreteTopology A.V := discreteTopology_bot A.V
   let : MulAction G A.V := Action.instMulAction A
-  show Continuous (fun p : G × A.V => p.1 • p.2)
+  change Continuous (fun p : G × A.V => p.1 • p.2)
   have hcont : ContinuousSMul G A.V := by
     rw [continuousSMul_iff_stabilizer_isOpen]
     intro T
@@ -106,11 +106,11 @@ public theorem continuous_galoisActionOnGeometricIrreducibleComponents
     apply Subgroup.isOpen_mono (H₁ := E.fixingSubgroup.op)
       (H₂ := MulAction.stabilizer G T)
     · intro g hg
-      show ConcreteCategory.hom (A.ρ g) T = T
+      change ConcreteCategory.hom (A.ρ g).asHom T = T
       apply hfix (MulOpposite.unop g)
       intro x
-      exact (IntermediateField.mem_fixingSubgroup_iff E (MulOpposite.unop g)).mp hg x x.2
-    · show IsOpen (MulOpposite.unop ⁻¹' (E.fixingSubgroup : Set (K ≃ₐ[k] K)))
+      exact (IntermediateField.mem_fixingSubgroup_iff E (MulOpposite.unop g)).mp hg x x.property
+    · change IsOpen (MulOpposite.unop ⁻¹' (E.fixingSubgroup : Set (K ≃ₐ[k] K)))
       exact MulOpposite.continuous_unop.isOpen_preimage _ E.fixingSubgroup_isOpen
   exact hcont.continuous_smul
 
@@ -122,10 +122,10 @@ public theorem finite_range_galoisAction_of_stabilizing
     (E : IntermediateField k K) [FiniteDimensional k E]
     (hfix : ∀ σ : K ≃ₐ[k] K, (∀ x : E, σ x = x) →
       ConcreteCategory.hom
-        ((galoisActionOnGeometricIrreducibleComponents k K X).ρ (MulOpposite.op σ)) Z = Z) :
+        ((galoisActionOnGeometricIrreducibleComponents k K X).ρ (MulOpposite.op σ)).asHom Z = Z) :
     (Set.range fun σ : MulOpposite (K ≃ₐ[k] K) ↦
       ConcreteCategory.hom
-        ((galoisActionOnGeometricIrreducibleComponents k K X).ρ σ) Z).Finite := by
+        ((galoisActionOnGeometricIrreducibleComponents k K X).ρ σ).asHom Z).Finite := by
   let : MulAction (MulOpposite (K ≃ₐ[k] K))
       (galoisActionOnGeometricIrreducibleComponents k K X).V :=
     Action.instMulAction (galoisActionOnGeometricIrreducibleComponents k K X)
@@ -136,24 +136,24 @@ public theorem finite_range_galoisAction_of_stabilizing
     change σ.unop.symm x = τ.unop.symm x at hx
     simpa using congrArg τ.unop hx
   change (MulOpposite.op (τ.unop * σ.unop.symm)) • Z = Z at hstab
-  show (MulOpposite.op σ.unop) • Z = (MulOpposite.op τ.unop) • Z
+  change (MulOpposite.op σ.unop) • Z = (MulOpposite.op τ.unop) • Z
   calc
     (MulOpposite.op σ.unop) • Z =
         (MulOpposite.op σ.unop) • ((MulOpposite.op (τ.unop * σ.unop.symm)) • Z) := by rw [hstab]
     _ = (MulOpposite.op τ.unop) • Z := by
       rw [← mul_smul]
       congr 1
-      show σ * (σ⁻¹ * τ) = τ
+      change σ * (σ⁻¹ * τ) = τ
       simp
 
 /-- The Galois action on the base change commutes with the projection to the original scheme. -/
 public theorem galoisActionOnBaseChange_ρ_comp_fst
     {k K : Type u} [Field k] [Field K] [Algebra k K] (X : Over (Spec (.of k)))
     (σ : MulOpposite (K ≃ₐ[k] K)) :
-    (galoisActionOnBaseChange k K X).ρ σ ≫
+    ((galoisActionOnBaseChange k K X).ρ σ).asHom ≫
         pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) =
       pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
-  show (pullback.lift _ _ _) ≫ _ = _
+  change (pullback.lift _ _ _) ≫ _ = _
   rw [pullback.lift_fst]
   simp
 
@@ -166,12 +166,12 @@ public theorem image_fst_galoisAction_component
     (hZ : Z ∈ irreducibleComponents
       (pullback X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme)) :
     (pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base ''
-        (ConcreteCategory.hom ((galoisActionOnGeometricIrreducibleComponents k K X).ρ σ)
-          ⟨Z, hZ⟩).1 =
+        (ConcreteCategory.hom ((galoisActionOnGeometricIrreducibleComponents k K X).ρ σ).asHom
+          ⟨Z, hZ⟩).val =
       (pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base '' Z := by
-  show _ '' ((galoisActionOnBaseChange k K X).ρ σ).base '' Z = _
+  change _ '' ((galoisActionOnBaseChange k K X).ρ σ).asHom.base '' Z = _
   have hfun : (fun x ↦ (pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base
-      (((galoisActionOnBaseChange k K X).ρ σ).base x)) =
+      (((galoisActionOnBaseChange k K X).ρ σ).asHom.base x)) =
         (pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base := by
     funext x
     simpa [Scheme.Hom.comp_base, TopCat.coe_comp] using
@@ -184,18 +184,21 @@ public theorem preimage_galoisBaseChangeMap_iUnion_orbit
     {k K : Type u} [Field k] [Field K] [Algebra k K] (X : Over (Spec (.of k)))
     (Z : (galoisActionOnGeometricIrreducibleComponents k K X).V) (σ : K ≃ₐ[k] K) :
     galoisBaseChangeMap k K X.left X.hom σ ⁻¹' (⋃ τ : MulOpposite (K ≃ₐ[k] K),
-        (ConcreteCategory.hom ((galoisActionOnGeometricIrreducibleComponents k K X).ρ τ) Z).1) =
+        (ConcreteCategory.hom
+          ((galoisActionOnGeometricIrreducibleComponents k K X).ρ τ).asHom Z).val) =
       ⋃ τ : MulOpposite (K ≃ₐ[k] K),
-        (ConcreteCategory.hom ((galoisActionOnGeometricIrreducibleComponents k K X).ρ τ) Z).1 := by
+        (ConcreteCategory.hom
+          ((galoisActionOnGeometricIrreducibleComponents k K X).ρ τ).asHom Z).val := by
   let B := (Scheme.forgetToTop.mapAction (MulOpposite (K ≃ₐ[k] K))).obj
     (galoisActionOnBaseChange k K X)
   let : MulAction (MulOpposite (K ≃ₐ[k] K)) B.V := Action.instMulAction B
   have hU : (⋃ τ : MulOpposite (K ≃ₐ[k] K),
-      (ConcreteCategory.hom ((galoisActionOnGeometricIrreducibleComponents k K X).ρ τ) Z).1) =
-        ⋃ τ : MulOpposite (K ≃ₐ[k] K), (fun x : B.V ↦ τ • x) '' Z.1 := by
+      (ConcreteCategory.hom ((galoisActionOnGeometricIrreducibleComponents k K X).ρ τ).asHom
+          Z).val) =
+        ⋃ τ : MulOpposite (K ≃ₐ[k] K), (fun x : B.V ↦ τ • x) '' Z.val := by
     congr 1 with τ
   rw [hU]
-  exact preimage_iUnion_images_mulAction (MulOpposite.op σ) Z.1
+  exact preimage_iUnion_images_mulAction (MulOpposite.op σ) Z.val
 
 /-- **Stacks Project, Tag 04KZ.** Over a separable closure, the inverse image of an irreducible
 component is a finite union of irreducible components forming a single Galois orbit. -/
@@ -208,29 +211,29 @@ public theorem exists_finite_single_orbit_decomposition
       s.Nonempty ∧
         ((pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K)))).base ⁻¹'
               (T : Set X.left) =
-            ⋃ Z ∈ s, Z.1) ∧
+            ⋃ Z ∈ s, Z.val) ∧
           ∀ Z ∈ s, ∀ Z' ∈ s,
             ∃ σ : MulOpposite (K ≃ₐ[k] K),
               ConcreteCategory.hom
-                  ((galoisActionOnGeometricIrreducibleComponents k K X).ρ σ) Z = Z' := by
+                  ((galoisActionOnGeometricIrreducibleComponents k K X).ρ σ).asHom Z = Z' := by
   classical
   let A := galoisActionOnGeometricIrreducibleComponents k K X
   let : MulAction (MulOpposite (K ≃ₐ[k] K)) A.V := Action.instMulAction A
   let p := pullback.fst X.hom (Spec.map (CommRingCat.ofHom (algebraMap k K)))
-  obtain ⟨Z₀, hZ₀, hZT⟩ := surjOn_irreducibleComponents_baseChange k K X.left X.hom T.2
+  obtain ⟨Z₀, hZ₀, hZT⟩ := surjOn_irreducibleComponents_baseChange k K X.left X.hom T.property
   let Z : A.V := ⟨Z₀, hZ₀⟩
   obtain ⟨E, hE, hfix⟩ := exists_finite_subextension_stabilizing_irreducible_component X Z
   have horbit := finite_range_galoisAction_of_stabilizing X Z E hfix
   let s := horbit.toFinset
   let U : Set (pullback X.hom
-      (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme) := ⋃ W ∈ s, W.1
+      (Spec.map (CommRingCat.ofHom (algebraMap k K))) : Scheme) := ⋃ W ∈ s, W.val
   have hUclosed : IsClosed U :=
-    isClosed_biUnion_finset fun W _ ↦ isClosed_of_mem_irreducibleComponents W.1 W.2
-  have hUorbit : U = ⋃ σ : MulOpposite (K ≃ₐ[k] K), (σ • Z : A.V).1 :=
-    biUnion_toFinset_range horbit fun W ↦ W.1
-  have hZsubsetU : Z.1 ⊆ U := by
+    isClosed_biUnion_finset fun W _ ↦ isClosed_of_mem_irreducibleComponents W.val W.property
+  have hUorbit : U = ⋃ σ : MulOpposite (K ≃ₐ[k] K), (σ • Z : A.V).val :=
+    biUnion_toFinset_range horbit fun W ↦ W.val
+  have hZsubsetU : Z.val ⊆ U := by
     simpa only [hUorbit, one_smul] using
-      Set.subset_iUnion (fun σ : MulOpposite (K ≃ₐ[k] K) ↦ (σ • Z : A.V).1) 1
+      Set.subset_iUnion (fun σ : MulOpposite (K ≃ₐ[k] K) ↦ (σ • Z : A.V).val) 1
   obtain ⟨W, hWclosed, hWU⟩ :=
     exists_closed_subset_with_preimage_eq_of_galois_invariant
       k K X.left X.hom U hUclosed fun σ ↦ by
@@ -252,15 +255,15 @@ public theorem exists_finite_single_orbit_decomposition
     rw [← Set.image_preimage_eq W p.surjective, hWU, himageU]
   refine ⟨s, ?_, ?_, ?_⟩
   · refine ⟨Z, horbit.mem_toFinset.mpr ⟨1, ?_⟩⟩
-    show (1 : MulOpposite (K ≃ₐ[k] K)) • Z = Z
+    change (1 : MulOpposite (K ≃ₐ[k] K)) • Z = Z
     simp
-  · show p.base ⁻¹' (T : Set X.left) = U
+  · change p.base ⁻¹' (T : Set X.left) = U
     rwa [← hWT]
   · intro W hW W' hW'
     obtain ⟨σ, rfl⟩ := horbit.mem_toFinset.mp hW
     obtain ⟨τ, rfl⟩ := horbit.mem_toFinset.mp hW'
     refine ⟨τ * σ⁻¹, ?_⟩
-    show (τ * σ⁻¹) • (σ • Z) = τ • Z
+    change (τ * σ⁻¹) • (σ • Z) = τ • Z
     simp [mul_smul]
 
 end AlgebraicGeometry

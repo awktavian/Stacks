@@ -283,7 +283,7 @@ theorem intChartSectionOf_eq_of_mk_eq (n : ℤ) {j j' e e' : ℕ}
       = LocalizedModule.mk (M := A) x' (⟨f ^ j', ⟨j', rfl⟩⟩ : Submonoid.powers f)) :
     intChartSectionOf ψ hf hV n j e he hx = intChartSectionOf ψ hf hV n j' e' he' hx' := by
   obtain ⟨u, hu⟩ := LocalizedModule.mk_eq.1 h
-  obtain ⟨c, hc⟩ := u.2
+  obtain ⟨c, hc⟩ := u.property
   simp only [Submonoid.smul_def, smul_eq_mul] at hu
   rw [← hc] at hu
   have key : f ^ (c + j') * x = f ^ (c + j) * x' := by
@@ -314,7 +314,7 @@ theorem exists_int_rep (hd : 0 < d) (n : ℤ)
     ∃ (j e : ℕ) (_ : ((j * d : ℕ) : ℤ) + n = (e : ℕ)) (x : A) (_ : x ∈ 𝒜 e),
       (y : LocalizedModule.Away f A)
         = LocalizedModule.mk x (⟨f ^ j, ⟨j, rfl⟩⟩ : Submonoid.powers f) := by
-  obtain ⟨j₀, x₀, hx₀, hy₀⟩ := (mem_gradedPiece_iff 𝒜 _ hf n _).1 y.2
+  obtain ⟨j₀, x₀, hx₀, hy₀⟩ := (mem_gradedPiece_iff 𝒜 _ hf n _).1 y.property
   rcases le_or_gt 0 (n + j₀ • (d : ℤ)) with hk | hk
   · refine ⟨j₀, (n + j₀ • (d : ℤ)).toNat, ?_, x₀, mem_graded_toNat hk hx₀, hy₀⟩
     rw [Int.toNat_of_nonneg hk]
@@ -324,7 +324,7 @@ theorem exists_int_rep (hd : 0 < d) (n : ℤ)
       rwa [AlgebraicGeometry.ProjectiveSpectrum.Proj.integerGrading_neg _ _ hk,
         Submodule.mem_bot] at hx₀
     have hd1 : (1 : ℤ) ≤ (d : ℤ) := by exact_mod_cast hd
-    have ht : (0 : ℤ) ≤ (((-n).toNat : ℕ) : ℤ) := Int.ofNat_nonneg _
+    have ht : (0 : ℤ) ≤ (((-n).toNat : ℕ) : ℤ) := Int.natCast_nonneg _
     have hn : -n ≤ (((-n).toNat : ℕ) : ℤ) := Int.self_le_toNat _
     have hmul : (((-n).toNat : ℕ) : ℤ) * 1 ≤ (((-n).toNat : ℕ) : ℤ) * (d : ℤ) :=
       mul_le_mul_of_nonneg_left hd1 ht

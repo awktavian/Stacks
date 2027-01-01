@@ -122,7 +122,7 @@ theorem faceMap_secCochain {b : B A ⟶ P A} {g : Γ((Scheme.Modules.pullback b)
     (s : Γ(chartModule N V, ⊤))
     (hs : pbS b N ((PV V).ι ''ᵁ ⊤) (b ⁻¹ᵁ ((PV V).ι ''ᵁ ⊤)) le_rfl s = resTop _ g _)
     (j : Fin 1 → ι) :
-    faceMap N b hg U sel hsel 0 (secCochain N hV U s).1 j = 1 := by
+    faceMap N b hg U sel hsel 0 (secCochain N hV U s).val j = 1 := by
   rw [faceMap_apply]
   exact faceRes_sec hg ((PV V).ι ''ᵁ ⊤) s hs _ (Scheme.Hom.image_mono _ le_top) _ _
 
@@ -186,7 +186,7 @@ theorem face_le {b : B A ⟶ P A} (hb : b ≫ r A = bz A) (c : ι) :
     faceOpen V U (fun _ : Fin 1 => c) ≤ b ⁻¹ᵁ ((PV V).ι ''ᵁ ⊤) := by
   intro x hx
   rw [Scheme.Opens.ι_image_top]
-  show (b ≫ r A) x ∈ V
+  change (b ≫ r A) x ∈ V
   rw [hb]
   exact hx.2
 
@@ -223,11 +223,11 @@ theorem normSec_of_cocycle (h : ChartHyp hV U N) (hUcov : (⊤ : A.left.Opens) =
     ∃ s : Γ(N, (PV V).ι ''ᵁ ⊤), NormSec N (g₁ := g₁) (g₂ := g₂) ((PV V).ι ''ᵁ ⊤) s ∧
       secCochain N hV U s = y := by
   let := cochainModule U A.hom 0
-  have hy' : CechCochains.cechD (chartCover U V) (chartModule N V).presheaf 0 y.1 = 0 := by
+  have hy' : CechCochains.cechD (chartCover U V) (chartModule N V).presheaf 0 y.val = 0 := by
     rw [← d_apply_val, hy]
     rfl
   obtain ⟨s, hs⟩ := exists_section_of_cechD_eq_zero (chartCover U V) (chartModule N V) h.cov
-    y.1 hy'
+    y.val hy'
   have hsy : secCochain N hV U s = y := Subtype.ext (funext hs)
   subst hsy
   exact ⟨s, ⟨pbS_eq_resTop_of_faceRes hg₁ face₁_r hUcov s fun c =>

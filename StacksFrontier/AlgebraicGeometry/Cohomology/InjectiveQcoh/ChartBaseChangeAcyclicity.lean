@@ -57,12 +57,14 @@ statement, but it is reached only with that result of the Stacks project assumed
 * [Stacks Project, Tag 03KL](https://stacks.math.columbia.edu/tag/03KL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -84,31 +86,32 @@ The fibre product `V ×_Y X` is quasi-compact and quasi-separated by Stacks 073B
 étale over `X` by Stacks 03FU, so part (1) of Stacks 09TL applies to it. -/
 theorem isZero_etaleRestrictionCohomology_chartBaseChange_of_isNoetherian
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ X.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J]
-    (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)))
+    (hX : IsNoetherian B S hS hZ X.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J]
+    (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)))
     (p : ℕ) (hp : 0 < p) :
     IsZero ((etaleRestrictionCohomology B S hS (chartBaseChangeInclusion B S hS f V)
       (isEtale_chartBaseChangeInclusion B S hS f V) p).obj J) := by
   have hsq : IsPullback (chartBaseChangeInclusion B S hS f V).hom
       (chartBaseChangeProjection B S hS f V).hom f.hom (chartToSpace B S hS Y V).hom :=
     AlgebraicSpaces.isPullback_hom B S hS (isPullback_chartBaseChangeInclusion B S hS f V)
-  have hVqc : IsQuasiCompactSpace B S hS (chartSpace B S hS Y V).1 :=
+  have hVqc : IsQuasiCompactSpace B S hS (chartSpace B S hS Y V).obj :=
     isQuasiCompactSpace_yoneda_of_isAffine B S hS _ hV
-  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ (chartSpace B S hS Y V).1 :=
+  have hVqs : IsAbsolutelyQuasiSeparated B S hS hZ (chartSpace B S hS Y V).obj :=
     isAbsolutelyQuasiSeparated_of_isAffineSpace B S hS hZ (isAffineSpace_yoneda B S hS _ hV)
-  have hUqc : IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).1 :=
+  have hUqc : IsQuasiCompactSpace B S hS (chartBaseChangeSpace B S hS f V).obj :=
     isQuasiCompactSpace_of_iso B S hS hsq.isoPullback.symm
-      (isQuasiCompactSpace_pullback B S hS hZ f.hom (chartToSpace B S hS Y V).hom X.2 Y.2
+      (isQuasiCompactSpace_pullback B S hS hZ f.hom (chartToSpace B S hS Y V).hom X.property
+          Y.property
         hX.1 hVqc hYqs)
-  have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (chartBaseChangeSpace B S hS f V).1 :=
+  have hUqs : IsAbsolutelyQuasiSeparated B S hS hZ (chartBaseChangeSpace B S hS f V).obj :=
     isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ
-      (chartBaseChangeSpace B S hS f V).2 hX.2.1
+      (chartBaseChangeSpace B S hS f V).property hX.2.1
       (isQuasiSeparated_of_isPullback B S hS hsq.flip
         (isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source B S hS hZ
-          (chartSpace B S hS Y V).2 hVqs (chartToSpace B S hS Y V).hom))
+          (chartSpace B S hS Y V).property hVqs (chartToSpace B S hS Y V).hom))
   exact isZero_etaleRestrictionCohomology_of_injective_of_isNoetherian B S hS hZ hX J
     (chartBaseChangeInclusion B S hS f V) (isEtale_chartBaseChangeInclusion B S hS f V)
     hUqc hUqs p hp
@@ -125,12 +128,12 @@ affine étale charts cover every object of the small étale site; see the implem
 this file for why neither step is available here. -/
 def ChartLocalCohomologyDetectsHigherDirectImage (p : ℕ) : Prop :=
   ∀ {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2),
-    (∀ V : SmallEtale B S hS Y.1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
+    (M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property),
+    (∀ V : SmallEtale B S hS Y.obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
         IsZero ((etaleRestrictionCohomology B S hS (chartBaseChangeInclusion B S hS f V)
           (isEtale_chartBaseChangeInclusion B S hS f V) p).obj M)) →
-      have := hasInjectiveResolutions_modules B S hS X.1 X.2
+      have := hasInjectiveResolutions_modules B S hS X.obj X.property
       IsZero (((modulePushforward B S hS f).rightDerived p).obj M.obj)
 
 attribute [local instance] hasInjectiveResolutions_modules enoughInjectives_modules in
@@ -144,9 +147,9 @@ The chart-local vanishing that `hdetect` consumes is
 Stacks 072W for the direct image of modules on the small étale sites, is not proved here. -/
 theorem isZero_rightDerived_modulePushforward_of_injective_of_isNoetherian
     (hZ : B.Contains (⊤_ Scheme.{u})) {X Y : AlgebraicSpaces B S hS}
-    (hX : IsNoetherian B S hS hZ X.1)
-    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J]
+    (hX : IsNoetherian B S hS hZ X.obj)
+    (hYqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
+    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J]
     (f : X ⟶ Y) (p : ℕ) (hp : 0 < p)
     (hdetect : ChartLocalCohomologyDetectsHigherDirectImage B S hS p) :
     IsZero (((modulePushforward B S hS f).rightDerived p).obj J.obj) :=

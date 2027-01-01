@@ -87,9 +87,9 @@ theorem sInf_eq_bot_of_iUnion_zeroLocus_eq_compl_genericPoint
           (PrimeSpectrum.isRetrocompact_zeroLocus_compl (Set.finite_singleton x)).isCompact
           (PrimeSpectrum.isClosed_zeroLocus _).isOpen_compl))
   have hopen : ∀ I : S, @IsOpen X (constructibleTopology X)
-      (PrimeSpectrum.zeroLocus (I.1 : Set A)) := fun I ↦
+      (PrimeSpectrum.zeroLocus (I.val : Set A)) := fun I ↦
     IsCompact.isOpen_constructibleTopology_of_isClosed
-      (PrimeSpectrum.isRetrocompact_zeroLocus_compl_of_fg (hSfg I I.2)).isCompact
+      (PrimeSpectrum.isRetrocompact_zeroLocus_compl_of_fg (hSfg I I.property)).isCompact
       (PrimeSpectrum.isClosed_zeroLocus _)
   have hcs : @CompactSpace X (constructibleTopology X) :=
     compactSpace_constructibleTopology X
@@ -97,21 +97,21 @@ theorem sInf_eq_bot_of_iUnion_zeroLocus_eq_compl_genericPoint
   let : CompactSpace X := hcs
   have hcompact : IsCompact (PrimeSpectrum.zeroLocus ({x} : Set A)) := hclosed.isCompact
   have hsub : PrimeSpectrum.zeroLocus ({x} : Set A) ⊆
-      ⋃ I : S, PrimeSpectrum.zeroLocus (I.1 : Set A) := by
+      ⋃ I : S, PrimeSpectrum.zeroLocus (I.val : Set A) := by
     intro p hp
     have hpbot : p.asIdeal ≠ ⊥ := fun h ↦ hx0 (by simpa [h] using hp)
     simpa only [Set.iUnion_subtype] using hcov p hpbot
   obtain ⟨t, ht⟩ := hcompact.elim_finite_subcover
-    (fun I : S ↦ PrimeSpectrum.zeroLocus (I.1 : Set A)) hopen hsub
+    (fun I : S ↦ PrimeSpectrum.zeroLocus (I.val : Set A)) hopen hsub
   have htne : t.Nonempty := by
-    apply Finset.nonempty_iff_ne_empty.mpr
+    apply Finset.ne_empty_iff_nonempty.mp
     rintro rfl
     have hm : m ∈ PrimeSpectrum.zeroLocus ({x} : Set A) := Set.singleton_subset_iff.mpr hxmax
     simpa using ht hm
-  let I : Ideal A := t.prod fun J ↦ J.1
+  let I : Ideal A := t.prod fun J ↦ J.val
   have hmul : ∀ a b, a ∈ S → b ∈ S → a * b ∈ S := fun a b ha hb ↦ hSmul a ha b hb
   have hIS : I ∈ S :=
-    Finset.prod_induction_nonempty _ (· ∈ S) hmul htne fun J _ ↦ J.2
+    Finset.prod_induction_nonempty _ (· ∈ S) hmul htne fun J _ ↦ J.property
   have hzero : PrimeSpectrum.zeroLocus ({x} : Set A) ⊆
       PrimeSpectrum.zeroLocus (I : Set A) := by
     intro p hp
@@ -119,7 +119,7 @@ theorem sInf_eq_bot_of_iUnion_zeroLocus_eq_compl_genericPoint
     change I ≤ p.asIdeal
     refine le_trans ?_ hpJ
     intro y hy
-    rw [show I = J.1 * (t.erase J).prod (fun K ↦ K.1) by
+    rw [show I = J.val * (t.erase J).prod (fun K ↦ K.val) by
       classical
       exact (Finset.mul_prod_erase _ _ hJt).symm] at hy
     exact Ideal.mul_le_left hy
@@ -171,7 +171,7 @@ theorem closedPoints_compl_zeroLocus_subset_zeroLocus
     simpa [p, y, PrimeSpectrum.mem_zeroLocus] using hyU
   let B := A ⧸ p
   have : p.IsPrime := y.isPrime
-  have : Nontrivial B := Ideal.Quotient.nontrivial_iff.mpr y.isPrime.1
+  have : Nontrivial B := Ideal.Quotient.nontrivial_iff.mpr y.isPrime.ne_top'
   let : IsLocalRing B := IsLocalRing.of_surjective' (Ideal.Quotient.mk p)
     Ideal.Quotient.mk_surjective
   let : IsLocalHom (Ideal.Quotient.mk p) :=

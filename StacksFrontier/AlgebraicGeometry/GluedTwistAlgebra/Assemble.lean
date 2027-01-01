@@ -55,7 +55,8 @@ fields — the homogeneous-section map and its chart description — are already
 ## Implementation notes
 
 **The kernel obstruction, and how it is avoided.** Feeding `mulData` and `oneData` to the
-glueing directly fails with `(kernel) deterministic timeout`s. The cause is narrow: **the kernel cannot delta-unfold
+glueing directly fails with `(kernel) deterministic timeout`s. The cause is narrow: **the kernel
+cannot delta-unfold
 `mulData` or `oneData` underneath a projection.** Every ingredient is cheap — the generic
 `congrLocalBilinear_app` and `congrLocalSection_app` of `Basic.lean` are `rfl`; the written-out
 `(congrLocalBilinear (chartEquiv …) … (pushLocalBilinear …)).app V hV s t = ofChart … ((twistMul
@@ -81,6 +82,14 @@ while `chartProd` is `absoluteTwistProduct`, which is given by a map out of the 
 product. The two agree fibrewise and not on the nose, so each `_app` ends with one application of
 `twistSection_ext` and `twistProd_val` rather than with `rfl`.
 
+The three algebra laws give `heq_ofChart` its equation of degrees as `Int.add_assoc`,
+`Int.zero_add` and `Int.add_zero`, which spell the sums through the `Add ℤ` instance as the
+statements do. The generic `add_assoc`, `zero_add` and `add_zero` spell them through the instances
+of `AddSemigroup` and `AddZeroClass`, and the degrees `heq_ofChart` reads off them then give a
+second spelling of `gluedTwist A (i + j + k) _`. The two meet under the projections of its
+sections, where the kernel compares them by evaluating the glued twist: a deterministic timeout
+(it was within budget on Lean v4.35).
+
 Each of the five obligations of the glueing is its own declaration for the same budget reason:
 supplied as inline proofs of one `gluedGradedAlgebra` application they exceed it together, and the
 unit law was the first to go.
@@ -101,21 +110,23 @@ and keeping the `eqToHom` keeps the general case a `rfl` too.
 
 ## What is not done here
 
-The registration is made here: `@[stacks 01NR …]` sits on `twistDataOfGradedAlgebra` below, which states the whole
+The registration is made here: `@[stacks 01NR …]` sits on `twistDataOfGradedAlgebra` below, which
+states the whole
 of the tag's existence assertion, and the attribute's note names the two declarations carrying
 the tag's uniqueness assertions.
 
-The module docstring of `StacksFrontier/AlgebraicGeometry/GluedTwistAlgebra/Basic.lean` is **stale**:
-it advertises `isMultiplicativeCmpGen`,
+The module docstring of `StacksFrontier/AlgebraicGeometry/GluedTwistAlgebra/Basic.lean` is
+**stale**: it advertises `isMultiplicativeCmpGen`,
 `mulData_agree`, `oneData_agree` and `mulApp_heq_assoc`/`_heq_one_mul`/`_heq_mul_one` as its own
 main results, and none of the six is in it. The first three are proved here; the last three are
 `chartProd_heq_assoc`/`_heq_one_mul`/`_heq_mul_one` there, about the chart's product rather than
 the glued one, and are consumed here through `heq_ofChart`.
 
 `Stacks.AlgebraicGeometry.GluedTwistSectionMap.Global` still restates `cover`, `chartModule`,
-`modelData_cmp` and `trans_app_cmpGen` verbatim from `GluedTwistAlgebra.Basic`; it does not restate `chartSections`,
-`chartSections_resLE` and `trans_chartSections`, but imports `GluedTwistAlgebra.Basic` and uses those three
-from there. This file uses `GluedTwistAlgebra.Basic`'s copies throughout.
+`modelData_cmp` and `trans_app_cmpGen` verbatim from `GluedTwistAlgebra.Basic`; it does not restate
+`chartSections`,
+`chartSections_resLE` and `trans_chartSections`, but imports `GluedTwistAlgebra.Basic` and uses
+those three from there. This file uses `GluedTwistAlgebra.Basic`'s copies throughout.
 
 Quasi-coherence of the pieces and commutativity of the product are fields of `TwistData` and are
 not addressed here: `Stacks.AlgebraicGeometry.TwistDataFromChart.mk` derives them from the chart
@@ -145,9 +156,7 @@ namespace Stacks.AlgebraicGeometry.GluedTwistAlgebra
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  Stacks.SheafOfModules.TensorSheafification.structureSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
+attribute [local implicit_reducible] Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S)
 
@@ -164,7 +173,11 @@ variable (hcoc : ∀ n : ℤ, IsNestedCocycle A n)
 
 /-- **The inverse chart comparison carries a heterogeneous equation to one**, the two degrees
 being variables. Proved by substituting the equality of degrees away, so that no motive is ever
-elaborated at a compound index. -/
+elaborated at a compound index.
+
+The degrees are read off the equation `h`, so at a compound degree it is given by a lemma of
+`Int` (`Int.add_assoc`, `Int.zero_add`, `Int.add_zero`) rather than by its generic counterpart;
+see the implementation notes. -/
 public theorem heq_ofChart (m : S.affineOpens) {V : (relativeProj A).scheme.Opens}
     (hV : V ≤ cover A m) {n n' : ℤ} (h : n = n')
     {a : (chartModule A n m).obj (op V)} {b : (chartModule A n' m).obj (op V)} (hab : HEq a b) :
@@ -221,7 +234,7 @@ public theorem heq_ofChart_chartProd_assoc (i j k : ℤ) (m : S.affineOpens)
               (chartProd A j k m (toChart A j (hcoc j) m hV y)
                 (toChart A k (hcoc k) m hV z)))))) := by
   simp only [toChart_ofChart]
-  exact heq_ofChart A hcoc m hV (add_assoc i j k)
+  exact heq_ofChart A hcoc m hV (Int.add_assoc i j k)
     (chartProd_heq_assoc A i j k m (toChart A i (hcoc i) m hV x)
       (toChart A j (hcoc j) m hV y) (toChart A k (hcoc k) m hV z))
 
@@ -235,7 +248,7 @@ public theorem heq_ofChart_chartUnit_mul (i : ℤ) (m : S.affineOpens)
           (toChart A 0 (hcoc 0) m hV (ofChart A 0 (hcoc 0) m hV (chartUnit A m)))
           (toChart A i (hcoc i) m hV x))) x := by
   rw [toChart_ofChart]
-  exact (heq_ofChart A hcoc m hV (zero_add i)
+  exact (heq_ofChart A hcoc m hV (Int.zero_add i)
     (chartProd_heq_one_mul A i m (toChart A i (hcoc i) m hV x))).trans
     (heq_of_eq (ofChart_toChart A i (hcoc i) m hV x))
 
@@ -248,7 +261,7 @@ public theorem heq_ofChart_mul_chartUnit (i : ℤ) (m : S.affineOpens)
         (chartProd A i 0 m (toChart A i (hcoc i) m hV x)
           (toChart A 0 (hcoc 0) m hV (ofChart A 0 (hcoc 0) m hV (chartUnit A m))))) x := by
   rw [toChart_ofChart]
-  exact (heq_ofChart A hcoc m hV (add_zero i)
+  exact (heq_ofChart A hcoc m hV (Int.add_zero i)
     (chartProd_heq_mul_one A i m (toChart A i (hcoc i) m hV x))).trans
     (heq_of_eq (ofChart_toChart A i (hcoc i) m hV x))
 
@@ -264,16 +277,16 @@ public theorem mulData_eq (i j : ℤ) (m : S.affineOpens) :
     mulData A hcoc i j m
       = congrLocalBilinear (chartEquiv A i (hcoc i) m) (chartEquiv A j (hcoc j) m)
           (chartEquiv A (i + j) (hcoc (i + j)) m)
-          (pushLocalBilinear ((relativeProj A).chart (m.1 : S.Opens) m.2)
-            (TwistDataConstruction.twistMul (A.grading (m.1 : S.Opens)) i j) (cover A m)) :=
+          (pushLocalBilinear ((relativeProj A).chart (m.val : S.Opens) m.property)
+            (TwistDataConstruction.twistMul (A.grading (m.val : S.Opens)) i j) (cover A m)) :=
   rfl
 
 /-- The local unit of `GluedTwistAlgebra.Basic`, unfolded at the level of the data. -/
 public theorem oneData_eq (m : S.affineOpens) :
     oneData A hcoc m
       = congrLocalSection (chartEquiv A 0 (hcoc 0) m)
-          (pushLocalSection ((relativeProj A).chart (m.1 : S.Opens) m.2)
-            (TwistDataConstruction.twistOne (A.grading (m.1 : S.Opens))) (cover A m)) :=
+          (pushLocalSection ((relativeProj A).chart (m.val : S.Opens) m.property)
+            (TwistDataConstruction.twistOne (A.grading (m.val : S.Opens))) (cover A m)) :=
   rfl
 
 /-- **The local product is the chart's own product, read through the chart comparison.** -/
@@ -284,12 +297,12 @@ public theorem mulData_app (i j : ℤ) (m : S.affineOpens)
     (mulData A hcoc i j m).app V hV s t
       = ofChart A (i + j) (hcoc (i + j)) m hV
           (chartProd A i j m (toChart A i (hcoc i) m hV s) (toChart A j (hcoc j) m hV t)) := by
-  have key : (ProjConeTwist.twistMul (A.grading (m.1 : S.Opens)) i j).app
-        (op ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V))
+  have key : (ProjConeTwist.twistMul (A.grading (m.val : S.Opens)) i j).app
+        (op ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V))
         (toChart A i (hcoc i) m hV s) (toChart A j (hcoc j) m hV t)
       = chartProd A i j m (toChart A i (hcoc i) m hV s) (toChart A j (hcoc j) m hV t) :=
-    ProjConeTwist.twistSection_ext (A.grading (m.1 : S.Opens)) fun x =>
-      (TwistDataConstruction.twistProd_val (A.grading (m.1 : S.Opens)) i j _ _ x).symm
+    ProjConeTwist.twistSection_ext (A.grading (m.val : S.Opens)) fun x =>
+      (TwistDataConstruction.twistProd_val (A.grading (m.val : S.Opens)) i j _ _ x).symm
   exact (congrArg (fun d => TopCat.Sheaf.LocalBilinearMap.app d V hV s t)
     (mulData_eq A hcoc i j m)).trans (congrArg (ofChart A (i + j) (hcoc (i + j)) m hV) key)
 
@@ -297,11 +310,11 @@ public theorem mulData_app (i j : ℤ) (m : S.affineOpens)
 public theorem oneData_app (m : S.affineOpens) {V : (relativeProj A).scheme.Opens}
     (hV : V ≤ cover A m) :
     (oneData A hcoc m).app V hV = ofChart A 0 (hcoc 0) m hV (chartUnit A m) := by
-  have key : (ProjConeTwist.twistOne (A.grading (m.1 : S.Opens))).eval
-        (op ((relativeProj A).chart (m.1 : S.Opens) m.2 ⁻¹ᵁ V))
+  have key : (ProjConeTwist.twistOne (A.grading (m.val : S.Opens))).eval
+        (op ((relativeProj A).chart (m.val : S.Opens) m.property ⁻¹ᵁ V))
       = chartUnit A m (V := V) :=
-    ProjConeTwist.twistSection_ext (A.grading (m.1 : S.Opens)) fun x =>
-      (TwistDataConstruction.twistUnit_val (A.grading (m.1 : S.Opens)) x).symm
+    ProjConeTwist.twistSection_ext (A.grading (m.val : S.Opens)) fun x =>
+      (TwistDataConstruction.twistUnit_val (A.grading (m.val : S.Opens)) x).symm
   exact (congrArg (fun d => TopCat.Sheaf.LocalSectionData.app d V hV)
     (oneData_eq A hcoc m)).trans (congrArg (ofChart A 0 (hcoc 0) m hV) key)
 
@@ -391,56 +404,62 @@ along `chart ⁻¹ᵁ (chart ''ᵁ W) = W`. -/
 
 /-- The chart image of an open of a chart is inside the chart image of the base's affine open. -/
 public theorem chartImage_le_cover (m : S.affineOpens)
-    (W : (AlgebraicGeometry.Proj (A.grading (m.1 : S.Opens))).Opens) :
-    (relativeProj A).chart (m.1 : S.Opens) m.2 ''ᵁ W ≤ cover A m :=
-  (((relativeProj A).chart (m.1 : S.Opens) m.2).image_mono le_top).trans
-    (RelativeProjTwistGlue.chart_image_top (relativeProj A) (m.1 : S.Opens) m.2).le
+    (W : (AlgebraicGeometry.Proj (A.grading (m.val : S.Opens))).Opens) :
+    (relativeProj A).chart (m.val : S.Opens) m.property ''ᵁ W ≤ cover A m :=
+  (((relativeProj A).chart (m.val : S.Opens) m.property).image_mono le_top).trans
+    (RelativeProjTwistGlue.chart_image_top (relativeProj A) (m.val : S.Opens) m.property).le
 
 /-- **The chart comparison of a glued module on sections, over an arbitrary open of the chart.**
 `Stacks.AlgebraicGeometry.GluedTwistSectionMap.restrictAppIso_chartSectionEquiv_top_symm` is this
 over the top open only, where the transport below degenerates to a restriction map; carrying the
 transport along in the statement makes the general case the same `rfl`. -/
 public theorem restrictAppIso_chartSectionEquiv_symm (n : ℤ) (hc : IsNestedCocycle A n)
-    (m : S.affineOpens) (W : (AlgebraicGeometry.Proj (A.grading (m.1 : S.Opens))).Opens)
-    (hW : (relativeProj A).chart (m.1 : S.Opens) m.2 ''ᵁ W ≤ cover A m)
-    (a : (twistingSheaf (A.grading (m.1 : S.Opens)) n).val.obj (op W)) :
-    (Scheme.Modules.restrictAppIso ((relativeProj A).chart (m.1 : S.Opens) m.2)
+    (m : S.affineOpens) (W : (AlgebraicGeometry.Proj (A.grading (m.val : S.Opens))).Opens)
+    (hW : (relativeProj A).chart (m.val : S.Opens) m.property ''ᵁ W ≤ cover A m)
+    (a : (twistingSheaf (A.grading (m.val : S.Opens)) n).val.obj (op W)) :
+    (Scheme.Modules.restrictAppIso ((relativeProj A).chart (m.val : S.Opens) m.property)
           (gluedTwist A n hc) W).hom
         ((SchemeModuleGlue.chartSectionEquiv (modelData A n hc).toChartGlueData m
           (hom_isOpenImmersion := GluedTwistSectionMap.chartOI A m)
-          (RelativeProjTwistGlue.chart_image_top (relativeProj A) (m.1 : S.Opens) m.2).le
+          (RelativeProjTwistGlue.chart_image_top (relativeProj A) (m.val : S.Opens) m.property).le
           W).symm a)
       = ofChart A n hc m hW
-          ((twistingSheaf (A.grading (m.1 : S.Opens)) n).val.restrictₛₗ
-            (eqToHom (((relativeProj A).chart (m.1 : S.Opens) m.2).preimage_image_eq W)).op a) :=
+          ((twistingSheaf (A.grading (m.val : S.Opens)) n).val.restrictₛₗ
+            (eqToHom
+                (((relativeProj A).chart (m.val : S.Opens) m.property).preimage_image_eq
+                W)).op a) :=
   rfl
 
 /-- **The chart comparison of the glued twist on sections, over an arbitrary open.** -/
 public theorem gluedMapSection_eq (n : ℤ) (hc : IsNestedCocycle A n) (m : S.affineOpens)
-    (W : (AlgebraicGeometry.Proj (A.grading (m.1 : S.Opens))).Opens)
-    (hW : (relativeProj A).chart (m.1 : S.Opens) m.2 ''ᵁ W ≤ cover A m)
-    (a : (twistingSheaf (A.grading (m.1 : S.Opens)) n).val.obj (op W)) :
-    GluedTwistSectionMap.gluedMapSection n hc (m.1 : S.Opens) m.2 W a
+    (W : (AlgebraicGeometry.Proj (A.grading (m.val : S.Opens))).Opens)
+    (hW : (relativeProj A).chart (m.val : S.Opens) m.property ''ᵁ W ≤ cover A m)
+    (a : (twistingSheaf (A.grading (m.val : S.Opens)) n).val.obj (op W)) :
+    GluedTwistSectionMap.gluedMapSection n hc (m.val : S.Opens) m.property W a
       = ofChart A n hc m hW
-          ((twistingSheaf (A.grading (m.1 : S.Opens)) n).val.restrictₛₗ
-            (eqToHom (((relativeProj A).chart (m.1 : S.Opens) m.2).preimage_image_eq W)).op a) :=
+          ((twistingSheaf (A.grading (m.val : S.Opens)) n).val.restrictₛₗ
+            (eqToHom
+                (((relativeProj A).chart (m.val : S.Opens) m.property).preimage_image_eq
+                W)).op a) :=
   (congrArg (fun z => (Scheme.Modules.restrictAppIso
-        ((relativeProj A).chart (m.1 : S.Opens) m.2) (gluedTwist A n hc) W).hom z)
+        ((relativeProj A).chart (m.val : S.Opens) m.property) (gluedTwist A n hc) W).hom z)
     (GluedTwistSectionMap.gluedChartIso_inv_app n hc m W a)).trans
     (restrictAppIso_chartSectionEquiv_symm A n hc m W hW a)
 
 /-- **The chart comparison of the chart data of `gluedTwistAlgebra`, on sections.** -/
 public theorem mapSection_eq (n : ℤ) (m : S.affineOpens)
-    (W : (AlgebraicGeometry.Proj (A.grading (m.1 : S.Opens))).Opens)
-    (hW : (relativeProj A).chart (m.1 : S.Opens) m.2 ''ᵁ W ≤ cover A m)
-    (a : (twistingSheaf (A.grading (m.1 : S.Opens)) n).val.obj (op W)) :
+    (W : (AlgebraicGeometry.Proj (A.grading (m.val : S.Opens))).Opens)
+    (hW : (relativeProj A).chart (m.val : S.Opens) m.property ''ᵁ W ≤ cover A m)
+    (a : (twistingSheaf (A.grading (m.val : S.Opens)) n).val.obj (op W)) :
     (GluedTwistChartData.chartData hcoc (gluedTwistAlgebra A hcoc)
-          (pieceIso A hcoc)).mapSection (m.1 : S.Opens) m.2 n W a
+          (pieceIso A hcoc)).mapSection (m.val : S.Opens) m.property n W a
       = ofChart A n (hcoc n) m hW
-          ((twistingSheaf (A.grading (m.1 : S.Opens)) n).val.restrictₛₗ
-            (eqToHom (((relativeProj A).chart (m.1 : S.Opens) m.2).preimage_image_eq W)).op a) :=
+          ((twistingSheaf (A.grading (m.val : S.Opens)) n).val.restrictₛₗ
+            (eqToHom
+                (((relativeProj A).chart (m.val : S.Opens) m.property).preimage_image_eq
+                W)).op a) :=
   (GluedTwistSectionMap.chartData_mapSection hcoc (gluedTwistAlgebra A hcoc) (pieceIso A hcoc)
-      (m.1 : S.Opens) m.2 n W a).trans
+      (m.val : S.Opens) m.property n W a).trans
     (gluedMapSection_eq A n (hcoc n) m W hW a)
 
 /-! ### The product and the unit of the glued algebra over a chart image -/

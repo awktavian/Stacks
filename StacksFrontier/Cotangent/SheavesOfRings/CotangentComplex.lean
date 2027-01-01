@@ -12,6 +12,7 @@ public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.RingedToposModules
 public import StacksFrontier.AlgebraicGeometry.Etale.Morphisms.StandardResolution
 public import StacksFrontier.CategoryTheory.Sites.AbelianSheafificationExistence
 public import StacksFrontier.CategoryTheory.Sites.Modules.Differentials
+public import StacksFrontier.CategoryTheory.Sites.Modules.GrothendieckAbelian
 
 /-!
 # The cotangent complex of a morphism of sheaves of rings
@@ -57,8 +58,13 @@ functor; the derived-category instance chooses a localization, and is not an add
 condition on the morphism of sheaves.
 
 The site-object and site-morphism universes are independent of the universe of sections.
-Sheafification of abelian groups in the common coefficient universe is transported from a small
-model of the site, so the site is not required to be a small category.
+Sheafification of abelian groups in the common coefficient universe `max u v w` is
+`Stacks.SheafOfModules.coefficientSheafification` (with
+`Stacks.SheafOfModules.coefficientLocallyBijective`), transported from a small model of the site,
+so the site is not required to be a small category. Neither is an instance and Mathlib's plus
+construction does not reach that universe, so the declarations below that need the abelian
+structure of `targetModules` supply them by `haveI`, as `hasSheafifyAddCommGrpCat` and
+`wEqualsLocallyBijectiveAddCommGrpCat`.
 
 ## References
 
@@ -77,17 +83,19 @@ namespace CategoryTheory.Sheaf
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
 
-/-- Abelian-group sheafification in a universe containing the site. -/
-instance hasSheafifyAddCommGrpCat : HasSheafify J AddCommGrpCat.{max u v w} :=
-  GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max u v w, v, u} J
+/-- Abelian-group sheafification in a universe containing the site. Not an instance: its
+coefficient universe `max u v w` leaves `w` undetermined by a goal, and
+`Stacks.SheafOfModules.coefficientSheafification` gives the same fact at every coefficient
+universe containing the site. -/
+theorem hasSheafifyAddCommGrpCat : HasSheafify J AddCommGrpCat.{max u v w} :=
+  Stacks.SheafOfModules.coefficientSheafification.{u, v, max u v w} J
 
-/-- In this universe, sheafification inverts exactly the locally bijective maps. -/
-instance wEqualsLocallyBijectiveAddCommGrpCat :
-    J.WEqualsLocallyBijective AddCommGrpCat.{max u v w} := by
-  let : ((equivSmallModel.{max u v w} C).inverse.inducedTopology J).WEqualsLocallyBijective
-      AddCommGrpCat.{max u v w} :=
-    CategoryTheory.smallSiteWEqualsLocallyBijective _
-  exact GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v, _, u, _, max u v w} J
+/-- In this universe, sheafification inverts exactly the locally bijective maps. Not an instance,
+for the reason given at `hasSheafifyAddCommGrpCat`; it is
+`Stacks.SheafOfModules.coefficientLocallyBijective` at `max u v w`. -/
+theorem wEqualsLocallyBijectiveAddCommGrpCat :
+    J.WEqualsLocallyBijective AddCommGrpCat.{max u v w} :=
+  Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max u v w} J
 
 variable {A B : Sheaf J CommRingCat.{max u v w}} (f : A ⟶ B)
 
@@ -164,6 +172,8 @@ attribute [local instance] moduleOfSections
 /-- Extension of scalars along the augmentation of a term of the standard resolution. -/
 private noncomputable abbrev extendAlongAugmentation (n : SimplexCategoryᵒᵖ) :
     targetModules J (resolutionTerm J f n) ⥤ targetModules J B :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   extendScalars J (resolutionAugmentation J f n).hom
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} (resolutionTerm J f n)).property
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
@@ -172,6 +182,8 @@ private noncomputable abbrev extendAlongAugmentation (n : SimplexCategoryᵒᵖ)
 private noncomputable abbrev augmentationAdjunction (n : SimplexCategoryᵒᵖ) :
     extendAlongAugmentation J f n ⊣
       SheafOfModules.restrictScalars (resolutionAugmentationRing J f n) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   extendRestrictScalarsAdjunction J (resolutionAugmentation J f n).hom
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} (resolutionTerm J f n)).property
     (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).property
@@ -332,13 +344,22 @@ noncomputable def cotangentSimplicialModule : CotangentSimplicialModuleData J f 
 /-- **Stacks 08SS.** The cotangent complex of a morphism of sheaves of commutative rings. -/
 @[stacks 08SS "the associated complex"]
 noncomputable def cotangentComplex : CochainComplex (targetModules J B) ℤ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((AlgebraicTopology.alternatingFaceMapComplex (targetModules J B)).obj
     (cotangentSimplicialModule J f).object).extend (ComplexShape.embeddingUpIntLE 0)
 
 /-- **Stacks 08SS.** The cotangent complex regarded as an object of the derived category. -/
 @[stacks 08SS "the derived object"]
-noncomputable abbrev cotangentComplexDerived [HasDerivedCategory.{t} (targetModules J B)] :
+noncomputable abbrev cotangentComplexDerived
+    [haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+     haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+     HasDerivedCategory.{t} (targetModules J B)] :
+    haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+    haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
     DerivedCategory (targetModules J B) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   DerivedCategory.Q.obj (cotangentComplex J f)
 
 /-- The term in degree `-n` is the universal sheaf of base-changed differentials in simplicial
@@ -347,6 +368,8 @@ degree `n`. -/
 noncomputable def cotangentComplex_degreeIso (n : ℕ) :
     (cotangentComplex J f).X (-(n : ℤ)) ≅
       (cotangentSimplicialModule J f).object.obj (op ⦋n⦌) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((AlgebraicTopology.alternatingFaceMapComplex (targetModules J B)).obj
     (cotangentSimplicialModule J f).object).extendXIso
       (ComplexShape.embeddingUpIntLE 0) (by simp)
@@ -355,6 +378,8 @@ noncomputable def cotangentComplex_degreeIso (n : ℕ) :
 @[stacks 08SS "the positive-degree terms"]
 theorem cotangentComplex_isZero_pos (m : ℤ) (hm : 0 < m) :
     IsZero ((cotangentComplex J f).X m) := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   apply HomologicalComplex.isZero_extend_X
   intro n
   simp only [ComplexShape.embeddingUpIntLE_f]
@@ -369,6 +394,8 @@ theorem cotangentComplex_d (n : ℕ) :
         AlgebraicTopology.AlternatingFaceMapComplex.objD
           (cotangentSimplicialModule J f).object n ≫
       (cotangentComplex_degreeIso J f n).inv := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   refine (HomologicalComplex.extend_d_eq
       ((AlgebraicTopology.alternatingFaceMapComplex (targetModules J B)).obj
         (cotangentSimplicialModule J f).object) (ComplexShape.embeddingUpIntLE 0)
@@ -475,6 +502,8 @@ noncomputable def compare (D₁ D₂ : CotangentSimplicialModuleData J f) :
 alternating-face complex, reindexed so that simplicial degree `n` lies in degree `-n`. -/
 noncomputable def complex (D : CotangentSimplicialModuleData J f) :
     CochainComplex (targetModules J B) ℤ :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((AlgebraicTopology.alternatingFaceMapComplex (targetModules J B)).obj D.object).extend
     (ComplexShape.embeddingUpIntLE 0)
 
@@ -486,6 +515,8 @@ theorem complex_cotangentSimplicialModule (J : GrothendieckTopology C)
 /-- **The cotangent complex is independent of the choice of base-changed simplicial module.** -/
 noncomputable def complexIso (D₁ D₂ : CotangentSimplicialModuleData J f) :
     D₁.complex ≅ D₂.complex :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   ((ComplexShape.embeddingUpIntLE 0).extendFunctor (targetModules J B)).mapIso
     ((AlgebraicTopology.alternatingFaceMapComplex (targetModules J B)).mapIso (compare D₁ D₂))
 

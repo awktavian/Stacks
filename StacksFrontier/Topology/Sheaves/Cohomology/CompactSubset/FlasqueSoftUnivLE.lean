@@ -99,6 +99,10 @@ stale: it is about a different map, built from `spaceDirectImage` rather than
 * [Stacks Project, Tag 0DCU](https://stacks.math.columbia.edu/tag/0DCU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace TopCat
@@ -145,15 +149,18 @@ theorem isSoft_sheafRestrictionUnivLE_of_isFlasque [TopCat.Sheaf.IsFlasque F]
       ∃ A B : Set X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ y ∈ B ∧ Disjoint A B) :
     IsSoft (sheafRestrictionUnivLE.{t} F Z) := by
   classical
+  have := hasSheafify_opens.{t} (TopCat.of Z)
+  have := Stacks.SheafOfModules.coefficientLocallyBijective.{s, s, t}
+    (Opens.grothendieckTopology (TopCat.of Z))
   have _hcpt : CompactSpace Z := isCompact_iff_compactSpace.mp hZ
   intro K hKclosed W₀ hKW₀ σ
   have hK'cpt : IsCompact (Subtype.val '' K) :=
-    hKclosed.isCompact.image continuous_subtype_val
+    hKclosed.isCompact.image continuous_subtypeVal
   have hK'Z : Subtype.val '' K ⊆ Z := by
     rintro x ⟨z, -, rfl⟩
-    exact z.2
+    exact z.property
   choose M W hzW hWW₀ hWM hMW a ha using fun z : K ↦
-    exists_ambient_repr_toSheafify.{t} F Z σ (z : TopCat.of Z) (hKW₀ z.2)
+    exists_ambient_repr_toSheafify.{t} F Z σ (z : TopCat.of Z) (hKW₀ z.property)
   have hcover : Subtype.val '' K ⊆ ⋃ z : K, (M z : Set X) := by
     rintro x ⟨z, hzK, rfl⟩
     exact Set.mem_iUnion.2 ⟨⟨z, hzK⟩, hWM ⟨z, hzK⟩ (hzW ⟨z, hzK⟩)⟩
@@ -274,13 +281,15 @@ theorem isSoft_restrictionFunctorUnivLE_of_isFlasque [TopCat.Sheaf.IsFlasque F]
 
 section Acyclic
 
-variable [HasDerivedCategory.{w}
-    (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{t})]
+variable [haveI := hasSheafify_opens.{t} (TopCat.of Z);
+    HasDerivedCategory.{w}
+      (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{t})]
   [HasDerivedCategory.{w'} AddCommGrpCat.{t}]
-  [((sectionsFunctorUnivLE.{t} (TopCat.of Z)).mapHomotopyCategoryPlus ⋙
-    DerivedCategory.Plus.Qh).HasRightDerivedFunctor
-    (HomotopyCategory.Plus.quasiIso
-      (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{t}))]
+  [haveI := hasSheafify_opens.{t} (TopCat.of Z);
+    ((sectionsFunctorUnivLE.{t} (TopCat.of Z)).mapHomotopyCategoryPlus ⋙
+      DerivedCategory.Plus.Qh).HasRightDerivedFunctor
+      (HomotopyCategory.Plus.quasiIso
+        (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{t}))]
 
 /-- **The restriction of a flasque abelian sheaf to a quasi-compact subset with separated points
 is right acyclic for global sections, at a coefficient universe independent of the space**, that
@@ -291,8 +300,10 @@ theorem rightAcyclic_sections_pullback_of_isFlasque_univLE [TopCat.Sheaf.IsFlasq
     (hZ : IsCompact Z)
     (hSep : ∀ x ∈ Z, ∀ y ∈ Z, x ≠ y →
       ∃ A B : Set X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ y ∈ B ∧ Disjoint A B) :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     (sectionsFunctorUnivLE.{t} (TopCat.of Z)).rightAcyclic
       ((restrictionFunctorUnivLE.{t} X Z).obj F) :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   have _hcpt : CompactSpace Z := isCompact_iff_compactSpace.mp hZ
   have _ht2 : T2Space Z := t2Space_coe_of_pairwiseSeparated hSep
   rightAcyclic_sections_of_isSoft_univLE.{w, w', t} _
@@ -316,23 +327,28 @@ This is the composite of this file's acyclicity with the transport
 hypothesis this file supplies at mixed universes: it is the mixed-universe form
 of `Stacks.Topology.isZero_cohomologyPresheaf_pullback_of_isFlasque`. -/
 theorem isZero_cohomologyPresheaf_restriction_of_isFlasque [TopCat.Sheaf.IsFlasque F]
-    [HasExt.{max s t} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
-      AddCommGrpCat.{max s t})]
-    [HasInjectiveResolutions (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
-      AddCommGrpCat.{max s t})]
-    [HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
-      AddCommGrpCat.{max s t})]
+    [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+      HasExt.{max s t} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
+        AddCommGrpCat.{max s t})]
+    [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+      HasInjectiveResolutions (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
+        AddCommGrpCat.{max s t})]
+    [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+      HasDerivedCategory.{w} (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
+        AddCommGrpCat.{max s t})]
     [HasDerivedCategory.{w'} AddCommGrpCat.{max s t}]
-    [((restrictionSectionsFunctor.{t} (TopCat.of Z)).mapHomotopyCategoryPlus ⋙
-      DerivedCategory.Plus.Qh).HasRightDerivedFunctor
-      (HomotopyCategory.Plus.quasiIso
-        (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{max s t}))]
+    [haveI := hasSheafify_opens.{max s t} (TopCat.of Z);
+      ((restrictionSectionsFunctor.{t} (TopCat.of Z)).mapHomotopyCategoryPlus ⋙
+        DerivedCategory.Plus.Qh).HasRightDerivedFunctor
+        (HomotopyCategory.Plus.quasiIso
+          (Sheaf (Opens.grothendieckTopology (TopCat.of Z)) AddCommGrpCat.{max s t}))]
     (hZ : IsCompact Z)
     (hSep : ∀ x ∈ Z, ∀ y ∈ Z, x ≠ y →
       ∃ A B : Set X, IsOpen A ∧ IsOpen B ∧ x ∈ A ∧ y ∈ B ∧ Disjoint A B)
     (p : ℕ) (hp : 0 < p) :
     IsZero ((restrictionCohomologyPresheaf.{t} (TopCat.of Z)
       ((restrictionFunctorUnivLE.{max s t} X Z).obj F) p).obj (op ⊤)) :=
+  haveI := hasSheafify_opens.{max s t} (TopCat.of Z)
   have _hei : EnoughInjectives (Sheaf (Opens.grothendieckTopology (TopCat.of Z))
       AddCommGrpCat.{max s t}) :=
     enoughInjectives_sheafOpens.{max s t} (TopCat.of Z)

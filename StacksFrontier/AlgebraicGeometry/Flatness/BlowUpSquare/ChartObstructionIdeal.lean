@@ -130,7 +130,7 @@ theorem flat_presheaf_map_of_le (C : AffineChart S) (V : S.X.affineOpens)
   let : Algebra Γ(S.X, C.U) Γ(S.X, V) :=
     (S.X.presheaf.map (homOfLE hle).op).hom.toAlgebra
   have hoi : IsOpenImmersion (Spec.map (S.X.presheaf.map (homOfLE hle).op)) :=
-    isOpenImmersion_SpecMap_presheaf_map C.U.2 V.2 hle
+    isOpenImmersion_SpecMap_presheaf_map C.U.property V.property hle
   exact AlgebraicGeometry.Flat.SpecMap_iff.1 inferInstance
 
 /-- **Step 1: the obstruction ideal extends along the restriction of a chart.**  The degreewise
@@ -164,7 +164,7 @@ theorem etaDirectSumIdeal_baseChange_eq (C C' : AffineChart S)
   etaDirectSumIdeal_eq_of_derived_iso ((S.X.presheaf.map (homOfLE hle).op) C.f)
     (C.restrict C'.U hle).regular
     (C.complex.baseChange (S.X.presheaf.map (homOfLE hle).op).hom) C'.complex
-    (Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde C'.U.2
+    (Stacks.Duality.nonempty_iso_of_nonempty_iso_tilde C'.U.property
       (representsDerivedIso (C.restrict C'.U hle)) (representsDerivedIso C'))
     (fun j => C.isPrincipal_restrict_determinantalIdeal C'.U hle (hI j)) i
 
@@ -237,7 +237,7 @@ opens, which is the hypothesis `hbasic` of
 `AffineChart.restrictBasicOpen g`, whose determinantal ideals stay principal by
 `AffineChart.isPrincipal_restrict_determinantalIdeal`. -/
 theorem exists_basicOpen_eq_preimage_restrictBasicOpen (C : AffineChart S)
-    (h : Γ(S.D.subscheme, S.D.subschemeι ⁻¹ᵁ C.U.1)) :
+    (h : Γ(S.D.subscheme, S.D.subschemeι ⁻¹ᵁ C.U.val)) :
     ∃ g : Γ(S.X, C.U), S.D.subscheme.basicOpen h =
       S.D.subschemeι ⁻¹ᵁ ((C.restrictBasicOpen g).U : S.X.Opens) := by
   obtain ⟨g, rfl⟩ := S.D.subschemeι_app_surjective C.U h

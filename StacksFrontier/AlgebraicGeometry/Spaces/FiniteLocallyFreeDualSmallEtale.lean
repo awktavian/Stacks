@@ -58,6 +58,10 @@ say.  The same convention is followed by
 * [Stacks Project, Tag 0GUV](https://stacks.math.columbia.edu/tag/0GUV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.instEssentiallySmallSmallEtaleRingedSite
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.MonoidalCategory
@@ -98,9 +102,9 @@ order to make `(f_*𝒪_X)^∨ ⊗ f_*ℰ` finite locally free. -/
 theorem isFiniteLocallyFreeOnSite_dual_pushforwardStructureModule (f : X ⟶ Y)
     (hf : IsFiniteLocallyFree B S hS f) :
     SheafOfModules.IsFiniteLocallyFreeOnSite
-      (smallEtaleInternalHomSmall B S hS Y.1 Y.2 (pushforwardStructureModule B S hS f)
-        (𝟙_ (Modules.{u, u} B S hS Y.1 Y.2))) :=
-  isFiniteLocallyFreeOnSite_smallEtaleDual B S hS Y.1 Y.2 _ hf.2
+      (smallEtaleInternalHomSmall B S hS Y.obj Y.property (pushforwardStructureModule B S hS f)
+        (𝟙_ (Modules.{u, u} B S hS Y.obj Y.property))) :=
+  isFiniteLocallyFreeOnSite_smallEtaleDual B S hS Y.obj Y.property _ hf.2
 
 end AlgebraicGeometry.Space
 

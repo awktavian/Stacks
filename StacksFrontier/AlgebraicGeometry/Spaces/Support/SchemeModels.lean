@@ -7,6 +7,7 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.EtaleCharts
 public import StacksFrontier.AlgebraicGeometry.Spaces.SchemeAsSpace
 public import StacksFrontier.AlgebraicGeometry.Spaces.Support.DeformationDiagrams
 public import StacksFrontier.AlgebraicGeometry.Spaces.SurjectiveOnPoints
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Scheme models of a cartesian morphism of thickenings of algebraic spaces
@@ -65,7 +66,7 @@ structure SchemeModels
   /-- The chart of the smaller source. -/
   U : BigFppfOver B S hS
   /-- The atlas `V' → Y'` of the ambient target. -/
-  v' : yoneda.obj V' ⟶ T.Y'.1
+  v' : yoneda.obj V' ⟶ T.Y'.obj
   /-- The atlas of the ambient target is surjective. -/
   v'_surjective : (MorphismProperty.inverseImage
     (@Surjective.{u} : MorphismProperty Scheme.{u})

@@ -109,8 +109,9 @@ abbrev stdIsResolution :
 def stdTorOneEquiv (n : ℕ) :
     (torOneSimplicialB.{u, v} A B).obj (op ⦋n⦌) ≃ₗ[(B : Type (max u v))]
       torTwo (stdIsResolution A B) n where
-  toFun t := ⟨(torOneTermEquiv.{u, v} A B (op ⦋n⦌) t).1, (torOneTermEquiv.{u, v} A B (op ⦋n⦌) t).2⟩
-  invFun k := (torOneTermEquiv.{u, v} A B (op ⦋n⦌)).symm ⟨k.1, k.2⟩
+  toFun t := ⟨(torOneTermEquiv.{u, v} A B (op ⦋n⦌) t).val,
+      (torOneTermEquiv.{u, v} A B (op ⦋n⦌) t).property⟩
+  invFun k := (torOneTermEquiv.{u, v} A B (op ⦋n⦌)).symm ⟨k.val, k.property⟩
   map_add' _ _ := rfl
   map_smul' b t := by
     have : Fact (Function.Surjective (aug (standardResolution A B).hom n)) :=
@@ -130,24 +131,23 @@ theorem stdTorOneEquiv_face (y : (torOneSimplicialB.{u, v} A B).obj (op ⦋1⦌)
       (torTwoFace (stdIsResolution A B)).hom (stdTorOneEquiv A B 1 y) := by
   apply Subtype.ext
   have key : ∀ (i : Fin 2),
-      (torOneTermEquiv.{u, v} A B (op ⦋0⦌) (((torOneSimplicialB.{u, v} A B).δ i).hom y)).1 =
-        tensorMap (face i) (aug_comp_face _ i) (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).1 := by
+      (torOneTermEquiv.{u, v} A B (op ⦋0⦌) (((torOneSimplicialB.{u, v} A B).δ i).hom y)).val =
+        tensorMap (face i) (aug_comp_face _ i) (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).val := by
     intro i
     change (idealTensorIdeal.{u, v} A B).map (SimplexCategory.δ i).op
-      (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).1 = _
-    induction ((torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).1 :
+      (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).val = _
+    induction ((torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).val :
         augmentationIdeal A B (op ⦋1⦌) ⊗[(standardResolution A B).left.obj (op ⦋1⦌)]
-          augmentationIdeal A B (op ⦋1⦌)) using TensorProduct.induction_on with
-    | zero => exact (map_zero _).symm
+          augmentationIdeal A B (op ⦋1⦌)) using TensorProduct.inductionOn with
     | tmul a b => rfl
     | add s t hs ht => exact (map_add _ s t).trans ((congrArg₂ (· + ·) hs ht).trans
         (map_add _ s t).symm)
   change (torOneTermEquiv.{u, v} A B (op ⦋0⦌)
-        (((torOneSimplicialB.{u, v} A B).δ (0 : Fin 2)).hom y)).1 -
+        (((torOneSimplicialB.{u, v} A B).δ (0 : Fin 2)).hom y)).val -
       (torOneTermEquiv.{u, v} A B (op ⦋0⦌)
-        (((torOneSimplicialB.{u, v} A B).δ (1 : Fin 2)).hom y)).1 =
-    tensorMap (face 0) (aug_comp_face _ 0) (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).1 -
-      tensorMap (face 1) (aug_comp_face _ 1) (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).1
+        (((torOneSimplicialB.{u, v} A B).δ (1 : Fin 2)).hom y)).val =
+    tensorMap (face 0) (aug_comp_face _ 0) (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).val -
+      tensorMap (face 1) (aug_comp_face _ 1) (torOneTermEquiv.{u, v} A B (op ⦋1⦌) y).val
   rw [key, key]
   rfl
 

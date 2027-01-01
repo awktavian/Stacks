@@ -109,8 +109,6 @@ namespace AlgebraicGeometry.ProjectiveSpectrum.Proj
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} [CommRing S] {σ : Type w} [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -125,7 +123,7 @@ def twistMulLeftIntOf {k : ℕ} (a : 𝒮 k) (d e : ℤ) (he : (k : ℤ) + d = e
     (twistGrading (S := S) 𝒮 d) (twistGrading (S := S) 𝒮 e)
     (LinearMap.mulLeft S (a : S)) <| by
       intro j y hy
-      have h := mul_mem_integerGrading 𝒮 a.2 (j := j + d) hy
+      have h := mul_mem_integerGrading 𝒮 a.property (j := j + d) hy
       rwa [show (k : ℤ) + (j + d) = j + e by omega] at h
 
 /-- At the target degree spelled `k + d`, multiplication by `a` with a named target degree is
@@ -152,11 +150,11 @@ has degree `l + k`. -/
 theorem twistMulLeftIntOf_comp {k l : ℕ} (a : 𝒮 k) (b : 𝒮 l) (d e g : ℤ)
     (he : (k : ℤ) + d = e) (hg : (l : ℤ) + e = g) :
     twistMulLeftIntOf 𝒮 a d e he ≫ twistMulLeftIntOf 𝒮 b e g hg =
-      twistMulLeftIntOf 𝒮 ⟨(b : S) * (a : S), SetLike.mul_mem_graded b.2 a.2⟩ d g
+      twistMulLeftIntOf 𝒮 ⟨(b : S) * (a : S), SetLike.mul_mem_graded b.property a.property⟩ d g
         (by push_cast; omega) := by
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun U => ModuleCat.hom_ext ?_)
   ext y
-  exact Subtype.ext (funext fun p => map_mulLeft_map_mulLeft (b : S) (a : S) (y.1 p))
+  exact Subtype.ext (funext fun p => map_mulLeft_map_mulLeft (b : S) (a : S) (y.val p))
 
 /-- **Multiplication maps compose by multiplying the elements**, read on the value of a section
 at a point: `b · (a · z) = (b * a) · z` in every fibre. The two sides of the composition
@@ -166,17 +164,18 @@ theorem twistMulLeftInt_comp_apply {k l : ℕ} (a : 𝒮 k) (b : 𝒮 l) (d : �
     (U : (TopologicalSpace.Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
     (s : (twistingSheaf 𝒮 d).val.obj U) (p : U.unop) :
     ((twistMulLeftInt 𝒮 b ((k : ℤ) + d)).val.app U
-        ((twistMulLeftInt 𝒮 a d).val.app U s)).1 p =
-      ((twistMulLeftInt 𝒮 ⟨(b : S) * (a : S), SetLike.mul_mem_graded b.2 a.2⟩ d).val.app U
-        s).1 p :=
-  map_mulLeft_map_mulLeft (b : S) (a : S) (s.1 p)
+        ((twistMulLeftInt 𝒮 a d).val.app U s)).val p =
+      ((twistMulLeftInt 𝒮 ⟨(b : S) * (a : S), SetLike.mul_mem_graded b.property a.property⟩
+          d).val.app U
+        s).val p :=
+  map_mulLeft_map_mulLeft (b : S) (a : S) (s.val p)
 
 /-- **Multiplication maps compose by multiplying the elements**, in the spelling where the
 intermediate degree is `k + d`: the target of the composite is `l + (k + d)`, which is the
 degree `(l + k) + d` of multiplication by `b * a`. -/
 theorem twistMulLeftInt_comp {k l : ℕ} (a : 𝒮 k) (b : 𝒮 l) (d : ℤ) :
     twistMulLeftInt 𝒮 a d ≫ twistMulLeftInt 𝒮 b ((k : ℤ) + d) =
-      twistMulLeftIntOf 𝒮 ⟨(b : S) * (a : S), SetLike.mul_mem_graded b.2 a.2⟩ d
+      twistMulLeftIntOf 𝒮 ⟨(b : S) * (a : S), SetLike.mul_mem_graded b.property a.property⟩ d
         ((l : ℤ) + ((k : ℤ) + d)) (by push_cast; ring) :=
   twistMulLeftIntOf_comp 𝒮 a b d ((k : ℤ) + d) ((l : ℤ) + ((k : ℤ) + d)) rfl rfl
 
@@ -190,8 +189,6 @@ open Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 open Stacks.AlgebraicGeometry.ProjTrivialization
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
@@ -245,14 +242,14 @@ theorem zpowFiber_add {x : ProjectiveSpectrum.top 𝒮} (hx : f ∉ x.asHomogene
 theorem zpowFiber_natCast {x : ProjectiveSpectrum.top 𝒮} (hx : f ∉ x.asHomogeneousIdeal)
     (k : ℕ) : zpowFiber 𝒮 f hx (k : ℤ) = powFiber 𝒮 f k x := by
   rw [zpowFiber, zpow_natCast, Units.val_pow_eq_pow_val]
-  show (powFiber 𝒮 f 1 x) ^ k = _
+  change (powFiber 𝒮 f 1 x) ^ k = _
   rw [powFiber, powFiber, Localization.mk_pow, pow_one, one_pow]
 
 /-- A negative power of `f` is the fraction `1 / f ^ k`. -/
 theorem zpowFiber_neg_natCast {x : ProjectiveSpectrum.top 𝒮} (hx : f ∉ x.asHomogeneousIdeal)
     (k : ℕ) : zpowFiber 𝒮 f hx (-(k : ℤ)) = powFiberInv 𝒮 f k hx := by
   rw [zpowFiber, zpow_neg, zpow_natCast, ← inv_pow, Units.val_pow_eq_pow_val]
-  show (powFiberInv 𝒮 f 1 hx) ^ k = _
+  change (powFiberInv 𝒮 f 1 hx) ^ k = _
   rw [powFiberInv, powFiberInv, Localization.mk_pow, one_pow]
   exact congrArg (Localization.mk 1) (Subtype.ext (by simp))
 
@@ -383,7 +380,7 @@ theorem val_twistingSheafStalkEquiv_germ (hf : f ∈ 𝒮 1)
       (twistGrading (S := S) 𝒮 d)).val.obj (op U))
     {m : S} {s : x.asHomogeneousIdeal.toIdeal.primeCompl}
     (ha : ((ProjectiveSpectrum.Proj.associatedModuleSheafSectionsEquiv 𝒮
-        (twistGrading (S := S) 𝒮 d) U).toFun a).1 ⟨x, hxU⟩ = LocalizedModule.mk m s) :
+        (twistGrading (S := S) 𝒮 d) U).toFun a).val ⟨x, hxU⟩ = LocalizedModule.mk m s) :
     HomogeneousLocalization.val (Proj.stalkIso' 𝒮 x
         (twistingSheafStalkEquiv 𝒮 hf hx d
           (associatedModuleSheafGerm 𝒮 (twistGrading (S := S) 𝒮 d) x U hxU a))) =
@@ -406,7 +403,7 @@ def twistRatio (hf : f ∈ 𝒮 1) {x : ProjectiveSpectrum.top 𝒮}
     (hx : f ∉ x.asHomogeneousIdeal) {k : ℕ} (a : 𝒮 k) :
     HomogeneousLocalization.AtPrime 𝒮 x.asHomogeneousIdeal.toIdeal :=
   HomogeneousLocalization.mk
-    ⟨k, ⟨(a : S), a.2⟩,
+    ⟨k, ⟨(a : S), a.property⟩,
       ⟨f ^ k, by simpa using ProjTrivialization.pow_toNat_mem 𝒮 hf k⟩,
       x.asHomogeneousIdeal.toIdeal.primeCompl.pow_mem hx k⟩
 
@@ -444,9 +441,9 @@ theorem twistingSheafStalkEquiv_stalkMap_twistMulLeftInt (hf : f ∈ 𝒮 1)
   obtain ⟨U, hxU, b, hb⟩ := associatedModuleSheafStalk_exists_germ 𝒮
     (twistGrading (S := S) 𝒮 d) x z
   subst hb
-  obtain ⟨V, hxV, iV, j, m, t, hm, ht, hn, hfrac⟩ := b.2 ⟨x, hxU⟩
+  obtain ⟨V, hxV, iV, j, m, t, hm, ht, hn, hfrac⟩ := b.property ⟨x, hxU⟩
   have htx : t ∈ x.asHomogeneousIdeal.toIdeal.primeCompl := hn ⟨x, hxV⟩
-  have hbx : b.1 ⟨x, hxU⟩ = LocalizedModule.mk m ⟨t, htx⟩ := by
+  have hbx : b.val ⟨x, hxU⟩ = LocalizedModule.mk m ⟨t, htx⟩ := by
     simpa using hfrac ⟨x, hxV⟩
   have hgerm : (_root_.AlgebraicGeometry.SheafOfModules.stalkMap
         (ProjTrivialization.projRingSheaf 𝒮) x (twistMulLeftInt 𝒮 a d)).hom
@@ -455,7 +452,7 @@ theorem twistingSheafStalkEquiv_stalkMap_twistMulLeftInt (hf : f ∈ 𝒮 1)
         ((twistMulLeftInt 𝒮 a d).val.app (op U) b) :=
     _root_.AlgebraicGeometry.SheafOfModules.stalkMap_germ
       (ProjTrivialization.projRingSheaf 𝒮) x (twistMulLeftInt 𝒮 a d) U hxU b
-  have hval : ((twistMulLeftInt 𝒮 a d).val.app (op U) b).1 ⟨x, hxU⟩ =
+  have hval : ((twistMulLeftInt 𝒮 a d).val.app (op U) b).val ⟨x, hxU⟩ =
       LocalizedModule.mk ((a : S) * m) ⟨t, htx⟩ := by
     rw [twistMulLeftInt_apply, hbx, LocalizedModule.map_mk]
     rfl

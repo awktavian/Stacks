@@ -130,7 +130,7 @@ def compatibleHoms (M N : QuasicoherentModule G) : AddSubgroup (M.module ⟶ N.m
 of the underlying modules which intertwines the descent morphisms. -/
 def homEquiv (M N : QuasicoherentModule G) : (M ⟶ N) ≃ compatibleHoms M N where
   toFun f := ⟨f.hom, f.comm⟩
-  invFun f := ⟨f.1, f.2⟩
+  invFun f := ⟨f.val, f.property⟩
   left_inv f := by cases f; rfl
   right_inv f := by cases f; rfl
 
@@ -196,7 +196,7 @@ noncomputable def cokernelDescent {M N : QuasicoherentModule G} (f : M ⟶ N) :
     (Scheme.Modules.pullback G.target.left).obj (cokernel f.hom) ⟶
       (Scheme.Modules.pullback G.source.left).obj (cokernel f.hom) :=
   (PreservesCokernel.iso (Scheme.Modules.pullback G.target.left) f.hom).hom ≫
-    cokernel.map _ _ M.alpha N.alpha f.comm.symm ≫
+    cokernel.map _ _ M.alpha N.alpha f.comm ≫
       (PreservesCokernel.iso (Scheme.Modules.pullback G.source.left) f.hom).inv
 
 /-- The descent morphism on a cokernel is compatible with the projection onto the cokernel. -/

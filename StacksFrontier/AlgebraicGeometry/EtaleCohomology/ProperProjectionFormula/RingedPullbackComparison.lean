@@ -15,6 +15,10 @@ complex `K`, not only at K-flat ones.
 * `Stacks.EtaleCohomology.isIso_etaleRingedDerivedPullbackComparison_app`.
 -/
 
+attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_additive
+attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_preservesFiniteColimits
+attribute [local instance] Stacks.EtaleCohomology.etaleRingedPullback_preservesFiniteLimits
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry

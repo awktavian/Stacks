@@ -26,26 +26,26 @@ adjunction `Stacks.Sheaves.ToposPushforward.commRingImageAdjunction`.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.elementSite`: the site of elements of `F`.
-* `AlgebraicGeometry.RingedTopos.elementProjection`: its projection to the site of `X`.
-* `AlgebraicGeometry.RingedTopos.elementTopology`: the topology on the site of elements, as the
+* `AlgebraicGeometry.RingedSite.elementSite`: the site of elements of `F`.
+* `AlgebraicGeometry.RingedSite.elementProjection`: its projection to the site of `X`.
+* `AlgebraicGeometry.RingedSite.elementTopology`: the topology on the site of elements, as the
   topology of `X` restricted along the projection.
-* `AlgebraicGeometry.RingedTopos.localizedRingedTopos`: the localization of `X` at `F`.
-* `AlgebraicGeometry.RingedTopos.localizationToposMorphism`: the localization as a morphism of
+* `AlgebraicGeometry.RingedSite.localizedRingedTopos`: the localization of `X` at `F`.
+* `AlgebraicGeometry.RingedSite.localizationToposMorphism`: the localization as a morphism of
   topoi, with restriction as inverse image.
-* `AlgebraicGeometry.RingedTopos.localizationInverseImageCommRingIso`: the identification of
+* `AlgebraicGeometry.RingedSite.localizationInverseImageCommRingIso`: the identification of
   the canonical inverse image of `O` with its restriction to the site of elements.
-* `AlgebraicGeometry.RingedTopos.localizationMorphism`: the localization as a morphism of
+* `AlgebraicGeometry.RingedSite.sheafLocalizationMorphism`: the localization as a morphism of
   ringed topoi.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.localization_fSharp_inverseImage`: the structure map of the
+* `AlgebraicGeometry.RingedSite.localization_fSharp_inverseImage`: the structure map of the
   localization, in inverse-image form, is that identification.
 
 ## Implementation notes
 
-This is the `AlgebraicGeometry.RingedTopos` form of the localization, i.e. the one whose site
+This is the `AlgebraicGeometry.RingedSite` form of the localization, i.e. the one whose site
 objects, site morphisms and structure-sheaf sections have **independent** universes (Stacks
 01D3 part (1)). It is not interchangeable with
 `Stacks.Sheaves.LocalizedRingedTopos.localizedRingedTopos` in
@@ -72,8 +72,8 @@ Universes: the site morphisms and the sections of `O` are taken in one universe 
 representable presheaf must be a presheaf of sets of that size, while the site objects live in an
 independent universe `u`. The site of elements of a sheaf on a `Type u` site with
 `Category.{v}` homs is a `Type (max u v)` category with `Category.{v}` homs, so the localization
-of a `RingedTopos.{v, u, v}` is a `RingedTopos.{v, max u v, v}`. The independent object universe
-is what lets the small étale ringed topos of an algebraic space, a `RingedTopos.{u, u + 1, u}`,
+of a `RingedSite.{u, v, v}` is a `RingedSite.{max u v, v, v}`. The independent object universe
+is what lets the small étale ringed topos of an algebraic space, a `RingedSite.{u + 1, u, u}`,
 be localized.
 
 ## References
@@ -89,9 +89,9 @@ open Stacks.Sheaves.ToposPullback Stacks.Sheaves.ToposPushforward
 
 universe v u u'
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
-variable (X : RingedTopos.{v, u, v}) [EssentiallySmall.{v} X.C] (F : X.Topos)
+variable (X : RingedSite.{u, v, v}) [EssentiallySmall.{v} X.C] (F : X.Topos)
 
 /-- The site of elements of `F`: pairs `(U, s)` with `U` an object of the site of `X` and `s` a
 section of `F` over `U`. -/
@@ -114,10 +114,6 @@ instance locallySmall_presheaf {C : Type u} [Category.{v} C] [EssentiallySmall.{
     LocallySmall.{v} (Cᵒᵖ ⥤ Type v) :=
   (locallySmall_congr (equivSmallModel.{v} C).op.congrLeft).mpr inferInstance
 
-/-- The site of elements of a sheaf on an essentially small site is essentially small. -/
-instance essentiallySmall_elementSite : EssentiallySmall.{v} (elementSite X F) :=
-  CostructuredArrow.essentiallySmall
-
 omit [EssentiallySmall.{v} X.C] in
 /-- A functor out of an essentially small category into a locally small one admits pointwise
 right Kan extensions of presheaves of sets: the indexing categories are essentially small. -/
@@ -129,28 +125,12 @@ theorem hasPointwiseRightKanExtension_of_essentiallySmall {A : Type u} [Category
 
 attribute [local instance] hasPointwiseRightKanExtension_of_essentiallySmall
 
-/-- The projection from the site of elements of `F` to the site of `X` is continuous for the
-restricted topology. -/
-noncomputable instance elementProjection_isContinuous :
-    (elementProjection X F).IsContinuous (elementTopology X F) X.J := by
-  obtain ⟨h, _, _, _⟩ :=
-    (Presheaf.IsSheaf.exists_sheafEquivalence_costructuredArrow_yoneda F.property).2.2
-  exact h
-
-/-- The projection from the site of elements of `F` to the site of `X` is cocontinuous for the
-restricted topology. -/
-noncomputable instance elementProjection_isCocontinuous :
-    (elementProjection X F).IsCocontinuous (elementTopology X F) X.J := by
-  obtain ⟨_, h, _, _⟩ :=
-    (Presheaf.IsSheaf.exists_sheafEquivalence_costructuredArrow_yoneda F.property).2.2
-  exact h
-
 /-- The **localization of the ringed topos `X` at the sheaf `F`**: the site of elements of `F`,
 with the restricted topology, and with the restriction of `O` along the projection as structure
 sheaf. -/
 @[stacks 04IE "the localized ringed topos",
   stacks 04J2 "part (1): the localization of the ringed topos at F", sga "4 IV 11.2.1" "(E/X, A|X)"]
-noncomputable abbrev localizedRingedTopos : RingedTopos.{v, max u v, v} where
+noncomputable abbrev localizedRingedTopos : RingedSite.{max u v, v, v} where
   C := elementSite X F
   J := elementTopology X F
   O := ((elementProjection X F).sheafPushforwardContinuous CommRingCat
@@ -180,12 +160,28 @@ noncomputable def localizationInverseImageCommRingIso :
   restrictionCommRingIso.{v, v, max u v, v, u} (elementTopology X F) X.J (elementProjection X F)
     X.O
 
+/-- The identification of the inverse image of the structure sheaf with the structure sheaf of
+the localization at `F` is the identity on underlying sheaves of sets: both are the restriction
+of the underlying sheaf of sets of `O` to the site of elements of `F`. -/
+theorem localizationInverseImageCommRingIso_hom_forget :
+    (localizedRingedTopos X F).forgetRing.map (localizationInverseImageCommRingIso X F).hom =
+      𝟙 ((localizationToposMorphism X F).inverseImage.obj (X.forgetRing.obj X.O)) :=
+  Stacks.Sheaves.ToposPullback.restrictionCommRingIso_hom_forget.{v, v, max u v, v, u}
+    (elementTopology X F) X.J (elementProjection X F) X.O
+
+/-- The inverse identification is also the identity on underlying sheaves of sets. -/
+theorem localizationInverseImageCommRingIso_inv_forget :
+    (localizedRingedTopos X F).forgetRing.map (localizationInverseImageCommRingIso X F).inv =
+      𝟙 ((localizationToposMorphism X F).inverseImage.obj (X.forgetRing.obj X.O)) :=
+  Stacks.Sheaves.ToposPullback.restrictionCommRingIso_inv_forget.{v, v, max u v, v, u}
+    (elementTopology X F) X.J (elementProjection X F) X.O
+
 /-- The localization as a morphism of ringed topoi: the morphism of topoi above, with the
 identification of the inverse image of `O` with the localized structure sheaf as structure
 map. -/
 @[stacks 04IE "canonical morphism of ringed topoi",
   stacks 04J2 "part (2): the localization morphism", sga "4 IV 11.2.1" "localization morphism"]
-noncomputable def localizationMorphism :
+noncomputable def sheafLocalizationMorphism :
     RingedToposHom (localizedRingedTopos X F) X where
   toToposHom := localizationToposMorphism X F
   fSharp := (commRingImageAdjunction (localizationToposMorphism X F)).homEquiv _ _
@@ -194,11 +190,11 @@ noncomputable def localizationMorphism :
 /-- The structure map of the localization, in inverse-image form, is the identification of the
 inverse image of `O` with its restriction to the site of elements. -/
 theorem localization_fSharp_inverseImage :
-    (localizationMorphism X F).fSharpInverseImage =
+    (sheafLocalizationMorphism X F).fSharpInverseImage =
       (localizationInverseImageCommRingIso X F).hom := by
   change ((commRingImageAdjunction (localizationToposMorphism X F)).homEquiv _ _).symm
       ((commRingImageAdjunction (localizationToposMorphism X F)).homEquiv _ _
         (localizationInverseImageCommRingIso X F).hom) = _
   rw [Equiv.symm_apply_apply]
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite

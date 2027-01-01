@@ -33,12 +33,12 @@ canonical maps the Künneth section of the étale cohomology chapter is built fr
 ## Why a separate abstract version
 
 `Stacks.Cohomology.KunnethMapOnRingedTopoi.kunnethMapOfAdjoint` builds the Künneth map for
-morphisms of ringed topoi `AlgebraicGeometry.RingedTopos.{u, u, u}`, and it takes the two
+morphisms of ringed topoi `AlgebraicGeometry.RingedSite.{u, u, u}`, and it takes the two
 factorizations of the diagonal as **equalities** `f.comp p = c` and `g.comp q = c` of morphisms
 of ringed topoi. On a site with chosen fibre products, such as the small étale site of a scheme,
 the two composite base change functors `S_ét ⥤ (X ×_S Y)_ét` of a fibre square are isomorphic
 but never equal, so no choice of `c` satisfies both equalities; and the small étale site is not a
-`RingedTopos.{u, u, u}`. The construction below asks for nothing but the adjunctions, the tensor
+`RingedSite.{u, u, u}`. The construction below asks for nothing but the adjunctions, the tensor
 comparison and the two **isomorphisms** of composite inverse images, at arbitrary universes, and
 `kunnethMapOfAdjoint_eq_kunnethMap` shows that the ringed-topos map is its special case.
 
@@ -288,7 +288,7 @@ attribute [local instance] HasDerivedCategory.standard
 
 universe u
 
-variable {W X Y S : RingedTopos.{u, u, u}}
+variable {W X Y S : RingedSite.{u, u, u}}
   [W.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]

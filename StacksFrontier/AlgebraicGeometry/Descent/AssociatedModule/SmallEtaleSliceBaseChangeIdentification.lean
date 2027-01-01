@@ -60,10 +60,6 @@ The instances `AlgebraicGeometry.SmallEtale.additive_objRestrictFunctor` and
 instance search does not find them: matching the identity structure map requires unfolding
 `Stacks.SheafOfModules.reindexRing`, which is not reducible.
 
-`SheafOfModules.instAbelian` is made a high-priority local instance for the derived statements,
-as in `SmallEtaleLocalizedPushforwardSquare`: otherwise instance search commits to the instances
-in a larger module universe and gets stuck on `u + 1 =?= max (u + 1) ?w`.
-
 Wherever a `Limits.pullback` appears on both sides of an equation, the proofs are term-mode
 `Eq.trans`/`congrArg` chains: the two spellings of such an object differ in their `HasPullback`
 instance, so they are equal only by proof irrelevance, which `rw` does not see.
@@ -78,13 +74,13 @@ instance, so they are equal only by proof irrelevance, which `rw` does not see.
 * [Stacks Project, Tag 071N](https://stacks.math.columbia.edu/tag/071N)
 -/
 
+attribute [local instance] AlgebraicGeometry.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace CategoryTheory.Over
 
@@ -108,8 +104,8 @@ def pullbackFstCompMapSndIso :
       apply Over.OverMorphism.ext
       dsimp
       refine pullback.hom_ext ?_ ?_
-      · simp [pullback.lift_fst]
-      · simp [pullback.lift_snd, pullback.lift_snd_assoc])
+      · simp
+      · simp)
 
 /-- The component of `CategoryTheory.Over.pullbackFstCompMapSndIso` at `T`, on underlying objects,
 is the pasting comparison `CategoryTheory.Limits.pullbackRightPullbackFstIso`. -/
@@ -445,7 +441,7 @@ theorem isCartesianOnAffines_rightDerived_pushforward_of_quasiCompact_of_isSepar
         (smallEtaleStructureMapRing B a)).rightDerived n).obj 𝓕) :=
   isCartesianOnAffines_rightDerived_pushforward_of_forall_affineOpens B a 𝓕 n fun U ↦
   isQuasicoherentOnSite_over_rightDerived_pushforward_of_isAffine_of_quasiCompact_of_isSeparatedHom
-      B a ((opensToSmallEtale B Y.obj Y.property).obj (U : Y.obj.Opens)) U.2 𝓕 h𝓕 n
+      B a ((opensToSmallEtale B Y.obj Y.property).obj (U : Y.obj.Opens)) U.property 𝓕 h𝓕 n
 
 /-- **The higher direct images along `ε_a` of a module quasi-coherent on the site are
 quasi-coherent on the site**, for `a` quasi-compact and separated, in every degree. -/

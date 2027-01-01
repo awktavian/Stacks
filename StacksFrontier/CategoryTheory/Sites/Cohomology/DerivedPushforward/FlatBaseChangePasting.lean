@@ -109,8 +109,8 @@ universe w v₁ u₁ v₂ u₂ v₃ u₃ v₄ u₄ v₅ u₅ v₆ u₆
 
 section CompIso
 
-variable {E : RingedTopos.{v₁, u₁, w}} {E' : RingedTopos.{v₂, u₂, w}}
-  {E'' : RingedTopos.{v₃, u₃, w}}
+variable {E : RingedSite.{u₁, v₁, w}} {E' : RingedSite.{u₂, v₂, w}}
+  {E'' : RingedSite.{u₃, v₃, w}}
   [E.J.HasSheafCompose (forget RingCat.{w})] [E'.J.HasSheafCompose (forget RingCat.{w})]
   [E''.J.HasSheafCompose (forget RingCat.{w})]
   [E.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -159,7 +159,7 @@ end CompIso
 
 /-- The inverse image of modules along a flat morphism preserves finite limits and colimits. -/
 private theorem pullbackModules_preservesFinite_of_isFlat
-    {X : RingedTopos.{v₁, u₁, w}} {Y : RingedTopos.{v₂, u₂, w}}
+    {X : RingedSite.{u₁, v₁, w}} {Y : RingedSite.{u₂, v₂, w}}
     [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w})]
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -173,9 +173,9 @@ private theorem pullbackModules_preservesFinite_of_isFlat
 
 section Paste
 
-variable {C : RingedTopos.{v₁, u₁, w}} {C' : RingedTopos.{v₂, u₂, w}}
-  {C'' : RingedTopos.{v₃, u₃, w}} {D : RingedTopos.{v₄, u₄, w}}
-  {D' : RingedTopos.{v₅, u₅, w}} {D'' : RingedTopos.{v₆, u₆, w}}
+variable {C : RingedSite.{u₁, v₁, w}} {C' : RingedSite.{u₂, v₂, w}}
+  {C'' : RingedSite.{u₃, v₃, w}} {D : RingedSite.{u₄, v₄, w}}
+  {D' : RingedSite.{u₅, v₅, w}} {D'' : RingedSite.{u₆, v₆, w}}
   [C.J.HasSheafCompose (forget RingCat.{w})] [C'.J.HasSheafCompose (forget RingCat.{w})]
   [C''.J.HasSheafCompose (forget RingCat.{w})] [D.J.HasSheafCompose (forget RingCat.{w})]
   [D'.J.HasSheafCompose (forget RingCat.{w})] [D''.J.HasSheafCompose (forget RingCat.{w})]

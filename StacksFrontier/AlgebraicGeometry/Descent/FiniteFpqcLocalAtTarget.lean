@@ -164,7 +164,7 @@ theorem isFiniteLocallyFreeOfRank_descendsAlong (r : ℕ) :
   have hrk : ∀ x : X, Scheme.Hom.finrank fst x = r :=
     (isFiniteLocallyFreeOfRank_iff_forall_finrank_eq fst r).mp hfstr
   refine (isFiniteLocallyFreeOfRank_iff_forall_finrank_eq g r).mpr fun z => ?_
-  obtain ⟨x, hx⟩ := (show Function.Surjective f.base from hQf.1.1.1) z
+  obtain ⟨x, hx⟩ := (show Function.Surjective f.base from hQf.1.1.surj) z
   have h1 : Scheme.Hom.finrank fst x = Scheme.Hom.finrank g (f.base x) :=
     Scheme.Hom.finrank_of_isPullback snd fst g f hpb.flip x
   rw [← hx, ← h1]

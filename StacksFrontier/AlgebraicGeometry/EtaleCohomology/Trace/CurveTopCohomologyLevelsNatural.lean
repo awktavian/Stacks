@@ -39,24 +39,25 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) (ℓ : ℕ)
 variable [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
   ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-    (SmallEtale.topology B S.1 S.property)
-    (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-  HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+    (SmallEtale.topology B S.obj S.property)
+    (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+variable [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+  HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 variable [∀ n : ℕ, HasWeakSheafify
-  (SmallEtale.topology B X.1 X.property)
+  (SmallEtale.topology B X.obj X.property)
   (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-variable [IsNoetherian X.1] [Fact ℓ.Prime]
+variable [IsNoetherian X.obj] [Fact ℓ.Prime]
 
-variable {k : Type u} [Field k] [Fintype k] (f : X.1 ⟶ Spec (.of k))
+variable {k : Type u} [Field k] [Fintype k] (f : X.obj ⟶ Spec (.of k))
   [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f]
   (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
   (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
 
+omit [Fintype k] [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **The level comparison is natural in the morphisms of ℓ-adic sheaves.** -/
-theorem LAdicSheaf.geometricCohomologyLevelIso_map (F : LAdicSheaf B X ℓ) (ψ : F ⟶ F) (i : ℤ)
-    (n : ℕ) :
+theorem LAdicSheaf.geometricCohomologyLevelIso_map [Finite k] (F : LAdicSheaf B X ℓ)
+    (ψ : F ⟶ F) (i : ℤ) (n : ℕ) :
     (LAdicSheaf.geometricCompactlySupportedCohomologySystemMap f j kbar ψ i).app (op n) ≫
         (LAdicSheaf.geometricCohomologyLevelIso B X ℓ f j kbar F i n).hom =
       (LAdicSheaf.geometricCohomologyLevelIso B X ℓ f j kbar F i n).hom ≫
@@ -87,6 +88,7 @@ def integralCoinvariantsModuleMatrixEnd :
   ModuleCat.ofHom (ULift.moduleEquiv.symm.toLinearMap ∘ₗ coinvariantsMatrixMap H ρ A hA ∘ₗ
     ULift.moduleEquiv.toLinearMap)
 
+omit [H.Normal] in
 /-- The quotient isomorphism carries the endomorphism of an intertwiner to that of its
 reduction. -/
 theorem integralCoinvariantsQuotientEquiv_matrixEnd (n : ℕ)
@@ -107,10 +109,10 @@ end Quotient
 
 section Representation
 
-variable [ConnectedSpace X.1] (x : GeometricPoint X.1) {r : ℕ}
-  (τ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ)
-  [CompactSpace (EtaleFundamentalGroup X.1 x)]
-  (H : Subgroup (EtaleFundamentalGroup X.1 x)) [H.Normal] (φ : EtaleFundamentalGroup X.1 x)
+variable [ConnectedSpace X.obj] (x : GeometricPoint X.obj) {r : ℕ}
+  (τ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ]) (hτ : Continuous τ)
+  [CompactSpace (EtaleFundamentalGroup X.obj x)]
+  (H : Subgroup (EtaleFundamentalGroup X.obj x)) [H.Normal] (φ : EtaleFundamentalGroup X.obj x)
   {ι : Type*} (A : ι → Matrix (Fin r) (Fin r) ℤ_[ℓ])
   (hA : ∀ a g, A a * (integralModel τ hτ g).val = (integralModel τ hτ g).val * A a)
 
@@ -140,6 +142,7 @@ abbrev integralCoinvariantsEndFamily :
   fun o => o.elim (integralCoinvariantsModuleEnd H (integralModel τ hτ) φ ((p ^ q : ℕ) : ℤ_[ℓ]))
     fun a => integralCoinvariantsModuleMatrixEnd ℓ H (integralModel τ hτ) (A a) (hA a)
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 /-- **Level isomorphisms compatible with the Frobenius and natural in the intertwiners give an
 element of `levelIsoSetFamily` at level `n`.** -/
 theorem LAdicSheaf.nonempty_levelIsoSetFamily_representationSheaf (n : ℕ)
@@ -191,6 +194,7 @@ theorem LAdicSheaf.nonempty_levelIsoSetFamily_representationSheaf (n : ℕ)
       (LAdicSheaf.geometricCohomologyLevelIso_frobenius B X ℓ f j kbar p q hcard F 2 n)
     exact (congrArg e hI).trans (he (I.hom.hom t))
 
+omit [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] in
 include hτ in
 /-- **`H²_c(X_k̄, ℱ_τ ⊗ ℚ_ℓ) ≅ (ℚ_ℓ^r)_H`, carrying `π_X^*` to `q · τ(φ)` and the endomorphism of
 an intertwiner `A_a` of the integral model to that of `P A_a P⁻¹`, from the finite levels.** -/
@@ -242,7 +246,7 @@ theorem LAdicSheaf.exists_linearEquiv_coinvariants_of_levels_natural
       LAdicSheaf.nonempty_levelIsoSetFamily_representationSheaf B X ℓ f j kbar p q hcard x τ hτ
         H φ A hA n e he hen
   have hset : ∀ n, Nonempty (levelIsoSet M S σ ψ n) := fun n =>
-    (hsetF n).map fun e => ⟨e.1, e.2 none⟩
+    (hsetF n).map fun e => ⟨e.val, e.property none⟩
   obtain ⟨E, hE⟩ := exists_iso_padicQuotientTower_of_levels_family
     (integralCoinvariantsEndFamily B X ℓ p q x τ hτ H φ A hA) S
     (LAdicSheaf.representationSystemEndFamily B X ℓ f j kbar p q hcard x τ hτ A hA) hsurj

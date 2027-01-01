@@ -59,6 +59,6 @@ public lemma not_isProper_compl_singleton
   have : UniversallyClosed U.ι := .of_comp_of_isSeparated U.ι f
   simpa [U] using (nonempty_preirreducible_inter
     (by simpa [U] using U.ι.isClosedMap.isClosed_range.isOpen_compl)
-    U.2 (Set.singleton_nonempty x) (Set.nonempty_compl_of_nontrivial x))
+    U.is_open' (Set.singleton_nonempty x) (Set.nonempty_compl_of_nontrivial x))
 
 end AlgebraicGeometry

@@ -238,9 +238,9 @@ theorem freeAlgebraSheafRestrictionIso_hom_comp_canonicalPresentation
     ((G.sheafPushforwardContinuous CommRingCat.{w} J₀ J).obj B)
     ((G.sheafPushforwardContinuous CommRingCat.{w} J₀ J).map a)
   refine Sheaf.hom_ext (sheafify_hom_ext J₀ _ _
-    ((G.sheafPushforwardContinuous CommRingCat.{w} J₀ J).obj B).cond ?_)
+    ((G.sheafPushforwardContinuous CommRingCat.{w} J₀ J).obj B).property ?_)
   refine Eq.trans ?_ h₂.symm
-  show toSheafify J₀ (G.op ⋙ polynomialPresheaf J A (underlyingPresheaf J B)) ≫
+  change toSheafify J₀ (G.op ⋙ polynomialPresheaf J A (underlyingPresheaf J B)) ≫
       (((G.pushforwardContinuousSheafificationCompatibility CommRingCat.{w} J₀ J).hom.app
           (polynomialPresheaf J A (underlyingPresheaf J B))).hom ≫
         Functor.whiskerLeft G.op (canonicalPresentation J A B a).hom) = _
@@ -323,14 +323,12 @@ def conormalSheafRestrictionIso :
   letI : HasSheafify J AddCommGrpCat.{max w u v u₀ v₀ z} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max w u v u₀ v₀ z, v, u} J
   letI : J.WEqualsLocallyBijective AddCommGrpCat.{max w u v u₀ v₀ z} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v, _, u, _,
-      max w u v u₀ v₀ z} J
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max w u v u₀ v₀ z} J
   letI : HasSheafify J₀ AddCommGrpCat.{max w u v u₀ v₀ z} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max w u v u₀ v₀ z, v₀,
       u₀} J₀
   letI : J₀.WEqualsLocallyBijective AddCommGrpCat.{max w u v u₀ v₀ z} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v₀, _, u₀, _,
-      max w u v u₀ v₀ z} J₀
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u₀, v₀, max w u v u₀ v₀ z} J₀
   ((sheafifyAlongRestrictionIso.{w, max w u v u₀ v₀ z} J₀ J G
       (quotientToRingSheaf J A B φ)).app
     ((liftModules.{v, u, w, max u₀ v₀ z} _).obj (conormalPresheaf φ.hom))).symm
@@ -349,14 +347,12 @@ def tensorDifferentialsSheafRestrictionIso :
   letI : HasSheafify J AddCommGrpCat.{max w u v u₀ v₀ z} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max w u v u₀ v₀ z, v, u} J
   letI : J.WEqualsLocallyBijective AddCommGrpCat.{max w u v u₀ v₀ z} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v, _, u, _,
-      max w u v u₀ v₀ z} J
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max w u v u₀ v₀ z} J
   letI : HasSheafify J₀ AddCommGrpCat.{max w u v u₀ v₀ z} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max w u v u₀ v₀ z, v₀,
       u₀} J₀
   letI : J₀.WEqualsLocallyBijective AddCommGrpCat.{max w u v u₀ v₀ z} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v₀, _, u₀, _,
-      max w u v u₀ v₀ z} J₀
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u₀, v₀, max w u v u₀ v₀ z} J₀
   ((sheafifyAlongRestrictionIso.{w, max w u v u₀ v₀ z} J₀ J G
       (quotientToRingSheaf J A B φ)).app
     ((liftModules.{v, u, w, max u₀ v₀ z} _).obj (tensorPresheaf φ.hom a.hom))).symm
@@ -379,14 +375,12 @@ theorem conormalSheafRestrictionIso_hom_comp_conormalSequence_f :
   let : HasSheafify J AddCommGrpCat.{max w u v u₀ v₀ z} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max w u v u₀ v₀ z, v, u} J
   let : J.WEqualsLocallyBijective AddCommGrpCat.{max w u v u₀ v₀ z} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v, _, u, _,
-      max w u v u₀ v₀ z} J
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u, v, max w u v u₀ v₀ z} J
   let : HasSheafify J₀ AddCommGrpCat.{max w u v u₀ v₀ z} :=
     GrothendieckTopology.hasSheafify_addCommGrpCat_of_essentiallySmall.{max w u v u₀ v₀ z, v₀,
       u₀} J₀
   let : J₀.WEqualsLocallyBijective AddCommGrpCat.{max w u v u₀ v₀ z} :=
-    GrothendieckTopology.WEqualsLocallyBijective.ofEssentiallySmall.{v₀, _, u₀, _,
-      max w u v u₀ v₀ z} J₀
+    Stacks.SheafOfModules.coefficientLocallyBijective.{u₀, v₀, max w u v u₀ v₀ z} J₀
   have e₁ : (conormalSequence.{v, u, w, max u₀ v₀ z} J R A B a φ).f =
       (PresheafOfModules.sheafification.{max w u v u₀ v₀ z} (quotientToRingSheaf J A B φ)).map
         ((liftModules.{v, u, w, max u₀ v₀ z} _).map (conormalToTensor φ.hom a.hom)) := rfl
@@ -537,7 +531,8 @@ def naiveCotangentComplexRestrictionZeroIso :
       (coefficientMap_comp_restrictionPresentationIso_hom J₀ J G A B)).symm ≪≫
     (naiveCotangentComplexXZeroIso.{u₀, v₀, w, max u v z} J₀ _ _ _).symm
 
-omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
+omit [J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
+  [J₀.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})] in
 /-- The two comparisons commute with the differentials. -/
 theorem naiveCotangentComplexRestriction_comm :
     (naiveCotangentComplexRestrictionNegOneIso J₀ J G A B a).hom ≫

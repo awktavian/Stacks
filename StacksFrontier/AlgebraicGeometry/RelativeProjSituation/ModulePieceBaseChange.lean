@@ -176,7 +176,7 @@ public def modulePieceLinearEquiv (U : s.base.Opens) (i : ℤ) :
   left_inv a := DirectSum.of_eq_same (β := sectionModulePieces ℳ U) i a
   right_inv x := by
     obtain ⟨a, ha⟩ : ∃ a, DirectSum.of (sectionModulePieces ℳ U) i a = (x : sectionModule ℳ U) :=
-      x.2
+      x.property
     refine Subtype.ext ?_
     change DirectSum.of (sectionModulePieces ℳ U) i ((x : sectionModule ℳ U) i)
       = (x : sectionModule ℳ U)
@@ -322,12 +322,12 @@ public theorem targetPieceLinearEquiv_modulePieceMap (i : ℤ) (W : s.base.Opens
           (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W W' h i hz) halgAB i x)
       = pieceSectionModuleHom g Ψ i W W' h ((modulePieceLinearEquiv ℳ W i).symm x) := by
   obtain ⟨a, ha⟩ : ∃ a, DirectSum.of (sectionModulePieces ℳ W) i a = (x : sectionModule ℳ W) :=
-    x.2
+    x.property
   have hx : (modulePieceLinearEquiv ℳ W i).symm x = a :=
     (congrArg (fun z : sectionModule ℳ W => z i) ha).symm.trans
       (DirectSum.of_eq_same (β := sectionModulePieces ℳ W) i a)
   rw [hx]
-  show (sectionModuleBaseChangeAddHom g Ψ W W' h (x : sectionModule ℳ W)) i = _
+  change (sectionModuleBaseChangeAddHom g Ψ W W' h (x : sectionModule ℳ W)) i = _
   rw [← ha, sectionModuleBaseChangeAddHom_of]
   exact DirectSum.of_eq_same (β := sectionModulePieces ℳ' W') i _
 

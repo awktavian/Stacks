@@ -111,7 +111,7 @@ theorem finrank_adjoin_of_pow_eq [Algebra.IsSeparable F Ω] {ℓ e : ℕ} (hℓ 
     calc _ ≤ (X ^ n - C π : F[X]).natDegree :=
           natDegree_le_of_dvd (minpoly.dvd F α (p := X ^ n - C π) (by simp [hα]))
             (X_pow_sub_C_ne_zero (NeZero.pos n) π)
-      _ = n := natDegree_X_pow_sub_C
+      _ = n := natDegree_X_pow_sub_C π
   have hdpos : 0 < d := finrank_pos
   set α' : F⟮α⟯ := AdjoinSimple.gen F α with hα'def
   have hα' : α' ^ n = algebraMap F F⟮α⟯ π := Subtype.ext (by simpa [α'] using hα)
@@ -337,7 +337,7 @@ theorem hasPrimeBase_gal_of_kummer [IsSepClosed Ω] {ℓ : ℕ} (hℓ : ℓ.Prim
       (β := β₀) (by rw [hβ₀, hβΩ])
     have hle : F⟮β₀⟯ ≤ M := by
       rw [adjoin_simple_le_iff, hi]
-      exact mul_mem (pow_mem (IntermediateField.algebraMap_mem _ ζ₁) i) β.2
+      exact mul_mem (pow_mem (IntermediateField.algebraMap_mem _ ζ₁) i) β.property
     exact (IntermediateField.eq_of_le_of_finrank_eq hle (by rw [hdeg₀, hMℓ])).symm
   refine Stacks.GroupCohomology.hasPrimeBase_of_isProPGroup_of_unique_index_eq hℓ
     (isProPGroup_gal hdeg) (fun U V hU hV => ?_) (fun e => ?_)

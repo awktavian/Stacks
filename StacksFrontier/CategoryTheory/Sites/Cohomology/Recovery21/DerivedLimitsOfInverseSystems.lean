@@ -88,7 +88,7 @@ private instance : HasCoproducts.{0} A :=
   has_smallest_coproducts_of_hasCoproducts
 
 private instance : HasProductsOfShape ℕ A :=
-  has_smallest_products_of_hasProducts (C := A) ℕ
+  (has_smallest_products_of_hasProducts (C := A)).hasLimitsOfShape_discrete ℕ
 
 private instance : LocallySmall.{wG} (ℕᵒᵖ ⥤ A) where
   hom_small F G := by
@@ -106,7 +106,7 @@ private instance : AB5OfSize.{wG, wG} (ℕᵒᵖ ⥤ A) where
     exact { preservesFiniteLimits := ⟨fun K _ _ ↦ ⟨fun {F} ↦ ⟨fun hc ↦ ⟨
       evaluationJointlyReflectsLimits _ fun n ↦ by
         let e := preservesColimitNatIso (J := J) ((evaluation ℕᵒᵖ A).obj n)
-        exact (IsLimit.postcomposeHomEquiv (Functor.isoWhiskerLeft F e) _).1
+        exact (IsLimit.postcomposeHomEquiv (Functor.isoWhiskerLeft F e) _).toFun
           (IsLimit.ofIsoLimit
             (isLimitOfPreserves
               ((Functor.whiskeringRight J _ _).obj ((evaluation ℕᵒᵖ A).obj n) ⋙ colim)

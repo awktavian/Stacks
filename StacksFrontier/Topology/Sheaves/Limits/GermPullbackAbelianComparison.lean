@@ -53,9 +53,9 @@ theorem existsUnique_mapOutSheaf (F : Y.Sheaf AddCommGrpCat.{u}) (H : Z.Sheaf Ad
     ∃! ψ : abelianSheaf (ConcreteCategory.hom g) F.presheaf ⟶ H,
       toPushforward g F ≫ (TopCat.Sheaf.pushforward AddCommGrpCat.{u} g).map ψ = φ := by
   obtain ⟨ψ, hψ, huniq⟩ :=
-    existsUnique_mapOut g (𝒢 := F.presheaf) (H := H.presheaf) φ.1 H.2
+    existsUnique_mapOut g (𝒢 := F.presheaf) (H := H.presheaf) φ.hom H.property
   refine ⟨⟨ψ⟩, Sheaf.hom_ext hψ, fun ρ hρ ↦ ?_⟩
-  exact Sheaf.hom_ext (huniq ρ.1 (congrArg (fun k ↦ k.1) hρ))
+  exact Sheaf.hom_ext (huniq ρ.hom (congrArg (fun k ↦ k.hom) hρ))
 
 /-- **The comparison of the abelian germ model with Mathlib's sheaf pullback**: the transpose of
 the germ-model unit `GermPullback.toPushforward` across the pullback–pushforward adjunction. It

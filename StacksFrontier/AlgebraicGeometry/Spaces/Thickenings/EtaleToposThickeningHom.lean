@@ -53,10 +53,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 a thickening `i : X ⟶ X'` and an étale scheme chart `U` of `X'`, the projection
 `U ×_{X'} X ⟶ U` is a surjective morphism of schemes, being a base change of `i`. -/
 theorem surjective_projection_of_isThickeningHom (hi : IsThickeningHom B S hS i)
-    (U : SmallEtale B S hS X'.1) :
+    (U : SmallEtale B S hS X'.obj) :
     AlgebraicGeometry.Surjective ((BigFppfOver.toScheme B S hS).map
-      (hi.isClosedImmersion.rep.snd U.1.hom)) :=
-  hi.surjective.property_snd U.1.hom
+      (hi.isClosedImmersion.rep.snd U.obj.hom)) :=
+  hi.surjective.property_snd U.obj.hom
 
 /-- **Base change of étale scheme charts along a thickening is faithful.** This is
 `AlgebraicGeometry.Space.thickeningChartBaseChange_faithful` for a thickening in the morphism
@@ -67,52 +67,52 @@ theorem smallBaseChange_faithful_of_isThickeningHom (hi : IsThickeningHom B S hS
   map_injective {V W} k₁ k₂ e := by
     have hW := W.property.rep
     have hetale : AlgebraicGeometry.Etale ((BigFppfOver.toScheme B S hS).map
-        (hW.snd V.1.hom)) := W.property.property_snd V.1.hom
-    have hcond : ∀ k : V ⟶ W, yoneda.map k.hom.left ≫ W.1.hom =
-        yoneda.map (𝟙 V.1.left) ≫ V.1.hom := fun k ↦ by simp
+        (hW.snd V.obj.hom)) := W.property.property_snd V.obj.hom
+    have hcond : ∀ k : V ⟶ W, yoneda.map k.hom.left ≫ W.obj.hom =
+        yoneda.map (𝟙 V.obj.left) ≫ V.obj.hom := fun k ↦ by simp
     have hfst : ∀ k : V ⟶ W,
-        hW.lift' k.hom.left (𝟙 V.1.left) (hcond k) ≫ hW.fst' V.1.hom = k.hom.left :=
+        hW.lift' k.hom.left (𝟙 V.obj.left) (hcond k) ≫ hW.fst' V.obj.hom = k.hom.left :=
       fun k ↦ hW.lift'_fst _ _ _
     have hsnd : ∀ k : V ⟶ W,
-        hW.lift' k.hom.left (𝟙 V.1.left) (hcond k) ≫ hW.snd V.1.hom = 𝟙 V.1.left :=
+        hW.lift' k.hom.left (𝟙 V.obj.left) (hcond k) ≫ hW.snd V.obj.hom = 𝟙 V.obj.left :=
       fun k ↦ hW.lift'_snd _ _ _
-    have he : hi.isClosedImmersion.rep.snd V.1.hom ≫ k₁.hom.left =
-        hi.isClosedImmersion.rep.snd V.1.hom ≫ k₂.hom.left := by
+    have he : hi.isClosedImmersion.rep.snd V.obj.hom ≫ k₁.hom.left =
+        hi.isClosedImmersion.rep.snd V.obj.hom ≫ k₂.hom.left := by
       rw [← smallBaseChange_map_snd B S hS i hi.isClosedImmersion.rep k₁,
         ← smallBaseChange_map_snd B S hS i hi.isClosedImmersion.rep k₂, e]
-    have hcomm : hi.isClosedImmersion.rep.snd V.1.hom ≫
-          hW.lift' k₁.hom.left (𝟙 V.1.left) (hcond k₁) =
-        hi.isClosedImmersion.rep.snd V.1.hom ≫
-          hW.lift' k₂.hom.left (𝟙 V.1.left) (hcond k₂) := by
+    have hcomm : hi.isClosedImmersion.rep.snd V.obj.hom ≫
+          hW.lift' k₁.hom.left (𝟙 V.obj.left) (hcond k₁) =
+        hi.isClosedImmersion.rep.snd V.obj.hom ≫
+          hW.lift' k₂.hom.left (𝟙 V.obj.left) (hcond k₂) := by
       refine hW.hom_ext' ?_ ?_
       · rw [Category.assoc, Category.assoc, hfst k₁, hfst k₂, he]
       · rw [Category.assoc, Category.assoc, hsnd k₁, hsnd k₂]
-    have hsection : hW.lift' k₁.hom.left (𝟙 V.1.left) (hcond k₁) =
-        hW.lift' k₂.hom.left (𝟙 V.1.left) (hcond k₂) := by
+    have hsection : hW.lift' k₁.hom.left (𝟙 V.obj.left) (hcond k₁) =
+        hW.lift' k₂.hom.left (𝟙 V.obj.left) (hcond k₂) := by
       refine (BigFppfOver.toScheme B S hS).map_injective ?_
       refine Stacks.Etale.hom_ext_of_surjective
         ((BigFppfOver.toScheme B S hS).map
-          (hi.isClosedImmersion.rep.snd V.1.hom))
+          (hi.isClosedImmersion.rep.snd V.obj.hom))
         (surjective_projection_of_isThickeningHom B S hS hi V).surj
-        ((BigFppfOver.toScheme B S hS).map (hW.snd V.1.hom)) _ _ ?_ ?_
+        ((BigFppfOver.toScheme B S hS).map (hW.snd V.obj.hom)) _ _ ?_ ?_
       · rw [← (BigFppfOver.toScheme B S hS).map_comp,
           ← (BigFppfOver.toScheme B S hS).map_comp, hsnd k₁, hsnd k₂]
       · rw [← (BigFppfOver.toScheme B S hS).map_comp,
           ← (BigFppfOver.toScheme B S hS).map_comp, hcomm]
     refine ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _ ?_)
     rw [← hfst k₁, ← hfst k₂]
-    exact congrArg (fun t ↦ t ≫ hW.fst' V.1.hom) hsection
+    exact congrArg (fun t ↦ t ≫ hW.fst' V.obj.hom) hsection
 
 
 /-- **Base change along a thickening neither creates nor destroys coverings.** This is
 `AlgebraicGeometry.Space.functorPushforward_mem_smallEtaleTopology_iff_of_isThickening` for a
 thickening in the morphism form, with the same proof. -/
 theorem functorPushforward_mem_smallEtaleTopology_iff_of_isThickeningHom
-    (hi : IsThickeningHom B S hS i) (U : SmallEtale B S hS X'.1) (R : Sieve U) :
+    (hi : IsThickeningHom B S hS i) (U : SmallEtale B S hS X'.obj) (R : Sieve U) :
     R.functorPushforward (smallBaseChange B S hS i hi.isClosedImmersion.rep) ∈
-        SmallEtale.topology B S hS X.1
+        SmallEtale.topology B S hS X.obj
           ((smallBaseChange B S hS i hi.isClosedImmersion.rep).obj U) ↔
-      R ∈ SmallEtale.topology B S hS X'.1 U := by
+      R ∈ SmallEtale.topology B S hS X'.obj U := by
   rw [SmallEtale.mem_topology_iff_exists_mem_range,
     SmallEtale.mem_topology_iff_exists_mem_range]
   have hcomp : ∀ {A₁ A₂ A₃ : BigFppfOver B S hS} (p : A₁ ⟶ A₂) (q : A₂ ⟶ A₃)
@@ -126,24 +126,24 @@ theorem functorPushforward_mem_smallEtaleTopology_iff_of_isThickeningHom
     obtain ⟨z, hz⟩ := (surjective_projection_of_isThickeningHom B S hS hi U).surj u
     obtain ⟨W', m, ⟨V, g, k, hgR, hm⟩, w, hw⟩ := h z
     refine ⟨V, g, hgR, (BigFppfOver.toScheme B S hS).map (k.hom.left ≫
-      hi.isClosedImmersion.rep.snd V.1.hom) w, ?_⟩
+      hi.isClosedImmersion.rep.snd V.obj.hom) w, ?_⟩
     have hmleft : m.hom.left =
         k.hom.left ≫ ((smallBaseChange B S hS i hi.isClosedImmersion.rep).map g).hom.left :=
       congrArg (fun t : W' ⟶ (smallBaseChange B S hS i hi.isClosedImmersion.rep).obj U ↦
         t.hom.left) hm
-    have hmor : (k.hom.left ≫ hi.isClosedImmersion.rep.snd V.1.hom) ≫ g.hom.left =
-        m.hom.left ≫ hi.isClosedImmersion.rep.snd U.1.hom := by
+    have hmor : (k.hom.left ≫ hi.isClosedImmersion.rep.snd V.obj.hom) ≫ g.hom.left =
+        m.hom.left ≫ hi.isClosedImmersion.rep.snd U.obj.hom := by
       rw [hmleft]
       exact (Category.assoc _ _ _).trans <| (congrArg (k.hom.left ≫ ·)
         (smallBaseChange_map_snd B S hS i hi.isClosedImmersion.rep g).symm).trans
         (Category.assoc _ _ _).symm
     exact (hcomp _ _ w).symm.trans <| (congrArg (fun t ↦ (BigFppfOver.toScheme B S hS).map t w)
       hmor).trans <| (hcomp _ _ w).trans <|
-      (congrArg ((BigFppfOver.toScheme B S hS).map (hi.isClosedImmersion.rep.snd U.1.hom))
+      (congrArg ((BigFppfOver.toScheme B S hS).map (hi.isClosedImmersion.rep.snd U.obj.hom))
         hw).trans hz
   · intro h z
     obtain ⟨V, g, hgR, v, hvz⟩ := h ((BigFppfOver.toScheme B S hS).map
-      (hi.isClosedImmersion.rep.snd U.1.hom) z)
+      (hi.isClosedImmersion.rep.snd U.obj.hom) z)
     obtain ⟨w, hw, -⟩ := Scheme.exists_preimage_of_isPullback
       (representablePullbackMap_isPullback_scheme B S hS i
         hi.isClosedImmersion.rep g) z v hvz.symm
@@ -158,7 +158,7 @@ fullness are Stacks 04E5 for the closed immersion `i`; faithfulness and the cove
 that `i` is surjective after base change. -/
 theorem smallBaseChange_isDenseSubsite_of_isThickeningHom (hi : IsThickeningHom B S hS i) :
     (smallBaseChange B S hS i hi.isClosedImmersion.rep).IsDenseSubsite
-      (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj) :=
   let := smallBaseChange_isCoverDense_of_isClosedImmersion B S hS i hi.isClosedImmersion
   let := smallBaseChange_isLocallyFull_of_isClosedImmersion B S hS i hi.isClosedImmersion
   let := smallBaseChange_faithful_of_isThickeningHom B S hS hi
@@ -169,7 +169,7 @@ theorem smallBaseChange_isDenseSubsite_of_isThickeningHom (hi : IsThickeningHom 
 charts along a thickening have limits in any category with limits of `u`-small shapes. -/
 theorem hasLimitsOfShape_structuredArrow_smallBaseChange_of_isThickeningHom
     (hi : IsThickeningHom B S hS i) (A : Type w) [Category.{w'} A] [HasLimitsOfSize.{u, u} A]
-    (W : (SmallEtale B S hS X.1)ᵒᵖ) :
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
     HasLimitsOfShape (StructuredArrow W (smallBaseChange B S hS i hi.isClosedImmersion.rep).op)
       A :=
   have : EssentiallySmall.{u}
@@ -185,7 +185,7 @@ theorem isEquivalence_sheafPushforward_smallBaseChange_of_isThickeningHom
     (hi : IsThickeningHom B S hS i) (A : Type w) [Category.{w'} A] [HasLimitsOfSize.{u, u} A] :
     letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
     ((smallBaseChange B S hS i hi.isClosedImmersion.rep).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1)).IsEquivalence :=
+        (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj)).IsEquivalence :=
   let := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
   let := hasLimitsOfShape_structuredArrow_smallBaseChange_of_isThickeningHom B S hS hi A
   inferInstance
@@ -196,10 +196,10 @@ along base change of étale scheme charts is an equivalence from sheaves of `R`-
 of modules over the restricted ring on the small étale site of `X'`. In the proof of Stacks 0DLL,
 `R` is the square-zero extension `O₀[V]` of the structure sheaf of `X₀`. -/
 noncomputable def thickeningHomModuleEquivalence (hi : IsThickeningHom B S hS i)
-    (R : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}) :
+    (R : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}) :
     letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
     SheafOfModules.{u} R ≌ SheafOfModules.{u} (Stacks.DenseSubsiteModules.ringRestriction
-      (SmallEtale.topology B S hS X'.1) (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS X'.obj) (SmallEtale.topology B S hS X.obj)
       (smallBaseChange B S hS i hi.isClosedImmersion.rep) R) :=
   letI := smallBaseChange_isDenseSubsite_of_isThickeningHom B S hS hi
   letI := isEquivalence_sheafPushforward_smallBaseChange_of_isThickeningHom B S hS hi

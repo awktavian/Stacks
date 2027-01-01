@@ -157,7 +157,7 @@ lemma exists_isAffineOpen_and_isIntegral_app_of_cofiltered
   have : ∀ j : I, QuasiSeparatedSpace ↥(((Functor.const I).obj S).obj j) :=
     fun _ ↦ inferInstanceAs (QuasiSeparatedSpace ↥S)
   have hUcpt : IsCompact ((t.app i ⁻¹ᵁ V : (D.obj i).Opens) : Set (D.obj i)) :=
-    QuasiCompact.isCompact_preimage (f := t.app i) _ V.2 hV.isCompact
+    QuasiCompact.isCompact_preimage (f := t.app i) _ V.is_open' hV.isCompact
   have hlim : IsAffineOpen (c.π.app i ⁻¹ᵁ (t.app i ⁻¹ᵁ V)) := by
     rw [← Scheme.Hom.comp_preimage, ← hf i]; exact hV.preimage f
   obtain ⟨j₀, g₀, haff₀⟩ :=
@@ -241,7 +241,7 @@ lemma Scheme.exists_isFinite_app_of_isLimit_of_cofiltered {I : Type u} [Category
   classical
   obtain ⟨i₁⟩ := IsCofiltered.nonempty (C := I)
   obtain ⟨σ, hσ⟩ := isCompact_univ.elim_finite_subcover
-    (fun U : S.affineOpens ↦ ((U : S.Opens) : Set S)) (fun U ↦ (U : S.Opens).2) (by
+    (fun U : S.affineOpens ↦ ((U : S.Opens) : Set S)) (fun U ↦ (U : S.Opens).is_open') (by
       intro x _
       have h : x ∈ (⨆ U : S.affineOpens, (U : S.Opens)) := by
         rw [iSup_affineOpens_eq_top S]; trivial
@@ -249,11 +249,11 @@ lemma Scheme.exists_isFinite_app_of_isLimit_of_cofiltered {I : Type u} [Category
   have key : ∀ U : S.affineOpens, ∃ (j : I) (_ : j ⟶ i₁),
       IsAffineOpen (t.app j ⁻¹ᵁ (U : S.Opens)) ∧
         RingHom.IsIntegral (((t.app j).app (U : S.Opens)).hom) :=
-    fun U ↦ exists_isAffineOpen_and_isIntegral_app_of_cofiltered D t c hc f hf i₁ U U.2
+    fun U ↦ exists_isAffineOpen_and_isIntegral_app_of_cofiltered D t c hc f hf i₁ U U.property
   choose jU _ hjU using key
   obtain ⟨k, T⟩ := IsCofiltered.inf_objs_exists (σ.image jU)
   refine ⟨k, (IsFinite.iff_isIntegralHom_and_locallyOfFiniteType _).mpr ⟨?_, inferInstance⟩⟩
-  refine isIntegralHom_of_iSup_eq_top _ (fun U : {U // U ∈ σ} ↦ ((U.1 : S.Opens))) ?_ ?_
+  refine isIntegralHom_of_iSup_eq_top _ (fun U : {U // U ∈ σ} ↦ ((U.val : S.Opens))) ?_ ?_
   · refine TopologicalSpace.Opens.ext ?_
     rw [TopologicalSpace.Opens.coe_iSup]
     refine Set.eq_univ_of_univ_subset (hσ.trans ?_)
@@ -261,16 +261,16 @@ lemma Scheme.exists_isFinite_app_of_isLimit_of_cofiltered {I : Type u} [Category
     intro U hU
     exact Set.subset_iUnion_of_subset ⟨U, hU⟩ le_rfl
   · intro U
-    obtain ⟨h⟩ := T (Finset.mem_image_of_mem _ U.2)
-    show IsIntegralHom (t.app k ∣_ ((U.1 : S.Opens)))
-    have : IsAffine ((U.1 : S.Opens)).toScheme := U.1.2
-    have hA : IsAffineOpen (t.app k ⁻¹ᵁ ((U.1 : S.Opens))) := by
+    obtain ⟨h⟩ := T (Finset.mem_image_of_mem _ U.property)
+    show IsIntegralHom (t.app k ∣_ ((U.val : S.Opens)))
+    have : IsAffine ((U.val : S.Opens)).toScheme := U.val.property
+    have hA : IsAffineOpen (t.app k ⁻¹ᵁ ((U.val : S.Opens))) := by
       rw [preimage_app_eq_map_preimage D t h]
-      exact (hjU U.1).1.preimage (D.map h)
-    have hI : RingHom.IsIntegral (((t.app k).app ((U.1 : S.Opens))).hom) := by
+      exact (hjU U.val).1.preimage (D.map h)
+    have hI : RingHom.IsIntegral (((t.app k).app ((U.val : S.Opens))).hom) := by
       rw [← map_comp_app D t h, Scheme.Hom.comp_app_hom]
-      exact RingHom.isIntegral_stableUnderComposition _ _ (hjU U.1).2
-        (IsFinite.finite_app (D.map h) _ (hjU U.1).1).to_isIntegral
+      exact RingHom.isIntegral_stableUnderComposition _ _ (hjU U.val).2
+        (IsFinite.finite_app (D.map h) _ (hjU U.val).1).to_isIntegral
     exact isIntegralHom_of_isAffine _ hA (isIntegral_app_top_morphismRestrict _ _ hI)
 
 /-- **Stacks 09ZN** with the index universes independent of the scheme universe: some member of a

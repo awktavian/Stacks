@@ -158,10 +158,11 @@ theorem pullbackAway_restrictCoord_coord (hgen : Algebra.adjoin (𝒜 0) ((𝒜 
       ProjectiveSpectrum.basicOpen 𝒜 ((y i : A))) {W : X.Opens}
     (hleg : W ≤ α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 g)
     (hle : W ≤ α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 ((y i : A))) (k : ι) :
-    pullbackAway 𝒜 α hleg (Stacks.OverlapFraction.restrictCoord 𝒜 (y i).2 hg hdg hgq
-        (Away.mk 𝒜 (y i).2 1 ((y k : A)) (by simpa using (y k).2))) =
+    pullbackAway 𝒜 α hleg (Stacks.OverlapFraction.restrictCoord 𝒜 (y i).property hg hdg hgq
+        (Away.mk 𝒜 (y i).property 1 ((y k : A)) (by simp))) =
       resO (hle.trans (preimage_basicOpen_le_nvCover 𝒜 α hgen e y s hs i)) (ratio s i k) := by
-  rw [pullbackAway_degreeZeroRingMap 𝒜 α ⟨1, Nat.one_pos, (y i).2⟩ ⟨dg, hdg, hg⟩ hgq hleg hle,
+  rw [pullbackAway_degreeZeroRingMap 𝒜 α ⟨1, Nat.one_pos, (y i).property⟩ ⟨dg, hdg, hg⟩ hgq
+      hleg hle,
     resO_ratio_eq_pullbackAwayCoord_of_le_preimage 𝒜 α hgen e y s hs i k hle]
   rfl
 
@@ -194,7 +195,7 @@ theorem pullbackAway_mk_mem_closure_overlap (hgen : Algebra.adjoin (𝒜 0) ((�
                 (ratio s i m)) ∪
           {pullbackAway 𝒜 α hleg
             (Away.mk 𝒜 hg 1 ((y i : A) ^ dg)
-              (by simpa using SetLike.pow_mem_graded dg (y i).2))}) := by
+              (by simpa using SetLike.pow_mem_graded dg (y i).property))}) := by
   classical
   set T : Set Γ(X, W) :=
     (Set.range (fun r : 𝒜 0 =>
@@ -204,13 +205,13 @@ theorem pullbackAway_mk_mem_closure_overlap (hgen : Algebra.adjoin (𝒜 0) ((�
             (ratio s i m)) ∪
       {pullbackAway 𝒜 α hleg
         (Away.mk 𝒜 hg 1 ((y i : A) ^ dg)
-          (by simpa using SetLike.pow_mem_graded dg (y i).2))} with hT
+          (by simpa using SetLike.pow_mem_graded dg (y i).property))} with hT
   set u : Set (Away 𝒜 g) :=
     (Set.range (algebraMap (𝒜 0) (Away 𝒜 g)) ∪
-        Set.range (fun m : ι => Stacks.OverlapFraction.restrictCoord 𝒜 (y i).2 hg hdg hgq
-          (Away.mk 𝒜 (y i).2 1 ((y m : A)) (by simp)))) ∪
+        Set.range (fun m : ι => Stacks.OverlapFraction.restrictCoord 𝒜 (y i).property hg hdg hgq
+          (Away.mk 𝒜 (y i).property 1 ((y m : A)) (by simp)))) ∪
       {Away.mk 𝒜 hg 1 ((y i : A) ^ dg)
-        (by simpa using SetLike.pow_mem_graded dg (y i).2)} with hu
+        (by simpa using SetLike.pow_mem_graded dg (y i).property)} with hu
   have hgenmap : ∀ z ∈ u, pullbackAway 𝒜 α hleg z ∈ Subring.closure T := by
     rw [hu]
     rintro z ((⟨r, rfl⟩ | ⟨m, rfl⟩) | rfl)
@@ -223,7 +224,7 @@ theorem pullbackAway_mk_mem_closure_overlap (hgen : Algebra.adjoin (𝒜 0) ((�
   have hsub : Subring.closure u ≤ Subring.comap (pullbackAway 𝒜 α hleg) (Subring.closure T) :=
     Subring.closure_le.mpr fun z hz => Subring.mem_comap.mpr (hgenmap z hz)
   exact hsub (Stacks.OverlapFraction.mk_mem_closure_mk 𝒜 (fun j => ((y j : A)))
-    (fun j => (y j).2) i hg hdg hgq hb hbmem)
+    (fun j => (y j).property) i hg hdg hgq hb hbmem)
 
 end Family
 
@@ -284,7 +285,7 @@ theorem pullbackAway_mk_mem_closure_overlap_base
           {pullbackAway ((symAlgebra E).grading (⊤ : S.Opens)) α hleg
             (Away.mk ((symAlgebra E).grading (⊤ : S.Opens)) hg 1
               ((y i : (symAlgebra E).sectionRing ⊤) ^ dg)
-              (by simpa using SetLike.pow_mem_graded dg (y i).2))}) := by
+              (by simpa using SetLike.pow_mem_graded dg (y i).property))}) := by
   refine Subring.closure_mono
     (Set.union_subset_union_left _ (Set.union_subset_union_left _ ?_))
     (pullbackAway_mk_mem_closure_overlap ((symAlgebra E).grading (⊤ : S.Opens)) α hgen ee y s hsy

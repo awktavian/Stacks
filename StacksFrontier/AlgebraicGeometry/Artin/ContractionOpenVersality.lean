@@ -61,11 +61,11 @@ theorem hasOpenVersality_of_formallySmooth_near
     LocallyNoetherianOver.HasOpenVersality B S hS (contractionFunctor c) := by
   intro U hU x hx u₀ hu₀ hver
   subst hx
-  by_cases hZ : (Space.pointsEquivScheme B S hS x.unop.1.unop.obj).symm u₀ ∈
-      (x.unop.2 : Triple c x.unop.1.unop.obj).Z
-  · obtain ⟨V₀, ι₀, hι₀, hO, hFS⟩ := hsm x.unop.1.unop.obj (x.unop.2 : Triple c _).Z
-      (x.unop.2 : Triple c _).xhat u₀ hU (x.unop.2 : Triple c _).isClosed_Z
-      (x.unop.2 : Triple c _).adic_xhat hu₀ hZ
+  by_cases hZ : (Space.pointsEquivScheme B S hS x.unop.obj.unop.obj).symm u₀ ∈
+      (x.unop.val : Triple c x.unop.obj.unop.obj).Z
+  · obtain ⟨V₀, ι₀, hι₀, hO, hFS⟩ := hsm x.unop.obj.unop.obj (x.unop.val : Triple c _).Z
+      (x.unop.val : Triple c _).xhat u₀ hU (x.unop.val : Triple c _).isClosed_Z
+      (x.unop.val : Triple c _).adic_xhat hu₀ hZ
       ((isVersalAt_iff_isVersalAtCompletion c x u₀ hZ).1 hver)
     exact exists_isVersalAt_of_mem_of_formallySmooth c x hU u₀ hZ V₀ ι₀ hι₀ hO hFS
   · exact exists_isVersalAt_of_not_mem c x hU u₀ hu₀ hZ hver
@@ -91,13 +91,13 @@ theorem hasOpenVersality_of_formallySmooth_near_closedPoint
     LocallyNoetherianOver.HasOpenVersality B S hS (contractionFunctor c) := by
   intro U hU x hx u₀ hu₀ hver
   subst hx
-  by_cases hZ : (Space.pointsEquivScheme B S hS x.unop.1.unop.obj).symm u₀ ∈
-      (x.unop.2 : Triple c x.unop.1.unop.obj).Z
-  · have hu₀' : u₀ ∈ Scheme.finiteTypePoints x.unop.1.unop.obj.left.obj := hu₀
+  by_cases hZ : (Space.pointsEquivScheme B S hS x.unop.obj.unop.obj).symm u₀ ∈
+      (x.unop.val : Triple c x.unop.obj.unop.obj).Z
+  · have hu₀' : u₀ ∈ Scheme.finiteTypePoints x.unop.obj.unop.obj.left.obj := hu₀
     rw [Scheme.finiteTypePoints_eq_iUnion_opens] at hu₀'
     obtain ⟨O, p, hpc, hpu⟩ := Set.mem_iUnion.mp hu₀'
     let x₁ := restrictElement c x O
-    let ι₁ := BigFppfOver.openSubHom B S hS x.unop.1.unop.obj O
+    let ι₁ := BigFppfOver.openSubHom B S hS x.unop.obj.unop.obj O
     let j := ((Over.post B.inclusion).map ι₁).left
     have : _root_.AlgebraicGeometry.IsOpenImmersion j :=
       inferInstanceAs (_root_.AlgebraicGeometry.IsOpenImmersion O.ι)
@@ -111,29 +111,29 @@ theorem hasOpenVersality_of_formallySmooth_near_closedPoint
       rw [← hjU]
       exact @locallyOfFiniteType_comp _ _ _ j _
         (inferInstanceAs (LocallyOfFiniteType O.ι)) hU
-    have hZ₁ : (Space.pointsEquivScheme B S hS x₁.unop.1.unop.obj).symm u₁ ∈
-        (x₁.unop.2 : Triple c x₁.unop.1.unop.obj).Z := by
-      show Space.pointsMap B S hS _ (yoneda.map ι₁)
-        ((Space.pointsEquivScheme B S hS _).symm u₁) ∈ (x.unop.2 : Triple c _).Z
+    have hZ₁ : (Space.pointsEquivScheme B S hS x₁.unop.obj.unop.obj).symm u₁ ∈
+        (x₁.unop.val : Triple c x₁.unop.obj.unop.obj).Z := by
+      change Space.pointsMap B S hS _ (yoneda.map ι₁)
+        ((Space.pointsEquivScheme B S hS _).symm u₁) ∈ (x.unop.val : Triple c _).Z
       have h : Space.pointsMap B S hS _ (yoneda.map ι₁)
           ((Space.pointsEquivScheme B S hS _).symm u₁) =
-          (Space.pointsEquivScheme B S hS x.unop.1.unop.obj).symm u₀ := by
-        apply (Space.pointsEquivScheme B S hS x.unop.1.unop.obj).injective
+          (Space.pointsEquivScheme B S hS x.unop.obj.unop.obj).symm u₀ := by
+        apply (Space.pointsEquivScheme B S hS x.unop.obj.unop.obj).injective
         refine Eq.trans ?_ ((Space.pointsEquivScheme B S hS _).apply_symm_apply u₀).symm
         rw [← hju]
-        show Space.pointsToScheme B S hS _ _ = _
+        change Space.pointsToScheme B S hS _ _ = _
         rw [Space.pointsToScheme_pointsMap_yoneda]
         exact congrArg _ ((Space.pointsEquivScheme B S hS _).apply_symm_apply u₁)
       rwa [h]
-    obtain ⟨V₀, ι₀, hι₀, hv, hFS⟩ := hsm x₁.unop.1.unop.obj (x₁.unop.2 : Triple c _).Z
-      (x₁.unop.2 : Triple c _).xhat u₁ hU₁ (x₁.unop.2 : Triple c _).isClosed_Z
-      (x₁.unop.2 : Triple c _).adic_xhat (mem_closedPoints_iff.mp hpc) hZ₁
+    obtain ⟨V₀, ι₀, hι₀, hv, hFS⟩ := hsm x₁.unop.obj.unop.obj (x₁.unop.val : Triple c _).Z
+      (x₁.unop.val : Triple c _).xhat u₁ hU₁ (x₁.unop.val : Triple c _).isClosed_Z
+      (x₁.unop.val : Triple c _).adic_xhat (mem_closedPoints_iff.mp hpc) hZ₁
       ((isVersalAt_iff_isVersalAtCompletion c x₁ u₁ hZ₁).1
         ((isVersalAt_restrictElement_iff c x O u₁).2 (hju ▸ hver)))
     obtain ⟨W₁, hW₁, hW₁v⟩ :=
       exists_isVersalAt_of_mem_of_formallySmooth c x₁ hU₁ u₁ hZ₁ V₀ ι₀ hι₀ hv hFS
     refine ⟨⟨j '' (W₁ : Set ((LocallyNoetherianOver.elementsToOver B S hS
-        (contractionFunctor c)).obj x₁).left), j.isOpenEmbedding.isOpenMap _ W₁.2⟩,
+        (contractionFunctor c)).obj x₁).left), j.isOpenEmbedding.isOpenMap _ W₁.is_open'⟩,
       ⟨u₁, hW₁, hju⟩, ?_⟩
     rintro _ ⟨u', hu'W, rfl⟩ hft
     exact (isVersalAt_restrictElement_iff c x O u').1

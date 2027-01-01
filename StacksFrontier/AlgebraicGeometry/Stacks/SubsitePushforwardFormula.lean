@@ -362,7 +362,7 @@ abbrev primedSiteFunctor : FlatFppf B S hS 𝒳 ⥤ FlatFppf B S hS 𝒴 :=
 
 /-- The site functor of **Stacks 07AT** is the restriction of `f` to the flat objects. -/
 lemma siteFunctor_eq_primedSiteFunctor :
-    (siteFunctor B S hS f hf).1 = primedSiteFunctor B S hS f hf :=
+    (siteFunctor B S hS f hf).val = primedSiteFunctor B S hS f hf :=
   rfl
 
 /-- **The primed 2-fibre product `(V ×_{y, 𝒴} 𝒳)'` of the flat-fppf site.** For a flat object
@@ -451,7 +451,7 @@ abbrev primedSiteFunctor : LisseEtale.{u, w} B S hS 𝒳 ⥤ LisseEtale.{u, w} B
 
 /-- The site functor of **Stacks 07AT** is the restriction of `f` to the smooth objects. -/
 lemma siteFunctor_eq_primedSiteFunctor :
-    (siteFunctor.{u, w} B S hS f hf).1 = primedSiteFunctor.{u, w} B S hS f hf :=
+    (siteFunctor.{u, w} B S hS f hf).val = primedSiteFunctor.{u, w} B S hS f hf :=
   rfl
 
 /-- **The primed 2-fibre product `(V ×_{y, 𝒴} 𝒳)'` of the lisse-étale site.** For a smooth object

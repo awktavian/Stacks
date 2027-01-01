@@ -71,21 +71,21 @@ theorem mem_pointsOfDimension {k : ℤ} {x : X} :
 points of relative dimension `k`: the pointwise description of the group of `k`-cycles. -/
 abbrev PointwiseCycleGroup (k : ℤ) : Type u :=
   ↥(locallyFiniteDirectSum X (pointsOfDimension C p k)
-    fun x ↦ MilnorKTheory (X.residueField x.1) 0)
+    fun x ↦ MilnorKTheory (X.residueField x.val) 0)
 
 /-- The integer coefficient function of a pointwise family: the Milnor K-class at a point of
 relative dimension `k` read as an integer, and zero at every other point. -/
 def pointwiseCoeff (k : ℤ) (a : PointwiseCycleGroup C p k) (x : X) : ℤ :=
   open Classical in
   if hx : x ∈ pointsOfDimension C p k then
-    milnorKTheoryZeroAddEquiv (X.residueField x) (a.1 ⟨x, hx⟩)
+    milnorKTheoryZeroAddEquiv (X.residueField x) (a.val ⟨x, hx⟩)
   else 0
 
 /-- At a point of relative dimension `k` the coefficient function of a pointwise family is the
 integer underlying its Milnor K-class there. -/
 theorem pointwiseCoeff_of_mem {k : ℤ} (a : PointwiseCycleGroup C p k) {x : X}
     (hx : x ∈ pointsOfDimension C p k) :
-    pointwiseCoeff C p k a x = milnorKTheoryZeroAddEquiv (X.residueField x) (a.1 ⟨x, hx⟩) := by
+    pointwiseCoeff C p k a x = milnorKTheoryZeroAddEquiv (X.residueField x) (a.val ⟨x, hx⟩) := by
   classical
   simp [pointwiseCoeff, hx]
 
@@ -104,8 +104,8 @@ theorem locallyFiniteSupport_pointwiseCoeff (k : ℤ) (a : PointwiseCycleGroup C
   intro x
   obtain ⟨_, ⟨U, hUaff, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  refine ⟨(U : Set X), U.2.mem_nhds hxU, ?_⟩
-  refine ((a.2 U hUaff.isCompact).image fun y : pointsOfDimension C p k ↦ (y : X)).subset ?_
+  refine ⟨(U : Set X), U.is_open'.mem_nhds hxU, ?_⟩
+  refine ((a.property U hUaff.isCompact).image fun y : pointsOfDimension C p k ↦ (y : X)).subset ?_
   rintro y ⟨hyU, hyne⟩
   have hdim : y ∈ pointsOfDimension C p k := by
     by_contra h
@@ -118,18 +118,18 @@ variable [LocallyOfFiniteType p]
 /-- A cycle of delta-dimension `k` has all its nonzero coefficients at points of relative
 dimension `k`. -/
 theorem mem_pointsOfDimension_of_apply_ne_zero {k : ℤ} (c : CycleGroup C p k) {x : X}
-    (hx : c.1 x ≠ 0) : x ∈ pointsOfDimension C p k :=
+    (hx : c.val x ≠ 0) : x ∈ pointsOfDimension C p k :=
   (mem_pointsOfDimension C p).mpr
-    ((mem_cyclesOfDimension_iff_forall_point C p k c.1).mp c.2 x hx)
+    ((mem_cyclesOfDimension_iff_forall_point C p k c.val).mp c.property x hx)
 
 /-- On a quasi-compact open, only finitely many points of relative dimension `k` carry a nonzero
 coefficient of a given `k`-cycle. -/
 theorem finite_pointsOfDimension_inter_support (k : ℤ) (c : CycleGroup C p k) (U : X.Opens)
     (hU : IsCompact (U : Set X)) :
     {x : pointsOfDimension C p k | (x : X) ∈ (U : Set X) ∧
-      (milnorKTheoryZeroAddEquiv (X.residueField x.1)).symm (c.1 x.1) ≠ 0}.Finite := by
-  have hsupport : ((U : Set X) ∩ Function.support (c.1 : X → ℤ)).Finite :=
-    c.1.locallyFiniteSupport.finite_inter_support_of_isCompact hU
+      (milnorKTheoryZeroAddEquiv (X.residueField x.val)).symm (c.val x.val) ≠ 0}.Finite := by
+  have hsupport : ((U : Set X) ∩ Function.support (c.val : X → ℤ)).Finite :=
+    c.val.locallyFiniteSupport.finite_inter_support_of_isCompact hU
   refine Set.Finite.of_finite_image (f := fun x : pointsOfDimension C p k ↦ (x : X))
     (hsupport.subset ?_) (Set.injOn_of_injective Subtype.val_injective)
   rintro y ⟨x, ⟨hxU, hxne⟩, rfl⟩
@@ -157,7 +157,7 @@ def pointwiseToCycle (k : ℤ) : PointwiseCycleGroup C p k →+ CycleGroup C p k
     by_cases hx : x ∈ pointsOfDimension C p k
     · rw [pointwiseCoeff_of_mem C p (a + b) hx, pointwiseCoeff_of_mem C p a hx,
         pointwiseCoeff_of_mem C p b hx]
-      change milnorKTheoryZeroAddEquiv _ (a.1 ⟨x, hx⟩ + b.1 ⟨x, hx⟩) = _
+      change milnorKTheoryZeroAddEquiv _ (a.val ⟨x, hx⟩ + b.val ⟨x, hx⟩) = _
       simp
     · rw [pointwiseCoeff_of_not_mem C p (a + b) hx, pointwiseCoeff_of_not_mem C p a hx,
         pointwiseCoeff_of_not_mem C p b hx, add_zero]
@@ -165,7 +165,7 @@ def pointwiseToCycle (k : ℤ) : PointwiseCycleGroup C p k →+ CycleGroup C p k
 /-- The pointwise family of Milnor K-classes attached to a `k`-cycle. -/
 def cycleToPointwise (k : ℤ) : CycleGroup C p k →+ PointwiseCycleGroup C p k where
   toFun c :=
-    ⟨fun x ↦ (milnorKTheoryZeroAddEquiv (X.residueField x.1)).symm (c.1 x.1),
+    ⟨fun x ↦ (milnorKTheoryZeroAddEquiv (X.residueField x.val)).symm (c.val x.val),
       fun U hU ↦ finite_pointsOfDimension_inter_support C p k c U hU⟩
   map_zero' := Subtype.ext (funext fun x ↦ by simp)
   map_add' a b := Subtype.ext (funext fun x ↦ by simp)
@@ -173,8 +173,8 @@ def cycleToPointwise (k : ℤ) : CycleGroup C p k →+ PointwiseCycleGroup C p k
 /-- The coordinates of the pointwise family attached to a cycle. -/
 @[simp]
 theorem cycleToPointwise_apply (k : ℤ) (c : CycleGroup C p k) (x : pointsOfDimension C p k) :
-    (cycleToPointwise C p k c).1 x =
-      (milnorKTheoryZeroAddEquiv (X.residueField x.1)).symm (c.1 x.1) :=
+    (cycleToPointwise C p k c).val x =
+      (milnorKTheoryZeroAddEquiv (X.residueField x.val)).symm (c.val x.val) :=
   rfl
 
 /-- **Stacks 0GU2.** The group of `k`-cycles is the locally finite direct sum of the degree-zero
@@ -185,7 +185,7 @@ def pointwiseCycleEquiv (k : ℤ) : CycleGroup C p k ≃+ PointwiseCycleGroup C 
   invFun := pointwiseToCycle C p k
   left_inv c := by
     refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x ↦ ?_)
-    change pointwiseCoeff C p k (cycleToPointwise C p k c) x = c.1 x
+    change pointwiseCoeff C p k (cycleToPointwise C p k c) x = c.val x
     by_cases hx : x ∈ pointsOfDimension C p k
     · rw [pointwiseCoeff_of_mem C p (cycleToPointwise C p k c) hx]
       simp
@@ -194,9 +194,9 @@ def pointwiseCycleEquiv (k : ℤ) : CycleGroup C p k ≃+ PointwiseCycleGroup C 
       exact hx (mem_pointsOfDimension_of_apply_ne_zero C p c (Ne.symm h))
   right_inv a := by
     refine Subtype.ext (funext fun x ↦ ?_)
-    change (milnorKTheoryZeroAddEquiv (X.residueField x.1)).symm
-      (pointwiseCoeff C p k a x.1) = a.1 x
-    rw [pointwiseCoeff_of_mem C p a x.2]
+    change (milnorKTheoryZeroAddEquiv (X.residueField x.val)).symm
+      (pointwiseCoeff C p k a x.val) = a.val x
+    rw [pointwiseCoeff_of_mem C p a x.property]
     simp
   map_add' := (cycleToPointwise C p k).map_add
 
@@ -205,14 +205,14 @@ a point of relative dimension `k` is the coefficient of the cycle there. -/
 @[stacks 0GU2 "the coordinate identification with integer coefficients"]
 theorem pointwiseCycleEquiv_apply (k : ℤ) (c : CycleGroup C p k)
     (x : pointsOfDimension C p k) :
-    milnorKTheoryZeroAddEquiv (X.residueField x.1) ((pointwiseCycleEquiv C p k c).1 x) =
-      c.1 x.1 := by
+    milnorKTheoryZeroAddEquiv (X.residueField x.val) ((pointwiseCycleEquiv C p k c).val x) =
+      c.val x.val := by
   simp [pointwiseCycleEquiv]
 
 /-- The cycle underlying a pointwise family is given by its coefficient function. -/
 @[simp]
 theorem pointwiseCycleEquiv_symm_apply (k : ℤ) (a : PointwiseCycleGroup C p k) (x : X) :
-    ((pointwiseCycleEquiv C p k).symm a).1 x = pointwiseCoeff C p k a x :=
+    ((pointwiseCycleEquiv C p k).symm a).val x = pointwiseCoeff C p k a x :=
   rfl
 
 end Stacks.Chow

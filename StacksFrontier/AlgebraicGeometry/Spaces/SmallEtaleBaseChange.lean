@@ -144,28 +144,28 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A base change along a representable morphism of an étale chart is an étale chart. -/
 theorem isEtaleChart_representablePullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
-    IsEtaleChart B S hS X.1 (CostructuredArrow.mk (hf.fst V.1.hom)) :=
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    IsEtaleChart B S hS X.obj (CostructuredArrow.mk (hf.fst V.obj.hom)) :=
   (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-    (hf.isPullback V.1.hom).flip V.property
+    (hf.isPullback V.obj.hom).flip V.property
 
 /-- The compatibility making the base change of a morphism of étale charts well defined. -/
 theorem representablePullback_lift_cond {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
-    hf.fst V.1.hom ≫ f.hom = yoneda.map (hf.snd V.1.hom ≫ k.hom.left) ≫ W.1.hom := by
-  have hw : yoneda.map k.hom.left ≫ W.1.hom = V.1.hom := CostructuredArrow.w k.hom
-  rw [hf.w V.1.hom, yoneda.map_comp, Category.assoc, hw]
+    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W) :
+    hf.fst V.obj.hom ≫ f.hom = yoneda.map (hf.snd V.obj.hom ≫ k.hom.left) ≫ W.obj.hom := by
+  have hw : yoneda.map k.hom.left ≫ W.obj.hom = V.obj.hom := CostructuredArrow.w k.hom
+  rw [hf.w V.obj.hom, yoneda.map_comp, Category.assoc, hw]
 
 /-- For a morphism `f` whose underlying morphism of presheaves is representable, base change along
 `f` of étale scheme charts of `Y`, as a functor to étale scheme charts of `X`. -/
 @[stacks 03G2 "part (4), base change on scheme charts"]
 noncomputable def smallBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
-    SmallEtale B S hS Y.1 ⥤ SmallEtale B S hS X.1 where
-  obj V := ⟨CostructuredArrow.mk (hf.fst V.1.hom),
+    SmallEtale B S hS Y.obj ⥤ SmallEtale B S hS X.obj where
+  obj V := ⟨CostructuredArrow.mk (hf.fst V.obj.hom),
     isEtaleChart_representablePullback B S hS f hf V⟩
   map {V W} k := ObjectProperty.homMk (CostructuredArrow.homMk
-    (hf.lift (hf.fst V.1.hom) (hf.snd V.1.hom ≫ k.hom.left)
+    (hf.lift (hf.fst V.obj.hom) (hf.snd V.obj.hom ≫ k.hom.left)
       (representablePullback_lift_cond B S hS f hf k))
     (hf.lift_fst _ _ _))
   map_id V := by
@@ -176,9 +176,9 @@ noncomputable def smallBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
 /-- The base change of a morphism of étale charts is compatible with the projections to the
 charts of `Y`. -/
 theorem smallBaseChange_map_snd {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.1} (k : V ⟶ W) :
-    ((smallBaseChange B S hS f hf).map k).hom.left ≫ hf.snd W.1.hom =
-      hf.snd V.1.hom ≫ k.hom.left :=
+    (hf : yoneda.relativelyRepresentable f.hom) {V W : SmallEtale B S hS Y.obj} (k : V ⟶ W) :
+    ((smallBaseChange B S hS f hf).map k).hom.left ≫ hf.snd W.obj.hom =
+      hf.snd V.obj.hom ≫ k.hom.left :=
   hf.lift_snd _ _ _
 
 /-- The cartesian projection from a pulled-back scheme chart to the original chart, viewed as a
@@ -189,12 +189,12 @@ noncomputable def smallBaseChange_projection {X Y : AlgebraicSpaces B S hS} (f :
     (smallBaseChange B S hS f hf ⋙ comparisonFunctor B S hS X) ⋙
         SpacesEtale.toSpaces B S hS X ⟶
       comparisonFunctor B S hS Y ⋙ SpacesEtale.toSpaces B S hS Y where
-  app V := ObjectProperty.homMk (yoneda.map (hf.snd V.1.hom))
+  app V := ObjectProperty.homMk (yoneda.map (hf.snd V.obj.hom))
   naturality {V W} k := by
     refine ObjectProperty.hom_ext _ ?_
     change yoneda.map ((smallBaseChange B S hS f hf).map k).hom.left ≫
-        yoneda.map (hf.snd W.1.hom) =
-      yoneda.map (hf.snd V.1.hom) ≫ yoneda.map k.hom.left
+        yoneda.map (hf.snd W.obj.hom) =
+      yoneda.map (hf.snd V.obj.hom) ≫ yoneda.map k.hom.left
     exact ((yoneda.map_comp _ _).symm.trans
       (congrArg (fun q => yoneda.map q)
         (smallBaseChange_map_snd B S hS f hf k))).trans (yoneda.map_comp _ _)
@@ -202,16 +202,16 @@ noncomputable def smallBaseChange_projection {X Y : AlgebraicSpaces B S hS} (f :
 /-- The base change of an étale scheme chart is cartesian after passage to algebraic spaces. -/
 @[stacks 03G2 "part (4), cartesian scheme-chart base change"]
 theorem smallBaseChange_isPullback {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     IsPullback ((smallBaseChange_projection B S hS f hf).app V)
-      ((smallBaseChange B S hS f hf ⋙ comparisonFunctor B S hS X).obj V).1.hom
-      ((comparisonFunctor B S hS Y).obj V).1.hom f :=
-  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (hf.isPullback V.1.hom).flip
+      ((smallBaseChange B S hS f hf ⋙ comparisonFunctor B S hS X).obj V).obj.hom
+      ((comparisonFunctor B S hS Y).obj V).obj.hom f :=
+  IsPullback.of_map_of_faithful (ObjectProperty.ι _) (hf.isPullback V.obj.hom).flip
 
 /-- The comparison of the two base changes of a single étale chart: both are fibre products of
 the chart along `f`, so they are canonically isomorphic over `X`. -/
 noncomputable def smallBaseChangeComparisonIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     (smallBaseChange B S hS f hf ⋙ comparisonFunctor B S hS X).obj V ≅
       (comparisonFunctor B S hS Y ⋙ (spacesBaseChange B S hS f).functor).obj V :=
   (IsEtaleOver B S hS X).isoMk (Over.isoMk
@@ -222,7 +222,7 @@ noncomputable def smallBaseChangeComparisonIso {X Y : AlgebraicSpaces B S hS} (f
 /-- `AlgebraicGeometry.Space.smallBaseChangeComparisonIso` is compatible with the cartesian
 projections to the original chart. -/
 theorem smallBaseChangeComparisonIso_hom_projection {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     (smallBaseChangeComparisonIso B S hS f hf V).hom.hom.left ≫
         (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V) =
       (smallBaseChange_projection B S hS f hf).app V :=
@@ -230,10 +230,10 @@ theorem smallBaseChangeComparisonIso_hom_projection {X Y : AlgebraicSpaces B S h
 
 /-- `AlgebraicGeometry.Space.smallBaseChangeComparisonIso` is a morphism over `X`. -/
 theorem smallBaseChangeComparisonIso_hom_hom {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     (smallBaseChangeComparisonIso B S hS f hf V).hom.hom.left ≫
-        ((spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj V)).1.hom =
-      ((comparisonFunctor B S hS X).obj ((smallBaseChange B S hS f hf).obj V)).1.hom :=
+        ((spacesBaseChange B S hS f).functor.obj ((comparisonFunctor B S hS Y).obj V)).obj.hom =
+      ((comparisonFunctor B S hS X).obj ((smallBaseChange B S hS f hf).obj V)).obj.hom :=
   (smallBaseChange_isPullback B S hS f hf V).isoIsPullback_hom_snd _ _ _
 
 /-- The square formed by small and spaces-étale base change and the comparison functors commutes
@@ -263,15 +263,15 @@ noncomputable def smallBaseChange_comparison {X Y : AlgebraicSpaces B S hS} (f :
         smallBaseChangeComparisonIso_hom_projection, hn, Category.assoc, hp, ← Category.assoc,
         smallBaseChangeComparisonIso_hom_projection]
     · have hA : ((smallBaseChange B S hS f hf ⋙ comparisonFunctor B S hS X).map k).hom.left ≫
-            ((comparisonFunctor B S hS X).obj ((smallBaseChange B S hS f hf).obj W)).1.hom =
-          ((comparisonFunctor B S hS X).obj ((smallBaseChange B S hS f hf).obj V)).1.hom :=
+            ((comparisonFunctor B S hS X).obj ((smallBaseChange B S hS f hf).obj W)).obj.hom =
+          ((comparisonFunctor B S hS X).obj ((smallBaseChange B S hS f hf).obj V)).obj.hom :=
         Over.w _
       have hB : ((comparisonFunctor B S hS Y ⋙
               (spacesBaseChange B S hS f).functor).map k).hom.left ≫
             ((spacesBaseChange B S hS f).functor.obj
-              ((comparisonFunctor B S hS Y).obj W)).1.hom =
+              ((comparisonFunctor B S hS Y).obj W)).obj.hom =
           ((spacesBaseChange B S hS f).functor.obj
-            ((comparisonFunctor B S hS Y).obj V)).1.hom :=
+            ((comparisonFunctor B S hS Y).obj V)).obj.hom :=
         Over.w _
       rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom,
         Over.comp_left, Over.comp_left, Category.assoc,
@@ -282,7 +282,7 @@ noncomputable def smallBaseChange_comparison {X Y : AlgebraicSpaces B S hS} (f :
 with the cartesian projections to the original chart. -/
 @[stacks 03G2 "part (4), comparison of cartesian projections"]
 theorem smallBaseChange_comparison_projection {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     ((smallBaseChange_comparison B S hS f hf).hom.app V).hom.left ≫
         (spacesBaseChange B S hS f).projection.app ((comparisonFunctor B S hS Y).obj V) =
       (smallBaseChange_projection B S hS f hf).app V :=
@@ -292,22 +292,22 @@ theorem smallBaseChange_comparison_projection {X Y : AlgebraicSpaces B S hS} (f 
 theorem isContinuous_smallBaseChange {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     (smallBaseChange B S hS f hf).IsContinuous
-      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) := by
+      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) := by
   have hcomp : (smallBaseChange B S hS f hf ⋙ comparisonFunctor B S hS X).IsContinuous
-      (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS X) :=
+      (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS X) :=
     Functor.isContinuous_comp' (smallBaseChange_comparison B S hS f hf).symm
-      (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y)
+      (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y)
       (SpacesEtale.topology B S hS X)
   refine ⟨fun G => ?_⟩
-  have e := (sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))).mapIso
+  have e := (sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))).mapIso
     (((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS X.1)
+      (SmallEtale.topology B S hS X.obj)
       (SpacesEtale.topology B S hS X)).objObjPreimageIso G)
   refine (isSheaf_iff_isSheaf_of_type _ _).1
-    ((Presheaf.isSheaf_of_iso_iff (J := SmallEtale.topology B S hS Y.1)
+    ((Presheaf.isSheaf_of_iso_iff (J := SmallEtale.topology B S hS Y.obj)
       (Functor.isoWhiskerLeft (smallBaseChange B S hS f hf).op e)).mp ?_)
   exact (smallBaseChange B S hS f hf ⋙ comparisonFunctor B S hS X).op_comp_isSheaf
-    (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS X) _
+    (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS X) _
 
 /-- Direct-image comparison of the small and spaces-étale cartesian square, obtained by
 applying sheaf pushforward to the canonical isomorphism of sites
@@ -316,27 +316,27 @@ noncomputable def smallBaseChange_pushforward_comparison {X Y : AlgebraicSpaces 
     (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom) :
     letI := isContinuous_smallBaseChange B S hS f hf
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)) ⋙
+        (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)) ⋙
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) ≅
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) ≅
     ((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type (u + 1))
         (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)) ⋙
       (comparisonFunctor B S hS Y).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS Y) :=
+        (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS Y) :=
   letI := isContinuous_smallBaseChange B S hS f hf
   letI := Functor.isContinuous_comp (smallBaseChange B S hS f hf) (comparisonFunctor B S hS X)
-    (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1)
+    (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj)
     (SpacesEtale.topology B S hS X)
   letI := Functor.isContinuous_comp (comparisonFunctor B S hS Y)
-    (spacesBaseChange B S hS f).functor (SmallEtale.topology B S hS Y.1)
+    (spacesBaseChange B S hS f).functor (SmallEtale.topology B S hS Y.obj)
     (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)
   Functor.sheafPushforwardContinuousComp (smallBaseChange B S hS f hf)
-      (comparisonFunctor B S hS X) (Type (u + 1)) (SmallEtale.topology B S hS Y.1)
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X) ≪≫
+      (comparisonFunctor B S hS X) (Type (u + 1)) (SmallEtale.topology B S hS Y.obj)
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X) ≪≫
     Functor.sheafPushforwardContinuousIso (smallBaseChange_comparison B S hS f hf)
-      (Type (u + 1)) (SmallEtale.topology B S hS Y.1) (SpacesEtale.topology B S hS X) ≪≫
+      (Type (u + 1)) (SmallEtale.topology B S hS Y.obj) (SpacesEtale.topology B S hS X) ≪≫
     (Functor.sheafPushforwardContinuousComp (comparisonFunctor B S hS Y)
-      (spacesBaseChange B S hS f).functor (Type (u + 1)) (SmallEtale.topology B S hS Y.1)
+      (spacesBaseChange B S hS f).functor (Type (u + 1)) (SmallEtale.topology B S hS Y.obj)
       (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)).symm
 
 /-- Base change of étale scheme charts is a morphism of small étale sites. -/
@@ -344,7 +344,7 @@ noncomputable def smallBaseChange_pushforward_comparison {X Y : AlgebraicSpaces 
 theorem smallBaseChange_isMorphismOfSites {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : yoneda.relativelyRepresentable f.hom) :
     _root_.IsMorphismOfSites.{u + 1} (smallBaseChange B S hS f hf)
-      (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+      (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   let := isContinuous_smallBaseChange B S hS f hf
   { toIsContinuous := isContinuous_smallBaseChange B S hS f hf
     hasExactLeftAdjoint :=
@@ -352,7 +352,7 @@ theorem smallBaseChange_isMorphismOfSites {X Y : AlgebraicSpaces B S hS} (f : X 
         ⟨(smallToposMorphism B S hS f).adj.ofNatIsoRight
           (((Functor.whiskeringLeft _ _ _).obj
             ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-              (SmallEtale.topology B S hS X.1)
+              (SmallEtale.topology B S hS X.obj)
               (SpacesEtale.topology B S hS X))).preimageIso
             (smallToposMorphism_comparison B S hS f ≪≫
               (smallBaseChange_pushforward_comparison B S hS f hf).symm))⟩,
@@ -366,11 +366,11 @@ noncomputable def smallBaseChange_topos {X Y : AlgebraicSpaces B S hS} (f : X �
     letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
     (smallToposMorphism B S hS f).pushforward ≅
       (smallBaseChange B S hS f hf).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
   ((Functor.whiskeringLeft _ _ _).obj
     ((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X))).preimageIso
+      (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X))).preimageIso
     (smallToposMorphism_comparison B S hS f ≪≫
       (smallBaseChange_pushforward_comparison B S hS f hf).symm)
 
@@ -384,7 +384,7 @@ theorem smallBaseChange_topos_comparison {X Y : AlgebraicSpaces B S hS} (f : X �
     letI := (smallBaseChange_isMorphismOfSites B S hS f hf).toIsContinuous
     (smallBaseChange_topos B S hS f hf).hom.app
         (((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj F) ≫
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj F) ≫
       (smallBaseChange_pushforward_comparison B S hS f hf).hom.app F =
       (smallToposMorphism_comparison B S hS f).hom.app F := by
   dsimp only [smallBaseChange_topos]
@@ -405,11 +405,11 @@ theorem smallToposMorphism_comp_comparison {X Y Z : AlgebraicSpaces B S hS} (f :
         (((spacesBaseChange B S hS f).functor.sheafPushforwardContinuous (Type (u + 1))
           (SpacesEtale.topology B S hS Y) (SpacesEtale.topology B S hS X)).obj F) ≫
       ((comparisonFunctor B S hS Z).sheafPushforwardContinuous (Type (u + 1))
-        (SmallEtale.topology B S hS Z.1) (SpacesEtale.topology B S hS Z)).map
+        (SmallEtale.topology B S hS Z.obj) (SpacesEtale.topology B S hS Z)).map
           ((spacesBaseChange_pushforward_comp B S hS f g).hom.app F) =
     (smallToposMorphism_comp B S hS f g).hom.app
         (((comparisonFunctor B S hS X).sheafPushforwardContinuous (Type (u + 1))
-          (SmallEtale.topology B S hS X.1) (SpacesEtale.topology B S hS X)).obj F) ≫
+          (SmallEtale.topology B S hS X.obj) (SpacesEtale.topology B S hS X)).obj F) ≫
       (smallToposMorphism_comparison B S hS (f ≫ g)).hom.app F :=
   MorphismOfTopoi.transport_comp_pushforward_comparison
     (spacesBaseChange_isMorphismOfSites B S hS f).morphismOfTopoi
@@ -424,8 +424,8 @@ theorem smallToposMorphism_comp_comparison {X Y Z : AlgebraicSpaces B S hS} (f :
 direct-image composition isomorphism `AlgebraicGeometry.Space.smallToposMorphism_comp`. -/
 @[stacks 03G2 "part (3), composition mate coherence"]
 theorem smallToposMorphism_comp_mate {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Sheaf (SmallEtale.topology B S hS Z.1) (Type (u + 1)))
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+    (F : Sheaf (SmallEtale.topology B S hS Z.obj) (Type (u + 1)))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (h : ((MorphismOfTopoi.comp (smallToposMorphism B S hS g)
       (smallToposMorphism B S hS f)).inverseImage).obj F ⟶ G) :
     (smallToposMorphism B S hS (f ≫ g)).adj.homEquiv F G

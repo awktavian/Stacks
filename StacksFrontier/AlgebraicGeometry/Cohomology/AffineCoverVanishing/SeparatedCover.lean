@@ -135,8 +135,8 @@ private lemma isCompact_inf_finsetInf_of_quasiSeparatedSpace [QuasiSeparatedSpac
     (hV : ∀ i, IsCompact (V i : Set X)) (J : Finset ι) :
     IsCompact ((T ⊓ J.inf V : X.Opens) : Set X) :=
   isCompact_inf_finsetInf_of_inter T hT V (fun i T' _ hT' ↦ by
-    simpa using QuasiSeparatedSpace.inter_isCompact (T' : Set X) (V i : Set X) T'.2 hT'
-      (V i).2 (hV i)) J
+    simpa using QuasiSeparatedSpace.inter_isCompact (T' : Set X) (V i : Set X) T'.is_open' hT'
+      (V i).is_open' (hV i)) J
 
 section SeparatedCover
 
@@ -191,7 +191,7 @@ theorem isZero_cohomologyPresheaf_of_finset_separated_cover {ι : Type*} (V : ι
     by_cases hI : I = ∅
     · subst hI
       simpa [Finset.sup_insert, Finset.sup_empty] using hB
-    obtain ⟨b, hb⟩ := Finset.nonempty_iff_ne_empty.mpr hI
+    obtain ⟨b, hb⟩ := Finset.ne_empty_iff_nonempty.mp hI
     have hba : a ≠ b := fun hab ↦ ha (hab ▸ hb)
     have hposd : 1 ≤ d := by
       have h := hd (insert a {b}) (Finset.insert_subset_insert a (by simpa using hb))

@@ -26,7 +26,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar] [Algebra.IsAlgebraic k kbar] [Algebra.IsSeparable k kbar]
   [CompactSpace (kbar ≃ₐ[k] kbar)]
@@ -43,8 +43,8 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 �
 `k̄`, `I` an injective resolution of `(j_! ℱ_M)[0]` and `K` the complex underlying an injective
 resolution of `j_! ℱ_μ`. -/
 theorem isZero_homology_galoisHomOpE_cyclotomic_of_isUnit (hn : IsUnit ((n : ℕ) : kbar))
-    [ConnectedSpace X.1] (x : GeometricPoint X.1)
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     (I : CochainComplex.InjectiveResolution
       ((CochainComplex.singleFunctor (EtaleModules.{u, 0} Λ (Over.mk j.toBase).left) 0).obj
         ((etaleModuleExtensionByZero.{u, 0} Λ j.immersion).obj

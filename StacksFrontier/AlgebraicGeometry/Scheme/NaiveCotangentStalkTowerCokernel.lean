@@ -88,10 +88,7 @@ namespace Stacks.NaiveCotangentTowerStalk
 -- statement about the underlying polynomial rings.
 attribute [local implicit_reducible] Algebra.Generators.toExtension
 
-attribute [local instance 1]
-  Sheaf.hasWeakSheafifyCommRingCat
-  Sheaf.hasSheafifyAddCommGrpCat
-  Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance 1] Sheaf.hasWeakSheafifyCommRingCat
 
 variable {T : TopCat.{u}}
   (A B C : CategoryTheory.Sheaf (Opens.grothendieckTopology T) CommRingCat.{u})

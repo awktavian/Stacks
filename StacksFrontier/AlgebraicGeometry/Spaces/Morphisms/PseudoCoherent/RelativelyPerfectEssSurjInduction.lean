@@ -2,8 +2,7 @@ module
 
 public import
   StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativelyPerfectEssSurjSquare
-public import
-  StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativelyPerfectHomDescentReduction
+public import StacksFrontier.AlgebraicGeometry.Spaces.Morphisms.PseudoCoherent.RelativelyPerfectHomDescentReduction
 public import StacksFrontier.AlgebraicGeometry.Spaces.AlternatingCech.DiagonalComplementQuasiSeparated
 
 /-!
@@ -76,22 +75,23 @@ from Stacks 0DKV). -/
 theorem essSurjOver_of_qcqs (h0DKT : RelativelyPerfectBaseChangeStable B S hS)
     (hloc : EtaleLocalRelativelyPerfect B S hS)
     (hff : ∀ D' : RelativeDescentSituation B S hS hZ I, D'.RelativelyPerfectFullyFaithful)
-    (X' : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X'.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X'.1) (c : X'.1 ⟶ D.Y.obj (op D.i₀))
+    (X' : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X'.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X'.obj) (c : X'.obj ⟶ D.Y.obj (op D.i₀))
     (hleaf : ∀ F : SourceData B S hS D.Y D.limitCone D.i₀, IsAffineSpace B S hS F.X₀ →
-      ∀ t : F.X₀ ⟶ X'.1, F.p₀ = t ≫ c → (D.withSource F).RelativelyPerfectEssentiallySurjective) :
-    D.EssSurjOver c X'.1 (𝟙 X'.1) := by
+      ∀ t : F.X₀ ⟶ X'.obj, F.p₀ = t ≫ c → (D.withSource F).RelativelyPerfectEssentiallySurjective) :
+    D.EssSurjOver c X'.obj (𝟙 X'.obj) := by
   refine qcqs_induction_on_self B S hS hZ X' hqc hqs (D.EssSurjOver c) ?_ ?_
   · intro V hV F e he hp
-    exact hleaf F (hV.of_iso (@asIso _ _ _ _ e he).symm) (e ≫ V.1.hom.hom)
+    exact hleaf F (hV.of_iso (@asIso _ _ _ _ e he).symm) (e ≫ V.obj.hom.hom)
       (hp.trans (Category.assoc _ _ _).symm)
   · intro W V U f hf hsq _ hWqs hUqc hVaff hPU hPV _ F e he hp
     let D' := D.withSource F
     have hF₀ : IsAbsolutelyQuasiSeparated B S hS hZ F.X₀ :=
       D'.initial_isAbsolutelyQuasiSeparated
-    have hsq' : IsElementaryDistinguishedSquare B S hS D'.initialSource.2 (U.preimage e)
+    have hsq' : IsElementaryDistinguishedSquare B S hS D'.initialSource.property (U.preimage e)
         (pullback.snd f e) :=
-      isElementaryDistinguishedSquare_preimage B S hS W.1.left.2 F.initial_isAlgebraicSpace U f
+      isElementaryDistinguishedSquare_preimage B S hS W.obj.left.property
+        F.initial_isAlgebraicSpace U f
         hsq e
     have hU₁ : IsIso (U.fromPreimage e) :=
       (Subfunctor.isPullback_preimage e U).isIso_fst_of_isIso
@@ -110,7 +110,7 @@ theorem essSurjOver_of_qcqs (h0DKT : RelativelyPerfectBaseChangeStable B S hS)
     have hfpV : IsFinitePresentation B S hS (pullback.snd f e) :=
       isFinitePresentation_of_isEtale_of_qcqs hsq'.isAlgebraicSpace F.initial_isAlgebraicSpace
         hF₀ hVaff'.isQuasiCompactSpace (hVaff'.isAbsolutelyQuasiSeparated B S hS hZ) hsq'.isEtale
-    have hPalg := (edsInter B S hS (W := D'.initialSource) hsq').2
+    have hPalg := (edsInter B S hS (W := D'.initialSource) hsq').property
     have hPqc : IsQuasiCompactSpace B S hS
         (pullback (U.preimage e).ι (pullback.snd f e)) := by
       have hq : IsQuasiCompact B S hS

@@ -102,6 +102,8 @@ the scalars, and the semilinearity bookkeeping of
 * [Stacks Project, Tag 05VQ](https://stacks.math.columbia.edu/tag/05VQ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -173,29 +175,30 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The map of geometric stalks induced by a map of modules -/
 
-variable (x : GeometricPoint B S hS X.1)
+variable (x : GeometricPoint B S hS X.obj)
 
 /-- The map `F_x̄ → G_x̄` of geometric stalks induced by a morphism `φ : F ⟶ G` of
 `𝒪_X`-modules, on the underlying additive groups: the map of stalks at the point of the small
 étale site determined by `x̄`, read through the extension of scalars
 `AlgebraicGeometry.Space.geometricModuleStalkAddEquiv` which defines the geometric stalk. -/
-noncomputable def geometricModuleStalkMap {F G : Modules.{u, m} B S hS X.1 X.2} (φ : F ⟶ G) :
+noncomputable def geometricModuleStalkMap {F G : Modules.{u, m} B S hS X.obj X.property}
+    (φ : F ⟶ G) :
     geometricModuleStalk B S hS X x F →+ geometricModuleStalk B S hS X x G :=
   (geometricModuleStalkAddEquiv B S hS X x G).toAddMonoidHom.comp
-    ((Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.1 x X.2)
+    ((Stacks.moduleStalkLargeAddMap (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O φ).comp
       (geometricModuleStalkAddEquiv B S hS X x F).symm.toAddMonoidHom)
 
 /-- The induced map of geometric stalks sends the germ of a section over a small étale
 neighbourhood to the germ of its image.  Germs being jointly surjective, this determines the
 map. -/
-theorem geometricModuleStalkMap_germ {F G : Modules.{u, m} B S hS X.1 X.2} (φ : F ⟶ G)
+theorem geometricModuleStalkMap_germ {F G : Modules.{u, m} B S hS X.obj X.property} (φ : F ⟶ G)
     (N : SmallEtaleNeighborhood x) (s : F.val.obj (op N.chart)) :
     geometricModuleStalkMap B S hS X x φ (geometricModuleStalkGerm B S hS X x F N s) =
       geometricModuleStalkGerm B S hS X x G N ((φ.val.app (op N.chart)).hom s) := by
   exact congrArg (geometricModuleStalkAddEquiv B S hS X x G)
     ((congrArg _ ((geometricModuleStalkAddEquiv B S hS X x F).symm_apply_apply _)).trans
-      (Stacks.moduleStalkLargeAddMap_germ (etaleSitePoint B S hS X.1 x X.2)
+      (Stacks.moduleStalkLargeAddMap_germ (etaleSitePoint B S hS X.obj x X.property)
         (smallEtaleRingedTopos B S hS X).O φ N.chart ⟨N.point, N.point_comp⟩ s))
 
 /-- A subsheaf of `F` killed by `φ : F ⟶ G` has zero geometric stalk at a geometric point where
@@ -203,7 +206,7 @@ the induced map `F_x̄ → G_x̄` is injective: a section of the subsheaf with n
 an image in `F` with zero germ in `G`, hence with zero germ in `F`, hence dying on a smaller
 neighbourhood, where the section it came from dies too. -/
 private theorem not_nontrivial_geometricModuleStalk_of_comp_eq_zero
-    {K F G : Modules.{u, m} B S hS X.1 X.2} (ι : K ⟶ F) [Mono ι] (φ : F ⟶ G)
+    {K F G : Modules.{u, m} B S hS X.obj X.property} (ι : K ⟶ F) [Mono ι] (φ : F ⟶ G)
     (hcomp : ι ≫ φ = 0) (hinj : Function.Injective (geometricModuleStalkMap B S hS X x φ)) :
     ¬ Nontrivial (geometricModuleStalk B S hS X x K) := by
   have : Mono ι.val := (SheafOfModules.forget _).map_mono ι
@@ -232,9 +235,9 @@ It is the term instance search returns, namely `SheafOfModules.instAbelian` fed 
 sheafification instances of `StacksFrontier.AlgebraicGeometry.Spaces.ModulesAbelian`, so nothing is
 changed by using it; see the implementation notes for why the search itself is not used. -/
 @[instance_reducible] public noncomputable def smallEtaleModulesAbelian :
-    Abelian (Modules.{u, u} B S hS X.1 X.2) :=
-  @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.1 X.2)
-    (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.1 X.2)
+    Abelian (Modules.{u, u} B S hS X.obj X.property) :=
+  @SheafOfModules.instAbelian _ _ _ _ (smallEtaleRingedSite_hasSheafify B S hS X.obj X.property)
+    (smallEtaleRingedSite_wEqualsLocallyBijective B S hS X.obj X.property)
 
 attribute [local instance 10000] smallEtaleModulesAbelian in
 /-- **Stacks Project, Tag 0CUR**.
@@ -248,15 +251,15 @@ The proof follows the source: `Ker(φ)` is quasi-coherent by the kernel clause o
 `WeakAss(Ker(φ)) = ∅`, and `Ker(φ)` vanishes by Stacks 0CU0. -/
 @[stacks 0CUR]
 theorem mono_of_stalk_injective_or_notMem_weaklyAssociatedPoints
-    (F G : Modules.{u, u} B S hS X.1 X.2)
+    (F G : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] [G.IsQuasicoherentOnSite] (φ : F ⟶ G)
-    (hφ : ∀ y : points B S hS X.1,
-      (∃ ybar : GeometricPoint B S hS X.1, ybar.LiesOver y ∧
+    (hφ : ∀ y : points B S hS X.obj,
+      (∃ ybar : GeometricPoint B S hS X.obj, ybar.LiesOver y ∧
           Function.Injective (geometricModuleStalkMap B S hS X ybar φ)) ∨
         y ∉ weaklyAssociatedPoints B S hS X F) :
     Mono φ := by
-  have := isQuasicoherentOnSite_kernel_of_quasicoherent B S hS X.1 X.2 φ
-  let σ : ShortComplex (Modules.{u, u} B S hS X.1 X.2) :=
+  have := isQuasicoherentOnSite_kernel_of_quasicoherent B S hS X.obj X.property φ
+  let σ : ShortComplex (Modules.{u, u} B S hS X.obj X.property) :=
     ShortComplex.mk (kernel.ι φ) (cokernel.π (kernel.ι φ)) (cokernel.condition _)
   have hσ : σ.ShortExact :=
     { exact := ShortComplex.exact_of_f_is_kernel σ

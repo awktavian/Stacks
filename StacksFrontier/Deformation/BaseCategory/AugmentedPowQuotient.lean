@@ -84,18 +84,18 @@ public theorem Ideal.isSimpleModule_map_mk_of_inf_eq_bot {R : Type*} [CommRing R
     IsSimpleModule (R ⧸ J) (I.map (Ideal.Quotient.mk J)) := by
   have : RingHomSurjective (Ideal.Quotient.mk J) := ⟨Ideal.Quotient.mk_surjective⟩
   let l : I →ₛₗ[Ideal.Quotient.mk J] (I.map (Ideal.Quotient.mk J)) :=
-    { toFun := fun x => ⟨Ideal.Quotient.mk J x.1, Ideal.mem_map_of_mem _ x.2⟩
-      map_add' := fun x y => Subtype.ext (map_add (Ideal.Quotient.mk J) x.1 y.1)
-      map_smul' := fun r x => Subtype.ext (map_mul (Ideal.Quotient.mk J) r x.1) }
+    { toFun := fun x => ⟨Ideal.Quotient.mk J x.val, Ideal.mem_map_of_mem _ x.property⟩
+      map_add' := fun x y => Subtype.ext (map_add (Ideal.Quotient.mk J) x.val y.val)
+      map_smul' := fun r x => Subtype.ext (map_mul (Ideal.Quotient.mk J) r x.val) }
   refine (l.isSimpleModule_iff_of_bijective ⟨?_, ?_⟩).mp ‹_›
   · intro x y hxy
-    have hmem : x.1 - y.1 ∈ J ⊓ I :=
-      ⟨Ideal.Quotient.eq.mp (congrArg Subtype.val hxy), I.sub_mem x.2 y.2⟩
+    have hmem : x.val - y.val ∈ J ⊓ I :=
+      ⟨Ideal.Quotient.eq.mp (congrArg Subtype.val hxy), I.sub_mem x.property y.property⟩
     rw [hJI, Submodule.mem_bot, sub_eq_zero] at hmem
     exact Subtype.ext hmem
   · intro y
     obtain ⟨a, ha, hay⟩ := Ideal.mem_image_of_mem_map_of_surjective (Ideal.Quotient.mk J)
-      Ideal.Quotient.mk_surjective y.2
+      Ideal.Quotient.mk_surjective y.property
     exact ⟨⟨a, ha⟩, Subtype.ext hay⟩
 
 namespace Deformation

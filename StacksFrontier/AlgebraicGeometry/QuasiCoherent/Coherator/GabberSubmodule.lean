@@ -109,12 +109,12 @@ variable {X : Scheme.{u}}
 generators is `κ`-generated: the affine opens cover `X`, and the generators of the
 presentations are the required local generating families. -/
 theorem isCardinalGenerated_of_exists_presentations (M : X.Modules) (κ : Cardinal.{u})
-    (h : ∀ V : X.affineOpens, ∃ P : (M.over V.1).Presentation,
+    (h : ∀ V : X.affineOpens, ∃ P : (M.over V.val).Presentation,
       Cardinal.mk P.generators.I ≤ κ) :
     SheafOfModules.IsCardinalGenerated (R := X.ringCatSheaf) M κ := by
   choose P hP using h
   exact ⟨{ I := X.affineOpens
-           X := fun V ↦ V.1
+           X := fun V ↦ V.val
            coversTop := (Opens.coversTop_iff _ _).mpr
              (IsOpenCover.mk (iSup_affineOpens_eq_top X))
            generators := fun V ↦ (P V).generators }, hP⟩
@@ -159,14 +159,14 @@ theorem exists_presentation_of_span_eq_top (M : X.Modules) {U : X.Opens} (hU : I
     ((Scheme.Modules.restrictFunctorComp hU.isoSpec.hom hU.fromSpec).app M).symm ≪≫
       (Scheme.Modules.restrictFunctorCongr hU.isoSpec_hom_fromSpec).app M
   refine ⟨presentationOver U M (presentationOfIso iso P2), ?_⟩
-  show Cardinal.mk ↥s' ≤ Cardinal.mk ↥s
+  change Cardinal.mk ↥s' ≤ Cardinal.mk ↥s
   rw [hs']
   exact Cardinal.mk_image_le
 
 /-! ### The subsheaf attached to a compatible family -/
 
 variable (F : X.Modules) [F.IsQuasicoherent]
-  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.1) Γ(F, U.1)) (hN : IsCompatible F N)
+  (N : ∀ U : X.affineOpens, Submodule Γ(X, U.val) Γ(F, U.val)) (hN : IsCompatible F N)
 
 /-- The subsheaf of `F` cut out by a compatible family `N` of submodules of the sections over
 the affine opens, bundled as an object of `X.Modules`. -/
@@ -174,7 +174,7 @@ def gabberModule : X.Modules := (sheafSubmodule F N hN).toSheafOfModules
 
 /-- The underlying section of `F` of a section of `gabberModule F N hN`. -/
 def val {W : X.Opens} (z : Γ(gabberModule F N hN, W)) : Γ(F, W) :=
-  (show ↥(localSections F N W) from z).1
+  (show ↥(localSections F N W) from z).val
 
 /-- Sections of `gabberModule F N hN` are determined by their underlying sections of `F`. -/
 theorem val_inj {W : X.Opens} {z₁ z₂ : Γ(gabberModule F N hN, W)}
@@ -190,18 +190,18 @@ theorem val_mk {W : X.Opens} (s : Γ(F, W)) (hs : IsLocallyIn F N s) :
     val F N hN (mk F N hN s hs) = s := rfl
 
 /-- Over an affine open the sections of `gabberModule F N hN` are the members of `N`. -/
-theorem val_mem (W : X.affineOpens) (z : Γ(gabberModule F N hN, W.1)) :
+theorem val_mem (W : X.affineOpens) (z : Γ(gabberModule F N hN, W.val)) :
     val F N hN z ∈ N W :=
-  (obj_sheafSubmodule F N hN W).le (show ↥(localSections F N W.1) from z).2
+  (obj_sheafSubmodule F N hN W).le (show ↥(localSections F N W.val) from z).property
 
 /-- A member of `N` over an affine open, viewed as a section of `gabberModule F N hN`. -/
-def mkAffine (W : X.affineOpens) (s : Γ(F, W.1)) (hs : s ∈ N W) :
-    Γ(gabberModule F N hN, W.1) :=
-  mk F N hN s (show s ∈ localSections F N W.1 from (obj_sheafSubmodule F N hN W).ge hs)
+def mkAffine (W : X.affineOpens) (s : Γ(F, W.val)) (hs : s ∈ N W) :
+    Γ(gabberModule F N hN, W.val) :=
+  mk F N hN s (show s ∈ localSections F N W.val from (obj_sheafSubmodule F N hN W).ge hs)
 
 /-- The underlying section of `mkAffine F N hN W s hs` is `s`. -/
 @[simp]
-theorem val_mkAffine (W : X.affineOpens) (s : Γ(F, W.1)) (hs : s ∈ N W) :
+theorem val_mkAffine (W : X.affineOpens) (s : Γ(F, W.val)) (hs : s ∈ N W) :
     val F N hN (mkAffine F N hN W s hs) = s := rfl
 
 /-- `val` commutes with scalar multiplication. -/
@@ -282,13 +282,13 @@ theorem isLocalizedModule_gabber {U : X.Opens} (hU : IsAffineOpen U) (a : Γ(X, 
     · obtain ⟨v, hv⟩ := hunit.exists_left_inv
       refine ⟨v • z, ?_⟩
       rw [Module.algebraMap_end_apply]
-      show (X.presheaf.map (homOfLE hle).op a) • v • z = z
+      change (X.presheaf.map (homOfLE hle).op a) • v • z = z
       rw [smul_smul, mul_comm, hv, one_smul]
   · intro z
     have hz : val F N hN z ∈ N ⟨X.basicOpen a, hV⟩ := val_mem F N hN ⟨X.basicOpen a, hV⟩ z
     rw [hkey, Submodule.mem_localized'] at hz
     obtain ⟨m, hm, s, hs⟩ := hz
-    obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (s : Γ(X, U)) a).mp s.2
+    obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff (s : Γ(X, U)) a).mp s.property
     refine ⟨n, mkAffine F N hN ⟨U, hU⟩ m hm, val_inj F N hN ?_⟩
     rw [val_smul', val_restrictₗ, val_mkAffine]
     rw [IsLocalizedModule.mk'_eq_iff] at hs
@@ -313,8 +313,8 @@ theorem gabberModule_isQuasicoherent : (gabberModule F N hN).IsQuasicoherent :=
 Over an affine open `U` the sections of `gabberModule F N hN` are `N U`, which is spanned by
 `T U`, so `exists_presentation_of_span_eq_top` provides a presentation whose generators are
 indexed by (a subset of) `T U`. -/
-theorem isCardinalGenerated_gabberModule (T : ∀ U : X.affineOpens, Set Γ(F, U.1))
-    (hNT : ∀ U, N U = Submodule.span Γ(X, U.1) (T U)) (κ : Cardinal.{u})
+theorem isCardinalGenerated_gabberModule (T : ∀ U : X.affineOpens, Set Γ(F, U.val))
+    (hNT : ∀ U, N U = Submodule.span Γ(X, U.val) (T U)) (κ : Cardinal.{u})
     (hT : ∀ U, Cardinal.mk (T U) ≤ κ) :
     SheafOfModules.IsCardinalGenerated (R := X.ringCatSheaf) (gabberModule F N hN) κ := by
   refine isCardinalGenerated_of_exists_presentations (gabberModule F N hN) κ fun V ↦ ?_
@@ -331,9 +331,9 @@ theorem isCardinalGenerated_gabberModule (T : ∀ U : X.affineOpens, Set Γ(F, U
   refine ⟨P, hP.trans (le_trans ?_ (hT ⟨U, hU'⟩))⟩
   refine Cardinal.mk_le_of_injective
     (f := fun z : {z : Γ(gabberModule F N hN, U) | val F N hN z ∈ T ⟨U, hU'⟩} ↦
-      (⟨val F N hN z.1, z.2⟩ : (T ⟨U, hU'⟩ : Set Γ(F, U)))) ?_
+      (⟨val F N hN z.val, z.property⟩ : (T ⟨U, hU'⟩ : Set Γ(F, U)))) ?_
   intro z₁ z₂ h
-  have h' : val F N hN z₁.1 = val F N hN z₂.1 :=
+  have h' : val F N hN z₁.val = val F N hN z₂.val :=
     congrArg (fun w : (T ⟨U, hU'⟩ : Set Γ(F, U)) ↦ (w : Γ(F, U))) h
   exact Subtype.ext (val_inj F N hN h')
 
@@ -353,14 +353,14 @@ theorem exists_isCardinalGenerated_mem (F : X.Modules) [F.IsQuasicoherent] {U : 
   have hκ : Cardinal.aleph0 ≤ cardinalBound X := aleph0_le_cardinalBound X
   have hXκ : Cardinal.mk X.affineOpens ≤ cardinalBound X := mk_affineOpens_le_cardinalBound X
   have hSsub : ∀ V : X.affineOpens,
-      {y | ∃ h : V.1 ≤ U, F.presheaf.map (homOfLE h).op s = y}.Subsingleton := by
+      {y | ∃ h : V.val ≤ U, F.presheaf.map (homOfLE h).op s = y}.Subsingleton := by
     rintro V y ⟨h1, rfl⟩ z ⟨h2, rfl⟩
     rfl
   obtain ⟨T, hST, hTκ, hTcompat⟩ := exists_bounded_compatible_family F hκ hXκ
-    (fun V ↦ {y | ∃ h : V.1 ≤ U, F.presheaf.map (homOfLE h).op s = y})
+    (fun V ↦ {y | ∃ h : V.val ≤ U, F.presheaf.map (homOfLE h).op s = y})
     fun V ↦ ((hSsub V).finite.lt_aleph0.le).trans hκ
-  set N : ∀ V : X.affineOpens, Submodule Γ(X, V.1) Γ(F, V.1) :=
-    fun V ↦ Submodule.span Γ(X, V.1) (T V) with hNdef
+  set N : ∀ V : X.affineOpens, Submodule Γ(X, V.val) Γ(F, V.val) :=
+    fun V ↦ Submodule.span Γ(X, V.val) (T V) with hNdef
   have hN : IsCompatible F N := isCompatible_span F T hTcompat
   refine ⟨gabberModule F N hN, gabberModule_isQuasicoherent F N hN,
     isCardinalGenerated_gabberModule F N hN T (fun _ ↦ rfl) _ hTκ, ιF F N hN, inferInstance,

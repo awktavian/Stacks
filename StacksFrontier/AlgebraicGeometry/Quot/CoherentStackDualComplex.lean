@@ -34,18 +34,21 @@ duality is then applied.
 * `AlgebraicGeometry.Space.CoherentSituation.exists_isPseudoCoherentFrom_extEquiv`.
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -81,7 +84,7 @@ abbrev baseRing (x : CoherentObject D) : CommRingCat.{u} :=
 theorem hasEtaleLocalProperty_isLocallyNoetherian_space (x : CoherentObject D)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj x.T.left, ⊤)] :
-    HasEtaleLocalProperty B S hS (D.space x.T).1
+    HasEtaleLocalProperty B S hS (D.space x.T).obj
       (fun V : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian V) := by
   have : _root_.AlgebraicGeometry.IsLocallyNoetherian
       ((BigFppfOver.toScheme B S hS).obj x.T.left) :=
@@ -95,8 +98,8 @@ theorem hasEtaleLocalProperty_isLocallyNoetherian_space (x : CoherentObject D)
 theorem isCoherent_F_of_isNoetherianRing (x : CoherentObject D)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj x.T.left, ⊤)] :
-    IsCoherent B S hS (D.space x.T).1 (D.space x.T).2 x.F := by
-  have : Fact (HasEtaleLocalProperty B S hS (D.space x.T).1
+    IsCoherent B S hS (D.space x.T).obj (D.space x.T).property x.F := by
+  have : Fact (HasEtaleLocalProperty B S hS (D.space x.T).obj
       (fun V : Scheme.{u} => _root_.AlgebraicGeometry.IsLocallyNoetherian V)) :=
     ⟨D.hasEtaleLocalProperty_isLocallyNoetherian_space x⟩
   exact (isCoherent_iff_isFinitePresentationOnSite B S hS _ _ x.F).2 x.finitePresentation
@@ -131,7 +134,7 @@ theorem flatProperSupportComplex_singleComplex (x : CoherentObject D)
 /-- The module of an object of `Coh_{X/Y}` placed in degree zero of the derived category of its
 base change. -/
 abbrev singleObject (x : CoherentObject D) :
-    DerivedCategory (Modules.{u, u} B S hS (D.space x.T).1 (D.space x.T).2) :=
+    DerivedCategory (Modules.{u, u} B S hS (D.space x.T).obj (D.space x.T).property) :=
   (DerivedCategory.singleFunctor _ 0).obj x.F
 
 /-- The module of an object of `Coh_{X/Y}` over a Noetherian affine test scheme, in degree zero,
@@ -139,7 +142,7 @@ has coherent cohomology sheaves. -/
 theorem isCoherent_homology_singleObject (x : CoherentObject D)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj x.T.left)]
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj x.T.left, ⊤)] (q : ℤ) :
-    IsCoherent B S hS (D.space x.T).1 (D.space x.T).2
+    IsCoherent B S hS (D.space x.T).obj (D.space x.T).property
       ((DerivedCategory.homologyFunctor _ q).obj (D.singleObject x)) := by
   by_cases hq : q = 0
   · subst hq

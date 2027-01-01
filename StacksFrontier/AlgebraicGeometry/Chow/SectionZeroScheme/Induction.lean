@@ -80,7 +80,7 @@ theorem reducedTopChernCap_step (C : ChowSituation.{u}) (r : ℕ)
   have hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       ((Scheme.Modules.pullback π).obj F) (r + 2) :=
     AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback _ F (r + 2)
-  have hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.2 L :=
+  have hL : AlgebraicGeometry.SheafOfModules.IsInvertible P.presheaf P.ringCatSheaf.property L :=
     hLinv
   have hL1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
     Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_one_of_isInvertible _ hL
@@ -97,13 +97,14 @@ theorem reducedTopChernCap_step (C : ChowSituation.{u}) (r : ℕ)
     schemeDeltaDimension_le_of_flat C q π (r + 1) hd hX
   have hDdim : schemeDeltaDimension C (j ≫ π ≫ q) ≤ ((N - 1 : ℤ) : EInt) := by
     refine schemeDeltaDimension_le_of_forall_point C (π ≫ q) j fun z => ?_
-    have := (hhyp (j z) z.2).1
+    have := (hhyp (j z) z.property).1
     push_cast
     omega
   -- the claim: `c₁(ℒ) ∩ [P]_N = [Z(t)]_{N-1}`
   have hclaim := chernCap_one_mk_fundamental_eq C (π ≫ q) L (τ.app ⊤ σ) N hPdim hDdim
-    (fun ξ hξ => (hhyp (j ξ.1) ξ.1.2).2 ((show relativeDimension C.dimensionFunction (π ≫ q)
-      (j ξ.1) = N - 1 from hξ).trans (by omega)))
+    (fun ξ hξ => (hhyp (j ξ.val) ξ.val.property).2
+      ((show relativeDimension C.dimensionFunction (π ≫ q) (j ξ.val) = N - 1 from hξ).trans
+        (by omega)))
   -- the zero schemes of `σ` and of the lifted section
   set Iσ := zeroSchemeOfSection P ((Scheme.Modules.pullback π).obj F) σ with hIσdef
   set I' := zeroSchemeOfSection D.subscheme (liftModule τ σ) (liftSection τ σ) with hI'def

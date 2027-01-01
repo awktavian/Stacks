@@ -103,7 +103,6 @@ namespace Stacks.AlgebraicGeometry.ProjRepresentsF1
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-! ### Cancelling an isomorphism on the right of an epimorphism -/
 
@@ -141,7 +140,7 @@ public theorem isZero_pullbackPiece_of_neg {n : ℤ} (hn : n < 0) :
 
 section Family
 
-variable (L : T.Modules) [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L]
+variable (L : T.Modules) [Stacks.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L]
 
 /-- **The family of morphisms `f^*A_i ⟶ L^{⊗ i}` determined by a degreewise family
 `f^*A_i ⟶ T(L)_i`**, in precisely the shape the field `app` of

@@ -30,15 +30,19 @@ nonzero then `L ≅ 𝒪_F`.
   a common chart.
 * `AlgebraicGeometry.Space.mono_of_ne_zero`: on an integral algebraic space a nonzero global
   section of an invertible module is a monomorphism `𝒪_F ⟶ L`.
-* `AlgebraicGeometry.Space.isTrivial_of_nontrivial_sections` is Stacks 0DMZ: an invertible
-  module with nonzero sections in degrees `1` and `-1` is trivial.
+* `AlgebraicGeometry.Space.isTrivial_of_nontrivial_sections`: on an integral algebraic space
+  whose global regular functions form a field, an invertible module with nonzero sections in
+  degrees `1` and `-1` is trivial.
 
 ## Implementation notes
 
 Stacks 0DMZ is stated for a proper integral algebraic space over a field, and uses properness
-only through Tag 0DMY, that the global regular functions then form a field.  Tag 0DMY is not
-available in this library, so that conclusion is carried as an explicit hypothesis and the base
-is an arbitrary scheme; the attribute on the main theorem discloses this.
+through Tag 0DMY, that the global regular functions then form a field.  The theorem here is
+stated over an arbitrary base for any integral space whose global regular functions form a
+field; Stacks 0DMZ itself is
+`AlgebraicGeometry.Space.isTrivial_of_nontrivial_sections_of_isProper`, which derives the field
+property from properness by
+`AlgebraicGeometry.Space.isField_globalFunctions_of_isProper_of_isIntegralSpace`.
 
 ## References
 
@@ -95,15 +99,15 @@ and composition becomes multiplication. -/
 noncomputable def unitEndRingEquivGlobalFunctions :
     End (SheafOfModules.unit (modulesRingSheaf B S hS F hF)) ≃+*
       globalFunctions B S hS F where
-  toEquiv := (SheafOfModules.unit
+  toEquiv := End.homEquiv.trans (SheafOfModules.unit
     (modulesRingSheaf B S hS F hF)).unitHomEquiv
   map_mul' f g := by
     apply Subtype.ext
     funext U
     let fU : ((structureSheaf B S hS F hF).obj).obj U →ₗ[((structureSheaf B S hS F hF).obj).obj U]
-      ((structureSheaf B S hS F hF).obj).obj U := (f.val.app U).hom
+      ((structureSheaf B S hS F hF).obj).obj U := (f.asHom.val.app U).hom
     let gU : ((structureSheaf B S hS F hF).obj).obj U →ₗ[((structureSheaf B S hS F hF).obj).obj U]
-      ((structureSheaf B S hS F hF).obj).obj U := (g.val.app U).hom
+      ((structureSheaf B S hS F hF).obj).obj U := (g.asHom.val.app U).hom
     change fU (gU 1) = fU 1 * gU 1
     have h := fU.map_smul (gU 1) (1 : ((structureSheaf B S hS F hF).obj).obj U)
     simp only [smul_eq_mul, mul_one] at h
@@ -113,13 +117,13 @@ noncomputable def unitEndRingEquivGlobalFunctions :
 /-- If `H⁰(F, 𝒪_F)` is a field then every nonzero endomorphism of `𝒪_F` is an isomorphism. -/
 theorem isIso_of_ne_zero (hfield : IsField (globalFunctions B S hS F))
     (f : End (SheafOfModules.unit (modulesRingSheaf B S hS F hF)))
-    (hf : f ≠ 0) : IsIso f := by
+    (hf : f ≠ 0) : IsIso f.asHom := by
   let e := unitEndRingEquivGlobalFunctions B S hS F hF
   let _ := hfield.toField
   have hn : e f ≠ 0 := fun h => hf (e.injective (h.trans e.map_zero.symm))
   have huf : IsUnit f := by
     simpa using (isUnit_iff_ne_zero.mpr hn).map e.symm.toMonoidHom
-  exact (isUnit_iff_isIso f).mp huf
+  exact (CategoryTheory.isUnit_iff_isIso f).mp huf
 
 /-! ### Nonvanishing on a common chart -/
 
@@ -239,7 +243,7 @@ theorem mono_of_ne_zero (hint : IsIntegralSpace B S hS F)
     intro Z k hk
     obtain ⟨Y, c, e, he, rfl⟩ := hk
     obtain ⟨i⟩ := he
-    show M.val.map (c ≫ gi i).op
+    change M.val.map (c ≫ gi i).op
         (t.val.app (op V) (1 : (modulesRingSheaf B S hS F hF).obj.obj (op V))) =
       M.val.map (c ≫ gi i).op 0
     rw [map_zero, hres (c ≫ gi i), ← hres c, hall i]
@@ -404,21 +408,22 @@ theorem isTrivial_of_mono_of_isField (hfield : IsField (globalFunctions B S hS F
   have hab : a ≫ b ≠ 0 := by
     intro h
     exact ha ((cancel_mono b).mp (by simpa using h))
-  have _ : IsIso (a ≫ b) := isIso_of_ne_zero B S hS F hF hfield _ hab
+  have _ : IsIso (a ≫ b) :=
+    isIso_of_ne_zero B S hS F hF hfield (End.of (a ≫ b)) fun h => hab congr(($h).asHom)
   exact ⟨(Iso.mk a (b ≫ inv (a ≫ b)) (by simp [← Category.assoc])
     (by apply (cancel_mono b).mp; simp [Category.assoc])).symm⟩
 
 /-! ### Triviality of an invertible module with sections in degrees `1` and `-1` -/
 
-/-- **Stacks 0DMZ.**  Let `F` be an integral algebraic space whose ring `H⁰(F, 𝒪_F)` of global
-regular functions is a field, and let `L` be an invertible `𝒪_F`-module.  If `H⁰(F, L)` and
-`H⁰(F, L^{⊗ -1})` are both nonzero then `L ≅ 𝒪_F`.
+/-- **Triviality of an invertible module with sections in degrees `1` and `-1`.**  Let `F` be
+an integral algebraic space whose ring `H⁰(F, 𝒪_F)` of global regular functions is a field, and
+let `L` be an invertible `𝒪_F`-module.  If `H⁰(F, L)` and `H⁰(F, L^{⊗ -1})` are both nonzero
+then `L ≅ 𝒪_F`.
 
-The source states this for a proper integral algebraic space over a field `k`, and uses
-properness only through Tag 0DMY, that `H⁰(F, 𝒪_F)` is then a field.  That result is not
-available in this library, so it is carried here as the hypothesis `hfield`; the base is
-correspondingly an arbitrary scheme rather than the spectrum of a field. -/
-@[stacks 0DMZ "granted that H⁰(F, 𝒪_F) is a field, which Tag 0DMY draws from properness"]
+For a proper integral algebraic space over a field `k` the ring `H⁰(F, 𝒪_F)` is a field
+(`AlgebraicGeometry.Space.isField_globalFunctions_of_isProper_of_isIntegralSpace`, as in
+Tag 0DMY), and this theorem then gives Stacks 0DMZ,
+`AlgebraicGeometry.Space.isTrivial_of_nontrivial_sections_of_isProper`. -/
 theorem isTrivial_of_nontrivial_sections (hint : IsIntegralSpace B S hS F)
     (hfield : IsField (globalFunctions B S hS F))
     (L : SheafOfModules.{u} (modulesRingSheaf B S hS F hF))

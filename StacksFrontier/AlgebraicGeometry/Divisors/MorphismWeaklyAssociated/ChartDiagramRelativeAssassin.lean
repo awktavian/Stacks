@@ -65,7 +65,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The square of a chart diagram, with the source chart replaced by the represented space, commutes
 over `f`. -/
 private theorem representedSpaceMap_comp_chartToSpace_eq (f : X ⟶ Y)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     representedSpaceMap B S hS d.g ≫ chartToSpace B S hS Y d.V =
       chartToSpace B S hS X d.U ≫ f :=
   ObjectProperty.hom_ext _ d.comm.symm
@@ -73,8 +73,8 @@ private theorem representedSpaceMap_comp_chartToSpace_eq (f : X ⟶ Y)
 /-- Restricting to the chart and passing to the represented chart module do not change the
 relative weak assassin of the chart morphism. -/
 private theorem relativeWeaklyAssociatedPoints_chartDiagramRestrictSource_eq (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) :
     _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
         (chartDiagramSchemeMap B S hS f d) (chartDiagramRestrictSource B S hS f F d) =
       _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
@@ -91,19 +91,19 @@ assassin of Stacks 0CV0. Let `d` be a commuting square of étale scheme charts o
 `𝒪_X`-module. A point `w` of the source chart scheme lying in the relative assassin
 `Ass_{U/V}(𝓕|_U)` of Stacks 05AT cuts out a point of `WeakAss_{X/Y}(𝓕)`. -/
 theorem isRelativeWeaklyAssociatedPoint_of_mem_relativeAssassin_chartDiagram (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (w : chartScheme d.U)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (w : chartScheme d.U)
     (hw : w ∈ Stacks.Divisors.relativeAssassin (chartDiagramSchemeMap B S hS f d)
       (chartDiagramRestrictSource B S hS f F d)) :
-    IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.1 d.U w) := by
+    IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.obj d.U w) := by
   set N := (modulePullback B S hS (chartToSpace B S hS X d.U)).obj F
   have hNqc : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (chartToSpace B S hS X d.U) F hF
-  set w' := (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.U)).symm w
-  have hw'scheme : pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.U) w' = w :=
-    (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.U)).apply_symm_apply w
-  have hmem : pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.U) w' ∈
+  set w' := (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U)).symm w
+  have hw'scheme : pointsToScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U) w' = w :=
+    (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U)).apply_symm_apply w
+  have hmem : pointsToScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U) w' ∈
       _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
         (chartDiagramSchemeMap B S hS f d) (representedChartModule B S hS N) := by
     rw [hw'scheme,
@@ -118,7 +118,7 @@ theorem isRelativeWeaklyAssociatedPoint_of_mem_relativeAssassin_chartDiagram (f 
   rw [representedSpaceMap_comp_chartToSpace_eq B S hS f d] at htarget
   have hsrc := (isRelativeWeaklyAssociatedPoint_modulePullback_iff B S hS
     (chartToSpace B S hS X d.U) (isEtale_chartToSpace B S hS X d.U) f F w').1 htarget
-  exact (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.1 d.U w) ▸ hsrc
+  exact (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.obj d.U w) ▸ hsrc
 
 /-- Let `d` be a commuting square of étale scheme charts over `f : X ⟶ Y` with vertical morphism
 of chart schemes `q`, and let `𝓕` be a quasi-coherent `𝒪_X`-module. If a point `w` of the source
@@ -126,22 +126,22 @@ chart scheme cuts out a point of the relative weak assassin `WeakAss_{X/Y}(𝓕)
 then `w` lies in the relative weak assassin `WeakAss_{U/V}(𝓕|_U)` of Stacks 05AV of the chart
 morphism. -/
 theorem mem_relativeWeaklyAssociatedPoints_chartDiagram (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom) (w : chartScheme d.U)
-    (hw : IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.1 d.U w)) :
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom) (w : chartScheme d.U)
+    (hw : IsRelativeWeaklyAssociatedPoint B S hS f F (chartSchemeToPoints B S hS X.obj d.U w)) :
     w ∈ _root_.AlgebraicGeometry.relativeWeaklyAssociatedPoints
       (chartDiagramSchemeMap B S hS f d) (chartDiagramRestrictSource B S hS f F d) := by
   set N := (modulePullback B S hS (chartToSpace B S hS X d.U)).obj F
   have hNqc : N.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS
       (chartToSpace B S hS X d.U) F hF
-  set w' := (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.U)).symm w
-  have hw'scheme : pointsToScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.U) w' = w :=
-    (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj d.U)).apply_symm_apply w
+  set w' := (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U)).symm w
+  have hw'scheme : pointsToScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U) w' = w :=
+    (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj d.U)).apply_symm_apply w
   have hw2 : IsRelativeWeaklyAssociatedPoint B S hS f F
-      (pointsMap B S hS (chartSpace B S hS X d.U).1
+      (pointsMap B S hS (chartSpace B S hS X d.U).obj
         (chartToSpace B S hS X d.U).hom w') := by
-    exact (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.1 d.U w) ▸ hw
+    exact (chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS X.obj d.U w) ▸ hw
   have hsrc : IsRelativeWeaklyAssociatedPoint B S hS
       (chartToSpace B S hS X d.U ≫ f) N w' :=
     (isRelativeWeaklyAssociatedPoint_modulePullback_iff B S hS

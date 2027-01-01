@@ -76,9 +76,8 @@ universe u
 
 namespace Stacks.HodgeWeil
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 attribute [local instance] HasDerivedCategory.standard
 
@@ -301,7 +300,7 @@ theorem bijective_relativeDifferentialFormsPullback_prod {X S : Scheme.{u}} (π 
           ω) := by
   have hpre : ∀ T : X.Opens, T.ι ⁻¹ᵁ (W ⊓ T) = T.ι ⁻¹ᵁ W := fun T => by
     ext x
-    exact ⟨fun hx => hx.1, fun hx => ⟨hx, x.2⟩⟩
+    exact ⟨fun hx => hx.1, fun hx => ⟨hx, x.property⟩⟩
   have hR : ∀ T : X.Opens, Function.Bijective
       ((relativeDifferentialForms (T.ι ≫ π) d).presheaf.map
         (homOfLE (show T.ι ⁻¹ᵁ (W ⊓ T) ≤ T.ι ⁻¹ᵁ W from fun _ hz => hz.1)).op) := fun T => by

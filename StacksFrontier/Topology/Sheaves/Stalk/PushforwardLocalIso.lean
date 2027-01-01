@@ -76,8 +76,8 @@ open neighbourhoods of `x`. -/
 def openNhdsMapRightAdjoint (f : X ⟶ Y) (x : X)
     (h : ∀ W : Opens X, x ∈ W → ∃ V : Opens Y, f x ∈ V ∧ (Opens.map f).obj V ≤ W) :
     OpenNhds x ⥤ OpenNhds (f x) where
-  obj W := ⟨preimageLeSup f W.1, by
-    obtain ⟨V, hV, hVW⟩ := h W.1 W.2
+  obj W := ⟨preimageLeSup f W.val, by
+    obtain ⟨V, hV, hVW⟩ := h W.val W.property
     exact le_preimageLeSup f hVW hV⟩
   map {W W'} i := homOfLE (preimageLeSup_mono f (leOfHom i))
 
@@ -87,7 +87,7 @@ def openNhdsMapAdjunction (f : X ⟶ Y) (x : X)
     (h : ∀ W : Opens X, x ∈ W → ∃ V : Opens Y, f x ∈ V ∧ (Opens.map f).obj V ≤ W) :
     OpenNhds.map f x ⊣ openNhdsMapRightAdjoint f x h where
   unit := { app := fun V => homOfLE (le_preimageLeSup f le_rfl) }
-  counit := { app := fun W => homOfLE (preimage_preimageLeSup_le f W.1) }
+  counit := { app := fun W => homOfLE (preimage_preimageLeSup_le f W.val) }
 
 /-- If every open neighbourhood of `x` contains the preimage of an open neighbourhood of `f x`,
 then `TopologicalSpace.OpenNhds.map f x` is initial. -/

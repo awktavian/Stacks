@@ -212,7 +212,7 @@ theorem hasPolarizedChartAt_of_isRelativeEffectiveCartierDivisor (Y : CurveFamil
     (D : Space.ClosedSubspaces B integerBase hZ Y.total.obj)
     (hD : Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase D)
     (E : ((BigFppfOver.toScheme B integerBase hZ).obj V).IdealSheafData)
-    (hDE : D.1.preimage q = (Space.closedSubspaceOfIdeal V E).1)
+    (hDE : D.val.preimage q = (Space.closedSubspaceOfIdeal V E).val)
     (hE : IsAmpleDivisor ((BigFppfOver.toScheme B integerBase hZ).obj V) E) :
     HasPolarizedChartAt Y ((BigFppfOver.toScheme B integerBase hZ).map P.value
       (IsLocalRing.closedPoint P.carrier)) := by
@@ -240,20 +240,21 @@ theorem hasPolarizedChartAt_of_isRelativeEffectiveCartierDivisor (Y : CurveFamil
   have : IsLocallyNoetherian (T.obj Zs) := LocallyOfFiniteType.isLocallyNoetherian (T.map fZ)
   -- the divisor as a closed subscheme of the total space
   let D' : Space.ClosedSubspaces B integerBase hZ (yoneda.obj Zs) :=
-    ⟨D.1.preimage eY.hom, Space.isClosedSubspace_preimage B integerBase hZ eY.hom D.1 Y.total.2
-      (isAlgebraicSpace_yoneda B integerBase hZ Zs) D.2⟩
+    ⟨D.val.preimage eY.hom,
+        Space.isClosedSubspace_preimage B integerBase hZ eY.hom D.val Y.total.property
+      (isAlgebraicSpace_yoneda B integerBase hZ Zs) D.property⟩
   obtain ⟨R, j, hj, hrange, hker⟩ := Space.exists_closedImmersion_range_eq B integerBase hZ Zs D'
   set I := Space.schemeSpaceIdeal B integerBase hZ Zs D' with hIdef
   -- its flatness over the base
-  have hpre := Subfunctor.isPullback_preimage eY.hom D.1
-  have : IsIso (D.1.fromPreimage eY.hom) := hpre.isIso_fst_of_isIso
+  have hpre := Subfunctor.isPullback_preimage eY.hom D.val
+  have : IsIso (D.val.fromPreimage eY.hom) := hpre.isIso_fst_of_isIso
   have hflat₁ : Space.IsFlat B integerBase hZ
-      ((D.1.preimage eY.hom).ι ≫ eY.hom ≫ Y.toBase.hom) := by
+      ((D.val.preimage eY.hom).ι ≫ eY.hom ≫ Y.toBase.hom) := by
     have h := Space.holdsOnEveryEtaleChart_precomp_iso' B integerBase hZ _
-      (asIso (D.1.fromPreimage eY.hom)) _ hD.2
+      (asIso (D.val.fromPreimage eY.hom)) _ hD.2
     rw [← Category.assoc, ← hpre.w, Category.assoc]
     exact h
-  have hrange' : Subfunctor.range (yoneda.map j) = D.1.preimage eY.hom := hrange
+  have hrange' : Subfunctor.range (yoneda.map j) = D.val.preimage eY.hom := hrange
   rw [← hrange'] at hflat₁
   have hflat₂ : Space.IsFlat B integerBase hZ (yoneda.map j ≫ eY.hom ≫ Y.toBase.hom) := by
     have h := Space.holdsOnEveryEtaleChart_precomp_iso' B integerBase hZ _
@@ -280,7 +281,7 @@ theorem hasPolarizedChartAt_of_isRelativeEffectiveCartierDivisor (Y : CurveFamil
       (Space.closedSubspaceOfIdeal V E) ?_]
     · exact schemeSpaceIdeal_closedSubspaceOfIdeal B integerBase hZ V E
     · rw [← hDE, hqV]
-      show _ = (D.1.preimage eY.hom).preimage (q ≫ eY.inv)
+      change _ = (D.val.preimage eY.hom).preimage (q ≫ eY.inv)
       rw [← Subfunctor.preimage_comp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
   rw [yonedaEquiv_symm_value] at hq
   have hsqY : IsPullback (yoneda.map qV) (yoneda.map v) (yoneda.map fZ)
@@ -316,14 +317,14 @@ private theorem exists_isRelativeEffectiveCartierDivisor_preimage_eq {Y Y' : Cur
     (hD : Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y'.toBase D)
     {V : BigFppfOver B integerBase hZ} (q' : yoneda.obj V ⟶ Y.total.obj)
     (q : yoneda.obj V ⟶ Y'.total.obj) (hq : q' ≫ φ.totalMap.hom = q)
-    {F : Subfunctor (yoneda.obj V)} (hF : D.1.preimage q = F) :
+    {F : Subfunctor (yoneda.obj V)} (hF : D.val.preimage q = F) :
     ∃ D' : Space.ClosedSubspaces B integerBase hZ Y.total.obj,
       Space.IsRelativeEffectiveCartierDivisor B integerBase hZ Y.toBase D' ∧
-        D'.1.preimage q' = F :=
-  ⟨⟨D.1.preimage φ.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
-      φ.totalMap.hom D.1 Y'.total.2 Y.total.2 D.2⟩,
+        D'.val.preimage q' = F :=
+  ⟨⟨D.val.preimage φ.totalMap.hom, Space.isClosedSubspace_preimage B integerBase hZ
+      φ.totalMap.hom D.val Y'.total.property Y.total.property D.property⟩,
     isRelativeEffectiveCartierDivisor_preimage_totalMap φ hφ D hD, by
-      change (D.1.preimage φ.totalMap.hom).preimage q' = F
+      change (D.val.preimage φ.totalMap.hom).preimage q' = F
       rw [← Subfunctor.preimage_comp, hq, hF]⟩
 
 /-- **Reduction to an affine base**: restrict to an affine open neighbourhood of the point, an
@@ -359,10 +360,10 @@ theorem hasPolarizedChartAt_of_isNoetherian
   obtain ⟨i, ⟨Y, hY⟩, δ, -⟩ := descentObj_curvesProjectionOver
     (affineSiteStageDiagram B hZ X.base) (isLimit_affineSiteStageCone B hZ X.base)
     (Functor.Fiber.mk (p := curvesProjectionOver B hZ) (a := X) rfl)
-  change Y.base = ((affineSiteStageDiagram B hZ X.base).obj i).1 at hY
+  change Y.base = ((affineSiteStageDiagram B hZ X.base).obj i).obj at hY
   have hYa : IsAffine ((BigFppfOver.toScheme B integerBase hZ).obj Y.base) := by
     rw [hY]
-    exact ((affineSiteStageDiagram B hZ X.base).obj i).2
+    exact ((affineSiteStageDiagram B hZ X.base).obj i).property
   have hYn : IsNoetherian ((BigFppfOver.toScheme B integerBase hZ).obj Y.base) := by
     rw [hY]
     exact isNoetherian_affineSiteStageDiagram_obj B hZ X.base i

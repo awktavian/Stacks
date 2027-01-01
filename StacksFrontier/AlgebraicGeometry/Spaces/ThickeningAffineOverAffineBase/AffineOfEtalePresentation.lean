@@ -43,6 +43,16 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance hasPullbacks_presheaf_affineOfEtalePresentation :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_affineOfEtalePresentation
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- The image of a morphism of the site into `Y` lies in the image of `ψ` as soon as some
 surjective chart composed with it factors through `ψ`. -/
 theorem range_subset_range_of_factor {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
@@ -119,7 +129,7 @@ theorem factorThroughEtaleOpenImage_comp :
     factorThroughEtaleOpenImage B S hS φ ψ w hw β hβ ≫ yoneda.map (etaleOpenImageι B S hS ψ) =
       φ := by
   ext V x
-  show etaleOpenImageFactor B S hS ψ (φ.app V x)
+  change etaleOpenImageFactor B S hS ψ (φ.app V x)
     (range_app_subset B S hS φ ψ w hw β hβ V x) ≫ etaleOpenImageι B S hS ψ = φ.app V x
   exact etaleOpenImageFactor_comp_ι B S hS ψ _ _
 

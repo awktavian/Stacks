@@ -65,10 +65,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 sheaf extends to a morphism out of a quasi-coherent algebra of finite presentation reaching the
 same sections**: the symmetric algebra, with the ungraded lift of the morphism. -/
 theorem exists_symmetricAlgebra_algebraHom_of_hom_underlyingModule (W : AlgebraicSpaces B S hS)
-    (A : AlgebraSheaf.{u, u} B S hS W.1 W.2)
+    (A : AlgebraSheaf.{u, u} B S hS W.obj W.property)
     (G : SheafOfModules.{u} (structureRingSheaf B S hS W)) (hG : G.IsQuasicoherentOnSite)
     (hfp : SheafOfModules.IsFinitePresentationOnSite G) (p : G ⟶ AlgebraSheaf.underlyingModule A)
-    (U : SmallEtale B S hS W.1) (s : Set (A.right.obj.obj (op U)))
+    (U : SmallEtale B S hS W.obj) (s : Set (A.right.obj.obj (op U)))
     (hs : s ⊆ Set.range (p.val.app (op U))) :
     ∃ (C : QuasicoherentAlgebra B S hS W) (_ : AlgebraSheaf.SectionsBelowCutoff B S hS C.obj),
       C.obj.IsFinitePresentation ∧ ∃ φ : C.obj ⟶ A, s ⊆ Set.range (φ.right.hom.app (op U)) := by
@@ -83,27 +83,28 @@ theorem exists_symmetricAlgebra_algebraHom_of_hom_underlyingModule (W : Algebrai
 quasi-compact quasi-separated algebraic space lie in a quasi-coherent submodule of finite
 type.** -/
 theorem exists_isFiniteTypeOnSite_submodule_of_finset (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hF : F.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.1) (hU : IsAffine (chartScheme U))
+    {X : AlgebraicSpaces B S hS} (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hF : F.IsQuasicoherentOnSite) (U : SmallEtale B S hS X.obj) (hU : IsAffine (chartScheme U))
     (s : Finset (F.val.obj (op U))) :
     ∃ N : F.Submodule, SheafOfModules.IsFiniteTypeOnSite N.toSheafOfModules ∧
       N.toSheafOfModules.IsQuasicoherentOnSite ∧ ∀ σ ∈ s, σ ∈ N.obj (op U) := by
-  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 F hF
-  obtain ⟨D, hD⟩ := (chartExtensionProperty_id (hX := X.2) hZ hqc hqs hcart).exists_forall_mem
-    hcart s (fun _ => U) (fun _ => U.1.hom) (fun _ => Category.comp_id _) (fun _ => hU) id
+  have hcart := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property F hF
+  obtain ⟨D, hD⟩ := (chartExtensionProperty_id (hX := X.property) hZ hqc hqs
+      hcart).exists_forall_mem
+    hcart s (fun _ => U) (fun _ => U.obj.hom) (fun _ => Category.comp_id _) (fun _ => hU) id
   exact ⟨D.toSubmodule F, D.isFiniteTypeOnSite_toSubmodule hcart,
-    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.1 X.2 _).2
+    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS X.obj X.property _).2
       (D.isCartesianOnAffineCharts_toSubmodule hcart), fun σ hσ => hD σ hσ⟩
 
 /-- The sections of a submodule over an affine chart are reached by a quotient map from a
 quasi-coherent module onto the (quasi-coherent) submodule. -/
 theorem subset_range_comp_ι_of_epi {X : AlgebraicSpaces B S hS}
-    {F : Modules.{u, u} B S hS X.1 X.2} (N : F.Submodule)
-    (hN : N.toSheafOfModules.IsQuasicoherentOnSite) {G : Modules.{u, u} B S hS X.1 X.2}
+    {F : Modules.{u, u} B S hS X.obj X.property} (N : F.Submodule)
+    (hN : N.toSheafOfModules.IsQuasicoherentOnSite) {G : Modules.{u, u} B S hS X.obj X.property}
     (hG : G.IsQuasicoherentOnSite) (π : G ⟶ N.toSheafOfModules) (hπ : Epi π)
-    (U : SmallEtale B S hS X.1)
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (U : SmallEtale B S hS X.obj)
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     (s : Set (F.val.obj (op U))) (hs : ∀ σ ∈ s, σ ∈ N.obj (op U)) :
     s ⊆ Set.range ((π ≫ N.ι).val.app (op U)) := by
   intro σ hσ
@@ -144,7 +145,7 @@ theorem exists_isFinitePresentation_isClosedImmersion_of_isQuasiAffineHom_of_qcq
           have := hk; exact (inferInstance : QuasiSeparated k))) _ hfpre)
   obtain ⟨U, hU, s, hs⟩ := exists_finset_forall_algebraHom_exists_isClosedImmersion B S hS
     B.contains_terminal g hfqa hft hYqc hYqs
-  let F : Modules.{u, u} B S hS Ys.1 Ys.2 :=
+  let F : Modules.{u, u} B S hS Ys.obj Ys.property :=
     AlgebraSheaf.underlyingModule (pushforwardAlgebra B S hS (Over.mk g))
   have hF : F.IsQuasicoherentOnSite :=
     isQuasicoherent_pushforwardAlgebra_unconditional B S hS (Over.mk g) hfqc hfqs

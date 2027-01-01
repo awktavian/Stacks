@@ -75,7 +75,7 @@ variable {C : Type u} [Category.{v} C] {X : C}
 def overHomEquivSubtype {V : C} (φ : V ⟶ X) (B : Over X) :
     (Over.mk φ ⟶ B) ≃ {g : V ⟶ B.left // g ≫ B.hom = φ} where
   toFun f := ⟨f.left, Over.w f⟩
-  invFun g := Over.homMk g.1 g.2
+  invFun g := Over.homMk g.val g.property
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -187,7 +187,7 @@ lemma yonedaOverObjLeftIso_hom_comp_desc (A : FormalCoproduct.{v} (Over X)) :
         (∐ fun i : A.I ↦ CategoryTheory.yoneda.obj (A.obj i)) := by
   rw [← Iso.eq_inv_comp]
   refine Sigma.hom_ext _ _ fun i ↦ ?_
-  simp only [yonedaOverObjLeftIso, Iso.trans_inv, PreservesCoproduct.inv_hom, Category.assoc,
+  simp only [yonedaOverObjLeftIso, Iso.trans_inv, PreservesCoproduct.iso_inv, Category.assoc,
     Sigma.ι_comp_desc, Sigma.ι_mapIso_inv_assoc, ι_comp_sigmaComparison_assoc,
     OverShriek.presheafFunctor_map_comp_presheafFunctorToYoneda,
     OverShriek.presheafYonedaIso_inv_comp_presheafFunctorToYoneda]

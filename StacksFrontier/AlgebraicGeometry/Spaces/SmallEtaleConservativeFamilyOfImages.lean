@@ -54,9 +54,9 @@ theorem isConservativeFamilyOfPoints_etaleSitePoint_of_forall_image {t : Type*}
     GeometricPoint.exists_common_extension (x := x.image) x (p k) rfl hk
   let N : SmallEtaleNeighborhood r :=
     { chart := U
-      point := fx ≫ q.1
-      point_comp := (NatTrans.naturality_apply U.obj.hom fx.op q.1).trans
-        ((congrArg (X.map fx.op) q.2).trans hfx) }
+      point := fx ≫ q.val
+      point_comp := (NatTrans.naturality_apply U.obj.hom fx.op q.val).trans
+        ((congrArg (X.map fx.op) q.property).trans hfx) }
   obtain ⟨w, hw, hcomp⟩ := exists_neighborhood_map_of_dominates fy hfy N
   obtain ⟨V, g, hg, q', hq'⟩ := hR ⟨etaleSitePoint B S hS X (p k) hX,
     ObjectProperty.ofObj_apply (fun k : t => etaleSitePoint B S hS X (p k) hX) k⟩ ⟨w, hw⟩
@@ -69,7 +69,7 @@ theorem isConservativeFamilyOfPoints_etaleSitePoint_of_forall_image {t : Type*}
   have hm : q'.val ≫ (SmallEtale.toOver B S hS X).map g = w := congrArg Subtype.val hq'
   rw [← Scheme.Hom.comp_apply, ← Functor.map_comp, hm, ← Scheme.Hom.comp_apply,
     ← Functor.map_comp, hcomp]
-  show (BigFppfOver.toScheme B S hS).map (fx ≫ q.1) ρ = z
+  change (BigFppfOver.toScheme B S hS).map (fx ≫ q.val) ρ = z
   rwa [Functor.map_comp, Scheme.Hom.comp_apply, Subsingleton.elim
     ((BigFppfOver.toScheme B S hS).map fx ρ) z']
 

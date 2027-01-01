@@ -37,6 +37,10 @@ commutation with shifts in the source are stated there.
 * [Stacks Project, Tag 08JB](https://stacks.math.columbia.edu/tag/08JB)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.InvertibleDerived.hasSheafify_over'
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.InvertibleDerived.wEqualsLocallyBijective_over'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite

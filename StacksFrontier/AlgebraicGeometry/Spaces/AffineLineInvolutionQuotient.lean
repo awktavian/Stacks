@@ -110,7 +110,7 @@ private noncomputable def puncturedAffineLineNeg :
   change (puncturedAffineLineOpen k).ι x ∈
     (affineLineNeg k).left ⁻¹ᵁ puncturedAffineLineOpen k
   rw [affineLineNeg_preimage_puncture]
-  exact x.2
+  exact x.property
 
 private lemma puncturedAffineLineNeg_fac :
     puncturedAffineLineNeg k ≫ (puncturedAffineLineOpen k).ι =
@@ -247,7 +247,7 @@ private lemma isEmpty_of_punctured_fixed [NeZero (2 : k)] {X : Scheme.{u}}
     exact eq_neg_iff_add_eq_zero.mp hz
   constructor
   intro x
-  have hx : x ∈ a ⁻¹ᵁ puncturedAffineLineOpen k := (f x).2
+  have hx : x ∈ a ⁻¹ᵁ puncturedAffineLineOpen k := (f x).property
   rw [Scheme.preimage_basicOpen_top, hz0, Scheme.basicOpen_zero] at hx
   exact hx
 
@@ -615,7 +615,7 @@ theorem isSmooth_involutionQuotient (hchar : (2 : k) ≠ 0) (B : BigFppfSite.{u}
       (@Smooth.{u} : MorphismProperty Scheme.{u})
       (terminal.from (involutionQuotient k B hS).obj) :=
     ⟨U, V, qmap, eV.hom, h, hqEtale, presheafEtale_of_isIso B (Spec (.of k)) hS eV, hqSurj,
-      Subsingleton.elim _ _, hscheme⟩
+      terminalIsTerminal.hom_ext _ _, hscheme⟩
   exact ((Space.isSmooth_tfae B (Spec (.of k)) hS hX hY
     (terminal.from (involutionQuotient k B hS).obj)).out 1 8).mpr hsurjChart
 

@@ -99,9 +99,9 @@ theorem exists_isInvertible_modulePullback_iso_of_isRetrocompact
     intro y
     obtain ⟨V, hVaff, hyV, hVC, f, hfz⟩ :=
       AlgebraicGeometry.exists_isAffineOpen_isolating_point X U hU h_noetherian h_dimension
-        y.1 y.2
-    have := h_noetherian y.1 y.2
-    have := h_dimension y.1 y.2
+        y.val y.property
+    have := h_noetherian y.val y.property
+    have := h_dimension y.val y.property
     have hfU : V ⊓ U = X.basicOpen f := by
       refine TopologicalSpace.Opens.ext (Set.ext fun p => ?_)
       simp only [Opens.coe_inf, Set.mem_inter_iff, SetLike.mem_coe]
@@ -109,12 +109,12 @@ theorem exists_isInvertible_modulePullback_iso_of_isRetrocompact
       · by_contra hpb
         have hmem : p ∈ (V : Set X) \ (X.basicOpen f : Set X) := ⟨hpV, hpb⟩
         rw [hfz, Set.mem_singleton_iff] at hmem
-        exact y.2 (hmem ▸ hpU)
+        exact y.property (hmem ▸ hpU)
       · by_contra hpU
         have hp : p = y := hVC.subset ⟨X.basicOpen_le f hpb, hpU⟩
         exact (hfz.superset (Set.mem_singleton _)).2 (hp ▸ hpb)
     obtain ⟨V', hyV', hV'V, hgen⟩ :=
-      exists_generatorSections_of_isolating_chart N hVaff hyV y.2 f hfU
+      exists_generatorSections_of_isolating_chart N hVaff hyV y.property f hfU
     exact ⟨V', hyV', fun p hp => hVC.subset ⟨hV'V hp.1, hp.2⟩, hgen⟩
   choose Vc hVc hVcIso hgenc using hcpl
   -- The chart family: a trivializing open at each point of `U`, a shrunk isolating chart at
@@ -123,7 +123,7 @@ theorem exists_isInvertible_modulePullback_iso_of_isRetrocompact
     (W := Sum.elim (fun z : U.toScheme.carrier => U.ι ''ᵁ Wu z)
       (fun y : ((U : Set X)ᶜ : Set X) => Vc y)) (N := N) ?_ ?_ ?_
   · rintro (z | y)
-    · show GeneratorSections U.toScheme.toRingedSpace N (U.ι ⁻¹ᵁ (U.ι ''ᵁ Wu z))
+    · change GeneratorSections U.toScheme.toRingedSpace N (U.ι ⁻¹ᵁ (U.ι ''ᵁ Wu z))
       rw [U.ι.preimage_image_eq (Wu z)]
       exact (hgenu z).some
     · exact (hgenc y).some

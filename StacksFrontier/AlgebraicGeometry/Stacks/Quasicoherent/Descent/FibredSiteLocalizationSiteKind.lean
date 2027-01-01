@@ -56,10 +56,13 @@ statements below are definitionally the fppf statements.  Only the dense-subsite
 restated as instances; the fppf ones remain available and at `τ = .fppf` the two overlap, which
 costs nothing because they have the same conclusion.
 
-*What this is for, and what it does not do.*  The two inputs of Stacks 0EM8 that this library
-does not have are quasi-coherence of a module read for a coarser inherited topology, and the
-inherited fppf sheaf condition of a module quasi-coherent for a coarser one; both are stated in
-`StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SiteEquivalence`.  The source checks each
+*What this is for, and what it does not do.*  The two inputs of Stacks 0EM8 are
+quasi-coherence of a module read for a coarser inherited topology, and the inherited fppf sheaf
+condition of a module quasi-coherent for a coarser one; both are stated in
+`StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SiteEquivalence` and proved, by another
+route (the affine subcategory of Stacks 0H0A), in
+`StacksFrontier.AlgebraicGeometry.Stacks.Quasicoherent.SiteEquivalenceAffine`.  The source checks
+each
 after restricting to `𝒳/x` and reading `𝒳_τ/x = (Sch/U)_τ`, and that reading at a general `τ` is
 what is below.  It does **not** discharge either input, and what remains after it is not the
 same for the two;
@@ -116,7 +119,7 @@ public instance isDenseSubsite_localizationEquivalence_functor_kind (τ : SiteKi
     have hd : (Over.iteratedSliceForward (p.obj x)).IsDenseSubsite
         ((BigFppfOver.baseOverTopology B S hS τ).over (p.obj x))
         (BigFppfOver.baseOverTopology B ((BigFppfOver.toScheme B S hS).obj (p.obj x))
-          (p.obj x).left.2 τ) :=
+          (p.obj x).left.property τ) :=
       inferInstanceAs ((Over.iteratedSliceEquiv (p.obj x)).functor.IsDenseSubsite
         (((B.baseTopology τ).over (B.obj hS)).over (p.obj x))
         ((B.baseTopology τ).over (p.obj x).left))
@@ -181,7 +184,7 @@ public theorem isQuasicoherentOnSite_over_eq_inverseImage_kind (τ : SiteKind) (
             (contains_baseScheme B S hS p x) τ)).inverseImage
         (localizationModulesEquivalenceKind B S hS p hp τ x).inverse := by
   ext M
-  show M.IsQuasicoherentOnSite ↔
+  change M.IsQuasicoherentOnSite ↔
     ((localizationModulesEquivalenceKind B S hS p hp τ x).inverse.obj M).IsQuasicoherentOnSite
   rw [← Stacks.SheafOfModules.isQuasicoherentOnSite_reindex_iff
     (J' := localizedTopologyKind B S hS p τ x) (localizationEquivalence B S hS p hp x)

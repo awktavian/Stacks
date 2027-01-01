@@ -183,10 +183,10 @@ pair lands in a product of affine schemes, where
 monicity from unramifiedness and universal injectivity.  That route is open and unattempted; it
 is the reason `hrel` is an argument here rather than a recorded impossibility. -/
 theorem isEtaleEquivalenceRelation_chartSiteDiagram_map (hterm : IsTerminal S)
-    (hcon : ∀ U : SmallEtale B S hS X.1, B.Contains ((chartSpec B S hS E).obj U))
-    {R₀ U₀ : SmallEtale B S hS X.1} (p q : R₀ ⟶ U₀)
-    (hR₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj R₀)))
-    (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U₀)))
+    (hcon : ∀ U : SmallEtale B S hS X.obj, B.Contains ((chartSpec B S hS E).obj U))
+    {R₀ U₀ : SmallEtale B S hS X.obj} (p q : R₀ ⟶ U₀)
+    (hR₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj R₀)))
+    (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U₀)))
     (hrel : IsEquivalenceRelation
       (yoneda.map ((chartSiteDiagram B S hS E hterm hcon).map q))
       (yoneda.map ((chartSiteDiagram B S hS E hterm hcon).map p))) :
@@ -209,10 +209,10 @@ and nothing here identifies the structure sheaf of the quotient with `𝒜` or e
 it as a first-order thickening. -/
 theorem isAlgebraicSpace_quotient_chartSiteDiagram_map
     [HasSheafify (BigFppfOver.topology B S hS) (Type u)] (hterm : IsTerminal S)
-    (hcon : ∀ U : SmallEtale B S hS X.1, B.Contains ((chartSpec B S hS E).obj U))
-    {R₀ U₀ : SmallEtale B S hS X.1} (p q : R₀ ⟶ U₀)
-    (hR₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj R₀)))
-    (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj U₀)))
+    (hcon : ∀ U : SmallEtale B S hS X.obj, B.Contains ((chartSpec B S hS E).obj U))
+    {R₀ U₀ : SmallEtale B S hS X.obj} (p q : R₀ ⟶ U₀)
+    (hR₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj R₀)))
+    (hU₀ : IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj U₀)))
     (hrel : IsEquivalenceRelation
       (yoneda.map ((chartSiteDiagram B S hS E hterm hcon).map q))
       (yoneda.map ((chartSiteDiagram B S hS E hterm hcon).map p))) :

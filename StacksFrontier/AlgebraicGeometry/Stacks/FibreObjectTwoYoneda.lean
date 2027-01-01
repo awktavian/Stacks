@@ -115,7 +115,7 @@ lying over `v : V ⟶ A`, factors the 1-morphism named by the first through `v` 
 named by the second.** This is 2-Yoneda over a morphism of the base, across `f`. -/
 noncomputable def fibreObjectStackMapFactorIso (f : 𝒳 ⟶ 𝒴) {A V : BigFppfOver B S hS}
     (v : V ⟶ A) (x : 𝒳.val.p.Fiber V) (y : 𝒴.val.p.Fiber A)
-    (ψ : (CatFiberedInGroupoids.homFunctor f).obj x.1 ⟶ y.1)
+    (ψ : (CatFiberedInGroupoids.homFunctor f).obj x.val ⟶ y.val)
     (hψ : 𝒴.val.p.IsHomLift v ψ) :
     fibreObjectFibredMap B S hS 𝒳 V x ≫ f ≅
       schemeFibredCategoryMap B S hS v ≫ fibreObjectFibredMap B S hS 𝒴 A y := by
@@ -128,7 +128,7 @@ noncomputable def fibreObjectStackMapFactorIso (f : 𝒳 ⟶ 𝒴) {A V : BigFpp
     PresheafOfCategories.isHomLift_map_of_comp hw (𝟙 V) _ inferInstance
   have i2 : 𝒴.val.p.IsHomLift v (ψ ≫ Functor.Fiber.fiberInclusion.map ey.inv) :=
     @IsHomLift.comp_lift_id_right' _ _ _ _ 𝒴.val.p _ _ _ _ _ v ψ hψ A
-      (Functor.Fiber.fiberInclusion.map ey.inv) ey.inv.2
+      (Functor.Fiber.fiberInclusion.map ey.inv) ey.inv.property
   have hm : 𝒴.val.p.IsHomLift v
       ((CatFiberedInGroupoids.homFunctor f).map
           (Functor.Fiber.fiberInclusion.map ex.hom) ≫

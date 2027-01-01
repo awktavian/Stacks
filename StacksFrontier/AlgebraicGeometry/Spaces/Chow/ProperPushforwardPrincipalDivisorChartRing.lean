@@ -50,9 +50,9 @@ variable {p : X ⟶ Y} (d : ChartDiagram D.site D.base D.base_mem X Y p)
 
 attribute [local instance] chartRingAlgebra
 
-variable [IsAffine d.U.obj.left.left.1] [IsAffine d.V.obj.left.left.1]
-  [IsReduced d.U.obj.left.left.1] [IsReduced d.V.obj.left.left.1]
-  [IsLocallyNoetherian d.U.obj.left.left.1] [IsLocallyNoetherian d.V.obj.left.left.1]
+variable [IsAffine d.U.obj.left.left.obj] [IsAffine d.V.obj.left.left.obj]
+  [IsReduced d.U.obj.left.left.obj] [IsReduced d.V.obj.left.left.obj]
+  [IsLocallyNoetherian d.U.obj.left.left.obj] [IsLocallyNoetherian d.V.obj.left.left.obj]
 
 /-- On an affine scheme every prime of the ring of global sections is the prime of a point. -/
 theorem exists_primeIdealOf_eq (T : Scheme.{u}) [IsAffine T] (y : PrimeSpectrum Γ(T, ⊤)) :
@@ -64,31 +64,32 @@ theorem exists_primeIdealOf_eq (T : Scheme.{u}) [IsAffine T] (y : PrimeSpectrum 
 theorem isField_stalk_of_mem_minimalPrimes (T : Scheme.{u}) [IsAffine T] [IsReduced T]
     (x : (⊤ : T.Opens))
     (hx : ((isAffineOpen_top T).primeIdealOf x).asIdeal ∈ minimalPrimes Γ(T, ⊤)) :
-    IsField (T.presheaf.stalk x.1) := by
+    IsField (T.presheaf.stalk x.val) := by
   let := T.presheaf.algebra_section_stalk x
   have := (isAffineOpen_top T).isLocalization_stalk x
   exact (IsLocalization.algEquiv ((isAffineOpen_top T).primeIdealOf x).asIdeal.primeCompl
-    (T.presheaf.stalk x.1)
+    (T.presheaf.stalk x.val)
     (Localization.AtPrime ((isAffineOpen_top T).primeIdealOf x).asIdeal)).toMulEquiv.isField
     (isField_localizationAtPrime_of_minimal Γ(T, ⊤) _ hx)
 
 /-- At a point of an affine scheme whose local ring is a field, the residue field, with the
 evaluation of global sections, is the localization at the prime of the point. -/
 theorem isLocalization_residueField_of_isField (T : Scheme.{u}) [IsAffine T]
-    (x : (⊤ : T.Opens)) (hx : IsField (T.presheaf.stalk x.1)) :
-    letI := (T.Γevaluation x.1).hom.toAlgebra
-    IsLocalization.AtPrime (T.residueField x.1) ((isAffineOpen_top T).primeIdealOf x).asIdeal := by
-  let := (T.Γevaluation x.1).hom.toAlgebra
+    (x : (⊤ : T.Opens)) (hx : IsField (T.presheaf.stalk x.val)) :
+    letI := (T.Γevaluation x.val).hom.toAlgebra
+    IsLocalization.AtPrime (T.residueField x.val) ((isAffineOpen_top T).primeIdealOf
+        x).asIdeal := by
+  let := (T.Γevaluation x.val).hom.toAlgebra
   let := T.presheaf.algebra_section_stalk x
   have := (isAffineOpen_top T).isLocalization_stalk x
-  let e : T.presheaf.stalk x.1 ≃+* T.residueField x.1 :=
-    RingEquiv.ofBijective (T.residue x.1).hom (Scheme.bijective_residue_of_isField hx)
-  let e' : T.presheaf.stalk x.1 ≃ₐ[Γ(T, ⊤)] T.residueField x.1 :=
+  let e : T.presheaf.stalk x.val ≃+* T.residueField x.val :=
+    RingEquiv.ofBijective (T.residue x.val).hom (Scheme.bijective_residue_of_isField hx)
+  let e' : T.presheaf.stalk x.val ≃ₐ[Γ(T, ⊤)] T.residueField x.val :=
     { e with commutes' := fun a => rfl }
   exact IsLocalization.isLocalization_of_algEquiv _ e'
 
 include hintY in
-omit [IsReduced d.U.obj.left.left.1] [IsLocallyNoetherian d.U.obj.left.left.1] in
+omit [IsReduced d.U.obj.left.left.obj] [IsLocallyNoetherian d.U.obj.left.left.obj] in
 /-- **The generic fibre of the chart at a generic point `w` of `V`, as two cocartesian squares of
 rings.** The fibre `G = U ×_V Spec κ(w)` has global sections the base change of `R(X)/R(Y)`
 along `R(Y) → κ(w)`, and the base change of `Γ(V) → Γ(U)` along `Γ(V) → κ(w)`; the homomorphism
@@ -100,14 +101,14 @@ theorem exists_isPushout_chartGenericFibre (hpB : p ≫ sY = sX)
       genericPoint D.site D.base D.base_mem hY.1 hintY)
     (hdim : deltaDimensionClosed D sX hX Set.univ isClosed_univ =
       deltaDimensionClosed D sY hY Set.univ isClosed_univ)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) p d.V.1.hom) (w : chartScheme d.V)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) p d.V.obj.hom) (w : chartScheme d.V)
     (hw : IsField ((chartScheme d.V).presheaf.stalk w)) :
     ∃ (φ : residueField D.site D.base D.base_mem Y hintY.2.1
           (pointsMap D.site D.base D.base_mem X p
             (genericPoint D.site D.base D.base_mem hX.1 hintX)) →+*
           (chartScheme d.V).residueField w)
       (r : chartGenericFibre D d w ⟶ (residueFieldRepresentative D.site D.base D.base_mem X
-          hintX.2.1 (genericPoint D.site D.base D.base_mem hX.1 hintX)).1.siteObject
+          hintX.2.1 (genericPoint D.site D.base D.base_mem hX.1 hintX)).val.siteObject
           D.site D.base D.base_mem X),
       IsPushout (CommRingCat.ofHom φ) (CommRingCat.ofHom (residueFieldHom D.site D.base
           D.base_mem X Y hY.1 hintX.2.1 hintY.2.1 p
@@ -130,15 +131,16 @@ theorem exists_isPushout_chartGenericFibre (hpB : p ≫ sY = sX)
       yoneda.map r ≫ residueFieldMorphism D.site D.base D.base_mem X hintX.2.1
           (genericPoint D.site D.base D.base_mem hX.1 hintX) =
         yoneda.map (Limits.pullback.fst d.g (fibreChartFieldPoint D d w).siteHom) ≫
-          d.U.1.hom ∧
+          d.U.obj.hom ∧
       ∀ g : rationalFunctions D.site D.base D.base_mem hY.1,
         φ (evalRingHom D.site D.base D.base_mem hY.1 hintY
             (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
               (pointsMap D.site D.base D.base_mem X p
-                (genericPoint D.site D.base D.base_mem hX.1 hintX))).1
-            ((residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1 _).2.1.trans hgen)
+                (genericPoint D.site D.base D.base_mem hX.1 hintX))).val
+            ((residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
+                _).property.1.trans hgen)
             g) =
-          Scheme.totalFractionRingToResidueField (T := d.V.obj.left.left.1) w hw
+          Scheme.totalFractionRingToResidueField (T := d.V.obj.left.left.obj) w hw
             (rationalFunctionsToTotalFractionRing D.site D.base D.base_mem hY.1 d.V.obj.left
               d.V.obj.hom ((isEtale_iff_presheaf_of_yoneda D.site D.base D.base_mem
                 d.V.obj.hom).2 d.V.property) g) := by
@@ -161,16 +163,18 @@ theorem exists_isPushout_chartGenericFibre (hpB : p ≫ sY = sX)
       show (BigFppfOver.toScheme D.site D.base D.base_mem).map f =
         Spec.map (CommRingCat.ofHom φ) from hφ] at h0
   · have : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj
-        ((SmallEtale.toOver D.site D.base D.base_mem X).obj d.U)) := ‹IsAffine d.U.obj.left.left.1›
+        ((SmallEtale.toOver D.site D.base D.base_mem X).obj
+            d.U)) := ‹IsAffine d.U.obj.left.left.obj›
     have : IsAffine ((BigFppfOver.toScheme D.site D.base D.base_mem).obj
-        ((SmallEtale.toOver D.site D.base D.base_mem Y).obj d.V)) := ‹IsAffine d.V.obj.left.left.1›
+        ((SmallEtale.toOver D.site D.base D.base_mem Y).obj
+            d.V)) := ‹IsAffine d.V.obj.left.left.obj›
     exact isPushout_appTop_of_isPullback_yoneda_fieldValuedPoint D.site D.base D.base_mem
       ((IsPullback.of_hasPullback d.g (fibreChartFieldPoint D d w).siteHom).map yoneda)
   · intro g
     have hfac : yoneda.map f ≫ fieldMorphism D.site D.base D.base_mem Y
         (residueFieldRepresentative D.site D.base D.base_mem Y hintY.2.1
           (pointsMap D.site D.base D.base_mem X p
-            (genericPoint D.site D.base D.base_mem hX.1 hintX))).1 =
+            (genericPoint D.site D.base D.base_mem hX.1 hintX))).val =
         fieldMorphism D.site D.base D.base_mem Y
           (chartSchemeFieldValuedPoint D.site D.base D.base_mem Y d.V w) :=
       hf.symm.trans (fieldMorphism_map_yoneda D.site D.base D.base_mem _ _ _).symm

@@ -54,21 +54,22 @@ namespace AlgebraicGeometry.Space.RelativeProjSituation
 variable {s : RelativeProjSituation.{u, u}} {Z : AlgebraicSpaces s.site s.base s.containsBase}
   (i : Z ⟶ s.Proj) (hi : IsClosedImmersion s.site s.base s.containsBase i.hom)
   {T T' : BigFppfOver s.site s.base s.containsBase} (k : T' ⟶ T)
-  (f : yoneda.obj T ⟶ s.space.1)
+  (f : yoneda.obj T ⟶ s.space.obj)
 
 /-- **The comparison of the base changes of a closed subspace to two scheme points**: the
 morphism `Z ×_X T' ⟶ Z ×_X T` over the comparison morphism of Stacks 084B (3). -/
 def chartClosedSubschemeComparison :
-    (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.pullback
+    (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.pullback
         (s.relativeProjPoints.fibreToSpace T' (yoneda.map k ≫ f)) ⟶
-      (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.pullback
+      (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.pullback
         (s.relativeProjPoints.fibreToSpace T f) :=
-  (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.lift
-    ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.fst _)
-    ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.snd _ ≫
+  (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.lift
+    ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.fst _)
+    ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.snd _ ≫
       s.quadrupleRestriction.projComparison s.shrink.contains_relativeProj_pointAlgebra f k)
-    (((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.w _).trans
-      ((congrArg (fun t => yoneda.map ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.snd
+    (((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.w _).trans
+      ((congrArg
+          (fun t => yoneda.map ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.snd
           (s.relativeProjPoints.fibreToSpace T' (yoneda.map k ≫ f))) ≫ t)
         (s.isPullback_projComparison f k).2.1.symm).trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ s.relativeProjPoints.fibreToSpace T f)
@@ -78,7 +79,7 @@ def chartClosedSubschemeComparison :
 the fibre with the relative Proj being the identity. -/
 theorem chartClosedSubscheme_eq :
     chartClosedSubscheme i hi T f = (BigFppfOver.toScheme s.site s.base s.containsBase).map
-      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.snd
+      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.snd
         (s.relativeProjPoints.fibreToSpace T f)) :=
   Category.comp_id _
 
@@ -96,20 +97,21 @@ theorem isPullback_chartClosedSubschemeComparison :
   rw [chartClosedSubscheme_eq, chartClosedSubscheme_eq]
   refine AlgebraicGeometry.Stack.ChartBaseChange.isPullback_toScheme_of_isPullback_yoneda ?_
   have e1 : yoneda.map (chartClosedSubschemeComparison i hi k f) ≫
-      (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.fst
+      (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.fst
         (s.relativeProjPoints.fibreToSpace T f) =
-      (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.fst
+      (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.fst
         (s.relativeProjPoints.fibreToSpace T' (yoneda.map k ≫ f)) :=
-    (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.lift_fst _ _ _
+    (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.lift_fst _ _ _
   have e2 := (s.isPullback_projComparison f k).2.1
-  refine IsPullback.of_right (h₁₂ := (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.fst
+  refine IsPullback.of_right (h₁₂ :=
+      (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.fst
       (s.relativeProjPoints.fibreToSpace T f))
     (h₂₂ := s.relativeProjPoints.fibreToSpace T f) ?_ ?_
-    ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.isPullback _)
+    ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.isPullback _)
   · rw [e1]
-    exact e2 ▸ (closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.isPullback _
+    exact e2 ▸ (closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.isPullback _
   · exact (yoneda.map_comp _ _).symm.trans ((congrArg yoneda.map
-      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).2.2.rep.lift_snd _ _ _)).trans
+      ((closedSubspaceOfIsClosedImmersion _ _ _ i hi).property.2.rep.lift_snd _ _ _)).trans
       (yoneda.map_comp _ _))
 
 /-! ### The graded ideal of Tag 0801 at two scheme points -/
@@ -254,8 +256,8 @@ theorem etale_toScheme_map_of_isEtale
     (hf' : IsEtale s.site s.base s.containsBase
       (pointHom (X := s.space) (yoneda.map k ≫ f)).hom) :
     Etale ((BigFppfOver.toScheme s.shrink.site s.shrink.base s.shrink.containsBase).map k) :=
-  etale_of_isEtale_yoneda_map _ _ _ (isEtale_of_isEtale_over _ _ _ (yonedaSpace _ _ _ T').2
-    (yonedaSpace _ _ _ T).2 s.space.2 (yoneda.map k) (yoneda.map k ≫ f) f hf' hf rfl)
+  etale_of_isEtale_yoneda_map _ _ _ (isEtale_of_isEtale_over _ _ _ (yonedaSpace _ _ _ T').property
+    (yonedaSpace _ _ _ T).property s.space.property (yoneda.map k) (yoneda.map k ≫ f) f hf' hf rfl)
 
 end AlgebraicGeometry.Space.RelativeProjSituation
 

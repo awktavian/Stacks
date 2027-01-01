@@ -26,8 +26,12 @@ situation of a family of curves in the proof of Stacks 0E1J. Then:
   (`AlgebraicGeometry.Space.isLE_derivedModulePushforward_structureModule_one`);
 * `R¹f_*𝒪_X = H¹(Rf_*𝒪_X)` is finite locally free
   (`AlgebraicGeometry.Space.isFiniteLocallyFreeOnSite_homology_one_derivedModulePushforward`);
-* its formation commutes with arbitrary base change
-  (`AlgebraicGeometry.Space.nonempty_modulePullback_homology_one_derivedModulePushforward_iso`).
+* its formation commutes with arbitrary base change: the base change map
+  `g^*H¹(Rf_*𝒪_X) ⟶ H¹(Rf'_*L(g')^*𝒪_X)`
+  (`AlgebraicGeometry.Space.modulePullbackHomologyDerivedModulePushforwardBaseChangeMap`) is an
+  isomorphism
+  (`AlgebraicGeometry.Space.isIso_modulePullbackHomologyDerivedModulePushforwardBaseChangeMap_one`,
+  and `AlgebraicGeometry.Space.nonempty_modulePullback_homology_one_derivedModulePushforward_iso`).
 
 This is the argument of the source's proof of Stacks 0E1J: by Stacks 0E6B (b) we have
 `Rf_*𝒪_X = 𝒪_Y ⊕ P` étale locally with `P` perfect, represented by a strictly perfect complex in
@@ -45,6 +49,20 @@ case of right t-exactness of `Lg^*` (Stacks 0EX3 (c)) together with Stacks 0CTM.
 * [Stacks Project, Tag 0BCD](https://stacks.math.columbia.edu/tag/0BCD)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModulePullback_chartToSpace_additive
+attribute [local instance] AlgebraicGeometry.Space.modulePullback_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_etaleModulePullback_chartToSpace
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_etaleModulePullback_chartToSpace
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -55,13 +73,11 @@ universe u
 -- others) compete with the standard model in which the derived functors used here are stated
 attribute [-instance] AlgebraicGeometry.RingedSpace.hasDerivedCategoryOXMod
   Stacks.ModulesOnACategory.QuasiCoherentEquivalence.derivedPresheafCategory
-  AlgebraicGeometry.SmallEtale.hasDerivedCategory_smallEtaleRingedSite
   Stacks.DerivedQCoh.hasDerivedCategoryQuasicoherent
 
 namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 attribute [local instance] isGrothendieckAbelian_modules
 
@@ -73,15 +89,16 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 object of the small étale site it is the coproduct of `n` copies of the structure sheaf, the
 restriction to a slice preserving finite coproducts. -/
 theorem isFiniteLocallyFreeOfRank_free_ulift_fin {Z : AlgebraicSpaces B S hS} (n : ℕ) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.1 Z.2)
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS Z.obj Z.property)
       (SheafOfModules.free (R := ringedToposStructureRingSheaf B S hS Z) (ULift.{u} (Fin n)))
       n := by
-  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O
+  let R := Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O
   refine RingedSite.IsFiniteLocallyFreeOfRank.of_iso _ _
-    (Stacks.SheafOfModules.freeULiftFinIsoBiproduct (smallEtaleRingedSite B S hS Z.1 Z.2).O n).symm
+    (Stacks.SheafOfModules.freeULiftFinIsoBiproduct
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O n).symm
     ?_
   refine (RingedSite.isFiniteLocallyFreeOfRank_iff_exists_cover_isColimit _ _ n).2
-    ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS Z.1 Z.2).C, fun i => i.down,
+    ⟨ULift.{u + 1} (smallEtaleRingedSite B S hS Z.obj Z.property).C, fun i => i.down,
       Stacks.SheafOfModules.coversTop_ulift_self _, fun i => ⟨fun k =>
         (SheafOfModules.overFunctor R i.down).map
           (biproduct.ι (fun _ : Fin n => SheafOfModules.unit R) k), ⟨?_⟩⟩⟩
@@ -109,7 +126,7 @@ theorem isZero_homModule_homology_smallEtaleDerivedModulePullback_Q_of_lt
     {Z : AlgebraicSpaces B S hS} (P : CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS Z)) ℤ)
     (hP : IsStrictlyPerfect.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) P)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O) P)
     [P.IsStrictlyGE 1] {W : BigFppfOver B S hS}
     (c : (⟨yoneda.obj W, isAlgebraicSpace_yoneda B S hS W⟩ : AlgebraicSpaces B S hS) ⟶ Z)
     (j : ℤ) (hj : j < 1) :
@@ -146,17 +163,17 @@ private theorem isZero_obj_of_isZero_obj_biprod {C D : Type*} [Category C] [Prea
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsProper B S hS f.hom)
   (hfl : IsFlat B S hS f.hom) (hfp : IsFinitePresentation B S hS f.hom)
-  (h : ∀ p : FieldValuedPoint B S hS Y.1, Function.Bijective (algebraMap p.carrier
+  (h : ∀ p : FieldValuedPoint B S hS Y.obj, Function.Bijective (algebraMap p.carrier
       (globalFunctions B (Spec (.of p.carrier)) p.contained
         (fibreOverFieldValuedPoint B S hS f.hom p))))
-  (hvan : ∀ (p : FieldValuedPoint B S hS Y.1) (j : ℕ), 2 ≤ j →
+  (hvan : ∀ (p : FieldValuedPoint B S hS Y.obj) (j : ℕ), 2 ≤ j →
     IsZero (((Stacks.Cohomology.SiteModules.globalSectionsFunctor.{u + 1, u, u, u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
         (AlgebraicSpaces.fiberProduct B S hS f
-          (ObjectProperty.homMk (yonedaEquiv.symm p.value) : schemeSpace p.siteObject ⟶ Y)).1
+          (ObjectProperty.homMk (yonedaEquiv.symm p.value) : schemeSpace p.siteObject ⟶ Y)).obj
         (AlgebraicSpaces.fiberProduct B S hS f
           (ObjectProperty.homMk (yonedaEquiv.symm p.value) :
-            schemeSpace p.siteObject ⟶ Y)).2).O)).rightDerived j).obj
+            schemeSpace p.siteObject ⟶ Y)).property).O)).rightDerived j).obj
       (structureSheafModule B S hS (AlgebraicSpaces.fiberProduct B S hS f
           (ObjectProperty.homMk (yonedaEquiv.symm p.value) : schemeSpace p.siteObject ⟶ Y)))))
 
@@ -164,7 +181,7 @@ include hf hfl hfp hvan in
 /-- **Above degree `1`, the derived fibre of `Rf_*𝒪_X` at a field-valued point vanishes**, read
 through an intermediate algebraic space `Z ⟶ Y` at a field-valued point `t` of `Z`. -/
 theorem isZero_homModule_homology_smallEtaleDerivedModulePullback_comp_of_two_le
-    {Z : AlgebraicSpaces B S hS} (c₀ : Z ⟶ Y) (t : FieldValuedPoint B S hS Z.1)
+    {Z : AlgebraicSpaces B S hS} (c₀ : Z ⟶ Y) (t : FieldValuedPoint B S hS Z.obj)
     (j : ℕ) (hj : 2 ≤ j) :
     IsZero ((CategoryTheory.homModule (SheafOfModules.unit _)
       (Stacks.SheafOfModules.unitEndRingHom.{u}
@@ -183,7 +200,7 @@ theorem isZero_homModule_homology_smallEtaleDerivedModulePullback_comp_of_two_le
               ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))))))) := by
   let c : (⟨yoneda.obj t.siteObject, isAlgebraicSpace_yoneda B S hS t.siteObject⟩ :
       AlgebraicSpaces B S hS) ⟶ Z := ObjectProperty.homMk (yonedaEquiv.symm t.value)
-  let p : FieldValuedPoint B S hS Y.1 := FieldValuedPoint.map B S hS _ c₀.hom t
+  let p : FieldValuedPoint B S hS Y.obj := FieldValuedPoint.map B S hS _ c₀.hom t
   have hcp : c ≫ c₀ =
       (ObjectProperty.homMk (yonedaEquiv.symm p.value) : schemeSpace p.siteObject ⟶ Y) :=
     InducedCategory.hom_ext (yonedaEquiv_symm_naturality_right _ c₀.hom t.value)
@@ -201,13 +218,13 @@ theorem isZero_homModule_homology_smallEtaleDerivedModulePullback_Q_of_iso_bipro
     {Z : AlgebraicSpaces B S hS} (c₀ : Z ⟶ Y)
     (P : CochainComplex (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)) ℤ)
     (hP : IsStrictlyPerfect.{u + 1, u, u, u}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O) P)
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.obj Z.property).O) P)
     [P.IsStrictlyGE 1]
     (A : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
     (e : (smallEtaleDerivedModulePullback B S hS c₀).obj ((derivedModulePushforward B S hS f).obj
         ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))) ≅
       A ⊞ DerivedCategory.Q.obj P)
-    (t : FieldValuedPoint B S hS Z.1) (j : ℤ) (hj : j ≠ 1) :
+    (t : FieldValuedPoint B S hS Z.obj) (j : ℤ) (hj : j ≠ 1) :
     IsZero ((CategoryTheory.homModule (SheafOfModules.unit _)
       (Stacks.SheafOfModules.unitEndRingHom.{u}
         (structureSheaf B S hS (yoneda.obj t.siteObject)
@@ -243,12 +260,13 @@ degrees `≥ 1` (Stacks 0E6B (b)), `P` is free of finite rank placed in degree `
 of a covering of `V`: its derived fibres at geometric points are concentrated in degree `1`, by
 Stacks 0CTM and the vanishing of `Hʲ(X_k, 𝒪)` for `j ≥ 2`. -/
 theorem exists_iso_biprod_and_coversTop_isFreeOfRankInDegree_of_chart
-    (V : SmallEtale B S hS Y.1)
-    (P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).1
-        (chartSpace B S hS Y V).2) ℤ)
+    (V : SmallEtale B S hS Y.obj)
+    (P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).obj
+        (chartSpace B S hS Y V).property) ℤ)
     (hP : IsStrictlyPerfect.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2).O)) P) (hP1 : P.IsStrictlyGE 1)
+          (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property).O))
+              P) (hP1 : P.IsStrictlyGE 1)
     (e : (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj
           ((derivedModulePushforward B S hS f).obj
@@ -263,8 +281,8 @@ theorem exists_iso_biprod_and_coversTop_isFreeOfRankInDegree_of_chart
           ((derivedModulePushforward B S hS f).obj
             ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))) ≅
         (DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _) ⊞ P) ∧
-      ∃ (κ : Type (u + 1)) (W : κ → SmallEtale B S hS (chartSpace B S hS Y V).1),
-        (SmallEtale.topology B S hS (chartSpace B S hS Y V).1).CoversTop W ∧ ∀ k,
+      ∃ (κ : Type (u + 1)) (W : κ → SmallEtale B S hS (chartSpace B S hS Y V).obj),
+        (SmallEtale.topology B S hS (chartSpace B S hS Y V).obj).CoversTop W ∧ ∀ k,
           ∃ n : ℕ, IsFreeOfRankInDegree ((smallEtaleDerivedModulePullback B S hS
             (chartToSpace B S hS (chartSpace B S hS Y V) (W k))).obj P) 1 n := by
   let K := (derivedModulePushforward B S hS f).obj
@@ -276,8 +294,8 @@ theorem exists_iso_biprod_and_coversTop_isFreeOfRankInDegree_of_chart
   let P' : CochainComplex (SheafOfModules.{u}
       (ringedToposStructureRingSheaf B S hS (chartSpace B S hS Y V))) ℤ := P
   let E := DerivedCategory.Q.obj P'
-  have hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).1
-      (chartSpace B S hS Y V).2) E :=
+  have hE : RingedSite.IsPerfect (smallEtaleRingedSite B S hS (chartSpace B S hS Y V).obj
+      (chartSpace B S hS Y V).property) E :=
     RingedSite.isPerfect_Q_obj_of_isStrictlyPerfect _ P hP
   -- the restriction of `Rf_*𝒪_X` to the chart, with both summands read in the same spelling
   let W₀ : DerivedCategory (SheafOfModules.{u}
@@ -296,13 +314,14 @@ theorem exists_iso_biprod_and_coversTop_isFreeOfRankInDegree_of_chart
     e₀ ≪≫ biprod.mapIso w (Iso.refl E)
   refine ⟨E, ⟨e'⟩, ?_⟩
   -- `P` is free placed in degree one near every geometric point of the chart
-  let Free : SmallEtale B S hS (chartSpace B S hS Y V).1 → Prop := fun W =>
+  let Free : SmallEtale B S hS (chartSpace B S hS Y V).obj → Prop := fun W =>
     ∃ n : ℕ, IsFreeOfRankInDegree ((smallEtaleDerivedModulePullback B S hS
       (chartToSpace B S hS (chartSpace B S hS Y V) W)).obj E) 1 n
-  refine ⟨{W // Free W}, fun W => W.1, SmallEtale.coversTop_of_forall_mem_range B S hS fun x => ?_,
-    fun W => W.2⟩
-  obtain ⟨t, rfl⟩ := (geometricPoints_large_enough B S hS _ _ (chartSpace B S hS Y V).2
-    (chartSpace B S hS Y V).2).1 x
+  refine ⟨{W // Free W}, fun W => W.val,
+      SmallEtale.coversTop_of_forall_mem_range B S hS fun x => ?_,
+    fun W => W.property⟩
+  obtain ⟨t, rfl⟩ := (geometricPoints_large_enough B S hS _ _ (chartSpace B S hS Y V).property
+    (chartSpace B S hS Y V).property).1 x
   let c : (⟨yoneda.obj t.val.siteObject, isAlgebraicSpace_yoneda B S hS t.val.siteObject⟩ :
       AlgebraicSpaces B S hS) ⟶ chartSpace B S hS Y V :=
     ObjectProperty.homMk (yonedaEquiv.symm t.val.value)
@@ -324,21 +343,21 @@ There is a family of étale charts `Vᵢ ⟶ Y` covering `Y`, and on each an obj
 `L(Vᵢ ⟶ Y)^* Rf_*𝒪_X ≅ 𝒪_{Vᵢ} ⊕ Pᵢ`, together with a family of étale charts `Wᵢₖ ⟶ Vᵢ`
 covering `Vᵢ` on each of which `Pᵢ` is free of finite rank placed in degree `1`. -/
 theorem exists_coversTop_derivedModulePushforward_iso_biprod :
-    ∃ (ι : Type (u + 1)) (V : ι → SmallEtale B S hS Y.1),
-      (SmallEtale.topology B S hS Y.1).CoversTop V ∧ ∀ i,
+    ∃ (ι : Type (u + 1)) (V : ι → SmallEtale B S hS Y.obj),
+      (SmallEtale.topology B S hS Y.obj).CoversTop V ∧ ∀ i,
         ∃ P : DerivedCategory (SheafOfModules.{u}
             (ringedToposStructureRingSheaf B S hS (chartSpace B S hS Y (V i)))),
           Nonempty ((smallEtaleDerivedModulePullback B S hS (chartToSpace B S hS Y (V i))).obj
               ((derivedModulePushforward B S hS f).obj
                 ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))) ≅
             (DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _) ⊞ P) ∧
-          ∃ (κ : Type (u + 1)) (W : κ → SmallEtale B S hS (chartSpace B S hS Y (V i)).1),
-            (SmallEtale.topology B S hS (chartSpace B S hS Y (V i)).1).CoversTop W ∧ ∀ k,
+          ∃ (κ : Type (u + 1)) (W : κ → SmallEtale B S hS (chartSpace B S hS Y (V i)).obj),
+            (SmallEtale.topology B S hS (chartSpace B S hS Y (V i)).obj).CoversTop W ∧ ∀ k,
               ∃ n : ℕ, IsFreeOfRankInDegree ((smallEtaleDerivedModulePullback B S hS
                 (chartToSpace B S hS (chartSpace B S hS Y (V i)) (W k))).obj P) 1 n := by
   classical
   -- Stacks 0E6B (b), in the strictly perfect form of its proof
-  have H := fun V : SmallEtale B S hS Y.1 =>
+  have H := fun V : SmallEtale B S hS Y.obj =>
     isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat
       (pullback.snd f (chartToSpace B S hS Y V))
       ((isProper_isStableUnderBaseChange B S hS).of_isPullback
@@ -350,26 +369,26 @@ theorem exists_coversTop_derivedModulePushforward_iso_biprod :
       _ (isPerfect_unit (pullback f (chartToSpace B S hS Y V)))
   let K := (derivedModulePushforward B S hS f).obj
     ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))
-  let Good : SmallEtale B S hS Y.1 → Prop := fun V =>
-    ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).1
-        (chartSpace B S hS Y V).2) ℤ,
+  let Good : SmallEtale B S hS Y.obj → Prop := fun V =>
+    ∃ P : CochainComplex (Modules.{u, u} B S hS (chartSpace B S hS Y V).obj
+        (chartSpace B S hS Y V).property) ℤ,
       IsStrictlyPerfect.{u + 1, u, u, u}
         ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-          (chartSpace B S hS Y V).1 (chartSpace B S hS Y V).2).O)) P ∧ P.IsStrictlyGE 1 ∧
+          (chartSpace B S hS Y V).obj (chartSpace B S hS Y V).property).O)) P ∧ P.IsStrictlyGE 1 ∧
       Nonempty ((etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj K ≅
         (etaleModulePullback.{u, u} B S hS (chartToSpace B S hS Y V)
           (isEtale_chartToSpace B S hS Y V)).mapDerivedCategory.obj
           ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _)) ⊞
           DerivedCategory.Q.obj P)
-  have hcov : (SmallEtale.topology B S hS Y.1).CoversTop (fun V : {V // Good V} => V.1) := by
+  have hcov : (SmallEtale.topology B S hS Y.obj).CoversTop (fun V : {V // Good V} => V.val) := by
     intro U
     obtain ⟨R, hR, hP⟩ := exists_presieve_isStrictlyPerfect_iso_etaleRestrict_of_baseChange B S hS f
       hf hfl hfp h (fun V => (H V).1) (fun V _ _ g _ f' i sq => (H V).2 _ f' i sq) U
     refine GrothendieckTopology.superset_covering _ ?_ hR
     rintro W g ⟨Z, k, g', hg', rfl⟩
     exact ⟨⟨Z, hP g' hg'⟩, ⟨k⟩⟩
-  exact ⟨{V // Good V}, fun V => V.1, hcov, fun ⟨V, P, hP, hP1, ⟨e⟩⟩ =>
+  exact ⟨{V // Good V}, fun V => V.val, hcov, fun ⟨V, P, hP, hP1, ⟨e⟩⟩ =>
     exists_iso_biprod_and_coversTop_isFreeOfRankInDegree_of_chart f hf hfl hfp hvan V P hP hP1 e⟩
 
 /-- A biproduct whose first summand is a zero object is its second summand. -/
@@ -470,6 +489,50 @@ theorem nonempty_modulePullback_homology_one_derivedModulePushforward_iso
       f hf hfl hfp _ (isPerfect_unit X)).2 g f' g' sq) ≪≫
     (derivedModulePushforward B S hS f').mapIso (smallEtaleDerivedModulePullbackUnitIso g')
   exact ⟨e₁.symm ≪≫ (DerivedCategory.homologyFunctor _ 1).mapIso e₂⟩
+
+/-! ### The canonical base change map on cohomology sheaves -/
+
+/-- **The base change map on `H^n`** of a commutative square `g' ≫ f = f' ≫ g` of algebraic
+spaces: the canonical map `g^*H^n(Rf_*E) ⟶ H^n(Lg^*Rf_*E)`
+(`AlgebraicGeometry.Space.modulePullbackHomologyToHomologySmallEtaleDerivedModulePullback`)
+followed by `H^n` of the base change map `Lg^*Rf_*E ⟶ Rf'_*L(g')^*E` of Stacks 07A7
+(`AlgebraicGeometry.Space.smallEtaleDerivedModuleBaseChangeMap`). -/
+def modulePullbackHomologyDerivedModulePushforwardBaseChangeMap {X' Y' : AlgebraicSpaces B S hS}
+    (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X) (w : g' ≫ f = f' ≫ g)
+    (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))) (n : ℤ) :
+    (modulePullback B S hS g).obj ((DerivedCategory.homologyFunctor
+        (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)) n).obj
+          ((derivedModulePushforward B S hS f).obj E)) ⟶
+      (DerivedCategory.homologyFunctor
+        (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) n).obj
+          ((derivedModulePushforward B S hS f').obj
+            ((smallEtaleDerivedModulePullback B S hS g').obj E)) :=
+  modulePullbackHomologyToHomologySmallEtaleDerivedModulePullback g _ n ≫
+    (DerivedCategory.homologyFunctor
+      (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) n).map
+      (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' w E)
+
+include hf hfl hfp h hvan in
+/-- **The formation of `R¹f_*𝒪_X` commutes with arbitrary base change, through the base change
+map.** For every cartesian square of algebraic spaces with `f' : X' ⟶ Y'` the base change of `f`
+along `g : Y' ⟶ Y`, the canonical base change map
+`g^*H¹(Rf_*𝒪_X) ⟶ H¹(Rf'_*L(g')^*𝒪_X)` is an isomorphism: the base change map of Stacks 07A7
+is one by Stacks 0CTM, and `g^*H¹(Rf_*𝒪_X) ⟶ H¹(Lg^*Rf_*𝒪_X)` is one because `Rf_*𝒪_X` has no
+cohomology above degree `1`. -/
+theorem isIso_modulePullbackHomologyDerivedModulePushforwardBaseChangeMap_one
+    {X' Y' : AlgebraicSpaces B S hS} (g : Y' ⟶ Y) (f' : X' ⟶ Y') (g' : X' ⟶ X)
+    (sq : IsPullback g' f' f g) :
+    IsIso (modulePullbackHomologyDerivedModulePushforwardBaseChangeMap f g f' g' sq.w
+      ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _)) 1) := by
+  have h₁ := isIso_modulePullbackHomologyToHomologySmallEtaleDerivedModulePullback g _ 1
+    (isLE_derivedModulePushforward_structureModule_one f hf hfl hfp h hvan)
+  have := (isPerfect_derivedModulePushforward_and_isIso_baseChange_of_isFlat f hf hfl hfp _
+    (isPerfect_unit X)).2 g f' g' sq
+  rw [modulePullbackHomologyDerivedModulePushforwardBaseChangeMap]
+  exact IsIso.comp_isIso' h₁ ((DerivedCategory.homologyFunctor
+    (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y')) 1).mapIso
+    (asIso (smallEtaleDerivedModuleBaseChangeMap B S hS f g f' g' sq.w
+      ((DerivedCategory.singleFunctor _ 0).obj (SheafOfModules.unit _))))).isIso_hom
 
 end AlgebraicGeometry.Space
 

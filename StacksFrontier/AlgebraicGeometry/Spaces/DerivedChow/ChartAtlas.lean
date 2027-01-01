@@ -35,9 +35,6 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 10000] HasDerivedCategory.standard
 
 open DerivedChow
@@ -54,11 +51,11 @@ theorem exists_derivedChowDatum_of_affine_chart (X : AlgebraicSpaces B (Spec (.o
     (hfp : IsFinitePresentation B (Spec (.of A)) hA (toBase B (Spec (.of A)) hA X).hom)
     {U₀ : BigFppfOver B (Spec (.of A)) hA}
     (hU₀ : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj U₀))
-    (b : yoneda.obj U₀ ⟶ X.1)
+    (b : yoneda.obj U₀ ⟶ X.obj)
     (hb : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B (Spec (.of A)) hA)).presheaf b)
     (u : points B (Spec (.of A)) hA (yoneda.obj U₀)) :
-    ∃ (x : points B _ hA X.1) (D : DerivedChowDatum X x) (V₀ : BigFppfOver B (Spec (.of A)) hA)
+    ∃ (x : points B _ hA X.obj) (D : DerivedChowDatum X x) (V₀ : BigFppfOver B (Spec (.of A)) hA)
       (_ : IsAffine ((BigFppfOver.toScheme B (Spec (.of A)) hA).obj V₀))
       (eV : D.V ≅ schemeSpace V₀) (eW : schemeSpace U₀ ≅ overOpen D.i D.v)
       (g : U₀ ⟶ V₀),
@@ -69,11 +66,13 @@ theorem exists_derivedChowDatum_of_affine_chart (X : AlgebraicSpaces B (Spec (.o
         ((BigFppfOver.toScheme B (Spec (.of A)) hA).map g) := by
   let Q := BigFppfOver.toScheme B (Spec (.of A)) hA
   obtain ⟨W₁, c, hW₁, hcs, hce⟩ := exists_isAffine_isEtale_isSurjective_chart_of_isQuasiCompact
-    B (Spec (.of A)) hA X.2 (toBase B (Spec (.of A)) hA X).hom hfp.2.1
-  obtain ⟨T, cU, p, hT, hcUp, hpe, hps, hcU, s, hs⟩ := exists_isAffine_atlas_of_chart B _ hA X.2
+    B (Spec (.of A)) hA X.property (toBase B (Spec (.of A)) hA X).hom hfp.2.1
+  obtain ⟨T, cU, p, hT, hcUp, hpe, hps, hcU, s, hs⟩ := exists_isAffine_atlas_of_chart B _ hA
+    X.property
     hU₀ hW₁ b c hb ((isEtale_iff_presheaf_of_yoneda B _ hA c).1 hce) hcs
   obtain ⟨A₀, _, _, _, hA₀, X₀', hX₀', f₀, hfp₀, hsep₀, W₀, q, hW₀, hqs, hqe, hcompat⟩ :=
-    exists_finiteType_model_of_atlas B X.2 (toBase B (Spec (.of A)) hA X).hom hfp p hT hps hpe
+    exists_finiteType_model_of_atlas B X.property (toBase B (Spec (.of A)) hA
+        X).hom hfp p hT hps hpe
   have : IsNoetherianRing A₀ := Algebra.FiniteType.isNoetherianRing ℤ A₀
   let g : B.obj hA ⟶ B.obj hA₀ :=
     B.inclusion.preimage (Spec.map (CommRingCat.ofHom (algebraMap A₀ A)))
@@ -81,22 +80,23 @@ theorem exists_derivedChowDatum_of_affine_chart (X : AlgebraicSpaces B (Spec (.o
   let X₀ : AlgebraicSpaces B (Spec (.of A₀)) hA₀ := ⟨X₀', hX₀'⟩
   have hf₀ : (toBase B (Spec (.of A₀)) hA₀ X₀).hom = f₀ :=
     (isTerminal_yoneda_obj_base B (Spec (.of A₀)) hA₀).hom_ext _ _
-  let x : points B _ hA X.1 := pointsMap B _ hA _ b u
-  let x₀ := pointsMap B (Spec (.of A₀)) hA₀ _ (OverShriek.relocalizeRestrictCounit g X₀.1)
+  let x : points B _ hA X.obj := pointsMap B _ hA _ b u
+  let x₀ := pointsMap B (Spec (.of A₀)) hA₀ _ (OverShriek.relocalizeRestrictCounit g X₀.obj)
       (pointsRelocalize B (Spec (.of A)) (Spec (.of A₀)) hA hA₀ g _
-        (pointsMap B (Spec (.of A)) hA X.1 eX.hom x))
+        (pointsMap B (Spec (.of A)) hA X.obj eX.hom x))
   obtain ⟨a₀, ha₀⟩ := isSurjective_of_presheafSurjective B _ hA₀ q hqs x₀
   have hD₀ := exists_derivedChowDatum_of_chart B hA₀ X₀ (hf₀ ▸ hsep₀ hsep) (hf₀ ▸ hfp₀) q hW₀ hqe a₀
   rw [ha₀] at hD₀
   obtain ⟨D₀, hTor, eW₀, heW₀, AS, eV₀, jA, hAS, hASf, hASl, hjA, hjAc⟩ := hD₀
   let D := DerivedChowDatum.baseChange g D₀ eX hTor x rfl
   -- `W ≅ h_T` over `X`.
-  let ιW : (overOpen (DerivedChowDatum.bcI g D₀ eX) (DerivedChowDatum.bcV g D₀)).1 ≅ yoneda.obj T :=
+  let ιW : (overOpen (DerivedChowDatum.bcI g D₀ eX)
+      (DerivedChowDatum.bcV g D₀)).obj ≅ yoneda.obj T :=
     DerivedChowDatum.bcOverOpenIso g D₀ eX ≪≫ (OverShriek.relocalizeRestrict g).mapIso eW₀.symm ≪≫
       (OverShriek.restrictYonedaIso g W₀).symm ≪≫ yoneda.mapIso φ
   have hp : yoneda.map φ.hom ≫ p = (OverShriek.restrictYonedaIso g W₀).hom ≫
       (OverShriek.relocalizeRestrict g).map q ≫ eX.inv := by
-    rw [← cancel_mono eX.hom, Category.assoc, heX, Category.assoc, Category.assoc,
+    rw [← Iso.cancel_iso_hom_right _ _ eX, Category.assoc, heX, Category.assoc, Category.assoc,
       Iso.inv_hom_id, Category.comp_id, ← Functor.map_comp_assoc, Iso.hom_inv_id,
       yoneda.map_id, Category.id_comp]
   have hιW : ιW.hom ≫ p = (overOpenι (DerivedChowDatum.bcI g D₀ eX) (DerivedChowDatum.bcV g D₀) ≫
@@ -105,9 +105,9 @@ theorem exists_derivedChowDatum_of_affine_chart (X : AlgebraicSpaces B (Spec (.o
     simp only [ιW, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom,
       Category.assoc, hp, Iso.inv_hom_id_assoc, Functor.map_comp]
   -- `V ≅ h_{AS'}`.
-  let eV₀' : D₀.V.1 ≅ yoneda.obj AS := (ObjectProperty.ι _).mapIso eV₀
+  let eV₀' : D₀.V.obj ≅ yoneda.obj AS := (ObjectProperty.ι _).mapIso eV₀
   let AS' := (Over.pullback g).obj AS
-  let ιV : (relocalizeRestrictSpace g D₀.V).1 ≅ yoneda.obj AS' :=
+  let ιV : (relocalizeRestrictSpace g D₀.V).obj ≅ yoneda.obj AS' :=
     (OverShriek.relocalizeRestrict g).mapIso eV₀' ≪≫ (OverShriek.restrictYonedaIso g AS).symm
   let jT : T ⟶ AS' := φ.inv ≫ (Over.pullback g).map jA
   have hjT : ιW.inv ≫ (overOpenToOpen (DerivedChowDatum.bcI g D₀ eX)
@@ -117,7 +117,7 @@ theorem exists_derivedChowDatum_of_affine_chart (X : AlgebraicSpaces B (Spec (.o
         (OverShriek.relocalizeRestrict g).map (overOpenToOpen D₀.i D₀.v).hom := by
       rw [← DerivedChowDatum.bcOverOpenIso_hom_toOpen, Iso.inv_hom_id_assoc]
     have h₂ : eW₀.hom ≫ (overOpenToOpen D₀.i D₀.v).hom ≫ eV₀'.hom = yoneda.map jA := by
-      show eW₀.hom ≫ (overOpenToOpen D₀.i D₀.v).hom ≫ eV₀.hom.hom = _
+      change eW₀.hom ≫ (overOpenToOpen D₀.i D₀.v).hom ≫ eV₀.hom.hom = _
       rw [hjAc]
       exact Iso.hom_inv_id_assoc eW₀ (yoneda.map jA)
     have h₃ := OverShriek.restrictYonedaIso_naturality g jA
@@ -160,21 +160,21 @@ theorem exists_derivedChowDatum_of_affine_chart (X : AlgebraicSpaces B (Spec (.o
     rw [← hjT]
     simp
   have hA' := DerivedChowDatum.isPullback_restrictOpenMap D j
-  obtain ⟨eWp, heWp₁, heWp₂⟩ : ∃ e : yoneda.obj U₀ ≅ (overOpen D.i (j ≫ D.v)).1,
+  obtain ⟨eWp, heWp₁, heWp₂⟩ : ∃ e : yoneda.obj U₀ ≅ (overOpen D.i (j ≫ D.v)).obj,
       e.hom ≫ (DerivedChowDatum.restrictOpenMap D j).hom = yoneda.map cU ≫ ιW.inv ∧
         e.hom ≫ (overOpenToOpen D.i (j ≫ D.v)).hom = yoneda.map gU :=
     ⟨_, IsPullback.isoIsPullback_hom_fst _ _ hB hA', IsPullback.isoIsPullback_hom_snd _ _ hB hA'⟩
   let D' := D.restrictOpen j hj (pointsMap B _ hA _ eWp.hom u)
   refine ⟨_, D', V₀, hV₀, Iso.refl _, ObjectProperty.isoMk _ eWp, gU, ?_, ?_, ?_, ?_, hgU⟩
   · refine ObjectProperty.hom_ext _ ?_
-    show yoneda.map gU = eWp.hom ≫ (overOpenToOpen D.i (j ≫ D.v)).hom ≫ 𝟙 _
+    change yoneda.map gU = eWp.hom ≫ (overOpenToOpen D.i (j ≫ D.v)).hom ≫ 𝟙 _
     rw [Category.comp_id, heWp₂]
   · have h₁ : (overOpenι D.i (j ≫ D.v)).hom =
         (DerivedChowDatum.restrictOpenMap D j).hom ≫ (overOpenι D.i D.v).hom :=
       (pullback.lift_fst _ _ _).symm
-    show eWp.hom ≫ (overOpenι D.i (j ≫ D.v)).hom ≫ (D.i ≫ productFst X D.n D.contains).hom = b
+    change eWp.hom ≫ (overOpenι D.i (j ≫ D.v)).hom ≫ (D.i ≫ productFst X D.n D.contains).hom = b
     rw [h₁, Category.assoc, reassoc_of% heWp₁]
-    show yoneda.map cU ≫ ιW.inv ≫ (overOpenι (DerivedChowDatum.bcI g D₀ eX)
+    change yoneda.map cU ≫ ιW.inv ≫ (overOpenι (DerivedChowDatum.bcI g D₀ eX)
       (DerivedChowDatum.bcV g D₀) ≫ DerivedChowDatum.bcI g D₀ eX ≫
         productFst X D₀.n (DerivedChowDatum.bcContains D₀ g)).hom = b
     rw [← hιW, Iso.inv_hom_id_assoc, hcUp]

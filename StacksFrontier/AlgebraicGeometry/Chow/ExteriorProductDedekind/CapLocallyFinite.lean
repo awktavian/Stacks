@@ -76,7 +76,7 @@ theorem mem_rationalEquivalences_of_finsum_isClosedImmersion {X : Scheme.{u}} (s
     (sZ : ∀ i, Z i ⟶ C.S) [∀ i, LocallyOfFiniteType (sZ i)] (hs : ∀ i, j i ≫ s = sZ i)
     (a : ∀ i, CycleGroup C (sZ i) k) (ha : ∀ i, a i ∈ rationalEquivalences C (sZ i) k)
     (α : CycleGroup C s k)
-    (hα : ∀ x, α.1 x = ∑ᶠ i, (properPushforward C (sZ i) s (j i) (hs i) k (a i)).1 x) :
+    (hα : ∀ x, α.val x = ∑ᶠ i, (properPushforward C (sZ i) s (j i) (hs i) k (a i)).val x) :
     α ∈ rationalEquivalences C s k := by
   obtain rfl : sZ = fun i ↦ j i ≫ s := funext fun i ↦ (hs i).symm
   exact rationallyEquivalentToZero_finsum_of_isClosedImmersion C s k j hfinite a ha α hα
@@ -90,8 +90,8 @@ theorem cycle_eq_finsum_properPushforward_cycleGroupRestrict {X : Scheme.{u}} (s
     (hdisjoint : Pairwise fun i l ↦ Disjoint (Set.range (m i)) (Set.range (m l)))
     (sZ : ∀ i, Z i ⟶ C.S) [∀ i, LocallyOfFiniteType (sZ i)] (hs : ∀ i, m i ≫ s = sZ i)
     (c : CycleGroup C s k) (x : X) :
-    c.1 x = ∑ᶠ i, (properPushforward C (sZ i) s (m i) (hs i) k
-      (cycleGroupRestrict C s (sZ i) (m i) (hs i) k c)).1 x := by
+    c.val x = ∑ᶠ i, (properPushforward C (sZ i) s (m i) (hs i) k
+      (cycleGroupRestrict C s (sZ i) (m i) (hs i) k c)).val x := by
   classical
   obtain ⟨i₀, z, rfl⟩ := hcover x
   rw [finsum_eq_single _ i₀]
@@ -109,19 +109,19 @@ private theorem properPushforward_apply_eq_finsum_cycleGroupRestrict {X X' : Sch
     (hdisjoint : Pairwise fun i l ↦ Disjoint (Set.range (m i)) (Set.range (m l)))
     (sZ : ∀ i, Z i ⟶ C.S) [∀ i, LocallyOfFiniteType (sZ i)] (hs : ∀ i, m i ≫ s = sZ i)
     (c : CycleGroup C s k) (z : X') :
-    (properPushforward C s s' π hπ k c).1 z = ∑ᶠ i, (properPushforward C (sZ i) s' (m i ≫ π)
+    (properPushforward C s s' π hπ k c).val z = ∑ᶠ i, (properPushforward C (sZ i) s' (m i ≫ π)
       (by rw [Category.assoc, hπ, hs i]) k
-      (cycleGroupRestrict C s (sZ i) (m i) (hs i) k c)).1 z := by
+      (cycleGroupRestrict C s (sZ i) (m i) (hs i) k c)).val z := by
   have hsum := cycle_eq_finsum_properPushforward_cycleGroupRestrict s k m hcover hdisjoint sZ hs c
   have hmap := algebraicCycle_map_finsum_apply π (relativeDimension C.dimensionFunction s)
     (relativeDimension C.dimensionFunction s') (fun i ↦ Set.range (m i))
     (Stacks.Topology.locallyFinite_of_disjoint_open_cover _
       (fun i ↦ (m i).isOpenEmbedding.isOpen_range) hcover hdisjoint)
     (fun i ↦ (properPushforward C (sZ i) s (m i) (hs i) k
-      (cycleGroupRestrict C s (sZ i) (m i) (hs i) k c)).1)
-    (fun i ↦ support_properPushforward_subset C _ _ _ _ k _) c.1 hsum z
+      (cycleGroupRestrict C s (sZ i) (m i) (hs i) k c)).val)
+    (fun i ↦ support_properPushforward_subset C _ _ _ _ k _) c.val hsum z
   refine hmap.trans (finsum_congr fun i ↦ ?_)
-  exact congrArg (fun e ↦ e.1 z)
+  exact congrArg (fun e ↦ e.val z)
     (properPushforward_properPushforward C (sZ i) s s' (m i) π (hs i) hπ k _)
 
 end Bookkeeping
@@ -162,21 +162,21 @@ theorem BivariantClass.cap_mk_eq_mk_of_locallyFinite (c : BivariantClass C G sX 
     {V : I → Scheme.{u}} (j : ∀ i, V i ⟶ W) [∀ i, IsClosedImmersion (j i)]
     (hfin : LocallyFinite fun i ↦ Set.range (j i))
     (a : ∀ i, CycleGroup C ((j i ≫ g) ≫ sY) k) (A : CycleGroup C (g ≫ sY) k)
-    (hA : ∀ z, A.1 z = ∑ᶠ i, (properPushforward C ((j i ≫ g) ≫ sY) (g ≫ sY) (j i)
-      (Category.assoc _ _ _).symm k (a i)).1 z)
+    (hA : ∀ z, A.val z = ∑ᶠ i, (properPushforward C ((j i ≫ g) ≫ sY) (g ≫ sY) (j i)
+      (Category.assoc _ _ _).symm k (a i)).val z)
     (b : ∀ i, CycleGroup C (pullback.fst f (j i ≫ g) ≫ sX) (k - p))
     (hb : ∀ i, QuotientAddGroup.mk' (rationalEquivalences C _ (k - p)) (b i) =
       c.cap (j i ≫ g) k (QuotientAddGroup.mk' (rationalEquivalences C _ k) (a i)))
     (B : CycleGroup C (pullback.fst f g ≫ sX) (k - p))
-    (hB : ∀ z, B.1 z = ∑ᶠ i, (properPushforward C (pullback.fst f (j i ≫ g) ≫ sX)
+    (hB : ∀ z, B.val z = ∑ᶠ i, (properPushforward C (pullback.fst f (j i ≫ g) ≫ sX)
       (pullback.fst f g ≫ sX) (bivariantBaseChangeMap f g (j i))
-      (by rw [← Category.assoc, bivariantBaseChangeMap_fst]) (k - p) (b i)).1 z) :
+      (by rw [← Category.assoc, bivariantBaseChangeMap_fst]) (k - p) (b i)).val z) :
     c.cap g k (QuotientAddGroup.mk' (rationalEquivalences C (g ≫ sY) k) A) =
       QuotientAddGroup.mk' (rationalEquivalences C (pullback.fst f g ≫ sX) (k - p)) B := by
   classical
   have hproper : IsProper (Sigma.desc j) := isProper_sigmaDesc_of_locallyFinite V j hfin
   set π := Sigma.desc j with hπ
-  have hιπ : ∀ i, Sigma.ι V i ≫ π = j i := fun i ↦ Sigma.ι_desc j i
+  have hιπ : ∀ i, Sigma.ι V i ≫ π = j i := fun i ↦ Sigma.ι_comp_desc j i
   have hcl : ∀ i, IsClosedImmersion (Sigma.ι V i) := isClosedImmersion_sigmaι V
   have hstrV : ∀ i, Sigma.ι V i ≫ ((π ≫ g) ≫ sY) = (j i ≫ g) ≫ sY := fun i ↦ by
     rw [← hιπ i]; simp
@@ -241,11 +241,11 @@ theorem BivariantClass.cap_mk_eq_mk_of_locallyFinite (c : BivariantClass C G sX 
     (hfin.preimage_continuous (pullback.snd f g).continuous).subset fun i ↦ by
       rw [range_bivariantBaseChangeMap]
   have hπδ : ∀ z, (properPushforward C (pullback.fst f (π ≫ g) ≫ sX) (pullback.fst f g ≫ sX)
-      (bivariantBaseChangeMap f g π) hfstπ (k - p) δ).1 z =
+      (bivariantBaseChangeMap f g π) hfstπ (k - p) δ).val z =
       ∑ᶠ i, (properPushforward C (pullback.fst f (j i ≫ g) ≫ sX) (pullback.fst f g ≫ sX)
         (bivariantBaseChangeMap f g (j i)) (hj'base i) (k - p)
         (cycleGroupRestrict C (pullback.fst f (π ≫ g) ≫ sX) (pullback.fst f (j i ≫ g) ≫ sX)
-          (v' i) (hv'base i) (k - p) δ)).1 z := by
+          (v' i) (hv'base i) (k - p) δ)).val z := by
     intro z
     refine (properPushforward_apply_eq_finsum_cycleGroupRestrict _ _ _ hfstπ (k - p) v' hcover
       hdisj (fun i ↦ pullback.fst f (j i ≫ g) ≫ sX) hv'base δ z).trans
@@ -263,11 +263,11 @@ theorem BivariantClass.cap_mk_eq_mk_of_locallyFinite (c : BivariantClass C G sX 
   · have hfinz : ∀ e : ∀ i, CycleGroup C (pullback.fst f (j i ≫ g) ≫ sX) (k - p),
         (Function.support fun i ↦ (properPushforward C (pullback.fst f (j i ≫ g) ≫ sX)
           (pullback.fst f g ≫ sX) (bivariantBaseChangeMap f g (j i)) (hj'base i) (k - p)
-          (e i)).1 z).Finite := fun e ↦
+          (e i)).val z).Finite := fun e ↦
       (hfin'.point_finite z).subset fun i hi ↦
         support_properPushforward_subset C _ _ _ _ (k - p) (e i) hi
-    change B.1 z - (properPushforward C (pullback.fst f (π ≫ g) ≫ sX) (pullback.fst f g ≫ sX)
-      (bivariantBaseChangeMap f g π) hfstπ (k - p) δ).1 z = _
+    change B.val z - (properPushforward C (pullback.fst f (π ≫ g) ≫ sX) (pullback.fst f g ≫ sX)
+      (bivariantBaseChangeMap f g π) hfstπ (k - p) δ).val z = _
     rw [hB z, hπδ z, ← finsum_sub_distrib (hfinz b) (hfinz _)]
     refine finsum_congr fun i ↦ ?_
     rw [properPushforward_sub]
@@ -283,15 +283,15 @@ theorem BivariantClass.cap_chowGroupCongr_mk_eq_mk_of_locallyFinite
     [∀ i, LocallyOfFiniteType (gV i)] (hgV : ∀ i, j i ≫ g = gV i) (sV : ∀ i, V i ⟶ C.S)
     [∀ i, LocallyOfFiniteType (sV i)] (hsV : ∀ i, j i ≫ sW = sV i)
     (a : ∀ i, CycleGroup C (sV i) k) (A : CycleGroup C sW k)
-    (hA : ∀ z, A.1 z = ∑ᶠ i, (properPushforward C (sV i) sW (j i) (hsV i) k (a i)).1 z)
+    (hA : ∀ z, A.val z = ∑ᶠ i, (properPushforward C (sV i) sW (j i) (hsV i) k (a i)).val z)
     (b : ∀ i, CycleGroup C (pullback.fst f (gV i) ≫ sX) (k - p))
     (hb : ∀ i, QuotientAddGroup.mk' (rationalEquivalences C _ (k - p)) (b i) =
       c.cap (gV i) k (chowGroupCongr C (by rw [← hsV i, ← hsW, ← hgV i, Category.assoc]) k
         (QuotientAddGroup.mk' (rationalEquivalences C _ k) (a i))))
     (B : CycleGroup C (pullback.fst f g ≫ sX) (k - p))
-    (hB : ∀ z, B.1 z = ∑ᶠ i, (properPushforward C (pullback.fst f (gV i) ≫ sX)
+    (hB : ∀ z, B.val z = ∑ᶠ i, (properPushforward C (pullback.fst f (gV i) ≫ sX)
       (pullback.fst f g ≫ sX) (testBaseChangeMapOfEq f g (j i) (gV i) (hgV i))
-      (by rw [← Category.assoc, testBaseChangeMapOfEq_fst]) (k - p) (b i)).1 z) :
+      (by rw [← Category.assoc, testBaseChangeMapOfEq_fst]) (k - p) (b i)).val z) :
     c.cap g k (chowGroupCongr C hsW.symm k
         (QuotientAddGroup.mk' (rationalEquivalences C sW k) A)) =
       QuotientAddGroup.mk' (rationalEquivalences C (pullback.fst f g ≫ sX) (k - p)) B := by

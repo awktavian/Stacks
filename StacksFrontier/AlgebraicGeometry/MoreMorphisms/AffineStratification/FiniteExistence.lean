@@ -84,7 +84,7 @@ private lemma isCompact_strata_inter_inter {X : Scheme.{u}} {I : Type v} [Partia
     rw [Set.image_preimage_eq_inter_range, range_reducedInducedInclusion, Set.inter_comm,
       Set.inter_assoc]
   rw [← himage]
-  exact ((U.2.preimage f).inf (V.2.preimage f)).isCompact.image f.continuous
+  exact ((U.property.preimage f).inf (V.property.preimage f)).isCompact.image f.continuous
 
 /-- A scheme has an affine stratification indexed by a finite poset if and only if it is
 quasi-compact and quasi-separated. -/

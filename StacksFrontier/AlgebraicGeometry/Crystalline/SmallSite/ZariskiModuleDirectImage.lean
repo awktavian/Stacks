@@ -28,10 +28,11 @@ image of the source ring.  Two candidates live on `X_Zar`.
   `𝒪_X ⟶ u_{X/S, *}𝒪_{X/S}`, equivalently `u_{X/S}^{-1}𝒪_X ⟶ 𝒪_{X/S}`, would split every divided
   power thickening of the site on sections, and
   `Crystalline.GlobalCrystallineSituation.SmallSite.isEmpty_ringHom_zmod_sq` of
-  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/ZariskiRingedComparison.lean` shows there is
-  no such splitting already for `Spec 𝔽_p ↪ Spec ℤ/p²`.  The canonical comparison runs the other
-  way, `...structureToZariskiInverseImage : 𝒪_{X/S} ⟶ u_{X/S}^{-1}𝒪_X`.  That analysis is correct
-  and is not disturbed here; **nothing below claims an `𝒪_X`-module structure on `Ru_{X/S, *}F`.**
+  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/ZariskiRingedComparison.lean` shows
+  there is no such splitting already for `Spec 𝔽_p ↪ Spec ℤ/p²`.  The canonical comparison runs
+  the other way, `...structureToZariskiInverseImage : 𝒪_{X/S} ⟶ u_{X/S}^{-1}𝒪_X`.  That analysis
+  is correct and is not disturbed here; **nothing below claims an `𝒪_X`-module structure on
+  `Ru_{X/S, *}F`.**
   It agrees with the literature: `Ru_{X/S, *}𝒪_{X/S}` is computed by a de Rham complex, whose
   differentials are not `𝒪_X`-linear.
 
@@ -93,8 +94,8 @@ Everything below lives in the namespace `Crystalline.GlobalCrystallineSituation.
   with `toSheaf_obj_zariskiModuleDirectImage` its form on a single module.  This is what ties the
   functor built here to `...zariskiDirectImage`, and it is what makes the ring universe lift
   harmless.
-* `instAbelianZariskiModuleSheaf` and `instEnoughInjectivesZariskiModuleSheaf` — the target
-  category is abelian with enough injectives, which is what lets `R^j u_{X/S, *}` and
+* `instEnoughInjectivesZariskiModuleSheaf` — the target category is abelian (Mathlib's
+  `SheafOfModules.instAbelian`) with enough injectives, which is what lets `R^j u_{X/S, *}` and
   `Ru_{X/S, *}` be formed.
 * `isZero_higherZariskiModuleDirectImage_of_injective` — `R^j u_{X/S, *}I = 0` for `j > 0` and `I`
   injective.
@@ -119,8 +120,8 @@ models.
 
 A note on left exactness.  One might expect `R^0 f_{cris, *} ≅ f_{cris, *}` to require
 exhibiting `Stacks.SheafOfModules.pushforwardCocontinuous` as a right adjoint.  A right adjoint is
-not needed for left exactness: `SheafOfModules.toSheaf` **reflects** finite limits, and the composite
-of the module-valued direct image with it is the abelian direct image, which preserves all
+not needed for left exactness: `SheafOfModules.toSheaf` **reflects** finite limits, and the
+composite of the module-valued direct image with it is the abelian direct image, which preserves all
 limits.  That is the proof of `preservesFiniteLimits_zariskiModuleDirectImageULift` below, and
 the same argument applied to the two cocontinuous factors of `f_{cris, *}` gives
 `...higherCrisModuleDirectImageZeroIso` of `SmallSite/CrisModuleLeftExact.lean`.  The functor is
@@ -155,8 +156,8 @@ What is **not** proved, and what this file does not address:
   neither stated nor proved here.
 * Nothing here carries a `@[stacks]` attribute.  The assertions of [Stacks, Tag 07IL] about the
   forgetful functor and the morphism of topoi are carried in
-  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/ZariskiToposMorphism.lean`; this module only
-  adds module coefficients to that morphism, which is infrastructure.
+  `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/ZariskiToposMorphism.lean`; this module
+  only adds module coefficients to that morphism, which is infrastructure.
 
 ## References
 
@@ -168,6 +169,16 @@ What is **not** proved, and what this file does not address:
 * [Stacks Project, Tag 015M](https://stacks.math.columbia.edu/tag/015M)
 * [Stacks Project, Tag 07LM](https://stacks.math.columbia.edu/tag/07LM)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyBigAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyOpensAddCommGrpCat
 
 @[expose] public section
 
@@ -309,7 +320,7 @@ theorem zariskiModuleDirectImage_comp_toSheaf :
     zariskiModuleDirectImage S ⋙
         SheafOfModules.toSheaf.{u + 1} (zariskiPushforwardStructureSheaf S) =
       toAbelianSheaf S ⋙ zariskiDirectImage S := by
-  show moduleRingULiftUp S ⋙ zariskiModuleDirectImageULift S ⋙
+  change moduleRingULiftUp S ⋙ zariskiModuleDirectImageULift S ⋙
     SheafOfModules.toSheaf.{u + 1} (zariskiPushforwardStructureSheaf S) = _
   rw [zariskiModuleDirectImageULift_comp_toSheaf, ← Functor.assoc,
     moduleRingULiftUp_comp_toSheaf]
@@ -360,14 +371,6 @@ instance preservesFiniteLimits_zariskiModuleDirectImage :
 
 /-! ### The target category is abelian with enough injectives -/
 
-/-- **Sheaves of `u_{X/S, *}𝒪^{ULift}_{X/S}`-modules on the small Zariski site of `X` form an
-abelian category** at the module universe `u + 1`.  The opens of `X` form a `Type u` with
-morphisms in `Type u` and the ring coefficients are `RingCat.{u + 1}`, so the ambient universe of
-`Stacks.Cohomology.SiteModules.moduleSheavesAbelian` is `max u u (u + 1) u = u + 1`. -/
-instance instAbelianZariskiModuleSheaf : Abelian (ZariskiModuleSheaf S) :=
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian.{u, u, u + 1, u}
-    (zariskiPushforwardStructureSheaf S)
-
 /-- **Sheaves of `u_{X/S, *}𝒪^{ULift}_{X/S}`-modules on the small Zariski site of `X` have enough
 injectives**, so right derived functors out of that category exist. -/
 instance instEnoughInjectivesZariskiModuleSheaf : EnoughInjectives (ZariskiModuleSheaf S) :=
@@ -382,18 +385,24 @@ instance instEnoughInjectivesZariskiModuleSheaf : EnoughInjectives (ZariskiModul
 abelian with the source having enough injectives, by
 `Crystalline.GlobalCrystallineSituation.SmallSite.instEnoughInjectivesModuleSheaf`. -/
 def higherZariskiModuleDirectImage (j : ℕ) : ModuleSheaf S ⥤ ZariskiModuleSheaf S :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   (zariskiModuleDirectImage S).rightDerived j
 
 /-- **`R^j u_{X/S, *}I = 0` for `j > 0` and `I` an injective sheaf of `𝒪_{X/S}`-modules.** -/
 theorem isZero_higherZariskiModuleDirectImage_of_injective (F : ModuleSheaf S) [Injective F]
     (j : ℕ) :
     IsZero ((higherZariskiModuleDirectImage S (j + 1)).obj F) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   (zariskiModuleDirectImage S).isZero_rightDerived_obj_injective_succ j F
 
 /-- **`R^0 u_{X/S, *} ≅ u_{X/S, *}` on modules.**  The module-valued direct image is left exact,
 by `preservesFiniteLimits_zariskiModuleDirectImage`, so nothing is lost in degree zero. -/
 def higherZariskiModuleDirectImageZeroIso :
     higherZariskiModuleDirectImage S 0 ≅ zariskiModuleDirectImage S :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   (zariskiModuleDirectImage S).rightDerivedZeroIsoSelf
 
 /-! ### `Ru_{X/S, *}` on modules -/
@@ -404,31 +413,47 @@ morphisms in `Type (u + 2)`.  As everywhere in this chapter,
 morphisms of the localization one universe up; it is not registered globally. -/
 @[instance_reducible]
 def hasDerivedCategoryZariskiModuleSheaf :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     HasDerivedCategory.{u + 2} (ZariskiModuleSheaf S) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   HasDerivedCategory.standard _
 
 section Derived
 
 variable [HasDerivedCategory.{w} (ModuleSheaf S)]
-  [HasDerivedCategory.{w'} (ZariskiModuleSheaf S)]
+  [haveI := instHasSheafifyOpensAddCommGrpCat S;
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S);
+    HasDerivedCategory.{w'} (ZariskiModuleSheaf S)]
 
 /-- **The module-valued derived direct image
 `Ru_{X/S, *} : D⁺(Mod(𝒪_{X/S})) ⥤ D⁺(Mod(u_{X/S, *}𝒪_{X/S}))`**, as a functor between bounded
 below derived categories.  It is the right derived functor of `zariskiModuleDirectImage`. -/
 def derivedZariskiModuleDirectImageFunctor :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     DerivedCategory.Plus (ModuleSheaf S) ⥤ DerivedCategory.Plus (ZariskiModuleSheaf S) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   (zariskiModuleDirectImage S).rightDerivedFunctorPlus
 
 /-- **`Ru_{X/S, *}F` for a single sheaf of `𝒪_{X/S}`-modules `F`**: the module placed in degree
 zero, then the derived direct image. -/
 def derivedZariskiModuleDirectImage :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     ModuleSheaf S ⥤ DerivedCategory.Plus (ZariskiModuleSheaf S) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   DerivedCategory.Plus.singleFunctor (ModuleSheaf S) 0 ⋙
     derivedZariskiModuleDirectImageFunctor S
 
 /-- Taking the degree-`j` cohomology of `Ru_{X/S, *}` is the `ℤ`-indexed `R^j u_{X/S, *}`, by
 definition of the latter. -/
 theorem derivedZariskiModuleDirectImage_comp_homologyFunctor (j : ℤ) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     derivedZariskiModuleDirectImage S ⋙
         DerivedCategory.Plus.homologyFunctor (ZariskiModuleSheaf S) j =
       (zariskiModuleDirectImage S).rightDerivedPlus j :=
@@ -439,8 +464,12 @@ theorem derivedZariskiModuleDirectImage_comp_homologyFunctor (j : ℤ) :
 `isZero_higherZariskiModuleDirectImage_of_injective`. -/
 theorem isZero_homology_derivedZariskiModuleDirectImage_of_injective
     (F : ModuleSheaf S) [Injective F] (j : ℤ) (hj : j ≠ 0) :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     IsZero ((DerivedCategory.Plus.homologyFunctor (ZariskiModuleSheaf S) j).obj
       ((derivedZariskiModuleDirectImage S).obj F)) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   Functor.isZero_rightDerivedPlus_obj_injective (zariskiModuleDirectImage S) j hj F
 
 /-- **`H^0(Ru_{X/S, *} -) ≅ u_{X/S, *}` on modules**, the derived-category form of
@@ -448,9 +477,13 @@ theorem isZero_homology_derivedZariskiModuleDirectImage_of_injective
 `Ru_{X/S, *}` with Mathlib's `ℕ`-indexed right derived functor is
 `Stacks.DerivedIndexing.rightDerivedIso`. -/
 def homologyZeroDerivedZariskiModuleDirectImageIso :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     derivedZariskiModuleDirectImage S ⋙
         DerivedCategory.Plus.homologyFunctor (ZariskiModuleSheaf S) ((0 : ℕ) : ℤ) ≅
       zariskiModuleDirectImage S :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   (Stacks.DerivedIndexing.rightDerivedIso (zariskiModuleDirectImage S) 0).symm ≪≫
     (zariskiModuleDirectImage S).rightDerivedZeroIsoSelf
 
@@ -492,8 +525,14 @@ theorem toSheaf_obj_moduleULiftZariskiModuleDirectImage
 quasi-coherence predicates**, an object of `D⁺(Mod(u_{X/S, *}𝒪_{X/S}))`. -/
 def moduleULiftDerivedZariskiModuleDirectImage
     [HasDerivedCategory.{w} (ModuleSheaf S)]
-    [HasDerivedCategory.{w'} (ZariskiModuleSheaf S)] :
+    [haveI := instHasSheafifyOpensAddCommGrpCat S;
+      haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S);
+      HasDerivedCategory.{w'} (ZariskiModuleSheaf S)] :
+    haveI := instHasSheafifyOpensAddCommGrpCat S
+    haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
     SheafOfModules.{u} (structureSheaf S) ⥤ DerivedCategory.Plus (ZariskiModuleSheaf S) :=
+  haveI := instHasSheafifyOpensAddCommGrpCat S
+  haveI := Stacks.SheafOfModules.coefficientLocallyBijective.{u, u, u + 1} (opensTopology S)
   moduleULift S ⋙ derivedZariskiModuleDirectImage S
 
 end Crystalline.GlobalCrystallineSituation.SmallSite

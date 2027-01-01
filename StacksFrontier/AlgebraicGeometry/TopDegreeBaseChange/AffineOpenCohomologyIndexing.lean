@@ -122,11 +122,14 @@ an affine scheme `Z` and a morphism `g : P ⟶ Z`, read as a scheme over `Spec �
 `AlgebraicGeometry.Scheme.toSpecΓ_appTop`. -/
 theorem baseRingToSections_isoSpec_top {P Z : Scheme.{u}} [IsAffine Z] (g : P ⟶ Z) :
     baseRingToSections Γ(Z, ⊤) (Over.mk (g ≫ Z.isoSpec.hom)) (op ⊤) = g.appTop.hom := by
-  have hmap : P.ringCatSheaf.obj.map (TopologicalSpace.Opens.leTop (⊤ : P.Opens)).op = 𝟙 _ := by
-    rw [show TopologicalSpace.Opens.leTop (⊤ : P.Opens) = 𝟙 _ from Subsingleton.elim _ _]
-    simp
   ext r
-  simp [baseRingToSections, hmap, Scheme.isoSpec, CommRingCat.of_carrier]
+  simp only [CommRingCat.of_carrier, Scheme.isoSpec, asIso_hom, Over.mk_left, sheafCompose_obj_obj,
+    Functor.comp_obj, CommRingCat.forgetToRingCat_obj, baseRingToSections, Over.mk_hom,
+    Scheme.Hom.comp_app, TopologicalSpace.Opens.map_top, Scheme.toSpecΓ_appTop, cancelIso,
+    Functor.comp_map, RingCat.hom_comp, CommRingCat.forgetToRingCat_map_hom, RingHom.coe_comp,
+    Function.comp_apply]
+  rw [show TopologicalSpace.Opens.leTop (⊤ : P.Opens) = 𝟙 _ from Subsingleton.elim _ _, op_id,
+    CategoryTheory.Functor.map_id]
   rfl
 
 end Stacks.Cohomology.AffineBase

@@ -323,11 +323,11 @@ lemma isOpenImmersion_snd {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {U : Subfu
 inclusion of an open subscheme is étale, and étale morphisms compose. -/
 private noncomputable abbrev chartOpenRestriction {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (V : SmallEtale B S hS X)
-    (W : ((BigFppfOver.toScheme B S hS).obj V.1.left).Opens) : SmallEtale B S hS X := by
+    (W : ((BigFppfOver.toScheme B S hS).obj V.obj.left).Opens) : SmallEtale B S hS X := by
   refine ⟨CostructuredArrow.mk
-    (yoneda.map (siteOpenObject_ι B S hS V.1.left W) ≫ V.1.hom), ?_⟩
+    (yoneda.map (siteOpenObject_ι B S hS V.obj.left W) ≫ V.obj.hom), ?_⟩
   have hopen : Etale ((BigFppfOver.toScheme B S hS).map
-      (siteOpenObject_ι B S hS V.1.left W)) := by
+      (siteOpenObject_ι B S hS V.obj.left W)) := by
     rw [siteOpenObject_ι_map]
     exact HasRingHomProperty.of_isOpenImmersion RingHom.Etale.containsIdentities
   have := etale_isStableUnderComposition.{u}
@@ -337,16 +337,16 @@ private noncomputable abbrev chartOpenRestriction {X : (BigFppfOver B S hS)ᵒ�
   have : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf.IsStableUnderComposition :=
     MorphismProperty.relative_isStableUnderComposition _
-  exact MorphismProperty.comp_mem _ (yoneda.map (siteOpenObject_ι B S hS V.1.left W))
-    V.1.hom (presheaf_yoneda_map_of_property B S hS (@Etale.{u}) _ hopen) V.2
+  exact MorphismProperty.comp_mem _ (yoneda.map (siteOpenObject_ι B S hS V.obj.left W))
+    V.obj.hom (presheaf_yoneda_map_of_property B S hS (@Etale.{u}) _ hopen) V.property
 
 /-- The chart of `AlgebraicGeometry.Space.chartOpenRestriction` is the given open subscheme of
 the chart, over `X` through the original chart. -/
 private lemma chartOpenRestriction_hom {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (V : SmallEtale B S hS X)
-    (W : ((BigFppfOver.toScheme B S hS).obj V.1.left).Opens) :
-    (chartOpenRestriction B S hS V W).1.hom =
-      yoneda.map (siteOpenObject_ι B S hS V.1.left W) ≫ V.1.hom := rfl
+    (W : ((BigFppfOver.toScheme B S hS).obj V.obj.left).Opens) :
+    (chartOpenRestriction B S hS V W).obj.hom =
+      yoneda.map (siteOpenObject_ι B S hS V.obj.left W) ≫ V.obj.hom := rfl
 
 /-- **The inverse image of an open subspace is compatible with restriction of the chart.** For
 an open subspace `U ⊆ X`, an étale scheme chart `V` of `X` and an open subscheme `W` of `V`,
@@ -358,32 +358,32 @@ those landing in `U` after composition with the chart `V`, so
 `AlgebraicGeometry.Space.opensRange_eq_of_factors_iff` identifies them. -/
 private lemma opensRange_snd_chartOpenRestriction {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {U : Subfunctor X} (hU : IsOpenImmersion B S hS U.ι) (V : SmallEtale B S hS X)
-    (W : ((BigFppfOver.toScheme B S hS).obj V.1.left).Opens)
+    (W : ((BigFppfOver.toScheme B S hS).obj V.obj.left).Opens)
     [AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
-      (hU.rep.snd (chartOpenRestriction B S hS V W).1.hom))]
+      (hU.rep.snd (chartOpenRestriction B S hS V W).obj.hom))]
     [AlgebraicGeometry.IsOpenImmersion ((BigFppfOver.toScheme B S hS).map
-      (hU.rep.snd V.1.hom))] :
+      (hU.rep.snd V.obj.hom))] :
     ((BigFppfOver.toScheme B S hS).map
-        (hU.rep.snd (chartOpenRestriction B S hS V W).1.hom)).opensRange =
-      (W.ι ⁻¹ᵁ ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).opensRange).ι.opensRange
+        (hU.rep.snd (chartOpenRestriction B S hS V W).obj.hom)).opensRange =
+      (W.ι ⁻¹ᵁ ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).opensRange).ι.opensRange
         := by
   rw [Scheme.Opens.opensRange_ι]
   refine opensRange_eq_of_factors_iff B S hS
-    (hU.rep.snd (chartOpenRestriction B S hS V W).1.hom) _ fun Q k => ?_
-  have h1 : k ∈ (U.preimage (chartOpenRestriction B S hS V W).1.hom).obj (op Q) ↔
-      (k ≫ siteOpenObject_ι B S hS V.1.left W) ∈ (U.preimage V.1.hom).obj (op Q) := Iff.rfl
+    (hU.rep.snd (chartOpenRestriction B S hS V W).obj.hom) _ fun Q k => ?_
+  have h1 : k ∈ (U.preimage (chartOpenRestriction B S hS V W).obj.hom).obj (op Q) ↔
+      (k ≫ siteOpenObject_ι B S hS V.obj.left W) ∈ (U.preimage V.obj.hom).obj (op Q) := Iff.rfl
   have h4 : ((BigFppfOver.toScheme B S hS).map
-        (k ≫ siteOpenObject_ι B S hS V.1.left W)) ⁻¹ᵁ
-        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).opensRange =
+        (k ≫ siteOpenObject_ι B S hS V.obj.left W)) ⁻¹ᵁ
+        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).opensRange =
       ((BigFppfOver.toScheme B S hS).map k) ⁻¹ᵁ (W.ι ⁻¹ᵁ
-        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).opensRange) := by
+        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).opensRange) := by
     rw [(BigFppfOver.toScheme B S hS).map_comp, Scheme.Hom.comp_preimage, siteOpenObject_ι_map]
   exact (mem_preimage_iff_factors B S hS U hU.rep
-      (chartOpenRestriction B S hS V W).1.hom Q k).symm.trans
-    (h1.trans ((mem_preimage_iff_factors B S hS U hU.rep V.1.hom Q
-      (k ≫ siteOpenObject_ι B S hS V.1.left W)).trans
-      ((siteMap_factors_openImmersion_iff B S hS Q (hU.rep.pullback V.1.hom) V.1.left
-        (hU.rep.snd V.1.hom) (k ≫ siteOpenObject_ι B S hS V.1.left W)).trans
+      (chartOpenRestriction B S hS V W).obj.hom Q k).symm.trans
+    (h1.trans ((mem_preimage_iff_factors B S hS U hU.rep V.obj.hom Q
+      (k ≫ siteOpenObject_ι B S hS V.obj.left W)).trans
+      ((siteMap_factors_openImmersion_iff B S hS Q (hU.rep.pullback V.obj.hom) V.obj.left
+        (hU.rep.snd V.obj.hom) (k ≫ siteOpenObject_ι B S hS V.obj.left W)).trans
           (by rw [h4]))))
 
 end Site
@@ -564,7 +564,8 @@ private lemma schemeTheoreticImageSubfunctor_yoneda_eq_top_of_isSchemeTheoretica
   have : IsIso j := (isIso_iff_of_reflects_iso j (BigFppfOver.toScheme B S hS)).mp
     (IsClosedImmersion.isIso_iff_ker_eq_bot.mpr hle)
   rw [heq]
-  exact Subfunctor.range_eq_top (yoneda.map j)
+  have : IsIso (yoneda.map j) := Functor.map_isIso _ _
+  exact @Subfunctor.range_eq_top _ _ _ _ (yoneda.map j) (IsIso.epi_of_iso _)
 
 /-- **The scheme-theoretic image of a morphism of the site is everything exactly when the
 morphism is scheme-theoretically dominant.** The scheme-theoretic image of the morphism of
@@ -595,7 +596,7 @@ lemma schemeTheoreticImageSubfunctor_preimage_eq_top_iff
     schemeTheoreticImageSubfunctor B S hS (U.preimage φ).ι = ⊤ ↔
       IsSchemeTheoreticallyDominant ((BigFppfOver.toScheme B S hS).map (hU.rep.snd φ)) := by
   have hepi : Subfunctor.range (preimageIso B S hS U hU.rep φ).hom = ⊤ :=
-    Subfunctor.range_eq_top _
+    @Subfunctor.range_eq_top _ _ _ _ _ (IsIso.epi_of_iso _)
   have hrange : Subfunctor.range ((U.preimage φ).ι) =
       Subfunctor.range (yoneda.map (hU.rep.snd φ)) := by
     rw [← preimageIso_hom_ι B S hS U hU.rep φ, Subfunctor.range_comp, hepi,
@@ -625,15 +626,15 @@ sections over all charts is injectivity on sections over every open subscheme of
 chart. -/
 lemma forall_injective_appTop_iff_forall_mono_c (hU : IsOpenImmersion B S hS U.ι) :
     (∀ V : SmallEtale B S hS X, Function.Injective
-        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).appTop.hom) ↔
+        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).appTop.hom) ↔
       ∀ V : SmallEtale B S hS X,
-        Mono ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).c := by
+        Mono ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).c := by
   constructor
   · intro h V
-    have := isOpenImmersion_snd B S hS hU V.1.hom
+    have := isOpenImmersion_snd B S hS hU V.obj.hom
     refine (mono_c_iff_app_injective _).mpr fun P => ?_
     rw [app_injective_iff_appTop_preimage_opensRange]
-    have := isOpenImmersion_snd B S hS hU (chartOpenRestriction B S hS V P).1.hom
+    have := isOpenImmersion_snd B S hS hU (chartOpenRestriction B S hS V P).obj.hom
     have hr := opensRange_snd_chartOpenRestriction B S hS hU V P
     exact (appTop_injective_iff_of_opensRange_eq _ _ hr).mp
       (h (chartOpenRestriction B S hS V P))
@@ -652,18 +653,18 @@ which is `AlgebraicGeometry.isSchemeTheoreticallyDense_opensRange_iff_mono`. -/
 lemma forall_mono_c_iff_forall_isSchemeTheoreticallyDominant
     (hU : IsOpenImmersion B S hS U.ι) :
     (∀ V : SmallEtale B S hS X,
-        Mono ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)).c) ↔
+        Mono ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)).c) ↔
       ∀ V : SmallEtale B S hS X, IsSchemeTheoreticallyDominant
-        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom)) := by
+        ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom)) := by
   constructor
   · intro h V
     exact ⟨ker_eq_bot_of_app_injective_affine _ fun W =>
-      (mono_c_iff_app_injective _).mp (h V) W.1⟩
+      (mono_c_iff_app_injective _).mp (h V) W.val⟩
   · intro h V
-    have := isOpenImmersion_snd B S hS hU V.1.hom
+    have := isOpenImmersion_snd B S hS hU V.obj.hom
     refine (isSchemeTheoreticallyDense_opensRange_iff_mono
-      ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.1.hom))).1 fun P => ?_
-    have := isOpenImmersion_snd B S hS hU (chartOpenRestriction B S hS V P).1.hom
+      ((BigFppfOver.toScheme B S hS).map (hU.rep.snd V.obj.hom))).1 fun P => ?_
+    have := isOpenImmersion_snd B S hS hU (chartOpenRestriction B S hS V P).obj.hom
     have hr := opensRange_snd_chartOpenRestriction B S hS hU V P
     exact isSchemeTheoreticallyDominant_of_opensRange_eq _ _ hr
       (h (chartOpenRestriction B S hS V P))

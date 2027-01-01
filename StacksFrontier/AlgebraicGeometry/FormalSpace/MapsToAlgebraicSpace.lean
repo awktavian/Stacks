@@ -116,6 +116,22 @@ universe u
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
+/-- Limits of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasLimitsOfShape_presheaf_MapsToAlgebraicSpace
+    {J : Type*} [Category* J] [HasLimitsOfShape J (Type u)] :
+    HasLimitsOfShape J ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_MapsToAlgebraicSpace :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_MapsToAlgebraicSpace
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-- An algebraic space over `S`, regarded as a sheaf of sets one universe up. The formal
 spectrum is built as a colimit in that universe, so this is the target in which maps out of
 a formal spectrum are compared with maps out of an ordinary spectrum. -/
@@ -273,10 +289,10 @@ public theorem injective_map_into_algebraicSpace
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (p : Spec (.of R) ⟶ S)
     (hp : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X) :
     Function.Injective (fun f :
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -295,7 +311,7 @@ public theorem injective_map_into_algebraicSpace
     (BigAffineFppf.inclusion B S hS).map (stageToSpec D hRS p J (hp J)),
     Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJ)), ?_, ?_⟩
   · have key : Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hJ)) ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) =
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) =
           Spec.map (CommRingCat.ofHom
             (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R ^ n))) := by
       rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Ideal.Quotient.factor_comp_mk]
@@ -397,28 +413,28 @@ private lemma exists_compatible_formallyEtale_lifts
       (prev : {z : F.obj (Opposite.op (T n)) // a.app (Opposite.op (T n)) z = x n}) :
       {z : F.obj (Opposite.op (T (n + 1))) //
         a.app (Opposite.op (T (n + 1))) z = x (n + 1)} := by
-    have hbase : a.app (Opposite.op (T n)) prev.1 =
+    have hbase : a.app (Opposite.op (T n)) prev.val =
         G.map (Opposite.op (i n)) (x (n + 1)) := by
-      rw [prev.2, ← hx n]
+      rw [prev.property, ← hx n]
     let h := ha (T n) (T (n + 1)) (hAff n).1 (hAff n).2
-      (i n) (hSq n) prev.1 (x (n + 1)) hbase
+      (i n) (hSq n) prev.val (x (n + 1)) hbase
     exact ⟨Classical.choose h.exists,
       (Classical.choose_spec h.exists).2⟩
   let liftData : ∀ n,
       {z : F.obj (Opposite.op (T n)) // a.app (Opposite.op (T n)) z = x n} :=
     Nat.rec ⟨z₀, hz₀⟩ (fun n prev => liftNext n prev)
-  refine ⟨fun n => (liftData n).1, ?_, ?_, ?_⟩
+  refine ⟨fun n => (liftData n).val, ?_, ?_, ?_⟩
   · rfl
   · intro n
     change F.map (Opposite.op (i n))
-      ((liftNext n (liftData n)).1) = (liftData n).1
-    have hbase : a.app (Opposite.op (T n)) (liftData n).1 =
+      ((liftNext n (liftData n)).val) = (liftData n).val
+    have hbase : a.app (Opposite.op (T n)) (liftData n).val =
         G.map (Opposite.op (i n)) (x (n + 1)) := by
-      rw [(liftData n).2, ← hx n]
+      rw [(liftData n).property, ← hx n]
     exact (Classical.choose_spec (ha (T n) (T (n + 1)) (hAff n).1 (hAff n).2
-      (i n) (hSq n) (liftData n).1 (x (n + 1)) hbase).exists).1
+      (i n) (hSq n) (liftData n).val (x (n + 1)) hbase).exists).1
   · intro n
-    exact (liftData n).2
+    exact (liftData n).property
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 private theorem exists_finiteEtaleLocalResidueLift
@@ -465,7 +481,7 @@ private theorem isLocalHom_algebraMap_of_finite_local
     {R A : Type u} [CommRing R] [IsLocalRing R]
     [CommRing A] [IsLocalRing A] [Algebra R A] [Module.Finite R A] :
     IsLocalHom (algebraMap R A) :=
-  ((IsLocalRing.local_hom_TFAE (algebraMap R A)).out 1 5).mpr
+  ((IsLocalRing.local_hom_tfae (algebraMap R A)).out 1 5).mpr
     (IsLocalRing.eq_maximalIdeal
       (Ideal.IsMaximal.under R (IsLocalRing.maximalIdeal A)))
 
@@ -532,26 +548,26 @@ private lemma completeLocal_topology_eq_adic_of_cofinal
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
     (inferInstance : TopologicalSpace R) =
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology := by
   let m : Ideal R := @IsLocalRing.maximalIdeal R _ hR.isLocal
   let top₀ : TopologicalSpace R := inferInstance
   obtain ⟨J, hJm⟩ := hD₂ 1
-  have hJopen : IsOpen (J.1 : Set R) := J.2.1
+  have hJopen : IsOpen (J.val : Set R) := J.property.1
   have hpowOpen : ∀ n : ℕ, IsOpen ((m ^ n : Ideal R) : Set R) := by
     intro n
     obtain ⟨K, hKm⟩ := hD₂ n
-    exact (K.1.toAddSubgroup).isOpen_mono
-      (show K.1.toAddSubgroup ≤ (m ^ n).toAddSubgroup by exact hKm) K.2.1
+    exact (K.val.toAddSubgroup).isOpen_mono
+      (show K.val.toAddSubgroup ≤ (m ^ n).toAddSubgroup by exact hKm) K.property.1
   have hcofinal : ∀ U ∈ @nhds R top₀ 0,
       ∃ n : ℕ, ((m ^ n : Ideal R) : Set R) ⊆ U := by
     intro U hU
     obtain ⟨K, hKn, hKU⟩ := (IsLinearTopology.hasBasis_ideal (R := R)).mem_iff.mp hU
-    have hLweak : TopologicalRing.IsWeakIdealOfDefinition (K ⊓ J.1) :=
-      ⟨(K.toAddSubgroup.isOpen_of_mem_nhds hKn).inter hJopen, fun x hx => J.2.2 x hx.2⟩
+    have hLweak : TopologicalRing.IsWeakIdealOfDefinition (K ⊓ J.val) :=
+      ⟨(K.toAddSubgroup.isOpen_of_mem_nhds hKn).inter hJopen, fun x hx => J.property.2 x hx.2⟩
     obtain ⟨n, hn⟩ := hD₁ ⟨_, hLweak⟩
     refine ⟨n, ?_⟩
     intro x hx
@@ -585,9 +601,9 @@ private lemma maximalIdeal_succ_pow_isWeakIdealOfDefinition
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (n : ℕ) :
     TopologicalRing.IsWeakIdealOfDefinition
       ((@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1)) := by
@@ -603,9 +619,9 @@ private def maximalIdealPowerWeakIdeal
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (n : ℕ) : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
   ⟨(@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1),
     maximalIdeal_succ_pow_isWeakIdealOfDefinition hR hD₁ hD₂ n⟩
@@ -616,9 +632,9 @@ private noncomputable def maximalIdealPowerIndexFunctor
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
     ℕ ⥤ OrderDual
       { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } := by
   have hmono : Monotone (fun n : ℕ => OrderDual.toDual
@@ -636,15 +652,15 @@ private lemma maximalIdealPowerIndexFunctor_final
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
     (maximalIdealPowerIndexFunctor hR hD₁ hD₂).Final := by
   apply (Monotone.final_functor_iff (maximalIdealPowerIndexFunctor hR hD₁ hD₂).monotone).2
   intro J
   obtain ⟨n, hn⟩ := hD₁ J
   refine ⟨n, ?_⟩
-  change (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1) ≤ J.1
+  change (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1) ≤ J.val
   exact le_trans
     (Ideal.pow_le_pow_right (I := @IsLocalRing.maximalIdeal R _ hR.isLocal)
       (Nat.le_succ n)) hn
@@ -688,7 +704,7 @@ private lemma exists_formalSpectrumMap_of_cofinalSequence
       have hstep : H.map (homOfLE (Nat.le_succ k)) ≫ x (k + 1) = x k := by
         change G.map (P.map (homOfLE (Nat.le_succ k))) ≫ x (k + 1) = x k
         have hPstep : P.map (homOfLE (Nat.le_succ k)) =
-            homOfLE (show (J (k + 1)).1 ≤ (J k).1 from hmono k) :=
+            homOfLE (show (J (k + 1)).val ≤ (J k).val from hmono k) :=
           Subsingleton.elim _ _
         rw [hPstep]
         change (formalSpectrumDiagram D).map
@@ -727,9 +743,9 @@ private theorem formalSpectrumMapOfMaximalIdealPowerStages
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (D : QuotientSystem B S hS R)
     (Y : Sheaf (BigFppfOver.topology B S hS) (Type (u + 1)))
     (x : ∀ n, (formalSpectrumDiagram D).obj
@@ -751,9 +767,9 @@ private lemma formalSpectrum_hom_ext_of_maximalIdealPowers
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (D : QuotientSystem B S hS R)
     {Y : Sheaf (BigFppfOver.topology B S hS) (Type (u + 1))}
     {f g : formalSpectrum D ⟶ Y}
@@ -798,9 +814,9 @@ private def maximalIdealPowerStageTransition
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (D : QuotientSystem B S hS R) (n : ℕ) :
     D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n) ⟶
       D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ (n + 1)) :=
@@ -866,13 +882,13 @@ private lemma maximalIdealPowerStageTransition_squareZero
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (D : QuotientSystem B S hS R) (n : ℕ) :
     Space.IsSquareZeroClosedImmersion B S hS
-      (T := (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).1)
-      (T' := (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ (n + 1))).1)
+      (T := (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).obj)
+      (T' := (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ (n + 1))).obj)
       ((BigAffineFppf.inclusion B S hS).map
         (maximalIdealPowerStageTransition hR hD₁ hD₂ D n)) := by
   let m : Ideal R := @IsLocalRing.maximalIdeal R _ hR.isLocal
@@ -892,9 +908,9 @@ private lemma weaklyAdmissible_of_completeLocal_cofinal
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
     TopologicalRing.IsWeaklyAdmissible R := by
   rename_i t _ _
   have htop : t = (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology :=
@@ -909,45 +925,46 @@ private lemma exists_common_cofinal_weakIdeals
     {R : Type u} [CommRing R] [TopologicalSpace R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
     ∃ J : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
       (∀ n, J (n + 1) ≤ J n) ∧
-      (∀ n, (J n).1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1)) ∧
+      (∀ n, (J n).val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1)) ∧
       (∀ I : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
         ∃ n, J n ≤ I) := by
   classical
   let m : Ideal R := @IsLocalRing.maximalIdeal R _ hR.isLocal
   let W : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
     fun n => Classical.choose (hD₂ (n + 1))
-  have hW (n : ℕ) : (W n).1 ≤ m ^ (n + 1) :=
+  have hW (n : ℕ) : (W n).val ≤ m ^ (n + 1) :=
     Classical.choose_spec (hD₂ (n + 1))
   let J : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
     Nat.rec (W 0) (fun n Jn =>
-      ⟨Jn.1 ⊓ (W (n + 1)).1,
-        TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right Jn.2 (W (n + 1)).2.1⟩)
+      ⟨Jn.val ⊓ (W (n + 1)).val,
+        TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right Jn.property
+            (W (n + 1)).property.1⟩)
   have hJmono : ∀ n, J (n + 1) ≤ J n := by
     intro n
-    change (J n).1 ⊓ (W (n + 1)).1 ≤ (J n).1
+    change (J n).val ⊓ (W (n + 1)).val ≤ (J n).val
     exact inf_le_left
-  have hJbound : ∀ n, (J n).1 ≤ m ^ (n + 1) := by
+  have hJbound : ∀ n, (J n).val ≤ m ^ (n + 1) := by
     intro n
     induction n with
     | zero => exact hW 0
     | succ n ih =>
-      change (J n).1 ⊓ (W (n + 1)).1 ≤ m ^ (n + 1 + 1)
+      change (J n).val ⊓ (W (n + 1)).val ≤ m ^ (n + 1 + 1)
       exact le_trans inf_le_right (hW (n + 1))
   have hJcofinal : ∀ I : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
       ∃ n, J n ≤ I := by
     intro I
     obtain ⟨n, hn⟩ := hD₁ I
     refine ⟨n, ?_⟩
-    change (J n).1 ≤ I.1
+    change (J n).val ≤ I.val
     calc
-      (J n).1 ≤ m ^ (n + 1) := hJbound n
+      (J n).val ≤ m ^ (n + 1) := hJbound n
       _ ≤ m ^ n := Ideal.pow_le_pow_right (I := m) (Nat.le_succ n)
-      _ ≤ I.1 := hn
+      _ ≤ I.val := hn
   exact ⟨J, hJmono, hJbound, hJcofinal⟩
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
@@ -955,29 +972,29 @@ private lemma commonCofinalIdeal_isWeak_adic
     {R : Type u} [CommRing R] [TopologicalSpace R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
     (hJ : ∃ n > 0,
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n) :
     letI : TopologicalSpace R :=
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology
     letI : NonarchimedeanRing R :=
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).nonarchimedean
     letI : IsLinearTopology R R :=
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).isLinearTopology
-    TopologicalRing.IsWeakIdealOfDefinition J.1 := by
+    TopologicalRing.IsWeakIdealOfDefinition J.val := by
   obtain ⟨n, hn⟩ := hD₁ J
   obtain ⟨k, hkpos, hkm⟩ := hJ
-  exact adic_isWeakIdealOfDefinition _ J.1 hn (hkm.trans (Ideal.pow_le_self (by omega)))
+  exact adic_isWeakIdealOfDefinition _ J.val hn (hkm.trans (Ideal.pow_le_self (by omega)))
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 private lemma commonCofinalSequence_isWeak_adic
     {R : Type u} [CommRing R] [TopologicalSpace R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (J : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hbound : ∀ n, (J n).1 ≤
+    (hbound : ∀ n, (J n).val ≤
       (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1)) :
     letI : TopologicalSpace R :=
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology
@@ -985,7 +1002,7 @@ private lemma commonCofinalSequence_isWeak_adic
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).nonarchimedean
     letI : IsLinearTopology R R :=
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).isLinearTopology
-    ∀ n, TopologicalRing.IsWeakIdealOfDefinition (J n).1 := by
+    ∀ n, TopologicalRing.IsWeakIdealOfDefinition (J n).val := by
   let top₀ : TopologicalSpace R := inferInstance
   let m : Ideal R := @IsLocalRing.maximalIdeal R _ hR.isLocal
   let : TopologicalSpace R := m.adicTopology
@@ -1000,11 +1017,11 @@ private lemma commonCofinalSequence_isCofinal_adicWeak
     {R : Type u} [CommRing R] [TopologicalSpace R]
     (hR : IsNoetherianCompleteLocalRing R)
     (_hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (_hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (J : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
-    (hbound : ∀ n, (J n).1 ≤
+    (hbound : ∀ n, (J n).val ≤
       (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ (n + 1)) :
     letI : TopologicalSpace R :=
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology
@@ -1013,19 +1030,19 @@ private lemma commonCofinalSequence_isCofinal_adicWeak
     letI : IsLinearTopology R R :=
       (@IsLocalRing.maximalIdeal R _ hR.isLocal).isLinearTopology
     ∀ K : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n, (J n).1 ≤ K.1 := by
+      ∃ n, (J n).val ≤ K.val := by
   let m : Ideal R := @IsLocalRing.maximalIdeal R _ hR.isLocal
   let : TopologicalSpace R := m.adicTopology
   let : NonarchimedeanRing R := m.nonarchimedean
   let : IsLinearTopology R R := m.isLinearTopology
   intro K
-  have hKmem : (K.1 : Set R) ∈ nhds (0 : R) := K.2.1.mem_nhds K.1.zero_mem
+  have hKmem : (K.val : Set R) ∈ nhds (0 : R) := K.property.1.mem_nhds K.val.zero_mem
   obtain ⟨k, -, hK⟩ := m.hasBasis_nhds_zero_adic.mem_iff.mp hKmem
   refine ⟨k, ?_⟩
   calc
-    (J k).1 ≤ m ^ (k + 1) := hbound k
+    (J k).val ≤ m ^ (k + 1) := hbound k
     _ ≤ m ^ k := Ideal.pow_le_pow_right (I := m) (Nat.le_succ k)
-    _ ≤ K.1 := hK
+    _ ≤ K.val := hK
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 private noncomputable def adicQuotientSystem
@@ -1039,14 +1056,14 @@ private noncomputable def adicQuotientSystem
   letI : TopologicalSpace R := m.adicTopology
   refine ⟨?_, ?_, ?_⟩
   · intro J
-    change (Spec (.of (R ⧸ J.1))).size < B.cutoff
-    let f : CommRingCat.of R ⟶ CommRingCat.of (R ⧸ J.1) :=
-      CommRingCat.ofHom (Ideal.Quotient.mk J.1)
+    change (Spec (.of (R ⧸ J.val))).size < B.cutoff
+    let f : CommRingCat.of R ⟶ CommRingCat.of (R ⧸ J.val) :=
+      CommRingCat.ofHom (Ideal.Quotient.mk J.val)
     have hclosed : IsClosedImmersion (Spec.map f) :=
       IsClosedImmersion.spec_of_surjective f Ideal.Quotient.mk_surjective
     exact Scheme.size_lt_of_isClosedImmersion (Spec.map f) hRS
   · intro J
-    exact Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p
+    exact Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p
   · intro J L h
     rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp,
       Ideal.Quotient.factor_comp_mk]
@@ -1079,9 +1096,9 @@ private def adicContinuousHom
     rw [Ideal.map_pow]
     exact Ideal.pow_right_mono (IsLocalRing.map_maximalIdeal_le f) k
   · intro J K h
-    change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f h)) ≫
-        (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p) =
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1)) ≫
+    change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f h)) ≫
+        (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p) =
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val)) ≫
         (Spec.map (CommRingCat.ofHom f) ≫ p)
     simp only [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp]
     congr 2
@@ -1095,7 +1112,7 @@ private theorem exists_specMap_of_formalMap
     (D : QuotientSystem B S hS A)
     (p : Spec (.of A) ⟶ S)
     (hp : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (I : Ideal A) (hI : TopologicalRing.IsWeakIdealOfDefinition I)
     [IsLocalRing (A ⧸ I)]
     (T : Scheme.{u}) (hT : B.Contains T) (tS : T ⟶ S)
@@ -1107,7 +1124,7 @@ private theorem exists_specMap_of_formalMap
         ∃ g : (BigAffineFppf.inclusion B S hS).obj (D.stage J) ⟶
             Over.mk (ObjectProperty.homMk tS : B.obj hT ⟶ B.obj hS),
           B.inclusion.map g.left =
-              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ f.left ∧
+              Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ f.left ∧
             formalSpectrumInclusion D (OrderDual.toDual J) ≫ q =
               (Sheaf.sheafifiedYoneda
                 (BigFppfOver.topology B S hS)).map g := by
@@ -1128,12 +1145,12 @@ private theorem exists_siteMap_of_formalMap
     (D : QuotientSystem B S hS A)
     (hAS : B.Contains (Spec (.of A))) (p : Spec (.of A) ⟶ S)
     (hp : ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (I : Ideal A) (hI : TopologicalRing.IsWeakIdealOfDefinition I)
     [IsLocalRing (A ⧸ I)] (T : BigFppfOver B S hS)
     (q : formalSpectrum D ⟶
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj T) :
-    ∃ t : (specOver hAS p).1 ⟶ T,
+    ∃ t : (specOver hAS p).obj ⟶ T,
       ∀ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
         formalSpectrumInclusion D (OrderDual.toDual J) ≫ q =
           (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
@@ -1141,7 +1158,7 @@ private theorem exists_siteMap_of_formalMap
               (stageToSpec D hAS p J (hp J)) ≫ t) := by
   rcases T with ⟨⟨T, hT⟩, ⟨⟩, tS⟩
   obtain ⟨f, hf⟩ := exists_specMap_of_formalMap hA D p hp I hI T hT tS.hom q
-  let t : (specOver hAS p).1 ⟶ Over.mk tS :=
+  let t : (specOver hAS p).obj ⟶ Over.mk tS :=
     Over.homMk (ObjectProperty.homMk f.left) (ObjectProperty.hom_ext _ f.w)
   refine ⟨t, fun J => ?_⟩
   obtain ⟨g, hg, he⟩ := hf J
@@ -1158,7 +1175,7 @@ private noncomputable def algebraicSpaceSectionAtStage
     (D : QuotientSystem B S hS R)
     (q : formalSpectrum D ⟶ upliftedSheaf X hX)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }) :
-    X.obj (Opposite.op ((D.stage J).1)) :=
+    X.obj (Opposite.op ((D.stage J).obj)) :=
   ULift.down (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)
     (formalSpectrumInclusion D (OrderDual.toDual J) ≫ q))
 
@@ -1171,7 +1188,7 @@ private lemma algebraicSpaceSectionAtStage_transition
     (D : QuotientSystem B S hS R)
     (q : formalSpectrum D ⟶ upliftedSheaf X hX)
     (J L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
-    (h : J.1 ≤ L.1) :
+    (h : J.val ≤ L.val) :
     X.map ((BigAffineFppf.inclusion B S hS).map (D.transition h)).op
       (algebraicSpaceSectionAtStage X hX D q J) =
         algebraicSpaceSectionAtStage X hX D q L := by
@@ -1198,7 +1215,7 @@ private lemma algebraicSpaceSectionAtStage_transition
       (congrArg (fun k => k ≫ q) hcol)
   rw [harg] at hsec
   have hdown := congrArg ULift.down hsec
-  have hmap (z : ULift (X.obj (Opposite.op ((D.stage J).1)))) :
+  have hmap (z : ULift (X.obj (Opposite.op ((D.stage J).obj)))) :
       ULift.down ((upliftedSheaf X hX).obj.map i.op z) =
         X.map i.op z.down := rfl
   have hmap' := hmap (Sheaf.sectionEquiv
@@ -1222,9 +1239,9 @@ private lemma exists_compatible_etaleAtlas_powerStage_lifts
     [IsTopologicalRing R] [IsLinearTopology R R]
     (hR : IsNoetherianCompleteLocalRing R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (D : QuotientSystem B S hS R)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
@@ -1232,23 +1249,23 @@ private lemma exists_compatible_etaleAtlas_powerStage_lifts
     (ha : Space.FormallyEtale a)
     (q : formalSpectrum D ⟶ upliftedSheaf X hX)
     (z₀ : (yoneda.obj U).obj (Opposite.op
-      ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).1)))
+      ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).obj)))
     (hz₀ : a.app (Opposite.op
-      ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).1)) z₀ =
+      ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).obj)) z₀ =
         algebraicSpaceSectionAtStage X hX D q
           (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)) :
     ∃ z : ∀ n, (yoneda.obj U).obj (Opposite.op
-        ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).1)),
+        ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).obj)),
       z 0 = z₀ ∧
         (∀ n, (yoneda.obj U).map
           (Opposite.op ((BigAffineFppf.inclusion B S hS).map
             (maximalIdealPowerStageTransition hR hD₁ hD₂ D n))) (z (n + 1)) = z n) ∧
         (∀ n, a.app (Opposite.op
-          ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).1)) (z n) =
+          ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).obj)) (z n) =
             algebraicSpaceSectionAtStage X hX D q
               (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)) := by
   let T : ℕ → BigFppfOver B S hS :=
-    fun n => (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).1
+    fun n => (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ n)).obj
   let i : ∀ n, T n ⟶ T (n + 1) :=
     fun n => (BigAffineFppf.inclusion B S hS).map
       (maximalIdealPowerStageTransition hR hD₁ hD₂ D n)
@@ -1284,20 +1301,20 @@ private lemma exists_algebraicSpaceMap_of_residueAtlasLift
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (p : Spec (.of R) ⟶ S)
     (hp : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X)
     (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X)
     (ha : Space.FormallyEtale a)
     (q : formalSpectrum D ⟶ upliftedSheaf X hX)
-    (z₀ : (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).1 ⟶ U)
+    (z₀ : (D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).obj ⟶ U)
     (hz₀ : a.app (Opposite.op
-      ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).1)) z₀ =
+      ((D.stage (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)).obj)) z₀ =
         algebraicSpaceSectionAtStage X hX D q
           (maximalIdealPowerWeakIdeal hR hD₁ hD₂ 0)) :
     ∃ f : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -1329,9 +1346,9 @@ private lemma exists_algebraicSpaceMap_of_residueAtlasLift
   let : Field (R ⧸ m) := Ideal.Quotient.field m
   obtain ⟨t, htStage⟩ := exists_siteMap_of_formalMap
     hA D hRS p hp m hmweak U qU
-  let f : Y.obj (specOver hRS p).1 ⟶ upliftedSheaf X hX :=
+  let f : Y.obj (specOver hRS p).obj ⟶ upliftedSheaf X hX :=
     (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).symm
-    (ULift.up (a.app (Opposite.op (specOver hRS p).1) t))
+    (ULift.up (a.app (Opposite.op (specOver hRS p).obj) t))
   refine ⟨f, ?_⟩
   apply formalSpectrum_hom_ext_of_maximalIdealPowers hR hD₁ hD₂ D
   intro n
@@ -1345,7 +1362,7 @@ private lemma exists_algebraicSpaceMap_of_residueAtlasLift
       (stageToSpec D hRS p (J n) (hp (J n)))) f) ?_
   apply ULift.ext
   have hf : (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)) f =
-      ULift.up (a.app (Opposite.op (specOver hRS p).1) t) :=
+      ULift.up (a.app (Opposite.op (specOver hRS p).obj) t) :=
     (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).apply_symm_apply _
   rw [hf]
   change X.map _ (a.app _ t) = algebraicSpaceSectionAtStage X hX D q (J n)
@@ -1426,12 +1443,12 @@ private lemma algebraicSpace_map_ext_of_quotientStages
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (p : Spec (.of R) ⟶ S)
     (hp : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X)
     {f g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -1456,21 +1473,21 @@ private lemma algebraicSpace_map_ext_of_quotientStages
   let : NonarchimedeanRing R := m.nonarchimedean
   let : IsLinearTopology R R := m.isLinearTopology
   have hD₁a : ∀ K : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, m ^ n ≤ K.1 := by
+      ∃ n : ℕ, m ^ n ≤ K.val := by
     intro K
-    have hmem : (K.1 : Set R) ∈ nhds (0 : R) := K.2.1.mem_nhds K.1.zero_mem
+    have hmem : (K.val : Set R) ∈ nhds (0 : R) := K.property.1.mem_nhds K.val.zero_mem
     obtain ⟨n, -, hpow⟩ := m.hasBasis_nhds_zero_adic.mem_iff.mp hmem
     exact ⟨n + 1, le_trans (Ideal.pow_le_pow_right (Nat.le_succ n)) hpow⟩
-  have hJad : ∀ n, TopologicalRing.IsWeakIdealOfDefinition (J n).1 :=
+  have hJad : ∀ n, TopologicalRing.IsWeakIdealOfDefinition (J n).val :=
     @commonCofinalSequence_isWeak_adic R _ top₀ hR hD₁ J hJbound
   let Kseq : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    fun n => ⟨(KseqOld n).1, hJad n⟩
+    fun n => ⟨(KseqOld n).val, hJad n⟩
   have hD₂a : ∀ n : ℕ,
-      ∃ K : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }, K.1 ≤ m ^ n := by
+      ∃ K : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I }, K.val ≤ m ^ n := by
     intro n
-    refine ⟨⟨(J n).1, hJad n⟩, ?_⟩
+    refine ⟨⟨(J n).val, hJad n⟩, ?_⟩
     calc
-      (J n).1 ≤ m ^ (n + 1) := hJbound n
+      (J n).val ≤ m ^ (n + 1) := hJbound n
       _ ≤ m ^ n := Ideal.pow_le_pow_right (Nat.le_succ n)
   let hA := weaklyAdmissible_adic_of_completeLocal hR
   have hmweak : TopologicalRing.IsWeakIdealOfDefinition m := by
@@ -1478,7 +1495,7 @@ private lemma algebraicSpace_map_ext_of_quotientStages
     simpa [m] using hpow
   let Da := adicQuotientSystem (B := B) (S := S) (hS := hS) hR hRS p
   have hpa : ∀ K : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1)) ≫ p = Da.overS K := by
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val)) ≫ p = Da.overS K := by
     intro K
     rfl
   let U : BigFppfOver B S hS :=
@@ -1491,7 +1508,7 @@ private lemma algebraicSpace_map_ext_of_quotientStages
   let y : X.obj (Opposite.op U) := ULift.down secG
   have hKmono : ∀ n, Kseq (n + 1) ≤ Kseq n := by
     intro n
-    change (KseqOld (n + 1)).1 ≤ (KseqOld n).1
+    change (KseqOld (n + 1)).val ≤ (KseqOld n).val
     exact hJmono n
   have hKcofinal : ∀ K : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
       ∃ n, Kseq n ≤ K := by
@@ -1499,7 +1516,7 @@ private lemma algebraicSpace_map_ext_of_quotientStages
     have hcof := @commonCofinalSequence_isCofinal_adicWeak R _ top₀ hR hD₁ hD₂
       KseqOld hJbound
     exact hcof K
-  have hUsite : ∀ n, B.Contains (Spec (.of (R ⧸ (Kseq n).1))) :=
+  have hUsite : ∀ n, B.Contains (Spec (.of (R ⧸ (Kseq n).val))) :=
     fun n => Da.inSite (Kseq n)
   let : TopologicalSpace R := top₀
   let stageToOld : ∀ n,
@@ -1520,8 +1537,8 @@ private lemma algebraicSpace_map_ext_of_quotientStages
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
     change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (hJmono n))) ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (KseqOld (n + 1)).1)) =
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (KseqOld n).1))
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (KseqOld (n + 1)).val)) =
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (KseqOld n).val))
     rw [← Spec.map_comp, ← CommRingCat.ofHom_comp, Ideal.Quotient.factor_comp_mk]
   obtain ⟨T, π₂, lifts, hlifts_snd, htransition, hπ⟩ :=
     exists_compatible_diagonal_lifts hX U x y V i hxy
@@ -1534,8 +1551,8 @@ private lemma algebraicSpace_map_ext_of_quotientStages
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
     change Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (hKmono n))) ≫
-        𝟙 (Spec (.of (R ⧸ (Kseq (n + 1)).1))) =
-      𝟙 (Spec (.of (R ⧸ (Kseq n).1))) ≫
+        𝟙 (Spec (.of (R ⧸ (Kseq (n + 1)).val))) =
+      𝟙 (Spec (.of (R ⧸ (Kseq n).val))) ≫
         Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor (hJmono n)))
     rw [Category.comp_id, Category.id_comp]
   let : TopologicalSpace R := topAdic
@@ -1582,7 +1599,7 @@ private lemma algebraicSpace_map_ext_of_quotientStages
     hA Da hRS p hpa m hmweak T qT
   let Y := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
   let c := formalSpectrumToSpec Da hRS p hpa
-  let k : ∀ K, (Da.stage K).1 ⟶ U := fun K =>
+  let k : ∀ K, (Da.stage K).obj ⟶ U := fun K =>
     (BigAffineFppf.inclusion B S hS).map
       (stageToSpec Da hRS p K (hpa K))
   have ht : c ≫ Y.map t = qT := by
@@ -1652,7 +1669,7 @@ private lemma algebraicSpace_map_ext_of_quotientStages
       (specOver hRS p)).1 hrestrict
     exact Over.OverMorphism.ext (ObjectProperty.hom_ext _ (congrArg (fun v => v.left) he))
   exact (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).injective
-    (ULift.ext _ _ (eq_of_map_eq_of_comp_eq_id π₂ t htp hπ))
+    (ULift.ext (eq_of_map_eq_of_comp_eq_id π₂ t htp hπ))
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 private lemma exists_finite_separable_point_of_etale_surjective
@@ -1674,7 +1691,7 @@ private lemma exists_finite_separable_point_of_etale_surjective
   let i : I := ((sigmaMk (fun i => Spec (.of (K i)))).symm (e.hom v)).1
   refine ⟨K i, inferInstance, inferInstance, inferInstance, inferInstance,
     Sigma.ι (fun i => Spec (.of (K i))) i ≫ e.inv, ?_⟩
-  rw [Category.assoc, ← he, e.inv_hom_id_assoc, Sigma.ι_desc]
+  rw [Category.assoc, ← he, e.inv_hom_id_assoc, Sigma.ι_comp_desc]
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 private lemma exists_finite_etale_residue_point
@@ -1723,17 +1740,17 @@ private lemma exists_finite_separable_atlas_lift
     (hetale : (MorphismProperty.presheaf
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) a)
-    (x : X.obj (Opposite.op (specOver (hS := hS) hk p).1)) :
+    (x : X.obj (Opposite.op (specOver (hS := hS) hk p).obj)) :
     ∃ (K : Type u) (_ : Field K) (_ : Algebra k K)
       (_ : Module.Finite k K) (_ : Algebra.IsSeparable k K)
       (hK : B.Contains (Spec (.of K)))
       (v : (specOver (hS := hS) hK
-        (Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ p)).1 ⟶ U),
+        (Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ p)).obj ⟶ U),
       a.app _ v = X.map (Over.homMk
         (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap k K))))
         (by rfl)).op x := by
   let C := BigFppfOver.toScheme B S hS
-  let g : yoneda.obj (specOver (hS := hS) hk p).1 ⟶ X := yonedaEquiv.symm x
+  let g : yoneda.obj (specOver (hS := hS) hk p).obj ⟶ X := yonedaEquiv.symm x
   let T := hetale.rep.pullback g
   let t := hetale.rep.snd g
   let b : T ⟶ U := yoneda.preimage (hetale.rep.fst g)
@@ -1752,8 +1769,8 @@ private lemma exists_finite_separable_atlas_lift
     Scheme.size_Spec_lt_of_finiteType B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
       k K hk
   let V := (specOver (hS := hS) hK
-    (Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ p)).1
-  let j : V ⟶ (specOver (hS := hS) hk p).1 :=
+    (Spec.map (CommRingCat.ofHom (algebraMap k K)) ≫ p)).obj
+  let j : V ⟶ (specOver (hS := hS) hk p).obj :=
     Over.homMk (ObjectProperty.homMk
       (Spec.map (CommRingCat.ofHom (algebraMap k K)))) (by rfl)
   let v' : V ⟶ T := Over.homMk (ObjectProperty.homMk v) (by
@@ -1831,14 +1848,14 @@ private lemma adic_weak_ideals_cofinal
     (R : Type u) [CommRing R] [IsLocalRing R] :
     letI : TopologicalSpace R := (IsLocalRing.maximalIdeal R).adicTopology
     (∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (IsLocalRing.maximalIdeal R) ^ n ≤ J.1) ∧
+      ∃ n : ℕ, (IsLocalRing.maximalIdeal R) ^ n ≤ J.val) ∧
     (∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (IsLocalRing.maximalIdeal R) ^ n) := by
+      J.val ≤ (IsLocalRing.maximalIdeal R) ^ n) := by
   let m := IsLocalRing.maximalIdeal R
   let : TopologicalSpace R := m.adicTopology
   refine ⟨fun J => ?_, fun n => ⟨⟨m ^ (n + 1), adic_maximalIdealPower_weak R n⟩,
     Ideal.pow_le_pow_right (Nat.le_succ n)⟩⟩
-  obtain ⟨n, -, hn⟩ := m.hasBasis_nhds_zero_adic.mem_iff.mp (J.2.1.mem_nhds J.1.zero_mem)
+  obtain ⟨n, -, hn⟩ := m.hasBasis_nhds_zero_adic.mem_iff.mp (J.property.1.mem_nhds J.val.zero_mem)
   exact ⟨n, hn⟩
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
@@ -1861,8 +1878,8 @@ private lemma formalSpectrumToSpec_naturality_adic
         (fun _ => rfl) ≫
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
         (Over.homMk
-          (U := (specOver (hS := hS) hAS (Spec.map (CommRingCat.ofHom f) ≫ p)).1)
-          (V := (specOver (hS := hS) hRS p).1)
+          (U := (specOver (hS := hS) hAS (Spec.map (CommRingCat.ofHom f) ≫ p)).obj)
+          (V := (specOver (hS := hS) hRS p).obj)
           (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom f))) (by rfl)) := by
   let : IsLocalRing R := hR.isLocal
   let : IsLocalRing A := hA.isLocal
@@ -1880,14 +1897,14 @@ private lemma formalSpectrumToSpec_naturality_adic
   obtain ⟨k, hk⟩ := (adic_weak_ideals_cofinal A).1 K
   let J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
     ⟨m ^ (k + 1), adic_maximalIdealPower_weak R k⟩
-  have hJK : J.1 ≤ Ideal.comap f K.1 := by
+  have hJK : J.val ≤ Ideal.comap f K.val := by
     apply Ideal.map_le_iff_le_comap.mp
     rw [Ideal.map_pow]
     exact (Ideal.pow_right_mono (IsLocalRing.map_maximalIdeal_le f) (k + 1)).trans
       ((Ideal.pow_le_pow_right (Nat.le_succ k)).trans hk)
   let Y := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
-  let t : (specOver (hS := hS) hAS (Spec.map (CommRingCat.ofHom f) ≫ p)).1 ⟶
-      (specOver (hS := hS) hRS p).1 :=
+  let t : (specOver (hS := hS) hAS (Spec.map (CommRingCat.ofHom f) ≫ p)).obj ⟶
+      (specOver (hS := hS) hRS p).obj :=
     Over.homMk (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom f))) (by rfl)
   let s := (BigAffineFppf.inclusion B S hS).map (fc.stageMap J K hJK)
   let j := (BigAffineFppf.inclusion B S hS).map
@@ -1897,9 +1914,9 @@ private lemma formalSpectrumToSpec_naturality_adic
   have hsj : s ≫ j = k ≫ t := by
     apply Over.OverMorphism.ext
     apply ObjectProperty.hom_ext
-    change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 f hJK)) ≫
-        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) =
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.1)) ≫
+    change Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val f hJK)) ≫
+        Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) =
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk K.val)) ≫
         Spec.map (CommRingCat.ofHom f)
     simp only [← Spec.map_comp, ← CommRingCat.ofHom_comp]
     congr 2
@@ -1966,8 +1983,8 @@ private lemma formalSpectrumToSpec_naturality_adic_over
       formalSpectrumToSpec D hRS p (fun _ => rfl) =
     formalSpectrumToSpec E hAS q (fun _ => rfl) ≫
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
-        (Over.homMk (U := (specOver (hS := hS) hAS q).1)
-          (V := (specOver (hS := hS) hRS p).1)
+        (Over.homMk (U := (specOver (hS := hS) hAS q).obj)
+          (V := (specOver (hS := hS) hRS p).obj)
           (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom f)))
           (by apply ObjectProperty.hom_ext; exact hw)) := by
   subst q
@@ -1981,7 +1998,7 @@ private lemma adic_algebraicSpace_map_ext
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
     {f g : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
-      (specOver (hS := hS) hRS p).1 ⟶ upliftedSheaf X hX}
+      (specOver (hS := hS) hRS p).obj ⟶ upliftedSheaf X hX}
     (he : letI : TopologicalSpace R :=
         (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology
       let D := adicQuotientSystem (hS := hS) hR hRS p
@@ -2019,7 +2036,7 @@ private lemma adic_descent_compatibility
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
     (x : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
-      (specOver (hS := hS) hAS pA).1 ⟶ upliftedSheaf X hX)
+      (specOver (hS := hS) hAS pA).obj ⟶ upliftedSheaf X hX)
     (q : letI : TopologicalSpace R :=
         (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology
       formalSpectrum (adicQuotientSystem (hS := hS) hR hRS pR) ⟶
@@ -2037,13 +2054,13 @@ private lemma adic_descent_compatibility
         formalSpectrumMap (weaklyAdmissible_adic_of_completeLocal hR)
           (adicContinuousHomOver hR hA hRS hAS pR pA a ha) ≫ q) :
     (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
-        (Over.homMk (U := (specOver (hS := hS) hTS pT).1)
-          (V := (specOver (hS := hS) hAS pA).1)
+        (Over.homMk (U := (specOver (hS := hS) hTS pT).obj)
+          (V := (specOver (hS := hS) hAS pA).obj)
           (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom b₁)))
           (by apply ObjectProperty.hom_ext; exact hb₁)) ≫ x =
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).map
-        (Over.homMk (U := (specOver (hS := hS) hTS pT).1)
-          (V := (specOver (hS := hS) hAS pA).1)
+        (Over.homMk (U := (specOver (hS := hS) hTS pT).obj)
+          (V := (specOver (hS := hS) hAS pA).obj)
           (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom b₂)))
           (by apply ObjectProperty.hom_ext; exact hb₂)) ≫ x := by
   let : IsLocalRing R := hR.isLocal
@@ -2089,14 +2106,14 @@ private lemma exists_finite_etale_atlas_residue_lift
     (hetale : (MorphismProperty.presheaf
       (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
         (BigFppfOver.toScheme B S hS))) a)
-    (x : X.obj (Opposite.op (specOver (hS := hS) hk p).1)) :
+    (x : X.obj (Opposite.op (specOver (hS := hS) hk p).obj)) :
     ∃ (A : Type u) (_ : CommRing A) (_ : IsLocalRing A) (_ : Algebra R A)
       (_ : IsLocalHom (algebraMap R A)) (_ : Module.Finite R A)
       (_ : Algebra.Etale R A) (_ : IsNoetherianCompleteLocalRing A)
       (hK : B.Contains (Spec (.of (IsLocalRing.ResidueField A))))
       (v : (specOver (hS := hS) hK
         (Spec.map (CommRingCat.ofHom
-          (IsLocalRing.ResidueField.map (algebraMap R A))) ≫ p)).1 ⟶ U),
+          (IsLocalRing.ResidueField.map (algebraMap R A))) ≫ p)).obj ⟶ U),
       a.app _ v = X.map (Over.homMk
         (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom
           (IsLocalRing.ResidueField.map (algebraMap R A))))) (by rfl)).op x := by
@@ -2127,8 +2144,8 @@ private lemma exists_finite_etale_atlas_residue_lift
     rw [Scheme.size_Spec] at hK
     simpa only [Scheme.size_Spec, hsize] using hK
   let V := (specOver (hS := hS) hK
-    (Spec.map (CommRingCat.ofHom (algebraMap (IsLocalRing.ResidueField R) K)) ≫ p)).1
-  let V' := (specOver (hS := hS) hK' (Spec.map (CommRingCat.ofHom f) ≫ p)).1
+    (Spec.map (CommRingCat.ofHom (algebraMap (IsLocalRing.ResidueField R) K)) ≫ p)).obj
+  let V' := (specOver (hS := hS) hK' (Spec.map (CommRingCat.ofHom f) ≫ p)).obj
   let j : V' ⟶ V := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom e.symm.toRingHom))) (by
       apply ObjectProperty.hom_ext
@@ -2136,10 +2153,10 @@ private lemma exists_finite_etale_atlas_residue_lift
           (Spec.map (CommRingCat.ofHom (algebraMap (IsLocalRing.ResidueField R) K)) ≫ p) = _
       rw [← Spec.map_comp_assoc, ← CommRingCat.ofHom_comp, he]
       rfl)
-  let k : V ⟶ (specOver (hS := hS) hk p).1 := Over.homMk
+  let k : V ⟶ (specOver (hS := hS) hk p).obj := Over.homMk
     (ObjectProperty.homMk
       (Spec.map (CommRingCat.ofHom (algebraMap (IsLocalRing.ResidueField R) K)))) (by rfl)
-  let k' : V' ⟶ (specOver (hS := hS) hk p).1 := Over.homMk
+  let k' : V' ⟶ (specOver (hS := hS) hk p).obj := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom f))) (by rfl)
   have hjk : j ≫ k = k' := by
     apply Over.OverMorphism.ext
@@ -2168,7 +2185,7 @@ private lemma algebraicSpaceSectionAtStage_formalSpectrumMap
     {E : QuotientSystem B S hS A} (fc : ContinuousHom D E)
     (J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I })
     (K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I })
-    (h : J.1 ≤ Ideal.comap fc.toRingHom K.1)
+    (h : J.val ≤ Ideal.comap fc.toRingHom K.val)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X)
     (q : formalSpectrum D ⟶ upliftedSheaf X hX) :
@@ -2198,9 +2215,9 @@ private def stageHomOfResidueFieldLift
     {hka : B.Contains (Spec (.of (IsLocalRing.ResidueField A)))}
     {g : Spec (.of (IsLocalRing.ResidueField A)) ⟶ S}
     {U : BigFppfOver B S hS}
-    (v : (specOver (hS := hS) hka g).1 ⟶ U)
+    (v : (specOver (hS := hS) hka g).obj ⟶ U)
     (hg : g = E.overS ⟨IsLocalRing.maximalIdeal A, hw⟩) :
-    (E.stage ⟨IsLocalRing.maximalIdeal A, hw⟩).1 ⟶ U :=
+    (E.stage ⟨IsLocalRing.maximalIdeal A, hw⟩).obj ⟶ U :=
   Over.homMk (ObjectProperty.homMk v.left.hom)
     (ObjectProperty.hom_ext _ ((congrArg (fun z => z.hom) v.w).trans hg))
 
@@ -2215,8 +2232,8 @@ private def stageToResidueFieldSpec
     (hka : B.Contains (Spec (.of (IsLocalRing.ResidueField A))))
     {g : Spec (.of (IsLocalRing.ResidueField A)) ⟶ S}
     (hg : g = E.overS ⟨IsLocalRing.maximalIdeal A, hw⟩) :
-    (E.stage ⟨IsLocalRing.maximalIdeal A, hw⟩).1 ⟶
-      (specOver (hS := hS) hka g).1 :=
+    (E.stage ⟨IsLocalRing.maximalIdeal A, hw⟩).obj ⟶
+      (specOver (hS := hS) hka g).obj :=
   Over.homMk (ObjectProperty.homMk (𝟙 _)) (ObjectProperty.hom_ext _ ((Category.id_comp _).trans hg))
 
 attribute [-instance] CategoryTheory.catToReflQuiver in
@@ -2230,7 +2247,7 @@ private lemma stageToResidueFieldSpec_comp
     (hka : B.Contains (Spec (.of (IsLocalRing.ResidueField A))))
     {g : Spec (.of (IsLocalRing.ResidueField A)) ⟶ S}
     {U : BigFppfOver B S hS}
-    (v : (specOver (hS := hS) hka g).1 ⟶ U)
+    (v : (specOver (hS := hS) hka g).obj ⟶ U)
     (hg : g = E.overS ⟨IsLocalRing.maximalIdeal A, hw⟩) :
     stageToResidueFieldSpec E hw hka hg ≫ v =
       stageHomOfResidueFieldLift E hw v hg :=
@@ -2253,7 +2270,7 @@ private lemma exists_adic_lift_after_finite_etale
       (hAS : B.Contains (Spec (.of A)))
       (x : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
         (specOver (hS := hS) hAS
-          (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).1 ⟶
+          (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).obj ⟶
         upliftedSheaf X hX),
       letI : TopologicalSpace R :=
         (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology
@@ -2301,9 +2318,9 @@ private lemma exists_adic_lift_after_finite_etale
     ⟨IsLocalRing.maximalIdeal A, hwA⟩
   let fc := adicContinuousHom (hS := hS) hR hA hRS hAS p (algebraMap R A)
   let qA := formalSpectrumMap (weaklyAdmissible_adic_of_completeLocal hR) fc ≫ q
-  have hmn : m.1 ≤ Ideal.comap fc.toRingHom n.1 :=
+  have hmn : m.val ≤ Ideal.comap fc.toRingHom n.val :=
     Ideal.map_le_iff_le_comap.mp (IsLocalRing.map_maximalIdeal_le (algebraMap R A))
-  have hrmap : Ideal.quotientMap n.1 (algebraMap R A) hmn =
+  have hrmap : Ideal.quotientMap n.val (algebraMap R A) hmn =
       IsLocalRing.ResidueField.map (algebraMap R A) := by
     ext r
     rfl
@@ -2311,7 +2328,7 @@ private lemma exists_adic_lift_after_finite_etale
         (IsLocalRing.ResidueField.map (algebraMap R A))) ≫ D.overS m = E.overS n := by
     rw [← hrmap]
     exact fc.overS m n hmn
-  let v' : (E.stage n).1 ⟶ U := stageHomOfResidueFieldLift E hwA v hpA
+  let v' : (E.stage n).obj ⟶ U := stageHomOfResidueFieldLift E hwA v hpA
   have hnsec : a.app _ v' = algebraicSpaceSectionAtStage X hX E qA n := by
     have hh := algebraicSpaceSectionAtStage_formalSpectrumMap
       (weaklyAdmissible_adic_of_completeLocal hR) fc m n hmn X hX q
@@ -2323,7 +2340,7 @@ private lemma exists_adic_lift_after_finite_etale
     have hjv : j ≫ v = v' := stageToResidueFieldSpec_comp E hwA hka v hpA
     have hnat := congrArg (fun z => z v) (a.naturality j.op)
     change a.app _ (j ≫ v) = X.map j.op (a.app _ v) at hnat
-    replace hnat := (congrArg (fun w => a.app (Opposite.op (E.stage n).1) w) hjv).symm.trans hnat
+    replace hnat := (congrArg (fun w => a.app (Opposite.op (E.stage n).obj) w) hjv).symm.trans hnat
     have hnat' := hnat.trans (congrArg (X.map j.op) hv)
     refine hnat'.trans ?_
     refine (X.map_comp_apply _ j.op x₀).symm.trans ?_
@@ -2333,7 +2350,7 @@ private lemma exists_adic_lift_after_finite_etale
       (adic_weak_ideals_cofinal A).1 (adic_weak_ideals_cofinal A).2 0 = n :=
     Subtype.ext (pow_one _)
   have hz : ∃ v₀ : (E.stage (maximalIdealPowerWeakIdeal hA
-      (adic_weak_ideals_cofinal A).1 (adic_weak_ideals_cofinal A).2 0)).1 ⟶ U,
+      (adic_weak_ideals_cofinal A).1 (adic_weak_ideals_cofinal A).2 0)).obj ⟶ U,
       a.app _ v₀ = algebraicSpaceSectionAtStage X hX E qA
         (maximalIdealPowerWeakIdeal hA
           (adic_weak_ideals_cofinal A).1 (adic_weak_ideals_cofinal A).2 0) := by
@@ -2353,19 +2370,19 @@ private lemma algebraicSpace_section_ext_of_pi
     (hA : ∀ i, B.Contains (Spec (.of (A i)))) (p : Spec (.of (Π i, A i)) ⟶ S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
-    (x y : X.obj (Opposite.op (specOver (hS := hS) hP p).1))
-    (he : ∀ i, X.map (Over.homMk (V := (specOver hP p).1)
+    (x y : X.obj (Opposite.op (specOver (hS := hS) hP p).obj))
+    (he : ∀ i, X.map (Over.homMk (V := (specOver hP p).obj)
         (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i))))
         (U := (specOver (hA i)
-          (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i)) ≫ p)).1) (by rfl)).op x =
-      X.map (Over.homMk (V := (specOver hP p).1)
+          (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i)) ≫ p)).obj) (by rfl)).op x =
+      X.map (Over.homMk (V := (specOver hP p).obj)
         (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i))))
         (U := (specOver (hA i)
-          (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i)) ≫ p)).1) (by rfl)).op y) :
+          (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i)) ≫ p)).obj) (by rfl)).op y) :
     x = y := by
-  let U := (specOver (hS := hS) hP p).1
+  let U := (specOver (hS := hS) hP p).obj
   let V i := (specOver (hS := hS) (hA i)
-    (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i)) ≫ p)).1
+    (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i)) ≫ p)).obj
   let j (i) : V i ⟶ U := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (Pi.evalRingHom A i)))) (by rfl)
   obtain ⟨T, π, l, hl, -, hπ⟩ := exists_compatible_diagonal_lifts hX U x y V j he
@@ -2382,7 +2399,7 @@ private lemma algebraicSpace_section_ext_of_pi
     refine Sigma.hom_ext _ _ fun i ↦ ?_
     change Sigma.ι _ i ≫ (Sigma.desc ls ≫ π.left.hom) =
       Sigma.ι _ i ≫ sigmaSpec (fun i ↦ CommRingCat.of (A i))
-    rw [Sigma.ι_desc_assoc, ι_sigmaSpec]
+    rw [Sigma.ι_comp_desc_assoc, ι_sigmaSpec]
     exact congrArg (fun z ↦ z.left.hom) (hl i)
   let t : U ⟶ T := Over.homMk (ObjectProperty.homMk t₀) (by
     apply ObjectProperty.hom_ext
@@ -2409,11 +2426,11 @@ private lemma algebraicSpace_section_ext_of_product_equiv
     (hP : B.Contains (Spec (.of P))) (p : Spec (.of P) ⟶ S)
     {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hX : IsAlgebraicSpace B S hS X)
-    (x y : X.obj (Opposite.op (specOver (hS := hS) hP p).1))
+    (x y : X.obj (Opposite.op (specOver (hS := hS) hP p).obj))
     (he : ∀ i (hT : B.Contains (Spec (.of (T i)))) (pT : Spec (.of (T i)) ⟶ S)
       (hw : Spec.map (CommRingCat.ofHom ((Pi.evalRingHom T i).comp e.toRingHom)) ≫ p = pT),
-      let v : (specOver (hS := hS) hT pT).1 ⟶
-          (specOver (hS := hS) hP p).1 :=
+      let v : (specOver (hS := hS) hT pT).obj ⟶
+          (specOver (hS := hS) hP p).obj :=
         Over.homMk (ObjectProperty.homMk (Spec.map
           (CommRingCat.ofHom ((Pi.evalRingHom T i).comp e.toRingHom))))
             (by apply ObjectProperty.hom_ext; exact hw)
@@ -2427,8 +2444,8 @@ private lemma algebraicSpace_section_ext_of_product_equiv
     rw [Scheme.size_congr (asIso er)]
     exact hP
   let p' := er ≫ p
-  let v : (specOver (hS := hS) hP' p').1 ⟶
-      (specOver (hS := hS) hP p).1 :=
+  let v : (specOver (hS := hS) hP' p').obj ⟶
+      (specOver (hS := hS) hP p).obj :=
     Over.homMk (ObjectProperty.homMk er) (by rfl)
   have : IsIso v :=
     have : IsIso (B.inclusion.map v.left) := inferInstanceAs (IsIso er)
@@ -2463,7 +2480,7 @@ private lemma adic_finite_etale_lift_compatible
     (hX : IsAlgebraicSpace B S hS X)
     (x : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
       (specOver (hS := hS) hAS
-        (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).1 ⟶
+        (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).obj ⟶
           upliftedSheaf X hX)
     (q : letI : TopologicalSpace R :=
         (@IsLocalRing.maximalIdeal R _ hR.isLocal).adicTopology
@@ -2483,8 +2500,8 @@ private lemma adic_finite_etale_lift_compatible
         formalSpectrumMap (weaklyAdmissible_adic_of_completeLocal hR)
           (adicContinuousHom hR hA hRS hAS p (algebraMap R A)) ≫ q) :
     let U := (specOver (hS := hS) hAS
-      (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).1
-    let V := (specOver (hS := hS) hRS p).1
+      (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).obj
+    let V := (specOver (hS := hS) hRS p).obj
     let v : U ⟶ V := Over.homMk
       (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A)))) (by rfl)
     let z := (Sheaf.sectionEquiv (BigFppfOver.topology B S hS) x).down
@@ -2494,7 +2511,7 @@ private lemma adic_finite_etale_lift_compatible
   let : IsLocalRing R := hR.isLocal
   let : IsLocalRing A := hA.isLocal
   let U := (specOver (hS := hS) hAS
-    (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).1
+    (Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p)).obj
   let pA := Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p
   let a := algebraMap R A
   let P := A ⊗[R] A
@@ -2516,7 +2533,7 @@ private lemma adic_finite_etale_lift_compatible
     exact (Algebra.TensorProduct.comm_tmul R t 1).symm
   have hP : B.Contains (Spec (.of P)) := tensorProduct_spec_mem B hAS
   let pP := Spec.map (CommRingCat.ofHom b₁) ≫ pA
-  let W := (specOver (hS := hS) hP pP).1
+  let W := (specOver (hS := hS) hP pP).obj
   let t₁ : W ⟶ U := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom b₁))) (by rfl)
   have hb₂ : Spec.map (CommRingCat.ofHom b₂) ≫ pA = pP := by
@@ -2638,19 +2655,19 @@ private lemma adic_formalSpectrumMap_left_cancellable
   intro n
   let J := maximalIdealPowerWeakIdeal hR
     (adic_weak_ideals_cofinal R).1 (adic_weak_ideals_cofinal R).2 n
-  have hK : TopologicalRing.IsWeakIdealOfDefinition (J.1.map (algebraMap R A)) := by
+  have hK : TopologicalRing.IsWeakIdealOfDefinition (J.val.map (algebraMap R A)) := by
     change TopologicalRing.IsWeakIdealOfDefinition
       (((IsLocalRing.maximalIdeal R) ^ (n + 1)).map (algebraMap R A))
     rw [Ideal.map_pow, Algebra.FormallyUnramified.map_maximalIdeal]
     exact adic_maximalIdealPower_weak A n
   let K : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    ⟨J.1.map (algebraMap R A), hK⟩
+    ⟨J.val.map (algebraMap R A), hK⟩
   let v := (BigAffineFppf.inclusion B S hS).map
     (fc.stageMap J K Ideal.le_comap_map)
   have : Etale ((BigFppfOver.toScheme B S hS).map v) :=
-    (etale_surjective_spec_quotient (A := A) J.1).1
+    (etale_surjective_spec_quotient (A := A) J.val).1
   have : Surjective ((BigFppfOver.toScheme B S hS).map v) :=
-    (etale_surjective_spec_quotient (A := A) J.1).2
+    (etale_surjective_spec_quotient (A := A) J.val).2
   have hsep := Presieve.isSeparatedFor_singleton.mp
     (bigFppfOver_isSheafFor_singleton B S hS v hX.isSheaf).isSeparatedFor
   apply (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).injective
@@ -2674,7 +2691,7 @@ private lemma adic_restriction_surjective
     let D := adicQuotientSystem (hS := hS) hR hRS p
     Function.Surjective (fun f :
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
-        (specOver (hS := hS) hRS p).1 ⟶ upliftedSheaf X hX =>
+        (specOver (hS := hS) hRS p).obj ⟶ upliftedSheaf X hX =>
       formalSpectrumToSpec D hRS p (fun _ => rfl) ≫ f) := by
   let : IsLocalRing R := hR.isLocal
   let : TopologicalSpace R := (IsLocalRing.maximalIdeal R).adicTopology
@@ -2693,8 +2710,8 @@ private lemma adic_restriction_surjective
   let := hAet
   let : Module.FaithfullyFlat R A := Module.FaithfullyFlat.of_flat_of_isLocalHom
   let pA := Spec.map (CommRingCat.ofHom (algebraMap R A)) ≫ p
-  let U := (specOver (hS := hS) hAS pA).1
-  let V := (specOver (hS := hS) hRS p).1
+  let U := (specOver (hS := hS) hAS pA).obj
+  let V := (specOver (hS := hS) hRS p).obj
   let v : U ⟶ V := Over.homMk
     (ObjectProperty.homMk (Spec.map (CommRingCat.ofHom (algebraMap R A)))) (by rfl)
   have : Etale ((BigFppfOver.toScheme B S hS).map v) :=
@@ -2719,7 +2736,7 @@ private lemma adic_restriction_surjective
         ULift.up y :=
       (Sheaf.sectionEquiv (BigFppfOver.topology B S hS)).apply_symm_apply _
     rw [hfy]
-    exact ULift.ext _ _ hy
+    exact ULift.ext hy
   refine ⟨f, ?_⟩
   apply adic_formalSpectrumMap_left_cancellable hR hA hRS hAS p hX
   rwa [← Category.assoc, formalSpectrumToSpec_naturality_adic hR hA hRS hAS p
@@ -2732,17 +2749,17 @@ private lemma restriction_surjective_of_cofinal_adic
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD₂ : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (p : Spec (.of R) ⟶ S)
     (hp : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
     (hX : IsAlgebraicSpace B S hS X)
     (q : formalSpectrum D ⟶ upliftedSheaf X hX) :
     ∃ f : (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
-        (specOver (hS := hS) hRS p).1 ⟶ upliftedSheaf X hX,
+        (specOver (hS := hS) hRS p).obj ⟶ upliftedSheaf X hX,
       formalSpectrumToSpec D hRS p hp ≫ f = q := by
   let top₀ : TopologicalSpace R := inferInstance
   obtain ⟨J, hJmono, hJbound, hJcofinal⟩ :=
@@ -2751,23 +2768,23 @@ private lemma restriction_surjective_of_cofinal_adic
   let : TopologicalSpace R := m.adicTopology
   let : NonarchimedeanRing R := m.nonarchimedean
   let : IsLinearTopology R R := m.isLinearTopology
-  have hJad : ∀ n, TopologicalRing.IsWeakIdealOfDefinition (J n).1 :=
+  have hJad : ∀ n, TopologicalRing.IsWeakIdealOfDefinition (J n).val :=
     @commonCofinalSequence_isWeak_adic R _ top₀ hR hD₁ J hJbound
   let K : ℕ → { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I } :=
-    fun n => ⟨(J n).1, hJad n⟩
+    fun n => ⟨(J n).val, hJad n⟩
   have hKmono : ∀ n, K (n + 1) ≤ K n := hJmono
   have hKcofinal : ∀ L : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
       ∃ n, K n ≤ L :=
     @commonCofinalSequence_isCofinal_adicWeak R _ top₀ hR hD₁ hD₂ J hJbound
   let Da := adicQuotientSystem (hS := hS) hR hRS p
   let Y := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
-  let v (n : ℕ) : (Da.stage (K n)).1 ⟶
-      (@QuotientSystem.stage B S hS R _ top₀ D (J n)).1 :=
+  let v (n : ℕ) : (Da.stage (K n)).obj ⟶
+      (@QuotientSystem.stage B S hS R _ top₀ D (J n)).obj :=
     Over.homMk (ObjectProperty.homMk (𝟙 _))
       (ObjectProperty.hom_ext _ ((Category.id_comp _).trans (hp (J n)).symm))
   have hv (n : ℕ) : IsIso (v n) :=
     have : IsIso (B.inclusion.map (v n).left) :=
-      inferInstanceAs (IsIso (𝟙 (Spec (.of (R ⧸ (J n).1)))))
+      inferInstanceAs (IsIso (𝟙 (Spec (.of (R ⧸ (J n).val)))))
     isIso_of_isIso_inclusion_map_left (v n)
   let r (n : ℕ) := @formalSpectrumInclusion B S hS R _ top₀ D
     (OrderDual.toDual (J n)) ≫ q
@@ -2870,12 +2887,12 @@ public theorem surjective_map_into_algebraicSpace
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (p : Spec (.of R) ⟶ S)
     (hp : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X) :
     Function.Surjective (fun f :
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj
@@ -2892,12 +2909,12 @@ public theorem bijective_map_into_algebraicSpace
     (hR : IsNoetherianCompleteLocalRing R)
     (D : QuotientSystem B S hS R)
     (hD₁ : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.1)
+      ∃ n : ℕ, (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n ≤ J.val)
     (hD : ∀ n : ℕ, ∃ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
+      J.val ≤ (@IsLocalRing.maximalIdeal R _ hR.isLocal) ^ n)
     (hRS : B.Contains (Spec (.of R))) (p : Spec (.of R) ⟶ S)
     (hp : ∀ J : { I : Ideal R // TopologicalRing.IsWeakIdealOfDefinition I },
-      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.1)) ≫ p = D.overS J)
+      Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk J.val)) ≫ p = D.overS J)
     (X : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hX : IsAlgebraicSpace B S hS X) :
     Function.Bijective (fun f :
       (Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)).obj

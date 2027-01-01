@@ -64,22 +64,22 @@ theorem isBoundedBelow_of_isDualizingComplex {X : Scheme.{u}} [IsLocallyNoetheri
     [CompactSpace X] [HasDerivedCategory.{w} X.Modules] (K : DerivedCategory X.Modules)
     (hK : IsDualizingComplex K) : DerivedCategoryB.IsBoundedBelow K := by
   have hloc : ∀ U : X.affineOpens, ∃ n₀ : ℤ, ∀ n : ℤ, n < n₀ →
-      IsZero ((Scheme.Modules.restrictFunctor U.1.ι).obj
+      IsZero ((Scheme.Modules.restrictFunctor U.val.ι).obj
         ((DerivedCategory.homologyFunctor X.Modules n).obj K)) := by
     intro U
-    have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    let := HasDerivedCategory.standard U.1.toScheme.Modules
-    let := HasDerivedCategory.standard (ModuleCat.{u} Γ(X, U.1))
-    obtain ⟨ω, hω, ⟨e⟩⟩ := hK U.1 U.2
+    have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    let := HasDerivedCategory.standard U.val.toScheme.Modules
+    let := HasDerivedCategory.standard (ModuleCat.{u} Γ(X, U.val))
+    obtain ⟨ω, hω, ⟨e⟩⟩ := hK U.val U.property
     obtain ⟨n₀, hn₀⟩ := Dualizing.isBoundedBelow_of_bounded.{u, u} ω hω.bounded
     refine ⟨n₀, fun n hn => ?_⟩
-    let F := tilde.functor Γ(X, U.1) ⋙ Scheme.Modules.restrictFunctor U.2.isoSpec.hom
+    let F := tilde.functor Γ(X, U.val) ⋙ Scheme.Modules.restrictFunctor U.property.isoSpec.hom
     exact (((F.map_isZero (hn₀ n hn)).of_iso ((F.mapDerivedCategoryHomologyIso n).app ω)).of_iso
       ((DerivedCategory.homologyFunctor _ n).mapIso e)).of_iso
-        (((Scheme.Modules.restrictFunctor U.1.ι).mapDerivedCategoryHomologyIso n).app K).symm
+        (((Scheme.Modules.restrictFunctor U.val.ι).mapDerivedCategoryHomologyIso n).app K).symm
   choose N hN using hloc
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.1 : Set X))
-    (fun U => U.1.isOpen) (by
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun U : X.affineOpens => (U.val : Set X))
+    (fun U => U.val.isOpen) (by
       intro x _
       have hx : x ∈ (⨆ U : X.affineOpens, (U : X.Opens)) := by
         rw [iSup_affineOpens_eq_top]
@@ -87,14 +87,14 @@ theorem isBoundedBelow_of_isDualizingComplex {X : Scheme.{u}} [IsLocallyNoetheri
       obtain ⟨U, hU⟩ := TopologicalSpace.Opens.mem_iSup.mp hx
       exact Set.mem_iUnion.mpr ⟨U, hU⟩)
   refine ⟨-∑ U ∈ t, |N U|, fun n hn => ?_⟩
-  refine Stacks.DerivedQCoh.isZero_schemeModules_of_cover _ (fun U : t => U.1.1) ?_
-    (fun U => hN U.1 n ?_)
+  refine Stacks.DerivedQCoh.isZero_schemeModules_of_cover _ (fun U : t => U.val.val) ?_
+    (fun U => hN U.val n ?_)
   · apply top_unique
     intro x _
     obtain ⟨U, hU, hxU⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨U, hU⟩, hxU⟩
-  · have h := Finset.single_le_sum (f := fun U => |N U|) (fun U _ => abs_nonneg (N U)) U.2
-    have := neg_abs_le (N U.1)
+  · have h := Finset.single_le_sum (f := fun U => |N U|) (fun U _ => abs_nonneg (N U)) U.property
+    have := neg_abs_le (N U.val)
     omega
 
 namespace ClosedImmersionRestriction

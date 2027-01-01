@@ -152,11 +152,11 @@ omit [J.HasSheafCompose (forget AddCommGrpCat.{max u v t})] in
 include hsq in
 /-- A section of the kernel of `α₁` is carried by `ψ` into the kernel of `α₂`. -/
 lemma app_mem_idealSheaf (V : Cᵒᵖ) (x : ↥((idealSheaf.{t, v, u} J α₁).val.obj V)) :
-    ψ.hom.app V x.1 ∈ LinearMap.ker
+    ψ.hom.app V x.val ∈ LinearMap.ker
       ((presentationModuleHom.{t, v, u} J α₂).val.app V).hom := by
-  change α₂.hom.app V (ψ.hom.app V x.1) = 0
-  exact (congrArg (fun g => g.hom.app V x.1) hsq).trans
-    ((congrArg (β.hom.app V) (x.2 : α₁.hom.app V x.1 = 0)).trans (map_zero _))
+  change α₂.hom.app V (ψ.hom.app V x.val) = 0
+  exact (congrArg (fun g => g.hom.app V x.val) hsq).trans
+    ((congrArg (β.hom.app V) (x.property : α₁.hom.app V x.val = 0)).trans (map_zero _))
 
 /-- **The map of kernel ideals induced by a commutative square**, on underlying sheaves of sets:
 a local section `x` of `Ker α₁` goes to `ψ x`. -/
@@ -167,17 +167,17 @@ noncomputable def idealSheafSetsMap :
         (idealSheaf.{t, v, u} J α₂) :=
   ObjectProperty.homMk
     { app := fun V => TypeCat.ofHom (fun x : ↥((idealSheaf.{t, v, u} J α₁).val.obj V) =>
-          (⟨ψ.hom.app V x.1, app_mem_idealSheaf.{t, v, u} J α₁ α₂ ψ β hsq V x⟩ :
+          (⟨ψ.hom.app V x.val, app_mem_idealSheaf.{t, v, u} J α₁ α₂ ψ β hsq V x⟩ :
             ↥((idealSheaf.{t, v, u} J α₂).val.obj V)))
       naturality := fun V W g => by
         ext x
         have h := ConcreteCategory.congr_hom (ψ.hom.naturality g)
-          (x : ↥((idealSheaf.{t, v, u} J α₁).val.obj V)).1
+          (x : ↥((idealSheaf.{t, v, u} J α₁).val.obj V)).val
         exact Subtype.ext h }
 
 /-- The map of kernel ideals acts on a local section by `ψ`. -/
 lemma idealSheafSetsMap_app (V : Cᵒᵖ) (x : ↥((idealSheaf.{t, v, u} J α₁).val.obj V)) :
-    ((idealSheafSetsMap.{t, v, u} J α₁ α₂ ψ β hsq).hom.app V x).1 = ψ.hom.app V x.1 :=
+    ((idealSheafSetsMap.{t, v, u} J α₁ α₂ ψ β hsq).hom.app V x).val = ψ.hom.app V x.val :=
   rfl
 
 /-- The map of kernel ideals followed by the kernel inclusion is the kernel inclusion followed
@@ -264,7 +264,6 @@ universe w' v' u'
 
 open Stacks.Sites.Conormal
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {D : Type u'} [Category.{v'} D] {K : GrothendieckTopology D}
   [K.HasSheafCompose (forget AddCommGrpCat.{max u' v' w'})]
@@ -309,15 +308,15 @@ lemma conormalSheafMapOfSquare_conormalClassHom_app (V : Dᵒᵖ)
           (presentationRingHom_square.{w', v', u'} p₁ p₂ Ψ hsq)) x)) := by
   have hy₁ := coe_mem_kernelIdeal.{w', v', u'} K p₁ (presentationRingHom.{w', v', u'} K p₁) rfl V x
   have h₁ := conormalModuleHomEquivOf_app_conormalClass.{w', v', u'} K p₁
-    (presentationRingHom.{w', v', u'} K p₁) rfl S₁ (𝟙 S₁) _ (𝟙 _) V x ⟨x.1, hy₁⟩ rfl
+    (presentationRingHom.{w', v', u'} K p₁) rfl S₁ (𝟙 S₁) _ (𝟙 _) V x ⟨x.val, hy₁⟩ rfl
   have h₂ := conormalSheafMapOfSquare_conormalClass.{v', u', max u' v' w', w'} K S₁ S₂
-    S₁ S₂ T T (𝟙 S₁) (𝟙 S₂) p₁ p₂ Ψ (𝟙 T) hsq V ⟨x.1, hy₁⟩
+    S₁ S₂ T T (𝟙 S₁) (𝟙 S₂) p₁ p₂ Ψ (𝟙 T) hsq V ⟨x.val, hy₁⟩
   let y := (idealSheafSetsMap.{w', v', u'} K (presentationRingHom.{w', v', u'} K p₁)
     (presentationRingHom.{w', v', u'} K p₂) (presentationRingHom.{w', v', u'} K Ψ) (𝟙 _)
     (presentationRingHom_square.{w', v', u'} p₁ p₂ Ψ hsq)).hom.app V x
   have hy₂ := coe_mem_kernelIdeal.{w', v', u'} K p₂ (presentationRingHom.{w', v', u'} K p₂) rfl V y
   have h₃ := conormalModuleHomEquivOf_app_conormalClass.{w', v', u'} K p₂
-    (presentationRingHom.{w', v', u'} K p₂) rfl S₂ (𝟙 S₂) _ (𝟙 _) V y ⟨y.1, hy₂⟩ rfl
+    (presentationRingHom.{w', v', u'} K p₂) rfl S₂ (𝟙 S₂) _ (𝟙 _) V y ⟨y.val, hy₂⟩ rfl
   exact ((congrArg _ h₁).trans h₂).trans h₃.symm
 
 /-- **The map of conormal sheaves attached to a triangle, on classes**, as morphisms of
@@ -357,7 +356,6 @@ universe w w' v u v' u'
 
 open Stacks.Sites.Conormal
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -504,7 +502,6 @@ universe w w' v u v' u'
 
 open Stacks.Sites.Conormal
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   {J : GrothendieckTopology C} {K : GrothendieckTopology D}
@@ -686,7 +683,7 @@ lemma conormalModuleHomEquivOf_val_app_eq_conormalClass
     (G : SheafOfModules.{max u v t} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v t} B))
     (x : conormalModule.{t, v, u} J φ ⟶ G) (U : Cᵒᵖ)
     (g : ↥((idealSheaf.{t, v, u} J α).val.obj U)) (y : ↥(kernelIdeal φ.hom U))
-    (hgy : g.1 = y.1) :
+    (hgy : g.val = y.val) :
     @Eq ↥(G.val.obj U) ((conormalModuleHomEquivOf.{t, v, u} J φ α hα G x).val.app U g)
       (x.val.app U (conormalClass.{v, u, max u v t, t} J R A B c φ U y)) :=
   conormalModuleHomEquivOf_app_conormalClass.{t, v, u} J φ α hα R c G x U g y hgy
@@ -704,7 +701,7 @@ private lemma sections_map_conormalModuleHomEquivOf_eqToHom
           (conormalModuleHomEquivOf.{t, v, u} J φ α hα G x) ≫
         eqToHom (Stacks.Sheaves.RingedToposModules.moduleSheaf_restrictScalars α G)) y)
       (x.val.app U (conormalClass.{v, u, max u v t, t} J R A B c φ U
-        ⟨y.1, coe_mem_kernelIdeal.{t, v, u} J φ α hα U y⟩)) :=
+        ⟨y.val, coe_mem_kernelIdeal.{t, v, u} J φ α hα U y⟩)) :=
   (sectionsFunctor_map_moduleSheafFunctor_map_comp_eqToHom.{t, v, u} J α
     (conormalModuleHomEquivOf.{t, v, u} J φ α hα G x) U y).trans
     (conormalModuleHomEquivOf_val_app_eq_conormalClass.{t, v, u} J φ α hα R c G x U y _ rfl)
@@ -725,7 +722,6 @@ open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPullback
 open Stacks.Sheaves.ToposPushforward
 open CategoryTheory.Sheaf (inverseImageTargetModules)
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D)
@@ -783,7 +779,7 @@ private lemma sections_map_inverseImagePresentationConormalIso_hom
           (underlyingPresheaf J (f.inverseImageRing.obj B)))
         (canonicalPresentation J (f.inverseImageRing.obj A') (f.inverseImageRing.obj B)
           (f.inverseImageRing.map a')) U
-        ⟨(inverseImageFreeAlgebraIso f A' B).hom.hom.app U z.1,
+        ⟨(inverseImageFreeAlgebraIso f A' B).hom.hom.app U z.val,
           kernelIdeal_le_comap _ _ _ (hom_of_comp_eq
             (inverseImageFreeAlgebraHom_comp_canonicalPresentation f A' B a')) U
             (coe_mem_kernelIdeal.{max u v w, v, u} J
@@ -816,7 +812,7 @@ private lemma sections_map_inverseImagePresentationConormalIso_hom
         (f.inverseImageRing.map a'))
       (ψ := (inverseImageFreeAlgebraIso f A' B).hom)
       (hψ := inverseImageFreeAlgebraHom_comp_canonicalPresentation f A' B a')
-      (X := U) (x := ⟨z.1, _⟩))
+      (X := U) (x := ⟨z.val, _⟩))
 
 /-- A map out of the conormal sheaf of `f⁻¹p₁` equals the comparison of Stacks 08TZ composed with
 the inverse image of a triangle map and a map `z` out of the conormal sheaf of `f⁻¹p₂`, once the
@@ -980,7 +976,7 @@ lemma naiveCotangentConormalMapOfBase_inverseImagePresentationConormalIso :
       (f.inverseImageRing.map a))
     (ψ := (inverseImageFreeAlgebraIso f A B).hom)
     (hψ := inverseImageFreeAlgebraHom_comp_canonicalPresentation f A B a)
-    (X := U) (x := ⟨y.1, hy⟩)
+    (X := U) (x := ⟨y.val, hy⟩)
   have l3 := conormalSheafMapOfSquare_conormalClass.{v, u, max u v w, max u v w} J
     (f.inverseImageRing.obj A) (f.inverseImageRing.obj A')
     (freeAlgebraSheaf J (f.inverseImageRing.obj A)
@@ -1001,10 +997,10 @@ lemma naiveCotangentConormalMapOfBase_inverseImagePresentationConormalIso :
     (𝟙 _) (canonicalFreeAlgebraMapOfBase_comp J (f.inverseImageRing.map a)
       (f.inverseImageRing.map a') (f.inverseImageRing.map φ)
       (inverseImageRing_map_fac J K f a a' φ hf)) U
-    ⟨(inverseImageFreeAlgebraIso f A B).hom.hom.app U y.1,
+    ⟨(inverseImageFreeAlgebraIso f A B).hom.hom.app U y.val,
       kernelIdeal_le_comap _ _ _ (hom_of_comp_eq
         (inverseImageFreeAlgebraHom_comp_canonicalPresentation f A B a)) U hy⟩
-  have e := congrArg (fun g => g.hom.app U y.1)
+  have e := congrArg (fun g => g.hom.app U y.val)
     (map_canonicalFreeAlgebraMapOfSquare_comp_inverseImageFreeAlgebraHom f B φ)
   refine (sections_map_conormalModuleHomEquivOf_eqToHom.{max u v w, v, u} J
     (f.inverseImageRing.map (canonicalPresentation K A B a))
@@ -1051,7 +1047,8 @@ lemma inverseImageConormalIso_inv_comp_naiveCotangentConormalMapOfBase :
   have e6 := naiveCotangentConormalMapOfBase_inverseImagePresentationConormalIso J K f a a' φ hf
   exact e6
 
-omit [K.HasSheafCompose (forget₂ CommRingCat.{max u' v' w'} RingCat.{max u' v' w'})] in
+omit [J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
+  [K.HasSheafCompose (forget₂ CommRingCat.{max u' v' w'} RingCat.{max u' v' w'})] in
 /-- The degree `-1` comparison `inverseImageNaiveCotangentNegOneIso` is the composite of
 `inverseImageConormalIso` for the canonical presentation with
 `inverseImagePresentationConormalIso`. -/
@@ -1174,7 +1171,6 @@ open Stacks.Sheaves.RingedToposModules Stacks.Sheaves.ToposPullback
 open Stacks.Sheaves.ToposPushforward
 open CategoryTheory.Sheaf (inverseImageTargetModules)
 
-attribute [local implicit_reducible] CategoryTheory.sheafCompose
 
 variable {C : Type u} [Category.{u} C] {D : Type u} [Category.{u} D]
   (J : GrothendieckTopology C) (K : GrothendieckTopology D)
@@ -1230,8 +1226,8 @@ lemma conormalToNaiveCotangentConormal_inverseImagePresentationConormalIso :
     (inverseImagePresentationRingHom.{u, u, u, u, u, u} f a)
     (inverseImageRingMap_presentationRingHom.{u, u, u, u, u, u} f a) U y
   have l2 := conormalToNaiveCotangentConormal_conormalClass J (f.inverseImageRing.obj A)
-    (f.inverseImageRing.obj B) (f.inverseImageRing.map a) (𝟙 _) U ⟨y.1, hy⟩
-  have e := congrArg (fun g => g.hom.app U y.1)
+    (f.inverseImageRing.obj B) (f.inverseImageRing.map a) (𝟙 _) U ⟨y.val, hy⟩
+  have e := congrArg (fun g => g.hom.app U y.val)
     (map_coefficientMap_comp_inverseImageFreeAlgebraHom f A B)
   refine (sections_map_conormalModuleHomEquivOf_eqToHom.{u, u, u} J (f.inverseImageRing.map a)
     (inverseImagePresentationRingHom.{u, u, u, u, u, u} f a)

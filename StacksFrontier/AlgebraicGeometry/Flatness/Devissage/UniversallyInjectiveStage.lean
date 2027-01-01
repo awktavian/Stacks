@@ -83,7 +83,7 @@ theorem exists_basicOpen_of_lt (stage : DevissageStage f F s) (n : ℕ)
     Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel
       (M := Scheme.Modules.free stage.oneStep.Y (ULift.{u} (Fin stage.rank))) stage.alpha
   rw [← isFlatOverAt_pullback_fst_iff_of_opens] at hflM ⊢
-  exact (hpt (Over.mk (S.basicOpen a).ι) (fun t ↦ t.2) x).mp hflM
+  exact (hpt (Over.mk (S.basicOpen a).ι) (fun t ↦ t.property) x).mp hflM
 
 end DevissageStage
 

@@ -122,33 +122,35 @@ it is transported across the slice equivalence
 `AlgebraicGeometry.Space.SmallEtale.postcompOverEquivalence`, as in
 `AlgebraicGeometry.Space.hasGlobalPresentation_over_postcomp_iff`. -/
 theorem hasFiniteGlobalPresentation_over_postcomp (f : Y ⟶ X) (hf : IsEtale B S hS f.hom)
-    (M : Modules.{u, u} B S hS X.1 X.2)
-    (V : (smallEtaleRingedSite B S hS Y.1 Y.2).C)
+    (M : Modules.{u, u} B S hS X.obj X.property)
+    (V : (smallEtaleRingedSite B S hS Y.obj Y.property).C)
     (h : (((etaleModulePullback B S hS f hf).obj M).over V).HasFiniteGlobalPresentation) :
       (M.over ((ringedSitePostcomp B S hS f hf).obj V)).HasFiniteGlobalPresentation := by
   let E : Over V ≌ Over ((ringedSitePostcomp B S hS f hf).obj V) :=
     SmallEtale.postcompOverEquivalence B S hS f hf V
-  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+  have hc1 : E.functor.IsContinuous ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V)) :=
     SmallEtale.isContinuous_overPostcomp B S hS f hf V
   have hc2 : E.inverse.IsContinuous
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V) :=
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V) :=
     SmallEtale.isContinuous_postcompOverInverse B S hS f hf V
-  let RY := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
-  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+  let RY := (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS Y.obj Y.property).O)
+  let RX := (Stacks.SheafOfModules.Tensor.ringSheaf
+      (smallEtaleRingedSite B S hS X.obj X.property).O)
   let φ : RY.over V ⟶ (E.functor.sheafPushforwardContinuous RingCat.{u}
-      ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)
-      ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+      ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)
+      ((smallEtaleRingedSite B S hS X.obj X.property).J.over
         ((ringedSitePostcomp B S hS f hf).obj V))).obj
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)) := 𝟙 _
   let ψ : RX.over ((ringedSitePostcomp B S hS f hf).obj V) ⟶
       (E.inverse.sheafPushforwardContinuous RingCat.{u}
-        ((smallEtaleRingedSite B S hS X.1 X.2).J.over
+        ((smallEtaleRingedSite B S hS X.obj X.property).J.over
           ((ringedSitePostcomp B S hS f hf).obj V))
-        ((smallEtaleRingedSite B S hS Y.1 Y.2).J.over V)).obj (RY.over V) := 𝟙 _
+        ((smallEtaleRingedSite B S hS Y.obj Y.property).J.over V)).obj (RY.over V) := 𝟙 _
   have H₁ : Functor.whiskerRight (NatTrans.op E.counit)
       (RX.over ((ringedSitePostcomp B S hS f hf).obj V)).obj =
       ψ.hom ≫ E.inverse.op.whiskerLeft φ.hom := by
@@ -186,25 +188,25 @@ variable {I : Type*} (Yi : I → AlgebraicSpaces B S hS) (f : ∀ i, Yi i ⟶ X)
 
 /-- The arrows into a chart of `X` whose source carries a finite global presentation of the
 restriction of a module. -/
-def finitePresentedArrows (M : Modules.{u, u} B S hS X.1 X.2)
-    (W : (smallEtaleRingedSite B S hS X.1 X.2).C) : Presieve W :=
+def finitePresentedArrows (M : Modules.{u, u} B S hS X.obj X.property)
+    (W : (smallEtaleRingedSite B S hS X.obj X.property).C) : Presieve W :=
   fun Z _ => (M.over Z).HasFiniteGlobalPresentation
 
 /-- **Finite presentation descends along a family of étale morphisms whose charts are cover
 dense.**  An `𝒪_X`-module whose étale restriction to every member of the family is of finite
 presentation is of finite presentation (Stacks 060V, étale case). -/
 theorem isFinitePresentationOnSite_of_forall_etaleModulePullback
-    [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (h : ∀ i, ((etaleModulePullback.{u, u} B S hS (f i) (hf i)).obj M).IsFinitePresentationOnSite) :
     M.IsFinitePresentationOnSite := by
-  have key : ∀ W : (smallEtaleRingedSite B S hS X.1 X.2).C,
+  have key : ∀ W : (smallEtaleRingedSite B S hS X.obj X.property).C,
       Sieve.generate (finitePresentedArrows B S hS M W) ∈
-        (smallEtaleRingedSite B S hS X.1 X.2).J W := by
+        (smallEtaleRingedSite B S hS X.obj X.property).J W := by
     intro W
-    refine (smallEtaleRingedSite B S hS X.1 X.2).J.transitive
+    refine (smallEtaleRingedSite B S hS X.obj X.property).J.transitive
       ((memberFunctor B S hS Yi f hf).is_cover_of_isCoverDense
-        (SmallEtale.topology B S hS X.1) W) _ ?_
+        (SmallEtale.topology B S hS X.obj) W) _ ?_
     intro W' g hg
     obtain ⟨⟨p, a, -, -⟩⟩ := hg
     obtain ⟨I₁, W₁, g₁, hcov₁, hpres₁⟩ := (h p.1).locally_hasFiniteGlobalPresentation
@@ -225,12 +227,12 @@ theorem isFinitePresentationOnSite_of_forall_etaleModulePullback
           (hpres₁ i₁), (Category.assoc _ _ _).trans (congrArg (q ≫ ·)
           (((ringedSitePostcomp B S hS (f p.1) (hf p.1)).map_comp b (g₁ i₁)).symm.trans
             (congrArg _ hb.symm)))⟩
-    have hobj := (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering hle hpush
-    have hα := (smallEtaleRingedSite B S hS X.1 X.2).J.pullback_stable
+    have hobj := (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering hle hpush
+    have hα := (smallEtaleRingedSite B S hS X.obj X.property).J.pullback_stable
       ((Over.forget ((smallEtalePostcomp B S hS (f p.1) (hf p.1)).obj p.2)).mapIso
         ((SmallEtale.postcompOverCounitIso B S hS (f p.1) (hf p.1) p.2).app (Over.mk a))).inv
       hobj
-    refine (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering ?_ hα
+    refine (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering ?_ hα
     rintro T b ⟨Z, c, d, hd, hcd⟩
     exact ⟨Z, c, d ≫ ((Over.forget ((smallEtalePostcomp B S hS (f p.1) (hf p.1)).obj p.2)).mapIso
         ((SmallEtale.postcompOverCounitIso B S hS (f p.1) (hf p.1) p.2).app (Over.mk a))).hom ≫ g,
@@ -241,10 +243,10 @@ theorem isFinitePresentationOnSite_of_forall_etaleModulePullback
             (Over.mk a))
         exact (Category.assoc _ _ _).trans (congrArg (b ≫ ·) ((Category.assoc _ _ _).symm.trans
           ((congrArg (· ≫ g) e1).trans (Category.id_comp g))))⟩
-  refine ⟨fun W => ⟨{q : Σ Z : (smallEtaleRingedSite B S hS X.1 X.2).C, Z ⟶ W //
-      (M.over q.1).HasFiniteGlobalPresentation}, fun q => q.1.1, fun q => q.1.2, ?_,
-      fun q => q.2⟩⟩
-  refine (smallEtaleRingedSite B S hS X.1 X.2).J.superset_covering ?_ (key W)
+  refine ⟨fun W => ⟨{q : Σ Z : (smallEtaleRingedSite B S hS X.obj X.property).C, Z ⟶ W //
+      (M.over q.1).HasFiniteGlobalPresentation}, fun q => q.val.1, fun q => q.val.2, ?_,
+      fun q => q.property⟩⟩
+  refine (smallEtaleRingedSite B S hS X.obj X.property).J.superset_covering ?_ (key W)
   rintro T b ⟨Z, c, d, hd, rfl⟩
   exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨⟨Z, d⟩, hd⟩, c, rfl⟩
 
@@ -256,8 +258,8 @@ finite presentation.  Along an étale morphism the inverse image is étale restr
 (Stacks 03LW), and the charts of the members of an étale covering are cover dense. -/
 theorem isFinitePresentationOnSite_of_modulePullback_of_isEtaleCovering {I : Type*}
     (Yi : I → AlgebraicSpaces B S hS) (f : ∀ i, Yi i ⟶ X) (hf : ∀ i, IsEtale B S hS (f i).hom)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (h : ∀ i, ((modulePullback B S hS (f i)).obj M).IsFinitePresentationOnSite) :
     M.IsFinitePresentationOnSite := by
   have := QuasiCoherentDescent.isCoverDense_memberFunctor B S hS Yi f hf hcov

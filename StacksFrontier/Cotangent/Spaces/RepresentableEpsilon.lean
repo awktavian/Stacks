@@ -189,13 +189,14 @@ theorem representedToZariskiMorphismOfTopoi_inverseImage :
 rings presented in the universe `u + 1` of the site: the coefficient ring sheaf of the
 cotangent complex `AlgebraicGeometry.Space.cotangentComplex`. -/
 noncomputable abbrev smallEtaleRingedToposULift (X : AlgebraicSpaces B S hS) :
-    RingedTopos.{u, u + 1, u + 1} :=
-  ⟨SmallEtale B S hS X.1, SmallEtale.topology B S hS X.1, smallEtaleStructureSheafULift B S hS X⟩
+    RingedSite.{u + 1, u, u + 1} :=
+  ⟨SmallEtale B S hS X.obj, SmallEtale.topology B S hS X.obj,
+      smallEtaleStructureSheafULift B S hS X⟩
 
 /-- The Zariski ringed topos `(X₀,Zar, 𝒪_{X₀})` of the scheme underlying `T`, with the section
 rings of `𝒪_{X₀}` lifted to `CommRingCat.{u + 1}` through
 `AlgebraicGeometry.SheafOfModules.commRingCatULift`. -/
-noncomputable abbrev representedZariskiRingedTopos : RingedTopos.{u, u, u + 1} :=
+noncomputable abbrev representedZariskiRingedTopos : RingedSite.{u, u, u + 1} :=
   ⟨((BigFppfOver.toScheme B S hS).obj T).Opens,
     Opens.grothendieckTopology ((BigFppfOver.toScheme B S hS).obj T),
     (sheafCompose (Opens.grothendieckTopology ((BigFppfOver.toScheme B S hS).obj T))

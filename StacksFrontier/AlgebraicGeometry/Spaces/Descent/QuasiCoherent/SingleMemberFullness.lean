@@ -69,7 +69,7 @@ member of the family at that one index with the canonical comparison of Stacks 0
 projections — which is an instance of the compatibility at an arbitrary pair of morphisms into
 the corresponding member of the family with equal composites to `X`. -/
 theorem isPairwiseCompatible_of_subsingleton [Subsingleton I]
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (hc : ∀ (i : I) (P : AlgebraicSpaces B S hS) (a b : P ⟶ Yi i)
         (hab : a ≫ f i = b ≫ f i),
@@ -89,8 +89,8 @@ Stacks 04W5 at every pair of morphisms into the corresponding member with equal 
 `X` is the family of the inverse images of a morphism of `𝒪_X`-modules. -/
 theorem exists_modulePullback_map_eq_of_subsingleton [Subsingleton I]
     (hcomp : PairEtaleRestrictionComp B S hS Yi f hf)
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom))
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom))
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (w : ∀ i, (modulePullback B S hS (f i)).obj M ⟶ (modulePullback B S hS (f i)).obj N)
     (hc : ∀ (i : I) (P : AlgebraicSpaces B S hS) (a b : P ⟶ Yi i)
         (hab : a ≫ f i = b ≫ f i),
@@ -122,10 +122,10 @@ same identification is a conversion of an application of
 `CategoryTheory.Functor.map` and of a module of sections, which is cheap. -/
 theorem exists_modulePullback_map_eq_single {Y : AlgebraicSpaces B S hS} (g : Y ⟶ X)
     (hg : IsEtale B S hS g.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.1) (fun _ => g.hom))
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => Y.obj) (fun _ => g.hom))
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     (ψ : (modulePullback B S hS g).obj M ⟶ (modulePullback B S hS g).obj N)
-    (hnat : ∀ (V V' : SmallEtale B S hS Y.1)
+    (hnat : ∀ (V V' : SmallEtale B S hS Y.obj)
         (k : (smallEtalePostcomp B S hS g hg).obj V' ⟶
           (smallEtalePostcomp B S hS g hg).obj V)
         (t : M.val.obj (Opposite.op ((smallEtalePostcomp B S hS g hg).obj V))),

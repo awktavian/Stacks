@@ -29,6 +29,13 @@ invertible.
   `AlgebraicGeometry.Space.isInvertibleModule_projectiveSpaceSiteTwistModule`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedZariskiModulePullback
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedZariskiModulePullback
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteLimits_representedZariskiModulePullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -117,9 +124,6 @@ theorem isInvertibleModule_projectiveSpaceSiteTwistModule (d : ℤ) :
 
 section Derived
 
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 attribute [local instance 5000] isGrothendieckAbelian_ringedToposStructureRingSheaf
 
 /-- **`𝒪(d)` on `ℙⁿ_A` is a module placed in degree zero**:

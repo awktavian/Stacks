@@ -83,6 +83,8 @@ carries the category instance it needs.
 * [Stacks Project, Tag 03D7](https://stacks.math.columbia.edu/tag/03D7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -130,11 +132,12 @@ theorem homEquiv_modulePullbackUnitIso_hom :
 morphism `h : Y ⟶ X` of algebraic spaces and a morphism `φ : 𝓜 ⟶ 𝒪_X` of `𝒪_X`-modules, the
 composite `h^*𝓜 ⟶ h^*𝒪_X ≅ 𝒪_Y` is zero exactly when `φ` followed by `𝒪_X ⟶ h_*𝒪_Y` is. -/
 theorem modulePullback_map_comp_modulePullbackUnitIso_hom_eq_zero_iff
-    {M : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)) :
     (modulePullback B S hS h).map φ ≫ (modulePullbackUnitIso B S hS h).hom = 0 ↔
       φ ≫ pushforwardStructureProjection B S hS h = 0 := by
-  let N : Modules.{u, u} B S hS Y.1 Y.2 := SheafOfModules.unit (structureRingSheaf B S hS Y)
+  let N : Modules.{u, u} B S hS Y.obj Y.property := SheafOfModules.unit (structureRingSheaf
+      B S hS Y)
   let e := (modulePullbackAdjunction B S hS h).homEquiv M N
   have h0 : (modulePullbackAdjunction B S hS h).homEquiv M N 0 = 0 := by
     rw [Adjunction.homEquiv_unit, Functor.map_zero, comp_zero]
@@ -147,10 +150,10 @@ theorem modulePullback_map_comp_modulePullbackUnitIso_hom_eq_zero_iff
 /-- **A map into `𝒪_X` vanishes after pullback exactly when its values are killed by `h♯`**, on
 the sections over every étale chart of `X`. -/
 theorem modulePullback_map_comp_modulePullbackUnitIso_hom_eq_zero_iff_forall
-    {M : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ SheafOfModules.unit (structureRingSheaf B S hS X)) :
     (modulePullback B S hS h).map φ ≫ (modulePullbackUnitIso B S hS h).hom = 0 ↔
-      ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ) (x : M.val.obj U),
+      ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ) (x : M.val.obj U),
         (structureSharp B S hS h).hom.app U (φ.val.app U x) = 0 := by
   rw [modulePullback_map_comp_modulePullbackUnitIso_hom_eq_zero_iff]
   exact ⟨fun H U x =>
@@ -168,9 +171,9 @@ by its structure map.**  A morphism `h : Y ⟶ X` of algebraic spaces factors th
 subspace `Z ⊆ X` exactly when the defining ideal sheaf of `Z` is contained in the kernel of
 `h♯ : 𝒪_X ⟶ h_*𝒪_Y`. -/
 theorem exists_comp_eq_iff_definingIdealSheaf_le_kernelIdealSheaf
-    (Z : ClosedSubspaces B S hS X.1) {Y : AlgebraicSpaces B S hS} (h : Y ⟶ X) :
-    (∃ g : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS),
-        g ≫ ObjectProperty.homMk Z.1.ι = h) ↔
+    (Z : ClosedSubspaces B S hS X.obj) {Y : AlgebraicSpaces B S hS} (h : Y ⟶ X) :
+    (∃ g : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS),
+        g ≫ ObjectProperty.homMk Z.val.ι = h) ↔
       definingIdealSheaf B S hS X Z ≤ kernelIdealSheaf B S hS h := by
   refine ⟨fun ⟨g, hg⟩ => definingIdealSheaf_le_kernelIdealSheaf_of_comp_eq B S hS h Z g hg,
     fun hle => (exists_comp_eq_iff_forall_isAffine_definingIdealAt_le B S hS X Y Z h).2 ?_⟩
@@ -182,16 +185,16 @@ theorem exists_comp_eq_iff_definingIdealSheaf_le_kernelIdealSheaf
 factors through a closed subspace `Z ⊆ X` with defining ideal sheaf `𝓘` exactly when the map
 `h^*𝓘 ⟶ h^*𝒪_X ≅ 𝒪_Y` is zero. -/
 theorem exists_comp_eq_iff_modulePullback_map_comp_eq_zero
-    (Z : ClosedSubspaces B S hS X.1) {Y : AlgebraicSpaces B S hS} (h : Y ⟶ X) :
-    (∃ g : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS),
-        g ≫ ObjectProperty.homMk Z.1.ι = h) ↔
+    (Z : ClosedSubspaces B S hS X.obj) {Y : AlgebraicSpaces B S hS} (h : Y ⟶ X) :
+    (∃ g : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS),
+        g ≫ ObjectProperty.homMk Z.val.ι = h) ↔
       (modulePullback B S hS h).map (definingIdealSheaf B S hS X Z).ι ≫
         (modulePullbackUnitIso B S hS h).hom = 0 := by
   refine (exists_comp_eq_iff_definingIdealSheaf_le_kernelIdealSheaf B S hS X Z h).trans
     (Iff.trans ?_ (modulePullback_map_comp_modulePullbackUnitIso_hom_eq_zero_iff_forall B S hS h
       (M := (definingIdealSheaf B S hS X Z).toSheafOfModules)
       (definingIdealSheaf B S hS X Z).ι).symm)
-  exact ⟨fun hle U x => hle U x.2, fun H U s hs => H U ⟨s, hs⟩⟩
+  exact ⟨fun hle U x => hle U x.property, fun H U s hs => H U ⟨s, hs⟩⟩
 
 end Factorization
 
@@ -218,17 +221,17 @@ theorem closedImmersion_quasicoherentIdeal_correspondence :
         Epi (pushforwardStructureProjection B S hS i) ∧
         (SheafOfModules.Submodule.ker
           (pushforwardStructureProjection B S hS i)).toSheafOfModules.IsQuasicoherentOnSite) ∧
-    (∀ Z : ClosedSubspaces B S hS X.1,
+    (∀ Z : ClosedSubspaces B S hS X.obj,
       definingIdealSheaf B S hS X Z = SheafOfModules.Submodule.ker
-        (pushforwardStructureProjection B S hS (ObjectProperty.homMk Z.1.ι :
-          (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ X))) ∧
+        (pushforwardStructureProjection B S hS (ObjectProperty.homMk Z.val.ι :
+          (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ X))) ∧
     Set.BijOn (definingIdealSheaf B S hS X) Set.univ
       {I | I.toSheafOfModules.IsQuasicoherentOnSite} ∧
-    (∀ Z W : ClosedSubspaces B S hS X.1,
+    (∀ Z W : ClosedSubspaces B S hS X.obj,
       Z ≤ W ↔ definingIdealSheaf B S hS X W ≤ definingIdealSheaf B S hS X Z) ∧
-    ∀ (Z : ClosedSubspaces B S hS X.1) {Y : AlgebraicSpaces B S hS} (h : Y ⟶ X),
-      (∃ g : Y ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS),
-          g ≫ ObjectProperty.homMk Z.1.ι = h) ↔
+    ∀ (Z : ClosedSubspaces B S hS X.obj) {Y : AlgebraicSpaces B S hS} (h : Y ⟶ X),
+      (∃ g : Y ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS),
+          g ≫ ObjectProperty.homMk Z.val.ι = h) ↔
         (modulePullback B S hS h).map (definingIdealSheaf B S hS X Z).ι ≫
           (modulePullbackUnitIso B S hS h).hom = 0 := by
   refine ⟨fun i hi => ⟨isQuasicoherentOnSite_structureSheafPushforward B S hS i hi,

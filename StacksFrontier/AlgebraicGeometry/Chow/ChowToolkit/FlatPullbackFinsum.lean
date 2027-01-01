@@ -85,9 +85,9 @@ theorem exists_flatPullbackChow_eq_of_finsum_properPushforward (C : ChowSituatio
         (comapRestrict (W j) f) (comapRestrict_comp_base C (f ≫ sY) sY f rfl (W j)) r
         (relativeDimension_comapRestrict (W j) f hf) k (b j)) (d j))
     (α : CycleGroup C (f ≫ sY) (k + (r : ℤ)))
-    (hα : ∀ x : X, α.1 x = ∑ᶠ j : J, (properPushforward C
+    (hα : ∀ x : X, α.val x = ∑ᶠ j : J, (properPushforward C
       (((W j).comap f).subschemeι ≫ f ≫ sY) (f ≫ sY) ((W j).comap f).subschemeι rfl
-      (k + (r : ℤ)) (d j)).1 x) :
+      (k + (r : ℤ)) (d j)).val x) :
     ∃ β : chowGroup C sY k,
       flatPullbackChowOfRelativeDimension C (f ≫ sY) sY f rfl r hf k β =
         QuotientAddGroup.mk' (rationalEquivalences C (f ≫ sY) (k + (r : ℤ))) α := by

@@ -49,11 +49,11 @@ public theorem isRegular_of_smooth_over_field
   refine ⟨U, hxU, ?_⟩
   let : IsRegularRing Γ(Spec (.of k), ⊤) :=
     IsRegularRing.of_ringEquiv (Scheme.ΓSpecIso (.of k)).symm.commRingCatIsoToRingEquiv
-  let φ := (f.appLE ⊤ U.1 (le_top : U.1 ≤ f ⁻¹ᵁ ⊤)).hom
-  let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.1) := φ.toAlgebra
-  let : Algebra.Smooth Γ(Spec (.of k), ⊤) Γ(X, U.1) :=
-    (f.smooth_appLE (isAffineOpen_top _) U.2 le_top).toAlgebra
-  exact Algebra.isRegularRing_of_smooth Γ(Spec (.of k), ⊤) Γ(X, U.1)
+  let φ := (f.appLE ⊤ U.val (le_top : U.val ≤ f ⁻¹ᵁ ⊤)).hom
+  let : Algebra Γ(Spec (.of k), ⊤) Γ(X, U.val) := φ.toAlgebra
+  let : Algebra.Smooth Γ(Spec (.of k), ⊤) Γ(X, U.val) :=
+    (f.smooth_appLE (isAffineOpen_top _) U.property le_top).toAlgebra
+  exact Algebra.isRegularRing_of_smooth Γ(Spec (.of k), ⊤) Γ(X, U.val)
 
 end AlgebraicGeometry
 

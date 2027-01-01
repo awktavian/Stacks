@@ -143,7 +143,7 @@ theorem preimage_complementOfClosedPoints_eq_puncturedOpen :
         complementOfClosedPoints s hs =
       puncturedOpen (isClosed_singleton_peeledPoint s hs hinj) := by
   apply TopologicalSpace.Opens.ext
-  show (complementOfClosedPoints (s ∘ Option.some) (fun i' ↦ hs (some i'))).ι.base ⁻¹'
+  change (complementOfClosedPoints (s ∘ Option.some) (fun i' ↦ hs (some i'))).ι.base ⁻¹'
       (complementOfClosedPoints s hs : Set S) =
     ({peeledPoint s hs hinj} :
       Set (complementOfClosedPoints (s ∘ Option.some) (fun i' ↦ hs (some i'))).toScheme)ᶜ
@@ -154,7 +154,7 @@ theorem preimage_complementOfClosedPoints_eq_puncturedOpen :
   · rintro ⟨-, hne⟩ heq
     exact hne (congrArg Subtype.val heq)
   · intro hne
-    exact ⟨x.2, fun heq ↦ hne (Subtype.ext heq)⟩
+    exact ⟨x.property, fun heq ↦ hne (Subtype.ext heq)⟩
 
 /-- If the open complement of the whole family is quasi-compact over `S`, then so is its pullback
 along the inclusion of the open complement of the family at `some`: this is the quasi-compactness

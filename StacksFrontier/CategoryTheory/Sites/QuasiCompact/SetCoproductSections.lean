@@ -102,7 +102,7 @@ theorem mono_liftToFinsetObj_map {ι : Type max u v} (f : ι → Sheaf J (Type m
     (S T : Finset (Discrete ι)) (h : S ⟶ T) :
     Mono ((liftToFinsetObj (Discrete.functor f)).map h) := by
   have hinj : Function.Injective
-      (fun y : {x // x ∈ S} => (⟨y.1, h.down.down y.2⟩ : {x // x ∈ T})) :=
+      (fun y : {x // x ∈ S} => (⟨y.val, h.down.down y.property⟩ : {x // x ∈ T})) :=
     fun _ _ hy => Subtype.ext (congrArg Subtype.val hy :)
   exact MonoCoprod.mono_of_injective' (fun x : {x // x ∈ T} => (Discrete.functor f).obj x) _ hinj
 
@@ -157,9 +157,9 @@ in this module's documentation and `not_preservesColimitsOfShape_pempty_of_bot_m
 statement is Stacks 0738 part (3), so this is an exact wrapper of that theorem's third conjunct
 and introduces no new machinery.
 
-`isColimitSectionsFiniteSubcoproductsCocone` below is this statement specialized to the filtered
+`isColimitSectionsFiniteSubcoproductsCocone` above is this statement specialized to the filtered
 diagram of finite sub-coproducts, whose transition maps are monomorphisms; that specialization
-alone does not state the corrected part (1), which is why it is registered separately. -/
+does not state the corrected part (1) in its generality, which is why both are registered. -/
 @[stacks 0935 "part (1), CORRECTED per the approved erratum: evaluation at a quasi-compact object
   carries a filtered colimit with monomorphic transition maps to a colimit of sets, which is
   Stacks 0738 part (3). The source's part (1), that sections commute with arbitrary coproducts, is

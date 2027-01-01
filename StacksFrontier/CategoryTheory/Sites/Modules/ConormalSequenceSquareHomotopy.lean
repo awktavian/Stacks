@@ -269,7 +269,7 @@ theorem conormalMapOfSquare_eq_zero_of_const (X : Cᵒᵖ) (c : (conormalPreshea
   refine Eq.trans (congrArg (kernelIdeal φ₂ X).toCotangent (Subtype.ext ?_)) (map_zero _)
   change (φ₁ ≫ γ ≫ a₂).app X (c : A₁.obj X) = ((0 : kernelIdeal φ₂ X) : A₂.obj X)
   change a₂.app X (γ.app X (φ₁.app X (c : A₁.obj X))) = _
-  rw [show φ₁.app X (c : A₁.obj X) = 0 from c.2, map_zero, map_zero]
+  rw [show φ₁.app X (c : A₁.obj X) = 0 from c.property, map_zero, map_zero]
   rfl
 
 section Differentials

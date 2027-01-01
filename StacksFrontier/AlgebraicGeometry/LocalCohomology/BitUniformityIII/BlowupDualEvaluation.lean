@@ -109,7 +109,6 @@ namespace Stacks.LocalCohomology.UniformityIII
 attribute [local instance] modulesMonoidal modulesMonoidal' modulesEnoughInjectives
 attribute [local instance] sheafSectionsPreservesFiniteLimits secFPreservesFiniteLimits
 attribute [local instance] HasDerivedCategory.standard
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 variable {A : Type u} [CommRing A] (I : Ideal A)
 
@@ -290,18 +289,18 @@ against `λ ↦ λ(z)`, read back into `I^q/I^{q+n}` through [Stacks, Tag 0GA7] 
 def blowupEv (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ) (hcn : c ≤ n) (M : ANCModule I n c)
     (q : ℕ) (hq : q₀ ≤ q) :
     (blowupModuleSituationOf I q₀ h n c hcn).H M.dual 0 (q : ℤ) →ₗ[A]
-      (resModule I n M.1 →ₗ[A] powQuot I q n) :=
-  (blowupEvHom I q₀ h n M.1 hq).flip
+      (resModule I n M.val →ₗ[A] powQuot I q n) :=
+  (blowupEvHom I q₀ h n M.val hq).flip
 
 /-- **`blowupEv` on an element**: the definition unfolded, which is what
 `blowupEv_twistedPullbackSecM` is proved from. -/
 theorem blowupEv_apply (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ) (hcn : c ≤ n)
     (M : ANCModule I n c) (q : ℕ) (hq : q₀ ≤ q)
     (y : (blowupModuleSituationOf I q₀ h n c hcn).H M.dual 0 (q : ℤ))
-    (z : resModule I n M.1) :
+    (z : resModule I n M.val) :
     blowupEv I q₀ h n c hcn M q hq y z =
       cdivInv I q₀ h n hq ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q)
-        ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z) y)) := rfl
+        ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z) y)) := rfl
 
 end Ev
 
@@ -322,7 +321,7 @@ lift `a ∈ A` of `λ(z)` by `resSmulHom_comp_resEvalHom`. An `A`-linear functor
 `powQuotScalar_apply_mk` identifies `a · x` with the value of `dualHom`. -/
 theorem blowupEv_twistedPullbackSecM (q₀ : ℕ) (h : IsBaseThreshold I q₀) (n c : ℕ) (hcn : c ≤ n)
     (M : ANCModule I n c) (q : ℕ) (hq : q₀ ≤ q) (x : powQuot I q n)
-    (lam : resModule I n (M.dual).1) :
+    (lam : resModule I n (M.dual).val) :
     blowupEv I q₀ h n c hcn M q hq
         (twistedPullbackSecM I q₀ h n c hcn M.dual q (x ⊗ₜ[A] lam)) =
       dualHom I n q (asDual I n lam) x := by
@@ -330,19 +329,19 @@ theorem blowupEv_twistedPullbackSecM (q₀ : ℕ) (h : IsBaseThreshold I q₀) (
   obtain ⟨a, ha⟩ := Ideal.Quotient.mk_surjective (asDual I n lam z)
   let := linear_twistedPullbackCohomologyFunctor I 0 (q : ℤ)
   have hmor : (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map
-        (resSmulHom I n (M.dual).1 lam) ≫
-      (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z) =
+        (resSmulHom I n (M.dual).val lam) ≫
+      (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z) =
         a • (𝟙 ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).obj
           (ModuleCat.of A (A ⧸ I ^ n)))) := by
     refine (Functor.map_comp _ _ _).symm.trans ((congrArg _
-      (resSmulHom_comp_resEvalHom I n M.1 lam z ha)).trans ?_)
+      (resSmulHom_comp_resEvalHom I n M.val lam z ha)).trans ?_)
     rw [Functor.Linear.map_smul, CategoryTheory.Functor.map_id]
   calc blowupEv I q₀ h n c hcn M q hq
           (twistedPullbackSecM I q₀ h n c hcn M.dual q (x ⊗ₜ[A] lam)) z
       = cdivInv I q₀ h n hq ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q)
-          ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z)
+          ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z)
             ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map
-              (resSmulHom I n (M.dual).1 lam)
+              (resSmulHom I n (M.dual).val lam)
               ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q).symm
                 ((blowupSituationOf I q₀ h).cdiv n q x))))) := rfl
     _ = cdivInv I q₀ h n hq ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q)
@@ -415,29 +414,29 @@ theorem blowupEv_blowupHtr_of_cdiv_twistDown (q₀ : ℕ) (h : IsBaseThreshold I
     (M : ANCModule I n c) (q q' : ℕ) (hq : q₀ ≤ q) (hq' : q₀ ≤ q') (hle : q' ≤ q)
     (hle' : (q' : ℤ) ≤ (q : ℤ))
     (y : (blowupModuleSituationOf I q₀ h n c hcn).H M.dual 0 (q : ℤ))
-    (z : resModule I n M.1) :
+    (z : resModule I n M.val) :
     blowupEv I q₀ h n c hcn M q' hq'
-        (blowupHtr I (resModule I n (M.dual).1) 0 (q : ℤ) (q' : ℤ) hle' y) z =
+        (blowupHtr I (resModule I n (M.dual).val) 0 (q : ℤ) (q' : ℤ) hle' y) z =
       powQuotLe I hle (blowupEv I q₀ h n c hcn M q hq y z) := by
   have hnat : blowupHtr I (ModuleCat.of A (A ⧸ I ^ n)) 0 (q : ℤ) (q' : ℤ) hle'
-        ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z) y) =
-      (twistedPullbackCohomologyFunctor I 0 (q' : ℤ)).map (resEvalHom I n M.1 z)
-        (blowupHtr I (resModule I n (M.dual).1) 0 (q : ℤ) (q' : ℤ) hle' y) :=
+        ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z) y) =
+      (twistedPullbackCohomologyFunctor I 0 (q' : ℤ)).map (resEvalHom I n M.val z)
+        (blowupHtr I (resModule I n (M.dual).val) 0 (q : ℤ) (q' : ℤ) hle' y) :=
     ConcreteCategory.congr_hom
-      (blowupHtr_naturality I (resEvalHom I n M.1 z) 0 (q : ℤ) (q' : ℤ) hle') y
+      (blowupHtr_naturality I (resEvalHom I n M.val z) 0 (q : ℤ) (q' : ℤ) hle') y
   have hinner : (blowupHmodTwistedPullbackQuotientEquiv I n 0 q).symm
         ((blowupSituationOf I q₀ h).cdiv n q
           (cdivInv I q₀ h n hq ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q)
-            ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z) y)))) =
-      (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z) y :=
+            ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z) y)))) =
+      (twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z) y :=
     (congrArg (blowupHmodTwistedPullbackQuotientEquiv I n 0 q).symm
         (cdiv_cdivInv I q₀ h n hq _)).trans
       ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q).symm_apply_apply _)
   calc blowupEv I q₀ h n c hcn M q' hq'
-          (blowupHtr I (resModule I n (M.dual).1) 0 (q : ℤ) (q' : ℤ) hle' y) z
+          (blowupHtr I (resModule I n (M.dual).val) 0 (q : ℤ) (q' : ℤ) hle' y) z
       = cdivInv I q₀ h n hq' ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q')
           (blowupHtr I (ModuleCat.of A (A ⧸ I ^ n)) 0 (q : ℤ) (q' : ℤ) hle'
-            ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z) y))) :=
+            ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z) y))) :=
         congrArg (fun w => cdivInv I q₀ h n hq'
           ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q') w)) hnat.symm
     _ = cdivInv I q₀ h n hq' ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q')
@@ -446,14 +445,14 @@ theorem blowupEv_blowupHtr_of_cdiv_twistDown (q₀ : ℕ) (h : IsBaseThreshold I
               ((blowupSituationOf I q₀ h).cdiv n q
                 (cdivInv I q₀ h n hq ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q)
                   ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map
-                    (resEvalHom I n M.1 z) y))))))) :=
+                    (resEvalHom I n M.val z) y))))))) :=
         congrArg (fun w => cdivInv I q₀ h n hq'
           ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q')
             (blowupHtr I (ModuleCat.of A (A ⧸ I ^ n)) 0 (q : ℤ) (q' : ℤ) hle' w)))
           hinner.symm
     _ = powQuotLe I hle (cdivInv I q₀ h n hq
           ((blowupHmodTwistedPullbackQuotientEquiv I n 0 q)
-            ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.1 z) y))) :=
+            ((twistedPullbackCohomologyFunctor I 0 (q : ℤ)).map (resEvalHom I n M.val z) y))) :=
         hcdiv q q' hq hq' hle hle' _
     _ = powQuotLe I hle (blowupEv I q₀ h n c hcn M q hq y z) := rfl
 

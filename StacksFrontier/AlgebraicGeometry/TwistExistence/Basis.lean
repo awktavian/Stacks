@@ -46,8 +46,6 @@ namespace Stacks.AlgebraicGeometry.TwistExistenceBasis
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {S : Scheme.{u}} (A : SheafGradedAlgebra S) (𝔅 : Set S.Opens)
 
@@ -255,34 +253,39 @@ basis**, the affineness of each member being a function of its membership. -/
 public def ofHom' (h𝔅a : ∀ U ∈ 𝔅, IsAffineOpen U)
     (algebra : SchemeGradedAlgebra (relativeProj A).scheme)
     (chartIso : ∀ (V : 𝔅) (n : ℤ),
-      Scheme.Modules.restrict (algebra.piece n) ((relativeProj A).chart V.1 (h𝔅a V.1 V.2)) ≅
-        twistingSheaf (A.grading V.1) n)
+      Scheme.Modules.restrict (algebra.piece n)
+          ((relativeProj A).chart V.val (h𝔅a V.val V.property)) ≅
+        twistingSheaf (A.grading V.val) n)
     (chartIso_hom_mul : ∀ (V : 𝔅) (i j : ℤ)
-      (W : (AlgebraicGeometry.Proj (A.grading V.1)).Opens)
-      (x : (algebra.piece i).val.obj (op ((relativeProj A).chart V.1 (h𝔅a V.1 V.2) ''ᵁ W)))
-      (y : (algebra.piece j).val.obj (op ((relativeProj A).chart V.1 (h𝔅a V.1 V.2) ''ᵁ W))),
+      (W : (AlgebraicGeometry.Proj (A.grading V.val)).Opens)
+      (x : (algebra.piece i).val.obj
+          (op ((relativeProj A).chart V.val (h𝔅a V.val V.property) ''ᵁ W)))
+      (y : (algebra.piece j).val.obj
+          (op ((relativeProj A).chart V.val (h𝔅a V.val V.property) ''ᵁ W))),
       (chartIso V (i + j)).hom.val.app (op W)
-          ((algebra.mul i j).app (op ((relativeProj A).chart V.1 (h𝔅a V.1 V.2) ''ᵁ W)) x y) =
-        absoluteTwistProduct (A.grading V.1) i j W
+          ((algebra.mul i j).app
+              (op ((relativeProj A).chart V.val (h𝔅a V.val V.property) ''ᵁ W)) x y) =
+        absoluteTwistProduct (A.grading V.val) i j W
           ((chartIso V i).hom.val.app (op W) x) ((chartIso V j).hom.val.app (op W) y))
     (ψ : ∀ n : ℕ, A.piece (n : ℤ) ⟶
       (Scheme.Modules.pushforward (relativeProj A).toBase).obj (algebra.piece (n : ℤ)))
-    (ψ_chart_hom : ∀ (V : 𝔅) (k : ℕ) (a : A.sectionPieces V.1 k),
+    (ψ_chart_hom : ∀ (V : 𝔅) (k : ℕ) (a : A.sectionPieces V.val k),
       (chartIso V (k : ℤ)).hom.val.app
-          (op ((relativeProj A).chart V.1 (h𝔅a V.1 V.2) ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ V.1)))
+          (op ((relativeProj A).chart V.val (h𝔅a V.val V.property) ⁻¹ᵁ
+              ((relativeProj A).toBase ⁻¹ᵁ V.val)))
           ((algebra.piece (k : ℤ)).val.map
-            (homOfLE (((relativeProj A).chart V.1 (h𝔅a V.1 V.2)).image_preimage_le
-              ((relativeProj A).toBase ⁻¹ᵁ V.1))).op ((ψ k).val.app (op V.1) a)) =
-        (twistingSheaf (A.grading V.1) (k : ℤ)).val.map
-          (homOfLE (le_top : (relativeProj A).chart V.1 (h𝔅a V.1 V.2) ⁻¹ᵁ
-            ((relativeProj A).toBase ⁻¹ᵁ V.1) ≤ ⊤)).op
-          (degreeSection (A.grading V.1) k
-            ⟨DirectSum.of (A.sectionPieces V.1) k a, A.of_mem_grading V.1 a⟩)) :
+            (homOfLE (((relativeProj A).chart V.val (h𝔅a V.val V.property)).image_preimage_le
+              ((relativeProj A).toBase ⁻¹ᵁ V.val))).op ((ψ k).val.app (op V.val) a)) =
+        (twistingSheaf (A.grading V.val) (k : ℤ)).val.map
+          (homOfLE (le_top : (relativeProj A).chart V.val (h𝔅a V.val V.property) ⁻¹ᵁ
+            ((relativeProj A).toBase ⁻¹ᵁ V.val) ≤ ⊤)).op
+          (degreeSection (A.grading V.val) k
+            ⟨DirectSum.of (A.sectionPieces V.val) k a, A.of_mem_grading V.val a⟩)) :
     BasisTwistData A 𝔅 :=
   ofHom algebra (fun U _ hB n => chartIso ⟨U, hB⟩ n)
     (by
       intro U hU hB
-      have key : ∀ (X : S.Opens) (_ : (⟨U, hB⟩ : 𝔅).1 = X) (hX : X ∈ 𝔅) (hXa : IsAffineOpen X)
+      have key : ∀ (X : S.Opens) (_ : (⟨U, hB⟩ : 𝔅).val = X) (hX : X ∈ 𝔅) (hXa : IsAffineOpen X)
           (i j : ℤ) (W : (AlgebraicGeometry.Proj (A.grading X)).Opens)
           (x : (algebra.piece i).val.obj (op ((relativeProj A).chart X hXa ''ᵁ W)))
           (y : (algebra.piece j).val.obj (op ((relativeProj A).chart X hXa ''ᵁ W))),
@@ -296,7 +299,7 @@ public def ofHom' (h𝔅a : ∀ U ∈ 𝔅, IsAffineOpen U)
       exact key U rfl hB hU) ψ
     (by
       intro U hU hB
-      have key : ∀ (X : S.Opens) (_ : (⟨U, hB⟩ : 𝔅).1 = X) (hX : X ∈ 𝔅) (hXa : IsAffineOpen X)
+      have key : ∀ (X : S.Opens) (_ : (⟨U, hB⟩ : 𝔅).val = X) (hX : X ∈ 𝔅) (hXa : IsAffineOpen X)
           (k : ℕ) (a : A.sectionPieces X k),
           (chartIso ⟨X, hX⟩ (k : ℤ)).hom.val.app
               (op ((relativeProj A).chart X hXa ⁻¹ᵁ ((relativeProj A).toBase ⁻¹ᵁ X)))
@@ -663,8 +666,8 @@ public theorem fixesResDegreeSections_overlapEndo :
     RelativeTwistRigidity.FixesResDegreeSections (A.res h)
       (overlapEndo D E h hW hU hWB hUB) := by
   intro k c
-  obtain ⟨b, hb⟩ := c.2
-  have hw : (⟨(A.res h) (c : A.sectionRing U), (A.res h).map_mem c.2⟩ : A.grading W k) =
+  obtain ⟨b, hb⟩ := c.property
+  have hw : (⟨(A.res h) (c : A.sectionRing U), (A.res h).map_mem c.property⟩ : A.grading W k) =
       ⟨DirectSum.of (A.sectionPieces W) k (A.resPiece h k b),
         A.of_mem_grading W (A.resPiece h k b)⟩ :=
     Subtype.ext ((congrArg (fun z : A.sectionRing U => (A.res h) z) hb).symm.trans
@@ -734,7 +737,7 @@ include h𝔅 in
 /-- The members of `𝔅` below an open of the base cover its inverse image. -/
 public theorem le_iSup_preimage_le (T : S.Opens) :
     (relativeProj A).toBase ⁻¹ᵁ T ≤
-      ⨆ m : {m : S.Opens // m ∈ 𝔅 ∧ m ≤ T}, (relativeProj A).toBase ⁻¹ᵁ m.1 := by
+      ⨆ m : {m : S.Opens // m ∈ 𝔅 ∧ m ≤ T}, (relativeProj A).toBase ⁻¹ᵁ m.val := by
   intro x hx
   obtain ⟨m, hmB, hxm, hmT⟩ := Opens.isBasis_iff_nbhd.mp h𝔅
     (show (relativeProj A).toBase x ∈ T from hx)
@@ -743,7 +746,7 @@ public theorem le_iSup_preimage_le (T : S.Opens) :
 include h𝔅 in
 /-- The inverse images of the members of `𝔅` cover the relative Proj. -/
 public theorem iSup_preimage_eq_top :
-    (⨆ m : {m : S.Opens // m ∈ 𝔅}, (relativeProj A).toBase ⁻¹ᵁ m.1) = ⊤ := by
+    (⨆ m : {m : S.Opens // m ∈ 𝔅}, (relativeProj A).toBase ⁻¹ᵁ m.val) = ⊤ := by
   refine top_le_iff.mp fun x _ => ?_
   obtain ⟨⟨m, hmB, _⟩, hxm⟩ := Opens.mem_iSup.mp
     (le_iSup_preimage_le h𝔅 ⊤ (show x ∈ (relativeProj A).toBase ⁻¹ᵁ ⊤ from trivial))
@@ -757,14 +760,14 @@ public theorem cmp_agreeOn (D E : BasisTwistData A 𝔅) (P Q : S.Opens) (hP : I
     (hVP : V ≤ (relativeProj A).toBase ⁻¹ᵁ P) (hVQ : V ≤ (relativeProj A).toBase ⁻¹ᵁ Q) :
     ChartTransRelativeProj.AgreeOn (cmp D E P hP hPB n) (cmp D E Q hQ hQB n) V hVP hVQ := by
   refine ChartTransRelativeProj.agreeOn_of_cover (E.algebra.piece n).isSheaf _ _
-    (fun r : {m : S.Opens // m ∈ 𝔅 ∧ m ≤ P ⊓ Q} => (relativeProj A).toBase ⁻¹ᵁ r.1)
+    (fun r : {m : S.Opens // m ∈ 𝔅 ∧ m ≤ P ⊓ Q} => (relativeProj A).toBase ⁻¹ᵁ r.val)
     (fun r V' hV'P hV'Q hV'r x => ?_) V hVP hVQ
     ((show V ≤ (relativeProj A).toBase ⁻¹ᵁ (P ⊓ Q) from fun y hy => ⟨hVP hy, hVQ hy⟩).trans
       (le_iSup_preimage_le h𝔅 (P ⊓ Q)))
-  have hr := h𝔅a r.1 r.2.1
-  refine Eq.trans (cmp_agreeOn_nested D E (r.2.2.trans inf_le_left) hr hP r.2.1 hPB n
+  have hr := h𝔅a r.val r.property.1
+  refine Eq.trans (cmp_agreeOn_nested D E (r.property.2.trans inf_le_left) hr hP r.property.1 hPB n
     V' hV'P hV'r x) ?_
-  exact (cmp_agreeOn_nested D E (r.2.2.trans inf_le_right) hr hQ r.2.1 hQB n
+  exact (cmp_agreeOn_nested D E (r.property.2.trans inf_le_right) hr hQ r.property.1 hQB n
     V' hV'Q hV'r x).symm
 
 /-! ### The glued isomorphism -/
@@ -776,15 +779,16 @@ variable (D E : BasisTwistData A 𝔅)
 /-- The comparisons, as a family indexed by the members of `𝔅`. -/
 public def cmpFamily (n : ℤ) (i : {m : S.Opens // m ∈ 𝔅}) :
     TopCat.Sheaf.LocalModuleEquiv (D.algebra.piece n).val (E.algebra.piece n).val
-      ((relativeProj A).toBase ⁻¹ᵁ i.1) :=
-  cmp D E i.1 (h𝔅a i.1 i.2) i.2 n
+      ((relativeProj A).toBase ⁻¹ᵁ i.val) :=
+  cmp D E i.val (h𝔅a i.val i.property) i.property n
 
 /-- **The glued comparison**, as a local isomorphism on the whole relative Proj. -/
 public def glueLoc (n : ℤ) :
     TopCat.Sheaf.LocalModuleEquiv (D.algebra.piece n).val (E.algebra.piece n).val ⊤ :=
   TopCat.Sheaf.LocalModuleEquiv.glueLE (D.algebra.piece n).isSheaf
     (E.algebra.piece n).isSheaf (cmpFamily h𝔅a D E n)
-    (fun i j V hVi hVj x => cmp_agreeOn h𝔅 h𝔅a D E i.1 j.1 _ _ i.2 j.2 n V hVi hVj x)
+    (fun i j V hVi hVj x =>
+        cmp_agreeOn h𝔅 h𝔅a D E i.val j.val _ _ i.property j.property n V hVi hVj x)
     (iSup_preimage_eq_top h𝔅).ge
 
 /-- **The glued isomorphism of the `n`-th pieces of two data.** -/
@@ -799,7 +803,8 @@ public theorem glueIso_hom_app_of_le (U : S.Opens) (hU : IsAffineOpen U) (hB : U
   (isoOfLocalEquiv_hom_app (X := (relativeProj A).scheme) (glueLoc h𝔅 h𝔅a D E n) V x).trans
     (TopCat.Sheaf.LocalModuleEquiv.glueLE_app_of_le (D.algebra.piece n).isSheaf
       (E.algebra.piece n).isSheaf (cmpFamily h𝔅a D E n)
-      (fun i j V hVi hVj x => cmp_agreeOn h𝔅 h𝔅a D E i.1 j.1 _ _ i.2 j.2 n V hVi hVj x)
+      (fun i j V hVi hVj x =>
+          cmp_agreeOn h𝔅 h𝔅a D E i.val j.val _ _ i.property j.property n V hVi hVj x)
       (iSup_preimage_eq_top h𝔅).ge (i := ⟨U, hB⟩) le_top hVU x)
 
 /-- **The glued isomorphism is multiplicative**, over every open of the relative Proj. -/
@@ -809,32 +814,32 @@ public theorem glueIso_mul (i j : ℤ) (V : (relativeProj A).scheme.Opensᵒᵖ)
       (E.algebra.mul i j).app V ((glueIso h𝔅 h𝔅a D E i).hom.val.app V x)
         ((glueIso h𝔅 h𝔅a D E j).hom.val.app V y) := by
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (E.algebra.piece (i + j)).isSheaf
-    (fun m : {m : S.Opens // m ∈ 𝔅} => V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1)
+    (fun m : {m : S.Opens // m ∈ 𝔅} => V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val)
     (fun _ => inf_le_left)
     (TopCat.Sheaf.le_iSup_inf (iSup_preimage_eq_top h𝔅) V.unop) fun m => ?_
   refine Eq.trans (PresheafOfModules.app_resLE (glueIso h𝔅 h𝔅a D E (i + j)).hom.val
-    (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 ≤ V.unop)
+    (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val ≤ V.unop)
     ((D.algebra.mul i j).app V x y)).symm ?_
   refine Eq.trans (congrArg ((glueIso h𝔅 h𝔅a D E (i + j)).hom.val.app
-    (op (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1)))
+    (op (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val)))
     ((D.algebra.mul i j).naturality
-      (homOfLE (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 ≤ V.unop)).op x y)) ?_
-  refine Eq.trans (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.1 (h𝔅a m.1 m.2) m.2 (i + j)
-    (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1) inf_le_right _) ?_
-  refine Eq.trans (cmp_mul D E m.1 (h𝔅a m.1 m.2) m.2 i j
-    (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1) inf_le_right _ _) ?_
+      (homOfLE (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val ≤ V.unop)).op x y)) ?_
+  refine Eq.trans (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.val (h𝔅a m.val m.property) m.property (i + j)
+    (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val) inf_le_right _) ?_
+  refine Eq.trans (cmp_mul D E m.val (h𝔅a m.val m.property) m.property i j
+    (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val) inf_le_right _ _) ?_
   refine Eq.trans (TwistRigidity.mul_app_congr E.algebra i j _
-    (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.1 (h𝔅a m.1 m.2) m.2 i
-      (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1) inf_le_right _).symm
-    (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.1 (h𝔅a m.1 m.2) m.2 j
-      (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1) inf_le_right _).symm) ?_
+    (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.val (h𝔅a m.val m.property) m.property i
+      (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val) inf_le_right _).symm
+    (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.val (h𝔅a m.val m.property) m.property j
+      (V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val) inf_le_right _).symm) ?_
   refine Eq.trans (TwistRigidity.mul_app_congr E.algebra i j _
     (PresheafOfModules.app_resLE (glueIso h𝔅 h𝔅a D E i).hom.val
-      (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 ≤ V.unop) x)
+      (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val ≤ V.unop) x)
     (PresheafOfModules.app_resLE (glueIso h𝔅 h𝔅a D E j).hom.val
-      (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 ≤ V.unop) y)) ?_
+      (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val ≤ V.unop) y)) ?_
   exact ((E.algebra.mul i j).naturality
-    (homOfLE (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.1 ≤ V.unop)).op _ _).symm
+    (homOfLE (inf_le_left : V.unop ⊓ (relativeProj A).toBase ⁻¹ᵁ m.val ≤ V.unop)).op _ _).symm
 
 /-- **The glued isomorphism carries the first homogeneous-section map to the second**, over every
 open of the base. -/
@@ -844,18 +849,19 @@ public theorem glueIso_psi (k : ℕ) :
   refine SheafOfModules.hom_ext (PresheafOfModules.hom_ext fun V =>
     ModuleCat.hom_ext (LinearMap.ext fun s => ?_))
   refine TopCat.Sheaf.eq_of_locally_eq_of_isSheafPresheaf (E.algebra.piece (k : ℤ)).isSheaf
-    (fun m : {m : S.Opens // m ∈ 𝔅 ∧ m ≤ V.unop} => (relativeProj A).toBase ⁻¹ᵁ m.1)
-    (fun m => preimage_mono m.2.2) (le_iSup_preimage_le h𝔅 V.unop) fun m => ?_
+    (fun m : {m : S.Opens // m ∈ 𝔅 ∧ m ≤ V.unop} => (relativeProj A).toBase ⁻¹ᵁ m.val)
+    (fun m => preimage_mono m.property.2) (le_iSup_preimage_le h𝔅 V.unop) fun m => ?_
   refine Eq.trans (PresheafOfModules.app_resLE (glueIso h𝔅 h𝔅a D E (k : ℤ)).hom.val
-    (preimage_mono m.2.2) ((D.ψ k).val.app V s)).symm ?_
+    (preimage_mono m.property.2) ((D.ψ k).val.app V s)).symm ?_
   refine Eq.trans (congrArg ((glueIso h𝔅 h𝔅a D E (k : ℤ)).hom.val.app
-      (op ((relativeProj A).toBase ⁻¹ᵁ m.1)))
-    (PresheafOfModules.app_resLE (D.ψ k).val m.2.2 s).symm) ?_
-  refine Eq.trans (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.1 (h𝔅a m.1 m.2.1) m.2.1 (k : ℤ)
-    ((relativeProj A).toBase ⁻¹ᵁ m.1) le_rfl _) ?_
-  refine Eq.trans (cmp_psi D E m.1 (h𝔅a m.1 m.2.1) m.2.1 k
-    ((A.piece (k : ℤ)).val.resLE m.2.2 s)) ?_
-  exact PresheafOfModules.app_resLE (E.ψ k).val m.2.2 s
+      (op ((relativeProj A).toBase ⁻¹ᵁ m.val)))
+    (PresheafOfModules.app_resLE (D.ψ k).val m.property.2 s).symm) ?_
+  refine Eq.trans (glueIso_hom_app_of_le h𝔅 h𝔅a D E m.val (h𝔅a m.val m.property.1)
+      m.property.1 (k : ℤ)
+    ((relativeProj A).toBase ⁻¹ᵁ m.val) le_rfl _) ?_
+  refine Eq.trans (cmp_psi D E m.val (h𝔅a m.val m.property.1) m.property.1 k
+    ((A.piece (k : ℤ)).val.resLE m.property.2 s)) ?_
+  exact PresheafOfModules.app_resLE (E.ψ k).val m.property.2 s
 
 /-- The forward homomorphism of graded algebras. -/
 public def glueHom : D.algebra ⟶ E.algebra where

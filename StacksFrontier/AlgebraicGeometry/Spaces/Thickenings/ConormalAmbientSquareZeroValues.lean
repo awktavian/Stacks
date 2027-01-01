@@ -172,8 +172,8 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (hZ : IsFirstOrderThickening B S hS X Z.1)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (hZ : IsFirstOrderThickening B S hS X Z.val)
 
 include hZ in
 /-- **The conormal module of a first order thickening, as a square-zero ideal of `𝒪_X` on the
@@ -202,7 +202,7 @@ def conormalAmbientSquareZeroValues :
 it with `𝒪_X ⟶ i_*i^{-1}𝒪_X` returns the inclusion of the ideal of values on the site of `X`
 before the transport. -/
 theorem app_thickeningRingUnit_conormalAmbientSquareZeroValues_ι
-    {V : (SmallEtale B S hS X.1)ᵒᵖ}
+    {V : (SmallEtale B S hS X.obj)ᵒᵖ}
     (m : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
       (conormalModule B S hS X Z)).val.obj V) :
     (thickeningRingUnit B S hS Z).hom.app V
@@ -231,8 +231,8 @@ comorphism of `i`, and `q` composed with the unit is such a morphism, by
 `AlgebraicGeometry.Space.thickeningRingUnit_comp_pullbackRingSheafMap`.  The unit being
 injective on sections, it is enough to compare the two sides after it. -/
 theorem conormalAmbientSquareZeroValues_ι_smul
-    {A : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
-    (q : A ⟶ structureRingSheaf B S hS X) (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    {A : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
+    (q : A ⟶ structureRingSheaf B S hS X) (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : A.obj.obj V)
     (m : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
       (conormalModule B S hS X Z)).val.obj V) :
@@ -263,7 +263,7 @@ theorem conormalAmbientSquareZeroValues_ι_smul
 
 section SourceDerivation
 
-variable {A : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u}}
+variable {A : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u}}
   (φ : A ⟶ structureRingSheaf B S hS X)
 
 /-- **The transported conormal ideal read over the source sheaf of rings `𝒜` of a morphism
@@ -281,13 +281,13 @@ def conormalAmbientSourceSquareZeroValues :
           (conormalModule B S hS X Z))) :=
   (conormalAmbientSquareZeroValues B S hS Z hZ).restrictScalars φ
 
-variable (D : ∀ V : (SmallEtale B S hS X.1)ᵒᵖ, A.obj.obj V →+
+variable (D : ∀ V : (SmallEtale B S hS X.obj)ᵒᵖ, A.obj.obj V →+
       ((SheafOfModules.restrictScalars φ).obj
         ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
           (conormalModule B S hS X Z))).val.obj V)
-  (hmul : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ) (s t : A.obj.obj V),
+  (hmul : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ) (s t : A.obj.obj V),
     D V (s * t) = s • D V t + t • D V s)
-  (hmap : ∀ (V W : (SmallEtale B S hS X.1)ᵒᵖ) (h : V ⟶ W) (s : A.obj.obj V),
+  (hmap : ∀ (V W : (SmallEtale B S hS X.obj)ᵒᵖ) (h : V ⟶ W) (s : A.obj.obj V),
     D W (A.obj.map h s) =
       ((SheafOfModules.restrictScalars φ).obj
         ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
@@ -318,7 +318,7 @@ def conormalAmbientSourceDerivationActionHom : A ⟶ structureRingSheaf B S hS X
 /-- **The value of `AlgebraicGeometry.Space.conormalAmbientSourceDerivationActionHom` on
 sections.**  A morphism of sheaves of rings whose type does not record its values asserts
 nothing by itself; this is what pins it. -/
-theorem conormalAmbientSourceDerivationActionHom_app_apply (V : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalAmbientSourceDerivationActionHom_app_apply (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : A.obj.obj V) :
     (conormalAmbientSourceDerivationActionHom B S hS Z hZ φ D hmul hmap).hom.app V x =
       φ.hom.app V x -
@@ -331,7 +331,7 @@ image under the modified morphism exactly when it has invertible image under `φ
 differing by a section of a square-zero ideal of `𝒪_X`.  This is
 `Stacks.Sites.isUnit_derivationActionHom_app_apply_iff`; no new algebra is involved. -/
 theorem isUnit_conormalAmbientSourceDerivationActionHom_app_apply_iff
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) (x : A.obj.obj V) :
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) (x : A.obj.obj V) :
     IsUnit ((conormalAmbientSourceDerivationActionHom B S hS Z hZ φ D hmul hmap).hom.app V x) ↔
       IsUnit (φ.hom.app V x) :=
   Stacks.Sites.isUnit_derivationActionHom_app_apply_iff (q := 𝟙 A)
@@ -342,7 +342,7 @@ theorem isUnit_conormalAmbientSourceDerivationActionHom_app_apply_iff
 ideal.**  The difference is `ι (D x)` on the nose, by the sign convention of
 `Stacks.Sites.derivationActionHom`. -/
 theorem exists_conormalAmbientSquareZeroValues_ι_sub_app
-    (V : (SmallEtale B S hS X.1)ᵒᵖ) (x : A.obj.obj V) :
+    (V : (SmallEtale B S hS X.obj)ᵒᵖ) (x : A.obj.obj V) :
     ∃ m : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
         (conormalModule B S hS X Z)).val.obj V,
       φ.hom.app V x -
@@ -388,10 +388,10 @@ theorem isLocallyRinged_of_sub_eq_conormalAmbientSquareZeroValues_ι
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
     (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor g.toToposHom).obj
         (smallEtaleRingedTopos B S hS Y).O ⟶ (smallEtaleRingedTopos B S hS X).O)
-    (hφ : ∀ x : GeometricPoint B S hS X.1,
-      RingedTopos.ReflectsUnitsObj
-        ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)) φ)
-    (hsub : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ) (x : ToType
+    (hφ : ∀ x : GeometricPoint B S hS X.obj,
+      RingedSite.ReflectsUnitsObj
+        ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)) φ)
+    (hsub : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ) (x : ToType
         (((Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor g.toToposHom).obj
           (smallEtaleRingedTopos B S hS Y).O).obj.obj V)),
       ∃ m : ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
@@ -402,11 +402,11 @@ theorem isLocallyRinged_of_sub_eq_conormalAmbientSquareZeroValues_ι
               (forget₂ CommRingCat.{u} RingCat.{u})).map
               g.fSharpInverseImage).hom.app V x =
           (conormalAmbientSquareZeroValues B S hS Z hZ).ι m)
-    [HasPullback (RingedTopos.unitsιOf (smallEtaleRingedTopos B S hS X).O)
-      (RingedTopos.forgetRingMap g.fSharpInverseImage)] :
+    [HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X).O)
+      (RingedSite.forgetRingMap g.fSharpInverseImage)] :
     g.IsLocallyRinged := by
   refine isLocallyRinged_of_isNilpotent_sub_sections_smallEtale B S hS g φ hφ fun V s => ?_
-  refine RingedTopos.isNilpotent_sub_app_apply_of_forgetCommRingSheaf φ
+  refine RingedSite.isNilpotent_sub_app_apply_of_forgetCommRingSheaf φ
     g.fSharpInverseImage V s ?_
   obtain ⟨m, hm⟩ := hsub V s
   rw [hm]
@@ -419,7 +419,7 @@ Named, with its type ascribed, because the universe of its sections is otherwise
 metavariable and the scalar action of the derivation's Leibniz rule is then not elaborable. -/
 abbrev inverseImageStructureRingSheaf
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y)) :
-    Sheaf (SmallEtale.topology B S hS X.1) RingCat.{u} :=
+    Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{u} :=
   (sheafCompose (smallEtaleRingedTopos B S hS X).J
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
     ((Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor g.toToposHom).obj
@@ -458,20 +458,20 @@ theorem isLocallyRinged_of_conormalAmbientSourceDerivationActionHom
     (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
     (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor g.toToposHom).obj
         (smallEtaleRingedTopos B S hS Y).O ⟶ (smallEtaleRingedTopos B S hS X).O)
-    (hφ : ∀ x : GeometricPoint B S hS X.1,
-      RingedTopos.ReflectsUnitsObj
-        ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)) φ)
-    (D : ∀ V : (SmallEtale B S hS X.1)ᵒᵖ,
+    (hφ : ∀ x : GeometricPoint B S hS X.obj,
+      RingedSite.ReflectsUnitsObj
+        ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)) φ)
+    (D : ∀ V : (SmallEtale B S hS X.obj)ᵒᵖ,
       (inverseImageStructureRingSheaf B S hS g).obj.obj V →+
       ((SheafOfModules.restrictScalars
           ((sheafCompose (smallEtaleRingedTopos B S hS X).J
             (forget₂ CommRingCat.{u} RingCat.{u})).map φ)).obj
         ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
           (conormalModule B S hS X Z))).val.obj V)
-    (hmul : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hmul : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
       (s t : (inverseImageStructureRingSheaf B S hS g).obj.obj V),
       D V (s * t) = s • D V t + t • D V s)
-    (hmap : ∀ (V W : (SmallEtale B S hS X.1)ᵒᵖ) (h : V ⟶ W)
+    (hmap : ∀ (V W : (SmallEtale B S hS X.obj)ᵒᵖ) (h : V ⟶ W)
       (s : (inverseImageStructureRingSheaf B S hS g).obj.obj V),
       D W ((inverseImageStructureRingSheaf B S hS g).obj.map h s) =
         ((SheafOfModules.restrictScalars
@@ -484,8 +484,8 @@ theorem isLocallyRinged_of_conormalAmbientSourceDerivationActionHom
         conormalAmbientSourceDerivationActionHom B S hS Z hZ
           ((sheafCompose (smallEtaleRingedTopos B S hS X).J
             (forget₂ CommRingCat.{u} RingCat.{u})).map φ) D hmul hmap)
-    [HasPullback (RingedTopos.unitsιOf (smallEtaleRingedTopos B S hS X).O)
-      (RingedTopos.forgetRingMap g.fSharpInverseImage)] :
+    [HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X).O)
+      (RingedSite.forgetRingMap g.fSharpInverseImage)] :
     g.IsLocallyRinged := by
   refine isLocallyRinged_of_sub_eq_conormalAmbientSquareZeroValues_ι B S hS Z hZ g φ hφ
     fun V x => ?_
@@ -504,17 +504,17 @@ variable {Y : AlgebraicSpaces B S hS}
   (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
   (φ : (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor g.toToposHom).obj
       (smallEtaleRingedTopos B S hS Y).O ⟶ (smallEtaleRingedTopos B S hS X).O)
-  (D : ∀ V : (SmallEtale B S hS X.1)ᵒᵖ,
+  (D : ∀ V : (SmallEtale B S hS X.obj)ᵒᵖ,
       (inverseImageStructureRingSheaf B S hS g).obj.obj V →+
       ((SheafOfModules.restrictScalars
           ((sheafCompose (smallEtaleRingedTopos B S hS X).J
             (forget₂ CommRingCat.{u} RingCat.{u})).map φ)).obj
         ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
           (conormalModule B S hS X Z))).val.obj V)
-  (hmul : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
+  (hmul : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
     (s t : (inverseImageStructureRingSheaf B S hS g).obj.obj V),
     D V (s * t) = s • D V t + t • D V s)
-  (hmap : ∀ (V W : (SmallEtale B S hS X.1)ᵒᵖ) (h : V ⟶ W)
+  (hmap : ∀ (V W : (SmallEtale B S hS X.obj)ᵒᵖ) (h : V ⟶ W)
     (s : (inverseImageStructureRingSheaf B S hS g).obj.obj V),
     D W ((inverseImageStructureRingSheaf B S hS g).obj.map h s) =
       ((SheafOfModules.restrictScalars
@@ -538,7 +538,7 @@ commutative rings, and this is its unique preimage.  The same step builds the st
 def conormalAmbientSourceDerivationActionCommHom :
     (Stacks.Sheaves.ToposPushforward.inverseImageCommRingFunctor g.toToposHom).obj
         (smallEtaleRingedTopos B S hS Y).O ⟶ (smallEtaleRingedTopos B S hS X).O :=
-  (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1} (SmallEtale.topology B S hS X.1)).preimage
+  (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1} (SmallEtale.topology B S hS X.obj)).preimage
     (conormalAmbientSourceDerivationActionHom B S hS Z hZ
       ((sheafCompose (smallEtaleRingedTopos B S hS X).J
         (forget₂ CommRingCat.{u} RingCat.{u})).map φ) D hmul hmap)
@@ -554,7 +554,7 @@ theorem forgetCommRingSheaf_map_conormalAmbientSourceDerivationActionCommHom :
         ((sheafCompose (smallEtaleRingedTopos B S hS X).J
           (forget₂ CommRingCat.{u} RingCat.{u})).map φ) D hmul hmap :=
   (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-    (SmallEtale.topology B S hS X.1)).map_preimage _
+    (SmallEtale.topology B S hS X.obj)).map_preimage _
 
 /-- **The derivation-modified structure map as a morphism of the small étale ringed topoi of the
 two ambient spaces.**  The morphism of topoi is that of the given `g` and the structure map is
@@ -613,11 +613,11 @@ the geometric points of `X`; for `φ` the structure map of a morphism of algebra
 `AlgebraicGeometry.RingedToposHom.reflectsUnitsObj_of_isLocallyRinged`, applicable because the
 morphism of topoi is unchanged by the modification. -/
 theorem isLocallyRinged_conormalAmbientDerivationRingedToposHom
-    (hφ : ∀ x : GeometricPoint B S hS X.1,
-      RingedTopos.ReflectsUnitsObj
-        ((etaleSitePoint B S hS X.1 x X.2).sheafFiber (A := Type u)) φ)
-    [HasPullback (RingedTopos.unitsιOf (smallEtaleRingedTopos B S hS X).O)
-      (RingedTopos.forgetRingMap
+    (hφ : ∀ x : GeometricPoint B S hS X.obj,
+      RingedSite.ReflectsUnitsObj
+        ((etaleSitePoint B S hS X.obj x X.property).sheafFiber (A := Type u)) φ)
+    [HasPullback (RingedSite.unitsιOf (smallEtaleRingedTopos B S hS X).O)
+      (RingedSite.forgetRingMap
         (conormalAmbientDerivationRingedToposHom B S hS Z hZ g φ D hmul hmap).fSharpInverseImage)] :
     (conormalAmbientDerivationRingedToposHom B S hS Z hZ g φ D hmul hmap).IsLocallyRinged :=
   isLocallyRinged_of_conormalAmbientSourceDerivationActionHom B S hS Z hZ
@@ -651,7 +651,7 @@ theorem eq_ofInverseImageMap_fSharpInverseImage
 derivation is `φ` on the nose, by the sign convention of `Stacks.Sites.derivationActionHom` and
 because an additive map sends the zero section to the zero section. -/
 theorem conormalAmbientSourceDerivationActionHom_eq_of_eq_zero
-    (hD : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hD : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
       (x : (inverseImageStructureRingSheaf B S hS g).obj.obj V), D V x = 0) :
     conormalAmbientSourceDerivationActionHom B S hS Z hZ
         ((sheafCompose (smallEtaleRingedTopos B S hS X).J
@@ -676,17 +676,17 @@ This is the composite of three facts: the sum `φ + D` is `φ` for the zero deri
 commutativity is faithful, so the two commutative-ring-level structure maps agree; and
 `AlgebraicGeometry.RingedToposHom.ofInverseImageMap` at the structure map of `g` returns `g`. -/
 theorem conormalAmbientDerivationRingedToposHom_eq_of_eq_zero
-    (D : ∀ V : (SmallEtale B S hS X.1)ᵒᵖ,
+    (D : ∀ V : (SmallEtale B S hS X.obj)ᵒᵖ,
         (inverseImageStructureRingSheaf B S hS g).obj.obj V →+
         ((SheafOfModules.restrictScalars
             ((sheafCompose (smallEtaleRingedTopos B S hS X).J
               (forget₂ CommRingCat.{u} RingCat.{u})).map g.fSharpInverseImage)).obj
           ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
             (conormalModule B S hS X Z))).val.obj V)
-    (hmul : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hmul : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
       (s t : (inverseImageStructureRingSheaf B S hS g).obj.obj V),
       D V (s * t) = s • D V t + t • D V s)
-    (hmap : ∀ (V W : (SmallEtale B S hS X.1)ᵒᵖ) (h : V ⟶ W)
+    (hmap : ∀ (V W : (SmallEtale B S hS X.obj)ᵒᵖ) (h : V ⟶ W)
       (s : (inverseImageStructureRingSheaf B S hS g).obj.obj V),
       D W ((inverseImageStructureRingSheaf B S hS g).obj.map h s) =
         ((SheafOfModules.restrictScalars
@@ -694,13 +694,13 @@ theorem conormalAmbientDerivationRingedToposHom_eq_of_eq_zero
               (forget₂ CommRingCat.{u} RingCat.{u})).map g.fSharpInverseImage)).obj
           ((modulePushforward B S hS (subspaceInclusion B S hS X Z)).obj
             (conormalModule B S hS X Z))).val.map h (D V s))
-    (hD : ∀ (V : (SmallEtale B S hS X.1)ᵒᵖ)
+    (hD : ∀ (V : (SmallEtale B S hS X.obj)ᵒᵖ)
       (x : (inverseImageStructureRingSheaf B S hS g).obj.obj V), D V x = 0) :
     conormalAmbientDerivationRingedToposHom B S hS Z hZ g g.fSharpInverseImage D hmul hmap = g := by
   have hcomm : conormalAmbientSourceDerivationActionCommHom B S hS Z hZ g
       g.fSharpInverseImage D hmul hmap = g.fSharpInverseImage :=
     (fullyFaithfulForgetCommRingSheaf.{u, u, u + 1}
-        (SmallEtale.topology B S hS X.1)).map_injective
+        (SmallEtale.topology B S hS X.obj)).map_injective
       ((forgetCommRingSheaf_map_conormalAmbientSourceDerivationActionCommHom
           B S hS Z hZ g g.fSharpInverseImage D hmul hmap).trans
         (conormalAmbientSourceDerivationActionHom_eq_of_eq_zero B S hS Z hZ g

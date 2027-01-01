@@ -43,7 +43,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.1 X.2)
+  {X X' : AlgebraicSpaces B S hS} (g : X' ⟶ X) (E : Modules.{u, u} B S hS X.obj X.property)
 
 /-- **The reading of an inverse image is the reading along the composite**: for
 `ψ : T ⟶ X'`, the reading of `g^*ℰ` along `ψ` is the reading of `ℰ` along `ψ ≫ g`, through the

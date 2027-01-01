@@ -129,13 +129,13 @@ theorem isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas
 of any atlas: an affine open `V ⟶ U` of an atlas `a : U ⟶ X`, composed with `a`, is an affine
 étale chart of `X`. -/
 theorem exists_isPullback_of_affineChart {X : AlgebraicSpaces B S hS}
-    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : F ⟶ X.1) {μ : Cardinal.{u}}
-    (h : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
+    {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (π : F ⟶ X.obj) {μ : Cardinal.{u}}
+    (h : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
       ∃ (W : BigAffineFppf B S hS) (p : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W) ⟶ F)
         (q : (BigAffineFppf.inclusion B S hS).obj W ⟶ V.obj.left),
         IsPullback p (yoneda.map q) π V.obj.hom ∧
           ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj W)).size ≤ μ)
-    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ X.1}
+    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ X.obj}
     (he : (MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Etale.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))) a)
     (V : BigFppfOver B S hS) (u : V ⟶ U)
@@ -145,7 +145,7 @@ theorem exists_isPullback_of_affineChart {X : AlgebraicSpaces B S hS}
       IsPullback p (yoneda.map q) π (yoneda.map u ≫ a) ∧
         IsAffine ((BigFppfOver.toScheme B S hS).obj W) ∧
         ((BigFppfOver.toScheme B S hS).obj W).size ≤ μ := by
-  have hchart : IsEtaleChart B S hS X.1 (CostructuredArrow.mk (yoneda.map u ≫ a)) :=
+  have hchart : IsEtaleChart B S hS X.obj (CostructuredArrow.mk (yoneda.map u ≫ a)) :=
     etale_comp_of_scheme B S hS u a inferInstance he
   obtain ⟨W, p, q, hpb, hsize⟩ := h ⟨CostructuredArrow.mk (yoneda.map u ≫ a), hchart⟩ hV
   exact ⟨(BigAffineFppf.inclusion B S hS).obj W, p, q, hpb, W.property, hsize⟩
@@ -162,16 +162,17 @@ The bound `μ` cannot be dropped: see the implementation notes of this file for 
 the remaining hypotheses which is not an algebraic space. -/
 theorem isAlgebraicSpace_and_isAffineHom_of_affineChart {X : AlgebraicSpaces B S hS}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) (π : F ⟶ X.1)
+    (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) (π : F ⟶ X.obj)
     {μ : Cardinal.{u}} (hμ : μ < B.cutoff)
-    (h : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
+    (h : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
       ∃ (W : BigAffineFppf B S hS) (p : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W) ⟶ F)
         (q : (BigAffineFppf.inclusion B S hS).obj W ⟶ V.obj.left),
         IsPullback p (yoneda.map q) π V.obj.hom ∧
           ((BigFppfOver.toScheme B S hS).obj ((BigAffineFppf.inclusion B S hS).obj W)).size ≤ μ) :
     IsAlgebraicSpace B S hS F ∧ IsAffineHom B S hS π := by
-  obtain ⟨U, a, hs, he⟩ := X.2.exists_atlas
-  obtain ⟨hFalg, hπ⟩ := isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS X.2 hF π hs he
+  obtain ⟨U, a, hs, he⟩ := X.property.exists_atlas
+  obtain ⟨hFalg,
+      hπ⟩ := isAlgebraicSpace_and_presheaf_isAffineHom_of_atlas B S hS X.property hF π hs he
     hμ (exists_isPullback_of_affineChart B S hS π h he)
   exact ⟨hFalg, isAffineHom_of_presheaf hπ⟩
 
@@ -180,9 +181,9 @@ theorem isAlgebraicSpace_and_isAffineHom_of_affineChart {X : AlgebraicSpaces B S
 `AlgebraicGeometry.Space.isAlgebraicSpace_and_isAffineHom_of_affineChart`. -/
 theorem isAlgebraicSpace_of_affineChart {X : AlgebraicSpaces B S hS}
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) (π : F ⟶ X.1)
+    (hF : Presheaf.IsSheaf (BigFppfOver.topology B S hS) F) (π : F ⟶ X.obj)
     {μ : Cardinal.{u}} (hμ : μ < B.cutoff)
-    (h : ∀ V : SmallEtale B S hS X.1, IsAffineChart B S hS X.1 V →
+    (h : ∀ V : SmallEtale B S hS X.obj, IsAffineChart B S hS X.obj V →
       ∃ (W : BigAffineFppf B S hS) (p : yoneda.obj ((BigAffineFppf.inclusion B S hS).obj W) ⟶ F)
         (q : (BigAffineFppf.inclusion B S hS).obj W ⟶ V.obj.left),
         IsPullback p (yoneda.map q) π V.obj.hom ∧

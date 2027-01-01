@@ -193,7 +193,7 @@ theorem isZero_homology_of_ne (f : X ⟶ Spec (.of k)) [IsProper f]
   by_contra hne
   obtain ⟨z, hz, hzcl⟩ := Stacks.SerreAffinenessCriterion.exists_isClosed_singleton_mem
     (Stacks.AlgebraicGeometry.DevissageNoetherian.isClosed_supp_of_isCoherent _ hcoh)
-    (Set.nonempty_iff_ne_empty.mpr hne)
+    (Set.ne_empty_iff_nonempty.mp hne)
   have hstalk : IsZero ((Stacks.ModuleSkyscraper.modulesStalkFunctor X z).obj
       ((DerivedCategory.homologyFunctor X.Modules i).obj ω)) :=
     (isZero_homology_derivedStalk_of_ne f hdim ω z (hnorm z hzcl) hi hi0).of_iso

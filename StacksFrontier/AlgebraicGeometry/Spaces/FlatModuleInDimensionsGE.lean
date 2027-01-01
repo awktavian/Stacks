@@ -242,7 +242,7 @@ over its image of the point of `|X|` below a point `u` of the source chart of a 
 of étale scheme charts is `r` exactly when the residue field extension of the chart morphism at
 `u` has transcendence degree `r`. -/
 theorem hasTranscendenceDegreeAt_pointOfEtaleChart_iff (f : Xs ⟶ Ys)
-    (d : ChartDiagram B S hS Xs.1 Ys.1 f.hom) (u : etaleChartScheme B S hS d.U) (r : ℕ∞) :
+    (d : ChartDiagram B S hS Xs.obj Ys.obj f.hom) (u : etaleChartScheme B S hS d.U) (r : ℕ∞) :
     HasTranscendenceDegreeAt B S hS f.hom (pointOfEtaleChart B S hS d.U u) r ↔
       letI : Algebra
           ((etaleChartScheme B S hS d.V).residueField
@@ -259,30 +259,32 @@ theorem hasTranscendenceDegreeAt_pointOfEtaleChart_iff (f : Xs ⟶ Ys)
 /-- A commuting square of étale scheme charts with both charts surjective exists, by Tag 02X1
 applied to a surjective étale atlas of the target. -/
 theorem exists_surjective_chartDiagram (f : Xs ⟶ Ys) :
-    ∃ d : ChartDiagram B S hS Xs.1 Ys.1 f.hom,
+    ∃ d : ChartDiagram B S hS Xs.obj Ys.obj f.hom,
       IsSurjective B S hS d.U.obj.hom ∧ IsSurjective B S hS d.V.obj.hom := by
-  obtain ⟨V₀, b, hbSurjective, hbEtale⟩ := Ys.2.exists_atlas
+  obtain ⟨V₀, b, hbSurjective, hbEtale⟩ := Ys.property.exists_atlas
   obtain ⟨U₀, a, g, hcomm, haSurjective, haEtale⟩ :=
-    exists_surjective_etale_presentation_lift B S hS Xs.2 Ys.2 f.hom V₀ b hbSurjective hbEtale
+    exists_surjective_etale_presentation_lift B S hS Xs.property Ys.property f.hom V₀ b hbSurjective
+      hbEtale
   exact ⟨{ U := ⟨CostructuredArrow.mk a, haEtale⟩, V := ⟨CostructuredArrow.mk b, hbEtale⟩
            g := g, comm := hcomm },
-    (surjective_iff_surjective_pointsMap B S hS Xs.1 Xs.2 U₀ a).mp haSurjective,
-    (surjective_iff_surjective_pointsMap B S hS Ys.1 Ys.2 V₀ b).mp hbSurjective⟩
+    (surjective_iff_surjective_pointsMap B S hS Xs.obj Xs.property U₀ a).mp haSurjective,
+    (surjective_iff_surjective_pointsMap B S hS Ys.obj Ys.property V₀ b).mp hbSurjective⟩
 
 /-! ### The equivalence -/
 
-variable (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.1 Xs.2) [F.IsQuasicoherentOnSite]
+variable (f : Xs ⟶ Ys) (F : Modules.{u, u} B S hS Xs.obj Xs.property) [F.IsQuasicoherentOnSite]
   (hf : IsLocallyOfFiniteType B S hS f.hom)
-  (hqc : IsQuasicoherentOnCharts B S hS Xs.2 F) (hft : IsFiniteTypeOnCharts B S hS Xs.2 F)
+  (hqc : IsQuasicoherentOnCharts B S hS Xs.property F) (hft : IsFiniteTypeOnCharts B S hS
+      Xs.property F)
 
 include hf hqc hft in
 /-- **(1) implies (3).** On a commuting square of étale scheme charts whose source chart is
 surjective, the chartwise condition forces the transcendence degree bound at every point of
 `|X|` at which `F` is not flat over `Y`. -/
 theorem hasTrdegLtAtNonflatPoints_of_onChartDiagram {n : ℕ}
-    {d : ChartDiagram B S hS Xs.1 Ys.1 f.hom} (hd : IsSurjective B S hS d.U.obj.hom)
-    (h : IsFlatOverInDimensionsGEOnChartDiagram B S hS Xs.2 F d n) :
-    HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n := by
+    {d : ChartDiagram B S hS Xs.obj Ys.obj f.hom} (hd : IsSurjective B S hS d.U.obj.hom)
+    (h : IsFlatOverInDimensionsGEOnChartDiagram B S hS Xs.property F d n) :
+    HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n := by
   intro x hx
   obtain ⟨z, hz⟩ := hd x
   set u : etaleChartScheme B S hS d.U := pointsEquivScheme B S hS d.U.obj.left z with hudef
@@ -293,7 +295,7 @@ theorem hasTrdegLtAtNonflatPoints_of_onChartDiagram {n : ℕ}
       ((pointsEquivScheme B S hS d.U.obj.left).symm u) = x
     rw [hzu]
     exact hz
-  have hnf : ¬ IsFlatOverAtOnChartDiagram B S hS Xs.2 F d u := fun hflat =>
+  have hnf : ¬ IsFlatOverAtOnChartDiagram B S hS Xs.property F d u := fun hflat =>
     hx (hu ▸ (isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F d u).1 hflat)
   let : Algebra
       ((etaleChartScheme B S hS d.V).residueField ((BigFppfOver.toScheme B S hS).map d.g u))
@@ -304,7 +306,7 @@ theorem hasTrdegLtAtNonflatPoints_of_onChartDiagram {n : ℕ}
       ((etaleChartScheme B S hS d.U).residueField u)), ?_, ?_⟩
   · rw [← hu]
     exact (hasTranscendenceDegreeAt_pointOfEtaleChart_iff B S hS f d u _).2 rfl
-  · exact (isFlatOverInDimensionsGEOnChartDiagram_iff_forall_toENat_trdeg_lt B S hS Xs.2 F
+  · exact (isFlatOverInDimensionsGEOnChartDiagram_iff_forall_toENat_trdeg_lt B S hS Xs.property F
       hf hqc hft d n).1 h u hnf
 
 include hf hqc hft in
@@ -312,10 +314,10 @@ include hf hqc hft in
 not flat over `Y` forces the chartwise condition on every commuting square of étale scheme
 charts. -/
 theorem isFlatOverInDimensionsGEOnChartDiagram_of_hasTrdegLt {n : ℕ}
-    (h : HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n)
-    (d : ChartDiagram B S hS Xs.1 Ys.1 f.hom) :
-    IsFlatOverInDimensionsGEOnChartDiagram B S hS Xs.2 F d n := by
-  refine (isFlatOverInDimensionsGEOnChartDiagram_iff_forall_toENat_trdeg_lt B S hS Xs.2 F
+    (h : HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n)
+    (d : ChartDiagram B S hS Xs.obj Ys.obj f.hom) :
+    IsFlatOverInDimensionsGEOnChartDiagram B S hS Xs.property F d n := by
+  refine (isFlatOverInDimensionsGEOnChartDiagram_iff_forall_toENat_trdeg_lt B S hS Xs.property F
     hf hqc hft d n).2 fun u hu => ?_
   obtain ⟨r, hr, hrn⟩ := h (pointOfEtaleChart B S hS d.U u) fun hmem =>
     hu ((isFlatOverAtOnChartDiagram_iff_mem_flatLocus B S hS f F d u).2 hmem)
@@ -328,8 +330,8 @@ square of surjective étale scheme charts is the bound `trdeg < n` at every poin
 is not flat over `Y`. -/
 @[stacks 0CWS "the equivalence of conditions (1) and (3)"]
 theorem isFlatOverInDimensionsGEOnSomeChartDiagram_iff_hasTrdegLt (n : ℕ) :
-    IsFlatOverInDimensionsGEOnSomeChartDiagram B S hS Xs.2 f.hom F n ↔
-      HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n := by
+    IsFlatOverInDimensionsGEOnSomeChartDiagram B S hS Xs.property f.hom F n ↔
+      HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n := by
   refine ⟨fun ⟨d, hdU, _, hd⟩ =>
     hasTrdegLtAtNonflatPoints_of_onChartDiagram B S hS f F hf hqc hft hdU hd, fun h => ?_⟩
   obtain ⟨d, hdU, hdV⟩ := exists_surjective_chartDiagram B S hS f
@@ -342,8 +344,8 @@ square of étale scheme charts is the bound `trdeg < n` at every point at which 
 over `Y`. -/
 @[stacks 0CWS "the equivalence of conditions (2) and (3)"]
 theorem isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt (n : ℕ) :
-    IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.2 f.hom F n ↔
-      HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n := by
+    IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.property f.hom F n ↔
+      HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n := by
   refine ⟨fun h => ?_,
     fun h => isFlatOverInDimensionsGEOnChartDiagram_of_hasTrdegLt B S hS f F hf hqc hft h⟩
   obtain ⟨d, hdU, _⟩ := exists_surjective_chartDiagram B S hS f
@@ -355,8 +357,8 @@ commuting square of surjective étale scheme charts, and then holds on every com
 étale scheme charts. -/
 @[stacks 0CWS "the equivalence of conditions (1) and (2)"]
 theorem isFlatOverInDimensionsGEOnSomeChartDiagram_iff_onEveryChartDiagram (n : ℕ) :
-    IsFlatOverInDimensionsGEOnSomeChartDiagram B S hS Xs.2 f.hom F n ↔
-      IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.2 f.hom F n :=
+    IsFlatOverInDimensionsGEOnSomeChartDiagram B S hS Xs.property f.hom F n ↔
+      IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.property f.hom F n :=
   (isFlatOverInDimensionsGEOnSomeChartDiagram_iff_hasTrdegLt B S hS f F hf hqc hft n).trans
     (isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt B S hS f F hf hqc hft n).symm
 
@@ -368,14 +370,14 @@ conditions are interchangeable by the theorems above. -/
 `isFlatOverInDimensionsGEOnSomeChartDiagram_iff_onEveryChartDiagram` and \
 `isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt`"]
 abbrev IsFlatOverInDimensionsGE (n : ℕ) : Prop :=
-  IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.2 f.hom F n
+  IsFlatOverInDimensionsGEOnEveryChartDiagram B S hS Xs.property f.hom F n
 
 include hf hqc hft in
 /-- The definition of Stacks 0CWT may equally be tested on one commuting square of surjective
 étale scheme charts, by condition (1) of Stacks 0CWS. -/
 theorem isFlatOverInDimensionsGE_iff_onSomeChartDiagram (n : ℕ) :
     IsFlatOverInDimensionsGE B S hS f F n ↔
-      IsFlatOverInDimensionsGEOnSomeChartDiagram B S hS Xs.2 f.hom F n :=
+      IsFlatOverInDimensionsGEOnSomeChartDiagram B S hS Xs.property f.hom F n :=
   (isFlatOverInDimensionsGEOnSomeChartDiagram_iff_onEveryChartDiagram B S hS f F hf hqc hft n).symm
 
 include hf hqc hft in
@@ -383,7 +385,7 @@ include hf hqc hft in
 flat over `Y`, by condition (3) of Stacks 0CWS. -/
 theorem isFlatOverInDimensionsGE_iff_hasTrdegLt (n : ℕ) :
     IsFlatOverInDimensionsGE B S hS f F n ↔
-      HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n :=
+      HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n :=
   isFlatOverInDimensionsGEOnEveryChartDiagram_iff_hasTrdegLt B S hS f F hf hqc hft n
 
 /-! ### Dependence on the isomorphism class of the module only -/
@@ -427,9 +429,9 @@ theorem isFlatOverInDimensionsGEOnEveryChartDiagram_iff_of_moduleIso
 /-- **Stacks 0CWT depends on the module only through its isomorphism class**, at the definition
 `AlgebraicGeometry.Space.IsFlatOverInDimensionsGE`. -/
 theorem isFlatOverInDimensionsGE_iff_of_moduleIso (ψ : Xs ⟶ Ys)
-    {M N : Modules.{u, u} B S hS Xs.1 Xs.2} (e : M ≅ N) (n : ℕ) :
+    {M N : Modules.{u, u} B S hS Xs.obj Xs.property} (e : M ≅ N) (n : ℕ) :
     IsFlatOverInDimensionsGE B S hS ψ M n ↔ IsFlatOverInDimensionsGE B S hS ψ N n :=
-  isFlatOverInDimensionsGEOnEveryChartDiagram_iff_of_moduleIso B S hS Xs.2 ψ.hom e n
+  isFlatOverInDimensionsGEOnEveryChartDiagram_iff_of_moduleIso B S hS Xs.property ψ.hom e n
 
 /-! ### The base-change clause -/
 
@@ -453,20 +455,21 @@ dimensions of local rings of fibres that part (2) of Stacks 04NS compares alongs
 `AlgebraicGeometry.Space.exists_hasFiberLocalRingDimension`. -/
 theorem hasTrdegLtAtNonflatPoints_modulePullback_of_isPullback {g' : X' ⟶ Xs} {f' : X' ⟶ Y'}
     {g : Y' ⟶ Ys} (sq : IsPullback g'.hom f'.hom f.hom g.hom)
-    {n : ℕ} (h : HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n) :
-    HasTrdegLtAtNonflatPoints B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) n := by
+    {n : ℕ} (h : HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n) :
+    HasTrdegLtAtNonflatPoints B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) n := by
   have hcat : IsPullback g' f' f g := IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) sq
   have hf' : IsLocallyOfFiniteType B S hS f'.hom :=
     (isLocallyOfFiniteType_isStableUnderBaseChange B S hS).of_isPullback hcat hf
   intro x' hx'
-  obtain ⟨r, hr, hrn⟩ := h (pointsMap B S hS X'.1 g'.hom x') fun hmem =>
+  obtain ⟨r, hr, hrn⟩ := h (pointsMap B S hS X'.obj g'.hom x') fun hmem =>
     hx' (mem_flatLocus_modulePullback_of_mem_flatLocus B S hS sq F x' hmem)
   obtain ⟨m, hm⟩ := exists_finite_transcendenceDegreeAt B S hS f'.hom hf' x'
   obtain ⟨e, he⟩ :=
-    exists_hasFiberLocalRingDimension B S hS Xs.2 Ys.2 f.hom (pointsMap B S hS X'.1 g'.hom x')
-  obtain ⟨e', he'⟩ := exists_hasFiberLocalRingDimension B S hS X'.2 Y'.2 f'.hom x'
+    exists_hasFiberLocalRingDimension B S hS Xs.property Ys.property f.hom (pointsMap B S hS X'.obj
+        g'.hom x')
+  obtain ⟨e', he'⟩ := exists_hasFiberLocalRingDimension B S hS X'.property Y'.property f'.hom x'
   exact ⟨(m : ℕ∞), hm, lt_of_le_of_lt (transcendenceDegreeAt_le_of_isPullback B S hS sq
-    X'.2 Xs.2 Y'.2 Ys.2 hf x' e r e' (m : ℕ∞) he hr he' hm) hrn⟩
+    X'.property Xs.property Y'.property Ys.property hf x' e r e' (m : ℕ∞) he hr he' hm) hrn⟩
 
 include hf in
 /-- **Condition (3) of Stacks 0CWS descends along a jointly surjective family of flat base
@@ -498,20 +501,20 @@ at `x`. -/
 theorem hasTrdegLtAtNonflatPoints_of_jointlySurjective_flat_baseChange {I : Type v}
     {Z W : I → AlgebraicSpaces B S hS} {p : ∀ i, Z i ⟶ Xs} {q : ∀ i, Z i ⟶ W i}
     {r : ∀ i, W i ⟶ Ys} (sq : ∀ i, IsPullback (p i).hom (q i).hom f.hom (r i).hom)
-    (hflat : ∀ (i : I) (w : points B S hS (W i).1), IsFlatAt B S hS (r i).hom w)
-    (hsurj : ∀ y : points B S hS Ys.1, ∃ (i : I) (w : points B S hS (W i).1),
-      pointsMap B S hS (W i).1 (r i).hom w = y)
-    {n : ℕ} (h : ∀ i, HasTrdegLtAtNonflatPoints B S hS (Z i).2 (q i).hom
+    (hflat : ∀ (i : I) (w : points B S hS (W i).obj), IsFlatAt B S hS (r i).hom w)
+    (hsurj : ∀ y : points B S hS Ys.obj, ∃ (i : I) (w : points B S hS (W i).obj),
+      pointsMap B S hS (W i).obj (r i).hom w = y)
+    {n : ℕ} (h : ∀ i, HasTrdegLtAtNonflatPoints B S hS (Z i).property (q i).hom
       ((modulePullback B S hS (p i)).obj F) n) :
-    HasTrdegLtAtNonflatPoints B S hS Xs.2 f.hom F n := by
+    HasTrdegLtAtNonflatPoints B S hS Xs.property f.hom F n := by
   intro x hx
-  obtain ⟨i, w, hw⟩ := hsurj (pointsMap B S hS Xs.1 f.hom x)
+  obtain ⟨i, w, hw⟩ := hsurj (pointsMap B S hS Xs.obj f.hom x)
   obtain ⟨x', hxp, -, -, htr⟩ :=
     exists_point_preserving_fiberLocalRingDimension_and_trdeg B S hS (sq i)
-      (Z i).2 Xs.2 (W i).2 Ys.2 hf x w hw.symm
+      (Z i).property Xs.property (W i).property Ys.property hf x w hw.symm
   refine (h i x' fun hmem => hx ?_).imp fun t ht => ⟨(htr t).2 ht.1, ht.2⟩
   have hdesc := mem_flatLocus_of_mem_flatLocus_modulePullback B S hS (sq i) F x'
-    (hflat i (pointsMap B S hS (Z i).1 (q i).hom x')) hmem
+    (hflat i (pointsMap B S hS (Z i).obj (q i).hom x')) hmem
   rwa [hxp] at hdesc
 
 include hf in
@@ -548,7 +551,7 @@ dimensions >= n"]
 theorem isFlatOverInDimensionsGE_modulePullback_of_hasTrdegLt
     (hftS : SheafOfModules.IsFiniteTypeOnSite F) {g' : X' ⟶ Xs} {f' : X' ⟶ Y'}
     {g : Y' ⟶ Ys} (sq : IsPullback g'.hom f'.hom f.hom g.hom) (n : ℕ)
-    (h : ∀ x : points B S hS Xs.1, x ∉ flatLocus B S hS Xs.2 f.hom F →
+    (h : ∀ x : points B S hS Xs.obj, x ∉ flatLocus B S hS Xs.property f.hom F →
       ∃ r : ℕ∞, HasTranscendenceDegreeAt B S hS f.hom x r ∧ r < (n : ℕ∞)) :
     IsFlatOverInDimensionsGE B S hS f' ((modulePullback B S hS g').obj F) n := by
   have hcat : IsPullback g' f' f g := IsPullback.of_map_of_faithful (F := ObjectProperty.ι _) sq

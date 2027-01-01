@@ -86,7 +86,7 @@ private lemma range_eq_preimage_compl_of_comp_eq (V' : W.Opens) (hV' : V' = V �
   ext y
   rw [mem_range_iff_of_injective ι _ (Scheme.Opens.ι _).isOpenEmbedding.injective, hι, hi]
   simp only [Set.mem_sdiff, Set.mem_preimage, Set.mem_compl_iff]
-  exact ⟨And.right, fun h => ⟨Or.resolve_left y.2 h, h⟩⟩
+  exact ⟨And.right, fun h => ⟨Or.resolve_left y.property h, h⟩⟩
 
 /-- **Adding a stratum to an open, extended by zero.** For an open `V` of `W`, an open immersion
 `n : N → W` and a closed immersion `i : T → N` with image `n(N) \ V` in `W`, there is a short

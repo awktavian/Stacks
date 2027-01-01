@@ -79,17 +79,6 @@ sections of the restriction to the slice at `V` with sections at `V.left`, which
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
--- `Stacks.Cohomology.SiteModules.moduleSheavesAbelian` and
--- `Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck` are removed as instances for this
--- file, for the reason recorded in the implementation notes of
--- `StacksFrontier/AlgebraicGeometry/Spaces/SmallEtaleSliceKInjective.lean`: they answer
--- `Abelian (SheafOfModules …)` and `IsGrothendieckAbelian (SheafOfModules …)` with the module
--- universe fixed to the join of the universes of the site and the rings, and a search reaching
--- one of them first ends in a universe constraint with no solution rather than in a recoverable
--- failure.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 universe u
@@ -103,7 +92,7 @@ attribute [local instance] isGrothendieckAbelian_modules
   additive_chartLocalizationReindex additive_representedSchemeReindex
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- **Sections cross the comparison of a representable algebraic space with its scheme.**  For
 an object `Z` of the small étale site of the scheme underlying `V`, the sections at `Z` of the
@@ -133,8 +122,9 @@ theorem sections_chartLocalizationReindex_eq (W : (chartRingedSite B S hS X U).C
         SheafOfModules.evaluation.{u}
           (Stacks.SheafOfModules.Tensor.ringSheaf (chartRingedSite B S hS X U).O) (op W) =
       SheafOfModules.evaluation.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)
-        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.obj W)) := rfl
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)
+        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.obj W)) := rfl
 
 /-- **Sections cross both represented-space comparisons at once.**  For an object `Z` of the
 small étale site of the chart's scheme, the sections at `Z` of the two reindexings applied to an
@@ -146,21 +136,22 @@ object, `AlgebraicGeometry.Space.chartRingedSite_eq_representedRingedSite`.  The
 reached by rewriting the inner crossing under the outer reindexing, and not asserted as one
 `rfl`; see "How the composite is reached, and why that matters" in the module documentation. -/
 theorem sections_chartSchemeReindex_eq (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     chartLocalizationReindex B S hS X U ⋙
-        (representedSchemeReindex B S hS ((SmallEtale.toOver B S hS X.1).obj U) ⋙
+        (representedSchemeReindex B S hS ((SmallEtale.toOver B S hS X.obj).obj U) ⋙
           SheafOfModules.evaluation.{u}
             (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-              ((SmallEtale.toOver B S hS X.1).obj U)).O)
+              ((SmallEtale.toOver B S hS X.obj).obj U)).O)
             (op Z)) =
       SheafOfModules.evaluation.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)
-        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)
+        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.obj
           ((representedSmallEtaleEquivalence B S hS
-            ((SmallEtale.toOver B S hS X.1).obj U)).inverse.obj Z))) :=
+            ((SmallEtale.toOver B S hS X.obj).obj U)).inverse.obj Z))) :=
   (congrArg (fun G => chartLocalizationReindex B S hS X U ⋙ G)
       (sections_representedSchemeReindex_eq B S hS
-        ((SmallEtale.toOver B S hS X.1).obj U) Z)).trans
+        ((SmallEtale.toOver B S hS X.obj).obj U) Z)).trans
     (sections_chartLocalizationReindex_eq B S hS X U _)
 
 /-- **Sections cross the whole chart transport.**  Restricting an `𝒪_X`-module to the slice at an
@@ -179,34 +170,38 @@ This is the underived input that
 `AlgebraicGeometry.Space.computesSecond_overFunctor` for an arbitrary additive functor out of
 the modules on the slice. -/
 def chartTransportSectionsIso (Z : (representedSchemeRingedSite B S hS
-    ((SmallEtale.toOver B S hS X.1).obj U)).C) :
+    ((SmallEtale.toOver B S hS X.obj).obj U)).C) :
     SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⋙
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) U ⋙
         (chartLocalizationReindex B S hS X U ⋙
-          (representedSchemeReindex B S hS ((SmallEtale.toOver B S hS X.1).obj U) ⋙
+          (representedSchemeReindex B S hS ((SmallEtale.toOver B S hS X.obj).obj U) ⋙
             SheafOfModules.evaluation.{u}
               (Stacks.SheafOfModules.Tensor.ringSheaf (representedSchemeRingedSite B S hS
-                ((SmallEtale.toOver B S hS X.1).obj U)).O) (op Z))) ≅
+                ((SmallEtale.toOver B S hS X.obj).obj U)).O) (op Z))) ≅
       SheafOfModules.evaluation.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
-        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.obj
           ((representedSmallEtaleEquivalence B S hS
-            ((SmallEtale.toOver B S hS X.1).obj U)).inverse.obj Z)).left) :=
+            ((SmallEtale.toOver B S hS X.obj).obj U)).inverse.obj Z)).left) :=
   eqToIso (congrArg (fun G => SheafOfModules.overFunctor.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⋙ G)
+        (Stacks.SheafOfModules.Tensor.ringSheaf
+            (smallEtaleRingedSite B S hS X.obj X.property).O) U ⋙ G)
       (sections_chartSchemeReindex_eq B S hS X U Z)) ≪≫
     (Iso.refl _ : SheafOfModules.overFunctor.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) U ⋙
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (smallEtaleRingedSite B S hS X.obj X.property).O) U ⋙
         SheafOfModules.evaluation.{u}
-          (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS X.1 X.2).over U).O)
-          (op ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.obj
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              ((smallEtaleRingedSite B S hS X.obj X.property).over U).O)
+          (op ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.obj
             ((representedSmallEtaleEquivalence B S hS
-              ((SmallEtale.toOver B S hS X.1).obj U)).inverse.obj Z))) ≅
+              ((SmallEtale.toOver B S hS X.obj).obj U)).inverse.obj Z))) ≅
       SheafOfModules.evaluation.{u}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
-        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.1 U).functor.obj
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
+        (op ((SmallEtale.chartLocalizationEquivalence B S hS X.obj U).functor.obj
           ((representedSmallEtaleEquivalence B S hS
-            ((SmallEtale.toOver B S hS X.1).obj U)).inverse.obj Z)).left))
+            ((SmallEtale.toOver B S hS X.obj).obj U)).inverse.obj Z)).left))
 
 end ChartTransport
 

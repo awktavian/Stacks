@@ -63,9 +63,9 @@ noncomputable def idealSheafFiberHomeo {X Y : Scheme.{u}} (f : X ⟶ Y) (I : X.I
       {z : f.fiber y // f.fiberι y z ∈ Set.range I.subschemeι} := by
   let g : I.subscheme ⟶ Y := I.subschemeι ≫ f
   let q : g.fiber y → f.fiber y := fun z =>
-    (f.fiberHomeo y).symm ⟨I.subschemeι ((g.fiberHomeo y) z).1, by
-      have hz := (g.fiberHomeo y z).2
-      change g ((g.fiberHomeo y z).1) = y at hz
+    (f.fiberHomeo y).symm ⟨I.subschemeι ((g.fiberHomeo y) z).val, by
+      have hz := (g.fiberHomeo y z).property
+      change g ((g.fiberHomeo y z).val) = y at hz
       simpa [g] using hz⟩
   let m : g.fiber y → X := fun z => I.subschemeι (g.fiberι y z)
   have hmq (z : g.fiber y) : f.fiberι y (q z) = m z := by
@@ -212,7 +212,10 @@ noncomputable def genericComponentClosureFiberHomeo (D : ConnectedAlongSection.{
       {z : D.f.fiber y //
         D.f.fiberι y z ∈ closure (D.f.fiberι η '' D.fiberComponent η)} :=
   (idealSheafFiberHomeo D.f (D.genericComponentClosureIdeal η) y).trans
-    (Homeomorph.setCongr (by rw [range_genericComponentClosureIdeal]))
+    (Homeomorph.setCongr
+      (s := D.f.fiberι y ⁻¹' Set.range (D.genericComponentClosureIdeal η).subschemeι)
+      (t := D.f.fiberι y ⁻¹' closure (D.f.fiberι η '' D.fiberComponent η))
+      (by rw [range_genericComponentClosureIdeal]))
 
 /-- The section of a sectioned morphism induces a rational point of the fibre over `η`. -/
 noncomputable def fiberSection (D : ConnectedAlongSection.{u}) (η : D.Y) :

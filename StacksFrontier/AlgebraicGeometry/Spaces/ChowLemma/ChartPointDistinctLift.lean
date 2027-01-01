@@ -317,7 +317,7 @@ theorem exists_comp_diagonalComplementProj_eq
     (F := yoneda.obj (siteObject B S hS hK b)) (yoneda.map (w 0) ≫ c) m
     (fun k ↦ yoneda.map (w k)) hover
   have hle : Subfunctor.range f ≤
-      (diagonalComplementSubspace B S hS X (chartObj B S hS X W c hc) (m + 1) hsep).1 :=
+      (diagonalComplementSubspace B S hS X (chartObj B S hS X W c hc) (m + 1) hsep).val :=
     range_le_openSubspaceOfPoints B S hS f _
       (mem_diagonalComplementPoints_of_injective B S hS X W c hc (m + 1) hK b w hinj f hf)
   let lf : yoneda.obj (siteObject B S hS hK b) ⟶ (underlying B S hS X

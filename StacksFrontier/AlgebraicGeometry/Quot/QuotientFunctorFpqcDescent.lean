@@ -40,6 +40,10 @@ descends a compatible family of quotients to a quotient of `F_T`.
 * [Stacks Project, Tag 03MR](https://stacks.math.columbia.edu/tag/03MR)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -52,12 +56,6 @@ open QuasiCoherentDescent
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
-/- The ambient-universe abelian structure on sheaves of modules does not apply to the modules on
-an algebraic space, whose sections live in the universe of the site's morphisms; it is switched
-off so that instance search finds the structure of
-`StacksFrontier/AlgebraicGeometry/Spaces/ModulesAbelian.lean` directly. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 /-! ### A quotient is determined by its restrictions -/
 
 /-- **Containment of quotients is fpqc local, with no hypothesis.**  This is
@@ -67,7 +65,7 @@ with. -/
 theorem le_of_quotientRestrict_le_of_isFpqcCovering {I : Type v} {X : AlgebraicSpaces B S hS}
     {Z : I → AlgebraicSpaces B S hS} (p : ∀ i, Z i ⟶ X)
     (hp : IsFpqcCovering B S hS fun i ↦ (p i).hom)
-    {F : Modules.{u, u} B S hS X.1 X.2} {K K' : Subobject F}
+    {F : Modules.{u, u} B S hS X.obj X.property} {K K' : Subobject F}
     (h : ∀ i, quotientRestrict (p i) K ≤ quotientRestrict (p i) K') : K ≤ K' := by
   have hzero : K.arrow ≫ cokernel.π K'.arrow = 0 :=
     eq_zero_of_modulePullback_map_eq_zero_of_isFpqcCovering B S hS Z p hp _ fun i ↦
@@ -80,7 +78,7 @@ hypothesis on the quotients: the injectivity half of the bijection of Stacks 08I
 theorem eq_of_quotientRestrict_eq_of_isFpqcCovering {I : Type v} {X : AlgebraicSpaces B S hS}
     {Z : I → AlgebraicSpaces B S hS} (p : ∀ i, Z i ⟶ X)
     (hp : IsFpqcCovering B S hS fun i ↦ (p i).hom)
-    {F : Modules.{u, u} B S hS X.1 X.2} {K K' : Subobject F}
+    {F : Modules.{u, u} B S hS X.obj X.property} {K K' : Subobject F}
     (h : ∀ i, quotientRestrict (p i) K = quotientRestrict (p i) K') : K = K' :=
   le_antisymm (le_of_quotientRestrict_le_of_isFpqcCovering p hp fun i ↦ (h i).le)
     (le_of_quotientRestrict_le_of_isFpqcCovering p hp fun i ↦ (h i).ge)
@@ -90,7 +88,7 @@ covering. -/
 theorem eq_of_quotientRestrictOver_eq_of_isFpqcCovering {I : Type v}
     {X W : AlgebraicSpaces B S hS} {Z : I → AlgebraicSpaces B S hS}
     {a : W ⟶ X} {aZ : ∀ i, Z i ⟶ X} (p : ∀ i, Z i ⟶ W) (hp : ∀ i, p i ≫ a = aZ i)
-    (hcov : IsFpqcCovering B S hS fun i ↦ (p i).hom) (F : Modules.{u, u} B S hS X.1 X.2)
+    (hcov : IsFpqcCovering B S hS fun i ↦ (p i).hom) (F : Modules.{u, u} B S hS X.obj X.property)
     {K K' : Subobject ((modulePullback B S hS a).obj F)}
     (h : ∀ i, quotientRestrictOver (p i) (hp i) F K = quotientRestrictOver (p i) (hp i) F K') :
     K = K' := by
@@ -197,7 +195,7 @@ theorem CategoryTheory.Iso.map_comp_hom_eq_hom_comp_map_of_whisker {Cx Cw Cz₀ 
 
 section Coherence
 
-variable {X W P : AlgebraicSpaces B S hS} (a : W ⟶ X) (F : Modules.{u, u} B S hS X.1 X.2)
+variable {X W P : AlgebraicSpaces B S hS} (a : W ⟶ X) (F : Modules.{u, u} B S hS X.obj X.property)
 
 /-- The comparison along a composite, followed by the transport along an equality of the first
 factor, is the comparison along the other presentation. -/
@@ -226,7 +224,8 @@ theorem modulePullbackTriangle_rfl_trans_canonicalComparisonIso {Z₀ Z₁ : Alg
 the component of `AlgebraicGeometry.Space.modulePullbackTriangle` at the same equation. -/
 theorem pullbackComparison_hom_eq_modulePullbackTriangle_hom_app_of_eq
     {A P' : AlgebraicSpaces B S hS}
-    (g : P' ⟶ W) (p : W ⟶ A) (v : P' ⟶ A) (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (g : P' ⟶ W) (p : W ⟶ A) (v : P' ⟶ A) (hv : g ≫ p =
+        v) (M : Modules.{u, u} B S hS A.obj A.property) :
     (pullbackComparison B S hS g p v hv M).hom = (modulePullbackTriangle B S hS hv).hom.app M := by
   subst hv
   rw [pullbackComparison_rfl, modulePullbackTriangle_rfl]
@@ -236,7 +235,7 @@ theorem pullbackComparison_hom_eq_modulePullbackTriangle_hom_app_of_eq
 isomorphism `AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalComparisonIso`. -/
 theorem canonicalComparison_hom_eq_canonicalComparisonIso_hom_app {A Q R : AlgebraicSpaces B S hS}
     (r₀ : P ⟶ Q) (r₁ : P ⟶ R) (q₀ : Q ⟶ A) (q₁ : R ⟶ A) (w : r₀ ≫ q₀ = r₁ ≫ q₁)
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     (canonicalComparison r₀ r₁ q₀ q₁ w M).hom =
       (canonicalComparisonIso B S hS r₀ r₁ q₀ q₁ w).hom.app M :=
   (congrArg Iso.hom (canonicalComparisonIso_app B S hS r₀ r₁ q₀ q₁ w M)).symm
@@ -255,7 +254,7 @@ theorem modulePullback_map_quotient_comp_eq_pairComparison
     (hc : ModulePushforwardCoherence B S hS)
     {I : Type v} {X W : AlgebraicSpaces B S hS} {Z : I → AlgebraicSpaces B S hS}
     (a : W ⟶ X) {aZ : ∀ i, Z i ⟶ X} (p : ∀ i, Z i ⟶ W) (hp : ∀ i, p i ≫ a = aZ i)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (K : ∀ i, Subobject ((modulePullback B S hS (aZ i)).obj F))
     (hP : ∀ i j, pairSnd B S hS Z p i j ≫ aZ j = pairFst B S hS Z p i j ≫ aZ i) (i j : I)
     (σ : (modulePullback B S hS (pairFst B S hS Z p i j)).obj (cokernel (K i).arrow) ≅
@@ -305,8 +304,8 @@ theorem modulePullback_map_quotient_comp_eq_pairComparison
 /-- The kernel of an epimorphism `φ : a^*F ⟶ N` whose inverse image along `p` is the projection
 onto `aZ^*F / K`, up to an isomorphism, restricts along `p` to `K`. -/
 theorem quotientRestrictOver_kernelSubobject_eq {X W Z : AlgebraicSpaces B S hS} (a : W ⟶ X)
-    {aZ : Z ⟶ X} (p : Z ⟶ W) (hp : p ≫ a = aZ) (F : Modules.{u, u} B S hS X.1 X.2)
-    (K : Subobject ((modulePullback B S hS aZ).obj F)) {N : Modules.{u, u} B S hS W.1 W.2}
+    {aZ : Z ⟶ X} (p : Z ⟶ W) (hp : p ≫ a = aZ) (F : Modules.{u, u} B S hS X.obj X.property)
+    (K : Subobject ((modulePullback B S hS aZ).obj F)) {N : Modules.{u, u} B S hS W.obj W.property}
     (φ : (modulePullback B S hS a).obj F ⟶ N) [Epi φ]
     (e : (modulePullback B S hS p).obj N ≅ cokernel K.arrow)
     (hfac : (modulePullback B S hS p).map φ ≫ e.hom =
@@ -328,7 +327,7 @@ theorem exists_quotientRestrictOver_eq_of_isFpqcCovering (hc : ModulePushforward
     {I : Type v} {X W : AlgebraicSpaces B S hS} {Z : I → AlgebraicSpaces B S hS}
     (a : W ⟶ X) {aZ : ∀ i, Z i ⟶ X} (p : ∀ i, Z i ⟶ W) (hp : ∀ i, p i ≫ a = aZ i)
     (hcov : IsFpqcCovering B S hS fun i ↦ (p i).hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
     (K : ∀ i, Subobject ((modulePullback B S hS (aZ i)).obj F))
     (hK : ∀ i, (cokernel (K i).arrow).IsQuasicoherentOnSite)
     (hcompat : ∀ i j, quotientRestrictOver (pairFst B S hS Z p i j) rfl F (K i) =
@@ -441,12 +440,12 @@ def quotientSubfunctor (Q : ∀ T : SchemesOver D.Y, Set (Subobject (D.baseChang
       K ∈ Q T → D.quotientPullback m K ∈ Q T') :
     (SchemesOver D.Y)ᵒᵖ ⥤ Type (u + 1) where
   obj T := Q T.unop
-  map {_ _} m := ↾fun K ↦ ⟨D.quotientPullback m.unop K.1, hQ m.unop K.1 K.2⟩
+  map {_ _} m := ↾fun K ↦ ⟨D.quotientPullback m.unop K.val, hQ m.unop K.val K.property⟩
   map_id T := congrArg TypeCat.ofHom (funext fun K ↦
-    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.1))
+    Subtype.ext (D.quotientPullback_id (modulePushforwardCoherence B S hS) T.unop K.val))
   map_comp m n := congrArg TypeCat.ofHom (funext fun K ↦
     Subtype.ext (D.quotientPullback_comp (modulePushforwardCoherence B S hS)
-      n.unop m.unop K.1))
+      n.unop m.unop K.val))
 
 /-- The functor of quotients of Stacks 082N is the subfunctor cut out by its condition. -/
 theorem quotientsFunctor_eq_quotientSubfunctor :
@@ -486,8 +485,8 @@ theorem isSheafFor_quotientSubfunctor
     Presieve.IsSheafFor (D.quotientSubfunctor Q hQ) (Presieve.ofArrows U g) := by
   intro x hx
   set K : ∀ i, Subobject (D.baseChangeModule (U i)) := fun i ↦
-    (x (g i) (Presieve.ofArrows.mk i)).1 with hKdef
-  have hKmem : ∀ i, K i ∈ Q (U i) := fun i ↦ (x (g i) (Presieve.ofArrows.mk i)).2
+    (x (g i) (Presieve.ofArrows.mk i)).val with hKdef
+  have hKmem : ∀ i, K i ∈ Q (U i) := fun i ↦ (x (g i) (Presieve.ofArrows.mk i)).property
   have hcompat : ∀ i j,
       D.quotientPullback (D.toHomSituation.overlapTestFst (g i) (g j)) (K i) =
         D.quotientPullback (D.toHomSituation.overlapTestSnd (g i) (g j)) (K j) := fun i j ↦

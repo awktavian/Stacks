@@ -296,11 +296,11 @@ abbrev srcObj (n : ℤ) : SheafOfModules.{u} O :=
     (SheafOfModules.unit (O.over W))
 
 /-- **The enumeration of the generators of degree `n`.** -/
-abbrev srcIdx (n : ℤ) (k : Fin (S n).card) : GenIdx (U n) W := ((S n).equivFin.symm k).1
+abbrev srcIdx (n : ℤ) (k : Fin (S n).card) : GenIdx (U n) W := ((S n).equivFin.symm k).val
 
 /-- Each enumerated generator of degree `n` lies in `S n`. -/
 theorem srcIdx_mem (n : ℤ) (k : Fin (S n).card) : srcIdx U W S n k ∈ S n :=
-  ((S n).equivFin.symm k).2
+  ((S n).equivFin.symm k).property
 
 /-- The enumeration of the generators of degree `n` is injective. -/
 theorem srcIdx_injective (n : ℤ) : Function.Injective (srcIdx U W S n) := fun _ _ h =>

@@ -76,7 +76,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {A X W A' : AlgebraicSpaces B S hS} (g : W ⟶ X) (f : X ⟶ A) (b : A' ⟶ A)
-  (Z : ClosedSubspaces B S hS A.1)
+  (Z : ClosedSubspaces B S hS A.obj)
 
 /-- **The strict transform of a composite agrees with the iterated strict transform.**  Let
 `b : A' ⟶ A` be the blowing up of `A` in a closed subspace `Z`, let `f : X ⟶ A` and
@@ -90,43 +90,43 @@ Both are blowing ups of `W` — the first in `(g ≫ f)⁻¹Z`, the second in `g
 blowing up in a given centre is unique up to isomorphism over the base, which is the
 isomorphism produced. -/
 theorem exists_iso_strictTransformSpace_comp_iterated (hb : IsBlowupAlong B S hS Z b) :
-    ∃ e : strictTransformSpace B S hS (g ≫ f) b (preimageClosedSubspace b Z).1 ≅
+    ∃ e : strictTransformSpace B S hS (g ≫ f) b (preimageClosedSubspace b Z).val ≅
         strictTransformSpace B S hS g
-          (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+          (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
             strictTransformPullbackToSource B S hS f b)
           (preimageClosedSubspace
-            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
               strictTransformPullbackToSource B S hS f b)
-            (preimageClosedSubspace f Z)).1,
+            (preimageClosedSubspace f Z)).val,
       e.hom ≫ (strictTransformSpaceι B S hS g
-            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
               strictTransformPullbackToSource B S hS f b)
             (preimageClosedSubspace
-              (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+              (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
                 strictTransformPullbackToSource B S hS f b)
-              (preimageClosedSubspace f Z)).1 ≫
+              (preimageClosedSubspace f Z)).val ≫
           strictTransformPullbackToSource B S hS g
-            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+            (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
               strictTransformPullbackToSource B S hS f b)) =
-        strictTransformSpaceι B S hS (g ≫ f) b (preimageClosedSubspace b Z).1 ≫
+        strictTransformSpaceι B S hS (g ≫ f) b (preimageClosedSubspace b Z).val ≫
           strictTransformPullbackToSource B S hS (g ≫ f) b := by
   -- the strict transform of `f`, which is the blowing up of `X` in `f⁻¹Z`
   have hbX : IsBlowupAlong B S hS (preimageClosedSubspace f Z)
-      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+      (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackToSource B S hS f b) :=
     isBlowupAlong_strictTransform B S hS f b Z hb
   -- the two blowing ups of `W`
   have h₁ : IsBlowupAlong B S hS (preimageClosedSubspace (g ≫ f) Z)
-      (strictTransformSpaceι B S hS (g ≫ f) b (preimageClosedSubspace b Z).1 ≫
+      (strictTransformSpaceι B S hS (g ≫ f) b (preimageClosedSubspace b Z).val ≫
         strictTransformPullbackToSource B S hS (g ≫ f) b) :=
     isBlowupAlong_strictTransform B S hS (g ≫ f) b Z hb
   have h₂ := isBlowupAlong_strictTransform B S hS g
-    (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).1 ≫
+    (strictTransformSpaceι B S hS f b (preimageClosedSubspace b Z).val ≫
       strictTransformPullbackToSource B S hS f b) (preimageClosedSubspace f Z) hbX
   -- the two centres are the same closed subspace of `W`
   have hcentre : preimageClosedSubspace (g ≫ f) Z =
       preimageClosedSubspace g (preimageClosedSubspace f Z) :=
-    Subtype.ext (Subfunctor.preimage_comp Z.1 g.hom f.hom)
+    Subtype.ext (Subfunctor.preimage_comp Z.val g.hom f.hom)
   rw [hcentre] at h₁
   obtain ⟨e, he⟩ := IsBlowupAlong.exists_iso h₁ h₂
   exact ⟨e, he⟩

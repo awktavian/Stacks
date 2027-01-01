@@ -505,7 +505,7 @@ composition, at the level of sheaves of sets — at an arbitrary sheaf in place 
 sheaf; the structure-sheaf case follows from it through
 `AlgebraicGeometry.Space.structureSharpSet_eq_unit`. -/
 theorem smallEtaleSetRestrictionAdjunction_unit_comp_app
-    (P : Sheaf (SmallEtale.topology B S hS C.1) (Type u)) :
+    (P : Sheaf (SmallEtale.topology B S hS C.obj) (Type u)) :
     (smallEtaleSetRestrictionAdjunction B S hS g hg).unit.app P ≫
         (smallEtaleDirectImage B S hS g).map
           ((smallEtaleSetRestrictionAdjunction B S hS h hh).unit.app

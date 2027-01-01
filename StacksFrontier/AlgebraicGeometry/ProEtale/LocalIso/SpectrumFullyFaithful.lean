@@ -64,13 +64,13 @@ private lemma specLocalRingedMap_stalk_isIso
     (A B : Type u) [CommRing A] [CommRing B] [Algebra A B]
     (hB : Algebra.IdentifiesLocalRings A B) (q : Spec (CommRingCat.of B)) :
     IsIso ((Spec.map (CommRingCat.ofHom (algebraMap A B))).toLRSHom.stalkMap q) := by
-  show IsIso ((Spec.sheafedSpaceMap (CommRingCat.ofHom (algebraMap A B))).hom.stalkMap q)
+  change IsIso ((Spec.sheafedSpaceMap (CommRingCat.ofHom (algebraMap A B))).hom.stalkMap q)
   let p : PrimeSpectrum B := q
   let f : CommRingCat.of A ⟶ CommRingCat.of B :=
     CommRingCat.ofHom (algebraMap A B)
   let pA : PrimeSpectrum A := PrimeSpectrum.comap f.hom p
-  have : p.asIdeal.IsPrime := p.2
-  have : pA.asIdeal.IsPrime := pA.2
+  have : p.asIdeal.IsPrime := p.isPrime
+  have : pA.asIdeal.IsPrime := pA.isPrime
   rw [← AlgebraicGeometry.localRingHom_comp_stalkIso f p]
   let α := CommRingCat.ofHom
     (StructureSheaf.stalkIso (CommRingCat.of A)
@@ -82,7 +82,7 @@ private lemma specLocalRingedMap_stalk_isIso
   have : IsIso α := (ConcreteCategory.isIso_iff_bijective _).2 (RingEquiv.bijective _)
   have : IsIso β := (ConcreteCategory.isIso_iff_bijective _).2 (hB p.asIdeal)
   have : IsIso γ := (ConcreteCategory.isIso_iff_bijective _).2 (RingEquiv.bijective _)
-  show IsIso (α ≫ β ≫ γ)
+  change IsIso (α ≫ β ≫ γ)
   exact IsIso.comp_isIso
 
 /-- If `A → B` identifies local rings, the structure sheaf of `Spec B` is the inverse image of
@@ -119,7 +119,7 @@ private theorem algHom_eq_of_specTopMap_eq
       exact f.commutes a
     calc
       _ = F.map ((CommRingCat.ofHom f.toRingHom : RB ⟶ RC).op ≫ ab.op) := by
-        show F.map _ ≫ F.map ab.op = _
+        change F.map _ ≫ F.map ab.op = _
         simp
       _ = F.map (ab ≫ CommRingCat.ofHom f.toRingHom).op := by simp
       _ = F.map ac.op := by rw [hf]
@@ -153,35 +153,35 @@ theorem existsUnique_algHom_of_specTopMap_over
   let p : Y ⟶ X := (Spec.map ab).toLRSHom
   let q : Z ⟶ X := (Spec.map ac).toLRSHom
   have : IsIso (inverseImageStructureMap p) := by
-    show IsIso (inverseImageStructureMap (Spec.map ab).toLRSHom)
+    change IsIso (inverseImageStructureMap (Spec.map ab).toLRSHom)
     exact specMap_inverseImageStructureMap_isIso A B hB
   have hgbase : g ≫ p.base = q.base := hg
   have hbij := bijective_forgetToTop_morphism_over p q
   obtain ⟨m, hm⟩ := hbij.2 ⟨g, hgbase⟩
-  have hmBase : m.1.base = g := congrArg Subtype.val hm
-  let φop := F.preimage m.1
+  have hmBase : m.val.base = g := congrArg Subtype.val hm
+  let φop := F.preimage m.val
   let φ : RB ⟶ RC := φop.unop
-  have hmapφ : F.map φ.op = m.1 := F.map_preimage m.1
+  have hmapφ : F.map φ.op = m.val := F.map_preimage m.val
   have habφ : ab ≫ φ = ac := by
     apply Quiver.Hom.op_inj
     exact (Functor.map_injective F) (by
       calc
         F.map (ab ≫ φ).op = F.map (φ.op ≫ ab.op) := by simp
         _ = F.map φ.op ≫ F.map ab.op := F.map_comp _ _
-        _ = m.1 ≫ p := by
+        _ = m.val ≫ p := by
           rw [hmapφ]
           rfl
-        _ = q := m.2
+        _ = q := m.property
         _ = F.map ac.op := rfl)
   have hscalar : φ.hom.comp (algebraMap A B) = algebraMap A C := by
     simpa [ab, ac, RA, RB, RC] using congrArg CommRingCat.Hom.hom habφ
   let f : B →ₐ[A] C :=
     { toRingHom := φ.hom
       commutes' := fun a => by
-        show φ.hom (algebraMap A B a) = algebraMap A C a
+        change φ.hom (algebraMap A B a) = algebraMap A C a
         exact DFunLike.congr_fun hscalar a }
   have htop : Spec.topMap (CommRingCat.ofHom f.toRingHom) = g := by
-    show (F.map φ.op).base = g
+    change (F.map φ.op).base = g
     rw [hmapφ]
     exact hmBase
   exact ⟨f, htop, fun f' hf' => algHom_eq_of_specTopMap_eq hB (hf'.trans htop.symm)⟩

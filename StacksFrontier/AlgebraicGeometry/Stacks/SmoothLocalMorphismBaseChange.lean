@@ -14,6 +14,7 @@ public import StacksFrontier.CategoryTheory.TwoFibreProduct.CancelSndTwoFibrePro
 public import StacksFrontier.CategoryTheory.TwoFibreProduct.InducedBicategory
 public import StacksFrontier.CategoryTheory.TwoFibreProduct.IsTwoFibreProductOfEquivalence
 public import StacksFrontier.CategoryTheory.TwoFibreProduct.Swap
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Base change of a property of 1-morphisms of algebraic stacks
@@ -302,24 +303,24 @@ theorem hasPropertyOnSomeSmoothDiagram_baseChange_of_isRepresentableByAlgebraicS
     isRelativelySmooth_baseChange.{u, u, u + 1} B S hS (fibredCategory B S hS V) 𝒴 𝒯 b c E hE hb
   obtain ⟨V₁, hV₁, ⟨eE⟩⟩ := isRepresentableByAlgebraicSpace_twoFibreProduct B S hS 𝒴 𝒯
     (fibredCategory B S hS V) c.hom b.hom hb.1 ⟨T₀, hT₀, ⟨e𝒯⟩⟩
-  have hMorRep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS h).1.hom :=
+  have hMorRep : IsRepresentableByAlgebraicSpaces B S hS (associatedMap B S hS h).val.hom :=
     isRepresentableByAlgebraicSpaces_of_isRepresentableByAlgebraicSpace B S hS
-      (associatedMap B S hS h).1
+      (associatedMap B S hS h).val
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS U hU)
       (isRepresentableByAlgebraicSpace_fibredCategory B S hS V hV)
-  set F' := twoFibreProductSquare.{u, u, u + 1, u + 1} E.snd (associatedMap B S hS h).1
+  set F' := twoFibreProductSquare.{u, u, u + 1, u + 1} E.snd (associatedMap B S hS h).val
     with hF'def
   obtain ⟨A, hA, ⟨eA⟩⟩ := isRepresentableByAlgebraicSpace_twoFibreProduct B S hS
     (fibredCategory B S hS V) E.pt (fibredCategory B S hS U) E.snd.hom
-    (associatedMap B S hS h).1.hom hMorRep ⟨V₁, hV₁, ⟨eE⟩⟩
+    (associatedMap B S hS h).val.hom hMorRep ⟨V₁, hV₁, ⟨eE⟩⟩
   have hFib : (twoFibreProductStructureFunctor B S hS E.pt (fibredCategory B S hS U)
-      (fibredCategory B S hS V) E.snd (associatedMap B S hS h).1).IsFibered :=
+      (fibredCategory B S hS V) E.snd (associatedMap B S hS h).val).IsFibered :=
     F'.pt.isFiberedInGroupoids.isFibered
   have hPTop : P (representingMap B S hS F'.pt E.pt A V₁ eA eE F'.fst) :=
     prop_representingMap_fst B S hS P E.pt (fibredCategory B S hS U)
       (fibredCategory B S hS V) V₁ U V A hV₁ hU hV hA eE
       (StacksRepresentableCFG.EquivalenceOver.refl _)
-      (StacksRepresentableCFG.EquivalenceOver.refl _) E.snd (associatedMap B S hS h).1 eA
+      (StacksRepresentableCFG.EquivalenceOver.refl _) E.snd (associatedMap B S hS h).val eA
       (by rwa [representingMap_associatedMap B S hS U V h])
   set D := twoFibreProductSquare.{u, u, u + 1, u + 1} K.snd a with hDdef
   have hD : Bicategory.IsTwoFibreProduct D :=
@@ -338,14 +339,14 @@ theorem hasPropertyOnSomeSmoothDiagram_baseChange_of_isRepresentableByAlgebraicS
       (cancelSndSquare.{u, u, u + 1, u + 1} c f a (a ≫ f) (Iso.refl _)) :=
     isTwoFibreProduct_cancelSndSquare.{u, u, u + 1, u + 1} c f a (a ≫ f) (Iso.refl _)
   have hLF : Bicategory.IsTwoFibreProduct
-      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1 (a ≫ f) η) :=
-    isTwoFibreProduct_cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1
+      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val (a ≫ f) η) :=
+    isTwoFibreProduct_cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val
       (a ≫ f) η
   have cPre : Bicategory.TwoCommSq.PreHom
-      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1 (a ≫ f) η)
+      (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val (a ≫ f) η)
       (cancelSndSquare.{u, u, u + 1, u + 1} c f a (a ≫ f) (Iso.refl _)) :=
     Quotient.out
-      (hLD.from (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).1 (a ≫ f) η))
+      (hLD.from (cancelSndSquare.{u, u, u + 1, u + 1} c b (associatedMap B S hS h).val (a ≫ f) η))
   have hcEq : Functor.IsEquivalence cPre.hom.hom.toFunctor :=
     Bicategory.isEquivalence_of_isTwoFibreProduct hLF hLD cPre
   have hcomp : IsRelativelySmooth.{u, u, u + 1} B S hS (cPre.hom ≫ D.fst) :=
@@ -358,7 +359,7 @@ theorem hasPropertyOnSomeSmoothDiagram_baseChange_of_isRepresentableByAlgebraicS
       cPre.isoFst
     have hleft : representingMap B S hS (fibredCategory B S hS A) 𝒯 A T₀
         (StacksRepresentableCFG.EquivalenceOver.refl _) e𝒯
-        ((associatedMap B S hS (representingMap B S hS F'.pt E.pt A V₁ eA eE F'.fst)).1 ≫
+        ((associatedMap B S hS (representingMap B S hS F'.pt E.pt A V₁ eA eE F'.fst)).val ≫
           (equivalenceOverInvMap B S hS (𝒳 := E.pt) V₁ eE ≫ E.fst))
         = representingMap B S hS F'.pt E.pt A V₁ eA eE F'.fst ≫
           representingMap B S hS E.pt 𝒯 V₁ T₀ eE e𝒯 E.fst := by
@@ -452,7 +453,7 @@ theorem hasPropertyOnSomeSmoothDiagram_of_comp_twoIso
   refine ⟨U, V, hU, hV, a ≫ w, b ≫ s, h, ⟨?_⟩,
     isRelativelySmooth_comp B S hS a w ha hw, ?_,
     isRelativelySmooth_comp B S hS b s hb hs, hPh⟩
-  · exact (Bicategory.associator (associatedMap B S hS h).1 b s).symm ≪≫
+  · exact (Bicategory.associator (associatedMap B S hS h).val b s).symm ≪≫
       Bicategory.whiskerRightIso η s ≪≫ Bicategory.associator a f₁ s ≪≫
       Bicategory.whiskerLeftIso a θ ≪≫ (Bicategory.associator a w f₂).symm
   · exact isSurjectiveOnObjects_comp B S hS (fibredCategory B S hS U).val.p 𝒜.val.p 𝒜'.val.p

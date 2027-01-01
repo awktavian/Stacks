@@ -415,8 +415,8 @@ quasi-coherent module `𝒢` below `y` (`AlgebraicGeometry.Stack.liftedPiSection
 latter has no higher cohomology (**Stacks 03FJ**). -/
 theorem isZero_cechCohomology_overPostLiftHypercover (y : 𝒳)
     (G : PreZeroHypercover.{u} (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y))))
-    (hG : IsOverStandardCovering .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).1
-      ((p ⋙ Over.forget (B.obj hS)).obj y).2 G)
+    (hG : IsOverStandardCovering .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).obj
+      ((p ⋙ Over.forget (B.obj hS)).obj y).property G)
     (n : ℕ) (hn : 0 < n) :
     IsZero (Stacks.CechSite.cechCohomology (overPostLiftHypercover B S hS p hp y G)
       F.presheaf n) := by
@@ -451,8 +451,9 @@ theorem isInheritedTopology_fppf :
 covering family of `𝒳`.** -/
 theorem overPostLiftHypercover_sieve₀_mem (y : 𝒳)
     (G : PreZeroHypercover.{u} (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y))))
-    (hG : G.sieve₀ ∈ overTopology .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).1
-      ((p ⋙ Over.forget (B.obj hS)).obj y).2 (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y)))) :
+    (hG : G.sieve₀ ∈ overTopology .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).obj
+      ((p ⋙ Over.forget (B.obj hS)).obj y).property
+          (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y)))) :
     (overPostLiftHypercover B S hS p hp y G).sieve₀ ∈
       BigFppfOver.associatedTopology B S hS p .fppf y := by
   have hJ : Functor.IsInheritedTopology.{u} p (B.topology.over (B.obj hS))
@@ -471,7 +472,7 @@ theorem overPostLiftHypercover_sieve₀_mem (y : 𝒳)
   have h2 := Over.w (overPostLiftIso B S hS p hp y (G.X i)).inv
   change (overPostLiftIso B S hS p hp y (G.X i)).inv.left ≫
     (p.map (overPostLiftHom B S hS p hp y (G.X i))).left = (G.X i).hom at h2
-  show a ≫ (G.f i).left = (a ≫ (overPostLiftIso B S hS p hp y (G.X i)).inv.left) ≫
+  change a ≫ (G.f i).left = (a ≫ (overPostLiftIso B S hS p hp y (G.X i)).inv.left) ≫
     (p.map (overPostLiftHom B S hS p hp y (G.X i))).left
   rw [Category.assoc, h2, h1]
 
@@ -480,8 +481,8 @@ lying over an affine scheme `U` contains the lift of a standard fppf covering of
 theorem exists_overPostLiftHypercover_le (y : 𝒳) (hy : IsAffineOver B S hS (p.obj y))
     (R : Sieve y) (hR : R ∈ BigFppfOver.associatedTopology B S hS p .fppf y) :
     ∃ G : PreZeroHypercover.{u} (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y))),
-      IsOverStandardCovering .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).1
-        ((p ⋙ Over.forget (B.obj hS)).obj y).2 G ∧
+      IsOverStandardCovering .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).obj
+        ((p ⋙ Over.forget (B.obj hS)).obj y).property G ∧
       (overPostLiftHypercover B S hS p hp y G).sieve₀ ≤ R := by
   have hJ : Functor.IsInheritedTopology.{max v w} p (B.topology.over (B.obj hS))
       (BigFppfOver.associatedTopology B S hS p .fppf) := isInheritedTopology_fppf B S hS p hp
@@ -490,13 +491,13 @@ theorem exists_overPostLiftHypercover_le (y : 𝒳) (hy : IsAffineOver B S hS (p
   let T := Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y))
   have hR₀ : (Sieve.overEquiv T).symm
       (Sieve.overEquiv (p.obj y) (R.functorPushforward p)) ∈
-        overTopology .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).1
-          ((p ⋙ Over.forget (B.obj hS)).obj y).2 T := by
-    show _ ∈ (B.topology.over ((p ⋙ Over.forget (B.obj hS)).obj y)) T
+        overTopology .fppf B ((p ⋙ Over.forget (B.obj hS)).obj y).obj
+          ((p ⋙ Over.forget (B.obj hS)).obj y).property T := by
+    change _ ∈ (B.topology.over ((p ⋙ Over.forget (B.obj hS)).obj y)) T
     rw [GrothendieckTopology.mem_over_iff, (Sieve.overEquiv T).apply_symm_apply]
     exact hR
   obtain ⟨G', hGstd, hGle'⟩ := overStandardCoverings_cofinal .fppf B _ _ T hy _ hR₀
-  let G : PreZeroHypercover.{u} (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y))) := G'.1
+  let G : PreZeroHypercover.{u} (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj y))) := G'.val
   have hGle : G.sieve₀ ≤ (Sieve.overEquiv T).symm
       (Sieve.overEquiv (p.obj y) (R.functorPushforward p)) := hGle'
   refine ⟨G, hGstd, ?_⟩
@@ -513,12 +514,12 @@ theorem exists_overPostLiftHypercover_le (y : 𝒳) (hy : IsAffineOver B S hS (p
   let Φ := overPostEquivalence B S hS p hp y
   let m₀ : G.X i ⟶ Φ.functor.obj (Over.mk φ) :=
     Over.homMk k.left (by
-      show k.left ≫ (p.map φ).left = (G.X i).hom
+      change k.left ≫ (p.map φ).left = (G.X i).hom
       exact hkl.symm.trans h1)
   let m : Φ.inverse.obj (G.X i) ⟶ Over.mk φ :=
     Φ.fullyFaithfulFunctor.preimage ((overPostLiftIso B S hS p hp y (G.X i)).hom ≫ m₀)
   have hm : m.left ≫ φ = overPostLiftHom B S hS p hp y (G.X i) := Over.w m
-  show R.arrows (overPostLiftHom B S hS p hp y (G.X i))
+  change R.arrows (overPostLiftHom B S hS p hp y (G.X i))
   rw [← hm]
   exact R.downward_closed hφ m.left
 
@@ -539,9 +540,9 @@ def standardLiftCoverings (x : 𝒳) :
     Set { E : PreZeroHypercover.{u} x //
       E.sieve₀ ∈ BigFppfOver.associatedTopology B S hS p .fppf x } :=
   {E | ∃ G : PreZeroHypercover.{u} (Over.mk (𝟙 ((p ⋙ Over.forget (B.obj hS)).obj x))),
-    IsOverStandardCovering .fppf B ((p ⋙ Over.forget (B.obj hS)).obj x).1
-      ((p ⋙ Over.forget (B.obj hS)).obj x).2 G ∧
-      E.1 = overPostLiftHypercover B S hS p hp x G}
+    IsOverStandardCovering .fppf B ((p ⋙ Over.forget (B.obj hS)).obj x).obj
+      ((p ⋙ Over.forget (B.obj hS)).obj x).property G ∧
+      E.val = overPostLiftHypercover B S hS p hp x G}
 
 /-- Lying over an affine scheme is invariant under isomorphism. -/
 theorem isAffineOver_of_iso {z z' : 𝒳} (e : z ≅ z') (h : IsAffineOver B S hS (p.obj z)) :

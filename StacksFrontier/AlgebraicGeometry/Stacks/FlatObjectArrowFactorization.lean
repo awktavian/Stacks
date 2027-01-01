@@ -55,7 +55,7 @@ theorem exists_etaleFamily_fibre_lift {𝒳 𝒴 : AlgebraicStacks.{u, w} B S hS
     ∃ (I : Type (u + 1)) (W : I → B.Schemes) (e : ∀ i, W i ⟶ U.left),
       (∀ i, Etale (B.inclusion.map (e i))) ∧
       (∀ t : B.inclusion.obj U.left, ∃ i, t ∈ Set.range (B.inclusion.map (e i))) ∧
-      ∀ i, ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.1),
+      ∀ i, ∃ (x : 𝒳.val.val.obj) (α : (CatFiberedInGroupoids.homFunctor f.hom).obj x ⟶ y.val),
         𝒴.val.val.p.IsHomLift
           (Over.homMk (e i) : (Over.mk (e i ≫ U.hom) : BigFppfOver B S hS) ⟶ U) α := by
   obtain ⟨T, m, hmsm, hmsurj, z, φ, hφ⟩ :=

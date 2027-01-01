@@ -110,15 +110,15 @@ public theorem overStandardCoverings_covObjects :
     ∀ {U : Over (base B S hS)}
       (E : { E : PreZeroHypercover.{u} U // E.sieve₀ ∈ overTopology τ B S hS U })
       (hE : E ∈ overStandardCoverings τ B S hS U),
-      U ∈ overAffineObjects τ B S hS ∧ (∀ i, E.1.X i ∈ overAffineObjects τ B S hS) ∧
-        ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) :=
+      U ∈ overAffineObjects τ B S hS ∧ (∀ i, E.val.X i ∈ overAffineObjects τ B S hS) ∧
+        ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) :=
               overStandardCoverings_hasProducts τ B S hS E hE
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ overAffineObjects τ B S hS := by
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ overAffineObjects τ B S hS := by
   intro U E hE
   obtain ⟨hU, hX⟩ := IsOverStandardCovering.isAffine τ B S hS hE
-  exact ⟨hU, hX, fun p i ↦ isAffine_overScheme_piObj τ B S hS hU E.1 hX p i⟩
+  exact ⟨hU, hX, fun p i ↦ isAffine_overScheme_piObj τ B S hS hU E.val hX p i⟩
 
 end AlgebraicGeometry
 

@@ -133,10 +133,10 @@ namespace AlgebraicGeometry.Space
 section ChartAtlas
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -153,7 +153,7 @@ The two morphisms have the same composite with the chart of `X`, so the universa
 (`AlgebraicGeometry.Space.chartRelationLift`), and the chart of the quotient sheaf identifies
 the two projections of the relation. -/
 theorem chartRelativeSpecSiteMap_comp_quotientChart
-    {W : SmallEtale B S hS X.1} (hW : B.Contains (chartRelativeSpec B S hS X A hA W))
+    {W : SmallEtale B S hS X.obj} (hW : B.Contains (chartRelativeSpec B S hS X A hA W))
     (a b : W ⟶ V₂) :
     yoneda.map (chartRelativeSpecSiteMap B S hS X A hA a hW hV₂) ≫
         Stacks.Groupoids.quotientChart (BigFppfOver.topology B S hS)
@@ -179,7 +179,7 @@ theorem chartRelativeSpecSiteMap_comp_quotientChart
       (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂)
       (prod.lift_snd _ _) (prod.lift_fst _ _)]
 
-variable {W₂ : SmallEtale B S hS X.1}
+variable {W₂ : SmallEtale B S hS X.obj}
     (hW₂ : B.Contains (chartRelativeSpec B S hS X A hA W₂)) (m : W₂ ⟶ V₂)
 
 /-- **The atlas of `X' = \underline{Spec}_X(A)` at a second chart.**  For a morphism of étale
@@ -243,9 +243,9 @@ theorem presheafEtale_chartRelativeSpecQuotientChartAtlas :
     (isPullback_chartRelativeSpecQuotientChartAtlas B S hS X A hA pr₁ pr₂ hsq hsurj hV' hV₂ hV''
       hW₂ m).flip W₂.property
 
-variable {W' : SmallEtale B S hS X.1} (qr₁ qr₂ : W' ⟶ W₂)
-    (hsq' : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map qr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map qr₂)) W₂.obj.hom W₂.obj.hom)
+variable {W' : SmallEtale B S hS X.obj} (qr₁ qr₂ : W' ⟶ W₂)
+    (hsq' : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map qr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map qr₂)) W₂.obj.hom W₂.obj.hom)
     (hW' : B.Contains (chartRelativeSpec B S hS X A hA W'))
 
 include hsq in
@@ -288,7 +288,7 @@ theorem isPullback_chartRelativeSpecQuotientChartAtlas_self :
   have hleg : yoneda.map (chartRelativeSpecSiteMap B S hS X A hA qr₁ hW' hW₂) ≫
         yoneda.map (chartRelativeSpecSiteToChart B S hS X A hA W₂ hW₂) =
       yoneda.map (chartRelativeSpecSiteToChart B S hS X A hA W' hW') ≫
-        yoneda.map ((SmallEtale.toOver B S hS X.1).map qr₁) := by
+        yoneda.map ((SmallEtale.toOver B S hS X.obj).map qr₁) := by
     rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_comp,
       (isPullback_chartRelativeSpecSiteMap B S hS X A hA qr₁ hW' hW₂).w]
   rw [hleg, hsqr.w]
@@ -332,13 +332,13 @@ end ChartAtlas
 section Comparison
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ W' W₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ W' W₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
     (qr₁ qr₂ : W' ⟶ W₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
-    (hsq' : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map qr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map qr₂)) W₂.obj.hom W₂.obj.hom)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (hsq' : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map qr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map qr₂)) W₂.obj.hom W₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -396,7 +396,7 @@ theorem exists_iso_chartRelativeSpecQuotient_of_chartHom (m : W₂ ⟶ V₂) :
         chartRelativeSpecSiteToSpace B S hS X A hA W₂ hW₂ := by
     rw [chartRelativeSpecSiteMap_comp_chartRelativeSpecSiteToSpace,
       chartRelativeSpecSiteMap_comp_chartRelativeSpecSiteToSpace]
-  obtain ⟨d₀, -, huniq⟩ := hdesc X.1 X.property.isSheaf
+  obtain ⟨d₀, -, huniq⟩ := hdesc X.obj X.property.isSheaf
     (chartRelativeSpecSiteToSpace B S hS X A hA W₂ hW₂) hk
   have h₁ : chartRelativeSpecQuotientChartAtlas B S hS X A hA pr₁ pr₂ hV' hV₂ hW₂ m ≫
       (e₀.hom ≫ (chartRelativeSpecQuotientHom B S hS X A hA qr₁ qr₂ hsq' hW' hW₂ hW'').hom) =
@@ -415,9 +415,9 @@ theorem exists_iso_chartRelativeSpecQuotient_of_chartHom (m : W₂ ⟶ V₂) :
       hV'' hW₂ m).w
   exact (huniq _ h₁).trans (huniq _ h₂).symm
 
-variable {Z' Z : SmallEtale B S hS X.1} (zr₁ zr₂ : Z' ⟶ Z)
-    (hsqz : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map zr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map zr₂)) Z.obj.hom Z.obj.hom)
+variable {Z' Z : SmallEtale B S hS X.obj} (zr₁ zr₂ : Z' ⟶ Z)
+    (hsqz : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map zr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map zr₂)) Z.obj.hom Z.obj.hom)
     (hsurjz : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       Z.obj.hom)
@@ -476,13 +476,13 @@ theorem SmallEtale.isPullback_prod (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u)
       U.obj.hom V.obj.hom :=
   U.property.rep.isPullback' V.obj.hom
 
-variable (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ W' W₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+variable (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ W' W₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
     (qr₁ qr₂ : W' ⟶ W₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
-    (hsq' : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map qr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map qr₂)) W₂.obj.hom W₂.obj.hom)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (hsq' : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map qr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map qr₂)) W₂.obj.hom W₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -497,7 +497,7 @@ the second projection is the base change of the first chart along the second. -/
 theorem presheafSurjective_prodObj_hom :
     MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
-      (SmallEtale.prodObj B S hS X.1 V₂ W₂).obj.hom := by
+      (SmallEtale.prodObj B S hS X.obj V₂ W₂).obj.hom := by
   have := surjective_isStableUnderComposition.{u}
   have : (MorphismProperty.inverseImage (@Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).IsStableUnderComposition :=
@@ -508,13 +508,13 @@ theorem presheafSurjective_prodObj_hom :
     MorphismProperty.relative_isStableUnderComposition _
   have hsnd : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map
-        (SmallEtale.prodSnd B S hS X.1 V₂ W₂))) :=
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map
+        (SmallEtale.prodSnd B S hS X.obj V₂ W₂))) :=
     (MorphismProperty.relative_isStableUnderBaseChange _).of_isPullback
-      (SmallEtale.isPullback_prod B S hS X.1 V₂ W₂) hsurj
-  have hcomp : (SmallEtale.prodObj B S hS X.1 V₂ W₂).obj.hom =
-      yoneda.map ((SmallEtale.toOver B S hS X.1).map
-        (SmallEtale.prodSnd B S hS X.1 V₂ W₂)) ≫ W₂.obj.hom := rfl
+      (SmallEtale.isPullback_prod B S hS X.obj V₂ W₂) hsurj
+  have hcomp : (SmallEtale.prodObj B S hS X.obj V₂ W₂).obj.hom =
+      yoneda.map ((SmallEtale.toOver B S hS X.obj).map
+        (SmallEtale.prodSnd B S hS X.obj V₂ W₂)) ≫ W₂.obj.hom := rfl
   rw [hcomp]
   exact MorphismProperty.comp_mem _ _ _ hsnd hsurj'
 
@@ -538,29 +538,29 @@ containment hypotheses are of exactly the shape the construction of the relative
 itself carries, and are the only thing that keeps this from being unconditional. -/
 theorem exists_iso_chartRelativeSpecQuotient_of_contains_prod
     (hZ : B.Contains (chartRelativeSpec B S hS X A hA
-      (SmallEtale.prodObj B S hS X.1 V₂ W₂)))
-    (hZ' : B.Contains (chartRelativeSpec B S hS X A hA (SmallEtale.prodObj B S hS X.1
-      (SmallEtale.prodObj B S hS X.1 V₂ W₂) (SmallEtale.prodObj B S hS X.1 V₂ W₂))))
+      (SmallEtale.prodObj B S hS X.obj V₂ W₂)))
+    (hZ' : B.Contains (chartRelativeSpec B S hS X A hA (SmallEtale.prodObj B S hS X.obj
+      (SmallEtale.prodObj B S hS X.obj V₂ W₂) (SmallEtale.prodObj B S hS X.obj V₂ W₂))))
     (hZ'' : B.Contains (chartRelativeSpec B S hS X A hA (Limits.pullback
-      (SmallEtale.prodFst B S hS X.1 (SmallEtale.prodObj B S hS X.1 V₂ W₂)
-        (SmallEtale.prodObj B S hS X.1 V₂ W₂))
-      (SmallEtale.prodSnd B S hS X.1 (SmallEtale.prodObj B S hS X.1 V₂ W₂)
-        (SmallEtale.prodObj B S hS X.1 V₂ W₂))))) :
+      (SmallEtale.prodFst B S hS X.obj (SmallEtale.prodObj B S hS X.obj V₂ W₂)
+        (SmallEtale.prodObj B S hS X.obj V₂ W₂))
+      (SmallEtale.prodSnd B S hS X.obj (SmallEtale.prodObj B S hS X.obj V₂ W₂)
+        (SmallEtale.prodObj B S hS X.obj V₂ W₂))))) :
     ∃ e : chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'' ≅
         chartRelativeSpecQuotient B S hS X A hA qr₁ qr₂ hsq' hW' hW₂ hW'',
       e.hom ≫ chartRelativeSpecQuotientHom B S hS X A hA qr₁ qr₂ hsq' hW' hW₂ hW'' =
         chartRelativeSpecQuotientHom B S hS X A hA pr₁ pr₂ hsq hV' hV₂ hV'' :=
   exists_iso_chartRelativeSpecQuotient_of_common_chart B S hS X A hA pr₁ pr₂ qr₁ qr₂
     hsq hsq' hsurj hsurj' hV' hV₂ hV'' hW' hW₂ hW''
-    (SmallEtale.prodFst B S hS X.1 (SmallEtale.prodObj B S hS X.1 V₂ W₂)
-      (SmallEtale.prodObj B S hS X.1 V₂ W₂))
-    (SmallEtale.prodSnd B S hS X.1 (SmallEtale.prodObj B S hS X.1 V₂ W₂)
-      (SmallEtale.prodObj B S hS X.1 V₂ W₂))
-    (SmallEtale.isPullback_prod B S hS X.1 (SmallEtale.prodObj B S hS X.1 V₂ W₂)
-      (SmallEtale.prodObj B S hS X.1 V₂ W₂))
+    (SmallEtale.prodFst B S hS X.obj (SmallEtale.prodObj B S hS X.obj V₂ W₂)
+      (SmallEtale.prodObj B S hS X.obj V₂ W₂))
+    (SmallEtale.prodSnd B S hS X.obj (SmallEtale.prodObj B S hS X.obj V₂ W₂)
+      (SmallEtale.prodObj B S hS X.obj V₂ W₂))
+    (SmallEtale.isPullback_prod B S hS X.obj (SmallEtale.prodObj B S hS X.obj V₂ W₂)
+      (SmallEtale.prodObj B S hS X.obj V₂ W₂))
     (presheafSurjective_prodObj_hom B S hS X hsurj hsurj')
     hZ' hZ hZ''
-    (SmallEtale.prodFst B S hS X.1 V₂ W₂) (SmallEtale.prodSnd B S hS X.1 V₂ W₂)
+    (SmallEtale.prodFst B S hS X.obj V₂ W₂) (SmallEtale.prodSnd B S hS X.obj V₂ W₂)
 
 include hsq hsq' hsurj hsurj' in
 /-- **The relative spectrum of a quasi-coherent algebra over an algebraic space does not depend
@@ -583,7 +583,7 @@ the self fibre product of its chart over `X`, and that each chart is surjective.
 that fails either is not a chart pair, so no hypothesis of the independence statement restricts
 *which* chart pairs are compared. -/
 theorem exists_iso_chartRelativeSpecQuotient_of_contains
-    (hcon : ∀ V : SmallEtale B S hS X.1, B.Contains (chartRelativeSpec B S hS X A hA V)) :
+    (hcon : ∀ V : SmallEtale B S hS X.obj, B.Contains (chartRelativeSpec B S hS X A hA V)) :
     ∃ e : chartRelativeSpecQuotient B S hS X A hA pr₁ pr₂ hsq (hcon V') (hcon V₂)
           (hcon (Limits.pullback pr₁ pr₂)) ≅
         chartRelativeSpecQuotient B S hS X A hA qr₁ qr₂ hsq' (hcon W') (hcon W₂)

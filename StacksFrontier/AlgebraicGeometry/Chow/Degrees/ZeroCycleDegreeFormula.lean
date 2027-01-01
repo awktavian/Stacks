@@ -165,13 +165,15 @@ theorem residueDegree_genericPointOf_eq_finrank [LocallyOfFiniteType p] (W : X.I
 /-- The degree `Stacks.Chow.cycleDegree` of a zero cycle on a scheme proper over a field,
 presented as a finite sum `α = ∑ n_i [Z_i]` over integral closed subschemes of delta-dimension
 zero, is `∑ n_i dim_k Γ(Z_i, 𝒪_{Z_i})`, where `dim_k Γ(Z_i, 𝒪_{Z_i})` is the degree of
-`Z_i → Spec(k)`. -/
+`Z_i → Spec(k)`. By `Stacks.Chow.cycleDegree_eq_degree` the degree is Mathlib's
+`AlgebraicGeometry.AlgebraicCycle.degree`, the sum of the coefficients weighted by residue
+degrees, and the residue degree at the generic point of `Z_i` is `dim_k Γ(Z_i, 𝒪_{Z_i})`. -/
 @[stacks 0AZ2]
 theorem cycleDegree_eq_sum_finrank [IsProper p] (s : (fieldChowSituation k).S)
     (α : CycleGroup (fieldChowSituation k) p 0) {J : Type*} [Fintype J]
     (W : J → X.IdealSheafData) (hW : ∀ i, IsIntegral (W i).subscheme) (n : J → ℤ)
     (hDim : ∀ i, schemeDeltaDimension (fieldChowSituation k) ((W i).subschemeι ≫ p) = (0 : EInt))
-    (hα : α.1 = ∑ i, @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
+    (hα : α.val = ∑ i, @Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
       (genericPointOf (W i) (hW i)) (n i)) :
     cycleDegree (fieldChowSituation k) p s α =
       ∑ i : J, n i *
@@ -179,43 +181,15 @@ theorem cycleDegree_eq_sum_finrank [IsProper p] (s : (fieldChowSituation k).S)
           ((Scheme.ΓSpecIso (.of k)).inv ≫ ((W i).subschemeι ≫ p).appTop).hom.toAlgebra
         (Module.finrank k Γ((W i).subscheme, ⊤) : ℤ)) := by
   classical
-  have hfiber : p.base ⁻¹' {s} = Set.univ := by
-    ext x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-    exact Subsingleton.elim _ _
+  have : CompactSpace X := QuasiCompact.compactSpace_of_compactSpace p
   have hfinrank (i : J) : (p.residueDegree (genericPointOf (W i) (hW i)) : ℤ) =
       (letI : Algebra k Γ((W i).subscheme, ⊤) :=
         ((Scheme.ΓSpecIso (.of k)).inv ≫ ((W i).subschemeι ≫ p).appTop).hom.toAlgebra
       (Module.finrank k Γ((W i).subscheme, ⊤) : ℤ)) := by
     exact_mod_cast residueDegree_genericPointOf_eq_finrank k p (W i) (hW i) (hDim i)
-  rw [cycleDegree_apply, properPushforward_apply, hα, hfiber, finsum_mem_univ]
-  simp_rw [Function.locallyFinsuppWithin.coe_sum, Finset.sum_apply, Finset.sum_mul]
-  rw [← sum_finsum_comm Finset.univ
-    (fun i x ↦ (@Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
-      (genericPointOf (W i) (hW i)) (n i)) x *
-      (if relativeDimension (fieldChowSituation k).dimensionFunction p x =
-          relativeDimension (fieldChowSituation k).dimensionFunction
-            (𝟙 (fieldChowSituation k).S) (p.base x) then
-        (p.residueDegree x : ℤ) else 0))]
-  · refine Finset.sum_congr rfl fun i _ ↦ ?_
-    have hp : relativeDimension (fieldChowSituation k).dimensionFunction p
-        (genericPointOf (W i) (hW i)) = 0 :=
-      relativeDimension_genericPointOf (fieldChowSituation k) p (W i) (hW i) (hDim i)
-    have hs : relativeDimension (fieldChowSituation k).dimensionFunction
-        (𝟙 (fieldChowSituation k).S) (p.base (genericPointOf (W i) (hW i))) = 0 := by
-      rw [relativeDimension_id]
-      rfl
-    rw [finsum_eq_single _ (genericPointOf (W i) (hW i)) fun x hx ↦ by
-      simp [Function.locallyFinsuppWithin.single_apply, hx],
-      show (@Function.locallyFinsuppWithin.single X _ ℤ (Classical.decEq X) _
-        (genericPointOf (W i) (hW i)) (n i)) (genericPointOf (W i) (hW i)) = n i by
-      simp [Function.locallyFinsuppWithin.single_apply],
-      ite_eq_left_of_eq_true _ _ (eq_true (hp.trans hs.symm)), hfinrank i]
-  · intro i _
-    refine (Set.finite_singleton (genericPointOf (W i) (hW i))).subset fun x hx ↦ ?_
-    by_contra hne
-    simp only [Set.mem_singleton_iff] at hne
-    exact hx (by simp [Function.locallyFinsuppWithin.single_apply, hne])
+  rw [cycleDegree_eq_degree (fieldChowSituation k) (fun _ ↦ rfl) p s α, hα, map_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [AlgebraicCycle.degree_single, nsmul_eq_mul, hfinrank i, mul_comm]
 
 end Stacks.Chow
 

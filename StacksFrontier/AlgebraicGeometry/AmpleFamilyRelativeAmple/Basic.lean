@@ -145,22 +145,22 @@ theorem nonvanishingSet_sectionsOfTop {X : Scheme.{u}} (M : X.Modules) (g : Γ(M
 zeroth power is the structure sheaf, the first is the module itself, and each further power is a
 tensor product of the module with the preceding power. -/
 theorem isInvertible_tensorPow (X : Scheme.{u}) (P : X.Modules)
-    (h : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P) (n : ℕ) :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (X.tensorPow P n) := by
+    (h : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P) (n : ℕ) :
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (X.tensorPow P n) := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     match n with
-    | 0 => exact Stacks.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.2
+    | 0 => exact Stacks.SheafOfModules.isInvertible_unit X.presheaf X.ringCatSheaf.property
     | 1 => exact h
     | (k + 2) =>
       have := ih (k + 1) (by omega)
-      exact Stacks.SheafOfModules.isInvertible_tensorSheaf X.presheaf X.ringCatSheaf.2 P
+      exact Stacks.SheafOfModules.isInvertible_tensorSheaf X.presheaf X.ringCatSheaf.property P
         (X.tensorPow P (k + 1))
 
 /-- A natural-number tensor power of an invertible module on a scheme is invertible, in the
 spelling the ampleness theory is written over. -/
 theorem isInvertibleModule_tensorPow (X : Scheme.{u}) (P : X.Modules)
-    (h : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 P) (n : ℕ) :
+    (h : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property P) (n : ℕ) :
     IsInvertibleModule X (X.tensorPow P n) :=
   (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _
     (X.tensorPow P n)).mp (isInvertible_tensorPow X P h n)
@@ -175,7 +175,7 @@ theorem quasiSeparatedSpace_of_isAmpleFamily {I : Type v} {Y : Scheme.{u}} {N : 
     (hN : Y.IsAmpleFamily N) : QuasiSeparatedSpace Y := by
   classical
   choose i n hn s U hU hmem haff using hN.exists_affine_nonvanishing
-  have hinv : ∀ y : Y, Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+  have hinv : ∀ y : Y, Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (Y.tensorPow (N (i y)) (n y)) :=
     fun y => isInvertible_tensorPow Y (N (i y)) (hN.isInvertible _) (n y)
   have hopen : ∀ y : Y, Stacks.SheafOfModules.nonvanishingOpen (X := Y.toRingedSpace)
@@ -261,9 +261,10 @@ of `L`, the pullback of a tensor power of a member of the family on `Y`, and ten
 invertible modules. -/
 theorem isInvertible_twistFamily {X Y : Scheme.{u}} (f : X ⟶ Y) (L : X.Modules)
     [IsInvertibleModule X L] {I : Type v} (N : I → Y.Modules)
-    (hN : ∀ i, Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 (N i))
+    (hN : ∀ i, Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property (N i))
     (p : TwistIndex I) :
-    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (twistFamily f L N p) := by
+    Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
+        (twistFamily f L N p) := by
   have : IsInvertibleModule Y (Y.tensorPow (N p.1) p.2.1.down) :=
     isInvertibleModule_tensorPow Y (N p.1) (hN p.1) p.2.1.down
   exact (Stacks.InvertiblePullback.stacksIsInvertible_iff_algebraicGeometryIsInvertible _ _

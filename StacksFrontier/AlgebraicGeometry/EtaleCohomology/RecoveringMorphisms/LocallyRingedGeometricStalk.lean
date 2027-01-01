@@ -74,7 +74,7 @@ theorem reflectsUnitsObj_geometricPointSitePoint_of_isLocallyRinged
       (RingedSite.toRingedTopos (smallEtaleRingedSite B X.obj X.property))
       (RingedSite.toRingedTopos (smallEtaleRingedSite B Y.obj Y.property)))
     (hg : g.IsLocallyRinged) (x : GeometricPoint X.obj) :
-    RingedTopos.ReflectsUnitsObj
+    RingedSite.ReflectsUnitsObj
       ((geometricPointSitePoint B X.obj X.property x).sheafFiber (A := Type u))
       g.fSharpInverseImage :=
   g.reflectsUnitsObj_of_isLocallyRinged hg _
@@ -92,7 +92,7 @@ theorem isLocalHom_sheafFiber_fSharpInverseImage_of_isLocallyRinged
     (hg : g.IsLocallyRinged) (x : GeometricPoint X.obj) :
     IsLocalHom (((geometricPointSitePoint B X.obj X.property x).sheafFiber
       (A := CommRingCat.{u})).map g.fSharpInverseImage).hom :=
-  RingedTopos.isLocalHom_sheafFiber_of_reflectsUnitsObj _ _
+  RingedSite.isLocalHom_sheafFiber_of_reflectsUnitsObj _ _
     (reflectsUnitsObj_geometricPointSitePoint_of_isLocallyRinged B g hg x)
 
 end LocallyRinged
@@ -168,7 +168,7 @@ theorem bijective_homOverMap_smallEtaleStalkRing {X Y : Scheme.{u}} (hX : B.Cont
       (MvPolynomial (Fin n) ↥(smallEtaleStalkRing B Y hY q) ⧸ Ideal.span (Set.range P))] :
     Function.Bijective
       (fun t : MvPolynomial.HomOver P (RingHom.id ↥(smallEtaleStalkRing B Y hY q)) =>
-        (⟨φ.comp t.1, by rw [RingHom.comp_assoc, t.2, RingHom.comp_id]⟩ :
+        (⟨φ.comp t.val, by rw [RingHom.comp_assoc, t.property, RingHom.comp_id]⟩ :
           MvPolynomial.HomOver P φ)) :=
   MvPolynomial.bijective_homOverMap_of_etale P φ hφ
 

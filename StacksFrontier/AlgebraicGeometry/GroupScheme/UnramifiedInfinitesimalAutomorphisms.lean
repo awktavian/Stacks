@@ -66,7 +66,9 @@ theorem unramified_iff_subsingleton_derivations_of_equiv {Λ k : Type u} [CommRi
   rw [unramified_iff_forall_dualNumber_point_eq_unit,
     ← (deformationSelfMapsEquivDerivations P coordinate).subsingleton_congr,
     ← φ.subsingleton_congr]
-  exact ⟨fun h => ⟨fun a b => Subtype.ext <| (h a.1 a.2.1 a.2.2).trans (h b.1 b.2.1 b.2.2).symm⟩,
+  exact ⟨fun h =>
+      ⟨fun a b => Subtype.ext <|
+      (h a.val a.property.1 a.property.2).trans (h b.val b.property.1 b.property.2).symm⟩,
     fun h α h₁ h₂ => congrArg Subtype.val (@Subsingleton.elim _ h ⟨α, h₁, h₂⟩ α₀)⟩
 
 end AlgebraicGeometry

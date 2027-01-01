@@ -49,14 +49,14 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  {U W : B.Scheme} [IsNoetherian U.1] [IsNoetherian W.1] (g : U ⟶ W)
+  {U W : B.Scheme} [IsNoetherian U.obj] [IsNoetherian W.obj] (g : U ⟶ W)
   (jg : CompactificationOf (Over.mk (B.inclusion.map g)))
 
 /-- A level of a zero ℓ-adic sheaf, read as a sheaf of `ℤ_ℓ`-modules, is zero. -/
@@ -68,11 +68,11 @@ theorem LAdicSheaf.isZero_padicLevel_of_isZero {F : LAdicSheaf B W ℓ} (hF : Is
     exact add_eq_left.1 h.symm
   rw [IsZero.iff_id_eq_zero, ← LAdicSheaf.padicLevelMap_id, hF.eq_of_src (𝟙 F) 0, h0]
 
-variable {k : Type u} [Field k] [Fintype k] (fW : W.1 ⟶ Spec (.of k)) [LocallyOfFiniteType fW]
+variable {k : Type u} [Field k] [Fintype k] (fW : W.obj ⟶ Spec (.of k)) [LocallyOfFiniteType fW]
   [QuasiCompact fW] [IsSeparated fW] (jW : CompactificationOf (Over.mk fW))
   (kbar : Type u) [Field kbar] [Algebra k kbar] [IsAlgClosure k kbar]
-  {Z : Scheme.{u}} (iZ : Z ⟶ W.1) [IsClosedImmersion iZ] [IsReduced Z] [IsFinite (iZ ≫ fW)]
-  {V : B.Scheme} [IsNoetherian V.1] (jV : V ⟶ W) [IsOpenImmersion (B.inclusion.map jV)]
+  {Z : Scheme.{u}} (iZ : Z ⟶ W.obj) [IsClosedImmersion iZ] [IsReduced Z] [IsFinite (iZ ≫ fW)]
+  {V : B.Scheme} [IsNoetherian V.obj] (jV : V ⟶ W) [IsOpenImmersion (B.inclusion.map jV)]
 
 omit [Fintype k] in
 omit [LocallyOfFiniteType fW] [QuasiCompact fW] [IsSeparated fW] [IsAlgClosure k kbar] in
@@ -84,13 +84,13 @@ theorem LAdicSheaf.isZero_compactSupportSheafCohomology_padicLevel_higherDirectI
     (hT : ∀ n, IsZero ((compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0).obj
       (towerObj (LAdicSheaf.lowerShriekTower B ℓ g jg G r) n))) (n : ℕ) :
     IsZero ((compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0).obj
-      ((SmallEtale.sheafEquiv B W.1 W.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+      ((SmallEtale.sheafEquiv B W.obj W.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
         (LAdicSheaf.padicLevel B W ℓ (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r) n))) := by
   have := Fintype.ofFinite k
   by_cases h : LAdicSheaf.HigherDirectImageShriekCondition B ℓ g jg G r
   · have := h.fst
     let φ : (towerObj (LAdicSheaf.padicTower B W ℓ
-        (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r)) n : EtaleModules.{u, 0} ℤ_[ℓ] W.1) ⟶
+        (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r)) n : EtaleModules.{u, 0} ℤ_[ℓ] W.obj) ⟶
         towerObj (LAdicSheaf.lowerShriekTower B ℓ g jg G r) n :=
       (LAdicSheaf.padicTowerHigherDirectImageShriekIso B ℓ g jg G r h).hom.app (op n) ≫
         (LAdicSheaf.lowerShriekTowerLES B ℓ g jg G r).stableImageι.app (op n)
@@ -99,10 +99,10 @@ theorem LAdicSheaf.isZero_compactSupportSheafCohomology_padicLevel_higherDirectI
     have hz := IsZero.of_mono ((compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0).map φ) (hT n)
     exact hz
   · have hT0 := Stacks.CategoryTheory.isZero_equivalence_functor_obj
-      (SmallEtale.sheafEquiv B W.1 W.2 (ModuleCat.{u + 1} ℤ_[ℓ]))
+      (SmallEtale.sheafEquiv B W.obj W.property (ModuleCat.{u + 1} ℤ_[ℓ]))
       (LAdicSheaf.isZero_padicLevel_of_isZero B ℓ
         (LAdicSheaf.isZero_higherDirectImageShriek B ℓ g jg G r h) n)
-    let φ : (SmallEtale.sheafEquiv B W.1 W.2 (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
+    let φ : (SmallEtale.sheafEquiv B W.obj W.property (ModuleCat.{u + 1} ℤ_[ℓ])).functor.obj
         (LAdicSheaf.padicLevel B W ℓ (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r) n) ⟶
         towerObj (LAdicSheaf.lowerShriekTower B ℓ g jg G r) n := hT0.to_ _
     have : Mono φ := ⟨fun a b _ => hT0.eq_of_tgt a b⟩
@@ -116,14 +116,14 @@ include iZ in
 reduced closed complement `Z` and `y ∈ Z` with finite residue field, the stalks at `ȳ` of the
 units `(R^r g_! G)ₙ → j_* j⁻¹ (R^r g_! G)ₙ` are injective. -/
 theorem LAdicSheaf.levelUnitStalkMap_higherDirectImageShriek_eq_zero (G : LAdicSheaf B U ℓ) (r : ℕ)
-    [Finite k] (hij : Set.range (B.inclusion.map jV).base = (Set.range iZ.base)ᶜ) (y : W.1)
-    (hy : y ∈ Set.range iZ.base) [Finite (W.1.residueField y)]
+    [Finite k] (hij : Set.range (B.inclusion.map jV).base = (Set.range iZ.base)ᶜ) (y : W.obj)
+    (hy : y ∈ Set.range iZ.base) [Finite (W.obj.residueField y)]
     (hT : ∀ n, IsZero ((compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar 0).obj
       (towerObj (LAdicSheaf.lowerShriekTower B ℓ g jg G r) n)))
     (n : ℕ) (w : finiteLevelStalk B W ℓ (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r)
-      (Stacks.Frobenius.geometricPointAt W.1 y) n)
+      (Stacks.Frobenius.geometricPointAt W.obj y) n)
     (hw : (levelUnitStalkMap jV (LAdicSheaf.higherDirectImageShriek B ℓ g jg G r)
-      (Stacks.Frobenius.geometricPointAt W.1 y) n).hom w = 0) : w = 0 :=
+      (Stacks.Frobenius.geometricPointAt W.obj y) n).hom w = 0) : w = 0 :=
   have := Fintype.ofFinite k
   levelUnitStalkMap_eq_zero_imp B ℓ _ _ n
     (injective_sheafFiber_unit_of_isZero_compactSupportSheafCohomology ℤ_[ℓ] fW jW kbar iZ

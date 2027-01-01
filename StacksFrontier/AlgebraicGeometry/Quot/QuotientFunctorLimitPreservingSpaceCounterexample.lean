@@ -74,6 +74,9 @@ kills `1`, the quotient is zero, and so is its pullback to `T`, which is then no
 * [Stacks Project, Tag 082M](https://stacks.math.columbia.edu/tag/082M)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Polynomial
@@ -120,8 +123,8 @@ def situation : QuotientSituation B baseScheme (contains_baseScheme B) where
   quasicoherent :=
     haveI : (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
         (Space.smallEtaleRingedSite B
-        _ _ ((schemeSpaceFunctor B _ _).obj (sourceObj B)).1
-          ((schemeSpaceFunctor B _ _).obj (sourceObj B)).2).O)).IsFinitePresentationOnSite :=
+        _ _ ((schemeSpaceFunctor B _ _).obj (sourceObj B)).obj
+          ((schemeSpaceFunctor B _ _).obj (sourceObj B)).property).O)).IsFinitePresentationOnSite :=
       SheafOfModules.isFinitePresentationOnSite_unit
     inferInstance
 
@@ -269,13 +272,13 @@ theorem isPullback_yoneda_fibreObj :
   (isPullback_fibreObj B i).map yoneda
 
 /-- The étale chart `Spec R_g ⟶ X_{T_g}`, an isomorphism. -/
-def fibreChart : Space.SmallEtale B _ _ ((situation B).space (stageTest B i)).1 :=
+def fibreChart : Space.SmallEtale B _ _ ((situation B).space (stageTest B i)).obj :=
   ⟨CostructuredArrow.mk (isPullback_yoneda_fibreObj B i).isoPullback.hom,
     @isEtaleChart_of_isIso B _ _ (fibreObj B i) _ _ (Iso.isIso_hom _)⟩
 
 /-- Every étale chart of `X_{T_g}` maps to the chart `Spec R_g`. -/
 theorem nonempty_hom_fibreChart
-    (V : Space.SmallEtale B _ _ ((situation B).space (stageTest B i)).1) :
+    (V : Space.SmallEtale B _ _ ((situation B).space (stageTest B i)).obj) :
     Nonempty (V ⟶ fibreChart B i) :=
   ⟨ObjectProperty.homMk (CostructuredArrow.homMk (Yoneda.fullyFaithful.preimage
     (V.obj.hom ≫ (isPullback_yoneda_fibreObj B i).isoPullback.inv)) (by
@@ -285,8 +288,8 @@ theorem nonempty_hom_fibreChart
         (isPullback_yoneda_fibreObj B i).isoPullback.inv_hom_id).trans (Category.comp_id _))))⟩
 
 /-- The chart diagram `Spec R_g ⟶ T_g` over `X_{T_g} ⟶ T_g`. -/
-abbrev fibreChartDiagram : ChartDiagram B _ _ ((situation B).space (stageTest B i)).1
-    ((schemeSpaceFunctor B _ _).obj (stageObj B i)).1
+abbrev fibreChartDiagram : ChartDiagram B _ _ ((situation B).space (stageTest B i)).obj
+    ((schemeSpaceFunctor B _ _).obj (stageObj B i)).obj
     ((situation B).projection (stageTest B i)).hom where
   U := fibreChart B i
   V := idChart B _ _ (stageObj B i)
@@ -318,9 +321,7 @@ abbrev zeroSubobject {C : Type*} [Category* C] [Abelian C] (M : C) : Subobject M
 
 attribute [local instance] BigFppfSite.hasPullbacks_schemes
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- The identity quotient is the quotient by `⊥`, whose quotient module is `F_T` itself. -/
 def quotientModuleBotIso (T : SchemesOver (situation B).Y) :
@@ -352,7 +353,7 @@ theorem bot_mem_finitePresentationQuotients :
   exact flat_of_isField hfield
 
 /-- The chart of `X_T` given by the represented fibre product `T ×_Y X` of the site. -/
-def genericChart : Space.SmallEtale B _ _ ((situation B).space (genericTest B)).1 :=
+def genericChart : Space.SmallEtale B _ _ ((situation B).space (genericTest B)).obj :=
   ⟨CostructuredArrow.mk (HomSituation.affineFiberIso (sourceHom B) (genericTest B)).hom.hom,
     @isEtaleChart_of_isIso B _ _ _ _ _ (Iso.isIso_hom ((ObjectProperty.ι _).mapIso
       (HomSituation.affineFiberIso (sourceHom B) (genericTest B))))⟩
@@ -375,8 +376,8 @@ theorem affineTestHom_genericTest :
 point of `X`. -/
 theorem nontrivial_genericChart :
     Nontrivial (chartRing B baseScheme (contains_baseScheme B)
-      ((situation B).space (genericTest B)).1
-      ((situation B).space (genericTest B)).2 (genericChart B)) := by
+      ((situation B).space (genericTest B)).obj
+      ((situation B).space (genericTest B)).property (genericChart B)) := by
   let s : genericObj B ⟶ pullback (HomSituation.affineTestHom (genericTest B)) (sourceHom B) :=
     pullback.lift (𝟙 _) (genericToSource B) (by
       rw [Category.id_comp, affineTestHom_genericTest]
@@ -416,8 +417,8 @@ theorem quotientPullback_ne_bot_of_isZero (i : Stage.{u})
 
 /-- The ring isomorphism `𝒪(Spec R_g) ≅ R_g`. -/
 def fibreChartRingEquiv (i : Stage.{u}) :
-    chartRing B baseScheme (contains_baseScheme B) ((situation B).space (stageTest B i)).1
-      ((situation B).space (stageTest B i)).2 (fibreChart B i) ≃+*
+    chartRing B baseScheme (contains_baseScheme B) ((situation B).space (stageTest B i)).obj
+      ((situation B).space (stageTest B i)).property (fibreChart B i) ≃+*
       FibreRing i.poly :=
   (Scheme.ΓSpecIso (uR.{u} (FibreRing i.poly))).commRingCatIsoToRingEquiv.trans
     ULift.ringEquiv
@@ -456,16 +457,18 @@ theorem quotientPullback_ne_bot (i : Stage.{u})
   let e := modulePullbackUnitIso B _ _ (D.sourceProjection T)
   let q := e.inv ≫ D.quotientProjection T K
   have hunit : (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (Space.smallEtaleRingedSite B _ _ (D.space T).1 (D.space T).2).O)).IsQuasicoherentOnSite :=
+      (Space.smallEtaleRingedSite B _ _ (D.space T).obj
+          (D.space T).property).O)).IsQuasicoherentOnSite :=
     have : (SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B _ _ (D.space T).1
-          (D.space T).2).O)).IsFinitePresentationOnSite :=
+        (Space.smallEtaleRingedSite B _ _ (D.space T).obj
+          (D.space T).property).O)).IsFinitePresentationOnSite :=
       SheafOfModules.isFinitePresentationOnSite_unit
     inferInstance
   have hsurj := surjective_val_app_of_epi_of_isQuasicoherentOnSite q
     (@epi_comp _ _ _ _ _ e.inv (IsIso.epi_of_iso _) _ (D.epi_quotientProjection T K)) hunit hqc U hU
   by_cases h1 : q.val.app (op U)
-      (1 : chartRing B baseScheme (contains_baseScheme B) (D.space T).1 (D.space T).2 U) = 0
+      (1 : chartRing B baseScheme (contains_baseScheme B) (D.space T).obj
+          (D.space T).property U) = 0
   · have hq0 := eq_zero_of_unit_app_one_eq_zero q U (nonempty_hom_fibreChart B i) h1
     have hπ : D.quotientProjection T K = 0 := by
       have : D.quotientProjection T K = e.hom ≫ q := (Iso.hom_inv_id_assoc e _).symm
@@ -474,7 +477,7 @@ theorem quotientPullback_ne_bot (i : Stage.{u})
     exact quotientPullback_ne_bot_of_isZero B i K (IsZero.of_epi_eq_zero _ hπ)
   · exact (false_of_flat_of_finitePresentation i.ne_zero
       (A := Γ(chartScheme (idChart B _ _ (stageObj B i)), ⊤))
-      (R := chartRing B baseScheme (contains_baseScheme B) (D.space T).1 (D.space T).2 U)
+      (R := chartRing B baseScheme (contains_baseScheme B) (D.space T).obj (D.space T).property U)
       ((BigFppfOver.toScheme B _ _).map (fibreToStage B i)).appTop.hom (stageRingEquiv B i)
       (fibreChartRingEquiv B i) (fibreChartRingEquiv_appTop B i) _ hflat hfp
       (q.val.app (op U)).hom hsurj h1).elim
@@ -486,9 +489,7 @@ namespace AlgebraicGeometry.Space.QuotientSituation
 open QuotientFunctorCounterexample
 
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 /-- **Stacks 082Q as written is false.**  It is not true that in Situation 082M, for every big
 fppf site, base scheme and quotient situation `f : X ⟶ Y`, `F` with (a) `f` quasi-compact and
@@ -520,6 +521,6 @@ theorem not_forall_finitePresentationQuotientsFunctor_limitPreserving :
   obtain ⟨j, K, hK⟩ := Types.jointly_surjective_of_isColimit hcol
     (⟨zeroSubobject _, bot_mem_finitePresentationQuotients B⟩ :
       (situation B).finitePresentationQuotientsFunctor.obj (op (genericTest B)))
-  exact quotientPullback_ne_bot B j.unop K.1 K.2 (congrArg Subtype.val hK)
+  exact quotientPullback_ne_bot B j.unop K.val K.property (congrArg Subtype.val hK)
 
 end AlgebraicGeometry.Space.QuotientSituation

@@ -31,9 +31,12 @@ universes comes from
 Sheafification, which both the construction and its left exactness need, is available at mixed
 universes with no new work: `Stacks.SheafOfModules.coefficientSheafification` already supplies
 `HasSheafify J AddCommGrpCat.{t}` for any site dominated by `t`, and `Opens X` for
-`X : TopCat.{s}` is dominated by `t` whenever `UnivLE.{s, t}`. That instance is what makes these
-statements non-vacuous; without it the mixed-universe sheaf category is not even known to be
-abelian. The pinned restatement
+`X : TopCat.{s}` is dominated by `t` whenever `UnivLE.{s, t}`. It is what makes these statements
+non-vacuous; without it the mixed-universe sheaf category is not even known to be abelian. It is a
+theorem and not an instance (instance search takes sheafification from Mathlib's plus
+construction, which does not reach a coefficient universe above that of the site), so the
+statements below name it, as `Stacks.Topology.hasSheafify_opens`, wherever their abelian
+structure or their inverse image needs it. The pinned restatement
 `Stacks.Topology.LocallyQuasiCompactZariskiSituation.hasSheafify_opens`, for an object of a
 locally quasi-compact Zariski situation at the coefficient universe `max (u + 1) v`, is therefore
 not needed here.
@@ -79,6 +82,10 @@ tag is not complete until all of them are in the library.
 * [Stacks Project, Tag 0DCU](https://stacks.math.columbia.edu/tag/0DCU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace TopCat
@@ -90,13 +97,15 @@ universe t s
 noncomputable section
 
 /-- **Sheafification of abelian presheaves on the opens of a space, in any dominating coefficient
-universe.** This is `Stacks.SheafOfModules.coefficientSheafification` at the site `Opens X`. It is
-restated here because the general instance is *not found by instance search* at a coefficient
-universe of the form `max s t`: the library also carries
-`Stacks.CotangentComplex.hasSheafifyAddCommGrpCat`, of shape `HasSheafify J AddCommGrpCat.{max u
-v w}`, and unifying `max s t` with `max s ?w` leaves an unsolvable universe constraint. Writing
-the coefficient universe as a variable of its own rather than a `max` makes the search succeed. -/
-instance hasSheafify_opens (X : TopCat.{s}) [UnivLE.{s, t}] :
+universe.** This is `Stacks.SheafOfModules.coefficientSheafification` at the site `Opens X`,
+with the coefficient universe a variable of its own rather than a `max`.
+
+Not an instance: instance search takes sheafification from Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover`)
+where it applies, and it does not reach this coefficient universe here: above the universe of the
+site it needs the forgetful functor of `AddCommGrpCat` to preserve filtered colimits of a smaller
+size, which Mathlib does not provide. Use this theorem explicitly, with its universes written. -/
+theorem hasSheafify_opens (X : TopCat.{s}) [UnivLE.{s, t}] :
     HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{t} :=
   Stacks.SheafOfModules.coefficientSheafification (Opens.grothendieckTopology X)
 
@@ -107,7 +116,9 @@ this is `CategoryTheory.Sheaf.isGrothendieckAbelian_of_essentiallySmall`; the pi
 `IsGrothendieckAbelian.{s} AddCommGrpCat.{t}`, whose `LocallySmall.{s}` field is false for
 `s < t`. -/
 theorem isGrothendieckAbelian_sheafOpens (X : TopCat.{s}) [UnivLE.{s, t}] :
+    haveI := hasSheafify_opens.{t} X
     IsGrothendieckAbelian.{t} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{t}) :=
+  haveI := hasSheafify_opens.{t} X
   Sheaf.isGrothendieckAbelian_of_essentiallySmall.{t} _ _
 
 /-- **Abelian sheaves on a space have enough injectives in any coefficient universe dominating
@@ -119,6 +130,7 @@ and not an instance there, the fact that it is *inhabited* at mixed universes is
 statements from being vacuous. -/
 theorem enoughInjectives_sheafOpens (X : TopCat.{s}) [UnivLE.{s, t}] :
     EnoughInjectives (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{t}) :=
+  haveI := hasSheafify_opens.{t} X
   (isGrothendieckAbelian_sheafOpens.{t} X).enoughInjectives
 
 /-- **`Ext`-groups of abelian sheaves on a space exist in the coefficient universe itself**, for
@@ -128,14 +140,18 @@ coefficients rather than one universe up, and it is *not* supplied by
 `CategoryTheory.HasExt.standard`, which gives the index `max (objects) (homs)` — one universe too
 big. It comes instead from Grothendieck abelianness at the index of the homs. -/
 theorem hasExt_sheafOpens (X : TopCat.{s}) [UnivLE.{s, t}] :
+    haveI := hasSheafify_opens.{t} X
     HasExt.{t} (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{t}) :=
+  haveI := hasSheafify_opens.{t} X
   have := isGrothendieckAbelian_sheafOpens.{t} X
   inferInstance
 
 /-- **Abelian sheaves on a space have injective resolutions in any coefficient universe dominating
 the space.** -/
 theorem hasInjectiveResolutions_sheafOpens (X : TopCat.{s}) [UnivLE.{s, t}] :
+    haveI := hasSheafify_opens.{t} X
     HasInjectiveResolutions (Sheaf (Opens.grothendieckTopology X) AddCommGrpCat.{t}) :=
+  haveI := hasSheafify_opens.{t} X
   have := enoughInjectives_sheafOpens.{t} X
   inferInstance
 
@@ -160,6 +176,7 @@ the coefficient universe pinned; see `restrictionFunctorUnivLE_eq_pullback`. -/
 @[ega "0 3.7.1" "special case"]
 abbrev restrictionFunctorUnivLE [UnivLE.{s, t}] :
     X.Sheaf AddCommGrpCat.{t} ⥤ (TopCat.of Z).Sheaf AddCommGrpCat.{t} :=
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   (Opens.map (Stacks.subsetInclusion X Z)).sheafPullback AddCommGrpCat.{t}
     (Opens.grothendieckTopology X) (Opens.grothendieckTopology (TopCat.of Z))
 
@@ -181,6 +198,7 @@ theorem restrictionFunctorUnivLE_eq_restrictionFunctor :
 /-- **The restriction to a subset is left exact at mixed universes.** This is
 `Stacks.Topology.preservesFiniteLimits_sheafPullbackOpensMap` for the inclusion of `Z`. -/
 instance preservesFiniteLimits_restrictionFunctorUnivLE [UnivLE.{s, t}] :
+    haveI := hasSheafify_opens.{t} (TopCat.of Z)
     PreservesFiniteLimits ((Opens.map (Stacks.subsetInclusion X Z)).sheafPullback
       AddCommGrpCat.{t} (Opens.grothendieckTopology X)
       (Opens.grothendieckTopology (TopCat.of Z))) :=
@@ -198,6 +216,8 @@ theorem preservesInjectiveObjects_subsetPushforward [UnivLE.{s, t}] :
     ((Opens.map (Stacks.subsetInclusion X Z)).sheafPushforwardContinuous AddCommGrpCat.{t}
       (Opens.grothendieckTopology X)
       (Opens.grothendieckTopology (TopCat.of Z))).PreservesInjectiveObjects :=
+  haveI := hasSheafify_opens.{t} X
+  haveI := hasSheafify_opens.{t} (TopCat.of Z)
   preservesInjectiveObjects_sheafPushforwardOpensMap.{t} (Stacks.subsetInclusion X Z)
 
 end

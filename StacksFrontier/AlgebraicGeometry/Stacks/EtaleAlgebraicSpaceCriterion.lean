@@ -95,7 +95,7 @@ abbrev EtaleOnEveryAlgebraicSpaceDiagram
       (a : algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳)
       (b : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒴)
       (h : U ⟶ V)
-      (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom),
+      (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom),
       (∀ (Q : Bicategory.TwoCommSq b.hom f.hom)
         (_hQ : Bicategory.IsTwoFibreProduct Q)
         (k : Bicategory.TwoCommSq.PreHom
@@ -132,7 +132,7 @@ abbrev HasEtaleAlgebraicSpaceCoverAfterFppfBaseChange
       AlgebraicStacks.IsLocallyOfFinitePresentation B S hS g ∧
       IsSurjective B S hS e ∧
       IsRelativelyEtale B S hS e.hom ∧
-      Nonempty ((associatedMap B S hS h).1 ≅
+      Nonempty ((associatedMap B S hS h).val ≅
         e.hom ≫ (twoFibreProductSquareAlgebraicStacks B S hS f g).snd.hom) ∧
       Space.IsEtale B S hS h
 

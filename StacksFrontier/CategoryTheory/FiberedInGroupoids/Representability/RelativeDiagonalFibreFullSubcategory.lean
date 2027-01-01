@@ -46,22 +46,22 @@ is one of the underlying object of `X`. -/
 def relVertHomFullSubcategoryToFun {a : 𝒯}
     (m : RelVertHom p𝒯 (x ⋙ RelDiag hFP) a) :
     RelVertHom p𝒯 ((x ⋙ P.ι) ⋙ RelDiag hF) a :=
-  ⟨⟨m.1.1.hom, by
-    have := m.1.2
-    exact Functor.isHomLift_map_of_comp_eq (G := P.ι) (p := P.ι ⋙ p) (q := p) rfl _ m.1.1⟩,
-    m.2⟩
+  ⟨⟨m.val.val.hom, by
+    have := m.val.property
+    exact Functor.isHomLift_map_of_comp_eq (G := P.ι) (p := P.ι ⋙ p) (q := p) rfl _ m.val.val⟩,
+    m.property⟩
 
 /-- A vertical endomorphism of an object of `X` lying over an identity of `𝒴`, read in the full
 subcategory. -/
 def relVertHomFullSubcategoryInvFun {a : 𝒯}
     (m : RelVertHom p𝒯 ((x ⋙ P.ι) ⋙ RelDiag hF) a) :
     RelVertHom p𝒯 (x ⋙ RelDiag hFP) a :=
-  ⟨⟨ObjectProperty.homMk m.1.1, by
-    have h : p.IsHomLift (𝟙 (p𝒯.obj a)) m.1.1 := m.1.2
-    have hfac := IsHomLift.fac' p (𝟙 (p𝒯.obj a)) m.1.1
+  ⟨⟨ObjectProperty.homMk m.val.val, by
+    have h : p.IsHomLift (𝟙 (p𝒯.obj a)) m.val.val := m.val.property
+    have hfac := IsHomLift.fac' p (𝟙 (p𝒯.obj a)) m.val.val
     exact IsHomLift.of_fac' (P.ι ⋙ p) _ _ (Functor.congr_obj hx a) (Functor.congr_obj hx a)
       hfac⟩,
-    m.2⟩
+    m.property⟩
 
 /-- **The fibre of the relative diagonal at a diagonal point does not see a full subcategory.**
 For a 1-morphism `x : 𝒯 ⥤ P.FullSubcategory`, the presheaf of vertical endomorphisms of `x` in
@@ -81,9 +81,9 @@ noncomputable def relVertHomPresheafFullSubcategoryIso :
           (RelVertHom.restrict hq hpP hxP hFP h.unop m) =
         RelVertHom.restrict hq hp hx hF h.unop (relVertHomFullSubcategoryToFun hF P x hFP m)
       refine RelVertHom.restrict_uniq hq hp hx hF h.unop _ _ ?_
-      change (RelVertHom.restrict hq hpP hxP hFP h.unop m).1.1.hom ≫
-          (x.map h.unop).hom = (x.map h.unop).hom ≫ m.1.1.hom
-      have := VertHom.restrict_fac hpP (h1' hxP) (h2' hxP) h.unop m.1
+      change (RelVertHom.restrict hq hpP hxP hFP h.unop m).val.val.hom ≫
+          (x.map h.unop).hom = (x.map h.unop).hom ≫ m.val.val.hom
+      have := VertHom.restrict_fac hpP (h1' hxP) (h2' hxP) h.unop m.val
       exact congrArg InducedCategory.Hom.hom this)
 
 end CategoryTheory.TwoFibreProductOver.RelativeDiagonalFibre

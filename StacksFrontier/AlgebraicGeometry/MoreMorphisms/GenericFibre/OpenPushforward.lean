@@ -89,10 +89,10 @@ theorem exists_open_geometricallyIrreducible_of_restrictIsoSpec {R : CommRingCat
     W.ι.isOpenEmbedding.isOpenMap _ (V.isOpen.preimage e.hom.continuous)⟩,
     ⟨⟨W.ι y₀, y₀, ?_, rfl⟩⟩, ?_⟩
   · rw [Set.mem_preimage, hy₀]
-    exact v.2
+    exact v.property
   · rw [geometricallyIrreducible_morphismRestrict_iff_forall]
     intro w
-    obtain ⟨y, hy, hyeq⟩ : ∃ y : W.toScheme, e.hom y ∈ V ∧ W.ι y = w.1 := w.2
+    obtain ⟨y, hy, hyeq⟩ : ∃ y : W.toScheme, e.hom y ∈ V ∧ W.ι y = w.val := w.property
     have hkey := key y hy
     rw [hyeq] at hkey
     exact hkey

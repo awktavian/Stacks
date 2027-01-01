@@ -114,13 +114,13 @@ theorem not_hasSurjectiveSectionProjections_sourceBigAffineDiagram [Uncountable 
     (Scheme.ΓSpecIso (CommRingCat.of (DualStage (Classical.arbitrary I)))).hom).surjective y
   obtain ⟨s, hs⟩ := hsurj (ULift.up (Classical.arbitrary I)) z
   refine ⟨⟨fun b ↦ (Scheme.ΓSpecIso (CommRingCat.of (DualStage b))).hom
-      (s.1 (op (ULift.up b))), fun a b h ↦ ?_⟩, ?_⟩
-  · have hnat := congrArg (fun m ↦ (CommRingCat.Hom.hom m) (s.1 (op (ULift.up a))))
+      (s.val (op (ULift.up b))), fun a b h ↦ ?_⟩, ?_⟩
+  · have hnat := congrArg (fun m ↦ (CommRingCat.Hom.hom m) (s.val (op (ULift.up a))))
       (Scheme.ΓSpecIso_naturality (CommRingCat.ofHom (dualMap hcnt h)))
     simp only at hnat
     exact hnat.symm.trans (congrArg (ConcreteCategory.hom
       (Scheme.ΓSpecIso (CommRingCat.of (DualStage b))).hom)
-      (s.2 (homOfLE (show (ULift.up b : Index I) ≤ ULift.up a from h)).op))
+      (s.property (homOfLE (show (ULift.up b : Index I) ≤ ULift.up a from h)).op))
   · exact (congrArg (ConcreteCategory.hom
       (Scheme.ΓSpecIso (CommRingCat.of (DualStage (Classical.arbitrary I)))).hom) hs).trans hz
 

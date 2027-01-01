@@ -189,8 +189,8 @@ def degreePointsEquiv' (d : ℤ) :
     ⟨fun q₁ q₂ h => (cancel_mono (picardSchemeDegreeComponentι B hX hk f σ hσ d)).1
         (E.injective (Subtype.ext_iff.1 h)),
       fun L => by
-        obtain ⟨q, hq⟩ := (hdeg (E.symm L.1)).2 (by rw [Equiv.apply_symm_apply]; exact L.2)
-        exact ⟨q, Subtype.ext ((congrArg E hq).trans (E.apply_symm_apply L.1))⟩⟩
+        obtain ⟨q, hq⟩ := (hdeg (E.symm L.val)).2 (by rw [Equiv.apply_symm_apply]; exact L.property)
+        exact ⟨q, Subtype.ext ((congrArg E hq).trans (E.apply_symm_apply L.val))⟩⟩
 
 end BasePoints
 
@@ -242,7 +242,7 @@ theorem exists_rationalPointDegree_eq (e : ℤ) :
         exact (B.inclusion.map_id (B.obj hk)).symm
     let ζ := (Stacks.AbelMap.degreeComponentRepresentableBy B hX hk f σ hσ d).homEquiv
       (a ≫ Stacks.AbelMap.curveAbelMap B hX hk f σ hσ H hH)
-    exact ⟨ζ.1, ζ.2 (basePoint B hk)⟩
+    exact ⟨ζ.val, ζ.property (basePoint B hk)⟩
   rcases Int.eq_nat_or_neg e with ⟨d, rfl | rfl⟩
   · exact key d
   · obtain ⟨g, hg⟩ := key d

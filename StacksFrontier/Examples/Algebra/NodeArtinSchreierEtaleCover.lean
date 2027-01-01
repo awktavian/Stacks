@@ -120,7 +120,7 @@ public instance isEmpty_artinSchreier_algHom_nodeRing :
   refine ⟨fun φ => ?_⟩
   obtain ⟨x, hx⟩ := (artinSchreierPair k).homEquiv φ
   rw [artinSchreier_hasMap_iff] at hx
-  refine no_artinSchreier_root_nodeRing k x.1 x.2 ?_
+  refine no_artinSchreier_root_nodeRing k x.val x.property ?_
   have h := congrArg (fun y : nodeRing k => (y : Polynomial k)) hx
   simp only [Algebra.algebraMap_self_apply, coe_artinSchreierCoeff] at h
   push_cast at h

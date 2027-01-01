@@ -67,7 +67,7 @@ modules**: the morphism `AlgebraicGeometry.Space.RelativeProjSituation.psiChartS
 read in the full subcategory of quasi-coherent modules, which is the factor of
 `…RelativeProjSituation.fibrePsiHom` after the identification of its source. -/
 def fibrePsiQcohHom (T : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj T ⟶ s.space.1) (n : ℕ) :
+    (v : yoneda.obj T ⟶ s.space.obj) (n : ℕ) :
     quasicoherentPullbackObj s.site s.base s.containsBase (s.relativeProjPoints.fibreHom T v)
         (s.pointPieceQcoh T v (n : ℤ)) ⟶
       s.twistPieceQcoh T v (n : ℤ) :=
@@ -77,7 +77,7 @@ def fibrePsiQcohHom (T : BigFppfOver s.site s.base s.containsBase)
 attached (Stacks 03DX (2)) to `…RelativeProjSituation.fibrePsiQcohHom`**: the two factors of
 `AlgebraicGeometry.Space.RelativeProjSituation.fibrePsiHom`, with the second one named. -/
 theorem fibrePsiHom_eq (T : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj T ⟶ s.space.1) (n : ℕ) :
+    (v : yoneda.obj T ⟶ s.space.obj) (n : ℕ) :
     s.fibrePsiHom T v n =
       (s.fibrePsiSourceIso T v (n : ℤ)).hom ≫
         ((representedQuasicoherentSchemeEquivalence s.site s.base s.containsBase

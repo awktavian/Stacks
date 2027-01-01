@@ -19,11 +19,14 @@ thickening `Z ⟶ Z'` and an affine morphism `Z ⟶ Y`, the natural map
 * [Stacks Project, Tag 08KV](https://stacks.math.columbia.edu/tag/08KV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_modulePullback
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -80,6 +83,20 @@ def quotientsPushoutMap :
     rw [← Functor.map_comp, ← Functor.map_comp, ← op_comp, ← op_comp,
       D.pushout_w i f g h hpo]⟩
 
+/-- The component at `Y` of `quotientsPushoutMap` is the pullback of quotients along
+`h : Y ⟶ Y'`. -/
+theorem quotientsPushoutMap_val_fst_val (K : D.quotientsFunctor.obj (op Y')) :
+    ((D.quotientsPushoutMap i f g h hpo K).val.1 : D.quotients
+        Y₀).val = D.quotientPullback h K.val :=
+  D.quotientsFunctor_map h K.val K.property
+
+/-- The component at `Z'` of `quotientsPushoutMap` is the pullback of quotients along
+`g : Z' ⟶ Y'`. -/
+theorem quotientsPushoutMap_val_snd_val (K : D.quotientsFunctor.obj (op Y')) :
+    ((D.quotientsPushoutMap i f g h hpo K).val.2 : D.quotients
+        Z').val = D.quotientPullback g K.val :=
+  D.quotientsFunctor_map g K.val K.property
+
 end Pushout
 
 /-! ### Injectivity -/
@@ -133,11 +150,13 @@ include hpo hi hf in
 theorem quotientsPushoutMap_injective :
     Function.Injective (D.quotientsPushoutMap i f g h hpo) := by
   intro K₁ K₂ he
-  have h₁ := congrArg (fun p => (p.1.1 : D.quotients Y₀).1) he
-  have h₂ := congrArg (fun p => (p.1.2 : D.quotients Z').1) he
+  have h₁ := congrArg (fun p => (p.val.1 : D.quotients Y₀).val) he
+  have h₂ := congrArg (fun p => (p.val.2 : D.quotients Z').val) he
+  rw [quotientsPushoutMap_val_fst_val, quotientsPushoutMap_val_fst_val] at h₁
+  rw [quotientsPushoutMap_val_snd_val, quotientsPushoutMap_val_snd_val] at h₂
   exact Subtype.ext (le_antisymm
-    (D.le_of_quotientPullback_eq i f g h hpo hi hf K₁.1 K₂.1 K₂.2 h₁ h₂)
-    (D.le_of_quotientPullback_eq i f g h hpo hi hf K₂.1 K₁.1 K₁.2 h₁.symm h₂.symm))
+    (D.le_of_quotientPullback_eq i f g h hpo hi hf K₁.val K₂.val K₂.property h₁ h₂)
+    (D.le_of_quotientPullback_eq i f g h hpo hi hf K₂.val K₁.val K₁.property h₁.symm h₂.symm))
 
 end Injective
 

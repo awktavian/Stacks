@@ -96,8 +96,14 @@ theorem fiberBaseChangeArrow_eq (V : SmallEtale B Y₀.obj Y₀.property) :
 base change map of the square, the mate of the identification of the two composite direct
 images. -/
 theorem smallEtalePushforwardBaseChange_app_eq (F : AbelianSheaf.{u, v} B X₀) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X₀'.obj X₀'.property
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y₀'.obj Y₀'.property
     (smallEtalePushforwardBaseChange B AddCommGrpCat.{max (u + 1) v} p q' q r sq.w).app F =
       directImageBaseChange.{u, v} B p q' q r sq F := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X₀'.obj X₀'.property
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y₀'.obj Y₀'.property
   apply ((B.smallPullbackAdjunction r AddCommGrpCat.{max (u + 1) v}).homEquiv _ _).injective
   rw [Adjunction.homEquiv_unit, Adjunction.homEquiv_unit]
   refine (unit_mateEquiv_symm (B.smallPullbackAdjunction p AddCommGrpCat.{max (u + 1) v})
@@ -159,32 +165,62 @@ theorem properSupport_baseChange_paste_app (sq₁ : IsPullback c f' f b)
     [LocallyOfFiniteType (B.inclusion.map (f' ≫ g'))]
     [IsSeparated (B.inclusion.map f)] [IsSeparated (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map f')] [IsSeparated (B.inclusion.map g')]
-    (ε₁ : ∀ F : AbelianSheaf.{u, v} B X,
+    (ε₁ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      ∀ F : AbelianSheaf.{u, v} B X,
       (B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).obj
           ((properSupportFunctor B f).obj F) ⟶
         (properSupportFunctor B f').obj
           ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F))
-    (ε₂ : ∀ F : AbelianSheaf.{u, v} B Y,
+    (ε₂ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      ∀ F : AbelianSheaf.{u, v} B Y,
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).obj
           ((properSupportFunctor B g).obj F) ⟶
         (properSupportFunctor B g').obj
           ((B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).obj F))
-    (ε : ∀ F : AbelianSheaf.{u, v} B X,
+    (ε :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      ∀ F : AbelianSheaf.{u, v} B X,
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).obj
           ((properSupportFunctor B (f ≫ g)).obj F) ⟶
         (properSupportFunctor B (f' ≫ g')).obj
           ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F))
-    (hε₁ : ∀ F, ε₁ F ≫ (properSupportToPushforward B f').app
+    (hε₁ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      ∀ F, ε₁ F ≫ (properSupportToPushforward B f').app
         ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F) =
       (B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).map
           ((properSupportToPushforward B f).app F) ≫
         (smallEtalePushforwardBaseChange B AddCommGrpCat.{max (u + 1) v} c f' f b sq₁.w).app F)
-    (hε₂ : ∀ F, ε₂ F ≫ (properSupportToPushforward B g').app
+    (hε₂ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      ∀ F, ε₂ F ≫ (properSupportToPushforward B g').app
         ((B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).obj F) =
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).map
           ((properSupportToPushforward B g).app F) ≫
         (smallEtalePushforwardBaseChange B AddCommGrpCat.{max (u + 1) v} b g' g a sq₂.w).app F)
-    (hε : ∀ F, ε F ≫
+    (hε :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      ∀ F, ε F ≫
         (properSupportToPushforward B (f' ≫ g')).app
           ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F) =
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).map
@@ -192,11 +228,21 @@ theorem properSupport_baseChange_paste_app (sq₁ : IsPullback c f' f b)
         (smallEtalePushforwardBaseChange B AddCommGrpCat.{max (u + 1) v} c (f' ≫ g') (f ≫ g) a
           (sq₁.paste_vert sq₂).w).app F)
     (F : AbelianSheaf.{u, v} B X) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).map
         ((properSupportFunctor_compIso B f g).val.hom.app F) ≫ ε F =
       ε₂ ((properSupportFunctor B f).obj F) ≫ (properSupportFunctor B g').map (ε₁ F) ≫
         (properSupportFunctor_compIso B f' g').val.hom.app
           ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F) :=
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+  haveI :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
   subfunctor_baseChange_paste_app
     (smallEtaleSheafPushforwardCompIso B X Y Z f g AddCommGrpCat.{max (u + 1) v})
     (smallEtaleSheafPushforwardCompIso B X' Y' Z' f' g' AddCommGrpCat.{max (u + 1) v})
@@ -231,32 +277,62 @@ theorem properSupport_baseChange_compIso_app (sq₁ : IsPullback c f' f b)
     [LocallyOfFiniteType (B.inclusion.map (f' ≫ g'))]
     [IsSeparated (B.inclusion.map f)] [IsSeparated (B.inclusion.map g)]
     [IsSeparated (B.inclusion.map f')] [IsSeparated (B.inclusion.map g')]
-    (ε₁ : ∀ F : AbelianSheaf.{u, v} B X,
+    (ε₁ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      ∀ F : AbelianSheaf.{u, v} B X,
       (B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).obj
           ((properSupportFunctor B f).obj F) ⟶
         (properSupportFunctor B f').obj
           ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F))
-    (ε₂ : ∀ F : AbelianSheaf.{u, v} B Y,
+    (ε₂ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      ∀ F : AbelianSheaf.{u, v} B Y,
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).obj
           ((properSupportFunctor B g).obj F) ⟶
         (properSupportFunctor B g').obj
           ((B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).obj F))
-    (ε : ∀ F : AbelianSheaf.{u, v} B X,
+    (ε :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      ∀ F : AbelianSheaf.{u, v} B X,
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).obj
           ((properSupportFunctor B (f ≫ g)).obj F) ⟶
         (properSupportFunctor B (f' ≫ g')).obj
           ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F))
-    (hε₁ : ∀ F, ε₁ F ≫ (properSupportToPushforward B f').app
+    (hε₁ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      ∀ F, ε₁ F ≫ (properSupportToPushforward B f').app
         ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F) =
       (B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).map
           ((properSupportToPushforward B f).app F) ≫
         (smallEtalePushforwardBaseChange B AddCommGrpCat.{max (u + 1) v} c f' f b sq₁.w).app F)
-    (hε₂ : ∀ F, ε₂ F ≫ (properSupportToPushforward B g').app
+    (hε₂ :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      ∀ F, ε₂ F ≫ (properSupportToPushforward B g').app
         ((B.smallInverseImage b AddCommGrpCat.{max (u + 1) v}).obj F) =
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).map
           ((properSupportToPushforward B g).app F) ≫
         (smallEtalePushforwardBaseChange B AddCommGrpCat.{max (u + 1) v} b g' g a sq₂.w).app F)
-    (hε : ∀ F, ε F ≫
+    (hε :
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+      haveI :=
+        AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+      ∀ F, ε F ≫
         (properSupportToPushforward B (f' ≫ g')).app
           ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F) =
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).map
@@ -264,11 +340,18 @@ theorem properSupport_baseChange_compIso_app (sq₁ : IsPullback c f' f b)
         (smallEtalePushforwardBaseChange B AddCommGrpCat.{max (u + 1) v} c (f' ≫ g') (f ≫ g) a
           (sq₁.paste_vert sq₂).w).app F)
     (F : AbelianSheaf.{u, v} B X) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
     ε F ≫ (properSupportFunctor_compIso B f' g').val.inv.app
         ((B.smallInverseImage c AddCommGrpCat.{max (u + 1) v}).obj F) =
       (B.smallInverseImage a AddCommGrpCat.{max (u + 1) v}).map
           ((properSupportFunctor_compIso B f g).val.inv.app F) ≫
         ε₂ ((properSupportFunctor B f).obj F) ≫ (properSupportFunctor B g').map (ε₁ F) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B X'.obj X'.property
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y'.obj Y'.property
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z'.obj Z'.property
   have hP :=
     properSupport_baseChange_paste_app B c f' f b g' g a sq₁ sq₂ ε₁ ε₂ ε hε₁ hε₂ hε F
   exact comp_inv_eq_map_inv_comp_of_map_hom_comp _

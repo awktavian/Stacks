@@ -308,7 +308,7 @@ theorem isReductionToRationalSingularitiesPossible_of_factorisation (A : Type u)
         ∀ q : (DerivedCategory.singleFunctor (ModuleCat.{u} A) (-2)).obj (ModuleCat.of A A) ⟶ ωA,
           ∃ r : standardDerivedGlobalSectionsUnitShift f ⟶ ωA, u ≫ r = q ≫ (d • 𝟙 ωA)) :
     IsReductionToRationalSingularitiesPossible A := by
-  have : IsNoetherianRing A := ‹IsNagataRing A›.1
+  have : IsNoetherianRing A := ‹IsNagataRing A›.isNoetherianRing
   exact isReductionToRationalSingularitiesPossible_of_hom_vanishing_of_factorisation A hdim ωA
     hωA d hd
     (fun X _ f hf g => hom_shift_standardDerivedGlobalSectionsUnitShift_eq_zero f

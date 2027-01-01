@@ -83,17 +83,17 @@ theorem Scheme.sections_restrict_injective_of_cover (X : Scheme.{u}) {ι : Type 
 most `2 ^ size X`. -/
 theorem Scheme.mk_sections_le_two_pow_size (X : Scheme.{u}) (U : X.Opens) :
     #Γ(X, U) ≤ 2 ^ X.size := by
-  have hcov : ∀ x ∈ U, ∃ A : {A : X.affineOpens // A.1 ≤ U}, x ∈ (A.1.1 : X.Opens) :=
+  have hcov : ∀ x ∈ U, ∃ A : {A : X.affineOpens // A.val ≤ U}, x ∈ (A.val.val : X.Opens) :=
     fun x hx => by
       obtain ⟨A, hA, hxA, hsub⟩ := exists_isAffineOpen_mem_and_subset (X := X) (x := x) hx
       exact ⟨⟨⟨A, hA⟩, hsub⟩, hxA⟩
   refine (mk_le_of_injective
-    (X.sections_restrict_injective_of_cover _ U (fun A => A.2) hcov)).trans ?_
+    (X.sections_restrict_injective_of_cover _ U (fun A => A.property) hcov)).trans ?_
   rw [mk_pi]
   refine (Cardinal.prod_le_prod _ (fun _ => X.size)
-    fun A : {A : X.affineOpens // A.1 ≤ U} => X.mk_sections_le_size A.1).trans ?_
+    fun A : {A : X.affineOpens // A.val ≤ U} => X.mk_sections_le_size A.val).trans ?_
   rw [Cardinal.prod_const']
-  calc X.size ^ #{A : X.affineOpens // A.1 ≤ U}
+  calc X.size ^ #{A : X.affineOpens // A.val ≤ U}
       ≤ X.size ^ X.size :=
         power_le_power_left (aleph0_pos.trans_le (X.aleph0_le_size)).ne'
           ((mk_subtype_le _).trans (X.mk_affineOpens_le_size))
@@ -118,7 +118,7 @@ theorem Scheme.size_le_of_flat_of_surjective {W V : Scheme.{u}} (f : W ⟶ V) [F
     (le_max_of_le_left (V.mk_affineOpens_le_two_pow.trans
       (power_le_power_left two_ne_zero (mk_le_of_surjective f.surjective))))
     fun A => le_max_of_le_right
-      ((mk_le_of_injective (f.injective_app_of_flat_of_surjective A.1)).trans
+      ((mk_le_of_injective (f.injective_app_of_flat_of_surjective A.val)).trans
         (W.mk_sections_le_two_pow_size _))
 
 /-- The target of a flat surjective morphism of schemes `f : W ⟶ V` satisfies

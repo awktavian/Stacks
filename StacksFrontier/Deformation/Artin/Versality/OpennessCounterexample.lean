@@ -342,7 +342,7 @@ private theorem germ_eq_zero_iff
           (((Spec R').fromSpecResidueField p ≫ Spec.map m).base
             (IsLocalRing.closedPoint ↥((Spec R').residueField p))) trivial
           ((Scheme.ΓSpecIso R).inv.hom r)) = 0 ↔ m.hom r ∈ p.asIdeal := by
-  have : p.asIdeal.IsPrime := p.2
+  have : p.asIdeal.IsPrime := p.isPrime
   set g := (Spec R').fromSpecResidueField p ≫ Spec.map m with hgdef
   have h1 := Scheme.Spec_stalkClosedPointTo_fromSpecStalk g
   rw [Spec.fromSpecStalk_eq, ← Spec.map_comp] at h1
@@ -502,7 +502,7 @@ public theorem isVersalAt_sliceObject (B : BigFppfSite.{u})
   intro A C f _ y z _ hz i _ a _
   have hw := Over.w (eqToHom hz)
   rw [Over.eqToHom_left] at hw
-  have hadm := isAdmissible_of_isArtinAxiomsObject (A := ↥C) B hS z.1 z.2
+  have hadm := isAdmissible_of_isArtinAxiomsObject (A := ↥C) B hS z.obj z.property
     (eqToIso (congrArg Over.left hz)) _ hw.symm
   have hs0 := @eq_zero_of_isAdmissible k _ ↥C _ _ (specAlgebra _)
     (algebraMap_specAlgebra_mem_maximalIdeal C (X 0) (algebraMap_residueField_germ_X_eq_zero 0))
@@ -688,14 +688,14 @@ private def sliceDualLift :
     ↥((Spec (.of (MvPolynomial (Fin 2) k))).presheaf.stalk (sliceBasePrime u)) →+*
       sliceDual u :=
   IsLocalization.lift (M := (sliceBasePrime u).asIdeal.primeCompl) (g := sliceDualMap u)
-    (fun y => isUnit_sliceDualMap u y y.2)
+    (fun y => isUnit_sliceDualMap u y y.property)
 
 private theorem sliceDualLift_germ (r : MvPolynomial (Fin 2) k) :
     sliceDualLift u
         (((Spec (.of (MvPolynomial (Fin 2) k))).presheaf.germ ⊤ (sliceBasePrime u) trivial).hom
           ((Scheme.ΓSpecIso (.of (MvPolynomial (Fin 2) k))).inv.hom r)) =
       sliceDualMap u r := by
-  exact IsLocalization.lift_eq (fun y => isUnit_sliceDualMap u y y.2) r
+  exact IsLocalization.lift_eq (fun y => isUnit_sliceDualMap u y y.property) r
 
 /-- The lift reduces to the structure map of the residue field. -/
 private theorem fst_sliceDualLift
@@ -949,7 +949,7 @@ private theorem eq_slicePoint_of_mk_X_one_mem (u : ↥(Spec (.of (sliceRing k)))
     have h1 := key G
     rwa [map_sub, h0, map_zero, map_zero, sub_zero] at h1
   exact PrimeSpectrum.ext ((isMaximal_slicePoint (k := k)).eq_of_le
-    (u : PrimeSpectrum (sliceRing k)).2.ne_top hle).symm
+    (u : PrimeSpectrum (sliceRing k)).isPrime.ne_top hle).symm
 
 /-- **The slice is versal at no point other than the origin.** -/
 @[stacks 07XR "x is versal at no other point of U"]
@@ -968,7 +968,7 @@ private theorem exists_isClosed_singleton_mem_ne_slicePoint
     (V : Set ↥(Spec (.of (sliceRing k)))) (hV : IsOpen V) (hu₀ : slicePoint k ∈ V) :
     ∃ u ∈ V, u ≠ slicePoint k ∧ IsClosed ({u} : Set ↥(Spec (.of (sliceRing k)))) := by
   have hprime : (Ideal.span {(X 0 : MvPolynomial (Fin 2) k)}).IsPrime :=
-    (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero 0)).mpr MvPolynomial.X_prime
+    (Ideal.span_singleton_prime (MvPolynomial.X_ne_zero 0)).mpr MvPolynomial.prime_X
   have : IsDomain (sliceRing k) := Ideal.Quotient.isDomain _
   have hclosed : IsClosed ({slicePoint k} : Set (PrimeSpectrum (sliceRing k))) :=
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).mpr isMaximal_slicePoint
@@ -1000,8 +1000,8 @@ private theorem isOpenVersality_eq_written_out (B : BigFppfSite.{u})
           (hx : (artinAxiomsOver B hS).obj x = U) (u₀ : ↥U.left),
           IsFiniteTypePoint u₀ →
           IsVersalAt U (artinAxiomsOver B hS) u₀ x hx →
-          ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-            ∀ u ∈ V.1, IsFiniteTypePoint u →
+          ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+            ∀ u ∈ V.carrier, IsFiniteTypePoint u →
               IsVersalAt U (artinAxiomsOver B hS) u x hx := rfl
 
 /-- **Openness of versality fails for the category of Tag 07XR**, written out: the slice is
@@ -1016,8 +1016,8 @@ public theorem not_isOpenVersality_artinAxiomsCategory (B : BigFppfSite.{u})
           (hx : (artinAxiomsOver B hS).obj x = U) (u₀ : ↥U.left),
           IsFiniteTypePoint u₀ →
           IsVersalAt U (artinAxiomsOver B hS) u₀ x hx →
-          ∃ V : U.left.Opens, u₀ ∈ V.1 ∧
-            ∀ u ∈ V.1, IsFiniteTypePoint u →
+          ∃ V : U.left.Opens, u₀ ∈ V.carrier ∧
+            ∀ u ∈ V.carrier, IsFiniteTypePoint u →
               IsVersalAt U (artinAxiomsOver B hS) u x hx := by
   intro h
   obtain ⟨V, hu₀V, hV⟩ := h (Over.mk (sliceImmersion k))
@@ -1028,7 +1028,7 @@ public theorem not_isOpenVersality_artinAxiomsCategory (B : BigFppfSite.{u})
         isMaximal_slicePoint))
     (isVersalAt_sliceObject B hS)
   obtain ⟨u, huV, hune, hucl⟩ :=
-    exists_isClosed_singleton_mem_ne_slicePoint V.1 V.2 hu₀V
+    exists_isClosed_singleton_mem_ne_slicePoint V.carrier V.is_open' hu₀V
   exact not_isVersalAt_sliceObject u B hS hune
     (hV u huV (isFiniteTypePoint_of_isClosed_singleton hucl))
 

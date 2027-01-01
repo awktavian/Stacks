@@ -62,7 +62,7 @@ noncomputable def baseChangeRingMapInv (sq : IsPullback i f' f g)
     baseChangeRightRingSheaf B S hS f g hg ⟶
       baseChangeLeftRingSheaf B S hS i f'
         (isEtale_of_isPullback B S hS f' i g f sq.flip hg) :=
-  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y'.1)
+  pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Y'.obj)
     (structureRingSheaf B S hS X)
     (smallEtaleSetPushforwardBaseChangeIso B S hS i f' f g sq hg).inv
 
@@ -71,7 +71,7 @@ theorem baseChangeRingMap_comp_inv (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) :
     baseChangeRingMap B S hS i f' f g sq hg ≫ baseChangeRingMapInv B S hS i f' f g sq hg =
       𝟙 _ := by
-  apply (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map_injective
+  apply (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map_injective
   rw [CategoryTheory.Functor.map_comp, baseChangeRingMap, baseChangeRingMapInv,
     ringSheafMap_pullbackRingSheafMapOfNatTrans,
     ringSheafMap_pullbackRingSheafMapOfNatTrans, CategoryTheory.Functor.map_id]
@@ -82,7 +82,7 @@ theorem baseChangeRingMapInv_comp (sq : IsPullback i f' f g)
     (hg : IsEtale B S hS g.hom) :
     baseChangeRingMapInv B S hS i f' f g sq hg ≫ baseChangeRingMap B S hS i f' f g sq hg =
       𝟙 _ := by
-  apply (sheafCompose (SmallEtale.topology B S hS Y'.1) (forget RingCat.{u})).map_injective
+  apply (sheafCompose (SmallEtale.topology B S hS Y'.obj) (forget RingCat.{u})).map_injective
   rw [CategoryTheory.Functor.map_comp, baseChangeRingMapInv,
     ringSheafMap_pullbackRingSheafMapOfNatTrans, baseChangeRingMap,
     ringSheafMap_pullbackRingSheafMapOfNatTrans, CategoryTheory.Functor.map_id]

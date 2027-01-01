@@ -157,14 +157,14 @@ def Situation.jSharp (W : D.X.Opens) :
 /-- The pullback of the homogeneous function of a section of `Symᵏ(L)` to `L^⋆` is the
 homogeneous function of its image in `L^{⊗ k}`. -/
 theorem Situation.jSharp_totalFunction (k : ℕ) (U : D.X.affineOpens)
-    (x : (D.symmetricAlgebra.piece (k : ℤ)).val.obj (op U.1)) :
-    (D.jSharp U.1).hom (D.totalFunction k U.1 x) =
-      D.laurentFunction k U ((D.symmetricToLaurent.app (k : ℤ)).val.app (op U.1) x) := by
+    (x : (D.symmetricAlgebra.piece (k : ℤ)).val.obj (op U.val)) :
+    (D.jSharp U.val).hom (D.totalFunction k U.val x) =
+      D.laurentFunction k U ((D.symmetricToLaurent.app (k : ℤ)).val.app (op U.val) x) := by
   refine (ConcreteCategory.congr_hom (D.laurentToTotalSpace_appLE U)
-    (D.algebraSheafIncl k U.1 x)).trans ?_
+    (D.algebraSheafIncl k U.val x)).trans ?_
   refine (congrArg (fun z => ((Stacks.RelativeSpec.universalAlgebraMap
-    D.laurentRelativeSpecSituation).right.app (op U.1)).hom z)
-    (D.algebraSheafToLaurent_incl k U.1 x)).trans ?_
+    D.laurentRelativeSpecSituation).right.app (op U.val)).hom z)
+    (D.algebraSheafToLaurent_incl k U.val x)).trans ?_
   rw [Situation.laurentFunction, D.laurentSectionsIso_hom_eq]
   rfl
 
@@ -232,11 +232,11 @@ theorem Situation.formsRestrict_smul_homogeneousProdLeft (p : ℕ) (W : D.X.Open
 /-- **An ordered product of differentials of homogeneous functions on `L^⋆` is homogeneous**, of
 the sum of their degrees. -/
 theorem Situation.isHomogeneousLaurentForm_homogeneousProd (U : D.X.affineOpens) :
-    ∀ (p : ℕ) (deg : Fin p → ℤ) (x : ∀ i, Γ(D.tensorPower (deg i), U.1)),
+    ∀ (p : ℕ) (deg : Fin p → ℤ) (x : ∀ i, Γ(D.tensorPower (deg i), U.val)),
       D.IsHomogeneousLaurentForm U p (∑ i, deg i)
         ((Scheme.Hom.deRhamAlgebras D.laurentToBase).exterior.toPresheafGradedAlgebra
           |>.homogeneousProd
-          (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)) p fun i =>
+          (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)) p fun i =>
             SheafOfModules.exactOne (Scheme.Hom.deRhamAlgebras D.laurentToBase) _
               (D.laurentFunction (deg i) U (x i)))
   | 0, deg, x => by
@@ -251,14 +251,14 @@ theorem Situation.isHomogeneousLaurentForm_homogeneousProd (U : D.X.affineOpens)
 /-- **A homogeneous function times an ordered product of differentials of homogeneous functions
 on `L^⋆` is homogeneous**, of the sum of all the degrees. -/
 theorem Situation.isHomogeneousLaurentForm_smul_homogeneousProdLeft (U : D.X.affineOpens)
-    (p : ℕ) (deg : Fin (p + 1) → ℤ) (x : ∀ i, Γ(D.tensorPower (deg i), U.1)) :
+    (p : ℕ) (deg : Fin (p + 1) → ℤ) (x : ∀ i, Γ(D.tensorPower (deg i), U.val)) :
     D.IsHomogeneousLaurentForm U p (∑ i, deg i)
-      (id (α := Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.1))
+      (id (α := Γ(D.laurentSpectrum, D.laurentSpectrumToBase ⁻¹ᵁ U.val))
         (D.laurentFunction (deg 0) U (x 0)) • id (α := Γ(D.laurentForms (p : ℤ),
-        D.laurentSpectrumToBase ⁻¹ᵁ U.1))
+        D.laurentSpectrumToBase ⁻¹ᵁ U.val))
         ((Scheme.Hom.deRhamAlgebras D.laurentToBase).exterior.toPresheafGradedAlgebra
           |>.homogeneousProdLeft
-          (op (D.laurentSpectrumToBase ⁻¹ᵁ U.1)) p fun i =>
+          (op (D.laurentSpectrumToBase ⁻¹ᵁ U.val)) p fun i =>
             SheafOfModules.exactOne (Scheme.Hom.deRhamAlgebras D.laurentToBase) _
               (D.laurentFunction (deg i.succ) U (x i.succ)))) := by
   rw [Stacks.GradedAlgebra.homogeneousProdLeft_eq_homogeneousProd, Fin.sum_univ_succ]
@@ -271,23 +271,23 @@ theorem Situation.isHomogeneousLaurentForm_smul_homogeneousProdLeft (U : D.X.aff
 /-- **Over an affine open the restriction of a homogeneous form of degree `n` on the total space is
 a section of `Ω^p_{L^⋆/S, n}`.** -/
 theorem Situation.formsRestrict_mem_of_isHomogeneousTotalForm (U : D.X.affineOpens) {p n : ℕ}
-    {ω : Γ(D.totalForms p, D.totalSpaceToBase ⁻¹ᵁ U.1)}
-    (hω : D.IsHomogeneousTotalForm U.1 p n ω) :
-    (D.formsRestrict p).app U.1 ω ∈ (D.gradedLaurentForms p (n : ℤ)).obj (op U.1) := by
+    {ω : Γ(D.totalForms p, D.totalSpaceToBase ⁻¹ᵁ U.val)}
+    (hω : D.IsHomogeneousTotalForm U.val p n ω) :
+    (D.formsRestrict p).app U.val ω ∈ (D.gradedLaurentForms p (n : ℤ)).obj (op U.val) := by
   obtain ⟨deg, a, ha, hn, rfl⟩ := hω
   choose x hx using ha
-  obtain rfl : a = fun i => D.totalFunction (deg i) U.1 (x i) := funext fun i => (hx i).symm
-  have h := D.formsRestrict_smul_homogeneousProdLeft p U.1 fun i =>
-    D.totalFunction (deg i) U.1 (x i)
+  obtain rfl : a = fun i => D.totalFunction (deg i) U.val (x i) := funext fun i => (hx i).symm
+  have h := D.formsRestrict_smul_homogeneousProdLeft p U.val fun i =>
+    D.totalFunction (deg i) U.val (x i)
   simp only [D.jSharp_totalFunction] at h
   have hn' : (n : ℤ) = ∑ i, ((deg i : ℕ) : ℤ) := by
     rw [hn]
     push_cast
     rfl
   have hhom := D.isHomogeneousLaurentForm_smul_homogeneousProdLeft U p (fun i => (deg i : ℤ))
-    fun i => (D.symmetricToLaurent.app (deg i : ℤ)).val.app (op U.1) (x i)
+    fun i => (D.symmetricToLaurent.app (deg i : ℤ)).val.app (op U.val) (x i)
   rw [← hn'] at hhom
-  exact (congrArg (· ∈ (D.gradedLaurentForms p (n : ℤ)).obj (op U.1)) h).mpr
+  exact (congrArg (· ∈ (D.gradedLaurentForms p (n : ℤ)).obj (op U.val)) h).mpr
     (D.mem_gradedLaurentForms U hhom)
 
 /-- **Membership in a submodule sheaf of a module on a scheme may be tested on affine opens.** -/
@@ -331,15 +331,15 @@ theorem Situation.jSharp_app (W : D.X.Opens) (r : Γ(D.X, W)) :
     (Situation.appLE_congr D.laurentToTotalSpace_comp_totalSpaceToBase _ _)
 
 /-- A Laurent chart carries the constants to the functions pulled back from `X`. -/
-theorem Situation.LaurentChart.sectionsRingEquiv_C {U : D.X.affineOpens} (lc : D.LaurentChart U.1)
-    (r : Γ(D.X, U.1)) :
-    lc.sectionsRingEquiv (LaurentPolynomial.C r) = (D.laurentSpectrumToBase.app U.1).hom r := by
+theorem Situation.LaurentChart.sectionsRingEquiv_C {U : D.X.affineOpens} (lc : D.LaurentChart U.val)
+    (r : Γ(D.X, U.val)) :
+    lc.sectionsRingEquiv (LaurentPolynomial.C r) = (D.laurentSpectrumToBase.app U.val).hom r := by
   rw [Situation.LaurentChart.sectionsRingEquiv_apply, Situation.LaurentChart.hom_C,
     D.laurentSectionsIso_hom_laurentStructureHom]
 
 /-- A Laurent chart carries `T` to the function of its generator. -/
 theorem Situation.LaurentChart.sectionsRingEquiv_T_one {U : D.X.affineOpens}
-    (lc : D.LaurentChart U.1) :
+    (lc : D.LaurentChart U.val) :
     lc.sectionsRingEquiv (LaurentPolynomial.T 1) = D.laurentFunction 1 U lc.gen := by
   rw [Situation.LaurentChart.sectionsRingEquiv_apply, Situation.LaurentChart.hom_T, zpow_one]
   rfl
@@ -349,35 +349,35 @@ namespace Situation.TotalChart
 variable {D} (c : D.TotalChart)
 
 /-- The Laurent chart of `L^⋆` over `U` given by the trivialization of the chart. -/
-abbrev laurentChart : D.LaurentChart c.U.1 := Situation.LaurentChart.ofTrivialization c.triv
+abbrev laurentChart : D.LaurentChart c.U.val := Situation.LaurentChart.ofTrivialization c.triv
 
 /-- **The fibre coordinate of the polynomial model restricts to the coordinate of the Laurent
 chart**: the variable `X` of `Γ(X, U)[X] ≅ Γ(𝕃, π⁻¹U)` is carried by `j^♯` to the homogeneous
 function of the generator of the Laurent chart. -/
 theorem jSharp_equiv_X :
-    (D.jSharp c.U.1).hom (c.equiv Polynomial.X) = D.laurentFunction 1 c.U c.laurentChart.gen := by
+    (D.jSharp c.U.val).hom (c.equiv Polynomial.X) = D.laurentFunction 1 c.U c.laurentChart.gen := by
   have hX : (D.polynomialAlgEquiv c.U c.basis).symm Polynomial.X =
-      SymmetricAlgebra.ι Γ(D.X, c.U.1) Γ(D.L, c.U.1) (c.basis PUnit.unit) := by
+      SymmetricAlgebra.ι Γ(D.X, c.U.val) Γ(D.L, c.U.val) (c.basis PUnit.unit) := by
     rw [AlgEquiv.symm_apply_eq, D.polynomialAlgEquiv_ι]
-  have hmem : SymmetricAlgebra.ι Γ(D.X, c.U.1) Γ(D.L, c.U.1) (c.basis PUnit.unit) ∈
-      SymPow.symmetricPower 1 Γ(D.X, c.U.1) Γ(D.L, c.U.1) := by
+  have hmem : SymmetricAlgebra.ι Γ(D.X, c.U.val) Γ(D.L, c.U.val) (c.basis PUnit.unit) ∈
+      SymPow.symmetricPower 1 Γ(D.X, c.U.val) Γ(D.L, c.U.val) := by
     rw [SymPow.symmetricPower, pow_one]
     exact LinearMap.mem_range_self _ _
-  have h1 : c.equiv Polynomial.X = D.totalFunction 1 c.U.1
-      (Stacks.SymAlgSections.pieceUnit D.L c.U.2 1 ⟨_, hmem⟩) := by
-    show D.symSectionsRingEquiv c.U ((D.polynomialAlgEquiv c.U c.basis).symm Polynomial.X) = _
+  have h1 : c.equiv Polynomial.X = D.totalFunction 1 c.U.val
+      (Stacks.SymAlgSections.pieceUnit D.L c.U.property 1 ⟨_, hmem⟩) := by
+    change D.symSectionsRingEquiv c.U ((D.polynomialAlgEquiv c.U c.basis).symm Polynomial.X) = _
     rw [hX]
     exact D.symSectionsRingEquiv_coe c.U 1 ⟨_, hmem⟩
-  have h2 : Stacks.SymAlgSections.pieceUnit D.L c.U.2 1 ⟨_, hmem⟩ =
-      (D.symmetricAlgebraGen.val.app (op c.U.1)) (c.basis PUnit.unit) :=
-    (Stacks.SymGraded.AffinePieces.symmetricAlgebraGen_app_eq D.L c.U.1 _).symm
+  have h2 : Stacks.SymAlgSections.pieceUnit D.L c.U.property 1 ⟨_, hmem⟩ =
+      (D.symmetricAlgebraGen.val.app (op c.U.val)) (c.basis PUnit.unit) :=
+    (Stacks.SymGraded.AffinePieces.symmetricAlgebraGen_app_eq D.L c.U.val _).symm
   rw [h1, h2, D.jSharp_totalFunction]
   congr 1
-  have h3 := congrArg (fun φ => φ.val.app (op c.U.1) (c.basis PUnit.unit))
+  have h3 := congrArg (fun φ => φ.val.app (op c.U.val) (c.basis PUnit.unit))
     D.symmetricAlgebraGen_comp_symmetricToLaurent
   refine h3.trans ?_
   have hb : c.basis PUnit.unit = Stacks.SheafOfModules.TensorGenerator.generator D.X.sheaf.obj
-      D.X.ringCatSheaf.property c.U.1 D.L c.triv := by
+      D.X.ringCatSheaf.property c.U.val D.L c.triv := by
     rw [Situation.TotalChart.basis, Situation.trivializationBasis, Module.Basis.map_apply,
       Module.Basis.singleton_apply]
     rfl
@@ -404,19 +404,19 @@ theorem isScalarTower_RABs : IsScalarTower c.R c.A c.baseChart.B :=
 attribute [local instance] isScalarTower_RABs
 
 /-- `Γ(L^⋆, π⁻¹U)` as a `Γ(𝕃, π⁻¹U)`-algebra, along the inclusion `L^⋆ ⟶ 𝕃`. -/
-abbrev algebraBBs : Algebra c.B c.baseChart.B := (D.jSharp c.U.1).hom.toAlgebra
+abbrev algebraBBs : Algebra c.B c.baseChart.B := (D.jSharp c.U.val).hom.toAlgebra
 
 attribute [local instance] algebraBBs
 
 /-- The scalar tower `Γ(X, U) → Γ(𝕃, π⁻¹U) → Γ(L^⋆, π⁻¹U)`. -/
 theorem isScalarTower_ABBs : IsScalarTower c.A c.B c.baseChart.B :=
-  IsScalarTower.of_algebraMap_eq fun r => (D.jSharp_app c.U.1 r).symm
+  IsScalarTower.of_algebraMap_eq fun r => (D.jSharp_app c.U.val r).symm
 
 /-- The scalar tower `Γ(S, V) → Γ(𝕃, π⁻¹U) → Γ(L^⋆, π⁻¹U)`. -/
 theorem isScalarTower_RBBs : IsScalarTower c.R c.B c.baseChart.B :=
   IsScalarTower.of_algebraMap_eq fun r => by
-    show ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.1 _ c.baseChart.preimage_le).hom r =
-      (D.jSharp c.U.1).hom ((D.totalToBase.appLE c.V.1 _ c.preimage_le).hom r)
+    change ((D.laurentSpectrumToBase ≫ D.f).appLE c.V.val _ c.baseChart.preimage_le).hom r =
+      (D.jSharp c.U.val).hom ((D.totalToBase.appLE c.V.val _ c.preimage_le).hom r)
     rw [Situation.jSharp, ← CommRingCat.comp_apply, Scheme.Hom.appLE_comp_appLE]
     exact congrArg (fun k => (CommRingCat.Hom.hom k) r)
       (Situation.appLE_congr (by
@@ -432,12 +432,12 @@ theorem jSharp_equiv (q : c.A[X]) :
   have h : (algebraMap c.B c.baseChart.B).comp c.equiv.toRingHom =
       c.baseChart.equiv.toRingHom.comp (Polynomial.toLaurent (R := c.A)) := by
     refine Polynomial.ringHom_ext (fun a => ?_) ?_
-    · show (D.jSharp c.U.1).hom (c.equiv (Polynomial.C a)) =
+    · change (D.jSharp c.U.val).hom (c.equiv (Polynomial.C a)) =
         c.laurentChart.sectionsRingEquiv (Polynomial.toLaurent (Polynomial.C a))
       rw [Polynomial.toLaurent_C, Situation.LaurentChart.sectionsRingEquiv_C]
-      show (D.jSharp c.U.1).hom (D.polynomialSectionsRingEquiv c.U c.basis (Polynomial.C a)) = _
+      change (D.jSharp c.U.val).hom (D.polynomialSectionsRingEquiv c.U c.basis (Polynomial.C a)) = _
       rw [D.polynomialSectionsRingEquiv_C, D.jSharp_app]
-    · show (D.jSharp c.U.1).hom (c.equiv Polynomial.X) =
+    · change (D.jSharp c.U.val).hom (c.equiv Polynomial.X) =
         c.laurentChart.sectionsRingEquiv (Polynomial.toLaurent Polynomial.X)
       rw [c.jSharp_equiv_X, Polynomial.toLaurent_X, Situation.LaurentChart.sectionsRingEquiv_T_one]
   exact congrArg (fun k => k q) h
@@ -445,10 +445,10 @@ theorem jSharp_equiv (q : c.A[X]) :
 /-- The forms of `L^⋆` over the chart as Kähler forms, at the open `U` of the chart of `𝕃`. -/
 abbrev formsLs (p : ℕ) :
     ModuleCat.of c.baseChart.B Γ(Scheme.Hom.relativeDifferentialForms
-        (D.laurentSpectrumToBase ≫ D.f) (p : ℤ), D.laurentSpectrumToBase ⁻¹ᵁ c.U.1) ≅
+        (D.laurentSpectrumToBase ≫ D.f) (p : ℤ), D.laurentSpectrumToBase ⁻¹ᵁ c.U.val) ≅
       ModuleCat.of c.baseChart.B (⋀[c.baseChart.B]^p c.baseChart.ΩB) :=
   Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso (D.laurentSpectrumToBase ≫ D.f)
-    (D.isAffineOpen_laurentPreimage c.U.2) c.V.2 c.baseChart.preimage_le p
+    (D.isAffineOpen_laurentPreimage c.U.property) c.V.property c.baseChart.preimage_le p
 
 /-- `formsLs` agrees with the identification `formsL` of the Laurent chart. -/
 theorem formsLs_eq (p : ℕ) : c.formsLs p = c.baseChart.formsL p := rfl
@@ -456,7 +456,7 @@ theorem formsLs_eq (p : ℕ) : c.formsLs p = c.baseChart.formsL p := rfl
 /-- The restriction of forms on a generator `a₀ · d a₁ ∧ ⋯ ∧ d aₚ`, through the chart
 identifications. -/
 theorem formsLs_restrictForms_gen (p : ℕ) (a : Fin (p + 1) → c.B) :
-    (c.formsLs p).hom (D.restrictFormsS p c.U.1 ((c.formsL p).inv
+    (c.formsLs p).hom (D.restrictFormsS p c.U.val ((c.formsL p).inv
       (a 0 • exteriorPower.ιMulti c.B p fun i => CommRingCat.KaehlerDifferential.d (a i.succ)))) =
       KaehlerDifferential.mapExteriorPower c.R c.B c.baseChart.B p
         (a 0 • exteriorPower.ιMulti c.B p fun i =>
@@ -464,30 +464,31 @@ theorem formsLs_restrictForms_gen (p : ℕ) (a : Fin (p + 1) → c.B) :
   refine Eq.trans ?_
     (KaehlerDifferential.mapExteriorPower_smul_ιMulti_D c.R c.B c.baseChart.B p a).symm
   have h1 := Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_smul_homogeneousProdLeft
-    D.totalToBase c.isAffineOpen_preimage c.V.2 c.preimage_le p (a 0) fun i => a i.succ
+    D.totalToBase c.isAffineOpen_preimage c.V.property c.preimage_le p (a 0) fun i => a i.succ
   have h1' : (c.formsL p).inv (a 0 • exteriorPower.ιMulti c.B p fun i =>
       CommRingCat.KaehlerDifferential.d (a i.succ)) =
-      a 0 • id (α := Γ(D.totalForms p, D.totalSpaceToBase ⁻¹ᵁ c.U.1))
+      a 0 • id (α := Γ(D.totalForms p, D.totalSpaceToBase ⁻¹ᵁ c.U.val))
         ((Scheme.Hom.deRhamAlgebras D.totalToBase).exterior.toPresheafGradedAlgebra
           |>.homogeneousProdLeft
-          (op (D.totalSpaceToBase ⁻¹ᵁ c.U.1)) p fun i =>
+          (op (D.totalSpaceToBase ⁻¹ᵁ c.U.val)) p fun i =>
             SheafOfModules.exactOne (Scheme.Hom.deRhamAlgebras D.totalToBase) _ (a i.succ)) := by
     rw [← h1]
     exact Iso.hom_inv_id_apply _ _
   rw [h1', Situation.restrictFormsS, Situation.restrictForms]
   have h3 := Stacks.AlgebraicGeometry.AffineOpenDeRham.formsSectionsIso_hom_smul_homogeneousProdLeft
-    (D.laurentSpectrumToBase ≫ D.f) (D.isAffineOpen_laurentPreimage c.U.2) c.V.2
-    c.baseChart.preimage_le p ((D.jSharp c.U.1).hom (a 0)) fun i => (D.jSharp c.U.1).hom (a i.succ)
+    (D.laurentSpectrumToBase ≫ D.f) (D.isAffineOpen_laurentPreimage c.U.property) c.V.property
+    c.baseChart.preimage_le p ((D.jSharp c.U.val).hom (a 0)) fun i => (D.jSharp
+        c.U.val).hom (a i.succ)
   refine (congrArg (c.formsLs p).hom ?_).trans h3
-  exact D.formsRestrict_smul_homogeneousProdLeft p c.U.1 a
+  exact D.formsRestrict_smul_homogeneousProdLeft p c.U.val a
 
 /-- **On a chart, the restriction of forms from `𝕃` to `L^⋆`, read through the identifications of
 both sides with Kähler forms, is the restriction of Kähler forms along `j^♯`.** -/
 theorem formsLs_restrictFormsS (p : ℕ) (x : ⋀[c.B]^p c.ΩB) :
-    (c.formsLs p).hom (D.restrictFormsS p c.U.1 ((c.formsL p).inv x)) =
+    (c.formsLs p).hom (D.restrictFormsS p c.U.val ((c.formsL p).inv x)) =
       KaehlerDifferential.mapExteriorPower c.R c.B c.baseChart.B p x := by
   let F : ⋀[c.B]^p c.ΩB →+ ⋀[c.baseChart.B]^p c.baseChart.ΩB :=
-    AddMonoidHom.mk' (fun x => (c.formsLs p).hom (D.restrictFormsS p c.U.1 ((c.formsL p).inv x)))
+    AddMonoidHom.mk' (fun x => (c.formsLs p).hom (D.restrictFormsS p c.U.val ((c.formsL p).inv x)))
       fun x y => by rw [map_add, Situation.restrictFormsS_add, map_add]
   let G : ⋀[c.B]^p c.ΩB →+ ⋀[c.baseChart.B]^p c.baseChart.ΩB :=
     AddMonoidHom.mk' (KaehlerDifferential.mapExteriorPower c.R c.B c.baseChart.B p) (map_add _)
@@ -506,27 +507,28 @@ theorem formsLs_restrictFormsS (p : ℕ) (x : ⋀[c.B]^p c.ΩB) :
 
 /-- The Kähler form of a section of `(L^⋆ → X)_* Ω^p_{L^⋆/S}` over the chart, through the forms of
 `L^⋆` at the open `U` of the chart of `𝕃`. -/
-def formsLFs (p : ℕ) (η : Γ(D.gradedAmbient p, c.U.1)) :=
-  c.baseChart.toΩB p ((c.formsLs p).hom (D.secG p c.U.1 η))
+def formsLFs (p : ℕ) (η : Γ(D.gradedAmbient p, c.U.val)) :=
+  c.baseChart.toΩB p ((c.formsLs p).hom (D.secG p c.U.val η))
 
 /-- `formsLF` of the Laurent chart agrees with `formsLFs`. -/
-theorem formsLF_eq_formsLFs (p : ℕ) (η : Γ(D.gradedAmbient p, c.U.1)) :
+theorem formsLF_eq_formsLFs (p : ℕ) (η : Γ(D.gradedAmbient p, c.U.val)) :
     c.baseChart.formsLF p η = c.formsLFs p η := by
   rw [Situation.BaseChart.formsLF_apply, formsLFs]
 
 /-- The map `formsLFs` is injective. -/
 theorem formsLFs_injective (p : ℕ) : Function.Injective (c.formsLFs p) :=
   (c.baseChart.toΩB p).injective.comp
-    ((c.formsLs p).toLinearEquiv.injective.comp (D.secG p c.U.1).injective)
+    ((c.formsLs p).toLinearEquiv.injective.comp (D.secG p c.U.val).injective)
 
 /-- The map `formsLFs` sends zero to zero. -/
 theorem formsLFs_zero (p : ℕ) : c.formsLFs p 0 = 0 := by
-  rw [formsLFs, map_zero, map_zero, map_zero]
+  rw [formsLFs, map_zero, map_zero]
+  exact (c.baseChart.toΩB p).map_zero
 
 /-- **Over a chart the restriction of forms from `𝕃` to `L^⋆` is the map of Kähler forms along
 `A[X] → A[T, T⁻¹]`.** -/
 theorem formsLFs_restrictForms (p : ℕ) (z : ⋀[c.B]^p Ω[c.B⁄c.R]) :
-    c.formsLFs p (D.restrictForms p c.U.1 ((c.formsLK p).symm z)) =
+    c.formsLFs p (D.restrictForms p c.U.val ((c.formsLK p).symm z)) =
       KaehlerDifferential.mapExteriorPower c.R c.B c.baseChart.B p z := by
   rw [formsLFs, D.secG_restrictForms]
   have hK := c.formsLs_restrictFormsS p ((c.toΩB p).symm z)
@@ -538,11 +540,11 @@ theorem formsLFs_restrictForms (p : ℕ) (z : ⋀[c.B]^p Ω[c.B⁄c.R]) :
 
 /-- **Over a chart, every section of `Ω^p_{L^⋆/S, n}` with `n > 0` is the restriction of a section
 of `Ω^p_{𝕃/S, n}`.** -/
-theorem exists_restrictForms_eq {p n : ℕ} (hn : 0 < n) {ω : Γ(D.gradedAmbient p, c.U.1)}
-    (hω : ω ∈ (D.gradedLaurentForms p (n : ℤ)).obj (op c.U.1)) :
-    ∃ x : Γ(D.totalForms p, D.totalSpaceToBase ⁻¹ᵁ c.U.1),
-      D.ofForms p c.U.1 x ∈ (D.gradedTotalForms p n).obj (op c.U.1) ∧
-        D.restrictForms p c.U.1 x = ω := by
+theorem exists_restrictForms_eq {p n : ℕ} (hn : 0 < n) {ω : Γ(D.gradedAmbient p, c.U.val)}
+    (hω : ω ∈ (D.gradedLaurentForms p (n : ℤ)).obj (op c.U.val)) :
+    ∃ x : Γ(D.totalForms p, D.totalSpaceToBase ⁻¹ᵁ c.U.val),
+      D.ofForms p c.U.val x ∈ (D.gradedTotalForms p n).obj (op c.U.val) ∧
+        D.restrictForms p c.U.val x = ω := by
   have hmem := c.baseChart.formsLF_mem_of_mem hω
   rw [← (LaurentDeRham.transport_weightComparison (R := c.R) c.equiv c.baseChart.equiv
     c.jSharp_equiv n p hn).1] at hmem
@@ -553,18 +555,18 @@ theorem exists_restrictForms_eq {p n : ℕ} (hn : 0 < n) {ω : Γ(D.gradedAmbien
 /-- **Over a chart, a combination of homogeneous forms of degree `n > 0` on `𝕃` which vanishes on
 `L^⋆` is zero.** -/
 theorem eq_zero_of_formsRestrict_eq_zero {p n : ℕ} (hn : 0 < n)
-    {x : (D.totalFormsPushforward p).val.obj (op c.U.1)} (hx : x ∈ D.homogeneousSpan p n c.U.1)
-    (h : (D.formsRestrict p).val.app (op c.U.1) x = 0) : x = 0 := by
-  have h0 : D.restrictForms p c.U.1 (D.toForms p c.U.1 x) = 0 := h
+    {x : (D.totalFormsPushforward p).val.obj (op c.U.val)} (hx : x ∈ D.homogeneousSpan p n c.U.val)
+    (h : (D.formsRestrict p).val.app (op c.U.val) x = 0) : x = 0 := by
+  have h0 : D.restrictForms p c.U.val (D.toForms p c.U.val x) = 0 := h
   have hmem := c.formsLF_mem_of_mem_homogeneousSpan hx
-  have h1 : c.formsLF p x = c.formsLK p (D.toForms p c.U.1 x) := rfl
-  have hz := c.formsLFs_restrictForms p (c.formsLK p (D.toForms p c.U.1 x))
+  have h1 : c.formsLF p x = c.formsLK p (D.toForms p c.U.val x) := rfl
+  have hz := c.formsLFs_restrictForms p (c.formsLK p (D.toForms p c.U.val x))
   rw [LinearEquiv.symm_apply_apply, h0, formsLFs_zero] at hz
   have h3 : c.formsLF p x = 0 :=
     (LaurentDeRham.transport_weightComparison (R := c.R) c.equiv c.baseChart.equiv
       c.jSharp_equiv n p hn).2 _ hmem (h1 ▸ hz.symm)
-  have h4 : c.formsLK p (D.toForms p c.U.1 x) = 0 := h1 ▸ h3
-  have h5 : D.toForms p c.U.1 x = 0 :=
+  have h4 : c.formsLK p (D.toForms p c.U.val x) = 0 := h1 ▸ h3
+  have h5 : D.toForms p c.U.val x = 0 :=
     ((c.formsLK p).symm_apply_apply _).symm.trans
       ((congrArg (c.formsLK p).symm h4).trans (map_zero _))
   exact h5
@@ -585,7 +587,7 @@ theorem Situation.eq_zero_of_formsRestrict_eq_zero {p n : ℕ} (hn : 0 < n) {W :
     refine ⟨U, homOfLE hUW, ?_, hyU⟩
     refine (_root_.SheafOfModules.Submodule.mem_ker _ _ _).2 ?_
     have hφ := PresheafOfModules.naturality_apply (D.formsRestrict p).val (homOfLE hUW).op x
-    have h0 : (D.formsRestrict p).val.app (op c.U.1)
+    have h0 : (D.formsRestrict p).val.app (op c.U.val)
         ((D.totalFormsPushforward p).val.map (homOfLE hUW).op x) = 0 :=
       hφ.trans ((congrArg _ h).trans (map_zero _))
     exact c.eq_zero_of_formsRestrict_eq_zero hn hspan h0
@@ -601,19 +603,19 @@ def Situation.gradedFormsRestrict (p n : ℕ) :
 section. -/
 theorem Situation.gradedFormsRestrict_app (p n : ℕ) (X : D.X.Opensᵒᵖ)
     (a : (D.gradedTotalForms p n).toSheafOfModules.val.obj X) :
-    (D.gradedFormsRestrict p n).val.app X a = (D.formsRestrict p).val.app X a.1 :=
+    (D.gradedFormsRestrict p n).val.app X a = (D.formsRestrict p).val.app X a.val :=
   rfl
 
 /-- **The restriction of forms is injective on `Ω^p_{𝕃/S, n}` for `n > 0`**, on sections. -/
 theorem Situation.injective_gradedFormsRestrict_app {p n : ℕ} (hn : 0 < n) (X : D.X.Opensᵒᵖ) :
     Function.Injective ((D.gradedFormsRestrict p n).val.app X) := by
   intro a b hab
-  have hsub : (D.formsRestrict p).val.app X (a.1 - b.1) = 0 :=
-    (map_sub ((D.formsRestrict p).val.app X).hom a.1 b.1).trans (sub_eq_zero.2
+  have hsub : (D.formsRestrict p).val.app X (a.val - b.val) = 0 :=
+    (map_sub ((D.formsRestrict p).val.app X).hom a.val b.val).trans (sub_eq_zero.2
       (((D.gradedFormsRestrict_app p n X a).symm.trans hab).trans
         (D.gradedFormsRestrict_app p n X b)))
   exact Subtype.ext (sub_eq_zero.1 (D.eq_zero_of_formsRestrict_eq_zero hn (W := X.unop)
-    (Submodule.sub_mem _ a.2 b.2) hsub))
+    (Submodule.sub_mem _ a.property b.property) hsub))
 
 /-- **The restriction of forms on `Ω^p_{𝕃/S, n}`, `n > 0`, is a monomorphism.** -/
 theorem Situation.mono_gradedFormsRestrict {p n : ℕ} (hn : 0 < n) :
@@ -632,18 +634,18 @@ theorem Situation.imageSubmodule_gradedFormsRestrict {p n : ℕ} (hn : 0 < n) :
   · refine (D.gradedLaurentForms p (n : ℤ)).isSheaf s
       (GrothendieckTopology.superset_covering _ (fun V g hg => ?_) hs)
     obtain ⟨m, hm⟩ := hg
-    have h := D.gradedTotalForms_le_comap p n (op V) m.2
+    have h := D.gradedTotalForms_le_comap p n (op V) m.property
     exact (congrArg (· ∈ (D.gradedLaurentForms p (n : ℤ)).obj (op V)) hm).mp h
   · obtain ⟨W⟩ := X
     refine D.mem_of_forall_chart (M := D.gradedAmbient p) _ (W := W) s
       fun U V hUW hU hV e ⟨t⟩ => ?_
     let c : D.TotalChart := ⟨⟨⟨U, hU⟩, ⟨V, hV⟩, e⟩, t⟩
     have hω : (D.gradedAmbient p).val.map (homOfLE hUW).op s ∈
-        (D.gradedLaurentForms p (n : ℤ)).obj (op c.U.1) :=
+        (D.gradedLaurentForms p (n : ℤ)).obj (op c.U.val) :=
       (D.gradedLaurentForms p (n : ℤ)).map (homOfLE hUW).op hs
     obtain ⟨x, hx, hxω⟩ := c.exists_restrictForms_eq hn hω
     have hm := Stacks.SheafOfModules.ImageSubsheaf.apply_mem_imageSubmodule
-      (D.gradedFormsRestrict p n) (X := op c.U.1) ⟨D.ofForms p c.U.1 x, hx⟩
+      (D.gradedFormsRestrict p n) (X := op c.U.val) ⟨D.ofForms p c.U.val x, hx⟩
     exact (congrArg (· ∈ (Stacks.SheafOfModules.ImageSubsheaf.imageSubmodule
       (D.gradedFormsRestrict p n)).obj (op U)) hxω).mp hm
 

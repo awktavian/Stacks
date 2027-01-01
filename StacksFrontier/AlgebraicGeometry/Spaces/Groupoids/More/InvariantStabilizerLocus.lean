@@ -79,6 +79,16 @@ namespace AlgebraicGeometry.GroupoidInAlgebraicSpaces
 variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
   {B : AlgebraicSpaces C S hS}
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance hasPullbacks_presheaf_InvariantStabilizerLocus :
+    HasPullbacks ((BigFppfOver C S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_InvariantStabilizerLocus
+    {X Y Z : (BigFppfOver C S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
 /-! ### Units, inverses and precomposition for composition of generalized arrows -/
 
 section Composition
@@ -273,7 +283,7 @@ private theorem conjugateLoopInv_conjugateLoop
         (groupoidCompose G u (a ≫ groupoidInverse G) wX) hXt.symm) a wZ ≫ G.target.hom := by
     rw [hias, groupoidCompose_target, hYt]
   -- `a⁻¹ ∘ (a ∘ u) = u`
-  show groupoidCompose G (a ≫ groupoidInverse G)
+  change groupoidCompose G (a ≫ groupoidInverse G)
     (groupoidCompose G (groupoidCompose G a
       (groupoidCompose G u (a ≫ groupoidInverse G) wX) hXt.symm) a wZ) wR = u
   refine (groupoidCompose_congr G wR wFinal rfl hZ).trans ?_
@@ -340,7 +350,7 @@ private theorem conjugateLoop_conjugateLoopInv
         (groupoidCompose G u a hu) wY) (a ≫ groupoidInverse G) wZ ≫ G.target.hom := by
     rw [groupoidCompose_target, hYt]
   -- `a ∘ (a⁻¹ ∘ u) = u`
-  show groupoidCompose G a
+  change groupoidCompose G a
     (groupoidCompose G (groupoidCompose G (a ≫ groupoidInverse G)
       (groupoidCompose G u a hu) wY) (a ≫ groupoidInverse G) wZ) wR = u
   refine (groupoidCompose_congr G wR wFinal rfl hZ).trans ?_
@@ -362,13 +372,13 @@ variable (G : GroupoidInAlgebraicSpaces C S hS B)
 object space: the structure morphism is the second projection out of the fibre product of
 `(t, s)` with the diagonal of the object space. -/
 noncomputable def stabilizerToObjects : stabilizerOverBase G ⟶ G.objects :=
-  ObjectProperty.homMk (pullback.snd (sourceTarget G).hom (diagonal G).hom)
+  ObjectProperty.homMk (stabilizer G).hom
 
 /-- The arrow of the groupoid underlying a generalized point of the stabilizer, read on the
 stabilizer as an algebraic space over the object space. -/
 private noncomputable def stabilizerLoop :
     (stabilizerOverBase G).obj ⟶ G.arrows.obj :=
-  pullback.fst (sourceTarget G).hom (diagonal G).hom
+  stabilizerArrow G
 
 /-- The arrow underlying a generalized point of the stabilizer has as source the point of the
 object space that point lies over. -/
@@ -595,7 +605,7 @@ private theorem conjugation_hom_inv_id :
       ((conjugationSourceToTarget G).hom ≫ targetArrowPart G) ≫ G.target.hom := by
     rw [hloop, harrow, sourceConjugate_target]
   refine ObjectProperty.hom_ext _ ?_
-  show (conjugationSourceToTarget G).hom ≫ (conjugationTargetToSource G).hom =
+  change (conjugationSourceToTarget G).hom ≫ (conjugationTargetToSource G).hom =
     𝟙 (AlgebraicSpaces.fiberProduct C S hS (stabilizerToObjects G) G.source).obj
   refine sourceBaseChange_hom_ext G _ _ ?_ ?_
   · refine stabilizerOverBase_hom_ext G _ _ ?_
@@ -628,7 +638,7 @@ private theorem conjugation_inv_hom_id :
       ((conjugationTargetToSource G).hom ≫ sourceArrowPart G) ≫ G.source.hom := by
     rw [hloop, harrow, targetConjugate_target]
   refine ObjectProperty.hom_ext _ ?_
-  show (conjugationTargetToSource G).hom ≫ (conjugationSourceToTarget G).hom =
+  change (conjugationTargetToSource G).hom ≫ (conjugationSourceToTarget G).hom =
     𝟙 (AlgebraicSpaces.fiberProduct C S hS (stabilizerToObjects G) G.target).obj
   refine targetBaseChange_hom_ext G _ _ ?_ ?_
   · refine stabilizerOverBase_hom_ext G _ _ ?_
@@ -663,7 +673,7 @@ private theorem conjugationIso_inv_fiberProductSnd :
     (conjugationIso G).inv ≫ fiberProductSnd (stabilizerToObjects G) G.source =
       fiberProductSnd (stabilizerToObjects G) G.target := by
   refine ObjectProperty.hom_ext _ ?_
-  show (conjugationTargetToSource G).hom ≫ sourceArrowPart G = targetArrowPart G
+  change (conjugationTargetToSource G).hom ≫ sourceArrowPart G = targetArrowPart G
   exact conjugationTargetToSource_arrow G
 
 end Stabilizer
@@ -715,22 +725,22 @@ theorem isInvariantOpen_of_isGreatest_stabilizer (τ : Space.Topology) (hτ : τ
     (W : {W : Subfunctor G.objects.obj // Space.IsOpenSubspace C S hS W})
     (hW : IsGreatest {V : {V : Subfunctor G.objects.obj // Space.IsOpenSubspace C S hS V} |
       P (stabilizerProjectionOverOpen G V)} W) :
-    IsInvariantOpen G W.1 := by
+    IsInvariantOpen G W.val := by
   -- `W` is the largest open locus of Stacks 06R2 for the stabilizer.
-  have hWeq : W.1 =
-      (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).1.1 :=
+  have hWeq : W.val =
+      (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).val.val :=
     le_antisymm
-      ((Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).2.2 W
+      ((Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).property.2 W
         ((hasPropertyOnOpen_iff_stabilizerProjectionOverOpen G P W).mpr hW.1))
       (hW.2 ((hasPropertyOnOpen_iff_stabilizerProjectionOverOpen G P
-        (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).1).mp
-          (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).2.1))
+        (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).val).mp
+          (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).property.1))
   -- The two base changes of the stabilizer are isomorphic over the arrow space, so the two
   -- inverse images of the locus agree.
   have hpre :
-      (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).1.1.preimage
+      (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).val.val.preimage
           G.target.hom =
-        (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).1.1.preimage
+        (Space.largestOpenSubspace C S hS τ hτ P (stabilizerToObjects G)).val.val.preimage
           G.source.hom := by
     rw [← Space.largestOpenSubspace_covering C S hS τ hτ P (stabilizerToObjects G)
         (fun _ : Unit => G.arrows) (fun _ => G.target) ht (),
@@ -738,9 +748,9 @@ theorem isInvariantOpen_of_isGreatest_stabilizer (τ : Space.Topology) (hτ : τ
         (fun _ : Unit => G.arrows) (fun _ => G.source) hs ()]
     have key : ∀ {Y : AlgebraicSpaces C S hS} (g : Y ⟶ G.objects),
         (Space.largestOpenSubspace C S hS τ hτ P
-          (fiberProductSnd (stabilizerToObjects G) g)).1.1 =
+          (fiberProductSnd (stabilizerToObjects G) g)).val.val =
         (Space.largestOpenSubspace C S hS τ hτ P
-          (pullback.snd (stabilizerToObjects G) g)).1.1 := fun g =>
+          (pullback.snd (stabilizerToObjects G) g)).val.val := fun g =>
       largestOpenSubspace_eq_of_isoOver τ hτ P _ _
         (AlgebraicSpaces.isPullback_fiberProduct C S hS (stabilizerToObjects G) g).isoPullback
         (AlgebraicSpaces.isPullback_fiberProduct C S hS
@@ -748,7 +758,7 @@ theorem isInvariantOpen_of_isGreatest_stabilizer (τ : Space.Topology) (hτ : τ
     exact ((key G.target).symm.trans
       (largestOpenSubspace_eq_of_isoOver τ hτ P _ _ (conjugationIso G).symm
         (conjugationIso_inv_fiberProductSnd G))).trans (key G.source)
-  exact ⟨W.2, by rw [hWeq]; exact le_of_eq hpre.symm⟩
+  exact ⟨W.property, by rw [hWeq]; exact le_of_eq hpre.symm⟩
 
 end Invariance
 

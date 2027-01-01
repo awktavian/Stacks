@@ -44,6 +44,21 @@ attribute [local instance] AlgebraicGeometry.preservesPullbacks_bigFppfOverToSch
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (P : MorphismProperty Scheme.{u})
 
+/-- Pullbacks of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance hasPullbacks_presheaf_etaleChartCriteria :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+private instance (priority := high) hasPullback_presheaf_etaleChartCriteria
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Small products of presheaves on the big fppf site over `S` (instance search times out
+without this shortcut). -/
+private instance (priority := high) hasLimitsOfShape_discrete_etaleChartCriteria (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
 /-- The chart condition of Stacks 03MJ transports along an isomorphism of arrows: if `P` holds
 on every étale chart of `f` and `g` becomes `f` after the isomorphisms `eX` of the sources and
 `eY` of the targets, then `P` holds on every étale chart of `g`. -/
@@ -135,7 +150,7 @@ private theorem exists_surjectiveEtaleChart_of_affine_baseChange
   let vi : Zi ⟶ V := Over.homMk (ObjectProperty.homMk ((T.obj V).affineCover.f i))
   have hvi : T.map vi = (T.obj V).affineCover.f i := rfl
   have hZiAff : IsAffine (T.obj Zi) := by
-    show IsAffine ((T.obj V).affineCover.X i)
+    change IsAffine ((T.obj V).affineCover.X i)
     infer_instance
   have hZi := isAlgebraicSpace_yoneda B S hS Zi
   have hPBi : HoldsOnEveryEtaleChart B S hS P (pullback.snd f (yoneda.map vi ≫ g)) :=

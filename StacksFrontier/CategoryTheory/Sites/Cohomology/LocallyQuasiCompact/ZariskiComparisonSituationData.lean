@@ -57,17 +57,18 @@ def properMorphisms (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound) 
     MorphismProperty S.category :=
   fun _ _ f => _root_.IsProperMap (((siteToTop S).map f).hom : _ → _)
 
-/-- A proper arrow of the site is proper in the sense of Stacks 005O (5),
-`StacksDraft.Topology.IsProperMap`: its underlying map is separated and universally closed in the
-fibre-product sense. -/
-theorem stacksIsProperMap_of_properMorphisms
+/-- A proper arrow of the site is proper in the sense of Stacks 005O (5): its underlying map is
+separated and universally closed, that is `IsSeparatedMap` and Mathlib's `IsProperMap`. -/
+theorem isSeparatedMap_and_isProperMap_of_properMorphisms
     (S : LocallyQuasiCompactZariskiSituation.{u, w} S₀ Bound)
     ⦃X Y : S.category⦄ (f : X ⟶ Y) (hf : S.properMorphisms f) :
-    StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) := by
+    IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) := by
   have _ : T2Space ((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).obj X) :=
     inferInstanceAs (T2Space X.obj)
-  exact ⟨T2Space.isSeparatedMap _, _root_.IsProperMap.isUniversallyClosedMap hf⟩
+  exact ⟨T2Space.isSeparatedMap _, hf⟩
 
 /-- A proper arrow of the site admits a base change along an arbitrary arrow, and that base change
 is again proper. -/

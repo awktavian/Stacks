@@ -79,8 +79,8 @@ theorem etaleStalkTransportEquiv_ι (s : GeometricPoint S) (U : SmallEtale B S h
     (x : (geometricPointFiber B S hS s).obj U)
     (z : (forgetSheafTransport B S hS K).obj.obj (op U)) :
     etaleStalkTransportEquiv B S hS K s
-        (colimit.ι ((CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
-          (forgetSheafTransport B S hS K).obj) (op ⟨U, x⟩) z) =
+        (colimit.ι ((Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
+          (forgetSheafTransport B S hS K).obj) (op ⟨x⟩) z) =
       (Scheme.pointSmallEtale s.hom).toPresheafFiber ((SmallEtale.toEtaleSite B S hS).obj U)
         ((toEtaleSiteFiberIso B S hS s).inv.app U x) K.obj z := by
   have h1 := toPresheafFiber_sheafFiberIsoOfAdjOfFiberIso_inv (geometricPointSitePoint B S hS s)
@@ -146,12 +146,12 @@ theorem etaleStalkTransportEquiv_specializationMapOnStalks (s : GeometricPoint S
           (forgetSheafTransport B S hS K).obj a) =
       (smallEtaleSpecializationStalkAb B S hS s t).app K
         (etaleStalkTransportEquiv B S hS K s a) := by
-  obtain ⟨⟨U, x⟩, z, rfl⟩ := Types.jointly_surjective'
-    (F := (CategoryOfElements.π (geometricPointFiber B S hS s)).op ⋙
+  obtain ⟨@⟨U, x⟩, z, rfl⟩ := Types.jointly_surjective'
+    (F := (Functor.Elements.π (geometricPointFiber B S hS s)).op ⋙
       (forgetSheafTransport B S hS K).obj) a
   refine (congrArg (etaleStalkTransportEquiv B S hS K (t.map (strictHenselizationToBase B S hS s)))
     (specializationMapOnStalks_ι (GeometricSpecialization.ofPoint B S hS s t)
-      (forgetSheafTransport B S hS K).obj ⟨U, x⟩ z)).trans ?_
+      (forgetSheafTransport B S hS K).obj ⟨x⟩ z)).trans ?_
   refine (etaleStalkTransportEquiv_ι B S hS K _ U _ z).trans ?_
   refine Eq.trans ?_ (congrArg
     (ConcreteCategory.hom ((smallEtaleSpecializationStalkAb B S hS s t).app K))
@@ -165,7 +165,7 @@ theorem etaleStalkTransportEquiv_specializationMapOnStalks (s : GeometricPoint S
       specializationEtaleNeighborhoodLift B S hS s t ((SmallEtale.toEtaleSite B S hS).obj U)
         ((toEtaleSiteFiberIso B S hS s).inv.app U x) := by
     apply Over.OverMorphism.ext
-    show t.hom ≫ strictHenselizationEtaleFactor B S hS s U x = t.hom ≫ _
+    change t.hom ≫ strictHenselizationEtaleFactor B S hS s U x = t.hom ≫ _
     rw [strictHenselizationEtaleFactor_eq_neighborhoodLift]
   exact congrArg (fun v => ConcreteCategory.hom ((Scheme.pointSmallEtale
     (t.hom ≫ strictHenselizationToBase B S hS s)).toPresheafFiber
@@ -200,7 +200,7 @@ theorem geometricSpecialization_eq_ofPoint {s : GeometricPoint S}
     (σ : GeometricSpecialization B S hS s) :
     σ = GeometricSpecialization.ofPoint B S hS s σ.point := by
   obtain ⟨⟨R, h⟩, lift, hl⟩ := σ
-  show _ = (⟨⟨R, lift ≫ strictHenselizationToBase B S hS s⟩, lift, rfl⟩ :
+  change _ = (⟨⟨R, lift ≫ strictHenselizationToBase B S hS s⟩, lift, rfl⟩ :
     GeometricSpecialization B S hS s)
   congr
   all_goals first | exact hl.symm | exact proof_irrel_heq _ _

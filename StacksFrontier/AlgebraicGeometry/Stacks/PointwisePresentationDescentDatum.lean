@@ -29,6 +29,8 @@ canonical 2-morphism between the two composite 1-morphisms.
 * [Stacks Project, Tag 0GQD](https://stacks.math.columbia.edu/tag/0GQD)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.isEquivalence_spaceQuasicoherentRestriction
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -142,7 +144,7 @@ theorem spaceNestedRingHom_comp_twoMorphism {Y' : AlgebraicSpaces C S hS} {k₁ 
     (spaceCompTwoMorphism h) (isHomLift_spaceCompTwoMorphism_source h) C.topology
     (topology_le_self C)
   apply Sheaf.hom_ext
-  show (eqToHom (ringStructureSheafCore_obj_eq C S hS (spaceProj X) (spaceProj Y)
+  change (eqToHom (ringStructureSheafCore_obj_eq C S hS (spaceProj X) (spaceProj Y)
         (isFiberedInGroupoids_spaceProj X) (isFiberedInGroupoids_spaceProj Y) (spaceFunctor k₁)
         (spaceFunctor_comp_spaceProj k₁) C.topology (topology_le_self C)) ≫
       Functor.whiskerLeft (spaceFunctor k₁).op
@@ -200,10 +202,10 @@ private theorem eq_of_restriction_map_eq {P₁ P₂ : FibredSite.quasicoherentMo
 faithfulness half of Stacks 0GQD). -/
 theorem eq_of_val_app_chart {P₁ P₂ : FibredSite.quasicoherentModules.{u, u + 1, u, u} C S hS
       (spaceProj Y) (isFiberedInGroupoids_spaceProj Y)} {φ₁ φ₂ : P₁.obj ⟶ P₂.obj}
-    (h : ∀ (W : Space.SmallEtale C S hS Y.1) (x),
-      φ₁.val.app (op ((Space.restrictionFunctor C S hS Y.1 (spaceProj Y)
+    (h : ∀ (W : Space.SmallEtale C S hS Y.obj) (x),
+      φ₁.val.app (op ((Space.restrictionFunctor C S hS Y.obj (spaceProj Y)
         (spacePresentation Y)).obj W)) x =
-      φ₂.val.app (op ((Space.restrictionFunctor C S hS Y.1 (spaceProj Y)
+      φ₂.val.app (op ((Space.restrictionFunctor C S hS Y.obj (spaceProj Y)
         (spacePresentation Y)).obj W)) x) : φ₁ = φ₂ := by
   refine eq_of_restriction_map_eq ?_
   apply ObjectProperty.hom_ext

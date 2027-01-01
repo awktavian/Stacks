@@ -20,6 +20,10 @@ sheaf as soon as they hold for every sheaf killed by a prime number.
 * `Stacks.EtaleCohomology.TorsionCurveAssertions.of_torsion`: the reduction.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

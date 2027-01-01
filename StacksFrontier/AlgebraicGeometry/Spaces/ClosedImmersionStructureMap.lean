@@ -105,7 +105,7 @@ chart `X ×_Y V` of Stacks 03G2, part (4), viewed as an object of the category o
 This is an `abbrev` so that its underlying chart stays visible as
 `(smallBaseChange B S hS f hf).obj V`; see the implementation notes. -/
 abbrev chartBaseChangeArrow (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1) :
+    (V : SmallEtale B S hS Y.obj) :
     StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op :=
   StructuredArrow.mk (Y := op ((smallBaseChange B S hS f hf).obj V))
     (smallBaseChangeComparisonIso B S hS f hf V).hom.op
@@ -115,7 +115,7 @@ structure morphism of the chart becomes, through
 `AlgebraicGeometry.Space.smallBaseChangeComparisonIso`, a morphism of algebraic spaces into the
 base-changed chart, and the comparison functor of Stacks 03G1 is full. -/
 def chartBaseChangeArrowHom (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op) :
     chartBaseChangeArrow B S hS f hf V ⟶ j :=
   haveI := comparisonFunctor_full B S hS X
@@ -136,7 +136,7 @@ a limit over that category, are the sections over the single chart `X ×_Y V`.
 Uniqueness of the morphism is faithfulness of the comparison functor of Stacks 03G1, the structure
 morphism of the base-changed chart being an isomorphism. -/
 def chartBaseChangeArrowIsInitial (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1) : IsInitial (chartBaseChangeArrow B S hS f hf V) := by
+    (V : SmallEtale B S hS Y.obj) : IsInitial (chartBaseChangeArrow B S hS f hf V) := by
   have := comparisonFunctor_faithful B S hS X
   have : IsIso ((chartBaseChangeArrow B S hS f hf V).hom.unop) :=
     inferInstanceAs (IsIso (smallBaseChangeComparisonIso B S hS f hf V).hom)
@@ -155,8 +155,8 @@ def chartBaseChangeArrowIsInitial (f : X ⟶ Y) (hf : yoneda.relativelyRepresent
 /-- The morphism of schemes induced by the base-changed chart is the cartesian projection
 `X ×_Y V ⟶ V` of `AlgebraicGeometry.Space.smallBaseChange_projection`. -/
 theorem chartBaseChangeMap_chartBaseChangeArrow (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
-    chartBaseChangeMap B S hS f V (chartBaseChangeArrow B S hS f hf V) = hf.snd V.1.hom := by
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
+    chartBaseChangeMap B S hS f V (chartBaseChangeArrow B S hS f hf V) = hf.snd V.obj.hom := by
   apply yoneda.map_injective
   rw [yoneda_map_chartBaseChangeMap]
   exact congrArg (·.hom) (smallBaseChangeComparisonIso_hom_projection B S hS f hf V)
@@ -166,7 +166,7 @@ theorem chartBaseChangeMap_chartBaseChangeArrow (f : X ⟶ Y)
 /-- The projections of the limit computing the sections of the direct image of the structure sheaf
 over an étale chart `V` of `Y` are compatible with morphisms of charts of `X` above `X ×_Y V`: this
 is the cone condition, read on elements. -/
-theorem chartProjection_naturality (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
+theorem chartProjection_naturality (f : X ⟶ Y) (V : SmallEtale B S hS Y.obj)
     {j₁ j₂ : StructuredArrow (op (chartBaseChange B S hS f V)) (comparisonFunctor B S hS X).op}
     (φ : j₁ ⟶ j₂)
     (t : ((comparisonFunctor B S hS X).op.ran.obj (structureSetSheaf B S hS X).obj).obj
@@ -182,7 +182,7 @@ theorem chartProjection_naturality (f : X ⟶ Y) (V : SmallEtale B S hS Y.1)
 
 /-- The projection to the base-changed chart is injective on sections of the direct image. -/
 private theorem injective_chartProjection_chartBaseChangeArrow_aux (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     Function.Injective ((chartProjection B S hS f V (chartBaseChangeArrow B S hS f hf V)).app
       (structureSetSheaf B S hS X)) := by
   intro a b hab
@@ -202,7 +202,7 @@ A section of the direct image over `V` is determined by its projections to the �
 above `X ×_Y V`, and all of those are determined by the projection to the base-changed chart, which
 is initial by `AlgebraicGeometry.Space.chartBaseChangeArrowIsInitial`. -/
 theorem surjective_structureMapApp (f : X ⟶ Y) (hf : yoneda.relativelyRepresentable f.hom)
-    (V : SmallEtale B S hS Y.1)
+    (V : SmallEtale B S hS Y.obj)
     (h : Function.Surjective
       (chartPullback B S hS f V (chartBaseChangeArrow B S hS f hf V))) :
     Function.Surjective (structureMapApp B S hS f V) := by
@@ -219,15 +219,15 @@ The cartesian projection `X ×_Y V ⟶ V` is a closed immersion of schemes with 
 pullback of regular functions along it is surjective by
 `AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine`. -/
 theorem surjective_structureMapApp_of_isAffine (f : X ⟶ Y)
-    (hf : IsClosedImmersion B S hS f.hom) (V : SmallEtale B S hS Y.1)
-    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)) :
+    (hf : IsClosedImmersion B S hS f.hom) (V : SmallEtale B S hS Y.obj)
+    (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)) :
     Function.Surjective (structureMapApp B S hS f V) := by
   have : AlgebraicGeometry.IsClosedImmersion
-      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.1.hom)) := hf.property_snd V.1.hom
+      ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.obj.hom)) := hf.property_snd V.obj.hom
   refine surjective_structureMapApp B S hS f hf.rep V ?_
   rw [chartPullback, chartBaseChangeMap_chartBaseChangeArrow, Scheme.Γ_map_op]
   exact (AlgebraicGeometry.IsClosedImmersion.isAffine_surjective_of_isAffine
-    ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.1.hom))).2
+    ((BigFppfOver.toScheme B S hS).map (hf.rep.snd V.obj.hom))).2
 
 /-! ### Surjectivity of the structure map -/
 
@@ -237,15 +237,15 @@ the map on sections is surjective. -/
 theorem isLocallySurjective_structureSharpRan (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) :
     Sheaf.IsLocallySurjective (structureSharpRan B S hS f) := by
-  have : (AffineEtale.inclusion B S hS Y.1).IsCoverDense (SmallEtale.topology B S hS Y.1) :=
-    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.1 Y.2).2.isCoverDense'
+  have : (AffineEtale.inclusion B S hS Y.obj).IsCoverDense (SmallEtale.topology B S hS Y.obj) :=
+    (AffineEtale.inclusion_isSpecialCocontinuous B S hS Y.obj Y.property).2.isCoverDense'
   refine ⟨fun {V} s => ?_⟩
-  refine (SmallEtale.topology B S hS Y.1).superset_covering ?_
-    ((AffineEtale.inclusion B S hS Y.1).is_cover_of_isCoverDense
-      (SmallEtale.topology B S hS Y.1) V)
+  refine (SmallEtale.topology B S hS Y.obj).superset_covering ?_
+    ((AffineEtale.inclusion B S hS Y.obj).is_cover_of_isCoverDense
+      (SmallEtale.topology B S hS Y.obj) V)
   rintro W g ⟨⟨A, l, m, hfac⟩⟩
   refine hfac ▸ (Presheaf.imageSieve (structureSharpRan B S hS f).hom s).downward_closed ?_ l
-  exact surjective_structureMapApp_of_isAffine B S hS f hf A.1 A.2 _
+  exact surjective_structureMapApp_of_isAffine B S hS f hf A.obj A.property _
 
 /-- **Stacks 03MB, surjectivity of the structure map.** For a closed immersion `f : X ⟶ Y` of
 algebraic spaces over a scheme `S`, the structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X` of Stacks 03G8 is
@@ -256,12 +256,12 @@ theorem isLocallySurjective_structureSharp (f : X ⟶ Y)
     Sheaf.IsLocallySurjective (structureSharp B S hS f) := by
   have := isLocallySurjective_structureSharpRan B S hS f hf
   have : Sheaf.IsLocallySurjective (pullbackRingSheafMapOfNatTrans
-      (SmallEtale.topology B S hS Y.1) (structureRingSheaf B S hS X)
+      (SmallEtale.topology B S hS Y.obj) (structureRingSheaf B S hS X)
       (smallEtaleDirectImageRanIso B S hS f).inv) := by
     refine (Presheaf.isLocallySurjective_iff_whisker_forget _ _).2 ?_
-    change Presheaf.IsLocallySurjective _ ((sheafCompose (SmallEtale.topology B S hS Y.1)
+    change Presheaf.IsLocallySurjective _ ((sheafCompose (SmallEtale.topology B S hS Y.obj)
       (forget RingCat.{u})).map (pullbackRingSheafMapOfNatTrans
-        (SmallEtale.topology B S hS Y.1) (structureRingSheaf B S hS X)
+        (SmallEtale.topology B S hS Y.obj) (structureRingSheaf B S hS X)
         (smallEtaleDirectImageRanIso B S hS f).inv)).hom
     rw [ringSheafMap_pullbackRingSheafMapOfNatTrans]
     exact Sheaf.isLocallySurjective_of_iso ((smallEtaleDirectImageRanIso B S hS f).inv.app
@@ -283,7 +283,7 @@ theorem epi_structureSharp (f : X ⟶ Y) (hf : IsClosedImmersion B S hS f.hom) :
 injective: the base-changed chart is initial among the charts of `X` above `X ×_Y V`, so every
 projection factors through it, and the sections over `V` are the limit of those. -/
 theorem injective_chartProjection_chartBaseChangeArrow (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     Function.Injective ((chartProjection B S hS f V (chartBaseChangeArrow B S hS f hf V)).app
       (structureSetSheaf B S hS X)) :=
   injective_chartProjection_chartBaseChangeArrow_aux B S hS f hf V
@@ -292,14 +292,14 @@ theorem injective_chartProjection_chartBaseChangeArrow (f : X ⟶ Y)
 étale chart `V` of `Y` exactly when pullback of regular functions along the cartesian
 projection `X ×_Y V ⟶ V` of schemes is injective. -/
 theorem injective_structureMapApp_iff (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     Function.Injective (structureMapApp B S hS f V) ↔
       Function.Injective (Scheme.Γ.map
-        ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op).hom := by
+        ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op).hom := by
   have hcomp (g) : (chartProjection B S hS f V
       (chartBaseChangeArrow B S hS f hf V)).app (structureSetSheaf B S hS X)
         (structureMapApp B S hS f V g) =
-      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).op).hom g := by
+      (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).op).hom g := by
     refine (chartProjection_structureMapApp B S hS f V
       (chartBaseChangeArrow B S hS f hf V) g).trans ?_
     rw [chartPullback, chartBaseChangeMap_chartBaseChangeArrow]
@@ -311,9 +311,9 @@ theorem injective_structureMapApp_iff (f : X ⟶ Y)
 chart `V` of the target exactly when pullback of regular functions along the cartesian
 projection `X ×_Y V ⟶ V` is injective on global sections. -/
 theorem injective_structureMapApp_iff_appTop (f : X ⟶ Y)
-    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.1) :
+    (hf : yoneda.relativelyRepresentable f.hom) (V : SmallEtale B S hS Y.obj) :
     Function.Injective (structureMapApp B S hS f V) ↔
-      Function.Injective ((BigFppfOver.toScheme B S hS).map (hf.snd V.1.hom)).appTop.hom := by
+      Function.Injective ((BigFppfOver.toScheme B S hS).map (hf.snd V.obj.hom)).appTop.hom := by
   rw [injective_structureMapApp_iff B S hS f hf V, Scheme.Γ_map_op]
   exact Iff.rfl
 

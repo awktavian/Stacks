@@ -65,16 +65,16 @@ lemma isRetrocompact_of_isLocallyNoetherian [IsLocallyNoetherian X] (S : Set X) 
   let V : X.Opens := ⟨U, hUo⟩
   have : CompactSpace V.toScheme := isCompact_iff_compactSpace.mp hUc
   have : IsNoetherian V.toScheme := ⟨⟩
-  have hc : IsCompact {x : V | x.1 ∈ S} :=
+  have hc : IsCompact {x : V | x.val ∈ S} :=
     @NoetherianSpace.isCompact V _ (inferInstanceAs (NoetherianSpace V.toScheme)) _
-  have heq : Subtype.val '' {x : V | x.1 ∈ S} = S ∩ U := by
+  have heq : Subtype.val '' {x : V | x.val ∈ S} = S ∩ U := by
     ext x
     refine ⟨?_, ?_⟩
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨hy, y.2⟩
+      exact ⟨hy, y.property⟩
     · rintro ⟨hxS, hxU⟩
       exact ⟨⟨x, hxU⟩, hxS, rfl⟩
-  exact heq ▸ hc.image continuous_subtype_val
+  exact heq ▸ hc.image continuous_subtypeVal
 
 /-- Alias of `AlgebraicGeometry.section_map_eq_zero_iff_germs`. -/
 alias map_eq_zero_iff_forall_germ_eq_zero := _root_.AlgebraicGeometry.section_map_eq_zero_iff_germs
@@ -95,15 +95,15 @@ lemma mem_supportedSectionsSubmodule_iff_unit_eq_zero (Z : Set X) (hZ : IsClosed
     Scheme.Modules.restrictAdjunction_unit_app_app]
   let W : X.Opens := j ''ᵁ (j ⁻¹ᵁ U)
   have hW : W ≤ U := j.image_preimage_le U
-  show (∀ (x : X) (hx : x ∈ U), x ∉ Z →
+  change (∀ (x : X) (hx : x ∈ U), x ∉ Z →
       TopCat.Presheaf.germ F.presheaf U x hx s = 0) ↔
     F.presheaf.map (homOfLE hW).op s = 0
   rw [map_eq_zero_iff_forall_germ_eq_zero F U W hW s]
   have hWmem (x : X) : x ∈ W ↔ x ∈ U ∧ x ∉ Z := by
-    show x ∈ Set.image j.base {y : V.toScheme | j.base y ∈ U} ↔ _
+    change x ∈ Set.image j.base {y : V.toScheme | j.base y ∈ U} ↔ _
     refine ⟨?_, ?_⟩
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨by simpa [j] using hy, y.2⟩
+      exact ⟨by simpa [j] using hy, y.property⟩
     · rintro ⟨hxU, hxZ⟩
       exact ⟨⟨x, hxZ⟩, hxU, rfl⟩
   exact ⟨fun hs x hxW ↦ hs x ((hWmem x).1 hxW).1 ((hWmem x).1 hxW).2,
@@ -123,7 +123,7 @@ theorem supportedSectionsSubmodule_isQuasicoherent (Z : Set X) (hZ : IsClosed Z)
   let g : F ⟶ ((Scheme.Modules.pushforward j).obj ((Scheme.Modules.restrictFunctor j).obj F)) :=
     (Scheme.Modules.restrictAdjunction j).unit.app F
   have : QuasiCompact j := quasiCompact_iff_isSpectralMap.mpr (by
-    show IsSpectralMap (Subtype.val : V → X)
+    change IsSpectralMap (Subtype.val : V → X)
     exact IsRetrocompact_iff_isSpectralMap_subtypeVal.mp hZc)
   have hpush : ((Scheme.Modules.pushforward j).obj
       ((Scheme.Modules.restrictFunctor j).obj F)).IsQuasicoherent :=
@@ -132,7 +132,7 @@ theorem supportedSectionsSubmodule_isQuasicoherent (Z : Set X) (hZ : IsClosed Z)
     apply Scheme.Modules.hom_ext
     intro U
     ext s
-    exact (mem_supportedSectionsSubmodule_iff_unit_eq_zero Z hZ F U s.1).mp s.2
+    exact (mem_supportedSectionsSubmodule_iff_unit_eq_zero Z hZ F U s.val).mp s.property
   let k : P ⟶ kernel g := kernel.lift g ι hzero
   have hk : IsIso k := by
     refine Scheme.Modules.Hom.isIso_iff_isIso_app.mpr fun U ↦ ?_

@@ -82,24 +82,24 @@ private def componentNeighborhood (X : Scheme.{u}) [Finite (irreducibleComponent
 
 /-- The canonical generic point of an irreducible component generates it. -/
 private theorem isGenericPoint_component (X : Scheme.{u}) (Z : irreducibleComponents X) :
-    IsGenericPoint Z.2.1.genericPoint (Z : Set X) :=
-  Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.2)
+    IsGenericPoint Z.property.1.genericPoint (Z : Set X) :=
+  Z.property.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.property)
 
 private theorem componentNeighborhood_closure (X : Scheme.{u})
     [Finite (irreducibleComponents X)] (Z : irreducibleComponents X) :
     closure (componentNeighborhood X Z : Set X) = (Z : Set X) :=
   closure_sUnion_irreducibleComponents_sdiff_singleton
-    (Set.toFinite (irreducibleComponents X)) (Z : Set X) Z.2
+    (Set.toFinite (irreducibleComponents X)) (Z : Set X) Z.property
 
 private theorem genericPoint_mem_componentNeighborhood (X : Scheme.{u})
     [Finite (irreducibleComponents X)] (Z : irreducibleComponents X) :
-    Z.2.1.genericPoint ∈ componentNeighborhood X Z := by
+    Z.property.1.genericPoint ∈ componentNeighborhood X Z := by
   have hVne : (componentNeighborhood X Z : Set X).Nonempty := by
     rw [← closure_nonempty_iff, componentNeighborhood_closure]
-    exact Z.2.1.nonempty
+    exact Z.property.1.nonempty
   obtain ⟨x, hx⟩ := hVne
   have hgen := isGenericPoint_component X Z
-  apply hgen.mem_open_set_iff (componentNeighborhood X Z).2 |>.2
+  apply hgen.mem_open_set_iff (componentNeighborhood X Z).is_open' |>.2
   refine ⟨x, ?_, hx⟩
   have hxcl : x ∈ closure (componentNeighborhood X Z : Set X) := subset_closure hx
   rw [componentNeighborhood_closure X Z] at hxcl
@@ -113,10 +113,10 @@ private theorem componentNeighborhood_subset (X : Scheme.{u})
 /-- A dense open set contains the generic point of every irreducible component. -/
 private theorem genericPoint_mem_dense_open (X : Scheme.{u})
     [Finite (irreducibleComponents X)] (U : X.Opens) (hU : Dense (U : Set X))
-    (Z : irreducibleComponents X) : Z.2.1.genericPoint ∈ U := by
-  obtain ⟨x, hxV, hxU⟩ := hU.inter_open_nonempty _ (componentNeighborhood X Z).2
+    (Z : irreducibleComponents X) : Z.property.1.genericPoint ∈ U := by
+  obtain ⟨x, hxV, hxU⟩ := hU.inter_open_nonempty _ (componentNeighborhood X Z).is_open'
     ⟨_, genericPoint_mem_componentNeighborhood X Z⟩
-  exact ((isGenericPoint_component X Z).mem_open_set_iff U.2).2
+  exact ((isGenericPoint_component X Z).mem_open_set_iff U.is_open').2
     ⟨x, componentNeighborhood_subset X Z hxV, hxU⟩
 
 private theorem componentNeighborhoods_disjoint (X : Scheme.{u})
@@ -125,7 +125,7 @@ private theorem componentNeighborhoods_disjoint (X : Scheme.{u})
   apply Set.disjoint_left.mpr
   intro x hxZ hxW
   have hWmem : (W : Set X) ∈ irreducibleComponents X \ {(Z : Set X)} :=
-    ⟨W.2, fun he => hZW (Subtype.ext he.symm)⟩
+    ⟨W.property, fun he => hZW (Subtype.ext he.symm)⟩
   exact hxZ (Set.mem_sUnion.mpr ⟨(W : Set X), hWmem, componentNeighborhood_subset X W hxW⟩)
 
 /-! ### Representing a family of germs by sections on disjoint opens -/
@@ -133,27 +133,27 @@ private theorem componentNeighborhoods_disjoint (X : Scheme.{u})
 /-- A representative of a germ at the generic point of `Z` by a section on an open set inside
 `componentNeighborhood X Z`. -/
 private structure GenericLocalSection (X : Scheme.{u}) [Finite (irreducibleComponents X)]
-    (Z : irreducibleComponents X) (a : X.presheaf.stalk Z.2.1.genericPoint) where
+    (Z : irreducibleComponents X) (a : X.presheaf.stalk Z.property.1.genericPoint) where
   /-- The open set on which the representing section lives. -/
   domain : X.Opens
   /-- It is contained in the chosen neighbourhood of the component. -/
   domain_le : domain ≤ componentNeighborhood X Z
   /-- It contains the generic point of the component. -/
-  generic_mem : Z.2.1.genericPoint ∈ domain
+  generic_mem : Z.property.1.genericPoint ∈ domain
   /-- The representing section. -/
   value : Γ(X, domain)
   /-- Its germ at the generic point is the prescribed one. -/
-  germ_eq : X.presheaf.germ domain Z.2.1.genericPoint generic_mem value = a
+  germ_eq : X.presheaf.germ domain Z.property.1.genericPoint generic_mem value = a
 
 private theorem exists_section_with_generic_germ (X : Scheme.{u})
     [Finite (irreducibleComponents X)] (Z : irreducibleComponents X)
-    (a : X.presheaf.stalk Z.2.1.genericPoint) : Nonempty (GenericLocalSection X Z a) := by
+    (a : X.presheaf.stalk Z.property.1.genericPoint) : Nonempty (GenericLocalSection X Z a) := by
   obtain ⟨W, hVW, hWη, s, hs⟩ :=
     X.presheaf.exists_le_germ_eq a (genericPoint_mem_componentNeighborhood X Z)
   exact ⟨⟨W, hVW, hWη, s, hs⟩⟩
 
 private def localSectionOfGenericTuple (X : Scheme.{u}) [Finite (irreducibleComponents X)]
-    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.2.1.genericPoint) :
+    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.property.1.genericPoint) :
     ∀ Z : irreducibleComponents X, GenericLocalSection X Z (a Z) :=
   fun Z => Classical.choice (exists_section_with_generic_germ X Z (a Z))
 
@@ -170,7 +170,7 @@ private theorem topIso_restrict (X : Scheme.{u}) (U V : X.Opens) (h : V ≤ U)
 is dense. -/
 private theorem dense_iSup_of_generic_mem (X : Scheme.{u})
     [Finite (irreducibleComponents X)] (U : irreducibleComponents X → X.Opens)
-    (hU : ∀ Z, Z.2.1.genericPoint ∈ U Z) : Dense (⨆ Z, (U Z : Set X)) := by
+    (hU : ∀ Z, Z.property.1.genericPoint ∈ U Z) : Dense (⨆ Z, (U Z : Set X)) := by
   rw [dense_iff_closure_eq, Set.eq_univ_iff_forall]
   intro x
   have hxall : x ∈ ⋃₀ irreducibleComponents X := by
@@ -178,9 +178,9 @@ private theorem dense_iSup_of_generic_mem (X : Scheme.{u})
     simp
   obtain ⟨Z, hZ, hxZ⟩ := Set.mem_sUnion.mp hxall
   let i : irreducibleComponents X := ⟨Z, hZ⟩
-  have hgen : closure ({i.2.1.genericPoint} : Set X) = (i : Set X) :=
+  have hgen : closure ({i.property.1.genericPoint} : Set X) = (i : Set X) :=
     (isGenericPoint_component X i).def
-  have hxclosure : x ∈ closure ({i.2.1.genericPoint} : Set X) := hgen.symm ▸ hxZ
+  have hxclosure : x ∈ closure ({i.property.1.genericPoint} : Set X) := hgen.symm ▸ hxZ
   exact closure_mono (Set.singleton_subset_iff.mpr (Set.mem_iUnion.mpr ⟨i, hU i⟩)) hxclosure
 
 /-! ### The coordinate section of a partial map -/
@@ -202,7 +202,7 @@ private theorem coordinateSection_restrict (X : Scheme.{u}) (p : X.PartialMap af
     (V : X.Opens) (hV : Dense (V : Set X)) (h : V ≤ p.domain) :
     coordinateSection X (p.restrict V hV h) =
       V.topIso.hom ((X.homOfLE h).appTop (p.hom.appTop coordinate)) := by
-  show V.topIso.hom ((X.homOfLE h ≫ p.hom).appTop coordinate) = _
+  change V.topIso.hom ((X.homOfLE h ≫ p.hom).appTop coordinate) = _
   rw [Scheme.Hom.comp_appTop]
   rfl
 
@@ -238,20 +238,20 @@ private theorem partialMap_toRationalMap_eq_ofSection (X : Scheme.{u})
   exact congrArg Scheme.PartialMap.toRationalMap (Scheme.PartialMap.ext p q hdom hhom)
 
 private theorem coordinateSection_ofSection (X : Scheme.{u}) (U : DenseOpen X)
-    (s : Γ(X, U.1)) :
+    (s : Γ(X, U.val)) :
     coordinateSection X
-      (⟨U.1, U.2, AffineSpace.homOfVector (specULiftZIsTerminal.from U.1.toScheme)
-        (fun _ : ULift.{u} (Fin 1) => U.1.topIso.inv s)⟩ : X.PartialMap affineLine) = s := by
-  show U.1.topIso.hom
-    ((AffineSpace.homOfVector (specULiftZIsTerminal.from U.1.toScheme)
-      (fun _ : ULift.{u} (Fin 1) => U.1.topIso.inv s)).appTop coordinate) = s
+      (⟨U.val, U.property, AffineSpace.homOfVector (specULiftZIsTerminal.from U.val.toScheme)
+        (fun _ : ULift.{u} (Fin 1) => U.val.topIso.inv s)⟩ : X.PartialMap affineLine) = s := by
+  change U.val.topIso.hom
+    ((AffineSpace.homOfVector (specULiftZIsTerminal.from U.val.toScheme)
+      (fun _ : ULift.{u} (Fin 1) => U.val.topIso.inv s)).appTop coordinate) = s
   rw [AffineSpace.homOfVector_appTop_coord]
-  exact Iso.inv_hom_id_apply U.1.topIso s
+  exact Iso.inv_hom_id_apply U.val.topIso s
 
-private theorem ofSection_eq_partialMap (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.1)) :
+private theorem ofSection_eq_partialMap (X : Scheme.{u}) (U : DenseOpen X) (s : Γ(X, U.val)) :
     ofSection X U s =
-      ((⟨U.1, U.2, AffineSpace.homOfVector (specULiftZIsTerminal.from U.1.toScheme)
-        (fun _ : ULift.{u} (Fin 1) => U.1.topIso.inv s)⟩ :
+      ((⟨U.val, U.property, AffineSpace.homOfVector (specULiftZIsTerminal.from U.val.toScheme)
+        (fun _ : ULift.{u} (Fin 1) => U.val.topIso.inv s)⟩ :
           X.PartialMap affineLine).toRationalMap) := rfl
 
 /-! ### Gluing sections on a disjoint family of opens -/
@@ -292,23 +292,23 @@ private def glueDisjointSections (X : Scheme.{u}) {ι : Type*} (V : ι → X.Ope
           intro x hx y hy hxy
           obtain ⟨a, rfl⟩ := hx
           obtain ⟨b, hb⟩ := hy
-          have hab : a.1 = b.1 := by
-            have hxy'' : (X.homOfLE (le_iSup V i) a).1 =
-                (X.homOfLE (le_iSup V j) b).1 := by
+          have hab : a.val = b.val := by
+            have hxy'' : (X.homOfLE (le_iSup V i) a).val =
+                (X.homOfLE (le_iSup V j) b).val := by
               convert congrArg Subtype.val (hxy.trans hb.symm) using 1 <;> rfl
             calc
-              a.1 = (X.homOfLE (le_iSup V i) a).1 := (Scheme.homOfLE_apply _ _).symm
-              _ = (X.homOfLE (le_iSup V j) b).1 := hxy''
-              _ = b.1 := Scheme.homOfLE_apply _ _
-          have haV : a.1 ∈ V i := by simpa [𝒰] using a.2
-          have hbV : b.1 ∈ V j := by simpa [𝒰] using b.2
+              a.val = (X.homOfLE (le_iSup V i) a).val := (Scheme.homOfLE_apply _ _).symm
+              _ = (X.homOfLE (le_iSup V j) b).val := hxy''
+              _ = b.val := Scheme.homOfLE_apply _ _
+          have haV : a.val ∈ V i := by simpa [𝒰] using a.property
+          have hbV : b.val ∈ V j := by simpa [𝒰] using b.property
           have hij' : (i : ι) ≠ (j : ι) := by simpa [𝒰] using hij
           exact (Set.disjoint_left.mp (hdisj i j hij')) haV (hab ▸ hbV))
       exact IsInitial.hom_ext (isInitialOfIsEmpty (X := pullback (𝒰.f i) (𝒰.f j))) _ _
   exact ⟨𝒰.glueMorphisms f hf, f, fun i => 𝒰.ι_glueMorphisms f hf i, fun _ => rfl⟩
 
 private def genericTupleAssembly (X : Scheme.{u}) [Finite (irreducibleComponents X)]
-    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.2.1.genericPoint) :
+    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.property.1.genericPoint) :
     DisjointSectionsAssembly X (fun Z => (localSectionOfGenericTuple X a Z).domain)
       (fun Z => (localSectionOfGenericTuple X a Z).value) := by
   let q := localSectionOfGenericTuple X a
@@ -319,7 +319,7 @@ private def genericTupleAssembly (X : Scheme.{u}) [Finite (irreducibleComponents
 
 /-- The partial map to the affine line realising a prescribed family of germs. -/
 private def genericTuplePartialMap (X : Scheme.{u}) [Finite (irreducibleComponents X)]
-    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.2.1.genericPoint) :
+    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.property.1.genericPoint) :
     X.PartialMap affineLine := by
   let q := localSectionOfGenericTuple X a
   let U : irreducibleComponents X → X.Opens := fun Z => (q Z).domain
@@ -331,13 +331,13 @@ private def genericTuplePartialMap (X : Scheme.{u}) [Finite (irreducibleComponen
 /-- The germ at the generic point of a component of the coordinate section of a partial map. -/
 private def partialGenericValue (X : Scheme.{u}) [Finite (irreducibleComponents X)]
     (p : X.PartialMap affineLine) (Z : irreducibleComponents X) :
-    X.presheaf.stalk Z.2.1.genericPoint :=
-  X.presheaf.germ p.domain Z.2.1.genericPoint
+    X.presheaf.stalk Z.property.1.genericPoint :=
+  X.presheaf.germ p.domain Z.property.1.genericPoint
     (genericPoint_mem_dense_open X p.domain p.dense_domain Z) (coordinateSection X p)
 
 private theorem partialGenericValue_genericTuplePartialMap (X : Scheme.{u})
     [Finite (irreducibleComponents X)]
-    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.2.1.genericPoint)
+    (a : ∀ Z : irreducibleComponents X, X.presheaf.stalk Z.property.1.genericPoint)
     (Z : irreducibleComponents X) :
     partialGenericValue X (genericTuplePartialMap X a) Z = a Z := by
   let q := localSectionOfGenericTuple X a
@@ -346,7 +346,7 @@ private theorem partialGenericValue_genericTuplePartialMap (X : Scheme.{u})
   have hdom : U Z ≤ (genericTuplePartialMap X a).domain := le_iSup U Z
   have hglue : X.homOfLE hdom ≫ (genericTuplePartialMap X a).hom = A.localMap Z := by
     rw [Subsingleton.elim hdom (le_iSup U Z)]
-    show (Scheme.Opens.iSupOpenCover U).f Z ≫ A.hom = A.localMap Z
+    change (Scheme.Opens.iSupOpenCover U).f Z ≫ A.hom = A.localMap Z
     exact A.hom_restrict Z
   have happ : (X.homOfLE hdom).appTop
       ((genericTuplePartialMap X a).hom.appTop coordinate) =
@@ -354,11 +354,11 @@ private theorem partialGenericValue_genericTuplePartialMap (X : Scheme.{u})
     have hh := congrArg (fun k => k.appTop coordinate) hglue
     rwa [Scheme.Hom.comp_appTop] at hh
   rw [partialGenericValue, ← X.presheaf.germ_res_apply (homOfLE hdom)
-    Z.2.1.genericPoint (q Z).generic_mem, ← coordinateSection_map_restrict, happ]
-  show X.presheaf.germ (U Z) Z.2.1.genericPoint (q Z).generic_mem
+    Z.property.1.genericPoint (q Z).generic_mem, ← coordinateSection_map_restrict, happ]
+  change X.presheaf.germ (U Z) Z.property.1.genericPoint (q Z).generic_mem
     ((U Z).topIso.hom ((A.localMap Z).appTop coordinate)) = a Z
   rw [← A.localMap_section Z, AffineSpace.homOfVector_appTop_coord]
-  show X.presheaf.germ (U Z) Z.2.1.genericPoint (q Z).generic_mem
+  change X.presheaf.germ (U Z) Z.property.1.genericPoint (q Z).generic_mem
     ((U Z).topIso.hom ((U Z).topIso.inv (q Z).value)) = a Z
   rw [Iso.inv_hom_id_apply]
   simpa [U, q] using (q Z).germ_eq
@@ -368,7 +368,7 @@ private theorem partialGenericValue_eq_of_equiv (X : Scheme.{u})
     (Z : irreducibleComponents X) :
     partialGenericValue X p Z = partialGenericValue X q Z := by
   obtain ⟨W, hW, hWp, hWq, heq⟩ := hpq
-  let η := Z.2.1.genericPoint
+  let η := Z.property.1.genericPoint
   have hη : η ∈ W := genericPoint_mem_dense_open X W hW Z
   have hcoord : coordinateSection X (p.restrict W hW hWp) =
       coordinateSection X (q.restrict W hW hWq) :=
@@ -392,7 +392,7 @@ private theorem partialGenericValue_eq_of_equiv (X : Scheme.{u})
 components. -/
 private def genericStalkValues (X : Scheme.{u}) [Finite (irreducibleComponents X)] :
     rationalFunctions X →
-      (∀ Z : irreducibleComponents X, X.presheaf.stalk Z.2.1.genericPoint) :=
+      (∀ Z : irreducibleComponents X, X.presheaf.stalk Z.property.1.genericPoint) :=
   Quotient.lift (fun p Z => partialGenericValue X p Z)
     (fun _ _ hpq => funext fun Z => partialGenericValue_eq_of_equiv X _ _ hpq Z)
 
@@ -402,7 +402,7 @@ private structure LocalEqualityNeighborhood (X : Scheme.{u}) (p q : X.PartialMap
   /-- The neighbourhood. -/
   domain : X.Opens
   /-- It contains the generic point of the component. -/
-  generic_mem : Z.2.1.genericPoint ∈ domain
+  generic_mem : Z.property.1.genericPoint ∈ domain
   /-- It lies in the domain of the first map. -/
   domain_le_p : domain ≤ p.domain
   /-- It lies in the domain of the second map. -/
@@ -414,12 +414,12 @@ private theorem exists_localEqualityNeighborhood (X : Scheme.{u})
     [Finite (irreducibleComponents X)] (p q : X.PartialMap affineLine)
     (h : ∀ Z, partialGenericValue X p Z = partialGenericValue X q Z)
     (Z : irreducibleComponents X) : Nonempty (LocalEqualityNeighborhood X p q Z) := by
-  have hp : Z.2.1.genericPoint ∈ p.domain :=
+  have hp : Z.property.1.genericPoint ∈ p.domain :=
     genericPoint_mem_dense_open X p.domain p.dense_domain Z
-  have hq : Z.2.1.genericPoint ∈ q.domain :=
+  have hq : Z.property.1.genericPoint ∈ q.domain :=
     genericPoint_mem_dense_open X q.domain q.dense_domain Z
   obtain ⟨W, hWη, iP, iQ, hsections⟩ := X.presheaf.germ_eq
-    Z.2.1.genericPoint hp hq (coordinateSection X p) (coordinateSection X q) (h Z)
+    Z.property.1.genericPoint hp hq (coordinateSection X p) (coordinateSection X q) (h Z)
   let hWp : W ≤ p.domain := iP.le
   let hWq : W ≤ q.domain := iQ.le
   have hiP : iP = homOfLE hWp := Subsingleton.elim _ _
@@ -489,10 +489,10 @@ private theorem partialMap_eq_ofSection_on_smaller_dense_open (X : Scheme.{u})
       rw [coordinateSection_restrict_eq]
 
 private theorem genericStalkValues_ofSection (X : Scheme.{u})
-    [Finite (irreducibleComponents X)] (U : DenseOpen X) (s : Γ(X, U.1)) :
+    [Finite (irreducibleComponents X)] (U : DenseOpen X) (s : Γ(X, U.val)) :
     genericStalkValues X (ofSection X U s) = fun Z =>
-      X.presheaf.germ U.1 Z.2.1.genericPoint
-        (genericPoint_mem_dense_open X U.1 U.2 Z) s := by
+      X.presheaf.germ U.val Z.property.1.genericPoint
+        (genericPoint_mem_dense_open X U.val U.property Z) s := by
   funext Z
   rw [ofSection_eq_partialMap, genericStalkValues_toRationalMap]
   simp [partialGenericValue, coordinateSection_ofSection]
@@ -500,10 +500,11 @@ private theorem genericStalkValues_ofSection (X : Scheme.{u})
 /-- Any two rational functions are given by sections over a common dense open. -/
 private theorem exists_common_dense_open_sections (X : Scheme.{u})
     (f g : rationalFunctions X) :
-    ∃ (U : DenseOpen X) (s t : Γ(X, U.1)), f = ofSection X U s ∧ g = ofSection X U t := by
+    ∃ (U : DenseOpen X) (s t : Γ(X, U.val)), f = ofSection X U s ∧ g = ofSection X U t := by
   obtain ⟨p, rfl⟩ := Scheme.PartialMap.toRationalMap_surjective f
   obtain ⟨q, rfl⟩ := Scheme.PartialMap.toRationalMap_surjective g
-  exact ⟨⟨p.domain ⊓ q.domain, p.dense_domain.inter_of_isOpen_left q.dense_domain p.domain.2⟩,
+  exact ⟨⟨p.domain ⊓ q.domain,
+      p.dense_domain.inter_of_isOpen_left q.dense_domain p.domain.is_open'⟩,
     _, _, partialMap_eq_ofSection_on_smaller_dense_open X p (p.domain ⊓ q.domain) _ inf_le_left,
     partialMap_eq_ofSection_on_smaller_dense_open X q (p.domain ⊓ q.domain) _ inf_le_right⟩
 
@@ -516,8 +517,8 @@ private theorem genericStalkValues_add (X : Scheme.{u}) [Finite (irreducibleComp
   rw [hsum, genericStalkValues_ofSection, genericStalkValues_ofSection,
     genericStalkValues_ofSection]
   funext Z
-  exact (X.presheaf.germ U.1 Z.2.1.genericPoint
-    (genericPoint_mem_dense_open X U.1 U.2 Z)).hom.map_add s t
+  exact (X.presheaf.germ U.val Z.property.1.genericPoint
+    (genericPoint_mem_dense_open X U.val U.property Z)).hom.map_add s t
 
 private theorem genericStalkValues_mul (X : Scheme.{u}) [Finite (irreducibleComponents X)]
     (f g : rationalFunctions X) :
@@ -528,13 +529,13 @@ private theorem genericStalkValues_mul (X : Scheme.{u}) [Finite (irreducibleComp
   rw [hmul, genericStalkValues_ofSection, genericStalkValues_ofSection,
     genericStalkValues_ofSection]
   funext Z
-  exact (X.presheaf.germ U.1 Z.2.1.genericPoint
-    (genericPoint_mem_dense_open X U.1 U.2 Z)).hom.map_mul s t
+  exact (X.presheaf.germ U.val Z.property.1.genericPoint
+    (genericPoint_mem_dense_open X U.val U.property Z)).hom.map_mul s t
 
 /-- The germ map, as a ring homomorphism. -/
 private def genericStalkValuesRingHom (X : Scheme.{u}) [Finite (irreducibleComponents X)] :
     rationalFunctions X →+*
-      (∀ Z : irreducibleComponents X, X.presheaf.stalk Z.2.1.genericPoint) where
+      (∀ Z : irreducibleComponents X, X.presheaf.stalk Z.property.1.genericPoint) where
   toFun := genericStalkValues X
   map_zero' := by
     let U : DenseOpen X := ⟨⊤, dense_univ⟩
@@ -542,41 +543,41 @@ private def genericStalkValuesRingHom (X : Scheme.{u}) [Finite (irreducibleCompo
       simpa only [ofSectionRingHom_apply] using (ofSectionRingHom X U).map_zero
     rw [← hz, genericStalkValues_ofSection]
     funext Z
-    exact (X.presheaf.germ U.1 Z.2.1.genericPoint
-      (genericPoint_mem_dense_open X U.1 U.2 Z)).hom.map_zero
+    exact (X.presheaf.germ U.val Z.property.1.genericPoint
+      (genericPoint_mem_dense_open X U.val U.property Z)).hom.map_zero
   map_one' := by
     let U : DenseOpen X := ⟨⊤, dense_univ⟩
     have h1 : ofSection X U 1 = 1 := by
       simpa only [ofSectionRingHom_apply] using (ofSectionRingHom X U).map_one
     rw [← h1, genericStalkValues_ofSection]
     funext Z
-    exact (X.presheaf.germ U.1 Z.2.1.genericPoint
-      (genericPoint_mem_dense_open X U.1 U.2 Z)).hom.map_one
+    exact (X.presheaf.germ U.val Z.property.1.genericPoint
+      (genericPoint_mem_dense_open X U.val U.property Z)).hom.map_one
   map_add' := genericStalkValues_add X
   map_mul' := genericStalkValues_mul X
 
 private theorem isField_genericComponentStalk (X : Scheme.{u})
     [Finite (irreducibleComponents X)] [IsReduced X] (Z : irreducibleComponents X) :
-    IsField (X.presheaf.stalk Z.2.1.genericPoint) := by
-  apply isField_stalk_of_closure_mem_irreducibleComponents X Z.2.1.genericPoint
+    IsField (X.presheaf.stalk Z.property.1.genericPoint) := by
+  apply isField_stalk_of_closure_mem_irreducibleComponents X Z.property.1.genericPoint
   rw [(isGenericPoint_component X Z).def]
-  exact Z.2
+  exact Z.property
 
 private def genericStalkResidueEquiv (X : Scheme.{u}) [Finite (irreducibleComponents X)]
     [IsReduced X] (Z : irreducibleComponents X) :
-    X.presheaf.stalk Z.2.1.genericPoint ≃+* X.residueField Z.2.1.genericPoint := by
-  let R := X.presheaf.stalk Z.2.1.genericPoint
+    X.presheaf.stalk Z.property.1.genericPoint ≃+* X.residueField Z.property.1.genericPoint := by
+  let R := X.presheaf.stalk Z.property.1.genericPoint
   let _ : Field R := (isField_genericComponentStalk X Z).toField
-  have hker : RingHom.ker (X.residue Z.2.1.genericPoint).hom = ⊥ := by
+  have hker : RingHom.ker (X.residue Z.property.1.genericPoint).hom = ⊥ := by
     change RingHom.ker (Ideal.Quotient.mk (IsLocalRing.maximalIdeal R)) = ⊥
     rw [Ideal.mk_ker, IsLocalRing.maximalIdeal_eq_bot]
-  exact RingEquiv.ofBijective (X.residue Z.2.1.genericPoint).hom
-    ⟨(RingHom.injective_iff_ker_eq_bot _).mpr hker, X.residue_surjective Z.2.1.genericPoint⟩
+  exact RingEquiv.ofBijective (X.residue Z.property.1.genericPoint).hom
+    ⟨(RingHom.injective_iff_ker_eq_bot _).mpr hker, X.residue_surjective Z.property.1.genericPoint⟩
 
 private theorem genericStalkResidueEquiv_apply (X : Scheme.{u})
     [Finite (irreducibleComponents X)] [IsReduced X] (Z : irreducibleComponents X)
-    (a : X.presheaf.stalk Z.2.1.genericPoint) :
-    genericStalkResidueEquiv X Z a = X.residue Z.2.1.genericPoint a := rfl
+    (a : X.presheaf.stalk Z.property.1.genericPoint) :
+    genericStalkResidueEquiv X Z a = X.residue Z.property.1.genericPoint a := rfl
 
 /-! ### The identifications -/
 
@@ -591,10 +592,10 @@ identification sends a section on a dense open to its family of germs. -/
   ega "I 7.3.3" "partial", sga "1 I 10.3" "more general", sga "4 IX 4.0" "partial"]
 def rationalFunctionsEquivStalks (X : Scheme.{u}) [Finite (irreducibleComponents X)] :
     { e : rationalFunctions X ≃+*
-        (∀ Z : irreducibleComponents X, X.presheaf.stalk Z.2.1.genericPoint) //
-      ∀ (U : DenseOpen X) (s : Γ(X, U.1)) (Z : irreducibleComponents X)
-        (h : Z.2.1.genericPoint ∈ U.1),
-        e (ofSection X U s) Z = X.presheaf.germ U.1 Z.2.1.genericPoint h s } :=
+        (∀ Z : irreducibleComponents X, X.presheaf.stalk Z.property.1.genericPoint) //
+      ∀ (U : DenseOpen X) (s : Γ(X, U.val)) (Z : irreducibleComponents X)
+        (h : Z.property.1.genericPoint ∈ U.val),
+        e (ofSection X U s) Z = X.presheaf.germ U.val Z.property.1.genericPoint h s } :=
   ⟨RingEquiv.ofBijective (genericStalkValuesRingHom X) (genericStalkValues_bijective X),
     fun U s Z _ => congrFun (genericStalkValues_ofSection X U s) Z⟩
 
@@ -608,15 +609,15 @@ generic points, so the rational functions are their product. -/
 def rationalFunctionsEquivResidueFields (X : Scheme.{u}) [Finite (irreducibleComponents X)]
     [IsReduced X] :
     { e : rationalFunctions X ≃+*
-        (∀ Z : irreducibleComponents X, X.residueField Z.2.1.genericPoint) //
-      ∀ (U : DenseOpen X) (s : Γ(X, U.1)) (Z : irreducibleComponents X)
-        (h : Z.2.1.genericPoint ∈ U.1),
-        e (ofSection X U s) Z = X.evaluation U.1 Z.2.1.genericPoint h s } := by
-  let e0 := (rationalFunctionsEquivStalks X).1
+        (∀ Z : irreducibleComponents X, X.residueField Z.property.1.genericPoint) //
+      ∀ (U : DenseOpen X) (s : Γ(X, U.val)) (Z : irreducibleComponents X)
+        (h : Z.property.1.genericPoint ∈ U.val),
+        e (ofSection X U s) Z = X.evaluation U.val Z.property.1.genericPoint h s } := by
+  let e0 := (rationalFunctionsEquivStalks X).val
   let e1 := RingEquiv.piCongrRight (fun Z => genericStalkResidueEquiv X Z)
   refine ⟨e0.trans e1, fun U s Z h => ?_⟩
   change genericStalkResidueEquiv X Z (e0 (ofSection X U s) Z) = _
-  rw [(rationalFunctionsEquivStalks X).2 U s Z h, genericStalkResidueEquiv_apply]
+  rw [(rationalFunctionsEquivStalks X).property U s Z h, genericStalkResidueEquiv_apply]
   rfl
 
 /-- **Stacks 01RV.** On an integral scheme the rational functions are the function field, that
@@ -624,8 +625,8 @@ is, the stalk at the generic point. -/
 @[stacks 01RV "integral function field", ega "I 7.1.5" "integral case"]
 def rationalFunctionsEquivFunctionField (X : Scheme.{u}) [IsIntegral X] :
     { e : rationalFunctions X ≃+* X.functionField //
-      ∀ (U : DenseOpen X) (s : Γ(X, U.1)) (h : genericPoint X ∈ U.1),
-        e (ofSection X U s) = X.presheaf.germ U.1 (genericPoint X) h s } := by
+      ∀ (U : DenseOpen X) (s : Γ(X, U.val)) (h : genericPoint X ∈ U.val),
+        e (ofSection X U s) = X.presheaf.germ U.val (genericPoint X) h s } := by
   letI : Finite (irreducibleComponents X) := by
     rw [irreducibleComponents_eq_singleton]
     infer_instance
@@ -637,26 +638,27 @@ def rationalFunctionsEquivFunctionField (X : Scheme.{u}) [IsIntegral X] :
     congrArg Subtype.val (Subsingleton.elim Z ⟨Set.univ, by
       rw [irreducibleComponents_eq_singleton]
       simp⟩)
-  have hgenericZ : IsGenericPoint Z.2.1.genericPoint (Set.univ : Set X) := by
+  have hgenericZ : IsGenericPoint Z.property.1.genericPoint (Set.univ : Set X) := by
     rw [← hcomp]
-    exact Z.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ Z.2)
-  have hη : Z.2.1.genericPoint = genericPoint X := hgenericZ.eq (genericPoint_spec X)
-  let eCast : X.presheaf.stalk Z.2.1.genericPoint ≃+* X.functionField :=
+    exact Z.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents _ Z.property)
+  have hη : Z.property.1.genericPoint = genericPoint X := hgenericZ.eq (genericPoint_spec X)
+  let eCast : X.presheaf.stalk Z.property.1.genericPoint ≃+* X.functionField :=
     (X.presheaf.stalkCongr (Inseparable.of_eq hη)).commRingCatIsoToRingEquiv
   let e1 : (∀ Z : irreducibleComponents X,
-      X.presheaf.stalk Z.2.1.genericPoint) ≃+* X.functionField :=
+      X.presheaf.stalk Z.property.1.genericPoint) ≃+* X.functionField :=
     (RingEquiv.piUnique (fun (Z : irreducibleComponents X) =>
-      X.presheaf.stalk Z.2.1.genericPoint)).trans eCast
-  refine ⟨(rationalFunctionsEquivStalks X).1.trans e1, ?_⟩
+      X.presheaf.stalk Z.property.1.genericPoint)).trans eCast
+  refine ⟨(rationalFunctionsEquivStalks X).val.trans e1, ?_⟩
   intro U s h
-  have hZ : Z.2.1.genericPoint ∈ U.1 := hη ▸ h
-  change eCast ((rationalFunctionsEquivStalks X).1 (ofSection X U s) Z) = _
-  rw [(rationalFunctionsEquivStalks X).2 U s Z hZ]
+  have hZ : Z.property.1.genericPoint ∈ U.val := hη ▸ h
+  change eCast ((rationalFunctionsEquivStalks X).val (ofSection X U s) Z) = _
+  rw [(rationalFunctionsEquivStalks X).property U s Z hZ]
   change ((X.presheaf.stalkCongr (Inseparable.of_eq hη)).hom
-      (X.presheaf.germ U.1 Z.2.1.genericPoint hZ s)) = _
-  have hspec : genericPoint X ⤳ Z.2.1.genericPoint := by rw [← hη]
+      (X.presheaf.germ U.val Z.property.1.genericPoint hZ s)) = _
+  have hspec : genericPoint X ⤳ Z.property.1.genericPoint := by rw [← hη]
   rw [TopCat.Presheaf.stalkCongr_hom]
-  change (X.presheaf.germ U.1 Z.2.1.genericPoint hZ ≫
+  change (X.presheaf.germ U.val Z.property.1.genericPoint hZ ≫
     X.presheaf.stalkSpecializes hspec) s = _
   rw [TopCat.Presheaf.germ_stalkSpecializes]
 
@@ -665,23 +667,23 @@ generic point. -/
 @[stacks 01RV "integral residue field", ega "I 7.1.5" "κ(η) when integral"]
 def rationalFunctionsEquivResidueField (X : Scheme.{u}) [IsIntegral X] :
     { e : rationalFunctions X ≃+* X.residueField (genericPoint X) //
-      ∀ (U : DenseOpen X) (s : Γ(X, U.1)) (h : genericPoint X ∈ U.1),
-        e (ofSection X U s) = X.evaluation U.1 (genericPoint X) h s } := by
-  let e0 := (rationalFunctionsEquivFunctionField X).1
+      ∀ (U : DenseOpen X) (s : Γ(X, U.val)) (h : genericPoint X ∈ U.val),
+        e (ofSection X U s) = X.evaluation U.val (genericPoint X) h s } := by
+  let e0 := (rationalFunctionsEquivFunctionField X).val
   let e1 : X.functionField ≃+* X.residueField (genericPoint X) :=
     RingEquiv.ofBijective (X.residue (genericPoint X)).hom
       ⟨(X.residue (genericPoint X)).hom.injective, X.residue_surjective (genericPoint X)⟩
   refine ⟨e0.trans e1, fun U s h => ?_⟩
   change e1 (e0 (ofSection X U s)) = _
-  rw [(rationalFunctionsEquivFunctionField X).2 U s h]
-  change X.residue (genericPoint X) (X.presheaf.germ U.1 (genericPoint X) h s) = _
+  rw [(rationalFunctionsEquivFunctionField X).property U s h]
+  change X.residue (genericPoint X) (X.presheaf.germ U.val (genericPoint X) h s) = _
   rfl
 
 /-- **Stacks 01RV.** The ring of rational functions of an integral scheme is a field. -/
 @[stacks 01RV "field property", ega "I 7.1.5" "field when integral", ega "I 7.1.8" "special case"]
 theorem isField_rationalFunctions (X : Scheme.{u}) [IsIntegral X] :
     IsField (rationalFunctions X) :=
-  ((rationalFunctionsEquivFunctionField X).1.toMulEquiv).isField
+  ((rationalFunctionsEquivFunctionField X).val.toMulEquiv).isField
     (Field.toIsField X.functionField)
 
 /-- The field structure on the rational functions of an integral scheme. -/

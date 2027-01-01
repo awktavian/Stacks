@@ -123,12 +123,12 @@ def hodgePieceEquivAntidiagonal (n : ℕ) :
     letI := hodgePieceModule (formsAlgebras X.obj.hom) (hodgeScalarsOverField X.obj.hom) (n : ℤ)
     hodgePiece (formsAlgebras X.obj.hom) (n : ℤ) ≃ₗ[k]
       DirectSum (Finset.HasAntidiagonal.antidiagonal n) fun i =>
-        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u) :=
+        (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u) :=
   let := hodgePieceModule (formsAlgebras X.obj.hom) (hodgeScalarsOverField X.obj.hom) (n : ℤ)
   ({ AddEquiv.refl _ with map_smul' := fun _ _ => DFinsupp.ext fun _ => rfl } :
       hodgePiece (formsAlgebras X.obj.hom) (n : ℤ) ≃ₗ[k]
         DirectSum (HodgeBidegreeInt (n : ℤ)) fun i =>
-          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.1.1 (i.1.2 : ℤ) : Type u)) ≪≫ₗ
+          (hodgeCohomologyComponent (formsAlgebras X.obj.hom) i.val.1 (i.val.2 : ℤ) : Type u)) ≪≫ₗ
     DirectSum.lequivCongrLeft k (hodgeBidegreeIntEquivAntidiagonal n)
 
 /-- **The betti numbers of Hodge cohomology are sums of Hodge numbers**:
@@ -171,7 +171,7 @@ theorem degeneratesAt_one_of_finrank_hodgeGradeOf_eq
     (hS : SpectralSequence.AbutsTo S.spectralSequence
       (deRhamCohomology (X := X.obj.left.toRingedSpace) (formsAlgebras X.obj.hom)
         (deRhamDifferential (formsAlgebras X.obj.hom)))) :
-    S.spectralSequence.DegeneratesAt 1 := by
+    S.spectralSequence.DegeneratesAt 1 le_rfl := by
   refine (degeneratesAt_one_iff_finrank_deRham_eq_sum_hodge _ _
     (hodgeScalarsOverField X.obj.hom) S hS
     fun p q => finiteDimensional_hodgeCohomologyComponent X p q).2 fun n => ?_

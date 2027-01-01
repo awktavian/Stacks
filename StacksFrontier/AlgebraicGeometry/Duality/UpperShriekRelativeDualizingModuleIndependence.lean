@@ -243,9 +243,9 @@ theorem OpenFiniteFactorization.localEquiv_relativeDualizingModuleData_ofMap
     (F₁ : OpenFiniteFactorization f) {T : Scheme.{u}} [CompactSpace T] [QuasiSeparatedSpace T]
     (i : X.left ⟶ T) [IsOpenImmersion i] (h : T ⟶ F₁.space) [IsFinite h]
     (sq : IsPullback i (𝟙 X.left) h F₁.immersion) (j : CompactificationOf (Over.mk f.left))
-    (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.1 ≤ f.left ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(Y.left, U.1) Γ(X.left, V.1) := (f.left.appLE U V hVU).hom.toAlgebra
-    ∀ G : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.1) Γ(X.left, V.1),
+    (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.val ≤ f.left ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(Y.left, U.val) Γ(X.left, V.val) := (f.left.appLE U V hVU).hom.toAlgebra
+    ∀ G : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.val) Γ(X.left, V.val),
       ((F₁.ofMap i h (sq.w.trans (Category.id_comp _))).relativeDualizingModuleData j).localEquiv
           U V hVU G = (F₁.relativeDualizingModuleData j).localEquiv U V hVU G :=
   F₁.localEquiv_relativeDualizingModuleData_ofMap_of_chartRestrict i h sq j
@@ -274,9 +274,9 @@ factorization**: for two factorizations `X ⟶ T₁ ⟶ Y`, `X ⟶ T₂ ⟶ Y`, 
 closure of `X` in `T₁ ×_Y T₂`, which is finite over each. -/
 theorem OpenFiniteFactorization.localEquiv_relativeDualizingModuleData_eq
     (F₁ F₂ : OpenFiniteFactorization f) (j : CompactificationOf (Over.mk f.left))
-    (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.1 ≤ f.left ⁻¹ᵁ U.1) :
-    letI : Algebra Γ(Y.left, U.1) Γ(X.left, V.1) := (f.left.appLE U V hVU).hom.toAlgebra
-    ∀ G : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.1) Γ(X.left, V.1),
+    (U : Y.left.affineOpens) (V : X.left.affineOpens) (hVU : V.val ≤ f.left ⁻¹ᵁ U.val) :
+    letI : Algebra Γ(Y.left, U.val) Γ(X.left, V.val) := (f.left.appLE U V hVU).hom.toAlgebra
+    ∀ G : FiniteOpenFactorization.{u, u, u} Γ(Y.left, U.val) Γ(X.left, V.val),
       (F₁.relativeDualizingModuleData j).localEquiv U V hVU G =
         (F₂.relativeDualizingModuleData j).localEquiv U V hVU G := by
   intro G

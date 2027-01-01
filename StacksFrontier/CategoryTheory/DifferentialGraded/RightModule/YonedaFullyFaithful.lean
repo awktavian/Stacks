@@ -58,12 +58,12 @@ instance full_yonedaOnK : ((yonedaDGFunctor C).onK).Full where
   map_surjective {x y} φ := by
     refine Quotient.inductionOn
       (motive := fun φ => ∃ f, (yonedaDGFunctor C).onK.map f = φ) φ fun φ => ?_
-    refine ⟨Quotient.mk _ ⟨yonedaEval (yonedaRightModule C (y : C.Obj)) (x : C.Obj) 0 φ.1, ?_⟩,
+    refine ⟨Quotient.mk _ ⟨yonedaEval (yonedaRightModule C (y : C.Obj)) (x : C.Obj) 0 φ.val, ?_⟩,
       congrArg (Quotient.mk _) (Subtype.ext ?_)⟩
-    · have h := (homD_eq_zero_iff (yonedaRightModule C (y : C.Obj)) (x : C.Obj) φ.1).1 φ.2
+    · have h := (homD_eq_zero_iff (yonedaRightModule C (y : C.Obj)) (x : C.Obj) φ.val).1 φ.property
       rwa [yonedaRightModule_d] at h
     · change yonedaPostcomp C
-          (yonedaEval (yonedaRightModule C (y : C.Obj)) (x : C.Obj) 0 φ.1) = φ.1
+          (yonedaEval (yonedaRightModule C (y : C.Obj)) (x : C.Obj) 0 φ.val) = φ.val
       exact (yonedaEval (yonedaRightModule C (y : C.Obj)) (x : C.Obj) 0).injective
         (yonedaEval_yonedaPostcomp _)
 
@@ -73,7 +73,7 @@ coboundary `d'` by `DGCategory.yonedaEval_dPrime`, and carries `h_f` to `f` by
 `DGCategory.yonedaEval_yonedaPostcomp`. -/
 private theorem homotopic_of_dPrime_yonedaPostcomp {x y : C.Obj} {f g : C.Cocycle x y}
     (ψ : RightModule.HomogeneousMap (yonedaRightModule C x) (yonedaRightModule C y) (-1))
-    (hψ : yonedaPostcomp C f.1 - yonedaPostcomp C g.1 =
+    (hψ : yonedaPostcomp C f.val - yonedaPostcomp C g.val =
       (rightModuleCategory.{v} C).d' (show (-1 : ℤ) + 1 = 0 by omega) ψ) :
     C.Homotopic f g := by
   refine ⟨yonedaEval (yonedaRightModule C y) x (-1) ψ, ?_⟩

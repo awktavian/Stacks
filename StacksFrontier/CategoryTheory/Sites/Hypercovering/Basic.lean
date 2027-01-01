@@ -100,20 +100,20 @@ theorem ofArrows_reindex {X : C} {ι ι' : Type*} (e : ι' ≃ ι) (A : ι → C
 /-- Two families of arrows indexed by subtypes cut out by equivalent predicates, whose
 members agree, generate the same presieve. -/
 theorem ofArrows_subtype_congr {X : C} {ι : Type*} {p q : ι → Prop} (h : ∀ i, p i ↔ q i)
-    (A : ι → C) (gp : ∀ i : { i // p i }, A i.1 ⟶ X) (gq : ∀ i : { i // q i }, A i.1 ⟶ X)
+    (A : ι → C) (gp : ∀ i : { i // p i }, A i.val ⟶ X) (gq : ∀ i : { i // q i }, A i.val ⟶ X)
     (hg : ∀ (i : ι) (hp : p i) (hq : q i), gp ⟨i, hp⟩ = gq ⟨i, hq⟩) :
-    Presieve.ofArrows (fun i : { i // p i } ↦ A i.1) gp =
-      Presieve.ofArrows (fun i : { i // q i } ↦ A i.1) gq := by
+    Presieve.ofArrows (fun i : { i // p i } ↦ A i.val) gp =
+      Presieve.ofArrows (fun i : { i // q i } ↦ A i.val) gq := by
   funext W
   ext k
   constructor
   · rintro ⟨⟨i, hi⟩⟩
     rw [hg i hi ((h i).1 hi)]
-    exact Presieve.ofArrows.mk (Y := fun i : { i // q i } ↦ A i.1) (f := gq)
+    exact Presieve.ofArrows.mk (Y := fun i : { i // q i } ↦ A i.val) (f := gq)
       ⟨i, (h i).1 hi⟩
   · rintro ⟨⟨i, hi⟩⟩
     rw [← hg i ((h i).2 hi) hi]
-    exact Presieve.ofArrows.mk (Y := fun i : { i // p i } ↦ A i.1) (f := gp)
+    exact Presieve.ofArrows.mk (Y := fun i : { i // p i } ↦ A i.val) (f := gp)
       ⟨i, (h i).2 hi⟩
 
 variable [HasPullbacks C] (J : Pretopology C)
@@ -221,8 +221,8 @@ morphisms form a covering family for the given pretopology. -/
 abbrev IsCovering (J : Pretopology C) {U V : FormalCoproduct.{w} C} (f : U ⟶ V) : Prop :=
   ∀ j : V.I,
     Presieve.ofArrows
-      (fun i : { i : U.I // f.f i = j } ↦ U.obj i.1)
-      (fun i ↦ f.φ i.1 ≫ eqToHom (congrArg V.obj i.2)) ∈ J (V.obj j)
+      (fun i : { i : U.I // f.f i = j } ↦ U.obj i.val)
+      (fun i ↦ f.φ i.val ≫ eqToHom (congrArg V.obj i.property)) ∈ J (V.obj j)
 
 /-- A morphism of formal coproducts of objects over `X` is covering if its underlying component
 morphisms in `C` form a covering morphism of formal coproducts. -/
@@ -230,9 +230,9 @@ abbrev IsCoveringOver (J : Pretopology C) {X : C}
     {U V : FormalCoproduct.{w} (Over X)} (f : U ⟶ V) : Prop :=
   ∀ j : V.I,
     Presieve.ofArrows
-      (fun i : { i : U.I // f.f i = j } ↦ (U.obj i.1).left)
-      (fun i ↦ (f.φ i.1).left ≫
-        eqToHom (congrArg (fun k ↦ (V.obj k).left) i.2)) ∈ J (V.obj j).left
+      (fun i : { i : U.I // f.f i = j } ↦ (U.obj i.val).left)
+      (fun i ↦ (f.φ i.val).left ≫
+        eqToHom (congrArg (fun k ↦ (V.obj k).left) i.property)) ∈ J (V.obj j).left
 
 /-- Being covering over `X` is being covering after forgetting down to `C`. -/
 theorem isCoveringOver_iff_isCovering (J : Pretopology C) {X : C}
@@ -257,8 +257,8 @@ theorem IsCovering.comp_isIso (J : Pretopology C) {U V V' : FormalCoproduct.{w} 
     · intro h
       rw [show (f ≫ e).f i = e.f (f.f i) from rfl, h, he]
   rw [ofArrows_subtype_congr hiff U.obj
-    (fun i ↦ (f ≫ e).φ i.1 ≫ eqToHom (congrArg V'.obj i.2))
-    (fun i ↦ (f.φ i.1 ≫ eqToHom (congrArg V.obj i.2)) ≫
+    (fun i ↦ (f ≫ e).φ i.val ≫ eqToHom (congrArg V'.obj i.property))
+    (fun i ↦ (f.φ i.val ≫ eqToHom (congrArg V.obj i.property)) ≫
       e.φ j ≫ eqToHom (congrArg V'.obj he))
     (fun i hp hq ↦ comp_φ_eqToHom f e hq he hp)]
   exact mem_coverings_comp_isIso J _ _ (hf j) _
@@ -332,9 +332,9 @@ theorem IsCoveringOver.map {u : D ⥤ C} {JD : Pretopology D} {JC : Pretopology 
     IsCoveringOver JC ((mapFormalCoproduct (Over.post u)).map f) := by
   intro j
   have harr : (fun i : { i : U.I // f.f i = j } ↦
-        u.map ((f.φ i.1).left ≫ eqToHom (congrArg (fun k ↦ (V.obj k).left) i.2))) =
-      fun i : { i : U.I // f.f i = j } ↦ u.map (f.φ i.1).left ≫
-        eqToHom (congrArg (fun k ↦ u.obj (V.obj k).left) i.2) := by
+        u.map ((f.φ i.val).left ≫ eqToHom (congrArg (fun k ↦ (V.obj k).left) i.property))) =
+      fun i : { i : U.I // f.f i = j } ↦ u.map (f.φ i.val).left ≫
+        eqToHom (congrArg (fun k ↦ u.obj (V.obj k).left) i.property) := by
     funext i
     rw [u.map_comp, eqToHom_map]
   exact harr ▸ hu _ _ (hf j)

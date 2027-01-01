@@ -60,6 +60,6 @@ public theorem exists_genericPoint_irreducibleComponent_mapping_to
         (hy'T.specializes mem_irreducibleComponent)).mem_closure
   have heq : closure ({f.toNormalization y'} : Set f.normalization) = Z :=
     (hZ.2 isIrreducible_singleton.closure hsub).antisymm hsub
-  exact ⟨y', T, T.2, hy'T, (show IsGenericPoint (f.toNormalization y') Z from heq).eq hx⟩
+  exact ⟨y', T, T.property, hy'T, (show IsGenericPoint (f.toNormalization y') Z from heq).eq hx⟩
 
 end AlgebraicGeometry

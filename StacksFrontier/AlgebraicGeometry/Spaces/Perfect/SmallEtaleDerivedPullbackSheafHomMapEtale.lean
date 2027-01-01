@@ -65,6 +65,12 @@ and so are the projection maps of `u'` there
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -77,7 +83,6 @@ universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
 attribute [local instance] hasMapBifunctor_sheafTensor_smallEtaleModel
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -181,7 +186,7 @@ object.** For `u : U ⟶ Z` étale and `A ∈ D(𝒪_Z)` perfect, the projection
 `u_!(W ⊗^L Lu^*A) ⟶ u_!W ⊗^L A` is an isomorphism for every `W ∈ D(𝒪_U)`. -/
 theorem isIso_projectionMap_of_isEtale_of_isPerfect
     (A : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
-    (hA : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.1 Z.2) A)
+    (hA : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.obj Z.property) A)
     (W : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS U))) :
     IsIso (Transpose.projectionMap (smallEtaleDerivedModulePullback B S hS u)
       (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Z))
@@ -209,7 +214,7 @@ perfect object.** For `u : U ⟶ Z` étale, `K ∈ D(𝒪_Z)` perfect and `L ∈
 map `Lu^*R𝓗om(K, L) ⟶ R𝓗om(Lu^*K, Lu^*L)` is an isomorphism. -/
 theorem isIso_smallEtaleDerivedPullbackSheafHomMap_of_isEtale_of_isPerfect
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z)))
-    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.1 Z.2) K)
+    (hK : RingedSite.IsPerfect (smallEtaleRingedSite B S hS Z.obj Z.property) K)
     (L : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Z))) :
     IsIso (smallEtaleDerivedPullbackSheafHomMap u K L) :=
   Transpose.isIso_homComparison_of_isIso_projectionMap (smallEtaleDerivedModulePullback B S hS u)

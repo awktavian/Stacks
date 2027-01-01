@@ -77,13 +77,13 @@ namespace AlgebraicGeometry
 /-- A point of an open subscheme is regular exactly when it is regular on the ambient scheme:
 the stalks agree. -/
 public theorem mem_regularLocus_opens_iff {X : Scheme.{u}} (U : X.Opens) (y : U.toScheme) :
-    y ∈ regularLocus U.toScheme ↔ y.1 ∈ regularLocus X := by
+    y ∈ regularLocus U.toScheme ↔ y.val ∈ regularLocus X := by
   constructor
   · intro h
     have _ : IsRegularLocalRing (U.toScheme.presheaf.stalk y) := h
     exact IsRegularLocalRing.of_ringEquiv (U.stalkIso y).commRingCatIsoToRingEquiv
   · intro h
-    have _ : IsRegularLocalRing (X.presheaf.stalk y.1) := h
+    have _ : IsRegularLocalRing (X.presheaf.stalk y.val) := h
     exact IsRegularLocalRing.of_ringEquiv (U.stalkIso y).commRingCatIsoToRingEquiv.symm
 
 /-- The generic point of an irreducible component of a reduced scheme is a regular point, its
@@ -128,7 +128,7 @@ public theorem isOpen_regularLocus_of_isNagataScheme (X : Scheme.{u})
     have hdimR : ringKrullDim Γ(X, (U : X.Opens)) ≤ 1 := by
       have heq : topologicalKrullDim (↥(U : X.Opens)) = ringKrullDim Γ(X, (U : X.Opens)) := by
         rw [← PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
-        exact IsHomeomorph.topologicalKrullDim_eq _ U.2.isoSpec.hom.homeomorph.isHomeomorph
+        exact IsHomeomorph.topologicalKrullDim_eq _ U.property.isoSpec.hom.homeomorph.isHomeomorph
       rw [← heq]
       exact topologicalKrullDim_opens_le_one hdim _
     have _ : Ring.KrullDimLE 1 Γ(X, (U : X.Opens)) := Ring.krullDimLE_iff.mpr hdimR
@@ -162,7 +162,7 @@ public theorem finite_singularLocus_inter_of_isAffineOpen (X : Scheme.{u}) [IsRe
     simp only [Set.mem_inter_iff]
     constructor
     · rintro ⟨y, hy, rfl⟩
-      exact ⟨y.2, fun hreg => hy ((mem_regularLocus_opens_iff U y).mpr hreg)⟩
+      exact ⟨y.property, fun hreg => hy ((mem_regularLocus_opens_iff U y).mpr hreg)⟩
     · rintro ⟨hzU, hzs⟩
       exact ⟨⟨z, hzU⟩, fun hreg => hzs ((mem_regularLocus_opens_iff U ⟨z, hzU⟩).mp hreg), rfl⟩
   rw [← himg]
@@ -178,25 +178,25 @@ public theorem discreteTopology_singularLocus_of_isNagataScheme (X : Scheme.{u})
   rw [discreteTopology_iff_isOpen_singleton]
   intro x
   obtain ⟨-, ⟨U, hUaff, rfl⟩, hxU, -⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x.1) isOpen_univ
+    X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x.val) isOpen_univ
   have hFfin : ((U : Set X) ∩ singularLocus X).Finite :=
     finite_singularLocus_inter_of_isAffineOpen X hNagata hdim U hUaff
-  have hother : IsClosed (((U : Set X) ∩ singularLocus X) \ {x.1}) := by
-    rw [← Set.biUnion_of_singleton (((U : Set X) ∩ singularLocus X) \ {x.1})]
+  have hother : IsClosed (((U : Set X) ∩ singularLocus X) \ {x.val}) := by
+    rw [← Set.biUnion_of_singleton (((U : Set X) ∩ singularLocus X) \ {x.val})]
     open Stacks.AlgebraicGeometry.NormalizationQuotientDirectSum in
     exact hFfin.sdiff.isClosed_biUnion fun y hy =>
       isClosed_singleton_of_not_mem_regularLocus X hdim y hy.1.2
   have hW : (Subtype.val : singularLocus X → X) ⁻¹'
-      ((U : Set X) \ (((U : Set X) ∩ singularLocus X) \ {x.1})) = {x} := by
+      ((U : Set X) \ (((U : Set X) ∩ singularLocus X) \ {x.val})) = {x} := by
     ext y
     simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_sdiff]
     constructor
     · rintro ⟨hyU, hy⟩
-      exact Subtype.ext (Classical.byContradiction fun hne => hy ⟨⟨hyU, y.2⟩, hne⟩)
+      exact Subtype.ext (Classical.byContradiction fun hne => hy ⟨⟨hyU, y.property⟩, hne⟩)
     · rintro rfl
       exact ⟨hxU, fun h => h.2 rfl⟩
   rw [← hW]
-  exact (U.isOpen.sdiff hother).preimage continuous_subtype_val
+  exact (U.isOpen.sdiff hother).preimage continuous_subtypeVal
 
 end AlgebraicGeometry
 

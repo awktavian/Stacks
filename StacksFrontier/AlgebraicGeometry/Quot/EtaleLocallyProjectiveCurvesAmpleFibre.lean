@@ -62,7 +62,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- A sum of effective Cartier divisors along a list, on an effective Cartier seed, is an effective
 Cartier divisor (Stacks 083V). -/
 theorem isEffectiveCartierDivisor_sumClosedSubspacesList (X : AlgebraicSpaces B S hS) {ι : Type*}
-    (Z : ι → ClosedSubspaces B S hS X.1) (Z₀ : ClosedSubspaces B S hS X.1)
+    (Z : ι → ClosedSubspaces B S hS X.obj) (Z₀ : ClosedSubspaces B S hS X.obj)
     (h₀ : IsEffectiveCartierDivisor B S hS X Z₀) (l : List ι)
     (h : ∀ i ∈ l, IsEffectiveCartierDivisor B S hS X (Z i)) :
     IsEffectiveCartierDivisor B S hS X (sumClosedSubspacesList X Z Z₀ l) := by
@@ -81,9 +81,9 @@ theorem isEffectiveCartierDivisor_emptyClosedSubspace (X : AlgebraicSpaces B S h
 /-- The points of a sum of closed subspaces along a list, on the empty seed, are the points of
 the summands. -/
 theorem mem_subspacePointSet_sumClosedSubspacesList_iff (X : AlgebraicSpaces B S hS) {ι : Type*}
-    (Z : ι → ClosedSubspaces B S hS X.1) (l : List ι) (x : points B S hS X.1) :
-    x ∈ subspacePointSet B S hS X.1 (sumClosedSubspacesList X Z (emptyClosedSubspace X) l).1 ↔
-      ∃ i ∈ l, x ∈ subspacePointSet B S hS X.1 (Z i).1 := by
+    (Z : ι → ClosedSubspaces B S hS X.obj) (l : List ι) (x : points B S hS X.obj) :
+    x ∈ subspacePointSet B S hS X.obj (sumClosedSubspacesList X Z (emptyClosedSubspace X) l).val ↔
+      ∃ i ∈ l, x ∈ subspacePointSet B S hS X.obj (Z i).val := by
   induction l with
   | nil =>
     simp only [sumClosedSubspacesList, subspacePointSet_emptyClosedSubspace, List.not_mem_nil,
@@ -191,7 +191,7 @@ theorem toScheme_map_apply_eq_of_pointsMap_eq (X : CurveFamily B hZ) (s : (𝒯)
     (j : yoneda.obj V ⟶ X.total.obj)
     (hsq : IsPullback j (yoneda.map v) X.toBase.hom (yoneda.map (residueFieldIntegerMap X s)))
     (x : (𝒯).obj V) {W : BigFppfOver B integerBase hZ} (e : yoneda.obj W ⟶ X.total.obj)
-    (w : W.left.1) (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) (gW : W ⟶ X.base)
+    (w : W.left.obj) (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) (gW : W ⟶ X.base)
     (hgW : e ≫ X.toBase.hom = yoneda.map gW)
     (hpt : Space.pointsMap B integerBase hZ _ e (Space.presheafPoint B integerBase hZ W w hw) =
       Space.pointsMap B integerBase hZ _ j (Space.presheafPoint B integerBase hZ V x
@@ -225,7 +225,7 @@ open Stacks.AlgebraicGeometry.ComponentDegrees in
 /-- **A family of curves is étale locally on the base a scheme (Stacks 0E6F), pointwise.** For a
 family of curves `X ⟶ S` and `s ∈ S` there are an étale morphism `U ⟶ S` of the site through `s`
 and a scheme `Z` of the site with a cartesian square exhibiting `Z` as `X ×_S U`. -/
-theorem hasEtaleSchemeChartAt (G : CurveFamily B hZ) (s : G.base.left.1) :
+theorem hasEtaleSchemeChartAt (G : CurveFamily B hZ) (s : G.base.left.obj) :
     G.HasEtaleSchemeChartAt s := by
   classical
   obtain ⟨V, v, j, hsq, hdim⟩ := exists_isPullback_residueField G s
@@ -258,18 +258,18 @@ theorem hasEtaleSchemeChartAt (G : CurveFamily B hZ) (s : G.base.left.1) :
   have : Finite ι := (finite_genericPointsOne ((𝒯).obj V)).to_subtype
   have : Fintype ι := Fintype.ofFinite ι
   have key : ∀ ζ : ι, ∃ (U : BigFppfOver B integerBase hZ) (φ : U ⟶ G.base) (u : (𝒯).obj U)
-      (W : BigFppfOver B integerBase hZ) (e : yoneda.obj W ⟶ G.total.obj) (w : W.left.1)
-      (hw : B.Contains (Spec (.of (W.left.1.residueField w)))) (x : (𝒯).obj V),
-      x ∈ closure {ζ.1} ∧
+      (W : BigFppfOver B integerBase hZ) (e : yoneda.obj W ⟶ G.total.obj) (w : W.left.obj)
+      (hw : B.Contains (Spec (.of (W.left.obj.residueField w)))) (x : (𝒯).obj V),
+      x ∈ closure {ζ.val} ∧
       Space.pointsMap B integerBase hZ _ e (Space.presheafPoint B integerBase hZ W w hw) =
         Space.pointsMap B integerBase hZ _ j (Space.presheafPoint B integerBase hZ V x
           (B.residueField_spec_contains V.left.property x)) ∧
       Etale ((𝒯).map φ) ∧ (𝒯).map φ u = s ∧ IsIso (((𝒯).map φ).residueFieldMap u) ∧
       ∀ (T : BigFppfOver B integerBase hZ) (ψ : T ⟶ U), Etale ((𝒯).map ψ) →
-      ∀ (XU : AlgebraicSpaces B integerBase hZ) (qU : XU.1 ⟶ G.total.obj)
-        (fU : XU.1 ⟶ yoneda.obj T),
+      ∀ (XU : AlgebraicSpaces B integerBase hZ) (qU : XU.obj ⟶ G.total.obj)
+        (fU : XU.obj ⟶ yoneda.obj T),
         IsPullback qU fU fX (yoneda.map (ψ ≫ φ)) →
-        ∃ (P : BigFppfOver B integerBase hZ) (π : yoneda.obj P ⟶ XU.1) (p : P ⟶ T) (rr : P ⟶ W)
+        ∃ (P : BigFppfOver B integerBase hZ) (π : yoneda.obj P ⟶ XU.obj) (p : P ⟶ T) (rr : P ⟶ W)
           (hπ : Space.IsClosedImmersion B integerBase hZ π),
           π ≫ fU = yoneda.map p ∧ π ≫ qU = yoneda.map rr ≫ e ∧
           _root_.AlgebraicGeometry.IsFinite ((𝒯).map p) ∧
@@ -279,7 +279,7 @@ theorem hasEtaleSchemeChartAt (G : CurveFamily B hZ) (s : G.base.left.1) :
               π (isAlgebraicSpace_yoneda B integerBase hZ P) hπ⟩ := by
     intro ζ
     obtain ⟨A, hA, f, x, hxA, hxζ, hf, hx, O, hxO, hiso⟩ :=
-      exists_isRegular_isolated_of_mem_genericPointsOne hdim ζ.2
+      exists_isRegular_isolated_of_mem_genericPointsOne hdim ζ.property
     obtain ⟨W, e, w, hw, gW, he, hmono, hgW, hWaff, hpt⟩ :=
       exists_elementaryEtaleChart_of_mem_fibre G s v j hsq x
     have : Flat ((𝒯).map gW) :=
@@ -324,14 +324,14 @@ theorem hasEtaleSchemeChartAt (G : CurveFamily B hZ) (s : G.base.left.1) :
     ⟨pullback fX (yoneda.map φT), isAlgebraicSpace_pullback B integerBase hZ _ _
       G.total.property (isAlgebraicSpace_yoneda B integerBase hZ _)
       (isAlgebraicSpace_yoneda B integerBase hZ _)⟩
-  let qT : XT.1 ⟶ G.total.obj := pullback.fst _ _
-  let fT : XT.1 ⟶ yoneda.obj T := pullback.snd _ _
+  let qT : XT.obj ⟶ G.total.obj := pullback.fst _ _
+  let fT : XT.obj ⟶ yoneda.obj T := pullback.snd _ _
   have sqT : IsPullback qT fT fX (yoneda.map φT) := IsPullback.of_hasPullback _ _
   have hP : ∀ ζ : ι, _ := fun ζ => hpiece ζ T (ψ ζ) (hψet ζ) XT qT fT
     (by rw [hψφ ζ]; exact sqT)
   choose P π p rr hπ hπfT hπqT hfin hpts hcart using hP
   -- the divisor `D` and the module `𝒪(D)`
-  let Dζ : ι → Space.ClosedSubspaces B integerBase hZ XT.1 := fun ζ =>
+  let Dζ : ι → Space.ClosedSubspaces B integerBase hZ XT.obj := fun ζ =>
     ⟨Subfunctor.range (π ζ), Space.isClosedSubspace_range_of_isClosedImmersion B integerBase hZ
       (π ζ) (isAlgebraicSpace_yoneda B integerBase hZ (P ζ)) (hπ ζ)⟩
   let l := (Finset.univ : Finset ι).toList
@@ -340,14 +340,14 @@ theorem hasEtaleSchemeChartAt (G : CurveFamily B hZ) (s : G.base.left.1) :
     Space.isEffectiveCartierDivisor_sumClosedSubspacesList XT Dζ _
       (Space.isEffectiveCartierDivisor_emptyClosedSubspace XT) l fun ζ _ => hcart ζ
   let L := Space.associatedInvertibleSheaf B integerBase hZ XT D hD
-  have hLinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XT.1)
+  have hLinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ XT.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ XT.1 XT.2).O)).property L :=
+        (Space.smallEtaleRingedSite B integerBase hZ XT.obj XT.property).O)).property L :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _
       (Space.associatedInvertibleSheaf_isInvertible B integerBase hZ XT D hD)
   let σs := Space.canonicalSection B integerBase hZ XT D hD
   -- the fibre over `Spec κ(s) ⟶ T`
-  let jT : yoneda.obj V ⟶ XT.1 := pullback.lift j (yoneda.map (v ≫ σT)) (by
+  let jT : yoneda.obj V ⟶ XT.obj := pullback.lift j (yoneda.map (v ≫ σT)) (by
     rw [hsq'.w, ← hσT]
     simp only [Functor.map_comp, Category.assoc])
   have hjT : jT ≫ qT = j := pullback.lift_fst _ _ _
@@ -380,7 +380,7 @@ theorem hasEtaleSchemeChartAt (G : CurveFamily B hZ) (s : G.base.left.1) :
       Space.mem_subspacePointSet_sumClosedSubspacesList_iff]
     refine exists_congr fun ζ => and_congr_right fun _ => ?_
     have : Mono (π ζ) := Space.mono_of_isClosedImmersion B integerBase hZ (π ζ) (hπ ζ)
-    show _ ∈ Set.range (Space.pointsMap B integerBase hZ (Subfunctor.range (π ζ)).toFunctor
+    change _ ∈ Set.range (Space.pointsMap B integerBase hZ (Subfunctor.range (π ζ)).toFunctor
       (Subfunctor.range (π ζ)).ι) ↔ _
     rw [Space.range_pointsMap_ι_range_of_mono B integerBase hZ (π ζ)]
     rfl

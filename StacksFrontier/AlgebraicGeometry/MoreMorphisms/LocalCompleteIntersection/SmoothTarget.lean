@@ -56,16 +56,16 @@ private lemma finiteTypeAt_of_locallyOfFiniteType_restrict {X Y : Scheme.{u}} (f
       (a := xU) (by change f x ∈ W; exact hfxW) ((U.ι ≫ f) ⁻¹ᵁ W).isOpen
   change IsAffineOpen V at hV
   let V' : X.affineOpens := ⟨U.ι ''ᵁ V, hV.image_of_isOpenImmersion U.ι⟩
-  have hV'W : V'.1 ≤ f ⁻¹ᵁ W := by
+  have hV'W : V'.val ≤ f ⁻¹ᵁ W := by
     rintro _ ⟨z, hz, rfl⟩
     exact hVW hz
   refine ⟨⟨W, hW⟩, V', ⟨xU, hxV, rfl⟩, hV'W, ?_⟩
   have ht := (U.ι ≫ f).finiteType_appLE hW hV hVW
-  have eV : V ≤ U.ι ⁻¹ᵁ V'.1 := by simp [V']
-  have : IsIso (U.ι.appLE V'.1 V eV) :=
-    inferInstanceAs (IsIso (U.ι.app V'.1 ≫ U.toScheme.presheaf.map
+  have eV : V ≤ U.ι ⁻¹ᵁ V'.val := by simp [V']
+  have : IsIso (U.ι.appLE V'.val V eV) :=
+    inferInstanceAs (IsIso (U.ι.app V'.val ≫ U.toScheme.presheaf.map
       (eqToHom (U.ι.preimage_image_eq V).symm).op))
-  rw [← Scheme.Hom.appLE_comp_appLE U.ι f W V'.1 V hV'W eV, CommRingCat.hom_comp,
+  rw [← Scheme.Hom.appLE_comp_appLE U.ι f W V'.val V hV'W eV, CommRingCat.hom_comp,
     RingHom.finiteType_respectsIso.cancel_right_isIso] at ht
   exact ht
 

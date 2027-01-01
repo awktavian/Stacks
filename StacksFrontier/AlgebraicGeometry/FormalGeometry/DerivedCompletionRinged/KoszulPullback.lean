@@ -81,43 +81,11 @@ namespace AlgebraicGeometry.RingedSite
 attribute [local instance] AlgebraicGeometry.RingedSite.hasSheafCompose_forget₂_ringCat
 attribute [local instance] hasFiniteBiproducts_sheafOfModules
 
-/-- Continuity of the functor underlying the site-presented morphism of ringed topoi attached to
-a morphism of ringed sites, in the shape instance search keys on. -/
-instance isContinuous_u_toRingedToposSiteHom {X Y : RingedSite.{u, u, u}}
-    (f : RingedSite.Hom X Y) :
-    f.toRingedToposSiteHom.u.IsContinuous (ringedTopos Y).J (ringedTopos X).J :=
-  f.toRingedToposSiteHom.isContinuous
-
 section Preserves
 
 variable {X Y : RingedSite.{u, u, u}}
   [HasWeakSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   (f : RingedSite.Hom X Y)
-
-/-- **The inverse image of sheaves of modules is additive**, being a left adjoint of the
-additive direct image. This is `AlgebraicGeometry.RingedToposSiteHom.pullbackTopos_additive`,
-restated at the site-presented morphism of ringed topoi attached to a morphism of ringed sites,
-whose underlying site is written differently and so is not found by instance search. -/
-instance additive_pullbackTopos : f.toRingedToposSiteHom.pullbackTopos.Additive := by
-  have hpf : f.toRingedToposSiteHom.pushforwardTopos.Additive :=
-    AlgebraicGeometry.RingedToposSiteHom.pushforwardTopos_additive f.toRingedToposSiteHom
-  exact Adjunction.left_adjoint_additive
-    f.toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos
-
-/-- **The inverse image of sheaves of modules preserves finite products.** It is a left adjoint,
-so it preserves finite coproducts; between preadditive categories with finite biproducts a
-functor preserving zero morphisms and finite coproducts preserves finite biproducts, hence
-finite products. -/
-instance preservesFiniteProducts_pullbackTopos :
-    PreservesFiniteProducts f.toRingedToposSiteHom.pullbackTopos where
-  preserves n := by
-    have hcol : PreservesColimitsOfShape (Discrete (Fin n))
-        f.toRingedToposSiteHom.pullbackTopos :=
-      f.toRingedToposSiteHom.pullbackPushforwardAdjunctionTopos.leftAdjoint_preservesColimits
-        |>.preservesColimitsOfShape
-    have hb : PreservesBiproductsOfShape (Fin n) f.toRingedToposSiteHom.pullbackTopos :=
-      preservesBiproductsOfShape_of_preservesCoproductsOfShape _
-    exact preservesProductsOfShape_of_preservesBiproductsOfShape _
 
 /-- **The comparison `f^*𝒪 ⟶ 𝒪'` is invertible along a morphism of ringed sites**, with nothing
 assumed beyond the morphism. A morphism of ringed sites is in particular a morphism of sites
@@ -259,7 +227,7 @@ include hg in
 theorem isIso_pullbackKoszulPowerSystemMap :
     IsIso (pullbackKoszulPowerSystemMap f t g hg) := by
   have hi (n : ℕ) : IsIso ((pullbackKoszulPowerSystemMap f t g hg).app n) := by
-    show IsIso (pullbackKoszulPowerComplexIso f t g hg n).hom
+    change IsIso (pullbackKoszulPowerComplexIso f t g hg n).hom
     infer_instance
   exact NatIso.isIso_of_isIso_app _
 

@@ -112,10 +112,10 @@ theorem isEffectiveCartierDivisor_vanishingIdeal_compl_denseAffineOpen
     (U : X.Opens) (hU : IsAffineOpen U) (hdense : Dense (U : Set X))
     (hUFD : ∀ x : X, x ∉ U → UniqueFactorizationMonoid (X.presheaf.stalk x)) :
     Stacks.Divisors.IsEffectiveCartierDivisor
-      (Scheme.IdealSheafData.vanishingIdeal ⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩) := by
+      (Scheme.IdealSheafData.vanishingIdeal ⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩) := by
   obtain ⟨I, hIcart, hIsupp⟩ :=
     exists_effectiveCartierDivisor_compl_affineOpen X U hU hdense hUFD
-  have hsupp : I.support = (⟨(U : Set X)ᶜ, U.2.isClosed_compl⟩ : Closeds X) :=
+  have hsupp : I.support = (⟨(U : Set X)ᶜ, U.is_open'.isClosed_compl⟩ : Closeds X) :=
     SetLike.coe_injective hIsupp
   rw [← hsupp, Scheme.IdealSheafData.vanishingIdeal_support]
   refine isEffectiveCartierDivisor_of_stalk_regular_principal _ fun x hx => ?_
@@ -139,7 +139,7 @@ theorem isEffectiveCartierDivisor_vanishingIdeal_compl_denseAffineOpen
         (hV.primeIdealOf (⟨x, hxV⟩ : V)).asIdeal.primeCompl
         (S := X.presheaf.stalk x) f).1 h0
     have hm0 : (m : Γ(X, V)) = 0 := hf.right (by simpa using hm)
-    exact m.2 (by rw [hm0]; exact Ideal.zero_mem _)
+    exact m.property (by rw [hm0]; exact Ideal.zero_mem _)
   obtain ⟨g, hg0, hgspan⟩ :=
     UniqueFactorizationMonoid.exists_ne_zero_radical_span_singleton hgerm
   refine ⟨g, isRegular_iff_ne_zero.mpr hg0, ?_⟩

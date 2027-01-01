@@ -228,7 +228,7 @@ sheafification of the sectionwise free abelian group, which is flat. -/
 lemma isTorsionFree_freeAbelianSheaf (X : Sheaf K (Type w)) (V : Dᵒᵖ) :
     Module.IsTorsionFree ℤ (((Presheaf.freeAbelianSheaf K).obj X.obj).obj.obj V) :=
   ModuleSheafCohomology.isTorsionFree_sheafify K (X.obj ⋙ AddCommGrpCat.free) (fun V' ↦ by
-    change Module.IsTorsionFree ℤ (FreeAbelianGroup (X.obj.obj V'))
+    change Module.IsTorsionFree ℤ (FreeAddCommGroup (X.obj.obj V'))
     exact Module.Flat.isTorsionFree) V
 
 /-- **An injective module is totally acyclic.** This is Stacks 072Z for the identity morphism of
@@ -317,50 +317,50 @@ private theorem isZero_H'_of_preservesCoveringPullbacks {C : Type w} [SmallCateg
     (F : Sheaf J AddCommGrpCat.{w})
     (key : ∀ (B : Set C) (Cov : ∀ U : C, Set { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U })
       (hProducts : ∀ {U : C} (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          HasProduct (fun a ↦ Over.mk (E.1.f (i a))))
+        E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          HasProduct (fun a ↦ Over.mk (E.val.f (i a))))
       (hImageProducts : ∀ {U : C} (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.1.map u).I₀),
-          HasProduct (fun a ↦ Over.mk ((E.1.map u).f (i a)))),
+        E ∈ Cov U → ∀ (p : ℕ) (i : Fin (p + 1) → (E.val.map u).I₀),
+          HasProduct (fun a ↦ Over.mk ((E.val.map u).f (i a)))),
       (∀ {U : C} (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U),
-        U ∈ B ∧ (∀ i, E.1.X i ∈ B) ∧
-          ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-            letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-              HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-            (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B) →
+        U ∈ B ∧ (∀ i, E.val.X i ∈ B) ∧
+          ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+            letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+              HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+            (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B) →
       (∀ U ∈ B, ∀ R ∈ J U, ∃ (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }),
-        E ∈ Cov U ∧ E.1.sieve₀ ≤ R) →
+        E ∈ Cov U ∧ E.val.sieve₀ ≤ R) →
       (∀ {U : C} (E : { E : PreZeroHypercover.{w} U // E.sieve₀ ∈ J U }) (hE : E ∈ Cov U)
-        (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.1.I₀),
-            HasProduct (fun a ↦ Over.mk (E.1.f (j a))) := hProducts E hE
-          letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.1.map u).I₀),
-            HasProduct (fun a ↦ Over.mk ((E.1.map u).f (j a))) := hImageProducts E hE
-          IsIso (Stacks.CechSite.cechProductMapOfFunctor u E.1 p i)) →
+        (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → E.val.I₀),
+            HasProduct (fun a ↦ Over.mk (E.val.f (j a))) := hProducts E hE
+          letI : ∀ (q : ℕ) (j : Fin (q + 1) → (E.val.map u).I₀),
+            HasProduct (fun a ↦ Over.mk ((E.val.map u).f (j a))) := hImageProducts E hE
+          IsIso (Stacks.CechSite.cechProductMapOfFunctor u E.val p i)) →
       ∀ U ∈ B, ∀ p : ℕ, 0 < p → IsZero (Sheaf.H'.{w, w, w} F p U)) :
     ∀ (U : C) (p : ℕ), 0 < p → IsZero (Sheaf.H'.{w, w, w} F p U) := by
   intro U p hp
   have hProducts : ∀ {V : C} (E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J V }),
       E ∈ { E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J V } |
-          (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.1.f j) g) ∧
-          (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.1.f j) g) u) } →
-      ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-        HasProduct (fun a ↦ Over.mk (E.1.f (i a))) :=
-    fun E hE q i ↦ Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 q i
+          (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.val.f j) g) ∧
+          (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.val.f j) g) u) } →
+      ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+        HasProduct (fun a ↦ Over.mk (E.val.f (i a))) :=
+    fun E hE q i ↦ Stacks.Sites.hasProduct_fibreProducts E.val hE.1 q i
   have hImage : ∀ {V : C} (E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J V })
       (hE : E ∈ { E : { E : PreZeroHypercover.{w} V // E.sieve₀ ∈ J V } |
-          (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.1.f j) g) ∧
-          (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.1.f j) g) u) })
-      (q : ℕ) (i : Fin (q + 1) → (E.1.map u).I₀),
-      HasProduct (fun a ↦ Over.mk ((E.1.map u).f (i a))) := by
+          (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.val.f j) g) ∧
+          (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.val.f j) g) u) })
+      (q : ℕ) (i : Fin (q + 1) → (E.val.map u).I₀),
+      HasProduct (fun a ↦ Over.mk ((E.val.map u).f (i a))) := by
     intro V E hE q i
     have := hProducts E hE q i
-    have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.1 hE.1 hE.2 q i
+    have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.val hE.1 hE.2 q i
     exact HasLimit.mk ⟨_, isLimitOfHasProductOfPreservesLimit (Over.post (X := V) u)
-      (fun a ↦ Over.mk (E.1.f (i a)))⟩
+      (fun a ↦ Over.mk (E.val.f (i a)))⟩
   refine key Set.univ
-      (fun V ↦ { E | (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.1.f j) g) ∧
-        (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.1.f j) g) u) })
+      (fun V ↦ { E | (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.val.f j) g) ∧
+        (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.val.f j) g) u) })
       hProducts hImage (fun E hE ↦ ⟨Set.mem_univ _, fun i ↦ Set.mem_univ _,
         fun q i ↦ Set.mem_univ _⟩) ?_ ?_ U (Set.mem_univ U) p hp
   · intro V _ S hS
@@ -369,8 +369,8 @@ private theorem isZero_H'_of_preservesCoveringPullbacks {C : Type w} [SmallCateg
   · intro V E hE q i
     have := hProducts E hE
     have := hImage E hE
-    have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.1 hE.1 hE.2 q i
-    exact Stacks.CechSite.isIso_cechProductMapOfFunctor u E.1 q i
+    have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.val hE.1 hE.2 q i
+    exact Stacks.CechSite.isIso_cechProductMapOfFunctor u E.val q i
 
 section ConditionOne
 

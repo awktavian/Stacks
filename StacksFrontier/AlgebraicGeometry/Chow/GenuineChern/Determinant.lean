@@ -139,7 +139,7 @@ private theorem firstChern_eq_firstChernClassCapChow_exteriorPower_bundle (H : T
         (chowGroupCast C (bundleProj E ≫ sX) (by omega) β) := by
   have := isInvertible_det E (m + 1 + 1)
   have hL : AlgebraicGeometry.SheafOfModules.IsInvertible (bundle E).presheaf
-      (bundle E).ringCatSheaf.2 (bundleTwist E) := isInvertible_bundleTwist E
+      (bundle E).ringCatSheaf.property (bundleTwist E) := isInvertible_bundleTwist E
   have hOi : AlgebraicGeometry.SheafOfModules.IsInvertible (bundle E).sheaf.obj
       (bundle E).ringCatSheaf.property (bundleTwist E) := hL
   have hO : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
@@ -201,7 +201,7 @@ private theorem firstChern_eq_firstChernClassCapChow_exteriorPower_succ_succ (H 
     Stacks.ProjectiveBundleSplitting.tautologicalMap E (bundlePieces E)
   have hτ : Epi τ := Stacks.ProjectiveBundleSplitting.epi_tautologicalMap E (bundlePieces E)
   have hL : AlgebraicGeometry.SheafOfModules.IsInvertible (bundle E).presheaf
-      (bundle E).ringCatSheaf.2 (bundleTwist E) := isInvertible_bundleTwist E
+      (bundle E).ringCatSheaf.property (bundleTwist E) := isInvertible_bundleTwist E
   have hK : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (kernel τ) (m + 1) :=
     Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_kernel_of_epi_isInvertible_pred

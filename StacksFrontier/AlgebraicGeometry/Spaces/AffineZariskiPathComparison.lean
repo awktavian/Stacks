@@ -34,9 +34,6 @@ open CategoryTheory CategoryTheory.Limits
 
 universe w₁ w₂ u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry
 
 attribute [local instance 10000] extendScalarsSpec_additive

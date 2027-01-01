@@ -74,6 +74,9 @@ adjunctions.
 * [Stacks Project, Tag 03DJ](https://stacks.math.columbia.edu/tag/03DJ)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasLeftDerivedFunctor_pullbackOnHomotopy_comp
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -90,7 +93,6 @@ the standard model of the derived category, so the declarations below are stated
 abelian and preadditive structures of the modules are fixed as explained in the implementation
 notes. -/
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance 2000] SheafOfModules.instAbelian
 attribute [local instance 3000] Abelian.toPreadditive
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
@@ -341,7 +343,7 @@ def extensionByZeroBaseChangeHomotopy {T T' U Z : AlgebraicSpaces B S hS} (u' : 
   ((mateEquiv (etaleLowerShriekHomotopyAdjunction u hu)
     (etaleLowerShriekHomotopyAdjunction u' hu')).symm
       (TwoSquare.mk _ _ _ _ ((smallEtalePullbackMapHomotopyFactorIso t' u (u' ≫ t) h.symm).hom ≫
-        (smallEtalePullbackMapHomotopyFactorIso u' t (u' ≫ t) rfl).inv))).natTrans
+        (smallEtalePullbackMapHomotopyFactorIso u' t (u' ≫ t) rfl).inv)))
 
 /-- **The derived base change map for extension by zero is the degreewise one on complexes**: for
 the canonical pseudofunctoriality datum, at the image of a complex `M`, the base change map

@@ -150,9 +150,9 @@ private def closedPointIntervalOrderIso (A : Type u) [CommRing A] [IsLocalRing A
     {p : PrimeSpectrum A //
         x.asIdeal ≤ p.asIdeal ∧ p.asIdeal ≤ (closedPoint A).asIdeal} ≃o
       (PrimeSpectrum.zeroLocus (R := A) (x.asIdeal : Set A)) where
-  toFun p := ⟨p.1, (PrimeSpectrum.mem_zeroLocus _ _).2 p.2.1⟩
-  invFun p := ⟨p.1, (PrimeSpectrum.mem_zeroLocus _ _).1 p.2,
-    IsLocalRing.le_maximalIdeal_of_isPrime p.1.asIdeal⟩
+  toFun p := ⟨p.val, (PrimeSpectrum.mem_zeroLocus _ _).2 p.property.1⟩
+  invFun p := ⟨p.val, (PrimeSpectrum.mem_zeroLocus _ _).1 p.property,
+    IsLocalRing.le_maximalIdeal_of_isPrime p.val.asIdeal⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_rel_iff' := Iff.rfl
@@ -175,7 +175,7 @@ the Jacobson radical, which is the maximal ideal. -/
 public theorem le_maximalIdeal_of_isAdicComplete (A : Type u) [CommRing A] [IsLocalRing A]
     (I : Ideal A) (hcomplete : IsAdicComplete I A) : I ≤ maximalIdeal A := by
   have := hcomplete
-  exact (IsAdicComplete.le_jacobson_bot I).trans (sInf_le ⟨bot_le, inferInstance⟩)
+  exact (IsAdicComplete.le_jacobson I).trans (ringJacobson_eq_maximalIdeal A).le
 
 variable (A : Type u) [CommRing A] [IsLocalRing A] [IsNoetherianRing A] (I : Ideal A)
   (F : (complementZeroLocus A (maximalIdeal A) : Scheme).Modules)
@@ -189,7 +189,7 @@ public theorem associatedPointsClosureDimensionBound_maximalIdeal
     (hdim : ∀ x : (complementZeroLocus A (maximalIdeal A) : Scheme),
       x ∈ Stacks.Divisors.associatedPoints F →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal))) :
+        krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal))) :
     AssociatedPointsClosureDimensionBound A I (maximalIdeal A) F := by
   intro x hx _ _ z _ hmz
   have hz : z = closedPoint A :=
@@ -209,7 +209,7 @@ public theorem bootstrapHypotheses_maximalIdeal
     (hdim : ∀ x : (complementZeroLocus A (maximalIdeal A) : Scheme),
       x ∈ Stacks.Divisors.associatedPoints F →
       ((cohomologicalDimension A I I.fg_of_isNoetherianRing + 1 : ℤ) : EInt) <
-        krullDimToEInt (ringKrullDim (A ⧸ x.1.asIdeal))) :
+        krullDimToEInt (ringKrullDim (A ⧸ x.val.asIdeal))) :
     BootstrapHypotheses A I (maximalIdeal A) F :=
   ⟨le_maximalIdeal_of_isAdicComplete A I hcomplete, hcomplete, hdualizing,
     associatedPointsClosureDimensionBound_maximalIdeal A I F hdim⟩

@@ -32,6 +32,9 @@ faithful (Stacks 04E5): there the class of `s`, composed with the inclusion, is 
 * [Stacks Project, Tag 04E5](https://stacks.math.columbia.edu/tag/04E5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.faithful_thickeningToposHom_pushforward
+attribute [local instance] AlgebraicGeometry.Space.full_thickeningToposHom_pushforward
+
 @[expose] public noncomputable section
 
 open CategoryTheory
@@ -64,14 +67,14 @@ end CategoryTheory
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The class of an ideal section, through the direct image of `i^*` and of `i^*𝓘 ⊆ 𝒪_X`**:
 for a global section `s` of the defining ideal `𝓘` of a first-order thickening, the structure map
 `𝒪_X ⟶ i_*𝒪_Z` followed by the direct image of the class `i^*s` is `s` followed by the unit
 `𝓘 ≅ i_*𝒞_{Z/X}`. -/
 theorem homEquiv_modulePullbackUnitIso_hom_comp_map_modulePullbackGlobalSection
-    (hZ : IsFirstOrderThickening B S hS X Z.1)
+    (hZ : IsFirstOrderThickening B S hS X Z.val)
     (s : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶
       (definingIdealSheaf B S hS X Z).toSheafOfModules) :
     (modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).homEquiv _ _
@@ -92,7 +95,7 @@ theorem homEquiv_modulePullbackUnitIso_hom_comp_map_modulePullbackGlobalSection
         (Iso.hom_inv_id_assoc _ _))
   have e : (firstOrderConormalModuleIso B S hS Z hZ).hom =
       (modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).unit.app _ :=
-    submoduleUnitIsoOfEssImage_hom B S hS (subspaceInclusion B S hS X Z) Z.2.2
+    submoduleUnitIsoOfEssImage_hom B S hS (subspaceInclusion B S hS X Z) Z.property.2
       (definingIdealSheaf B S hS X Z)
       (essImage_modulePushforward_definingIdealSheaf_of_isFirstOrderThickening B S hS Z hZ)
   rw [Adjunction.homEquiv_unit, e]
@@ -102,8 +105,8 @@ theorem homEquiv_modulePullbackUnitIso_hom_comp_map_modulePullbackGlobalSection
 /-- **`𝒪_X ≅ i_*i^{-1}𝒪_X`** for a thickening `i : Z ⟶ X`, in the presentation of the direct image
 by `AlgebraicGeometry.Space.thickeningTransport`: the module form of the unit
 `𝒪_X ⟶ i_*i^{-1}𝒪_X`, an isomorphism of sheaves of rings for a thickening. -/
-def thickeningUnitTransportIso (hZ : IsThickening B S hS X Z.1) :=
-  @Stacks.SheafOfModules.IdealTransport.unitTransportIso _ _ _ _ (SmallEtale.topology B S hS X.1)
+def thickeningUnitTransportIso (hZ : IsThickening B S hS X Z.val) :=
+  @Stacks.SheafOfModules.IdealTransport.unitTransportIso _ _ _ _ (SmallEtale.topology B S hS X.obj)
     _ _ _ (thickeningToposHom B S hS Z).pushforward _ _ _ (thickeningRingUnit B S hS Z)
     (isIso_thickeningRingUnit B S hS Z hZ)
 
@@ -115,7 +118,7 @@ faithful) direct image along `i`, precomposed with the structure map `𝒪_X ⟶
 `i^*𝒪_X ≅ 𝒪_Z`, `AlgebraicGeometry.Space.homEquiv_modulePullbackUnitIso_hom`), it is `s`
 followed by the inclusion `𝓘 ⊆ 𝒪_X` and the identification `𝒪_X ≅ i_*i^{-1}𝒪_X`. -/
 theorem thickeningTransport_map_conormalInverseImageι_modulePullbackGlobalSection
-    (hZ : IsFirstOrderThickening B S hS X Z.1)
+    (hZ : IsFirstOrderThickening B S hS X Z.val)
     (s : SheafOfModules.unit (structureRingSheaf B S hS X) ⟶
       (definingIdealSheaf B S hS X Z).toSheafOfModules) :
     (modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).homEquiv _ _
@@ -132,7 +135,7 @@ theorem thickeningTransport_map_conormalInverseImageι_modulePullbackGlobalSecti
         (thickeningUnitTransportIso B S hS Z hZ.1).hom :=
     Stacks.SheafOfModules.IdealTransport.map_idealι
       (hηiso := isIso_thickeningRingUnit B S hS Z hZ.1)
-      (SmallEtale.topology B S hS X.1) (thickeningToposHom B S hS Z).pushforward
+      (SmallEtale.topology B S hS X.obj) (thickeningToposHom B S hS Z).pushforward
       (structureSharpRingInverseImage B S hS (subspaceInclusion B S hS X Z))
       (thickeningRingUnit B S hS Z) (structureSharp B S hS (subspaceInclusion B S hS X Z))
       (conormalDirectImageIso B S hS Z hZ)

@@ -126,7 +126,7 @@ section Vanishing
 
 attribute [local instance] moduleCat_hasLimitsOfSize HasDerivedCategory.standard
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f]
   (K : Type u) [Field K] [Algebra k K] [Algebra.IsAlgebraic k K] (Λ : Type r) [Ring Λ] [Finite Λ]
 
@@ -155,7 +155,7 @@ theorem isZero_galoisCompactSupportCohomologyGroup_zero_of_not_isProjective
     (hnp : ¬ IsProjective f) (j : CompactificationOf (Over.mk f))
     (y : GeometricPoint (fieldBaseChange (Over.mk f) K))
     (M : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{r, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K
           (contains_fieldBaseChange_of_isCurve B X f K)).hom))) :
     letI := connectedSpace_of_isCurve B X f
@@ -168,12 +168,12 @@ theorem isZero_galoisCompactSupportCohomologyGroup_zero_of_not_isProjective
   have := nonempty_of_isCurve B X f
   have := isIntegral_fieldBaseChange f K
   have hXbar : B.Contains j.space := contains_of_locallyOfFiniteType_of_quasiCompact B j.toBase
-    (contains_spec_of_nonempty B f X.2)
-  have : Nonempty j.space := ⟨j.immersion (Classical.arbitrary X.1)⟩
+    (contains_spec_of_nonempty B f X.property)
+  have : Nonempty j.space := ⟨j.immersion (Classical.arbitrary X.obj)⟩
   have hXbarK : B.Contains (fieldBaseChange (Over.mk j.toBase) K) :=
     contains_fieldBaseChange j.toBase K B hXbar
   have hY : B.Contains (compactificationRestrictionSource f j K) :=
-    Scheme.size_pullback_lt _ _ X.2 hXbarK
+    Scheme.size_pullback_lt _ _ X.property hXbarK
   let hK := contains_fieldBaseChange_of_isCurve B X f K
   let e := compactificationRestrictionSourceIso f j K
   have : IsIntegral (compactificationRestrictionSource f j K) := IsIntegral.of_isIso e.inv
@@ -189,7 +189,7 @@ theorem isZero_galoisCompactSupportCohomologyGroup_zero_of_not_isProjective
     rw [← this]
     infer_instance
   let XKB := fieldBaseChangeObj B X f K hK
-  let : ConnectedSpace XKB.1 := connectedSpace_fieldBaseChange f K
+  let : ConnectedSpace XKB.obj := connectedSpace_fieldBaseChange f K
   let YB : B.Scheme := ⟨compactificationRestrictionSource f j K, hY⟩
   let eB : YB ⟶ XKB := ObjectProperty.homMk e.hom
   let N := (finiteTypeContinuousModuleRes Λ (etaleFundamentalGroupMap
@@ -198,7 +198,7 @@ theorem isZero_galoisCompactSupportCohomologyGroup_zero_of_not_isProjective
   have hH' : Stacks.ConstantSheaf.IsFiniteTypeLocallyConstant Λ
       (compactificationRestrictionSource f j K).smallEtaleTopology
       (((Stacks.EtaleCohomology.smallEtaleBaseChange e.hom).sheafPullback (ModuleCat.{u + 1} Λ)
-        XKB.1.smallEtaleTopology (compactificationRestrictionSource f j K).smallEtaleTopology).obj
+        XKB.obj.smallEtaleTopology (compactificationRestrictionSource f j K).smallEtaleTopology).obj
           HK.obj) :=
     have :=
       Stacks.ConstantSheaf.isClosedUnderIsomorphisms_isFiniteTypeLocallyConstantModuleSheaf.{u,
@@ -211,7 +211,7 @@ theorem isZero_galoisCompactSupportCohomologyGroup_zero_of_not_isProjective
     (pullback.snd (Over.mk j.toBase).hom (specAlgebraMap k K)) hf _ hH'
   have e3 : (etaleModuleInverseImage.{u, r} Λ (fieldBaseChangeProj (Over.mk f) K)).obj
       ((representationSheaf B X (y.map (fieldBaseChangeObjProj B X f K hK).hom) Λ).obj M) ≅
-      (sheafCompose XKB.1.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ)).obj HK.obj :=
+      (sheafCompose XKB.obj.smallEtaleTopology (ModuleCat.uliftFunctor.{r, u + 1} Λ)).obj HK.obj :=
     (representationSheafPullbackIso B (fieldBaseChangeObjProj B X f K hK) Λ y).app M ≪≫
       (representationSheafIsoEtaleSite B XKB y Λ).app N
   have e2 : (etaleModuleInverseImage.{u, r} Λ
@@ -220,7 +220,7 @@ theorem isZero_galoisCompactSupportCohomologyGroup_zero_of_not_isProjective
       (sheafCompose (compactificationRestrictionSource f j K).smallEtaleTopology
         (ModuleCat.uliftFunctor.{r, u + 1} Λ)).obj
         (((Stacks.EtaleCohomology.smallEtaleBaseChange e.hom).sheafPullback (ModuleCat.{u + 1} Λ)
-          XKB.1.smallEtaleTopology
+          XKB.obj.smallEtaleTopology
             (compactificationRestrictionSource f j K).smallEtaleTopology).obj HK.obj) :=
     (eqToIso (congrArg (fun g ↦ etaleModuleInverseImage.{u, r} Λ g)
         (compactificationRestrictionSourceIso_hom_fst f j K).symm)).app _ ≪≫

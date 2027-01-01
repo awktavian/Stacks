@@ -83,7 +83,7 @@ theorem conormalMooreComplex_d_two_one :
 /-- Conormal classes of two elements of the kernel with the same underlying element agree. -/
 private theorem cotangent_mk_congr {R S : Type*} [CommRing R] [CommRing S] [Algebra R S]
     {P : Algebra.Extension R S} {y z : P.ker}
-    (h : z.1 = y.1) : Algebra.Extension.Cotangent.mk y = Algebra.Extension.Cotangent.mk z :=
+    (h : z.val = y.val) : Algebra.Extension.Cotangent.mk y = Algebra.Extension.Cotangent.mk z :=
   congrArg _ (Subtype.ext h).symm
 
 /-- The value of a simplicial operator of the conormal module on a conormal class: it is the
@@ -103,7 +103,7 @@ theorem conormalSimplicialModule_map_mk {i j : SimplexCategoryᵒᵖ} (f : i ⟶
 theorem conormalSimplicialModule_delta_mk (n : ℕ) (i : Fin (n + 2))
     (y : (conormalExtension A B (op ⦋n + 1⦌)).ker)
     (z : (conormalExtension A B (op ⦋n⦌)).ker)
-    (hz : z.1 = (standardResolution A B).left.δ i y.1) :
+    (hz : z.val = (standardResolution A B).left.δ i y.val) :
     (conormalSimplicialModule A B).δ i (Algebra.Extension.Cotangent.mk y) =
       Algebra.Extension.Cotangent.mk z :=
   conormalSimplicialModule_map_mk A B (SimplexCategory.δ i).op y z hz
@@ -111,9 +111,9 @@ theorem conormalSimplicialModule_delta_mk (n : ℕ) (i : Fin (n + 2))
 /-- The alternating sum of the two faces, computed on conormal classes. -/
 theorem conormalDelta_sub_mk (w : (conormalExtension A B (op ⦋0 + 1⦌)).ker)
     (z₀ z₁ z : (conormalExtension A B (op ⦋0⦌)).ker)
-    (h₀ : z₀.1 = (standardResolution A B).left.δ (0 : Fin 2) w.1)
-    (h₁ : z₁.1 = (standardResolution A B).left.δ (1 : Fin 2) w.1)
-    (hz : z.1 = z₀.1 - z₁.1) :
+    (h₀ : z₀.val = (standardResolution A B).left.δ (0 : Fin 2) w.val)
+    (h₁ : z₁.val = (standardResolution A B).left.δ (1 : Fin 2) w.val)
+    (hz : z.val = z₀.val - z₁.val) :
     (conormalSimplicialModule A B).δ (0 : Fin 2) (Algebra.Extension.Cotangent.mk w) -
         (conormalSimplicialModule A B).δ (1 : Fin 2) (Algebra.Extension.Cotangent.mk w) =
       Algebra.Extension.Cotangent.mk z := by
@@ -127,10 +127,10 @@ theorem conormalDelta_sub_mk (w : (conormalExtension A B (op ⦋0 + 1⦌)).ker)
 /-- The alternating sum of the three faces, computed on conormal classes. -/
 theorem conormalDelta_alt_mk (w : (conormalExtension A B (op ⦋1 + 1⦌)).ker)
     (z₀ z₁ z₂ z : (conormalExtension A B (op ⦋1⦌)).ker)
-    (h₀ : z₀.1 = (standardResolution A B).left.δ (0 : Fin 3) w.1)
-    (h₁ : z₁.1 = (standardResolution A B).left.δ (1 : Fin 3) w.1)
-    (h₂ : z₂.1 = (standardResolution A B).left.δ (2 : Fin 3) w.1)
-    (hz : z.1 = z₀.1 - z₁.1 + z₂.1) :
+    (h₀ : z₀.val = (standardResolution A B).left.δ (0 : Fin 3) w.val)
+    (h₁ : z₁.val = (standardResolution A B).left.δ (1 : Fin 3) w.val)
+    (h₂ : z₂.val = (standardResolution A B).left.δ (2 : Fin 3) w.val)
+    (hz : z.val = z₀.val - z₁.val + z₂.val) :
     (conormalSimplicialModule A B).δ (0 : Fin 3) (Algebra.Extension.Cotangent.mk w) -
         (conormalSimplicialModule A B).δ (1 : Fin 3) (Algebra.Extension.Cotangent.mk w) +
         (conormalSimplicialModule A B).δ (2 : Fin 3) (Algebra.Extension.Cotangent.mk w) =
@@ -153,14 +153,14 @@ theorem surjective_conormalMooreComplex_d_one_zero :
   rw [conormalMooreComplex_d_one_zero]
   intro c
   obtain ⟨y, hy⟩ := Algebra.Extension.Cotangent.mk_surjective c
-  have hw := varOne_sub_mem_augmentationIdeal A B y.1 y.2
-  refine ⟨Algebra.Extension.Cotangent.mk ⟨standardResolutionVarOne A B y.1 -
+  have hw := varOne_sub_mem_augmentationIdeal A B y.val y.property
+  refine ⟨Algebra.Extension.Cotangent.mk ⟨standardResolutionVarOne A B y.val -
     standardResolutionVarOne A B 0, hw⟩, ?_⟩
   rw [← hy]
   exact conormalDelta_sub_mk A B ⟨_, hw⟩
     ⟨_, delta_mem_augmentationIdeal A B 0 (0 : Fin 2) _ hw⟩
     ⟨_, delta_mem_augmentationIdeal A B 0 (1 : Fin 2) _ hw⟩ y rfl rfl
-    (delta_varOne_sub A B y.1 y.2).symm
+    (delta_varOne_sub A B y.val y.property).symm
 
 /-- The degree-zero homology of the Moore complex of the simplicial conormal module vanishes. -/
 theorem isZero_conormalMooreComplex_homology_zero :
@@ -187,8 +187,8 @@ theorem exact_conormalDelta (c : (conormalSimplicialModule A B).obj (op ⦋0 + 1
         (conormalSimplicialModule A B).δ (1 : Fin 3) +
         (conormalSimplicialModule A B).δ (2 : Fin 3)) c' = c := by
   obtain ⟨w, rfl⟩ := Algebra.Extension.Cotangent.mk_surjective c
-  set p : (standardResolution A B).left.obj (op ⦋1⦌) := w.1
-  have hpker : p ∈ augmentationIdeal A B (op ⦋1⦌) := w.2
+  set p : (standardResolution A B).left.obj (op ⦋1⦌) := w.val
+  have hpker : p ∈ augmentationIdeal A B (op ⦋1⦌) := w.property
   have hd₀ := delta_mem_augmentationIdeal A B 0 (0 : Fin 2) p hpker
   have hd₁ := delta_mem_augmentationIdeal A B 0 (1 : Fin 2) p hpker
   have hc1 : Algebra.Extension.Cotangent.mk (P := conormalExtension A B (op ⦋0⦌))

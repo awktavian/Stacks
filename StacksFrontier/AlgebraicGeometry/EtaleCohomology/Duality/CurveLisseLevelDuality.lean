@@ -122,7 +122,7 @@ theorem nonempty_cokernel_torsionCounit_unitSheaf_iso (hdv : p ^ (m - 1) ∣ p ^
   have hc := hk.isColimitTorsionLift hX hm (powExact_constantSheaf_zmod p m X)
   have : Epi (hk.torsionLift hX hm) := epi_of_isColimit_cofork hc
   have hr := (reductionShortComplex_exact X hdv).gIsCokernel
-  exact ⟨(cokernelEpiComp (hk.torsionLift hX hm) _).symm ≪≫
+  exact ⟨(cokernelEpiComp _ (hk.torsionLift hX hm)).symm ≪≫
     cokernelIsoOfEq (hk.torsionLift_comp hX hm) ≪≫
     (colimit.isColimit _).coconePointUniqueUpToIso hr⟩
 
@@ -150,7 +150,7 @@ theorem nonempty_cokernel_iso_of_isTorsionKernel {n : ℕ} {A A' X : C} {e : A �
     Nonempty (cokernel e ≅ cokernel e') := by
   obtain ⟨s, hs⟩ := h.exists_lift e' h'.comp_eq_zero
   have := h'.isIso_of_comp h s hs
-  exact ⟨(cokernelEpiComp s e).symm ≪≫ cokernelIsoOfEq hs⟩
+  exact ⟨(cokernelEpiComp e s).symm ≪≫ cokernelIsoOfEq hs⟩
 
 end Torsion
 
@@ -169,7 +169,7 @@ theorem nonempty_cokernel_torsionCounit_extensionByZero_iso {U X : Scheme.{u}} (
     ((coextend U hdv).obj G)
   obtain ⟨c⟩ := nonempty_cokernel_iso_of_isTorsionKernel (isTorsionKernel_torsionCounit X F)
     (isTorsionKernel_comp_iso (isTorsionKernel_extensionByZero_map_torsionCounit j G) e.symm)
-  exact ⟨c ≪≫ cokernelCompIsIso _ e.inv ≪≫ cokernelEpiComp eR.inv _ ≪≫
+  exact ⟨c ≪≫ cokernelCompIsIso e.inv _ ≪≫ cokernelEpiComp _ eR.inv ≪≫
     (PreservesCokernel.iso jm _).symm⟩
 
 section Values

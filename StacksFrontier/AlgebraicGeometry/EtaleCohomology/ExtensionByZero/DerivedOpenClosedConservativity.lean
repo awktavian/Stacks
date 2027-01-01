@@ -71,9 +71,19 @@ reflect isomorphisms.** A morphism `γ` of `D(X_étale)` such that `i⁻¹ γ` a
 isomorphisms is an isomorphism: the inverse images are exact, so this holds on every cohomology
 sheaf by the corresponding statement for abelian sheaves. -/
 public theorem isIso_of_isIso_etaleAbelianDerivedInverseImage_of_range_eq_compl
-    {K L : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (γ : K ⟶ L) (hi : IsIso ((etaleAbelianDerivedInverseImage.{u, v} i).map γ))
-    (hj : IsIso ((etaleAbelianDerivedInverseImage.{u, v} j).map γ)) : IsIso γ := by
+    {K L : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
+    (γ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      K ⟶ L)
+    (hi : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      IsIso ((etaleAbelianDerivedInverseImage.{u, v} i).map γ))
+    (hj : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      IsIso ((etaleAbelianDerivedInverseImage.{u, v} j).map γ)) :
+    IsIso γ :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   rw [DerivedCategory.isIso_iff]
   intro n
   have := ((etaleAbelianInverseImage.{u, v} i).isIso_mapDerivedCategory_map_iff γ).1 hi n
@@ -85,9 +95,14 @@ For a closed immersion `i : Z ⟶ X` and an étale `j : U ⟶ X` with complement
 `j⁻¹ Ri_* M = 0` for every `M` in `D(Z_étale)`: `Ri_*` is the degreewise direct image, so the
 cohomology sheaves of `j⁻¹ Ri_* M` are `j⁻¹ i_* Hⁿ(M)`, which vanish. -/
 public theorem isZero_etaleAbelianDerivedInverseImage_derivedDirectImage [IsClosedImmersion i]
-    [Etale j] (M : DerivedCategory (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    [Etale j] (M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+      DerivedCategory (Sheaf Z.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
     IsZero ((etaleAbelianDerivedInverseImage.{u, v} j).obj
-      ((etaleAbelianDerivedDirectImage.{u, v} i).obj M)) := by
+      ((etaleAbelianDerivedDirectImage.{u, v} i).obj M)) :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} U
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   refine IsZero.of_iso ?_ ((etaleAbelianDerivedInverseImage.{u, v} j).mapIso
     ((etaleAbelianDerivedDirectImageIso_of_isIntegralHom.{u, v} i).app M))
   have : PreservesFiniteColimits (etaleAbelianDirectImage.{u, v} i) :=
@@ -111,7 +126,12 @@ variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
 immersion is an isomorphism: the direct image is fully faithful. -/
 @[sga "4 VIII 5.7" "special case"]
 instance isIso_etaleAbelianInverseImageDirectImageAdj_counit_of_isClosedImmersion :
-    IsIso (etaleAbelianInverseImageDirectImageAdj.{u, v} i).counit := by
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+    IsIso (etaleAbelianInverseImageDirectImageAdj.{u, v} i).counit :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   let ff := etaleAbelianDirectImageFullyFaithful.{u, v} i
   let _ := ff.full
   let _ := ff.faithful
@@ -122,7 +142,10 @@ isomorphism.** At an object represented by a complex `K` it is, up to the derive
 `Ri_*` — invertible because `i` is integral — and the exactness comparison of `i⁻¹`, the
 degreewise counit of `i⁻¹ ⊣ i_*`, which is invertible because `i_*` is fully faithful. -/
 public instance isIso_etaleAbelianDerivedAdjunction_counit_of_isClosedImmersion :
-    IsIso (etaleAbelianDerivedAdjunction.{u, v} i).counit := by
+    IsIso (etaleAbelianDerivedAdjunction.{u, v} i).counit :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Z
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   rw [NatTrans.isIso_iff_isIso_app]
   intro M
   obtain ⟨K, ⟨e⟩⟩ : ∃ K, Nonempty (DerivedCategory.Qh.obj K ≅ M) :=
@@ -151,7 +174,8 @@ public instance isIso_etaleAbelianDerivedAdjunction_counit_of_isClosedImmersion 
 adjunction: by the triangle identity, `i⁻¹` of the unit is a section of the counit at `i⁻¹ M`,
 which is an isomorphism. -/
 public instance isIso_map_etaleAbelianDerivedAdjunction_unit_app_of_isClosedImmersion
-    (M : DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
+    (M : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      DerivedCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})) :
     IsIso ((etaleAbelianDerivedInverseImage.{u, v} i).map
       ((etaleAbelianDerivedAdjunction.{u, v} i).unit.app M)) := by
   have : IsIso ((etaleAbelianDerivedInverseImage.{u, v} i).map

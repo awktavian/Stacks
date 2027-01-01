@@ -201,15 +201,13 @@ theorem bijective_flatBaseChangeRestriction_map (M N : (lqcFbcFppf B S hS 𝒳).
 
 section Exactness
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 attribute [local instance] FlatFppf.hasSheafify_fppf_addCommGrpCat
   FlatFppf.wEqualsLocallyBijective_fppf_addCommGrpCat
 
 /-- `ℱ ↦ x^*ℱ|_{U_étale}` on `LQCoh^fbc(𝒪_𝒳)`: `q₂` followed by forgetting the descent datum. -/
 abbrev chartRestriction :
     (lqcFbcFppf B S hS 𝒳).FullSubcategory ⥤
-      Space.Modules.{u, u} B S hS P.G.objects.1 P.G.objects.2 :=
+      Space.Modules.{u, u} B S hS P.G.objects.obj P.G.objects.property :=
   P.flatBaseChangeRestriction ⋙ Space.QuasicoherentModule.forget P.G
 
 /-- `chartRestriction` is the inclusion into `Mod(𝒪_𝒳)`, followed by reading in the étale

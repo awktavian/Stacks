@@ -104,11 +104,11 @@ theorem mem_basicOpen_of_mem_nonZeroDivisors_of_mem_genericPoints {Z : Scheme.{u
     {V : Z.Opens} (hV : IsAffineOpen V) {q : Γ(Z, V)} (hq : q ∈ nonZeroDivisors Γ(Z, V))
     {y : Z} (hy : y ∈ genericPoints Z) (hyV : y ∈ V) :
     y ∈ Z.basicOpen q := by
-  let : ∀ η : {η : genericPoints Z // η.1 ∈ V}, Algebra Γ(Z, V) (Z.presheaf.stalk η.1.1) :=
-    fun η => Z.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+  let : ∀ η : {η : genericPoints Z // η.val ∈ V}, Algebra Γ(Z, V) (Z.presheaf.stalk η.val.val) :=
+    fun η => Z.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
   have := isLocalization_pi_stalk_genericPoints hass hfinite hV
   have hunit : IsUnit (algebraMap Γ(Z, V)
-      (∀ η : {η : genericPoints Z // η.1 ∈ V}, Z.presheaf.stalk η.1.1) q) :=
+      (∀ η : {η : genericPoints Z // η.val ∈ V}, Z.presheaf.stalk η.val.val) q) :=
     IsLocalization.map_units _ (⟨q, hq⟩ : nonZeroDivisors Γ(Z, V))
   rw [Scheme.mem_basicOpen Z q y hyV]
   have h := Pi.isUnit_iff.mp hunit ⟨⟨y, hy⟩, hyV⟩
@@ -151,9 +151,9 @@ theorem ofArrows_openChartHomOfLE_mem_topology (A : SmallEtale B S hS F)
   rw [Scheme.ofArrows_mem_etalePrecoverage_iff]
   refine ⟨fun x => ?_, fun i => etale_toScheme_toOver_map B S hS F _⟩
   let x' : (Ω : (chartScheme A).Opens).toScheme := x
-  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hΩ x'.2)
+  obtain ⟨i, hi⟩ := TopologicalSpace.Opens.mem_iSup.mp (hΩ x'.property)
   have hmem : x' ∈ Set.range ((chartScheme A).homOfLE (hle i)) :=
-    ⟨⟨x'.1, hi⟩, Subtype.ext (Scheme.homOfLE_apply (hle i) ⟨x'.1, hi⟩)⟩
+    ⟨⟨x'.val, hi⟩, Subtype.ext (Scheme.homOfLE_apply (hle i) ⟨x'.val, hi⟩)⟩
   exact ⟨i, hmem⟩
 
 /-- **A sheaf of commutative rings on the small étale site is separated for an arbitrary family
@@ -195,7 +195,7 @@ theorem openChartGlobalSectionsIso_inv_comp (A : SmallEtale B S hS F)
   have e' : openChartGlobalSectionsIso A O = O.topIso := rfl
   have e'' : openChartGlobalSectionsIso A O' = O'.topIso := rfl
   rw [e, e', e'', Scheme.homOfLE_appTop, Scheme.Opens.topIso_inv, Scheme.Opens.topIso_inv]
-  show (chartScheme A).presheaf.map (eqToHom O'.ι_image_top).op ≫
+  change (chartScheme A).presheaf.map (eqToHom O'.ι_image_top).op ≫
       (chartScheme A).presheaf.map
         (homOfLE ((chartScheme A).ι_image_homOfLE_le_ι_image h ⊤)).op =
     (chartScheme A).presheaf.map (homOfLE h).op ≫
@@ -210,9 +210,9 @@ end Cover
 section Surjective
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (P : CodimensionZeroPresentation B S hS X.1)
+    (P : CodimensionZeroPresentation B S hS X.obj)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
 
 /-- The scheme of the chart presenting the schematic locus at the codimension-zero points. -/
 noncomputable abbrev schematicChartScheme : Scheme.{u} :=
@@ -221,8 +221,8 @@ noncomputable abbrev schematicChartScheme : Scheme.{u} :=
 /-- The étale chart of `X` cut out by a Zariski open of
 `AlgebraicGeometry.Space.schematicChartScheme`. -/
 noncomputable abbrev schematicOpenChart (O : (schematicChartScheme P).Opens) :
-    SmallEtale B S hS X.1 :=
-  openChart B S hS X.1 P.schematicChart O
+    SmallEtale B S hS X.obj :=
+  openChart B S hS X.obj P.schematicChart O
 
 /-- **The regular functions on a Zariski-open chart of the schematic chart are the sections of
 the structure sheaf of its scheme over that open**, as rings.  This is
@@ -230,18 +230,18 @@ the structure sheaf of its scheme over that open**, as rings.  This is
 direction that produces a regular function on the chart. -/
 noncomputable def schematicSection (O : (schematicChartScheme P).Opens) :
     Γ(schematicChartScheme P, O) ≃+*
-      (structurePresheaf B S hS X.1).obj (op (schematicOpenChart P O)) :=
+      (structurePresheaf B S hS X.obj).obj (op (schematicOpenChart P O)) :=
   (openChartGlobalSectionsIso P.schematicChart O).commRingCatIsoToRingEquiv.symm
 
 /-- `AlgebraicGeometry.Space.schematicSection` is compatible with restriction to a smaller
 Zariski open. -/
 theorem schematicSection_map {O O' : (schematicChartScheme P).Opens} (h : O ≤ O')
     (s : Γ(schematicChartScheme P, O')) :
-    ((structurePresheaf B S hS X.1).map
-          (openChartHomOfLE B S hS X.1 P.schematicChart h).op).hom (schematicSection P O' s) =
+    ((structurePresheaf B S hS X.obj).map
+          (openChartHomOfLE B S hS X.obj P.schematicChart h).op).hom (schematicSection P O' s) =
       schematicSection P O (((schematicChartScheme P).presheaf.map (homOfLE h).op).hom s) :=
   ConcreteCategory.congr_hom
-    (openChartGlobalSectionsIso_inv_comp B S hS X.1 P.schematicChart h) s
+    (openChartGlobalSectionsIso_inv_comp B S hS X.obj P.schematicChart h) s
 
 /-- **A fraction whose denominator has become invertible on a chart is a regular function there
 whose image in the meromorphic functions is the given meromorphic section.**
@@ -250,9 +250,9 @@ Stated for an arbitrary section `m` of `𝒦_X` over the chart rather than for t
 global meromorphic function: the computation is multiplication in `𝒦_X(U)` and nothing about `m`
 beyond the equation `m · b = a` enters, and the chartwise form is what reads the coefficient of
 a meromorphic *section* as a regular function. -/
-theorem chartToMeromorphic_mul_eq_section (U : SmallEtale B S hS X.1)
-    (m : (meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op U))
-    {a b c : (structurePresheaf B S hS X.1).obj (op U)} (hbc : b * c = 1)
+theorem chartToMeromorphic_mul_eq_section (U : SmallEtale B S hS X.obj)
+    (m : (meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj (op U))
+    {a b c : (structurePresheaf B S hS X.obj).obj (op U)} (hbc : b * c = 1)
     (h : m * chartToMeromorphic U b = chartToMeromorphic U a) :
     chartToMeromorphic U (a * c) = m := by
   rw [map_mul, ← h, mul_assoc, ← map_mul, hbc, map_one, mul_one]
@@ -261,9 +261,9 @@ theorem chartToMeromorphic_mul_eq_section (U : SmallEtale B S hS X.1)
 whose image in the meromorphic functions is the given meromorphic function.**  This reads
 `AlgebraicGeometry.Space.chartToMeromorphic_mul_eq_section` at the value over the chart of a
 global meromorphic function. -/
-theorem chartToMeromorphic_mul_eq_val (m : MeromorphicFunction B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1)
-    {a b c : (structurePresheaf B S hS X.1).obj (op U)} (hbc : b * c = 1)
+theorem chartToMeromorphic_mul_eq_val (m : MeromorphicFunction B S hS X.obj X.property)
+    (U : SmallEtale B S hS X.obj)
+    {a b c : (structurePresheaf B S hS X.obj).obj (op U)} (hbc : b * c = 1)
     (h : m.val (op U) * chartToMeromorphic U b = chartToMeromorphic U a) :
     chartToMeromorphic U (a * c) = m.val (op U) :=
   chartToMeromorphic_mul_eq_section U (m.val (op U)) hbc h
@@ -271,7 +271,8 @@ theorem chartToMeromorphic_mul_eq_val (m : MeromorphicFunction B S hS X.1 X.2)
 /-- **A regular function on a Zariski open whose image in the meromorphic functions is a given
 meromorphic function has the same property on every smaller Zariski open**, by naturality of
 `𝒪_X ⟶ 𝒦_X` and of the meromorphic function. -/
-theorem chartToMeromorphic_schematicSection_restrict (m : MeromorphicFunction B S hS X.1 X.2)
+theorem chartToMeromorphic_schematicSection_restrict (m : MeromorphicFunction B S hS X.obj
+    X.property)
     {Ω D : (schematicChartScheme P).Opens} (hD : D ≤ Ω) (s : Γ(schematicChartScheme P, Ω))
     (hs : chartToMeromorphic (schematicOpenChart P Ω) (schematicSection P Ω s) =
       m.val (op (schematicOpenChart P Ω))) :
@@ -285,26 +286,27 @@ include hwa hfin in
 /-- **A meromorphic function is a fraction over an affine open of the schematic chart.**  Over
 the étale chart cut out by an affine open the ring of meromorphic functions is the total ring of
 fractions of the ring of regular functions, by Stacks 0EN6 part (2). -/
-theorem exists_localFraction (m : MeromorphicFunction B S hS X.1 X.2)
+theorem exists_localFraction (m : MeromorphicFunction B S hS X.obj X.property)
     (V : (schematicChartScheme P).affineOpens) :
-    ∃ p q : Γ(schematicChartScheme P, V.1),
-      q ∈ nonZeroDivisors Γ(schematicChartScheme P, V.1) ∧
-        m.val (op (schematicOpenChart P V.1)) *
-            chartToMeromorphic (schematicOpenChart P V.1) (schematicSection P V.1 q) =
-          chartToMeromorphic (schematicOpenChart P V.1) (schematicSection P V.1 p) := by
-  let : Algebra ((structurePresheaf B S hS X.1).obj (op (schematicOpenChart P V.1)))
-      ((meromorphicFunctionSheaf B S hS X.1 X.2).obj.obj (op (schematicOpenChart P V.1))) :=
-    ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app
-      (op (schematicOpenChart P V.1))).hom.toAlgebra
+    ∃ p q : Γ(schematicChartScheme P, V.val),
+      q ∈ nonZeroDivisors Γ(schematicChartScheme P, V.val) ∧
+        m.val (op (schematicOpenChart P V.val)) *
+            chartToMeromorphic (schematicOpenChart P V.val) (schematicSection P V.val q) =
+          chartToMeromorphic (schematicOpenChart P V.val) (schematicSection P V.val p) := by
+  let : Algebra ((structurePresheaf B S hS X.obj).obj (op (schematicOpenChart P V.val)))
+      ((meromorphicFunctionSheaf B S hS X.obj X.property).obj.obj
+          (op (schematicOpenChart P V.val))) :=
+    ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app
+      (op (schematicOpenChart P V.val))).hom.toAlgebra
   have := isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwa hfin
-    (schematicOpenChart P V.1) V.2
+    (schematicOpenChart P V.val) V.property
   obtain ⟨⟨a, b⟩, hab⟩ := IsLocalization.surj
-    (nonZeroDivisors ((structurePresheaf B S hS X.1).obj (op (schematicOpenChart P V.1))))
-    (m.val (op (schematicOpenChart P V.1)))
-  refine ⟨(schematicSection P V.1).symm a, (schematicSection P V.1).symm b.1, ?_, ?_⟩
-  · rw [← MulEquivClass.map_nonZeroDivisors (schematicSection P V.1).symm]
-    exact ⟨b.1, b.2, rfl⟩
-  · rw [(schematicSection P V.1).apply_symm_apply, (schematicSection P V.1).apply_symm_apply]
+    (nonZeroDivisors ((structurePresheaf B S hS X.obj).obj (op (schematicOpenChart P V.val))))
+    (m.val (op (schematicOpenChart P V.val)))
+  refine ⟨(schematicSection P V.val).symm a, (schematicSection P V.val).symm b.val, ?_, ?_⟩
+  · rw [← MulEquivClass.map_nonZeroDivisors (schematicSection P V.val).symm]
+    exact ⟨b.val, b.property, rfl⟩
+  · rw [(schematicSection P V.val).apply_symm_apply, (schematicSection P V.val).apply_symm_apply]
     exact hab
 
 include hwa hfin in
@@ -316,14 +318,14 @@ basic open of `q` the denominator becomes invertible, so the quotient is a regul
 image in the meromorphic functions is the given one, and that basic open contains every generic
 point of the chart scheme lying in `V` by
 `AlgebraicGeometry.mem_basicOpen_of_mem_nonZeroDivisors_of_mem_genericPoints`. -/
-theorem exists_openSection_of_affineOpen (m : MeromorphicFunction B S hS X.1 X.2)
+theorem exists_openSection_of_affineOpen (m : MeromorphicFunction B S hS X.obj X.property)
     (V : (schematicChartScheme P).affineOpens) :
     ∃ (Ω : (schematicChartScheme P).Opens) (s : Γ(schematicChartScheme P, Ω)),
-      (∀ y ∈ genericPoints (schematicChartScheme P), y ∈ V.1 → y ∈ Ω) ∧
+      (∀ y ∈ genericPoints (schematicChartScheme P), y ∈ V.val → y ∈ Ω) ∧
         chartToMeromorphic (schematicOpenChart P Ω) (schematicSection P Ω s) =
           m.val (op (schematicOpenChart P Ω)) := by
   obtain ⟨p, q, hq, hpq⟩ := exists_localFraction P hwa hfin m V
-  have hDV : (schematicChartScheme P).basicOpen q ≤ V.1 :=
+  have hDV : (schematicChartScheme P).basicOpen q ≤ V.val :=
     Scheme.basicOpen_le (schematicChartScheme P) q
   have hu : IsUnit (((schematicChartScheme P).presheaf.map (homOfLE hDV).op).hom q) :=
     (schematicChartScheme P).toRingedSpace.isUnit_res_basicOpen q
@@ -335,13 +337,13 @@ theorem exists_openSection_of_affineOpen (m : MeromorphicFunction B S hS X.1 X.2
           P.schematicChart)
         (fun W hW =>
           finite_irreducibleComponents_chartScheme B S hS hfin P.schematicChart W hW)
-        V.2 hq hy hyV, ?_⟩
+        V.property hq hy hyV, ?_⟩
   have hbc : schematicSection P ((schematicChartScheme P).basicOpen q)
         (((schematicChartScheme P).presheaf.map (homOfLE hDV).op).hom q) *
       schematicSection P ((schematicChartScheme P).basicOpen q) w = 1 := by
     rw [← map_mul, hw, map_one]
-  have hres := congrArg (((meromorphicFunctionSheaf B S hS X.1 X.2).obj.map
-    (openChartHomOfLE B S hS X.1 P.schematicChart hDV).op).hom) hpq
+  have hres := congrArg (((meromorphicFunctionSheaf B S hS X.obj X.property).obj.map
+    (openChartHomOfLE B S hS X.obj P.schematicChart hDV).op).hom) hpq
   rw [map_mul, ← chartToMeromorphic_naturality, ← chartToMeromorphic_naturality,
     schematicSection_map, schematicSection_map, meromorphicFunction_val_naturality] at hres
   rw [map_mul]
@@ -356,38 +358,39 @@ The dense Zariski open cuts out a generic chart `C`, whose image is a dense open
 `W ⟶ 𝔸¹_S`, hence a rational function, and the value at `C` of its meromorphic function is by
 `AlgebraicGeometry.Space.rationalToMeromorphic_val` the regular function itself, that is the
 value of `m` at `C`.  A meromorphic function is determined by its value at a generic chart. -/
-theorem exists_rationalToMeromorphic_eq (m : MeromorphicFunction B S hS X.1 X.2)
+theorem exists_rationalToMeromorphic_eq (m : MeromorphicFunction B S hS X.obj X.property)
     (Ω : (schematicChartScheme P).Opens) (hΩ : Dense (Ω : Set (schematicChartScheme P)))
     (s : Γ(schematicChartScheme P, Ω))
     (hs : chartToMeromorphic (schematicOpenChart P Ω) (schematicSection P Ω s) =
       m.val (op (schematicOpenChart P Ω))) :
-    ∃ x : rationalFunctions B S hS X.2, rationalToMeromorphic P hwa hfin x = m := by
+    ∃ x : rationalFunctions B S hS X.property, rationalToMeromorphic P hwa hfin x = m := by
   have hgc : P.IsGenericChart (schematicOpenChart P Ω) :=
     P.isGenericChart_openChart_schematicChart hfin Ω hΩ
   have := hgc.mono
-  have hOI : IsOpenImmersion B S hS (schematicOpenChart P Ω).1.hom :=
+  have hOI : IsOpenImmersion B S hS (schematicOpenChart P Ω).obj.hom :=
     isOpenImmersion_openChart P.schematicChart P.isOpenImmersion_schematicChart Ω
   have hdr : DenseRange (pointsMap B S hS (yoneda.obj (schematicOpenChart P Ω).obj.left)
-      (schematicOpenChart P Ω).1.hom) :=
+      (schematicOpenChart P Ω).obj.hom) :=
     denseRange_pointsMap_openChart P.schematicChart P.denseRange_pointsMap_schematicChart Ω hΩ
   have hWdense : Dense (Set.range (pointsMap B S hS
-      (Subfunctor.range (schematicOpenChart P Ω).1.hom).toFunctor
-      (Subfunctor.range (schematicOpenChart P Ω).1.hom).ι)) := by
+      (Subfunctor.range (schematicOpenChart P Ω).obj.hom).toFunctor
+      (Subfunctor.range (schematicOpenChart P Ω).obj.hom).ι)) := by
     have hr := range_pointsMap_ι_chartRange (schematicOpenChart P Ω) hOI
     rw [chartRange_eq_range] at hr
     rw [hr]
     exact hdr
-  have hW : IsDenseOpenSubspace B S hS X.2 (Subfunctor.range (schematicOpenChart P Ω).1.hom) :=
+  have hW : IsDenseOpenSubspace B S hS X.property (Subfunctor.range
+      (schematicOpenChart P Ω).obj.hom) :=
     ⟨isOpenSubspace_chartRange (schematicOpenChart P Ω) hOI, hWdense⟩
-  let f : PartialMap B S hS X.2 (affineLineFunctor B S hS) :=
-    ⟨Subfunctor.range (schematicOpenChart P Ω).1.hom, hW,
-      inv (Subfunctor.toRange (schematicOpenChart P Ω).1.hom) ≫ yonedaEquiv.symm
+  let f : PartialMap B S hS X.property (affineLineFunctor B S hS) :=
+    ⟨Subfunctor.range (schematicOpenChart P Ω).obj.hom, hW,
+      inv (Subfunctor.toRange (schematicOpenChart P Ω).obj.hom) ≫ yonedaEquiv.symm
         (ofSection B S hS (op (schematicOpenChart P Ω).obj.left) (schematicSection P Ω s))⟩
   refine ⟨PartialMap.toRationalMap B S hS f, ?_⟩
   refine (hgc.bijective_val_genericChart hwa hfin).injective ?_
   rw [rationalToMeromorphic_val P hwa hfin _ (schematicOpenChart P Ω)
-    (Subfunctor.toRange (schematicOpenChart P Ω).1.hom)
-    (Subfunctor.toRange_ι (schematicOpenChart P Ω).1.hom), ← hs]
+    (Subfunctor.toRange (schematicOpenChart P Ω).obj.hom)
+    (Subfunctor.toRange_ι (schematicOpenChart P Ω).obj.hom), ← hs]
   refine congrArg (chartToMeromorphic (schematicOpenChart P Ω)) ?_
   rw [chartCoord, ← yonedaEquiv_comp, ← Category.assoc, IsIso.hom_inv_id, Category.id_comp,
     Equiv.apply_symm_apply]
@@ -417,10 +420,10 @@ theorem surjective_rationalToMeromorphic :
           (V : (schematicChartScheme P).Opens) from
         (iSup_affineOpens_eq_top (schematicChartScheme P)).ge trivial)
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨V, hgen V y hy hV⟩
-  have hcompat : TopCat.Presheaf.IsCompatible (schematicChartScheme P).sheaf.1
+  have hcompat : TopCat.Presheaf.IsCompatible (schematicChartScheme P).sheaf.obj
       (fun V : (schematicChartScheme P).affineOpens => Of V) sf := by
     intro V V'
-    show ((schematicChartScheme P).presheaf.map (homOfLE inf_le_left).op).hom (sf V) =
+    change ((schematicChartScheme P).presheaf.map (homOfLE inf_le_left).op).hom (sf V) =
       ((schematicChartScheme P).presheaf.map (homOfLE inf_le_right).op).hom (sf V')
     exact (schematicSection P (Of V ⊓ Of V')).injective
       (injective_toMeromorphicFunctionSheaf_app B S hS X hwa hfin
@@ -436,9 +439,9 @@ theorem surjective_rationalToMeromorphic :
       (fun V : (schematicChartScheme P).affineOpens => Of V) sf hcompat
     exact ⟨t, fun V => ht V⟩
   refine exists_rationalToMeromorphic_eq P hwa hfin m _ hdense sΩ ?_
-  refine eq_of_openChartHomOfLE_restriction_eq B S hS X.1
-    (meromorphicFunctionSheaf B S hS X.1 X.2).obj
-    (meromorphicFunctionSheaf B S hS X.1 X.2).property P.schematicChart Of hle le_rfl
+  refine eq_of_openChartHomOfLE_restriction_eq B S hS X.obj
+    (meromorphicFunctionSheaf B S hS X.obj X.property).obj
+    (meromorphicFunctionSheaf B S hS X.obj X.property).property P.schematicChart Of hle le_rfl
     fun V => ?_
   rw [← chartToMeromorphic_naturality, schematicSection_map, meromorphicFunction_val_naturality,
     hsΩ V]
@@ -474,17 +477,17 @@ regular on a dense open subspace as a meromorphic function on every étale chart
 subspace", ega "IV 20.1.13" "Algebraic clause only"]
 theorem exists_ringEquiv_rationalFunctions_meromorphicFunction
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    (hmono : HasMonomorphicCodimensionZeroPoints B S hS X.1) :
-    ∃ e : rationalFunctions B S hS X.2 ≃+* MeromorphicFunction B S hS X.1 X.2,
-      ∀ (f : PartialMap B S hS X.2 (affineLineFunctor B S hS))
-        (U : SmallEtale B S hS X.1) (τ : yoneda.obj U.obj.left ⟶ f.domain.toFunctor),
-        τ ≫ f.domain.ι = U.1.hom →
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    (hmono : HasMonomorphicCodimensionZeroPoints B S hS X.obj) :
+    ∃ e : rationalFunctions B S hS X.property ≃+* MeromorphicFunction B S hS X.obj X.property,
+      ∀ (f : PartialMap B S hS X.property (affineLineFunctor B S hS))
+        (U : SmallEtale B S hS X.obj) (τ : yoneda.obj U.obj.left ⟶ f.domain.toFunctor),
+        τ ≫ f.domain.ι = U.obj.hom →
         (e (PartialMap.toRationalMap B S hS f)).val (op U) =
-          ((toMeromorphicFunctionSheaf B S hS X.1 X.2).hom.app (op U)).hom
+          ((toMeromorphicFunctionSheaf B S hS X.obj X.property).hom.app (op U)).hom
             (affineLineCoordinate B S hS (op U.obj.left)
               (f.hom.app (op U.obj.left) (yonedaEquiv τ))) := by
-  obtain ⟨P⟩ := exists_codimensionZeroPresentation B S hS X.2 hfin hmono
+  obtain ⟨P⟩ := exists_codimensionZeroPresentation B S hS X.property hfin hmono
   exact ⟨RingEquiv.ofBijective (rationalToMeromorphicRingHom P hwa hfin)
       ⟨injective_rationalToMeromorphic P hwa hfin, surjective_rationalToMeromorphic P hwa hfin⟩,
     fun f U τ hτ => rationalToMeromorphic_val P hwa hfin f U τ hτ⟩

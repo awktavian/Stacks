@@ -70,9 +70,9 @@ variable [K.Full] [K.Faithful]
 
 /-- The componentwise sum of two morphisms of `Pairs K F ℓ hL` satisfies `Good`. -/
 theorem good_add {X Y : Pairs K F ℓ hL} (f g : X ⟶ Y) :
-    Good (L := L) (ω := pairing K F ℓ hL) ((f.1.1 + g.1.1, f.1.2 + g.1.2) : _) := by
-  obtain ⟨X₁, Y₁, φ₁, c₁, hX₁, hY₁, h₁⟩ := f.2
-  obtain ⟨X₂, Y₂, φ₂, c₂, hX₂, hY₂, h₂⟩ := g.2
+    Good (L := L) (ω := pairing K F ℓ hL) ((f.val.1 + g.val.1, f.val.2 + g.val.2) : _) := by
+  obtain ⟨X₁, Y₁, φ₁, c₁, hX₁, hY₁, h₁⟩ := f.property
+  obtain ⟨X₂, Y₂, φ₂, c₂, hX₂, hY₂, h₂⟩ := g.property
   have k₁ := h₁.padRight X₂
   have k₂ := (h₂.padRight X₁).changeLeft (β_ X₁ X₂)
   obtain ⟨χ, hχ⟩ := ((leftCancel_pad Y) (A := Y₂ ⊗ X₁) (B := Y₁ ⊗ X₂)).2
@@ -101,8 +101,8 @@ theorem good_zero (X Y : Pairs K F ℓ hL) :
 omit [K.Full] [K.Faithful] in
 /-- The componentwise negative of a morphism of `Pairs K F ℓ hL` satisfies `Good`. -/
 theorem good_neg {X Y : Pairs K F ℓ hL} (f : X ⟶ Y) :
-    Good (L := L) (ω := pairing K F ℓ hL) ((-f.1.1, -f.1.2) : _) := by
-  obtain ⟨X₁, Y₁, φ₁, c₁, hX₁, hY₁, h₁⟩ := f.2
+    Good (L := L) (ω := pairing K F ℓ hL) ((-f.val.1, -f.val.2) : _) := by
+  obtain ⟨X₁, Y₁, φ₁, c₁, hX₁, hY₁, h₁⟩ := f.property
   refine ⟨X₁, Y₁, φ₁, -c₁, hX₁, hY₁, Prod.hom_ext ?_ ?_⟩
   · exact neg_whiskerRight_comp_eq (K.map_neg ..) (relX_fst h₁)
   · exact neg_whiskerRight_comp_eq (F.map_neg ..) (relX_snd h₁)
@@ -122,11 +122,11 @@ def goodSubgroup (X Y : Pairs K F ℓ hL) :
 instance : Preadditive (Pairs K F ℓ hL) where
   homGroup X Y := inferInstanceAs (AddCommGroup (goodSubgroup X Y))
   add_comp _ _ _ f f' g :=
-    Graph.hom_ext (Prod.hom_ext (Preadditive.add_comp _ _ _ f.1.1 f'.1.1 g.1.1)
-      (Preadditive.add_comp _ _ _ f.1.2 f'.1.2 g.1.2))
+    Graph.hom_ext (Prod.hom_ext (Preadditive.add_comp _ _ _ f.val.1 f'.val.1 g.val.1)
+      (Preadditive.add_comp _ _ _ f.val.2 f'.val.2 g.val.2))
   comp_add _ _ _ f g g' :=
-    Graph.hom_ext (Prod.hom_ext (Preadditive.comp_add _ _ _ f.1.1 g.1.1 g'.1.1)
-      (Preadditive.comp_add _ _ _ f.1.2 g.1.2 g'.1.2))
+    Graph.hom_ext (Prod.hom_ext (Preadditive.comp_add _ _ _ f.val.1 g.val.1 g'.val.1)
+      (Preadditive.comp_add _ _ _ f.val.2 g.val.2 g'.val.2))
 
 /-- The first projection `pr₁ K F ℓ hL` is additive. -/
 instance : (pr₁ K F ℓ hL).Additive where

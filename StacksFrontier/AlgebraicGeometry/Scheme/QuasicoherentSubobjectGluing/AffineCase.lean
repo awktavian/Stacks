@@ -97,7 +97,7 @@ theorem exists_basicOpen_module_finite_localization {R : CommRingCat.{u}} (N : M
 quasi-compact open `U` of `Spec R`, then `U` is covered by finitely many standard opens `D(g i)`
 and some finitely generated submodule `N' ⊆ N` has `N'_{g i} = N_{g i}` for every `i`. -/
 theorem exists_fg_submodule_localized_eq_top_of_isFiniteType_restrict {R : CommRingCat.{u}}
-    (N : ModuleCat.{u} R) (U : (Spec R).Opens) (hU : IsCompact U.1)
+    (N : ModuleCat.{u} R) (U : (Spec R).Opens) (hU : IsCompact U.carrier)
     (h : ((tilde N).restrict U.ι).IsFiniteType) :
     ∃ (ι : Type u) (_ : Finite ι) (g : ι → R) (N' : Submodule R N), N'.FG ∧
       (⨆ i, PrimeSpectrum.basicOpen (g i)) = U ∧
@@ -105,16 +105,16 @@ theorem exists_fg_submodule_localized_eq_top_of_isFiniteType_restrict {R : CommR
   classical
   let S : Set R := {f | PrimeSpectrum.basicOpen f ≤ U ∧
     Module.Finite (Localization.Away f) (LocalizedModule (Submonoid.powers f) N)}
-  have hcov : U.1 ⊆ ⋃ f : S, (PrimeSpectrum.basicOpen f.1).1 := fun x hx => by
+  have hcov : U.carrier ⊆ ⋃ f : S, (PrimeSpectrum.basicOpen f.val).carrier := fun x hx => by
     obtain ⟨f, hxf, hfU, hfin⟩ := exists_basicOpen_module_finite_localization N U h x hx
     exact Set.mem_iUnion.mpr ⟨⟨f, hfU, hfin⟩, hxf⟩
   obtain ⟨t, ht⟩ := hU.elim_finite_subcover
-    (fun f : S => (PrimeSpectrum.basicOpen f.1).1)
-    (fun f => (PrimeSpectrum.basicOpen f.1).isOpen) hcov
+    (fun f : S => (PrimeSpectrum.basicOpen f.val).carrier)
+    (fun f => (PrimeSpectrum.basicOpen f.val).isOpen) hcov
   obtain ⟨N', hfg, hloc⟩ := Submodule.exists_fg_localized_eq_top
-    (R := R) (M := N) (ι := {f : S // f ∈ t}) (fun i => i.1.1) fun i => i.1.2.2
-  refine ⟨{f : S // f ∈ t}, inferInstance, fun i => i.1.1, N', hfg, le_antisymm ?_ ?_, hloc⟩
-  · exact iSup_le fun i => i.1.2.1
+    (R := R) (M := N) (ι := {f : S // f ∈ t}) (fun i => i.val.val) fun i => i.val.property.2
+  refine ⟨{f : S // f ∈ t}, inferInstance, fun i => i.val.val, N', hfg, le_antisymm ?_ ?_, hloc⟩
+  · exact iSup_le fun i => i.val.property.1
   · intro x hx
     obtain ⟨f, hft, hxf⟩ := Set.mem_iUnion₂.mp (ht hx)
     exact Opens.mem_iSup.mpr ⟨⟨f, hft⟩, hxf⟩
@@ -154,7 +154,7 @@ private theorem isIso_restrict_tilde_map {R : CommRingCat.{u}} {N₀ N : ModuleC
       (LocalizedModule.mkLinearMap (Submonoid.powers (g i)) N) = ⊤) :
     IsIso ((Scheme.Modules.restrictFunctor U.ι).map (tilde.map φ)) := by
   refine ExtensionByZeroModules.isIso_of_stalk_isIso U.toScheme.ringCatSheaf _ fun y => ?_
-  have hyU : U.ι.base y ∈ ⨆ i, PrimeSpectrum.basicOpen (g i) := by rw [hcover]; exact y.2
+  have hyU : U.ι.base y ∈ ⨆ i, PrimeSpectrum.basicOpen (g i) := by rw [hcover]; exact y.property
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp hyU
   have hdirect : IsIso ((Scheme.Modules.toPresheaf (Spec R) ⋙
       TopCat.Presheaf.stalkFunctor Ab.{u} (U.ι.base y)).map (tilde.map φ)) :=
@@ -169,7 +169,7 @@ private theorem isIso_restrict_tilde_map {R : CommRingCat.{u}} {N₀ N : ModuleC
 `K` of finite type whose inclusion restricts to an isomorphism over `U` — that is, `K|_U = H|_U`.
 -/
 theorem exists_finiteTypeQuasicoherentSubobject_isIso_restrict {R : CommRingCat.{u}}
-    (H : (Spec R).Modules) [H.IsQuasicoherent] (U : (Spec R).Opens) (hU : IsCompact U.1)
+    (H : (Spec R).Modules) [H.IsQuasicoherent] (U : (Spec R).Opens) (hU : IsCompact U.carrier)
     (h : (H.restrict U.ι).IsFiniteType) :
     ∃ K : Subobject H, (K : (Spec R).Modules).IsQuasicoherent ∧
       (K : (Spec R).Modules).IsFiniteType ∧

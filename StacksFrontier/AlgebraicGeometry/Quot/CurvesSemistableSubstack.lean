@@ -103,26 +103,26 @@ theorem curvesSemistable_isOpenSubstack_and_factors_iff :
         (curvesSubstackInclusion B hZ (IsSemistableCurveFamily B hZ)
           (CurveFamily.isSemistableCurveFamily_of_hom B hZ))) ∧
     (∀ (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSemistableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSemistableCurveFamily B hZ) = y) ↔
         IsSemistableCurveFamily B hZ (y.obj (Over.mk (𝟙 U.left))))) ∧
     (∀ (k : Type u) [Field k] (hk : B.Contains (Spec (.of k)))
       (X : Over (Spec (.of k))) [IsProper X.hom] (hdim : topologicalKrullDim X.left ≤ 1)
       (U : BigFppfOver B integerBase hZ)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
       y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
       (y.obj (Over.mk (𝟙 U.left)) ≅ curveFamilyOfScheme X B hZ hk hdim) →
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSemistableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSemistableCurveFamily B hZ) = y) ↔
         letI : X.left.Over (Spec (.of k)) := ⟨X.hom⟩
         Stacks.Curves.HasAtWorstNodalSingularities k X.left ∧ topologicalKrullDim X.left = 1 ∧
           IsIso ((Scheme.ΓSpecIso (.of k)).inv ≫ X.hom.appTop) ∧ 1 ≤ genus X.hom ∧
             ∀ C : X.left.IdealSheafData, ¬ IsRationalTail k X.left C) ∧
-      ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+      ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
           ObjectProperty.FullSubcategory (IsSemistableCurveFamily B hZ),
           z ⋙ ObjectProperty.ι (IsSemistableCurveFamily B hZ) = y) ↔
         letI : X.left.Over (Spec (.of k)) := ⟨X.hom⟩
@@ -135,7 +135,7 @@ theorem curvesSemistable_isOpenSubstack_and_factors_iff :
           letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k X.left
             hdim1 hnodal
           ∀ m : ℕ, 2 ≤ m → SheafOfModules.IsGeneratedByGlobalSections
-            (tensorPower X.left.presheaf X.left.ringCatSheaf.2
+            (tensorPower X.left.presheaf X.left.ringCatSheaf.property
               (Stacks.Duality.dualizingSheafOverField (X.left ↘ Spec (.of k))) m))) :=
   ⟨curvesSemistable_isOpenSubstack B hZ, fun U y hy => factors_curvesSemistable_iff B hZ U y hy,
     fun _ _ hk X _ hdim U y hy e =>

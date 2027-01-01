@@ -61,25 +61,25 @@ variable {S₀ : Set LocallyQuasiCompactHausdorff.{u}} {Bound : Cardinal.{u} →
 /-- Every point of an open `U ⊆ X'` is the image of a point of `opensToSlice U`: the structure
 morphism of `opensToSlice U` has image exactly `U`. -/
 lemma exists_opensToSlice_hom_eq {U : Opens X'.obj} {x : X'.obj} (hx : x ∈ U) :
-    ∃ z : ((S.opensToSlice X').1.obj U).left.obj,
-      ((S.opensToSlice X').1.obj U).hom z = x := by
-  have h := ((S.opensToSlice X').2 U).2
-  have hxr : x ∈ Set.range (((S.opensToSlice X').1.obj U).hom : _ → X'.obj) := by
+    ∃ z : ((S.opensToSlice X').val.obj U).left.obj,
+      ((S.opensToSlice X').val.obj U).hom z = x := by
+  have h := ((S.opensToSlice X').property U).2
+  have hxr : x ∈ Set.range (((S.opensToSlice X').val.obj U).hom : _ → X'.obj) := by
     rw [h]; exact hx
   exact hxr
 
 /-- The structure morphism of `opensToSlice U` is injective: it is an open embedding. -/
 lemma injective_opensToSlice_hom (U : Opens X'.obj) :
-    Function.Injective (((S.opensToSlice X').1.obj U).hom : _ → X'.obj) :=
-  ((S.opensToSlice X').2 U).1.isEmbedding.injective
+    Function.Injective (((S.opensToSlice X').val.obj U).hom : _ → X'.obj) :=
+  ((S.opensToSlice X').property U).1.isEmbedding.injective
 
 /-- The germ of a section at a point equals the germ of its restriction to a smaller open. -/
-private lemma germs_mk_eq_restrict {V V' : Opens X'.obj} (i : V ⟶ V') (s : F.1.obj (op V'))
+private lemma germs_mk_eq_restrict {V V' : Opens X'.obj} (i : V ⟶ V') (s : F.obj.obj (op V'))
     {y : X'.obj} (hy : y ∈ V') (hy' : y ∈ V) :
-    (⟨y, TopCat.Presheaf.germOfSize F.1 V' y hy s⟩ : GermPullback.Germs F.1) =
-      ⟨y, TopCat.Presheaf.germOfSize F.1 V y hy' (F.1.map i.op s)⟩ :=
-  congrArg (fun a => (⟨y, a⟩ : GermPullback.Germs F.1))
-    (TopCat.Presheaf.germOfSize_res_apply F.1 i y hy' s).symm
+    (⟨y, TopCat.Presheaf.germOfSize F.obj V' y hy s⟩ : GermPullback.Germs F.obj) =
+      ⟨y, TopCat.Presheaf.germOfSize F.obj V y hy' (F.obj.map i.op s)⟩ :=
+  congrArg (fun a => (⟨y, a⟩ : GermPullback.Germs F.obj))
+    (TopCat.Presheaf.germOfSize_res_apply F.obj i y hy' s).symm
 
 /-- **A section of `F` over an open is determined by its germs.** The germ map at an open `U` of
 the space of `X'` is injective. -/
@@ -89,7 +89,7 @@ lemma injective_germSectionsOfSection (U : Opens X'.obj) :
   refine TopCat.Presheaf.sectionOfSize_ext F U s t ?_
   intro x hx
   obtain ⟨z, hz⟩ := exists_opensToSlice_hom_eq S X' hx
-  have h := congrArg (fun σ => σ.1 ⟨z, trivial⟩) hst
+  have h := congrArg (fun σ => σ.val ⟨z, trivial⟩) hst
   simp only [germSectionsOfSection_val] at h
   have h2 := GermPullback.Sets.snd_eq_of_mk_eq h
   subst hz
@@ -100,22 +100,22 @@ family of germs of a section of `F` on an open subset of `U`. The open is the im
 neighbourhood in `opensToSlice U` of a preimage of the point, so the local sections obtained this
 way determine the germ-model section at every point above their domain. -/
 lemma exists_local_section_of_germSections {U : Opens X'.obj}
-    (σ : (germSectionsPresheaf S X' F).obj (op ((S.opensToSlice X').1.obj U))) (x : U) :
-    ∃ (V₀ : Opens X'.obj) (_ : x.1 ∈ V₀) (_ : V₀ ≤ U) (t : F.1.obj (op V₀)),
-      ∀ (z : ((S.opensToSlice X').1.obj U).left.obj)
-        (hz : ((S.opensToSlice X').1.obj U).hom z ∈ V₀),
-        σ.1 ⟨z, trivial⟩ =
-          ⟨((S.opensToSlice X').1.obj U).hom z,
-            TopCat.Presheaf.germOfSize F.1 V₀ _ hz t⟩ := by
-  obtain ⟨z₀, hz₀⟩ := exists_opensToSlice_hom_eq S X' x.2
+    (σ : (germSectionsPresheaf S X' F).obj (op ((S.opensToSlice X').val.obj U))) (x : U) :
+    ∃ (V₀ : Opens X'.obj) (_ : x.val ∈ V₀) (_ : V₀ ≤ U) (t : F.obj.obj (op V₀)),
+      ∀ (z : ((S.opensToSlice X').val.obj U).left.obj)
+        (hz : ((S.opensToSlice X').val.obj U).hom z ∈ V₀),
+        σ.val ⟨z, trivial⟩ =
+          ⟨((S.opensToSlice X').val.obj U).hom z,
+            TopCat.Presheaf.germOfSize F.obj V₀ _ hz t⟩ := by
+  obtain ⟨z₀, hz₀⟩ := exists_opensToSlice_hom_eq S X' x.property
   obtain ⟨W₀, hzW₀, i, V, hV, s, hs⟩ :=
-    GermPullback.exists_repr (g := ⇑((siteToTop S).map ((S.opensToSlice X').1.obj U).hom))
-      (𝒢 := F.1) σ (show z₀ ∈ (⊤ : Opens _) from trivial)
-  refine ⟨⟨(fun y => ((S.opensToSlice X').1.obj U).hom y) '' W₀.1,
-    ((S.opensToSlice X').2 U).1.isOpenMap _ W₀.2⟩, ⟨z₀, hzW₀, hz₀⟩, ?_, ?_, ?_⟩
+    GermPullback.exists_repr (g := ⇑((siteToTop S).map ((S.opensToSlice X').val.obj U).hom))
+      (𝒢 := F.obj) σ (show z₀ ∈ (⊤ : Opens _) from trivial)
+  refine ⟨⟨(fun y => ((S.opensToSlice X').val.obj U).hom y) '' W₀.carrier,
+    ((S.opensToSlice X').property U).1.isOpenMap _ W₀.is_open'⟩, ⟨z₀, hzW₀, hz₀⟩, ?_, ?_, ?_⟩
   · rintro p ⟨y, -, rfl⟩
     exact opensToSlice_hom_mem S (T := X') U y
-  · refine F.1.map (homOfLE ?_).op s
+  · refine F.obj.map (homOfLE ?_).op s
     rintro p ⟨y, hy, rfl⟩
     exact hV ⟨y, hy⟩
   · rintro z ⟨y, hy, hyz⟩
@@ -140,7 +140,7 @@ lemma surjective_germSectionsOfSection (U : Opens X'.obj) :
     intro p hp
     simp only [Opens.mem_iSup]
     exact ⟨⟨p, hp⟩, hxV₀ ⟨p, hp⟩⟩
-  have hcompat : TopCat.Presheaf.IsCompatible F.1 V₀ t := by
+  have hcompat : TopCat.Presheaf.IsCompatible F.obj V₀ t := by
     intro x y
     refine TopCat.Presheaf.sectionOfSize_ext F _ _ _ ?_
     intro p hp
@@ -152,12 +152,12 @@ lemma surjective_germSectionsOfSection (U : Opens X'.obj) :
     TopCat.Sheaf.existsUnique_gluing' F V₀ U (fun x => homOfLE (hV₀U x)) hcover t hcompat
   refine ⟨s, GermPullback.ext fun z => ?_⟩
   set x : U :=
-    ⟨((S.opensToSlice X').1.obj U).hom z.1, opensToSlice_hom_mem S (T := X') U z.1⟩ with hxdef
-  have hzz : (⟨z.1, trivial⟩ : (⊤ : Opens _)) = z := Subtype.ext rfl
-  have h1 : σ.1 z =
-      ⟨((S.opensToSlice X').1.obj U).hom z.1,
-        TopCat.Presheaf.germOfSize F.1 (V₀ x) _ (hxV₀ x) (t x)⟩ :=
-    (congrArg (fun w => σ.1 w) hzz).symm.trans (ht x z.1 (hxV₀ x))
+    ⟨((S.opensToSlice X').val.obj U).hom z.val, opensToSlice_hom_mem S (T := X') U z.val⟩ with hxdef
+  have hzz : (⟨z.val, trivial⟩ : (⊤ : Opens _)) = z := Subtype.ext rfl
+  have h1 : σ.val z =
+      ⟨((S.opensToSlice X').val.obj U).hom z.val,
+        TopCat.Presheaf.germOfSize F.obj (V₀ x) _ (hxV₀ x) (t x)⟩ :=
+    (congrArg (fun w => σ.val w) hzz).symm.trans (ht x z.val (hxV₀ x))
   rw [germSectionsOfSection_val, h1, ← hs x]
   exact germs_mk_eq_restrict S X' F (homOfLE (hV₀U x)) s _ _
 

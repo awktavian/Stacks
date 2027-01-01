@@ -118,6 +118,10 @@ the invertible and structure-sheaf clauses of Stacks 07UB that feed it are carri
 * [Stacks Project, Tag 0EDF](https://stacks.math.columbia.edu/tag/0EDF)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Limits
@@ -303,22 +307,22 @@ coherent module are coherent by `AlgebraicGeometry.Space.isCoherent_twistedModul
 This is exactly what makes the intersection number of Stacks 0EDF an unconditional definition:
 the Euler characteristics it sums are those of these modules. -/
 theorem isCoherent_twistedModuleUlift_structureSheafPushforward {d : ℕ}
-    (f : X.1 ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
+    (f : X.obj ⟶ yoneda.obj (baseObject k B hk)) (hf : IsProper B (Spec (.of k)) hk f)
     (i : Z ⟶ X) (hi : IsClosedImmersion B (Spec (.of k)) hk i.hom)
-    (L : Fin d → Modules.{u, u} B (Spec (.of k)) hk X.1 X.2)
-    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.1)
+    (L : Fin d → Modules.{u, u} B (Spec (.of k)) hk X.obj X.property)
+    [∀ j, Stacks.SheafOfModules.IsInvertible (structurePresheaf B (Spec (.of k)) hk X.obj)
       (Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of k)) hk X.1 X.2).O).property (L j)]
+        (smallEtaleRingedSite B (Spec (.of k)) hk X.obj X.property).O).property (L j)]
     (n : Fin d → ℤ) :
-    IsCoherent B (Spec (.of k)) hk X.1 X.2
-      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2
+    IsCoherent B (Spec (.of k)) hk X.obj X.property
+      (twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property
         (structureSheafPushforward B (Spec (.of k)) hk i) L n) :=
-  have hX : HasEtaleLocalProperty B (Spec (.of k)) hk X.1
+  have hX : HasEtaleLocalProperty B (Spec (.of k)) hk X.obj
       (fun T : Scheme.{u} => IsLocallyNoetherian T) :=
-    hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.1 X.2 f hf
-  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk X.1
+    hasEtaleLocalProperty_isLocallyNoetherian_of_isProper k B hk X.obj X.property f hf
+  have : Fact (HasEtaleLocalProperty B (Spec (.of k)) hk X.obj
       (fun V : Scheme.{u} => IsLocallyNoetherian V)) := ⟨hX⟩
-  isCoherent_twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.1 X.2 _ L n
+  isCoherent_twistedModuleUlift.{u, w} B (Spec (.of k)) hk X.obj X.property _ L n
     (isCoherent_structureSheafPushforward B (Spec (.of k)) hk hX i hi)
 
 end Intersection

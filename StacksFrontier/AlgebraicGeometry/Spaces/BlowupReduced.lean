@@ -98,9 +98,9 @@ theorem isReduced_of_isPullback_of_isEtale_of_isSurjective
     {X X' U W : AlgebraicSpaces B S hS} {a : U ⟶ X} {b : X' ⟶ X}
     {q : W ⟶ U} {r : W ⟶ X'} (sq : IsPullback q r a b)
     (haE : IsEtale B S hS a.hom) (haS : IsSurjective B S hS a.hom)
-    (hW : HasEtaleLocalProperty B S hS W.1 (fun T : Scheme.{u} => IsReduced T)) :
-    HasEtaleLocalProperty B S hS X'.1 (fun T : Scheme.{u} => IsReduced T) :=
-  isReduced_of_flat_of_surjective B S hS W.2 X'.2 r.hom
+    (hW : HasEtaleLocalProperty B S hS W.obj (fun T : Scheme.{u} => IsReduced T)) :
+    HasEtaleLocalProperty B S hS X'.obj (fun T : Scheme.{u} => IsReduced T) :=
+  isReduced_of_flat_of_surjective B S hS W.property X'.property r.hom
     (isFlat_of_isEtale B S hS (isEtale_of_isPullback B S hS q r a b sq haE))
     (isSurjective_of_isPullback B S hS sq haS) hW
 
@@ -118,21 +118,22 @@ representable by a scheme isomorphic to a scheme blowup of `U`.  See the module 
 for why that hypothesis is upstream of this conclusion. -/
 @[stacks 085W "given the étale-chart representability of the blowup supplied by Stacks 085Q"]
 theorem isReduced_of_isBlowupAlong
-    {X X' W : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS X.1} {b : X' ⟶ X}
+    {X X' W : AlgebraicSpaces B S hS} {Z : ClosedSubspaces B S hS X.obj} {b : X' ⟶ X}
     (hb : IsBlowupAlong B S hS Z b)
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun T : Scheme.{u} => IsReduced T))
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun T : Scheme.{u} => IsReduced T))
     (V : BigFppfOver B S hS) (a : schemeSpace V ⟶ X)
     (haE : IsEtale B S hS a.hom) (haS : IsSurjective B S hS a.hom)
     {q : W ⟶ schemeSpace V} {r : W ⟶ X'} (sq : IsPullback q r a b)
     (hrep : ∃ (Y : AlgebraicSpaces B S hS) (p : Y ⟶ schemeSpace V),
       IsBlowupAlong B S hS (preimageClosedSubspace a Z) p ∧
-      ∃ (V' : BigFppfOver B S hS) (_ : Y.1 ≅ yoneda.obj V')
+      ∃ (V' : BigFppfOver B S hS) (_ : Y.obj ≅ yoneda.obj V')
         (I : ((BigFppfOver.toScheme B S hS).obj V).IdealSheafData),
         Nonempty ((BigFppfOver.toScheme B S hS).obj V' ≅ blowUp I)) :
-    HasEtaleLocalProperty B S hS X'.1 (fun T : Scheme.{u} => IsReduced T) := by
+    HasEtaleLocalProperty B S hS X'.obj (fun T : Scheme.{u} => IsReduced T) := by
   obtain ⟨Y, p, hp, V', eY, I, ⟨ei⟩⟩ := hrep
   have hVred : IsReduced ((BigFppfOver.toScheme B S hS).obj V) :=
-    (exists_atlas_iff_forall_etale B S hS X.1 (fun T : Scheme.{u} => IsReduced T) X.2).mp hX
+    (exists_atlas_iff_forall_etale B S hS X.obj (fun T : Scheme.{u} => IsReduced T)
+        X.property).mp hX
       V a.hom (presheaf_etale_of_isEtale B S hS (U := V) haE)
   have hblow : IsReduced (blowUp I) := isReduced_blowUp I
   have hV'red : IsReduced ((BigFppfOver.toScheme B S hS).obj V') :=
@@ -140,9 +141,9 @@ theorem isReduced_of_isBlowupAlong
   have hq : IsBlowupAlong B S hS (preimageClosedSubspace a Z) q :=
     isBlowupAlong_preimage_of_isPullback_of_isFlat (isFlat_of_isEtale B S hS haE) hb sq
   obtain ⟨e, -⟩ := hq.exists_iso hp
-  have eW : W.1 ≅ yoneda.obj V' := (ObjectProperty.ι _).mapIso e ≪≫ eY
+  have eW : W.obj ≅ yoneda.obj V' := (ObjectProperty.ι _).mapIso e ≪≫ eY
   exact isReduced_of_isPullback_of_isEtale_of_isSurjective B S hS sq haE haS
-    (hasEtaleLocalProperty_of_representable B S hS W.1
+    (hasEtaleLocalProperty_of_representable B S hS W.obj
       (fun T : Scheme.{u} => IsReduced T) V' eW hV'red)
 
 end AlgebraicGeometry.Space

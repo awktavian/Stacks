@@ -114,7 +114,7 @@ instance essentiallySmall_memberSite_anyIndex : EssentiallySmall.{u} (MemberSite
 
 /-- The diagrams over which the Comparison Lemma for sheaves of abelian groups on the charts of
 the members takes limits are essentially small, so those limits exist. -/
-instance hasLimitsOfShape_structuredArrow_memberFunctor_anyIndex (W : (SmallEtale B S hS X.1)ᵒᵖ) :
+instance hasLimitsOfShape_structuredArrow_memberFunctor_anyIndex (W : (SmallEtale B S hS X.obj)ᵒᵖ) :
     HasLimitsOfShape (StructuredArrow W (memberFunctor B S hS Yi f hf).op) AddCommGrpCat.{u} :=
   hasLimitsOfShape_of_essentiallySmall.{u} _ _
 
@@ -122,16 +122,16 @@ instance hasLimitsOfShape_structuredArrow_memberFunctor_anyIndex (W : (SmallEtal
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- **Restriction of `𝒪_X`-modules to the site of the charts of the members is essentially
 surjective**, by the Comparison Lemma for sheaves of modules: every sheaf of modules on that
 site is the restriction of an `𝒪_X`-module. -/
 theorem essSurj_memberRestriction_anyIndex : (memberRestriction B S hS Yi f hf).EssSurj :=
   Stacks.DenseSubsiteModules.essSurj_moduleRestriction
-    (J := memberTopology B S hS Yi f hf) (K := SmallEtale.topology B S hS X.1)
+    (J := memberTopology B S hS Yi f hf) (K := SmallEtale.topology B S hS X.obj)
     (v := memberFunctor B S hS Yi f hf)
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- **Restriction of `𝒪_X`-modules to the site of the charts of the members is an
 equivalence.**  Full faithfulness is `.full_memberRestriction` together with the Comparison
@@ -140,16 +140,16 @@ Lemma, and essential surjectivity is
 theorem isEquivalence_memberRestriction_anyIndex :
     (memberRestriction B S hS Yi f hf).IsEquivalence :=
   Stacks.DenseSubsiteModules.isEquivalence_moduleRestriction
-    (J := memberTopology B S hS Yi f hf) (K := SmallEtale.topology B S hS X.1)
+    (J := memberTopology B S hS Yi f hf) (K := SmallEtale.topology B S hS X.obj)
     (v := memberFunctor B S hS Yi f hf)
-    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (R := (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- **The `𝒪_X`-modules are the modules on the site of the charts of the members.** -/
 def memberRestrictionEquivalence :
-    Modules.{u, u} B S hS X.1 X.2 ≌ SheafOfModules.{u} (memberRing B S hS Yi f hf) :=
+    Modules.{u, u} B S hS X.obj X.property ≌ SheafOfModules.{u} (memberRing B S hS Yi f hf) :=
   Stacks.DenseSubsiteModules.moduleRestrictionEquivalence (memberTopology B S hS Yi f hf)
-    (SmallEtale.topology B S hS X.1) (memberFunctor B S hS Yi f hf)
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))
+    (SmallEtale.topology B S hS X.obj) (memberFunctor B S hS Yi f hf)
+    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O))
 
 /-- The equivalence of
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberRestrictionEquivalence` is
@@ -166,10 +166,10 @@ end CoverDense
 /-- **The charts of the members of a Zariski covering are cover dense in the small étale site of
 `X`**, a Zariski covering being an étale covering by Stacks 0DF1. -/
 theorem isCoverDense_memberFunctor_of_isZariskiCovering
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
-    (memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1) :=
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
+    (memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj) :=
   isCoverDense_memberFunctor B S hS Yi f hf
-    (isEtaleCovering_of_isZariskiCovering B S hS X.2 (fun i => (Yi i).2) hcov)
+    (isEtaleCovering_of_isZariskiCovering B S hS X.property (fun i => (Yi i).property) hcov)
 
 /-! ### Effectivity reduced to essential surjectivity -/
 

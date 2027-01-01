@@ -144,7 +144,7 @@ theorem locallyOfFiniteType_of_isRelativelyVeryAmple {S X : Scheme.{u}}
     rw [← hgen]
     congr 1
     ext b
-    exact ⟨fun ⟨j, hj⟩ => hj ▸ j.2, fun hb => ⟨⟨b, hb⟩, rfl⟩⟩
+    exact ⟨fun ⟨j, hj⟩ => hj ▸ j.property, fun hb => ⟨⟨b, hb⟩, rfl⟩⟩
   rw [HasRingHomProperty.iff_exists_appLE (P := @LocallyOfFiniteType)
     (RingHom.finiteType_stableUnderComposition.stableUnderCompositionWithLocalizationAway
       RingHom.finiteType_holdsForLocalizationAway).1]
@@ -154,7 +154,7 @@ theorem locallyOfFiniteType_of_isRelativelyVeryAmple {S X : Scheme.{u}}
   -- a degree-one coordinate whose chart contains `x`
   obtain ⟨y₀, hy₀⟩ := TopologicalSpace.Opens.mem_iSup.mp
     (Stacks.CoordinateChoice.basicOpen_le_iSup_basicOpen_of_mem_adjoin 𝒜
-      (fun j => ((y j : 𝒜 1) : B)) (fun j => ⟨1, (y j).2⟩) hd hg (by rw [hadj]; trivial) hxg)
+      (fun j => ((y j : 𝒜 1) : B)) (fun j => ⟨1, (y j).property⟩) hd hg (by rw [hadj]; trivial) hxg)
   -- the overlap chart
   set W := α ⁻¹ᵁ AlgebraicGeometry.Proj.basicOpen 𝒜 ((y₀ : B) * g) with hWdef
   have hxW : x ∈ W := by
@@ -162,9 +162,10 @@ theorem locallyOfFiniteType_of_isRelativelyVeryAmple {S X : Scheme.{u}}
     rw [AlgebraicGeometry.Proj.basicOpen_mul]
     exact ⟨hy₀, hxg⟩
   have hWf : W ≤ f ⁻¹ᵁ ⊤ := le_top
-  refine ⟨⟨⊤, hS⟩, ⟨W, Stacks.OverlapChart.isAffineOpen_preimage_basicOpen_mul 𝒜 α y₀.2 hg hcob⟩,
+  refine ⟨⟨⊤, hS⟩,
+      ⟨W, Stacks.OverlapChart.isAffineOpen_preimage_basicOpen_mul 𝒜 α y₀.property hg hcob⟩,
     hxW, hWf, ?_⟩
-  have hyg : (y₀ : B) * g ∈ 𝒜 (1 + d) := SetLike.mul_mem_graded y₀.2 hg
+  have hyg : (y₀ : B) * g ∈ 𝒜 (1 + d) := SetLike.mul_mem_graded y₀.property hg
   have hgq : ProjectiveSpectrum.basicOpen 𝒜 ((y₀ : B) * g) ≤
       ProjectiveSpectrum.basicOpen 𝒜 ((y y₀ : 𝒜 1) : B) :=
     Stacks.OverlapChart.basicOpen_mul_le_left 𝒜 (y₀ : B) g
@@ -174,10 +175,10 @@ theorem locallyOfFiniteType_of_isRelativelyVeryAmple {S X : Scheme.{u}}
     hle.trans (preimage_basicOpen_le_nvCover 𝒜 α hgen ee y s hsy y₀)
   let inv : Γ(X, W) := pullbackAway 𝒜 α (le_rfl : W ≤ W)
     (Away.mk 𝒜 hyg 1 (((y y₀ : 𝒜 1) : B) ^ (1 + d))
-      (by simpa using SetLike.pow_mem_graded (1 + d) (y y₀).2))
+      (by simpa using SetLike.pow_mem_graded (1 + d) (y y₀).property))
   let G : Finset Γ(X, W) := T.image (fun t => div (s y₀) hW0 (resT W t)) ∪ {inv}
   refine finiteType_of_closure_eq_top _ G fun v => ?_
-  obtain ⟨z, rfl⟩ := Stacks.OverlapChart.surjective_awayToChart_mul 𝒜 α y₀.2 hg hcob v
+  obtain ⟨z, rfl⟩ := Stacks.OverlapChart.surjective_awayToChart_mul 𝒜 α y₀.property hg hcob v
   obtain ⟨k, b, hb, rfl⟩ := Away.mk_surjective 𝒜 hyg z
   rw [Stacks.OverlapDictionary.awayToChart_eq_pullbackAway]
   have hb' : b ∈ 𝒜 (k * (1 + d)) := by simpa using hb

@@ -46,14 +46,14 @@ section Coherence
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   (Φ : ∀ {X Y : AlgebraicSpaces B S hS}, (X ⟶ Y) →
-    Modules.{u, u} B S hS Y.1 Y.2 ⥤ Modules.{u, u} B S hS X.1 X.2)
+    Modules.{u, u} B S hS Y.obj Y.property ⥤ Modules.{u, u} B S hS X.obj X.property)
   (κ : ∀ {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z), Φ g ⋙ Φ f ≅ Φ (f ≫ g))
 
 /-- The inverse image of a transport along `k = k'`, followed by the comparison for `p` and `k'`,
 is the comparison for `p` and `k` followed by the transport along `p ≫ k = p ≫ k'`, for a family
 of inverse images `Φ` with comparisons `κ`. -/
 theorem map_eqToHom_comp_comparison_hom_app {R U Y : AlgebraicSpaces B S hS}
-    (p : R ⟶ U) {k k' : U ⟶ Y} (h : k = k') (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (p : R ⟶ U) {k k' : U ⟶ Y} (h : k = k') (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (Φ p).map (eqToHom (congrArg (fun k => (Φ k).obj M) h)) ≫ (κ p k').hom.app M =
       (κ p k).hom.app M ≫
         eqToHom (congrArg (fun k => (Φ k).obj M) (congrArg (fun k => p ≫ k) h)) := by
@@ -63,7 +63,7 @@ theorem map_eqToHom_comp_comparison_hom_app {R U Y : AlgebraicSpaces B S hS}
 /-- A transport along `g = g'`, followed by the comparison for `g'` and `π`, is the comparison for
 `g` and `π` followed by the transport along `g ≫ π = g' ≫ π`. -/
 theorem eqToHom_comp_comparison_hom_app {R P Y : AlgebraicSpaces B S hS} {g g' : R ⟶ P}
-    (π : P ⟶ Y) (h : g = g') (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (π : P ⟶ Y) (h : g = g') (M : Modules.{u, u} B S hS Y.obj Y.property) :
     eqToHom (congrArg (fun k => (Φ k).obj ((Φ π).obj M)) h) ≫ (κ g' π).hom.app M =
       (κ g π).hom.app M ≫
         eqToHom (congrArg (fun k => (Φ k).obj M) (congrArg (fun k => k ≫ π) h)) := by
@@ -73,7 +73,7 @@ theorem eqToHom_comp_comparison_hom_app {R P Y : AlgebraicSpaces B S hS} {g g' :
 /-- The inverse comparison for `f` and `g`, followed by the inverse image along `f` of a transport
 along `g = g'`, is the transport along `f ≫ g = f ≫ g'` followed by the inverse comparison. -/
 theorem comparison_inv_app_comp_map_eqToHom {R Fs Y : AlgebraicSpaces B S hS} (f : R ⟶ Fs)
-    {g g' : Fs ⟶ Y} (h : g = g') (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    {g g' : Fs ⟶ Y} (h : g = g') (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (κ f g).inv.app M ≫ (Φ f).map (eqToHom (congrArg (fun k => (Φ k).obj M) h)) =
       eqToHom (congrArg (fun k => (Φ k).obj M) (congrArg (fun k => f ≫ k) h)) ≫
         (κ f g').inv.app M := by
@@ -83,7 +83,7 @@ theorem comparison_inv_app_comp_map_eqToHom {R Fs Y : AlgebraicSpaces B S hS} (f
 /-- The inverse image along `p` of the inverse comparison for `ι` and `f`, followed by that of
 the comparison, is the identity. -/
 theorem map_comparison_inv_app_comp_map_hom_app {R U X Y : AlgebraicSpaces B S hS}
-    (p : R ⟶ U) (ι : U ⟶ X) (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (p : R ⟶ U) (ι : U ⟶ X) (f : X ⟶ Y) (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (Φ p).map ((κ ι f).inv.app M) ≫ (Φ p).map ((κ ι f).hom.app M) = 𝟙 _ :=
   ((Φ p).map_comp _ _).symm.trans
     ((congrArg (Φ p).map ((κ ι f).inv_hom_id_app M)).trans ((Φ p).map_id _))
@@ -95,19 +95,19 @@ the comparisons of Stacks 03LU): for `ι ≫ f = a ≫ π`, `p ≫ a = c ≫ φ`
 transports `p^*((ι ≫ f)^*M) ⟶ v'^*M`, through `c^*φ^*π^*` and through `x^*f^*`, agree. -/
 theorem comparison_chain_eq
     (hA : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (κ a b).hom.app ((Φ c).obj M) ≫ (κ (a ≫ b) c).hom.app M =
         (Φ a).map ((κ b c).hom.app M) ≫ (κ a (b ≫ c)).hom.app M)
     (hAi : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (κ (a ≫ b) c).inv.app M ≫ (κ a b).inv.app ((Φ c).obj M) =
         (κ a (b ≫ c)).inv.app M ≫ (Φ a).map ((κ b c).inv.app M))
     (hMI : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (Φ a).map ((κ b c).inv.app M) ≫ (κ a b).hom.app ((Φ c).obj M) =
         (κ a (b ≫ c)).hom.app M ≫ (κ (a ≫ b) c).inv.app M)
     (hIM : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (κ a b).inv.app ((Φ c).obj M) ≫ (Φ a).map ((κ b c).hom.app M) =
         (κ (a ≫ b) c).hom.app M ≫ (κ a (b ≫ c)).inv.app M)
     {R Fs U P Y X : AlgebraicSpaces B S hS}
@@ -115,7 +115,7 @@ theorem comparison_chain_eq
     (c : R ⟶ Fs) (φ : Fs ⟶ P) (hab : p ≫ a = c ≫ φ)
     (q : Fs ⟶ R) (v : R ⟶ Y) (hφ : φ ≫ π = q ≫ v)
     (r : R ⟶ R) (hcq : c ≫ q = r) (v' : R ⟶ Y) (hv : r ≫ v = v')
-    (x : R ⟶ X) (hx : p ≫ ι = x) (hxv : x ≫ f = v') (M : Modules.{u, u} B S hS Y.1 Y.2) :
+    (x : R ⟶ X) (hx : p ≫ ι = x) (hxv : x ≫ f = v') (M : Modules.{u, u} B S hS Y.obj Y.property) :
     (Φ p).map (eqToHom (congrArg (fun k => (Φ k).obj M) hk) ≫ (κ a π).inv.app M) ≫
       ((κ p a).hom.app ((Φ π).obj M) ≫
         eqToHom (congrArg (fun k => (Φ k).obj ((Φ π).obj M)) hab) ≫
@@ -140,7 +140,7 @@ theorem comparison_chain_eq
 
 /-- The inverse image along `k` of a morphism commutes with the transport along `k = k'`. -/
 theorem map_comp_eqToHom_comparison {R Y : AlgebraicSpaces B S hS} {k k' : R ⟶ Y} (h : k = k')
-    {N N' : Modules.{u, u} B S hS Y.1 Y.2} (g : N ⟶ N') :
+    {N N' : Modules.{u, u} B S hS Y.obj Y.property} (g : N ⟶ N') :
     (Φ k).map g ≫ eqToHom (congrArg (fun k => (Φ k).obj N') h) =
       eqToHom (congrArg (fun k => (Φ k).obj N) h) ≫ (Φ k').map g := by
   subst h
@@ -155,19 +155,19 @@ naturality along `r = c ≫ q` (`hsite`), the scheme-level identity `hΓ` and th
 `ψ_d` at the point `x`. -/
 theorem comp_comp_eq_map_of_target_squares
     (hA : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (κ a b).hom.app ((Φ c).obj M) ≫ (κ (a ≫ b) c).hom.app M =
         (Φ a).map ((κ b c).hom.app M) ≫ (κ a (b ≫ c)).hom.app M)
     (hAi : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (κ (a ≫ b) c).inv.app M ≫ (κ a b).inv.app ((Φ c).obj M) =
         (κ a (b ≫ c)).inv.app M ≫ (Φ a).map ((κ b c).inv.app M))
     (hMI : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (Φ a).map ((κ b c).inv.app M) ≫ (κ a b).hom.app ((Φ c).obj M) =
         (κ a (b ≫ c)).hom.app M ≫ (κ (a ≫ b) c).inv.app M)
     (hIM : ∀ {W Y Y' Y'' : AlgebraicSpaces B S hS} (a : W ⟶ Y) (b : Y ⟶ Y') (c : Y' ⟶ Y'')
-      (M : Modules.{u, u} B S hS Y''.1 Y''.2),
+      (M : Modules.{u, u} B S hS Y''.obj Y''.property),
       (κ a b).inv.app ((Φ c).obj M) ≫ (Φ a).map ((κ b c).hom.app M) =
         (κ (a ≫ b) c).hom.app M ≫ (κ a (b ≫ c)).inv.app M)
     {R Fs U P Y X : AlgebraicSpaces B S hS}
@@ -176,9 +176,10 @@ theorem comp_comp_eq_map_of_target_squares
     {q : Fs ⟶ R} {v : R ⟶ Y} {hφ : φ ≫ π = q ≫ v}
     {r : R ⟶ R} (hcq : c ≫ q = r) (hv : r ≫ v = v)
     {x : R ⟶ X} (hx : x = p ≫ ι) (hxv : x ≫ f = v)
-    {M : Modules.{u, u} B S hS Y.1 Y.2} {Lx : Modules.{u, u} B S hS X.1 X.2}
+    {M : Modules.{u, u} B S hS Y.obj Y.property} {Lx : Modules.{u, u} B S hS X.obj X.property}
     {ψd : (Φ f).obj M ⟶ Lx}
-    {Zr Qc Zcq Lr : Modules.{u, u} B S hS R.1 R.2} {Zq : Modules.{u, u} B S hS Fs.1 Fs.2}
+    {Zr Qc Zcq Lr : Modules.{u, u} B S hS R.obj R.property}
+    {Zq : Modules.{u, u} B S hS Fs.obj Fs.property}
     {ζ : (Φ v).obj M ≅ Zr} {ρq : (Φ q).obj Zr ≅ Zq} {ρc : (Φ c).obj Zq ≅ Qc}
     {ρr : (Φ r).obj Zr ≅ Zcq} {Fq : Qc ⟶ Zcq} {Fc : Zcq ⟶ Zr} {FG₁ : Qc ⟶ Zr} {FG₂ : Zr ⟶ Lr}
     {θT : (Φ x).obj Lx ≅ Lr}
@@ -265,8 +266,6 @@ theorem yoneda_map_chartSection_comp_fibreHom :
     ((ofUnitalHom s f L ψ).chartSection_fibreHom (locusPoint w) (locusOpen_locusPoint w))).trans
     ((congrArg (· ≫ (locusPoint w ≫ f.hom)) (yoneda.map_id _)).trans (Category.id_comp _))
 
-set_option maxHeartbeats 800000 in
--- elaborating the statement and its `rfl` at the chart data exceeds the default limit
 /-- **The scheme-level identity of the target square**: the contraction of the two pullbacks along
 the section `c_w` and the fibre `q`, followed by the comparison of restricted algebras along
 `c_w ≫ q = 𝟙`, is the canonical identification `c_w^*(q^*𝒜_d) ≅ (𝟙)^*𝒜_d ≅ 𝒜_d` of the middle

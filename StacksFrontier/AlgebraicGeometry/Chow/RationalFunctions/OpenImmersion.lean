@@ -77,8 +77,8 @@ dominant open immersion of integral schemes, read through Stacks 01RV's identifi
 ring of rational functions of an integral scheme with its function field. -/
 @[ega "I 7.3.1" "special case"]
 def rationalFunctionsRingEquivOfOpenImmersion : rationalFunctions X ≃+* rationalFunctions U :=
-  ((rationalFunctionsEquivFunctionField X).1.trans
-    (functionFieldEquiv_openImmersion j)).trans (rationalFunctionsEquivFunctionField U).1.symm
+  ((rationalFunctionsEquivFunctionField X).val.trans
+    (functionFieldEquiv_openImmersion j)).trans (rationalFunctionsEquivFunctionField U).val.symm
 
 /-- `Stacks.Chow.rationalFunctionsRingEquivOfOpenImmersion` is, by construction, the restriction
 of the function field read through Stacks 01RV's identification of `R(X)` with the function
@@ -86,8 +86,8 @@ field. -/
 @[simp]
 theorem rationalFunctionsEquivFunctionField_rationalFunctionsRingEquivOfOpenImmersion
     (g : rationalFunctions X) :
-    (rationalFunctionsEquivFunctionField U).1 (rationalFunctionsRingEquivOfOpenImmersion j g) =
-      functionFieldEquiv_openImmersion j ((rationalFunctionsEquivFunctionField X).1 g) := by
+    (rationalFunctionsEquivFunctionField U).val (rationalFunctionsRingEquivOfOpenImmersion j g) =
+      functionFieldEquiv_openImmersion j ((rationalFunctionsEquivFunctionField X).val g) := by
   simp [rationalFunctionsRingEquivOfOpenImmersion]
 
 /-- The restriction of the units of the ring of rational functions — the nonzero rational
@@ -129,9 +129,9 @@ theorem principalCycle_functionFieldEquiv_openImmersion_apply (f : X.functionFie
 stated for a rational function in the sense of Stacks 01RU. -/
 theorem principalCycle_rationalFunctionsRingEquivOfOpenImmersion_apply (g : rationalFunctions X)
     (y : U) :
-    principalCycle U ((rationalFunctionsEquivFunctionField U).1
+    principalCycle U ((rationalFunctionsEquivFunctionField U).val
         (rationalFunctionsRingEquivOfOpenImmersion j g)) y =
-      principalCycle X ((rationalFunctionsEquivFunctionField X).1 g) (j.base y) := by
+      principalCycle X ((rationalFunctionsEquivFunctionField X).val g) (j.base y) := by
   rw [rationalFunctionsEquivFunctionField_rationalFunctionsRingEquivOfOpenImmersion,
     principalCycle_functionFieldEquiv_openImmersion_apply]
 

@@ -83,7 +83,7 @@ def cechNerveObjIsoTuple (r : ℕ) :
           simp only [TypeCat.homEquiv_apply, types_comp_apply, tuplePresheaf_map_val]
           exact NatTrans.naturality_apply (WidePullback.π (fun _ : Fin (r + 1) => t) i) g x)) }
   inv := WidePullback.lift (tupleπ t r 0 ≫ t) (fun i => tupleπ t r i)
-    (fun i => natTrans_ext fun y a => a.2 i)
+    (fun i => natTrans_ext fun y a => a.property i)
   hom_inv_id := by
     refine WidePullback.hom_ext _ _ _ (fun i => ?_) ?_
     · rw [Category.assoc, WidePullback.lift_π, Category.id_comp]
@@ -94,7 +94,7 @@ def cechNerveObjIsoTuple (r : ℕ) :
   inv_hom_id := natTrans_ext fun y a => Subtype.ext (funext fun i => by
     change (WidePullback.π (fun _ : Fin (r + 1) => t) i).app y
       ((WidePullback.lift (tupleπ t r 0 ≫ t) (fun i => tupleπ t r i)
-        (fun i => natTrans_ext fun y a => a.2 i)).app y a) = a.1 i
+        (fun i => natTrans_ext fun y a => a.property i)).app y a) = a.val i
     rw [← NatTrans.comp_app_apply, WidePullback.lift_π]
     rfl)
 
@@ -478,17 +478,17 @@ def freeAbelianSheafIsoConstantSheafOfUnique (Q : Cᵒᵖ ⥤ Type w) (hQ : ∀ 
       (constantSheaf J AddCommGrpCat.{w}).obj (AddCommGrpCat.of (ULift.{w} ℤ)) :=
   (presheafToSheaf J AddCommGrpCat.{w}).mapIso (NatIso.ofComponents
     (fun y => letI := hQ y
-      ((FreeAbelianGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
+      ((FreeAddCommGroup.uniqueEquiv _).trans AddEquiv.ulift.symm).toAddCommGrpIso)
     (fun {y y'} f => by
       let := hQ y
       let := hQ y'
       apply AddCommGrpCat.hom_ext
-      apply FreeAbelianGroup.lift_ext
+      apply FreeAddCommGroup.lift_ext
       intro t
-      change AddEquiv.ulift.symm ((FreeAbelianGroup.uniqueEquiv _)
-          (FreeAbelianGroup.map (Q.map f) (FreeAbelianGroup.of t))) =
-        AddEquiv.ulift.symm ((FreeAbelianGroup.uniqueEquiv _) (FreeAbelianGroup.of t))
-      simp [FreeAbelianGroup.uniqueEquiv]))
+      change AddEquiv.ulift.symm ((FreeAddCommGroup.uniqueEquiv _)
+          (FreeAddCommGroup.map (Q.map f) (FreeAddCommGroup.of t))) =
+        AddEquiv.ulift.symm ((FreeAddCommGroup.uniqueEquiv _) (FreeAddCommGroup.of t))
+      simp [FreeAddCommGroup.uniqueEquiv]))
 
 end Unique
 

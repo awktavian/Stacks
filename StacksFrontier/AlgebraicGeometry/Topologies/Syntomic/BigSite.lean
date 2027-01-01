@@ -58,7 +58,7 @@ namespace AlgebraicGeometry
 under the canonical inclusion is a syntomic covering of schemes. -/
 public abbrev SyntomicCovering (κ : Cardinal.{u})
     (𝒰 : Covering.{u + 1, u, u + 1} (AlgebraicGeometry.SchemeBelow κ)) : Prop :=
-  IsSyntomicCovering (fun i ↦ (𝒰.2.X i).1)
+  IsSyntomicCovering (fun i ↦ (𝒰.2.X i).obj)
     (fun i ↦ (AlgebraicGeometry.schemeBelowInclusion κ).map (𝒰.2.f i))
 
 /-- **Stacks 03X1.** A big syntomic site consists of an initial set of
@@ -91,7 +91,7 @@ public structure BigSyntomicSite where
   initialCoverings_syntomic : ∀ 𝒰 ∈ initialCoverings, SyntomicCovering cutoff 𝒰
   /-- The target and sources of every prescribed covering belong to `S₀`. -/
   initialCoverings_among_initialSchemes : ∀ 𝒰 ∈ initialCoverings,
-    𝒰.1.1 ∈ initialSchemes ∧ ∀ i, (𝒰.2.X i).1 ∈ initialSchemes
+    𝒰.1.obj ∈ initialSchemes ∧ ∀ i, (𝒰.2.X i).obj ∈ initialSchemes
   /-- The cardinal bound selecting the covering families of the site. -/
   coveringBound : Cardinal.{u + 1}
   /-- The limit ordinal accompanying the selected covering set. -/

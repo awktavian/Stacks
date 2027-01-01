@@ -63,7 +63,7 @@ variable {D : LocallyRingedSpace.GlueData.{u}} {Y : LocallyRingedSpace.{u}}
 
 /-- The open of `Y` over which a morphism `f : Y ⟶ D.glued` lies in the `i`-th chart, that is,
 the inverse image `f ⁻¹' (U i)`. -/
-def preimageChart (D : LocallyRingedSpace.GlueData.{u}) {Y : LocallyRingedSpace.{u}}
+noncomputable def preimageChart (D : LocallyRingedSpace.GlueData.{u}) {Y : LocallyRingedSpace.{u}}
     (f : Y ⟶ D.glued) (i : D.J) : Opens Y.carrier :=
   ⟨f.base ⁻¹' Set.range (D.ι i).base,
     (inferInstance : LocallyRingedSpace.IsOpenImmersion
@@ -85,7 +85,7 @@ lemma range_ofRestrict_comp_subset (D : LocallyRingedSpace.GlueData.{u})
     Set.range (Y.ofRestrict (D.preimageChart f i).isOpenEmbedding ≫ f).base ⊆
       Set.range (D.ι i).base := by
   rintro _ ⟨x, rfl⟩
-  exact x.2
+  exact x.property
 
 /-- The factorisation of `f` through the `i`-th chart, over the open `f ⁻¹' (U i)` on which `f`
 has image inside that chart. -/

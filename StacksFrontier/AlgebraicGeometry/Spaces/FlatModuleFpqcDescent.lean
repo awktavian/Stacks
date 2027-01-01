@@ -53,14 +53,15 @@ image to flatness of `G` at the image of `x̄`, which is a geometric point over 
 theorem isFlatOver_of_isFpqcCovering_of_isFlatOver_modulePullback {I : Type v}
     {Y Z : AlgebraicSpaces B S hS} {X : I → AlgebraicSpaces B S hS} (f : ∀ i, X i ⟶ Y)
     (hf : IsFpqcCovering B S hS fun i => (f i).hom) (g : Y ⟶ Z)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) [G.IsQuasicoherentOnSite]
-    (h : ∀ i, IsFlatOver B S hS (X i).2 (f i ≫ g).hom ((modulePullback B S hS (f i)).obj G)) :
-    IsFlatOver B S hS Y.2 g.hom G := by
+    (G : Modules.{u, u} B S hS Y.obj Y.property) [G.IsQuasicoherentOnSite]
+    (h : ∀ i,
+        IsFlatOver B S hS (X i).property (f i ≫ g).hom ((modulePullback B S hS (f i)).obj G)) :
+    IsFlatOver B S hS Y.property g.hom G := by
   rw [isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS g G]
   intro ybar
   obtain ⟨i, x, hx⟩ :=
     jointly_surjective_points_of_fpqcCovering B S hS (fun i => (f i).hom) hf ybar.image
-  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS (X i).1 x
+  obtain ⟨xbar, rfl⟩ := exists_geometricRepresentative B S hS (X i).obj x
   have : ((modulePullback B S hS (f i)).obj G).IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite B S hS (f i) G inferInstance
   have hkey : IsFlatOverAtGeometricPoint B S hS g G (geometricPointMap (f i).hom xbar) :=
@@ -76,9 +77,9 @@ theorem isFlatOver_of_isFpqcCovering_of_isFlatOver_modulePullback {I : Type v}
 point).  A quasi-coherent `𝒪_X`-module flat over `Y` is flat over `Z` along `f ≫ g` when
 `g : Y ⟶ Z` is flat. -/
 theorem isFlatOver_comp_of_isFlat {X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
-    (hF : IsFlatOver B S hS X.2 f.hom F) (hg : IsFlat B S hS g.hom) :
-    IsFlatOver B S hS X.2 (f ≫ g).hom F := by
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
+    (hF : IsFlatOver B S hS X.property f.hom F) (hg : IsFlat B S hS g.hom) :
+    IsFlatOver B S hS X.property (f ≫ g).hom F := by
   rw [isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f F] at hF
   rw [isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS (f ≫ g) F]
   exact fun xbar => isFlatOverAtGeometricPoint_comp B S hS f g F xbar (hF xbar)

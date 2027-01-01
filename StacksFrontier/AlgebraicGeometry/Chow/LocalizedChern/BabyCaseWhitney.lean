@@ -443,11 +443,11 @@ def closedCoverTotalChernClass {E : DerivedCategory X.Modules} (hE : HasDefinedC
           ((Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback
             i₂.toLRSHom.toShHom).obj E) ≅ (DerivedCategory.singleFunctor _ 0).obj M)) :
     localizedBivariantGrading C (gysinSystemOfInvertible C) (i₂ ≫ sX) sX i₂ rfl p :=
-  (fun i => (perfectChernClass C sX hE).intComponent C sX i.1,
+  (fun i => (perfectChernClass C sX hE).intComponent C sX i.val,
     fun i => bivariantClassDegreeCongr C _ (i₂ ≫ sX) sX i₂ rfl
-      (Int.toNat_of_nonneg (le_trans (Int.natCast_nonneg p) i.2))
-      (closedCoverChernClass C sX i₁ i₂ (i₂ ≫ sX) rfl (hE.derivedPullback i₂) i.1.toNat hcover
-        (hrank.imp fun _ hM => ⟨hM.1.mono (by have := i.2; omega), hM.2⟩)))
+      (Int.toNat_of_nonneg (le_trans (Int.natCast_nonneg p) i.property))
+      (closedCoverChernClass C sX i₁ i₂ (i₂ ≫ sX) rfl (hE.derivedPullback i₂) i.val.toNat hcover
+        (hrank.imp fun _ hM => ⟨hM.1.mono (by have := i.property; omega), hM.2⟩)))
 
 variable {C sX i₁ i₂ hcover}
 
@@ -462,7 +462,7 @@ theorem closedCoverTotalChernClass_fst
             i₂.toLRSHom.toShHom).obj E) ≅ (DerivedCategory.singleFunctor _ 0).obj M))
     (i : {i : ℤ // i < (p : ℤ)}) :
     (closedCoverTotalChernClass C sX i₁ i₂ hcover hE p hrank).1 i =
-      (perfectChernClass C sX hE).intComponent C sX i.1 :=
+      (perfectChernClass C sX hE).intComponent C sX i.val :=
   rfl
 
 /-- In a degree `i ≥ p`, the Chern class `c_i(E|_{X₂})` vanishes over `X₁ ×_X X₂` when
@@ -493,9 +493,9 @@ theorem isClosedCoverExtension_closedCoverTotalChernClass_snd
             i₂.toLRSHom.toShHom).obj E) ≅ (DerivedCategory.singleFunctor _ 0).obj M))
     (i : {i : ℤ // (p : ℤ) ≤ i}) :
     IsClosedCoverExtension C (gysinSystemOfInvertible C) sX i₁ i₂ (i₂ ≫ sX) rfl
-      ((perfectChernClass C (i₂ ≫ sX) (hE.derivedPullback i₂)).intComponent C (i₂ ≫ sX) i.1)
+      ((perfectChernClass C (i₂ ≫ sX) (hE.derivedPullback i₂)).intComponent C (i₂ ≫ sX) i.val)
       ((closedCoverTotalChernClass C sX i₁ i₂ hcover hE p hrank).2 i) := by
-  rw [TotalChowClass.intComponent, dite_eq_left (le_trans (Int.natCast_nonneg p) i.2)]
+  rw [TotalChowClass.intComponent, dite_eq_left (le_trans (Int.natCast_nonneg p) i.property)]
   exact IsClosedCoverExtension.bivariantClassDegreeCongr C sX i₁ i₂ _
     (isClosedCoverExtension_closedCoverChernClass C sX i₁ i₂ (i₂ ≫ sX) rfl _ _ hcover _)
 
@@ -585,7 +585,7 @@ theorem closedCoverTotalChernClass_biprod
       fun hG i => by
         rw [TotalChowClass.chowCohomologyRestriction_intComponent,
           res_perfectChernClass_derivedPullback_of_comp_eq C sX hG i₂ rfl]
-    have hn := n.2
+    have hn := n.property
     push_cast at hn
     have hE₂ := exists_isFiniteLocallyFreeOfRankLT_derivedPullback_pullbackSnd i₁ i₂ hrankE
     have hF₂ := exists_isFiniteLocallyFreeOfRankLT_derivedPullback_pullbackSnd i₁ i₂ hrankF
@@ -596,22 +596,22 @@ theorem closedCoverTotalChernClass_biprod
     have hi' := Finset.mem_Icc.mp hi
     refine IsClosedCoverExtension.bivariantClassDegreeCongr C sX i₁ i₂ _ ?_
     by_cases hpi : (p : ℤ) ≤ i
-    · by_cases hqi : (q : ℤ) ≤ n.1 - i
+    · by_cases hqi : (q : ℤ) ≤ n.val - i
       · rw [localizedGradingHighTerm_of_le_of_le _ _ _ hpi hqi]
         exact IsClosedCoverExtension.supportedMul C sX i₁ i₂ hcover
           (vanishesOver_intComponent_perfectChernClass hE hE₂ hpi)
           (vanishesOver_intComponent_perfectChernClass hF hF₂ hqi)
           (isClosedCoverExtension_closedCoverTotalChernClass_snd hE _ ⟨i, hpi⟩)
-          (isClosedCoverExtension_closedCoverTotalChernClass_snd hF _ ⟨n.1 - i, hqi⟩)
+          (isClosedCoverExtension_closedCoverTotalChernClass_snd hF _ ⟨n.val - i, hqi⟩)
       · rw [localizedGradingHighTerm_of_le_of_lt _ _ _ hpi (not_le.mp hqi), ← hres hF]
         exact IsClosedCoverExtension.supportedRightComp C sX i₁ i₂ hcover
           (vanishesOver_intComponent_perfectChernClass hE hE₂ hpi)
           (isClosedCoverExtension_closedCoverTotalChernClass_snd hE _ ⟨i, hpi⟩) _
-    · have hqi : (q : ℤ) ≤ n.1 - i := by omega
+    · have hqi : (q : ℤ) ≤ n.val - i := by omega
       rw [localizedGradingHighTerm_of_lt _ _ _ (not_le.mp hpi) hqi, ← hres hE]
       exact IsClosedCoverExtension.ambientSupportedMul C sX i₁ i₂ hcover _
         (vanishesOver_intComponent_perfectChernClass hF hF₂ hqi)
-        (isClosedCoverExtension_closedCoverTotalChernClass_snd hF _ ⟨n.1 - i, hqi⟩)
+        (isClosedCoverExtension_closedCoverTotalChernClass_snd hF _ ⟨n.val - i, hqi⟩)
 
 end Whitney
 

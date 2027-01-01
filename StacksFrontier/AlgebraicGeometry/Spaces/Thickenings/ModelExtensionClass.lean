@@ -49,55 +49,57 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) {X Y : Algeb
 
 /-- The restriction to the model of the small étale site of `X` of an `𝒪_X`-module. -/
 abbrev modelModule
-    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))) :=
-  (moduleRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse
-    (structureSheaf B S hS X.1 X.2)).obj M
+    (M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))) :=
+  (moduleRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse
+    (structureSheaf B S hS X.obj X.property)).obj M
 
 variable {f}
 
 /-- **The class of an extension of `f⁻¹𝒪_Y`-algebras in `Ext¹(NL_{X/Y}, ℳ)`**, Stacks 0GQ5,
 taken on the model of the small étale site of `X`. -/
 def modelExtClass
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
-    (P : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) M) :
-    ExtOne (J := smallEtaleModelTopology B S hS X.1) (modelBaseMap B S hS f)
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
+    (P : AlgebraExtension (J := SmallEtale.topology B S hS X.obj)
+        (inverseImageBaseMap B S hS f) M) :
+    ExtOne (J := smallEtaleModelTopology B S hS X.obj) (modelBaseMap B S hS f)
       (modelModule B S hS M) :=
-  extClass (J := smallEtaleModelTopology B S hS X.1)
-    ((siteRestriction (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X)
+  extClass (J := smallEtaleModelTopology B S hS X.obj)
+    ((siteRestriction (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X)
     (inverseImageBaseMap B S hS f) M).obj P)
 
 /-- **Naturality of the class.** A morphism of extensions along `φ : ℳ ⟶ 𝒩` carries the class
 of the source to the class of the target, pushed along `φ`. -/
 theorem modelExtClass_mapAlong
-    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
+    {M N : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
     {φ : M ⟶ N}
-    {P : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) M}
-    {Q : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) N}
-    (g : MapAlong (J := SmallEtale.topology B S hS X.1) φ P Q) :
+    {P : AlgebraExtension (J := SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) M}
+    {Q : AlgebraExtension (J := SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) N}
+    (g : MapAlong (J := SmallEtale.topology B S hS X.obj) φ P Q) :
     modelExtClass B S hS Q =
-      extOneMap (J := smallEtaleModelTopology B S hS X.1)
-        ((moduleRes (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X).inverse
-        (structureSheaf B S hS X.1 X.2)).map φ) (modelExtClass B S hS P) :=
-  extClass_mapAlong (J := smallEtaleModelTopology B S hS X.1)
-    (MapAlong.restrictVia (K := smallEtaleModelTopology B S hS X.1)
+      extOneMap (J := smallEtaleModelTopology B S hS X.obj)
+        ((moduleRes (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X).inverse
+        (structureSheaf B S hS X.obj X.property)).map φ) (modelExtClass B S hS P) :=
+  extClass_mapAlong (J := smallEtaleModelTopology B S hS X.obj)
+    (MapAlong.restrictVia (K := smallEtaleModelTopology B S hS X.obj)
       (G := (modelEquiv B S hS X).inverse)
-      (idRingComparison (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X)
+      (idRingComparison (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X)
         (inverseImageBaseMap B S hS f))
       (idModuleComparison _ _ _ M) (idModuleComparison _ _ _ N) (fun _ _ => rfl) g)
 
 /-- **Extensions with the same class are isomorphic.** -/
 theorem nonempty_iso_of_modelExtClass_eq
-    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.1)
-      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.1 X.2))}
-    {P Q : AlgebraExtension (J := SmallEtale.topology B S hS X.1) (inverseImageBaseMap B S hS f) M}
+    {M : SheafOfModules.{u} ((sheafCompose (SmallEtale.topology B S hS X.obj)
+      (forget₂ CommRingCat.{u} RingCat.{u})).obj (structureSheaf B S hS X.obj X.property))}
+    {P Q : AlgebraExtension (J :=
+        SmallEtale.topology B S hS X.obj) (inverseImageBaseMap B S hS f) M}
     (h : modelExtClass B S hS P = modelExtClass B S hS Q) : Nonempty (P ≅ Q) := by
-  have := isEquivalence_siteRestriction (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X)
+  have := isEquivalence_siteRestriction (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X)
     (inverseImageBaseMap B S hS f) M
-  obtain ⟨e⟩ := nonempty_iso_of_extClass_eq (J := smallEtaleModelTopology B S hS X.1) h
-  exact ⟨((siteRestriction (smallEtaleModelTopology B S hS X.1) (modelEquiv B S hS X)
+  obtain ⟨e⟩ := nonempty_iso_of_extClass_eq (J := smallEtaleModelTopology B S hS X.obj) h
+  exact ⟨((siteRestriction (smallEtaleModelTopology B S hS X.obj) (modelEquiv B S hS X)
     (inverseImageBaseMap B S hS f) M).asEquivalence.fullyFaithfulFunctor).preimageIso e⟩
 
 end AlgebraicGeometry.Space

@@ -153,13 +153,13 @@ theorem bijective_sum_app_of_isColimit_cofan {n : ℕ} {E N : SheafOfModules.{u}
     · exact fun h => absurd (Finset.mem_univ j) h
   refine Function.bijective_iff_has_inverse.2
     ⟨fun z i => (π i).val.app X z, fun y => funext fun i => ?_, fun z => ?_⟩
-  · show (π i).val.app X (∑ j, (p j).val.app X (y j)) = y i
+  · change (π i).val.app X (∑ j, (p j).val.app X (y j)) = y i
     rw [map_sum, Finset.sum_eq_single i]
     · exact congrFun (congrArg (fun φ : E ⟶ E => fun w => (φ.val.app X) w) (hfac1 i)) (y i)
     · intro j _ hji
       exact congrFun (congrArg (fun φ : E ⟶ E => fun w => (φ.val.app X) w) (hfac0 i j hji)) (y j)
     · exact fun h => absurd (Finset.mem_univ i) h
-  · show ∑ i, (p i).val.app X ((π i).val.app X z) = z
+  · change ∑ i, (p i).val.app X ((π i).val.app X z) = z
     have h := app_sum Finset.univ (fun i => π i ≫ p i) X z
     rw [htot] at h
     exact h.symm
@@ -182,7 +182,7 @@ theorem bijective_app_cofanDesc_iff {n : ℕ} {N M : SheafOfModules.{u} S}
       (fun y : Fin n → ToType (S.obj.obj X) => ∑ i, (p i).val.app X (toUnit X (y i))) =
       fun y : Fin n → ToType (S.obj.obj X) => ∑ i, y i • (q i).val.app X (unitOne X) := by
     funext y
-    show (Cofan.IsColimit.desc hN q).val.app X (∑ i, (p i).val.app X (toUnit X (y i))) = _
+    change (Cofan.IsColimit.desc hN q).val.app X (∑ i, (p i).val.app X (toUnit X (y i))) = _
     rw [map_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hqi := comp_cofanDesc p hN q i
@@ -239,9 +239,9 @@ private theorem exists_affineOpen_chart_map_eq (U : SmallEtale B S hS F)
     (z : (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS F).obj U)) :
     ∃ (O : (chartScheme U).affineOpens)
       (w : (BigFppfOver.toScheme B S hS).obj
-        ((SmallEtale.toOver B S hS F).obj (openChart B S hS F U O.1))),
+        ((SmallEtale.toOver B S hS F).obj (openChart B S hS F U O.val))),
       (BigFppfOver.toScheme B S hS).map
-        ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F U O.1)) w = z := by
+        ((SmallEtale.toOver B S hS F).map (openChartInclusion B S hS F U O.val)) w = z := by
   obtain ⟨-, ⟨O, hO, rfl⟩, hzO, -⟩ :=
     (chartScheme U).isBasis_affineOpens.exists_subset_of_mem_open
       (show z ∈ (⊤ : Set _) from trivial) isOpen_univ
@@ -256,12 +256,12 @@ theorem hasEnoughObjects_isAffine_over (W : SmallEtale B S hS F) :
       (fun T : Over W => IsAffine (chartScheme T.left)) := by
   intro T
   refine ⟨(chartScheme T.left).affineOpens,
-    fun O => Over.mk (openChartInclusion B S hS F T.left O.1 ≫ T.hom),
-    fun O => Over.homMk (openChartInclusion B S hS F T.left O.1) rfl, ?_, fun O => O.2⟩
+    fun O => Over.mk (openChartInclusion B S hS F T.left O.val ≫ T.hom),
+    fun O => Over.homMk (openChartInclusion B S hS F T.left O.val) rfl, ?_, fun O => O.property⟩
   rw [GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
   refine smallEtale_sieve_of_pointwise_covering B S hS F T.left _ fun z => ?_
   obtain ⟨O, w, hw⟩ := exists_affineOpen_chart_map_eq B S hS F T.left z
-  exact ⟨openChart B S hS F T.left O.1, openChartInclusion B S hS F T.left O.1,
+  exact ⟨openChart B S hS F T.left O.val, openChartInclusion B S hS F T.left O.val,
     Sieve.ofArrows_mk _ _ O, w, hw⟩
 
 /-! ### The restriction of a basis of sections along a morphism of affine charts -/
@@ -293,7 +293,7 @@ theorem chartRestrictBasis_apply (H : Modules.{u, u} B S hS F hF)
   let := chartAlgebra (hF := hF) f
   let := chartSectionsModule H f
   have := chartSections_isScalarTower H f
-  show sectionsBaseChange H f ((b.baseChange (chartRing B S hS F hF V)) i) = _
+  change sectionsBaseChange H f ((b.baseChange (chartRing B S hS F hF V)) i) = _
   rw [Module.Basis.baseChange_apply]
   exact chartBaseChange_one_tmul H f (b i)
 
@@ -322,7 +322,7 @@ theorem exists_isColimitCofanUnit_of_basis (H : Modules.{u, u} B S hS F hF)
   let sect : Fin s → (H.over W).sections := fun i =>
     PresheafOfModules.sectionsMk (fun T => H.val.map (T.unop.hom).op (b i)) (by
       intro T T' g
-      show H.val.map (g.unop.left).op (H.val.map (T.unop.hom).op (b i)) =
+      change H.val.map (g.unop.left).op (H.val.map (T.unop.hom).op (b i)) =
         H.val.map (T'.unop.hom).op (b i)
       rw [← PresheafOfModules.map_comp_apply, ← op_comp, Over.w g.unop])
   let q : ∀ _ : Fin s, SheafOfModules.unit (R.over W) ⟶ H.over W :=
@@ -360,7 +360,7 @@ theorem exists_isColimitCofanUnit_of_basis (H : Modules.{u, u} B S hS F hF)
       (hasEnoughObjects_isAffine_over B S hS F W) fun T hT => (hbij T hT).surjective
   have : IsIso φ := Stacks.SheafOfModules.isIso_of_isLocallyBijective φ
   exact ⟨fun i => Limits.Sigma.ι (fun _ : Fin s => SheafOfModules.unit (R.over W)) i ≫ φ,
-    ⟨IsColimit.ofIsoColimit hP (Cocones.ext (asIso φ) fun ⟨_⟩ => rfl)⟩⟩
+    ⟨IsColimit.ofIsoColimit hP (Cocone.ext (asIso φ) fun ⟨_⟩ => rfl)⟩⟩
 
 /-! ### Shrinking to a basic-open chart on which the sections are free -/
 
@@ -387,11 +387,11 @@ theorem exists_basicOpen_chart_basis (H : Modules.{u, u} B S hS F hF)
         (H.val.obj (op (openChart B S hS F V ((chartScheme V).basicOpen g))))) := by
   obtain ⟨κ, gf, hspan, hbas⟩ := hfree
   have hle : (⊤ : (chartScheme V).Opens) ≤
-      ⨆ f : (Set.range gf), (chartScheme V).basicOpen f.1 :=
+      ⨆ f : (Set.range gf), (chartScheme V).basicOpen f.val :=
     (isAffineOpen_top (chartScheme V)).self_le_iSup_basicOpen_iff.mpr hspan
   obtain ⟨f, hzf⟩ := TopologicalSpace.Opens.mem_iSup.mp
     (hle (show z ∈ (⊤ : (chartScheme V).Opens) from trivial))
-  obtain ⟨i, hi⟩ := f.2
+  obtain ⟨i, hi⟩ := f.property
   refine ⟨gf i, by rwa [hi], ?_⟩
   let := chartAlgebra (hF := hF)
     (openChartInclusion B S hS F V ((chartScheme V).basicOpen (gf i)))
@@ -462,7 +462,7 @@ theorem isFiniteLocallyFreeOfRank_of_chartwise (H : Modules.{u, u} B S hS F hF)
       exact Eq.trans (congrArg ⇑((BigFppfOver.toScheme B S hS).map
         ((SmallEtale.toOver B S hS F).map m)) hι) hz₂
     refine ⟨Σ V : SmallEtale B S hS F, {f : V ⟶ U // BasisChart B S hS F hF H s V},
-      fun i => i.1, fun i => i.2.1, ?_, fun i => i.2.2⟩
+      fun i => i.1, fun i => i.2.val, ?_, fun i => i.2.property⟩
     refine (SmallEtale.topology B S hS F).superset_covering ?_ hgen
     rintro Z g ⟨V, t, m, hm, rfl⟩
     refine Sieve.downward_closed _ ?_ t
@@ -489,8 +489,8 @@ theorem affineChartSieve_mem_topology (U : SmallEtale B S hS F) :
       SmallEtale.topology B S hS F U := by
   refine smallEtale_sieve_of_pointwise_covering B S hS F U _ fun z => ?_
   obtain ⟨O, w, hw⟩ := exists_affineOpen_chart_map_eq B S hS F U z
-  exact ⟨openChart B S hS F U O.1, openChartInclusion B S hS F U O.1,
-    ⟨_, 𝟙 _, _, O.2, Category.id_comp _⟩, w, hw⟩
+  exact ⟨openChart B S hS F U O.val, openChartInclusion B S hS F U O.val,
+    ⟨_, 𝟙 _, _, O.property, Category.id_comp _⟩, w, hw⟩
 
 /-- **A module cartesian on affine charts whose sections over every affine étale chart are
 finite locally free of rank `s` is finite locally free of rank `s`.**

@@ -147,16 +147,16 @@ theorem flatPullbackWeight_comp (C : ChowSituation.{u}) {X Y Z : Scheme.{u}}
         hf hg x (by rw [hdim, hk])
     have hexg : ∃ η : genericPoints
         ((integralComponentAt (g.base (f.base x))).comap g).subscheme,
-        ((integralComponentAt (g.base (f.base x))).comap g).subschemeι.base η.1 = f.base x :=
+        ((integralComponentAt (g.base (f.base x))).comap g).subschemeι.base η.val = f.base x :=
       exists_genericPoints_comap_integralComponentAt C sY sZ g hgbase s hg (f.base x)
         (by rw [hy, hk])
     have hexf : ∃ ζ : genericPoints ((integralComponentAt (f.base x)).comap f).subscheme,
-        ((integralComponentAt (f.base x)).comap f).subschemeι.base ζ.1 = x :=
+        ((integralComponentAt (f.base x)).comap f).subschemeι.base ζ.val = x :=
       exists_genericPoints_comap_integralComponentAt C sX sY f hfbase r hf x
         (by rw [hdim, hy])
     have hexc : ∃ ξ : genericPoints
         ((integralComponentAt ((f ≫ g).base x)).comap (f ≫ g)).subscheme,
-        ((integralComponentAt ((f ≫ g).base x)).comap (f ≫ g)).subschemeι.base ξ.1 = x :=
+        ((integralComponentAt ((f ≫ g).base x)).comap (f ≫ g)).subschemeι.base ξ.val = x :=
       exists_genericPoints_comap_integralComponentAt C sX sZ (f ≫ g) hbasec (r + s) hcomp x
         (by rw [hdimc, ← hk]; rfl)
     rw [flatPullbackWeight_eq_length_quotient_extendedMaximalIdeal C sY g (k + (s : ℤ))
@@ -203,15 +203,15 @@ theorem flatPullback_comp_apply (C : ChowSituation.{u}) {X Y Z : Scheme.{u}}
     (r s : ℕ) (hf : AlgebraicGeometry.RelativeDimension f r)
     (hg : AlgebraicGeometry.RelativeDimension g s) (k : ℤ) (c : CycleGroup C sZ k) (x : X) :
     (flatPullback C sX sY f hfbase r hf (k + (s : ℤ))
-          (flatPullback C sY sZ g hgbase s hg k c)).1 x =
+          (flatPullback C sY sZ g hgbase s hg k c)).val x =
       (flatPullback C sX sZ (f ≫ g) (by rw [Category.assoc, hgbase, hfbase]) (r + s)
-        (AlgebraicGeometry.RelativeDimension.comp_of_flat f g hf hg) k c).1 x := by
+        (AlgebraicGeometry.RelativeDimension.comp_of_flat f g hf hg) k c).val x := by
   have hpt : (f ≫ g).base x = g.base (f.base x) := rfl
   rw [flatPullback_apply, flatPullback_apply, flatPullback_apply, hpt]
-  by_cases hc : c.1 (g.base (f.base x)) = 0
+  by_cases hc : c.val (g.base (f.base x)) = 0
   · rw [hc, zero_mul, zero_mul, zero_mul]
   · have hk : relativeDimension C.dimensionFunction sZ (g.base (f.base x)) = k :=
-      (mem_cyclesOfDimension_iff_forall_point C sZ k c.1).1 c.2 _ hc
+      (mem_cyclesOfDimension_iff_forall_point C sZ k c.val).1 c.property _ hc
     rw [mul_assoc, flatPullbackWeight_comp C sX sY sZ f g hfbase hgbase r s hf hg k x hk]
 
 /-- **Stacks 02RD.** For flat morphisms `f : X ⟶ Y` and `g : Y ⟶ Z` of relative dimensions `r`

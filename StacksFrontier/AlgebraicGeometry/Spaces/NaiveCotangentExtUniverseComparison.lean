@@ -45,14 +45,22 @@ the universe `u` is an equivalence.  Every step is `R`-linear.
   exported as a declaration of its own.
 -/
 
+attribute [local instance high] AlgebraicGeometry.Space.modelWEqualsLocallyBijectiveULift
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+  AlgebraicGeometry.Space.modelHasSheafifyULift
+
+attribute [local instance] AlgebraicGeometry.Space.modelModulesEquiv_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
 universe w u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -66,10 +74,11 @@ variable (X : AlgebraicSpaces B S hS)
 
 /-- **The global functions of `𝒪_X` restricted to the model** of the small étale site. -/
 def modelRestrictGlobalSections :
-    GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)) →+*
+    GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
+        (structureSheaf B S hS X.obj X.property)) →+*
       GlobalSectionRing (modelRingSheaf B S hS X) where
-  toFun s := ⟨fun V => s.1 (op ((modelEquiv B S hS X).inverse.obj V.unop)),
-    fun {_ _} g => s.2 ((modelEquiv B S hS X).inverse.map g.unop).op⟩
+  toFun s := ⟨fun V => s.val (op ((modelEquiv B S hS X).inverse.obj V.unop)),
+    fun {_ _} g => s.property ((modelEquiv B S hS X).inverse.map g.unop).op⟩
   map_one' := rfl
   map_mul' _ _ := rfl
   map_zero' := rfl
@@ -84,25 +93,25 @@ section Linear
 variable {X : AlgebraicSpaces B S hS}
 
 /-- The ring of sections of `𝒪_X` over an object of the small étale site is commutative. -/
-instance (V : (SmallEtale B S hS X.1)ᵒᵖ) :
+instance (V : (SmallEtale B S hS X.obj)ᵒᵖ) :
     IsMulCommutative ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (structureSheaf B S hS X.1 X.2)).obj.obj V) :=
-  ⟨⟨fun a b => mul_comm (G := (structureSheaf B S hS X.1 X.2).obj.obj V) a b⟩⟩
+      (structureSheaf B S hS X.obj X.property)).obj.obj V) :=
+  ⟨⟨fun a b => mul_comm (G := (structureSheaf B S hS X.obj X.property).obj.obj V) a b⟩⟩
 
 /-- The ring of sections of the structure sheaf of the model over any of its objects is
 commutative. -/
-instance (V : (SmallModel.{u} (SmallEtale B S hS X.1))ᵒᵖ) :
+instance (V : (SmallModel.{u} (SmallEtale B S hS X.obj))ᵒᵖ) :
     IsMulCommutative ((modelRingSheaf B S hS X).obj.obj V) :=
-  ⟨⟨fun a b => mul_comm (G := (structureSheaf B S hS X.1 X.2).obj.obj
+  ⟨⟨fun a b => mul_comm (G := (structureSheaf B S hS X.obj X.property).obj.obj
     (op ((modelEquiv B S hS X).inverse.obj V.unop))) a b⟩⟩
 
 /-- Restriction of `(u + 1)`-modules to the model carries multiplication by a global function to
 multiplication by its restriction. -/
 theorem smallEtaleModelModulesEquivULift_map_globalSmul
     (s : GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (structureSheaf B S hS X.1 X.2)))
+      (structureSheaf B S hS X.obj X.property)))
     (M : SheafOfModules.{u + 1}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))) :
     (smallEtaleModelModulesEquivULift B S hS X).functor.map
         (globalSmul _ s M) =
       globalSmul _ (modelRestrictGlobalSections B S hS X s)
@@ -114,8 +123,8 @@ theorem smallEtaleModelModulesEquivULift_map_globalSmul
 multiplication by its restriction. -/
 theorem modelModulesEquiv_map_globalSmul
     (s : GlobalSectionRing (Stacks.SheafOfModules.Tensor.ringSheaf
-      (structureSheaf B S hS X.1 X.2)))
-    (M : Modules.{u, u} B S hS X.1 X.2) :
+      (structureSheaf B S hS X.obj X.property)))
+    (M : Modules.{u, u} B S hS X.obj X.property) :
     (modelModulesEquiv B S hS X).functor.map (globalSmul _ s M) =
       globalSmul _ (modelRestrictGlobalSections B S hS X s)
         ((modelModulesEquiv B S hS X).functor.obj M) := by
@@ -133,12 +142,12 @@ theorem modelULift_map_globalSmul (s : GlobalSectionRing (modelRingSheaf B S hS 
 
 variable {R : Type*} [CommRing R]
   (φ : R →+* GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)))
 
 /-- Restriction of `(u + 1)`-modules to the model is `R`-linear. -/
 theorem smallEtaleModelModulesEquivULift_functor_linear :
     letI : Linear R (SheafOfModules.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))) :=
       Stacks.SheafOfModules.linearOver _ φ
     letI : Linear R (SheafOfModules.{u + 1} (modelRingSheaf B S hS X)) :=
       Stacks.SheafOfModules.linearOver _ ((modelRestrictGlobalSections B S hS X).comp φ)
@@ -148,7 +157,7 @@ theorem smallEtaleModelModulesEquivULift_functor_linear :
 
 /-- Restriction of `u`-modules to the model is `R`-linear. -/
 theorem modelModulesEquiv_functor_linear :
-    letI : Linear R (Modules.{u, u} B S hS X.1 X.2) := Stacks.SheafOfModules.linearOver _ φ
+    letI : Linear R (Modules.{u, u} B S hS X.obj X.property) := Stacks.SheafOfModules.linearOver _ φ
     letI : Linear R (SheafOfModules.{u} (modelRingSheaf B S hS X)) :=
       Stacks.SheafOfModules.linearOver _ ((modelRestrictGlobalSections B S hS X).comp φ)
     (modelModulesEquiv B S hS X).functor.Linear R :=
@@ -180,7 +189,7 @@ of the unit module of the model. -/
 def smallEtaleModelULiftUnitIso :
     (smallEtaleModelModulesEquivULift B S hS X).functor.obj
         (Stacks.SheafOfModules.uliftUnit.{u + 1}
-          (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))) ≅
+          (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))) ≅
       (modelULift B S hS X).obj (SheafOfModules.unit (modelRingSheaf B S hS X)) :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (fun _ => Iso.refl _) (fun _ _ _ => rfl))
@@ -189,7 +198,7 @@ def smallEtaleModelULiftUnitIso :
 def modelModulesEquivUnitIso :
     (modelModulesEquiv B S hS X).functor.obj
         (SheafOfModules.unit
-          (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))) ≅
+          (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))) ≅
       SheafOfModules.unit (modelRingSheaf B S hS X) :=
   (SheafOfModules.fullyFaithfulForget _).preimageIso
     (PresheafOfModules.isoMk (fun _ => Iso.refl _) (fun _ _ _ => rfl))
@@ -202,7 +211,7 @@ section Comparison
 
 variable {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) {R : Type*} [CommRing R]
   (φ : R →+* GlobalSectionRing
-    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)))
 
 /-- **`Ext` out of `NL_{X/Y}` at the module universe `u + 1` is finite as soon as morphisms from
 the model complex into the shifted structure sheaf at the universe `u` are.**  The ring `R` acts
@@ -210,33 +219,34 @@ through `φ : R →+* Γ(X, 𝒪_X)` on both sides. -/
 theorem moduleFinite_naiveCotangentExt_of_moduleFinite_modelHom
     [HasDerivedCategory.{w}
       (SheafOfModules.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)))]
+        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)))]
     [IsNoetherianRing R] (i : ℤ)
-    (h : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+    (h : letI := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
       letI := HasDerivedCategory.standard (RestrictedModelModules B S hS X)
-      letI : Linear R (Modules.{u, u} B S hS X.1 X.2) := Stacks.SheafOfModules.linearOver _ φ
+      letI : Linear R (Modules.{u, u} B S hS X.obj X.property) :=
+          Stacks.SheafOfModules.linearOver _ φ
       Module.Finite R ((modelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj
         (DerivedCategory.Q.obj (modelNaiveCotangentComplex B S hS f)) ⟶
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj
           (SheafOfModules.unit _))⟦i⟧)) :
     letI : Linear R (SheafOfModules.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))) :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))) :=
       Stacks.SheafOfModules.linearOver _ φ
     Module.Finite R (DerivedCategory.Ext (DerivedCategory.Q.obj (naiveCotangentComplex B S hS f))
       ((DerivedCategory.singleFunctor _ 0).obj (Stacks.SheafOfModules.uliftUnit.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2)))) i) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.1 X.2)
+        (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property)))) i) := by
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS X.obj X.property)
   let := HasDerivedCategory.standard (RestrictedModelModules B S hS X)
   let := HasDerivedCategory.standard (SheafOfModules.{u + 1} (modelRingSheaf B S hS X))
   let φm := (modelRestrictGlobalSections B S hS X).comp φ
   let L1 : Linear R (SheafOfModules.{u + 1}
-      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))) :=
     Stacks.SheafOfModules.linearOver _ φ
   let L2 : Linear R (SheafOfModules.{u + 1} (modelRingSheaf B S hS X)) :=
     Stacks.SheafOfModules.linearOver _ φm
   let L3 : Linear R (SheafOfModules.{u} (modelRingSheaf B S hS X)) :=
     Stacks.SheafOfModules.linearOver _ φm
-  let L4 : Linear R (Modules.{u, u} B S hS X.1 X.2) := Stacks.SheafOfModules.linearOver _ φ
+  let L4 : Linear R (Modules.{u, u} B S hS X.obj X.property) := Stacks.SheafOfModules.linearOver _ φ
   let E' := smallEtaleModelModulesEquivULift B S hS X
   let U := modelULift B S hS X
   let E := modelModulesEquiv B S hS X
@@ -253,16 +263,16 @@ theorem moduleFinite_naiveCotangentExt_of_moduleFinite_modelHom
   let NL := naiveCotangentComplex B S hS f
   let NLm := modelNaiveCotangentComplex B S hS f
   let uX := Stacks.SheafOfModules.uliftUnit.{u + 1}
-    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.1 X.2))
+    (Stacks.SheafOfModules.Tensor.ringSheaf (structureSheaf B S hS X.obj X.property))
   let Om := SheafOfModules.unit (modelRingSheaf B S hS X)
   let OX := SheafOfModules.unit
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
   -- step 4: `Hom(K, 𝒪_X[i]) ≃ Hom(NL_model, 𝒪_model[i])`
   let EiD := E.inverse.mapDerivedCategory
   let eO : E.inverse.obj Om ≅ OX :=
     E.inverse.mapIso (modelModulesEquivUnitIso B S hS X).symm ≪≫ (E.unitIso.app OX).symm
   let eOi : EiD.obj (((DerivedCategory.singleFunctor _ 0).obj Om)⟦i⟧) ≅
-      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj OX)⟦i⟧ :=
+      ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj OX)⟦i⟧ :=
     (EiD.commShiftIso i).app _ ≪≫ (shiftFunctor _ i).mapIso
       ((E.inverse.mapDerivedCategorySingleFunctor 0).app Om ≪≫
         (DerivedCategory.singleFunctor _ 0).mapIso eO)
@@ -272,15 +282,15 @@ theorem moduleFinite_naiveCotangentExt_of_moduleFinite_modelHom
   let e4 : (DerivedCategory.Q.obj NLm ⟶ ((DerivedCategory.singleFunctor _ 0).obj Om)⟦i⟧) ≃ₗ[R]
       ((modelModulesEquiv B S hS X).inverse.mapDerivedCategory.obj
         (DerivedCategory.Q.obj (modelNaiveCotangentComplex B S hS f)) ⟶
-        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.1 X.2) 0).obj OX)⟦i⟧) :=
+        ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS X.obj X.property) 0).obj OX)⟦i⟧) :=
     (LinearEquiv.ofBijective _ hEi).trans (Linear.homCongr R (Iso.refl _) eOi)
   have h4 : Module.Finite R
       (DerivedCategory.Q.obj NLm ⟶ ((DerivedCategory.singleFunctor _ 0).obj Om)⟦i⟧) :=
     Module.Finite.equiv e4.symm
   -- step 3: raising the universe on the model
   let UD := U.mapDerivedCategory
-  have : EnoughInjectives (Modules.{u, u} B S hS X.1 X.2) :=
-    enoughInjectives_modules B S hS X.1 X.2
+  have : EnoughInjectives (Modules.{u, u} B S hS X.obj X.property) :=
+    enoughInjectives_modules B S hS X.obj X.property
   have : EnoughInjectives (RestrictedModelModules B S hS X) :=
     EnoughInjectives.of_equivalence E.inverse
   have : U.PreservesInjectiveObjects :=

@@ -69,7 +69,7 @@ namespace AlgebraicGeometry.RingedToposHom
 /-- **Stacks 0730.** The direct image of a sheaf of modules along a *flat* morphism of ringed
 topoi is injective whenever the sheaf is. -/
 @[stacks 0730, sga "4 V 4.9" "clause 3"]
-theorem pushforwardModules_injective {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+theorem pushforwardModules_injective {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify X.J AddCommGrpCat.{w}]

@@ -574,14 +574,14 @@ private lemma pointwiseLeftKanExtension_preservesCoproducts
 private noncomputable def extensionConeObj {C : Type u} [Category.{v} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] {P Q : ObjectProperty C}
-    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.1 ⟶ Y.1⟦(1 : ℤ)⟧)) : C :=
+    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.val ⟶ Y.val⟦(1 : ℤ)⟧)) : C :=
   Classical.choose (Pretriangulated.distinguished_cocone_triangle a.2.2)
 
 private noncomputable def extensionConeMor₁ {C : Type u} [Category.{v} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] {P Q : ObjectProperty C}
-    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.1 ⟶ Y.1⟦(1 : ℤ)⟧)) :
-    a.1.1⟦(1 : ℤ)⟧ ⟶ extensionConeObj a :=
+    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.val ⟶ Y.val⟦(1 : ℤ)⟧)) :
+    a.1.val⟦(1 : ℤ)⟧ ⟶ extensionConeObj a :=
   Classical.choose (by
     dsimp [extensionConeObj]
     exact Classical.choose_spec (Pretriangulated.distinguished_cocone_triangle a.2.2))
@@ -589,8 +589,8 @@ private noncomputable def extensionConeMor₁ {C : Type u} [Category.{v} C]
 private noncomputable def extensionConeMor₂ {C : Type u} [Category.{v} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] {P Q : ObjectProperty C}
-    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.1 ⟶ Y.1⟦(1 : ℤ)⟧)) :
-    extensionConeObj a ⟶ a.2.1.1⟦(1 : ℤ)⟧ :=
+    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.val ⟶ Y.val⟦(1 : ℤ)⟧)) :
+    extensionConeObj a ⟶ a.2.1.val⟦(1 : ℤ)⟧ :=
   Classical.choose (by
     dsimp [extensionConeObj, extensionConeMor₁]
     exact Classical.choose_spec
@@ -600,7 +600,7 @@ private noncomputable def extensionConeMor₂ {C : Type u} [Category.{v} C]
 private lemma extensionCone_distinguished {C : Type u} [Category.{v} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] {P Q : ObjectProperty C}
-    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.1 ⟶ Y.1⟦(1 : ℤ)⟧)) :
+    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.val ⟶ Y.val⟦(1 : ℤ)⟧)) :
       Pretriangulated.Triangle.mk a.2.2 (extensionConeMor₁ a) (extensionConeMor₂ a) ∈
       Pretriangulated.distinguishedTriangles := by
   dsimp [extensionConeObj, extensionConeMor₁, extensionConeMor₂]
@@ -610,7 +610,7 @@ private lemma extensionCone_distinguished {C : Type u} [Category.{v} C]
 private noncomputable def extensionConeFamily {C : Type u} [Category.{v} C]
     [Preadditive C] [HasZeroObject C] [HasShift C ℤ] [∀ n : ℤ, (shiftFunctor C n).Additive]
     [Pretriangulated C] {P Q : ObjectProperty C}
-    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.1 ⟶ Y.1⟦(1 : ℤ)⟧)) : C :=
+    (a : Σ Y : Subtype P, Σ Z : Subtype Q, (Z.val ⟶ Y.val⟦(1 : ℤ)⟧)) : C :=
   (shiftFunctor C (-1)).obj (extensionConeObj a)
 
 private lemma essentiallySmall_extensionProduct_of_small
@@ -620,7 +620,7 @@ private lemma essentiallySmall_extensionProduct_of_small
     [ObjectProperty.Small.{v} P] [ObjectProperty.Small.{v} Q] :
     ObjectProperty.EssentiallySmall.{v} (ObjectProperty.extensionProduct P Q) := by
   classical
-  let α := Σ Y : Subtype P, Σ Z : Subtype Q, (Z.1 ⟶ Y.1⟦(1 : ℤ)⟧)
+  let α := Σ Y : Subtype P, Σ Z : Subtype Q, (Z.val ⟶ Y.val⟦(1 : ℤ)⟧)
   let E : α → C := fun a => extensionConeFamily a
   have : Small.{v} α := by infer_instance
   refine ⟨ObjectProperty.ofObj E, inferInstance, ?_⟩
@@ -683,7 +683,7 @@ private lemma essentiallySmall_shiftClosure
     ObjectProperty.EssentiallySmall.{v} (P.shiftClosure ℤ) := by
   classical
   obtain ⟨Q, hQ, hP⟩ := ObjectProperty.EssentiallySmall.exists_small_le'.{v} P
-  let E : Subtype Q × ℤ → C := fun a ↦ a.1.1⟦a.2⟧
+  let E : Subtype Q × ℤ → C := fun a ↦ a.1.val⟦a.2⟧
   have : Small.{v} (Subtype Q × ℤ) := inferInstance
   refine ⟨ObjectProperty.ofObj E, inferInstance, ?_⟩
   intro X hX

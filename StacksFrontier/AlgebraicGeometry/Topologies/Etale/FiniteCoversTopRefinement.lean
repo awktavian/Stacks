@@ -97,22 +97,22 @@ theorem exists_finite_subfamily_coversTop
       (∀ i, P (f i)) ∧ (topology B S hS).CoversTop V := by
   classical
   have hopen : ∀ i : P.uncurry,
-      IsOpen (Set.range ((toScheme B S hS).map i.1.2)) := fun i =>
-    isOpen_range_toScheme_map B S hS i.1.2
+      IsOpen (Set.range ((toScheme B S hS).map i.val.2)) := fun i =>
+    isOpen_range_toScheme_map B S hS i.val.2
   have hcover : (Set.univ : Set ((toScheme B S hS).obj (final B S hS))) ⊆
-      ⋃ i : P.uncurry, Set.range ((toScheme B S hS).map i.1.2) := by
+      ⋃ i : P.uncurry, Set.range ((toScheme B S hS).map i.val.2) := by
     intro x _
     obtain ⟨W, g, ⟨Z, a, p, hp, rfl⟩, y, rfl⟩ := exists_mem_arrows_mem_range B S hS hP x
     refine Set.mem_iUnion.2 ⟨⟨⟨Z, p⟩, hp⟩, (toScheme B S hS).map a y, ?_⟩
     rw [Functor.map_comp]
     rfl
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover _ hopen hcover
-  refine ⟨{i : P.uncurry // i ∈ t}, inferInstance, fun j => j.1.1.1, fun j => j.1.1.2,
-    fun j => j.1.2, ?_⟩
+  refine ⟨{i : P.uncurry // i ∈ t}, inferInstance, fun j => j.val.val.1, fun j => j.val.val.2,
+    fun j => j.val.property, ?_⟩
   refine ((topology B S hS).coversTop_iff_of_isTerminal _ (finalIsTerminal B S hS) _).2 ?_
   refine mem_topology_of_jointlySurjective fun x => ?_
   obtain ⟨i, hit, hx⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
-  exact ⟨i.1.1, i.1.2, ⟨⟨i, hit⟩, ⟨𝟙 _⟩⟩, hx⟩
+  exact ⟨i.val.1, i.val.2, ⟨⟨i, hit⟩, ⟨𝟙 _⟩⟩, hx⟩
 
 /-- **The finite-refinement proviso for an affine `S`**, which is the case the induction of
 Stacks 08HE (2) ⇒ (1) reaches through its locality reduction: an affine scheme is quasi-compact. -/

@@ -53,16 +53,25 @@ functors `Mod(O) ⥤ Mod(O)`
 `I ⊗_O - ≅ ((O₀ ⊗_O -) ⊗_{O₀} I₀)|_O`.
 
 Its component at `M` is the sheafified sectionwise cancellation
-`I₀ ⊗_{O₀} (O₀ ⊗_O M) ≅ I ⊗_O M`. -/
+`I₀ ⊗_{O₀} (O₀ ⊗_O M) ≅ I ⊗_O M`, stated for `Stacks.FlatChangeOfRings.extendScalars`, followed by
+the comparison `Deformation.ComplexLift.extensionOfScalarsIsoChangeOfRings` of the sheafification
+that functor ends with, Mathlib's, with the sealed one extension of scalars ends with. -/
 def idealLeftTensorIso :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u', v', u, u, u} O).obj (restrictIdeal f I₀) ≅
       extensionOfScalars f ⋙
         (Stacks.SheafOfModules.Tensor.sheafTensor.{u', v', u, u, u} O₀).obj I₀ ⋙
           SheafOfModules.restrictScalars (ringSheafMapOf J f) :=
-  NatIso.ofComponents
+  (NatIso.ofComponents
     (fun M ↦ (Stacks.Cohomology.MixedDerivedTensor.tensorBaseChangeLinearIso f M).app I₀)
     (fun {_ _} γ ↦
-      Stacks.Cohomology.MixedDerivedTensor.tensorBaseChangeLinearIso_naturality_snd f γ I₀)
+      Stacks.Cohomology.MixedDerivedTensor.tensorBaseChangeLinearIso_naturality_snd f γ I₀) :
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u', v', u, u, u} O).obj (restrictIdeal f I₀) ≅
+      Stacks.FlatChangeOfRings.extendScalars f ⋙
+        (Stacks.SheafOfModules.Tensor.sheafTensor.{u', v', u, u, u} O₀).obj I₀ ⋙
+          SheafOfModules.restrictScalars (ringSheafMapOf J f)) ≪≫
+    Functor.isoWhiskerRight (extensionOfScalarsIsoChangeOfRings f).symm
+      ((Stacks.SheafOfModules.Tensor.sheafTensor.{u', v', u, u, u} O₀).obj I₀ ⋙
+        SheafOfModules.restrictScalars (ringSheafMapOf J f))
 
 /-- **The projection formula, with the ideal in the right-hand tensor slot.** The isomorphism of
 functors `Mod(O) ⥤ Mod(O)`

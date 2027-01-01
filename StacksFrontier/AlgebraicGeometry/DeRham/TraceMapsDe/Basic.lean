@@ -125,7 +125,7 @@ private lemma flip_coeff (d : Fin 2 →₀ ℕ) (p : B) :
   induction p using MvPolynomial.induction_on' with
   | monomial e c =>
       rw [flip_monomial]
-      simp only [MvPolynomial.coeff_smul, MvPolynomial.coeff_monomial]
+      simp only [AddMonoidAlgebra.coeff_smul_apply, MvPolynomial.coeff_monomial]
       split_ifs <;> simp [*]
   | add p q hp hq =>
       simp only [map_add, MvPolynomial.coeff_add, hp, hq]

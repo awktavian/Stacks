@@ -152,7 +152,7 @@ omit hΦ [Abelian C] [∀ i, (Φ i).Additive] [∀ i, PreservesFiniteLimits (Φ 
 `s`. -/
 theorem map_pow_apply (i : ι) (j : ℕ) (x : (Φ i).obj M) :
     (Φ i).map (s ^ j).asHom x = ((Φ i).map s.asHom).hom^[j] x := by
-  rw [← Module.End.pow_apply, ← hom_map_pow]
+  rw [← pow_apply_eq_iterate, ← hom_map_pow]
 
 /-- **The cokernels of the powers of `s` form a filtration with steps `coker s`**: if on every
 fibre the kernel of the `j`-th power of `s` lies in the image of `s`, then
@@ -217,7 +217,7 @@ theorem exists_map_eq_of_finrank {K : Type*} [Field K] {ι : Type*} {C : Type*} 
     ∃ y, (Φ i).map s.asHom y = x := by
   exact Module.End.exists_apply_eq_of_pow_apply_eq_zero_of_finrank_ker_eq_one
     (hom_map_pow_finrank_eq_zero (Φ i) s (hdim i) hs) (hker i)
-    (by rwa [hdim i]) (by rwa [Module.End.pow_apply])
+    (by rwa [hdim i]) (by rwa [pow_apply_eq_iterate])
 
 section Ext
 

@@ -263,6 +263,84 @@ end Generic
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_presheaf_elementaryDistinguishedSquareGluing
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Pullbacks in over categories of presheaves on the big fppf site (instance search times out
+without this shortcut). -/
+local instance (priority := high) hasPullback_overPresheaf_elementaryDistinguishedSquareGluing
+    {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {X Y Z : Over P} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  haveI : HasLimitsOfShape WalkingCospan (Over P) := Over.hasLimitsOfShape_of_isConnected
+  HasLimitsOfShape.has_limit _
+
+/-- Limits of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasLimits_presheaf_elementaryDistinguishedSquareGluing :
+    HasLimitsOfSize.{u, u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Limits of sheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasLimits_sheaf_elementaryDistinguishedSquareGluing :
+    HasLimitsOfSize.{u, u} (Sheaf (BigFppfOver.topology B S hS) (Type u)) := inferInstance
+
+/-- Finite limits of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasFiniteLimits_presheaf_elementaryDistinguishedSquareGluing :
+    HasFiniteLimits ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Products of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasProducts_presheaf_elementaryDistinguishedSquareGluing :
+    HasProducts.{u} ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+/-- Discrete limits of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high)
+    hasLimitsOfShape_discrete_presheaf_elementaryDistinguishedSquareGluing
+    (K : Type u) : HasLimitsOfShape (Discrete K) ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  (hasProducts_presheaf_elementaryDistinguishedSquareGluing B S hS).hasLimitsOfShape_discrete K
+
+/-- Finite limits of sheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasFiniteLimits_sheaf_elementaryDistinguishedSquareGluing :
+    HasFiniteLimits (Sheaf (BigFppfOver.topology B S hS) (Type u)) := inferInstance
+
+/-- Products of sheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasProducts_sheaf_elementaryDistinguishedSquareGluing :
+    HasProducts.{u} (Sheaf (BigFppfOver.topology B S hS) (Type u)) := inferInstance
+
+/-- Discrete limits of sheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high)
+    hasLimitsOfShape_discrete_sheaf_elementaryDistinguishedSquareGluing
+    (K : Type u) :
+    HasLimitsOfShape (Discrete K) (Sheaf (BigFppfOver.topology B S hS) (Type u)) :=
+  (hasProducts_sheaf_elementaryDistinguishedSquareGluing B S hS).hasLimitsOfShape_discrete K
+
+/-- Pullbacks of sheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullbacks_sheaf_elementaryDistinguishedSquareGluing :
+    HasPullbacks (Sheaf (BigFppfOver.topology B S hS) (Type u)) := inferInstance
+
+/-- Pullbacks of sheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullback_sheaf_elementaryDistinguishedSquareGluing
+    {X Y Z : Sheaf (BigFppfOver.topology B S hS) (Type u)} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
+
+/-- Strict initial objects of sheaves on the big fppf site (instance search times out without
+this shortcut). -/
+local instance (priority := high)
+    hasStrictInitialObjects_sheaf_elementaryDistinguishedSquareGluing :
+    HasStrictInitialObjects (Sheaf (BigFppfOver.topology B S hS) (Type u)) := inferInstance
+
 /-! ### Elementary facts about morphisms of algebraic spaces -/
 
 /-- An open immersion is an isomorphism onto its range. -/
@@ -293,8 +371,8 @@ private def openComplementSubspace
 points. -/
 private theorem pointsMap_openComplement
     {Z X : AlgebraicSpaces B S hS} (i : Z ⟶ X) (hi : IsClosedImmersion B S hS i.hom) :
-    Set.range (pointsMap B S hS (openComplementSubspace B S hS i hi).1.toFunctor
-        (openComplementSubspace B S hS i hi).1.ι) =
+    Set.range (pointsMap B S hS (openComplementSubspace B S hS i hi).val.toFunctor
+        (openComplementSubspace B S hS i hi).val.ι) =
       (Set.range (pointsMap B S hS Z.obj i.hom))ᶜ := by
   rw [← openSubspacesOrderIso_apply B S hS X.obj X.property (openComplementSubspace B S hS i hi)]
   simp only [openComplementSubspace, OrderIso.apply_symm_apply]
@@ -312,8 +390,8 @@ private def offDiagonalAlgebraicSpace
   let d : X ⟶ P := ObjectProperty.homMk (pullback.diagonal f.hom)
   have hd : IsClosedImmersion B S hS d.hom := hfsep
   let O := openComplementSubspace B S hS d hd
-  let D : AlgebraicSpaces B S hS := ⟨O.1.toFunctor, O.2.1⟩
-  exact ⟨D, ObjectProperty.homMk O.1.ι, O.2.2, pointsMap_openComplement B S hS d hd⟩
+  let D : AlgebraicSpaces B S hS := ⟨O.val.toFunctor, O.property.1⟩
+  exact ⟨D, ObjectProperty.homMk O.val.ι, O.property.2, pointsMap_openComplement B S hS d hd⟩
 
 /-- A morphism of algebraic spaces out of one with no points is unique. -/
 private theorem hom_ext_of_isEmpty_points
@@ -340,31 +418,31 @@ private def finiteCoproductAlgebraicSpaces
           (fun b => (algebraicSpacesToSheaf B S hS).map (ι b))) := by
   classical
   let J := BigFppfOver.topology B S hS
-  let Fsh : I → Sheaf J (Type u) := fun b => ⟨(F b).1, (F b).2.isSheaf⟩
+  let Fsh : I → Sheaf J (Type u) := fun b => ⟨(F b).obj, (F b).property.isSheaf⟩
   let D := Discrete.functor Fsh
   let E := colimit.cocone (D ⋙ sheafToPresheaf J (Type u))
   let G := Sheaf.sheafifyCocone E
   have hG : IsColimit G := Sheaf.isColimitSheafifyCocone E (colimit.isColimit _)
-  let A : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u := fun b => (F b).1
-  have hA : ∀ b, IsAlgebraicSpace B S hS (A b) := fun b => (F b).2
+  let A : I → (BigFppfOver B S hS)ᵒᵖ ⥤ Type u := fun b => (F b).obj
+  have hA : ∀ b, IsAlgebraicSpace B S hS (A b) := fun b => (F b).property
   have hAlg := isAlgebraicSpace_finiteCoproduct B S hS A hA G.pt
     (fun b => G.ι.app (Discrete.mk b)) hG
   let W : AlgebraicSpaces B S hS := ⟨G.pt.obj, hAlg⟩
   let ι (b : I) : F b ⟶ W := ObjectProperty.homMk (G.ι.app (Discrete.mk b)).hom
   refine ⟨W, ι, ?_, hG⟩
   refine Cofan.IsColimit.mk (Cofan.mk W ι) (fun s => ?_) ?_ ?_
-  · let Z : Sheaf J (Type u) := ⟨s.pt.1, s.pt.2.isSheaf⟩
+  · let Z : Sheaf J (Type u) := ⟨s.pt.obj, s.pt.property.isSheaf⟩
     let f : D ⟶ (Functor.const (Discrete I)).obj Z :=
       Discrete.natTrans (fun b => ⟨(s.ι.app b).hom⟩)
     exact ObjectProperty.homMk ((hG.desc (Cocone.mk Z f)).hom)
   · intro s b
-    let Z : Sheaf J (Type u) := ⟨s.pt.1, s.pt.2.isSheaf⟩
+    let Z : Sheaf J (Type u) := ⟨s.pt.obj, s.pt.property.isSheaf⟩
     let f : D ⟶ (Functor.const (Discrete I)).obj Z :=
       Discrete.natTrans (fun j => ⟨(s.ι.app j).hom⟩)
     exact ObjectProperty.hom_ext _
       (congrArg (fun g => g.hom) (hG.fac (Cocone.mk Z f) (Discrete.mk b)))
   · intro s m hm
-    let Z : Sheaf J (Type u) := ⟨s.pt.1, s.pt.2.isSheaf⟩
+    let Z : Sheaf J (Type u) := ⟨s.pt.obj, s.pt.property.isSheaf⟩
     let f : D ⟶ (Functor.const (Discrete I)).obj Z :=
       Discrete.natTrans (fun j => ⟨(s.ι.app j).hom⟩)
     let c : Cocone D := Cocone.mk Z f
@@ -971,7 +1049,7 @@ private theorem exists_sheafPushout_isAlgebraicSpace
       cases a <;> cases b
       exacts [hetid (E.obj U), hf', hi, hv₁]
     change IsEtale B S hS ((Sigma.ι RParts (a, b) ≫ s).hom)
-    simp only [s, Sigma.ι_desc]
+    simp only [s, Sigma.ι_comp_desc]
     exact isEtale_comp B S hS hr₁ (hxs a)
   have htEt : IsEtale B S hS t.hom := by
     refine isEtale_of_finite_coproduct B S hS hRParts hR hX
@@ -981,7 +1059,7 @@ private theorem exists_sheafPushout_isAlgebraicSpace
       cases a <;> cases b
       exacts [hetid (E.obj U), hi, hf', hv₂]
     change IsEtale B S hS ((Sigma.ι RParts (a, b) ≫ t).hom)
-    simp only [t, Sigma.ι_desc]
+    simp only [t, Sigma.ι_comp_desc]
     exact isEtale_comp B S hS hr₂ (hxs b)
   have hquotRes := isAlgebraicSpace_quotient_of_etale B S hS rel
     (show IsEtale B S hS rel.source.left by rwa [hsr])
@@ -990,9 +1068,9 @@ private theorem exists_sheafPushout_isAlgebraicSpace
     constructor
     intro Y a b hab
     apply hQ.hom_ext
-    · simpa [q, coprod.inr_desc] using
+    · simpa only [q, ← Category.assoc, coprod.inr_desc] using
         congrArg (fun k => (coprod.inr : E.obj V ⟶ X) ≫ k) hab
-    · simpa [q, coprod.inl_desc] using
+    · simpa only [q, ← Category.assoc, coprod.inl_desc] using
         congrArg (fun k => (coprod.inl : E.obj U ⟶ X) ≫ k) hab
   have hkr : IsKernelPair q (E.map (ObjectProperty.homMk rel.target.left : Rsp ⟶ Xsp))
       (E.map (ObjectProperty.homMk rel.source.left : Rsp ⟶ Xsp)) := by

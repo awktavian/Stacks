@@ -124,9 +124,12 @@ def pullbackFiberπ {V : s.base.C} {x : s.C} (h : V ⟶ s.p.obj x) :
   Functor.IsPreFibered.pullbackMap (p := s.p) (rfl : s.p.obj x = s.p.obj x) h
 
 /-- The chosen map `pullbackFiberπ s h` is cartesian over `h`. -/
-instance isCartesian_pullbackFiberπ {V : s.base.C} {x : s.C} (h : V ⟶ s.p.obj x) :
+theorem isCartesian_pullbackFiberπ {V : s.base.C} {x : s.C} (h : V ⟶ s.p.obj x) :
     s.p.IsCartesian h (pullbackFiberπ s h) :=
   Functor.IsPreFibered.pullbackMap.IsCartesian (p := s.p) _ h
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.FibredCategorySituation.isCartesian_pullbackFiberπ
 
 include hA in
 /-- A morphism `g : A_{n,V} ⟶ x` whose image in `Hom(V, p(x))` is `h` lies over `h`. -/
@@ -143,12 +146,12 @@ def pointHomFibreEquiv {V : s.base.C} {x : s.C} (h : V ⟶ s.p.obj x) (n : Simpl
       ULift.{max w uD vD uC vC}
         ((Functor.Fiber.inducedFunctor (Functor.congr_obj hA V)).obj n ⟶ pullbackFiber s h) where
   toFun g :=
-    ⟨⟨@Functor.IsCartesian.map _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _ g.1.down
-      (isHomLift_of_pointHomSSetProj s hA (n := n) g.1.down
-        (congrArg ULift.down g.2 : eqToHom _ ≫ s.p.map g.1.down = h)),
-      @Functor.IsCartesian.map_isHomLift _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _ g.1.down
-      (isHomLift_of_pointHomSSetProj s hA (n := n) g.1.down
-        (congrArg ULift.down g.2 : eqToHom _ ≫ s.p.map g.1.down = h))⟩⟩
+    ⟨⟨@Functor.IsCartesian.map _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _ g.val.down
+      (isHomLift_of_pointHomSSetProj s hA (n := n) g.val.down
+        (congrArg ULift.down g.property : eqToHom _ ≫ s.p.map g.val.down = h)),
+      @Functor.IsCartesian.map_isHomLift _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _ g.val.down
+      (isHomLift_of_pointHomSSetProj s hA (n := n) g.val.down
+        (congrArg ULift.down g.property : eqToHom _ ≫ s.p.map g.val.down = h))⟩⟩
   invFun g := ⟨⟨Functor.Fiber.fiberInclusion.map g.down ≫ pullbackFiberπ s h⟩, by
     have h1 := IsHomLift.fac' s.p (𝟙 V) (Functor.Fiber.fiberInclusion.map g.down)
     have h2 := IsHomLift.fac' s.p h (pullbackFiberπ s h)
@@ -163,9 +166,9 @@ def pointHomFibreEquiv {V : s.base.C} {x : s.C} (h : V ⟶ s.p.obj x) (n : Simpl
       simp
     exact key _ _ _ _ _ _ _⟩
   left_inv g := by
-    have := isHomLift_of_pointHomSSetProj s hA (n := n) g.1.down
-      (congrArg ULift.down g.2 : eqToHom _ ≫ s.p.map g.1.down = h)
-    exact Subtype.ext (ULift.ext (Functor.IsCartesian.fac s.p h (pullbackFiberπ s h) g.1.down))
+    have := isHomLift_of_pointHomSSetProj s hA (n := n) g.val.down
+      (congrArg ULift.down g.property : eqToHom _ ≫ s.p.map g.val.down = h)
+    exact Subtype.ext (ULift.ext (Functor.IsCartesian.fac s.p h (pullbackFiberπ s h) g.val.down))
   right_inv g := ULift.ext (Functor.Fiber.hom_ext (Functor.IsCartesian.map_uniq s.p h
     (pullbackFiberπ s h) _ (Functor.Fiber.fiberInclusion.map g.down) rfl).symm)
 
@@ -179,23 +182,23 @@ def pointHomFibreIso {V : s.base.C} {x : s.C} (h : V ⟶ s.p.obj x) :
     apply ULift.ext
     apply Functor.Fiber.hom_ext
     have := isHomLift_obj_map s hA V f.unop
-    have hg := isHomLift_of_pointHomSSetProj s hA (n := n.unop) g.1.down
-      (congrArg ULift.down g.2 : eqToHom _ ≫ s.p.map g.1.down = h)
+    have hg := isHomLift_of_pointHomSSetProj s hA (n := n.unop) g.val.down
+      (congrArg ULift.down g.property : eqToHom _ ≫ s.p.map g.val.down = h)
     have hg' := isHomLift_of_pointHomSSetProj s hA (n := m.unop)
-      ((A.obj V).map f.unop ≫ g.1.down)
+      ((A.obj V).map f.unop ≫ g.val.down)
       (congrArg ULift.down
-        ((Stacks.ChaoticSite.constFibre (pointHomSSetProj s hA V x) ⟨h⟩).map f g).2 :
-        eqToHom _ ≫ s.p.map ((A.obj V).map f.unop ≫ g.1.down) = h)
+        ((Stacks.ChaoticSite.constFibre (pointHomSSetProj s hA V x) ⟨h⟩).map f g).property :
+        eqToHom _ ≫ s.p.map ((A.obj V).map f.unop ≫ g.val.down) = h)
     have hmap := @Functor.IsCartesian.map_isHomLift _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _
-      g.1.down hg
+      g.val.down hg
     change @Functor.IsCartesian.map _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _
-        ((A.obj V).map f.unop ≫ g.1.down) hg' =
+        ((A.obj V).map f.unop ≫ g.val.down) hg' =
       (A.obj V).map f.unop ≫
-        @Functor.IsCartesian.map _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _ g.1.down hg
+        @Functor.IsCartesian.map _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _ g.val.down hg
     refine (@Functor.IsCartesian.map_uniq _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _
-      ((A.obj V).map f.unop ≫ g.1.down) hg' _ inferInstance ?_).symm
+      ((A.obj V).map f.unop ≫ g.val.down) hg' _ inferInstance ?_).symm
     rw [Category.assoc, @Functor.IsCartesian.fac _ _ _ _ s.p _ _ _ _ h (pullbackFiberπ s h) _ _
-      g.1.down hg])
+      g.val.down hg])
 
 variable (hres : ∀ (V : s.base.C) (W : s.p.Fiber V),
   ∃ f : (Functor.Fiber.inducedFunctor (Functor.congr_obj hA V)).op ⋙ yoneda.obj W ⟶
@@ -236,7 +239,7 @@ def sigmaYonedaIndexFibreIso {ι : Type (max w uD vD uC vC)} (x : ι → s.C) (V
     Stacks.ChaoticSite.constFibre (sigmaYonedaIndex s A x V) i ≅ pointHomSSet s A V (x i) :=
   NatIso.ofComponents (fun n => Equiv.toIso
     { toFun := fun g => cast (congrArg
-        (fun j => ULift.{max w uD vD uC} ((A.obj V).obj n.unop ⟶ x j)) g.2) g.1.2
+        (fun j => ULift.{max w uD vD uC} ((A.obj V).obj n.unop ⟶ x j)) g.property) g.val.2
       invFun := fun g => ⟨⟨i, g⟩, rfl⟩
       left_inv := by rintro ⟨⟨j, g⟩, rfl⟩; rfl
       right_inv := fun _ => rfl }) (fun {n m} f => by

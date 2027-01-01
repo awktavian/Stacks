@@ -237,11 +237,11 @@ theorem not_fg_yIdeal : ¬ (yIdeal g).FG := by
       have : x ∈ yIdeal g := hs ▸ Ideal.subset_span hx
       exact this)
   choose T hTy hxT using hmem
-  let T' : Finset (FibreRing g) := s.attach.biUnion fun x => T x.1 x.2
+  let T' : Finset (FibreRing g) := s.attach.biUnion fun x => T x.val x.property
   have hT'y : ∀ t ∈ T', ∃ b, y g b = t := by
     intro t ht
     obtain ⟨x, -, hx⟩ := Finset.mem_biUnion.1 ht
-    exact hTy x.1 x.2 hx
+    exact hTy x.val x.property hx
   choose! idx hidx using hT'y
   obtain ⟨a, ha⟩ := Infinite.exists_notMem_finset (T'.image idx ∪ g.roots.toFinset)
   have ha₁ : a ∉ T'.image idx := fun h => ha (Finset.mem_union_left _ h)

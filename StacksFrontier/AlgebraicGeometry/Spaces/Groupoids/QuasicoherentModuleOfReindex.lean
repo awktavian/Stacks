@@ -42,7 +42,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The cocycle law, written with composition. -/
 theorem TransitionCocycle.eq_comp {W V Z : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {a b : V ⟶ Z}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {a b : V ⟶ Z}
     {α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M}
     {P Q R : W ⟶ V} (h : TransitionCocycle B S hS M α P Q R) (ht : R ≫ a = P ≫ a)
     (hm : P ≫ b = Q ≫ a) (hs : R ≫ b = Q ≫ b) :
@@ -55,7 +55,7 @@ theorem TransitionCocycle.eq_comp {W V Z : AlgebraicSpaces B S hS}
 
 /-- The cocycle law, from its form written with composition. -/
 theorem TransitionCocycle.of_eq_comp {W V Z : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {a b : V ⟶ Z}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {a b : V ⟶ Z}
     {α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M} {P Q R : W ⟶ V}
     (h : ∀ (ht : R ≫ a = P ≫ a) (hm : P ≫ b = Q ≫ a) (hs : R ≫ b = Q ≫ b),
       modulePullbackReindex R α =
@@ -66,7 +66,8 @@ theorem TransitionCocycle.of_eq_comp {W V Z : AlgebraicSpaces B S hS}
     ((h ht hm hs).trans (transitionComposite_eq_comp M α P Q R ht hm hs).symm)
 
 /-- The unit law, written with `AlgebraicGeometry.Space.modulePullbackReindex`. -/
-theorem TransitionUnit.eq' {W V Z : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS Z.1 Z.2}
+theorem TransitionUnit.eq' {W V Z : AlgebraicSpaces B S hS}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     {a b : V ⟶ Z} {α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M}
     {e : W ⟶ V} (h : TransitionUnit B S hS M α e) (hab : e ≫ a = e ≫ b) :
     modulePullbackReindex e α = pullbackTransport M hab :=
@@ -74,7 +75,7 @@ theorem TransitionUnit.eq' {W V Z : AlgebraicSpaces B S hS} {M : Modules.{u, u} 
 
 /-- The unit law, from its form written with `AlgebraicGeometry.Space.modulePullbackReindex`. -/
 theorem TransitionUnit.of_eq' {W V Z : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {a b : V ⟶ Z}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {a b : V ⟶ Z}
     {α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M} {e : W ⟶ V}
     (h : ∀ hab : e ≫ a = e ≫ b, modulePullbackReindex e α = pullbackTransport M hab) :
     TransitionUnit B S hS M α e := fun hab =>
@@ -82,7 +83,7 @@ theorem TransitionUnit.of_eq' {W V Z : AlgebraicSpaces B S hS}
 
 /-- Reindexing along `f` is injective exactly where the inverse image along `f` is. -/
 theorem modulePullbackReindex_eq_iff {W V Z : AlgebraicSpaces B S hS}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {a b : V ⟶ Z} (f : W ⟶ V)
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {a b : V ⟶ Z} (f : W ⟶ V)
     (α β : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) :
     modulePullbackReindex f α = modulePullbackReindex f β ↔
       (modulePullback B S hS f).map α = (modulePullback B S hS f).map β := by
@@ -101,7 +102,7 @@ private theorem comp_assoc_congr {C : Type*} [Category C] {X Y Z T : C} (k : X �
 /-- **The cocycle law at a composed triple gives the equality of the reindexings of the two
 sides of the law at the triple.** -/
 theorem TransitionCocycle.transitionReindex_eq {W W' V Z : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS Z.1 Z.2) {a b : V ⟶ Z}
+    (F : Modules.{u, u} B S hS Z.obj Z.property) {a b : V ⟶ Z}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) {p q r : W ⟶ V}
     (ht : r ≫ a = p ≫ a) (hm : p ≫ b = q ≫ a) (hs : r ≫ b = q ≫ b) (k : W' ⟶ W)
     (h : TransitionCocycle B S hS F α (k ≫ p) (k ≫ q) (k ≫ r)) :
@@ -116,7 +117,7 @@ theorem TransitionCocycle.transitionReindex_eq {W W' V Z : AlgebraicSpaces B S h
 /-- **The equality of the reindexings of the two sides of the cocycle law at a triple gives the
 cocycle law at the composed triple.** -/
 theorem TransitionCocycle.of_transitionReindex_eq {W W' V Z : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS Z.1 Z.2) {a b : V ⟶ Z}
+    (F : Modules.{u, u} B S hS Z.obj Z.property) {a b : V ⟶ Z}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) {p q r : W ⟶ V}
     (ht : r ≫ a = p ≫ a) (hm : p ≫ b = q ≫ a) (hs : r ≫ b = q ≫ b) (k : W' ⟶ W)
     (h : transitionReindex B S hS F (transitionReindex B S hS F α r) k =
@@ -129,7 +130,7 @@ theorem TransitionCocycle.of_transitionReindex_eq {W W' V Z : AlgebraicSpaces B 
 /-- **The unit law along a composite gives the equality of the reindexings of the two sides of
 the law.** -/
 theorem TransitionUnit.transitionReindex_eq {W W' V Z : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS Z.1 Z.2) {a b : V ⟶ Z}
+    (F : Modules.{u, u} B S hS Z.obj Z.property) {a b : V ⟶ Z}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) {f : W ⟶ V}
     (hf : f ≫ a = f ≫ b) (k : W' ⟶ W) (h : TransitionUnit B S hS F α (k ≫ f)) :
     transitionReindex B S hS F (transitionReindex B S hS F α f) k =
@@ -140,7 +141,7 @@ theorem TransitionUnit.transitionReindex_eq {W W' V Z : AlgebraicSpaces B S hS}
 /-- **The equality of the reindexings of the two sides of the unit law gives the unit law along
 the composite.** -/
 theorem TransitionUnit.of_transitionReindex_eq {W W' V Z : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS Z.1 Z.2) {a b : V ⟶ Z}
+    (F : Modules.{u, u} B S hS Z.obj Z.property) {a b : V ⟶ Z}
     (α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) {f : W ⟶ V}
     (hf : f ≫ a = f ≫ b) (k : W' ⟶ W)
     (h : transitionReindex B S hS F (transitionReindex B S hS F α f) k =
@@ -153,7 +154,7 @@ end Predicates
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {A : AlgebraicSpaces B S hS} (Γ : GroupoidInAlgebraicSpaces B S hS A)
-  {Z V : AlgebraicSpaces B S hS} (ρ : Γ.objects ⟶ Z) (M : Modules.{u, u} B S hS Z.1 Z.2)
+  {Z V : AlgebraicSpaces B S hS} (ρ : Γ.objects ⟶ Z) (M : Modules.{u, u} B S hS Z.obj Z.property)
   {a b : V ⟶ Z} (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M)
   (τ : Γ.arrows ⟶ V) (ha : Γ.target ≫ ρ = τ ≫ a) (hb : τ ≫ b = Γ.source ≫ ρ)
 
@@ -257,7 +258,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **A morphism whose reindexings are transported identifications satisfies the cocycle
 law**, at a triple whose endpoints match in `U`. -/
 theorem transitionCocycle_of_descentTransport {U Y Z V W : AlgebraicSpaces B S hS} {π : U ⟶ Z}
-    {u : U ⟶ Y} {M : Modules.{u, u} B S hS Z.1 Z.2} {G : Modules.{u, u} B S hS Y.1 Y.2}
+    {u : U ⟶ Y} {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property}
     (ι : (modulePullback B S hS π).obj M ≅ (modulePullback B S hS u).obj G) {a b : V ⟶ Z}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) (P Q R : W ⟶ V)
     {xP yP xQ yQ xR yR : W ⟶ U}
@@ -286,7 +288,8 @@ theorem transitionCocycle_of_descentTransport {U Y Z V W : AlgebraicSpaces B S h
 /-- **A morphism whose reindexing along `e` is a transported identification of equal
 morphisms satisfies the unit law at `e`.** -/
 theorem transitionUnit_of_descentTransport {U Y Z V W : AlgebraicSpaces B S hS} {π : U ⟶ Z}
-    {u : U ⟶ Y} {M : Modules.{u, u} B S hS Z.1 Z.2} {G : Modules.{u, u} B S hS Y.1 Y.2}
+    {u : U ⟶ Y} {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {G : Modules.{u, u} B S hS Y.obj Y.property}
     (ι : (modulePullback B S hS π).obj M ≅ (modulePullback B S hS u).obj G) {a b : V ⟶ Z}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) (e : W ⟶ V)
     {x y : W ⟶ U} (ha : x ≫ π = e ≫ a) (hb : y ≫ π = e ≫ b) (h : x ≫ u = y ≫ u)

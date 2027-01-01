@@ -48,14 +48,19 @@ comparison `X'_T ≅ X_T` of the two base changes, in Remark 0DLI.
 * [Stacks Project, Tag 0DLI](https://stacks.math.columbia.edu/tag/0DLI)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pullbackModules_smallEtaleRingedToposHom_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.DerivedTensorProduct (hasTorAmplitudeCanonical_derivedModuleFiber
   hasTorAmplitudeCanonical_derivedModuleFiber_over_iff
   locallyHasFiniteTorDimension_of_stalkwise_family)
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -106,7 +111,7 @@ theorem locallyHasFiniteTorDimension_pull_of_isPullback {Z W V U : AlgebraicSpac
       ((derivedScalarRestriction B S hS p).obj
         (((smallEtaleDerivedPullbackData B S hS).pull φ).obj E)) := by
   -- a K-flat representative of `E` which is a sequential colimit of bounded above flat complexes
-  let K₀ : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ :=
+  let K₀ : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ :=
     DerivedCategory.Q.objPreimage E
   have := Stacks.SheafOfModules.KFlatResolution.hasColimitsOfShape_nat_ofSize
     (smallEtaleRingedTopos B S hS W).O
@@ -114,7 +119,7 @@ theorem locallyHasFiniteTorDimension_pull_of_isPullback {Z W V U : AlgebraicSpac
     Stacks.SheafOfModules.KFlatResolution.exists_resolution_colimit_ofSize
       (smallEtaleRingedTopos B S hS W).O K₀
   have hDn : HasColimit Dn := inferInstance
-  let K : CochainComplex (Modules.{u, u} B S hS W.1 W.2) ℤ := (Arrow.mk α).left
+  let K : CochainComplex (Modules.{u, u} B S hS W.obj W.property) ℤ := (Arrow.mk α).left
   let α' : K ⟶ K₀ := α
   have hQα : IsIso (DerivedCategory.Q.map α') := by
     rwa [DerivedCategory.isIso_Q_map_iff_quasiIso]
@@ -132,22 +137,22 @@ theorem locallyHasFiniteTorDimension_pull_of_isPullback {Z W V U : AlgebraicSpac
       (Stacks.commRingSheafToRingSheaf.{u, u + 1, u}
         (smallEtaleRingedTopos B S hS W).O)) ℤ from Dn) := hDn
   have hstalk : ∀ x, CochainComplex.KFlat.{u, u}
-      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS W.1 x W.2)
+      (((Stacks.sheafModuleFiberOfCommRing (etaleSitePoint B S hS W.obj x W.property)
         (smallEtaleRingedTopos B S hS W).O).mapHomologicalComplex
           (ComplexShape.up ℤ)).obj K) := fun x =>
     Stacks.kFlat_mapHomologicalComplex_sheafModuleFiber_colimit
-      (etaleSitePoint B S hS W.1 x W.2) (smallEtaleRingedTopos B S hS W).O _ hLE hflat
+      (etaleSitePoint B S hS W.obj x W.property) (smallEtaleRingedTopos B S hS W).O _ hLE hflat
   -- the objects of the small étale site of `W` on which `E` has bounded Tor amplitude
   have := isContinuous_smallBaseChange B S hS φ hg
   have hcov := GrothendieckTopology.coversTop_obj_subtype
-    (smallBaseChange B S hS φ hg) (SmallEtale.topology B S hS W.1)
-    (SmallEtale.topology B S hS Z.1) (coversTop_smallBaseChange B S hS φ hg) _ hE
+    (smallBaseChange B S hS φ hg) (SmallEtale.topology B S hS W.obj)
+    (SmallEtale.topology B S hS Z.obj) (coversTop_smallBaseChange B S hS φ hg) _ hE
   refine locallyHasFiniteTorDimension_of_stalkwise_family
     (Z := inverseImageRingedSite B S hS p) _ _
-    (t := fun V => Σ x : GeometricPoint B S hS Z.1,
-      (etaleSitePoint B S hS Z.1 x Z.2).fiber.obj V)
-    (fun V k => (etaleSitePoint B S hS Z.1 k.1 Z.2).over k.2)
-    (fun V => isConservativeFamilyOfPoints_etaleSitePointOver B S hS Z.2 V) ?_
+    (t := fun V => Σ x : GeometricPoint B S hS Z.obj,
+      (etaleSitePoint B S hS Z.obj x Z.property).fiber.obj V)
+    (fun V k => (etaleSitePoint B S hS Z.obj k.1 Z.property).over k.2)
+    (fun V => isConservativeFamilyOfPoints_etaleSitePointOver B S hS Z.property V) ?_
   intro U'
   refine ⟨(Sieve.ofObjects _ U').arrows, by rw [Sieve.generate_sieve]; exact hcov U', ?_⟩
   rintro V' g ⟨⟨W₀, a, b, hab⟩, ⟨k⟩⟩
@@ -159,12 +164,12 @@ theorem locallyHasFiniteTorDimension_pull_of_isPullback {Z W V U : AlgebraicSpac
   refine ⟨a, b, ?_⟩
   rintro ⟨x', r⟩
   -- the point of the small étale site of `W` lying under `x'`, on the slice over `W₀`
-  let qW : (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x') W.2).fiber.obj W' :=
+  let qW : (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x') W.property).fiber.obj W' :=
     (smallBaseChangeFiberMap B S hS φ hg x').app W₀
-      ((etaleSitePoint B S hS Z.1 x' Z.2).fiber.map k r)
+      ((etaleSitePoint B S hS Z.obj x' Z.property).fiber.map k r)
   have hX0 := hasTorAmplitudeCanonical_derivedModuleFiber
     (Y := (inverseImageRingedSite B S hS q).over W') _ _ a b hab'
-    ((etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x') W.2).over qW)
+    ((etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x') W.property).over qW)
   let eS : (derivedScalarRestriction B S hS q).obj E ≅
       DerivedCategory.Q.obj
         (((scalarRestriction B S hS q).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) :=
@@ -174,7 +179,7 @@ theorem locallyHasFiniteTorDimension_pull_of_isPullback {Z W V U : AlgebraicSpac
     (Functor.mapIso _ ((RingedSite.derivedRestriction _ W').mapIso eS)) a b).1 hX0
   have hX2 := (hasTorAmplitudeCanonical_derivedModuleFiber_over_iff
     (Z := inverseImageRingedSite B S hS q) W'
-    (etaleSitePoint B S hS W.1 (geometricPointMap φ.hom x') W.2) qW
+    (etaleSitePoint B S hS W.obj (geometricPointMap φ.hom x') W.property) qW
     (((scalarRestriction B S hS q).mapHomologicalComplex (ComplexShape.up ℤ)).obj K) a b).1 hX1
   have hX3 := (hasTorAmplitudeCanonical_scalarRestriction_stalk_iff B S hS q
     (geometricPointMap φ.hom x') K a b).1 hX2
@@ -194,7 +199,7 @@ theorem locallyHasFiniteTorDimension_pull_of_isPullback {Z W V U : AlgebraicSpac
     (Functor.mapIso _ ((RingedSite.derivedRestriction _ V').mapIso e2)) a b).2 ?_
   refine (hasTorAmplitudeCanonical_derivedModuleFiber_over_iff
     (Z := inverseImageRingedSite B S hS p) V'
-    (etaleSitePoint B S hS Z.1 x' Z.2) r _ a b).2 ?_
+    (etaleSitePoint B S hS Z.obj x' Z.property) r _ a b).2 ?_
   refine (hasTorAmplitudeCanonical_scalarRestriction_stalk_iff B S hS p x' _ a b).2 ?_
   let := HasDerivedCategory.standard (ModuleCat.{u} (structureStalkRing B S hS V
     (geometricPointMap p.hom x')))

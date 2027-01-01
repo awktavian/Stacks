@@ -43,6 +43,10 @@ All names are in the namespace `CategoryTheory.SimplicialSiteSituation`.
 * [Stacks Project, Tag 0D9B](https://stacks.math.columbia.edu/tag/0D9B)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits

@@ -346,9 +346,9 @@ displayed in the proof of the source. -/
 def genericFibreDivisorSections :
     Additive ((Γ(pullback U.hom (genericPointInclusion X), ⊤))ˣ) →+
       DirectSum ↥(closedPoints X)
-        fun x : closedPoints X => (integerSkyscraper.{u, v} X x.1).obj.obj (op U) where
+        fun x : closedPoints X => (integerSkyscraper.{u, v} X x.val).obj.obj (op U) where
   toFun a := directSumOfFiniteSupport
-    (fun x : closedPoints X => integerSkyscraperDivisor.{u, v} U x.1 a)
+    (fun x : closedPoints X => integerSkyscraperDivisor.{u, v} U x.val a)
     ((finite_support_integerSkyscraperDivisor.{u, v} U a).preimage
       Subtype.val_injective.injOn)
   map_zero' := DFinsupp.ext fun x => by
@@ -362,7 +362,7 @@ def genericFibreDivisorSections :
 @[simp]
 theorem genericFibreDivisorSections_apply
     (a : Additive ((Γ(pullback U.hom (genericPointInclusion X), ⊤))ˣ)) (x : closedPoints X) :
-    genericFibreDivisorSections.{u, v} U a x = integerSkyscraperDivisor.{u, v} U x.1 a :=
+    genericFibreDivisorSections.{u, v} U a x = integerSkyscraperDivisor.{u, v} U x.val a :=
   directSumOfFiniteSupport_apply _ _ x
 
 /-- **The sequence of Stacks 03RI is a complex, read on sections over an irreducible étale
@@ -378,7 +378,7 @@ theorem genericFibreDivisorSections_restrict_eq_zero (a : (Γ(U.left, ⊤))ˣ) :
       (pullback.fst U.hom (genericPointInclusion X)).appTop.hom.toMonoidHom a)) = 0 :=
   DFinsupp.ext fun x => by
     rw [genericFibreDivisorSections_apply.{u, v} U _ x,
-      integerSkyscraperDivisor_restrict_eq_zero.{u, v} U x.1 a, DFinsupp.zero_apply]
+      integerSkyscraperDivisor_restrict_eq_zero.{u, v} U x.val a, DFinsupp.zero_apply]
 
 end Sequence
 

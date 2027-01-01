@@ -47,9 +47,6 @@ the morphism of ringed topoi of **Stacks 0788** (2), with `g_! ⊣ g^{-1}` on sh
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 universe u w
 
 namespace AlgebraicGeometry.Stack.FlatFppf

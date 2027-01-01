@@ -236,15 +236,15 @@ private theorem isConstructible_preimage_of_isLocallyConstructible
   set φ := pointsMap B S hS (yoneda.obj U) f with hφ
   have hφcont : Continuous φ := continuous_pointsMap B S hS f
   have hφqc := (isSpectralMap_pointsMap_of_isQuasiCompactSpace B S hS hUalg hX hXqs
-    (isQuasiCompactSpace_yoneda_of_isAffine B S hS U hUaff) f).2
+    (isQuasiCompactSpace_yoneda_of_isAffine B S hS U hUaff) f).isCompact_preimage_of_isOpen
   -- The image of the chart is a quasi-compact open subset of the point space of `X`.
   have hCopen : IsOpen (Set.range φ) :=
     (isOpenMap_pointsMap_of_isEtale B S hS f hUalg hX hf).isOpen_range
   have hCcompact : IsCompact (Set.range φ) := isCompact_range hφcont
   set A : Subfunctor X :=
-    ((openSubspacesOrderIso B S hS X hX).symm ⟨Set.range φ, hCopen⟩).1 with hA'
+    ((openSubspacesOrderIso B S hS X hX).symm ⟨Set.range φ, hCopen⟩).val with hA'
   have hA : IsOpenSubspace B S hS A :=
-    ((openSubspacesOrderIso B S hS X hX).symm ⟨Set.range φ, hCopen⟩).2
+    ((openSubspacesOrderIso B S hS X hX).symm ⟨Set.range φ, hCopen⟩).property
   set e := pointsMap B S hS A.toFunctor A.ι with he
   have hrangeA : Set.range e = Set.range φ := by
     rw [he, ← openSubspacesOrderIso_apply B S hS X hX
@@ -305,7 +305,7 @@ theorem isEtaleLocallyConstructible_iff_isLocallyConstructible
   have hRangeOpen (i : I) :
       IsOpen (Set.range (pointsMap B S hS (A i).toFunctor (A i).ι)) := by
     rw [← openSubspacesOrderIso_apply B S hS X hX ⟨A i, hAopen i⟩]
-    exact (openSubspacesOrderIso B S hS X hX ⟨A i, hAopen i⟩).2
+    exact (openSubspacesOrderIso B S hS X hX ⟨A i, hAopen i⟩).is_open'
   have hWcover : IsOpenCover
       (fun i : I ↦ (⟨Set.range (pointsMap B S hS (A i).toFunctor (A i).ι),
         hRangeOpen i⟩ : Opens (points B S hS X))) :=

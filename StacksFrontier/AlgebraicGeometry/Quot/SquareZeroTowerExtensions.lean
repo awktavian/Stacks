@@ -50,7 +50,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The conormal module of `g⁻¹(Y₀) ⊆ Xₙ`, restricted to `X₀` along `X₀ ≅ g⁻¹(Y₀)`. -/
 abbrev towerExtensionIdeal (n : ℕ) :
-    SheafOfModules.{u} ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
+    SheafOfModules.{u} ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
       (forget₂ CommRingCat.{u} RingCat.{u})).obj
         (Space.smallEtaleRingedTopos B S hS (towerSpace ξ 0)).O) :=
   (Space.etaleRestrictionModule B S hS (towerFibreIso ξ hsurj hsq e he n).hom
@@ -62,7 +62,7 @@ abbrev towerExtensionIdeal (n : ℕ) :
 `X₀ ≅ g⁻¹(Y₀) ⊆ Xₙ` is an extension of `(aₙ ≫ h)⁻¹𝒪_Y`-algebras of `𝒪_{X₀}` by the restricted
 conormal module of `g⁻¹(Y₀) ⊆ Xₙ`, `aₙ : X₀ ⟶ Xₙ` the transition morphism. -/
 def towerExtension (n : ℕ) {Y : AlgebraicSpaces B S hS} (h : towerSpace ξ n ⟶ Y) :
-    Deformation.AlgebraExtension (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
+    Deformation.AlgebraExtension (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
       (Space.structureSharpInverseImage B S hS (towerInclusion ξ n ≫ h))
       (towerExtensionIdeal ξ hsurj hsq e he n) :=
   Space.castBase B S hS
@@ -111,8 +111,8 @@ variable (n : ℕ) {Y : AlgebraicSpaces B S hS} (h : towerSpace ξ n ⟶ Y)
 theorem towerFibreIso_smallEtalePostcomp_isContinuous :
     (Space.smallEtalePostcomp B S hS (towerFibreIso ξ hsurj hsq e he n).hom
       (Space.isEtale_hom_of_iso B S hS _)).IsContinuous
-      (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
-      (Space.SmallEtale.topology B S hS (towerFibreSpace ξ hsurj hsq e he n).1) :=
+      (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
+      (Space.SmallEtale.topology B S hS (towerFibreSpace ξ hsurj hsq e he n).obj) :=
   Space.smallEtalePostcomp_isContinuous B S hS _ _
 
 attribute [local instance] towerFibreIso_smallEtalePostcomp_isContinuous
@@ -121,8 +121,8 @@ attribute [local instance] towerFibreIso_smallEtalePostcomp_isContinuous
 `X₀ ≅ g⁻¹(Y₀)`, `ι : g⁻¹(Y₀) ⟶ Xₙ` the inclusion. -/
 theorem towerExtension_extension :
     (towerExtension ξ hsurj hsq e he n h).extension =
-      (Deformation.AlgebraExtension.ringRes (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
-        (J := Space.SmallEtale.topology B S hS (towerFibreSpace ξ hsurj hsq e he n).1)
+      (Deformation.AlgebraExtension.ringRes (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
+        (J := Space.SmallEtale.topology B S hS (towerFibreSpace ξ hsurj hsq e he n).obj)
         (Space.smallEtalePostcomp B S hS (towerFibreIso ξ hsurj hsq e he n).hom
           (Space.isEtale_hom_of_iso B S hS _))).obj
         (Space.inverseImageStructureSheaf B S hS
@@ -133,8 +133,8 @@ theorem towerExtension_extension :
 theorem towerExtension_reduction :
     (towerExtension ξ hsurj hsq e he n h).reduction =
         (Deformation.AlgebraExtension.ringRes
-          (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
-          (J := Space.SmallEtale.topology B S hS (towerFibreSpace ξ hsurj hsq e he n).1)
+          (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
+          (J := Space.SmallEtale.topology B S hS (towerFibreSpace ξ hsurj hsq e he n).obj)
           (Space.smallEtalePostcomp B S hS (towerFibreIso ξ hsurj hsq e he n).hom
             (Space.isEtale_hom_of_iso B S hS _))).map
           (Space.structureSharpInverseImage B S hS

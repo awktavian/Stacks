@@ -140,7 +140,7 @@ theorem ker_stalkMap_eq_maximalIdeal [IsIntegral W] (i : W ⟶ X) [IsClosedImmer
     rw [← maximalIdeal_eq_bot_at_genericPoint ξ hξ]
     exact IsLocalRing.maximalIdeal.isMaximal _
   refine IsLocalRing.eq_maximalIdeal ?_
-  show (Ideal.comap (i.stalkMap ξ).hom (⊥ : Ideal (W.presheaf.stalk ξ))).IsMaximal
+  change (Ideal.comap (i.stalkMap ξ).hom (⊥ : Ideal (W.presheaf.stalk ξ))).IsMaximal
   exact Ideal.comap_isMaximal_of_surjective _ hf (K := ⊥) (H := hbot)
 
 /-- **Every element of the maximal ideal at the image of a generic point is the germ of a section
@@ -157,8 +157,8 @@ theorem exists_affineOpen_mem_ker_germ_eq [IsIntegral W] (i : W ⟶ X) [IsClosed
     (U₀ : X.Opens) (hU₀ : i ξ ∈ U₀)
     (a : X.presheaf.stalk (i ξ))
     (ha : a ∈ IsLocalRing.maximalIdeal (X.presheaf.stalk (i ξ))) :
-    ∃ (V : X.affineOpens) (hV : i ξ ∈ V.1), V.1 ≤ U₀ ∧
-      ∃ b : Γ(X, V.1), i.app V.1 b = 0 ∧ X.presheaf.germ V.1 (i ξ) hV b = a := by
+    ∃ (V : X.affineOpens) (hV : i ξ ∈ V.val), V.val ≤ U₀ ∧
+      ∃ b : Γ(X, V.val), i.app V.val b = 0 ∧ X.presheaf.germ V.val (i ξ) hV b = a := by
   rw [← ker_stalkMap_eq_maximalIdeal i ξ hξ, RingHom.mem_ker] at ha
   obtain ⟨U, hUU₀, hxU, b, hb⟩ := X.presheaf.exists_le_germ_eq a hU₀
   -- The germ of `i.app U b` at `ξ` vanishes.
@@ -171,7 +171,7 @@ theorem exists_affineOpen_mem_ker_germ_eq [IsIntegral W] (i : W ⟶ X) [IsClosed
       (by rw [h0, map_zero])
   have he' : W.presheaf.map jU.op (i.app U b) = 0 := by rw [he, map_zero]
   -- Transport `V'` across the subspace topology of the closed embedding `i`.
-  obtain ⟨t, ht, htV⟩ := i.isClosedEmbedding.isInducing.isOpen_iff.mp V'.2
+  obtain ⟨t, ht, htV⟩ := i.isClosedEmbedding.isInducing.isOpen_iff.mp V'.is_open'
   have hξt : i ξ ∈ t := by
     have : ξ ∈ i.base ⁻¹' t := by rw [htV]; exact hξV'
     exact this
@@ -183,7 +183,7 @@ theorem exists_affineOpen_mem_ker_germ_eq [IsIntegral W] (i : W ⟶ X) [IsClosed
   obtain ⟨-, ⟨V, hVaff, rfl⟩, hxV, hVle⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
       (show i ξ ∈ ((⟨t, ht⟩ ⊓ U : X.Opens) : Set X) from ⟨hξt, hxU⟩)
-      (⟨t, ht⟩ ⊓ U : X.Opens).2
+      (⟨t, ht⟩ ⊓ U : X.Opens).is_open'
   have hVle' : V ≤ (⟨t, ht⟩ ⊓ U : X.Opens) := hVle
   have hVU : V ≤ U := hVle'.trans inf_le_right
   refine ⟨⟨V, hVaff⟩, hxV, hVU.trans hUU₀, X.presheaf.map (homOfLE hVU).op b, ?_, ?_⟩
@@ -224,22 +224,22 @@ quasi-coherence of `F` is used, and `X` need not be Noetherian. -/
 theorem isMaximalIdealAnnihilated_of_app_killed [IsIntegral W] (i : W ⟶ X)
     [IsClosedImmersion i] (ξ : W) (hξ : IsGenericPoint ξ (Set.univ : Set W))
     (F : X.Modules)
-    (hkill : ∀ (V : X.affineOpens) (b : Γ(X, V.1)), i.app V.1 b = 0 →
-      ∀ m : Γ(F, V.1), b • m = 0) :
+    (hkill : ∀ (V : X.affineOpens) (b : Γ(X, V.val)), i.app V.val b = 0 →
+      ∀ m : Γ(F, V.val), b • m = 0) :
     IsMaximalIdealAnnihilated F (i ξ) := by
   intro a ha s
   obtain ⟨U₀, hU₀, t, ht⟩ := TopCat.Presheaf.exists_germ_eq F.val.presheaf s
   obtain ⟨V, hV, hVU₀, b, hb0, hbg⟩ :=
     exists_affineOpen_mem_ker_germ_eq i ξ hξ U₀ hU₀ a ha
-  let t' : Γ(F, V.1) := F.val.presheaf.map (homOfLE hVU₀).op t
-  have hts : TopCat.Presheaf.germ F.val.presheaf V.1 (i ξ) hV t' = s := by
+  let t' : Γ(F, V.val) := F.val.presheaf.map (homOfLE hVU₀).op t
+  have hts : TopCat.Presheaf.germ F.val.presheaf V.val (i ξ) hV t' = s := by
     rw [TopCat.Presheaf.germ_res_apply]
     exact ht
-  have key : TopCat.Presheaf.germ F.val.presheaf V.1 (i ξ) hV
-      ((show Γ(X, V.1) from b) • t') = 0 := by
+  have key : TopCat.Presheaf.germ F.val.presheaf V.val (i ξ) hV
+      ((show Γ(X, V.val) from b) • t') = 0 := by
     rw [hkill V b hb0 t']
     exact map_zero _
-  rw [germ_smul F (i ξ) V.1 hV b t'] at key
+  rw [germ_smul F (i ξ) V.val hV b t'] at key
   rw [← hbg, ← hts]
   exact key
 
@@ -287,16 +287,16 @@ theorem hasKilledIdealGenericIsoSubIn_of_hasGenericStalkIdealCoproductSub
       (genericPoint (IdealPowerSmul.closedIdeal Z).subscheme) ∈ (Z : Set X) :=
     hrange ▸ Set.mem_range_self _
   -- The affine-local annihilation hypothesis in the form the bridge consumes.
-  have hkill' : ∀ (V : X.affineOpens) (b : Γ(X, V.1)),
-      (IdealPowerSmul.closedIdeal Z).subschemeι.app V.1 b = 0 →
-        ∀ m : Γ(Q, V.1), b • m = 0 := by
+  have hkill' : ∀ (V : X.affineOpens) (b : Γ(X, V.val)),
+      (IdealPowerSmul.closedIdeal Z).subschemeι.app V.val b = 0 →
+        ∀ m : Γ(Q, V.val), b • m = 0 := by
     intro V b hb m
     have hbD : b ∈ (IdealPowerSmul.closedIdeal Z).ideal V := by
       rw [← Scheme.IdealSheafData.ker_subschemeι_app (IdealPowerSmul.closedIdeal Z) V,
         RingHom.mem_ker]
       exact hb
     have hmem : b • m ∈ (IdealPowerSmul.closedIdeal Z).ideal V •
-        (⊤ : Submodule Γ(X, V.1) Γ(Q, V.1)) :=
+        (⊤ : Submodule Γ(X, V.val) Γ(Q, V.val)) :=
       Submodule.smul_mem_smul hbD Submodule.mem_top
     rw [hkill V, Submodule.mem_bot] at hmem
     exact hmem
@@ -320,9 +320,9 @@ theorem hasKilledIdealGenericIsoSub_of_hasGenericStalkIdealCoproductSub
   Tag01YGOnTag01YE.hasKilledIdealGenericIsoSub_of_hasKilledIdealGenericIsoSubIn
     (hasKilledIdealGenericIsoSubIn_of_hasGenericStalkIdealCoproductSub X h)
 
-/-- **The statement of Tag 01YG verbatim, with the conclusion of [Stacks, Tag 01YE] itself as its one
-added hypothesis** — no containment condition, no affine-local annihilation, nothing strengthened
-in any respect.
+/-- **The statement of Tag 01YG verbatim, with the conclusion of [Stacks, Tag 01YE] itself as its
+one added hypothesis** — no containment condition, no affine-local annihilation, nothing
+strengthened in any respect.
 
 `Stacks.AlgebraicGeometry.Tag01YGOnTag01YE.property_of_hasKilledIdealGenericIsoSub` had already
 reduced Tag 01YG to `HasKilledIdealGenericIsoSub`, which asks for 01YE's conclusion only at

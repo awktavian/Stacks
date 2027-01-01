@@ -72,20 +72,20 @@ theorem evalRingHom_rationalFunctionNorm (f : rationalFunctions B S hS hX) :
       (genericPoint B S hS hX hintX)).toAlgebra
     evalRingHom B S hS hY hintY
         (residueFieldRepresentative B S hS Y hintY.2.1
-          (pointsMap B S hS X p (genericPoint B S hS hX hintX))).1
-        ((residueFieldRepresentative B S hS Y hintY.2.1 _).2.1.trans hgen)
+          (pointsMap B S hS X p (genericPoint B S hS hX hintX))).val
+        ((residueFieldRepresentative B S hS Y hintY.2.1 _).property.1.trans hgen)
         (rationalFunctionNorm B S hS hX hY hintX hintY p hgen f) =
       Algebra.norm (residueField B S hS Y hintY.2.1
           (pointsMap B S hS X p (genericPoint B S hS hX hintX)))
         (evalRingHom B S hS hX hintX
-          (residueFieldRepresentative B S hS X hintX.2.1 (genericPoint B S hS hX hintX)).1
-          (residueFieldRepresentative B S hS X hintX.2.1 _).2.1 f) := by
+          (residueFieldRepresentative B S hS X hintX.2.1 (genericPoint B S hS hX hintX)).val
+          (residueFieldRepresentative B S hS X hintX.2.1 _).property.1 f) := by
   let := (residueFieldHom B S hS X Y hY hintX.2.1 hintY.2.1 p
     (genericPoint B S hS hX hintX)).toAlgebra
   apply (residueFieldCongr B S hS hintY.2.1 hgen).injective
   refine (residueFieldCongr_evalRingHom B S hS hY hintY hgen _
     (genericRep_class B S hS hY hintY) _).trans ?_
-  show rationalFunctionsRingEquiv B S hS hY hintY
+  change rationalFunctionsRingEquiv B S hS hY hintY
       (rationalFunctionNorm B S hS hX hY hintX hintY p hgen f) = _
   unfold rationalFunctionNorm
   rw [RingEquiv.apply_symm_apply]
@@ -97,13 +97,13 @@ def rationalFunctionNormUnit (f : (rationalFunctions B S hS hX)ˣ) :
   val := rationalFunctionNorm B S hS hX hY hintX hintY p hgen f
   inv := rationalFunctionNorm B S hS hX hY hintX hintY p hgen ↑f⁻¹
   val_inv := by
-    letI := (residueFieldHom B S hS X Y hY hintX.2.1 hintY.2.1 p
+    let := (residueFieldHom B S hS X Y hY hintX.2.1 hintY.2.1 p
       (genericPoint B S hS hX hintX)).toAlgebra
     unfold rationalFunctionNorm
     rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Units.mul_inv, map_one, map_one, map_one,
       map_one]
   inv_val := by
-    letI := (residueFieldHom B S hS X Y hY hintX.2.1 hintY.2.1 p
+    let := (residueFieldHom B S hS X Y hY hintX.2.1 hintY.2.1 p
       (genericPoint B S hS hX hintX)).toAlgebra
     unfold rationalFunctionNorm
     rw [← map_mul, ← map_mul, ← map_mul, ← map_mul, Units.inv_mul, map_one, map_one, map_one,
@@ -124,18 +124,18 @@ section ChartOrder
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hF : IsAlgebraicSpace B S hS F)
-    (V : SmallEtale B S hS F) [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
-    [IsLocallyNoetherian V.obj.left.left.1] (v : V.obj.left.left.1)
-    [Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)]
+    (V : SmallEtale B S hS F) [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
+    [IsLocallyNoetherian V.obj.left.left.obj] (v : V.obj.left.left.obj)
+    [Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)]
     [IsNoetherianRing (chartRing B S hS F hF V)]
 
 /-- **The order of vanishing of a rational function at a point of an affine chart, read in the
 localization of the ring of the chart at the prime of the point.** -/
 theorem ordTotalFracInt_chartPointRationalFunctionMap_eq_localization
     (g : (rationalFunctions B S hS hF)ˣ) :
-    haveI := @krullDimLE_localization_chartPrimeAt B S hS F hF V ‹IsAffine V.obj.left.left.1› v 1
-      ‹Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)›
-    Ring.ordTotalFracInt (V.obj.left.left.1.presheaf.stalk v)
+    haveI := @krullDimLE_localization_chartPrimeAt B S hS F hF V ‹IsAffine V.obj.left.left.obj› v 1
+      ‹Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)›
+    Ring.ordTotalFracInt (V.obj.left.left.obj.presheaf.stalk v)
         (chartPointRationalFunctionMap B S hS hF V v (g : rationalFunctions B S hS hF))
         (g.isUnit.map _) =
       Ring.ordTotalFracInt (Localization.AtPrime (chartPrimeAt B S hS hF V v))
@@ -145,22 +145,23 @@ theorem ordTotalFracInt_chartPointRationalFunctionMap_eq_localization
             ((isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).2 V.property)
             (g : rationalFunctions B S hS hF)))
         ((g.isUnit.map _).map _) := by
-  have := @krullDimLE_localization_chartPrimeAt B S hS F hF V ‹IsAffine V.obj.left.left.1› v 1
-      ‹Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)›
-  let : Algebra (chartRing B S hS F hF V) (V.obj.left.left.1.presheaf.stalk v) :=
+  have := @krullDimLE_localization_chartPrimeAt B S hS F hF V ‹IsAffine V.obj.left.left.obj› v 1
+      ‹Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)›
+  let : Algebra (chartRing B S hS F hF V) (V.obj.left.left.obj.presheaf.stalk v) :=
     (chartGermHom B S hS hF V v).toAlgebra
   have : IsLocalization (chartPrimeAt B S hS hF V v).primeCompl
-      (V.obj.left.left.1.presheaf.stalk v) :=
-    isLocalization_stalk_chartPrimeAt B S hS hF V ‹IsAffine V.obj.left.left.1› v
+      (V.obj.left.left.obj.presheaf.stalk v) :=
+    isLocalization_stalk_chartPrimeAt B S hS hF V ‹IsAffine V.obj.left.left.obj› v
   have key := Stacks.NormBranches.ordTotalFracInt_eq_of_isLocalization_atPrime
-    (R := chartRing B S hS F hF V) (R₁ := V.obj.left.left.1.presheaf.stalk v)
+    (R := chartRing B S hS F hF V) (R₁ := V.obj.left.left.obj.presheaf.stalk v)
     (R₂ := Localization.AtPrime (chartPrimeAt B S hS hF V v)) (chartPrimeAt B S hS hF V v)
     (rationalFunctionsToTotalFractionRing B S hS hF V.obj.left V.obj.hom
       ((isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).2 V.property) ↑g)
     ((g.isUnit.map _).map _) ((g.isUnit.map _).map _)
   exact key
 
-omit [Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)]
+omit [IsReduced V.obj.left.left.obj] [IsLocallyNoetherian V.obj.left.left.obj]
+  [Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)]
   [IsNoetherianRing (chartRing B S hS F hF V)] in
 /-- At a point of an affine chart over the generic point of a prime divisor, the localization of
 the ring of the chart at the prime of the point has dimension one. -/
@@ -168,33 +169,31 @@ theorem ringKrullDim_localization_chartPrimeAt_eq_one (hdec : IsDecentSpace B S 
     (W : PrimeDivisor B S hS F)
     (hv : chartSchemeToPoints B S hS F V v = W.genericPoint B S hS F) :
     ringKrullDim (Localization.AtPrime (chartPrimeAt B S hS hF V v)) = 1 := by
-  let : Algebra (chartRing B S hS F hF V) (V.obj.left.left.1.presheaf.stalk v) :=
+  let : Algebra (chartRing B S hS F hF V) (V.obj.left.left.obj.presheaf.stalk v) :=
     (chartGermHom B S hS hF V v).toAlgebra
   have : IsLocalization (chartPrimeAt B S hS hF V v).primeCompl
-      (V.obj.left.left.1.presheaf.stalk v) :=
-    isLocalization_stalk_chartPrimeAt B S hS hF V ‹IsAffine V.obj.left.left.1› v
+      (V.obj.left.left.obj.presheaf.stalk v) :=
+    isLocalization_stalk_chartPrimeAt B S hS hF V ‹IsAffine V.obj.left.left.obj› v
   rw [ringKrullDim_eq_of_ringEquiv (IsLocalization.algEquiv
     (chartPrimeAt B S hS hF V v).primeCompl (Localization.AtPrime (chartPrimeAt B S hS hF V v))
-    (V.obj.left.left.1.presheaf.stalk v)).toRingEquiv]
+    (V.obj.left.left.obj.presheaf.stalk v)).toRingEquiv]
   exact W.ringKrullDim_chartStalk B S hS hF hdec V v hv
-
-variable [_root_.IsReduced (chartRing B S hS F hF V)]
 
 /-- **The order of vanishing of a rational function at a point of an affine chart is
 `Stacks.NormBranches.ordAtPrime` at the prime of the point.** -/
 theorem ordTotalFracInt_chartPointRationalFunctionMap_eq_ordAtPrime
     (g : (rationalFunctions B S hS hF)ˣ) :
-    Ring.ordTotalFracInt (V.obj.left.left.1.presheaf.stalk v)
+    Ring.ordTotalFracInt (V.obj.left.left.obj.presheaf.stalk v)
         (chartPointRationalFunctionMap B S hS hF V v (g : rationalFunctions B S hS hF))
         (g.isUnit.map _) =
       Stacks.NormBranches.ordAtPrime ⟨chartPrimeAt B S hS hF V v, inferInstance⟩
         (rationalFunctionsToTotalFractionRing B S hS hF V.obj.left V.obj.hom
           ((isEtale_iff_presheaf_of_yoneda B S hS V.obj.hom).2 V.property)
           (g : rationalFunctions B S hS hF)) := by
-  have := @krullDimLE_localization_chartPrimeAt B S hS F hF V ‹IsAffine V.obj.left.left.1› v 1
-      ‹Ring.KrullDimLE 1 (V.obj.left.left.1.presheaf.stalk v)›
+  have := @krullDimLE_localization_chartPrimeAt B S hS F hF V ‹IsAffine V.obj.left.left.obj› v 1
+      ‹Ring.KrullDimLE 1 (V.obj.left.left.obj.presheaf.stalk v)›
   unfold Stacks.NormBranches.ordAtPrime
-  rw [dif_pos ⟨inferInstance, (g.isUnit.map _).map _⟩]
+  rw [dite_eq_left ⟨inferInstance, (g.isUnit.map _).map _⟩]
   exact ordTotalFracInt_chartPointRationalFunctionMap_eq_localization B S hS hF V v g
 
 end ChartOrder
@@ -216,17 +215,17 @@ of an affine étale chart `V` of `Y` over the generic point of a prime divisor `
 theorem rationalFunctionPrincipalDivisorCycle_primeDivisor_eq_localization {n : ℤ}
     (hnY : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (n : EInt))
     (W : PrimeDivisor D.site D.base D.base_mem Y) (V : SmallEtale D.site D.base D.base_mem Y)
-    [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
-    [IsLocallyNoetherian V.obj.left.left.1]
-    [IsNoetherianRing (chartRing D.site D.base D.base_mem Y hY.1 V)] (e : V.obj.left.left.1)
+    [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
+    [IsLocallyNoetherian V.obj.left.left.obj]
+    [IsNoetherianRing (chartRing D.site D.base D.base_mem Y hY.1 V)] (e : V.obj.left.left.obj)
     (he : chartSchemeToPoints D.site D.base D.base_mem Y V e =
       W.genericPoint D.site D.base D.base_mem Y)
     (g : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ) :
     haveI := W.krullDimLE_chartStalk D.site D.base D.base_mem hY.1 hintY.isDecentSpace V e he
     haveI := @krullDimLE_localization_chartPrimeAt D.site D.base D.base_mem Y hY.1 V
-      ‹IsAffine V.obj.left.left.1› e 1
+      ‹IsAffine V.obj.left.left.obj› e 1
       (W.krullDimLE_chartStalk D.site D.base D.base_mem hY.1 hintY.isDecentSpace V e he)
-    (rationalFunctionPrincipalDivisorCycle D sY hY hintY hnY g).1
+    (rationalFunctionPrincipalDivisorCycle D sY hY hintY hnY g).val
         (W.toIntegralClosedSubspace D.site D.base D.base_mem) =
       Ring.ordTotalFracInt (Localization.AtPrime (chartPrimeAt D.site D.base D.base_mem hY.1 V e))
         (Stacks.NormBranches.fracMapOfLocalization
@@ -259,15 +258,15 @@ theorem rationalFunctionPrincipalDivisorCycle_integralClosedSubspaceOfPoint_eq_o
     (hnX : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
     (hnY : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (n : EInt))
     (W : PrimeDivisor D.site D.base D.base_mem Y) (V : SmallEtale D.site D.base D.base_mem X)
-    [IsAffine V.obj.left.left.1] [IsReduced V.obj.left.left.1]
-    [IsLocallyNoetherian V.obj.left.left.1]
+    [IsAffine V.obj.left.left.obj] [IsReduced V.obj.left.left.obj]
+    [IsLocallyNoetherian V.obj.left.left.obj]
     [IsNoetherianRing (chartRing D.site D.base D.base_mem X hX.1 V)]
-    [_root_.IsReduced (chartRing D.site D.base D.base_mem X hX.1 V)] (v : V.obj.left.left.1)
+    [_root_.IsReduced (chartRing D.site D.base D.base_mem X hX.1 V)] (v : V.obj.left.left.obj)
     (hv : pointsMap D.site D.base D.base_mem X p
         (chartSchemeToPoints D.site D.base D.base_mem X V v) =
       W.genericPoint D.site D.base D.base_mem Y)
     (f : (rationalFunctions D.site D.base D.base_mem hX.1)ˣ) :
-    (rationalFunctionPrincipalDivisorCycle D sX hX hintX hnX f).1
+    (rationalFunctionPrincipalDivisorCycle D sX hX hintX hnX f).val
         (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1
           (D.isDecentSpace_of_isGood sX hX) (chartSchemeToPoints D.site D.base D.base_mem X V v)) =
       Stacks.NormBranches.ordAtPrime ⟨chartPrimeAt D.site D.base D.base_mem hX.1 V v, inferInstance⟩
@@ -312,25 +311,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 a diagram of affine étale charts over `φ`, the points `w` of `U` over a point `e` of `V`
 correspond, through their primes, to the primes of `Γ(U)` contracting to the prime of `e`. -/
 theorem finsum_mem_chartScheme_fibre_eq_finsum_mem_primeSpectrum {Z Y : AlgebraicSpaces B S hS}
-    (φ : Z ⟶ Y) (d : ChartDiagram B S hS Z.1 Y.1 φ.hom) (hU : IsAffine (chartScheme d.U))
+    (φ : Z ⟶ Y) (d : ChartDiagram B S hS Z.obj Y.obj φ.hom) (hU : IsAffine (chartScheme d.U))
     (hV : IsAffine (chartScheme d.V)) (e : chartScheme d.V)
-    (G : PrimeSpectrum (chartRing B S hS Z.1 Z.2 d.U) → ℤ) :
+    (G : PrimeSpectrum (chartRing B S hS Z.obj Z.property d.U) → ℤ) :
     ∑ᶠ w ∈ {w : chartScheme d.U | ((BigFppfOver.toScheme B S hS).map d.g).base w = e},
-        G ⟨chartPrimeAt B S hS Z.2 d.U w, inferInstance⟩ =
-      ∑ᶠ 𝔮 ∈ {𝔮 : PrimeSpectrum (chartRing B S hS Z.1 Z.2 d.U) |
-          𝔮.asIdeal.comap (chartDiagramRestrict B S hS φ d) = chartPrimeAt B S hS Y.2 d.V e},
+        G ⟨chartPrimeAt B S hS Z.property d.U w, inferInstance⟩ =
+      ∑ᶠ 𝔮 ∈ {𝔮 : PrimeSpectrum (chartRing B S hS Z.obj Z.property d.U) |
+          𝔮.asIdeal.comap (chartDiagramRestrict B S hS φ d) = chartPrimeAt B S hS Y.property d.V e},
         G 𝔮 := by
-  have hbij := bijective_chartPrimeAt B S hS Z.2 d.U hU
-  have hbijV := bijective_chartPrimeAt B S hS Y.2 d.V hV
-  refine finsum_mem_eq_of_bijOn (fun w => ⟨chartPrimeAt B S hS Z.2 d.U w, inferInstance⟩)
+  have hbij := bijective_chartPrimeAt B S hS Z.property d.U hU
+  have hbijV := bijective_chartPrimeAt B S hS Y.property d.V hV
+  refine finsum_mem_eq_of_bijOn (fun w => ⟨chartPrimeAt B S hS Z.property d.U w, inferInstance⟩)
     ⟨fun w hw => ?_, hbij.1.injOn, fun Q hQ => ?_⟩ (fun w _ => rfl)
-  · show (chartPrimeAt B S hS Z.2 d.U w).comap (chartDiagramRestrict B S hS φ d) = _
+  · change (chartPrimeAt B S hS Z.property d.U w).comap (chartDiagramRestrict B S hS φ d) = _
     rw [comap_chartPrimeAt B S hS φ d w, show ((BigFppfOver.toScheme B S hS).map d.g).base w = e
       from hw]
   · obtain ⟨w, rfl⟩ := hbij.2 Q
     refine ⟨w, ?_, rfl⟩
-    have hQ' : chartPrimeAt B S hS Y.2 d.V (((BigFppfOver.toScheme B S hS).map d.g).base w) =
-        chartPrimeAt B S hS Y.2 d.V e := by
+    have hQ' : chartPrimeAt B S hS Y.property d.V (((BigFppfOver.toScheme B S hS).map d.g).base w) =
+        chartPrimeAt B S hS Y.property d.V e := by
       rw [← comap_chartPrimeAt B S hS φ d w]
       exact hQ
     exact hbijV.1 (PrimeSpectrum.ext hQ')
@@ -350,9 +349,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
 
 attribute [local instance] chartRingAlgebra
 
-variable [IsAffine d.U.obj.left.left.1] [IsAffine d.V.obj.left.left.1]
-  [IsReduced d.U.obj.left.left.1] [IsReduced d.V.obj.left.left.1]
-  [IsLocallyNoetherian d.U.obj.left.left.1] [IsLocallyNoetherian d.V.obj.left.left.1]
+variable [IsAffine d.U.obj.left.left.obj] [IsAffine d.V.obj.left.left.obj]
+  [IsReduced d.U.obj.left.left.obj] [IsReduced d.V.obj.left.left.obj]
+  [IsLocallyNoetherian d.U.obj.left.left.obj] [IsLocallyNoetherian d.V.obj.left.left.obj]
 
 /-- **Stacks 0EQ4 on one chart, in the rings of the chart.** Let `d` be a cartesian square of
 affine étale charts of `p` with `Γ(U)` finite over `Γ(V)`, both reduced and Noetherian, the
@@ -372,7 +371,7 @@ theorem ordTotalFracInt_rationalFunctionNorm_eq_finsum_ordAtPrime (hpB : p ≫ s
       genericPoint D.site D.base D.base_mem hY.1 hintY)
     (hdim : deltaDimensionClosed D sX hX Set.univ isClosed_univ =
       deltaDimensionClosed D sY hY Set.univ isClosed_univ)
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) p d.V.1.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) p d.V.obj.hom)
     [Module.Finite Γ(chartScheme d.V, ⊤) Γ(chartScheme d.U, ⊤)]
     [IsNoetherianRing Γ(chartScheme d.V, ⊤)] [IsNoetherianRing Γ(chartScheme d.U, ⊤)]
     [_root_.IsReduced Γ(chartScheme d.V, ⊤)] [_root_.IsReduced Γ(chartScheme d.U, ⊤)]
@@ -431,7 +430,7 @@ theorem finsum_chartFibre_mul_cycleResidueDegree_eq (hpB : p ≫ sY = sX)
       genericPoint D.site D.base D.base_mem hY.1 hintY) {n : ℤ}
     (hnX : deltaDimensionClosed D sX hX Set.univ isClosed_univ = (n : EInt))
     (hnY : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (n : EInt))
-    (hd : IsPullback d.U.1.hom (yoneda.map d.g) p d.V.1.hom)
+    (hd : IsPullback d.U.obj.hom (yoneda.map d.g) p d.V.obj.hom)
     (hfinite : _root_.AlgebraicGeometry.IsFinite
       ((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g))
     (W : PrimeDivisor D.site D.base D.base_mem Y) (e : chartScheme d.V)
@@ -444,23 +443,23 @@ theorem finsum_chartFibre_mul_cycleResidueDegree_eq (hpB : p ≫ sY = sX)
     (f : (rationalFunctions D.site D.base D.base_mem hX.1)ˣ) :
     ∑ᶠ w ∈ {w : chartScheme d.U |
         ((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g).base w = e},
-        (rationalFunctionPrincipalDivisorCycle D sX hX hintX hnX f).1
+        (rationalFunctionPrincipalDivisorCycle D sX hX hintX hnX f).val
             (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1
               (D.isDecentSpace_of_isGood sX hX)
               (chartSchemeToPoints D.site D.base D.base_mem X d.U w)) *
           (cycleResidueDegree D sX hX sY hY p
               (chartSchemeToPoints D.site D.base D.base_mem X d.U w) : ℤ) =
       (rationalFunctionPrincipalDivisorCycle D sY hY hintY hnY
-          (rationalFunctionNormUnit D.site D.base D.base_mem hX.1 hY.1 hintX hintY p hgen f)).1
+          (rationalFunctionNormUnit D.site D.base D.base_mem hX.1 hY.1 hintX hintY p hgen f)).val
         (W.toIntegralClosedSubspace D.site D.base D.base_mem) := by
   classical
   have hXdec := D.isDecentSpace_of_isGood sX hX
   have hYdec := D.isDecentSpace_of_isGood sY hY
   have hdim := hnX.trans hnY.symm
-  have hUa : IsAffine (chartScheme d.U) := ‹IsAffine d.U.obj.left.left.1›
-  have hVa : IsAffine (chartScheme d.V) := ‹IsAffine d.V.obj.left.left.1›
-  have : IsLocallyNoetherian (chartScheme d.U) := ‹IsLocallyNoetherian d.U.obj.left.left.1›
-  have : IsLocallyNoetherian (chartScheme d.V) := ‹IsLocallyNoetherian d.V.obj.left.left.1›
+  have hUa : IsAffine (chartScheme d.U) := ‹IsAffine d.U.obj.left.left.obj›
+  have hVa : IsAffine (chartScheme d.V) := ‹IsAffine d.V.obj.left.left.obj›
+  have : IsLocallyNoetherian (chartScheme d.U) := ‹IsLocallyNoetherian d.U.obj.left.left.obj›
+  have : IsLocallyNoetherian (chartScheme d.V) := ‹IsLocallyNoetherian d.V.obj.left.left.obj›
   have := hfinite
   have : Module.Finite Γ(chartScheme d.V, ⊤) Γ(chartScheme d.U, ⊤) :=
     (Scheme.Hom.finite_appTop ((BigFppfOver.toScheme D.site D.base D.base_mem).map d.g) :
@@ -480,7 +479,7 @@ theorem finsum_chartFibre_mul_cycleResidueDegree_eq (hpB : p ≫ sY = sX)
     (Z := ⟨X, hX.1⟩) (Y := ⟨Y, hY.1⟩) hintX hintY (goodSpacesHom D sX hX sY hY p) hgen d hUa hVa
   have h𝔭 := ringKrullDim_localization_chartPrimeAt_eq_one D.site D.base D.base_mem hY.1 d.V e
     hintY.isDecentSpace W he
-  have hbijOn := bijOn_chartSchemeToPoints_fibre D.site D.base D.base_mem hXdec hYdec
+  have hbijOn := bijOn_chartSchemeToPoints_fibre D.site D.base D.base_mem
     (goodSpacesHom D sX hX sY hY p) d hd _ e he huniq hmono
   have : (show Ideal Γ(chartScheme d.V, ⊤) from
       chartPrimeAt D.site D.base D.base_mem hY.1 d.V e).IsPrime :=
@@ -526,7 +525,7 @@ variable (D : BaseSpaceDimensionSituation.{u})
 private theorem property_of_hasEtaleLocalProperty (B : BigFppfSite.{u}) (S : Scheme.{u})
     (hS : B.Contains S) {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (P : ObjectProperty Scheme.{u})
     [P.IsLocal Scheme.etalePrecoverage] (hF : IsAlgebraicSpace B S hS F)
-    (hP : HasEtaleLocalProperty B S hS F P) (V : SmallEtale B S hS F) : P V.obj.left.left.1 :=
+    (hP : HasEtaleLocalProperty B S hS F P) (V : SmallEtale B S hS F) : P V.obj.left.left.obj :=
   (exists_atlas_iff_forall_etale B S hS F P hF).mp hP V.obj.left V.obj.hom V.property
 
 /-- **Stacks 0EQ4 at one prime divisor of `Y`.** In Situation 0EDT let `X/B`, `Y/B` be good and
@@ -550,12 +549,12 @@ theorem finsum_rationalFunctionPrincipalDivisorCycle_mul_properCycleMult_eq {p :
     (f : (rationalFunctions D.site D.base D.base_mem hX.1)ˣ)
     (W : PrimeDivisor D.site D.base D.base_mem Y) :
     ∑ᶠ Z : IntegralClosedSubspace D.site D.base D.base_mem X,
-        (rationalFunctionPrincipalDivisorCycle D sX hX hintX hnX f).1 Z *
+        (rationalFunctionPrincipalDivisorCycle D sX hX hintX hnX f).val Z *
           properCycleMult D sX hX sY hY p Z (W.toIntegralClosedSubspace D.site D.base D.base_mem) =
       (rationalFunctionPrincipalDivisorCycle D sY hY hintY hnY
           (rationalFunctionNormUnit D.site D.base D.base_mem hX.1 hY.1 hintX hintY p
             (pointsMap_genericPoint_of_isDominant D.site D.base D.base_mem hX.1 hY.1 hintX hintY
-              p hdom) f)).1
+              p hdom) f)).val
         (W.toIntegralClosedSubspace D.site D.base D.base_mem) := by
   classical
   have hXdec := D.isDecentSpace_of_isGood sX hX
@@ -567,7 +566,7 @@ theorem finsum_rationalFunctionPrincipalDivisorCycle_mul_properCycleMult_eq {p :
   have : T0Space (points D.site D.base D.base_mem Y) :=
     t0Space_points_of_isDecentSpace D.site D.base D.base_mem hY.1 hYdec
   set c := rationalFunctionPrincipalDivisorCycle D sX hX hintX hnX f with hc
-  have hα : ∀ Z, c.1 Z ≠ 0 → deltaDimension D sX Z = n - 1 := fun Z hZ => c.2.2 Z hZ
+  have hα : ∀ Z, c.val Z ≠ 0 → deltaDimension D sX Z = n - 1 := fun Z hZ => c.property.2 Z hZ
   set W' := W.toIntegralClosedSubspace D.site D.base D.base_mem with hW'def
   have hW'cod := W.codimension_integralClosedSubspaceSupport D.site D.base D.base_mem hY.1
   have hW' : deltaDimension D sY W' = n - 1 :=
@@ -577,21 +576,21 @@ theorem finsum_rationalFunctionPrincipalDivisorCycle_mul_properCycleMult_eq {p :
       W.genericPoint D.site D.base D.base_mem Y :=
     (W'.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hY.1).eq
       (W.isGenericPoint_genericPoint D.site D.base D.base_mem)
-  rw [finsum_mul_properCycleMult_eq_finsum_fibre D sX hX sY hY p (n - 1) c.1 hα W' hW', hamb]
+  rw [finsum_mul_properCycleMult_eq_finsum_fibre D sX hX sY hY p (n - 1) c.val hα W' hW', hamb]
   -- the condition `c ≠ 0` on the fibre can be dropped
   set G : points D.site D.base D.base_mem X → ℤ := fun x =>
-    c.1 (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) *
+    c.val (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) *
       (cycleResidueDegree D sX hX sY hY p x : ℤ) with hG
   have hdrop : (∑ᶠ x ∈ {x | pointsMap D.site D.base D.base_mem X p x =
           W.genericPoint D.site D.base D.base_mem Y ∧
-        c.1 (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) ≠ 0}, G x) =
+        c.val (integralClosedSubspaceOfPoint D.site D.base D.base_mem hX.1 hXdec x) ≠ 0}, G x) =
       ∑ᶠ x ∈ {x | pointsMap D.site D.base D.base_mem X p x =
         W.genericPoint D.site D.base D.base_mem Y}, G x := by
     rw [← finsum_mem_inter_support G, ← finsum_mem_inter_support G {x |
       pointsMap D.site D.base D.base_mem X p x = W.genericPoint D.site D.base D.base_mem Y}]
     refine finsum_mem_congr ?_ fun _ _ => rfl
     ext x
-    simp only [Set.mem_inter_iff, Set.mem_setOf_eq, Function.mem_support]
+    simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Function.mem_support]
     exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, left_ne_zero_of_mul h.2⟩, h.2⟩⟩
   rw [hdrop]
   -- the chart at the generic point of `W`
@@ -600,21 +599,21 @@ theorem finsum_rationalFunctionPrincipalDivisorCycle_mul_properCycleMult_eq {p :
   obtain ⟨d, e, hd, hV, hU, hfinite, he, huniq, hmono⟩ :=
     exists_finite_affine_chartDiagram D.site D.base D.base_mem hXdec hYdec
       (goodSpacesHom D sX hX sY hY p) hproper (W.genericPoint D.site D.base D.base_mem Y) hfib
-  have : IsAffine d.U.obj.left.left.1 := hU
-  have : IsAffine d.V.obj.left.left.1 := hV
-  have : IsReduced d.U.obj.left.left.1 := property_of_hasEtaleLocalProperty D.site D.base
+  have : IsAffine d.U.obj.left.left.obj := hU
+  have : IsAffine d.V.obj.left.left.obj := hV
+  have : IsReduced d.U.obj.left.left.obj := property_of_hasEtaleLocalProperty D.site D.base
     D.base_mem (fun T : Scheme.{u} => IsReduced T) hX.1
     (IsIntegralSpace.hasEtaleLocalProperty_isReduced D.site D.base D.base_mem X hintX) d.U
-  have : IsReduced d.V.obj.left.left.1 := property_of_hasEtaleLocalProperty D.site D.base
+  have : IsReduced d.V.obj.left.left.obj := property_of_hasEtaleLocalProperty D.site D.base
     D.base_mem (fun T : Scheme.{u} => IsReduced T) hY.1
     (IsIntegralSpace.hasEtaleLocalProperty_isReduced D.site D.base D.base_mem Y hintY) d.V
-  have : IsLocallyNoetherian d.U.obj.left.left.1 := property_of_hasEtaleLocalProperty D.site
+  have : IsLocallyNoetherian d.U.obj.left.left.obj := property_of_hasEtaleLocalProperty D.site
     D.base D.base_mem (fun T : Scheme.{u} => IsLocallyNoetherian T) hX.1
     (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX) d.U
-  have : IsLocallyNoetherian d.V.obj.left.left.1 := property_of_hasEtaleLocalProperty D.site
+  have : IsLocallyNoetherian d.V.obj.left.left.obj := property_of_hasEtaleLocalProperty D.site
     D.base D.base_mem (fun T : Scheme.{u} => IsLocallyNoetherian T) hY.1
     (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sY hY) d.V
-  have hbijOn := bijOn_chartSchemeToPoints_fibre D.site D.base D.base_mem hXdec hYdec
+  have hbijOn := bijOn_chartSchemeToPoints_fibre D.site D.base D.base_mem
     (goodSpacesHom D sX hX sY hY p) d hd _ e he huniq hmono
   rw [← finsum_mem_eq_of_bijOn (chartSchemeToPoints D.site D.base D.base_mem X d.U) hbijOn
     (fun w _ => rfl)]

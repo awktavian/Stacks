@@ -188,10 +188,12 @@ def nestedComparison (k : X ⟶ Y) (t : Y ⟶ Z) (M : SheafOfModules.{u} (spaceR
     eqToHom (spaceEtaleInverseImage_eq k ((spacePullback t).obj M))
 
 /-- `nestedComparison k t M` is an isomorphism when `compComparison k t M` is. -/
-instance (k : X ⟶ Y) (t : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRing Z))
+theorem isIso_nestedComparison (k : X ⟶ Y) (t : Y ⟶ Z) (M : SheafOfModules.{u} (spaceRing Z))
     [IsIso (compComparison k t M)] : IsIso (nestedComparison k t M) := by
   unfold nestedComparison
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.Stack.isIso_nestedComparison
 
 /-- **The restriction of `k^*β` through the nested comparisons is the reindexing of the
 transition along `k`.** -/
@@ -333,6 +335,8 @@ theorem stackPullback_comp_obj_eq {Y' : AlgebraicSpaces C S hS} (k₁ : X ⟶ Y)
 
 end Spaces
 
+attribute [local instance] AlgebraicGeometry.Stack.isIso_nestedComparison
+
 section Transport
 
 variable {X Z : AlgebraicSpaces C S hS}
@@ -388,14 +392,14 @@ open GroupoidInAlgebraicSpaces in
 /-- The cocycle condition of the transition `α`, read through comparison maps along the
 composition and the two projections of the space of composable pairs. -/
 theorem cocycle_of_comparisons {A : AlgebraicSpaces C S hS} (G : GroupoidInAlgebraicSpaces C S hS A)
-    (F : Space.Modules.{u, u} C S hS G.objects.1 G.objects.2)
+    (F : Space.Modules.{u, u} C S hS G.objects.obj G.objects.property)
     (α : (Space.modulePullback C S hS G.target).obj F ⟶
       (Space.modulePullback C S hS G.source).obj F)
     (hc : Space.groupoidPullbackTransition C S hS G F α G.comp =
       Space.groupoidTransitionComposite C S hS G F α)
     {B₀ B₁ B₂ B₃ B₄ B₅ : Space.Modules.{u, u} C S hS
-      (AlgebraicSpaces.fiberProduct C S hS G.source G.target).1
-      (AlgebraicSpaces.fiberProduct C S hS G.source G.target).2}
+      (AlgebraicSpaces.fiberProduct C S hS G.source G.target).obj
+      (AlgebraicSpaces.fiberProduct C S hS G.source G.target).property}
     (Φc : (Space.modulePullback C S hS (G.comp ≫ G.target)).obj F ⟶ B₀)
     (Φ₁ : (Space.modulePullback C S hS (firstArrow G ≫ G.target)).obj F ⟶ B₁)
     (Φ₁' : (Space.modulePullback C S hS (firstArrow G ≫ G.source)).obj F ⟶ B₂)

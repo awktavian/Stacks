@@ -61,6 +61,10 @@ rather than looking for it as an instance.
 * [Stacks Project, Tag 0G6N](https://stacks.math.columbia.edu/tag/0G6N)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -98,7 +102,7 @@ theorem supportedSectionsFunctor_map_globalSmul (T : Set X) (a : Γ(X, ⊤)) (M 
   ext s
   refine Subtype.ext ?_
   refine Eq.trans (supportedSectionsMap_val_app T (AlgebraicGeometry.globalSmul a M) U s) ?_
-  refine Eq.trans (AlgebraicGeometry.globalSmul_app a M U.unop s.1) ?_
+  refine Eq.trans (AlgebraicGeometry.globalSmul_app a M U.unop s.val) ?_
   exact congrArg Subtype.val (AlgebraicGeometry.globalSmul_app a
     ((supportedSectionsFunctor X.toRingedSpace T).obj M) U.unop s).symm
 

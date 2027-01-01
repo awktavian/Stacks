@@ -49,21 +49,21 @@ over the Zariski local ring `𝒪_{U, u}` of an elementary étale neighbourhood,
 `R : Type u` of `𝒪_{U, u}` with residue field `κ(u)`. -/
 theorem exists_algEquiv_henselianLocalRing (U : ElementaryEtaleNeighborhood B S hS X hX x)
     (R : Type u) [CommRing R] [IsLocalRing R]
-    [Algebra (U.scheme.left.1.presheaf.stalk U.point) R]
-    [IsHenselization (U.scheme.left.1.presheaf.stalk U.point)
-      (ResidueField (U.scheme.left.1.presheaf.stalk U.point)) R] :
+    [Algebra (U.scheme.left.obj.presheaf.stalk U.point) R]
+    [IsHenselization (U.scheme.left.obj.presheaf.stalk U.point)
+      (ResidueField (U.scheme.left.obj.presheaf.stalk U.point)) R] :
     letI := henselianLocalRing_isLocalRing B S hS X hX x hdec
     letI := stalkAlgebra B S hS X hX x hdec U
-    Nonempty (R ≃ₐ[U.scheme.left.1.presheaf.stalk U.point]
+    Nonempty (R ≃ₐ[U.scheme.left.obj.presheaf.stalk U.point]
       (henselianLocalRing B S hS X hX x hdec : Type (u + 1))) := by
   let := henselianLocalRing_isLocalRing B S hS X hX x hdec
   let := stalkAlgebra B S hS X hX x hdec U
   let := henselianLocalRing_isHenselization B S hS X hX x hdec U
   exact exists_algEquiv_of_isHenselization_independentUniverses
-    (U.scheme.left.1.presheaf.stalk U.point) R
+    (U.scheme.left.obj.presheaf.stalk U.point) R
     (henselianLocalRing B S hS X hX x hdec : Type (u + 1))
-    (ResidueField (U.scheme.left.1.presheaf.stalk U.point))
-    (ResidueField (U.scheme.left.1.presheaf.stalk U.point)) AlgEquiv.refl
+    (ResidueField (U.scheme.left.obj.presheaf.stalk U.point))
+    (ResidueField (U.scheme.left.obj.presheaf.stalk U.point)) AlgEquiv.refl
 
 variable {X}
 
@@ -72,16 +72,16 @@ variable {X}
 `𝒪^h_{X, ξ} = AlgebraicGeometry.Space.PrimeDivisor.genericHenselianLocalRing`. -/
 theorem PrimeDivisor.exists_algEquiv_genericHenselianLocalRing (Z : PrimeDivisor B S hS X)
     (R : Type u) [CommRing R] [IsLocalRing R]
-    [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) R]
-    [IsHenselization ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    [IsHenselization ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
-      (ResidueField ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      (ResidueField ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R] :
     letI := henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
     letI := stalkAlgebra B S hS X hX (Z.genericPoint B S hS X) hdec
       (Z.genericChart B S hS hX hdec)
-    Nonempty (R ≃ₐ[(Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    Nonempty (R ≃ₐ[(Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point]
       ↥(Z.genericHenselianLocalRing B S hS hX hdec)) :=
   exists_algEquiv_henselianLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec
@@ -92,11 +92,11 @@ theorem PrimeDivisor.exists_algEquiv_genericHenselianLocalRing (Z : PrimeDivisor
 `𝒪^h_{X, ξ} = AlgebraicGeometry.Space.PrimeDivisor.genericHenselianLocalRing`. -/
 theorem PrimeDivisor.exists_ringEquiv_genericHenselianLocalRing (Z : PrimeDivisor B S hS X)
     (R : Type u) [CommRing R] [IsLocalRing R]
-    [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    [Algebra ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point) R]
-    [IsHenselization ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+    [IsHenselization ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
       (Z.genericChart B S hS hX hdec).point)
-      (ResidueField ((Z.genericChart B S hS hX hdec).scheme.left.1.presheaf.stalk
+      (ResidueField ((Z.genericChart B S hS hX hdec).scheme.left.obj.presheaf.stalk
         (Z.genericChart B S hS hX hdec).point)) R] :
     Nonempty (R ≃+* ↥(Z.genericHenselianLocalRing B S hS hX hdec)) := by
   let := henselianLocalRing_isLocalRing B S hS X hX (Z.genericPoint B S hS X) hdec

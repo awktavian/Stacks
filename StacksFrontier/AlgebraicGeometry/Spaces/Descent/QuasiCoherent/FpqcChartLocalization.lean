@@ -151,6 +151,9 @@ The module universe is the universe of the structure rings, because
 * [Stacks Project, Tag 03DX](https://stacks.math.columbia.edu/tag/03DX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -171,7 +174,7 @@ The square is not assumed cartesian.  The comparison is
 is why an equality of morphisms crosses it. -/
 theorem modulePullback_map_eq_of_comm_square {X' X₀ Z' Z : AlgebraicSpaces B S hS}
     {γ : X' ⟶ Z'} {cZ : Z' ⟶ Z} {cX : X' ⟶ X₀} {a : X₀ ⟶ Z} (hsq : γ ≫ cZ = cX ≫ a)
-    {M N : Modules.{u, u} B S hS Z.1 Z.2} (φ ψ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS Z.obj Z.property} (φ ψ : M ⟶ N)
     (h : (modulePullback B S hS a).map φ = (modulePullback B S hS a).map ψ) :
     (modulePullback B S hS γ).map ((modulePullback B S hS cZ).map φ) =
       (modulePullback B S hS γ).map ((modulePullback B S hS cZ).map ψ) :=
@@ -205,8 +208,8 @@ passing between the two is the equivalence clause of Descent, Proposition 03DX (
 abbrev ReprFpqcHomInjective : Prop :=
   ∀ {J : Type v} (U : BigFppfOver B S hS) (T : J → BigFppfOver B S hS) (g : ∀ j, T j ⟶ U),
     IsFpqcCovering B S hS (fun j => yoneda.map (g j)) →
-    ∀ {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).1
-        (representedAlgebraicSpace B S hS U).2}
+    ∀ {M N : Modules.{u, u} B S hS (representedAlgebraicSpace B S hS U).obj
+        (representedAlgebraicSpace B S hS U).property}
       (φ ψ : M ⟶ N),
       (∀ j, (modulePullback B S hS (reprSpaceMap B S hS (g j))).map φ =
           (modulePullback B S hS (reprSpaceMap B S hS (g j))).map ψ) →
@@ -227,14 +230,14 @@ morphisms with equal inverse images is such a morphism.
 No quasi-coherence is assumed, and no property of the base. -/
 theorem modulePullback_map_injective_of_isFlat (Xi : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Xi i ⟶ X) (hflat : ∀ i, IsFlat B S hS (f i).hom)
-    (hsurj : IsJointlySurjective B S hS (fun i => (Xi i).1) fun i => (f i).hom)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ ψ : M ⟶ N)
+    (hsurj : IsJointlySurjective B S hS (fun i => (Xi i).obj) fun i => (f i).hom)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ ψ : M ⟶ N)
     (h : ∀ i, (modulePullback B S hS (f i)).map φ = (modulePullback B S hS (f i)).map ψ) :
     φ = ψ := by
-  let _ : Abelian (Modules.{u, u} B S hS X.1 X.2) := SheafOfModules.instAbelian _
+  let _ : Abelian (Modules.{u, u} B S hS X.obj X.property) := SheafOfModules.instAbelian _
   have key : ∀ i, (modulePullback B S hS (f i)).map (φ - ψ) = 0 := by
     intro i
-    let _ : Abelian (Modules.{u, u} B S hS (Xi i).1 (Xi i).2) :=
+    let _ : Abelian (Modules.{u, u} B S hS (Xi i).obj (Xi i).property) :=
       SheafOfModules.instAbelian _
     have hleft := (modulePullbackAdjunction B S hS (f i)).isLeftAdjoint
     have hbip : PreservesBinaryBiproducts (modulePullback B S hS (f i)) :=
@@ -263,7 +266,7 @@ theorem reprFpqcHomInjective : ReprFpqcHomInjective.{u, v} B S hS := by
 
 /-- A surjective étale chart of an algebraic space is a one-member étale covering of it. -/
 private theorem isEtaleCovering_singleton_of_atlas (Y : AlgebraicSpaces B S hS)
-    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ Y.1)
+    (U : BigFppfOver B S hS) (a : yoneda.obj U ⟶ Y.obj)
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
@@ -274,7 +277,14 @@ private theorem isEtaleCovering_singleton_of_atlas (Y : AlgebraicSpaces B S hS)
   refine ⟨Y.property, fun _ => isAlgebraicSpace_yoneda B S hS U,
     fun _ => (isEtale_iff_presheaf_of_yoneda B S hS a).2 hetale, ?_⟩
   rw [Set.iUnion_const, Set.range_eq_univ]
-  exact (surjective_iff_surjective_pointsMap B S hS Y.1 Y.2 U a).1 hsurj
+  exact (surjective_iff_surjective_pointsMap B S hS Y.obj Y.property U a).1 hsurj
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasLimit_cospan_presheaf_FpqcChartLocalization
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 /-- **An fpqc covering of an algebraic space is refined, over any morphism out of a represented
 algebraic space, by an fpqc covering of that represented space by represented spaces.**
@@ -303,11 +313,11 @@ theorem exists_represented_fpqc_refinement (Xi : I → AlgebraicSpaces B S hS)
     isEtaleCovering_singleton_of_atlas B S hS _ (T i) (e i) (hsurj i) (hetale i)
   have hcomp : IsFpqcCovering B S hS fun i => e i ≫ pullback.snd (f i).hom v.hom :=
     isFpqcCovering_reindex B S hS
-      (isFpqcCovering_comp B S hS (X := (representedAlgebraicSpace B S hS U).1)
-        (Xi := fun i => (AlgebraicSpaces.fiberProduct B S hS (f i) v).1)
+      (isFpqcCovering_comp B S hS (X := (representedAlgebraicSpace B S hS U).obj)
+        (Xi := fun i => (AlgebraicSpaces.fiberProduct B S hS (f i) v).obj)
         (Xij := fun ij : Σ _ : I, Unit => yoneda.obj (T ij.1))
-        (representedAlgebraicSpace B S hS U).2
-        (fun i => (AlgebraicSpaces.fiberProduct B S hS (f i) v).2)
+        (representedAlgebraicSpace B S hS U).property
+        (fun i => (AlgebraicSpaces.fiberProduct B S hS (f i) v).property)
         (fun i _ => isAlgebraicSpace_yoneda B S hS (T i))
         (fun i => pullback.snd (f i).hom v.hom) (fun i _ => e i)
         (isFpqcCovering_pullback B S hS f v hf)
@@ -345,7 +355,7 @@ sheaves of modules on the small étale site of `X`. -/
 theorem modulePullback_map_injective_of_isFpqcCovering
     (hrepr : ReprFpqcHomInjective.{u, v} B S hS) (Xi : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Xi i ⟶ X) (hf : IsFpqcCovering B S hS fun i => (f i).hom)
-    {M N : Modules.{u, u} B S hS X.1 X.2} (φ ψ : M ⟶ N)
+    {M N : Modules.{u, u} B S hS X.obj X.property} (φ ψ : M ⟶ N)
     (h : ∀ i, (modulePullback B S hS (f i)).map φ = (modulePullback B S hS (f i)).map ψ) :
     φ = ψ := by
   classical
@@ -378,7 +388,7 @@ inverse images from Stacks 03GA for an arbitrary morphism of algebraic spaces,
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_modulePullback_of_isQuasicoherentOnSite`, and the
 cocycle condition from the associativity coherence of the comparison of inverse images of
 Stacks 03LU, `AlgebraicGeometry.Space.modulePullbackCompIsoAssoc`. -/
-def canonicalDescentDatum' (M : Modules.{u, u} B S hS X.1 X.2)
+def canonicalDescentDatum' (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) : DescentDatum B S hS Xi f where
   F i := (modulePullback B S hS (f i)).obj M
   quasicoherent i :=
@@ -397,7 +407,7 @@ def canonicalDescentDatum' (M : Modules.{u, u} B S hS X.1 X.2)
 /-- The `i`-th component module of the canonical descent datum of an arbitrary family is the
 inverse image of `M` along `f i`. -/
 @[simp]
-theorem canonicalDescentDatum'_F (M : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentDatum'_F (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i : I) :
     (canonicalDescentDatum' B S hS Xi f M hM).F i = (modulePullback B S hS (f i)).obj M :=
   rfl
@@ -405,7 +415,7 @@ theorem canonicalDescentDatum'_F (M : Modules.{u, u} B S hS X.1 X.2)
 /-- The pairwise isomorphism of the canonical descent datum of an arbitrary family is the
 canonical comparison of the two inverse images of `M` to the pairwise fibre product. -/
 @[simp]
-theorem canonicalDescentDatum'_transition (M : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentDatum'_transition (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i j : I) :
     (canonicalDescentDatum' B S hS Xi f M hM).transition i j =
       canonicalComparison (pairFst B S hS Xi f i j) (pairSnd B S hS Xi f i j) (f i) (f j)
@@ -415,7 +425,7 @@ theorem canonicalDescentDatum'_transition (M : Modules.{u, u} B S hS X.1 X.2)
 /-- The canonical descent datum formed with no hypothesis is the canonical descent datum of
 Stacks 04W5: the two differ only in the proofs filling their `Prop`-valued fields. -/
 theorem canonicalDescentDatum'_eq
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) :
     canonicalDescentDatum' B S hS Xi f M hM =
       canonicalDescentDatum B S hS Xi f M hM :=
   rfl
@@ -423,7 +433,7 @@ theorem canonicalDescentDatum'_eq
 /-- A family of morphisms of the component modules of two canonical descent data of an arbitrary
 family which is the family of inverse images of one morphism `φ` of quasi-coherent `𝒪_X`-modules
 commutes with the pairwise isomorphisms of those data. -/
-theorem canonicalDescentDatum'_naturality (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentDatum'_naturality (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N)
     (a : ∀ i, (canonicalDescentDatum' B S hS Xi f M hM).F i ⟶
       (canonicalDescentDatum' B S hS Xi f N hN).F i)
@@ -439,7 +449,7 @@ theorem canonicalDescentDatum'_naturality (M N : Modules.{u, u} B S hS X.1 X.2)
 /-- The morphism of canonical descent data of an arbitrary family induced by a morphism of
 quasi-coherent `𝒪_X`-modules: the inverse image of that morphism along each member of the
 family. -/
-def canonicalDescentHom' (M N : Modules.{u, u} B S hS X.1 X.2)
+def canonicalDescentHom' (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) :
     canonicalDescentDatum' B S hS Xi f M hM ⟶ canonicalDescentDatum' B S hS Xi f N hN :=
   DescentDatum.Hom.mk (fun i => (modulePullback B S hS (f i)).map φ)
@@ -449,14 +459,14 @@ def canonicalDescentHom' (M N : Modules.{u, u} B S hS X.1 X.2)
 /-- The `i`-th component of the morphism of canonical descent data induced by a morphism of
 quasi-coherent modules is the inverse image of that morphism along `f i`. -/
 @[simp]
-theorem canonicalDescentHom'_app (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentHom'_app (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) (i : I) :
     (canonicalDescentHom' B S hS Xi f M N hM hN φ).app i =
       (modulePullback B S hS (f i)).map φ :=
   rfl
 
 /-- The morphism of canonical descent data induced by an identity is an identity. -/
-theorem canonicalDescentHom'_id (M : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentHom'_id (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) :
     canonicalDescentHom' B S hS Xi f M M hM hM (𝟙 M) =
       𝟙 (canonicalDescentDatum' B S hS Xi f M hM) :=
@@ -464,7 +474,7 @@ theorem canonicalDescentHom'_id (M : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The morphism of canonical descent data induced by a composite is the composite of the
 induced morphisms. -/
-theorem canonicalDescentHom'_comp (M N P : Modules.{u, u} B S hS X.1 X.2)
+theorem canonicalDescentHom'_comp (M N P : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (hP : P.IsQuasicoherentOnSite) (φ : M ⟶ N) (ψ : N ⟶ P) :
     canonicalDescentHom' B S hS Xi f M P hM hP (φ ≫ ψ) =
@@ -482,7 +492,7 @@ the functor of
 `AlgebraicGeometry.Space.QuasiCoherentDescent.canonicalDescentFunctor` on the nose whenever the
 latter can be formed. -/
 def canonicalDescentFunctor' :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ DescentDatum B S hS Xi f where
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤ DescentDatum B S hS Xi f where
   obj M := canonicalDescentDatum' B S hS Xi f M.obj M.property
   map {M N} φ := canonicalDescentHom' B S hS Xi f M.obj N.obj M.property N.property φ.hom
   map_id M := canonicalDescentHom'_id B S hS Xi f M.obj M.property
@@ -493,7 +503,7 @@ def canonicalDescentFunctor' :
 /-- The canonical descent functor sends a quasi-coherent module to its canonical descent
 datum. -/
 @[simp]
-theorem canonicalDescentFunctor'_obj (M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :
+theorem canonicalDescentFunctor'_obj (M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :
     (canonicalDescentFunctor' B S hS Xi f).obj M =
       canonicalDescentDatum' B S hS Xi f M.obj M.property :=
   rfl
@@ -502,7 +512,7 @@ theorem canonicalDescentFunctor'_obj (M : QuasicoherentSheaves.{u, u} B S hS X.1
 canonical descent functor. -/
 @[simp]
 theorem canonicalDescentFunctor'_map_app
-    {M N : QuasicoherentSheaves.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (i : I) :
+    {M N : QuasicoherentSheaves.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) (i : I) :
     ((canonicalDescentFunctor' B S hS Xi f).map φ).app i =
       (modulePullback B S hS (f i)).map φ.hom :=
   rfl

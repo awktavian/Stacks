@@ -81,24 +81,24 @@ theorem discreteTopology_of_notMem_closedPoint (R : CommRingCat.{u}) [IsLocalRin
     [IsNoetherianRing R] [Ring.KrullDimLE 1 R] (V : (Spec R).Opens)
     (hV : IsLocalRing.closedPoint R ∉ V) : DiscreteTopology V := by
   classical
-  have hnotmax (p : V) : ¬ p.1.asIdeal.IsMaximal := by
+  have hnotmax (p : V) : ¬ p.val.asIdeal.IsMaximal := by
     intro hp
-    have hp' : p.1 = IsLocalRing.closedPoint R :=
+    have hp' : p.val = IsLocalRing.closedPoint R :=
       PrimeSpectrum.ext (IsLocalRing.eq_maximalIdeal hp)
-    exact hV (hp' ▸ p.2)
-  have hmin (p : V) : p.1.asIdeal ∈ minimalPrimes R :=
-    (Ring.krullDimLE_one_iff.mp ‹_› p.1.asIdeal p.1.2).resolve_right (hnotmax p)
+    exact hV (hp' ▸ p.property)
+  have hmin (p : V) : p.val.asIdeal ∈ minimalPrimes R :=
+    (Ring.krullDimLE_one_iff.mp ‹_› p.val.asIdeal p.val.isPrime).resolve_right (hnotmax p)
   have hinj : Function.Injective
-      (fun p : V ↦ (⟨p.1.asIdeal, hmin p⟩ : {I : Ideal R // I ∈ minimalPrimes R})) :=
+      (fun p : V ↦ (⟨p.val.asIdeal, hmin p⟩ : {I : Ideal R // I ∈ minimalPrimes R})) :=
     fun a b hab ↦ Subtype.ext (PrimeSpectrum.ext (congrArg Subtype.val hab))
   have : Finite {I : Ideal R // I ∈ minimalPrimes R} :=
     (minimalPrimes.finite_of_isNoetherianRing R).to_subtype
   have : Finite V := Finite.of_injective _ hinj
   have : T1Space V := t1Space_iff_specializes_imp_eq.mpr fun a b hab ↦
     Subtype.ext (PrimeSpectrum.ext
-      (((IsMinimalPrime.iff_minimal _).mp (hmin b)).eq_of_le a.1.2
-        ((PrimeSpectrum.le_iff_specializes a.1 b.1).mpr
-          (hab.map continuous_subtype_val))))
+      (((IsMinimalPrime.iff_minimal _).mp (hmin b)).eq_of_le a.val.isPrime
+        ((PrimeSpectrum.le_iff_specializes a.val b.val).mpr
+          (hab.map continuous_subtypeVal))))
   exact Finite.instDiscreteTopology
 
 /-- **The Picard group of the punctured spectrum of a Noetherian local ring of Krull dimension

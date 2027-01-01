@@ -220,7 +220,7 @@ theorem exists_ne_zero_basicOpen_subset_geometricallyReducedFibreLocus
   obtain ⟨s, hs⟩ := hcompact.elim_finite_subcover
     (fun b : S => (basicOpen (algebraMap T (FractionRing D ⊗[D] T) (b : T)) :
       Set (PrimeSpectrum (FractionRing D ⊗[D] T))))
-    (fun b => (basicOpen _).2) (by
+    (fun b => (basicOpen _).is_open') (by
       rw [← h00TG]
       intro x hx
       obtain ⟨b, hb⟩ := Set.mem_iUnion.mp (hcover hx)
@@ -228,7 +228,7 @@ theorem exists_ne_zero_basicOpen_subset_geometricallyReducedFibreLocus
       simpa [PrimeSpectrum.mem_basicOpen, Ideal.mem_comap] using hb)
   let g : Fin s.card → T := fun j => ((s.equivFin.symm j : S) : T)
   have hgmem : ∀ j, (basicOpen (g j) : Set (PrimeSpectrum T)) ⊆ smoothLocus D T :=
-    fun j => (s.equivFin.symm j : S).2
+    fun j => (s.equivFin.symm j : S).property
   have hgcover : smoothLocus (FractionRing D) (FractionRing D ⊗[D] T) ⊆
       ⋃ j, (basicOpen ((1 : FractionRing D) ⊗ₜ[D] g j) :
         Set (PrimeSpectrum (FractionRing D ⊗[D] T))) := by

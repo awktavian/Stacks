@@ -191,14 +191,16 @@ private theorem toCotangent_eq_of_ker_eq_sq {A C : Type u} [CommRing A] [CommRin
     (ρ : A →+* C) (J : Ideal A) (I : Ideal C) (hsurj : Function.Surjective ρ)
     (hker : RingHom.ker ρ = J ^ 2) (hI : I = J.map ρ)
     (hmem : ∀ a ∈ J, ρ a ∈ I) (a a' : J)
-    (h : I.toCotangent ⟨ρ (a : A), hmem _ a.2⟩ = I.toCotangent ⟨ρ (a' : A), hmem _ a'.2⟩) :
+    (h : I.toCotangent ⟨ρ (a : A), hmem _ a.property⟩ =
+        I.toCotangent ⟨ρ (a' : A), hmem _ a'.property⟩) :
     J.toCotangent a = J.toCotangent a' := by
-  have hsub : (⟨ρ (a : A), hmem _ a.2⟩ - ⟨ρ (a' : A), hmem _ a'.2⟩ : I) =
-      ⟨ρ ((a : A) - (a' : A)), by rw [map_sub]; exact sub_mem (hmem _ a.2) (hmem _ a'.2)⟩ := by
+  have hsub : (⟨ρ (a : A), hmem _ a.property⟩ - ⟨ρ (a' : A), hmem _ a'.property⟩ : I) =
+      ⟨ρ ((a : A) - (a' : A)),
+          by rw [map_sub]; exact sub_mem (hmem _ a.property) (hmem _ a'.property)⟩ := by
     apply Subtype.ext
     simp [map_sub]
   have hzero : I.toCotangent ⟨ρ ((a : A) - (a' : A)), by
-      rw [map_sub]; exact sub_mem (hmem _ a.2) (hmem _ a'.2)⟩ = 0 := by
+      rw [map_sub]; exact sub_mem (hmem _ a.property) (hmem _ a'.property)⟩ = 0 := by
     rw [← hsub, map_sub, h, sub_self]
   rw [Ideal.toCotangent_eq_zero] at hzero
   have hpow : I ^ 2 = (J ^ 2).map ρ := by rw [hI, Ideal.map_pow]
@@ -232,7 +234,7 @@ private theorem toCotangent_eq_of_square (hc : i₁ ≫ g = i) (U : Z₁.Opens) 
     (I : Ideal Γ(Z₁, U)) (J : Ideal Γ(X, V))
     (hI : RingHom.ker (i₁.app U).hom = I) (hJ : RingHom.ker (i.app V).hom = J)
     (hmem : ∀ a ∈ J, (g.appLE V U hUV).hom a ∈ I) (a a' : J)
-    (h : I.toCotangent ⟨_, hmem _ a.2⟩ = I.toCotangent ⟨_, hmem _ a'.2⟩) :
+    (h : I.toCotangent ⟨_, hmem _ a.property⟩ = I.toCotangent ⟨_, hmem _ a'.property⟩) :
     J.toCotangent a = J.toCotangent a' := by
   have hcomapI : I.comap (g.appLE V U hUV).hom = J := by
     rw [← hI, ← hJ]
@@ -269,7 +271,7 @@ private theorem injective_conormalSections_app_of_square (hc : i₁ ≫ g = i)
   have hchar := Stacks.Immersion.isInducedConormalSheafMap_immersionConormalSheafMap
     i₁ i (𝟙 Z) g (hc.trans (Category.id_comp i).symm) U hU V hV hUV I J eZ heZ eW heW
   have key := fun c : J =>
-    hchar c ⟨(g.appLE V U hUV).hom (c : Γ(X, V)), hmem _ c.2⟩ rfl
+    hchar c ⟨(g.appLE V U hUV).hom (c : Γ(X, V)), hmem _ c.property⟩ rfl
   intro x y hxy
   have hsurj' : ∀ z, ∃ a : J,
       (Stacks.Conormal.affineConormalIsoCotangent i V hV J eW heW).inv.hom (J.toCotangent a) = z :=
@@ -280,9 +282,9 @@ private theorem injective_conormalSections_app_of_square (hc : i₁ ≫ g = i)
   obtain ⟨a, hx⟩ := hsurj' x
   obtain ⟨a', hy⟩ := hsurj' y
   have h3 : (Stacks.Conormal.affineConormalIsoCotangent i₁ U hU I eZ heZ).inv.hom
-        (I.toCotangent ⟨_, hmem _ a.2⟩) =
+        (I.toCotangent ⟨_, hmem _ a.property⟩) =
       (Stacks.Conormal.affineConormalIsoCotangent i₁ U hU I eZ heZ).inv.hom
-        (I.toCotangent ⟨_, hmem _ a'.2⟩) := by
+        (I.toCotangent ⟨_, hmem _ a'.property⟩) := by
     rw [← key a, ← key a', hx, hy, hxy]
   rw [← hx, ← hy, toCotangent_eq_of_square i i₁ g hc U V hUV hpre hsurj hker I J hI hJ hmem a a'
     (Stacks.ConormalSequenceTwoImmersions.injective_iso_inv
@@ -384,7 +386,7 @@ private theorem isAffineOpen_image_chart (V : i.coborderRange.toScheme.Opens)
     IsAffineOpen (i.coborderRange.ι ''ᵁ V) ∧ i.coborderRange.ι ''ᵁ V ≤ i.coborderRange := by
   refine ⟨(i.coborderRange.ι.isAffineOpen_iff_of_isOpenImmersion).mpr hVa, ?_⟩
   rintro x ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- **The charts cut out arbitrarily small opens of `Z`.** Every point of `Z` has, inside any
 given neighbourhood, one of the form `i⁻¹(V)` for `V` the image in `X` of an affine open of the

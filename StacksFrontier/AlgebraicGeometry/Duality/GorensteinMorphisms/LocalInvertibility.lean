@@ -34,6 +34,10 @@ standard model; invertibility of an object of `D(𝒪_X)` does not depend on the
 (`AlgebraicGeometry.Scheme.Modules.isInvertible_standard_iff`).
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 -- This file uses the locally small derived-category models below, which are not
 -- global instances (see `StacksFrontier.Homology.DerivedCategory.LocallySmall`):
 -- `D(𝒪_X)` for a scheme.

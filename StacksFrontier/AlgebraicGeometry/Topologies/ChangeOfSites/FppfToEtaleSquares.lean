@@ -64,7 +64,7 @@ public theorem etaleBounded_eq_fppfEtaleBounded
       CovBounded (IsEtaleCovering (κ := B.cutoff)) B.coveringBound E := by
   refine ⟨fun ⟨⟨_, hbound⟩, hetale⟩ => ⟨hetale, hbound⟩, fun ⟨hetale, hbound⟩ => ?_⟩
   refine ⟨⟨?_, hbound⟩, hetale⟩
-  show E.2.presieve₀ ∈
+  change E.2.presieve₀ ∈
     Scheme.fppfPrecoverage.comap (schemeBelowInclusion B.cutoff) E.1
   rw [Precoverage.mem_comap_iff, ← PreZeroHypercover.presieve₀_map]
   change (E.2.map (schemeBelowInclusion B.cutoff)).presieve₀ ∈
@@ -123,14 +123,14 @@ functor on the common slice category. -/
 @[stacks 0DDM "étale coverings are fppf on the slice"]
 public theorem bigEtaleOverTopology_le_fppfOverTopology
     (B : BigFppfSite.{u}) (X : B.Schemes) :
-      BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2 ≤
+      BigEtaleOver.topology (associatedBigEtaleSite B) X.obj X.property ≤
       B.topology.over X := by
   apply Precoverage.toGrothendieck_le_iff_le_toPrecoverage.mpr
   intro Y R hR
   obtain ⟨E, hR, hE⟩ :=
     (BigEtaleOver.mem_precoverage_iff _ _ _).mp hR
   rw [GrothendieckTopology.mem_toPrecoverage_iff, hR, GrothendieckTopology.mem_over_iff]
-  let p := Over.forget ((associatedBigEtaleSite B).obj X.1 X.2)
+  let p := Over.forget ((associatedBigEtaleSite B).obj X.obj X.property)
   let E' : Covering (associatedBigEtaleSite B).Scheme :=
     ⟨Y.left, E.map p⟩
   have hE' : (associatedBigEtaleSite B).IsCovering E' := hE
@@ -140,7 +140,7 @@ public theorem bigEtaleOverTopology_le_fppfOverTopology
     rw [← PreZeroHypercover.presieve₀_map]
   have heq : Sieve.overEquiv Y (Sieve.generate E.presieve₀) =
       Sieve.generate (E.presieve₀.map p) := by
-    show Sieve.functorPushforward p (Sieve.generate E.presieve₀) = _
+    change Sieve.functorPushforward p (Sieve.generate E.presieve₀) = _
     exact Sieve.generate_map_eq_functorPushforward p |>.symm
   rw [heq]
   exact associatedEtaleTopology_le_fppfTopology B Y.left
@@ -151,9 +151,9 @@ public theorem bigEtaleOverTopology_le_fppfOverTopology
 public instance changeOfTopology_isContinuous
     (B : BigFppfSite.{u}) (X : B.Schemes) :
     (𝟭 (Over X)).IsContinuous
-      (BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2)
+      (BigEtaleOver.topology (associatedBigEtaleSite B) X.obj X.property)
       (B.topology.over X) :=
-  let J := BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2
+  let J := BigEtaleOver.topology (associatedBigEtaleSite B) X.obj X.property
   let h := bigEtaleOverTopology_le_fppfOverTopology B X
   { op_comp_isSheaf_of_types := fun G => by
       change Presieve.IsSheaf J G.obj
@@ -168,8 +168,8 @@ public def fppfToBigEtaleMorphism
     MorphismOfTopoi
       (Sheaf (B.topology.over X) (Type (u + 1)))
       (Sheaf (BigEtaleOver.topology (associatedBigEtaleSite B)
-        X.1 X.2) (Type (u + 1))) := by
-  let J := BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2
+        X.obj X.property) (Type (u + 1))) := by
+  let J := BigEtaleOver.topology (associatedBigEtaleSite B) X.obj X.property
   let K := B.topology.over X
   letI : (𝟭 (Over X)).IsContinuous J K := changeOfTopology_isContinuous B X
   haveI : PreservesFiniteLimits
@@ -195,7 +195,7 @@ public def fppfToBigEtale_pushforwardIso
     (B : BigFppfSite.{u}) (X : B.Schemes) :
     (fppfToBigEtaleMorphism B X).pushforward ≅
       (𝟭 (Over X)).sheafPushforwardContinuous (Type (u + 1))
-        (BigEtaleOver.topology (associatedBigEtaleSite B) X.1 X.2)
+        (BigEtaleOver.topology (associatedBigEtaleSite B) X.obj X.property)
         (B.topology.over X) := by
   dsimp [fppfToBigEtaleMorphism]
   exact Iso.refl _
@@ -207,18 +207,18 @@ public def fppfToSmallEtaleMorphism
     MorphismOfTopoi
       (Sheaf (B.topology.over X) (Type (u + 1)))
       (Sheaf (SmallEtale.topology (associatedBigEtaleSite B)
-        X.1 X.2) (Type (u + 1))) :=
+        X.obj X.property) (Type (u + 1))) :=
   (bigEtaleToSmallEtaleMorphism (associatedBigEtaleSite B)
-    X.1 X.2).comp (fppfToBigEtaleMorphism B X)
+    X.obj X.property).comp (fppfToBigEtaleMorphism B X)
 
 /-- The morphism of small étale topoi induced by base change. -/
 public def smallEtaleMorphism
     (B : BigFppfSite.{u}) {X Y : B.Schemes} (f : X ⟶ Y) :
     MorphismOfTopoi
       (Sheaf (SmallEtale.topology (associatedBigEtaleSite B)
-        X.1 X.2) (Type (u + 1)))
+        X.obj X.property) (Type (u + 1)))
       (Sheaf (SmallEtale.topology (associatedBigEtaleSite B)
-        Y.1 Y.2) (Type (u + 1))) :=
+        Y.obj Y.property) (Type (u + 1))) :=
   let E := associatedBigEtaleSite B
   let g := smallEtaleBaseChange E f
   let h := smallEtaleBaseChange_isMorphismOfSites E f
@@ -226,8 +226,8 @@ public def smallEtaleMorphism
   let L := Classical.choose h.hasExactLeftAdjoint
   let hL := Classical.choose_spec h.hasExactLeftAdjoint
   { pushforward := g.sheafPushforwardContinuous (Type (u + 1))
-      (SmallEtale.topology E Y.1 Y.2)
-      (SmallEtale.topology E X.1 X.2)
+      (SmallEtale.topology E Y.obj Y.property)
+      (SmallEtale.topology E X.obj X.property)
     inverseImage := L
     adj := Classical.choice hL.1
     preservesFiniteLimits := hL.2 }
@@ -241,8 +241,8 @@ public def bigFppfBigEtale_pushforwardCommIso
       ((fppfToBigEtaleMorphism B Y).comp
         (bigFppfMorphism B X Y f)).pushforward := by
   let E := associatedBigEtaleSite B
-  let JeX := BigEtaleOver.topology E X.1 X.2
-  let JeY := BigEtaleOver.topology E Y.1 Y.2
+  let JeX := BigEtaleOver.topology E X.obj X.property
+  let JeY := BigEtaleOver.topology E Y.obj Y.property
   let JfX := B.topology.over X
   let JfY := B.topology.over Y
   let eX : Over X ⥤ Over X := 𝟭 _
@@ -297,9 +297,9 @@ public def bigFppfSmallEtale_pushforwardCommIso
   let εX := fppfToBigEtaleMorphism B X
   let εY := fppfToBigEtaleMorphism B Y
   let πX := bigEtaleToSmallEtaleMorphism
-    (associatedBigEtaleSite B) X.1 X.2
+    (associatedBigEtaleSite B) X.obj X.property
   let πY := bigEtaleToSmallEtaleMorphism
-    (associatedBigEtaleSite B) Y.1 Y.2
+    (associatedBigEtaleSite B) Y.obj Y.property
   let s := smallEtaleMorphism B f
   let b := bigFppfMorphism B X Y f
   let hSmall := bigSmallEtalePushforwardCommIso

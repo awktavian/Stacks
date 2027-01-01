@@ -72,6 +72,11 @@ triangulated functor.  Extension by zero is `AlgebraicGeometry.Space.etaleModule
 * [Stacks Project, Tag 08HA](https://stacks.math.columbia.edu/tag/08HA)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -230,7 +235,7 @@ theorem isIso_of_isIso_map_of_bijective_comp_on_kernel {C : Type u₁} [Category
   obtain ⟨a', ha'⟩ := (hg K hK).2 a
   have hid : 𝟙 K = 0 := by
     rw [ha, ← ha', Category.assoc]
-    show a' ≫ (g ≫ b) = 0
+    change a' ≫ (g ≫ b) = 0
     have hgb : g ≫ b = 0 := comp_distTriang_mor_zero₁₂ _ hT
     rw [hgb, comp_zero]
   exact (T.isZero₃_iff_isIso₁ hT).mp ((IsZero.iff_id_eq_zero K).mpr hid)
@@ -409,7 +414,7 @@ theorem isIso_map_unit_of_kernel_le {C : Type u₁} [Category.{v₁} C] {D : Typ
   obtain ⟨Z, b, δ, hT⟩ := distinguished_cocone_triangle (adj.unit.app A)
   have hL : IsZero (L.obj Z) :=
     (L.mapTriangle.obj _).isZero₃_of_isIso₁ (L.map_distinguished _ hT) (by
-      show IsIso (L.map (adj.unit.app A))
+      change IsIso (L.map (adj.unit.app A))
       assumption)
   exact ((F.mapTriangle.obj _).isZero₃_iff_isIso₁ (F.map_distinguished _ hT)).mp (hF Z hL)
 
@@ -507,7 +512,7 @@ theorem exists_glue_of_restrictionData
     rw [heq] at h
     exact h
   have hf : IsIso f := by
-    show IsIso (rU.map u ≫ adjU.counit.app A)
+    change IsIso (rU.map u ≫ adjU.counit.app A)
     infer_instance
   refine ⟨hf, ?_⟩
   have hgP : IsIso (rVP.map g) := by
@@ -540,11 +545,6 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
--- The universe-polymorphic `Abelian` instance of `Stacks.Cohomology.SiteModules` leaves the
--- module universe of `AlgebraicGeometry.Space.Modules` undetermined; the instance of Mathlib is
--- the one used here.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 section OpenImmersion
 
 attribute [local instance] HasDerivedCategory.standard etaleModulePullback_additive
@@ -553,15 +553,15 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   CategoryTheory.Limits.comp_preservesFiniteColimits
 
 variable {U X : AlgebraicSpaces B S hS} (j : U ⟶ X) (hj : IsOpenImmersion B S hS j.hom)
-  [HasSheafify (smallEtaleRingedSite B S hS U.1 U.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS U.1 U.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS U.obj U.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS U.obj U.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
 
-omit [HasSheafify (smallEtaleRingedSite B S hS U.1 U.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS U.1 U.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  [HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
+omit [HasSheafify (smallEtaleRingedSite B S hS U.obj U.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS U.obj U.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  [HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS X.obj X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}] in
 /-- **Restriction of modules along an open immersion is a left inverse of extension by zero.**
 For an open immersion `j : U ⟶ X` of algebraic spaces the unit `M ⟶ (j_!M)|_U` of
 `j_! ⊣ (-)|_U` is an isomorphism, since `j_! ⊣ (-)|_U ⊣ j_*` is an adjoint triple whose right
@@ -583,13 +583,13 @@ theorem isIso_derivedEtaleModuleLowerShriekAdjunction_unit :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).mapDerivedCategory).unit := by
   have h := isIso_etaleModuleLowerShriekAdjunction_unit B S hS j hj
-  exact Stacks.Adjunction.isIso_unit_of_comp_iso_id _
+  exact CategoryTheory.Adjunction.isIso_unit_of_iso _
     ((Functor.mapDerivedCategoryComp (etaleModuleLowerShriek B S hS j
         (isEtale_of_isOpenImmersion B S hS hj))
       (etaleModulePullback.{u, u} B S hS j (isEtale_of_isOpenImmersion B S hS hj))).symm ≪≫
       asIso (NatTrans.mapDerivedCategory (asIso (etaleModuleLowerShriekAdjunction B S hS j
         (isEtale_of_isOpenImmersion B S hS hj)).unit).inv) ≪≫
-      Functor.mapDerivedCategoryIdIso)
+      Functor.mapDerivedCategoryIdIso _)
 
 /-- **The counit of a right adjoint of derived restriction along an open immersion is
 invertible.**  Let `j : U ⟶ X` be an open immersion of algebraic spaces and let `R` be a right
@@ -599,8 +599,8 @@ adjoint of restriction on unbounded derived categories of modules.  Then the cou
 Extension by zero, restriction and `R` form an adjoint triple, and the unit of its left half is
 invertible by `AlgebraicGeometry.Space.isIso_derivedEtaleModuleLowerShriekAdjunction_unit`. -/
 theorem isIso_counit_mapDerivedCategory_of_isOpenImmersion
-    {R : DerivedCategory (Modules.{u, u} B S hS U.1 U.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2)}
+    {R : DerivedCategory (Modules.{u, u} B S hS U.obj U.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property)}
     (adj : (etaleModulePullback.{u, u} B S hS j
       (isEtale_of_isOpenImmersion B S hS hj)).mapDerivedCategory ⊣ R) :
     IsIso adj.counit :=
@@ -619,14 +619,14 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   smallEtaleRingedSite_wEqualsLocallyBijective_addCommGrpCat
 
 variable {W : AlgebraicSpaces B S hS} {Ve : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : Ve ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : Ve ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The restriction to `U` of the extension by zero of an object of `D(𝒪_V)` vanishes if the
 restriction of that object to the intersection does (Stacks 08HA). -/
 private theorem isZero_restrictOpen_lowerShriek_of_isZero_edsRestrictSnd
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
     (hF : IsZero ((edsRestrictSnd B S hS hsq).mapDerivedCategory.obj F)) :
     IsZero ((edsRestrictOpen B S hS hsq).mapDerivedCategory.obj
       ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
@@ -650,10 +650,10 @@ private theorem isZero_restrictOpen_lowerShriek_of_isZero_edsRestrictSnd
 supported on `T = |X| \ |U|`.**  Stacks 08HA at the cartesian square `P = U ×_X V` identifies
 `(j_!F)|_U` with `p_!(F|_P)`, which vanishes. -/
 theorem cohomologySupportedOn_lowerShriek_of_isZero_edsRestrictSnd
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
     (hF : IsZero ((edsRestrictSnd B S hS hsq).mapDerivedCategory.obj F)) :
-    CohomologySupportedOn B S hS W.1 W.2 (edsComplementPoints B S hS Uo)
+    CohomologySupportedOn B S hS W.obj W.property (edsComplementPoints B S hS Uo)
       ((etaleModuleLowerShriek B S hS (edsEtaleHom B S hS hsq)
         (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.obj F) := by
   exact cohomologySupportedOn_compl_range_of_isZero_etaleModulePullback B S hS
@@ -666,8 +666,8 @@ adjunction of `AlgebraicGeometry.Space.etaleModuleLowerShriekAdjunction` is inve
 is supported on `T`, so clause (1)(b) of Stacks 08GG inverts the counit there, the triangle
 identity then inverts `j_!` of the unit, and `j_!` reflects isomorphisms. -/
 theorem isIso_unit_mapDerivedCategory_lowerShriek_of_isZero_edsRestrictSnd
-    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).1
-      (edsEtale B S hS hsq).2))
+    (F : DerivedCategory (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj
+      (edsEtale B S hS hsq).property))
     (hF : IsZero ((edsRestrictSnd B S hS hsq).mapDerivedCategory.obj F)) :
     IsIso ((etaleModuleLowerShriekAdjunction B S hS (edsEtaleHom B S hS hsq)
       (isEtale_edsEtaleHom B S hS hsq)).mapDerivedCategory.unit.app F) := by
@@ -703,12 +703,12 @@ The source's object `B` of `D(𝒪_V)` is written `Bo` here, the letter `B` bein
 site. -/
 theorem exists_glued_object
     (A : DerivedCategory
-      (Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2))
+      (Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property))
     (Bo : DerivedCategory
-      (Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2))
+      (Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property))
     (c : (edsRestrictFst B S hS hsq).mapDerivedCategory.obj A ≅
       (edsRestrictSnd B S hS hsq).mapDerivedCategory.obj Bo) :
-    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.1 W.2))
+    ∃ (F : DerivedCategory (Modules.{u, u} B S hS W.obj W.property))
       (f : (edsRestrictOpen B S hS hsq).mapDerivedCategory.obj F ≅ A)
       (g : (edsRestrictEtale B S hS hsq).mapDerivedCategory.obj F ≅ Bo),
       c.hom = (edsRestrictFst B S hS hsq).mapDerivedCategory.map f.inv ≫

@@ -33,6 +33,8 @@ coefficient families, whose group structure is coefficientwise.
 
 ## Main results
 
+* `AlgebraicGeometry.coheight_eq_codimension_closureSingleton`: for a point of a scheme the
+  coheight in the specialization order is the codimension of the closure of its singleton.
 * `AlgebraicGeometry.PrimeDivisor.codimension_closureSingleton_genericPoint`: the closure of the
   generic point of a prime divisor has codimension one in `X`.
 * `AlgebraicGeometry.mem_weilDivisor_iff`: membership of `WeilDivisor X` is local finiteness of
@@ -50,6 +52,13 @@ open TopologicalSpace
 universe u
 
 namespace AlgebraicGeometry
+
+/-- For a point of a scheme, the coheight in the specialization order is the codimension of the
+closure of its singleton: `TopologicalSpace.irreducibleSetEquivPoints` is an order isomorphism
+and coheight is invariant under one. -/
+theorem coheight_eq_codimension_closureSingleton {X : Scheme.{u}} (ξ : X) :
+    Order.coheight ξ = codimension (IrreducibleCloseds.closureSingleton ξ) :=
+  (Order.coheight_orderIso (irreducibleSetEquivPoints (α := X)).symm ξ).symm
 
 /-- A prime divisor of a scheme is an integral closed subscheme of codimension one, presented by
 its ideal sheaf. The codimension is that of the closure in the ambient scheme of the image of the
@@ -90,39 +99,21 @@ structure is the coefficientwise one. -/
 def WeilDivisor (X : Scheme.{u}) : AddSubgroup (PrimeDivisor X → ℤ) where
   carrier := {D | LocallyFinite (fun Z : PrimeDivisor X =>
     if D Z = 0 then ∅ else Z.support)}
-  zero_mem' := by
-    intro x
-    refine ⟨Set.univ, Filter.univ_mem, ?_⟩
-    simp
+  zero_mem' x := ⟨Set.univ, Filter.univ_mem, by simp⟩
   add_mem' := by
     intro D E hD hE x
     obtain ⟨U, hU, hUD⟩ := hD x
     obtain ⟨V, hV, hVE⟩ := hE x
-    refine ⟨U ∩ V, Filter.inter_mem hU hV, ?_⟩
-    apply (hUD.union hVE).subset
-    intro Z hZ
+    refine ⟨U ∩ V, Filter.inter_mem hU hV, (hUD.union hVE).subset fun Z hZ ↦ ?_⟩
     simp only [Set.mem_ofPred_eq] at hZ ⊢
-    have hDE : D Z + E Z ≠ 0 := by
-      intro he
-      simp [Pi.add_apply, he] at hZ
+    have hDE : D Z + E Z ≠ 0 := fun he ↦ by simp [he] at hZ
     simp only [Pi.add_apply, ite_eq_right hDE] at hZ
     obtain ⟨p, hpS, hpUV⟩ := hZ
     by_cases hDZ : D Z = 0
-    · right
-      have hEZ : E Z ≠ 0 := by
-        intro he
-        apply hDE
-        simp [hDZ, he]
-      exact ⟨p, by simpa [hEZ] using hpS, hpUV.2⟩
-    · left
-      exact ⟨p, by simpa [hDZ] using hpS, hpUV.1⟩
-  neg_mem' := by
-    intro D hD
-    change LocallyFinite (fun Z : PrimeDivisor X =>
-      if D Z = 0 then ∅ else Z.support) at hD
-    change LocallyFinite (fun Z : PrimeDivisor X =>
-      if (-D) Z = 0 then ∅ else Z.support)
-    simpa only [Pi.neg_apply, neg_eq_zero] using hD
+    · have hEZ : E Z ≠ 0 := fun he ↦ hDE (by simp [hDZ, he])
+      exact .inr ⟨p, by simpa [hEZ] using hpS, hpUV.2⟩
+    · exact .inl ⟨p, by simpa [hDZ] using hpS, hpUV.1⟩
+  neg_mem' {D} hD := by simpa only [Set.mem_ofPred_eq, Pi.neg_apply, neg_eq_zero] using hD
 
 /-- A coefficient family is a Weil divisor exactly when the supports of the prime divisors with
 nonzero coefficient form a locally finite family. -/

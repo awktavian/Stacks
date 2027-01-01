@@ -57,8 +57,8 @@ local instance (priority := 3000) etaleModules_enoughInjectives_objectUniverse_c
 
 attribute [local instance] isGrothendieckAbelian_sheaf_smallEtale_objectUniverse
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] {k : Type u} [Field k]
-  (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] {k : Type u} [Field k]
+  (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K] [Algebra k K]
   (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
   [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
   (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
@@ -68,7 +68,7 @@ def geometricRepresentationCohomologyOneTrivialAddEquiv (N : ℕ) [NeZero N] :
     ((geometricRepresentationCohomology.{u, 0} B X (y.map (fieldBaseChangeObjProj B X f K hK).hom)
         (ZMod N) f K).functor 1).obj
       ((finiteTypeContinuousModuleTrivial (ZMod N)
-        (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj
+        (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj
           ⟨ModuleCat.of (ZMod N) (ULift.{u + 1} (ZMod N)), Module.Finite.of_finite⟩) ≃+
       Sheaf.H.{u + 1} (etaleConstantSheaf.{u, 0} (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)
         (ZMod N)) 1 :=
@@ -96,8 +96,8 @@ def geometricRepresentationCohomologyOneTrivialAddEquiv (N : ℕ) [NeZero N] :
 include hK in
 /-- **`π₁(X_K, y)` surjects continuously onto `ℤ/ℓ^j`** when `X_K` is a smooth proper connected
 curve of genus `≥ 1` over an algebraic closure `K` of `k` and `ℓ` is invertible in `K`. -/
-theorem exists_surjective_geometricFundamentalGroup_zmod [IsAlgClosure k K] [CompactSpace X.1]
-    [QuasiSeparatedSpace X.1]
+theorem exists_surjective_geometricFundamentalGroup_zmod [IsAlgClosure k K] [CompactSpace X.obj]
+    [QuasiSeparatedSpace X.obj]
     [IsCurve K (pullback.snd (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))]
     [Smooth (pullback.snd (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))]
     [IsProper (pullback.snd (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K))]
@@ -113,7 +113,7 @@ theorem exists_surjective_geometricFundamentalGroup_zmod [IsAlgClosure k K] [Com
   obtain ⟨z₀, hz₀⟩ := exists_sheafH_one_etaleConstantSheaf_dvd_of_nsmul_eq_zero
     (pullback.snd (Over.mk f).hom (Stacks.Frobenius.specAlgebraMap k K)) hg ℓ j hℓ
   let triv := (finiteTypeContinuousModuleTrivial (ZMod (ℓ ^ j))
-    (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj
+    (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj
       ⟨ModuleCat.of (ZMod (ℓ ^ j)) (ULift.{u + 1} (ZMod (ℓ ^ j))), Module.Finite.of_finite⟩
   let Ψ := geometricRepresentationCohomologyOneTrivialAddEquiv B X f K hK y (ℓ ^ j)
   let γ := ((geometricComparison B X (ZMod (ℓ ^ j)) f K hK y).app 1).app triv
@@ -127,7 +127,7 @@ theorem exists_surjective_geometricFundamentalGroup_zmod [IsAlgClosure k K] [Com
   let A := (finiteTypeContinuousModuleToRes (ZMod (ℓ ^ j)) φ).obj triv
   have : Finite A.obj.obj.V := inferInstanceAs (Finite (ULift.{u + 1} (ZMod (ℓ ^ j))))
   have hcard : Nat.card A.obj.obj.V = ℓ ^ j := by
-    show Nat.card (ULift.{u + 1} (ZMod (ℓ ^ j))) = ℓ ^ j
+    change Nat.card (ULift.{u + 1} (ZMod (ℓ ^ j))) = ℓ ^ j
     rw [Nat.card_ulift, Nat.card_zmod]
   obtain ⟨c, hc, hopen, hsurj⟩ := exists_surjective_hom_of_trivial_of_degreeOne.{0, u + 1, u + 1}
     (ZMod (ℓ ^ j)) A (fun _ _ => rfl) z₁ (fun m hm => by rw [hcard]; exact hz m hm)
@@ -145,12 +145,12 @@ theorem exists_surjective_geometricFundamentalGroup_zmod [IsAlgClosure k K] [Com
   refine ⟨χ, ?_, fun t => ?_⟩
   · convert hopen using 1
     ext g
-    show Multiplicative.ofAdd _ = 1 ↔ c g = 0
+    change Multiplicative.ofAdd _ = 1 ↔ c g = 0
     rw [ofAdd_eq_one]
-    exact ⟨fun h => ULift.ext _ _ h, fun h => congrArg ULift.down h⟩
+    exact ⟨fun h => ULift.ext h, fun h => congrArg ULift.down h⟩
   · obtain ⟨g, hg⟩ := hsurj (show A.obj.obj.V from ULift.up (Multiplicative.toAdd t))
     exact ⟨g, by
-      show Multiplicative.ofAdd (show ULift.{u + 1} (ZMod (ℓ ^ j)) from c g).down = t
+      change Multiplicative.ofAdd (show ULift.{u + 1} (ZMod (ℓ ^ j)) from c g).down = t
       rw [hg]
       rfl⟩
 

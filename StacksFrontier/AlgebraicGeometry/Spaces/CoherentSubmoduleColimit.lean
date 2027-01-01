@@ -36,6 +36,12 @@ colimit of coherent modules, then `F` is the colimit of its coherent submodules.
 * [Stacks Project, Tag 07UD](https://stacks.math.columbia.edu/tag/07UD)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isCoherent_isClosedUnderExtensions
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -97,22 +103,22 @@ theorem isFiltered_coherentSubobject
   let P := coherentSubobjectProperty B S hS X hX F
   refine { cocone_objs := ?_, cocone_maps := ?_, nonempty := ?_ }
   · intro A D
-    have : HasBinaryBiproduct (A.1 : Modules.{u, u} B S hS X hX)
-      (D.1 : Modules.{u, u} B S hS X hX) := inferInstance
+    have : HasBinaryBiproduct (A.obj : Modules.{u, u} B S hS X hX)
+      (D.obj : Modules.{u, u} B S hS X hX) := inferInstance
     have hsum : IsCoherent B S hS X hX
-        ((A.1 : Modules.{u, u} B S hS X hX) ⊞ (D.1 : Modules.{u, u} B S hS X hX)) :=
-      (isCoherent.{u, u} B S hS X hX).prop_biprod A.2 D.2
-    let f : (A.1 : Modules.{u, u} B S hS X hX) ⊞ (D.1 : Modules.{u, u} B S hS X hX) ⟶ F :=
-      biprod.desc A.1.arrow D.1.arrow
+        ((A.obj : Modules.{u, u} B S hS X hX) ⊞ (D.obj : Modules.{u, u} B S hS X hX)) :=
+      (isCoherent.{u, u} B S hS X hX).prop_biprod A.property D.property
+    let f : (A.obj : Modules.{u, u} B S hS X hX) ⊞ (D.obj : Modules.{u, u} B S hS X hX) ⟶ F :=
+      biprod.desc A.obj.arrow D.obj.arrow
     let I : Subobject F := imageSubobject f
-    have hAle : A.1 ≤ I := by
+    have hAle : A.obj ≤ I := by
       apply Subobject.le_of_comm (biprod.inl ≫ factorThruImageSubobject f)
-      show (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.1.arrow
+      change (biprod.inl ≫ factorThruImageSubobject f) ≫ I.arrow = A.obj.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
-    have hDle : D.1 ≤ I := by
+    have hDle : D.obj ≤ I := by
       apply Subobject.le_of_comm (biprod.inr ≫ factorThruImageSubobject f)
-      show (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = D.1.arrow
+      change (biprod.inr ≫ factorThruImageSubobject f) ≫ I.arrow = D.obj.arrow
       rw [Category.assoc, imageSubobject_arrow_comp]
       simp [f]
     exact ⟨⟨I, isCoherent_imageSubobject B S hS X hX f hsum ‹_›⟩, P.homMk (homOfLE hAle),
@@ -135,7 +141,7 @@ theorem nonempty_isColimit_coherentSubobjectCocone
     Nonempty (IsColimit (coherentSubobjectCocone B S hS X hX F)) := by
   classical
   have hes : EssentiallySmall.{u} (smallEtaleRingedSite B S hS X hX).C := by
-    show EssentiallySmall.{u} (SmallEtale B S hS X)
+    change EssentiallySmall.{u} (SmallEtale B S hS X)
     infer_instance
   have hgr : IsGrothendieckAbelian.{u} (Modules.{u, u} B S hS X hX) :=
     SheafOfModules.isGrothendieckAbelian_of_essentiallySmall _

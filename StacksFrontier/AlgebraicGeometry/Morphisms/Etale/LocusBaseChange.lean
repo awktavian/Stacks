@@ -75,7 +75,7 @@ source referred to by Tag 0476. -/
 theorem isOpen_setOf_etaleAt (f : X ⟶ S) : IsOpen {x : X | EtaleAt f x} := by
   rw [isOpen_iff_forall_mem_open]
   rintro x ⟨U, hU, hxU, V, hV, e, hEt⟩
-  exact ⟨U, fun y hy ↦ ⟨U, hU, hy, V, hV, e, hEt⟩, U.2, hxU⟩
+  exact ⟨U, fun y hy ↦ ⟨U, hU, hy, V, hV, e, hEt⟩, U.is_open', hxU⟩
 
 /-- For a morphism locally of finite presentation, étaleness at a point is membership of the
 smooth locus together with unramifiedness at that point. -/

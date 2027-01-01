@@ -497,7 +497,7 @@ def pairSystem : P.CartesianSystem where
 
 /-- The object of the system of a pair in degree zero is the given object. -/
 def pairZeroIso : P.pairObj F ⦋0⦌ ≅ F :=
-  eqToIso (congrArg (fun k => (P.map k).obj F) SimplexCategory.vertexMap_zero_zero) ≪≫
+  eqToIso (congrArg (fun k => (P.map k).obj F) SimplexCategory.const_eq_id) ≪≫
     P.unit ⦋0⦌ F
 
 /-- The pullback of `F` along the vertex `0` of `⦋1⦌` is its pullback along `δ¹₁`. -/
@@ -549,7 +549,7 @@ theorem vertexPaste_comp_vertexFaceIsoOne :
           (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0) SimplexCategory.vertexMap_zero_comp_delta_one F).hom ≫
         (P.vertexFaceIsoOne F).hom =
       (P.map (SimplexCategory.δ (1 : Fin 2))).map (P.pairZeroIso F).hom :=
-  P.pasteOfEq_id_comp_eqToHom _ SimplexCategory.vertexMap_zero_zero _ _ _
+  P.pasteOfEq_id_comp_eqToHom _ SimplexCategory.const_eq_id _ _ _
     SimplexCategory.vertexMap_one_zero F
 
 /-- The compositor at the factorization of the last vertex of `⦋1⦌` through `δ¹₀`, followed by
@@ -560,7 +560,7 @@ theorem vertexPaste_comp_vertexFaceIsoZero :
           (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1) SimplexCategory.vertexMap_zero_comp_delta_zero F).hom ≫
         (P.vertexFaceIsoZero F).hom =
       (P.map (SimplexCategory.δ (0 : Fin 2))).map (P.pairZeroIso F).hom :=
-  P.pasteOfEq_id_comp_eqToHom _ SimplexCategory.vertexMap_zero_zero _ _ _
+  P.pasteOfEq_id_comp_eqToHom _ SimplexCategory.const_eq_id _ _ _
     SimplexCategory.vertexMap_one_one F
 
 include hα in

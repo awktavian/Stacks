@@ -82,6 +82,12 @@ condition (o), and these opens are pairwise disjoint, cover `S`, and are therefo
 * [Stacks Project, Tag 0409](https://stacks.math.columbia.edu/tag/0409)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -93,6 +99,23 @@ namespace AlgebraicGeometry
 attribute [local instance] Space.pointTopology
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
+
+/-- Products of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasLimitsOfShape_discrete_presheaf_curvesGenus (J : Type) :
+    HasLimitsOfShape (Discrete J) ((BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance (priority := high) hasPullbacks_presheaf_curvesGenus :
+    HasPullbacks ((BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_curvesGenus
+    {X Y Z : (BigFppfOver B integerBase hZ)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_curvesGenus (B := B) (hZ := hZ)).has_limit _
 
 /-! ### Condition (o) relative to an open substack -/
 
@@ -133,7 +156,8 @@ theorem IsOpenCurvesLocus.of_points_of_isOpenCurvesLocus {P Q : ObjectProperty (
         asIso eMap, by simpa [eMap] using h.w⟩
     exact key G.base W hW
   -- The restriction of `G` to `V`, as a cartesian lift of `V ⟶ S`.
-  have hfib : (curvesProjectionOver B hZ).IsFiberedInGroupoids := (curvesFiberedCategory B hZ).2
+  have hfib : (curvesProjectionOver B hZ).IsFiberedInGroupoids := (curvesFiberedCategory B
+      hZ).property
   obtain ⟨GV, φ, hφ⟩ := hfib.exists_lift j G rfl
   obtain ⟨i, hfac⟩ : ∃ i : GV.base ≅ V, φ.baseMap = i.hom ≫ j := by
     have := hφ
@@ -143,7 +167,7 @@ theorem IsOpenCurvesLocus.of_points_of_isOpenCurvesLocus {P Q : ObjectProperty (
     simp only [eqToHom_refl, Category.comp_id] at h
     exact h
   have hfactor : (schemeSpaceMap φ.baseMap).hom = (yoneda.map i.hom ≫ e.hom) ≫ W.ι := by
-    show yoneda.map φ.baseMap = _
+    change yoneda.map φ.baseMap = _
     rw [hfac, Functor.map_comp, Category.assoc, he]
     rfl
   have hPV : P GV := (hchar GV φ).mpr ⟨yoneda.map i.hom ≫ e.hom, hfactor.symm⟩
@@ -197,10 +221,10 @@ theorem IsOpenCurvesLocus.of_points_of_isOpenCurvesLocus {P Q : ObjectProperty (
           Set.range (Space.pointsMap B integerBase hZ (schemeSpace F.base).obj
             (schemeSpaceMap χ.baseMap).hom) := by
     intro F χ
-    show Set.range (Space.pointsMap B integerBase hZ _
+    change Set.range (Space.pointsMap B integerBase hZ _
       (schemeSpaceMap (χ.baseMap ≫ φ.baseMap)).hom) = _
     rw [schemeSpaceMap_comp]
-    show Set.range (Space.pointsMap B integerBase hZ _
+    change Set.range (Space.pointsMap B integerBase hZ _
       ((schemeSpaceMap χ.baseMap).hom ≫ (schemeSpaceMap φ.baseMap).hom)) = _
     rw [Space.pointsMap_comp, Set.range_comp]
   refine ⟨Space.pointsMap B integerBase hZ (schemeSpace GV.base).obj
@@ -242,7 +266,8 @@ rank `g`. -/
 abbrev IsGenusCurveFamily (g : ℕ) (X : CurveFamily B hZ) : Prop :=
   IsH01CurveFamily B hZ X ∧
     RingedSite.IsFiniteLocallyFreeOfRank
-      (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+      (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).obj
+          (schemeSpace X.base).property)
       (X.firstDirectImage B hZ) g
 
 section Inputs
@@ -325,7 +350,7 @@ theorem curvesGenus_decomposition_of (G : CurveFamily B hZ) (hG : IsH01CurveFami
     fun g => isGenusCurveFamily_iff_of hopen hpush h3 g hG hR⟩
   have hcompl : (Ω g)ᶜ = ⋃ g' ∈ {g' | g' ≠ g}, Ω g' := by
     ext s
-    simp only [Set.mem_compl_iff, Set.mem_iUnion, Set.mem_setOf_eq, exists_prop]
+    simp only [Set.mem_compl_iff, Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
     constructor
     · intro hs
       obtain ⟨g', hg'⟩ := Space.exists_mem_rankLocus hR s
@@ -358,9 +383,9 @@ theorem curvesGenus_isOpenSubstack_and_factors_iff_and_decomposition_of :
             (isOpenCurvesLocus_isGenusCurveFamily_of hopen hpush h2 h3 g).prop_of_hom)) ∧
       (∀ X : CurveFamily B hZ, IsGenusCurveFamily B hZ g X → IsH01CurveFamily B hZ X) ∧
       ∀ (U : BigFppfOver B integerBase hZ)
-        (y : BigFppfOver B U.left.1 U.left.2 ⥤ CurveFamily B hZ),
+        (y : BigFppfOver B U.left.obj U.left.property ⥤ CurveFamily B hZ),
         y ⋙ curvesProjectionOver B hZ = Over.map U.hom →
-        ((∃ z : BigFppfOver B U.left.1 U.left.2 ⥤
+        ((∃ z : BigFppfOver B U.left.obj U.left.property ⥤
             ObjectProperty.FullSubcategory (IsGenusCurveFamily B hZ g),
             z ⋙ ObjectProperty.ι (IsGenusCurveFamily B hZ g) = y) ↔
           IsGenusCurveFamily B hZ g (y.obj (Over.mk (𝟙 U.left))))) ∧
@@ -383,11 +408,6 @@ end Inputs
 /-! ### `R¹f_*𝒪_X` of a scheme over a field, through Stacks 071N -/
 
 section Comparison071N
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable
   (h071N : ∀ {T' T : BigFppfOver B integerBase hZ} (g : T' ⟶ T)
@@ -464,9 +484,9 @@ theorem isFiniteLocallyFreeOfRank_firstHigherDirectImage_curveFamilyOfSchemeMorp
     RingedSite.IsFiniteLocallyFreeOfRank
       (Space.smallEtaleRingedSite B integerBase hZ
         (schemeSpace (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep
-          hdim).base).1
+          hdim).base).obj
         (schemeSpace (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep
-          hdim).base).2)
+          hdim).base).property)
       ((curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep
         hdim).firstDirectImage B hZ)
       (genus ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW)) := by
@@ -514,9 +534,9 @@ theorem isGenusCurveFamily_curveFamilyOfSchemeMorphism_iff_of
       RingedSite.IsFiniteLocallyFreeOfRank
         (Space.smallEtaleRingedSite B integerBase hZ
           (schemeSpace (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep
-            hdim).base).1
+            hdim).base).obj
           (schemeSpace (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep
-            hdim).base).2)
+            hdim).base).property)
         ((curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep
           hdim).firstDirectImage B hZ)
         (genus ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW)))
@@ -528,7 +548,7 @@ theorem isGenusCurveFamily_curveFamilyOfSchemeMorphism_iff_of
         genus ((BigFppfOver.toScheme B integerBase hZ).map g ≫ eqToHom hW) = n := by
   have hne : Nonempty ((BigFppfOver.toScheme B integerBase hZ).obj
       (curveFamilyOfSchemeMorphism B hZ g hflat hproper hlfp hqc hsep hqsep hdim).base) := by
-    show Nonempty ((BigFppfOver.toScheme B integerBase hZ).obj W)
+    change Nonempty ((BigFppfOver.toScheme B integerBase hZ).obj W)
     rw [hW]
     exact inferInstanceAs (Nonempty (PrimeSpectrum k))
   obtain ⟨x⟩ := hne
@@ -542,11 +562,6 @@ theorem isGenusCurveFamily_curveFamilyOfSchemeMorphism_iff_of
     exact ⟨hH, hgen ▸ hrk hH⟩
 
 section OverFieldComparison071N
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 include hpush hW in
 /-- **Condition (2)(b) of Stacks 0E6K on a proper scheme over a field.** For the family of curves

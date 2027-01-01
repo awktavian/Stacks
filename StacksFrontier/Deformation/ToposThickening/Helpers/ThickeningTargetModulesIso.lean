@@ -26,14 +26,14 @@ This module is a helper and carries no `@[stacks]` attribute.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPullback (pullbackRingSheaf)
 
 universe v u v₁ u₁ v₂ u₂ w
 
 namespace Deformation.ToposThickening.ThickeningTargetMorphism
 
-variable {X : RingedTopos.{v, u, w}} {Y₁ : RingedTopos.{v₁, u₁, w}} {Y₂ : RingedTopos.{v₂, u₂, w}}
+variable {X : RingedSite.{u, v, w}} {Y₁ : RingedSite.{u₁, v₁, w}} {Y₂ : RingedSite.{u₂, v₂, w}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y₁.J.HasSheafCompose (forget RingCat.{w})]
   [Y₂.J.HasSheafCompose (forget RingCat.{w})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -139,7 +139,7 @@ theorem structureRingMap_comp_pullbackRingSheafMapOfNatTrans
   refine ((sheafCompose Y₁.J (forget RingCat.{w})).map_comp _ _).trans ?_
   refine (congrArg (_ ≫ ·) (Stacks.Sheaves.ToposPullback.ringSheafMap_pullbackRingSheafMapOfNatTrans
     Y₁.J (Stacks.SheafOfModules.Tensor.ringSheaf (reshape X X.O).O) θ.hom)).trans ?_
-  show (sheafCompose Y₁.J (forget CommRingCat.{w})).map
+  change (sheafCompose Y₁.J (forget CommRingCat.{w})).map
       (D.ρ ≫ (Stacks.Sheaves.ToposPushforward.pushforwardCommRingFunctor D.j.toToposHom).map
           (𝟙 _) ≫
         (Stacks.Sheaves.ToposPushforward.pushforwardCommRingCompIso i₂.toToposHom

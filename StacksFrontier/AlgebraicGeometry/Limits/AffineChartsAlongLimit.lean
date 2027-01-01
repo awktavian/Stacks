@@ -60,17 +60,18 @@ theorem exists_finite_affineOpenCover_subordinate {Y X : Scheme.{u}} [CompactSpa
       (∀ j, IsAffineOpen (W j)) ∧ (∀ j, IsAffineOpen (U j)) ∧ iSup U = ⊤ ∧
         ∀ j, U j ≤ p ⁻¹ᵁ W j := by
   classical
-  have hlocal (y : Y) : ∃ (W : X.affineOpens) (U : Y.affineOpens), y ∈ U.1 ∧ U.1 ≤ p ⁻¹ᵁ W.1 := by
+  have hlocal (y : Y) : ∃ (W : X.affineOpens) (U : Y.affineOpens),
+      y ∈ U.val ∧ U.val ≤ p ⁻¹ᵁ W.val := by
     obtain ⟨W, hW, hyW, -⟩ :=
       exists_isAffineOpen_mem_and_subset (X := X) (x := p.base y) (U := ⊤) (Set.mem_univ _)
     obtain ⟨U, hU, hyU, hUpre⟩ :=
       exists_isAffineOpen_mem_and_subset (X := Y) (x := y) (U := p ⁻¹ᵁ W) hyW
     exact ⟨⟨W, hW⟩, ⟨U, hU⟩, hyU, hUpre⟩
   choose W₀ U₀ hmem hsub₀ using hlocal
-  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun y : Y => ((U₀ y).1 : Set Y))
-    (fun y => (U₀ y).1.isOpen) fun y _ => Set.mem_iUnion.mpr ⟨y, hmem y⟩
-  refine ⟨t.card, fun j => (W₀ (t.equivFin.symm j)).1, fun j => (U₀ (t.equivFin.symm j)).1,
-    fun j => (W₀ _).2, fun j => (U₀ _).2, le_antisymm le_top fun y _ => ?_,
+  obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun y : Y => ((U₀ y).val : Set Y))
+    (fun y => (U₀ y).val.isOpen) fun y _ => Set.mem_iUnion.mpr ⟨y, hmem y⟩
+  refine ⟨t.card, fun j => (W₀ (t.equivFin.symm j)).val, fun j => (U₀ (t.equivFin.symm j)).val,
+    fun j => (W₀ _).property, fun j => (U₀ _).property, le_antisymm le_top fun y _ => ?_,
     fun j => hsub₀ (t.equivFin.symm j)⟩
   obtain ⟨z, hzt, hyz⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ y))
   exact TopologicalSpace.Opens.mem_iSup.mpr ⟨t.equivFin ⟨z, hzt⟩, by simpa using hyz⟩

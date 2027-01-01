@@ -241,11 +241,11 @@ theorem exists_affine_nonvanishingCover (hL : IsAmple X L) :
     (fun y => Stacks.FinGenFromCover.isOpen_nvLocus L (a y))
     fun x _ => Set.mem_iUnion.mpr ⟨x, by rw [← hWeq x]; exact hxW x⟩
   obtain ⟨N, b, hN, hb⟩ := Stacks.FinGenFromCover.exists_common_degree_family L
-    (ι := {y : X // y ∈ S}) (fun i => n i.1) (fun i => hn i.1) fun i => a i.1
+    (ι := {y : X // y ∈ S}) (fun i => n i.val) (fun i => hn i.val) fun i => a i.val
   choose t ht using fun i : {y : X // y ∈ S} =>
     Stacks.FinGenFromCover.exists_global_nonvanishingLocus_eq L N (b i)
-  refine ⟨N, S, t, fun i => W i.1, hN, fun i => ?_, fun i => hWaff i.1, fun x => ?_⟩
-  · rw [hWeq i.1, ← hb i, ← ht i]
+  refine ⟨N, S, t, fun i => W i.val, hN, fun i => ?_, fun i => hWaff i.val, fun x => ?_⟩
+  · rw [hWeq i.val, ← hb i, ← ht i]
   · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hS (Set.mem_univ x))
     exact ⟨⟨y, hy⟩, show x ∈ (W y : Set X) by rw [hWeq y]; exact hxy⟩
 

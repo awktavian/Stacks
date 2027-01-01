@@ -206,13 +206,13 @@ noncomputable def smallEtalePushforwardBaseChangeIso (sq : IsPullback i f' f g)
       (smallToposMorphism B S hS f).pushforward ⋙
         (smallToposMorphism B S hS g).inverseImage :=
   let Ix : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) := smallEtaleToposEquiv B S hS X
+      Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) := smallEtaleToposEquiv B S hS X
   let Ix' : Sheaf (SpacesEtale.topology B S hS X') (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS X'.1) (Type (u + 1)) := smallEtaleToposEquiv B S hS X'
+      Sheaf (SmallEtale.topology B S hS X'.obj) (Type (u + 1)) := smallEtaleToposEquiv B S hS X'
   let Iy : Sheaf (SpacesEtale.topology B S hS Y) (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1)) := smallEtaleToposEquiv B S hS Y
+      Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1)) := smallEtaleToposEquiv B S hS Y
   let Iy' : Sheaf (SpacesEtale.topology B S hS Y') (Type (u + 1)) ≌
-      Sheaf (SmallEtale.topology B S hS Y'.1) (Type (u + 1)) := smallEtaleToposEquiv B S hS Y'
+      Sheaf (SmallEtale.topology B S hS Y'.obj) (Type (u + 1)) := smallEtaleToposEquiv B S hS Y'
   let Pi : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)) ⥤
       Sheaf (SpacesEtale.topology B S hS X') (Type (u + 1)) :=
     (spacesEtalePostcomp B S hS i

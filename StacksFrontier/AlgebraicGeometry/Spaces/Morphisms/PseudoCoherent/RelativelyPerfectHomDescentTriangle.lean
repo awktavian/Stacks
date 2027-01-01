@@ -164,7 +164,7 @@ instance hasLeftDerivedFunctor_limitToInitial :
   hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS _
 
 /-- The pullback along `D.sourceTransition h` has a left derived functor. -/
-instance hasLeftDerivedFunctor_sourceTransition {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+instance hasLeftDerivedFunctor_sourceTransition {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     (smallEtaleModulePullbackOnHomotopy B S hS (D.sourceTransition h)).HasLeftDerivedFunctor
       (smallEtaleModuleQuasiIso B S hS (D.stageSource i)) :=
   hasLeftDerivedFunctor_smallEtaleModulePullbackOnHomotopy B S hS _
@@ -203,7 +203,7 @@ variable {D}
 
 /-- The transition maps commute with precomposition by the image of a morphism `α : A' ⟶ A`. -/
 theorem homTransition_precomp {A A' : D.InitialDerived} (L : D.InitialDerived) (α : A' ⟶ A)
-    {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+    {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj A ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L) :
     D.homTransition P A' L h
@@ -226,7 +226,7 @@ theorem homComparison_precomp {A A' : D.InitialDerived} (L : D.InitialDerived) (
   exact P.factorHom_precomp _ _ _ _ α φ
 
 /-- The transition maps are additive. -/
-theorem homTransition_sub (A L : D.InitialDerived) {i j : D.LaterIndex} (h : i.1 ≤ j.1)
+theorem homTransition_sub (A L : D.InitialDerived) {i j : D.LaterIndex} (h : i.val ≤ j.val)
     (φ ψ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj A ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L) :
     D.homTransition P A L h (φ - ψ) = D.homTransition P A L h φ - D.homTransition P A L h ψ := by
@@ -244,7 +244,7 @@ theorem homComparison_sub (A L : D.InitialDerived) (i : D.LaterIndex)
     (D.sourceProjection_comp_stageToInitial i) A L φ ψ
 
 /-- The transition maps send zero to zero. -/
-theorem homTransition_zero (A L : D.InitialDerived) {i j : D.LaterIndex} (h : i.1 ≤ j.1) :
+theorem homTransition_zero (A L : D.InitialDerived) {i j : D.LaterIndex} (h : i.val ≤ j.val) :
     D.homTransition P A L h 0 = 0 := by
   unfold homTransition
   exact P.factorHom_zero (D.sourceTransition h) (D.stageToInitial i) (D.stageToInitial j)
@@ -264,13 +264,13 @@ theorem HomDescent.exists_homTransition_eq_zero {A L : D.InitialDerived}
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj A ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L)
     (hφ : D.homComparison P A L i φ = 0) :
-    ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1), D.homTransition P A L h φ = 0 := by
+    ∃ (j : D.LaterIndex) (h : i.val ≤ j.val), D.homTransition P A L h φ = 0 := by
   obtain ⟨j, h, hj⟩ := hA.2 i φ 0 (hφ.trans (D.homComparison_zero P A L i).symm)
   exact ⟨j, h, hj.trans (D.homTransition_zero P A L h)⟩
 
 /-- A morphism at a stage, moved to a later stage. -/
 theorem homComparison_homTransition' (A L : D.InitialDerived) {i j : D.LaterIndex}
-    (h : i.1 ≤ j.1)
+    (h : i.val ≤ j.val)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj A ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L) :
     D.homComparison P A L j (D.homTransition P A L h φ) = D.homComparison P A L i φ :=
@@ -289,7 +289,7 @@ theorem exists_stage_mor₃_comp_eq (i : D.LaterIndex) (T : Triangle D.InitialDe
 
 /-- The transition maps of the system of derived homomorphism sets compose. -/
 theorem homTransition_homTransition' (A L : D.InitialDerived) {i j k : D.LaterIndex}
-    (hij : i.1 ≤ j.1) (hjk : j.1 ≤ k.1)
+    (hij : i.val ≤ j.val) (hjk : j.val ≤ k.val)
     (φ : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj A ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L) :
     D.homTransition P A L hjk (D.homTransition P A L hij φ) =
@@ -346,7 +346,7 @@ theorem homDescent_obj₃_injective (T : Triangle D.InitialDerived)
     (φ φ' : (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj T.obj₃ ⟶
       (smallEtaleDerivedModulePullback B S hS (D.stageToInitial i)).obj L)
     (hφ : D.homComparison P T.obj₃ L i φ = D.homComparison P T.obj₃ L i φ') :
-    ∃ (j : D.LaterIndex) (h : i.1 ≤ j.1),
+    ∃ (j : D.LaterIndex) (h : i.val ≤ j.val),
       D.homTransition P T.obj₃ L h φ = D.homTransition P T.obj₃ L h φ' := by
   have hz : D.homComparison P T.obj₃ L i (φ - φ') = 0 := by
     rw [homComparison_sub, hφ, sub_self]

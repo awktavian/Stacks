@@ -117,20 +117,20 @@ lemma π_comp_unaryLift (i : E.I₀) (j : Fin 1) :
 over the member `U_i` the cochain is evaluated at the constant tuple `i` and transported along
 the diagonal of the one-member fibre product. -/
 def actCochain (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) (i : E.I₀) :
-    F.1.presheaf.obj (op (Over.mk (E.f i))) :=
-  F.1.act _ (Multiplicative.ofAdd (G.obj.map (unaryLift E i).left.op (τ fun _ ↦ i))) (s i)
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) (i : E.I₀) :
+    F.val.presheaf.obj (op (Over.mk (E.f i))) :=
+  F.val.act _ (Multiplicative.ofAdd (G.obj.map (unaryLift E i).left.op (τ fun _ ↦ i))) (s i)
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] in
 /-- The cochain of differences between a family of local sections and its modification by a
 Čech `0`-cochain is that cochain. -/
 lemma sectionDifferenceCochain_actCochain (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) :
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) :
     sectionDifferenceCochain E G F (actCochain E G F s τ) s = τ := by
   funext l
   obtain ⟨i, rfl⟩ : ∃ i, l = fun _ : Fin 1 ↦ i :=
     ⟨l 0, funext fun j ↦ congrArg l (Subsingleton.elim (α := Fin 1) j 0)⟩
-  have hnat := F.1.naturality (Pi.π (fun _ : Fin 1 ↦ Over.mk (E.f i)) 0).op
+  have hnat := F.val.naturality (Pi.π (fun _ : Fin 1 ↦ Over.mk (E.f i)) 0).op
     (Multiplicative.ofAdd (G.obj.map (unaryLift E i).left.op (τ fun _ ↦ i))) (s i)
   have hid : (Pi.π (fun _ : Fin 1 ↦ Over.mk (E.f i)) 0).left ≫ (unaryLift E i).left =
       𝟙 (∏ᶜ fun _ : Fin 1 ↦ Over.mk (E.f i)).left := by
@@ -140,13 +140,13 @@ lemma sectionDifferenceCochain_actCochain (F : AbelianTorsor (G.over U))
     rw [← Functor.map_comp_apply, ← op_comp, hid, op_id, CategoryTheory.Functor.map_id]
     rfl
   refine torsorDifference_eq_of_act (G.over U) F _ _ _ _ (Eq.trans ?_ hnat.symm)
-  exact congrArg (fun γ ↦ F.1.act _ (Multiplicative.ofAdd γ)
-    (F.1.presheaf.map (Pi.π (fun _ : Fin 1 ↦ Over.mk (E.f i)) 0).op (s i))) hcomp.symm
+  exact congrArg (fun γ ↦ F.val.act _ (Multiplicative.ofAdd γ)
+    (F.val.presheaf.map (Pi.π (fun _ : Fin 1 ↦ Over.mk (E.f i)) 0).op (s i))) hcomp.symm
 
 /-- **Every Čech coboundary is realized by a change of the local sections.** Letting a Čech
 `0`-cochain act on a family of local sections adds its coboundary to the transition cochain. -/
 lemma transitionCochain_actCochain (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) :
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) :
     transitionCochain E G F (actCochain E G F s τ) =
       transitionCochain E G F s + cechDifferential E G.obj 0 τ := by
   have h := cechDifferential_sectionDifferenceCochain E G F (actCochain E G F s τ) s
@@ -157,8 +157,8 @@ lemma transitionCochain_actCochain (F : AbelianTorsor (G.over U))
 /-- A family of local sections whose transition cochain differs from the given one by a
 prescribed Čech coboundary. -/
 lemma exists_transitionCochain_add (F : AbelianTorsor (G.over U))
-    (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) :
-    ∃ s' : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))),
+    (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i)))) (τ : cechCochain E G.obj 0) :
+    ∃ s' : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))),
       transitionCochain E G F s' = transitionCochain E G F s + cechDifferential E G.obj 0 τ :=
   ⟨actCochain E G F s τ, transitionCochain_actCochain E G F s τ⟩
 
@@ -169,8 +169,8 @@ the local sections makes the transition cochain vanish on the nose. -/
 @[stacks 0A6G "variant: the Čech class vanishes exactly on the trivial torsor; \
 the tag is Stacks.CechSite.cechH1ToSliceH_injective_and_range_eq", ega "IV 16.5.15" "special case"]
 theorem isTrivial_iff_cechClass_eq_zero (hE : E.sieve₀ ∈ J U) (F : AbelianTorsor (G.over U))
-    (hs : ∀ i, Nonempty (F.1.presheaf.obj (op (Over.mk (E.f i))))) :
-    F.1.IsTrivial ↔
+    (hs : ∀ i, Nonempty (F.val.presheaf.obj (op (Over.mk (E.f i))))) :
+    F.val.IsTrivial ↔
       cechClass E G ⟨Quotient.mk (torsorSetoid (G.over U)) F, ⟨F, rfl, hs⟩⟩ = 0 := by
   classical
   refine ⟨fun hT ↦ cechClass_eq_zero_of_isTrivial E G F hT hs, fun hzero ↦ ?_⟩
@@ -198,28 +198,28 @@ variable {C : Type u} [Category.{v} C] {J : GrothendieckTopology C} {U : C}
   [HasProducts.{w} AddCommGrpCat.{t}]
   [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun j ↦ Over.mk (E.f (i j)))]
   (F F' : AbelianTorsor (G.over U))
-  (s : ∀ i, F.1.presheaf.obj (op (Over.mk (E.f i))))
-  (s' : ∀ i, F'.1.presheaf.obj (op (Over.mk (E.f i))))
+  (s : ∀ i, F.val.presheaf.obj (op (Over.mk (E.f i))))
+  (s' : ∀ i, F'.val.presheaf.obj (op (Over.mk (E.f i))))
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] in
 /-- Restricting the action of a section of the coefficient sheaf, in additive form. -/
 lemma map_act_ofAdd (T : AbelianTorsor (G.over U)) {W V : Over U} (r : V ⟶ W)
-    (d : (G.over U).obj.obj (op W)) (y : T.1.presheaf.obj (op W)) :
-    T.1.presheaf.map r.op (T.1.act (op W) (Multiplicative.ofAdd d) y) =
-      T.1.act (op V) (Multiplicative.ofAdd ((G.over U).obj.map r.op d))
-        (T.1.presheaf.map r.op y) :=
-  T.1.naturality r.op _ y
+    (d : (G.over U).obj.obj (op W)) (y : T.val.presheaf.obj (op W)) :
+    T.val.presheaf.map r.op (T.val.act (op W) (Multiplicative.ofAdd d) y) =
+      T.val.act (op V) (Multiplicative.ofAdd ((G.over U).obj.map r.op d))
+        (T.val.presheaf.map r.op y) :=
+  T.val.naturality r.op _ y
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] in
 /-- The restriction of the transition cochain along an arbitrary morphism into a twofold
 iterated fibre product is the difference of the two restricted local sections. -/
 lemma map_transitionCochain_comp (T : AbelianTorsor (G.over U))
-    (σ : ∀ i, T.1.presheaf.obj (op (Over.mk (E.f i)))) (k : Fin 2 → E.I₀) {W : Over U}
+    (σ : ∀ i, T.val.presheaf.obj (op (Over.mk (E.f i)))) (k : Fin 2 → E.I₀) {W : Over U}
     (u : W ⟶ (∏ᶜ fun m ↦ Over.mk (E.f (k m)))) :
     G.obj.map u.left.op (transitionCochain E G T σ k) =
       torsorDifference (G.over U) T (op W)
-        (T.1.presheaf.map (u ≫ Pi.π (fun m ↦ Over.mk (E.f (k m))) 1).op (σ (k 1)))
-        (T.1.presheaf.map (u ≫ Pi.π (fun m ↦ Over.mk (E.f (k m))) 0).op (σ (k 0))) := by
+        (T.val.presheaf.map (u ≫ Pi.π (fun m ↦ Over.mk (E.f (k m))) 1).op (σ (k 1)))
+        (T.val.presheaf.map (u ≫ Pi.π (fun m ↦ Over.mk (E.f (k m))) 0).op (σ (k 0))) := by
   rw [← map_sectionRestriction_comp E G T σ k 1 u, ← map_sectionRestriction_comp E G T σ k 0 u]
   exact torsorDifference_naturality (G.over U) T u.op _ _
 
@@ -232,10 +232,10 @@ lemma torsorDifference_map_eq_of_transitionCochain_eq
     (h : transitionCochain E G F s = transitionCochain E G F' s')
     {W : Over U} (k : Fin 2 → E.I₀) (a : W ⟶ Over.mk (E.f (k 0)))
     (b : W ⟶ Over.mk (E.f (k 1))) :
-    torsorDifference (G.over U) F (op W) (F.1.presheaf.map b.op (s (k 1)))
-        (F.1.presheaf.map a.op (s (k 0))) =
-      torsorDifference (G.over U) F' (op W) (F'.1.presheaf.map b.op (s' (k 1)))
-        (F'.1.presheaf.map a.op (s' (k 0))) := by
+    torsorDifference (G.over U) F (op W) (F.val.presheaf.map b.op (s (k 1)))
+        (F.val.presheaf.map a.op (s (k 0))) =
+      torsorDifference (G.over U) F' (op W) (F'.val.presheaf.map b.op (s' (k 1)))
+        (F'.val.presheaf.map a.op (s' (k 0))) := by
   let u : W ⟶ (∏ᶜ fun m ↦ Over.mk (E.f (k m))) :=
     Pi.lift (fun m ↦ match m with | 0 => a | 1 => b)
   have h0 : u ≫ Pi.π (fun m ↦ Over.mk (E.f (k m))) 0 = a := Pi.lift_comp_π _ _
@@ -248,20 +248,20 @@ lemma torsorDifference_map_eq_of_transitionCochain_eq
 /-- The value over `W` of the comparison map attached to the two families of local sections,
 computed from a morphism `g` from `W` to a member of the covering family: the difference of the
 given section with the restriction of `s_i` acts on the restriction of `s'_i`. -/
-def compareValue {W : Over U} (x : F.1.presheaf.obj (op W)) {i : E.I₀}
-    (g : W ⟶ Over.mk (E.f i)) : F'.1.presheaf.obj (op W) :=
-  F'.1.act (op W)
+def compareValue {W : Over U} (x : F.val.presheaf.obj (op W)) {i : E.I₀}
+    (g : W ⟶ Over.mk (E.f i)) : F'.val.presheaf.obj (op W) :=
+  F'.val.act (op W)
     (Multiplicative.ofAdd
-      (torsorDifference (G.over U) F (op W) x (F.1.presheaf.map g.op (s i))))
-    (F'.1.presheaf.map g.op (s' i))
+      (torsorDifference (G.over U) F (op W) x (F.val.presheaf.map g.op (s i))))
+    (F'.val.presheaf.map g.op (s' i))
 
 omit [HasProducts.{w} AddCommGrpCat.{t}]
   [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun j ↦ Over.mk (E.f (i j)))] in
 /-- The comparison value is compatible with restriction. -/
-lemma map_compareValue {W V : Over U} (r : V ⟶ W) (x : F.1.presheaf.obj (op W)) {i : E.I₀}
+lemma map_compareValue {W V : Over U} (r : V ⟶ W) (x : F.val.presheaf.obj (op W)) {i : E.I₀}
     (g : W ⟶ Over.mk (E.f i)) :
-    F'.1.presheaf.map r.op (compareValue E G F F' s s' x g) =
-      compareValue E G F F' s s' (F.1.presheaf.map r.op x) (r ≫ g) := by
+    F'.val.presheaf.map r.op (compareValue E G F F' s s' x g) =
+      compareValue E G F F' s s' (F.val.presheaf.map r.op x) (r ≫ g) := by
   simp only [compareValue]
   rw [map_act_ofAdd G F' r, torsorDifference_naturality (G.over U) F r.op, map_map_op,
     map_map_op]
@@ -270,9 +270,9 @@ omit [HasProducts.{w} AddCommGrpCat.{t}]
   [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun j ↦ Over.mk (E.f (i j)))] in
 /-- The comparison value is equivariant. -/
 lemma compareValue_act {W : Over U} (d : (G.over U).obj.obj (op W))
-    (x : F.1.presheaf.obj (op W)) {i : E.I₀} (g : W ⟶ Over.mk (E.f i)) :
-    compareValue E G F F' s s' (F.1.act (op W) (Multiplicative.ofAdd d) x) g =
-      F'.1.act (op W) (Multiplicative.ofAdd d) (compareValue E G F F' s s' x g) := by
+    (x : F.val.presheaf.obj (op W)) {i : E.I₀} (g : W ⟶ Over.mk (E.f i)) :
+    compareValue E G F F' s s' (F.val.act (op W) (Multiplicative.ofAdd d) x) g =
+      F'.val.act (op W) (Multiplicative.ofAdd d) (compareValue E G F F' s s' x g) := by
   simp only [compareValue]
   rw [torsorDifference_act_left, act_ofAdd_add]
 
@@ -280,23 +280,23 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] in
 /-- **The comparison value does not depend on the chosen morphism to a member.** This is the
 whole force of the hypothesis that the two transition cochains agree. -/
 lemma compareValue_congr (h : transitionCochain E G F s = transitionCochain E G F' s')
-    {W : Over U} (x : F.1.presheaf.obj (op W)) {i j : E.I₀} (a : W ⟶ Over.mk (E.f i))
+    {W : Over U} (x : F.val.presheaf.obj (op W)) {i j : E.I₀} (a : W ⟶ Over.mk (E.f i))
     (b : W ⟶ Over.mk (E.f j)) :
     compareValue E G F F' s s' x a = compareValue E G F F' s s' x b := by
-  have hc : torsorDifference (G.over U) F (op W) (F.1.presheaf.map b.op (s j))
-        (F.1.presheaf.map a.op (s i)) =
-      torsorDifference (G.over U) F' (op W) (F'.1.presheaf.map b.op (s' j))
-        (F'.1.presheaf.map a.op (s' i)) :=
+  have hc : torsorDifference (G.over U) F (op W) (F.val.presheaf.map b.op (s j))
+        (F.val.presheaf.map a.op (s i)) =
+      torsorDifference (G.over U) F' (op W) (F'.val.presheaf.map b.op (s' j))
+        (F'.val.presheaf.map a.op (s' i)) :=
     torsorDifference_map_eq_of_transitionCochain_eq E G F F' s s' h ![i, j] a b
-  have hB' : F'.1.act (op W) (Multiplicative.ofAdd
-        (torsorDifference (G.over U) F' (op W) (F'.1.presheaf.map b.op (s' j))
-          (F'.1.presheaf.map a.op (s' i)))) (F'.1.presheaf.map a.op (s' i)) =
-      F'.1.presheaf.map b.op (s' j) :=
+  have hB' : F'.val.act (op W) (Multiplicative.ofAdd
+        (torsorDifference (G.over U) F' (op W) (F'.val.presheaf.map b.op (s' j))
+          (F'.val.presheaf.map a.op (s' i)))) (F'.val.presheaf.map a.op (s' i)) =
+      F'.val.presheaf.map b.op (s' j) :=
     torsorDifference_act (G.over U) F' (op W) _ _
-  have hd : torsorDifference (G.over U) F (op W) x (F.1.presheaf.map a.op (s i)) =
-      torsorDifference (G.over U) F (op W) x (F.1.presheaf.map b.op (s j)) +
-        torsorDifference (G.over U) F (op W) (F.1.presheaf.map b.op (s j))
-          (F.1.presheaf.map a.op (s i)) :=
+  have hd : torsorDifference (G.over U) F (op W) x (F.val.presheaf.map a.op (s i)) =
+      torsorDifference (G.over U) F (op W) x (F.val.presheaf.map b.op (s j)) +
+        torsorDifference (G.over U) F (op W) (F.val.presheaf.map b.op (s j))
+          (F.val.presheaf.map a.op (s i)) :=
     torsorDifference_trans (G.over U) F (op W) x _ _
   simp only [compareValue]
   rw [hd, hc, act_ofAdd_add, hB']
@@ -322,20 +322,20 @@ lemma memberSieve_mem (hE : E.sieve₀ ∈ J U) (W : Over U) :
 /-- A section of `F'` over `W` is *the comparison* of a section `x` of `F` over `W` when it
 restricts to the comparison value over every object of `C/U` above `W` admitting a morphism to
 a member of the covering family. -/
-def IsComparison {W : Over U} (x : F.1.presheaf.obj (op W)) (y : F'.1.presheaf.obj (op W)) :
+def IsComparison {W : Over U} (x : F.val.presheaf.obj (op W)) (y : F'.val.presheaf.obj (op W)) :
     Prop :=
   ∀ ⦃V : Over U⦄ (r : V ⟶ W) {i : E.I₀} (g : V ⟶ Over.mk (E.f i)),
-    F'.1.presheaf.map r.op y = compareValue E G F F' s s' (F.1.presheaf.map r.op x) g
+    F'.val.presheaf.map r.op y = compareValue E G F F' s s' (F.val.presheaf.map r.op x) g
 
 omit [HasProducts.{w} AddCommGrpCat.{t}]
   [∀ (n : ℕ) (i : Fin (n + 1) → E.I₀), HasProduct (fun j ↦ Over.mk (E.f (i j)))] in
 /-- The comparison of a section is unique: two of them agree on a covering sieve. -/
-lemma isComparison_unique (hE : E.sieve₀ ∈ J U) {W : Over U} (x : F.1.presheaf.obj (op W))
-    {y y' : F'.1.presheaf.obj (op W)} (hy : IsComparison E G F F' s s' x y)
+lemma isComparison_unique (hE : E.sieve₀ ∈ J U) {W : Over U} (x : F.val.presheaf.obj (op W))
+    {y y' : F'.val.presheaf.obj (op W)} (hy : IsComparison E G F F' s s' x y)
     (hy' : IsComparison E G F F' s s' x y') : y = y' := by
-  refine ((isSheaf_iff_isSheaf_of_type (J.over U) F'.1.presheaf).1 F'.1.isSheaf
+  refine ((isSheaf_iff_isSheaf_of_type (J.over U) F'.val.presheaf).1 F'.val.isSheaf
       (memberSieve E W) (memberSieve_mem E hE W)).isSeparatedFor
-    (fun V r _ ↦ F'.1.presheaf.map r.op y) y y' (fun V r hr ↦ rfl) ?_
+    (fun V r _ ↦ F'.val.presheaf.map r.op y) y y' (fun V r hr ↦ rfl) ?_
   rintro V r ⟨i, ⟨g⟩⟩
   exact (hy' r g).trans (hy r g).symm
 
@@ -345,15 +345,15 @@ admitting a morphism to a member of the family form a compatible family, which t
 condition for `F'` amalgamates. -/
 lemma exists_isComparison (hE : E.sieve₀ ∈ J U)
     (h : transitionCochain E G F s = transitionCochain E G F' s') {W : Over U}
-    (x : F.1.presheaf.obj (op W)) : ∃ y, IsComparison E G F F' s s' x y := by
+    (x : F.val.presheaf.obj (op W)) : ∃ y, IsComparison E G F F' s s' x y := by
   classical
-  let fam : Presieve.FamilyOfElements F'.1.presheaf (memberSieve E W).arrows :=
-    fun V r hr ↦ compareValue E G F F' s s' (F.1.presheaf.map r.op x)
+  let fam : Presieve.FamilyOfElements F'.val.presheaf (memberSieve E W).arrows :=
+    fun V r hr ↦ compareValue E G F F' s s' (F.val.presheaf.map r.op x)
       (Classical.choice (Classical.choose_spec hr))
   have hval : ∀ {V : Over U} (r : V ⟶ W) (hr : (memberSieve E W).arrows r) (i : E.I₀)
       (g : V ⟶ Over.mk (E.f i)),
-      fam r hr = compareValue E G F F' s s' (F.1.presheaf.map r.op x) g :=
-    fun r hr _ g ↦ compareValue_congr E G F F' s s' h (F.1.presheaf.map r.op x) _ g
+      fam r hr = compareValue E G F F' s s' (F.val.presheaf.map r.op x) g :=
+    fun r hr _ g ↦ compareValue_congr E G F F' s s' h (F.val.presheaf.map r.op x) _ g
   have hcompat : fam.Compatible := by
     intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hcomm
     obtain ⟨i₁, ⟨a₁⟩⟩ := id h₁
@@ -361,7 +361,7 @@ lemma exists_isComparison (hE : E.sieve₀ ∈ J U)
     rw [hval f₁ h₁ i₁ a₁, hval f₂ h₂ i₂ a₂, map_compareValue, map_compareValue, map_map_op,
       map_map_op, hcomm]
     exact compareValue_congr E G F F' s s' h _ _ _
-  obtain ⟨y, hy, -⟩ := (isSheaf_iff_isSheaf_of_type (J.over U) F'.1.presheaf).1 F'.1.isSheaf
+  obtain ⟨y, hy, -⟩ := (isSheaf_iff_isSheaf_of_type (J.over U) F'.val.presheaf).1 F'.val.isSheaf
     (memberSieve E W) (memberSieve_mem E hE W) fam hcompat
   refine ⟨y, fun V r i g ↦ ?_⟩
   exact (hy r ⟨i, ⟨g⟩⟩).trans (hval r ⟨i, ⟨g⟩⟩ i g)
@@ -370,14 +370,14 @@ lemma exists_isComparison (hE : E.sieve₀ ∈ J U)
 cochain, over an object of `C/U`. -/
 def compareMap (hE : E.sieve₀ ∈ J U)
     (h : transitionCochain E G F s = transitionCochain E G F' s') {W : Over U}
-    (x : F.1.presheaf.obj (op W)) : F'.1.presheaf.obj (op W) :=
+    (x : F.val.presheaf.obj (op W)) : F'.val.presheaf.obj (op W) :=
   Classical.choose (exists_isComparison E G F F' s s' hE h x)
 
 omit [HasProducts.{w} AddCommGrpCat.{t}] in
 /-- The image of a section under the comparison map is the comparison of that section. -/
 lemma compareMap_spec (hE : E.sieve₀ ∈ J U)
     (h : transitionCochain E G F s = transitionCochain E G F' s') {W : Over U}
-    (x : F.1.presheaf.obj (op W)) :
+    (x : F.val.presheaf.obj (op W)) :
     IsComparison E G F F' s s' x (compareMap E G F F' s s' hE h x) :=
   Classical.choose_spec (exists_isComparison E G F F' s s' hE h x)
 
@@ -385,11 +385,11 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] in
 /-- The comparison map is compatible with restriction. -/
 lemma map_compareMap (hE : E.sieve₀ ∈ J U)
     (h : transitionCochain E G F s = transitionCochain E G F' s') {W V : Over U} (r : V ⟶ W)
-    (x : F.1.presheaf.obj (op W)) :
-    F'.1.presheaf.map r.op (compareMap E G F F' s s' hE h x) =
-      compareMap E G F F' s s' hE h (F.1.presheaf.map r.op x) := by
-  refine isComparison_unique E G F F' s s' hE (F.1.presheaf.map r.op x) ?_
-    (compareMap_spec E G F F' s s' hE h (F.1.presheaf.map r.op x))
+    (x : F.val.presheaf.obj (op W)) :
+    F'.val.presheaf.map r.op (compareMap E G F F' s s' hE h x) =
+      compareMap E G F F' s s' hE h (F.val.presheaf.map r.op x) := by
+  refine isComparison_unique E G F F' s s' hE (F.val.presheaf.map r.op x) ?_
+    (compareMap_spec E G F F' s s' hE h (F.val.presheaf.map r.op x))
   intro V' q i g
   rw [map_map_op, map_map_op]
   exact compareMap_spec E G F F' s s' hE h x (q ≫ r) g
@@ -398,11 +398,11 @@ omit [HasProducts.{w} AddCommGrpCat.{t}] in
 /-- The comparison map is equivariant. -/
 lemma compareMap_act (hE : E.sieve₀ ∈ J U)
     (h : transitionCochain E G F s = transitionCochain E G F' s') {W : Over U}
-    (d : (G.over U).obj.obj (op W)) (x : F.1.presheaf.obj (op W)) :
-    compareMap E G F F' s s' hE h (F.1.act (op W) (Multiplicative.ofAdd d) x) =
-      F'.1.act (op W) (Multiplicative.ofAdd d) (compareMap E G F F' s s' hE h x) := by
+    (d : (G.over U).obj.obj (op W)) (x : F.val.presheaf.obj (op W)) :
+    compareMap E G F F' s s' hE h (F.val.act (op W) (Multiplicative.ofAdd d) x) =
+      F'.val.act (op W) (Multiplicative.ofAdd d) (compareMap E G F F' s s' hE h x) := by
   refine isComparison_unique E G F F' s s' hE _
-    (compareMap_spec E G F F' s s' hE h (F.1.act (op W) (Multiplicative.ofAdd d) x)) ?_
+    (compareMap_spec E G F F' s s' hE h (F.val.act (op W) (Multiplicative.ofAdd d) x)) ?_
   intro V r i g
   rw [map_act_ofAdd G F' r, map_act_ofAdd G F r,
     compareMap_spec E G F F' s s' hE h x r g, compareValue_act]
@@ -414,7 +414,7 @@ isomorphism. -/
 lemma isIsomorphic_of_transitionCochain_eq (hE : E.sieve₀ ∈ J U)
     (h : transitionCochain E G F s = transitionCochain E G F' s') :
     AbelianTorsor.IsIsomorphic F F' := by
-  let e : F.1.Hom F'.1 :=
+  let e : F.val.Hom F'.val :=
     { hom :=
         { app := fun W ↦ ↾(fun x ↦ compareMap E G F F' s s' hE h (W := W.unop) x)
           naturality := by
@@ -450,8 +450,8 @@ theorem cechClass_injective (hE : E.sieve₀ ∈ J U) :
     Function.Injective (cechClass E G) := by
   classical
   intro c c' hcc
-  obtain ⟨T, hT, hs⟩ := c.2
-  obtain ⟨T', hT', hs'⟩ := c'.2
+  obtain ⟨T, hT, hs⟩ := c.property
+  obtain ⟨T', hT', hs'⟩ := c'.property
   have hc : c = ⟨Quotient.mk (torsorSetoid (G.over U)) T, ⟨T, rfl, hs⟩⟩ := Subtype.ext hT.symm
   have hc' : c' = ⟨Quotient.mk (torsorSetoid (G.over U)) T', ⟨T', rfl, hs'⟩⟩ :=
     Subtype.ext hT'.symm

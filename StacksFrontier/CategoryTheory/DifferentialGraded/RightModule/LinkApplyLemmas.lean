@@ -206,7 +206,7 @@ followed by the shift of the characteristic isomorphism `L ⋙ J ≅ A.ι ⋙ Q`
 isomorphism of the `CategoryTheory.Iso.homCongr` inside
 `CategoryTheory.ObjectProperty.homEquivVerdierEmbeddingShift`. -/
 noncomputable def verdierEmbeddingShiftIso (y : A.FullSubcategory) (n : ℤ) :
-    (A.verdierEmbedding N L).obj ((L.obj y)⟦n⟧) ≅ (N.trW.Q.obj y.1)⟦n⟧ :=
+    (A.verdierEmbedding N L).obj ((L.obj y)⟦n⟧) ≅ (N.trW.Q.obj y.obj)⟦n⟧ :=
   letI := A.verdierEmbeddingCommShift N L
   ((A.verdierEmbedding N L).commShiftIso n).app (L.obj y) ≪≫
     (shiftFunctor N.trW.Localization n).mapIso ((verdierEmbeddingCompIso A N L).app y)
@@ -237,7 +237,7 @@ is `CategoryTheory.Functor.FullyFaithful.preimage` for
 the fullness of the embedding and carrying no formula. It is pinned down by the forward
 direction, which does compute. -/
 theorem homEquivVerdierEmbeddingShift_symm_eq_iff [A.IsVerdierLeftLocalizing N]
-    (x y : A.FullSubcategory) (n : ℤ) (g : N.trW.Q.obj x.1 ⟶ (N.trW.Q.obj y.1)⟦n⟧)
+    (x y : A.FullSubcategory) (n : ℤ) (g : N.trW.Q.obj x.obj ⟶ (N.trW.Q.obj y.obj)⟦n⟧)
     (f : L.obj x ⟶ (L.obj y)⟦n⟧) :
     (homEquivVerdierEmbeddingShift A N L x y n).symm g = f ↔
       ((verdierEmbeddingCompIso A N L).app x).inv ≫ (A.verdierEmbedding N L).map f ≫
@@ -372,7 +372,7 @@ attribute [local implicit_reducible] DGCategory.K
 /-- Evaluation at the identity, restricted to the cocycles, is evaluation at the identity. -/
 @[simp] theorem yonedaCocyclesEquiv_val (M : RightModule.{v} C) (X : C.Obj) (p : ℤ)
     (f : (rightModuleCategory.{v} C).cocyclesSubmodule (yonedaRightModule C X) M p) :
-    (yonedaCocyclesEquiv M X p f : M.obj X p) = yonedaEval M X p f.1 := rfl
+    (yonedaCocyclesEquiv M X p f : M.obj X p) = yonedaEval M X p f.val := rfl
 
 /-- The comparison of the cocycles of `(M⟦n⟧) X` with those of `M X` does not change the
 underlying element: the two are submodules of the same module. -/

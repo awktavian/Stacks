@@ -53,12 +53,18 @@ All names are in the namespace `AlgebraicGeometry.Space`.
 * [Stacks Project, Tag 08FI](https://stacks.math.columbia.edu/tag/08FI)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleLowerShriek_additive
+attribute [local instance] AlgebraicGeometry.Space.isGrothendieckAbelian_modules_algebraicSpace
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_etaleModuleLowerShriek
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open CategoryTheory.PushforwardMayerVietoris
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 universe u
 
@@ -90,7 +96,7 @@ include hk in
 /-- Along an étale monomorphism, restriction carries the unit `F ⟶ k_*(F|_Y)` to an isomorphism, by
 the triangle identity. -/
 theorem isIso_etaleModulePullback_map_unit_of_mono [Mono k]
-    (F : Modules.{u, u} B S hS X.1 X.2) :
+    (F : Modules.{u, u} B S hS X.obj X.property) :
     IsIso ((etaleModulePullback.{u, u} B S hS k hk).map
       ((etaleModulePullbackAdjunction B S hS k hk).unit.app F)) := by
   have := isIso_etaleModulePullbackAdjunction_counit_of_mono B S hS k hk
@@ -108,7 +114,7 @@ include hk in
 /-- Along an étale monomorphism, restriction carries the degreewise unit of a complex to an
 isomorphism of complexes. -/
 theorem isIso_mapHomologicalComplex_map_unitCochainMap_of_mono [Mono k]
-    (K : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) :
+    (K : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) :
     IsIso (((etaleModulePullback.{u, u} B S hS k hk).mapHomologicalComplex
       (ComplexShape.up ℤ)).map
         (unitCochainMap (etaleModulePullbackAdjunction B S hS k hk).unit K)) := by
@@ -134,33 +140,33 @@ section Derived
 variable {X Y : AlgebraicSpaces B S hS}
 
 /-- Every object of `D(𝒪_X)` is the image of a K-injective complex. -/
-lemma exists_isKInjective_iso (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
-    ∃ (I : CochainComplex (Modules.{u, u} B S hS X.1 X.2) ℤ) (_ : I.IsKInjective),
+lemma exists_isKInjective_iso (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
+    ∃ (I : CochainComplex (Modules.{u, u} B S hS X.obj X.property) ℤ) (_ : I.IsKInjective),
       Nonempty (DerivedCategory.Q.obj I ≅ M) := by
-  obtain ⟨I, s, hI, hs⟩ := exists_quasiIso_isKInjective_modules B S hS X.1 X.2
+  obtain ⟨I, s, hI, hs⟩ := exists_quasiIso_isKInjective_modules B S hS X.obj X.property
     (DerivedCategory.Q.objPreimage M)
   have : IsIso (DerivedCategory.Q.map s) :=
     Localization.inverts DerivedCategory.Q (HomologicalComplex.quasiIso _ _) s hs
   exact ⟨I, hI, ⟨(asIso (DerivedCategory.Q.map s)).symm ≪≫ DerivedCategory.Q.objObjPreimageIso M⟩⟩
 
 variable (k : Y ⟶ X) (hk : IsEtale B S hS k.hom)
-  (R : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-    DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+  (R : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+    DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
   (α : (etaleModulePullback.{u, u} B S hS k hk ⋙ modulePushforward B S hS k).mapHomotopyCategory
     (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R)
   [R.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))]
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))]
 
 /-- **Along an étale monomorphism `k : Y ⟶ X`, the derived unit `E ⟶ Rk_*(E|_Y)` becomes invertible
 after restriction to `Y`.** -/
 theorem isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono [Mono k]
-    (M : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) :
+    (M : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) :
     IsIso ((etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.map
       ((derivedUnitOfNatTrans (etaleModulePullbackAdjunction B S hS k hk).unit R α).app M)) := by
   obtain ⟨I, hI, ⟨e⟩⟩ := exists_isKInjective_iso B S hS M
   have h := derivedUnitOfNatTrans_app_eq (etaleModulePullbackAdjunction B S hS k hk).unit R α e
   have hα := isIso_rightDerivedComparison_app_of_isKInjective
-    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) _ R α inferInstance I hI
+    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) _ R α inferInstance I hI
   have hcmp : IsIso ((rightDerivedCochainComparison _ R α).app I) := by
     rw [← rightDerivedCochainComparisonIso_hom _ R α I hα]; infer_instance
   have hφ := isIso_mapHomologicalComplex_map_unitCochainMap_of_mono B S hS k hk I
@@ -182,23 +188,23 @@ theorem isIso_mapDerivedCategory_map_derivedUnitOfNatTrans_of_mono [Mono k]
   infer_instance
 
 omit [R.IsRightDerivedFunctor α
-    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ))] in
+    (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ))] in
 include hk in
 /-- **`R(g_* g^*)` vanishes at an object whose restriction vanishes**, for an étale `g`; the
 restriction of a K-injective complex is K-injective (Stacks 08FI). -/
 theorem isZero_derivedRestrictPush_of_isZero
-    (R' : DerivedCategory (Modules.{u, u} B S hS X.1 X.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (R' : DerivedCategory (Modules.{u, u} B S hS X.obj X.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (α' : (etaleModulePullback.{u, u} B S hS k hk ⋙ modulePushforward B S hS k).mapHomotopyCategory
       (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ R')
     (hR' : R'.IsRightDerivedFunctor α'
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)))
-    (N : DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)))
+    (N : DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (hN : IsZero ((etaleModulePullback.{u, u} B S hS k hk).mapDerivedCategory.obj N)) :
     IsZero (R'.obj N) := by
   obtain ⟨I, hI, ⟨e⟩⟩ := exists_isKInjective_iso B S hS N
   have hα := isIso_rightDerivedComparison_app_of_isKInjective
-    (exists_quasiIso_isKInjective_modules B S hS X.1 X.2) _ R' α' hR' I hI
+    (exists_quasiIso_isKInjective_modules B S hS X.obj X.property) _ R' α' hR' I hI
   let J := ((etaleModulePullback.{u, u} B S hS k hk).mapHomologicalComplex
     (ComplexShape.up ℤ)).obj I
   have hJ : CochainComplex.IsKInjective J :=
@@ -232,8 +238,8 @@ variable {X Y Z : AlgebraicSpaces B S hS}
 
 /-- The comparison exhibiting `D(h^*) ⋙ Rh_*` as a right derived functor of `h_* ∘ h^*`. -/
 def restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
-    (Rh : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rh : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (βh : (modulePushforward B S hS h).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rh) :
     (etaleModulePullback.{u, u} B S hS h hh ⋙ modulePushforward B S hS h).mapHomotopyCategory
@@ -250,11 +256,11 @@ def restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
 /-- The component of `restrictThenPushUnit` at `K`: `βh` at the restriction of `K`, between the two
 identifications of functors. -/
 lemma restrictThenPushUnit_app (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
-    (Rh : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rh : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (βh : (modulePushforward B S hS h).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rh)
-    (K : HomotopyCategory (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :
+    (K : HomotopyCategory (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :
     (restrictThenPushUnit B S hS h hh Rh βh).app K =
       (Functor.isoWhiskerRight (Functor.mapHomotopyCategoryCompIso (Iso.refl _)
         (ComplexShape.up ℤ)).symm DerivedCategory.Qh ≪≫ Functor.associator _ _ _).hom.app K ≫
@@ -269,15 +275,15 @@ lemma restrictThenPushUnit_app (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
 /-- `D(h^*) ⋙ Rh_*` is a right derived functor of `h_* ∘ h^*`: restriction preserves K-injective
 complexes (Stacks 08FI). -/
 lemma isRightDerivedFunctor_restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S hS h.hom)
-    (Rh : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rh : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (βh : (modulePushforward B S hS h).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rh)
     [Rh.IsRightDerivedFunctor βh
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))] :
     ((etaleModulePullback.{u, u} B S hS h hh).mapDerivedCategory ⋙ Rh).IsRightDerivedFunctor
       (restrictThenPushUnit B S hS h hh Rh βh)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.1 X.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS X.obj X.property) (ComplexShape.up ℤ)) :=
   Stacks.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ fun I hI => by
     have hJ : CochainComplex.IsKInjective
         (((etaleModulePullback.{u, u} B S hS h hh).mapHomologicalComplex
@@ -291,12 +297,12 @@ lemma isRightDerivedFunctor_restrictThenPushUnit (h : Y ⟶ X) (hh : IsEtale B S
 
 /-- The comparison exhibiting `Rf_* ⋙ Rg_*` as a right derived functor of `f_* ⋙ g_*`. -/
 def pushThenPushUnit (f : Z ⟶ Y) (g : Y ⟶ X)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (βf : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
-    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (βg : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rg) :
     (modulePushforward B S hS f ⋙ modulePushforward B S hS g).mapHomotopyCategory
@@ -311,15 +317,15 @@ def pushThenPushUnit (f : Z ⟶ Y) (g : Y ⟶ X)
 /-- The component of `pushThenPushUnit` at `K`: `βg` at `f_* K` followed by `Rg_*` applied to `βf`
 at `K`, after the identification of functors. -/
 lemma pushThenPushUnit_app (f : Z ⟶ Y) (g : Y ⟶ X)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (βf : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
-    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (βg : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rg)
-    (K : HomotopyCategory (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :
+    (K : HomotopyCategory (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ)) :
     (pushThenPushUnit B S hS f g Rf βf Rg βg).app K =
       (Functor.isoWhiskerRight (Functor.mapHomotopyCategoryCompIso
         (Iso.refl (modulePushforward B S hS f ⋙ modulePushforward B S hS g))
@@ -332,20 +338,20 @@ lemma pushThenPushUnit_app (f : Z ⟶ Y) (g : Y ⟶ X)
 /-- `Rf_* ⋙ Rg_*` is a right derived functor of `f_* ⋙ g_*`: the direct image preserves K-injective
 complexes, being right adjoint to an exact functor. -/
 lemma isRightDerivedFunctor_pushThenPushUnit (f : Z ⟶ Y) (hf : IsEtale B S hS f.hom) (g : Y ⟶ X)
-    (Rf : DerivedCategory (Modules.{u, u} B S hS Z.1 Z.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2))
+    (Rf : DerivedCategory (Modules.{u, u} B S hS Z.obj Z.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property))
     (βf : (modulePushforward B S hS f).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rf)
     [Rf.IsRightDerivedFunctor βf
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ))]
-    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2) ⥤
-      DerivedCategory (Modules.{u, u} B S hS X.1 X.2))
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ))]
+    (Rg : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property) ⥤
+      DerivedCategory (Modules.{u, u} B S hS X.obj X.property))
     (βg : (modulePushforward B S hS g).mapHomotopyCategory (ComplexShape.up ℤ) ⋙
       DerivedCategory.Qh ⟶ DerivedCategory.Qh ⋙ Rg)
     [Rg.IsRightDerivedFunctor βg
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.1 Y.2) (ComplexShape.up ℤ))] :
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Y.obj Y.property) (ComplexShape.up ℤ))] :
     (Rf ⋙ Rg).IsRightDerivedFunctor (pushThenPushUnit B S hS f g Rf βf Rg βg)
-      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.1 Z.2) (ComplexShape.up ℤ)) :=
+      (HomotopyCategory.quasiIso (Modules.{u, u} B S hS Z.obj Z.property) (ComplexShape.up ℤ)) :=
   Stacks.Cohomology.Localization.rightDerived_of_kInjectives _ _ _ fun I hI => by
     have hJ : CochainComplex.IsKInjective
         (((modulePushforward B S hS f).mapHomologicalComplex (ComplexShape.up ℤ)).obj I) :=

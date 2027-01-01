@@ -115,9 +115,10 @@ private theorem range_subset_component_of_contains_identity
 
 /-- The underlying space of the reduced subscheme on an irreducible component is the component. -/
 private noncomputable def componentHomeo {X : Scheme.{u}} (Z : irreducibleComponents X) :
-    (componentIdeal Z.1 Z.2).subscheme ≃ₜ (Z : Set X) :=
-  (TopCat.homeoOfIso (Scheme.forgetToTop.mapIso (componentIdeal Z.1 Z.2).subschemeIso)).trans
-    (componentIdeal Z.1 Z.2).gluedHomeo |>.trans
+    (componentIdeal Z.val Z.property).subscheme ≃ₜ (Z : Set X) :=
+  (TopCat.homeoOfIso
+      (Scheme.forgetToTop.mapIso (componentIdeal Z.val Z.property).subschemeIso)).trans
+    (componentIdeal Z.val Z.property).gluedHomeo |>.trans
       (Homeomorph.setCongr (Scheme.IdealSheafData.coe_support_vanishingIdeal _))
 
 /-- An isomorphism over the base induces a homeomorphism of the total spaces. -/
@@ -248,7 +249,7 @@ private theorem point_comp_rightTranslation
     {B : Scheme.{u}} (G : Over B) [GrpObj G]
     (p q : (𝟙_ (Over B)) ⟶ G) :
     p ≫ rightTranslation G q = p * q := by
-  show p ≫ (𝟙 G * (toUnit G ≫ q)) = p * q
+  change p ≫ (𝟙 G * (toUnit G ≫ q)) = p * q
   rw [MonObj.comp_mul]
   simp
 
@@ -257,7 +258,7 @@ private theorem point_comp_leftTranslation
     {B : Scheme.{u}} (G : Over B) [GrpObj G]
     (p q : (𝟙_ (Over B)) ⟶ G) :
     p ≫ leftTranslation G q = q * p := by
-  show p ≫ ((toUnit G ≫ q) * 𝟙 G) = q * p
+  change p ≫ ((toUnit G ≫ q) * 𝟙 G) = q * p
   rw [MonObj.comp_mul]
   simp
 
@@ -280,17 +281,17 @@ private theorem exists_compact_open_between
       (x : X) ∈ (V : Set X) ∧ (V : Set X) ⊆ (N : Set X) := by
     intro x
     obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVN⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (hAN x.property) N.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open (hAN x.property) N.is_open'
     exact ⟨⟨V, hV⟩, hxV, hVN⟩
   choose V hVmem hVsub using hchoose
   have hcover : A ⊆ ⋃ x : A, (V x : Set X) := fun x hx =>
     Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hVmem ⟨x, hx⟩⟩
   obtain ⟨s, hscover⟩ := hAcompact.elim_finite_subcover
-    (fun x : A => (V x : Set X)) (fun x => (V x).1.2) hcover
+    (fun x : A => (V x : Set X)) (fun x => (V x).val.is_open') hcover
   let Uset : Set X := ⋃ x ∈ s, (V x : Set X)
-  have hUopen : IsOpen Uset := isOpen_iUnion fun x => isOpen_iUnion fun _ => (V x).1.2
+  have hUopen : IsOpen Uset := isOpen_iUnion fun x => isOpen_iUnion fun _ => (V x).val.is_open'
   have hUcompact : IsCompact Uset :=
-    s.finite_toSet.isCompact_biUnion (fun x _ => (V x).2.isCompact)
+    s.finite_toSet.isCompact_biUnion (fun x _ => (V x).property.isCompact)
   have hUsubN : Uset ⊆ (N : Set X) := Set.iUnion₂_subset fun a _ => hVsub a
   exact ⟨⟨Uset, hUopen⟩, hscover, Set.disjoint_left.mpr fun _ hxU hxC => hUsubN hxU hxC,
     hUcompact⟩
@@ -365,28 +366,28 @@ private theorem exists_closed_subgroup_on_identity_component
     (Z : irreducibleComponents X)
     (hidentity : (η[Over.mk f]).left (IsLocalRing.closedPoint k) ∈ (Z : Set X)) :
     ∃ (K : ClosedSubgroupScheme (Grp.mk (Over.mk f)))
-      (e : (Over.mk ((componentIdeal Z.1 Z.2).subschemeι ≫ f)) ≅ K.carrier.X),
-      Over.homMk (componentIdeal Z.1 Z.2).subschemeι = e.hom ≫ K.ι.hom.hom := by
+      (e : (Over.mk ((componentIdeal Z.val Z.property).subschemeι ≫ f)) ≅ K.carrier.X),
+      Over.homMk (componentIdeal Z.val Z.property).subschemeι = e.hom ≫ K.ι.hom.hom := by
   classical
   let U : Over (Spec (.of k)) := Over.mk f
   have hunitRange := range_identity_subset k X f Z hidentity
   let T : TopologicalSpace.Closeds X :=
     ⟨(Z : Set X), isClosed_of_mem_irreducibleComponents _ Z.property⟩
-  let I := componentIdeal Z.1 Z.2
+  let I := componentIdeal Z.val Z.property
   let H : Over (Spec (.of k)) := Over.mk (I.subschemeι ≫ f)
   let j : H ⟶ U := Over.homMk I.subschemeι
   have hjClosed : IsClosedImmersion j.left := by
-    show IsClosedImmersion I.subschemeι
+    change IsClosedImmersion I.subschemeι
     infer_instance
   have : IrreducibleSpace I.subscheme :=
     ((componentHomeo Z).irreducibleSpace_iff).2 (Subtype.irreducibleSpace Z.property.1)
   have : IsReduced I.subscheme :=
     Scheme.IdealSheafData.isReduced_subscheme_vanishingIdeal T
   let : IrreducibleSpace H.left := by
-    show IrreducibleSpace I.subscheme
+    change IrreducibleSpace I.subscheme
     infer_instance
   let : IsReduced H.left := by
-    show IsReduced I.subscheme
+    change IsReduced I.subscheme
     infer_instance
   let hgeom :=
     geometricallyIrreducible_irreducibleComponent_of_identity
@@ -397,14 +398,14 @@ private theorem exists_closed_subgroup_on_identity_component
   have : PerfectField k := inferInstance
   let D := MonoidalCategoryStruct.tensorObj H H
   have : IrreducibleSpace D.left := by
-    show IrreducibleSpace ↥(CategoryTheory.Limits.pullback p p)
+    change IrreducibleSpace ↥(CategoryTheory.Limits.pullback p p)
     infer_instance
   have : IsReduced D.left := by
-    show IsReduced (CategoryTheory.Limits.pullback p p)
+    change IsReduced (CategoryTheory.Limits.pullback p p)
     exact isReduced_pullback_over_perfectField
       p p
   have : IsReduced ((𝟙_ (Over (Spec (.of k)))).left) := by
-    show IsReduced (Spec (.of k))
+    change IsReduced (Spec (.of k))
     infer_instance
   obtain ⟨e, he⟩ := exists_overHom_factor_through_vanishingIdeal η[U] T I rfl hunitRange
   let m : D ⟶ U := (j ⊗ₘ j) ≫ μ[U]
@@ -435,19 +436,20 @@ private theorem exists_rational_point_lift_to_identityComponent
     (k : Type u) [Field k] [IsAlgClosed k]
     (X : Scheme.{u}) (f : X ⟶ Spec (.of k)) [GrpObj (Over.mk f)]
     (Z : irreducibleComponents X)
-    (H : Over (Spec (.of k))) (e : (Over.mk ((componentIdeal Z.1 Z.2).subschemeι ≫ f)) ≅ H)
+    (H : Over (Spec (.of k))) (e : (Over.mk ((componentIdeal Z.val Z.property).subschemeι ≫ f)) ≅ H)
     (ψ : H ⟶ Over.mk f)
-    (hψ : Over.homMk (componentIdeal Z.1 Z.2).subschemeι = e.hom ≫ ψ)
+    (hψ : Over.homMk (componentIdeal Z.val Z.property).subschemeι = e.hom ≫ ψ)
     (x : X) (hxclosed : x ∈ closedPoints X) (hxZ : x ∈ (Z : Set X))
     (hres : ResidueAlgebraic k X f) :
     ∃ p : (𝟙_ (Over (Spec (.of k)))) ⟶ H,
       (p ≫ ψ).left.base (IsLocalRing.closedPoint k) = x := by
   obtain ⟨px, hpx⟩ := exists_point_of_mem_closedPoints k X f x hxclosed hres
   have : IsReduced ((𝟙_ (Over (Spec (.of k)))).left) := by
-    show IsReduced (Spec (.of k))
+    change IsReduced (Spec (.of k))
     infer_instance
   obtain ⟨q, hq⟩ := exists_overHom_factor_through_vanishingIdeal px
-    ⟨(Z : Set X), isClosed_of_mem_irreducibleComponents _ Z.property⟩ (componentIdeal Z.1 Z.2) rfl
+    ⟨(Z : Set X),
+        isClosed_of_mem_irreducibleComponents _ Z.property⟩ (componentIdeal Z.val Z.property) rfl
     (by
       rintro _ ⟨s, rfl⟩
       rw [eq_closedPoint_of_tensorUnit s]
@@ -468,10 +470,10 @@ private theorem isCompact_identityComponent
       ((componentHomeo Z).irreducibleSpace_iff.2 (Subtype.irreducibleSpace Z.property.1))
   have : CompactSpace K.carrier.X.left :=
     compactSpace_of_irreducibleSpace_grpObj k K.carrier.X
-  have : CompactSpace (componentIdeal Z.1 Z.2).subscheme :=
+  have : CompactSpace (componentIdeal Z.val Z.property).subscheme :=
     Homeomorph.compactSpace (overIsoHomeo e).symm
   have : CompactSpace (Z : Set X) := Homeomorph.compactSpace (componentHomeo Z)
-  simpa using (isCompact_range continuous_subtype_val :
+  simpa using (isCompact_range continuous_subtypeVal :
     IsCompact (Set.range (fun x : (Z : Set X) => (x : X))))
 
 @[sga "3 VIA 2.6.5" "(iii)"]
@@ -528,18 +530,18 @@ private theorem irreducibleSpace_of_connected_jacobson_group
     ((CategoryTheory.CartesianMonoidalCategory.snd T G).left.base ⁻¹' (U : Set X))
   have hWopen : IsOpen W := by
     simpa [W, G, T, ψ] using isOpen_image_mul_of_open G T ψ U
-  let Hscheme : Over (Spec (.of k)) := Over.mk ((componentIdeal Z.1 Z.2).subschemeι ≫ f)
+  let Hscheme : Over (Spec (.of k)) := Over.mk ((componentIdeal Z.val Z.property).subschemeι ≫ f)
   have : CompactSpace (Z : Set X) := isCompact_iff_compactSpace.mp hZcompact
   have : CompactSpace Hscheme.left := Homeomorph.compactSpace (componentHomeo Z).symm
   have : CompactSpace T.left := Homeomorph.compactSpace (overIsoHomeo eH)
   have : QuasiCompact T.hom := inferInstance
   have : QuasiCompact ((snd T G).left) := by
-    show QuasiCompact (pullback.snd T.hom f)
+    change QuasiCompact (pullback.snd T.hom f)
     infer_instance
   have hprecompact : IsCompact ((snd T G).left ⁻¹ᵁ U : Set D.left) :=
     (snd T G).left.isCompact_preimage hUcompact
   have hWcompact : IsCompact W := by
-    show IsCompact (Set.image m.left.base ((snd T G).left.base ⁻¹' (U : Set X)))
+    change IsCompact (Set.image m.left.base ((snd T G).left.base ⁻¹' (U : Set X)))
     simpa [m] using hprecompact.image m.left.continuous
   have hqsecond (p : (𝟙_ (Over (Spec (.of k)))) ⟶ T) :
       leftTranslateFirst T G p ≫ snd T G = snd T G := by
@@ -608,7 +610,7 @@ private theorem irreducibleSpace_of_connected_jacobson_group
   have : QuasiSeparatedSpace X := inferInstance
   let Wopen : X.Opens := ⟨W, hWopen⟩
   have : CompactSpace Wopen.toScheme := by
-    show CompactSpace (W : Set X)
+    change CompactSpace (W : Set X)
     exact isCompact_iff_compactSpace.mp hWcompact
   let g : Wopen.toScheme ⟶ X := Wopen.ι
   have : QuasiCompact g := inferInstance
@@ -653,22 +655,22 @@ private theorem irreducibleSpace_of_connected_jacobson_group
     let eS : Hscheme.left ≅ T.left := (Over.forget _).mapIso eH
     have sq : IsPullback eS.inv T.hom Hscheme.hom (𝟙 _) :=
       IsPullback.of_horiz_isIso ⟨by
-        show eH.inv.left ≫ Hscheme.hom = T.hom ≫ 𝟙 _
+        change eH.inv.left ≫ Hscheme.hom = T.hom ≫ 𝟙 _
         simpa only [Category.comp_id] using eH.inv.w⟩
     exact MorphismProperty.of_isPullback sq hgeom
   have : GeometricallyIrreducible (snd T G).left := by
-    show GeometricallyIrreducible (pullback.snd T.hom G.hom)
+    change GeometricallyIrreducible (pullback.snd T.hom G.hom)
     infer_instance
   have : UniversallyOpen T.hom := inferInstance
   have : UniversallyOpen (snd T G).left := by
-    show UniversallyOpen (pullback.snd T.hom G.hom)
+    change UniversallyOpen (pullback.snd T.hom G.hom)
     infer_instance
   let j : G ⟶ D := lift (toUnit G ≫ η[T]) (𝟙 G)
   have hjsecond : j ≫ snd T G = 𝟙 G := by simp [j]
   have hjmul : j ≫ m = 𝟙 G := by
     simp only [j, m, comp_lift_assoc, lift_fst_assoc, lift_snd,
       Category.assoc, IsMonHom.one_hom]
-    show (1 : G ⟶ G) * 𝟙 G = 𝟙 G
+    change (1 : G ⟶ G) * 𝟙 G = 𝟙 G
     exact one_mul _
   have hpreserves (C : irreducibleComponents X) :
       m.left '' ((snd T G).left ⁻¹' (C : Set X)) ⊆ (C : Set X) := by
@@ -684,10 +686,10 @@ private theorem irreducibleSpace_of_connected_jacobson_group
   have hvsecond : v ≫ snd T G = m := by simp [v]
   have hvmul : v ≫ m = snd T G := by
     simp only [v, m, comp_lift_assoc, lift_fst_assoc, lift_snd]
-    show ((fst T G ≫ ι[T]) ≫ ψ) *
+    change ((fst T G ≫ ι[T]) ≫ ψ) *
       ((fst T G ≫ ψ) * snd T G) = snd T G
     rw [Category.assoc, GrpObj.inv_hom, ← Category.assoc]
-    show (fst T G ≫ ψ)⁻¹ * ((fst T G ≫ ψ) * snd T G) = snd T G
+    change (fst T G ≫ ψ)⁻¹ * ((fst T G ≫ ψ) * snd T G) = snd T G
     exact inv_mul_cancel_left _ _
   have hWdisjoint : Disjoint W (Z' : Set X) := by
     apply Set.disjoint_left.mpr

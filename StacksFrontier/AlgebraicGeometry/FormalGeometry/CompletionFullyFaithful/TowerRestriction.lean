@@ -213,6 +213,8 @@ public theorem pullbackComp_coherence {A B C D : Scheme.{u}} (f : A ⟶ B) (q : 
   have h2 := congrArg
     (fun t => (Scheme.Modules.pullbackComp f (q ≫ j)).hom.app F ≫ t) hassoc
   simp only [← Category.assoc, Iso.hom_inv_id_app, Category.id_comp] at h2
+  have : Mono ((Scheme.Modules.pullbackComp (f ≫ q) j).hom.app F) :=
+    inferInstanceAs (Mono ((Scheme.Modules.pullbackComp (f ≫ q) j).app F).hom)
   rw [pullbackCongr_self_hom_app (f := f ≫ q), Category.comp_id,
     ← cancel_mono ((Scheme.Modules.pullbackComp (f ≫ q) j).hom.app F), h2]
   simp only [Category.assoc, Iso.inv_hom_id_app, Category.comp_id]
@@ -340,7 +342,7 @@ public theorem bijective_unit_app_app_of_image {X : Scheme.{u}} (V : X.Opens) (F
     exact isIso_presheaf_map_eqToHom F hU
   have h2 : IsIso (((Scheme.Modules.pushforward V.ι).map
       ((Scheme.Modules.restrictFunctorIsoPullback V.ι).hom.app F)).app U) := by
-    show IsIso (((Scheme.Modules.toPresheaf X).map
+    change IsIso (((Scheme.Modules.toPresheaf X).map
       ((Scheme.Modules.pushforward V.ι).map
         ((Scheme.Modules.restrictFunctorIsoPullback V.ι).hom.app F))).app (.op U))
     infer_instance
@@ -416,7 +418,7 @@ public theorem support_subset_preimage (V : X.Opens) (hV : Set.range i.base ⊆ 
     (nbhdTower i V hV).support ⊆ (V.ι ⁻¹ᵁ U : V.toScheme.Opens) := by
   intro x hx
   obtain ⟨y, rfl⟩ := hx
-  show V.ι.base ((nbhdImmersion i V hV).base y) ∈ (U : Set X)
+  change V.ι.base ((nbhdImmersion i V hV).base y) ∈ (U : Set X)
   exact Set.mem_of_eq_of_mem (congrFun (ι_comp_nbhdImmersion_base i V hV) y)
     (hU (Set.mem_range_self y))
 

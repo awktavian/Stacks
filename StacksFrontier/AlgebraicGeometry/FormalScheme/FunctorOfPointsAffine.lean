@@ -108,10 +108,10 @@ theorem spfPresheafOn_pushforward_hom_ext_of_discrete (I₀ : SpfIndex A P) {Z :
   have : DiscreteTopology ((b _* F).obj (op (spfBasicOpen A a))).α := hb a
   refine spfPresheafOn_spfBasicOpen_hom_ext A I₀ a fun t => ?_
   have hres : ∀ d : spfPresheafOn A P ⟶ b _* F,
-      (d.app (op (spfBasicOpen A a))).1
-          (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1 t)
-        = ((b _* F).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).1
-            ((d.app (op ⊤)).1 t) := fun d =>
+      (d.app (op (spfBasicOpen A a))).val
+          (((spfPresheafOn A P).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val t)
+        = ((b _* F).map (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op).val
+            ((d.app (op ⊤)).val t) := fun d =>
     ConcreteCategory.congr_hom (d.naturality (homOfLE (le_top : spfBasicOpen A a ≤ ⊤)).op) t
   rw [hres c, hres c', hΓ]
 
@@ -192,15 +192,15 @@ the defining condition of the basic open of the induced global section; pseudo-d
 not change germs. -/
 theorem map_base_obj_spfBasicOpen_spfLTRSOn (u : schemeToLTRSObj T ⟶ spfLTRSOn A P I₀) (a : A) :
     (Opens.map u.toHom.base).obj (spfBasicOpen A a)
-      = T.basicOpen ((ltrsGlobalSectionsMap u).1 ((spfGammaHomOn A P).1 a)) := by
-  set s := (ltrsGlobalSectionsMap u).1 ((spfGammaHomOn A P).1 a) with hs
+      = T.basicOpen ((ltrsGlobalSectionsMap u).val ((spfGammaHomOn A P).val a)) := by
+  set s := (ltrsGlobalSectionsMap u).val ((spfGammaHomOn A P).val a) with hs
   refine Opens.ext (Set.ext fun y => ?_)
   have hiso : T.presheaf.germ ⊤ y trivial s
       = (pseudoDiscreteStalkIso T.presheaf y).hom.hom
           ((pseudoDiscrete T.presheaf).germ ⊤ y trivial s) :=
     (ConcreteCategory.congr_hom (germ_pseudoDiscreteStalkIso_hom T.presheaf y ⊤ trivial) s).symm
   calc y ∈ ((Opens.map u.toHom.base).obj (spfBasicOpen A a)).carrier
-      ↔ a ∉ (u.toHom.base y).1.asIdeal := Iff.rfl
+      ↔ a ∉ (u.toHom.base y).val.asIdeal := Iff.rfl
     _ ↔ IsUnit ((schemeToLTRSObj T).presheaf.germ ⊤ y trivial s) :=
         notMem_base_asIdeal_iff_isUnit_germ_spfLTRSOn A u y a
     _ ↔ IsUnit (T.presheaf.germ ⊤ y trivial s) := by
@@ -246,7 +246,7 @@ not change germs.
 The ideals-of-definition case of `map_base_obj_spfBasicOpen_spfLTRSOn`. -/
 theorem map_base_obj_spfBasicOpen (u : schemeToLTRSObj T ⟶ spfLTRS A hA) (a : A) :
     (Opens.map u.toHom.base).obj (spfBasicOpen A a)
-      = T.basicOpen ((ltrsGlobalSectionsMap u).1 ((spfGammaHom A).1 a)) :=
+      = T.basicOpen ((ltrsGlobalSectionsMap u).val ((spfGammaHom A).val a)) :=
   map_base_obj_spfBasicOpen_spfLTRSOn (T := T) (A := A) (P := IsIdealOfDefinition) (u := u) (a := a)
     (I₀ := preAdmissibleSpfIndex A hA)
 
@@ -343,22 +343,22 @@ theorem exists_factor_spfQuotientPointOn (I₀ : SpfIndex A P) (hiso : IsIso (sp
     spfGammaHomOn A P ≫ ltrsGlobalSectionsMap g with hχ
   have hdisc : DiscreteTopology ((schemeToLTRSObj T).presheaf.obj (op ⊤)).α :=
     isPseudoDiscrete_pseudoDiscrete T.presheaf ⊤ (isAffineOpen_top T).isCompact
-  have hker : IsOpen ((RingHom.ker χ.1 : Ideal A) : Set A) := by
-    have hset : ((RingHom.ker χ.1 : Ideal A) : Set A) = χ.1 ⁻¹' {0} := by
+  have hker : IsOpen ((RingHom.ker χ.val : Ideal A) : Set A) := by
+    have hset : ((RingHom.ker χ.val : Ideal A) : Set A) = χ.val ⁻¹' {0} := by
       ext x; exact RingHom.mem_ker
     rw [hset]
-    exact (isOpen_discrete _).preimage χ.2
+    exact (isOpen_discrete _).preimage χ.property
   set I : SpfIndex A P := spfIndexMeetOpen A I₀ hker with hI
-  have hkill : ∀ x ∈ I.1, χ.1 x = 0 := fun _ hx => RingHom.mem_ker.1 hx.2
+  have hkill : ∀ x ∈ I.val, χ.val x = 0 := fun _ hx => RingHom.mem_ker.1 hx.2
   set ψ : spfQuotientOn A I ⟶ Γ(T, ⊤) :=
-    CommRingCat.ofHom (Ideal.Quotient.lift I.1 χ.1 hkill) with hψ
+    CommRingCat.ofHom (Ideal.Quotient.lift I.val χ.val hkill) with hψ
   refine ⟨I, (ΓSpec.adjunction.homEquiv T (op (spfQuotientOn A I))) ψ.op, ?_⟩
   refine schemeToLTRS_hom_ext_of_spfPointGammaHomOn_eq A I₀ hiso T ?_
-  have hg : spfPointGammaHomOn A g = CommRingCat.ofHom χ.1 := rfl
+  have hg : spfPointGammaHomOn A g = CommRingCat.ofHom χ.val := rfl
   refine (spfPointGammaHomOn_comp_spfQuotientPointOn A I₀ I _).trans ?_
   rw [hg, spfGammaComponentHomOn, Category.assoc,
     ΓSpecIso_inv_ΓSpec_adjunction_homEquiv (X := T) (B := spfQuotientOn A I) ψ]
-  exact CommRingCat.hom_ext (Ideal.Quotient.lift_comp_mk I.1 χ.1 hkill)
+  exact CommRingCat.hom_ext (Ideal.Quotient.lift_comp_mk I.val χ.val hkill)
 
 /-- **Every point of a formal spectrum over an affine scheme factors through one of the
 quotients.** Let `A` be an admissible topological ring and `T` an affine scheme. Every morphism

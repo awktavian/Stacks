@@ -776,31 +776,31 @@ a class. -/
 def Fd.baseFibre : Scheme.{u}ᵒᵖ ⥤ Type (u + 1) where
   obj T := {p : ULift.{u + 1, u} (T.unop ⟶ S') × Fd A d T.unop // p.1.down ≫ g = p.2.1}
   map {X Y} φ := TypeCat.ofHom fun p =>
-    ⟨(ULift.up (φ.unop ≫ p.1.1.down), Fd.pullback φ.unop p.1.2), by
-      rw [Fd.pullback_fst, Category.assoc, p.2]⟩
+    ⟨(ULift.up (φ.unop ≫ p.val.1.down), Fd.pullback φ.unop p.val.2), by
+      rw [Fd.pullback_fst, Category.assoc, p.property]⟩
   map_id _ := TypeCat.homEquiv.injective (funext fun p =>
-    Subtype.ext (Prod.ext (congrArg ULift.up (Category.id_comp p.1.1.down))
-      (Fd.pullback_id p.1.2)))
+    Subtype.ext (Prod.ext (congrArg ULift.up (Category.id_comp p.val.1.down))
+      (Fd.pullback_id p.val.2)))
   map_comp φ χ := TypeCat.homEquiv.injective (funext fun p =>
-    Subtype.ext (Prod.ext (congrArg ULift.up (Category.assoc χ.unop φ.unop p.1.1.down))
-      (Fd.pullback_comp φ.unop χ.unop p.1.2)))
+    Subtype.ext (Prod.ext (congrArg ULift.up (Category.assoc χ.unop φ.unop p.val.1.down))
+      (Fd.pullback_comp φ.unop χ.unop p.val.2)))
 
 /-- The projection of the fibre product to the functor of points of the new base. -/
 def Fd.baseFibreFst :
     Fd.baseFibre g A d ⟶ yoneda.obj S' ⋙ uliftFunctor.{u + 1, u} where
-  app _T := TypeCat.ofHom fun p => p.1.1
+  app _T := TypeCat.ofHom fun p => p.val.1
   naturality _ _ _ := TypeCat.homEquiv.injective (funext fun _p => rfl)
 
 /-- The projection of the fibre product to `F_d`. -/
 def Fd.baseFibreSnd : Fd.baseFibre g A d ⟶ Fd.functor A d where
-  app _T := TypeCat.ofHom fun p => p.1.2
+  app _T := TypeCat.ofHom fun p => p.val.2
   naturality _ _ _ := TypeCat.homEquiv.injective (funext fun _p => rfl)
 
 /-- The two projections of the fibre product agree over `h_S`. -/
 theorem Fd.baseFibre_condition :
     Fd.baseFibreFst g A d ≫ yonedaBaseMap g = Fd.baseFibreSnd g A d ≫ Fd.toBase A d :=
   NatTrans.ext (funext fun _T => TypeCat.homEquiv.injective (funext fun p =>
-    congrArg ULift.up p.2))
+    congrArg ULift.up p.property))
 
 /-- The commutativity condition of a cone over the cospan `h_{S'} ⟶ h_S ⟵ F_d`, read on an
 element of the vertex. -/
@@ -861,11 +861,11 @@ def Fd.baseFibreEquiv (T : Scheme.{u}) :
     Fd (baseAlgebra g A) d T ≃
       {p : ULift.{u + 1, u} (T ⟶ S') × Fd A d T // p.1.down ≫ g = p.2.1} where
   toFun ξ := ⟨(ULift.up ξ.1, Fd.baseChangeUp g A d ξ), rfl⟩
-  invFun p := Fd.baseChangeDownQ g A d p.1.1.down
-    (cast (congrArg (fun f => Quotient (Quadruple.setoid f A d)) p.2.symm) p.1.2.2)
+  invFun p := Fd.baseChangeDownQ g A d p.val.1.down
+    (cast (congrArg (fun f => Quotient (Quadruple.setoid f A d)) p.property.symm) p.val.2.2)
   left_inv ξ := Fd.baseChangeDownQ_baseChangeUp g A d ξ
   right_inv p := Subtype.ext (Prod.ext rfl
-    (Fd.baseChangeUp_baseChangeDownQ_cast g A d p.1.1.down p.1.2 p.2))
+    (Fd.baseChangeUp_baseChangeDownQ_cast g A d p.val.1.down p.val.2 p.property))
 
 /-- The comparison `F'_d ⟹ h_{S'} ×_{h_S} F_d`, assembled from the bijections
 `Fd.baseFibreEquiv` on the test schemes. -/

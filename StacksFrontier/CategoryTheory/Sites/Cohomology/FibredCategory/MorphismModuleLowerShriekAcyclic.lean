@@ -61,6 +61,27 @@ base slice, so `j_{U'!} O_{U'}` is a value of the left adjoint of that restricti
 * [Stacks Project, Tag 0D6X](https://stacks.math.columbia.edu/tag/0D6X)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.abelianLowerShriek_additive
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifySourceTopos
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopology
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasSheafifyTotalTopos
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifySourceTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifyTotalTopology
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_sourceSheaves
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isGrothendieckAbelian_totalSheaves
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.p'Continuous
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.small_source
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceSliceProjection_isContinuous
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveSourceTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveTotalTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -199,54 +220,80 @@ def totalModuleForget : SheafOfModules.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.t
   SheafOfModules.toSheaf _
 
 /-- The forgetful functor `Mod(O_{C'}) ⥤ Ab(C')` is additive. -/
-instance sourceModuleForget_additive : S.sourceModuleForget.Additive :=
+theorem sourceModuleForget_additive : S.sourceModuleForget.Additive :=
   inferInstanceAs (SheafOfModules.toSheaf _).Additive
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.sourceModuleForget_additive
 
 /-- The forgetful functor `Mod(O_C) ⥤ Ab(C)` is additive. -/
-instance totalModuleForget_additive : S.totalModuleForget.Additive :=
+theorem totalModuleForget_additive : S.totalModuleForget.Additive :=
   inferInstanceAs (SheafOfModules.toSheaf _).Additive
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.totalModuleForget_additive
+
 /-- The forgetful functor `Mod(O_{C'}) ⥤ Ab(C')` is faithful. -/
-instance sourceModuleForget_faithful : S.sourceModuleForget.Faithful :=
+theorem sourceModuleForget_faithful : S.sourceModuleForget.Faithful :=
   inferInstanceAs (SheafOfModules.toSheaf _).Faithful
+
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.sourceModuleForget_faithful
 
 /-- The forgetful functor `Mod(O_C) ⥤ Ab(C)` is faithful. -/
-instance totalModuleForget_faithful : S.totalModuleForget.Faithful :=
+theorem totalModuleForget_faithful : S.totalModuleForget.Faithful :=
   inferInstanceAs (SheafOfModules.toSheaf _).Faithful
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.totalModuleForget_faithful
+
 /-- The forgetful functor `Mod(O_{C'}) ⥤ Ab(C')` preserves finite limits. -/
-instance sourceModuleForget_preservesFiniteLimits :
+theorem sourceModuleForget_preservesFiniteLimits :
     PreservesFiniteLimits S.sourceModuleForget :=
   inferInstanceAs (PreservesFiniteLimits (SheafOfModules.toSheaf S.sourceModuleRing))
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceModuleForget_preservesFiniteLimits
+
 /-- The forgetful functor `Mod(O_C) ⥤ Ab(C)` preserves finite limits. -/
-instance totalModuleForget_preservesFiniteLimits :
+theorem totalModuleForget_preservesFiniteLimits :
     PreservesFiniteLimits S.totalModuleForget :=
   inferInstanceAs (PreservesFiniteLimits (SheafOfModules.toSheaf S.totalModuleRing))
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.totalModuleForget_preservesFiniteLimits
+
 /-- The forgetful functor `Mod(O_{C'}) ⥤ Ab(C')` preserves finite colimits. -/
-instance sourceModuleForget_preservesFiniteColimits :
+theorem sourceModuleForget_preservesFiniteColimits :
     PreservesFiniteColimits S.sourceModuleForget :=
   Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf S.sourceModuleRing
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.sourceModuleForget_preservesFiniteColimits
+
 /-- The forgetful functor `Mod(O_C) ⥤ Ab(C)` preserves finite colimits. -/
-instance totalModuleForget_preservesFiniteColimits :
+theorem totalModuleForget_preservesFiniteColimits :
     PreservesFiniteColimits S.totalModuleForget :=
   Stacks.SheafOfModules.instPreservesFiniteColimitsToSheaf S.totalModuleRing
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.totalModuleForget_preservesFiniteColimits
+
 /-- `g_!^{Ab}` preserves zero morphisms, being additive. -/
-instance (priority := high) abelianLowerShriek_preservesZeroMorphisms :
+theorem abelianLowerShriek_preservesZeroMorphisms :
     S.abelianLowerShriek.PreservesZeroMorphisms :=
   Functor.preservesZeroMorphisms_of_additive _
 
+attribute [local instance 10000]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianLowerShriek_preservesZeroMorphisms
+
 /-- `g_!^{Ab}` preserves finite colimits, being a left adjoint. -/
-instance (priority := high) abelianLowerShriek_preservesFiniteColimits :
+theorem abelianLowerShriek_preservesFiniteColimits :
     PreservesFiniteColimits S.abelianLowerShriek :=
   have : PreservesColimitsOfSize.{0, 0} S.abelianLowerShriek :=
     have : PreservesColimitsOfSize.{max w u₀ u₁ u₂ v₀ v₁ v₂, max w u₀ u₁ u₂ v₀ v₁ v₂}
         S.abelianLowerShriek := S.abelianLowerShriekAdjunction.leftAdjoint_preservesColimits
     preservesColimitsOfSize_shrink _
   PreservesColimitsOfSize.preservesFiniteColimits _
+
+attribute [local instance 10000]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianLowerShriek_preservesFiniteColimits
 
 /-- **Stacks 08PC part (2)**, `moduleLowerShriekForgetIso`, with the two forgetful functors
 spelled at the inherited topologies. -/
@@ -269,6 +316,8 @@ theorem extAcyclic_toSheaf_of_isSumOfExtensionByZeroUnits
   have : HasColimitsOfShape (Discrete ι) (Sheaf S.sourceTopology A) :=
     Stacks.Cohomology.DerivedLowerShriek.hasColimitsOfShape_discrete_sheafAb S.sourceTopology ι
   have : HasColimit (Discrete.functor X) := HasColimitsOfShape.has_colimit _
+  have : HasColimitsOfShape (Discrete ι) AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} :=
+    AddCommGrpCat.hasColimitsOfShape
   have : PreservesColimitsOfShape (Discrete ι) S.sourceModuleForget :=
     SheafOfModules.preservesColimitsOfShape_toSheaf _
   exact S.abelianLowerShriekAdjunction.extAcyclic_of_iso
@@ -312,10 +361,12 @@ the localization of the homotopy category of `Mod(O_{C'})`; that is, `Lg_! : D(O
 exists. This is `MorphismSituation.hasPointwiseLeftDerivedModuleLowerShriek` with the acyclicity
 statement of Stacks 07AC supplied by `moduleLowerShriekAcyclic`. -/
 @[stacks 08PC "part (3), modules: existence of `Lg_! : D(O_{C'}) ⥤ D(O_C)`"]
-instance hasPointwiseLeftDerivedModuleLowerShriekUnconditional :
+theorem hasPointwiseLeftDerivedModuleLowerShriekUnconditional :
     (S.moduleLowerShriekOnHomotopy ⋙ DerivedCategory.Qh).HasPointwiseLeftDerivedFunctor
       S.moduleSourceQuasiIso :=
   S.hasPointwiseLeftDerivedModuleLowerShriek S.moduleLowerShriekAcyclic
+
+attribute [local instance] hasPointwiseLeftDerivedModuleLowerShriekUnconditional
 
 /-- **Stacks 08PC part (3) for sheaves of modules, the adjunction.** The unbounded left derived
 lower-shriek functor `Lg_! : D(O_{C'}) ⥤ D(O_C)` is left adjoint to `g^* = g^{-1}` on the

@@ -92,8 +92,8 @@ lemma secs_eq_range {L : X.Modules} (N : L.Submodule) (U : X.Opens) :
 /-- The sections of `𝓘 ^ n M` over an affine open. -/
 lemma secs_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
     (hM : M.IsQuasicoherent) (U : X.affineOpens) :
-    secs (Stacks.Algebraization.idealPowerMultiple I n M) U.1 =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) :=
+    secs (Stacks.Algebraization.idealPowerMultiple I n M) U.val =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) :=
   have := hM
   Stacks.Algebraization.idealPowerMultiple_toSubmodule_obj_affine I n M U
 
@@ -101,22 +101,22 @@ lemma secs_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ) (M : X.Modules)
 of its sections. -/
 lemma imageSubmodule_obj_affine {M N : X.Modules} (q : M ⟶ N) (hM : M.IsQuasicoherent)
     (hN : N.IsQuasicoherent) (U : X.affineOpens) :
-    secs (imageSubmodule q) U.1 = LinearMap.range (secMap q U.1) := by
+    secs (imageSubmodule q) U.val = LinearMap.range (secMap q U.val) := by
   have := hM
   have := hN
   have hqc : ((imageSubmodule q).toSheafOfModules : X.Modules).IsQuasicoherent :=
     isQuasicoherent_imageSubmodule q
-  have hfac : ∀ x : Γ(M, U.1), secMap q U.1 x = ((secMap (toImageSubmodule q) U.1) x).1 :=
-    fun x => (congrArg (fun k : M ⟶ N => secMap k U.1 x) (toImageSubmodule_comp_subι q)).symm
+  have hfac : ∀ x : Γ(M, U.val), secMap q U.val x = ((secMap (toImageSubmodule q) U.val) x).val :=
+    fun x => (congrArg (fun k : M ⟶ N => secMap k U.val x) (toImageSubmodule_comp_subι q)).symm
   refine le_antisymm (fun s hs => ?_) (fun s hs => ?_)
   · obtain ⟨x, hx⟩ := Stacks.Algebraization.surjective_app_of_epi_of_isAffineOpen
       (toImageSubmodule q) U ⟨s, hs⟩
     refine ⟨x, ?_⟩
-    have hx' : (secMap (toImageSubmodule q) U.1) x = ⟨s, hs⟩ := hx
+    have hx' : (secMap (toImageSubmodule q) U.val) x = ⟨s, hs⟩ := hx
     rw [hfac x, hx']
   · obtain ⟨x, rfl⟩ := hs
     rw [hfac x]
-    exact ((secMap (toImageSubmodule q) U.1) x).2
+    exact ((secMap (toImageSubmodule q) U.val) x).property
 
 /-- The sectionwise image of the inclusion of a submodule is that submodule. -/
 lemma imageSubmodule_subι {L : X.Modules} (N : L.Submodule) : imageSubmodule (subι N) = N := by
@@ -143,34 +143,34 @@ lemma idealPowerSub_le (I : X.IdealSheafData) (n : ℕ) {L : X.Modules} (N : L.S
 of `j`. -/
 private lemma range_secMap_subι_comp_idealPowerMultiple (I : X.IdealSheafData) (n : ℕ)
     {M L : X.Modules} (j : M ⟶ L) (hM : M.IsQuasicoherent) (U : X.affineOpens) :
-    LinearMap.range (secMap (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j) U.1) =
-      I.ideal U ^ n • LinearMap.range (secMap j U.1) :=
+    LinearMap.range (secMap (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j) U.val) =
+      I.ideal U ^ n • LinearMap.range (secMap j U.val) :=
   ((congrArg (fun t => LinearMap.range t)
-        (secMap_comp (subι (Stacks.Algebraization.idealPowerMultiple I n M)) j U.1)).trans
+        (secMap_comp (subι (Stacks.Algebraization.idealPowerMultiple I n M)) j U.val)).trans
       (LinearMap.range_comp _ _)).trans
-    ((congrArg (Submodule.map (secMap j U.1))
-        ((secs_eq_range (Stacks.Algebraization.idealPowerMultiple I n M) U.1).symm.trans
+    ((congrArg (Submodule.map (secMap j U.val))
+        ((secs_eq_range (Stacks.Algebraization.idealPowerMultiple I n M) U.val).symm.trans
           (secs_idealPowerMultiple I n M hM U))).trans
       ((Submodule.map_smul'' _ _ _).trans
-        (congrArg (fun t : Submodule Γ(X, U.1) Γ(L, U.1) => I.ideal U ^ n • t)
+        (congrArg (fun t : Submodule Γ(X, U.val) Γ(L, U.val) => I.ideal U ^ n • t)
           (Submodule.map_top _))))
 
 /-- The sections over an affine open of the image under `j` of `𝓘 ^ n M` are
 `𝓘(U) ^ n j(M(U))`. -/
 lemma secs_imageSubmodule_idealPowerMultiple_comp (I : X.IdealSheafData) (n : ℕ)
     {M L : X.Modules} (j : M ⟶ L) (hj : Mono j) (hM : M.IsQuasicoherent) (U : X.affineOpens) :
-    secs (imageSubmodule (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j)) U.1 =
-      I.ideal U ^ n • LinearMap.range (secMap j U.1) :=
-  (imageSubmodule_subι_comp_obj j hj _ U.1).trans
+    secs (imageSubmodule (subι (Stacks.Algebraization.idealPowerMultiple I n M) ≫ j)) U.val =
+      I.ideal U ^ n • LinearMap.range (secMap j U.val) :=
+  (imageSubmodule_subι_comp_obj j hj _ U.val).trans
     (range_secMap_subι_comp_idealPowerMultiple I n j hM U)
 
 /-- The sections of `𝓘 ^ n N` over an affine open are `𝓘(U) ^ n N(U)`. -/
 lemma idealPowerSub_obj_affine (I : X.IdealSheafData) (n : ℕ) {L : X.Modules} (N : L.Submodule)
     (hN : (N.toSheafOfModules : X.Modules).IsQuasicoherent) (U : X.affineOpens) :
-    secs (idealPowerSub I n N) U.1 = I.ideal U ^ n • secs N U.1 :=
+    secs (idealPowerSub I n N) U.val = I.ideal U ^ n • secs N U.val :=
   (secs_imageSubmodule_idealPowerMultiple_comp I n (subι N) (mono_subι N) hN U).trans
-    (congrArg (fun t : Submodule Γ(X, U.1) Γ(L, U.1) => I.ideal U ^ n • t)
-      (secs_eq_range N U.1).symm)
+    (congrArg (fun t : Submodule Γ(X, U.val) Γ(L, U.val) => I.ideal U ^ n • t)
+      (secs_eq_range N U.val).symm)
 
 /-- `𝓘 ^ n M` decreases as `n` grows. -/
 lemma idealPowerMultiple_antitone (I : X.IdealSheafData) (M : X.Modules) {m n : ℕ} (h : m ≤ n) :
@@ -206,20 +206,20 @@ lemma exists_idealPowerSub_artinRees [IsNoetherian X] (I : X.IdealSheafData) (L 
       I.subschemeι.toRingCatSheafHom))
   refine ⟨c₀ + 1, Nat.succ_pos c₀, fun n hn => ?_⟩
   refine Stacks.Algebraization.submodule_le_of_affine _ _ fun U => ?_
-  have hid : (show Ideal Γ(X, U.1) from (Stacks.Algebraization.kernelSubmodule
+  have hid : (show Ideal Γ(X, U.val) from (Stacks.Algebraization.kernelSubmodule
       (SheafOfModules.unitToPushforwardObjUnit
-        I.subschemeι.toRingCatSheafHom)).toSubmodule.obj (op U.1)) = I.ideal U :=
+        I.subschemeι.toRingCatSheafHom)).toSubmodule.obj (op U.val)) = I.ideal U :=
     Stacks.Algebraization.kernelSubmodule_obj_affine I U
   have heq := hc₀ n (by omega) U
   rw [hid] at heq
   have heq' : I.ideal U ^ (n - c₀) •
-        (I.ideal U ^ c₀ • (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) ⊓ secs N U.1) =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) ⊓ secs N U.1 := heq
-  have h1 : secs (Stacks.Algebraization.idealPowerMultiple I n L ⊓ N) U.1 =
-      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) ⊓ secs N U.1 := by
+        (I.ideal U ^ c₀ • (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) ⊓ secs N U.val) =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) ⊓ secs N U.val := heq
+  have h1 : secs (Stacks.Algebraization.idealPowerMultiple I n L ⊓ N) U.val =
+      I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) ⊓ secs N U.val := by
     rw [secs_inf, secs_idealPowerMultiple I n L hLq U]
-  have h2 : I.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(L, U.1)) ⊓ secs N U.1 ≤
-      I.ideal U ^ (n - (c₀ + 1)) • secs N U.1 := by
+  have h2 : I.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(L, U.val)) ⊓ secs N U.val ≤
+      I.ideal U ^ (n - (c₀ + 1)) • secs N U.val := by
     rw [← heq']
     exact Submodule.smul_mono (Ideal.pow_le_pow_right (by omega)) inf_le_right
   exact h1.le.trans (h2.trans (idealPowerSub_obj_affine I (n - (c₀ + 1)) N hN U).ge)
@@ -240,14 +240,14 @@ lemma imageSubmodule_idealPowerMultiple_of_epi (I : X.IdealSheafData) (m : ℕ)
       X.Modules).IsQuasicoherent :=
     Stacks.Algebraization.idealPowerMultiple_isQuasicoherent I m Z
   have key : ∀ U : X.affineOpens,
-      secs (imageSubmodule (subι (Stacks.Algebraization.idealPowerMultiple I m Z) ≫ π)) U.1 =
-        secs (Stacks.Algebraization.idealPowerMultiple I m H) U.1 := by
+      secs (imageSubmodule (subι (Stacks.Algebraization.idealPowerMultiple I m Z) ≫ π)) U.val =
+        secs (Stacks.Algebraization.idealPowerMultiple I m H) U.val := by
     intro U
-    have hsurj : Function.Surjective (secMap π U.1) :=
+    have hsurj : Function.Surjective (secMap π U.val) :=
       Stacks.Algebraization.surjective_app_of_epi_of_isAffineOpen π U
     exact (imageSubmodule_obj_affine _ hZm hH U).trans
       ((range_secMap_subι_comp_idealPowerMultiple I m π hZ U).trans
-        ((congrArg (fun t : Submodule Γ(X, U.1) Γ(H, U.1) => I.ideal U ^ m • t)
+        ((congrArg (fun t : Submodule Γ(X, U.val) Γ(H, U.val) => I.ideal U ^ m • t)
             (LinearMap.range_eq_top.2 hsurj)).trans
           (secs_idealPowerMultiple I m H hH U).symm))
   exact le_antisymm (Stacks.Algebraization.submodule_le_of_affine _ _ fun U => (key U).le)
@@ -258,7 +258,7 @@ lemma imageSubmodule_idealPowerMultiple_of_epi (I : X.IdealSheafData) (m : ℕ)
 /-- A morphism of modules on a scheme injective on the sections over every affine open is a
 monomorphism: the sections it kills vanish on an affine cover, and vanishing is local. -/
 lemma mono_of_injective_app_affine {A B : X.Modules} (f : A ⟶ B)
-    (hf : ∀ U : X.affineOpens, Function.Injective (secMap f U.1)) : Mono f := by
+    (hf : ∀ U : X.affineOpens, Function.Injective (secMap f U.val)) : Mono f := by
   have hinj : ∀ W : X.Opens, Function.Injective (secMap f W) := by
     intro W a b hab
     have hz : secMap f W (a - b) = 0 := by rw [map_sub, hab, sub_self]
@@ -268,10 +268,10 @@ lemma mono_of_injective_app_affine {A B : X.Modules} (f : A ⟶ B)
         (Stacks.Algebraization.kernelSubmodule (𝟙 A)).toSubmodule.obj (op W) := by
       refine Stacks.Algebraization.mem_submodule_of_affine _ W (a - b) fun V i => ?_
       have hV := val_map_mem_submodule (Stacks.Algebraization.kernelSubmodule f) i.op h0
-      have hV' : secMap f V.1 (A.val.map i.op (a - b)) = 0 :=
-        (mem_kernelSubmodule_iff f V.1 _).1 hV
-      exact (mem_kernelSubmodule_iff (𝟙 A) V.1 _).2
-        (hf V (hV'.trans (map_zero (secMap f V.1)).symm))
+      have hV' : secMap f V.val (A.val.map i.op (a - b)) = 0 :=
+        (mem_kernelSubmodule_iff f V.val _).1 hV
+      exact (mem_kernelSubmodule_iff (𝟙 A) V.val _).2
+        (hf V (hV'.trans (map_zero (secMap f V.val)).symm))
     exact sub_eq_zero.1 ((mem_kernelSubmodule_iff (𝟙 A) W (a - b)).1 hmem)
   exact ⟨fun a b hab => by
     refine SheafOfModules.hom_ext (PresheafOfModules.Hom.ext (funext fun W => ?_))
@@ -287,13 +287,13 @@ lemma mono_subHom {L : X.Modules} {N M : L.Submodule} (h : N ≤ M) : Mono (subH
 /-- A section of `M` lies in the image of the inclusion of `N` exactly when it lies in `N`. -/
 lemma mem_range_subHom_app {L : X.Modules} {N M : L.Submodule} (h : N ≤ M) (U : X.Opens)
     (z : Γ((M.toSheafOfModules : X.Modules), U)) :
-    z ∈ LinearMap.range (secMap (subHom h) U) ↔ z.1 ∈ secs N U :=
-  ⟨by rintro ⟨y, rfl⟩; exact y.2, fun hz => ⟨⟨z.1, hz⟩, Subtype.ext rfl⟩⟩
+    z ∈ LinearMap.range (secMap (subHom h) U) ↔ z.val ∈ secs N U :=
+  ⟨by rintro ⟨y, rfl⟩; exact y.property, fun hz => ⟨⟨z.val, hz⟩, Subtype.ext rfl⟩⟩
 
 /-- A section of `M` dies in `M / N` exactly when it lies in `N`. -/
 lemma subqπ_app_eq_zero_iff {L : X.Modules} (N M : L.Submodule) (h : N ≤ M) (U : X.Opens)
     (z : Γ((M.toSheafOfModules : X.Modules), U)) :
-    secMap (subqπ N M h) U z = 0 ↔ z.1 ∈ secs N U := by
+    secMap (subqπ N M h) U z = 0 ↔ z.val ∈ secs N U := by
   have himg : secs (imageSubmodule (subHom h)) U = LinearMap.range (secMap (subHom h) U) :=
     imageSubmodule_obj (subHom h) (mono_subHom h) U
   have hker : secMap (subqπ N M h) U z = 0 ↔ z ∈ secs (imageSubmodule (subHom h)) U :=
@@ -318,25 +318,25 @@ lemma mono_subqMap {L : X.Modules} {N M N' M' : L.Submodule} (h : N ≤ M) (h' :
   refine mono_of_injective_app_affine _ fun U => ?_
   intro a b hab
   refine sub_eq_zero.1 ?_
-  have h0 : secMap (subqMap h h' hM hN) U.1 (a - b) = 0 := by rw [map_sub, hab, sub_self]
-  have hsurj : Function.Surjective (secMap (subqπ N M h) U.1) :=
+  have h0 : secMap (subqMap h h' hM hN) U.val (a - b) = 0 := by rw [map_sub, hab, sub_self]
+  have hsurj : Function.Surjective (secMap (subqπ N M h) U.val) :=
     @Stacks.Algebraization.surjective_app_of_epi_of_isAffineOpen X
       (M.toSheafOfModules : X.Modules) (subq N M h) hqM hsq (subqπ N M h) hepi U
   obtain ⟨x, hx'⟩ := hsurj (a - b)
-  have hco : secMap (subqπ N M h ≫ subqMap h h' hM hN) U.1 x =
-      secMap (subHom hM ≫ subqπ N' M' h') U.1 x :=
-    congrArg (fun k : (M.toSheafOfModules : X.Modules) ⟶ subq N' M' h' => secMap k U.1 x)
+  have hco : secMap (subqπ N M h ≫ subqMap h h' hM hN) U.val x =
+      secMap (subHom hM ≫ subqπ N' M' h') U.val x :=
+    congrArg (fun k : (M.toSheafOfModules : X.Modules) ⟶ subq N' M' h' => secMap k U.val x)
       (subqπ_comp_subqMap h h' hM hN)
-  have hstep : secMap (subqπ N' M' h') U.1 (secMap (subHom hM) U.1 x) = 0 := by
-    rw [← show secMap (subHom hM ≫ subqπ N' M' h') U.1 x =
-        secMap (subqπ N' M' h') U.1 (secMap (subHom hM) U.1 x) from rfl, ← hco,
-      show secMap (subqπ N M h ≫ subqMap h h' hM hN) U.1 x =
-        secMap (subqMap h h' hM hN) U.1 (secMap (subqπ N M h) U.1 x) from rfl, hx']
+  have hstep : secMap (subqπ N' M' h') U.val (secMap (subHom hM) U.val x) = 0 := by
+    rw [← show secMap (subHom hM ≫ subqπ N' M' h') U.val x =
+        secMap (subqπ N' M' h') U.val (secMap (subHom hM) U.val x) from rfl, ← hco,
+      show secMap (subqπ N M h ≫ subqMap h h' hM hN) U.val x =
+        secMap (subqMap h h' hM hN) U.val (secMap (subqπ N M h) U.val x) from rfl, hx']
     exact h0
   rw [subqπ_app_eq_zero_iff N' M' h'] at hstep
   rw [← hx', subqπ_app_eq_zero_iff N M h]
-  exact PresheafOfModules.Submodule.le_iff.mp (SheafOfModules.Submodule.le_iff.mp hinf) (op U.1)
-    ⟨x.2, hstep⟩
+  exact PresheafOfModules.Submodule.le_iff.mp (SheafOfModules.Submodule.le_iff.mp hinf) (op U.val)
+    ⟨x.property, hstep⟩
 
 end AlgebraicGeometry
 

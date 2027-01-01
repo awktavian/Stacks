@@ -128,16 +128,16 @@ theorem isRationallyEquivalentToZeroWithinCanonical_keyFormulaDivisorSum
     IsRationallyEquivalentToZeroWithinCanonical.{v} D sX hX k
       (keyFormulaDivisorSum D sX hX hint L hL s hs N hN t ht hn Zf hfin v w) T := by
   refine ⟨{i : I // P i},
-    fun j => (Zf j.1).toIntegralClosedSubspace D.site D.base D.base_mem,
+    fun j => (Zf j.val).toIntegralClosedSubspace D.site D.base D.base_mem,
     hfin.comp_injective Subtype.val_injective,
-    fun j => (Zf j.1).keyFormulaTameCycle D sX hX hint L hL s hs N hN t ht hn (v j.1) (w j.1),
-    fun j => hT j.1 j.2,
+    fun j => (Zf j.val).keyFormulaTameCycle D sX hX hint L hL s hs N hN t ht hn (v j.val) (w j.val),
+    fun j => hT j.val j.property,
     fun j => (deltaDimension_toIntegralClosedSubspace D sX hX hint
       (deltaDimensionFunction D sX hX) (deltaDimensionFunction_apply D sX hX) hn
-      (Zf j.1)).trans (add_sub_cancel_right _ _),
+      (Zf j.val)).trans (add_sub_cancel_right _ _),
     fun j => isPrincipalDivisorCycleOfGood_canonicalPrincipalDivisorCycleAt D _
       (isGood_integralClosedSubspace D sX hX _)
-      ((Zf j.1).toIntegralClosedSubspace D.site D.base D.base_mem).isIntegralSpace _ _, ?_⟩
+      ((Zf j.val).toIntegralClosedSubspace D.site D.base D.base_mem).isIntegralSpace _ _, ?_⟩
   rw [keyFormulaDivisorSum_eq_keyFormulaTameSum D sX hX hint L hL s hs N hN t ht hn Zf v w
       hfin hinj hcov,
     keyFormulaTameSum_eq_cycleFamilySum_subtype D sX hX hint L hL s hs N hN t ht hn Zf hfin

@@ -81,8 +81,8 @@ of the ideal of `I` there: the left-hand side by
 the filtration of the structure sheaf. -/
 theorem obj_idealPowerMultiple_pow_one_affineOpen (I : X.IdealSheafData) (n : ℕ)
     (V : X.affineOpens) :
-    (idealPowerMultiple (I ^ n) 1 (structureModule X)).toSubmodule.obj (op V.1) =
-      (idealPowerMultiple I n (structureModule X)).toSubmodule.obj (op V.1) := by
+    (idealPowerMultiple (I ^ n) 1 (structureModule X)).toSubmodule.obj (op V.val) =
+      (idealPowerMultiple I n (structureModule X)).toSubmodule.obj (op V.val) := by
   rw [obj_idealPow_affineOpen_eq_ideal_pow, obj_idealPow_affineOpen_eq_ideal_pow, pow_one]
 
 /-- **`(Iⁿ)¹` is contained in `Iⁿ`.** Membership in a subsheaf of a sheaf of modules on a scheme
@@ -98,7 +98,7 @@ theorem idealPowerMultiple_pow_one_le (I : X.IdealSheafData) (n : ℕ) :
     (show Γ(structureModule X, W) from x) fun V hV ↦
     (obj_idealPowerMultiple_pow_one_affineOpen I n V).le ?_
   exact ((idealPow (I ^ n) 1).presheaf.map (homOfLE hV).op
-    (⟨x, hx⟩ : Γ(idealPow (I ^ n) 1, W))).2
+    (⟨x, hx⟩ : Γ(idealPow (I ^ n) 1, W))).property
 
 /-- **The comparison morphism `(Iⁿ)¹ ⟶ Iⁿ`**, the inclusion of one subsheaf of the structure
 sheaf into the other. -/
@@ -116,9 +116,9 @@ theorem epi_idealPowPowOneHom (I : X.IdealSheafData) (n : ℕ) :
     obtain ⟨-, ⟨V, hVaff, rfl⟩, hpV, hVW⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (show p ∈ (W : Set X) from hp) W.isOpen
     exact ⟨V, hVW, hpV,
-      ⟨((idealPow I n).presheaf.map (homOfLE hVW).op t).1,
+      ⟨((idealPow I n).presheaf.map (homOfLE hVW).op t).val,
         (obj_idealPowerMultiple_pow_one_affineOpen I n ⟨V, hVaff⟩).ge
-          ((idealPow I n).presheaf.map (homOfLE hVW).op t).2⟩,
+          ((idealPow I n).presheaf.map (homOfLE hVW).op t).property⟩,
       Subtype.ext (val_subInclusion_app (idealPowerMultiple_pow_one_le I n) V _)⟩
   exact ⟨fun g₁ g₂ h ↦ hepi.left_cancellation g₁ g₂ h⟩
 

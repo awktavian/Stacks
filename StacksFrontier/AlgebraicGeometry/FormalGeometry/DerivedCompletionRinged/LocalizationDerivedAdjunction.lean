@@ -89,30 +89,23 @@ abbrev localizationDerivedPushforward :=
 
 /-- The pullback of sheaves of modules along the localization morphism preserves finite limits:
 it is restriction to the slice. -/
-instance preservesFiniteLimits_localizationPullbackModules :
+theorem preservesFiniteLimits_localizationPullbackModules :
     PreservesFiniteLimits (X.localizationRingedToposHom U).toModulesHom.pullbackModules :=
   @preservesFiniteLimits_of_natIso _ _ _ _ _ _ (X.localizationPullbackToposIsoRestriction U).symm
     (Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteLimits U)
 
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteLimits_localizationPullbackModules
+
 /-- The pullback of sheaves of modules along the localization morphism preserves finite
 colimits: it is restriction to the slice. -/
-instance preservesFiniteColimits_localizationPullbackModules :
+theorem preservesFiniteColimits_localizationPullbackModules :
     PreservesFiniteColimits (X.localizationRingedToposHom U).toModulesHom.pullbackModules :=
   @preservesFiniteColimits_of_natIso _ _ _ _ _ _ (X.localizationPullbackToposIsoRestriction U).symm
     (Stacks.SheafOfModules.LocalCokernel.overFunctor_preservesFiniteColimits U)
 
-/-- The direct image of sheaves of modules along the localization morphism is additive. -/
-instance additive_localizationPushforwardModules :
-    (RingedToposHom.pushforwardModules (X := ringedTopos (X.over U)) (Y := ringedTopos X)
-      (X.localizationRingedToposHom U)).Additive :=
-  RingedToposHom.pushforwardModules_additive (X := ringedTopos (X.over U)) (Y := ringedTopos X)
-    (X.localizationRingedToposHom U)
-
-/-- The pullback of sheaves of modules along the localization morphism is additive. -/
-instance additive_localizationPullbackModules :
-    (X.localizationRingedToposHom U).toModulesHom.pullbackModules.Additive :=
-  (RingedToposHom.pullbackAdjPushforwardModules (X := ringedTopos (X.over U))
-    (Y := ringedTopos X) (X.localizationRingedToposHom U)).left_adjoint_additive
+attribute [local instance]
+  AlgebraicGeometry.RingedSite.preservesFiniteColimits_localizationPullbackModules
 
 /-- **Stacks 07A6 for the localization morphism, with `Lj^*` the derived pullback of an exact
 functor**: the pullback along `j` induces on derived categories a left adjoint of `Rj_*`. -/

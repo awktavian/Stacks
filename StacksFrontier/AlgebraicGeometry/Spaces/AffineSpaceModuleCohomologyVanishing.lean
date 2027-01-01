@@ -61,8 +61,7 @@ Restriction of scalars along `Stacks.Cohomology.SiteModules.globalSectionEval` a
 lift are both exact and additive, so `CategoryTheory.Functor.rightDerivedCompIso` pulls them out
 of the derived functor and they take a zero object to a zero object.  The additivity of
 `SheafOfModules.evaluation` and of the global-sections functor at this seating is found by
-instance search once `SheafOfModules.instAbelian` is raised, exactly as in the rest of the
-algebraic-spaces cohomology files.
+instance search.
 
 No `@[stacks 03DW]` attribute is attached.  The tag's covering set in this repository is
 `AlgebraicGeometry.smallEtaleQuasiCoherentGlobalCohomologyIso` for the comparison clause and
@@ -78,13 +77,14 @@ chart vanishing rather than a new reading of the tag.
 * [Stacks Project, Tag 071H](https://stacks.math.columbia.edu/tag/071H)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -103,43 +103,44 @@ This is `Stacks.Cohomology.SiteModules.globalSectionsIsoEvaluation` right-derive
 `CategoryTheory.Functor.rightDerivedCompIso` pulls the exact restriction of scalars and universe
 lift back out. -/
 def rightDerivedGlobalSectionsIsoEvaluationChart (X : AlgebraicSpaces B S hS)
-    {V : SmallEtale B S hS X.1} (hV : IsTerminal V) (p : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    {V : SmallEtale B S hS X.obj} (hV : IsTerminal V) (p : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     ((globalSectionsFunctor.{u + 1, u, u, u}
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived p ≅
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived p ≅
       (SheafOfModules.evaluation
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) (op V)).rightDerived p ⋙
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) (op V)).rightDerived p ⋙
         ModuleCat.restrictScalars (globalSectionEval
-          (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) (op V)) ⋙
+          (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) (op V)) ⋙
         ModuleCat.uliftFunctor.{u + 1} _) :=
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   Functor.rightDerivedIsoOfNatIso
     (globalSectionsIsoEvaluation
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) hV) p ≪≫
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) hV) p ≪≫
   Functor.rightDerivedCompIso
     (SheafOfModules.evaluation
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) (op V))
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) (op V))
     (ModuleCat.restrictScalars (globalSectionEval
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) (op V)) ⋙
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) (op V)) ⋙
       ModuleCat.uliftFunctor.{u + 1} _) p
 
 /-- **The derived global sections vanish wherever the derived sections over a terminal chart
 vanish.**  Restriction of scalars and the universe lift are additive, so they take a zero object
 to a zero object. -/
 theorem isZero_rightDerived_globalSections_of_isTerminalChart (X : AlgebraicSpaces B S hS)
-    {V : SmallEtale B S hS X.1} (hV : IsTerminal V) (M : Modules.{u, u} B S hS X.1 X.2) (p : ℕ)
-    (h : have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    {V : SmallEtale B S hS X.obj} (hV : IsTerminal V) (M : Modules.{u, u} B S hS X.obj
+        X.property) (p : ℕ)
+    (h : have := hasInjectiveResolutions_modules B S hS X.obj X.property
       IsZero (((SheafOfModules.evaluation
-        (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)
+        (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)
         (op V)).rightDerived p).obj M)) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived p).obj M) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived p).obj M) := by
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   refine IsZero.of_iso ?_
     ((rightDerivedGlobalSectionsIsoEvaluationChart B S hS X hV p).app M)
   exact (ModuleCat.restrictScalars (globalSectionEval
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O) (op V)) ⋙
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O) (op V)) ⋙
     ModuleCat.uliftFunctor.{u + 1} _).map_isZero h
 
 /-- **The higher cohomology of a quasi-coherent module on an affine algebraic space vanishes.**
@@ -148,14 +149,15 @@ An affine algebraic space has a terminal étale chart whose scheme is affine, an
 chart a quasi-coherent module has no positive-degree derived sections; global sections are the
 sections over the terminal chart, so the derived global sections vanish too. -/
 theorem isZero_rightDerived_globalSections_of_isAffineSpace (X : AlgebraicSpaces B S hS)
-    (hX : IsAffineSpace B S hS X.1) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hX : IsAffineSpace B S hS X.obj) (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (p : ℕ) (hp : 0 < p) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     IsZero (((globalSectionsFunctor.{u + 1, u, u, u}
-      (ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived p).obj M) := by
+      (ringSheaf (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived p).obj M) := by
   obtain ⟨V, ⟨hV⟩, hVaff⟩ := exists_isTerminal_isAffine_chart B S hS X hX
   exact isZero_rightDerived_globalSections_of_isTerminalChart B S hS X hV M p
-    (isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS X.1 X.2 V hVaff M hM p hp)
+    (isZero_rightDerived_evaluation_of_isQuasicoherentOnSite B S hS X.obj X.property V hVaff
+        M hM p hp)
 
 end AlgebraicGeometry.Space
 

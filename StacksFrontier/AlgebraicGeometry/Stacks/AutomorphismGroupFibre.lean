@@ -39,7 +39,7 @@ section Fibre
 /-- The scheme-valued point of `𝒳` over `U` attached to the object `x`: the 1-morphism from the
 big fppf site of `U` sending `V ⟶ U` to the chosen pullback of `x` to `V`
 (`CategoryTheory.Functor.pullbackSliceFunctor`, read on the site of `U`). -/
-noncomputable abbrev isomSpacePoint : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj :=
+noncomputable abbrev isomSpacePoint : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj :=
   letI : 𝒳.val.val.p.IsFibered := 𝒳.val.isFiberedInGroupoids.isFibered
   Over.iteratedSliceBackward U ⋙ Functor.pullbackSliceFunctor 𝒳.val.val.p x
 
@@ -85,20 +85,20 @@ of morphisms of algebraic spaces over `S`, then `P` holds for the structural mor
 `Δ` along the point `(x, x)` of `𝒳 × 𝒳`. -/
 theorem prop_isomSpace_of_diagonal (P : MorphismProperty (AlgebraicSpaces B S hS))
     (h : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤
+      (y : BigFppfOver B U.left.obj U.left.property ⥤
         (CatFiberedInGroupoids.product 𝒳.val 𝒳.val).val.obj)
       (_hy : y ⋙ (CatFiberedInGroupoids.product 𝒳.val 𝒳.val).val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.val.val.p
             (CatFiberedInGroupoids.product 𝒳.val 𝒳.val).val.p y
             (CatFiberedInGroupoids.homFunctor (diagonal.{u, u, u + 1} B S hS 𝒳.val)))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
         ⟨isomSpace B S hS 𝒳.val U x x,
           isAlgebraicSpace_isomSpace.{u, w} B S hS 𝒳.val 𝒳.property U x x⟩)) :=
   h U _ (isomSpacePoint_comp_diagonal_comp B S hS 𝒳 U x) _ _
@@ -117,18 +117,18 @@ is the base change of `Δ` along `(x, x)`
 of `Isom_𝒳(x, x)`. -/
 theorem prop_isomSpace_of_inertiaProjection (P : MorphismProperty (AlgebraicSpaces B S hS))
     (h : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
       (_hy : y ⋙ 𝒳.val.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) (inertia B S hS 𝒳.val).val.p 𝒳.val.val.p y
             (CatFiberedInGroupoids.homFunctor (inertiaProjectionAlgebraicStacks B S hS 𝒳).hom))
           (presheafOfCategories (F ⋙ typeToCat)).p) →
         P (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩))) :
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩))) :
     P (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj
         ⟨isomSpace B S hS 𝒳.val U x x,
           isAlgebraicSpace_isomSpace.{u, w} B S hS 𝒳.val 𝒳.property U x x⟩)) := by
   have hG : 𝒳.val.val.p ⋙ 𝟭 (BigFppfOver B S hS) = 𝒳.val.val.p := Functor.comp_id _
@@ -166,71 +166,75 @@ is quasi-separated over `U`. The structural morphism is the lower-shriek extensi
 `F ⟶ U`, whose quasi-separatedness does not depend on the base, and over `U` it is a morphism to
 a terminal presheaf, whose relative diagonal is the absolute diagonal of `F`. -/
 theorem isQuasiSeparatedOver_of_algebraicSpaceMap
-    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (h : Space.IsQuasiSeparated B S hS (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) :
-    Space.IsQuasiSeparatedOver B U.left.1 U.left.2 F := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom) :
+    Space.IsQuasiSeparatedOver B U.left.obj U.left.property F := by
   have : (Space.quasiSeparatedProperty B S hS).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have h₁ : Space.IsQuasiSeparated B S hS (OverShriek.relocalizeToYoneda U.hom F) :=
     (prop_algebraicSpaceMap_iff B S hS (Space.quasiSeparatedProperty B S hS) U F hF).mp h
-  have h₂ := (Space.isQuasiSeparated_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom F).mp h₁
-  exact (Space.isQuasiSeparatedOver_iff_diagonalProp_quasiCompact_of_isTerminal B U.left.1
-    U.left.2 (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2) _).2
-    (Space.diagonalProp_quasiCompact_of_isQuasiSeparated B U.left.1 U.left.2
-      (relativelyRepresentable_pullbackDiagonal B U.left.1 U.left.2
-        (Space.toYonedaId B U.left.1 U.left.2 F) hF) h₂)
+  have h₂ :=
+    (Space.isQuasiSeparated_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom F).mp h₁
+  exact (Space.isQuasiSeparatedOver_iff_diagonalProp_quasiCompact_of_isTerminal B U.left.obj
+    U.left.property (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property) _).2
+    (Space.diagonalProp_quasiCompact_of_isQuasiSeparated B U.left.obj U.left.property
+      (relativelyRepresentable_pullbackDiagonal B U.left.obj U.left.property
+        (Space.toYonedaId B U.left.obj U.left.property F) hF) h₂)
 
 /-- **Local separatedness of the representing space, read over `U`.** If the structural morphism
 of an algebraic space `F` over `U`, viewed over `S` by Stacks 04SG, is locally separated, then `F`
 is locally separated over `U`. -/
 theorem isLocallySeparatedOver_of_algebraicSpaceMap
-    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (h : Space.IsLocallySeparated B S hS (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) :
-    Space.IsLocallySeparatedOver B U.left.1 U.left.2 F := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom) :
+    Space.IsLocallySeparatedOver B U.left.obj U.left.property F := by
   have : (Space.locallySeparatedMorphismProperty B S hS).RespectsIso :=
     MorphismProperty.IsStableUnderBaseChange.respectsIso
   have h₁ : Space.IsLocallySeparated B S hS (OverShriek.relocalizeToYoneda U.hom F) :=
     (prop_algebraicSpaceMap_iff B S hS (Space.locallySeparatedMorphismProperty B S hS) U F hF).mp h
   have hι : IsIso (OverShriek.relocalizeToYoneda U.hom
-      (yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))) :=
-    isIso_relocalizeToYoneda_yonedaId B U.left.1 S U.left.2 hS U.hom
+      (yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))) :=
+    isIso_relocalizeToYoneda_yonedaId B U.left.obj S U.left.property hS U.hom
   have hq : (OverShriek.relocalizePresheafFunctor U.hom).map
-        (Space.toYonedaId B U.left.1 U.left.2 F)
+        (Space.toYonedaId B U.left.obj U.left.property F)
       = OverShriek.relocalizeToYoneda U.hom F ≫ inv (OverShriek.relocalizeToYoneda U.hom
-        (yoneda.obj (Over.mk (𝟙 (B.obj U.left.2))))) := by
-    rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.1 S U.left.2 hS U.hom F, Category.assoc,
+        (yoneda.obj (Over.mk (𝟙 (B.obj U.left.property))))) := by
+    rw [← relocalizeToYoneda_eq_map_toYonedaId B U.left.obj S U.left.property hS U.hom F,
+        Category.assoc,
       IsIso.hom_inv_id, Category.comp_id]
   have h₂ : Space.IsLocallySeparated B S hS ((OverShriek.relocalizePresheafFunctor U.hom).map
-      (Space.toYonedaId B U.left.1 U.left.2 F)) := by
+      (Space.toYonedaId B U.left.obj U.left.property F)) := by
     rw [hq]
     exact Space.isLocallySeparated_comp B S hS _ _ h₁ (Space.isLocallySeparated_of_isIso B S hS _)
-  have h₃ := Space.isLocallySeparated_of_relocalize B U.left.1 U.left.2 hS U.hom
-    (relativelyRepresentable_pullbackDiagonal B U.left.1 U.left.2
-      (Space.toYonedaId B U.left.1 U.left.2 F) hF) h₂
-  exact (Space.isLocallySeparatedOver_iff_isLocallySeparated_of_isTerminal B U.left.1 U.left.2
-    (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2) _).2 h₃
+  have h₃ := Space.isLocallySeparated_of_relocalize B U.left.obj U.left.property hS U.hom
+    (relativelyRepresentable_pullbackDiagonal B U.left.obj U.left.property
+      (Space.toYonedaId B U.left.obj U.left.property F) hF) h₂
+  exact (Space.isLocallySeparatedOver_iff_isLocallySeparated_of_isTerminal B U.left.obj
+      U.left.property
+    (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property) _).2 h₃
 
 /-- **Local quasi-finiteness of the representing space, read over `U`.** If the structural
 morphism of an algebraic space `F` over `U`, viewed over `S` by Stacks 04SG, is locally
 quasi-finite, then so is the morphism from `F` to the terminal object over `U`. -/
 theorem isLocallyQuasiFinite_of_algebraicSpaceMap
-    {F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u}
-    (hF : IsAlgebraicSpace B U.left.1 U.left.2 F)
+    {F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u}
+    (hF : IsAlgebraicSpace B U.left.obj U.left.property F)
     (h : Space.IsLocallyQuasiFinite B S hS (algebraicSpaceMap B S hS U
-      ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom) :
-    Space.IsLocallyQuasiFinite B U.left.1 U.left.2
-      ((Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from F) := by
+      ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom) :
+    Space.IsLocallyQuasiFinite B U.left.obj U.left.property
+      ((Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from F) := by
   have h₁ : Space.IsLocallyQuasiFinite B S hS (OverShriek.relocalizeToYoneda U.hom F) :=
     (prop_algebraicSpaceMap_iff B S hS (Space.locallyQuasiFiniteProperty B S hS) U F hF).mp h
-  have h₂ := (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.1 S U.left.2 hS U.hom
-    _ F).mp h₁
-  exact Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.1 U.left.2
-    (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2)
-    (Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2) _ _ h₂
+  have h₂ :=
+    (Space.holdsOnEveryEtaleChart_relocalizeToYoneda_iff B U.left.obj S U.left.property hS U.hom
+      _ F).mp h₁
+  exact Space.holdsOnEveryEtaleChart_of_isTerminal B U.left.obj U.left.property
+    (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property)
+    (Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property) _ _ h₂
 
 end ReadOverU
 
@@ -239,7 +243,7 @@ end ReadOverU
 `Isom_𝒳(x, x)`, the base change of `Δ` along `(x, x)`, is quasi-separated over `U`. -/
 theorem isQuasiSeparatedOver_isomSpace_of_diagonal
     (h : IsQuasiSeparated B S hS (diagonal.{u, u, u + 1} B S hS 𝒳.val)) :
-    Space.IsQuasiSeparatedOver B U.left.1 U.left.2 (isomSpace B S hS 𝒳.val U x x) :=
+    Space.IsQuasiSeparatedOver B U.left.obj U.left.property (isomSpace B S hS 𝒳.val U x x) :=
   isQuasiSeparatedOver_of_algebraicSpaceMap _
     (prop_isomSpace_of_diagonal B S hS 𝒳 U x (Space.quasiSeparatedProperty B S hS) h)
 
@@ -248,7 +252,7 @@ theorem isQuasiSeparatedOver_isomSpace_of_diagonal
 `Isom_𝒳(x, x)`, the base change of `Δ` along `(x, x)`, is locally separated over `U`. -/
 theorem isLocallySeparatedOver_isomSpace_of_diagonal
     (h : IsLocallySeparated B S hS (diagonal.{u, u, u + 1} B S hS 𝒳.val)) :
-    Space.IsLocallySeparatedOver B U.left.1 U.left.2 (isomSpace B S hS 𝒳.val U x x) :=
+    Space.IsLocallySeparatedOver B U.left.obj U.left.property (isomSpace B S hS 𝒳.val U x x) :=
   isLocallySeparatedOver_of_algebraicSpaceMap _
     (prop_isomSpace_of_diagonal B S hS 𝒳 U x (Space.locallySeparatedMorphismProperty B S hS) h)
 
@@ -259,8 +263,8 @@ Stacks 04XB; its base change `Isom_𝒳(x, x) ⟶ U` along `(x, x)` is therefore
 quasi-finite. -/
 theorem isLocallyQuasiFinite_isomSpace_of_isAbsolutelyQuasiDM
     (h : AlgebraicStacks.IsAbsolutelyQuasiDM B S hS B.contains_terminal 𝒳) :
-    Space.IsLocallyQuasiFinite B U.left.1 U.left.2
-      ((Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from
+    Space.IsLocallyQuasiFinite B U.left.obj U.left.property
+      ((Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from
         (isomSpace B S hS 𝒳.val U x x)) :=
   isLocallyQuasiFinite_of_algebraicSpaceMap _
     (prop_isomSpace_of_diagonal B S hS 𝒳 U x (Space.locallyQuasiFiniteProperty B S hS)
@@ -274,7 +278,7 @@ theorem isLocallyQuasiFinite_isomSpace_of_isAbsolutelyQuasiDM
 change of `π` along `x`, is quasi-separated over `U`. -/
 theorem isQuasiSeparatedOver_isomSpace_of_inertiaProjection
     (h : IsQuasiSeparated B S hS (inertiaProjectionAlgebraicStacks B S hS 𝒳).hom) :
-    Space.IsQuasiSeparatedOver B U.left.1 U.left.2 (isomSpace B S hS 𝒳.val U x x) :=
+    Space.IsQuasiSeparatedOver B U.left.obj U.left.property (isomSpace B S hS 𝒳.val U x x) :=
   isQuasiSeparatedOver_of_algebraicSpaceMap _
     (prop_isomSpace_of_inertiaProjection B S hS 𝒳 U x (Space.quasiSeparatedProperty B S hS) h)
 
@@ -283,7 +287,7 @@ theorem isQuasiSeparatedOver_isomSpace_of_inertiaProjection
 change of `π` along `x`, is locally separated over `U`. -/
 theorem isLocallySeparatedOver_isomSpace_of_inertiaProjection
     (h : IsLocallySeparated B S hS (inertiaProjectionAlgebraicStacks B S hS 𝒳).hom) :
-    Space.IsLocallySeparatedOver B U.left.1 U.left.2 (isomSpace B S hS 𝒳.val U x x) :=
+    Space.IsLocallySeparatedOver B U.left.obj U.left.property (isomSpace B S hS 𝒳.val U x x) :=
   isLocallySeparatedOver_of_algebraicSpaceMap _
     (prop_isomSpace_of_inertiaProjection B S hS 𝒳 U x
       (Space.locallySeparatedMorphismProperty B S hS) h)
@@ -293,8 +297,8 @@ theorem isLocallySeparatedOver_isomSpace_of_inertiaProjection
 `Isom_𝒳(x, x) ⟶ U` along `x`. -/
 theorem isLocallyQuasiFinite_isomSpace_of_inertiaProjection
     (h : IsLocallyQuasiFinite B S hS (inertiaProjectionAlgebraicStacks B S hS 𝒳).hom) :
-    Space.IsLocallyQuasiFinite B U.left.1 U.left.2
-      ((Space.isTerminal_yoneda_obj_base B U.left.1 U.left.2).from
+    Space.IsLocallyQuasiFinite B U.left.obj U.left.property
+      ((Space.isTerminal_yoneda_obj_base B U.left.obj U.left.property).from
         (isomSpace B S hS 𝒳.val U x x)) :=
   isLocallyQuasiFinite_of_algebraicSpaceMap _
     (prop_isomSpace_of_inertiaProjection B S hS 𝒳 U x (Space.locallyQuasiFiniteProperty B S hS) h)

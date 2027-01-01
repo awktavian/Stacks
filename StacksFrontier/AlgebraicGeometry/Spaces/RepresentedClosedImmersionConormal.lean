@@ -102,8 +102,8 @@ theorem zariskiReadingKernelIdealι_mem (O : (chartScheme (idEtaleChart B S hS T
       (SheafOfModules.unitToPushforwardObjUnit
         (structureSheafHom ((BigFppfOver.toScheme B S hS).map j).toLRSHom.toShHom))).obj O := by
   have hm : (structureSharp B S hS (yonedaSpaceMap j)).hom.app
-      (op ((selfOpensFunctor B S hS T).obj O.unop)) m.1 = 0 := m.2
-  rw [← zariskiReadingUnitHom_val_app_inv O m.1] at hm
+      (op ((selfOpensFunctor B S hS T).obj O.unop)) m.val = 0 := m.property
+  rw [← zariskiReadingUnitHom_val_app_inv O m.val] at hm
   exact (structureSharp_selfOpensStructureMap_eq_zero_iff j O.unop _).1 hm
 
 /-- The Zariski reading of the kernel ideal sheaf of `yonedaSpaceMap j`, mapped into the
@@ -122,8 +122,8 @@ theorem isIso_zariskiReadingKernelIdealToKer : IsIso (zariskiReadingKernelIdealT
   refine SheafOfModules.isIso_of_bijective_val_app' _ fun O => ⟨fun m m' hmm' => ?_, fun y => ?_⟩
   · exact Subtype.ext (Function.LeftInverse.injective (zariskiReadingUnitHom_val_app_inv O)
       (congrArg Subtype.val hmm'))
-  · refine ⟨⟨(selfOpensStructureMap B S hS T).hom.app O y.1, ?_⟩, ?_⟩
-    · exact (structureSharp_selfOpensStructureMap_eq_zero_iff j O.unop _).2 y.2
+  · refine ⟨⟨(selfOpensStructureMap B S hS T).hom.app O y.val, ?_⟩, ?_⟩
+    · exact (structureSharp_selfOpensStructureMap_eq_zero_iff j O.unop _).2 y.property
     · exact Subtype.ext ((bijective_selfOpensStructureMap_hom_app T O.unop).1
         (zariskiReadingUnitHom_val_app_inv O _))
 

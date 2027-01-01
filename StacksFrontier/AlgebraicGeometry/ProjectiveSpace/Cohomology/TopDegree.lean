@@ -235,7 +235,7 @@ theorem range_topCechDiff :
   · rintro x ⟨s, rfl⟩
     rw [topCechDiff_apply]
     exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _
-      (le_iSup (fun j => twistChart R n d ({j}ᶜ : Set (Fin (n + 1)))) i (s i).2)
+      (le_iSup (fun j => twistChart R n d ({j}ᶜ : Set (Fin (n + 1)))) i (s i).property)
   · refine ⟨Pi.single i ⟨((-1 : R) ^ (i : ℕ)) • x, Submodule.smul_mem _ _ hx⟩, ?_⟩
     rw [topCechDiff_apply, Finset.sum_eq_single i
       (fun j _ hj => by rw [Pi.single_eq_of_ne hj]; simp) (fun h => absurd (Finset.mem_univ i) h)]
@@ -322,7 +322,7 @@ theorem isCompl_negativeTwistPart :
     have hx : (x : (Fin (n + 1) → ℤ) →₀ R) ∈
         LinearMap.range (topCechDiff R n d) ⊔ negativeTwistPart R n d := by
       rw [topCechDiff_sup_negativeTwistPart]
-      exact x.2
+      exact x.property
     obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.1 hx
     refine Submodule.mem_sup.2
       ⟨⟨y, range_topCechDiff_le_twistChart_univ R n d hy⟩, hy,
@@ -376,7 +376,7 @@ def diagonalCocycle (R : Type u) [CommRing R] (n : ℕ) (d : ℤ) :
       (∀ i : Fin (n + 1), twistChart R n d {i}) :=
   LinearMap.pi fun _ =>
     LinearMap.codRestrict _ (twistChart R n d (∅ : Set (Fin (n + 1)))).subtype
-      fun z => twistChart_mono (Set.empty_subset _) z.2
+      fun z => twistChart_mono (Set.empty_subset _) z.property
 
 /-- Every component of `diagonalCocycle R n d z` is the section `z`. -/
 @[simp]
@@ -412,7 +412,7 @@ theorem range_diagonalCocycle (hn : 0 < n) :
     have hmem : (s 0 : (Fin (n + 1) → ℤ) →₀ R) ∈
         twistChart R n d (∅ : Set (Fin (n + 1))) := by
       rw [← twistChart_iInf_singleton n hn d]
-      exact Submodule.mem_iInf _ |>.2 fun i => by rw [← hconst i]; exact (s i).2
+      exact Submodule.mem_iInf _ |>.2 fun i => by rw [← hconst i]; exact (s i).property
     exact ⟨⟨_, hmem⟩, funext fun i => Subtype.ext (hconst i).symm⟩
 
 /-- **The degree-zero Čech cohomology of the standard cover of `ℙⁿ_R` is the polynomial chart**,
@@ -431,7 +431,7 @@ theorem ker_degreeZeroCechDiff_eq_bot (hn : 0 < n) (hd : d < 0) :
   rw [← range_diagonalCocycle R n d hn, LinearMap.range_eq_bot]
   refine LinearMap.ext fun z => funext fun i => Subtype.ext ?_
   have hz : (z : (Fin (n + 1) → ℤ) →₀ R) = 0 :=
-    (Submodule.eq_bot_iff _).1 (twistChart_eq_bot_of_neg n hd) _ z.2
+    (Submodule.eq_bot_iff _).1 (twistChart_eq_bot_of_neg n hd) _ z.property
   simp [hz]
 
 end Charts

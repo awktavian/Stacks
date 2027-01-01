@@ -135,7 +135,7 @@ abbrev IsAdicConstructible (X : Scheme.{u}) (Λ : Type v) [CommRing Λ] (I : Ide
         (Scheme.ProEt.topology Z)).IsRightAdjoint]
     (F : Sheaf (Scheme.ProEt.topology X) (ModuleCat.{w} Λ)) : Prop :=
   ∀ U : X.affineOpens,
-    ∃ s : Scheme.ConstructibleStratification X U.1,
+    ∃ s : Scheme.ConstructibleStratification X U.val,
       ∀ i, IsAdicLisse (s.piece i) Λ I
         (((Scheme.proetaleBaseChange (s.inclusion i)).sheafPullback
           (ModuleCat.{w} Λ) (Scheme.ProEt.topology X)

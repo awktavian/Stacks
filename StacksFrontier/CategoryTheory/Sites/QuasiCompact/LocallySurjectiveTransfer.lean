@@ -180,8 +180,8 @@ theorem isQuasiCompact_of_isLocallySurjective {F G : Sheaf J (Type max u v)} (φ
   obtain ⟨T, hTfin, hT⟩ := hF I (fun i ↦ pullback (ψ i) φ) (fun i ↦ pullback.snd (ψ i) φ)
     (isLocallySurjective_sigmaDesc_pullback_snd φ ψ hψ)
   refine ⟨T, hTfin, isLocallySurjective_of_sigmaDesc_fac
-    (f := fun j : T ↦ pullback.snd (ψ j.1) φ ≫ φ) ?_
-    (fun j : T ↦ pullback.fst (ψ j.1) φ ≫ Sigma.ι (fun j : T ↦ H j.1) j)
+    (f := fun j : T ↦ pullback.snd (ψ j.val) φ ≫ φ) ?_
+    (fun j : T ↦ pullback.fst (ψ j.val) φ ≫ Sigma.ι (fun j : T ↦ H j.val) j)
     (fun j ↦ by rw [Category.assoc, Sigma.ι_comp_desc]; exact pullback.condition)⟩
   rw [← sigmaDesc_comp]
   infer_instance

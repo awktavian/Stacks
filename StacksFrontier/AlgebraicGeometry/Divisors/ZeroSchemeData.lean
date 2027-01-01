@@ -80,9 +80,9 @@ theorem evalIdeal_map_of_isLocalizedModule (T : Submonoid R) [IsLocalization T S
   · apply Ideal.span_le.2
     rintro y ⟨φ, rfl⟩
     obtain ⟨⟨ψ, t⟩, ht⟩ := IsLocalizedModule.surj T F φ
-    have heval : algebraMap R S t.1 * φ (ρ m) = algebraMap R S (ψ m) := by
+    have heval : algebraMap R S t.val * φ (ρ m) = algebraMap R S (ψ m) := by
       have h := congrArg (fun k : Mₛ →ₗ[S] S => k (ρ m)) ht
-      change (t.1 • φ) (ρ m) = F ψ (ρ m) at h
+      change (t.val • φ) (ρ m) = F ψ (ρ m) at h
       simpa [F, IsLocalizedModule.mapExtendScalars_apply_apply, IsLocalizedModule.map_apply,
         Algebra.smul_def, γ] using h
     refine (Ideal.unit_mul_mem_iff_mem _ (IsLocalization.map_units S t)).1 ?_
@@ -113,53 +113,54 @@ theorem isQuasicoherent_of_isInvertible : L.IsQuasicoherent :=
 include L in
 /-- Every point of an affine open has a basic open neighbourhood inside it on which the sections of
 an invertible module are free of rank one. -/
-theorem exists_basicOpen_linearEquiv (U : X.affineOpens) (x : X) (hx : x ∈ U.1) :
-    ∃ g : Γ(X, U.1), x ∈ X.basicOpen g ∧ X.basicOpen g ≤ U.1 ∧
+theorem exists_basicOpen_linearEquiv (U : X.affineOpens) (x : X) (hx : x ∈ U.val) :
+    ∃ g : Γ(X, U.val), x ∈ X.basicOpen g ∧ X.basicOpen g ≤ U.val ∧
       Nonempty (Γ(L, X.basicOpen g) ≃ₗ[Γ(X, X.basicOpen g)] Γ(X, X.basicOpen g)) := by
   have := isInvertible_presheaf L
   obtain ⟨W, hxW, hW⟩ :=
     Stacks.SheafOfModules.Scheme.exists_nonempty_linearEquiv_of_isInvertible X L x
-  obtain ⟨g, hgle, hxg⟩ := U.2.exists_basicOpen_le (V := U.1 ⊓ W) ⟨x, ⟨hx, hxW⟩⟩ hx
+  obtain ⟨g, hgle, hxg⟩ := U.property.exists_basicOpen_le (V := U.val ⊓ W) ⟨x, ⟨hx, hxW⟩⟩ hx
   exact ⟨g, hxg, hgle.trans inf_le_left, hW _ (hgle.trans inf_le_right)⟩
 
 /-- Restriction of the sections of an invertible module from an affine open to a basic open is a
 localization at the powers of the function. -/
-private theorem exists_isLocalizedModule_restrict (U : X.affineOpens) (f : Γ(X, U.1)) :
-    ∃ (_ : Module Γ(X, U.1) Γ(L, X.basicOpen f))
-      (_ : IsScalarTower Γ(X, U.1) Γ(X, X.basicOpen f) Γ(L, X.basicOpen f))
-      (ρ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(L, X.basicOpen f)),
+private theorem exists_isLocalizedModule_restrict (U : X.affineOpens) (f : Γ(X, U.val)) :
+    ∃ (_ : Module Γ(X, U.val) Γ(L, X.basicOpen f))
+      (_ : IsScalarTower Γ(X, U.val) Γ(X, X.basicOpen f) Γ(L, X.basicOpen f))
+      (ρ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(L, X.basicOpen f)),
       (∀ a, ρ a = L.presheaf.map (homOfLE (X.basicOpen_le f)).op a) ∧
         IsLocalizedModule (Submonoid.powers f) ρ := by
   have := isQuasicoherent_of_isInvertible L
-  let : Module Γ(X, U.1) Γ(L, X.basicOpen f) :=
-    Module.compHom _ (algebraMap Γ(X, U.1) Γ(X, X.basicOpen f))
-  have : IsScalarTower Γ(X, U.1) Γ(X, X.basicOpen f) Γ(L, X.basicOpen f) :=
+  let : Module Γ(X, U.val) Γ(L, X.basicOpen f) :=
+    Module.compHom _ (algebraMap Γ(X, U.val) Γ(X, X.basicOpen f))
+  have : IsScalarTower Γ(X, U.val) Γ(X, X.basicOpen f) Γ(L, X.basicOpen f) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  let ρ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(L, X.basicOpen f) :=
+  let ρ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(L, X.basicOpen f) :=
     { toFun a := L.presheaf.map (homOfLE (X.basicOpen_le f)).op a
       map_add' a b := map_add _ a b
       map_smul' r a := Scheme.Modules.map_smul L (homOfLE (X.basicOpen_le f)) r a }
-  exact ⟨_, this, ρ, fun _ => rfl, isLocalizedModule_restrict_basicOpen L U.2 f ρ fun _ => rfl⟩
+  exact ⟨_, this, ρ, fun _ => rfl,
+      isLocalizedModule_restrict_basicOpen L U.property f ρ fun _ => rfl⟩
 
 include L in
 /-- The sections of an invertible module over an affine open form a finitely presented module. -/
 theorem module_finitePresentation_sections (U : X.affineOpens) :
-    Module.FinitePresentation Γ(X, U.1) Γ(L, U.1) := by
+    Module.FinitePresentation Γ(X, U.val) Γ(L, U.val) := by
   classical
   have := isQuasicoherent_of_isInvertible L
-  choose gg hmem _hle he using fun x : U.1 => exists_basicOpen_linearEquiv L U x.1 x.2
+  choose gg hmem _hle he using fun x : U.val => exists_basicOpen_linearEquiv L U x.val x.property
   have hspan : Ideal.span (Set.range gg) = ⊤ := by
-    rw [← U.2.self_le_iSup_basicOpen_iff]
+    rw [← U.property.self_le_iSup_basicOpen_iff]
     intro y hy
     exact TopologicalSpace.Opens.mem_iSup.mpr
       ⟨⟨gg ⟨y, hy⟩, Set.mem_range_self _⟩, hmem ⟨y, hy⟩⟩
   choose _ _ ϕ _ _ using fun g : Set.range gg =>
-    exists_isLocalizedModule_restrict L U (g : Γ(X, U.1))
-  let : ∀ g : Set.range gg, IsLocalization.Away (g : Γ(X, U.1))
-      Γ(X, X.basicOpen (g : Γ(X, U.1))) := fun g => U.2.isLocalization_basicOpen _
+    exists_isLocalizedModule_restrict L U (g : Γ(X, U.val))
+  let : ∀ g : Set.range gg, IsLocalization.Away (g : Γ(X, U.val))
+      Γ(X, X.basicOpen (g : Γ(X, U.val))) := fun g => U.property.isLocalization_basicOpen _
   refine Module.FinitePresentation.of_localizationSpan' (Set.range gg) hspan
-    (Mₚ := fun g => Γ(L, X.basicOpen (g : Γ(X, U.1))))
-    (Rₚ := fun g => Γ(X, X.basicOpen (g : Γ(X, U.1)))) ϕ ?_
+    (Mₚ := fun g => Γ(L, X.basicOpen (g : Γ(X, U.val))))
+    (Rₚ := fun g => Γ(X, X.basicOpen (g : Γ(X, U.val)))) ϕ ?_
   rintro ⟨-, x, rfl⟩
   exact Module.FinitePresentation.of_equiv (he x).some.symm
 
@@ -167,18 +168,18 @@ include L in
 /-- The defining family of the zero scheme is compatible with restriction to basic opens: the ideal
 generated by the values of the linear functionals at `s` over an affine open `U` maps, under
 restriction to a basic open `D(f) ⊆ U`, onto the corresponding ideal over `D(f)`. -/
-theorem evalIdeal_map_basicOpen (s : Γ(L, ⊤)) (U : X.affineOpens) (f : Γ(X, U.1)) :
+theorem evalIdeal_map_basicOpen (s : Γ(L, ⊤)) (U : X.affineOpens) (f : Γ(X, U.val)) :
     Ideal.map (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-        (Ideal.span {a : Γ(X, U.1) | ∃ φ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1),
+        (Ideal.span {a : Γ(X, U.val) | ∃ φ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val),
           a = φ (L.presheaf.map (homOfLE le_top).op s)}) =
       Ideal.span {a : Γ(X, X.basicOpen f) |
         ∃ φ : Γ(L, X.basicOpen f) →ₗ[Γ(X, X.basicOpen f)] Γ(X, X.basicOpen f),
           a = φ (L.presheaf.map (homOfLE le_top).op s)} := by
   have := isQuasicoherent_of_isInvertible L
   have : IsLocalization (Submonoid.powers f) Γ(X, X.basicOpen f) :=
-    U.2.isLocalization_basicOpen f
+    U.property.isLocalization_basicOpen f
   obtain ⟨_, _, ρ, hρ, _⟩ := exists_isLocalizedModule_restrict L U f
-  have : Module.FinitePresentation Γ(X, U.1) Γ(L, U.1) :=
+  have : Module.FinitePresentation Γ(X, U.val) Γ(L, U.val) :=
     module_finitePresentation_sections L U
   have hres : ρ (L.presheaf.map (homOfLE le_top).op s) =
       L.presheaf.map (homOfLE (le_top : X.basicOpen f ≤ ⊤)).op s := by
@@ -199,7 +200,7 @@ noncomputable abbrev zeroScheme (X : Scheme.{u}) (L : X.Modules)
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) : X.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals (fun U =>
-    Ideal.span {a : Γ(X, U.1) | ∃ φ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1),
+    Ideal.span {a : Γ(X, U.val) | ∃ φ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val),
       a = φ (L.presheaf.map (homOfLE le_top).op s)})
 
 /-- The defining ideal of the zero scheme on an affine open is the ideal generated by the values of
@@ -209,10 +210,10 @@ theorem zeroScheme_ideal (X : Scheme.{u}) (L : X.Modules)
     [SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
     (s : Γ(L, ⊤)) (U : X.affineOpens) :
     (zeroScheme X L s).ideal U =
-      Ideal.span {a : Γ(X, U.1) | ∃ φ : Γ(L, U.1) →ₗ[Γ(X, U.1)] Γ(X, U.1),
+      Ideal.span {a : Γ(X, U.val) | ∃ φ : Γ(L, U.val) →ₗ[Γ(X, U.val)] Γ(X, U.val),
         a = φ (L.presheaf.map (homOfLE le_top).op s)} := by
-  let A : ∀ V : X.affineOpens, Ideal Γ(X, V.1) := fun V =>
-    Ideal.span {a : Γ(X, V.1) | ∃ φ : Γ(L, V.1) →ₗ[Γ(X, V.1)] Γ(X, V.1),
+  let A : ∀ V : X.affineOpens, Ideal Γ(X, V.val) := fun V =>
+    Ideal.span {a : Γ(X, V.val) | ∃ φ : Γ(L, V.val) →ₗ[Γ(X, V.val)] Γ(X, V.val),
       a = φ (L.presheaf.map (homOfLE le_top).op s)}
   let J : X.IdealSheafData :=
     { ideal := A

@@ -6,7 +6,9 @@ public import Mathlib.Algebra.Homology.QuasiIso
 public import Mathlib.Algebra.Homology.ShortComplex.FunctorEquivalence
 public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 public import Mathlib.Algebra.Homology.ShortComplex.Limits
+public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Colim
 public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
+public import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.HomologyFunctorAccessible
 public import Mathlib.CategoryTheory.Abelian.RightDerived
 public import Mathlib.CategoryTheory.Comma.Over.Basic
 public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
@@ -59,8 +61,7 @@ injective resolution of `F`, homology commuting with the exact colimits of `(Ove
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 
 universe v u w t s
 
@@ -174,7 +175,7 @@ private theorem isCompatible_of_epi_systemHom
         eqToHom (restrict_eq.{v, u, w, t} D uC hu a H.obj)⟩ from congrArg (fun q => q.hom) h
   apply (cancel_epi (f.app i)).mp
   apply Sheaf.hom_ext
-  show (f.app i).hom ≫ ι i = (f.app i).hom ≫ transition D G a ≫ _
+  change (f.app i).hom ≫ ι i = (f.app i).hom ≫ transition D G a ≫ _
   rw [← Category.assoc, hom_comp_transition D f a]
   simpa only [Functor.whiskerLeft_comp, Category.assoc] using hι a
 
@@ -199,7 +200,7 @@ private theorem systemColimitMap_comp
   apply colimitPresentation_hom_ext D uC hu K F (systemKanUnit D uC hu F)
     (systemColimitSheaf_isColimitPresentation D uC hu hobj hhom hhom_inj K hK F)
   intro i
-  show _ = systemKanUnit D uC hu F i ≫ Functor.whiskerLeft (uC i).op (_ ≫ _)
+  change _ = systemKanUnit D uC hu F i ≫ Functor.whiskerLeft (uC i).op (_ ≫ _)
   rw [Functor.whiskerLeft_comp,
     systemColimitMap_fac D uC hu hobj hhom hhom_inj K hK (systemHomComp f g),
     ← Category.assoc, systemColimitMap_fac D uC hu hobj hhom hhom_inj K hK f,
@@ -235,7 +236,7 @@ private theorem systemColimitMap_sections_fac
   have h := congrArg (fun q => q.app (op ((D.u A.unop.hom).obj X)))
     (systemColimitMap_fac D uC hu hobj hhom hhom_inj K hK f A.unop.left)
   dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app] at h
-  show ((_ ≫ _) ≫ _) = _ ≫ (_ ≫ _)
+  change ((_ ≫ _) ≫ _) = _ ≫ (_ ≫ _)
   rw [Category.assoc, NatTrans.naturality, ← Category.assoc, h, Category.assoc]
   rfl
 
@@ -253,7 +254,7 @@ private theorem mono_of_isColimit
     apply hc.hom_ext
     intro i
     simp only [← Category.assoc, IsColimit.comp_coconePointUniqueUpToIso_hom]
-    show c.ι.app i ≫ m = (colimit.ι F i ≫ colim.map f) ≫ _
+    change c.ι.app i ≫ m = (colimit.ι F i ≫ colim.map f) ≫ _
     rw [colimit.ι_map, Category.assoc, colimit.comp_coconePointUniqueUpToIso_hom, hm]
   rw [heq]
   infer_instance
@@ -309,7 +310,7 @@ private theorem systemColimitMap_epi
     congrArg (fun q => q.hom) hh
   apply (cancel_epi (f.app i)).mp
   apply Sheaf.hom_ext
-  show (f.app i).hom ≫ systemKanUnit D uC hu G i ≫ _ =
+  change (f.app i).hom ≫ systemKanUnit D uC hu G i ≫ _ =
     (f.app i).hom ≫ systemKanUnit D uC hu G i ≫ _
   rw [← Category.assoc, ← Category.assoc,
     ← systemColimitMap_fac D uC hu hobj hhom hhom_inj K hK f]
@@ -337,7 +338,7 @@ private theorem exists_compatible_cokernel_desc
   refine ⟨q, ?_, hq⟩
   apply isCompatible_of_epi_systemHom D uC hu K (systemCokernelπ D f)
     (fun i => by change Epi (cokernel.π (f.app i)); infer_instance) H q
-  show IsCompatible D uC hu G H.obj (fun i => (cokernel.π (f.app i)).hom ≫ q i)
+  change IsCompatible D uC hu G H.obj (fun i => (cokernel.π (f.app i)).hom ≫ q i)
   intro i j a
   simpa only [hq] using hg a
 
@@ -414,7 +415,7 @@ public theorem exists_shortExact_pointwiseInjective_colimit
           (π.app j).hom ≫ systemKanUnit D uC hu Q j) := by
   have hmono := injectiveSystemι_mono D F
   have hepi : ∀ j, Epi ((systemCokernelπ D (injectiveSystemι D F)).app j) := fun j => by
-    show Epi (cokernel.π _); infer_instance
+    change Epi (cokernel.π _); infer_instance
   have w : ∀ j, (injectiveSystemι D F).app j ≫ (systemCokernelπ D (injectiveSystemι D F)).app j
       = 0 := fun j => cokernel.condition _
   refine ⟨injectiveSystem D F, systemCokernel D (injectiveSystemι D F), injectiveSystemι D F,
@@ -471,7 +472,7 @@ private def overCohomologyMap {i : D.I} (X : D.C i) (p : ℕ)
 private theorem overCohomologyMap_id {i : D.I} (X : D.C i) (p : ℕ) (A : Over i) :
     overCohomologyMap D F (htrans := htrans) X p (𝟙 A) = 𝟙 _ := by
   let := pushforward_id_preservesInjectives.{w, max u v t} (D.J A.left)
-  show cohomologyMapTo (D.u (𝟙 A.left)) (transition D F (𝟙 A.left))
+  change cohomologyMapTo (D.u (𝟙 A.left)) (transition D F (𝟙 A.left))
     _ _ _ p = _
   calc
     _ = cohomologyMapTo (𝟭 (D.C A.left)) (𝟙 (F.obj A.left).obj)
@@ -681,7 +682,7 @@ private theorem preservesColimitsOfShape_lim_of_colim
       apply limit.hom_ext
       intro j
       simp only [e, Iso.trans_hom, Iso.symm_hom, Category.assoc,
-        HasColimit.isoOfNatIso_ι_inv_assoc]
+        HasColimit.ι_isoOfNatIso_inv_assoc]
       have h := ι_colimitLimitIso_limit_π F.flip i j
       simp only [Functor.flip_flip] at h
       rw [h]
@@ -873,7 +874,7 @@ end ColimitPullbacks
 
 section CoveringProducts
 
-attribute [local implicit_reducible] CategoryTheory.Over.post CategoryTheory.extendFan
+attribute [local implicit_reducible] CategoryTheory.extendFan
 
 private theorem hasProduct_fin_of_binaryProducts
     {C : Type*} [Category* C] [HasTerminal C] {α : Type*} (f : α → C)
@@ -918,7 +919,7 @@ private theorem preservesProduct_fin_of_binaryProducts
     refine Fin.inductionOn j ?_ ?_
     · exact (Category.id_comp _).symm
     · intro j _
-      show F.map prod.snd ≫ F.map (Pi.π (fun i => f (a i.succ)) j) = _
+      change F.map prod.snd ≫ F.map (Pi.π (fun i => f (a i.succ)) j) = _
       dsimp only [Iso.refl_hom, Fan.mk_π_app, Fin.cases_succ]
       rw [Category.id_comp, ← F.map_comp]
       rfl
@@ -940,15 +941,15 @@ private theorem overPost_preservesBinaryProduct
   refine IsLimit.ofIsoLimit
     (isLimitOfHasPullbackOfPreservesLimit F V.hom W.hom).pullbackConeEquivBinaryFanFunctor ?_
   refine BinaryFan.ext (Over.isoMk (Iso.refl _) (by
-    show 𝟙 (F.obj (pullback V.hom W.hom)) ≫ F.map (pullback.fst V.hom W.hom ≫ V.hom) =
+    change 𝟙 (F.obj (pullback V.hom W.hom)) ≫ F.map (pullback.fst V.hom W.hom ≫ V.hom) =
       F.map (pullback.fst V.hom W.hom) ≫ F.map V.hom
     rw [Category.id_comp, F.map_comp])) ?_ ?_
   · ext
-    show F.map (pullback.fst V.hom W.hom) =
+    change F.map (pullback.fst V.hom W.hom) =
       𝟙 (F.obj (pullback V.hom W.hom)) ≫ F.map (pullback.fst V.hom W.hom)
     rw [Category.id_comp]
   · ext
-    show F.map (pullback.snd V.hom W.hom) =
+    change F.map (pullback.snd V.hom W.hom) =
       𝟙 (F.obj (pullback V.hom W.hom)) ≫ F.map (pullback.snd V.hom W.hom)
     rw [Category.id_comp]
 
@@ -959,7 +960,7 @@ private theorem overPost_preservesTerminal
   apply (isLimitMapConeEmptyConeEquiv (Over.post F) (Over.mk (𝟙 U))).symm.toFun
   exact IsTerminal.ofIso (Over.mkIdTerminal (X := F.obj U))
     (Over.isoMk (Iso.refl _) (by
-      show 𝟙 (F.obj U) ≫ F.map (𝟙 U) = 𝟙 (F.obj U)
+      change 𝟙 (F.obj U) ≫ F.map (𝟙 U) = 𝟙 (F.obj U)
       rw [F.map_id, Category.comp_id]))
 
 /-- A member of a covering `E` of `U` and any arrow over `U` have a pullback. -/
@@ -1013,7 +1014,7 @@ variable {C : Type u} [Category.{v} C] {D : Type u'} [Category.{v'} D]
     PreservesLimit (Discrete.functor (fun a ↦ Over.mk (E.f (i a)))) (Over.post F)]
 
 attribute [local instance_reducible] CategoryTheory.PreZeroHypercover.map
-attribute [local implicit_reducible] CategoryTheory.Over.post
+attribute [local implicit_reducible]
   Stacks.CechSite.cechFormalCoproduct Stacks.CechSite.cechFormalCoproductMap
 
 /-- The images under `Over.post F` of finitely many members of the covering `E` have a product:
@@ -1039,7 +1040,7 @@ private theorem cechProductIso_naturality {n m : ℕ}
       Pi.lift (fun a ↦ Pi.π (fun b ↦ Over.mk (E.f (i b))) (g a)) := rfl
   have h₂ : (Stacks.CechSite.cechFormalCoproductMap (E.map F) g).φ i =
       Pi.lift (fun a ↦ Pi.π (fun b ↦ Over.mk ((E.map F).f (i b))) (g a)) := rfl
-  show ((Over.post F).map ((Stacks.CechSite.cechFormalCoproductMap E g).φ i) ≫
+  change ((Over.post F).map ((Stacks.CechSite.cechFormalCoproductMap E g).φ i) ≫
     (PreservesProduct.iso (Over.post F) (fun a ↦ Over.mk (E.f (i (g a))))).hom).left =
     ((PreservesProduct.iso (Over.post F) (fun a ↦ Over.mk (E.f (i a)))).hom ≫
       (Stacks.CechSite.cechFormalCoproductMap (E.map F) g).φ i).left
@@ -1047,7 +1048,7 @@ private theorem cechProductIso_naturality {n m : ℕ}
   rw [h₁, h₂]
   apply Pi.hom_ext
   intro j
-  simp only [PreservesProduct.iso_hom, Category.assoc, Pi.lift_π,
+  simp only [PreservesProduct.iso_hom, Category.assoc, Pi.lift_comp_π,
     piComparison_comp_π, ← Functor.map_comp]
   simp [piComparison, PreZeroHypercover.map, Over.post]
 
@@ -1066,8 +1067,8 @@ private def cechCosimplicialIso :
   dsimp [FormalCoproduct.cosimplicialObjectFunctor, FormalCoproduct.evalOp,
     Stacks.CechSite.cechSimplicialObject, Stacks.CechSite.cechFormalCoproduct,
     Stacks.CechSite.cechFormalCoproductMap]
-  simp only [Category.assoc, Pi.mapIso_hom_π, Pi.mapIso_hom_π_assoc, Pi.lift_π,
-    Pi.lift_π_assoc, Functor.mapIso_inv, Iso.op_inv, Iso.symm_hom,
+  simp only [Category.assoc, Pi.mapIso_hom_π, Pi.mapIso_hom_π_assoc, Pi.lift_comp_π,
+    Pi.lift_comp_π_assoc, Functor.mapIso_inv, Iso.op_inv, Iso.symm_hom,
     ← P.map_comp, ← op_comp]
   congr 1
   apply congrArg P.map
@@ -1241,17 +1242,17 @@ private theorem systemColimitSheaf_cohomology_isZero_of_pointwise_injective
     fun U => { E | ∃ (i : D.I) (X : D.C i) (Ei : PreZeroHypercover.{max u v w} X)
       (h : (uC i).obj X = U), Finite Ei.I₀ ∧
         Ei.presieve₀ ∈ ((D.J i).toPrecoverage ⊓ Precoverage.finite (D.C i)) X ∧
-        E.1 = h ▸ Ei.map (uC i) }
+        E.val = h ▸ Ei.map (uC i) }
   have hProd : ∀ {U : C}
       (E : { E : PreZeroHypercover.{max u v w} U // E.sieve₀ ∈ K.toGrothendieck U }),
-      E ∈ Cov U → ∀ (n : ℕ) (a : Fin (n + 1) → E.1.I₀),
-        HasProduct (fun b ↦ Over.mk (E.1.f (a b))) := by
+      E ∈ Cov U → ∀ (n : ℕ) (a : Fin (n + 1) → E.val.I₀),
+        HasProduct (fun b ↦ Over.mk (E.val.f (a b))) := by
     intro U E hE
     obtain ⟨i, X, Ei, rfl, _, hEi, he⟩ := hE
-    have hmem : E.1.presieve₀ ∈ K ((uC i).obj X) := by
+    have hmem : E.val.presieve₀ ∈ K ((uC i).obj X) := by
       rw [he]
       exact mappedCovering_mem D uC K hK Ei hEi
-    exact preZeroHypercover_hasProducts K E.1 hmem
+    exact preZeroHypercover_hasProducts K E.val hmem
   have : HasExt.{max u v w} (Sheaf K.toGrothendieck (Ab.{max u v w})) :=
     hasExt_of_enoughInjectives _
   refine IsZero.of_iso ?_
@@ -1268,14 +1269,14 @@ private theorem systemColimitSheaf_cohomology_isZero_of_pointwise_injective
     obtain ⟨i, X, rfl, T, hT, hTf, rfl⟩ := (hK V S).mp hS
     let Ei : PreZeroHypercover.{max u v w} X := {
       I₀ := T.uncurry
-      X a := a.1.1
-      f a := a.1.2 }
+      X a := a.val.1
+      f a := a.val.2 }
     have he : Ei.presieve₀ = T := by
       funext Y f
       apply propext
       constructor
       · rintro ⟨a⟩
-        exact a.2
+        exact a.property
       · intro hf
         exact Presieve.ofArrows.mk (show Ei.I₀ from ⟨⟨Y, f⟩, hf⟩)
     let : Fintype Ei.I₀ := hTf.fintype
@@ -1284,7 +1285,7 @@ private theorem systemColimitSheaf_cohomology_isZero_of_pointwise_injective
     have hmap := mappedCovering_mem D uC K hK Ei hEi
     refine ⟨⟨Ei.map (uC i), K.generate_mem_toGrothendieck hmap⟩,
       ⟨i, X, Ei, rfl, inferInstance, hEi, rfl⟩, ?_⟩
-    show Sieve.generate (Ei.map (uC i)).presieve₀ ≤ R
+    change Sieve.generate (Ei.map (uC i)).presieve₀ ≤ R
     rw [Sieve.generate_le_iff, PreZeroHypercover.presieve₀_map, he]
     exact hle
   · obtain ⟨i, X, Ei, rfl, hfin, hEi, he⟩ := hE
@@ -1463,63 +1464,6 @@ section ExactColimitHomology
 
 variable {J : Type*} [Category* J] {A : Type*} [Category* A] [Abelian A]
   [HasColimitsOfShape J A] [HasExactColimitsOfShape J A]
-
-/-- The colimit inclusions at an object `j : J`, assembled into a natural transformation
-`(evaluation J A).obj j ⟶ colim` of functors `(J ⥤ A) ⥤ A`. -/
-private def colimIota (j : J) : (evaluation J A).obj j ⟶ (colim : (J ⥤ A) ⥤ A) where
-  app X := colimit.ι X j
-  naturality _ _ _ := by simp
-
-/-- The short complex of functors `J ⥤ A` attached to a diagram `G : J ⥤ ShortComplex A`;
-its three terms are `G ⋙ π₁`, `G ⋙ π₂` and `G ⋙ π₃`. -/
-private abbrev diagramShortComplex (G : J ⥤ ShortComplex A) : ShortComplex (J ⥤ A) :=
-  (ShortComplex.FunctorEquivalence.inverse J A).obj G
-
-/-- Homology in the functor category `J ⥤ A` is computed pointwise: the homology of
-`diagramShortComplex G` is the diagram of the homologies of the `G.obj j`. -/
-private def homologyDiagramIso (G : J ⥤ ShortComplex A) :
-    G ⋙ ShortComplex.homologyFunctor A ≅ (diagramShortComplex G).homology :=
-  NatIso.ofComponents
-    (fun j => (diagramShortComplex G).mapHomologyIso ((evaluation J A).obj j)) (by
-      intro j j' f
-      have h := ShortComplex.homologyMap_mapNatTrans (diagramShortComplex G)
-        ((evaluation J A).map f)
-      have h2 : ((diagramShortComplex G).mapHomologyIso ((evaluation J A).obj j)).hom ≫
-          (diagramShortComplex G).homology.map f =
-            ShortComplex.homologyMap ((diagramShortComplex G).mapNatTrans
-              ((evaluation J A).map f)) ≫
-              ((diagramShortComplex G).mapHomologyIso ((evaluation J A).obj j')).hom := by
-        rw [h]; simp
-      exact h2.symm)
-
-/-- The comparison isomorphism between the colimit of the homologies of a diagram of short
-complexes and the homology of the degreewise colimit, available because `colim : (J ⥤ A) ⥤ A`
-is exact and hence preserves homology. -/
-private def colimitHomologyIso (G : J ⥤ ShortComplex A) :
-    colimit (G ⋙ ShortComplex.homologyFunctor A) ≅
-      ((diagramShortComplex G).map (colim : (J ⥤ A) ⥤ A)).homology :=
-  (colim : (J ⥤ A) ⥤ A).mapIso (homologyDiagramIso G) ≪≫
-    ((diagramShortComplex G).mapHomologyIso colim).symm
-
-/-- **Homology of short complexes commutes with exact colimits.** If colimits of shape `J` in
-the abelian category `A` are exact, then `ShortComplex.homologyFunctor A` preserves them. -/
-instance preservesColimitsOfShape_shortComplex_homologyFunctor :
-    PreservesColimitsOfShape J (ShortComplex.homologyFunctor A) where
-  preservesColimit {G} :=
-    preservesColimit_of_preserves_colimit_cocone (ShortComplex.isColimitColimitCocone G)
-      (IsColimit.ofIsoColimit (colimit.isColimit (G ⋙ ShortComplex.homologyFunctor A))
-        (Cocone.ext (colimitHomologyIso G) (fun j => by
-          have h := ShortComplex.homologyMap_mapNatTrans (diagramShortComplex G) (colimIota j)
-          have h2 : colimit.ι (G ⋙ ShortComplex.homologyFunctor A) j ≫
-              (colimitHomologyIso G).hom =
-                ShortComplex.homologyMap
-                  ((diagramShortComplex G).mapNatTrans (colimIota j)) := by
-            rw [h]
-            simp only [colimitHomologyIso, Iso.trans_hom, Functor.mapIso_hom, Iso.symm_hom]
-            rw [colimit.ι_map_assoc]
-            simp only [homologyDiagramIso, colimIota]
-            rfl
-          exact h2)))
 
 /-- **Homology commutes with exact colimits.** If a cocone over a diagram of homological
 complexes is a colimit cocone in every degree, and colimits of that shape are exact, then its
@@ -2476,7 +2420,7 @@ private theorem nonempty_isColimitCohomologyCoconeZero
       sectionsCocone D uC hu F 𝒢.obj ι hcolim.1 i X :=
     Cocone.ext (asIso (((sheafSections K.toGrothendieck (Ab.{max u v w})).obj
       (op ((uC i).obj X))).toRightDerivedZero.app 𝒢)).symm (fun A => by
-        show (_ ≫ cohomologyMapTo _ _ _ _ _ 0) ≫ _ = _
+        change (_ ≫ cohomologyMapTo _ _ _ _ _ 0) ≫ _ = _
         exact (Iso.comp_inv_eq (asIso (((sheafSections K.toGrothendieck (Ab.{max u v w})).obj
           (op ((uC i).obj X))).toRightDerivedZero.app 𝒢))).mpr
             (cohomologyMapTo_zero_comm (uC A.unop.left) (ι A.unop.left)
@@ -2534,8 +2478,7 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2567,8 +2510,7 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2630,8 +2572,7 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2668,8 +2609,7 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2714,8 +2654,7 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb
@@ -2760,8 +2699,7 @@ end
 
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite
-attribute [local instance_reducible] HomologicalComplex.single HomologicalComplex.homologyFunctor
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local instance_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
 universe v u w t s
 namespace Stacks.WeakSites.ColimitSiteCohomology
 attribute [local instance] hasSheafifyAb

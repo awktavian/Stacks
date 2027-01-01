@@ -221,18 +221,18 @@ theorem DescentSituation.exists_isAffineSpace_system_obj_of_bounded {J : Type u}
   have _ : Nonempty (LimitTail J E.base) := ⟨⟨E.base, le_rfl⟩⟩
   have _ : IsDirected (LimitTail J E.base) (· ≤ ·) := by
     refine ⟨fun x y => ?_⟩
-    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.1 y.1
-    exact ⟨⟨k, x.2.trans hxk⟩, hxk, hyk⟩
+    obtain ⟨k, hxk, hyk⟩ := IsDirected.directed (r := (· ≤ ·)) x.val y.val
+    exact ⟨⟨k, x.property.trans hxk⟩, hxk, hyk⟩
   have _ : IsCofiltered (LimitTail J E.base)ᵒᵖ := inferInstance
   -- the stages at or beyond the distinguished index, with the same limit
   let G : (LimitTail J E.base)ᵒᵖ ⥤ Jᵒᵖ := limitTailForget E.base
   have _ : G.Initial := by dsimp only [G, limitTailForget]; infer_instance
   let T : DescentSituation B S hS hZ (LimitTail J E.base) :=
     { system := G ⋙ E.system
-      algebraicSpace := fun j => E.algebraicSpace j.1
+      algebraicSpace := fun j => E.algebraicSpace j.val
       transition_affine := fun f => E.transition_affine (G.map f)
-      quasiCompact := fun j => E.quasiCompact j.1
-      quasiSeparated := fun j => E.quasiSeparated j.1
+      quasiCompact := fun j => E.quasiCompact j.val
+      quasiSeparated := fun j => E.quasiSeparated j.val
       limitCone := E.limitCone.whisker G
       isLimit := (Functor.Initial.isLimitWhiskerEquiv G E.limitCone).symm E.isLimit
       limitAlgebraicSpace := E.limitAlgebraicSpace
@@ -240,7 +240,7 @@ theorem DescentSituation.exists_isAffineSpace_system_obj_of_bounded {J : Type u}
   -- every stage of the tail has bounded base changes
   have hbT : ∀ i, HasBoundedBaseChanges B S hS i T.system := by
     intro i U₀ f₀
-    obtain ⟨μ, hμ, hcard, hsize⟩ := hb i.unop.1 i.unop.2 U₀ f₀
+    obtain ⟨μ, hμ, hcard, hsize⟩ := hb i.unop.val i.unop.property U₀ f₀
     refine ⟨μ, hμ, le_trans (Cardinal.mk_le_of_injective
       (f := fun k : Over i => (Over.post G).obj k) ?_) hcard,
       fun k W p q h => hsize ((Over.post G).obj k) W p q h⟩
@@ -255,7 +255,7 @@ theorem DescentSituation.exists_isAffineSpace_system_obj_of_bounded {J : Type u}
     rfl
   obtain ⟨j, -, hj⟩ := T.exists_isAffineSpace_system_obj_of_siteContainsBaseChangeLimits
     (siteContainsBaseChangeLimits_of_hasBoundedBaseChanges T.system hbT) hX
-  exact ⟨j.1, j.2, hj⟩
+  exact ⟨j.val, j.property, hj⟩
 
 /-- **Stacks 07SQ for transition morphisms of bounded growth.** In the situation of Stacks 084R,
 with fewer stages than the site's cutoff and every transition morphism `X_j ⟶ X_i` enlarging

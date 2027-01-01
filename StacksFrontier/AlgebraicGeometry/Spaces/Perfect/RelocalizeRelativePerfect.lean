@@ -28,18 +28,22 @@ derived functors of the same sections functor.
 * `AlgebraicGeometry.Space.isPerfectRelativeToCanonical_relocalizeDerivedFunctor_obj`
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.relocalizeModulesEquivalence_functor_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 -- No global `HasDerivedCategory` instance applies to modules on small étale sites, which are not
 -- `SmallCategory`; at low priority the standard model chooses nothing where a global one exists.
 attribute [local instance low] HasDerivedCategory.standard
@@ -161,28 +165,28 @@ omit hX in
 of `Λ X` and `M ∈ D(𝒪_X)`, `RΓ(h_U, u^*ρ(M)) ≅ RΓ(h_{U'}, u'^*M)`, where `U'` is the chart of `X`
 that `U` comes from (it has the same scheme). -/
 theorem nonempty_representedAffineDerivedSections_relocalize_iso {X : AlgebraicSpaces B T hT}
-    (U : SmallEtale B S hS (relocalizeSpace B hT hS g X).1)
+    (U : SmallEtale B S hS (relocalizeSpace B hT hS g X).obj)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS _).obj U))]
-    (M : DerivedCategory (Modules.{u, u} B T hT X.1 X.2)) :
-    haveI : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.1).obj
-        ((SmallEtale.relocalize B hT hS g X.1 X.2).inverse.obj U))) :=
+    (M : DerivedCategory (Modules.{u, u} B T hT X.obj X.property)) :
+    haveI : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.obj).obj
+        ((SmallEtale.relocalize B hT hS g X.obj X.property).inverse.obj U))) :=
       ‹IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS _).obj U))›
     Nonempty ((representedAffineDerivedSections B S hS ((SmallEtale.toOver B S hS _).obj U)).obj
         ((smallEtaleDerivedModulePullback B S hS
           (chartToSpace B S hS (relocalizeSpace B hT hS g X) U)).obj
-          ((relocalizeDerivedFunctor B hT hS g X.1 X.2).obj M)) ≅
-      (representedAffineDerivedSections B T hT ((SmallEtale.toOver B T hT X.1).obj
-          ((SmallEtale.relocalize B hT hS g X.1 X.2).inverse.obj U))).obj
+          ((relocalizeDerivedFunctor B hT hS g X.obj X.property).obj M)) ≅
+      (representedAffineDerivedSections B T hT ((SmallEtale.toOver B T hT X.obj).obj
+          ((SmallEtale.relocalize B hT hS g X.obj X.property).inverse.obj U))).obj
         ((smallEtaleDerivedModulePullback B T hT (chartToSpace B T hT X
-          ((SmallEtale.relocalize B hT hS g X.1 X.2).inverse.obj U))).obj M)) := by
-  have : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.1).obj
-      ((SmallEtale.relocalize B hT hS g X.1 X.2).inverse.obj U))) :=
+          ((SmallEtale.relocalize B hT hS g X.obj X.property).inverse.obj U))).obj M)) := by
+  have : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.obj).obj
+      ((SmallEtale.relocalize B hT hS g X.obj X.property).inverse.obj U))) :=
     ‹IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS _).obj U))›
   obtain ⟨e₁⟩ := nonempty_derivedSections_iso_representedAffineDerivedSections
-    (relocalizeSpace B hT hS g X) U ((relocalizeDerivedFunctor B hT hS g X.1 X.2).obj M)
-  obtain ⟨e₂⟩ := nonempty_derivedSections_relocalize_iso B hT hS g X.2 U M
+    (relocalizeSpace B hT hS g X) U ((relocalizeDerivedFunctor B hT hS g X.obj X.property).obj M)
+  obtain ⟨e₂⟩ := nonempty_derivedSections_relocalize_iso B hT hS g X.property U M
   obtain ⟨e₃⟩ := nonempty_derivedSections_iso_representedAffineDerivedSections X
-    ((SmallEtale.relocalize B hT hS g X.1 X.2).inverse.obj U) M
+    ((SmallEtale.relocalize B hT hS g X.obj X.property).inverse.obj U) M
   exact ⟨(representedAffineDerivedSections B S hS _).mapIso
       ((smallEtaleDerivedModulePullbackIsoEtale B S hS _
         (isEtale_chartToSpace B S hS (relocalizeSpace B hT hS g X) U)).app _) ≪≫
@@ -233,27 +237,27 @@ algebraic spaces over `T` which is flat and locally of finite presentation, and
 `Λ Y`-perfect. -/
 theorem isPerfectRelativeToCanonical_relocalizeDerivedFunctor_obj {X Y : AlgebraicSpaces B T hT}
     (f : X ⟶ Y) (hfl : IsFlat B T hT f.hom) (hlfp : IsLocallyOfFinitePresentation B T hT f.hom)
-    (M : DerivedCategory (Modules.{u, u} B T hT X.1 X.2)) (hM : QcohDerived B T hT X M)
+    (M : DerivedCategory (Modules.{u, u} B T hT X.obj X.property)) (hM : QcohDerived B T hT X M)
     (h : IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B T hT f hfl hlfp M) :
     IsPerfectRelativeToCanonical.{u, u + 1, u + 1} B S hS (relocalizeHom B hT hS g f)
       ((Space.holdsOnEveryEtaleChart_relocalizeMap_iff B T S hT hS g _ f.hom).2 hfl)
       ((Space.holdsOnEveryEtaleChart_relocalizeMap_iff B T S hT hS g _ f.hom).2 hlfp)
-      ((relocalizeDerivedFunctor B hT hS g X.1 X.2).obj M) := by
+      ((relocalizeDerivedFunctor B hT hS g X.obj X.property).obj M) := by
   refine isPerfectRelativeToCanonical_of_forall_isAffine_chartDiagram (relocalizeHom B hT hS g f)
-    _ _ _ (qcohDerived_relocalizeDerivedFunctor_obj B hT hS g X.2 M hM) (fun d hU hV => ?_)
-  let dT := ChartDiagram.derelocalize B hT hS g X.2 Y.2 f.hom d
-  have : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.1).obj dT.U)) :=
+    _ _ _ (qcohDerived_relocalizeDerivedFunctor_obj B hT hS g X.property M hM) (fun d hU hV => ?_)
+  let dT := ChartDiagram.derelocalize B hT hS g X.property Y.property f.hom d
+  have : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.obj).obj dT.U)) :=
     hU
-  have : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT Y.1).obj dT.V)) :=
+  have : IsAffine ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT Y.obj).obj dT.V)) :=
     hV
   obtain ⟨hpc, htor⟩ := (isPerfectRelativeTo_chartObject_iff_of_isAffine f hfl hlfp dT M hM).1
     (isPerfectRelativeTo_chartObject_of_isPerfectRelativeToCanonical f hfl hlfp M hM h dT)
   obtain ⟨E⟩ := nonempty_representedAffineDerivedSections_relocalize_iso B hT hS g d.U M
   let : HasDerivedCategory (ModuleCat.{u}
-      Γ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.1).obj dT.U), ⊤)) :=
+      Γ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT X.obj).obj dT.U), ⊤)) :=
     HasDerivedCategory.standard _
   let : HasDerivedCategory (ModuleCat.{u}
-      Γ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT Y.1).obj dT.V), ⊤)) :=
+      Γ((BigFppfOver.toScheme B T hT).obj ((SmallEtale.toOver B T hT Y.obj).obj dT.V), ⊤)) :=
     HasDerivedCategory.standard _
   refine ⟨hpc.ofIso E.symm, ?_⟩
   exact (StacksDraft.TorAmplitude.hasFiniteTorDimensionCanonical_iff_exists_hasTorAmplitudeCanonical

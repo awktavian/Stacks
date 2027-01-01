@@ -31,6 +31,13 @@ off the Taylor expansion, the sign coming from `ξ_c = x_c ⊗ 1 - 1 ⊗ x_c ↦
 * [Stacks Project, Lemma 60.17.3, Tag 07JG](https://stacks.math.columbia.edu/tag/07JG)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+
 @[expose] public section
 
 open scoped TensorProduct
@@ -122,7 +129,7 @@ theorem isCoordinateExpansion_ofLevels :
     simp only [w, tensorLevelProj, map_sub, map_sum, LinearMap.lTensor_tmul, hθ]
   have he := eval_eq_of_completedLevelProj_eq M₀ lev N r hsurj hker n hlev
   rw [AdicCompletion.eval_apply, AdicCompletion.eval_apply] at he
-  show AdicCompletion.eval _ _ n
+  change AdicCompletion.eval _ _ n
       (AdicCompletion.map _ (firstOrderDifferentialComm D Omega M₀) _) =
     AdicCompletion.eval _ _ n (AdicCompletion.map _ (firstOrderDifferentialComm D Omega M₀)
       (completedLevelComparisonFun M₀ lev trans N r hsurj hker hcomp

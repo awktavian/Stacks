@@ -122,7 +122,7 @@ theorem countable_adjoinFinset (i : Finset R) :
 theorem contains_specAdjoinFinsetDiagram_objSE (i : (Finset R)ᵒᵖ) :
     B.Contains ((specAdjoinFinsetDiagram R).obj i) := by
   have := countable_adjoinFinset R i.unop
-  show (Spec (CommRingCat.of (Algebra.adjoin ℤ ((i.unop : Finset R) : Set R)))).size < B.cutoff
+  change (Spec (CommRingCat.of (Algebra.adjoin ℤ ((i.unop : Finset R) : Set R)))).size < B.cutoff
   rw [Scheme.size_Spec]
   exact max_lt B.aleph0_lt_cutoff (Cardinal.mk_le_aleph0.trans_lt B.aleph0_lt_cutoff)
 
@@ -283,10 +283,10 @@ represented by an affine object `T` of the site. Then at some stage `Spec ℤ[j]
 a separated morphism of finite presentation `f_j : X_j ⟶ Spec ℤ[j]` of which `f` is the base change
 along `Y ≅ T ⟶ Spec ℤ[j]`. -/
 theorem exists_stageModelSE (D : CoherentSituation B (⊤_ Scheme.{u}) hZ)
-    (eY : D.Y.1 ≅ yoneda.obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
+    (eY : D.Y.obj ≅ yoneda.obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
     (hsep : IsSeparated B _ hZ D.f.hom) :
     ∃ (j : (Finset (affineRing hZ T))ᵒᵖ) (Xj : (BigFppfOver B (⊤_ Scheme.{u}) hZ)ᵒᵖ ⥤ Type u)
-      (fj : Xj ⟶ (stageSystem hZ T).obj j) (k : D.X.1 ⟶ Xj),
+      (fj : Xj ⟶ (stageSystem hZ T).obj j) (k : D.X.obj ⟶ Xj),
       IsAlgebraicSpace B _ hZ Xj ∧ IsFinitePresentation B _ hZ fj ∧ IsSeparated B _ hZ fj ∧
       IsPullback k D.f.hom fj
         (eY.hom ≫ yoneda.map ((BigAffineFppf.inclusion _ _ hZ).map
@@ -297,19 +297,21 @@ theorem exists_stageModelSE (D : CoherentSituation B (⊤_ Scheme.{u}) hZ)
   have hlimAlg : IsAlgebraicSpace B _ hZ (limit D') :=
     isAlgebraicSpace_of_iso B _ hZ ι.symm
       (isAlgebraicSpace_yoneda B _ hZ ((BigAffineFppf.inclusion _ _ hZ).obj T))
-  let φ : D.Y.1 ⟶ limit D' := eY.hom ≫ ι.inv
+  let φ : D.Y.obj ⟶ limit D' := eY.hom ≫ ι.inv
   have : IsIso φ := by dsimp [φ]; infer_instance
   have hφfp : IsFinitePresentation B _ hZ (D.f.hom ≫ φ) := by
     refine isFinitePresentation_of_isPullback' (g' := 𝟙 _) (g := inv φ)
-      (IsPullback.of_horiz_isIso (CommSq.mk (by simp))) D.X.2 D.X.2 hlimAlg D.Y.2
+      (IsPullback.of_horiz_isIso
+          (CommSq.mk (by simp))) D.X.property D.X.property hlimAlg D.Y.property
       D.finitePresentation
   obtain ⟨i, Yi, hYi, hYifp, ⟨e⟩⟩ :=
     exists_model_of_finitePresentation_of_siteContainsBaseChangeLimits B _ hZ hZ D'
       (stageSystem_isAlgebraicSpace hZ T) (stageSystem_isAffineHom hZ T)
       (stageSystem_isQuasiCompactSpace hZ T) (stageSystem_isAbsolutelyQuasiSeparated hZ T)
-      (stageSystem_siteContainsBaseChangeLimits hZ T) hlimAlg (Over.mk (D.f.hom ≫ φ)) D.X.2 hφfp
+      (stageSystem_siteContainsBaseChangeLimits hZ T) hlimAlg (Over.mk
+          (D.f.hom ≫ φ)) D.X.property hφfp
   -- the square at the stage `i`
-  let a : D.X.1 ⟶ Yi.left := e.hom.left ≫ pullback.fst Yi.hom (limit.π D' i)
+  let a : D.X.obj ⟶ Yi.left := e.hom.left ≫ pullback.fst Yi.hom (limit.π D' i)
   have hw : e.hom.left ≫ pullback.snd Yi.hom (limit.π D' i) = D.f.hom ≫ φ := Over.w e.hom
   have hsqi : IsPullback a (D.f.hom ≫ φ) Yi.hom (limit.π D' i) := by
     refine IsPullback.of_iso_pullback (CommSq.mk ?_) ((Over.forget _).mapIso e) rfl hw
@@ -365,7 +367,7 @@ theorem exists_stageModelSE (D : CoherentSituation B (⊤_ Scheme.{u}) hZ)
     (isSeparated_iff_of_comp_eq_of_isIso (g := pullback.fst τ (𝟙 (D'.obj i)))
       (pullback.lift_fst _ _ _)).2 hsepj
   have hτ : limit.π D' (op jj) ≫ τ = limit.π D' i := limit.w D' (homOfLE hjj).op
-  let k : D.X.1 ⟶ Xj := pullback.lift ((D.f.hom ≫ φ) ≫ limit.π D' (op jj)) a (by
+  let k : D.X.obj ⟶ Xj := pullback.lift ((D.f.hom ≫ φ) ≫ limit.π D' (op jj)) a (by
     rw [Category.assoc, hτ, hsqi.w])
   have hsqj : IsPullback k (D.f.hom ≫ φ) fj (limit.π D' (op jj)) := by
     refine IsPullback.of_right (h₁₂ := pullback.snd τ Yi.hom) ?_ (pullback.lift_fst _ _ _)
@@ -375,7 +377,7 @@ theorem exists_stageModelSE (D : CoherentSituation B (⊤_ Scheme.{u}) hZ)
   refine ⟨op jj, Xj, fj, k, hXj, hfjfp, hfjsep, ?_⟩
   have hb : eY.hom ≫ yoneda.map ((BigAffineFppf.inclusion _ _ hZ).map
       ((finsetStageCone hZ T).π.app (op jj))) = φ ≫ limit.π D' (op jj) := by
-    show _ = (eY.hom ≫ (stageLimitIso hZ T).inv) ≫ limit.π (stageSystem hZ T) (op jj)
+    change _ = (eY.hom ≫ (stageLimitIso hZ T).inv) ≫ limit.π (stageSystem hZ T) (op jj)
     rw [Category.assoc, stageLimitIso_inv_π]
     rfl
   rw [hb]
@@ -397,7 +399,7 @@ presentation whose target is (the algebraic space of) an affine object of finite
 then `Coh_{X/Y}` is an algebraic stack. -/
 theorem isAlgebraicStack_of_affine (T : BigAffineFppf B (⊤_ Scheme.{u}) hZ)
     (D : CoherentSituation B (⊤_ Scheme.{u}) hZ)
-    (eY : D.Y.1 ≅ yoneda.obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
+    (eY : D.Y.obj ≅ yoneda.obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
     (hsep : IsSeparated B _ hZ D.f.hom)
     (hbase : ∀ (T₀ : BigAffineFppf B (⊤_ Scheme.{u}) hZ),
       LocallyOfFiniteType (terminal.from ((BigAffineFppf.toScheme _ _ hZ).obj T₀)) →

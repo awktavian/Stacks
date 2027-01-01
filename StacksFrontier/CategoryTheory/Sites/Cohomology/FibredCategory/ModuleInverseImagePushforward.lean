@@ -34,6 +34,14 @@ underlying abelian sheaf.
 * [Stacks Project, Tag 08PC](https://stacks.math.columbia.edu/tag/08PC)
 -/
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifySourceTopos
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.isIso_gRinged_fSharpInverseImage
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.moduleRawInverseImage_isRightAdjoint
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveSourceTopos
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -53,23 +61,38 @@ variable [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v�
 
 /-! ### `g^*` as a pushforward of sheaves of modules along `u` -/
 
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- `u` is continuous for the topologies of the source and target ringed topoi, with the
 `Category` instances of the ringed topoi. -/
-instance uContinuousTopos :
+theorem uContinuousTopos :
     @Functor.IsContinuous (S.sourceTopos S.pi').C
-      (AlgebraicGeometry.RingedTopos.category (S.sourceTopos S.pi'))
-      (S.totalTopos S.pi).C (AlgebraicGeometry.RingedTopos.category (S.totalTopos S.pi))
+      (AlgebraicGeometry.RingedSite.category (S.sourceTopos S.pi'))
+      (S.totalTopos S.pi).C (AlgebraicGeometry.RingedSite.category (S.totalTopos S.pi))
       S.u (S.sourceTopos S.pi').J (S.totalTopos S.pi).J :=
   S.uContinuous
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuousTopos
+
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- `u` is continuous for the topologies of the source and target ringed topoi, with the
 `Category` instances of the situation on `S.source` and `S.total`. -/
-instance uContinuousToposTopologies :
+theorem uContinuousToposTopologies :
     S.u.IsContinuous (S.sourceTopos S.pi').J (S.totalTopos S.pi).J :=
   S.uContinuous
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.uContinuousToposTopologies
+
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- Abelian sheaves can be sheafified on the target ringed topos. -/
-instance hasWeakSheafifyTotalTopos
+theorem hasWeakSheafifyTotalTopos
     (π : _root_.MorphismOfTopoi
       (Sheaf S.totalTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
@@ -77,9 +100,14 @@ instance hasWeakSheafifyTotalTopos
   inferInstanceAs
     (HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
 
+attribute [local instance] Stacks.Sites.FibredCategory.MorphismSituation.hasWeakSheafifyTotalTopos
+
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [HasWeakSheafify S.totalTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- On the target ringed topos the weak equivalences of abelian sheaves are the locally bijective
 morphisms. -/
-instance wEqualsLocallyBijectiveTotalTopos
+theorem wEqualsLocallyBijectiveTotalTopos
     (π : _root_.MorphismOfTopoi
       (Sheaf S.totalTopology (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))
       (Sheaf S.base.J (Type (max w u₀ u₁ u₂ v₀ v₁ v₂)))) :
@@ -88,16 +116,25 @@ instance wEqualsLocallyBijectiveTotalTopos
   inferInstanceAs (S.totalTopology.WEqualsLocallyBijective
     AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂})
 
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.wEqualsLocallyBijectiveTotalTopos
+
+omit [HasWeakSheafify S.sourceTopology AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.sourceTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}]
+    [S.totalTopology.WEqualsLocallyBijective AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂}] in
 /-- **`g_!^{Ab}` exists, read at the topologies of the two ringed topoi.** `g^{-1}` on abelian
 sheaves, with the source and target sites and their `Category` instances taken from `sourceTopos`
 and `totalTopos`, admits a left adjoint. -/
-instance abelianInverseImageTopos_isRightAdjoint :
+theorem abelianInverseImageTopos_isRightAdjoint :
     (@Functor.sheafPushforwardContinuous
-      (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedTopos.category (S.sourceTopos S.pi'))
-      (S.totalTopos S.pi).C (AlgebraicGeometry.RingedTopos.category (S.totalTopos S.pi))
+      (S.sourceTopos S.pi').C (AlgebraicGeometry.RingedSite.category (S.sourceTopos S.pi'))
+      (S.totalTopos S.pi).C (AlgebraicGeometry.RingedSite.category (S.totalTopos S.pi))
       S.u AddCommGrpCat.{max w u₀ u₁ u₂ v₀ v₁ v₂} _
       (S.sourceTopos S.pi').J (S.totalTopos S.pi).J S.uContinuousTopos).IsRightAdjoint :=
   inferInstanceAs S.abelianInverseImage.IsRightAdjoint
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.abelianInverseImageTopos_isRightAdjoint
 
 /-- The comparison of `g⁻¹O_C` with the restriction of `O_C` along `u`, at the level of sheaves of
 rings: `Stacks.Sheaves.ToposPullback.restrictionRingIso` at the situation's data. -/
@@ -156,9 +193,12 @@ def moduleInverseImageIsoPushforward :
       S.moduleStructureMap)
 
 /-- **The module pushforward along `u` and `moduleStructureMap` admits a left adjoint.** -/
-instance modulePushforward_isRightAdjoint :
+theorem modulePushforward_isRightAdjoint :
     (SheafOfModules.pushforward.{max w u₀ u₁ u₂ v₀ v₁ v₂} S.moduleStructureMap).IsRightAdjoint :=
   Functor.isRightAdjoint_of_iso S.moduleInverseImageIsoPushforward
+
+attribute [local instance]
+  Stacks.Sites.FibredCategory.MorphismSituation.modulePushforward_isRightAdjoint
 
 /-- **`forget ∘ g^* = g^{-1} ∘ forget`.** The underlying abelian sheaf of the inverse image of a
 sheaf of modules along `g` is the inverse image `g^{-1}` of its underlying abelian sheaf, i.e. its

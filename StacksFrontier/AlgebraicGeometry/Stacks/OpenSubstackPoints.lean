@@ -342,7 +342,8 @@ variable (B S hS) in
 /-- The 1-morphism from the slice over a scheme `U` into `𝒳` attached to a scheme-valued point
 `y` of `𝒳` over `U`, read on the model `𝒳 / U` of the algebraic stack of `U` whose points are
 computed by `AlgebraicGeometry.Stack.schemePoint`. On objects it sends `T ⟶ U` to `y(T)`. -/
-def slicePointBased (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+def slicePointBased (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤
+    𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
     (schemeFibredCategory B S hS U).val ⥤ᵇ 𝒳.val.val where
   toFunctor := PresheafOfCategories.sliceToElements U ⋙
@@ -360,10 +361,12 @@ an object `T` of the big fppf site of `U` maps to `V` exactly when every point o
 `y(T)` lies in `W`. -/
 theorem exists_isOpenImmersion_forall_nonempty_hom_iff
     {W : Set (AlgebraicStacks.points B S hS 𝒳)} (hW : @IsOpen _ (pointTopology B S hS 𝒳.val) W)
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒳.val.val.obj)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒳.val.val.obj)
     (hy : y ⋙ 𝒳.val.val.p = Over.map U.hom) :
-    ∃ V : BigFppfOver B U.left.1 U.left.2, _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
-      ∀ T : BigFppfOver B U.left.1 U.left.2, Nonempty (T ⟶ V) ↔ pointsInProperty W (y.obj T) := by
+    ∃ V : BigFppfOver B U.left.obj U.left.property,
+      _root_.AlgebraicGeometry.IsOpenImmersion V.hom.hom ∧
+      ∀ T : BigFppfOver B U.left.obj U.left.property, Nonempty (T ⟶
+          V) ↔ pointsInProperty W (y.obj T) := by
   let _ := pointTopology B S hS 𝒳.val
   let _ := pointTopology B S hS (schemeFibredCategory B S hS U)
   set Y := slicePointBased B S hS U y hy
@@ -377,19 +380,19 @@ theorem exists_isOpenImmersion_forall_nonempty_hom_iff
         pointClass B S hS 𝒳.val.val 𝒳.val.property
           (fieldValuedPointMap B S hS _ Y q) := by
     intro q
-    show pointsMap B S hS _ _ 𝒳.val.property Y ((pointsHomeomorphScheme B S hS U).symm
+    change pointsMap B S hS _ _ 𝒳.val.property Y ((pointsHomeomorphScheme B S hS U).symm
       (schemePoint B S hS U _)) = _
     rw [← pointsHomeomorphScheme_eq_schemePoint, Homeomorph.symm_apply_apply]
     rfl
   let O : ((BigFppfOver.toScheme B S hS).obj U).Opens := ⟨φ ⁻¹' W, hW.preimage hφ⟩
-  refine ⟨BigFppfOver.opensObj B U.left.1 U.left.2 O, ?_, fun T => ?_⟩
+  refine ⟨BigFppfOver.opensObj B U.left.obj U.left.property O, ?_, fun T => ?_⟩
   · rw [BigFppfOver.opensObj_hom_hom]
     infer_instance
   let g : (Over.map U.hom).obj T ⟶ U := Over.homMk T.hom
   have hyT : 𝒳.val.val.p.obj (y.obj T) = (Over.map U.hom).obj T := Functor.congr_obj hy T
   constructor
   · rintro ⟨k⟩ q ⟨a⟩
-    have hk := BigFppfOver.range_le_of_hom B U.left.1 U.left.2 k
+    have hk := BigFppfOver.range_le_of_hom B U.left.obj U.left.property k
     let m : q.base ⟶ (Over.map U.hom).obj T :=
       eqToHom q.over.symm ≫ 𝒳.val.val.p.map a ≫ eqToHom hyT
     let qU : FieldValuedPoint B S hS (schemeFibredCategory B S hS U).val :=
@@ -402,7 +405,7 @@ theorem exists_isOpenImmersion_forall_nonempty_hom_iff
         (pointClass B S hS _ (schemeFibredCategory B S hS U).property qU)) ∈ W := by
       refine hk ⟨(BigFppfOver.toScheme B S hS).map m (q.isSpec.inv
         (IsLocalRing.closedPoint q.carrier)), ?_⟩
-      show _ = (BigFppfOver.toScheme B S hS).map (𝟙 _ ≫ (m ≫ g)) _
+      change _ = (BigFppfOver.toScheme B S hS).map (𝟙 _ ≫ (m ≫ g)) _
       rw [Category.id_comp, Functor.map_comp]
       rfl
     rw [hφp] at hmem
@@ -420,22 +423,22 @@ theorem exists_isOpenImmersion_forall_nonempty_hom_iff
       ⟨q, ⟨𝟙 _⟩, ⟨Functor.IsStronglyCartesian.map 𝒳.val.val.p m (Y.map β)
         (Category.id_comp m).symm a'⟩⟩
   · intro hT
-    refine ⟨BigFppfOver.homOfRangeLe B U.left.1 U.left.2 O ?_⟩
+    refine ⟨BigFppfOver.homOfRangeLe B U.left.obj U.left.property O ?_⟩
     rintro _ ⟨t, rfl⟩
     have hc := B.residueField_spec_contains ((Over.map U.hom).obj T).left.property t
     let r := Space.residueFieldMap B S hS ((Over.map U.hom).obj T) t hc
     let qU : FieldValuedPoint B S hS (schemeFibredCategory B S hS U).val :=
-      { carrier := T.left.1.residueField t
+      { carrier := T.left.obj.residueField t
         base := Space.residueFieldObject B S hS ((Over.map U.hom).obj T) t hc
         isSpec := Iso.refl _
         obj := Over.mk (r ≫ g)
         «over» := rfl }
     have hpt : schemePoint B S hS U
         (pointClass B S hS _ (schemeFibredCategory B S hS U).property qU) = T.hom.hom t := by
-      show (BigFppfOver.toScheme B S hS).map (𝟙 _ ≫ (r ≫ g)) _ = _
+      change (BigFppfOver.toScheme B S hS).map (𝟙 _ ≫ (r ≫ g)) _ = _
       rw [Category.id_comp, Functor.map_comp]
-      exact congrArg T.hom.hom (T.left.1.fromSpecResidueField_apply t _)
-    show φ (T.hom.hom t) ∈ W
+      exact congrArg T.hom.hom (T.left.obj.fromSpecResidueField_apply t _)
+    change φ (T.hom.hom t) ∈ W
     rw [← hpt, hφp]
     let β : (Over.mk (r ≫ g) : Over U) ⟶ Over.mk g := Over.homMk r
     exact hT _ ⟨Y.map β⟩

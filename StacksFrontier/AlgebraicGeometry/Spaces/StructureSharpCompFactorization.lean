@@ -140,7 +140,7 @@ the spelling `((smallEtaleRingedToposHom B S hS p).comp
 (smallEtaleRingedToposHom B S hS f)).toToposHom`, which is the spelling the structure map of the
 composite and Stacks 03G8 use. -/
 noncomputable def pushforwardStructureCompIso (f : X' ⟶ X) (p : X ⟶ Y)
-    (N : Sheaf (SmallEtale.topology B S hS X'.1) CommRingCat.{u}) :
+    (N : Sheaf (SmallEtale.topology B S hS X'.obj) CommRingCat.{u}) :
     (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS p).toToposHom).obj
         ((pushforwardCommRingFunctor
           (smallEtaleRingedToposHom B S hS f).toToposHom).obj N) ≅
@@ -154,7 +154,7 @@ noncomputable def pushforwardStructureCompIso (f : X' ⟶ X) (p : X ⟶ Y)
 rings: it is `Stacks.Sheaves.ToposPullback.pullbackCommRingSheafComp_naturality` for the two
 direct-image functors. -/
 theorem pushforwardStructureCompIso_naturality (f : X' ⟶ X) (p : X ⟶ Y)
-    {N N' : Sheaf (SmallEtale.topology B S hS X'.1) CommRingCat.{u}} (a : N ⟶ N') :
+    {N N' : Sheaf (SmallEtale.topology B S hS X'.obj) CommRingCat.{u}} (a : N ⟶ N') :
     (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS p).toToposHom).map
           ((pushforwardCommRingFunctor
             (smallEtaleRingedToposHom B S hS f).toToposHom).map a) ≫
@@ -163,8 +163,8 @@ theorem pushforwardStructureCompIso_naturality (f : X' ⟶ X) (p : X ⟶ Y)
         (pushforwardCommRingFunctor
           ((smallEtaleRingedToposHom B S hS p).comp
             (smallEtaleRingedToposHom B S hS f)).toToposHom).map a :=
-  pullbackCommRingSheafComp_naturality (SmallEtale.topology B S hS X.1)
-    (SmallEtale.topology B S hS Y.1) _ _ a
+  pullbackCommRingSheafComp_naturality (SmallEtale.topology B S hS X.obj)
+    (SmallEtale.topology B S hS Y.obj) _ _ a
 
 /-- The structure map of a composite of morphisms of small étale ringed topoi, written out: the
 structure map of the outer morphism, the direct image of the structure map of the inner one, and

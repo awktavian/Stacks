@@ -68,13 +68,13 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The closed subspace `Z'` of `X` is the first order infinitesimal neighbourhood of the closed
 subspace `Z`: the defining ideal sheaf of `Z'` is the square of the defining ideal sheaf of `Z`. -/
 def IsFirstOrderNeighbourhood (X : AlgebraicSpaces B S hS)
-    (Z Z' : ClosedSubspaces B S hS X.1) : Prop :=
+    (Z Z' : ClosedSubspaces B S hS X.obj) : Prop :=
   definingIdealSheaf B S hS X Z' = idealPow (definingIdealSheaf B S hS X Z) 2
 
 /-- A closed subspace is contained in its first order infinitesimal neighbourhood. -/
 theorem le_of_isFirstOrderNeighbourhood (X : AlgebraicSpaces B S hS)
-    (Z Z' : ClosedSubspaces B S hS X.1) (h : IsFirstOrderNeighbourhood B S hS X Z Z') :
-    Z.1 ≤ Z'.1 :=
+    (Z Z' : ClosedSubspaces B S hS X.obj) (h : IsFirstOrderNeighbourhood B S hS X Z Z') :
+    Z.val ≤ Z'.val :=
   le_of_definingIdealSheaf_le B S hS X Z Z'
     (h.trans_le ((idealPow_succ_le (definingIdealSheaf B S hS X Z) 1).trans_eq
       (idealPow_one (definingIdealSheaf B S hS X Z))))
@@ -87,7 +87,7 @@ induced by the fibre product square formed by `Z ⊆ Z'` and the inclusion `Z' �
 epimorphism. -/
 @[stacks 05ZX "surjectivity of the comparison map of conormal modules"]
 theorem epi_conormalMap_firstOrderNeighbourhood (X : AlgebraicSpaces B S hS)
-    (Z Z' : ClosedSubspaces B S hS X.1) (h : IsFirstOrderNeighbourhood B S hS X Z Z') :
+    (Z Z' : ClosedSubspaces B S hS X.obj) (h : IsFirstOrderNeighbourhood B S hS X Z Z') :
     Epi (conormalMap B S hS
       (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z) Z
       (subspaceInclusion B S hS X Z')
@@ -99,7 +99,7 @@ theorem epi_conormalMap_firstOrderNeighbourhood (X : AlgebraicSpaces B S hS)
 `𝒞_{Z/X} ⟶ 𝒞_{Z/Z'}` induced by the inclusion `Z' ⟶ X` and the inverse image of `Z` in `Z'` is
 an isomorphism if and only if it is a monomorphism. -/
 theorem isIso_conormalMap_firstOrderNeighbourhood_iff_mono (X : AlgebraicSpaces B S hS)
-    (Z Z' : ClosedSubspaces B S hS X.1) :
+    (Z Z' : ClosedSubspaces B S hS X.obj) :
     IsIso (conormalMap B S hS
         (preimageSubspace B S hS (subspaceInclusion B S hS X Z') Z) Z
         (subspaceInclusion B S hS X Z')

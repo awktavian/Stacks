@@ -105,7 +105,7 @@ variable {B A : Type u} [CommRing B] [TopologicalSpace B] [CommRing A]
 /-- The intersection of two weak ideals of definition is a weak ideal of definition. -/
 private def weakInf (J K : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     TopologicalRing.WeakIdealOfDefinitionIndex B :=
-  ⟨J.1 ⊓ K.1, ⟨J.2.1.inter K.2.1, fun x hx ↦ J.2.2 x hx.1⟩⟩
+  ⟨J.val ⊓ K.val, ⟨J.property.1.inter K.property.1, fun x hx ↦ J.property.2 x hx.1⟩⟩
 
 /-- An ideal of the relative completion containing the kernel of the projection at `J`
 pulls back along `ofTarget` to an ideal containing `JA`. -/
@@ -118,7 +118,7 @@ private theorem extendedIdeal_le_comap_ofTarget (f : B →+* A)
   rw [TopologicalRing.extendedIdeal, Ideal.map_le_iff_le_comap]
   intro b hb
   refine hK ?_
-  show TopologicalRing.CompletionOver.projection f J
+  change TopologicalRing.CompletionOver.projection f J
     (TopologicalRing.CompletionOver.ofTarget f (f b)) = 0
   rw [TopologicalRing.CompletionOver.projection_ofTarget]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem f hb)
@@ -144,11 +144,11 @@ private theorem quotientStageMap_surjective (f : B →+* A)
     (TopologicalRing.CompletionOver.projection f J c)
   have hdiff : c - TopologicalRing.CompletionOver.ofTarget f a ∈
       RingHom.ker (TopologicalRing.CompletionOver.projection f J) := by
-    show TopologicalRing.CompletionOver.projection f J
+    change TopologicalRing.CompletionOver.projection f J
       (c - TopologicalRing.CompletionOver.ofTarget f a) = 0
     rw [map_sub, TopologicalRing.CompletionOver.projection_ofTarget, ← ha, sub_self]
   refine ⟨Ideal.Quotient.mk _ a, ?_⟩
-  show Ideal.Quotient.mk K (TopologicalRing.CompletionOver.ofTarget f a) =
+  change Ideal.Quotient.mk K (TopologicalRing.CompletionOver.ofTarget f a) =
     Ideal.Quotient.mk K c
   refine Ideal.Quotient.eq.mpr ?_
   simpa [sub_eq_add_neg] using K.neg_mem (hK hdiff)
@@ -181,25 +181,25 @@ private noncomputable def sourceWeakIdeal [IsTopologicalRing B] [IsLinearTopolog
     (f : B →+* A) (hB : TopologicalRing.IsWeaklyAdmissible B)
     (K : TopologicalRing.WeakIdealOfDefinitionIndex (TopologicalRing.CompletionOver f)) :
     TopologicalRing.WeakIdealOfDefinitionIndex B :=
-  (exists_ker_projection_le f hB K.1 K.2.1).choose
+  (exists_ker_projection_le f hB K.val K.property.1).choose
 
 private theorem ker_projection_sourceWeakIdeal_le
     [IsTopologicalRing B] [IsLinearTopology B B]
     (f : B →+* A) (hB : TopologicalRing.IsWeaklyAdmissible B)
     (K : TopologicalRing.WeakIdealOfDefinitionIndex (TopologicalRing.CompletionOver f)) :
     RingHom.ker (TopologicalRing.CompletionOver.projection f
-      (sourceWeakIdeal f hB K)) ≤ K.1 :=
-  (exists_ker_projection_le f hB K.1 K.2.1).choose_spec
+      (sourceWeakIdeal f hB K)) ≤ K.val :=
+  (exists_ker_projection_le f hB K.val K.property.1).choose_spec
 
 /-- The map `B / J → A / JA` induced by `f`. -/
 private noncomputable def baseStageMap (f : B →+* A)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    B ⧸ J.1 →+* A ⧸ TopologicalRing.extendedIdeal f J :=
+    B ⧸ J.val →+* A ⧸ TopologicalRing.extendedIdeal f J :=
   Ideal.quotientMap (TopologicalRing.extendedIdeal f J) f Ideal.le_comap_map
 
 private theorem baseStageMap_comp (f : B →+* A)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    (baseStageMap f J).comp (Ideal.Quotient.mk J.1) =
+    (baseStageMap f J).comp (Ideal.Quotient.mk J.val) =
       (Ideal.Quotient.mk (TopologicalRing.extendedIdeal f J)).comp f :=
   RingHom.ext fun _ ↦ rfl
 
@@ -212,7 +212,7 @@ private theorem baseStageMap_finiteType (f : B →+* A)
   have hq : ((Ideal.Quotient.mk (TopologicalRing.extendedIdeal f J)).comp f).FiniteType :=
     (RingHom.FiniteType.of_surjective _ Ideal.Quotient.mk_surjective).comp hfRing
   refine RingHom.FiniteType.of_comp_finiteType
-    (f := Ideal.Quotient.mk J.1) (g := baseStageMap f J) ?_
+    (f := Ideal.Quotient.mk J.val) (g := baseStageMap f J) ?_
   rw [baseStageMap_comp]
   exact hq
 
@@ -225,17 +225,17 @@ private theorem baseStage_site (f : B →+* A)
     {D : QuotientSystem 𝔅 S hS B} (hD : D.HasLargeSite)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     𝔅.Contains (Spec (.of (A ⧸ TopologicalRing.extendedIdeal f J))) := by
-  have hBJ : 𝔅.Contains (Spec (.of (B ⧸ J.1))) := by
+  have hBJ : 𝔅.Contains (Spec (.of (B ⧸ J.val))) := by
     refine Scheme.size_lt_of_isOpenImmersion
       (Sigma.ι (fun I : TopologicalRing.WeakIdealOfDefinitionIndex B ↦
-        Spec (.of (B ⧸ I.1))) J) ?_
+        Spec (.of (B ⧸ I.val))) J) ?_
     exact hD
-  let : Algebra (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) :=
+  let : Algebra (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) :=
     (baseStageMap f J).toAlgebra
-  let : Algebra.FiniteType (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) :=
+  let : Algebra.FiniteType (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) :=
     RingHom.finiteType_algebraMap.mp (baseStageMap_finiteType f hf J)
   exact Scheme.size_Spec_lt_of_finiteType 𝔅.aleph0_lt_cutoff 𝔅.cutoff_isStrongPrelimit
-    (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) hBJ
+    (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) hBJ
 
 /-- The quotient system of the relative completion: its stage at a weak ideal of definition
 `K` is `Spec` of the quotient, mapping to the base through the stage of a weak ideal of
@@ -255,19 +255,19 @@ noncomputable def completionOverQuotientSystem'
     QuotientSystem 𝔅 S hS (TopologicalRing.CompletionOver f) where
   inSite K := by
     let : IsClosedImmersion (Spec.map (CommRingCat.ofHom
-        (quotientStageMap f (sourceWeakIdeal f hB K) K.1
+        (quotientStageMap f (sourceWeakIdeal f hB K) K.val
           (ker_projection_sourceWeakIdeal_le f hB K)))) :=
       IsClosedImmersion.spec_of_surjective _
-        (quotientStageMap_surjective f (sourceWeakIdeal f hB K) K.1
+        (quotientStageMap_surjective f (sourceWeakIdeal f hB K) K.val
           (ker_projection_sourceWeakIdeal_le f hB K))
     exact Scheme.size_lt_of_isClosedImmersion
       (Spec.map (CommRingCat.ofHom
-        (quotientStageMap f (sourceWeakIdeal f hB K) K.1
+        (quotientStageMap f (sourceWeakIdeal f hB K) K.val
           (ker_projection_sourceWeakIdeal_le f hB K))))
       (baseStage_site 𝔅 S hS f hf hD (sourceWeakIdeal f hB K))
   overS K :=
     Spec.map (CommRingCat.ofHom
-      ((quotientStageMap f (sourceWeakIdeal f hB K) K.1
+      ((quotientStageMap f (sourceWeakIdeal f hB K) K.val
         (ker_projection_sourceWeakIdeal_le f hB K)).comp
           (baseStageMap f (sourceWeakIdeal f hB K)))) ≫
       D.overS (sourceWeakIdeal f hB K)
@@ -275,19 +275,19 @@ noncomputable def completionOverQuotientSystem'
     intro K L hKL
     set I := sourceWeakIdeal f hB K with hI
     set I' := sourceWeakIdeal f hB L with hI'
-    have hMI : (weakInf I I').1 ≤ I.1 := inf_le_left
-    have hMI' : (weakInf I I').1 ≤ I'.1 := inf_le_right
+    have hMI : (weakInf I I').val ≤ I.val := inf_le_left
+    have hMI' : (weakInf I I').val ≤ I'.val := inf_le_right
     have hMK : RingHom.ker (TopologicalRing.CompletionOver.projection f (weakInf I I')) ≤
-        K.1 := (TopologicalRing.ker_projection_mono f hMI).trans
+        K.val := (TopologicalRing.ker_projection_mono f hMI).trans
           (ker_projection_sourceWeakIdeal_le f hB K)
     have hML : RingHom.ker (TopologicalRing.CompletionOver.projection f (weakInf I I')) ≤
-        L.1 := (TopologicalRing.ker_projection_mono f hMI').trans
+        L.val := (TopologicalRing.ker_projection_mono f hMI').trans
           (ker_projection_sourceWeakIdeal_le f hB L)
-    set qIK := (quotientStageMap f I K.1
+    set qIK := (quotientStageMap f I K.val
       (ker_projection_sourceWeakIdeal_le f hB K)).comp (baseStageMap f I) with hqIK
-    set qI'L := (quotientStageMap f I' L.1
+    set qI'L := (quotientStageMap f I' L.val
       (ker_projection_sourceWeakIdeal_le f hB L)).comp (baseStageMap f I') with hqI'L
-    set qML := (quotientStageMap f (weakInf I I') L.1 hML).comp
+    set qML := (quotientStageMap f (weakInf I I') L.val hML).comp
       (baseStageMap f (weakInf I I')) with hqML
     have hcompK : (Ideal.Quotient.factor hKL).comp
         (qIK.comp (Ideal.Quotient.factor hMI)) = qML := by ext b; rfl
@@ -336,16 +336,16 @@ noncomputable def completionOverContinuousHomWithCanonicalMap
      overS := by
        intro J K hJK
        set I := sourceWeakIdeal f hB K with hI
-       have hMJ : (weakInf J I).1 ≤ J.1 := inf_le_left
-       have hMI : (weakInf J I).1 ≤ I.1 := inf_le_right
-       have hMK : RingHom.ker (TopologicalRing.CompletionOver.projection f (weakInf J I)) ≤ K.1 :=
+       have hMJ : (weakInf J I).val ≤ J.val := inf_le_left
+       have hMI : (weakInf J I).val ≤ I.val := inf_le_right
+       have hMK : RingHom.ker (TopologicalRing.CompletionOver.projection f (weakInf J I)) ≤ K.val :=
          (TopologicalRing.ker_projection_mono f hMI).trans
            (ker_projection_sourceWeakIdeal_le f hB K)
-       set qJK := Ideal.quotientMap K.1 (TopologicalRing.CompletionOver.canonicalMap f) hJK
+       set qJK := Ideal.quotientMap K.val (TopologicalRing.CompletionOver.canonicalMap f) hJK
          with hqJK
-       set qIK := (quotientStageMap f I K.1
+       set qIK := (quotientStageMap f I K.val
          (ker_projection_sourceWeakIdeal_le f hB K)).comp (baseStageMap f I) with hqIK
-       set qMK := (quotientStageMap f (weakInf J I) K.1 hMK).comp
+       set qMK := (quotientStageMap f (weakInf J I) K.val hMK).comp
          (baseStageMap f (weakInf J I)) with hqMK
        have hcompJ : qJK.comp (Ideal.Quotient.factor hMJ) = qMK := by ext b; rfl
        have hcompI : qIK.comp (Ideal.Quotient.factor hMI) = qMK := by ext b; rfl
@@ -381,8 +381,8 @@ theorem exists_completionOver_quotientSystem
       (g : ContinuousHom D E),
       g.toRingHom = TopologicalRing.CompletionOver.canonicalMap f :=
   ⟨completionOverQuotientSystem' 𝔅 S hS f hf hB D hD,
-    (completionOverContinuousHomWithCanonicalMap 𝔅 S hS f hf hB D hD).1,
-    (completionOverContinuousHomWithCanonicalMap 𝔅 S hS f hf hB D hD).2⟩
+    (completionOverContinuousHomWithCanonicalMap 𝔅 S hS f hf hB D hD).val,
+    (completionOverContinuousHomWithCanonicalMap 𝔅 S hS f hf hB D hD).property⟩
 
 end QuotientSystem
 
@@ -419,32 +419,32 @@ coproduct. -/
 private theorem weakIdealIndex_lt_cutoff_of_largeSite (𝔅 : BigFppfSite.{u})
     {B : Type u} [CommRing B] [TopologicalSpace B]
     (hD : 𝔅.Contains (∐ fun J : TopologicalRing.WeakIdealOfDefinitionIndex B ↦
-      Spec (.of (B ⧸ J.1)))) :
+      Spec (.of (B ⧸ J.val)))) :
     Cardinal.mk (TopologicalRing.WeakIdealOfDefinitionIndex B) < 𝔅.cutoff := by
   classical
   let Y : TopologicalRing.WeakIdealOfDefinitionIndex B → Scheme.{u} :=
-    fun J ↦ Spec (.of (B ⧸ J.1))
+    fun J ↦ Spec (.of (B ⧸ J.val))
   let X := ∐ Y
   have hX : X.size < 𝔅.cutoff := hD
   let U (J : TopologicalRing.WeakIdealOfDefinitionIndex B) : X.affineOpens :=
     ⟨(Sigma.ι Y J).opensRange, isAffineOpen_opensRange (Sigma.ι Y J)⟩
   have hUinj {J K : TopologicalRing.WeakIdealOfDefinitionIndex B}
-      (hJ : J.1 ≠ ⊤) (hK : K.1 ≠ ⊤) (hJK : U J = U K) : J = K := by
+      (hJ : J.val ≠ ⊤) (hK : K.val ≠ ⊤) (hJK : U J = U K) : J = K := by
     by_contra hne
-    have hbot : (U J).1 ⊓ (U K).1 = (⊥ : X.Opens) :=
+    have hbot : (U J).val ⊓ (U K).val = (⊥ : X.Opens) :=
       disjoint_iff.mp (disjoint_opensRange_sigmaι Y J K hne)
-    let : Nontrivial (B ⧸ J.1) := Ideal.Quotient.nontrivial_iff.mpr hJ
+    let : Nontrivial (B ⧸ J.val) := Ideal.Quotient.nontrivial_iff.mpr hJ
     obtain ⟨x⟩ := PrimeSpectrum.nonempty_iff_nontrivial.mpr
-      (inferInstance : Nontrivial (B ⧸ J.1))
-    have hx : (Sigma.ι Y J) x ∈ (U J).1 := (Scheme.Hom.mem_opensRange).2 ⟨x, rfl⟩
-    have hboth : (Sigma.ι Y J) x ∈ (U J).1 ⊓ (U K).1 := ⟨hx, by rwa [← hJK]⟩
+      (inferInstance : Nontrivial (B ⧸ J.val))
+    have hx : (Sigma.ι Y J) x ∈ (U J).val := (Scheme.Hom.mem_opensRange).2 ⟨x, rfl⟩
+    have hboth : (Sigma.ι Y J) x ∈ (U J).val ⊓ (U K).val := ⟨hx, by rwa [← hJK]⟩
     rw [hbot] at hboth
     simp at hboth
   let code (J : TopologicalRing.WeakIdealOfDefinitionIndex B) : Option X.affineOpens :=
-    if J.1 = ⊤ then none else some (U J)
+    if J.val = ⊤ then none else some (U J)
   have hcode : Function.Injective code := by
     intro J K h
-    by_cases hJ : J.1 = ⊤ <;> by_cases hK : K.1 = ⊤
+    by_cases hJ : J.val = ⊤ <;> by_cases hK : K.val = ⊤
     · exact Subtype.ext (hJ.trans hK.symm)
     · simp [code, hJ, hK] at h
     · simp [code, hJ, hK] at h
@@ -470,29 +470,29 @@ private theorem hasLargeSite_completionOver (f : B →+* A)
     {D : QuotientSystem 𝔅 S hS B} (hD : D.HasLargeSite) :
     𝔅.Contains (∐ fun K : TopologicalRing.WeakIdealOfDefinitionIndex
       (TopologicalRing.CompletionOver f) ↦
-      Spec (.of (TopologicalRing.CompletionOver f ⧸ K.1))) := by
+      Spec (.of (TopologicalRing.CompletionOver f ⧸ K.val))) := by
   classical
   let C := TopologicalRing.CompletionOver f
   let I := TopologicalRing.WeakIdealOfDefinitionIndex B
-  let Y : I → Scheme.{u} := fun J ↦ Spec (.of (B ⧸ J.1))
+  let Y : I → Scheme.{u} := fun J ↦ Spec (.of (B ⧸ J.val))
   let X := ∐ Y
   have hX : X.size < 𝔅.cutoff := hD
   have hIcard : Cardinal.mk I < 𝔅.cutoff := weakIdealIndex_lt_cutoff_of_largeSite 𝔅 hD
   have hCstage (J : I) :
       Cardinal.mk (A ⧸ TopologicalRing.extendedIdeal f J) ≤ X.size := by
-    have hbase : Cardinal.mk (B ⧸ J.1) ≤ X.size := by
+    have hbase : Cardinal.mk (B ⧸ J.val) ≤ X.size := by
       let V : X.affineOpens :=
         ⟨(Sigma.ι Y J).opensRange, isAffineOpen_opensRange (Sigma.ι Y J)⟩
-      have hRange : Set.range (Sigma.ι Y J) = Set.range V.1.ι := by ext x; simp [V]
+      have hRange : Set.range (Sigma.ι Y J) = Set.range V.val.ι := by ext x; simp [V]
       have hYsize : (Y J).size ≤ X.size := by
-        rw [Scheme.size_congr (IsOpenImmersion.isoOfRangeEq (Sigma.ι Y J) V.1.ι hRange)]
-        exact Scheme.size_coe_opens_le X V.1
+        rw [Scheme.size_congr (IsOpenImmersion.isoOfRangeEq (Sigma.ι Y J) V.val.ι hRange)]
+        exact Scheme.size_coe_opens_le X V.val
       refine le_trans ?_ hYsize
-      rw [show (Y J) = Spec (.of (B ⧸ J.1)) from rfl, Scheme.size_Spec]
+      rw [show (Y J) = Spec (.of (B ⧸ J.val)) from rfl, Scheme.size_Spec]
       exact le_max_right _ _
-    let : Algebra (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) :=
+    let : Algebra (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) :=
       (baseStageMap f J).toAlgebra
-    let : Algebra.FiniteType (B ⧸ J.1) (A ⧸ TopologicalRing.extendedIdeal f J) :=
+    let : Algebra.FiniteType (B ⧸ J.val) (A ⧸ TopologicalRing.extendedIdeal f J) :=
       RingHom.finiteType_algebraMap.mp (baseStageMap_finiteType f hf J)
     exact (finiteType_cardinal_le_max (baseStageMap f J) inferInstance).trans
       (max_le hbase X.aleph0_le_size)
@@ -523,7 +523,7 @@ private theorem hasLargeSite_completionOver (f : B →+* A)
           Iff.of_eq (congrArg (fun V : Set C ↦ x ∈ V) h))
       _ = 2 ^ Cardinal.mk C := Cardinal.mk_set
   refine lt_of_le_of_lt (AlgebraicGeometry.schemeSize_coproduct_le
-    (fun K : TopologicalRing.WeakIdealOfDefinitionIndex C ↦ Spec (.of (C ⧸ K.1)))
+    (fun K : TopologicalRing.WeakIdealOfDefinitionIndex C ↦ Spec (.of (C ⧸ K.val)))
     (max Cardinal.aleph0 (2 ^ Cardinal.mk C)) (le_max_left _ _)
     (hidx.trans (le_max_right _ _)) ?_) hν
   intro K
@@ -575,18 +575,18 @@ theorem ker_projection_eq_sup {B A : Type u} [CommRing B] [TopologicalSpace B]
     (hLopen : IsOpen (L : Set (TopologicalRing.CompletionOver f)))
     (hL : L ≤ RingHom.ker (TopologicalRing.CompletionOver.projection f J)) :
     RingHom.ker (TopologicalRing.CompletionOver.projection f J) =
-      J.1.map (TopologicalRing.CompletionOver.canonicalMap f) ⊔ L := by
+      J.val.map (TopologicalRing.CompletionOver.canonicalMap f) ⊔ L := by
   refine le_antisymm ?_ (sup_le ?_ hL)
   · rw [TopologicalRing.CompletionOver.ker_projection_eq_closure]
     exact closure_le_sup_of_isOpen _ _ hLopen
   · rw [TopologicalRing.CompletionOver.ker_projection_eq_closure]
     intro x hx
-    have : (J.1.map (TopologicalRing.CompletionOver.canonicalMap f) :
+    have : (J.val.map (TopologicalRing.CompletionOver.canonicalMap f) :
         Set (TopologicalRing.CompletionOver f)) ⊆
-        (Ideal.closure (J.1.map (TopologicalRing.CompletionOver.canonicalMap f)) :
+        (Ideal.closure (J.val.map (TopologicalRing.CompletionOver.canonicalMap f)) :
           Set (TopologicalRing.CompletionOver f)) := by
       simpa only [Ideal.coe_closure] using
-        subset_closure (s := (J.1.map (TopologicalRing.CompletionOver.canonicalMap f) :
+        subset_closure (s := (J.val.map (TopologicalRing.CompletionOver.canonicalMap f) :
           Set (TopologicalRing.CompletionOver f)))
     exact this hx
 
@@ -624,11 +624,11 @@ private theorem isPushout_quotientMap {S T : Type u} [CommRing S] [CommRing T] (
       ∀ a ∈ K, (s.inr.hom.comp (Ideal.Quotient.mk L)) a = 0 := by
     have hJ : J.map φ ≤ RingHom.ker (s.inr.hom.comp (Ideal.Quotient.mk L)) := by
       refine Ideal.map_le_iff_le_comap.mpr fun j hj ↦ ?_
-      show s.inr.hom (Ideal.Quotient.mk L (φ j)) = 0
+      change s.inr.hom (Ideal.Quotient.mk L (φ j)) = 0
       rw [← key _ s.inl s.inr s.condition j,
         Ideal.Quotient.eq_zero_iff_mem.mpr hj, map_zero]
     have hLker : L ≤ RingHom.ker (s.inr.hom.comp (Ideal.Quotient.mk L)) := fun z hz ↦ by
-      show s.inr.hom (Ideal.Quotient.mk L z) = 0
+      change s.inr.hom (Ideal.Quotient.mk L z) = 0
       rw [Ideal.Quotient.eq_zero_iff_mem.mpr hz, map_zero]
     exact fun a ha ↦ hK.trans (sup_le hJ hLker) ha
   refine IsPushout.of_isColimit (Limits.PushoutCocone.IsColimit.mk hcomm
@@ -660,10 +660,10 @@ private theorem isPullback_specMap_quotientMap {S T : Type u} [CommRing S] [Comm
 the projection of the relative completion at `J`. -/
 theorem le_comap_ker_projection {B A : Type u} [CommRing B] [TopologicalSpace B]
     [CommRing A] (f : B →+* A) (J : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    J.1 ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f)
+    J.val ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f)
       (RingHom.ker (TopologicalRing.CompletionOver.projection f J)) := by
   intro b hb
-  show TopologicalRing.CompletionOver.projection f J
+  change TopologicalRing.CompletionOver.projection f J
     (TopologicalRing.CompletionOver.canonicalMap f b) = 0
   rw [TopologicalRing.CompletionOver.projection_canonicalMap]
   exact Ideal.Quotient.eq_zero_iff_mem.mpr (Ideal.mem_map_of_mem f hb)
@@ -676,7 +676,7 @@ theorem isPullback_specMap_kerProjection {B A : Type u} [CommRing B]
     [TopologicalSpace B] [CommRing A] (f : B →+* A)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B)
     {M : Ideal B} {L : Ideal (TopologicalRing.CompletionOver f)}
-    (hMJ : M ≤ J.1) (hLopen : IsOpen (L : Set (TopologicalRing.CompletionOver f)))
+    (hMJ : M ≤ J.val) (hLopen : IsOpen (L : Set (TopologicalRing.CompletionOver f)))
     (hLK : L ≤ RingHom.ker (TopologicalRing.CompletionOver.projection f J))
     (hML : M ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) L) :
     IsPullback
@@ -780,10 +780,10 @@ variable {A : Type u} [CommRing A] [TopologicalSpace A]
 inclusion, the intersection of two of them being one. -/
 private theorem isDirected_weakIdeals :
     IsDirected (OrderDual (TopologicalRing.WeakIdealOfDefinitionIndex A)) (· ≤ ·) := by
-  refine ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.1 ⊓ K.1,
-    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 K.2.1⟩, ?_, ?_⟩⟩
-  · exact (inf_le_left : (J.1 : Ideal A) ⊓ K.1 ≤ J.1)
-  · exact (inf_le_right : (J.1 : Ideal A) ⊓ K.1 ≤ K.1)
+  refine ⟨fun J K ↦ ⟨OrderDual.toDual ⟨J.val ⊓ K.val,
+    TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property K.property.1⟩, ?_, ?_⟩⟩
+  · exact (inf_le_left : (J.val : Ideal A) ⊓ K.val ≤ J.val)
+  · exact (inf_le_right : (J.val : Ideal A) ⊓ K.val ≤ K.val)
 
 /-- The transition morphisms of the canonical diagram of a formal spectrum are
 monomorphisms: the transition ring maps are surjective. -/
@@ -792,10 +792,10 @@ private theorem mono_formalSpectrumDiagram_map (D : QuotientSystem 𝔅 S hS A)
     Mono ((formalSpectrumDiagram D).map v) := by
   have hclosed : IsClosedImmersion ((BigFppfOver.toScheme 𝔅 S hS).map
       ((BigAffineFppf.inclusion 𝔅 S hS).map (D.diagram.map v))) := by
-    show IsClosedImmersion (Spec.map (CommRingCat.ofHom
-      (Ideal.Quotient.factor (show (K.1 : Ideal A) ≤ J.1 from leOfHom v))))
+    change IsClosedImmersion (Spec.map (CommRingCat.ofHom
+      (Ideal.Quotient.factor (show (K.val : Ideal A) ≤ J.val from leOfHom v))))
     exact IsClosedImmersion.spec_of_surjective _
-      (Ideal.Quotient.factor_surjective (show (K.1 : Ideal A) ≤ J.1 from leOfHom v))
+      (Ideal.Quotient.factor_surjective (show (K.val : Ideal A) ≤ J.val from leOfHom v))
   have hm : Mono ((BigFppfOver.toScheme 𝔅 S hS).map
       ((BigAffineFppf.inclusion 𝔅 S hS).map (D.diagram.map v))) := by
     let _ := hclosed
@@ -852,7 +852,7 @@ relative completion at that same ideal. -/
 theorem le_comap_kerProjectionIdeal (g : ContinuousHom D E)
     (hg : g.toRingHom = TopologicalRing.CompletionOver.canonicalMap f)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B) :
-    J.1 ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).1 := by
+    J.val ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).val := by
   rw [hg]
   exact le_comap_ker_projection f J
 
@@ -863,10 +863,10 @@ private theorem quotientMap_toRingHom_eq (g : ContinuousHom D E)
     (hg : g.toRingHom = TopologicalRing.CompletionOver.canonicalMap f)
     {J : TopologicalRing.WeakIdealOfDefinitionIndex B}
     {L : TopologicalRing.WeakIdealOfDefinitionIndex (TopologicalRing.CompletionOver f)}
-    (h : J.1 ≤ Ideal.comap g.toRingHom L.1)
-    (h' : J.1 ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) L.1) :
-    Ideal.quotientMap L.1 g.toRingHom h =
-      Ideal.quotientMap L.1 (TopologicalRing.CompletionOver.canonicalMap f) h' := by
+    (h : J.val ≤ Ideal.comap g.toRingHom L.val)
+    (h' : J.val ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) L.val) :
+    Ideal.quotientMap L.val g.toRingHom h =
+      Ideal.quotientMap L.val (TopologicalRing.CompletionOver.canonicalMap f) h' := by
   refine RingHom.ext fun x ↦ ?_
   obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
   simp [Ideal.quotientMap_mk, hg]
@@ -877,19 +877,19 @@ private theorem isPullback_specMap_stage (g : ContinuousHom D E)
     (hg : g.toRingHom = TopologicalRing.CompletionOver.canonicalMap f)
     (J M : TopologicalRing.WeakIdealOfDefinitionIndex B)
     (L : TopologicalRing.WeakIdealOfDefinitionIndex (TopologicalRing.CompletionOver f))
-    (hMJ : M.1 ≤ J.1) (hLK : L.1 ≤ (kerProjectionIdeal f J).1)
-    (hML : M.1 ≤ Ideal.comap g.toRingHom L.1)
-    (hJK : J.1 ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).1) :
+    (hMJ : M.val ≤ J.val) (hLK : L.val ≤ (kerProjectionIdeal f J).val)
+    (hML : M.val ≤ Ideal.comap g.toRingHom L.val)
+    (hJK : J.val ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).val) :
     IsPullback (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hLK)))
       (Spec.map (CommRingCat.ofHom
-        (Ideal.quotientMap (kerProjectionIdeal f J).1 g.toRingHom hJK)))
-      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.1 g.toRingHom hML)))
+        (Ideal.quotientMap (kerProjectionIdeal f J).val g.toRingHom hJK)))
+      (Spec.map (CommRingCat.ofHom (Ideal.quotientMap L.val g.toRingHom hML)))
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hMJ))) := by
-  have hMLc : M.1 ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) L.1 := by
+  have hMLc : M.val ≤ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) L.val := by
     rw [← hg]; exact hML
   rw [quotientMap_toRingHom_eq f g hg hJK (le_comap_ker_projection f J),
     quotientMap_toRingHom_eq f g hg hML hMLc]
-  exact isPullback_specMap_kerProjection f J hMJ L.2.1 hLK hMLc
+  exact isPullback_specMap_kerProjection f J hMJ L.property.1 hLK hMLc
 
 /-- The affine base-change square of the relative completion, transported into the fppf
 sheaves: for `L` inside `ker (A^ → A / JA)` and `M ⊆ J` mapping into `L`, the stage of
@@ -898,9 +898,9 @@ private theorem isPullback_sheaf_stage (g : ContinuousHom D E)
     (hg : g.toRingHom = TopologicalRing.CompletionOver.canonicalMap f)
     (J M : TopologicalRing.WeakIdealOfDefinitionIndex B)
     (L : TopologicalRing.WeakIdealOfDefinitionIndex (TopologicalRing.CompletionOver f))
-    (hMJ : M.1 ≤ J.1) (hLK : L.1 ≤ (kerProjectionIdeal f J).1)
-    (hML : M.1 ≤ Ideal.comap g.toRingHom L.1)
-    (hJK : J.1 ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).1) :
+    (hMJ : M.val ≤ J.val) (hLK : L.val ≤ (kerProjectionIdeal f J).val)
+    (hML : M.val ≤ Ideal.comap g.toRingHom L.val)
+    (hJK : J.val ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).val) :
     IsPullback ((siteSheaf 𝔅 S hS).map (E.transition hLK))
       ((siteSheaf 𝔅 S hS).map (g.stageMap J (kerProjectionIdeal f J) hJK))
       ((siteSheaf 𝔅 S hS).map (g.stageMap M L hML))
@@ -924,7 +924,7 @@ private theorem exists_factor_stage_pullback
     (hB : TopologicalRing.IsWeaklyAdmissible B) (g : ContinuousHom D E)
     (hg : g.toRingHom = TopologicalRing.CompletionOver.canonicalMap f)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B)
-    (hJK : J.1 ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).1)
+    (hJK : J.val ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).val)
     (θ : (siteSheaf 𝔅 S hS).obj (E.stage (kerProjectionIdeal f J)) ⟶
       pullback (formalSpectrumInclusion D (OrderDual.toDual J)) (formalSpectrumMap hB g))
     (hθfst : θ ≫ pullback.fst (formalSpectrumInclusion D (OrderDual.toDual J))
@@ -940,21 +940,21 @@ private theorem exists_factor_stage_pullback
       (formalSpectrumInclusion E L) := by
   classical
   let L' : TopologicalRing.WeakIdealOfDefinitionIndex (TopologicalRing.CompletionOver f) :=
-    ⟨(L.1 : Ideal (TopologicalRing.CompletionOver f)) ⊓ (kerProjectionIdeal f J).1,
-      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right L.2
-        (kerProjectionIdeal f J).2.1⟩
-  have hL'L : L'.1 ≤ (L.1 : Ideal (TopologicalRing.CompletionOver f)) := inf_le_left
-  have hL'K : L'.1 ≤ (kerProjectionIdeal f J).1 := inf_le_right
+    ⟨(L.val : Ideal (TopologicalRing.CompletionOver f)) ⊓ (kerProjectionIdeal f J).val,
+      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right L.property
+        (kerProjectionIdeal f J).property.1⟩
+  have hL'L : L'.val ≤ (L.val : Ideal (TopologicalRing.CompletionOver f)) := inf_le_left
+  have hL'K : L'.val ≤ (kerProjectionIdeal f J).val := inf_le_right
   have hMopen : IsOpen ((Ideal.comap
-      (TopologicalRing.CompletionOver.canonicalMap f) L'.1 : Ideal B) : Set B) := by
-    show IsOpen (TopologicalRing.CompletionOver.canonicalMap f ⁻¹'
-      (L'.1 : Set (TopologicalRing.CompletionOver f)))
-    exact L'.2.1.preimage (TopologicalRing.continuous_canonicalMap f)
+      (TopologicalRing.CompletionOver.canonicalMap f) L'.val : Ideal B) : Set B) := by
+    change IsOpen (TopologicalRing.CompletionOver.canonicalMap f ⁻¹'
+      (L'.val : Set (TopologicalRing.CompletionOver f)))
+    exact L'.property.1.preimage (TopologicalRing.continuous_canonicalMap f)
   let M : TopologicalRing.WeakIdealOfDefinitionIndex B :=
-    ⟨J.1 ⊓ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) L'.1,
-      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.2 hMopen⟩
-  have hMJ : M.1 ≤ J.1 := inf_le_left
-  have hML : M.1 ≤ Ideal.comap g.toRingHom L'.1 := by
+    ⟨J.val ⊓ Ideal.comap (TopologicalRing.CompletionOver.canonicalMap f) L'.val,
+      TopologicalRing.isWeakIdealOfDefinition_inf_of_isOpen_right J.property hMopen⟩
+  have hMJ : M.val ≤ J.val := inf_le_left
+  have hML : M.val ≤ Ideal.comap g.toRingHom L'.val := by
     rw [hg]
     exact inf_le_right
   have HQ := isPullback_sheaf_stage f g hg J M L' hMJ hL'K hML hJK
@@ -1033,7 +1033,7 @@ theorem isPullback_formalSpectrumMap_kerProjection
     (hB : TopologicalRing.IsWeaklyAdmissible B) (g : ContinuousHom D E)
     (hg : g.toRingHom = TopologicalRing.CompletionOver.canonicalMap f)
     (J : TopologicalRing.WeakIdealOfDefinitionIndex B)
-    (hJK : J.1 ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).1) :
+    (hJK : J.val ≤ Ideal.comap g.toRingHom (kerProjectionIdeal f J).val) :
     IsPullback
       ((Sheaf.sheafifiedYoneda (BigFppfOver.topology 𝔅 S hS)).map
         ((BigAffineFppf.inclusion 𝔅 S hS).map

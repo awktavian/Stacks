@@ -78,7 +78,7 @@ limits over the level filtration of a Čech system; **those two complexes are id
 constructing the Čech system of the cover and `...SmallSite.restrictOrdCechComplexIso`.  And of
 the remark's other inputs, [Stacks, Tag 07JH] and [Stacks, Tag 07LG] are proved elsewhere, as
 `...SmallSite.crystalPairFunctor_isEquivalence` and
-`...SmallSite.crystalPairDeRhamComplex_computesCohomology`.
+`...SmallSite.crystalPairDeRhamDerivedPlusIso`.
 A note here used to count [Stacks, Tag 07LM] with them; that is no longer the state of the
 library — its vanishing clause is `...SmallSite.vanishing07LM` of
 `StacksFrontier/AlgebraicGeometry/Crystalline/SmallSite/Vanishing07LMProof.lean`, proved for every
@@ -94,6 +94,13 @@ still unavailable at a general crystal: the complex `F ⊗ Ω^*_{X/S}` is constr
 * [Stacks Project, Tag 03F7](https://stacks.math.columbia.edu/tag/03F7)
 * [Stacks Project, Tag 07MN](https://stacks.math.columbia.edu/tag/07MN)
 -/
+
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
 
 @[expose] public section
 
@@ -159,6 +166,11 @@ section Complexes
 
 variable {ι : Type w} [LinearOrder ι] (V : ι → A.obj.thickening.target.scheme.Opens)
   (F : (CrystallineThickening S)ᵒᵖ ⥤ AddCommGrpCat.{max w w'})
+
+/-- The products indexed by `Type w` in `AddCommGrpCat.{max w w'}`, supplied directly: instance
+search for them times out. -/
+local instance : HasProducts.{w} AddCommGrpCat.{max w w'} := ⟨fun _ =>
+  AddCommGrpCat.hasLimitsOfSize.{w, max w w', w}.has_limits_of_shape _⟩
 
 /-- **The full Čech cochain complex of a restriction cover of an object of `Cris(X/S)`**: in
 degree `p` the product, over all `(p+1)`-tuples `t` of indices, of the sections of `F` over

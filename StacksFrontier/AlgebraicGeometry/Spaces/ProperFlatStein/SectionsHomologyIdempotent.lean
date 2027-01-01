@@ -36,20 +36,21 @@ idempotent endomorphisms are `0` and `1`.  The adjunction `q^* ⊣ q_*` then car
 `q_*(e ·) ∈ {0, 1}` to `e · ∈ {0, 1}`, read against the adjoint of `q^* 𝒪_T ≅ 𝒪_Q`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space.ProperFlatStein
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -95,34 +96,35 @@ zero, for the structure sheaf). -/
 theorem isCoherent_modulePushforward_structureModule (hq : IsProper B S hS q.hom) :
     IsCoherent B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)
       ((modulePushforward B S hS q).obj (structureModule Q)) := by
-  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Q.1 Q.2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B S hS Q.obj Q.property)
   let := HasDerivedCategory.standard
     (Modules.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T))
   have : (modulePushforward B S hS q).IsRightAdjoint := ⟨_, ⟨modulePullbackAdjunction B S hS q⟩⟩
   have := Functor.additive_of_preserves_binary_products (modulePushforward B S hS q)
   have hZ := B.contains_terminal
   have hQN := isNoetherian_of_isProper_of_isAffine B S hS q hZ hq
-  have : Fact (HasEtaleLocalProperty B S hS Q.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
+  have : Fact (HasEtaleLocalProperty B S hS Q.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :=
     ⟨hQN.2.2⟩
   have hTN := isNoetherian_yoneda_of_isAffine B S hS (T := T) hZ
   have hlft : IsLocallyOfFiniteType B S hS q.hom := hq.2.1.1
-  have hcoh : IsCoherent B S hS Q.1 Q.2 (structureModule Q) := isCoherent_structureSheaf B S hS _ _
+  have hcoh : IsCoherent B S hS Q.obj Q.property (structureModule
+      Q) := isCoherent_structureSheaf B S hS _ _
   have : SheafOfModules.IsCoherentOnSite (structureModule Q) := hcoh.toIsCoherentOnSite
   have := isFiniteTypeOnSite_of_isCoherentOnSite B S hS Q (structureModule Q)
-  have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS (X := Q.1) Q.2
+  have hcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS (X := Q.obj) Q.property
     (structureModule Q)
-  have hsupp : HasProperSupport B S hS Q.2 (isAlgebraicSpace_yoneda B S hS T) q.hom hlft
+  have hsupp : HasProperSupport B S hS Q.property (isAlgebraicSpace_yoneda B S hS T) q.hom hlft
       ((SheafOfModules.toSheaf _).obj (structureModule Q)) :=
     ⟨hcl, isProper_comp B S hS
-      (isAlgebraicSpace_reducedClosedSubspace B S hS Q.1 Q.2 _ hcl) Q.2
+      (isAlgebraicSpace_reducedClosedSubspace B S hS Q.obj Q.property _ hcl) Q.property
       (isAlgebraicSpace_yoneda B S hS T) _ q.hom
-      (isProper_ι_reducedClosedSubspace B S hS Q.1 Q.2 _ hcl) hq⟩
+      (isProper_ι_reducedClosedSubspace B S hS Q.obj Q.property _ hcl) hq⟩
   have hb := derivedCategoryBBounded_derivedModulePushforward_single B S hS q hlft hTN.2.2 hTN.1
     (structureModule Q) hcoh hsupp
   have h0 : IsCoherent B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T)
       ((DerivedCategory.homologyFunctor _ 0).obj
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS q)).obj
-          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Q.1 Q.2) 0).obj
+          ((DerivedCategory.singleFunctor (Modules.{u, u} B S hS Q.obj Q.property) 0).obj
             (structureModule Q)))) := hb.2 0
   refine isCoherent_of_iso B S hS (isAlgebraicSpace_yoneda B S hS T) ?_ h0
   exact (DerivedCategory.homologyFunctor _ 0).mapIso
@@ -153,17 +155,17 @@ variable {T : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj T
 
 /-- If multiplication by `e` on `𝒪_Q` is `m`, then `m` sends the section `1` over `U` to `e`. -/
 private theorem globalFunctionsAt_mul_one_eq_of_globalFunctionsSmul_eq
-    (e : globalFunctions' B S hS Q.1) (m : structureModule Q ⟶ structureModule Q)
+    (e : globalFunctions' B S hS Q.obj) (m : structureModule Q ⟶ structureModule Q)
     (h : globalFunctionsSmul B S hS e (structureModule Q) = m) (U) :
     globalFunctionsAt B S hS e U * 1 = m.val.app U
       (show ((structureModule Q).val.obj U : Type u) from
         (1 : (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS Q.1 Q.2).O).obj.obj U)) := by
+          (smallEtaleRingedSite B S hS Q.obj Q.property).O).obj.obj U)) := by
   subst h
   rfl
 
 /-- Multiplication by a global function `e` on `𝒪_Q` is zero only for `e = 0`. -/
-theorem eq_zero_of_globalFunctionsSmul_eq_zero (e : globalFunctions' B S hS Q.1)
+theorem eq_zero_of_globalFunctionsSmul_eq_zero (e : globalFunctions' B S hS Q.obj)
     (h : globalFunctionsSmul B S hS e (structureModule Q) = 0) : e = 0 := by
   refine Subtype.ext (funext fun U => ?_)
   have h1 := globalFunctionsAt_mul_one_eq_of_globalFunctionsSmul_eq B S hS e _ h U
@@ -171,7 +173,7 @@ theorem eq_zero_of_globalFunctionsSmul_eq_zero (e : globalFunctions' B S hS Q.1)
   exact h1
 
 /-- Multiplication by a global function `e` on `𝒪_Q` is the identity only for `e = 1`. -/
-theorem eq_one_of_globalFunctionsSmul_eq_id (e : globalFunctions' B S hS Q.1)
+theorem eq_one_of_globalFunctionsSmul_eq_id (e : globalFunctions' B S hS Q.obj)
     (h : globalFunctionsSmul B S hS e (structureModule Q) = 𝟙 _) : e = 1 := by
   refine Subtype.ext (funext fun U => ?_)
   have h1 := globalFunctionsAt_mul_one_eq_of_globalFunctionsSmul_eq B S hS e _ h U
@@ -206,14 +208,14 @@ most one**, for `q : Q ⟶ h_T` proper over an affine `T` whose ring of function
 field. -/
 theorem isIdempotentElem_eq_zero_or_one_of_finrank_le_one
     (hK : IsField Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)) (hq : IsProper B S hS q.hom)
-    (F : Modules.{u, u} B S hS Q.1 Q.2) (eF : F ≅ structureModule Q)
+    (F : Modules.{u, u} B S hS Q.obj Q.property) (eF : F ≅ structureModule Q)
     (hrank : Module.finrank Γ((BigFppfOver.toScheme B S hS).obj T, ⊤)
       ((@DerivedCategory.homologyFunctor (ModuleCat.{u} Γ((BigFppfOver.toScheme B S hS).obj T, ⊤))
         _ _ (HasDerivedCategory.standard _) 0).obj
       ((representedAffineDerivedSections B S hS T).obj
         ((derivedModulePushforward B S hS q).obj
           ((@DerivedCategory.singleFunctor _ _ _ (HasDerivedCategory.standard _) 0).obj F)))) ≤ 1)
-    (e : globalFunctions' B S hS Q.1) (he : IsIdempotentElem e) : e = 0 ∨ e = 1 := by
+    (e : globalFunctions' B S hS Q.obj) (he : IsIdempotentElem e) : e = 0 ∨ e = 1 := by
   have : (modulePushforward B S hS q).IsRightAdjoint := ⟨_, ⟨modulePullbackAdjunction B S hS q⟩⟩
   have := Functor.additive_of_preserves_binary_products (modulePushforward B S hS q)
   let : Field Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) := hK.toField
@@ -246,7 +248,7 @@ theorem isIdempotentElem_eq_zero_or_one_of_finrank_le_one
       (representedAffineSections B S hS T).map ((modulePushforward B S hS q).map c) →
         globalFunctionsSmul B S hS e (structureModule Q) = c := fun c h => by
     have h' := hfaith _ _ h
-    refine (cancel_epi (modulePullbackUnitIso B S hS q).hom).1
+    refine (Iso.cancel_iso_hom_left (modulePullbackUnitIso B S hS q) _ _).1
       (((modulePullbackAdjunction B S hS q).homEquiv _ _).injective ?_)
     rw [Adjunction.homEquiv_naturality_right, Adjunction.homEquiv_naturality_right, h']
   rcases hL with h0 | h1

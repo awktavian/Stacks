@@ -40,7 +40,7 @@ the middle square `Φ₂ ≫ Θ = Ψ` and the target square `K₂ ≫ Ψ ≫ T�
 heterogeneously equal to those of the source square, `p^*a ≫ χ = p^*b`. -/
 theorem modulePullback_map_comp_eq_of_shaped_squares {B : BigFppfSite.{u}} {S : Scheme.{u}}
     {hS : B.Contains S} {T F : BigFppfOver B S hS} {L P : AlgebraicSpaces B S hS}
-    {b' : representedAlgebraicSpace B S hS F ⟶ P} {Ms Tm : Modules.{u, u} B S hS P.1 P.2}
+    {b' : representedAlgebraicSpace B S hS F ⟶ P} {Ms Tm : Modules.{u, u} B S hS P.obj P.property}
     {N Ns : (SheafOfModules.isQuasicoherent
       ((BigFppfOver.toScheme B S hS).obj F).ringCatSheaf).FullSubcategory}
     {ψP : Ms ⟶ Tm}
@@ -59,7 +59,7 @@ theorem modulePullback_map_comp_eq_of_shaped_squares {B : BigFppfSite.{u}} {S : 
     (hJ : J = modulePullbackCompTransportIso A r (representedSpaceMap B S hS c) b' hab Tm ≪≫
       (modulePullback B S hS (representedSpaceMap B S hS c)).mapIso E₀ ≪≫
         modulePullbackRepresentedQuasicoherentIso B S hS c N)
-    {X₀ X₁ : Modules.{u, u} B S hS L.1 L.2}
+    {X₀ X₁ : Modules.{u, u} B S hS L.obj L.property}
     {pre₁ : X₀ ⟶ X₁} {pre₂ : X₁ ⟶ (modulePullback B S hS r).obj Ms}
     (PL : X₀ ⟶ (modulePullback B S hS r).obj Tm)
     (hPL : PL = pre₁ ≫ pre₂ ≫ (modulePullback B S hS r).map ψP)
@@ -92,8 +92,8 @@ theorem modulePullback_map_comp_eq_of_shaped_squares {B : BigFppfSite.{u}} {S : 
     {B₂ : BigFppfSite.{u}} (hB : B = B₂) {S₂ : Scheme.{u}} (hSS : S = S₂)
     {hS₂ : B₂.Contains S₂}
     {Y₂ X₂ : AlgebraicSpaces B₂ S₂ hS₂} (p₂ : Y₂ ⟶ X₂)
-    {G₂ M₂ N₂ H₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.1 X₂.2}
-    {E₂ F₂ C₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.1 Y₂.2}
+    {G₂ M₂ N₂ H₂ I₂ : Modules.{u, u} B₂ S₂ hS₂ X₂.obj X₂.property}
+    {E₂ F₂ C₂ : Modules.{u, u} B₂ S₂ hS₂ Y₂.obj Y₂.property}
     (a₂ : G₂ ⟶ H₂) {e₂ : G₂ ⟶ M₂} {i₂ : M₂ ⟶ N₂} {m₂ : N₂ ⟶ H₂} (ha : a₂ = e₂ ≫ i₂ ≫ m₂)
     (b₂ : G₂ ⟶ I₂)
     (χ₂ : (modulePullback B₂ S₂ hS₂ p₂).obj H₂ ⟶ (modulePullback B₂ S₂ hS₂ p₂).obj I₂)

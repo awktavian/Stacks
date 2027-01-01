@@ -99,9 +99,6 @@ namespace Stacks.AlgebraicGeometry.ProjConeTwist
 universe u
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-  PresheafOfModules.presheaf SheafOfModules.toSheaf
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 variable {A : Type u} {σ : Type u} [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
   (𝒜 : ℕ → σ) [GradedRing 𝒜] {f g : A}
@@ -118,7 +115,7 @@ theorem basicOpen_psi_le {d e : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) (hg : g �
     (hfg : ProjectiveSpectrum.basicOpen 𝒜 g ≤ ProjectiveSpectrum.basicOpen 𝒜 f) :
     ProjectiveSpectrum.basicOpen (grading 𝒜) (psi 𝒜 g) ≤
       ProjectiveSpectrum.basicOpen (grading 𝒜) (psi 𝒜 f) := by
-  show AlgebraicGeometry.Proj.basicOpen (grading 𝒜) (psi 𝒜 g) ≤
+  change AlgebraicGeometry.Proj.basicOpen (grading 𝒜) (psi 𝒜 g) ≤
     AlgebraicGeometry.Proj.basicOpen (grading 𝒜) (psi 𝒜 f)
   rw [← pi_preimage_basicOpen 𝒜 f d hf hd, ← pi_preimage_basicOpen 𝒜 g e hg he]
   exact fun x hx => hfg hx
@@ -265,8 +262,8 @@ def coneTwistStandardOpenApp (m : ℕ) (p : PositiveElem 𝒜) :
         (op (positiveBasicOpen 𝒜 p)) ⟶
       (Stacks.Morphisms.pushforwardStructureSheaf (pi 𝒜)).val.obj
         (op (positiveBasicOpen 𝒜 p)) :=
-  coneTwistApp 𝒜 m (Classical.choose p.2) (Classical.choose_spec p.2).2
-    (Classical.choose_spec p.2).1
+  coneTwistApp 𝒜 m (Classical.choose p.property) (Classical.choose_spec p.property).2
+    (Classical.choose_spec p.property).1
 
 /-- The local data of the degreewise inclusion: the maps on the sections over the
 positive-degree standard opens, together with their compatibility with restriction. -/
@@ -275,8 +272,9 @@ def coneTwistStandardOpenHomData (m : ℕ) :
       (Stacks.Morphisms.pushforwardStructureSheaf (pi 𝒜)) where
   app := coneTwistStandardOpenApp 𝒜 m
   app_restrict p q h s :=
-    coneTwistApp_restrict 𝒜 m (Classical.choose_spec p.2).2 (Classical.choose_spec p.2).1
-      (Classical.choose_spec q.2).2 (Classical.choose_spec q.2).1 h s
+    coneTwistApp_restrict 𝒜 m (Classical.choose_spec p.property).2
+        (Classical.choose_spec p.property).1
+      (Classical.choose_spec q.property).2 (Classical.choose_spec q.property).1 h s
 
 /-- The degreewise inclusion `𝒪_P(m) ⟶ π_* 𝒪_L`, for `m ≥ 0`: the morphism of sheaves of
 `𝒪_P`-modules glued from the local maps over the standard opens of positive-degree homogeneous
@@ -289,14 +287,39 @@ def coneTwistHom (m : ℕ) :
   homOfStandardOpenHomData 𝒜 (ProjectiveSpectrum.Proj.twistGrading (S := A) 𝒜 (m : ℤ))
     (Stacks.Morphisms.pushforwardStructureSheaf (pi 𝒜)) (coneTwistStandardOpenHomData 𝒜 m)
 
+/-- A morphism out of the `m`-th twist which is the morphism glued from standard-open data
+takes, on the standard open of a positive-degree homogeneous element, the value of the data there.
+Stated for a variable morphism: the glued morphism is then never evaluated, and only its
+definition is compared with the given morphism. -/
+theorem app_positiveBasicOpen_of_eq_homOfStandardOpenHomData (m : ℕ)
+    {G : SheafOfModules.{u}
+      ((sheafCompose (Opens.grothendieckTopology (ProjectiveSpectrum.top 𝒜))
+        (forget₂ CommRingCat.{u} RingCat.{u})).obj (ProjectiveSpectrum.Proj.structureSheaf 𝒜))}
+    {D : StandardOpenHomData 𝒜 (ProjectiveSpectrum.Proj.twistGrading (S := A) 𝒜 (m : ℤ)) G}
+    {φ : ProjectiveSpectrum.Proj.twistingSheaf 𝒜 (m : ℤ) ⟶ G}
+    (hφ : φ = homOfStandardOpenHomData 𝒜 _ G D) (p : PositiveElem 𝒜) :
+    φ.val.app (op (positiveBasicOpen 𝒜 p)) = D.app p := by
+  subst hφ
+  exact homOfStandardOpenHomData_app 𝒜 _ G D p
+
+/-- `app_positiveBasicOpen_of_eq_homOfStandardOpenHomData` with the standard open written as
+`ProjectiveSpectrum.basicOpen`. -/
+theorem app_basicOpen_of_eq_homOfStandardOpenHomData (m : ℕ)
+    {G : SheafOfModules.{u}
+      ((sheafCompose (Opens.grothendieckTopology (ProjectiveSpectrum.top 𝒜))
+        (forget₂ CommRingCat.{u} RingCat.{u})).obj (ProjectiveSpectrum.Proj.structureSheaf 𝒜))}
+    {D : StandardOpenHomData 𝒜 (ProjectiveSpectrum.Proj.twistGrading (S := A) 𝒜 (m : ℤ)) G}
+    {φ : ProjectiveSpectrum.Proj.twistingSheaf 𝒜 (m : ℤ) ⟶ G}
+    (hφ : φ = homOfStandardOpenHomData 𝒜 _ G D) {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
+    φ.val.app (op (ProjectiveSpectrum.basicOpen 𝒜 f)) = D.app ⟨f, d, hd, hf⟩ :=
+  app_positiveBasicOpen_of_eq_homOfStandardOpenHomData 𝒜 m hφ ⟨f, d, hd, hf⟩
+
 /-- The glued morphism restricts on a standard open to the local degreewise inclusion. -/
 @[stacks 0EKG "the global degreewise inclusion restricts on each standard open to the local one"]
 theorem coneTwistHom_app (m : ℕ) {d : ℕ} (hf : f ∈ 𝒜 d) (hd : 0 < d) :
     (coneTwistHom 𝒜 m).val.app (op (ProjectiveSpectrum.basicOpen 𝒜 f)) =
       coneTwistApp 𝒜 m d hf hd :=
-  (homOfStandardOpenHomData_app 𝒜 (ProjectiveSpectrum.Proj.twistGrading (S := A) 𝒜 (m : ℤ))
-      (Stacks.Morphisms.pushforwardStructureSheaf (pi 𝒜)) (coneTwistStandardOpenHomData 𝒜 m)
-      ⟨f, d, hd, hf⟩).trans
+  (app_basicOpen_of_eq_homOfStandardOpenHomData 𝒜 m (φ := coneTwistHom 𝒜 m) rfl hf hd).trans
     (coneTwistApp_degree_indep 𝒜 m _ _ hf hd)
 
 /-- The inclusion of each homogeneous piece of `⨁_{m ≥ 0} 𝒪_P(m)` in `π_* 𝒪_L`: the glued

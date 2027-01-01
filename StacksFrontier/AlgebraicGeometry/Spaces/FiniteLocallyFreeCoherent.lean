@@ -451,7 +451,7 @@ theorem isFiniteType_of_isFiniteLocallyFreeOnSite (M : Modules.{u, m} B S hS F h
       SheafOfModules.IsFiniteFree
         (((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O)).over A)
           (M.over A)},
-    Subtype.val, ?_, fun A => exists_generates_of_isFiniteFree_over A.2⟩
+    Subtype.val, ?_, fun A => exists_generates_of_isFiniteFree_over A.property⟩
   intro Z
   obtain ⟨I, V, f, hcov, hfree⟩ := hflf Z
   refine (smallEtaleRingedSite B S hS F hF).J.superset_covering ?_ hcov

@@ -133,7 +133,7 @@ theorem restrictPullIso_pullSection (m : ℕ) (y : Γ(natTensorPow L m, U))
     (pullbackNatTensorPowIso j ((Scheme.Modules.pullback U.ι).obj L) m) ⊤
     (Scheme.Modules.pullbackSection j _ ⊤ ⊤ hj (restrictPowSection L U m y))
   refine Eq.trans ?_ h5
-  show ((Scheme.Modules.pullbackComp j U.ι).hom.app F).val.app (op ⊤)
+  change ((Scheme.Modules.pullbackComp j U.ι).hom.app F).val.app (op ⊤)
       (((Scheme.Modules.pullback j).map
         ((powCompare ((Scheme.Modules.pullback U.ι).obj L) m).hom ≫
           (Stacks.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom U.ι) L
@@ -250,14 +250,15 @@ theorem coveringOpen_eq_top_of_family (ψ : GradedSections 𝒜 M) {k : ℕ} (hk
     rw [hgen]; trivial
   obtain ⟨g, hg⟩ := Opens.mem_iSup.mp hx
   have h1 := Stacks.Ample.nonvanishingLocus_congr (Φ 1)
-    (ψ.toFun (1 * k) ⟨(g : R) ^ 1, Stacks.MorphismToProj.HomogeneousRatios.pow_mem g.2 1⟩)
+    (ψ.toFun (1 * k) ⟨(g : R) ^ 1, Stacks.MorphismToProj.HomogeneousRatios.pow_mem g.property 1⟩)
   rw [hΦ] at h1
   have hT : nonvanishingOpen Y (natTensorPow M k) (ψ.toFun k g)
-      = nonvanishingOpen Y (natTensorPow N 1) (χ.pow g.2 1) :=
-    (ψ.nonvanishingOpen_congr g.2 (Stacks.MorphismToProj.HomogeneousRatios.pow_mem g.2 1)
+      = nonvanishingOpen Y (natTensorPow N 1) (χ.pow g.property 1) :=
+    (ψ.nonvanishingOpen_congr g.property
+        (Stacks.MorphismToProj.HomogeneousRatios.pow_mem g.property 1)
       (one_mul k).symm (pow_one _).symm).trans (Opens.ext h1.symm)
-  refine ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.2 hk ?_
-  show x ∈ nonvanishingOpen Y (natTensorPow M k) (ψ.toFun k g)
+  refine ψ.nonvanishingOpenAt_le_coveringOpen_of_pos g.property hk ?_
+  change x ∈ nonvanishingOpen Y (natTensorPow M k) (ψ.toFun k g)
   rw [hT, ← Stacks.AlgebraicGeometry.MorphismToProjUniversal.nonvanishingOpen_psiSection]
   exact hg
 
@@ -282,7 +283,7 @@ theorem iso_iso_cancel {X : Scheme.{u}}
     {P Q R : SheafOfModules.{u} (structureRingSheaf X.toRingedSpace)} (e₁ : P ≅ Q) (e₂ : Q ≅ R)
     (U : (Opens X.toRingedSpace.carrier)ᵒᵖ) (x : P.val.obj U) :
     (e₂.inv ≫ e₁.inv).val.app U (e₂.hom.val.app U (e₁.hom.val.app U x)) = x := by
-  show ((e₁.hom ≫ e₂.hom) ≫ e₂.inv ≫ e₁.inv).val.app U x = x
+  change ((e₁.hom ≫ e₂.hom) ≫ e₂.inv ≫ e₁.inv).val.app U x = x
   simp
 
 section SectionHom
@@ -301,7 +302,7 @@ theorem Twisting.sectionHom_of_app_eq (χ' : Twisting f A d' L) (χ : Twisting f
     (U : (Opens S.toRingedSpace.carrier)ᵒᵖ) (a : (A.piece (i * d')).val.obj U) :
     χ'.sectionHom i U a = φ.val.app _ (χ.sectionHom j U (e.val.app U a)) := by
   rw [Twisting.sectionHom_apply, Twisting.sectionHom_apply, h]
-  show φ.val.app _ ((χ.app j).val.app _
+  change φ.val.app _ ((χ.app j).val.app _
       (((pullbackFunctor (ringedSpaceHom f)).map e).val.app _ (pullbackUnit _ _ U a))) = _
   rw [pullbackUnit_naturality]
 
@@ -326,7 +327,7 @@ theorem restrictQuadruple_sectionHom (n : ℕ) (U : (Opens S.toRingedSpace.carri
               (show (n : ℤ) * (k : ℤ) = (n : ℤ) * (k : ℤ) * 1 by ring))).val.app U y)) := by
   let := isInvertible_piece ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ)
   refine Twisting.sectionHom_of_app_eq _ (ψ.pullback W.ι) _ _ ?_ U y
-  show (pullbackFunctor (ringedSpaceHom (W.ι ≫ f))).map _ ≫
+  change (pullbackFunctor (ringedSpaceHom (W.ι ≫ f))).map _ ≫
       ((pullbackFunctor (ringedSpaceHom (W.ι ≫ f))).map _ ≫
         (ψ.pullback W.ι).app ((n : ℤ) * (k : ℤ)) ≫ _) = _
   rw [← Category.assoc, ← Functor.map_comp, eqToHom_trans]
@@ -398,63 +399,65 @@ theorem partPowIso_hom_app (Y : W.toScheme.Opens) (n : ℕ)
 /-- **The chart-wise Veronese family of the quadruple of clause (2), read through `partPowIso`, is
 the pullback along `W ∩ f^{-1}(V) ⟶ X` of the value of `ψ`.** -/
 theorem partPowIso_veroneseSections (V : S.affineOpens) (n : ℕ)
-    (x : (A.restrict V.1.ι).grading (⊤ : V.1.toScheme.Opens) (n * k))
-    (yV : A.sectionPieces V.1 (n * k))
-    (hx : (x : (A.restrict V.1.ι).sectionRing (⊤ : V.1.toScheme.Opens)) (n * k) =
-      A.resPiece (V.1.ι_image_top).le (n * k) yV)
-    (h : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.1).toScheme.Opens) ≤
-      (((W.ι ≫ f) ⁻¹ᵁ V.1).ι ≫ W.ι) ⁻¹ᵁ (f ⁻¹ᵁ V.1)) :
-    (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.1) n).hom.app ⊤
-        ((veroneseSections (chartTwisting A V.1 ((W.ι ≫ f) ∣_ V.1)
+    (x : (A.restrict V.val.ι).grading (⊤ : V.val.toScheme.Opens) (n * k))
+    (yV : A.sectionPieces V.val (n * k))
+    (hx : (x : (A.restrict V.val.ι).sectionRing (⊤ : V.val.toScheme.Opens)) (n * k) =
+      A.resPiece (V.val.ι_image_top).le (n * k) yV)
+    (h : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.val).toScheme.Opens) ≤
+      (((W.ι ≫ f) ⁻¹ᵁ V.val).ι ≫ W.ι) ⁻¹ᵁ (f ⁻¹ᵁ V.val)) :
+    (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.val) n).hom.app ⊤
+        ((veroneseSections (chartTwisting A V.val ((W.ι ≫ f) ∣_ V.val)
           (partQuadruple ψ V).twisting)).toFun n x)
-      = Scheme.Modules.pullbackSection (((W.ι ≫ f) ⁻¹ᵁ V.1).ι ≫ W.ι)
-          ((laurent L).piece ((n : ℤ) * (k : ℤ))) (f ⁻¹ᵁ V.1) ⊤ h
-          (ψ.sectionHom ((n : ℤ) * (k : ℤ)) (op V.1)
+      = Scheme.Modules.pullbackSection (((W.ι ≫ f) ⁻¹ᵁ V.val).ι ≫ W.ι)
+          ((laurent L).piece ((n : ℤ) * (k : ℤ))) (f ⁻¹ᵁ V.val) ⊤ h
+          (ψ.sectionHom ((n : ℤ) * (k : ℤ)) (op V.val)
             ((eqToHom (congrArg (situationAlgebra A).piece
-              (show (n : ℤ) * (k : ℤ) = (n : ℤ) * (k : ℤ) * 1 by ring))).val.app (op V.1) yV)) := by
-  have hW : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.1).toScheme.Opens) ≤
-      ((W.ι ≫ f) ⁻¹ᵁ V.1).ι ⁻¹ᵁ ((W.ι ≫ f) ⁻¹ᵁ V.1) := fun z _ => z.2
+              (show (n : ℤ) * (k : ℤ) = (n : ℤ) * (k : ℤ) * 1 by ring))).val.app (op V.val)
+                  yV)) := by
+  have hW : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.val).toScheme.Opens) ≤
+      ((W.ι ≫ f) ⁻¹ᵁ V.val).ι ⁻¹ᵁ ((W.ι ≫ f) ⁻¹ᵁ V.val) := fun z _ => z.property
   have t1 : (partQuadruple ψ V).twisting = Twisting.congrBase (partOver_comp V)
-      ((restrictQuadruple ψ W k).twisting.pullback ((W.ι ≫ f) ⁻¹ᵁ V.1).ι) := rfl
+      ((restrictQuadruple ψ W k).twisting.pullback ((W.ι ≫ f) ⁻¹ᵁ V.val).ι) := rfl
   have e1 := veroneseSections_chartTwisting_restrict A (W.ι ≫ f) (restrictQuadruple ψ W k).twisting
-    V.1 ((W.ι ≫ f) ∣_ V.1) (partOver_comp V) n x yV hx hW
-  refine (congrArg (fun z => (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.1) n).hom.app ⊤ z) e1).trans ?_
+    V.val ((W.ι ≫ f) ∣_ V.val) (partOver_comp V) n x yV hx hW
+  refine (congrArg (fun z => (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.val) n).hom.app ⊤ z) e1).trans ?_
   have e23 : ((powPowIso ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ) (n : ℤ)).inv ≫
       (Stacks.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom W.ι) L
         ((n : ℤ) * (k : ℤ))).inv).val.app _
-        ((restrictQuadruple ψ W k).twisting.sectionHom (n : ℤ) (op V.1) yV)
-      = Scheme.Modules.pullbackSection W.ι ((laurent L).piece ((n : ℤ) * (k : ℤ))) (f ⁻¹ᵁ V.1)
-          ((W.ι ≫ f) ⁻¹ᵁ V.1) le_rfl
-          (ψ.sectionHom ((n : ℤ) * (k : ℤ)) (op V.1)
+        ((restrictQuadruple ψ W k).twisting.sectionHom (n : ℤ) (op V.val) yV)
+      = Scheme.Modules.pullbackSection W.ι ((laurent L).piece ((n : ℤ) * (k : ℤ))) (f ⁻¹ᵁ V.val)
+          ((W.ι ≫ f) ⁻¹ᵁ V.val) le_rfl
+          (ψ.sectionHom ((n : ℤ) * (k : ℤ)) (op V.val)
             ((eqToHom (congrArg (situationAlgebra A).piece
-              (show (n : ℤ) * (k : ℤ) = (n : ℤ) * (k : ℤ) * 1 by ring))).val.app (op V.1) yV)) := by
+              (show (n : ℤ) * (k : ℤ) = (n : ℤ) * (k : ℤ) * 1 by ring))).val.app (op V.val)
+                  yV)) := by
     refine (congrArg (fun z =>
       ((powPowIso ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ) (n : ℤ)).inv ≫
         (Stacks.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom W.ι) L
           ((n : ℤ) * (k : ℤ))).inv).val.app _ z)
-      (restrictQuadruple_sectionHom ψ (W := W) (k := k) n (op V.1) yV)).trans ?_
+      (restrictQuadruple_sectionHom ψ (W := W) (k := k) n (op V.val) yV)).trans ?_
     refine (congrArg (fun z =>
       ((powPowIso ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ) (n : ℤ)).inv ≫
         (Stacks.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom W.ι) L
           ((n : ℤ) * (k : ℤ))).inv).val.app _
         ((powPowIso ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ) (n : ℤ)).hom.val.app _
           z))
-      (Twisting.sectionHom_pullback ψ W.ι ((n : ℤ) * (k : ℤ)) (op V.1) _)).trans ?_
+      (Twisting.sectionHom_pullback ψ W.ι ((n : ℤ) * (k : ℤ)) (op V.val) _)).trans ?_
     refine (iso_iso_cancel
       (Stacks.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom W.ι) L ((n : ℤ) * (k : ℤ)))
       (powPowIso ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ) (n : ℤ)) _ _).trans ?_
-    exact (pullbackSection_preimage_eq_pullbackUnit W.ι _ (f ⁻¹ᵁ V.1) _).symm
-  have hn := Scheme.Modules.pullbackSection_naturality ((W.ι ≫ f) ⁻¹ᵁ V.1).ι
+    exact (pullbackSection_preimage_eq_pullbackUnit W.ι _ (f ⁻¹ᵁ V.val) _).symm
+  have hn := Scheme.Modules.pullbackSection_naturality ((W.ι ≫ f) ⁻¹ᵁ V.val).ι
     ((powPowIso ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ) (n : ℤ)).inv ≫
       (Stacks.TensorPowerPullback.pullbackIntPowIso (ringedSpaceHom W.ι) L
-        ((n : ℤ) * (k : ℤ))).inv) ((W.ι ≫ f) ⁻¹ᵁ V.1) ⊤ hW
-    ((restrictQuadruple ψ W k).twisting.sectionHom (n : ℤ) (op V.1) yV)
-  refine Eq.trans ?_ (Scheme.Modules.pullbackSection_comp ((W.ι ≫ f) ⁻¹ᵁ V.1).ι W.ι
-    ((laurent L).piece ((n : ℤ) * (k : ℤ))) (f ⁻¹ᵁ V.1) ((W.ι ≫ f) ⁻¹ᵁ V.1) ⊤ le_rfl hW h _)
-  refine Eq.trans ?_ (congrArg (fun z => ((Scheme.Modules.pullbackComp ((W.ι ≫ f) ⁻¹ᵁ V.1).ι
+        ((n : ℤ) * (k : ℤ))).inv) ((W.ι ≫ f) ⁻¹ᵁ V.val) ⊤ hW
+    ((restrictQuadruple ψ W k).twisting.sectionHom (n : ℤ) (op V.val) yV)
+  refine Eq.trans ?_ (Scheme.Modules.pullbackSection_comp ((W.ι ≫ f) ⁻¹ᵁ V.val).ι W.ι
+    ((laurent L).piece ((n : ℤ) * (k : ℤ))) (f ⁻¹ᵁ V.val) ((W.ι ≫ f) ⁻¹ᵁ V.val) ⊤ le_rfl hW h _)
+  refine Eq.trans ?_ (congrArg (fun z => ((Scheme.Modules.pullbackComp ((W.ι ≫ f) ⁻¹ᵁ V.val).ι
       W.ι).hom.app ((laurent L).piece ((n : ℤ) * (k : ℤ)))).val.app (op ⊤)
-    (Scheme.Modules.pullbackSection ((W.ι ≫ f) ⁻¹ᵁ V.1).ι _ ((W.ι ≫ f) ⁻¹ᵁ V.1) ⊤ hW z)) e23)
-  refine Eq.trans ?_ (congrArg (fun z => ((Scheme.Modules.pullbackComp ((W.ι ≫ f) ⁻¹ᵁ V.1).ι
+    (Scheme.Modules.pullbackSection ((W.ι ≫ f) ⁻¹ᵁ V.val).ι _ ((W.ι ≫ f) ⁻¹ᵁ V.val) ⊤ hW z)) e23)
+  refine Eq.trans ?_ (congrArg (fun z => ((Scheme.Modules.pullbackComp ((W.ι ≫ f) ⁻¹ᵁ V.val).ι
       W.ι).hom.app ((laurent L).piece ((n : ℤ) * (k : ℤ)))).val.app (op ⊤) z) hn)
   exact partPowIso_hom_app _ _ _
 
@@ -499,87 +502,88 @@ theorem inv_app_hom_app_top {Z : Scheme.{u}} {P Q : Z.Modules} (e : P ≅ Q) (w 
 /-- **`partFamily` carries the datum of clause (2) over `V` to the chart-wise Veronese family of
 the quadruple of clause (2)**, degreewise. -/
 theorem partFamily_toFun (V : S.affineOpens)
-    (χ : Stacks.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections (A.grading V.1) k
-      ((pullbackFunctor (ringedSpaceHom ((W.ι ≫ f) ⁻¹ᵁ V.1).ι)).obj
+    (χ : Stacks.AlgebraicGeometry.ProjChartFromRatios.VeroneseSections (A.grading V.val) k
+      ((pullbackFunctor (ringedSpaceHom ((W.ι ≫ f) ⁻¹ᵁ V.val).ι)).obj
         (powModule ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ))))
-    (hχ : HEq (veroneseSections (chartTwisting A V.1 ((W.ι ≫ f) ∣_ V.1)
+    (hχ : HEq (veroneseSections (chartTwisting A V.val ((W.ι ≫ f) ∣_ V.val)
       (partQuadruple ψ (W := W) (k := k) V).twisting)) χ)
-    (n : ℕ) (y : A.grading V.1 (n * k)) :
-    (partFamily W k V.1 n).hom.app ⊤ ((partDatum ψ V.1).toFun (n * k) y) = χ.toFun n y := by
+    (n : ℕ) (y : A.grading V.val (n * k)) :
+    (partFamily W k V.val n).hom.app ⊤ ((partDatum ψ V.val).toFun (n * k) y) = χ.toFun n y := by
   obtain ⟨x, hx⟩ :=
     Stacks.AlgebraicGeometry.RelativeProjTwistChartBridge.exists_restrict_grading_heq
-      V.1 V.1 V.1.ι_image_top y
-  have e1 : χ.toFun n y = (veroneseSections (chartTwisting A V.1 ((W.ι ≫ f) ∣_ V.1)
+      V.val V.val V.val.ι_image_top y
+  have e1 : χ.toFun n y = (veroneseSections (chartTwisting A V.val ((W.ι ≫ f) ∣_ V.val)
       (partQuadruple ψ (W := W) (k := k) V).twisting)).toFun n x :=
-    (veroneseSections_restrict_toFun_heq A V.1 _ V.1.ι_image_top _ χ hχ n x y hx).symm
+    (veroneseSections_restrict_toFun_heq A V.val _ V.val.ι_image_top _ χ hχ n x y hx).symm
   have hxU := Stacks.AlgebraicGeometry.RelativeProjTwistChartBridge.component_eq_resPiece_of_heq
-    V.1.ι_image_top x y hx
-  have h : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.1).toScheme.Opens) ≤
-      (((W.ι ≫ f) ⁻¹ᵁ V.1).ι ≫ W.ι) ⁻¹ᵁ (f ⁻¹ᵁ V.1) := fun z _ => z.2
-  have h' : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.1).toScheme.Opens) ≤
-      (partInclusion (W := W) V.1 ≫ (f ⁻¹ᵁ V.1).ι) ⁻¹ᵁ (f ⁻¹ᵁ V.1) := by
+    V.val.ι_image_top x y hx
+  have h : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.val).toScheme.Opens) ≤
+      (((W.ι ≫ f) ⁻¹ᵁ V.val).ι ≫ W.ι) ⁻¹ᵁ (f ⁻¹ᵁ V.val) := fun z _ => z.property
+  have h' : (⊤ : ((W.ι ≫ f) ⁻¹ᵁ V.val).toScheme.Opens) ≤
+      (partInclusion (W := W) V.val ≫ (f ⁻¹ᵁ V.val).ι) ⁻¹ᵁ (f ⁻¹ᵁ V.val) := by
     rw [partInclusion_ι]; exact h
   have e2 := partPowIso_veroneseSections ψ (W := W) (k := k) V n x _ hxU h
-  have e3 := restrictPullIso_partDatum ψ (W := W) V.1 (n * k) y h'
-  have e4 := Scheme.Modules.pullbackSection_congr (partInclusion_ι (W := W) (f := f) V.1)
-    (Stacks.AmpleProjectiveImmersion.tensorPowerModule T L ((n * k : ℕ) : ℤ)) (f ⁻¹ᵁ V.1) ⊤ h' h
-    (ψ.sectionHom ((n * k : ℕ) : ℤ) (op V.1)
-      ((pieceCast (A := A) ((n * k : ℕ) : ℤ)).val.app (op V.1) ((y : A.sectionRing V.1) (n * k))))
+  have e3 := restrictPullIso_partDatum ψ (W := W) V.val (n * k) y h'
+  have e4 := Scheme.Modules.pullbackSection_congr (partInclusion_ι (W := W) (f := f) V.val)
+    (Stacks.AmpleProjectiveImmersion.tensorPowerModule T L ((n * k : ℕ) : ℤ)) (f ⁻¹ᵁ V.val) ⊤ h' h
+    (ψ.sectionHom ((n * k : ℕ) : ℤ) (op V.val)
+      ((pieceCast (A := A) ((n * k : ℕ) : ℤ)).val.app (op V.val)
+          ((y : A.sectionRing V.val) (n * k))))
   rw [e1]
-  refine Eq.trans ?_ (inv_app_hom_app_top (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.1) n) _)
-  refine Eq.trans ?_ (congrArg (fun z => (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.1) n).inv.app ⊤ z)
+  refine Eq.trans ?_ (inv_app_hom_app_top (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.val) n) _)
+  refine Eq.trans ?_ (congrArg (fun z => (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.val) n).inv.app ⊤ z)
     e2).symm
-  show (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.1) n).inv.app ⊤
-      (((Scheme.Modules.pullbackCongr (partInclusion_ι (W := W) (f := f) V.1)).hom.app _).val.app
+  change (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.val) n).inv.app ⊤
+      (((Scheme.Modules.pullbackCongr (partInclusion_ι (W := W) (f := f) V.val)).hom.app _).val.app
         (op ⊤)
-        ((restrictPullIso L (f ⁻¹ᵁ V.1) (partInclusion (W := W) V.1) (n * k)).hom.app ⊤
-          ((partDatum ψ V.1).toFun (n * k) y))) = _
+        ((restrictPullIso L (f ⁻¹ᵁ V.val) (partInclusion (W := W) V.val) (n * k)).hom.app ⊤
+          ((partDatum ψ V.val).toFun (n * k) y))) = _
   rw [e3]
-  exact congrArg (fun z => (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.1) n).inv.app ⊤ z) e4
+  exact congrArg (fun z => (partPowIso L W k ((W.ι ≫ f) ⁻¹ᵁ V.val) n).inv.app ⊤ z) e4
 
 /-- **Over an affine open `V` of the base, clause (2) holds on the part of `W` over `V`**: the
 pulled-back datum of [Stacks, Tag 01NK] generates everywhere there, and the morphism of the
 relative homogeneous spectrum agrees with its morphism. -/
 theorem partDatum_coveringOpen_and_glued (hk : 0 < k) (V : S.affineOpens) :
-    (partDatum (W := W) ψ V.1).coveringOpen = ⊤ ∧
-      (partDatum (W := W) ψ V.1).coveringOpen.ι ≫ ((W.ι ≫ f) ⁻¹ᵁ V.1).ι
+    (partDatum (W := W) ψ V.val).coveringOpen = ⊤ ∧
+      (partDatum (W := W) ψ V.val).coveringOpen.ι ≫ ((W.ι ≫ f) ⁻¹ᵁ V.val).ι
           ≫ F.classifyingMorphism A
             (F.mk (W.ι ≫ f) (by exact_mod_cast hk) (restrictQuadruple ψ W k))
-        = (partDatum (W := W) ψ V.1).glued ≫ (relativeProj A).chart V.1 V.2 := by
-  have : IsAffine V.1.toScheme := V.2
-  obtain ⟨χ, hχ⟩ := exists_veroneseSections_restrict A V.1
-    (L := (pullbackFunctor (ringedSpaceHom ((W.ι ≫ f) ⁻¹ᵁ V.1).ι)).obj
-      (powModule ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ))) V.1.ι_image_top
-    (veroneseSections (chartTwisting A V.1 ((W.ι ≫ f) ∣_ V.1)
+        = (partDatum (W := W) ψ V.val).glued ≫ (relativeProj A).chart V.val V.property := by
+  have : IsAffine V.val.toScheme := V.property
+  obtain ⟨χ, hχ⟩ := exists_veroneseSections_restrict A V.val
+    (L := (pullbackFunctor (ringedSpaceHom ((W.ι ≫ f) ⁻¹ᵁ V.val).ι)).obj
+      (powModule ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ))) V.val.ι_image_top
+    (veroneseSections (chartTwisting A V.val ((W.ι ≫ f) ∣_ V.val)
       (partQuadruple ψ (W := W) (k := k) V).twisting))
-  have hgen := iSup_nonvanishingOpen_psiSection_restrict_heq A V.1
-    (L := (pullbackFunctor (ringedSpaceHom ((W.ι ≫ f) ⁻¹ᵁ V.1).ι)).obj
-      (powModule ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ))) V.1.ι_image_top _ χ hχ
-    (Quadruple.iSup_nonvanishingOpen_psiSection_eq_top (B := A.restrict V.1.ι) (d := k)
-      (fun n => (A.restrict V.1.ι).isQuasicoherent n)
-      (((partQuadruple ψ (W := W) (k := k) V).baseChangeDown V.1.ι ((W.ι ≫ f) ∣_ V.1)
+  have hgen := iSup_nonvanishingOpen_psiSection_restrict_heq A V.val
+    (L := (pullbackFunctor (ringedSpaceHom ((W.ι ≫ f) ⁻¹ᵁ V.val).ι)).obj
+      (powModule ((pullbackFunctor (ringedSpaceHom W.ι)).obj L) (k : ℤ))) V.val.ι_image_top _ χ hχ
+    (Quadruple.iSup_nonvanishingOpen_psiSection_eq_top (B := A.restrict V.val.ι) (d := k)
+      (fun n => (A.restrict V.val.ι).isQuasicoherent n)
+      (((partQuadruple ψ (W := W) (k := k) V).baseChangeDown V.val.ι ((W.ι ≫ f) ∣_ V.val)
         (situationAlgebra A) (k : ℤ)).algebraTransport
-        (unitalHomInverse (restrictPullbackUnitalHom A V.1.ι)
-          (isIso_restrictPullbackUnitalHom_app_forall A V.1.ι))
-        (isIso_unitalHomInverse_app (restrictPullbackUnitalHom A V.1.ι)
-          (isIso_restrictPullbackUnitalHom_app_forall A V.1.ι))))
-  have ha : toProj (A.grading V.1)
-        (Fd.chartEquiv A V.1 V.2 hk _ (partClass ψ (W := W) (k := k) V))
-      = toProj (A.grading V.1)
-          (Stacks.AlgebraicGeometry.ProjTripleClassifying.classifyingHom (A.grading V.1) hk χ
+        (unitalHomInverse (restrictPullbackUnitalHom A V.val.ι)
+          (isIso_restrictPullbackUnitalHom_app_forall A V.val.ι))
+        (isIso_unitalHomInverse_app (restrictPullbackUnitalHom A V.val.ι)
+          (isIso_restrictPullbackUnitalHom_app_forall A V.val.ι))))
+  have ha : toProj (A.grading V.val)
+        (Fd.chartEquiv A V.val V.property hk _ (partClass ψ (W := W) (k := k) V))
+      = toProj (A.grading V.val)
+          (Stacks.AlgebraicGeometry.ProjTripleClassifying.classifyingHom (A.grading V.val) hk χ
             hgen) := by
     rw [partClass, Fd.chartClass_mk]
-    exact Fd.toProj_chartEquiv_mk A V.1 V.2 hk ((W.ι ≫ f) ∣_ V.1)
-      (((partQuadruple ψ (W := W) (k := k) V).baseChangeDown V.1.ι ((W.ι ≫ f) ∣_ V.1)
+    exact Fd.toProj_chartEquiv_mk A V.val V.property hk ((W.ι ≫ f) ∣_ V.val)
+      (((partQuadruple ψ (W := W) (k := k) V).baseChangeDown V.val.ι ((W.ι ≫ f) ∣_ V.val)
         (situationAlgebra A) (k : ℤ)).algebraTransport
-        (unitalHomInverse (restrictPullbackUnitalHom A V.1.ι)
-          (isIso_restrictPullbackUnitalHom_app_forall A V.1.ι))
-        (isIso_unitalHomInverse_app (restrictPullbackUnitalHom A V.1.ι)
-          (isIso_restrictPullbackUnitalHom_app_forall A V.1.ι))) rfl χ hχ hgen
-  have hcore := coveringOpen_ι_toProj_classifyingHom (partDatum (W := W) ψ V.1) hk χ hgen
-    (partFamily W k V.1) (partFamily_toFun ψ V χ hχ)
-  refine ⟨coveringOpen_eq_top_of_family (partDatum (W := W) ψ V.1) hk χ hgen
-    (partFamily W k V.1) (partFamily_toFun ψ V χ hχ), ?_⟩
+        (unitalHomInverse (restrictPullbackUnitalHom A V.val.ι)
+          (isIso_restrictPullbackUnitalHom_app_forall A V.val.ι))
+        (isIso_unitalHomInverse_app (restrictPullbackUnitalHom A V.val.ι)
+          (isIso_restrictPullbackUnitalHom_app_forall A V.val.ι))) rfl χ hχ hgen
+  have hcore := coveringOpen_ι_toProj_classifyingHom (partDatum (W := W) ψ V.val) hk χ hgen
+    (partFamily W k V.val) (partFamily_toFun ψ V χ hχ)
+  refine ⟨coveringOpen_eq_top_of_family (partDatum (W := W) ψ V.val) hk χ hgen
+    (partFamily W k V.val) (partFamily_toFun ψ V χ hχ), ?_⟩
   rw [partOver_ι_classifyingMorphism ψ hk V, ha, ← hcore]
   simp only [Category.assoc]
 

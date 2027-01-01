@@ -82,6 +82,9 @@ remain between the statement below and such a conclusion, and neither is availab
   small Zariski and small étale differentials of a morphism of schemes.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -125,14 +128,14 @@ variable {X Y : AlgebraicSpaces B S hS}
 equivalence of presheaves of abelian groups, and on the small étale site of an algebraic space
 those are exactly the locally bijective morphisms. -/
 theorem isLocallyInjective_differentialsSheafifyUnit (f : X ⟶ Y) :
-    Presheaf.IsLocallyInjective (smallEtaleRingedSite B S hS X.1 X.2).J
+    Presheaf.IsLocallyInjective (smallEtaleRingedSite B S hS X.obj X.property).J
       ((PresheafOfModules.toPresheaf
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS X.1 X.2).O)).obj).map
+            (smallEtaleRingedSite B S hS X.obj X.property).O)).obj).map
         (differentialsSheafifyUnit B S hS f)) := by
   rw [toPresheaf_differentialsSheafifyUnit B S hS f]
-  exact ((smallEtaleRingedSite B S hS X.1 X.2).J.W_toSheafify (A := AddCommGrpCat.{u})
-    (PresheafOfModules.DifferentialsConstruction.relativeDifferentials'
+  exact ((smallEtaleRingedSite B S hS X.obj X.property).J.W_toSheafify (A := AddCommGrpCat.{u})
+    (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
       (structureSharpInverseImage B S hS f).hom).presheaf).isLocallyInjective
 
 /-- **The vanishing of `Ω_{X/Y}` is the local vanishing of the Kähler differentials of the chart
@@ -150,12 +153,12 @@ the restrictions of the universal differential of `c` along the sieve vanish, an
 being a sheaf is separated, so that universal differential vanishes. -/
 theorem isZero_sheafOfDifferentials_iff_locally_kaehlerDifferential_eq_zero (f : X ⟶ Y) :
     IsZero (sheafOfDifferentials B S hS f) ↔
-      ∀ (W : SmallEtale B S hS X.1) (c : chartRing B S hS X.1 X.2 W),
-        ∃ T : Sieve W, T ∈ (smallEtaleRingedSite B S hS X.1 X.2).J W ∧
-          ∀ ⦃Bo : SmallEtale B S hS X.1⦄ (g : Bo ⟶ W), T.arrows g →
+      ∀ (W : SmallEtale B S hS X.obj) (c : chartRing B S hS X.obj X.property W),
+        ∃ T : Sieve W, T ∈ (smallEtaleRingedSite B S hS X.obj X.property).J W ∧
+          ∀ ⦃Bo : SmallEtale B S hS X.obj⦄ (g : Bo ⟶ W), T.arrows g →
             CommRingCat.KaehlerDifferential.d
                 (f := (structureSharpInverseImage B S hS f).hom.app (op Bo))
-                (chartRestrict (hF := X.2) g c) = 0 := by
+                (chartRestrict (hF := X.property) g c) = 0 := by
   constructor
   · intro hzero W c
     have hunit : ((differentialsSheafifyUnit B S hS f).app (op W)).hom
@@ -166,14 +169,14 @@ theorem isZero_sheafOfDifferentials_iff_locally_kaehlerDifferential_eq_zero (f :
         (((isZero_sheafOfDifferentials_iff B S hS f).mp hzero (op W) c).trans (map_zero _).symm)
     refine ⟨_, (isLocallyInjective_differentialsSheafifyUnit B S hS f).equalizerSieve_mem
       _ _ hunit, fun Bo g hg ↦ ?_⟩
-    have hg' : ((PresheafOfModules.DifferentialsConstruction.relativeDifferentials'
+    have hg' : ((PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
             (structureSharpInverseImage B S hS f).hom).map g.op).hom
           (CommRingCat.KaehlerDifferential.d
             (f := (structureSharpInverseImage B S hS f).hom.app (op W)) c) =
-        ((PresheafOfModules.DifferentialsConstruction.relativeDifferentials'
+        ((PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'
             (structureSharpInverseImage B S hS f).hom).map g.op).hom 0 := hg
     rw [map_zero] at hg'
-    exact (PresheafOfModules.DifferentialsConstruction.relativeDifferentials'_map_d
+    exact (PresheafOfModulesOfCommRing.DifferentialsConstruction.relativeDifferentials'_map_d
       (structureSharpInverseImage B S hS f).hom g.op c).symm.trans hg'
   · intro hloc
     refine (isZero_sheafOfDifferentials_iff B S hS f).mpr ?_
@@ -182,8 +185,8 @@ theorem isZero_sheafOfDifferentials_iff_locally_kaehlerDifferential_eq_zero (f :
     refine (sheafOfDifferentials B S hS f).isSheaf.isSeparated _ _ hT
       ((universalDerivation B S hS f).d c) 0 fun Bo g hg ↦ ?_
     refine Eq.trans ?_ (map_zero _).symm
-    have hzc : (universalDerivation B S hS f).d (chartRestrict (hF := X.2) g c) = 0 := by
-      rw [← differentialsSheafifyUnit_app_d B S hS f Bo (chartRestrict (hF := X.2) g c),
+    have hzc : (universalDerivation B S hS f).d (chartRestrict (hF := X.property) g c) = 0 := by
+      rw [← differentialsSheafifyUnit_app_d B S hS f Bo (chartRestrict (hF := X.property) g c),
         hTzero g hg]
       exact map_zero _
     exact ((universalDerivation B S hS f).d_map g.op c).symm.trans hzc

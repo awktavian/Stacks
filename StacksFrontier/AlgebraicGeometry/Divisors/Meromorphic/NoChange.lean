@@ -194,7 +194,7 @@ private lemma normalFormModelMap_nil_sum (s : ℂ →₀ ℂ) :
   · rw [TrivSqZeroExt.snd_sum, TrivSqZeroExt.snd_inr]
     ext β
     simp [normalFormModelMap_y, Finsupp.mem_support_iff]
-    all_goals simp_all
+    simp_all
 
 private lemma normalFormModelMap_normalForm (v : Polynomial ℂ × (ℂ →₀ ℂ)) :
     normalFormModelMap (normalForm v) = (v.1, fun α => v.2 α) := by

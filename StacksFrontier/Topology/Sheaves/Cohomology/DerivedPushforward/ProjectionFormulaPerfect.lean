@@ -246,10 +246,8 @@ section Reduction
 
 attribute [local instance] hasSheafifyOpens wEqualsLocallyBijectiveOpens
 
-attribute [local instance 2000] SheafOfModules.instAbelian
-
 attribute [local implicit_reducible] structureSheafRing
-  StrictlyPerfect.structureSheafOfRings CategoryTheory.sheafCompose
+  StrictlyPerfect.structureSheafOfRings
 
 /-- A quasi-isomorphism of cochain complexes of `𝒪_Z`-modules becomes invertible in the derived
 category: the localization inverts the class of quasi-isomorphisms. -/

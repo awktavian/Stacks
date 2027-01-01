@@ -104,18 +104,18 @@ private noncomputable def affinePureIdeal {X : Scheme.{u}} (Z : Closeds X)
     Ideal Γ(X, U) :=
   Classical.choose <|
     exists_isPure_zeroLocus_eq
-      (U.2.fromSpec ⁻¹' (Z : Set X))
-      (Z.isClosed.preimage U.2.fromSpec.continuous)
-      (hgen.preimage U.2.fromSpec.continuous)
+      (U.property.fromSpec ⁻¹' (Z : Set X))
+      (Z.isClosed.preimage U.property.fromSpec.continuous)
+      (hgen.preimage U.property.fromSpec.continuous)
 
 private lemma affinePureIdeal_spec {X : Scheme.{u}} (Z : Closeds X)
     (hgen : StableUnderGeneralization (Z : Set X)) (U : X.affineOpens) :
     (affinePureIdeal Z hgen U).Pure ∧
       PrimeSpectrum.zeroLocus (affinePureIdeal Z hgen U : Set Γ(X, U)) =
-        U.2.fromSpec ⁻¹' (Z : Set X) :=
+        U.property.fromSpec ⁻¹' (Z : Set X) :=
   Classical.choose_spec <|
-    exists_isPure_zeroLocus_eq _ (Z.isClosed.preimage U.2.fromSpec.continuous)
-      (hgen.preimage U.2.fromSpec.continuous)
+    exists_isPure_zeroLocus_eq _ (Z.isClosed.preimage U.property.fromSpec.continuous)
+      (hgen.preimage U.property.fromSpec.continuous)
 
 /-- The pure ideals cut out by a generalization-stable closed subset are compatible with
 restriction along a standard open: both sides have the same vanishing locus, and purity makes
@@ -129,7 +129,7 @@ private lemma affinePureIdeal_map {X : Scheme.{u}} (Z : Closeds X)
   let F := X.presheaf.map (homOfLE (X.basicOpen_le f)).op
   let : Algebra Γ(X, U) Γ(X, X.basicOpen f) := F.hom.toAlgebra
   let : IsLocalization (Submonoid.powers f) Γ(X, X.basicOpen f) :=
-    U.2.isLocalization_basicOpen f
+    U.property.isLocalization_basicOpen f
   have : (affinePureIdeal Z hgen U).Pure := (affinePureIdeal_spec Z hgen U).1
   have hPureMap : ((affinePureIdeal Z hgen U).map F.hom).Pure :=
     pure_map_of_isLocalization (R := Γ(X, U)) (S := Γ(X, X.basicOpen f))
@@ -146,14 +146,14 @@ private lemma affinePureIdeal_map {X : Scheme.{u}} (Z : Closeds X)
       PrimeSpectrum.zeroLocus (affinePureIdeal Z hgen V : Set Γ(X, V)) := by
     rw [hzeroMap, (affinePureIdeal_spec Z hgen U).2, (affinePureIdeal_spec Z hgen V).2]
     have hmap : (fun p : PrimeSpectrum Γ(X, V) =>
-        U.2.fromSpec (PrimeSpectrum.comap F.hom p)) = fun p => V.2.fromSpec p := by
+        U.property.fromSpec (PrimeSpectrum.comap F.hom p)) = fun p => V.property.fromSpec p := by
       funext p
       calc
-        U.2.fromSpec (PrimeSpectrum.comap F.hom p) =
-            U.2.fromSpec (Spec.map F p) := by rfl
-        _ = (Spec.map F ≫ U.2.fromSpec) p := (Scheme.Hom.comp_apply _ _ _).symm
-        _ = V.2.fromSpec p := congrArg (fun g : Spec Γ(X, V) ⟶ X => g p)
-          (U.2.map_fromSpec V.2 (homOfLE (X.basicOpen_le f)).op)
+        U.property.fromSpec (PrimeSpectrum.comap F.hom p) =
+            U.property.fromSpec (Spec.map F p) := by rfl
+        _ = (Spec.map F ≫ U.property.fromSpec) p := (Scheme.Hom.comp_apply _ _ _).symm
+        _ = V.property.fromSpec p := congrArg (fun g : Spec Γ(X, V) ⟶ X => g p)
+          (U.property.map_fromSpec V.property (homOfLE (X.basicOpen_le f)).op)
     ext p
     exact Iff.of_eq (congrArg (fun x : X => x ∈ (Z : Set X)) (congrFun hmap p))
   exact (@Ideal.zeroLocus_inj_of_pure (Γ(X, V)) _
@@ -161,13 +161,13 @@ private lemma affinePureIdeal_map {X : Scheme.{u}} (Z : Closeds X)
     (affinePureIdeal Z hgen V) hPureMap (affinePureIdeal_spec Z hgen V).1).mp hzeroEq
 
 private lemma affinePureIdeal_mem_support_iff {X : Scheme.{u}} (Z : Closeds X)
-    (hgen : StableUnderGeneralization (Z : Set X)) (U : X.affineOpens) (x : X) (hxU : x ∈ U.1) :
-    x ∈ (Z : Set X) ↔ x ∈ X.zeroLocus (U := U.1) (affinePureIdeal Z hgen U) := by
-  have hzero : X.zeroLocus (U := U.1) (affinePureIdeal Z hgen U) ∩ U.1 =
-      (Z : Set X) ∩ U.1 := by
-    rw [← U.2.fromSpec_image_zeroLocus, (affinePureIdeal_spec Z hgen U).2]
-    simp [Set.image_preimage_eq_inter_range, U.2.range_fromSpec]
-  have hmem : x ∈ X.zeroLocus (U := U.1) (affinePureIdeal Z hgen U) ↔ x ∈ (Z : Set X) := by
+    (hgen : StableUnderGeneralization (Z : Set X)) (U : X.affineOpens) (x : X) (hxU : x ∈ U.val) :
+    x ∈ (Z : Set X) ↔ x ∈ X.zeroLocus (U := U.val) (affinePureIdeal Z hgen U) := by
+  have hzero : X.zeroLocus (U := U.val) (affinePureIdeal Z hgen U) ∩ U.val =
+      (Z : Set X) ∩ U.val := by
+    rw [← U.property.fromSpec_image_zeroLocus, (affinePureIdeal_spec Z hgen U).2]
+    simp [Set.image_preimage_eq_inter_range, U.property.range_fromSpec]
+  have hmem : x ∈ X.zeroLocus (U := U.val) (affinePureIdeal Z hgen U) ↔ x ∈ (Z : Set X) := by
     have h := congrArg (fun s : Set X => x ∈ s) hzero
     simpa [Set.mem_inter_iff, hxU] using h
   simpa [Scheme.mem_zeroLocus_iff] using hmem.symm
@@ -184,9 +184,9 @@ private noncomputable def idealSheafOfClosedGeneralizationStable {X : Scheme.{u}
 
 private lemma pure_ideal_of_flat_subscheme {X : Scheme.{u}} (I : X.IdealSheafData)
     [Flat I.subschemeι] (U : X.affineOpens) : (I.ideal U).Pure := by
-  have hflat : (I.subschemeι.app U.1).hom.Flat := by
+  have hflat : (I.subschemeι.app U.val).hom.Flat := by
     simpa only [Scheme.Hom.appLE_eq_app] using
-      (Flat.flat_appLE I.subschemeι U.2 (U.2.preimage I.subschemeι) le_rfl)
+      (Flat.flat_appLE I.subschemeι U.property (U.property.preimage I.subschemeι) le_rfl)
   rw [I.subschemeι_app U] at hflat
   exact (RingHom.Flat.comp_iff_of_bijective_left
     (ConcreteCategory.bijective_of_isIso (I.subschemeObjIso U).inv)).mp hflat
@@ -230,20 +230,20 @@ private theorem eq_of_flat_subschemeι_of_support_eq {X : Scheme.{u}} (I J : X.I
     [Flat I.subschemeι] [Flat J.subschemeι] (hsup : I.support = J.support) : I = J := by
   apply Scheme.IdealSheafData.ext
   funext U
-  have hzeroX : X.zeroLocus (U := U.1) (I.ideal U) =
-      X.zeroLocus (U := U.1) (J.ideal U) := by
+  have hzeroX : X.zeroLocus (U := U.val) (I.ideal U) =
+      X.zeroLocus (U := U.val) (J.ideal U) := by
     ext x
-    by_cases hx : x ∈ U.1
+    by_cases hx : x ∈ U.val
     · rw [← I.mem_support_iff_of_mem hx, hsup, J.mem_support_iff_of_mem hx]
-    · have hK (K : X.IdealSheafData) : x ∈ X.zeroLocus (U := U.1) (K.ideal U) := by
+    · have hK (K : X.IdealSheafData) : x ∈ X.zeroLocus (U := U.val) (K.ideal U) := by
         rw [Scheme.mem_zeroLocus_iff]
         exact fun f _ hbasic => hx (X.basicOpen_le f hbasic)
       exact iff_of_true (hK I) (hK J)
   have hzeroSpec : PrimeSpectrum.zeroLocus (I.ideal U : Set Γ(X, U)) =
       PrimeSpectrum.zeroLocus (J.ideal U : Set Γ(X, U)) := by
     ext p
-    rw [← U.2.fromSpec_preimage_zeroLocus, ← U.2.fromSpec_preimage_zeroLocus]
-    exact Iff.of_eq (congrArg (fun s : Set X => U.2.fromSpec p ∈ s) hzeroX)
+    rw [← U.property.fromSpec_preimage_zeroLocus, ← U.property.fromSpec_preimage_zeroLocus]
+    exact Iff.of_eq (congrArg (fun s : Set X => U.property.fromSpec p ∈ s) hzeroX)
   have := pure_ideal_of_flat_subscheme I U
   have := pure_ideal_of_flat_subscheme J U
   exact (Ideal.zeroLocus_inj_of_pure (I := I.ideal U) (J := J.ideal U)).mp hzeroSpec

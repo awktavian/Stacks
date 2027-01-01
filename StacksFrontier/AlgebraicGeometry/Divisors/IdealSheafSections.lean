@@ -136,7 +136,7 @@ lemma mem_nonZeroDivisors_res_basicOpen {U : X.Opens} (hU : IsAffineOpen U) {f :
 private lemma exists_basicOpen_cover {U : X.Opens} (hU : IsAffineOpen U) {W : X.Opens}
     (hWU : W ≤ U) :
     ∃ g : W → Γ(X, U), (∀ x, X.basicOpen (g x) ≤ W) ∧ W ≤ iSup fun x => X.basicOpen (g x) := by
-  choose g hg hgmem using fun x : W => hU.exists_basicOpen_le (V := W) x (hWU x.2)
+  choose g hg hgmem using fun x : W => hU.exists_basicOpen_le (V := W) x (hWU x.property)
   exact ⟨g, hg, fun y hy => Opens.mem_iSup.2 ⟨⟨y, hy⟩, hgmem ⟨y, hy⟩⟩⟩
 
 /-- **A nonzerodivisor on an affine open restricts to a nonzerodivisor on every open subset.**
@@ -191,7 +191,7 @@ lemma exists_mul_of_subschemeι_app_eq_zero (I : X.IdealSheafData) (U : X.affine
     {W : X.Opens} (hWU : W ≤ (U : X.Opens)) (r : Γ(X, W))
     (hr : I.subschemeι.app W r = 0) :
     ∃ c : Γ(X, W), r = c * X.presheaf.map (homOfLE hWU).op f := by
-  obtain ⟨g, hg, hcover⟩ := exists_basicOpen_cover U.2 hWU
+  obtain ⟨g, hg, hcover⟩ := exists_basicOpen_cover U.property hWU
   set V : W → X.Opens := fun x => X.basicOpen (g x)
   have hVU : ∀ x, V x ≤ (U : X.Opens) := fun x => (hg x).trans hWU
   have hdiv : ∀ x : W, ∃ c : Γ(X, V x),
@@ -209,7 +209,7 @@ lemma exists_mul_of_subschemeι_app_eq_zero (I : X.IdealSheafData) (U : X.affine
     intro x y
     rw [← sub_eq_zero]
     refine (mul_right_mem_nonZeroDivisors_eq_zero_iff
-      (mem_nonZeroDivisors_res U.2 hfnzd
+      (mem_nonZeroDivisors_res U.property hfnzd
         ((Opens.infLELeft (V x) (V y)).le.trans (hVU x)))).1 ?_
     rw [sub_mul, key x _ (Opens.infLELeft (V x) (V y)),
       key y _ (Opens.infLERight (V x) (V y))]
@@ -318,7 +318,7 @@ theorem bijective_smulSectionMap_resSection (I : X.IdealSheafData) (U : X.affine
     rw [idealSheafSection_smulSectionMap, hres]
   refine ⟨fun c c' hcc => ?_, fun y => ?_⟩
   · refine (mul_cancel_right_mem_nonZeroDivisors
-      (mem_nonZeroDivisors_res U.2 hfnzd hWU)).1 ?_
+      (mem_nonZeroDivisors_res U.property hfnzd hWU)).1 ?_
     rw [← hmul c, ← hmul c', hcc]
   · obtain ⟨c, hcy⟩ := exists_mul_of_subschemeι_app_eq_zero I U hf hfnzd hWU
       (idealSheafSection I y) (subschemeι_app_idealSheafSection I y)

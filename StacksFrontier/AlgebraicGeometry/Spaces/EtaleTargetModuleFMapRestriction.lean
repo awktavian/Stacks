@@ -116,14 +116,14 @@ two different restrictions of scalars, so they are not composed directly. -/
 alias val_map_comp_apply := compCoherence_val_map_comp_apply
 
 /-- Restricting sections along the identity does nothing. -/
-theorem val_map_id_apply {W : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS W.1 W.2)
-    (V : SmallEtale B S hS W.1) (x : M.val.obj (op V)) :
+theorem val_map_id_apply {W : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS W.obj W.property)
+    (V : SmallEtale B S hS W.obj) (x : M.val.obj (op V)) :
     M.val.map (𝟙 V).op x = x :=
   CategoryTheory.congr_fun (M.val.presheaf.map_id (op V)) x
 
 /-- The morphism of the big fppf site underlying a morphism of étale charts. -/
-theorem toOver_map_eq {W : AlgebraicSpaces B S hS} {U V : SmallEtale B S hS W.1} (i : U ⟶ V) :
-    (SmallEtale.toOver B S hS W.1).map i = i.hom.left :=
+theorem toOver_map_eq {W : AlgebraicSpaces B S hS} {U V : SmallEtale B S hS W.obj} (i : U ⟶ V) :
+    (SmallEtale.toOver B S hS W.obj).map i = i.hom.left :=
   rfl
 
 /-! ### Pullback of regular functions along a composite of vertical morphisms -/
@@ -159,13 +159,13 @@ object of the chart of `Y` are unchanged.
 
 Reducible, so that the vertical morphism of the diagram it produces is seen to start at the
 chart of `X` of the given one. -/
-abbrev ChartDiagram.postcompTarget (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
-    ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom where
+abbrev ChartDiagram.postcompTarget (e : ChartDiagram B S hS X.obj Y.obj a.hom) :
+    ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom where
   U := e.U
   V := (smallEtalePostcomp B S hS p hp).obj e.V
   g := e.g
   comm := by
-    change e.U.1.hom ≫ a.hom ≫ p.hom = yoneda.map e.g ≫ e.V.1.hom ≫ p.hom
+    change e.U.obj.hom ≫ a.hom ≫ p.hom = yoneda.map e.g ≫ e.V.obj.hom ≫ p.hom
     rw [← Category.assoc, e.comm, Category.assoc]
 
 /-! ### The base change of a chart of `Z` along `p`, reducibly -/
@@ -173,35 +173,35 @@ abbrev ChartDiagram.postcompTarget (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
 /-- The base change along `p` of an étale chart of `Z`: the fibre product of the chart with `Y`
 over `Z`, which is an étale chart of `Y`.  This is
 `AlgebraicGeometry.Space.smallBaseChange` on objects, written reducibly. -/
-noncomputable abbrev etaleBaseChangeChart (W : SmallEtale B S hS Z.1) : SmallEtale B S hS Y.1 :=
-  ⟨CostructuredArrow.mk (hrep.fst W.1.hom),
+noncomputable abbrev etaleBaseChangeChart (W : SmallEtale B S hS Z.obj) : SmallEtale B S hS Y.obj :=
+  ⟨CostructuredArrow.mk (hrep.fst W.obj.hom),
     isEtaleChart_representablePullback B S hS p hrep W⟩
 
 /-- The base change of a chart of `Z` is the one of `AlgebraicGeometry.Space.smallBaseChange`. -/
-theorem etaleBaseChangeChart_eq (W : SmallEtale B S hS Z.1) :
+theorem etaleBaseChangeChart_eq (W : SmallEtale B S hS Z.obj) :
     etaleBaseChangeChart B S hS p hrep W = (smallBaseChange B S hS p hrep).obj W :=
   rfl
 
 /-- The base change along `p` of a morphism of étale charts of `Z`: the lift to the fibre
 products.  This is `AlgebraicGeometry.Space.smallBaseChange` on morphisms, written reducibly. -/
-noncomputable abbrev etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W) :
+noncomputable abbrev etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W) :
     etaleBaseChangeChart B S hS p hrep W' ⟶ etaleBaseChangeChart B S hS p hrep W :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hrep.lift (hrep.fst W'.1.hom) (hrep.snd W'.1.hom ≫ j.hom.left)
+    (hrep.lift (hrep.fst W'.obj.hom) (hrep.snd W'.obj.hom ≫ j.hom.left)
       (representablePullback_lift_cond B S hS p hrep j))
-    (hrep.lift_fst (hrep.fst W'.1.hom) (hrep.snd W'.1.hom ≫ j.hom.left)
+    (hrep.lift_fst (hrep.fst W'.obj.hom) (hrep.snd W'.obj.hom ≫ j.hom.left)
       (representablePullback_lift_cond B S hS p hrep j)))
 
 /-- The base change of a morphism of charts of `Z` is the one of
 `AlgebraicGeometry.Space.smallBaseChange`. -/
-theorem etaleBaseChangeChartMap_eq {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W) :
+theorem etaleBaseChangeChartMap_eq {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W) :
     etaleBaseChangeChartMap B S hS p hrep j = (smallBaseChange B S hS p hrep).map j :=
   rfl
 
 /-- The lift underlying the base change of a morphism of charts of `Z`. -/
-theorem toOver_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W) :
-    (SmallEtale.toOver B S hS Y.1).map (etaleBaseChangeChartMap B S hS p hrep j) =
-      hrep.lift (hrep.fst W'.1.hom) (hrep.snd W'.1.hom ≫ j.hom.left)
+theorem toOver_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W) :
+    (SmallEtale.toOver B S hS Y.obj).map (etaleBaseChangeChartMap B S hS p hrep j) =
+      hrep.lift (hrep.fst W'.obj.hom) (hrep.snd W'.obj.hom ≫ j.hom.left)
         (representablePullback_lift_cond B S hS p hrep j) :=
   rfl
 
@@ -209,23 +209,23 @@ theorem toOver_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W
 a morphism of charts of `Z` out of the postcomposition of the base change: the cartesian
 projection of the fibre product, whose triangle over `Z` is the commutation of the cartesian
 square. -/
-noncomputable abbrev etaleChartProjection (W : SmallEtale B S hS Z.1) :
+noncomputable abbrev etaleChartProjection (W : SmallEtale B S hS Z.obj) :
     (smallEtalePostcomp B S hS p hp).obj (etaleBaseChangeChart B S hS p hrep W) ⟶ W :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (hrep.snd W.1.hom) (hrep.w W.1.hom).symm)
+  ObjectProperty.homMk (CostructuredArrow.homMk (hrep.snd W.obj.hom) (hrep.w W.obj.hom).symm)
 
 /-- The cartesian projection underlying `AlgebraicGeometry.Space.etaleChartProjection`. -/
-theorem toOver_map_etaleChartProjection (W : SmallEtale B S hS Z.1) :
-    (SmallEtale.toOver B S hS Z.1).map (etaleChartProjection B S hS p hp hrep W) =
-      hrep.snd W.1.hom :=
+theorem toOver_map_etaleChartProjection (W : SmallEtale B S hS Z.obj) :
+    (SmallEtale.toOver B S hS Z.obj).map (etaleChartProjection B S hS p hp hrep W) =
+      hrep.snd W.obj.hom :=
   rfl
 
 /-- **The projections are natural in the chart of `Z`.** -/
-theorem etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W) :
+theorem etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W) :
     etaleChartProjection B S hS p hp hrep W' ≫ j =
       (smallEtalePostcomp B S hS p hp).map (etaleBaseChangeChartMap B S hS p hrep j) ≫
         etaleChartProjection B S hS p hp hrep W :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
-    (hrep.lift_snd (hrep.fst W'.1.hom) (hrep.snd W'.1.hom ≫ j.hom.left)
+    (hrep.lift_snd (hrep.fst W'.obj.hom) (hrep.snd W'.obj.hom ≫ j.hom.left)
       (representablePullback_lift_cond B S hS p hrep j)).symm)
 
 /-! ### The base-changed diagram -/
@@ -233,8 +233,8 @@ theorem etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (j : W' �
 /-- The compatibility making the vertical morphism of
 `AlgebraicGeometry.Space.ChartDiagram.baseChangeTarget` well defined: the structure morphism of
 the chart of `X` composed with `a`, and the vertical morphism of the diagram, agree over `Z`. -/
-theorem baseChangeTarget_lift_cond (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) :
-    (D.U.1.hom ≫ a.hom) ≫ p.hom = yoneda.map D.g ≫ D.V.1.hom := by
+theorem baseChangeTarget_lift_cond (D : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom) :
+    (D.U.obj.hom ≫ a.hom) ≫ p.hom = yoneda.map D.g ≫ D.V.obj.hom := by
   rw [Category.assoc]
   exact D.comm
 
@@ -246,123 +246,123 @@ of `X` composed with `a`.
 Reducible, for the reason recorded at
 `AlgebraicGeometry.Space.ChartDiagram.postcompTarget`. -/
 noncomputable abbrev ChartDiagram.baseChangeTarget
-    (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) :
-    ChartDiagram B S hS X.1 Y.1 a.hom where
+    (D : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom) :
+    ChartDiagram B S hS X.obj Y.obj a.hom where
   U := D.U
   V := etaleBaseChangeChart B S hS p hrep D.V
-  g := hrep.lift (D.U.1.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D)
-  comm := (hrep.lift_fst (D.U.1.hom ≫ a.hom) D.g
+  g := hrep.lift (D.U.obj.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D)
+  comm := (hrep.lift_fst (D.U.obj.hom ≫ a.hom) D.g
     (baseChangeTarget_lift_cond B S hS a p D)).symm
 
 /-- The vertical morphism of the base-changed diagram, followed by the projection, is the
 vertical morphism of the given diagram. -/
 theorem baseChangeTarget_g_comp_projection
-    (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) :
+    (D : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom) :
     (D.baseChangeTarget B S hS a p hrep).g ≫
-        (SmallEtale.toOver B S hS Z.1).map (etaleChartProjection B S hS p hp hrep D.V) =
+        (SmallEtale.toOver B S hS Z.obj).map (etaleChartProjection B S hS p hp hrep D.V) =
       D.g :=
-  hrep.lift_snd (D.U.1.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D)
+  hrep.lift_snd (D.U.obj.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D)
 
 /-- **The morphism of base-changed diagrams attached to a morphism of diagrams over `a ≫ p`.**
 Both sides are morphisms into a fibre product, so they agree as soon as their composites with
 the two projections do: with the projection to `Y` by the universal property, and with the
 projection to the chart of `Z` by the compatibility of the given morphism of diagrams. -/
-theorem baseChangeTarget_g_naturality (D D' : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom)
+theorem baseChangeTarget_g_naturality (D D' : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom)
     (i : D'.U ⟶ D.U) (j : D'.V ⟶ D.V)
-    (hcond : (SmallEtale.toOver B S hS X.1).map i ≫ D.g =
-      D'.g ≫ (SmallEtale.toOver B S hS Z.1).map j) :
-    (SmallEtale.toOver B S hS X.1).map i ≫ (D.baseChangeTarget B S hS a p hrep).g =
+    (hcond : (SmallEtale.toOver B S hS X.obj).map i ≫ D.g =
+      D'.g ≫ (SmallEtale.toOver B S hS Z.obj).map j) :
+    (SmallEtale.toOver B S hS X.obj).map i ≫ (D.baseChangeTarget B S hS a p hrep).g =
       (D'.baseChangeTarget B S hS a p hrep).g ≫
-        (SmallEtale.toOver B S hS Y.1).map (etaleBaseChangeChartMap B S hS p hrep j) := by
+        (SmallEtale.toOver B S hS Y.obj).map (etaleBaseChangeChartMap B S hS p hrep j) := by
   rw [toOver_map_etaleBaseChangeChartMap B S hS p hrep j]
   refine hrep.hom_ext ?_ ?_
   · rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, Category.assoc,
       Category.assoc,
-      hrep.lift_fst (hrep.fst D'.V.1.hom) (hrep.snd D'.V.1.hom ≫ j.hom.left)
+      hrep.lift_fst (hrep.fst D'.V.obj.hom) (hrep.snd D'.V.obj.hom ≫ j.hom.left)
         (representablePullback_lift_cond B S hS p hrep j),
-      hrep.lift_fst (D.U.1.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D),
-      hrep.lift_fst (D'.U.1.hom ≫ a.hom) D'.g (baseChangeTarget_lift_cond B S hS a p D'),
+      hrep.lift_fst (D.U.obj.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D),
+      hrep.lift_fst (D'.U.obj.hom ≫ a.hom) D'.g (baseChangeTarget_lift_cond B S hS a p D'),
       ← Category.assoc, toOver_map_eq B S hS i, CostructuredArrow.w i.hom]
   · rw [Category.assoc, Category.assoc,
-      hrep.lift_snd (D.U.1.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D),
-      hrep.lift_snd (hrep.fst D'.V.1.hom) (hrep.snd D'.V.1.hom ≫ j.hom.left)
+      hrep.lift_snd (D.U.obj.hom ≫ a.hom) D.g (baseChangeTarget_lift_cond B S hS a p D),
+      hrep.lift_snd (hrep.fst D'.V.obj.hom) (hrep.snd D'.V.obj.hom ≫ j.hom.left)
         (representablePullback_lift_cond B S hS p hrep j), ← Category.assoc,
-      hrep.lift_snd (D'.U.1.hom ≫ a.hom) D'.g (baseChangeTarget_lift_cond B S hS a p D')]
+      hrep.lift_snd (D'.U.obj.hom ≫ a.hom) D'.g (baseChangeTarget_lift_cond B S hS a p D')]
     exact hcond
 
 /-! ### The graph section -/
 
 /-- The compatibility making the graph section well defined: the structure morphism of a chart
 of `Y` and the identity agree over `Z`. -/
-theorem etaleChartGraph_cond (W : SmallEtale B S hS Y.1) :
-    W.1.hom ≫ p.hom =
-      yoneda.map (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W)) ≫
-        ((smallEtalePostcomp B S hS p hp).obj W).1.hom :=
-  ((congrArg (fun m : yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj W) ⟶
-        yoneda.obj ((SmallEtale.toOver B S hS Y.1).obj W) ↦ m ≫ (W.1.hom ≫ p.hom))
-      (yoneda.map_id ((SmallEtale.toOver B S hS Y.1).obj W))).trans
-    (Category.id_comp (W.1.hom ≫ p.hom))).symm
+theorem etaleChartGraph_cond (W : SmallEtale B S hS Y.obj) :
+    W.obj.hom ≫ p.hom =
+      yoneda.map (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj W)) ≫
+        ((smallEtalePostcomp B S hS p hp).obj W).obj.hom :=
+  ((congrArg (fun m : yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj W) ⟶
+        yoneda.obj ((SmallEtale.toOver B S hS Y.obj).obj W) ↦ m ≫ (W.obj.hom ≫ p.hom))
+      (yoneda.map_id ((SmallEtale.toOver B S hS Y.obj).obj W))).trans
+    (Category.id_comp (W.obj.hom ≫ p.hom))).symm
 
 /-- The graph section of an étale chart of `Y` into the base change along `p` of its
 postcomposition: the lift of the structure morphism of the chart and of the identity. -/
-noncomputable abbrev etaleChartGraph (W : SmallEtale B S hS Y.1) :
+noncomputable abbrev etaleChartGraph (W : SmallEtale B S hS Y.obj) :
     W ⟶ etaleBaseChangeChart B S hS p hrep ((smallEtalePostcomp B S hS p hp).obj W) :=
   ObjectProperty.homMk (CostructuredArrow.homMk
-    (hrep.lift W.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W))
+    (hrep.lift W.obj.hom (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj W))
       (etaleChartGraph_cond B S hS p hp W))
-    (hrep.lift_fst W.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W))
+    (hrep.lift_fst W.obj.hom (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj W))
       (etaleChartGraph_cond B S hS p hp W)))
 
 /-- The lift underlying the graph section. -/
-theorem toOver_map_etaleChartGraph (W : SmallEtale B S hS Y.1) :
-    (SmallEtale.toOver B S hS Y.1).map (etaleChartGraph B S hS p hp hrep W) =
-      hrep.lift W.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W))
+theorem toOver_map_etaleChartGraph (W : SmallEtale B S hS Y.obj) :
+    (SmallEtale.toOver B S hS Y.obj).map (etaleChartGraph B S hS p hp hrep W) =
+      hrep.lift W.obj.hom (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj W))
         (etaleChartGraph_cond B S hS p hp W) :=
   rfl
 
 /-- **The graph section splits the projection.**  Both sides are morphisms of charts of `Z`, so
 they agree as soon as their underlying morphisms of the big fppf site do, and that is the second
 component of the universal property of the fibre product. -/
-theorem etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1) :
+theorem etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.obj) :
     (smallEtalePostcomp B S hS p hp).map (etaleChartGraph B S hS p hp hrep W) ≫
         etaleChartProjection B S hS p hp hrep ((smallEtalePostcomp B S hS p hp).obj W) =
       𝟙 ((smallEtalePostcomp B S hS p hp).obj W) :=
   ObjectProperty.hom_ext _ (CostructuredArrow.hom_ext _ _
-    (hrep.lift_snd W.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj W))
+    (hrep.lift_snd W.obj.hom (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj W))
       (etaleChartGraph_cond B S hS p hp W)))
 
 /-- **The base-changed diagram of a postcomposed diagram is dominated by the diagram itself**,
 through the graph section: the lift of the postcomposed diagram is the vertical morphism of the
 diagram followed by the graph section. -/
-theorem baseChangeTarget_postcompTarget_g (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
+theorem baseChangeTarget_postcompTarget_g (e : ChartDiagram B S hS X.obj Y.obj a.hom) :
     ((e.postcompTarget B S hS a p hp).baseChangeTarget B S hS a p hrep).g =
-      e.g ≫ (SmallEtale.toOver B S hS Y.1).map (etaleChartGraph B S hS p hp hrep e.V) :=
+      e.g ≫ (SmallEtale.toOver B S hS Y.obj).map (etaleChartGraph B S hS p hp hrep e.V) :=
   hrep.hom_ext
     (Eq.trans
       ((e.postcompTarget B S hS a p hp).baseChangeTarget B S hS a p hrep).comm.symm
       (Eq.trans e.comm
         (Eq.trans
           (congrArg (fun m ↦ yoneda.map e.g ≫ m)
-            (hrep.lift_fst e.V.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj e.V))
+            (hrep.lift_fst e.V.obj.hom (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj e.V))
               (etaleChartGraph_cond B S hS p hp e.V)).symm)
           (Eq.trans (Category.assoc (yoneda.map e.g) _ _).symm
-            (congrArg (fun m ↦ m ≫ hrep.fst (e.postcompTarget B S hS a p hp).V.1.hom)
+            (congrArg (fun m ↦ m ≫ hrep.fst (e.postcompTarget B S hS a p hp).V.obj.hom)
               (yoneda.map_comp e.g
-                (hrep.lift e.V.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj e.V))
+                (hrep.lift e.V.obj.hom (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj e.V))
                   (etaleChartGraph_cond B S hS p hp e.V))).symm)))))
     (Eq.trans
-      (hrep.lift_snd (e.U.1.hom ≫ a.hom) e.g
+      (hrep.lift_snd (e.U.obj.hom ≫ a.hom) e.g
         (baseChangeTarget_lift_cond B S hS a p (e.postcompTarget B S hS a p hp)))
       (Eq.trans (Category.comp_id e.g).symm
         (Eq.trans
           (congrArg (fun m ↦ e.g ≫ m)
-            (hrep.lift_snd e.V.1.hom (𝟙 ((SmallEtale.toOver B S hS Y.1).obj e.V))
+            (hrep.lift_snd e.V.obj.hom (𝟙 ((SmallEtale.toOver B S hS Y.obj).obj e.V))
               (etaleChartGraph_cond B S hS p hp e.V)).symm)
           (Category.assoc e.g _ _).symm)))
 
 /-! ### Restriction of linear maps of sections -/
 
-variable (N : Modules.{u, u} B S hS X.1 X.2) (M : Modules.{u, u} B S hS Z.1 Z.2)
+variable (N : Modules.{u, u} B S hS X.obj X.property) (M : Modules.{u, u} B S hS Z.obj Z.property)
 
 /-- **The restriction of a linear map of sections along `a ≫ p` to one along `a`**: its value at
 a diagram over `a` is its value at the diagram over `a ≫ p` obtained by postcomposing the chart
@@ -382,7 +382,7 @@ def moduleFMapEtaleRestrict (ξ : ModuleFMap B S hS (a ≫ p) N M) :
 /-- The restriction, on sections.  This is the definition, stated so that it can be rewritten
 with. -/
 theorem moduleFMapEtaleRestrict_app (ξ : ModuleFMap B S hS (a ≫ p) N M)
-    (e : ChartDiagram B S hS X.1 Y.1 a.hom)
+    (e : ChartDiagram B S hS X.obj Y.obj a.hom)
     (s : ((etaleModulePullback B S hS p hp).obj M).val.obj (op e.V)) :
     (moduleFMapEtaleRestrict B S hS a p hp N M ξ).app e s =
       ξ.app (e.postcompTarget B S hS a p hp) s :=
@@ -396,7 +396,7 @@ This is the naturality of the linear map of sections for the morphism of diagram
 identity on the chart of `X` and the projection on the chart of `Z`; what it needs is that the
 lift to the fibre product, followed by the projection, is the vertical morphism of `D`. -/
 theorem moduleFMapEtaleRestrict_app_baseChangeTarget (ξ : ModuleFMap B S hS (a ≫ p) N M)
-    (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) (s : M.val.obj (op D.V)) :
+    (D : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom) (s : M.val.obj (op D.V)) :
     (moduleFMapEtaleRestrict B S hS a p hp N M ξ).app (D.baseChangeTarget B S hS a p hrep)
         (M.val.map (etaleChartProjection B S hS p hp hrep D.V).op s) =
       ξ.app D s := by
@@ -424,7 +424,7 @@ theorem moduleFMapEtaleRestrict_injective :
 
 /-- Restricting a section along a morphism of charts of `Z` and then along the projection is
 restricting it along the composite. -/
-theorem val_map_comp_etaleChartProjection {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+theorem val_map_comp_etaleChartProjection {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map (etaleChartProjection B S hS p hp hrep W').op (M.val.map j.op s) =
       M.val.map (etaleChartProjection B S hS p hp hrep W' ≫ j).op s :=
@@ -432,7 +432,7 @@ theorem val_map_comp_etaleChartProjection {W W' : SmallEtale B S hS Z.1} (j : W'
 
 /-- The two composites of the naturality square of the projections restrict a section the same
 way. -/
-theorem val_map_etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+theorem val_map_etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map (etaleChartProjection B S hS p hp hrep W' ≫ j).op s =
       M.val.map ((smallEtalePostcomp B S hS p hp).map (etaleBaseChangeChartMap B S hS p hrep j) ≫
@@ -443,7 +443,7 @@ theorem val_map_etaleChartProjection_naturality {W W' : SmallEtale B S hS Z.1} (
 
 /-- Restricting a section along the projection and then along the postcomposed base change of a
 morphism of charts of `Z` is restricting it along the composite. -/
-theorem val_map_comp_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+theorem val_map_comp_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map (etaleBaseChangeChartMap B S hS p hrep j) ≫
           etaleChartProjection B S hS p hp hrep W).op s =
@@ -456,7 +456,7 @@ theorem val_map_comp_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j :
 /-- Restricting a section of the étale restriction of `M` along the base change of a morphism of
 charts of `Z` is restricting it along the postcomposition of that base change.  This is
 `AlgebraicGeometry.Space.QuasiCoherentDescent.etaleModulePullback_val_map_apply`. -/
-theorem val_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+theorem val_map_etaleBaseChangeChartMap {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map
           (etaleBaseChangeChartMap B S hS p hrep j)).op
@@ -474,7 +474,7 @@ read as a restriction of the étale restriction of `M`.
 
 The four steps are kept apart: each is one definitional identification, and asking for them at
 once exhausts the heartbeat budget. -/
-theorem val_map_etaleChartProjection_comm {W W' : SmallEtale B S hS Z.1} (j : W' ⟶ W)
+theorem val_map_etaleChartProjection_comm {W W' : SmallEtale B S hS Z.obj} (j : W' ⟶ W)
     (s : M.val.obj (op W)) :
     M.val.map (etaleChartProjection B S hS p hp hrep W').op (M.val.map j.op s) =
       ((etaleModulePullback B S hS p hp).obj M).val.map
@@ -491,9 +491,9 @@ restrictions of the section agree by
 `AlgebraicGeometry.Space.val_map_etaleChartProjection_comm`. -/
 theorem etaleExtend_naturality
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
-    (D D' : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) (i : D'.U ⟶ D.U) (j : D'.V ⟶ D.V)
-    (hcond : (SmallEtale.toOver B S hS X.1).map i ≫ D.g =
-      D'.g ≫ (SmallEtale.toOver B S hS Z.1).map j) (s : M.val.obj (op D.V)) :
+    (D D' : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom) (i : D'.U ⟶ D.U) (j : D'.V ⟶ D.V)
+    (hcond : (SmallEtale.toOver B S hS X.obj).map i ≫ D.g =
+      D'.g ≫ (SmallEtale.toOver B S hS Z.obj).map j) (s : M.val.obj (op D.V)) :
     η.app (D'.baseChangeTarget B S hS a p hrep)
         (M.val.map (etaleChartProjection B S hS p hp hrep D'.V).op (M.val.map j.op s)) =
       N.val.map i.op (η.app (D.baseChangeTarget B S hS a p hrep)
@@ -512,7 +512,7 @@ theorem etaleExtend_naturality
 sections are. -/
 theorem etaleExtend_add
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
-    (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom) (s t : M.val.obj (op D.V)) :
+    (D : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom) (s t : M.val.obj (op D.V)) :
     η.app (D.baseChangeTarget B S hS a p hrep)
         (M.val.map (etaleChartProjection B S hS p hp hrep D.V).op (s + t)) =
       η.app (D.baseChangeTarget B S hS a p hrep)
@@ -530,9 +530,9 @@ given linear map of sections is semilinear over the pullback along the lift, and
 along the lift after the projection is pulling back along the vertical morphism. -/
 theorem etaleExtend_smul
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
-    (D : ChartDiagram B S hS X.1 Z.1 (a ≫ p).hom)
+    (D : ChartDiagram B S hS X.obj Z.obj (a ≫ p).hom)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Z.1 Z.2).O)).obj.obj (op D.V))
+      (smallEtaleRingedSite B S hS Z.obj Z.property).O)).obj.obj (op D.V))
     (s : M.val.obj (op D.V)) :
     η.app (D.baseChangeTarget B S hS a p hrep)
         (M.val.map (etaleChartProjection B S hS p hp hrep D.V).op (r • s)) =
@@ -548,7 +548,7 @@ theorem etaleExtend_smul
           (M.val.map (etaleChartProjection B S hS p hp hrep D.V).op s))
         (Eq.trans
           (chartDiagramPullback_comp_apply B S hS (D.baseChangeTarget B S hS a p hrep).g
-            ((SmallEtale.toOver B S hS Z.1).map
+            ((SmallEtale.toOver B S hS Z.obj).map
               (etaleChartProjection B S hS p hp hrep D.V)) r)
           (congrArg (fun m ↦ ((forget₂ CommRingCat.{u} RingCat.{u}).map
               (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map m).op)) r)
@@ -574,7 +574,7 @@ noncomputable def moduleFMapEtaleExtend
 /-- Restricting a section of the étale restriction of `M` along the graph section is restricting
 it along the postcomposition of the graph section.  This is
 `AlgebraicGeometry.Space.QuasiCoherentDescent.etaleModulePullback_val_map_apply`. -/
-theorem val_map_etaleChartGraph (W : SmallEtale B S hS Y.1)
+theorem val_map_etaleChartGraph (W : SmallEtale B S hS Y.obj)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     ((etaleModulePullback B S hS p hp).obj M).val.map
           (etaleChartGraph B S hS p hp hrep W).op
@@ -591,7 +591,7 @@ theorem val_map_etaleChartGraph (W : SmallEtale B S hS Y.1)
 
 /-- Restricting a section along the projection and then along the postcomposed graph section is
 restricting it along the composite. -/
-theorem val_map_comp_etaleChartGraph (W : SmallEtale B S hS Y.1)
+theorem val_map_comp_etaleChartGraph (W : SmallEtale B S hS Y.obj)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map
           (etaleChartGraph B S hS p hp hrep W)).op
@@ -607,7 +607,7 @@ theorem val_map_comp_etaleChartGraph (W : SmallEtale B S hS Y.1)
 
 /-- The composite of the postcomposed graph section with the projection restricts a section the
 way the identity does, the graph section splitting the projection. -/
-theorem val_map_etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1)
+theorem val_map_etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.obj)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     M.val.map ((smallEtalePostcomp B S hS p hp).map
             (etaleChartGraph B S hS p hp hrep W) ≫
@@ -619,7 +619,7 @@ theorem val_map_etaleChartGraph_comp_projection (W : SmallEtale B S hS Y.1)
     (etaleChartGraph_comp_projection B S hS p hp hrep W)
 
 /-- **The graph section cancels the projection on sections.** -/
-theorem val_map_etaleChartGraph_cancel (W : SmallEtale B S hS Y.1)
+theorem val_map_etaleChartGraph_cancel (W : SmallEtale B S hS Y.obj)
     (t : M.val.obj (op ((smallEtalePostcomp B S hS p hp).obj W))) :
     ((etaleModulePullback B S hS p hp).obj M).val.map
           (etaleChartGraph B S hS p hp hrep W).op
@@ -633,10 +633,10 @@ theorem val_map_etaleChartGraph_cancel (W : SmallEtale B S hS Y.1)
 
 /-- The morphism of diagrams which is the identity on the chart of `X` and the graph section on
 the chart of `Y`, from the given diagram to the base change of its postcomposition. -/
-theorem baseChangeTarget_postcompTarget_cond (e : ChartDiagram B S hS X.1 Y.1 a.hom) :
-    (SmallEtale.toOver B S hS X.1).map (𝟙 e.U) ≫
+theorem baseChangeTarget_postcompTarget_cond (e : ChartDiagram B S hS X.obj Y.obj a.hom) :
+    (SmallEtale.toOver B S hS X.obj).map (𝟙 e.U) ≫
         ((e.postcompTarget B S hS a p hp).baseChangeTarget B S hS a p hrep).g =
-      e.g ≫ (SmallEtale.toOver B S hS Y.1).map (etaleChartGraph B S hS p hp hrep e.V) := by
+      e.g ≫ (SmallEtale.toOver B S hS Y.obj).map (etaleChartGraph B S hS p hp hrep e.V) := by
   rw [CategoryTheory.Functor.map_id, Category.id_comp]
   exact baseChangeTarget_postcompTarget_g B S hS a p hp hrep e
 
@@ -644,7 +644,7 @@ theorem baseChangeTarget_postcompTarget_cond (e : ChartDiagram B S hS X.1 Y.1 a.
 postcomposed diagram, applied to the restriction of the section along the projection. -/
 theorem moduleFMapEtaleRestrict_moduleFMapEtaleExtend_app
     (η : ModuleFMap B S hS a N ((etaleModulePullback B S hS p hp).obj M))
-    (e : ChartDiagram B S hS X.1 Y.1 a.hom)
+    (e : ChartDiagram B S hS X.obj Y.obj a.hom)
     (t : ((etaleModulePullback B S hS p hp).obj M).val.obj (op e.V)) :
     (moduleFMapEtaleRestrict B S hS a p hp N M
           (moduleFMapEtaleExtend B S hS a p hp hrep N M η)).app e t =

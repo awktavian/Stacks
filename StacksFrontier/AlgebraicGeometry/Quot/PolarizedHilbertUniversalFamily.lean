@@ -104,13 +104,13 @@ whose represented presheaf is the Hilbert functor, presented by the isomorphism 
 submodule of `OO^{+1}` on `Pn_{U₀}` corresponding to the identity of `U₀`. -/
 def universalHilbertFamily :
     Subobject (ProjectiveQuot.freeModule n 1 (B.inclusion.obj U₀.left)) :=
-  (eH.hom.app (op U₀) (ULift.up (𝟙 U₀))).1
+  (eH.hom.app (op U₀) (ULift.up (𝟙 U₀))).val
 
 /-- **The universal element is a member of `Quot^P_{OO/Pn_Z/Z}(U₀)`.** -/
 theorem universalHilbertFamily_mem :
     universalHilbertFamily B hS n P U₀ eH ∈
       ProjectiveQuot.hilbertFamilies n 1 P (B.inclusion.obj U₀.left) :=
-  (eH.hom.app (op U₀) (ULift.up (𝟙 U₀))).2
+  (eH.hom.app (op U₀) (ULift.up (𝟙 U₀))).property
 
 include eH in
 /-- **The universal family of `Hilb^P_{Pn_Z/Z}` is a closed subscheme of `Pn_{U₀}`, flat and of

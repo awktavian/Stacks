@@ -29,6 +29,12 @@ in low degrees after the derived direct image.
 * [Stacks Project, Tag 08IS](https://stacks.math.columbia.edu/tag/08IS)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.commShift_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_derivedModulePushforward
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -38,8 +44,6 @@ namespace AlgebraicGeometry.Space
 universe u
 
 attribute [local instance 10000] HasDerivedCategory.standard
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 5000] CategoryTheory.IsGrothendieckAbelian.enoughInjectives
 
@@ -52,19 +56,21 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 amplitude above.**  If `R^p f_* 𝓕 = 0` for all quasi-coherent `𝓕` and `p ≥ N`, and `L` is bounded
 with quasi-coherent cohomology vanishing above `c`, then `H^i(Rf_*L) = 0` for `i ≥ c + N`. -/
 theorem isZero_homology_derivedModulePushforward_of_isLE (f : X ⟶ Y) (N : ℕ)
-    (hN : ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite → ∀ p : ℕ, N ≤ p →
-      have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (hN : ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite → ∀ p : ℕ, N ≤ p →
+      have := hasInjectiveResolutions_modules B S hS X.obj X.property
       IsZero (((modulePushforward B S hS f).rightDerived p).obj F))
-    (a : ℤ) : ∀ (n : ℕ) (L : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)), L.IsGE a →
+    (a : ℤ) : ∀ (n : ℕ) (L : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)), L.IsGE a →
       L.IsLE (a + n) →
       (∀ q : ℤ, ((DerivedCategory.homologyFunctor _ q).obj L).IsQuasicoherentOnSite) →
       ∀ i : ℤ, a + n + N ≤ i →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
           ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj L)) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   -- the case of one module placed in degree `c`
-  have hsingle : ∀ (M : Modules.{u, u} B S hS X.1 X.2), M.IsQuasicoherentOnSite → ∀ (c i : ℤ),
-      c + N ≤ i → IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+  have hsingle : ∀ (M : Modules.{u, u} B S hS X.obj
+      X.property), M.IsQuasicoherentOnSite → ∀ (c i : ℤ),
+      c + N ≤ i → IsZero ((DerivedCategory.homologyFunctor
+          (Modules.{u, u} B S hS Y.obj Y.property) i).obj
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
           ((DerivedCategory.singleFunctor _ c).obj M))) := by
     intro M hM c i hi
@@ -72,10 +78,10 @@ theorem isZero_homology_derivedModulePushforward_of_isLE (f : X ⟶ Y) (N : ℕ)
     exact (hN M hM p (by omega)).of_iso
       (homologyDerivedModulePushforwardSingleIso B S hS f M c i p hp)
   -- an object concentrated in degree `c`
-  have hconc : ∀ (K : DerivedCategory (Modules.{u, u} B S hS X.1 X.2)) (c : ℤ), K.IsGE c →
+  have hconc : ∀ (K : DerivedCategory (Modules.{u, u} B S hS X.obj X.property)) (c : ℤ), K.IsGE c →
       K.IsLE c → ((DerivedCategory.homologyFunctor _ c).obj K).IsQuasicoherentOnSite →
       ∀ i : ℤ, c + N ≤ i →
-        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+        IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property) i).obj
           ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj K)) := by
     intro K c hGE hLE hqc i hi
     obtain ⟨M, ⟨e⟩⟩ := DerivedCategory.exists_iso_singleFunctor_obj_of_isGE_of_isLE K c
@@ -100,12 +106,14 @@ theorem isZero_homology_derivedModulePushforward_of_isLE (f : X ⟶ Y) (N : ℕ)
     have hT' :=
       (Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).map_distinguished _ hT
     have hex :=
-      (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).map_distinguished_exact
+      (DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.obj Y.property)
+          i).map_distinguished_exact
         _ hT'
     have := hGE
     have := hLE
     -- the truncation below `c`
-    have h₁ : IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+    have h₁ : IsZero ((DerivedCategory.homologyFunctor
+        (Modules.{u, u} B S hS Y.obj Y.property) i).obj
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
           ((DerivedCategory.TStructure.t.truncLT c).obj L))) := by
       refine ih _ inferInstance
@@ -121,7 +129,8 @@ theorem isZero_homology_derivedModulePushforward_of_isLE (f : X ⟶ Y) (N : ℕ)
       · exact SheafOfModules.IsQuasicoherentOnSite.of_isZero
           (DerivedCategory.isZero_of_isLE _ (c - 1) q (by omega))
     -- the truncation above `c`
-    have h₃ : IsZero ((DerivedCategory.homologyFunctor (Modules.{u, u} B S hS Y.1 Y.2) i).obj
+    have h₃ : IsZero ((DerivedCategory.homologyFunctor
+        (Modules.{u, u} B S hS Y.obj Y.property) i).obj
         ((Stacks.DerivedFunctor.totalRightDerived (modulePushforward B S hS f)).obj
           ((DerivedCategory.TStructure.t.truncGE c).obj L))) := by
       have hπ : IsIso ((DerivedCategory.homologyFunctor _ c).map

@@ -103,7 +103,7 @@ noncomputable abbrev localScheme (D : FinitePresentationAwayPointsSituation.{u})
     (i : Fin D.n) : Scheme.{u} := Spec (.of (D.S.presheaf.stalk (D.points i)))
 
 /-- The complement of the closed point in the spectrum of the `i`th local ring. -/
-def puncturedLocalScheme (D : FinitePresentationAwayPointsSituation.{u})
+noncomputable def puncturedLocalScheme (D : FinitePresentationAwayPointsSituation.{u})
     (i : Fin D.n) : (D.localScheme i).Opens :=
   ⟨{IsLocalRing.closedPoint (D.S.presheaf.stalk (D.points i))}ᶜ,
     (IsLocalRing.isClosed_singleton_closedPoint _).isOpen_compl⟩

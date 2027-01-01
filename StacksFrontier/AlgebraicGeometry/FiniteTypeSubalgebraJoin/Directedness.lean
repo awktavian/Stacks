@@ -56,10 +56,6 @@ be weakened this way; `supClosed_of_imageData` genuinely needs the ambient copro
 * `isFiniteType_unitAlgebra`: the structure sheaf, as an algebra over itself, is of finite type.
   Together with `Stacks.SectionEpiAffine.isQuasicoherent_unitAlgebra` this makes the initial
   algebra sheaf an admissible source, which is what nonemptiness is built from.
-* `sup_eq_imageSubobject_coprodDesc`: **the join of two subobjects is the image of the morphism
-  out of their coproduct.** A general fact about any category with images and binary coproducts,
-  absent from Mathlib, which only ever uses this description inside the construction of
-  `CategoryTheory.Subobject.semilatticeSup` and never states it.
 * `nonempty_finiteTypeSubalgebra`: `FiniteTypeSubalgebra A` is nonempty, from the first two
   inputs only.
 * `exists_join_of_dominating`, `exists_join_of_imageData` and `supClosed_of_imageData`: the upper
@@ -77,8 +73,8 @@ witness for nonemptiness is the image of the initial algebra sheaf `Under.mk (�
 structure map is an identity, so no coproduct is involved and no tensor product has to be
 identified.
 
-`exists_join_of_imageData` is proved **without** `sup_eq_imageSubobject_coprodDesc` and without
-`CategoryTheory.Subobject.semilatticeSup`: the upper bound is produced directly as
+`exists_join_of_imageData` is proved **without** `CategoryTheory.Subobject.sup_eq_imageSubobject`
+and without `CategoryTheory.Subobject.semilatticeSup`: the upper bound is produced directly as
 `CategoryTheory.Subobject.imageSubobject` of the coproduct morphism, and the two inequalities are
 `CategoryTheory.Subobject.le_mk_of_comm` applied to `coprod.inl ≫ factorThruImage` and
 `coprod.inr ≫ factorThruImage`.  So directedness never needs the subobject lattice to be
@@ -118,37 +114,6 @@ private theorem le_imageSubobject_of_comm {C : Type u} [Category.{v} C] [HasImag
     {A E : C} (S : Subobject A) (c : E ⟶ A) (u : (S : C) ⟶ E)
     (hu : u ≫ c = S.arrow) : S ≤ imageSubobject c :=
   Subobject.le_mk_of_comm (u ≫ factorThruImage c) (by rw [Category.assoc, image.fac, hu])
-
-namespace Stacks.SubobjectSup
-
-variable {C : Type u} [Category.{v} C] [HasImages C] [HasBinaryCoproducts C]
-
-/-- **The join of two subobjects is the image of the morphism out of their coproduct.**
-
-This is the description `CategoryTheory.Subobject.semilatticeSup` is built from --
-`CategoryTheory.Subobject.sup` is `CategoryTheory.MonoOver.sup` descended through the thin
-skeleton, and `CategoryTheory.MonoOver.sup` is `CategoryTheory.Over.coprod` followed by
-`CategoryTheory.Limits.image` -- but Mathlib never states it, so the join cannot be recognized as
-an image without this lemma.
-
-The proof is by antisymmetry rather than by unfolding the thin skeleton: `≤` is `sup_le` applied
-to the two inclusions of the summands into the image, and `≥` factors the coproduct morphism
-through the join by `CategoryTheory.Subobject.ofLE` and then through the image by
-`CategoryTheory.Limits.image.lift`. -/
-theorem sup_eq_imageSubobject_coprodDesc {A : C} (S T : Subobject A) :
-    (S ⊔ T : Subobject A) = imageSubobject (coprod.desc S.arrow T.arrow) := by
-  apply le_antisymm
-  · refine sup_le ?_ ?_
-    · exact le_imageSubobject_of_comm _ _ coprod.inl (coprod.inl_desc _ _)
-    · exact le_imageSubobject_of_comm _ _ coprod.inr (coprod.inr_desc _ _)
-  · refine Subobject.mk_le_of_comm (image.lift
-      { I := ((S ⊔ T : Subobject A) : C)
-        m := (S ⊔ T : Subobject A).arrow
-        e := coprod.desc (Subobject.ofLE _ _ le_sup_left) (Subobject.ofLE _ _ le_sup_right)
-        fac := by ext <;> simp }) ?_
-    exact image.lift_fac _
-
-end Stacks.SubobjectSup
 
 namespace Stacks.AlgebraicGeometry.FiniteTypeSubalgebras
 
@@ -347,14 +312,14 @@ finite type**, granted all three inputs.
 
 This is `Stacks.AlgebraicGeometry.FiniteTypeSubalgebras.SupClosed`, the shape the rest of the
 tree was built against.  It is the longer route to directedness: the join has to be recognized as
-an image first, by `Stacks.SubobjectSup.sup_eq_imageSubobject_coprodDesc`, whereas
+an image first, by Mathlib's `CategoryTheory.Subobject.sup_eq_imageSubobject`, whereas
 `exists_join_of_imageData` produces the image directly and never mentions `⊔`. -/
 theorem supClosed_of_imageData (h₁ : ImageIsQuasicoherent X) (h₂ : ImageIsLocallySurjective X)
     (h₃ : CoprodIsQuasicoherentFiniteType X) (A : AlgebraSheaf X)
     (hA : AlgebraSheaf.IsQuasicoherent A) : SupClosed A := by
   intro S T hSqc hSft hTqc hTft
   obtain ⟨hqc, hft⟩ := h₃ _ _ hSqc hSft hTqc hTft
-  rw [Stacks.SubobjectSup.sup_eq_imageSubobject_coprodDesc]
+  rw [Subobject.sup_eq_imageSubobject]
   exact ⟨isQuasicoherent_mk _ (h₁ _ _ _ hqc hA),
     isFiniteType_mk _ (isFiniteType_image h₁ h₂ _ hqc hA hft)⟩
 

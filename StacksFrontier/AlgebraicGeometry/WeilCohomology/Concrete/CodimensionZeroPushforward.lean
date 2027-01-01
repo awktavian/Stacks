@@ -134,7 +134,7 @@ theorem closedSubschemeClass_eq_zero_of_isEmpty {Y A : Scheme.{u}}
   have h0 : cycleAssociatedToClosedSubscheme (fieldChowSituation k) sY ι ((e : ℤ) - c) = 0 :=
     Subtype.ext (Function.locallyFinsuppWithin.ext fun y ↦
       cycleAssociatedToClosedSubscheme_apply_eq_zero (fieldChowSituation k) sY ι _ y
-        (fun ⟨ξ, _⟩ ↦ isEmptyElim ξ.1))
+        (fun ⟨ξ, _⟩ ↦ isEmptyElim ξ.val))
   rw [h0]
   exact map_zero _
 
@@ -364,7 +364,7 @@ theorem pushforward_unitTw_eq_cycleClass_of_isOpenImmersion {d : ℕ}
       codimensionGysin_closedSubschemeClass_of_disjoint_range (complementι X i.hom.left)
         i.hom.left (disjoint_range_complementι i).symm, map_zero]
   have hi : (𝔚.toWeilData.twCoord Z (2 * 0) 0 (𝔚.toWeilData.pullTw i (2 * 0) 0
-      (𝔚.toWeilData.cycleClass X 0 (closedSubschemeClass X.obj.hom i.hom.left 0)))).1 = 1 := by
+      (𝔚.toWeilData.cycleClass X 0 (closedSubschemeClass X.obj.hom i.hom.left 0)))).val = 1 := by
     rw [← hCa i 0 (closedSubschemeClass X.obj.hom i.hom.left 0),
       codimensionGysin_closedSubschemeClass_of_isOpenImmersion_self i]
     refine (𝔚.isCohomologicalChernCharacter.coe_twCoord_toWeilData_cycleClass 𝔚.coproduct

@@ -150,11 +150,11 @@ target of `k` are objects of `Over S`, which is the form in which the neighbourh
 so `sectionAlgebraHomEquiv` is applied to their structure morphisms. -/
 public theorem sectionAlgebraHomEquiv_restrict {S U : Scheme.{u}} (f : U ⟶ S) [IsAffineHom f]
     {G G' : Over S} (k : G' ⟶ G) (s : {s : G.left ⟶ U // s ≫ f = G.hom})
-    (s' : {s : G'.left ⟶ U // s ≫ f = G'.hom}) (hs' : s'.1 = k.left ≫ s.1) :
+    (s' : {s : G'.left ⟶ U // s ≫ f = G'.hom}) (hs' : s'.val = k.left ≫ s.val) :
     sectionAlgebraHomEquiv f G'.hom s' =
       sectionAlgebraHomEquiv f G.hom s ≫ pushforwardAlgebraMap k := by
-  have h1 : (Over.homMk s'.1 s'.2 : (Over.mk G'.hom : Over S) ⟶ Over.mk f) =
-      k ≫ (Over.homMk s.1 s.2 : (Over.mk G.hom : Over S) ⟶ Over.mk f) :=
+  have h1 : (Over.homMk s'.val s'.property : (Over.mk G'.hom : Over S) ⟶ Over.mk f) =
+      k ≫ (Over.homMk s.val s.property : (Over.mk G.hom : Over S) ⟶ Over.mk f) :=
     Over.OverMorphism.ext hs'
   rw [sectionAlgebraHomEquiv_apply, sectionAlgebraHomEquiv_apply, h1, pushforwardAlgebraMap_comp]
 
@@ -162,7 +162,7 @@ public theorem sectionAlgebraHomEquiv_restrict {S U : Scheme.{u}} (f : U ⟶ S) 
 public theorem underlyingModuleMap_sectionAlgebraHomEquiv_restrict {S U : Scheme.{u}}
     (f : U ⟶ S) [IsAffineHom f] {G G' : Over S} (k : G' ⟶ G)
     (s : {s : G.left ⟶ U // s ≫ f = G.hom}) (s' : {s : G'.left ⟶ U // s ≫ f = G'.hom})
-    (hs' : s'.1 = k.left ≫ s.1) :
+    (hs' : s'.val = k.left ≫ s.val) :
     AlgebraSheaf.underlyingModuleMap (sectionAlgebraHomEquiv f G'.hom s') =
       AlgebraSheaf.underlyingModuleMap (sectionAlgebraHomEquiv f G.hom s) ≫
         AlgebraSheaf.underlyingModuleMap (pushforwardAlgebraMap k) := by
@@ -371,8 +371,8 @@ public theorem bijective_restrictSection_nthOrder_finiteEtale {Y : Scheme.{u}} (
     Function.Bijective
       (fun t : {t : nthOrderInfinitesimalNeighbourhood c n ⟶ V.left //
           t ≫ V.hom = nthOrderToBase c n} =>
-        (⟨nthOrderInclusion c n ≫ t.1, by
-            rw [Category.assoc, t.2, nthOrderInclusion_toBase]⟩ :
+        (⟨nthOrderInclusion c n ≫ t.val, by
+            rw [Category.assoc, t.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ V.left // t ≫ V.hom = c})) :=
   bijective_restrictSection_nthOrderInclusion c V n
 
@@ -410,7 +410,7 @@ neighbourhood, then to `Y`, is its restriction to `Y`. -/
 private theorem nthOrderInclusion_comp_restrictToNthOrder (W : S.Opens)
     (hW : Set.range c.base ⊆ (W : Set S)) (s : W.toScheme ⟶ U) (hs : s ≫ f = W.ι) (n : ℕ)
     {r : Y ⟶ W.toScheme} (hr : r ≫ W.ι = c) :
-    nthOrderInclusion c n ≫ (restrictToNthOrder c f W hW s hs n).1 = r ≫ s :=
+    nthOrderInclusion c n ≫ (restrictToNthOrder c f W hW s hs n).val = r ≫ s :=
   (Category.assoc _ _ _).symm.trans
     (congrArg (fun k => k ≫ s) (nthOrderInclusion_comp_nthOrderOpenHom c W hW n hr))
 
@@ -462,8 +462,8 @@ public theorem exists_shrink_eq_of_restrict_eq
     (hrn : ∀ n : ℕ, Function.Bijective
       (fun t : {t : nthOrderInfinitesimalNeighbourhood c n ⟶ U //
           t ≫ f = nthOrderToBase c n} =>
-        (⟨nthOrderInclusion c n ≫ t.1, by
-            rw [Category.assoc, t.2, nthOrderInclusion_toBase]⟩ :
+        (⟨nthOrderInclusion c n ≫ t.val, by
+            rw [Category.assoc, t.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ U // t ≫ f = c})))
     (hshrink : ∀ (M : S.Modules) (W W' : S.Opens)
       (hW : Set.range c.base ⊆ (W : Set S)) (hW' : Set.range c.base ⊆ (W' : Set S))
@@ -513,30 +513,30 @@ private theorem restrictSection_tower_step
     (hrn : ∀ n : ℕ, Function.Bijective
       (fun t : {t : nthOrderInfinitesimalNeighbourhood c n ⟶ U //
           t ≫ f = nthOrderToBase c n} =>
-        (⟨nthOrderInclusion c n ≫ t.1, by
-            rw [Category.assoc, t.2, nthOrderInclusion_toBase]⟩ :
+        (⟨nthOrderInclusion c n ≫ t.val, by
+            rw [Category.assoc, t.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ U // t ≫ f = c})))
     (t : {t : Y ⟶ U // t ≫ f = c})
     (tn : ∀ n : ℕ, {x : nthOrderInfinitesimalNeighbourhood c n ⟶ U //
       x ≫ f = nthOrderToBase c n})
-    (htn : ∀ n : ℕ, (⟨nthOrderInclusion c n ≫ (tn n).1, by
-        rw [Category.assoc, (tn n).2, nthOrderInclusion_toBase]⟩ :
+    (htn : ∀ n : ℕ, (⟨nthOrderInclusion c n ≫ (tn n).val, by
+        rw [Category.assoc, (tn n).property, nthOrderInclusion_toBase]⟩ :
       {t : Y ⟶ U // t ≫ f = c}) = t) (n : ℕ) :
-    (tn n).1 =
-      (nthInfinitesimalNeighbourhoodTransition c (Nat.le_succ n)).left ≫ (tn (n + 1)).1 := by
+    (tn n).val =
+      (nthInfinitesimalNeighbourhoodTransition c (Nat.le_succ n)).left ≫ (tn (n + 1)).val := by
   have hmem : ((nthInfinitesimalNeighbourhoodTransition c (Nat.le_succ n)).left ≫
-      (tn (n + 1)).1) ≫ f = nthOrderToBase c n :=
+      (tn (n + 1)).val) ≫ f = nthOrderToBase c n :=
     (Category.assoc _ _ _).trans
       ((congrArg (fun z => (nthInfinitesimalNeighbourhoodTransition c
-          (Nat.le_succ n)).left ≫ z) (tn (n + 1)).2).trans
+          (Nat.le_succ n)).left ≫ z) (tn (n + 1)).property).trans
         (Over.w (nthInfinitesimalNeighbourhoodTransition c (Nat.le_succ n))))
   have hval : nthOrderInclusion c n ≫
       ((nthInfinitesimalNeighbourhoodTransition c (Nat.le_succ n)).left ≫
-        (tn (n + 1)).1) = nthOrderInclusion c (n + 1) ≫ (tn (n + 1)).1 :=
+        (tn (n + 1)).val) = nthOrderInclusion c (n + 1) ≫ (tn (n + 1)).val :=
     (Category.assoc _ _ _).symm.trans
-      (congrArg (fun k => k ≫ (tn (n + 1)).1) (nthOrderInclusion_comp_transition c n))
+      (congrArg (fun k => k ≫ (tn (n + 1)).val) (nthOrderInclusion_comp_transition c n))
   have hx : (⟨(nthInfinitesimalNeighbourhoodTransition c (Nat.le_succ n)).left ≫
-        (tn (n + 1)).1, hmem⟩ :
+        (tn (n + 1)).val, hmem⟩ :
       {x : nthOrderInfinitesimalNeighbourhood c n ⟶ U // x ≫ f = nthOrderToBase c n}) = tn n :=
     (hrn n).1 ((Subtype.ext hval).trans ((htn (n + 1)).trans (htn n).symm))
   exact (congrArg Subtype.val hx).symm
@@ -572,8 +572,8 @@ public theorem exists_section_on_open_of_bridge
     (hrn : ∀ n : ℕ, Function.Bijective
       (fun t : {t : nthOrderInfinitesimalNeighbourhood c n ⟶ U //
           t ≫ f = nthOrderToBase c n} =>
-        (⟨nthOrderInclusion c n ≫ t.1, by
-            rw [Category.assoc, t.2, nthOrderInclusion_toBase]⟩ :
+        (⟨nthOrderInclusion c n ≫ t.val, by
+            rw [Category.assoc, t.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ U // t ≫ f = c})))
     (halg : ∀ (M : S.Modules)
       (α : ∀ n : ℕ, M ⟶ (Scheme.Modules.pushforward (nthOrderToBase c n)).obj
@@ -595,8 +595,8 @@ public theorem exists_section_on_open_of_bridge
       s ≫ f = W.ι ∧ ∀ r : Y ⟶ W.toScheme, r ≫ W.ι = c → r ≫ s = t := by
   have hex : ∀ n : ℕ, ∃ x : {x : nthOrderInfinitesimalNeighbourhood c n ⟶ U //
       x ≫ f = nthOrderToBase c n},
-      (⟨nthOrderInclusion c n ≫ x.1, by
-        rw [Category.assoc, x.2, nthOrderInclusion_toBase]⟩ :
+      (⟨nthOrderInclusion c n ≫ x.val, by
+        rw [Category.assoc, x.property, nthOrderInclusion_toBase]⟩ :
           {t : Y ⟶ U // t ≫ f = c}) = ⟨t, ht⟩ := fun n => (hrn n).2 ⟨t, ht⟩
   choose tn htn using hex
   have hcompat : ∀ n : ℕ,
@@ -613,10 +613,10 @@ public theorem exists_section_on_open_of_bridge
       (sectionAlgebraHomEquiv f (nthInfinitesimalNeighbourhoodOver c n).hom (tn n))) hcompat
   obtain ⟨ψ, hψ⟩ := hmul W hW φ fun n =>
     ⟨sectionAlgebraHomEquiv f (nthInfinitesimalNeighbourhoodOver c n).hom (tn n), (hφ n).symm⟩
-  refine ⟨W, hW, ((sectionAlgebraHomEquiv f W.ι).symm ψ).1,
-    ((sectionAlgebraHomEquiv f W.ι).symm ψ).2, fun r hr => ?_⟩
-  have hsec : ((sectionAlgebraHomEquiv f W.ι).symm ψ).1 ≫ f = W.ι :=
-    ((sectionAlgebraHomEquiv f W.ι).symm ψ).2
+  refine ⟨W, hW, ((sectionAlgebraHomEquiv f W.ι).symm ψ).val,
+    ((sectionAlgebraHomEquiv f W.ι).symm ψ).property, fun r hr => ?_⟩
+  have hsec : ((sectionAlgebraHomEquiv f W.ι).symm ψ).val ≫ f = W.ι :=
+    ((sectionAlgebraHomEquiv f W.ι).symm ψ).property
   have hψ' : sectionAlgebraHomEquiv f W.ι
       ((sectionAlgebraHomEquiv f W.ι).symm ψ) = ψ :=
     (sectionAlgebraHomEquiv f W.ι).apply_symm_apply ψ
@@ -628,7 +628,7 @@ public theorem exists_section_on_open_of_bridge
           (congrArg (fun χ => χ ≫ nthOrderOpenUnitMap c W hW 0) hψ)).trans (hφ 0)))
   refine (nthOrderInclusion_comp_restrictToNthOrder c f W hW _ hsec 0 hr).symm.trans ?_
   exact (congrArg (fun z : {x : nthOrderInfinitesimalNeighbourhood c 0 ⟶ U //
-      x ≫ f = nthOrderToBase c 0} => nthOrderInclusion c 0 ≫ z.1) hzero).trans
+      x ≫ f = nthOrderToBase c 0} => nthOrderInclusion c 0 ≫ z.val) hzero).trans
     (congrArg Subtype.val (htn 0))
 
 end Bridges

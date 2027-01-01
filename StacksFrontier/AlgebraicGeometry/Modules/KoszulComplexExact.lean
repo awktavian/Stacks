@@ -36,7 +36,6 @@ variable {X : TopCat.{u}} {Osharp : Sheaf (Opens.grothendieckTopology ↥X) Comm
 
 section Dual
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The functional `φ_x : 𝒱_x ⟶ 𝒪_x`** of a map `φ : 𝒱 ⟶ 𝒪` at a point. -/
 def stalkDual (x : ↥X) :

@@ -29,8 +29,6 @@ over `B` (Stacks 0DPB).
 
 open CategoryTheory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace AlgebraicGeometry.ProjectiveQuotOverSpace
 
 universe u
@@ -44,8 +42,8 @@ having Hilbert polynomial `P` with respect to `𝓛` is proper over `Y`. -/
 @[stacks 0DPB]
 theorem isProperAlgebraicSpaceOver_hilbertPolynomialQuot_productSpace
     (Y : AlgebraicSpaces B integerBase B.contains_integerBase)
-    (F : Space.Modules.{u, u} B integerBase B.contains_integerBase (productSpace n Y).1
-      (productSpace n Y).2) (hF : SheafOfModules.IsFinitePresentationOnSite F)
+    (F : Space.Modules.{u, u} B integerBase B.contains_integerBase (productSpace n Y).obj
+      (productSpace n Y).property) (hF : SheafOfModules.IsFinitePresentationOnSite F)
     {P : ℤ → ℤ} {p : Polynomial ℚ} (hP : ∀ m : ℤ, p.eval (m : ℚ) = (P m : ℚ)) :
     (situation n Y F (@SheafOfModules.isQuasicoherentOnSite_of_isFinitePresentationOnSite
         _ _ _ _ F hF)).IsProperAlgebraicSpaceOver

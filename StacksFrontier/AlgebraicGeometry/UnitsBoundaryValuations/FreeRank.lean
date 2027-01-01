@@ -160,14 +160,14 @@ closed for want of anything to close.  This is the shape of normality that
 `AlgebraicGeometry.isNormal_iff_forall_affineOpen_normal` supplies it only over the *nonempty*
 affine opens, where the ring of sections is a domain. -/
 theorem isIntegrallyClosed_sections_affineOpens (Y : Scheme.{u}) [IsIntegral Y]
-    [AlgebraicGeometry.IsNormal Y] (U : Y.affineOpens) : IsIntegrallyClosed Γ(Y, U.1) := by
-  by_cases hne : Nonempty U.1
+    [AlgebraicGeometry.IsNormal Y] (U : Y.affineOpens) : IsIntegrallyClosed Γ(Y, U.val) := by
+  by_cases hne : Nonempty U.val
   · exact (AlgebraicGeometry.isNormal_iff_forall_affineOpen_normal Y).mp inferInstance U hne
-  · have hU : U.1 = ⊥ := by
+  · have hU : U.val = ⊥ := by
       ext x
       simp only [TopologicalSpace.Opens.coe_bot, Set.mem_empty_iff_false, iff_false]
       exact fun hx => hne ⟨⟨x, hx⟩⟩
-    have : Subsingleton Γ(Y, U.1) :=
+    have : Subsingleton Γ(Y, U.val) :=
       CommRingCat.subsingleton_of_isTerminal (Y.sheaf.isTerminalOfEqEmpty hU)
     infer_instance
 
@@ -193,15 +193,15 @@ theorem boundaryOrd_eq_zero_of_forall_nonneg [IsLocallyNoetherian Y] (V : Y.Open
     (u : Γ(Y, V)ˣ) (hu : ∀ b : boundaryPoints V, 0 ≤ boundaryOrd V u b) :
     boundaryOrd V u = 0 := by
   have hgen := genericPoint_mem_of_nonempty V
-  have hnorm : ∀ U : Y.affineOpens, IsIntegrallyClosed Γ(Y, U.1) :=
+  have hnorm : ∀ U : Y.affineOpens, IsIntegrallyClosed Γ(Y, U.val) :=
     isIntegrallyClosed_sections_affineOpens Y
-  have hne : Y.germToFunctionField V u.1 ≠ 0 := germToFunctionField_ne_zero V u
-  have hord : ∀ z : Y, coheight z = 1 → 0 ≤ Scheme.ord (Y.germToFunctionField V u.1) z := by
+  have hne : Y.germToFunctionField V u.val ≠ 0 := germToFunctionField_ne_zero V u
+  have hord : ∀ z : Y, coheight z = 1 → 0 ≤ Scheme.ord (Y.germToFunctionField V u.val) z := by
     intro z hz
     by_cases hzV : z ∈ (V : Set Y)
     · exact le_of_eq (Scheme.ord_of_isUnit u.isUnit hzV).symm
     · exact hu ⟨z, hz, hzV⟩
-  obtain ⟨s, hs⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm hne hord
+  obtain ⟨s, hs⟩ := exists_germ_top_eq_of_forall_zero_le_ord hnorm hord
   obtain ⟨c, hc⟩ := (bijective_structMap k g).2 s
   have hc0 : c ≠ 0 := by
     rintro rfl
@@ -209,7 +209,7 @@ theorem boundaryOrd_eq_zero_of_forall_nonneg [IsLocallyNoetherian Y] (V : Y.Open
     rw [← hc, map_zero] at hs
     exact hne hs.symm
   refine (boundaryOrd_eq_zero_iff k g V u).mpr ⟨Units.mk0 c hc0, Units.ext ?_⟩
-  show structMapOpen k g V c = u.1
+  change structMapOpen k g V c = u.val
   rw [structMapOpen_apply, hc]
   refine Y.germToFunctionField_injective V ?_
   rwa [Y.presheaf.germ_res_apply (homOfLE (le_top : V ≤ ⊤)) (genericPoint Y) hgen]

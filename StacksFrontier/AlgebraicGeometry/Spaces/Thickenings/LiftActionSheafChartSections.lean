@@ -155,17 +155,17 @@ the presented chart thickening, which is the codomain of
 The two steps are `AlgebraicGeometry.Space.liftActionSheafChartEval`, which reads `α` on the
 chart as a morphism of modules, and `AlgebraicGeometry.Space.conormalChartKerEquiv`, which
 identifies the conormal sections there with the kernel. -/
-def liftActionSheafChartKerEval (Z : ClosedSubspaces B S hS X'.1)
-    (hZ : IsFirstOrderThickening B S hS X' Z.1) (q : Y ⟶ Bb)
-    (a : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
-    (U : SmallEtale B S hS X'.1) {T : BigFppfOver B S hS}
-    (incl : T ⟶ (SmallEtale.toOver B S hS X'.1).obj U)
-    (c : yoneda.obj T ⟶ Z.1.toFunctor)
-    (hsq : IsPullback (yoneda.map incl) c U.1.hom Z.1.ι)
+def liftActionSheafChartKerEval (Z : ClosedSubspaces B S hS X'.obj)
+    (hZ : IsFirstOrderThickening B S hS X' Z.val) (q : Y ⟶ Bb)
+    (a : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶ Y)
+    (U : SmallEtale B S hS X'.obj) {T : BigFppfOver B S hS}
+    (incl : T ⟶ (SmallEtale.toOver B S hS X'.obj).obj U)
+    (c : yoneda.obj T ⟶ Z.val.toFunctor)
+    (hsq : IsPullback (yoneda.map incl) c U.obj.hom Z.val.ι)
     (α : (liftActionSheaf B S hS Z q a).val.obj
-      (op ((smallBaseChange B S hS (subspaceInclusion B S hS X' Z) Z.2.2.rep).obj U)))
+      (op ((smallBaseChange B S hS (subspaceInclusion B S hS X' Z) Z.property.2.rep).obj U)))
     (x : ((modulePullback B S hS a).obj (sheafOfDifferentials B S hS q)).val.obj
-      (op ((smallBaseChange B S hS (subspaceInclusion B S hS X' Z) Z.2.2.rep).obj U))) :
+      (op ((smallBaseChange B S hS (subspaceInclusion B S hS X' Z) Z.property.2.rep).obj U))) :
     RingHom.ker ((BigFppfOver.toScheme B S hS).map incl).appTop.hom :=
   (conormalChartKerEquiv B S hS Z hZ U incl c hsq).symm
     ((liftActionSheafChartEval B S hS Z q a _ α).hom x)

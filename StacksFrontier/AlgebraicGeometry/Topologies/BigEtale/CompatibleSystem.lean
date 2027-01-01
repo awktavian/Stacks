@@ -58,7 +58,7 @@ a composite and to being an isomorphism whenever the morphism is étale. -/
 public structure BigEtaleSheafData where
   /-- The small étale sheaf on each scheme over `S`. -/
   sheaf (T : BigEtaleOver B S hS) :
-    Sheaf (SmallEtale.topology B T.left.1 T.left.property) (Type (max (u + 1) v))
+    Sheaf (SmallEtale.topology B T.left.obj T.left.property) (Type (max (u + 1) v))
   /-- Pullback comparison along a morphism over `S`. -/
   pullback {T T' : BigEtaleOver B S hS} (f : T' ⟶ T) :
     (B.smallInverseImage f.left (Type (max (u + 1) v))).obj (sheaf T) ⟶ sheaf T'
@@ -109,7 +109,7 @@ public instance : Category (BigEtaleSheafData.{u, v} B S hS) where
 /-- Evaluation of a compatible system on the small étale site of one scheme over `S`. -/
 public def BigEtaleSheafData.eval (T : BigEtaleOver B S hS) :
     BigEtaleSheafData.{u, v} B S hS ⥤
-      Sheaf (SmallEtale.topology B T.left.1 T.left.property) (Type (max (u + 1) v)) where
+      Sheaf (SmallEtale.topology B T.left.obj T.left.property) (Type (max (u + 1) v)) where
   obj D := D.sheaf T
   map φ := φ.app T
 
@@ -118,17 +118,17 @@ public def BigEtaleSheafData.eval (T : BigEtaleOver B S hS) :
 topoi from the small étale topos of `T` to the big étale topos over `S`. -/
 public def bigEtaleSheafRestrictionAt (T : BigEtaleOver B S hS) :
     Sheaf (BigEtaleOver.topology B S hS) (Type (max (u + 1) v)) ⥤
-      Sheaf (SmallEtale.topology B T.left.1 T.left.property) (Type (max (u + 1) v)) := by
+      Sheaf (SmallEtale.topology B T.left.obj T.left.property) (Type (max (u + 1) v)) := by
   haveI := smallEtaleToBigEtaleFunctor_isContinuous B T.left (B.obj S hS) T.hom
   exact Functor.sheafPushforwardContinuous
     (smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom)
     (Type (max (u + 1) v))
-    (SmallEtale.topology B T.left.1 T.left.property) (BigEtaleOver.topology B S hS)
+    (SmallEtale.topology B T.left.obj T.left.property) (BigEtaleOver.topology B S hS)
 
 /-- The projection `U ×[T] T' ⟶ U` of an étale scheme `U` over `T` along a morphism `T' ⟶ T`
 over `S`, regarded as a morphism of the big étale site over `S`. -/
 public def bigEtaleBaseChangeProjection {T T' : BigEtaleOver B S hS} (f : T' ⟶ T)
-    (U : SmallEtale B T.left.1 T.left.property) :
+    (U : SmallEtale B T.left.obj T.left.property) :
     (smallEtaleToBigEtaleFunctor B T'.left (B.obj S hS) T'.hom).obj
         ((smallEtaleBaseChange B f.left).obj U) ⟶
       (smallEtaleToBigEtaleFunctor B T.left (B.obj S hS) T.hom).obj U :=

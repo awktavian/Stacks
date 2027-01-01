@@ -153,7 +153,7 @@ theorem ideal_basicOpen_eq_span_map (D : X.IdealSheafData) {U : X.Opens} (hU : I
 open on which the ideal is the unit ideal. -/
 theorem exists_affineOpen_ideal_eq_top (D : X.IdealSheafData) {x : X}
     (hx : x ∉ D.supportSet) (W : X.Opens) (hxW : x ∈ W) :
-    ∃ V : X.affineOpens, x ∈ V.1 ∧ V.1 ≤ W ∧ D.ideal V = ⊤ := by
+    ∃ V : X.affineOpens, x ∈ V.val ∧ V.val ≤ W ∧ D.ideal V = ⊤ := by
   obtain ⟨U, hU, hxU, hUW⟩ := exists_isAffineOpen_mem_and_subset hxW
   rw [Scheme.IdealSheafData.mem_supportSet_iff_of_mem (U := ⟨U, hU⟩) hxU,
     Scheme.mem_zeroLocus_iff] at hx
@@ -226,24 +226,24 @@ theorem module_isFiniteLocallyFree_sections (F : X.Modules) [F.IsQuasicoherent]
 points lies in an affine open over which its sections form a finite locally free module is a
 finite locally free module. -/
 theorem isFiniteLocallyFree_of_module_affineOpens (F : X.Modules) [F.IsQuasicoherent]
-    (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.1 ∧
-      Module.IsFiniteLocallyFree Γ(X, U.1) Γ(F, U.1)) :
+    (h : ∀ x : X, ∃ U : X.affineOpens, x ∈ U.val ∧
+      Module.IsFiniteLocallyFree Γ(X, U.val) Γ(F, U.val)) :
     Scheme.Modules.IsFiniteLocallyFree F := by
   choose U hU hmod using h
-  have hUa : ∀ x : X, IsAffineOpen (U x).1 := fun x => (U x).2
-  have hcov : ∀ x : X, ∃ (y : X) (z : Spec Γ(X, (U y).1)), (hUa y).fromSpec.base z = x := by
+  have hUa : ∀ x : X, IsAffineOpen (U x).val := fun x => (U x).property
+  have hcov : ∀ x : X, ∃ (y : X) (z : Spec Γ(X, (U y).val)), (hUa y).fromSpec.base z = x := by
     intro x
     obtain ⟨z, hz⟩ : x ∈ Set.range (hUa x).fromSpec.base := by
       rw [← Scheme.Hom.coe_opensRange, (hUa x).opensRange_fromSpec]
       exact hU x
     exact ⟨x, z, hz⟩
   refine Stacks.Modules.isFiniteLocallyFree_of_openCover F
-    (Scheme.Cover.mkOfCovers X (fun x => Spec Γ(X, (U x).1)) (fun x => (hUa x).fromSpec)
+    (Scheme.Cover.mkOfCovers X (fun x => Spec Γ(X, (U x).val)) (fun x => (hUa x).fromSpec)
       hcov fun x => inferInstance) fun x => ?_
   refine (Scheme.Modules.isFiniteLocallyFree_iff _).mpr ?_
   exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.of_iso
     (Stacks.Modules.tildeIsoRestrictFromSpec F (hUa x))
-    (h := (Stacks.Modules.tilde_isFiniteLocallyFree_iff_module Γ(X, (U x).1) Γ(F, (U x).1)).mpr
+    (h := (Stacks.Modules.tilde_isFiniteLocallyFree_iff_module Γ(X, (U x).val) Γ(F, (U x).val)).mpr
       (hmod x))
 
 /-! ### A complex of quasi-coherent modules on an affine open -/
@@ -320,8 +320,8 @@ theorem exists_nhd_free_sections (ℳ : CochainComplex X.Modules ℤ)
   classical
   obtain ⟨U, hxU, lo, hi, hbd⟩ := hlb x
   choose Wn hxWn In hInfin eWn using fun n : ℤ => hflf n x
-  refine ⟨U ⊓ ⨅ n : (Finset.Icc lo hi : Finset ℤ), Wn n.1,
-    ⟨hxU, by simp only [Opens.coe_iInf, Set.mem_iInter]; exact fun n => hxWn n.1⟩, ?_⟩
+  refine ⟨U ⊓ ⨅ n : (Finset.Icc lo hi : Finset ℤ), Wn n.val,
+    ⟨hxU, by simp only [Opens.coe_iInf, Set.mem_iInter]; exact fun n => hxWn n.val⟩, ?_⟩
   intro V hV hVW
   have hVU : V ≤ U := hVW.trans inf_le_left
   have hzero : ∀ n : ℤ, (n < lo ∨ hi < n) → Subsingleton Γ(ℳ.X n, V) := by
@@ -417,54 +417,55 @@ theorem exists_affineOpen_module_isFiniteLocallyFree_etaComplex
     (htf : ∀ n : ℤ, Stacks.IdealTorsion.IsIdealTorsionFree S.X.toRingedSpace
       (idealSheafι S.D) (ℳ.X n))
     (i : ℤ) (x : S.X) :
-    ∃ U : S.X.affineOpens, x ∈ U.1 ∧
-      Module.IsFiniteLocallyFree Γ(S.X, U.1)
-        Γ((etaComplex S.D S.isEffectiveCartierDivisor ℳ htf).X i, U.1) := by
+    ∃ U : S.X.affineOpens, x ∈ U.val ∧
+      Module.IsFiniteLocallyFree Γ(S.X, U.val)
+        Γ((etaComplex S.D S.isEffectiveCartierDivisor ℳ htf).X i, U.val) := by
   have := S.isEffectiveCartierDivisor
   obtain ⟨W, hxW, hWfree⟩ := exists_nhd_free_sections ℳ hqc hflf hlb x
-  have key : ∀ (V : S.X.affineOpens) (f : Γ(S.X, V.1)), V.1 ≤ W →
-      S.D.ideal V = Ideal.span {f} → f ∈ nonZeroDivisors Γ(S.X, V.1) →
-      (∀ P : Stacks.Eta.BasisPresentation (Stacks.Eta.Sections.complex V.1 ℳ),
+  have key : ∀ (V : S.X.affineOpens) (f : Γ(S.X, V.val)), V.val ≤ W →
+      S.D.ideal V = Ideal.span {f} → f ∈ nonZeroDivisors Γ(S.X, V.val) →
+      (∀ P : Stacks.Eta.BasisPresentation (Stacks.Eta.Sections.complex V.val ℳ),
         Submodule.IsPrincipal (idealI P.toBoundedComplex f i)) →
-      Module.IsFiniteLocallyFree Γ(S.X, V.1)
-        Γ((etaComplex S.D S.isEffectiveCartierDivisor ℳ htf).X i, V.1) := by
+      Module.IsFiniteLocallyFree Γ(S.X, V.val)
+        Γ((etaComplex S.D S.isEffectiveCartierDivisor ℳ htf).X i, V.val) := by
     intro V f hVW hspan hfnzd hprin
-    obtain ⟨hfree, hzero⟩ := hWfree V.1 V.2 hVW
-    have hfin : ∀ n : ℤ, Module.Finite Γ(S.X, V.1) Γ(ℳ.X n, V.1) := fun n => by
+    obtain ⟨hfree, hzero⟩ := hWfree V.val V.property hVW
+    have hfin : ∀ n : ℤ, Module.Finite Γ(S.X, V.val) Γ(ℳ.X n, V.val) := fun n => by
       have := hqc n
       exact ((Module.isFiniteLocallyFree_iff_finite_projective _ _).mp
-        (module_isFiniteLocallyFree_sections (ℳ.X n) (hflf n) V.2)).1
+        (module_isFiniteLocallyFree_sections (ℳ.X n) (hflf n) V.property)).1
     obtain ⟨P⟩ := Stacks.Eta.BasisPresentation.exists_of_free
-      (K := Stacks.Eta.Sections.complex V.1 ℳ) hfree hfin hzero
+      (K := Stacks.Eta.Sections.complex V.val ℳ) hfree hfin hzero
     obtain ⟨g, hg, hgf⟩ :=
       Stacks.Divisors.Eta.exists_generatesIdealOn_of_ideal_eq_span S.D V hspan hfnzd
     refine module_isFiniteLocallyFree_sections_etaComplex S.D S.isEffectiveCartierDivisor ℳ
-      hqc htf V.2 g hg ?_ P i ?_
+      hqc htf V.property g hg ?_ P i ?_
     all_goals rw [hgf]
     · exact isRegular_iff_mem_nonZeroDivisors.mpr hfnzd
     · exact hprin P
   by_cases hx : x ∈ S.D.supportSet
   · obtain ⟨C₀, hxC₀, hprin₀⟩ := hgood x hx
     obtain ⟨g₀, hg₀le, hxg₀⟩ :=
-      C₀.U.2.exists_basicOpen_le (⟨x, ⟨hxW, hxC₀⟩⟩ : (W ⊓ (C₀.U : S.X.Opens) : S.X.Opens)) hxC₀
-    have hU : IsAffineOpen (S.X.basicOpen g₀) := C₀.U.2.basicOpen g₀
+      C₀.U.property.exists_basicOpen_le (⟨x,
+          ⟨hxW, hxC₀⟩⟩ : (W ⊓ (C₀.U : S.X.Opens) : S.X.Opens)) hxC₀
+    have hU : IsAffineOpen (S.X.basicOpen g₀) := C₀.U.property.basicOpen g₀
     have hle : S.X.basicOpen g₀ ≤ (C₀.U : S.X.Opens) := S.X.basicOpen_le g₀
     have hfnzd : (S.X.presheaf.map (homOfLE hle).op).hom C₀.f ∈
         nonZeroDivisors Γ(S.X, S.X.basicOpen g₀) :=
-      mem_nonZeroDivisors_map_basicOpen C₀.U.2 g₀
+      mem_nonZeroDivisors_map_basicOpen C₀.U.property g₀
         C₀.regular.mem_nonZeroDivisors
     refine ⟨⟨S.X.basicOpen g₀, hU⟩, hxg₀, key ⟨S.X.basicOpen g₀, hU⟩ _
       (hg₀le.trans inf_le_left)
-      (ideal_basicOpen_eq_span_map S.D C₀.U.2 g₀ C₀.divisor_ideal) hfnzd fun P => ?_⟩
+      (ideal_basicOpen_eq_span_map S.D C₀.U.property g₀ C₀.divisor_ideal) hfnzd fun P => ?_⟩
     exact AffineChart.isPrincipal_idealI_of_eq_basicOpen C₀ g₀ hU hle rfl P.toBoundedComplex
       (nonempty_tildeModel_of_represents S ℳ hqc e hU P.toBoundedComplex P.iso) hfnzd i
       (hprin₀ i)
   · obtain ⟨V, hxV, hVW, hVtop⟩ := exists_affineOpen_ideal_eq_top S.D hx W hxW
     refine ⟨V, hxV, key V 1 hVW (by rw [hVtop, Ideal.span_singleton_one]) (one_mem _)
       fun P => ?_⟩
-    have htop : idealI P.toBoundedComplex (1 : Γ(S.X, V.1)) i = ⊤ := by
+    have htop : idealI P.toBoundedComplex (1 : Γ(S.X, V.val)) i = ⊤ := by
       refine Ideal.eq_top_of_isUnit_mem _ ?_ isUnit_one
-      simpa using pow_rank_mem_idealI P.toBoundedComplex (1 : Γ(S.X, V.1)) i
+      simpa using pow_rank_mem_idealI P.toBoundedComplex (1 : Γ(S.X, V.val)) i
     exact ⟨1, htop.trans Ideal.span_singleton_one.symm⟩
 
 open AlgebraicGeometry.ComplexAndDivisorSituation in
@@ -693,7 +694,8 @@ def stalkComplexStupidTruncIso {T : TopCat.{u}}
         (ComplexShape.embeddingUpIntLE n).injective_f hj'
       simp only [ha, hb]
       dsimp [HomologicalComplex.stupidTrunc, HomologicalComplex.stupidTruncXIso]
-      rw [HomologicalComplex.extend_d_eq _ (ComplexShape.embeddingUpIntLE n) rfl rfl]
+      rw [HomologicalComplex.extend_d_eq _ (ComplexShape.embeddingUpIntLE n) (i := a) (j := b)
+        (i' := n - a) (j' := n - b) rfl rfl]
       simp only [Category.assoc, Iso.inv_hom_id_assoc]
       simp [HomologicalComplex.restriction]
     · exact (hℳ j ((ComplexShape.notMem_range_embeddingUpIntLE_iff n j).1

@@ -79,7 +79,7 @@ public theorem app_eq_zero_of_homRestrict_eq_zero (I : X.IdealSheafData) {n : �
     {φ : idealPowSmul I n G ⟶ F} (hφ : homRestrict I hU φ = 0)
     {W : X.Opens} (hW : W ≤ U) (z : Γ(idealPowSmul I n G, W)) :
     φ.app W z = 0 := by
-  have h := val_homRestrict_app I hU φ (op (Over.mk (homOfLE hW))) (z.1 : Γ(G, W))
+  have h := val_homRestrict_app I hU φ (op (Over.mk (homOfLE hW))) (z.val : Γ(G, W))
   rw [hφ] at h
   exact h.symm
 
@@ -104,32 +104,32 @@ public noncomputable def subValSections (I : X.IdealSheafData) (n : ℕ) (G : X.
 /-- `subValSections I n G V` sends a section of `Iⁿ G` to its value in `G`. -/
 @[simp] public theorem subValSections_apply (I : X.IdealSheafData) (n : ℕ) (G : X.Modules)
     (V : X.Opens) (z : Γ(idealPowSmul I n G, V)) :
-    subValSections I n G V z = (z.1 : Γ(G, V)) := rfl
+    subValSections I n G V z = (z.val : Γ(G, V)) := rfl
 
 /-- The submodule of sections of `G` over an affine open which lie in `Iⁿ G` and are annihilated
 by `φ`. -/
 public noncomputable def smulKill (φ : idealPowSmul I n G ⟶ F) (V : X.affineOpens) :
-    Submodule Γ(X, V.1) Γ(G, V.1) :=
-  Submodule.map (subValSections I n G V.1) (LinearMap.ker (smulHomSections φ V.1))
+    Submodule Γ(X, V.val) Γ(G, V.val) :=
+  Submodule.map (subValSections I n G V.val) (LinearMap.ker (smulHomSections φ V.val))
 
 /-- A section `t` of `G` over an affine open lies in `smulKill φ V` iff it is a section of `Iⁿ G`
 annihilated by `φ`. -/
 public theorem mem_smulKill_iff {φ : idealPowSmul I n G ⟶ F} {V : X.affineOpens}
-    {t : Γ(G, V.1)} :
+    {t : Γ(G, V.val)} :
     t ∈ smulKill φ V ↔
-      ∃ ht : t ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.1),
-        φ.app V.1 ⟨t, ht⟩ = 0 := by
+      ∃ ht : t ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.val),
+        φ.app V.val ⟨t, ht⟩ = 0 := by
   constructor
   · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, hz⟩
+    exact ⟨z.property, hz⟩
   · rintro ⟨ht, h⟩
     exact ⟨⟨t, ht⟩, h, rfl⟩
 
 /-- A section of `Iⁿ G` whose value lies in the kill submodule is annihilated. -/
 public theorem app_eq_zero_of_val_mem_smulKill {φ : idealPowSmul I n G ⟶ F}
-    (V : X.affineOpens) (z : Γ(idealPowSmul I n G, V.1))
-    (hz : (z.1 : Γ(G, V.1)) ∈ smulKill φ V) :
-    φ.app V.1 z = 0 := by
+    (V : X.affineOpens) (z : Γ(idealPowSmul I n G, V.val))
+    (hz : (z.val : Γ(G, V.val)) ∈ smulKill φ V) :
+    φ.app V.val z = 0 := by
   obtain ⟨ht, h⟩ := mem_smulKill_iff.mp hz
   exact h
 
@@ -138,31 +138,31 @@ public theorem app_eq_zero_of_val_mem_smulKill {φ : idealPowSmul I n G ⟶ F}
 /-- For a section `g` of `G` over an affine open `V`, the linear map `I(V)ⁿ → Γ(Iⁿ G, V)` sending
 `a` to `a g`. -/
 public noncomputable def toSmulSection (I : X.IdealSheafData) (n : ℕ) (G : X.Modules)
-    (V : X.affineOpens) (g : Γ(G, V.1)) :
-    ↥(I.ideal V ^ n : Ideal Γ(X, V.1)) →ₗ[Γ(X, V.1)] Γ(idealPowSmul I n G, V.1) where
-  toFun a := ⟨(a : Γ(X, V.1)) • g,
-    le_idealPowerMultiple_obj I n G V (Submodule.smul_mem_smul a.2 Submodule.mem_top)⟩
+    (V : X.affineOpens) (g : Γ(G, V.val)) :
+    ↥(I.ideal V ^ n : Ideal Γ(X, V.val)) →ₗ[Γ(X, V.val)] Γ(idealPowSmul I n G, V.val) where
+  toFun a := ⟨(a : Γ(X, V.val)) • g,
+    le_idealPowerMultiple_obj I n G V (Submodule.smul_mem_smul a.property Submodule.mem_top)⟩
   map_add' a b := Subtype.ext (by
-    change ((a + b : ↥(I.ideal V ^ n : Ideal Γ(X, V.1))) : Γ(X, V.1)) • g
-      = (a : Γ(X, V.1)) • g + (b : Γ(X, V.1)) • g
+    change ((a + b : ↥(I.ideal V ^ n : Ideal Γ(X, V.val))) : Γ(X, V.val)) • g
+      = (a : Γ(X, V.val)) • g + (b : Γ(X, V.val)) • g
     rw [Submodule.coe_add, add_smul])
   map_smul' r a := Subtype.ext (by
-    change ((r • a : ↥(I.ideal V ^ n : Ideal Γ(X, V.1))) : Γ(X, V.1)) • g
-      = r • ((a : Γ(X, V.1)) • g)
+    change ((r • a : ↥(I.ideal V ^ n : Ideal Γ(X, V.val))) : Γ(X, V.val)) • g
+      = r • ((a : Γ(X, V.val)) • g)
     rw [SetLike.val_smul, smul_eq_mul, mul_smul])
 
 /-- For a section `g` of `G` over an affine open `V`, the linear map `I(V)ⁿ → Γ(F, V)` sending `a`
 to `φ(a g)`. -/
 public noncomputable def smulGenHom (φ : idealPowSmul I n G ⟶ F) (V : X.affineOpens)
-    (g : Γ(G, V.1)) :
-    ↥(I.ideal V ^ n : Ideal Γ(X, V.1)) →ₗ[Γ(X, V.1)] Γ(F, V.1) :=
-  (smulHomSections φ V.1).comp (toSmulSection I n G V g)
+    (g : Γ(G, V.val)) :
+    ↥(I.ideal V ^ n : Ideal Γ(X, V.val)) →ₗ[Γ(X, V.val)] Γ(F, V.val) :=
+  (smulHomSections φ V.val).comp (toSmulSection I n G V g)
 
 /-- `smulGenHom φ V g` sends `a` to `φ(a g)`. -/
 public theorem smulGenHom_apply (φ : idealPowSmul I n G ⟶ F) (V : X.affineOpens)
-    (g : Γ(G, V.1)) (a : Γ(X, V.1)) (ha : a ∈ (I.ideal V ^ n : Ideal Γ(X, V.1)))
-    (ha' : a • g ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.1)) :
-    smulGenHom φ V g ⟨a, ha⟩ = φ.app V.1 ⟨a • g, ha'⟩ := rfl
+    (g : Γ(G, V.val)) (a : Γ(X, V.val)) (ha : a ∈ (I.ideal V ^ n : Ideal Γ(X, V.val)))
+    (ha' : a • g ∈ (idealPowerMultiple I n G).toSubmodule.obj (op V.val)) :
+    smulGenHom φ V g ⟨a, ha⟩ = φ.app V.val ⟨a • g, ha'⟩ := rfl
 
 /-! ### The affine case -/
 
@@ -170,7 +170,7 @@ public theorem smulGenHom_apply (φ : idealPowSmul I n G ⟶ F) (V : X.affineOpe
 the basic open `D(f)`. -/
 public theorem res_basicOpen_smulGenHom_eq_zero {φ : idealPowSmul I n G ⟶ F}
     (hφ : homRestrict I (disjoint_supportCompl_support I) φ = 0) (V : X.affineOpens)
-    {f : Γ(X, V.1)} (hf : f ∈ I.ideal V) (g : Γ(G, V.1)) :
+    {f : Γ(X, V.val)} (hf : f ∈ I.ideal V) (g : Γ(G, V.val)) :
     F.presheaf.map (homOfLE (X.basicOpen_le f)).op
         (smulGenHom φ V g ⟨f ^ n, Ideal.pow_mem_pow hf n⟩) = 0 := by
   exact (app_naturality φ (X.basicOpen_le f) (toSmulSection I n G V g _)).trans
@@ -181,10 +181,10 @@ public theorem res_basicOpen_smulGenHom_eq_zero {φ : idealPowSmul I n G ⟶ F}
 public theorem exists_pow_smul_smulGenHom_eq_zero [F.IsQuasicoherent]
     {φ : idealPowSmul I n G ⟶ F}
     (hφ : homRestrict I (disjoint_supportCompl_support I) φ = 0) (V : X.affineOpens)
-    {f : Γ(X, V.1)} (hf : f ∈ I.ideal V) (g : Γ(G, V.1)) :
+    {f : Γ(X, V.val)} (hf : f ∈ I.ideal V) (g : Γ(G, V.val)) :
     ∃ k : ℕ, f ^ k • smulGenHom φ V g ⟨f ^ n, Ideal.pow_mem_pow hf n⟩ = 0 :=
   Stacks.AlgebraicGeometry.QcqsLocalization.exists_pow_smul_eq_zero_of_res_eq_zero_of_isCompact
-    F V.2.isCompact f rfl (X.basicOpen_le f) _
+    F V.property.isCompact f rfl (X.basicOpen_le f) _
     (res_basicOpen_smulGenHom_eq_zero hφ V hf g)
 
 /-- On an affine open `V` with `I(V)` finitely generated, `φ` annihilates `I(V)^(n+N) g` for some
@@ -192,14 +192,14 @@ public theorem exists_pow_smul_smulGenHom_eq_zero [F.IsQuasicoherent]
 public theorem exists_pow_smul_mem_smulKill [F.IsQuasicoherent]
     {φ : idealPowSmul I n G ⟶ F}
     (hφ : homRestrict I (disjoint_supportCompl_support I) φ = 0) (V : X.affineOpens)
-    (hFG : (I.ideal V).FG) (g : Γ(G, V.1)) :
-    ∃ N : ℕ, ∀ a ∈ (I.ideal V ^ (n + N) : Ideal Γ(X, V.1)), a • g ∈ smulKill φ V := by
+    (hFG : (I.ideal V).FG) (g : Γ(G, V.val)) :
+    ∃ N : ℕ, ∀ a ∈ (I.ideal V ^ (n + N) : Ideal Γ(X, V.val)), a • g ∈ smulKill φ V := by
   obtain ⟨N, hN⟩ :=
     Stacks.AlgebraicGeometry.IdealPowerSections.exists_comp_inclusion_eq_zero
-      Γ(X, V.1) (I.ideal V) Γ(F, V.1) hFG n (smulGenHom φ V g)
+      Γ(X, V.val) (I.ideal V) Γ(F, V.val) hFG n (smulGenHom φ V g)
       (fun f hf ↦ exists_pow_smul_smulGenHom_eq_zero hφ V hf g)
   exact ⟨N, fun a ha ↦ mem_smulKill_iff.mpr
-    ⟨(toSmulSection I n G V g ⟨a, Ideal.pow_le_pow_right (Nat.le_add_right n N) ha⟩).2,
+    ⟨(toSmulSection I n G V g ⟨a, Ideal.pow_le_pow_right (Nat.le_add_right n N) ha⟩).property,
       LinearMap.congr_fun hN ⟨a, ha⟩⟩⟩
 
 /-- On an affine open `V` of a locally Noetherian scheme, with `G` coherent, `φ` annihilates all of
@@ -210,11 +210,11 @@ public theorem exists_idealPowSections_le_smulKill [AlgebraicGeometry.IsLocallyN
     ∃ N : ℕ, idealPowSections I (n + N) G V ≤ smulKill φ V := by
   classical
   obtain ⟨sgen, hsgen⟩ := (moduleFinite_sections G V).fg_top
-  choose Nf hNf using fun g : Γ(G, V.1) ↦
+  choose Nf hNf using fun g : Γ(G, V.val) ↦
     exists_pow_smul_mem_smulKill hφ V (idealSheafData_ideal_fg I V) g
   refine ⟨sgen.sup Nf, Submodule.smul_le.mpr fun a ha m hmtop ↦ ?_⟩
   clear hmtop
-  have hm : m ∈ Submodule.span Γ(X, V.1) (sgen : Set Γ(G, V.1)) := hsgen ▸ Submodule.mem_top
+  have hm : m ∈ Submodule.span Γ(X, V.val) (sgen : Set Γ(G, V.val)) := hsgen ▸ Submodule.mem_top
   induction hm using Submodule.span_induction with
   | mem g hg =>
       exact hNf g a (Ideal.pow_le_pow_right (Nat.add_le_add_left (Finset.le_sup hg) n) ha)
@@ -227,7 +227,7 @@ public theorem exists_idealPowSections_le_smulKill [AlgebraicGeometry.IsLocallyN
 /-- For `G` quasi-coherent, if `φ` annihilates the sections of `I^m G` over an affine open `W`, it
 annihilates those over every smaller affine open `V`. -/
 public theorem idealPowSections_le_smulKill_of_le [G.IsQuasicoherent]
-    {φ : idealPowSmul I n G ⟶ F} {V W : X.affineOpens} (hVW : V.1 ≤ W.1) {m : ℕ}
+    {φ : idealPowSmul I n G ⟶ F} {V W : X.affineOpens} (hVW : V.val ≤ W.val) {m : ℕ}
     (h : idealPowSections I m G W ≤ smulKill φ W) :
     idealPowSections I m G V ≤ smulKill φ V := by
   rw [isCompatible_idealPowSections I m G W V hVW, Submodule.span_le]
@@ -237,16 +237,16 @@ public theorem idealPowSections_le_smulKill_of_le [G.IsQuasicoherent]
     ⟨(idealPowerMultiple I n G).toSubmodule.map (homOfLE hVW).op ht', ?_⟩
   have hres : (⟨G.presheaf.map (homOfLE hVW).op t,
         (idealPowerMultiple I n G).toSubmodule.map (homOfLE hVW).op ht'⟩ :
-      Γ(idealPowSmul I n G, V.1))
+      Γ(idealPowSmul I n G, V.val))
       = (idealPowSmul I n G).presheaf.map (homOfLE hVW).op ⟨t, ht'⟩ := Subtype.ext rfl
-  rw [hres, ← app_naturality φ hVW (⟨t, ht'⟩ : Γ(idealPowSmul I n G, W.1)), hzero, map_zero]
+  rw [hres, ← app_naturality φ hVW (⟨t, ht'⟩ : Γ(idealPowSmul I n G, W.val)), hzero, map_zero]
 
 /-! ### Globalisation over a finite affine cover -/
 
 /-- The inclusion `I^m G ⟶ Iⁿ G` does not change the value of a section. -/
 public theorem val_idealPowSmulMap_app (I : X.IdealSheafData) (G : X.Modules) {n m : ℕ}
     (h : n ≤ m) (V : X.Opens) (t : Γ(idealPowSmul I m G, V)) :
-    (((idealPowSmulMap I G h).app V t).1 : Γ(G, V)) = (t.1 : Γ(G, V)) :=
+    (((idealPowSmulMap I G h).app V t).val : Γ(G, V)) = (t.val : Γ(G, V)) :=
   val_subInclusion_app (idealPowerMultiple_antitone I G h) V t
 
 /-- Given a cover by affine opens on each of which `φ` annihilates `I^(n+N) G`, the composite
@@ -258,12 +258,12 @@ public theorem app_idealPowSmulMap_eq_zero [G.IsQuasicoherent]
     (V₀ : X.Opens) (t : Γ(idealPowSmul I (n + N) G, V₀)) :
     φ.app V₀ ((idealPowSmulMap I G (Nat.le_add_right n N)).app V₀ t) = 0 := by
   refine eq_zero_of_locally_zero _ fun x hx ↦ ?_
-  obtain ⟨W, hWs, hxW⟩ : ∃ W ∈ s, x ∈ (W : X.affineOpens).1 := by
+  obtain ⟨W, hWs, hxW⟩ : ∃ W ∈ s, x ∈ (W : X.affineOpens).val := by
     simpa using (hcov ▸ Set.mem_univ x : x ∈ ⋃ i ∈ s, ((i : X.affineOpens) : Set X))
   obtain ⟨-, ⟨V', hV'aff, rfl⟩, hxV', hV'sub⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open
-      (show x ∈ ((V₀ ⊓ (W : X.affineOpens).1 : X.Opens) : Set X) from ⟨hx, hxW⟩)
-      (V₀ ⊓ (W : X.affineOpens).1).isOpen
+      (show x ∈ ((V₀ ⊓ (W : X.affineOpens).val : X.Opens) : Set X) from ⟨hx, hxW⟩)
+      (V₀ ⊓ (W : X.affineOpens).val).isOpen
   have hV'V₀ : V' ≤ V₀ := fun y hy ↦ (hV'sub hy).1
   refine ⟨V', hV'V₀, hxV', (app_naturality φ hV'V₀
     ((idealPowSmulMap I G (Nat.le_add_right n N)).app V₀ t)).trans
@@ -273,7 +273,7 @@ public theorem app_idealPowSmulMap_eq_zero [G.IsQuasicoherent]
   rw [app_naturality (idealPowSmulMap I G (Nat.le_add_right n N)) hV'V₀ t,
     val_idealPowSmulMap_app, idealPowSections_def,
     ← idealPowerMultiple_obj_affineOpen I (n + N) G ⟨V', hV'aff⟩]
-  exact ((idealPowSmul I (n + N) G).presheaf.map (homOfLE hV'V₀).op t).2
+  exact ((idealPowSmul I (n + N) G).presheaf.map (homOfLE hV'V₀).op t).property
 
 /-- For `X` Noetherian, `G` coherent and `F` quasi-coherent, a morphism `φ : Iⁿ G ⟶ F` whose
 restriction to `U = X \ V(I)` vanishes already vanishes on `I^(n+N) G` for some `N`. -/

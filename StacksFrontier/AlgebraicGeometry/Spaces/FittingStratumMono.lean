@@ -183,8 +183,8 @@ The composite of the `r`-th leg of the coproduct with `π` is the inclusion of t
 two distinct strata at once lies in the sheafification of the bottom subfunctor by
 `AlgebraicGeometry.Space.fittingRankStratum_inf_le_sheafify_bot`, which forces the empty sieve
 to cover the object it lives on. -/
-theorem injective_app_fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : Antitone fun r ↦ (Z r).1) (W : BigFppfOver B S hS) :
+theorem injective_app_fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : Antitone fun r ↦ (Z r).val) (W : BigFppfOver B S hS) :
     Function.Injective ((fittingRankStratificationHom B S hS X Z).hom.app (op W)) := by
   let Φ := algebraicSpacesToSheaf B S hS
   let leg : ∀ r : ℕ, fittingRankStratumSpace B S hS X Z r ⟶
@@ -202,20 +202,21 @@ theorem injective_app_fittingRankStratificationHom (Z : ℕ → ClosedSubspaces 
   have hresapp : ∀ (r : ℕ) (T : BigFppfOver B S hS)
       (z : (fittingRankStratum B S hS X Z r).toFunctor.obj (op T)),
       (Φ.map (fittingRankStratificationHom B S hS X Z)).hom.app (op T)
-          ((Φ.map (leg r)).hom.app (op T) z) = (z : X.1.obj (op T)) := fun r T z ↦
-    congrArg (fun k : (fittingRankStratum B S hS X Z r).toFunctor ⟶ X.1 ↦ k.app (op T) z) (hres r)
+          ((Φ.map (leg r)).hom.app (op T) z) = (z : X.obj.obj (op T)) := fun r T z ↦
+    congrArg (fun k : (fittingRankStratum B S hS X Z r).toFunctor ⟶ X.obj ↦ k.app (op T) z) (hres r)
   refine Sheaf.injective_app_of_isColimit_cofan (BigFppfOver.topology B S hS)
     (fun r ↦ Φ.map (leg r)) hsheaf (Φ.map (fittingRankStratificationHom B S hS X Z))
     (fun r T z z' h ↦ ?_) (fun r s hrs T z z' h ↦ ?_) W
   · exact Subtype.ext ((hresapp r T z).symm.trans (h.trans (hresapp r T z')))
-  · have hzz : z.1 = z'.1 := (hresapp r T z).symm.trans (h.trans (hresapp s T z'))
-    exact (AlgebraicGeometry.mem_sheafify_bot_iff (BigFppfOver.topology B S hS) z.1).1
-      (fittingRankStratum_inf_le_sheafify_bot B S hS X Z hZ hrs (op T) ⟨z.2, hzz ▸ z'.2⟩)
+  · have hzz : z.val = z'.val := (hresapp r T z).symm.trans (h.trans (hresapp s T z'))
+    exact (AlgebraicGeometry.mem_sheafify_bot_iff (BigFppfOver.topology B S hS) z.val).1
+      (fittingRankStratum_inf_le_sheafify_bot B S hS X Z hZ hrs (op T)
+          ⟨z.property, hzz ▸ z'.property⟩)
 
 /-- **The structural morphism `π : X' = ∐_{r ≥ 0} X_r ⟶ X` of the disjoint union of the strata
 of a decreasing chain of closed subspaces is a monomorphism of presheaves.** -/
-theorem mono_hom_fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : Antitone fun r ↦ (Z r).1) :
+theorem mono_hom_fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : Antitone fun r ↦ (Z r).val) :
     Mono (fittingRankStratificationHom B S hS X Z).hom :=
   (NatTrans.mono_iff_mono_app _).2 fun U ↦
     (mono_iff_injective _).2 (injective_app_fittingRankStratificationHom B S hS X Z hZ U.unop)
@@ -227,8 +228,8 @@ This is what makes the factorisation problem of the flatness clause of Stacks 0C
 test object: over a fixed morphism to `X` there is at most one morphism to `X'`, so local
 factorisations through `X'` are compatible with no condition and glue, and the glued
 factorisation is the unique one. -/
-theorem mono_fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.1)
-    (hZ : Antitone fun r ↦ (Z r).1) :
+theorem mono_fittingRankStratificationHom (Z : ℕ → ClosedSubspaces B S hS X.obj)
+    (hZ : Antitone fun r ↦ (Z r).val) :
     Mono (fittingRankStratificationHom B S hS X Z) :=
   (ObjectProperty.ι (fun F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u ↦
       IsAlgebraicSpace B S hS F)).mono_of_mono_map
@@ -244,17 +245,17 @@ The local lifts are *not* asked to be compatible: by
 unique, so any two of them agree wherever both are defined, and the chosen family amalgamates
 over the sieve. -/
 theorem existsUnique_lift_fittingRankStratification_of_local
-    (Z : ℕ → ClosedSubspaces B S hS X.1) (hZ : Antitone fun r ↦ (Z r).1)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj) (hZ : Antitone fun r ↦ (Z r).val)
     {T : BigFppfOver B S hS} {R : Sieve T} (hR : R ∈ BigFppfOver.topology B S hS T)
-    (a : X.1.obj (op T))
+    (a : X.obj.obj (op T))
     (hloc : ∀ (Y : BigFppfOver B S hS) (f : Y ⟶ T), R.arrows f →
-      ∃ y : (fittingRankStratification B S hS X Z).1.obj (op Y),
-        (fittingRankStratificationHom B S hS X Z).hom.app (op Y) y = X.1.map f.op a) :
-    ∃! τ : (fittingRankStratification B S hS X Z).1.obj (op T),
+      ∃ y : (fittingRankStratification B S hS X Z).obj.obj (op Y),
+        (fittingRankStratificationHom B S hS X Z).hom.app (op Y) y = X.obj.map f.op a) :
+    ∃! τ : (fittingRankStratification B S hS X Z).obj.obj (op T),
       (fittingRankStratificationHom B S hS X Z).hom.app (op T) τ = a :=
   Presieve.IsSheaf.existsUnique_section_of_injective (BigFppfOver.topology B S hS)
-    ((isSheaf_iff_isSheaf_of_type _ _).1 (fittingRankStratification B S hS X Z).2.isSheaf)
-    ((isSheaf_iff_isSheaf_of_type _ _).1 X.2.isSheaf)
+    ((isSheaf_iff_isSheaf_of_type _ _).1 (fittingRankStratification B S hS X Z).property.isSheaf)
+    ((isSheaf_iff_isSheaf_of_type _ _).1 X.property.isSheaf)
     (fittingRankStratificationHom B S hS X Z).hom
     (fun U => injective_app_fittingRankStratificationHom B S hS X Z hZ U.unop)
     hR a hloc
@@ -268,22 +269,22 @@ which a rank of the module is constant are produced one point at a time, as basi
 they are therefore *not* pairwise disjoint.  They do not have to be: the family of local lifts
 needs no compatibility condition, because `π` is a monomorphism. -/
 theorem existsUnique_lift_fittingRankStratification_of_openCover
-    (Z : ℕ → ClosedSubspaces B S hS X.1) (hZ : Antitone fun r ↦ (Z r).1)
+    (Z : ℕ → ClosedSubspaces B S hS X.obj) (hZ : Antitone fun r ↦ (Z r).val)
     {T : BigFppfOver B S hS} {κ : Type v} {W : κ → BigFppfOver B S hS} (p : ∀ k, W k ⟶ T)
     (hoi : ∀ k, AlgebraicGeometry.IsOpenImmersion
       ((BigFppfOver.toScheme B S hS).map (p k)))
     (hcov : ∀ t : (BigFppfOver.toScheme B S hS).obj T,
       ∃ k, t ∈ Set.range ((BigFppfOver.toScheme B S hS).map (p k)))
-    (a : X.1.obj (op T))
-    (hlift : ∀ k, ∃ y : (fittingRankStratification B S hS X Z).1.obj (op (W k)),
-      (fittingRankStratificationHom B S hS X Z).hom.app (op (W k)) y = X.1.map (p k).op a) :
-    ∃! τ : (fittingRankStratification B S hS X Z).1.obj (op T),
+    (a : X.obj.obj (op T))
+    (hlift : ∀ k, ∃ y : (fittingRankStratification B S hS X Z).obj.obj (op (W k)),
+      (fittingRankStratificationHom B S hS X Z).hom.app (op (W k)) y = X.obj.map (p k).op a) :
+    ∃! τ : (fittingRankStratification B S hS X Z).obj.obj (op T),
       (fittingRankStratificationHom B S hS X Z).hom.app (op T) τ = a := by
   refine existsUnique_lift_fittingRankStratification_of_local B S hS X Z hZ
     (BigFppfOver.ofArrows_mem_topology_of_isOpenImmersion B S hS p hoi hcov) a ?_
   rintro Y f ⟨Y', h, e, ⟨k⟩, hcomp⟩
   obtain ⟨yk, hyk⟩ := hlift k
-  refine ⟨(fittingRankStratification B S hS X Z).1.map h.op yk, ?_⟩
+  refine ⟨(fittingRankStratification B S hS X Z).obj.map h.op yk, ?_⟩
   rw [NatTrans.naturality_apply (fittingRankStratificationHom B S hS X Z).hom h.op yk, hyk,
     ← Functor.map_comp_apply, ← op_comp, hcomp]
 

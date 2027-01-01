@@ -41,12 +41,12 @@ include hf in
 /-- **`Push(Y')` agrees with the class of a deformation of the source exactly when `f` lifts.**
 -/
 theorem schemeMorphismObstructionPush_eq_iff
-    (hgen : ∀ (V : Opens X.carrier) (z : ↥((Scheme.liftSource yε.1.specialMap f).obj.obj
+    (hgen : ∀ (V : Opens X.carrier) (z : ↥((Scheme.liftSource yε.val.specialMap f).obj.obj
         (Opposite.op V))),
-      z ∈ kernelIdeal (Scheme.liftSourceReduction yε.1.specialMap f).hom (Opposite.op V) →
+      z ∈ kernelIdeal (Scheme.liftSourceReduction yε.val.specialMap f).hom (Opposite.op V) →
       ∃ (J : Type u) (W : J → Opens X.carrier) (hW : ∀ j, W j ≤ V), V ≤ iSup W ∧
-        ∀ j, ((Scheme.liftSource yε.1.specialMap f).obj.map (homOfLE (hW j)).op).hom z ∈
-          Ideal.span (Set.range fun m => ((Scheme.liftSource yε.1.specialMap f).obj.map
+        ∀ j, ((Scheme.liftSource yε.val.specialMap f).obj.map (homOfLE (hW j)).op).hom z ∈
+          Ideal.span (Set.range fun m => ((Scheme.liftSource yε.val.specialMap f).obj.map
             (homOfLE (le_top (a := W j))).op).hom (sourceIdealGenerator f pY yε m)))
     (ι : IdealRestriction.{u, u, u, u}
       (fiberSolution (maximalIdeal_squareZeroExtensionArtinian_pow_two (Λ := Λ) M)
@@ -79,7 +79,8 @@ theorem schemeMorphismObstructionPush_eq_iff
         (schemeMorphismCoefficientSheaf f pY M)
         ((thickenedExtensionOfIdeal xε ι).fibreExtensionData f.toLRSHom.toShHom hι
           (schemeMorphismInverseImageBase f pY) _ hv).toExtension.toPresented.extClass ↔
-      Nonempty (globalLiftsOverBase f xε.1 yε.1 (eqToHom (yε.2.trans xε.2.symm))) :=
+      Nonempty (globalLiftsOverBase f xε.val yε.val
+          (eqToHom (yε.property.trans xε.property.symm))) :=
   pushClass_eq_pullClass_iff hf xε yε (schemeMorphismSourceIdeal f pY yε)
     (sourceIdealGenerator f pY yε) (sourceIdealGenerator_eq_unit f pY yε)
     (sourceIdealGenerator_mem f pY yε) (schemeMorphismSourceIdeal_app_generator f pY yε) hgen

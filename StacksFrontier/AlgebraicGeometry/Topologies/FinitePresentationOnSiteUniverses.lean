@@ -188,12 +188,12 @@ theorem exists_isFinite_presentation_of_hasFiniteGlobalPresentation'
     simpa only [Category.assoc] using hg
   have H' : IsColimit (CokernelCofork.ofπ (eP.hom ≫ b) hab') := by
     refine CokernelCofork.IsColimit.ofπ _ _
-      (fun {Z} g hg => (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g) (key g hg)).1)
+      (fun {Z} g hg => (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g) (key g hg)).val)
       (fun {Z} g hg => ?_) (fun {Z} g hg mm hm => ?_)
-    · have hd := (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g) (key g hg)).2
+    · have hd := (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g) (key g hg)).property
       simp only [CokernelCofork.π_ofπ] at hd ⊢
       rw [Category.assoc, hd, ← Category.assoc, eP.hom_inv_id, Category.id_comp]
-    · have hd := (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g) (key g hg)).2
+    · have hd := (CokernelCofork.IsColimit.desc' hcok (eP.inv ≫ g) (key g hg)).property
       simp only [CokernelCofork.π_ofπ] at hd hm
       refine Cofork.IsColimit.hom_ext hcok ?_
       simp only [CokernelCofork.π_ofπ]
@@ -248,16 +248,17 @@ theorem isFinitePresentation_of_isFinitePresentationOnSite'
     (M : SheafOfModules.{m} S) (hM : M.IsFinitePresentationOnSite) :
     M.IsFinitePresentation := by
   rw [Stacks.SheafOfModules.isFinitePresentation_iff_exists_cover_finite_presentations]
-  refine ⟨{V : C | (M.over V).HasFiniteGlobalPresentation}, fun i => i.1, ?_, fun i => ?_⟩
+  refine ⟨{V : C | (M.over V).HasFiniteGlobalPresentation}, fun i => i.val, ?_, fun i => ?_⟩
   · intro W
     obtain ⟨I, V, f, hV, hp⟩ := hM.locally_hasFiniteGlobalPresentation W
     have hRange : Set.range V ⊆
-        Set.range (fun i : {V : C | (M.over V).HasFiniteGlobalPresentation} => i.1) := by
+        Set.range (fun i : {V : C | (M.over V).HasFiniteGlobalPresentation} => i.val) := by
       rintro x ⟨i, rfl⟩
       exact ⟨⟨V i, hp i⟩, rfl⟩
     exact J.superset_covering
       ((Sieve.ofArrows_le_ofObjects V f).trans (Sieve.ofObjects_mono hRange)) hV
-  · exact exists_isFinite_presentation_of_hasFiniteGlobalPresentation' (M := M.over i.1) i.2
+  · exact exists_isFinite_presentation_of_hasFiniteGlobalPresentation' (M :=
+      M.over i.val) i.property
 
 end SheafOfModules
 
@@ -282,7 +283,7 @@ the two ends differ, and they are the comparison of the two renderings of Stacks
 `SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite'` to enter and
 `SheafOfModules.HasFiniteGlobalPresentation.of_presentation'` to leave. -/
 theorem pullbackModules_isFinitePresentationOnSite
-    {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w}}
+    {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [X.J.HasSheafCompose (forget RingCat.{w})]
@@ -306,10 +307,10 @@ theorem pullbackModules_isFinitePresentationOnSite
   obtain ⟨T, hT⟩ := exists_cover_isFinite_presentation_inverseImage f.toToposHom
     (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)
     (pullbackModule X.J Y.J f.toToposHom (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) F V
-  refine ⟨Σ W : X.C, {g : W ⟶ V // T.1 g}, fun i => i.1, fun i => i.2.1, ?_, fun i => ?_⟩
-  · refine X.J.superset_covering (fun Z g hg => ?_) T.2
+  refine ⟨Σ W : X.C, {g : W ⟶ V // T.val g}, fun i => i.1, fun i => i.2.val, ?_, fun i => ?_⟩
+  · refine X.J.superset_covering (fun Z g hg => ?_) T.property
     exact (Sieve.mem_ofArrows_iff _ _ _).2 ⟨⟨Z, g, hg⟩, 𝟙 Z, (Category.id_comp g).symm⟩
-  · obtain ⟨P, hP⟩ := hT i.1 i.2.1 i.2.2
+  · obtain ⟨P, hP⟩ := hT i.1 i.2.val i.2.property
     exact SheafOfModules.HasFiniteGlobalPresentation.of_presentation'
       (presentationExtendScalarsOver (fSharpCommRing f)
         (ToposPushforward.inverseImageRingSheaf f.toToposHom

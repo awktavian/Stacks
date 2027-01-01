@@ -85,7 +85,7 @@ theorem fourier_subsheaf_level_dichotomy_of_twist_monodromy (hψ : ∑ a : k, ψ
     ℓ ^ N • 𝟙 A = 0 ∨ ℓ ^ c₀ • 𝟙 Q = 0 := by
   let XB := B.obj _ (schemeSizeBelow_spec_polynomial k B)
   let ν : XB ⟶ XB := ObjectProperty.homMk (affineLineNeg k)
-  have hν : ∀ y : GeometricPoint XB.1, Function.Surjective (etaleFundamentalGroupMap ν.hom y) :=
+  have hν : ∀ y : GeometricPoint XB.obj, Function.Surjective (etaleFundamentalGroupMap ν.hom y) :=
     fun y ↦ surjective_etaleFundamentalGroupMap_of_section (affineLineNeg k) (affineLineNeg k)
       (affineLineNeg_comp_affineLineNeg k) y
   have hF' := isFiniteTypeLocallyConstant_etaleModuleInverseImage_of_hom (affineLineNeg k) Λ F

@@ -118,13 +118,13 @@ def elementsFibrePresheaf :
     Over Z ⥤ (((presheafOfCategories (Z ⋙ typeToCat)).obj)ᵒᵖ ⥤ Type v) where
   obj X := elementsFibrePresheafObj Z X
   map {X Y} g :=
-    { app a := ↾fun (s : fibreAt Z X a.unop) => (⟨g.left.app (op a.unop.base) s.1,
-        (congrArg (fun t : X.left ⟶ Z => t.app (op a.unop.base) s.1) g.w).trans s.2⟩ :
+    { app a := ↾fun (s : fibreAt Z X a.unop) => (⟨g.left.app (op a.unop.base) s.val,
+        (congrArg (fun t : X.left ⟶ Z => t.app (op a.unop.base) s.val) g.w).trans s.property⟩ :
         fibreAt Z Y a.unop)
       naturality a b h := by
         ext (s : fibreAt Z X a.unop)
         refine Subtype.ext ?_
-        exact NatTrans.naturality_apply g.left ((discreteProjection Z).map h.unop).op s.1 }
+        exact NatTrans.naturality_apply g.left ((discreteProjection Z).map h.unop).op s.val }
   map_id X := by ext a (s : fibreAt Z X a.unop); rfl
   map_comp f g := by ext a s; rfl
 
@@ -162,7 +162,7 @@ def totalFibreEquiv (F : ((presheafOfCategories (Z ⋙ typeToCat)).obj)ᵒᵖ �
     (a : (presheafOfCategories (Z ⋙ typeToCat)).obj) :
     F.obj (op a) ≃ {p : (elementsTotalPresheaf Z F).obj (op a.base) // p.1 = a.fiber.as} where
   toFun s := ⟨⟨a.fiber.as, s⟩, rfl⟩
-  invFun p := cast (congrArg (fun t => F.obj (op (elementsPoint Z t))) p.2) p.1.2
+  invFun p := cast (congrArg (fun t => F.obj (op (elementsPoint Z t))) p.property) p.val.2
   left_inv s := rfl
   right_inv := by
     rintro ⟨⟨t, s⟩, h⟩
@@ -195,7 +195,7 @@ def elementsTotalCounitIso : elementsFibrePresheaf Z ⋙ elementsTotalFunctor Z 
     (fun X => Over.isoMk
       (NatIso.ofComponents (fun V => Equiv.toIso (Equiv.sigmaFiberEquiv fun s => X.hom.app V s))
         (by intro V W f; ext p; rfl))
-      (by ext V p; exact p.2.2))
+      (by ext V p; exact p.2.property))
     (by intro X Y g; ext V p; rfl)
 
 /-- **Presheaves on the category of elements of `Z` are presheaves over `Z`.** The total presheaf

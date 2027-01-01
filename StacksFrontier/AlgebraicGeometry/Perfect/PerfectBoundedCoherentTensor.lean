@@ -115,12 +115,12 @@ theorem hasFiniteTorDimension_of_isPerfect (X : RingedSpace.{u, u})
       intro x _
       exact Set.mem_iUnion.mpr (TopologicalSpace.Opens.mem_iSup.mp
         (show x ∈ iSup U from by rw [hsup]; trivial)))
-  have hsup' : iSup (fun i : {x : I // x ∈ t} => U i.1) = ⊤ := by
+  have hsup' : iSup (fun i : {x : I // x ∈ t} => U i.val) = ⊤ := by
     refine eq_top_iff.2 fun x _ => ?_
     obtain ⟨i, hit, hx⟩ := Set.mem_iUnion₂.mp (ht (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨i, hit⟩, hx⟩
-  exact hasFiniteTorDimension_of_finite_cover X E (fun i : {x : I // x ∈ t} => U i.1) hsup'
-    fun i => hfd i.1
+  exact hasFiniteTorDimension_of_finite_cover X E (fun i : {x : I // x ∈ t} => U i.val) hsup'
+    fun i => hfd i.val
 
 end Stacks.Cohomology.TorAmplitude
 

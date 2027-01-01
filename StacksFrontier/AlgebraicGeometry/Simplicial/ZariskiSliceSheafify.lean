@@ -51,16 +51,26 @@ public instance essentiallySmall_over_zariskiOpen (X : SimplicialObject Scheme.{
   essentiallySmall_of_small_of_locallySmall (Over U)
 
 /-- Abelian sheafification exists on every slice of the total Zariski site, because every slice
-is essentially small. -/
-public instance zariskiOver_hasSheafify (X : SimplicialObject Scheme.{u}) (U : ZariskiOpen X) :
+is essentially small.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem zariskiOver_hasSheafify (X : SimplicialObject Scheme.{u}) (U : ZariskiOpen X) :
     HasSheafify ((zariskiTopology X).over U) AddCommGrpCat.{u} := by
   let : CategoryTheory.Limits.PreservesLimits (forget AddCommGrpCat.{u}) :=
     AddCommGrpCat.forget_preservesLimits
   exact hasSheafifyEssentiallySmallSite ((zariskiTopology X).over U) AddCommGrpCat.{u}
 
 /-- Abelian sheafification on a slice of the total Zariski site inverts exactly the locally
-bijective morphisms. -/
-public instance zariskiOver_wEqualsLocallyBijective (X : SimplicialObject Scheme.{u})
+bijective morphisms.
+
+Not an instance: instance search finds this through Mathlib's plus construction
+(`CategoryTheory.instHasSheafifyOfPreservesLimitsForgetOfHasFiniteLimitsOfSmallOppositeCover` and
+the generic `WEqualsLocallyBijective` instance), so that the abelian structures built on it have one
+elaborated form; use it by name only where a term is wanted. -/
+public theorem zariskiOver_wEqualsLocallyBijective (X : SimplicialObject Scheme.{u})
     (U : ZariskiOpen X) :
     ((zariskiTopology X).over U).WEqualsLocallyBijective AddCommGrpCat.{u} := by
   let : CategoryTheory.Limits.PreservesLimits (forget AddCommGrpCat.{u}) :=

@@ -277,7 +277,8 @@ def integralTransformFormulaSourceChangeIso (R : Type u) [CommRing R]
         (SheafOfModules.isQuasicoherent X'.left.ringCatSheaf).ι (fun M ↦ M.property))
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback X.hom Y.hom).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y.hom).presheaf)
-          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj (K.obj)) ⋙
+          (forget₂ CommRingCat RingCat) ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj
+              (K.obj)) ⋙
         Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)) ≪≫
     Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft
@@ -285,7 +286,8 @@ def integralTransformFormulaSourceChangeIso (R : Type u) [CommRing R]
           Scheme.Modules.pullback (pullback.fst X'.hom Y.hom) ⋙
             Scheme.Modules.pushforward (sourceChangeMap R X X' Y f))
         ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-            ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.2 (K.obj))))
+            ((pullback X.hom Y.hom)).presheaf ((pullback X.hom Y.hom)).ringCatSheaf.property
+                (K.obj))))
       (Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)) ≪≫
     Functor.isoWhiskerRight
       (projectionFormulaSourceIsoOfFunctor (sourceChangeMap R X X' Y f) K.obj K.property
@@ -298,7 +300,7 @@ def integralTransformFormulaSourceChangeIso (R : Type u) [CommRing R]
         ((SheafOfModules.isQuasicoherent X'.left.ringCatSheaf).ι ⋙
           Scheme.Modules.pullback (pullback.fst X'.hom Y.hom))
         ((Stacks.SheafOfModules.TensorPower.tensorLeftIsoTensorRight
-            ((pullback X'.hom Y.hom)).presheaf ((pullback X'.hom Y.hom)).ringCatSheaf.2
+            ((pullback X'.hom Y.hom)).presheaf ((pullback X'.hom Y.hom)).ringCatSheaf.property
             (((Scheme.Modules.pullback (sourceChangeMap R X X' Y f)).obj K.obj)))).symm)
       (Scheme.Modules.pushforward (sourceChangeMap R X X' Y f) ⋙
         Scheme.Modules.pushforward (pullback.snd X.hom Y.hom)) ≪≫
@@ -308,7 +310,7 @@ def integralTransformFormulaSourceChangeIso (R : Type u) [CommRing R]
           ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
               ⟨(pullback X'.hom Y.hom).presheaf, Presheaf.isSheaf_of_isSheaf_comp _
               ((pullback X'.hom Y.hom).presheaf) (forget₂ CommRingCat RingCat)
-              ((pullback X'.hom Y.hom).ringCatSheaf.2)⟩).obj (((Scheme.Modules.pullback
+              ((pullback X'.hom Y.hom).ringCatSheaf.property)⟩).obj (((Scheme.Modules.pullback
               (sourceChangeMap R X X' Y f)).obj K.obj))))
       (Scheme.Modules.pushforwardComp (sourceChangeMap R X X' Y f)
           (pullback.snd X.hom Y.hom) ≪≫
@@ -394,7 +396,7 @@ def integralTransformFormulaTargetChangeIso (R : Type u) [CommRing R]
           ((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u}
               ⟨(pullback X.hom Y.hom).presheaf, Presheaf.isSheaf_of_isSheaf_comp _
               ((pullback X.hom Y.hom).presheaf) (forget₂ CommRingCat RingCat)
-              ((pullback X.hom Y.hom).ringCatSheaf.2)⟩).obj (K.obj)))
+              ((pullback X.hom Y.hom).ringCatSheaf.property)⟩).obj (K.obj)))
       (isQuasicoherent_tensorLeftFunctor_pullback R X Y K) ≪≫
     Functor.isoWhiskerRight
       (Functor.isoWhiskerLeft
@@ -409,7 +411,7 @@ def integralTransformFormulaTargetChangeIso (R : Type u) [CommRing R]
           Scheme.Modules.pullbackCongr (targetChangeMap_comp_fst R X Y Y' g)))
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, u, u, u} ⟨(pullback X.hom Y'.hom).presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ ((pullback X.hom Y'.hom).presheaf)
-          (forget₂ CommRingCat RingCat) ((pullback X.hom Y'.hom).ringCatSheaf.2)⟩).obj
+          (forget₂ CommRingCat RingCat) ((pullback X.hom Y'.hom).ringCatSheaf.property)⟩).obj
           (((Scheme.Modules.pullback (targetChangeMap R X Y Y' g)).obj K.obj))) ⋙
         Scheme.Modules.pushforward (pullback.snd X.hom Y'.hom))
 

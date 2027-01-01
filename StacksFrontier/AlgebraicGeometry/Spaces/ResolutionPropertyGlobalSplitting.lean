@@ -116,8 +116,8 @@ theorem exists_clopen_decomposition_graph
 
 variable (hZ : B.Contains (⊤_ Scheme.{u}))
 
-variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
+variable (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
     (D : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
 
 /-- The chart `V` of the situation of Stacks 0GUY, as an algebraic space. -/
@@ -133,7 +133,7 @@ abbrev ResolutionPropertyDescentSituation.chartHom :
 /-- The morphism `φ : V ⟶ X` of the situation of Stacks 0GUY is étale. -/
 theorem ResolutionPropertyDescentSituation.isEtale_chartHom :
     IsEtale B S hS (D.chartHom B S hS hZ X hqc hqs).hom := by
-  show IsEtale B S hS (D.j ≫ D.π)
+  change IsEtale B S hS (D.j ≫ D.π)
   rw [D.comp_eq]
   exact D.isEtale_φ
 
@@ -168,8 +168,9 @@ theorem exists_chart_split_section_factorsThrough_idealSheafPow :
               (D.isEtale_chartHom B S hS hZ X hqc hqs)).obj
               (pushforwardStructureModule B S hS (D.piHom B S hS hZ X hqc hqs))) = ε := by
   obtain ⟨W, WV, hWo, hWc, hWVo, hWVc, hsup, hinf, hiso, ⟨t, ht⟩⟩ :=
-    exists_clopen_decomposition_graph B S hS (isAlgebraicSpace_yoneda B S hS D.V) D.Y.2 X.2 D.π
-      (isSeparated_of_isFinite B S hS D.π D.Y.2 X.2 D.isFinite_π)
+    exists_clopen_decomposition_graph B S hS (isAlgebraicSpace_yoneda B S hS
+        D.V) D.Y.property X.property D.π
+      (isSeparated_of_isFinite B S hS D.π D.Y.property X.property D.isFinite_π)
       D.j D.isOpenImmersion_j (D.comp_eq ▸ D.isEtale_φ)
   let Usp := D.chartSpace B S hS hZ X hqc hqs
   let gsp := D.chartHom B S hS hZ X hqc hqs
@@ -183,14 +184,14 @@ theorem exists_chart_split_section_factorsThrough_idealSheafPow :
   let WVsp : AlgebraicSpaces B S hS := ⟨WV.toFunctor, hWVo.1⟩
   let a : WVsp ⟶ P := ObjectProperty.homMk WV.ι
   let a' : Wsp ⟶ P := ObjectProperty.homMk W.ι
-  have hcov : Set.range (pointsMap B S hS WVsp.1 a.hom) ∪
-      Set.range (pointsMap B S hS Wsp.1 a'.hom) = Set.univ := by
+  have hcov : Set.range (pointsMap B S hS WVsp.obj a.hom) ∪
+      Set.range (pointsMap B S hS Wsp.obj a'.hom) = Set.univ := by
     refine Set.eq_univ_of_forall fun z => ?_
     rcases mem_range_pointsMap_ι_or_of_sheafify_sup_eq_top B S hS W WV hsup z with hz | hz
     · exact Or.inr hz
     · exact Or.inl hz
-  have hdisj : Disjoint (Set.range (pointsMap B S hS WVsp.1 a.hom))
-      (Set.range (pointsMap B S hS Wsp.1 a'.hom)) :=
+  have hdisj : Disjoint (Set.range (pointsMap B S hS WVsp.obj a.hom))
+      (Set.range (pointsMap B S hS Wsp.obj a'.hom)) :=
     disjoint_range_pointsMap_ι_of_inf_eq_sheafify_bot B S hS WV W (by rw [inf_comm]; exact hinf)
   have haE : IsEtale B S hS a.hom := isEtale_of_isOpenImmersion B S hS hWVo.2
   have ha'E : IsEtale B S hS a'.hom := isEtale_of_isOpenImmersion B S hS hWo.2

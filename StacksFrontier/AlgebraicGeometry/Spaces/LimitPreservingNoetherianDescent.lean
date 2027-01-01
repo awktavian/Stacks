@@ -115,7 +115,7 @@ theorem exists_noetherianDescent_of_relativelyLimitPreserving
   obtain ⟨k, y, hy⟩ := exists_eq_map_of_isColimit_mapCocone _ _ _ hcol x
   refine ⟨V, (BigAffineFppf.inclusion B S hS).obj ((relativeAffineSiteStageDiagram B S hS m).obj k),
     ev, (BigAffineFppf.inclusion B S hS).map ((relativeAffineSiteStageCone B S hS m).π.app k),
-    y.1, ht.choose, ht.choose_spec, (G.map ev).isOpenMap, ?_, congrArg Subtype.val hy⟩
+    y.val, ht.choose, ht.choose_spec, (G.map ev).isOpenMap, ?_, congrArg Subtype.val hy⟩
   have := isNoetherian_relativeAffineSiteStageDiagram_obj B S hS m k
   exact inferInstanceAs (_root_.AlgebraicGeometry.IsLocallyNoetherian
     ((BigAffineFppf.toScheme B S hS).obj ((relativeAffineSiteStageDiagram B S hS m).obj k)))

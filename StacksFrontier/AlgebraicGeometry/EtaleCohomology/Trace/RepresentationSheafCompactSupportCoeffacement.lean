@@ -29,23 +29,23 @@ universe u
 
 namespace AlgebraicGeometry
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1]
-  (x : GeometricPoint X.1) (Λ : Type) [Ring Λ] [Finite Λ]
-  {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj]
+  (x : GeometricPoint X.obj) (Λ : Type) [Ring Λ] [Finite Λ]
+  {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) [IsCurve k f] [Smooth f]
   [GeometricallyConnected f] (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar]
   [Algebra k kbar] [IsAlgClosed kbar]
-  {H' H : OpenSubgroup (EtaleFundamentalGroup X.1 x)} (h : H' ≤ H)
+  {H' H : OpenSubgroup (EtaleFundamentalGroup X.obj x)} (h : H' ≤ H)
 
 /-- The short complex `K ⟶ Coind_{H'} M ⟶ Coind_H M` of the kernel of the relative sum map. -/
 abbrev kernelCoindRelSumShortComplex
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
-    ShortComplex (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :=
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
+    ShortComplex (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :=
   ShortComplex.mk (kernel.ι (finiteTypeContinuousModuleCoindRelSum Λ h M))
     (finiteTypeContinuousModuleCoindRelSum Λ h M) (kernel.condition _)
 
 /-- **`0 → K → Coind_{H'} M → Coind_H M → 0` is short exact.** -/
 theorem shortExact_kernel_coindRelSum
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x)) :
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x)) :
     (kernelCoindRelSumShortComplex B X x Λ h M).ShortExact :=
   ShortComplex.ShortExact.mk'
     (ShortComplex.exact_of_f_is_kernel (kernelCoindRelSumShortComplex B X x Λ h M)
@@ -57,7 +57,7 @@ theorem shortExact_kernel_coindRelSum
 with at most as many elements as the kernel of `T₀(K ⟶ Coind_{H'} M)`, then the sum map
 `Σ_{H'} : Coind_{H'} M ⟶ M` is killed by `T₁`. -/
 theorem compactSupportRepresentationHomology_map_coindSum_eq_zero_of_natCard_le
-    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1 x))
+    (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj x))
     [Finite (((compactSupportRepresentationHomology B X x Λ f j kbar).functor 1).obj
       ((finiteTypeContinuousModuleCoind Λ H).obj M))]
     (hcard : Nat.card (((compactSupportRepresentationHomology B X x Λ f j kbar).functor 1).obj
@@ -70,7 +70,7 @@ theorem compactSupportRepresentationHomology_map_coindSum_eq_zero_of_natCard_le
     (compactSupportRepresentationHomology B X x Λ f j kbar)
     (shortExact_kernel_coindRelSum B X x Λ h M) 0 hcard
   rw [← finiteTypeContinuousModuleCoindRelSum_comp_coindSum Λ h M, Functor.map_comp]
-  show ((compactSupportRepresentationHomology B X x Λ f j kbar).functor 1).map
+  change ((compactSupportRepresentationHomology B X x Λ f j kbar).functor 1).map
       (finiteTypeContinuousModuleCoindRelSum Λ h M) ≫ _ = 0
   rw [h0, zero_comp]
 

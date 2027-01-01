@@ -125,12 +125,12 @@ statement about intersections of members of a covering, is applied to the Čech 
 private theorem cechProductLeft_eq_iInf {n : ℕ} (U : OpenCoverSet X)
     (k : Fin n → U.members) :
     (∏ᶜ (fun j ↦ Over.mk ((hypercover U).f (k j))) : Over (⊤ : Opens X)).left =
-      ⨅ j, (k j).1 := by
+      ⨅ j, (k j).val := by
   refine le_antisymm (le_iInf fun j ↦
     leOfHom (Pi.π (fun j ↦ Over.mk ((hypercover U).f (k j))) j).left) ?_
-  have h : (Over.mk (homOfLE (le_top : (⨅ j, (k j).1) ≤ ⊤)) : Over (⊤ : Opens X)) ⟶
+  have h : (Over.mk (homOfLE (le_top : (⨅ j, (k j).val) ≤ ⊤)) : Over (⊤ : Opens X)) ⟶
       ∏ᶜ (fun j ↦ Over.mk ((hypercover U).f (k j))) :=
-    Pi.lift fun j ↦ Over.homMk (homOfLE (iInf_le (fun j ↦ (k j).1) j))
+    Pi.lift fun j ↦ Over.homMk (homOfLE (iInf_le (fun j ↦ (k j).val) j))
       (Subsingleton.elim _ _)
   exact leOfHom h.left
 
@@ -169,7 +169,7 @@ private theorem exists_cover_local_preimage
     ShortComplex.exact_of_f_is_kernel _ S.cyclesIsKernel
   have he : PreservesFiniteLimits ((sheafSections (Opens.grothendieckTopology X)
       AddCommGrpCat.{max u v}).obj (op W)) := by
-    show PreservesFiniteLimits (sheafToPresheaf (Opens.grothendieckTopology X)
+    change PreservesFiniteLimits (sheafToPresheaf (Opens.grothendieckTopology X)
       AddCommGrpCat.{max u v} ⋙
         (evaluation (Opens X)ᵒᵖ AddCommGrpCat.{max u v}).obj (op W))
     infer_instance
@@ -183,7 +183,7 @@ private theorem exists_cover_local_preimage
     (Sheaf.isLocallySurjective_iff_epi' AddCommGrpCat.{max u v} S.toCycles).mpr inferInstance
   refine ⟨{V | ∃ (h : V ≤ W) (t : S.X₁.obj.obj (op V)),
     S.f.hom.app (op V) t = S.X₂.obj.map (homOfLE h).op s}, ?_, fun _ hV ↦ hV⟩
-  refine le_antisymm (iSup_le fun V ↦ V.2.1) fun x hx ↦ ?_
+  refine le_antisymm (iSup_le fun V ↦ V.property.1) fun x hx ↦ ?_
   obtain ⟨V, i, ⟨wit, hwit⟩, hxV⟩ := hls.imageSieve_mem t x hx
   have hVW : V ≤ W := leOfHom i
   have hV : ∃ (h : V ≤ W) (t' : S.X₁.obj.obj (op V)),
@@ -224,7 +224,7 @@ private theorem exists_refinement_cochain_preimage [T2Space X] [CompactSpace X]
     (∏ᶜ (fun j ↦ Over.mk ((hypercover U).f (i j))) : Over (⊤ : Opens X)).left with hWo
   set ci : ∀ i : Fin (m + 1) → U.members, S.X₂.obj.obj (op (Wo i)) := fun i ↦
     Pi.π (CechSite.cochainFactor (hypercover U) S.X₂.obj m) i c with hci
-  have hWoinf : ∀ i, Wo i = ⨅ a, (i a).1 := fun i ↦ cechProductLeft_eq_iInf U i
+  have hWoinf : ∀ i, Wo i = ⨅ a, (i a).val := fun i ↦ cechProductLeft_eq_iInf U i
   -- Each component dies in `H`, hence lifts locally to `F`.
   have hcomp : ∀ i, S.g.hom.app (op (Wo i)) (ci i) = 0 := by
     intro i
@@ -235,31 +235,31 @@ private theorem exists_refinement_cochain_preimage [T2Space X] [CompactSpace X]
   -- The data for Stacks 09UW: the covering of `X`, and for each tuple a covering of the
   -- intersection by opens over which the component lifts (plus a redundant empty member, so
   -- that the index type is nonempty).
-  have hUcov : ⋃ i : U.members, ((i.1 : Opens X) : Set X) = Set.univ := by
+  have hUcov : ⋃ i : U.members, ((i.val : Opens X) : Set X) = Set.univ := by
     have h := congrArg (fun V : Opens X ↦ (V : Set X)) U.iSup_eq_top
     rwa [Opens.coe_iSup, Opens.coe_top] at h
   set Wset : ∀ i : Fin (m + 1) → U.members, Option (P i) → Set X := fun _ k ↦
-    k.elim ∅ (fun V ↦ ((V.1 : Opens X) : Set X)) with hWset
+    k.elim ∅ (fun V ↦ ((V.val : Opens X) : Set X)) with hWset
   have hWsetopen : ∀ i k, IsOpen (Wset i k) := by
     intro i k
     cases k with
     | none => exact isOpen_empty
-    | some V => exact (V.1 : Opens X).isOpen
-  have hWsetcov : ∀ i, (⋂ a, ((i a).1 : Opens X) : Set X) = ⋃ k, Wset i k := by
+    | some V => exact (V.val : Opens X).isOpen
+  have hWsetcov : ∀ i, (⋂ a, ((i a).val : Opens X) : Set X) = ⋃ k, Wset i k := by
     intro i
-    have h1 : (⋂ a, (((i a).1 : Opens X) : Set X)) = ((Wo i : Opens X) : Set X) := by
+    have h1 : (⋂ a, (((i a).val : Opens X) : Set X)) = ((Wo i : Opens X) : Set X) := by
       rw [hWoinf i, Opens.coe_iInf]
-    have h2 : ((Wo i : Opens X) : Set X) = ⋃ V : P i, ((V.1 : Opens X) : Set X) := by
+    have h2 : ((Wo i : Opens X) : Set X) = ⋃ V : P i, ((V.val : Opens X) : Set X) := by
       rw [← hPsup i, Opens.coe_iSup]
     refine h1.trans (h2.trans (Set.Subset.antisymm ?_ ?_))
     · exact Set.iUnion_subset fun V ↦ Set.subset_iUnion (fun k ↦ Wset i k) (some V)
     · refine Set.iUnion_subset fun k ↦ ?_
       cases k with
       | none => exact Set.empty_subset _
-      | some V => exact Set.subset_iUnion (fun V : P i ↦ ((V.1 : Opens X) : Set X)) V
+      | some V => exact Set.subset_iUnion (fun V : P i ↦ ((V.val : Opens X) : Set X)) V
   obtain ⟨Jt, Vset, αr, hVopen, hVcov, hVclos, hVint⟩ :=
-    exists_cover_closure_subset_and_refines (fun i : U.members ↦ ((i.1 : Opens X) : Set X))
-      (fun i ↦ (i.1 : Opens X).isOpen) hUcov m Wset hWsetopen hWsetcov
+    exists_cover_closure_subset_and_refines (fun i : U.members ↦ ((i.val : Opens X) : Set X))
+      (fun i ↦ (i.val : Opens X).isOpen) hUcov m Wset hWsetopen hWsetcov
   -- The refinement, as an open covering of `X` and a morphism of coverings.
   set Vo : Jt → Opens X := fun j ↦ ⟨Vset j, hVopen j⟩ with hVo
   have hsup : (⨆ M : Set.range Vo, (M : Opens X)) = ⊤ := by
@@ -267,8 +267,8 @@ private theorem exists_refinement_cochain_preimage [T2Space X] [CompactSpace X]
     obtain ⟨j, hj⟩ := Set.mem_iUnion.1 (hVcov ▸ Set.mem_univ x)
     exact Opens.mem_iSup.mpr ⟨⟨Vo j, ⟨j, rfl⟩⟩, hj⟩
   set Wc : OpenCoverSet X := ⟨Set.range Vo, hsup⟩ with hWc
-  choose jsel hjsel using fun M : Wc.members ↦ Set.mem_range.1 M.2
-  have hle : ∀ M : Wc.members, M.1 ≤ (αr (jsel M)).1 := by
+  choose jsel hjsel using fun M : Wc.members ↦ Set.mem_range.1 M.property
+  have hle : ∀ M : Wc.members, M.val ≤ (αr (jsel M)).val := by
     intro M
     refine fun x hx ↦ ?_
     have hx' : x ∈ Vset (jsel M) := by rw [← hjsel M] at hx; exact hx
@@ -279,7 +279,7 @@ private theorem exists_refinement_cochain_preimage [T2Space X] [CompactSpace X]
     (∏ᶜ (fun j ↦ Over.mk ((hypercover Wc).f (k j))) : Over (⊤ : Opens X)).left with hVp
   have hVpcar : ∀ k, ((Vp k : Opens X) : Set X) = ⋂ a, Vset (jsel (k a)) := by
     intro k
-    have h1 : Vp k = ⨅ a, (k a).1 := cechProductLeft_eq_iInf Wc k
+    have h1 : Vp k = ⨅ a, (k a).val := cechProductLeft_eq_iInf Wc k
     rw [h1, Opens.coe_iInf]
     exact Set.iInter_congr fun a ↦
       congrArg (fun V : Opens X ↦ (V : Set X)) (hjsel (k a)).symm
@@ -296,10 +296,10 @@ private theorem exists_refinement_cochain_preimage [T2Space X] [CompactSpace X]
     · rcases hVint (fun a ↦ jsel (k a)) with hempty | ⟨κ, hκ⟩
       · exact absurd ((hVpcar k).trans hempty) hbot
       cases κ with
-      | none => exact absurd (Set.subset_eq_empty ((hVpcar k).le.trans hκ) rfl) hbot
+      | none => exact absurd (Set.eq_empty_of_subset ((hVpcar k).le.trans hκ) rfl) hbot
       | some V₀ =>
-        obtain ⟨hV₀W, t, ht⟩ := hPlift (fun a ↦ αr (jsel (k a))) V₀.1 V₀.2
-        have hVple : Vp k ≤ (V₀.1 : Opens X) := fun x hx ↦ hκ ((hVpcar k) ▸ hx)
+        obtain ⟨hV₀W, t, ht⟩ := hPlift (fun a ↦ αr (jsel (k a))) V₀.val V₀.property
+        have hVple : Vp k ≤ (V₀.val : Opens X) := fun x hx ↦ hκ ((hVpcar k) ▸ hx)
         refine ⟨S.X₁.obj.map (homOfLE hVple).op t, ?_⟩
         refine (app_map_op S.f.hom (homOfLE hVple) t).symm.trans ?_
         rw [ht]
@@ -313,7 +313,7 @@ private theorem exists_refinement_cochain_preimage [T2Space X] [CompactSpace X]
   refine ⟨Wc, fr, b, ?_⟩
   apply (CechSite.productAddEquiv (CechSite.cochainFactor (hypercover Wc) S.X₂.obj m)).injective
   ext k
-  show Pi.π (CechSite.cochainFactor (hypercover Wc) S.X₂.obj m) k
+  change Pi.π (CechSite.cochainFactor (hypercover Wc) S.X₂.obj m) k
       (((CechSite.cechComplexFunctor (hypercover Wc)).map S.f.hom).f m b) =
     Pi.π (CechSite.cochainFactor (hypercover Wc) S.X₂.obj m) k
       ((refinementCochainMap fr S.X₂.obj).f m c)

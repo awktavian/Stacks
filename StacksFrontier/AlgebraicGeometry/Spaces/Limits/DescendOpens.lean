@@ -151,28 +151,28 @@ private theorem exists_stage_isOpen_preimage_eq_of_pointTopology_eq
       (continuous_pointsMap B S hS (limit.π D (stage x)))).mem_nhds (hMem x hx)
   obtain ⟨j, hj⟩ := IsCofiltered.inf_objs_exists (t.image stage)
   -- The transition morphism from the common stage to the stage chosen at a point of `t`.
-  let trans : ∀ x : {y // y ∈ t}, j ⟶ stage x.1 := fun x ↦
-    (hj (Finset.mem_image_of_mem stage x.2)).some
+  let trans : ∀ x : {y // y ∈ t}, j ⟶ stage x.val := fun x ↦
+    (hj (Finset.mem_image_of_mem stage x.property)).some
   refine ⟨j, ⋃ x : {y // y ∈ t},
-    pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.1,
-    isOpen_iUnion fun x ↦ (hOpen x.1 (htW x.1 x.2)).preimage
+    pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.val,
+    isOpen_iUnion fun x ↦ (hOpen x.val (htW x.val x.property)).preimage
       (continuous_pointsMap B S hS (D.map (trans x))), ?_⟩
   -- Each transported preimage is the original preimage, so the union is `W`.
   have hfactor : ∀ x : {y // y ∈ t},
       pointsMap B S hS (limit D) (limit.π D j) ⁻¹'
-          (pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.1) =
-        pointsMap B S hS (limit D) (limit.π D (stage x.1)) ⁻¹' nbhd x.1 := by
+          (pointsMap B S hS (D.obj j) (D.map (trans x)) ⁻¹' nbhd x.val) =
+        pointsMap B S hS (limit D) (limit.π D (stage x.val)) ⁻¹' nbhd x.val := by
     intro x
     rw [← Set.preimage_comp, ← pointsMap_comp, limit.w]
   rw [Set.preimage_iUnion]
   refine Set.Subset.antisymm (Set.iUnion_subset fun x ↦ ?_) ?_
   · rw [hfactor x]
-    exact hSub x.1 (htW x.1 x.2)
+    exact hSub x.val (htW x.val x.property)
   · refine le_trans htcover (Set.iUnion₂_subset fun x hx ↦ ?_)
     rw [← hfactor ⟨x, hx⟩]
     exact Set.subset_iUnion
       (fun y : {z // z ∈ t} ↦ pointsMap B S hS (limit D) (limit.π D j) ⁻¹'
-        (pointsMap B S hS (D.obj j) (D.map (trans y)) ⁻¹' nbhd y.1)) ⟨x, hx⟩
+        (pointsMap B S hS (D.obj j) (D.map (trans y)) ⁻¹' nbhd y.val)) ⟨x, hx⟩
 
 /-- The point-set content of Stacks 0827 for any cofiltered system whose limit carries the
 inverse-limit topology on its points: a quasi-compact open subset of `|X|` is the preimage of a
@@ -202,16 +202,16 @@ private theorem exists_stage_isCompact_isOpen_preimage_eq_of_pointTopology_eq
     (fun y ↦ pointsMap B S hS (limit D) (limit.π D j) ⁻¹' K y)
     fun y hy ↦ ((hK y hy).1.preimage
       (continuous_pointsMap B S hS (limit.π D j))).mem_nhds (hK y hy).2.2
-  refine ⟨j, ⋃ y : {z // z ∈ t}, K y.1,
-    isOpen_iUnion fun y ↦ (hK y.1 (htW y.1 y.2)).1,
-    isCompact_iUnion fun y ↦ (hK y.1 (htW y.1 y.2)).2.1, ?_⟩
+  refine ⟨j, ⋃ y : {z // z ∈ t}, K y.val,
+    isOpen_iUnion fun y ↦ (hK y.val (htW y.val y.property)).1,
+    isCompact_iUnion fun y ↦ (hK y.val (htW y.val y.property)).2.1, ?_⟩
   rw [Set.preimage_iUnion]
   refine Set.Subset.antisymm (Set.iUnion_subset fun y ↦ ?_) ?_
   · rw [← hV'pre]
-    exact Set.preimage_mono (hKsub y.1 (htW y.1 y.2))
+    exact Set.preimage_mono (hKsub y.val (htW y.val y.property))
   · refine le_trans htcover (Set.iUnion₂_subset fun y hy ↦ ?_)
     exact Set.subset_iUnion
-      (fun z : {w // w ∈ t} ↦ pointsMap B S hS (limit D) (limit.π D j) ⁻¹' K z.1) ⟨y, hy⟩
+      (fun z : {w // w ∈ t} ↦ pointsMap B S hS (limit D) (limit.π D j) ⁻¹' K z.val) ⟨y, hy⟩
 
 /-- A quasi-compact open subspace of the limit descends to a stage as soon as the point-set form
 of the statement holds for the limit and the stages are algebraic spaces. -/

@@ -91,7 +91,7 @@ public theorem canonicalFieldBaseChangeEquiv_canonicalTangentMap_of_fac
     ∀ (χ : (((Functor.chosenPullbacks p).pullbackFunctor
           (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
             (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
-          ⟨x, hx⟩).1 ⟶ y),
+          ⟨x, hx⟩).val ⟶ y),
       p.IsHomLift
           (squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
             (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)) χ →
@@ -102,7 +102,7 @@ public theorem canonicalFieldBaseChangeEquiv_canonicalTangentMap_of_fac
             Under.mk (eqToHom (((Functor.chosenPullbacks p).pullbackFunctor
                 (algebraOverMapOfRingHom (algebraMap A k) B S hS toS
                   (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hA hAk rfl)).obj
-                ⟨x, hx⟩).2 ≫
+                ⟨x, hx⟩).property ≫
               squareZeroArrow k B S hS (Spec.map (CommRingCat.ofHom (algebraMap A k)) ≫ toS) hAk
                 (⟨ModuleCat.of k k, hkk⟩ : SiteModule k B)),
           canonicalFieldBaseChangeEquiv A k B S hS toS hA p x hx hp hRS hk hAk hkk

@@ -72,7 +72,7 @@ theorem exists_genericPoint_stalkSpecializes_ne_zero {Z : Scheme.{u}} [IsReduced
   obtain ⟨⟨s, t⟩, hst⟩ :=
     IsLocalization.surj (hU.primeIdealOf ⟨z, hzU⟩).asIdeal.primeCompl b
   have htu : IsUnit (algebraMap Γ(Z, U) (Z.presheaf.stalk z) (t : Γ(Z, U))) :=
-    (IsLocalization.AtPrime.isUnit_to_map_iff _ _ _).mpr t.2
+    (IsLocalization.AtPrime.isUnit_to_map_iff _ _ _).mpr t.property
   have hsQ : s ∉ Ideal.under Γ(Z, U) Q := fun hs =>
     (hQ.mem_or_mem (show b * algebraMap Γ(Z, U) (Z.presheaf.stalk z) (t : Γ(Z, U)) ∈ Q from
       hst ▸ hs)).elim hbQ fun h => hQ.ne_top (Ideal.eq_top_of_isUnit_mem _ h htu)
@@ -82,28 +82,28 @@ theorem exists_genericPoint_stalkSpecializes_ne_zero {Z : Scheme.{u}} [IsReduced
     exact Ideal.comap_mono (IsLocalRing.le_maximalIdeal hQ.ne_top)
   obtain ⟨p, hpmin, hple'⟩ := Ideal.exists_minimalPrimes_le
     (I := (⊥ : Ideal Γ(Z, U))) (J := Ideal.under Γ(Z, U) Q) bot_le
-  obtain ⟨η, hηp⟩ : ∃ η : {η : genericPoints Z // η.1 ∈ U},
-      (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal = p :=
+  obtain ⟨η, hηp⟩ : ∃ η : {η : genericPoints Z // η.val ∈ U},
+      (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal = p :=
     ⟨(genericPointsInOpenEquivMinimalPrimes hU).symm ⟨p, hpmin⟩, by
       rw [← genericPointsInOpenEquivMinimalPrimes_asIdeal hU, Equiv.apply_symm_apply]⟩
-  have hxU : (η.1.1 : Z) ∈ U := η.2
-  let _ : Algebra Γ(Z, U) (Z.presheaf.stalk η.1.1) :=
-    Z.presheaf.algebra_section_stalk ⟨η.1.1, hxU⟩
-  have hlocx : IsLocalization.AtPrime (Z.presheaf.stalk η.1.1)
-      (hU.primeIdealOf ⟨η.1.1, hxU⟩).asIdeal := hU.isLocalization_stalk ⟨η.1.1, hxU⟩
-  have hsu : IsUnit (algebraMap Γ(Z, U) (Z.presheaf.stalk η.1.1) s) :=
+  have hxU : (η.val.val : Z) ∈ U := η.property
+  let _ : Algebra Γ(Z, U) (Z.presheaf.stalk η.val.val) :=
+    Z.presheaf.algebra_section_stalk ⟨η.val.val, hxU⟩
+  have hlocx : IsLocalization.AtPrime (Z.presheaf.stalk η.val.val)
+      (hU.primeIdealOf ⟨η.val.val, hxU⟩).asIdeal := hU.isLocalization_stalk ⟨η.val.val, hxU⟩
+  have hsu : IsUnit (algebraMap Γ(Z, U) (Z.presheaf.stalk η.val.val) s) :=
     (IsLocalization.AtPrime.isUnit_to_map_iff _ _ _).mpr fun h => hsQ (hple' (hηp ▸ h))
-  have hle : (hU.primeIdealOf ⟨η.1.1, hxU⟩).asIdeal ≤ (hU.primeIdealOf ⟨z, hzU⟩).asIdeal :=
+  have hle : (hU.primeIdealOf ⟨η.val.val, hxU⟩).asIdeal ≤ (hU.primeIdealOf ⟨z, hzU⟩).asIdeal :=
     hηp ▸ hple'.trans hple
-  have hspec : (η.1.1 : Z) ⤳ z := by
-    have h := ((PrimeSpectrum.le_iff_specializes (hU.primeIdealOf ⟨η.1.1, hxU⟩)
+  have hspec : (η.val.val : Z) ⤳ z := by
+    have h := ((PrimeSpectrum.le_iff_specializes (hU.primeIdealOf ⟨η.val.val, hxU⟩)
       (hU.primeIdealOf ⟨z, hzU⟩)).mp hle).map hU.fromSpec.continuous
     rwa [hU.fromSpec_primeIdealOf, hU.fromSpec_primeIdealOf] at h
-  refine ⟨η.1.1, η.1.2, hspec, fun h0 => hsu.ne_zero ?_⟩
+  refine ⟨η.val.val, η.val.property, hspec, fun h0 => hsu.ne_zero ?_⟩
   have hcomm : (Z.presheaf.stalkSpecializes hspec)
       (algebraMap Γ(Z, U) (Z.presheaf.stalk z) s) =
-      algebraMap Γ(Z, U) (Z.presheaf.stalk η.1.1) s := by
-    show (Z.presheaf.germ U z hzU ≫ Z.presheaf.stalkSpecializes hspec) s = _
+      algebraMap Γ(Z, U) (Z.presheaf.stalk η.val.val) s := by
+    change (Z.presheaf.germ U z hzU ≫ Z.presheaf.stalkSpecializes hspec) s = _
     rw [Z.presheaf.germ_stalkSpecializes hzU hspec]
     rfl
   rw [← hcomm, ← hst, map_mul, h0, zero_mul]
@@ -133,7 +133,7 @@ private theorem flat_of_forall_stalkMap_mul_eq_zero (q : Z ⟶ Spec (.of A))
       simpa [Algebra.smul_def, RingHom.algebraMap_toAlgebra, ψ] using hrm
     exact (h z (e.symm r) m hrm').imp_left fun hr => by simpa using congrArg e hr
   have hψ : ψ.Flat := (inferInstance : Module.Flat L (Z.presheaf.stalk z))
-  show φ.Flat
+  change φ.Flat
   rw [show φ = ψ.comp e.toRingHom by ext a; simp [ψ]]
   exact RingHom.Flat.comp (RingHom.Flat.of_bijective e.bijective) hψ
 

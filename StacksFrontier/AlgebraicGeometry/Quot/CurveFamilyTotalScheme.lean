@@ -90,8 +90,8 @@ big fppf site of the integers: the closed-immersion case of Stacks 07VS supplies
 of the reduction to it. -/
 theorem _root_.AlgebraicGeometry.Space.isRepresentable_target_of_isThickeningHom
     {S : Scheme.{u}} {hS : B.Contains S} {X X' : AlgebraicSpaces B S hS} (i : X ⟶ X')
-    (hi : Space.IsThickeningHom B S hS i) (hX : X.1.IsRepresentable) :
-    X'.1.IsRepresentable :=
+    (hi : Space.IsThickeningHom B S hS i) (hX : X.obj.IsRepresentable) :
+    X'.obj.IsRepresentable :=
   Space.isRepresentable_of_isThickeningHom_of_affineCase B S hS i hi hX
     fun j hP hW hj hsurj haff =>
       Space.isAffineSpace_of_isClosedImmersion_of_isSurjective_of_isAffineSpace B S hS j hP hW hj

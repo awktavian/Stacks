@@ -248,7 +248,7 @@ theorem succStep_hom (n : ℤ) (φ : PieceCmp R L n) :
       ((mulIsoR R hmul n 1).inv ≫ MonoidalCategoryStruct.whiskerLeft (R.piece n) β.hom) ≫
         (φ.hom ▷ L) ≫
           (tensorPowerSuccIso T.toRingedSpace.presheaf (isSheafStruct T) L n).hom := by
-  show ((mulIsoR R hmul n 1).inv ≫ MonoidalCategoryStruct.whiskerLeft (R.piece n) β.hom) ≫
+  change ((mulIsoR R hmul n 1).inv ≫ MonoidalCategoryStruct.whiskerLeft (R.piece n) β.hom) ≫
       (((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
         ⟨T.toRingedSpace.presheaf, T.toRingedSpace.IsSheaf⟩).flip.obj L).mapIso φ).hom ≫
         (tensorPowerSuccIso T.toRingedSpace.presheaf (isSheafStruct T) L n).hom = _
@@ -257,7 +257,6 @@ theorem succStep_hom (n : ℤ) (φ : PieceCmp R L n) :
       φ.hom ▷ L :=
     bridge_tensorRight T.toRingedSpace.presheaf (isSheafStruct T) φ.hom L
   rw [h]
-  rfl
 
 /-- **The multiplicativity of the comparison in the bidegree `(n, 1)`**: the multiplication of `ℛ`
 in that bidegree, followed by the comparison at `n + 1`, is the comparison at `n` on the first

@@ -37,9 +37,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 
 universe u w
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 attribute [local instance] isContinuous_inclusion_topology isCocontinuous_inclusion_topology
   Stacks.hasSheafCompose_forget₂_commRingCat Stacks.essentiallySmall_over
 
@@ -71,15 +68,16 @@ theorem locallyQuasicoherentSheafFlatBaseChange_of_affine_presented
       Flat ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map d.2.2.2)) ∧
       LocallyOfFinitePresentation ((BigFppfOver.toScheme B S hS).map (𝒳.val.val.p.map d.2.2.2))}
   refine locallyQuasicoherentSheafFlatBaseChangeFppfModules_of_flatLfp_cover_of_atlas
-    B E h S hS 𝒳 x₀ hsm hsurj (J := J) (fun j => j.1.1.obj) (fun j => j.1.2.2.2)
-    (fun j => j.2.2.2.1) (fun j => j.2.2.2.2) (fun t => ?_) F
-    (fun j => hF j.1.1 j.1.2.1 j.1.2.2.1 j.2.1 j.2.2.1)
+    B E h S hS 𝒳 x₀ hsm hsurj (J := J) (fun j => j.val.1.obj) (fun j => j.val.2.2.2)
+    (fun j => j.property.2.2.1) (fun j => j.property.2.2.2) (fun t => ?_) F
+    (fun j => hF j.val.1 j.val.2.1 j.val.2.2.1 j.property.1 j.property.2.1)
   obtain ⟨y, V, a, g, haff, hpres, hflat, hlfp, s, hs⟩ :=
     exists_flat_lfp_affine_presented B S hS 𝒳 H hH x₀ hx₀ t
   exact ⟨⟨⟨y, V, a, g⟩, haff, hpres, hflat, hlfp⟩, s, hs⟩
 
-/-- Let `H` be a quasi-coherent module on the flat-fppf site of an algebraic
-stack `𝒳`. For every `p`, the cohomology sheaf `H^p(Lg_! H)` of the derived lower shriek of
+/-- **Stacks 07B3, part (2).** Let `H` be a quasi-coherent module on the flat-fppf site of an
+algebraic stack `𝒳`. For every `p`, the cohomology sheaf `H^p(Lg_! H)` of the derived lower shriek
+of
 Stacks 07AS (4) is a locally quasi-coherent module with the flat base change property on `𝒳`, the
 flat base change property of Stacks 0762 being read with the pullback of sheaves. -/
 @[stacks 07B3 "part (2): for a quasi-coherent module `H` (Stacks 03DL) on the flat-fppf site of \
@@ -98,7 +96,7 @@ theorem locallyQuasicoherentSheafFlatBaseChange_homology_derivedModuleLowerShrie
         ((derivedModuleLowerShriek B S hS 𝒳).obj ((DerivedCategory.singleFunctor _ 0).obj H))) :=
   locallyQuasicoherentSheafFlatBaseChange_of_affine_presented B E h S hS 𝒳 H hH _
     (fun y V g hU hV =>
-      isLocallyQuasicoherentWithSheafFlatBaseChange_stackModulePresheafPullback_homology_derivedModuleLowerShriek
+      isLocallyQuasicoherentWithSheafFlatBaseChange_pullback_homology_derivedModuleLowerShriek
         B E h S hS 𝒳 H p y V g hU hV)
 
 end AlgebraicGeometry.Stack.FlatFppf

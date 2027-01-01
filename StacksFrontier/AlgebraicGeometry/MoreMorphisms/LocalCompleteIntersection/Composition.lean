@@ -141,16 +141,16 @@ theorem isLocalCompleteIntersectionMorphism_comp {X Y S : Scheme.{u}} (f : X ⟶
     exact h₁
   -- an affine open of `A` lying over `V` around the image of that point
   obtain ⟨-, ⟨A'', hA'', rfl⟩, hmemA', hA'V⟩ :=
-    A.isBasis_affineOpens.exists_subset_of_mem_open hmem (ρ ⁻¹ᵁ V).2
+    A.isBasis_affineOpens.exists_subset_of_mem_open hmem (ρ ⁻¹ᵁ V).is_open'
   let Aaff : A.affineOpens := ⟨A'', hA''⟩
-  have hAle : Aaff.1 ≤ ρ ⁻¹ᵁ V := hA'V
-  have : IsAffine Aaff.1.toScheme := Aaff.2
+  have hAle : Aaff.val ≤ ρ ⁻¹ᵁ V := hA'V
+  have : IsAffine Aaff.val.toScheme := Aaff.property
   -- the Koszul-regular immersion of a neighbourhood of `x` into that affine open
-  set W : U₀.toScheme.Opens := i' ⁻¹ᵁ Aaff.1 with hW
-  set j₁ : W.toScheme ⟶ Aaff.1.toScheme := i'.resLE Aaff.1 W le_rfl with hj₁
-  have hregj₁ : IsKoszulRegularImmersion j₁ := isKoszulRegularImmersion_resLE i' hregi' Aaff.1
+  set W : U₀.toScheme.Opens := i' ⁻¹ᵁ Aaff.val with hW
+  set j₁ : W.toScheme ⟶ Aaff.val.toScheme := i'.resLE Aaff.val W le_rfl with hj₁
+  have hregj₁ : IsKoszulRegularImmersion j₁ := isKoszulRegularImmersion_resLE i' hregi' Aaff.val
   -- the affine open is quasi-affine and smooth over `V`, hence immerses regularly into `𝔸ⁿ_V`
-  set ρ' : Aaff.1.toScheme ⟶ V.toScheme := ρ.resLE V Aaff.1 hAle with hρ'
+  set ρ' : Aaff.val.toScheme ⟶ V.toScheme := ρ.resLE V Aaff.val hAle with hρ'
   have : Smooth ρ' := by rw [hρ']; infer_instance
   obtain ⟨n, h, _, hhρ⟩ := exists_immersion_affineSpace ρ'
   have : Smooth (AffineSpace (ULift.{u} (Fin n)) V.toScheme ↘ V.toScheme) :=
@@ -185,8 +185,8 @@ theorem isLocalCompleteIntersectionMorphism_comp {X Y S : Scheme.{u}} (f : X ⟶
   · exact isKoszulRegularImmersion_comp_iso e.symm _
       (Stacks.AlgebraicGeometry.isKoszulRegularImmersion_comp j₁ (h ≫ m) hregj₁
         (Stacks.AlgebraicGeometry.isKoszulRegularImmersion_comp h m hregh hregm))
-  · have hA'ι : j₁ ≫ Aaff.1.ι = W.ι ≫ i' := by rw [hj₁]; exact Scheme.Hom.resLE_comp_ι i' le_rfl
-    have hVι : ρ' ≫ V.ι = Aaff.1.ι ≫ ρ := by rw [hρ']; exact Scheme.Hom.resLE_comp_ι ρ hAle
+  · have hA'ι : j₁ ≫ Aaff.val.ι = W.ι ≫ i' := by rw [hj₁]; exact Scheme.Hom.resLE_comp_ι i' le_rfl
+    have hVι : ρ' ≫ V.ι = Aaff.val.ι ≫ ρ := by rw [hρ']; exact Scheme.Hom.resLE_comp_ι ρ hAle
     have hmap : m ≫ (AffineSpace (ULift.{u} (Fin n)) P ↘ P) =
         (AffineSpace (ULift.{u} (Fin n)) V.toScheme ↘ V.toScheme) ≫ i := by
       rw [hm]; exact AffineSpace.map_over (n := ULift.{u} (Fin n)) i

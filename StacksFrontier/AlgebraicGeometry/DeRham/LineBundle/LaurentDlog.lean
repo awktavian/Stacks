@@ -196,11 +196,11 @@ trivialization of `L` over an affine open `U` of `X`. The two factors are homoge
 of degrees `-1` and `1`, so the degree of the product `s⁻¹ d s` is `-1 + 1 = 0`: this is the
 assertion of the proof of Tag 0FUF that `d log s` is an element of `Ω^1_{L^⋆/S, 0}(U)`. -/
 theorem Situation.isHomogeneousLaurentForm_laurentDlog_trivUnit (U : D.X.affineOpens)
-    (eU : D.L.over U.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.1)) :
-    D.IsHomogeneousLaurentForm U 1 0 (D.laurentDlog U.1 (D.laurentTrivUnit eU)) := by
+    (eU : D.L.over U.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.val)) :
+    D.IsHomogeneousLaurentForm U 1 0 (D.laurentDlog U.val (D.laurentTrivUnit eU)) := by
   have h1 : D.IsHomogeneousLaurentForm U 1 1
-      (D.gradedWedge 0 U.1 (D.gradedOne U.1)
-        (D.gradedD U.1 (D.laurentFunction 1 U (genOne D.L eU)))) :=
+      (D.gradedWedge 0 U.val (D.gradedOne U.val)
+        (D.gradedD U.val (D.laurentFunction 1 U (genOne D.L eU)))) :=
     D.isHomogeneousLaurentForm_gradedWedge 0 0 1 1 (zero_add 1) U
       (D.isHomogeneousLaurentForm_gradedOne U) (genOne D.L eU)
   rw [D.gradedWedge_gradedOne_left] at h1
@@ -212,8 +212,8 @@ theorem Situation.isHomogeneousLaurentForm_laurentDlog_trivUnit (U : D.X.affineO
 
 /-- **`d log s` is a section of `Ω^1_{L^⋆/S, 0}`** over a trivializing affine open of `X`. -/
 theorem Situation.laurentDlog_trivUnit_mem_gradedLaurentForms (U : D.X.affineOpens)
-    (eU : D.L.over U.1 ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.1)) :
-    D.laurentDlog U.1 (D.laurentTrivUnit eU) ∈ (D.gradedLaurentForms 1 0).obj (op U.1) :=
+    (eU : D.L.over U.val ≅ SheafOfModules.unit (D.X.ringCatSheaf.over U.val)) :
+    D.laurentDlog U.val (D.laurentTrivUnit eU) ∈ (D.gradedLaurentForms 1 0).obj (op U.val) :=
   D.mem_gradedLaurentForms U (D.isHomogeneousLaurentForm_laurentDlog_trivUnit U eU)
 
 /-! ### Independence of the trivialization -/

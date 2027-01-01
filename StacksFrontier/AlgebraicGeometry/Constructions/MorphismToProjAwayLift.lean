@@ -189,7 +189,7 @@ theorem extend_apply_of_eq (hd : 0 < d) {n k : ℕ} (h : n = k * d) (a : 𝒜 n)
     (b : 𝒜 (k * d)) (hab : (a : A) = (b : A)) : R.extend a = R.toFun k b := by
   subst h
   refine R.toFun_cast (Nat.mul_div_cancel k hd) (component 𝒜 (k * d / d * d) (a : A)) b ?_
-  rw [component_apply_of_mem (by rw [Nat.mul_div_cancel k hd]; exact a.2), hab]
+  rw [component_apply_of_mem (by rw [Nat.mul_div_cancel k hd]; exact a.property), hab]
 
 /-- On a degree of the form `k * d` the family is `R.toFun k`. -/
 theorem extend_apply (hd : 0 < d) (k : ℕ) (a b : 𝒜 (k * d))
@@ -208,7 +208,7 @@ below both reduce to this. -/
 theorem extend_pow_mul (hd : 0 < d) (i k : ℕ) (a : 𝒜 (k * d)) {n : ℕ}
     (hn : n = (i + k) * d) (x : 𝒜 n) (hx : (x : A) = (f : A) ^ i * (a : A)) :
     R.extend x = R.toFun k a := by
-  have hmem : (x : A) ∈ 𝒜 ((i + k) * d) := hn ▸ x.2
+  have hmem : (x : A) ∈ 𝒜 ((i + k) * d) := hn ▸ x.property
   rw [R.extend_apply_of_eq hd hn x ⟨(x : A), hmem⟩ rfl,
     R.map_mul i k ⟨(f : A) ^ i, pow_mem hf i⟩ a ⟨(x : A), hmem⟩ hx,
     R.apply_pow i ⟨(f : A) ^ i, pow_mem hf i⟩ rfl, one_mul]
@@ -218,7 +218,7 @@ theorem extend_mul (hd : 0 < d) (k l : ℕ) (a : 𝒜 (k * d)) (b : 𝒜 (l * d)
     (ab : 𝒜 (k * d + l * d)) (hab : (ab : A) = (a : A) * (b : A)) :
     R.extend ab = R.extend a * R.extend b := by
   have hsum : k * d + l * d = (k + l) * d := (Nat.add_mul k l d).symm
-  have hmem : (ab : A) ∈ 𝒜 ((k + l) * d) := hsum ▸ ab.2
+  have hmem : (ab : A) ∈ 𝒜 ((k + l) * d) := hsum ▸ ab.property
   rw [R.extend_apply hd k a a rfl, R.extend_apply hd l b b rfl,
     R.extend_apply_of_eq hd hsum ab ⟨(ab : A), hmem⟩ rfl]
   exact R.map_mul k l a b ⟨(ab : A), hmem⟩ hab
@@ -240,7 +240,7 @@ theorem exists_den_eq_pow (hf : f ∈ 𝒜 d) (hzero : (0 : A) ∉ Submonoid.pow
   refine ⟨i, hi'.symm, DirectSum.degree_eq_of_mem_mem 𝒜 ?_ (pow_mem hf i)
     fun h => hzero ⟨i, h⟩⟩
   rw [hi']
-  exact p.den.2
+  exact p.den.property
 
 /-- Either the target is the zero ring, or a fraction has denominator `f ^ i`, recorded degree
 `i * d` and numerator of degree `i * d`. -/
@@ -251,7 +251,7 @@ private theorem subsingleton_or_exists_num_mem (R : HomogeneousRatios 𝒜 hf P)
   by_cases hzero : (0 : A) ∈ Submonoid.powers f
   · exact Or.inl (R.subsingleton_of_zero_mem hzero)
   obtain ⟨i, hpi, hpdeg⟩ := exists_den_eq_pow hf hzero p
-  exact Or.inr ⟨i, hpi, hpdeg, hpdeg ▸ p.num.2⟩
+  exact Or.inr ⟨i, hpi, hpdeg, hpdeg ▸ p.num.property⟩
 
 /-- On a fraction whose recorded degree is `i * d`, the auxiliary function is `R.toFun i` of the
 numerator. -/
@@ -275,7 +275,7 @@ theorem liftAux_congr (hd : 0 < d) (p q : NumDenSameDeg 𝒜 (Submonoid.powers f
   rw [NumDenSameDeg.embedding, NumDenSameDeg.embedding, Localization.mk_eq_mk_iff,
     Localization.r_iff_exists] at h
   obtain ⟨cc, hcc⟩ := h
-  obtain ⟨l, hl⟩ := cc.2
+  obtain ⟨l, hl⟩ := cc.property
   have hval : (f : A) ^ (l + j) * (p.num : A) = (f : A) ^ (l + i) * (q.num : A) := by
     rw [pow_add, pow_add]
     simpa only [hl, hpi, hqj, mul_assoc, mul_comm, mul_left_comm] using hcc
@@ -305,8 +305,8 @@ noncomputable def lift (hd : 0 < d) : Away 𝒜 f →+* P where
       exact Subsingleton.elim _ _
     obtain ⟨i, hpi, hpdeg⟩ := exists_den_eq_pow hf hzero p
     obtain ⟨j, hqj, hqdeg⟩ := exists_den_eq_pow hf hzero q
-    have hnum_p : (p.num : A) ∈ 𝒜 (i * d) := hpdeg ▸ p.num.2
-    have hnum_q : (q.num : A) ∈ 𝒜 (j * d) := hqdeg ▸ q.num.2
+    have hnum_p : (p.num : A) ∈ 𝒜 (i * d) := hpdeg ▸ p.num.property
+    have hnum_q : (q.num : A) ∈ 𝒜 (j * d) := hqdeg ▸ q.num.property
     have hmem : ((p.num : A) * (q.num : A)) ∈ 𝒜 (i * d + j * d) :=
       SetLike.mul_mem_graded hnum_p hnum_q
     have hdeg : (p * q).deg = i * d + j * d := by
@@ -331,8 +331,8 @@ noncomputable def lift (hd : 0 < d) : Away 𝒜 f →+* P where
       exact Subsingleton.elim _ _
     obtain ⟨i, hpi, hpdeg⟩ := exists_den_eq_pow hf hzero p
     obtain ⟨j, hqj, hqdeg⟩ := exists_den_eq_pow hf hzero q
-    have hnum_p : (p.num : A) ∈ 𝒜 (i * d) := hpdeg ▸ p.num.2
-    have hnum_q : (q.num : A) ∈ 𝒜 (j * d) := hqdeg ▸ q.num.2
+    have hnum_p : (p.num : A) ∈ 𝒜 (i * d) := hpdeg ▸ p.num.property
+    have hnum_q : (q.num : A) ∈ 𝒜 (j * d) := hqdeg ▸ q.num.property
     have hcomm : (i + j) * d = (j + i) * d := by ring
     have hmemL : ((f : A) ^ i * (q.num : A)) ∈ 𝒜 ((i + j) * d) :=
       (Nat.add_mul i j d) ▸ SetLike.mul_mem_graded (pow_mem hf i) hnum_q

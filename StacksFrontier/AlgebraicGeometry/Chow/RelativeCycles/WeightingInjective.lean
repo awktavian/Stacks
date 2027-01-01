@@ -77,7 +77,7 @@ theorem relativeCycleWeight_injective {X S : Scheme.{u}} (f : X ⟶ S)
   suffices H : ∀ (x : X) (s : S), f x = s → ∀ y : f.fiber s, f.fiberι s y = x →
       (α s : AlgebraicCycle (f.fiber s) ℤ) y = (β s : AlgebraicCycle (f.fiber s) ℤ) y from
     funext fun s ↦ Subtype.ext <| Function.locallyFinsuppWithin.ext fun y ↦
-      H (f.fiberι s y) s (f.fiberHomeo s y).2 y rfl
+      H (f.fiberι s y) s (f.fiberHomeo s y).property y rfl
   rintro x s rfl y hy
   obtain rfl : y = f.asFiber x :=
     (f.fiberι (f x)).isEmbedding.injective (by rw [hy, f.fiberι_asFiber])

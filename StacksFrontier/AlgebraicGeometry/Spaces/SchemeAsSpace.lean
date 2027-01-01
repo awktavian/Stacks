@@ -116,7 +116,7 @@ def schemeSpaceFunctor : BigFppfOver B S hS ⥤ AlgebraicSpaces B S hS where
 /-- On objects, the corestricted Yoneda embedding is the representable presheaf. -/
 @[simp]
 theorem schemeSpaceFunctor_obj_val (U : BigFppfOver B S hS) :
-    ((schemeSpaceFunctor B S hS).obj U).1 = yoneda.obj U := rfl
+    ((schemeSpaceFunctor B S hS).obj U).obj = yoneda.obj U := rfl
 
 /-- On morphisms, the corestricted Yoneda embedding is the Yoneda image of the morphism. -/
 @[simp]

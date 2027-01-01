@@ -56,57 +56,57 @@ The integer `M` comes from the Nullstellensatz on `Ō`, and the conclusion is
 theorem exists_mem_coincidenceLocus_or_of_isBlowupAlong (hZ : B.Contains (⊤_ Scheme.{u}))
     {Y X : AlgebraicSpaces B S hS} (π : X ⟶ Y)
     (Ob : ClosedSubspaces B S hS (pullback π.hom π.hom))
-    (hObN : IsNoetherian B S hS hZ Ob.1.toFunctor) (D Yb : ClosedSubspaces B S hS X.1)
-    (H1 : ∀ w ∈ subspacePointSet B S hS _ Ob.1,
-      pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∈ subspacePointSet B S hS X.1 D.1 →
-      pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈ subspacePointSet B S hS X.1 D.1 →
-      pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∈ subspacePointSet B S hS X.1 Yb.1 ∧
-        pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈ subspacePointSet B S hS X.1 Yb.1)
+    (hObN : IsNoetherian B S hS hZ Ob.val.toFunctor) (D Yb : ClosedSubspaces B S hS X.obj)
+    (H1 : ∀ w ∈ subspacePointSet B S hS _ Ob.val,
+      pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∈ subspacePointSet B S hS X.obj D.val →
+      pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈ subspacePointSet B S hS X.obj D.val →
+      pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∈ subspacePointSet B S hS X.obj Yb.val ∧
+        pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∈ subspacePointSet B S hS X.obj Yb.val)
     {O A : Set (points B S hS (pullback π.hom π.hom))} (hA : IsOpen A)
-    (hOA : O = subspacePointSet B S hS _ Ob.1 ∩ A)
+    (hOA : O = subspacePointSet B S hS _ Ob.val ∩ A)
     (hO₁ : ∀ w ∈ O, pointsMap B S hS _ (pullback.fst π.hom π.hom) w ∉
-      subspacePointSet B S hS X.1 D.1)
+      subspacePointSet B S hS X.obj D.val)
     (hO₂ : ∀ w ∈ O, pointsMap B S hS _ (pullback.snd π.hom π.hom) w ∉
-      subspacePointSet B S hS X.1 D.1) :
+      subspacePointSet B S hS X.obj D.val) :
     ∃ M : ℕ, ∀ {X' : AlgebraicSpaces B S hS} (β : X' ⟶ X),
-      IsBlowupAlong B S hS (schemeTheoreticIntersection B S hS X.1 X.2 D
+      IsBlowupAlong B S hS (schemeTheoreticIntersection B S hS X.obj X.property D
         (infinitesimalNeighbourhood B S hS X Yb M)) β →
       ∀ {P' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (_ : IsAlgebraicSpace B S hS P')
-        (_ : IsNoetherian B S hS hZ P') (c₁ c₂ : P' ⟶ X'.1) (ρ : P' ⟶ pullback π.hom π.hom),
+        (_ : IsNoetherian B S hS hZ P') (c₁ c₂ : P' ⟶ X'.obj) (ρ : P' ⟶ pullback π.hom π.hom),
         ρ ≫ pullback.fst π.hom π.hom = c₁ ≫ β.hom → ρ ≫ pullback.snd π.hom π.hom = c₂ ≫ β.hom →
-      ∀ w' : points B S hS P', pointsMap B S hS P' ρ w' ∈ subspacePointSet B S hS _ Ob.1 →
+      ∀ w' : points B S hS P', pointsMap B S hS P' ρ w' ∈ subspacePointSet B S hS _ Ob.val →
         w' ∈ closure (pointsMap B S hS P' ρ ⁻¹' O) →
         pointsMap B S hS P' c₁ w' ∈
             coincidenceLocus B S hS X' (preimageClosedSubspace β D)
-              (preimageClosedSubspace β (schemeTheoreticIntersection B S hS X.1 X.2 D
+              (preimageClosedSubspace β (schemeTheoreticIntersection B S hS X.obj X.property D
                 (infinitesimalNeighbourhood B S hS X Yb M))) ∨
           pointsMap B S hS P' c₂ w' ∈
             coincidenceLocus B S hS X' (preimageClosedSubspace β D)
-              (preimageClosedSubspace β (schemeTheoreticIntersection B S hS X.1 X.2 D
+              (preimageClosedSubspace β (schemeTheoreticIntersection B S hS X.obj X.property D
                 (infinitesimalNeighbourhood B S hS X Yb M))) := by
   classical
-  let ObS : AlgebraicSpaces B S hS := ⟨Ob.1.toFunctor, Ob.2.1⟩
-  let q₁ : ObS ⟶ X := ObjectProperty.homMk (Ob.1.ι ≫ pullback.fst π.hom π.hom)
-  let q₂ : ObS ⟶ X := ObjectProperty.homMk (Ob.1.ι ≫ pullback.snd π.hom π.hom)
-  let Z₀ := schemeTheoreticIntersection B S hS ObS.1 ObS.2 (preimageClosedSubspace q₁ D)
+  let ObS : AlgebraicSpaces B S hS := ⟨Ob.val.toFunctor, Ob.property.1⟩
+  let q₁ : ObS ⟶ X := ObjectProperty.homMk (Ob.val.ι ≫ pullback.fst π.hom π.hom)
+  let q₂ : ObS ⟶ X := ObjectProperty.homMk (Ob.val.ι ≫ pullback.snd π.hom π.hom)
+  let Z₀ := schemeTheoreticIntersection B S hS ObS.obj ObS.property (preimageClosedSubspace q₁ D)
     (preimageClosedSubspace q₂ D)
   have hq₁ : ∀ z, pointsMap B S hS _ q₁.hom z =
-      pointsMap B S hS _ (pullback.fst π.hom π.hom) (pointsMap B S hS _ Ob.1.ι z) := fun z =>
+      pointsMap B S hS _ (pullback.fst π.hom π.hom) (pointsMap B S hS _ Ob.val.ι z) := fun z =>
     pointsMap_comp_apply B S hS _ _ z
   have hq₂ : ∀ z, pointsMap B S hS _ q₂.hom z =
-      pointsMap B S hS _ (pullback.snd π.hom π.hom) (pointsMap B S hS _ Ob.1.ι z) := fun z =>
+      pointsMap B S hS _ (pullback.snd π.hom π.hom) (pointsMap B S hS _ Ob.val.ι z) := fun z =>
     pointsMap_comp_apply B S hS _ _ z
-  have hpre : ∀ (q : ObS ⟶ X) (T : ClosedSubspaces B S hS X.1) z,
-      z ∈ subspacePointSet B S hS ObS.1 (preimageClosedSubspace q T).1 ↔
-        pointsMap B S hS _ q.hom z ∈ subspacePointSet B S hS X.1 T.1 := fun q T z => by
-    change z ∈ subspacePointSet B S hS ObS.1 (T.1.preimage q.hom) ↔ _
+  have hpre : ∀ (q : ObS ⟶ X) (T : ClosedSubspaces B S hS X.obj) z,
+      z ∈ subspacePointSet B S hS ObS.obj (preimageClosedSubspace q T).val ↔
+        pointsMap B S hS _ q.hom z ∈ subspacePointSet B S hS X.obj T.val := fun q T z => by
+    change z ∈ subspacePointSet B S hS ObS.obj (T.val.preimage q.hom) ↔ _
     rw [subspacePointSet_preimage]
     rfl
-  have hH : ∀ z ∈ subspacePointSet B S hS ObS.1 Z₀.1,
-      pointsMap B S hS _ q₁.hom z ∈ subspacePointSet B S hS X.1 Yb.1 ∧
-        pointsMap B S hS _ q₂.hom z ∈ subspacePointSet B S hS X.1 Yb.1 := fun z hz => by
-    change z ∈ subspacePointSet B S hS ObS.1
-      ((preimageClosedSubspace q₁ D).1 ⊓ (preimageClosedSubspace q₂ D).1) at hz
+  have hH : ∀ z ∈ subspacePointSet B S hS ObS.obj Z₀.val,
+      pointsMap B S hS _ q₁.hom z ∈ subspacePointSet B S hS X.obj Yb.val ∧
+        pointsMap B S hS _ q₂.hom z ∈ subspacePointSet B S hS X.obj Yb.val := fun z hz => by
+    change z ∈ subspacePointSet B S hS ObS.obj
+      ((preimageClosedSubspace q₁ D).val ⊓ (preimageClosedSubspace q₂ D).val) at hz
     rw [subspacePointSet_inf] at hz
     have h₁ := (hpre q₁ D z).1 hz.1
     have h₂ := (hpre q₂ D z).1 hz.2
@@ -125,58 +125,60 @@ theorem exists_mem_coincidenceLocus_or_of_isBlowupAlong (hZ : B.Contains (⊤_ S
   let Pfib : AlgebraicSpaces B S hS := AlgebraicSpaces.fiberProduct B S hS π π
   let ρA : PA ⟶ Pfib := ObjectProperty.homMk ρ
   let Wc := preimageClosedSubspace ρA Ob
-  let WS : AlgebraicSpaces B S hS := ⟨Wc.1.toFunctor, Wc.2.1⟩
-  have hWN : IsNoetherian B S hS hZ WS.1 := isNoetherian_closedSubfunctor B S hS hZ PA hP'N Wc.2
-  let c₁' : WS ⟶ X' := ObjectProperty.homMk (Wc.1.ι ≫ c₁)
-  let c₂' : WS ⟶ X' := ObjectProperty.homMk (Wc.1.ι ≫ c₂)
-  let κ : WS ⟶ ObS := ObjectProperty.homMk (Ob.1.fromPreimage ρ)
-  have hκ : ∀ (c : P' ⟶ X'.1) (pr : pullback π.hom π.hom ⟶ X.1), ρ ≫ pr = c ≫ β.hom →
-      ∀ U x, (Ob.1.ι ≫ pr).app U (κ.hom.app U x) = β.hom.app U ((Wc.1.ι ≫ c).app U x) := by
+  let WS : AlgebraicSpaces B S hS := ⟨Wc.val.toFunctor, Wc.property.1⟩
+  have hWN : IsNoetherian B S hS hZ WS.obj :=
+    isNoetherian_closedSubfunctor B S hS hZ PA hP'N Wc.property
+  let c₁' : WS ⟶ X' := ObjectProperty.homMk (Wc.val.ι ≫ c₁)
+  let c₂' : WS ⟶ X' := ObjectProperty.homMk (Wc.val.ι ≫ c₂)
+  let κ : WS ⟶ ObS := ObjectProperty.homMk (Ob.val.fromPreimage ρ)
+  have hκ : ∀ (c : P' ⟶ X'.obj) (pr : pullback π.hom π.hom ⟶ X.obj), ρ ≫ pr = c ≫ β.hom →
+      ∀ U x, (Ob.val.ι ≫ pr).app U (κ.hom.app U x) = β.hom.app U ((Wc.val.ι ≫ c).app U x) := by
     intro c pr h U x
-    have h' : Ob.1.fromPreimage ρ ≫ Ob.1.ι ≫ pr = (Wc.1.ι ≫ c) ≫ β.hom := by
+    have h' : Ob.val.fromPreimage ρ ≫ Ob.val.ι ≫ pr = (Wc.val.ι ≫ c) ≫ β.hom := by
       rw [← Category.assoc, Subfunctor.fromPreimage_ι, Category.assoc, h, Category.assoc]
       rfl
     exact CategoryTheory.congr_fun (NatTrans.congr_app h' U) x
   set C := preimageClosedSubspace β D
   set L := preimageClosedSubspace β Yb'
-  have hEeq : schemeTheoreticIntersection B S hS X'.1 X'.2 C L =
-      preimageClosedSubspace β (schemeTheoreticIntersection B S hS X.1 X.2 D Yb') :=
+  have hEeq : schemeTheoreticIntersection B S hS X'.obj X'.property C L =
+      preimageClosedSubspace β (schemeTheoreticIntersection B S hS X.obj X.property D Yb') :=
     Subtype.ext rfl
   have hE :
-      IsEffectiveCartierDivisor B S hS X' (schemeTheoreticIntersection B S hS X'.1 X'.2 C L) :=
+      IsEffectiveCartierDivisor B S hS X' (schemeTheoreticIntersection B S hS X'.obj
+          X'.property C L) :=
     isEffectiveCartierDivisor_of_subfunctor_eq rfl hβ.isPullbackDefined
   have hk₁ : ∀ U x, q₁.hom.app U (κ.hom.app U x) = β.hom.app U (c₁'.hom.app U x) :=
     hκ c₁ _ hρ₁
   have hk₂ : ∀ U x, q₂.hom.app U (κ.hom.app U x) = β.hom.app U (c₂'.hom.app U x) :=
     hκ c₂ _ hρ₂
-  have hZ₀mem : ∀ U x, x ∈ ((preimageClosedSubspace c₁' C).1 ⊓
-      (preimageClosedSubspace c₂' C).1).obj U → κ.hom.app U x ∈ Z₀.1.obj U := by
+  have hZ₀mem : ∀ U x, x ∈ ((preimageClosedSubspace c₁' C).val ⊓
+      (preimageClosedSubspace c₂' C).val).obj U → κ.hom.app U x ∈ Z₀.val.obj U := by
     intro U x hx
     refine ⟨?_, ?_⟩
-    · change q₁.hom.app U (κ.hom.app U x) ∈ D.1.obj U
+    · change q₁.hom.app U (κ.hom.app U x) ∈ D.val.obj U
       rw [hk₁]
       exact hx.1
-    · change q₂.hom.app U (κ.hom.app U x) ∈ D.1.obj U
+    · change q₂.hom.app U (κ.hom.app U x) ∈ D.val.obj U
       rw [hk₂]
       exact hx.2
-  have h₁ : (preimageClosedSubspace c₁' C).1 ⊓ (preimageClosedSubspace c₂' C).1 ≤
-      (preimageClosedSubspace c₁' L).1 := fun U x hx => by
-    change β.hom.app U (c₁'.hom.app U x) ∈ Yb'.1.obj U
+  have h₁ : (preimageClosedSubspace c₁' C).val ⊓ (preimageClosedSubspace c₂' C).val ≤
+      (preimageClosedSubspace c₁' L).val := fun U x hx => by
+    change β.hom.app U (c₁'.hom.app U x) ∈ Yb'.val.obj U
     rw [← hk₁]
     exact infinitesimalNeighbourhood_antitone B S hS X Yb (le_max_left M₁ M₂) U
       (hM₁ U (hZ₀mem U x hx))
-  have h₂ : (preimageClosedSubspace c₁' C).1 ⊓ (preimageClosedSubspace c₂' C).1 ≤
-      (preimageClosedSubspace c₂' L).1 := fun U x hx => by
-    change β.hom.app U (c₂'.hom.app U x) ∈ Yb'.1.obj U
+  have h₂ : (preimageClosedSubspace c₁' C).val ⊓ (preimageClosedSubspace c₂' C).val ≤
+      (preimageClosedSubspace c₂' L).val := fun U x hx => by
+    change β.hom.app U (c₂'.hom.app U x) ∈ Yb'.val.obj U
     rw [← hk₂]
     exact infinitesimalNeighbourhood_antitone B S hS X Yb (le_max_right M₁ M₂) U
       (hM₂ U (hZ₀mem U x hx))
   -- the open set of `W` over `O`
-  let e := pointsMap B S hS WS.1 Wc.1.ι
-  have hemb : Topology.IsEmbedding e := isEmbedding_pointsMap_of_isImmersion B S hS hP' Wc.1.ι
-    (isImmersion_of_isClosedImmersion B S hS Wc.2.2)
-  have hrange : Set.range e = pointsMap B S hS P' ρ ⁻¹' subspacePointSet B S hS _ Ob.1 :=
-    subspacePointSet_preimage B S hS ρ Ob.1
+  let e := pointsMap B S hS WS.obj Wc.val.ι
+  have hemb : Topology.IsEmbedding e := isEmbedding_pointsMap_of_isImmersion B S hS hP' Wc.val.ι
+    (isImmersion_of_isClosedImmersion B S hS Wc.property.2)
+  have hrange : Set.range e = pointsMap B S hS P' ρ ⁻¹' subspacePointSet B S hS _ Ob.val :=
+    subspacePointSet_preimage B S hS ρ Ob.val
   have hOsub : pointsMap B S hS P' ρ ⁻¹' O ⊆ Set.range e := by
     rw [hrange, hOA]
     exact fun w hw => hw.1
@@ -188,16 +190,17 @@ theorem exists_mem_coincidenceLocus_or_of_isBlowupAlong (hZ : B.Contains (⊤_ S
       exact ⟨fun h => h.2, fun h => ⟨hrange.subset (Set.mem_range_self w), h⟩⟩
     rw [h]
     exact (hA.preimage (continuous_pointsMap B S hS ρ)).preimage hemb.continuous
-  have hcE : ∀ (c : P' ⟶ X'.1) (pr : pullback π.hom π.hom ⟶ X.1), ρ ≫ pr = c ≫ β.hom →
-      (∀ w ∈ O, pointsMap B S hS _ pr w ∉ subspacePointSet B S hS X.1 D.1) →
-      ∀ o ∈ O', pointsMap B S hS WS.1 (Wc.1.ι ≫ c) o ∉
-        subspacePointSet B S hS X'.1 (schemeTheoreticIntersection B S hS X'.1 X'.2 C L).1 := by
+  have hcE : ∀ (c : P' ⟶ X'.obj) (pr : pullback π.hom π.hom ⟶ X.obj), ρ ≫ pr = c ≫ β.hom →
+      (∀ w ∈ O, pointsMap B S hS _ pr w ∉ subspacePointSet B S hS X.obj D.val) →
+      ∀ o ∈ O', pointsMap B S hS WS.obj (Wc.val.ι ≫ c) o ∉
+        subspacePointSet B S hS X'.obj (schemeTheoreticIntersection B S hS X'.obj X'.property C
+            L).val := by
     intro c pr hc hpr o ho hE'
     have hC' := range_pointsMap_ι_le B S hS
-      (inf_le_left : (schemeTheoreticIntersection B S hS X'.1 X'.2 C L).1 ≤ C.1) hE'
-    change _ ∈ subspacePointSet B S hS X'.1 (D.1.preimage β.hom) at hC'
+      (inf_le_left : (schemeTheoreticIntersection B S hS X'.obj X'.property C L).val ≤ C.val) hE'
+    change _ ∈ subspacePointSet B S hS X'.obj (D.val.preimage β.hom) at hC'
     rw [subspacePointSet_preimage] at hC'
-    have hcomp : pointsMap B S hS _ β.hom (pointsMap B S hS WS.1 (Wc.1.ι ≫ c) o) =
+    have hcomp : pointsMap B S hS _ β.hom (pointsMap B S hS WS.obj (Wc.val.ι ≫ c) o) =
         pointsMap B S hS _ pr (pointsMap B S hS P' ρ (e o)) := by
       rw [← pointsMap_comp_apply, ← pointsMap_comp_apply, ← pointsMap_comp_apply,
         Category.assoc, ← hc]

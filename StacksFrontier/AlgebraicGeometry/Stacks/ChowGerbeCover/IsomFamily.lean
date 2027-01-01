@@ -58,25 +58,25 @@ point. -/
 theorem pointRestrict_eq {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
     (φ : IsomFamily B S hS Z hZ x₁ x₂) {T₁ T₂ : (BigFppfOver B S hS)ᵒᵖ} (g : T₁ ⟶ T₂)
     (z : Z.obj T₁) (z' : Z.obj T₂) (hz : z' = Z.map g z) :
-    pointRestrict B S hS Z hZ x₁ x₂ g z z' hz (φ.1 T₁ z) = φ.1 T₂ z' := by
+    pointRestrict B S hS Z hZ x₁ x₂ g z z' hz (φ.val T₁ z) = φ.val T₂ z' := by
   subst hz
-  exact φ.2 g z
+  exact φ.property g z
 
 /-- Two families are equal when they agree at every point. -/
 theorem ext {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
-    {φ ψ : IsomFamily B S hS Z hZ x₁ x₂} (h : ∀ T z, φ.1 T z = ψ.1 T z) : φ = ψ :=
+    {φ ψ : IsomFamily B S hS Z hZ x₁ x₂} (h : ∀ T z, φ.val T z = ψ.val T z) : φ = ψ :=
   Subtype.ext (funext fun T => funext fun z => h T z)
 
 /-- The section of `Isom_𝒳(x₁, x₂)` named by a natural family of isomorphisms. -/
 noncomputable def toSection {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
     (φ : IsomFamily B S hS Z hZ x₁ x₂) : Z ⟶ isomSpaceOverSpace B S hS Z hZ x₁ x₂ where
-  app T := ↾fun z => ⟨z, ⟨φ.1 T z, isIso_fiberHom B S hS 𝒳 _⟩⟩
+  app T := ↾fun z => ⟨z, ⟨φ.val T z, isIso_fiberHom B S hS 𝒳 _⟩⟩
   naturality T₁ T₂ g := by
     refine ConcreteCategory.hom_ext _ _ fun z => ?_
-    change (⟨Z.map g z, ⟨φ.1 T₂ (Z.map g z), _⟩⟩ : isomSection B S hS Z hZ x₁ x₂ T₂) =
-      ⟨Z.map g z, ⟨pointRestrict B S hS Z hZ x₁ x₂ g z (Z.map g z) rfl (φ.1 T₁ z), _⟩⟩
+    change (⟨Z.map g z, ⟨φ.val T₂ (Z.map g z), _⟩⟩ : isomSection B S hS Z hZ x₁ x₂ T₂) =
+      ⟨Z.map g z, ⟨pointRestrict B S hS Z hZ x₁ x₂ g z (Z.map g z) rfl (φ.val T₁ z), _⟩⟩
     rw [isomSection_mk_eq_iff]
-    exact (φ.2 g z).symm
+    exact (φ.property g z).symm
 
 /-- The section named by a family sends a point `z` to a point over `z` itself. -/
 @[simp] theorem toSection_app_fst {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
@@ -105,7 +105,7 @@ noncomputable def ofSection {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ 
     (s : Z ⟶ isomSpaceOverSpace B S hS Z hZ x₁ x₂)
     (hs : s ≫ isomSpaceOverSpaceProj B S hS Z hZ x₁ x₂ = 𝟙 Z) :
     IsomFamily B S hS Z hZ x₁ x₂ :=
-  ⟨fun T z => pointHomCongr B S hS Z hZ x₁ x₂ (section_app_fst s hs T z) (s.app T z).2.1,
+  ⟨fun T z => pointHomCongr B S hS Z hZ x₁ x₂ (section_app_fst s hs T z) (s.app T z).2.val,
     fun {T₁ T₂} g z => by
       have hnat : s.app T₂ (Z.map g z) = isomSectionRestrict B S hS Z hZ x₁ x₂ g (s.app T₁ z)
           (Z.map g (s.app T₁ z).1) rfl := by
@@ -117,8 +117,8 @@ noncomputable def ofSection {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ 
           (ht : t = isomSectionRestrict B S hS Z hZ x₁ x₂ g (s.app T₁ z)
             (Z.map g (s.app T₁ z).1) rfl) (h : t.1 = Z.map g z),
           pointRestrict B S hS Z hZ x₁ x₂ g (s.app T₁ z).1 (Z.map g z)
-              (by rw [section_app_fst s hs T₁ z]) (s.app T₁ z).2.1 =
-            pointHomCongr B S hS Z hZ x₁ x₂ h t.2.1 := by
+              (by rw [section_app_fst s hs T₁ z]) (s.app T₁ z).2.val =
+            pointHomCongr B S hS Z hZ x₁ x₂ h t.2.val := by
         intro t ht h
         subst ht
         exact (pointHomCongr_pointRestrict B S hS Z hZ x₁ x₂ g _ rfl _ h _).symm
@@ -138,7 +138,7 @@ theorem ofSection_toSection {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ 
     (φ : IsomFamily B S hS Z hZ x₁ x₂) :
     ofSection φ.toSection φ.toSection_proj = φ :=
   ext fun T z => pointHomCongr_eq B S hS Z hZ x₁ x₂
-    (section_app_fst φ.toSection φ.toSection_proj T z) (φ.1 T z)
+    (section_app_fst φ.toSection φ.toSection_proj T z) (φ.val T z)
 
 /-- A family is determined by the section it names. -/
 theorem toSection_injective {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
@@ -150,7 +150,7 @@ theorem toSection_injective {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ 
 agree at every point of `Z` coming from `Z'`. -/
 theorem comp_toSection_eq_iff {Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (r : Z' ⟶ Z)
     {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳} (φ ψ : IsomFamily B S hS Z hZ x₁ x₂) :
-    r ≫ φ.toSection = r ≫ ψ.toSection ↔ ∀ T z', φ.1 T (r.app T z') = ψ.1 T (r.app T z') := by
+    r ≫ φ.toSection = r ≫ ψ.toSection ↔ ∀ T z', φ.val T (r.app T z') = ψ.val T (r.app T z') := by
   refine ⟨fun h T z' => ?_, fun h => ?_⟩
   · have := congrFun (congrArg (fun m => (m.app T : Z'.obj T → _)) h) z'
     exact (isomSection_mk_eq_iff B S hS Z hZ x₁ x₂ _ _ _).1 this
@@ -166,37 +166,37 @@ noncomputable def refl (x : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳) :
 noncomputable def comp {x₁ x₂ x₃ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
     (φ : IsomFamily B S hS Z hZ x₁ x₂) (ψ : IsomFamily B S hS Z hZ x₂ x₃) :
     IsomFamily B S hS Z hZ x₁ x₃ :=
-  ⟨fun T z => φ.1 T z ≫ ψ.1 T z, fun g z => by
-    rw [pointRestrict_comp_hom, φ.2, ψ.2]⟩
+  ⟨fun T z => φ.val T z ≫ ψ.val T z, fun g z => by
+    rw [pointRestrict_comp_hom, φ.property, ψ.property]⟩
 
 /-- The inverse family. -/
 noncomputable def symm {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
     (φ : IsomFamily B S hS Z hZ x₁ x₂) : IsomFamily B S hS Z hZ x₂ x₁ :=
-  ⟨fun T z => haveI := isIso_fiberHom B S hS 𝒳 (φ.1 T z); CategoryTheory.inv (φ.1 T z),
+  ⟨fun T z => haveI := isIso_fiberHom B S hS 𝒳 (φ.val T z); CategoryTheory.inv (φ.val T z),
     fun g z => by
-      have := isIso_fiberHom B S hS 𝒳 (φ.1 _ z)
+      have := isIso_fiberHom B S hS 𝒳 (φ.val _ z)
       rw [pointRestrict_inv]
       congr 1
-      exact φ.2 g z⟩
+      exact φ.property g z⟩
 
 /-- The composite of two families is computed pointwise. -/
 @[simp] theorem comp_apply {x₁ x₂ x₃ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
     (φ : IsomFamily B S hS Z hZ x₁ x₂) (ψ : IsomFamily B S hS Z hZ x₂ x₃) (T z) :
-    (φ.comp ψ).1 T z = φ.1 T z ≫ ψ.1 T z :=
+    (φ.comp ψ).val T z = φ.val T z ≫ ψ.val T z :=
   rfl
 
 /-- The inverse of a family, followed by the family, is the identity family. -/
 theorem symm_comp {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
     (φ : IsomFamily B S hS Z hZ x₁ x₂) : φ.symm.comp φ = refl x₂ :=
   ext fun T z => by
-    have := isIso_fiberHom B S hS 𝒳 (φ.1 T z)
+    have := isIso_fiberHom B S hS 𝒳 (φ.val T z)
     exact IsIso.inv_hom_id _
 
 /-- A family, followed by its inverse, is the identity family. -/
 theorem comp_symm {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳}
     (φ : IsomFamily B S hS Z hZ x₁ x₂) : φ.comp φ.symm = refl x₁ :=
   ext fun T z => by
-    have := isIso_fiberHom B S hS 𝒳 (φ.1 T z)
+    have := isIso_fiberHom B S hS 𝒳 (φ.val T z)
     exact IsIso.hom_inv_id _
 
 /-- The restriction of a family along a morphism `r : Z' ⟶ Z` of algebraic spaces. -/
@@ -205,7 +205,7 @@ noncomputable def restrict {Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳} (φ : IsomFamily B S hS Z hZ x₁ x₂) :
     IsomFamily B S hS Z' hZ' (algebraicSpaceStackMap.{u, w} B S hS hZ' hZ r ≫ x₁)
       (algebraicSpaceStackMap.{u, w} B S hS hZ' hZ r ≫ x₂) :=
-  ⟨fun T z => φ.1 T (r.app T z), fun {T₁ T₂} g z =>
+  ⟨fun T z => φ.val T (r.app T z), fun {T₁ T₂} g z =>
     φ.pointRestrict_eq g (r.app T₁ z) (r.app T₂ (Z'.map g z)) (by
       have := ConcreteCategory.congr_hom (r.naturality g) z
       exact this)⟩
@@ -214,7 +214,7 @@ noncomputable def restrict {Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
 @[simp] theorem restrict_apply {Z' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
     (hZ' : IsAlgebraicSpace B S hS Z') (r : Z' ⟶ Z)
     {x₁ x₂ : algebraicSpaceStack.{u, w} B S hS Z hZ ⟶ 𝒳} (φ : IsomFamily B S hS Z hZ x₁ x₂)
-    (T z) : (φ.restrict hZ' r).1 T z = φ.1 T (r.app T z) :=
+    (T z) : (φ.restrict hZ' r).val T z = φ.val T (r.app T z) :=
   rfl
 
 end IsomFamily

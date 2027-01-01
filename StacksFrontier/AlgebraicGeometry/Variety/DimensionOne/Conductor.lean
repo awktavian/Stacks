@@ -76,7 +76,7 @@ public theorem idealMap_quotient_bijective
       congr 1
       ext
       exact Ideal.Quotient.eq_zero_iff_mem
-    exact LinearMap.disjoint_ker_iff_injOn.mp hd x.2 y.2 (congr_arg Subtype.val hxy)
+    exact LinearMap.disjoint_ker_iff_injOn.mp hd x.property y.property (congr_arg Subtype.val hxy)
   · obtain ⟨x, hx, hxy⟩ :=
       (Ideal.mem_map_iff_of_surjective _ Ideal.Quotient.mk_surjective).mp y.property
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
@@ -96,7 +96,7 @@ public theorem multipleQuotientMap_bijective
         (LinearMap.ker (Submodule.mkQ (J • (⊤ : Submodule A P)))) := by
       rw [Submodule.ker_mkQ, disjoint_iff, ideal_smul_top_inf,
         inf_eq_bot_of_zeroLocus_union_eq_univ I J h, Submodule.bot_smul]
-    exact LinearMap.disjoint_ker_iff_injOn.mp hd x.2 y.2 (congr_arg Subtype.val hxy)
+    exact LinearMap.disjoint_ker_iff_injOn.mp hd x.property y.property (congr_arg Subtype.val hxy)
   · obtain ⟨x, hx, hxy⟩ : (y : P ⧸ (J • (⊤ : Submodule A P))) ∈
         Submodule.map (Submodule.mkQ (J • (⊤ : Submodule A P))) (I • (⊤ : Submodule A P)) := by
       simpa only [Submodule.map_smul'', Submodule.map_top,

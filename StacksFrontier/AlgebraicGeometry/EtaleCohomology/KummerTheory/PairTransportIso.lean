@@ -155,15 +155,16 @@ theorem powerMap_eq_powerMapOf (X : RingedSite.{u₁, v₁, w})
     [X.J.WEqualsLocallyBijective AddCommGrpCat.{w}]
     [HasWeakSheafify X.J AddCommGrpCat.{w}]
     {L M : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)}
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 L]
-    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 M] (e : L ≅ M) :
-    (k : ℕ) → powerMap X e k = powerMapOf X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 e k
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property L]
+    [IsInvertible X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property M] (e : L ≅ M) :
+    (k : ℕ) → powerMap X e k = powerMapOf X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf
+        X.O).property e k
   | 0 => rfl
   | k + 1 =>
       congrArg
         (fun z : tpow X L k ≅ tpow X M k =>
           ((tpowSuccIso X L k).symm ≪≫
-              tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).2 z e) ≪≫
+              tensorProductIso X.O.obj (Stacks.SheafOfModules.Tensor.ringSheaf X.O).property z e) ≪≫
             tpowSuccIso X M k)
         (powerMap_eq_powerMapOf X e k)
 
@@ -204,7 +205,7 @@ modules, but `AlgebraicGeometry.basePairSheaf` does not unfold at instance trans
 `AlgebraicGeometry.basePairSheaf_isInvertible` alone is not found. -/
 local instance basePairSheafObj_isInvertible (P : TrivializedPower S n) :
     IsInvertible (BigFppfOver.baseRingedSite B S hS τ).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+      (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
       ((BigFppfOver.baseAssociatedModule B S hS τ).obj P.sheaf) :=
   basePairSheaf_isInvertible B S hS τ n P
 
@@ -270,7 +271,7 @@ theorem basePairTriv_congr (P Q : TrivializedPower S n) (φ : PairIso P Q) :
       (congrArg Iso.hom
         (transportTriv_congr S.presheaf (ringSheafCond S)
           (BigFppfOver.baseRingedSite B S hS τ).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).2
+          (Stacks.SheafOfModules.Tensor.ringSheaf (BigFppfOver.baseRingedSite B S hS τ).O).property
           (BigFppfOver.baseAssociatedModule B S hS τ)
           (BigFppfOver.baseAssociatedModulePicardUnitIso B S hS τ)
           (BigFppfOver.baseAssociatedModuleTensorIso' B S hS τ)

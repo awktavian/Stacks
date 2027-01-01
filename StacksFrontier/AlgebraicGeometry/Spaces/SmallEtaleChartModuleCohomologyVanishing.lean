@@ -27,6 +27,9 @@ quasi-coherent `𝒪_F`-module over every affine étale chart of `F`, at module 
 * [Stacks Project, Tag 08F6](https://stacks.math.columbia.edu/tag/08F6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 
 @[expose] public section
 
@@ -36,8 +39,6 @@ open Stacks.SheafOfModules.Tensor (ringSheaf)
 universe u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)

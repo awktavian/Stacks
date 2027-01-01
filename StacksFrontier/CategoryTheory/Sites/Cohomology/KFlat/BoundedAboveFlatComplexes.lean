@@ -346,7 +346,7 @@ theorem kFlat_of_boundedAbove_of_flat
   have : ∀ K : HomologicalComplex₂ A (ComplexShape.up ℤ) (ComplexShape.up ℤ),
       K.HasTotal (ComplexShape.up ℤ) :=
     fun _ _ => (hC0.has_colimits_of_shape _).has_colimit _
-  have : HasCoproducts.{0} A := fun _ => hC0.has_colimits_of_shape _
+  have : HasCoproducts.{0} A := ⟨fun _ => hC0.has_colimits_of_shape _⟩
   let D := truncLESequence L
   let G := (((Stacks.SheafOfModules.Tensor.sheafTensor R).flip.mapBifunctorHomologicalComplex
     (ComplexShape.up ℤ) (ComplexShape.up ℤ)).obj K)

@@ -55,7 +55,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 the comparison with the transport of the inverse image along that equality. -/
 theorem canonicalComparison_trans_eqToIso {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q)
     {b b' : P ⟶ R} (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj) (hb : b = b')
-    (M : Modules.{u, u} B S hS A.1 A.2) :
+    (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison a b fi fj h M ≪≫
         eqToIso (congrArg (fun q : P ⟶ R =>
           (modulePullback B S hS q).obj ((modulePullback B S hS fj).obj M)) hb) =
@@ -71,7 +71,7 @@ square followed by the comparison of iterated inverse images along `b` and `b'`.
 theorem canonicalComparison_paste {P Q R X Y W : AlgebraicSpaces B S hS} (a : P ⟶ Q)
     (a' : Q ⟶ R) (eP : P ⟶ X) (eQ : Q ⟶ Y) (eR : R ⟶ W) (b : X ⟶ Y) (b' : Y ⟶ W)
     (h : a ≫ eQ = eP ≫ b) (h' : a' ≫ eR = eQ ≫ b')
-    (hp : (a ≫ a') ≫ eR = eP ≫ b ≫ b') (M : Modules.{u, u} B S hS W.1 W.2) :
+    (hp : (a ≫ a') ≫ eR = eP ≫ b ≫ b') (M : Modules.{u, u} B S hS W.obj W.property) :
     pullbackComparison B S hS a a' (a ≫ a') rfl ((modulePullback B S hS eR).obj M) ≪≫
         (modulePullback B S hS a).mapIso (canonicalComparison a' eQ eR b' h' M) ≪≫
         canonicalComparison a eP eQ b h ((modulePullback B S hS b').obj M) =
@@ -96,7 +96,7 @@ theorem canonicalComparison_paste {P Q R X Y W : AlgebraicSpaces B S hS} (a : P 
 transports it along the induced identifications of the iterated inverse images. -/
 theorem canonicalComparison_congr {A P Q R : AlgebraicSpaces B S hS} {a a' : P ⟶ Q}
     (b : P ⟶ R) (fi : Q ⟶ A) {fj fj' : R ⟶ A} (ha : a = a') (hfj : fj = fj')
-    (h : a ≫ fi = b ≫ fj) (h' : a' ≫ fi = b ≫ fj') (M : Modules.{u, u} B S hS A.1 A.2) :
+    (h : a ≫ fi = b ≫ fj) (h' : a' ≫ fi = b ≫ fj') (M : Modules.{u, u} B S hS A.obj A.property) :
     canonicalComparison a b fi fj h M =
       eqToIso (congrArg (fun q : P ⟶ Q =>
           (modulePullback B S hS q).obj ((modulePullback B S hS fi).obj M)) ha) ≪≫
@@ -111,7 +111,7 @@ theorem canonicalComparison_congr {A P Q R : AlgebraicSpaces B S hS} {a a' : P �
 `v = g ≫ p`, for an arbitrary proof of the factorization, is the transport along it followed by
 the comparison at the composite itself. -/
 theorem pullbackComparison_eq_eqToIso {A P T : AlgebraicSpaces B S hS} (g : T ⟶ P)
-    (p : P ⟶ A) {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
+    (p : P ⟶ A) {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.obj A.property) :
     pullbackComparison B S hS g p v hv M =
       eqToIso (congrArg (fun q : T ⟶ A => (modulePullback B S hS q).obj M) hv.symm) ≪≫
         pullbackComparison B S hS g p (g ≫ p) rfl M := by
@@ -121,7 +121,7 @@ theorem pullbackComparison_eq_eqToIso {A P T : AlgebraicSpaces B S hS} (g : T �
 /-- `AlgebraicGeometry.Space.modulePullbackTriangle` at a module is the comparison of the inverse
 image with the iterated inverse image. -/
 theorem modulePullbackTriangle_app {A P T : AlgebraicSpaces B S hS} {g : T ⟶ P} {p : P ⟶ A}
-    {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.1 A.2) :
+    {v : T ⟶ A} (hv : g ≫ p = v) (M : Modules.{u, u} B S hS A.obj A.property) :
     (modulePullbackTriangle B S hS hv).app M = pullbackComparison B S hS g p v hv M := by
   subst hv
   rw [pullbackComparison_rfl]
@@ -131,7 +131,7 @@ theorem modulePullbackTriangle_app {A P T : AlgebraicSpaces B S hS} {g : T ⟶ P
 /-- Transporting the inverse image of a module along an equality of morphisms is natural in the
 module. -/
 theorem eqToIso_modulePullback_naturality {A P : AlgebraicSpaces B S hS} {p q : P ⟶ A}
-    (hpq : p = q) {M N : Modules.{u, u} B S hS A.1 A.2} (φ : M ≅ N) :
+    (hpq : p = q) {M N : Modules.{u, u} B S hS A.obj A.property} (φ : M ≅ N) :
     (modulePullback B S hS p).mapIso φ ≪≫
         eqToIso (congrArg (fun r : P ⟶ A => (modulePullback B S hS r).obj N) hpq) =
       eqToIso (congrArg (fun r : P ⟶ A => (modulePullback B S hS r).obj M) hpq) ≪≫
@@ -142,7 +142,7 @@ theorem eqToIso_modulePullback_naturality {A P : AlgebraicSpaces B S hS} {p q : 
 /-- **The canonical comparison is natural in the module**, as an equation of isomorphisms. -/
 theorem canonicalComparison_naturality_iso {A P Q R : AlgebraicSpaces B S hS} (a : P ⟶ Q)
     (b : P ⟶ R) (fi : Q ⟶ A) (fj : R ⟶ A) (h : a ≫ fi = b ≫ fj)
-    {M N : Modules.{u, u} B S hS A.1 A.2} (φ : M ≅ N) :
+    {M N : Modules.{u, u} B S hS A.obj A.property} (φ : M ≅ N) :
     (modulePullback B S hS a).mapIso ((modulePullback B S hS fi).mapIso φ) ≪≫
         canonicalComparison a b fi fj h N =
       canonicalComparison a b fi fj h M ≪≫
@@ -174,8 +174,8 @@ theorem canonicalComparison_cocycle {PA PC PD XA XC XD : AlgebraicSpaces B S hS}
     (a : PA ⟶ PC) (a' : PC ⟶ PD) {v w : PA ⟶ PD} (hv : a ≫ a' = v) (hvw : v = w)
     (eA : PA ⟶ XA) (eC : PC ⟶ XC) (eD : PD ⟶ XD) (bg : XA ⟶ XC) (bh : XC ⟶ XD)
     {bgh : XA ⟶ XD} (hgh : bg ≫ bh = bgh) (hm : a ≫ eC = eA ≫ bg) (hn : a' ≫ eD = eC ≫ bh)
-    (hw : w ≫ eD = eA ≫ bgh) {LA : Modules.{u, u} B S hS XA.1 XA.2}
-    {LC : Modules.{u, u} B S hS XC.1 XC.2} (LD : Modules.{u, u} B S hS XD.1 XD.2)
+    (hw : w ≫ eD = eA ≫ bgh) {LA : Modules.{u, u} B S hS XA.obj XA.property}
+    {LC : Modules.{u, u} B S hS XC.obj XC.property} (LD : Modules.{u, u} B S hS XD.obj XD.property)
     (φn : (modulePullback B S hS bh).obj LD ≅ LC) (φm : (modulePullback B S hS bg).obj LC ≅ LA) :
     pullbackComparison B S hS a a' v hv ((modulePullback B S hS eD).obj LD) ≪≫
         (modulePullback B S hS a).mapIso

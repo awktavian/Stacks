@@ -148,7 +148,7 @@ theorem derivedTensorFlipObjLifting_commShift
     ObjectProperty.commShiftLift _ _ _
   have : NatTrans.CommShift (ObjectProperty.liftCompιIso (kFlatObjects.{c, u, u} X.O)
       ((kFlatComplexes X).ι ⋙ HomotopyCategory.quotient _ (ComplexShape.up ℤ))
-      (fun K ↦ K.2)).hom ℤ :=
+      (fun K ↦ K.property)).hom ℤ :=
     Functor.CommShift.ofComp_compatibility _ _
   have : NatTrans.CommShift
       (ObjectProperty.complexSubcategoryQuotientCompIso (kFlatObjects.{c, u, u} X.O)).hom ℤ :=

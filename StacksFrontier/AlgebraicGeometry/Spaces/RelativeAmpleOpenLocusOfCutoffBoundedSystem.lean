@@ -88,10 +88,10 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_isCutoffBoundedSy
       _root_.AlgebraicGeometry.IsNoetherian ((BigFppfOver.toScheme B _ hZ).obj T) →
       ∀ {Xᵢ : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ}
         (fᵢ : Xᵢ ⟶ schemeSpace T), IsProper B _ hZ fᵢ.hom →
-      ∀ (Lᵢ : Modules.{u, u} B _ hZ Xᵢ.1 Xᵢ.2),
-        Stacks.SheafOfModules.IsInvertible (structurePresheaf B _ hZ Xᵢ.1)
+      ∀ (Lᵢ : Modules.{u, u} B _ hZ Xᵢ.obj Xᵢ.property),
+        Stacks.SheafOfModules.IsInvertible (structurePresheaf B _ hZ Xᵢ.obj)
           ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B _ hZ Xᵢ.1 Xᵢ.2).O)).property Lᵢ →
+            (smallEtaleRingedSite B _ hZ Xᵢ.obj Xᵢ.property).O)).property Lᵢ →
       ∀ y : (BigFppfOver.toScheme B _ hZ).obj T,
         (∀ ⦃X₀ : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ⦄ (p₀ : X₀ ⟶ Xᵢ)
           (f₀ : X₀ ⟶ schemeSpace (residueFieldObject B _ hZ T y
@@ -105,14 +105,14 @@ theorem exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_isCutoffBoundedSy
             IsPullback p₁ f₁ fᵢ (schemeSpaceMap (openSubHom T V)) →
             IsRelativelyAmple B _ hZ f₁ ((modulePullback B _ hZ p₁).obj Lᵢ))
     {X Y : AlgebraicSpaces B S hS} {f : X ⟶ Y} (hf : IsProper B S hS f.hom)
-    {L : Modules.{u, u} B S hS X.1 X.2}
-    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
+    {L : Modules.{u, u} B S hS X.obj X.property}
+    (hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).property L) :
-    ∃ V : Subfunctor Y.1, IsOpenSubspace B S hS V ∧
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property L) :
+    ∃ V : Subfunctor Y.obj, IsOpenSubspace B S hS V ∧
       ∀ ⦃X' Y' : AlgebraicSpaces B S hS⦄ (g : Y' ⟶ Y) (p : X' ⟶ X) (f' : X' ⟶ Y'),
         IsPullback p f' f g →
-          ((∃ l : Y'.1 ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
+          ((∃ l : Y'.obj ⟶ V.toFunctor, l ≫ V.ι = g.hom) ↔
             IsRelativelyAmple B S hS f' ((modulePullback B S hS p).obj L)) :=
   exists_isOpenSubspace_factors_iff_isRelativelyAmple_of_cutoffBoundedWSystems hZ
     (ElementaryChart.hasCutoffBoundedWSystems B hZ) h0A0W h08K1 h0D3A hf hL

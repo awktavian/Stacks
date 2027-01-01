@@ -208,8 +208,8 @@ theorem exists_open_isFiniteLocallyFreeOfRank_over_pointBlowup {S : Scheme.{u}}
     (Scheme.Hom.relativeDifferentials (g ≫ p)) b V r
   have hle : b ⁻¹ᵁ (V₀ ⊓ V) ≤ b ⁻¹ᵁ V := by intro t ht; exact ht.2
   refine ⟨b ⁻¹ᵁ (V₀ ⊓ V),
-    ⟨((asIso (b ∣_ (V₀ ⊓ V))).inv.base ⟨x, hx⟩).1,
-      ((asIso (b ∣_ (V₀ ⊓ V))).inv.base ⟨x, hx⟩).2⟩,
+    ⟨((asIso (b ∣_ (V₀ ⊓ V))).inv.base ⟨x, hx⟩).val,
+      ((asIso (b ∣_ (V₀ ⊓ V))).inv.base ⟨x, hx⟩).property⟩,
     hup, ?_⟩
   exact Scheme.Modules.isFiniteLocallyFreeOfRank_over_of_le _ hle r
 

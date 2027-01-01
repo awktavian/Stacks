@@ -131,7 +131,7 @@ theorem pushforwardAlgebraMap_overRelativeSpecIso_hom {X : Scheme.{u}} (f : X �
     pushforwardAlgebraMap (overRelativeSpecIso f).hom =
       (pushforwardAlgebraIso (pushforwardAlgebra f)).hom := by
   let := isQuasicoherent_pushforwardAlgebra f
-  show (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
+  change (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
       ((affineOverRelativeSpecIso f).hom).op) = _
   exact map_map_preimage_preimage _
 
@@ -142,7 +142,7 @@ theorem pushforwardAlgebraMap_overRelativeSpecIso_inv {X : Scheme.{u}} (f : X �
     pushforwardAlgebraMap (overRelativeSpecIso f).inv =
       (pushforwardAlgebraIso (pushforwardAlgebra f)).inv := by
   let := isQuasicoherent_pushforwardAlgebra f
-  show (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
+  change (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
       ((affineOverRelativeSpecIso f).inv).op) = _
   exact map_map_preimage_preimage _
 
@@ -157,7 +157,7 @@ universal isomorphisms. -/
 theorem pushforwardAlgebraMap_relativeSpecOverIso_hom :
     pushforwardAlgebraMap (relativeSpecOverIso e).hom =
       (pushforwardAlgebraIso A').hom ≫ e.inv ≫ (pushforwardAlgebraIso A).inv := by
-  show (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
+  change (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
       ((relativeSpecAffineOverIso e).hom).op) = _
   exact map_map_preimage_preimage _
 
@@ -165,7 +165,7 @@ theorem pushforwardAlgebraMap_relativeSpecOverIso_hom :
 theorem pushforwardAlgebraMap_relativeSpecOverIso_inv :
     pushforwardAlgebraMap (relativeSpecOverIso e).inv =
       (pushforwardAlgebraIso A).hom ≫ e.hom ≫ (pushforwardAlgebraIso A').inv := by
-  show (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
+  change (IsQuasicoherentAlgebra S).ι.map ((affineQuasicoherentPushforwardFunctor S).map
       ((relativeSpecAffineOverIso e).inv).op) = _
   exact (map_map_preimage_preimage _).trans (Category.assoc _ _ _)
 
@@ -196,7 +196,7 @@ theorem pushforwardAlgebraMap_relativeSpecBaseChangeIso_inv :
     isAffineHom_overPullback_hom g (Over.mk (relativeSpecToBase A))
   have := isQuasicoherent_pushforwardAlgebra
     ((Over.pullback g).obj (Over.mk (relativeSpecToBase A))).hom
-  rw [relativeSpecBaseChangeIso, Iso.trans_inv, pushforwardAlgebraMap_comp,
+  simp only [relativeSpecBaseChangeIso, Iso.trans_inv, pushforwardAlgebraMap_comp,
     pushforwardAlgebraMap_overRelativeSpecIso_inv,
     pushforwardAlgebraMap_relativeSpecOverIso_inv, ← Category.assoc, Iso.inv_hom_id,
     Category.id_comp]

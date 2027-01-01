@@ -175,7 +175,7 @@ variable {X X' : AlgebraicSpaces B S hS}
 (`AlgebraicGeometry.Space.isIso_gradedPullRestriction_transpose_app`). -/
 def pointPullbackHom (g : X' ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X'.1) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X'.obj) :
     etalePointAlgebra ((gradedPull (X := smallEtaleRingedTopos B S hS X')
         (Y := smallEtaleRingedTopos B S hS X) (smallEtaleRingedToposHom B S hS g)).obj A) T f ⟶
       etalePointAlgebra A T (f ≫ g.hom) :=
@@ -185,17 +185,19 @@ def pointPullbackHom (g : X' ⟶ X)
     (gradedPullRestriction (pointHom f) g (pointHom (f ≫ g.hom)) rfl A)
 
 /-- The comparison is an isomorphism in every degree. -/
-instance isIso_pointPullbackHom_app (g : X' ⟶ X)
+theorem isIso_pointPullbackHom_app (g : X' ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X'.1) (n : ℤ) :
+    (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X'.obj) (n : ℤ) :
     IsIso ((pointPullbackHom g A T f).app n) :=
   isIso_gradedPullRestriction_transpose_app (pointHom f) g (pointHom (f ≫ g.hom)) rfl A n
+
+attribute [local instance] AlgebraicGeometry.Space.isIso_pointPullbackHom_app
 
 /-- **The comparison commutes with the restriction maps along a morphism of test objects.** -/
 theorem pointPullbackHom_comp_gradedPullRestriction (g : X' ⟶ X)
     (A : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X))
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X'.1)
-    (f' : yoneda.obj T' ⟶ X'.1) (hf : yoneda.map τ ≫ f = f') :
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X'.obj)
+    (f' : yoneda.obj T' ⟶ X'.obj) (hf : yoneda.map τ ≫ f = f') :
     pointPullbackHom g A T f ≫ gradedPullRestriction (representedSpaceMap B S hS τ)
         (pointHom (f ≫ g.hom)) (pointHom (f' ≫ g.hom))
         (pointHom_comp τ (by rw [← hf, Category.assoc])) A =
@@ -211,6 +213,8 @@ theorem pointPullbackHom_comp_gradedPullRestriction (g : X' ⟶ X)
 
 end Point
 
+attribute [local instance] AlgebraicGeometry.Space.isIso_pointPullbackHom_app
+
 section Square
 
 variable {X₁ X₂ : AlgebraicSpaces B S hS}
@@ -225,9 +229,9 @@ Zariski readings of `x` and `y` commute with the comparisons of the two restrict
 theorem pointComparison_square (A₁ : SheafOfModules.GradedAlgebra.{u, u}
       (structureRingSheaf B S hS X₁))
     (A₂ : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X₂))
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f₁ : yoneda.obj T ⟶ X₁.1)
-    (f₁' : yoneda.obj T' ⟶ X₁.1) (hf₁ : yoneda.map τ ≫ f₁ = f₁') (f₂ : yoneda.obj T ⟶ X₂.1)
-    (f₂' : yoneda.obj T' ⟶ X₂.1) (hf₂ : yoneda.map τ ≫ f₂ = f₂')
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f₁ : yoneda.obj T ⟶ X₁.obj)
+    (f₁' : yoneda.obj T' ⟶ X₁.obj) (hf₁ : yoneda.map τ ≫ f₁ = f₁') (f₂ : yoneda.obj T ⟶ X₂.obj)
+    (f₂' : yoneda.obj T' ⟶ X₂.obj) (hf₂ : yoneda.map τ ≫ f₂ = f₂')
     (x : etalePointAlgebra A₁ T f₁ ⟶ etalePointAlgebra A₂ T f₂)
     (y : etalePointAlgebra A₁ T' f₁' ⟶ etalePointAlgebra A₂ T' f₂')
     (h : x ≫ gradedPullRestriction (representedSpaceMap B S hS τ) (pointHom f₂) (pointHom f₂')
@@ -245,7 +249,7 @@ theorem pointComparison_square (A₁ : SheafOfModules.GradedAlgebra.{u, u}
   let adj := Stacks.RingedSpace.pullbackAdjunction
     (ringedSpaceHom ((BigFppfOver.toScheme B S hS).map τ))
   have e : ∀ {X : AlgebraicSpaces B S hS} (A : SheafOfModules.GradedAlgebra.{u, u}
-      (structureRingSheaf B S hS X)) (f : yoneda.obj T ⟶ X.1) (f' : yoneda.obj T' ⟶ X.1)
+      (structureRingSheaf B S hS X)) (f : yoneda.obj T ⟶ X.obj) (f' : yoneda.obj T' ⟶ X.obj)
       (hf : yoneda.map τ ≫ f = f'), (pointComparison A τ f f' hf).app n = (adj.homEquiv _ _).symm
       ((SheafOfModules.pushforward (selfOpensStructureMap B S hS T)).map
           (gradedPullRestrictionApp (representedSpaceMap B S hS τ) (pointHom f) (pointHom f')
@@ -261,9 +265,9 @@ written as homomorphisms of sheaves of graded algebras. -/
 theorem pointComparison_square_unitalHom (A₁ : SheafOfModules.GradedAlgebra.{u, u}
       (structureRingSheaf B S hS X₁))
     (A₂ : SheafOfModules.GradedAlgebra.{u, u} (structureRingSheaf B S hS X₂))
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f₁ : yoneda.obj T ⟶ X₁.1)
-    (f₁' : yoneda.obj T' ⟶ X₁.1) (hf₁ : yoneda.map τ ≫ f₁ = f₁') (f₂ : yoneda.obj T ⟶ X₂.1)
-    (f₂' : yoneda.obj T' ⟶ X₂.1) (hf₂ : yoneda.map τ ≫ f₂ = f₂')
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f₁ : yoneda.obj T ⟶ X₁.obj)
+    (f₁' : yoneda.obj T' ⟶ X₁.obj) (hf₁ : yoneda.map τ ≫ f₁ = f₁') (f₂ : yoneda.obj T ⟶ X₂.obj)
+    (f₂' : yoneda.obj T' ⟶ X₂.obj) (hf₂ : yoneda.map τ ≫ f₂ = f₂')
     (x : etalePointAlgebra A₁ T f₁ ⟶ etalePointAlgebra A₂ T f₂)
     (y : etalePointAlgebra A₁ T' f₁' ⟶ etalePointAlgebra A₂ T' f₂')
     (h : x ≫ gradedPullRestriction (representedSpaceMap B S hS τ) (pointHom f₂) (pointHom f₂')
@@ -300,7 +304,7 @@ graded algebra `𝒜'` on `X'` identified with `g^*𝒜` by `σ`: at a scheme po
 étale restriction of `𝒜'` at `f` is identified with that of `g^*𝒜` (`σ`), and then with the étale
 restriction of `𝒜` at `g ∘ f` (`AlgebraicGeometry.Space.pointPullbackHom`). -/
 def pullbackEtalePointHom (T : BigFppfOver B S hS)
-    (f : yoneda.obj T ⟶ X'.1) :
+    (f : yoneda.obj T ⟶ X'.obj) :
     etalePointAlgebra A' T f ⟶ etalePointAlgebra A T (f ≫ g.hom) :=
   (gradedPull (X := smallEtaleRingedTopos B S hS
       (yonedaSpace B S hS T))
@@ -313,7 +317,7 @@ objects: the identification of the re-presented algebra with `g^*𝒜` is natura
 comparison `f^*(g^*𝒜) ⟶ (g ∘ f)^*𝒜` commutes with restriction by
 `AlgebraicGeometry.Space.pointPullbackHom_comp_gradedPullRestriction`. -/
 theorem pullbackEtalePointHom_comp_gradedPullRestriction
-    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X'.1)
+    {T T' : BigFppfOver B S hS} (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X'.obj)
     (hτ : yoneda.map τ ≫ f ≫ g.hom = (yoneda.map τ ≫ f) ≫ g.hom) :
     pullbackEtalePointHom g A σ T f ≫ gradedPullRestriction
         (representedSpaceMap B S hS τ) (pointHom (f ≫ g.hom))
@@ -334,7 +338,7 @@ theorem pullbackEtalePointHom_comp_gradedPullRestriction
 
 /-- The étale-level comparison is an isomorphism in every degree. -/
 theorem isIso_pullbackEtalePointHom_app (T : BigFppfOver B S hS)
-    (f : yoneda.obj T ⟶ X'.1) (n : ℤ) : IsIso ((pullbackEtalePointHom g A σ T f).app n) :=
+    (f : yoneda.obj T ⟶ X'.obj) (n : ℤ) : IsIso ((pullbackEtalePointHom g A σ T f).app n) :=
   IsIso.comp_isIso'
     (SheafOfModules.GradedAlgebra.isIso_hom_app
       ((gradedPull (X := smallEtaleRingedTopos B S hS (yonedaSpace B S hS T))
@@ -345,7 +349,7 @@ theorem isIso_pullbackEtalePointHom_app (T : BigFppfOver B S hS)
 /-- **The comparison of the restriction of `𝒜' ≅ g^*𝒜` to a scheme point `f : T ⟶ X'` with the
 restriction of `𝒜` to `g ∘ f`**, as sheaves of graded algebras on the scheme of `T`: the Zariski
 reading of `AlgebraicGeometry.Space.pullbackEtalePointHom`. -/
-def pullbackPointHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X'.1) :
+def pullbackPointHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X'.obj) :
     SheafOfModules.GradedAlgebra.UnitalHom
       (zariskiReading T (etalePointAlgebra A' T f))
       (zariskiReading T (etalePointAlgebra A T (f ≫ g.hom))) :=
@@ -360,7 +364,7 @@ def pullbackPointHom (T : BigFppfOver B S hS) (f : yoneda.obj T ⟶ X'.1) :
 /-- In degree `n`, `pullbackPointHom` is the pushforward to the Zariski site of `T` of the degree
 `n` component of `pullbackEtalePointHom`. -/
 theorem pullbackPointHom_app (T : BigFppfOver B S hS)
-    (f : yoneda.obj T ⟶ X'.1) (n : ℤ) :
+    (f : yoneda.obj T ⟶ X'.obj) (n : ℤ) :
     haveI := isContinuous_selfOpensFunctor B S hS T
     (pullbackPointHom g A σ T f).app n =
       (SheafOfModules.pushforward (selfOpensStructureMap B S hS T)).map
@@ -369,7 +373,7 @@ theorem pullbackPointHom_app (T : BigFppfOver B S hS)
 
 /-- **The comparison is an isomorphism in every degree.** -/
 instance isIso_pullbackPointHom_app (T : BigFppfOver B S hS)
-    (f : yoneda.obj T ⟶ X'.1) (n : ℤ) : IsIso ((pullbackPointHom g A σ T f).app n) :=
+    (f : yoneda.obj T ⟶ X'.obj) (n : ℤ) : IsIso ((pullbackPointHom g A σ T f).app n) :=
   haveI := isContinuous_selfOpensFunctor B S hS T
   @Functor.map_isIso _ _ _ _ _ _ (SheafOfModules.pushforward
     (selfOpensStructureMap B S hS T)) _
@@ -381,7 +385,7 @@ on both sides**, degreewise: for a morphism `τ : T' ⟶ T` of test objects, the
 the restriction datum of `𝒜`, is the comparison `τ^*(f^*(g^*𝒜)) ⟶ (f ∘ τ)^*(g^*𝒜)` of the
 restriction datum of `g^*𝒜` followed by the comparison at `T'`. -/
 theorem pullbackPointHom_comparison_app {T T' : BigFppfOver B S hS}
-    (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X'.1)
+    (τ : T' ⟶ T) (f : yoneda.obj T ⟶ X'.obj)
     (hτ : yoneda.map τ ≫ f ≫ g.hom = (yoneda.map τ ≫ f) ≫ g.hom) (n : ℤ) :
     (Stacks.RingedSpace.pullbackFunctor
         (Stacks.AlgebraicGeometry.RelativeProjQcohSheaf.ringedSpaceHom
@@ -403,7 +407,7 @@ image of the comparison at `T`, is the comparison at `T'` followed by the restri
 `(g ∘ f ∘ τ)^*𝒜 ⟶ τ^*((g ∘ f)^*𝒜)`. -/
 theorem pullbackPointHom_restrict (hA : ∀ n, (A.piece n).IsQuasicoherentOnSite)
     (hA' : ∀ n, (A'.piece n).IsQuasicoherentOnSite) {T T' : BigFppfOver B S hS} (τ : T' ⟶ T)
-    (f : yoneda.obj T ⟶ X'.1) (hτ : yoneda.map τ ≫ f ≫ g.hom = (yoneda.map τ ≫ f) ≫ g.hom) :
+    (f : yoneda.obj T ⟶ X'.obj) (hτ : yoneda.map τ ≫ f ≫ g.hom = (yoneda.map τ ≫ f) ≫ g.hom) :
     haveI : ∀ n, IsIso ((@SheafOfModules.GradedAlgebra.UnitalHom.ofHomOfIsIso _ _ _ _ _ _
         (pointComparison A' τ f (yoneda.map τ ≫ f) rfl)
         (isIso_pointComparison_app A' hA' τ f _ rfl 0)).app n) :=

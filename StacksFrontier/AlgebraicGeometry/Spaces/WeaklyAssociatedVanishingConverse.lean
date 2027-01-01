@@ -51,17 +51,17 @@ namespace AlgebraicGeometry.Space
 /-- An `𝒪_X`-module all of whose set-valued geometric stalks are subsingletons is zero: the zero
 endomorphism of the underlying sheaf of sets is then injective on stalks, hence on sections. -/
 theorem isZero_of_stalkSet_subsingleton (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2)
-    (hstalk : ∀ x : GeometricPoint B S hS X.1,
+    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property)
+    (hstalk : ∀ x : GeometricPoint B S hS X.obj,
       Subsingleton (stalkSet x (F.val.presheaf ⋙ forget AddCommGrpCat.{m}))) :
     IsZero F := by
-  let J := SmallEtale.topology B S hS X.1
+  let J := SmallEtale.topology B S hS X.obj
   let G : Sheaf J (Type m) :=
     (sheafCompose J (forget AddCommGrpCat.{m})).obj ((SheafOfModules.toSheaf.{m} _).obj F)
   let a : G ⟶ G :=
     (sheafCompose J (forget AddCommGrpCat.{m})).map
       ((SheafOfModules.toSheaf.{m} _).map (0 : F ⟶ F))
-  have ha := (injective_iff_stalkSetMap_injective B S hS X.1 X.2 a).mpr
+  have ha := (injective_iff_stalkSetMap_injective B S hS X.obj X.property a).mpr
     fun x => @Function.injective_of_subsingleton _ _ (hstalk x) _
   refine (IsZero.iff_id_eq_zero F).mpr ?_
   ext U s
@@ -70,8 +70,8 @@ theorem isZero_of_stalkSet_subsingleton (B : BigFppfSite.{u}) (S : Scheme.{u})
 /-- An `𝒪_X`-module on an algebraic space whose underlying abelian sheaf has empty support is
 the zero module. -/
 theorem isZero_of_supportOfSheaf_eq_empty (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2)
-    (h : supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) = ∅) :
+    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property)
+    (h : supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) = ∅) :
     IsZero F := by
   refine isZero_of_stalkSet_subsingleton B S hS X F fun p => ?_
   by_contra hp
@@ -80,13 +80,13 @@ theorem isZero_of_supportOfSheaf_eq_empty (B : BigFppfSite.{u}) (S : Scheme.{u})
 /-- The support of the abelian sheaf underlying an `𝒪_X`-module on an algebraic space is empty
 exactly when the module is zero. -/
 theorem supportOfSheaf_eq_empty_iff_isZero (B : BigFppfSite.{u}) (S : Scheme.{u})
-    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.1 X.2) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) = ∅ ↔ IsZero F := by
+    (hS : B.Contains S) (X : AlgebraicSpaces B S hS) (F : Modules.{u, m} B S hS X.obj X.property) :
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) = ∅ ↔ IsZero F := by
   refine ⟨isZero_of_supportOfSheaf_eq_empty B S hS X F, fun hF => ?_⟩
   apply Set.eq_empty_of_forall_notMem
   intro x hx
-  obtain ⟨p, -, hp⟩ := (mem_supportOfSheaf_iff_exists B S hS X.1 _ x).mp hx
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 p
+  obtain ⟨p, -, hp⟩ := (mem_supportOfSheaf_iff_exists B S hS X.obj _ x).mp hx
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property p
   set D := SmallEtaleNeighborhood.sections (x := p)
     (((SheafOfModules.toSheaf _).obj F).obj ⋙ forget AddCommGrpCat.{m})
   refine hp ⟨fun a b => ?_⟩

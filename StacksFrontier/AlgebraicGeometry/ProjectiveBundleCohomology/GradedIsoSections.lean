@@ -38,19 +38,19 @@ variable {A B : Type u} {σ τ : Type u}
 public def topSectionsMap (d : ℤ) (s : (twistingSheaf 𝒜 d).val.obj (op ⊤)) :
     (twistingSheaf ℬ d).val.obj (op ⊤) :=
   ⟨fun y => (Stacks.ProjTwistComparison.sectionsMap ψ (irrelevant_le_map_of_inverse ψ χ hψχ) d ⊤
-      s).1 ⟨y.1, trivial⟩,
+      s).val ⟨y.val, trivial⟩,
     fun y => by
       obtain ⟨W, hW, i, h⟩ := (Stacks.ProjTwistComparison.sectionsMap ψ
-        (irrelevant_le_map_of_inverse ψ χ hψχ) d ⊤ s).2 ⟨y.1, trivial⟩
+        (irrelevant_le_map_of_inverse ψ χ hψχ) d ⊤ s).property ⟨y.val, trivial⟩
       exact ⟨W, hW, homOfLE le_top, h⟩⟩
 
 /-- `topSectionsMap` is computed pointwise by the fibre comparison
 `Stacks.ProjTwistComparison.fibreMap`. -/
 public theorem topSectionsMap_apply (d : ℤ) (s : (twistingSheaf 𝒜 d).val.obj (op ⊤))
     (y : (⊤ : Opens (ProjectiveSpectrum.top ℬ))) :
-    (topSectionsMap ψ χ hψχ d s).1 y =
-      Stacks.ProjTwistComparison.fibreMap ψ (irrelevant_le_map_of_inverse ψ χ hψχ) y.1
-        (s.1 ⟨_, trivial⟩) := rfl
+    (topSectionsMap ψ χ hψχ d s).val y =
+      Stacks.ProjTwistComparison.fibreMap ψ (irrelevant_le_map_of_inverse ψ χ hψχ) y.val
+        (s.val ⟨_, trivial⟩) := rfl
 
 include hψχ hχψ in
 /-- The comparison of global sections along a graded ring isomorphism is bijective. -/
@@ -59,22 +59,22 @@ public theorem bijective_topSectionsMap (d : ℤ) :
   have hb := Stacks.ProjTwistComparison.bijective_sectionsMap ψ
     (isAwayDegreewise_one ψ χ hψχ hχψ) (SetLike.one_mem_graded 𝒜)
     (irrelevant_le_map_of_inverse ψ χ hψχ) d ⊤ fun x hx =>
-      x.1.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr hx)
+      x.val.isPrime.ne_top ((Ideal.eq_top_iff_one _).mpr hx)
   refine ⟨fun s t h => hb.1 (Subtype.ext (funext fun y => ?_)), fun t => ?_⟩
-  · exact congrArg (fun r : (twistingSheaf ℬ d).val.obj (op ⊤) => r.1 ⟨y.1, trivial⟩) h
-  · obtain ⟨s, hs⟩ := hb.2 ⟨fun y => t.1 ⟨y.1, trivial⟩, fun y => by
-      obtain ⟨W, hW, i, h⟩ := t.2 ⟨y.1, trivial⟩
+  · exact congrArg (fun r : (twistingSheaf ℬ d).val.obj (op ⊤) => r.val ⟨y.val, trivial⟩) h
+  · obtain ⟨s, hs⟩ := hb.2 ⟨fun y => t.val ⟨y.val, trivial⟩, fun y => by
+      obtain ⟨W, hW, i, h⟩ := t.property ⟨y.val, trivial⟩
       exact ⟨W, hW, homOfLE fun _ _ => trivial, h⟩⟩
     exact ⟨s, Subtype.ext (funext fun y =>
-      congrArg (fun r => r.1 ⟨y.1, trivial⟩) hs)⟩
+      congrArg (fun r => r.val ⟨y.val, trivial⟩) hs)⟩
 
 /-- **The comparison carries canonical sections to canonical sections.** -/
 public theorem topSectionsMap_degreeSection (k : ℕ) (a : 𝒜 k) :
     topSectionsMap ψ χ hψχ (k : ℤ) (degreeSection 𝒜 k a) =
-      degreeSection ℬ k ⟨ψ a, ψ.map_mem a.2⟩ := by
+      degreeSection ℬ k ⟨ψ a, ψ.map_mem a.property⟩ := by
   refine Subtype.ext (funext fun y => ?_)
   rw [topSectionsMap_apply, degreeSection_apply, degreeSection_apply]
-  exact Stacks.ProjTwistComparison.fibreMap_mk ψ _ y.1 _ _ |>.trans (by
+  exact Stacks.ProjTwistComparison.fibreMap_mk ψ _ y.val _ _ |>.trans (by
     congr 1
     exact Subtype.ext (map_one ψ))
 
@@ -84,9 +84,9 @@ isomorphisms.** -/
 public theorem bijective_degreeSection_of_inverse (k : ℕ)
     (h : Function.Bijective (degreeSection 𝒜 k)) :
     Function.Bijective (degreeSection ℬ k) := by
-  have hsurj : ∀ b : ℬ k, ∃ a : 𝒜 k, (⟨ψ a, ψ.map_mem a.2⟩ : ℬ k) = b := fun b =>
-    ⟨⟨χ b, χ.map_mem b.2⟩, Subtype.ext (hψχ b)⟩
-  have hcomp : ∀ a : 𝒜 k, degreeSection ℬ k ⟨ψ a, ψ.map_mem a.2⟩ =
+  have hsurj : ∀ b : ℬ k, ∃ a : 𝒜 k, (⟨ψ a, ψ.map_mem a.property⟩ : ℬ k) = b := fun b =>
+    ⟨⟨χ b, χ.map_mem b.property⟩, Subtype.ext (hψχ b)⟩
+  have hcomp : ∀ a : 𝒜 k, degreeSection ℬ k ⟨ψ a, ψ.map_mem a.property⟩ =
       topSectionsMap ψ χ hψχ (k : ℤ) (degreeSection 𝒜 k a) := fun a =>
     (topSectionsMap_degreeSection ψ χ hψχ k a).symm
   have hT := bijective_topSectionsMap ψ χ hψχ hχψ (k : ℤ)

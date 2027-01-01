@@ -189,7 +189,7 @@ public theorem exists_isAffineOpen_le_preimage (g : S' ⟶ S) (x : S') :
   obtain ⟨-, ⟨U, hU, rfl⟩, hxU, -⟩ := (Scheme.isBasis_affineOpens S).exists_subset_of_mem_open
     (Set.mem_univ (g.base x)) isOpen_univ
   obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVU⟩ := (Scheme.isBasis_affineOpens S').exists_subset_of_mem_open
-    (show x ∈ (g ⁻¹ᵁ U : S'.Opens) from hxU) (g ⁻¹ᵁ U).2
+    (show x ∈ (g ⁻¹ᵁ U : S'.Opens) from hxU) (g ⁻¹ᵁ U).is_open'
   exact ⟨U, V, hU, hV, hxV, hVU⟩
 
 /-- **The affine opens of `S'` carried by `g` into an affine open of `S` cover `S'`.** -/

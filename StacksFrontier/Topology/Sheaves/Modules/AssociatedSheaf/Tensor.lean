@@ -35,7 +35,9 @@ comparison is the base-change distributivity of Mathlib's
 `TensorProduct.AlgebraTensorModule.distribBaseChange` read over each open, and the passage to
 sheaves is `Stacks.SheafOfModules.TensorSheafification.tensorSheafifyIso`, which says that
 sheafifying the sectionwise tensor product of two presheaves of modules is the tensor product of
-their sheafifications. The same chain is carried out, for `X = Spec R` and privately, in
+their sheafifications; `Stacks.SheafOfModules.Tensor.sheafTensorObjIso` then identifies the
+sheafification it lands in with the (sealed) tensor product of sheaves of modules. The same chain
+is carried out, for `X = Spec R` and privately, in
 `StacksFrontier/AlgebraicGeometry/Schemes/ZariskiAndSeparation/AffineTensor.lean`.
 
 One link of it does **not** survive the generalisation, and the generalisation is not a
@@ -106,8 +108,7 @@ def associatedPresheafTensorIso (M N : ModuleCat.{u} R) :
   refine PresheafOfModules.isoMk (fun U ↦ associatedPresheafTensorIsoAt X α U.unop M N)
     (fun {U V} i ↦ ?_)
   refine ModuleCat.hom_ext (LinearMap.ext fun x ↦ ?_)
-  induction x using TensorProduct.induction_on with
-  | zero => exact (map_zero _).trans (map_zero _).symm
+  induction x using TensorProduct.inductionOn with
   | add x y hx hy =>
     exact (map_add _ x y).trans ((congrArg (fun t ↦ t + _) hx).trans
       ((congrArg (fun t ↦ _ + t) hy).trans (map_add _ x y).symm))
@@ -116,10 +117,7 @@ def associatedPresheafTensorIso (M N : ModuleCat.{u} R) :
     let : Module ↑((constantRingPresheaf X R).obj U) (TensorProduct R M N) :=
       inferInstanceAs (Module ↑((constantRingPresheaf X R).obj U)
         ↑((constantModulePresheaf X (M ⊗ N)).obj U))
-    induction z using TensorProduct.induction_on with
-    | zero =>
-      exact ((congrArg _ (TensorProduct.tmul_zero _ a)).trans (map_zero _)).trans
-        (((congrArg _ (TensorProduct.tmul_zero _ a)).trans (map_zero _)).symm)
+    induction z using TensorProduct.inductionOn with
     | add z w hz hw =>
       exact ((congrArg _ (TensorProduct.tmul_add a z w)).trans ((map_add _ _ _).trans
         ((congrArg (fun t ↦ t + _) hz).trans ((congrArg (fun t ↦ _ + t) hw).trans
@@ -147,7 +145,11 @@ def associatedSheafTensorIso (M N : ModuleCat.{u} R) :
   (Stacks.SheafOfModules.TensorSheafification.sheafify X.presheaf
       (structureSheafRing X).property).mapIso (associatedPresheafTensorIso X α M N) ≪≫
     Stacks.SheafOfModules.TensorSheafification.tensorSheafifyIso X.presheaf
-      (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N)
+      (structureSheafRing X).property (associatedPresheaf X α M) (associatedPresheaf X α N) ≪≫
+    (Stacks.SheafOfModules.Tensor.sheafTensorObjIso
+      ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ X.presheaf
+        (forget₂ CommRingCat RingCat) (structureSheafRing X).property⟩
+      (associatedSheaf X α M) (associatedSheaf X α N)).symm
 
 /-- **Construction (3) carries the base ring to the structure sheaf:** `ℱ_R ≅ 𝒪_X`.
 

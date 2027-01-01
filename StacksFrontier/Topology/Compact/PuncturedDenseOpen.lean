@@ -45,7 +45,7 @@ theorem mem_of_isOpen_of_isCompact_of_dense {X : Type*} [TopologicalSpace X] (x 
   refine h ?_
   have hj : IsOpenEmbedding (Subtype.val : {y : X // y ≠ x} → X) :=
     hx.isOpen_compl.isOpenEmbedding_subtypeVal
-  refine ⟨Subtype.val ⁻¹' U, hU.preimage continuous_subtype_val, ?_,
+  refine ⟨Subtype.val ⁻¹' U, hU.preimage continuous_subtypeVal, ?_,
     hdense.preimage hj.isOpenMap⟩
   refine hj.isEmbedding.isCompact_iff.mpr ?_
   have himage : (Subtype.val : {y : X // y ≠ x} → X) '' (Subtype.val ⁻¹' U) = U := by

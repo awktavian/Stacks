@@ -365,8 +365,8 @@ private theorem prop_iff_prop_baseChange_of_isAffineSpace
       (Q T hT (yoneda.map ψ) ↔ P ((BigFppfOver.toScheme B T hT).map ψ)))
     (hscheme : AffineSchemeRow g f P)
     {L V : AlgebraicSpaces B (Spec (.of R)) hX} (p : L ⟶ V)
-    (hLa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX L.1)
-    (hVa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX V.1)
+    (hLa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX L.obj)
+    (hVa : AlgebraicGeometry.Space.IsAffineSpace B (Spec (.of R)) hX V.obj)
     (hVg : AlgebraicGeometry.Space.IsGlueableAlgebraicSpace g f B hX V) :
     Q _ hX p.hom ↔
       Q _ hU ((OverShriek.relocalizeRestrict (canJU f B hU hX)).map p.hom) ∧
@@ -381,8 +381,8 @@ private theorem prop_iff_prop_baseChange_of_isAffineSpace
   let : Algebra R A := φA.hom.toAlgebra
   let : Algebra R C := φC.hom.toAlgebra
   obtain ⟨eL, eV, ψ, hψ⟩ :
-      ∃ (eL : L.1 ≅ yoneda.obj (BigFppfOver.specOver B hX hA φA))
-        (eV : V.1 ≅ yoneda.obj (BigFppfOver.specOver B hX hC φC))
+      ∃ (eL : L.obj ≅ yoneda.obj (BigFppfOver.specOver B hX hA φA))
+        (eV : V.obj ≅ yoneda.obj (BigFppfOver.specOver B hX hC φC))
         (ψ : BigFppfOver.specOver B hX hA φA ⟶ BigFppfOver.specOver B hX hC φC),
         yoneda.map ψ = eL.inv ≫ p.hom ≫ eV.hom :=
     ⟨eL0 ≪≫ yoneda.mapIso eL1, eV0 ≪≫ yoneda.mapIso eV1,

@@ -43,7 +43,6 @@ open Deformation.ToposThickening
 
 attribute [local instance 2000] CategoryTheory.instHasWeakSheafifyOfHasSheafify
 attribute [local instance 6000] IsIso.epi_of_iso IsIso.mono_of_iso
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 5000] Abelian.has_kernels Abelian.has_cokernels
 
 universe e u
@@ -76,15 +75,15 @@ theorem map_comp_fibre_eq_iff (θ : L.F ⟶ L.F) :
 /-- **The automorphisms of a lift are a group**, under composition written in diagrammatic order
 (`θ * σ` is `θ` followed by `σ`). -/
 instance Aut.instGroup : Group L.Aut where
-  mul θ σ := ⟨θ.1 ≪≫ σ.1, by
-    rw [Iso.trans_hom, CategoryTheory.Functor.map_comp, Category.assoc, σ.2, θ.2]⟩
+  mul θ σ := ⟨θ.val ≪≫ σ.val, by
+    rw [Iso.trans_hom, CategoryTheory.Functor.map_comp, Category.assoc, σ.property, θ.property]⟩
   one := ⟨Iso.refl L.F, by rw [Iso.refl_hom, CategoryTheory.Functor.map_id, Category.id_comp]⟩
-  inv θ := ⟨θ.1.symm,
-    ((modulePullback B S hS (D.relativeMap h)).mapIso θ.1).inv_comp_eq.2 θ.2.symm⟩
-  mul_assoc θ σ τ := Subtype.ext (Iso.ext (Category.assoc θ.1.hom σ.1.hom τ.1.hom))
-  one_mul θ := Subtype.ext (Iso.ext (Category.id_comp θ.1.hom))
-  mul_one θ := Subtype.ext (Iso.ext (Category.comp_id θ.1.hom))
-  inv_mul_cancel θ := Subtype.ext (Iso.ext θ.1.inv_hom_id)
+  inv θ := ⟨θ.val.symm,
+    ((modulePullback B S hS (D.relativeMap h)).mapIso θ.val).inv_comp_eq.2 θ.property.symm⟩
+  mul_assoc θ σ τ := Subtype.ext (Iso.ext (Category.assoc θ.val.hom σ.val.hom τ.val.hom))
+  one_mul θ := Subtype.ext (Iso.ext (Category.id_comp θ.val.hom))
+  mul_one θ := Subtype.ext (Iso.ext (Category.comp_id θ.val.hom))
+  inv_mul_cancel θ := Subtype.ext (Iso.ext θ.val.inv_hom_id)
 
 /-- The pullback of modules along the morphism of small étale ringed topoi of `X_h`, conjugated
 by `AlgebraicGeometry.Space.CoherentSituation.relativeMapPullbackIso`, is the inverse image of
@@ -127,8 +126,10 @@ def autEquivAutOverIdentity :
     L.Aut ≃ AutOverIdentity.{u, u + 1, u, u, u + 1}
       (smallEtaleRingedToposHom B S hS (D.relativeSquareSituation.relativeMap h))
       L.toposModule where
-  toFun θ := ⟨θ.1, L.toposPullback_map_eq_id θ.1.hom ((L.map_comp_fibre_eq_iff θ.1.hom).1 θ.2)⟩
-  invFun θ := ⟨θ.1, (L.map_comp_fibre_eq_iff θ.1.hom).2 (L.modulePullback_map_eq_id θ.1.hom θ.2)⟩
+  toFun θ := ⟨θ.val,
+      L.toposPullback_map_eq_id θ.val.hom ((L.map_comp_fibre_eq_iff θ.val.hom).1 θ.property)⟩
+  invFun θ := ⟨θ.val,
+      (L.map_comp_fibre_eq_iff θ.val.hom).2 (L.modulePullback_map_eq_id θ.val.hom θ.property)⟩
   left_inv _ := rfl
   right_inv _ := rfl
 

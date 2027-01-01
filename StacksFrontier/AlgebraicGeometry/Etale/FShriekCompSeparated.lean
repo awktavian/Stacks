@@ -111,10 +111,14 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y)
 identification of the finite-support direct image presheaf with the proper-support direct
 image. -/
 public theorem toSheafify_fShriekFunctorIsoProperSupport_hom :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     toSheafify (SmallEtale.topology B Y.obj Y.property)
         ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj F) ≫
       ((fShriekFunctorIsoProperSupport.{u, v} B f).hom.app F).hom =
     (finiteSupportPushforwardIso.{u, max (u + 1) v} B f).val.hom.app F := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   simp [fShriekFunctorIsoProperSupport]
 
 /-- The inverse of the identification of Stacks 0F6N carries the image of a section of the
@@ -122,13 +126,17 @@ finite-support direct image presheaf to its image under the sheafification unit.
 public theorem fShriekFunctorIsoProperSupport_inv_app_apply (W : SmallEtale B Y.obj Y.property)
     (x : ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
       F).obj (op W)) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     ((fShriekFunctorIsoProperSupport.{u, v} B f).inv.app F).hom.app (op W)
         (((finiteSupportPushforwardIso.{u, max (u + 1) v} B f).val.hom.app F).app (op W) x) =
       (toSheafify (SmallEtale.topology B Y.obj Y.property)
         ((finiteSupportPushforward.{u, max (u + 1) v} B f (fun _ => inferInstance)).val.obj
           F)).app (op W) x := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   rw [← toSheafify_fShriekFunctorIsoProperSupport_hom.{u, v} B f F]
-  show ((((fShriekFunctorIsoProperSupport.{u, v} B f).hom.app F) ≫
+  change ((((fShriekFunctorIsoProperSupport.{u, v} B f).hom.app F) ≫
     ((fShriekFunctorIsoProperSupport.{u, v} B f).inv.app F)).hom.app (op W)) _ = _
   rw [Iso.hom_inv_id_app]
   rfl
@@ -140,7 +148,7 @@ extension by zero. -/
 public theorem fiberStalkComponent_eq_etaleGerm_finiteSupportExtension (s : GeometricPoint Y.obj)
     (V : SmallEtale B Y.obj Y.property) (w : (geometricPointFiber B Y.obj Y.property s).obj V)
     (E : FiniteSupport B f V)
-    (a : supportedSections B X.obj X.property F (baseChange B f V) E.1
+    (a : supportedSections B X.obj X.property F (baseChange B f V) E.val
       (finiteSupport_isLocallyClosed B f V E)) (x : GeometricFiberPoint B f s) :
     fiberStalkComponent.{u, max (u + 1) v} B f s F V w E a x =
       etaleGerm B X.obj X.property (x.toGeometricPoint B f s) F.obj (baseChange B f V)
@@ -179,11 +187,11 @@ public theorem fShriekStalkIso_germ_fShriekFunctorIsoProperSupport_inv (s : Geom
   have key : ((finiteSupportPushforwardIso.{u, max (u + 1) v} B f).val.hom.app F).app (op W) ≫
       ((fShriekFunctorIsoProperSupport.{u, v} B f).inv.app F).hom.app (op W) ≫
       colimit.ι (etaleStalkDiagram B Y.obj Y.property s ((fShriekFunctor.{u, v} B f).obj F).obj)
-        (op ⟨W, w⟩) ≫ (fShriekStalkIso.{u, v} B f s F).hom ≫ ev =
+        (op (Functor.elementsMk _ W w)) ≫ (fShriekStalkIso.{u, v} B f s F).hom ≫ ev =
     ((finiteSupportPushforwardIso.{u, max (u + 1) v} B f).val.hom.app F).app (op W) ≫
       (fShriekSubsheaf B f F).val.arrow.hom.app (op W) ≫
       colimit.ι (etaleStalkDiagram B X.obj X.property (x.toGeometricPoint B f s) F.obj)
-        (op ⟨baseChange B f W, fiberPointElement B f s W w x⟩) := by
+        (op (Functor.elementsMk _ (baseChange B f W) (fiberPointElement B f s W w x))) := by
     refine finiteSupportPushforwardGenerator_hom_ext B f F W fun E => ?_
     refine ConcreteCategory.hom_ext _ _ fun a => ?_
     simp only [ConcreteCategory.comp_apply]
@@ -226,7 +234,7 @@ public theorem fiberPointElement_compIso (s : GeometricPoint Z.obj)
         (fiberPointElement B g s W w y) x) =
       fiberPointElement B (f ≫ g) s W w (compFiberPointOf B f g s y x) := by
   refine Subtype.ext ?_
-  show fiberPointLift B f (y.toGeometricPoint B g s) (baseChange B g W)
+  change fiberPointLift B f (y.toGeometricPoint B g s) (baseChange B g W)
       (fiberPointElement B g s W w y) x ≫ B.inclusion.map
         ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W).hom.left =
     fiberPointLift B (f ≫ g) s W w (compFiberPointOf B f g s y x)
@@ -340,7 +348,7 @@ public theorem separatedCompShriekMap_germ
             (((properSupportFunctor_compIso B f g).val.inv.app F).hom.app (op W) ρ))) := by
   refine (colim_map_etaleGerm.{u, v} B s (separatedCompShriekMap B f g F).hom W w _).trans ?_
   refine congrArg (etaleGerm B Z.obj Z.property s _ W w) ?_
-  show ((fShriekFunctorIsoProperSupport.{u, v} B g).inv.app
+  change ((fShriekFunctorIsoProperSupport.{u, v} B g).inv.app
         ((fShriekFunctor.{u, v} B f).obj F)).hom.app (op W)
       (((properSupportFunctor.{u, max (u + 1) v} B g).map
         ((fShriekFunctorIsoProperSupport.{u, v} B f).inv.app F)).hom.app (op W)
@@ -498,17 +506,17 @@ public theorem etaleSection_ext
           etaleGerm B S hS (geometricPointOfEtalePoint B S hS U x) G.obj U
             (geometricPointOfEtalePointLift B S hS U x) b :=
         map_sub (ConcreteCategory.hom (colimit.ι (etaleStalkDiagram B S hS
-          (geometricPointOfEtalePoint B S hS U x) G.obj) (op ⟨U, _⟩))) a b
+          (geometricPointOfEtalePoint B S hS U x) G.obj) (op (Functor.elementsMk _ U _)))) a b
       rw [hs, ha, sub_self]
     obtain ⟨W', j, q', hq', hz⟩ := (etaleGerm_eq_zero_iff B S hS _ G.obj U _ (a - b)).1 h0
-    refine ⟨W', j, ?_, q'.1.base default, ?_⟩
-    · show G.obj.map j.op a = G.obj.map j.op b
+    refine ⟨W', j, ?_, q'.val.base default, ?_⟩
+    · change G.obj.map j.op a = G.obj.map j.op b
       rw [map_sub] at hz
       exact sub_eq_zero.1 hz
-    · have h1 : q'.1 ≫ (SmallEtale.toScheme B S hS).map j =
-          (geometricPointOfEtalePointLift B S hS U x).1 := congrArg Subtype.val hq'
-      have h2 : ((SmallEtale.toScheme B S hS).map j).base (q'.1.base default) =
-          (geometricPointOfEtalePointLift B S hS U x).1.base default :=
+    · have h1 : q'.val ≫ (SmallEtale.toScheme B S hS).map j =
+          (geometricPointOfEtalePointLift B S hS U x).val := congrArg Subtype.val hq'
+      have h2 : ((SmallEtale.toScheme B S hS).map j).base (q'.val.base default) =
+          (geometricPointOfEtalePointLift B S hS U x).val.base default :=
         congrArg (fun m : (geometricPointOfEtalePoint B S hS U x).source ⟶ _ =>
           m.base (default : ↥(geometricPointOfEtalePoint B S hS U x).source)) h1
       exact h2.trans (geometricPointOfEtalePointLift_base B S hS U x)
@@ -562,7 +570,7 @@ variable [IsSeparated (B.inclusion.map g)]
 over `W ×_Z Y`: it is finite over `W`, and `W ×_Z Y ⟶ W` is separated. -/
 public theorem isFiniteSupport_sepCompSupport (W : SmallEtale B Z.obj Z.property)
     (E : FiniteSupport B (f ≫ g) W) :
-    IsFiniteSupport B f (baseChange B g W) ((sepCompMap B f g W).base ⁻¹' E.1) := by
+    IsFiniteSupport B f (baseChange B g W) ((sepCompMap B f g W).base ⁻¹' E.val) := by
   obtain ⟨Zs, i, hi, hfin, hrange⟩ := E.property
   have : IsImmersion i := hi
   have : IsIso (sepCompInv B f g W) :=
@@ -590,12 +598,12 @@ public theorem isFiniteSupport_sepCompSupport (W : SmallEtale B Z.obj Z.property
     ext x
     constructor
     · rintro ⟨y, hy, rfl⟩
-      show (sepCompMap B f g W).base ((sepCompInv B f g W).base y) ∈ E.1
+      change (sepCompMap B f g W).base ((sepCompInv B f g W).base y) ∈ E.val
       rw [← Scheme.Hom.comp_apply, sepCompInv_sepCompMap]
       exact hy
     · intro hx
       refine ⟨_, hx, ?_⟩
-      show (sepCompInv B f g W).base ((sepCompMap B f g W).base x) = x
+      change (sepCompInv B f g W).base ((sepCompMap B f g W).base x) = x
       rw [← Scheme.Hom.comp_apply, sepCompMap_sepCompInv]
       rfl
 
@@ -610,13 +618,13 @@ variable (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max 
 /-- A section of `F` over `X_W` supported on a support finite over `W`, read on
 `X_{W ×_Z Y} = X_W`: the construction `c` of Stacks 0F79 on a generator. -/
 public def sepCompSection (W : SmallEtale B Z.obj Z.property) (E : FiniteSupport B (f ≫ g) W) :
-    supportedSections B X.obj X.property F (baseChange B (f ≫ g) W) E.1
+    supportedSections B X.obj X.property F (baseChange B (f ≫ g) W) E.val
         (finiteSupport_isLocallyClosed B _ W E) →+
       supportedSections B X.obj X.property F (baseChange B f (baseChange B g W))
-        (sepCompSupport B f g W E).1 (finiteSupport_isLocallyClosed B f _ _) :=
+        (sepCompSupport B f g W E).val (finiteSupport_isLocallyClosed B f _ _) :=
   supportedSectionsPullback B X.obj X.property F
-    ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.1
-    (finiteSupport_isLocallyClosed B _ W E) (sepCompSupport B f g W E).1
+    ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.val
+    (finiteSupport_isLocallyClosed B _ W E) (sepCompSupport B f g W E).val
     (finiteSupport_isLocallyClosed B f _ _) rfl
 
 /-- The construction `c` of Stacks 0F79 on a generator does not change its germs: the germ of
@@ -626,7 +634,7 @@ fibre of `g` is the germ of the section at the corresponding point of the geomet
 public theorem fiberStalkComponent_sepCompSection (s : GeometricPoint Z.obj)
     (W : SmallEtale B Z.obj Z.property) (w : (geometricPointFiber B Z.obj Z.property s).obj W)
     (E : FiniteSupport B (f ≫ g) W)
-    (a : supportedSections B X.obj X.property F (baseChange B (f ≫ g) W) E.1
+    (a : supportedSections B X.obj X.property F (baseChange B (f ≫ g) W) E.val
       (finiteSupport_isLocallyClosed B _ W E))
     (y : GeometricFiberPoint B g s) (x : GeometricFiberPoint B f (y.toGeometricPoint B g s)) :
     fiberStalkComponent.{u, max (u + 1) v} B f (y.toGeometricPoint B g s) F (baseChange B g W)
@@ -642,7 +650,7 @@ public theorem fiberStalkComponent_sepCompSection (s : GeometricPoint Z.obj)
   have hk : Topology.IsOpenEmbedding k.base := k.isOpenEmbedding
   have hcob : (finiteSupportOpen B f _ (sepCompSupport B f g W E) : Set _) =
       k.base ⁻¹' (finiteSupportOpen B (f ≫ g) W E : Set _) := by
-    show coborder ((sepCompMap B f g W).base ⁻¹' E.1) = k.base ⁻¹' coborder E.1
+    change coborder ((sepCompMap B f g W).base ⁻¹' E.val) = k.base ⁻¹' coborder E.val
     exact hk.coborder_preimage _
   have hpt : k.base (lf.base default) = lh.base default := by
     rw [← hl]
@@ -650,7 +658,7 @@ public theorem fiberStalkComponent_sepCompSection (s : GeometricPoint Z.obj)
   have hiff : HasFiberLift B f _ (baseChange B g W) (fiberPointElement B g s W w y)
       (sepCompSupport B f g W E) x ↔
       HasFiberLift B (f ≫ g) s W w E (compFiberPointOf B f g s y x) := by
-    show lf.base default ∈ (finiteSupportOpen B f _ (sepCompSupport B f g W E) : Set _) ↔
+    change lf.base default ∈ (finiteSupportOpen B f _ (sepCompSupport B f g W E) : Set _) ↔
       lh.base default ∈ (finiteSupportOpen B (f ≫ g) W E : Set _)
     rw [hcob, Set.mem_preimage, hpt]
   by_cases h : HasFiberLift B (f ≫ g) s W w E (compFiberPointOf B f g s y x)
@@ -659,13 +667,13 @@ public theorem fiberStalkComponent_sepCompSection (s : GeometricPoint Z.obj)
       fiberStalkComponent_of_hasFiberLift _ _ _ _ _ _ _ _ _ h]
     refine etaleGerm_map B X.obj X.property _ F.obj
       (supportOpenMap B X.obj X.property ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W)
-        E.1 (finiteSupport_isLocallyClosed B _ W E) (sepCompSupport B f g W E).1
+        E.val (finiteSupport_isLocallyClosed B _ W E) (sepCompSupport B f g W E).val
         (finiteSupport_isLocallyClosed B f _ _) rfl) _ _ ?_ a.val
     apply openObjectLift_ext
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (_ ≫ ·) (supportOpenMap_map B X.obj X.property
-      ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.1
-      (finiteSupport_isLocallyClosed B _ W E) (sepCompSupport B f g W E).1
+      ((smallEtaleBaseChange_compIso B X Y Z f g).val.hom.app W) E.val
+      (finiteSupport_isLocallyClosed B _ W E) (sepCompSupport B f g W E).val
       (finiteSupport_isLocallyClosed B f _ _) rfl)).trans ?_
     refine (Category.assoc _ _ _).symm.trans ?_
     refine (congrArg (· ≫ k) (openObjectLift_comp_ι _ _ _ _ _ _ _ _)).trans ?_
@@ -696,21 +704,21 @@ public theorem etaleSection_ext_baseChange
           (fiberPointElement B g s W w y) b) : a = b := by
   refine etaleSection_ext.{u, v} B Y.obj Y.property a b fun t ℓ => ?_
   let s : GeometricPoint Z.obj := t.map (B.inclusion.map g)
-  have hw : (ℓ.1 ≫ B.inclusion.map (pullback.fst W.obj.hom g)) ≫ B.inclusion.map W.obj.hom =
+  have hw : (ℓ.val ≫ B.inclusion.map (pullback.fst W.obj.hom g)) ≫ B.inclusion.map W.obj.hom =
       s.hom := by
     have hc : B.inclusion.map (pullback.fst W.obj.hom g) ≫ B.inclusion.map W.obj.hom =
         B.inclusion.map (pullback.snd W.obj.hom g) ≫ B.inclusion.map g :=
       functor_map_comp_eq_map_comp B.inclusion pullback.condition
-    refine (Category.assoc _ _ _).trans ((congrArg (ℓ.1 ≫ ·) hc).trans ?_)
+    refine (Category.assoc _ _ _).trans ((congrArg (ℓ.val ≫ ·) hc).trans ?_)
     refine (Category.assoc _ _ _).symm.trans ?_
-    exact congrArg (· ≫ B.inclusion.map g) ℓ.2
+    exact congrArg (· ≫ B.inclusion.map g) ℓ.property
   let w : (geometricPointFiber B Z.obj Z.property s).obj W :=
-    ⟨ℓ.1 ≫ B.inclusion.map (pullback.fst W.obj.hom g), hw⟩
+    ⟨ℓ.val ≫ B.inclusion.map (pullback.fst W.obj.hom g), hw⟩
   let y : GeometricFiberPoint B g s := ⟨t.hom, rfl⟩
   have hℓ : fiberPointElement B g s W w y = ℓ := by
     refine Subtype.ext (((IsPullback.of_hasPullback W.obj.hom g).map B.inclusion).hom_ext ?_ ?_)
     · exact fiberPointLift_comp_fst B g s W w y
-    · exact (fiberPointLift_comp_snd B g s W w y).trans ℓ.2.symm
+    · exact (fiberPointLift_comp_snd B g s W w y).trans ℓ.property.symm
   have hy := h s w y
   rw [hℓ] at hy
   exact hy
@@ -786,6 +794,10 @@ isomorphism. -/
 @[stacks 0F6T "part (2)"]
 public theorem fShriekCompIso_generator_of_isSeparated (W : SmallEtale B Z.obj Z.property)
     (E : FiniteSupport B (f ≫ g) W) (a : (finiteSupportDiagram B (f ≫ g) F W).obj E) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     properSupportSection B g ((fShriekFunctor.{u, v} B f).obj F) W
         (((fShriekFunctorIsoProperSupport.{u, v} B g).hom.app
           ((fShriekFunctor.{u, v} B f).obj F)).hom.app (op W)
@@ -799,6 +811,10 @@ public theorem fShriekCompIso_generator_of_isSeparated (W : SmallEtale B Z.obj Z
           ((finiteSupportPushforward.{u, max (u + 1) v} B f
             (fun _ => inferInstance)).val.obj F)).app (op (baseChange B g W)))
         (sepCompSection B f g F W E a) := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   refine etaleSection_ext_baseChange.{u, v} B g W _ _ fun s w y => ?_
   refine (etaleGerm_properSupportSection_fShriekFunctorIsoProperSupport_hom.{u, v} B g
     ((fShriekFunctor.{u, v} B f).obj F) s W w y _).trans ?_

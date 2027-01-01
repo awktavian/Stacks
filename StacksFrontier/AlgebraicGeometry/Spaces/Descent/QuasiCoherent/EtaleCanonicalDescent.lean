@@ -88,7 +88,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 to a family `(f i : Y i ⟶ X)` of algebraic spaces étale over `X`: the inverse images `(f i)^*M`,
 quasi-coherent by Stacks 03GA, with the canonical comparison of the two inverse images of `M` on
 each pairwise fibre product. -/
-def etaleCanonicalDescentDatum (M : Modules.{u, u} B S hS X.1 X.2)
+def etaleCanonicalDescentDatum (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) : DescentDatum B S hS Yi f where
   F i := (modulePullback B S hS (f i)).obj M
   quasicoherent i :=
@@ -107,7 +107,7 @@ def etaleCanonicalDescentDatum (M : Modules.{u, u} B S hS X.1 X.2)
 /-- The `i`-th component module of the canonical descent datum of an étale family is the inverse
 image of `M` along `f i`. -/
 @[simp]
-theorem etaleCanonicalDescentDatum_F (M : Modules.{u, u} B S hS X.1 X.2)
+theorem etaleCanonicalDescentDatum_F (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i : I) :
     (etaleCanonicalDescentDatum B S hS Yi f hf M hM).F i =
       (modulePullback B S hS (f i)).obj M :=
@@ -116,7 +116,7 @@ theorem etaleCanonicalDescentDatum_F (M : Modules.{u, u} B S hS X.1 X.2)
 /-- The pairwise isomorphism of the canonical descent datum of an étale family is the canonical
 comparison of the two inverse images of `M` to the pairwise fibre product. -/
 @[simp]
-theorem etaleCanonicalDescentDatum_transition (M : Modules.{u, u} B S hS X.1 X.2)
+theorem etaleCanonicalDescentDatum_transition (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (i j : I) :
     (etaleCanonicalDescentDatum B S hS Yi f hf M hM).transition i j =
       canonicalComparison (pairFst B S hS Yi f i j) (pairSnd B S hS Yi f i j) (f i) (f j)
@@ -126,7 +126,7 @@ theorem etaleCanonicalDescentDatum_transition (M : Modules.{u, u} B S hS X.1 X.2
 /-- The canonical descent datum of an étale family is the canonical descent datum of
 Stacks 04W5. -/
 theorem etaleCanonicalDescentDatum_eq
-    (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite) :
     etaleCanonicalDescentDatum B S hS Yi f hf M hM =
       canonicalDescentDatum B S hS Yi f M hM :=
   rfl
@@ -136,7 +136,7 @@ theorem etaleCanonicalDescentDatum_eq
 /-- A family of morphisms of the component modules of two canonical descent data of an étale
 family which is the family of inverse images of one morphism `φ` of quasi-coherent `𝒪_X`-modules
 commutes with the pairwise isomorphisms of those data. -/
-theorem etaleCanonicalDescentDatum_naturality (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem etaleCanonicalDescentDatum_naturality (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N)
     (a : ∀ i, (etaleCanonicalDescentDatum B S hS Yi f hf M hM).F i ⟶
       (etaleCanonicalDescentDatum B S hS Yi f hf N hN).F i)
@@ -152,7 +152,7 @@ theorem etaleCanonicalDescentDatum_naturality (M N : Modules.{u, u} B S hS X.1 X
 /-- The morphism of canonical descent data of an étale family induced by a morphism of
 quasi-coherent `𝒪_X`-modules: the inverse image of that morphism along each member of the
 family. -/
-def etaleCanonicalDescentHom (M N : Modules.{u, u} B S hS X.1 X.2)
+def etaleCanonicalDescentHom (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) :
     etaleCanonicalDescentDatum B S hS Yi f hf M hM ⟶
       etaleCanonicalDescentDatum B S hS Yi f hf N hN :=
@@ -163,7 +163,7 @@ def etaleCanonicalDescentHom (M N : Modules.{u, u} B S hS X.1 X.2)
 /-- The `i`-th component of the morphism of canonical descent data of an étale family induced by
 a morphism of quasi-coherent modules is the inverse image of that morphism along `f i`. -/
 @[simp]
-theorem etaleCanonicalDescentHom_app (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem etaleCanonicalDescentHom_app (M N : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) (i : I) :
     (etaleCanonicalDescentHom B S hS Yi f hf M N hM hN φ).app i =
       (modulePullback B S hS (f i)).map φ :=
@@ -171,7 +171,7 @@ theorem etaleCanonicalDescentHom_app (M N : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The morphism of canonical descent data of an étale family induced by an identity is an
 identity. -/
-theorem etaleCanonicalDescentHom_id (M : Modules.{u, u} B S hS X.1 X.2)
+theorem etaleCanonicalDescentHom_id (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) :
     etaleCanonicalDescentHom B S hS Yi f hf M M hM hM (𝟙 M) =
       𝟙 (etaleCanonicalDescentDatum B S hS Yi f hf M hM) :=
@@ -179,7 +179,7 @@ theorem etaleCanonicalDescentHom_id (M : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The morphism of canonical descent data of an étale family induced by a composite is the
 composite of the induced morphisms. -/
-theorem etaleCanonicalDescentHom_comp (M N P : Modules.{u, u} B S hS X.1 X.2)
+theorem etaleCanonicalDescentHom_comp (M N P : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) (hN : N.IsQuasicoherentOnSite)
     (hP : P.IsQuasicoherentOnSite) (φ : M ⟶ N) (ψ : N ⟶ P) :
     etaleCanonicalDescentHom B S hS Yi f hf M P hM hP (φ ≫ ψ) =
@@ -190,7 +190,7 @@ theorem etaleCanonicalDescentHom_comp (M N P : Modules.{u, u} B S hS X.1 X.2)
 /-- The morphism of canonical descent data of an étale family induced by a morphism of
 quasi-coherent modules is the one induced by it in Stacks 04W5. -/
 theorem etaleCanonicalDescentHom_eq
-    (M N : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite)
+    (M N : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite)
     (hN : N.IsQuasicoherentOnSite) (φ : M ⟶ N) :
     etaleCanonicalDescentHom B S hS Yi f hf M N hM hN φ =
       canonicalDescentHom B S hS Yi f M N hM hN φ :=
@@ -200,7 +200,7 @@ theorem etaleCanonicalDescentHom_eq
 `X`: it sends a quasi-coherent `𝒪_X`-module to its canonical descent datum `(M|_{Y i}, can)` of
 Stacks 04W5, and a morphism of modules to its inverse images along the members of the family. -/
 def etaleCanonicalDescentFunctor :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ DescentDatum B S hS Yi f where
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤ DescentDatum B S hS Yi f where
   obj M := etaleCanonicalDescentDatum B S hS Yi f hf M.obj M.property
   map {M N} φ :=
     etaleCanonicalDescentHom B S hS Yi f hf M.obj N.obj M.property N.property φ.hom
@@ -212,14 +212,14 @@ def etaleCanonicalDescentFunctor :
 /-- The canonical descent functor of an étale family sends a quasi-coherent module to its
 canonical descent datum. -/
 @[simp]
-theorem etaleCanonicalDescentFunctor_obj (M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :
+theorem etaleCanonicalDescentFunctor_obj (M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).obj M =
       etaleCanonicalDescentDatum B S hS Yi f hf M.obj M.property :=
   rfl
 
 /-- The image of a morphism of quasi-coherent modules under the canonical descent functor of an
 étale family is the morphism of canonical descent data it induces. -/
-theorem etaleCanonicalDescentFunctor_map {M N : QuasicoherentSheaves.{u, u} B S hS X.1 X.2}
+theorem etaleCanonicalDescentFunctor_map {M N : QuasicoherentSheaves.{u, u} B S hS X.obj X.property}
     (φ : M ⟶ N) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).map φ =
       etaleCanonicalDescentHom B S hS Yi f hf M.obj N.obj M.property N.property φ.hom :=
@@ -229,7 +229,7 @@ theorem etaleCanonicalDescentFunctor_map {M N : QuasicoherentSheaves.{u, u} B S 
 descent functor of an étale family. -/
 @[simp]
 theorem etaleCanonicalDescentFunctor_map_app
-    {M N : QuasicoherentSheaves.{u, u} B S hS X.1 X.2} (φ : M ⟶ N) (i : I) :
+    {M N : QuasicoherentSheaves.{u, u} B S hS X.obj X.property} (φ : M ⟶ N) (i : I) :
     ((etaleCanonicalDescentFunctor B S hS Yi f hf).map φ).app i =
       (modulePullback B S hS (f i)).map φ.hom :=
   etaleCanonicalDescentHom_app B S hS Yi f hf M.obj N.obj M.property N.property φ.hom i
@@ -237,7 +237,7 @@ theorem etaleCanonicalDescentFunctor_map_app
 /-- The canonical descent functor of an étale family agrees on objects with the canonical
 descent functor of Stacks 04W5. -/
 theorem etaleCanonicalDescentFunctor_obj_eq
-    (M : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) :
+    (M : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).obj M =
       (canonicalDescentFunctor B S hS Yi f).obj M :=
   etaleCanonicalDescentDatum_eq B S hS Yi f hf M.obj M.property
@@ -248,11 +248,11 @@ theorem etaleCanonicalDescentFunctor_obj_eq
 over `X` is effective when it is isomorphic to the canonical descent datum of a quasi-coherent
 `𝒪_X`-module. -/
 def IsEtaleEffective (D : DescentDatum B S hS Yi f) : Prop :=
-  ∃ (M : Modules.{u, u} B S hS X.1 X.2) (hM : M.IsQuasicoherentOnSite),
+  ∃ (M : Modules.{u, u} B S hS X.obj X.property) (hM : M.IsQuasicoherentOnSite),
     Nonempty (D ≅ etaleCanonicalDescentDatum B S hS Yi f hf M hM)
 
 /-- A canonical descent datum of an étale family is effective. -/
-theorem isEtaleEffective_etaleCanonicalDescentDatum (M : Modules.{u, u} B S hS X.1 X.2)
+theorem isEtaleEffective_etaleCanonicalDescentDatum (M : Modules.{u, u} B S hS X.obj X.property)
     (hM : M.IsQuasicoherentOnSite) :
     IsEtaleEffective B S hS Yi f hf (etaleCanonicalDescentDatum B S hS Yi f hf M hM) :=
   ⟨M, hM, ⟨Iso.refl _⟩⟩
@@ -281,7 +281,7 @@ theorem isEtaleEffective_iff_essImage (D : DescentDatum B S hS Yi f) :
 This is the faithfulness half of Stacks 04W6, with no hypothesis beyond the covering: a morphism
 of `𝒪_X`-modules is determined by its inverse images along an étale covering. -/
 theorem faithful_etaleCanonicalDescentFunctor_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).Faithful where
   map_injective {M N} φ ψ h := by
     refine ObjectProperty.hom_ext _ (modulePullback_map_injective_of_isEtaleCovering B S hS Yi f
@@ -295,10 +295,10 @@ theorem faithful_etaleCanonicalDescentFunctor_of_isEtaleCovering
 /-- **The canonical descent functor of a Zariski covering of an algebraic space is faithful**, a
 Zariski covering being an étale covering by Stacks 0DF1. -/
 theorem faithful_etaleCanonicalDescentFunctor_of_isZariskiCovering
-    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsZariskiCovering B S hS I (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     (etaleCanonicalDescentFunctor B S hS Yi f hf).Faithful :=
   faithful_etaleCanonicalDescentFunctor_of_isEtaleCovering B S hS Yi f hf
-    (isEtaleCovering_of_isZariskiCovering B S hS X.2 (fun i => (Yi i).2) hcov)
+    (isEtaleCovering_of_isZariskiCovering B S hS X.property (fun i => (Yi i).property) hcov)
 
 end AlgebraicGeometry.Space.QuasiCoherentDescent
 

@@ -368,7 +368,7 @@ variable {B S hS p} {c : AffineChart S}
 public abbrev ring (P : ChartedObject B S hS p c) : Type u := P.obj.alg.carrier
 
 /-- The object `x` of the fibred category, as an object of the ambient category. -/
-public abbrev point (P : ChartedObject B S hS p c) : X := P.obj.obj.1
+public abbrev point (P : ChartedObject B S hS p c) : X := P.obj.obj.val
 
 /-- The naive cotangent complex `NL_{A/Λ}` of a charted object, in `D(A)`. -/
 public abbrev naiveCotangent (P : ChartedObject B S hS p c) :
@@ -378,32 +378,34 @@ public abbrev naiveCotangent (P : ChartedObject B S hS p c) :
 /-- The tangent functor `T_x` of a charted object. -/
 public abbrev tangent (P : ChartedObject B S hS p c) (hp : p.IsFiberedInGroupoids)
     (hRS : SatisfiesRSStar B S hS p hp) :
-    TangentFunctorData P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point P.obj.obj.2 :=
-  tangentFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point P.obj.obj.2 hp hRS
+    TangentFunctorData P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
+      P.obj.obj.property :=
+  tangentFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point P.obj.obj.property hp hRS
 
 /-- The functor `Inf_x` of infinitesimal automorphisms of a charted object. -/
 public abbrev infAut (P : ChartedObject B S hS p c) (hp : p.IsFiberedInGroupoids)
     (hRS : SatisfiesRSStar B S hS p hp) :
     InfinitesimalAutomorphismFunctorData P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p
-      P.point P.obj.obj.2 hp :=
+      P.point P.obj.obj.property hp :=
   infinitesimalAutomorphismFunctor P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-    P.obj.obj.2 hp hRS
+    P.obj.obj.property hp hRS
 
 /-- The isomorphism classes of lifts of `x` over the trivial square-zero extension `A[M]`,
 which are the values of the tangent functor. -/
 public abbrev liftClasses (P : ChartedObject B S hS p c) (M : SiteModule P.ring B) : Type _ :=
   squareZeroLiftClasses P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point
-    P.obj.obj.2 M
+    P.obj.obj.property M
 
 /-- A lift of `x` over the trivial square-zero extension `A[M]`. -/
 public abbrev liftOver (P : ChartedObject B S hS p c) (M : SiteModule P.ring B) : Type _ :=
-  (Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.2 ≫
+  (Under.post p).Fiber (Under.mk (eqToHom P.obj.obj.property ≫
     squareZeroArrow P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem M))
 
 /-- The trivial lift of `x` over `A[M]`, whose automorphisms are the values of `Inf_x`. -/
 public abbrev trivialLift (P : ChartedObject B S hS p c) (hp : p.IsFiberedInGroupoids)
     (M : SiteModule P.ring B) : P.liftOver M :=
-  trivialDeformation P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point P.obj.obj.2 hp M
+  trivialDeformation P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem p P.point P.obj.obj.property
+    hp M
 
 /-- `Spec A[M]`, as an object over `S` in the site. -/
 public abbrev squareZeroBase (P : ChartedObject B S hS p c) (M : SiteModule P.ring B) :
@@ -441,8 +443,8 @@ public def IsSquareZeroLiftBaseChange {P Q : ChartedObject B S hS p c}
     Quotient.mk _ a' = a ∧ Quotient.mk _ b' = b ∧
       ∃ g : Q.squareZeroBase N ⟶ P.squareZeroBase M,
         IsSquareZeroBaseMap f ψ g ∧
-          ∃ φ : b'.1.right ⟶ a'.1.right,
-            p.IsStronglyCartesian g φ ∧ b'.1.hom ≫ φ = h.objMap ≫ a'.1.hom
+          ∃ φ : b'.val.right ⟶ a'.val.right,
+            p.IsStronglyCartesian g φ ∧ b'.val.hom ≫ φ = h.objMap ≫ a'.val.hom
 
 /-- The transition of Stacks 07YA on infinitesimal automorphisms across a ring map: a
 cartesian arrow exhibiting the trivial lift of `y` over `C[N]` as the pullback of the trivial
@@ -455,10 +457,10 @@ public def IsInfinitesimalAutomorphismBaseChange {P Q : ChartedObject B S hS p c
     (θ' : Q.trivialLift hp N ⟶ Q.trivialLift hp N) : Prop :=
   ∃ g : Q.squareZeroBase N ⟶ P.squareZeroBase M,
     IsSquareZeroBaseMap f ψ g ∧
-      ∃ ρ : (Q.trivialLift hp N).1.right ⟶ (P.trivialLift hp M).1.right,
+      ∃ ρ : (Q.trivialLift hp N).val.right ⟶ (P.trivialLift hp M).val.right,
         p.IsStronglyCartesian g ρ ∧
-          (Q.trivialLift hp N).1.hom ≫ ρ = h.objMap ≫ (P.trivialLift hp M).1.hom ∧
-            θ'.1.right ≫ ρ = ρ ≫ θ.1.right
+          (Q.trivialLift hp N).val.hom ≫ ρ = h.objMap ≫ (P.trivialLift hp M).val.hom ∧
+            θ'.val.right ≫ ρ = ρ ≫ θ.val.right
 
 end BaseChange
 
@@ -588,7 +590,7 @@ public structure NaiveObstructionTheory (hp : p.IsFiberedInGroupoids)
         (differentialsModule c.ring P.ring)))),
     tangentMap P (differentialsSiteModule c.ring P.ring B hΩ)
         (canonicalDeformationElement c.ring P.ring B S hS P.obj.alg.toScheme P.obj.alg.mem
-          p P.point P.obj.obj.2 hp hRS hΩ c.immersion P.factorization).element =
+          p P.point P.obj.obj.property hp hRS hΩ c.immersion P.factorization).element =
       ShiftedHom.mk₀ (0 : ℤ) rfl
         (xi P ≫ naiveCotangentToDifferentials c.ring P.ring)
   /-- Condition (v): for a deformation situation `(x, A' ⟶ A)` the object `x` lifts over

@@ -42,11 +42,10 @@ exact as well.
 
 Only an *isomorphism* is produced, not a `PreservesColimitsOfShape` instance: identifying the
 cocone legs as well would be needed for that, and the consumers below ask for no more than the
-isomorphism, every property of objects in sight being closed under isomorphism. The repository
-already has the leg-compatible statement for a countable index type, in
-`StacksFrontier/Algebra/Homology/DerivedCategory/Coproducts.lean`, and a version for an arbitrary
-index type that is not exported; the index type needed for Brown representability is the morphism
-universe of the derived category, which is not countable.
+isomorphism, every property of objects in sight being closed under isomorphism. The
+leg-compatible statement is Mathlib's instance
+`ShortComplex.instPreservesColimitsOfShapeHomologyFunctor` (under `HasExactColimitsOfShape`), and
+`Stacks.HomologyColimit.preservesColimitsOfShape_homologyFunctor` for cochain complexes.
 
 ## References
 
@@ -140,18 +139,6 @@ section
 variable (A)
 variable {J : Type w} [HasCoproductsOfShape J A]
 
-omit [Abelian A] in
-/-- The degree-`n` short complex of a cochain complex commutes with direct sums: direct sums of
-complexes are computed degreewise, and direct sums of short complexes componentwise. -/
-theorem preservesColimitsOfShape_shortComplexFunctor [HasZeroMorphisms A] (n : ℤ) :
-    PreservesColimitsOfShape (Discrete J)
-      (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) n) :=
-  ⟨fun {D} => by
-    have h := fun i => isColimitOfPreserves (HomologicalComplex.eval A (ComplexShape.up ℤ) i)
-      (colimit.isColimit D)
-    exact preservesColimit_of_preserves_colimit_cocone (colimit.isColimit D)
-      (ShortComplex.isColimitOfIsColimitπ _ (h _) (h _) (h _))⟩
-
 variable [(colim (J := Discrete J) (C := A)).PreservesHomology]
 
 /-- **Cohomology commutes with direct sums of cochain complexes** — Grothendieck's axiom AB4 in
@@ -159,7 +146,6 @@ the form `Hⁿ(⨁ⱼ Kⱼ) ≅ ⨁ⱼ Hⁿ(Kⱼ)`. -/
 def isoCoproductHomologyCochainComplex (C : J → CochainComplex A ℤ) (n : ℤ) :
     (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n).obj (∐ C) ≅
       ∐ fun j => (HomologicalComplex.homologyFunctor A (ComplexShape.up ℤ) n).obj (C j) :=
-  letI _ := preservesColimitsOfShape_shortComplexFunctor A (J := J) n
   (ShortComplex.homologyFunctor A).mapIso
       ((isColimitOfPreserves (HomologicalComplex.shortComplexFunctor A (ComplexShape.up ℤ) n)
         (colimit.isColimit (Discrete.functor C))).coconePointUniqueUpToIso

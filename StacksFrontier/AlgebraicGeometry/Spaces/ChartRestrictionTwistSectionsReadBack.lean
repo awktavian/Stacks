@@ -99,7 +99,7 @@ attribute [local instance] Stacks.SheafInternalHom.schemeMonoidalCategory
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : AlgebraicSpaces B S hS)
-  (L : Modules.{u, u} B S hS X.1 X.2) [IsInvertibleModule X L]
+  (L : Modules.{u, u} B S hS X.obj X.property) [IsInvertibleModule X L]
 
 /-- **The restriction to an étale chart of a twist `𝓕 ⊗ L^{⊗ k}`, with the chart side in the
 monoidal spelling.**  This is
@@ -109,11 +109,12 @@ monoidal spelling.**  This is
 
 The monoidal spelling is the one `Stacks.Ample.tensorPowModule` and the global-generation
 statements of Stacks 01Q3 are written in. -/
-def chartRestrictionSchemeModuleTensorPowModuleIso (A : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (k : ℤ) :
+def chartRestrictionSchemeModuleTensorPowModuleIso (A : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (k : ℤ) :
     chartRestrictionSchemeModule B S hS X
         (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-          (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L k)) A ≅
+          (structureSheaf B S hS X.obj X.property)).obj F).obj
+              (intTensorPowModule B S hS X L k)) A ≅
       chartRestrictionSchemeModule B S hS X F A ⊗
         Stacks.Ample.tensorPowModule (chartScheme A)
           (chartRestrictionSchemeModule B S hS X L A) k :=
@@ -127,10 +128,11 @@ def chartRestrictionSchemeModuleTensorPowModuleIso (A : SmallEtale B S hS X.1)
 /-- The global section of `(𝓕|_A) ⊗ (L|_A)^{⊗ k}` induced by a section of `𝓕 ⊗ L^{⊗ k}` over the
 étale chart `A`: the chart restriction of the section, read through
 `AlgebraicGeometry.Space.chartRestrictionSchemeModuleTensorPowModuleIso`. -/
-def chartTwistTopSection (A : SmallEtale B S hS X.1) (F : Modules.{u, u} B S hS X.1 X.2)
+def chartTwistTopSection (A : SmallEtale B S hS X.obj) (F : Modules.{u, u} B S hS X.obj X.property)
     [F.IsQuasicoherentOnSite] (k : ℤ)
     (s : (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L k)).val.obj
+      (structureSheaf B S hS X.obj X.property)).obj F).obj
+          (intTensorPowModule B S hS X L k)).val.obj
         (op A)) :
     Γ(chartRestrictionSchemeModule B S hS X F A ⊗
       Stacks.Ample.tensorPowModule (chartScheme A)
@@ -144,8 +146,8 @@ a section of `𝓕 ⊗ L^{⊗ k}` over the étale chart `A`.**
 The comparison of the two readings of the twist is an isomorphism, so bijective on sections over
 `⊤`, and every global section of a chart restriction comes from a section over the chart
 (`AlgebraicGeometry.Space.surjective_chartRestrictionTopSection`). -/
-theorem surjective_chartTwistTopSection (A : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (k : ℤ) :
+theorem surjective_chartTwistTopSection (A : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (k : ℤ) :
     Function.Surjective (chartTwistTopSection B S hS X L A F k) := by
   have hiso : Function.Surjective
       ((chartRestrictionSchemeModuleTensorPowModuleIso B S hS X L A F k).hom.app ⊤) :=
@@ -154,13 +156,14 @@ theorem surjective_chartTwistTopSection (A : SmallEtale B S hS X.1)
   exact hiso.comp (surjective_chartRestrictionTopSection B S hS X _ A)
 
 /-- The existence form of `AlgebraicGeometry.Space.surjective_chartTwistTopSection`. -/
-theorem exists_chartTwistSection (A : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (k : ℤ)
+theorem exists_chartTwistSection (A : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (k : ℤ)
     (t : Γ(chartRestrictionSchemeModule B S hS X F A ⊗
       Stacks.Ample.tensorPowModule (chartScheme A)
         (chartRestrictionSchemeModule B S hS X L A) k, ⊤)) :
     ∃ s : (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L k)).val.obj
+      (structureSheaf B S hS X.obj X.property)).obj F).obj
+          (intTensorPowModule B S hS X L k)).val.obj
         (op A),
       chartTwistTopSection B S hS X L A F k s = t :=
   surjective_chartTwistTopSection B S hS X L A F k t
@@ -173,13 +176,14 @@ back as sections over the chart.**  For `σ` a family of global sections of
 This is the shape in which Stacks 01Q3 (7) — here
 `Stacks.AmpleLocalGeneration.isEventuallyGloballyGenerated_of_isAmple` — hands its output to the
 proof of Stacks 0GUT; the index type is unchanged, so its finiteness is carried along. -/
-theorem exists_chartTwistSections_of_generatingSections (A : SmallEtale B S hS X.1)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite] (k : ℤ)
+theorem exists_chartTwistSections_of_generatingSections (A : SmallEtale B S hS X.obj)
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite] (k : ℤ)
     (σ : (chartRestrictionSchemeModule B S hS X F A ⊗
       Stacks.Ample.tensorPowModule (chartScheme A)
         (chartRestrictionSchemeModule B S hS X L A) k).GeneratingSections) :
     ∃ s : σ.I → (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-      (structureSheaf B S hS X.1 X.2)).obj F).obj (intTensorPowModule B S hS X L k)).val.obj
+      (structureSheaf B S hS X.obj X.property)).obj F).obj
+          (intTensorPowModule B S hS X L k)).val.obj
         (op A),
       ∀ i, chartTwistTopSection B S hS X L A F k (s i) = (σ.s i).eval (op ⊤) :=
   let ⟨g, hg⟩ := (surjective_chartTwistTopSection B S hS X L A F k).hasRightInverse
@@ -201,9 +205,9 @@ Ampleness of `L|_A` is taken as a hypothesis rather than derived: it is what rel
 of `L` supplies on a chart lying over an affine chart of the target, through
 `AlgebraicGeometry.Space.isAmple_chartRestrictionSchemeModule_of_isRelativelyAmple`, and the
 chart has to come from such a square for it to hold at all. -/
-theorem exists_generatingSections_chartTwistSections_of_isAmple (A : SmallEtale B S hS X.1)
+theorem exists_generatingSections_chartTwistSections_of_isAmple (A : SmallEtale B S hS X.obj)
     (hamp : Stacks.Ample.IsAmple (chartScheme A) (chartRestrictionSchemeModule B S hS X L A))
-    (F : Modules.{u, u} B S hS X.1 X.2) [hFqc : F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [hFqc : F.IsQuasicoherentOnSite]
     (hFft : SheafOfModules.IsFiniteTypeOnSite F) :
     ∃ n₀ : ℤ, ∀ n : ℤ, n₀ ≤ n →
       ∃ σ : (chartRestrictionSchemeModule B S hS X F A ⊗
@@ -211,7 +215,7 @@ theorem exists_generatingSections_chartTwistSections_of_isAmple (A : SmallEtale 
             (chartRestrictionSchemeModule B S hS X L A) n).GeneratingSections,
         Finite σ.I ∧
           ∃ s : σ.I → (((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
-            (structureSheaf B S hS X.1 X.2)).obj F).obj
+            (structureSheaf B S hS X.obj X.property)).obj F).obj
               (intTensorPowModule B S hS X L n)).val.obj (op A),
             ∀ i, chartTwistTopSection B S hS X L A F n (s i) = (σ.s i).eval (op ⊤) := by
   have hqc : (chartRestrictionSchemeModule B S hS X F A).IsQuasicoherent :=

@@ -84,7 +84,7 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 of the members gives the identity.**  The site is an induced category, so the equation is the
 equation of the underlying morphisms of charts of `X`, where it is functoriality of the étale
 restriction along the member morphism. -/
-theorem memberDiagHom_id {i : I} (V : SmallEtale B S hS (Yi i).1) :
+theorem memberDiagHom_id {i : I} (V : SmallEtale B S hS (Yi i).obj) :
     memberDiagHom B S hS Yi f hf (𝟙 V) = 𝟙 (memberPair B S hS Yi f hf i V) :=
   InducedCategory.hom_ext ((smallEtalePostcomp B S hS (f i) (hf i)).map_id V)
 
@@ -94,7 +94,7 @@ members.**  On objects it is
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberDiagHom`; the two laws are `.memberDiagHom_id`
 and `.memberDiagHom_comp`. -/
 def memberDiagFunctor (i : I) :
-    SmallEtale B S hS (Yi i).1 ⥤ MemberSite B S hS Yi f hf where
+    SmallEtale B S hS (Yi i).obj ⥤ MemberSite B S hS Yi f hf where
   obj V := memberPair B S hS Yi f hf i V
   map g := memberDiagHom B S hS Yi f hf g
   map_id V := memberDiagHom_id B S hS Yi f hf V
@@ -102,12 +102,12 @@ def memberDiagFunctor (i : I) :
 
 /-- The functor of the charts of one member sends a chart to the corresponding object of the site
 of the charts of the members. -/
-theorem memberDiagFunctor_obj (i : I) (V : SmallEtale B S hS (Yi i).1) :
+theorem memberDiagFunctor_obj (i : I) (V : SmallEtale B S hS (Yi i).obj) :
     (memberDiagFunctor B S hS Yi f hf i).obj V = memberPair B S hS Yi f hf i V := rfl
 
 /-- The functor of the charts of one member reads a morphism of charts of that member as a
 morphism of the site of the charts of the members. -/
-theorem memberDiagFunctor_map (i : I) {W V : SmallEtale B S hS (Yi i).1} (a : W ⟶ V) :
+theorem memberDiagFunctor_map (i : I) {W V : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V) :
     (memberDiagFunctor B S hS Yi f hf i).map a = memberDiagHom B S hS Yi f hf a := rfl
 
 /-- **Two morphisms of charts of one member with a common composite have a common composite when
@@ -115,7 +115,7 @@ read as morphisms of the site of the charts of the members.**  This is the commu
 compatible family on a sieve of the site is read at, so that the compatibility of such a family
 restricted to the arrows inside one member is the compatibility of the original family at the
 morphisms of the site those arrows produce. -/
-theorem memberDiagHom_comp_congr {i : I} {Z Y₁ Y₂ V : SmallEtale B S hS (Yi i).1}
+theorem memberDiagHom_comp_congr {i : I} {Z Y₁ Y₂ V : SmallEtale B S hS (Yi i).obj}
     (g₁ : Z ⟶ Y₁) (g₂ : Z ⟶ Y₂) (a₁ : Y₁ ⟶ V) (a₂ : Y₂ ⟶ V) (h : g₁ ≫ a₁ = g₂ ≫ a₂) :
     memberDiagHom B S hS Yi f hf g₁ ≫ memberDiagHom B S hS Yi f hf a₁ =
       memberDiagHom B S hS Yi f hf g₂ ≫ memberDiagHom B S hS Yi f hf a₂ :=
@@ -125,7 +125,7 @@ theorem memberDiagHom_comp_congr {i : I} {Z Y₁ Y₂ V : SmallEtale B S hS (Yi 
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 variable (D : DescentDatum B S hS Yi f)
   (hL : MemberAbLaws B S hS Yi f hf (fun p => ↥(memberDatumObj B S hS Yi f hf D p))
@@ -140,7 +140,7 @@ variable (D : DescentDatum B S hS Yi f)
 the sections of the component module at that member.**  This is
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberFunctorOfLawsV_obj_memberPair` read through
 the functor of the charts of that member, at an arbitrary object of the opposite site. -/
-theorem memberDiagRestrict_obj (i : I) (W : (SmallEtale B S hS (Yi i).1)ᵒᵖ) :
+theorem memberDiagRestrict_obj (i : I) (W : (SmallEtale B S hS (Yi i).obj)ᵒᵖ) :
     ((memberDiagFunctor B S hS Yi f hf i).op ⋙
         memberFunctorOfLawsV B S hS Yi f hf hL).obj W =
       (D.F i).val.presheaf.obj W := rfl
@@ -150,7 +150,7 @@ a chart of a member, with an abelian group mapping in, are one type.**  The shea
 presheaf of abelian groups is the sheaf condition of every `CategoryTheory.coyoneda` reading of
 it, so this is the identification a family of sections on a sieve of the charts of the members is
 read as a family of sections of the component module along. -/
-theorem memberDiagSect_type (E : AddCommGrpCat.{u}) (i : I) (W : SmallEtale B S hS (Yi i).1) :
+theorem memberDiagSect_type (E : AddCommGrpCat.{u}) (i : I) (W : SmallEtale B S hS (Yi i).obj) :
     (memberFunctorOfLawsV B S hS Yi f hf hL ⋙ coyoneda.obj (Opposite.op E)).obj
         (Opposite.op (memberPair B S hS Yi f hf i W)) =
       ((D.F i).val.presheaf ⋙ coyoneda.obj (Opposite.op E)).obj (Opposite.op W) := rfl
@@ -158,7 +158,7 @@ theorem memberDiagSect_type (E : AddCommGrpCat.{u}) (i : I) (W : SmallEtale B S 
 /-- `.memberDiagSect_type` with the abelian group hom written out, which is the spelling a
 consumer holding a section of the component module meets. -/
 theorem memberDiagSect_type' (E : AddCommGrpCat.{u}) (i : I)
-    (W : SmallEtale B S hS (Yi i).1) :
+    (W : SmallEtale B S hS (Yi i).obj) :
     (E ⟶ (memberFunctorOfLawsV B S hS Yi f hf hL).obj
         (Opposite.op (memberPair B S hS Yi f hf i W))) =
       (E ⟶ (D.F i).val.presheaf.obj (Opposite.op W)) := rfl

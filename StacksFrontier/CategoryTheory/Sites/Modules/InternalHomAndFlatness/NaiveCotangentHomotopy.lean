@@ -368,10 +368,10 @@ theorem tensorHomotopyOfSquare_conormalToTensorApp (X : Cᵒᵖ)
   change (kernelIdeal φ₂ X).toCotangent (subOfSquare φ₁ φ₂ ψ ψ' β hsq hsq' X (c : A₁.obj X)) =
     (kernelIdeal φ₂ X).toCotangent
         ⟨ψ.app X (c : A₁.obj X),
-          kernelIdeal_le_comap_square φ₁ φ₂ ψ β hsq X c.2⟩ -
+          kernelIdeal_le_comap_square φ₁ φ₂ ψ β hsq X c.property⟩ -
       (kernelIdeal φ₂ X).toCotangent
         ⟨ψ'.app X (c : A₁.obj X),
-          kernelIdeal_le_comap_square φ₁ φ₂ ψ' β hsq' X c.2⟩
+          kernelIdeal_le_comap_square φ₁ φ₂ ψ' β hsq' X c.property⟩
   rw [← map_sub]
   exact congrArg (kernelIdeal φ₂ X).toCotangent (Subtype.ext rfl)
 

@@ -60,7 +60,7 @@ point of the target. -/
 theorem exists_open_geometricIrreducibleComponentCount_constant {X Y : Scheme.{u}} (f : X ⟶ Y)
     [LocallyOfFiniteType f] [QuasiCompact f] (y : Y) :
     ∃ V : Opens (↑(closure ({y} : Set Y))), Nonempty V ∧
-      ∃ n : ℕ∞, ∀ z : V, geometricIrreducibleComponentCount f z.1.1 = n :=
+      ∃ n : ℕ∞, ∀ z : V, geometricIrreducibleComponentCount f z.val.val = n :=
   exists_open_geometricIrreducibleComponentCount_eq
     irreducibleComponentsLowerBoundAfterShrinking geometricallyIrreducibleAfterShrinking f y
 

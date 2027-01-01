@@ -302,7 +302,6 @@ variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V]
   (b : Module.Basis (Fin (Module.finrank k V)) k V)
 
 attribute [local instance] isInvertible_tautologicalModule globalSectionsModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The invertible module `𝒪(1,1)` on the source** of the parametrisation, for the two
 projections to `𝐏(V)`. -/
@@ -395,7 +394,6 @@ variable (k V : Type u) [Field k] [AddCommGroup V] [Module k V]
   (b : Module.Basis (Fin (Module.finrank k V)) k V)
 
 attribute [local instance] isInvertible_tautologicalModule globalSectionsModule
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- **The parameter vector of a value of the parameters.** The coordinates of
 `(c, u, u', w, h)` arranged along

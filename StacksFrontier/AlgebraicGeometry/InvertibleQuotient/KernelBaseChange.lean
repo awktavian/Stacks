@@ -257,7 +257,7 @@ theorem mono_modulePullback_map_kernel_ι_of_isSplitEpi_stalk
   set SY := AlgebraicGeometry.SheafOfModules.stalkFunctor (structureSheafRing Y) (f.hom.base x)
     with hSY
   set BC := stalkBaseChange f x with hBC
-  show Mono (BC.map (SY.map (kernel.ι q)))
+  change Mono (BC.map (SY.map (kernel.ι q)))
   rw [← kernelComparison_comp_ι q SY, BC.map_comp]
   have : PreservesLimit (parallelPair (SY.map q) 0) BC :=
     Stacks.preservesLimit_parallelPair_zero_of_isSplitEpi BC (SY.map q)
@@ -278,7 +278,7 @@ injective. -/
 theorem mono_pullback_map_kernel_ι (E : X.Modules) (Q : InvertibleQuotient X E) :
     Mono ((Scheme.Modules.pullback g).map (kernel.ι Q.q)) := by
   have hq : Epi Q.q := Q.epi
-  have hinv : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 Q.L :=
+  have hinv : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property Q.L :=
     (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mpr Q.invertible
   exact Stacks.RingedSpace.mono_modulePullback_map_kernel_ι_of_isSplitEpi_stalk
     g.toLRSHom.toShHom Q.q

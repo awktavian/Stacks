@@ -77,7 +77,7 @@ theorem HasMonomorphicFieldRepresentative.hasFiniteRelationFiberAtEveryEtaleChar
   intro U φ a b hφ ha hb
   have hUalg : IsAlgebraicSpace B S hS (yoneda.obj U) := isAlgebraicSpace_yoneda B S hS U
   let D : PointsFibresDiagram B S hS :=
-    { W := pullback φ φ
+    { W := Limits.pullback φ φ
       Z := yoneda.obj U
       X := yoneda.obj U
       Y := F
@@ -94,11 +94,11 @@ theorem HasMonomorphicFieldRepresentative.hasFiniteRelationFiberAtEveryEtaleChar
     isQuasiFiniteAt_of_isLocallyQuasiFinite B S hS hUalg
       (isLocallyQuasiFinite_of_isEtale' B S hS hφ) b
   have hcomm : pointsMap B S hS D.X D.f a = pointsMap B S hS D.Z D.g b := by
-    show pointsMap B S hS (yoneda.obj U) φ a = pointsMap B S hS (yoneda.obj U) φ b
+    change pointsMap B S hS (yoneda.obj U) φ a = pointsMap B S hS (yoneda.obj U) φ b
     rw [ha, hb]
   have hy : HasMonomorphicFieldRepresentative B S hS D.Y
       (pointsMap B S hS D.X D.f a) := by
-    show HasMonomorphicFieldRepresentative B S hS F (pointsMap B S hS (yoneda.obj U) φ a)
+    change HasMonomorphicFieldRepresentative B S hS F (pointsMap B S hS (yoneda.obj U) φ a)
     rw [ha]
     exact h
   exact finite_fibrePoints_of_mono_of_isQuasiFiniteAt D a b hcomm hy hqf

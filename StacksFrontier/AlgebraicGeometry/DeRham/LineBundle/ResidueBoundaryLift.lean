@@ -45,6 +45,10 @@ This file carries this out.
 * [Stacks Project, Section 0FU3](https://stacks.math.columbia.edu/tag/0FU3)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory ComplexShape Opposite TopologicalSpace AlgebraicGeometry
@@ -141,7 +145,7 @@ theorem Situation.residueBaseSequence_res_f_natCast (p : ℕ) :
         (HomologicalComplex.extendXIso (Scheme.Hom.deRhamComplex D.f) embeddingUpNat (i := p)
           (show embeddingUpNat.f p = ((p + 1 : ℕ) : ℤ) + -1 by
             simp only [embeddingUpNat_f]; omega)).inv := by
-  show (HomologicalComplex.extendMap D.residueBaseMap embeddingUpNat).f ((p + 1 : ℕ) : ℤ) ≫
+  change (HomologicalComplex.extendMap D.residueBaseMap embeddingUpNat).f ((p + 1 : ℕ) : ℤ) ≫
       (CochainComplex.desuspendExtendIso (Scheme.Hom.deRhamComplex D.f)).hom.f
         ((p + 1 : ℕ) : ℤ) = _
   refine (congrArg (· ≫ _) (HomologicalComplex.extendMap_f D.residueBaseMap embeddingUpNat
@@ -173,6 +177,41 @@ private theorem zero_heq_of_eq {R : Sheaf (Opens.grothendieckTopology D.X.carrie
   subst h
   rfl
 
+/-- `Stacks.LineBundle.Situation.residueShiftF_mul` in a pair of nonnegative degrees. -/
+theorem Situation.residueShiftF_mul_of_nonneg (m i : ℤ) (hm : 0 ≤ m) (hi : 0 ≤ i)
+    (U : D.X.Opensᵒᵖ)
+    (y : (D.weightZeroDifferentialGradedAlgebra.complex.X (m + 1)).val.obj U)
+    (a : ((deRhamDifferentialGradedAlgebra (Scheme.Hom.deRhamAlgebras D.f)
+      (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f))).complex.X i).val.obj U) :
+    (D.residueShiftF (m + i)).val.app U
+        (_root_.SheafOfModules.castHom D.weightZeroDifferentialGradedAlgebra.complex.X
+          (add_right_comm m 1 i) U
+          ((D.weightZeroDifferentialGradedAlgebra.mul (m + 1) i).app U y
+            ((D.weightZeroDifferentialGradedAlgebraInclusion.toHomologicalComplex.f i).val.app U
+              a))) =
+      ((deRhamDifferentialGradedAlgebra (Scheme.Hom.deRhamAlgebras D.f)
+        (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f))).mul m i).app U
+          ((D.residueShiftF m).val.app U y) a := by
+  obtain ⟨p, rfl⟩ := Int.eq_ofNat_of_zero_le hm
+  obtain ⟨q, rfl⟩ := Int.eq_ofNat_of_zero_le hi
+  obtain ⟨b, hb, y', hy⟩ := D.exists_heq_weightZero ((p : ℤ) + 1) (by omega) U y
+  obtain rfl : b = p + 1 := by omega
+  obtain ⟨a', ha⟩ := Scheme.Hom.exists_heq_deRhamPiece D.f (q : ℤ) hi U a
+  have hφa := D.residueBaseSequence_incl_f_app_heq (q : ℤ) q rfl U a a' ha
+  have hmul := D.weightZeroMul_app_heq ((p : ℤ) + 1) (q : ℤ) (p + 1) q hb rfl U y _ y' _ hy hφa
+  have hcast := (_root_.SheafOfModules.heq_castHom _ (add_right_comm (p : ℤ) 1 q) U _).trans
+    (hmul.trans (D.weightZeroCast_heq (Nat.add_right_comm p 1 q) _).symm)
+  have hL := D.sheafHom_app_heq (D.weightZeroBaseComplexInt_X_natCast (p + q + 1))
+    (Scheme.Hom.deRhamComplexInt_X_natCast D.f (p + q)) _ _
+    (D.residueShiftF_natCast_heq (p + q)) U _ _ hcast
+  have hρ := D.sheafHom_app_heq (D.weightZeroBaseComplexInt_X_natCast (p + 1))
+    (Scheme.Hom.deRhamComplexInt_X_natCast D.f p) _ _
+    (D.residueShiftF_natCast_heq p) U _ _ hy
+  have hR := deRhamDifferentialGradedAlgebra_mul (Scheme.Hom.deRhamAlgebras D.f)
+    (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f)) p q U _ a _ a' hρ.symm ha
+  refine eq_of_heq (hL.symm.trans ((heq_of_eq (D.residueHom_weightZeroWedge p q U.unop y'
+    a')).trans hR.symm))
+
 /-- **`Res(x ∧ π^*α) = Res(x) ∧ α` in the extended complexes**: the residue of the shifted residue
 sequence commutes with the right action of `Ω^•_{X/S}`. -/
 theorem Situation.residueShiftF_mul (m i : ℤ) (U : D.X.Opensᵒᵖ)
@@ -190,25 +229,7 @@ theorem Situation.residueShiftF_mul (m i : ℤ) (U : D.X.Opensᵒᵖ)
           ((D.residueShiftF m).val.app U y) a := by
   by_cases hm : 0 ≤ m
   · by_cases hi : 0 ≤ i
-    · obtain ⟨p, rfl⟩ := Int.eq_ofNat_of_zero_le hm
-      obtain ⟨q, rfl⟩ := Int.eq_ofNat_of_zero_le hi
-      obtain ⟨b, hb, y', hy⟩ := D.exists_heq_weightZero ((p : ℤ) + 1) (by omega) U y
-      obtain rfl : b = p + 1 := by omega
-      obtain ⟨a', ha⟩ := Scheme.Hom.exists_heq_deRhamPiece D.f (q : ℤ) hi U a
-      have hφa := D.residueBaseSequence_incl_f_app_heq (q : ℤ) q rfl U a a' ha
-      have hmul := D.weightZeroMul_app_heq ((p : ℤ) + 1) (q : ℤ) (p + 1) q hb rfl U y _ y' _ hy hφa
-      have hcast := (_root_.SheafOfModules.heq_castHom _ (add_right_comm (p : ℤ) 1 q) U _).trans
-        (hmul.trans (D.weightZeroCast_heq (Nat.add_right_comm p 1 q) _).symm)
-      have hL := D.sheafHom_app_heq (D.weightZeroBaseComplexInt_X_natCast (p + q + 1))
-        (Scheme.Hom.deRhamComplexInt_X_natCast D.f (p + q)) _ _
-        (D.residueShiftF_natCast_heq (p + q)) U _ _ hcast
-      have hρ := D.sheafHom_app_heq (D.weightZeroBaseComplexInt_X_natCast (p + 1))
-        (Scheme.Hom.deRhamComplexInt_X_natCast D.f p) _ _
-        (D.residueShiftF_natCast_heq p) U _ _ hy
-      have hR := deRhamDifferentialGradedAlgebra_mul (Scheme.Hom.deRhamAlgebras D.f)
-        (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f)) p q U _ a _ a' hρ.symm ha
-      refine eq_of_heq (hL.symm.trans ((heq_of_eq (D.residueHom_weightZeroWedge p q U.unop y'
-        a')).trans hR.symm))
+    · exact D.residueShiftF_mul_of_nonneg m i hm hi U y a
     · have ha0 := Scheme.Hom.deRhamComplexInt_section_eq_zero' D.f i (by omega) U a
       have h0 : (D.weightZeroDifferentialGradedAlgebraInclusion.toHomologicalComplex.f i).val.app U
           a = 0 := by rw [ha0]; exact map_zero _
@@ -314,7 +335,7 @@ theorem Situation.coneShiftHom_comp_residueDifferentialGradedModuleHom :
   refine Hom.ext fun n => ?_
   have h : (coneShiftHom D.inclusionDifferentialGradedModuleHom).toHomologicalComplex ≫
       D.residueDifferentialGradedModuleHom.toHomologicalComplex = 0 := by
-    show (eqToHom (shiftPackage (regularModule (deRhamDifferentialGradedAlgebra
+    change (eqToHom (shiftPackage (regularModule (deRhamDifferentialGradedAlgebra
           (Scheme.Hom.deRhamAlgebras D.f)
           (deRhamDifferential (Scheme.Hom.deRhamAlgebras D.f))))).shifted_complex ≫
         D.residueBaseSequence.incl⟦(1 : ℤ)⟧' ≫

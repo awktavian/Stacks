@@ -109,7 +109,7 @@ image under the bijection of **Stacks 0GPZ** for `X ⟶ S'` of the class of `�
 as an extension of `f⁻¹𝒪_{S'}`-algebras. -/
 theorem DeformationSolution.isomorphismClassesEquivExtFibre_mk
     (Q : DeformationSolution t ht f G c') :
-    (DeformationSolution.isomorphismClassesEquivExtFibre ht f G c' (Quotient.mk _ Q)).1 =
+    (DeformationSolution.isomorphismClassesEquivExtFibre ht f G c' (Quotient.mk _ Q)).val =
       SquareZeroAlgebraExtension.isomorphismClassesEquivExt (f ≫ t) G
         (Quotient.mk _ (Q.toExtensionSolution).extension) :=
   rfl

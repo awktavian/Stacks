@@ -35,6 +35,9 @@ quasi-coherent algebras bijectivity over `U` is an isomorphism over `V`
 * [Stacks Project, Tag 0829](https://stacks.math.columbia.edu/tag/0829)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -56,36 +59,38 @@ Stacks 07V9 enters as `AlgebraicGeometry.Space.exists_small_isFilteredColimit_is
 and the colimit assertion of Stacks 0829 as
 `AlgebraicGeometry.Space.nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs`. -/
 theorem exists_directed_isColimit_isFinite_isIsoOver
-    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.1)
-    (A : AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (hA : A.IsQuasicoherent) (hint : A.IsIntegral)
-    {V : Subfunctor Y.1} (hV : IsOpenImmersion B S hS V.ι)
+    (Y : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS Y.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y.obj)
+    (A : AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (hA : A.IsQuasicoherent) (hint : A.IsIntegral)
+    {V : Subfunctor Y.obj} (hV : IsOpenImmersion B S hS V.ι)
     (hVqc : IsQuasiCompactSpace B S hS V.toFunctor)
-    (hfinV : ∀ U : SmallEtale B S hS Y.1,
-      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+    (hfinV : ∀ U : SmallEtale B S hS Y.obj,
+      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
         Subfunctor.range U.obj.hom ≤ V → RingHom.Finite (A.algebraMap (op U)))
-    (hfpV : ∀ U : SmallEtale B S hS Y.1,
-      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj U) →
+    (hfpV : ∀ U : SmallEtale B S hS Y.obj,
+      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj U) →
         Subfunctor.range U.obj.hom ≤ V → RingHom.FinitePresentation (A.algebraMap (op U))) :
     ∃ (I : Type u) (_ : Preorder I) (_ : Nonempty I) (_ : IsDirected I (· ≤ ·))
-      (D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.1 Y.2) (t : D ⟶ (Functor.const I).obj A)
+      (D : I ⥤ AlgebraSheaf.{u, u} B S hS Y.obj Y.property) (t : D ⟶ (Functor.const I).obj A)
       (_ : IsColimit (Cocone.mk A t)),
       ∀ i, (D.obj i).IsQuasicoherent ∧ (D.obj i).IsFinite ∧ (D.obj i).IsFinitePresentation ∧
         AlgebraSheaf.IsIsoOver V (t.app i) := by
-  have h0829 : ∀ G : Modules.{u, u} B S hS Y.1 Y.2, G.IsQuasicoherentOnSite →
-      Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.1 Y.2 G)) :=
+  have h0829 : ∀ G : Modules.{u, u} B S hS Y.obj Y.property, G.IsQuasicoherentOnSite →
+      Nonempty (IsColimit (finiteTypeQuasicoherentSubobjectCocone B S hS Y.obj Y.property G)) :=
     fun G hG =>
       have := hG
       nonempty_isColimit_finiteTypeQuasicoherentSubobjectCocone_of_qcqs B S hS B.contains_terminal
-        Y.1 Y.2 hqc hqs G
+        Y.obj Y.property hqc hqs G
   obtain ⟨K, inst, hK, D, φ, hfp, ⟨hc⟩⟩ :=
-    exists_small_isFilteredColimit_isFinitePresentation B S hS B.contains_terminal Y.2 hqc hqs
+    exists_small_isFilteredColimit_isFinitePresentation B S hS B.contains_terminal Y.property
+      hqc hqs
       _ hA
   let _ := inst
   obtain ⟨U, hU, hUV, hUcov⟩ :=
-    SmallEtale.exists_affine_ofObjects_mem_of_isOpenImmersion B S hS Y.1 Y.2 V hV hVqc
+    SmallEtale.exists_affine_ofObjects_mem_of_isOpenImmersion B S hS Y.obj Y.property V hV hVqc
   obtain ⟨I, instI, hne, hdir, E, t, ht, hE⟩ :=
-    exists_directed_isColimit_isFinite_bijective_of_presentation B S hS Y.1 Y.2 hqc A hA hint φ
+    exists_directed_isColimit_isFinite_bijective_of_presentation B S hS Y.obj Y.property hqc A hA
+      hint φ
       hfp hc h0829 hU (hfinV U hU hUV) (hfpV U hU hUV)
   exact ⟨I, instI, hne, hdir, E, t, ht, fun i => ⟨(hE i).1, (hE i).2.1, (hE i).2.2.1,
     AlgebraSheaf.isIsoOver_of_bijective_of_ofObjects_mem (hE i).1 hA (t.app i) hU hUcov

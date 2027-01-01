@@ -42,6 +42,20 @@ is triangulated and preserves `D_QCoh`, so the cone of `φ` is zero.
 * [Stacks Project, Tag 08F4](https://stacks.math.columbia.edu/tag/08F4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.additive_shiftFunctor_spaceDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_commShift
+attribute [local instance] AlgebraicGeometry.Space.derivedModulePushforward_isTriangulated
+attribute [local instance] AlgebraicGeometry.Space.hasRightDerivedFunctor_representedAffineSections
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_representedAffineDerivedSections
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.pretriangulated_spaceDerivedCategory
+attribute [local instance]
+  AlgebraicGeometry.Space.quasicoherentSheaves_isWeakSerreClass_schemeUniverse
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
@@ -49,11 +63,6 @@ open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated
 universe u
 
 namespace AlgebraicGeometry.Space
-
-/- The modules on the small étale site carry the abelian structure of `spaceDerivedCategory`;
-the generic site-module instances are not that one. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
@@ -90,11 +99,11 @@ theorem isIso_of_isIso_representedAffineDerivedSections_map
   have hG : spaceQuasicoherentProp B S hS Y G := by
     let := spaceHasDerivedCategory B S hS Y
     let P := SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O))
     have hP : WeakSerre.IsWeakSerre P :=
       @WeakSerre.isWeakSerre_of_isWeakSerreClass _ _
-        (modulesAbelianSmallEtale B S hS Y.1 Y.2) _
-        (quasicoherentSheaves_isWeakSerreClass_schemeUniverse B S hS Y.1 Y.2)
+        (modulesAbelianSmallEtale B S hS Y.obj Y.property) _
+        (quasicoherentSheaves_isWeakSerreClass_schemeUniverse B S hS Y.obj Y.property)
     have : (spaceQuasicoherentProp B S hS Y).IsTriangulated :=
       DerivedCategoryB.derivedCategoryB_isTriangulated P hP
     have : (spaceQuasicoherentProp B S hS Y).IsClosedUnderIsomorphisms :=
@@ -106,9 +115,9 @@ theorem isIso_of_isIso_representedAffineDerivedSections_map
   have hz₃ := (Triangle.isZero₃_iff_isIso₁ _ h₃).2 h
   have hcG := derivedQuasicoherent_smallEtaleDerivedModulePullback B S hS c G hG
   have hfG := qcohDerived_derivedModulePushforward_obj B S hS f
-    (isQuasiCompact_of_isAffineHom' B S hS f.hom W.2 (schemeSpace T).2 hf)
+    (isQuasiCompact_of_isAffineHom' B S hS f.hom W.property (schemeSpace T).property hf)
     (isQuasiSeparated_of_isSeparated B S hS
-      (isSeparated_of_isAffineHom B S hS f.hom W.2 (schemeSpace T).2 hf)) _ hcG
+      (isSeparated_of_isAffineHom B S hS f.hom W.property (schemeSpace T).property hf)) _ hcG
   have hz₂ := isZero_of_isZero_representedAffineDerivedSectionsQcoh_obj B S hS T ⟨_, hfG⟩ hz₃
   have hz₁ := isZero_of_isZero_derivedModulePushforward_of_isAffineHom B S hS f hf _ hcG
     ((ObjectProperty.ι _).map_isZero hz₂)

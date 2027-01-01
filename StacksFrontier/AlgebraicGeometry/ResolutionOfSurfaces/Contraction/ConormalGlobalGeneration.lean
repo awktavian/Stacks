@@ -57,7 +57,7 @@ public theorem projectiveLineProj_exists_mem_nonvanishingLocus (k : Type u) [Fie
       Stacks.AlgebraicGeometry.ProjTwistDegreeOneCover.ratioLocus_one_eq_top _ hcov]
     exact Opens.mem_top p
   exact ⟨_, (Stacks.AlgebraicGeometry.CommonDegreeTwist.mem_nonvanishingLocus_degreeSection_iff'
-    (MvPolynomial.homogeneousSubmodule (Fin 2) k) 1 1 ⟨f.1, f.2⟩ hinv).mpr hf⟩
+    (MvPolynomial.homogeneousSubmodule (Fin 2) k) 1 1 ⟨f.val, f.property⟩ hinv).mpr hf⟩
 
 namespace Scheme.IdealSheafData.IsExceptionalCurveOfFirstKind
 

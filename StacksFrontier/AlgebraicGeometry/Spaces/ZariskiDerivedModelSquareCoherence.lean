@@ -52,9 +52,6 @@ open Stacks.Cohomology.DerivedPullbackCompositionOfToposHom
 
 universe u
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Scheme
 
 variable {W' W T' T : Scheme.{u}} (p : W' ⟶ W) (q : W ⟶ T) (r : W' ⟶ T') (s : T' ⟶ T)
@@ -125,18 +122,6 @@ abbrev zariskiSquarePullbackModulesIso :
     Functor.isoWhiskerRight s.zariskiPullbackModulesIsoSchemeModules.symm
       (Scheme.Modules.pullback r) ≪≫
     Functor.isoWhiskerLeft _ r.zariskiPullbackModulesIsoSchemeModules.symm
-
-/-- The derived pullback along `q ∘ p`, as a morphism of Zariski ringed topoi, exists. -/
-instance hasLeftDerivedFunctor_pullbackOnHomotopy_zariskiComp {X Y Z : Scheme.{u}} (f : X ⟶ Y)
-    (g : Y ⟶ Z) :
-    (pullbackOnHomotopy (X := X.zariskiRingedTopos) (Y := Z.zariskiRingedTopos)
-      (RingedToposHom.comp (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
-        (Z := Z.zariskiRingedTopos) g.zariskiRingedToposHom f.zariskiRingedToposHom)
-        ).HasLeftDerivedFunctor
-      (quasiIsoTarget (Y := Z.zariskiRingedTopos)) :=
-  hasLeftDerivedFunctor_pullbackOnHomotopy (X := X.zariskiRingedTopos) (Y := Z.zariskiRingedTopos)
-    (RingedToposHom.comp (X := X.zariskiRingedTopos) (Y := Y.zariskiRingedTopos)
-        (Z := Z.zariskiRingedTopos) g.zariskiRingedToposHom f.zariskiRingedToposHom)
 
 /-- **The Zariski 2-cell on derived categories**: `Lq^* ⋙ Lp^* ≅ Ls^* ⋙ Lr^*` for the
 derived pullbacks of Zariski ringed topoi (standard model), the left derived isomorphism of

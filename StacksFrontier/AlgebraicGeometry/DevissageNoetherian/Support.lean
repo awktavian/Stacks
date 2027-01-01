@@ -122,7 +122,7 @@ lemma exists_isOpen_forall_map_eq_zero {X : TopCat.{u}}
     exact ⟨W, hxW, hWV, by rw [he, map_zero]⟩
   choose W hxW hWV hWz using key
   refine ⟨(V : Set X) ∩ ⋂ j, (W j : Set X),
-    V.2.inter (isOpen_iInter_of_finite fun j => (W j).2),
+    V.is_open'.inter (isOpen_iInter_of_finite fun j => (W j).is_open'),
     ⟨hxV, Set.mem_iInter.mpr hxW⟩, Set.inter_subset_left, fun j y hyV hy => ?_⟩
   have hyW : y ∈ W j := Set.mem_iInter.mp hy.2 j
   rw [← TopCat.Presheaf.germ_res_apply F (homOfLE (hWV j)) y hyW (t j), hWz j]

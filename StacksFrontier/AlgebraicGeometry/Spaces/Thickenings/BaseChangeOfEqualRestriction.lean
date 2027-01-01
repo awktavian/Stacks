@@ -106,12 +106,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- **The hypothesis of `AlgebraicGeometry.Space.spacesBaseChangeIsoOfCompEq` at a closed
 subspace.**  The range of the inclusion of a closed subspace is the subspace itself, so a
 closed subspace which is a first order thickening has an inclusion whose range is one. -/
-theorem isFirstOrderThickening_range_subspaceInclusion (G : ClosedSubspaces B S hS X.1)
-    (hG : IsFirstOrderThickening B S hS X G.1) :
+theorem isFirstOrderThickening_range_subspaceInclusion (G : ClosedSubspaces B S hS X.obj)
+    (hG : IsFirstOrderThickening B S hS X G.val) :
     IsFirstOrderThickening B S hS X
       (Subfunctor.range (subspaceInclusion B S hS X G).hom) := by
-  have h : Subfunctor.range (subspaceInclusion B S hS X G).hom = G.1 :=
-    Subfunctor.range_ι G.1
+  have h : Subfunctor.range (subspaceInclusion B S hS X G).hom = G.val :=
+    Subfunctor.range_ι G.val
   rw [h]
   exact hG
 
@@ -201,20 +201,20 @@ noncomputable def structureRingSheafDirectImageIsoOfCompEq (i : X ⟶ Y) [Mono i
     (hT : IsFirstOrderThickening B S hS Y (Subfunctor.range i.hom)) {a b : Y ⟶ Z}
     (hab : i ≫ a = i ≫ b) :
     structureRingSheafDirectImage B S hS a ≅ structureRingSheafDirectImage B S hS b where
-  hom := pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.1)
+  hom := pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.obj)
     (structureRingSheaf B S hS Y) (smallEtaleDirectImageIsoOfCompEq B S hS i hT hab).hom
-  inv := pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.1)
+  inv := pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.obj)
     (structureRingSheaf B S hS Y) (smallEtaleDirectImageIsoOfCompEq B S hS i hT hab).inv
   hom_inv_id :=
-    (pullbackRingSheafMapOfNatTrans_comp' (SmallEtale.topology B S hS Z.1)
+    (pullbackRingSheafMapOfNatTrans_comp' (SmallEtale.topology B S hS Z.obj)
       (structureRingSheaf B S hS Y) _ _).trans
-      (congrArg (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.1)
+      (congrArg (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.obj)
         (structureRingSheaf B S hS Y))
         (smallEtaleDirectImageIsoOfCompEq B S hS i hT hab).hom_inv_id)
   inv_hom_id :=
-    (pullbackRingSheafMapOfNatTrans_comp' (SmallEtale.topology B S hS Z.1)
+    (pullbackRingSheafMapOfNatTrans_comp' (SmallEtale.topology B S hS Z.obj)
       (structureRingSheaf B S hS Y) _ _).trans
-      (congrArg (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.1)
+      (congrArg (pullbackRingSheafMapOfNatTrans (SmallEtale.topology B S hS Z.obj)
         (structureRingSheaf B S hS Y))
         (smallEtaleDirectImageIsoOfCompEq B S hS i hT hab).inv_hom_id)
 
@@ -224,7 +224,7 @@ nothing else. -/
 theorem structureRingSheafDirectImageIsoOfCompEq_forget (i : X ⟶ Y) [Mono i.hom]
     (hT : IsFirstOrderThickening B S hS Y (Subfunctor.range i.hom)) {a b : Y ⟶ Z}
     (hab : i ≫ a = i ≫ b) :
-    (sheafCompose (SmallEtale.topology B S hS Z.1)
+    (sheafCompose (SmallEtale.topology B S hS Z.obj)
           (CategoryTheory.forget RingCat.{u})).map
         (structureRingSheafDirectImageIsoOfCompEq B S hS i hT hab).hom =
       (smallEtaleDirectImageIsoOfCompEq B S hS i hT hab).hom.app

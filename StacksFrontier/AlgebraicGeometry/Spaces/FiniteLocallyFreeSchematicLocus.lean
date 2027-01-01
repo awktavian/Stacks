@@ -121,6 +121,17 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high) hasPullbacks_presheaf_FiniteLocallyFreeSchematicLocus :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+local instance (priority := high) hasPullback_presheaf_FiniteLocallyFreeSchematicLocus
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_FiniteLocallyFreeSchematicLocus B S hS).has_limit _
+
 /-! ### Toolkit -/
 
 /-- A monomorphism whose image subfunctor is an open subspace is an open immersion. -/
@@ -160,7 +171,7 @@ private theorem presheaf_universallyClosed_of_presheaf_isFiniteLocallyFree
   have h := (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation
     ((BigFppfOver.toScheme B S hS).map snd)).mp (hf.2 g fst snd hpb)
   have _ : AlgebraicGeometry.IsFinite ((BigFppfOver.toScheme B S hS).map snd) := h.1
-  show AlgebraicGeometry.UniversallyClosed ((BigFppfOver.toScheme B S hS).map snd)
+  change AlgebraicGeometry.UniversallyClosed ((BigFppfOver.toScheme B S hS).map snd)
   infer_instance
 
 /-- The map on points of a universally closed morphism of algebraic spaces is a closed map:
@@ -193,12 +204,12 @@ theorem mem_range_pointsMap_schematicLocus_iff
   rintro ⟨w, rfl⟩
   induction w using Quot.inductionOn with
   | _ p =>
-    obtain ⟨-, ⟨G, hG, rfl⟩, hmem⟩ := p.value.2
+    obtain ⟨-, ⟨G, hG, rfl⟩, hmem⟩ := p.value.property
     exact ⟨G, hG.1, hG.2, ⟨Quot.mk _
       { carrier := p.carrier
         contained := p.contained
         toBase := p.toBase
-        value := ⟨p.value.1, hmem⟩ }, rfl⟩⟩
+        value := ⟨p.value.val, hmem⟩ }, rfl⟩⟩
 
 section AffineChart
 
@@ -303,7 +314,7 @@ theorem exists_affineChart_pointsMap_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
         (FieldValuedPoint.map B S hS F e.inv p).value.left := by
     have hsub : Subsingleton ((BigFppfOver.toScheme B S hS).obj
         (FieldValuedPoint.map B S hS F e.inv p).siteObject) := by
-      show Subsingleton (PrimeSpectrum (CommRingCat.of p.carrier))
+      change Subsingleton (PrimeSpectrum (CommRingCat.of p.carrier))
       exact (PrimeSpectrum.subsingleton_iff_isField_of_isReduced
         (R := CommRingCat.of p.carrier)).2 (Field.toIsField p.carrier)
     have hrange : Set.range ((BigFppfOver.toScheme B S hS).map
@@ -338,12 +349,12 @@ theorem exists_affineChart_pointsMap_eq {F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
   apply FieldValuedPoint.class_eq_class_of_hasCommonExtension
   refine ⟨p, ⟨𝟙 _, ?_⟩, FieldValuedPoint.dominates_refl B S hS F p⟩
   refine Eq.trans (Functor.map_id_apply F _ _) ?_
-  show (yoneda.map (affineChartι B S hS U i) ≫ e.hom).app _ _ = p.value
+  change (yoneda.map (affineChartι B S hS U i) ≫ e.hom).app _ _ = p.value
   rw [NatTrans.comp_app, types_comp_apply]
-  show e.hom.app _ ((Over.homMk ℓ hover : _ ⟶ affineChart B S hS U i) ≫
+  change e.hom.app _ ((Over.homMk ℓ hover : _ ⟶ affineChart B S hS U i) ≫
     affineChartι B S hS U i) = p.value
   rw [hcomp]
-  show (e.inv ≫ e.hom).app _ p.value = p.value
+  change (e.inv ≫ e.hom).app _ p.value = p.value
   rw [e.inv_hom_id]
   rfl
 
@@ -568,8 +579,8 @@ theorem isRepresentable_of_presheafSurjective_presheafFiniteLocallyFree
     GroupoidScheme.exists_schemeQuotient_of_isFiniteLocallyFree_relation B S hS
       ((Over.post (X := B.obj hS) B.inclusion).map t)
       ((Over.post (X := B.obj hS) B.inclusion).map s) hflft hflfs
-      (isEquivalenceRelation_of_isPullback B S hS ψ t s hR) W.left.2 haffine
-  have hM : B.Contains M.left := lt_of_le_of_lt hsize W.left.2
+      (isEquivalenceRelation_of_isPullback B S hS ψ t s hR) W.left.property haffine
+  have hM : B.Contains M.left := lt_of_le_of_lt hsize W.left.property
   obtain ⟨m, d, hmπ, hmono, hfd⟩ :=
     exists_mono_yoneda_of_isPullback B S hS hZ.isSheaf ψ t s hR
       (U' := (Over.mk (⟨M.hom⟩ : B.obj hM ⟶ B.obj hS) : BigFppfOver B S hS)) π
@@ -599,7 +610,7 @@ theorem isRepresentable_of_presheafSurjective_presheafFiniteLocallyFree
   let dS : MF ⟶ ZF := ⟨d⟩
   have hwm : tf ≫ mf = sf ≫ mf := by
     refine Sheaf.hom_ext ?_
-    show yoneda.map t ≫ yoneda.map m = yoneda.map s ≫ yoneda.map m
+    change yoneda.map t ≫ yoneda.map m = yoneda.map s ≫ yoneda.map m
     rw [← Functor.map_comp, ← Functor.map_comp, hts]
   have hwf : tf ≫ ff = sf ≫ ff := Sheaf.hom_ext hR.w
   have hcolim' : IsColimit (Cofork.ofπ ff hwf) := hcolim
@@ -682,8 +693,8 @@ theorem mem_range_pointsMap_schematicLocus_of_exists_isAffine
         Set.range (pointsMap B S hS V.toFunctor V.ι) =
           (pointsMap B S hS X.obj f.hom ''
             (Set.range (pointsMap B S hS (yoneda.obj U) i))ᶜ)ᶜ := by
-    refine ⟨((openSubspacesOrderIso B S hS Y.obj Y.property).symm ⟨_, hVYopen⟩).1,
-      ((openSubspacesOrderIso B S hS Y.obj Y.property).symm ⟨_, hVYopen⟩).2, ?_⟩
+    refine ⟨((openSubspacesOrderIso B S hS Y.obj Y.property).symm ⟨_, hVYopen⟩).val,
+      ((openSubspacesOrderIso B S hS Y.obj Y.property).symm ⟨_, hVYopen⟩).property, ?_⟩
     rw [← openSubspacesOrderIso_apply B S hS Y.obj Y.property
       ((openSubspacesOrderIso B S hS Y.obj Y.property).symm ⟨_, hVYopen⟩),
       OrderIso.apply_symm_apply]

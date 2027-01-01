@@ -97,8 +97,8 @@ object with the tail of the composite left as a variable.  Its own declaration, 
 `AlgebraicGeometry.Space.squarePullbackCompIso_hom_app_naturality_comp` records: reconciling the
 composite functor's action with the iterated one is what costs. -/
 theorem modulePullbackCompIso_inv_app_naturality_comp (g₁ : X₁ ⟶ X₂) (g₂ : X₂ ⟶ X₃)
-    {M N : Modules.{u, u} B S hS X₃.1 X₃.2} (c : M ⟶ N)
-    {V : Modules.{u, u} B S hS X₁.1 X₁.2}
+    {M N : Modules.{u, u} B S hS X₃.obj X₃.property} (c : M ⟶ N)
+    {V : Modules.{u, u} B S hS X₁.obj X₁.property}
     (r : (modulePullback B S hS g₁).obj ((modulePullback B S hS g₂).obj N) ⟶ V) :
     (modulePullback B S hS (g₁ ≫ g₂)).map c ≫
         (modulePullbackCompIso B S hS g₁ g₂).inv.app N ≫ r =

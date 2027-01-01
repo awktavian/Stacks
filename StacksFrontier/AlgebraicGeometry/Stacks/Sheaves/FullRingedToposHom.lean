@@ -21,7 +21,7 @@ This file builds the same morphism between the ringed topoi
 `AlgebraicGeometry.Stack.liftedStructureSheaf`: the structure sheaf of **Stacks 06TV** with its
 sections lifted to the universe `max u v w` containing the site. At that universe the three
 universes of the ringed topos can agree — for a category with objects and morphisms in
-`Type (u + 1)` the ringed topos is a `RingedTopos.{u + 1, u + 1, u + 1}` — which is the seating
+`Type (u + 1)` the ringed topos is a `RingedSite.{u + 1, u + 1, u + 1}` — which is the seating
 at which the derived-category constructions of this library on a ringed topos are stated.
 
 ## Main definitions

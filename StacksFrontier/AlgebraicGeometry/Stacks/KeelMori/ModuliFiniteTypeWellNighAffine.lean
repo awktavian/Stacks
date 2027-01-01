@@ -81,7 +81,7 @@ theorem representingMap_sliceElementsComparison_associatedMap (U : BigFppfOver B
         (yoneda.obj U) G (PresheafOfCategories.sliceElementsEquivalenceOver U)
         (StacksRepresentableCFG.EquivalenceOver.refl _)
         (Bicategory.InducedBicategory.mkHom
-          (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS φ).1.hom)) =
+          (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS φ).val.hom)) =
       φ :=
   morphismSpaceEquiv_eq_of_comp_eq B S hS _ _ _ G _ _ _ φ rfl
 
@@ -93,7 +93,7 @@ theorem isLocallyOfFiniteType_of_schemeStack_hom (U : BigFppfOver B S hS)
     (g : schemeStack.{u, w} B S hS U ⟶ algebraicSpaceStack.{u, w} B S hS Y.obj Y.property)
     (hg : AlgebraicStacks.IsLocallyOfFiniteType B S hS g) (φ : yoneda.obj U ⟶ Y.obj)
     (η : g.hom ≅ Bicategory.InducedBicategory.mkHom
-      (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS φ).1.hom)) :
+      (BasedFunctor.comp (sliceElementsComparison B S hS U) (associatedMap B S hS φ).val.hom)) :
     Space.IsLocallyOfFiniteType B S hS φ := by
   have hsome := (hasPropertyOnEverySmoothDiagram_iff_some.{u, w} B S hS
     (fun _ _ h => Space.IsLocallyOfFiniteType B S hS h)
@@ -155,7 +155,7 @@ theorem isLocallyOfFiniteType_of_comp_moduliMap {Y : AlgebraicSpaces B S hS}
     (hY : Space.HasEtaleLocalProperty B S hS Y.obj (fun T : Scheme.{u} => IsLocallyNoetherian T))
     (p : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS Y.obj Y.property)
     (hp : AlgebraicStacks.IsLocallyOfFiniteType B S hS p) (q : K.moduliSpace ⟶ Y)
-    (hq : Nonempty (K.moduliMap.hom ≫ (associatedMap B S hS q.hom).1 ≅ p.hom)) :
+    (hq : Nonempty (K.moduliMap.hom ≫ (associatedMap B S hS q.hom).val ≅ p.hom)) :
     Space.IsLocallyOfFiniteType B S hS q.hom := by
   obtain ⟨ε⟩ := hq
   let : IsAffine ((BigFppfOver.toScheme B S hS).obj K.U) := K.isAffine_U
@@ -164,20 +164,20 @@ theorem isLocallyOfFiniteType_of_comp_moduliMap {Y : AlgebraicSpaces B S hS}
   have hcomp : K.chart.hom ≫ K.moduliMap.hom =
       Bicategory.InducedBicategory.mkHom
         (BasedFunctor.comp (sliceElementsComparison B S hS K.U)
-          (associatedMap B S hS (yoneda.map K.quotientMap)).1.hom) :=
+          (associatedMap B S hS (yoneda.map K.quotientMap)).val.hom) :=
     Bicategory.InducedBicategory.hom_ext K.chart_comp_moduliMap
   have hassoc : Bicategory.InducedBicategory.mkHom
         (BasedFunctor.comp (sliceElementsComparison B S hS K.U)
-          (associatedMap B S hS (yoneda.map K.quotientMap)).1.hom) ≫
-          (associatedMap B S hS q.hom).1 =
+          (associatedMap B S hS (yoneda.map K.quotientMap)).val.hom) ≫
+          (associatedMap B S hS q.hom).val =
       Bicategory.InducedBicategory.mkHom
         (BasedFunctor.comp (sliceElementsComparison B S hS K.U)
-          (associatedMap B S hS (yoneda.map K.quotientMap ≫ q.hom)).1.hom) := by
+          (associatedMap B S hS (yoneda.map K.quotientMap ≫ q.hom)).val.hom) := by
     rw [associatedMap_comp]
     rfl
   let η : (K.chart ≫ p).hom ≅ Bicategory.InducedBicategory.mkHom
       (BasedFunctor.comp (sliceElementsComparison B S hS K.U)
-        (associatedMap B S hS (yoneda.map K.quotientMap ≫ q.hom)).1.hom) :=
+        (associatedMap B S hS (yoneda.map K.quotientMap ≫ q.hom)).val.hom) :=
     Bicategory.whiskerLeftIso K.chart.hom ε.symm ≪≫ (Bicategory.associator _ _ _).symm ≪≫
       eqToIso (by rw [hcomp, hassoc])
   exact Space.isLocallyOfFiniteType_of_isIntegralHom_of_injective_appTop B S hS K.U
@@ -198,7 +198,7 @@ theorem isLocallyOfFiniteType_of_isWellNighAffine_of_isCategoricalModuliSpace
     (hp : AlgebraicStacks.IsLocallyOfFiniteType B S hS p) {M : AlgebraicSpaces B S hS}
     (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (hf : IsCategoricalModuliSpace B S hS M f.hom) (q : M ⟶ Y)
-    (hq : Nonempty (f.hom ≫ (associatedMap B S hS q.hom).1 ≅ p.hom)) :
+    (hq : Nonempty (f.hom ≫ (associatedMap B S hS q.hom).val ≅ p.hom)) :
     Space.IsLocallyOfFiniteType B S hS q.hom := by
   obtain ⟨K⟩ := nonempty_wellNighAffineChart B S hS 𝒳 h𝒳
   have hK : IsCategoricalModuliSpace B S hS K.moduliSpace K.moduliMap.hom :=
@@ -207,9 +207,9 @@ theorem isLocallyOfFiniteType_of_isWellNighAffine_of_isCategoricalModuliSpace
         K.moduliSpace K.moduliMap.hom K.isUniformCategoricalModuliSpaceIn_moduliMap)
   obtain ⟨e, he⟩ := exists_iso_of_isCategoricalModuliSpace B S hS hK hf
   obtain ⟨ε⟩ := hq
-  have hqK : Nonempty (K.moduliMap.hom ≫ (associatedMap B S hS (e.hom ≫ q).hom).1 ≅ p.hom) := by
+  have hqK : Nonempty (K.moduliMap.hom ≫ (associatedMap B S hS (e.hom ≫ q).hom).val ≅ p.hom) := by
     refine ⟨eqToIso ?_ ≪≫ ε⟩
-    show K.moduliMap.hom ≫ (associatedMap B S hS (e.hom.hom ≫ q.hom)).1 = _
+    change K.moduliMap.hom ≫ (associatedMap B S hS (e.hom.hom ≫ q.hom)).val = _
     rw [associatedMap_comp, ← Category.assoc, he]
   have h := K.isLocallyOfFiniteType_of_comp_moduliMap hY p hp (e.hom ≫ q) hqK
   have hq' : q.hom = e.inv.hom ≫ (e.hom ≫ q).hom :=

@@ -42,11 +42,11 @@ namespace ElementaryEtaleNeighborhood
 whose scheme is affine. -/
 theorem exists_affine_refinement (U : ElementaryEtaleNeighborhood B S hS X hX x) :
     ∃ (V : ElementaryEtaleNeighborhood B S hS X hX x) (_ : V ⟶ U),
-      IsAffine V.scheme.left.1 := by
+      IsAffine V.scheme.left.obj := by
   obtain ⟨-, ⟨W, hW, rfl⟩, hxW, -⟩ :=
-    U.scheme.left.1.isBasis_affineOpens.exists_subset_of_mem_open
-      (show U.point ∈ (⊤ : U.scheme.left.1.Opens) from trivial)
-      (⊤ : U.scheme.left.1.Opens).2
+    U.scheme.left.obj.isBasis_affineOpens.exists_subset_of_mem_open
+      (show U.point ∈ (⊤ : U.scheme.left.obj.Opens) from trivial)
+      (⊤ : U.scheme.left.obj.Opens).is_open'
   refine ⟨openRestrictionNeighborhood B S hS X hX x U W hxW,
     openRestrictionNeighborhoodHom B S hS X hX x U (le_top (a := W)) hxW trivial ≫
       openRestrictionNeighborhoodToOriginal B S hS X hX x U, hW⟩
@@ -56,7 +56,7 @@ common elementary étale neighborhood whose scheme is affine. -/
 @[stacks 0BGV "two neighbourhoods are refined by a common one whose scheme is affine"]
 theorem exists_affine_cone_objs (U V : ElementaryEtaleNeighborhood B S hS X hX x) :
     ∃ (W : ElementaryEtaleNeighborhood B S hS X hX x) (_ : W ⟶ U) (_ : W ⟶ V),
-      IsAffine W.scheme.left.1 := by
+      IsAffine W.scheme.left.obj := by
   obtain ⟨T, a, b, -⟩ := exists_cone_objs B S hS X hX x U V
   obtain ⟨W, c, hW⟩ := exists_affine_refinement B S hS X hX x T
   exact ⟨W, c ≫ a, c ≫ b, hW⟩

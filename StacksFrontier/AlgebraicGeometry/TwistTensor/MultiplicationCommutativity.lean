@@ -104,7 +104,6 @@ universe u w
 variable {S : Type u} {σ : Type w} [CommRing S] [SetLike σ S] [AddSubgroupClass σ S]
   (𝒮 : ℕ → σ) [GradedRing 𝒮]
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 attribute [local instance] monoidalCategoryProj
 
@@ -182,14 +181,14 @@ of its homogeneous fractions, which is a section of `𝒪_X(0)` because numerato
 have equal degree. -/
 theorem twistUnit_val_app_apply (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ)
     (r : (𝟙_ (SheafOfModules.{u} (projStructureRing 𝒮))).val.obj U) (x : U.unop) :
-    ((twistUnit 𝒮).val.app U r).1 x = HomogeneousLocalization.val (r.1 x) := rfl
+    ((twistUnit 𝒮).val.app U r).val x = HomogeneousLocalization.val (r.val x) := rfl
 
 /-- A section of `𝒪(c)` whose values agree with those of the image of `w` under `f : F ⟶ 𝒪(a)` is
 the image of `w` under `f` followed by the transport along `a = c`. -/
 private theorem eq_comp_eqToHom_apply {a c : ℤ} (h : a = c)
     {F : SheafOfModules.{u} (projStructureRing 𝒮)} (f : F ⟶ twist 𝒮 a)
     (U : (Opens (ProjectiveSpectrum.top 𝒮))ᵒᵖ) (w : F.val.obj U) (z : (twist 𝒮 c).val.obj U)
-    (hz : ∀ x : U.unop, z.1 x = (f.val.app U w).1 x) :
+    (hz : ∀ x : U.unop, z.val x = (f.val.app U w).val x) :
     z = (f ≫ eqToHom (congrArg (twist 𝒮) h)).val.app U w :=
   twist_section_ext 𝒮 U _ _ fun x ↦
     (hz x).trans (eqToHom_twist_val_app_apply 𝒮 h U _ x).symm

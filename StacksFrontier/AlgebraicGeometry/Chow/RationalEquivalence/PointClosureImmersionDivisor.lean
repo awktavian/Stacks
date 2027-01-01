@@ -67,10 +67,10 @@ theorem principalDivisorPushforward_apply_subschemeι (C : ChowSituation.{u}) {X
     (z : W.subscheme) :
     principalDivisorPushforward C p W hW g (W.subschemeι.base z) =
       principalCycle W.subscheme
-        ((rationalFunctionsEquivFunctionField W.subscheme).1
+        ((rationalFunctionsEquivFunctionField W.subscheme).val
           (g : rationalFunctions W.subscheme)) z := by
-  show closedSubschemeCyclePushforward C p W
-      (principalCycle W.subscheme ((rationalFunctionsEquivFunctionField W.subscheme).1
+  change closedSubschemeCyclePushforward C p W
+      (principalCycle W.subscheme ((rationalFunctionsEquivFunctionField W.subscheme).val
         (g : rationalFunctions W.subscheme))) (W.subschemeι.base z) = _
   rw [closedSubschemeCyclePushforward_apply]
 
@@ -84,7 +84,7 @@ theorem pointClosureOrd_subschemeι (C : ChowSituation.{u}) {X : Scheme.{u}} (p 
       letI : IsLocallyNoetherian (integralComponentAt x').subscheme :=
         LocallyOfFiniteType.isLocallyNoetherian ((integralComponentAt x').subschemeι ≫ p)
       principalCycle (integralComponentAt x').subscheme
-        ((rationalFunctionsEquivFunctionField (integralComponentAt x').subscheme).1
+        ((rationalFunctionsEquivFunctionField (integralComponentAt x').subscheme).val
           (integralComponentFunction x'
               (Additive.toMul (milnorKTheoryOneAddEquiv (X.residueField x') u)) :
             rationalFunctions (integralComponentAt x').subscheme)) z := by
@@ -99,15 +99,15 @@ field of `closure {x}`.** The identification of Stacks 01RV of that function fie
 carries it back to the prescribed value, so it is the inverse image of that value. -/
 theorem rationalFunctionsEquivFunctionField_integralComponentFunction {X : Scheme.{u}} (x : X)
     (v : (X.residueField x)ˣ) :
-    (rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).1
+    (rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).val
         (integralComponentFunction x v : rationalFunctions (integralComponentAt x).subscheme) =
       (pointClosureFunctionFieldEquiv x).symm (v : X.residueField x) := by
   refine (pointClosureFunctionFieldEquiv x).injective ?_
   rw [RingEquiv.apply_symm_apply]
-  show rationalFunctionsEquivResidueFieldOfGenericPoint (integralComponentAt x)
+  change rationalFunctionsEquivResidueFieldOfGenericPoint (integralComponentAt x)
       (isIntegral_integralComponentAt x) (genericPointOf_integralComponentAt x)
-      ((rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).1.symm
-        ((rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).1
+      ((rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).val.symm
+        ((rationalFunctionsEquivFunctionField (integralComponentAt x).subscheme).val
           (integralComponentFunction x v :
             rationalFunctions (integralComponentAt x).subscheme))) = _
   rw [RingEquiv.symm_apply_apply]

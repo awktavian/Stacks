@@ -74,7 +74,7 @@ abbrev fieldPointOver (k : Type u) [Field k] : Over (Spec (.of k)) := Over.mk (�
 /-- `Spec k` has exactly one `k`-rational point. -/
 instance (k : Type u) [Field k] : Unique (rationalPoints (fieldPointOver k).hom) where
   default := ⟨𝟙 _, Category.id_comp _⟩
-  uniq x := Subtype.ext ((Category.comp_id x.1).symm.trans x.2)
+  uniq x := Subtype.ext ((Category.comp_id x.val).symm.trans x.property)
 
 /-- The `k`-rational points of `Spec k` form a finite type. -/
 instance (k : Type u) [Field k] : Fintype (rationalPoints (fieldPointOver k).hom) :=

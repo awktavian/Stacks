@@ -92,13 +92,13 @@ public theorem preimage_irreducibleComponent_eq_sUnion
   let ξ : p := genericPoints.ofComponent C
   have hξC : IsGenericPoint ξ (C : Set p) := genericPoints.isGenericPoint_ofComponent C
   have hxC : x ∈ (C : Set p) :=
-    hx'x.mem_closed (isClosed_of_mem_irreducibleComponents _ C.2) mem_irreducibleComponent
+    hx'x.mem_closed (isClosed_of_mem_irreducibleComponents _ C.property) mem_irreducibleComponent
   have hπξη : π ξ ⤳ (η : X) := by
     simpa [hπx'] using
       (hξC.specializes (mem_irreducibleComponent : x' ∈ (C : Set p))).map π.continuous
   have hπξeq : π ξ = (η : X) :=
     eq_of_specializes_of_isGenericPoint_of_mem_irreducibleComponents hη hT hπξη
-  refine Set.mem_sUnion.mpr ⟨C, ⟨C.2, fun z hz ↦ hη.specializes_iff_mem.mp ?_⟩, hxC⟩
+  refine Set.mem_sUnion.mpr ⟨C, ⟨C.property, fun z hz ↦ hη.specializes_iff_mem.mp ?_⟩, hxC⟩
   simpa [hπξeq] using (hξC.specializes hz).map π.continuous
 
 /-- The image of an irreducible component under a continuous closed generalizing map between
@@ -110,18 +110,18 @@ private theorem image_irreducibleComponent_of_closed_generalizing
     (hgen : GeneralizingMap f) (Z : Set X) (hZ : Z ∈ irreducibleComponents X) :
     f '' Z ∈ irreducibleComponents Y := by
   let η : genericPoints X := genericPoints.ofComponent ⟨Z, hZ⟩
-  have hη : IsGenericPoint η.1 Z := genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩
+  have hη : IsGenericPoint η.val Z := genericPoints.isGenericPoint_ofComponent ⟨Z, hZ⟩
   have hI : IsIrreducible (f '' Z) := hZ.1.image f hf.continuousOn
   have hIc : IsClosed (f '' Z) := hclosed Z (isClosed_of_mem_irreducibleComponents Z hZ)
-  have hηI : IsGenericPoint (f η.1) (f '' Z) := by
+  have hηI : IsGenericPoint (f η.val) (f '' Z) := by
     simpa only [hIc.closure_eq] using hη.image hf
   refine ⟨hI, fun V hV hIV ↦ ?_⟩
   obtain ⟨W, hW, hVW⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible V hV
   have hIW : f '' Z ⊆ W := hIV.trans hVW
   let ξ : genericPoints Y := genericPoints.ofComponent ⟨W, hW⟩
-  have hξ : IsGenericPoint ξ.1 W := genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩
-  obtain ⟨x, hx, hfx⟩ := hgen (hξ.specializes (hIW ⟨η.1, hη.mem, rfl⟩))
-  have hxη : x = η.1 :=
+  have hξ : IsGenericPoint ξ.val W := genericPoints.isGenericPoint_ofComponent ⟨W, hW⟩
+  obtain ⟨x, hx, hfx⟩ := hgen (hξ.specializes (hIW ⟨η.val, hη.mem, rfl⟩))
+  have hxη : x = η.val :=
     eq_of_specializes_of_isGenericPoint_of_mem_irreducibleComponents hη hZ hx
   have hξI : W = f '' Z := by rw [← hξ, ← hηI, ← hfx, hxη]
   rwa [hξI] at hVW
@@ -140,7 +140,7 @@ private theorem mapsTo_irreducibleComponents_baseChange_of_isAlgebraic
   let p := pullback.fst f (Spec.map (CommRingCat.ofHom (algebraMap k K)))
   have : IsIntegralHom (Spec.map (CommRingCat.ofHom (algebraMap k K))) := by
     rw [IsIntegralHom.SpecMap_iff]
-    show (algebraMap k K).IsIntegral
+    change (algebraMap k K).IsIntegral
     exact algebraMap_isIntegral_iff.mpr Algebra.IsAlgebraic.isIntegral
   exact fun Z hZ ↦ image_irreducibleComponent_of_closed_generalizing p.base p.continuous
     p.isClosedMap (Flat.generalizingMap p) Z hZ
@@ -262,7 +262,7 @@ public theorem mapsTo_irreducibleComponents_baseChange
     rw [← Spec.map_comp]
     congr 1
     ext x
-    show ι (algebraMap k M x) = algebraMap k L x
+    change ι (algebraMap k M x) = algebraMap k L x
     exact ι.commutes x
   let XK := pullback f gK
   let XM := pullback f gM
@@ -277,7 +277,7 @@ public theorem mapsTo_irreducibleComponents_baseChange
       (pullback.fst fK gKL).base '' W = T :=
     surjOn_irreducibleComponents_baseChange_of_mapsTo K L XK fK
       (mapsTo_irreducibleComponents_baseChange_of_isAlgebraic K L XK fK) hT
-  show (pullback.fst f gK).base '' T ∈ irreducibleComponents X
+  change (pullback.fst f gK).base '' T ∈ irreducibleComponents X
   rw [← hReq]
   exact image_image_mem_irreducibleComponents_of_comp_eq _ _ e (pullback.fst fM gML)
     (pullback.fst f gM) hcomm (bijOn_irreducibleComponents_baseChange_of_isSepClosed M L XM fM).1

@@ -172,7 +172,7 @@ lemma exists_isAffineOpen_and_isIntegral_app_of_initiallySmall
   have : ∀ j : I, QuasiSeparatedSpace ↥(((Functor.const I).obj S).obj j) :=
     fun _ ↦ inferInstanceAs (QuasiSeparatedSpace ↥S)
   have hUcpt : IsCompact ((t.app i ⁻¹ᵁ V : (D.obj i).Opens) : Set (D.obj i)) :=
-    QuasiCompact.isCompact_preimage (f := t.app i) _ V.2 hV.isCompact
+    QuasiCompact.isCompact_preimage (f := t.app i) _ V.is_open' hV.isCompact
   have hlim : IsAffineOpen (c.π.app i ⁻¹ᵁ (t.app i ⁻¹ᵁ V)) := by
     rw [← Scheme.Hom.comp_preimage, ← hf i]; exact hV.preimage f
   obtain ⟨j₀, g₀, haff₀⟩ :=

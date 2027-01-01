@@ -262,9 +262,9 @@ abbrev relativeMap {T T' : SchemesOver D.Y} (h : T ⟶ T') : D.space T ⟶ D.spa
 
 /-- The support of an `𝒪_{X_T}`-module, as a subset of the points of `X_T` (Stacks 04KA). -/
 abbrev support (T : SchemesOver D.Y)
-    (F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :
-    Set (points B S hS (D.space T).1) :=
-  supportOfSheaf B S hS (D.space T).1 ((SheafOfModules.toSheaf _).obj F)
+    (F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :
+    Set (points B S hS (D.space T).obj) :=
+  supportOfSheaf B S hS (D.space T).obj ((SheafOfModules.toSheaf _).obj F)
 
 /-- The identification of the inverse images along the morphisms of base changes induced by two
 equal morphisms of test schemes. -/
@@ -279,7 +279,7 @@ It is the unit law of Stacks 03LU, read through the identification of the induce
 base changes with the identity. -/
 def idComparison (hc : ModulePushforwardCoherence B S hS) (T : SchemesOver D.Y) :
     modulePullback B S hS (D.relativeMap (𝟙 T)) ≅
-      𝟭 (Modules.{u, u} B S hS (D.space T).1 (D.space T).2) :=
+      𝟭 (Modules.{u, u} B S hS (D.space T).obj (D.space T).property) :=
   eqToIso (congrArg (modulePullback B S hS) (baseChangeMap_id D.f T)) ≪≫
     hc.modulePullbackIdIso (D.space T)
 
@@ -405,21 +405,21 @@ structure CoherentObject (D : CoherentSituation B S hS) where
   /-- The test scheme over `Y`, that is, the pair `(T, g)` of the source. -/
   T : SchemesOver D.Y
   /-- The module on the base change `X_T`. -/
-  F : Modules.{u, u} B S hS (D.space T).1 (D.space T).2
+  F : Modules.{u, u} B S hS (D.space T).obj (D.space T).property
   /-- It is quasi-coherent (Stacks 03G9). -/
   quasicoherent : F.IsQuasicoherentOnSite
   /-- It is of finite presentation (Stacks 03DL). -/
   finitePresentation : F.IsFinitePresentationOnSite
   /-- It is flat over the test scheme (Stacks 05VV). -/
-  flat : IsFlatOver B S hS (D.space T).2 (D.projection T).hom F
+  flat : IsFlatOver B S hS (D.space T).property (D.projection T).hom F
   /-- Its support is a closed subset proper over the test scheme (Stacks 0CZD).  The
   locally-finite-type hypothesis on the projection and the closedness of the support are
   existentially quantified because properness over the test scheme is stated for a closed
   subset of the points of the source of a morphism locally of finite type. -/
   properSupport : ∃ (hp : IsLocallyOfFiniteType B S hS (D.projection T).hom)
       (hU : IsClosed (D.support T F)),
-      IsProperOver B S hS (D.space T).2
-        ((schemeSpaceFunctor B S hS).obj T.left).2 (D.projection T).hom hp (D.support T F) hU
+      IsProperOver B S hS (D.space T).property
+        ((schemeSpaceFunctor B S hS).obj T.left).property (D.projection T).hom hp (D.support T F) hU
 
 /-- **Stacks 08KB, the morphisms.**  A morphism of `Coh_{X/Y}`: a morphism `h : T ⟶ T'` of
 test schemes over `Y` together with an isomorphism `(X_h)^*F' ⟶ F` of `𝒪_{X_T}`-modules. -/
@@ -490,25 +490,23 @@ structure CoherentCategoryData (hc : ModulePushforwardCoherence B S hS)
   /-- The projection to the schemes over `Y`. -/
   projection : letI : Category.{u + 1} (CoherentObject D) := category
     CoherentObject D ⥤ SchemesOver D.Y
-  /-- The hom-sets are the pairs of a base map and a module comparison. -/
-  hom_type : letI : Category.{u + 1} (CoherentObject D) := category
-    ∀ A A' : CoherentObject D, (A ⟶ A') = CoherentHom A A'
+  /-- The identification of the hom-sets with the pairs of a base map and a module comparison. -/
+  homEquiv : letI : Category.{u + 1} (CoherentObject D) := category
+    ∀ {A A' : CoherentObject D}, (A ⟶ A') ≃ CoherentHom A A'
   /-- The identity is the one of `AlgebraicGeometry.Space.CoherentHom.id`. -/
   identity : letI : Category.{u + 1} (CoherentObject D) := category
-    ∀ A : CoherentObject D, (Equiv.cast (hom_type A A)) (𝟙 A) = CoherentHom.id hc A
+    ∀ A : CoherentObject D, homEquiv (𝟙 A) = CoherentHom.id hc A
   /-- Composition is the one of `AlgebraicGeometry.Space.CoherentHom.comp`. -/
   composition : letI : Category.{u + 1} (CoherentObject D) := category
     ∀ {A A' A'' : CoherentObject D} (m : A ⟶ A') (n : A' ⟶ A''),
-      (Equiv.cast (hom_type A A'')) (m ≫ n) =
-        CoherentHom.comp ((Equiv.cast (hom_type A A')) m)
-          ((Equiv.cast (hom_type A' A'')) n)
+      homEquiv (m ≫ n) = CoherentHom.comp (homEquiv m) (homEquiv n)
   /-- The projection forgets the module. -/
   projection_obj : ∀ A : CoherentObject D, projection.obj A = A.T
   /-- The projection acts on morphisms by taking the base map. -/
   projection_map : letI : Category.{u + 1} (CoherentObject D) := category
     ∀ {A A' : CoherentObject D} (m : A ⟶ A'),
       projection.map m = eqToHom (projection_obj A) ≫
-        ((Equiv.cast (hom_type A A')) m).base ≫ eqToHom (projection_obj A').symm
+        (homEquiv m).base ≫ eqToHom (projection_obj A').symm
 
 end AlgebraicGeometry.Space
 

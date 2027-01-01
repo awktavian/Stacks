@@ -115,7 +115,7 @@ theorem exists_relativeCycles_baseChangeFamily_eq_of_pullbackInCycleClassImage {
   have sqψ : IsPullback ψ ρL (pullback.snd (pullback.snd f₀ (c.π.app i₀))
       (pullback.fst (c.π.app i) g₁)) (𝟙 _) :=
     IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id]; exact sqY.isoPullback_hom_snd⟩
-  let C₁ := FreeAbelianGroup.map (fun Z ↦ Z.ofIsPullback sqψ) C₀
+  let C₁ := FreeAddCommGroup.map (fun Z ↦ Z.ofIsPullback sqψ) C₀
   -- Step 2: descend the members of `Hilb` to a later stage `a`.
   obtain ⟨a, C', hC'⟩ := exists_map_ofIsPullback_eq D c hc q g₁ ρ rfl r C₁
   -- Step 3: the cycle class at the stage `a`, read on `X_a ×_{S_a} T_a`.
@@ -145,9 +145,9 @@ theorem exists_relativeCycles_baseChangeFamily_eq_of_pullbackInCycleClassImage {
   let σ := R2.isoIsPullback _ _ R1
   have sqσ : IsPullback σ.hom pⱼ ρa (𝟙 _) :=
     IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id]; exact R2.isoIsPullback_hom_snd _ _ R1⟩
-  let C'' := FreeAbelianGroup.map (fun Z ↦ Z.ofIsPullback sqσ) C'
+  let C'' := FreeAddCommGroup.map (fun Z ↦ Z.ofIsPullback sqσ) C'
   have hα' : cycleClassMap pⱼ r C'' ∈ relativeCycles pⱼ r := by
-    have h := (relativeCycleClassMap pⱼ C'').2
+    have h := (relativeCycleClassMap pⱼ C'').property
     rwa [relativeCycleClassMap_val] at h
   -- Step 4: the base change of this cycle class to `S ×_{S_a} T_a` is the base change of `α`.
   let τ := pullback.snd (c.π.app a.left) gⱼ
@@ -219,7 +219,7 @@ theorem exists_relativeCycles_baseChangeFamily_eq_of_pullbackInCycleClassImage {
       locallyOfFinitePresentation_baseChangeMap_overHom q g₁ ρ rfl _
     have : LocallyOfFinitePresentation ρL :=
       locallyOfFinitePresentation_baseChangeMap_overHom q g₁ ρ rfl _
-    have hC'' : FreeAbelianGroup.map (fun Z ↦ Z.ofIsPullback sqc) C' = C₁ := hC'
+    have hC'' : FreeAddCommGroup.map (fun Z ↦ Z.ofIsPullback sqc) C' = C₁ := hC'
     rw [← baseChangeFamilyOfIsPullback_eq (pullback.snd f₀ (c.π.app i₀)) Big r Φ
       Big.isoPullback_hom_fst hΦ₂ α, ← baseChangeFamilyOfIsPullback_of_hasPullback pⱼ (g := τ) r,
       HilbertCycleDatum.cycleClassMap_map_ofIsPullback sqσ C',

@@ -55,7 +55,7 @@ theorem codimension_integralClosedSubspaceSupport_eq_coheight (B : BigFppfSite.{
     (Z : IntegralClosedSubspace B S hS (yoneda.obj U)) :
     codimension (integralClosedSubspaceSupport B S hS (isAlgebraicSpace_yoneda B S hS U) Z) =
       coheight (Z.schemeGenericPoint B S hS U) := by
-  rw [← Stacks.Divisors.PrimeDivisor.codimension_closureSingleton,
+  rw [AlgebraicGeometry.coheight_eq_codimension_closureSingleton,
     ← codimension_orderIsoOfHomeomorph (schemePointsHomeomorph B S hS U)]
   congr 1
   apply IrreducibleCloseds.ext

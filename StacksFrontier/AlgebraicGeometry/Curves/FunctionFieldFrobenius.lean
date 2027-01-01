@@ -33,7 +33,7 @@ global function at the generic point inside `kKᵖ`.
   base with the `p`-th powers onto the compositum.
 * `AlgebraicGeometry.charP_functionField` — the function field of an integral scheme over `k` has
   the characteristic of `k`.
-* `AlgebraicGeometry.isSeparableExtension_functionField_of_smooth` — the function field of a
+* `AlgebraicGeometry.isTranscendentalSeparable_functionField_of_smooth` — the function field of a
   smooth variety is a separable extension of the base field.
 * `AlgebraicGeometry.finrank_compositumFrobenius_functionField` — the function field of a smooth
   curve has degree `p` over the compositum of the base field with its `p`-th powers.
@@ -120,15 +120,15 @@ theorem charP_functionField (p : ℕ) [CharP k p] {X : Scheme.{u}} (pX : X ⟶ S
 /-- **Separability of the function field of a smooth variety, Tag 030O for `k(X)/k`.** A smooth
 variety over `k` is geometrically reduced, and by Tag 04KS geometric reducedness of an integral
 scheme over a field is separability of its function field over that field. -/
-theorem isSeparableExtension_functionField_of_smooth {X : Scheme.{u}} (pX : X ⟶ Spec (.of k))
+theorem isTranscendentalSeparable_functionField_of_smooth {X : Scheme.{u}} (pX : X ⟶ Spec (.of k))
     [IsVariety k pX] [Smooth pX] :
     letI : Algebra k X.functionField :=
       varietyFunctionFieldAlgebra ({ toScheme := X, structureMap := pX } : Variety k)
-    Algebra.IsSeparableExtension k X.functionField := by
+    Algebra.IsTranscendentalSeparable k X.functionField := by
   let VX : Variety k := { toScheme := X, structureMap := pX }
-  show @Algebra.IsSeparableExtension k X.functionField _ _ (varietyFunctionFieldAlgebra VX)
+  change @Algebra.IsTranscendentalSeparable k X.functionField _ _ (varietyFunctionFieldAlgebra VX)
   rw [varietyFunctionFieldAlgebra_eq_germToFunctionField VX]
-  exact (geometricallyReduced_iff_isSeparableExtension_functionField pX).mp
+  exact (geometricallyReduced_iff_isTranscendentalSeparable_functionField pX).mp
     (geometricallyReduced_of_smooth pX)
 
 /-- **The one-dimensional case of the degree of Tag 07P2.** The function field of a smooth curve
@@ -145,11 +145,11 @@ theorem finrank_compositumFrobenius_functionField (p : ℕ) [Fact p.Prime] [Char
   have : CharP X.functionField p := charP_functionField p pX
   have : Algebra.EssFiniteType k X.functionField := varietyFunctionField_essFiniteType VX
   have : Algebra.FormallySmooth k X.functionField :=
-    (Algebra.FormallySmooth.iff_isSeparableExtension k X.functionField).mpr
-      (isSeparableExtension_functionField_of_smooth pX)
+    (Algebra.FormallySmooth.iff_isTranscendentalSeparable k X.functionField).mpr
+      (isTranscendentalSeparable_functionField_of_smooth pX)
   have htr : Algebra.trdeg k X.functionField = 1 :=
     (isCurve_iff_trdeg_functionField_eq_one VX).mp inferInstance
-  show Module.finrank (compositumFrobenius k X.functionField p) X.functionField = p
+  change Module.finrank (compositumFrobenius k X.functionField p) X.functionField = p
   rw [finrank_compositumFrobenius_eq_pow_trdeg p, Cardinal.toNat_eq_one.mpr htr, pow_one]
 
 /-- **A global function on a smooth proper variety lies in the compositum of the base field with
@@ -173,8 +173,8 @@ theorem germToFunctionField_mem_compositumFrobenius (p : ℕ) [Fact p.Prime] [Ch
   have : IsScalarTower k Γ(X, ⊤) X.functionField :=
     IsScalarTower.of_algebraMap_eq' (by rw [hmap]; rfl)
   have : CharP X.functionField p := charP_functionField p pX
-  have : Algebra.IsSeparableExtension k X.functionField :=
-    isSeparableExtension_functionField_of_smooth pX
+  have : Algebra.IsTranscendentalSeparable k X.functionField :=
+    isTranscendentalSeparable_functionField_of_smooth pX
   have : Module.Finite k Γ(X, ⊤) := by
     rw [← RingHom.finite_algebraMap]
     exact (finite_appTop_of_universallyClosed k pX).comp

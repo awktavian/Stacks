@@ -54,7 +54,7 @@ private lemma affine_of_clopen_open {Y : Scheme.{u}} [IsAffine Y] (U : Y.Opens)
     (hU : IsClopen (U : Set Y)) : IsAffine U.toScheme := by
   let e := Y.isoSpec
   let V := e.inv ⁻¹ᵁ U
-  have hV : IsClopen (V.1 : Set (PrimeSpectrum Γ(Y, ⊤))) := hU.preimage e.inv.continuous
+  have hV : IsClopen (V.carrier : Set (PrimeSpectrum Γ(Y, ⊤))) := hU.preimage e.inv.continuous
   obtain ⟨r, -, heq⟩ := PrimeSpectrum.exists_idempotent_basicOpen_eq_of_isClopen hV
   have : IsAffine V.toScheme := by
     rw [show V = PrimeSpectrum.basicOpen r from TopologicalSpace.Opens.ext heq]
@@ -75,7 +75,7 @@ private lemma finite_nonempty_of_compact_open_partition {Y : Type u} [Topologica
     Finite {i // (U i : Set Y).Nonempty} := by
   classical
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun i => (U i : Set Y)) (fun i => (U i).2) (fun x _ => Set.mem_iUnion.mpr (hcover x))
+    (fun i => (U i : Set Y)) (fun i => (U i).is_open') (fun x _ => Set.mem_iUnion.mpr (hcover x))
   have hsub : {i | (U i : Set Y).Nonempty} ⊆ t := by
     rintro i ⟨x, hx⟩
     obtain ⟨j, hjrest⟩ := Set.mem_iUnion.mp (ht (a := x) trivial)
@@ -87,9 +87,9 @@ private lemma finite_nonempty_of_compact_open_partition {Y : Type u} [Topologica
 private lemma sigma_component_isClopen {I : Type v} [Small.{u} I]
     (X : I → Scheme.{u}) (i : I) :
     IsClopen ((Limits.Sigma.ι X i).opensRange : Set (∐ X : Scheme.{u})) := by
-  refine ⟨isOpen_compl_iff.mp ?_, (Limits.Sigma.ι X i).opensRange.2⟩
+  refine ⟨isOpen_compl_iff.mp ?_, (Limits.Sigma.ι X i).opensRange.is_open'⟩
   have hcompl : (Set.univ \ (Limits.Sigma.ι X i).opensRange : Set (∐ X : Scheme.{u})) =
-      ⋃ j : {j : I // j ≠ i}, ((Limits.Sigma.ι X j.1).opensRange : Set (∐ X : Scheme.{u})) := by
+      ⋃ j : {j : I // j ≠ i}, ((Limits.Sigma.ι X j.val).opensRange : Set (∐ X : Scheme.{u})) := by
     ext x
     refine ⟨fun hx => ?_, fun hx => ?_⟩
     · obtain ⟨j, y, hy⟩ := (AlgebraicGeometry.sigmaOpenCover X).exists_eq x
@@ -99,14 +99,14 @@ private lemma sigma_component_isClopen {I : Type v} [Small.{u} I]
       exact Set.mem_iUnion.mpr ⟨⟨j, hji⟩, ⟨y, hy⟩⟩
     · obtain ⟨j, hj⟩ := Set.mem_iUnion.mp hx
       exact ⟨trivial, fun hi => (Set.disjoint_left.mp (TopologicalSpace.Opens.coe_disjoint.mpr
-        (AlgebraicGeometry.disjoint_opensRange_sigmaι X j.1 i j.2))) hj hi⟩
+        (AlgebraicGeometry.disjoint_opensRange_sigmaι X j.val i j.property))) hj hi⟩
   rw [Set.compl_eq_univ_sdiff, hcompl]
-  exact isOpen_iUnion fun j => (Limits.Sigma.ι X j.1).opensRange.2
+  exact isOpen_iUnion fun j => (Limits.Sigma.ι X j.val).opensRange.is_open'
 
 private lemma isClopen_preimage_sigma_component {I : Type v} [Small.{u} I]
     {Y : Scheme.{u}} (X : I → Scheme.{u}) (q : Y ⟶ ∐ X) (i : I) :
     IsClopen ((q ⁻¹ᵁ (Limits.Sigma.ι X i).opensRange : Y.Opens) : Set Y) := by
-  show IsClopen (q.base ⁻¹' (Limits.Sigma.ι X i).opensRange)
+  change IsClopen (q.base ⁻¹' (Limits.Sigma.ι X i).opensRange)
   exact (sigma_component_isClopen X i).preimage q.continuous
 
 /-- A morphism whose image lies in the range of an open immersion factors through it. -/
@@ -162,7 +162,7 @@ private lemma exists_lift_sigmaPiece {I : Type v} [Small.{u} I] (X : I → Schem
   obtain ⟨i, hi, hfactor⟩ := connected_map_factors_through_sigma X (h ≫ q)
   refine ⟨i, exists_lift_of_forall_mem _ h fun z ↦ ?_⟩
   rw [Scheme.Opens.opensRange_ι]
-  show q (h.base z) ∈ (Sigma.ι X i).opensRange
+  change q (h.base z) ∈ (Sigma.ι X i).opensRange
   have heq := congrArg (fun k => k.base z) hfactor
   change (Sigma.ι X i).base (hi.base z) = q (h.base z) at heq
   exact ⟨hi.base z, heq⟩
@@ -172,15 +172,15 @@ private lemma isStandardVCovering_sigmaPieces {I : Type v} [Small.{u} I] {X : I 
     [∀ j, IsAffine (𝒰.X j)] (h𝒰 : IsStandardVCovering 𝒰.X 𝒰.f) (q : ∀ j, 𝒰.X j ⟶ ∐ X)
     {J : Type u} [Finite J]
     (e : J ≃ Σ j, {i // (sigmaPiece X (q j) i : Set (𝒰.X j)).Nonempty})
-    [∀ a, IsAffine (sigmaPiece X (q (e a).1) (e a).2.1).toScheme] :
-    IsStandardVCovering (fun a ↦ (sigmaPiece X (q (e a).1) (e a).2.1).toScheme)
-      (fun a ↦ (sigmaPiece X (q (e a).1) (e a).2.1).ι ≫ 𝒰.f (e a).1) := by
+    [∀ a, IsAffine (sigmaPiece X (q (e a).1) (e a).2.val).toScheme] :
+    IsStandardVCovering (fun a ↦ (sigmaPiece X (q (e a).1) (e a).2.val).toScheme)
+      (fun a ↦ (sigmaPiece X (q (e a).1) (e a).2.val).ι ≫ 𝒰.f (e a).1) := by
   intro V _ _ _ ξ
   obtain ⟨W, hComm, hDom, hVal, ev, hev, j, h, hξ⟩ := h𝒰 V ξ
   have : IrreducibleSpace (Spec (.of W)) := (inferInstance : IrreducibleSpace (PrimeSpectrum W))
   obtain ⟨i, l, hl⟩ := exists_lift_sigmaPiece X (q j) h
   obtain ⟨z⟩ : Nonempty (Spec (.of W)) := inferInstance
-  refine ⟨W, hComm, hDom, hVal, ev, hev, e.symm ⟨j, i, (l.base z).1, (l.base z).2⟩, ?_⟩
+  refine ⟨W, hComm, hDom, hVal, ev, hev, e.symm ⟨j, i, (l.base z).val, (l.base z).property⟩, ?_⟩
   beta_reduce
   rw [e.apply_symm_apply]
   exact ⟨l, hξ.trans (by rw [← hl]; simp)⟩
@@ -206,19 +206,19 @@ private lemma exists_isStandardVCovering_hom_of_sigma {T : Scheme.{u}} {I : Type
         (AlgebraicGeometry.disjoint_opensRange_sigmaι X i i' hii'))
   obtain ⟨J, ⟨e⟩⟩ := Small.equiv_small.{u} (α := K)
   have : Finite J := Finite.of_equiv K e
-  have (a : J) : IsAffine (sigmaPiece X (q (e.symm a).1) (e.symm a).2.1).toScheme :=
+  have (a : J) : IsAffine (sigmaPiece X (q (e.symm a).1) (e.symm a).2.val).toScheme :=
     isAffine_of_isClopen _ (isClopen_preimage_sigma_component X _ _)
-  choose x hxq using fun k : K ↦ exists_lift_of_forall_mem (Sigma.ι X k.2.1)
-    ((sigmaPiece X (q k.1) k.2.1).ι ≫ q k.1) fun y ↦ y.2
-  have hx (k : K) : x k ≫ f k.2.1 = ((sigmaPiece X (q k.1) k.2.1).ι ≫ 𝒰.f k.1) ≫ s := by
-    rw [Category.assoc, ← hq, ← Sigma.ι_desc f k.2.1, ← Category.assoc, hxq, Category.assoc]
+  choose x hxq using fun k : K ↦ exists_lift_of_forall_mem (Sigma.ι X k.2.val)
+    ((sigmaPiece X (q k.1) k.2.val).ι ≫ q k.1) fun y ↦ y.property
+  have hx (k : K) : x k ≫ f k.2.val = ((sigmaPiece X (q k.1) k.2.val).ι ≫ 𝒰.f k.1) ≫ s := by
+    rw [Category.assoc, ← hq, ← Sigma.ι_comp_desc f k.2.val, ← Category.assoc, hxq, Category.assoc]
   let 𝒱 : PreZeroHypercover.{u} S :=
     { I₀ := J
-      X a := (sigmaPiece X (q (e.symm a).1) (e.symm a).2.1).toScheme
-      f a := (sigmaPiece X (q (e.symm a).1) (e.symm a).2.1).ι ≫ 𝒰.f (e.symm a).1 }
+      X a := (sigmaPiece X (q (e.symm a).1) (e.symm a).2.val).toScheme
+      f a := (sigmaPiece X (q (e.symm a).1) (e.symm a).2.val).ι ≫ 𝒰.f (e.symm a).1 }
   exact ⟨𝒱, inferInstance, fun _ ↦ inferInstance,
     isStandardVCovering_sigmaPieces 𝒰 h𝒰 q e.symm,
-    ⟨{ s₀ a := (e.symm a).2.1
+    ⟨{ s₀ a := (e.symm a).2.val
        h₀ a := pullback.lift (x (e.symm a)) _ (hx (e.symm a))
        w₀ a := pullback.lift_snd _ _ _ }⟩⟩
 

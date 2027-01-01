@@ -63,19 +63,19 @@ variable {X : Scheme.{u}} {U : X.Opens} (hU : IsAffineOpen U)
 
 /-- The minimal prime of the ring of sections attached to a generic point of `X` lying in an
 affine open. -/
-abbrev genericMinimalPrime (η : {η : genericPoints X // η.1 ∈ U}) : Ideal Γ(X, U) :=
+abbrev genericMinimalPrime (η : {η : genericPoints X // η.val ∈ U}) : Ideal Γ(X, U) :=
   ((genericPointsInOpenEquivMinimalPrimes hU η : minimalPrimes Γ(X, U)) : Ideal Γ(X, U))
 
 /-- The minimal prime attached to a generic point `η` is the prime ideal of `η` in the affine
 open. -/
-lemma genericMinimalPrime_eq (η : {η : genericPoints X // η.1 ∈ U}) :
-    genericMinimalPrime hU η = (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal :=
+lemma genericMinimalPrime_eq (η : {η : genericPoints X // η.val ∈ U}) :
+    genericMinimalPrime hU η = (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal :=
   genericPointsInOpenEquivMinimalPrimes_asIdeal hU η
 
 /-- The ideal attached to a generic point is a minimal prime of the ring of sections. -/
-lemma genericMinimalPrime_mem (η : {η : genericPoints X // η.1 ∈ U}) :
+lemma genericMinimalPrime_mem (η : {η : genericPoints X // η.val ∈ U}) :
     genericMinimalPrime hU η ∈ minimalPrimes Γ(X, U) :=
-  (genericPointsInOpenEquivMinimalPrimes hU η).2
+  (genericPointsInOpenEquivMinimalPrimes hU η).property
 
 /-- Distinct generic points in an affine open have distinct minimal primes. -/
 lemma genericMinimalPrime_injective :
@@ -86,47 +86,47 @@ lemma genericMinimalPrime_injective :
 lying in it. -/
 lemma genericMinimalPrime_surjective (p' : Ideal Γ(X, U))
     (hp' : p' ∈ minimalPrimes Γ(X, U)) :
-    ∃ η : {η : genericPoints X // η.1 ∈ U}, genericMinimalPrime hU η = p' :=
+    ∃ η : {η : genericPoints X // η.val ∈ U}, genericMinimalPrime hU η = p' :=
   ⟨(genericPointsInOpenEquivMinimalPrimes hU).symm ⟨p', hp'⟩,
     congrArg (fun z : minimalPrimes Γ(X, U) => (z : Ideal Γ(X, U)))
       ((genericPointsInOpenEquivMinimalPrimes hU).apply_symm_apply ⟨p', hp'⟩)⟩
 
 /-- The prime of the ring of sections corresponding to a generic point of `X` in an affine
 open presents the stalk at that point. -/
-lemma isLocalization_stalk_genericPoint (η : {η : genericPoints X // η.1 ∈ U}) :
-    letI : Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-      X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
-    IsLocalization (genericMinimalPrime hU η).primeCompl (X.presheaf.stalk η.1.1) := by
-  let : Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-    X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
-  convert hU.isLocalization_stalk ⟨η.1.1, η.2⟩ using 2
+lemma isLocalization_stalk_genericPoint (η : {η : genericPoints X // η.val ∈ U}) :
+    letI : Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+      X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
+    IsLocalization (genericMinimalPrime hU η).primeCompl (X.presheaf.stalk η.val.val) := by
+  let : Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+    X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
+  convert hU.isLocalization_stalk ⟨η.val.val, η.property⟩ using 2
   exact genericMinimalPrime_eq hU η
 
 /-- At a generic point of `X` lying in an affine open, the residue field of `X` is the residue
 field of the ring of sections at the corresponding minimal prime. -/
-noncomputable def genericResidueFieldEquiv (η : {η : genericPoints X // η.1 ∈ U}) :
-    X.residueField η.1.1 ≃+* Ideal.ResidueField (genericMinimalPrime hU η) :=
-  let : Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-    X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+noncomputable def genericResidueFieldEquiv (η : {η : genericPoints X // η.val ∈ U}) :
+    X.residueField η.val.val ≃+* Ideal.ResidueField (genericMinimalPrime hU η) :=
+  let : Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+    X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
   let := isLocalization_stalk_genericPoint hU η
-  residueFieldEquivOfIsLocalizationAtPrime _ (X.presheaf.stalk η.1.1)
+  residueFieldEquivOfIsLocalizationAtPrime _ (X.presheaf.stalk η.val.val)
 
 /-- The residue field isomorphism `genericResidueFieldEquiv` sends the value of a section `r` at
 the generic point `η` to the image of `r` in the residue field at the minimal prime of `η`. -/
-lemma genericResidueFieldEquiv_evaluation (η : {η : genericPoints X // η.1 ∈ U})
+lemma genericResidueFieldEquiv_evaluation (η : {η : genericPoints X // η.val ∈ U})
     (r : Γ(X, U)) :
-    genericResidueFieldEquiv hU η ((X.evaluation U η.1.1 η.2) r) =
+    genericResidueFieldEquiv hU η ((X.evaluation U η.val.val η.property) r) =
       algebraMap Γ(X, U) (Ideal.ResidueField (genericMinimalPrime hU η)) r :=
-  let : Algebra Γ(X, U) (X.presheaf.stalk η.1.1) :=
-    X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+  let : Algebra Γ(X, U) (X.presheaf.stalk η.val.val) :=
+    X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
   let := isLocalization_stalk_genericPoint hU η
-  residueFieldEquivOfIsLocalizationAtPrime_residue _ (X.presheaf.stalk η.1.1) r
+  residueFieldEquivOfIsLocalizationAtPrime_residue _ (X.presheaf.stalk η.val.val) r
 
 /-- The sections of the generic-point residue spectrum over the preimage of an affine open
 form the product of the residue fields at the minimal primes of its ring of sections, indexed
 by the generic points of `X` lying in that open. -/
 noncomputable def genericPreimageSectionsRingEquivResidueFieldProduct
-    [Finite {η : genericPoints X // η.1 ∈ U}] :
+    [Finite {η : genericPoints X // η.val ∈ U}] :
     Γ(Scheme.genericPointResidueSpectrum X,
         Scheme.fromGenericPointResidueFields X ⁻¹ᵁ U) ≃+*
       minimalPrimes.enumResidueFieldProduct (genericMinimalPrime hU) :=
@@ -136,7 +136,7 @@ noncomputable def genericPreimageSectionsRingEquivResidueFieldProduct
 /-- The isomorphism `genericPreimageSectionsRingEquivResidueFieldProduct` sends the pullback of a
 section `r` over the affine open to the image of `r` in the product of the residue fields. -/
 lemma genericPreimageSectionsRingEquivResidueFieldProduct_app
-    [Finite {η : genericPoints X // η.1 ∈ U}] (r : Γ(X, U)) :
+    [Finite {η : genericPoints X // η.val ∈ U}] (r : Γ(X, U)) :
     genericPreimageSectionsRingEquivResidueFieldProduct hU
         ((Scheme.fromGenericPointResidueFields X).app U r) =
       algebraMap Γ(X, U)
@@ -173,7 +173,7 @@ theorem exists_iso_pullback_normalization_fromSpecStalk (x : X) :
   let : QuasiSeparated f := Scheme.quasiSeparatedFromGenericPointResidueFields X
   have : Finite (genericPoints (U : Set X)) :=
     (genericPoints.finite (hX U hU.isCompact)).to_subtype
-  have : Finite {η : genericPoints X // η.1 ∈ U} :=
+  have : Finite {η : genericPoints X // η.val ∈ U} :=
     Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
       (Scheme.genericPointsInOpenEquiv X U).injective
   let P : Ideal Γ(X, U) := (hU.primeIdealOf ⟨x, hxU⟩).asIdeal
@@ -183,7 +183,7 @@ theorem exists_iso_pullback_normalization_fromSpecStalk (x : X) :
     hU.isLocalization_stalk ⟨x, hxU⟩
   let σ := genericMinimalPrime hU
   have hsurj := genericMinimalPrime_surjective hU
-  obtain ⟨u, hu⟩ : ∃ u : minimalPrimes (X.presheaf.stalk x) → {η : genericPoints X // η.1 ∈ U},
+  obtain ⟨u, hu⟩ : ∃ u : minimalPrimes (X.presheaf.stalk x) → {η : genericPoints X // η.val ∈ U},
       ∀ q, σ (u q) = Ideal.under Γ(X, U) (q : Ideal (X.presheaf.stalk x)) :=
     ⟨fun q => (minimalPrimes.exists_eq_under P (X.presheaf.stalk x) hsurj q).choose,
       fun q => (minimalPrimes.exists_eq_under P (X.presheaf.stalk x) hsurj q).choose_spec⟩
@@ -198,7 +198,7 @@ theorem exists_iso_pullback_normalization_fromSpecStalk (x : X) :
   let : IsScalarTower Γ(X, U) (minimalPrimes.enumResidueFieldProduct σ)
       (minimalPrimes.residueFieldProduct (X.presheaf.stalk x)) := by
     refine IsScalarTower.of_algebraMap_eq fun r => funext fun q => ?_
-    show algebraMap Γ(X, U) (Ideal.ResidueField (q : Ideal (X.presheaf.stalk x))) r = _
+    change algebraMap Γ(X, U) (Ideal.ResidueField (q : Ideal (X.presheaf.stalk x))) r = _
     rw [IsScalarTower.algebraMap_apply Γ(X, U) (X.presheaf.stalk x)
       (Ideal.ResidueField (q : Ideal (X.presheaf.stalk x)))]
     exact (Ideal.ResidueField.map_algebraMap (σ (u q)) (q : Ideal (X.presheaf.stalk x))
@@ -208,8 +208,8 @@ theorem exists_iso_pullback_normalization_fromSpecStalk (x : X) :
         (minimalPrimes.residueFieldProduct (X.presheaf.stalk x))) :=
     RingHom.toAlgebra
       { toFun := fun y => ⟨algebraMap (minimalPrimes.enumResidueFieldProduct σ)
-          (minimalPrimes.residueFieldProduct (X.presheaf.stalk x)) y.1,
-          (y.2.map (IsScalarTower.toAlgHom Γ(X, U) (minimalPrimes.enumResidueFieldProduct σ)
+          (minimalPrimes.residueFieldProduct (X.presheaf.stalk x)) y.val,
+          (y.property.map (IsScalarTower.toAlgHom Γ(X, U) (minimalPrimes.enumResidueFieldProduct σ)
             (minimalPrimes.residueFieldProduct (X.presheaf.stalk x)))).tower_top⟩
         map_one' := Subtype.ext (map_one _)
         map_mul' := fun _ _ => Subtype.ext (map_mul _ _ _)
@@ -254,7 +254,7 @@ theorem exists_iso_pullback_normalization_fromSpecStalk (x : X) :
   have hiso1 : iso1.hom ≫ Spec.map (CommRingCat.ofHom
         (algebraMap Γ(X, U) (integralClosure Γ(X, U) (minimalPrimes.enumResidueFieldProduct σ)))) =
       (f.fromNormalization ∣_ U) ≫ hU.isoSpec.hom := by
-    show ((relativeNormalizationPreimageIso f U hU).hom ≫
+    change ((relativeNormalizationPreimageIso f U hU).hom ≫
         Spec.map eIC.toRingEquiv.toCommRingCatIso.symm.hom) ≫ Spec.map (CommRingCat.ofHom
           (algebraMap Γ(X, U)
             (integralClosure Γ(X, U) (minimalPrimes.enumResidueFieldProduct σ)))) = _

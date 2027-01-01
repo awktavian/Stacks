@@ -75,7 +75,7 @@ namespace FiniteHilbert
 section Restrict
 
 variable (P : Object B S hS 𝒳 𝒴 F d) {U' : BigFppfOver B S hS} (i : P.U ⟶ U')
-  (w : BigFppfOver B U'.left.1 U'.left.2 ⥤ 𝒴.toBasedCategory.obj)
+  (w : BigFppfOver B U'.left.obj U'.left.property ⥤ 𝒴.toBasedCategory.obj)
 
 /-- Two morphisms of a slice with the same underlying morphism agree up to `eqToHom`-conjugation
 by equalities of the objects. -/
@@ -98,7 +98,7 @@ vertical morphism, lies over the structure morphism of `V`. -/
 private theorem isHomLift_map_toMkId_comp
     (hw : w ⋙ 𝒴.toBasedCategory.p = Over.map U'.hom) {z' : 𝒴.toBasedCategory.obj}
     (c : w.obj (Over.mk (𝟙 U'.left)) ⟶ z') (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 U') c)
-    (V : BigFppfOver B U'.left.1 U'.left.2) :
+    (V : BigFppfOver B U'.left.obj U'.left.property) :
     𝒴.toBasedCategory.p.IsHomLift (Functor.structHom U' V) (w.map (Functor.toMkId U' V) ≫ c) :=
   have := Functor.isHomLift_map_toMkId 𝒴.toBasedCategory.p U' w hw V
   have := hc
@@ -174,8 +174,8 @@ noncomputable def restrictData (hw : w ⋙ 𝒴.toBasedCategory.p = Over.map U'.
     {z' : 𝒴.toBasedCategory.obj} (c : w.obj (Over.mk (𝟙 U'.left)) ⟶ z')
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 U') c) (a : P.y ⟶ z')
     (ha : 𝒴.toBasedCategory.p.IsHomLift i a)
-    {Xw : (BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u}
-    (hXw : IsAlgebraicSpace B U'.left.1 U'.left.2 Xw)
+    {Xw : (BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u}
+    (hXw : IsAlgebraicSpace B U'.left.obj U'.left.property Xw)
     (ew : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U'.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p w
         F.toFunctor)
@@ -184,7 +184,8 @@ noncomputable def restrictData (hw : w ⋙ 𝒴.toBasedCategory.p = Over.map U'.
   RelativeMapData.ofPoint P (Over.map i.left ⋙ w) (restrictPoint_comp i hw)
     (restrictUnit P i w hw c hc a ha) (isHomLift_restrictUnit P i w hw c hc a ha)
     ((OverShriek.relocalizeRestrict i.left).obj Xw)
-    (isAlgebraicSpace_relocalizeRestrict B P.U.left.1 U'.left.1 P.U.left.2 U'.left.2 i.left Xw
+    (isAlgebraicSpace_relocalizeRestrict B P.U.left.obj U'.left.obj P.U.left.property
+        U'.left.property i.left Xw
       hXw)
     (relativeSpaceRestrictEquivalence F w ew i.left (Over.w i)
       𝒳.isStackInGroupoids.isFiberedInGroupoids 𝒴.isStackInGroupoids.isFiberedInGroupoids hw)
@@ -194,8 +195,8 @@ section Data
 variable (hw : w ⋙ 𝒴.toBasedCategory.p = Over.map U'.hom) {z' : 𝒴.toBasedCategory.obj}
   (c : w.obj (Over.mk (𝟙 U'.left)) ⟶ z') (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 U') c)
   (a : P.y ⟶ z') (ha : 𝒴.toBasedCategory.p.IsHomLift i a)
-  {Xw : (BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u}
-  (hXw : IsAlgebraicSpace B U'.left.1 U'.left.2 Xw)
+  {Xw : (BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u}
+  (hXw : IsAlgebraicSpace B U'.left.obj U'.left.property Xw)
   (ew : StacksRepresentableCFG.EquivalenceOver
     (TwoFibreProductOver.fst (Over.map U'.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p w
       F.toFunctor)
@@ -215,9 +216,9 @@ restriction of an algebraic space representing the 2-fibre product over `U'` is 
 local complete intersection morphism.** -/
 theorem isUnramified_and_isLocalCompleteIntersection_restrictData_map
     (hP : lciLocus (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d) P) :
-    Space.IsUnramified B P.U.left.1 P.U.left.2
+    Space.IsUnramified B P.U.left.obj P.U.left.property
         (restrictData P i w hw c hc a ha hXw ew).map.hom ∧
-      Space.IsLocalCompleteIntersection B P.U.left.1 P.U.left.2
+      Space.IsLocalCompleteIntersection B P.U.left.obj P.U.left.property
         (restrictData P i w hw c hc a ha hXw ew).map.hom :=
   hP _
 
@@ -247,22 +248,23 @@ def HasCoverDeformations (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains
     IsAffine ((BigFppfOver.toScheme B S hS).obj U) →
     IsAffine ((BigFppfOver.toScheme B S hS).obj U') →
     Stacks.Thickenings.IsFirstOrderThickening ((BigFppfOver.toScheme B S hS).map i) →
-    ∀ (X' : (BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u),
-      IsAlgebraicSpace B U'.left.1 U'.left.2 X' →
-      Space.IsFlat B U'.left.1 U'.left.2 (Space.toYonedaId B U'.left.1 U'.left.2 X') →
-      Space.IsLocallyOfFinitePresentation B U'.left.1 U'.left.2
-        (Space.toYonedaId B U'.left.1 U'.left.2 X') →
+    ∀ (X' : (BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u),
+      IsAlgebraicSpace B U'.left.obj U'.left.property X' →
+      Space.IsFlat B U'.left.obj U'.left.property (Space.toYonedaId B U'.left.obj
+          U'.left.property X') →
+      Space.IsLocallyOfFinitePresentation B U'.left.obj U'.left.property
+        (Space.toYonedaId B U'.left.obj U'.left.property X') →
       ∀ (Z : BigFppfOver B S hS) (q : Z ⟶ U),
         Stacks.Morphisms.IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map q) d →
-        ∀ f : yoneda.obj (Over.mk q.left : BigFppfOver B U.left.1 U.left.2) ⟶
+        ∀ f : yoneda.obj (Over.mk q.left : BigFppfOver B U.left.obj U.left.property) ⟶
             (OverShriek.relocalizeRestrict i.left).obj X',
-          Space.IsUnramified B U.left.1 U.left.2 f →
-          Space.IsLocalCompleteIntersection B U.left.1 U.left.2 f →
+          Space.IsUnramified B U.left.obj U.left.property f →
+          Space.IsLocalCompleteIntersection B U.left.obj U.left.property f →
           ∃ (Z' : BigFppfOver B S hS) (q' : Z' ⟶ U') (g : Z ⟶ Z')
             (hg : IsPullback g q q' i),
             Stacks.Morphisms.IsFiniteLocallyFreeOfRank
                 ((BigFppfOver.toScheme B S hS).map q') d ∧
-              ∃ f' : yoneda.obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) ⟶ X',
+              ∃ f' : yoneda.obj (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) ⟶ X',
                 OverShriek.restrictYonedaHom i.left (coverComparisonOfSquare hg.w) ≫
                   (OverShriek.relocalizeRestrict i.left).map f' = f
 
@@ -271,7 +273,7 @@ def HasCoverDeformations (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains
 section Lift
 
 variable (P : Object B S hS 𝒳 𝒴 F d) {U' : BigFppfOver B S hS} (i : P.U ⟶ U')
-  (w : BigFppfOver B U'.left.1 U'.left.2 ⥤ 𝒴.toBasedCategory.obj)
+  (w : BigFppfOver B U'.left.obj U'.left.property ⥤ 𝒴.toBasedCategory.obj)
 
 /-- **The first-order lifting problem of Stacks 06D9 at one quintuple.** Given a quintuple
 `(U, Z, y, x, α)`, a morphism `i : U ⟶ U'` of the site, a scheme-valued point `y'` of `𝒴` over
@@ -286,15 +288,15 @@ theorem exists_object_hom_of_coverDeformation
     (hz' : 𝒴.toBasedCategory.p.obj z' = U') (c : w.obj (Over.mk (𝟙 U'.left)) ⟶ z')
     (hc : 𝒴.toBasedCategory.p.IsHomLift (𝟙 U') c) (a : P.y ⟶ z')
     (ha : 𝒴.toBasedCategory.p.IsHomLift i a)
-    {Xw : (BigFppfOver B U'.left.1 U'.left.2)ᵒᵖ ⥤ Type u}
-    (hXw : IsAlgebraicSpace B U'.left.1 U'.left.2 Xw)
+    {Xw : (BigFppfOver B U'.left.obj U'.left.property)ᵒᵖ ⥤ Type u}
+    (hXw : IsAlgebraicSpace B U'.left.obj U'.left.property Xw)
     (ew : StacksRepresentableCFG.EquivalenceOver
       (TwoFibreProductOver.fst (Over.map U'.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p w
         F.toFunctor)
       (presheafOfCategories (Xw ⋙ typeToCat)).p)
     {Z' : BigFppfOver B S hS} (q' : Z' ⟶ U') (g : P.Z ⟶ Z') (hg : IsPullback g P.q q' i)
     (hq' : Stacks.Morphisms.IsFiniteLocallyFreeOfRank ((BigFppfOver.toScheme B S hS).map q') d)
-    (f' : yoneda.obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) ⟶ Xw)
+    (f' : yoneda.obj (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) ⟶ Xw)
     (hf' : OverShriek.restrictYonedaHom i.left (coverComparisonOfSquare hg.w) ≫
       (OverShriek.relocalizeRestrict i.left).map f' =
       (restrictData P i w hw c hc a ha hXw ew).map.hom) :
@@ -302,36 +304,38 @@ theorem exists_object_hom_of_coverDeformation
       (finiteHilbertProjection (B := B) (S := S) (hS := hS) (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F)
           (d := d)).IsHomLift i φ ∧
         𝒴.toBasedCategory.p.IsHomLift (𝟙 U') κ ∧ φ.b ≫ κ = a := by
-  have hZ' : (Over.map U'.hom).obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) = Z' := by
-    show Over.mk (q'.left ≫ U'.hom) = Z'
+  have hZ' : (Over.map U'.hom).obj
+      (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) = Z' := by
+    change Over.mk (q'.left ≫ U'.hom) = Z'
     exact PresheafOfCategories.over_mk_eq Z' (Over.w q')
   have hstruct : eqToHom hZ' ≫ q' ≫ eqToHom (rfl : U' = U').symm =
-      Functor.structHom U' (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) := by
+      Functor.structHom U' (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) := by
     exact (over_hom_eq_conj_of_heq hZ' (rfl : U' = U') _ q' HEq.rfl).symm
   obtain ⟨x', hx', α', hα', hs'⟩ := exists_relativeSection_eq (e := ew)
-    (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) (yonedaEquiv f')
+    (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) (yonedaEquiv f')
   have hαQ : 𝒴.toBasedCategory.p.IsHomLift q'
       (α'.inv ≫ w.map (Functor.toMkId U'
-        (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) ≫ c) := by
+        (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) ≫ c) := by
     have h2 := isHomLift_map_toMkId_comp w hw c hc
-      (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)
+      (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)
     have h3 : 𝒴.toBasedCategory.p.IsHomLift
-        (𝟙 ((Over.map U'.hom).obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)))
+        (𝟙 ((Over.map U'.hom).obj (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)))
         α'.inv :=
       have := hα'
       IsHomLift.lift_id_inv 𝒴.toBasedCategory.p
-        ((Over.map U'.hom).obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) α'
+        ((Over.map U'.hom).obj (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) α'
     have h4 : 𝒴.toBasedCategory.p.IsHomLift
-        (Functor.structHom U' (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2))
+        (Functor.structHom U' (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property))
         (α'.inv ≫ w.map (Functor.toMkId U'
-          (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) ≫ c) :=
+          (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) ≫ c) :=
       have := h3
       have := h2
       IsHomLift.comp_lift_id_left' 𝒴.toBasedCategory.p
-        ((Over.map U'.hom).obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) α'.inv
-        (Functor.structHom U' (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2))
+        ((Over.map U'.hom).obj
+            (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) α'.inv
+        (Functor.structHom U' (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property))
         (w.map (Functor.toMkId U'
-          (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) ≫ c)
+          (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) ≫ c)
     exact Functor.isHomLift_of_base_eq _ _ h4 q' hZ' rfl hstruct
   have hPZ : (Over.map U'.hom).obj ((Over.map i.left).obj P.coverOver) = P.Z :=
     Object.overMap_restrictCoverOver P i
@@ -382,7 +386,8 @@ theorem exists_object_hom_of_coverDeformation
         (w.map (coverComparisonOfSquare hg.w) ≫ α'.hom) :=
       IsHomLift.comp_lift_id_right' 𝒴.toBasedCategory.p g
         (w.map (coverComparisonOfSquare hg.w))
-        ((Over.map U'.hom).obj (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) α'.hom
+        ((Over.map U'.hom).obj
+            (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) α'.hom
     have hvert := Functor.IsStronglyCartesian.map_isHomLift 𝒴.toBasedCategory.p g
       (F.toFunctor.map a₀) (Category.id_comp g).symm
       (w.map (coverComparisonOfSquare hg.w) ≫ α'.hom)
@@ -463,22 +468,22 @@ theorem exists_object_hom_of_coverDeformation
   have hgfinal : 𝒳.toBasedCategory.p.IsHomLift g (ax₀ ≫ a₀) :=
     IsHomLift.comp_lift_id_left' 𝒳.toBasedCategory.p P.Z ax₀ g a₀
   have hterm1 : coverComparisonOfSquare hg.w ≫
-      Functor.toMkId U' (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2) =
+      Functor.toMkId U' (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property) =
       Functor.toMkId U' ((Over.map i.left).obj P.coverOver) := by
     refine Over.OverMorphism.ext ?_
-    show g.left ≫ q'.left = P.q.left ≫ i.left
+    change g.left ≫ q'.left = P.q.left ≫ i.left
     simpa only [Over.comp_left] using congrArg Over.Hom.left hg.w
   have hterm2 : (Over.map i.left).map P.coverToBase ≫
       Functor.toMkId U' ((Over.map i.left).obj P.baseOver) =
       Functor.toMkId U' ((Over.map i.left).obj P.coverOver) := by
     refine Over.OverMorphism.ext ?_
-    show P.q.left ≫ 𝟙 P.U.left ≫ i.left = P.q.left ≫ i.left
+    change P.q.left ≫ 𝟙 P.U.left ≫ i.left = P.q.left ≫ i.left
     simp
   have hmerge1 : w.map (coverComparisonOfSquare hg.w) ≫
-      w.map (Functor.toMkId U' (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) =
+      w.map (Functor.toMkId U' (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) =
       w.map (Functor.toMkId U' ((Over.map i.left).obj P.coverOver)) :=
     (w.map_comp (coverComparisonOfSquare hg.w) (Functor.toMkId U'
-      (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2))).symm.trans
+      (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property))).symm.trans
       (congrArg (fun k => w.map k) hterm1)
   have hmerge2 : w.map ((Over.map i.left).map P.coverToBase) ≫
       w.map (Functor.toMkId U' ((Over.map i.left).obj P.baseOver)) =
@@ -494,7 +499,7 @@ theorem exists_object_hom_of_coverDeformation
     (restrictData P i w hw c hc a ha hXw ew).α_comp
   have hcompat : F.toFunctor.map (ax₀ ≫ a₀) ≫
       (α'.inv ≫ w.map (Functor.toMkId U'
-        (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) ≫ c) = P.α ≫ a :=
+        (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) ≫ c) = P.α ≫ a :=
     by
     rw [← hαcomp, Functor.map_comp, ← hFax, Category.assoc]
     erw [Category.assoc]
@@ -512,7 +517,7 @@ theorem exists_object_hom_of_coverDeformation
             x := x'
             x_over := hx'.trans hZ'
             α := α'.inv ≫ w.map (Functor.toMkId U'
-              (Over.mk q'.left : BigFppfOver B U'.left.1 U'.left.2)) ≫ c
+              (Over.mk q'.left : BigFppfOver B U'.left.obj U'.left.property)) ≫ c
             α_over := hαQ },
     { f := i
       g := g
@@ -523,7 +528,7 @@ theorem exists_object_hom_of_coverDeformation
       a_over := hgfinal
       compatible := hcompat }, 𝟙 z', ?_, IsHomLift.id hz', Category.comp_id a⟩
   refine IsHomLift.of_fac' _ i _ rfl rfl ?_
-  show i = eqToHom (rfl : P.U = P.U) ≫ i ≫ eqToHom (Eq.symm (rfl : U' = U'))
+  change i = eqToHom (rfl : P.U = P.U) ≫ i ≫ eqToHom (Eq.symm (rfl : U' = U'))
   simp
 
 end Lift
@@ -546,25 +551,25 @@ presentation, and with the deformation problem of
 theorem isFormallySmoothOnObjects_lciFiniteHilbertToTarget_of_coverDeformations
     (hFrep : IsRepresentableByAlgebraicSpaces B S hS F)
     (hFflat : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsFlat B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hFlfp : ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.toBasedCategory.obj),
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.toBasedCategory.obj),
       y ⋙ 𝒴.toBasedCategory.p = Over.map U.hom →
-      ∀ (P : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-        (hP : IsAlgebraicSpace B U.left.1 U.left.2 P),
+      ∀ (P : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+        (hP : IsAlgebraicSpace B U.left.obj U.left.property P),
         Nonempty (StacksRepresentableCFG.EquivalenceOver
           (TwoFibreProductOver.fst (Over.map U.hom) 𝒳.toBasedCategory.p 𝒴.toBasedCategory.p y
             F.toFunctor) (presheafOfCategories (P ⋙ typeToCat)).p) →
         Space.IsLocallyOfFinitePresentation B S hS (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨P, hP⟩)).hom)
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨P, hP⟩)).hom)
     (hdef : FiniteHilbert.HasCoverDeformations B S hS d) :
     IsFormallySmoothOnObjects B S hS
       (lciFiniteHilbertFibered (isFiberedInGroupoids_lciFiniteHilbertCategory
@@ -581,15 +586,15 @@ theorem isFormallySmoothOnObjects_lciFiniteHilbertToTarget_of_coverDeformations
   have hPU' : P.U = U := hPU
   subst hPU'
   have := 𝒴.isStackInGroupoids.isFiberedInGroupoids.isFibered
-  obtain ⟨w, hw, cw, hcw⟩ := Functor.exists_slicePoint 𝒴.toBasedCategory.p U' z'.1 z'.2
+  obtain ⟨w, hw, cw, hcw⟩ := Functor.exists_slicePoint 𝒴.toBasedCategory.p U' z'.val z'.property
   obtain ⟨Xw, hXw, ⟨ew⟩⟩ := hFrep U' w hw
-  have hflat : Space.IsFlat B U'.left.1 U'.left.2
-      (Space.toYonedaId B U'.left.1 U'.left.2 Xw) :=
+  have hflat : Space.IsFlat B U'.left.obj U'.left.property
+      (Space.toYonedaId B U'.left.obj U'.left.property Xw) :=
     (Space.holdsOnEveryEtaleChart_algebraicSpaceMap_iff B S hS
         (@_root_.AlgebraicGeometry.Flat.{u}) U' Xw hXw).mp
       (hFflat U' w hw Xw hXw ⟨ew⟩)
-  have hlfp : Space.IsLocallyOfFinitePresentation B U'.left.1 U'.left.2
-      (Space.toYonedaId B U'.left.1 U'.left.2 Xw) :=
+  have hlfp : Space.IsLocallyOfFinitePresentation B U'.left.obj U'.left.property
+      (Space.toYonedaId B U'.left.obj U'.left.property Xw) :=
     (Space.holdsOnEveryEtaleChart_algebraicSpaceMap_iff B S hS
         (@_root_.AlgebraicGeometry.LocallyOfFinitePresentation.{u}) U' Xw hXw).mp
       (hFlfp U' w hw Xw hXw ⟨ew⟩)
@@ -600,7 +605,7 @@ theorem isFormallySmoothOnObjects_lciFiniteHilbertToTarget_of_coverDeformations
     P.finiteLocallyFree
     (FiniteHilbert.restrictData P i w hw cw hcw a ha hXw ew).map.hom hunr hlciP
   obtain ⟨Q, φ, κ, hφ, hκ, hbκ⟩ := FiniteHilbert.exists_object_hom_of_coverDeformation P i w hw
-    z'.2 cw hcw a ha hXw ew q' g hg hq' f' hf'
+    z'.property cw hcw a ha hXw ew q' g hg hq' f' hf'
   have := hφ
   exact ⟨⟨Q, IsHomLift.codomain_eq (finiteHilbertProjection (B := B) (S := S) (hS := hS)
     (𝒳 := 𝒳) (𝒴 := 𝒴) (F := F) (d := d)) i φ⟩, φ, κ, hφ, hκ, hbκ⟩

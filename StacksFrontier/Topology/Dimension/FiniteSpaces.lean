@@ -42,7 +42,7 @@ def iic (k : X) : IrreducibleCloseds X where
   isIrreducible' := by
     rw [← Topology.IsUpperSet.closure_singleton (a := k)]
     exact isIrreducible_singleton.closure
-  isClosed' := Topology.IsUpperSet.isClosed_iff_isLower.mpr (isLowerSet_Iic k)
+  isClosed' := Topology.IsUpperSet.isClosed_iff_isLower.mpr (IsLowerSet.Iic k)
 
 @[simp] lemma coe_iic (k : X) : (iic k : Set X) = Set.Iic k := rfl
 

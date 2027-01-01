@@ -44,6 +44,10 @@ morphism of quasi-compact and quasi-separated schemes, for arbitrary abelian she
   `ℱ` on `Y_étale` is constructible if and only if `f⁻¹ℱ` is.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Stacks.Torsion Stacks.ConstantSheaf

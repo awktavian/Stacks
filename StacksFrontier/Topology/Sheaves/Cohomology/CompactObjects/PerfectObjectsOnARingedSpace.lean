@@ -193,30 +193,30 @@ theorem exists_mem_compactHypercovers_sieve₀_le (hBasis : PrespectralSpace Y)
     ∃ E : PreZeroHypercover.{0} U, E ∈ compactHypercovers U ∧ E.sieve₀ ≤ S := by
   classical
   have hUc : IsCompact (U : Set Y) := hU
-  have hcov : (U : Set Y) ⊆ ⋃ k : {V : Opens Y // ∃ f : V ⟶ U, S f}, (k.1 : Set Y) := by
+  have hcov : (U : Set Y) ⊆ ⋃ k : {V : Opens Y // ∃ f : V ⟶ U, S f}, (k.val : Set Y) := by
     intro x hx
     obtain ⟨V, f, hf, hxV⟩ := (Opens.mem_grothendieckTopology Y).1 hS x hx
     exact Set.mem_iUnion.mpr ⟨⟨V, f, hf⟩, hxV⟩
   obtain ⟨ι, Jf, W, hWopen, hWcompact, hWcover, -, hWref⟩ :=
     hasCofinalCompactRefinements_of_isCompact_isOpen hBasis hInter U.isOpen hUc
-      (fun k : {V : Opens Y // ∃ f : V ⟶ U, S f} => (k.1 : Set Y))
-      (fun k => k.1.isOpen) hcov
+      (fun k : {V : Opens Y // ∃ f : V ⟶ U, S f} => (k.val : Set Y))
+      (fun k => k.val.isOpen) hcov
   have hmemU : ∀ x, x ∈ (U : Set Y) ↔ ∃ j, ∃ _ : j ∈ Jf, x ∈ W j := fun x => by
     rw [hWcover, Set.mem_iUnion₂]
   have hmem : ∀ (j : ι) (hj : j ∈ Jf), (⟨W j, hWopen j hj⟩ : Opens Y) ≤ U :=
     fun j hj x hx => (hmemU x).2 ⟨j, hj, hx⟩
-  let Xf : {j : ι // j ∈ Jf} → Opens Y := fun j => ⟨W j.1, hWopen j.1 j.2⟩
-  let ff : ∀ j, Xf j ⟶ U := fun j => homOfLE (hmem j.1 j.2)
+  let Xf : {j : ι // j ∈ Jf} → Opens Y := fun j => ⟨W j.val, hWopen j.val j.property⟩
+  let ff : ∀ j, Xf j ⟶ U := fun j => homOfLE (hmem j.val j.property)
   refine ⟨{ I₀ := {j : ι // j ∈ Jf}, X := Xf, f := ff }, ⟨inferInstance, hUc,
-    fun j => hWcompact j.1 j.2, ?_⟩, ?_⟩
+    fun j => hWcompact j.val j.property, ?_⟩, ?_⟩
   · refine (Opens.mem_grothendieckTopology Y).2 fun x hx => ?_
     obtain ⟨j, hj, hxj⟩ := (hmemU x).1 hx
     exact ⟨Xf ⟨j, hj⟩, ff ⟨j, hj⟩, Sieve.ofArrows_mk Xf ff ⟨j, hj⟩, hxj⟩
   · intro V g hg
     rw [Sieve.mem_ofArrows_iff] at hg
     obtain ⟨j, p, rfl⟩ := hg
-    obtain ⟨k, hk⟩ := hWref j.1 j.2
-    obtain ⟨f₀, hf₀⟩ := k.2
+    obtain ⟨k, hk⟩ := hWref j.val j.property
+    obtain ⟨f₀, hf₀⟩ := k.property
     exact S.downward_closed (mem_sieve_of_le S hf₀ hk _) p
 
 end Coverings
@@ -353,7 +353,7 @@ theorem hom_coproduct_bijective_of_isPerfect [CompactSpace X.carrier]
     (fun _ E hE => sieve₀_mem_of_mem_compactHypercovers E hE)
     (fun _ E hE => hasIntersectionsIn_of_mem_compactHypercovers hInter E hE)
     (fun U hU S hS => exists_mem_compactHypercovers_sieve₀_le hBasis hInter U hU S hS)
-    (⊤ : (RingedSpace.ringedSite X).C) (isCompact_coe_top _) K hK M hreduce
+    (⊤ : (RingedSpace.ringedSite X).C) (isCompact_coe_top (X.carrier : Type u)) K hK M hreduce
 
 end Stacks.Cohomology.RingedSpaceCompact
 

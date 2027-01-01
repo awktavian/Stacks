@@ -160,7 +160,7 @@ theorem exists_modification_of_dense_charts {X S Z : Scheme.{u}} (f : X ⟶ S) [
       mem₀ := by
         rw [Scheme.presieve₀_mem_precoverage_iff]
         refine ⟨fun x => ?_, inferInstance⟩
-        obtain ⟨i, y, hy⟩ := Opens.mem_iSup.mp x.2
+        obtain ⟨i, y, hy⟩ := Opens.mem_iSup.mp x.property
         exact ⟨i, y, O.ι.isOpenEmbedding.injective (by rw [← hk i] at hy; exact hy)⟩ }
   let π : O.toScheme ⟶ X := C.glueMorphisms (fun i => p i ≫ (V i).ι) hcompat
   have hkπ (i : I) : k i ≫ π = p i ≫ (V i).ι := C.ι_glueMorphisms _ hcompat i

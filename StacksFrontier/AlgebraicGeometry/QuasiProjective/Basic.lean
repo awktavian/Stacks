@@ -77,8 +77,9 @@ and quasi-compact — and the source carries an invertible sheaf that is ample r
 public abbrev IsQuasiProjective {X S : Scheme.{u}} (f : X ⟶ S) : Prop :=
   (LocallyOfFiniteType f ∧ QuasiCompact f) ∧
     ∃ L : X.Modules, ∃ hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-        X.ringCatSheaf.2 L,
-      letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+        X.ringCatSheaf.property L,
+      letI :
+          AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
       Stacks.RelativeAmple.IsRelativelyAmple f L
 
 variable {X S : Scheme.{u}} {f : X ⟶ S}
@@ -88,8 +89,9 @@ admits an invertible sheaf that is ample relative to it. -/
 public theorem isQuasiProjective_iff :
     IsQuasiProjective f ↔ ((LocallyOfFiniteType f ∧ QuasiCompact f) ∧
       ∃ L : X.Modules, ∃ hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-          X.ringCatSheaf.2 L,
-        letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+          X.ringCatSheaf.property L,
+        letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
+            X.ringCatSheaf.property L := hL
         Stacks.RelativeAmple.IsRelativelyAmple f L) :=
   Iff.rfl
 
@@ -108,15 +110,16 @@ public theorem quasiCompact (h : IsQuasiProjective f) : QuasiCompact f := h.1.2
 /-- A quasi-projective morphism admits an invertible sheaf that is ample relative to it. -/
 public theorem exists_isRelativelyAmple (h : IsQuasiProjective f) :
     ∃ L : X.Modules, ∃ hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf
-        X.ringCatSheaf.2 L,
-      letI : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+        X.ringCatSheaf.property L,
+      letI :
+          AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
       Stacks.RelativeAmple.IsRelativelyAmple f L :=
   h.2
 
 /-- A morphism locally of finite type that admits a relatively ample invertible sheaf is
 quasi-projective; quasi-compactness comes from the relatively ample sheaf. -/
 public theorem mk' (hft : LocallyOfFiniteType f) (L : X.Modules)
-    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L]
+    [hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L]
     (hL' : Stacks.RelativeAmple.IsRelativelyAmple f L) : IsQuasiProjective f :=
   ⟨⟨hft, hL'.1⟩, L, hL, hL'⟩
 

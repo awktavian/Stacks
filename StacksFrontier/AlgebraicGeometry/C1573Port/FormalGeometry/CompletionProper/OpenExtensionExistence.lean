@@ -90,7 +90,7 @@ theorem C1573.isZero_restrict_pushforward_of_disjoint {Y Y' : Scheme.{u}} (j : Y
       obtain ⟨w, -, hw⟩ := hy
       change j y ∈ V
       rw [← hw]
-      exact w.2))
+      exact w.property))
   have h2 : Subsingleton Γ((Scheme.Modules.pushforward j).obj M, V.ι ''ᵁ W) := h1
   exact ((((Scheme.Modules.pushforward j).obj M).restrictAppIso V.ι W).addCommGroupIsoToAddEquiv
     |>.subsingleton_congr).2 h2
@@ -129,7 +129,7 @@ first term of the `J`-adic completion of `F`. -/
 theorem C1573.mem_supp_completion_zero_of_le {X : Scheme.{u}} [IsLocallyNoetherian X]
     (J : X.IdealSheafData) (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf)
     {x : X} (hx : x ∈ SheafOfModules.supp F.obj) (U : X.affineOpens) (hxU : x ∈ (U : Set X))
-    (hq2 : J.ideal U ≤ (U.2.primeIdealOf ⟨x, hxU⟩).asIdeal) :
+    (hq2 : J.ideal U ≤ (U.property.primeIdealOf ⟨x, hxU⟩).asIdeal) :
     x ∈ SheafOfModules.supp (((completionFunctor X J).obj F).obj.obj (op 0)) := by
   have : F.obj.IsCoherent := F.property
   have hqc : F.obj.IsQuasicoherent := isQuasicoherent_of_isCoherent F.obj
@@ -139,18 +139,18 @@ theorem C1573.mem_supp_completion_zero_of_le {X : Scheme.{u}} [IsLocallyNoetheri
   have h0q : (((completionFunctor X J).obj F).obj.obj (op 0)).IsQuasicoherent :=
     isQuasicoherent_of_isCoherent _
   let M : X.Modules := F.obj
-  have hfin : Module.Finite Γ(X, U.1) Γ(M, U.1) :=
-    moduleFinite_sections_on_affine M U.1 U.2
+  have hfin : Module.Finite Γ(X, U.val) Γ(M, U.val) :=
+    moduleFinite_sections_on_affine M U.val U.property
   have hq1 := (Scheme.Modules.mem_support_sections_iff_mem_supp F.obj U x hxU).2 hx
-  have hq3 : U.2.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.1)
-      (Γ(M, U.1) ⧸ (J.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)))) := by
+  have hq3 : U.property.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.val)
+      (Γ(M, U.val) ⧸ (J.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)))) := by
     rw [Module.support_quotient]
     exact ⟨hq1, hq2⟩
   let N : X.Modules := ((completionFunctor X J).obj F).obj.obj (op 0)
   let φ : M ⟶ N := completionProjection X J F 0
-  let π := Scheme.Modules.sectionsLinearMap φ U.1
+  let π := Scheme.Modules.sectionsLinearMap φ U.val
   have hker0 := completionProjection_app_ker X J F 0 U
-  have hker : LinearMap.ker π = J.ideal U • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1)) := by
+  have hker : LinearMap.ker π = J.ideal U • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val)) := by
     ext y
     have := SetLike.ext_iff.1 hker0 y
     rwa [zero_add, pow_one] at this
@@ -171,7 +171,7 @@ theorem C1573.supp_coherentAdicSystem_obj_subset_supp_zero {X : Scheme.{u}} [IsL
     have h1 : Subsingleton Γ(E.obj.obj (op 0), W.ι ''ᵁ U) :=
       subsingleton_sections_of_disjoint_supp _ _ (Set.disjoint_left.2 fun x hx hxs => by
         obtain ⟨w, -, rfl⟩ := hx
-        exact w.2 (hT hxs))
+        exact w.property (hT hxs))
     exact (((E.obj.obj (op 0)).restrictAppIso W.ι U).addCommGroupIsoToAddEquiv
       |>.subsingleton_congr).2 h1
   have hall := Stacks.Coherent.isZero_functor_of_isZero_obj_zero
@@ -206,7 +206,7 @@ theorem C1573.isCoherentAdicSystem_pushforward_of_isClosed_image
     · exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨true⟩, hx⟩
     · refine TopologicalSpace.Opens.mem_iSup.2 ⟨⟨false⟩, ?_⟩
       rintro ⟨y, -, rfl⟩
-      exact hx y.2
+      exact hx y.property
   refine Stacks.Coherent.C1573.isCoherentAdicSystem_of_restrict _ _ U hU fun b => ?_
   rcases b with ⟨_ | _⟩
   · have hz : ∀ n, IsZero ((E.obj ⋙ Scheme.Modules.pushforward V.ι ⋙
@@ -270,11 +270,11 @@ theorem C1573.supp_subset_of_completion_iso
   have hmax : (p.base y').asIdeal.IsMaximal :=
     (PrimeSpectrum.isClosed_singleton_iff_isMaximal _).1 hm
   have hI : I ≤ (p.base y').asIdeal :=
-    (IsAdicComplete.le_jacobson_bot I).trans (sInf_le ⟨bot_le, hmax⟩)
+    (IsAdicComplete.le_jacobson I).trans (Ring.jacobson_le_of_isMaximal _)
   obtain ⟨_, ⟨U, hU, rfl⟩, hy'U, -⟩ :=
     Y'.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ y') isOpen_univ
   let U' : Y'.affineOpens := ⟨U, hU⟩
-  have hJ : (baseIdealSheaf A I p).ideal U' ≤ (U'.2.primeIdealOf ⟨y', hy'U⟩).asIdeal := by
+  have hJ : (baseIdealSheaf A I p).ideal U' ≤ (U'.property.primeIdealOf ⟨y', hy'U⟩).asIdeal := by
     rw [Stacks.Cohomology.FormalFunctions.baseIdealSheaf_ideal, Ideal.map_le_iff_le_comap,
       Stacks.Cohomology.FormalFunctions.baseIdeal, Ideal.map_le_iff_le_comap]
     intro a ha
@@ -288,7 +288,7 @@ theorem C1573.supp_subset_of_completion_iso
     exact hb' (hI ha)
   have hmem := mem_supp_completion_zero_of_le (baseIdealSheaf A I p) F' hy'C.1 U' hy'U hJ
   obtain ⟨z, -, hz⟩ := h0 hmem
-  exact hy'C.2 (hz ▸ z.2)
+  exact hy'C.2 (hz ▸ z.property)
 
 /-- **Grothendieck existence with proper support on an open subscheme of a proper scheme.** -/
 theorem C1573.exists_completion_iso_of_opens :

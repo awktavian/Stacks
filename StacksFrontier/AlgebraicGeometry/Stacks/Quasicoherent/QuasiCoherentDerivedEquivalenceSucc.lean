@@ -45,6 +45,12 @@ below the proof of Stacks 0H15, which also uses it.
 * [Stacks Project, Tag 0H0B](https://stacks.math.columbia.edu/tag/0H0B)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.additive_affineFppfModuleRestrictionSucc
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Pretriangulated Opposite
@@ -55,10 +61,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 

@@ -47,7 +47,7 @@ variable {X Y Z Z' : AlgebraicSpaces B S hS}
 /-- The inverse image along `f` of a morphism `a^*ℳ ⟶ b^*𝒩`, read through the comparisons of
 Stacks 03LU as a morphism `(f ≫ a)^*ℳ ⟶ (f ≫ b)^*𝒩`. -/
 def modulePullbackReindexHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N) :
     (modulePullback B S hS (f ≫ a)).obj M ⟶ (modulePullback B S hS (f ≫ b)).obj N :=
   (modulePullbackCompIso B S hS f a).inv.app M ≫ (modulePullback B S hS f).map α ≫
@@ -55,14 +55,14 @@ def modulePullbackReindexHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
 
 /-- For a single module this is `AlgebraicGeometry.Space.modulePullbackReindex`. -/
 theorem modulePullbackReindexHom_eq (f : X ⟶ Y) {a b : Y ⟶ Z}
-    {M : Modules.{u, u} B S hS Z.1 Z.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj M) :
     modulePullbackReindexHom f α = modulePullbackReindex f α :=
   rfl
 
 /-- `AlgebraicGeometry.Space.modulePullbackReindexHom` as a composite. -/
 theorem modulePullbackReindexHom_def (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N) :
     modulePullbackReindexHom f α = (modulePullbackCompIso B S hS f a).inv.app M ≫
       (modulePullback B S hS f).map α ≫ (modulePullbackCompIso B S hS f b).hom.app N :=
@@ -71,7 +71,7 @@ theorem modulePullbackReindexHom_def (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
 /-- A morphism `f^*a^*ℳ ⟶ f^*b^*𝒩`, read through the comparisons of Stacks 03LU as a morphism
 `(f ≫ a)^*ℳ ⟶ (f ≫ b)^*𝒩`. -/
 def modulePullbackFlattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (ψ : (modulePullback B S hS f).obj ((modulePullback B S hS a).obj M) ⟶
       (modulePullback B S hS f).obj ((modulePullback B S hS b).obj N)) :
     (modulePullback B S hS (f ≫ a)).obj M ⟶ (modulePullback B S hS (f ≫ b)).obj N :=
@@ -80,7 +80,7 @@ def modulePullbackFlattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
 
 /-- `AlgebraicGeometry.Space.modulePullbackFlattenHom` as a composite. -/
 theorem modulePullbackFlattenHom_eq (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (ψ : (modulePullback B S hS f).obj ((modulePullback B S hS a).obj M) ⟶
       (modulePullback B S hS f).obj ((modulePullback B S hS b).obj N)) :
     modulePullbackFlattenHom f ψ = (modulePullbackCompIso B S hS f a).inv.app M ≫ ψ ≫
@@ -91,7 +91,7 @@ theorem modulePullbackFlattenHom_eq (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
 /-- A morphism `(f ≫ a)^*ℳ ⟶ (f ≫ b)^*𝒩`, read through the comparisons of Stacks 03LU as a
 morphism `f^*a^*ℳ ⟶ f^*b^*𝒩`. -/
 def modulePullbackUnflattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (θ : (modulePullback B S hS (f ≫ a)).obj M ⟶ (modulePullback B S hS (f ≫ b)).obj N) :
     (modulePullback B S hS f).obj ((modulePullback B S hS a).obj M) ⟶
       (modulePullback B S hS f).obj ((modulePullback B S hS b).obj N) :=
@@ -100,7 +100,7 @@ def modulePullbackUnflattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
 
 /-- Flattening is left inverse to unflattening. -/
 theorem modulePullbackFlattenHom_unflattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (θ : (modulePullback B S hS (f ≫ a)).obj M ⟶ (modulePullback B S hS (f ≫ b)).obj N) :
     modulePullbackFlattenHom f (modulePullbackUnflattenHom f θ) = θ := by
   rw [modulePullbackFlattenHom_eq, modulePullbackUnflattenHom,
@@ -112,7 +112,8 @@ theorem modulePullbackFlattenHom_unflattenHom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y
 flattening of `g^*ψ`, read through `g ≫ p = v`, is the reindexing along `g` of the flattening of
 `ψ`. -/
 theorem modulePullbackFlattenHom_homTransport {A P T : AlgebraicSpaces B S hS} (a : A ⟶ Z)
-    (b : A ⟶ Z') {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    (b : A ⟶ Z') {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (g : T ⟶ P) (p : P ⟶ A) {v : T ⟶ A} (hv : g ≫ p = v)
     (ψ : (modulePullback B S hS p).obj ((modulePullback B S hS a).obj M) ⟶
       (modulePullback B S hS p).obj ((modulePullback B S hS b).obj N))
@@ -137,8 +138,8 @@ theorem modulePullbackFlattenHom_homTransport {A P T : AlgebraicSpaces B S hS} (
 
 /-- Reindexing along `f` is compatible with composition of morphisms. -/
 theorem modulePullbackReindexHom_comp_morphism {Z'' : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {a : Y ⟶ Z} {b : Y ⟶ Z'} {c : Y ⟶ Z''} {M : Modules.{u, u} B S hS Z.1 Z.2}
-    {N : Modules.{u, u} B S hS Z'.1 Z'.2} {K : Modules.{u, u} B S hS Z''.1 Z''.2}
+    {a : Y ⟶ Z} {b : Y ⟶ Z'} {c : Y ⟶ Z''} {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {N : Modules.{u, u} B S hS Z'.obj Z'.property} {K : Modules.{u, u} B S hS Z''.obj Z''.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N)
     (β : (modulePullback B S hS b).obj N ⟶ (modulePullback B S hS c).obj K) :
     modulePullbackReindexHom f (α ≫ β) =
@@ -148,7 +149,7 @@ theorem modulePullbackReindexHom_comp_morphism {Z'' : AlgebraicSpaces B S hS} (f
 /-- The reindexings along `f` of the inverse and of the forward morphism of an isomorphism compose
 to the identity. -/
 theorem modulePullbackReindexHom_inv_hom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (ι : (modulePullback B S hS a).obj M ≅ (modulePullback B S hS b).obj N) :
     modulePullbackReindexHom f ι.inv ≫ modulePullbackReindexHom f ι.hom = 𝟙 _ := by
   simp [modulePullbackReindexHom, Category.assoc]
@@ -156,7 +157,7 @@ theorem modulePullbackReindexHom_inv_hom (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ 
 /-- The reindexings along `f` of the forward and of the inverse morphism of an isomorphism compose
 to the identity. -/
 theorem modulePullbackReindexHom_hom_inv (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (ι : (modulePullback B S hS a).obj M ≅ (modulePullback B S hS b).obj N) :
     modulePullbackReindexHom f ι.hom ≫ modulePullbackReindexHom f ι.inv = 𝟙 _ := by
   simp [modulePullbackReindexHom, Category.assoc]
@@ -165,7 +166,7 @@ theorem modulePullbackReindexHom_hom_inv (f : X ⟶ Y) {a : Y ⟶ Z} {b : Y ⟶ 
 a separate morphism. -/
 theorem modulePullbackReindexHom_comp' {W : AlgebraicSpaces B S hS} (w : W ⟶ X) (m : X ⟶ Y)
     (n : W ⟶ Y) (hn : w ≫ m = n) {a : Y ⟶ Z} {b : Y ⟶ Z'}
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (α : (modulePullback B S hS a).obj M ⟶ (modulePullback B S hS b).obj N)
     (e₁ : w ≫ m ≫ a = n ≫ a) (e₂ : n ≫ b = w ≫ m ≫ b) :
     modulePullbackReindexHom w (modulePullbackReindexHom m α) =
@@ -185,7 +186,7 @@ theorem modulePullbackReindexHom_comp' {W : AlgebraicSpaces B S hS} (w : W ⟶ X
 /-- The reindexing along `w` of the identification of the inverse images along `c = d` is the
 identification of the inverse images along `w ≫ c = w ≫ d`. -/
 theorem modulePullbackReindexHom_pullbackTransport (w : X ⟶ Y) {c d : Y ⟶ Z} (hcd : c = d)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) (e : w ≫ c = w ≫ d) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) (e : w ≫ c = w ≫ d) :
     modulePullbackReindexHom w (pullbackTransport M hcd) = pullbackTransport M e := by
   rw [modulePullbackReindexHom_eq]
   exact modulePullbackReindex_pullbackTransport w hcd M e
@@ -197,8 +198,8 @@ end ReindexHom
 /-- Two canonical identifications of inverse images compose to a third, followed by a
 morphism. -/
 theorem pullbackTransport_comp_assoc {T X : AlgebraicSpaces B S hS}
-    (F : Modules.{u, u} B S hS X.1 X.2) {f g h : T ⟶ X} (h₁ : f = g) (h₂ : g = h)
-    (h₃ : f = h) {W : Modules.{u, u} B S hS T.1 T.2}
+    (F : Modules.{u, u} B S hS X.obj X.property) {f g h : T ⟶ X} (h₁ : f = g) (h₂ : g = h)
+    (h₃ : f = h) {W : Modules.{u, u} B S hS T.obj T.property}
     (k : (modulePullback B S hS h).obj F ⟶ W) :
     pullbackTransport F h₁ ≫ pullbackTransport F h₂ ≫ k = pullbackTransport F h₃ ≫ k := by
   rw [← Category.assoc, pullbackTransport_comp F h₁ h₂ h₃]
@@ -213,7 +214,7 @@ private theorem eq_of_comp_comp_eq_comp_comp {C : Type*} [Category C] {A A' D D'
 section Transport
 
 variable {U Y Z : AlgebraicSpaces B S hS} (π : U ⟶ Z) (u : U ⟶ Y)
-  {M : Modules.{u, u} B S hS Z.1 Z.2} {G : Modules.{u, u} B S hS Y.1 Y.2}
+  {M : Modules.{u, u} B S hS Z.obj Z.property} {G : Modules.{u, u} B S hS Y.obj Y.property}
   (ι : (modulePullback B S hS π).obj M ≅ (modulePullback B S hS u).obj G)
 
 /-- The canonical identification of the inverse images of `𝒢` along `x ≫ u = y ≫ u`, read
@@ -400,7 +401,7 @@ section Comparison
 /-- The inverse image of a morphism of inverse images is its reindexing, up to the
 identifications of inverse images along `g ≫ p = v`. -/
 theorem homTransport_eq_modulePullbackReindexHom {A P T : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.1 A.2} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
+    {M N : Modules.{u, u} B S hS A.obj A.property} (g : T ⟶ P) {p : P ⟶ A} {v : T ⟶ A}
     (hv : g ≫ p = v) (hv' : v = g ≫ p)
     (ψ : (modulePullback B S hS p).obj M ⟶ (modulePullback B S hS p).obj N) :
     QuasiCoherentDescent.homTransport M N g hv ψ =
@@ -426,7 +427,7 @@ theorem comp_comp_eq_of_conj {C : Type*} [Category C] {X₁ X₂ A₁ A₂ B₁ 
 
 /-- Absorbing two morphisms into a commuting square. -/
 theorem comp_eq_comp_of_comp_eq {P : AlgebraicSpaces B S hS}
-    {X Y X' Y' : Modules.{u, u} B S hS P.1 P.2} {e₀ : X ⟶ X}
+    {X Y X' Y' : Modules.{u, u} B S hS P.obj P.property} {e₀ : X ⟶ X}
     {f₀ : Y ⟶ Y} {x : X ⟶ Y} {p : X ⟶ X'} {y : X' ⟶ Y'} {q : Y ⟶ Y'} {q' : Y' ⟶ Y}
     (he : e₀ ≫ p = p) (hf : q ≫ q' = f₀) (h : x ≫ q = p ≫ y) :
     e₀ ≫ x ≫ f₀ = p ≫ y ≫ q' := by
@@ -436,7 +437,7 @@ theorem comp_eq_comp_of_comp_eq {P : AlgebraicSpaces B S hS}
 is compatible with the canonical comparisons at `a`, `b` once its reindexings along `a` and `b`
 are intertwined by the identifications of inverse images along `a ≫ u = b ≫ u`. -/
 theorem map_comp_canonicalComparison_of_reindexHom {A U P : AlgebraicSpaces B S hS}
-    {M N : Modules.{u, u} B S hS A.1 A.2} (u : U ⟶ A) (a b : P ⟶ U) (hab : a ≫ u = b ≫ u)
+    {M N : Modules.{u, u} B S hS A.obj A.property} (u : U ⟶ A) (a b : P ⟶ U) (hab : a ≫ u = b ≫ u)
     (ψ : (modulePullback B S hS u).obj M ⟶ (modulePullback B S hS u).obj N)
     (h : modulePullbackReindexHom a ψ ≫ pullbackTransport N hab =
       pullbackTransport M hab ≫ modulePullbackReindexHom b ψ) :
@@ -453,8 +454,8 @@ theorem map_comp_canonicalComparison_of_reindexHom {A U P : AlgebraicSpaces B S 
 the base: `ι₁⁻¹ ≫ ι₂` descends along the étale covering `u` (Stacks 04W6). -/
 theorem exists_modulePullback_map_eq_of_descentTransportCore_eq {U Y Z : AlgebraicSpaces B S hS}
     (u : U ⟶ Y) (hu : IsEtale B S hS u.hom) (hrep : yoneda.relativelyRepresentable u.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.1) (fun _ => u.hom)) (ρ : U ⟶ Z)
-    {M : Modules.{u, u} B S hS Z.1 Z.2} {A G : Modules.{u, u} B S hS Y.1 Y.2}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.obj) (fun _ => u.hom)) (ρ : U ⟶ Z)
+    {M : Modules.{u, u} B S hS Z.obj Z.property} {A G : Modules.{u, u} B S hS Y.obj Y.property}
     (ι₁ : (modulePullback B S hS ρ).obj M ≅ (modulePullback B S hS u).obj A)
     (ι₂ : (modulePullback B S hS ρ).obj M ≅ (modulePullback B S hS u).obj G)
     (h : ∀ (P : AlgebraicSpaces B S hS) (a b : P ⟶ U) (hab : a ≫ u = b ≫ u),
@@ -473,9 +474,10 @@ theorem exists_modulePullback_map_eq_of_descentTransportCore_eq {U Y Z : Algebra
 identify the two modules on the base (Stacks 04W6, 04W5). -/
 theorem nonempty_iso_of_descentTransportCore_eq {U Y Z R : AlgebraicSpaces B S hS}
     (u : U ⟶ Y) (hu : IsEtale B S hS u.hom) (hrep : yoneda.relativelyRepresentable u.hom)
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.1) (fun _ => u.hom)) {t s : R ⟶ U}
-    (hk : IsPullback t.hom s.hom u.hom u.hom) (ρ : U ⟶ Z) {M : Modules.{u, u} B S hS Z.1 Z.2}
-    {A G : Modules.{u, u} B S hS Y.1 Y.2}
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => U.obj) (fun _ => u.hom)) {t s : R ⟶ U}
+    (hk : IsPullback t.hom s.hom u.hom u.hom) (ρ : U ⟶
+        Z) {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {A G : Modules.{u, u} B S hS Y.obj Y.property}
     (ι₁ : (modulePullback B S hS ρ).obj M ≅ (modulePullback B S hS u).obj A)
     (ι₂ : (modulePullback B S hS ρ).obj M ≅ (modulePullback B S hS u).obj G)
     (hts : t ≫ u = s ≫ u)
@@ -498,7 +500,7 @@ theorem nonempty_iso_of_descentTransportCore_eq {U Y Z R : AlgebraicSpaces B S h
     hall
   obtain ⟨χ', hχ'⟩ := exists_modulePullback_map_eq_of_descentTransportCore_eq u hu hrep hcov ρ ι₂
     ι₁ fun P a b hab => (hall P a b hab).symm
-  have hinj := fun {N N' : Modules.{u, u} B S hS Y.1 Y.2} (f g : N ⟶ N')
+  have hinj := fun {N N' : Modules.{u, u} B S hS Y.obj Y.property} (f g : N ⟶ N')
       (hfg : (modulePullback B S hS u).map f = (modulePullback B S hS u).map g) =>
     QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering B S hS
       (fun _ : Unit => U) (fun _ => u) hcov f g fun _ => hfg
@@ -513,7 +515,8 @@ section Change
 
 /-- The reindexing along `f` of an isomorphism `a^*ℳ ≅ b^*𝒩`. -/
 def modulePullbackReindexIso {X Y Z Z' : AlgebraicSpaces B S hS} (f : X ⟶ Y) {a : Y ⟶ Z}
-    {b : Y ⟶ Z'} {M : Modules.{u, u} B S hS Z.1 Z.2} {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {b : Y ⟶ Z'} {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (ι : (modulePullback B S hS a).obj M ≅ (modulePullback B S hS b).obj N) :
     (modulePullback B S hS (f ≫ a)).obj M ≅ (modulePullback B S hS (f ≫ b)).obj N where
   hom := modulePullbackReindexHom f ι.hom
@@ -524,16 +527,16 @@ def modulePullbackReindexIso {X Y Z Z' : AlgebraicSpaces B S hS} (f : X ⟶ Y) {
 /-- The forward morphism of the reindexing of `ι` is the reindexing of the forward morphism of
 `ι`. -/
 theorem modulePullbackReindexIso_hom {X Y Z Z' : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {a : Y ⟶ Z} {b : Y ⟶ Z'} {M : Modules.{u, u} B S hS Z.1 Z.2}
-    {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {a : Y ⟶ Z} {b : Y ⟶ Z'} {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (ι : (modulePullback B S hS a).obj M ≅ (modulePullback B S hS b).obj N) :
     (modulePullbackReindexIso f ι).hom = modulePullbackReindexHom f ι.hom :=
   rfl
 
 /-- The inverse of the reindexing of `ι` is the reindexing of the inverse of `ι`. -/
 theorem modulePullbackReindexIso_inv {X Y Z Z' : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    {a : Y ⟶ Z} {b : Y ⟶ Z'} {M : Modules.{u, u} B S hS Z.1 Z.2}
-    {N : Modules.{u, u} B S hS Z'.1 Z'.2}
+    {a : Y ⟶ Z} {b : Y ⟶ Z'} {M : Modules.{u, u} B S hS Z.obj Z.property}
+    {N : Modules.{u, u} B S hS Z'.obj Z'.property}
     (ι : (modulePullback B S hS a).obj M ≅ (modulePullback B S hS b).obj N) :
     (modulePullbackReindexIso f ι).inv = modulePullbackReindexHom f ι.inv :=
   rfl
@@ -578,8 +581,8 @@ theorem comp_comp_merge {C : Type*} [Category C] {A₀ A₁ A₂ A₃ A₄ A₅ 
   rw [← hm, ← hk]
   simp only [Category.assoc]
 
-variable {U Y Z : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS Z.1 Z.2}
-  {G : Modules.{u, u} B S hS Y.1 Y.2}
+variable {U Y Z : AlgebraicSpaces B S hS} {M : Modules.{u, u} B S hS Z.obj Z.property}
+  {G : Modules.{u, u} B S hS Y.obj Y.property}
 
 /-- **The transported descent datum along morphisms factoring through `g`** is the descent datum
 transported through the reindexing of `ι` along `g`. -/
@@ -663,7 +666,7 @@ theorem descentTransportCore_comp_right {Y' P : AlgebraicSpaces B S hS} (π : U 
     (pullbackTransport_comp₃ B S hS G ex e ey h)
 
 /-- The identification of the inverse images along two equal morphisms, as an isomorphism. -/
-def pullbackTransportIso {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.1 X.2)
+def pullbackTransportIso {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S hS X.obj X.property)
     {f g : T ⟶ X} (h : f = g) :
     (modulePullback B S hS f).obj M ≅ (modulePullback B S hS g).obj M :=
   eqToIso (congrArg (fun k : T ⟶ X => (modulePullback B S hS k).obj M) h)
@@ -671,14 +674,14 @@ def pullbackTransportIso {T X : AlgebraicSpaces B S hS} (M : Modules.{u, u} B S 
 /-- The forward morphism of `AlgebraicGeometry.Space.pullbackTransportIso` is the identification of
 the inverse images along `f = g`. -/
 theorem pullbackTransportIso_hom {T X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) {f g : T ⟶ X} (h : f = g) :
+    (M : Modules.{u, u} B S hS X.obj X.property) {f g : T ⟶ X} (h : f = g) :
     (pullbackTransportIso M h).hom = pullbackTransport M h :=
   rfl
 
 /-- The inverse of `AlgebraicGeometry.Space.pullbackTransportIso` is the identification of the
 inverse images along `g = f`. -/
 theorem pullbackTransportIso_inv {T X : AlgebraicSpaces B S hS}
-    (M : Modules.{u, u} B S hS X.1 X.2) {f g : T ⟶ X} (h : f = g) (h' : g = f) :
+    (M : Modules.{u, u} B S hS X.obj X.property) {f g : T ⟶ X} (h : f = g) (h' : g = f) :
     (pullbackTransportIso M h).inv = pullbackTransport M h' :=
   rfl
 
@@ -752,7 +755,7 @@ theorem descentTransport_comp_right {Y' P : AlgebraicSpaces B S hS} (π : U ⟶ 
 
 /-- Equal transported identifications have equal cores. -/
 theorem descentTransportCore_eq_of_descentTransport_eq {P : AlgebraicSpaces B S hS}
-    (π : U ⟶ Z) (u : U ⟶ Y) {G' : Modules.{u, u} B S hS Y.1 Y.2}
+    (π : U ⟶ Z) (u : U ⟶ Y) {G' : Modules.{u, u} B S hS Y.obj Y.property}
     (ι : (modulePullback B S hS π).obj M ≅ (modulePullback B S hS u).obj G)
     (ι' : (modulePullback B S hS π).obj M ≅ (modulePullback B S hS u).obj G')
     {x y : P ⟶ U} {a b : P ⟶ Z} (ha : x ≫ π = a) (hb : y ≫ π = b) (h : x ≫ u = y ≫ u)

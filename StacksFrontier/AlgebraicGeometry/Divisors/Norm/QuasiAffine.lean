@@ -118,7 +118,7 @@ theorem mem_basicOpen_norm_of_fibre_subset (f : X ⟶ Y) [UniversallyClosed f]
     (hfibre : f.base ⁻¹' ({y} : Set Y) ⊆ (X.basicOpen g : Set X)) :
     y ∈ Y.basicOpen (N.app ⊤ g) := by
   have hclosed : IsClosed (f.base '' (X.basicOpen g : Set X)ᶜ) :=
-    f.isClosedMap _ (X.basicOpen g).2.isClosed_compl
+    f.isClosedMap _ (X.basicOpen g).is_open'.isClosed_compl
   let W : Y.Opens := ⟨(f.base '' (X.basicOpen g : Set X)ᶜ)ᶜ, hclosed.isOpen_compl⟩
   have hyW : y ∈ W := by
     rintro ⟨x, hxC, hxy⟩
@@ -145,7 +145,7 @@ theorem isQuasiAffine_of_isFinite_of_hasNormOfDegree (f : X ⟶ Y) [IsFinite f]
     [Scheme.IsQuasiAffine X] {d : ℕ} (hd : 0 < d) (hN : HasNormOfDegree f d) :
     Scheme.IsQuasiAffine Y := by
   obtain ⟨N⟩ := hN
-  have hsurj : Function.Surjective f.base := (surjective_of_hasNormOfDegree f hd N).1
+  have hsurj : Function.Surjective f.base := (surjective_of_hasNormOfDegree f hd N).surj
   have : CompactSpace Y := by
     rw [← isCompact_univ_iff, ← Set.range_eq_univ.mpr hsurj, ← Set.image_univ]
     exact isCompact_univ.image f.continuous
@@ -161,7 +161,7 @@ theorem isQuasiAffine_of_isFinite_of_hasNormOfDegree (f : X ⟶ Y) [IsFinite f]
       (unitModule X)
       ((isQuasiAffine_iff_isAmple X).mp inferInstance)
       (f.finite_preimage_singleton y) (f ⁻¹ᵁ V) fun x hx => by
-        show f.base x ∈ V
+        change f.base x ∈ V
         rw [show f.base x = y from hx]
         exact hyV
   obtain ⟨g, hg⟩ :=

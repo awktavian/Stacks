@@ -61,8 +61,9 @@ universe u
 namespace Stacks.Cohomology.ProjectionFormulaGeneralBase
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local instance] Stacks.Topology.RingedSpaceSheafifyOpens.opensHasSheafifyAddCommGrpCat
-  Stacks.Topology.RingedSpaceSheafifyOpens.opensWEqualsLocallyBijectiveAddCommGrpCat
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
 
 /-! ### The localization step -/
 
@@ -183,7 +184,7 @@ theorem isIso_projectionFormulaMap_of_isQuasicoherent {X Y : Scheme.{u}} (f : X 
     IsIso (projectionFormulaMap f.toLRSHom.toShHom E K) := by
   refine Stacks.AlgebraicGeometry.AffineBaseChange.isIso_derived_of_isIso_restrict_affineOpens
     (projectionFormulaMap f.toLRSHom.toShHom E K) fun V => ?_
-  have _ : IsAffine (V : Y.Opens).toScheme := V.2
+  have _ : IsAffine (V : Y.Opens).toScheme := V.property
   have hsq : IsPullback ((f ⁻¹ᵁ (V : Y.Opens)).ι) (f ∣_ (V : Y.Opens)) f (V : Y.Opens).ι :=
     (AlgebraicGeometry.isPullback_morphismRestrict f (V : Y.Opens)).flip
   have h2 := isIso_derivedPullback_map_projectionFormulaMap_of_quasicoherent

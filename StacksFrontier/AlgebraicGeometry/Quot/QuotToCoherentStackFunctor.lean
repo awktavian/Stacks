@@ -176,7 +176,7 @@ theorem isPinned_cohFibreOfEq {T' T : SchemesOver D.Y} (h : T' ⟶ T)
       ((D.quotientPullbackCokernelIso h K).inv ≫ eqToHom (congrArg (D.quotientModule T') e))
       (D.quotientProjection T K) (D.quotientProjection T' K') := by
     subst e
-    show D.quotientPullbackProjection h K ≫ ((D.quotientPullbackCokernelIso h K).inv ≫ 𝟙 _) = _
+    change D.quotientPullbackProjection h K ≫ ((D.quotientPullbackCokernelIso h K).inv ≫ 𝟙 _) = _
     rw [Category.comp_id]
     exact (Iso.comp_inv_eq (D.quotientPullbackCokernelIso h K)).2
       (D.quotientProjection_comp_quotientPullbackCokernelIso_hom h K).symm
@@ -247,29 +247,29 @@ abbrev QuotObjects : Type (u + 1) :=
 
 /-- The test scheme of an element of the Quot functor. -/
 abbrev QuotObjects.T {D : QuotSituation B S hS} (x : D.QuotObjects) : SchemesOver D.Y :=
-  (ULiftHom.objDown x).unop.1.unop
+  (ULiftHom.objDown x).unop.obj.unop
 
 /-- The kernel of the quotient of an element of the Quot functor. -/
 abbrev QuotObjects.K {D : QuotSituation B S hS} (x : D.QuotObjects) :
     Subobject (D.baseChangeModule x.T) :=
-  (ULiftHom.objDown x).unop.2.1
+  (ULiftHom.objDown x).unop.val.val
 
 /-- The kernel of the quotient of an element of the Quot functor is a member of
 `Quot_{F/X/B}(T)`. -/
 theorem QuotObjects.mem {D : QuotSituation B S hS} (x : D.QuotObjects) :
     x.K ∈ D.properlySupportedQuotients x.T :=
-  (ULiftHom.objDown x).unop.2.2
+  (ULiftHom.objDown x).unop.val.property
 
 /-- The morphism of test schemes underlying a morphism of elements of the Quot functor. -/
 abbrev QuotObjects.base {D : QuotSituation B S hS} {x y : D.QuotObjects} (m : x ⟶ y) :
     x.T ⟶ y.T :=
-  m.down.unop.1.unop
+  m.down.unop.hom.unop
 
 /-- A morphism of elements of the Quot functor pulls the quotient of its target back to the
 quotient of its source. -/
 theorem QuotObjects.quotientPullback_base {D : QuotSituation B S hS} {x y : D.QuotObjects}
     (m : x ⟶ y) : D.quotientPullback (QuotObjects.base m) y.K = x.K :=
-  congrArg Subtype.val m.down.unop.2
+  congrArg Subtype.val m.down.unop.map_val
 
 /-- **The category fibred in sets attached to `Quot_{F/X/B}`, as a category over the big fppf
 site.**  An object is a test scheme `T` over `B` together with a member of `Quot_{F/X/B}(T)`, a
@@ -277,7 +277,7 @@ morphism is a morphism of test schemes along which the quotient of the target pu
 quotient of the source, and the projection forgets the quotient and the morphism to `B`. -/
 def quotBasedCategory : BasedCategory.{u + 1, u + 1} (BigFppfOver B S hS) where
   obj := D.QuotObjects
-  p := ULiftHom.down ⋙ (CategoryOfElements.π D.quotFunctor).leftOp ⋙
+  p := ULiftHom.down ⋙ (Functor.Elements.π D.quotFunctor).leftOp ⋙
     CostructuredArrow.proj (schemeSpaceFunctor B S hS) D.Y
 
 /-! ### The 1-morphism `Quot_{F/X/B} ⟶ Coh_{X/B}` -/

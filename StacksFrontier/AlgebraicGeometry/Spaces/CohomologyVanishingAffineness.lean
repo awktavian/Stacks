@@ -1,6 +1,5 @@
 module
 
-public import StacksFrontier.AlgebraicGeometry.Spaces.CohomologyVanishingSeparatedMorphism
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.GeneratedByGlobalSections
 public import StacksFrontier.AlgebraicGeometry.Spaces.AffineMorphismCohomologyIso
 public import StacksFrontier.AlgebraicGeometry.Spaces.PointsAndCoverings.ChangeOfBaseScheme
@@ -70,6 +69,9 @@ cohomology groups of its quasi-coherent modules vanish.
 * [Stacks Project, Tag 01XF](https://stacks.math.columbia.edu/tag/01XF)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -91,7 +93,7 @@ theorem RingHom.finiteType_of_forall_exists_eq_sum_mul {A B R : Type*} [CommRing
   let := φ.toAlgebra
   obtain ⟨s, hs⟩ := hft.out
   choose n x y hxy using hgen
-  let G : Finset B := s.attach.biUnion fun e => Finset.univ.image (y e.1)
+  let G : Finset B := s.attach.biUnion fun e => Finset.univ.image (y e.val)
   have hG : Algebra.adjoin B (p₂ '' (G : Set B)) = ⊤ := by
     refine top_le_iff.1 (hs ▸ Algebra.adjoin_le fun e he => ?_)
     rw [hxy e]
@@ -110,7 +112,7 @@ theorem RingHom.finiteType_of_forall_exists_eq_sum_mul {A B R : Type*} [CommRing
         (Submonoid.closure (G : Set B)).map p₂.toMonoidHom :=
       (MonoidHom.map_mclosure p₂.toMonoidHom _).symm
     obtain ⟨μ, hμ, h⟩ : (m i : R) ∈ (Submonoid.closure (G : Set B)).map p₂.toMonoidHom :=
-      he ▸ (m i).2
+      he ▸ (m i).property
     exact ⟨μ, hμ, h⟩
   choose μ hμ hμm using hm
   obtain ⟨d, hd⟩ := hdesc b k μ c (by
@@ -211,10 +213,10 @@ private theorem presheaf_inverseImage_etale_yoneda_map_id (U : BigFppfOver B S h
 section RightExact
 
 variable {B S hS} {Y : AlgebraicSpaces B S hS}
-    (hY : ∀ ⦃M N : Modules.{u, u} B S hS Y.1 Y.2⦄ (g : M ⟶ N), Epi g →
+    (hY : ∀ ⦃M N : Modules.{u, u} B S hS Y.obj Y.property⦄ (g : M ⟶ N), Epi g →
       M.IsQuasicoherentOnSite → N.IsQuasicoherentOnSite →
         Function.Surjective (SheafOfModules.sectionsMap g))
-    (hqc : IsQuasiCompactSpace B S hS Y.1)
+    (hqc : IsQuasiCompactSpace B S hS Y.obj)
     {T : BigFppfOver B S hS} [IsAffine ((BigFppfOver.toScheme B S hS).obj T)]
     (q : Y ⟶ _root_.AlgebraicGeometry.schemeSpace T)
     (hq : Function.Surjective (pullbackToGlobalFunctions B S hS Y T q))
@@ -226,17 +228,17 @@ quasi-coherent modules. -/
 theorem isLocallyOfFiniteType_of_surjective_pullbackToGlobalFunctions
     (hsep : IsSeparated B S hS q.hom) : IsLocallyOfFiniteType B S hS q.hom := by
   obtain ⟨U, a, hUaff, hasurj, haet⟩ :=
-    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.1 Y.2).mp hqc
+    (isQuasiCompactSpace_iff_exists_affine_etale_surjective_cover B S hS Y.obj Y.property).mp hqc
   have _ := hUaff
   have hid := presheaf_inverseImage_etale_yoneda_map_id B S hS U
   have haet' : (MorphismProperty.inverseImage (@Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a := by
     have h := haet U (yoneda.map (𝟙 U)) hid
     rwa [CategoryTheory.Functor.map_id, Category.id_comp] at h
-  let U₀ : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk a, haet'⟩
-  have hU₀ : (SmallEtale.topology B S hS Y.1).CoversTop fun _ : PUnit.{u + 2} => U₀ :=
-    SmallEtale.coversTop_of_isSurjective B S hS Y.1 Y.2 U₀
-      ((presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.2 U a).1 hasurj)
+  let U₀ : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk a, haet'⟩
+  have hU₀ : (SmallEtale.topology B S hS Y.obj).CoversTop fun _ : PUnit.{u + 2} => U₀ :=
+    SmallEtale.coversTop_of_isSurjective B S hS Y.obj Y.property U₀
+      ((presheafSurjective_iff_isSurjective_yoneda B S hS Y.obj Y.property U a).1 hasurj)
   refine isLocallyOfFiniteType_of_exists_surjective_etale_source_chart B S hS
     ⟨U, a, hasurj, haet', ?_⟩
   let φ : U ⟶ T := yoneda.preimage (a ≫ q.hom)
@@ -250,15 +252,15 @@ theorem isLocallyOfFiniteType_of_surjective_pullbackToGlobalFunctions
     isAffineHom_of_isAffineHom_comp_of_isSeparated B S hS a q.hom
       (hφ ▸ isAffineHom_yoneda_map B S hS φ) hsep
   have hrep := relativelyRepresentable_of_isAffineHom B S hS c hc
-  have hRaff : IsAffine ((BigFppfOver.toScheme B S hS).obj (hrep.pullback U₀.1.hom)) :=
+  have hRaff : IsAffine ((BigFppfOver.toScheme B S hS).obj (hrep.pullback U₀.obj.hom)) :=
     isAffine_smallBaseChange_obj B S hS c hrep hc U₀ hUaff
-  let p₁ : hrep.pullback U₀.1.hom ⟶ U := hrep.snd U₀.1.hom
-  let p₂ : hrep.pullback U₀.1.hom ⟶ U := yoneda.preimage (hrep.fst U₀.1.hom)
-  have hp₂ : yoneda.map p₂ = hrep.fst U₀.1.hom := Functor.map_preimage _ _
+  let p₁ : hrep.pullback U₀.obj.hom ⟶ U := hrep.snd U₀.obj.hom
+  let p₂ : hrep.pullback U₀.obj.hom ⟶ U := yoneda.preimage (hrep.fst U₀.obj.hom)
+  have hp₂ : yoneda.map p₂ = hrep.fst U₀.obj.hom := Functor.map_preimage _ _
   have hpb : IsPullback (yoneda.map p₂) (yoneda.map p₁) a a :=
-    hp₂ ▸ hrep.isPullback U₀.1.hom
+    hp₂ ▸ hrep.isPullback U₀.obj.hom
   have hp₁et : Etale ((BigFppfOver.toScheme B S hS).map p₁) :=
-    haet'.property a (hrep.fst U₀.1.hom) (hrep.snd U₀.1.hom) (hrep.isPullback U₀.1.hom)
+    haet'.property a (hrep.fst U₀.obj.hom) (hrep.snd U₀.obj.hom) (hrep.isPullback U₀.obj.hom)
   refine RingHom.finiteType_of_forall_exists_eq_sum_mul _
     ((BigFppfOver.toScheme B S hS).map p₁).appTop.hom
     ((BigFppfOver.toScheme B S hS).map p₂).appTop.hom
@@ -270,14 +272,14 @@ theorem isLocallyOfFiniteType_of_surjective_pullbackToGlobalFunctions
     let pb := pullbackToGlobalFunctions B S hS (_root_.AlgebraicGeometry.schemeSpace U) U (𝟙 _)
     obtain ⟨d, hd⟩ := exists_eq_sum_mul_of_isAffineHom B S hS hY q hq c hc U₀ hU₀
       (fun i => pb (μ i)) r (pb b) (by
-        show Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            (yoneda.preimage (hrep.fst U₀.1.hom ≫ 𝟙 _))).op b = ∑ i,
+        change Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+            (yoneda.preimage (hrep.fst U₀.obj.hom ≫ 𝟙 _))).op b = ∑ i,
           Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
-            (yoneda.preimage (hrep.fst U₀.1.hom ≫ 𝟙 _))).op (μ i) * _
+            (yoneda.preimage (hrep.fst U₀.obj.hom ≫ 𝟙 _))).op (μ i) * _
         simp only
         refine hb.trans (Finset.sum_congr rfl fun i _ => mul_comm _ _))
     refine ⟨d, ?_⟩
-    let idChart : SmallEtale B S hS (_root_.AlgebraicGeometry.schemeSpace U).1 :=
+    let idChart : SmallEtale B S hS (_root_.AlgebraicGeometry.schemeSpace U).obj :=
       ⟨CostructuredArrow.mk (yoneda.map (𝟙 U)), hid⟩
     have hev := congrArg (globalFunctionsChartRestriction B S hS
       (_root_.AlgebraicGeometry.schemeSpace U) idChart) hd
@@ -297,7 +299,7 @@ theorem isLocallyOfFiniteType_of_surjective_pullbackToGlobalFunctions
     simp only [CategoryTheory.Functor.map_id, op_id, CategoryTheory.Functor.map_id] at hev
     refine hev.trans (Finset.sum_congr rfl fun i _ => ?_)
     rw [map_mul]
-    show Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+    change Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       (yoneda.preimage (yoneda.map (𝟙 U) ≫ a ≫ q.hom))).op (d i) *
       Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
       (yoneda.preimage (yoneda.map (𝟙 U) ≫ 𝟙 (yoneda.obj U)))).op (μ i) = _
@@ -313,7 +315,7 @@ is an isomorphism. -/
 theorem isIso_toScheme_map_of_isQuasiAffine
     (hq' : Function.Bijective (pullbackToGlobalFunctions B S hS Y T q))
     {W : BigFppfOver B S hS} [hW : ((BigFppfOver.toScheme B S hS).obj W).IsQuasiAffine]
-    (e : yoneda.obj W ≅ Y.1) :
+    (e : yoneda.obj W ≅ Y.obj) :
     IsIso ((BigFppfOver.toScheme B S hS).map (yoneda.preimage (e.hom ≫ q.hom))) := by
   let 𝒯 := BigFppfOver.toScheme B S hS
   let h : W ⟶ T := yoneda.preimage (e.hom ≫ q.hom)
@@ -324,12 +326,12 @@ theorem isIso_toScheme_map_of_isQuasiAffine
       e.hom := by
     have h' := MorphismProperty.RespectsIso.postcomp _ e.hom _ hid
     rwa [CategoryTheory.Functor.map_id, Category.id_comp] at h'
-  let C₀ : SmallEtale B S hS Y.1 := ⟨CostructuredArrow.mk e.hom, he⟩
+  let C₀ : SmallEtale B S hS Y.obj := ⟨CostructuredArrow.mk e.hom, he⟩
   let ι : Y ⟶ _root_.AlgebraicGeometry.schemeSpace W := ObjectProperty.homMk e.inv
   have hleft : ∀ x, globalFunctionsChartRestriction B S hS Y C₀
       (pullbackToGlobalFunctions B S hS Y W ι x) = x := by
     intro x
-    show Scheme.Γ.map (𝒯.map (yoneda.preimage (e.hom ≫ e.inv))).op x = x
+    change Scheme.Γ.map (𝒯.map (yoneda.preimage (e.hom ≫ e.inv))).op x = x
     rw [e.hom_inv_id, show yoneda.preimage (𝟙 (yoneda.obj W)) = 𝟙 W from
       yoneda.map_injective (by simp)]
     simp only [CategoryTheory.Functor.map_id, op_id, CategoryTheory.Functor.map_id]
@@ -355,8 +357,8 @@ theorem isIso_toScheme_map_of_isQuasiAffine
     exact ⟨f, hxV, hVle⟩
   choose fx hfx₁ hfx₂ using hpt
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover
-    (fun x => ((𝒯.map h) ⁻¹ᵁ (𝒯.obj T).basicOpen (fx x) : (𝒯.obj W).Opens).1)
-    (fun x => ((𝒯.map h) ⁻¹ᵁ (𝒯.obj T).basicOpen (fx x)).2)
+    (fun x => ((𝒯.map h) ⁻¹ᵁ (𝒯.obj T).basicOpen (fx x) : (𝒯.obj W).Opens).carrier)
+    (fun x => ((𝒯.map h) ⁻¹ᵁ (𝒯.obj T).basicOpen (fx x)).is_open')
     (fun x _ => Set.mem_iUnion.2 ⟨x, hfx₁ x⟩)
   let f : Fin t.card → Γ(𝒯.obj T, ⊤) := fun j => fx (t.equivFin.symm j)
   have hf : ∀ x : 𝒯.obj W, ∃ j, 𝒯.map h x ∈ (𝒯.obj T).basicOpen (f j) := by
@@ -365,29 +367,29 @@ theorem isIso_toScheme_map_of_isQuasiAffine
     refine ⟨t.equivFin ⟨y, hy⟩, ?_⟩
     simp only [f, Equiv.symm_apply_apply]
     exact hxy
-  obtain ⟨U₀, hU₀aff, hU₀⟩ := SmallEtale.exists_affineObject_coversTop B S hS Y.1 Y.2 hqc
-  have hU₀aff' : IsAffine (𝒯.obj U₀.1.left) := hU₀aff
-  let k : U₀.1.left ⟶ W := yoneda.preimage (U₀.1.hom ≫ e.inv)
-  have hk : k ≫ h = yoneda.preimage (U₀.1.hom ≫ q.hom) := by
+  obtain ⟨U₀, hU₀aff, hU₀⟩ := SmallEtale.exists_affineObject_coversTop B S hS Y.obj Y.property hqc
+  have hU₀aff' : IsAffine (𝒯.obj U₀.obj.left) := hU₀aff
+  let k : U₀.obj.left ⟶ W := yoneda.preimage (U₀.obj.hom ≫ e.inv)
+  have hk : k ≫ h = yoneda.preimage (U₀.obj.hom ≫ q.hom) := by
     refine yoneda.map_injective ?_
     rw [Functor.map_comp, hh, Functor.map_preimage, Functor.map_preimage]
-    show (U₀.1.hom ≫ e.inv) ≫ (e.hom ≫ q.hom : yoneda.obj W ⟶ (schemeSpace T).obj) =
-      U₀.1.hom ≫ q.hom
+    change (U₀.obj.hom ≫ e.inv) ≫ (e.hom ≫ q.hom : yoneda.obj W ⟶ (schemeSpace T).obj) =
+      U₀.obj.hom ≫ q.hom
     rw [Category.assoc, e.inv_hom_id_assoc]
   have hspan : Ideal.span (Set.range fun j => globalFunctionsChartRestriction B S hS Y U₀
       (pullbackToGlobalFunctions B S hS Y T q (f j))) = ⊤ := by
-    rw [← (isAffineOpen_top (𝒯.obj U₀.1.left)).self_le_iSup_basicOpen_iff]
+    rw [← (isAffineOpen_top (𝒯.obj U₀.obj.left)).self_le_iSup_basicOpen_iff]
     intro u _
     obtain ⟨j, hj⟩ := hf (𝒯.map k u)
     refine TopologicalSpace.Opens.mem_iSup.2 ⟨⟨_, ⟨j, rfl⟩⟩, ?_⟩
-    show u ∈ (𝒯.obj U₀.1.left).basicOpen
-      (Scheme.Γ.map (𝒯.map (yoneda.preimage (U₀.1.hom ≫ q.hom))).op (f j))
+    change u ∈ (𝒯.obj U₀.obj.left).basicOpen
+      (Scheme.Γ.map (𝒯.map (yoneda.preimage (U₀.obj.hom ≫ q.hom))).op (f j))
     rw [← hk, Functor.map_comp]
-    show u ∈ (𝒯.obj U₀.1.left).basicOpen ((𝒯.map k ≫ 𝒯.map h).appTop (f j))
+    change u ∈ (𝒯.obj U₀.obj.left).basicOpen ((𝒯.map k ≫ 𝒯.map h).appTop (f j))
     rw [← Scheme.preimage_basicOpen_top]
     exact hj
   obtain ⟨y, hy⟩ := Ideal.mem_span_range_iff_exists_fun.1 (hspan ▸ Submodule.mem_top :
-    (1 : Γ(𝒯.obj U₀.1.left, ⊤)) ∈ _)
+    (1 : Γ(𝒯.obj U₀.obj.left, ⊤)) ∈ _)
   obtain ⟨z, hz⟩ := exists_eq_sum_mul_of_surjective_sectionsMap B S hS hY U₀ hU₀ (n := 1)
     (fun _ => 1) (fun _ j => pullbackToGlobalFunctions B S hS Y T q (f j)) y (fun _ => by
       rw [map_one, ← hy]
@@ -416,33 +418,33 @@ global sections on quasi-coherent modules, and let `q : Y ⟶ T` be a morphism t
 of the site inducing a bijection `Γ(T) ≅ Γ(Y)` on global functions. Then `q` is an
 isomorphism. -/
 theorem isIso_hom_of_bijective_pullbackToGlobalFunctions (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.1)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ Y.obj)
     (hq' : Function.Bijective (pullbackToGlobalFunctions B S hS Y T q)) : IsIso q.hom := by
   have hsep : IsSeparated B S hS q.hom :=
     isSeparated_of_surjective_pullbackToGlobalFunctions hZ hY hqc hqs q hq'.2
   have hui := universallyInjective_of_surjective_pullbackToGlobalFunctions hZ hY hqc hqs q hq'.2
   have hft := isLocallyOfFiniteType_of_surjective_pullbackToGlobalFunctions hY hqc q hq'.2 hsep
   have hTalg := isAlgebraicSpace_yoneda B S hS T
-  have hlqf := isLocallyQuasiFinite_of_universallyInjective B S hS Y.2 hTalg q.hom hft hui
+  have hlqf := isLocallyQuasiFinite_of_universallyInjective B S hS Y.property hTalg q.hom hft hui
   have hTsep : IsAbsolutelySeparated B S hS hZ (yoneda.obj T) :=
     isAbsolutelySeparated_of_isSeparated_to_affine B S hS hZ T inferInstance (𝟙 _)
       (isSeparated_of_isIso B S hS (𝟙 _))
   have hqcq : IsQuasiCompact B S hS q.hom :=
     isQuasiCompact_of_isQuasiCompactSpace B S hS hZ hTalg
       (isAbsolutelyQuasiSeparated_of_isAbsolutelySeparated B S hS hZ _ hTsep) hqc q.hom
-  have hqa := isQuasiAffineHom_of_isQuasiFinite_isSeparated Y.2 hTalg ⟨hlqf, hqcq⟩ hsep
+  have hqa := isQuasiAffineHom_of_isQuasiFinite_isSeparated Y.property hTalg ⟨hlqf, hqcq⟩ hsep
   obtain ⟨W, hWqa, ⟨e₀⟩⟩ := hqa ⟨T, inferInstance⟩ (𝟙 _)
   have _ := hWqa
   have : IsIso (pullback.snd (𝟙 (yoneda.obj T)) q.hom) :=
     pullback_snd_iso_of_left_iso (𝟙 (yoneda.obj T)) q.hom
-  let e : yoneda.obj W ≅ Y.1 := e₀ ≪≫ asIso (pullback.snd (𝟙 (yoneda.obj T)) q.hom)
+  let e : yoneda.obj W ≅ Y.obj := e₀ ≪≫ asIso (pullback.snd (𝟙 (yoneda.obj T)) q.hom)
   let h : W ⟶ T := yoneda.preimage (e.hom ≫ q.hom)
   have h𝒯 : IsIso ((BigFppfOver.toScheme B S hS).map h) :=
     isIso_toScheme_map_of_isQuasiAffine hY hqc q hq' e
   have hiso : IsIso h := isIso_of_reflects_iso h (BigFppfOver.toScheme B S hS)
   have hq : q.hom = e.inv ≫ yoneda.map h := by
     rw [Functor.map_preimage]
-    show q.hom = e.inv ≫ (e.hom ≫ q.hom : yoneda.obj W ⟶ (schemeSpace T).obj)
+    change q.hom = e.inv ≫ (e.hom ≫ q.hom : yoneda.obj W ⟶ (schemeSpace T).obj)
     rw [Iso.inv_hom_id_assoc]
   have hc : IsIso (e.inv ≫ yoneda.map h) := inferInstance
   rw [hq]
@@ -454,20 +456,21 @@ end RightExact
 quasi-coherent modules is affine. -/
 theorem isAffineSpace_of_surjective_sectionsMap (hZ : B.Contains (⊤_ Scheme.{u}))
     {X : AlgebraicSpaces B S hS}
-    (hX : ∀ ⦃M N : Modules.{u, u} B S hS X.1 X.2⦄ (g : M ⟶ N), Epi g →
+    (hX : ∀ ⦃M N : Modules.{u, u} B S hS X.obj X.property⦄ (g : M ⟶ N), Epi g →
       M.IsQuasicoherentOnSite → N.IsQuasicoherentOnSite →
         Function.Surjective (SheafOfModules.sectionsMap g))
-    (hqc : IsQuasiCompactSpace B S hS X.1) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    IsAffineSpace B S hS X.1 := by
+    (hqc : IsQuasiCompactSpace B S hS X.obj) (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    IsAffineSpace B S hS X.obj := by
   let k : B.obj hS ⟶ B.obj hZ := ⟨terminal.from S⟩
   let X' : AlgebraicSpaces B (⊤_ Scheme.{u}) hZ :=
-    ⟨viewOverIntegers B S hS hZ X.1,
-      isAlgebraicSpace_relocalize B ⟨S, hS⟩ ⟨⊤_ Scheme.{u}, hZ⟩ k X.1 X.2⟩
-  have hX' := surjective_sectionsMap_relocalize B S (⊤_ Scheme.{u}) hS hZ k X.2 X'.2 hX
-  have hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X'.1 :=
+    ⟨viewOverIntegers B S hS hZ X.obj,
+      isAlgebraicSpace_relocalize B ⟨S, hS⟩ ⟨⊤_ Scheme.{u}, hZ⟩ k X.obj X.property⟩
+  have hX' := surjective_sectionsMap_relocalize B S (⊤_
+      Scheme.{u}) hS hZ k X.property X'.property hX
+  have hqc' : IsQuasiCompactSpace B (⊤_ Scheme.{u}) hZ X'.obj :=
     isQuasiCompactSpace_relocalize B S hS hZ k hqc
-  have hqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X'.1 :=
-    isAbsolutelyQuasiSeparated_viewOverIntegers B S hS hZ X.1 hqs
+  have hqs' : IsAbsolutelyQuasiSeparated B (⊤_ Scheme.{u}) hZ hZ X'.obj :=
+    isAbsolutelyQuasiSeparated_viewOverIntegers B S hS hZ X.obj hqs
   let M := (nonempty_globalFunctionsModel B (⊤_ Scheme.{u}) hZ X').some
   let p := toSpecGlobalFunctions B (⊤_ Scheme.{u}) hZ X' M terminalIsTerminal
   have hp : Function.Bijective (pullbackToGlobalFunctions B (⊤_ Scheme.{u}) hZ X'
@@ -476,7 +479,7 @@ theorem isAffineSpace_of_surjective_sectionsMap (hZ : B.Contains (⊤_ Scheme.{u
     exact M.equiv.bijective.comp
       (Scheme.ΓSpecIso M.ring).commRingCatIsoToRingEquiv.bijective
   have hiso := isIso_hom_of_bijective_pullbackToGlobalFunctions hX' hqc' p hZ hqs' hp
-  obtain ⟨e⟩ := OverShriek.nonempty_iso_yoneda_of_relocalize k X.1 (@asIso _ _ _ _ p.hom hiso)
+  obtain ⟨e⟩ := OverShriek.nonempty_iso_yoneda_of_relocalize k X.obj (@asIso _ _ _ _ p.hom hiso)
   refine ⟨_, ?_, ⟨e⟩⟩
   exact isAffine_toScheme_obj_specGlobalFunctions B (⊤_ Scheme.{u}) hZ X' M terminalIsTerminal
 
@@ -484,35 +487,34 @@ section Criterion
 
 open Stacks.Cohomology.SiteModules
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance] HasDerivedCategory.standard
 
 /-- A quasi-compact and quasi-separated algebraic space is affine if and only if all higher
 cohomology groups of its quasi-coherent modules vanish. Cohomology is that of `𝒪_X`-modules on
 the small étale site, for modules whose sections lie in the universe of the structure sheaf. -/
 theorem isAffineSpace_iff_forall_isZero_rightDerived (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.1)
-    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    have := enoughInjectives_modules B S hS X.1 X.2
-    IsAffineSpace B S hS X.1 ↔
-      ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite → ∀ i : ℕ, 0 < i →
+    (X : AlgebraicSpaces B S hS) (hqc : IsQuasiCompactSpace B S hS X.obj)
+    (hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    have := enoughInjectives_modules B S hS X.obj X.property
+    IsAffineSpace B S hS X.obj ↔
+      ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite → ∀ i : ℕ, 0 < i →
         IsZero (((globalSectionsFunctor.{u + 1, u, u, u} (Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS X.1 X.2).O)).rightDerived i).obj F) := by
-  have := enoughInjectives_modules B S hS X.1 X.2
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).rightDerived i).obj F) := by
+  have := enoughInjectives_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
   refine ⟨fun ⟨V, hV, ⟨e⟩⟩ F hF i hi => ?_, fun h => ?_⟩
   · let f : X ⟶ _root_.AlgebraicGeometry.schemeSpace V := ObjectProperty.homMk e.hom
     have hf : IsAffineHom B S hS f.hom := isAffineHom_of_isIso e.hom
-    have := hasInjectiveResolutions_modules B S hS (_root_.AlgebraicGeometry.schemeSpace V).1
-      (_root_.AlgebraicGeometry.schemeSpace V).2
+    have := hasInjectiveResolutions_modules B S hS (_root_.AlgebraicGeometry.schemeSpace V).obj
+      (_root_.AlgebraicGeometry.schemeSpace V).property
     exact isZero_of_faithful (forget₂ _ AddCommGrpCat.{u + 1})
       ((Functor.map_isZero (forget₂ _ AddCommGrpCat.{u + 1})
         (isZero_rightDerived_globalSectionsFunctor_of_isAffine B S hS V hV _
           (isQuasicoherentOnSite_modulePushforward_of_isAffineHom' f hf hF) i hi)).of_iso
         (cohomologyIsoOfIsAffineHom B S hS f hf F hF i))
   · refine isAffineSpace_of_surjective_sectionsMap B S hS hZ (fun M N g hg hM hN => ?_) hqc hqs
-    have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.1 X.2
-    have := isClosedUnderKernels_quasicoherentSheaves_smallEtale B S hS X.1 X.2
+    have := preservesFiniteLimits_globalSectionsFunctor_structureRingSheaf B S hS X.obj X.property
+    have := isClosedUnderKernels_quasicoherentSheaves_smallEtale B S hS X.obj X.property
     have hQ : (ShortComplex.mk (SheafOfModules.Submodule.ker g).ι g
         (SheafOfModules.Submodule.ker_ι_comp _)).ShortExact :=
       { exact := ShortComplex.exact_of_f_is_kernel _

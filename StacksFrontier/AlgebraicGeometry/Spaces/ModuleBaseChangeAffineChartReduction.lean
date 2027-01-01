@@ -151,18 +151,18 @@ The affine chart diagrams over `g` are cofinal, by
 modules bijective on the sections over the objects of a sieve-generating family is invertible, by
 `Stacks.SheafOfModules.isIso_of_bijective_val_app_on`. -/
 theorem isIso_moduleBaseChangeMap_app_of_bijective_affineChartDiagram
-    (comm : g' ≫ f = f' ≫ g) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hchart : ∀ d : ChartDiagram B S hS Y'.1 Y.1 g.hom,
-      IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+    (comm : g' ≫ f = f' ≫ g) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hchart : ∀ d : ChartDiagram B S hS Y'.obj Y.obj g.hom,
+      IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
       Function.Bijective
         (((moduleBaseChangeMap f g f' g' comm).app F).val.app (op d.U))) :
     IsIso ((moduleBaseChangeMap f g f' g' comm).app F) :=
   Stacks.SheafOfModules.isIso_of_bijective_val_app_on
     ((moduleBaseChangeMap f g f' g' comm).app F)
-    (fun Z ↦ IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj Z) ∧
-      ∃ d : ChartDiagram B S hS Y'.1 Y.1 g.hom, ∃ _ : d.U = Z,
-        IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) ∧ True)
+    (fun Z ↦ IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj Z) ∧
+      ∃ d : ChartDiagram B S hS Y'.obj Y.obj g.hom, ∃ _ : d.U = Z,
+        IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) ∧ True)
     (generate_affineChartDiagram_mem_topology B S hS g (fun _ ↦ True) fun _ _ ↦ trivial)
     (by rintro Z ⟨hZ, d, rfl, hV, -⟩; exact hchart d hZ hV)
 
@@ -172,10 +172,10 @@ shape `Nonempty (f'_*((g')^*F) ≅ g^*(f_*F))`, which is the shape in which
 `AlgebraicGeometry.Space.exists_modulePushforward_strictTransformSheaf_iso` carries the
 base-change isomorphism as its hypothesis `hloc`. -/
 theorem nonempty_iso_modulePushforward_modulePullback_of_bijective_affineChartDiagram
-    (comm : g' ≫ f = f' ≫ g) (F : Modules.{u, u} B S hS X.1 X.2)
-    (hchart : ∀ d : ChartDiagram B S hS Y'.1 Y.1 g.hom,
-      IsAffine ((SmallEtale.toOver B S hS Y'.1 ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
-      IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
+    (comm : g' ≫ f = f' ≫ g) (F : Modules.{u, u} B S hS X.obj X.property)
+    (hchart : ∀ d : ChartDiagram B S hS Y'.obj Y.obj g.hom,
+      IsAffine ((SmallEtale.toOver B S hS Y'.obj ⋙ BigFppfOver.toScheme B S hS).obj d.U) →
+      IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj d.V) →
       Function.Bijective
         (((moduleBaseChangeMap f g f' g' comm).app F).val.app (op d.U))) :
     Nonempty ((modulePushforward B S hS f').obj ((modulePullback B S hS g').obj F) ≅

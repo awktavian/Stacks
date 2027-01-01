@@ -74,8 +74,8 @@ chart.  This is the only property of the inclusion of `Z` that the first arrow o
 and the vanishing of the composite actually use; for the inclusion itself it is
 `AlgebraicGeometry.Space.mem_definingIdealAt_iff`, which is
 `AlgebraicGeometry.Space.structureSharpKillsDefiningIdeal_subspaceInclusion` below. -/
-abbrev StructureSharpKillsDefiningIdeal (Z : ClosedSubspaces B S hS X.1) (i : W ⟶ X) : Prop :=
-  ∀ (U : (SmallEtale B S hS X.1)ᵒᵖ)
+abbrev StructureSharpKillsDefiningIdeal (Z : ClosedSubspaces B S hS X.obj) (i : W ⟶ X) : Prop :=
+  ∀ (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U)),
     a ∈ definingIdealAt B S hS X Z U →
       ((structureSharp B S hS i).hom.app U).hom a = 0
@@ -89,7 +89,7 @@ This is the *kills* half of that bi-implication; the *kernel* half is
 two discharge both stand-in hypotheses of
 `AlgebraicGeometry.Space.conormalSequenceAt_exact` at the canonical inclusion, which is what
 `AlgebraicGeometry.Space.conormalSequence_exact` does. -/
-theorem structureSharpKillsDefiningIdeal_subspaceInclusion (Z : ClosedSubspaces B S hS X.1) :
+theorem structureSharpKillsDefiningIdeal_subspaceInclusion (Z : ClosedSubspaces B S hS X.obj) :
     StructureSharpKillsDefiningIdeal B S hS Z (subspaceInclusion B S hS X Z) :=
   fun U a ha ↦ (mem_definingIdealAt_iff B S hS X Z U a).1 ha
 
@@ -101,9 +101,9 @@ This is `AlgebraicGeometry.Space.definingIdealAt_smul_modulePushforward_eq_zero`
 that statement's proof uses the inclusion only through
 `AlgebraicGeometry.Space.mem_definingIdealAt_iff`, which is exactly what `hi` supplies here. -/
 theorem smul_modulePushforward_eq_zero_of_structureSharp
-    (Z : ClosedSubspaces B S hS X.1) (i : W ⟶ X)
+    (Z : ClosedSubspaces B S hS X.obj) (i : W ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
-    (G : Modules.{u, u} B S hS W.1 W.2) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (G : Modules.{u, u} B S hS W.obj W.property) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (a : ToType ((structureRingSheaf B S hS X).obj.obj U))
     (ha : a ∈ definingIdealAt B S hS X Z U)
     (m : ((modulePushforward B S hS i).obj G).val.obj U) :
@@ -122,7 +122,7 @@ At `i := subspaceInclusion B S hS X Z` this is
 `AlgebraicGeometry.Space.conormalSequenceIdealDifferential`; the derivation is taken at `i`
 itself, which is what keeps the `rfl` arguments of the vanishing proof syntactic. -/
 noncomputable def conormalSequenceIdealDifferentialAt
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : W ⟶ X)
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : W ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i) :
     (definingIdealSheaf B S hS X Z).toSheafOfModules ⟶
       (modulePushforward B S hS i).obj
@@ -134,12 +134,12 @@ noncomputable def conormalSequenceIdealDifferentialAt
 parameter.**  The adjoint form of the first arrow carries a local section `a` of the defining
 ideal sheaf to `D(a)`, where `D` is `d_{X/B}` followed by the unit of `i^* ⊣ i_*`. -/
 theorem conormalSequenceIdealDifferentialAt_val_app_apply
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : W ⟶ X)
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : W ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
     ((conormalSequenceIdealDifferentialAt B S hS Z b i hi).val.app U).hom x =
-      (pullbackUnitDerivation B S hS i b).d x.1 :=
+      (pullbackUnitDerivation B S hS i b).d x.val :=
   conormalSequenceIdealHom_val_app_apply B S hS Z _ (pullbackUnitDerivation B S hS i b) _ U x
 
 /-- **The first arrow of Stacks 05ZA, with the inclusion as a parameter**, written out of
@@ -151,7 +151,7 @@ At `i := subspaceInclusion B S hS X Z` this is
 `AlgebraicGeometry.Space.conormalSequenceFirstMap`, whose source `i^*𝓘` is the conormal module
 `𝒞_{Z/X}` of Stacks 04CN by `AlgebraicGeometry.Space.conormalModule_eq`. -/
 noncomputable def conormalSequenceFirstMapAt
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : W ⟶ X)
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : W ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i) :
     (modulePullback B S hS i).obj (definingIdealSheaf B S hS X Z).toSheafOfModules ⟶
       (modulePullback B S hS i).obj (sheafOfDifferentials B S hS b) :=
@@ -170,7 +170,7 @@ a consumer holding the inclusion under another name instantiates it directly.  E
 to `AlgebraicGeometry.Space.submoduleTranspose_comp_pullbackDifferentialsMap_eq_zero'` below is
 syntactic, because the derivation and the transpose are both taken at `i`. -/
 theorem conormalSequenceFirstMapAt_comp_pullbackDifferentialsMap_eq_zero
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (i : W ⟶ X)
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (i : W ⟶ X)
     (hi : StructureSharpKillsDefiningIdeal B S hS Z i) :
     conormalSequenceFirstMapAt B S hS Z b i hi ≫ pullbackDifferentialsMap B S hS i b = 0 :=
   submoduleTranspose_comp_pullbackDifferentialsMap_eq_zero' B S hS i b
@@ -178,7 +178,7 @@ theorem conormalSequenceFirstMapAt_comp_pullbackDifferentialsMap_eq_zero
     (conormalSequenceIdealDifferentialAt B S hS Z b i hi)
     (pullbackUnitDerivation B S hS i b) rfl
     (conormalSequenceIdealDifferentialAt_val_app_apply B S hS Z b i hi)
-    (fun U x ↦ hi U x.1 x.2) rfl
+    (fun U x ↦ hi U x.val x.property) rfl
 
 end InclusionParameter
 

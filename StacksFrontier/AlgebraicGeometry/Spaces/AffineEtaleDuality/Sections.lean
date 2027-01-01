@@ -51,10 +51,6 @@ def ρV (V : Site A B hX) : A →+* ((O A B hX).obj.obj (op V) : RingCat) :=
 abbrev secA (V : Site A B hX) : Mod A B hX ⥤ ModuleCat.{u} A :=
   SheafOfModules.evaluation (O A B hX) (op V) ⋙ ModuleCat.restrictScalars (ρV A B hX V)
 
-/-- The functor `secA V` is additive. -/
-instance secA_additive (V : Site A B hX) : (secA A B hX V).Additive where
-  map_add := by intros; rfl
-
 /-- On `secA V`, the element `a : A` acts on a section by `ρV a`. -/
 lemma secA_smul (V : Site A B hX) (H : Mod A B hX) (a : A) (x : (secA A B hX V).obj H) :
     a • x = (show H.val.obj (op V) from (ρV A B hX V a • (show H.val.obj (op V) from x))) :=

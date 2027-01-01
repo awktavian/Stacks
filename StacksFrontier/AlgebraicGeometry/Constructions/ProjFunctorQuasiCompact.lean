@@ -107,7 +107,7 @@ theorem exists_pos_range_subset_degreeOpen {T : Scheme.{u}} [CompactSpace T]
     exact Set.mem_iUnion.mpr ⟨d - 1, by simpa [Nat.sub_add_cancel hd0] using hmem⟩
   obtain ⟨s, hs⟩ := isCompact_univ.elim_finite_subcover
     (fun e : ℕ => ((φ ⁻¹ᵁ degreeOpen 𝒜 (e + 1) : T.Opens) : Set T))
-    (fun e => (φ ⁻¹ᵁ degreeOpen 𝒜 (e + 1)).2) hcov
+    (fun e => (φ ⁻¹ᵁ degreeOpen 𝒜 (e + 1)).is_open') hcov
   have hpos : 0 < ∏ e ∈ s, (e + 1) := Finset.prod_pos fun e _ => e.succ_pos
   refine ⟨∏ e ∈ s, (e + 1), hpos, ?_⟩
   rintro _ ⟨t, rfl⟩

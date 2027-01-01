@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Descent.SchemeProperty.FpqcLocal
 public import StacksFrontier.AlgebraicGeometry.Spaces.Basic
 public import StacksFrontier.AlgebraicGeometry.Spaces.Presentation.BigFppfSite
 public import StacksFrontier.AlgebraicGeometry.Spaces.RepresentableAtlasTest
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Properties of the diagonal of an algebraic space (Stacks 02X4)
@@ -306,7 +307,7 @@ private theorem presheaf_diag_of_kernelPair {F : (BigFppfOver B S hS)ᵒᵖ ⥤ 
   let qprod := atlasProd B S hS q
   have : MorphismProperty.IsStableUnderComposition
       (@Surjective.{u} : MorphismProperty Scheme.{u}) :=
-    ⟨fun f g hf hg => ⟨hg.1.comp hf.1⟩⟩
+    ⟨fun f g hf hg => ⟨hg.surj.comp hf.surj⟩⟩
   have : MorphismProperty.IsStableUnderComposition
       (@Etale.{u} : MorphismProperty Scheme.{u}) :=
     ⟨fun f g _ _ => Etale.etale_comp f g⟩

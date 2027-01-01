@@ -123,7 +123,8 @@ theorem injective_of_iso_representedZariskiModule (T : BigFppfOver B S hS)
 /-- Étale restriction along an isomorphism of algebraic spaces is an equivalence of the
 categories of quasi-coherent modules. -/
 def quasicoherentEtaleModulePullbackEquivalence {Y Y' : AlgebraicSpaces B S hS} (e : Y ≅ Y') :
-    QuasicoherentSheaves.{u, u} B S hS Y'.1 Y'.2 ≌ QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 :=
+    QuasicoherentSheaves.{u, u} B S hS Y'.obj Y'.property ≌
+      QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property :=
   (etaleModulePullbackEquivalence B S hS e).congrFullSubcategory (by
     funext M
     refine propext ⟨fun h => ?_, fun h => isQuasicoherentOnSite_etaleModulePullback B S hS e.hom
@@ -141,12 +142,12 @@ space `V` with an étale morphism `e : V ⟶ W`, the restriction `𝒥|_V` is an
 theorem injective_etaleModulePullback_of_isAffineSpace (W : BigFppfOver B S hS)
     [IsAffine ((BigFppfOver.toScheme B S hS).obj W)]
     [IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj W, ⊤)]
-    (J : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).1 (schemeSpace W).2)
-    (hJ : Injective J) {V : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.1)
+    (J : QuasicoherentSheaves.{u, u} B S hS (schemeSpace W).obj (schemeSpace W).property)
+    (hJ : Injective J) {V : AlgebraicSpaces B S hS} (hV : IsAffineSpace B S hS V.obj)
     (e : V ⟶ schemeSpace W) (he : IsEtale B S hS e.hom) :
     Injective (⟨(etaleModulePullback.{u, u} B S hS e he).obj J.obj,
-      isQuasicoherentOnSite_etaleModulePullback B S hS e he J.obj J.2⟩ :
-        QuasicoherentSheaves.{u, u} B S hS V.1 V.2) := by
+      isQuasicoherentOnSite_etaleModulePullback B S hS e he J.obj J.property⟩ :
+        QuasicoherentSheaves.{u, u} B S hS V.obj V.property) := by
   obtain ⟨T, hT, ⟨ψ⟩⟩ := hV
   let ψ' : schemeSpace T ≅ V := ObjectProperty.isoMk _ ψ.symm
   let φ : schemeSpace T ⟶ schemeSpace W := ψ'.hom ≫ e
@@ -168,16 +169,16 @@ theorem injective_etaleModulePullback_of_isAffineSpace (W : BigFppfOver B S hS)
   let F₀ : QuasicoherentSheaves.{u, u} B S hS (yoneda.obj T) (isAlgebraicSpace_yoneda B S hS T) :=
     ⟨(modulePullback B S hS (representedSpaceMap B S hS g)).obj J.obj,
       isQuasicoherentOnSite_modulePullback_representedSpaceMap B S hS g
-        (relativelyRepresentable_yoneda_map B S hS g) J.obj J.2⟩
+        (relativelyRepresentable_yoneda_map B S hS g) J.obj J.property⟩
   have hF₀ : Injective F₀ := injective_of_iso_representedZariskiModule B S hS T F₀ G' hG'
     ((representedZariskiModulePullbackIso B S hS g (relativelyRepresentable_yoneda_map B S hS g)
-      J.obj J.2).symm ≪≫ (Scheme.Modules.pullback _).mapIso eG ≪≫ eG')
-  let F : QuasicoherentSheaves.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2 := F₀
+      J.obj J.property).symm ≪≫ (Scheme.Modules.pullback _).mapIso eG ≪≫ eG')
+  let F : QuasicoherentSheaves.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property := F₀
   have hF : Injective F := hF₀
   let EQ := quasicoherentEtaleModulePullbackEquivalence B S hS ψ'
-  let X : QuasicoherentSheaves.{u, u} B S hS V.1 V.2 :=
+  let X : QuasicoherentSheaves.{u, u} B S hS V.obj V.property :=
     ⟨(etaleModulePullback.{u, u} B S hS e he).obj J.obj,
-      isQuasicoherentOnSite_etaleModulePullback B S hS e he J.obj J.2⟩
+      isQuasicoherentOnSite_etaleModulePullback B S hS e he J.obj J.property⟩
   let χ : (EQ.functor.obj X).obj ≅ F.obj :=
     (etaleModulePullbackFactorIso B S hS ψ'.hom e (isEtale_of_isIso B S hS ψ'.hom.hom) he rfl
       hφ).app J.obj ≪≫ ((modulePullbackIsoEtaleModulePullback B S hS φ hφ).app J.obj).symm ≪≫

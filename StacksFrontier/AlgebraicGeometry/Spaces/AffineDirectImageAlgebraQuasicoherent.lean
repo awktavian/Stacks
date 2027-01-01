@@ -63,7 +63,7 @@ quasi-coherent sheaves of commutative `𝒪_X`-algebras. -/
 def affinePushforwardQuasicoherentAlgebraFunctor (X : AlgebraicSpaces B S hS) :
     (AffineOver B S hS X)ᵒᵖ ⥤ QuasicoherentAlgebra B S hS X :=
   ObjectProperty.lift
-    (AlgebraSheaf.IsQuasicoherent : ObjectProperty (AlgebraSheaf.{u, u} B S hS X.1 X.2))
+    (AlgebraSheaf.IsQuasicoherent : ObjectProperty (AlgebraSheaf.{u, u} B S hS X.obj X.property))
     (affinePushforwardAlgebraFunctor B S hS X)
     fun Y ↦ isQuasicoherent_pushforwardAlgebra_of_isAffineHom B S hS Y.unop.obj Y.unop.property
 

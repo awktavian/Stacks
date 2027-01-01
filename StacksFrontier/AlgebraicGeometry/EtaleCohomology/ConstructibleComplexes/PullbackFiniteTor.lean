@@ -19,9 +19,9 @@ inverse image, which is Tag 095Y; the second is the predicate
 `Stacks.EtaleCohomology.PullbackPreservesLocallyFiniteTorDimension`, taken below as a hypothesis.
 It is proved for every morphism by
 `Stacks.EtaleCohomology.pullbackPreservesLocallyFiniteTorDimension` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.PullbackFiniteTorStalkwise`,
+the sibling module `ConstructibleComplexes.PullbackFiniteTorStalkwise`,
 where Tag 0963 is registered on
-`Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback_unconditional`.
+`Stacks.EtaleCohomology.isConstructible_and_locallyHasFiniteTorDimension_derivedPullback`.
 
 ## Main definitions
 
@@ -35,11 +35,11 @@ where Tag 0963 is registered on
   category of modules.
 * `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback`: the statement of
   Tag 0963 with its finite-Tor-dimension half taken as a hypothesis; the tag itself is registered
-  on `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback_unconditional`.
+  on `Stacks.EtaleCohomology.isConstructible_and_locallyHasFiniteTorDimension_derivedPullback`.
 
 Part (1) of Tag 0962 is the same statement at an étale morphism; it is
 `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryEtalePullback_unconditional` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.PullbackFiniteTorStalkwise`,
+the sibling module `ConstructibleComplexes.PullbackFiniteTorStalkwise`,
 and the tag is registered on `Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryEtale`
 of `StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.ShriekFiniteTor`.
 
@@ -66,13 +66,13 @@ restriction functor `AlgebraicGeometry.moduleRestriction` of Tag 03S3 part (3).
 The finite-Tor-dimension half is not obtained here from Tag 08H5, derived inverse image
 preserves Tor amplitude, applied on the constant coefficient ringed sites:
 `Stacks.SheafOfModules.DerivedTensorProduct.hasTorAmplitude_derivedPullback` is stated for a
-morphism of `AlgebraicGeometry.RingedTopos.{u, u, u}`, whose three universes coincide, whereas
+morphism of `AlgebraicGeometry.RingedSite.{u, u, u}`, whose three universes coincide, whereas
 `AlgebraicGeometry.constantCoefficientRingedSite` is a `AlgebraicGeometry.RingedSite.{u + 1, u,
 max (u + 1) w r}`, whose objects and morphisms live in different universes. Even at matching
 universes the argument would need the comparison identifying the change of coefficients composed
 with the inverse image of module sheaves with the derived inverse image along the induced
 morphism of constant coefficient ringed sites. It is proved stalkwise instead, in
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.PullbackFiniteTorStalkwise`.
+the sibling module `ConstructibleComplexes.PullbackFiniteTorStalkwise`.
 
 ## References
 
@@ -113,7 +113,8 @@ variable [HasDerivedCategory.{d} (RingedSite.Modules.{u, v, w} Z)]
 attribute [local instance] RingedSite.sliceHasDerivedCategory sliceDerived
 
 variable
-  [∀ U : Z.C, (Stacks.SheafOfModules.Tensor.sheafTensor.{max u v, v, w, w, w} (Z.over U).O).Additive]
+  [∀ U : Z.C,
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{max u v, v, w, w, w} (Z.over U).O).Additive]
   [∀ (U : Z.C) M,
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{max u v, v, w, w, w} (Z.over U).O).obj M).Additive]
   [∀ (U : Z.C) (K L : CochainComplex (RingedSite.Modules.{max u v, v, w} (Z.over U)) ℤ),
@@ -175,10 +176,12 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (Λ : Type r) [Co
     HasDerivedCategory.{d} (RingedSite.Modules.{u + 1, u, max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).over U))]
   [∀ U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).C,
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
+        max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U).O).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).C) M,
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
+        max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U).O).obj M).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).C)
     (K L : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) w r}
@@ -188,10 +191,12 @@ variable (B : BigEtaleSite.{u}) {X Y : B.Scheme} (f : X ⟶ Y) (Λ : Type r) [Co
         ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B X Λ).over U).O)
       (ComplexShape.up ℤ)]
   [∀ U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C,
-    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
+    (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
+        max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).over U).O).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C) M,
-    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r, max (u + 1) w r}
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, max (u + 1) w r, max (u + 1) w r,
+        max (u + 1) w r}
       ((constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).over U).O).obj M).Additive]
   [∀ (U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C)
     (K L : CochainComplex (RingedSite.Modules.{u + 1, u, max (u + 1) w r}
@@ -245,8 +250,9 @@ Constructibility of the cohomology sheaves of `Lf^*K` is Tag 095Y, which is
 its image under the change of coefficients is the hypothesis `hTor`.
 
 No tag is attached: Tag 0963 is registered on
-`Stacks.EtaleCohomology.constructibleFiniteTorDerivedCategoryPullback_unconditional` of
-`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes.PullbackFiniteTorStalkwise`,
+`Stacks.EtaleCohomology.isConstructible_and_locallyHasFiniteTorDimension_derivedPullback` of
+`PullbackFiniteTorStalkwise` of
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.ConstructibleComplexes`,
 which discharges `hTor`. -/
 public def constructibleFiniteTorDerivedCategoryPullback
     (T : ∀ U : (constantCoefficientRingedSite.{u, max (u + 1) w, r} B Y Λ).C,

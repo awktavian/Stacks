@@ -74,7 +74,7 @@ public theorem comp {X Y S : Scheme.{u}} (f : X ⟶ Y) (g : Y ⟶ S) [CompactSpa
     ((Stacks.AmpleBridge.isRelativelyAmple_iff_isRelativelyAmple f L).mpr hLA)
     ((Stacks.AmpleBridge.isRelativelyAmple_iff_isRelativelyAmple g M).mpr hMA)
   have hTi : Stacks.Ample.IsInvertibleModule X (tensorPullbackPowModule f L M n) := inferInstance
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
       (tensorPullbackPowModule f L M n) := hTi
   exact IsQuasiProjective.mk'
     (MorphismProperty.comp_mem _ _ _ hf.locallyOfFiniteType hg.locallyOfFiniteType)

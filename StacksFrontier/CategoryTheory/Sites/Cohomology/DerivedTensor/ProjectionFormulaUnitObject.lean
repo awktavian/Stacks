@@ -196,7 +196,7 @@ end Stacks.DerivedTensor.RingedSite.DerivedTensorProduct
 
 namespace Stacks.Sheaves.DerivedPullback
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -221,7 +221,7 @@ tensor product and its right unit constraint are stated at.  This is
 `Stacks.Sheaves.DerivedPullback.pullbackUnitComplexMap` and the spelling is the only difference;
 declaring it once absorbs the crossing into a declared type. -/
 def unitComplexComparison :
-    (pullbackComplex f).obj (unitComplex Y.toRingedSite) ⟶ unitComplex X.toRingedSite :=
+    (pullbackComplex f).obj (unitComplex Y) ⟶ unitComplex X :=
   pullbackUnitComplexMap f
 
 omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
@@ -230,7 +230,7 @@ consumes.  This is `Stacks.SheafOfModules.isKFlat_single_unit`; declaring it onc
 crossing between the two spellings of K-flatness out of the goals below. -/
 theorem kFlat_unitComplexTarget :
     CochainComplex.KFlatBifunctor.KFlat (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
-      (unitComplex Y.toRingedSite) :=
+      (unitComplex Y) :=
   Stacks.SheafOfModules.isKFlat_single_unit Y.O
 
 omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -243,7 +243,7 @@ omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 This is `Stacks.Sheaves.DerivedPullback.isFlat_single_unit_X`. -/
 theorem isFlat_unitComplexTarget (i : ℤ) :
     AlgebraicGeometry.SheafOfModules.IsFlat.{u, u, u, u} (O := Y.O)
-      ((unitComplex Y.toRingedSite).X i) :=
+      ((unitComplex Y).X i) :=
   isFlat_single_unit_X Y i
 
 variable (hmos : f.u.IsMorphismOfSites Y.J X.J)
@@ -254,7 +254,7 @@ This is `Stacks.Sheaves.DerivedPullback.pullbackToposTensorTotalIso_rightUnitor`
 spelling is the only difference. -/
 theorem pullbackToposTensorTotalIso_unitComplex_rightUnitor
     (K : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)) ℤ) :
-    (pullbackToposTensorTotalIso f hmos K (unitComplex Y.toRingedSite)).hom ≫
+    (pullbackToposTensorTotalIso f hmos K (unitComplex Y)).hom ≫
         HomologicalComplex.mapBifunctorMap (𝟙 ((pullbackComplex f).obj K))
             (unitComplexComparison f) (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
             (ComplexShape.up ℤ) ≫
@@ -271,7 +271,7 @@ theorem unitComplexComparison_mapBifunctorUnitIso
           (unitComplexComparison f) (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
           (ComplexShape.up ℤ) ≫
         (mapBifunctorUnitIso X.O ((pullbackComplex f).obj K)).hom =
-      (pullbackToposTensorTotalIso f hmos K (unitComplex Y.toRingedSite)).inv ≫
+      (pullbackToposTensorTotalIso f hmos K (unitComplex Y)).inv ≫
         (pullbackComplex f).map (mapBifunctorUnitIso Y.O K).hom := by
   rw [← pullbackToposTensorTotalIso_unitComplex_rightUnitor f hmos K, Iso.inv_hom_id_assoc]
 
@@ -286,9 +286,9 @@ difference: `Stacks.DerivedTensor.RingedSite.unitObject` is
 `DerivedCategory.singleFunctor` of the structure sheaf while `flatPullbackIso` has
 `Q` of a complex, and the two agree only by unfolding `DerivedCategory.singleFunctors`. -/
 def unitFlatPullbackIso :
-    (derivedPullback f).obj (unitObject Y.toRingedSite) ≅
-      DerivedCategory.Q.obj ((pullbackComplex f).obj (unitComplex Y.toRingedSite)) :=
-  flatPullbackIso f hmos (unitComplex Y.toRingedSite) (kFlat_unitComplexTarget (Y := Y))
+    (derivedPullback f).obj (unitObject Y) ≅
+      DerivedCategory.Q.obj ((pullbackComplex f).obj (unitComplex Y)) :=
+  flatPullbackIso f hmos (unitComplex Y) (kFlat_unitComplexTarget (Y := Y))
     (isFlat_unitComplexTarget (Y := Y))
 
 omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} X.O).Additive]
@@ -361,10 +361,10 @@ unit object of `⊗^𝐋_{𝒪_D}` and its target with `HomologicalComplex.mapBi
 the reassociations below be found by `rw`. -/
 def unitTensorComparisonTarget :
     ((canonicalDerivedTensorProduct Y.O).tensor.obj (DerivedCategory.Q.obj K)).obj
-        (unitObject Y.toRingedSite) ≅
-      DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor K (unitComplex Y.toRingedSite)
+        (unitObject Y) ≅
+      DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor K (unitComplex Y)
         (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ)) :=
-  (canonicalDerivedTensorProduct Y.O).comparison K (unitComplex Y.toRingedSite) hK
+  (canonicalDerivedTensorProduct Y.O).comparison K (unitComplex Y) hK
     (kFlat_unitComplexTarget (Y := Y))
 
 /-- **The computation of `Lf^*` on the total tensor complex `Tot(K ⊗_{𝒪_D} 𝒪_D[0])`**, which is
@@ -372,16 +372,16 @@ again K-flat with flat terms.  This is `Stacks.Sheaves.DerivedPullback.flatPullb
 once so that its two witnesses stay out of the goals. -/
 def totalFlatPullbackIso :
     (derivedPullback f).obj
-        (DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor K (unitComplex Y.toRingedSite)
+        (DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor K (unitComplex Y)
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))) ≅
       DerivedCategory.Q.obj ((pullbackComplex f).obj
-        (HomologicalComplex.mapBifunctor K (unitComplex Y.toRingedSite)
+        (HomologicalComplex.mapBifunctor K (unitComplex Y)
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))) :=
   flatPullbackIso f hmos
-    (HomologicalComplex.mapBifunctor K (unitComplex Y.toRingedSite)
+    (HomologicalComplex.mapBifunctor K (unitComplex Y)
       (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))
     (Stacks.SheafOfModules.kFlat_tensorComplex Y.O hK (kFlat_unitComplexTarget (Y := Y)))
-    (isFlat_tensorComplex_X Y.O K (unitComplex Y.toRingedSite) hflatK
+    (isFlat_tensorComplex_X Y.O K (unitComplex Y) hflatK
       (isFlat_unitComplexTarget (Y := Y)))
 
 /-- **The K-flat comparison of Stacks 06YU at the pair of degreewise pullbacks**, with its target
@@ -389,14 +389,14 @@ spelled with `HomologicalComplex.mapBifunctor`. -/
 def unitTensorComparisonSource :
     ((canonicalDerivedTensorProduct X.O).tensor.obj
           (DerivedCategory.Q.obj ((pullbackComplex f).obj K))).obj
-        (DerivedCategory.Q.obj ((pullbackComplex f).obj (unitComplex Y.toRingedSite))) ≅
+        (DerivedCategory.Q.obj ((pullbackComplex f).obj (unitComplex Y))) ≅
       DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor ((pullbackComplex f).obj K)
-        ((pullbackComplex f).obj (unitComplex Y.toRingedSite))
+        ((pullbackComplex f).obj (unitComplex Y))
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
   (canonicalDerivedTensorProduct X.O).comparison ((pullbackComplex f).obj K)
-    ((pullbackComplex f).obj (unitComplex Y.toRingedSite))
+    ((pullbackComplex f).obj (unitComplex Y))
     (kFlat_pullbackComplex' f hmos K hK hflatK)
-    (kFlat_pullbackComplex' f hmos (unitComplex Y.toRingedSite) (kFlat_unitComplexTarget (Y := Y))
+    (kFlat_pullbackComplex' f hmos (unitComplex Y) (kFlat_unitComplexTarget (Y := Y))
       (isFlat_unitComplexTarget (Y := Y)))
 
 /-- **The right K-flat comparison of Stacks 06YU at `(f^*K, 𝒪_C[0])`**, with its source spelled
@@ -404,12 +404,12 @@ at the unit object of `⊗^𝐋_{𝒪_C}` and its target with `HomologicalComple
 def unitComparisonSource :
     ((canonicalDerivedTensorProduct X.O).tensor.obj
           (DerivedCategory.Q.obj ((pullbackComplex f).obj K))).obj
-        (unitObject X.toRingedSite) ≅
+        (unitObject X) ≅
       DerivedCategory.Q.obj (HomologicalComplex.mapBifunctor ((pullbackComplex f).obj K)
-        (unitComplex X.toRingedSite)
+        (unitComplex X)
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) :=
   (canonicalDerivedTensorProduct X.O).comparisonRight ((pullbackComplex f).obj K)
-    (unitComplex X.toRingedSite) (Stacks.SheafOfModules.isKFlat_single_unit X.O)
+    (unitComplex X) (Stacks.SheafOfModules.isKFlat_single_unit X.O)
 
 /-- **The first half of the five-step chain of Stacks 07A4 at `(K, 𝒪_D[0])`**, with its source
 spelled at the unit object.  This is
@@ -417,11 +417,11 @@ spelled at the unit object.  This is
 def unitModelLeft :
     (derivedPullback f).obj
         (((canonicalDerivedTensorProduct Y.O).tensor.obj (DerivedCategory.Q.obj K)).obj
-          (unitObject Y.toRingedSite)) ≅
+          (unitObject Y)) ≅
       DerivedCategory.Q.obj ((pullbackComplex f).obj
-        (HomologicalComplex.mapBifunctor K (unitComplex Y.toRingedSite)
+        (HomologicalComplex.mapBifunctor K (unitComplex Y)
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))) :=
-  derivedPullbackTensorModelLeft f hmos K (unitComplex Y.toRingedSite) hK
+  derivedPullbackTensorModelLeft f hmos K (unitComplex Y) hK
     (kFlat_unitComplexTarget (Y := Y)) hflatK (isFlat_unitComplexTarget (Y := Y))
 
 /-- **The second half of the five-step chain of Stacks 07A4 at `(K, 𝒪_D[0])`**, with its source
@@ -430,11 +430,11 @@ spelled at the unit object.  This is
 def unitModelRight :
     ((canonicalDerivedTensorProduct X.O).tensor.obj
           ((derivedPullback f).obj (DerivedCategory.Q.obj K))).obj
-        ((derivedPullback f).obj (unitObject Y.toRingedSite)) ≅
+        ((derivedPullback f).obj (unitObject Y)) ≅
       DerivedCategory.Q.obj ((pullbackComplex f).obj
-        (HomologicalComplex.mapBifunctor K (unitComplex Y.toRingedSite)
+        (HomologicalComplex.mapBifunctor K (unitComplex Y)
           (Stacks.SheafOfModules.Tensor.sheafTensor Y.O) (ComplexShape.up ℤ))) :=
-  derivedPullbackTensorModelRight f hmos K (unitComplex Y.toRingedSite) hK
+  derivedPullbackTensorModelRight f hmos K (unitComplex Y) hK
     (kFlat_unitComplexTarget (Y := Y)) hflatK (isFlat_unitComplexTarget (Y := Y))
 
 omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} X.O).Additive]
@@ -457,26 +457,26 @@ theorem unitModelRight_hom :
       (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor).map
           (((flatPullbackIso f hmos K hK hflatK).hom ×ₘ (unitFlatPullbackIso f hmos).hom) :
             (((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                (derivedPullback f).obj (unitObject Y.toRingedSite)) : _ × _) ⟶
+                (derivedPullback f).obj (unitObject Y)) : _ × _) ⟶
               (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
                 DerivedCategory.Q.obj
-                  ((pullbackComplex f).obj (unitComplex Y.toRingedSite)))) ≫
+                  ((pullbackComplex f).obj (unitComplex Y)))) ≫
         (unitTensorComparisonSource f hmos K hK hflatK).hom ≫
           DerivedCategory.Q.map
-            (pullbackToposTensorTotalIso f hmos K (unitComplex Y.toRingedSite)).inv :=
+            (pullbackToposTensorTotalIso f hmos K (unitComplex Y)).inv :=
   rfl
 
 omit [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})] in
 /-- **The right unit constraint of `⊗^𝐋_{𝒪_D}` at `QK`**, in the ascribed spellings: the K-flat
 comparison of Stacks 06YU followed by `Q` of the unit law of Tag 06YM. -/
 theorem rightUnitIso_target_eq :
-    ((canonicalDerivedTensorProduct Y.O).rightUnitIso Y.toRingedSite
+    ((canonicalDerivedTensorProduct Y.O).rightUnitIso Y
         (DerivedCategory.Q.obj K)).hom =
       (unitTensorComparisonTarget K hK).hom ≫
         DerivedCategory.Q.map (mapBifunctorUnitIso Y.O K).hom := by
   rw [DerivedTensorProduct.rightUnitIso_hom_app_q,
     (canonicalDerivedTensorProduct Y.O).comparisonRight_eq_comparison K
-      (unitComplex Y.toRingedSite) hK (kFlat_unitComplexTarget (Y := Y))]
+      (unitComplex Y) hK (kFlat_unitComplexTarget (Y := Y))]
   rfl
 
 omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
@@ -492,11 +492,11 @@ omit [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
       (ComplexShape.up ℤ))] in
 /-- **The right unit constraint of `⊗^𝐋_{𝒪_C}` at `Q(f^*K)`**, in the ascribed spellings. -/
 theorem rightUnitIso_source_eq :
-    ((canonicalDerivedTensorProduct X.O).rightUnitIso X.toRingedSite
+    ((canonicalDerivedTensorProduct X.O).rightUnitIso X
         (DerivedCategory.Q.obj ((pullbackComplex f).obj K))).hom =
       (unitComparisonSource f K).hom ≫
         DerivedCategory.Q.map (mapBifunctorUnitIso X.O ((pullbackComplex f).obj K)).hom :=
-  DerivedTensorProduct.rightUnitIso_hom_app_q X.toRingedSite
+  DerivedTensorProduct.rightUnitIso_hom_app_q X
     (canonicalDerivedTensorProduct X.O) ((pullbackComplex f).obj K)
 
 omit [(pullbackOnHomotopy f).HasLeftDerivedFunctor
@@ -512,9 +512,9 @@ theorem unitComparisonSource_naturality :
             DerivedCategory.Q.map (unitComplexComparison f)) :
           ((DerivedCategory.Q.obj ((pullbackComplex f).obj K),
               DerivedCategory.Q.obj
-                ((pullbackComplex f).obj (unitComplex Y.toRingedSite))) : _ × _) ⟶
+                ((pullbackComplex f).obj (unitComplex Y))) : _ × _) ⟶
             (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
-              unitObject X.toRingedSite)) ≫
+              unitObject X)) ≫
       (unitComparisonSource f K).hom =
     (unitTensorComparisonSource f hmos K hK hflatK).hom ≫
       DerivedCategory.Q.map (HomologicalComplex.mapBifunctorMap
@@ -522,15 +522,15 @@ theorem unitComparisonSource_naturality :
         (Stacks.SheafOfModules.Tensor.sheafTensor X.O) (ComplexShape.up ℤ)) := by
   have h := (canonicalDerivedTensorProduct X.O).comparisonRight_naturality
     (𝟙 ((pullbackComplex f).obj K)) (unitComplexComparison f)
-    (kFlat_pullbackComplex' f hmos (unitComplex Y.toRingedSite)
+    (kFlat_pullbackComplex' f hmos (unitComplex Y)
       (kFlat_unitComplexTarget (Y := Y)) (isFlat_unitComplexTarget (Y := Y)))
     (Stacks.SheafOfModules.isKFlat_single_unit X.O)
   rw [DerivedCategory.Q.map_id, CategoryTheory.Functor.map_id, NatTrans.id_app,
     Category.id_comp,
     (canonicalDerivedTensorProduct X.O).comparisonRight_eq_comparison
-      ((pullbackComplex f).obj K) ((pullbackComplex f).obj (unitComplex Y.toRingedSite))
+      ((pullbackComplex f).obj K) ((pullbackComplex f).obj (unitComplex Y))
       (kFlat_pullbackComplex' f hmos K hK hflatK)
-      (kFlat_pullbackComplex' f hmos (unitComplex Y.toRingedSite)
+      (kFlat_pullbackComplex' f hmos (unitComplex Y)
         (kFlat_unitComplexTarget (Y := Y)) (isFlat_unitComplexTarget (Y := Y)))] at h
   rw [Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
   exact h
@@ -550,7 +550,7 @@ theorem totalFlatPullbackIso_naturality :
         DerivedCategory.Q.map ((pullbackComplex f).map (mapBifunctorUnitIso Y.O K).hom) :=
   flatPullbackIso_naturality f hmos (mapBifunctorUnitIso Y.O K).hom
     (Stacks.SheafOfModules.kFlat_tensorComplex Y.O hK (kFlat_unitComplexTarget (Y := Y))) hK
-    (isFlat_tensorComplex_X Y.O K (unitComplex Y.toRingedSite) hflatK
+    (isFlat_tensorComplex_X Y.O K (unitComplex Y) hflatK
       (isFlat_unitComplexTarget (Y := Y))) hflatK
 
 omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{_, _, _, u, u} X.O).Additive]
@@ -563,7 +563,7 @@ the target.** -/
 theorem unitModelLeft_inv_rightUnitor :
     (unitModelLeft f hmos K hK hflatK).inv ≫
         (derivedPullback f).map
-          (((canonicalDerivedTensorProduct Y.O).rightUnitIso Y.toRingedSite
+          (((canonicalDerivedTensorProduct Y.O).rightUnitIso Y
             (DerivedCategory.Q.obj K)).hom) =
       DerivedCategory.Q.map ((pullbackComplex f).map (mapBifunctorUnitIso Y.O K).hom) ≫
         (flatPullbackIso f hmos K hK hflatK).inv := by
@@ -581,10 +581,10 @@ theorem unitModelRight_hom_rightUnitor :
           ((𝟙 ((derivedPullback f).obj (DerivedCategory.Q.obj K)) ×ₘ
               derivedPullbackUnitMap f hmos) :
             (((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                (derivedPullback f).obj (unitObject Y.toRingedSite)) : _ × _) ⟶
+                (derivedPullback f).obj (unitObject Y)) : _ × _) ⟶
               ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                unitObject X.toRingedSite)) ≫
-        ((canonicalDerivedTensorProduct X.O).rightUnitIso X.toRingedSite
+                unitObject X)) ≫
+        ((canonicalDerivedTensorProduct X.O).rightUnitIso X
           ((derivedPullback f).obj (DerivedCategory.Q.obj K))).hom =
       (unitModelRight f hmos K hK hflatK).hom ≫
         DerivedCategory.Q.map ((pullbackComplex f).map (mapBifunctorUnitIso Y.O K).hom) ≫
@@ -593,34 +593,34 @@ theorem unitModelRight_hom_rightUnitor :
       ((𝟙 ((derivedPullback f).obj (DerivedCategory.Q.obj K)) ×ₘ
             derivedPullbackUnitMap f hmos) :
           (((derivedPullback f).obj (DerivedCategory.Q.obj K),
-              (derivedPullback f).obj (unitObject Y.toRingedSite)) : _ × _) ⟶
+              (derivedPullback f).obj (unitObject Y)) : _ × _) ⟶
             ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-              unitObject X.toRingedSite)) =
+              unitObject X)) =
         (((flatPullbackIso f hmos K hK hflatK).hom ×ₘ (unitFlatPullbackIso f hmos).hom) :
             (((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                (derivedPullback f).obj (unitObject Y.toRingedSite)) : _ × _) ⟶
+                (derivedPullback f).obj (unitObject Y)) : _ × _) ⟶
               (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
                 DerivedCategory.Q.obj
-                  ((pullbackComplex f).obj (unitComplex Y.toRingedSite)))) ≫
+                  ((pullbackComplex f).obj (unitComplex Y)))) ≫
           (((𝟙 (DerivedCategory.Q.obj ((pullbackComplex f).obj K)) ×ₘ
               DerivedCategory.Q.map (unitComplexComparison f)) :
               ((DerivedCategory.Q.obj ((pullbackComplex f).obj K),
                   DerivedCategory.Q.obj
-                    ((pullbackComplex f).obj (unitComplex Y.toRingedSite))) : _ × _) ⟶
+                    ((pullbackComplex f).obj (unitComplex Y))) : _ × _) ⟶
                 (DerivedCategory.Q.obj ((pullbackComplex f).obj K),
-                  unitObject X.toRingedSite)) ≫
+                  unitObject X)) ≫
             (((flatPullbackIso f hmos K hK hflatK).inv ×ₘ
-                𝟙 (unitObject X.toRingedSite)) :
+                𝟙 (unitObject X)) :
               ((DerivedCategory.Q.obj ((pullbackComplex f).obj K),
-                  unitObject X.toRingedSite) : _ × _) ⟶
+                  unitObject X) : _ × _) ⟶
                 ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                  unitObject X.toRingedSite))) := by
+                  unitObject X))) := by
     rw [derivedPullbackUnitMap_eq_flatPullbackIso]
     apply Prod.ext <;> simp
   rw [hsplit, CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp,
     unitModelRight_hom]
   simp only [Category.assoc]
-  rw [DerivedTensorProduct.rightUnitIso_uncurry_naturality X.toRingedSite
+  rw [DerivedTensorProduct.rightUnitIso_uncurry_naturality X
       (canonicalDerivedTensorProduct X.O) (flatPullbackIso f hmos K hK hflatK).inv,
     rightUnitIso_source_eq f K]
   simp only [Category.assoc]
@@ -643,25 +643,25 @@ the computation of `Lf^*` on `𝒪_D[0]` followed by the unit comparison on comp
 complex-level coherence. -/
 theorem derivedPullbackTensorIso_rightUnitor_model :
     (derivedPullbackTensorIso f hmos).hom.app
-          (DerivedCategory.Q.obj K, unitObject Y.toRingedSite) ≫
+          (DerivedCategory.Q.obj K, unitObject Y) ≫
         (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor).map
             ((𝟙 ((derivedPullback f).obj (DerivedCategory.Q.obj K)) ×ₘ
                 derivedPullbackUnitMap f hmos) :
               (((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                  (derivedPullback f).obj (unitObject Y.toRingedSite)) : _ × _) ⟶
+                  (derivedPullback f).obj (unitObject Y)) : _ × _) ⟶
                 ((derivedPullback f).obj (DerivedCategory.Q.obj K),
-                  unitObject X.toRingedSite)) ≫
-          ((canonicalDerivedTensorProduct X.O).rightUnitIso X.toRingedSite
+                  unitObject X)) ≫
+          ((canonicalDerivedTensorProduct X.O).rightUnitIso X
             ((derivedPullback f).obj (DerivedCategory.Q.obj K))).hom =
       (derivedPullback f).map
-        (((canonicalDerivedTensorProduct Y.O).rightUnitIso Y.toRingedSite
+        (((canonicalDerivedTensorProduct Y.O).rightUnitIso Y
           (DerivedCategory.Q.obj K)).hom) := by
   have hmodel : (derivedPullbackTensorIso f hmos).hom.app
-        (DerivedCategory.Q.obj K, unitObject Y.toRingedSite) =
+        (DerivedCategory.Q.obj K, unitObject Y) =
       (unitModelLeft f hmos K hK hflatK).hom ≫ (unitModelRight f hmos K hK hflatK).inv :=
     derivedPullbackTensorIso_hom_app_q_models f hmos
       (⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj K, hK, hflatK⟩,
-        ⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj (unitComplex Y.toRingedSite),
+        ⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj (unitComplex Y),
           kFlat_unitComplexTarget (Y := Y), isFlat_unitComplexTarget (Y := Y)⟩)
   rw [hmodel, Category.assoc, unitModelRight_hom_rightUnitor f hmos K hK hflatK,
     ← unitModelLeft_inv_rightUnitor f hmos K hK hflatK, Iso.inv_hom_id_assoc,
@@ -690,31 +690,31 @@ because it is a localization functor; at the image of such a complex the equatio
 `derivedPullbackTensorIso_rightUnitor_model`. -/
 theorem derivedPullbackTensorIso_rightUnitor
     (Z : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :
-    (derivedPullbackTensorIso f hmos).hom.app (Z, unitObject Y.toRingedSite) ≫
+    (derivedPullbackTensorIso f hmos).hom.app (Z, unitObject Y) ≫
         (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor).map
             ((𝟙 ((derivedPullback f).obj Z) ×ₘ derivedPullbackUnitMap f hmos) :
               (((derivedPullback f).obj Z,
-                  (derivedPullback f).obj (unitObject Y.toRingedSite)) : _ × _) ⟶
-                ((derivedPullback f).obj Z, unitObject X.toRingedSite)) ≫
-          ((canonicalDerivedTensorProduct X.O).rightUnitIso X.toRingedSite
+                  (derivedPullback f).obj (unitObject Y)) : _ × _) ⟶
+                ((derivedPullback f).obj Z, unitObject X)) ≫
+          ((canonicalDerivedTensorProduct X.O).rightUnitIso X
             ((derivedPullback f).obj Z)).hom =
       (derivedPullback f).map
-        (((canonicalDerivedTensorProduct Y.O).rightUnitIso Y.toRingedSite Z).hom) := by
+        (((canonicalDerivedTensorProduct Y.O).rightUnitIso Y Z).hom) := by
   have := flatKFlatModelsQ_isLocalization Y
   have : (flatKFlatModelsQ Y).EssSurj :=
     Localization.essSurj (flatKFlatModelsQ Y) (flatKFlatModelsW Y)
   have hρY := fun {A B : DerivedModules Y.O} (u : A ⟶ B) =>
-    DerivedTensorProduct.rightUnitIso_uncurry_naturality Y.toRingedSite
+    DerivedTensorProduct.rightUnitIso_uncurry_naturality Y
       (canonicalDerivedTensorProduct Y.O) u
   have hρX := fun {A B : DerivedModules X.O} (u : A ⟶ B) =>
-    DerivedTensorProduct.rightUnitIso_uncurry_naturality X.toRingedSite
+    DerivedTensorProduct.rightUnitIso_uncurry_naturality X
       (canonicalDerivedTensorProduct X.O) u
   refine Stacks.AlgebraicGeometry.ProjectionFormula.rightUnitorCoherenceHom_of_essSurj
     (Functor.uncurry.obj (canonicalDerivedTensorProduct Y.O).tensor)
     (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor)
     (derivedPullbackTensorIso f hmos).hom
-    (fun W => (canonicalDerivedTensorProduct Y.O).rightUnitIso Y.toRingedSite W)
-    (fun W => (canonicalDerivedTensorProduct X.O).rightUnitIso X.toRingedSite W)
+    (fun W => (canonicalDerivedTensorProduct Y.O).rightUnitIso Y W)
+    (fun W => (canonicalDerivedTensorProduct X.O).rightUnitIso X W)
     (derivedPullbackUnitMap f hmos) (flatKFlatModelsQ Y) hρY hρX (fun e => ?_) Z
   exact Stacks.AlgebraicGeometry.ProjectionFormula.rightUnitorCoherenceHom_of_iso
     _ _ _ _ _ _ hρY hρX
@@ -728,7 +728,7 @@ end Stacks.Sheaves.DerivedPullback
 
 namespace Stacks.Cohomology.ProjectionFormulaOnRingedTopoi
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -774,17 +774,17 @@ theorem isIso_projectionFormulaMap_unitObject
     (hν : IsIso (SheafOfModules.pullbackObjUnitToUnit.{u} f.fSharpRing))
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O))) :
     IsIso (projectionFormulaMap f hmos E
-      (Stacks.DerivedTensor.RingedSite.unitObject Y.toRingedSite)) := by
+      (Stacks.DerivedTensor.RingedSite.unitObject Y)) := by
   have := Stacks.Sheaves.DerivedPullback.isIso_derivedPullbackUnitMap f hmos hν
   exact Stacks.AlgebraicGeometry.ProjectionFormula.isIso_adjunctionTensorMap_unitObj
     (Stacks.Cohomology.DerivedPullbackOnRingedTopoi.derivedAdjunction f hmos)
     (Functor.uncurry.obj (canonicalDerivedTensorProduct Y.O).tensor)
     (Functor.uncurry.obj (canonicalDerivedTensorProduct X.O).tensor)
     (Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso f hmos).hom
-    (fun W => (canonicalDerivedTensorProduct Y.O).rightUnitIso Y.toRingedSite W)
-    (fun W => (canonicalDerivedTensorProduct X.O).rightUnitIso X.toRingedSite W)
+    (fun W => (canonicalDerivedTensorProduct Y.O).rightUnitIso Y W)
+    (fun W => (canonicalDerivedTensorProduct X.O).rightUnitIso X W)
     (asIso (Stacks.Sheaves.DerivedPullback.derivedPullbackUnitMap f hmos))
-    (fun u => DerivedTensorProduct.rightUnitIso_uncurry_naturality X.toRingedSite
+    (fun u => DerivedTensorProduct.rightUnitIso_uncurry_naturality X
       (canonicalDerivedTensorProduct X.O) u)
     (fun Z => Stacks.Sheaves.DerivedPullback.derivedPullbackTensorIso_rightUnitor f hmos Z) E
 

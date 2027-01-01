@@ -129,7 +129,7 @@ public theorem residuePart_mem_truncationAbove {k : ℤ} (d q : ℕ) {x : M}
     residuePart 𝒨 d q x ∈ truncationAbove 𝒮 𝒨 k := by
   refine Submodule.sum_mem _ fun i _ => ?_
   rcases le_or_gt k i with hik | hik
-  · exact mem_truncationAbove_of_mem 𝒮 𝒨 k hik ((decompose 𝒨 x) i).2
+  · exact mem_truncationAbove_of_mem 𝒮 𝒨 k hik ((decompose 𝒨 x) i).property
   · rw [(mem_truncationAbove_iff 𝒮 𝒨 k x).mp hx i hik]
     exact Submodule.zero_mem _
 
@@ -145,7 +145,7 @@ public theorem residueSupported_residuePart (d q : ℕ) (x : M) :
   rw [residuePart, coe_decompose_sum 𝒨 i]
   refine Finset.sum_eq_zero fun j hj => ?_
   have hjq : degreeResidue d j = q := (Finset.mem_filter.mp hj).2
-  exact DirectSum.decompose_of_mem_ne 𝒨 ((decompose 𝒨 x) j).2 (fun h => hi (h ▸ hjq))
+  exact DirectSum.decompose_of_mem_ne 𝒨 ((decompose 𝒨 x) j).property (fun h => hi (h ▸ hjq))
 
 /-- **The assembly.** If for each `q < d` every element of the truncation supported in the
 residue class of `q` lies in the `B`-span of `G q`, then every element of the truncation lies in

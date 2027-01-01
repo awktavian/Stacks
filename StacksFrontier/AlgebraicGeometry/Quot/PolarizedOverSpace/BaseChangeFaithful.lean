@@ -137,7 +137,7 @@ theorem modulesPseudofunctor_map_toFunctor {X Y : AlgebraicSpaces B integerBase 
 attribute [-instance] CategoryTheory.catToReflQuiver in
 /-- Morphism form of `modulesPseudofunctor_map_toFunctor`. -/
 theorem modulesPseudofunctor_map_map {X Y : AlgebraicSpaces B integerBase (hZ B)} (f : X ⟶ Y)
-    {M N : Space.Modules B integerBase (hZ B) Y.1 Y.2} (x : M ⟶ N) :
+    {M N : Space.Modules B integerBase (hZ B) Y.obj Y.property} (x : M ⟶ N) :
     ((Space.modulesPseudofunctor B integerBase (hZ B)).map f.op.toLoc).toFunctor.map x =
       (Space.modulePullback B integerBase (hZ B) f).map x :=
   (Functor.congr_hom (modulesPseudofunctor_map_toFunctor f) x).trans

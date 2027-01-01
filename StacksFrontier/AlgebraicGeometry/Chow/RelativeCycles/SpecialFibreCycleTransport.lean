@@ -101,15 +101,15 @@ theorem closedSubschemeCycleCoeff_congr_relativeDimension (C C' : ChowSituation.
   classical
   unfold closedSubschemeCycleCoeff
   by_cases hex : ∃ ξ : genericPoints Z,
-      i ξ.1 = x ∧ relativeDimension C.dimensionFunction f x = k
+      i ξ.val = x ∧ relativeDimension C.dimensionFunction f x = k
   · obtain ⟨ξ, hξ, hk⟩ := id hex
     have hex' : ∃ ξ : genericPoints Z,
-        i ξ.1 = x ∧ relativeDimension C'.dimensionFunction f' x = k' := ⟨ξ, hξ, h.1 hk⟩
+        i ξ.val = x ∧ relativeDimension C'.dimensionFunction f' x = k' := ⟨ξ, hξ, h.1 hk⟩
     rw [dite_eq_left hex, dite_eq_left hex']
     exact congrArg (componentMultiplicity i) (Subtype.ext (i.isClosedEmbedding.injective
       ((Classical.choose_spec hex).1.trans (Classical.choose_spec hex').1.symm)))
   · have hex' : ¬ ∃ ξ : genericPoints Z,
-        i ξ.1 = x ∧ relativeDimension C'.dimensionFunction f' x = k' := by
+        i ξ.val = x ∧ relativeDimension C'.dimensionFunction f' x = k' := by
       rintro ⟨ξ, hξ, hk⟩
       exact hex ⟨ξ, hξ, h.2 hk⟩
     rw [dite_eq_right hex, dite_eq_right hex']
@@ -208,7 +208,7 @@ theorem properPushforward_fiber_apply_of_isClosed (p : X ⟶ C.S) [LocallyOfFini
   classical
   have := Stacks.AlgebraicGeometry.Fibres.isClosedImmersion_fiberι p hclosed
   have := Stacks.AlgebraicGeometry.Fibres.isClosedImmersion_fiberι q hclosed
-  have hcd' : ∀ x : p.fiber s, c.1 x = d.1 ((p.fiberι s).base x) := hcd
+  have hcd' : ∀ x : p.fiber s, c.val x = d.val ((p.fiberι s).base x) := hcd
   -- every point of `X` above the image of `z` lies on the fibre over `s`
   have hpre : f.base ⁻¹' {(q.fiberι s).base z} =
       (p.fiberι s).base '' ((inducedFiberMap p q f hf s).base ⁻¹' {z}) := by
@@ -232,8 +232,8 @@ theorem properPushforward_fiber_apply_of_isClosed (p : X ⟶ C.S) [LocallyOfFini
   change (properPushforward (fieldChowSituation (C.S.residueField s))
       (p.fiberToSpecResidueField s) (q.fiberToSpecResidueField s)
       (inducedFiberMap p q f hf s) (inducedFiberMap_fiberToSpecResidueField p q f hf s)
-      (r : ℤ) c).1 z =
-    (properPushforward C p q f hf (r : ℤ) d).1 ((q.fiberι s).base z)
+      (r : ℤ) c).val z =
+    (properPushforward C p q f hf (r : ℤ) d).val ((q.fiberι s).base z)
   rw [properPushforward_apply, properPushforward_apply, hpre,
     finsum_mem_image (p.fiberι s).isClosedEmbedding.injective.injOn]
   refine finsum_mem_congr rfl fun x _ ↦ ?_

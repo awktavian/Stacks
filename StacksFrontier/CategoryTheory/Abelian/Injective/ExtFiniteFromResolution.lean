@@ -49,11 +49,11 @@ theorem moduleFinite_ext_of_moduleFinite_homology (n : ℕ)
     Module.Finite.equiv ((K.homologyIsoSc' i n (n + 1) rfl
       ((ComplexShape.up ℕ).next_eq' rfl)) ≪≫ S.moduleCatHomologyIso).toLinearEquiv
   let ψ : LinearMap.ker S.g.hom →ₗ[A] Ext X Y n :=
-    { toFun := fun f => R.extMk f.1 (n + 1) rfl f.2
-      map_add' := fun f g => (R.add_extMk f.1 g.1 (n + 1) rfl f.2 g.2).symm
+    { toFun := fun f => R.extMk f.val (n + 1) rfl f.property
+      map_add' := fun f g => (R.add_extMk f.val g.val (n + 1) rfl f.property g.property).symm
       map_smul' := fun a f => by
-        let f₁ : X ⟶ R.cocomplex.X n := f.1
-        have h := R.mk₀_comp_extMk f₁ (n + 1) rfl f.2 (a • 𝟙 X)
+        let f₁ : X ⟶ R.cocomplex.X n := f.val
+        have h := R.mk₀_comp_extMk f₁ (n + 1) rfl f.property (a • 𝟙 X)
         rw [Ext.mk₀_smul, Ext.smul_comp, Ext.mk₀_id_comp] at h
         refine Eq.trans ?_ h.symm
         congr 1

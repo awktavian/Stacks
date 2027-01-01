@@ -208,12 +208,12 @@ theorem deltaValue_genericPoint_eq_of_deltaDimensionClosed {k : ℤ}
 point of `|X|`. -/
 theorem IrreducibleComponentSubspace.ambientGenericPoint_mem_genericPoints
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1) :
-    W.1.ambientGenericPoint D.site D.base D.base_mem ∈
+    W.val.ambientGenericPoint D.site D.base D.base_mem ∈
       genericPoints (points D.site D.base D.base_mem X) := by
-  change closure {W.1.ambientGenericPoint D.site D.base D.base_mem} ∈
+  change closure {W.val.ambientGenericPoint D.site D.base D.base_mem} ∈
     irreducibleComponents (points D.site D.base D.base_mem X)
-  rw [(W.1.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1).def]
-  exact W.2.2.2
+  rw [(W.val.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1).def]
+  exact W.property.2.2
 
 include hflat in
 /-- The generic point of an irreducible component of a flat source maps to the generic point of
@@ -221,19 +221,19 @@ the integral target (the dominance clause of Stacks 0EP5, as carried in
 `pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace_of_isFlat`). -/
 theorem IrreducibleComponentSubspace.pointsMap_ambientGenericPoint_of_isFlat
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1) :
-    pointsMap D.site D.base D.base_mem X f (W.1.ambientGenericPoint D.site D.base D.base_mem) =
+    pointsMap D.site D.base D.base_mem X f (W.val.ambientGenericPoint D.site D.base D.base_mem) =
       genericPoint D.site D.base D.base_mem hY.1 hintY :=
-  (congrFun (pointsMap_comp D.site D.base D.base_mem W.1.subspace.toFunctor W.1.subspace.ι
+  (congrFun (pointsMap_comp D.site D.base D.base_mem W.val.subspace.toFunctor W.val.subspace.ι
     f) _).symm.trans
     (pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace_of_isFlat D sX hX sY hY
-      hflat hintY W.1 W.2.2.2)
+      hflat hintY W.val W.property.2.2)
 
 include hbase hr hflat hintY in
 /-- The δ-function at the generic point of an irreducible component of `X` is `dim_δ(Y) + r`. -/
 theorem IrreducibleComponentSubspace.deltaValue_ambientGenericPoint_of_isFlat {k : ℤ}
     (hk : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (k : EInt))
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1) :
-    D.deltaValue sX (W.1.ambientGenericPoint D.site D.base D.base_mem) = k + r := by
+    D.deltaValue sX (W.val.ambientGenericPoint D.site D.base D.base_mem) = k + r := by
   rw [deltaValue_eq_add_of_mem_genericPoints D sX hX sY hY f hbase r hr _
       (W.ambientGenericPoint_mem_genericPoints D sX hX),
     W.pointsMap_ambientGenericPoint_of_isFlat D sX hX sY hY f hflat hintY,
@@ -246,13 +246,13 @@ include hbase hr hflat hintY in
 theorem IrreducibleComponentSubspace.deltaDimensionClosed_univ_of_isFlat {k : ℤ}
     (hk : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (k : EInt))
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1) :
-    deltaDimensionClosed D (W.1.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.1)
+    deltaDimensionClosed D (W.val.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.val)
         Set.univ isClosed_univ = ((k + r : ℤ) : EInt) := by
-  rw [deltaDimensionClosed_univ_eq_deltaValue_genericPoint D (W.1.subspace.ι ≫ sX)
-      (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace,
-    D.deltaValue_comp_of_isLocallyQuasiFinite W.1.isClosedSubspace.1 hX.1 W.1.subspace.ι sX
-      (isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem W.1.subspace.ι
-        (isImmersion_of_isClosedImmersion D.site D.base D.base_mem W.1.isClosedSubspace.2))
+  rw [deltaDimensionClosed_univ_eq_deltaValue_genericPoint D (W.val.subspace.ι ≫ sX)
+      (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace,
+    D.deltaValue_comp_of_isLocallyQuasiFinite W.val.isClosedSubspace.1 hX.1 W.val.subspace.ι sX
+      (isLocallyQuasiFinite_of_isImmersion D.site D.base D.base_mem W.val.subspace.ι
+        (isImmersion_of_isClosedImmersion D.site D.base D.base_mem W.val.isClosedSubspace.2))
       hX.2.2]
   exact congrArg (fun n : ℤ => (n : EInt))
     (W.deltaValue_ambientGenericPoint_of_isFlat D sX hX sY hY f hbase r hr hflat hintY hk)
@@ -264,12 +264,12 @@ def IrreducibleComponentSubspace.flatPullbackRationalFunction
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
     (g : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ) :
     (rationalFunctions D.site D.base D.base_mem
-      (isGood_integralClosedSubspace D sX hX W.1).1)ˣ :=
+      (isGood_integralClosedSubspace D sX hX W.val).1)ˣ :=
   Units.map (rationalFunctionMap D.site D.base D.base_mem
-    (isGood_integralClosedSubspace D sX hX W.1).1 hY.1 W.1.isIntegralSpace hintY
-    (W.1.subspace.ι ≫ f)
+    (isGood_integralClosedSubspace D sX hX W.val).1 hY.1 W.val.isIntegralSpace hintY
+    (W.val.subspace.ι ≫ f)
     (pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace_of_isFlat D sX hX sY hY
-      hflat hintY W.1 W.2.2.2)).toMonoidHom g
+      hflat hintY W.val W.property.2.2)).toMonoidHom g
 
 /-- **`(X' → X)_* div_{X'}(g ∘ f|_{X'})`**, the pushforward along the inclusion of an
 irreducible component `X'` of `X` (Stacks 0EP1) of the principal divisor (Stacks 0EQ1) of the
@@ -279,12 +279,12 @@ def IrreducibleComponentSubspace.flatPullbackDivisorPushforward {k : ℤ}
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
     (g : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ) :
     CycleGroup D sX (k + r - 1) :=
-  properCyclePushforward D (W.1.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.1)
-    sX hX (f := W.1.subspace.ι) rfl
-    (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem W.1.isClosedSubspace.2)
+  properCyclePushforward D (W.val.subspace.ι ≫ sX) (isGood_integralClosedSubspace D sX hX W.val)
+    sX hX (f := W.val.subspace.ι) rfl
+    (isQuasiCompact_of_isClosedImmersion' D.site D.base D.base_mem W.val.isClosedSubspace.2)
     (k + r - 1)
-    (rationalFunctionPrincipalDivisorCycle D (W.1.subspace.ι ≫ sX)
-      (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace
+    (rationalFunctionPrincipalDivisorCycle D (W.val.subspace.ι ≫ sX)
+      (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace
       (W.deltaDimensionClosed_univ_of_isFlat D sX hX sY hY f hbase r hr hflat hintY hk)
       (W.flatPullbackRationalFunction D sX hX sY hY f hflat hintY g))
 
@@ -326,14 +326,14 @@ def IrreducibleComponentSubspace.ofComponent
       change subspacePointSet D.site D.base D.base_mem X _ ∈ _
       rw [subspacePointSet_integralClosedSubspaceOfComponent D.site D.base D.base_mem hX.1
         (D.isDecentSpace_of_isGood sX hX) C]
-      exact C.2⟩
+      exact C.property⟩
 
 /-- The point set of the irreducible component subspace attached to a component is that
 component. -/
 theorem IrreducibleComponentSubspace.subspacePointSet_ofComponent
     (C : irreducibleComponents (points D.site D.base D.base_mem X)) :
     subspacePointSet D.site D.base D.base_mem X
-        (IrreducibleComponentSubspace.ofComponent D sX hX C).1.subspace = C.1 :=
+        (IrreducibleComponentSubspace.ofComponent D sX hX C).val.subspace = C.val :=
   subspacePointSet_integralClosedSubspaceOfComponent D.site D.base D.base_mem hX.1
     (D.isDecentSpace_of_isGood sX hX) C
 
@@ -357,10 +357,10 @@ private theorem deltaValue_lt_of_specializes (hX : D.IsGood sX)
 private theorem exists_ambientGenericPoint_specializes (hX : D.IsGood sX)
     (y : points D.site D.base D.base_mem X) :
     ∃ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      W.1.ambientGenericPoint D.site D.base D.base_mem ⤳ y := by
+      W.val.ambientGenericPoint D.site D.base D.base_mem ⤳ y := by
   obtain ⟨C, hC, hyC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible
     ({y} : Set (points D.site D.base D.base_mem X)) isIrreducible_singleton
-  have hgen := (IrreducibleComponentSubspace.ofComponent D sX hX ⟨C, hC⟩).1
+  have hgen := (IrreducibleComponentSubspace.ofComponent D sX hX ⟨C, hC⟩).val
     |>.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1
   rw [IrreducibleComponentSubspace.subspacePointSet_ofComponent D sX hX ⟨C, hC⟩] at hgen
   exact ⟨_, hgen.specializes (hyC rfl)⟩
@@ -374,7 +374,7 @@ theorem deltaValue_le_add_of_isFlat {k : ℤ}
     (y : points D.site D.base D.base_mem X) : D.deltaValue sX y ≤ k + r := by
   obtain ⟨W, hspec⟩ := exists_ambientGenericPoint_specializes D sX hX y
   rw [← W.deltaValue_ambientGenericPoint_of_isFlat D sX hX sY hY f hbase r hr hflat hintY hk]
-  by_cases h : W.1.ambientGenericPoint D.site D.base D.base_mem = y
+  by_cases h : W.val.ambientGenericPoint D.site D.base D.base_mem = y
   · rw [h]
   · exact (deltaValue_lt_of_specializes D sX hX hspec h).le
 
@@ -483,10 +483,11 @@ theorem flatPullbackMult_eq_toNat_length_of_neighborhoods
     (V : ElementaryEtaleNeighborhood D.site D.base D.base_mem Y hY.1 y)
     (j : U.scheme ⟶ V.scheme) (hsq : yoneda.map j ≫ V.toSpace = U.toSpace ≫ f) :
     flatPullbackMult D sX hX sY hY f hbase r hflat hr W Z =
-      ((Module.length (U.scheme.left.1.presheaf.stalk U.point)
-        (U.scheme.left.1.presheaf.stalk U.point ⧸
-          Ideal.map (j.left.1.stalkMap U.point).hom
-            (maximalIdeal (V.scheme.left.1.presheaf.stalk (j.left.1 U.point))))).toNat : ℤ) := by
+      ((Module.length (U.scheme.left.obj.presheaf.stalk U.point)
+        (U.scheme.left.obj.presheaf.stalk U.point ⧸
+          Ideal.map (j.left.hom.stalkMap U.point).hom
+            (maximalIdeal
+                (V.scheme.left.obj.presheaf.stalk (j.left.hom U.point))))).toNat : ℤ) := by
   subst hx
   have hpre := isClosedSubspace_preimage_integralClosedSubspace D sX hX sY hY f W
   have hsub : subspacePointSet D.site D.base D.base_mem X Z.subspace ⊆
@@ -531,13 +532,13 @@ theorem IrreducibleComponentSubspace.flatPullbackDivisorPushforward_apply_of_not
     (g : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
     (hZ : Z.ambientGenericPoint D.site D.base D.base_mem ∉
-      subspacePointSet D.site D.base D.base_mem X W.1.subspace) :
-    (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z = 0 := by
-  change properCyclePushforwardCoeff D (W.1.subspace.ι ≫ sX)
-    (isGood_integralClosedSubspace D sX hX W.1) sX hX W.1.subspace.ι _ Z = 0
-  rw [properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward D sX hX W.1]
-  refine cycleClosedPushforward_apply_of_forall_ne D hX.1 W.1.isClosedSubspace.1
-    (D.isDecentSpace_of_isGood sX hX) W.1.isClosedSubspace.2 _ Z fun V hV => hZ ?_
+      subspacePointSet D.site D.base D.base_mem X W.val.subspace) :
+    (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z = 0 := by
+  change properCyclePushforwardCoeff D (W.val.subspace.ι ≫ sX)
+    (isGood_integralClosedSubspace D sX hX W.val) sX hX W.val.subspace.ι _ Z = 0
+  rw [properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward D sX hX W.val]
+  refine cycleClosedPushforward_apply_of_forall_ne D hX.1 W.val.isClosedSubspace.1
+    (D.isDecentSpace_of_isGood sX hX) W.val.isClosedSubspace.2 _ Z fun V hV => hZ ?_
   rw [← hV, IntegralClosedSubspace.ambientGenericPoint_pushforward]
   exact ⟨_, rfl⟩
 
@@ -549,34 +550,34 @@ theorem IrreducibleComponentSubspace.flatPullbackDivisorPushforward_apply_eq_ord
     (W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1)
     (g : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (P : PrimeDivisor D.site D.base D.base_mem W.1.subspace.toFunctor)
-    (hP : pointsMap D.site D.base D.base_mem W.1.subspace.toFunctor W.1.subspace.ι
-        (P.genericPoint D.site D.base D.base_mem W.1.subspace.toFunctor) =
+    (P : PrimeDivisor D.site D.base D.base_mem W.val.subspace.toFunctor)
+    (hP : pointsMap D.site D.base D.base_mem W.val.subspace.toFunctor W.val.subspace.ι
+        (P.genericPoint D.site D.base D.base_mem W.val.subspace.toFunctor) =
       Z.ambientGenericPoint D.site D.base D.base_mem) :
-    (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z =
-      (canonicalGenericFractionEmbedding D (W.1.subspace.ι ≫ sX)
-        (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace).ord
+    (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z =
+      (canonicalGenericFractionEmbedding D (W.val.subspace.ι ≫ sX)
+        (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace).ord
         (W.flatPullbackRationalFunction D sX hX sY hY f hflat hintY g) P := by
-  have _ht0 : T0Space (points D.site D.base D.base_mem W.1.subspace.toFunctor) :=
-    t0Space_points_of_isDecentSpace D.site D.base D.base_mem W.1.isClosedSubspace.1
-      W.1.isIntegralSpace.isDecentSpace
+  have _ht0 : T0Space (points D.site D.base D.base_mem W.val.subspace.toFunctor) :=
+    t0Space_points_of_isDecentSpace D.site D.base D.base_mem W.val.isClosedSubspace.1
+      W.val.isIntegralSpace.isDecentSpace
   have hgP : (P.toIntegralClosedSubspace D.site D.base D.base_mem).ambientGenericPoint D.site
-      D.base D.base_mem = P.genericPoint D.site D.base D.base_mem W.1.subspace.toFunctor :=
+      D.base D.base_mem = P.genericPoint D.site D.base D.base_mem W.val.subspace.toFunctor :=
     ((P.toIntegralClosedSubspace D.site D.base D.base_mem).isGenericPoint_ambientGenericPoint
-      D.site D.base D.base_mem W.1.isClosedSubspace.1).eq
-      (P.isGenericPoint_genericPoint D.site D.base D.base_mem W.1.subspace.toFunctor)
+      D.site D.base D.base_mem W.val.isClosedSubspace.1).eq
+      (P.isGenericPoint_genericPoint D.site D.base D.base_mem W.val.subspace.toFunctor)
   have hZ : IntegralClosedSubspace.pushforward D.site D.base D.base_mem hX.1
-      W.1.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.1.isClosedSubspace.2
+      W.val.isClosedSubspace.1 (D.isDecentSpace_of_isGood sX hX) W.val.isClosedSubspace.2
       (P.toIntegralClosedSubspace D.site D.base D.base_mem) = Z :=
     IntegralClosedSubspace.eq_of_ambientGenericPoint_eq D hX.1 (by
       rw [IntegralClosedSubspace.ambientGenericPoint_pushforward, hgP, hP])
   subst hZ
-  change properCyclePushforwardCoeff D (W.1.subspace.ι ≫ sX)
-    (isGood_integralClosedSubspace D sX hX W.1) sX hX W.1.subspace.ι _ _ = _
-  rw [properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward D sX hX W.1,
+  change properCyclePushforwardCoeff D (W.val.subspace.ι ≫ sX)
+    (isGood_integralClosedSubspace D sX hX W.val) sX hX W.val.subspace.ι _ _ = _
+  rw [properCyclePushforwardCoeff_ι_eq_cycleClosedPushforward D sX hX W.val,
     cycleClosedPushforward_apply_pushforward]
-  exact rationalFunctionPrincipalDivisorCycle_toIntegralClosedSubspace D (W.1.subspace.ι ≫ sX)
-    (isGood_integralClosedSubspace D sX hX W.1) W.1.isIntegralSpace _ _ P
+  exact rationalFunctionPrincipalDivisorCycle_toIntegralClosedSubspace D (W.val.subspace.ι ≫ sX)
+    (isGood_integralClosedSubspace D sX hX W.val) W.val.isIntegralSpace _ _ P
 
 include hbase hr in
 /-- **The right-hand side of Stacks 0EQA at a prime divisor of `X`, as an order of vanishing at
@@ -609,8 +610,8 @@ theorem exists_natCast_ord_sub_eq_finsum_flatPullbackDivisorPushforward {k : ℤ
           (hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX) hY.1 hintY f hflat
           (g : rationalFunctions D.site D.base D.base_mem hY.1) ∧
       ∑ᶠ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-          spaceMultiplicity D X hX.1 W.1 *
-            (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z =
+          spaceMultiplicity D X hX.1 W.val *
+            (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z =
         ((Ring.ord ↥(P.genericHenselianLocalRing D.site D.base D.base_mem hX.1
               (D.isDecentSpace_of_isGood sX hX))
             (a : ↥(P.genericHenselianLocalRing D.site D.base D.base_mem hX.1
@@ -627,11 +628,11 @@ theorem exists_natCast_ord_sub_eq_finsum_flatPullbackDivisorPushforward {k : ℤ
           deltaDimension D sX (P.toIntegralClosedSubspace D.site D.base D.base_mem) + 1 := by
     intro C _
     have h1 := deltaDimension_eq_deltaValue_ambientGenericPoint D sX hX.1
-      (IrreducibleComponentSubspace.ofComponent D sX hX C).1
+      (IrreducibleComponentSubspace.ofComponent D sX hX C).val
     rw [IrreducibleComponentSubspace.deltaValue_ambientGenericPoint_of_isFlat
       D sX hX sY hY f hbase r hr hflat hintY hk
       (IrreducibleComponentSubspace.ofComponent D sX hX C)] at h1
-    change deltaDimension D sX (IrreducibleComponentSubspace.ofComponent D sX hX C).1 = _
+    change deltaDimension D sX (IrreducibleComponentSubspace.ofComponent D sX hX C).val = _
     rw [h1, hPZ, hZ]
     ring
   obtain ⟨a, b, Zc, hZc, hab, hsum⟩ :=
@@ -643,51 +644,51 @@ theorem exists_natCast_ord_sub_eq_finsum_flatPullbackDivisorPushforward {k : ℤ
     (D.isDecentSpace_of_isGood sX hX)
   set s : Set (IrreducibleComponentSubspace D.site D.base D.base_mem hX.1) :=
     {W | Z.ambientGenericPoint D.site D.base D.base_mem ∈
-      subspacePointSet D.site D.base D.base_mem X W.1.subspace} with hsdef
+      subspacePointSet D.site D.base D.base_mem X W.val.subspace} with hsdef
   have hsupp : Function.support (fun W : IrreducibleComponentSubspace D.site D.base D.base_mem
-      hX.1 => spaceMultiplicity D X hX.1 W.1 *
-        (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z) ⊆
+      hX.1 => spaceMultiplicity D X hX.1 W.val *
+        (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z) ⊆
       s := by
     intro W hW
     by_contra hWs
     apply hW
-    change spaceMultiplicity D X hX.1 W.1 *
-      (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z = 0
+    change spaceMultiplicity D X hX.1 W.val *
+      (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z = 0
     rw [W.flatPullbackDivisorPushforward_apply_of_notMem D sX hX sY hY f hbase r hr
       hflat hintY hk g Z hWs, mul_zero]
   let e : s ≃ P.genericComponentIndex D X hX.1 (D.isDecentSpace_of_isGood sX hX) :=
-    { toFun := fun W => ⟨⟨subspacePointSet D.site D.base D.base_mem X W.1.1.subspace,
-          W.1.2.2.2⟩, by
+    { toFun := fun W => ⟨⟨subspacePointSet D.site D.base D.base_mem X W.val.val.subspace,
+          W.val.property.2.2⟩, by
         change chartSchemeToPoints D.site D.base D.base_mem X _ _ ∈
-          subspacePointSet D.site D.base D.base_mem X W.1.1.subspace
+          subspacePointSet D.site D.base D.base_mem X W.val.val.subspace
         rw [hchart, hPgp]
-        exact W.2⟩
-      invFun := fun i => ⟨IrreducibleComponentSubspace.ofComponent D sX hX i.1, by
+        exact W.property⟩
+      invFun := fun i => ⟨IrreducibleComponentSubspace.ofComponent D sX hX i.val, by
         change Z.ambientGenericPoint D.site D.base D.base_mem ∈
           subspacePointSet D.site D.base D.base_mem X
-            (IrreducibleComponentSubspace.ofComponent D sX hX i.1).1.subspace
+            (IrreducibleComponentSubspace.ofComponent D sX hX i.val).val.subspace
         rw [IrreducibleComponentSubspace.subspacePointSet_ofComponent]
         exact hPgp ▸ (hchart.subst
-          (motive := fun p => p ∈ (i.1 : Set (points D.site D.base D.base_mem X))) i.2)⟩
+          (motive := fun p => p ∈ (i.val : Set (points D.site D.base D.base_mem X))) i.property)⟩
       left_inv := fun W => Subtype.ext (Subtype.ext
         (injective_integralClosedSubspaceSupport D.site D.base D.base_mem hX.1
           (IrreducibleCloseds.ext
             (IrreducibleComponentSubspace.subspacePointSet_ofComponent D sX hX _))))
       right_inv := fun i => Subtype.ext (Subtype.ext
-        (IrreducibleComponentSubspace.subspacePointSet_ofComponent D sX hX i.1)) }
+        (IrreducibleComponentSubspace.subspacePointSet_ofComponent D sX hX i.val)) }
   have hmem : (∑ᶠ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-      spaceMultiplicity D X hX.1 W.1 *
-        (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z) =
-      ∑ᶠ W ∈ s, spaceMultiplicity D X hX.1 W.1 *
-        (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z := by
+      spaceMultiplicity D X hX.1 W.val *
+        (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z) =
+      ∑ᶠ W ∈ s, spaceMultiplicity D X hX.1 W.val *
+        (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z := by
     rw [finsum_mem_def, Set.indicator_eq_self.mpr hsupp]
   rw [hmem, ← finsum_set_coe_eq_finsum_mem s, ← finsum_comp_equiv e.symm]
   refine finsum_congr fun i => ?_
   exact congrArg (fun n : ℤ => irreducibleComponentMultiplicity D X hX.1
-      (D.isDecentSpace_of_isGood sX hX) i.1 * n)
+      (D.isDecentSpace_of_isGood sX hX) i.val * n)
     (IrreducibleComponentSubspace.flatPullbackDivisorPushforward_apply_eq_ord
       D sX hX sY hY f hbase r hr hflat hintY hk
-      (IrreducibleComponentSubspace.ofComponent D sX hX i.1) g Z (Zc i) ((hZc i).trans hPgp))
+      (IrreducibleComponentSubspace.ofComponent D sX hX i.val) g Z (Zc i) ((hZc i).trans hPgp))
 
 end Coefficients
 
@@ -715,20 +716,20 @@ stated at each coefficient. -/
   m_{X',X} is the length of O_X at the generic point of X' (0EE9 part (1) for the space X),
   g ∘ f|_{X'} is the image of g under the extension of function fields of the dominant
   f|_{X'} (0EML), and every cycle is the one of this chapter: f^* is 0EP8, div is 0EQ1 at the
-  canonical embeddings of 0ENK, (X' → X)_* is 0EP1"]
+  canonical embeddings of 0ENK, (X' → X)_* is 0EP1; the hypotheses are exactly the tag's"]
 theorem flatPullbackMap_rationalFunctionPrincipalDivisorCycle_eq_finsum_components {k : ℤ}
     (hk : deltaDimensionClosed D sY hY Set.univ isClosed_univ = (k : EInt))
     (g : (rationalFunctions D.site D.base D.base_mem hY.1)ˣ)
     (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
     (flatPullbackMap D sX hX sY hY f hbase r hflat hr (k - 1) (k + r - 1) (by ring)
-        (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g)).1 Z =
+        (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g)).val Z =
       ∑ᶠ W : IrreducibleComponentSubspace D.site D.base D.base_mem hX.1,
-        spaceMultiplicity D X hX.1 W.1 *
-          (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).1 Z := by
+        spaceMultiplicity D X hX.1 W.val *
+          (W.flatPullbackDivisorPushforward D sX hX sY hY f hbase r hr hflat hintY hk g).val Z := by
   by_cases hZd : deltaDimension D sX Z = k + r - 1
   swap
-  · have hvan : ∀ c : CycleGroup D sX (k + r - 1), c.1 Z = 0 := fun c =>
-      by_contra fun h => hZd (c.2.2 Z h)
+  · have hvan : ∀ c : CycleGroup D sX (k + r - 1), c.val Z = 0 := fun c =>
+      by_contra fun h => hZd (c.property.2 Z h)
     rw [hvan]
     symm
     refine finsum_eq_zero_of_forall_eq_zero fun W => ?_
@@ -752,7 +753,7 @@ theorem flatPullbackMap_rationalFunctionPrincipalDivisorCycle_eq_finsum_componen
     (isGenericPoint_genericPoint D.site D.base D.base_mem hY.1 hintY).specializes
       (Set.mem_univ _)
   have hterm : ∀ W : IntegralClosedSubspace D.site D.base D.base_mem Y,
-      (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g).1 W *
+      (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g).val W *
           flatPullbackMult D sX hX sY hY f hbase r hflat hr W Z ≠ 0 →
         W.ambientGenericPoint D.site D.base D.base_mem =
             pointsMap D.site D.base D.base_mem X f
@@ -760,7 +761,8 @@ theorem flatPullbackMap_rationalFunctionPrincipalDivisorCycle_eq_finsum_componen
           deltaDimension D sY W = k - 1 := fun W h =>
     ⟨(pointsMap_ambientGenericPoint_eq_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r hr
         hflat W Z (right_ne_zero_of_mul h)).symm,
-      (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g).2.2 W (left_ne_zero_of_mul h)⟩
+      (rationalFunctionPrincipalDivisorCycle D sY hY hintY hk g).property.2 W
+          (left_ne_zero_of_mul h)⟩
   by_cases hηY : pointsMap D.site D.base D.base_mem X f
       (Z.ambientGenericPoint D.site D.base D.base_mem) =
       genericPoint D.site D.base D.base_mem hY.1 hintY
@@ -785,7 +787,7 @@ theorem flatPullbackMap_rationalFunctionPrincipalDivisorCycle_eq_finsum_componen
         (pointsMap D.site D.base D.base_mem X f (Z.ambientGenericPoint D.site D.base D.base_mem)))
     have hW₀set : subspacePointSet D.site D.base D.base_mem Y W₀.subspace =
         closure {pointsMap D.site D.base D.base_mem X f
-          (Z.ambientGenericPoint D.site D.base D.base_mem)} :=
+                  (Z.ambientGenericPoint D.site D.base D.base_mem)} :=
       congrArg IrreducibleCloseds.carrier hW₀
     have hW₀gp : W₀.ambientGenericPoint D.site D.base D.base_mem =
         pointsMap D.site D.base D.base_mem X f (Z.ambientGenericPoint D.site D.base D.base_mem) :=

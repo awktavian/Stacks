@@ -140,7 +140,7 @@ public def IsPointwiseMixedOfWeightLE (q : ℕ) (ι : K →+* ℂ) (w : ℤ)
   ∀ (y : closedPoints X) (z : ℂ),
     (((ρ (geometricFrobeniusFamily f x y) : GL (Fin r) K) :
       Matrix (Fin r) (Fin r) K).charpoly.map ι).IsRoot z →
-    ∃ w' : ℤ, w' ≤ w ∧ ‖z‖ = (q : ℝ) ^ (((residueDegree f y.1 : ℤ) * w' : ℝ) / 2)
+    ∃ w' : ℤ, w' ≤ w ∧ ‖z‖ = (q : ℝ) ^ (((residueDegree f y.val : ℤ) * w' : ℝ) / 2)
 
 /-- **`ι`-realizability** (Weil II 1.5, Kedlaya §6) of a representation `ρ : π₁(X, x̄) → GL_r(K)`:
 `ρ` is a direct summand of a representation with `ι`-real Frobenius characteristic polynomials,
@@ -180,7 +180,8 @@ public theorem IsPointwiseMixedOfWeightLE.of_eq_on_coeff {q : ℕ} {ι ι₁ : K
       Matrix (Fin r) (Fin r) K).charpoly.map ι) =
       (((ρ (geometricFrobeniusFamily f x y) : GL (Fin r) K) :
         Matrix (Fin r) (Fin r) K).charpoly.map ι₁) :=
-    Polynomial.ext fun n => by rw [Polynomial.coeff_map, Polynomial.coeff_map, heq y n]
+    AddMonoidAlgebra.ext <| Finsupp.ext fun n => by
+      rw [Polynomial.coeff_map, Polynomial.coeff_map, heq y n]
   rwa [hP]
 
 /-- A representation satisfying the conclusions of Deligne's conjecture at the geometric
@@ -233,21 +234,21 @@ public def WeilIICurveBound : Prop :=
     [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-        (SmallEtale.topology B S.1 S.property)
-        (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-      HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+        (SmallEtale.topology B S.obj S.property)
+        (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+    [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+      HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
         (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.1 U.property)
+    [∀ n : ℕ, HasWeakSheafify (SmallEtale.topology B U.obj U.property)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-    [IsNoetherian U.1] [Fact ℓ.Prime] [ConnectedSpace U.1]
-    (k : Type u) [Field k] [Fintype k] (f : U.1 ⟶ Spec (.of k))
+    [IsNoetherian U.obj] [Fact ℓ.Prime] [ConnectedSpace U.obj]
+    (k : Type u) [Field k] [Fintype k] (f : U.obj ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] [SmoothOfRelativeDimension 1 f]
     (j : CompactificationOf (Over.mk f)) (kbar : Type u) [Field kbar] [Algebra k kbar]
     [IsAlgClosure k kbar]
     [ConnectedSpace ↥(Limits.pullback f (Spec.map (CommRingCat.ofHom (algebraMap k kbar))))]
     (p n : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ n) (_ : ℓ ≠ p)
-    (x : GeometricPoint U.1) {r : ℕ} (ρ : EtaleFundamentalGroup U.1 x →* GL (Fin r) ℚ_[ℓ])
+    (x : GeometricPoint U.obj) {r : ℕ} (ρ : EtaleFundamentalGroup U.obj x →* GL (Fin r) ℚ_[ℓ])
     (hρ : Continuous ρ) (ι : ℚ_[ℓ] →+* ℂ) (w : ℤ),
     IsPointwiseMixedOfWeightLE f x (p ^ n) ι w ρ → IsIotaRealizable f x ι ρ →
     ∀ (i : ℤ) [FiniteDimensional ℚ_[ℓ]

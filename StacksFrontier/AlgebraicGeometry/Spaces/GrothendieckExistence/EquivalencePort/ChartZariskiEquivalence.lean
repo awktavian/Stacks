@@ -104,7 +104,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- On sections over an open `W` of the chart scheme, the Zariski restriction of a morphism `f` is
 the restriction of scalars of the component of `f` at the open chart attached to `W`. -/
-theorem C1573.chartZariskiModule_map_val_app (A : SmallEtale B S hS X.1)
+theorem C1573.chartZariskiModule_map_val_app (A : SmallEtale B S hS X.obj)
     {M N : SheafOfModules.{u} (structureRingSheaf B S hS X)} (f : M ⟶ N)
     (W : (chartScheme A).Opens) :
     ((chartZariskiModule B S hS X A).map f).val.app (op W) =
@@ -113,7 +113,7 @@ theorem C1573.chartZariskiModule_map_val_app (A : SmallEtale B S hS X.1)
 
 /-- **The chart transport followed by the Zariski restriction is the direct image along the
 composite comparison map**, naturally in the quasi-coherent module. -/
-def C1573.chartSchemeEtaleModuleFunctorRestrictIso (A : SmallEtale B S hS X.1) :
+def C1573.chartSchemeEtaleModuleFunctorRestrictIso (A : SmallEtale B S hS X.obj) :
     chartSchemeEtaleModuleFunctor B S hS X A ⋙
         _root_.AlgebraicGeometry.SmallEtale.restrictModule (associatedBigEtaleSite B)
           (chartScheme A) (chartFppfObject B S hS X A).left.property ≅
@@ -133,7 +133,7 @@ def C1573.chartSchemeEtaleModuleFunctorRestrictIso (A : SmallEtale B S hS X.1) :
 
 /-- **The chart transport and the Zariski restriction of a quasi-coherent module are naturally
 isomorphic.** -/
-def C1573.chartZariskiModuleQcohIso (A : SmallEtale B S hS X.1) :
+def C1573.chartZariskiModuleQcohIso (A : SmallEtale B S hS X.obj) :
     chartSchemeModuleFunctor B S hS X A ≅
       (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
         (structureRingSheaf B S hS X)).ι ⋙ chartZariskiModule B S hS X A :=
@@ -160,7 +160,7 @@ def C1573.chartSchemeModuleFunctorFullyFaithfulIdEtaleChart (U : BigFppfOver B S
     Functor.FullyFaithful.ofCompFaithful (G := ObjectProperty.ι _)
       (h1.ofIso (ObjectProperty.liftCompιIso _ _ _).symm)
   (h2.comp (representedQuasicoherentSchemeEquivalence B S hS
-    ((SmallEtale.toOver B S hS Y.1).obj A)).fullyFaithfulInverse).comp
+    ((SmallEtale.toOver B S hS Y.obj).obj A)).fullyFaithfulInverse).comp
     (ObjectProperty.fullyFaithfulι _)
 
 /-- **The Zariski restriction along the identity chart of a represented algebraic space is fully

@@ -64,7 +64,7 @@ theorem isIso_morphismRestrict_iSup_basicOpen {K : Type*} (r : K → A')
   refine (IsZariskiLocalAtTarget.iff_of_iSup_eq_top (P := MorphismProperty.isomorphisms Scheme)
     (f := Spec.map ι ∣_ O) (fun k => O.ι ⁻¹ᵁ D k) ?_).2 fun k => ?_
   · refine top_le_iff.1 fun x _ => ?_
-    have hx : x.1 ∈ O := x.2
+    have hx : x.val ∈ O := x.property
     obtain ⟨k, hk⟩ := TopologicalSpace.Opens.mem_iSup.1 hx
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨k, hk⟩
   · have himg : O.ι ''ᵁ (O.ι ⁻¹ᵁ D k) = D k := by
@@ -108,7 +108,7 @@ theorem exists_finset_bijective_awayMap {R A : Type u} [CommRing R] [CommRing A]
   have hTS : (T : Set (Localization.Away (ι r'))) ⊆ Sg := by
     intro x hx
     obtain ⟨b', hb'⟩ := hG (Finset.mem_insert_of_mem (Finset.mem_image_of_mem _ hx))
-    obtain ⟨n, hn⟩ := (pr x).2.2
+    obtain ⟨n, hn⟩ := (pr x).2.property
     refine ⟨IsLocalization.mk' (Localization.Away r') b'
       ⟨r' ^ n, Submonoid.pow_mem _ (Submonoid.mem_powers r') n⟩, ?_⟩
     have hmap : g (IsLocalization.mk' (Localization.Away r') b'
@@ -133,10 +133,10 @@ private theorem mem_iff_not_subset_of_compl_zeroLocus_eq {A : CommRingCat.{u}} {
 zero locus of `t`. -/
 theorem iSup_basicOpen_eq_of_compl_zeroLocus_eq {A : CommRingCat.{u}} (t : Finset A)
     (W : (Spec A).Opens) (ht : (PrimeSpectrum.zeroLocus (t : Set A))ᶜ = (W : Set (Spec A))) :
-    (⨆ a : t, (PrimeSpectrum.basicOpen a.1 : (Spec A).Opens)) = W := by
+    (⨆ a : t, (PrimeSpectrum.basicOpen a.val : (Spec A).Opens)) = W := by
   have hW' := mem_iff_not_subset_of_compl_zeroLocus_eq ht
   refine le_antisymm (iSup_le fun a x hx => (hW' x).2 fun hz => ?_) fun x hx => ?_
-  · exact (PrimeSpectrum.mem_basicOpen _ _).1 hx (hz a.2)
+  · exact (PrimeSpectrum.mem_basicOpen _ _).1 hx (hz a.property)
   · obtain ⟨a, ha, hxa⟩ := Set.not_subset.1 ((hW' x).1 hx)
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨a, ha⟩, (PrimeSpectrum.mem_basicOpen _ _).2 hxa⟩
 
@@ -176,12 +176,12 @@ theorem exists_finset_isIso_morphismRestrict_specMap {R A : CommRingCat.{u}} (φ
       Function.Injective ι.hom → (G : Set A) ⊆ Set.range ι.hom →
         ∃ O : (Spec A').Opens, Spec.map ι ⁻¹ᵁ O = W ∧ IsIso (Spec.map ι ∣_ O) := by
   classical
-  obtain ⟨t, ht⟩ := PrimeSpectrum.isCompact_isOpen_iff.1 ⟨hW, W.2⟩
+  obtain ⟨t, ht⟩ := PrimeSpectrum.isCompact_isOpen_iff.1 ⟨hW, W.is_open'⟩
   let D : A → (Spec A).Opens := fun a => PrimeSpectrum.basicOpen a
   have hle : ∀ a ∈ t, D a ≤ W := fun a ha x hx =>
     (mem_iff_not_subset_of_compl_zeroLocus_eq ht x).2 fun hz => hx (hz (Finset.mem_coe.2 ha))
-  choose G hG hGbij using fun (a : t) => exists_finset_bijective_awayMap φ.hom a.1
-    (finiteType_comp_algebraMap_away_of_basicOpen_le φ W a.1 (hle a.1 a.2))
+  choose G hG hGbij using fun (a : t) => exists_finset_bijective_awayMap φ.hom a.val
+    (finiteType_comp_algebraMap_away_of_basicOpen_le φ W a.val (hle a.val a.property))
   refine ⟨Finset.univ.biUnion G, fun A' ψ ι hcomp hinj hsub => ?_⟩
   have hsub' : ∀ a : t, (G a : Set A) ⊆ Set.range ι.hom := fun a x hx =>
     hsub (Finset.mem_coe.2 (Finset.mem_biUnion.2 ⟨a, Finset.mem_univ _, hx⟩))
@@ -189,7 +189,7 @@ theorem exists_finset_isIso_morphismRestrict_specMap {R A : CommRingCat.{u}} (φ
   have hbij : ∀ a : t, Function.Bijective (Localization.awayMap ι.hom (r' a)) := fun a =>
     hGbij a A' ψ.hom ι.hom (congrArg CommRingCat.Hom.hom hcomp) hinj (hsub' a) (r' a) (hr' a)
   let D' : t → (Spec A').Opens := fun a => PrimeSpectrum.basicOpen (r' a)
-  have hD' : ∀ a, Spec.map ι ⁻¹ᵁ D' a = D a.1 := fun a =>
+  have hD' : ∀ a, Spec.map ι ⁻¹ᵁ D' a = D a.val := fun a =>
     (PrimeSpectrum.comap_basicOpen ι.hom (r' a)).trans (congrArg _ (hr' a))
   refine ⟨⨆ a, D' a, ?_, isIso_morphismRestrict_iSup_basicOpen ι r' hbij⟩
   simp_rw [Scheme.Hom.preimage_iSup, hD']

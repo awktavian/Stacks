@@ -64,7 +64,7 @@ variable {X Y : Scheme.{u}}
 private theorem pullbackGlobalSections_eq_unit_app (g : X ⟶ Y) (F : Y.Modules) (s : Γ(F, ⊤)) :
     pullbackGlobalSections g F s =
       ((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app F).app ⊤ s := by
-  show ((Scheme.Modules.pullback g).obj F).presheaf.map (𝟙 (op (⊤ : X.Opens)))
+  change ((Scheme.Modules.pullback g).obj F).presheaf.map (𝟙 (op (⊤ : X.Opens)))
       (((Scheme.Modules.pullbackPushforwardAdjunction g).unit.app F).app (⊤ : Y.Opens) s) = _
   exact Functor.map_id_apply _ _ _
 
@@ -114,7 +114,7 @@ variable {X : Scheme.{u}}
 /-- The value of a multiple of the unit section of `Iⁿ` is the multiplier. -/
 private theorem val_smul_oneSection (I : X.IdealSheafData) (n : ℕ)
     (r : Γ(X, (I.support.compl : X.Opens))) :
-    ((r • oneSection I n).1 : Γ(X, (I.support.compl : X.Opens))) = r :=
+    ((r • oneSection I n).val : Γ(X, (I.support.compl : X.Opens))) = r :=
   mul_one r
 
 /-- **A power of a global function in `I` carries a section over `X \ V(I)` into the image of
@@ -136,11 +136,11 @@ public theorem exists_pow_smul_eq_restrict [_root_.AlgebraicGeometry.IsNoetheria
     exact Ideal.pow_mem_pow ha n
   refine ⟨n, φ.app ⊤ ⟨a ^ n, hmem⟩, ?_⟩
   have hle : (I.support.compl : X.Opens) ≤ ⊤ := le_top
-  have h1 : (((idealPow I n).presheaf.map (homOfLE hle).op ⟨a ^ n, hmem⟩).1
+  have h1 : (((idealPow I n).presheaf.map (homOfLE hle).op ⟨a ^ n, hmem⟩).val
         : Γ(X, (I.support.compl : X.Opens)))
       = X.presheaf.map (homOfLE hle).op (a ^ n) :=
     val_map_idealPow I n hle ⟨a ^ n, hmem⟩
-  have h2 : ((X.presheaf.map (homOfLE hle).op (a ^ n) • oneSection I n).1
+  have h2 : ((X.presheaf.map (homOfLE hle).op (a ^ n) • oneSection I n).val
         : Γ(X, (I.support.compl : X.Opens)))
       = X.presheaf.map (homOfLE hle).op (a ^ n) :=
     val_smul_oneSection I n _

@@ -276,10 +276,11 @@ section Contraction
 private def zeroLocusContraction {A S : Type u} [CommRing A] [CommRing S]
     (f : A →+* S) (I : Ideal A) (J : Ideal S) (hJ : I ≤ J.comap f) :
     PrimeSpectrum.zeroLocus (J : Set S) → PrimeSpectrum.zeroLocus (I : Set A) := fun q =>
-  ⟨PrimeSpectrum.comap f q.1, by
-    change I ≤ (PrimeSpectrum.comap f q.1).asIdeal
+  ⟨PrimeSpectrum.comap f q.val, by
+    change I ≤ (PrimeSpectrum.comap f q.val).asIdeal
     rw [PrimeSpectrum.comap_asIdeal]
-    exact hJ.trans (Ideal.comap_mono ((PrimeSpectrum.mem_zeroLocus q.1 (J : Set S)).mp q.2))⟩
+    exact hJ.trans
+      (Ideal.comap_mono ((PrimeSpectrum.mem_zeroLocus q.val (J : Set S)).mp q.property))⟩
 
 /-- Contraction of closed subsets composes along a composite of ring maps. -/
 private theorem zeroLocusContraction_bijective_of_comp
@@ -292,7 +293,7 @@ private theorem zeroLocusContraction_bijective_of_comp
   have hEq : zeroLocusContraction (g.comp f) I K hIK =
       zeroLocusContraction f I J hJ ∘ zeroLocusContraction g J K hK := by
     funext q
-    exact Subtype.ext (PrimeSpectrum.comap_comp_apply f g q.1)
+    exact Subtype.ext (PrimeSpectrum.comap_comp_apply f g q.val)
   rw [hEq]
   exact hfb.comp hgb
 
@@ -308,7 +309,7 @@ private theorem comap_quotientMap_bijective_of_zeroLocusContraction_bijective
       eA (PrimeSpectrum.comap (Ideal.quotientMap (I.map f) f Ideal.le_comap_map) x) =
         zeroLocusContraction f I (I.map f) Ideal.le_comap_map (eS x) := by
     refine Subtype.ext ?_
-    show PrimeSpectrum.comap (Ideal.Quotient.mk I)
+    change PrimeSpectrum.comap (Ideal.Quotient.mk I)
         (PrimeSpectrum.comap (Ideal.quotientMap (I.map f) f Ideal.le_comap_map) x) =
       PrimeSpectrum.comap f (PrimeSpectrum.comap (Ideal.Quotient.mk (I.map f)) x)
     rw [← PrimeSpectrum.comap_comp_apply, ← PrimeSpectrum.comap_comp_apply,
@@ -327,7 +328,7 @@ private theorem comap_quotientMap_bijective_of_zeroLocusContraction_bijective
 private theorem comap_closedPoints_stratificationColimit_bijective (A : Type u) [CommRing A] :
     Function.Bijective
       (fun q : closedPoints (PrimeSpectrum (stratificationColimitRing (A := A))) =>
-        PrimeSpectrum.comap (algebraMap A (stratificationColimitRing (A := A))) q.1) := by
+        PrimeSpectrum.comap (algebraMap A (stratificationColimitRing (A := A))) q.val) := by
   have L := stratificationLimit (A := A)
   let H : L.closedScheme → PrimeSpectrum A :=
     (L.inclusion ≫
@@ -341,12 +342,12 @@ private theorem comap_closedPoints_stratificationColimit_bijective (A : Type u) 
         (L.inclusion.base z) := rfl
   constructor
   · intro q q' h
-    obtain ⟨z, hz⟩ : q.1 ∈ Set.range L.inclusion.base := by
+    obtain ⟨z, hz⟩ : q.val ∈ Set.range L.inclusion.base := by
       rw [hRange]
-      exact q.2
-    obtain ⟨z', hz'⟩ : q'.1 ∈ Set.range L.inclusion.base := by
+      exact q.property
+    obtain ⟨z', hz'⟩ : q'.val ∈ Set.range L.inclusion.base := by
       rw [hRange]
-      exact q'.2
+      exact q'.property
     obtain rfl : z = z' := hH.1 (by
       rw [hcomp, hcomp, hz, hz']
       exact h)
@@ -358,7 +359,7 @@ private theorem comap_closedPoints_stratificationColimit_bijective (A : Type u) 
 /-- `Spec A_w` is w-local. -/
 private theorem wLocalSpace_stratificationColimit {A : Type u} [CommRing A] :
     WLocalSpace (PrimeSpectrum (stratificationColimitRing (A := A))) := by
-  show WLocalSpace (stratificationLimitScheme (A := A))
+  change WLocalSpace (stratificationLimitScheme (A := A))
   infer_instance
 
 /-- `V(I·A_w)` contracts bijectively onto `V(I)`, when the latter is profinite: profiniteness
@@ -375,19 +376,19 @@ private theorem zeroLocusContraction_stratificationColimit_bijective
   have hclosed := comap_closedPoints_stratificationColimit_bijective A
   constructor
   · intro q q' h
-    have hqc : q.1 ∈ closedPoints (PrimeSpectrum (stratificationColimitRing (A := A))) :=
-      mem_closedPoints_iff.mpr (isClosed_singleton_of_mem_zeroLocus _ hprof q.2)
-    have hq'c : q'.1 ∈ closedPoints (PrimeSpectrum (stratificationColimitRing (A := A))) :=
-      mem_closedPoints_iff.mpr (isClosed_singleton_of_mem_zeroLocus _ hprof q'.2)
-    have hcc : (⟨q.1, hqc⟩ : closedPoints (PrimeSpectrum (stratificationColimitRing (A := A)))) =
-        ⟨q'.1, hq'c⟩ := hclosed.1 (congrArg Subtype.val h)
+    have hqc : q.val ∈ closedPoints (PrimeSpectrum (stratificationColimitRing (A := A))) :=
+      mem_closedPoints_iff.mpr (isClosed_singleton_of_mem_zeroLocus _ hprof q.property)
+    have hq'c : q'.val ∈ closedPoints (PrimeSpectrum (stratificationColimitRing (A := A))) :=
+      mem_closedPoints_iff.mpr (isClosed_singleton_of_mem_zeroLocus _ hprof q'.property)
+    have hcc : (⟨q.val, hqc⟩ : closedPoints (PrimeSpectrum (stratificationColimitRing (A := A)))) =
+        ⟨q'.val, hq'c⟩ := hclosed.1 (congrArg Subtype.val h)
     exact Subtype.ext (congrArg (fun x : closedPoints
-      (PrimeSpectrum (stratificationColimitRing (A := A))) => x.1) hcc)
+      (PrimeSpectrum (stratificationColimitRing (A := A))) => x.val) hcc)
   · intro p
-    obtain ⟨c, hc⟩ := hclosed.2 p.1
+    obtain ⟨c, hc⟩ := hclosed.2 p.val
     have hc' : PrimeSpectrum.comap
-        (algebraMap A (stratificationColimitRing (A := A))) c.1 = p.1 := hc
-    exact ⟨⟨c.1, (mem_zeroLocus_map_iff _ I c.1).mpr (hc' ▸ p.2)⟩, Subtype.ext hc'⟩
+        (algebraMap A (stratificationColimitRing (A := A))) c.val = p.val := hc
+    exact ⟨⟨c.val, (mem_zeroLocus_map_iff _ I c.val).mpr (hc' ▸ p.property)⟩, Subtype.ext hc'⟩
 
 /-- `V(J·R^~)` contracts bijectively onto `V(J)` for the canonical localization `R^~` of `R`
 along `V(J)`: injectivity because the spectrum of a localization is embedded in `Spec R`, and
@@ -403,8 +404,8 @@ private theorem zeroLocusContraction_localizationRing_bijective
   constructor
   · exact fun b b' h => Subtype.ext (hf.injective (congrArg Subtype.val h))
   · intro q
-    obtain ⟨b, hb⟩ := exists_comap_eq_of_mem_zeroLocus J q.2
-    exact ⟨⟨b, (mem_zeroLocus_map_iff _ J b).mpr (hb ▸ q.2)⟩, Subtype.ext hb⟩
+    obtain ⟨b, hb⟩ := exists_comap_eq_of_mem_zeroLocus J q.property
+    exact ⟨⟨b, (mem_zeroLocus_map_iff _ J b).mpr (hb ▸ q.property)⟩, Subtype.ext hb⟩
 
 end Contraction
 
@@ -443,7 +444,7 @@ theorem bijective_of_identifiesLocalRings_of_comap_bijective
       ((huniq ((Algebra.ofId Q T).comp ψ) ?_).trans
         (huniq (AlgHom.id Q T) (by simp)).symm)
     ext x
-    show PrimeSpectrum.comap ψ.toRingHom (PrimeSpectrum.comap (algebraMap Q T) x) = x
+    change PrimeSpectrum.comap ψ.toRingHom (PrimeSpectrum.comap (algebraMap Q T) x) = x
     rw [hψApply]
     exact e.symm_apply_apply x
   exact ⟨Function.LeftInverse.injective (g := ψ.toRingHom) (RingHom.congr_fun hψφ),

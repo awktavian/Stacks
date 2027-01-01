@@ -155,7 +155,7 @@ theorem IsBoundedAtPoint.of_iso {μ : ℤ} {𝓔 𝓕 : Shtuka p f hcard X (geom
   let eE : 𝓔.E ≅ 𝓕.E := (forget p f hcard X _ 2).mapIso e
   have : SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
       (cokernel (ι ≫ eE.inv) : (product X (geometricPoint k Ω)).Modules) 1 :=
-    SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso (cokernelCompIsIso ι eE.inv).symm ‹_›
+    SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} (cokernelCompIsIso eE.inv ι).symm ‹_›
   have := h L (ι ≫ eE.inv)
   rwa [fibreDegree_eq_of_iso 2 eE] at this
 

@@ -42,6 +42,15 @@ back from a locally Noetherian scheme.
 * [Stacks Project, Tag 07SD](https://stacks.math.columbia.edu/tag/07SD)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -82,7 +91,7 @@ theorem siteContainsBaseChangeLimits_subringStageBaseChange :
 object on the limit is the derived pullback of a perfect object on some stage. -/
 theorem perfectObjectsDescend_subringStageBaseChange :
     PerfectObjectsDescend (fun i : (subringStageBaseChange hZ T j hXj fj hfj).Stages =>
-      (subringStageBaseChange hZ T j hXj fj hfj).projection i.1) :=
+      (subringStageBaseChange hZ T j hXj fj hfj).projection i.val) :=
   (DescentSituation.perfect_isColim_and_perfectObjectsDescend_of_siteContainsBaseChangeLimits _
     (siteContainsBaseChangeLimits_subringStageBaseChange hZ T j hXj fj hfj)).2
 
@@ -99,12 +108,12 @@ perfect objects `E_1, …, E_r`, the numerical invariants of an object of `Coh_{
 locally pulled back from a locally Noetherian scheme. -/
 theorem isLocallyNoetherianPullbackAt_of_isAffine
     (D : CoherentSituation B (⊤_ Scheme.{u}) hZ)
-    (eY : D.Y.1 ≅ yoneda.obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
+    (eY : D.Y.obj ≅ yoneda.obj ((BigAffineFppf.inclusion _ _ hZ).obj T))
     (hf : IsSeparated B _ hZ D.f.hom) {r : ℕ}
-    (E : Fin r → @DerivedCategory (Modules.{u, u} B _ hZ D.X.1 D.X.2) _ _
+    (E : Fin r → @DerivedCategory (Modules.{u, u} B _ hZ D.X.obj D.X.property) _ _
       (HasDerivedCategory.standard _))
-    (hE : ∀ l, letI := HasDerivedCategory.standard (Modules.{u, u} B _ hZ D.X.1 D.X.2)
-      (smallEtaleRingedSite B _ hZ D.X.1 D.X.2).IsPerfect (E l))
+    (hE : ∀ l, letI := HasDerivedCategory.standard (Modules.{u, u} B _ hZ D.X.obj D.X.property)
+      (smallEtaleRingedSite B _ hZ D.X.obj D.X.property).IsPerfect (E l))
     (P : (Fin r → ℤ) → ℤ) (A : CoherentObject D) (t : A.testScheme) :
     IsLocallyNoetherianPullbackAt
       (schemePointsFunction (ofDerivedTensorPowerProducts hf E hE P).numericalEuler A) t := by
@@ -120,34 +129,35 @@ theorem isLocallyNoetherianPullbackAt_of_isAffine
   let e₁ : D.X ≅ Xs.limitSpace := ObjectProperty.isoMk _ hsq'.isoPullback
   obtain ⟨i, F, hF, hFiso⟩ := Xs.exists_stage_derivedPullback_iso_of_perfectObjectsDescend
     (perfectObjectsDescend_subringStageBaseChange hZ T j.unop hXj fj hfjfp) e₁ E hE
-  let ti := (DescentSituation.stagesToBase Sub).app (op i.1)
+  let ti := (DescentSituation.stagesToBase Sub).app (op i.val)
   let Di : CoherentSituation B (⊤_ Scheme.{u}) hZ :=
-    { X := Xs.stage i.1
-      Y := Sub.stage i.1.1
+    { X := Xs.stage i.val
+      Y := Sub.stage i.val.val
       f := ObjectProperty.homMk (pullback.fst ti fj)
-      finitePresentation := IsFinitePresentation.of_isPullback B _ hZ (Xs.algebraicSpace i.1) hXj
-        (Sub.algebraicSpace i.1.1) (Sub.algebraicSpace j.unop)
+      finitePresentation := IsFinitePresentation.of_isPullback B _ hZ (Xs.algebraicSpace i.val) hXj
+        (Sub.algebraicSpace i.val.val) (Sub.algebraicSpace j.unop)
         (IsPullback.of_hasPullback ti fj).flip hfjfp }
   have hfi : IsSeparated B _ hZ Di.f.hom :=
     isSeparated_baseChange_of_isPullback (IsPullback.of_hasPullback ti fj).flip hfjsep
-  let πi := (DescentSituation.stagesCone Sub).π.app (op i.1)
+  let πi := (DescentSituation.stagesCone Sub).π.app (op i.val)
   let gi : D.Y ⟶ Di.Y := ObjectProperty.homMk (eY.hom ≫ πi)
-  have hP : IsPullback (Xs.limitCone.π.app (op i.1)) (pullback.fst πj fj) (pullback.fst ti fj)
+  have hP : IsPullback (Xs.limitCone.π.app (op i.val)) (pullback.fst πj fj) (pullback.fst ti fj)
       πi :=
     isPullback_baseChangeOverMap B _ hZ πj ti πi
-      (DescentSituation.stagesCone_π_comp Sub (op i.1)) fj
+      (DescentSituation.stagesCone_π_comp Sub (op i.val)) fj
   have h₁ : IsPullback e₁.hom.hom D.f.hom (pullback.fst πj fj) eY.hom :=
     IsPullback.of_horiz_isIso (CommSq.mk hsq'.isoPullback_hom_fst)
-  have hbig : IsPullback (e₁.hom.hom ≫ Xs.limitCone.π.app (op i.1)) D.f.hom Di.f.hom gi.hom :=
+  have hbig : IsPullback (e₁.hom.hom ≫ Xs.limitCone.π.app (op i.val)) D.f.hom Di.f.hom gi.hom :=
     h₁.paste_horiz hP
   let e : D.X ≅ (Di.baseChange gi).X := ObjectProperty.isoMk _ hbig.isoPullback
   have he : e.hom ≫ (Di.baseChange gi).f = D.f :=
     ObjectProperty.hom_ext _ hbig.isoPullback_hom_snd
-  have hek : e.hom ≫ Di.baseChangeSourceProjection gi = e₁.hom ≫ Xs.projection i.1 :=
+  have hek : e.hom ≫ Di.baseChangeSourceProjection gi = e₁.hom ≫ Xs.projection i.val :=
     ObjectProperty.hom_ext _ hbig.isoPullback_hom_fst
   have hs : IsSeparated B _ hZ (Di.baseChange gi).f.hom := isSeparated_baseChange hfi gi
-  let := HasDerivedCategory.standard (Modules.{u, u} B _ hZ D.X.1 D.X.2)
-  let := HasDerivedCategory.standard (Modules.{u, u} B _ hZ (Xs.stage i.1).1 (Xs.stage i.1).2)
+  let := HasDerivedCategory.standard (Modules.{u, u} B _ hZ D.X.obj D.X.property)
+  let := HasDerivedCategory.standard
+    (Modules.{u, u} B _ hZ (Xs.stage i.val).obj (Xs.stage i.val).property)
   let E' := sourceIsoObjects e (baseChangeObjects Di gi F)
   have hE' := isPerfect_sourceIsoObjects e (baseChangeObjects Di gi F)
     (isPerfect_baseChangeObjects Di gi F hF)
@@ -164,11 +174,11 @@ theorem isLocallyNoetherianPullbackAt_of_isAffine
         (baseChangeObjects Di gi F)
         (isPerfect_baseChangeObjects Di gi F hF) P A n).trans
         (numericalEuler_baseChange Di gi hfi hs F hF P _ n))
-  have hYi : IsLocallyNoetherian B _ hZ Di.Y.1 := by
-    have := isNoetherian_subringStage hZ (affineRing hZ T) (op i.1.1)
+  have hYi : IsLocallyNoetherian B _ hZ Di.Y.obj := by
+    have := isNoetherian_subringStage hZ (affineRing hZ T) (op i.val.val)
     exact isLocallyNoetherian_yoneda B _ hZ _ (inferInstanceAs
       (_root_.AlgebraicGeometry.IsLocallyNoetherian ((BigAffineFppf.toScheme B _ hZ).obj
-        (finsetStage hZ (affineRing hZ T) (op i.1.1)))))
+        (finsetStage hZ (affineRing hZ T) (op i.val.val)))))
   exact (isLocallyNoetherianPullbackAt_of_isLocallyNoetherian
     (ofDerivedTensorPowerProducts hfi F hF P) hYi A₀ t).congr
     fun n y => (congrFun (hχ n) _).symm

@@ -62,7 +62,7 @@ scheme of dimension at most one over a field, then `deg(L) = χ(X, 𝒬)`. The h
 below the bound `N` and its vanishing from `N` on. -/
 theorem invertibleCurveDegree_eq_eulerCharacteristic_of_shortExact_unit [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (Q : X.Modules)
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (Q : X.Modules)
     [L.IsCoherent] [(SheafOfModules.unit X.ringCatSheaf).IsCoherent] [Q.IsCoherent] (N : ℕ)
     (hfinO : ∀ n < N, FiniteDimensional k
       (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) n))
@@ -83,7 +83,7 @@ If `0 ⟶ 𝒪_X ⟶ L ⟶ 𝒬 ⟶ 0` is short exact with `L` invertible on a p
 most one over a field and `0 < χ(X, 𝒬)`, then `0 < deg(L)`. -/
 theorem invertibleCurveDegree_pos_of_eulerCharacteristic_pos_of_shortExact_unit [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] (Q : X.Modules)
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] (Q : X.Modules)
     [L.IsCoherent] [(SheafOfModules.unit X.ringCatSheaf).IsCoherent] [Q.IsCoherent] (N : ℕ)
     (hfinO : ∀ n < N, FiniteDimensional k
       (cohomologyOverField k f (SheafOfModules.unit X.ringCatSheaf) n))
@@ -123,7 +123,7 @@ theorem invertibleCurveDegree_eq_eulerCharacteristic_zeroScheme_of_isRegularSect
       eulerCharacteristic k f
         ((Scheme.Modules.pushforward (zeroScheme X L (s.eval (op ⊤))).subschemeι).obj
           ((Scheme.Modules.pullback (zeroScheme X L (s.eval (op ⊤))).subschemeι).obj L)) := by
-  have hL' : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have hL' : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   obtain ⟨hz, hex⟩ := shortExact_zeroScheme_of_isRegularSection X L s hs
   exact invertibleCurveDegree_eq_eulerCharacteristic_of_shortExact_unit k f hdim L _ N hfinO
     hfinQ hvanO hvanQ ⟨_, _, hz, hex⟩

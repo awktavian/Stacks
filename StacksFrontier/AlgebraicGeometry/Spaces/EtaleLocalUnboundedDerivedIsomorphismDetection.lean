@@ -37,6 +37,8 @@ through the cohomology sheaves, as in
 * [Stacks Project, Tag 03LU](https://stacks.math.columbia.edu/tag/03LU)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,8 +46,6 @@ open CategoryTheory CategoryTheory.Limits
 universe w w' u
 
 namespace AlgebraicGeometry.Space
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
@@ -89,17 +89,17 @@ theorem isIso_of_forall_isIso_modulePullback_pullbackFst
   exact (inferInstance : IsIso ((modulePullback B S hS q).map
     ((modulePullback B S hS (pullback.fst p (chartToSpace B S hS Y' W))).map φ)))
 
-variable [HasDerivedCategory.{w} (Modules.{u, u} B S hS T.1 T.2)]
+variable [HasDerivedCategory.{w} (Modules.{u, u} B S hS T.obj T.property)]
   [∀ W : SmallEtale B S hS Y'.obj, HasDerivedCategory.{w'}
-    (Modules.{u, u} B S hS (pullback p (chartToSpace B S hS Y' W)).1
-      (pullback p (chartToSpace B S hS Y' W)).2)]
+    (Modules.{u, u} B S hS (pullback p (chartToSpace B S hS Y' W)).obj
+      (pullback p (chartToSpace B S hS Y' W)).property)]
 
 /-- **Isomorphisms in `D(𝒪_T)` are étale local on `Y'`.** For a morphism `p : T ⟶ Y'` of algebraic
 spaces, a morphism of the unbounded derived category of `𝒪_T`-modules whose restriction to
 `T ×_{Y'} W` is invertible for every étale chart `W` of `Y'` with affine underlying scheme is
 invertible. -/
 theorem isIso_of_forall_isIso_flatModuleDerivedPullback_pullbackFst
-    {K L : DerivedCategory (Modules.{u, u} B S hS T.1 T.2)} (φ : K ⟶ L)
+    {K L : DerivedCategory (Modules.{u, u} B S hS T.obj T.property)} (φ : K ⟶ L)
     (h : ∀ W : SmallEtale B S hS Y'.obj, IsAffineChart B S hS Y'.obj W →
       IsIso ((flatModuleDerivedPullback B S hS (pullback.fst p (chartToSpace B S hS Y' W))
         (smallEtaleRingedToposHom_pullbackFst_chartToSpace_isFlat B S hS p W)).map φ)) :

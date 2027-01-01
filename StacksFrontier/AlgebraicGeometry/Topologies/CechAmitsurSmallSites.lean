@@ -169,7 +169,7 @@ public def homToRestrictFunctor (Z : Over S) (V : S.Opens)
 /-- The intersection of two opens of `S` is their fibre product among the schemes over `S`. -/
 public def isLimitMapRestrictFunctorInfPullbackCone {U V W : S.Opens} (f : U ⟶ W) (g : V ⟶ W) :
     IsLimit (S.restrictFunctor.mapCone (opensInfPullbackCone f g)) := by
-  refine (PullbackCone.isLimitMapConeEquiv (opensInfPullbackCone f g) S.restrictFunctor).2 ?_
+  refine (PullbackCone.isLimitMapConeEquiv (opensInfPullbackCone f g) S.restrictFunctor).invFun ?_
   refine PullbackCone.IsLimit.mk _ (fun s => homToRestrictFunctor s.pt (U ⊓ V) ?_)
     (fun _ => Subsingleton.elim _ _) (fun _ => Subsingleton.elim _ _)
     (fun _ _ _ _ => Subsingleton.elim _ _)

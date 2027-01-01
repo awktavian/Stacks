@@ -156,7 +156,7 @@ theorem kernelSplitBase_comp :
 
 /-- `AlgebraicGeometry.Space.kernelSplitBase_comp` on sections, in the shape the derivation of
 Stacks 02HP consumes. -/
-theorem kernelSplitBase_comp_apply (U : (SmallEtale B S hS Y.1)ᵒᵖ)
+theorem kernelSplitBase_comp_apply (U : (SmallEtale B S hS Y.obj)ᵒᵖ)
     (t : ToType ((inverseImageStructureSheaf B S hS g).obj.obj U)) :
     ((directImageInverseImageStructureSharpSection B S hS f g hg).hom.app U).hom
         (((directImageStructureSharpInverseImage B S hS f).hom.app U).hom

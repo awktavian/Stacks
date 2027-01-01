@@ -109,7 +109,7 @@ variable (B S hS) {X Y : AlgebraicSpaces B S hS}
 /-- **The identification of `g^*(A_mod)` with the module underlying `g^*A` carries the chart
 section of a section `a` of `A` to the algebra chart section of `a`.** -/
 theorem underlyingModuleAlgebraPullbackModulePullbackIso_hom_chartSection (g : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS Y.1 X.1 g.hom)
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS Y.obj X.obj g.hom)
     (a : A.right.obj.obj (op d.V)) :
     (underlyingModuleAlgebraPullbackModulePullbackIso B S hS g A).hom.val.app (op d.U)
         (modulePullbackChartSection B S hS g A.underlyingModule d a) =
@@ -126,10 +126,10 @@ theorem underlyingModuleAlgebraPullbackModulePullbackIso_hom_chartSection (g : Y
 /-- Two composites out of an inverse image of modules which agree, factor after factor, on the
 chart sections are equal. -/
 private theorem modulePullback_comp_eq_comp_of_chartSection (g : Y ⟶ X)
-    (M : Modules.{u, u} B S hS X.1 X.2) {N N' P : Modules.{u, u} B S hS Y.1 Y.2}
+    (M : Modules.{u, u} B S hS X.obj X.property) {N N' P : Modules.{u, u} B S hS Y.obj Y.property}
     (a : (modulePullback B S hS g).obj M ⟶ N) (b : N ⟶ P)
     (a' : (modulePullback B S hS g).obj M ⟶ N') (b' : N' ⟶ P)
-    (h : ∀ (e : ChartDiagram B S hS Y.1 X.1 g.hom) (s : M.val.obj (op e.V)),
+    (h : ∀ (e : ChartDiagram B S hS Y.obj X.obj g.hom) (s : M.val.obj (op e.V)),
       b.val.app (op e.U) (a.val.app (op e.U) (modulePullbackChartSection B S hS g M e s)) =
         b'.val.app (op e.U) (a'.val.app (op e.U) (modulePullbackChartSection B S hS g M e s))) :
     a ≫ b = a' ≫ b' :=
@@ -140,7 +140,7 @@ algebra.**  Along `g : Y ⟶ X`, the pullback `g^*𝒪_X ⟶ g^*(A_mod)` of the 
 followed by the identification `g^*(A_mod) ≅ (g^*A)_mod`, is the identification
 `g^*𝒪_X ≅ 𝒪_Y` followed by the structure map of `g^*A`. -/
 theorem modulePullback_map_unitToUnderlyingModule_comp (g : Y ⟶ X)
-    (A : AlgebraSheaf.{u, u} B S hS X.1 X.2) :
+    (A : AlgebraSheaf.{u, u} B S hS X.obj X.property) :
     (modulePullback B S hS g).map (AlgebraSheaf.unitToUnderlyingModule A) ≫
         (underlyingModuleAlgebraPullbackModulePullbackIso B S hS g A).hom =
       (modulePullbackUnitIso B S hS g).hom ≫

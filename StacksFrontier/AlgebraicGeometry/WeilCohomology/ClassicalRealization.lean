@@ -132,7 +132,7 @@ theorem bijective_integration_of_finrank_eq_one (X : (SmoothProjective k).FullSu
     have : b' = 0 := by
       apply (LinearMap.IsPerfPair.bijective_right p).injective
       ext a
-      obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_nonzero' _ hone).1 h1 a
+      obtain ⟨c, rfl⟩ := (finrank_eq_one_iff_of_ne_zero' _ hone).1 h1 a
       rw [LinearMap.flip_apply, map_smul, LinearMap.smul_apply, ← hint, hb, smul_zero,
         map_zero, LinearMap.zero_apply]
     rw [this, map_zero]

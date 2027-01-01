@@ -93,8 +93,8 @@ open `U` of `X` and every `i > b`. This is the upper half of
 `Stacks.Duality.Coherator.AffineAmplitudeIn`, with no condition in low degrees. -/
 def AffineAmplitudeLE (b : ℤ) (K : DerivedCategory X.Modules) : Prop :=
   ∀ (U : X.affineOpens) (i : ℤ), b < i →
-    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.1)) i).obj
-      ((derivedSectionsLocallySmall X U.1).obj K))
+    IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} Γ(X, U.val)) i).obj
+      ((derivedSectionsLocallySmall X U.val).obj K))
 
 variable (DQ : DerivedCategory X.Modules ⥤ quasiCoherentDerivedCategory X)
 
@@ -139,7 +139,7 @@ theorem hasCoheratorUpperBoundAt_of_isAffineOpen {X : Scheme.{u}} [CompactSpace 
         ((quasiCoherentι (Spec Γ(X, U))).obj ((specCoherator Γ(X, U)).obj L)) :=
     (quasiCoherentι X).mapIso (DQ.mapIso eF.symm ≪≫ (e0CR1.app L).symm)
   have := hN ((quasiCoherentι (Spec Γ(X, U))).obj ((specCoherator Γ(X, U)).obj L))
-    (fun j => ((specCoherator Γ(X, U)).obj L).2 j) b hYle
+    (fun j => ((specCoherator Γ(X, U)).obj L).property j) b hYle
   exact DerivedCategory.TStructure.t.isLE_of_iso ecomp.symm (b + N)
 
 /-! ### The inductive step -/
@@ -260,9 +260,9 @@ theorem affineAmplitudeLE_of_isLE (K : DerivedCategory X.Modules)
     (a : ℤ) (ha : K.IsLE a) : AffineAmplitudeLE X a K := by
   intro U i hi
   have h := Stacks.QuasicoherentAmplitude.isLE_obj_of_isZero X
-    (Stacks.Cohomology.sectionsFunctor X U.1) (derivedSectionsLocallySmall X U.1)
-    (derivedSectionsLocallySmallUnit X U.1) 1
-    (fun M hM p hp => isZero_rightDerivedPlus_sectionsFunctor X U.1 U.2 M hM p (by omega))
+    (Stacks.Cohomology.sectionsFunctor X U.val) (derivedSectionsLocallySmall X U.val)
+    (derivedSectionsLocallySmallUnit X U.val) 1
+    (fun M hM p hp => isZero_rightDerivedPlus_sectionsFunctor X U.val U.property M hM p (by omega))
     K hK a ha
   exact DerivedCategory.isZero_of_isLE _ (a + ((1 : ℕ) : ℤ) - 1) i (by omega)
 

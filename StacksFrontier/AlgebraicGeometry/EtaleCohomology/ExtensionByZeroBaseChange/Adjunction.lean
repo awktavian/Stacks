@@ -65,11 +65,11 @@ variable (B : AlgebraicGeometry.BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Conta
 /-- Restriction of abelian étale sheaves along the étale morphism `U ⟶ X`. -/
 public abbrev abelianRestriction :
     Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1} ⥤
-      Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         AddCommGrpCat.{u + 1} :=
   (smallEtalePostcompose B X hX U).sheafPushforwardContinuous
     AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- The *presheaf* extension by zero `j_{p!}` of an abelian étale sheaf along the étale
@@ -77,10 +77,10 @@ morphism `U ⟶ X`: the left Kan extension `V ↦ ⨁_{φ : V → U} F(V →^φ 
 presheaf along the site functor `AlgebraicGeometry.smallEtalePostcompose`, before
 sheafification. -/
 public abbrev abelianPresheafExtensionByZero :
-    Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         AddCommGrpCat.{u + 1} ⥤
       ((SmallEtale B X hX)ᵒᵖ ⥤ AddCommGrpCat.{u + 1}) :=
-  sheafToPresheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+  sheafToPresheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       AddCommGrpCat.{u + 1} ⋙
     (smallEtalePostcompose B X hX U).op.lan
 
@@ -89,13 +89,13 @@ morphism `U ⟶ X`: the sheafification of `V ↦ ⨁_{V → U} F(V → U)`, real
 pullback of the continuous site functor `AlgebraicGeometry.smallEtalePostcompose`. -/
 @[stacks 03S3 "abelian_extension_by_zero"]
 public def abelianExtensionByZero :
-    Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         AddCommGrpCat.{u + 1} ⥤
       Sheaf (SmallEtale.topology B X hX) AddCommGrpCat.{u + 1} :=
   Functor.sheafPullbackConstruction.sheafPullback
     (smallEtalePostcompose B X hX U)
     AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- **Stacks 03S3, part (2).** Extension by zero is left adjoint to restriction, which is
@@ -108,7 +108,7 @@ public def abelianExtensionByZeroAdjunction :
   Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
     (smallEtalePostcompose B X hX U)
     AddCommGrpCat.{u + 1}
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- Extension by zero is the sheafification of the presheaf extension by zero: `j_!F` is
@@ -144,23 +144,23 @@ public instance moduleSheaf_hasWeakSheafify :
 needs no colimits, so it is available in every module universe. -/
 public abbrev moduleRestriction :
     Sheaf (SmallEtale.topology B X hX) (ModuleCat.{w} Λ) ⥤
-      Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         (ModuleCat.{w} Λ) :=
   (smallEtalePostcompose B X hX U).sheafPushforwardContinuous
     (ModuleCat.{w} Λ)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- **Stacks 03S3, part (3).** Extension by zero of étale sheaves of `Λ`-modules along the
 étale morphism `U ⟶ X`. -/
 public def moduleExtensionByZero :
-    Sheaf (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    Sheaf (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
         (ModuleCat.{max (u + 1) v} Λ) ⥤
       Sheaf (SmallEtale.topology B X hX) (ModuleCat.{max (u + 1) v} Λ) :=
   Functor.sheafPullbackConstruction.sheafPullback
     (smallEtalePostcompose B X hX U)
     (ModuleCat.{max (u + 1) v} Λ)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- **Stacks 03S3, part (3).** Extension by zero of sheaves of modules is left adjoint to
@@ -173,7 +173,7 @@ public def moduleExtensionByZeroAdjunction :
   Functor.sheafPullbackConstruction.sheafAdjunctionContinuous
     (smallEtalePostcompose B X hX U)
     (ModuleCat.{max (u + 1) v} Λ)
-    (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
     (SmallEtale.topology B X hX)
 
 /-- Extension by zero of sheaves of modules is a left adjoint, hence preserves colimits. -/

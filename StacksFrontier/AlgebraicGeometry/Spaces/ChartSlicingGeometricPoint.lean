@@ -62,7 +62,7 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+  (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- **Every point of an étale chart of an algebraic space is the chart point of a small étale
 neighbourhood of a geometric point of the space.** Given an étale chart `U` of `X` and a point
@@ -72,14 +72,14 @@ neighbourhood of a geometric point of the space.** Given an étale chart `U` of 
 étale neighbourhood of the geometric point `AlgebraicGeometry.Space.geometricPointMap` of `X`
 below it, whose chart is `U` itself. -/
 theorem exists_chartGeometricPoint_chartPoint_eq (v : chartScheme U) :
-    ∃ y : GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U)),
-      chartPoint B S hS X.1 (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X U y) = v := by
+    ∃ y : GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U)),
+      chartPoint B S hS X.obj (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X U y) = v := by
   obtain ⟨y, hy⟩ := exists_geometricRepresentative B S hS
-    (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))
-    ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).symm v)
+    (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))
+    ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).symm v)
   refine ⟨y, ?_⟩
   rw [chartPoint_ofChartGeometricPoint B S hS X U y, hy]
-  exact (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj U)).apply_symm_apply v
+  exact (pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj U)).apply_symm_apply v
 
 /-- **The slicing point of Stacks 06N3, read at a geometric point of the algebraic space.** Let
 `U` be an étale chart of an algebraic space `X` whose underlying scheme `V` is nonempty and
@@ -91,8 +91,8 @@ theorem exists_chartGeometricPoint_isClosed_isRegularLocalRing_finiteSeparable
     {k : Type u} [Field k] (π : chartScheme U ⟶ Spec (.of k)) [Smooth π]
     [Nonempty (chartScheme U)] :
     ∃ (v : chartScheme U)
-      (y : GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj U))),
-      chartPoint B S hS X.1 (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X U y) = v ∧
+      (y : GeometricPoint B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj U))),
+      chartPoint B S hS X.obj (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS X U y) = v ∧
         IsClosed ({v} : Set (chartScheme U)) ∧
           IsRegularLocalRing ((chartScheme U).presheaf.stalk v) ∧
             (letI := (π.residueFieldMap v).hom.toAlgebra;

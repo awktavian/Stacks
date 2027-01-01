@@ -68,7 +68,7 @@ theorem exists_singleCover_lift (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.C
     (H : ∀ (U : BigFppfOver B S hS) (y : 𝒳.val.p.Fiber U),
       ∃ (T : B.Schemes) (m : T ⟶ U.left), Flat (B.inclusion.map m) ∧
         LocallyOfFinitePresentation (B.inclusion.map m) ∧ Surjective (B.inclusion.map m) ∧
-        ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.1),
+        ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ y.val),
           𝒳.val.p.IsHomLift
             (Over.homMk m rfl : (Over.mk (m ≫ U.hom) : BigFppfOver B S hS) ⟶ U) φ)
     {I : Type u} [Category.{u} I] [IsCofiltered I] (D : I ⥤ BigAffineFppf B S hS) (c : Cone D)
@@ -79,7 +79,7 @@ theorem exists_singleCover_lift (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.C
       (∀ (Z : BigFppfOver B S hS) (g : Z ⟶ (BigAffineFppf.inclusion B S hS).obj (D.obj i₀)),
         Sieve.ofArrows (fun _ : Unit => pullback w g) (fun _ => pullback.snd w g) ∈
           BigFppfOver.topology B S hS Z) ∧
-      ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ x.1),
+      ∃ (z : 𝒲.val.obj) (φ : (CatFiberedInGroupoids.homFunctor a).obj z ⟶ x.val),
         𝒳.val.p.IsHomLift
           (pullback.snd w ((BigAffineFppf.inclusion B S hS).map (c.π.app i₀))) φ := by
   classical
@@ -124,7 +124,7 @@ theorem exists_singleCover_lift (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.C
   let G : Ws ⟶ B.inclusion.obj T' := Sigma.desc fun k => B.inclusion.map (g k)
   have hG : G ≫ B.inclusion.map m = fW := by
     refine Sigma.hom_ext _ _ fun k => ?_
-    rw [Sigma.ι_desc_assoc, ← B.inclusion.map_comp, hg k, Sigma.ι_desc]
+    rw [Sigma.ι_comp_desc_assoc, ← B.inclusion.map_comp, hg k, Sigma.ι_comp_desc]
   -- Descend the single morphism to a stage over `i`.
   let D' : Over i ⥤ Scheme.{u} := Over.forget i ⋙ D ⋙ affSch
   let c' : Cone D' := (affSch.mapCone c).whisker (Over.forget i)
@@ -202,11 +202,11 @@ theorem exists_singleCover_lift (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.C
       rfl
     let k : P ⟶ (Over.mk (m ≫ T.hom) : BigFppfOver B S hS) :=
       Over.homMk kl (by
-        show kl ≫ m ≫ T.hom = P.hom
+        change kl ≫ m ≫ T.hom = P.hom
         rw [← Category.assoc, hkl, Over.w π₂])
     have hk : k ≫ (Over.homMk m rfl : (Over.mk (m ≫ T.hom) : BigFppfOver B S hS) ⟶ T) = π₂ :=
       Over.OverMorphism.ext hkl
-    let : 𝒲.val.p.IsFibered := 𝒲.2.isFibered
+    let : 𝒲.val.p.IsFibered := 𝒲.property.isFibered
     have hz : 𝒲.val.p.obj z = (Over.mk (m ≫ T.hom) : BigFppfOver B S hS) := by
       have h1 := Functor.congr_obj (CatFiberedInGroupoids.homFunctor_comp_p a) z
       exact h1.symm.trans (IsHomLift.domain_eq 𝒳.val.p

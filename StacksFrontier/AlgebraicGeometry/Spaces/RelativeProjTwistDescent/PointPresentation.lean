@@ -397,7 +397,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- A compatibility may be rewritten along an equality of its first transition. -/
 theorem transitionCommutes_of_eq_left {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G : Modules.{u, u} B S hS U.1 U.2}
+    {F G : Modules.{u, u} B S hS U.obj U.property}
     {α α' : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F}
     {β : (modulePullback B S hS a).obj G ⟶ (modulePullback B S hS b).obj G} {g : F ⟶ G}
     (e : α = α') (h : TransitionCommutes B S hS α β g) : TransitionCommutes B S hS α' β g :=
@@ -405,7 +405,7 @@ theorem transitionCommutes_of_eq_left {U V : AlgebraicSpaces B S hS} {a b : V �
 
 /-- A compatibility may be rewritten along an equality of its morphism of modules. -/
 theorem transitionCommutes_of_eq_right {U V : AlgebraicSpaces B S hS} {a b : V ⟶ U}
-    {F G : Modules.{u, u} B S hS U.1 U.2}
+    {F G : Modules.{u, u} B S hS U.obj U.property}
     {α : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F}
     {β : (modulePullback B S hS a).obj G ⟶ (modulePullback B S hS b).obj G} {g g' : F ⟶ G}
     (e : g = g') (h : TransitionCommutes B S hS α β g) : TransitionCommutes B S hS α β g' :=

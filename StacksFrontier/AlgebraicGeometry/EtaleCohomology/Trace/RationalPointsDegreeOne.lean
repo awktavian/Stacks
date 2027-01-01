@@ -108,12 +108,12 @@ theorem isClosed_and_residueDegree_eq_one [Finite k] (x : X) (σ : residueEmbedd
 
 /-- **`X(k)` is the set of closed points of residue degree one.** -/
 def rationalPointsEquivDegreeOne [Finite k] :
-    rationalPoints f ≃ {x : closedPoints X // residueDegree f x.1 = 1} :=
+    rationalPoints f ≃ {x : closedPoints X // residueDegree f x.val = 1} :=
   (rationalPointsEquivFieldValuedPoints f).trans ((fieldValuedPointsEquiv f k).trans
     { toFun := fun c => ⟨⟨c.1, (isClosed_and_residueDegree_eq_one f c.1 c.2).1⟩,
         (isClosed_and_residueDegree_eq_one f c.1 c.2).2⟩
-      invFun := fun x => ⟨x.1.1, (Nat.card_eq_one_iff_unique.mp
-        (natCard_residueEmbeddings_self f x.1.1 x.2)).2.some⟩
+      invFun := fun x => ⟨x.val.val, (Nat.card_eq_one_iff_unique.mp
+        (natCard_residueEmbeddings_self f x.val.val x.property)).2.some⟩
       left_inv := fun c => by
         have := (Nat.card_eq_one_iff_unique.mp (natCard_residueEmbeddings_self f c.1
           (isClosed_and_residueDegree_eq_one f c.1 c.2).2)).1
@@ -123,23 +123,24 @@ def rationalPointsEquivDegreeOne [Finite k] :
 /-- The closed point of degree one corresponding to a rational point is the point it hits, the
 first component of `Scheme.SpecToEquivOfField`. -/
 theorem rationalPointsEquivDegreeOne_apply [Finite k] (y : rationalPoints f) :
-    ((rationalPointsEquivDegreeOne f y).1.1 : X) = (Scheme.SpecToEquivOfField k X y.1).1 :=
+    ((rationalPointsEquivDegreeOne f y).val.val : X) = (Scheme.SpecToEquivOfField k X y.val).1 :=
   rfl
 
 /-- Over a finite field, a scheme of finite type has finitely many rational points. -/
 theorem finite_rationalPoints [Finite k] [QuasiCompact f] : Finite (rationalPoints f) :=
-  have : Finite {x : closedPoints X // residueDegree f x.1 = 1} :=
-    ((finite_setOf_closedPoints_residueDegree_le f 1).subset fun _ hx => le_of_eq hx).to_subtype
+  have : Finite {x : closedPoints X // residueDegree f x.val = 1} :=
+    ((finite_setOf_closedPoints_residueDegree_le f 1).subset
+      (t := {x : closedPoints X | residueDegree f x.val = 1}) fun _ hx => le_of_eq hx).to_subtype
   Finite.of_equiv _ (rationalPointsEquivDegreeOne f).symm
 
 /-- **A sum over the closed points of degree one is a sum over `X(k)`.** -/
 theorem finsum_residueDegree_eq_one_eq_sum {M : Type*} [AddCommMonoid M] [Finite k]
     [Fintype (rationalPoints f)] (g : closedPoints X → M) :
-    ∑ᶠ (x : closedPoints X) (_ : residueDegree f x.1 = 1), g x =
-      ∑ y : rationalPoints f, g (rationalPointsEquivDegreeOne f y).1 := by
-  have : Fintype {x : closedPoints X // residueDegree f x.1 = 1} :=
+    ∑ᶠ (x : closedPoints X) (_ : residueDegree f x.val = 1), g x =
+      ∑ y : rationalPoints f, g (rationalPointsEquivDegreeOne f y).val := by
+  have : Fintype {x : closedPoints X // residueDegree f x.val = 1} :=
     Fintype.ofEquiv _ (rationalPointsEquivDegreeOne f)
   rw [← finsum_subtype_eq_finsum_cond, finsum_eq_sum_of_fintype]
-  exact (Equiv.sum_comp (rationalPointsEquivDegreeOne f) (fun x => g x.1)).symm
+  exact (Equiv.sum_comp (rationalPointsEquivDegreeOne f) (fun x => g x.val)).symm
 
 end Stacks.EtaleCohomology

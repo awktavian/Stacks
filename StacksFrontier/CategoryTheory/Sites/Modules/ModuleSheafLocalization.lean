@@ -184,7 +184,7 @@ def sectionwiseLocalizationLift (can : M ⟶ L)
     simp only [ModuleCat.hom_comp]
     apply IsLocalizedModule.ext (S.obj U) ((can.app U).hom)
     · exact fun s ↦ (Module.End.isUnit_iff _).2
-        (hN V ⟨(X.O.obj.map f).hom s, S.map f s.2⟩)
+        (hN V ⟨(X.O.obj.map f).hom s, S.map f s.property⟩)
     · ext x
       simp only [LinearMap.comp_apply]
       rw [← PresheafOfModules.naturality_apply can f x]

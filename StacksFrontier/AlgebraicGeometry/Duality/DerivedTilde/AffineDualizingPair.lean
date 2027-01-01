@@ -92,7 +92,7 @@ def affineDerivedTensorIsoOfKFlatStandard
       ((tilde.functor R).mapDerivedCategoryFactors.app P') ≪≫
     (derivedTensorAsSiteDatum (Spec R).sheaf).comparison _ _
       (kFlat_tilde P hP) (kFlat_tilde P' hP') ≪≫
-    DerivedCategory.Q.mapIso (affineTensorComplexIso R P P').1.symm ≪≫
+    DerivedCategory.Q.mapIso (affineTensorComplexIso R P P').val.symm ≪≫
     ((tilde.functor R).mapDerivedCategoryFactors.app (P ⊗ P')).symm ≪≫
     (Stacks.Duality.derivedTildeStructureSheafModules R).mapIso
       ((canonicalDerivedTensorProduct (R : Type u)).comparison P P' hP hP').symm

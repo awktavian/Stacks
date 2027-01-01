@@ -48,8 +48,8 @@ theorem hasResolutionProperty_limitAlgebraicSpace_of_stage (i : I)
     (hqc : IsQuasiCompactSpace B S hS (D.obj i))
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i))
     (hres : HasResolutionProperty.{u, u} B S hS (D.obj i) (hD i)) :
-    HasResolutionProperty.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2 :=
+    HasResolutionProperty.{u, u} B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property :=
   hasResolutionProperty_source_of_isAffineHom hZ
     (limitProjection B S hS D hSize hHomSize hD hAffine i)
     (isAffineHom_limitπ B S hS D hSize hHomSize hAffine i) hqc hqs hres
@@ -57,16 +57,16 @@ theorem hasResolutionProperty_limitAlgebraicSpace_of_stage (i : I)
 /-- The limit of a system of quasi-compact algebraic spaces is quasi-compact. -/
 theorem isQuasiCompactSpace_limitAlgebraicSpace
     (hqc : ∀ i, IsQuasiCompactSpace B S hS (D.obj i)) :
-    IsQuasiCompactSpace B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1 :=
+    IsQuasiCompactSpace B S hS (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj :=
   isQuasiCompactSpace_limit B S hS D hSize hHomSize hD hAffine hqc
 
 /-- The limit of the system is quasi-separated when some stage is. -/
 theorem isAbsolutelyQuasiSeparated_limitAlgebraicSpace (i : I)
     (hqs : IsAbsolutelyQuasiSeparated B S hS hZ (D.obj i)) :
     IsAbsolutelyQuasiSeparated B S hS hZ
-      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).1 :=
+      (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).obj :=
   isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS hZ
-    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).2 hqs
+    (limitAlgebraicSpace B S hS D hSize hHomSize hD hAffine).property hqs
     (isQuasiSeparated_of_isAffineHom_hom (limitProjection B S hS D hSize hHomSize hD hAffine i)
       (isAffineHom_limitπ B S hS D hSize hHomSize hAffine i))
 

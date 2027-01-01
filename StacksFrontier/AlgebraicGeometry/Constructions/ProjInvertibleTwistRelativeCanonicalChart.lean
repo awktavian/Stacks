@@ -75,7 +75,7 @@ theorem existsUnique_relativeTwistIso_trivializesPower :
     chart_comp_relativeTwistIso_hom_of_trivializesPower L 𝒜 hV hx,
     relativeTwistIso_hom_comp_toBase L 𝒜⟩, fun e he => ?_⟩
   refine (existsUnique_relativeTwistIsoOver L 𝒜).unique
-    ⟨fun V => he.1 V V.2.1 (basisSection L V) (basisSection_trivializesPower L V), he.2⟩
+    ⟨fun V => he.1 V V.property.1 (basisSection L V) (basisSection_trivializesPower L V), he.2⟩
     ⟨fun V => chart_comp_relativeTwistIso_hom L 𝒜 V, relativeTwistIso_hom_comp_toBase L 𝒜⟩
 
 end Stacks.AlgebraicGeometry.RelativeInvertibleTwist

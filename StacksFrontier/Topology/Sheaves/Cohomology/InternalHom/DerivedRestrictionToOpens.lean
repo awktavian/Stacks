@@ -92,7 +92,6 @@ universe u
 attribute [local instance] HasDerivedCategory.standard
 
 attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
   CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
@@ -139,18 +138,28 @@ def derivedSheafHomRestrictionIso (K L : DerivedCategory (StructureSheafModules 
     ‹PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)›
   exact (RingedSite.derivedHomRestriction (ringedSite Rc) U).iso K L
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
+    [HasSheafify ((Opens.grothendieckTopology X).over U) AddCommGrpCat.{u}]
+    [PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)] in
 /-- The restriction functor along the ringed-site structure sheaf preserves finite limits; the two
 structure sheaves agree up to commutativity forgetting. -/
-private instance preservesFiniteLimits_overFunctor_ringSheaf :
+private theorem preservesFiniteLimits_overFunctor_ringSheaf :
     PreservesFiniteLimits
       (SheafOfModules.overFunctor.{u} (Tensor.ringSheaf (ringedSite Rc).O) U) :=
   ‹PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)›
 
+attribute [local instance] Stacks.SheafOfModules.preservesFiniteLimits_overFunctor_ringSheaf
+
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{u}]
+    [HasSheafify ((Opens.grothendieckTopology X).over U) AddCommGrpCat.{u}]
+    [PreservesFiniteLimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)] in
 /-- The restriction functor along the ringed-site structure sheaf preserves finite colimits. -/
-private instance preservesFiniteColimits_overFunctor_ringSheaf :
+private theorem preservesFiniteColimits_overFunctor_ringSheaf :
     PreservesFiniteColimits
       (SheafOfModules.overFunctor.{u} (Tensor.ringSheaf (ringedSite Rc).O) U) :=
   ‹PreservesFiniteColimits (SheafOfModules.overFunctor.{u} (structureSheaf Rc) U)›
+
+attribute [local instance] Stacks.SheafOfModules.preservesFiniteColimits_overFunctor_ringSheaf
 
 /-- The comparison of Stacks 08DL is natural in the contravariant variable: restricting the map
 `RSheafHom(K, L) ⟶ RSheafHom(K', L)` induced by `f : K' ⟶ K` gives the map induced by `f|_U`. -/

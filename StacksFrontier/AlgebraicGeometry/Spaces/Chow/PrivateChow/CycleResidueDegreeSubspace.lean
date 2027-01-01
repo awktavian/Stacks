@@ -48,14 +48,15 @@ variable (D : BaseSpaceDimensionSituation.{u})
 /-- A cycle on an algebraic space with quasi-compact space of points has finite support. -/
 theorem finite_support_of_compactSpace (sX : X ⟶ D.space) (k : ℤ)
     [CompactSpace (points D.site D.base D.base_mem X)] (α : CycleGroup D sX k) :
-    (Function.support α.1).Finite := by
-  refine (α.2.1.finite_nonempty_of_compact).subset fun Z hZ => ?_
-  have hZ' : α.1 Z ≠ 0 := hZ
+    (Function.support α.val).Finite := by
+  refine (α.property.1.finite_nonempty_of_compact).subset fun Z hZ => ?_
+  have hZ' : α.val Z ≠ 0 := hZ
   have : IrreducibleSpace (points D.site D.base D.base_mem Z.subspace.toFunctor) :=
     Z.isIntegralSpace.2.2
   obtain ⟨z⟩ : Nonempty (points D.site D.base D.base_mem Z.subspace.toFunctor) := inferInstance
-  show (if α.1 Z = 0 then ∅ else subspacePointSet D.site D.base D.base_mem X Z.subspace).Nonempty
-  rw [if_neg hZ']
+  change (if α.val Z =
+      0 then ∅ else subspacePointSet D.site D.base D.base_mem X Z.subspace).Nonempty
+  rw [ite_eq_right hZ']
   exact ⟨_, z, rfl⟩
 
 /-- The residue degree along the composite of the inclusion of an integral closed subspace
@@ -77,7 +78,7 @@ theorem cycleResidueDegree_ι_comp (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY :
     have hmono : Mono (residueFieldMorphism D.site D.base D.base_mem Z.subspace.toFunctor hdecZ z ≫
         Z.subspace.ι) := by
       have := (residueFieldRepresentative D.site D.base D.base_mem Z.subspace.toFunctor hdecZ
-        z).2.2
+        z).property.2
       exact mono_comp _ _
     have hiso := (isIso_residueFieldHom_iff_mono D.site D.base D.base_mem Z.subspace.toFunctor X
       hX.1 hdecZ hdecX Z.subspace.ι z).2 hmono
@@ -85,10 +86,10 @@ theorem cycleResidueDegree_ι_comp (sX : X ⟶ D.space) (hX : D.IsGood sX) (sY :
       (CommRingCat.ofHom (residueFieldHom D.site D.base D.base_mem Z.subspace.toFunctor X hX.1
         hdecZ hdecX Z.subspace.ι z))
     let := residueFieldAlgebra D.site D.base D.base_mem hX.1 hdecZ hdecX Z.subspace.ι z
-    show Module.finrank _ _ = 1
+    change Module.finrank _ _ = 1
     rw [← (AlgEquiv.ofBijective (Algebra.ofId _ _) hbij).toLinearEquiv.finrank_eq,
       Module.finrank_self]
-  show residueFieldDegreeAt D.site D.base D.base_mem hY.1 hdecZ hdecY (Z.subspace.ι ≫ p) z =
+  change residueFieldDegreeAt D.site D.base D.base_mem hY.1 hdecZ hdecY (Z.subspace.ι ≫ p) z =
     residueFieldDegreeAt D.site D.base D.base_mem hY.1 hdecX hdecY p _
   rw [hcomp, hone, one_mul]
 

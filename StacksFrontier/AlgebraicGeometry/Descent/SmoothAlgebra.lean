@@ -61,7 +61,7 @@ scalar extension `R → κ(p)`.
 
 Separability of an arbitrary extension of a perfect field, which is what Lemma 00TV needs at
 the primes of a regular algebra over an algebraically closed field, is
-`Algebra.isSeparableExtension_of_perfectField`: it is `Algebra.IsSeparableExtension`,
+`Algebra.isTranscendentalSeparable_of_perfectField`: it is `Algebra.IsTranscendentalSeparable`,
 Definition 030O (2), and holds because every finitely generated subextension of a perfect field
 is separably generated.
 
@@ -105,7 +105,7 @@ local ring into smoothness at the corresponding prime. -/
 theorem smooth_of_isRegularRing (k S : Type*) [Field k] [PerfectField k] [CommRing S] [Algebra k S]
     [Algebra.FinitePresentation k S] [IsRegularRing S] : Algebra.Smooth k S := by
   refine ⟨Algebra.smoothLocus_eq_univ_iff.mp (Set.eq_univ_iff_forall.mpr fun x ↦ ?_), ‹_›⟩
-  have := Algebra.isSeparableExtension_of_perfectField k x.asIdeal.ResidueField
+  have := Algebra.isTranscendentalSeparable_of_perfectField k x.asIdeal.ResidueField
   exact (Algebra.isSmoothAt_iff_isRegularLocalRing x.asIdeal (Localization.AtPrime x.asIdeal)).mpr
     inferInstance
 
@@ -185,7 +185,7 @@ private theorem formallySmooth_tensorProduct {R A B : Type u} [CommRing R] [Comm
   have : IsScalarTower T (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun t =>
     ((Algebra.TensorProduct.map (AlgHom.id T T) (IsScalarTower.toAlgHom R A B)).commutes t).symm
   have : IsScalarTower A (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun a => by
-    show (1 : T) ⊗ₜ[R] (algebraMap A B a) =
+    change (1 : T) ⊗ₜ[R] (algebraMap A B a) =
       Algebra.TensorProduct.map (AlgHom.id T T) (IsScalarTower.toAlgHom R A B) (1 ⊗ₜ[R] a)
     simp
   have : IsScalarTower R (T ⊗[R] A) (T ⊗[R] B) := .of_algebraMap_eq fun r => by
@@ -198,7 +198,7 @@ private theorem formallySmooth_tensorProduct {R A B : Type u} [CommRing R] [Comm
   have : Module.FaithfullyFlat (T ⊗[R] A) (T ⊗[R] B) :=
     Module.FaithfullyFlat.of_linearEquiv (T ⊗[R] A) ((T ⊗[R] A) ⊗[A] B)
       (Algebra.IsPushout.equiv A (T ⊗[R] A) B (T ⊗[R] B)).symm.toLinearEquiv
-  exact (smooth_of_faithfullyFlat_of_field (k := T) (A := T ⊗[R] A) (B := T ⊗[R] B)).1
+  exact (smooth_of_faithfullyFlat_of_field (k := T) (A := T ⊗[R] A) (B := T ⊗[R] B)).formallySmooth
 
 /-- **Descent of smoothness along a faithfully flat algebra of finite presentation.** Let
 `R → A → B` be ring maps with `B` faithfully flat and of finite presentation over `A`. If `B` is

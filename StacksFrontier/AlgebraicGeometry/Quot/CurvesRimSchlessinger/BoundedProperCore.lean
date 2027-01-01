@@ -139,7 +139,7 @@ private abbrev ProperCore (U : B.Schemes) :=
 private abbrev BoundedProperCore (U : B.Schemes) :=
   (show ObjectProperty (ProperCore B hZ U) from fun X =>
     Space.HasRelativeDimensionLE 1 B integerBase hZ
-      X.1.obj.hom.hom).FullSubcategory
+      X.obj.obj.hom.hom).FullSubcategory
 
 private noncomputable def curveFiberToBoundedProperCoreMap (U : B.Schemes)
     {Z Z' : (curvesProjection B hZ).Fiber U} (α : Z ⟶ Z') :
@@ -217,11 +217,11 @@ private theorem curveFiberToBoundedProperCore_full (U : B.Schemes) :
     intro Z Z' α
     let e := curveFiberAsProperOver_iso B hZ Z
     let e' := curveFiberAsProperOver_iso B hZ Z'
-    let : IsIso α.1.1 := (MorphismProperty.isomorphisms.iff α.1.1).mp α.1.2
+    let : IsIso α.hom.hom := (MorphismProperty.isomorphisms.iff α.hom.hom).mp α.hom.property
     let αover : (curveFiberAsProperOver B hZ Z).obj ⟶
         (curveFiberAsProperOver B hZ Z').obj :=
-      (ObjectProperty.ι _).map α.1.1
-    let : IsIso αover := Functor.map_isIso (ObjectProperty.ι _) α.1.1
+      (ObjectProperty.ι _).map α.hom.hom
+    let : IsIso αover := Functor.map_isIso (ObjectProperty.ι _) α.hom.hom
     let mIso := e.symm ≪≫ asIso αover ≪≫ e'
     let m := mIso.hom
     let : IsIso m := mIso.isIso_hom
@@ -432,9 +432,9 @@ private theorem curveFiberToBoundedProperCore_essSurj (U : B.Schemes) :
   constructor
   intro X
   let Z : Space.FpFlatProperOver B integerBase hZ
-      (siteLift B hZ U) := X.1.obj
+      (siteLift B hZ U) := X.obj.obj
   let hDim : Space.HasRelativeDimensionLE 1 B integerBase hZ
-      Z.obj.hom.hom := X.2
+      Z.obj.hom.hom := X.property
   refine ⟨curveFiberOfProperOver B hZ Z hDim, ?_⟩
   exact ⟨by
     simpa [Z, hDim, BoundedProperCore] using

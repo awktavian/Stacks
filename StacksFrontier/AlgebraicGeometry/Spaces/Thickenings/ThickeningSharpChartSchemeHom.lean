@@ -92,24 +92,24 @@ universe u
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
+  {X W : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
 
 /-- **The map of global regular functions of an affine étale chart of `W` attached to a
 morphism `a : 𝒪_W ⟶ (i ≫ c)_*(i^{-1}𝒪_X)` of sheaves of rings**, as a morphism of
 `CommRingCat`: the structure sheaf of the small étale site is global regular functions on the
 charts, so `AlgebraicGeometry.Space.thickeningLiftChartAppTop` is already a map of the global
 regular functions of the two charts, and this records it at that spelling. -/
-noncomputable def thickeningLiftChartHomAppTop (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+noncomputable def thickeningLiftChartHomAppTop (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op) :
-    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V),
+    Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V),
         (⊤ : ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS W.1).obj V)).Opens)) ⟶
+          ((SmallEtale.toOver B S hS W.obj).obj V)).Opens)) ⟶
       Γ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.1).obj j.right.unop),
+          ((SmallEtale.toOver B S hS X.obj).obj j.right.unop),
         (⊤ : ((BigFppfOver.toScheme B S hS).obj
-          ((SmallEtale.toOver B S hS X.1).obj j.right.unop)).Opens)) :=
+          ((SmallEtale.toOver B S hS X.obj).obj j.right.unop)).Opens)) :=
   CommRingCat.ofHom (thickeningLiftChartAppTop B S hS Z hZ c a V j)
 
 /-- **The morphism of schemes `V' ⟶ V` attached to a morphism
@@ -117,22 +117,22 @@ noncomputable def thickeningLiftChartHomAppTop (hZ : IsThickening B S hS X Z.1) 
 above `X ×_W V`, for `V` an affine étale chart of `W`:** the morphism into the affine scheme `V`
 whose map of global regular functions is
 `AlgebraicGeometry.Space.thickeningLiftChartAppTop`. -/
-noncomputable def thickeningLiftChartHom (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+noncomputable def thickeningLiftChartHom (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))] :
-    (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.1).obj j.right.unop) ⟶
-      (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V) :=
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))] :
+    (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS X.obj).obj j.right.unop) ⟶
+      (BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V) :=
   Stacks.Thickenings.homOfAppTop (thickeningLiftChartHomAppTop B S hS Z hZ c a V j)
 
 /-- The attached morphism of charts acts on regular functions as the given map. -/
 @[simp]
-theorem thickeningLiftChartHom_appTop (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+theorem thickeningLiftChartHom_appTop (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))] :
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))] :
     (thickeningLiftChartHom B S hS Z hZ c a V j).appTop =
       thickeningLiftChartHomAppTop B S hS Z hZ c a V j :=
   Stacks.Thickenings.homOfAppTop_appTop _
@@ -142,9 +142,9 @@ the one `c` induces**, `AlgebraicGeometry.Space.chartBaseChangeMap`: both act on
 functions as pullback along it, and a morphism into an affine scheme is determined by its map of
 regular functions. -/
 theorem thickeningLiftChartHom_structureSharpThroughThickening
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W) (V : SmallEtale B S hS W.1)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W) (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))] :
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))] :
     thickeningLiftChartHom B S hS Z hZ c
           (structureSharpThroughThickening B S hS Z c) V j =
       (BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS c V j) :=
@@ -167,28 +167,28 @@ every chart it identifies `a` with the comorphism of `c` read through the thicke
 per-chart because the affineness is an instance argument, and a consumer supplies it one chart
 at a time. -/
 theorem thickeningLiftChartAppTop_eq_of_thickeningLiftChartHom_eq
-    (hZ : IsThickening B S hS X Z.1) (c : X ⟶ W)
+    (hZ : IsThickening B S hS X Z.val) (c : X ⟶ W)
     (a : structureRingSheaf B S hS W ⟶ thickeningLiftRingSheaf B S hS Z c)
-    (V : SmallEtale B S hS W.1)
+    (V : SmallEtale B S hS W.obj)
     (j : StructuredArrow (op (chartBaseChange B S hS c V)) (comparisonFunctor B S hS X).op)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V))]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V))]
     (h : thickeningLiftChartHom B S hS Z hZ c a V j =
       (BigFppfOver.toScheme B S hS).map (chartBaseChangeMap B S hS c V j)) :
     thickeningLiftChartAppTop B S hS Z hZ c a V j = chartPullbackRingHom B S hS c V j :=
   congrArg
-    (fun m : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.1).obj V),
+    (fun m : Γ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS W.obj).obj V),
           (⊤ : ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS W.1).obj V)).Opens)) ⟶
+            ((SmallEtale.toOver B S hS W.obj).obj V)).Opens)) ⟶
         Γ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS X.1).obj j.right.unop),
+            ((SmallEtale.toOver B S hS X.obj).obj j.right.unop),
           (⊤ : ((BigFppfOver.toScheme B S hS).obj
-            ((SmallEtale.toOver B S hS X.1).obj j.right.unop)).Opens)) ↦ m.hom)
+            ((SmallEtale.toOver B S hS X.obj).obj j.right.unop)).Opens)) ↦ m.hom)
     ((thickeningLiftChartHom_appTop B S hS Z hZ c a V j).symm.trans
       (congrArg
         (fun m : (BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS X.1).obj j.right.unop) ⟶
+              ((SmallEtale.toOver B S hS X.obj).obj j.right.unop) ⟶
             (BigFppfOver.toScheme B S hS).obj
-              ((SmallEtale.toOver B S hS W.1).obj V) ↦ m.appTop) h))
+              ((SmallEtale.toOver B S hS W.obj).obj V) ↦ m.appTop) h))
 
 end AlgebraicGeometry.Space
 

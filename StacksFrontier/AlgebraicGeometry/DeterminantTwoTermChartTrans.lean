@@ -63,39 +63,40 @@ identifications of the chart complexes is
 `AlgebraicGeometry.DeterminantTwoTerm.sourceComplexRestrictionIso_trans`. -/
 theorem chartDetModuleIso_trans (L : PerfectTwoTermAmplitude X) {V V' W : X.affineOpens}
     (h : V ≤ V') (h' : V' ≤ W) :
-    letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V'.1 : X.Opens)) :=
+    letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V'.val : X.Opens)) :=
       (affineRestriction X h').hom.toAlgebra
-    letI : Algebra Γ(X, (V'.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+    letI : Algebra Γ(X, (V'.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
       (affineRestriction X h).hom.toAlgebra
-    letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+    letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
       (affineRestriction X (h.trans h')).hom.toAlgebra
-    haveI : IsScalarTower Γ(X, (W.1 : X.Opens)) Γ(X, (V'.1 : X.Opens))
-        Γ(X, (V.1 : X.Opens)) :=
+    haveI : IsScalarTower Γ(X, (W.val : X.Opens)) Γ(X, (V'.val : X.Opens))
+        Γ(X, (V.val : X.Opens)) :=
       IsScalarTower.of_algebraMap_eq fun r =>
         (RingHom.congr_fun (affineRestriction_hom_comp h h') r).symm
-    haveI : Module.Flat Γ(X, (W.1 : X.Opens)) Γ(X, (V'.1 : X.Opens)) :=
-      V'.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h')
-    haveI : Module.Flat Γ(X, (V'.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
-      V.2.moduleFlat_presheaf_map V'.2 (AffineOpensGlue.coe_le_coe h)
-    haveI : Module.Flat Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
-      V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe (h.trans h'))
+    haveI : Module.Flat Γ(X, (W.val : X.Opens)) Γ(X, (V'.val : X.Opens)) :=
+      V'.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h')
+    haveI : Module.Flat Γ(X, (V'.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
+      V.property.moduleFlat_presheaf_map V'.property (AffineOpensGlue.coe_le_coe h)
+    haveI : Module.Flat Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
+      V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe (h.trans h'))
     (chartDetModuleIso L h).toLinearMap ∘ₗ
-        LinearMap.baseChange Γ(X, (V.1 : X.Opens)) (chartDetModuleIso L h').toLinearMap ∘ₗ
-        (cancelBaseChange Γ(X, (W.1 : X.Opens)) Γ(X, (V'.1 : X.Opens)) Γ(X, (V.1 : X.Opens))
-            Γ(X, (V.1 : X.Opens))
-            (((det Γ(X, (W.1 : X.Opens))).obj
+        LinearMap.baseChange Γ(X, (V.val : X.Opens)) (chartDetModuleIso L h').toLinearMap ∘ₗ
+        (cancelBaseChange Γ(X, (W.val : X.Opens)) Γ(X, (V'.val : X.Opens)) Γ(X, (V.val : X.Opens))
+            Γ(X, (V.val : X.Opens))
+            (((det Γ(X, (W.val : X.Opens))).obj
               ⟨chartComplex L W⟩).of.obj : Type u)).symm.toLinearMap =
       (chartDetModuleIso L (h.trans h')).toLinearMap :=
   detBaseChangeIso_trans (affineRestriction X h').hom (affineRestriction X h).hom
     (affineRestriction X (h.trans h')).hom (affineRestriction_hom_comp h h')
-    (V'.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h'))
-    (V.2.moduleFlat_presheaf_map V'.2 (AffineOpensGlue.coe_le_coe h))
-    (V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe (h.trans h')))
+    (V'.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h'))
+    (V.property.moduleFlat_presheaf_map V'.property (AffineOpensGlue.coe_le_coe h))
+    (V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe (h.trans h')))
     (chartComplex L W) (chartComplex L V') (chartComplex L V)
-    (sourceComplexRestrictionIso V'.2 W.2 (AffineOpensGlue.coe_le_coe h') L)
-    (sourceComplexRestrictionIso V.2 V'.2 (AffineOpensGlue.coe_le_coe h) L)
-    (sourceComplexRestrictionIso V.2 W.2 (AffineOpensGlue.coe_le_coe (h.trans h')) L)
-    (sourceComplexRestrictionIso_trans V.2 V'.2 W.2 (AffineOpensGlue.coe_le_coe h)
+    (sourceComplexRestrictionIso V'.property W.property (AffineOpensGlue.coe_le_coe h') L)
+    (sourceComplexRestrictionIso V.property V'.property (AffineOpensGlue.coe_le_coe h) L)
+    (sourceComplexRestrictionIso V.property W.property (AffineOpensGlue.coe_le_coe (h.trans h')) L)
+    (sourceComplexRestrictionIso_trans V.property V'.property W.property
+        (AffineOpensGlue.coe_le_coe h)
       (AffineOpensGlue.coe_le_coe h') L)
 
 /-! ### The structural comparisons along a chain of two inclusions -/
@@ -106,7 +107,7 @@ back along `Spec ρ_{V,W}`: the composition isomorphism of
 `AlgebraicGeometry.Scheme.Modules.pullback` at the factorisation
 `AlgebraicGeometry.DeterminantTwoTerm.specMap_chartRestriction_comp`. -/
 def chartSpecPullbackCompIso {V V' W : X.affineOpens} (h : V ≤ V') (h' : V' ≤ W)
-    (M : (Spec Γ(X, (W.1 : X.Opens))).Modules) :
+    (M : (Spec Γ(X, (W.val : X.Opens))).Modules) :
     (Scheme.Modules.pullback (Spec.map (affineRestriction X h))).obj
         ((Scheme.Modules.pullback (Spec.map (affineRestriction X h'))).obj M) ≅
       (Scheme.Modules.pullback (Spec.map (affineRestriction X (h.trans h')))).obj M :=
@@ -129,13 +130,14 @@ factorisations of the pullback along `V ⟶ W ⟶ Spec Γ(X, W)` and along
 def chartDetPullbackIso (L : PerfectTwoTermAmplitude X) {V W : X.affineOpens} (h : V ≤ W) :
     (Scheme.Modules.pullback (X.homOfLE (AffineOpensGlue.coe_le_coe h))).obj (chartDet L W) ≅
       chartDet L V :=
-  (Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h)) W.2.isoSpec.hom).app
+  (Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h))
+      W.property.isoSpec.hom).app
       (chartDetSpec L W) ≪≫
     (Scheme.Modules.pullbackCongr (isoSpec_hom_specMap_chartRestriction h).symm).app
       (chartDetSpec L W) ≪≫
-    ((Scheme.Modules.pullbackComp V.2.isoSpec.hom (Spec.map (affineRestriction X h))).app
+    ((Scheme.Modules.pullbackComp V.property.isoSpec.hom (Spec.map (affineRestriction X h))).app
       (chartDetSpec L W)).symm ≪≫
-    (Scheme.Modules.pullback V.2.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h)
+    (Scheme.Modules.pullback V.property.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h)
 
 end AlgebraicGeometry.DeterminantTwoTerm
 

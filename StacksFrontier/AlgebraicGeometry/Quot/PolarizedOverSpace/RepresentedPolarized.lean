@@ -71,7 +71,7 @@ structure IsRepresentedPolarized (X : Pseudofunctor.CoGrothendieck (arrowModules
   quasicoherent : SheafOfModules.IsQuasicoherentOnSite X.fiber
   invertible : SheafOfModules.IsInvertible
     ((BigFppfOver.toScheme B integerBase (hZ B)).obj X.base.left).presheaf
-    ((BigFppfOver.toScheme B integerBase (hZ B)).obj X.base.left).ringCatSheaf.2
+    ((BigFppfOver.toScheme B integerBase (hZ B)).obj X.base.left).ringCatSheaf.property
     (zariskiPolarization B X)
   relativelyAmple :
     letI := invertible

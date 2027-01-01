@@ -60,13 +60,13 @@ private noncomputable def testPointRepresentative {X : Over Z}
   field := p.field
   contained := p.contained
   toBase := p.toBase
-  value := yonedaEquiv x.1
+  value := yonedaEquiv x.val
 
 /-- A test point of `X` over `p` has `p` as its image in the base. -/
 private theorem testPoint_base_value {X : Over Z} (p : FieldValuedPoint B S hS Z)
     (x : TestPoint (p.siteObject B S hS Z) (yonedaEquiv.symm p.value) X) :
-    X.hom.app (op (p.siteObject B S hS Z)) (yonedaEquiv x.1) = p.value := by
-  rw [← yonedaEquiv_comp, x.2]
+    X.hom.app (op (p.siteObject B S hS Z)) (yonedaEquiv x.val) = p.value := by
+  rw [← yonedaEquiv_comp, x.property]
   simp
 
 /-- Pushing a test point forward along a morphism over the base and then taking its
@@ -86,8 +86,8 @@ private theorem testPointRepresentative_class_map {X Y : Over Z} (g : X ⟶ Y)
       (testPointRepresentative p (mapTestPoint g x))⟩
   refine ⟨𝟙 _, ?_⟩
   change (Y.left.map (𝟙 _).op)
-    (g.left.app (op (p.siteObject B S hS Z)) (yonedaEquiv x.1)) =
-      yonedaEquiv (x.1 ≫ g.left)
+    (g.left.app (op (p.siteObject B S hS Z)) (yonedaEquiv x.val)) =
+      yonedaEquiv (x.val ≫ g.left)
   rw [yonedaEquiv_comp]
   simp
 
@@ -134,7 +134,7 @@ pushed forward along `g`. -/
 private theorem mapTestPoint_testPointOfFieldValuedPoint_value {X Y : Over Z} (g : X ⟶ Y)
     (u : FieldValuedPoint B S hS X.left) :
     yonedaEquiv
-        (mapTestPoint g (testPointOfFieldValuedPoint u)).1 =
+        (mapTestPoint g (testPointOfFieldValuedPoint u)).val =
       g.left.app (op (u.siteObject B S hS X.left)) u.value := by
   change yonedaEquiv (yonedaEquiv.symm u.value ≫ g.left) = _
   rw [yonedaEquiv_comp]
@@ -150,9 +150,9 @@ private noncomputable def extendTestPoint {X : Over Z} (p q : FieldValuedPoint B
     (hbase : Z.map f.op p.value = q.value)
     (x : TestPoint (p.siteObject B S hS Z) (yonedaEquiv.symm p.value) X) :
     TestPoint (q.siteObject B S hS Z) (yonedaEquiv.symm q.value) X :=
-  ⟨yoneda.map f ≫ x.1, by
-    change (yoneda.map f ≫ x.1) ≫ X.hom = yonedaEquiv.symm q.value
-    rw [Category.assoc, x.2, ← hbase]
+  ⟨yoneda.map f ≫ x.val, by
+    change (yoneda.map f ≫ x.val) ≫ X.hom = yonedaEquiv.symm q.value
+    rw [Category.assoc, x.property, ← hbase]
     exact yonedaEquiv_symm_naturality_left f Z p.value⟩
 
 /-- Restricting a test point to an extension of its field does not change the point of `|X|`
@@ -168,9 +168,9 @@ private theorem testPointRepresentative_extendTestPoint_class {X : Over Z}
     FieldValuedPoint.dominates_refl B S hS X.left
       (testPointRepresentative q (extendTestPoint p q f hbase x)), ?_⟩
   refine ⟨f, ?_⟩
-  change X.left.map f.op (yonedaEquiv x.1) = yonedaEquiv (yoneda.map f ≫ x.1)
+  change X.left.map f.op (yonedaEquiv x.val) = yonedaEquiv (yoneda.map f ≫ x.val)
   apply yonedaEquiv.symm.injective
-  simpa using (yonedaEquiv_symm_naturality_left f X.left (yonedaEquiv x.1)).symm
+  simpa using (yonedaEquiv_symm_naturality_left f X.left (yonedaEquiv x.val)).symm
 
 /-- Restricting the pushforward of the test point of a field-valued point `u` of `X.left` to an
 extension `q` of its field represents the pushforward of `u`. -/
@@ -198,12 +198,12 @@ private theorem rel_extendTestPoint (p q : FieldValuedPoint B S hS Z)
     j.Rel (yonedaEquiv.symm q.value)
       (extendTestPoint p q f hbase x) (extendTestPoint p q f hbase y) := by
   rcases h with ⟨r, hrt, hrs⟩
-  refine ⟨⟨yoneda.map f ≫ r.1, ?_⟩, ?_, ?_⟩
-  · rw [Category.assoc, r.2, ← hbase]
+  refine ⟨⟨yoneda.map f ≫ r.val, ?_⟩, ?_, ?_⟩
+  · rw [Category.assoc, r.property, ← hbase]
     exact yonedaEquiv_symm_naturality_left f Z p.value
-  · change (yoneda.map f ≫ r.1) ≫ j.target.left = yoneda.map f ≫ x.1
+  · change (yoneda.map f ≫ r.val) ≫ j.target.left = yoneda.map f ≫ x.val
     rw [Category.assoc, hrt]
-  · change (yoneda.map f ≫ r.1) ≫ j.source.left = yoneda.map f ≫ y.1
+  · change (yoneda.map f ≫ r.val) ≫ j.source.left = yoneda.map f ≫ y.val
     rw [Category.assoc, hrs]
 
 /-- A related pair of test points of `U` gives a related pair of points of `|U|`. -/
@@ -280,35 +280,35 @@ theorem isPreEquivalenceRelation_sourceTargetRel (hj : IsPreEquivalenceRelation 
       (FieldValuedPoint.class_eq_class_iff B S hS U.left e₁ e₂).mp hmiddle
     let f₁' : v.siteObject B S hS U.left ⟶ p.siteObject B S hS Z := f₁
     let f₂' : v.siteObject B S hS U.left ⟶ p'.siteObject B S hS Z := f₂
-    have hv₁ : yonedaEquiv y₁.1 =
+    have hv₁ : yonedaEquiv y₁.val =
         j.source.left.app (op (r₀.siteObject B S hS R.left)) r₀.value := by
       simpa [q₁, y₁] using mapTestPoint_testPointOfFieldValuedPoint_value j.source r₀
-    have hv₂ : yonedaEquiv y₂.1 =
+    have hv₂ : yonedaEquiv y₂.val =
         j.target.left.app (op (s₀.siteObject B S hS R.left)) s₀.value := by
       simpa [q₂, y₂] using mapTestPoint_testPointOfFieldValuedPoint_value j.target s₀
-    have hf₁' : U.left.map f₁'.op (yonedaEquiv y₁.1) = v.value := by
+    have hf₁' : U.left.map f₁'.op (yonedaEquiv y₁.val) = v.value := by
       rwa [hv₁]
-    have hf₂' : U.left.map f₂'.op (yonedaEquiv y₂.1) = v.value := by
+    have hf₂' : U.left.map f₂'.op (yonedaEquiv y₂.val) = v.value := by
       rwa [hv₂]
     let q := FieldValuedPoint.map B S hS U.left U.hom v
     have hbase (w : FieldValuedPoint B S hS Z)
         (t : TestPoint (w.siteObject B S hS Z) (yonedaEquiv.symm w.value) U)
         (f : v.siteObject B S hS U.left ⟶ w.siteObject B S hS Z)
-        (hf : U.left.map f.op (yonedaEquiv t.1) = v.value) :
+        (hf : U.left.map f.op (yonedaEquiv t.val) = v.value) :
         Z.map f.op w.value = q.value := by
       change Z.map f.op w.value =
         U.hom.app (op (v.siteObject B S hS U.left)) v.value
       rw [← testPoint_base_value w t, ← hf]
-      exact (congrArg (fun k ↦ k (yonedaEquiv t.1)) (U.hom.naturality f.op)).symm
+      exact (congrArg (fun k ↦ k (yonedaEquiv t.val)) (U.hom.naturality f.op)).symm
     have hbase₁ := hbase p y₁ f₁' hf₁'
     have hbase₂ := hbase p' y₂ f₂' hf₂'
     have hmid (w : FieldValuedPoint B S hS Z)
         (t : TestPoint (w.siteObject B S hS Z) (yonedaEquiv.symm w.value) U)
         (f : v.siteObject B S hS U.left ⟶ w.siteObject B S hS Z)
-        (hf : U.left.map f.op (yonedaEquiv t.1) = v.value) :
-        yoneda.map f ≫ t.1 = yonedaEquiv.symm v.value := by
+        (hf : U.left.map f.op (yonedaEquiv t.val) = v.value) :
+        yoneda.map f ≫ t.val = yonedaEquiv.symm v.value := by
       rw [← hf]
-      simpa using (yonedaEquiv_symm_naturality_left f U.left (yonedaEquiv t.1))
+      simpa using (yonedaEquiv_symm_naturality_left f U.left (yonedaEquiv t.val))
     have hmid₁ := hmid p y₁ f₁' hf₁'
     have hmid₂ := hmid p' y₂ f₂' hf₂'
     have hrel₁ := rel_extendTestPoint j p q f₁' hbase₁ (rel_testPointOfFieldValuedPoint j r₀)

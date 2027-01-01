@@ -102,7 +102,7 @@ theorem isIso_π_zero_of_isLimit_fan : IsIso (π 0 0) := by
 theorem truncZero_eq (x y : SimplexCategory.Truncated 0) : x = y := by
   apply ObjectProperty.FullSubcategory.ext
   rw [← SimplexCategory.mk_len x.obj, ← SimplexCategory.mk_len y.obj,
-    Nat.le_zero.mp x.2, Nat.le_zero.mp y.2]
+    Nat.le_zero.mp x.property, Nat.le_zero.mp y.property]
 
 include hU hπ in
 /-- **A self-product augmented simplicial object is `0`-coskeletal over the point of its

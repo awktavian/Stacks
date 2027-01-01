@@ -73,21 +73,21 @@ The kernel of `f♯` over an étale chart `U` of `Y` consists of the functions w
 every étale scheme chart of `X` above `X ×_Y U` vanishes, and each such chart is a point of `X`
 whose image in `Y` factors through `U`, so the vanishing is Stacks 03MB. -/
 theorem definingIdealSheaf_le_kernelIdealSheaf_of_comp_eq (f : X ⟶ Y)
-    (Z : ClosedSubspaces B S hS Y.1)
-    (g : X ⟶ (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS))
-    (hg : g ≫ ObjectProperty.homMk Z.1.ι = f) :
+    (Z : ClosedSubspaces B S hS Y.obj)
+    (g : X ⟶ (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS))
+    (hg : g ≫ ObjectProperty.homMk Z.val.ι = f) :
     definingIdealSheaf B S hS Y Z ≤ kernelIdealSheaf B S hS f := by
   intro U s hs
   refine (mem_ker_structureSharp_iff B S hS f U.unop s).2 fun j => ?_
   exact definingIdealAt_le_ker_of_comp_eq B S hS Y X Z f g hg U.unop
-    (chartBaseChangeMap B S hS f U.unop j) j.right.unop.1.hom
+    (chartBaseChangeMap B S hS f U.unop j) j.right.unop.obj.hom
     (chartDiagramOfIndex B S hS f U.unop j).comm.symm hs
 
 /-- **One half of Stacks 082Z, with no hypothesis on the morphism.** The defining ideal sheaf
 of the scheme-theoretic image of `f : X ⟶ Y` is contained in the kernel of the structure map
 `f♯ : 𝒪_Y ⟶ f_*𝒪_X`, because `f` factors through its scheme-theoretic image. -/
 theorem definingIdealSheaf_schemeTheoreticImage_le_kernelIdealSheaf (f : X ⟶ Y) :
-    definingIdealSheaf B S hS Y (schemeTheoreticImage B S hS f.hom Y.2) ≤
+    definingIdealSheaf B S hS Y (schemeTheoreticImage B S hS f.hom Y.property) ≤
       kernelIdealSheaf B S hS f :=
   definingIdealSheaf_le_kernelIdealSheaf_of_comp_eq B S hS f _
     (ObjectProperty.homMk (toSchemeTheoreticImage B S hS f.hom))
@@ -104,7 +104,7 @@ way. -/
 theorem kernelIdealSheaf_le_definingIdealSheaf_schemeTheoreticImage (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) :
     kernelIdealSheaf B S hS f ≤
-      definingIdealSheaf B S hS Y (schemeTheoreticImage B S hS f.hom Y.2) := by
+      definingIdealSheaf B S hS Y (schemeTheoreticImage B S hS f.hom Y.property) := by
   obtain ⟨Z, hZ⟩ := exists_definingIdealSheaf_eq_kernelIdealSheaf B S hS f hf
   obtain ⟨g, hg⟩ :=
     (exists_comp_eq_iff_forall_isAffine_definingIdealAt_le B S hS Y X Z f).2
@@ -112,12 +112,12 @@ theorem kernelIdealSheaf_le_definingIdealSheaf_schemeTheoreticImage (f : X ⟶ Y
         intro U _ a k y hy
         rw [← definingIdealSheaf_obj, hZ]
         exact kernelIdealSheaf_le_ker_of_lift B S hS f U k y hy)
-  have hgι : g.hom ≫ Z.1.ι = f.hom := congrArg InducedCategory.Hom.hom hg
-  have hrange : Subfunctor.range f.hom ≤ Z.1 := by
-    simpa only [hgι, Subfunctor.range_ι] using Subfunctor.range_comp_le g.hom Z.1.ι
+  have hgι : g.hom ≫ Z.val.ι = f.hom := congrArg InducedCategory.Hom.hom hg
+  have hrange : Subfunctor.range f.hom ≤ Z.val := by
+    simpa only [hgι, Subfunctor.range_ι] using Subfunctor.range_comp_le g.hom Z.val.ι
   rw [← hZ]
   exact definingIdealSheaf_antitone B S hS Y _ Z
-    (schemeTheoreticImageSubfunctor_le B S hS f.hom Z.2 hrange)
+    (schemeTheoreticImageSubfunctor_le B S hS f.hom Z.property hrange)
 
 /-- **Stacks 082Z.** For a quasi-compact morphism `f : X ⟶ Y` of algebraic spaces over `S` the
 scheme-theoretic image of `f` is the closed subspace of `Y` cut out by the kernel of the
@@ -125,7 +125,7 @@ structure map `f♯ : 𝒪_Y ⟶ f_*𝒪_X`: its defining ideal sheaf of Stacks 
 @[stacks 082Z "part (2): the image is the closed subspace cut out by that ideal"]
 theorem definingIdealSheaf_schemeTheoreticImage_eq_kernelIdealSheaf (f : X ⟶ Y)
     (hf : IsQuasiCompact B S hS f.hom) :
-    definingIdealSheaf B S hS Y (schemeTheoreticImage B S hS f.hom Y.2) =
+    definingIdealSheaf B S hS Y (schemeTheoreticImage B S hS f.hom Y.property) =
       kernelIdealSheaf B S hS f :=
   le_antisymm (definingIdealSheaf_schemeTheoreticImage_le_kernelIdealSheaf B S hS f)
     (kernelIdealSheaf_le_definingIdealSheaf_schemeTheoreticImage B S hS f hf)

@@ -124,68 +124,68 @@ flatness of the base change over `𝒪_{Y', ȳ'}`. -/
   the new target at every point above it"]
 theorem isFlatOverAtGeometricPoint_modulePullback
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
-    (x' : GeometricPoint B S hS X'.1)
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
+    (x' : GeometricPoint B S hS X'.obj)
     (hF : IsFlatOverAtGeometricPoint B S hS f F (geometricPointMap g'.hom x')) :
     IsFlatOverAtGeometricPoint B S hS f' ((modulePullback B S hS g').obj F) x' := by
   have h : geometricPointMap f.hom (geometricPointMap g'.hom x') =
       geometricPointMap g.hom (geometricPointMap f'.hom x') :=
     congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') hpb.w
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
-    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
+    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫ CommRingCat.ofHom
-      (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫ CommRingCat.ofHom
+      (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
   obtain ⟨φ, hleft, hright, hflat⟩ :=
     cartesian_etaleStalk_tensor_flat B S hS g' f' f g hpb x'
   let T := TensorProduct
-    ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-    ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-    ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-  let : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
+    ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+    ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+    ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+  let : Algebra ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T :=
     Algebra.TensorProduct.rightAlgebra
   let : IsScalarTower
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T :=
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T :=
     Algebra.TensorProduct.right_isScalarTower
-  let : Algebra T ↥(etaleLocalRing B S hS X'.1 x') := φ.toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 g'.hom x').toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 f'.hom x').toAlgebra
-  let : IsScalarTower ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T
-      ↥(etaleLocalRing B S hS X'.1 x') := IsScalarTower.of_algebraMap_eq' hleft.symm
-  let : IsScalarTower ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T
-      ↥(etaleLocalRing B S hS X'.1 x') := IsScalarTower.of_algebraMap_eq' hright.symm
+  let : Algebra T ↥(etaleLocalRing B S hS X'.obj x') := φ.toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property g'.hom x').toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property f'.hom x').toAlgebra
+  let : IsScalarTower ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) T
+      ↥(etaleLocalRing B S hS X'.obj x') := IsScalarTower.of_algebraMap_eq' hleft.symm
+  let : IsScalarTower ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T
+      ↥(etaleLocalRing B S hS X'.obj x') := IsScalarTower.of_algebraMap_eq' hright.symm
   let : Algebra.IsPushout
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T :=
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) T :=
     TensorProduct.isPushout.symm
-  have : Module.Flat T ↥(etaleLocalRing B S hS X'.1 x') := hflat
+  have : Module.Flat T ↥(etaleLocalRing B S hS X'.obj x') := hflat
   let : Module
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
       ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x'))
+    Module.compHom _ (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x'))
   let : IsScalarTower
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
       ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
   have : Module.Flat
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
       ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) := hF
   have key := Module.Flat.tensorProduct_of_isPushout
-    ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-    ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-    ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) T
-    ↥(etaleLocalRing B S hS X'.1 x')
+    ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+    ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+    ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) T
+    ↥(etaleLocalRing B S hS X'.obj x')
     ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F)
-  exact (ModuleCat.flat_iff_of_iso (etaleLocalRingMap X'.2 f'.hom x')
+  exact (ModuleCat.flat_iff_of_iso (etaleLocalRingMap X'.property f'.hom x')
     (geometricModuleStalkPullbackIso B S hS g' x' F)).mpr
       ((ModuleCat.flat_extendScalars_obj_iff _ _ _).mpr key)
 
@@ -211,8 +211,8 @@ over `𝒪_{Y, ȳ}` follows by Stacks 0584 (2). -/
   flat at the image point"]
 theorem isFlatOverAtGeometricPoint_of_modulePullback
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
-    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.1 X.2)
-    (x' : GeometricPoint B S hS X'.1)
+    (hpb : IsPullback g' f' f g) (F : Modules.{u, u} B S hS X.obj X.property)
+    (x' : GeometricPoint B S hS X'.obj)
     (hg : IsFlatAt B S hS g.hom (geometricPointMap f'.hom x').image)
     (hF : IsFlatOverAtGeometricPoint B S hS f' ((modulePullback B S hS g').obj F) x') :
     IsFlatOverAtGeometricPoint B S hS f F (geometricPointMap g'.hom x') := by
@@ -225,68 +225,69 @@ theorem isFlatOverAtGeometricPoint_of_modulePullback
       ((modulePullback B S hS g').obj F) x' := by
     rw [hpb.w]; exact hcomp
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
-    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
+    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫ CommRingCat.ofHom
-      (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫ CommRingCat.ofHom
+      (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
   obtain ⟨φ, hleft, hright, hflat⟩ :=
     cartesian_etaleStalk_tensor_flat B S hS g' f' f g hpb x'
   have : Module.Flat
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
-    flat_eqToHom_comp (congrArg (etaleLocalRing B S hS Y.1) h) _
-      ((isFlatAt_iff_etaleLocalRingMap_flat Y'.2 Y.2 g.hom
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+    flat_eqToHom_comp (congrArg (etaleLocalRing B S hS Y.obj) h) _
+      ((isFlatAt_iff_etaleLocalRingMap_flat Y'.property Y.property g.hom
         (geometricPointMap f'.hom x')).mp hg)
   let T := TensorProduct
-    ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-    ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-    ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x'))
-  let : Algebra T ↥(etaleLocalRing B S hS X'.1 x') := φ.toAlgebra
-  let : Algebra ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') := (etaleLocalRingMap X'.2 g'.hom x').toAlgebra
-  let : IsScalarTower ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T
-      ↥(etaleLocalRing B S hS X'.1 x') := IsScalarTower.of_algebraMap_eq' hleft.symm
-  have : Module.Flat T ↥(etaleLocalRing B S hS X'.1 x') := hflat
-  have : Module.Flat ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) T :=
+    ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+    ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+    ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x'))
+  let : Algebra T ↥(etaleLocalRing B S hS X'.obj x') := φ.toAlgebra
+  let : Algebra ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.obj x') := (etaleLocalRingMap X'.property g'.hom x').toAlgebra
+  let : IsScalarTower ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) T
+      ↥(etaleLocalRing B S hS X'.obj x') := IsScalarTower.of_algebraMap_eq' hleft.symm
+  have : Module.Flat T ↥(etaleLocalRing B S hS X'.obj x') := hflat
+  have : Module.Flat ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) T :=
     Module.Flat.baseChange _ _ _
-  have : Module.Flat ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') := Module.Flat.trans _ T _
-  let : IsLocalRing ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
-    isLocalRing_etaleLocalRing B S hS X.1 X.2 _
-  let : IsLocalRing ↥(etaleLocalRing B S hS X'.1 x') :=
-    isLocalRing_etaleLocalRing B S hS X'.1 X'.2 x'
-  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x')) := by
+  have : Module.Flat ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.obj x') := Module.Flat.trans _ T _
+  let : IsLocalRing ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
+    isLocalRing_etaleLocalRing B S hS X.obj X.property _
+  let : IsLocalRing ↥(etaleLocalRing B S hS X'.obj x') :=
+    isLocalRing_etaleLocalRing B S hS X'.obj X'.property x'
+  have : IsLocalHom (algebraMap ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.obj x')) := by
     rw [RingHom.algebraMap_toAlgebra]
-    exact isLocalHom_etaleLocalRingMap B S hS X'.2 X.2 g'.hom x'
-  have : Module.FaithfullyFlat ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') := Module.FaithfullyFlat.of_flat_of_isLocalHom
+    exact isLocalHom_etaleLocalRingMap B S hS X'.property X.property g'.hom x'
+  have : Module.FaithfullyFlat ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.obj x') := Module.FaithfullyFlat.of_flat_of_isLocalHom
   let : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X'.1 x') :=
-    (etaleLocalRingMap X'.2 (g' ≫ f).hom x').toAlgebra
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X'.obj x') :=
+    (etaleLocalRingMap X'.property (g' ≫ f).hom x').toAlgebra
   let : IsScalarTower
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS X'.1 x') :=
-    IsScalarTower.of_algebraMap_eq' (etaleLocalRingMap_comp X'.2 X.2 g'.hom f.hom x').symm
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS X'.obj x') :=
+    IsScalarTower.of_algebraMap_eq' (etaleLocalRingMap_comp X'.property X.property g'.hom
+        f.hom x').symm
   let : Module
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
       ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x'))
+    Module.compHom _ (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x'))
   let : IsScalarTower
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
       ↥(geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F) :=
     IsScalarTower.of_algebraMap_smul fun _ _ => rfl
-  have key := (ModuleCat.flat_extendScalars_obj_iff (etaleLocalRingMap X'.2 g'.hom x')
-    (etaleLocalRingMap X'.2 (g' ≫ f).hom x')
+  have key := (ModuleCat.flat_extendScalars_obj_iff (etaleLocalRingMap X'.property g'.hom x')
+    (etaleLocalRingMap X'.property (g' ≫ f).hom x')
     (geometricModuleStalk B S hS X (geometricPointMap g'.hom x') F)).mp
-      ((ModuleCat.flat_iff_of_iso (etaleLocalRingMap X'.2 (g' ≫ f).hom x')
+      ((ModuleCat.flat_iff_of_iso (etaleLocalRingMap X'.property (g' ≫ f).hom x')
         (geometricModuleStalkPullbackIso B S hS g' x' F)).mp hcomp')
   exact Module.Flat.tensorProduct_iff_of_faithfullyFlat.mp key
 
@@ -308,10 +309,10 @@ the base change at each geometric point of `X'`. -/
   is flat over the new target"]
 theorem isFlatOver_modulePullback {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X}
     {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y} (hpb : IsPullback g' f' f g)
-    (F : Modules.{u, u} B S hS X.1 X.2) [F.IsQuasicoherentOnSite]
+    (F : Modules.{u, u} B S hS X.obj X.property) [F.IsQuasicoherentOnSite]
     [((modulePullback B S hS g').obj F).IsQuasicoherentOnSite]
-    (hF : IsFlatOver B S hS X.2 f.hom F) :
-    IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) :=
+    (hF : IsFlatOver B S hS X.property f.hom F) :
+    IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) :=
   (isFlatOver_iff_forall_isFlatOverAtGeometricPoint B S hS f'
       ((modulePullback B S hS g').obj F)).mpr fun x' =>
     isFlatOverAtGeometricPoint_modulePullback B S hS hpb F x'
@@ -324,9 +325,9 @@ over `Y'`. -/
 theorem isFlatOver_modulePullback_of_hasLocalInverseImagePresentations
     {X Y X' Y' : AlgebraicSpaces B S hS} {g' : X' ⟶ X} {f' : X' ⟶ Y'} {f : X ⟶ Y} {g : Y' ⟶ Y}
     (hpb : IsPullback g' f' f g) (hg' : HasLocalInverseImagePresentations B S hS g')
-    (F : Modules.{u, u} B S hS X.1 X.2) (hqc : F.IsQuasicoherentOnSite)
-    (hF : IsFlatOver B S hS X.2 f.hom F) :
-    IsFlatOver B S hS X'.2 f'.hom ((modulePullback B S hS g').obj F) :=
+    (F : Modules.{u, u} B S hS X.obj X.property) (hqc : F.IsQuasicoherentOnSite)
+    (hF : IsFlatOver B S hS X.property f.hom F) :
+    IsFlatOver B S hS X'.property f'.hom ((modulePullback B S hS g').obj F) :=
   have := hqc
   have := isQuasicoherentOnSite_modulePullback B S hS g' hg' F hqc
   isFlatOver_modulePullback B S hS hpb F hF

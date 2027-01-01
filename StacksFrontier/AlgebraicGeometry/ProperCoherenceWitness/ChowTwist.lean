@@ -170,7 +170,7 @@ theorem exists_chowTwist_forall_isCoherent
     Stacks.AlgebraicGeometry.CoherenceCriteria.structureSheaf_isCoherent Y
   obtain ⟨n₀, hn₀⟩ :=
     exists_isZero_rightDerivedPlus_pushforward_tensorPowModule haffine π (unitModule Y) L hLπ
-  have hpow : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+  have hpow : AlgebraicGeometry.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (tensorPowModule Y L (n₀ : ℤ)) := isInvertibleModule_tensorPowModule Y L (n₀ : ℤ)
   have hMcoh : (Stacks.RelativeVeryAmple.tensorModules Y (unitModule Y)
       (tensorPowModule Y L (n₀ : ℤ))).IsCoherent :=

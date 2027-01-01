@@ -3,6 +3,7 @@ module
 public import StacksFrontier.CategoryTheory.Sites.Modules.SectionsOverObjectCorepresentable
 public import StacksFrontier.Algebra.Homology.HomotopyCategory.HomComplexFromSingle
 public import StacksFrontier.Homology.HomComplex.RHom
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 
 /-!
 # Cohomology of the sections over an object of a complex of sheaves of modules

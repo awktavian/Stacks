@@ -56,6 +56,8 @@ the elaborator's recursion depth.
 * [Stacks Project, Tag 04W6](https://stacks.math.columbia.edu/tag/04W6)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleMemberPresheaf
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -77,24 +79,25 @@ variable {C D U V : AlgebraicSpaces B S hS}
 /-- The structure ring of the chart of `C` obtained by postcomposing a chart `Y` of `D` with an
 étale `g : D ⟶ C` is the structure ring of `Y`. -/
 theorem ringSheaf_postcomp_obj (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (Y : SmallEtale B S hS D.1) :
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS C.1 C.2).O)).obj.obj
+    (Y : SmallEtale B S hS D.obj) :
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS C.obj C.property).O)).obj.obj
         (.op ((smallEtalePostcomp B S hS g hg).obj Y)) =
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS D.1 D.2).O)).obj.obj (.op Y) :=
+          (smallEtaleRingedSite B S hS D.obj D.property).O)).obj.obj (.op Y) :=
   rfl
 
 /-- Reading a section of an étale restriction back as a section of the inverse image is
 linear, the scalar being read over the composite chart on the one side and over the chart of
 the test space on the other. -/
 private theorem etaleSectInv_smul_test (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) (Y : SmallEtale B S hS D.1)
+    (M : Modules.{u, u} B S hS C.obj C.property) (Y : SmallEtale B S hS D.obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.1 D.2).O)).obj.obj (.op Y))
+        (smallEtaleRingedSite B S hS D.obj D.property).O)).obj.obj (.op Y))
     (m : M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj Y))) :
     etaleSectInv B S hS g hg M Y
         ((id r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS C.1 C.2).O)).obj.obj
+            (smallEtaleRingedSite B S hS C.obj C.property).O)).obj.obj
           (.op ((smallEtalePostcomp B S hS g hg).obj Y))) • m) =
       r • etaleSectInv B S hS g hg M Y m :=
   (((modulePullbackIsoEtaleModulePullback B S hS g hg).inv.app M).val.app (.op Y)).hom.map_smul
@@ -104,13 +107,13 @@ private theorem etaleSectInv_smul_test (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 the scalar being read over the chart of the test space on the one side and over the composite
 chart on the other. -/
 private theorem etaleSect_smul_test (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) (Y : SmallEtale B S hS D.1)
+    (M : Modules.{u, u} B S hS C.obj C.property) (Y : SmallEtale B S hS D.obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS D.1 D.2).O)).obj.obj (.op Y))
+        (smallEtaleRingedSite B S hS D.obj D.property).O)).obj.obj (.op Y))
     (s : ((modulePullback B S hS g).obj M).val.obj (.op Y)) :
     etaleSect B S hS g hg M Y (r • s) =
       (id r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS C.1 C.2).O)).obj.obj
+          (smallEtaleRingedSite B S hS C.obj C.property).O)).obj.obj
           (.op ((smallEtalePostcomp B S hS g hg).obj Y))) •
         etaleSect B S hS g hg M Y s :=
   (((modulePullbackIsoEtaleModulePullback B S hS g hg).hom.app M).val.app (.op Y)).hom.map_smul
@@ -119,7 +122,7 @@ private theorem etaleSect_smul_test (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 /-- Reading a section of the inverse image over the composite chart respects equality of
 sections. -/
 private theorem etaleSect_congr_sect (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) (Y : SmallEtale B S hS D.1)
+    (M : Modules.{u, u} B S hS C.obj C.property) (Y : SmallEtale B S hS D.obj)
     {s s' : ((modulePullback B S hS g).obj M).val.obj (.op Y)} (h : s = s') :
     etaleSect B S hS g hg M Y s = etaleSect B S hS g hg M Y s' :=
   congrArg (etaleSect B S hS g hg M Y) h
@@ -127,18 +130,18 @@ private theorem etaleSect_congr_sect (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 /-- The reading of a morphism of two inverse images of a module along étale morphisms is
 linear: a scalar on the chart `Y` of the test space, read over the chart `Y ≫ a` of `U`, is
 carried to the same scalar read over the chart `Y ≫ b`. -/
-theorem transitionSect_smul (F : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionSect_smul (F : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
-    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
+    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS V.1 V.2).O)).obj.obj (.op Y))
+        (smallEtaleRingedSite B S hS V.obj V.property).O)).obj.obj (.op Y))
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     transitionSect B S hS F ψ ha hb Y
         ((id r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-            (smallEtaleRingedSite B S hS U.1 U.2).O)).obj.obj
+            (smallEtaleRingedSite B S hS U.obj U.property).O)).obj.obj
           (.op ((smallEtalePostcomp B S hS a ha).obj Y))) • m) =
       (id r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS U.1 U.2).O)).obj.obj
+          (smallEtaleRingedSite B S hS U.obj U.property).O)).obj.obj
           (.op ((smallEtalePostcomp B S hS b hb).obj Y))) •
         transitionSect B S hS F ψ ha hb Y m :=
   (etaleSect_congr_sect B S hS b hb F Y
@@ -157,15 +160,15 @@ variable {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
 /-- The reading of the transition morphism of the groupoid on sections is linear. -/
 theorem legSect_smul {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.objects)
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ)
-    (Y : SmallEtale B S hS P.1)
+    (Y : SmallEtale B S hS P.obj)
     (r : ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS P.1 P.2).O)).obj.obj (.op Y))
+        (smallEtaleRingedSite B S hS P.obj P.property).O)).obj.obj (.op Y))
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z a b ha hb hab Y
-        ((id r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.1
-          G.objects.2).O)).obj.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) • m) =
-      (id r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.1
-          G.objects.2).O)).obj.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y))) •
+        ((id r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.obj
+          G.objects.property).O)).obj.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) • m) =
+      (id r : ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.obj
+          G.objects.property).O)).obj.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y))) •
         legSect B S hS G φ hpb Z a b ha hb hab Y m :=
   transitionSect_smul B S hS Z.F.obj (legTransition B S hS G φ hpb Z a b hab) ha hb Y r m
 
@@ -173,7 +176,7 @@ theorem legSect_smul {P : AlgebraicSpaces B S hS} (a b : P ⟶ G.objects)
 
 section CoverDense
 
-variable [(singleFunctor B S hS φ hφet).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(singleFunctor B S hS φ hφet).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- The restriction map `AlgebraicGeometry.Space.memberSectMap` is semilinear, with the
 restricted scalar read over the target chart of `U`. -/
@@ -182,8 +185,8 @@ theorem memberSectMap_smul {P Q : (SingleSite B S hS φ hφet)ᵒᵖ} (f : P ⟶
     (m : (memberPresheaf B S hS G φ hφet hpb Z).obj P) :
     memberSectMap B S hS G φ hφet hpb Z f.unop (r • m) =
       (id ((singleRing B S hS φ hφet).obj.map f r) :
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.1
-            G.objects.2).O)).obj.obj (.op Q.unop.2)) •
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.obj
+            G.objects.property).O)).obj.obj (.op Q.unop.2)) •
         memberSectMap B S hS G φ hφet hpb Z f.unop m :=
   (memberSectMap_smul_apply B S hS G φ hφet hpb Z f r m).trans
     (legSect_smul B S hS G φ hpb Z (chartLegSnd B S hS φ hφet f.unop.hom)
@@ -191,7 +194,7 @@ theorem memberSectMap_smul {P Q : (SingleSite B S hS φ hφet)ᵒᵖ} (f : P ⟶
       (isEtale_chartLegFst B S hS Q.unop.2)
       (chartLeg_condition B S hS φ hφet f.unop.hom).symm (chartTestUnit B S hS Q.unop.2)
       (((Stacks.SheafOfModules.Tensor.ringSheaf
-          (smallEtaleRingedSite B S hS G.objects.1 G.objects.2).O)).obj.map
+          (smallEtaleRingedSite B S hS G.objects.obj G.objects.property).O)).obj.map
         (chartUnitSnd B S hS φ hφet f.unop.hom).op r)
       (Z.F.obj.val.map (chartUnitSnd B S hS φ hφet f.unop.hom).op m))
 
@@ -203,8 +206,8 @@ theorem smul_memberSectMap {P Q : (SingleSite B S hS φ hφet)ᵒᵖ} (f : P ⟶
     (r : (singleRing B S hS φ hφet).obj.obj P)
     (m : (memberPresheaf B S hS G φ hφet hpb Z).obj P) :
     (id ((singleRing B S hS φ hφet).obj.map f r) :
-          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.1
-            G.objects.2).O)).obj.obj (.op Q.unop.2)) •
+          ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS G.objects.obj
+            G.objects.property).O)).obj.obj (.op Q.unop.2)) •
         memberSectMap B S hS G φ hφet hpb Z f.unop m =
       (singleRing B S hS φ hφet).obj.map f r •
         (id (memberSectMap B S hS G φ hφet hpb Z f.unop m) :
@@ -236,7 +239,7 @@ def memberModule : SheafOfModules.{u} (singleRing B S hS φ hφet) where
 
 /-- The sections of the sheaf of modules over a chart of `U` are the sections of `ℱ` over that
 chart. -/
-theorem memberModule_val_obj (V : SmallEtale B S hS G.objects.1) :
+theorem memberModule_val_obj (V : SmallEtale B S hS G.objects.obj) :
     (memberModule B S hS G φ hφet hpb Z).val.obj (.op (singleObj B S hS φ hφet V)) =
       Z.F.obj.val.obj (.op V) :=
   rfl

@@ -180,7 +180,7 @@ which is not a square is a square. -/
 theorem isSquare_neg_of_not_isSquare_of_finrank_two [FiniteDimensional F E] [IsAlgClosed E]
     (hd : finrank F E = 2) (a : F) (ha : ¬ IsSquare a) : IsSquare (-a) := by
   have hirr : Irreducible (X ^ 2 - C a) :=
-    X_pow_sub_C_irreducible_of_prime Nat.prime_two
+    irreducible_X_pow_sub_C_of_prime Nat.prime_two
       (fun b hb => ha ⟨b, by simpa [pow_two] using hb.symm⟩)
   obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (algebraMap F E a) (by decide : 0 < 2)
   have hn : Algebra.norm F z = -a := by
@@ -203,11 +203,8 @@ theorem isSquare_add_sq_of_finrank_two [FiniteDimensional F E] [IsAlgClosed E] [
   have hf : f.natDegree = 2 := by rw [hfdef]; compute_degree!
   have hirr : Irreducible f := by
     rw [hm.irreducible_iff_roots_eq_zero_of_degree_le_three (by omega) (by omega),
-      roots_eq_zero_iff_isRoot_eq_bot hm.ne_zero]
-    ext x
-    change f.IsRoot x ↔ False
-    rw [iff_false]
-    intro hx
+      roots_eq_zero_iff_not_isRoot hm.ne_zero]
+    intro x hx
     have hx' : (x - a) ^ 2 + b ^ 2 = 0 := by simpa [hfdef, IsRoot.def] using hx
     apply hno ((x - a) / b)
     rw [div_pow]
@@ -232,23 +229,21 @@ theorem nonempty_linearOrder_of_finrank_two [FiniteDimensional F E] [IsAlgClosed
     rintro ⟨r, hr⟩
     have := finrank_eq_one_of_sq_eq_neg_one F E r (by simpa [pow_two] using hr.symm)
     omega
-  let C : RingCone F :=
+  let C : Subsemiring F :=
     { carrier := {x | IsSquare x}
       zero_mem' := ⟨0, by simp⟩
       one_mem' := ⟨1, by simp⟩
       add_mem' := by
         rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
         simpa [pow_two] using isSquare_add_sq_of_finrank_two F E hd a b
-      mul_mem' := fun ha hb => ha.mul hb
-      eq_zero_of_mem_of_neg_mem' := by
-        intro a ha hna
-        by_contra h
-        exact hno (by simpa [h] using hna.div ha) }
-  have : HasMemOrNegMem C := ⟨fun x => by
-    change IsSquare x ∨ IsSquare (-x)
-    exact (em (IsSquare x)).imp_right (isSquare_neg_of_not_isSquare_of_finrank_two F E hd x)⟩
-  let : LinearOrder F := .mkOfAddGroupCone C
-  have : IsOrderedRing F := .mkOfCone C
+      mul_mem' := fun ha hb => ha.mul hb }
+  have hCp : C.IsPointed := fun a (ha : IsSquare a) (hna : IsSquare (-a)) => by
+    by_contra h
+    exact hno (by simpa [h] using hna.div ha)
+  have hCs : C.IsSpanning := fun x =>
+    (em (IsSquare x)).imp_right (isSquare_neg_of_not_isSquare_of_finrank_two F E hd x)
+  let : LinearOrder F := .ofAddSubmonoid hCp hCs
+  have : IsOrderedRing F := .ofSubsemiring hCp
   exact ⟨inferInstance, inferInstance⟩
 
 /-- A field algebraic over `ℚ` with a quadratic algebraically closed extension is isomorphic

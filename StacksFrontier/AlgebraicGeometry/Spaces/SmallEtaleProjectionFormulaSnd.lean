@@ -25,6 +25,11 @@ mirror image of the hexagon of Stacks 0E48, and over an affine target by déviss
 * [Stacks Project, Tag 08IN](https://stacks.math.columbia.edu/tag/08IN)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.isTriangulated_quasicoherentDerivedCategory
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -32,10 +37,6 @@ open scoped CategoryTheory.Prod
 open Stacks.Cohomology.DerivedPushforward (derivedPushforward)
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -66,14 +67,14 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd_of_iso (f : X ⟶ Y)
       (Stacks.SheafOfModules.singleUnitComplex (smallEtaleRingedTopos B S hS Y).O q)) :
     IsIso (smallEtaleProjectionFormulaMapSnd f K E) := by
   let L := smallEtaleDerivedModulePullback B S hS f
-  haveI : ((smallEtaleDerivedTensor B S hS Y).obj K).IsEquivalence :=
+  have : ((smallEtaleDerivedTensor B S hS Y).obj K).IsEquivalence :=
     (smallEtaleDerivedTensorProduct B S hS Y).isEquivalence_tensor_obj_of_iso q e
-  haveI : ((smallEtaleDerivedTensor B S hS X).obj (L.obj K)).IsEquivalence :=
+  have : ((smallEtaleDerivedTensor B S hS X).obj (L.obj K)).IsEquivalence :=
     (smallEtaleDerivedTensorProduct B S hS X).isEquivalence_tensor_obj_of_iso q
       (L.mapIso e ≪≫ Stacks.Cohomology.DerivedPullbackOfToposHom.derivedPullbackSingleUnitIso
         (smallEtaleRingedToposHom B S hS f) q)
-  haveI := isEquivalence_curry_uncurry_obj (smallEtaleDerivedTensor B S hS Y) K
-  haveI := isEquivalence_curry_uncurry_obj (smallEtaleDerivedTensor B S hS X) (L.obj K)
+  have := isEquivalence_curry_uncurry_obj (smallEtaleDerivedTensor B S hS Y) K
+  have := isEquivalence_curry_uncurry_obj (smallEtaleDerivedTensor B S hS X) (L.obj K)
   exact Stacks.ProjectionFormula.isIso_adjunctionTensorMapSnd_of_isEquivalence
     (smallEtaleDerivedModuleAdjunction B S hS f)
     (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
@@ -97,7 +98,7 @@ def smallEtaleProjectionFormulaSndNatTrans (f : X ⟶ Y)
       (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS Y))
       (Functor.uncurry.obj (smallEtaleDerivedTensor B S hS X))
       (smallEtaleDerivedPullbackTensorIso f).hom k (𝟙 E)
-    simp only [Functor.uncurry_obj_map, CategoryTheory.Functor.map_id, NatTrans.id_app,
+    simp only [Functor.uncurry_obj_map, CategoryTheory.Functor.map_id,
       Category.comp_id] at h
     exact h
 
@@ -107,7 +108,7 @@ def smallEtaleProjectionFormulaSndNatTrans (f : X ⟶ Y)
 isomorphism. -/
 theorem isIso_smallEtaleProjectionFormulaMapSnd_of_isAffineSpace (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (hY : IsAffineSpace B S hS Y.1)
+    (hY : IsAffineSpace B S hS Y.obj)
     (K : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
     (hK : QcohDerived B S hS Y K)
     (E : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X)))
@@ -117,39 +118,40 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd_of_isAffineSpace (f : X ⟶ Y)
   let DY := DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y))
   let DX := DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS X))
   let ι : P.FullSubcategory ⥤ DY := P.ι
-  letI : ι.CommShift ℤ := (inferInstance : P.ι.CommShift ℤ)
-  letI : ι.IsTriangulated := (inferInstance : P.ι.IsTriangulated)
+  let : ι.CommShift ℤ := (inferInstance : P.ι.CommShift ℤ)
+  let : ι.IsTriangulated := (inferInstance : P.ι.IsTriangulated)
   let L : DY ⥤ DX := smallEtaleDerivedModulePullback B S hS f
   let R : DX ⥤ DY := derivedModulePushforward B S hS f
-  letI : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f
-  letI : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS f
+  let : R.CommShift ℤ := derivedModulePushforward_commShift B S hS f
+  let : R.IsTriangulated := derivedModulePushforward_isTriangulated B S hS f
   have hcl : ∀ I : Type u, P.IsClosedUnderColimitsOfShape (Discrete I) :=
     isClosedUnderColimitsOfShape_qcohDerived B S hS Y
-  haveI : HasCoproducts.{u} P.FullSubcategory := fun I => by
+  have : HasCoproducts.{u} P.FullSubcategory := ⟨fun I => by
     have := hcl I
-    infer_instance
-  haveI : LocallySmall.{u} P.FullSubcategory := inferInstance
+    infer_instance⟩
+  have : LocallySmall.{u} P.FullSubcategory := inferInstance
   let TY := smallEtaleDerivedTensorProduct B S hS Y
   let TX := smallEtaleDerivedTensorProduct B S hS X
   let T₁ : DY ⥤ DY := (smallEtaleDerivedTensor B S hS Y).flip.obj (R.obj E)
   let T₂ : DX ⥤ DX := (smallEtaleDerivedTensor B S hS X).flip.obj E
-  letI : T₁.CommShift ℤ := TY.commShift_left _
-  letI : T₁.IsTriangulated := TY.exact_left _
-  letI : T₂.CommShift ℤ := TX.commShift_left _
-  letI : T₂.IsTriangulated := TX.exact_left _
+  let : T₁.CommShift ℤ := TY.commShift_left _
+  let : T₁.IsTriangulated := TY.exact_left _
+  let : T₂.CommShift ℤ := TX.commShift_left _
+  let : T₂.IsTriangulated := TX.exact_left _
   let τ : ι ⋙ T₁ ⟶ ι ⋙ L ⋙ T₂ ⋙ R :=
     Functor.whiskerLeft P.ι (smallEtaleProjectionFormulaSndNatTrans f E)
   have hι : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) ι := fun I => by
     have := hcl I
     exact (inferInstance : PreservesColimitsOfShape (Discrete I) P.ι)
-  haveI : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (ι ⋙ T₁) :=
+  have : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (ι ⋙ T₁) :=
     fun I => by
       have : PreservesColimitsOfShape (Discrete I) T₁ :=
         Stacks.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj TY _ I
       infer_instance
-  haveI : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (ι ⋙ L ⋙ T₂ ⋙ R) := fun I => by
+  have : ∀ I : Type u, PreservesColimitsOfShape (Discrete I) (ι ⋙ L ⋙ T₂ ⋙ R) := fun I => by
     have : PreservesColimitsOfShape (Discrete I) L :=
-      (smallEtaleDerivedModuleAdjunction B S hS f).leftAdjoint_preservesColimits.preservesColimitsOfShape
+      (smallEtaleDerivedModuleAdjunction B S hS f).leftAdjoint_preservesColimits
+        |>.preservesColimitsOfShape
     have : PreservesColimitsOfShape (Discrete I) T₂ :=
       Stacks.SheafOfModules.DerivedTensorProduct.preservesColimitsOfShape_tensor_flip_obj TX _ I
     let G : P.FullSubcategory ⥤ DX := ι ⋙ L ⋙ T₂
@@ -169,23 +171,25 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd_of_isAffineSpace (f : X ⟶ Y)
       preservesColimit_of_iso_diagram _ (Discrete.compNatIsoDiscrete F G).symm
     exact comp_preservesColimit G R
   obtain ⟨hc, hg⟩ :=
-    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (X := Y.1) (hX := Y.2) hY
-  have hb : ∀ n : ℤ, IsIso (τ.app ((unitQuasicoherent Y.2)⟦n⟧)) := fun n => by
-    have e : P.ι.obj ((unitQuasicoherent Y.2)⟦n⟧) ≅ DerivedCategory.Q.obj
+    isCompactObject_and_isWeakTriangulatedGenerator_unitQuasicoherent (X := Y.obj) (hX :=
+        Y.property) hY
+  have hb : ∀ n : ℤ, IsIso (τ.app ((unitQuasicoherent Y.property)⟦n⟧)) := fun n => by
+    have e : P.ι.obj ((unitQuasicoherent Y.property)⟦n⟧) ≅ DerivedCategory.Q.obj
         (Stacks.SheafOfModules.singleUnitComplex (smallEtaleRingedTopos B S hS Y).O (-n)) :=
       ((QcohDerived B S hS Y).ι.commShiftIso n).app _ ≪≫ structureDerivedShiftIso Y n
     exact isIso_smallEtaleProjectionFormulaMapSnd_of_iso f E (-n) e
-  exact StacksDraft.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
-    τ (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.2) (fun _ => hc)
-    (fun Z hZ => hg Z (by
-      have : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.2) =
-          ObjectProperty.singleton (unitQuasicoherent Y.2) := by
-        ext Z
-        rw [ObjectProperty.ofObj_iff, ObjectProperty.singleton_iff]
-        exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨PUnit.unit, h⟩⟩
-      rwa [← this]))
-    (fun _ n => hb n)
-    ⟨K, hK⟩
+  exact
+    StacksDraft.CompactDevissage.isIso_app_of_isCompactlyGenerated_of_forall_shift_of_locallySmall
+      τ (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.property) (fun _ => hc)
+      (fun Z hZ => hg Z (by
+        have : ObjectProperty.ofObj (fun _ : PUnit.{u + 1} => unitQuasicoherent Y.property) =
+            ObjectProperty.singleton (unitQuasicoherent Y.property) := by
+          ext Z
+          rw [ObjectProperty.ofObj_iff, ObjectProperty.singleton_iff]
+          exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨PUnit.unit, h⟩⟩
+        rwa [← this]))
+      (fun _ n => hb n)
+      ⟨K, hK⟩
 
 end Affine
 
@@ -252,20 +256,21 @@ theorem isIso_smallEtaleProjectionFormulaMapSnd (hfqc : IsQuasiCompact B S hS f.
     (hE : QcohDerived B S hS X E) :
     IsIso (smallEtaleProjectionFormulaMapSnd f K E) := by
   refine isIso_of_isIso_smallEtaleDerivedModulePullback_chartToSpace B S hS
-    (SmallEtale.coversTop_affineCharts B S hS Y.1) _ fun V => ?_
-  have sq := isPullback_chartBaseChangeInclusion B S hS f V.1
-  refine (isIso_map_smallEtaleProjectionFormulaMapSnd_iff B S hS f (chartToSpace B S hS Y V.1)
-    (chartBaseChangeProjection B S hS f V.1) (chartBaseChangeInclusion B S hS f V.1) sq
-    (isEtale_chartToSpace B S hS Y V.1) (relativelyRepresentable_chartToSpace B S hS Y V.1)
+    (SmallEtale.coversTop_affineCharts B S hS Y.obj) _ fun V => ?_
+  have sq := isPullback_chartBaseChangeInclusion B S hS f V.val
+  refine (isIso_map_smallEtaleProjectionFormulaMapSnd_iff B S hS f (chartToSpace B S hS Y V.val)
+    (chartBaseChangeProjection B S hS f V.val) (chartBaseChangeInclusion B S hS f V.val) sq
+    (isEtale_chartToSpace B S hS Y V.val) (relativelyRepresentable_chartToSpace B S hS Y V.val)
     K E).2 ?_
   exact isIso_smallEtaleProjectionFormulaMapSnd_of_isAffineSpace
-    (chartBaseChangeProjection B S hS f V.1)
-    (isQuasiCompact_chartBaseChangeProjection B S hS f V.1 hfqc)
-    (isQuasiSeparated_chartBaseChangeProjection B S hS f V.1 hfqs)
-    (isAffineSpace_chartSpace B S hS Y V.1 V.2) _
-    (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _ (chartToSpace B S hS Y V.1) K hK) _
+    (chartBaseChangeProjection B S hS f V.val)
+    (isQuasiCompact_chartBaseChangeProjection B S hS f V.val hfqc)
+    (isQuasiSeparated_chartBaseChangeProjection B S hS f V.val hfqs)
+    (isAffineSpace_chartSpace B S hS Y V.val V.property) _
     (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
-      (chartBaseChangeInclusion B S hS f V.1) E hE)
+        (chartToSpace B S hS Y V.val) K hK) _
+    (derivedQuasicoherent_smallEtaleDerivedModulePullback _ _ _
+      (chartBaseChangeInclusion B S hS f V.val) E hE)
 
 end AlgebraicGeometry.Space
 

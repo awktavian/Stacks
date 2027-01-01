@@ -174,7 +174,7 @@ theorem representingMap_relationChart :
 /-- `AlgebraicGeometry.Stack.SelfIntersection.relationChart` is an equivalence of underlying
 categories: it is a composite of the two 1-morphisms of representing equivalences. -/
 theorem isEquivalence_relationChart : (relationChart f eR).hom.toFunctor.IsEquivalence := by
-  show ((representedChart B S hS V).hom.functor ⋙ eR.inv.functor).IsEquivalence
+  change ((representedChart B S hS V).hom.functor ⋙ eR.inv.functor).IsEquivalence
   have := (representedChart B S hS V).isEquivalence_hom_functor
   have := eR.isEquivalence_inv_functor
   infer_instance
@@ -452,14 +452,14 @@ theorem pointsMap_chart_representedChartPointMap {𝒳 : AlgebraicStacks.{u, w} 
   let X : (quotientStack P.groupoid) ⥤ᵇ 𝒳.val.val := P.canonicalMap
   let η : BasedNatTrans (eUb.comp (BasedFunctor.comp (quotientStackProjection P.groupoid) X))
       f.hom.hom :=
-    { toNatTrans := P.extends_f.1.hom
-      isHomLift' := fun a => P.extends_f.2 a }
+    { toNatTrans := P.extends_f.val.hom
+      isHomLift' := fun a => P.extends_f.property a }
   have hR : AlgebraicStacks.pointsMap B S hS f p =
       pointsMap B S hS (fibredCategory B S hS (yoneda.obj U)).val
         (fibredCategory B S hS (yoneda.obj U)).property 𝒳.val.property
         (BasedFunctor.comp (quotientStackProjection P.groupoid) X) y := by
     rw [hy]
-    show pointsMap B S hS _ _ _ f.hom.hom p = _
+    change pointsMap B S hS _ _ _ f.hom.hom p = _
     rw [← pointsMap_eq_of_basedNatTrans B S hS _ _ _ η, ← pointsMap_comp]
   have hL := pointsMap_smallQuotientStackLift_point.{u, w} P.groupoid algP P.canonicalMap
     (Space.pointsMap B S hS _ φP.toGroupoidHom.mapObjects z)

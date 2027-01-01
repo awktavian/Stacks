@@ -79,19 +79,19 @@ theorem milnorKTensorMap_milnorKSteinbergRelations (φ : k₁ →+* k₂)
     {x : MilnorKTensorAlgebra k₁} (hx : x ∈ milnorKSteinbergRelations k₁) :
     milnorKTensorMap φ x ∈ milnorKSteinbergRelations k₂ := by
   obtain ⟨a, rfl⟩ := hx
-  have hne0 : φ a.1 ≠ 0 := by
-    simpa only [ne_eq, map_eq_zero] using a.2.1
-  have hne1 : φ a.1 ≠ 1 := fun h ↦ a.2.2 (φ.injective (by rw [h, map_one]))
-  have h1 : milnorKUnitsMap φ (Additive.ofMul (Units.mk0 a.1 a.2.1)) =
-      Additive.ofMul (Units.mk0 (φ a.1) hne0) :=
+  have hne0 : φ a.val ≠ 0 := by
+    simpa only [ne_eq, map_eq_zero] using a.property.1
+  have hne1 : φ a.val ≠ 1 := fun h ↦ a.property.2 (φ.injective (by rw [h, map_one]))
+  have h1 : milnorKUnitsMap φ (Additive.ofMul (Units.mk0 a.val a.property.1)) =
+      Additive.ofMul (Units.mk0 (φ a.val) hne0) :=
     congrArg Additive.ofMul (Units.ext rfl)
   have h2 : milnorKUnitsMap φ
-        (Additive.ofMul (Units.mk0 (1 - a.1) (sub_ne_zero.mpr (Ne.symm a.2.2)))) =
-      Additive.ofMul (Units.mk0 (1 - φ a.1) (sub_ne_zero.mpr (Ne.symm hne1))) := by
+        (Additive.ofMul (Units.mk0 (1 - a.val) (sub_ne_zero.mpr (Ne.symm a.property.2)))) =
+      Additive.ofMul (Units.mk0 (1 - φ a.val) (sub_ne_zero.mpr (Ne.symm hne1))) := by
     refine congrArg Additive.ofMul (Units.ext ?_)
-    change φ (1 - a.1) = 1 - φ a.1
+    change φ (1 - a.val) = 1 - φ a.val
     rw [map_sub, map_one]
-  refine ⟨⟨φ a.1, hne0, hne1⟩, ?_⟩
+  refine ⟨⟨φ a.val, hne0, hne1⟩, ?_⟩
   symm
   rw [map_mul, milnorKTensorMap_ι, milnorKTensorMap_ι, h1, h2]
 
@@ -167,8 +167,8 @@ homomorphism of fields `φ : k₁ →+* k₂`. -/
 noncomputable def milnorKTransport (φ : k₁ →+* k₂) (n : ℕ) :
     MilnorKTheory k₁ n →+ MilnorKTheory k₂ n where
   toFun y :=
-    ⟨milnorKRingMap φ y.1, by
-      obtain ⟨x, hx, hxy⟩ := y.2
+    ⟨milnorKRingMap φ y.val, by
+      obtain ⟨x, hx, hxy⟩ := y.property
       exact ⟨milnorKTensorMap φ x, milnorKTensorMap_mem_milnorKTensorGrading φ n hx,
         by rw [← hxy]; rfl⟩⟩
   map_zero' := Subtype.ext (map_zero _)
@@ -178,7 +178,7 @@ noncomputable def milnorKTransport (φ : k₁ →+* k₂) (n : ℕ) :
 induced map of Milnor K-rings. -/
 @[simp]
 theorem milnorKTransport_coe (φ : k₁ →+* k₂) (n : ℕ) (y : MilnorKTheory k₁ n) :
-    (milnorKTransport φ n y : MilnorKRing k₂) = milnorKRingMap φ y.1 :=
+    (milnorKTransport φ n y : MilnorKRing k₂) = milnorKRingMap φ y.val :=
   rfl
 
 /-- The map of tensor algebras induced by a composite is the composite of the maps. -/
@@ -200,7 +200,7 @@ private theorem milnorKTensorMap_id :
 
 /-- The transport of `y` is the class of the image of any tensor `x` representing `y`. -/
 private theorem milnorKTransport_coe_of_mk' (φ : k₁ →+* k₂) (n : ℕ) (y : MilnorKTheory k₁ n)
-    (x : MilnorKTensorAlgebra k₁) (hxy : (milnorKSteinbergIdeal k₁).ringCon.mk' x = y.1) :
+    (x : MilnorKTensorAlgebra k₁) (hxy : (milnorKSteinbergIdeal k₁).ringCon.mk' x = y.val) :
     (milnorKTransport φ n y : MilnorKRing k₂) =
       (milnorKSteinbergIdeal k₂).ringCon.mk' (milnorKTensorMap φ x) := by
   rw [milnorKTransport_coe, ← hxy]
@@ -210,7 +210,7 @@ private theorem milnorKTransport_coe_of_mk' (φ : k₁ →+* k₂) (n : ℕ) (y 
 theorem milnorKTransport_comp (φ : k₁ →+* k₂) (ψ : k₂ →+* k₃) (n : ℕ) :
     (milnorKTransport ψ n).comp (milnorKTransport φ n) = milnorKTransport (ψ.comp φ) n := by
   refine AddMonoidHom.ext fun y ↦ Subtype.ext ?_
-  obtain ⟨x, -, hxy⟩ := y.2
+  obtain ⟨x, -, hxy⟩ := y.property
   have h := milnorKTransport_coe_of_mk' φ n y x hxy
   rw [AddMonoidHom.comp_apply, milnorKTransport_coe_of_mk' ψ n _ _ h.symm,
     milnorKTransport_coe_of_mk' _ n y x hxy, ← milnorKTensorMap_comp φ ψ]
@@ -220,7 +220,7 @@ theorem milnorKTransport_comp (φ : k₁ →+* k₂) (ψ : k₂ →+* k₃) (n :
 theorem milnorKTransport_id (n : ℕ) :
     milnorKTransport (RingHom.id k₁) n = AddMonoidHom.id (MilnorKTheory k₁ n) := by
   refine AddMonoidHom.ext fun y ↦ Subtype.ext ?_
-  obtain ⟨x, -, hxy⟩ := y.2
+  obtain ⟨x, -, hxy⟩ := y.property
   rw [AddMonoidHom.id_apply, milnorKTransport_coe_of_mk' _ n y x hxy, milnorKTensorMap_id]
   exact hxy
 

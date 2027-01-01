@@ -82,10 +82,10 @@ def openSubspaceOfPointsIsoOfIso {P Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (
     exact hx)
   hom_inv_id := by
     ext U x
-    exact Subtype.ext (congrFun (congrArg (fun k => k.app U) e.hom_inv_id) x.1)
+    exact Subtype.ext (congrFun (congrArg (fun k => k.app U) e.hom_inv_id) x.val)
   inv_hom_id := by
     ext U x
-    exact Subtype.ext (congrFun (congrArg (fun k => k.app U) e.inv_hom_id) x.1)
+    exact Subtype.ext (congrFun (congrArg (fun k => k.app U) e.inv_hom_id) x.val)
 
 /-- An isomorphism of presheaves `e : P ≅ Q` identifies the completion of `P` along the inverse
 image of a set `T'` of points of `Q` with the completion of `Q` along `T'`. -/
@@ -140,12 +140,12 @@ def smallerBaseSheafOfHomEquiv (G : FppfSheaf B V hV) (X : FppfSheaf B S hS)
   toFun h := ⟨(smallerBaseSheafFunctor B V S hV hS g).map h ≫
       (smallerBaseSheafOfIso B V S hV hS g X p).hom, by
     rw [Category.assoc, smallerBaseSheafOfIso_hom_comp, smallerBaseSheafFunctor_map_comp_str]⟩
-  invFun f := smallerBaseLift B V S hV hS g (f.1 ≫ (smallerBaseSheafOfIso B V S hV hS g X p).inv)
+  invFun f := smallerBaseLift B V S hV hS g (f.val ≫ (smallerBaseSheafOfIso B V S hV hS g X p).inv)
     (by
       have e : (smallerBaseSheafOfIso B V S hV hS g X p).inv ≫
           smallerBaseStr B V S hV hS g (smallerBaseSheafOf B V S hV hS g X p) = p := by
         rw [Iso.inv_comp_eq, smallerBaseSheafOfIso_hom_comp]
-      rw [Category.assoc, e, f.2])
+      rw [Category.assoc, e, f.property])
   left_inv h := (smallerBaseSheafFunctor B V S hV hS g).map_injective (by
     rw [smallerBaseSheafFunctor_map_smallerBaseLift, Category.assoc, Iso.hom_inv_id,
       Category.comp_id])
@@ -263,21 +263,22 @@ def xhatEquiv (A : BigFppfOver B V.left.obj V.left.property)
       (pointsOver A ⁻¹' Zs) _ rfl).homCongr (Iso.refl _)).trans <|
     (smallerBaseSheafOfHomEquiv B V.left.obj S V.left.property hS V.hom _ d.EW
       d.EWToTarget).trans
-    { toFun := fun f => ⟨e.inv ≫ f.1, by
-        have h1 : ((e.inv ≫ f.1) ≫ d.EWToTarget).hom =
+    { toFun := fun f => ⟨e.inv ≫ f.val, by
+        have h1 : ((e.inv ≫ f.val) ≫ d.EWToTarget).hom =
             e.inv.hom ≫ (smallerBaseStr B V.left.obj S V.left.property hS V.hom _).hom :=
-          congrArg (fun k => k.hom) ((Category.assoc _ _ _).trans (congrArg (e.inv ≫ ·) f.2))
+          congrArg (fun k => k.hom) ((Category.assoc _ _ _).trans (congrArg (e.inv ≫ ·) f.property))
         refine h1.trans ((congrArg (e.inv.hom ≫ ·) he.symm).trans ?_)
         exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
           (congrArg (fun k => k.hom) e.inv_hom_id)).trans (Category.id_comp _))⟩
-      invFun := fun l => ⟨e.hom ≫ l.1, by
+      invFun := fun l => ⟨e.hom ≫ l.val, by
         apply ObjectProperty.hom_ext
-        have h2 : ((e.hom ≫ l.1) ≫ d.EWToTarget).hom = e.hom.hom ≫ (l.1 ≫ d.EWToTarget).hom := by
+        have h2 : ((e.hom ≫ l.val) ≫ d.EWToTarget).hom =
+            e.hom.hom ≫ (l.val ≫ d.EWToTarget).hom := by
           rw [Category.assoc]
           rfl
-        exact h2.trans ((congrArg (e.hom.hom ≫ ·) l.2).trans he)⟩
-      left_inv := fun f => Subtype.ext (Iso.hom_inv_id_assoc e f.1)
-      right_inv := fun l => Subtype.ext (Iso.inv_hom_id_assoc e l.1) }
+        exact h2.trans ((congrArg (e.hom.hom ≫ ·) l.property).trans he)⟩
+      left_inv := fun f => Subtype.ext (Iso.hom_inv_id_assoc e f.val)
+      right_inv := fun l => Subtype.ext (Iso.inv_hom_id_assoc e l.val) }
 
 /-- `E_W ⟶ V` is the composite `E_W ⟶ V_{/Z} ⟶ V`. -/
 theorem EWToTarget_eq : d.EWToTarget = equalizer.ι d.xhat₁ d.xhat₂ ≫ toAmbient d.Z :=
@@ -353,7 +354,7 @@ theorem preZ_eq_and_factors (A : BigFppfOver B V.left.obj V.left.property)
       rfl
     exact h0.trans (hl.trans (completionSheafToSmallerBase_yonedaOver A Zs))
   have h2 : Zs ⊆ d.preZ (toV A) :=
-    Space.subset_preimage_of_completionSheaf_hom B S hS hAs.isSheaf
+    Space.subset_preimage_of_completionSheaf_hom B S hS
       (isSheaf_comp_uliftFunctor B S hS hAs) hVs.isSheaf (isSheaf_comp_uliftFunctor B S hS hVs)
       (yoneda.map (toV A)) _ hl'
   have h1 : d.preZ (toV A) ⊆ Zs := by
@@ -435,7 +436,8 @@ theorem eq_of_hom_EW (A : BigFppfOver B V.left.obj V.left.property)
   have : Mono d.EWToTarget := by
     rw [EWToTarget_eq]
     infer_instance
-  exact Subtype.ext ((cancel_mono d.EWToTarget).1 (ObjectProperty.hom_ext _ (l.2.trans l'.2.symm)))
+  exact Subtype.ext ((cancel_mono d.EWToTarget).1
+      (ObjectProperty.hom_ext _ (l.property.trans l'.property.symm)))
 
 /-- **`F_{(4)}(A)` has at most one element.** -/
 theorem subsingleton_triple_situation (A : BigFppfOver B V.left.obj V.left.property) :
@@ -884,7 +886,7 @@ theorem exists_offCenter_hom (A : BigFppfOver B V.left.obj V.left.property)
     rw [hm]
     rintro U _ ⟨s, rfl⟩
     exact ((Space.openSubspaceOfPointsRestrict B S hS (yoneda.map (toV A)) (d.preZ (toV A))ᶜ d.Zᶜ
-      Set.Subset.rfl).app U s).2
+      Set.Subset.rfl).app U s).property
   exact ⟨Over.homMk (Subfunctor.lift m hrange) (by
     change Subfunctor.lift m hrange ≫ _ ≫ d.toBase = _
     rw [← Category.assoc, Subfunctor.lift_ι]
@@ -1046,14 +1048,14 @@ def diagonalFibreObj (A : BigFppfOver B V.left.obj V.left.property) : Type (u + 
 restriction of the first triple. -/
 theorem subsingleton_diagonalFibreObj (A : BigFppfOver B V.left.obj V.left.property) :
     Subsingleton (d.diagonalFibreObj A) :=
-  ⟨fun a b => Subtype.ext (a.2.1.trans b.2.1.symm)⟩
+  ⟨fun a b => Subtype.ext (a.property.1.trans b.property.1.symm)⟩
 
 /-- The restriction maps of the fibre `F ×_{Δ, F × F} V`. -/
 def diagonalFibreMap {A₂ A₁ : BigFppfOver B V.left.obj V.left.property} (ψ : A₂ ⟶ A₁)
     (y : d.diagonalFibreObj A₁) : d.diagonalFibreObj A₂ :=
   have hc : (Over.map V.hom).map ψ ≫ toV A₁ = toV A₂ := Over.OverMorphism.ext (Over.w ψ)
-  ⟨mapTriple c ((Over.map V.hom).map ψ) y.1,
-    by rw [y.2.1, ← mapTriple_comp, hc], by rw [y.2.2, ← mapTriple_comp, hc]⟩
+  ⟨mapTriple c ((Over.map V.hom).map ψ) y.val,
+    by rw [y.property.1, ← mapTriple_comp, hc], by rw [y.property.2, ← mapTriple_comp, hc]⟩
 
 /-- **The fibre `F ×_{Δ, F × F} V`** of Stacks 0GHD, on the category of locally Noetherian schemes
 over `V`. Here `F` is Artin's functor of Stacks 0GHA
@@ -1084,7 +1086,7 @@ def contractionFunctorSituationIso :
     { toFun := fun τ => ⟨mapTriple c (toV A.unop.obj) d.t₁, rfl,
         d.mapTriple_eq_of_triple hVN A.unop.obj τ⟩
       invFun := fun y => (d.nonempty_triple_situation_of_mapTriple_eq hVN A.unop.obj
-        A.unop.property (y.2.1.symm.trans y.2.2)).some
+        A.unop.property (y.property.1.symm.trans y.property.2)).some
       left_inv := fun τ => @Subsingleton.elim _ (d.subsingleton_triple_situation hVN _) _ _
       right_inv := fun y => @Subsingleton.elim _ (d.subsingleton_diagonalFibreObj _) _ _ })
     (fun _ => by

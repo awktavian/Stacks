@@ -151,11 +151,11 @@ theorem isSectionsColimit_of_equalizerPresentation_of_relationChart_of_chartsBou
         A.chartStagesRestrictionLimitOfChartsBounded (τ := t) (f₀ := f₀') rfl hI x
           = A.chartStagesRestrictionLimitOfChartsBounded (τ := yoneda.map s) hpb.w.symm hI x})
     (he : ∀ (i j : A.Stages) (h : i ≤ j) (σ : A.stageSections F₀ i),
-      (e j (A.stageTransition F₀ i j h σ)).1
-        = ((A.chartStagesDiagram U₀ f₀').map (homOfLE h).op).appTop.hom (e i σ).1)
+      (e j (A.stageTransition F₀ i j h σ)).val
+        = ((A.chartStagesDiagram U₀ f₀').map (homOfLE h).op).appTop.hom (e i σ).val)
     (heT : ∀ (i : A.Stages) (σ : A.stageSections F₀ i),
-      (eT (A.stageProjection F₀ hX i σ)).1
-        = ((A.chartStagesConeOfChartsBounded U₀ f₀' hI).π.app (op i)).appTop.hom (e i σ).1) :
+      (eT (A.stageProjection F₀ hX i σ)).val
+        = ((A.chartStagesConeOfChartsBounded U₀ f₀' hI).π.app (op i)).appTop.hom (e i σ).val) :
     A.IsSectionsColimit F₀ hX :=
   have : ∀ a, IsAffine ((A.chartStagesDiagram U₀ f₀').obj a) :=
     A.isAffine_chartStagesDiagram_obj U₀ f₀'

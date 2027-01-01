@@ -55,17 +55,19 @@ of `y` is represented by a scheme of the site. -/
 def PolarizedDescendedIsRepresentable {U : B.Schemes} (E : PreZeroHypercover.{u + 1} U)
     (D : (polarizedProjection B).SieveDescentDatum (Sieve.ofArrows E.X E.f)) : Prop :=
   ∀ (y : (polarizedFamiliesProperFlatProjection B).Fiber U)
-    (ζ : ∀ i, (forgetPolarization B).obj (D.obj (E.f i) (Sieve.ofArrows_mk E.X E.f i)).1 ⟶ y.1),
+    (ζ : ∀ i, (forgetPolarization B).obj (D.obj (E.f i) (Sieve.ofArrows_mk E.X E.f i)).val ⟶ y.val),
     (∀ i, (polarizedFamiliesProperFlatProjection B).IsHomLift (E.f i) (ζ i)) →
     (∀ (i j : E.I₀) ⦃W : B.Schemes⦄ (b : W ⟶ E.X i) (b' : W ⟶ E.X j)
         (h : b ≫ E.f i = b' ≫ E.f j), (forgetPolarization B).map
           (Fiber.fiberInclusion.map
             (D.iso (Sieve.ofArrows_mk E.X E.f i) (Sieve.ofArrows_mk E.X E.f j) b b' h).hom ≫
-          IsPreFibered.pullbackMap (D.obj (E.f j) (Sieve.ofArrows_mk E.X E.f j)).2 b') ≫ ζ j =
+          IsPreFibered.pullbackMap (D.obj (E.f j) (Sieve.ofArrows_mk E.X E.f j)).property
+              b') ≫ ζ j =
         (forgetPolarization B).map
-          (IsPreFibered.pullbackMap (D.obj (E.f i) (Sieve.ofArrows_mk E.X E.f i)).2 b) ≫ ζ i) →
+          (IsPreFibered.pullbackMap (D.obj (E.f i) (Sieve.ofArrows_mk E.X E.f i)).property
+              b) ≫ ζ i) →
     ∃ Z : BigFppfOver B integerBase B.contains_integerBase,
-      Nonempty (yoneda.obj Z ≅ y.1.obj.obj.left.1)
+      Nonempty (yoneda.obj Z ≅ y.val.obj.obj.left.obj)
 
 /-- **A descent datum of polarized families relative to a covering family is effective once the
 algebraic space descended from it (Stacks 0D1G) is a scheme.** -/
@@ -83,10 +85,10 @@ theorem SieveDescentDatum.isEffective_of_isRepresentable_descended {U : B.Scheme
       (h : b ≫ E.f i = b' ≫ E.f j), (forgetPolarization B).map
         (Fiber.fiberInclusion.map
           (D.iso (Sieve.ofArrows_mk E.X E.f i) (Sieve.ofArrows_mk E.X E.f j) b b' h).hom ≫
-        IsPreFibered.pullbackMap (D.obj (E.f j) (Sieve.ofArrows_mk E.X E.f j)).2 b') ≫
+        IsPreFibered.pullbackMap (D.obj (E.f j) (Sieve.ofArrows_mk E.X E.f j)).property b') ≫
           ζ (E.f j) (Sieve.ofArrows_mk E.X E.f j) =
       (forgetPolarization B).map
-        (IsPreFibered.pullbackMap (D.obj (E.f i) (Sieve.ofArrows_mk E.X E.f i)).2 b) ≫
+        (IsPreFibered.pullbackMap (D.obj (E.f i) (Sieve.ofArrows_mk E.X E.f i)).property b) ≫
           ζ (E.f i) (Sieve.ofArrows_mk E.X E.f i) := fun i j _ b b' h =>
     Functor.SieveDescentDatum.map_comp_eq_of_mapF (forgetPolarization_isFibredOneMorphism B) D
       _ _ b b' h _ _ (hglue _ _ b b' h)

@@ -59,7 +59,7 @@ Noetherian test schemes.** If `Y` is locally Noetherian, then for every object `
 `Coh_{X/Y}` whose first morphism of test schemes is open and hits `t`, and whose target has a
 locally Noetherian test scheme. -/
 theorem exists_noetherianDescent_of_isLocallyNoetherian
-    (hY : IsLocallyNoetherian B S hS D.Y.1)
+    (hY : IsLocallyNoetherian B S hS D.Y.obj)
     (A : CoherentObject D) (t : A.testScheme) :
     ∃ (A' A₀ : CoherentObject D) (p : CoherentHom A' A) (_ : CoherentHom A' A₀)
       (t' : A'.testScheme),
@@ -68,7 +68,7 @@ theorem exists_noetherianDescent_of_isLocallyNoetherian
   classical
   let G := BigFppfOver.toScheme B S hS
   obtain ⟨U, f, ι, W, j, e, hfS, hfE, hWaff, hιe, hjopen, hjf, -⟩ :=
-    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS D.Y.1 D.Y.2
+    IsAlgebraicSpace.exists_affine_coproduct_atlas B S hS D.Y.obj D.Y.property
   obtain ⟨V, ev, i, m, hVaff, hev, ⟨t', ht'⟩, hfac⟩ :=
     exists_affine_etale_nbhd_through_atlas f hfS hfE j hjopen
       (isOpenImmersion_cover_disjoint_of_iso_sigma e hιe).2.1 (yonedaEquiv A.T.hom.hom) t

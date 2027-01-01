@@ -36,7 +36,6 @@ variable {X : Scheme.{u}} (𝒞 : X.Modules)
   [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} 𝒞]
   (r : ℕ) [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} 𝒞 r]
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 /-- The canonical map `ε : 𝒪_E ⟶ i_* 𝒪_X` of the zero section. -/
 abbrev unitToZeroSec :

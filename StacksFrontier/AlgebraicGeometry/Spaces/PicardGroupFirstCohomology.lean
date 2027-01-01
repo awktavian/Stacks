@@ -48,6 +48,10 @@ the site gets its own `HasExt` from `CategoryTheory.HasExt.standard`. Both are i
 * [Stacks Project, Tag 01CX](https://stacks.math.columbia.edu/tag/01CX)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -64,24 +68,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The sheaf of units of an algebraic space**, on its small étale site, written additively so
 that it can be used as a coefficient sheaf for cohomology. -/
-abbrev unitsAddSheafEtale : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u} :=
-  unitsAddSheaf (smallEtaleRingedSite B S hS Z.1 Z.2)
+abbrev unitsAddSheafEtale : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u} :=
+  unitsAddSheaf (smallEtaleRingedSite B S hS Z.obj Z.property)
 
 /-- **Stacks 040E for an algebraic space.** The first cohomology of the sheaf of units on the
 small étale site of an algebraic space `Z` is the Picard group of `Z`. -/
 @[stacks 040E "for the small étale site of an algebraic space"]
 def h1UnitsAddEquivPicardGroup :
     Sheaf.H.{u + 1} (unitsAddSheafEtale B S hS Z) 1 ≃+ picardGroup Z := by
-  haveI := smallEtaleRingedSite_essentiallySmall B S hS Z.1 Z.2
-  haveI : HasExt.{u + 1} (Sheaf (smallEtaleRingedSite B S hS Z.1 Z.2).J AddCommGrpCat.{u}) :=
-    hasExt_sheaf_smallEtale B S hS Z.1
+  haveI := smallEtaleRingedSite_essentiallySmall B S hS Z.obj Z.property
+  haveI : HasExt.{u + 1} (Sheaf (smallEtaleRingedSite B S hS Z.obj Z.property).J
+      AddCommGrpCat.{u}) :=
+    hasExt_sheaf_smallEtale B S hS Z.obj
   haveI : HasExt.{u + 1} (Sheaf (AlgebraicGeometry.RingedSite.smallTopology
-      (smallEtaleRingedSite B S hS Z.1 Z.2)) AddCommGrpCat.{u}) := HasExt.standard _
-  exact (h1UnitsAddEquivPicardGroupOfEssentiallySmall (smallEtaleRingedSite B S hS Z.1 Z.2)
-    (smallEtaleRingedSite_isLocallyRinged B S hS Z.1 Z.2)).trans
+      (smallEtaleRingedSite B S hS Z.obj Z.property)) AddCommGrpCat.{u}) := HasExt.standard _
+  exact (h1UnitsAddEquivPicardGroupOfEssentiallySmall (smallEtaleRingedSite B S hS Z.obj Z.property)
+    (smallEtaleRingedSite_isLocallyRinged B S hS Z.obj Z.property)).trans
       (Stacks.SheafOfModules.picardGroupShrinkAddEquiv
-        (structureSheaf B S hS Z.1 Z.2).obj
-        (structureRingPresheaf_isSheaf B S hS Z.1 Z.2)).symm
+        (structureSheaf B S hS Z.obj Z.property).obj
+        (structureRingPresheaf_isSheaf B S hS Z.obj Z.property)).symm
 
 end AlgebraicGeometry.Space
 

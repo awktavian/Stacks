@@ -67,6 +67,14 @@ Everything lives in the namespace `Crystalline.GlobalCrystallineSituation.SmallS
 * [Stacks Project, Tag 07MF](https://stacks.math.columbia.edu/tag/07MF)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance high]
+  Crystalline.GlobalCrystallineSituation.SmallSite.instHasSheafifyAddCommGrpCat
+  Crystalline.GlobalCrystallineSituation.SmallSite.instWEqualsLocallyBijectiveAddCommGrpCat
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry Opposite TopologicalSpace
@@ -148,10 +156,10 @@ the restriction to `(U, T, δ)|_T` of the object itself, the sections over `T` o
 of a Zariski sheaf with sections in `Type u` (`crysFormsSheafULiftRestrictionIso`). -/
 instance small_crysFormsSheafULift_obj (j : ℕ) (X : (CrystallineThickening S)ᵒᵖ) :
     Small.{u} ((crysFormsSheafULift S j).val.obj X) := by
-  haveI := CrystallineThickening.isIso_restrictOpenHom_top X.unop
+  have := CrystallineThickening.isIso_restrictOpenHom_top X.unop
   let e₁ := (crysFormsSheafULift S j).val.presheaf.mapIso (asIso (X.unop.restrictOpenHom ⊤)).op
   let e₂ := (crysFormsSheafULiftRestrictionIso X.unop j).app (op ⊤)
-  haveI : Small.{u} ((formsRestrictionSheafULift X.unop j).obj (op ⊤)) :=
+  have : Small.{u} ((formsRestrictionSheafULift X.unop j).obj (op ⊤)) :=
     inferInstanceAs (Small.{u} (ULift.{u + 1} _))
   exact small_map ((e₁ ≪≫ e₂).addCommGroupIsoToAddEquiv.toEquiv)
 
@@ -160,7 +168,16 @@ variable (S)
 /-- **The sheaf of `𝒪_{X/S}`-modules `Ω^j_{X/S}` on the small crystalline site**, the sheaf
 associated with the presheaf `Ω^j_{X/S} = ⋀^j Ω_{X/S}` (`toCrysFormsSheaf`), with its sections in
 `Type u`.  It is the shrinking of the sheafification `crysFormsSheafULift` taken at the module
-universe `u + 1`, whose sections are `u`-small (`small_crysFormsSheafULift_obj`). -/
+universe `u + 1`, whose sections are `u`-small (`small_crysFormsSheafULift_obj`).
+
+This is the sheaf `Ω^j_{X/S} = ∧^j_{𝒪_{X/S}} Ω_{X/S}` of [Stacks, Tag 07J4]: by [Stacks, Tag 01CG]
+the exterior power of a sheaf of modules is the sheafification of the sectionwise exterior power,
+and the sheaf `Ω_{X/S}` is the sheafification of the presheaf of crystalline differentials, whose
+sectionwise exterior power has the same sheafification.  The de Rham complex of sheaves built on
+it is `crysDeRhamNatSheafComplex` of `SmallSite/DeRhamComplexSheaf.lean`. -/
+@[stacks 07J4 "Ω^j_{X/S} = ∧^j_{𝒪_{X/S}} Ω_{X/S}, the sheaf of 𝒪_{X/S}-modules on Cris(X/S): \
+the sheafification of the sectionwise exterior power (Tag 01CG); toCrysFormsSheaf is the \
+canonical map from the presheaf of forms, locally injective and locally surjective"]
 def crysFormsSheaf (j : ℕ) : SheafOfModules.{u} (structureSheaf S) :=
   Stacks.SheafOfModules.sheafShrink.{u, u + 1} (structureSheaf S) (crysFormsSheafULift S j)
 

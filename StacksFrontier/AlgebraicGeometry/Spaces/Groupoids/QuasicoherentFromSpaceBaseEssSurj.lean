@@ -111,7 +111,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- `AlgebraicGeometry.Space.modulePullbackUnflatten` is the comparison of Stacks 03LU, the given
 morphism and the inverse comparison, composed. -/
 theorem modulePullbackUnflatten_eq {X Y Z : AlgebraicSpaces B S hS} (φ : Y ⟶ Z) {a b : X ⟶ Y}
-    (M : Modules.{u, u} B S hS Z.1 Z.2)
+    (M : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : (modulePullback B S hS (a ≫ φ)).obj M ⟶ (modulePullback B S hS (b ≫ φ)).obj M) :
     modulePullbackUnflatten φ ξ =
       (modulePullbackCompIso B S hS a φ).hom.app M ≫ ξ ≫
@@ -125,7 +125,7 @@ variable {X Y Z : AlgebraicSpaces B S hS}
 /-- The underlying morphism of the canonical comparison of Stacks 04W5 is that of the composite
 of the two comparisons of Stacks 03LU with the transport along `h`. -/
 private theorem canonicalComparison_hom_eq_trans (a b : X ⟶ Y) (φ : Y ⟶ Z)
-    (h : a ≫ φ = b ≫ φ) (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (h : a ≫ φ = b ≫ φ) (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (QuasiCoherentDescent.canonicalComparison a b φ φ h M).hom =
       ((modulePullbackCompIso B S hS a φ).app M ≪≫
         eqToIso (congrArg (fun q : X ⟶ Z => (modulePullback B S hS q).obj M) h) ≪≫
@@ -136,7 +136,7 @@ private theorem canonicalComparison_hom_eq_trans (a b : X ⟶ Y) (φ : Y ⟶ Z)
 /-- The underlying morphism of the composite of the two comparisons of Stacks 03LU with the
 transport along `h` is the unflattened transport. -/
 private theorem trans_hom_eq_unflatten (a b : X ⟶ Y) (φ : Y ⟶ Z) (h : a ≫ φ = b ≫ φ)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     ((modulePullbackCompIso B S hS a φ).app M ≪≫
         eqToIso (congrArg (fun q : X ⟶ Z => (modulePullback B S hS q).obj M) h) ≪≫
         ((modulePullbackCompIso B S hS b φ).app M).symm).hom =
@@ -147,7 +147,7 @@ private theorem trans_hom_eq_unflatten (a b : X ⟶ Y) (φ : Y ⟶ Z) (h : a ≫
 /-- The canonical comparison of Stacks 04W5 of two inverse images, for two morphisms with equal
 composites to the base, is the unflattened transport along that equality. -/
 theorem canonicalComparison_hom_eq_unflatten (a b : X ⟶ Y) (φ : Y ⟶ Z) (h : a ≫ φ = b ≫ φ)
-    (M : Modules.{u, u} B S hS Z.1 Z.2) :
+    (M : Modules.{u, u} B S hS Z.obj Z.property) :
     (QuasiCoherentDescent.canonicalComparison a b φ φ h M).hom =
       modulePullbackUnflatten φ (pullbackTransport M h) :=
   (canonicalComparison_hom_eq_trans B S hS a b φ h M).trans
@@ -163,7 +163,7 @@ variable {C D U V : AlgebraicSpaces B S hS}
 
 /-- Reading a section of an inverse image is injective. -/
 private theorem etaleSect_injective_of_etale (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    (M : Modules.{u, u} B S hS C.1 C.2) (Y : SmallEtale B S hS D.1)
+    (M : Modules.{u, u} B S hS C.obj C.property) (Y : SmallEtale B S hS D.obj)
     {m m' : ((modulePullback B S hS g).obj M).val.obj (.op Y)}
     (h : etaleSect B S hS g hg M Y m = etaleSect B S hS g hg M Y m') : m = m' :=
   ((etaleSectInv_etaleSect B S hS g hg M Y m).symm.trans
@@ -173,7 +173,7 @@ private theorem etaleSect_injective_of_etale (g : D ⟶ C) (hg : IsEtale B S hS 
 /-- Reading a section back as a section of an inverse image commutes with the inverse image of a
 morphism of modules. -/
 private theorem etaleSectInv_map (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
-    {M N : Modules.{u, u} B S hS C.1 C.2} (w : M ⟶ N) (Y : SmallEtale B S hS D.1)
+    {M N : Modules.{u, u} B S hS C.obj C.property} (w : M ⟶ N) (Y : SmallEtale B S hS D.obj)
     (m : M.val.obj (.op ((smallEtalePostcomp B S hS g hg).obj Y))) :
     ((modulePullback B S hS g).map w).val.app (.op Y) (etaleSectInv B S hS g hg M Y m) =
       etaleSectInv B S hS g hg N Y
@@ -185,18 +185,19 @@ private theorem etaleSectInv_map (g : D ⟶ C) (hg : IsEtale B S hS g.hom)
 
 /-- A morphism between the inverse images of two different modules along two étale morphisms,
 read on sections over a chart. -/
-def transitionSectHet (F F' : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+def transitionSectHet (F F' : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F')
-    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
+    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     F'.val.obj (.op ((smallEtalePostcomp B S hS b hb).obj Y)) :=
   etaleSect B S hS b hb F' Y (ψ.val.app (.op Y) (etaleSectInv B S hS a ha F Y m))
 
 /-- The reading of a morphism of inverse images at a section read through Stacks 03LW is the
 reading of the morphism on that section. -/
-private theorem transitionSectHet_etaleSect (F F' : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+private theorem transitionSectHet_etaleSect (F F' : Modules.{u, u} B S hS U.obj
+    U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F')
-    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
+    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.obj)
     (x : ((modulePullback B S hS a).obj F).val.obj (.op Y)) :
     transitionSectHet B S hS F F' ψ ha hb Y (etaleSect B S hS a ha F Y x) =
       etaleSect B S hS b hb F' Y (ψ.val.app (.op Y) x) :=
@@ -205,10 +206,10 @@ private theorem transitionSectHet_etaleSect (F F' : Modules.{u, u} B S hS U.1 U.
 
 /-- A morphism between two inverse images is determined by its reading on sections over every
 chart of the test space. -/
-theorem hom_ext_of_transitionSectHet (F F' : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem hom_ext_of_transitionSectHet (F F' : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ ψ' : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F')
     (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
-    (h : ∀ (Y : SmallEtale B S hS V.1)
+    (h : ∀ (Y : SmallEtale B S hS V.obj)
         (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))),
       transitionSectHet B S hS F F' ψ ha hb Y m =
         transitionSectHet B S hS F F' ψ' ha hb Y m) :
@@ -222,9 +223,9 @@ theorem hom_ext_of_transitionSectHet (F F' : Modules.{u, u} B S hS U.1 U.2) {a b
 
 /-- The reading on sections of a morphism of inverse images followed by the inverse image of a
 morphism of modules is the reading of the first factor, carried by the second. -/
-theorem transitionSectHet_comp_map (F F' : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionSectHet_comp_map (F F' : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F) (θ : F ⟶ F')
-    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
+    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     transitionSectHet B S hS F F' (ψ ≫ (modulePullback B S hS b).map θ) ha hb Y m =
       θ.val.app (.op ((smallEtalePostcomp B S hS b hb).obj Y))
@@ -234,9 +235,9 @@ theorem transitionSectHet_comp_map (F F' : Modules.{u, u} B S hS U.1 U.2) {a b :
 /-- The reading on sections of the inverse image of a morphism of modules followed by a morphism
 of inverse images is the morphism of modules on sections, carried by the reading of the second
 factor. -/
-theorem transitionSectHet_map_comp (F F' : Modules.{u, u} B S hS U.1 U.2) {a b : V ⟶ U}
+theorem transitionSectHet_map_comp (F F' : Modules.{u, u} B S hS U.obj U.property) {a b : V ⟶ U}
     (ψ' : (modulePullback B S hS a).obj F' ⟶ (modulePullback B S hS b).obj F') (θ : F ⟶ F')
-    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.1)
+    (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom) (Y : SmallEtale B S hS V.obj)
     (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     transitionSectHet B S hS F F' ((modulePullback B S hS a).map θ ≫ ψ') ha hb Y m =
       transitionSect B S hS F' ψ' ha hb Y
@@ -246,11 +247,11 @@ theorem transitionSectHet_map_comp (F F' : Modules.{u, u} B S hS U.1 U.2) {a b :
 
 /-- A morphism of modules which intertwines two transition morphisms on sections over every chart
 intertwines them. -/
-theorem comp_map_eq_map_comp_of_transitionSect (F F' : Modules.{u, u} B S hS U.1 U.2)
+theorem comp_map_eq_map_comp_of_transitionSect (F F' : Modules.{u, u} B S hS U.obj U.property)
     {a b : V ⟶ U} (ha : IsEtale B S hS a.hom) (hb : IsEtale B S hS b.hom)
     (ψ : (modulePullback B S hS a).obj F ⟶ (modulePullback B S hS b).obj F)
     (ψ' : (modulePullback B S hS a).obj F' ⟶ (modulePullback B S hS b).obj F') (θ : F ⟶ F')
-    (h : ∀ (Y : SmallEtale B S hS V.1)
+    (h : ∀ (Y : SmallEtale B S hS V.obj)
         (m : F.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))),
       θ.val.app (.op ((smallEtalePostcomp B S hS b hb).obj Y))
           (transitionSect B S hS F ψ ha hb Y m) =
@@ -322,16 +323,16 @@ theorem etaleSect_transitionSect_of_eq_unflatten
     (htφ : IsEtale B S hS (G.target ≫ φ).hom) (hsφ : IsEtale B S hS (G.source ≫ φ).hom)
     (hct : EtaleRestrictionComp B S hS G.target φ ht hφet htφ)
     (hcs : EtaleRestrictionComp B S hS G.source φ hs hφet hsφ)
-    (M : Modules.{u, u} B S hS X.1 X.2)
+    (M : Modules.{u, u} B S hS X.obj X.property)
     (ψ : (modulePullback B S hS G.target).obj ((modulePullback B S hS φ).obj M) ⟶
       (modulePullback B S hS G.source).obj ((modulePullback B S hS φ).obj M))
     (hψ : ψ = modulePullbackUnflatten φ (pullbackTransport M hφ))
-    (W : SmallEtale B S hS G.arrows.1)
+    (W : SmallEtale B S hS G.arrows.obj)
     (m : ((modulePullback B S hS φ).obj M).val.obj
       (.op ((smallEtalePostcomp B S hS G.target ht).obj W))) :
     etaleSect B S hS φ hφet M ((smallEtalePostcomp B S hS G.source hs).obj W)
         (transitionSect B S hS ((modulePullback B S hS φ).obj M) ψ ht hs W m) =
-      eqToHom (congrArg (fun V : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op V))
+      eqToHom (congrArg (fun V : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op V))
           (smallEtalePostcomp_obj_congr B S hS htφ hsφ hφ W))
         (etaleSect B S hS φ hφet M ((smallEtalePostcomp B S hS G.target ht).obj W) m) := by
   have hψ' : ψ = (canonicalComparison G.target G.source φ φ hφ M).hom :=
@@ -344,13 +345,13 @@ theorem etaleSect_transitionSect_of_eq_unflatten
       htφ hsφ hct hcs M W
       (etaleSectInv B S hS G.target ht ((modulePullback B S hS φ).obj M) W m)).trans
     (congrArg (fun z =>
-        eqToHom (congrArg (fun V : SmallEtale B S hS X.1 => M.val.presheaf.obj (.op V))
+        eqToHom (congrArg (fun V : SmallEtale B S hS X.obj => M.val.presheaf.obj (.op V))
             (smallEtalePostcomp_obj_congr B S hS htφ hsφ hφ W))
           (etaleSect B S hS φ hφet M ((smallEtalePostcomp B S hS G.target ht).obj W) z))
       (etaleSect_etaleSectInv B S hS G.target ht ((modulePullback B S hS φ).obj M) W m))
 
 /-- The canonical transition morphism is the unflattened transport along `t ≫ φ = s ≫ φ`. -/
-theorem spaceBaseDescent_eq_unflatten (M : Modules.{u, u} B S hS X.1 X.2) :
+theorem spaceBaseDescent_eq_unflatten (M : Modules.{u, u} B S hS X.obj X.property) :
     spaceBaseDescent B S hS G φ hφ M = modulePullbackUnflatten φ (pullbackTransport M hφ) :=
   rfl
 
@@ -377,7 +378,7 @@ private theorem legTransition_eq' (a b : P ⟶ G.objects) (hab : a ≫ φ = b �
 /-- `AlgebraicGeometry.Space.legSect` is the reading on sections of
 `AlgebraicGeometry.Space.legTransition`. -/
 private theorem legSect_eq' (a b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom)
-    (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.1)
+    (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (Y : SmallEtale B S hS P.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS a ha).obj Y))) :
     legSect B S hS G φ hpb Z a b ha hb hab Y m =
       transitionSect B S hS Z.F.obj (legTransition B S hS G φ hpb Z a b hab) ha hb Y m :=
@@ -410,7 +411,7 @@ theorem legSect_comp_target_source (w : P ⟶ G.arrows) (hw : IsEtale B S hS w.h
     (hab : (w ≫ G.target) ≫ φ = (w ≫ G.source) ≫ φ)
     (hct : EtaleRestrictionComp B S hS w G.target hw ht hwt)
     (hcs : EtaleRestrictionComp B S hS w G.source hw hs hws)
-    (Y : SmallEtale B S hS P.1)
+    (Y : SmallEtale B S hS P.obj)
     (m : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS (w ≫ G.target) hwt).obj Y))) :
     legSect B S hS G φ hpb Z (w ≫ G.target) (w ≫ G.source) hwt hws hab Y m =
       transitionSect B S hS Z.F.obj Z.alpha ht hs
@@ -433,20 +434,20 @@ variable {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
 of `W`, as a morphism between the charts of `X` induced by `W` along `s ≫ φ` and along `t ≫ φ`,
 that is, a morphism of the site of the charts of `φ`. -/
 def arrowChartTwist (ht : IsEtale B S hS G.target.hom) (hs : IsEtale B S hS G.source.hom)
-    (W : SmallEtale B S hS G.arrows.1) :
+    (W : SmallEtale B S hS G.arrows.obj) :
     (smallEtalePostcomp B S hS φ hφet).obj ((smallEtalePostcomp B S hS G.source hs).obj W) ⟶
       (smallEtalePostcomp B S hS φ hφet).obj
         ((smallEtalePostcomp B S hS G.target ht).obj W) :=
-  ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 W.1.left) (by
-    change yoneda.map (𝟙 W.1.left) ≫ (W.1.hom ≫ G.target.hom) ≫ φ.hom =
-      (W.1.hom ≫ G.source.hom) ≫ φ.hom
+  ObjectProperty.homMk (CostructuredArrow.homMk (𝟙 W.obj.left) (by
+    change yoneda.map (𝟙 W.obj.left) ≫ (W.obj.hom ≫ G.target.hom) ≫ φ.hom =
+      (W.obj.hom ≫ G.source.hom) ≫ φ.hom
     rw [yoneda.map_id, Category.id_comp, Category.assoc, Category.assoc]
-    exact congrArg (fun z => W.1.hom ≫ z) (congrArg (fun f : G.arrows ⟶ X => f.hom) hφ)))
+    exact congrArg (fun z => W.obj.hom ≫ z) (congrArg (fun f : G.arrows ⟶ X => f.hom) hφ)))
 
 /-- The twist morphism is the identity on the underlying scheme. -/
 theorem arrowChartTwist_hom_left (ht : IsEtale B S hS G.target.hom)
-    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.1) :
-    (arrowChartTwist B S hS G φ hφet hφ ht hs W).hom.left = 𝟙 W.1.left :=
+    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.obj) :
+    (arrowChartTwist B S hS G φ hφet hφ ht hs W).hom.left = 𝟙 W.obj.left :=
   rfl
 
 /-- The twist morphism is the transport along the equality of the two charts of `X` that a chart
@@ -454,7 +455,7 @@ of the arrow space induces along the two projections. -/
 theorem eqToHom_eq_arrowChartTwist (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom)
     (htφ : IsEtale B S hS (G.target ≫ φ).hom) (hsφ : IsEtale B S hS (G.source ≫ φ).hom)
-    (W : SmallEtale B S hS G.arrows.1) :
+    (W : SmallEtale B S hS G.arrows.obj) :
     eqToHom (smallEtalePostcomp_obj_congr B S hS htφ hsφ hφ W).symm =
       arrowChartTwist B S hS G φ hφet hφ ht hs W := by
   apply ObjectProperty.hom_ext
@@ -465,11 +466,11 @@ theorem eqToHom_eq_arrowChartTwist (ht : IsEtale B S hS G.target.hom)
 /-- The second leg attached to the twist morphism is the structure morphism of the chart of the
 arrow space followed by the target projection. -/
 theorem chartLegSnd_arrowChartTwist (ht : IsEtale B S hS G.target.hom)
-    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.1) :
+    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.obj) :
     chartLegSnd B S hS φ hφet (arrowChartTwist B S hS G φ hφet hφ ht hs W) =
       chartLegFst B S hS W ≫ G.target := by
   apply ObjectProperty.hom_ext
-  show yoneda.map (𝟙 W.1.left) ≫ (W.1.hom ≫ G.target.hom) = W.1.hom ≫ G.target.hom
+  change yoneda.map (𝟙 W.obj.left) ≫ (W.obj.hom ≫ G.target.hom) = W.obj.hom ≫ G.target.hom
   rw [yoneda.map_id, Category.id_comp]
 
 end Twist
@@ -489,7 +490,7 @@ private theorem legSect_val_map_of_leg_eq
     (Z : QuasicoherentModule B S hS G) {P : AlgebraicSpaces B S hS}
     (a a' b : P ⟶ G.objects) (ha : IsEtale B S hS a.hom) (ha' : IsEtale B S hS a'.hom)
     (hb : IsEtale B S hS b.hom) (hab : a ≫ φ = b ≫ φ) (ha'b : a' ≫ φ = b ≫ φ) (e : a' = a)
-    (Y : SmallEtale B S hS P.1) {D : SmallEtale B S hS G.objects.1}
+    (Y : SmallEtale B S hS P.obj) {D : SmallEtale B S hS G.objects.obj}
     (c₁ : (smallEtalePostcomp B S hS a' ha').obj Y ⟶ D)
     (c₂ : (smallEtalePostcomp B S hS a ha).obj Y ⟶ D) (hc : c₁.hom.left = c₂.hom.left)
     (m : Z.F.obj.val.obj (.op D)) :
@@ -505,7 +506,7 @@ theorem memberSectMap_arrowChartTwist_eq_legSect
     (hφ : G.target ≫ φ = G.source ≫ φ)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
-    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.1)
+    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.obj)
     (hwt : IsEtale B S hS (chartLegFst B S hS W ≫ G.target).hom)
     (hws : IsEtale B S hS (chartLegFst B S hS W ≫ G.source).hom)
     (hab : (chartLegFst B S hS W ≫ G.target) ≫ φ = (chartLegFst B S hS W ≫ G.source) ≫ φ)
@@ -536,7 +537,7 @@ theorem memberSectMap_arrowChartTwist (hφ : G.target ≫ φ = G.source ≫ φ)
     (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
-    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.1)
+    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.obj)
     (y : Z.F.obj.val.obj (.op ((smallEtalePostcomp B S hS G.target ht).obj W))) :
     memberSectMap B S hS G φ hφet hpb Z
         (singleHom B S hS φ hφet (arrowChartTwist B S hS G φ hφet hφ ht hs W)) y =
@@ -548,16 +549,16 @@ theorem memberSectMap_arrowChartTwist (hφ : G.target ≫ φ = G.source ≫ φ)
       (chartLegFst B S hS W ≫ G.source) ≫ φ := by
     rw [Category.assoc, Category.assoc, hφ]
   have hrepw : yoneda.relativelyRepresentable (chartLegFst B S hS W).hom :=
-    relativelyRepresentable_of_isAlgebraicSpace B S hS G.arrows.2 (chartLegFst B S hS W).hom
+    relativelyRepresentable_of_isAlgebraicSpace B S hS G.arrows.property (chartLegFst B S hS W).hom
   have hca : EtaleRestrictionComp B S hS (chartLegFst B S hS W) G.target hw ht hwt :=
     etaleRestrictionComp_of_representable B S hS (chartLegFst B S hS W) G.target hw ht hwt
       hrepw (relativelyRepresentable_target B S hS G φ hrep hpb)
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS G.objects.2
+      (relativelyRepresentable_of_isAlgebraicSpace B S hS G.objects.property
         (chartLegFst B S hS W ≫ G.target).hom)
   have hcs : EtaleRestrictionComp B S hS (chartLegFst B S hS W) G.source hw hs hws :=
     etaleRestrictionComp_of_representable B S hS (chartLegFst B S hS W) G.source hw hs hws
       hrepw (relativelyRepresentable_source B S hS G φ hrep hpb)
-      (relativelyRepresentable_of_isAlgebraicSpace B S hS G.objects.2
+      (relativelyRepresentable_of_isAlgebraicSpace B S hS G.objects.property
         (chartLegFst B S hS W ≫ G.source).hom)
   exact (memberSectMap_arrowChartTwist_eq_legSect B S hS G φ hφet hφ hpb Z ht hs W
       hwt hws hab y).trans
@@ -579,7 +580,7 @@ morphisms gives an isomorphism of quasi-coherent modules on the groupoid. -/
 theorem nonempty_iso_of_hom_iso {M N : QuasicoherentModule B S hS G} (e : M.F.obj ≅ N.F.obj)
     (hc : QuasicoherentModule.Compatible e.hom) : Nonempty (M ≅ N) := by
   have : IsIso ((QuasicoherentModule.forget G).map (QuasicoherentModule.homMk e.hom hc)) := by
-    show IsIso e.hom
+    change IsIso e.hom
     infer_instance
   have := isIso_of_reflects_iso (QuasicoherentModule.homMk e.hom hc)
     (QuasicoherentModule.forget G)
@@ -587,7 +588,7 @@ theorem nonempty_iso_of_hom_iso {M N : QuasicoherentModule B S hS G} (e : M.F.ob
 
 /-- The member of a one-member étale covering is surjective. -/
 theorem isSurjective_of_isEtaleCovering_single
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom)) :
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom)) :
     IsSurjective B S hS φ.hom := fun x => by
   obtain ⟨_, hx⟩ := Set.mem_iUnion.1 (Set.eq_univ_iff_forall.1 hcov.jointly_surjective x)
   exact hx
@@ -602,7 +603,7 @@ theorem compatible_of_twistNaturality
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom)
     (eU : (etaleModulePullback.{u, u} B S hS φ hφet).obj F.obj ≅ Z.F.obj)
-    (hnat : ∀ (W : SmallEtale B S hS G.arrows.1)
+    (hnat : ∀ (W : SmallEtale B S hS G.arrows.obj)
         (n : F.obj.val.obj (.op ((smallEtalePostcomp B S hS φ hφet).obj
           ((smallEtalePostcomp B S hS G.target ht).obj W)))),
       eU.hom.val.app (.op ((smallEtalePostcomp B S hS G.source hs).obj W))
@@ -633,7 +634,7 @@ theorem compatible_of_twistNaturality
     ((spaceBaseObj_alpha B S hS G φ hφ F).trans
       (spaceBaseDescent_eq_unflatten B S hS G φ hφ F.obj)) W m
   have htr : eqToHom (congrArg
-          (fun V : SmallEtale B S hS X.1 => F.obj.val.presheaf.obj (.op V))
+          (fun V : SmallEtale B S hS X.obj => F.obj.val.presheaf.obj (.op V))
           (smallEtalePostcomp_obj_congr B S hS htφ hsφ hφ W))
         (etaleSect B S hS φ hφet F.obj ((smallEtalePostcomp B S hS G.target ht).obj W) m) =
       F.obj.val.map (arrowChartTwist B S hS G φ hφet hφ ht hs W).op
@@ -659,7 +660,7 @@ theorem nonempty_spaceBaseObj_iso_of_etaleComparison
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
     (hs : IsEtale B S hS G.source.hom)
     (eU : (etaleModulePullback.{u, u} B S hS φ hφet).obj F.obj ≅ Z.F.obj)
-    (hnat : ∀ (W : SmallEtale B S hS G.arrows.1)
+    (hnat : ∀ (W : SmallEtale B S hS G.arrows.obj)
         (n : F.obj.val.obj (.op ((smallEtalePostcomp B S hS φ hφet).obj
           ((smallEtalePostcomp B S hS G.target ht).obj W)))),
       eU.hom.val.app (.op ((smallEtalePostcomp B S hS G.source hs).obj W))
@@ -675,13 +676,13 @@ theorem nonempty_spaceBaseObj_iso_of_etaleComparison
 quasi-coherent `𝒪_X`-module, given an `𝒪_X`-module `M` and an isomorphism of its étale pullback
 along `φ` with `ℱ` compatible with the twist morphism of every chart of the arrow space. -/
 theorem exists_spaceBaseObj_iso_of_etaleComparison
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom))
     (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (Z : QuasicoherentModule B S hS G) (ht : IsEtale B S hS G.target.hom)
-    (hs : IsEtale B S hS G.source.hom) (M : Modules.{u, u} B S hS X.1 X.2)
+    (hs : IsEtale B S hS G.source.hom) (M : Modules.{u, u} B S hS X.obj X.property)
     (eU : (etaleModulePullback.{u, u} B S hS φ hφet).obj M ≅ Z.F.obj)
-    (hnat : ∀ (W : SmallEtale B S hS G.arrows.1)
+    (hnat : ∀ (W : SmallEtale B S hS G.arrows.obj)
         (n : M.val.obj (.op ((smallEtalePostcomp B S hS φ hφet).obj
           ((smallEtalePostcomp B S hS G.target ht).obj W)))),
       eU.hom.val.app (.op ((smallEtalePostcomp B S hS G.source hs).obj W))
@@ -709,12 +710,12 @@ variable {A : AlgebraicSpaces B S hS} (G : GroupoidInAlgebraicSpaces B S hS A)
 
 section CoverDense
 
-variable [(singleFunctor B S hS φ hφet).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(singleFunctor B S hS φ hφet).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- The `𝒪_X`-module attached to a quasi-coherent module on the groupoid: the image of the module
 on the site of the charts of `φ` that `(ℱ, α)` gives under the inverse of
 `AlgebraicGeometry.Space.QuasiCoherentDescent.singleRestrictionEquivalence`. -/
-def essSurjModule : Modules.{u, u} B S hS X.1 X.2 :=
+def essSurjModule : Modules.{u, u} B S hS X.obj X.property :=
   (singleRestrictionEquivalence B S hS φ hφet).inverse.obj
     (memberModule B S hS G φ hφet hpb Z)
 
@@ -729,7 +730,7 @@ def essSurjCounit :
 /-- The isomorphism of the sections over a chart of `U` of the étale pullback of
 `AlgebraicGeometry.Space.essSurjModule` with the sections of `ℱ`, given by
 `AlgebraicGeometry.Space.essSurjCounit`. -/
-def essSurjCompApp (V : (SmallEtale B S hS G.objects.1)ᵒᵖ) :
+def essSurjCompApp (V : (SmallEtale B S hS G.objects.obj)ᵒᵖ) :
     ((etaleModulePullback.{u, u} B S hS φ hφet).obj
         (essSurjModule B S hS G φ hφet hpb Z)).val.obj V ≅ Z.F.obj.val.obj V :=
   (SheafOfModules.forget (singleRing B S hS φ hφet) ⋙
@@ -754,7 +755,7 @@ def essSurjComparison :
 chart of the arrow space. -/
 theorem essSurjComparison_twistNaturality
     (hrep : yoneda.relativelyRepresentable φ.hom) (ht : IsEtale B S hS G.target.hom)
-    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.1)
+    (hs : IsEtale B S hS G.source.hom) (W : SmallEtale B S hS G.arrows.obj)
     (n : (essSurjModule B S hS G φ hφet hpb Z).val.obj
       (.op ((smallEtalePostcomp B S hS φ hφet).obj
         ((smallEtalePostcomp B S hS G.target ht).obj W)))) :
@@ -778,7 +779,7 @@ include hφet in
 `φ` étale with `t ≫ φ = s ≫ φ`, a surjective étale covering, relatively representable, and with
 the arrow space as its kernel pair. -/
 theorem exists_spaceBaseObj_iso
-    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.1) (fun _ => φ.hom))
+    (hcov : IsEtaleCovering B S hS (fun _ : Unit => G.objects.obj) (fun _ => φ.hom))
     (hrep : yoneda.relativelyRepresentable φ.hom)
     (hpb : IsPullback G.target.hom G.source.hom φ.hom φ.hom)
     (Z : QuasicoherentModule B S hS G) :

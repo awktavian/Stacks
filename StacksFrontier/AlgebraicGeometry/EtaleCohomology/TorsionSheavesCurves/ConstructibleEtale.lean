@@ -45,6 +45,10 @@ The coefficient universe is `u + 1` for schemes in `Scheme.{u}`: it is the unive
 sections of a sheaf on either presentation of the small étale site.
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory AlgebraicGeometry
@@ -60,6 +64,8 @@ of `X` cut out of `B`. -/
 def IsConstructibleSmallEtaleSheaf {X : Scheme.{u}}
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) : Prop :=
   ∃ (B : BigEtaleSite.{u}) (hX : B.Contains X),
+    haveI :=
+      AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
     IsConstructibleAbelianSheaf B (B.obj X hX)
       ((SmallEtale.sheafEquiv B X hX AddCommGrpCat.{u + 1}).inverse.obj F)
 
@@ -75,6 +81,7 @@ abbrev toBoundedSiteAb (B : BigEtaleSite.{u}) (hX : B.Contains X) :
 /-- Constructibility with respect to a fixed big étale site `B` containing `X`. -/
 def IsConstructibleEtaleSheafIn (B : BigEtaleSite.{u}) (hX : B.Contains X)
     (F : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}) : Prop :=
+  haveI := AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   IsConstructibleAbelianSheaf B (B.obj X hX) ((toBoundedSiteAb B hX).obj F)
 
 /-- An abelian sheaf on Mathlib's small étale site of `X` is constructible if and only if it is
@@ -91,6 +98,7 @@ variable {B : BigEtaleSite.{u}} {hX : B.Contains X}
 /-- Constructibility is invariant under isomorphism. -/
 theorem of_iso {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}} (e : F ≅ G)
     (hF : IsConstructibleEtaleSheafIn B hX F) : IsConstructibleEtaleSheafIn B hX G :=
+  haveI := AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   isConstructibleAbelianSheaf_congr B (B.obj X hX) ((toBoundedSiteAb B hX).mapIso e) hF
 
 /-- **Stacks Tag 09BH (2), subsheaves.** On a Noetherian scheme a subsheaf of a constructible
@@ -98,6 +106,7 @@ abelian sheaf is constructible. -/
 theorem of_mono [IsNoetherian X] {F G : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}}
     (i : G ⟶ F) [Mono i] (hF : IsConstructibleEtaleSheafIn B hX F) :
     IsConstructibleEtaleSheafIn B hX G :=
+  haveI := AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   have : IsNoetherian (B.obj X hX).obj := ‹IsNoetherian X›
   isConstructibleAbelianSheaf_of_mono B (B.obj X hX)
     (smallEtaleUnderlyingSetCommutes B (B.obj X hX))
@@ -109,6 +118,7 @@ constructible abelian sheaf is constructible. -/
 theorem of_epi [IsNoetherian X] {F Q : Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1}}
     (p : F ⟶ Q) [Epi p] (hF : IsConstructibleEtaleSheafIn B hX F) :
     IsConstructibleEtaleSheafIn B hX Q :=
+  haveI := AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   have : IsNoetherian (B.obj X hX).obj := ‹IsNoetherian X›
   isConstructibleAbelianSheaf_of_epi B (B.obj X hX)
     (smallEtaleUnderlyingSetCommutes B (B.obj X hX))
@@ -121,6 +131,7 @@ terms are constructible is constructible. -/
 theorem of_shortExact {S : ShortComplex (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})}
     (hS : S.ShortExact) (h₁ : IsConstructibleEtaleSheafIn B hX S.X₁)
     (h₃ : IsConstructibleEtaleSheafIn B hX S.X₃) : IsConstructibleEtaleSheafIn B hX S.X₂ :=
+  haveI := AlgebraicGeometry.SmallEtale.isRightAdjoint_smallEtalePushforward_addCommGrpCat.{u, 0} B
   isConstructibleAbelianSheaf_of_shortExact B (B.obj X hX) (S := S.map (toBoundedSiteAb B hX))
     (hS.map_of_exact (toBoundedSiteAb B hX)) h₁ h₃
 

@@ -69,6 +69,9 @@ introduction that Stacks 0DNC refers to, so it is added here rather than imposed
 * [Stacks Project, Tag 03HL](https://stacks.math.columbia.edu/tag/03HL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public section
 
 open CategoryTheory
@@ -81,15 +84,15 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (D : CoherentSituation B S hS)
-    [HasSheafify (smallEtaleRingedSite B S hS D.X.1 D.X.2).J AddCommGrpCat.{m}]
-    [(smallEtaleRingedSite B S hS D.X.1 D.X.2).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
-    [∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      HasSheafify ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U) AddCommGrpCat.{m}]
-    [∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U).WEqualsLocallyBijective
+    [HasSheafify (smallEtaleRingedSite B S hS D.X.obj D.X.property).J AddCommGrpCat.{m}]
+    [(smallEtaleRingedSite B S hS D.X.obj D.X.property).J.WEqualsLocallyBijective AddCommGrpCat.{m}]
+    [∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      HasSheafify ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U) AddCommGrpCat.{m}]
+    [∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U).WEqualsLocallyBijective
         AddCommGrpCat.{m}]
-    [hSheafCompose : ∀ U : (smallEtaleRingedSite B S hS D.X.1 D.X.2).C,
-      ((smallEtaleRingedSite B S hS D.X.1 D.X.2).J.over U).HasSheafCompose
+    [hSheafCompose : ∀ U : (smallEtaleRingedSite B S hS D.X.obj D.X.property).C,
+      ((smallEtaleRingedSite B S hS D.X.obj D.X.property).J.over U).HasSheafCompose
         (forget₂ RingCat.{u} AddCommGrpCat.{u})]
 
 /-- **Stacks 0DNC, the standing data.**  Over a morphism `f : X ⟶ Y` of algebraic spaces of
@@ -104,9 +107,9 @@ structure NumericalSituation where
   /-- The index set of the numerical invariants. -/
   I : Type v
   /-- The object `E i` of `D(𝒪_X)` whose Euler characteristics the invariant `i` records. -/
-  E : I → DerivedCategory (Modules.{u, m} B S hS D.X.1 D.X.2)
+  E : I → DerivedCategory (Modules.{u, m} B S hS D.X.obj D.X.property)
   /-- Each `E i` is perfect (Stacks 08G5). -/
-  perfect : ∀ i : I, (smallEtaleRingedSite B S hS D.X.1 D.X.2).IsPerfect (E i)
+  perfect : ∀ i : I, (smallEtaleRingedSite B S hS D.X.obj D.X.property).IsPerfect (E i)
   /-- The prescribed numerical invariants. -/
   P : I → ℤ
 
@@ -123,22 +126,22 @@ def restrict (N : NumericalSituation.{u, v, m} B S hS D) (J : Set N.I) :
     NumericalSituation.{u, v, m} B S hS D where
   separated := N.separated
   I := J
-  E i := N.E i.1
-  perfect i := N.perfect i.1
-  P i := N.P i.1
+  E i := N.E i.val
+  perfect i := N.perfect i.val
+  P i := N.P i.val
 
 omit hSheafCompose in
 /-- The perfect object of `N.restrict J` at `i ∈ J` is the object `N.E i` of `N`. -/
 @[simp]
 theorem restrict_E (N : NumericalSituation.{u, v, m} B S hS D) (J : Set N.I) (i : J) :
-    (N.restrict J).E i = N.E i.1 :=
+    (N.restrict J).E i = N.E i.val :=
   rfl
 
 omit hSheafCompose in
 /-- The prescribed invariant of `N.restrict J` at `i ∈ J` is the invariant `N.P i` of `N`. -/
 @[simp]
 theorem restrict_P (N : NumericalSituation.{u, v, m} B S hS D) (J : Set N.I) (i : J) :
-    (N.restrict J).P i = N.P i.1 :=
+    (N.restrict J).P i = N.P i.val :=
   rfl
 
 end NumericalSituation

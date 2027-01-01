@@ -104,9 +104,9 @@ instantiate it at the same morphism, with two further inputs.
   `StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.LocalGenerationBySectionsAgreement`,
   and 03DL (2) is
   `AlgebraicGeometry.SmallZariski.isFiniteLocallyFreeOnSite_associatedModule_iff` in
-  `StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallZariskiFiniteLocallyFreeAgreement`,
-  which goes through the localization of Remark 03FH's comparison at an open of `S` and needs no
-  quasi-coherence either.
+  `StacksFrontier.AlgebraicGeometry.Descent.AssociatedModule.SmallZariskiFiniteLocallyFreeAgreement`
+  (its proof goes through the localization of Remark 03FH's comparison at an open of `S` and
+  needs no quasi-coherence either).
 
 ## Main results
 
@@ -204,16 +204,21 @@ It is the direct image along the site functor on the nose, by
 `AlgebraicGeometry.RingedSite.HomGeneral.toposHom_pushforward`, and the inclusion of the opens
 of the space of `S` into the small Zariski site is a dense subsite inclusion, so restriction
 along it is an equivalence of sheaf topoi. -/
-instance isEquivalence_pushforward_toOpensToposHom :
+theorem isEquivalence_pushforward_toOpensToposHom :
     ((toOpensRingedSiteHom B S hS).toposHom).pushforward.IsEquivalence :=
   inferInstanceAs ((opensToSmallZariski B S hS).sheafPushforwardContinuous (Type u)
     (Opens.grothendieckTopology ↥S) (topology B S hS)).IsEquivalence
 
+attribute [local instance] AlgebraicGeometry.SmallZariski.isEquivalence_pushforward_toOpensToposHom
+
 /-- The direct image is an equivalence, at the spelling the morphism of ringed topoi is stated
 with. -/
-instance isEquivalence_pushforward_toOpensRingedToposHom :
+theorem isEquivalence_pushforward_toOpensRingedToposHom :
     ((toOpensRingedToposHom B S hS).toToposHom).pushforward.IsEquivalence :=
   isEquivalence_pushforward_toOpensToposHom B S hS
+
+attribute [local instance]
+  AlgebraicGeometry.SmallZariski.isEquivalence_pushforward_toOpensRingedToposHom
 
 /-- **The structure map of Remark 03FH at `τ = Zariski`, read on the associated morphism of
 ringed topoi, is an isomorphism.**  It is
@@ -221,12 +226,14 @@ ringed topoi, is an isomorphism.**  It is
 `Stacks.Sheaves.ToposPullback.restrictionCommRingIso`, which compares the restriction of the
 structure sheaf along the site functor with its direct image along the induced morphism of
 topoi; both are isomorphisms. -/
-instance isIso_fSharp_toOpensRingedToposHom :
+theorem isIso_fSharp_toOpensRingedToposHom :
     IsIso ((toOpensRingedToposHom B S hS).fSharp) :=
   ((commStructureIsoSheaf B S hS) ≪≫
     (Stacks.Sheaves.ToposPullback.restrictionCommRingIso S.zariskiRingedSite.J
       (smallZariskiRingedSite B S hS).J (opensToSmallZariski B S hS)
       (smallZariskiRingedSite B S hS).O).symm).isIso_hom
+
+attribute [local instance] AlgebraicGeometry.SmallZariski.isIso_fSharp_toOpensRingedToposHom
 
 /-! ### The pullback of modules along it is `𝓕 ↦ 𝓕^a` -/
 

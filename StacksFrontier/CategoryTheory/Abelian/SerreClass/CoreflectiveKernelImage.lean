@@ -79,15 +79,15 @@ noncomputable def isLimitCoreflectorKernelFork {X Y : C} (φ : X ⟶ Y) :
   have hz : ∀ {W : C} (g : W ⟶ X), g ≫ φ = 0 → (g ≫ adj.unit.app X) ≫ Q.map (i.map φ) = 0 :=
     fun g hg => by rw [Category.assoc, unit_comp_map, ← Category.assoc, hg, zero_comp]
   refine KernelFork.IsLimit.ofι _ _
-    (fun g hg => (KernelFork.IsLimit.lift' hQ (g ≫ adj.unit.app X) (hz g hg)).1) ?_ ?_
+    (fun g hg => (KernelFork.IsLimit.lift' hQ (g ≫ adj.unit.app X) (hz g hg)).val) ?_ ?_
   · intro W g hg
-    have hl := (KernelFork.IsLimit.lift' hQ (g ≫ adj.unit.app X) (hz g hg)).2
+    have hl := (KernelFork.IsLimit.lift' hQ (g ≫ adj.unit.app X) (hz g hg)).property
     simp only [Fork.ι_ofι] at hl
     rw [coreflectorKernelι, ← Category.assoc, hl, Category.assoc, IsIso.hom_inv_id,
       Category.comp_id]
   · intro W g hg m hm
     refine Fork.IsLimit.hom_ext hQ ?_
-    have hl := (KernelFork.IsLimit.lift' hQ (g ≫ adj.unit.app X) (hz g hg)).2
+    have hl := (KernelFork.IsLimit.lift' hQ (g ≫ adj.unit.app X) (hz g hg)).property
     simp only [Fork.ι_ofι] at hl ⊢
     rw [hl, ← hm, coreflectorKernelι, Category.assoc, Category.assoc, IsIso.inv_hom_id,
       Category.comp_id]

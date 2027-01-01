@@ -35,13 +35,13 @@ of `X₁`. -/
 noncomputable def kerToX₁ (hS : S.ShortExact) (Z : Subobject S.X₂) :
     kernel (Z.arrow ≫ S.g) ⟶ S.X₁ :=
   (KernelFork.IsLimit.lift' hS.fIsKernel (kernel.ι (Z.arrow ≫ S.g) ≫ Z.arrow)
-    (by rw [Category.assoc]; exact kernel.condition _)).1
+    (by rw [Category.assoc]; exact kernel.condition _)).val
 
 @[reassoc (attr := simp)]
 lemma kerToX₁_comp_f (hS : S.ShortExact) (Z : Subobject S.X₂) :
     kerToX₁ hS Z ≫ S.f = kernel.ι (Z.arrow ≫ S.g) ≫ Z.arrow :=
   (KernelFork.IsLimit.lift' hS.fIsKernel (kernel.ι (Z.arrow ≫ S.g) ≫ Z.arrow)
-    (by rw [Category.assoc]; exact kernel.condition _)).2
+    (by rw [Category.assoc]; exact kernel.condition _)).property
 
 instance (hS : S.ShortExact) (Z : Subobject S.X₂) : Mono (kerToX₁ hS Z) := by
   have : Mono (kerToX₁ hS Z ≫ S.f) := by rw [kerToX₁_comp_f]; infer_instance

@@ -81,16 +81,16 @@ scheme chart of `X` is a generic point of an irreducible component of that chart
 theorem schemeWeaklyAssociatedPoints_chartScheme_subset_genericPoints
     (X : AlgebraicSpaces B S hS)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     Stacks.Divisors.schemeWeaklyAssociatedPoints (chartScheme U) ⊆
       genericPoints (chartScheme U) := by
   intro y hy
   have hEt : IsEtale B S hS U.obj.hom :=
     (isEtale_iff_presheaf_of_yoneda B S hS U.obj.hom).mpr U.property
-  have hcp : ChartPoint B S hS U.obj.left U.obj.hom y (chartSchemeToPoints B S hS X.1 U y) :=
+  have hcp : ChartPoint B S hS U.obj.left U.obj.hom y (chartSchemeToPoints B S hS X.obj U y) :=
     ⟨canonicalSiteFieldPoint B S hS U.obj.left y,
       canonicalSiteFieldPoint_point B S hS U.obj.left y, rfl⟩
-  exact (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS X.2 _).mp
+  exact (localRingDimension_eq_zero_iff_all_etale_genericPoints B S hS X.property _).mp
     (hwa _ (mem_weaklyAssociatedPointsOfSpace_chartSchemeToPoints B S hS X U y hy))
     U.obj.left U.obj.hom y hEt hcp
 
@@ -122,12 +122,12 @@ minimal prime of that ring. -/
 theorem exists_mem_minimalPrimes_chartSections_of_notMem_nonZeroDivisors
     (X : AlgebraicSpaces B S hS)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (U : SmallEtale B S hS X.1) (hU : IsAffine (smallEtaleScheme B S hS X.1 U))
-    (a : (structurePresheaf B S hS X.1).obj (op U))
-    (ha : a ∉ ((structurePresheaf B S hS X.1).obj (op U))⁰) :
-    ∃ q ∈ minimalPrimes ((structurePresheaf B S hS X.1).obj (op U)), a ∈ q :=
+    (U : SmallEtale B S hS X.obj) (hU : IsAffine (smallEtaleScheme B S hS X.obj U))
+    (a : (structurePresheaf B S hS X.obj).obj (op U))
+    (ha : a ∉ ((structurePresheaf B S hS X.obj).obj (op U))⁰) :
+    ∃ q ∈ minimalPrimes ((structurePresheaf B S hS X.obj).obj (op U)), a ∈ q :=
   have := hU
-  exists_mem_minimalPrimes_of_notMem_nonZeroDivisors (X := smallEtaleScheme B S hS X.1 U) ⊤
+  exists_mem_minimalPrimes_of_notMem_nonZeroDivisors (X := smallEtaleScheme B S hS X.obj U) ⊤
     (isAffineOpen_top _) (schemeWeaklyAssociatedPoints_chartScheme_subset_genericPoints
       B S hS X hwa U) a ha
 
@@ -158,30 +158,30 @@ space satisfying hypotheses (a) and (b) of Stacks 0EN6, let `V ⟶ U` be a morph
 already the localization of `B` at the image of the regular sections over `U`. -/
 theorem isLocalization_algebraMapSubmonoid_regularSections (X : AlgebraicSpaces B S hS)
     (hwa : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS X, localRingDimension B S hS z = 0)
-    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.1)
-    {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
-    (hU : IsAffine (smallEtaleScheme B S hS X.1 U))
-    (hV : IsAffine (smallEtaleScheme B S hS X.1 V))
-    (T : Type u) [CommRing T] [Algebra ((structurePresheaf B S hS X.1).obj (op V)) T]
-    [IsLocalization (regularSections B S hS X.1 V) T] :
-    letI : Algebra ((structurePresheaf B S hS X.1).obj (op U))
-        ((structurePresheaf B S hS X.1).obj (op V)) := chartAlgebra (hF := X.2) f
+    (hfin : HasLocallyFiniteIrreducibleComponents B S hS X.obj)
+    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
+    (hU : IsAffine (smallEtaleScheme B S hS X.obj U))
+    (hV : IsAffine (smallEtaleScheme B S hS X.obj V))
+    (T : Type u) [CommRing T] [Algebra ((structurePresheaf B S hS X.obj).obj (op V)) T]
+    [IsLocalization (regularSections B S hS X.obj V) T] :
+    letI : Algebra ((structurePresheaf B S hS X.obj).obj (op U))
+        ((structurePresheaf B S hS X.obj).obj (op V)) := chartAlgebra (hF := X.property) f
     IsLocalization (Algebra.algebraMapSubmonoid
-      ((structurePresheaf B S hS X.1).obj (op V)) (regularSections B S hS X.1 U)) T := by
-  let _ : Algebra ((structurePresheaf B S hS X.1).obj (op U))
-      ((structurePresheaf B S hS X.1).obj (op V)) := chartAlgebra (hF := X.2) f
-  have _ : Algebra.Etale ((structurePresheaf B S hS X.1).obj (op U))
-      ((structurePresheaf B S hS X.1).obj (op V)) :=
+      ((structurePresheaf B S hS X.obj).obj (op V)) (regularSections B S hS X.obj U)) T := by
+  let _ : Algebra ((structurePresheaf B S hS X.obj).obj (op U))
+      ((structurePresheaf B S hS X.obj).obj (op V)) := chartAlgebra (hF := X.property) f
+  have _ : Algebra.Etale ((structurePresheaf B S hS X.obj).obj (op U))
+      ((structurePresheaf B S hS X.obj).obj (op V)) :=
     algebraEtale_chartSections B S hS f hU hV
-  have hT : IsFractionRing ((structurePresheaf B S hS X.1).obj (op V)) T := by
-    rw [IsFractionRing, ← regularSections_eq_nonZeroDivisors B S hS X.1 V hV]
+  have hT : IsFractionRing ((structurePresheaf B S hS X.obj).obj (op V)) T := by
+    rw [IsFractionRing, ← regularSections_eq_nonZeroDivisors B S hS X.obj V hV]
     infer_instance
   have hmain := IsLocalization.algebraMapSubmonoid_nonZeroDivisors_of_etale
-    (A := (structurePresheaf B S hS X.1).obj (op U))
-    (B := (structurePresheaf B S hS X.1).obj (op V))
+    (A := (structurePresheaf B S hS X.obj).obj (op U))
+    (B := (structurePresheaf B S hS X.obj).obj (op V))
     (finite_minimalPrimes_chartSections B S hS hfin U hU)
     (exists_mem_minimalPrimes_chartSections_of_notMem_nonZeroDivisors B S hS X hwa U hU) T
-  rwa [regularSections_eq_nonZeroDivisors B S hS X.1 U hU]
+  rwa [regularSections_eq_nonZeroDivisors B S hS X.obj U hU]
 
 /-- **On an affine chart the sectionwise localization at the regular sections is the total ring
 of fractions.** Over an affine étale chart `U`, the localization of the ring of sections
@@ -197,9 +197,9 @@ theorem isFractionRing_localization_regularSections
 /-- The value of the presheaf of sectionwise localizations at an étale chart is the
 localization of the ring of sections there at the regular sections. -/
 theorem regularLocalizationPresheaf_obj (X : AlgebraicSpaces B S hS)
-    (U : SmallEtale B S hS X.1) :
+    (U : SmallEtale B S hS X.obj) :
     ((regularLocalizationPresheaf B S hS X).obj (op U) : Type u) =
-      Localization (regularSections B S hS X.1 U) := rfl
+      Localization (regularSections B S hS X.obj U) := rfl
 
 end AlgebraicGeometry.Space
 

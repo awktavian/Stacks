@@ -32,6 +32,15 @@ Let `Y` be an affine algebraic space and `P` a perfect object of `D(𝒪_Y)` wit
   vanishing above, for an affine algebraic space.
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.preservesFiniteColimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.preservesFiniteLimits_representedAffineAssociated
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -51,7 +60,7 @@ theorem Q_obj_hom_singleFunctor_obj_eq_zero (E : CochainComplex C ℤ) (b : ℤ)
   obtain ⟨c, rfl⟩ := StacksDraft.Perfect.map_surjective_of_isKProjective E
     ((CochainComplex.singleFunctor C n).obj A) φ
   have hc : c = 0 := by
-    ext i
+    refine HomologicalComplex.hom_ext _ _ fun i => ?_
     by_cases hi : i = n
     · subst hi
       exact hn.eq_of_src _ _
@@ -62,16 +71,11 @@ end DerivedCategory
 
 namespace AlgebraicGeometry.Space
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck modules_abelian
-
 -- `SheafOfModules.hasBinBiprod`, universe-polymorphic in the module universe, gives a second
 -- route to the biproducts of sheaves of modules, and the derived tensor product of the small étale
 -- site no longer elaborates against it: the two routes leave the module universe stuck at
 -- `max ?v ?w =?= u`.
 attribute [-instance] SheafOfModules.hasBinBiprod
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
@@ -149,7 +153,7 @@ theorem hom_singleFunctor_structureModule_eq_zero_of_hasTorAmplitude_yoneda
   have h0 : Φ.map e.inv ≫ ε.hom ≫ t ≫ ι.inv = 0 := by
     rw [← (representedAffineDerivedAssociatedFullyFaithful B S hS U).map_preimage
       (Φ.map e.inv ≫ ε.hom ≫ t ≫ ι.inv)]
-    show Φ.map s = 0
+    change Φ.map s = 0
     rw [hs, Functor.map_zero]
   rw [← cancel_mono ι.inv, Limits.zero_comp, ← cancel_epi (Φ.mapIso e.symm ≪≫ ε).hom,
     Limits.comp_zero]
@@ -159,9 +163,9 @@ theorem hom_singleFunctor_structureModule_eq_zero_of_hasTorAmplitude_yoneda
 `[a, b]` to `𝒪_Y[-n]` vanishes for `n < a`.** Over `Y ≅ Spec A` the object `P` is represented by a
 complex of finite projective `A`-modules in degrees `[a, b]` (Stacks 0658). -/
 theorem hom_singleFunctor_structureModule_eq_zero_of_hasTorAmplitude
-    (Y : AlgebraicSpaces B S hS) (hY : IsAffineSpace B S hS Y.1)
+    (Y : AlgebraicSpaces B S hS) (hY : IsAffineSpace B S hS Y.obj)
     (P : DerivedCategory (SheafOfModules.{u} (ringedToposStructureRingSheaf B S hS Y)))
-    (hP : (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect P) (a b : ℤ)
+    (hP : (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect P) (a b : ℤ)
     (hamp : Stacks.SheafOfModules.DerivedTensorProduct.HasTorAmplitude
       (smallEtaleDerivedTensorProduct B S hS Y) P a b) (n : ℤ) (hn : n < a)
     (t : P ⟶ (DerivedCategory.singleFunctor _ n).obj

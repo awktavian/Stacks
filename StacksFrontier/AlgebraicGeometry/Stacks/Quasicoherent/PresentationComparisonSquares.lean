@@ -94,7 +94,7 @@ over the object `f(u_U W)` of `𝒳`. -/
 noncomputable def etaleRestrictedModuleInverseImageMap (hp : p.IsFiberedInGroupoids)
     (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
     {ℱ ℋ : inheritedEtaleModules B S hS r hr} (ψ : ℱ ⟶ ℋ) :
     etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ ⟶
@@ -107,12 +107,12 @@ noncomputable def etaleRestrictedModuleInverseImageMap (hp : p.IsFiberedInGroupo
 theorem etaleRestrictedModuleInverseImageMap_app (hp : p.IsFiberedInGroupoids)
     (hr : r.IsFiberedInGroupoids)
     (eU : StacksRepresentableCFG.EquivalenceOver p
-      (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+      (presheafOfCategories (U.obj ⋙ typeToCat)).p)
     (f : 𝒰 ⥤ 𝒳) (hf : p.IsFibredOneMorphism r f)
-    {ℱ ℋ : inheritedEtaleModules B S hS r hr} (ψ : ℱ ⟶ ℋ) (W : SmallEtale B S hS U.1)
+    {ℱ ℋ : inheritedEtaleModules B S hS r hr} (ψ : ℱ ⟶ ℋ) (W : SmallEtale B S hS U.obj)
     (s : (etaleRestrictedModuleInverseImage B S hS p r hp hr eU f hf ℱ).val.obj (op W)) :
     (etaleRestrictedModuleInverseImageMap B S hS p r hp hr eU f hf ψ).val.app (op W) s =
-      ψ.val.app (op (f.obj ((restrictionFunctor B S hS U.1 p eU).obj W))) s :=
+      ψ.val.app (op (f.obj ((restrictionFunctor B S hS U.obj p eU).obj W))) s :=
   rfl
 
 /-! ### Naturality of the comparison map of equation 076R in the module -/
@@ -121,18 +121,18 @@ section Triangle
 
 variable (hp : p.IsFiberedInGroupoids) (hq : q.IsFiberedInGroupoids)
   (eU : StacksRepresentableCFG.EquivalenceOver p
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (eV : StacksRepresentableCFG.EquivalenceOver q
-    (presheafOfCategories (V.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (V.obj ⋙ typeToCat)).p)
   (a : 𝒰 ⥤ 𝒱) (f : 𝒰 ⥤ 𝒳) (g : 𝒱 ⥤ 𝒳)
   (hf : p.IsFibredOneMorphism r f) (hg : q.IsFibredOneMorphism r g)
   (φ : a ⋙ g ≅ f) (aSpace : U ⟶ V)
-  (ha : schemeChartFunctor B S hS U.1 p eU ⋙ a ≅
-    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.1 q eV)
+  (ha : schemeChartFunctor B S hS U.obj p eU ⋙ a ≅
+    CostructuredArrow.map aSpace.hom ⋙ schemeChartFunctor B S hS V.obj q eV)
   (hr : r.IsFiberedInGroupoids)
   (hφ : ∀ X : 𝒰, r.IsHomLift (𝟙 (r.obj (f.obj X))) (φ.inv.app X))
-  (hab : ∀ Z : CostructuredArrow yoneda U.1,
-    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.1 p eU).obj Z))))
+  (hab : ∀ Z : CostructuredArrow yoneda U.obj,
+    q.IsHomLift (𝟙 (q.obj (a.obj ((schemeChartFunctor B S hS U.obj p eU).obj Z))))
       (ha.hom.app Z))
 
 /-- The linear map of sections attached by the chartwise universal property of the direct image
@@ -228,7 +228,7 @@ theorem comparisonAlgebraicSpacesModules_square_app
       (modulePullback B S hS aSpace).map ϕ ≫
         comparisonAlgebraicSpacesModules B S hS p q r hp hq eU eV a f g hf hg φ aSpace ha
           hr hφ hab ℋ)
-    (d : ChartDiagram B S hS U.1 V.1 aSpace.hom)
+    (d : ChartDiagram B S hS U.obj V.obj aSpace.hom)
     (s : (etaleRestrictedModuleInverseImage B S hS q r hq hr eV g hg ℱ).val.obj (op d.V)) :
     χ.val.app (op d.U)
         (ℱ.val.map (comparisonMorphism B S hS p q eU eV a f g φ aSpace ha d).op s) =
@@ -258,24 +258,24 @@ variable {R : AlgebraicSpaces B S hS}
   (hpR : pR.IsFiberedInGroupoids) (hpU : pU.IsFiberedInGroupoids)
   (hr : r.IsFiberedInGroupoids)
   (eR : StacksRepresentableCFG.EquivalenceOver pR
-    (presheafOfCategories (R.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (R.obj ⋙ typeToCat)).p)
   (eU : StacksRepresentableCFG.EquivalenceOver pU
-    (presheafOfCategories (U.1 ⋙ typeToCat)).p)
+    (presheafOfCategories (U.obj ⋙ typeToCat)).p)
   (sLeg tLeg : ℛ ⥤ 𝒰) (x : 𝒰 ⥤ 𝒳) (xs : ℛ ⥤ 𝒳)
   (hx : pU.IsFibredOneMorphism r x) (hxs : pR.IsFibredOneMorphism r xs)
   (φs : sLeg ⋙ x ≅ xs) (φt : tLeg ⋙ x ≅ xs)
   (sSpace tSpace : R ⟶ U)
-  (has : schemeChartFunctor B S hS R.1 pR eR ⋙ sLeg ≅
-    CostructuredArrow.map sSpace.hom ⋙ schemeChartFunctor B S hS U.1 pU eU)
-  (hat : schemeChartFunctor B S hS R.1 pR eR ⋙ tLeg ≅
-    CostructuredArrow.map tSpace.hom ⋙ schemeChartFunctor B S hS U.1 pU eU)
+  (has : schemeChartFunctor B S hS R.obj pR eR ⋙ sLeg ≅
+    CostructuredArrow.map sSpace.hom ⋙ schemeChartFunctor B S hS U.obj pU eU)
+  (hat : schemeChartFunctor B S hS R.obj pR eR ⋙ tLeg ≅
+    CostructuredArrow.map tSpace.hom ⋙ schemeChartFunctor B S hS U.obj pU eU)
   (hφs : ∀ Y : ℛ, r.IsHomLift (𝟙 (r.obj (xs.obj Y))) (φs.inv.app Y))
   (hφt : ∀ Y : ℛ, r.IsHomLift (𝟙 (r.obj (xs.obj Y))) (φt.inv.app Y))
-  (habs : ∀ Z : CostructuredArrow yoneda R.1,
-    pU.IsHomLift (𝟙 (pU.obj (sLeg.obj ((schemeChartFunctor B S hS R.1 pR eR).obj Z))))
+  (habs : ∀ Z : CostructuredArrow yoneda R.obj,
+    pU.IsHomLift (𝟙 (pU.obj (sLeg.obj ((schemeChartFunctor B S hS R.obj pR eR).obj Z))))
       (has.hom.app Z))
-  (habt : ∀ Z : CostructuredArrow yoneda R.1,
-    pU.IsHomLift (𝟙 (pU.obj (tLeg.obj ((schemeChartFunctor B S hS R.1 pR eR).obj Z))))
+  (habt : ∀ Z : CostructuredArrow yoneda R.obj,
+    pU.IsHomLift (𝟙 (pU.obj (tLeg.obj ((schemeChartFunctor B S hS R.obj pR eR).obj Z))))
       (hat.hom.app Z))
 
 /-- **The image of `ψ ↦ x^*ψ|_{U_étale}` consists of comparison-compatible maps.**

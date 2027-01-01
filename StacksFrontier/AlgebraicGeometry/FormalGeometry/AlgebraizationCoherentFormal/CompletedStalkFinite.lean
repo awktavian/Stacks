@@ -94,30 +94,30 @@ variable {X : Scheme.{u}}
 /-- The germ at `x` of a section of `ℐ^n` over an affine open lies in the `n`-th power of the
 stalk `ℐ_x`. -/
 theorem germ_mem_stalk_pow (J : X.IdealSheafData) (n : ℕ) (U : X.affineOpens) {x : X}
-    (hx : x ∈ U.1) {b : Γ(X, U.1)} (hb : b ∈ J.ideal U ^ n) :
-    (X.presheaf.germ U.1 x hx).hom b ∈ IdealSheafData.stalk J x ^ n := by
+    (hx : x ∈ U.val) {b : Γ(X, U.val)} (hb : b ∈ J.ideal U ^ n) :
+    (X.presheaf.germ U.val x hx).hom b ∈ IdealSheafData.stalk J x ^ n := by
   rw [IdealSheafData.stalk_eq_map_germ J x U hx, ← Ideal.map_pow]
   exact Ideal.mem_map_of_mem _ hb
 
 /-- The germ at `x` of a section of `ℐ(U)^n Γ(ℳ, U)` over an affine open `U` lies in
 `ℐ_x^n ℳ_x`. -/
 theorem germ_mem_stalk_pow_smul (J : X.IdealSheafData) (n : ℕ) (M : X.Modules)
-    (U : X.affineOpens) {x : X} (hx : x ∈ U.1) {s : Γ(M, U.1)}
-    (hs : s ∈ J.ideal U ^ n • (⊤ : Submodule Γ(X, U.1) Γ(M, U.1))) :
-    (M.presheaf.germ U.1 x hx).hom s ∈
+    (U : X.affineOpens) {x : X} (hx : x ∈ U.val) {s : Γ(M, U.val)}
+    (hs : s ∈ J.ideal U ^ n • (⊤ : Submodule Γ(X, U.val) Γ(M, U.val))) :
+    (M.presheaf.germ U.val x hx).hom s ∈
       IdealSheafData.stalk J x ^ n •
         (⊤ : Submodule (X.presheaf.stalk x) ((modulesStalkFunctor X x).obj M)) := by
   refine Submodule.smul_induction_on hs ?_ ?_
   · intro a ha m _
-    have hmem : (X.presheaf.germ U.1 x hx).hom a •
-        (show (modulesStalkFunctor X x).obj M from (M.presheaf.germ U.1 x hx).hom m) ∈
+    have hmem : (X.presheaf.germ U.val x hx).hom a •
+        (show (modulesStalkFunctor X x).obj M from (M.presheaf.germ U.val x hx).hom m) ∈
           IdealSheafData.stalk J x ^ n •
             (⊤ : Submodule (X.presheaf.stalk x) ((modulesStalkFunctor X x).obj M)) :=
       Submodule.smul_mem_smul (germ_mem_stalk_pow J n U hx ha) Submodule.mem_top
-    have key : (M.presheaf.germ U.1 x hx).hom (a • m)
-        = (X.presheaf.germ U.1 x hx).hom a •
-          (show (modulesStalkFunctor X x).obj M from (M.presheaf.germ U.1 x hx).hom m) :=
-      germ_smul x U.1 hx a m
+    have key : (M.presheaf.germ U.val x hx).hom (a • m)
+        = (X.presheaf.germ U.val x hx).hom a •
+          (show (modulesStalkFunctor X x).obj M from (M.presheaf.germ U.val x hx).hom m) :=
+      germ_smul x U.val hx a m
     rw [key]
     exact hmem
   · intro p q hp hq
@@ -158,9 +158,9 @@ theorem stalk_pow_smul_le_range_idealPowerMultiple (J : X.IdealSheafData) (n : �
     refine Ideal.map_le_iff_le_comap.2 fun b hb => ?_
     intro w
     obtain ⟨V, hxV, t, ht⟩ := TopCat.Presheaf.exists_germ_eq M.presheaf w
-    obtain ⟨U, hxU, hUle⟩ := exists_affineOpen_mem_le x (U₀.1 ⊓ V) ⟨hxU₀, hxV⟩
-    have hUU₀ : U.1 ≤ U₀.1 := hUle.trans inf_le_left
-    have hUV : U.1 ≤ V := hUle.trans inf_le_right
+    obtain ⟨U, hxU, hUle⟩ := exists_affineOpen_mem_le x (U₀.val ⊓ V) ⟨hxU₀, hxV⟩
+    have hUU₀ : U.val ≤ U₀.val := hUle.trans inf_le_left
+    have hUV : U.val ≤ V := hUle.trans inf_le_right
     -- restrict both the scalar and the section to `U`
     have hb'mem : (X.presheaf.map (homOfLE hUU₀).op).hom b ∈ J.ideal U ^ n := by
       have h1 : J.ideal U = Ideal.map (X.presheaf.map (homOfLE hUU₀).op).hom (J.ideal U₀) :=
@@ -169,22 +169,22 @@ theorem stalk_pow_smul_le_range_idealPowerMultiple (J : X.IdealSheafData) (n : �
       exact Ideal.mem_map_of_mem _ hb
     have hsec : (X.presheaf.map (homOfLE hUU₀).op).hom b •
         (M.presheaf.map (homOfLE hUV).op).hom t ∈
-          (idealPowerMultiple J n M).toSubmodule.obj (op U.1) := by
+          (idealPowerMultiple J n M).toSubmodule.obj (op U.val) := by
       rw [idealPowerMultiple_toSubmodule_obj_affine J n M U]
       exact Submodule.smul_mem_smul hb'mem Submodule.mem_top
-    have hgerm := germ_mem_range_stalk_submodule_ι (idealPowerMultiple J n M) x U.1 hxU _ hsec
-    have key : (M.presheaf.germ U.1 x hxU).hom
+    have hgerm := germ_mem_range_stalk_submodule_ι (idealPowerMultiple J n M) x U.val hxU _ hsec
+    have key : (M.presheaf.germ U.val x hxU).hom
           ((X.presheaf.map (homOfLE hUU₀).op).hom b •
             (M.presheaf.map (homOfLE hUV).op).hom t)
-        = (X.presheaf.germ U.1 x hxU).hom ((X.presheaf.map (homOfLE hUU₀).op).hom b) •
+        = (X.presheaf.germ U.val x hxU).hom ((X.presheaf.map (homOfLE hUU₀).op).hom b) •
           (show (modulesStalkFunctor X x).obj M from
-            (M.presheaf.germ U.1 x hxU).hom ((M.presheaf.map (homOfLE hUV).op).hom t)) :=
-      germ_smul x U.1 hxU _ _
+            (M.presheaf.germ U.val x hxU).hom ((M.presheaf.map (homOfLE hUV).op).hom t)) :=
+      germ_smul x U.val hxU _ _
     rw [key] at hgerm
-    have hbg : (X.presheaf.germ U.1 x hxU).hom ((X.presheaf.map (homOfLE hUU₀).op).hom b)
-        = (X.presheaf.germ U₀.1 x hxU₀).hom b :=
+    have hbg : (X.presheaf.germ U.val x hxU).hom ((X.presheaf.map (homOfLE hUU₀).op).hom b)
+        = (X.presheaf.germ U₀.val x hxU₀).hom b :=
       TopCat.Presheaf.germ_res_apply X.presheaf (homOfLE hUU₀) x hxU b
-    have htg : (M.presheaf.germ U.1 x hxU).hom
+    have htg : (M.presheaf.germ U.val x hxU).hom
         ((M.presheaf.map (homOfLE hUV).op).hom t) = w :=
       (TopCat.Presheaf.germ_res_apply M.presheaf (homOfLE hUV) x hxU t).trans ht
     rwa [hbg, htg] at hgerm
@@ -199,8 +199,8 @@ neighbourhood, and the affine opens form a basis, so the section may be restrict
 neighbourhood without changing its germ. -/
 theorem range_stalk_submodule_ι_le_of_affine {M : X.Modules} (N : M.Submodule) (x : X)
     (S : Submodule (X.presheaf.stalk x) ((modulesStalkFunctor X x).obj M))
-    (h : ∀ (U : X.affineOpens) (hx : x ∈ U.1) (s : Γ(M, U.1)),
-      s ∈ N.toSubmodule.obj (op U.1) → (M.presheaf.germ U.1 x hx).hom s ∈ S) :
+    (h : ∀ (U : X.affineOpens) (hx : x ∈ U.val) (s : Γ(M, U.val)),
+      s ∈ N.toSubmodule.obj (op U.val) → (M.presheaf.germ U.val x hx).hom s ∈ S) :
     LinearMap.range ((modulesStalkFunctor X x).map (C := X.Modules) N.ι).hom ≤ S := by
   rintro z ⟨w, rfl⟩
   obtain ⟨V, hxV, t, ht⟩ := TopCat.Presheaf.exists_germ_eq
@@ -209,9 +209,9 @@ theorem range_stalk_submodule_ι_le_of_affine {M : X.Modules} (N : M.Submodule) 
   have hmapgerm := modulesStalkFunctor_map_germ
     (M := (show X.Modules from N.toSheafOfModules)) (N := M) N.ι x V hxV t
   have hres : (M.presheaf.map (homOfLE hUV).op).hom
-      ((Scheme.Modules.Hom.app N.ι V).hom t) ∈ N.toSubmodule.obj (op U.1) :=
-    N.toSubmodule.map_mem (homOfLE hUV).op t.2
-  have hgermeq : (M.presheaf.germ U.1 x hxU).hom
+      ((Scheme.Modules.Hom.app N.ι V).hom t) ∈ N.toSubmodule.obj (op U.val) :=
+    N.toSubmodule.map_mem (homOfLE hUV).op t.property
+  have hgermeq : (M.presheaf.germ U.val x hxU).hom
       ((M.presheaf.map (homOfLE hUV).op).hom ((Scheme.Modules.Hom.app N.ι V).hom t))
       = (M.presheaf.germ V x hxV).hom ((Scheme.Modules.Hom.app N.ι V).hom t) :=
     TopCat.Presheaf.germ_res_apply M.presheaf (homOfLE hUV) x hxU _

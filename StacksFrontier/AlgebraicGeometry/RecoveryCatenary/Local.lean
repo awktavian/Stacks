@@ -61,7 +61,7 @@ private theorem ringIsCatenary_of_isCatenarySpace_spec {A : Type u} [CommRing A]
 consisting of a member of the given cover and an affine open contained in it. -/
 private theorem affineCover_refines (X : Scheme.{u}) {ι : Type u}
     (U : ι → X.Opens) (hU : IsOpenCover U) :
-    IsOpenCover (fun j : Σ i : ι, {W : X.affineOpens // W.1 ≤ U i} ↦ (j.2.1 : X.Opens)) := by
+    IsOpenCover (fun j : Σ i : ι, {W : X.affineOpens // W.val ≤ U i} ↦ (j.2.val : X.Opens)) := by
   apply IsOpenCover.mk
   apply Opens.ext
   ext x
@@ -82,15 +82,15 @@ theorem isUniversallyCatenary_of_affineOpenCover (S : Scheme.{u}) [IsLocallyNoet
     (h : ∀ i, Ring.IsUniversallyCatenary Γ(S, U i)) : IsUniversallyCatenary S := by
   intro X f _
   apply ((isCatenarySpace_tfae X).out 4 1).mp
-  refine ⟨Σ i : ι, {V : X.affineOpens // V.1 ≤ f ⁻¹ᵁ (U i).1},
-    fun j => j.2.1, ?_, ?_⟩
-  · exact affineCover_refines X (fun i => f ⁻¹ᵁ (U i).1) (hU.comap f.base.hom)
+  refine ⟨Σ i : ι, {V : X.affineOpens // V.val ≤ f ⁻¹ᵁ (U i).val},
+    fun j => j.2.val, ?_, ?_⟩
+  · exact affineCover_refines X (fun i => f ⁻¹ᵁ (U i).val) (hU.comap f.base.hom)
   · intro j
-    let : Algebra Γ(S, (U j.1).1) Γ(X, j.2.1.1) :=
-      (f.appLE (U j.1).1 j.2.1.1 j.2.2).hom.toAlgebra
-    let : Algebra.FiniteType Γ(S, (U j.1).1) Γ(X, j.2.1.1) :=
-      f.finiteType_appLE (U j.1).2 j.2.1.2 j.2.2
-    exact h j.1 Γ(X, j.2.1.1)
+    let : Algebra Γ(S, (U j.1).val) Γ(X, j.2.val.val) :=
+      (f.appLE (U j.1).val j.2.val.val j.2.property).hom.toAlgebra
+    let : Algebra.FiniteType Γ(S, (U j.1).val) Γ(X, j.2.val.val) :=
+      f.finiteType_appLE (U j.1).property j.2.val.property j.2.property
+    exact h j.1 Γ(X, j.2.val.val)
 
 /-- The ring of sections over an affine open of a universally catenary locally Noetherian
 scheme is universally catenary. -/
@@ -102,9 +102,9 @@ theorem ringIsUniversallyCatenary_of_isUniversallyCatenary {S : Scheme.{u}}
       (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U) A))) := by
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact RingHom.finiteType_algebraMap.mpr inferInstance
-  have h2 : IsOpenImmersion U.2.fromSpec := U.2.isOpenImmersion_fromSpec
+  have h2 : IsOpenImmersion U.property.fromSpec := U.property.isOpenImmersion_fromSpec
   exact ringIsCatenary_of_isCatenarySpace_spec
-    (hS _ (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U) A)) ≫ U.2.fromSpec))
+    (hS _ (Spec.map (CommRingCat.ofHom (algebraMap Γ(S, U) A)) ≫ U.property.fromSpec))
 
 /-- A locally Noetherian scheme is universally catenary if and only if the ring of sections
 over each of its affine opens is universally catenary. -/

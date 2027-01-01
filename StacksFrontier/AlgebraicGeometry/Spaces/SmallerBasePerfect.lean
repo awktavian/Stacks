@@ -31,12 +31,21 @@ to the structure sheaf on the nose, so perfectness of complexes is carried both 
 * [Stacks Project, Tag 08G5](https://stacks.math.columbia.edu/tag/08G5)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseModulesEquivalenceOfIso_functor_additive
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalenceOfIso_functor_isContinuous_ringedSite'
+attribute [local instance]
+  AlgebraicGeometry.Space.smallerBaseSmallEtaleEquivalenceOfIso_inverse_isContinuous_ringedSite'
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -48,9 +57,9 @@ variable (B : BigFppfSite.{u}) {W S : Scheme.{u}} {hW : B.Contains W} {hS : B.Co
 section Derived
 
 variable {Z : AlgebraicSpaces B W hW} {Y : AlgebraicSpaces B S hS}
-  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.1 ≅ Y.1)
-  [HasDerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)]
-  [HasDerivedCategory (Modules.{u, u} B W hW Z.1 Z.2)]
+  (ε : (OverShriek.relocalizePresheafFunctor h).obj Z.obj ≅ Y.obj)
+  [HasDerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)]
+  [HasDerivedCategory (Modules.{u, u} B W hW Z.obj Z.property)]
 
 /-- **Perfectness over the smaller base** (Stacks 08G5): an object of `D(𝒪_Y)` is perfect exactly
 when the corresponding object of `D(𝒪_Z)` is. Reindexing along an equivalence of ringed sites
@@ -58,20 +67,22 @@ preserves and reflects perfectness of complexes
 (`AlgebraicGeometry.RingedSite.isPerfectComplex_reindex_iff`), and the change of base on derived
 categories is induced by the degreewise one. -/
 theorem isPerfect_smallerBaseDerivedEquivalence_iff
-    (K : DerivedCategory (Modules.{u, u} B S hS Y.1 Y.2)) :
-    (smallEtaleRingedSite B W hW Z.1 Z.2).IsPerfect
+    (K : DerivedCategory (Modules.{u, u} B S hS Y.obj Y.property)) :
+    (smallEtaleRingedSite B W hW Z.obj Z.property).IsPerfect
         ((smallerBaseDerivedEquivalence B h ε).functor.obj K) ↔
-      (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfect K := by
+      (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfect K := by
   have := Stacks.SheafOfModules.isDenseSubsite_inverse_of_isContinuous
-    (J := (smallEtaleRingedSite B S hS Y.1 Y.2).J)
-    (J' := (smallEtaleRingedSite B W hW Z.1 Z.2).J) (smallerBaseSmallEtaleEquivalenceOfIso B h ε)
-  have hc : ∀ L : CochainComplex (Modules.{u, u} B S hS Y.1 Y.2) ℤ,
-      (smallEtaleRingedSite B W hW Z.1 Z.2).IsPerfectComplex
+    (J := (smallEtaleRingedSite B S hS Y.obj Y.property).J)
+    (J' := (smallEtaleRingedSite B W hW Z.obj
+        Z.property).J) (smallerBaseSmallEtaleEquivalenceOfIso B h ε)
+  have hc : ∀ L : CochainComplex (Modules.{u, u} B S hS Y.obj Y.property) ℤ,
+      (smallEtaleRingedSite B W hW Z.obj Z.property).IsPerfectComplex
           (((smallerBaseModulesEquivalenceOfIso B h ε).functor.mapHomologicalComplex
             (ComplexShape.up ℤ)).obj L) ↔
-        (smallEtaleRingedSite B S hS Y.1 Y.2).IsPerfectComplex L := fun L =>
-    RingedSite.isPerfectComplex_reindex_iff (smallEtaleRingedSite B S hS Y.1 Y.2)
-      (smallEtaleRingedSite B W hW Z.1 Z.2).J (smallerBaseSmallEtaleEquivalenceOfIso B h ε) L
+        (smallEtaleRingedSite B S hS Y.obj Y.property).IsPerfectComplex L := fun L =>
+    RingedSite.isPerfectComplex_reindex_iff (smallEtaleRingedSite B S hS Y.obj Y.property)
+      (smallEtaleRingedSite B W hW Z.obj
+          Z.property).J (smallerBaseSmallEtaleEquivalenceOfIso B h ε) L
   constructor
   · rintro ⟨E, hE, ⟨eE⟩⟩
     let Φ := smallerBaseModulesEquivalenceOfIso B h ε
@@ -89,7 +100,6 @@ end Derived
 
 section Comparison
 
-attribute [local instance 5000] SheafOfModules.instAbelian
 attribute [local instance 10000] HasDerivedCategory.standard
 
 /-- **The proposition `AlgebraicGeometry.Space.SmallerBasePerfectComparison` holds**: the change

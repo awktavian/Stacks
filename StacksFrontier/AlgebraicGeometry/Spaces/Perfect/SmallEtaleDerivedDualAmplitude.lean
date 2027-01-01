@@ -33,6 +33,9 @@ inverse of the exact equivalence with the model preserves `D^{≤ -m}`.
 * [Stacks Project, Tag 0DKY](https://stacks.math.columbia.edu/tag/0DKY)
 -/
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleModelModulesEquivalence_functor_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -57,7 +60,7 @@ theorem isLE_smallEtaleDerivedDual_Q_of_isStrictlyGE
     (hbdd : {i : ℤ | ¬ IsZero (P.X i)}.Finite) (m : ℤ) [P.IsStrictlyGE m] :
     (smallEtaleDerivedDual B S hS X (DerivedCategory.Q.obj P)).IsLE (-m) := by
   let e := smallEtaleModelModulesEquivalence B S hS X
-  let M := smallEtaleModelRingedSite B S hS X.1 X.2
+  let M := smallEtaleModelRingedSite B S hS X.obj X.property
   let P' := (e.functor.mapHomologicalComplex (ComplexShape.up ℤ)).obj P
   have hP' : {i : ℤ | ¬ IsZero (P'.X i)}.Finite :=
     hbdd.subset fun i hi h => hi (e.functor.map_isZero h)

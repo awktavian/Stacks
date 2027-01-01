@@ -120,8 +120,8 @@ This is the defining equation of that derivation, an instance of
 `PresheafOfModules.Derivation.postcomp_d_apply`.  The definition is delta-reduced before the
 instance is applied, because at these coefficient modules the unifier does not find the step on
 its own inside the default heartbeat budget. -/
-theorem conormalSequenceUnitDerivation_d (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb)
-    (U : (SmallEtale B S hS X.1)ᵒᵖ)
+theorem conormalSequenceUnitDerivation_d (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb)
+    (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (t : ToType ((structureRingSheaf B S hS X).obj.obj U)) :
     (conormalSequenceUnitDerivation B S hS Z b).d t =
       (ModuleCat.Hom.hom
@@ -145,7 +145,7 @@ zero because `a` is killed by `i♯` — which is what membership of the definin
 by `AlgebraicGeometry.Space.mem_definingIdealAt_iff` — and that derivation kills whatever `i♯`
 kills, by `AlgebraicGeometry.Space.pushforwardUniversalDerivation_d_eq_zero`. -/
 theorem conormalSequenceIdealDifferential_comp_val_app_apply_eq_zero
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) (U : (SmallEtale B S hS X.1)ᵒᵖ)
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) (U : (SmallEtale B S hS X.obj)ᵒᵖ)
     (x : (definingIdealSheaf B S hS X Z).toSheafOfModules.val.obj U) :
     (ModuleCat.Hom.hom
       ((conormalSequenceIdealDifferential B S hS Z b ≫
@@ -154,13 +154,13 @@ theorem conormalSequenceIdealDifferential_comp_val_app_apply_eq_zero
       0 := by
   have hvanish := (isSheafOfDifferentialsMap_sheafOfDifferentialsMap B S hS
       (subspaceInclusion B S hS X Z) b (subspaceInclusion B S hS X Z ≫ b) (𝟙 Bb)
-      (by simp) U x.1).trans
+      (by simp) U x.val).trans
     (pushforwardUniversalDerivation_d_eq_zero B S hS (subspaceInclusion B S hS X Z) b
-      (subspaceInclusion B S hS X Z ≫ b) (𝟙 Bb) (by simp) U x.1
-      ((mem_definingIdealAt_iff B S hS X Z U x.1).1 x.2))
+      (subspaceInclusion B S hS X Z ≫ b) (𝟙 Bb) (by simp) U x.val
+      ((mem_definingIdealAt_iff B S hS X Z U x.val).1 x.property))
   rw [Adjunction.homEquiv_unit] at hvanish
   exact (congrArg _ (conormalSequenceIdealDifferential_val_app_apply B S hS Z b U x)).trans
-    ((congrArg _ (conormalSequenceUnitDerivation_d B S hS Z b U x.1)).trans hvanish)
+    ((congrArg _ (conormalSequenceUnitDerivation_d B S hS Z b U x.val)).trans hvanish)
 
 /-- The adjoint form of the first arrow of Stacks 05ZA followed by the direct image of the second
 arrow is the transpose of the zero morphism `i^*𝓘 ⟶ Ω_{Z/Bb}`.
@@ -170,7 +170,7 @@ Both morphisms `𝓘 ⟶ i_*Ω_{Z/Bb}` vanish on every local section: the left-h
 one by
 `AlgebraicGeometry.Space.conormalSequenceIdealDifferential_comp_val_app_apply_eq_zero`. -/
 theorem conormalSequenceIdealDifferential_comp_eq_homEquiv_zero
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) :
     ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).homEquiv
         (definingIdealSheaf B S hS X Z).toSheafOfModules
         (sheafOfDifferentials B S hS (subspaceInclusion B S hS X Z ≫ b)))
@@ -189,7 +189,7 @@ theorem conormalSequenceIdealDifferential_comp_eq_homEquiv_zero
 /-- The first arrow of Stacks 05ZA is the transpose of its adjoint form; this is its definition,
 delta-reduced. -/
 theorem conormalSequenceIdealPullbackMap_eq_homEquiv_symm
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) :
     conormalSequenceIdealPullbackMap B S hS Z b =
       ((modulePullbackAdjunction B S hS (subspaceInclusion B S hS X Z)).homEquiv
         (definingIdealSheaf B S hS X Z).toSheafOfModules
@@ -205,7 +205,7 @@ is the transpose of the adjoint form of the first arrow followed by the direct i
 second, which is the transpose of zero by
 `AlgebraicGeometry.Space.conormalSequenceIdealDifferential_comp_eq_homEquiv_zero`. -/
 theorem conormalSequenceIdealPullbackMap_comp_pullbackDifferentialsMap
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) :
     conormalSequenceIdealPullbackMap B S hS Z b ≫
         pullbackDifferentialsMap B S hS (subspaceInclusion B S hS X Z) b = 0 :=
   (congrArg (fun m ↦ m ≫ pullbackDifferentialsMap B S hS (subspaceInclusion B S hS X Z) b)
@@ -234,7 +234,7 @@ source of the first arrow read as the conormal module, which it is by
 @[stacks 05ZA "the composite of the two arrows is zero, so the sequence \
 `𝒞_{Z/X} ⟶ i^*Ω_{X/Bb} ⟶ Ω_{Z/Bb}` is a complex, for a closed subspace.  Unconditional"]
 theorem conormalSequenceFirstMap_comp_pullbackDifferentialsMap
-    (Z : ClosedSubspaces B S hS X.1) (b : X ⟶ Bb) :
+    (Z : ClosedSubspaces B S hS X.obj) (b : X ⟶ Bb) :
     conormalSequenceFirstMap B S hS Z b ≫
         pullbackDifferentialsMap B S hS (subspaceInclusion B S hS X Z) b = 0 :=
   conormalSequenceIdealPullbackMap_comp_pullbackDifferentialsMap B S hS Z b

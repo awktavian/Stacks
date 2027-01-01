@@ -138,7 +138,7 @@ instance isFiniteLocallyFree_coordinateCentreForms (r : ℕ) :
 /-- **The summands with `s ≥ 1` push forward to zero**: by the projection formula
 `p_*(pr₁^*Ω^r_{Z/S} ⊗ pr₂^*Ω^s_{𝐏^{n-1}_S/S}) = Ω^r_{Z/S} ⊗ p_*pr₂^*Ω^s_{𝐏^{n-1}_S/S} = 0`. -/
 theorem isZero_pushforward_coordinateBundleFormsSummand (a : ℕ)
-    (j : Scheme.Hom.deRhamBoxIndex a) (hj : j.1.2 ≠ 0) :
+    (j : Scheme.Hom.deRhamBoxIndex a) (hj : j.val.2 ≠ 0) :
     IsZero ((Scheme.Modules.pushforward
       (pullback.fst (coordinateBlowupCentreToBase R m)
         (coordinateBundleAmbientToBase R (k + 2)))).obj
@@ -146,7 +146,7 @@ theorem isZero_pushforward_coordinateBundleFormsSummand (a : ℕ)
           (coordinateBundleAmbientToBase R (k + 2)) a j)) :=
   IsZero.of_iso (Stacks.AffineProjectionFormula.isZero_pushforward_tensor_pullback
       (pullback.fst (coordinateBlowupCentreToBase R m) (coordinateBundleAmbientToBase R (k + 2)))
-      _ _ (isZero_pushforward_pullback_coordinateBundleAmbientForms R m k j.1.2 hj))
+      _ _ (isZero_pushforward_pullback_coordinateBundleAmbientForms R m k j.val.2 hj))
     ((Scheme.Modules.pushforward _).mapIso
       (Stacks.SheafOfModules.TensorPresentations.tensorSheafSwap _ _ _))
 
@@ -161,11 +161,11 @@ theorem isIso_formsDirectImageComparison_coordinateBundleProduct_zero (n : ℕ) 
   rw [← coordinateBundleProductIso_hom_comp_toCentre R m n]
   open Stacks.AlgebraicGeometry.ProjectiveSpaceHigherDirectImage in
   have h1 := isIso_app_structureMorphism_projectiveSpaceOver (n - 1)
-    (coordinateBlowupCentre R m) V.2
+    (coordinateBlowupCentre R m) V.property
   have h2 : IsIso ((coordinateBundleProductIso R m n).hom.app
-      (coordinateBlowupBundleToCentre R m n ⁻¹ᵁ V.1)) := inferInstance
+      (coordinateBlowupBundleToCentre R m n ⁻¹ᵁ V.val)) := inferInstance
   have h3 : IsIso (((coordinateBundleProductIso R m n).hom ≫
-      coordinateBlowupBundleToCentre R m n).app V.1) := by
+      coordinateBlowupBundleToCentre R m n).app V.val) := by
     rw [Scheme.Hom.comp_app]
     exact IsIso.comp_isIso' h1 h2
   exact (ConcreteCategory.isIso_iff_bijective _).mp h3
@@ -233,8 +233,8 @@ def coordinateBundleFormsPushforwardIso (a : ℕ) :
     CategoryTheory.Limits.biproductIsoOfIsZero _ (coordinateBundleTopIndex a) (fun j hj =>
       isZero_pushforward_coordinateBundleFormsSummand R m k a j fun h0 => hj (Subtype.ext
         (Prod.ext (by
-          have h2 : (j.1.1 : ℕ) + j.1.2 = a := j.2
-          change j.1.1 = a
+          have h2 : (j.val.1 : ℕ) + j.val.2 = a := j.property
+          change j.val.1 = a
           omega) h0))) ≪≫
     pushforwardCoordinateBundleFormsTopSummandIso R m (k + 2) a
 

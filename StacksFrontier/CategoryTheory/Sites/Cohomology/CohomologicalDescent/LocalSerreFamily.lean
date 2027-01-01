@@ -122,14 +122,14 @@ structure LocalCohomologicalBound (A : SliceProperties X) where
   /-- The set of objects with controlled cohomology. -/
   B : Set X.C
   /-- Every object of the site has a covering whose members belong to `B`. -/
-  basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U, 𝒰.sieve₀ ∈ X.J U ∧ ∀ i, B (𝒰.X i)
+  basisCover : ∀ U : X.C, ∃ 𝒰 : PreZeroHypercover.{w} U, 𝒰.sieve₀ ∈ X.J U ∧ ∀ i, 𝒰.X i ∈ B
   /-- The integer cohomological bound attached to an object of `B`. -/
-  degreeBound : ∀ V : X.C, B V → ℤ
+  degreeBound : ∀ V : X.C, V ∈ B → ℤ
   /-- The cofinal system of coverings attached to an object of `B`. -/
-  coverings : ∀ V : X.C, B V → Stacks.Cohomology.CofinalCoveringSystem X.J V
+  coverings : ∀ V : X.C, V ∈ B → Stacks.Cohomology.CofinalCoveringSystem X.J V
   /-- On every member of every distinguished covering of an object `V` of `B`, the cohomology of
   every module of `A_V` vanishes above the bound attached to `V`. -/
-  vanishing : ∀ (V : X.C) (hV : B V) (𝒰 : PreZeroHypercover.{w} V), (coverings V hV).cov 𝒰 →
+  vanishing : ∀ (V : X.C) (hV : V ∈ B) (𝒰 : PreZeroHypercover.{w} V), 𝒰 ∈ (coverings V hV).cov →
     letI : HasSheafify (X.J.over V) AddCommGrpCat.{w} :=
       Stacks.Cohomology.SiteModules.site_hasSheafify_addCommGrp.{w, w, w}
     letI : (X.J.over V).WEqualsLocallyBijective AddCommGrpCat.{w} :=

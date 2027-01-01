@@ -179,7 +179,7 @@ public theorem formalNeighborhoodSymbol_succ (m : ℕ) (a : formalNeighborhoodRi
 at all: the symbol is defined as the coercion of an element of the homogeneous submodule. -/
 public theorem formalNeighborhoodSymbol_mem (n : ℕ) (a : formalNeighborhoodRing D) :
     hE.formalNeighborhoodSymbol n a ∈ MvPolynomial.homogeneousSubmodule (Fin 2) k n :=
-  (hE.formalNeighborhoodSymbolForm n a).2
+  (hE.formalNeighborhoodSymbolForm n a).property
 
 /-- **The symbol is additive on `Iₙ`.** -/
 public theorem formalNeighborhoodSymbol_add (n : ℕ) {a b : formalNeighborhoodRing D}

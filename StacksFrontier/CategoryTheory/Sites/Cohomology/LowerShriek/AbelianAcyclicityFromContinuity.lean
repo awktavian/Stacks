@@ -129,22 +129,22 @@ theorem injective_sheaf_subsingleton_ext_of_continuous (U : C)
     Subsingleton (Ext (Stacks.Cohomology.DerivedLowerShriek.extensionByZeroUnitAb.{u} J U)
       ((u.sheafPushforwardContinuous AddCommGrpCat.{u} J K).obj I) n) := by
   set Cov : ∀ V : C, Set { E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V } :=
-    fun V => { E | (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.1.f j) g) ∧
-      (∀ (j : E.1.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.1.f j) g) u) } with hCov
+    fun V => { E | (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), HasPullback (E.val.f j) g) ∧
+      (∀ (j : E.val.I₀) ⦃W : C⦄ (g : W ⟶ V), PreservesLimit (cospan (E.val.f j) g) u) } with hCov
   have hProducts : ∀ {V : C} (E : { E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V }),
-      E ∈ Cov V → ∀ (q : ℕ) (i : Fin (q + 1) → E.1.I₀),
-        HasProduct (fun b ↦ Over.mk (E.1.f (i b))) :=
-    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.1 hE.1 q i
+      E ∈ Cov V → ∀ (q : ℕ) (i : Fin (q + 1) → E.val.I₀),
+        HasProduct (fun b ↦ Over.mk (E.val.f (i b))) :=
+    fun E hE q i => Stacks.Sites.hasProduct_fibreProducts E.val hE.1 q i
   have hImageProducts : ∀ {V : C} (E : { E : PreZeroHypercover.{u} V // E.sieve₀ ∈ J V }),
-      E ∈ Cov V → ∀ (q : ℕ) (i : Fin (q + 1) → (E.1.map u).I₀),
-        HasProduct (fun b ↦ Over.mk ((E.1.map u).f (i b))) := fun E hE q i => by
+      E ∈ Cov V → ∀ (q : ℕ) (i : Fin (q + 1) → (E.val.map u).I₀),
+        HasProduct (fun b ↦ Over.mk ((E.val.map u).f (i b))) := fun E hE q i => by
     have := hProducts E hE q i
-    have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.1 hE.1 hE.2 q i
-    have : HasLimit (Discrete.functor (fun b ↦ Over.mk (E.1.f (i b))) ⋙ Over.post u) :=
+    have := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.val hE.1 hE.2 q i
+    have : HasLimit (Discrete.functor (fun b ↦ Over.mk (E.val.f (i b))) ⋙ Over.post u) :=
       HasLimit.mk ⟨_, isLimitOfPreserves (Over.post u) (limit.isLimit _)⟩
     exact hasLimit_of_iso
-      (F := Discrete.functor (fun b ↦ Over.mk (E.1.f (i b))) ⋙ Over.post u)
-      (G := Discrete.functor (fun b ↦ Over.mk ((E.1.map u).f (i b))))
+      (F := Discrete.functor (fun b ↦ Over.mk (E.val.f (i b))) ⋙ Over.post u)
+      (G := Discrete.functor (fun b ↦ Over.mk ((E.val.map u).f (i b))))
       (Discrete.natIso fun _ => Iso.refl _)
   exact injective_sheaf_subsingleton_ext_of_functor.{u, u} J K u Set.univ Cov hProducts
     hImageProducts
@@ -155,8 +155,8 @@ theorem injective_sheaf_subsingleton_ext_of_continuous (U : C)
     (fun E hE q i => by
       let := hProducts E hE
       let := hImageProducts E hE
-      let := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.1 hE.1 hE.2 q i
-      exact isIso_cechProductMapOfFunctor u E.1 q i)
+      let := Stacks.Sites.preservesLimit_fibreProducts_overPost u E.val hE.1 hE.2 q i
+      exact isIso_cechProductMapOfFunctor u E.val q i)
     I U (Set.mem_univ _) n hn
 
 end Stacks.CechSite
@@ -228,7 +228,7 @@ lemma isIso_derivedAbelianLowerShriekComparison_app_of_acyclic [Small.{max v w} 
       (IsSumOfExtensionByZeroUnitsAb.{w} J)
       (fun _ _ => isSumOfExtensionByZeroUnitsAb_biprod.{w} J)
       (fun F => exists_epi_isSumOfExtensionByZeroUnitsAb.{w} J F))
-  exact CategoryTheory.LeftDerivedByResolutions.isIso_app_of_derives _ _ h DerivedCategory.Qh _ _
+  exact h.isIso' _
     ⟨(HomotopyCategory.quotient _ (ComplexShape.up ℤ)).obj L,
       ⟨L, CochainComplex.isPCellular_of_isStrictlyLE _ L hL, ⟨Iso.refl _⟩⟩⟩
 

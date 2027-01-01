@@ -128,7 +128,7 @@ theorem boundedFiniteLocallyFreeComplex_single (M : X.Modules)
     boundedFiniteLocallyFreeComplex X ((CochainComplex.singleFunctor X.Modules 0).obj M) := by
   obtain ⟨hge, hle⟩ := isStrictlyGE_and_isStrictlyLE_single X M
   refine ⟨⟨(CochainComplex.plus_iff X.Modules _).2 ⟨0, hge⟩,
-    (CochainComplex.minus_iff _).2 ⟨0, hle⟩⟩, ?_⟩
+    (CochainComplex.minus_iff _ _).2 ⟨0, hle⟩⟩, ?_⟩
   intro i
   by_cases hi : i = 0
   · subst i
@@ -246,20 +246,20 @@ include hrep hroof hcyc in
 object is additive on distinguished triangles, so it descends to a homomorphism
 `K₀(D_perf(𝒪_X)) ⟶ K₀(Vect(X))`. -/
 def inverseAddHom : K0 (PerfectDerivedCategory X) →+ VectorBundleKZero X :=
-  QuotientAddGroup.lift _ (FreeAbelianGroup.lift (eulerCharPerfect X hrep)) (by
+  QuotientAddGroup.lift _ (FreeAddCommGroup.lift (eulerCharPerfect X hrep)) (by
     refine (AddSubgroup.closure_le
-      (K := (FreeAbelianGroup.lift (eulerCharPerfect X hrep)).ker)).2 ?_
+      (K := (FreeAddCommGroup.lift (eulerCharPerfect X hrep)).ker)).2 ?_
     rintro _ ⟨T, hT, rfl⟩
     rw [SetLike.mem_coe, AddMonoidHom.mem_ker, map_sub, map_sub,
-      FreeAbelianGroup.lift_apply_of, FreeAbelianGroup.lift_apply_of,
-      FreeAbelianGroup.lift_apply_of, eulerCharPerfect_triangle X hrep hroof hcyc T hT]
+      FreeAddCommGroup.lift_apply_of, FreeAddCommGroup.lift_apply_of,
+      FreeAddCommGroup.lift_apply_of, eulerCharPerfect_triangle X hrep hroof hcyc T hT]
     abel)
 
 include hrep hroof hcyc in
 /-- The inverse homomorphism sends the class of a perfect object to its Euler characteristic. -/
 theorem inverseAddHom_cls (K : PerfectDerivedCategory X) :
     inverseAddHom X hrep hroof hcyc (K0.cls K) = eulerCharPerfect X hrep K :=
-  FreeAbelianGroup.lift_apply_of _ _
+  FreeAddCommGroup.lift_apply_of _ _
 
 include hrep hroof hcyc in
 /-- On the class of a finite locally free module the inverse homomorphism undoes the comparison

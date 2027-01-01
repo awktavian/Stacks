@@ -116,7 +116,7 @@ variable {M N P : RightModule.{w} C} {p : ℤ}
 the objects in the image of `F`. -/
 def restrictHomFun (F : DGFunctor E C) (φ : HomogeneousMap M N p) :
     GradedMap (restrict F M) (restrict F N) p := fun T =>
-  φ.1 ⟨F.obj T.x, T.i, T.j, T.hij⟩
+  φ.val ⟨F.obj T.x, T.i, T.j, T.hij⟩
 
 /-- The restriction of a homogeneous morphism `φ : M ⟶ N` of degree `p` along a functor
 `F : E ⥤ C` of differential graded categories, as a homogeneous morphism

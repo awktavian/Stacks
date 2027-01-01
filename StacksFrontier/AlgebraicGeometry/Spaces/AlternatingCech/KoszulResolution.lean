@@ -64,7 +64,7 @@ variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
 /-- Left multiplication by a vector carries the `n`-th exterior power into the `(n+1)`-st. -/
 theorem ι_mul_mem (e : M) (n : ℕ) {x : ExteriorAlgebra R M} (hx : x ∈ ⋀[R]^n M) :
     ι R e * x ∈ ⋀[R]^(n + 1) M := by
-  show _ ∈ (LinearMap.range (ι R : M →ₗ[R] ExteriorAlgebra R M)) ^ (n + 1)
+  change _ ∈ (LinearMap.range (ι R : M →ₗ[R] ExteriorAlgebra R M)) ^ (n + 1)
   rw [pow_succ' (LinearMap.range (ι R : M →ₗ[R] ExteriorAlgebra R M)) n]
   exact Submodule.mul_mem_mul ⟨e, rfl⟩ hx
 
@@ -219,7 +219,7 @@ theorem presheafKoszulAugmentation_surjective_app (V : Cᵒᵖ) {e : F.obj V}
   rw [presheafKoszulAugmentation_app_apply, LinearEquiv.apply_symm_apply]
   have h : presheafDual ε V (z.down • e) = z.down := by
     rw [map_zsmul, he, smul_eq_mul, mul_one]
-  exact ULift.ext _ _ h
+  exact ULift.ext h
 
 end AddCommGrpCat
 
@@ -236,16 +236,16 @@ theorem exists_presheafDual_freeAbelianRepresentableTrace_eq_one (U : SpacesEtal
     (V : (SpacesEtale B S hS X)ᵒᵖ) (φ : V.unop ⟶ U) :
     ∃ e : (freeAbelianRepresentablePresheaf B S hS X U).obj V,
       AddCommGrpCat.presheafDual (freeAbelianRepresentableTrace B S hS X U) V e = 1 :=
-  ⟨FreeAbelianGroup.of φ, presheafDual_freeAbelianRepresentableTrace_of B S hS X U V φ⟩
+  ⟨FreeAddCommGroup.of φ, presheafDual_freeAbelianRepresentableTrace_of B S hS X U V φ⟩
 
 /-- Over an object of the spaces-étale site of `X` admitting no morphism to `U`, the free
 abelian presheaf on `U` has no nonzero section. -/
 theorem subsingleton_freeAbelianRepresentablePresheaf (U : SpacesEtale B S hS X)
     (V : (SpacesEtale B S hS X)ᵒᵖ) (h : IsEmpty (V.unop ⟶ U)) :
     Subsingleton ((freeAbelianRepresentablePresheaf B S hS X U).obj V) := by
-  have hzero : ∀ x : FreeAbelianGroup (V.unop ⟶ U), x = 0 := by
+  have hzero : ∀ x : FreeAddCommGroup (V.unop ⟶ U), x = 0 := by
     intro x
-    induction x using FreeAbelianGroup.induction_on with
+    induction x using FreeAddCommGroup.induction_on with
     | zero => rfl
     | of a => exact h.elim a
     | neg a _ => exact h.elim a

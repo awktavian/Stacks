@@ -150,8 +150,8 @@ theorem exists_one_mem_ker_iff_notMem_supportSet (x : X) :
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     obtain ⟨g, hxg, htop⟩ := exists_basicOpen_ideal_eq_top D ⟨V, hV⟩ x hxV hx
-    refine ⟨(X.affineBasicOpen (U := ⟨V, hV⟩) g).1, hxg,
-      mem_ker_app_of_ideal_eq_span D (X.affineBasicOpen (U := ⟨V, hV⟩) g).2 (by simp [htop])⟩
+    refine ⟨(X.affineBasicOpen (U := ⟨V, hV⟩) g).val, hxg,
+      mem_ker_app_of_ideal_eq_span D (X.affineBasicOpen (U := ⟨V, hV⟩) g).property (by simp [htop])⟩
 
 /-- The support of `n·D` is the support of `D`, for `n ≥ 1`. -/
 theorem supportSet_pow {n : ℕ} (hn : 0 < n) : (D ^ n).supportSet = D.supportSet :=

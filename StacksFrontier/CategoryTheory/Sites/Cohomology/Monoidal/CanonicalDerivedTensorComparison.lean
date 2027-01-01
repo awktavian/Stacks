@@ -251,7 +251,7 @@ def tensorLifting :
       (kFlatComplexQuasiIso R) (kFlatComplexQuasiIso R)
       (kFlatTensorSource R) T.tensor where
   iso := NatIso.ofComponents
-    (fun X ↦ NatIso.ofComponents (fun Y ↦ T.comparison X.1 Y.1 X.2 Y.2)
+    (fun X ↦ NatIso.ofComponents (fun Y ↦ T.comparison X.obj Y.obj X.property Y.property)
       (fun g ↦ tensorComparison_naturality_right R T _ g.hom _ _ _))
     (fun f ↦ by ext Y; exact tensorComparison_naturality_left R T f.hom _ _ _)
 
@@ -266,7 +266,7 @@ def derivedBifunctorLifting :
       (kFlatTensorSource R) (derivedBifunctor (curriedTensor (Mod R))) where
   iso := NatIso.ofComponents
     (fun X ↦ NatIso.ofComponents
-      (fun Y ↦ comparisonRight (curriedTensor (Mod R)) X.1 Y.1 Y.2)
+      (fun Y ↦ comparisonRight (curriedTensor (Mod R)) X.obj Y.obj Y.property)
       (fun g ↦ derivedComparison_naturality_right R _ g.hom _ _))
     (fun f ↦ by ext Y; exact derivedComparison_naturality_left R f.hom _)
 

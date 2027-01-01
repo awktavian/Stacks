@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.AlgebraicGeometry.Spaces.Groupoids.GroupoidInSpaces.Basic
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Base change of groupoids in algebraic spaces: the pointwise construction
@@ -147,19 +148,19 @@ abbrev Arr {X R Z : Type u} (f : X → Z) (r : R → Z) :=
 the new base. -/
 def src {X U R Z : Type u} {f : X → Z} {q : U → Z} {r : R → Z}
     (s : R → U) (hs : ∀ a, q (s a) = r a) (a : Arr f r) : Obj f q :=
-  ⟨(a.1.1, s a.1.2), by rw [a.2, hs]⟩
+  ⟨(a.val.1, s a.val.2), by rw [a.property, hs]⟩
 
 /-- The target of a base-changed arrow: the target of its old arrow, over the same point of
 the new base. -/
 def tgt {X U R Z : Type u} {f : X → Z} {q : U → Z} {r : R → Z}
     (t : R → U) (ht : ∀ a, q (t a) = r a) (a : Arr f r) : Obj f q :=
-  ⟨(a.1.1, t a.1.2), by rw [a.2, ht]⟩
+  ⟨(a.val.1, t a.val.2), by rw [a.property, ht]⟩
 
 /-- Composition of base-changed arrows: the old arrows compose, and the point of the new base
 is the common one. -/
 def comp {X U R Z : Type u} {f : X → Z} {q : U → Z} {r : R → Z}
     (s t : R → U) (c : {p : R × R // s p.1 = t p.2} → R)
-    (hc : ∀ p, r (c p) = r p.1.1)
+    (hc : ∀ p, r (c p) = r p.val.1)
     (s' : Arr f r → Obj f q) (t' : Arr f r → Obj f q)
     (hsrc : ∀ a, (s' a).val.2 = s a.val.2)
     (htgt : ∀ a, (t' a).val.2 = t a.val.2)
@@ -178,7 +179,7 @@ noncomputable def pointwise
     {s t : R → U} {c : {p : R × R // s p.1 = t p.2} → R}
     (P : Deformation.PointwiseGroupoid s t c)
     (hs : ∀ a, q (s a) = r a) (ht : ∀ a, q (t a) = r a)
-    (hc : ∀ p, r (c p) = r p.1.1) :
+    (hc : ∀ p, r (c p) = r p.val.1) :
     Deformation.PointwiseGroupoid (src s hs) (tgt t ht)
       (@comp X U R Z f q r s t c hc (src s hs) (tgt t ht)
         (by intro a; simp [src]) (by intro a; simp [tgt])) := by
@@ -236,9 +237,9 @@ noncomputable def pointwise
   refine ⟨inferInstance, ae, ?_⟩
   intro x y z g h
   refine Subtype.ext (Prod.ext g.1.down ?_)
-  change (P.arrowEquiv x.val.2 z.val.2 (g.2 ≫ h.2)).1 =
-      c ⟨((P.arrowEquiv y.val.2 z.val.2 h.2).1,
-        (P.arrowEquiv x.val.2 y.val.2 g.2).1), _⟩
+  change (P.arrowEquiv x.val.2 z.val.2 (g.2 ≫ h.2)).val =
+      c ⟨((P.arrowEquiv y.val.2 z.val.2 h.2).val,
+        (P.arrowEquiv x.val.2 y.val.2 g.2).val), _⟩
   exact P.comp_eq g.2 h.2
 
 end FiberBaseChange
@@ -297,8 +298,8 @@ theorem mapIdentityOfMapComp
     (T : D) (x : G.Evaluation T) :
       mapArrows.app T (G.identity T x) = H.identity T (mapObjects.app T x) := by
   let a := G.identity T x
-  have ha₁ : G.source.app T a = x := (G.evaluationArrowEquiv T x x (𝟙 x)).2.1
-  have ha₂ : G.target.app T a = x := (G.evaluationArrowEquiv T x x (𝟙 x)).2.2
+  have ha₁ : G.source.app T a = x := (G.evaluationArrowEquiv T x x (𝟙 x)).property.1
+  have ha₂ : G.target.app T a = x := (G.evaluationArrowEquiv T x x (𝟙 x)).property.2
   let y := mapObjects.app T x
   let _inst : Groupoid (H.objects.obj T) := H.evaluationGroupoid T
   have hy₁ : H.source.app T (mapArrows.app T a) = y :=
@@ -317,27 +318,27 @@ theorem mapIdentityOfMapComp
   have hMapComp : H.compose T (mapArrows.app T a) (mapArrows.app T a) hF =
       mapArrows.app T a := by
     rw [map_comp T a a hA, hCompA]
-  have hval : (H.evaluationArrowEquiv T y y v).1 = mapArrows.app T a := by
+  have hval : (H.evaluationArrowEquiv T y y v).val = mapArrows.app T a := by
     have h := Equiv.apply_symm_apply (H.evaluationArrowEquiv T y y)
       (⟨mapArrows.app T a, hy₁, hy₂⟩ : {z : H.arrows.obj T //
         H.source.app T z = y ∧ H.target.app T z = y})
     exact congrArg Subtype.val h
-  have hF' : H.source.app T (H.evaluationArrowEquiv T y y v).1 =
-      H.target.app T (H.evaluationArrowEquiv T y y v).1 := by
+  have hF' : H.source.app T (H.evaluationArrowEquiv T y y v).val =
+      H.target.app T (H.evaluationArrowEquiv T y y v).val := by
     rwa [hval]
   have hvComp : v ≫ v = v := by
     apply (H.evaluationArrowEquiv T y y).injective
     apply Subtype.ext
     calc
-      (H.evaluationArrowEquiv T y y (v ≫ v)).1 =
-          H.compose T (H.evaluationArrowEquiv T y y v).1
-            (H.evaluationArrowEquiv T y y v).1 hF' :=
+      (H.evaluationArrowEquiv T y y (v ≫ v)).val =
+          H.compose T (H.evaluationArrowEquiv T y y v).val
+            (H.evaluationArrowEquiv T y y v).val hF' :=
         H.evaluationArrowEquiv_comp T v v
       _ = H.compose T (mapArrows.app T a) (mapArrows.app T a) hF := by congr 1
       _ = mapArrows.app T a := hMapComp
-      _ = (H.evaluationArrowEquiv T y y v).1 := hval.symm
+      _ = (H.evaluationArrowEquiv T y y v).val := hval.symm
   have hvId : v = 𝟙 y := by rw [← cancel_epi v, hvComp, Category.comp_id]
-  exact hval.symm.trans (congrArg (fun z => (H.evaluationArrowEquiv T y y z).1) hvId)
+  exact hval.symm.trans (congrArg (fun z => (H.evaluationArrowEquiv T y y z).val) hvId)
 
 /-- The map from the composable pairs of a base-changed groupoid to the composable pairs of
 the original one, induced by the projections. -/
@@ -375,11 +376,11 @@ noncomputable def transportPointwise
     (eU : U₀ ≃ U) (eR : R₀ ≃ R)
     (hs : ∀ a, eU (s₀ a) = s (eR a))
     (ht : ∀ a, eU (t₀ a) = t (eR a))
-    (hc : ∀ p, eR (c₀ p) = c ⟨(eR p.1.1, eR p.1.2), by
+    (hc : ∀ p, eR (c₀ p) = c ⟨(eR p.val.1, eR p.val.2), by
       calc
-        s (eR p.1.1) = eU (s₀ p.1.1) := (hs p.1.1).symm
-        _ = eU (t₀ p.1.2) := congrArg eU p.2
-        _ = t (eR p.1.2) := ht p.1.2⟩)
+        s (eR p.val.1) = eU (s₀ p.val.1) := (hs p.val.1).symm
+        _ = eU (t₀ p.val.2) := congrArg eU p.property
+        _ = t (eR p.val.2) := ht p.val.2⟩)
     (P : Deformation.PointwiseGroupoid s t c) :
     Deformation.PointwiseGroupoid s₀ t₀ c₀ := by
   classical
@@ -400,26 +401,26 @@ noncomputable def transportPointwise
   let oldToNew (x y : U₀) :
       {a : R // s a = eU x ∧ t a = eU y} ≃
         {a : R₀ // s₀ a = x ∧ t₀ a = y} := {
-    toFun := fun a => ⟨eR.symm a.1, ⟨by
+    toFun := fun a => ⟨eR.symm a.val, ⟨by
       apply eU.injective
       calc
-        eU (s₀ (eR.symm a.1)) = s (eR (eR.symm a.1)) := hs _
-        _ = s a.1 := by simp
-        _ = eU x := a.2.1,
+        eU (s₀ (eR.symm a.val)) = s (eR (eR.symm a.val)) := hs _
+        _ = s a.val := by simp
+        _ = eU x := a.property.1,
       by
       apply eU.injective
       calc
-        eU (t₀ (eR.symm a.1)) = t (eR (eR.symm a.1)) := ht _
-        _ = t a.1 := by simp
-        _ = eU y := a.2.2⟩⟩
-    invFun := fun a => ⟨eR a.1, ⟨by
+        eU (t₀ (eR.symm a.val)) = t (eR (eR.symm a.val)) := ht _
+        _ = t a.val := by simp
+        _ = eU y := a.property.2⟩⟩
+    invFun := fun a => ⟨eR a.val, ⟨by
       calc
-        s (eR a.1) = eU (s₀ a.1) := (hs a.1).symm
-        _ = eU x := congrArg eU a.2.1,
+        s (eR a.val) = eU (s₀ a.val) := (hs a.val).symm
+        _ = eU x := congrArg eU a.property.1,
       by
       calc
-        t (eR a.1) = eU (t₀ a.1) := (ht a.1).symm
-        _ = eU y := congrArg eU a.2.2⟩⟩
+        t (eR a.val) = eU (t₀ a.val) := (ht a.val).symm
+        _ = eU y := congrArg eU a.property.2⟩⟩
     left_inv := by intro a; apply Subtype.ext; simp
     right_inv := by intro a; apply Subtype.ext; simp
   }

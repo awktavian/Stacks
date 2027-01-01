@@ -68,6 +68,7 @@ variable {S : Type u} {M : Type v} {σ : Type w} {τ : Type t}
   [SetLike τ M] [AddSubgroupClass τ M] (𝒨 : ℤ → τ) [DirectSum.Decomposition 𝒨]
   [SetLike.GradedSMul 𝒜 𝒨]
 
+omit [DirectSum.Decomposition 𝒨] in
 /-- **A zero associated sheaf has trivial sections over every open.** -/
 theorem subsingleton_moduleSections_of_isZero
     (hzero : Limits.IsZero (associatedModuleSheaf 𝒜 𝒨))
@@ -96,7 +97,7 @@ theorem exists_pow_smul_eq_zero_of_isZero_associatedModuleSheaf
       LocalizedModule.Away (R := S) f M) = 0 := congrArg Subtype.val hfrac
   rw [← LocalizedModule.zero_mk (1 : Submonoid.powers f), LocalizedModule.mk_eq] at hmk
   obtain ⟨u, hu⟩ := hmk
-  obtain ⟨j, hj⟩ := u.2
+  obtain ⟨j, hj⟩ := u.property
   have hu' : u • x = (0 : M) := by simpa using hu
   exact ⟨j, by rw [show f ^ j = (u : S) from hj]; exact hu'⟩
 

@@ -61,12 +61,13 @@ the ideal-power layers of the twisted module come out on the nose. That does not
 obstruction is a quantifier order, not a convenience. Part (2) of [Stacks, Tag 0897] quantifies
 its exponent `d₀` *after* the whole graded module has been fixed; a graded module whose
 definition already mentions `d` would therefore make the choice of `d` depend on a `d₀` that is
-only produced once `d` has been chosen — the choice of `d` would precede itself. The same quantifier order
-is what makes Serre vanishing in the form of [Stacks, Tag 0B5T] clause (4) useless here: there
+only produced once `d` has been chosen — the choice of `d` would precede itself. The same
+quantifier order is what makes Serre vanishing in the form of [Stacks, Tag 0B5T] clause (4)
+useless here: there
 the `∃ d₀` stands after the coherent module, so applying it to each graded piece separately
 yields a `d₀(n)` for every `n` rather than one `d₀` serving all `n` at once. This is the
-reason the commutation has to be proved as a statement about subsheaves of `F(d)`, and not an accident
-of how the filtration happens to be spelled.
+reason the commutation has to be proved as a statement about subsheaves of `F(d)`, and not an
+accident of how the filtration happens to be spelled.
 
 **The second, sharper reason: the twist sits on the wrong side of the layer.** The consumer of
 [Stacks, Tag 0D2M] has a hypothesis about the ideal-power layer of the *twisted* module,
@@ -168,8 +169,8 @@ private theorem toTensorSheafSection_add_tmul (Y : RingedSpace.{u, u})
 
 /-- The comparison into the tensor product sheaf kills a pure tensor with zero left factor.
 
-Stated and proved in term mode.  The comparison is the component of
-`Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit`, so it sends `0` to `0` by
+Stated and proved in term mode.  The comparison is the component of the unit of
+`Stacks.SheafOfModules.Tensor.sheafificationAdjunction`, so it sends `0` to `0` by
 `map_zero`;  a goal naming the sections of a `sheafTensor` is not type-correct under `implicit`
 transparency — the structure sheaf of the ringed space reaches the topology `sheafTensor` is taken
 over only after both spellings unfold — so `rw` cannot build a motive on it, and would discard the
@@ -180,8 +181,9 @@ private theorem toTensorSheafSection_zero_tmul (Y : RingedSpace.{u, u})
     toTensorSheafSection Y A B (op V)
       ((0 : A.val.obj (op V)) ⊗ₜ[Y.presheaf.obj (op V)] t) = 0 :=
   (congrArg (toTensorSheafSection Y A B (op V)) (TensorProduct.zero_tmul _ t)).trans
-    (map_zero ((Stacks.SheafOfModules.TensorStalkRingedSpace.sheafifyUnit Y
-      (PresheafOfModules.tensorObj (O := Y.presheaf) A.val B.val)).app (op V)).hom)
+    (map_zero (((Stacks.SheafOfModules.Tensor.sheafificationAdjunction
+      ⟨Y.presheaf, Y.IsSheaf⟩).unit.app
+        (PresheafOfModules.tensorObj (O := Y.presheaf) A.val B.val)).app (op V)).hom)
 
 /-! ### A pure tensor whose left factor is an ideal multiple -/
 
@@ -304,7 +306,7 @@ public theorem ofHom_reesMultipleTensorHom_le (I : X.IdealSheafData) (n : ℤ) (
   refine Submodule.sum_mem _ fun j _ ↦ ?_
   refine mem_of_eq_of_mem
     (reesMultipleTensorHom_app_toTensorSheafSection I n F G V' (a j) (b j)).symm ?_
-  exact toTensorSheafSection_mem_reesMultiple I n F G V' _ (a j).2
+  exact toTensorSheafSection_mem_reesMultiple I n F G V' _ (a j).property
 
 /-- **`ℐⁿ(F ⊗ G)` is contained in the image of `(ℐⁿF) ⊗ G`.** By the universal property of
 `ℐⁿ(F ⊗ G)` it is enough to treat a product `r · m` of a section `r` of `ℐⁿ` with a section `m`

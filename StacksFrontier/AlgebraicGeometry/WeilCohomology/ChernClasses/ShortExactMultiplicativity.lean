@@ -70,7 +70,7 @@ theorem chernSeries_eq_of_iso_rank_one (X : C) (L L' : (S.obj X).Modules)
 theorem chernSeries_mul_of_invertibleSub_of_rank_succ (X : C) (T : ShortComplex (S.obj X).Modules)
     (hT : T.ShortExact)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 T.X₁) (m r : ℕ)
+      (S.obj X).ringCatSheaf.property T.X₁) (m r : ℕ)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂ m)
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₃ (r + 1))
     (h1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₁ 1) :
@@ -111,7 +111,7 @@ theorem chernSeries_mul_of_invertibleSub_of_rank_succ (X : C) (T : ShortComplex 
         have hq1 : q.1 ≠ 0 := by
           intro h0
           refine hne (Prod.ext h0 ?_)
-          show q.2 = k
+          change q.2 = k
           omega
         rw [hcL (q.1 + 1), ite_eq_right (Nat.succ_ne_zero _), ite_eq_right (by omega), zero_mul]
       rw [Finset.Nat.sum_antidiagonal_succ, hcL 0, ite_eq_left rfl, one_mul,
@@ -127,7 +127,7 @@ sub-module.** For `0 ⟶ ℒ ⟶ ℰ ⟶ 𝓕 ⟶ 0` with `ℒ` invertible, `c^A
 theorem chernSeries_mul_of_invertibleSub (X : C) (T : ShortComplex (S.obj X).Modules)
     (hT : T.ShortExact)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 T.X₁) (m t : ℕ)
+      (S.obj X).ringCatSheaf.property T.X₁) (m t : ℕ)
     (hE : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂ m)
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₃ t)
     (h1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₁ 1) :
@@ -139,7 +139,7 @@ theorem chernSeries_mul_of_invertibleSub (X : C) (T : ShortComplex (S.obj X).Mod
         ((isZero_of_isFiniteLocallyFreeOfRank_zero T.X₃ hF).eq_zero_of_tgt _)).1 hT.exact
       have e₁ : T.X₁ ≅ T.X₂ := @asIso _ _ _ _ T.f (isIso_of_mono_of_epi T.f)
       have hE1 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₂ 1 :=
-        AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso e₁ h1
+        AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} e₁ h1
       rw [𝔖.chernSeries_rank_zero X T.X₃ hF, mul_one,
         𝔖.chernSeries_eq_of_rank X T.X₂ m 1 hE hE1]
       exact 𝔖.chernSeries_eq_of_iso_rank_one X T.X₂ T.X₁ hE1 h1 e₁.symm
@@ -156,7 +156,7 @@ theorem chernSeries_mul_of_shortExact_succ (a : ℕ) : ∀ (X : C)
       𝔖.chernSeries X T.X₂ b hF =
         𝔖.chernSeries X T.X₁ (a + 1) hE * 𝔖.chernSeries X T.X₃ c hG := by
   induction a using Nat.strong_induction_on with
-  | h a ih =>
+  | ind a ih =>
     rcases a with _ | r
     · intro X T hT b c hE hF hG
       exact 𝔖.chernSeries_mul_of_invertibleSub X T hT
@@ -195,7 +195,7 @@ theorem chernSeries_eq_of_iso (X : C) (E E' : (S.obj X).Modules) (m m' : ℕ)
     (hE' : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' m')
     (e : E ≅ E') : 𝔖.chernSeries X E m hE = 𝔖.chernSeries X E' m' hE' := by
   have hE'' : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} E' m :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso e hE
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u} e hE
   rw [𝔖.chernSeries_eq_of_rank X E' m' m hE' hE'']
   revert hE hE''
   cases m with
@@ -208,9 +208,9 @@ theorem chernSeries_eq_of_iso (X : C) (E E' : (S.obj X).Modules) (m m' : ℕ)
           (0 : (S.obj X).Modules) 0 :=
         AlgebraicGeometry.isFiniteLocallyFreeOfRank_zero_of_isZero (isZero_zero _)
       have hT : (ShortComplex.mk e.hom (0 : E' ⟶ (0 : (S.obj X).Modules)) (by simp)).ShortExact :=
-        { exact := (ShortComplex.exact_iff_epi _ rfl).2 inferInstance
-          mono_f := inferInstance
-          epi_g := inferInstance }
+        { exact := (ShortComplex.exact_iff_epi _ rfl).2 (IsIso.epi_of_iso e.hom)
+          mono_f := IsIso.mono_of_iso e.hom
+          epi_g := (isZero_zero _).epi _ }
       rw [𝔖.chernSeries_mul_of_shortExact_succ r X _ hT (r + 1) 0 hE hE'' hzero,
         𝔖.chernSeries_rank_zero X _ hzero, mul_one]
 

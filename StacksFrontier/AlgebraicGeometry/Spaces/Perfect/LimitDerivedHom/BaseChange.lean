@@ -88,8 +88,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- **The stage `W_i = X_i ×_{X₀} W₀`** of the base change of Situation 09RH along a morphism
 `g : W₀ ⟶ X₀` onto the chosen stage. -/
 abbrev baseChangeStage (g : W₀ ⟶ D.stage D.base) (i : D.Stages) : AlgebraicSpaces B S hS :=
-  ⟨pullback (D.transition i.2).hom g.hom,
-    isAlgebraicSpace_pullback B S hS _ _ (D.stage i.1).property W₀.property
+  ⟨pullback (D.transition i.property).hom g.hom,
+    isAlgebraicSpace_pullback B S hS _ _ (D.stage i.val).property W₀.property
       (D.stage D.base).property⟩
 
 /-- **The vertex `W = X ×_{X₀} W₀`** of the base change of Situation 09RH along a morphism
@@ -110,7 +110,7 @@ def baseChangeLimitToBase : baseChangeLimit g ⟶ W₀ :=
   ObjectProperty.homMk (pullback.snd _ _)
 
 /-- The projection `W_i ⟶ X_i` of the base-changed stage. -/
-def baseChangeToStage (i : D.Stages) : baseChangeStage g i ⟶ D.stage i.1 :=
+def baseChangeToStage (i : D.Stages) : baseChangeStage g i ⟶ D.stage i.val :=
   ObjectProperty.homMk (pullback.fst _ _)
 
 /-- The projection `W ⟶ X` of the base-changed vertex. -/
@@ -122,19 +122,19 @@ stages. -/
 def baseChangeTransition {i j : D.Stages} (h : i ≤ j) :
     baseChangeStage g j ⟶ baseChangeStage g i :=
   ObjectProperty.homMk (pullback.lift
-    (pullback.fst _ _ ≫ (D.transition (show i.1 ≤ j.1 from h)).hom) (pullback.snd _ _) (by
-      rw [Category.assoc, show (D.transition (show i.1 ≤ j.1 from h)).hom ≫
-        (D.transition i.2).hom = (D.transition j.2).hom from
-          congrArg (fun f => f.hom) (D.transition_comp i.2 h j.2)]
+    (pullback.fst _ _ ≫ (D.transition (show i.val ≤ j.val from h)).hom) (pullback.snd _ _) (by
+      rw [Category.assoc, show (D.transition (show i.val ≤ j.val from h)).hom ≫
+        (D.transition i.property).hom = (D.transition j.property).hom from
+          congrArg (fun f => f.hom) (D.transition_comp i.property h j.property)]
       exact pullback.condition))
 
 /-- **The base change `W ⟶ W_i` of the projection `f_i`**, for a stage `i ≥ 0`. -/
 def baseChangeProjection (i : D.Stages) : baseChangeLimit g ⟶ baseChangeStage g i :=
   ObjectProperty.homMk (pullback.lift
-    (pullback.fst _ _ ≫ (D.projection i.1).hom) (pullback.snd _ _) (by
-      rw [Category.assoc, show (D.projection i.1).hom ≫ (D.transition i.2).hom =
+    (pullback.fst _ _ ≫ (D.projection i.val).hom) (pullback.snd _ _) (by
+      rw [Category.assoc, show (D.projection i.val).hom ≫ (D.transition i.property).hom =
         (D.projection D.base).hom from
-          congrArg (fun f => f.hom) (D.projection_comp_transition i.2)]
+          congrArg (fun f => f.hom) (D.projection_comp_transition i.property)]
       exact pullback.condition))
 
 /-! ### Morphisms into a base-changed stage -/
@@ -152,7 +152,7 @@ theorem baseChange_hom_ext {T : AlgebraicSpaces B S hS} {i : D.Stages}
 /-- The base change of a transition morphism lies over `X_i`. -/
 theorem baseChangeTransition_comp_toStage {i j : D.Stages} (h : i ≤ j) :
     baseChangeTransition g h ≫ baseChangeToStage g i =
-      baseChangeToStage g j ≫ D.transition (show i.1 ≤ j.1 from h) :=
+      baseChangeToStage g j ≫ D.transition (show i.val ≤ j.val from h) :=
   ObjectProperty.hom_ext _ (pullback.lift_fst _ _ _)
 
 /-- The base change of a transition morphism lies over `W₀`. -/
@@ -163,7 +163,7 @@ theorem baseChangeTransition_comp_toBase {i j : D.Stages} (h : i ≤ j) :
 /-- The base change of a projection lies over `X_i`. -/
 theorem baseChangeProjection_comp_toStage (i : D.Stages) :
     baseChangeProjection g i ≫ baseChangeToStage g i =
-      baseChangeToLimitSpace g ≫ D.projection i.1 :=
+      baseChangeToLimitSpace g ≫ D.projection i.val :=
   ObjectProperty.hom_ext _ (pullback.lift_fst _ _ _)
 
 /-- The base change of a projection lies over `W₀`. -/

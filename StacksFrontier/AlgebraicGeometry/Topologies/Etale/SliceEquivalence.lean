@@ -49,7 +49,7 @@ variable (B : AlgebraicGeometry.BigEtaleSite.{u}) (X : Scheme.{u}) (hX : B.Conta
 /-- The slice equivalence carries covering sieves of the small étale site of `U` to covering
 sieves of the localization of the small étale site of `X` at `U`. -/
 public theorem smallEtaleEquivalenceOver_functor_coverPreserving :
-    CoverPreserving (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+    CoverPreserving (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       ((SmallEtale.topology B X hX).over U)
       (smallEtaleEquivalenceOver B X hX U).functor := by
   let e := smallEtaleEquivalenceOver B X hX U
@@ -81,7 +81,7 @@ public theorem smallEtaleEquivalenceOver_functor_coverPreserving :
 small étale site of `X` at `U` to covering sieves of the small étale site of `U`. -/
 public theorem smallEtaleEquivalenceOver_inverse_coverPreserving :
     CoverPreserving ((SmallEtale.topology B X hX).over U)
-      (SmallEtale.topology B U.obj.left.1 U.obj.left.property)
+      (SmallEtale.topology B U.obj.left.obj U.obj.left.property)
       (smallEtaleEquivalenceOver B X hX U).inverse := by
   let e := smallEtaleEquivalenceOver B X hX U
   have : (SmallEtale.precoverage B X hX).IsStableUnderBaseChange :=
@@ -98,14 +98,14 @@ public theorem smallEtaleEquivalenceOver_inverse_coverPreserving :
       X i := Over.mk (E.f i ≫ T.hom)
       f i := Over.homMk (E.f i) (by simp) }
   have hESource : (E'.map e.inverse).presieve₀ ∈
-      SmallEtale.precoverage B U.obj.left.1 U.obj.left.property (e.inverse.obj T) := by
+      SmallEtale.precoverage B U.obj.left.obj U.obj.left.property (e.inverse.obj T) := by
     rw [SmallEtale.mem_precoverage_iff]
     exact ⟨E'.map e.inverse, rfl, hE⟩
   have hE'le : E'.presieve₀ ≤ R.arrows := by
     rintro Z g ⟨i⟩
     have hbase : (Sieve.overEquiv T R).arrows (E.f i) := hQR _ _ ⟨i⟩
     rwa [Sieve.overEquiv_iff] at hbase
-  apply (SmallEtale.topology B U.obj.left.1 U.obj.left.property).superset_covering ?_
+  apply (SmallEtale.topology B U.obj.left.obj U.obj.left.property).superset_covering ?_
     (Precoverage.generate_mem_toGrothendieck hESource)
   rw [Sieve.generate_le_iff, PreZeroHypercover.presieve₀_map]
   exact (Presieve.map_le_functorPushforward e.inverse E'.presieve₀).trans
@@ -117,9 +117,9 @@ of `X` at `U` is the small étale topology of `U`. -/
 public theorem smallEtaleEquivalenceOver_topology :
     (smallEtaleEquivalenceOver B X hX U).functor.inducedTopology
         ((SmallEtale.topology B X hX).over U) =
-      SmallEtale.topology B U.obj.left.1 U.obj.left.property := by
+      SmallEtale.topology B U.obj.left.obj U.obj.left.property := by
   let e := smallEtaleEquivalenceOver B X hX U
-  let J := SmallEtale.topology B U.obj.left.1 U.obj.left.property
+  let J := SmallEtale.topology B U.obj.left.obj U.obj.left.property
   let K := (SmallEtale.topology B X hX).over U
   have : e.functor.IsCoverDense K := inferInstance
   have : e.functor.IsCocontinuous J K :=

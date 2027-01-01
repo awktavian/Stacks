@@ -45,9 +45,8 @@ universe u
 namespace Stacks.Cohomology.PreimageSectionsForget
 
 attribute [local instance 10000] HasDerivedCategory.standard
-attribute [local implicit_reducible] structureSheafRing CategoryTheory.sheafCompose
+attribute [local implicit_reducible] structureSheafRing
   Stacks.SheafOfModules.Tensor.ringSheaf
-attribute [local instance_reducible] AlgebraicGeometry.SheafedSpace.sheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
 

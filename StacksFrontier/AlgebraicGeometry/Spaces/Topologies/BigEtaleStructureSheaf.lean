@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.AffineSpace
-public import Mathlib.CategoryTheory.Limits.Presheaf
+public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
 public import StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparisonTopologies
 public import StacksFrontier.AlgebraicGeometry.Spaces.FpqcMorphismDescent
 public import StacksFrontier.AlgebraicGeometry.Spaces.FpqcSourceLocalityTransfer
@@ -77,11 +77,11 @@ of the site; algebraicity enters only where the atlas equivalence of
 `AlgebraicGeometry.Space.globalFunctionsChartEquiv` does.
 
 **Three of the imports are retained as cosmetic.** `Mathlib.AlgebraicGeometry.AffineSpace`,
-`Mathlib.CategoryTheory.Limits.Presheaf` and
+`Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda` and
 `StacksFrontier.AlgebraicGeometry.Spaces.CoveringComparisonTopologies` can each be removed without
 changing a single signature, because the names they supply arrive transitively through the
 remaining imports; they are kept because this file names `AlgebraicGeometry.AffineSpace`,
-`CategoryTheory.Presheaf.isColimitTautologicalCocone` and
+`CategoryTheory.denseAtYoneda` and
 `AlgebraicGeometry.Space.isFpqcCovering_of_isEtaleCovering` directly, and a transitive route to
 a name one uses directly is a dependency on somebody else's import list. The four declarations
 `structurePresheaf_obj`, `structurePresheaf_map`, `structureSheaf_obj` and `structureSheaf_map`
@@ -115,7 +115,7 @@ a section over a chart is a morphism out of that representable by Yoneda. -/
 @[sga "3 I 1.7.0"]
 noncomputable def costructuredArrowSectionsEquiv (F G : Cᵒᵖ ⥤ Type v') :
     ((CostructuredArrow.proj yoneda F).op ⋙ G).sections ≃ (F ⟶ G) where
-  toFun s := (Presheaf.isColimitTautologicalCocone F).desc
+  toFun s := (denseAtYoneda F).desc
     { pt := G
       ι :=
         { app j := (yonedaEquiv (C := C) (X := j.left) (F := G)).symm (s.val (op j))
@@ -138,12 +138,12 @@ noncomputable def costructuredArrowSectionsEquiv (F G : Cᵒᵖ ⥤ Type v') :
     apply Subtype.ext
     funext j
     exact (congrArg (yonedaEquiv (C := C) (X := j.unop.left) (F := G))
-      ((Presheaf.isColimitTautologicalCocone F).fac _ j.unop)).trans
+      ((denseAtYoneda F).fac _ j.unop)).trans
         (yonedaEquiv.apply_symm_apply _)
   right_inv η := by
-    apply (Presheaf.isColimitTautologicalCocone F).hom_ext
+    apply (denseAtYoneda F).hom_ext
     intro j
-    rw [(Presheaf.isColimitTautologicalCocone F).fac]
+    rw [(denseAtYoneda F).fac]
     exact yonedaEquiv.symm_apply_apply _
 
 /-- The morphism attached to a compatible family of sections restricts on each chart to the
@@ -153,7 +153,7 @@ theorem costructuredArrowSectionsEquiv_fac (F G : Cᵒᵖ ⥤ Type v')
     (j : CostructuredArrow yoneda F) :
     j.hom ≫ costructuredArrowSectionsEquiv F G s =
       (yonedaEquiv (X := j.left) (F := G)).symm (s.val (op j)) :=
-  (Presheaf.isColimitTautologicalCocone F).fac _ j
+  (denseAtYoneda F).fac _ j
 
 /-- The equivalence is natural in the source presheaf: restricting a compatible family along
 `f : F' ⟶ F` corresponds to precomposing with `f`. -/
@@ -164,15 +164,23 @@ theorem costructuredArrowSectionsEquiv_natural
       ⟨fun j => s.val ((CostructuredArrow.map f).op.obj j),
         fun _ => s.property ((CostructuredArrow.map f).op.map _)⟩ =
       f ≫ costructuredArrowSectionsEquiv F G s := by
-  apply (Presheaf.isColimitTautologicalCocone F').hom_ext
+  apply (denseAtYoneda F').hom_ext
   intro j
-  show j.hom ≫ _ = j.hom ≫ _
+  change j.hom ≫ _ = j.hom ≫ _
   rw [costructuredArrowSectionsEquiv_fac, ← Category.assoc]
   exact (costructuredArrowSectionsEquiv_fac F G s ((CostructuredArrow.map f).obj j)).symm
 
 end
 
 end CategoryTheory.Presheaf
+
+/-- Pullbacks of presheaves on `BigFppfOver B S hS`, given directly: instance search for them
+times out under Lean v4.35.0. -/
+local instance (priority := high)
+    AlgebraicGeometry.Space.hasPullback_presheaf_bigEtaleStructureSheaf
+    {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
+    {F G H : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : F ⟶ H) (g : G ⟶ H) : HasPullback f g :=
+  HasLimitsOfShape.has_limit _
 
 namespace AlgebraicGeometry.Space
 
@@ -190,17 +198,17 @@ theorem isEtaleCovering_fibreProduct
     {I : Type v} {X X' : AlgebraicSpaces B S hS}
     (Xi : I → AlgebraicSpaces B S hS)
     (f : ∀ i, Xi i ⟶ X) (g : X' ⟶ X)
-    (hf : IsEtaleCovering B S hS (fun i => (Xi i).1) (fun i => (f i).hom)) :
+    (hf : IsEtaleCovering B S hS (fun i => (Xi i).obj) (fun i => (f i).hom)) :
     IsEtaleCovering B S hS
-      (fun i => (AlgebraicSpaces.fiberProduct B S hS g (f i)).1)
+      (fun i => (AlgebraicSpaces.fiberProduct B S hS g (f i)).obj)
       (fun i => pullback.fst g.hom (f i).hom) := by
   refine ⟨X'.property, fun i => (AlgebraicSpaces.fiberProduct B S hS g (f i)).property,
     fun i => isEtale_of_isPullback B S hS _ _ (f i) g
       (AlgebraicSpaces.isPullback_fiberProduct B S hS g (f i)).flip (hf.etale i), ?_⟩
   apply Set.eq_univ_of_forall
   intro x'
-  have hcover : pointsMap B S hS X'.1 g.hom x' ∈
-      ⋃ i, Set.range (fun y => pointsMap B S hS (Xi i).1 (f i).hom y) := by
+  have hcover : pointsMap B S hS X'.obj g.hom x' ∈
+      ⋃ i, Set.range (fun y => pointsMap B S hS (Xi i).obj (f i).hom y) := by
     rw [hf.jointly_surjective]
     exact Set.mem_univ _
   rcases Set.mem_iUnion.mp hcover with ⟨i, y, hy⟩
@@ -217,7 +225,7 @@ theorem existsUnique_desc_of_etaleCovering_representable
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {I : Type v} {X : I → AlgebraicSpaces B S hS} {Y : AlgebraicSpaces B S hS}
     (f : ∀ i, X i ⟶ Y)
-    (hf : IsEtaleCovering B S hS (fun i => (X i).1) (fun i => (f i).hom))
+    (hf : IsEtaleCovering B S hS (fun i => (X i).obj) (fun i => (f i).hom))
     (A : BigFppfOver B S hS)
     (g : ∀ i, X i ⟶ representedAlgebraicSpace B S hS A)
     (hg : ∀ i j,
@@ -245,7 +253,7 @@ noncomputable def affineLinePoints (S : Scheme.{u}) (Y : Over S)
     eVec.symm.trans (AffineSpace.homOverEquiv S).symm
   let toOver : { f : Y.left ⟶ AffineSpace n S // f.IsOver S } →
       (Y ⟶ Over.mk ((AffineSpace n S) ↘ S)) := fun f =>
-    Over.homMk f.1 ((Scheme.Hom.isOver_iff (S := S)).mp f.2)
+    Over.homMk f.val ((Scheme.Hom.isOver_iff (S := S)).mp f.property)
   let fromOver : (Y ⟶ Over.mk ((AffineSpace n S) ↘ S)) →
       { f : Y.left ⟶ AffineSpace n S // f.IsOver S } := fun f =>
     ⟨f.left, (Scheme.Hom.isOver_iff (S := S)).mpr f.w⟩
@@ -268,7 +276,7 @@ theorem affineLinePoints_natural (S : Scheme.{u})
     {Y Z : Over S} (n : Type u) [Unique n] (f : Y ⟶ Z) (s : Γ(Z.left, ⊤)) :
     f ≫ affineLinePoints S Z n s = affineLinePoints S Y n (f.left.appTop s) := by
   ext
-  show f.left ≫ AffineSpace.homOfVector (Z.left ↘ S) (uniqueElim s) =
+  change f.left ≫ AffineSpace.homOfVector (Z.left ↘ S) (uniqueElim s) =
     AffineSpace.homOfVector (Y.left ↘ S) (uniqueElim (f.left.appTop s))
   rw [AffineSpace.comp_homOfVector, show f.left ≫ (Z.left ↘ S) = Y.left ↘ S by simp]
   congr 1
@@ -372,7 +380,7 @@ theorem globalFunctionsHomEquiv_natural
     globalFunctionsHomEquiv B S hS V (globalFunctionsMap B S hS f s) =
       f ≫ globalFunctionsHomEquiv B S hS U s := by
   apply ObjectProperty.hom_ext
-  show chartFunctionsHomEquiv B S hS V.obj
+  change chartFunctionsHomEquiv B S hS V.obj
     ((globalFunctionsChartEquiv B S hS V).val (globalFunctionsMap B S hS f s)) = _
   rw [globalFunctionsMap_chart]
   exact chartFunctionsHomEquiv_natural B S hS f.hom _

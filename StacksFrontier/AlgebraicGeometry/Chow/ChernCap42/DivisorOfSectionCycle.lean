@@ -204,7 +204,7 @@ theorem genericPoint_notMem_range_subschemeι_zeroScheme [IsIntegral X] (L : X.M
     genericPoint X ∉ Set.range (Stacks.Divisors.zeroScheme X L s).subschemeι.base := by
   obtain ⟨U, eU, hηU, -⟩ :=
     Stacks.Divisors.exists_affine_frame_subset X L (genericPoint X) ⊤ trivial
-  have hgerm : X.presheaf.germ U.1 (genericPoint X) hηU
+  have hgerm : X.presheaf.germ U.val (genericPoint X) hηU
       (Stacks.Divisors.frameSections X L eU (L.presheaf.map (homOfLE le_top).op s)) ≠ 0 :=
     germ_frameSections_ne_zero L s hs eU _ hηU
   have hfield : IsField ↑(X.presheaf.stalk (genericPoint X)) :=
@@ -226,7 +226,7 @@ prime divisor. -/
 theorem orderOfVanishingMeromorphic_eq_ord_frameSections [IsIntegral X] [IsLocallyNoetherian X]
     (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
-    (s : Γ(L, ⊤)) (hs : s ≠ 0) (Z : Stacks.Divisors.PrimeDivisor X) {U : X.Opens} [Nonempty U]
+    (s : Γ(L, ⊤)) (hs : s ≠ 0) (Z : AlgebraicGeometry.PrimeDivisor X) {U : X.Opens} [Nonempty U]
     (eU : L.over U ≅ SheafOfModules.unit (X.ringCatSheaf.over U)) (hx : Z.genericPoint ∈ U) :
     orderOfVanishingMeromorphic X L (meromorphicSectionOfSection L s)
         (isRegularMeromorphicSection_of_ne_zero X L s hs) Z =
@@ -243,16 +243,16 @@ theorem cycleAssociatedToZeroScheme_apply_eq_ord (C : ChowSituation.{u}) (p : X 
     [LocallyOfFiniteType p] [IsIntegral X] [IsLocallyNoetherian X] {n : ℤ}
     (hn : schemeDeltaDimension C p = (n : EInt)) (L : X.Modules)
     [AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L]
-    (s : Γ(L, ⊤)) (hs : s ≠ 0) {x : X} (hco : coheight x = 1) {U : X.affineOpens} [Nonempty U.1]
-    (eU : L.over U.1 ≅ SheafOfModules.unit (X.ringCatSheaf.over U.1)) (hx : x ∈ U.1) :
+    (s : Γ(L, ⊤)) (hs : s ≠ 0) {x : X} (hco : coheight x = 1) {U : X.affineOpens} [Nonempty U.val]
+    (eU : L.over U.val ≅ SheafOfModules.unit (X.ringCatSheaf.over U.val)) (hx : x ∈ U.val) :
     (cycleAssociatedToClosedSubscheme C p
-        (Stacks.Divisors.zeroScheme X L s).subschemeι (n - 1)).1 x =
-      X.ord (X.germToFunctionField U.1
+        (Stacks.Divisors.zeroScheme X L s).subschemeι (n - 1)).val x =
+      X.ord (X.germToFunctionField U.val
         (Stacks.Divisors.frameSections X L eU (L.presheaf.map (homOfLE le_top).op s))) x := by
   set a := Stacks.Divisors.frameSections X L eU (L.presheaf.map (homOfLE le_top).op s) with hadef
   have ha : a ≠ 0 := frameSections_ne_zero L s hs eU x hx
   have hstalk : IdealSheafData.stalk (Stacks.Divisors.zeroScheme X L s) x =
-      Ideal.span {(X.presheaf.germ U.1 x hx).hom a} :=
+      Ideal.span {(X.presheaf.germ U.val x hx).hom a} :=
     IdealSheafData.stalk_eq_span_germ_of_ideal_eq_span (U := U) hx
       (Stacks.Divisors.zeroScheme_ideal_of_trivialization X L s U
         (Stacks.Divisors.frameSections X L eU) a rfl)
@@ -267,7 +267,7 @@ theorem cycleAssociatedToZeroScheme_apply_eq_ord (C : ChowSituation.{u}) (p : X 
     have htop := (IdealSheafData.stalk_eq_top_iff_notMem_support _ _).mpr hnot
     rw [hstalk] at htop
     rw [← Scheme.algebraMap_germ_eq_germToFunctionField X hx a,
-      Scheme.ord_algebraMap_of_isUnit hco (Ideal.span_singleton_eq_top.mp htop)]
+      Scheme.ord_algebraMap_eq_zero_of_isUnit (Ideal.span_singleton_eq_top.mp htop)]
 
 /-! ### Stacks 02SK, the equality of cycles -/
 
@@ -288,7 +288,7 @@ theorem divisorOfMeromorphicSectionCycle_eq_cycleAssociatedToZeroScheme (C : Cho
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian p
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
   by_cases hco : coheight x = 1
-  · set Z : Stacks.Divisors.PrimeDivisor X := PrimeDivisor.ofCoheightOne x hco with hZdef
+  · set Z : AlgebraicGeometry.PrimeDivisor X := PrimeDivisor.ofCoheightOne x hco with hZdef
     have hZx : Z.genericPoint = x := PrimeDivisor.genericPoint_ofCoheightOne x hco
     obtain ⟨U, eU, hxU, -⟩ := Stacks.Divisors.exists_affine_frame_subset X L x ⊤ trivial
     have : Nonempty (U : X.Opens) := ⟨⟨x, hxU⟩⟩
@@ -306,12 +306,12 @@ theorem divisorOfMeromorphicSectionCycle_eq_cycleAssociatedToZeroScheme (C : Cho
       divisorOfMeromorphicSectionCycle_eq_zero C p n hn L _ _ x
         fun Z hZ => hco (hZ ▸ PrimeDivisor.coheight_genericPoint Z)
     have hright : (cycleAssociatedToClosedSubscheme C p
-        (Stacks.Divisors.zeroScheme X L s).subschemeι (n - 1)).1 x = 0 := by
+        (Stacks.Divisors.zeroScheme X L s).subschemeι (n - 1)).val x = 0 := by
       by_contra hne
       exact hco ((relativeDimension_eq_sub_one_iff_coheight_eq_one C p hn x).mp
         ((mem_cyclesOfDimension_iff_forall_point C p (n - 1) _).mp
           (cycleAssociatedToClosedSubscheme C p
-            (Stacks.Divisors.zeroScheme X L s).subschemeι (n - 1)).2 x hne))
+            (Stacks.Divisors.zeroScheme X L s).subschemeι (n - 1)).property x hne))
     rw [hleft, hright]
 
 /-! ### Stacks 02SK, the equality of Chow classes -/
@@ -336,10 +336,10 @@ theorem pullbackGlobalSections_ne_zero_of_isIso [IsIntegral X] (L : X.Modules)
     (Stacks.Divisors.pullbackSection_eq_zero_iff_factorsThrough_zeroScheme X L s f).mp h
   refine genericPoint_notMem_range_subschemeι_zeroScheme L s hs
     ⟨g.base ((inv f).base (genericPoint X)), ?_⟩
-  show (g ≫ (Stacks.Divisors.zeroScheme X L s).subschemeι).base
+  change (g ≫ (Stacks.Divisors.zeroScheme X L s).subschemeι).base
     ((inv f).base (genericPoint X)) = genericPoint X
   rw [hg]
-  show (inv f ≫ f).base (genericPoint X) = genericPoint X
+  change (inv f ≫ f).base (genericPoint X) = genericPoint X
   simp
 
 /-- The closed immersion of a closed subscheme is carried to that of an equal closed subscheme by

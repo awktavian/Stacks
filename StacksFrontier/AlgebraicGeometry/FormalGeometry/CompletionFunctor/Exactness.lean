@@ -132,10 +132,10 @@ private theorem app_eq_val_app {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
 is zero: the affine opens form a basis, so every germ of a value of the morphism is already a
 germ of a value over an affine open. -/
 public theorem hom_eq_zero_of_affineOpens_app {X : Scheme.{u}} {M N : X.Modules} (φ : M ⟶ N)
-    (h : ∀ (U : X.affineOpens) (s : Γ(M, U.1)), φ.app U.1 s = 0) : φ = 0 := by
+    (h : ∀ (U : X.affineOpens) (s : Γ(M, U.val)), φ.app U.val s = 0) : φ = 0 := by
   refine Scheme.Modules.hom_ext _ _ fun V => ?_
   ext s
-  show φ.app V s = 0
+  change φ.app V s = 0
   refine TopCat.Presheaf.section_ext
     (⟨N.presheaf, N.isSheaf⟩ : TopCat.Sheaf Ab.{u} X) V (φ.app V s) 0 fun x hx => ?_
   obtain ⟨W, hW, hxW, hWV⟩ := Opens.isBasis_iff_nbhd.mp X.isBasis_affineOpens (U := V) hx
@@ -155,9 +155,9 @@ of its completion exactly when it is a section of `I ⁿ⁺¹ F`. -/
 public theorem completionProjection_app_eq_zero_iff (X : Scheme.{u})
     [AlgebraicGeometry.IsLocallyNoetherian X] (I : X.IdealSheafData)
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (n : ℕ)
-    (U : X.affineOpens) (s : Γ(F.obj, U.1)) :
-    Scheme.Modules.Hom.app (completionProjection X I F n) U.1 s = 0 ↔
-      s ∈ (idealPowerMultiple I (n + 1) F.obj).toSubmodule.obj (op U.1) := by
+    (U : X.affineOpens) (s : Γ(F.obj, U.val)) :
+    Scheme.Modules.Hom.app (completionProjection X I F n) U.val s = 0 ↔
+      s ∈ (idealPowerMultiple I (n + 1) F.obj).toSubmodule.obj (op U.val) := by
   have _ : F.obj.IsCoherent := F.property
   have _ : F.obj.IsQuasicoherent :=
     (Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isCoherent F.obj).1
@@ -229,11 +229,11 @@ public theorem completionFunctor_preservesCokernel
   have hc := isColimitOfHasCokernelOfPreservesColimit
     (ObjectProperty.ι (fun M : SheafOfModules.{u} X.ringCatSheaf => M.IsCoherent)) f
   refine preservesColimit_of_preserves_colimit_cocone (cokernelIsCokernel f) ?_
-  refine (CokernelCofork.isColimitMapCoconeEquiv _ (completionFunctor X I)).2 ?_
+  refine (CokernelCofork.isColimitMapCoconeEquiv _ (completionFunctor X I)).invFun ?_
   have hw : (completionFunctor X I).map f ≫ (completionFunctor X I).map (cokernel.π f) = 0 := by
     rw [← Functor.map_comp, cokernel.condition, Functor.map_zero]
   refine CokernelCofork.IsColimit.ofπ' _ hw ?_
-    (hp := epi_completionFunctor_map X I (cokernel.π f) (epi_cokernelπ_hom f))
+    (hi := epi_completionFunctor_map X I (cokernel.π f) (epi_cokernelπ_hom f))
   intro S g hg
   have hz (n : ℕᵒᵖ) : f.hom ≫ adicSystemToHom G S g ≫ limit.π (C := X.Modules) S.obj n = 0 := by
     calc f.hom ≫ adicSystemToHom G S g ≫ limit.π (C := X.Modules) S.obj n
@@ -325,55 +325,55 @@ public instance completionFunctor_preservesMonomorphisms :
       have _ : (S.obj.obj (op (n + c))).IsQuasicoherent := S.property.isQuasicoherent (n + c)
       have _ : Epi (S.obj.map (homOfLE hnm).op) := S.property.epi_map hnm
       obtain ⟨b, hb⟩ := AlgebraicGeometry.surjective_app_of_epi_of_isAffineOpen
-        (S.obj.map (homOfLE hnm).op) U.2 a
+        (S.obj.map (homOfLE hnm).op) U.property a
       set T := ((completionFunctor X I).obj F).obj.map (homOfLE hnm).op with hT
-      set y := Scheme.Modules.Hom.app (γ.hom.app (op (n + c))) U.1 b with hy
+      set y := Scheme.Modules.Hom.app (γ.hom.app (op (n + c))) U.val b with hy
       obtain ⟨s, hs0⟩ := completionProjection_app_surjective X I F (n + c) U y
-      have hs : Scheme.Modules.Hom.app (completionProjection X I F (n + c)) U.1 s = y :=
+      have hs : Scheme.Modules.Hom.app (completionProjection X I F (n + c)) U.val s = y :=
         (app_eq_val_app _ _ _).trans hs0
       -- the image of `s` in `G` dies at level `n + c`
       have hγc : γ.hom.app (op (n + c)) ≫
           ((completionFunctor X I).map f).hom.app (op (n + c)) = 0 :=
         congrArg (fun k : S ⟶ (completionFunctor X I).obj G => k.hom.app (op (n + c))) hγ
       have hyzero : Scheme.Modules.Hom.app
-          (((completionFunctor X I).map f).hom.app (op (n + c))) U.1 y = 0 := by
-        have h0 := congrArg (fun k => Scheme.Modules.Hom.app k U.1 b) hγc
+          (((completionFunctor X I).map f).hom.app (op (n + c))) U.val y = 0 := by
+        have h0 := congrArg (fun k => Scheme.Modules.Hom.app k U.val b) hγc
         simpa [hy] using h0
-      have hfs : Scheme.Modules.Hom.app (completionProjection X I G (n + c)) U.1
-          (Scheme.Modules.Hom.app f.hom U.1 s) = 0 := by
+      have hfs : Scheme.Modules.Hom.app (completionProjection X I G (n + c)) U.val
+          (Scheme.Modules.Hom.app f.hom U.val s) = 0 := by
         have h1 : Scheme.Modules.Hom.app
-              (((completionFunctor X I).map f).hom.app (op (n + c))) U.1
-              (Scheme.Modules.Hom.app (completionProjection X I F (n + c)) U.1 s) =
-            Scheme.Modules.Hom.app (completionProjection X I G (n + c)) U.1
-              (Scheme.Modules.Hom.app f.hom U.1 s) :=
+              (((completionFunctor X I).map f).hom.app (op (n + c))) U.val
+              (Scheme.Modules.Hom.app (completionProjection X I F (n + c)) U.val s) =
+            Scheme.Modules.Hom.app (completionProjection X I G (n + c)) U.val
+              (Scheme.Modules.Hom.app f.hom U.val s) :=
           (app_comp_apply _ _ _ _).symm.trans
-            ((congrArg (fun k => Scheme.Modules.Hom.app k U.1 s)
+            ((congrArg (fun k => Scheme.Modules.Hom.app k U.val s)
               (completionFunctor_map_quotient X I f (n + c))).trans
               (app_comp_apply _ _ _ _))
         rw [hs] at h1
         exact h1.symm.trans hyzero
       -- Artin–Rees pushes `s` into the kernel of the projection at level `n`
-      have hmemG : Scheme.Modules.Hom.app f.hom U.1 s ∈
-          (idealPowerMultiple I ((n + 1) + c) G.obj).toSubmodule.obj (op U.1) := by
+      have hmemG : Scheme.Modules.Hom.app f.hom U.val s ∈
+          (idealPowerMultiple I ((n + 1) + c) G.obj).toSubmodule.obj (op U.val) := by
         rw [show n + 1 + c = n + c + 1 by lia]
         exact (completionProjection_app_eq_zero_iff X I G (n + c) U _).mp hfs
       -- conclude
-      calc Scheme.Modules.Hom.app (γ.hom.app (op n)) U.1 a
-          = Scheme.Modules.Hom.app (γ.hom.app (op n)) U.1
-              (Scheme.Modules.Hom.app (S.obj.map (homOfLE hnm).op) U.1 b) := by rw [hb]
+      calc Scheme.Modules.Hom.app (γ.hom.app (op n)) U.val a
+          = Scheme.Modules.Hom.app (γ.hom.app (op n)) U.val
+              (Scheme.Modules.Hom.app (S.obj.map (homOfLE hnm).op) U.val b) := by rw [hb]
         _ = Scheme.Modules.Hom.app
-              (S.obj.map (homOfLE hnm).op ≫ γ.hom.app (op n)) U.1 b :=
+              (S.obj.map (homOfLE hnm).op ≫ γ.hom.app (op n)) U.val b :=
             (app_comp_apply _ _ _ _).symm
-        _ = Scheme.Modules.Hom.app (γ.hom.app (op (n + c)) ≫ T) U.1 b :=
-            congrArg (fun k => Scheme.Modules.Hom.app k U.1 b)
+        _ = Scheme.Modules.Hom.app (γ.hom.app (op (n + c)) ≫ T) U.val b :=
+            congrArg (fun k => Scheme.Modules.Hom.app k U.val b)
               (γ.hom.naturality (homOfLE hnm).op)
-        _ = Scheme.Modules.Hom.app T U.1 y := app_comp_apply _ _ _ _
-        _ = Scheme.Modules.Hom.app T U.1
-              (Scheme.Modules.Hom.app (completionProjection X I F (n + c)) U.1 s) := by rw [hs]
-        _ = Scheme.Modules.Hom.app (completionProjection X I F (n + c) ≫ T) U.1 s :=
+        _ = Scheme.Modules.Hom.app T U.val y := app_comp_apply _ _ _ _
+        _ = Scheme.Modules.Hom.app T U.val
+              (Scheme.Modules.Hom.app (completionProjection X I F (n + c)) U.val s) := by rw [hs]
+        _ = Scheme.Modules.Hom.app (completionProjection X I F (n + c) ≫ T) U.val s :=
             (app_comp_apply _ _ _ _).symm
-        _ = Scheme.Modules.Hom.app (completionProjection X I F n) U.1 s :=
-            congrArg (fun k => Scheme.Modules.Hom.app k U.1 s)
+        _ = Scheme.Modules.Hom.app (completionProjection X I F n) U.val s :=
+            congrArg (fun k => Scheme.Modules.Hom.app k U.val s)
               (completionProjection_map X I F (m := op (n + c)) (n := op n) (homOfLE hnm).op)
         _ = 0 := (completionProjection_app_eq_zero_iff X I F n U s).mpr (hc (n + 1) s hmemG)
     refine ObjectProperty.hom_ext _ (NatTrans.ext (funext fun k => ?_))

@@ -311,8 +311,8 @@ theorem isIso_derivedPullback_map_derivedBaseChangeMap_of_affineOpens
     IsIso ((derivedPullback (V' : S'.Opens).ι.toLRSHom.toShHom).map
       (Stacks.Cohomology.DerivedBaseChange.derivedBaseChangeMap g'.toLRSHom.toShHom
         f'.toLRSHom.toShHom f.toLRSHom.toShHom g.toLRSHom.toShHom sq K)) := by
-  have : IsAffine (V : S.Opens).toScheme := V.2
-  have : IsAffine (V' : S'.Opens).toScheme := V'.2
+  have : IsAffine (V : S.Opens).toScheme := V.property
+  have : IsAffine (V' : S'.Opens).toScheme := V'.property
   -- the restriction of `f` over the affine open `V`, and the restriction of `g` to `V'`
   have hXV : IsPullback (f ⁻¹ᵁ (V : S.Opens)).ι (f ∣_ (V : S.Opens)) f (V : S.Opens).ι :=
     (isPullback_morphismRestrict f (V : S.Opens)).flip
@@ -354,7 +354,7 @@ theorem isIso_derivedPullback_map_derivedBaseChangeMap_of_affineOpens
         (f ⁻¹ᵁ (V : S.Opens)).ι (f ∣_ (V : S.Opens)) f (V : S.Opens).ι hXV K))
     (H (pullback.fst (f ∣_ (V : S.Opens)) (g.resLE _ _ hle))
       (pullback.snd (f ∣_ (V : S.Opens)) (g.resLE _ _ hle)) (f ∣_ (V : S.Opens))
-      (g.resLE (V : S.Opens) (V' : S'.Opens) hle) V.2 V'.2 hZ
+      (g.resLE (V : S.Opens) (V' : S'.Opens) hle) V.property V'.property hZ
       (MorphismProperty.of_isPullback (P := @QuasiCompact) hXV hqc)
       (MorphismProperty.of_isPullback (P := @QuasiSeparated) hXV hqs)
       (torIndependent_morphismRestrict_resLE f g htor hle) (toShHom_w hZ.w) _

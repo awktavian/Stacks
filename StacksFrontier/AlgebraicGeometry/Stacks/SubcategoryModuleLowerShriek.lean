@@ -186,13 +186,16 @@ theorem isIso_fSharpInverseImage_subsiteRingedToposHom :
 left adjoint.** The inverse image is restriction along the inclusion, up to the comparison of the
 inverse-image sheaf of rings with the restricted one, and restriction along a continuous functor
 whose source is essentially small has a left adjoint. -/
-instance isRightAdjoint_inverseImageModules_subsiteToposMorphism :
+theorem isRightAdjoint_inverseImageModules_subsiteToposMorphism :
     (inverseImageModules (subsiteToposMorphism B S hS p τ P)
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (associatedRingedTopos B S hS p hp τ hτ).O)).IsRightAdjoint :=
   isRightAdjoint_pullbackModuleFunctor_restriction (subsiteTopology B S hS p τ P)
     (associatedTopology B S hS p τ) P.ι
     (Stacks.SheafOfModules.Tensor.ringSheaf (associatedRingedTopos B S hS p hp τ hτ).O)
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.isRightAdjoint_inverseImageModules_subsiteToposMorphism
 
 /-- **The pullback `g^*` of sheaves of modules** along the morphism of ringed topoi of a full
 subsite: `g^*G = O_{𝒳'} ⊗_{g⁻¹O_𝒳} g⁻¹G`, which is **Stacks 03D6** part (2) for `g`. -/
@@ -210,11 +213,13 @@ and (2), stated once for an arbitrary continuous and cocontinuous full subsite.
 The pullback is the inverse image followed by extension of scalars along the structure map; the
 first factor has a left adjoint because the inverse image is restriction along the inclusion of an
 essentially small site, and the second because the structure map is an isomorphism. -/
-instance isRightAdjoint_subsiteModulePullback :
+theorem isRightAdjoint_subsiteModulePullback :
     (subsiteModulePullback B S hS p hp τ hτ P).IsRightAdjoint :=
   have := isIso_fSharpInverseImage_subsiteRingedToposHom B S hS p hp τ hτ P
   RingedToposHom.isRightAdjoint_pullbackModules (subsiteRingedToposHom B S hS p hp τ hτ P)
     (isRightAdjoint_inverseImageModules_subsiteToposMorphism B S hS p hp τ hτ P)
+
+attribute [local instance] AlgebraicGeometry.Stack.isRightAdjoint_subsiteModulePullback
 
 /-- **The lower shriek `g_!` on sheaves of modules** for a full subsite: the left adjoint of the
 pullback `g^*`. -/
@@ -259,6 +264,11 @@ theorem isIso_subsiteModuleLowerShriekAdjunction_unit :
     (subsiteRingedToposHom B S hS p hp τ hτ P)
 
 end
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.isRightAdjoint_inverseImageModules_subsiteToposMorphism
+
+attribute [local instance] AlgebraicGeometry.Stack.isRightAdjoint_subsiteModulePullback
 
 /-! ### The lisse-étale site -/
 

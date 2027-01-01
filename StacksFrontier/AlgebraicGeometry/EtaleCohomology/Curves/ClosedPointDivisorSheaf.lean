@@ -62,7 +62,7 @@ variable (X : Scheme.{u})
 coproduct is the third term of the divisor sequence of Stacks 03RM. -/
 def closedPointSkyscraper (x : closedPoints X) :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v} :=
-  integerSkyscraper.{u, v} X x.1
+  integerSkyscraper.{u, v} X x.val
 
 /-- **The coproduct `⨁_x i_{x,*} ℤ` over the closed points of a scheme exists.**
 

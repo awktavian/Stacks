@@ -68,13 +68,13 @@ noncomputable def morSectionEquiv {U : 𝒞} (x y : 𝒳.p.Fiber U) (g : Over U)
       (pullbackFiber 𝒴.p (e.fiberMap x) g.hom ⟶ pullbackFiber 𝒴.p (e.fiberMap y) g.hom) where
   toFun m := ⟨(e.pullbackFiberFunctorIso x g.hom).inv ≫
       e.functor.map (Fiber.fiberInclusion.map m) ≫ (e.pullbackFiberFunctorIso y g.hom).hom, by
-    have := m.2
+    have := m.property
     have : 𝒴.p.IsHomLift (𝟙 g.left) (e.functor.map (Fiber.fiberInclusion.map m)) :=
       BasedFunctor.preserves_isHomLift (F := e.functor) (𝟙 g.left) _
     exact isHomLift_id_comp 𝒴.p _ _ inferInstance (isHomLift_id_comp 𝒴.p _ _ ‹_› inferInstance)⟩
   invFun n := ⟨e.fullyFaithfulFunctor.preimage ((e.pullbackFiberFunctorIso x g.hom).hom ≫
       Fiber.fiberInclusion.map n ≫ (e.pullbackFiberFunctorIso y g.hom).inv), by
-    have hn := n.2
+    have hn := n.property
     have hmap : 𝒴.p.IsHomLift (𝟙 g.left)
         (e.functor.map (e.fullyFaithfulFunctor.preimage
           ((e.pullbackFiberFunctorIso x g.hom).hom ≫ Fiber.fiberInclusion.map n ≫
@@ -109,12 +109,12 @@ lemma morSectionEquiv_naturality {U : 𝒞} (x y : 𝒳.p.Fiber U) {g₁ g₂ : 
   change ((e.pullbackFiberFunctorIso x g₁.hom).inv ≫
         e.functor.map (Fiber.fiberInclusion.map (morRestrict 𝒳.p x y h m)) ≫
         (e.pullbackFiberFunctorIso y g₁.hom).hom) ≫
-      IsPreFibered.pullbackMap (e.fiberMap y).2 g₁.hom =
+      IsPreFibered.pullbackMap (e.fiberMap y).property g₁.hom =
     pullbackFiberMap 𝒴.p (e.fiberMap x) h ≫
       ((e.pullbackFiberFunctorIso x g₂.hom).inv ≫
         e.functor.map (Fiber.fiberInclusion.map m) ≫
         (e.pullbackFiberFunctorIso y g₂.hom).hom) ≫
-      IsPreFibered.pullbackMap (e.fiberMap y).2 g₂.hom
+      IsPreFibered.pullbackMap (e.fiberMap y).property g₂.hom
   simp only [Category.assoc]
   rw [pullbackFiberFunctorIso_hom_fac, ← Functor.map_comp, morRestrict_fac, Functor.map_comp,
     Functor.map_comp, ← pullbackFiberFunctorIso_hom_fac e y g₂.hom,

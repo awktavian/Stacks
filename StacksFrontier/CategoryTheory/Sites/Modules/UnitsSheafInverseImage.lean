@@ -19,7 +19,7 @@ structure sheaf, and the sections of an inverse image are not describable; so th
 cannot be proved from that description. What this file supplies instead is the *categorical*
 description: the units subsheaf, paired with the inverse, is the fibre product of the
 multiplication of the structure sheaf over its unit section
-(`AlgebraicGeometry.RingedTopos.unitsPair_isPullback`). An inverse image is left exact, so it
+(`AlgebraicGeometry.RingedSite.unitsPair_isPullback`). An inverse image is left exact, so it
 carries that cartesian square to a cartesian square, which the comparison of products and of
 terminal objects identifies with the corresponding square of the inverse-image structure sheaf.
 Two cartesian squares over one cospan have canonically isomorphic apexes, and that isomorphism
@@ -27,7 +27,7 @@ is the comparison of units subsheaves.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.unitsIncl`, `.unitsInv` and `.unitsPair`: the inclusion of the
+* `AlgebraicGeometry.RingedSite.unitsIncl`, `.unitsInv` and `.unitsPair`: the inclusion of the
   units subsheaf into the underlying sheaf of sets of the structure sheaf, the inversion of
   units, and the pairing of a unit with its inverse.
 * `AlgebraicGeometry.inverseImageUnitsIso`: the comparison of the inverse image of the units
@@ -35,7 +35,7 @@ is the comparison of units subsheaves.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.unitsPair_isPullback`: the units subsheaf is the fibre product
+* `AlgebraicGeometry.RingedSite.unitsPair_isPullback`: the units subsheaf is the fibre product
   of multiplication over the unit section.
 * `Stacks.Sheaves.LocalRingedness.pullbackRingSqIso_hom_comp_ringMulHom` and
   `.terminalFrom_comp_ringOneHom_pullback`: the multiplication and the unit section of an
@@ -52,7 +52,7 @@ is the comparison of units subsheaves.
 The underlying sheaf of sets of the structure sheaf has two definitionally equal spellings —
 `CategoryTheory.Sheaf.ringSheaf (Stacks.SheafOfModules.Tensor.ringSheaf O)`, in which the ring
 operations are
-stated, and `AlgebraicGeometry.RingedTopos.forgetRing.obj O`, in which the units subsheaf is
+stated, and `AlgebraicGeometry.RingedSite.forgetRing.obj O`, in which the units subsheaf is
 stated — and likewise the underlying sheaf of sets of an inverse-image structure sheaf is the
 inverse image of the underlying sheaf of sets on the nose. Rewriting across such a spelling
 makes the target ill-typed at the `implicit` transparency level that `rw` uses, after which no
@@ -81,11 +81,11 @@ open Stacks.Sheaves.LocalRingedness
 attribute [-instance]
   CategoryTheory.Limits.instHasBinaryProductObjOfPreservesLimitDiscreteWalkingPairPair
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 universe w v u
 
-variable (X : RingedTopos.{v, u, w}) [X.J.HasSheafCompose (forget RingCat.{w})]
+variable (X : RingedSite.{u, v, w}) [X.J.HasSheafCompose (forget RingCat.{w})]
 
 /-- Binary products of sheaves of sets, created by the inclusion into presheaves. Stated
 directly: instance search for them otherwise wanders into limits of presheaves of rings and
@@ -224,11 +224,11 @@ theorem unitsPair_isPullback :
   refine IsPullback.of_isLimit (PullbackCone.IsLimit.mk (unitsPair_comp_ringMulHom X)
     (fun s ↦ coneLift X s) (fun s ↦ coneLift_comp_unitsPair X s)
     (fun s ↦ terminal.hom_ext _ _) (fun s m h₁ _ ↦ ?_))
-  have : Mono (unitsIncl X) := unitsι_mono X
+  have : Mono (unitsIncl X) := RingedSite.unitsSheafι_mono X
   refine (cancel_mono (unitsIncl X)).1 ?_
   rw [coneLift_comp_unitsIncl, coneFst, ← h₁, unitsPair, Category.assoc, prod.lift_fst]
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 /-! ### Transport of a cartesian square along isomorphisms of the two upper corners -/
 
@@ -313,7 +313,7 @@ universe ww vv uu ww' vv' uu'
 section InverseImage
 
 variable {C : Type uu} [Category.{vv} C] (J : GrothendieckTopology C)
-  (Y : RingedTopos.{vv', uu', ww'})
+  (Y : RingedSite.{uu', vv', ww'})
   (f : MorphismOfTopoi (Sheaf J (Type ww)) Y.Topos)
   [J.HasSheafCompose (forget RingCat.{ww})]
   [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
@@ -350,15 +350,15 @@ square, which the comparison of products and of terminal objects identifies with
 multiplication and the unit section of the inverse-image structure sheaf. -/
 theorem inverseImage_unitsPair_isPullback :
     IsPullback
-      (f.inverseImage.map (RingedTopos.unitsPair Y) ≫
+      (f.inverseImage.map (RingedSite.unitsPair Y) ≫
         (pullbackRingSqIso J f.inverseImage
           ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)).hom)
-      (f.inverseImage.map (terminal.from (RingedTopos.units Y)) ≫
+      (f.inverseImage.map (terminal.from (RingedSite.units Y)) ≫
         (inverseImageTerminalIso J Y f).hom)
-      (Sheaf.ringMulHom (RingedTopos.ringStructureSheaf (inverseImageRingedTopos C J Y f)))
-      (Sheaf.ringOneHom (RingedTopos.ringStructureSheaf (inverseImageRingedTopos C J Y f))) := by
+      (Sheaf.ringMulHom (RingedSite.ringStructureSheaf (inverseImageRingedTopos C J Y f)))
+      (Sheaf.ringOneHom (RingedSite.ringStructureSheaf (inverseImageRingedTopos C J Y f))) := by
   have := f.preservesFiniteLimits
-  refine ((RingedTopos.unitsPair_isPullback Y).map f.inverseImage).compIso _ _ ?_ ?_
+  refine ((RingedSite.unitsPair_isPullback Y).map f.inverseImage).compIso _ _ ?_ ?_
   · exact pullbackRingSqIso_hom_comp_ringMulHom J f.inverseImage
       ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)
   · rw [inverseImageTerminalIso_hom]
@@ -367,10 +367,10 @@ theorem inverseImage_unitsPair_isPullback :
 
 /-- **The inverse image of the units subsheaf is the units subsheaf of the inverse image.** -/
 noncomputable def inverseImageUnitsIso :
-    f.inverseImage.obj (RingedTopos.units Y) ≅
-      RingedTopos.units (inverseImageRingedTopos C J Y f) :=
+    f.inverseImage.obj (RingedSite.units Y) ≅
+      RingedSite.units (inverseImageRingedTopos C J Y f) :=
   (inverseImage_unitsPair_isPullback J Y f).isoIsPullback _ _
-    (RingedTopos.unitsPair_isPullback (inverseImageRingedTopos C J Y f))
+    (RingedSite.unitsPair_isPullback (inverseImageRingedTopos C J Y f))
 
 omit [J.HasSheafCompose (forget₂ CommRingCat.{ww} RingCat.{ww})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{ww'} RingCat.{ww'})] in
@@ -388,36 +388,36 @@ theorem pullbackRingSqIso_hom_comp_fst :
 /-- The inverse image of the inclusion of the units subsheaf, with its codomain spelled as the
 underlying sheaf of sets of the structure sheaf of the inverse-image ringed topos. -/
 noncomputable def inverseImageUnitsInclComparison :
-    f.inverseImage.obj (RingedTopos.units Y) ⟶
-      Sheaf.ringSheaf (RingedTopos.ringStructureSheaf (inverseImageRingedTopos C J Y f)) :=
-  f.inverseImage.map (RingedTopos.unitsIncl Y)
+    f.inverseImage.obj (RingedSite.units Y) ⟶
+      Sheaf.ringSheaf (RingedSite.ringStructureSheaf (inverseImageRingedTopos C J Y f)) :=
+  f.inverseImage.map (RingedSite.unitsIncl Y)
 
 /-- The comparison of units subsheaves is compatible with their inclusions into the structure
 sheaves. -/
 theorem inverseImageUnitsIso_hom_comp_unitsIncl :
     (inverseImageUnitsIso J Y f).hom ≫
-        RingedTopos.unitsIncl (inverseImageRingedTopos C J Y f) =
+        RingedSite.unitsIncl (inverseImageRingedTopos C J Y f) =
       inverseImageUnitsInclComparison J Y f := by
   have h : (inverseImageUnitsIso J Y f).hom ≫
-      RingedTopos.unitsPair (inverseImageRingedTopos C J Y f) =
-      f.inverseImage.map (RingedTopos.unitsPair Y) ≫
+      RingedSite.unitsPair (inverseImageRingedTopos C J Y f) =
+      f.inverseImage.map (RingedSite.unitsPair Y) ≫
         (pullbackRingSqIso J f.inverseImage
           ((Stacks.SheafOfModules.Tensor.ringSheaf (J := Y.J)) Y.O)).hom :=
     (inverseImage_unitsPair_isPullback J Y f).isoIsPullback_hom_fst _ _
-      (RingedTopos.unitsPair_isPullback (inverseImageRingedTopos C J Y f))
-  rw [← RingedTopos.unitsPair_comp_fst (inverseImageRingedTopos C J Y f), ← Category.assoc, h]
+      (RingedSite.unitsPair_isPullback (inverseImageRingedTopos C J Y f))
+  rw [← RingedSite.unitsPair_comp_fst (inverseImageRingedTopos C J Y f), ← Category.assoc, h]
   refine (Category.assoc _ _ _).trans ?_
-  refine (congrArg (fun m ↦ f.inverseImage.map (RingedTopos.unitsPair Y) ≫ m)
+  refine (congrArg (fun m ↦ f.inverseImage.map (RingedSite.unitsPair Y) ≫ m)
     (pullbackRingSqIso_hom_comp_fst J Y f)).trans ?_
   refine (f.inverseImage.map_comp _ _).symm.trans ?_
-  exact congrArg f.inverseImage.map (RingedTopos.unitsPair_comp_fst Y)
+  exact congrArg f.inverseImage.map (RingedSite.unitsPair_comp_fst Y)
 
 /-- **The comparison of units subsheaves is compatible with the inclusions into the structure
 sheaves**, read through the identification of the underlying sheaves of sets. -/
 theorem inverseImageUnitsIso_hom_comp_unitsι :
     (inverseImageUnitsIso J Y f).hom ≫
-        RingedTopos.unitsι (inverseImageRingedTopos C J Y f) =
-      f.inverseImage.map (RingedTopos.unitsι Y) ≫ (inverseImageForgetIso J Y f).hom :=
+        RingedSite.unitsι (inverseImageRingedTopos C J Y f) =
+      f.inverseImage.map (RingedSite.unitsι Y) ≫ (inverseImageForgetIso J Y f).hom :=
   (inverseImageUnitsIso_hom_comp_unitsIncl J Y f).trans (Category.comp_id _).symm
 
 
@@ -427,14 +427,14 @@ ringed topos compatible with the inclusions into the structure sheaves; it is th
 canonical one. -/
 @[stacks 04KR "inverse image of the units subsheaf"]
 theorem inverseImage_units_iso :
-    ∃! e : f.inverseImage.obj (RingedTopos.units Y) ≅
-        RingedTopos.units (inverseImageRingedTopos C J Y f),
-      e.hom ≫ RingedTopos.unitsι (inverseImageRingedTopos C J Y f) =
-        f.inverseImage.map (RingedTopos.unitsι Y) ≫ (inverseImageForgetIso J Y f).hom := by
+    ∃! e : f.inverseImage.obj (RingedSite.units Y) ≅
+        RingedSite.units (inverseImageRingedTopos C J Y f),
+      e.hom ≫ RingedSite.unitsι (inverseImageRingedTopos C J Y f) =
+        f.inverseImage.map (RingedSite.unitsι Y) ≫ (inverseImageForgetIso J Y f).hom := by
   refine ⟨inverseImageUnitsIso J Y f, inverseImageUnitsIso_hom_comp_unitsι J Y f, fun e' he' ↦ ?_⟩
-  have : Mono (RingedTopos.unitsι (inverseImageRingedTopos C J Y f)) :=
-    RingedTopos.unitsι_mono _
-  exact Iso.ext ((cancel_mono (RingedTopos.unitsι (inverseImageRingedTopos C J Y f))).1
+  have : Mono (RingedSite.unitsι (inverseImageRingedTopos C J Y f)) :=
+    RingedSite.unitsSheafι_mono _
+  exact Iso.ext ((cancel_mono (RingedSite.unitsι (inverseImageRingedTopos C J Y f))).1
     (he'.trans (inverseImageUnitsIso_hom_comp_unitsι J Y f).symm))
 
 /-- The structure map of the canonical morphism is, on underlying sheaves of sets, the
@@ -457,8 +457,8 @@ theorem inverseImageRingedToposHom_isLocallyRinged :
   have hsharp := inverseImageRingedToposHom_fSharpSet J Y f
   refine ⟨(inverseImageUnitsIso J Y f).hom, ?_⟩
   have hcomm : CommSq ((inverseImageUnitsIso J Y f).hom)
-      (f.inverseImage.map (RingedTopos.unitsι Y))
-      (RingedTopos.unitsι (inverseImageRingedTopos C J Y f))
+      (f.inverseImage.map (RingedSite.unitsι Y))
+      (RingedSite.unitsι (inverseImageRingedTopos C J Y f))
       (RingedToposHom.fSharpSet (inverseImageRingedToposHom C J Y f)) := by
     refine ⟨?_⟩
     rw [hsharp]

@@ -138,7 +138,7 @@ noncomputable def conormalAlgebraEtaleRestrictionPieceIso (p : ZU ⟶ Z) (iU : Z
     (φ : U ⟶ X) (sq : IsPullback p iU i φ) (hφ : IsEtale B S hS φ.hom) (n : ℤ) :
     (modulePullback B S hS p).obj ((conormalAlgebra B S hS i).piece n) ≅
       (conormalAlgebra B S hS iU).piece n :=
-  let 𝓘 : Modules.{u, u} B S hS X.1 X.2 :=
+  let 𝓘 : Modules.{u, u} B S hS X.obj X.property :=
     (kernelIdealSheafZPow B S hS i n).toSheafOfModules
   let e₂ : (modulePullback B S hS p).obj ((modulePullback B S hS i).obj 𝓘) ≅
       (modulePullback B S hS iU).obj ((modulePullback B S hS φ).obj 𝓘) :=

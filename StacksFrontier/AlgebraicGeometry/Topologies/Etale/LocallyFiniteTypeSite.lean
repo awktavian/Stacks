@@ -185,7 +185,7 @@ public theorem exists_isQuasiCompactCovering_le (V : LocallyFiniteTypeEtale S) (
       IsQuasiCompactCovering U f ∧ Sieve.generate (Presieve.ofArrows U f) ≤ R := by
   refine ⟨(W : LocallyFiniteTypeEtale S) ×
       {g : W ⟶ V // R.arrows g ∧ IsQuasiCompact W},
-    fun p ↦ p.1, fun p ↦ p.2.1, ⟨fun p ↦ p.2.2.2, ?_⟩, ?_⟩
+    fun p ↦ p.1, fun p ↦ p.2.val, ⟨fun p ↦ p.2.property.2, ?_⟩, ?_⟩
   · refine (topology S).transitive hR _ ?_
     intro T h hh
     refine GrothendieckTopology.superset_covering _ ?_ (affineMap_mem_topology T)
@@ -195,7 +195,7 @@ public theorem exists_isQuasiCompactCovering_le (V : LocallyFiniteTypeEtale S) (
       ⟨affineObj T i, ⟨affineMap T i ≫ h, R.downward_closed hh _,
         isQuasiCompact_affineObj T i⟩⟩
   · rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
-    exact fun p ↦ p.2.2.1
+    exact fun p ↦ p.2.property.1
 
 end LocallyFiniteTypeEtale
 

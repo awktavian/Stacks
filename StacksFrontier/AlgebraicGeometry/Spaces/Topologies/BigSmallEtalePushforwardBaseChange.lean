@@ -77,7 +77,8 @@ theorem isIso_bigToSmallEtaleDerivedBaseChange_of_isFinite {X Y : T.Spaces} (f :
     (hf : Space.IsFinite T.fppfSite S T.fppf_mem f.hom) :
     IsIso (bigToSmallEtaleDerivedBaseChange T f) := by
   have hp : Space.IsProper T.fppfSite S T.fppf_mem f.hom :=
-    ((Space.isFinite_iff_isAffineHom_and_isProper T.fppfSite S T.fppf_mem Y.2 X.2 f.hom).mp
+    ((Space.isFinite_iff_isAffineHom_and_isProper T.fppfSite S T.fppf_mem Y.property X.property
+        f.hom).mp
       hf).2
   have := isIso_bigToSmallEtaleAbelianBaseChange T f hp
     isIso_smallEtaleSetBaseChange_of_isProper_forall

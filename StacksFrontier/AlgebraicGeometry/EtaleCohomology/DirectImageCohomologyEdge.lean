@@ -51,6 +51,10 @@ sequences of `Ext`, and the five lemma, with the degree-`q` case for `I` and `Q`
 * [Stacks Project, Tag 0733](https://stacks.math.columbia.edu/tag/0733)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Abelian CategoryTheory.Limits AlgebraicGeometry
@@ -60,8 +64,10 @@ universe u v w
 namespace Stacks.EtaleCohomology
 
 variable {X Y : Scheme.{u}} (i : Y ⟶ X)
-  [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
 
 /-- **The edge map** `H ^ q (X_étale, i_* B) ⟶ H ^ q (Y_étale, B)` for `i : Y ⟶ X`: restriction
 along `i` followed by the counit `i⁻¹ i_* B ⟶ B`. -/
@@ -75,7 +81,8 @@ def etaleCohomologyDirectImageEdge (B : Sheaf Y.smallEtaleTopology AddCommGrpCat
 restriction of `x` along `i`. -/
 theorem etaleCohomologyDirectImageEdge_apply
     (B : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) (q : ℕ)
-    (x : Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} i).obj B) q) :
+    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} i).obj B) q) :
     etaleCohomologyDirectImageEdge.{u, v, w} i B q x =
       Sheaf.H.map ((etaleAbelianInverseImageDirectImageAdj.{u, v} i).counit.app B) q
         (etaleCohomologyRestrictionMap.{u, v, w} i _ q x) :=
@@ -84,10 +91,12 @@ theorem etaleCohomologyDirectImageEdge_apply
 /-- **The edge map is natural in the sheaf.** -/
 theorem etaleCohomologyDirectImageEdge_map
     {B B' : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}} (g : B ⟶ B') (q : ℕ)
-    (x : Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} i).obj B) q) :
+    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} i).obj B) q) :
     etaleCohomologyDirectImageEdge.{u, v, w} i B' q
         (Sheaf.H.map ((etaleAbelianDirectImage.{u, v} i).map g) q x) =
-      Sheaf.H.map g q (etaleCohomologyDirectImageEdge.{u, v, w} i B q x) := by
+      Sheaf.H.map g q (etaleCohomologyDirectImageEdge.{u, v, w} i B q x) :=
+  by
   simp only [etaleCohomologyDirectImageEdge_apply, Sheaf.H.map_apply]
   rw [etaleCohomologyRestrictionMap_comp_mk₀.{u, v, w}, Ext.comp_assoc_of_third_deg_zero,
     Ext.comp_assoc_of_third_deg_zero, Ext.mk₀_comp_mk₀, Ext.mk₀_comp_mk₀]
@@ -98,11 +107,14 @@ theorem etaleCohomologyDirectImageEdge_map
 `Y_étale` whose direct image is again short exact. -/
 theorem etaleCohomologyDirectImageEdge_comp_extClass
     {S : ShortComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (hS : S.ShortExact) (hS' : (S.map (etaleAbelianDirectImage.{u, v} i)).ShortExact)
+    (hS : S.ShortExact) (hS' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      (S.map (etaleAbelianDirectImage.{u, v} i)).ShortExact)
     (q r : ℕ) (hqr : q + 1 = r)
-    (x : Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} i).obj S.X₃) q) :
+    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Sheaf.H.{w} ((etaleAbelianDirectImage.{u, v} i).obj S.X₃) q) :
     etaleCohomologyDirectImageEdge.{u, v, w} i S.X₁ r (x.comp hS'.extClass hqr) =
-      (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₃ q x).comp hS.extClass hqr := by
+      (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₃ q x).comp hS.extClass hqr :=
+  by
   let adj := etaleAbelianInverseImageDirectImageAdj.{u, v} i
   let φ : (S.map (etaleAbelianDirectImage.{u, v} i)).map (etaleAbelianInverseImage.{u, v} i) ⟶
       S :=
@@ -125,7 +137,8 @@ theorem etaleCohomologyDirectImageEdge_comp_extClass
 inverse image of the constant sheaf `ℤ` with the constant sheaf `ℤ`. -/
 theorem bijective_etaleCohomologyDirectImageEdge_zero
     (B : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}) :
-    Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i B 0) := by
+    Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i B 0) :=
+  by
   let adj := etaleAbelianInverseImageDirectImageAdj.{u, v} i
   let c := (etaleAbelianInverseImageConstantIso.{u, v} i).app
     (AddCommGrpCat.of (ULift.{max (u + 1) v} ℤ))
@@ -159,11 +172,15 @@ with `I` injective, whose direct image is short exact. If the edge map is surjec
 bijective for `Q` in degree `n`, it is bijective for `B` in degree `n + 1`. -/
 theorem bijective_etaleCohomologyDirectImageEdge_succ
     {S : ShortComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
-    (hS : S.ShortExact) (hS' : (S.map (etaleAbelianDirectImage.{u, v} i)).ShortExact)
+    (hS : S.ShortExact) (hS' : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      (S.map (etaleAbelianDirectImage.{u, v} i)).ShortExact)
     [Injective S.X₂] [Injective ((etaleAbelianDirectImage.{u, v} i).obj S.X₂)] (n : ℕ)
-    (h₂ : Function.Surjective (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₂ n))
-    (h₃ : Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₃ n)) :
-    Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₁ (n + 1)) := by
+    (h₂ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Function.Surjective (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₂ n))
+    (h₃ : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₃ n)) :
+    Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i S.X₁ (n + 1)) :=
+  by
   have hc₂ := etaleCohomologyDirectImageEdge_comp_extClass.{u, v, w} i hS hS' n (n + 1) rfl
   have : Injective (S.map (etaleAbelianDirectImage.{u, v} i)).X₂ := ‹_›
   refine ⟨(injective_iff_map_eq_zero _).2 fun a ha => ?_, fun y => ?_⟩
@@ -183,15 +200,19 @@ theorem bijective_etaleCohomologyDirectImageEdge_succ
     obtain ⟨z', rfl⟩ := h₃.2 z
     exact ⟨z'.comp hS'.extClass rfl, hc₂ z'⟩
 
-omit [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-  [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] in
+omit [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+    HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+  [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+    HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})] in
 /-- The direct image of a short exact sequence `0 ⟶ S.X₁ ⟶ S.X₂ ⟶ S.X₃ ⟶ 0` is short exact when
 `R¹ i_* S.X₁` vanishes. -/
 private theorem shortExact_map_etaleAbelianDirectImage
     {S : ShortComplex (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})}
     (hS : S.ShortExact)
-    (h : IsZero (((etaleAbelianDirectImage.{u, v} i).rightDerived 1).obj S.X₁)) :
-    (S.map (etaleAbelianDirectImage.{u, v} i)).ShortExact := by
+    (h : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+      IsZero (((etaleAbelianDirectImage.{u, v} i).rightDerived 1).obj S.X₁)) :
+    (S.map (etaleAbelianDirectImage.{u, v} i)).ShortExact :=
+  by
   have hex : (S.map (etaleAbelianDirectImage.{u, v} i)).Exact :=
     hS.exact.map_of_mono_of_preservesKernel _ hS.mono_f inferInstance
   obtain ⟨δ, -, hseq⟩ :=
@@ -216,7 +237,8 @@ theorem bijective_etaleCohomologyDirectImageEdge (q : ℕ) :
     ∀ (B : Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v}),
       (∀ n : ℕ, 1 ≤ n →
         IsZero (((etaleAbelianDirectImage.{u, v} i).rightDerived n).obj B)) →
-      Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i B q) := by
+      Function.Bijective (etaleCohomologyDirectImageEdge.{u, v, w} i B q) :=
+  by
   have : (etaleAbelianDirectImage.{u, v} i).PreservesInjectiveObjects :=
     Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms
       (etaleAbelianInverseImageDirectImageAdj.{u, v} i)

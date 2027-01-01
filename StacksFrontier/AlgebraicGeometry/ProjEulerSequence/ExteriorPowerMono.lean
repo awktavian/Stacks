@@ -213,8 +213,6 @@ open Stacks.AlgebraicGeometry.ProjPolyChart
 open Stacks.AlgebraicGeometry.ProjTrivialization
 open AlgebraicGeometry.ProjectiveSpectrum.Proj
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] MvPolynomial.gradedAlgebra
 
 variable (R : Type u) [CommRing R] (n : ℕ)

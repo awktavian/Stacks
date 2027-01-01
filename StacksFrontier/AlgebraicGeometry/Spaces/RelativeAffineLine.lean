@@ -293,11 +293,11 @@ noncomputable def relativeAffineLineHomEquiv (V : BigFppfOver B S hS)
     { q : W ⟶ yoneda.obj (relativeAffineLine B S hS V) //
         q ≫ yoneda.map (relativeAffineLineProjection B S hS V) = p } ≃
       (W ⟶ yoneda.obj (affineLineBigFppfOver B S hS)) where
-  toFun q := q.1 ≫ yoneda.map (relativeAffineLineToAffineLine B S hS V)
+  toFun q := q.val ≫ yoneda.map (relativeAffineLineToAffineLine B S hS V)
   invFun r := ⟨relativeAffineLineHom B S hS V p r, relativeAffineLineHom_projection B S hS V p r⟩
   left_inv q := by
     refine Subtype.ext (relativeAffineLine_presheaf_hom_ext B S hS V ?_ ?_)
-    · rw [relativeAffineLineHom_projection, q.2]
+    · rw [relativeAffineLineHom_projection, q.property]
     · rw [relativeAffineLineHom_toAffineLine]
   right_inv r := relativeAffineLineHom_toAffineLine B S hS V p r
 

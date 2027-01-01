@@ -132,8 +132,8 @@ public theorem exists_sum_formalNeighborhoodFiltration (c : ℕ → formalNeighb
     rw [map_sum, Finset.sum_range_succ]
     have hcompat : ∀ e ∈ Finset.range (m + 1),
         thickeningRestriction D m ((c e : ∀ n, Γ(thickening D n, ⊤)) (m + 1)) =
-          (c e : ∀ n, Γ(thickening D n, ⊤)) m := fun e _ ↦ (c e).2 m
-    rw [Finset.sum_congr rfl hcompat, (c (m + 1)).2 m, hzero m (m + 1) le_rfl, add_zero]
+          (c e : ∀ n, Γ(thickening D n, ⊤)) m := fun e _ ↦ (c e).property m
+    rw [Finset.sum_congr rfl hcompat, (c (m + 1)).property m, hzero m (m + 1) le_rfl, add_zero]
   refine ⟨⟨f, hmem⟩, fun n ↦ ?_⟩
   cases n with
   | zero => exact Submodule.mem_top

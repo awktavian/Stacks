@@ -50,14 +50,14 @@ theorem zeroScheme_smul_of_isUnit (L : X.Modules)
   unfold zeroScheme
   congr 1
   funext U
-  set b := X.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op a
+  set b := X.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op a
   have hb : IsUnit b := ha.map _
   have hres : L.presheaf.map (homOfLE le_top).op (a • s) =
       b • L.presheaf.map (homOfLE le_top).op s := Scheme.Modules.map_smul L _ a s
   rw [hres]
   obtain ⟨u, hu⟩ := hb
   refine le_antisymm (span_eval_le_span_eval _ _ fun φ => ⟨b • φ, by simp⟩)
-    (span_eval_le_span_eval _ _ fun φ => ⟨(↑u⁻¹ : Γ(X, U.1)) • φ, ?_⟩)
+    (span_eval_le_span_eval _ _ fun φ => ⟨(↑u⁻¹ : Γ(X, U.val)) • φ, ?_⟩)
   rw [LinearMap.smul_apply, map_smul, smul_eq_mul, smul_eq_mul, ← mul_assoc, ← hu, Units.inv_mul,
     one_mul]
 
@@ -83,12 +83,12 @@ theorem zeroScheme_congr_iso {L L' : X.Modules}
   congr 1
   funext U
   rw [← homApp_map]
-  refine le_antisymm (span_eval_le_span_eval _ _ fun φ => ⟨φ ∘ₗ homAppLinear e.hom U.1, rfl⟩)
-    (span_eval_le_span_eval _ _ fun φ => ⟨φ ∘ₗ homAppLinear e.inv U.1, ?_⟩)
-  show _ = φ (e.inv.app U.1 (e.hom.app U.1 _))
+  refine le_antisymm (span_eval_le_span_eval _ _ fun φ => ⟨φ ∘ₗ homAppLinear e.hom U.val, rfl⟩)
+    (span_eval_le_span_eval _ _ fun φ => ⟨φ ∘ₗ homAppLinear e.inv U.val, ?_⟩)
+  change _ = φ (e.inv.app U.val (e.hom.app U.val _))
   congr 1
-  have h := congrArg (fun g => (Scheme.Modules.Hom.app g U.1).hom
-    (L.presheaf.map (homOfLE (le_top : U.1 ≤ ⊤)).op s)) e.hom_inv_id
+  have h := congrArg (fun g => (Scheme.Modules.Hom.app g U.val).hom
+    (L.presheaf.map (homOfLE (le_top : U.val ≤ ⊤)).op s)) e.hom_inv_id
   rw [Scheme.Modules.Hom.comp_app, Scheme.Modules.Hom.id_app] at h
   exact h.symm
 
@@ -97,11 +97,11 @@ agree on every member of an open cover are equal. -/
 theorem IdealSheafData.ext_of_comap_eq {I J : X.IdealSheafData} {ι : Type*} (U : ι → X.Opens)
     (hU : ⨆ i, U i = ⊤) (h : ∀ i, I.comap (U i).ι = J.comap (U i).ι) : I = J := by
   let V : (Σ i, (U i).toScheme.affineOpens) → X.affineOpens := fun p =>
-    ⟨(U p.1).ι ''ᵁ p.2.1, p.2.2.image_of_isOpenImmersion _⟩
+    ⟨(U p.1).ι ''ᵁ p.2.val, p.2.property.image_of_isOpenImmersion _⟩
   refine Scheme.IdealSheafData.ext_of_iSup_eq_top V ?_ fun p => ?_
   · refine eq_top_iff.2 fun x _ => ?_
     obtain ⟨i, hi⟩ : ∃ i, x ∈ U i := TopologicalSpace.Opens.mem_iSup.1 (hU ▸ trivial)
-    obtain ⟨W, hxW⟩ : ∃ W : (U i).toScheme.affineOpens, (⟨x, hi⟩ : U i) ∈ W.1 := by
+    obtain ⟨W, hxW⟩ : ∃ W : (U i).toScheme.affineOpens, (⟨x, hi⟩ : U i) ∈ W.val := by
       obtain ⟨_, ⟨W, hW, rfl⟩, hxW, -⟩ :=
         (U i).toScheme.isBasis_affineOpens.exists_subset_of_mem_open
           (Set.mem_univ (⟨x, hi⟩ : U i)) isOpen_univ
@@ -109,9 +109,9 @@ theorem IdealSheafData.ext_of_comap_eq {I J : X.IdealSheafData} {ι : Type*} (U 
     exact TopologicalSpace.Opens.mem_iSup.2 ⟨⟨i, W⟩, ⟨⟨x, hi⟩, hxW, rfl⟩⟩
   · have h1 := congrArg (fun K : (U p.1).toScheme.IdealSheafData => K.ideal p.2) (h p.1)
     simp only [Scheme.IdealSheafData.ideal_comap_of_isOpenImmersion] at h1
-    have h2 := congrArg (Ideal.comap ((U p.1).ι.appIso p.2.1).hom.hom) h1
+    have h2 := congrArg (Ideal.comap ((U p.1).ι.appIso p.2.val).hom.hom) h1
     simp only [Ideal.comap_comap] at h2
-    have hid : ((U p.1).ι.appIso p.2.1).inv.hom.comp ((U p.1).ι.appIso p.2.1).hom.hom =
+    have hid : ((U p.1).ι.appIso p.2.val).inv.hom.comp ((U p.1).ι.appIso p.2.val).hom.hom =
         RingHom.id _ := by
       rw [← CommRingCat.hom_comp, Iso.hom_inv_id, CommRingCat.hom_id]
     rwa [hid, Ideal.comap_id, Ideal.comap_id] at h2

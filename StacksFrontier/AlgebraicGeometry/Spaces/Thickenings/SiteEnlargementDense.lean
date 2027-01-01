@@ -86,11 +86,11 @@ theorem mem_topology_iff_forall_exists_mem_range {W : Space.SmallEtale B S hS F}
   · intro hT
     let ι := {p : Σ V : Space.SmallEtale B S hS F, V ⟶ W // T p.2}
     refine GrothendieckTopology.superset_covering _ ?_
-      (Space.SmallEtale.ofArrows_mem_topology B S hS F (fun p : ι => p.1.1) (fun p => p.1.2) ?_)
+      (Space.SmallEtale.ofArrows_mem_topology B S hS F (fun p : ι => p.val.1) (fun p => p.val.2) ?_)
     · rintro _ _ ⟨_, _, _, ⟨p⟩, rfl⟩
-      exact T.downward_closed p.2 _
+      exact T.downward_closed p.property _
     · refine Scheme.ofArrows_mem_etalePrecoverage_iff.mpr ⟨fun x => ?_, fun p =>
-        etale_toScheme_toOver_map B S hS F p.1.2⟩
+        etale_toScheme_toOver_map B S hS F p.val.2⟩
       obtain ⟨V, g, hg, hx⟩ := hT x
       exact ⟨⟨⟨V, g⟩, hg⟩, hx⟩
 

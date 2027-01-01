@@ -37,7 +37,7 @@ morphism. The morphism `g_n` is flat, and if `a` is flat then so is every `a_n`.
 Flatness is `AlgebraicGeometry.RingedToposHom.IsFlat`, flatness of the structure map in
 inverse-image form. The augmentation is an arbitrary morphism of ringed topoi out of
 `CategoryTheory.SimplicialSiteSituation.totalRingedTopos`, with target at
-`AlgebraicGeometry.RingedTopos.{u, u, u}`, the single universe of the simplicial-site situation.
+`AlgebraicGeometry.RingedSite.{u, u, u}`, the single universe of the simplicial-site situation.
 
 ## References
 
@@ -65,7 +65,7 @@ theorem componentRingedToposHom_isFlat (n : SimplexCategory) :
 
 section Augmentation
 
-variable {D : RingedTopos.{u, u, u}}
+variable {D : RingedSite.{u, u, u}}
   [D.J.HasSheafCompose (forget RingCat.{u})]
   [D.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   (a : RingedToposHom (totalRingedTopos S O) D)
@@ -102,7 +102,7 @@ theorem componentRingedAugmentation_fSharpInverseImage (n : SimplexCategory) :
 sheafification inverts are the locally bijective ones. -/
 private theorem sheafifyAux {E : Type u} [Category.{u} E] (K : GrothendieckTopology E) :
     HasWeakSheafify K AddCommGrpCat.{u} ∧ K.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  ⟨(GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} K).1,
+  ⟨(GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} K).isRightAdjoint,
     SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u, u, u} K⟩
 
 /-- If the augmentation `a` of the total ringed topos is flat, then so is the augmentation `a_n`

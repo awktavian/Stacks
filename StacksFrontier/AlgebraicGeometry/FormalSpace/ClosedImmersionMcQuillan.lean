@@ -114,12 +114,12 @@ private theorem hasSurjectiveSectionProjections_of_surjective_stages
       ((BigAffineFppf.toScheme B S hS).op ⋙ Scheme.Γ ⋙ forget CommRingCat.{u})
   obtain ⟨d, hd⟩ := hp i e
   obtain ⟨s, hs⟩ := hD i d
-  refine ⟨⟨fun j ↦ η.app j (s.1 j), ?_⟩, ?_⟩
+  refine ⟨⟨fun j ↦ η.app j (s.val j), ?_⟩, ?_⟩
   · intro j k g
-    change FE.map g (η.app j (s.1 j)) = η.app k (s.1 k)
-    rw [← NatTrans.naturality_apply η g (s.1 j), s.2 g]
-  · change η.app (Opposite.op i) (s.1 (Opposite.op i)) = e
-    rw [show s.1 (Opposite.op i) = d from hs]
+    change FE.map g (η.app j (s.val j)) = η.app k (s.val k)
+    rw [← NatTrans.naturality_apply η g (s.val j), s.property g]
+  · change η.app (Opposite.op i) (s.val (Opposite.op i)) = e
+    rw [show s.val (Opposite.op i) = d from hs]
     exact hd
 
 /-- **Stacks 0ANQ**, the McQuillan property of the source. The source of a closed immersion of
@@ -270,11 +270,11 @@ private theorem exists_weakIdeal_le_comap {A C : Type u} [CommRing A] [Topologic
     (hA : TopologicalRing.IsWeaklyAdmissible A) (φ : A →+* C) (hφ : Continuous φ)
     (K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I }) :
     ∃ J : { I : Ideal A // TopologicalRing.IsWeakIdealOfDefinition I },
-      J.1 ≤ Ideal.comap φ K.1 := by
+      J.val ≤ Ideal.comap φ K.val := by
   obtain ⟨I, hI⟩ := hA.1
-  refine ⟨⟨I ⊓ Ideal.comap φ K.1, ?_, fun x hx ↦ hI.2 x (Ideal.mem_inf.mp hx).1⟩, inf_le_right⟩
-  change IsOpen ((I : Set A) ∩ φ ⁻¹' (K.1 : Set C))
-  exact hI.1.inter (K.2.1.preimage hφ)
+  refine ⟨⟨I ⊓ Ideal.comap φ K.val, ?_, fun x hx ↦ hI.2 x (Ideal.mem_inf.mp hx).1⟩, inf_le_right⟩
+  change IsOpen ((I : Set A) ∩ φ ⁻¹' (K.val : Set C))
+  exact hI.1.inter (K.property.1.preimage hφ)
 
 /-- A ring homomorphism into a weakly admissible topological ring which is surjective onto
 every quotient by a weak ideal of definition has dense image. -/
@@ -282,7 +282,7 @@ private theorem denseRange_of_surjective_weakQuotients {A C : Type u} [CommRing 
     [TopologicalSpace C] [IsTopologicalRing C] [IsLinearTopology C C]
     (hC : TopologicalRing.IsWeaklyAdmissible C) (φ : A →+* C)
     (hφ : ∀ K : { I : Ideal C // TopologicalRing.IsWeakIdealOfDefinition I },
-      Function.Surjective fun a : A ↦ Ideal.Quotient.mk K.1 (φ a)) :
+      Function.Surjective fun a : A ↦ Ideal.Quotient.mk K.val (φ a)) :
     DenseRange φ := by
   change Dense (Set.range φ)
   rw [dense_iff_inter_open]
@@ -382,7 +382,7 @@ theorem denseRange_of_isClosedImmersion_formalSpectrumMap
       (BigFppfOver.toScheme B S hS))
     (F := F) (f := stageMap) hstage
   change AlgebraicGeometry.IsClosedImmersion
-    (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.1 g.toRingHom hJK))) at hclosed
+    (Spec.map (CommRingCat.ofHom (Ideal.quotientMap K.val g.toRingHom hJK))) at hclosed
   intro value
   obtain ⟨quotient, hquotient⟩ := surjective_of_isClosedImmersion_specMap _ hclosed value
   obtain ⟨element, rfl⟩ := Ideal.Quotient.mk_surjective quotient

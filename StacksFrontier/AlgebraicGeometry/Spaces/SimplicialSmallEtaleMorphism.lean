@@ -74,8 +74,8 @@ theorem degreeInclusion_comp_pullbackFunctor (n : SimplexCategory) :
 /-- The degree-`n` base change of a morphism commutes with the projections to `X_n`. -/
 private theorem degreePullback_map_hom_left_snd {n : SimplexCategory}
     {V W : SpacesEtale B S hS (Y.obj (op n))} (f : V ⟶ W) :
-    ((degreePullback h n).map f).hom.left ≫ pullback.snd W.1.hom (h.app (op n)) =
-      pullback.snd V.1.hom (h.app (op n)) := by
+    ((degreePullback h n).map f).hom.left ≫ pullback.snd W.obj.hom (h.app (op n)) =
+      pullback.snd V.obj.hom (h.app (op n)) := by
   have hX : X.map ((degreeInclusion Y n).map f).base.op = 𝟙 _ := X.map_id (op n)
   exact (pullback.lift_snd _ _ _).trans ((whisker_eq _ hX).trans (Category.comp_id _))
 
@@ -116,8 +116,8 @@ instance degreePullback_representablyFlat (n : SimplexCategory) :
 /-- The base change `V ×_{Y_m} Y_n` of an object `V/Y_m` along `Y(φ) : Y_n ⟶ Y_m`. -/
 noncomputable def cartesianObj {n : SimplexCategory} (V : SimplicialSpacesEtaleSite B S hS Y)
     (φ : V.degree ⟶ n) : SpacesEtale B S hS (Y.obj (op n)) :=
-  ⟨Over.mk (pullback.snd V.obj.1.hom (Y.map φ.op)),
-    isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback _ _) V.obj.2⟩
+  ⟨Over.mk (pullback.snd V.obj.obj.hom (Y.map φ.op)),
+    isEtale_of_isPullback B S hS _ _ _ _ (IsPullback.of_hasPullback _ _) V.obj.property⟩
 
 /-- The projection `V ×_{Y_m} Y_n ⟶ V`, a morphism over `φ`. -/
 noncomputable def cartesianFst {n : SimplexCategory} (V : SimplicialSpacesEtaleSite B S hS Y)
@@ -128,8 +128,8 @@ noncomputable def cartesianFst {n : SimplexCategory} (V : SimplicialSpacesEtaleS
 noncomputable def cartesianLift {n : SimplexCategory} {V : SimplicialSpacesEtaleSite B S hS Y}
     {φ : V.degree ⟶ n} {A : SpacesEtale B S hS (Y.obj (op n))}
     (k : (degreeInclusion Y n).obj A ⟶ V) (hk : k.base = φ) : A ⟶ cartesianObj V φ :=
-  ObjectProperty.homMk (Over.homMk (pullback.lift k.hom A.1.hom
-    (k.w.trans (congrArg (fun t : V.degree ⟶ n ↦ A.1.hom ≫ Y.map t.op) hk)))
+  ObjectProperty.homMk (Over.homMk (pullback.lift k.hom A.obj.hom
+    (k.w.trans (congrArg (fun t : V.degree ⟶ n ↦ A.obj.hom ≫ Y.map t.op) hk)))
     (pullback.lift_snd _ _ _))
 
 /-- The lift `cartesianLift k hk` composed with the projection `cartesianFst V φ` is `k`. -/
@@ -161,9 +161,9 @@ variable {W}
 /-- For an arrow `d : W ⟶ V ×_{Y_m} X_m` over `φ`, the composite `W ⟶ V ⟶ Y_m` agrees with
 `W ⟶ X_n ⟶ Y_n ⟶ Y_m`. -/
 theorem reducedHom_aux (d : StructuredArrow W (pullbackFunctor h)) :
-    (d.hom.hom ≫ pullback.fst d.right.obj.1.hom (h.app (op d.right.degree))) ≫
-        d.right.obj.1.hom =
-      (W.obj.1.hom ≫ h.app (op W.degree)) ≫ Y.map d.hom.base.op :=
+    (d.hom.hom ≫ pullback.fst d.right.obj.obj.hom (h.app (op d.right.degree))) ≫
+        d.right.obj.obj.hom =
+      (W.obj.obj.hom ≫ h.app (op W.degree)) ≫ Y.map d.hom.base.op :=
   (Category.assoc _ _ _).trans ((whisker_eq _ pullback.condition).trans
     ((Category.assoc _ _ _).symm.trans ((eq_whisker d.hom.w _).trans
       ((Category.assoc _ _ _).trans ((whisker_eq _ (h.naturality d.hom.base.op)).trans
@@ -174,8 +174,8 @@ over `φ` factors. -/
 noncomputable def reducedHom (d : StructuredArrow W (pullbackFunctor h)) :
     W.obj ⟶ (degreePullback h W.degree).obj (cartesianObj d.right d.hom.base) :=
   ObjectProperty.homMk (Over.homMk (pullback.lift (pullback.lift (d.hom.hom ≫ pullback.fst _ _)
-      (W.obj.1.hom ≫ h.app (op W.degree)) (reducedHom_aux h d))
-    W.obj.1.hom (pullback.lift_snd _ _ _)) (pullback.lift_snd _ _ _))
+      (W.obj.obj.hom ≫ h.app (op W.degree)) (reducedHom_aux h d))
+    W.obj.obj.hom (pullback.lift_snd _ _ _)) (pullback.lift_snd _ _ _))
 
 /-- The reduction of an arrow to degree `n`. -/
 noncomputable abbrev reducedArrow (d : StructuredArrow W (pullbackFunctor h)) :
@@ -205,39 +205,40 @@ theorem comp_degreePullback_map_cartesianLift_fst (d : StructuredArrow W (pullba
     (c : StructuredArrow W.obj (degreePullback h W.degree))
     (s : (structuredArrowInclusion h W).obj c ⟶ d) (hk : s.right.base = d.hom.base) :
     (c.hom.hom.left ≫ ((degreePullback h W.degree).map (cartesianLift s.right hk)).hom.left) ≫
-      pullback.fst (cartesianObj d.right d.hom.base).1.hom (h.app (op W.degree)) =
+      pullback.fst (cartesianObj d.right d.hom.base).obj.hom (h.app (op W.degree)) =
         (reducedHom h d).hom.left ≫
-          pullback.fst (cartesianObj d.right d.hom.base).1.hom (h.app (op W.degree)) := by
+          pullback.fst (cartesianObj d.right d.hom.base).obj.hom (h.app (op W.degree)) := by
   have m₁ : ((pullbackFunctor h).map s.right).hom ≫
-      pullback.fst d.right.obj.1.hom (h.app (op d.right.degree)) =
-        pullback.fst c.right.1.hom (h.app (op W.degree)) ≫ s.right.hom := pullback.lift_fst _ _ _
-  have sw₁ : c.hom.hom.left ≫ pullback.fst c.right.1.hom (h.app (op W.degree)) ≫ s.right.hom =
-      d.hom.hom ≫ pullback.fst d.right.obj.1.hom (h.app (op d.right.degree)) :=
+      pullback.fst d.right.obj.obj.hom (h.app (op d.right.degree)) =
+        pullback.fst c.right.obj.hom (h.app (op W.degree)) ≫ s.right.hom := pullback.lift_fst _ _ _
+  have sw₁ : c.hom.hom.left ≫ pullback.fst c.right.obj.hom (h.app (op W.degree)) ≫ s.right.hom =
+      d.hom.hom ≫ pullback.fst d.right.obj.obj.hom (h.app (op d.right.degree)) :=
     (whisker_eq _ m₁).symm.trans
       ((Category.assoc _ _ _).symm.trans (eq_whisker (congrArg Hom.hom (StructuredArrow.w s)) _))
   have l₁ : (cartesianLift s.right hk).hom.left ≫
-      pullback.fst d.right.obj.1.hom (Y.map d.hom.base.op) = s.right.hom := pullback.lift_fst _ _ _
+      pullback.fst d.right.obj.obj.hom (Y.map
+          d.hom.base.op) = s.right.hom := pullback.lift_fst _ _ _
   have l₂ : (cartesianLift s.right hk).hom.left ≫
-      pullback.snd d.right.obj.1.hom (Y.map d.hom.base.op) = c.right.1.hom :=
+      pullback.snd d.right.obj.obj.hom (Y.map d.hom.base.op) = c.right.obj.hom :=
     pullback.lift_snd _ _ _
   have p₁ : ((degreePullback h W.degree).map (cartesianLift s.right hk)).hom.left ≫
-      pullback.fst (cartesianObj d.right d.hom.base).1.hom (h.app (op W.degree)) =
-        pullback.fst c.right.1.hom (h.app (op W.degree)) ≫ (cartesianLift s.right hk).hom.left :=
+      pullback.fst (cartesianObj d.right d.hom.base).obj.hom (h.app (op W.degree)) =
+        pullback.fst c.right.obj.hom (h.app (op W.degree)) ≫ (cartesianLift s.right hk).hom.left :=
     pullback.lift_fst _ _ _
   have r₁₁ : ((reducedHom h d).hom.left ≫
-      pullback.fst (cartesianObj d.right d.hom.base).1.hom (h.app (op W.degree))) ≫
-        pullback.fst d.right.obj.1.hom (Y.map d.hom.base.op) =
-          d.hom.hom ≫ pullback.fst d.right.obj.1.hom (h.app (op d.right.degree)) :=
+      pullback.fst (cartesianObj d.right d.hom.base).obj.hom (h.app (op W.degree))) ≫
+        pullback.fst d.right.obj.obj.hom (Y.map d.hom.base.op) =
+          d.hom.hom ≫ pullback.fst d.right.obj.obj.hom (h.app (op d.right.degree)) :=
     (eq_whisker (pullback.lift_fst _ _ _) _).trans (pullback.lift_fst _ _ _)
   have r₁₂ : ((reducedHom h d).hom.left ≫
-      pullback.fst (cartesianObj d.right d.hom.base).1.hom (h.app (op W.degree))) ≫
-        pullback.snd d.right.obj.1.hom (Y.map d.hom.base.op) =
-          W.obj.1.hom ≫ h.app (op W.degree) :=
+      pullback.fst (cartesianObj d.right d.hom.base).obj.hom (h.app (op W.degree))) ≫
+        pullback.snd d.right.obj.obj.hom (Y.map d.hom.base.op) =
+          W.obj.obj.hom ≫ h.app (op W.degree) :=
     (eq_whisker (pullback.lift_fst _ _ _) _).trans (pullback.lift_snd _ _ _)
-  have hA : c.hom.hom.left ≫ pullback.snd c.right.1.hom (h.app (op W.degree)) = W.obj.1.hom :=
+  have hA : c.hom.hom.left ≫ pullback.snd c.right.obj.hom (h.app (op W.degree)) = W.obj.obj.hom :=
     Over.w c.hom.hom
-  have pc : pullback.fst c.right.1.hom (h.app (op W.degree)) ≫ c.right.1.hom =
-      pullback.snd c.right.1.hom (h.app (op W.degree)) ≫ h.app (op W.degree) :=
+  have pc : pullback.fst c.right.obj.hom (h.app (op W.degree)) ≫ c.right.obj.hom =
+      pullback.snd c.right.obj.hom (h.app (op W.degree)) ≫ h.app (op W.degree) :=
     pullback.condition
   apply pullback.hom_ext
   · exact (eq_whisker (Category.assoc _ _ _) _).trans ((eq_whisker (whisker_eq _ p₁) _).trans
@@ -255,12 +256,13 @@ theorem comp_degreePullback_map_cartesianLift (d : StructuredArrow W (pullbackFu
     (s : (structuredArrowInclusion h W).obj c ⟶ d) (hk : s.right.base = d.hom.base) :
     c.hom ≫ (degreePullback h W.degree).map (cartesianLift s.right hk) = reducedHom h d := by
   have r₂ : (reducedHom h d).hom.left ≫
-      pullback.snd (cartesianObj d.right d.hom.base).1.hom (h.app (op W.degree)) = W.obj.1.hom :=
+      pullback.snd (cartesianObj d.right d.hom.base).obj.hom (h.app
+          (op W.degree)) = W.obj.obj.hom :=
     pullback.lift_snd _ _ _
-  have hA : c.hom.hom.left ≫ pullback.snd c.right.1.hom (h.app (op W.degree)) = W.obj.1.hom :=
+  have hA : c.hom.hom.left ≫ pullback.snd c.right.obj.hom (h.app (op W.degree)) = W.obj.obj.hom :=
     Over.w c.hom.hom
   refine ObjectProperty.hom_ext _ (Over.OverMorphism.ext ?_)
-  show c.hom.hom.left ≫ ((degreePullback h W.degree).map (cartesianLift s.right hk)).hom.left =
+  change c.hom.hom.left ≫ ((degreePullback h W.degree).map (cartesianLift s.right hk)).hom.left =
     (reducedHom h d).hom.left
   apply pullback.hom_ext
   · exact comp_degreePullback_map_cartesianLift_fst h d c s hk
@@ -325,7 +327,7 @@ noncomputable def toposHom :
 variable (X) in
 /-- **Stacks 0DE7.** The ringed topos `(Sh(X_{spaces,étale}), 𝒪_X)` of a simplicial algebraic
 space. -/
-noncomputable def ringedTopos : RingedTopos.{u + 1, u + 1, u + 1} where
+noncomputable def ringedTopos : RingedSite.{u + 1, u + 1, u + 1} where
   C := SimplicialSpacesEtaleSite B S hS X
   J := topology X
   O := structureSheaf X

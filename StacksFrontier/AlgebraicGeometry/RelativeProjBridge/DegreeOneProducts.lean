@@ -171,7 +171,7 @@ theorem prodClosure_mul_grading_zero {d : ℕ} {z w : A.sectionRing U}
       have hle : prodClosure A U (d + 1) ≤
           (prodClosure A U (d + 1)).comap (AddMonoidHom.mulRight w) := by
         refine prodClosure_succ_le A U fun y hy x hx => ?_
-        show y * x * w ∈ prodClosure A U (d + 1)
+        change y * x * w ∈ prodClosure A U (d + 1)
         rw [_root_.mul_assoc]
         exact mul_mem_prodClosure_succ A U hy
           (mul_mem_grading' A U (show 1 + 0 = 1 from rfl) hx hw)
@@ -188,7 +188,7 @@ theorem prodClosure_mul_prodClosure {d₁ d₂ : ℕ} {z w : A.sectionRing U}
       have hle : prodClosure A U (d₂ + 1) ≤
           (prodClosure A U (d₁ + (d₂ + 1))).comap (AddMonoidHom.mulLeft z) := by
         refine prodClosure_succ_le A U fun y hy x hx => ?_
-        show z * (y * x) ∈ prodClosure A U (d₁ + (d₂ + 1))
+        change z * (y * x) ∈ prodClosure A U (d₁ + (d₂ + 1))
         rw [← _root_.mul_assoc]
         exact mul_mem_prodClosure_succ A U (ih hy) hx
       exact hle hw
@@ -291,8 +291,8 @@ theorem mem_prodClosure_of_adjoin_eq_top
         intro e
         have hc : c • x = x * (c : A.sectionRing U) := by
           rw [Algebra.smul_def, SetLike.GradeZero.algebraMap_apply, _root_.mul_comm]
-        rw [hc, homogeneousPart_mul_grading_zero A U e c.2]
-        exact prodClosure_mul_grading_zero A U (hx e) c.2
+        rw [hc, homogeneousPart_mul_grading_zero A U e c.property]
+        exact prodClosure_mul_grading_zero A U (hx e) c.property
   have := key (DirectSum.of (A.sectionPieces U) d a) d
   rwa [homogeneousPart_of, ite_eq_left rfl] at this
 

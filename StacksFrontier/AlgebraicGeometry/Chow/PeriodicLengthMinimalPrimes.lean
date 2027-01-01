@@ -308,7 +308,7 @@ theorem periodicDeterminantOrder_eq_of_bijective [IsNoetherianRing R]
     intro α α' hα x
     induction x using LocalizedModule.induction_on with
     | h a s =>
-        show LocalizedModule.map p.asIdeal.primeCompl u
+        change LocalizedModule.map p.asIdeal.primeCompl u
             (LocalizedModule.map p.asIdeal.primeCompl α (LocalizedModule.mk a s)) =
           LocalizedModule.map p.asIdeal.primeCompl α'
             (LocalizedModule.map p.asIdeal.primeCompl u (LocalizedModule.mk a s))
@@ -400,7 +400,7 @@ theorem neg_periodicLength_eq_finsum_nonclosed_of_twoPoint
       by_cases hNC : {p : PrimeSpectrum R | p ∈ Module.support R N ∧
           p ≠ IsLocalRing.closedPoint R} = ∅
       · exact neg_periodicLength_eq_finsum_of_nonclosed_eq_empty φ ψ hφψ hψφ hNC
-      · obtain ⟨q, hq⟩ := Set.nonempty_iff_ne_empty.mpr hNC
+      · obtain ⟨q, hq⟩ := Set.ne_empty_iff_nonempty.mp hNC
         have hφK : ∀ x ∈ LinearMap.ker
             (LocalizedModule.mkLinearMap q.asIdeal.primeCompl N), φ x ∈ LinearMap.ker
             (LocalizedModule.mkLinearMap q.asIdeal.primeCompl N) :=
@@ -444,25 +444,25 @@ theorem neg_periodicLength_eq_finsum_nonclosed_of_twoPoint
         have htK : ∀ p : {p : PrimeSpectrum R | p ∈ Module.support R
             ↥(LinearMap.ker (LocalizedModule.mkLinearMap q.asIdeal.primeCompl N)) ∧
             p ≠ IsLocalRing.closedPoint R},
-            periodicDeterminantOrder (φ.restrict hφK) (ψ.restrict hψK) p.1 =
-              periodicDeterminantOrder φ ψ p.1 := by
+            periodicDeterminantOrder (φ.restrict hφK) (ψ.restrict hψK) p.val =
+              periodicDeterminantOrder φ ψ p.val := by
           intro p
-          have hpmem : p.1 ∈ {p : PrimeSpectrum R | p ∈ Module.support R N ∧
-              p ≠ IsLocalRing.closedPoint R} \ {q} := hNCK ▸ p.2
+          have hpmem : p.val ∈ {p : PrimeSpectrum R | p ∈ Module.support R N ∧
+              p ≠ IsLocalRing.closedPoint R} \ {q} := hNCK ▸ p.property
           refine periodicDeterminantOrder_eq_of_bijective _ _ φ ψ _
-            (LinearMap.subtype_comp_restrict hφK) (LinearMap.subtype_comp_restrict hψK) p.1 ?_
+            (LinearMap.subtype_comp_restrict hφK) (LinearMap.subtype_comp_restrict hψK) p.val ?_
           exact bijective_localized_map_subtype_ker
             (minimal_support_of_subset_of_ne hdim hsubN hq.1 hq.2)
             (minimal_support_of_subset_of_ne hdim hsubN hpmem.1.1 hpmem.1.2)
-            (fun hqp ↦ (Set.mem_singleton_iff.mp (hqp ▸ rfl : p.1 ∈ ({q} : Set _)) ▸
+            (fun hqp ↦ (Set.mem_singleton_iff.mp (hqp ▸ rfl : p.val ∈ ({q} : Set _)) ▸
               hpmem.2) (Set.mem_singleton_iff.mpr rfl))
         rw [finsum_congr htK] at hIH
         have hsum : ∑ᶠ p : {p : PrimeSpectrum R | p ∈ Module.support R
             ↥(LinearMap.ker (LocalizedModule.mkLinearMap q.asIdeal.primeCompl N)) ∧
-            p ≠ IsLocalRing.closedPoint R}, periodicDeterminantOrder φ ψ p.1 =
+            p ≠ IsLocalRing.closedPoint R}, periodicDeterminantOrder φ ψ p.val =
             ∑ᶠ p : ({p : PrimeSpectrum R | p ∈ Module.support R N ∧
               p ≠ IsLocalRing.closedPoint R} \ {q} : Set (PrimeSpectrum R)),
-              periodicDeterminantOrder φ ψ p.1 := by
+              periodicDeterminantOrder φ ψ p.val := by
           rw [finsum_set_coe_eq_finsum_mem, finsum_set_coe_eq_finsum_mem, hNCK]
         rw [finsum_subtype_eq_add_finsum_subtype_diff
           (periodicDeterminantOrder φ ψ) hNCfin hq, ← hsum, ← hIH, htQ]

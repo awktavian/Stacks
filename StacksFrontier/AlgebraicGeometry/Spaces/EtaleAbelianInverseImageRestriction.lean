@@ -82,15 +82,15 @@ coefficients are abelian groups at `u + 1`. -/
 def smallEtaleSheafPostcompBaseChangeAdjunction (A : Type w) [Category.{v} A] :
     letI := (smallBaseChange_isMorphismOfSites B S hS f hrep).toIsContinuous
     (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) ⊣
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) ⊣
       (smallBaseChange B S hS f hrep).sheafPushforwardContinuous A
-        (SmallEtale.topology B S hS Y.1) (SmallEtale.topology B S hS X.1) :=
+        (SmallEtale.topology B S hS Y.obj) (SmallEtale.topology B S hS X.obj) :=
   letI := (smallBaseChange_isMorphismOfSites B S hS f hrep).toIsContinuous
   Adjunction.restrictFullyFaithful
     (Adjunction.whiskerLeft A
       (smallEtalePostcompBaseChangeAdjunction B S hS f hf hrep).op)
-    (fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS Y.1) A)
-    (fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS X.1) A)
+    (fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS Y.obj) A)
+    (fullyFaithfulSheafToPresheaf (SmallEtale.topology B S hS X.obj) A)
     (Iso.refl _) (Iso.refl _)
 
 /-- **The inverse image of abelian sheaves along an étale representable morphism is restriction
@@ -105,7 +105,7 @@ This is the abelian-sheaf form of Stacks Equation 03LW, whose module form is
 def smallEtaleAbelianInverseImageIsoPostcompRestriction :
     smallEtaleAbelianInverseImage B S hS f hrep ≅
       (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-        (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+        (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   Adjunction.leftAdjointUniq
     (smallEtaleAbelianInverseImageAdjunction B S hS f hrep)
     (smallEtaleSheafPostcompBaseChangeAdjunction B S hS f hf hrep AddCommGrpCat.{u + 1})
@@ -114,13 +114,13 @@ def smallEtaleAbelianInverseImageIsoPostcompRestriction :
 groups, on the nose: both sides are the same sections over the same composite chart, lifted. -/
 theorem smallEtalePostcompRestriction_comp_sheafCompose :
     (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u}
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) ⋙
-        sheafCompose (SmallEtale.topology B S hS X.1)
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) ⋙
+        sheafCompose (SmallEtale.topology B S hS X.obj)
           AddCommGrpCat.uliftFunctor.{u + 1, u} =
-      sheafCompose (SmallEtale.topology B S hS Y.1)
+      sheafCompose (SmallEtale.topology B S hS Y.obj)
           AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
         (smallEtalePostcomp B S hS f hf).sheafPushforwardContinuous AddCommGrpCat.{u + 1}
-          (SmallEtale.topology B S hS X.1) (SmallEtale.topology B S hS Y.1) :=
+          (SmallEtale.topology B S hS X.obj) (SmallEtale.topology B S hS Y.obj) :=
   rfl
 
 /-- **The abelian sheaf underlying the pullback of an `𝒪_Y`-module along an étale morphism is the
@@ -134,18 +134,18 @@ between the four functors the `𝒪_X`-module of Stacks 0AEX is built from and t
 functors the two-term complexes of Stacks 0AER are built from. -/
 def modulePullbackCompToSheafInverseImageIso :
     modulePullback B S hS f ⋙ SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS X) ⋙
-        sheafCompose (SmallEtale.topology B S hS X.1)
+        sheafCompose (SmallEtale.topology B S hS X.obj)
           AddCommGrpCat.uliftFunctor.{u + 1, u} ≅
       SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y) ⋙
-        sheafCompose (SmallEtale.topology B S hS Y.1)
+        sheafCompose (SmallEtale.topology B S hS Y.obj)
             AddCommGrpCat.uliftFunctor.{u + 1, u} ⋙
           smallEtaleAbelianInverseImage B S hS f hrep :=
   Functor.isoWhiskerRight (modulePullbackCompToSheafIso B S hS f hf)
-      (sheafCompose (SmallEtale.topology B S hS X.1)
+      (sheafCompose (SmallEtale.topology B S hS X.obj)
         AddCommGrpCat.uliftFunctor.{u + 1, u}) ≪≫
     Functor.isoWhiskerLeft (SheafOfModules.toSheaf.{u} (structureRingSheaf B S hS Y))
       (Functor.isoWhiskerLeft
-        (sheafCompose (SmallEtale.topology B S hS Y.1)
+        (sheafCompose (SmallEtale.topology B S hS Y.obj)
           AddCommGrpCat.uliftFunctor.{u + 1, u})
         (smallEtaleAbelianInverseImageIsoPostcompRestriction B S hS f hf hrep).symm)
 

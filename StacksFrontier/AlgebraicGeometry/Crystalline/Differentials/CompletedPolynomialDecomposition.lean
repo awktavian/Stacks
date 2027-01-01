@@ -194,7 +194,7 @@ public def completedDividedPowerPolynomialDifferentialsEquiv :
       completedPolynomialCoefficientDifferentials A B W p ×
         completedPolynomialVariableDifferentials B W p :=
   (AdicCompletion.congr (pAdicIdeal (A := setIndexedDividedPowerPolynomialAlgebra B W) p)
-      (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1).trans
+      (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val).trans
     (AdicCompletion.prodEquiv _ _ _)
 
 /-- The completed decomposition on an element coming from the uncompleted differentials is the
@@ -203,14 +203,14 @@ private theorem completedDividedPowerPolynomialDifferentialsEquiv_of
     (x : dividedPowerDifferentials (A := A) (setIndexedDividedPowerPolynomialDividedPowers B W)) :
     completedDividedPowerPolynomialDifferentialsEquiv A B W p (AdicCompletion.of _ _ x) =
       (AdicCompletion.of _ _ ((dividedPowerDifferentialsDividedPowerPolynomialEquiv
-          (A := A) B W).1 x).1,
+          (A := A) B W).val x).1,
         AdicCompletion.of _ _ ((dividedPowerDifferentialsDividedPowerPolynomialEquiv
-          (A := A) B W).1 x).2) := by
+          (A := A) B W).val x).2) := by
   change AdicCompletion.prodEquiv _ _ _ (AdicCompletion.congr _
-      (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1
+      (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val
       (AdicCompletion.of _ _ _)) = _
   rw [show AdicCompletion.congr _
-      (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1
+      (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val
       (AdicCompletion.of _ _ x) = AdicCompletion.of _ _ _ from AdicCompletion.map_of _ _ _,
     AdicCompletion.prodEquiv_of]
   rfl
@@ -225,7 +225,7 @@ public theorem completedDividedPowerPolynomialDifferentialsEquiv_coefficient (b 
       (AdicCompletion.of _ _ ((1 : setIndexedDividedPowerPolynomialAlgebra B W) ⊗ₜ[B]
         dividedPowerDifferential (A := A) B.dividedPowers b), 0) := by
   rw [completedDividedPowerPolynomialDifferentialsEquiv_of,
-    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).2.1 b]
+    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).property.1 b]
   exact Prod.ext rfl (map_zero _)
 
 /-- **The completed decomposition on the differential of a variable**: `d x_w` goes to the
@@ -238,7 +238,7 @@ public theorem completedDividedPowerPolynomialDifferentialsEquiv_variable (w : W
       (0, AdicCompletion.of _ _ (Finsupp.single w
         (1 : setIndexedDividedPowerPolynomialAlgebra B W))) := by
   rw [completedDividedPowerPolynomialDifferentialsEquiv_of,
-    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).2.2 w]
+    (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).property.2 w]
   exact Prod.ext (map_zero _) rfl
 
 /-! ### The degree-`n` decomposition -/
@@ -251,11 +251,12 @@ the antidiagonal only as a `Finset`; the injection into `Fin (n + 1)` is the fir
 which determines the second. -/
 public instance fintypeNatAntidiagonalSubtype (n : ℕ) :
     Fintype {ij : ℕ × ℕ // ij.1 + ij.2 = n} :=
-  Fintype.ofInjective (fun ij ↦ (⟨ij.1.1, Nat.lt_succ_of_le (Nat.le.intro ij.2)⟩ : Fin (n + 1)))
+  Fintype.ofInjective
+      (fun ij ↦ (⟨ij.val.1, Nat.lt_succ_of_le (Nat.le.intro ij.property)⟩ : Fin (n + 1)))
     fun x y h ↦ by
-      have hx := x.2
-      have hy := y.2
-      have h1 : x.1.1 = y.1.1 := congrArg Fin.val h
+      have hx := x.property
+      have hy := y.property
+      have h1 : x.val.1 = y.val.1 := congrArg Fin.val h
       exact Subtype.ext (Prod.ext h1 (by omega))
 
 /-- Pulling a completed element of one summand of a finite direct sum back through
@@ -356,10 +357,10 @@ identifications `⋀⁰ M ≅ P`, `⋀¹ M ≅ M`, which are not asserted here. 
 public def completedDividedPowerPolynomialFormsEquiv (n : ℕ) :
     completedPolynomialForms A B W p n ≃ₗ[completedDividedPowerPolynomialRing B W p]
       DirectSum {ij : ℕ × ℕ // ij.1 + ij.2 = n}
-        (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.1.1 ij.1.2) :=
+        (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.val.1 ij.val.2) :=
   (AdicCompletion.congr (pAdicIdeal (A := setIndexedDividedPowerPolynomialAlgebra B W) p)
       (exteriorPowerCongr n
-            (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1 ≪≫ₗ
+            (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val ≪≫ₗ
           exteriorPower.prodEquivDirectSum n)).trans
     (AdicCompletion.sumEquivOfFintype _ _).symm
 
@@ -374,7 +375,7 @@ public theorem completedDividedPowerPolynomialFormsEquiv_of (n : ℕ)
       (AdicCompletion.sumEquivOfFintype _ _).symm (AdicCompletion.of _ _
         (exteriorPower.prodEquivDirectSum n
           (exteriorPowerCongr n
-            (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1 x))) :=
+            (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val x))) :=
   rfl
 
 /-- **The degree-`n` decomposition on a split wedge.**  The wedge of the differentials of `i`
@@ -401,7 +402,7 @@ public theorem completedDividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : 
               (dividedPowerPolynomialVariable (B : Type uB) (w k))))) =
       DirectSum.lof (completedDividedPowerPolynomialRing B W p)
         {ij : ℕ × ℕ // ij.1 + ij.2 = i + j}
-        (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.1.1 ij.1.2) ⟨(i, j), rfl⟩
+        (fun ij ↦ completedPolynomialBidegreeForms A B W p ij.val.1 ij.val.2) ⟨(i, j), rfl⟩
         (AdicCompletion.of _ _
           (exteriorPower.ιMulti (setIndexedDividedPowerPolynomialAlgebra B W) i
               (fun k ↦ (1 : setIndexedDividedPowerPolynomialAlgebra B W) ⊗ₜ[B]
@@ -410,7 +411,7 @@ public theorem completedDividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : 
             exteriorPower.ιMulti (setIndexedDividedPowerPolynomialAlgebra B W) j
               fun k ↦ Finsupp.single (w k)
                 (1 : setIndexedDividedPowerPolynomialAlgebra B W))) := by
-  have hsplit : (fun m ↦ (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1
+  have hsplit : (fun m ↦ (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val
         (Fin.append
           (fun k ↦ dividedPowerDifferential (A := A)
             (setIndexedDividedPowerPolynomialDividedPowers B W)
@@ -427,12 +428,12 @@ public theorem completedDividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : 
     funext m
     refine Fin.addCases (fun k ↦ ?_) (fun k ↦ ?_) m
     · rw [Fin.append_left, Fin.append_left]
-      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).2.1 (b k)
+      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).property.1 (b k)
     · rw [Fin.append_right, Fin.append_right]
-      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).2.2 (w k)
+      exact (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).property.2 (w k)
   have hinner : exteriorPower.prodEquivDirectSum (i + j)
         (exteriorPowerCongr (i + j)
-          (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).1
+          (dividedPowerDifferentialsDividedPowerPolynomialEquiv (A := A) B W).val
           (exteriorPower.ιMulti (setIndexedDividedPowerPolynomialAlgebra B W) (i + j)
             (Fin.append
               (fun k ↦ dividedPowerDifferential (A := A)
@@ -444,10 +445,10 @@ public theorem completedDividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : 
       DirectSum.lof (setIndexedDividedPowerPolynomialAlgebra B W)
         {pq : ℕ × ℕ // pq.1 + pq.2 = i + j}
         (fun pq ↦ TensorProduct (setIndexedDividedPowerPolynomialAlgebra B W)
-          (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.1.1
+          (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.val.1
             (setIndexedDividedPowerPolynomialAlgebra B W ⊗[B]
               dividedPowerDifferentials (A := A) B.dividedPowers))
-          (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.1.2
+          (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.val.2
             (W →₀ setIndexedDividedPowerPolynomialAlgebra B W))) ⟨(i, j), rfl⟩
         (exteriorPower.ιMulti (setIndexedDividedPowerPolynomialAlgebra B W) i
             (fun k ↦ (1 : setIndexedDividedPowerPolynomialAlgebra B W) ⊗ₜ[B]
@@ -469,10 +470,10 @@ public theorem completedDividedPowerPolynomialFormsEquiv_wedge (i j : ℕ) (b : 
     (pAdicIdeal (A := setIndexedDividedPowerPolynomialAlgebra B W) p)
     (fun pq : {pq : ℕ × ℕ // pq.1 + pq.2 = i + j} ↦
       TensorProduct (setIndexedDividedPowerPolynomialAlgebra B W)
-        (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.1.1
+        (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.val.1
           (setIndexedDividedPowerPolynomialAlgebra B W ⊗[B]
             dividedPowerDifferentials (A := A) B.dividedPowers))
-        (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.1.2
+        (⋀[setIndexedDividedPowerPolynomialAlgebra B W]^pq.val.2
           (W →₀ setIndexedDividedPowerPolynomialAlgebra B W)))
     (⟨(i, j), rfl⟩ : {pq : ℕ × ℕ // pq.1 + pq.2 = i + j})
     (exteriorPower.ιMulti (setIndexedDividedPowerPolynomialAlgebra B W) i

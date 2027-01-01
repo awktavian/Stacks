@@ -59,28 +59,30 @@ include hτ eP in
 where `g_x` is the Frobenius element of the covering `C` at `x`. -/
 theorem perfectDerivedTrace_rationalPointStalkFrobenius_descentSheaf
     (s : rationalPoints (pullback.snd f (specAlgebraMap k k')))
-    [Finite (X.residueField ((s.1 ≫ pullback.fst f (specAlgebraMap k k'))
+    [Finite (X.residueField ((s.val ≫ pullback.fst f (specAlgebraMap k k'))
       (IsLocalRing.closedPoint k')))] (n : ℕ)
-    (hn : Fintype.card k' = Nat.card (X.residueField ((s.1 ≫ pullback.fst f (specAlgebraMap k k'))
+    (hn : Fintype.card k' = Nat.card (X.residueField ((s.val ≫ pullback.fst f (specAlgebraMap k k'))
       (IsLocalRing.closedPoint k'))) ^ n)
-    (a : (geometricPointAt X ((s.1 ≫ pullback.fst f (specAlgebraMap k k'))
+    (a : (geometricPointAt X ((s.val ≫ pullback.fst f (specAlgebraMap k k'))
       (IsLocalRing.closedPoint k'))).source ⟶ C.cover.left)
-    (ha : a ≫ C.cover.hom = (geometricPointAt X ((s.1 ≫ pullback.fst f (specAlgebraMap k k'))
+    (ha : a ≫ C.cover.hom = (geometricPointAt X ((s.val ≫ pullback.fst f (specAlgebraMap k k'))
       (IsLocalRing.closedPoint k'))).hom)
     (hperf : StacksDraft.Perfect.IsPerfect (DerivedCategory.Q.obj
-      (rationalPointStalkComplex.{u, 0} R kbar s.1 (baseChangeSingle R f k' P)))) :
+      (rationalPointStalkComplex.{u, 0} R kbar s.val (baseChangeSingle R f k' P)))) :
     perfectDerivedTrace R ⟨_, hperf⟩ (DerivedCategory.Q.map
-        (rationalPointStalkFrobenius.{u, 0} R kbar p qq hcard' s.1
+        (rationalPointStalkFrobenius.{u, 0} R kbar p qq hcard' s.val
           (baseChangeSingle R f k' P))) =
-      q R (τ (C.pointElement a ha (frobeniusPointHom X ((s.1 ≫ pullback.fst f (specAlgebraMap k k'))
+      q R (τ (C.pointElement a ha
+          (frobeniusPointHom X ((s.val ≫ pullback.fst f (specAlgebraMap k k'))
         (IsLocalRing.closedPoint k'))) ^ n)) := by
   let g := pullback.fst f (specAlgebraMap k k')
   let e0 : ((HomologicalComplex.single (EtaleModules.{u, 0} R X) (ComplexShape.up ℤ) 0).obj P).X 0 ≅
       C.descentSheaf.{u, 0, w, 0} R N ρ :=
     HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 P ≪≫ eP
-  obtain ⟨ε, hε⟩ := C.exists_stalk_inverseImage_geometricFrobenius g s.1 kbar p qq R N ρ hcard' n hn
+  obtain ⟨ε,
+      hε⟩ := C.exists_stalk_inverseImage_geometricFrobenius g s.val kbar p qq R N ρ hcard' n hn
     e0 a ha
-  refine perfectDerivedTrace_rationalPointStalkFrobenius_eq_q R kbar p qq hcard' s.1 _
+  refine perfectDerivedTrace_rationalPointStalkFrobenius_eq_q R kbar p qq hcard' s.val _
     (fun i hi => Functor.map_isZero _ (HomologicalComplex.isZero_single_obj_X _ _ _ _ hi))
     (ε.trans eN) _ (fun m => ?_) hperf
   exact (congrArg eN (hε m)).trans (hτ _ _)

@@ -44,6 +44,11 @@ modules on the site; it is not an `instance`, to keep a single path to that addi
 * [Stacks Project, Tag 06VP](https://stacks.math.columbia.edu/tag/06VP)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -138,11 +143,23 @@ kernels and cokernels of adequate modules being adequate. -/
 @[stacks 06VQ "(2)"]
 public theorem exact_ι_adequate :
     PreservesFiniteLimits (adequate.{u, u} B).ι ∧ PreservesFiniteColimits (adequate.{u, u} B).ι :=
-  let := abelian_adequate B
   let := adequate_isClosedUnderKernels.{u, u} B
   let := adequate_isClosedUnderCokernels.{u, u} B
+  let := adequate_isClosedUnderFiniteProducts.{u, u} B
   have := (adequate.{u, u} B).preservesKernels_ι
   have := (adequate.{u, u} B).preservesCokernels_ι
+  have : HasFiniteProducts (SheafOfModules.{u} B.structureSheaf) := inferInstance
+  have : HasFiniteProducts (adequate.{u, u} B).FullSubcategory := inferInstance
+  have : HasFiniteBiproducts (adequate.{u, u} B).FullSubcategory :=
+    HasFiniteBiproducts.of_hasFiniteProducts
+  have : HasFiniteCoproducts (adequate.{u, u} B).FullSubcategory :=
+    hasFiniteCoproducts_of_hasFiniteBiproducts _
+  have : HasBinaryBiproducts (adequate.{u, u} B).FullSubcategory := inferInstance
+  have : HasZeroObject (adequate.{u, u} B).FullSubcategory := inferInstance
+  have : HasCoequalizers (adequate.{u, u} B).FullSubcategory :=
+    Preadditive.hasCoequalizers_of_hasCokernels
+  have : HasEqualizers (adequate.{u, u} B).FullSubcategory :=
+    Preadditive.hasEqualizers_of_hasKernels
   ⟨Functor.preservesFiniteLimits_of_preservesKernels _,
     Functor.preservesFiniteColimits_of_preservesCokernels _⟩
 

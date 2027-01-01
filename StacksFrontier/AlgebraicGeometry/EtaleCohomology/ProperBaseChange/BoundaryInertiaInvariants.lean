@@ -69,18 +69,19 @@ def smallEtalePushforwardIsoInverseImageOfIso {P Q : Scheme.{u}} (e : P ≅ Q) :
 /-- **Inverse image on Mathlib's small étale site, read on the bounded site, is inverse image
 there.** -/
 def sheafEquivInverseInverseImageIso (B : BigEtaleSite.{u}) {T X : B.Scheme} (g : T ⟶ X)
-    (G : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))) :
-    (SmallEtale.sheafEquiv B T.1 T.2 (Type (u + 1))).inverse.obj
+    (G : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))) :
+    (SmallEtale.sheafEquiv B T.obj T.property (Type (u + 1))).inverse.obj
         ((smallEtaleInverseImage.{u, 0} (B.inclusion.map g)).obj
-          ((SmallEtale.sheafEquiv B X.1 X.2 (Type (u + 1))).functor.obj G)) ≅
+          ((SmallEtale.sheafEquiv B X.obj X.property (Type (u + 1))).functor.obj G)) ≅
       ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPullback (Type (u + 1))
-        (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B T.1 T.2)).obj G :=
-  (SmallEtale.sheafEquiv B T.1 T.2 (Type (u + 1))).inverse.mapIso
+        (SmallEtale.topology B X.obj X.property) (SmallEtale.topology B T.obj T.property)).obj G :=
+  (SmallEtale.sheafEquiv B T.obj T.property (Type (u + 1))).inverse.mapIso
       ((SmallEtale.sheafEquivPullbackBaseChangeIso B g (Type (u + 1))
         (smallEtaleInverseImageAdjunction.{u, 0} (B.inclusion.map g))
         ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafAdjunctionContinuous (Type (u + 1))
-          (SmallEtale.topology B X.1 X.2) (SmallEtale.topology B T.1 T.2))).app G) ≪≫
-    ((SmallEtale.sheafEquiv B T.1 T.2 (Type (u + 1))).unitIso.app _).symm
+          (SmallEtale.topology B X.obj X.property)
+              (SmallEtale.topology B T.obj T.property))).app G) ≪≫
+    ((SmallEtale.sheafEquiv B T.obj T.property (Type (u + 1))).unitIso.app _).symm
 
 /-- Galois-fixed stalk elements are transported along an isomorphism of sheaves. -/
 def etaleStalkGaloisFixedPointsEquivOfIso (B : BigEtaleSite.{u}) (K : Type u) [Field K]
@@ -110,15 +111,15 @@ projection. For a geometric point `t̄` of `Spec K` over which every Galois auto
 an automorphism `Spec τ` of `t̄`, and a path `p` from `g(t̄)` to `x̄`, the stalk of `j_* F` at `s`
 is the set of `v ∈ M_G` fixed by every element `p_*(Spec τ)` of `π₁(U, x̄)`. -/
 theorem nonempty_directImageStalkEquivInertiaInvariants (B' : BigEtaleSite.{u}) (U : B'.Scheme)
-    [ConnectedSpace U.1] (x : GeometricPoint U.1) (j : U.1 ⟶ S) [QuasiCompact j]
+    [ConnectedSpace U.obj] (x : GeometricPoint U.obj) (j : U.obj ⟶ S) [QuasiCompact j]
     [QuasiSeparated j]
     (G : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B' U.1 U.2)).FullSubcategory)
+      (SmallEtale.topology B' U.obj U.property)).FullSubcategory)
     (K : Type u) [Field K] (e : pullback j (strictHenselizationToBase B S hS s) ≅ Spec (.of K))
     (hK : B'.Contains (Spec (.of K))) (g : B'.obj (Spec (.of K)) hK ⟶ U)
     (hg : B'.inclusion.map g = e.inv ≫ pullback.fst j (strictHenselizationToBase B S hS s))
     (t : GeometricPoint (Spec (.of K)))
-    (p : finiteEtaleFiberFunctor (X := U.1) (t.map (B'.inclusion.map g)) ≅
+    (p : finiteEtaleFiberFunctor (X := U.obj) (t.map (B'.inclusion.map g)) ≅
       finiteEtaleFiberFunctor x)
     (hext : ∀ σ : GeometricPoint.absoluteGaloisGroup t,
       ∃ (τ : Gal(t.residueField / (Spec (.of K)).residueField (t.hom default)))
@@ -128,8 +129,8 @@ theorem nonempty_directImageStalkEquivInertiaInvariants (B' : BigEtaleSite.{u}) 
         α.hom ≫ t.hom = t.hom) :
     Nonempty ((pointSmallEtale s.hom).sheafFiber.obj
         (((smallEtaleBaseChange j).sheafPushforwardContinuous (Type (u + 1))
-          (smallEtaleTopology S) (smallEtaleTopology U.1)).obj
-          ((SmallEtale.sheafEquiv B' U.1 U.2 (Type (u + 1))).functor.obj G.obj)) ≃
+          (smallEtaleTopology S) (smallEtaleTopology U.obj)).obj
+          ((SmallEtale.sheafEquiv B' U.obj U.property (Type (u + 1))).functor.obj G.obj)) ≃
       { v : ((canonicalFiniteLocallyConstantSetsEquivalence B' U x).functor.obj G).obj.obj.obj.V //
         ∀ (σ : GeometricPoint.absoluteGaloisGroup t)
           (τ : Gal(t.residueField / (Spec (.of K)).residueField (t.hom default)))
@@ -139,10 +140,10 @@ theorem nonempty_directImageStalkEquivInertiaInvariants (B' : BigEtaleSite.{u}) 
           (hαt : α.hom ≫ t.hom = t.hom),
           ((canonicalFiniteLocallyConstantSetsEquivalence B' U x).functor.obj G).obj.obj.obj.ρ
             (etaleFundamentalGroupMulEquiv p
-              (GeometricPoint.sourceAutElement (S := U.1) (t.map (B'.inclusion.map g)) α (by
+              (GeometricPoint.sourceAutElement (S := U.obj) (t.map (B'.inclusion.map g)) α (by
                 change α.hom ≫ t.hom ≫ _ = t.hom ≫ _
                 rw [← Category.assoc, hαt]))) v = v }) := by
-  let F := (SmallEtale.sheafEquiv B' U.1 U.2 (Type (u + 1))).functor.obj G.obj
+  let F := (SmallEtale.sheafEquiv B' U.obj U.property (Type (u + 1))).functor.obj G.obj
   obtain ⟨e1⟩ := nonempty_directImageStalkEquivGaloisFixedPoints B S hS s j F K e B' hK t
   let I : (SmallEtale.sheafEquiv B' (Spec (.of K)) hK (Type (u + 1))).inverse.obj
         (((smallEtaleBaseChange e.hom).sheafPushforwardContinuous (Type (u + 1))
@@ -151,7 +152,7 @@ theorem nonempty_directImageStalkEquivInertiaInvariants (B' : BigEtaleSite.{u}) 
           ((smallEtaleInverseImage.{u, 0}
             (pullback.fst j (strictHenselizationToBase B S hS s))).obj F)) ≅
       ((AlgebraicGeometry.smallEtaleBaseChange B' g).sheafPullback (Type (u + 1))
-        (SmallEtale.topology B' U.1 U.2)
+        (SmallEtale.topology B' U.obj U.property)
         (SmallEtale.topology B' (Spec (.of K)) hK)).obj G.obj :=
     (SmallEtale.sheafEquiv B' (Spec (.of K)) hK (Type (u + 1))).inverse.mapIso
         ((smallEtalePushforwardIsoInverseImageOfIso.{u, 0} e).app _ ≪≫
@@ -172,21 +173,22 @@ theorem nonempty_directImageStalkEquivInertiaInvariants (B' : BigEtaleSite.{u}) 
 /-- `Stacks.EtaleCohomology.nonempty_directImageStalkEquivInertiaInvariants` for an algebraic
 geometric point `t̄` of `Spec K`, over which every Galois automorphism lifts. -/
 theorem nonempty_directImageStalkEquivInertiaInvariants_of_isAlgebraic (B' : BigEtaleSite.{u})
-    (U : B'.Scheme) [ConnectedSpace U.1] (x : GeometricPoint U.1) (j : U.1 ⟶ S) [QuasiCompact j]
+    (U : B'.Scheme) [ConnectedSpace U.obj] (x : GeometricPoint U.obj) (j : U.obj ⟶
+        S) [QuasiCompact j]
     [QuasiSeparated j]
     (G : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-      (SmallEtale.topology B' U.1 U.2)).FullSubcategory)
+      (SmallEtale.topology B' U.obj U.property)).FullSubcategory)
     (K : Type u) [Field K] (e : pullback j (strictHenselizationToBase B S hS s) ≅ Spec (.of K))
     (hK : B'.Contains (Spec (.of K))) (g : B'.obj (Spec (.of K)) hK ⟶ U)
     (hg : B'.inclusion.map g = e.inv ≫ pullback.fst j (strictHenselizationToBase B S hS s))
     (t : GeometricPoint (Spec (.of K)))
-    (p : finiteEtaleFiberFunctor (X := U.1) (t.map (B'.inclusion.map g)) ≅
+    (p : finiteEtaleFiberFunctor (X := U.obj) (t.map (B'.inclusion.map g)) ≅
       finiteEtaleFiberFunctor x)
     (ht : t.IsAlgebraic) :
     Nonempty ((pointSmallEtale s.hom).sheafFiber.obj
         (((smallEtaleBaseChange j).sheafPushforwardContinuous (Type (u + 1))
-          (smallEtaleTopology S) (smallEtaleTopology U.1)).obj
-          ((SmallEtale.sheafEquiv B' U.1 U.2 (Type (u + 1))).functor.obj G.obj)) ≃
+          (smallEtaleTopology S) (smallEtaleTopology U.obj)).obj
+          ((SmallEtale.sheafEquiv B' U.obj U.property (Type (u + 1))).functor.obj G.obj)) ≃
       { v : ((canonicalFiniteLocallyConstantSetsEquivalence B' U x).functor.obj G).obj.obj.obj.V //
         ∀ (σ : GeometricPoint.absoluteGaloisGroup t)
           (τ : Gal(t.residueField / (Spec (.of K)).residueField (t.hom default)))
@@ -196,7 +198,7 @@ theorem nonempty_directImageStalkEquivInertiaInvariants_of_isAlgebraic (B' : Big
           (hαt : α.hom ≫ t.hom = t.hom),
           ((canonicalFiniteLocallyConstantSetsEquivalence B' U x).functor.obj G).obj.obj.obj.ρ
             (etaleFundamentalGroupMulEquiv p
-              (GeometricPoint.sourceAutElement (S := U.1) (t.map (B'.inclusion.map g)) α (by
+              (GeometricPoint.sourceAutElement (S := U.obj) (t.map (B'.inclusion.map g)) α (by
                 change α.hom ≫ t.hom ≫ _ = t.hom ≫ _
                 rw [← Category.assoc, hαt]))) v = v }) :=
   nonempty_directImageStalkEquivInertiaInvariants B S hS s B' U x j G K e hK g hg t p
@@ -214,8 +216,8 @@ theorem exists_directImageStalkEquivInertiaInvariants_localizationAway [Irreduci
     [IsNoetherianRing ↥(S.presheaf.stalk (s.hom (IsLocalRing.closedPoint s.residueField)))]
     [IsDomain ↥(S.presheaf.stalk (s.hom (IsLocalRing.closedPoint s.residueField)))]
     [IsDiscreteValuationRing ↥(S.presheaf.stalk (s.hom (IsLocalRing.closedPoint s.residueField)))]
-    (B' : BigEtaleSite.{u}) (U : B'.Scheme) [ConnectedSpace U.1] (x : GeometricPoint U.1)
-    (j : U.1 ⟶ S) [IsOpenImmersion j] [QuasiCompact j] [Nonempty U.1]
+    (B' : BigEtaleSite.{u}) (U : B'.Scheme) [ConnectedSpace U.obj] (x : GeometricPoint U.obj)
+    (j : U.obj ⟶ S) [IsOpenImmersion j] [QuasiCompact j] [Nonempty U.obj]
     (hx : s.hom (IsLocalRing.closedPoint s.residueField) ∉ Set.range j) :
     ∃ (ϖ : ↥(etaleLocalRing B S hS s)) (_ : Irreducible ϖ) (hK : IsField (Localization.Away ϖ)),
       letI : Field (Localization.Away ϖ) := hK.toField
@@ -224,17 +226,17 @@ theorem exists_directImageStalkEquivInertiaInvariants_localizationAway [Irreduci
         e.hom ≫ Spec.map (CommRingCat.ofHom (algebraMap _ (Localization.Away ϖ))) =
             pullback.snd j (strictHenselizationToBase B S hS s) ∧
         ∀ (G : (isFiniteLocallyConstantSetSheaf.{u, u + 1, u + 1}
-              (SmallEtale.topology B' U.1 U.2)).FullSubcategory)
+              (SmallEtale.topology B' U.obj U.property)).FullSubcategory)
           (hK' : B'.Contains (Spec (.of (Localization.Away ϖ))))
           (g : B'.obj (Spec (.of (Localization.Away ϖ))) hK' ⟶ U)
           (_ : B'.inclusion.map g = e.inv ≫ pullback.fst j (strictHenselizationToBase B S hS s))
           (t : GeometricPoint (Spec (.of (Localization.Away ϖ)))) (_ : t.IsAlgebraic)
-          (p : finiteEtaleFiberFunctor (X := U.1) (t.map (B'.inclusion.map g)) ≅
+          (p : finiteEtaleFiberFunctor (X := U.obj) (t.map (B'.inclusion.map g)) ≅
             finiteEtaleFiberFunctor x),
           Nonempty ((pointSmallEtale s.hom).sheafFiber.obj
               (((smallEtaleBaseChange j).sheafPushforwardContinuous (Type (u + 1))
-                (smallEtaleTopology S) (smallEtaleTopology U.1)).obj
-                ((SmallEtale.sheafEquiv B' U.1 U.2 (Type (u + 1))).functor.obj G.obj)) ≃
+                (smallEtaleTopology S) (smallEtaleTopology U.obj)).obj
+                ((SmallEtale.sheafEquiv B' U.obj U.property (Type (u + 1))).functor.obj G.obj)) ≃
             { v : ((canonicalFiniteLocallyConstantSetsEquivalence B' U x).functor.obj
                   G).obj.obj.obj.V //
               ∀ (σ : GeometricPoint.absoluteGaloisGroup t)
@@ -247,14 +249,14 @@ theorem exists_directImageStalkEquivInertiaInvariants_localizationAway [Irreduci
                 ((canonicalFiniteLocallyConstantSetsEquivalence B' U x).functor.obj
                     G).obj.obj.obj.ρ
                   (etaleFundamentalGroupMulEquiv p
-                    (GeometricPoint.sourceAutElement (S := U.1) (t.map (B'.inclusion.map g)) α
+                    (GeometricPoint.sourceAutElement (S := U.obj) (t.map (B'.inclusion.map g)) α
                       (by
                         change α.hom ≫ t.hom ≫ _ = t.hom ≫ _
                         rw [← Category.assoc, hαt]))) v = v }) := by
   obtain ⟨hdom, hdvr⟩ := isDomain_and_isDiscreteValuationRing_etaleLocalRing B S hS s
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible ↥(etaleLocalRing B S hS s)
   have hgen := strictHenselizationToBase_bot_mem B S hS s j.opensRange
-    ⟨j (Classical.arbitrary U.1), Classical.arbitrary U.1, rfl⟩
+    ⟨j (Classical.arbitrary U.obj), Classical.arbitrary U.obj, rfl⟩
   obtain ⟨e, he⟩ := exists_pullback_iso_spec_away_of_isDiscreteValuationRing
     ↥(etaleLocalRing B S hS s) hϖ j (strictHenselizationToBase B S hS s) hgen
     (by rwa [strictHenselizationToBase_closedPoint])

@@ -66,7 +66,8 @@ submodule of `𝓖` annihilated by the ideal cutting out `Z`. -/
 @[stacks 04CL "the functor `i^!`"]
 def quasicoherentRightAdjointOfClosedImmersion (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom) :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2 :=
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property :=
   quasicoherentRightAdjoint B S hS i hi (quasicoherentDirectImageEquivalence B S hS i hi)
 
 /-- **Stacks 04CL**, the adjunction `i_* ⊣ i^!` exhibiting

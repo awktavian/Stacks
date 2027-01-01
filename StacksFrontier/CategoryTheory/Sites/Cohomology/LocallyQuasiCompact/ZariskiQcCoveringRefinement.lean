@@ -153,14 +153,14 @@ theorem exists_properMap_zariskiRefinement_of_compactFamily {U V : S.category} (
   let _ (i : Fin n) : CompactSpace (E i) := isCompact_iff_compactSpace.mp (hK i)
   let Z := Σ i, E i
   let ai (i : Fin n) : C(E i, U.obj) :=
-    ⟨fun z => r i z, (r i).hom.hom.hom.continuous.comp continuous_subtype_val⟩
+    ⟨fun z => r i z, (r i).hom.hom.hom.continuous.comp continuous_subtypeVal⟩
   have hlt (i : Fin n) : Cardinal.mk (E i) < S.qcSite.cutoff :=
-    (Cardinal.mk_subtype_le (K i)).trans_lt (D i).property
+    (Cardinal.mk_set_le (K i)).trans_lt (D i).property
   let a : C(Z, U.obj) := ⟨fun z => ai z.1 z.2, continuous_sigma fun i => (ai i).continuous⟩
   let v' : C(V.obj, U.obj) := v.hom.hom.hom
   let W : S.category := eqSubtypeObj S U V v' a (lt_cutoff_sigma S E hlt)
   let f : W ⟶ V := ofContinuousMap S ⟨fun p => (p : V.obj × Z).1,
-    continuous_fst.comp continuous_subtype_val⟩
+    continuous_fst.comp continuous_subtypeVal⟩
   have hp : IsProperMap (f : W.obj → V.obj) :=
     isProperMap_subtype_fst v'.continuous a.continuous.isProperMap
   have hs : Function.Surjective (f : W.obj → V.obj) := fun y =>
@@ -169,7 +169,8 @@ theorem exists_properMap_zariskiRefinement_of_compactFamily {U V : S.category} (
   refine ⟨W, f, hp, singleton_mem_qcPretopology_of_properMap_surjective S f hp hs, ?_⟩
   let B (i : Fin n) : S.category := eqSubtypeObj S U V v' (ai i) (hlt i)
   let t (i : Fin n) : B i ⟶ W :=
-    ofContinuousMap S ⟨fun p => ⟨((p : V.obj × E i).1, ⟨i, (p : V.obj × E i).2⟩), p.2⟩, by fun_prop⟩
+    ofContinuousMap S ⟨fun p => ⟨((p : V.obj × E i).1, ⟨i, (p : V.obj × E i).2⟩), p.property⟩,
+        by fun_prop⟩
   refine ⟨Presieve.ofArrows B t, mem_zariskiPrecoverage_ofArrows S B t
     (fun i => Set.restrictPreimage_isOpenEmbedding {p : V.obj × Z | v' p.1 = a p.2}
       (Topology.IsOpenEmbedding.id.prodMap Topology.IsOpenEmbedding.sigmaMk))
@@ -179,7 +180,7 @@ theorem exists_properMap_zariskiRefinement_of_compactFamily {U V : S.category} (
     (show K i from (p : V.obj × E i).2).val, by fun_prop⟩
   refine ⟨D i, k, r i, Presieve.ofArrows.mk i, ?_⟩
   ext p
-  exact p.2.symm
+  exact p.property.symm
 
 /-- Every point of `U` has an open neighbourhood `V` over which the given quasi-compact covering is
 refined by a proper quasi-compact covering of `V` followed by a Zariski covering. -/
@@ -193,12 +194,12 @@ theorem exists_zariskiNeighbourhood_properMap_refinement {U : S.category} (R : P
   obtain ⟨s, K, hc, hn⟩ := S.qcSite.covering_is_qc R hR x
   obtain ⟨O, hOsub, hOopen, hx⟩ := mem_nhds_iff.mp hn
   let O' : Opens U.obj := ⟨O, hOopen⟩
-  let V := ((S.opensToSlice U).1.obj O').left
-  let v : V ⟶ U := ((S.opensToSlice U).1.obj O').hom
-  obtain ⟨he, hrange⟩ := (S.opensToSlice U).2 O'
+  let V := ((S.opensToSlice U).val.obj O').left
+  let v : V ⟶ U := ((S.opensToSlice U).val.obj O').hom
+  obtain ⟨he, hrange⟩ := (S.opensToSlice U).property O'
   refine ⟨V, v, he, hrange.symm.subset hx, ?_⟩
   let e : Fin (Fintype.card s) ≃ s := (Fintype.equivFin s).symm
-  let idx (i : Fin (Fintype.card s)) := (e i).1
+  let idx (i : Fin (Fintype.card s)) := (e i).val
   let D (i : Fin (Fintype.card s)) := R.preZeroHypercover.X (idx i)
   let r (i : Fin (Fintype.card s)) : D i ⟶ U := R.preZeroHypercover.f (idx i)
   have hcover : ∀ y : V.obj, ∃ i z, z ∈ K (idx i) ∧ r i z = v y := by
@@ -210,10 +211,10 @@ theorem exists_zariskiNeighbourhood_properMap_refinement {U : S.category} (R : P
     exact ⟨i, z, hz, heq⟩
   obtain ⟨W, f, hp, hq, T, ht, hf⟩ :=
     exists_properMap_zariskiRefinement_of_compactFamily S v D r
-      (fun i => K (idx i)) (fun i => hc _ (e i).2) hcover
+      (fun i => K (idx i)) (fun i => hc _ (e i).property) hcover
   refine ⟨W, f, hp, hq, T, ht, fun A g hg => ?_⟩
   obtain ⟨B, k, b, ⟨i⟩, hcomm⟩ := hf hg
-  exact ⟨_, k, _, (idx i).2, hcomm⟩
+  exact ⟨_, k, _, (idx i).property, hcomm⟩
 
 /-- **Stacks 0EZI**, the covering-refinement condition. Every quasi-compact covering `R` of an
 object `U` of the site is refined in three stages: a Zariski covering `Q` of `U`, then over each

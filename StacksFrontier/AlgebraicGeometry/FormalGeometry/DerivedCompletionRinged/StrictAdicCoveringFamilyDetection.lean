@@ -65,6 +65,8 @@ statement below is the input to that one, not a corollary of it.
 * [Stacks Project, Tag 01SB](https://stacks.math.columbia.edu/tag/01SB)
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.additive_restrictModulesToSlice
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

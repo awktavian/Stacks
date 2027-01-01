@@ -35,6 +35,8 @@ can be tested on the slices of `C`, before transport to the iterated slices.
   restriction with the isomorphisms attached to the overlaps is inherited by its restrictions.
 -/
 
+attribute [local instance] AlgebraicGeometry.RingedSite.derivedIteratedSliceTransport_isEquivalence
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

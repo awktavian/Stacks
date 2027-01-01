@@ -125,11 +125,11 @@ ideal sheaf datum restricts by `AlgebraicGeometry.Scheme.IdealSheafData.map_idea
 Only these two clauses of the chart data of [Stacks, Tag 0ESU] restrict so cheaply — no flatness
 is involved — and they are all that the local finiteness of the two filtrations needs. -/
 theorem exists_forall_ideal_eq_span_and_eq_top_of_le {D : ℕ → X.IdealSheafData}
-    {V : X.affineOpens} {m : ℕ} {e : ℕ → Γ(X, V.1)}
+    {V : X.affineOpens} {m : ℕ} {e : ℕ → Γ(X, V.val)}
     (hlow : ∀ j, j + 1 ≤ m → (D j).ideal V = Ideal.span {e (j + 1)})
     (htop : ∀ j, m ≤ j → (D j).ideal V = ⊤)
-    {U : X.affineOpens} (h : U.1 ≤ V.1) :
-    ∃ e' : ℕ → Γ(X, U.1),
+    {U : X.affineOpens} (h : U.val ≤ V.val) :
+    ∃ e' : ℕ → Γ(X, U.val),
       (∀ j, j + 1 ≤ m → (D j).ideal U = Ideal.span {e' (j + 1)}) ∧
       (∀ j, m ≤ j → (D j).ideal U = ⊤) := by
   refine ⟨fun k => (X.presheaf.map (homOfLE h).op).hom (e k), fun j hj => ?_, fun j hj => ?_⟩
@@ -148,26 +148,26 @@ The chart hypothesis gives an affine open `V` around the point; a basic open `D(
 `AlgebraicGeometry.Scheme.IdealSheafData.map_ideal_basicOpen` and the nonzerodivisors by
 `IsLocalization.map_nonZeroDivisors_le`, since `Γ(X, D(g))` is a localization of `Γ(X, V)`. -/
 theorem exists_affineOpen_le_chart {D : ℕ → X.IdealSheafData} (F : X.Modules)
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ m → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, m ≤ j → (D j).ideal V = ⊤) ∧
-      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.1)) ∧
+      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.val)) ∧
       (∀ j, m < j → IsUnit (e j)) ∧
       (∀ k : ℕ, (fittingIdeal F (k : ℤ)).ideal V =
         ∏ j ∈ Finset.Icc (k + 1) m, Ideal.span {e j} ^ (j - k)))
     (B : X.Opens) {x : X} (hxB : x ∈ B) :
-    ∃ W : X.affineOpens, W.1 ≤ B ∧ x ∈ (W.1 : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, W.1)),
+    ∃ W : X.affineOpens, W.val ≤ B ∧ x ∈ (W.val : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, W.val)),
       (∀ j, j + 1 ≤ m → (D j).ideal W = Ideal.span {e (j + 1)}) ∧
       (∀ j, m ≤ j → (D j).ideal W = ⊤) ∧
-      (∀ j, e j ∈ nonZeroDivisors Γ(X, W.1)) ∧
+      (∀ j, e j ∈ nonZeroDivisors Γ(X, W.val)) ∧
       (∀ j, m < j → IsUnit (e j)) ∧
       (∀ k : ℕ, (fittingIdeal F (k : ℤ)).ideal W =
         ∏ j ∈ Finset.Icc (k + 1) m, Ideal.span {e j} ^ (j - k)) := by
   classical
   obtain ⟨V, hxV, m, e, hlow, htop, hmem, hunit, hprod⟩ := hchart x
-  obtain ⟨g, hgB, hxg⟩ := V.2.exists_basicOpen_le (⟨x, hxB⟩ : B) hxV
+  obtain ⟨g, hgB, hxg⟩ := V.property.exists_basicOpen_le (⟨x, hxB⟩ : B) hxV
   set φ := (X.presheaf.map (homOfLE (X.basicOpen_le g)).op).hom with hφ
-  have hres : IsLocalization.Away g Γ(X, X.basicOpen g) := V.2.isLocalization_basicOpen g
+  have hres : IsLocalization.Away g Γ(X, X.basicOpen g) := V.property.isLocalization_basicOpen g
   refine ⟨X.affineBasicOpen g, hgB, hxg, m, fun j => φ (e j), fun j hj => ?_, fun j hj => ?_,
     fun j => ?_, fun j hj => (hunit j hj).map _, fun k => ?_⟩
   · rw [← (D j).map_ideal_basicOpen V g, hlow j hj, Ideal.map_span, Set.image_singleton]
@@ -195,10 +195,10 @@ The ring-level statement is `Stacks.FittingFiltration.incr_zero_eq_bot`: the pro
 of a section is a local condition. -/
 theorem fittingIncr_zero_eq_bot {D : ℕ → X.IdealSheafData} (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (hD : IsLocallyFiniteFamily D)
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ m → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, m ≤ j → (D j).ideal V = ⊤) ∧
-      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.1)) ∧
+      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.val)) ∧
       (∀ j, m < j → IsUnit (e j)) ∧
       (∀ k : ℕ, (fittingIdeal F (k : ℤ)).ideal V =
         ∏ j ∈ Finset.Icc (k + 1) m, Ideal.span {e j} ^ (j - k))) :
@@ -209,15 +209,15 @@ theorem fittingIncr_zero_eq_bot {D : ℕ → X.IdealSheafData} (F : X.Modules)
   refine mem_submodule_of_locally_mem (⊥ : F.Submodule) U s fun x hx => ?_
   obtain ⟨W, hWU, hxW, m, e, hlow, htop, hmem, hunit, hprod⟩ :=
     exists_affineOpen_le_chart F hchart U hx
-  have : Module.Finite Γ(X, W.1) Γ(F, W.1) := moduleFinite_sections_on_affine F W.1 W.2
-  have hbot : sectionsSubmodule (fittingIncr D F 0) W.1 = ⊥ := by
+  have : Module.Finite Γ(X, W.val) Γ(F, W.val) := moduleFinite_sections_on_affine F W.val W.property
+  have hbot : sectionsSubmodule (fittingIncr D F 0) W.val = ⊥ := by
     rw [sectionsSubmodule_fittingIncr hD W hlow htop 0]
     exact incr_zero_eq_bot hmem hunit fun k =>
       (fittingIdeal_ideal F (k : ℤ) W).symm.trans (hprod k)
-  refine ⟨W.1, hWU, hxW, ?_⟩
+  refine ⟨W.val, hWU, hxW, ?_⟩
   rw [SheafOfModules.Submodule.bot_obj]
   have hmemW : (ConcreteCategory.hom (F.val.map (homOfLE hWU).op)) s ∈
-      sectionsSubmodule (fittingIncr D F 0) W.1 :=
+      sectionsSubmodule (fittingIncr D F 0) W.val :=
     val_map_mem_submodule (fittingIncr D F 0) (homOfLE hWU).op hs
   exact hbot.le hmemW
 
@@ -231,25 +231,25 @@ every section over every affine open is everything, by
 `AlgebraicGeometry.sheafSubmodule_eq_top_of_affine`. -/
 theorem fittingDecr_one_eq_top {D : ℕ → X.IdealSheafData} (F : X.Modules)
     [F.IsQuasicoherent] [F.IsFiniteType] (hD : IsLocallyFiniteFamily D)
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ m → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, m ≤ j → (D j).ideal V = ⊤) ∧
-      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.1)) ∧
+      (∀ j, e j ∈ nonZeroDivisors Γ(X, V.val)) ∧
       (∀ j, m < j → IsUnit (e j)) ∧
       (∀ k : ℕ, (fittingIdeal F (k : ℤ)).ideal V =
         ∏ j ∈ Finset.Icc (k + 1) m, Ideal.span {e j} ^ (j - k))) :
     fittingDecr D F 1 = ⊤ := by
   refine sheafSubmodule_eq_top_of_affine _ fun U => ?_
   intro s _
-  refine mem_submodule_of_locally_mem (fittingDecr D F 1) U.1 s fun x hx => ?_
+  refine mem_submodule_of_locally_mem (fittingDecr D F 1) U.val s fun x hx => ?_
   obtain ⟨W, hWU, hxW, m, e, hlow, htop, hmem, hunit, hprod⟩ :=
-    exists_affineOpen_le_chart F hchart U.1 hx
-  have : Module.Finite Γ(X, W.1) Γ(F, W.1) := moduleFinite_sections_on_affine F W.1 W.2
-  have htopW : sectionsSubmodule (fittingDecr D F 1) W.1 = ⊤ := by
+    exists_affineOpen_le_chart F hchart U.val hx
+  have : Module.Finite Γ(X, W.val) Γ(F, W.val) := moduleFinite_sections_on_affine F W.val W.property
+  have htopW : sectionsSubmodule (fittingDecr D F 1) W.val = ⊤ := by
     rw [show (1 : ℕ) = 0 + 1 from rfl, sectionsSubmodule_fittingDecr hD W hlow htop 0]
     exact decr_one_eq_top hmem hunit fun k =>
       (fittingIdeal_ideal F (k : ℤ) W).symm.trans (hprod k)
-  exact ⟨W.1, hWU, hxW, htopW.ge Submodule.mem_top⟩
+  exact ⟨W.val, hWU, hxW, htopW.ge Submodule.mem_top⟩
 
 /-! ### Local finiteness -/
 
@@ -261,15 +261,15 @@ theorem isZero_pullback_asModules_of_forall_obj_eq_bot {F : X.Modules} (N : F.Su
     IsZero ((Scheme.Modules.pullback O.ι).obj N.asModules) := by
   refine Stacks.AlgebraicGeometry.FlatPullbackStalk.isZero_pullback_of_forall_isZero_stalk
     O.ι N.asModules fun z => ?_
-  have hz : (O.ι z : X) ∈ O := z.2
+  have hz : (O.ι z : X) ∈ O := z.property
   have key : ∀ t : ToType ((N.asModules : X.Modules).presheaf.stalk (O.ι z)), t = 0 := by
     intro t
     obtain ⟨U, hxU, s, hs⟩ :=
       TopCat.Presheaf.exists_germ_eq (N.asModules : X.Modules).presheaf t
     have hzW : (O.ι z : X) ∈ U ⊓ O := ⟨hxU, hz⟩
     have hsub : Subsingleton Γ((N.asModules : X.Modules), U ⊓ O) := by
-      have h0 (a : Γ((N.asModules : X.Modules), U ⊓ O)) : a.1 = 0 :=
-        (_root_.Submodule.mem_bot _).1 ((hN (U ⊓ O) inf_le_right).le a.2)
+      have h0 (a : Γ((N.asModules : X.Modules), U ⊓ O)) : a.val = 0 :=
+        (_root_.Submodule.mem_bot _).1 ((hN (U ⊓ O) inf_le_right).le a.property)
       exact ⟨fun a b => Subtype.ext ((h0 a).trans (h0 b).symm)⟩
     have hres : (ConcreteCategory.hom ((N.asModules : X.Modules).presheaf.map
         (homOfLE (inf_le_left : U ⊓ O ≤ U)).op)) s = 0 := hsub.elim _ _
@@ -293,7 +293,7 @@ everything on the affine opens of `V` has vanishing stalks on `V`, by
 `Stacks.SheafOfModules.subsingleton_stalk_cokernel_submodule_ι`. -/
 theorem exists_isZero_pullback_cokernel_fittingIncr {D : ℕ → X.IdealSheafData} (F : X.Modules)
     [F.IsQuasicoherent] (hD : IsLocallyFiniteFamily D)
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ m → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, m ≤ j → (D j).ideal V = ⊤))
     (x : X) :
@@ -301,18 +301,18 @@ theorem exists_isZero_pullback_cokernel_fittingIncr {D : ℕ → X.IdealSheafDat
       IsZero ((Scheme.Modules.pullback V.ι).obj
         (cokernel (C := X.Modules) (fittingIncr D F n).ι)) := by
   obtain ⟨V, hxV, m, e, hlow, htop⟩ := hchart x
-  refine ⟨V.1, hxV, m, fun n hn => ?_⟩
-  have hall : ∀ U : X.affineOpens, U.1 ≤ V.1 →
-      (fittingIncr D F n).toSubmodule.obj (op U.1) = ⊤ := by
+  refine ⟨V.val, hxV, m, fun n hn => ?_⟩
+  have hall : ∀ U : X.affineOpens, U.val ≤ V.val →
+      (fittingIncr D F n).toSubmodule.obj (op U.val) = ⊤ := by
     intro U hU
     obtain ⟨e', hlow', htop'⟩ := exists_forall_ideal_eq_span_and_eq_top_of_le hlow htop hU
-    change sectionsSubmodule (fittingIncr D F n) U.1 = ⊤
+    change sectionsSubmodule (fittingIncr D F n) U.val = ⊤
     rw [sectionsSubmodule_fittingIncr hD U hlow' htop' n]
     exact incr_eq_top _ hn
   refine Stacks.AlgebraicGeometry.FlatPullbackStalk.isZero_pullback_of_forall_isZero_stalk
-    V.1.ι _ fun z => ?_
+    V.val.ι _ fun z => ?_
   have := Stacks.SheafOfModules.subsingleton_stalk_cokernel_submodule_ι
-    (fittingIncr D F n) hall (x := (V.1.ι z : X)) z.2
+    (fittingIncr D F n) hall (x := (V.val.ι z : X)) z.property
   exact AddCommGrpCat.isZero_of_subsingleton _
 
 /-- **Stacks Project, Tag 0ESU: the decreasing filtration is locally separated.** Around every
@@ -326,22 +326,22 @@ filtration being quasi-coherent. -/
 theorem exists_isZero_pullback_fittingDecr {D : ℕ → X.IdealSheafData} (F : X.Modules)
     [F.IsQuasicoherent] (hD : IsLocallyFiniteFamily D)
     (hcart : ∀ j, IsEffectiveCartierDivisor (D j))
-    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.1 : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.1)),
+    (hchart : ∀ x : X, ∃ V : X.affineOpens, x ∈ (V.val : Set X) ∧ ∃ (m : ℕ) (e : ℕ → Γ(X, V.val)),
       (∀ j, j + 1 ≤ m → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
       (∀ j, m ≤ j → (D j).ideal V = ⊤))
     (x : X) :
     ∃ V : X.Opens, x ∈ (V : Set X) ∧ ∃ m : ℕ, ∀ n ≥ m,
       IsZero ((Scheme.Modules.pullback V.ι).obj (fittingDecr D F n).asModules) := by
   obtain ⟨V, hxV, m, e, hlow, htop⟩ := hchart x
-  refine ⟨V.1, hxV, m + 1, fun n hn => ?_⟩
+  refine ⟨V.val, hxV, m + 1, fun n hn => ?_⟩
   obtain ⟨i, rfl⟩ : ∃ i, n = i + 1 := ⟨n - 1, by omega⟩
   have hqcN := isQuasicoherent_fittingDecr_of_isEffectiveCartierDivisor D F hD hcart (i + 1)
-  have hVbot : (fittingDecr D F (i + 1)).toSubmodule.obj (op V.1) = ⊥ := by
-    change sectionsSubmodule (fittingDecr D F (i + 1)) V.1 = ⊥
+  have hVbot : (fittingDecr D F (i + 1)).toSubmodule.obj (op V.val) = ⊥ := by
+    change sectionsSubmodule (fittingDecr D F (i + 1)) V.val = ⊥
     rw [sectionsSubmodule_fittingDecr hD V hlow htop i]
     exact decr_eq_bot _ (show m < i + 1 by omega)
-  exact isZero_pullback_asModules_of_forall_obj_eq_bot (fittingDecr D F (i + 1)) V.1
-    fun W hW => submodule_obj_eq_bot_of_le_affine _ hqcN V.2 hVbot hW
+  exact isZero_pullback_asModules_of_forall_obj_eq_bot (fittingDecr D F (i + 1)) V.val
+    fun W hW => submodule_obj_eq_bot_of_le_affine _ hqcN V.property hVbot hW
 
 /-! ### Canonicity -/
 

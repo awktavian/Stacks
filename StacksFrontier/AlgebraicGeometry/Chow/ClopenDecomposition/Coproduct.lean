@@ -136,7 +136,7 @@ theorem isProper_sigmaDesc_of_locallyFinite {Y : Scheme.{u}} {I : Type u} (Z : I
     (hfinite : LocallyFinite fun i ↦ Set.range (f i)) : IsProper (Sigma.desc f) := by
   have hj (i : I) : IsClosedImmersion (Sigma.ι Z i) := isClosedImmersion_sigmaι Z i
   have hp (i : I) : IsProper (Sigma.ι Z i ≫ Sigma.desc f) := by
-    simpa only [Sigma.ι_desc] using (inferInstance : IsProper (f i))
+    simpa only [Sigma.ι_comp_desc] using (inferInstance : IsProper (f i))
   have _ : IsZariskiLocalAtSource (@LocallyOfFiniteType) :=
     HasRingHomProperty.instIsZariskiLocalAtSource (P := @LocallyOfFiniteType)
       (Q := RingHom.FiniteType)
@@ -147,7 +147,7 @@ theorem isProper_sigmaDesc_of_locallyFinite {Y : Scheme.{u}} {I : Type u} (Z : I
   · exact Stacks.Topology.locallyFinite_of_disjoint_open_cover _
       (fun i ↦ (Sigma.ι Z i).isOpenEmbedding.isOpen_range) (exists_mem_range_sigmaι Z)
       (pairwise_disjoint_range_sigmaι Z)
-  · simpa only [Sigma.ι_desc] using hfinite
+  · simpa only [Sigma.ι_comp_desc] using hfinite
 
 /-! ### Decompositions presented by open immersions -/
 
@@ -277,22 +277,22 @@ theorem exists_cycleGroup_of_sigma {I : Type u} (Z : I → Scheme.{u})
     (s : (∐ Z : Scheme.{u}) ⟶ C.S) [LocallyOfFiniteType s] (t : ∀ i, Z i ⟶ C.S)
     [∀ i, LocallyOfFiniteType (t i)] (ht : ∀ i, Sigma.ι Z i ≫ s = t i) (k : ℤ)
     (a : ∀ i, CycleGroup C (t i) k) :
-    ∃ γ : CycleGroup C s k, ∀ i (x : Z i), γ.1 (Sigma.ι Z i x) = (a i).1 x := by
+    ∃ γ : CycleGroup C s k, ∀ i (x : Z i), γ.val (Sigma.ι Z i x) = (a i).val x := by
   classical
   set F : (∐ Z : Scheme.{u}) → ℤ :=
-    fun x ↦ (a ((sigmaMk Z).symm x).1).1 ((sigmaMk Z).symm x).2 with hFdef
-  have hF (i : I) (x : Z i) : F (Sigma.ι Z i x) = (a i).1 x := by
+    fun x ↦ (a ((sigmaMk Z).symm x).1).val ((sigmaMk Z).symm x).2 with hFdef
+  have hF (i : I) (x : Z i) : F (Sigma.ι Z i x) = (a i).val x := by
     have ht : (sigmaMk Z).symm (Sigma.ι Z i x) = ⟨i, x⟩ := by
       rw [← sigmaMk_mk Z i x]
       exact (sigmaMk Z).symm_apply_apply ⟨i, x⟩
-    exact congrArg (fun z : Σ i, Z i ↦ (a z.1).1 z.2) ht
-  have hFne (i : I) (x : Z i) (h : F (Sigma.ι Z i x) ≠ 0) : (a i).1 x ≠ 0 := by
+    exact congrArg (fun z : Σ i, Z i ↦ (a z.1).val z.2) ht
+  have hFne (i : I) (x : Z i) (h : F (Sigma.ι Z i x) ≠ 0) : (a i).val x ≠ 0 := by
     rwa [hF] at h
   have hlocal : LocallyFiniteSupport F := by
     intro x
     obtain ⟨⟨i, x⟩, rfl⟩ := (sigmaMk Z).surjective x
     rw [sigmaMk_mk]
-    obtain ⟨V, hV, hfin⟩ := (a i).1.locallyFiniteSupport x
+    obtain ⟨V, hV, hfin⟩ := (a i).val.locallyFiniteSupport x
     refine ⟨Sigma.ι Z i '' V, (Sigma.ι Z i).isOpenEmbedding.image_mem_nhds.mpr hV,
       (hfin.image (Sigma.ι Z i)).subset ?_⟩
     rintro y ⟨⟨z, hz, rfl⟩, hy⟩
@@ -302,7 +302,7 @@ theorem exists_cycleGroup_of_sigma {I : Type u} (Z : I → Scheme.{u})
   refine (mem_cyclesOfDimension_iff_forall_point C s k _).2 fun x hx ↦ ?_
   obtain ⟨⟨i, z⟩, rfl⟩ := (sigmaMk Z).surjective x
   rw [sigmaMk_mk] at hx ⊢
-  have hd := (mem_cyclesOfDimension_iff_forall_point C (t i) k (a i).1).1 (a i).2 z
+  have hd := (mem_cyclesOfDimension_iff_forall_point C (t i) k (a i).val).1 (a i).property z
     (hFne i z hx)
   rw [← ht i, relativeDimension_comp_isOpenImmersion] at hd
   exact hd

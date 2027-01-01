@@ -65,9 +65,9 @@ placed there, verbatim and with the same variable block, the two that mention a 
 exhaust the heartbeat budget while elaborating `T.comparison A' B' hA' hB'`, and they elaborate
 at once here. The local instance and the `implicit_reducible`
 declarations of that module are not the cause, since varying them one at a time changes
-nothing; what is left is the import boundary itself. This module therefore carries the `implicit_reducible`
-declaration of `tensorComplex` and nothing else from there, together with one of
-`tensorRestrictSourceFunctor` and `tensorRestrictTargetFunctor` in the last section: without it
+nothing; what is left is the import boundary itself. This module therefore carries the
+`implicit_reducible` declaration of `tensorComplex` and nothing else from there, together with one
+of `tensorRestrictSourceFunctor` and `tensorRestrictTargetFunctor` in the last section: without it
 `Category.assoc` cannot be applied across the junction between a value of either functor and
 the composite `derivedTensorRestrictModelIso` is built from, the two being equal only after
 those `def`s are unfolded.
@@ -152,8 +152,8 @@ a `≪≫` of four, so this is `rfl`; it is hoisted into a lemma because `simp` 
 last `≪≫` in place — the rewrite changes the type of a subterm and the motive is not type
 correct at the transparency `simp` works at. -/
 lemma derivedTensorRestrictIsoOfKFlat_hom (A B : CochainComplex (Modules X.O) ℤ)
-    (hA : Stacks.SheafOfModules.KFlat.KFlat X.O A)
-    (hB : Stacks.SheafOfModules.KFlat.KFlat X.O B) :
+    (hA : Stacks.SheafOfModules.KFlat X.O A)
+    (hB : Stacks.SheafOfModules.KFlat X.O B) :
     (derivedTensorRestrictIsoOfKFlat X U T TU A B hA hB).hom =
       (restriction X U).mapDerivedCategory.map (T.comparison A B hA hB).hom ≫
         ((restriction X U).mapDerivedCategoryFactors.app
@@ -164,10 +164,10 @@ lemma derivedTensorRestrictIsoOfKFlat_hom (A B : CochainComplex (Modules X.O) �
   rfl
 
 variable {A A' B B' : CochainComplex (Modules X.O) ℤ} (a : A ⟶ A') (b : B ⟶ B')
-  (hA : Stacks.SheafOfModules.KFlat.KFlat X.O A)
-  (hA' : Stacks.SheafOfModules.KFlat.KFlat X.O A')
-  (hB : Stacks.SheafOfModules.KFlat.KFlat X.O B)
-  (hB' : Stacks.SheafOfModules.KFlat.KFlat X.O B')
+  (hA : Stacks.SheafOfModules.KFlat X.O A)
+  (hA' : Stacks.SheafOfModules.KFlat X.O A')
+  (hB : Stacks.SheafOfModules.KFlat X.O B)
+  (hB' : Stacks.SheafOfModules.KFlat X.O B')
 
 /-- **The map induced on total tensor complexes by a pair of morphisms of complexes**, with its
 type written at the spelling `Stacks.SheafOfModules.Tensor.tensorComplex`.
@@ -307,12 +307,12 @@ variable (m m' : tensorRestrictModels X)
 same reason as `derivedTensorRestrictIsoOfKFlat_hom`. -/
 lemma derivedTensorRestrictModelIso_hom :
     (derivedTensorRestrictModelIso X U T TU m).hom =
-      (derivedTensorRestrictIsoOfKFlat X U T TU m.1.1 m.2.1 m.1.2 m.2.2).hom ≫
-        (TU.tensor.map ((restriction X U).mapDerivedCategoryFactors.app m.1.1).inv).app
-            (DerivedCategory.Q.obj ((restrictionComplex X U).obj m.2.1)) ≫
+      (derivedTensorRestrictIsoOfKFlat X U T TU m.1.val m.2.val m.1.property m.2.property).hom ≫
+        (TU.tensor.map ((restriction X U).mapDerivedCategoryFactors.app m.1.val).inv).app
+            (DerivedCategory.Q.obj ((restrictionComplex X U).obj m.2.val)) ≫
           (TU.tensor.obj ((restriction X U).mapDerivedCategory.obj
-            (DerivedCategory.Q.obj m.1.1))).map
-            ((restriction X U).mapDerivedCategoryFactors.app m.2.1).inv :=
+            (DerivedCategory.Q.obj m.1.val))).map
+            ((restriction X U).mapDerivedCategoryFactors.app m.2.val).inv :=
   rfl
 
 omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (X.O.over U)).Additive]
@@ -320,25 +320,25 @@ omit [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} (X.O.over U)).Ad
   [∀ (K₁ K₂ : CochainComplex (Modules (X.O.over U)) ℤ),
     HomologicalComplex.HasMapBifunctor K₁ K₂ (sheafTensor (X.O.over U)) (ComplexShape.up ℤ)] in
 /-- The source functor on a pair of classes of morphisms of complexes; `rfl`. -/
-lemma tensorRestrictSourceFunctor_map_Q (a : m.1.1 ⟶ m'.1.1) (b : m.2.1 ⟶ m'.2.1) :
+lemma tensorRestrictSourceFunctor_map_Q (a : m.1.val ⟶ m'.1.val) (b : m.2.val ⟶ m'.2.val) :
     (tensorRestrictSourceFunctor X U T).map
         ((DerivedCategory.Q.map a, DerivedCategory.Q.map b) :
           tensorRestrictModelObject X m ⟶ tensorRestrictModelObject X m') =
       (restriction X U).mapDerivedCategory.map
-        ((T.tensor.map (DerivedCategory.Q.map a)).app (DerivedCategory.Q.obj m.2.1) ≫
-          (T.tensor.obj (DerivedCategory.Q.obj m'.1.1)).map (DerivedCategory.Q.map b)) :=
+        ((T.tensor.map (DerivedCategory.Q.map a)).app (DerivedCategory.Q.obj m.2.val) ≫
+          (T.tensor.obj (DerivedCategory.Q.obj m'.1.val)).map (DerivedCategory.Q.map b)) :=
   rfl
 
 /-- The target functor on a pair of classes of morphisms of complexes; `rfl`. -/
-lemma tensorRestrictTargetFunctor_map_Q (a : m.1.1 ⟶ m'.1.1) (b : m.2.1 ⟶ m'.2.1) :
+lemma tensorRestrictTargetFunctor_map_Q (a : m.1.val ⟶ m'.1.val) (b : m.2.val ⟶ m'.2.val) :
     (tensorRestrictTargetFunctor X U TU).map
         ((DerivedCategory.Q.map a, DerivedCategory.Q.map b) :
           tensorRestrictModelObject X m ⟶ tensorRestrictModelObject X m') =
       (TU.tensor.map ((restriction X U).mapDerivedCategory.map
             (DerivedCategory.Q.map a))).app
-          ((restriction X U).mapDerivedCategory.obj (DerivedCategory.Q.obj m.2.1)) ≫
+          ((restriction X U).mapDerivedCategory.obj (DerivedCategory.Q.obj m.2.val)) ≫
         (TU.tensor.obj ((restriction X U).mapDerivedCategory.obj
-          (DerivedCategory.Q.obj m'.1.1))).map
+          (DerivedCategory.Q.obj m'.1.val))).map
           ((restriction X U).mapDerivedCategory.map (DerivedCategory.Q.map b)) :=
   rfl
 
@@ -351,7 +351,7 @@ This is `derivedTensorRestrictIsoOfKFlat_hom_naturality` with the fifth square,
 `tensorOver_mapDerivedCategoryFactors_inv_naturality`, folded in — all five of the squares the
 naturality of `derivedTensorRestrictModelIso` splits into. -/
 lemma derivedTensorRestrictModelIso_hom_naturality
-    (a : m.1.1 ⟶ m'.1.1) (b : m.2.1 ⟶ m'.2.1) :
+    (a : m.1.val ⟶ m'.1.val) (b : m.2.val ⟶ m'.2.val) :
     (tensorRestrictSourceFunctor X U T).map
         ((DerivedCategory.Q.map a, DerivedCategory.Q.map b) :
           tensorRestrictModelObject X m ⟶ tensorRestrictModelObject X m') ≫
@@ -361,9 +361,9 @@ lemma derivedTensorRestrictModelIso_hom_naturality
         ((DerivedCategory.Q.map a, DerivedCategory.Q.map b) :
           tensorRestrictModelObject X m ⟶ tensorRestrictModelObject X m') := by
   have h5 := tensorOver_mapDerivedCategoryFactors_inv_naturality X U TU
-    m.1.1 m'.1.1 m.2.1 m'.2.1 a b
+    m.1.val m'.1.val m.2.val m'.2.val a b
   have h4 := derivedTensorRestrictIsoOfKFlat_hom_naturality X U T TU a b
-    m.1.2 m'.1.2 m.2.2 m'.2.2
+    m.1.property m'.1.property m.2.property m'.2.property
   simp only [Category.assoc] at h4 h5
   rw [tensorRestrictSourceFunctor_map_Q, tensorRestrictTargetFunctor_map_Q,
     derivedTensorRestrictModelIso_hom, derivedTensorRestrictModelIso_hom]
@@ -415,9 +415,9 @@ lemma derivedTensorRestrictModelIso_natural
         tensorRestrictModelObject X (⟨⟨AF, hAF⟩, ⟨BF, hBF⟩⟩ : tensorRestrictModels X) ⟶
           tensorRestrictModelObject X m') := by
     ext
-    · show DerivedCategory.Q.map (qa ≫ sa) ≫ f.1 = DerivedCategory.Q.map (qa ≫ ga)
+    · change DerivedCategory.Q.map (qa ≫ sa) ≫ f.1 = DerivedCategory.Q.map (qa ≫ ga)
       simp only [ha, CategoryTheory.Functor.map_comp, Category.assoc, IsIso.hom_inv_id_assoc]
-    · show DerivedCategory.Q.map (qb ≫ sb) ≫ f.2 = DerivedCategory.Q.map (qb ≫ gb)
+    · change DerivedCategory.Q.map (qb ≫ sb) ≫ f.2 = DerivedCategory.Q.map (qb ≫ gb)
       simp only [hb, CategoryTheory.Functor.map_comp, Category.assoc, IsIso.hom_inv_id_assoc]
   apply (cancel_epi ((tensorRestrictSourceFunctor X U T).map
     ((DerivedCategory.Q.map (qa ≫ sa), DerivedCategory.Q.map (qb ≫ sb)) :

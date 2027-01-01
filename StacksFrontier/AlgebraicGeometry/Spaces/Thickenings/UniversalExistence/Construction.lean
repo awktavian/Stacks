@@ -27,15 +27,15 @@ open AlgebraicGeometry.Space
 /-- Data of an algebraic space containing the source as a subfunctor and
 mapping to the target. The specification of a universal thickening is stated
 separately. -/
-private structure ThickeningDatum
+structure ThickeningDatum
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicGeometry.AlgebraicSpaces B S hS} (h : Z ⟶ X) where
   /-- The ambient algebraic space. -/
   ambient : AlgebraicGeometry.AlgebraicSpaces B S hS
   /-- The embedded source in the ambient algebraic space. -/
-  source : Subfunctor ambient.1
+  source : Subfunctor ambient.obj
   /-- The embedded source is the original algebraic space. -/
-  sourceIso : Z.1 ≅ source.toFunctor
+  sourceIso : Z.obj ≅ source.toFunctor
   /-- The structure map to the target. -/
   toBase : ambient ⟶ X
 
@@ -57,7 +57,7 @@ private theorem sitePreRelation_source_eq
   dsimp [AlgebraicGeometry.Space.sitePreRelation, Stacks.Groupoids.PreRelation.source]
   rw [Limits.prod.lift_snd]
 
-private theorem exists_universalFirstOrderThickening_with_spec
+theorem exists_universalFirstOrderThickening_with_spec
     (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Z X : AlgebraicGeometry.AlgebraicSpaces B S hS} (h : Z ⟶ X)
     (hh : AlgebraicGeometry.Space.FormallyUnramified h.hom) :
@@ -201,7 +201,6 @@ private theorem exists_universalFirstOrderThickening_with_spec
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map K.target)
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map s')
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map t')
-      ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map D.chartMap)
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map r)
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map α)
       ((AlgebraicGeometry.BigFppfOver.toScheme B S hS).map β)
@@ -325,12 +324,12 @@ private theorem exists_universalFirstOrderThickening_with_spec
           isLimit := hFP.isLimit
           t := FOver.map c'
           transitivity₁ := by
-            show FOver.map c' ≫ FOver.map s' =
+            change FOver.map c' ≫ FOver.map s' =
               FOver.map (Limits.pullback.fst t' s') ≫ FOver.map s'
             simpa only [FOver.map_comp, PullbackCone.mk_fst] using
               congrArg FOver.map hc's
           transitivity₂ := by
-            show FOver.map c' ≫ FOver.map t' =
+            change FOver.map c' ≫ FOver.map t' =
               FOver.map (Limits.pullback.snd t' s') ≫ FOver.map t'
             simpa only [FOver.map_comp, PullbackCone.mk_snd] using
               congrArg FOver.map hc't }
@@ -348,7 +347,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
       (Over.post B.inclusion) (AlgebraicGeometry.Space.sitePreRelation B S hS s' t')).obj
   let Q : AlgebraicGeometry.AlgebraicSpaces B S hS :=
     ⟨Qfun, AlgebraicGeometry.Space.isAlgebraicSpace_quotient_unconditional B S hS t' s'⟩
-  let qV' : yoneda.obj V' ⟶ Q.1 := AlgebraicGeometry.Space.quotientMap B S hS t' s'
+  let qV' : yoneda.obj V' ⟶ Q.obj := AlgebraicGeometry.Space.quotientMap B S hS t' s'
   have hqV'surj := AlgebraicGeometry.Space.quotientMap_surjective_unconditional B S hS t' s'
   have hqV'etale := AlgebraicGeometry.Space.quotientMap_etale_unconditional B S hS t' s'
   have hqV'kernel := AlgebraicGeometry.Space.quotientMap_isPullback B S hS t' s'
@@ -376,7 +375,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
     apply bridge_maps_equal_of_atlas B S hS Z.property X.property.isSheaf
       K.source K.target D.sourceChart K.kernelPair
       D.sourceSurjective D.sourceEtale
-    show D.sourceChart ≫ (gZ ≫ gX) = D.sourceChart ≫ h.hom
+    change D.sourceChart ≫ (gZ ≫ gX) = D.sourceChart ≫ h.hom
     calc
       D.sourceChart ≫ (gZ ≫ gX) =
           (yoneda.map iV ≫ qV') ≫ gX := by
@@ -393,12 +392,12 @@ private theorem exists_universalFirstOrderThickening_with_spec
     infer_instance
   let A : Subobject (Tsite.obj V') := Subobject.mk (Tsite.map iV)
   have hAclosed : _root_.AlgebraicGeometry.IsClosedImmersion A.arrow := by
-    show IsClosedImmersion (Subobject.mk (Tsite.map iV)).arrow
+    change IsClosedImmersion (Subobject.mk (Tsite.map iV)).arrow
     rw [← Subobject.underlyingIso_hom_comp_eq_mk (Tsite.map iV)]
     infer_instance
   have hAsub : (Subobject.pullback (Tsite.map s')).obj A =
       (Subobject.pullback (Tsite.map t')).obj A := by
-    show (Subobject.pullback (Tsite.map s')).obj
+    change (Subobject.pullback (Tsite.map s')).obj
         (Subobject.mk (Tsite.map iV)) =
       (Subobject.pullback (Tsite.map t')).obj
         (Subobject.mk (Tsite.map iV))
@@ -457,7 +456,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
       rw [Subobject.pullback_comp, Subobject.pullback_comp]
       exact congrArg (fun Z : Subobject (Tsite.obj V') =>
         (Subobject.pullback (eqToHom hArr)).obj ((Subobject.pullback f).obj Z)) hUi
-    show (Subobject.pullback G.target.left).obj (Subobject.mk j) =
+    change (Subobject.pullback G.target.left).obj (Subobject.mk j) =
       (Subobject.pullback G.source.left).obj (Subobject.mk j)
     calc (Subobject.pullback G.target.left).obj (Subobject.mk j)
         = (Subobject.pullback (eqToHom hArr ≫ Tsite.map P.target ≫ eqToHom hObj.symm)).obj
@@ -472,19 +471,19 @@ private theorem exists_universalFirstOrderThickening_with_spec
             (Subobject.mk j) := (key _).symm
       _ = (Subobject.pullback G.source.left).obj (Subobject.mk j) := by rw [hgs]
   have hAimmersion : _root_.AlgebraicGeometry.IsImmersion A.arrow := by
-    show _root_.AlgebraicGeometry.IsImmersion (Subobject.mk (Tsite.map iV)).arrow
+    change _root_.AlgebraicGeometry.IsImmersion (Subobject.mk (Tsite.map iV)).arrow
     rw [← Subobject.underlyingIso_hom_comp_eq_mk (Tsite.map iV)]
     have : _root_.AlgebraicGeometry.IsClosedImmersion (Tsite.map iV) := hfirstV.1
     infer_instance
   let Zinv : AlgebraicGeometry.Space.GroupoidInvariantLocallyClosedSubscheme B S hS
       P.target P.source :=
     ⟨A, hAimmersion, hAinv⟩
-  let Y : Subfunctor Q.1 :=
+  let Y : Subfunctor Q.obj :=
     AlgebraicGeometry.Space.descendedInvariantSubfunctor B S hS P Zinv
   have hqV'Etale : AlgebraicGeometry.Space.IsEtale B S hS qV' :=
     AlgebraicGeometry.Space.isEtale_of_presheaf_etale B S hS hqV'etale
   have hqV'Surj : AlgebraicGeometry.Space.IsSurjective B S hS qV' :=
-    (AlgebraicGeometry.Space.presheafSurjective_iff_isSurjective_yoneda B S hS Q.1 Q.property
+    (AlgebraicGeometry.Space.presheafSurjective_iff_isSurjective_yoneda B S hS Q.obj Q.property
       V' qV').mp hqV'surj
   have hYsheaf : Presheaf.IsSheaf (AlgebraicGeometry.BigFppfOver.topology B S hS) Y.toFunctor :=
     isSheaf_descendedInvariantSubfunctor B S hS P Zinv
@@ -584,7 +583,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
   obtain ⟨yToZ, hyToZ⟩ := bridge_descend_map_from_atlas B S hS
     Yalg.property Z.property.isSheaf K.source K.target aV
     hKA haVSurjP haVEtaleP D.sourceChart K.kernelPair.w
-  have hzToYInv : zToY ≫ yToZ = 𝟙 Z.1 := by
+  have hzToYInv : zToY ≫ yToZ = 𝟙 Z.obj := by
     apply bridge_maps_equal_of_atlas B S hS Z.property Z.property.isSheaf
       K.source K.target D.sourceChart K.kernelPair
       D.sourceSurjective D.sourceEtale
@@ -592,7 +591,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
       D.sourceChart ≫ (zToY ≫ yToZ) = aV ≫ yToZ := by
         rw [← Category.assoc, hzToY]
       _ = D.sourceChart := hyToZ
-      _ = D.sourceChart ≫ 𝟙 Z.1 := (Category.comp_id _).symm
+      _ = D.sourceChart ≫ 𝟙 Z.obj := (Category.comp_id _).symm
   have hyToZInv : yToZ ≫ zToY = 𝟙 Y.toFunctor := by
     apply bridge_maps_equal_of_atlas B S hS Yalg.property Yalg.property.isSheaf
       K.source K.target aV hKA haVSurjP haVEtaleP
@@ -601,7 +600,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
         rw [← Category.assoc, hyToZ]
       _ = aV := hzToY
       _ = aV ≫ 𝟙 Y.toFunctor := (Category.comp_id _).symm
-  let sourceIso : Z.1 ≅ Y.toFunctor := ⟨zToY, yToZ, hzToYInv, hyToZInv⟩
+  let sourceIso : Z.obj ≅ Y.toFunctor := ⟨zToY, yToZ, hzToYInv, hyToZInv⟩
   have hsourceIncl : sourceIso.hom ≫ Y.ι = gZ := by
     apply bridge_maps_equal_of_atlas B S hS Z.property Q.property.isSheaf
       K.source K.target D.sourceChart K.kernelPair
@@ -628,7 +627,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
       (AlgebraicGeometry.schemeSpaceMap pV) xAtlas hVuniv hxAtlasFormalEtale
   have hqVX : qV'alg ≫ gXalg = AlgebraicGeometry.schemeSpaceMap pV ≫ xAtlas :=
     ObjectProperty.hom_ext _ hgX
-  let ZV : Subfunctor (AlgebraicGeometry.schemeSpace V').1 :=
+  let ZV : Subfunctor (AlgebraicGeometry.schemeSpace V').obj :=
     Subfunctor.range (yoneda.map iV)
   have : Mono (yoneda.map iV) := inferInstance
   let eV : yoneda.obj D.V ≅ (Subfunctor.range (yoneda.map iV)).toFunctor :=
@@ -648,7 +647,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
     AlgebraicGeometry.Space.isEtale_comp B S hS
       (AlgebraicGeometry.Space.isEtale_of_isIso B S hS eV.symm.hom) haVEtale
   have haZVSurj : AlgebraicGeometry.Space.IsSurjective B S hS aZV := by
-    show Function.Surjective (AlgebraicGeometry.Space.pointsMap B S hS
+    change Function.Surjective (AlgebraicGeometry.Space.pointsMap B S hS
       (Subfunctor.range (yoneda.map iV)).toFunctor (eV.inv ≫ aV))
     rw [AlgebraicGeometry.Space.pointsMap_comp B S hS _ eV.inv aV]
     exact haVSurj.comp (AlgebraicGeometry.Space.surjective_pointsMap_of_isIso B S hS eV.symm)
@@ -659,7 +658,7 @@ private theorem exists_universalFirstOrderThickening_with_spec
     exact hVunivX
   refine ⟨{ ambient := Q, source := Y, sourceIso := sourceIso, toBase := gXalg },
     ?_, hYuniv⟩
-  show sourceIso.hom ≫ Y.ι ≫ gX = h.hom
+  change sourceIso.hom ≫ Y.ι ≫ gX = h.hom
   rw [← Category.assoc, hsourceIncl]
   exact congrArg (fun f => f.hom) hgZX
 

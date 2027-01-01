@@ -42,8 +42,8 @@ attribute [local instance] HasBinaryBiproducts.of_hasBinaryProducts
 namespace AlgebraicGeometry.Space
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
-    (E : Modules.{u, u} B S hS X.1 X.2) {r : ℕ}
-    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) E r)
+    (E : Modules.{u, u} B S hS X.obj X.property) {r : ℕ}
+    (hr : RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) E r)
     (hs : IsIso ((modulePullback B S hS (projectiveCompletionAffinePartHom E hr)).map
       (projectiveCompletionSectionHom E hr)))
     [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
@@ -53,24 +53,26 @@ omit [AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree
   (show SheafOfModules.{u} (structureRingSheaf B S hS X) from E)] in
 /-- For a chart `V` with a morphism `m` to the presenting chart, the square exhibiting
 `U ×_X V` as the complement over `V` is cartesian. -/
-theorem isPullback_projectiveCompletionAffinePart_toChart {V : SmallEtale B S hS X.1}
+theorem isPullback_projectiveCompletionAffinePart_toChart {V : SmallEtale B S hS X.obj}
     (m : V ⟶ bundleBaseChart X) :
     IsPullback
-      (@splitEpiComplementChartToComplement B S hS X (addUnit X.2 E) E
+      (@splitEpiComplementChartToComplement B S hS X (addUnit X.property E) E
         (isQuasicoherentOnSite_addUnit hr)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
         hr.isFiniteLocallyFreeOnSite V m)
-      (yoneda.map (@splitEpiComplementChartHom B S hS X (addUnit X.2 E) E
+      (yoneda.map (@splitEpiComplementChartHom B S hS X (addUnit X.property E) E
         (isQuasicoherentOnSite_addUnit hr)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
         hr.isFiniteLocallyFreeOnSite V m ≫
-        (@projectiveBundleChartFamily B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+        (@projectiveBundleChartFamily B S hS X (addUnit X.property E)
+            (isQuasicoherentOnSite_addUnit hr)
           (isFiniteLocallyFreeOnSite_addUnit hr)).siteToChart V))
       (projectiveCompletionAffinePartProj E hr).hom V.obj.hom :=
-  @isPullback_splitEpiComplementChart_toChart B S hS X (addUnit X.2 E) E
-    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+  @isPullback_splitEpiComplementChart_toChart B S hS X (addUnit X.property E) E
+    (isQuasicoherentOnSite_addUnit hr) (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank
+        X.property hr)
     biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
     hr.isFiniteLocallyFreeOnSite V m
 
@@ -78,29 +80,31 @@ theorem isPullback_projectiveCompletionAffinePart_toChart {V : SmallEtale B S hS
 family of charts `V_k` with morphisms `m_k` to the presenting chart, which covers `X` locally,
 such that each square `U ×_X V_k ⟶ U ⟶ E` over `V_k ⟶ X` is cartesian. -/
 theorem isIso_projectiveCompletionAffinePartToVectorBundle_of_isPullback {ι : Type*}
-    (V : ι → SmallEtale B S hS X.1) (m : ∀ k, V k ⟶ bundleBaseChart X)
-    (hcover : ∀ (T : BigFppfOver B S hS) (x : X.1.obj (Opposite.op T)),
+    (V : ι → SmallEtale B S hS X.obj) (m : ∀ k, V k ⟶ bundleBaseChart X)
+    (hcover : ∀ (T : BigFppfOver B S hS) (x : X.obj.obj (Opposite.op T)),
       Presheaf.familyImageSieve (fun k => (V k).obj.hom) x ∈ BigFppfOver.topology B S hS T)
     (hpb : ∀ k, IsPullback
-      (@splitEpiComplementChartToComplement B S hS X (addUnit X.2 E) E
+      (@splitEpiComplementChartToComplement B S hS X (addUnit X.property E) E
         (isQuasicoherentOnSite_addUnit hr)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
         hr.isFiniteLocallyFreeOnSite (V k) (m k) ≫
         (projectiveCompletionAffinePartToVectorBundle E hr hs).hom)
-      (yoneda.map (@splitEpiComplementChartHom B S hS X (addUnit X.2 E) E
+      (yoneda.map (@splitEpiComplementChartHom B S hS X (addUnit X.property E) E
         (isQuasicoherentOnSite_addUnit hr)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
         hr.isFiniteLocallyFreeOnSite (V k) (m k) ≫
-        (@projectiveBundleChartFamily B S hS X (addUnit X.2 E) (isQuasicoherentOnSite_addUnit hr)
+        (@projectiveBundleChartFamily B S hS X (addUnit X.property E)
+            (isQuasicoherentOnSite_addUnit hr)
           (isFiniteLocallyFreeOnSite_addUnit hr)).siteToChart (V k)))
       (vectorBundleProjection B S hS X E).hom (V k).obj.hom) :
     IsIso (projectiveCompletionAffinePartToVectorBundle E hr hs) := by
   have hiso : IsIso (projectiveCompletionAffinePartToVectorBundle E hr hs).hom :=
     Presheaf.isIso_of_isPullback_family (BigFppfOver.topology B S hS)
-      (projectiveCompletionAffinePart E hr).2.isSheaf
-      (vectorBundle B S hS X E).obj.left.2.isSheaf (projectiveCompletionAffinePartProj E hr).hom
+      (projectiveCompletionAffinePart E hr).property.isSheaf
+      (vectorBundle B S hS X E).obj.left.property.isSheaf (projectiveCompletionAffinePartProj
+          E hr).hom
       (vectorBundleProjection B S hS X E).hom
       (projectiveCompletionAffinePartToVectorBundle E hr hs).hom
       (congrArg (fun f => f.hom)
@@ -142,12 +146,12 @@ theorem isOpenImmersion_projectiveCompletionVectorBundleImmersionOfIsIso :
   have : IsIso (inv (projectiveCompletionAffinePartToVectorBundle E hr hs)).hom :=
     (ObjectProperty.ι _).map_isIso _
   exact (MorphismProperty.cancel_left_of_respectsIso _ _ _).2
-    (isOpenSubspace_openComplement B S hS (projectiveCompletion E hr).2 _
-      (@projectiveBundleSplitEpiImage B S hS X (addUnit X.2 E) E
+    (isOpenSubspace_openComplement B S hS (projectiveCompletion E hr).property _
+      (@projectiveBundleSplitEpiImage B S hS X (addUnit X.property E) E
         (isQuasicoherentOnSite_addUnit hr)
-        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr)
+        (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr)
         biprod.fst biprod.inl biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr)
-        hr.isFiniteLocallyFreeOnSite).2).2
+        hr.isFiniteLocallyFreeOnSite).property).2
 
 /-- The image of `j` is the complement of the hyperplane at infinity:
 `|j(E)| = |P| ∖ |i(𝐏(ℰ))|`. -/
@@ -155,8 +159,8 @@ theorem range_pointsMap_projectiveCompletionVectorBundleImmersionOfIsIso :
     Set.range (pointsMap B S hS _ (projectiveCompletionVectorBundleImmersionOfIsIso E hr hs).hom) =
       (Set.range (pointsMap B S hS _ (projectiveCompletionInfinityImmersion E hr).hom))ᶜ := by
   refine Eq.trans ?_ (@range_pointsMap_projectiveBundleSplitEpiComplementHom B S hS X
-    (addUnit X.2 E) E (isQuasicoherentOnSite_addUnit hr)
-    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.2 hr) biprod.fst biprod.inl
+    (addUnit X.property E) E (isQuasicoherentOnSite_addUnit hr)
+    (isQuasicoherentOnSite_of_isFiniteLocallyFreeOfRank X.property hr) biprod.fst biprod.inl
     biprod.inl_fst (isFiniteLocallyFreeOnSite_addUnit hr) hr.isFiniteLocallyFreeOnSite)
   ext y
   constructor

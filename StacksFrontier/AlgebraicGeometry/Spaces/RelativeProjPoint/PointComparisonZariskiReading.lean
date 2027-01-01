@@ -276,7 +276,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {T T' : BigF
 /-- The unit of the inverse-image adjunction of Stacks 03LU is the unit of the adjunction of the
 morphism of small étale ringed topoi followed by the identification of the two direct images. -/
 theorem modulePullbackAdjunction_unit_app {P X : AlgebraicSpaces B S hS} (f : P ⟶ X)
-    (N : Modules.{u, u} B S hS X.1 X.2) :
+    (N : Modules.{u, u} B S hS X.obj X.property) :
     (modulePullbackAdjunction B S hS f).unit.app N =
       (etaleModuleAdjunction f).unit.app N ≫
         (pushforwardModulesIsoModulePushforward B S hS f).hom.app _ :=

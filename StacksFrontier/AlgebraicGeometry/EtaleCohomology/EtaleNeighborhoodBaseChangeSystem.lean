@@ -125,7 +125,7 @@ second projection `V ×_S X ⟶ X`. -/
 theorem etaleNeighborhoodBaseChangeCocone_ι_app
     (V : (geometricPointFiber B S hS s).Elements) :
     (etaleNeighborhoodBaseChangeCocone B S hS s f).ι.app V =
-      pullback.snd (B.inclusion.map V.1.obj.hom) f :=
+      pullback.snd (B.inclusion.map V.obj.obj.hom) f :=
   rfl
 
 /-- **A leg of the limit cone, followed by the projection to `X`, is the projection
@@ -170,7 +170,7 @@ omit [QuasiSeparated f] in
 `f`. -/
 theorem quasiCompact_etaleNeighborhoodBaseChange_fst
     (V : (geometricPointFiber B S hS s).Elements) :
-    QuasiCompact (pullback.fst (B.inclusion.map V.1.obj.hom) f) :=
+    QuasiCompact (pullback.fst (B.inclusion.map V.obj.obj.hom) f) :=
   inferInstance
 
 omit [QuasiCompact f] in
@@ -178,7 +178,7 @@ omit [QuasiCompact f] in
 `f`. -/
 theorem quasiSeparated_etaleNeighborhoodBaseChange_fst
     (V : (geometricPointFiber B S hS s).Elements) :
-    QuasiSeparated (pullback.fst (B.inclusion.map V.1.obj.hom) f) :=
+    QuasiSeparated (pullback.fst (B.inclusion.map V.obj.obj.hom) f) :=
   inferInstance
 
 omit [QuasiSeparated f] in

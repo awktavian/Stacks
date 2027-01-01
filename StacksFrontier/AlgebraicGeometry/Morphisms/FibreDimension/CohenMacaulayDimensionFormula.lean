@@ -193,15 +193,16 @@ public theorem topologicalKrullDimAt_eq_add_of_relativeDimension {X Y : Scheme.{
   let W : X.Opens := (⟨Ux, hUx⟩ : X.Opens) ⊓ f ⁻¹ᵁ (⟨Vy, hVy⟩ : Y.Opens)
   have hxW : x ∈ W := ⟨hxUx, hyVy⟩
   have hdimW : topologicalKrullDim W.toScheme = topologicalKrullDimAt X x := by
-    exact topologicalKrullDim_eq_topologicalKrullDimAt_of_subset W.2 hxW (fun _ hz ↦ hz.1) hdimUx
+    exact topologicalKrullDim_eq_topologicalKrullDimAt_of_subset W.is_open' hxW (fun _ hz ↦
+        hz.1) hdimUx
   have hopen : IsOpenMap (W.ι ≫ f) :=
     IsOpenMap.comp (f := W.ι) (g := f) (Scheme.Hom.isOpenMap f) W.ι.isOpenEmbedding.isOpenMap
   let V : Y.Opens := ⟨Set.range (W.ι ≫ f), hopen.isOpen_range⟩
   have hyV : f x ∈ V := ⟨⟨x, hxW⟩, rfl⟩
   have hdimV : topologicalKrullDim V.toScheme = topologicalKrullDimAt Y (f x) := by
-    refine topologicalKrullDim_eq_topologicalKrullDimAt_of_subset V.2 hyV ?_ hdimVy
+    refine topologicalKrullDim_eq_topologicalKrullDimAt_of_subset V.is_open' hyV ?_ hdimVy
     rintro y ⟨w, rfl⟩
-    exact w.2.2
+    exact w.property.2
   have hWV : W ≤ f ⁻¹ᵁ V := fun w hw ↦ ⟨⟨w, hw⟩, rfl⟩
   have hcomp : f.resLE V W hWV ≫ V.ι = W.ι ≫ f := Scheme.Hom.resLE_comp_ι f hWV
   have hsurj : Function.Surjective (f.resLE V W hWV) := by
@@ -238,7 +239,7 @@ public theorem topologicalKrullDimAt_eq_add_topologicalKrullDimAt_fiber {X Y : S
   have hrel : RelativeDimension (U.ι ≫ f) d := relativeDimensionOpen_relativeDimension f hfibCM d
   have hdimU : topologicalKrullDimAt X x = topologicalKrullDimAt U.toScheme ⟨x, hxU⟩ :=
     Topology.IsOpenEmbedding.topologicalKrullDimAt_eq
-      (IsOpen.isOpenEmbedding_subtypeVal U.2) ⟨x, hxU⟩
+      (IsOpen.isOpenEmbedding_subtypeVal U.is_open') ⟨x, hxU⟩
   rw [hdimU, topologicalKrullDimAt_eq_add_of_relativeDimension (U.ι ≫ f) hrel ⟨x, hxU⟩,
     topologicalKrullDimAt_fiber_eq_of_relativeDimension f U d hrel x hxU]
   rfl

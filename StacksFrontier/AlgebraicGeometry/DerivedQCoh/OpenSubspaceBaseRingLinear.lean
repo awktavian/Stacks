@@ -19,8 +19,6 @@ The modules over the restricted sheaf of rings carry the corresponding `A`-linea
 
 * `Stacks.DerivedQCoh.linearResRing`: the `A`-linear structure on the modules over
   `ExtensionByZeroModules.resRing U 𝒪_X`.
-* `Stacks.DerivedQCoh.linear_of_natIso`: an `A`-linear functor stays `A`-linear along a natural
-  isomorphism.
 * `Stacks.DerivedQCoh.jStar_linear`: `ExtensionByZeroModules.jStar` is `A`-linear.
 * `Stacks.DerivedQCoh.derivedRestriction_linear`:
   `Stacks.ExtensionByZero.derivedRestriction` is `A`-linear.
@@ -40,9 +38,9 @@ The underived comparison is
 `AlgebraicGeometry.RingedSpace.restrictModulesIsoRestrictFunctor`: restriction of modules to an
 open of a ringed space is `ExtensionByZeroModules.jStar`, and on a scheme it is isomorphic to
 `AlgebraicGeometry.Scheme.Modules.restrictFunctor` of the open immersion. Linearity moves along
-that isomorphism by `linear_of_natIso`, which needs no additivity hypothesis:
-`CategoryTheory.Functor.Linear` is the single field `F.map (r • f) = r • F.map f`, and
-conjugating by the components of a natural isomorphism is `A`-linear.
+that isomorphism by Mathlib's `CategoryTheory.Functor.linear_of_iso`, which needs no additivity
+hypothesis: `CategoryTheory.Functor.Linear` is the single field `F.map (r • f) = r • F.map f`,
+and conjugating by the components of a natural isomorphism is `A`-linear.
 
 For `Stacks.ExtensionByZero.derivedRestriction`, which is `(jStar U 𝒪).mapDerivedCategory`, the
 derived statement follows from the underived one by
@@ -71,17 +69,6 @@ namespace Stacks.DerivedQCoh
 
 attribute [local instance 10000] HasDerivedCategory.standard
 
-/-- **An `A`-linear functor stays `A`-linear along a natural isomorphism.** -/
-theorem linear_of_natIso {A : Type*} [Semiring A] {C D : Type*} [Category* C] [Category* D]
-    [Preadditive C] [Preadditive D] [Linear A C] [Linear A D] {F G : C ⥤ D} (e : F ≅ G)
-    (hF : F.Linear A) : G.Linear A := by
-  let := hF
-  have h : ∀ {M N : C} (u : M ⟶ N), e.inv.app M ≫ F.map u ≫ e.hom.app N = G.map u := by
-    intro M N u
-    rw [e.hom.naturality u, ← Category.assoc, e.inv_hom_id_app, Category.id_comp]
-  refine ⟨fun {M N} g r => ?_⟩
-  rw [← h (r • g), ← h g, F.map_smul, Linear.smul_comp, Linear.comp_smul]
-
 variable {A : Type u} [CommRing A]
 
 /-- **Sheaves of modules over `𝒪_X|_U` form an `A`-linear category**, for a ring map from `A` to
@@ -100,7 +87,10 @@ theorem jStar_linear (X : Scheme.{u}) (U : X.Opens) (φ : A →+* Γ(X, ⊤)) :
     Functor.Linear A (jStar U X.ringCatSheaf) := by
   let : Linear A (SheafOfModules.{u} X.ringCatSheaf) := Scheme.linearOfRingHom X A φ
   let : Linear A (SheafOfModules.{u} (resRing U X.ringCatSheaf)) := linearResRing X U φ
-  exact linear_of_natIso
+  -- `restrictFunctor_linear` carries its own `A`-linear structures on the two module categories,
+  -- equal to the ones here only after unfolding, so it is passed to `Functor.linear_of_iso`
+  -- explicitly rather than found by instance search
+  exact @Functor.linear_of_iso A _ _ _ _ _ _ _ _ _ _ _
     (AlgebraicGeometry.RingedSpace.restrictModulesIsoRestrictFunctor X U).symm
     (restrictFunctor_linear U.ι φ)
 
@@ -128,7 +118,7 @@ theorem derivedRestrictionOpenSubspace_linear (X : Scheme.{u}) (U : X.Opens)
     Functor.Linear A (Stacks.Cohomology.OpenSubspace.derivedRestriction X.ringCatSheaf U) := by
   let : Linear A (SheafOfModules.{u} X.ringCatSheaf) := Scheme.linearOfRingHom X A φ
   let : Linear A (SheafOfModules.{u} (resRing U X.ringCatSheaf)) := linearResRing X U φ
-  exact linear_of_natIso
+  exact @Functor.linear_of_iso A _ _ _ _ _ _ _ _ _ _ _
     ((AlgebraicGeometry.RingedSpace.derivedRestrictModulesIsoRestrictFunctor X U).symm ≪≫
       Stacks.ClosedImmersion.mapDerivedCategoryIsoTotalRightDerived
         (AlgebraicGeometry.RingedSpace.restrictModules.{u, u} X.toRingedSpace U))

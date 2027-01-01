@@ -9,6 +9,7 @@ public import StacksFrontier.AlgebraicGeometry.Topologies.Etale.SiteAxioms
 public import StacksFrontier.AlgebraicGeometry.Topologies.Etale.SmallEtaleBaseChange
 public import StacksFrontier.AlgebraicGeometry.Topologies.Fpqc.Coverings
 import StacksCore.Tactic.EgaSgaAttribute
+public import Mathlib.Algebra.Category.Grp.EpiMono
 
 /-!
 # The proper-support direct image of an abelian étale sheaf
@@ -98,7 +99,7 @@ public theorem zeroOpen_neg (U : SmallEtale B S hS) (s : F.obj.obj (op U)) :
     zeroOpen B S hS F U (-s) = zeroOpen B S hS F U s := by
   refine congrArg sSup ?_
   ext W
-  show IsZeroOpen B S hS F U (-s) W ↔ IsZeroOpen B S hS F U s W
+  change IsZeroOpen B S hS F U (-s) W ↔ IsZeroOpen B S hS F U s W
   constructor <;> rintro ⟨V, g, hg, hW, hz⟩ <;>
     exact ⟨V, g, hg, hW, by simpa only [map_neg, neg_eq_zero] using hz⟩
 
@@ -106,7 +107,7 @@ public theorem zeroOpen_neg (U : SmallEtale B S hS) (s : F.obj.obj (op U)) :
 public theorem zeroOpen_zero (U : SmallEtale B S hS) :
     zeroOpen B S hS F U (0 : F.obj.obj (op U)) = ⊤ := by
   refine top_unique (le_sSup ?_)
-  show IsZeroOpen B S hS F U 0 ⊤
+  change IsZeroOpen B S hS F U 0 ⊤
   refine ⟨U, 𝟙 U, ?_, by simp, by simp⟩
   simpa using (inferInstance : IsOpenImmersion (𝟙 ((SmallEtale.toScheme B S hS).obj U)))
 
@@ -241,7 +242,7 @@ public theorem mem_fpqcPrecoverage_of_isCovering (U : SmallEtale B Y.obj Y.prope
       E.map (SmallEtale.inclusion B Y.obj Y.property ⋙
         BigEtaleOver.forget B Y.obj Y.property)⟩) hE
   refine Scheme.etalePrecoverage_le_fpqcPrecoverage _ ?_
-  show (E.map (SmallEtale.toScheme B Y.obj Y.property)).presieve₀ ∈
+  change (E.map (SmallEtale.toScheme B Y.obj Y.property)).presieve₀ ∈
     Scheme.etalePrecoverage ((SmallEtale.toScheme B Y.obj Y.property).obj U)
   exact hEtale
 
@@ -407,19 +408,19 @@ public def properSupportPresheaf [LocallyOfFiniteType (B.inclusion.map f)] :
     (SmallEtale B Y.obj Y.property)ᵒᵖ ⥤ AddCommGrpCat.{v} where
   obj U := AddCommGrpCat.of (properSupportSubgroup B f F U.unop)
   map {U V} g := AddCommGrpCat.ofHom
-    { toFun := fun s => ⟨(directImageSheaf B f F).obj.map g s.1,
-        properSupportSections_restrict B f F U.unop V.unop g.unop s.1 s.2⟩
+    { toFun := fun s => ⟨(directImageSheaf B f F).obj.map g s.val,
+        properSupportSections_restrict B f F U.unop V.unop g.unop s.val s.property⟩
       map_zero' := by ext; exact map_zero _
       map_add' := fun s t => by ext; exact map_add _ _ _ }
   map_id U := by
     ext s
-    change ((directImageSheaf B f F).obj.map (𝟙 U)) s.1 = s.1
-    exact congrArg (fun k => k s.1) ((directImageSheaf B f F).obj.map_id U)
+    change ((directImageSheaf B f F).obj.map (𝟙 U)) s.val = s.val
+    exact congrArg (fun k => k s.val) ((directImageSheaf B f F).obj.map_id U)
   map_comp {U V T} g h := by
     ext s
-    change ((directImageSheaf B f F).obj.map (g ≫ h)) s.1 =
-      ((directImageSheaf B f F).obj.map h) (((directImageSheaf B f F).obj.map g) s.1)
-    exact congrArg (fun k => k s.1) ((directImageSheaf B f F).obj.map_comp g h)
+    change ((directImageSheaf B f F).obj.map (g ≫ h)) s.val =
+      ((directImageSheaf B f F).obj.map h) (((directImageSheaf B f F).obj.map g) s.val)
+    exact congrArg (fun k => k s.val) ((directImageSheaf B f F).obj.map_comp g h)
 
 /-- The inclusion of the proper-support presheaf into the direct image. -/
 public def properSupportInclusion [LocallyOfFiniteType (B.inclusion.map f)] :
@@ -439,8 +440,8 @@ public def properSupportUnderlyingIso [LocallyOfFiniteType (B.inclusion.map f)] 
       (properSupportSubfunctor B f F).toFunctor :=
   NatIso.ofComponents
     (fun _ => Equiv.toIso
-      { toFun := fun s => ⟨s.1, s.2⟩
-        invFun := fun s => ⟨s.1, s.2⟩
+      { toFun := fun s => ⟨s.val, s.property⟩
+        invFun := fun s => ⟨s.val, s.property⟩
         left_inv := fun _ => Subtype.ext rfl
         right_inv := fun _ => Subtype.ext rfl })
     fun _ => by ext s; rfl
@@ -485,7 +486,7 @@ public def fShriekSubsheaf [LocallyOfFiniteType (B.inclusion.map f)] :
           s ∈ Set.range (G.arrow.hom.app (op V)) ↔
             properSupportSections B f F V s} :=
   ⟨MonoOver.mk (properSupportSheafInclusion B f F), fun _ s =>
-    ⟨fun ⟨x, hx⟩ => hx ▸ x.2, fun hs => ⟨⟨s, hs⟩, rfl⟩⟩⟩
+    ⟨fun ⟨x, hx⟩ => hx ▸ x.property, fun hs => ⟨⟨s, hs⟩, rfl⟩⟩⟩
 
 /-- The subsheaf chosen by `fShriekSubsheaf` is the sheaf of proper-support sections. -/
 @[simp]
@@ -513,7 +514,7 @@ public theorem mem_range_fShriekSubsheaf_arrow_iff [LocallyOfFiniteType (B.inclu
     (s : (directImageSheaf B f F).obj.obj (op V)) :
     s ∈ Set.range ((fShriekSubsheaf B f F).val.arrow.hom.app (op V)) ↔
       properSupportSections B f F V s :=
-  (fShriekSubsheaf B f F).2 V s
+  (fShriekSubsheaf B f F).property V s
 
 end ProperSupport
 

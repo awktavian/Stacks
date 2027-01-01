@@ -74,7 +74,7 @@ theorem exists_zeroFiber_presentation (k : Type u) [Field k] [IsAlgClosed k] {P 
             (Function.locallyFinsuppWithin.single C.isIrreducible.genericPoint 1)
             (Function.locallyFinsuppWithin.single (iX.base (genericPoint Xb)) 1))) =
         ∑ e ∈ S, b e • (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
-          (zeroFiber p (integralComponentAt e)).subschemeι (s : ℤ)).1 ∧
+          (zeroFiber p (integralComponentAt e)).subschemeι (s : ℤ)).val ∧
       ∀ e ∈ S, relativeDimension (fieldChowSituation k).dimensionFunction
           (pullback.fst p (relativeProjectiveLine (Spec (.of k)) ↘ Spec (.of k)) ≫ p) e =
             (s : ℤ) + 1 ∧
@@ -179,7 +179,7 @@ theorem exists_zeroFiber_presentation (k : Type u) [Field k] [IsAlgClosed k] {P 
       Set U.toScheme) = (c : WithBot ℕ∞) := by
     rw [hzero'', coe_support_integralComponentAt]; exact hdimc'
   have hcyc : (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (U.ι ≫ sP)
-      (zeroFiber (U.ι ≫ sP) (integralComponentAt g')).subschemeι (c : ℤ)).1 =
+      (zeroFiber (U.ι ≫ sP) (integralComponentAt g')).subschemeι (c : ℤ)).val =
       Function.locallyFinsuppWithin.single c' 1 := by
     rw [hzero'']
     have := isIntegral_integralComponentAt c'
@@ -197,7 +197,7 @@ theorem exists_zeroFiber_presentation (k : Type u) [Field k] [IsAlgClosed k] {P 
       C.isIrreducible.closure_genericPoint C.isClosed', ← range_eq_closure_singleton iX] at h
   have h3 : AlgebraicCycle.IntersectProperly
       (cycleAssociatedToClosedSubscheme (fieldChowSituation k) (U.ι ≫ sP)
-        (zeroFiber (U.ι ≫ sP) (integralComponentAt g')).subschemeι (c : ℤ)).1
+        (zeroFiber (U.ι ≫ sP) (integralComponentAt g')).subschemeι (c : ℤ)).val
       (Function.locallyFinsuppWithin.single (ι.base (genericPoint Y)) (1 : ℤ)) := by
     rw [hcyc]
     refine intersectProperly_single_single_of_closure ((intersectProperly_closure_iff hdU hdimc'
@@ -290,23 +290,23 @@ theorem exists_zeroFiber_presentation (k : Type u) [Field k] [IsAlgClosed k] {P 
     (fieldChowSituation k) (ι ≫ U.ι ≫ sP) k rfl hQ ((c : ℤ) + n - N) β' (fun x hx ↦ h₀ x hx)
   obtain ⟨S, hS, hSne⟩ := exists_properPushforward_product_zeroSection_eq_sum k (ι ≫ U.ι ≫ sP) hQ
     _ β' h₀ ⟨_, hmemA⟩ rfl
-  obtain ⟨a, ha⟩ : ∃ a : AlgebraicCycle Y ℤ, a = α'.1 := ⟨_, rfl⟩
+  obtain ⟨a, ha⟩ : ∃ a : AlgebraicCycle Y ℤ, a = α'.val := ⟨_, rfl⟩
   have e1 : a = cycleComap ι ι.isClosedEmbedding.injective
       (torFormulaCycleIntersectionProduct (fieldChowSituation k) (U.ι ≫ sP) hUreg
         ((c : ℤ) + n - N) (Function.locallyFinsuppWithin.single c' 1)
         (Function.locallyFinsuppWithin.single (ι.base (genericPoint Y)) 1)) := by
     rw [ha, ← cycleComap_properPushforward (fieldChowSituation k) (U.ι ≫ sP) (ι ≫ U.ι ≫ sP) ι rfl
       _ α', hα', hcyc]
-  have e2 : a = ∑ e ∈ S, β'.1 e • (cycleAssociatedToClosedSubscheme (fieldChowSituation k)
+  have e2 : a = ∑ e ∈ S, β'.val e • (cycleAssociatedToClosedSubscheme (fieldChowSituation k)
       (ι ≫ U.ι ≫ sP) (zeroFiber (ι ≫ U.ι ≫ sP) (integralComponentAt e)).subschemeι
-        ((c : ℤ) + n - N)).1 := by
+        ((c : ℤ) + n - N)).val := by
     rw [ha, hαeq]
     exact hS
-  obtain ⟨b, hb⟩ : ∃ b : projectiveLineProduct (ι ≫ U.ι ≫ sP) → ℤ, b = fun e ↦ β'.1 e :=
+  obtain ⟨b, hb⟩ : ∃ b : projectiveLineProduct (ι ≫ U.ι ≫ sP) → ℤ, b = fun e ↦ β'.val e :=
     ⟨_, rfl⟩
   have e2' : a = ∑ e ∈ S, b e • (cycleAssociatedToClosedSubscheme (fieldChowSituation k)
       (ι ≫ U.ι ≫ sP) (zeroFiber (ι ≫ U.ι ≫ sP) (integralComponentAt e)).subschemeι
-        ((c : ℤ) + n - N)).1 := by
+        ((c : ℤ) + n - N)).val := by
     rwa [hb]
   rw [hdeg] at e1 e2'
   have mem_cycles : ∀ (z : P) (d : ℕ), relativeDimension
@@ -318,7 +318,7 @@ theorem exists_zeroFiber_presentation (k : Type u) [Field k] [IsAlgClosed k] {P 
     intro x hx
     have : x = z := by
       by_contra hne
-      exact hx (by rw [Function.locallyFinsuppWithin.single_apply, if_neg hne])
+      exact hx (by rw [Function.locallyFinsuppWithin.single_apply, ite_eq_right hne])
     rw [this, hz]
   have hrdX : relativeDimension (fieldChowSituation k).dimensionFunction sP
       (iX.base (genericPoint Xb)) = n := by
@@ -351,7 +351,7 @@ theorem exists_zeroFiber_presentation (k : Type u) [Field k] [IsAlgClosed k] {P 
     rw [e1, ← hres, cycleComap_cycleComap ι _ U.ι _ (j₀ ≫ iX) hinj hι,
       cycleComap_cycleComap j₀ _ iX _ (j₀ ≫ iX) hinj rfl]
   refine ⟨S, b, e3.trans e2', fun e he ↦ ?_⟩
-  have hbne : β'.1 e ≠ 0 := hSne e he
+  have hbne : β'.val e ≠ 0 := hSne e he
   have hdQ' : topologicalKrullDim (projectiveLineProduct (U.ι ≫ sP)) =
       ((N + 1 : ℕ) : WithBot ℕ∞) := by
     rw [topologicalKrullDim_projectiveLineProduct, hdU]; norm_cast
@@ -379,7 +379,8 @@ theorem exists_zeroFiber_presentation (k : Type u) [Field k] [IsAlgClosed k] {P 
     rwa [hg', specializes_iff_mem_closure,
       Cfam.isIrreducible.closure_genericPoint Cfam.isClosed'] at hsp
   refine ⟨?_, h₀ e hbne, ?_, ?_⟩
-  · have h := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) _ _ β'.1).mp β'.2 e
+  · have h := (mem_cyclesOfDimension_iff_forall_point (fieldChowSituation k) _ _
+      β'.val).mp β'.property e
       hbne
     rwa [hdeg] at h
   · intro y hy

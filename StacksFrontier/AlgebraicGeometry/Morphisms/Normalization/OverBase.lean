@@ -110,7 +110,7 @@ theorem existsUnique_normalizationLift {U V : NormalizableOver S} (g : U ⟶ V) 
   refine Scheme.existsUnique_lift_normalization V.finite_irreducibleComponents
     (U.normalization ≫ Hom.hom g) fun η ↦ ?_
   simpa only [Scheme.Hom.comp_apply] using Hom.mapsTo_genericPoints g
-    (U.scheme.normalization_mem_genericPoints U.finite_irreducibleComponents η.2)
+    (U.scheme.normalization_mem_genericPoints U.finite_irreducibleComponents η.property)
 
 /-- The canonical lift of a morphism to the normalizations. -/
 def normalizationLift {U V : NormalizableOver S} (g : U ⟶ V) :

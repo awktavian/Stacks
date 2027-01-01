@@ -46,16 +46,14 @@ universe u
 
 namespace AlgebraicGeometry.Space.PrivateChern
 
-attribute [-instance] CategoryTheory.catToReflQuiver
-
 attribute [local implicit_reducible] AlgebraicGeometry.Space.smallEtaleRingedSite
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
-  {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.1 X.2}
+  {X : AlgebraicSpaces B S hS} {E F L : Modules.{u, u} B S hS X.obj X.property}
   [hE : E.IsQuasicoherentOnSite] [hF : F.IsQuasicoherentOnSite]
   (hfreeE : SheafOfModules.IsFiniteLocallyFreeOnSite E)
   (hfreeF : SheafOfModules.IsFiniteLocallyFreeOnSite F) (q : E ⟶ F)
-  (hq : ∀ V : SmallEtale B S hS X.1, Epi (chartModuleMap q V)) (i : L ⟶ E)
+  (hq : ∀ V : SmallEtale B S hS X.obj, Epi (chartModuleMap q V)) (i : L ⟶ E)
   (hL : IsInvertibleModule X L)
 
 /-- **The composite `s : π^*ℒ ⟶ π^*ℰ ⟶ 𝒪_{𝐏(ℰ)}(1)`.** -/
@@ -91,7 +89,7 @@ theorem isInvertibleModule_subbundleSource :
   modulePullbackInvertible _ L hL
 
 /-- **The zero scheme `Z(σ) ⊆ 𝐏(ℰ)`** of the section of `𝒪(1) ⊗ π^*ℒ^{-1}` attached to `s`. -/
-abbrev subbundleZeroScheme : ClosedSubspaces B S hS (projectiveBundle E hfreeE).1 :=
+abbrev subbundleZeroScheme : ClosedSubspaces B S hS (projectiveBundle E hfreeE).obj :=
   zeroScheme B S hS (projectiveBundle E hfreeE)
     (morphismSectionModule (isInvertibleModule_subbundleSource hfreeE hL)
       (projectiveBundleTwist E hfreeE).obj)
@@ -100,9 +98,9 @@ abbrev subbundleZeroScheme : ClosedSubspaces B S hS (projectiveBundle E hfreeE).
 include hF in
 /-- `ι : 𝐏(ℱ) ⟶ 𝐏(ℰ)` factors through `Z(σ)`. -/
 theorem exists_subbundleZeroScheme_lift [Epi q] (hiq : i ≫ q = 0) :
-    ∃ h : projectiveBundle F hfreeF ⟶ (⟨(subbundleZeroScheme hfreeE i hL).1.toFunctor,
-        (subbundleZeroScheme hfreeE i hL).2.1⟩ : AlgebraicSpaces B S hS),
-      h ≫ ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).1.ι =
+    ∃ h : projectiveBundle F hfreeF ⟶ (⟨(subbundleZeroScheme hfreeE i hL).val.toFunctor,
+        (subbundleZeroScheme hfreeE i hL).property.1⟩ : AlgebraicSpaces B S hS),
+      h ≫ ObjectProperty.homMk (subbundleZeroScheme hfreeE i hL).val.ι =
         projectiveBundleEmbedding hfreeE hfreeF q hq :=
   (exists_comp_eq_zeroScheme_morphismSection_iff (isInvertibleModule_subbundleSource hfreeE hL)
     (subbundleMorphism hfreeE i) (isInvertibleModule_projectiveBundleTwist E hfreeE) _).2
@@ -139,11 +137,12 @@ theorem shortExact_moduleReadingMap (hiq : i ≫ q = 0)
       (_root_.AlgebraicGeometry.SmallEtale.structureSheaf (associatedBigEtaleSite B)
         ((BigFppfOver.toScheme B S hS).obj T) T.left.property)) :=
     Preadditive.preadditiveHasZeroMorphisms
-  have hex : exactFunctor (Modules.{u, u} B S hS X.1 X.2)
-      (Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).1
-        (representedAlgebraicSpace B S hS T).2) (modulePullback B S hS ψ) :=
+  have hex : exactFunctor (Modules.{u, u} B S hS X.obj X.property)
+      (Modules.{u, u} B S hS (representedAlgebraicSpace B S hS T).obj
+        (representedAlgebraicSpace B S hS T).property) (modulePullback B S hS ψ) :=
     modulePullback_exact B S hS ψ hψ
   obtain ⟨_, _⟩ := (exactFunctor_iff _).mp hex
+  have := preservesZeroMorphisms_modulePullback B S hS ψ
   have h₁ : ((ShortComplex.mk i q hiq).map (modulePullback B S hS ψ)).ShortExact :=
     hC.map_of_exact (modulePullback B S hS ψ)
   let C' : ShortComplex (SheafOfModules.{u} (representedStructureRingSheaf B S hS T)) :=

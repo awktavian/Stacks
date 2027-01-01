@@ -101,7 +101,7 @@ theorem schemeDeltaDimension_reducedSupport_tensorModules_le (M L : X.Modules) [
 theorem isCoherent_tensorModules_of_isInvertible (M L : X.Modules) [M.IsCoherent]
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible X.sheaf.obj X.ringCatSheaf.property L) :
     (tensorModules M L).IsCoherent :=
-  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L := hL
+  have : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L := hL
   AlgebraicGeometry.SheafOfModules.isCoherent_tensorSheaf_of_isInvertible X M L
 
 /-- **The tensor product of a layer object with an invertible module, in the same layer.** -/

@@ -53,20 +53,20 @@ change `P^n_V ⟶ P^n_S` is `π ≫ k`. -/
 theorem exists_chart_isClosedImmersion
     (D : ProjectiveSpaceImmersion B S hS n hP ⟨yoneda.obj Z, isAlgebraicSpace_yoneda B S hS Z⟩ X)
     (k : Z ⟶ projectiveSpaceSiteObj B S hS n hP) (hk : (D.imm ≫ D.coord).hom = yoneda.map k)
-    (V : SmallEtale B S hS X.1) :
-    ∃ (π : D.relativelyRepresentable_hom.pullback V.1.hom ⟶ Z)
-      (ι : (BigFppfOver.toScheme B S hS).obj (D.relativelyRepresentable_hom.pullback V.1.hom) ⟶
-        projectiveSpaceOver n ((BigFppfOver.toScheme B S hS).obj V.1.left)),
-      yoneda.map π = D.relativelyRepresentable_hom.fst V.1.hom ∧
+    (V : SmallEtale B S hS X.obj) :
+    ∃ (π : D.relativelyRepresentable_hom.pullback V.obj.hom ⟶ Z)
+      (ι : (BigFppfOver.toScheme B S hS).obj (D.relativelyRepresentable_hom.pullback V.obj.hom) ⟶
+        projectiveSpaceOver n ((BigFppfOver.toScheme B S hS).obj V.obj.left)),
+      yoneda.map π = D.relativelyRepresentable_hom.fst V.obj.hom ∧
       _root_.AlgebraicGeometry.IsClosedImmersion ι ∧
-      ι ≫ (projectiveSpaceOver n ((BigFppfOver.toScheme B S hS).obj V.1.left) ↘
-          (BigFppfOver.toScheme B S hS).obj V.1.left) =
-        (BigFppfOver.toScheme B S hS).map (D.relativelyRepresentable_hom.snd V.1.hom) ∧
-      ι ≫ projectiveSpaceOverMap n V.1.left.hom.hom =
+      ι ≫ (projectiveSpaceOver n ((BigFppfOver.toScheme B S hS).obj V.obj.left) ↘
+          (BigFppfOver.toScheme B S hS).obj V.obj.left) =
+        (BigFppfOver.toScheme B S hS).map (D.relativelyRepresentable_hom.snd V.obj.hom) ∧
+      ι ≫ projectiveSpaceOverMap n V.obj.left.hom.hom =
         (BigFppfOver.toScheme B S hS).map π ≫ (BigFppfOver.toScheme B S hS).map k := by
   have hq := D.relativelyRepresentable_hom
-  let V₁ := V.1.left
-  let v : yoneda.obj V₁ ⟶ X.1 := V.1.hom
+  let V₁ := V.obj.left
+  let v : yoneda.obj V₁ ⟶ X.obj := V.obj.hom
   let s : hq.pullback v ⟶ V₁ := hq.snd v
   let toB := projectiveSpaceSiteObjToBase B S hS n hP
   let tV : V₁ ⟶ baseSiteObj B S hS := Over.homMk V₁.hom
@@ -78,7 +78,7 @@ theorem exists_chart_isClosedImmersion
   have hLf : L ≫ pullback.fst tV toB = s := pullback.lift_fst _ _ _
   have hLs : L ≫ pullback.snd tV toB = π ≫ k := pullback.lift_snd _ _ _
   -- `V ×_S P^n_S ⟶ X ×_S P^n_S`
-  let m' : yoneda.obj (pullback tV toB) ⟶ D.projSpace.1 :=
+  let m' : yoneda.obj (pullback tV toB) ⟶ D.projSpace.obj :=
     D.isPullback.lift (yoneda.map (pullback.fst tV toB) ≫ v) (yoneda.map (pullback.snd tV toB))
       (hT.hom_ext _ _)
   have hm1 : m' ≫ D.proj.hom = yoneda.map (pullback.fst tV toB) ≫ v := D.isPullback.lift_fst _ _ _
@@ -122,7 +122,7 @@ theorem exists_chart_isClosedImmersion
     (isPullback_projectiveSpaceOverMap n V₁.hom.hom).flip
   refine ⟨π, (BigFppfOver.toScheme B S hS).map L ≫ (hs.isoIsPullback _ _ hpr).hom, hπ,
     inferInstance, ?_, ?_⟩
-  · show _ ≫ pullback.fst (terminal.from ((BigFppfOver.toScheme B S hS).obj V₁))
+  · change _ ≫ pullback.fst (terminal.from ((BigFppfOver.toScheme B S hS).obj V₁))
         (terminal.from (projectiveSpaceAtUniverse.{u} n)) = _
     rw [Category.assoc, IsPullback.isoIsPullback_hom_fst _ _ hs hpr, ← Functor.map_comp, hLf]
   · exact (Category.assoc _ _ _).trans ((congrArg ((BigFppfOver.toScheme B S hS).map L ≫ ·)

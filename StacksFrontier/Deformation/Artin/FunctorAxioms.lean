@@ -65,7 +65,7 @@ theorem satisfiesRS_fibredCategory_of_satisfiesRSFunctor (h : SatisfiesRSFunctor
     exact eq_of_fiber_hom φ
   have hcomp : ∀ t : F.obj (op Y'), F.map j.op (F.map j'.op t) = F.map i.op (F.map i'.op t) := by
     intro t
-    rw [← FunctorToTypes.map_comp_apply, ← FunctorToTypes.map_comp_apply, ← op_comp, ← op_comp,
+    rw [← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp,
       w]
   have : G.Faithful := ⟨fun {_ _} _ _ _ => Subsingleton.elim _ _⟩
   have : G.Full := by
@@ -90,10 +90,10 @@ theorem satisfiesRS_fibredCategory_of_satisfiesRSFunctor (h : SatisfiesRSFunctor
     obtain ⟨t, ⟨ht₁, ht₂⟩, -⟩ := hRS a b hab
     refine ⟨fibredCategoryFiberMk t, ⟨CategoricalPullback.mkIso
       (eqToIso (by
-        show (c.pullbackFunctor j').obj _ = _
+        change (c.pullbackFunctor j').obj _ = _
         rw [pullbackFunctor_obj_eq, ht₁]))
       (eqToIso (by
-        show (c.pullbackFunctor i').obj _ = _
+        change (c.pullbackFunctor i').obj _ = _
         rw [pullbackFunctor_obj_eq, ht₂]))
       (Subsingleton.elim _ _)⟩⟩
   exact { }
@@ -110,7 +110,7 @@ theorem presheafFiberElement_fiberMk {V : BigFppfOver B S hS} (t : F.obj (op V))
 /-- A morphism of `𝒮_F` between objects given by elements, lying over `f`, lies over `f` as a
 morphism of the site: its base is `f`. -/
 theorem base_eq_of_isHomLift {V U : BigFppfOver B S hS} {t : F.obj (op V)} {t' : F.obj (op U)}
-    (f : V ⟶ U) (φ : (fibredCategoryFiberMk t).1 ⟶ (fibredCategoryFiberMk t').1)
+    (f : V ⟶ U) (φ : (fibredCategoryFiberMk t).val ⟶ (fibredCategoryFiberMk t').val)
     (hφ : (Stack.fibredCategory B S hS F).val.p.IsHomLift f φ) : φ.base = f := by
   have h := IsHomLift.fac' (Stack.fibredCategory B S hS F).val.p f φ
   exact eq_of_eq_eqToHom_comp_comp_eqToHom _ _ _ _ h
@@ -118,7 +118,8 @@ theorem base_eq_of_isHomLift {V U : BigFppfOver B S hS} {t : F.obj (op V)} {t' :
 /-- A morphism of `𝒮_F` between objects given by elements, lying over `f`, shows that the element
 of the source is the pullback along `f` of the element of the target. -/
 private theorem eq_map_of_isHomLift {V U : BigFppfOver B S hS} {t : F.obj (op V)}
-    {t' : F.obj (op U)} (f : V ⟶ U) (φ : (fibredCategoryFiberMk t).1 ⟶ (fibredCategoryFiberMk t').1)
+    {t' : F.obj (op U)} (f : V ⟶ U) (φ : (fibredCategoryFiberMk t).val ⟶
+        (fibredCategoryFiberMk t').val)
     (hφ : (Stack.fibredCategory B S hS F).val.p.IsHomLift f φ) : t = F.map f.op t' := by
   have h := fiber_as_eq_of_hom φ
   rwa [base_eq_of_isHomLift f φ hφ] at h
@@ -150,14 +151,14 @@ private theorem descentHom_fibredCategory_of_isColimit {I : Type u} [Category.{u
   have ht' : t' = F.map (c.π.app i).op b := eq_map_of_isHomLift _ ε hε
   have htt : t = t' := by simpa using eq_map_of_isHomLift _ φ hφ
   have hab : (F.mapCocone c.op).ι.app (op i) a = (F.mapCocone c.op).ι.app (op i) b := by
-    show F.map (c.π.app i).op a = F.map (c.π.app i).op b
+    change F.map (c.π.app i).op a = F.map (c.π.app i).op b
     rw [← ht, ← ht', htt]
   obtain ⟨⟨k⟩, s, hs⟩ := (Types.FilteredColimit.isColimit_eq_iff' hcol a b).mp hab
   let s' : k ⟶ i := s.unop
   have hs' : F.map (D.map s').op a = F.map (D.map s').op b := hs
   let a' := F.map (D.map s').op a
   have hka : F.map (c.π.app k).op a' = t := by
-    rw [ht, ← FunctorToTypes.map_comp_apply, ← op_comp, c.w s']
+    rw [ht, ← Functor.map_comp_apply, ← op_comp, c.w s']
   obtain ⟨dx, hdx⟩ := Stack.presheafFiberHom B S hS F (D.map s')
     (fibredCategoryFiberMk a') (fibredCategoryFiberMk a) rfl
   obtain ⟨dy, hdy⟩ := Stack.presheafFiberHom B S hS F (D.map s')
@@ -169,12 +170,12 @@ private theorem descentHom_fibredCategory_of_isColimit {I : Type u} [Category.{u
   refine ⟨k, s', fibredCategoryFiberMk a', fibredCategoryFiberMk a', dx, dy, δk, ψ,
     hdx, hdy, hδk, hψ, ?_, ?_⟩
   · apply fibredCategory_hom_ext
-    show δk.base ≫ dx.base = δ.base
+    change δk.base ≫ dx.base = δ.base
     rw [base_eq_of_isHomLift _ δk hδk, base_eq_of_isHomLift _ dx hdx,
       base_eq_of_isHomLift _ δ hδ]
     exact c.w s'
   · apply fibredCategory_hom_ext
-    show δk.base ≫ ψ.base ≫ dy.base = φ.base ≫ ε.base
+    change δk.base ≫ ψ.base ≫ dy.base = φ.base ≫ ε.base
     rw [base_eq_of_isHomLift _ δk hδk, base_eq_of_isHomLift _ dy hdy,
       base_eq_of_isHomLift _ ψ hψ, base_eq_of_isHomLift _ φ hφ, base_eq_of_isHomLift _ ε hε]
     have key : c.π.app k ≫ 𝟙 (D.obj k) ≫ D.map s' = 𝟙 c.pt ≫ c.π.app i := by
@@ -237,7 +238,7 @@ over `V`, read as the category of elements of `h_V`, is sent by the 1-morphism a
 on objects. -/
 theorem objectMorphism_fibredCategoryFiberMk {V : BigFppfOver B S hS} (t : F.obj (op V)) :
     Stack.objectMorphism B S hS (Stack.fibredCategory B S hS F) (fibredCategoryFiberMk t) =
-      schemeToElements V ≫ (Stack.associatedMap B S hS (yonedaEquiv.symm t)).1 := by
+      schemeToElements V ≫ (Stack.associatedMap B S hS (yonedaEquiv.symm t)).val := by
   apply Stack.hom_ext_of_obj
   intro x
   let p := (Stack.fibredCategory B S hS F).val.p
@@ -265,7 +266,7 @@ theorem isRepresentableByAlgebraicSpaces_objectMorphism_of_diagonal
   have hf := (Stack.isRepresentableByAlgebraicSpaces_iff_associatedMap B S hS _).mp ha
   exact (Stack.isRepresentableByAlgebraicSpaces_comp_iff B S hS
     (Stack.schemeFibredCategory B S hS V) (Stack.fibredCategory B S hS (yoneda.obj V))
-    (Stack.fibredCategory B S hS F) (Stack.associatedMap B S hS (yonedaEquiv.symm t)).1.hom
+    (Stack.fibredCategory B S hS F) (Stack.associatedMap B S hS (yonedaEquiv.symm t)).val.hom
     (schemeToElements V).hom (isEquivalence_schemeToElements V)).mp hf
 
 end Deformation.Artin

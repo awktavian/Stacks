@@ -91,7 +91,7 @@ theorem exists_nhds_globalFunctions_finiteEtale_and_split {X S : Scheme.{u}} (f 
     have hz : ι (hV.isoSpec.inv x) ∈ q ⁻¹ᵁ PrimeSpectrum.basicOpen a := by
       have h1 : W.ι (ι (hV.isoSpec.inv x)) ∈ G := by
         rw [← Scheme.Hom.comp_apply, Scheme.homOfLE_ι]
-        exact hVG (hV.isoSpec.inv x).2
+        exact hVG (hV.isoSpec.inv x).property
       exact (Scheme.Hom.preimage_image_eq W.ι (q ⁻¹ᵁ PrimeSpectrum.basicOpen a)).le h1
     have hx : Spec.map (CommRingCat.ofHom φ) x ∈ PrimeSpectrum.basicOpen a := by
       rwa [hφ]

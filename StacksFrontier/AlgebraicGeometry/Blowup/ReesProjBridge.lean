@@ -141,14 +141,14 @@ public instance gradedRingReesSituation (U : X.Opens) :
 public def reesChartHom (U : X.AffineZariskiSite) :
     ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U →+*ᵍ
       (reesSituation I).sectionRingGrading
-        (Stacks.AlgebraicGeometry.ProjPresentation.siteAffineOpen U).1 :=
+        (Stacks.AlgebraicGeometry.ProjPresentation.siteAffineOpen U).val :=
   situationSectionGradedHom (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens
 
 /-- The inverse graded-ring comparison. -/
 public def reesChartInv (U : X.AffineZariskiSite) :
     (reesSituation I).sectionRingGrading
-        (Stacks.AlgebraicGeometry.ProjPresentation.siteAffineOpen U).1 →+*ᵍ
+        (Stacks.AlgebraicGeometry.ProjPresentation.siteAffineOpen U).val →+*ᵍ
       ((reesSheafGradedAlgebra I).toGradedAlgebra).grading U :=
   situationSectionGradedInv (reesGradedAlgebra I) (reesIsCommutative I)
     (reesVanishesInNegativeDegrees I) (reesIsQuasicoherent I) U.toOpens

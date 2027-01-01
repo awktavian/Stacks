@@ -43,10 +43,12 @@ variable (X : RingedSite.{u, v, max u v w}) (U : X.C)
 /-- **The structure map of the localization of Stacks 04IX is invertible.** It is the
 identification `π⁻¹O_X ≅ O_X|_U` of `overInverseImageRingIso` followed by a map that is the
 identity, so `overInverseImageFsharp_eq` identifies it with that isomorphism's forward map. -/
-public instance isIso_overInverseImageFsharp :
+public theorem isIso_overInverseImageFsharp :
     IsIso (X.overInverseImageFsharp U) := by
   rw [overInverseImageFsharp_eq]
   infer_instance
+
+attribute [local instance] AlgebraicGeometry.RingedSite.isIso_overInverseImageFsharp
 
 /-- **The structure map of the localization morphism of ringed topoi is invertible**, at the
 spelling the chain of Stacks 03EL asks for: the projection out of `localizationMorphism`.
@@ -55,7 +57,7 @@ Stated separately from `isIso_overInverseImageFsharp` on purpose. The projection
 `X.overInverseImageFsharp U` by definition, but instance search unfolds only at reducible
 transparency and so does not see through it; the previous instance therefore does not fire at
 this type. -/
-public instance isIso_fSharpInverseImage_localizationMorphism :
+public theorem isIso_fSharpInverseImage_localizationMorphism :
     IsIso (X.localizationMorphism U).fSharpInverseImage :=
   X.isIso_overInverseImageFsharp U
 

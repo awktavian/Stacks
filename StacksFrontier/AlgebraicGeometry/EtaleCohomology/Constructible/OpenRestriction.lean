@@ -255,7 +255,7 @@ finite-type local constancy. -/
 public def IsStratifiedSheaf (X : B.Scheme)
     (P : ∀ T : B.Scheme, Sheaf (SmallEtale.topology B T.obj T.property) D → Prop)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) D) : Prop :=
-  ∀ V : X.obj.affineOpens, ∃ s : ConstructibleStratification B X V.1,
+  ∀ V : X.obj.affineOpens, ∃ s : ConstructibleStratification B X V.val,
     ∀ i, P (s.piece i)
       (((smallEtaleBaseChange B (s.inclusion i)).sheafPullback D
         (SmallEtale.topology B X.obj X.property)
@@ -280,8 +280,8 @@ public theorem isStratifiedSheaf_pullback_of_isOpenImmersion {X Y : B.Scheme} (f
         (SmallEtale.topology B Y.obj Y.property)).obj F) := by
   intro V
   have : IsOpenImmersion (B.inclusion.map f) := hf
-  obtain ⟨s, hs⟩ := hF ⟨B.inclusion.map f ''ᵁ V.1, V.2.image_of_isOpenImmersion _⟩
-  refine ⟨s.ofOpenImmersion f (V := V.1), fun i => hPIso (s.piece i)
+  obtain ⟨s, hs⟩ := hF ⟨B.inclusion.map f ''ᵁ V.val, V.property.image_of_isOpenImmersion _⟩
+  refine ⟨s.ofOpenImmersion f (V := V.val), fun i => hPIso (s.piece i)
     ((smallEtaleSheafPullbackCompIso B (s.piece i) Y X
       (s.liftInclusion f i) f D).app F).symm ?_⟩
   exact s.liftInclusion_comp f i ▸ hs i
@@ -387,11 +387,11 @@ private theorem exists_affine_cover_isStratifiedSheaf_pullback {X Z : B.Scheme}
             (SmallEtale.topology B Z.obj Z.property)).obj F)) := by
   let O (k : I) : Z.obj.Opens := (B.inclusion.map v) ⁻¹ᵁ (B.inclusion.map (j k)).opensRange
   let Jdom := ULift.{u + 1} {W : Z.obj.affineOpens // ∃ k : I, (W : Z.obj.Opens) ≤ O k}
-  let W (a : Jdom) : Z.obj.affineOpens := a.down.1
+  let W (a : Jdom) : Z.obj.affineOpens := a.down.val
   let Y (a : Jdom) : B.Scheme :=
-    ⟨(W a).1.toScheme, lt_of_le_of_lt (Scheme.size_coe_opens_le Z.obj (W a).1) Z.property⟩
-  let g (a : Jdom) : Y a ⟶ Z := B.inclusion.preimage (W a).1.ι
-  have hgmap (a : Jdom) : B.inclusion.map (g a) = (W a).1.ι := B.inclusion.map_preimage _
+    ⟨(W a).val.toScheme, lt_of_le_of_lt (Scheme.size_coe_opens_le Z.obj (W a).val) Z.property⟩
+  let g (a : Jdom) : Y a ⟶ Z := B.inclusion.preimage (W a).val.ι
+  have hgmap (a : Jdom) : B.inclusion.map (g a) = (W a).val.ι := B.inclusion.map_preimage _
   have hg (a : Jdom) : IsOpenImmersion (B.inclusion.map (g a)) := by
     rw [hgmap]
     infer_instance
@@ -402,18 +402,18 @@ private theorem exists_affine_cover_isStratifiedSheaf_pullback {X Z : B.Scheme}
       exact Set.mem_univ _
     obtain ⟨k, hk⟩ := Set.mem_iUnion.mp hx
     obtain ⟨S, ⟨Wz, hWz, hEq⟩, hzw, hWsub⟩ :=
-      Z.obj.isBasis_affineOpens.exists_subset_of_mem_open (a := z) hk (O k).2
+      Z.obj.isBasis_affineOpens.exists_subset_of_mem_open (a := z) hk (O k).is_open'
     rw [← hEq] at hzw hWsub
     exact Set.mem_iUnion.mpr
       ⟨ULift.up ⟨⟨Wz, hWz⟩, ⟨k, hWsub⟩⟩, ⟨⟨z, hzw⟩, by rw [hgmap]; rfl⟩⟩
-  · obtain ⟨k, hWsub⟩ := a.down.2
+  · obtain ⟨k, hWsub⟩ := a.down.property
     have := hj k
     have := hg a
     refine isStratifiedSheaf_pullback_of_range_subset B P hPIso F v (g a) (j k) ?_ (hlocal k)
     rintro x ⟨y, rfl⟩
-    have hyW : (B.inclusion.map (g a)).base y ∈ ((W a).1 : Set Z.obj) := by
+    have hyW : (B.inclusion.map (g a)).base y ∈ ((W a).val : Set Z.obj) := by
       rw [hgmap]
-      exact y.2
+      exact y.property
     have hyO : (B.inclusion.map v).base ((B.inclusion.map (g a)).base y) ∈
         Set.range (B.inclusion.map (j k)).base := hWsub hyW
     exact hyO
@@ -465,14 +465,14 @@ public theorem isStratifiedSheaf_of_openCover (X : B.Scheme)
         (SmallEtale.topology B (U k).obj (U k).property)).obj F)) :
     IsStratifiedSheaf B X P F := by
   intro V
-  have hV : B.Contains V.1.toScheme :=
-    lt_of_le_of_lt (Scheme.size_coe_opens_le X.obj V.1) X.property
-  let Z : B.Scheme := B.obj V.1.toScheme hV
-  let v : Z ⟶ X := B.inclusion.preimage V.1.ι
-  have hv := isOpenImmersion_map_preimage_ι B V.1 hV
+  have hV : B.Contains V.val.toScheme :=
+    lt_of_le_of_lt (Scheme.size_coe_opens_le X.obj V.val) X.property
+  let Z : B.Scheme := B.obj V.val.toScheme hV
+  let v : Z ⟶ X := B.inclusion.preimage V.val.ι
+  have hv := isOpenImmersion_map_preimage_ι B V.val hV
   obtain ⟨s, hs⟩ := hStratification Z _ ((hLocalCriterion Z _).mpr
     (exists_affine_cover_isStratifiedSheaf_pullback B P hPIso F v U j hj hcover hlocal))
-  exact ⟨s.ofOpens V.1 hV, fun i =>
+  exact ⟨s.ofOpens V.val hV, fun i =>
     hPIso (s.piece i) (pullbackCompObjIso B v (s.inclusion i) F).symm (hs i)⟩
 
 end General

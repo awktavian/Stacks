@@ -85,9 +85,9 @@ theorem appLE_germToFunctionField_commutes
   have hηS : f (genericPoint X) = genericPoint S :=
     ((tfae_isDominant_of_isIntegral f).out 1 2).mp (inferInstance : IsDominant f)
   have hηV : genericPoint X ∈ V :=
-    ((genericPoint_spec X).mem_open_set_iff V.2).mpr (by simpa using ⟨x, hy⟩)
+    ((genericPoint_spec X).mem_open_set_iff V.is_open').mpr (by simpa using ⟨x, hy⟩)
   have hηU : genericPoint S ∈ U :=
-    ((genericPoint_spec S).mem_open_set_iff U.2).mpr (by simpa using ⟨f x, hx⟩)
+    ((genericPoint_spec S).mem_open_set_iff U.is_open').mpr (by simpa using ⟨f x, hx⟩)
   ext a
   dsimp [Scheme.germToFunctionField, dominantFunctionFieldMap]
   simp only [Scheme.Hom.appLE, CommRingCat.hom_comp, RingHom.coe_comp,

@@ -53,7 +53,7 @@ private lemma finite_of_constructible_partition
   have hO : ∀ i, IsOpen (O i) := by
     intro i
     apply WithConstructibleTopology.isOpen_iff.mpr
-    show @IsOpen Y (constructibleTopology Y) (E i)
+    change @IsOpen Y (constructibleTopology Y) (E i)
     rw [constructibleTopology_eq_generateFrom_isConstructible]
     exact TopologicalSpace.isOpen_generateFrom_of_mem (hE i)
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover O hO (by
@@ -95,7 +95,7 @@ private lemma preimage_partition_cover_disjoint
   refine ⟨fun y ↦ ?_, fun T V y hyT hyV ↦ ?_⟩
   · obtain ⟨T, ⟨hTP, hyT⟩, -⟩ := hP.1.2 (f y)
     exact ⟨⟨T, hTP⟩, hyT⟩
-  · exact Subtype.ext ((hP.1.2 (f y)).unique ⟨T.2, hyT⟩ ⟨V.2, hyV⟩)
+  · exact Subtype.ext ((hP.1.2 (f y)).unique ⟨T.property, hyT⟩ ⟨V.property, hyV⟩)
 
 /-- In a locally finite partition of a scheme into retrocompact parts, every part is locally
 constructible. -/
@@ -108,24 +108,24 @@ lemma isLocallyConstructible_of_locallyFinite
   rw [isLocallyConstructible_iff_forall_affineOpens]
   intro U
   have : SpectralSpace U := spectralSpace_affineOpen U
-  have hF : {T : P | ((T : Set X) ∩ (U.1 : Set X)).Nonempty}.Finite :=
-    hlocal.finite_nonempty_inter_compact U.2.isCompact
+  have hF : {T : P | ((T : Set X) ∩ (U.val : Set X)).Nonempty}.Finite :=
+    hlocal.finite_nonempty_inter_compact U.property.isCompact
   let E : P → Set U := fun T ↦ Subtype.val ⁻¹' (T : Set X)
   obtain ⟨hcover, hdisjoint⟩ :=
-    preimage_partition_cover_disjoint hP (Subtype.val : (U.1 : Set X) → X)
+    preimage_partition_cover_disjoint hP (Subtype.val : ↥(U.val : Set X) → X)
   have ht : ∀ T, (E T).Nonempty → T ∈ hF.toFinset := fun T ⟨x, hx⟩ ↦
-    hF.mem_toFinset.mpr ⟨x.1, hx, x.2⟩
+    hF.mem_toFinset.mpr ⟨x.val, hx, x.property⟩
   have hcompRetro : IsRetrocompact (E ⟨S, hSP⟩)ᶜ := by
     rw [compl_part_eq_biUnion_other_parts E hcover hdisjoint _ _ ht]
     exact IsRetrocompact.biUnion (Set.toFinite _) fun T _ ↦
-      IsRetrocompact.preimage_of_isOpenEmbedding U.1.ι.isOpenEmbedding
-        (hP_retrocompact T T.2)
+      IsRetrocompact.preimage_of_isOpenEmbedding U.val.ι.isOpenEmbedding
+        (hP_retrocompact T T.property)
   exact Topology.isConstructible_iff_isConstructibleStratified.mpr <| main_theorem0F2K
     (B := {V | IsOpen V ∧ IsCompact V}) (T := E ⟨S, hSP⟩)
     PrespectralSpace.isTopologicalBasis (fun _ hV ↦ hV.2)
     (fun _ hV _ hW ↦ hV.2.inter_of_isOpen hW.2 hV.1 hW.1)
-    ((hP.2 S hSP).preimage U.1.ι.isOpenEmbedding.continuous)
-    (IsRetrocompact.preimage_of_isOpenEmbedding U.1.ι.isOpenEmbedding
+    ((hP.2 S hSP).preimage U.val.ι.isOpenEmbedding.continuous)
+    (IsRetrocompact.preimage_of_isOpenEmbedding U.val.ι.isOpenEmbedding
       (hP_retrocompact S hSP)).isCompact
     hcompRetro
 
@@ -138,13 +138,13 @@ lemma locallyFinite_of_forall_isLocallyConstructible
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
   let AU : X.affineOpens := ⟨U, hU⟩
-  refine ⟨U, U.2.mem_nhds hxU, ?_⟩
+  refine ⟨U, U.is_open'.mem_nhds hxU, ?_⟩
   have : SpectralSpace AU := spectralSpace_affineOpen AU
   let E : P → Set AU := fun T ↦ Subtype.val ⁻¹' (T : Set X)
   have hconstruct : ∀ T, Topology.IsConstructible (E T) := fun T ↦
-    (isLocallyConstructible_iff_forall_affineOpens (T : Set X)).mp (hparts T T.2) AU
+    (isLocallyConstructible_iff_forall_affineOpens (T : Set X)).mp (hparts T T.property) AU
   obtain ⟨hcover, hdisjoint⟩ :=
-    preimage_partition_cover_disjoint hP (Subtype.val : (AU.1 : Set X) → X)
+    preimage_partition_cover_disjoint hP (Subtype.val : ↥(AU.val : Set X) → X)
   exact (finite_of_constructible_partition E hconstruct hcover hdisjoint).subset
     fun T ⟨y, hyT, hyU⟩ ↦ ⟨⟨y, hyU⟩, hyT⟩
 

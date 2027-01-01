@@ -146,12 +146,12 @@ public theorem exists_affineCovering_sectionsRelativelyPerfect [Flat f]
       (e : U ≤ f ⁻¹ᵁ V), SectionsRelativelyPerfect f E hV hU e) :
     ∃ (ι : Type u) (V : ι → S.affineOpens),
       (⨆ i, (V i : S.Opens)) = ⊤ ∧
-        ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens) (hle : ∀ j, (U j).1 ≤ f ⁻¹ᵁ (V i).1),
-          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).1 ∧
-            ∀ j, SectionsRelativelyPerfect f E (V i).2 (U j).2 (hle j) :=
+        ∀ i, ∃ (κ : Type u) (U : κ → X.affineOpens) (hle : ∀ j, (U j).val ≤ f ⁻¹ᵁ (V i).val),
+          (⨆ j, (U j : X.Opens)) = f ⁻¹ᵁ (V i).val ∧
+            ∀ j, SectionsRelativelyPerfect f E (V i).property (U j).property (hle j) :=
   ⟨S.affineOpens, id, iSup_affineOpens_eq_top S, fun V =>
-    ⟨{U : X.affineOpens // U.1 ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U => U.1, fun U => U.2,
-      iSup_affineOpens_subtype_eq _, fun U => h _ U.1.2 _ V.2 U.2⟩⟩
+    ⟨{U : X.affineOpens // U.val ≤ f ⁻¹ᵁ (V : S.Opens)}, fun U => U.val, fun U => U.property,
+      iSup_affineOpens_subtype_eq _, fun U => h _ U.val.property _ V.property U.property⟩⟩
 
 end AlgebraicGeometry.Scheme.Hom
 

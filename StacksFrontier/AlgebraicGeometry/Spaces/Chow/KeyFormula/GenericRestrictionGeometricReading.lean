@@ -67,18 +67,18 @@ variable (L : Modules.{u, u} B S hS X hX) (hL : IsInvertibleModule (B := B) ⟨X
     (hfree : ∀ (W₁ : SmallEtale B S hS X) (k : W₁ ⟶ V),
       Function.Bijective fun r : chartRing B S hS X hX W₁ ↦ r • e W₁ k)
     (hW : IsAffine (chartScheme (Z.baseChangeChart B S hS hX V)))
-    (hK : @IsFractionRing ((structurePresheaf B S hS (Z.space B S hS).1).obj
+    (hK : @IsFractionRing ((structurePresheaf B S hS (Z.space B S hS).obj).obj
         (op (Z.baseChangeChart B S hS hX V))) _
-      ((meromorphicFunctionSheaf B S hS (Z.space B S hS).1 (Z.space B S hS).2).obj.obj
+      ((meromorphicFunctionSheaf B S hS (Z.space B S hS).obj (Z.space B S hS).property).obj.obj
         (op (Z.baseChangeChart B S hS hX V))) _
       (chartMeromorphicFunctionAlgebra B S hS (X := Z.space B S hS)
         (Z.baseChangeChart B S hS hX V)))
     (hz : IsField ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.stalk q'))
-    (P : SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).1)
+    (P : SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).obj)
     (g : (SmallEtale.toOver B S hS _).obj P ⟶
       (SmallEtale.toOver B S hS Z.subspace.toFunctor).obj (Z.baseChangeChart B S hS hX V))
-    (hg : P.1.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom =
-      yoneda.map g ≫ (Z.baseChangeChart B S hS hX V).1.hom)
+    (hg : P.obj.hom ≫ (Z.genericFieldMorphism B S hS hX hdec).hom =
+      yoneda.map g ≫ (Z.baseChangeChart B S hS hX V).obj.hom)
 
 /-- **Evaluating the comparison on `P` at a field point.**  Let `p` be a field-valued point of
 `X` with a lift `t : Spec K → P` whose composite to `Spec κ(u)` is `Spec φ`
@@ -111,21 +111,21 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_eq_of_point
   have := hK
   set c := Z.baseChangeChartSectionCoefficient B S hS hX L hL V e hcompat hfree σ with hc
   obtain ⟨⟨c₁, c₂⟩, hc₁₂⟩ := IsLocalization.mk'_surjective
-    ((structurePresheaf B S hS (Z.space B S hS).1).obj (op (Z.baseChangeChart B S hS hX V)))⁰ c
-  have hspec : c * chartToMeromorphic (X := Z.space B S hS) (Z.baseChangeChart B S hS hX V) c₂.1 =
+    ((structurePresheaf B S hS (Z.space B S hS).obj).obj (op (Z.baseChangeChart B S hS hX V)))⁰ c
+  have hspec : c * chartToMeromorphic (X := Z.space B S hS) (Z.baseChangeChart B S hS hX V) c₂.val =
       chartToMeromorphic (X := Z.space B S hS) (Z.baseChangeChart B S hS hX V) c₁ := by
     rw [← hc₁₂]
     exact IsLocalization.mk'_spec _ c₁ c₂
   have hrel := Z.chartDiagramRestrict_mul_genericFieldChartRatio B S hS hX hdec L hL V e
-    hcompat hfree P g hg σ c₁ c₂.1 hspec
+    hcompat hfree P g hg σ c₁ c₂.val hspec
   -- evaluation at `t`
-  set ev : chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).1
-      (Z.genericFieldSpace B S hS hX hdec).2
+  set ev : chartRing B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+      (Z.genericFieldSpace B S hS hX hdec).property
       P →+*
         p.carrier :=
     (Scheme.ΓSpecIso (CommRingCat.of p.carrier)).hom.hom.comp
       (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map t).op).hom with hev
-  have hev_d : ∀ a : (structurePresheaf B S hS (Z.space B S hS).1).obj
+  have hev_d : ∀ a : (structurePresheaf B S hS (Z.space B S hS).obj).obj
       (op (Z.baseChangeChart B S hS hX V)),
       ev (chartDiagramRestrict B S hS (Z.genericFieldMorphism B S hS hX hdec)
         (Z.genericFieldChartDiagram B S hS hX hdec V P g hg) a) =
@@ -150,7 +150,7 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_eq_of_point
       exact (congrArg (_ ≫ ·) (CategoryTheory.Functor.map_id _ _)).trans (Category.comp_id _)
     exact congrArg (Scheme.ΓSpecIso (CommRingCat.of p.carrier)).hom.hom
       (ConcreteCategory.congr_hom hΓ a).symm
-  have hev_k : ev (((structurePresheaf B S hS (Z.genericFieldSpace B S hS hX hdec).1).map
+  have hev_k : ev (((structurePresheaf B S hS (Z.genericFieldSpace B S hS hX hdec).obj).map
         (chartToIdEtaleChart B S hS
           P).op).hom
         ((Scheme.ΓSpecIso (CommRingCat.of (Z.genericResidueField B S hS hX hdec))).inv.hom
@@ -171,18 +171,18 @@ theorem PrimeDivisor.baseChangeChartSectionReading_mul_eq_of_point
     exact congrArg φ (CommRingCat.inv_hom_apply _ _)
   have hread : Z.baseChangeChartSectionReading B S hS hX L hL V e hcompat hfree hW hK q' hz σ *
       (chartScheme (Z.baseChangeChart B S hS hX V)).residue q'
-        ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.germ ⊤ q' trivial c₂.1) =
+        ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.germ ⊤ q' trivial c₂.val) =
       (chartScheme (Z.baseChangeChart B S hS hX V)).residue q'
         ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.germ ⊤ q' trivial c₁) := by
     have h := congrArg (chartPointResidueReading B S hS (Z.space B S hS)
       (Z.baseChangeChart B S hS hX V) hW hK q' hz) hspec
     have hr := chartPointResidueReading_algebraMap B S hS (Z.space B S hS)
       (Z.baseChangeChart B S hS hX V) hW hK q' hz
-    exact (congrArg (_ * ·) (hr c₂.1).symm).trans (((map_mul _ _ _).symm.trans h).trans (hr c₁))
+    exact (congrArg (_ * ·) (hr c₂.val).symm).trans (((map_mul _ _ _).symm.trans h).trans (hr c₁))
   have hne : ψ' ((chartScheme (Z.baseChangeChart B S hS hX V)).residue q'
-      ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.germ ⊤ q' trivial c₂.1)) ≠ 0 :=
+      ((chartScheme (Z.baseChangeChart B S hS hX V)).presheaf.germ ⊤ q' trivial c₂.val)) ≠ 0 :=
     (map_ne_zero ψ'.hom).2 (Scheme.isUnit_residue_germ_of_mem_nonZeroDivisors
-      (T := chartScheme (Z.baseChangeChart B S hS hX V)) q' hz c₂.2).ne_zero
+      (T := chartScheme (Z.baseChangeChart B S hS hX V)) q' hz c₂.property).ne_zero
   have h1 := congrArg ev hrel
   rw [map_mul, map_mul, hev_d, hev_d, hev_k, ← hread, map_mul] at h1
   refine mul_right_cancel₀ hne ?_
@@ -206,27 +206,27 @@ theorem PrimeDivisor.representable_genericFieldToStalk :
 /-- **The base change `Spec κ(u) ×_{Spec 𝒪_{U, u}} Q`** of an étale chart `Q` of `Spec 𝒪_{U, u}`
 along the closed point, an étale chart of `Spec κ(u)`. -/
 abbrev PrimeDivisor.genericFieldStalkBaseChangeChart
-    (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1) :
-    SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).1 :=
+    (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj) :
+    SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).obj :=
   (smallBaseChange B S hS (Z.genericFieldToStalk B S hS hX hdec)
     (Z.representable_genericFieldToStalk B S hS hX hdec)).obj Q
 
 /-- The cartesian square of charts over the closed point at the base change of a chart `Q`. -/
 abbrev PrimeDivisor.genericFieldStalkBaseChangeDiagram
-    (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1) :
-    ChartDiagram B S hS (Z.genericFieldSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).1 (Z.genericFieldToStalk B S hS hX hdec).hom :=
+    (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj) :
+    ChartDiagram B S hS (Z.genericFieldSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).obj (Z.genericFieldToStalk B S hS hX hdec).hom :=
   ⟨Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q, Q,
     (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom,
     ((Z.representable_genericFieldToStalk B S hS hX hdec).isPullback Q.obj.hom).w⟩
 
-variable (V : SmallEtale B S hS X) (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+variable (V : SmallEtale B S hS X) (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS hX hdec V)
 
 /-- A chart `Q` of `Spec 𝒪_{U, u}` over the base change of `V` maps to `V` over `X`. -/
 theorem PrimeDivisor.genericStalkBaseChangeChart_comm :
     Q.obj.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
-      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
         (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.obj.hom := by
   refine ((congrArg (· ≫ (Z.genericStalkMorphism B S hS hX hdec).hom)
     (CostructuredArrow.w ι.hom).symm).trans (Category.assoc _ _ _)).trans ?_
@@ -241,7 +241,7 @@ theorem PrimeDivisor.genericFieldStalkBaseChange_lift_cond :
     ((Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
         (Z.genericFieldMorphism B S hS hX hdec).hom) ≫ (Z.inclusionHom B S hS hX).hom =
       yoneda.map ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom ≫
-        (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+        (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
           (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.obj.hom := by
   have h1 : (Z.genericFieldMorphism B S hS hX hdec).hom ≫ (Z.inclusionHom B S hS hX).hom =
       (Z.genericFieldToStalk B S hS hX hdec).hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom :=
@@ -264,16 +264,16 @@ def PrimeDivisor.genericFieldStalkBaseChangeToChart :
     ((Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
       (Z.genericFieldMorphism B S hS hX hdec).hom)
     ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom ≫
-      (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+      (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
         (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g)
     (Z.genericFieldStalkBaseChange_lift_cond B S hS hX hdec V Q ι)
 
 /-- The morphism `P → W'` lies over `ρ_Z`. -/
 theorem PrimeDivisor.genericFieldStalkBaseChangeToChart_comm :
-    (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).1.hom ≫
+    (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
         (Z.genericFieldMorphism B S hS hX hdec).hom =
       yoneda.map (Z.genericFieldStalkBaseChangeToChart B S hS hX hdec V Q ι) ≫
-        (Z.baseChangeChart B S hS hX V).1.hom :=
+        (Z.baseChangeChart B S hS hX V).obj.hom :=
   ((Z.isClosedImmersion_inclusionHom B S hS hX).rep.lift_fst _ _ _).symm
 
 /-- The morphism `P → W'` followed by `W' → V` is `P → Q → V`. -/
@@ -281,7 +281,7 @@ theorem PrimeDivisor.genericFieldStalkBaseChangeToChart_comp_g :
     Z.genericFieldStalkBaseChangeToChart B S hS hX hdec V Q ι ≫
         (Z.baseChangeChartDiagram B S hS hX V).g =
       (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom ≫
-        (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+        (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
           (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g :=
   (Z.isClosedImmersion_inclusionHom B S hS hX).rep.lift_snd _ _ _
 

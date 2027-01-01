@@ -90,8 +90,8 @@ these universes.
   the model statement applicable.
 * On the small étale site itself the module universe `u` is *below* the universe of the objects,
   so those two lemmas do not apply at all; the abelian structure is Mathlib's
-  `SheafOfModules.instAbelian`, raised to priority 5000 so that it is reached before them, and
-  the injective resolutions are `AlgebraicGeometry.Space.hasInjectiveResolutions_modules`, which
+  `SheafOfModules.instAbelian`, and the injective resolutions are
+  `AlgebraicGeometry.Space.hasInjectiveResolutions_modules`, which
   is a theorem rather than an instance and is therefore carried in the statements as a `have`,
   exactly as in `AlgebraicGeometry.Space.BaseChangeDiagram.affineCohomologyOverBase`.
 * Colimit preservation by `CategoryTheory.forget₂ (ModuleCat A) AddCommGrpCat` has the same
@@ -102,8 +102,8 @@ these universes.
 
 *No `@[stacks]` attribute.* [Stacks, Tag 073E] is a statement about abelian sheaves, registered on
 exactly that statement in
-`StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleCohomologyFilteredColimits`; the module reading is
-not an enumerated part of the tag.
+`StacksFrontier.AlgebraicGeometry.Spaces.SmallEtaleCohomologyFilteredColimits`; the module reading
+is not an enumerated part of the tag.
 
 ## References
 
@@ -112,13 +112,18 @@ not an enumerated part of the tag.
 * [Stacks Project, Tag 071H](https://stacks.math.columbia.edu/tag/071H)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_functor_isContinuous
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_inverse_isContinuous
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 namespace Stacks.Cohomology.SiteModules.ModelComparison
 
@@ -139,22 +144,22 @@ The restriction is evaluation at `E.functor.obj j`; the inverse reads the value 
 universes, so the two types of compatible families do too. -/
 def functorSectionsEquiv (E : K' ≌ K) (G : K ⥤ Type w₀) :
     G.sections ≃ (E.functor ⋙ G).sections where
-  toFun s := ⟨fun j ↦ s.1 (E.functor.obj j), fun f ↦ s.2 (E.functor.map f)⟩
-  invFun t := ⟨fun k ↦ G.map (E.counit.app k) (t.1 (E.inverse.obj k)), fun {k k'} f ↦ by
-    have ht : G.map ((E.inverse ⋙ E.functor).map f) (t.1 (E.inverse.obj k)) =
-        t.1 (E.inverse.obj k') := t.2 (E.inverse.map f)
-    change G.map f (G.map (E.counit.app k) (t.1 (E.inverse.obj k))) =
-      G.map (E.counit.app k') (t.1 (E.inverse.obj k'))
+  toFun s := ⟨fun j ↦ s.val (E.functor.obj j), fun f ↦ s.property (E.functor.map f)⟩
+  invFun t := ⟨fun k ↦ G.map (E.counit.app k) (t.val (E.inverse.obj k)), fun {k k'} f ↦ by
+    have ht : G.map ((E.inverse ⋙ E.functor).map f) (t.val (E.inverse.obj k)) =
+        t.val (E.inverse.obj k') := t.property (E.inverse.map f)
+    change G.map f (G.map (E.counit.app k) (t.val (E.inverse.obj k))) =
+      G.map (E.counit.app k') (t.val (E.inverse.obj k'))
     rw [← ht, ← Functor.map_comp_apply, ← Functor.map_comp_apply, E.counit.naturality f,
       Functor.id_map]⟩
-  left_inv s := Subtype.ext (funext fun k ↦ s.2 (E.counit.app k))
+  left_inv s := Subtype.ext (funext fun k ↦ s.property (E.counit.app k))
   right_inv t := Subtype.ext (funext fun j ↦ by
-    have ht : G.map (E.functor.map (E.unit.app j)) (t.1 j) =
-        t.1 (E.inverse.obj (E.functor.obj j)) := t.2 (E.unit.app j)
+    have ht : G.map (E.functor.map (E.unit.app j)) (t.val j) =
+        t.val (E.inverse.obj (E.functor.obj j)) := t.property (E.unit.app j)
     have hid : E.functor.map (E.unit.app j) ≫ E.counit.app (E.functor.obj j) =
         𝟙 (E.functor.obj j) := E.functor_unitIso_comp j
     change G.map (E.counit.app (E.functor.obj j))
-      (t.1 (E.inverse.obj (E.functor.obj j))) = t.1 j
+      (t.val (E.inverse.obj (E.functor.obj j))) = t.val j
     rw [← ht, ← Functor.map_comp_apply, hid]
     exact G.map_id_apply _ _)
 

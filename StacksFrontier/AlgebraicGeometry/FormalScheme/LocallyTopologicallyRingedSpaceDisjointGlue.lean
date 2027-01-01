@@ -47,7 +47,7 @@ def disjointGlueCover (i : ι) : Opens (Y.restrict (iSup V)) :=
 /-- The members cover `Y|_W`. -/
 theorem iSup_disjointGlueCover : iSup (disjointGlueCover V) = ⊤ := by
   refine eq_top_iff.mpr fun p _ => ?_
-  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp p.2
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.mp p.property
   exact Opens.mem_iSup.mpr ⟨i, hi⟩
 
 /-- Two morphisms out of a locally topologically ringed space with no points agree. -/
@@ -77,8 +77,8 @@ theorem range_disjointGluePiece_subset (i : ι) :
         Y.ofRestrict (iSup V) ≫ σ i).toHom.base ⊆
       Set.range (Y.ofRestrict (iSup V)).toHom.base := by
   rintro _ ⟨p, rfl⟩
-  refine ⟨p.1, ?_⟩
-  show _ = (σ i).toHom.base _
+  refine ⟨p.val, ?_⟩
+  change _ = (σ i).toHom.base _
   rw [hσ]
   rfl
 
@@ -105,7 +105,7 @@ theorem existsUnique_disjointGlue :
   by_cases hij : i = j
   · subst hij; rfl
   · refine hom_ext_of_isEmpty ⟨fun p => ?_⟩ _ _
-    have h1 : p.1.1 ∈ V i ⊓ V j := ⟨p.2.1, p.2.2⟩
+    have h1 : p.val.val ∈ V i ⊓ V j := ⟨p.property.1, p.property.2⟩
     rw [hV hij] at h1
     exact h1
 
@@ -132,7 +132,7 @@ theorem disjointGlue_base (p : Y.restrict (iSup V)) :
   obtain ⟨i, hi⟩ := Opens.mem_iSup.mp
     (show p ∈ iSup (disjointGlueCover V) by rw [iSup_disjointGlueCover V]; trivial)
   have h : (Y.ofRestrict (iSup V)).toHom.base ((disjointGlue V σ hσ hV).toHom.base p) =
-      (σ i).toHom.base p.1 :=
+      (σ i).toHom.base p.val :=
     congrArg (fun f => f.toHom.base ⟨p, hi⟩)
       (ofRestrict_comp_disjointGlue_comp_ofRestrict V σ hσ hV i)
   rw [hσ] at h
@@ -141,9 +141,9 @@ theorem disjointGlue_base (p : Y.restrict (iSup V)) :
 /-- The piece over `V i` is the identity on points. -/
 theorem disjointGluePiece_base (i : ι)
     (p : (Y.restrict (iSup V)).restrict (disjointGlueCover V i)) :
-    (disjointGluePiece V σ hσ i).toHom.base p = p.1 := by
+    (disjointGluePiece V σ hσ i).toHom.base p = p.val := by
   have h : (Y.ofRestrict (iSup V)).toHom.base ((disjointGluePiece V σ hσ i).toHom.base p) =
-      (σ i).toHom.base p.1.1 :=
+      (σ i).toHom.base p.val.val :=
     congrArg (fun f => f.toHom.base p) (disjointGluePiece_comp_ofRestrict V σ hσ i)
   rw [hσ] at h
   exact Subtype.ext h

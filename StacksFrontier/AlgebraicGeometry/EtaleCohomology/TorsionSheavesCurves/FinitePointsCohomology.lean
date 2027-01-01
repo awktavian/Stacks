@@ -56,6 +56,10 @@ ground field, Tags 0A5A and 0A58.
 * [Stacks Project, Tag 03YU](https://stacks.math.columbia.edu/tag/03YU)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry AlgebraicGeometry.Scheme
@@ -106,7 +110,7 @@ theorem NoetherianSpace.isClosed_singleton_of_not_mem_of_dense [NoetherianSpace 
     (isIrreducible_singleton (x := x)).closure
   obtain ⟨η, hη⟩ := QuasiSober.sober hC.prop (isClosed_of_mem_irreducibleComponents C hC)
   have hηgen : η ∈ genericPoints T := by
-    show closure {η} ∈ irreducibleComponents T
+    change closure {η} ∈ irreducibleComponents T
     rw [hη.def]
     exact hC
   have hηx : η ⤳ x := by

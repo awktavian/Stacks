@@ -77,8 +77,7 @@ section Comparison
 /- The two comparisons below are elaborated without the `Stacks.SheafOfModules.Tensor.ringSheaf`
 spellings of the abelian structures, which are not those of `KunnethMapRingChange`; nothing else
 in this file needs this. -/
-attribute [-instance] Stacks.RingedSpaceModules.abelian_sheafOfModules_tensorRingSheaf
-  Stacks.RingedSpaceModules.isGrothendieckAbelian_sheafOfModules_tensorRingSheaf
+attribute [-instance] Stacks.RingedSpaceModules.isGrothendieckAbelian_sheafOfModules_tensorRingSheaf
   Stacks.RingedSpaceModules.enoughInjectives_sheafOfModules_tensorRingSheaf
 
 /-- **The Künneth map of the inverse-image ringed spaces and the one of the fibre product.**

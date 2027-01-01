@@ -91,35 +91,43 @@ variable {S : Scheme.{u}} (U : S.Opens)
 
 /-- Passing from an open `W` of `U` to the corresponding object of `Opens S / U` is a dense
 subsite inclusion for the localized topologies, in the spelling of the two ringed sites. -/
-instance overEquivalenceSymmFunctorIsDenseSubsite :
+theorem overEquivalenceSymmFunctorIsDenseSubsite :
     U.overEquivalence.symm.functor.IsDenseSubsite
       (ringedSite U.toScheme.sheaf).J ((ringedSite S.sheaf).over U).J :=
   inferInstanceAs (U.overEquivalence.inverse.IsDenseSubsite
     (Opens.grothendieckTopology ↥U) ((Opens.grothendieckTopology ↥S).over U))
 
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsDenseSubsite
+
 /-- Passing from an object of `Opens S / U` to the corresponding open of `U` is a dense subsite
 inclusion for the localized topologies, in the spelling of the two ringed sites. -/
-instance overEquivalenceSymmInverseIsDenseSubsite :
+theorem overEquivalenceSymmInverseIsDenseSubsite :
     U.overEquivalence.symm.inverse.IsDenseSubsite
       ((ringedSite S.sheaf).over U).J (ringedSite U.toScheme.sheaf).J :=
   inferInstanceAs (U.overEquivalence.functor.IsDenseSubsite
     ((Opens.grothendieckTopology ↥S).over U) (Opens.grothendieckTopology ↥U))
 
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmInverseIsDenseSubsite
+
 /-- Passing from an open of `U` to the corresponding object of `Opens S / U` is continuous, in
 the spelling of the two ringed sites. -/
-instance overEquivalenceSymmFunctorIsContinuous :
+theorem overEquivalenceSymmFunctorIsContinuous :
     U.overEquivalence.symm.functor.IsContinuous
       (ringedSite U.toScheme.sheaf).J ((ringedSite S.sheaf).over U).J :=
   inferInstanceAs (U.overEquivalence.inverse.IsContinuous
     (Opens.grothendieckTopology ↥U) ((Opens.grothendieckTopology ↥S).over U))
 
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsContinuous
+
 /-- Passing from an object of `Opens S / U` to the corresponding open of `U` is continuous, in
 the spelling of the two ringed sites. -/
-instance overEquivalenceSymmInverseIsContinuous :
+theorem overEquivalenceSymmInverseIsContinuous :
     U.overEquivalence.symm.inverse.IsContinuous
       ((ringedSite S.sheaf).over U).J (ringedSite U.toScheme.sheaf).J :=
   inferInstanceAs (U.overEquivalence.functor.IsContinuous
     ((Opens.grothendieckTopology ↥S).over U) (Opens.grothendieckTopology ↥U))
+
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmInverseIsContinuous
 
 /-- The structure map of `AlgebraicGeometry.Scheme.Modules.overEquiv`, read as the structure map
 of an equivalence of ringed sites: the restriction of `𝒪_S` to `U` as a sheaf of rings on the
@@ -132,8 +140,10 @@ abbrev schemeOpenPhi :
   (U.overPullbackSheafEquivOver.app S.ringCatSheaf).inv
 
 /-- The structure map of `overEquiv` is invertible: it is the inverse of an isomorphism. -/
-instance isIso_schemeOpenPhi : IsIso (schemeOpenPhi U) :=
+theorem isIso_schemeOpenPhi : IsIso (schemeOpenPhi U) :=
   inferInstanceAs (IsIso (U.overPullbackSheafEquivOver.app S.ringCatSheaf).inv)
+
+attribute [local instance] Stacks.SheafOfModules.isIso_schemeOpenPhi
 
 /-- **The sheaf-hom of the slice-site model, transported to the open-subscheme model.** For
 `𝒪_U`-modules `F` and `G` given on the slice site `Opens S / U`, the image under

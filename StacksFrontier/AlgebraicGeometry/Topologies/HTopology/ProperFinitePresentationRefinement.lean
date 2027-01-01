@@ -68,9 +68,9 @@ public theorem Scheme.exists_preimage_lift_of_locallyOfFinitePresentation
   let t' : A ⟶ (Functor.const (Over i₀)).obj T :=
     opensDiagramι D i₀ V₀ ≫ (Over.forget i₀).whiskerLeft t
   have (q : Over i₀) : CompactSpace (A.obj q) := isCompact_iff_compactSpace.mp
-    (QuasiCompact.isCompact_preimage (f := D.map q.hom) _ V₀.2 hV₀.isCompact)
+    (QuasiCompact.isCompact_preimage (f := D.map q.hom) _ V₀.is_open' hV₀.isCompact)
   have (q : Over i₀) : QuasiSeparatedSpace (A.obj q) :=
-    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map q.hom ⁻¹ᵁ V₀).2).mp
+    (isQuasiSeparated_iff_quasiSeparatedSpace _ (D.map q.hom ⁻¹ᵁ V₀).is_open').mp
       (.of_quasiSeparatedSpace _)
   have hA : C.π ≫ t' = (Functor.const (Over i₀)).map (a ≫ f) := by
     ext q
@@ -82,13 +82,13 @@ public theorem Scheme.exists_preimage_lift_of_locallyOfFinitePresentation
       simp only [opensCone_π_app, opensDiagramι_app]
       exact (Scheme.Hom.resLE_comp_ι (f := c.π.app q.left)
         (U := D.map q.hom ⁻¹ᵁ V₀) (V := c.π.app i₀ ⁻¹ᵁ V₀) he).symm
-    show C.π.app q ≫ (opensDiagramι D i₀ V₀).app q ≫ t.app q.left = a ≫ f
+    change C.π.app q ≫ (opensDiagramι D i₀ V₀).app q ≫ t.app q.left = a ≫ f
     rw [ha, ← hp q.left, ← Category.assoc, ← hr]
     exact Category.assoc _ _ _
   obtain ⟨q, b, -, hbf⟩ := Scheme.exists_π_app_comp_eq_of_locallyOfFinitePresentation
     A t' f C (isLimitOpensCone D c hc i₀ V₀) a hA
   refine ⟨q, fun q' m => ⟨A.map m ≫ b, ?_⟩⟩
-  show (A.map m ≫ b) ≫ f = t'.app q'
+  change (A.map m ≫ b) ≫ f = t'.app q'
   rw [Category.assoc, hbf]
   exact t'.naturality m
 

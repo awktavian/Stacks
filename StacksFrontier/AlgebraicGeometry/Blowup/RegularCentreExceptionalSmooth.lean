@@ -60,18 +60,18 @@ Spec (A/I) ⟶ Spec A
 is cartesian, with `j` an open immersion (the inclusion of `Z ∩ U`). -/
 theorem exists_isPullback_specMap_quotient_ker {Z X : Scheme.{u}} (i : Z ⟶ X)
     [IsClosedImmersion i] (U : X.affineOpens) :
-    ∃ j : Spec (CommRingCat.of (Γ(X, U.1) ⧸ i.ker.ideal U)) ⟶ Z, IsOpenImmersion j ∧
+    ∃ j : Spec (CommRingCat.of (Γ(X, U.val) ⧸ i.ker.ideal U)) ⟶ Z, IsOpenImmersion j ∧
       IsPullback (Spec.map (CommRingCat.ofHom (Ideal.Quotient.mk (i.ker.ideal U)))) j
-        U.2.fromSpec i := by
+        U.property.fromSpec i := by
   let qc := Stacks.CartierQuotientChart.quotientChart i.ker U
-  let j : Spec (CommRingCat.of (Γ(X, U.1) ⧸ i.ker.ideal U)) ⟶ Z :=
-    qc.inv ≫ pullback.fst i.ker.subschemeι U.1.ι ≫ inv i.toImage
+  let j : Spec (CommRingCat.of (Γ(X, U.val) ⧸ i.ker.ideal U)) ⟶ Z :=
+    qc.inv ≫ pullback.fst i.ker.subschemeι U.val.ι ≫ inv i.toImage
   refine ⟨j, by dsimp only [j]; infer_instance, ?_⟩
-  refine (IsPullback.of_hasPullback i.ker.subschemeι U.1.ι).flip.of_iso qc U.2.isoSpec
+  refine (IsPullback.of_hasPullback i.ker.subschemeι U.val.ι).flip.of_iso qc U.property.isoSpec
     (asIso i.toImage).symm (Iso.refl X) ?_ ?_ ?_ ?_
   · exact Stacks.CartierQuotientChart.quotientChart_hom_comp i.ker U
   · simp [j, qc]
-  · rw [Iso.refl_hom, Category.comp_id, ← U.2.isoSpec_inv_ι, Iso.hom_inv_id_assoc]
+  · rw [Iso.refl_hom, Category.comp_id, ← U.property.isoSpec_inv_ι, Iso.hom_inv_id_assoc]
   · simp only [Iso.refl_hom, Category.comp_id, Iso.symm_hom, asIso_inv]
     exact ((IsIso.inv_comp_eq _).2 (i.toImage_imageι).symm).symm
 
@@ -84,21 +84,21 @@ theorem smooth_quotientMap_affineBlowup_of_eq {A : Type u} [CommRing A] {r : ℕ
   subst hI ha
   exact Koszul.smooth_quotientMap_affineBlowup f hf
 
-variable {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedImmersion i]
+variable {Z X : Scheme.{u}} (i : Z ⟶ X)
 
 /-- The part of the exceptional divisor `X' ×_X Z` over the affine chart `Spec A[I/a]` of the
 blowing up is the pullback of `Z` along `Spec A[I/a] ⟶ Spec A ⟶ X`. -/
-theorem isPullback_blowUpAffineChart_pullbackSnd (U : X.affineOpens) {a : Γ(X, U.1)}
+theorem isPullback_blowUpAffineChart_pullbackSnd (U : X.affineOpens) {a : Γ(X, U.val)}
     (ha : a ∈ i.ker.ideal U) :
     IsPullback ((pullback.fst (blowUpToBase i.ker) i) ∣_ (blowUpAffineChart i.ker U ha).opensRange ≫
         (blowUpAffineChart i.ker U ha).isoOpensRange.inv)
       ((pullback.fst (blowUpToBase i.ker) i ⁻¹ᵁ (blowUpAffineChart i.ker U ha).opensRange).ι ≫
         pullback.snd (blowUpToBase i.ker) i)
-      (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.1) (affineBlowup (i.ker.ideal U) a))) ≫
-        U.2.fromSpec) i := by
+      (Spec.map (CommRingCat.ofHom (algebraMap Γ(X, U.val) (affineBlowup (i.ker.ideal U) a))) ≫
+        U.property.fromSpec) i := by
   set c := blowUpAffineChart i.ker U ha
   have hcb : c ≫ blowUpToBase i.ker = Spec.map (CommRingCat.ofHom
-      (algebraMap Γ(X, U.1) (affineBlowup (i.ker.ideal U) a))) ≫ U.2.fromSpec :=
+      (algebraMap Γ(X, U.val) (affineBlowup (i.ker.ideal U) a))) ≫ U.property.fromSpec :=
     blowUpAffineChart_blowUpToBase i.ker U ha
   have hι : c.isoOpensRange.inv ≫ c = c.opensRange.ι := by
     rw [Iso.inv_comp_eq, Scheme.Hom.isoOpensRange_hom_ι]
@@ -109,6 +109,8 @@ theorem isPullback_blowUpAffineChart_pullbackSnd (U : X.affineOpens) {a : Γ(X, 
   · rfl
   · rw [Iso.refl_hom, Category.comp_id, Iso.symm_hom, ← hcb, ← hι, Category.assoc]
   · simp
+
+variable [IsClosedImmersion i]
 
 /-- Every point of the exceptional divisor `X' ×_X Z` of the blowing up along a regular closed
 immersion has an open neighbourhood smooth over the centre `Z`. -/
@@ -130,7 +132,7 @@ theorem exists_mem_opens_smooth_pullbackSnd_blowUpToBase (hi : IsRegularImmersio
   rw [← hcover] at hxU
   obtain ⟨k, hxk⟩ := Opens.mem_iSup.mp hxU
   obtain ⟨n, rfl⟩ : ∃ n, r = n + 1 := Nat.exists_eq_succ_of_ne_zero (Fin.pos k).ne'
-  let g : Fin (n + 1) → Γ(X, U.1) := f ∘ Equiv.swap 0 k
+  let g : Fin (n + 1) → Γ(X, U.val) := f ∘ Equiv.swap 0 k
   have hspan : Ideal.span (Set.range g) = Ideal.span (Set.range f) := by
     simp only [g, Set.range_comp, Equiv.range_eq_univ, Set.image_univ]
   have hg : Koszul.IsH1Regular g :=
@@ -138,12 +140,12 @@ theorem exists_mem_opens_smooth_pullbackSnd_blowUpToBase (hi : IsRegularImmersio
       hspan).2.1 ⟨f, rfl, hf⟩
   set c := blowUpAffineChart i.ker U (hmem k)
   set W' := c.opensRange
-  let φ : Γ(X, U.1) ⟶ CommRingCat.of (affineBlowup (i.ker.ideal U) (f k)) :=
-    CommRingCat.ofHom (algebraMap Γ(X, U.1) (affineBlowup (i.ker.ideal U) (f k)))
+  let φ : Γ(X, U.val) ⟶ CommRingCat.of (affineBlowup (i.ker.ideal U) (f k)) :=
+    CommRingCat.ofHom (algebraMap Γ(X, U.val) (affineBlowup (i.ker.ideal U) (f k)))
   let W := (pullback.fst (blowUpToBase i.ker) i) ⁻¹ᵁ W'
   refine ⟨W, hxk, ?_⟩
   have h₁ : IsPullback ((pullback.fst (blowUpToBase i.ker) i) ∣_ W' ≫ (c.isoOpensRange).inv)
-      (W.ι ≫ pullback.snd (blowUpToBase i.ker) i) (Spec.map φ ≫ U.2.fromSpec) i :=
+      (W.ι ≫ pullback.snd (blowUpToBase i.ker) i) (Spec.map φ ≫ U.property.fromSpec) i :=
     isPullback_blowUpAffineChart_pullbackSnd i U (hmem k)
   obtain ⟨j, hj, hsq⟩ := exists_isPullback_specMap_quotient_ker i U
   have h₂ := (Stacks.Flatness.isPullback_SpecMap_quotient φ (i.ker.ideal U)).paste_vert hsq

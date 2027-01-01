@@ -30,10 +30,14 @@ perfectness is stable under composition by Stacks 0689, so everything reduces to
 factor.
 
 For a closed immersion `j : X ⟶ Y` with Koszul-regular defining ideal sheaf, perfectness is
-checked on a single affine open cover of `Y` through Stacks 0686. The cover is assembled from two
-kinds of affine opens: those missing the image of `j`, over which the preimage is empty and the
-inner cover may be taken to be empty, and those supplied by the affine criterion of Stacks 063G
-in the form of
+checked on an open cover of `Y`: it is local on the target, and over an affine open whose
+preimage is affine it is perfectness of the map on sections, because perfectness is the
+affine-local property attached to `RingHom.Perfect` (`AlgebraicGeometry.hasRingHomProperty_perfect`,
+read through Mathlib's `AlgebraicGeometry.IsZariskiLocalAtTarget.of_iSup_eq_top` and
+`AlgebraicGeometry.HasRingHomProperty.of_iSup_eq_top`; this is Stacks 0686). The cover is assembled
+from two kinds of affine opens: those missing the image of `j`, over which the preimage is empty,
+so that the restriction of `j` is an open immersion, perfect by Stacks 068A, and those supplied by
+the affine criterion of Stacks 063G in the form of
 `Stacks.AlgebraicGeometry.exists_affine_koszul_kernel`, over which the kernel on sections is
 spanned by a Koszul-regular family. Together these two families cover `Y`, because the image of a
 closed immersion is closed. Over an affine open `V` of the second kind the preimage `j ⁻¹ᵁ V` is
@@ -45,9 +49,6 @@ That the presentation with no variables is admissible uses that `A` is the local
 `MvPolynomial (Fin 0) A` away from `1`, which turns transport of Koszul-regularity across the
 canonical isomorphism into
 `Stacks.RingTheory.KoszulRegularIdealSheaf.isKoszulRegular_localization`.
-
-The derived categories of modules come from `HasDerivedCategory.standard`, which is only ever a
-local instance, so it is re-declared here.
 
 ## References
 
@@ -61,10 +62,8 @@ local instance, so it is re-declared here.
 
 public section
 
-open CategoryTheory StacksDraft.TorAmplitude TopologicalSpace
+open CategoryTheory TopologicalSpace
 open Stacks.AlgebraicGeometry.RegularIdealSheaf
-
-attribute [local instance] HasDerivedCategory.standard
 
 universe u
 
@@ -135,9 +134,10 @@ private theorem isLocalCompleteIntersection_of_ker_eq_span_range
 
 /-- A closed immersion of schemes whose defining ideal sheaf is Koszul-regular is perfect.
 
-Perfectness is tested on one affine open cover of the target through Stacks 0686. An affine open
-missing the image of the immersion has empty preimage, and over one of the affine opens produced
-by the affine criterion of Stacks 063G the map on sections is surjective with kernel spanned by a
+Perfectness is local on the target and is tested on an affine open cover of it. Over an affine
+open missing the image of the immersion the restriction has empty source, so it is an open
+immersion, perfect by Stacks 068A; over one of the affine opens produced by the affine criterion of
+Stacks 063G the preimage is affine and the map on sections is surjective with kernel spanned by a
 Koszul-regular family, hence a local complete intersection homomorphism, hence a perfect ring map
 by Stacks 07EN. -/
 @[sga "6 III 1.1.2",
@@ -150,11 +150,10 @@ private theorem perfect_of_isKoszulRegularIdealSheaf_definingIdealOfHom {X Y : S
     (j : X ⟶ Y) [IsClosedImmersion j]
     (hj : IsKoszulRegularIdealSheaf Y.toRingedSpace (definingIdealOfHom j)) :
     Perfect j := by
-  rw [perfect_iff_exists_affine_openCover]
-  refine ⟨{V : Y.affineOpens // j ⁻¹ᵁ V.1 = ⊥ ∨
-      ∃ (r : ℕ) (f : Fin r → Γ(Y, V.1)), Koszul.IsKoszulRegular f ∧
-        RingHom.ker (j.app V.1).hom = Ideal.span (Set.range f)},
-    fun V => V.1.1, ?_, fun V => V.1.2, ?_⟩
+  refine IsZariskiLocalAtTarget.of_iSup_eq_top (P := @Perfect)
+    (fun V : {V : Y.affineOpens // j ⁻¹ᵁ V.val = ⊥ ∨
+      ∃ (r : ℕ) (f : Fin r → Γ(Y, V.val)), Koszul.IsKoszulRegular f ∧
+        RingHom.ker (j.app V.val).hom = Ideal.span (Set.range f)} => V.val.val) ?_ ?_
   · refine le_antisymm le_top fun y _ => ?_
     rw [Opens.mem_iSup]
     by_cases hy : y ∈ Set.range j.base
@@ -169,22 +168,24 @@ private theorem perfect_of_isKoszulRegularIdealSheaf_definingIdealOfHom {X Y : S
       refine le_antisymm (fun x hx => ?_) bot_le
       exact absurd (Set.mem_range_self x) (hVsub hx)
   · rintro ⟨V, hVbot | ⟨r, f, hf, hker⟩⟩
-    · exact ⟨PEmpty.{u + 1}, fun i => i.elim, (iSup_of_empty _).trans hVbot.symm,
-        fun i => i.elim, fun i => i.elim⟩
-    · refine ⟨PUnit.{u + 1}, fun _ => j ⁻¹ᵁ V.1, iSup_const, fun _ => V.2.preimage j, ?_⟩
-      intro i
-      dsimp only
-      intro D
-      have happ : j.appLE V.1 (j ⁻¹ᵁ V.1) le_rfl = j.app V.1 :=
+    · have : IsEmpty (j ⁻¹ᵁ V.val).toScheme :=
+        ⟨fun x => by simpa [hVbot] using (j ⁻¹ᵁ V.val).range_ι.le ⟨x, rfl⟩⟩
+      infer_instance
+    · have : IsAffine (j ⁻¹ᵁ V.val) := V.property.preimage j
+      refine HasRingHomProperty.of_iSup_eq_top (P := @Perfect)
+        (fun _ : PUnit.{u + 1} => ⟨⊤, isAffineOpen_top _⟩) iSup_const fun _ => ?_
+      refine (congrArg (fun φ => φ.hom.Perfect)
+        (morphismRestrict_appLE j V.val ⊤ ⊤ le_top)).mpr ?_
+      refine (j.appLE_congr _ V.val.ι_image_top (j ⁻¹ᵁ V.val).ι_image_top
+        fun φ => φ.hom.Perfect).mpr ?_
+      have happ : j.appLE V.val (j ⁻¹ᵁ V.val) le_rfl = j.app V.val :=
         Scheme.Hom.appLE_eq_app j
-      have hsurj : Function.Surjective (j.appLE V.1 (j ⁻¹ᵁ V.1) le_rfl).hom := by
+      have hsurj : Function.Surjective (j.appLE V.val (j ⁻¹ᵁ V.val) le_rfl).hom := by
         rw [happ]
-        exact j.app_surjective V.1 V.2
-      have hker' : RingHom.ker (j.appLE V.1 (j ⁻¹ᵁ V.1) le_rfl).hom
+        exact j.app_surjective V.val V.property
+      have hker' : RingHom.ker (j.appLE V.val (j ⁻¹ᵁ V.val) le_rfl).hom
           = Ideal.span (Set.range f) := by rwa [happ]
-      exact RingHom.IsLocalCompleteIntersection.isPerfectRingMap _
-        (isLocalCompleteIntersection_of_ker_eq_span_range _ hsurj f hf hker')
-        D.tensor D.comparison D.isLeftDerived
+      exact (isLocalCompleteIntersection_of_ker_eq_span_range _ hsurj f hf hker').perfect
 
 /-- **Stacks 068C.** A Koszul-regular immersion of schemes is a perfect morphism.
 

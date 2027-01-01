@@ -161,7 +161,7 @@ theorem layerCycleOfLE_eq_zero_of_le_pred (k : ℤ) {b : ℤ} (A : CoherentModul
     layerCycleOfLE C f k A hA = 0 := by
   have i₁ := isCoherent_layerToModules C f b A
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun x => ?_)
-  change (cycleAssociatedToCoherentSheaf C f A.obj.obj k hA).1 x = 0
+  change (cycleAssociatedToCoherentSheaf C f A.obj.obj k hA).val x = 0
   by_cases hx : relativeDimension C.dimensionFunction f x = k
   · rw [cycleAssociatedToCoherentSheaf_apply_of_relativeDimension_eq C f A.obj.obj k hA hx]
     refine sheafMultiplicity_eq_zero_of_notMem_supp A.obj.obj fun hmem => ?_

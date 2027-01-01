@@ -28,11 +28,11 @@ This is the target of the embedding of `Mor^{P, ℳ}_T(Z, X)` in the proof of St
 * `AlgebraicGeometry.Space.exists_mono_hilbertPolynomialSubfunctor_productSnd`.
 -/
 
+attribute [local instance] AlgebraicGeometry.ProjectiveQuotOverSpace.isInvertible_twistingModule
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry.ProjectiveQuotOverSpace
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe u
 
@@ -52,18 +52,21 @@ abbrev productStructureFrame (n : ℕ) (Y : AlgebraicSpaces B integerBase ℤS) 
 
 /-- `𝒪(1)` on `Y × ℙⁿ_ℤ`, the twisting module of the projective frame. -/
 abbrev productTwistingModule (n : ℕ) (Y : AlgebraicSpaces B integerBase ℤS) :
-    Modules.{u, u} B integerBase ℤS (ProjectiveQuotOverSpace.productSpace n Y).1
-      (ProjectiveQuotOverSpace.productSpace n Y).2 :=
+    Modules.{u, u} B integerBase ℤS (ProjectiveQuotOverSpace.productSpace n Y).obj
+      (ProjectiveQuotOverSpace.productSpace n Y).property :=
   twistingModule (productStructureFrame n Y)
 
 /-- `𝒪(1)` on `Y × ℙⁿ_ℤ` is an invertible module. -/
-instance isInvertible_productTwistingModule (n : ℕ) (Y : AlgebraicSpaces B integerBase ℤS) :
+theorem isInvertible_productTwistingModule (n : ℕ) (Y : AlgebraicSpaces B integerBase ℤS) :
     Stacks.SheafOfModules.IsInvertible
-      (structurePresheaf B integerBase ℤS (ProjectiveQuotOverSpace.productSpace n Y).1)
+      (structurePresheaf B integerBase ℤS (ProjectiveQuotOverSpace.productSpace n Y).obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B integerBase ℤS (ProjectiveQuotOverSpace.productSpace n Y).1
-          (ProjectiveQuotOverSpace.productSpace n Y).2).O)).property (productTwistingModule n Y) :=
+        (smallEtaleRingedSite B integerBase ℤS (ProjectiveQuotOverSpace.productSpace n Y).obj
+          (ProjectiveQuotOverSpace.productSpace n
+              Y).property).O)).property (productTwistingModule n Y) :=
   isInvertible_twistingModule (productStructureFrame n Y)
+
+attribute [local instance] AlgebraicGeometry.Space.isInvertible_productTwistingModule
 
 /-- **`Hilb^{P, 𝒪(1)}_{(T × ℙⁿ)/T}` is represented by a scheme proper over `T`**, for `T` affine
 and `P` numerical: the corresponding subfunctor of any model of the Hilbert functor is the image of
@@ -109,9 +112,9 @@ theorem exists_mono_hilbertPolynomialSubfunctor_productSnd (n : ℕ)
     exact congrArg ULift.down ((e.app T').toEquiv.injective (Subtype.ext h2))
   · constructor
     · rintro ⟨g, rfl⟩
-      show ι0.hom.app _ (MP.familyEquiv T' (ξ.app (Opposite.op T') g)) ∈ Q.obj _
+      change ι0.hom.app _ (MP.familyEquiv T' (ξ.app (Opposite.op T') g)) ∈ Q.obj _
       rw [hξ, Iso.inv_hom_id_app_apply]
-      exact (e.hom.app _ (ULift.up g)).2
+      exact (e.hom.app _ (ULift.up g)).property
     · intro hw
       let qv : Q.toFunctor.obj (Opposite.op T') := ⟨ι0.hom.app _ (MP.familyEquiv T' w), hw⟩
       refine ⟨(e.inv.app _ qv).down, (MP.familyEquiv T').injective ?_⟩

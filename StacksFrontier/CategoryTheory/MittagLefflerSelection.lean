@@ -89,9 +89,9 @@ theorem exists_mem_sections_of_mem_eventualRange {F : ℕᵒᵖ ⥤ Type u} (hF 
   obtain ⟨s⟩ := nonempty_sections_of_isMittagLeffler
     (IsMittagLeffler.toPreimages G sx (isMittagLeffler_of_surjective G hGsurj))
     (G.toPreimages_nonempty_of_surjective sx hGsurj (Set.singleton_nonempty x'))
-  refine ⟨fun j => ((s.1 j).1).1, fun {j k} g => ?_, ?_⟩
-  · exact congrArg (fun y => y.1.1) (s.2 g)
-  · have hmem := (s.1 i).2
+  refine ⟨fun j => ((s.val j).val).val, fun {j k} g => ?_, ?_⟩
+  · exact congrArg (fun y => y.val.val) (s.property g)
+  · have hmem := (s.val i).property
     simp only [sx, Set.mem_iInter, Set.mem_preimage, Set.mem_singleton_iff] at hmem
     have := hmem (𝟙 i)
     rw [G.map_id] at this

@@ -117,10 +117,10 @@ theorem isNthOrderThickening_range_yoneda_map (n : ℕ) {T T' : BigFppfOver B S 
   refine ⟨⟨hG, hsurj⟩, fun W ↦ ?_⟩
   have hn : Stacks.Thickenings.IsNthOrderThickening n
       ((BigFppfOver.toScheme B S hS).map (hG.2.rep.snd
-        (W.1.hom : yoneda.obj W.1.left ⟶ yoneda.obj T'))) :=
+        (W.obj.hom : yoneda.obj W.obj.left ⟶ yoneda.obj T'))) :=
     hQ.property_snd _
   have hqc : QuasiCompact ((BigFppfOver.toScheme B S hS).map (hG.2.rep.snd
-      (W.1.hom : yoneda.obj W.1.left ⟶ yoneda.obj T'))) := by
+      (W.obj.hom : yoneda.obj W.obj.left ⟶ yoneda.obj T'))) := by
     have hci := hn.1
     infer_instance
   rw [definingIdealAt_eq_ker B S hS ((schemeSpaceFunctor B S hS).obj T')
@@ -155,8 +155,8 @@ private theorem formallyUnramified_of_yoneda_hom_ext
 `z : T' ⟶ Z'` with `z⁻¹(Z) ⊂ T'` a first-order thickening, the inverse image of `I` in
 `z⁻¹(Z)` is a first-order thickening of `z⁻¹(Z)`. -/
 private theorem isFirstOrderThickening_preimage_preimage
-    {Z' : AlgebraicSpaces B S hS} {Z : Subfunctor Z'.1} {Q : BigFppfOver B S hS}
-    (I : Subfunctor (yoneda.obj Q)) (z : yoneda.obj Q ⟶ Z'.1)
+    {Z' : AlgebraicSpaces B S hS} {Z : Subfunctor Z'.obj} {Q : BigFppfOver B S hS}
+    (I : Subfunctor (yoneda.obj Q)) (z : yoneda.obj Q ⟶ Z'.obj)
     (hI : IsFirstOrderThickening B S hS ((schemeSpaceFunctor B S hS).obj Q) I)
     (hA : IsFirstOrderThickening B S hS ((schemeSpaceFunctor B S hS).obj Q) (Z.preimage z)) :
     IsFirstOrderThickening B S hS
@@ -173,7 +173,7 @@ private theorem isFirstOrderThickening_preimage_preimage
 structure morphism `p : Z' ⟶ X`.  Then `p` is formally unramified. -/
 @[stacks 0609]
 theorem formallyUnramified_of_isUniversalFirstOrderThickening
-    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.1) (p : Z' ⟶ X)
+    {X Z' : AlgebraicSpaces B S hS} (Z : Subfunctor Z'.obj) (p : Z' ⟶ X)
     (hZ : IsUniversalFirstOrderThickening B S hS Z p) :
     FormallyUnramified p.hom := by
   refine formallyUnramified_of_yoneda_hom_ext B S hS p.hom fun {P Q} i hi z₁ z₂ hres hover => ?_

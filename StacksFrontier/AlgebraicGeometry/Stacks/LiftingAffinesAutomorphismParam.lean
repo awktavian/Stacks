@@ -179,44 +179,45 @@ theorem toRangeHom_comp_inclusion :
   ObjectProperty.hom_ext _ (Subfunctor.toRange_ι _)
 
 /-- A lift of the diagonal is a section of `p' : I' ⟶ U'`. -/
-theorem lifts_fst (s : Lifts hι₁ ξ) : s.1 ≫ ξ.selfIntersection.fst = 𝟙 ξ.ambient :=
-  s.2.1.1.trans (Category.comp_id _)
+theorem lifts_fst (s : Lifts hι₁ ξ) : s.val ≫ ξ.selfIntersection.fst = 𝟙 ξ.ambient :=
+  s.property.1.1.trans (Category.comp_id _)
 
 /-- **A lift of the diagonal agrees with the diagonal on `U`**: `i ≫ δ = i ≫ Δ'`. -/
 theorem inclusion_comp_lifts (s : Lifts hι₁ ξ) :
-    ξ.inclusion ≫ s.1 = ξ.inclusion ≫ ξ.diagonal := by
+    ξ.inclusion ≫ s.val = ξ.inclusion ≫ ξ.diagonal := by
   let hG := isThickening_range_inclusion hι₁ ξ
   have hpb := (Space.spacesBaseChange B S hS (Space.IsThickening.inclusion B S hS hG)).isPullback
     (Space.SpacesEtale.final B S hS ξ.ambient)
-  have hw : ξ.inclusion ≫ (Space.SpacesEtale.final B S hS ξ.ambient).1.hom =
+  have hw : ξ.inclusion ≫ (Space.SpacesEtale.final B S hS ξ.ambient).obj.hom =
       toRangeHom hι₁ ξ ≫ Space.IsThickening.inclusion B S hS hG :=
     (Category.comp_id _).trans (toRangeHom_comp_inclusion hι₁ ξ).symm
   have hk := hpb.lift_fst ξ.inclusion (toRangeHom hι₁ ξ) hw
   have h : (Space.thickeningProjection B S hS hG).app (Space.SpacesEtale.final B S hS ξ.ambient) ≫
-      s.1 = (Space.thickeningProjection B S hS hG).app (Space.SpacesEtale.final B S hS ξ.ambient) ≫
-        ξ.diagonal := s.2.1.2.trans (autLiftLift hι₁ ξ (Hom.id ξ) rfl).2.1.2.symm
-  exact (congrArg (· ≫ s.1) hk.symm).trans ((Category.assoc _ _ _).trans
+      s.val = (Space.thickeningProjection B S hS hG).app (Space.SpacesEtale.final B S hS
+          ξ.ambient) ≫
+        ξ.diagonal := s.property.1.2.trans (autLiftLift hι₁ ξ (Hom.id ξ) rfl).property.1.2.symm
+  exact (congrArg (· ≫ s.val) hk.symm).trans ((Category.assoc _ _ _).trans
     ((congrArg (hpb.lift ξ.inclusion (toRangeHom hι₁ ξ) hw ≫ ·) h).trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ ξ.diagonal) hk))))
 
 /-- The comparison `x' = δ^*p'^*x'` for a section `δ` of `p'`. -/
 theorem ambientMap_eq_map_comp_fst (s : Lifts hι₁ ξ) :
-    ξ.ambientMap = (algebraicSpaceStackFunctor B S hS).map s.1 ≫
+    ξ.ambientMap = (algebraicSpaceStackFunctor B S hS).map s.val ≫
       (algebraicSpaceStackFunctor B S hS).map ξ.selfIntersection.fst ≫ ξ.ambientMap := by
   rw [← Functor.map_comp_assoc, lifts_fst]
   exact ambientMap_eq_map_id_comp ξ
 
 /-- The comparison `δ^*q'^*x' = (q' ∘ δ)^*x'`. -/
 theorem map_comp_snd_eq (s : Lifts hι₁ ξ) :
-    (algebraicSpaceStackFunctor B S hS).map s.1 ≫
+    (algebraicSpaceStackFunctor B S hS).map s.val ≫
         (algebraicSpaceStackFunctor B S hS).map ξ.selfIntersection.snd ≫ ξ.ambientMap =
-      (algebraicSpaceStackFunctor B S hS).map (s.1 ≫ ξ.selfIntersection.snd) ≫ ξ.ambientMap :=
+      (algebraicSpaceStackFunctor B S hS).map (s.val ≫ ξ.selfIntersection.snd) ≫ ξ.ambientMap :=
   ((algebraicSpaceStackFunctor B S hS).map_comp_assoc _ _ _).symm
 
 /-- The ambient component `q' ∘ δ` of the endomorphism attached to a lift `δ` restricts to the
 identity on `U`. -/
 theorem inclusion_comp_lifts_snd (s : Lifts hι₁ ξ) :
-    ξ.inclusion ≫ (s.1 ≫ ξ.selfIntersection.snd) =
+    ξ.inclusion ≫ (s.val ≫ ξ.selfIntersection.snd) =
       (𝟙 ξ.base : ξ.base ⟶ ξ.base).hom.left ≫ ξ.inclusion := by
   refine (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ ξ.selfIntersection.snd)
     (inclusion_comp_lifts hι₁ ξ s)).trans ((Category.assoc _ _ _).trans ?_))
@@ -225,10 +226,10 @@ theorem inclusion_comp_lifts_snd (s : Lifts hι₁ ξ) :
 
 /-- The 2-cell `δ^*γ : x' ⟶ (q' ∘ δ)^*x'` of the endomorphism attached to a lift `δ`. -/
 def liftComm (s : Lifts hι₁ ξ) :
-    ξ.ambientMap ⟶ (algebraicSpaceStackFunctor B S hS).map (s.1 ≫ ξ.selfIntersection.snd) ≫
+    ξ.ambientMap ⟶ (algebraicSpaceStackFunctor B S hS).map (s.val ≫ ξ.selfIntersection.snd) ≫
       ξ.ambientMap :=
   eqToHom (ambientMap_eq_map_comp_fst hι₁ ξ s) ≫
-    ((algebraicSpaceStackFunctor B S hS).map s.1 ◁ ξ.selfIntersection.iso.hom) ≫
+    ((algebraicSpaceStackFunctor B S hS).map s.val ◁ ξ.selfIntersection.iso.hom) ≫
       eqToHom (map_comp_snd_eq hι₁ ξ s)
 
 /-- The 2-cell `Δ'^*γ` of the diagonal is an `eqToHom`: the diagonal is the section attached to
@@ -253,18 +254,18 @@ theorem map_diagonal_whiskerLeft_iso_hom (h : (algebraicSpaceStackFunctor B S hS
 theorem map_inclusion_whiskerLeft_liftComm (s : Lifts hι₁ ξ)
     (h : (algebraicSpaceStackFunctor B S hS).map ξ.inclusion ≫ ξ.ambientMap =
       (algebraicSpaceStackFunctor B S hS).map ξ.inclusion ≫
-        (algebraicSpaceStackFunctor B S hS).map (s.1 ≫ ξ.selfIntersection.snd) ≫ ξ.ambientMap) :
+        (algebraicSpaceStackFunctor B S hS).map (s.val ≫ ξ.selfIntersection.snd) ≫ ξ.ambientMap) :
     (algebraicSpaceStackFunctor B S hS).map ξ.inclusion ◁ liftComm hι₁ ξ s = eqToHom h := by
   let F := algebraicSpaceStackFunctor.{u, w} B S hS
-  have hsd : F.map ξ.inclusion ≫ F.map s.1 = F.map ξ.inclusion ≫ F.map ξ.diagonal :=
+  have hsd : F.map ξ.inclusion ≫ F.map s.val = F.map ξ.inclusion ≫ F.map ξ.diagonal :=
     (F.map_comp _ _).symm.trans ((congrArg F.map (inclusion_comp_lifts hι₁ ξ s)).trans
       (F.map_comp _ _))
   have h₀ : F.map ξ.diagonal ≫ F.map ξ.selfIntersection.fst ≫ ξ.ambientMap =
       F.map ξ.diagonal ≫ F.map ξ.selfIntersection.snd ≫ ξ.ambientMap :=
     (map_comp_map_comp_ambientMap_eq ξ (diagonal_fst ξ)).trans
       (map_comp_map_comp_ambientMap_eq ξ (autLift_snd ξ (Hom.id ξ))).symm
-  have hb' : F.map ξ.inclusion ≫ F.map s.1 ≫ F.map ξ.selfIntersection.fst ≫ ξ.ambientMap =
-      F.map ξ.inclusion ≫ F.map s.1 ≫ F.map ξ.selfIntersection.snd ≫ ξ.ambientMap := by
+  have hb' : F.map ξ.inclusion ≫ F.map s.val ≫ F.map ξ.selfIntersection.fst ≫ ξ.ambientMap =
+      F.map ξ.inclusion ≫ F.map s.val ≫ F.map ξ.selfIntersection.snd ≫ ξ.ambientMap := by
     rw [reassoc_of% hsd, h₀, reassoc_of% hsd]
   exact whiskerLeft_eqToHom_comp_comp_eqToHom _ _ _ hb'
     (whiskerLeft_whiskerLeft_eq_eqToHom ξ.selfIntersection.iso.hom hsd h₀
@@ -273,7 +274,7 @@ theorem map_inclusion_whiskerLeft_liftComm (s : Lifts hι₁ ξ)
 /-- The ambient component `q' ∘ δ` composed after `i` is `i`, on stacks. -/
 theorem map_inclusion_comp_map_lifts_snd (s : Lifts hι₁ ξ) :
     (algebraicSpaceStackFunctor B S hS).map ξ.inclusion ≫
-        (algebraicSpaceStackFunctor B S hS).map (s.1 ≫ ξ.selfIntersection.snd) =
+        (algebraicSpaceStackFunctor B S hS).map (s.val ≫ ξ.selfIntersection.snd) =
       (algebraicSpaceStackFunctor B S hS).map ξ.inclusion :=
   ((algebraicSpaceStackFunctor B S hS).map_comp _ _).symm.trans
     (congrArg (algebraicSpaceStackFunctor B S hS).map
@@ -284,13 +285,13 @@ of `p' : I' ⟶ U'` restricting to the diagonal over `U`, the endomorphism
 `(id_U, q' ∘ δ, δ^*γ)` of `ξ`. -/
 def homOfLift (s : Lifts hι₁ ξ) : Hom ξ ξ where
   base := 𝟙 ξ.base
-  ambient := s.1 ≫ ξ.selfIntersection.snd
+  ambient := s.val ≫ ξ.selfIntersection.snd
   inclusion_comp := inclusion_comp_lifts_snd hι₁ ξ s
   comm := liftComm hι₁ ξ s
   coherence := by
     let F := algebraicSpaceStackFunctor.{u, w} B S hS
     have H : F.map ξ.inclusion ≫ ξ.ambientMap =
-        F.map ξ.inclusion ≫ F.map (s.1 ≫ ξ.selfIntersection.snd) ≫ ξ.ambientMap :=
+        F.map ξ.inclusion ≫ F.map (s.val ≫ ξ.selfIntersection.snd) ≫ ξ.ambientMap :=
       (congrArg (· ≫ ξ.ambientMap) (map_inclusion_comp_map_lifts_snd hι₁ ξ s).symm).trans
         (Category.assoc _ _ _)
     have hid : F.map ξ.inclusion ◁ (Hom.id ξ).comm =
@@ -302,9 +303,9 @@ def homOfLift (s : Lifts hι₁ ξ) : Hom ξ ξ where
 
 /-- **The section of the endomorphism attached to a lift is that lift**:
 `δ_{(id, q' ∘ δ, δ^*γ)} = δ`. -/
-theorem autLift_homOfLift (s : Lifts hι₁ ξ) : ξ.autLift (homOfLift hι₁ ξ s) = s.1 := by
+theorem autLift_homOfLift (s : Lifts hι₁ ξ) : ξ.autLift (homOfLift hι₁ ξ s) = s.val := by
   refine autLift_eq_of_isAutLift ξ ⟨lifts_fst hι₁ ξ s, rfl, fun e₀ e₁ e₂ => ?_⟩
-  show eqToHom e₀ ≫ (eqToHom (ambientMap_eq_map_comp_fst hι₁ ξ s) ≫ _ ≫
+  change eqToHom e₀ ≫ (eqToHom (ambientMap_eq_map_comp_fst hι₁ ξ s) ≫ _ ≫
     eqToHom (map_comp_snd_eq hι₁ ξ s)) = _
   exact eqToHom_comp_eqToHom_comp_eq _ _ _ _
 
@@ -350,20 +351,20 @@ theorem autParam_comp (σ τ : Hom ξ ξ) (hσ : σ.base = 𝟙 ξ.base) (hτ : 
       autParam hι₁ ξ σ hσ + autParam hι₁ ξ τ hτ := by
   let := liftsAction hι₁ ξ
   let M := {m : Hom ξ ξ // m.base = 𝟙 ξ.base}
-  let xx : M → Lifts hι₁ ξ := fun m => autLiftLift hι₁ ξ m.1 m.2
-  let mul : M → M → M := fun m n => ⟨m.1.comp n.1, by
-    show m.1.base ≫ n.1.base = _
-    rw [m.2, n.2, Category.comp_id]⟩
+  let xx : M → Lifts hι₁ ξ := fun m => autLiftLift hι₁ ξ m.val m.property
+  let mul : M → M → M := fun m n => ⟨m.val.comp n.val, by
+    change m.val.base ≫ n.val.base = _
+    rw [m.property, n.property, Category.comp_id]⟩
   exact AddAction.add_of_translation (liftsBase hι₁ ξ)
-    (fun θ₁ θ₂ h => (liftsEquiv hι₁ ξ).injective h) xx (fun m => autParam hι₁ ξ m.1 m.2)
-    (fun m => autParam_vadd hι₁ ξ m.1 m.2) (liftsTranslationDatum hι₁ ξ) mul
-    (fun m n => Subtype.ext ((autLift_comp ξ m.1 n.1).trans
-      ((congrArg (· ≫ ξ.rightTranslation n.1)
-        (congrArg Subtype.val (autParam_vadd hι₁ ξ m.1 m.2)).symm).trans
-        (vadd_diagonal_comp_rightTranslation hι₁ ξ n.1 n.2 _))))
+    (fun θ₁ θ₂ h => (liftsEquiv hι₁ ξ).injective h) xx (fun m => autParam hι₁ ξ m.val m.property)
+    (fun m => autParam_vadd hι₁ ξ m.val m.property) (liftsTranslationDatum hι₁ ξ) mul
+    (fun m n => Subtype.ext ((autLift_comp ξ m.val n.val).trans
+      ((congrArg (· ≫ ξ.rightTranslation n.val)
+        (congrArg Subtype.val (autParam_vadd hι₁ ξ m.val m.property)).symm).trans
+        (vadd_diagonal_comp_rightTranslation hι₁ ξ n.val n.property _))))
     ⟨Hom.id ξ, rfl⟩ rfl
     (fun m => Subtype.ext (congrArg ξ.autLift
-      (Category.comp_id (obj := EtaleSmoothLift B S hS ι hι W x hx) (X := ξ) (Y := ξ) m.1)))
+      (Category.comp_id (obj := EtaleSmoothLift B S hS ι hι W x hx) (X := ξ) (Y := ξ) m.val)))
     ⟨σ, hσ⟩ ⟨τ, hτ⟩
 
 /-- An endomorphism over the identity is determined by its parameter. -/

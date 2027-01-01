@@ -85,6 +85,8 @@ functions over the affine opens of `S` and the matching of the two morphisms on 
 * [Stacks Project, Tag 04KL](https://stacks.math.columbia.edu/tag/04KL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.uniqueInverseImageTerminal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -116,7 +118,7 @@ function on `S`.**  Over an étale chart `U` it is `r` pulled back along the str
 `U` to the base; the compatibility with restriction is that a morphism of étale charts is a
 morphism over `S`. -/
 def baseGlobalFunction (X : AlgebraicSpaces B S hS) (r : Γ(S, ⊤)) :
-    (⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u)) ⟶ setO X :=
+    (⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) ⟶ setO X :=
   ⟨{ app U := ↾fun _ ↦ (chartToBase B S hS X U.unop).appTop.hom r
      naturality U U' i := by
       ext x
@@ -131,8 +133,8 @@ def baseGlobalFunction (X : AlgebraicSpaces B S hS) (r : Γ(S, ⊤)) :
 morphism of `U` to the base. -/
 @[simp]
 theorem baseGlobalFunction_app (X : AlgebraicSpaces B S hS) (r : Γ(S, ⊤))
-    (U : SmallEtale B S hS X.1)
-    (x : (⊤_ Sheaf (SmallEtale.topology B S hS X.1) (Type u)).obj.obj (op U)) :
+    (U : SmallEtale B S hS X.obj)
+    (x : (⊤_ Sheaf (SmallEtale.topology B S hS X.obj) (Type u)).obj.obj (op U)) :
     (baseGlobalFunction X r).hom.app (op U) x = (chartToBase B S hS X U).appTop.hom r :=
   rfl
 
@@ -145,7 +147,7 @@ variable {X Y : AlgebraicSpaces B S hS}
 the base**: the inverse image along `g` of the global function `r` determines on `Y`, followed by
 the inverse-image form of the structure map of `g`, read over `U`.  The inverse image of the
 terminal sheaf has a single section over `U`, so no further datum enters. -/
-def baseFunctionTransport (r : Γ(S, ⊤)) (U : SmallEtale B S hS X.1) :
+def baseFunctionTransport (r : Γ(S, ⊤)) (U : SmallEtale B S hS X.obj) :
     (setO X).obj.obj (op U) :=
   (g.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g.fSharpSet).hom.app (op U) default
 
@@ -153,24 +155,24 @@ def baseFunctionTransport (r : Γ(S, ⊤)) (U : SmallEtale B S hS X.1) :
 transports it to**, for every section `s` of `g⁻¹h_V` over `U`: the map `h_V ⟶ 𝒪_Y` of such a
 function factors through the terminal sheaf, and the inverse image of the terminal sheaf has a
 single section over `U`, so `s` does not enter. -/
-theorem chartRingHom_baseGlobalFunction (V : SmallEtale B S hS Y.1)
-    (U : SmallEtale B S hS X.1) (s : (invRep g V).obj.obj (op U)) (r : Γ(S, ⊤))
-    (x : (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u)).obj.obj (op V)) :
+theorem chartRingHom_baseGlobalFunction (V : SmallEtale B S hS Y.obj)
+    (U : SmallEtale B S hS X.obj) (s : (invRep g V).obj.obj (op U)) (r : Γ(S, ⊤))
+    (x : (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u)).obj.obj (op V)) :
     (chartRingHom g V U s).hom ((baseGlobalFunction Y r).hom.app (op V) x) =
       baseFunctionTransport g r U := by
   rw [chartRingHom_apply]
   have h : invCoord g V ((baseGlobalFunction Y r).hom.app (op V) x) =
-      g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm x) ≫
+      g.toToposHom.inverseImage.map ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm x) ≫
         (g.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g.fSharpSet) := by
     rw [invCoord, ← GrothendieckTopology.yonedaEquiv_symm_naturality_right,
       Functor.map_comp, Category.assoc]
   rw [h]
-  show (g.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g.fSharpSet).hom.app (op U)
+  change (g.toToposHom.inverseImage.map (baseGlobalFunction Y r) ≫ g.fSharpSet).hom.app (op U)
       ((g.toToposHom.inverseImage.map
-        ((SmallEtale.topology B S hS Y.1).yonedaEquiv.symm x)).hom.app (op U) s) =
+        ((SmallEtale.topology B S hS Y.obj).yonedaEquiv.symm x)).hom.app (op U) s) =
     baseFunctionTransport g r U
   exact congrArg _ (Subsingleton.elim (α := (g.toToposHom.inverseImage.obj
-    (⊤_ Sheaf (SmallEtale.topology B S hS Y.1) (Type u))).obj.obj (op U)) _ _)
+    (⊤_ Sheaf (SmallEtale.topology B S hS Y.obj) (Type u))).obj.obj (op U)) _ _)
 
 /-! ### The chart morphisms over the base -/
 
@@ -180,25 +182,25 @@ chart `V` nor the section `s` occurs in that hypothesis.
 
 The hypothesis on the base holds for an affine base scheme and for a quasi-affine one. -/
 theorem chartSchemeHom_comp_chartToBase_of_baseFunctionTransport (hSmono : Mono S.toSpecΓ)
-    (htr : ∀ (r : Γ(S, ⊤)) (U : SmallEtale B S hS X.1),
+    (htr : ∀ (r : Γ(S, ⊤)) (U : SmallEtale B S hS X.obj),
       baseFunctionTransport g r U = (chartToBase B S hS X U).appTop.hom r)
-    (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.obj)
     (s : (invRep g V).obj.obj (op U)) :
     chartSchemeHom g V U s ≫ chartToBase B S hS Y V = chartToBase B S hS X U := by
   refine ext_of_mono_toSpecΓ hSmono ?_
   rw [Scheme.Hom.comp_appTop, chartSchemeHom_appTop]
   ext r
   have h := chartRingHom_baseGlobalFunction g V U s r
-    ((SmallEtale.topology B S hS Y.1).yonedaEquiv
-      (terminal.from ((SmallEtale.topology B S hS Y.1).yoneda.obj V)))
+    ((SmallEtale.topology B S hS Y.obj).yonedaEquiv
+      (terminal.from ((SmallEtale.topology B S hS Y.obj).yoneda.obj V)))
   rwa [baseGlobalFunction_app, htr r U] at h
 
 /-- `AlgebraicGeometry.Space.chartSchemeHom_comp_chartToBase_of_baseFunctionTransport` with the
 structure morphisms of the charts to `S` written through the inclusion of the big fppf site. -/
 theorem chartSchemeHom_comp_inclusion_map_of_baseFunctionTransport (hSmono : Mono S.toSpecΓ)
-    (htr : ∀ (r : Γ(S, ⊤)) (U : SmallEtale B S hS X.1),
+    (htr : ∀ (r : Γ(S, ⊤)) (U : SmallEtale B S hS X.obj),
       baseFunctionTransport g r U = (chartToBase B S hS X U).appTop.hom r)
-    (V : SmallEtale B S hS Y.1) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS Y.obj) [IsAffine (chartSch V)] (U : SmallEtale B S hS X.obj)
     (s : (invRep g V).obj.obj (op U)) :
     chartSchemeHom g V U s ≫ B.inclusion.map V.obj.left.hom =
       B.inclusion.map U.obj.left.hom := by

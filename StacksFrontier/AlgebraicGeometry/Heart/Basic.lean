@@ -167,8 +167,8 @@ public theorem not_topologicalKrullDimAt_le_zero (z : ↥affineLine) :
     ¬ topologicalKrullDimAt ↥affineLine z ≤ (0 : WithBot ℕ∞) := by
   have hone : (1 : WithBot ℕ∞) ≤
       ⨅ x' : {x' : ↥affineLine // z ⤳ x' ∧ IsClosed ({x'} : Set ↥affineLine)},
-        ringKrullDim (affineLine.presheaf.stalk x'.1) :=
-    le_iInf fun x' ↦ one_le_ringKrullDim_stalk x'.1 x'.2.2
+        ringKrullDim (affineLine.presheaf.stalk x'.val) :=
+    le_iInf fun x' ↦ one_le_ringKrullDim_stalk x'.val x'.property.2
   rw [topologicalKrullDimAt_eq_iInf_closedSpecializations lineProj z]
   intro hle
   exact absurd (hone.trans hle) (by simp)

@@ -124,35 +124,36 @@ of the morphism presheaf below uses, and it is the analogue, for the identificat
 with `𝒮_{u V}`, of `CategoryTheory.Functor.pullbackFiberιIso`. -/
 noncomputable def pullbackFiberFibIso {U : 𝒞} (x : (structureFunctor u p).Fiber U) {V : 𝒞}
     (g : V ⟶ U) :
-    (Functor.pullbackFiber (structureFunctor u p) x g).1.fib ≅
-      (Functor.pullbackFiber p (fiberFib x) (u.map g)).1 :=
+    (Functor.pullbackFiber (structureFunctor u p) x g).val.fib ≅
+      (Functor.pullbackFiber p (fiberFib x) (u.map g)).val :=
   (Functor.Fiber.fiberInclusion.mapIso (fiberFibPullbackIso x g)).symm
 
 /-- `StrictPullback.pullbackFiberFibIso` is an isomorphism of the fibre of `p` over `u V`. -/
 lemma isHomLift_pullbackFiberFibIso_hom {U : 𝒞} (x : (structureFunctor u p).Fiber U) {V : 𝒞}
     (g : V ⟶ U) : p.IsHomLift (𝟙 (u.obj V)) (pullbackFiberFibIso x g).hom :=
-  (fiberFibPullbackIso x g).inv.2
+  (fiberFibPullbackIso x g).inv.property
 
 /-- The inverse of `StrictPullback.pullbackFiberFibIso` also lies in the fibre over `u V`. -/
 lemma isHomLift_pullbackFiberFibIso_inv {U : 𝒞} (x : (structureFunctor u p).Fiber U) {V : 𝒞}
     (g : V ⟶ U) : p.IsHomLift (𝟙 (u.obj V)) (pullbackFiberFibIso x g).inv :=
-  (fiberFibPullbackIso x g).hom.2
+  (fiberFibPullbackIso x g).hom.property
 
 /-- `StrictPullback.pullbackFiberFibIso` is compatible with the two chosen cartesian lifts it
 compares. -/
 @[reassoc]
 lemma pullbackFiberFibIso_hom_fac {U : 𝒞} (x : (structureFunctor u p).Fiber U) {V : 𝒞}
     (g : V ⟶ U) :
-    (pullbackFiberFibIso x g).hom ≫ Functor.IsPreFibered.pullbackMap (fiberFib x).2 (u.map g) =
-      (Functor.IsPreFibered.pullbackMap x.2 g).fib :=
+    (pullbackFiberFibIso x g).hom ≫ Functor.IsPreFibered.pullbackMap (fiberFib
+        x).property (u.map g) =
+      (Functor.IsPreFibered.pullbackMap x.property g).fib :=
   fiberFibPullbackIso_inv_fac x g
 
 /-- `CategoryTheory.Functor.pullbackFiberMap_fac` for the chosen `p`-pullbacks along the images
 under `u` of the morphisms of `𝒞/U`, stated with those images spelled out. -/
 lemma pullbackFiberMap_post_fac {U : 𝒞} (x' : p.Fiber (u.obj U)) {g₁ g₂ : Over U} (h : g₁ ⟶ g₂) :
     Functor.pullbackFiberMap p x' ((Over.post u).map h) ≫
-        Functor.IsPreFibered.pullbackMap x'.2 (u.map g₂.hom) =
-      Functor.IsPreFibered.pullbackMap x'.2 (u.map g₁.hom) :=
+        Functor.IsPreFibered.pullbackMap x'.property (u.map g₂.hom) =
+      Functor.IsPreFibered.pullbackMap x'.property (u.map g₁.hom) :=
   Functor.pullbackFiberMap_fac p x' ((Over.post u).map h)
 
 /-- Conjugating by the comparison isomorphisms turns the restriction map of the chosen
@@ -172,7 +173,7 @@ lemma pullbackFiberMap_fib_pullbackFiberFibIso_hom {U : 𝒞} (x : (structureFun
     (isHomLift_pullbackFiberFibIso_hom x g₁.hom)
     (Functor.pullbackFiberMap_isHomLift p (fiberFib x) ((Over.post u).map h))
   refine Functor.IsStronglyCartesian.ext p (u.map g₂.hom)
-    (Functor.IsPreFibered.pullbackMap (fiberFib x).2 (u.map g₂.hom)) (u.map h.left) ?_
+    (Functor.IsPreFibered.pullbackMap (fiberFib x).property (u.map g₂.hom)) (u.map h.left) ?_
   rw [Category.assoc, Category.assoc, pullbackFiberFibIso_hom_fac, pullbackFiberMap_post_fac,
     pullbackFiberFibIso_hom_fac, ← comp_fib, Functor.pullbackFiberMap_fac]
 
@@ -200,20 +201,20 @@ noncomputable def morSectionFibEquiv {U : 𝒞} (x y : (structureFunctor u p).Fi
   toFun m := ⟨(pullbackFiberFibIso x g.hom).inv ≫
       (Functor.Fiber.fiberInclusion.map m).fib ≫ (pullbackFiberFibIso y g.hom).hom,
     Functor.isHomLift_id_comp p _ _ (isHomLift_pullbackFiberFibIso_inv x g.hom)
-      (Functor.isHomLift_id_comp p _ _ (isHomLift_id_fib _ m.2)
+      (Functor.isHomLift_id_comp p _ _ (isHomLift_id_fib _ m.property)
         (isHomLift_pullbackFiberFibIso_hom y g.hom))⟩
-  invFun n := ⟨fiberHomMk (Functor.pullbackFiber (structureFunctor u p) x g.hom).2
-      (Functor.pullbackFiber (structureFunctor u p) y g.hom).2
+  invFun n := ⟨fiberHomMk (Functor.pullbackFiber (structureFunctor u p) x g.hom).property
+      (Functor.pullbackFiber (structureFunctor u p) y g.hom).property
       ((pullbackFiberFibIso x g.hom).hom ≫ Functor.Fiber.fiberInclusion.map n ≫
         (pullbackFiberFibIso y g.hom).inv)
       (Functor.isHomLift_id_comp p _ _ (isHomLift_pullbackFiberFibIso_hom x g.hom)
-        (Functor.isHomLift_id_comp p _ _ n.2 (isHomLift_pullbackFiberFibIso_inv y g.hom))),
+        (Functor.isHomLift_id_comp p _ _ n.property (isHomLift_pullbackFiberFibIso_inv y g.hom))),
     isHomLift_fiberHomMk _ _ _ _⟩
   left_inv m := by
     apply Functor.Fiber.hom_ext
     refine Hom.ext ((base_eq_eqToHom
-      (Functor.pullbackFiber (structureFunctor u p) x g.hom).2
-      (Functor.pullbackFiber (structureFunctor u p) y g.hom).2 _ m.2).symm) ?_
+      (Functor.pullbackFiber (structureFunctor u p) x g.hom).property
+      (Functor.pullbackFiber (structureFunctor u p) y g.hom).property _ m.property).symm) ?_
     simp [Functor.Fiber.fiberInclusion]
   right_inv n := by
     apply Functor.Fiber.hom_ext
@@ -242,12 +243,12 @@ noncomputable def morPresheafFibIso {U : 𝒞} (x y : (structureFunctor u p).Fib
             (Functor.Fiber.fiberInclusion.map
               (Functor.morRestrict (structureFunctor u p) x y h m)).fib ≫
             (pullbackFiberFibIso y g₁.hom).hom) ≫
-          Functor.IsPreFibered.pullbackMap (fiberFib y).2 (u.map g₁.hom) =
+          Functor.IsPreFibered.pullbackMap (fiberFib y).property (u.map g₁.hom) =
         Functor.pullbackFiberMap p (fiberFib x) ((Over.post (X := U) u).map h) ≫
           ((pullbackFiberFibIso x g₂.hom).inv ≫
             (Functor.Fiber.fiberInclusion.map m).fib ≫
             (pullbackFiberFibIso y g₂.hom).hom) ≫
-          Functor.IsPreFibered.pullbackMap (fiberFib y).2 (u.map g₂.hom)
+          Functor.IsPreFibered.pullbackMap (fiberFib y).property (u.map g₂.hom)
       simp only [Category.assoc]
       rw [pullbackFiberFibIso_hom_fac, ← comp_fib, Functor.morRestrict_fac, comp_fib, comp_fib,
         ← pullbackFiberFibIso_hom_fac y g₂.hom,

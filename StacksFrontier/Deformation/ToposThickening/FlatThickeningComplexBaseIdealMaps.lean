@@ -21,7 +21,7 @@ reduction `(f')^*𝒥 ⟶ i_*i^*(f')^*𝒥 = i_*f^*𝒥`, is the map of defining
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor pushforwardModuleFunctor)
 open Stacks.Sheaves.RingedToposModules.RingedToposHom (pullbackModules)
 
@@ -29,8 +29,8 @@ universe v u w v' u' vS uS wS vS' uS' wS'
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v', u', w}}
-  {S : RingedTopos.{vS, uS, wS}} {S' : RingedTopos.{vS', uS', wS'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u', v', w}}
+  {S : RingedSite.{uS, vS, wS}} {S' : RingedSite.{uS', vS', wS'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [S.J.HasSheafCompose (forget RingCat.{wS})] [S'.J.HasSheafCompose (forget RingCat.{wS'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -63,7 +63,7 @@ theorem conjugateEquiv_leftAdjointCompIso_hom {C₀ C₁ C₂ : Type*} [Category
 
 section Conjugate
 
-variable {A : RingedTopos.{v, u, w}} {B : RingedTopos.{vS', uS', wS'}}
+variable {A : RingedSite.{u, v, w}} {B : RingedSite.{uS', vS', wS'}}
   [A.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{wS'})]
   [A.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{wS'} RingCat.{wS'})]
@@ -173,7 +173,7 @@ theorem conjugateEquiv_pullbackComparison_hom (D : MorphismOfThickenings X X' S 
 
 omit [X.J.HasSheafCompose (forget RingCat.{w})] in
 /-- Pullback along equal four-field morphisms, on a morphism. -/
-theorem pullbackModules_map_eq_of_eq {A : RingedTopos.{v, u, w}} {B : RingedTopos.{v', u', w}}
+theorem pullbackModules_map_eq_of_eq {A : RingedSite.{u, v, w}} {B : RingedSite.{u', v', w}}
     [A.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w})]
     [A.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
     [B.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -221,6 +221,7 @@ theorem homEquiv_comp_map_hom_comp {𝒞' 𝒟' : Type*} [Category 𝒞'] [Categ
     aT.homEquiv P E (e ≫ A.inv) ≫ R.map (A.hom ≫ y) = aT.homEquiv P Z (e ≫ y) := by
   rw [← Adjunction.homEquiv_naturality_right, Category.assoc, Iso.inv_hom_id_assoc]
 
+omit [HasSheafify X'.J AddCommGrpCat.{w}] in
 include comm in
 /-- The reduction followed by the direct image of a map out of `f^*𝒥 = i^*(f')^*𝒥`. -/
 theorem basePullbackIdealReduction_comp_map {Z : SheafOfModules.{w}
@@ -292,14 +293,5 @@ theorem basePullbackIdealReduction_comp_basePullbackIdealIsoIdeal (hf' : f'.IsFl
     (basePullbackIdealReduction_comp_map i t f f' hi ht comm _)).trans
       (homEquiv_map_comp_inv_unit (i := i) (f' := f') (hi := hi) (ht := ht)
         (φ := (MorphismOfThickenings.ofFirstOrderThickenings i t f f' hi ht comm).idealMap)))
-
-omit [X.J.HasSheafCompose (forget AddCommGrpCat.{w})] in
-/-- The two spellings of `f^*t^*𝒥`. -/
-theorem basePullbackIdeal_eq_pullbackModules_toModulesHom :
-    basePullbackIdeal t f ht = (pullbackModules f.toModulesHom).obj
-      ((pullbackModules t.toModulesHom).obj ht.idealOfThickening.I) := by
-  rw [f.toModulesHom_eq_toRingedToposModulesHom, t.toModulesHom_eq_toRingedToposModulesHom]
-  rfl
-
 
 end Deformation.ToposThickening

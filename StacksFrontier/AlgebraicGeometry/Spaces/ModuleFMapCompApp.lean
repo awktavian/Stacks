@@ -69,8 +69,8 @@ definitionally equal, and comparing them forces
 `AlgebraicGeometry.Space.modulePushforward` open.  With the application named, every junction of
 the chart formula below is syntactic and nothing is forced open. -/
 noncomputable def moduleSectionApp {T : AlgebraicSpaces B S hS}
-    {A A' : Modules.{u, u} B S hS T.1 T.2} (p : A ⟶ A')
-    (V : (SmallEtale B S hS T.1)ᵒᵖ) (t : A.val.obj V) : A'.val.obj V :=
+    {A A' : Modules.{u, u} B S hS T.obj T.property} (p : A ⟶ A')
+    (V : (SmallEtale B S hS T.obj)ᵒᵖ) (t : A.val.obj V) : A'.val.obj V :=
   p.val.app V t
 
 /-- The named action of the comparison of Stacks 03LU on a section is
@@ -78,7 +78,7 @@ noncomputable def moduleSectionApp {T : AlgebraicSpaces B S hS}
 applied to the section, so this holds by `Eq.refl`, and it is the one place where the two names
 meet. -/
 private theorem moduleSectionApp_modulePushforwardCompIso_hom_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (V : (SmallEtale B S hS Z.1)ᵒᵖ)
+    (F : Modules.{u, u} B S hS X.obj X.property) (V : (SmallEtale B S hS Z.obj)ᵒᵖ)
     (y : ((modulePushforward B S hS f ⋙ modulePushforward B S hS g).obj F).val.obj V) :
     moduleSectionApp B S hS ((modulePushforwardCompIso B S hS f g).hom.app F) V y =
       modulePushforwardCompIsoSection B S hS f g F V y := rfl
@@ -88,9 +88,9 @@ factors, read on a chart diagram: the three factors are applied to the section i
 chart section of the direct image is taken.  Every argument is a free variable, so this holds by
 `Eq.refl`. -/
 private theorem modulePushforwardHomFMap_comp_comp_app (k : X ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) {A A' A'' : Modules.{u, u} B S hS Z.1 Z.2}
+    (F : Modules.{u, u} B S hS X.obj X.property) {A A' A'' : Modules.{u, u} B S hS Z.obj Z.property}
     (m : A ⟶ A') (n : A' ⟶ A'') (p : A'' ⟶ (modulePushforward B S hS k).obj F)
-    (d : ChartDiagram B S hS X.1 Z.1 k.hom) (s : A.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Z.obj k.hom) (s : A.val.obj (op d.V)) :
     (modulePushforwardHomFMap B S hS k F A (m ≫ n ≫ p)).app d s =
       modulePushforwardCounitApp B S hS k F d
         (moduleSectionApp B S hS p (op d.V)
@@ -100,8 +100,8 @@ private theorem modulePushforwardHomFMap_comp_comp_app (k : X ⟶ Z)
 `AlgebraicGeometry.Space.moduleSectionApp`.  This is
 `AlgebraicGeometry.Space.modulePushforwardCounitApp_map`. -/
 private theorem modulePushforwardCounitApp_moduleSectionApp_map (k : X ⟶ Y)
-    {F F' : Modules.{u, u} B S hS X.1 X.2} (a : F ⟶ F')
-    (d : ChartDiagram B S hS X.1 Y.1 k.hom)
+    {F F' : Modules.{u, u} B S hS X.obj X.property} (a : F ⟶ F')
+    (d : ChartDiagram B S hS X.obj Y.obj k.hom)
     (x : ((modulePushforward B S hS k).obj F).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS k F' d
         (moduleSectionApp B S hS ((modulePushforward B S hS k).map a) (op d.V) x) =
@@ -113,8 +113,8 @@ of modules attached to a linear map of sections, is that linear map of sections.
 module chart correspondence being a bijection,
 `AlgebraicGeometry.Space.modulePushforwardHomFMap_moduleFMapHom`, read on a chart diagram. -/
 private theorem modulePushforwardCounitApp_moduleSectionApp_moduleFMapHom (k : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (ζ : ModuleFMap B S hS k F G) (d : ChartDiagram B S hS X.1 Y.1 k.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (ζ : ModuleFMap B S hS k F G) (d : ChartDiagram B S hS X.obj Y.obj k.hom)
     (s : G.val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS k F d
         (moduleSectionApp B S hS (moduleFMapHom B S hS k F G ζ) (op d.V) s) = ζ.app d s :=
@@ -127,8 +127,8 @@ maps of sections and so at free charts.  The same unfolding on a component — w
 diagram and the section already supplied — would reduce the projection as well and leave a bare
 `.val.app`, for the reason `AlgebraicGeometry.Space.moduleSectionApp` records. -/
 private theorem ModuleFMap.comp_eq (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (H : Modules.{u, u} B S hS Z.1 Z.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (H : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G) :
     ModuleFMap.comp B S hS f g F G H ξ η =
       modulePushforwardHomFMap B S hS (f ≫ g) F H
@@ -147,10 +147,10 @@ which is the whole point.  The chart formula below is this statement instantiate
 diagram together with the chart-level reading of Stacks 03LU, so that the reductions are
 performed once, here, and never at a composed diagram. -/
 private theorem ModuleFMap.comp_app_counit (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (H : Modules.{u, u} B S hS Z.1 Z.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (H : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G)
-    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) (s : H.val.obj (op d.V)) :
+    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) (s : H.val.obj (op d.V)) :
     (ModuleFMap.comp B S hS f g F G H ξ η).app d s =
       modulePushforwardCounitApp B S hS (f ≫ g) F d
         (modulePushforwardCompIsoSection B S hS f g F (op d.V)
@@ -180,9 +180,9 @@ section `AlgebraicGeometry.Space.modulePushforwardCounitApp` is an ordinary defi
 the diagram stays in an argument, nothing is reduced, and two spellings of one diagram are
 interchangeable. -/
 private theorem modulePushforwardCounitApp_congr_vertical {k : X ⟶ Z}
-    (F : Modules.{u, u} B S hS X.1 X.2) (d : ChartDiagram B S hS X.1 Z.1 k.hom)
-    {c : (SmallEtale.toOver B S hS X.1).obj d.U ⟶ (SmallEtale.toOver B S hS Z.1).obj d.V}
-    (h : d.g = c) (hc : d.U.1.hom ≫ k.hom = yoneda.map c ≫ d.V.1.hom)
+    (F : Modules.{u, u} B S hS X.obj X.property) (d : ChartDiagram B S hS X.obj Z.obj k.hom)
+    {c : (SmallEtale.toOver B S hS X.obj).obj d.U ⟶ (SmallEtale.toOver B S hS Z.obj).obj d.V}
+    (h : d.g = c) (hc : d.U.obj.hom ≫ k.hom = yoneda.map c ≫ d.V.obj.hom)
     (x : ((modulePushforward B S hS k).obj F).val.obj (op d.V)) :
     modulePushforwardCounitApp B S hS k F d x =
       modulePushforwardCounitApp B S hS k F ⟨d.U, d.V, c, hc⟩ x := by
@@ -213,14 +213,14 @@ of the inner morphism of modules is moved out by
 the two remaining chart sections are the two linear maps of sections themselves, by
 `AlgebraicGeometry.Space.modulePushforwardHomFMap_moduleFMapHom`. -/
 theorem ModuleFMap.comp_app_of_vertical (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (H : Modules.{u, u} B S hS Z.1 Z.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (H : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G)
-    (d : ChartDiagram B S hS X.1 Z.1 (f ≫ g).hom) {V : SmallEtale B S hS Y.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj d.U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj d.V)
-    (ha : d.U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ d.V.1.hom)
+    (d : ChartDiagram B S hS X.obj Z.obj (f ≫ g).hom) {V : SmallEtale B S hS Y.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj d.U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj d.V)
+    (ha : d.U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ d.V.obj.hom)
     (hd : d.g = a ≫ b) (s : H.val.obj (op d.V)) :
     (ModuleFMap.comp B S hS f g F G H ξ η).app d s =
       η.app ⟨d.U, V, a, ha⟩ (ξ.app ⟨V, d.V, b, hb⟩ s) := by
@@ -246,14 +246,14 @@ components.
 This is `AlgebraicGeometry.Space.ModuleFMap.comp_app_of_vertical` at
 `AlgebraicGeometry.Space.ChartDiagram.comp`, whose vertical morphism is `a ≫ b` by `Eq.refl`. -/
 theorem ModuleFMap.comp_app (f : X ⟶ Y) (g : Y ⟶ Z)
-    (F : Modules.{u, u} B S hS X.1 X.2) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (H : Modules.{u, u} B S hS Z.1 Z.2)
+    (F : Modules.{u, u} B S hS X.obj X.property) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (H : Modules.{u, u} B S hS Z.obj Z.property)
     (ξ : ModuleFMap B S hS g G H) (η : ModuleFMap B S hS f F G)
-    {U : SmallEtale B S hS X.1} {V : SmallEtale B S hS Y.1} {W : SmallEtale B S hS Z.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (b : (SmallEtale.toOver B S hS Y.1).obj V ⟶ (SmallEtale.toOver B S hS Z.1).obj W)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom)
-    (hb : V.1.hom ≫ g.hom = yoneda.map b ≫ W.1.hom)
+    {U : SmallEtale B S hS X.obj} {V : SmallEtale B S hS Y.obj} {W : SmallEtale B S hS Z.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (b : (SmallEtale.toOver B S hS Y.obj).obj V ⟶ (SmallEtale.toOver B S hS Z.obj).obj W)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom)
+    (hb : V.obj.hom ≫ g.hom = yoneda.map b ≫ W.obj.hom)
     (s : H.val.obj (op W)) :
     (ModuleFMap.comp B S hS f g F G H ξ η).app
         (ChartDiagram.comp B S hS f g a b ha hb) s =

@@ -61,16 +61,16 @@ include hD in
 to an affine chart `(U, A, f, M^•)` is the complex of sheaves of `η_f M^•`, transported along
 `U ≅ Spec A`. -/
 def etaChartModelIso (C : AffineChart (standardSituation D hD M hM)) :
-    (Scheme.Modules.restrictFunctor C.U.1.ι).mapDerivedCategory.obj
+    (Scheme.Modules.restrictFunctor C.U.val.ι).mapDerivedCategory.obj
         ((derivedEtaData D).functor.obj M) ≅
-      (tilde.functor Γ(X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom
+      (tilde.functor Γ(X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom
         ).mapDerivedCategory.obj (DerivedCategory.Q.obj C.etaComplex) :=
-  ((RingedSpace.derivedRestrictModulesIsoRestrictFunctor X C.U.1).app _).symm ≪≫
+  ((RingedSpace.derivedRestrictModulesIsoRestrictFunctor X C.U.val).app _).symm ≪≫
     chartDerivedEtaIso D hD M hM C ≪≫
     DerivedCategory.Q.mapIso
-      (Stacks.AffineTilde.transportTildeComplexIsoRestrict Γ(X, C.U) C.U.2.isoSpec.symm
+      (Stacks.AffineTilde.transportTildeComplexIsoRestrict Γ(X, C.U) C.U.property.isoSpec.symm
         C.etaComplex) ≪≫
-    ((tilde.functor Γ(X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.2.isoSpec.hom
+    ((tilde.functor Γ(X, C.U) ⋙ Scheme.Modules.restrictFunctor C.U.property.isoSpec.hom
       ).mapDerivedCategoryFactors.app C.etaComplex).symm
 
 end AffineChart
@@ -90,7 +90,7 @@ theorem isFiniteLocallyFree_homology_goodChartSubscheme
   obtain ⟨C, hI, ht⟩ := (standardSituation D hD M hM).exists_good_chart_mem_preimage hS
     (((standardSituation D hD M hM).goodChartSubscheme hS).subschemeι t)
   let V := C.subschemeChartOpen hS
-  let B := Γ(((standardSituation D hD M hM).goodChartSubscheme hS).subscheme, V.1)
+  let B := Γ(((standardSituation D hD M hM).goodChartSubscheme hS).subscheme, V.val)
   let φ : Γ(X, C.U) →+* B := C.subschemeSectionMap hS
   have hker : RingHom.ker φ = _ := C.ker_subschemeSectionMap hS hI
   have hfφ : ∀ a ∈ Ideal.span {C.f}, φ a = 0 := fun a ha => by
@@ -104,15 +104,15 @@ theorem isFiniteLocallyFree_homology_goodChartSubscheme
       (Stacks.Decalage.ObstructionIdeal.etaReductionMap C.complex C.f i) B := fun i => by
     refine (etaDirectSumIdeal_le_ker_iff C.complex C.f C.regular hI i B).mp fun y hy => ?_
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective y
-    show φ a = 0
+    change φ a = 0
     rw [← RingHom.mem_ker, hker, Ideal.mem_comap]
     exact le_iSup (etaDirectSumIdeal C.complex C.f) i hy
   obtain ⟨hfin, hproj⟩ :=
     Stacks.Decalage.ObstructionIdeal.finite_projective_homology_extendScalars_etaObject
       C.complex C.f C.regular hI hB n
-  exact ⟨V.1, V.2, ht, _, hfin, hproj,
-    ⟨restrictHomologyTildeModelIso V.2 _ _
-      (restrictDerivedPullbackTildeModelIso (goodChartSubschemeIncl hS) C.U.2 V.2
+  exact ⟨V.val, V.property, ht, _, hfin, hproj,
+    ⟨restrictHomologyTildeModelIso V.property _ _
+      (restrictDerivedPullbackTildeModelIso (goodChartSubschemeIncl hS) C.U.property V.property
         (C.subschemeChartOpen_le hS) _ C.etaComplex
         (Stacks.Eta.GoodBaseChange.kFlat_etaObject_toCochainComplex C.complex C.f C.regular hI)
         (C.etaChartModelIso D hD M hM)) n⟩⟩

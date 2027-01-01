@@ -127,11 +127,11 @@ theorem cubicOf_mem_idealOfClosedSubscheme :
     cubicOf C ∈ idealOfClosedSubscheme _ (embeddingOf C) := by
   have hz1 : cubicOf C ∈ homogeneousSubmodule (Fin 3) R (3 • 1) := cubicOf_mem C
   refine mem_idealOfClosedSubscheme_of_forall_chartFraction_mem_ker _ Nat.one_pos
-    (fun g : homogeneousSubmodule (Fin 3) R 1 => (g : MvPolynomial (Fin 3) R)) (fun g => g.2)
+    (fun g : homogeneousSubmodule (Fin 3) R 1 => (g : MvPolynomial (Fin 3) R)) (fun g => g.property)
     (Stacks.AlgebraicGeometry.ProjDegreeOne.iSup_basicOpen_degreeOne_eq_top _
       (MvPolynomial.adjoin_homogeneousSubmodule_one_eq_top (Fin 3) R))
     (embeddingOf C) (m := 3) ⟨cubicOf C, hz1⟩ fun g => ?_
-  refine (awayToSection_mem_ker_app_embeddingOf_iff C g.2 Nat.one_pos 3 _ hz1).mpr ⟨0, ?_⟩
+  refine (awayToSection_mem_ker_app_embeddingOf_iff C g.property Nat.one_pos 3 _ hz1).mpr ⟨0, ?_⟩
   rw [pow_zero, one_mul]
   exact Ideal.mem_span_singleton_self _
 
@@ -151,7 +151,7 @@ theorem exists_X_one_pow_mul_mem_of_mem_idealOfClosedSubscheme {m : ℕ}
     isHomogeneous_X R 1
   have hb1 : (b : MvPolynomial (Fin 3) R) ∈ homogeneousSubmodule (Fin 3) R (m • 1) := by
     rw [smul_eq_mul, mul_one]
-    exact b.2
+    exact b.property
   exact (awayToSection_mem_ker_app_embeddingOf_iff C hX Nat.one_pos m _ hb1).mp
     (chartFraction_mem_ker_app_of_mem_idealOfClosedSubscheme _ hX Nat.one_pos
       (embeddingOf C) m ⟨_, hb1⟩ hb)
@@ -188,7 +188,7 @@ theorem embeddingOf_projToSpecCoeff :
       CommRingCat.ofHom (Stacks.HomogeneousIdeal.quotientMk (cubicIdealOf C)).gradedZeroRingHom =
       CommRingCat.ofHom (toGradingZeroOf C) := by
     ext a
-    show Ideal.Quotient.mk _ (DirectSum.decompose (homogeneousSubmodule (Fin 3) R)
+    change Ideal.Quotient.mk _ (DirectSum.decompose (homogeneousSubmodule (Fin 3) R)
       (MvPolynomial.C a) 0 : MvPolynomial (Fin 3) R) = Ideal.Quotient.mk _ (MvPolynomial.C a)
     rw [DirectSum.decompose_of_mem_same _ (isHomogeneous_C _ _)]
   unfold Stacks.AlgebraicGeometry.ProjPolyChart.projToSpecCoeff
@@ -216,7 +216,7 @@ theorem idealOfClosedSubscheme_embeddingOf :
     rw [SetLike.mem_coe, Ideal.mem_span_singleton]
     let _ := UniqueFactorizationMonoid.toGCDMonoid (MvPolynomial (Fin 3) k)
     have hrel : IsRelPrime (cubicOf C) ((X 1 : MvPolynomial (Fin 3) k) ^ p) :=
-      (((MvPolynomial.X_prime (R := k) (i := (1 : Fin 3))).irreducible.isRelPrime_iff_not_dvd.mpr
+      (((MvPolynomial.prime_X (R := k) (i := (1 : Fin 3))).irreducible.isRelPrime_iff_not_dvd.mpr
         (not_X_one_dvd_cubicOf C)).pow_left).symm
     exact hrel.dvd_of_dvd_mul_left hp
   · rw [Ideal.span_le, Set.singleton_subset_iff]

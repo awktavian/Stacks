@@ -48,7 +48,7 @@ upgrades that equivalence to an equivalence of *ringed* topoi
 ## Implementation notes
 
 The structure sheaf of a small site is taken with values in `CommRingCat`, since
-`AlgebraicGeometry.RingedTopos` does; the sheaf condition is the one already proved for the
+`AlgebraicGeometry.RingedSite` does; the sheaf condition is the one already proved for the
 `RingCat`-valued presheaf of global functions (Stacks 03DU), transported back along the
 limit-reflecting functor `forget₂ CommRingCat RingCat`.
 
@@ -126,7 +126,7 @@ public theorem isSheaf_globalFunctions :
 
 /-- The small Zariski site of `S` with its structure sheaf of commutative rings, the sheaf of
 global functions `T ↦ Γ(T, 𝒪_T)`. -/
-public def ringedTopos : RingedTopos.{u, u + 1, u} where
+public def ringedTopos : RingedSite.{u + 1, u, u} where
   C := SmallZariski B S hS
   J := topology B S hS
   O := ⟨(toScheme B S hS).op ⋙ Scheme.Γ, isSheaf_globalFunctions B S hS⟩
@@ -139,7 +139,7 @@ variable (B : BigZariskiSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The small affine Zariski site of `S` with the restriction of the structure sheaf of the
 small Zariski site as its structure sheaf. -/
-public noncomputable def ringedTopos : RingedTopos.{u, u + 1, u} where
+public noncomputable def ringedTopos : RingedSite.{u + 1, u, u} where
   C := SmallAffineZariski B S hS
   J := topology B S hS
   O := ((inclusion B S hS).sheafPushforwardContinuous CommRingCat.{u}
@@ -273,7 +273,7 @@ public theorem isSheaf_globalFunctions :
 
 /-- The small étale site of `S` with its structure sheaf of commutative rings, the sheaf of
 global functions `T ↦ Γ(T, 𝒪_T)`. -/
-public def ringedTopos : RingedTopos.{u, u + 1, u} where
+public def ringedTopos : RingedSite.{u + 1, u, u} where
   C := SmallEtale B S hS
   J := topology B S hS
   O := ⟨(toScheme B S hS).op ⋙ Scheme.Γ, isSheaf_globalFunctions B S hS⟩
@@ -286,7 +286,7 @@ variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- The small affine étale site of `S` with the restriction of the structure sheaf of the small
 étale site as its structure sheaf. -/
-public noncomputable def ringedTopos : RingedTopos.{u, u + 1, u} where
+public noncomputable def ringedTopos : RingedSite.{u + 1, u, u} where
   C := SmallAffineEtale B S hS
   J := topology B S hS
   O := ((inclusion B S hS).sheafPushforwardContinuous CommRingCat.{u}

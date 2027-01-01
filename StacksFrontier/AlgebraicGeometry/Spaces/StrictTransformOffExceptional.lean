@@ -73,20 +73,20 @@ attribute [local instance] pointTopology
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 variable {A X A' : AlgebraicSpaces B S hS} (f : X ⟶ A) (b : A' ⟶ A)
-variable (E : ClosedSubspaces B S hS A'.1)
+variable (E : ClosedSubspaces B S hS A'.obj)
 
 /-- The open complement of `E` in `A'`, as an algebraic space. -/
 abbrev offCentreSpace : AlgebraicSpaces B S hS :=
-  ⟨(openComplementOfClosedSubspace B S hS A' E).1.toFunctor,
-    (openComplementOfClosedSubspace B S hS A' E).2.1⟩
+  ⟨(openComplementOfClosedSubspace B S hS A' E).val.toFunctor,
+    (openComplementOfClosedSubspace B S hS A' E).property.1⟩
 
 /-- The open immersion of `offCentreSpace B S hS E` into `A'`. -/
 abbrev offCentreSpaceι : offCentreSpace B S hS E ⟶ A' :=
-  ObjectProperty.homMk (openComplementOfClosedSubspace B S hS A' E).1.ι
+  ObjectProperty.homMk (openComplementOfClosedSubspace B S hS A' E).val.ι
 
 /-- The open immersion `A' ∖ E ⟶ A'` is étale. -/
 theorem isEtale_offCentreSpaceι : IsEtale B S hS (offCentreSpaceι B S hS E).hom :=
-  isEtale_ι_of_isOpenSubspace (openComplementOfClosedSubspace B S hS A' E).2
+  isEtale_ι_of_isOpenSubspace (openComplementOfClosedSubspace B S hS A' E).property
 
 /-- The base change `X ×_A A'_0 ⟶ X ×_A A'` of the open immersion. -/
 def offCentreBaseChange :
@@ -139,14 +139,14 @@ theorem isEtale_offCentreBaseChange :
 /-- The image of the open immersion `A'_0 ⟶ A'` is the open complement of `E`. -/
 theorem range_offCentreSpaceι :
     Subfunctor.range (offCentreSpaceι B S hS E).hom =
-      (openComplementOfClosedSubspace B S hS A' E).1 :=
-  Subfunctor.range_ι (openComplementOfClosedSubspace B S hS A' E).1
+      (openComplementOfClosedSubspace B S hS A' E).val :=
+  Subfunctor.range_ι (openComplementOfClosedSubspace B S hS A' E).val
 
 /-- The image of `X ×_A A'_0 ⟶ X ×_A A'` is the inverse image under `pr_{A'}` of the open
 complement of `E`. -/
 theorem range_offCentreBaseChange :
     Subfunctor.range (offCentreBaseChange B S hS f b E).hom =
-      (openComplementOfClosedSubspace B S hS A' E).1.preimage
+      (openComplementOfClosedSubspace B S hS A' E).val.preimage
         (strictTransformPullbackToBlowUp B S hS f b).hom := by
   have h := Subfunctor.range_eq_preimage_of_isPullback
     (AlgebraicSpaces.isPullback_hom B S hS (isPullback_offCentreBaseChange B S hS f b E).flip)
@@ -154,18 +154,18 @@ theorem range_offCentreBaseChange :
 
 /-- The inverse image of `E` in `A'_0 = A' ∖ E` has no points. -/
 theorem subspacePointSet_preimage_offCentre_eq_empty :
-    subspacePointSet B S hS (offCentreSpace B S hS E).1
-      (E.1.preimage (offCentreSpaceι B S hS E).hom) = ∅ := by
-  rw [show subspacePointSet B S hS (offCentreSpace B S hS E).1
-      (E.1.preimage (offCentreSpaceι B S hS E).hom) =
-      Set.range (pointsMap B S hS (E.1.preimage (offCentreSpaceι B S hS E).hom).toFunctor
-        (E.1.preimage (offCentreSpaceι B S hS E).hom).ι) from rfl,
+    subspacePointSet B S hS (offCentreSpace B S hS E).obj
+      (E.val.preimage (offCentreSpaceι B S hS E).hom) = ∅ := by
+  rw [show subspacePointSet B S hS (offCentreSpace B S hS E).obj
+      (E.val.preimage (offCentreSpaceι B S hS E).hom) =
+      Set.range (pointsMap B S hS (E.val.preimage (offCentreSpaceι B S hS E).hom).toFunctor
+        (E.val.preimage (offCentreSpaceι B S hS E).hom).ι) from rfl,
     range_pointsMap_preimage_ι]
   refine Set.eq_empty_iff_forall_notMem.2 fun x hx => ?_
-  have hmem : pointsMap B S hS (offCentreSpace B S hS E).1 (offCentreSpaceι B S hS E).hom x ∈
-      subspacePointSet B S hS A'.1 E.1 := hx
-  have hcompl : pointsMap B S hS (offCentreSpace B S hS E).1 (offCentreSpaceι B S hS E).hom x ∈
-      (subspacePointSet B S hS A'.1 E.1)ᶜ := by
+  have hmem : pointsMap B S hS (offCentreSpace B S hS E).obj (offCentreSpaceι B S hS E).hom x ∈
+      subspacePointSet B S hS A'.obj E.val := hx
+  have hcompl : pointsMap B S hS (offCentreSpace B S hS E).obj (offCentreSpaceι B S hS E).hom x ∈
+      (subspacePointSet B S hS A'.obj E.val)ᶜ := by
     rw [← subspacePointSet_openComplement B S hS A' E]
     exact ⟨x, rfl⟩
   exact hcompl hmem
@@ -173,10 +173,10 @@ theorem subspacePointSet_preimage_offCentre_eq_empty :
 /-- The exceptional preimage in `X ×_A A'_0` of the inverse image of `E` in `A'_0` is empty. -/
 theorem exceptionalPreimageSet_offCentre_eq_empty :
     exceptionalPreimageSet B S hS f (offCentreSpaceι B S hS E ≫ b)
-      (E.1.preimage (offCentreSpaceι B S hS E).hom) = ∅ := by
+      (E.val.preimage (offCentreSpaceι B S hS E).hom) = ∅ := by
   rw [exceptionalPreimageSet_eq_preimage,
-    show Set.range (pointsMap B S hS (E.1.preimage (offCentreSpaceι B S hS E).hom).toFunctor
-        (E.1.preimage (offCentreSpaceι B S hS E).hom).ι) = ∅ from
+    show Set.range (pointsMap B S hS (E.val.preimage (offCentreSpaceι B S hS E).hom).toFunctor
+        (E.val.preimage (offCentreSpaceι B S hS E).hom).ι) = ∅ from
       subspacePointSet_preimage_offCentre_eq_empty B S hS E]
   exact Set.preimage_empty
 
@@ -184,19 +184,19 @@ theorem exceptionalPreimageSet_offCentre_eq_empty :
 `A'_0` is the whole of `X ×_A A'_0`. -/
 theorem strictTransformSubfunctor_offCentre_eq_top :
     strictTransformSubfunctor B S hS f (offCentreSpaceι B S hS E ≫ b)
-      (E.1.preimage (offCentreSpaceι B S hS E).hom) = ⊤ := by
+      (E.val.preimage (offCentreSpaceι B S hS E).hom) = ⊤ := by
   have hbot : ∀ U : SmallEtale B S hS
-      (strictTransformPullback B S hS f (offCentreSpaceι B S hS E ≫ b)).1,
-      IsAffine ((BigFppfOver.toScheme B S hS).obj U.1.left) →
+      (strictTransformPullback B S hS f (offCentreSpaceι B S hS E ≫ b)).obj,
+      IsAffine ((BigFppfOver.toScheme B S hS).obj U.obj.left) →
       (strictTransformIdealSubmodule B S hS f (offCentreSpaceι B S hS E ≫ b)
-        (E.1.preimage (offCentreSpaceι B S hS E).hom)).toSubmodule.obj (op U) = ⊥ := by
+        (E.val.preimage (offCentreSpaceι B S hS E).hom)).toSubmodule.obj (op U) = ⊥ := by
     intro U _
     refine Submodule.eq_bot_iff _ |>.2 fun s hs => ?_
     have h := (mem_supportedSectionsSubmodule_iff B S hS _ _ _ _ U s).1 hs
     refine eq_zero_of_supportOfSection_eq_empty
       (F := moduleAddSheaf B S hS
-        (strictTransformPullback B S hS f (offCentreSpaceι B S hS E ≫ b)).1
-        (strictTransformPullback B S hS f (offCentreSpaceι B S hS E ≫ b)).2
+        (strictTransformPullback B S hS f (offCentreSpaceι B S hS E ≫ b)).obj
+        (strictTransformPullback B S hS f (offCentreSpaceι B S hS E ≫ b)).property
         (SheafOfModules.unit (structureRingSheaf B S hS
           (strictTransformPullback B S hS f (offCentreSpaceι B S hS E ≫ b))))) U s ?_
     rw [exceptionalPreimageSet_offCentre_eq_empty B S hS f b E] at h
@@ -211,17 +211,17 @@ theorem strictTransformSubfunctor_offCentre_eq_top :
 exceptional preimage**, for `E` an effective Cartier divisor on `A'`. -/
 theorem preimage_openComplement_le_strictTransformSubfunctor
     (hE : IsEffectiveCartierDivisor B S hS A' E) :
-    (openComplementOfClosedSubspace B S hS A' E).1.preimage
+    (openComplementOfClosedSubspace B S hS A' E).val.preimage
         (strictTransformPullbackToBlowUp B S hS f b).hom ≤
-      strictTransformSubfunctor B S hS f b E.1 := by
+      strictTransformSubfunctor B S hS f b E.val := by
   have hstep := strictTransformSubfunctor_eq_preimage_of_isEffectiveCartierDivisor B S hS f b E hE
-    f (offCentreSpaceι B S hS E ≫ b) (E.1.preimage (offCentreSpaceι B S hS E).hom)
+    f (offCentreSpaceι B S hS E ≫ b) (E.val.preimage (offCentreSpaceι B S hS E).hom)
     (offCentreBaseChange B S hS f b E) (isEtale_offCentreBaseChange B S hS f b E)
     (by
       rw [exceptionalPreimageSet_offCentre_eq_empty B S hS f b E]
       refine (Set.eq_empty_iff_forall_notMem.2 fun x hx => ?_).symm
       have hx' : pointsMap B S hS _ (offCentreBaseChange B S hS f b E).hom x ∈
-          exceptionalPreimageSet B S hS f b E.1 := hx
+          exceptionalPreimageSet B S hS f b E.val := hx
       rw [exceptionalPreimageSet_eq_preimage] at hx'
       have hco : pointsMap B S hS _
           ((offCentreBaseChange B S hS f b E).hom ≫
@@ -232,7 +232,7 @@ theorem preimage_openComplement_le_strictTransformSubfunctor
       have hE2 : pointsMap B S hS _
           ((strictTransformPullbackToBlowUp B S hS f
               (offCentreSpaceι B S hS E ≫ b)).hom ≫ (offCentreSpaceι B S hS E).hom) x ∈
-          subspacePointSet B S hS A'.1 E.1 := by
+          subspacePointSet B S hS A'.obj E.val := by
         rw [show ((strictTransformPullbackToBlowUp B S hS f
               (offCentreSpaceι B S hS E ≫ b)).hom ≫ (offCentreSpaceι B S hS E).hom) =
             ((offCentreBaseChange B S hS f b E) ≫
@@ -246,11 +246,11 @@ theorem preimage_openComplement_le_strictTransformSubfunctor
               (strictTransformPullbackToBlowUp B S hS f b).hom from rfl, hco]
         exact hx'
       rw [pointsMap_comp] at hE2
-      have hcompl : pointsMap B S hS (offCentreSpace B S hS E).1
+      have hcompl : pointsMap B S hS (offCentreSpace B S hS E).obj
           (offCentreSpaceι B S hS E).hom
             (pointsMap B S hS _ (strictTransformPullbackToBlowUp B S hS f
               (offCentreSpaceι B S hS E ≫ b)).hom x) ∈
-          (subspacePointSet B S hS A'.1 E.1)ᶜ := by
+          (subspacePointSet B S hS A'.obj E.val)ᶜ := by
         rw [← subspacePointSet_openComplement B S hS A' E]
         exact ⟨_, rfl⟩
       exact hcompl hE2)
@@ -262,22 +262,22 @@ theorem preimage_openComplement_le_strictTransformSubfunctor
 /-- The points of the inverse image under `pr_{A'}` of the open complement of `E` are exactly the
 points of `X ×_A A'` outside the exceptional preimage. -/
 theorem subspacePointSet_preimage_openComplement :
-    subspacePointSet B S hS (strictTransformPullback B S hS f b).1
-        ((openComplementOfClosedSubspace B S hS A' E).1.preimage
+    subspacePointSet B S hS (strictTransformPullback B S hS f b).obj
+        ((openComplementOfClosedSubspace B S hS A' E).val.preimage
           (strictTransformPullbackToBlowUp B S hS f b).hom) =
-      (exceptionalPreimageSet B S hS f b E.1)ᶜ := by
-  rw [show subspacePointSet B S hS (strictTransformPullback B S hS f b).1
-      ((openComplementOfClosedSubspace B S hS A' E).1.preimage
+      (exceptionalPreimageSet B S hS f b E.val)ᶜ := by
+  rw [show subspacePointSet B S hS (strictTransformPullback B S hS f b).obj
+      ((openComplementOfClosedSubspace B S hS A' E).val.preimage
         (strictTransformPullbackToBlowUp B S hS f b).hom) =
       Set.range (pointsMap B S hS
-        ((openComplementOfClosedSubspace B S hS A' E).1.preimage
+        ((openComplementOfClosedSubspace B S hS A' E).val.preimage
           (strictTransformPullbackToBlowUp B S hS f b).hom).toFunctor
-        ((openComplementOfClosedSubspace B S hS A' E).1.preimage
+        ((openComplementOfClosedSubspace B S hS A' E).val.preimage
           (strictTransformPullbackToBlowUp B S hS f b).hom).ι) from rfl,
     range_pointsMap_preimage_ι,
-    show Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS A' E).1.toFunctor
-        (openComplementOfClosedSubspace B S hS A' E).1.ι) =
-      (subspacePointSet B S hS A'.1 E.1)ᶜ from subspacePointSet_openComplement B S hS A' E,
+    show Set.range (pointsMap B S hS (openComplementOfClosedSubspace B S hS A' E).val.toFunctor
+        (openComplementOfClosedSubspace B S hS A' E).val.ι) =
+      (subspacePointSet B S hS A'.obj E.val)ᶜ from subspacePointSet_openComplement B S hS A' E,
     Set.preimage_compl, exceptionalPreimageSet_eq_preimage]
 
 /-- For `E` an effective Cartier divisor on `A'`, a morphism `g : Y ⟶ X ×_A A'` no point of whose
@@ -285,23 +285,23 @@ image lies in the exceptional preimage factors through the strict transform. -/
 theorem range_le_strictTransformSubfunctor_of_points_notMem
     (hE : IsEffectiveCartierDivisor B S hS A' E) {Y : AlgebraicSpaces B S hS}
     (g : Y ⟶ strictTransformPullback B S hS f b)
-    (hg : Set.range (pointsMap B S hS Y.1 g.hom) ⊆
-      (exceptionalPreimageSet B S hS f b E.1)ᶜ) :
-    Subfunctor.range g.hom ≤ strictTransformSubfunctor B S hS f b E.1 := by
+    (hg : Set.range (pointsMap B S hS Y.obj g.hom) ⊆
+      (exceptionalPreimageSet B S hS f b E.val)ᶜ) :
+    Subfunctor.range g.hom ≤ strictTransformSubfunctor B S hS f b E.val := by
   have hopen : IsOpenSubspace B S hS
-      ((openComplementOfClosedSubspace B S hS A' E).1.preimage
+      ((openComplementOfClosedSubspace B S hS A' E).val.preimage
         (strictTransformPullbackToBlowUp B S hS f b).hom) :=
-    isOpenSubspace_preimage B S hS _ _ A'.2 (strictTransformPullback B S hS f b).2
-      (openComplementOfClosedSubspace B S hS A' E).2
+    isOpenSubspace_preimage B S hS _ _ A'.property (strictTransformPullback B S hS f b).property
+      (openComplementOfClosedSubspace B S hS A' E).property
   obtain ⟨h, hh⟩ := (factorsThrough_openSubspace_iff_points B S hS
-    (strictTransformPullback B S hS f b).2 Y.2 _ hopen g.hom).2
+    (strictTransformPullback B S hS f b).property Y.property _ hopen g.hom).2
     (by
       rw [show Set.range (pointsMap B S hS
-            ((openComplementOfClosedSubspace B S hS A' E).1.preimage
+            ((openComplementOfClosedSubspace B S hS A' E).val.preimage
               (strictTransformPullbackToBlowUp B S hS f b).hom).toFunctor
-            ((openComplementOfClosedSubspace B S hS A' E).1.preimage
+            ((openComplementOfClosedSubspace B S hS A' E).val.preimage
               (strictTransformPullbackToBlowUp B S hS f b).hom).ι) =
-          (exceptionalPreimageSet B S hS f b E.1)ᶜ from
+          (exceptionalPreimageSet B S hS f b E.val)ᶜ from
         subspacePointSet_preimage_openComplement B S hS f b E]
       exact hg)
   refine le_trans (le_of_eq_of_le (congrArg Subfunctor.range hh.symm) ?_)

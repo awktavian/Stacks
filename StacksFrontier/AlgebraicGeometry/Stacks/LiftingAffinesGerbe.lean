@@ -79,9 +79,9 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 /-- **A jointly point-surjective family generates a covering sieve of the spaces-étale site.** -/
 theorem ofArrows_mem_topology {U : SpacesEtale B S hS X} {I : Type (u + 1)}
     (V : I → SpacesEtale B S hS X) (f : ∀ i, V i ⟶ U)
-    (h : ∀ p : points B S hS ((toSpaces B S hS X).obj U).1, ∃ i,
-      ∃ y : points B S hS ((toSpaces B S hS X).obj (V i)).1,
-        pointsMap B S hS ((toSpaces B S hS X).obj (V i)).1
+    (h : ∀ p : points B S hS ((toSpaces B S hS X).obj U).obj, ∃ i,
+      ∃ y : points B S hS ((toSpaces B S hS X).obj (V i)).obj,
+        pointsMap B S hS ((toSpaces B S hS X).obj (V i)).obj
           ((toSpaces B S hS X).map (f i)).hom y = p) :
     Sieve.ofArrows V f ∈ topology B S hS X U :=
   Precoverage.generate_mem_toGrothendieck (⟨⟨I, V, f⟩, rfl, h⟩ :
@@ -301,9 +301,9 @@ theorem exists_sieve_iso_of_homs {U : Space.SpacesEtale B S hS W}
     (m₁ : ∀ k, ζ k ⟶ ξ) (m₂ : ∀ k, ζ k ⟶ η)
     (h₁ : ∀ k, (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift (f k) (m₁ k))
     (h₂ : ∀ k, (proj : EtaleSmoothLift B S hS ι hι W x hx ⥤ _).IsHomLift (f k) (m₂ k))
-    (hcov : ∀ p : Space.points B S hS ((Space.SpacesEtale.toSpaces B S hS W).obj U).1, ∃ k,
-      ∃ y : Space.points B S hS ((Space.SpacesEtale.toSpaces B S hS W).obj (ζ k).base).1,
-        Space.pointsMap B S hS ((Space.SpacesEtale.toSpaces B S hS W).obj (ζ k).base).1
+    (hcov : ∀ p : Space.points B S hS ((Space.SpacesEtale.toSpaces B S hS W).obj U).obj, ∃ k,
+      ∃ y : Space.points B S hS ((Space.SpacesEtale.toSpaces B S hS W).obj (ζ k).base).obj,
+        Space.pointsMap B S hS ((Space.SpacesEtale.toSpaces B S hS W).obj (ζ k).base).obj
           ((Space.SpacesEtale.toSpaces B S hS W).map (f k)).hom y = p) :
     ∃ R ∈ Space.SpacesEtale.topology B S hS W U, ∀ ⦃V : Space.SpacesEtale B S hS W⦄ (g : V ⟶ U),
       R g → ∃ (x₁ y₁ : EtaleSmoothLift B S hS ι hι W x hx) (φ₁ : x₁ ⟶ ξ) (υ : y₁ ⟶ η)

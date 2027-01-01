@@ -72,7 +72,7 @@ theorem exists_le_forall_le_map_eq_app (φ : N₁ ⟶ N₂) (hφ : Mono φ)
       (N₂.val.congr_map_apply (Subsingleton.elim _ _) σ)
   let Ix : Type u := {W : Opens T // ∃ (hWP : W ≤ P) (v : N₁.val.obj (op W)),
     N₂.val.map (homOfLE hWP).op σ = φ.val.app (op W) v}
-  choose hleP w hw using fun i : Ix => i.2
+  choose hleP w hw using fun i : Ix => i.property
   have key : ∀ (k : Ix) (W : Opens T) (l : W ⟶ (k : Opens T)) (hWP : W ≤ P),
       N₂.val.map l.op (φ.val.app (op (k : Opens T)) (w k))
         = N₂.val.map (homOfLE hWP).op σ :=

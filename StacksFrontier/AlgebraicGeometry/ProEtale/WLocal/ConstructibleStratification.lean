@@ -70,8 +70,9 @@ private lemma exists_finset_determining_constructible {A : Type u} [CommRing A]
       ∃ s : Finset A, (PrimeSpectrum.zeroLocus (↑s : Set A))ᶜ = U :=
     PrimeSpectrum.isCompact_isOpen_iff.mp
       ⟨(QuasiSeparatedSpace.isRetrocompact_iff_isCompact hopen).mp hretro, hopen⟩
-  choose su hsu using fun x : {x // x ∈ t} => hc (ht x.1 x.2).1 (ht x.1 x.2).2.1
-  choose sv hsv using fun x : {x // x ∈ t} => hc (ht x.1 x.2).2.2.1 (ht x.1 x.2).2.2.2
+  choose su hsu using fun x : {x // x ∈ t} => hc (ht x.val x.property).1 (ht x.val x.property).2.1
+  choose sv hsv using fun x : {x // x ∈ t} => hc (ht x.val x.property).2.2.1 (ht x.val
+      x.property).2.2.2
   let E : Finset A := t.attach.biUnion (fun x => su x ∪ sv x)
   refine ⟨E, ?_⟩
   intro p q hstatus

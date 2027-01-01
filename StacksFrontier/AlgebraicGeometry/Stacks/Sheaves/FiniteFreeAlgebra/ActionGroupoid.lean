@@ -96,9 +96,9 @@ public abbrev UnitFixingMatrix (R : Type*) [CommRing R] (d : ℕ) [NeZero d] :=
 public def UnitFixingMatrix.map {R S : Type*} [CommRing R] [CommRing S]
     {d : ℕ} [NeZero d] (f : R →+* S) (g : UnitFixingMatrix R d) :
     UnitFixingMatrix S d :=
-  ⟨Matrix.GeneralLinearGroup.map f g.1, by
+  ⟨Matrix.GeneralLinearGroup.map f g.val, by
     intro k
-    simp [Matrix.GeneralLinearGroup.map_apply, g.2 k]⟩
+    simp [Matrix.GeneralLinearGroup.map_apply, g.property k]⟩
 
 private lemma unitFixingMatrix_map_one {R S : Type*} [CommRing R] [CommRing S]
     {d : ℕ} [NeZero d] (f : R →+* S) :
@@ -108,13 +108,13 @@ private lemma unitFixingMatrix_map_one {R S : Type*} [CommRing R] [CommRing S]
 private lemma unitFixingMatrix_map_mul {R S : Type*} [CommRing R] [CommRing S]
     {d : ℕ} [NeZero d] (f : R →+* S) (g h : UnitFixingMatrix R d) :
     UnitFixingMatrix.map f (g * h) = UnitFixingMatrix.map f g * UnitFixingMatrix.map f h :=
-  Subtype.ext (Matrix.GeneralLinearGroup.map_mul f g.1 h.1)
+  Subtype.ext (Matrix.GeneralLinearGroup.map_mul f g.val h.val)
 
 /-- The coefficients of `g⁻¹ ∘ m ∘ (g ⊗ g)`, in the standard column bases. -/
 public def conjugationCoefficients {R : Type*} [CommRing R] {d : ℕ} [NeZero d]
     (g : UnitFixingMatrix R d) (m : FiniteFreeAlgebra R d)
     (i j k : Fin d) : R :=
-  ∑ l, ∑ p, ∑ q, g.1⁻¹ k l * m.coeff p q l * g.1 p i * g.1 q j
+  ∑ l, ∑ p, ∑ q, g.val⁻¹ k l * m.coeff p q l * g.val p i * g.val q j
 
 /-- Conjugation preserves the associativity, commutativity and unit relations defining the
 scheme of structure constants. -/
@@ -172,14 +172,14 @@ public structure ActionGroupoidPresheaf (B : BigFppfSite.{u})
     conjugationOnPoints laws T (g.map f.appTop.hom) (f ≫ x) =
       f ≫ conjugationOnPoints laws U g x
   /-- The action groupoid has exactly `X(T)` as its type of objects. -/
-  groupoid (T : B.Schemesᵒᵖ) : Groupoid (T.unop.1 ⟶ scheme.{u} d)
+  groupoid (T : B.Schemesᵒᵖ) : Groupoid (T.unop.obj ⟶ scheme.{u} d)
   /-- The base-change functors. -/
   pullback {T U : B.Schemesᵒᵖ} (f : T ⟶ U) :
-    @Functor (T.unop.1 ⟶ scheme.{u} d) (groupoid T).toCategory
-      (U.unop.1 ⟶ scheme.{u} d) (groupoid U).toCategory
+    @Functor (T.unop.obj ⟶ scheme.{u} d) (groupoid T).toCategory
+      (U.unop.obj ⟶ scheme.{u} d) (groupoid U).toCategory
   /-- Pullback of points is precomposition. -/
   pullback_obj {T U : B.Schemesᵒᵖ} (f : T ⟶ U)
-      (x : T.unop.1 ⟶ scheme.{u} d) :
+      (x : T.unop.obj ⟶ scheme.{u} d) :
     (pullback f).obj x = B.inclusion.map f.unop ≫ x
   /-- The identity base change is the identity functor. -/
   pullback_id (T : B.Schemesᵒᵖ) :
@@ -189,60 +189,60 @@ public structure ActionGroupoidPresheaf (B : BigFppfSite.{u})
     pullback (f ≫ g) = (pullback f).comp (pullback g)
   /-- The arrow `(g,x)` has source `x` and target `a(g,x)`. -/
   arrowEquiv (T : B.Schemesᵒᵖ)
-      (x y : T.unop.1 ⟶ scheme.{u} d) :
+      (x y : T.unop.obj ⟶ scheme.{u} d) :
     @Quiver.Hom _ (groupoid T).toCategory.toQuiver x y ≃
-      {g : UnitFixingMatrix Γ(T.unop.1, ⊤) d //
-        conjugationOnPoints laws T.unop.1 g x = y}
+      {g : UnitFixingMatrix Γ(T.unop.obj, ⊤) d //
+        conjugationOnPoints laws T.unop.obj g x = y}
   /-- Identity arrows correspond to the identity matrix. -/
-  arrowEquiv_id (T : B.Schemesᵒᵖ) (x : T.unop.1 ⟶ scheme.{u} d) :
-    (arrowEquiv T x x (@CategoryStruct.id _ (groupoid T).toCategory.toCategoryStruct x)).1 = 1
+  arrowEquiv_id (T : B.Schemesᵒᵖ) (x : T.unop.obj ⟶ scheme.{u} d) :
+    (arrowEquiv T x x (@CategoryStruct.id _ (groupoid T).toCategory.toCategoryStruct x)).val = 1
   /-- In the right-action convention, the first matrix precedes the second. -/
   arrowEquiv_comp (T : B.Schemesᵒᵖ)
-      {x y z : T.unop.1 ⟶ scheme.{u} d}
+      {x y z : T.unop.obj ⟶ scheme.{u} d}
       (f : @Quiver.Hom _ (groupoid T).toCategory.toQuiver x y)
       (g : @Quiver.Hom _ (groupoid T).toCategory.toQuiver y z) :
     (arrowEquiv T x z
-      (@CategoryStruct.comp _ (groupoid T).toCategory.toCategoryStruct x y z f g)).1 =
-      (arrowEquiv T x y f).1 * (arrowEquiv T y z g).1
+      (@CategoryStruct.comp _ (groupoid T).toCategory.toCategoryStruct x y z f g)).val =
+      (arrowEquiv T x y f).val * (arrowEquiv T y z g).val
   /-- Pullback of arrows extends the entries of the matrix. -/
   pullback_arrow {T U : B.Schemesᵒᵖ} (f : T ⟶ U)
-      {x y : T.unop.1 ⟶ scheme.{u} d}
+      {x y : T.unop.obj ⟶ scheme.{u} d}
       (e : @Quiver.Hom _ (groupoid T).toCategory.toQuiver x y) :
-    (arrowEquiv U _ _ ((pullback f).map e)).1 =
-      ((arrowEquiv T x y e).1).map (B.inclusion.map f.unop).appTop.hom
+    (arrowEquiv U _ _ ((pullback f).map e)).val =
+      ((arrowEquiv T x y e).val).map (B.inclusion.map f.unop).appTop.hom
 
 /-- Bundle the specified action groupoids and pullback maps as a functor. -/
 public def ActionGroupoidPresheaf.toFunctor {B : BigFppfSite.{u}}
     {d : ℕ} [NeZero d] {laws : ConjugationPreservesAlgebraLaws.{u} d}
     (P : ActionGroupoidPresheaf B d laws) : B.Schemesᵒᵖ ⥤ Grpd.{u, u} where
-  obj T := @Grpd.of (T.unop.1 ⟶ scheme.{u} d) (P.groupoid T)
+  obj T := @Grpd.of (T.unop.obj ⟶ scheme.{u} d) (P.groupoid T)
   map f := P.pullback f
   map_id := P.pullback_id
   map_comp := P.pullback_comp
 
 private lemma gl_inv_mul_entry_sum {R : Type*} [CommRing R] {d : ℕ}
     (g : Matrix.GeneralLinearGroup (Fin d) R) (i j : Fin d) :
-    (∑ k, g.1 i k * (g⁻¹).1 k j) = if i = j then 1 else 0 := by
+    (∑ k, g.val i k * (g⁻¹).val k j) = if i = j then 1 else 0 := by
   rw [← Matrix.mul_apply]
   simp [Matrix.one_apply]
 
 private lemma unitFixingMatrix_mul_inv_entry_sum {R : Type*} [CommRing R] {d : ℕ}
     [NeZero d] (g : UnitFixingMatrix R d) (i j : Fin d) :
-    (∑ k, g.1 i k * g.1⁻¹ k j) = if i = j then 1 else 0 :=
-  gl_inv_mul_entry_sum g.1 i j
+    (∑ k, g.val i k * g.val⁻¹ k j) = if i = j then 1 else 0 :=
+  gl_inv_mul_entry_sum g.val i j
 
 /-- Summing a multiple of `g c a * g⁻¹ a e` over `a` extracts the diagonal term. -/
 private lemma sum_mul_gl_inv_ite {R : Type*} [CommRing R] {d : ℕ}
     (g : Matrix.GeneralLinearGroup (Fin d) R) (c e : Fin d) (C : R) :
-    (∑ a, C * (g.1 c a * (g⁻¹).1 a e)) = if c = e then C else 0 := by
+    (∑ a, C * (g.val c a * (g⁻¹).val a e)) = if c = e then C else 0 := by
   rw [← Finset.mul_sum, gl_inv_mul_entry_sum]
   split_ifs <;> simp
 
 /-- A change of basis by `g⁻¹` undoes the one by `g` on a bilinear expression. -/
 private lemma sum_bilinear_change_inv {R : Type*} [CommRing R] {d : ℕ}
     (g : Matrix.GeneralLinearGroup (Fin d) R) (B : Fin d → Fin d → Fin d → R) (i j l : Fin d) :
-    (∑ a, ∑ b, (g⁻¹).1 a i * (g⁻¹).1 b j *
-      (∑ p, ∑ q, g.1 p a * g.1 q b * B p q l)) = B i j l := by
+    (∑ a, ∑ b, (g⁻¹).val a i * (g⁻¹).val b j *
+      (∑ p, ∑ q, g.val p a * g.val q b * B p q l)) = B i j l := by
   rw [sum_bilinear_change]
   simp_rw [gl_inv_mul_entry_sum]
   simp
@@ -309,27 +309,27 @@ private lemma sum_rotate4_third_to_first {α β γ δ R : Type*}
 private lemma conjugation_assoc_contract_left {R : Type*} [CommRing R]
     {d : ℕ} [NeZero d] (g : UnitFixingMatrix R d)
     (m : FiniteFreeAlgebra R d) (i j k n b c d₁ e z w : Fin d) :
-    (∑ a, g.1⁻¹ a e * m.coeff z w e * g.1 z i * g.1 w j *
-      (g.1⁻¹ n b * m.coeff c d₁ b * g.1 c a * g.1 d₁ k)) =
+    (∑ a, g.val⁻¹ a e * m.coeff z w e * g.val z i * g.val w j *
+      (g.val⁻¹ n b * m.coeff c d₁ b * g.val c a * g.val d₁ k)) =
       if c = e then
-        g.1⁻¹ n b * m.coeff z w e * g.1 z i * g.1 w j *
-          m.coeff c d₁ b * g.1 d₁ k
+        g.val⁻¹ n b * m.coeff z w e * g.val z i * g.val w j *
+          m.coeff c d₁ b * g.val d₁ k
       else 0 :=
   by
-  rw [← sum_mul_gl_inv_ite g.1 c e]
+  rw [← sum_mul_gl_inv_ite g.val c e]
   exact Finset.sum_congr rfl fun a _ => by ring
 
 private lemma conjugation_assoc_contract_right {R : Type*} [CommRing R]
     {d : ℕ} [NeZero d] (g : UnitFixingMatrix R d)
     (m : FiniteFreeAlgebra R d) (i j k n b c d₁ e z w : Fin d) :
-    (∑ a, g.1⁻¹ n e * m.coeff z w e * g.1 z i * g.1 w a *
-      (g.1⁻¹ a b * m.coeff c d₁ b * g.1 c j * g.1 d₁ k)) =
+    (∑ a, g.val⁻¹ n e * m.coeff z w e * g.val z i * g.val w a *
+      (g.val⁻¹ a b * m.coeff c d₁ b * g.val c j * g.val d₁ k)) =
       if w = b then
-        g.1⁻¹ n e * m.coeff z w e * g.1 z i * m.coeff c d₁ b *
-          g.1 c j * g.1 d₁ k
+        g.val⁻¹ n e * m.coeff z w e * g.val z i * m.coeff c d₁ b *
+          g.val c j * g.val d₁ k
       else 0 :=
   by
-  rw [← sum_mul_gl_inv_ite g.1 w b]
+  rw [← sum_mul_gl_inv_ite g.val w b]
   exact Finset.sum_congr rfl fun a _ => by ring
 
 /-- The isomorphism of free `d`-dimensional structures from `m` to its image under the
@@ -340,66 +340,66 @@ public def conjugationIso {R : Type u} [CommRing R] {d : ℕ} [NeZero d]
     (laws : ConjugationPreservesAlgebraLaws.{u} d) (g : UnitFixingMatrix R d)
     (m : FiniteFreeAlgebra R d) :
     StructureIso m (conjugationAction laws g m) where
-  matrix := g.1⁻¹
+  matrix := g.val⁻¹
   map_unit := by
     intro k
-    simpa [unitFixingSubgroup] using (g⁻¹).2 k
+    simpa [unitFixingSubgroup] using (g⁻¹).property k
   map_mul := by
     intro i j k
-    change (∑ l, m.coeff i j l * g.1⁻¹ k l) =
-      ∑ p, ∑ q, g.1⁻¹ p i * g.1⁻¹ q j *
+    change (∑ l, m.coeff i j l * g.val⁻¹ k l) =
+      ∑ p, ∑ q, g.val⁻¹ p i * g.val⁻¹ q j *
         (∑ l, ∑ a, ∑ b,
-          g.1⁻¹ k l * m.coeff a b l * g.1 a p * g.1 b q)
+          g.val⁻¹ k l * m.coeff a b l * g.val a p * g.val b q)
     have hcontract (a i : Fin d) :
-        (∑ p, g.1 a p * g.1⁻¹ p i) = if a = i then 1 else 0 := by
+        (∑ p, g.val a p * g.val⁻¹ p i) = if a = i then 1 else 0 := by
       simpa [Matrix.mul_apply] using unitFixingMatrix_mul_inv_entry_sum g a i
     have hbilin (l : Fin d) :
-        (∑ p, ∑ q, g.1⁻¹ p i * g.1⁻¹ q j *
-          (∑ a, ∑ b, g.1 a p * g.1 b q * m.coeff a b l)) = m.coeff i j l := by
+        (∑ p, ∑ q, g.val⁻¹ p i * g.val⁻¹ q j *
+          (∑ a, ∑ b, g.val a p * g.val b q * m.coeff a b l)) = m.coeff i j l := by
       rw [sum_bilinear_change]
       simp_rw [hcontract]
       simp
     have hrotate :
-        (∑ p, ∑ q, g.1⁻¹ p i * g.1⁻¹ q j *
+        (∑ p, ∑ q, g.val⁻¹ p i * g.val⁻¹ q j *
           (∑ l, ∑ a, ∑ b,
-            g.1⁻¹ k l * m.coeff a b l * g.1 a p * g.1 b q)) =
-        ∑ l, g.1⁻¹ k l *
-          (∑ p, ∑ q, g.1⁻¹ p i * g.1⁻¹ q j *
-            (∑ a, ∑ b, g.1 a p * g.1 b q * m.coeff a b l)) := by
+            g.val⁻¹ k l * m.coeff a b l * g.val a p * g.val b q)) =
+        ∑ l, g.val⁻¹ k l *
+          (∑ p, ∑ q, g.val⁻¹ p i * g.val⁻¹ q j *
+            (∑ a, ∑ b, g.val a p * g.val b q * m.coeff a b l)) := by
       calc
         _ = ∑ p, ∑ q, ∑ l, ∑ a, ∑ b,
-            (g.1⁻¹ p i * g.1⁻¹ q j) *
-              (g.1⁻¹ k l * m.coeff a b l * g.1 a p * g.1 b q) := by
+            (g.val⁻¹ p i * g.val⁻¹ q j) *
+              (g.val⁻¹ k l * m.coeff a b l * g.val a p * g.val b q) := by
           simp only [Finset.mul_sum]
         _ = ∑ p, ∑ l, ∑ q, ∑ a, ∑ b,
-            (g.1⁻¹ p i * g.1⁻¹ q j) *
-              (g.1⁻¹ k l * m.coeff a b l * g.1 a p * g.1 b q) := by
+            (g.val⁻¹ p i * g.val⁻¹ q j) *
+              (g.val⁻¹ k l * m.coeff a b l * g.val a p * g.val b q) := by
           rw [sum_rotate5_second]
           apply Finset.sum_congr rfl
           intro p hp
           exact sum_rotate4_four_to_two (fun l a b q =>
-            (g.1⁻¹ p i * g.1⁻¹ q j) *
-              (g.1⁻¹ k l * m.coeff a b l * g.1 a p * g.1 b q))
+            (g.val⁻¹ p i * g.val⁻¹ q j) *
+              (g.val⁻¹ k l * m.coeff a b l * g.val a p * g.val b q))
         _ = ∑ l, ∑ p, ∑ q, ∑ a, ∑ b,
-            g.1⁻¹ k l *
-              (g.1⁻¹ p i * g.1⁻¹ q j *
-                (g.1 a p * g.1 b q * m.coeff a b l)) := by
+            g.val⁻¹ k l *
+              (g.val⁻¹ p i * g.val⁻¹ q j *
+                (g.val a p * g.val b q * m.coeff a b l)) := by
           rw [Finset.sum_comm]
           exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
             Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
               Finset.sum_congr rfl fun _ _ => by ring
         _ = _ := by simp only [Finset.mul_sum]
     calc
-      (∑ l, m.coeff i j l * g.1⁻¹ k l) =
-          ∑ l, g.1⁻¹ k l * m.coeff i j l :=
+      (∑ l, m.coeff i j l * g.val⁻¹ k l) =
+          ∑ l, g.val⁻¹ k l * m.coeff i j l :=
             Finset.sum_congr rfl fun _ _ => mul_comm _ _
-      _ = ∑ l, g.1⁻¹ k l *
-          (∑ p, ∑ q, g.1⁻¹ p i * g.1⁻¹ q j *
-            (∑ a, ∑ b, g.1 a p * g.1 b q * m.coeff a b l)) := by
+      _ = ∑ l, g.val⁻¹ k l *
+          (∑ p, ∑ q, g.val⁻¹ p i * g.val⁻¹ q j *
+            (∑ a, ∑ b, g.val a p * g.val b q * m.coeff a b l)) := by
             simp only [hbilin]
-      _ = ∑ p, ∑ q, g.1⁻¹ p i * g.1⁻¹ q j *
+      _ = ∑ p, ∑ q, g.val⁻¹ p i * g.val⁻¹ q j *
           (∑ l, ∑ a, ∑ b,
-            g.1⁻¹ k l * m.coeff a b l * g.1 a p * g.1 b q) := hrotate.symm
+            g.val⁻¹ k l * m.coeff a b l * g.val a p * g.val b q) := hrotate.symm
 
 private lemma StructureIso.target_eq_of_matrix_eq {R : Type u} [CommRing R]
     {d : ℕ} [NeZero d] {A B C : FiniteFreeAlgebra R d}
@@ -479,15 +479,15 @@ private lemma freeAlgebra_map_conjugation {R S : Type u} [CommRing R] [CommRing 
   apply freeAlgebraStructure_ext
   intro i j k
   have hinv (a b : Fin d) :
-      ((g.1 : Matrix (Fin d) (Fin d) R).map φ)⁻¹ a b =
-        φ (((g.1⁻¹ : Matrix (Fin d) (Fin d) R)) a b) := by
-    have hGL := Matrix.GeneralLinearGroup.map_inv φ g.1
+      ((g.val : Matrix (Fin d) (Fin d) R).map φ)⁻¹ a b =
+        φ (((g.val⁻¹ : Matrix (Fin d) (Fin d) R)) a b) := by
+    have hGL := Matrix.GeneralLinearGroup.map_inv φ g.val
     have hval := congrArg (fun z : Matrix.GeneralLinearGroup (Fin d) S =>
       (z : Matrix (Fin d) (Fin d) S)) hGL.symm
     rw [Matrix.GeneralLinearGroup.coe_inv] at hval
     have hentry := congrArg (fun M : Matrix (Fin d) (Fin d) S => M a b) hval
-    have hmap : (g.1 : Matrix (Fin d) (Fin d) R).map φ =
-        (Matrix.GeneralLinearGroup.map φ g.1 : Matrix (Fin d) (Fin d) S) := by
+    have hmap : (g.val : Matrix (Fin d) (Fin d) R).map φ =
+        (Matrix.GeneralLinearGroup.map φ g.val : Matrix (Fin d) (Fin d) S) := by
       ext x y
       simp [Matrix.GeneralLinearGroup.map_apply]
     rw [hmap]
@@ -522,7 +522,7 @@ private lemma conjugationOnPointsOf_natural {d : ℕ} [NeZero d] (rep : Represen
       f ≫ conjugationOnPointsOf rep laws U g x := by
   apply rep.equiv T |>.injective
   simp only [conjugationOnPointsOf, Equiv.apply_symm_apply]
-  show conjugationAction laws (g.map f.appTop.hom) (rep.equiv T (f ≫ x)) =
+  change conjugationAction laws (g.map f.appTop.hom) (rep.equiv T (f ≫ x)) =
     rep.equiv T (f ≫ conjugationOnPointsOf rep laws U g x)
   rw [← rep.naturality f x, ← rep.naturality f (conjugationOnPointsOf rep laws U g x)]
   simp only [conjugationOnPointsOf, Equiv.apply_symm_apply]
@@ -544,7 +544,7 @@ private def algebraActionArrowEquiv {R : Type u} [CommRing R] {d : ℕ} [NeZero 
       (conjugationIso laws g A) e hmat⟩
   invFun q := by
     rcases q with ⟨g, h⟩
-    refine { matrix := g.1⁻¹, map_unit := ?_, map_mul := ?_ }
+    refine { matrix := g.val⁻¹, map_unit := ?_, map_mul := ?_ }
     · exact (conjugationIso laws g A).map_unit
     · intro i j k
       have hcoeff : (conjugationAction laws g A).coeff = B.coeff :=
@@ -563,8 +563,8 @@ private abbrev SchemePointMor (T X : Scheme.{u}) :=
 
 private def pointEquiv {B : BigFppfSite.{u}} {d : ℕ} [NeZero d] (rep : Representation.{u} d)
     (F : Presheaf B d) (T : B.Schemesᵒᵖ) :
-    F.functor.obj T ≃ SchemePointMor T.unop.1 (scheme.{u} d) :=
-  (F.objectEquiv T).trans (rep.equiv T.unop.1).symm
+    F.functor.obj T ≃ SchemePointMor T.unop.obj (scheme.{u} d) :=
+  (F.objectEquiv T).trans (rep.equiv T.unop.obj).symm
 
 private lemma pointEquiv_map {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (F : Presheaf B d)
@@ -576,16 +576,16 @@ private lemma pointEquiv_map {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
   have hobj : F.objectEquiv U ((F.functor.map f).obj x) =
       (F.objectEquiv T x).map φ := by
     simpa [schemeF, φ] using F.map_object f (F.objectEquiv T x)
-  apply rep.equiv U.unop.1 |>.injective
-  have hleft : rep.equiv U.unop.1 (pointEquiv rep F U ((F.functor.map f).obj x)) =
+  apply rep.equiv U.unop.obj |>.injective
+  have hleft : rep.equiv U.unop.obj (pointEquiv rep F U ((F.functor.map f).obj x)) =
       F.objectEquiv U ((F.functor.map f).obj x) :=
     Equiv.apply_symm_apply _ _
-  have hrep : rep.equiv T.unop.1 (pointEquiv rep F T x) = F.objectEquiv T x :=
+  have hrep : rep.equiv T.unop.obj (pointEquiv rep F T x) = F.objectEquiv T x :=
     Equiv.apply_symm_apply _ _
-  have hright : rep.equiv U.unop.1
+  have hright : rep.equiv U.unop.obj
       (schemeF ≫ pointEquiv rep F T x) = (F.objectEquiv T x).map φ := by
     calc
-      _ = (rep.equiv T.unop.1 (pointEquiv rep F T x)).map φ :=
+      _ = (rep.equiv T.unop.obj (pointEquiv rep F T x)).map φ :=
         (rep.naturality schemeF (pointEquiv rep F T x)).symm
       _ = (F.objectEquiv T x).map φ := congrArg _ hrep
   rw [hleft, hright, hobj]
@@ -595,24 +595,24 @@ private def freePointArrowEquiv {B : BigFppfSite.{u}} {d : ℕ}
     (F : Presheaf B d) (T : B.Schemesᵒᵖ)
     (x y : F.functor.obj T) :
     (@Quiver.Hom _ (Grpd.str' (F.functor.obj T)).toCategory.toQuiver x y) ≃
-      {g : UnitFixingMatrix Γ(T.unop.1, ⊤) d //
-        conjugationOnPointsOf rep laws T.unop.1 g (pointEquiv rep F T x) =
+      {g : UnitFixingMatrix Γ(T.unop.obj, ⊤) d //
+        conjugationOnPointsOf rep laws T.unop.obj g (pointEquiv rep F T x) =
           pointEquiv rep F T y} where
   toFun e := by
-    let q := (algebraActionArrowEquiv (R := Γ(T.unop.1, ⊤)) laws)
+    let q := (algebraActionArrowEquiv (R := Γ(T.unop.obj, ⊤)) laws)
       (F.arrowEquiv T x y e)
-    refine ⟨q.1, ?_⟩
-    apply rep.equiv T.unop.1 |>.injective
-    simpa [pointEquiv, conjugationOnPointsOf] using q.2
+    refine ⟨q.val, ?_⟩
+    apply rep.equiv T.unop.obj |>.injective
+    simpa [pointEquiv, conjugationOnPointsOf] using q.property
   invFun q := by
-    have h : conjugationAction laws q.1 (F.objectEquiv T x) = F.objectEquiv T y := by
-      have hh := congrArg (rep.equiv T.unop.1) q.2
+    have h : conjugationAction laws q.val (F.objectEquiv T x) = F.objectEquiv T y := by
+      have hh := congrArg (rep.equiv T.unop.obj) q.property
       simpa [pointEquiv, conjugationOnPointsOf] using hh
     exact (F.arrowEquiv T x y).symm
-      ((algebraActionArrowEquiv (R := Γ(T.unop.1, ⊤)) laws).symm ⟨q.1, h⟩)
+      ((algebraActionArrowEquiv (R := Γ(T.unop.obj, ⊤)) laws).symm ⟨q.val, h⟩)
   left_inv e := by
     apply (F.arrowEquiv T x y).injective
-    apply (algebraActionArrowEquiv (R := Γ(T.unop.1, ⊤)) laws).injective
+    apply (algebraActionArrowEquiv (R := Γ(T.unop.obj, ⊤)) laws).injective
     apply Subtype.ext
     simp only [Equiv.apply_symm_apply]
   right_inv q := by
@@ -625,7 +625,7 @@ private lemma freePointArrowEquiv_matrix {B : BigFppfSite.{u}}
     (F : Presheaf B d) (T : B.Schemesᵒᵖ)
     (x y : F.functor.obj T)
     (e : @Quiver.Hom _ (Grpd.str' (F.functor.obj T)).toCategory.toQuiver x y) :
-    ((freePointArrowEquiv rep laws F T x y e).1).1 = (F.arrowEquiv T x y e).matrix⁻¹ := by
+    ((freePointArrowEquiv rep laws F T x y e).val).val = (F.arrowEquiv T x y e).matrix⁻¹ := by
   simp [freePointArrowEquiv, algebraActionArrowEquiv]
 
 private lemma freePointArrowEquiv_symm_matrix {B : BigFppfSite.{u}}
@@ -633,11 +633,11 @@ private lemma freePointArrowEquiv_symm_matrix {B : BigFppfSite.{u}}
     (laws : ConjugationPreservesAlgebraLaws.{u} d)
     (F : Presheaf B d) (T : B.Schemesᵒᵖ)
     (x y : F.functor.obj T)
-    (q : {g : UnitFixingMatrix Γ(T.unop.1, ⊤) d //
-      conjugationOnPointsOf rep laws T.unop.1 g (pointEquiv rep F T x) =
+    (q : {g : UnitFixingMatrix Γ(T.unop.obj, ⊤) d //
+      conjugationOnPointsOf rep laws T.unop.obj g (pointEquiv rep F T x) =
         pointEquiv rep F T y}) :
     (F.arrowEquiv T x y ((freePointArrowEquiv rep laws F T x y).symm q)).matrix =
-      q.1.1⁻¹ := by
+      q.val.val⁻¹ := by
   simp [freePointArrowEquiv, algebraActionArrowEquiv]
 
 private lemma freePointArrowEquiv_map_matrix {B : BigFppfSite.{u}}
@@ -647,9 +647,9 @@ private lemma freePointArrowEquiv_map_matrix {B : BigFppfSite.{u}}
     (x y : F.functor.obj T)
     (e : @Quiver.Hom _ (Grpd.str' (F.functor.obj T)).toCategory.toQuiver x y) :
     (freePointArrowEquiv rep laws F U ((F.functor.map f).obj x) ((F.functor.map f).obj y)
-      ((F.functor.map f).map e)).1.1.1 =
+      ((F.functor.map f).map e)).val.val.val =
     (UnitFixingMatrix.map (B.inclusion.map f.unop).appTop.hom
-      (freePointArrowEquiv rep laws F T x y e).1).1.1 := by
+      (freePointArrowEquiv rep laws F T x y e).val).val.val := by
   simp [UnitFixingMatrix.map, freePointArrowEquiv_matrix, F.map_arrow,
     Matrix.GeneralLinearGroup.map_inv]
 
@@ -666,12 +666,12 @@ private lemma conjugationPreservesAlgebraLaws_aux {d : ℕ} [NeZero d] :
     conv_lhs => rw [sum_rotate6]
     simp only [Finset.sum_ite_eq', Finset.sum_ite_eq, Finset.mem_univ, ite_true]
     have hleft (b d₁ z w : Fin d) :
-        (∑ c, g.1⁻¹ n b * m.coeff z w c * g.1 z i * g.1 w j *
-          m.coeff c d₁ b * g.1 d₁ k) =
-        (g.1⁻¹ n b * g.1 z i * g.1 w j * g.1 d₁ k) *
+        (∑ c, g.val⁻¹ n b * m.coeff z w c * g.val z i * g.val w j *
+          m.coeff c d₁ b * g.val d₁ k) =
+        (g.val⁻¹ n b * g.val z i * g.val w j * g.val d₁ k) *
           (∑ c, m.coeff z w c * m.coeff c d₁ b) := by
       calc
-        _ = ∑ c, (g.1⁻¹ n b * g.1 z i * g.1 w j * g.1 d₁ k) *
+        _ = ∑ c, (g.val⁻¹ n b * g.val z i * g.val w j * g.val d₁ k) *
             (m.coeff z w c * m.coeff c d₁ b) := by
               apply Finset.sum_congr rfl
               intro c hc
@@ -679,21 +679,21 @@ private lemma conjugationPreservesAlgebraLaws_aux {d : ℕ} [NeZero d] :
         _ = _ := by rw [Finset.mul_sum]
     have hL :
         (∑ b, ∑ c, ∑ d₁, ∑ z, ∑ w,
-          g.1⁻¹ n b * m.coeff z w c * g.1 z i * g.1 w j *
-            m.coeff c d₁ b * g.1 d₁ k) =
+          g.val⁻¹ n b * m.coeff z w c * g.val z i * g.val w j *
+            m.coeff c d₁ b * g.val d₁ k) =
         ∑ b, ∑ d₁, ∑ z, ∑ w,
-          (g.1⁻¹ n b * g.1 z i * g.1 w j * g.1 d₁ k) *
+          (g.val⁻¹ n b * g.val z i * g.val w j * g.val d₁ k) *
             (∑ c, m.coeff z w c * m.coeff c d₁ b) := by
       rw [sum_rotate5_second]
       exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun d₁ _ =>
         Finset.sum_congr rfl fun z _ => Finset.sum_congr rfl fun w _ => hleft b d₁ z w
     have hright (e c d₁ z : Fin d) :
-        (∑ b, g.1⁻¹ n e * m.coeff z b e * g.1 z i *
-          m.coeff c d₁ b * g.1 c j * g.1 d₁ k) =
-        (g.1⁻¹ n e * g.1 z i * g.1 c j * g.1 d₁ k) *
+        (∑ b, g.val⁻¹ n e * m.coeff z b e * g.val z i *
+          m.coeff c d₁ b * g.val c j * g.val d₁ k) =
+        (g.val⁻¹ n e * g.val z i * g.val c j * g.val d₁ k) *
           (∑ b, m.coeff z b e * m.coeff c d₁ b) := by
       calc
-        _ = ∑ b, (g.1⁻¹ n e * g.1 z i * g.1 c j * g.1 d₁ k) *
+        _ = ∑ b, (g.val⁻¹ n e * g.val z i * g.val c j * g.val d₁ k) *
             (m.coeff z b e * m.coeff c d₁ b) := by
               apply Finset.sum_congr rfl
               intro b hb
@@ -701,10 +701,10 @@ private lemma conjugationPreservesAlgebraLaws_aux {d : ℕ} [NeZero d] :
         _ = _ := by rw [Finset.mul_sum]
     have hR :
         (∑ c, ∑ d₁, ∑ e, ∑ z, ∑ b,
-          g.1⁻¹ n e * m.coeff z b e * g.1 z i *
-            m.coeff c d₁ b * g.1 c j * g.1 d₁ k) =
+          g.val⁻¹ n e * m.coeff z b e * g.val z i *
+            m.coeff c d₁ b * g.val c j * g.val d₁ k) =
         ∑ c, ∑ d₁, ∑ e, ∑ z,
-          (g.1⁻¹ n e * g.1 z i * g.1 c j * g.1 d₁ k) *
+          (g.val⁻¹ n e * g.val z i * g.val c j * g.val d₁ k) *
             (∑ b, m.coeff z b e * m.coeff c d₁ b) :=
       Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun d₁ _ =>
         Finset.sum_congr rfl fun e _ => Finset.sum_congr rfl fun z _ => hright e c d₁ z
@@ -723,14 +723,14 @@ private lemma conjugationPreservesAlgebraLaws_aux {d : ℕ} [NeZero d] :
     ring_nf
   · intro i j
     simp only [conjugationCoefficients]
-    have hg : ∀ k, g.1 k 0 = if k = 0 then 1 else 0 := by
-      simpa [unitFixingSubgroup] using g.2
+    have hg : ∀ k, g.val k 0 = if k = 0 then 1 else 0 := by
+      simpa [unitFixingSubgroup] using g.property
     calc
-      ∑ l, ∑ p, ∑ q, g.1⁻¹ j l * m.coeff p q l * g.1 p i * g.1 q 0 =
-          ∑ l, g.1⁻¹ j l * g.1 l i := by
+      ∑ l, ∑ p, ∑ q, g.val⁻¹ j l * m.coeff p q l * g.val p i * g.val q 0 =
+          ∑ l, g.val⁻¹ j l * g.val l i := by
         simp [hg, m.unit_coeff, mul_comm, mul_left_comm, mul_assoc]
       _ = if i = j then 1 else 0 := by
-        simpa [eq_comm] using gl_inv_mul_entry_sum g.1⁻¹ j i
+        simpa [eq_comm] using gl_inv_mul_entry_sum g.val⁻¹ j i
 
 @[instance_reducible] private def actionPointGroupoid {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d)
@@ -738,13 +738,13 @@ private lemma conjugationPreservesAlgebraLaws_aux {d : ℕ} [NeZero d] :
     Groupoid (T ⟶ scheme.{u} d) where
   Hom x y := {g : UnitFixingMatrix Γ(T, ⊤) d // conjugationOnPointsOf rep laws T g x = y}
   id x := ⟨1, conjugationOnPointsOf_one rep laws T x⟩
-  comp f g := ⟨f.1 * g.1, by
-    rw [conjugationOnPointsOf_mul, f.2, g.2]
+  comp f g := ⟨f.val * g.val, by
+    rw [conjugationOnPointsOf_mul, f.property, g.property]
   ⟩
-  inv := fun {x y} f => ⟨f.1⁻¹, by
-    have h := conjugationOnPointsOf_mul rep laws T f.1 f.1⁻¹ x
+  inv := fun {x y} f => ⟨f.val⁻¹, by
+    have h := conjugationOnPointsOf_mul rep laws T f.val f.val⁻¹ x
     rw [mul_inv_cancel, conjugationOnPointsOf_one] at h
-    simpa [f.2] using h.symm
+    simpa [f.property] using h.symm
   ⟩
   id_comp _ := Subtype.ext (by simp)
   comp_id _ := Subtype.ext (by simp)
@@ -761,7 +761,7 @@ private lemma actionPointGroupoid_map_eq {d : ℕ} [NeZero d]
       (actionPointGroupoid rep laws T).toCategory
     ∀ {x x' y y' : T ⟶ scheme.{u} d}
       (hx : x = x') (hy : y = y') (e : x' ⟶ y') (e' : x ⟶ y),
-      (e'.1.1 : Matrix.GeneralLinearGroup (Fin d) Γ(T, ⊤)) = e.1.1 →
+      (e'.val.val : Matrix.GeneralLinearGroup (Fin d) Γ(T, ⊤)) = e.val.val →
         e' = eqToHom hx ≫ e ≫ eqToHom hy.symm := by
   intro x x' y y' hx hy e e' h
   cases hx
@@ -777,7 +777,7 @@ private lemma actionPointGroupoid_id_matrix {d : ℕ} [NeZero d]
     letI : Category (T ⟶ scheme.{u} d) :=
       (actionPointGroupoid rep laws T).toCategory
     ∀ (x : T ⟶ scheme.{u} d),
-      (𝟙 x : x ⟶ x).1.1 = (1 : Matrix.GeneralLinearGroup (Fin d) Γ(T, ⊤)) := by
+      (𝟙 x : x ⟶ x).val.val = (1 : Matrix.GeneralLinearGroup (Fin d) Γ(T, ⊤)) := by
   intro x
   rfl
 
@@ -792,7 +792,7 @@ private lemma actionPointGroupoid_comp_matrix {d : ℕ} [NeZero d]
       (f : @Quiver.Hom _ (actionPointGroupoid rep laws T).toCategory.toQuiver x y)
       (g : @Quiver.Hom _ (actionPointGroupoid rep laws T).toCategory.toQuiver y z),
       (@CategoryStruct.comp _ (actionPointGroupoid rep laws T).toCategory.toCategoryStruct
-        x y z f g).1.1 = f.1.1 * g.1.1 := by
+        x y z f g).val.val = f.val.val * g.val.val := by
   intro x y z f g
   rfl
 
@@ -801,59 +801,59 @@ entries along the induced map on global sections on arrows. -/
 private def actionPullback {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d)
     {T U : B.Schemesᵒᵖ} (f : T ⟶ U) :
-    @Functor (T.unop.1 ⟶ scheme.{u} d) (actionPointGroupoid rep laws T.unop.1).toCategory
-      (U.unop.1 ⟶ scheme.{u} d) (actionPointGroupoid rep laws U.unop.1).toCategory := by
+    @Functor (T.unop.obj ⟶ scheme.{u} d) (actionPointGroupoid rep laws T.unop.obj).toCategory
+      (U.unop.obj ⟶ scheme.{u} d) (actionPointGroupoid rep laws U.unop.obj).toCategory := by
   let φ := (B.inclusion.map f.unop).appTop.hom
-  letI : Groupoid (T.unop.1 ⟶ scheme.{u} d) :=
-    actionPointGroupoid rep laws T.unop.1
-  letI : Groupoid (U.unop.1 ⟶ scheme.{u} d) :=
-    actionPointGroupoid rep laws U.unop.1
+  letI : Groupoid (T.unop.obj ⟶ scheme.{u} d) :=
+    actionPointGroupoid rep laws T.unop.obj
+  letI : Groupoid (U.unop.obj ⟶ scheme.{u} d) :=
+    actionPointGroupoid rep laws U.unop.obj
   exact {
     obj := fun x => (B.inclusion.map f.unop) ≫ x
-    map := fun {x y} e => ⟨UnitFixingMatrix.map φ e.1, by
+    map := fun {x y} e => ⟨UnitFixingMatrix.map φ e.val, by
       calc
-        conjugationOnPointsOf rep laws U.unop.1 (UnitFixingMatrix.map φ e.1)
+        conjugationOnPointsOf rep laws U.unop.obj (UnitFixingMatrix.map φ e.val)
             ((B.inclusion.map f.unop) ≫ x) =
-            (B.inclusion.map f.unop) ≫ conjugationOnPointsOf rep laws T.unop.1 e.1 x :=
-          conjugationOnPointsOf_natural rep laws (B.inclusion.map f.unop) e.1 x
-        _ = (B.inclusion.map f.unop) ≫ y := congrArg _ e.2⟩
+            (B.inclusion.map f.unop) ≫ conjugationOnPointsOf rep laws T.unop.obj e.val x :=
+          conjugationOnPointsOf_natural rep laws (B.inclusion.map f.unop) e.val x
+        _ = (B.inclusion.map f.unop) ≫ y := congrArg _ e.property⟩
     map_id _ := Subtype.ext (unitFixingMatrix_map_one φ)
-    map_comp e₁ e₂ := Subtype.ext (unitFixingMatrix_map_mul φ e₁.1 e₂.1)
+    map_comp e₁ e₂ := Subtype.ext (unitFixingMatrix_map_mul φ e₁.val e₂.val)
   }
 
 private lemma actionPullback_id {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d)
     (T : B.Schemesᵒᵖ) :
     actionPullback rep laws (𝟙 T) =
-      @Functor.id _ (actionPointGroupoid rep laws T.unop.1).toCategory := by
-  let : Groupoid (T.unop.1 ⟶ scheme.{u} d) :=
-    actionPointGroupoid rep laws T.unop.1
-  have hobj (x : T.unop.1 ⟶ scheme.{u} d) :
+      @Functor.id _ (actionPointGroupoid rep laws T.unop.obj).toCategory := by
+  let : Groupoid (T.unop.obj ⟶ scheme.{u} d) :=
+    actionPointGroupoid rep laws T.unop.obj
+  have hobj (x : T.unop.obj ⟶ scheme.{u} d) :
       (actionPullback rep laws (𝟙 T)).obj x = x := by
     simp [actionPullback, Category.id_comp]
   refine CategoryTheory.Functor.ext hobj fun x y e =>
-    actionPointGroupoid_map_eq rep laws T.unop.1 (hobj x) (hobj y) _ _ ?_
+    actionPointGroupoid_map_eq rep laws T.unop.obj (hobj x) (hobj y) _ _ ?_
   simp [actionPullback, UnitFixingMatrix.map]
 
 private lemma actionPullback_comp {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d)
     {T U V : B.Schemesᵒᵖ} (f : T ⟶ U) (g : U ⟶ V) :
     actionPullback rep laws (f ≫ g) =
-      @Functor.comp _ (actionPointGroupoid rep laws T.unop.1).toCategory
-        _ (actionPointGroupoid rep laws U.unop.1).toCategory
-        _ (actionPointGroupoid rep laws V.unop.1).toCategory
+      @Functor.comp _ (actionPointGroupoid rep laws T.unop.obj).toCategory
+        _ (actionPointGroupoid rep laws U.unop.obj).toCategory
+        _ (actionPointGroupoid rep laws V.unop.obj).toCategory
         (actionPullback rep laws f) (actionPullback rep laws g) := by
-  let : Groupoid (T.unop.1 ⟶ scheme.{u} d) :=
-    actionPointGroupoid rep laws T.unop.1
-  let : Groupoid (U.unop.1 ⟶ scheme.{u} d) :=
-    actionPointGroupoid rep laws U.unop.1
-  let : Groupoid (V.unop.1 ⟶ scheme.{u} d) :=
-    actionPointGroupoid rep laws V.unop.1
+  let : Groupoid (T.unop.obj ⟶ scheme.{u} d) :=
+    actionPointGroupoid rep laws T.unop.obj
+  let : Groupoid (U.unop.obj ⟶ scheme.{u} d) :=
+    actionPointGroupoid rep laws U.unop.obj
+  let : Groupoid (V.unop.obj ⟶ scheme.{u} d) :=
+    actionPointGroupoid rep laws V.unop.obj
   have hmap : B.inclusion.map (f ≫ g).unop =
       B.inclusion.map g.unop ≫ B.inclusion.map f.unop := by
     rw [← B.inclusion.map_comp]
     rfl
-  have hobj (x : T.unop.1 ⟶ scheme.{u} d) :
+  have hobj (x : T.unop.obj ⟶ scheme.{u} d) :
       (B.inclusion.map (f ≫ g).unop) ≫ x =
         (B.inclusion.map g.unop) ≫ ((B.inclusion.map f.unop) ≫ x) := by
     rw [hmap]
@@ -868,7 +868,7 @@ private lemma actionPullback_comp {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
         (B.inclusion.map f.unop).appTop.hom := by
     have hr := congrArg (fun q => q.appTop.hom) hmap
     simpa only [Scheme.Hom.comp_appTop, CommRingCat.hom_comp] using hr
-  exact congrArg (fun q => q (e.1.1 i j)) hring
+  exact congrArg (fun q => q (e.val.val i j)) hring
 
 private def actionGroupoidPresheaf (B : BigFppfSite.{u})
     {d : ℕ} [NeZero d] (laws : ConjugationPreservesAlgebraLaws.{u} d) :
@@ -876,7 +876,7 @@ private def actionGroupoidPresheaf (B : BigFppfSite.{u})
   action_one := conjugationOnPointsOf_one (representation.{u} d) laws
   action_mul := conjugationOnPointsOf_mul (representation.{u} d) laws
   action_naturality := conjugationOnPointsOf_natural (representation.{u} d) laws
-  groupoid T := actionPointGroupoid (representation.{u} d) laws T.unop.1
+  groupoid T := actionPointGroupoid (representation.{u} d) laws T.unop.obj
   pullback f := actionPullback (representation.{u} d) laws f
   pullback_obj _ _ := rfl
   arrowEquiv T x y := Equiv.refl _
@@ -899,13 +899,13 @@ private def pointGroupoidForward {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d)
     (F : Presheaf B d) (T : B.Schemesᵒᵖ) :
     @CategoryTheory.Functor (F.functor.obj T) (Grpd.str' (F.functor.obj T)).toCategory
-      (SchemePointMor T.unop.1 (scheme.{u} d))
-      (actionPointGroupoid rep laws T.unop.1).toCategory := by
+      (SchemePointMor T.unop.obj (scheme.{u} d))
+      (actionPointGroupoid rep laws T.unop.obj).toCategory := by
   letI instF : Groupoid (F.functor.obj T) := Grpd.str' (F.functor.obj T)
   let E := pointEquiv rep F T
-  letI instP : Groupoid (SchemePointMor T.unop.1
-      (scheme.{u} d)) := actionPointGroupoid rep laws T.unop.1
-  letI : Category (SchemePointMor T.unop.1
+  letI instP : Groupoid (SchemePointMor T.unop.obj
+      (scheme.{u} d)) := actionPointGroupoid rep laws T.unop.obj
+  letI : Category (SchemePointMor T.unop.obj
     (scheme.{u} d)) := instP.toCategory
   exact {
     obj := E
@@ -920,8 +920,8 @@ private def pointGroupoidForward {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
         _ = (F.arrowEquiv T x x (𝟙 x)).matrix⁻¹ := freePointArrowEquiv_matrix _ _ _ _ _ _ _
         _ = 1 := by simp [F.arrowEquiv_id]
         _ = (𝟙 (E x) : @Quiver.Hom _
-            (actionPointGroupoid rep laws T.unop.1).toCategory.toQuiver (E x) (E x)).1.1 := by
-          rw [actionPointGroupoid_id_matrix rep laws T.unop.1]
+            (actionPointGroupoid rep laws T.unop.obj).toCategory.toQuiver (E x) (E x)).val.val := by
+          rw [actionPointGroupoid_id_matrix rep laws T.unop.obj]
     map_comp := by
       intro x y z f g
       apply Subtype.ext
@@ -936,33 +936,33 @@ private def pointGroupoidForward {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
         _ = (F.arrowEquiv T x y f).matrix⁻¹ *
             (F.arrowEquiv T y z g).matrix⁻¹ := by
           rw [F.arrowEquiv_comp, mul_inv_rev]
-        _ = ((freePointArrowEquiv rep laws F T x y f).1).1 *
-            ((freePointArrowEquiv rep laws F T y z g).1).1 := by
+        _ = ((freePointArrowEquiv rep laws F T x y f).val).val *
+            ((freePointArrowEquiv rep laws F T y z g).val).val := by
           rw [freePointArrowEquiv_matrix, freePointArrowEquiv_matrix]
-        _ = qcomp.1.1 := by
-          rw [actionPointGroupoid_comp_matrix rep laws T.unop.1 qf qg]
+        _ = qcomp.val.val := by
+          rw [actionPointGroupoid_comp_matrix rep laws T.unop.obj qf qg]
   }
 
 private def pointGroupoidBackward {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d)
     (F : Presheaf B d) (T : B.Schemesᵒᵖ) :
-    @CategoryTheory.Functor (SchemePointMor T.unop.1 (scheme.{u} d))
-      (actionPointGroupoid rep laws T.unop.1).toCategory
+    @CategoryTheory.Functor (SchemePointMor T.unop.obj (scheme.{u} d))
+      (actionPointGroupoid rep laws T.unop.obj).toCategory
       (F.functor.obj T) (Grpd.str' (F.functor.obj T)).toCategory := by
   letI instF : Groupoid (F.functor.obj T) := Grpd.str' (F.functor.obj T)
   let E := pointEquiv rep F T
-  letI instP : Groupoid (SchemePointMor T.unop.1
-      (scheme.{u} d)) := actionPointGroupoid rep laws T.unop.1
-  letI : Category (SchemePointMor T.unop.1
+  letI instP : Groupoid (SchemePointMor T.unop.obj
+      (scheme.{u} d)) := actionPointGroupoid rep laws T.unop.obj
+  letI : Category (SchemePointMor T.unop.obj
     (scheme.{u} d)) := instP.toCategory
   exact {
     obj := E.symm
     map := fun {x y} (e : @Quiver.Hom _
-        (actionPointGroupoid rep laws T.unop.1).toCategory.toQuiver x y) =>
-      let q : {g : UnitFixingMatrix Γ(T.unop.1, ⊤) d //
-          conjugationOnPointsOf rep laws T.unop.1 g
+        (actionPointGroupoid rep laws T.unop.obj).toCategory.toQuiver x y) =>
+      let q : {g : UnitFixingMatrix Γ(T.unop.obj, ⊤) d //
+          conjugationOnPointsOf rep laws T.unop.obj g
             (pointEquiv rep F T (E.symm x)) = pointEquiv rep F T (E.symm y)} :=
-        ⟨e.1, by simpa [E] using e.2⟩
+        ⟨e.val, by simpa [E] using e.property⟩
       (freePointArrowEquiv rep laws F T (E.symm x) (E.symm y)).symm q
     map_id := by
       intro x
@@ -991,14 +991,14 @@ private lemma freePoint_eqToHom_comp_matrix {B : BigFppfSite.{u}} {d : ℕ}
 private def pointGroupoidIso {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d)
     (F : Presheaf B d) (T : B.Schemesᵒᵖ) :
-    F.functor.obj T ≅ @Grpd.of (SchemePointMor T.unop.1
-      (scheme.{u} d)) (actionPointGroupoid rep laws T.unop.1) where
+    F.functor.obj T ≅ @Grpd.of (SchemePointMor T.unop.obj
+      (scheme.{u} d)) (actionPointGroupoid rep laws T.unop.obj) where
   hom := pointGroupoidForward rep laws F T
   inv := pointGroupoidBackward rep laws F T
   hom_inv_id := by
-    let : Category (SchemePointMor T.unop.1
+    let : Category (SchemePointMor T.unop.obj
       (scheme.{u} d)) :=
-        (actionPointGroupoid rep laws T.unop.1).toCategory
+        (actionPointGroupoid rep laws T.unop.obj).toCategory
     change pointGroupoidForward rep laws F T ⋙ pointGroupoidBackward rep laws F T = 𝟭 _
     have hobj (x : F.functor.obj T) :
         (pointGroupoidForward rep laws F T ⋙ pointGroupoidBackward rep laws F T).obj x =
@@ -1018,24 +1018,24 @@ private def pointGroupoidIso {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
         ((freePointArrowEquiv rep laws F T
           ((pointEquiv rep F T).symm ((pointEquiv rep F T) x))
           ((pointEquiv rep F T).symm ((pointEquiv rep F T) y))).symm
-          ⟨(freePointArrowEquiv rep laws F T x y e).1, by
-            simpa using (freePointArrowEquiv rep laws F T x y e).2⟩)).matrix = _
+          ⟨(freePointArrowEquiv rep laws F T x y e).val, by
+            simpa using (freePointArrowEquiv rep laws F T x y e).property⟩)).matrix = _
       rw [freePointArrowEquiv_symm_matrix]
       rw [freePointArrowEquiv_matrix]
       simpa only [inv_inv, Functor.comp_obj, Functor.comp_map, Functor.id_obj,
         Functor.id_map, pointGroupoidForward, pointGroupoidBackward] using
           (freePoint_eqToHom_comp_matrix F T (hobj x) (hobj y) e).symm)
   inv_hom_id := by
-    let : Category (SchemePointMor T.unop.1
+    let : Category (SchemePointMor T.unop.obj
       (scheme.{u} d)) :=
-        (actionPointGroupoid rep laws T.unop.1).toCategory
+        (actionPointGroupoid rep laws T.unop.obj).toCategory
     change pointGroupoidBackward rep laws F T ⋙ pointGroupoidForward rep laws F T = 𝟭 _
-    have hobj (x : SchemePointMor T.unop.1
+    have hobj (x : SchemePointMor T.unop.obj
         (scheme.{u} d)) :
         (pointGroupoidBackward rep laws F T ⋙ pointGroupoidForward rep laws F T).obj x = x := by
       simp [pointGroupoidForward, pointGroupoidBackward]
     refine CategoryTheory.Functor.ext hobj fun x y e => ?_
-    refine actionPointGroupoid_map_eq rep laws T.unop.1 (hobj x) (hobj y) _ _ ?_
+    refine actionPointGroupoid_map_eq rep laws T.unop.obj (hobj x) (hobj y) _ _ ?_
     simp only [Functor.comp_map]
     ext i j
     simp [pointGroupoidForward, pointGroupoidBackward,
@@ -1046,7 +1046,7 @@ structure constants with free algebra structures. -/
 private def actionGroupoidFunctor {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
     (rep : Representation.{u} d) (laws : ConjugationPreservesAlgebraLaws.{u} d) :
     B.Schemesᵒᵖ ⥤ Grpd.{u, u} where
-  obj T := @Grpd.of (T.unop.1 ⟶ scheme.{u} d) (actionPointGroupoid rep laws T.unop.1)
+  obj T := @Grpd.of (T.unop.obj ⟶ scheme.{u} d) (actionPointGroupoid rep laws T.unop.obj)
   map f := actionPullback rep laws f
   map_id := actionPullback_id rep laws
   map_comp := actionPullback_comp rep laws
@@ -1062,13 +1062,13 @@ private def pointGroupoidNaturalIso {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
   let : Groupoid (F.functor.obj T) := Grpd.str' (F.functor.obj T)
   let : Groupoid (F.functor.obj U) := Grpd.str' (F.functor.obj U)
   let laws := conjugationPreservesAlgebraLaws_aux (d := d)
-  let instT : Groupoid (SchemePointMor T.unop.1 (scheme.{u} d)) :=
-    actionPointGroupoid rep laws T.unop.1
-  let instU : Groupoid (SchemePointMor U.unop.1 (scheme.{u} d)) :=
-    actionPointGroupoid rep laws U.unop.1
-  let : Category (SchemePointMor T.unop.1
+  let instT : Groupoid (SchemePointMor T.unop.obj (scheme.{u} d)) :=
+    actionPointGroupoid rep laws T.unop.obj
+  let instU : Groupoid (SchemePointMor U.unop.obj (scheme.{u} d)) :=
+    actionPointGroupoid rep laws U.unop.obj
+  let : Category (SchemePointMor T.unop.obj
     (scheme.{u} d)) := instT.toCategory
-  let : Category (SchemePointMor U.unop.1
+  let : Category (SchemePointMor U.unop.obj
     (scheme.{u} d)) := instU.toCategory
   have hobj (x : F.functor.obj T) :
       (F.functor.map f ⋙ pointGroupoidForward rep laws F U).obj x =
@@ -1077,13 +1077,13 @@ private def pointGroupoidNaturalIso {B : BigFppfSite.{u}} {d : ℕ} [NeZero d]
         (actionPullback rep laws f).obj (E x)
       simp [actionPullback, E, E', pointEquiv_map]
   refine CategoryTheory.Functor.ext hobj fun x y e =>
-    actionPointGroupoid_map_eq rep laws U.unop.1 (by exact hobj _) (by exact hobj _) _ _ ?_
+    actionPointGroupoid_map_eq rep laws U.unop.obj (by exact hobj _) (by exact hobj _) _ _ ?_
   ext i j
   change (freePointArrowEquiv rep laws F U ((F.functor.map f).obj x)
-      ((F.functor.map f).obj y) ((F.functor.map f).map e)).1.1.1 i j =
+      ((F.functor.map f).obj y) ((F.functor.map f).map e)).val.val.val i j =
     (UnitFixingMatrix.map (B.inclusion.map f.unop).appTop.hom
-      (freePointArrowEquiv rep laws F T x y e).1).1.1 i j
-  exact congrArg (fun M : Matrix (Fin d) (Fin d) Γ(U.unop.1, ⊤) => M i j)
+      (freePointArrowEquiv rep laws F T x y e).val).val.val i j
+  exact congrArg (fun M : Matrix (Fin d) (Fin d) Γ(U.unop.obj, ⊤) => M i j)
     (freePointArrowEquiv_map_matrix rep laws F f x y e)
 
 /-- Conjugation defines an action on the scheme of structure constants, and `FA_d` is
@@ -1098,21 +1098,21 @@ public theorem presheaf_actionGroupoid
       (η : F.functor ≅ P.toFunctor),
       (∀ (T : B.Schemesᵒᵖ) (x : F.functor.obj T),
         (η.hom.app T).obj x =
-          ((representation.{u} d).equiv T.unop.1).symm
+          ((representation.{u} d).equiv T.unop.obj).symm
             (F.objectEquiv T x)) ∧
       (∀ (T : B.Schemesᵒᵖ) (x y : F.functor.obj T) (e : x ⟶ y),
-        (P.arrowEquiv T _ _ ((η.hom.app T).map e)).1.1 =
+        (P.arrowEquiv T _ _ ((η.hom.app T).map e)).val.val =
           (F.arrowEquiv T x y e).matrix⁻¹) := by
   refine ⟨conjugationPreservesAlgebraLaws_aux, ?_⟩
   refine ⟨canonicalActionGroupoid B d, pointGroupoidNaturalIso (representation.{u} d) F, ?_⟩
   constructor
   · intro T x
-    show (pointGroupoidIso (representation.{u} d)
+    change (pointGroupoidIso (representation.{u} d)
       (conjugationPreservesAlgebraLaws_aux (d := d)) F T).hom.obj x = _
     rfl
   · intro T x y e
-    show ((freePointArrowEquiv (representation.{u} d)
-      (conjugationPreservesAlgebraLaws_aux (d := d)) F T x y e).1).1 = _
+    change ((freePointArrowEquiv (representation.{u} d)
+      (conjugationPreservesAlgebraLaws_aux (d := d)) F T x y e).val).val = _
     exact freePointArrowEquiv_matrix _ _ _ _ _ _ _
 
 /-- Conjugation by a unit-fixing matrix preserves the associativity, commutativity and unit

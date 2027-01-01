@@ -27,8 +27,6 @@ which is the form the definition takes in the Exercises chapter.
 * `AlgebraicGeometry.PrimeDivisor.ringKrullDim_stalk_genericPoint_eq_one`: the local ring at
   the generic point of a prime divisor has dimension one.
 * `AlgebraicGeometry.PrimeDivisor.support_nonempty`: a prime divisor has nonempty support.
-* `LocallyFinite.finite_setOf_nonempty`: on a compact space only finitely many members of a
-  locally finite family are nonempty.
 * `AlgebraicGeometry.mem_weilDivisor_iff_finite_support`: on a Noetherian scheme a coefficient
   family is a Weil divisor exactly when its support is finite.
 * `AlgebraicGeometry.weilDivisorEquivFinsupp`: on a Noetherian scheme the Weil divisors are the
@@ -70,15 +68,6 @@ open TopologicalSpace
 
 universe u
 
-/-- On a compact space only finitely many members of a locally finite family are nonempty. -/
-theorem LocallyFinite.finite_setOf_nonempty {X ι : Type*} [TopologicalSpace X] [CompactSpace X]
-    {f : ι → Set X} (hf : LocallyFinite f) : {i | (f i).Nonempty}.Finite := by
-  choose U hU hfin using hf
-  obtain ⟨t, -, hcover⟩ := isCompact_univ.elim_nhds_subcover U fun x _ => hU x
-  refine (t.finite_toSet.biUnion fun x _ => hfin x).subset fun i ⟨y, hy⟩ => ?_
-  obtain ⟨x, hxt, hxU⟩ := by simpa using hcover (Set.mem_univ y)
-  exact Set.mem_biUnion hxt ⟨y, hy, hxU⟩
-
 namespace AlgebraicGeometry
 
 /-- **Stacks 02IZ, read at a point.** The local ring of a scheme at a point has dimension one
@@ -107,7 +96,7 @@ theorem PrimeDivisor.support_nonempty {X : Scheme.{u}} (Z : PrimeDivisor X) :
     (Z.support : Set X).Nonempty := by
   have := Z.integral
   have h := Scheme.IdealSheafData.range_subschemeι Z.idealSheaf
-  show ((Z.idealSheaf.support : Closeds X) : Set X).Nonempty
+  change ((Z.idealSheaf.support : Closeds X) : Set X).Nonempty
   exact h ▸ Set.range_nonempty _
 
 /-- **Stacks 02AR part (1), on a Noetherian scheme.** An integer coefficient family indexed by
@@ -118,7 +107,7 @@ theorem mem_weilDivisor_iff_finite_support {X : Scheme.{u}} [IsNoetherian X]
     (D : PrimeDivisor X → ℤ) :
     D ∈ WeilDivisor X ↔ (Function.support D).Finite := by
   rw [mem_weilDivisor_iff]
-  refine ⟨fun h => h.finite_setOf_nonempty.subset fun Z hZ => ?_,
+  refine ⟨fun h => h.finite_nonempty_of_compact.subset fun Z hZ => ?_,
     fun h x => ⟨Set.univ, Filter.univ_mem, h.subset fun Z hZ => ?_⟩⟩
   · simp only [Function.mem_support] at hZ
     simp only [Set.mem_ofPred_eq, ite_eq_right hZ]
@@ -133,7 +122,8 @@ divisors are exactly the finitely supported integer coefficient families indexed
 divisors, that is the formal linear combinations `Σ nᵢ [Zᵢ]` with integer coefficients. -/
 def weilDivisorEquivFinsupp {X : Scheme.{u}} [IsNoetherian X] :
     WeilDivisor X ≃+ (PrimeDivisor X →₀ ℤ) where
-  toFun D := ⟨((mem_weilDivisor_iff_finite_support D.1).mp D.2).toFinset, D.1, fun Z => by simp⟩
+  toFun D := ⟨((mem_weilDivisor_iff_finite_support D.val).mp D.property).toFinset, D.val,
+      fun Z => by simp⟩
   invFun D := ⟨D, (mem_weilDivisor_iff_finite_support (D : PrimeDivisor X → ℤ)).mpr
     D.hasFiniteSupport⟩
   left_inv D := by ext Z; rfl

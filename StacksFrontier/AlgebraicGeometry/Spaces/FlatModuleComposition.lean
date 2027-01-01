@@ -81,11 +81,11 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 ring `𝒪_{Y, ȳ}` of the target at the image geometric point `ȳ = f ∘ x̄`, the scalars being
 restricted along the canonical homomorphism of étale local rings of Stacks 04NG. -/
 noncomputable def IsFaithfullyFlatOverAtGeometricPoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, m} B S hS X.1 X.2) (xbar : GeometricPoint B S hS X.1) : Prop :=
-  letI : Module (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+    (F : Modules.{u, m} B S hS X.obj X.property) (xbar : GeometricPoint B S hS X.obj) : Prop :=
+  letI : Module (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
       (geometricModuleStalk B S hS X xbar F) :=
-    Module.compHom _ (etaleLocalRingMap X.2 f.hom xbar)
-  Module.FaithfullyFlat (etaleLocalRing B S hS Y.1 (geometricPointMap f.hom xbar))
+    Module.compHom _ (etaleLocalRingMap X.property f.hom xbar)
+  Module.FaithfullyFlat (etaleLocalRing B S hS Y.obj (geometricPointMap f.hom xbar))
     (geometricModuleStalk B S hS X xbar F)
 
 /-- For an `A'`-module `M` and ring maps `β : C →+* A`, `α : A →+* A'` with `γ = α ∘ β`, restrict
@@ -117,14 +117,15 @@ Over the étale local rings this is transitivity of flatness: `F_{x̄}` is flat 
 and `𝒪_{Y, ȳ}` is flat over `𝒪_{Z, z̄}`. -/
 @[stacks 05VX "part (1): flatness of a module at a point composes with flatness of the base"]
 theorem isFlatOverAtGeometricPoint_comp {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.1 X.2)
-    (xbar : GeometricPoint B S hS X.1)
+    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.obj X.property)
+    (xbar : GeometricPoint B S hS X.obj)
     (hF : IsFlatOverAtGeometricPoint B S hS f F xbar)
     (hg : IsFlatAt B S hS g.hom (geometricPointMap f.hom xbar).image) :
     IsFlatOverAtGeometricPoint B S hS (f ≫ g) F xbar := by
   exact (flat_comp_and_flat_of_faithfullyFlat_compHom _
-    (etaleLocalRingMap_comp X.2 Y.2 f.hom g.hom xbar).symm).1
-    ((isFlatAt_iff_etaleLocalRingMap_flat Y.2 Z.2 g.hom (geometricPointMap f.hom xbar)).mp hg) hF
+    (etaleLocalRingMap_comp X.property Y.property f.hom g.hom xbar).symm).1
+    ((isFlatAt_iff_etaleLocalRingMap_flat Y.property Z.property g.hom
+        (geometricPointMap f.hom xbar)).mp hg) hF
 
 /-- If the geometric stalk `F_{x̄}` of an `𝒪_X`-module at a geometric point `x̄` of `X` is a
 faithfully flat module over the étale local ring `𝒪_{Y, ȳ}` of the image `ȳ` of `x̄`, and `F` is
@@ -135,14 +136,15 @@ Over the étale local rings this is flat permanence (Stacks 039V): `F_{x̄}` is 
 @[stacks 05VX "part (3): flatness of the base at a point descends from a faithfully flat
   geometric stalk"]
 theorem isFlatAt_of_isFaithfullyFlatOverAtGeometricPoint {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.1 X.2)
-    (xbar : GeometricPoint B S hS X.1)
+    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.obj X.property)
+    (xbar : GeometricPoint B S hS X.obj)
     (hff : IsFaithfullyFlatOverAtGeometricPoint B S hS f F xbar)
     (hfg : IsFlatOverAtGeometricPoint B S hS (f ≫ g) F xbar) :
     IsFlatAt B S hS g.hom (geometricPointMap f.hom xbar).image := by
-  exact (isFlatAt_iff_etaleLocalRingMap_flat Y.2 Z.2 g.hom (geometricPointMap f.hom xbar)).mpr
+  exact (isFlatAt_iff_etaleLocalRingMap_flat Y.property Z.property g.hom
+      (geometricPointMap f.hom xbar)).mpr
     ((flat_comp_and_flat_of_faithfullyFlat_compHom _
-      (etaleLocalRingMap_comp X.2 Y.2 f.hom g.hom xbar).symm).2 hfg hff)
+      (etaleLocalRingMap_comp X.property Y.property f.hom g.hom xbar).symm).2 hfg hff)
 
 /-- Let `F` be an `𝒪_X`-module and let `x̄` be a geometric point of `X` with image `ȳ` in `Y`.
 If `F` is flat at `x̄` over `Y`, the fibre of `F` at `x̄` is nonzero and `F` is flat at `x̄` over
@@ -158,26 +160,26 @@ representative of its image point with values in an algebraically closed field. 
   both and with nonzero fibre at a representative of the point"]
 theorem isFlatAt_of_nontrivial_fibre_of_isFlatOverAtGeometricPoint
     {X Y Z : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.1 X.2)
-    (xbar : GeometricPoint B S hS X.1)
+    (f : X ⟶ Y) (g : Y ⟶ Z) (F : Modules.{u, m} B S hS X.obj X.property)
+    (xbar : GeometricPoint B S hS X.obj)
     (hf : IsFlatOverAtGeometricPoint B S hS f F xbar)
     (hfibre :
-      letI := isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+      letI := isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
       Nontrivial ((geometricModuleStalk B S hS X xbar F) ⧸
-        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.1 xbar)) •
-          (⊤ : Submodule (etaleLocalRing B S hS X.1 xbar)
+        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS X.obj xbar)) •
+          (⊤ : Submodule (etaleLocalRing B S hS X.obj xbar)
             (geometricModuleStalk B S hS X xbar F))))
     (hfg : IsFlatOverAtGeometricPoint B S hS (f ≫ g) F xbar) :
     IsFlatAt B S hS g.hom (geometricPointMap f.hom xbar).image := by
   let ybar := geometricPointMap f.hom xbar
-  let A := etaleLocalRing B S hS Y.1 ybar
-  let A' := etaleLocalRing B S hS X.1 xbar
+  let A := etaleLocalRing B S hS Y.obj ybar
+  let A' := etaleLocalRing B S hS X.obj xbar
   let M := geometricModuleStalk B S hS X xbar F
-  let α : A →+* A' := etaleLocalRingMap X.2 f.hom xbar
-  let : IsLocalRing A := isLocalRing_etaleLocalRing B S hS Y.1 Y.2 ybar
-  let : IsLocalRing A' := isLocalRing_etaleLocalRing B S hS X.1 X.2 xbar
+  let α : A →+* A' := etaleLocalRingMap X.property f.hom xbar
+  let : IsLocalRing A := isLocalRing_etaleLocalRing B S hS Y.obj Y.property ybar
+  let : IsLocalRing A' := isLocalRing_etaleLocalRing B S hS X.obj X.property xbar
   let : Module A M := Module.compHom M α
-  have hlocal : IsLocalHom α := isLocalHom_etaleLocalRingMap B S hS X.2 Y.2 f.hom xbar
+  have hlocal : IsLocalHom α := isLocalHom_etaleLocalRingMap B S hS X.property Y.property f.hom xbar
   have hflat : Module.Flat A M := hf
   -- The fibre of `M` over `𝒪_{X, x̄}` is a quotient of its fibre over `𝒪_{Y, ȳ}`, so the
   -- latter is nonzero too.
@@ -190,7 +192,7 @@ theorem isFlatAt_of_nontrivial_fibre_of_isFlatOverAtGeometricPoint
       rw [htop]; exact Submodule.mem_top
     refine Submodule.smul_induction_on hn (fun a ha p _ => ?_)
       (fun p q hp hq => Submodule.add_mem _ hp hq)
-    show α a • p ∈ _
+    change α a • p ∈ _
     exact Submodule.smul_mem_smul
       (IsLocalRing.map_maximalIdeal_le α (Ideal.mem_map_of_mem _ ha)) Submodule.mem_top
   have hff : IsFaithfullyFlatOverAtGeometricPoint B S hS f F xbar := by

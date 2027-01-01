@@ -87,7 +87,7 @@ abbrev gen (U : C') : PresheafOfModules.{max w u' v' r} R :=
 tensored with `1`. -/
 abbrev genMk (U : C') : (gen.{r, w, v', u'} R U).obj (op U) :=
   (1 : R.obj (op U)) ⊗ₜ[ℤ]
-    (FreeAbelianGroup.of (ULift.up (𝟙 U)) :
+    (FreeAddCommGroup.of (ULift.up (𝟙 U)) :
       (freeRepresentable.{u', v', max r w} U).obj (op U))
 
 /-- Restricting the canonical section of `gen R U` along `f : X.unop ⟶ U` gives the generator
@@ -95,13 +95,13 @@ indexed by `f`, tensored with `1`. -/
 lemma gen_map_genMk (U : C') (X : C'ᵒᵖ) (f : X.unop ⟶ U) :
     (gen.{r, w, v', u'} R U).map f.op (genMk.{r, w, v', u'} R U) =
       (1 : R.obj X) ⊗ₜ[ℤ]
-        (FreeAbelianGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X) := by
+        (FreeAddCommGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X) := by
   have hfree : (freeRepresentable.{u', v', max r w} U).map f.op
-      (FreeAbelianGroup.of (ULift.up (𝟙 U))) = FreeAbelianGroup.of (ULift.up f) := by
-    change FreeAbelianGroup.map
+      (FreeAddCommGroup.of (ULift.up (𝟙 U))) = FreeAddCommGroup.of (ULift.up f) := by
+    change FreeAddCommGroup.map
       (fun a : ULift.{max u' v' r w} (U ⟶ U) => ULift.up (f ≫ a.down))
-      (FreeAbelianGroup.of (ULift.up (𝟙 U))) = _
-    rw [FreeAbelianGroup.map_of_apply]
+      (FreeAddCommGroup.of (ULift.up (𝟙 U))) = _
+    rw [FreeAddCommGroup.map_of_apply]
     simp only [Category.comp_id]
   refine Eq.trans (tensorPresheafRestrict_tmul.{u', v', max w u' v', r} R
     (freeRepresentable.{u', v', max r w} U) f.op (1 : R.obj (op U)) _) ?_
@@ -113,7 +113,7 @@ of the image of the canonical section. -/
 lemma app_tmul_of (U : C') {M : PresheafOfModules.{max w u' v' r} R}
     (φ : gen.{r, w, v', u'} R U ⟶ M) (X : C'ᵒᵖ) (f : X.unop ⟶ U) :
     φ.app X ((1 : R.obj X) ⊗ₜ[ℤ]
-        (FreeAbelianGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X)) =
+        (FreeAddCommGroup.of (ULift.up f) : (freeRepresentable.{u', v', max r w} U).obj X)) =
       M.map f.op (φ.app (op U) (genMk.{r, w, v', u'} R U)) :=
   (congrArg (fun z => φ.app X z) (gen_map_genMk.{r, w, v', u'} R U X f).symm).trans
     (PresheafOfModules.naturality_apply φ f.op (genMk.{r, w, v', u'} R U))
@@ -146,7 +146,7 @@ lemma gen_hom_ext (U : C') {M : PresheafOfModules.{max w u' v' r} R}
   apply TensorProduct.AlgebraTensorModule.ext
   intro a y
   have key : genUnitHom.{r, w, v', u'} R U φ X = genUnitHom.{r, w, v', u'} R U ψ X :=
-    FreeAbelianGroup.lift_ext _ _ fun x =>
+    FreeAddCommGroup.lift_ext _ _ fun x =>
       (app_tmul_of.{r, w, v', u'} R U φ X x.down).trans
         ((congrArg (fun s => M.map x.down.op s) h).trans
           (app_tmul_of.{r, w, v', u'} R U ψ X x.down).symm)
@@ -188,24 +188,24 @@ variable (M : PresheafOfModules.{max w u' v' r} R)
 /-- The coproduct, indexed by the elements of `M`, of the free modules on the representables of
 the objects over which those elements are sections. -/
 abbrev genCoproduct : PresheafOfModules.{max w u' v' r} R :=
-  ∐ fun m : M.Elements => gen.{r, w, v', u'} R m.1.unop
+  ∐ fun m : M.Elements => gen.{r, w, v', u'} R m.obj.unop
 
 /-- The morphism `genCoproduct R M ⟶ M` whose component at an element `m` of `M` carries the
 canonical section to `m`. -/
 abbrev fromGenCoproduct : genCoproduct.{r, w, v', u'} R M ⟶ M :=
-  Sigma.desc fun m => fromGen.{r, w, v', u'} R m.1.unop m.2
+  Sigma.desc fun m => fromGen.{r, w, v', u'} R m.obj.unop m.val
 
 /-- **Every section of `M` is in the image of `fromGenCoproduct R M`**, namely of the canonical
 section of the summand indexed by that element of `M`. -/
 lemma fromGenCoproduct_app_ι (m : M.Elements) :
-    (fromGenCoproduct.{r, w, v', u'} R M).app m.1
-      ((Sigma.ι (fun m : M.Elements => gen.{r, w, v', u'} R m.1.unop) m).app m.1
-        (genMk.{r, w, v', u'} R m.1.unop)) = m.2 :=
+    (fromGenCoproduct.{r, w, v', u'} R M).app m.obj
+      ((Sigma.ι (fun m : M.Elements => gen.{r, w, v', u'} R m.obj.unop) m).app m.obj
+        (genMk.{r, w, v', u'} R m.obj.unop)) = m.val :=
   (ConcreteCategory.congr_hom
-    ((PresheafOfModules.evaluation R m.1 ⋙ forget _).congr_map
-      (Sigma.ι_comp_desc (fun m : M.Elements => fromGen.{r, w, v', u'} R m.1.unop m.2) m))
-    (genMk.{r, w, v', u'} R m.1.unop)).trans
-    (fromGen_app_genMk.{r, w, v', u'} R m.1.unop m.2)
+    ((PresheafOfModules.evaluation R m.obj ⋙ forget _).congr_map
+      (Sigma.ι_comp_desc (fun m : M.Elements => fromGen.{r, w, v', u'} R m.obj.unop m.val) m))
+    (genMk.{r, w, v', u'} R m.obj.unop)).trans
+    (fromGen_app_genMk.{r, w, v', u'} R m.obj.unop m.val)
 
 /-- `fromGenCoproduct R M` is an epimorphism, being surjective on sections. -/
 lemma epi_fromGenCoproduct : Epi (fromGenCoproduct.{r, w, v', u'} R M) :=

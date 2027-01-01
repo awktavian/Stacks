@@ -76,14 +76,14 @@ a balanced category: they are abelian, the small étale site being essentially s
 universe of the schemes, which gives it sheafification of presheaves of abelian groups with
 sections in that universe and identifies its local equivalences with the locally bijective
 morphisms. -/
-theorem balanced_modules_max : Balanced (Modules.{u, max u m} B S hS X.1 X.2) := by
-  have : EssentiallySmall.{max u m} (SmallEtale B S hS X.1) := essentiallySmall_lift _
-  have : HasSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{max u m} :=
-    hasSheafify_addCommGrpCat_of_essentiallySmall (SmallEtale.topology B S hS X.1)
-  have : ((smallEtaleRingedSite B S hS X.1 X.2).J).WEqualsLocallyBijective
+theorem balanced_modules_max : Balanced (Modules.{u, max u m} B S hS X.obj X.property) := by
+  have : EssentiallySmall.{max u m} (SmallEtale B S hS X.obj) := essentiallySmall_lift _
+  have : HasSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{max u m} :=
+    hasSheafify_addCommGrpCat_of_essentiallySmall (SmallEtale.topology B S hS X.obj)
+  have : ((smallEtaleRingedSite B S hS X.obj X.property).J).WEqualsLocallyBijective
       AddCommGrpCat.{max u m} :=
-    wEqualsLocallyBijective_addCommGrpCat_of_essentiallySmall (SmallEtale.topology B S hS X.1)
-  have : Abelian (Modules.{u, max u m} B S hS X.1 X.2) := SheafOfModules.instAbelian _
+    wEqualsLocallyBijective_addCommGrpCat_of_essentiallySmall (SmallEtale.topology B S hS X.obj)
+  have : Abelian (Modules.{u, max u m} B S hS X.obj X.property) := SheafOfModules.instAbelian _
   exact Stacks.SheafOfModules.ImageSubsheaf.balanced_of_abelian
 
 end AlgebraicGeometry.Space

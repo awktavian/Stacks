@@ -99,14 +99,14 @@ theorem associatedPointsClosureDimensionBound_of_associatedPrimes
             p.asIdeal.map (algebraMap A (Localization.AtPrime q.asIdeal))))) :
     AssociatedPointsClosureDimensionBound A I a F := by
   rintro x hx hxI ⟨y, hxy, hyI, hya⟩ z hxz haz
-  have hass : IsAssociatedPrimeStacks A A (x.1 : PrimeSpectrum A).asIdeal :=
+  have hass : IsAssociatedPrimeStacks A A (x.val : PrimeSpectrum A).asIdeal :=
     Stacks.Divisors.isAssociatedPrimeStacks_of_mem_schemeAssociatedPoints
       (complementZeroLocus A a).ι
       (Stacks.Divisors.associatedPoints_subset_schemeAssociatedPoints_of_isFiniteLocallyFree F
         ((Scheme.Modules.isFiniteLocallyFree_iff F).2 hF) hx)
   refine lt_of_lt_of_eq ?_ (congrArg krullDimToEInt
-    (closureLocalDimension_eq_ringKrullDim_localizedQuotient (x.1 : PrimeSpectrum A) z)).symm
-  refine hdim x.1 ((isAssociatedPrimeStacks_iff_mem_associatedPrimes _).1 hass) hxI ?_ z
+    (closureLocalDimension_eq_ringKrullDim_localizedQuotient (x.val : PrimeSpectrum A) z)).symm
+  refine hdim x.val ((isAssociatedPrimeStacks_iff_mem_associatedPrimes _).1 hass) hxI ?_ z
     ⟨(PrimeSpectrum.mem_zeroLocus _ _).2 hxz, (PrimeSpectrum.mem_zeroLocus _ _).2 haz⟩
   intro hsub
   exact hya ((PrimeSpectrum.mem_zeroLocus _ _).1
@@ -128,19 +128,20 @@ theorem depthTwoOffFormalLocus_of_depth
   have : IsLocallyNoetherian (complementZeroLocus A a : Scheme) :=
     AlgebraicGeometry.isLocallyNoetherian_of_isOpenImmersion (complementZeroLocus A a).ι
   intro x hxc
-  have hx : PrimeSpectrum.zeroLocus ((x.1 : PrimeSpectrum A).asIdeal : Set A) ∩
+  have hx : PrimeSpectrum.zeroLocus ((x.val : PrimeSpectrum A).asIdeal : Set A) ∩
       PrimeSpectrum.zeroLocus (I : Set A) ⊆ PrimeSpectrum.zeroLocus (a : Set A) :=
     fun y hy => hxc ⟨(PrimeSpectrum.le_iff_mem_closure _ _).1
       ((PrimeSpectrum.mem_zeroLocus _ _).1 hy.1), hy.2⟩
-  have hxI : ¬ I ≤ (x.1 : PrimeSpectrum A).asIdeal := fun hI =>
-    x.2 (hx ⟨(PrimeSpectrum.mem_zeroLocus _ _).2 le_rfl, (PrimeSpectrum.mem_zeroLocus _ _).2 hI⟩)
-  have h2 := hdepth x.1 hxI hx
+  have hxI : ¬ I ≤ (x.val : PrimeSpectrum A).asIdeal := fun hI =>
+    x.property (hx
+        ⟨(PrimeSpectrum.mem_zeroLocus _ _).2 le_rfl, (PrimeSpectrum.mem_zeroLocus _ _).2 hI⟩)
+  have h2 := hdepth x.val hxI hx
   -- The local ring of `U` at `x` is `A_𝔭`.
-  have : (x.1 : PrimeSpectrum A).asIdeal.IsPrime := PrimeSpectrum.isPrime _
+  have : (x.val : PrimeSpectrum A).asIdeal.IsPrime := PrimeSpectrum.isPrime _
   let e : (complementZeroLocus A a : Scheme).presheaf.stalk x ≃+*
-      Localization.AtPrime (x.1 : PrimeSpectrum A).asIdeal :=
+      Localization.AtPrime (x.val : PrimeSpectrum A).asIdeal :=
     ((complementZeroLocus A a).stalkIso x).commRingCatIsoToRingEquiv.trans
-      (Spec.stalkIso (.of A) x.1).commRingCatIsoToRingEquiv
+      (Spec.stalkIso (.of A) x.val).commRingCatIsoToRingEquiv
   have h2' := h2.trans_eq (Module.depth_self_eq_of_ringEquiv e).symm
   have := hF
   intro M

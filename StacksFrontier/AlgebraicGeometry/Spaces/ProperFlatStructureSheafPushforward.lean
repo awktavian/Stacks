@@ -44,24 +44,24 @@ Then the structure map `𝒪_Y ⟶ f_*𝒪_X` is an isomorphism. -/
 theorem isIso_structureSharp_of_bijective_algebraMap_fibre (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1, Function.Bijective (algebraMap p.carrier
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj, Function.Bijective (algebraMap p.carrier
       (globalFunctions B (Spec (.of p.carrier)) p.contained
         (fibreOverFieldValuedPoint B S hS f.hom p)))) :
     IsIso (structureSharp B S hS f) := by
   refine isIso_structureSharp_of_bijective_algebraMap B S hS f fun A _ hA g v _ => ?_
-  have hF := isAlgebraicSpace_restrictedFibre B S hS f.hom X.2 Y.2 hA g v
+  have hF := isAlgebraicSpace_restrictedFibre B S hS f.hom X.property Y.property hA g v
   refine bijective_algebraMap_globalFunctions_of_residueField B hF _
-    (isProper_restrictedFibre B S hS f.hom hA g v X.2 Y.2 hf).1
-    (isFlat_restrictedFibre B S hS f.hom hA g v X.2 Y.2 hfl)
-    (isFinitePresentation_restrictedFibre B S hS f.hom hA g v X.2 Y.2 hfp)
+    (isProper_restrictedFibre B S hS f.hom hA g v X.property Y.property hf).1
+    (isFlat_restrictedFibre B S hS f.hom hA g v X.property Y.property hfl)
+    (isFinitePresentation_restrictedFibre B S hS f.hom hA g v X.property Y.property hfp)
     fun P _ hP gP _ => ?_
-  let p : FieldValuedPoint B S hS Y.1 :=
+  let p : FieldValuedPoint B S hS Y.obj :=
     { carrier := P.ResidueField
       contained := hP
       toBase := (gP ≫ g).hom
-      value := Y.1.map (Over.homMk gP rfl).op v }
+      value := Y.obj.map (Over.homMk gP rfl).op v }
   exact (bijective_algebraMap_globalFunctions_congr B
-    (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS f.hom X.2 Y.2 p)
+    (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS f.hom X.property Y.property p)
     (isAlgebraicSpace_relocalizeRestrict B _ _ hP hA gP _ hF)
     (nonempty_restrictedFibre_iso_relocalizeRestrict B S hS f.hom hA hP g gP v).some).mp (h p)
 
@@ -73,7 +73,7 @@ any base change `Y' ⟶ Y`. -/
 theorem isIso_structureSharp_and_baseChange_of_bijective_algebraMap_fibre (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
-    (h : ∀ p : FieldValuedPoint B S hS Y.1, Function.Bijective (algebraMap p.carrier
+    (h : ∀ p : FieldValuedPoint B S hS Y.obj, Function.Bijective (algebraMap p.carrier
       (globalFunctions B (Spec (.of p.carrier)) p.contained
         (fibreOverFieldValuedPoint B S hS f.hom p)))) :
     IsIso (structureSharp B S hS f) ∧
@@ -90,10 +90,10 @@ theorem isIso_structureSharp_and_baseChange_of_bijective_algebraMap_fibre (f : X
       (IsPullback.of_hasPullback f g) hfp) fun p => ?_
   exact (bijective_algebraMap_globalFunctions_congr (A := p.carrier) (hA := p.contained) B
     (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS (pullback.snd f g).hom
-      (pullback f g).2 Y'.2 p)
-    (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS f.hom X.2 Y.2
-      (p.map B S hS Y'.1 g.hom))
-    (fibreOverFieldValuedPointPullbackSndIso B S hS f g p)).mpr (h (p.map B S hS Y'.1 g.hom))
+      (pullback f g).property Y'.property p)
+    (isAlgebraicSpace_fibreOverFieldValuedPoint B S hS f.hom X.property Y.property
+      (p.map B S hS Y'.obj g.hom))
+    (fibreOverFieldValuedPointPullbackSndIso B S hS f g p)).mpr (h (p.map B S hS Y'.obj g.hom))
 
 /-- Let `f : X ⟶ Y` be a morphism of algebraic spaces which is proper, flat and of finite
 presentation, and whose geometric fibres are reduced and connected. Then `f_*𝒪_X = 𝒪_Y` — the
@@ -103,19 +103,19 @@ structure map `𝒪_Y ⟶ f_*𝒪_X` is an isomorphism — and this holds after 
 theorem isIso_structureSharp_and_baseChange_of_geometricFibres (f : X ⟶ Y)
     (hf : IsProper B S hS f.hom) (hfl : IsFlat B S hS f.hom)
     (hfp : IsFinitePresentation B S hS f.hom)
-    (hred : ∀ y : GeometricPoint B S hS Y.1,
-      HasEtaleLocalProperty B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS f.hom y.1)
+    (hred : ∀ y : GeometricPoint B S hS Y.obj,
+      HasEtaleLocalProperty B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS f.hom y.val)
         (fun T : Scheme.{u} => _root_.AlgebraicGeometry.IsReduced T))
-    (hconn : ∀ y : GeometricPoint B S hS Y.1,
-      ConnectedPoints B (Spec (.of y.1.carrier)) y.1.contained
-        (fibreOverFieldValuedPoint B S hS f.hom y.1)) :
+    (hconn : ∀ y : GeometricPoint B S hS Y.obj,
+      ConnectedPoints B (Spec (.of y.val.carrier)) y.val.contained
+        (fibreOverFieldValuedPoint B S hS f.hom y.val)) :
     IsIso (structureSharp B S hS f) ∧
       ∀ (Y' : AlgebraicSpaces B S hS) (g : Y' ⟶ Y),
         IsIso (structureSharp B S hS (pullback.snd f g)) :=
   isIso_structureSharp_and_baseChange_of_bijective_algebraMap_fibre B S hS f hf hfl hfp
-    fun p => bijective_algebraMap_globalFunctions_fibre_of_geometricFibres B S hS f.hom X.2 Y.2
-      hred hconn p _
-      (isProper_restrictedFibre B S hS f.hom p.contained _ p.value X.2 Y.2 hf)
+    fun p => bijective_algebraMap_globalFunctions_fibre_of_geometricFibres B S hS f.hom
+      X.property Y.property hred hconn p _
+      (isProper_restrictedFibre B S hS f.hom p.contained _ p.value X.property Y.property hf)
 
 end AlgebraicGeometry.Space

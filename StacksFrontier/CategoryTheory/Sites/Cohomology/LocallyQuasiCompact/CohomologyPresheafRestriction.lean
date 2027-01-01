@@ -127,8 +127,10 @@ as soon as, for every injective abelian sheaf `J` on the small Zariski site of `
 along `Over.pullback f` (that is, evaluated at the objects `Z ×_Y X`), is isomorphic to the
 cohomology presheaf `Z ↦ H^p(Z, G)` of some abelian sheaf `G` on the big site over `Y`. -/
 theorem isIso_properDerivedImageComparison_of_restrictedCohomologyPresheafIso
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hcoh : ∀ J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v},
       Injective J → ∀ p : ℕ, 0 < p →
         ∃ G : Sheaf (S.zariskiTopology.over Y) AddCommGrpCat.{max (u + 1) v},
@@ -151,8 +153,10 @@ on the small Zariski site of `X` and every `p > 0`, the presheaf `W ↦ H^p(W, �
 big site over `X`, evaluated at the objects `Z ×_Y X`, is isomorphic to the presheaf
 `Z ↦ H^p(Z, π_Y^{-1}(g_* J))` on the big site over `Y`. -/
 theorem isIso_properDerivedImageComparison_of_restrictedCohomologyPresheafIso_pushforward
-    (hf : StacksDraft.Topology.IsProperMap.{u, u, u}
-      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
+    (hf : IsSeparatedMap
+      (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj) ∧
+      IsProperMap
+        (((S.qcSite.inclusion ⋙ locallyQuasiCompactHausdorffToTop).map f) : X.obj → Y.obj))
     (hcoh : ∀ J : Sheaf (Opens.grothendieckTopology X.obj) AddCommGrpCat.{max (u + 1) v},
       Injective J → ∀ p : ℕ, 0 < p →
         Nonempty ((Over.pullback f).op ⋙

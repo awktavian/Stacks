@@ -1,7 +1,8 @@
 module
 
 public import Mathlib.AlgebraicGeometry.FunctionField
-public import Mathlib.AlgebraicGeometry.OrderOfVanishing
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.Basic
+public import Mathlib.AlgebraicGeometry.OrderOfVanishing.DVR
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.SpecTotalFractionRing
 
@@ -59,7 +60,7 @@ noncomputable def Scheme.totalFractionRingToFunctionField (T : Scheme.{u}) [IsAf
       (T.presheaf.germ ⊤ t trivial).hom)
     (fun y => IsLocalization.map_units (M := (↥(T.presheaf.stalk t))⁰) ↥T.functionField
       ⟨(T.presheaf.germ ⊤ t trivial) (y : Γ(T, ⊤)),
-        T.nonZeroDivisors_le_comap_germ_top t y.2⟩)
+        T.nonZeroDivisors_le_comap_germ_top t y.property⟩)
 
 /-- On the image of a global section `a`, `Scheme.totalFractionRingToFunctionField` is the germ
 of `a` at `t` followed by the algebra map from the stalk at `t` to the function field. -/

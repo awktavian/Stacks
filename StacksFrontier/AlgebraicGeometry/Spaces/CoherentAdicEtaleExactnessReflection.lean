@@ -85,6 +85,8 @@ it.
 * [Stacks Project, Tag 041E](https://stacks.math.columbia.edu/tag/041E)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.preservesZeroMorphisms_modulePullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -96,19 +98,20 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (X : AlgebraicSpaces B S hS)
     (𝓘 : (SheafOfModules.unit
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O))).Submodule)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O))).Submodule)
     (hZ : B.Contains (⊤_ Scheme.{u}))
-    (hN : IsNoetherian B S hS hZ X.1)
+    (hN : IsNoetherian B S hS hZ X.obj)
     (hIcart : IsCartesianOnAffineCharts 𝓘.toSheafOfModules)
 
 /-! ### Restriction of a short complex to a single affine chart -/
 
 section OneChart
 
-variable (V : SmallEtale B S hS X.1)
+variable (V : SmallEtale B S hS X.obj)
     (𝓙 : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (chartSpace B S hS X V).1 (chartSpace B S hS X V).2).O))).Submodule)
+        (chartSpace B S hS X V).obj (chartSpace B S hS X V).property).O))).Submodule)
     (hV : IsAffine (chartScheme V))
     (hJcart : IsCartesianOnAffineCharts 𝓙.toSheafOfModules)
     (hwV : IdealPowerMultipleCompatible B S hS
@@ -120,9 +123,10 @@ part (1) of Stacks 089P at the chart, which is a Noetherian algebraic space by
 `AlgebraicGeometry.Space.isNoetherian_chartSpace_of_isAffine`. -/
 @[instance_reducible]
 def abelian_coherentAdicSystems_chartSpace :
-    Abelian (CoherentAdicSystems B S hS (chartSpace B S hS X V).1
-      (chartSpace B S hS X V).2 𝓙) :=
-  abelian_coherentAdicSystems B S hS (chartSpace B S hS X V).1 (chartSpace B S hS X V).2 𝓙 hZ
+    Abelian (CoherentAdicSystems B S hS (chartSpace B S hS X V).obj
+      (chartSpace B S hS X V).property 𝓙) :=
+  abelian_coherentAdicSystems B S hS (chartSpace B S hS X V).obj (chartSpace B S hS X
+      V).property 𝓙 hZ
     (isNoetherian_chartSpace_of_isAffine B S hS X V hZ hN hV) hJcart
 
 include hIcart hJcart in
@@ -144,7 +148,7 @@ theorem preservesZeroMorphisms_coherentAdicRestrictToChart :
       (preservesZeroMorphisms_modulePullback B S hS
         (chartToSpace B S hS X V)).map_zero _ _))
 
-variable (T : ShortComplex (CoherentAdicSystems B S hS X.1 X.2 𝓘))
+variable (T : ShortComplex (CoherentAdicSystems B S hS X.obj X.property 𝓘))
 
 /-- **The restriction of a short complex of coherent adic systems to an affine étale chart**, the
 short complex `f^*E ⟶ f^*G ⟶ f^*H` of `Coh(U, 𝓘𝒪_U)` obtained by applying
@@ -153,8 +157,8 @@ short complex `f^*E ⟶ f^*G ⟶ f^*H` of `Coh(U, 𝓘𝒪_U)` obtained by apply
 The composite of the two restricted morphisms vanishes because restriction is a functor which
 preserves zero morphisms. -/
 def coherentAdicRestrictToChartShortComplex :
-    ShortComplex (CoherentAdicSystems B S hS (chartSpace B S hS X V).1
-      (chartSpace B S hS X V).2 𝓙) :=
+    ShortComplex (CoherentAdicSystems B S hS (chartSpace B S hS X V).obj
+      (chartSpace B S hS X V).property 𝓙) :=
   ShortComplex.mk ((coherentAdicRestrictToChart B S hS X V 𝓘 𝓙 hZ hN hV hwV).map T.f)
     ((coherentAdicRestrictToChart B S hS X V 𝓘 𝓙 hZ hN hV hwV).map T.g)
     (((coherentAdicRestrictToChart B S hS X V 𝓘 𝓙 hZ hN hV hwV).map_comp T.f T.g).symm.trans
@@ -202,12 +206,12 @@ theorem coherentAdicRestrictToChartShortComplex_eq_map :
 include hIcart hJcart in
 /-- The restricted complex is exact exactly when the restriction of the homology vanishes. -/
 private theorem exact_coherentAdicRestrictToChartShortComplex_iff_isZero :
-    letI := abelian_coherentAdicSystems B S hS X.1 X.2 𝓘 hZ hN hIcart
-    haveI : T.HasHomology := hasHomology_shortComplex B S hS X.1 X.2 𝓘 hZ hN hIcart T
+    letI := abelian_coherentAdicSystems B S hS X.obj X.property 𝓘 hZ hN hIcart
+    haveI : T.HasHomology := hasHomology_shortComplex B S hS X.obj X.property 𝓘 hZ hN hIcart T
     (coherentAdicRestrictToChartShortComplex B S hS X 𝓘 hZ hN V 𝓙 hV hwV T).Exact ↔
       IsZero ((coherentAdicRestrictToChart B S hS X V 𝓘 𝓙 hZ hN hV hwV).obj T.homology) := by
-  let := abelian_coherentAdicSystems B S hS X.1 X.2 𝓘 hZ hN hIcart
-  have : T.HasHomology := hasHomology_shortComplex B S hS X.1 X.2 𝓘 hZ hN hIcart T
+  let := abelian_coherentAdicSystems B S hS X.obj X.property 𝓘 hZ hN hIcart
+  have : T.HasHomology := hasHomology_shortComplex B S hS X.obj X.property 𝓘 hZ hN hIcart T
   let := preservesZeroMorphisms_coherentAdicRestrictToChart B S hS X 𝓘 hZ hN V 𝓙 hV hwV
   let := abelian_coherentAdicSystems_chartSpace B S hS X hZ hN V 𝓙 hV hJcart
   have := preservesFiniteLimits_coherentAdicRestrictToChart B S hS X V 𝓘 𝓙 hZ hN hV
@@ -222,15 +226,15 @@ end OneChart
 
 /-! ### Joint faithfulness of a covering family of affine charts -/
 
-variable {I : Type v} (U : I → SmallEtale B S hS X.1)
+variable {I : Type v} (U : I → SmallEtale B S hS X.obj)
     (𝓘' : ∀ i, (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS
-        (chartSpace B S hS X (U i)).1 (chartSpace B S hS X (U i)).2).O))).Submodule)
+        (chartSpace B S hS X (U i)).obj (chartSpace B S hS X (U i)).property).O))).Submodule)
     (hU : ∀ i, IsAffine (chartScheme (U i)))
     (hIcart' : ∀ i, IsCartesianOnAffineCharts (𝓘' i).toSheafOfModules)
     (hw : ∀ i, IdealPowerMultipleCompatible B S hS
       (modulePullback B S hS (chartToSpace B S hS X (U i))) 𝓘 (𝓘' i))
-    (hcov : IsEtaleCovering B S hS (fun i => (chartSpace B S hS X (U i)).1)
+    (hcov : IsEtaleCovering B S hS (fun i => (chartSpace B S hS X (U i)).obj)
       (fun i => (chartToSpace B S hS X (U i)).hom))
 
 include hcov in
@@ -243,7 +247,7 @@ a chart is termwise inverse image along the chart morphism, and a morphism of `�
 determined by its inverse images along an étale covering by the faithfulness half of
 Stacks 04W6. -/
 theorem coherentAdicRestrictToChart_map_injective
-    {E E' : CoherentAdicSystems B S hS X.1 X.2 𝓘} (φ ψ : E ⟶ E')
+    {E E' : CoherentAdicSystems B S hS X.obj X.property 𝓘} (φ ψ : E ⟶ E')
     (h : ∀ i, (coherentAdicRestrictToChart B S hS X (U i) 𝓘 (𝓘' i) hZ hN (hU i) (hw i)).map φ =
       (coherentAdicRestrictToChart B S hS X (U i) 𝓘 (𝓘' i) hZ hN (hU i) (hw i)).map ψ) :
     φ = ψ := by
@@ -261,7 +265,7 @@ include hcov in
 étale charts is zero is itself zero**, which is joint faithfulness applied to its identity
 morphism. -/
 theorem isZero_of_forall_isZero_coherentAdicRestrictToChart
-    (E : CoherentAdicSystems B S hS X.1 X.2 𝓘)
+    (E : CoherentAdicSystems B S hS X.obj X.property 𝓘)
     (hE : ∀ i, IsZero ((coherentAdicRestrictToChart B S hS X (U i) 𝓘 (𝓘' i) hZ hN (hU i)
       (hw i)).obj E)) :
     IsZero E :=
@@ -292,11 +296,11 @@ the homology of the complex to the homology of the restricted complex: the homol
 all of whose restrictions are exact restricts to zero everywhere, so its identity morphism
 restricts to zero everywhere, so it is zero. -/
 theorem exact_iff_forall_exact_coherentAdicRestrictToChart
-    (T : ShortComplex (CoherentAdicSystems B S hS X.1 X.2 𝓘)) :
+    (T : ShortComplex (CoherentAdicSystems B S hS X.obj X.property 𝓘)) :
     T.Exact ↔ ∀ i, (coherentAdicRestrictToChartShortComplex B S hS X 𝓘 hZ hN (U i) (𝓘' i)
       (hU i) (hw i) T).Exact := by
-  let := abelian_coherentAdicSystems B S hS X.1 X.2 𝓘 hZ hN hIcart
-  have : T.HasHomology := hasHomology_shortComplex B S hS X.1 X.2 𝓘 hZ hN hIcart T
+  let := abelian_coherentAdicSystems B S hS X.obj X.property 𝓘 hZ hN hIcart
+  have : T.HasHomology := hasHomology_shortComplex B S hS X.obj X.property 𝓘 hZ hN hIcart T
   rw [T.exact_iff_isZero_homology]
   have key := fun i => exact_coherentAdicRestrictToChartShortComplex_iff_isZero B S hS X 𝓘 hZ hN
     hIcart (U i) (𝓘' i) (hU i) (hIcart' i) (hw i) T

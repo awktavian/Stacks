@@ -128,11 +128,11 @@ theorem isConstructible_preimage_val_of_open_dichotomy {E U : Set X} [Noetherian
     rintro V hVo ⟨z, hzV, hzc⟩
     obtain ⟨w, hwV, ⟨w', hw'Z, rfl⟩⟩ := mem_closure_iff.1 hzc V hVo hzV
     exact ⟨w', hwV, hw'Z⟩
-  rcases h _ (hZ'.image _ continuous_subtype_val.continuousOn).closure isClosed_closure with
+  rcases h _ (hZ'.image _ continuous_subtypeVal.continuousOn).closure isClosed_closure with
     ⟨V, hVo, hVne, hVE⟩ | ⟨V, hVo, hVne, hVd⟩
-  · exact Or.inl ⟨U ↓∩ V, hVo.preimage continuous_subtype_val, key V hVo hVne,
+  · exact Or.inl ⟨U ↓∩ V, hVo.preimage continuous_subtypeVal, key V hVo hVne,
       (hZ V).trans_subset (Set.preimage_mono hVE)⟩
-  · exact Or.inr ⟨U ↓∩ V, hVo.preimage continuous_subtype_val, key V hVo hVne,
+  · exact Or.inr ⟨U ↓∩ V, hVo.preimage continuous_subtypeVal, key V hVo hVne,
       (hZ V).symm ▸ hVd.preimage _⟩
 
 end Topology
@@ -152,8 +152,8 @@ theorem isLocallyConstructible_of_open_dichotomy {Y : Scheme.{u}} [IsLocallyNoet
     IsLocallyConstructible E := by
   rw [isLocallyConstructible_iff_forall_affineOpens]
   intro U
-  have : IsNoetherianRing Γ(Y, U.1) := IsLocallyNoetherian.component_noetherian U
-  have : NoetherianSpace (U.1 : Set Y) := noetherianSpace_of_isAffineOpen U.1 U.2
+  have : IsNoetherianRing Γ(Y, U.val) := IsLocallyNoetherian.component_noetherian U
+  have : NoetherianSpace (U.val : Set Y) := noetherianSpace_of_isAffineOpen U.val U.property
   exact Topology.isConstructible_preimage_val_of_open_dichotomy h
 
 /-- The generic-point form of the criterion, which is the shape in which spreading-out lemmas

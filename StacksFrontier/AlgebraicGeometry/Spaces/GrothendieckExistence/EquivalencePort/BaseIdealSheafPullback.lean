@@ -47,63 +47,66 @@ variable {B : BigFppfSite.{u}} {A : Type u} [CommRing A] {hA : B.Contains (Spec 
 
 /-- A scalar of the base restricts to itself along a morphism of étale charts. -/
 theorem C1573.chartSectionsRestrict_baseChartHom (X : AlgebraicSpaces B (Spec (.of A)) hA)
-    {U V : SmallEtale B (Spec (.of A)) hA X.1} (mm : V ⟶ U) (a : A) :
-    chartSectionsRestrict B (Spec (.of A)) hA X mm (specBaseChartHom X.1 X.2 U a) =
-      specBaseChartHom X.1 X.2 V a :=
-  (baseRingHom A B hA X.1 X.2 a).2 mm.op
+    {U V : SmallEtale B (Spec (.of A)) hA X.obj} (mm : V ⟶ U) (a : A) :
+    chartSectionsRestrict B (Spec (.of A)) hA X mm (specBaseChartHom X.obj X.property U a) =
+      specBaseChartHom X.obj X.property V a :=
+  (baseRingHom A B hA X.obj X.property a).property mm.op
 
 /-- A scalar of the base pulls back to itself along small-chart base change. -/
 theorem C1573.chartIdealPullbackHom_baseChartHom {X X' : AlgebraicSpaces B (Spec (.of A)) hA}
     (π : X' ⟶ X) (hπ : yoneda.relativelyRepresentable π.hom)
-    (Q : SmallEtale B (Spec (.of A)) hA X.1) (a : A) :
-    chartIdealPullbackHom B (Spec (.of A)) hA π hπ Q (specBaseChartHom X.1 X.2 Q a) =
-      specBaseChartHom X'.1 X'.2 ((smallBaseChange B (Spec (.of A)) hA π hπ).obj Q) a := by
-  have hw := Over.w (hπ.snd Q.1.hom)
-  show (Scheme.Γ.map (B.inclusion.map (hπ.snd Q.1.hom).left).op)
+    (Q : SmallEtale B (Spec (.of A)) hA X.obj) (a : A) :
+    chartIdealPullbackHom B (Spec (.of A)) hA π hπ Q (specBaseChartHom X.obj X.property Q a) =
+      specBaseChartHom X'.obj X'.property ((smallBaseChange B (Spec (.of A)) hA π hπ).obj Q) a := by
+  have hw := Over.w (hπ.snd Q.obj.hom)
+  change (Scheme.Γ.map (B.inclusion.map (hπ.snd Q.obj.hom).left).op)
       (((Scheme.ΓSpecIso (.of A)).inv ≫
         Scheme.Γ.map ((B.inclusion.map
-          ((SmallEtale.toOver B (Spec (.of A)) hA X.1).obj Q).hom).op)).hom a) =
+          ((SmallEtale.toOver B (Spec (.of A)) hA X.obj).obj Q).hom).op)).hom a) =
     ((Scheme.ΓSpecIso (.of A)).inv ≫ Scheme.Γ.map ((B.inclusion.map
-      ((SmallEtale.toOver B (Spec (.of A)) hA X'.1).obj
+      ((SmallEtale.toOver B (Spec (.of A)) hA X'.obj).obj
         ((smallBaseChange B (Spec (.of A)) hA π hπ).obj Q)).hom).op)).hom a
-  have hw' : ((SmallEtale.toOver B (Spec (.of A)) hA X'.1).obj
+  have hw' : ((SmallEtale.toOver B (Spec (.of A)) hA X'.obj).obj
       ((smallBaseChange B (Spec (.of A)) hA π hπ).obj Q)).hom =
-        (hπ.snd Q.1.hom).left ≫ ((SmallEtale.toOver B (Spec (.of A)) hA X.1).obj Q).hom := hw.symm
+        (hπ.snd Q.obj.hom).left ≫ ((SmallEtale.toOver B (Spec (.of A)) hA X.obj).obj
+            Q).hom := hw.symm
   rw [hw']
   rfl
 
 /-- **The inverse image of `I 𝒪_X` along a representable morphism is `I 𝒪_{X'}`.** -/
 theorem C1573.inverseImageIdeal_baseIdealSheaf {X X' : AlgebraicSpaces B (Spec (.of A)) hA}
     (π : X' ⟶ X) (hπ : yoneda.relativelyRepresentable π.hom) (I : Ideal A) :
-    inverseImageIdeal B (Spec (.of A)) hA π hπ (baseIdealSubmodule X.1 X.2 I) =
-      baseIdealSubmodule X'.1 X'.2 I := by
-  have hI : IsCartesianOnAffineCharts (hF := X.2) (baseIdealSubmodule X.1 X.2 I).toSheafOfModules :=
-    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B (Spec (.of A)) hA X.1 X.2 _
-      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.1) (hX := X.2) I)
-  have key : ∀ (T₁ : SmallEtale B (Spec (.of A)) hA X'.1), IsAffine (chartScheme T₁) →
-      ∀ (Q : SmallEtale B (Spec (.of A)) hA X.1), IsAffine (chartScheme Q) →
+    inverseImageIdeal B (Spec (.of A)) hA π hπ (baseIdealSubmodule X.obj X.property I) =
+      baseIdealSubmodule X'.obj X'.property I := by
+  have hI : IsCartesianOnAffineCharts (hF := X.property)
+      (baseIdealSubmodule X.obj X.property I).toSheafOfModules :=
+    isCartesianOnAffineCharts_of_isQuasicoherentOnSite B (Spec (.of A)) hA X.obj X.property _
+      (isQuasicoherentOnSite_baseIdealSubmodule (X := X.obj) (hX := X.property) I)
+  have key : ∀ (T₁ : SmallEtale B (Spec (.of A)) hA X'.obj), IsAffine (chartScheme T₁) →
+      ∀ (Q : SmallEtale B (Spec (.of A)) hA X.obj), IsAffine (chartScheme Q) →
         (T₁ ⟶ (smallBaseChange B (Spec (.of A)) hA π hπ).obj Q) →
-        (inverseImageIdeal B (Spec (.of A)) hA π hπ (baseIdealSubmodule X.1 X.2 I)).obj (op T₁) =
-          (baseIdealSubmodule X'.1 X'.2 I).obj (op T₁) := by
+        (inverseImageIdeal B (Spec (.of A)) hA π hπ
+            (baseIdealSubmodule X.obj X.property I)).obj (op T₁) =
+          (baseIdealSubmodule X'.obj X'.property I).obj (op T₁) := by
     intro T₁ hT₁ Q hQ v
     have h1 := pullbackIdealSubsheaf_obj_of_isAffine B (Spec (.of A)) hA π hπ _ hI Q hQ T₁ v hT₁
-    have h2 := chartIdeal_baseIdealSubmodule_of_isAffine (hX := X.2) I Q hQ
-    have h3 := chartIdeal_baseIdealSubmodule_of_isAffine (hX := X'.2) I T₁ hT₁
+    have h2 := chartIdeal_baseIdealSubmodule_of_isAffine (hX := X.property) I Q hQ
+    have h3 := chartIdeal_baseIdealSubmodule_of_isAffine (hX := X'.property) I T₁ hT₁
     refine h1.trans (Eq.trans ?_ h3.symm)
-    show Ideal.map (chartSectionsRestrict B (Spec (.of A)) hA X' v)
+    change Ideal.map (chartSectionsRestrict B (Spec (.of A)) hA X' v)
       (Ideal.map (chartIdealPullbackHom B (Spec (.of A)) hA π hπ Q)
-        (chartIdeal B (Spec (.of A)) hA X (baseIdealSubmodule X.1 X.2 I) Q)) = _
-    refine Stacks.Ideal.C1573.map_map_map_of_comp (specBaseChartHom X.1 X.2 Q) _ _
-      (specBaseChartHom X'.1 X'.2 T₁) (fun a => ?_) I h2
-    show chartSectionsRestrict B (Spec (.of A)) hA X' v
-      (chartIdealPullbackHom B (Spec (.of A)) hA π hπ Q (specBaseChartHom X.1 X.2 Q a)) =
-        specBaseChartHom X'.1 X'.2 T₁ a
+        (chartIdeal B (Spec (.of A)) hA X (baseIdealSubmodule X.obj X.property I) Q)) = _
+    refine Stacks.Ideal.C1573.map_map_map_of_comp (specBaseChartHom X.obj X.property Q) _ _
+      (specBaseChartHom X'.obj X'.property T₁) (fun a => ?_) I h2
+    change chartSectionsRestrict B (Spec (.of A)) hA X' v
+      (chartIdealPullbackHom B (Spec (.of A)) hA π hπ Q (specBaseChartHom X.obj X.property Q a)) =
+        specBaseChartHom X'.obj X'.property T₁ a
     rw [chartIdealPullbackHom_baseChartHom, chartSectionsRestrict_baseChartHom]
   have hle : ∀ {N₁ N₂ : (SheafOfModules.unit
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B (Spec (.of A)) hA X'.1 X'.2).O))).Submodule},
-      (∀ (T₁ : SmallEtale B (Spec (.of A)) hA X'.1), IsAffine (chartScheme T₁) →
-        ∀ (Q : SmallEtale B (Spec (.of A)) hA X.1), IsAffine (chartScheme Q) →
+        (smallEtaleRingedSite B (Spec (.of A)) hA X'.obj X'.property).O))).Submodule},
+      (∀ (T₁ : SmallEtale B (Spec (.of A)) hA X'.obj), IsAffine (chartScheme T₁) →
+        ∀ (Q : SmallEtale B (Spec (.of A)) hA X.obj), IsAffine (chartScheme Q) →
           (T₁ ⟶ (smallBaseChange B (Spec (.of A)) hA π hπ).obj Q) →
           N₁.obj (op T₁) = N₂.obj (op T₁)) → N₁ ≤ N₂ := by
     intro N₁ N₂ h U s hs

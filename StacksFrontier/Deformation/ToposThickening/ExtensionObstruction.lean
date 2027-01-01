@@ -44,15 +44,15 @@ one made by `obstructionExtension`.
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits TensorProduct
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (pushforwardCommRingFunctor)
 
 universe v u w v' u' w' e
 
 namespace Deformation.ToposThickening
 
-variable {X : RingedTopos.{v, u, w}}
-  {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}}
+  {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
@@ -67,11 +67,8 @@ private noncomputable def idealTensorUnit (D : TwoExtensions i)
     (M : SheafOfModules.{w'}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj X.O)))
     (V : Y.Cᵒᵖ) (a : D.thickening.I.val.obj V) (y : M.val.obj V) :=
-  ((PresheafOfModules.sheafificationAdjunction
-    (R := Stacks.SheafOfModules.Tensor.ringSheaf
-      ((pushforwardCommRingFunctor i.toToposHom).obj X.O))
-    (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf ((pushforwardCommRingFunctor i.toToposHom).obj
-      X.O)).obj)).unit.app
+  ((Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+    ((pushforwardCommRingFunctor i.toToposHom).obj X.O)).unit.app
     (PresheafOfModules.tensorObj D.thickening.I.val M.val)).app V
     (a ⊗ₜ[((pushforwardCommRingFunctor i.toToposHom).obj X.O).obj.obj V] y)
 
@@ -87,7 +84,7 @@ private lemma sheafModule_hom_app_congr {C : Type*} [Category C] {J : Grothendie
 section of the first quotient by a section of the square-zero ideal. -/
 private noncomputable def differenceIdealLift (D : TwoExtensions i) (V : Y.Cᵒᵖ)
     (a : D.thickening.I.val.obj V) (y : D.F.val.obj V) : D.K.val.obj V :=
-  D.firstActionMap.1.val.app V (idealTensorUnit D D.F V a y)
+  D.firstActionMap.val.val.app V (idealTensorUnit D D.F V a y)
 
 /-- Multiplying a section of the twisted pullback by a section of the square-zero ideal lands in
 the image of the kernel of the first extension. -/
@@ -115,7 +112,7 @@ private lemma difference_smul_eq_relation
   · rw [(p.val.app V).hom.map_smul]
     have hp : p.val.app V (j.val.app V k) = D.firstExtension.f.val.app V k :=
       sheafModule_hom_app_congr hjp V k
-    exact ((D.firstActionMap.2 V a (p.val.app V x)).symm).trans hp.symm
+    exact ((D.firstActionMap.property V a (p.val.app V x)).symm).trans hp.symm
   · rw [(s.val.app V).hom.map_smul]
     have hs : s.val.app V (j.val.app V k) =
         D.secondExtension.f.val.app V (D.kernelMap.val.app V k) :=
@@ -125,8 +122,8 @@ private lemma difference_smul_eq_relation
         D.secondExtension.g.val.app V (s.val.app V x) :=
       sheafModule_hom_app_congr hps V x
     have hc := (h V a (D.firstExtension.g.val.app V (p.val.app V x))).trans
-        (congrArg (fun z => D.secondActionMap.1.val.app V (idealTensorUnit D D.G V a z)) he)
-    exact ((D.secondActionMap.2 V a (s.val.app V x)).symm).trans
+        (congrArg (fun z => D.secondActionMap.val.val.app V (idealTensorUnit D D.G V a z)) he)
+    exact ((D.secondActionMap.property V a (s.val.app V x)).symm).trans
       (congrArg (fun z => D.secondExtension.f.val.app V z) hc.symm)
 
 /-- Multiplication by a section of the square-zero ideal kills the image in the difference

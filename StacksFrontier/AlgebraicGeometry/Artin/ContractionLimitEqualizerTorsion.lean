@@ -73,7 +73,7 @@ theorem exists_forall_evalₐ_mem_of_eq_sup_pow {J : ℕ → Ideal A}
       evalₐ I n x = Ideal.Quotient.mk (I ^ n) a := by
   have step : ∀ k (c : J (n + k)), ∃ c' : J (n + k + 1), (c : A) - c' ∈ I ^ (n + k) := by
     intro k c
-    have hc : (c : A) ∈ J (n + k + 1) ⊔ I ^ (n + k) := hJ (n + k) ▸ c.2
+    have hc : (c : A) ∈ J (n + k + 1) ⊔ I ^ (n + k) := hJ (n + k) ▸ c.property
     rw [Submodule.mem_sup] at hc
     obtain ⟨y, hy, z, hz, hyz⟩ := hc
     exact ⟨⟨y, hy⟩, by rwa [← hyz, add_sub_cancel_left]⟩
@@ -86,7 +86,7 @@ theorem exists_forall_evalₐ_mem_of_eq_sup_pow {J : ℕ → Ideal A}
     exact Ideal.pow_le_pow_right (by omega) (hg k))
   refine ⟨mk I A f, fun m => ?_, ?_⟩
   · rw [evalₐ_mk]
-    exact Ideal.mem_map_of_mem _ (antitone_of_eq_sup_pow hJ (by omega : m ≤ n + m) (g m).2)
+    exact Ideal.mem_map_of_mem _ (antitone_of_eq_sup_pow hJ (by omega : m ≤ n + m) (g m).property)
   · rw [evalₐ_mk, Ideal.Quotient.eq]
     have h0 : ∀ d, (g 0 : A) - g d ∈ I ^ n := by
       intro d
@@ -413,10 +413,10 @@ theorem appTop_eq_zero_of_forall_evalₐ_mem
         (Scheme.ΓSpecIso (.of (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))).inv
           (algebraMap _ _ a) :=
       Scheme.appTop_specMap_comp_isoSpec_inv_apply _ _ a
-    show _ = ((BigFppfOver.toScheme B S hS).map (g ≫ adicCompletionObjHom B S hS V I)).appTop a
+    change _ = ((BigFppfOver.toScheme B S hS).map (g ≫ adicCompletionObjHom B S hS V I)).appTop a
     rw [Functor.map_comp, Scheme.Hom.comp_appTop, CommRingCat.comp_apply, e]
     rfl
-  show ψ x = 0
+  change ψ x = 0
   rw [AdicCompletion.map_eq_map_algebraMap_of_evalₐ_eq ψ (n := n)
     (fun a ha => (hψ a).trans (RingHom.mem_ker.mp (hn ha))) hcx.symm, hψ]
   exact hJn hc
@@ -462,11 +462,11 @@ theorem _root_.AlgebraicGeometry.Scheme.comp_specMap_eval₂_eq_iff {Y : Scheme.
   ext1
   refine Polynomial.ringHom_ext (fun a => ?_) ?_
   · simp only [RingHom.comp_apply, CommRingCat.hom_comp]
-    show (h ≫ _).appTop ((Scheme.ΓSpecIso (.of (Polynomial A))).inv _) =
+    change (h ≫ _).appTop ((Scheme.ΓSpecIso (.of (Polynomial A))).inv _) =
       (h ≫ _).appTop ((Scheme.ΓSpecIso (.of (Polynomial A))).inv _)
     rw [key, key, Polynomial.eval₂_C, Polynomial.eval₂_C]
   · simp only [RingHom.comp_apply, CommRingCat.hom_comp]
-    show (h ≫ _).appTop ((Scheme.ΓSpecIso (.of (Polynomial A))).inv _) =
+    change (h ≫ _).appTop ((Scheme.ΓSpecIso (.of (Polynomial A))).inv _) =
       (h ≫ _).appTop ((Scheme.ΓSpecIso (.of (Polynomial A))).inv _)
     rw [key, key, Polynomial.eval₂_X, Polynomial.eval₂_X, hc, map_zero, map_zero]
 
@@ -543,6 +543,16 @@ end AffineLine
 
 
 /-! ### Torsion of the formal functions vanishing on the equalizer -/
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_ContractionLimitEqualizerTorsion :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_ContractionLimitEqualizerTorsion
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 section Torsion
 
@@ -636,7 +646,7 @@ theorem pullback_fst_comp_adicCompletionObjToAffineLine_eq
         (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤))) M.asIdeal := by
       have := AdicCompletion.isAdicComplete_self I (Ideal.fg_of_isNoetherianRing I)
       exact Ideal.map_le_iff_le_comap.mp
-        ((IsAdicComplete.le_jacobson_bot _).trans (sInf_le ⟨bot_le, hMmax⟩))
+        ((IsAdicComplete.le_jacobson _).trans (Ring.jacobson_le_of_isMaximal M.asIdeal))
     have hmem : (BigFppfOver.toScheme B S hS).map (adicCompletionObjHom B S hS V I) M ∈
         ((BigFppfOver.toScheme B S hS).obj V).zeroLocus
           (I : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)) :=
@@ -644,7 +654,7 @@ theorem pullback_fst_comp_adicCompletionObjToAffineLine_eq
         (I : Set Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))
         (Spec.map (CommRingCat.ofHom (algebraMap Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)
           (AdicCompletion I Γ((BigFppfOver.toScheme B S hS).obj V, ⊤)))) M)).mpr hIM
-    show pointsMap B S hS Y p (pointsMap B S hS _ (pullback.snd _ p) c) ∈ Z
+    change pointsMap B S hS Y p (pointsMap B S hS _ (pullback.snd _ p) c) ∈ Z
     rw [← Function.comp_apply (f := pointsMap B S hS Y p), ← pointsMap_comp,
       ← pullback.condition, pointsMap_comp, Function.comp_apply, hTI,
       pointsToScheme_pointsMap_yoneda, hcM]
@@ -664,7 +674,7 @@ theorem pullback_fst_comp_adicCompletionObjToAffineLine_eq
     ext Zo s
     obtain ⟨Zo⟩ := Zo
     obtain ⟨⟨y⟩, hy⟩ := s
-    show ULift.up ((pullback.fst (yoneda.map (adicCompletionObjHom B S hS V I)) p).app (op Zo) y ≫
+    change ULift.up ((pullback.fst (yoneda.map (adicCompletionObjHom B S hS V I)) p).app (op Zo) y ≫
         adicCompletionObjToAffineLine V I x) =
       ULift.up ((pullback.fst (yoneda.map (adicCompletionObjHom B S hS V I)) p).app (op Zo) y ≫
         adicCompletionObjToAffineLine V I 0)
@@ -680,7 +690,7 @@ theorem pullback_fst_comp_adicCompletionObjToAffineLine_eq
     refine Scheme.Cover.hom_ext ((BigFppfOver.toScheme B S hS).obj Zo).affineCover _ _
       fun i => ?_
     let Ui : BigFppfOver B S hS := BigFppfOver.mk B S hS
-      (B.contains_of_mono (((BigFppfOver.toScheme B S hS).obj Zo).affineCover.f i) Zo.left.2)
+      (B.contains_of_mono (((BigFppfOver.toScheme B S hS).obj Zo).affineCover.f i) Zo.left.property)
       (((BigFppfOver.toScheme B S hS).obj Zo).affineCover.f i ≫ B.inclusion.map Zo.hom)
     let ui : Ui ⟶ Zo :=
       Over.homMk (ObjectProperty.homMk (((BigFppfOver.toScheme B S hS).obj Zo).affineCover.f i))
@@ -748,7 +758,7 @@ theorem mem_openSubspaceOfPoints_compl_of_forall_not_mem {U : BigFppfOver B S hS
   obtain ⟨z, rfl⟩ := (schemePointsHomeomorph B S hS U).symm.surjective w
   have hy : yonedaEquiv.symm t = yoneda.map t := by
     rw [Equiv.symm_apply_eq, yonedaEquiv_yoneda_map]
-  show _ ∉ Z
+  change _ ∉ Z
   rw [hy, schemePointsHomeomorph_symm_naturality]
   intro hz
   rw [hTI, ← schemePointsHomeomorph_apply, Homeomorph.apply_symm_apply] at hz
@@ -900,7 +910,7 @@ theorem exists_finset_torsion_iff_of_isProper
     simp only [Jh, Ideal.mem_iInf, Ideal.mem_comap]
     rfl
   obtain ⟨gens, hgens⟩ := (inferInstance : IsNoetherianRing Â).noetherian Jh
-  have hgJ : ∀ g : gens, (g : Â) ∈ Jh := fun g => hgens ▸ Submodule.subset_span g.2
+  have hgJ : ∀ g : gens, (g : Â) ∈ Jh := fun g => hgens ▸ Submodule.subset_span g.property
   -- each generator comes from a torsion element of `A`
   have htors : ∀ g : gens, ∃ a : Γ((BigFppfOver.toScheme B S hS).obj V, ⊤),
       (∃ N, ∀ b ∈ I ^ N, b * a = 0) ∧ algebraMap _ Â a = g := by

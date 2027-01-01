@@ -99,7 +99,7 @@ diagonal; it is `T^*` in the decomposition `T' ×_T T' = Δ(T') ⨿ T^*` of Stac
 
 Only separatedness is required, because all the open set asks for is that the range of the
 diagonal be closed. -/
-def offDiagonal [IsSeparated f] : (pullback f f).Opens :=
+noncomputable def offDiagonal [IsSeparated f] : (pullback f f).Opens :=
   ⟨(Set.range (pullback.diagonal f).base)ᶜ,
     (pullback.diagonal f).isClosedEmbedding.isClosed_range.isOpen_compl⟩
 

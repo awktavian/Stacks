@@ -44,8 +44,7 @@ namespace AlgebraicGeometry.ProEtale
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance] hasSheafify_proetale_addCommGrpCat_succ
-  isGrothendieckAbelian_proetale_ab_succ enoughInjectives_proetale_ab_succ
+attribute [local instance] isGrothendieckAbelian_proetale_ab_succ enoughInjectives_proetale_ab_succ
 
 /-- The category of sheaves of `AddCommGrpCat.{u + 1}` on the small étale site of `X` is a
 Grothendieck abelian category. -/
@@ -122,7 +121,7 @@ theorem isIso_proetaleAbelianDerivedBaseChange_app_epsilon_iff
     (epsilonInverseImage.{u, 0} X) (epsilonInverseImage.{u, 0} X')
     (epsilonInverseImage.{u, 0} Y) (epsilonInverseImage.{u, 0} Y')
     (inv (epsilonInverseImageSquareInv g')) (epsilonInverseImageSquare g)
-    (epsilonDirectImageComparison f).natTrans (inv (epsilonDirectImageComparison f').natTrans)
+    (epsilonDirectImageComparison f) (inv (epsilonDirectImageComparison f'))
     (epsilon_baseChange_cube f g g' f' h) I
     (isIso_etaleAbelianDerivedDirectImageUnit_app_of_injective f I n)
     (isIso_proetaleAbelianDerivedDirectImageUnit_app_epsilon f I n) t

@@ -86,15 +86,6 @@ universe u d
 
 namespace AlgebraicGeometry.ComplexAndDivisorSituation
 
-/-- Sheaves of modules on a ringed space form an abelian category, restated at the `OXMod`
-spelling of the structure sheaf that Situation 0F8S is written in.  Instance search finds
-`SheafOfModules.instAbelian` at this spelling in isolation but stops once the décalage files are
-in scope, which the imports above bring in; this is the same restatement, for the same reason, as
-the ones in `StacksFrontier.Algebra.Category.ModuleCat.Sheaf.EtaSheafPullbackDerived` and
-`StacksFrontier.AlgebraicGeometry.Divisors.EtaDerivedPullbackComparison`. -/
-instance abelianOXMod (W : RingedSpace.{u, u}) : Abelian (OXMod.{u, u} W) :=
-  SheafOfModules.instAbelian _
-
 /-- The perfect object of a triple as in Situation 0F8S, carried from the situation's own model of
 the derived category of `𝒪_X`-modules to the standard model, by the canonical equivalence of two
 localizations at the quasi-isomorphisms.  This is the transport already performed inside

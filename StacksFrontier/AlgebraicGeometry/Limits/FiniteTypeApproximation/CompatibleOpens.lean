@@ -121,7 +121,7 @@ lemma hom_ext_of_le_compatibleOpens [IsCofiltered J] {s : Cone D} (d : ι)
     rw [← hU d j₀]
     change (c.π.app j₀).base (γ.base x) ∈ V d j₀
     rw [← Scheme.Hom.comp_apply, hγ j₀, Scheme.Hom.comp_apply]
-    exact hWj x.2
+    exact hWj x.property
   have hfac : ∀ (γ : W.toScheme ⟶ c.pt) (hγ : ∀ j, γ ≫ c.π.app j = W.ι ≫ s.π.app j),
       IsOpenImmersion.lift (U d).ι γ (hrange γ hγ) ≫ (U d).ι = γ := fun _ _ ↦
     IsOpenImmersion.lift_fac _ _ _

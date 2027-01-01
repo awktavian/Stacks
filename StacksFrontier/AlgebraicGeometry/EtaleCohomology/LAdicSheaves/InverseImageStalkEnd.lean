@@ -63,7 +63,7 @@ public theorem finiteLevelStalkEnd_inverseImageFiniteLevelStalkIso_hom (F : LAdi
       (inverseImageFiniteLevelStalkIso B f F x n).hom ≫
         finiteLevelStalkEnd B Y ℓ F (a.mapHom (B.inclusion.map f)) n :=
   let : HasProducts.{u} (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1)))) :=
-    fun _ => ModuleCat.hasLimitsOfShape
+    ⟨fun _ => ModuleCat.hasLimitsOfShape⟩
   geometricPointStalkMap_comp_etaleStalkSmallEtalePullObjIso_hom B f x _ a (F.level n)
 
 /-- **The ℓ-adic stalks of `f⁻¹F` and of `F` intertwine the actions of an endomorphism of the
@@ -74,7 +74,7 @@ public theorem inverseImageStalkEquiv_stalkEnd (F : LAdicSheaf B Y ℓ) (x : Geo
       LAdicSheaf.stalkEnd B Y ℓ F (a.mapHom (B.inclusion.map f))
         (inverseImageStalkEquiv B f F x v) :=
   Subtype.ext (funext fun n => ConcreteCategory.congr_hom
-    (finiteLevelStalkEnd_inverseImageFiniteLevelStalkIso_hom B f F x a n) (v.1 n))
+    (finiteLevelStalkEnd_inverseImageFiniteLevelStalkIso_hom B f F x a n) (v.val n))
 
 /-- The same, as an identity of `ℤ_ℓ`-linear maps. -/
 public theorem inverseImageStalkEquiv_comp_stalkEnd (F : LAdicSheaf B Y ℓ)

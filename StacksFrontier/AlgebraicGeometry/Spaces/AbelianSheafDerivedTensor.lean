@@ -56,7 +56,11 @@ Two links are supplied by a term rather than by `inferInstance`, and both are de
   `CategoryTheory.Sheaf.isColimitSheafifyCocone` say. Mathlib already derives
   `HasColimitsOfShape K (Sheaf J D)` from `HasColimitsOfShape K D` by exactly that cocone, but
   instance search does not reach it here — the goal is reported as a budget timeout, not as a
-  failure — whereas writing the cocone down takes about a second.
+  failure — whereas writing the cocone down takes about a second. The cocone is stated as the
+  instance `Stacks.Cohomology.hasColimitsOfShape_discrete_abelianSheaves` for each discrete shape,
+  and `HasCoproducts` is read off it. `HasCoproducts` is a class, and an instance of it alone is
+  not enough: with only it, the discrete colimits that
+  `Stacks.Cohomology.hasTensor_abelianSheaves` asks for time out at 20000 heartbeats.
 * `Stacks.Cohomology.isMonoidal_W_addCommGrpCat` names
   `CategoryTheory.GrothendieckTopology.W.monoidal` at `AddCommGrpCat`. Left to search, that
   instance is reached from `CategoryTheory.Sheaf.monoidalCategory`, and whether it is reached
@@ -107,6 +111,10 @@ hypothesis of `Stacks.Cohomology.derivedMonoidalAbelianSheaves` below is availab
 * [Stacks Project, Section 0FKU](https://stacks.math.columbia.edu/tag/0FKU)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory TopologicalSpace
@@ -150,14 +158,19 @@ section Site
 variable {C : Type u} [SmallCategory.{u} C] (J : GrothendieckTopology C)
   [HasSheafify J AddCommGrpCat.{u}]
 
-/-- **The abelian sheaves on a site have all coproducts indexed by a type in the lowest
+/-- **The abelian sheaves on a site have the coproducts indexed by a type in the lowest
 universe.** The coproduct is the sheafification of the coproduct of the underlying presheaves,
 which is a colimit because sheafification is a left adjoint and the counit of the sheafification
 adjunction is an isomorphism. -/
-instance hasCoproducts_abelianSheaves : HasCoproducts.{0} (Sheaf J AddCommGrpCat.{u}) := fun _ =>
+instance hasColimitsOfShape_discrete_abelianSheaves (K : Type) :
+    HasColimitsOfShape (Discrete K) (Sheaf J AddCommGrpCat.{u}) :=
   ⟨fun _ => HasColimit.mk
     ⟨Sheaf.sheafifyCocone (colimit.cocone _),
       Sheaf.isColimitSheafifyCocone _ (colimit.isColimit _)⟩⟩
+
+/-- **The abelian sheaves on a site have all coproducts indexed by a type in the lowest
+universe**, by `Stacks.Cohomology.hasColimitsOfShape_discrete_abelianSheaves`. -/
+instance hasCoproducts_abelianSheaves : HasCoproducts.{0} (Sheaf J AddCommGrpCat.{u}) where
 
 /-- **Tensoring a presheaf of abelian groups with a fixed one has an enriched hom**, in both of
 the forms the monoidal structure on sheaves consumes. Both are limits in `AddCommGrpCat`, which

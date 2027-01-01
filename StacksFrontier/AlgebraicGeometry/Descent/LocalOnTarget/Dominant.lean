@@ -28,7 +28,7 @@ For the fpqc statement the remaining hypothesis of the criterion
 `Stacks.Descent.isLocalAtTarget_fpqcPrecoverage` is stability under flat base change, and this is
 where quasi-compactness is used: a flat morphism lifts generalizations, and a generizing base
 change of a *quasi-compact* dominant morphism is dominant
-(`AlgebraicGeometry.isDominant_pullback_snd_of_liftsGeneralizations`).
+(`AlgebraicGeometry.isDominant_pullback_snd_of_generalizingMap`).
 
 The fppf statement does not go through that criterion at all. Both directions are visible
 directly on underlying spaces once the range of a base change is identified with a preimage
@@ -75,8 +75,7 @@ instance quasiCompact_isDominant_isStableUnderFlatBaseChange :
       have _ : IsDominant g := hg.2
       rw [← MorphismProperty.cancel_left_of_respectsIso (P := @IsDominant) pb.isoPullback.inv,
         pb.isoPullback_inv_snd]
-      exact isDominant_pullback_snd_of_liftsGeneralizations g q
-        ((liftsGeneralizations_iff_generalizingMap q).2 (Flat.generalizingMap q))
+      exact isDominant_pullback_snd_of_generalizingMap g q (Flat.generalizingMap q)
 
 /-- **Stacks Project, Tag 0H8H.** Being quasi-compact and dominant is fpqc local on the base. -/
 @[stacks 0H8H, sga "3 VIB 2.1.2" "qc+dominant example", sga "4 IV 8.5.5"]

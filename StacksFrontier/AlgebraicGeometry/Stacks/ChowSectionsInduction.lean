@@ -159,7 +159,7 @@ theorem exists_glued_section_of_iso {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
       algebraicSpaceStackMap.{u, w} B S hS hV.1 hU₁.1 (Subfunctor.homOfLe hVU₁) ≫ x₁) :
     ∃ (Y'' : AlgebraicSpaces B S hS) (bl : Y'' ⟶ ⟨Y', hY'⟩),
       Space.IsAdmissibleBlowup B S hS ⟨V, hV⟩ bl ∧
-      ∃ (Z : Subfunctor Y''.1) (hZ : Space.IsOpenSubspace B S hS Z)
+      ∃ (Z : Subfunctor Y''.obj) (hZ : Space.IsOpenSubspace B S hS Z)
         (hZ₀ : U₀.preimage bl.hom ≤ Z) (_ : U₁.preimage bl.hom ≤ Z),
         Set.range (Space.pointsMap B S hS Z.toFunctor Z.ι) =
           Set.range (Space.pointsMap B S hS (U₀.preimage bl.hom).toFunctor
@@ -169,10 +169,10 @@ theorem exists_glued_section_of_iso {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
         ∃ G : algebraicSpaceStack.{u, w} B S hS Z.toFunctor hZ.1 ⟶ 𝒳,
           Nonempty (G ≫ f ≅ algebraicSpaceStackMap.{u, w} B S hS hZ.1 hY (Z.ι ≫ bl.hom ≫ p)) ∧
           Nonempty (algebraicSpaceStackMap.{u, w} B S hS
-              (Space.isOpenSubspace_preimage B S hS bl.hom U₀ hY' Y''.2 hU₀).1 hZ.1
+              (Space.isOpenSubspace_preimage B S hS bl.hom U₀ hY' Y''.property hU₀).1 hZ.1
               (Subfunctor.homOfLe hZ₀) ≫ G ≅
             algebraicSpaceStackMap.{u, w} B S hS
-              (Space.isOpenSubspace_preimage B S hS bl.hom U₀ hY' Y''.2 hU₀).1 hU₀.1
+              (Space.isOpenSubspace_preimage B S hS bl.hom U₀ hY' Y''.property hU₀).1 hU₀.1
               (U₀.fromPreimage bl.hom) ≫ x₀) := by
   obtain ⟨e₀⟩ := ex₀
   obtain ⟨e₁⟩ := ex₁
@@ -196,25 +196,27 @@ theorem exists_glued_section_of_iso {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
   obtain ⟨Y'', bl, hbl, ⟨Ψ⟩⟩ := exists_isAdmissibleBlowup_iso_of_iso hY f hf hY' hY'qc hY'qs p
     (U₀ ⊓ U₁) V hInt hV hIntqc hVqc hVInt xa xb ea eb ψ
   have hblp : Space.IsProper B S hS bl.hom := hbl.isProper
-  have hY''qc : Space.IsQuasiCompactSpace B S hS Y''.1 :=
+  have hY''qc : Space.IsQuasiCompactSpace B S hS Y''.obj :=
     Space.isQuasiCompactSpace_source_of_isQuasiCompact B S hS hY' hY'qc hblp.2.1.2
-  have hY''qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y''.1 :=
-    Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal Y''.2 hY'qs
+  have hY''qs : Space.IsAbsolutelyQuasiSeparated B S hS B.contains_terminal Y''.obj :=
+    Space.isAbsolutelyQuasiSeparated_of_isQuasiSeparated B S hS B.contains_terminal
+      Y''.property hY'qs
       (Space.isQuasiSeparated_of_isSeparated B S hS hblp.1)
   have hpre : ∀ {O : Subfunctor Y'}, Space.IsOpenSubspace B S hS O →
       Space.IsOpenSubspace B S hS (O.preimage bl.hom) := fun hO =>
-    Space.isOpenSubspace_preimage B S hS bl.hom _ hY' Y''.2 hO
+    Space.isOpenSubspace_preimage B S hS bl.hom _ hY' Y''.property hO
   have hpreqc : ∀ {O : Subfunctor Y'} (hO : Space.IsOpenSubspace B S hS O),
       Space.IsQuasiCompactSpace B S hS O.toFunctor →
       Space.IsQuasiCompactSpace B S hS (O.preimage bl.hom).toFunctor := fun hO hOqc =>
-    Space.isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS hY' Y''.2 bl.hom hblp.2.1.2 hO
+    Space.isQuasiCompactSpace_preimage_of_isQuasiCompact B S hS hY' Y''.property bl.hom
+      hblp.2.1.2 hO
       hOqc
-  obtain ⟨Z, hZ, hZ₀, hZ₁, hZrange⟩ := Space.exists_openSubspace_range_eq_union B S hS Y''.2
+  obtain ⟨Z, hZ, hZ₀, hZ₁, hZrange⟩ := Space.exists_openSubspace_range_eq_union B S hS Y''.property
     (hpre hU₀) (hpre hU₁)
   let x₀' := algebraicSpaceStackMap.{u, w} B S hS (hpre hU₀).1 hU₀.1 (U₀.fromPreimage bl.hom) ≫ x₀
   let x₁' := algebraicSpaceStackMap.{u, w} B S hS (hpre hU₁).1 hU₁.1 (U₁.fromPreimage bl.hom) ≫
     x₁
-  have hInt'' := (Space.isOpenSubspace_inf B S hS Y''.2 _ _ (hpre hU₀) (hpre hU₁)).1
+  have hInt'' := (Space.isOpenSubspace_inf B S hS Y''.property _ _ (hpre hU₀) (hpre hU₁)).1
   have hk₀ : (Subfunctor.homOfLe inf_le_left ≫ U₀.fromPreimage bl.hom :
       (U₀.preimage bl.hom ⊓ U₁.preimage bl.hom).toFunctor ⟶ U₀.toFunctor) =
       (U₀ ⊓ U₁).fromPreimage bl.hom ≫ Subfunctor.homOfLe inf_le_left := rfl
@@ -229,12 +231,12 @@ theorem exists_glued_section_of_iso {Y' : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
         hInt'' (hpre hU₀).1 hInt.1 hU₀.1 _ _ _ _ hk₀)) ≪≫ α_ _ _ _ ≪≫ Ψ ≪≫ (α_ _ _ _).symm ≪≫
       eqToIso (congrArg (· ≫ x₁) (algebraicSpaceStackMap_comp_eq_of_eq
         hInt'' hInt.1 (hpre hU₁).1 hU₁.1 _ _ _ _ hk₁.symm)) ≪≫ α_ _ _ _
-  obtain ⟨G, ⟨i₀⟩, ⟨i₁⟩⟩ := exists_hom_of_two_le Y''.2 hZ (hpre hU₀) (hpre hU₁) hZ₀ hZ₁
+  obtain ⟨G, ⟨i₀⟩, ⟨i₁⟩⟩ := exists_hom_of_two_le Y''.property hZ (hpre hU₀) (hpre hU₁) hZ₀ hZ₁
     hZrange.subset x₀' x₁' ψ'
-  have e₀' := pullbackSectionIso f hY' Y''.2 p bl.hom hU₀ x₀ e₀
-  have e₁' := pullbackSectionIso f hY' Y''.2 p bl.hom hU₁ x₁ e₁
+  have e₀' := pullbackSectionIso f hY' Y''.property p bl.hom hU₀ x₀ e₀
+  have e₁' := pullbackSectionIso f hY' Y''.property p bl.hom hU₁ x₁ e₁
   have eG : G ≫ f ≅ algebraicSpaceStackMap.{u, w} B S hS hZ.1 hY (Z.ι ≫ bl.hom ≫ p) := by
-    refine eqToIso (eq_of_restrict_two_le Y''.2 hY hZ (hpre hU₀) (hpre hU₁) hZ₀ hZ₁
+    refine eqToIso (eq_of_restrict_two_le Y''.property hY hZ (hpre hU₀) (hpre hU₁) hZ₀ hZ₁
       hZrange.subset _ _ ?_ ?_)
     · exact (α_ _ _ _).symm ≪≫ whiskerRightIso i₀ f ≪≫ e₀' ≪≫ eqToIso
         ((congrArg _ (by rw [← Subfunctor.homOfLe_ι hZ₀]; simp only [Category.assoc])).trans

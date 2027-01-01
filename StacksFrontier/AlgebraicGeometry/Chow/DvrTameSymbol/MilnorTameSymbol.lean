@@ -283,7 +283,7 @@ theorem dvrMilnorTensorMap_mem_milnorKShiftGrading (hϖ : Irreducible ϖ) (n : �
       obtain ⟨r, rfl⟩ := hx
       have hr : dvrMilnorTensorMap (F := F) hϖ ((Algebra.linearMap ℤ (MilnorKTensorAlgebra F)) r) =
           r • (1 : MilnorKShift (ResidueField A)) := by
-        show dvrMilnorTensorMap (F := F) hϖ (algebraMap ℤ (MilnorKTensorAlgebra F) r) = _
+        change dvrMilnorTensorMap (F := F) hϖ (algebraMap ℤ (MilnorKTensorAlgebra F) r) = _
         rw [AlgHom.commutes, Algebra.algebraMap_eq_smul_one]
       rw [hr]
       exact zsmul_mem one_mem_milnorKShiftGrading _
@@ -338,7 +338,7 @@ fraction field F and residue field κ, constructed as in Section 42.5"]
 def dvrMilnorTameSymbol (hϖ : Irreducible ϖ) (i : ℕ) :
     MilnorKTheory F (i + 1) →+ MilnorKTheory (ResidueField A) i where
   toFun y := ⟨MilnorKShift.shift (dvrMilnorShiftMap (F := F) hϖ (y : MilnorKRing F)),
-    dvrMilnorShiftMap_shift_mem hϖ i y.2⟩
+    dvrMilnorShiftMap_shift_mem hϖ i y.property⟩
   map_zero' := Subtype.ext (by
     change MilnorKShift.shift (dvrMilnorShiftMap (F := F) hϖ 0) = 0
     rw [map_zero, MilnorKShift.shift_zero])
@@ -403,7 +403,7 @@ theorem dvrMilnorShiftMap_unitSymbolProd (hϖ : Irreducible ϖ) (l : List Aˣ) :
       MilnorKShift.mk (residueSymbolProd A l) 0 := by
   induction l with
   | nil =>
-      show dvrMilnorShiftMap (F := F) hϖ 1 = _
+      change dvrMilnorShiftMap (F := F) hϖ 1 = _
       rw [map_one]
       rfl
   | cons w l ih =>

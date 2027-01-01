@@ -150,10 +150,10 @@ theorem localGeneratorMap_generator {U V : Opens X.carrier} (h : V ≤ U)
     localGeneratorMap L L' h s t b (L.val.restrictₛₗ (homOfLE h).op s.val) =
       b • L'.val.restrictₛₗ (homOfLE h).op t.val := by
   have hS : generatorLinearEquiv L h s 1 = L.val.restrictₛₗ (homOfLE h).op s.val := by
-    show (1 : (structureSheaf X.sheaf).obj.obj (op V)) •
+    change (1 : (structureSheaf X.sheaf).obj.obj (op V)) •
       L.val.restrictₛₗ (homOfLE h).op s.val = _
     rw [one_smul]
-  show (generatorLinearEquiv L' h t)
+  change (generatorLinearEquiv L' h t)
       ((LinearMap.mulRight ((structureSheaf X.sheaf).obj.obj (op V)) b)
         ((generatorLinearEquiv L h s).symm (L.val.restrictₛₗ (homOfLE h).op s.val))) =
     b • L'.val.restrictₛₗ (homOfLE h).op t.val
@@ -208,7 +208,7 @@ theorem localGeneratorMap_restrict_apply {U V : Opens X.carrier} (h : V ≤ U)
   have e2 : L.val.map (homOfLE h).op (r • s.val) =
       ((structureSheaf X.sheaf).obj.map (homOfLE h).op r) • (generatorRestrict L h s).val :=
     L.val.map_smul _ _ _
-  show L'.val.map (homOfLE h).op
+  change L'.val.map (homOfLE h).op
       (localGeneratorMap L L' (le_rfl : U ≤ U) s t b (r • s.val)) =
     localGeneratorMap L L' (le_rfl : V ≤ V) (generatorRestrict L h s)
       (generatorRestrict L' h t) ((structureSheaf X.sheaf).obj.map (homOfLE h).op b)
@@ -252,7 +252,7 @@ abbrev NormMapChartsIn (f : X ⟶ Y) (L L' : X.Modules) (U : Y.Opens) :=
 /-- The charts inside any target open cover it. -/
 theorem normMapCharts_cover (f : X ⟶ Y) (L L' : X.Modules)
     (hL : HasTrivializingTargetCover f L) (hL' : HasTrivializingTargetCover f L')
-    (U : Y.Opens) : U ≤ iSup (fun c : NormMapChartsIn f L L' U => c.1.1) := by
+    (U : Y.Opens) : U ≤ iSup (fun c : NormMapChartsIn f L L' U => c.val.1) := by
   intro y hy
   obtain ⟨V₁, hy₁, ⟨s₁⟩⟩ := exists_generatorSections_near_point f L hL y
   obtain ⟨V₂, hy₂, ⟨t₂⟩⟩ := exists_generatorSections_near_point f L' hL' y
@@ -391,8 +391,9 @@ theorem normSections_ext (U : Y.Opens) (a b : (normInvertible f N L').val.obj (o
         (normInvertible f N L').val.map (homOfLE hc).op b) : a = b := by
   let F : TopCat.Sheaf AddCommGrpCat Y :=
     ⟨(normInvertible f N L').val.presheaf, (normInvertible f N L').isSheaf⟩
-  exact F.eq_of_locally_eq' (fun c : NormMapChartsIn f L L' U => c.1.1) U
-    (fun c => homOfLE c.2) (normMapCharts_cover f L L' hL hL' U) a b fun c => h c.1 c.2
+  exact F.eq_of_locally_eq' (fun c : NormMapChartsIn f L L' U => c.val.1) U
+    (fun c =>
+        homOfLE c.property) (normMapCharts_cover f L L' hL hL' U) a b fun c => h c.val c.property
 
 /-- The unique section of the norm of `L'` whose restriction to every chart is given by that
 chart's local norm map. -/
@@ -405,31 +406,32 @@ theorem existsUnique_normSection (U : Y.Opens) (m : (normInvertible f N L).val.o
   let F : TopCat.Sheaf AddCommGrpCat Y :=
     ⟨(normInvertible f N L').val.presheaf, (normInvertible f N L').isSheaf⟩
   have hc : TopCat.Presheaf.IsCompatible F.obj
-      (fun c : NormMapChartsIn f L L' U => c.1.1)
-      (fun c => normChartMap f N L L' hL hL' φ c.1
-        ((normInvertible f N L).val.map (homOfLE c.2).op m)) := by
+      (fun c : NormMapChartsIn f L L' U => c.val.1)
+      (fun c => normChartMap f N L L' hL hL' φ c.val
+        ((normInvertible f N L).val.map (homOfLE c.property).op m)) := by
     intro c e
-    set q : NormMapChart f L L' := ⟨c.1.1 ⊓ e.1.1,
-      generatorRestrict (X := X.toRingedSpace) L ((Opens.map f.base).monotone inf_le_left) c.1.2.1,
+    set q : NormMapChart f L L' := ⟨c.val.1 ⊓ e.val.1,
+      generatorRestrict (X := X.toRingedSpace) L ((Opens.map f.base).monotone inf_le_left)
+          c.val.2.1,
       generatorRestrict (X := X.toRingedSpace) L' ((Opens.map f.base).monotone inf_le_left)
-        c.1.2.2⟩ with hq
+        c.val.2.2⟩ with hq
     have hmid : (normInvertible f N L).val.map
-          (homOfLE (show q.1 ≤ c.1.1 from inf_le_left)).op
-          ((normInvertible f N L).val.map (homOfLE c.2).op m) =
+          (homOfLE (show q.1 ≤ c.val.1 from inf_le_left)).op
+          ((normInvertible f N L).val.map (homOfLE c.property).op m) =
         (normInvertible f N L).val.map
-          (homOfLE (show q.1 ≤ e.1.1 from inf_le_right)).op
-          ((normInvertible f N L).val.map (homOfLE e.2).op m) :=
-      (module_restrict_comp (normInvertible f N L) c.2
-          (show q.1 ≤ c.1.1 from inf_le_left) m).trans
-        (module_restrict_comp (normInvertible f N L) e.2
-          (show q.1 ≤ e.1.1 from inf_le_right) m).symm
-    exact (normChartMap_restrict f N L L' hL hL' φ c.1 q inf_le_left _).trans
+          (homOfLE (show q.1 ≤ e.val.1 from inf_le_right)).op
+          ((normInvertible f N L).val.map (homOfLE e.property).op m) :=
+      (module_restrict_comp (normInvertible f N L) c.property
+          (show q.1 ≤ c.val.1 from inf_le_left) m).trans
+        (module_restrict_comp (normInvertible f N L) e.property
+          (show q.1 ≤ e.val.1 from inf_le_right) m).symm
+    exact (normChartMap_restrict f N L L' hL hL' φ c.val q inf_le_left _).trans
       ((congrArg (fun z => normChartMap f N L L' hL hL' φ q z) hmid).trans
-        (normChartMap_restrict f N L L' hL hL' φ e.1 q inf_le_right _).symm)
+        (normChartMap_restrict f N L L' hL hL' φ e.val q inf_le_right _).symm)
   obtain ⟨n, hn, hu⟩ := F.existsUnique_gluing'
-    (fun c : NormMapChartsIn f L L' U => c.1.1) U (fun c => homOfLE c.2)
+    (fun c : NormMapChartsIn f L L' U => c.val.1) U (fun c => homOfLE c.property)
     (normMapCharts_cover f L L' hL hL' U) _ hc
-  exact ⟨n, fun c h => hn ⟨c, h⟩, fun n' hn' => hu n' fun c => hn' c.1 c.2⟩
+  exact ⟨n, fun c h => hn ⟨c, h⟩, fun n' hn' => hu n' fun c => hn' c.val c.property⟩
 
 /-- The value of the norm map on a section. -/
 noncomputable def normSection (U : Y.Opens) (m : (normInvertible f N L).val.obj (op U)) :
@@ -512,7 +514,7 @@ theorem normMapOfCover_generator (U : Y.Opens)
         (normGenerator f N L hL U s) (normGenerator f N L' hL' U t) (N.app U a) := by
     dsimp only [normChartMap]
     rw [hc]
-  show normSection f N L L' hL hL' φ U (normGenerator f N L hL U s).val = _
+  change normSection f N L L' hL hL' φ U (normGenerator f N L hL U s).val = _
   rw [h, hmap]
   exact hg
 

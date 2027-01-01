@@ -67,7 +67,7 @@ theorem isBoundedOn_of_isLocallyBounded_of_isCompact (Z : AlgebraicGeometry.Ring
     (fun x => (U x).isOpen) fun x hx => Set.mem_iUnion.2 ⟨x, hxU x⟩
   refine ⟨t.biUnion s, fun i hi => ?_⟩
   -- The opens `U x ⊓ W`, for `x` in the finite subcover, generate a covering sieve of `W`.
-  set V : {x : Z.carrier // x ∈ t} → Opens Z.carrier := fun x => U x.1 ⊓ W
+  set V : {x : Z.carrier // x ∈ t} → Opens Z.carrier := fun x => U x.val ⊓ W
   have hle : ∀ x : {x : Z.carrier // x ∈ t}, V x ≤ W := fun _ => inf_le_right
   have hsieve : Sieve.ofArrows V (fun x => homOfLE (hle x)) ∈
       Opens.grothendieckTopology Z.carrier W := by
@@ -81,7 +81,7 @@ theorem isBoundedOn_of_isLocallyBounded_of_isCompact (Z : AlgebraicGeometry.Ring
     _ fun x => ?_
   refine Stacks.SheafOfModules.isZero_over_over_of_isZero_over (F.X i) _ _ ?_
   exact isZero_over_of_le Z (inf_le_left (b := W))
-    (hs x.1 i fun hmem => hi (Finset.mem_biUnion.2 ⟨x.1, x.2, hmem⟩))
+    (hs x.val i fun hmem => hi (Finset.mem_biUnion.2 ⟨x.val, x.property, hmem⟩))
 
 end Stacks.SheafOfModules.OnSpace
 

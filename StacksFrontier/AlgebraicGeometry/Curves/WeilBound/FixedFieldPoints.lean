@@ -44,7 +44,7 @@ theorem Scheme.SpecToEquivOfField_specMap_comp {X : Scheme.{u}} {K L : Type u} [
     Scheme.SpecToEquivOfField L X (Spec.map (CommRingCat.ofHom φ) ≫ t) =
       ⟨(Scheme.SpecToEquivOfField K X t).1,
         (Scheme.SpecToEquivOfField K X t).2 ≫ CommRingCat.ofHom φ⟩ := by
-  rw [Equiv.apply_eq_iff_eq_symm_apply]
+  rw [← Equiv.eq_symm_apply]
   conv_lhs => rw [← (Scheme.SpecToEquivOfField K X).symm_apply_apply t]
   simp only [Scheme.SpecToEquivOfField_symm_apply, Spec.map_comp, Category.assoc]
 
@@ -60,7 +60,7 @@ theorem mem_range_of_pow_card_eq {K Ω : Type u} [Field K] [Fintype K] [Field Ω
   set Z : Finset Ω := Finset.univ.image j
   have hZcard : Z.card = Q := Finset.card_image_of_injective _ j.injective
   have hP0 : (Polynomial.X ^ Q - Polynomial.X : Polynomial Ω) ≠ 0 :=
-    FiniteField.X_pow_card_sub_X_ne_zero Ω hQ
+    Polynomial.X_pow_sub_X_ne_zero hQ
   have hroot : ∀ b : Ω, b ^ Q = b → b ∈ (Polynomial.X ^ Q - Polynomial.X : Polynomial Ω).roots :=
     fun b hb => by
       rw [Polynomial.mem_roots hP0, Polynomial.IsRoot, Polynomial.eval_sub, Polynomial.eval_pow,
@@ -72,7 +72,7 @@ theorem mem_range_of_pow_card_eq {K Ω : Type u} [Field K] [Fintype K] [Field Ω
     · obtain ⟨c, -, rfl⟩ := Finset.mem_image.1 hb
       exact hroot _ (by rw [← map_pow, FiniteField.pow_card])
   have hle := Polynomial.card_le_degree_of_subset_roots hsub
-  rw [FiniteField.X_pow_card_sub_X_natDegree_eq Ω hQ,
+  rw [Polynomial.natDegree_X_pow_sub_X hQ,
     Finset.card_insert_of_notMem (fun h => hna (by
       obtain ⟨c, -, hc⟩ := Finset.mem_image.1 h
       exact ⟨c, hc⟩)), hZcard] at hle
@@ -83,8 +83,8 @@ variable {k : Type u} [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
 /-- The `Ω`-valued point `Spec τ ≫ t` for a `k`-endomorphism `τ` of `Ω`. -/
 def fieldValuedPointsPrecomp {Ω : Type u} [Field Ω] [Algebra k Ω] (τ : Ω →ₐ[k] Ω)
     (t : fieldValuedPoints f Ω) : fieldValuedPoints f Ω :=
-  ⟨Spec.map (CommRingCat.ofHom τ.toRingHom) ≫ t.1, by
-    rw [Category.assoc, t.2, ← Spec.map_comp]
+  ⟨Spec.map (CommRingCat.ofHom τ.toRingHom) ≫ t.val, by
+    rw [Category.assoc, t.property, ← Spec.map_comp]
     congr 2
     ext c
     exact τ.commutes c⟩
@@ -93,8 +93,8 @@ def fieldValuedPointsPrecomp {Ω : Type u} [Field Ω] [Algebra k Ω] (τ : Ω �
 `j : K → Ω`. -/
 def fieldValuedPointsMap {K Ω : Type u} [Field K] [Field Ω] [Algebra k K] [Algebra k Ω]
     (j : K →ₐ[k] Ω) (t : fieldValuedPoints f K) : fieldValuedPoints f Ω :=
-  ⟨Spec.map (CommRingCat.ofHom j.toRingHom) ≫ t.1, by
-    rw [Category.assoc, t.2, ← Spec.map_comp]
+  ⟨Spec.map (CommRingCat.ofHom j.toRingHom) ≫ t.val, by
+    rw [Category.assoc, t.property, ← Spec.map_comp]
     congr 2
     ext c
     exact j.commutes c⟩
@@ -109,7 +109,7 @@ private theorem eq_of_comp_ofHom_eq {K Ω : Type u} [Field K] [Field Ω] {j : K 
 theorem fieldValuedPointsMap_injective {K Ω : Type u} [Field K] [Field Ω] [Algebra k K]
     [Algebra k Ω] (j : K →ₐ[k] Ω) : Function.Injective (fieldValuedPointsMap f j) := by
   intro a b hab
-  have h := congrArg (fun t : fieldValuedPoints f Ω => Scheme.SpecToEquivOfField Ω X t.1) hab
+  have h := congrArg (fun t : fieldValuedPoints f Ω => Scheme.SpecToEquivOfField Ω X t.val) hab
   simp only [fieldValuedPointsMap, Scheme.SpecToEquivOfField_specMap_comp] at h
   obtain ⟨e, he⟩ := Scheme.SpecToEquivOfField_eq_iff.1 h
   apply Subtype.ext
@@ -125,43 +125,43 @@ private theorem exists_fieldValuedPointsMap_eq_of_precomp_eq {K Ω : Type u} [Fi
     (hτ : ∀ a : Ω, τ a = a → a ∈ Set.range j) (t : fieldValuedPoints f Ω)
     (ht : fieldValuedPointsPrecomp f τ t = t) :
     ∃ s, fieldValuedPointsMap f j s = t := by
-  have hfix : (Scheme.SpecToEquivOfField Ω X t.1).2 ≫ CommRingCat.ofHom τ.toRingHom =
-      (Scheme.SpecToEquivOfField Ω X t.1).2 := by
-    have h := congrArg (fun t : fieldValuedPoints f Ω => Scheme.SpecToEquivOfField Ω X t.1) ht
+  have hfix : (Scheme.SpecToEquivOfField Ω X t.val).2 ≫ CommRingCat.ofHom τ.toRingHom =
+      (Scheme.SpecToEquivOfField Ω X t.val).2 := by
+    have h := congrArg (fun t : fieldValuedPoints f Ω => Scheme.SpecToEquivOfField Ω X t.val) ht
     simp only [fieldValuedPointsPrecomp, Scheme.SpecToEquivOfField_specMap_comp] at h
     obtain ⟨e, he⟩ := Scheme.SpecToEquivOfField_eq_iff.1 h
     exact he.trans (Category.id_comp _)
-  have hmem : ∀ c, (Scheme.SpecToEquivOfField Ω X t.1).2.hom c ∈ j.toRingHom.range := fun c => by
-    obtain ⟨d, hd⟩ := hτ ((Scheme.SpecToEquivOfField Ω X t.1).2.hom c)
+  have hmem : ∀ c, (Scheme.SpecToEquivOfField Ω X t.val).2.hom c ∈ j.toRingHom.range := fun c => by
+    obtain ⟨d, hd⟩ := hτ ((Scheme.SpecToEquivOfField Ω X t.val).2.hom c)
       (congrArg (fun φ => φ.hom c) hfix)
     exact ⟨d, hd⟩
   let eK : K ≃+* j.toRingHom.range := RingEquiv.ofBijective j.toRingHom.rangeRestrict
     ⟨fun a b hab => j.injective (congrArg Subtype.val hab),
       j.toRingHom.rangeRestrict_surjective⟩
-  let ι₀ : X.residueField (Scheme.SpecToEquivOfField Ω X t.1).1 ⟶ CommRingCat.of K :=
+  let ι₀ : X.residueField (Scheme.SpecToEquivOfField Ω X t.val).1 ⟶ CommRingCat.of K :=
     CommRingCat.ofHom (eK.symm.toRingHom.comp
-      ((Scheme.SpecToEquivOfField Ω X t.1).2.hom.codRestrict _ hmem))
-  have hι₀ : ι₀ ≫ CommRingCat.ofHom j.toRingHom = (Scheme.SpecToEquivOfField Ω X t.1).2 := by
+      ((Scheme.SpecToEquivOfField Ω X t.val).2.hom.codRestrict _ hmem))
+  have hι₀ : ι₀ ≫ CommRingCat.ofHom j.toRingHom = (Scheme.SpecToEquivOfField Ω X t.val).2 := by
     ext c
-    show j (eK.symm ⟨_, hmem c⟩) = _
+    change j (eK.symm ⟨_, hmem c⟩) = _
     exact congrArg Subtype.val (eK.apply_symm_apply ⟨_, hmem c⟩)
-  have ht1 : Spec.map (Scheme.SpecToEquivOfField Ω X t.1).2 ≫
-      X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.1).1 = t.1 := by
+  have ht1 : Spec.map (Scheme.SpecToEquivOfField Ω X t.val).2 ≫
+      X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.val).1 = t.val := by
     rw [← Scheme.SpecToEquivOfField_symm_apply, Equiv.symm_apply_apply]
-  have hover : (Spec.map ι₀ ≫ X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.1).1) ≫
+  have hover : (Spec.map ι₀ ≫ X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.val).1) ≫
       f = Spec.map (CommRingCat.ofHom (algebraMap k K)) := by
     rw [fromSpecResidueField_comp_eq_iff]
-    have ht2 := t.2
+    have ht2 := t.property
     rw [← ht1, fromSpecResidueField_comp_eq_iff, ← hι₀] at ht2
     refine eq_of_comp_ofHom_eq (j := j.toRingHom) ?_
     rw [Category.assoc, ht2]
     ext c
     exact (j.commutes c).symm
-  refine ⟨⟨Spec.map ι₀ ≫ X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.1).1,
+  refine ⟨⟨Spec.map ι₀ ≫ X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.val).1,
     hover⟩, ?_⟩
   apply Subtype.ext
-  show Spec.map (CommRingCat.ofHom j.toRingHom) ≫ Spec.map ι₀ ≫
-      X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.1).1 = t.1
+  change Spec.map (CommRingCat.ofHom j.toRingHom) ≫ Spec.map ι₀ ≫
+      X.fromSpecResidueField (Scheme.SpecToEquivOfField Ω X t.val).1 = t.val
   rw [← Category.assoc, ← Spec.map_comp, hι₀, ht1]
 
 /-- **Field-valued points fixed by an automorphism.** Let `j : K → Ω` be a `k`-embedding and

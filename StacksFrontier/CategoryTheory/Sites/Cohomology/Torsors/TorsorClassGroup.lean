@@ -115,11 +115,11 @@ structure of `Stacks.Cohomology.Torsors.instAddCommGroupTorsorIsoClasses`, and t
   sga "4½ Sommes_trig 1.3" "partial"]
 public theorem torsorIsoClasses_mk_add_of_equivariant (H : Sheaf J AddCommGrpCat.{t})
     (F G T : AbelianTorsor H)
-    (f : Generators.productPresheaf' F.1.presheaf G.1.presheaf ⟶ T.1.presheaf)
-    (hf : ∀ (U : Cᵒᵖ) (a b : H.obj.obj U) (s : F.1.presheaf.obj U) (t : G.1.presheaf.obj U),
-      f.app U (F.1.act U (Multiplicative.ofAdd a) s,
-          G.1.act U (Multiplicative.ofAdd b) t) =
-        T.1.act U (Multiplicative.ofAdd (a + b)) (f.app U (s, t))) :
+    (f : Generators.productPresheaf' F.val.presheaf G.val.presheaf ⟶ T.val.presheaf)
+    (hf : ∀ (U : Cᵒᵖ) (a b : H.obj.obj U) (s : F.val.presheaf.obj U) (t : G.val.presheaf.obj U),
+      f.app U (F.val.act U (Multiplicative.ofAdd a) s,
+          G.val.act U (Multiplicative.ofAdd b) t) =
+        T.val.act U (Multiplicative.ofAdd (a + b)) (f.app U (s, t))) :
     (by exact Quotient.mk (torsorSetoid H) F : torsorIsoClasses H) +
         (by exact Quotient.mk (torsorSetoid H) G : torsorIsoClasses H) =
       Quotient.mk (torsorSetoid H) T := by

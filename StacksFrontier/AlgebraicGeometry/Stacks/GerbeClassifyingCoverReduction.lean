@@ -224,8 +224,8 @@ fibred in groupoids exhibits a fibre object of the source isomorphic to the chos
 private theorem exists_fiber_mapOfComp_iso_pullbackFiber
     (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (π : 𝒳 ⟶ 𝒴)
-    [𝒴.val.p.IsFibered] {U V : BigFppfOver B S hS} (y : 𝒴.val.p.Fiber U) (k : V ⟶ U) (x : 𝒳.val.1)
-    (ψ : (CatFiberedInGroupoids.homFunctor π).obj x ⟶ y.1) (hψ : 𝒴.val.p.IsHomLift k ψ) :
+    [𝒴.val.p.IsFibered] {U V : BigFppfOver B S hS} (y : 𝒴.val.p.Fiber U) (k : V ⟶ U) (x : 𝒳.val.obj)
+    (ψ : (CatFiberedInGroupoids.homFunctor π).obj x ⟶ y.val) (hψ : 𝒴.val.p.IsHomLift k ψ) :
     ∃ z : 𝒳.val.p.Fiber V, Nonempty ((Functor.Fiber.mapOfComp 𝒳.val.p 𝒴.val.p
       (CatFiberedInGroupoids.homFunctor π) (CatFiberedInGroupoids.homFunctor_comp_p π) V).obj z ≅
         Functor.pullbackFiber 𝒴.val.p y k) := by
@@ -251,7 +251,7 @@ theorem locallyEssSurjOnFibers_of_isGerbeOver
       (CatFiberedInGroupoids.homFunctor_comp_p π) (BigFppfOver.topology B S hS) := by
   have : 𝒴.val.p.IsFibered := 𝒴.isFiberedInGroupoids.isFibered
   intro U y
-  obtain ⟨R, hR, hcov⟩ := hπ.locally_essSurj y.1 y.2
+  obtain ⟨R, hR, hcov⟩ := hπ.locally_essSurj y.val y.property
   refine ⟨R, hR, fun V g hg => ?_⟩
   obtain ⟨x, ψ, hψ⟩ := hcov g hg
   exact exists_fiber_mapOfComp_iso_pullbackFiber B S hS π y g x ψ hψ

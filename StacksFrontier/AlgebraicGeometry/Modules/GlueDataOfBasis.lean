@@ -94,13 +94,13 @@ public theorem exists_transData_of_basis {S : Scheme.{u}} {ι : Type u} (U : ι 
           (s : Γ(N i, V)),
           E V' hV' ((N i).presheaf.map (homOfLE h).op s) =
             (N j).presheaf.map (homOfLE h).op (E V hV s)) ∧
-        (∀ (p : {k : κ // good k i ∧ good k j}) (hp : W p.1 ≤ U i ⊓ U j)
-          (s : Γ(N i, W p.1)), E (W p.1) hp s = e p.1 i j p.2.1 p.2.2 s) := by
+        (∀ (p : {k : κ // good k i ∧ good k j}) (hp : W p.val ≤ U i ⊓ U j)
+          (s : Γ(N i, W p.val)), E (W p.val) hp s = e p.val i j p.property.1 p.property.2 s) := by
     intro i j
     refine Stacks.Modules.exists_sectionEquiv_of_basis (κ := {k : κ // good k i ∧ good k j})
-      (N i) (N j) (U i ⊓ U j) (fun p => W p.1) (fun V hV x hx => ?_)
-      (fun p => e p.1 i j p.2.1 p.2.2)
-      (fun p q h s => hres p.1 q.1 i j p.2.1 p.2.2 q.2.1 q.2.2 h s)
+      (N i) (N j) (U i ⊓ U j) (fun p => W p.val) (fun V hV x hx => ?_)
+      (fun p => e p.val i j p.property.1 p.property.2)
+      (fun p q h s => hres p.val q.val i j p.property.1 p.property.2 q.property.1 q.property.2 h s)
     obtain ⟨k, hki, hkj, hxk, hkV⟩ := hpair i j V hV x hx
     exact ⟨⟨k, hki, hkj⟩, hxk, hkV⟩
   choose E hEnat hEbasis using key
@@ -108,7 +108,7 @@ public theorem exists_transData_of_basis {S : Scheme.{u}} {ι : Type u} (U : ι 
     fun i j m V hi hj hm s => ?_, fun k i j hki hkj s => hEbasis i j ⟨k, hki, hkj⟩ _ s⟩
   · exact hEnat i j _ _ (le_inf hi hj) (le_inf (h.trans hi) (h.trans hj)) h s
   · refine Stacks.Modules.sectionsMap_eq_of_basis (κ := {k : κ // good k i ∧ good k j ∧ good k m})
-      (W := fun p => W p.1) (N i) (N m) (fun V' hV' x hx => ?_)
+      (W := fun p => W p.val) (N i) (N m) (fun V' hV' x hx => ?_)
       (fun V' hV' s' => E j m V'
           (le_inf (hV'.trans (inf_le_left.trans inf_le_right)) (hV'.trans inf_le_right))
           (E i j V' (hV'.trans inf_le_left) s'))
@@ -121,8 +121,9 @@ public theorem exists_transData_of_basis {S : Scheme.{u}} {ι : Type u} (U : ι 
     · rw [hEnat i j _ _ (hV'.trans inf_le_left) (hV''.trans inf_le_left) h s',
         hEnat j m _ _ _ _ h (E i j V' (hV'.trans inf_le_left) s')]
     · rw [hEnat i m _ _ _ _ h s']
-    · rw [hEbasis i j ⟨p.1, p.2.1, p.2.2.1⟩, hEbasis j m ⟨p.1, p.2.2.1, p.2.2.2⟩,
-        hEbasis i m ⟨p.1, p.2.1, p.2.2.2⟩, hcoc]
+    · rw [hEbasis i j ⟨p.val, p.property.1, p.property.2.1⟩,
+        hEbasis j m ⟨p.val, p.property.2.1, p.property.2.2⟩,
+        hEbasis i m ⟨p.val, p.property.1, p.property.2.2⟩, hcoc]
 
 end Stacks.Modules
 

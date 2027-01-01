@@ -108,11 +108,11 @@ theorem fullyFaithful_splitFiberMap
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, vX, u + 1, uX} (BigFppfOver B S hS)} (g : 𝒳 ⟶ 𝒴)
     [(CatFiberedInGroupoids.homFunctor g).Full] [(CatFiberedInGroupoids.homFunctor g).Faithful]
     (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     (splitFiberMap B S hS g V).Full ∧ (splitFiberMap B S hS g V).Faithful := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let hF := isFibredOneMorphism B S hS g
   obtain ⟨e⟩ := Functor.fullyFaithful_fiberFunctorOfCompEq hF.comp_eq inferInstance
     inferInstance V
@@ -142,8 +142,8 @@ theorem isFullyFaithfulOnAffineLimits_of_full_of_faithful
     {𝒳 𝒴 : CatFiberedInGroupoids.{u, vX, u + 1, uX} (BigFppfOver B S hS)} (g : 𝒳 ⟶ 𝒴)
     [(CatFiberedInGroupoids.homFunctor g).Full] [(CatFiberedInGroupoids.homFunctor g).Faithful] :
     IsFullyFaithfulOnAffineLimits.{u, v, w, uX, vX} B S hS g := by
-  let : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  let : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  let : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  let : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   apply isFullyFaithfulOnAffineLimits_of_canonicalSquare
   intro I _ _ D c hc
   let E := D ⋙ BigAffineFppf.inclusion B S hS
@@ -154,14 +154,14 @@ theorem isFullyFaithfulOnAffineLimits_of_full_of_faithful
     obtain ⟨hfull, hfaith⟩ := fullyFaithful_splitFiberMap B S hS g (E.obj j.unop)
     exact ⟨⟨fun {a b} β => ⟨⟨(hfull.map_surjective β.down).choose⟩,
         congrArg ULift.up (hfull.map_surjective β.down).choose_spec⟩⟩,
-      ⟨fun {a b} α α' h => ULift.ext _ _ (hfaith.map_injective (congrArg ULift.down h))⟩⟩
+      ⟨fun {a b} α α' h => ULift.ext (hfaith.map_injective (congrArg ULift.down h))⟩⟩
   obtain ⟨e⟩ := Functor.fullyFaithful_fiberFunctorOfCompEq
     (isFibredOneMorphism B S hS g).comp_eq inferInstance
     inferInstance d.pt
   have : (AsSmall.down.{vX, uX, max v w vX (u + 1) uX u} ⋙
       Functor.fiberFunctorOfCompEq (CatFiberedInGroupoids.homFunctor_comp_p g) d.pt ⋙
       AsSmall.up.{vX, uX, max v w vX (u + 1) uX u}).toCatHom.toFunctor.Faithful :=
-    ⟨fun {a b} α α' h => ULift.ext _ _ (e.map_injective (congrArg ULift.down h))⟩
+    ⟨fun {a b} α α' h => ULift.ext (e.map_injective (congrArg ULift.down h))⟩
   have : (canonicalSquare.{u, v, w, uX, vX} B S hS g E d).snd.toFunctor.Full :=
     Cat.full_colimMap.{max v w vX (u + 1) uX u, v, w} T fun j => (hstage j).1
   have : (canonicalSquare.{u, v, w, uX, vX} B S hS g E d).snd.toFunctor.Faithful :=

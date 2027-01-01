@@ -43,8 +43,8 @@ attribute [local instance] chartMeromorphicFunctionAlgebra
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS}
-    (hXdec : IsDecentSpace B S hS X.1) (hXint : IsIntegralSpace B S hS X.1)
-    (hXN : HasEtaleLocalProperty B S hS X.1 (fun W : Scheme.{u} ↦ IsLocallyNoetherian W))
+    (hXdec : IsDecentSpace B S hS X.obj) (hXint : IsIntegralSpace B S hS X.obj)
+    (hXN : HasEtaleLocalProperty B S hS X.obj (fun W : Scheme.{u} ↦ IsLocallyNoetherian W))
 
 include hXdec hXint hXN in
 /-- **The order of vanishing of a pulled-back meromorphic section on a chart diagram.** Let
@@ -62,68 +62,70 @@ the chart ratio `s / e` being read at `v` in `Q(𝒪_{d.V, v})`. -/
 theorem orderOfVanishingSection_pullbackMeromorphicSection_eq_ordTotalFracInt_map (f : X ⟶ Y)
     (hfm : PullbacksMeromorphicSections B S hS f.hom)
     (hwaY : ∀ z ∈ weaklyAssociatedPointsOfSpace B S hS Y, localRingDimension B S hS z = 0)
-    (hfinY : HasLocallyFiniteIrreducibleComponents B S hS Y.1)
-    (Z : PrimeDivisor B S hS X.1)
-    (L : Modules.{u, u} B S hS Y.1 Y.2) (hL : IsInvertibleModule Y L)
-    (s : MeromorphicSection.{u, u} B S hS Y.1 Y.2 L)
-    (hs : IsRegularMeromorphicSection.{u, u} B S hS Y.1 Y.2 L s)
-    (d : ChartDiagram B S hS X.1 Y.1 f.hom)
+    (hfinY : HasLocallyFiniteIrreducibleComponents B S hS Y.obj)
+    (Z : PrimeDivisor B S hS X.obj)
+    (L : Modules.{u, u} B S hS Y.obj Y.property) (hL : IsInvertibleModule Y L)
+    (s : MeromorphicSection.{u, u} B S hS Y.obj Y.property L)
+    (hs : IsRegularMeromorphicSection.{u, u} B S hS Y.obj Y.property L s)
+    (d : ChartDiagram B S hS X.obj Y.obj f.hom)
     (hU : IsAffine (chartScheme d.U)) (hV : IsAffine (chartScheme d.V))
-    (e : (W : SmallEtale B S hS Y.1) → (W ⟶ d.V) → L.val.obj (op W))
-    (hecompat : ∀ (W W' : SmallEtale B S hS Y.1) (k : W ⟶ d.V) (g : W' ⟶ W),
+    (e : (W : SmallEtale B S hS Y.obj) → (W ⟶ d.V) → L.val.obj (op W))
+    (hecompat : ∀ (W W' : SmallEtale B S hS Y.obj) (k : W ⟶ d.V) (g : W' ⟶ W),
       (L.val.map g.op).hom (e W k) = e W' (g ≫ k))
-    (hefree : ∀ (W : SmallEtale B S hS Y.1) (k : W ⟶ d.V),
-      Function.Bijective fun r : chartRing B S hS Y.1 Y.2 W ↦ r • e W k)
-    (u : chartScheme d.U) (hu : chartSchemeToPoints B S hS X.1 d.U u = Z.genericPoint B S hS X.1)
+    (hefree : ∀ (W : SmallEtale B S hS Y.obj) (k : W ⟶ d.V),
+      Function.Bijective fun r : chartRing B S hS Y.obj Y.property W ↦ r • e W k)
+    (u : chartScheme d.U) (hu : chartSchemeToPoints B S hS X.obj d.U u =
+        Z.genericPoint B S hS X.obj)
     [IsNoetherianRing ((chartScheme d.U).presheaf.stalk u)]
     [Ring.KrullDimLE 1 ((chartScheme d.U).presheaf.stalk u)]
     (hφ : ((chartScheme d.V).presheaf.stalk
         (((BigFppfOver.toScheme B S hS).map d.g).base u))⁰ ≤
       ((chartScheme d.U).presheaf.stalk u)⁰.comap
         (((BigFppfOver.toScheme B S hS).map d.g).stalkMap u).hom) :
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.nontrivial_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.isNoetherianRing_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-    haveI : ∀ W : PrimeDivisor B S hS X.1,
-        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-      W.krullDimLE_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        Nontrivial ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.nontrivial_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.isNoetherianRing_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+    haveI : ∀ W : PrimeDivisor B S hS X.obj,
+        Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+      W.krullDimLE_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
     ∃ hc : IsUnit (IsLocalization.map (T := ((chartScheme d.U).presheaf.stalk u)⁰)
         (FractionRing ((chartScheme d.U).presheaf.stalk u))
         (((BigFppfOver.toScheme B S hS).map d.g).stalkMap u).hom hφ
         (chartPointMeromorphicMap B S hS Y d.V hV
           (isFractionRing_meromorphicFunctionSheaf_obj B S hS Y hwaY hfinY d.V hV)
           (((BigFppfOver.toScheme B S hS).map d.g).base u)
-          (chartRatio B S hS Y.1 Y.2 L d.V e hecompat hefree s))),
-      orderOfVanishingSection.{u, u} B S hS X.2 hXdec Z
+          (chartRatio B S hS Y.obj Y.property L d.V e hecompat hefree s))),
+      orderOfVanishingSection.{u, u} B S hS X.property hXdec Z
           ((modulePullback B S hS f).obj L) (pullbackMeromorphicSection B S hS f L hfm s)
-          (Z.canonicalLocalRatio B S hS X.2 hXdec ((modulePullback B S hS f).obj L)
+          (Z.canonicalLocalRatio B S hS X.property hXdec ((modulePullback B S hS f).obj L)
             (modulePullbackInvertible f L hL) hXint hXN) =
         Ring.ordTotalFracInt ((chartScheme d.U).presheaf.stalk u) _ hc := by
-  have : ∀ W : PrimeDivisor B S hS X.1,
-      Nontrivial ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-    W.nontrivial_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-  have : ∀ W : PrimeDivisor B S hS X.1,
-      IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-    W.isNoetherianRing_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
-  have : ∀ W : PrimeDivisor B S hS X.1,
-      Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.2 hXdec) := fun W =>
-    W.krullDimLE_genericHenselianLocalRing B S hS X.2 hXdec hXint hXN
+  have : ∀ W : PrimeDivisor B S hS X.obj,
+      Nontrivial ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+    W.nontrivial_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+  have : ∀ W : PrimeDivisor B S hS X.obj,
+      IsNoetherianRing ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+    W.isNoetherianRing_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
+  have : ∀ W : PrimeDivisor B S hS X.obj,
+      Ring.KrullDimLE 1 ↥(W.genericHenselianLocalRing B S hS X.property hXdec) := fun W =>
+    W.krullDimLE_genericHenselianLocalRing B S hS X.property hXdec hXint hXN
   have hLag := Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hL
   have hwaX := localRingDimension_eq_zero_of_mem_weaklyAssociatedPointsOfSpace_of_isIntegralSpace
-    B S hS X.2 hXint
-  have hfinX := hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS X.1 X.2 hXN
+    B S hS X.property hXint
+  have hfinX :=
+    hasLocallyFiniteIrreducibleComponents_of_isLocallyNoetherian B S hS X.obj X.property hXN
   have hσ := isRegularMeromorphicSection_pullbackMeromorphicSection B S hS f hfm L hLag s hs
-  let eL : (W : SmallEtale B S hS X.1) → (W ⟶ d.U) →
+  let eL : (W : SmallEtale B S hS X.obj) → (W ⟶ d.U) →
       ((modulePullback B S hS f).obj L).val.obj (op W) := fun W k =>
     modulePullbackChartSectionRestrict B S hS f L d (e d.V (𝟙 d.V)) k
-  have hLcompat : ∀ (W W' : SmallEtale B S hS X.1) (k : W ⟶ d.U) (g : W' ⟶ W),
+  have hLcompat : ∀ (W W' : SmallEtale B S hS X.obj) (k : W ⟶ d.U) (g : W' ⟶ W),
       (((modulePullback B S hS f).obj L).val.map g.op).hom (eL W k) = eL W' (g ≫ k) :=
     fun W W' k g => modulePullbackChartSectionRestrict_compat B S hS f L d _ W W' k g
-  have hLfree : ∀ (W : SmallEtale B S hS X.1) (k : W ⟶ d.U),
-      Function.Bijective fun r : chartRing B S hS X.1 X.2 W ↦ r • eL W k :=
+  have hLfree : ∀ (W : SmallEtale B S hS X.obj) (k : W ⟶ d.U),
+      Function.Bijective fun r : chartRing B S hS X.obj X.property W ↦ r • eL W k :=
     fun W k => bijective_smul_modulePullbackChartSectionRestrict B S hS f L hLag d e hecompat
       hefree W k
   have heq : eL d.U (𝟙 d.U) = (modulePullbackChartFMap B S hS f L).app d (e d.V (𝟙 d.V)) :=
@@ -148,7 +150,7 @@ theorem orderOfVanishingSection_pullbackMeromorphicSection_eq_ordTotalFracInt_ma
   have hread := chartPointMeromorphicMap_chartMeromorphicFunctionPullback_of_le B S hS f hfm d
     hU hV (isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwaX hfinX d.U hU)
     (isFractionRing_meromorphicFunctionSheaf_obj B S hS Y hwaY hfinY d.V hV) u hφ
-    (chartRatio B S hS Y.1 Y.2 L d.V e hecompat hefree s)
+    (chartRatio B S hS Y.obj Y.property L d.V e hecompat hefree s)
   have hcomp :=
     (congrArg (chartPointMeromorphicMap B S hS X d.U hU
       (isFractionRing_meromorphicFunctionSheaf_obj B S hS X hwaX hfinX d.U hU) u) hratio).trans

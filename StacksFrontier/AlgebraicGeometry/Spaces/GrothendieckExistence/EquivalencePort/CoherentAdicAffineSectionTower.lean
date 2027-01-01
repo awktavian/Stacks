@@ -29,6 +29,8 @@ module in degree `0` and `E_k(V)` in degree `k + 1`.
   affine chart, `E_(k+1)(V) ⟶ E_k(V)` is surjective with kernel `𝓘(V)^(k+1) E_(k+1)(V)`.
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+
 namespace AlgebraicGeometry.Space.C1573
 end AlgebraicGeometry.Space.C1573
 
@@ -54,10 +56,6 @@ module in degree `0` and `E_k(V)` in degree `k + 1`
 open CategoryTheory CategoryTheory.Limits Opposite
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 

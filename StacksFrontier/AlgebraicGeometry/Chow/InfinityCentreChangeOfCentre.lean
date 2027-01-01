@@ -292,7 +292,7 @@ variable {ℐY ℐZ : X.IdealSheafData} (h : ℐY ≤ ℐZ)
 include h in
 /-- An inclusion `ℐ_Y ≤ ℐ_Z` of ideal sheaves, on the sections over an affine open, in the form
 the maps of affine charts take. -/
-theorem map_id_ideal_le_of_le : (ℐY.ideal U).map (RingHom.id Γ(X, U.1)) ≤ ℐZ.ideal U := by
+theorem map_id_ideal_le_of_le : (ℐY.ideal U).map (RingHom.id Γ(X, U.val)) ≤ ℐZ.ideal U := by
   rw [Ideal.map_id]
   exact h U
 
@@ -302,7 +302,7 @@ induced by `ℐ_Y(U) ⊆ ℐ_Z(U)`, followed by the chart of `W_Y` over `U`: bot
 `D₊(S) ⟶ 𝐏¹_X` through the blowup `W_Y`, along which `∞(Y)` pulls back to the effective Cartier
 divisor `(s)` (Stacks 0806). -/
 theorem specMap_infinityChartAlgebraMap_blowupAtInfinityChartS_changeOfCentre :
-    Spec.map (CommRingCat.ofHom (infinityChartAlgebraMap (RingHom.id Γ(X, U.1))
+    Spec.map (CommRingCat.ofHom (infinityChartAlgebraMap (RingHom.id Γ(X, U.val))
         (map_id_ideal_le_of_le U h))) ≫ blowupAtInfinityChartS ℐY U =
       blowupAtInfinityChartSCompl ℐZ U ≫ blowupAtInfinityChangeOfCentre h := by
   have hg : Stacks.Blowup.IsCartierOver (infinityCentreIdeal ℐY)
@@ -312,7 +312,7 @@ theorem specMap_infinityChartAlgebraMap_blowupAtInfinityChartS_changeOfCentre :
     rw [← blowupAtInfinityChartSCompl_ι, Category.assoc, Scheme.IdealSheafData.comap_comp]
     exact Stacks.Blowup.isEffectiveCartierDivisor_comap_of_isOpenImmersion _
       (isCartierOver_infinityCentreIdeal_strictTransformComplAtInfinity_ι h) _
-  have h1 : (Spec.map (CommRingCat.ofHom (infinityChartAlgebraMap (RingHom.id Γ(X, U.1))
+  have h1 : (Spec.map (CommRingCat.ofHom (infinityChartAlgebraMap (RingHom.id Γ(X, U.val))
         (map_id_ideal_le_of_le U h))) ≫ blowupAtInfinityChartS ℐY U) ≫
           blowUpToBase (infinityCentreIdeal ℐY) =
       blowupAtInfinityChartS ℐZ U ≫ blowupAtInfinityToLine ℐZ := by
@@ -398,7 +398,7 @@ def normalConeChangeOfCentreMap :
         rw [opensRange_normalConeToExceptionalDivisor, Scheme.Hom.mem_preimage,
           ← Scheme.Hom.comp_apply, normalConeToExceptionalDivisorChangeOfCentre_subschemeι,
           ← blowupAtInfinityChangeOfCentreCompl_ι h, ← Category.assoc, Scheme.Hom.comp_apply]
-        exact (_ : (strictTransformComplAtInfinity iY.ker).toScheme).2
+        exact (_ : (strictTransformComplAtInfinity iY.ker).toScheme).property
       exact hx)
 
 /-- The morphism of normal cones is `C_ZX ⟶ E_Y`, through the open immersion `C_YX ⟶ E_Y` of
@@ -476,10 +476,10 @@ theorem normalConeChangeOfCentreMap_comp_projection {S : Scheme.{u}} (sX : X ⟶
 `Γ(Z ∩ U, 𝒞_{Z/X,*}) ≅ A[s][J/s] ⧸ (s)` (Stacks 0FBH), is the map of fibres of the charts
 `D₊(S)` induced by `ℐ_Y(U) ⊆ ℐ_Z(U)`. -/
 def conormalSectionsChangeOfCentre (U : X.affineOpens) :
-    (conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).1 ⟶
-      (conormalSituation iZ).algebra.sections (subschemeAffineOpen iZ U).1 :=
+    (conormalSituation iY).algebra.sections (subschemeAffineOpen iY U).val ⟶
+      (conormalSituation iZ).algebra.sections (subschemeAffineOpen iZ U).val :=
   (exceptionalChartSectionsIso iY U).inv ≫
-    CommRingCat.ofHom (infinityChartFibreMap (RingHom.id Γ(X, U.1))
+    CommRingCat.ofHom (infinityChartFibreMap (RingHom.id Γ(X, U.val))
       (map_id_ideal_le_of_le U h)) ≫
     (exceptionalChartSectionsIso iZ U).hom
 
@@ -507,11 +507,11 @@ theorem conormalSectionsChangeOfCentre_exceptionalChartSectionsEquiv (U : X.affi
     (x : infinityChartAlgebra (iY.ker.ideal U) ⧸ infinityChartFibreIdeal (iY.ker.ideal U)) :
     (conormalSectionsChangeOfCentre iZ iY h U).hom (exceptionalChartSectionsEquiv iY U x) =
       exceptionalChartSectionsEquiv iZ U
-        (infinityChartFibreMap (RingHom.id Γ(X, U.1)) (map_id_ideal_le_of_le U h) x) := by
+        (infinityChartFibreMap (RingHom.id Γ(X, U.val)) (map_id_ideal_le_of_le U h) x) := by
   have h' : (conormalSectionsChangeOfCentre iZ iY h U).hom
       ((exceptionalChartSectionsIso iY U).hom.hom x) =
         (exceptionalChartSectionsIso iZ U).hom.hom
-          (infinityChartFibreMap (RingHom.id Γ(X, U.1)) (map_id_ideal_le_of_le U h) x) := by
+          (infinityChartFibreMap (RingHom.id Γ(X, U.val)) (map_id_ideal_le_of_le U h) x) := by
     rw [conormalSectionsChangeOfCentre, CommRingCat.comp_apply, CommRingCat.comp_apply,
       Iso.hom_inv_id_apply]
     rfl
@@ -526,7 +526,7 @@ theorem conormalSectionsChangeOfCentre_conormalAlgebraSheafSectionsEquiv (U : X.
     (conormalSectionsChangeOfCentre iZ iY h U).hom
         (Stacks.Conormal.conormalAlgebraSheafSectionsEquiv iY U inferInstance w) =
       Stacks.Conormal.conormalAlgebraSheafSectionsEquiv iZ U inferInstance
-        (AssociatedGraded.gradedRingMapOfRingHom (RingHom.id Γ(X, U.1)) (by
+        (AssociatedGraded.gradedRingMapOfRingHom (RingHom.id Γ(X, U.val)) (by
           rw [Ideal.map_id, chartIdeal_eq_ker_ideal, chartIdeal_eq_ker_ideal]
           exact h U) w) := by
   obtain ⟨z, rfl⟩ := (AssociatedGraded.gradedRingEquivOfEq
@@ -534,16 +534,16 @@ theorem conormalSectionsChangeOfCentre_conormalAlgebraSheafSectionsEquiv (U : X.
   rw [AssociatedGraded.gradedRingEquivOfEq_apply, ← exceptionalChartSectionsEquiv_conormalEquiv,
     conormalSectionsChangeOfCentre_exceptionalChartSectionsEquiv,
     infinityChartFibreMap_conormalEquiv, exceptionalChartSectionsEquiv_conormalEquiv]
-  have hh : (iY.ker.ideal U).map ((RingHom.id Γ(X, U.1)).comp (RingHom.id Γ(X, U.1))) ≤
+  have hh : (iY.ker.ideal U).map ((RingHom.id Γ(X, U.val)).comp (RingHom.id Γ(X, U.val))) ≤
       Stacks.Conormal.chartIdeal iZ U := by
     rw [RingHom.comp_id, Ideal.map_id]
     exact (h U).trans (chartIdeal_eq_ker_ideal iZ U).ge
-  have e1 := AssociatedGraded.gradedRingMapOfRingHom_comp_apply (RingHom.id Γ(X, U.1))
-    (RingHom.id Γ(X, U.1)) (I := iY.ker.ideal U) (I' := iZ.ker.ideal U)
+  have e1 := AssociatedGraded.gradedRingMapOfRingHom_comp_apply (RingHom.id Γ(X, U.val))
+    (RingHom.id Γ(X, U.val)) (I := iY.ker.ideal U) (I' := iZ.ker.ideal U)
     (I'' := Stacks.Conormal.chartIdeal iZ U) (map_id_ideal_le_of_le U h)
     (by rw [Ideal.map_id, chartIdeal_eq_ker_ideal]) hh z
-  have e2 := AssociatedGraded.gradedRingMapOfRingHom_comp_apply (RingHom.id Γ(X, U.1))
-    (RingHom.id Γ(X, U.1)) (I := iY.ker.ideal U) (I' := Stacks.Conormal.chartIdeal iY U)
+  have e2 := AssociatedGraded.gradedRingMapOfRingHom_comp_apply (RingHom.id Γ(X, U.val))
+    (RingHom.id Γ(X, U.val)) (I := iY.ker.ideal U) (I' := Stacks.Conormal.chartIdeal iY U)
     (I'' := Stacks.Conormal.chartIdeal iZ U) (by rw [Ideal.map_id, chartIdeal_eq_ker_ideal])
     (by rw [Ideal.map_id, chartIdeal_eq_ker_ideal, chartIdeal_eq_ker_ideal]; exact h U) hh z
   exact congrArg (Stacks.Conormal.conormalAlgebraSheafSectionsEquiv iZ U inferInstance)

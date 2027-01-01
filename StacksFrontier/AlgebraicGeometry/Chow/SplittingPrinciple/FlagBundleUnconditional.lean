@@ -284,7 +284,8 @@ theorem baseChangeInjective_bundleProj (C : ChowSituation.{u}) {X : Scheme.{u}} 
   have : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       ((Scheme.Modules.pullback f).obj E) := hm'.isFiniteLocallyFree
   have : ((Scheme.Modules.pullback f).obj E).IsQuasicoherent :=
-    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree _
+    Stacks.AlgebraicGeometry.CoherenceCriteria.isQuasicoherent_of_isFiniteLocallyFree
+      ((Scheme.Modules.pullback f).obj E)
   have : LocallyOfFiniteType (bundleProj ((Scheme.Modules.pullback f).obj E)) :=
     locallyOfFiniteType_bundleProj ((Scheme.Modules.pullback f).obj E) m
   have : Flat (bundleProj ((Scheme.Modules.pullback f).obj E)) :=
@@ -385,7 +386,7 @@ theorem baseChangeInjective_compStep {C : ChowSituation.{u}} {X : Scheme.{u}} {s
     (T : SplittingMorphism C D.sP n) (hD : BaseChangeInjective C sX D.π m)
     (hT : BaseChangeInjective C D.sP T.π n) :
     BaseChangeInjective C sX (SplittingMorphism.compStep D T).π (n + m) := by
-  show BaseChangeInjective C sX (T.π ≫ D.π) (n + m)
+  change BaseChangeInjective C sX (T.π ≫ D.π) (n + m)
   intro Y PY sY _ sPY _ g b πY hsq _ _ hsPY hrd k
   have hQ : IsPullback (pullback.fst D.π g) (pullback.snd D.π g) D.π g :=
     IsPullback.of_hasPullback D.π g
@@ -477,9 +478,9 @@ private theorem exists_splittingMorphism_baseChangeInjective_aux (C : ChowSituat
     have hchoose : (r i - 1).choose 2 + (r i - 1) = (r i).choose 2 := by
       obtain ⟨m, hm⟩ : ∃ m, r i = m + 1 := ⟨r i - 1, by omega⟩
       have key : (m + 1).choose 2 = m.choose 2 + m := by
-        show Nat.choose (m + 1) (1 + 1) = _
+        change Nat.choose (m + 1) (1 + 1) = _
         rw [Nat.choose_succ_succ, Nat.choose_one_right]
-        show m + Nat.choose m 2 = Nat.choose m 2 + m
+        change m + Nat.choose m 2 = Nat.choose m 2 + m
         omega
       rw [hm, Nat.add_sub_cancel, key]
     have hA : (∑ j, (Function.update r i (r i - 1) j).choose 2) =

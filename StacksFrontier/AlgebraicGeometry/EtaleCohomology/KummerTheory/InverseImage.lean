@@ -74,6 +74,10 @@ carried to the representing element on the target; that is exactly the formula f
   small étale topos.
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry
@@ -150,7 +154,7 @@ theorem isIso_of_isRepresentedBy_transpose (J : GrothendieckTopology C)
       β V (B.obj.map g.op s) = H.obj.map g.op (β U s) := by
     have h : q V (B.obj.map g.op s) = g ≫ q U s := by
       apply hb.map_bijective.injective
-      show B.obj.map _ b = B.obj.map _ b
+      change B.obj.map _ b = B.obj.map _ b
       rw [hq, op_comp, B.obj.map_comp, AddCommGrpCat.comp_apply, hq]
     dsimp only [β]
     rw [h, op_comp, H.obj.map_comp, AddCommGrpCat.comp_apply]
@@ -160,7 +164,7 @@ theorem isIso_of_isRepresentedBy_transpose (J : GrothendieckTopology C)
     have hnα := ConcreteCategory.congr_hom (α.naturality g.op) a
     have hnη := ConcreteCategory.congr_hom (η.naturality g.op) a
     change α.app (op U) (A.obj.map g.op a) = B.obj.map (G.map g).op b at hnα
-    show β (G.obj U) (α.app (op U) (A.obj.map g.op a)) = η.app (op U) (A.obj.map g.op a)
+    change β (G.obj U) (α.app (op U) (A.obj.map g.op a)) = η.app (op U) (A.obj.map g.op a)
     rw [hnα, hβ]
     exact hnη.symm
   have hadd (U : D) (s t : ToType (B.obj.obj (op U))) : β U (s + t) = β U s + β U t := by
@@ -192,7 +196,7 @@ theorem isIso_of_isRepresentedBy_transpose (J : GrothendieckTopology C)
          exact hn g.unop s }⟩
   have hdc : d ≫ c = 𝟙 B := by
     ext U s
-    show c.hom.app U (H.obj.map (q U.unop s).op (η.app (op E) a)) = s
+    change c.hom.app U (H.obj.map (q U.unop s).op (η.app (op E) a)) = s
     rw [← AddCommGrpCat.comp_apply, c.hom.naturality]
     exact hq U.unop s
   have hcd : c ≫ d = 𝟙 H := by
@@ -246,7 +250,8 @@ theorem multiplicativeInverseImageComparison_app_ofUnit (V : Y.Etale) (x : (Γ(V
         (((etaleAbelianInverseImageDirectImageAdj.{u, v} π).unit.app
           (multiplicativeSheaf.{u, v} Y)).hom.app (op V) (ofUnit x)) =
       ofUnit (U := (smallEtaleBaseChange π).obj V)
-        (Units.map (pullback.fst V.hom π).appTop.hom.toMonoidHom x) := by
+        (Units.map (pullback.fst V.hom π).appTop.hom.toMonoidHom x) :=
+  by
   have h := multiplicativeInverseImageComparison_transpose.{u, v} π
   rw [Adjunction.homEquiv_unit] at h
   have h2 := congrArg (fun φ : multiplicativeSheaf.{u, v} Y ⟶
@@ -336,7 +341,7 @@ def rootsOfUnityPairHomEquiv (R : Type u) [CommRing R] (n : ℕ) (hn : IsUnit ((
 theorem rootsOfUnityPairHomEquiv_val (R : Type u) [CommRing R] (n : ℕ)
     (hn : IsUnit ((n : ℕ) : R)) (S : Type u) [CommRing S] [Algebra R S]
     (g : (rootsOfUnityPair R n hn).Ring →ₐ[R] S) :
-    ((rootsOfUnityPairHomEquiv R n hn S g).1 : S) = g (rootsOfUnityPair R n hn).X :=
+    ((rootsOfUnityPairHomEquiv R n hn S g).val : S) = g (rootsOfUnityPair R n hn).X :=
   rfl
 
 /-- Morphisms from a scheme to an affine scheme are ring maps out of its coordinate ring, the
@@ -362,7 +367,7 @@ theorem schemeHomSpecEquiv_comp (T : Scheme.{u}) {A R : Type u} [CommRing A] [Co
     (φ : R →+* A) (g : T ⟶ Spec (.of A)) :
     schemeHomSpecEquiv T R (g ≫ Spec.map (CommRingCat.ofHom φ)) =
       (schemeHomSpecEquiv T A g).comp φ := by
-  show ((Scheme.ΓSpecIso (.of R)).inv ≫ _).hom = _
+  change ((Scheme.ΓSpecIso (.of R)).inv ≫ _).hom = _
   rw [Scheme.Hom.comp_appTop, ← Scheme.ΓSpecIso_inv_naturality_assoc]
   rfl
 
@@ -401,7 +406,7 @@ def overSpecHomEquiv (Y : Scheme.{u}) (A : Type u) [CommRing A] [Algebra Γ(Y, �
     exact φ.comp_algebraMap
   · exact fun g => CategoryTheory.Over.OverMorphism.ext
       ((schemeHomSpecEquiv U.left A).symm_apply_apply g.left)
-  · exact fun φ => AlgHom.coe_ringHom_injective
+  · exact fun φ => AlgHom.toRingHom_injective
       ((schemeHomSpecEquiv U.left A).apply_symm_apply φ.toRingHom)
 
 variable (Y : Scheme.{u}) (n : ℕ) (hn : IsUnit ((n : ℕ) : Γ(Y, ⊤)))
@@ -439,7 +444,7 @@ def rootsOfUnityEtaleOverHomEquiv (U : CategoryTheory.Over Y) :
 pullback of the coordinate `T` along it. -/
 theorem rootsOfUnityEtaleOverHomEquiv_val (U : CategoryTheory.Over Y)
     (g : U ⟶ rootsOfUnityEtaleOver Y n hn) :
-    ((rootsOfUnityEtaleOverHomEquiv Y n hn U g).1 : Γ(U.left, ⊤)) =
+    ((rootsOfUnityEtaleOverHomEquiv Y n hn U g).val : Γ(U.left, ⊤)) =
       (((Scheme.ΓSpecIso (.of (rootsOfUnityPair Γ(Y, ⊤) n hn).Ring)).inv ≫
         (g.left ≫ pullback.fst _ Y.toSpecΓ).appTop)
           (rootsOfUnityPair Γ(Y, ⊤) n hn).X) :=
@@ -455,9 +460,9 @@ identity. -/
 theorem rootsOfUnityEtaleOverHomEquiv_map_left {U V : CategoryTheory.Over Y}
     (g : V ⟶ U) (h : U ⟶ rootsOfUnityEtaleOver Y n hn)
     (k : V ⟶ rootsOfUnityEtaleOver Y n hn) (hk : k.left = g.left ≫ h.left) :
-    (rootsOfUnityEtaleOverHomEquiv Y n hn V k).1 =
+    (rootsOfUnityEtaleOverHomEquiv Y n hn V k).val =
       Units.map g.left.appTop.hom.toMonoidHom
-        (rootsOfUnityEtaleOverHomEquiv Y n hn U h).1 := by
+        (rootsOfUnityEtaleOverHomEquiv Y n hn U h).val := by
   apply Units.ext
   rw [Units.coe_map, rootsOfUnityEtaleOverHomEquiv_val, rootsOfUnityEtaleOverHomEquiv_val, hk]
   rfl
@@ -466,9 +471,9 @@ theorem rootsOfUnityEtaleOverHomEquiv_map_left {U V : CategoryTheory.Over Y}
 morphism pulls the corresponding root of unity back. -/
 theorem rootsOfUnityEtaleOverHomEquiv_naturality {U V : CategoryTheory.Over Y}
     (g : V ⟶ U) (h : U ⟶ rootsOfUnityEtaleOver Y n hn) :
-    (rootsOfUnityEtaleOverHomEquiv Y n hn V (g ≫ h)).1 =
+    (rootsOfUnityEtaleOverHomEquiv Y n hn V (g ≫ h)).val =
       Units.map g.left.appTop.hom.toMonoidHom
-        (rootsOfUnityEtaleOverHomEquiv Y n hn U h).1 :=
+        (rootsOfUnityEtaleOverHomEquiv Y n hn U h).val :=
   rootsOfUnityEtaleOverHomEquiv_map_left Y n hn g h (g ≫ h) rfl
 
 end RootsRepresentation
@@ -489,7 +494,7 @@ def rootsOfUnitySection (U : X.Etaleᵒᵖ)
 `Stacks.Kummer.rootsOfUnitySection`. -/
 theorem rootsOfUnityι_app_eq_ofUnit (U : X.Etaleᵒᵖ)
     (s : ToType ((rootsOfUnitySheaf.{u, v} X n).obj.obj U)) :
-    (rootsOfUnityι.{u, v} X n).hom.app U s = ofUnit (rootsOfUnitySection.{u, v} X n U s).1 :=
+    (rootsOfUnityι.{u, v} X n).hom.app U s = ofUnit (rootsOfUnitySection.{u, v} X n U s).val :=
   rfl
 
 /-- **Sections of `μ_n` over an étale scheme `U` are exactly the `n`-th roots of unity in
@@ -516,7 +521,7 @@ theorem rootsOfUnitySection_bijective (U : X.Etaleᵒᵖ) :
         exact AddMonoidHom.mem_ker.mp z.property⟩
       invFun := fun x => ⟨ofUnit.{u, v} x.val, by
         rw [AddMonoidHom.mem_ker]
-        show (powMap.{u, v} X n).hom.app U (ofUnit x.val) = 0
+        change (powMap.{u, v} X n).hom.app U (ofUnit x.val) = 0
         rw [powMap_app_ofUnit, x.property, ofUnit_one]⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
@@ -549,11 +554,11 @@ pulls the root of unity back. -/
 theorem rootsOfUnitySection_naturality {U V : X.Etale} (g : V ⟶ U)
     (s : ToType ((rootsOfUnitySheaf.{u, v} X n).obj.obj (op U))) :
     (rootsOfUnitySection.{u, v} X n (op V)
-        ((rootsOfUnitySheaf.{u, v} X n).obj.map g.op s)).1 =
-      Units.map g.left.appTop.hom (rootsOfUnitySection.{u, v} X n (op U) s).1 := by
+        ((rootsOfUnitySheaf.{u, v} X n).obj.map g.op s)).val =
+      Units.map g.left.appTop.hom (rootsOfUnitySection.{u, v} X n (op U) s).val := by
   refine ofUnit_injective.{u, v} ?_
   calc ofUnit (rootsOfUnitySection.{u, v} X n (op V)
-          ((rootsOfUnitySheaf.{u, v} X n).obj.map g.op s)).1
+          ((rootsOfUnitySheaf.{u, v} X n).obj.map g.op s)).val
       = (rootsOfUnityι.{u, v} X n).hom.app (op V)
           ((rootsOfUnitySheaf.{u, v} X n).obj.map g.op s) :=
         (rootsOfUnityι_app_eq_ofUnit.{u, v} X n (op V) _).symm
@@ -561,9 +566,9 @@ theorem rootsOfUnitySection_naturality {U V : X.Etale} (g : V ⟶ U)
           ((rootsOfUnityι.{u, v} X n).hom.app (op U) s) :=
         ConcreteCategory.congr_hom ((rootsOfUnityι.{u, v} X n).hom.naturality g.op) s
     _ = (multiplicativeSheaf.{u, v} X).obj.map g.op
-          (ofUnit (rootsOfUnitySection.{u, v} X n (op U) s).1) :=
+          (ofUnit (rootsOfUnitySection.{u, v} X n (op U) s).val) :=
         congrArg _ (rootsOfUnityι_app_eq_ofUnit.{u, v} X n (op U) s)
-    _ = ofUnit (Units.map g.left.appTop.hom (rootsOfUnitySection.{u, v} X n (op U) s).1) :=
+    _ = ofUnit (Units.map g.left.appTop.hom (rootsOfUnitySection.{u, v} X n (op U) s).val) :=
         map_ofUnit g _
 
 end RootsSections
@@ -586,8 +591,8 @@ def rootsOfUnityEtaleHomEquiv (Y : Scheme.{u}) (n : ℕ) (hn : IsUnit ((n : ℕ)
 theorem rootsOfUnityEtaleHomEquiv_naturality (Y : Scheme.{u}) (n : ℕ)
     (hn : IsUnit ((n : ℕ) : Γ(Y, ⊤))) {U V : Y.Etale} (g : V ⟶ U)
     (h : U ⟶ rootsOfUnityEtaleObj Y n hn) :
-    (rootsOfUnityEtaleHomEquiv Y n hn V (g ≫ h)).1 =
-      Units.map g.left.appTop.hom.toMonoidHom (rootsOfUnityEtaleHomEquiv Y n hn U h).1 :=
+    (rootsOfUnityEtaleHomEquiv Y n hn V (g ≫ h)).val =
+      Units.map g.left.appTop.hom.toMonoidHom (rootsOfUnityEtaleHomEquiv Y n hn U h).val :=
   rootsOfUnityEtaleOverHomEquiv_map_left Y n hn ((Scheme.Etale.forget Y).map g)
     ((Scheme.Etale.forget Y).map h) ((Scheme.Etale.forget Y).map (g ≫ h)) rfl
 
@@ -609,9 +614,9 @@ def rootsOfUnityEtaleBaseChangeHomEquiv {X Y : Scheme.{u}} (π : X ⟶ Y) (n : �
 theorem rootsOfUnityEtaleBaseChangeHomEquiv_naturality {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ)
     (hn : IsUnit ((n : ℕ) : Γ(Y, ⊤))) {U V : X.Etale} (g : V ⟶ U)
     (h : U ⟶ (smallEtaleBaseChange π).obj (rootsOfUnityEtaleObj Y n hn)) :
-    (rootsOfUnityEtaleBaseChangeHomEquiv π n hn V (g ≫ h)).1 =
+    (rootsOfUnityEtaleBaseChangeHomEquiv π n hn V (g ≫ h)).val =
       Units.map g.left.appTop.hom.toMonoidHom
-        (rootsOfUnityEtaleBaseChangeHomEquiv π n hn U h).1 := by
+        (rootsOfUnityEtaleBaseChangeHomEquiv π n hn U h).val := by
   refine rootsOfUnityEtaleOverHomEquiv_map_left Y n hn
     ((CategoryTheory.Over.map π).map ((Scheme.Etale.forget X).map g))
     (((CategoryTheory.Over.mapPullbackAdj π).homEquiv ((Scheme.Etale.forget X).obj U)
@@ -625,9 +630,9 @@ along the base-change projection. -/
 theorem rootsOfUnityEtaleBaseChangeHomEquiv_id {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ)
     (hn : IsUnit ((n : ℕ) : Γ(Y, ⊤))) :
     (rootsOfUnityEtaleBaseChangeHomEquiv π n hn
-        ((smallEtaleBaseChange π).obj (rootsOfUnityEtaleObj Y n hn)) (𝟙 _)).1 =
+        ((smallEtaleBaseChange π).obj (rootsOfUnityEtaleObj Y n hn)) (𝟙 _)).val =
       Units.map (pullback.fst (rootsOfUnityEtaleObj Y n hn).hom π).appTop.hom.toMonoidHom
-        (rootsOfUnityEtaleHomEquiv Y n hn (rootsOfUnityEtaleObj Y n hn) (𝟙 _)).1 := by
+        (rootsOfUnityEtaleHomEquiv Y n hn (rootsOfUnityEtaleObj Y n hn) (𝟙 _)).val := by
   refine rootsOfUnityEtaleOverHomEquiv_map_left Y n hn
     (CategoryTheory.Over.homMk (U := (CategoryTheory.Over.map π).obj
         ((Scheme.Etale.forget X).obj
@@ -651,7 +656,7 @@ natural in the source, makes `μ_n` represented by `E`. -/
 private theorem isRepresentedBy_rootsOfUnitySheaf_of_naturality (X : Scheme.{u}) (n : ℕ)
     (E : X.Etale) (e : ∀ U : X.Etale, (U ⟶ E) ≃ {x : (Γ(U.left, ⊤))ˣ // x ^ n = 1})
     (he : ∀ {U V : X.Etale} (g : V ⟶ U) (h : U ⟶ E),
-      (e V (g ≫ h)).1 = Units.map g.left.appTop.hom.toMonoidHom (e U h).1) :
+      (e V (g ≫ h)).val = Units.map g.left.appTop.hom.toMonoidHom (e U h).val) :
     ((rootsOfUnitySheaf.{u, v} X n).obj ⋙
       CategoryTheory.forget AddCommGrpCat).IsRepresentedBy
       ((rootsOfUnitySectionsEquiv.{u, v} X n (op E)).symm (e E (𝟙 E))) :=
@@ -661,7 +666,7 @@ private theorem isRepresentedBy_rootsOfUnitySheaf_of_naturality (X : Scheme.{u})
     (fun {_ V} g h _ s hk hs => Subtype.ext
       ((rootsOfUnitySection_naturality.{u, v} X n g s).trans
         ((congrArg (Units.map g.left.appTop.hom.toMonoidHom) (congrArg Subtype.val hs)).trans
-          ((he g h).symm.trans (congrArg (fun z => (e V z).1) hk.symm)))))
+          ((he g h).symm.trans (congrArg (fun z => (e V z).val) hk.symm)))))
 
 /-- **`μ_n` on the small étale site of `Y` is represented by the scheme of `n`-th roots of unity
 over `Y`**, with universal element the universal root of unity. -/
@@ -703,10 +708,11 @@ theorem multiplicativeInverseImageComparison_comm_powMap {X Y : Scheme.{u}} (π 
     (n : ℕ) :
     (etaleAbelianInverseImage.{u, v} π).map (powMap.{u, v} Y n) ≫
         multiplicativeInverseImageComparison.{u, v} π =
-      multiplicativeInverseImageComparison.{u, v} π ≫ powMap.{u, v} X n := by
+      multiplicativeInverseImageComparison.{u, v} π ≫ powMap.{u, v} X n :=
+  by
   let P := etaleAbelianInverseImage.{u, v} π
   let c := multiplicativeInverseImageComparison.{u, v} π
-  show P.map (n • 𝟙 (multiplicativeSheaf.{u, v} Y)) ≫ c =
+  change P.map (n • 𝟙 (multiplicativeSheaf.{u, v} Y)) ≫ c =
     c ≫ (n • 𝟙 (multiplicativeSheaf.{u, v} X))
   rw [P.map_nsmul]
   calc (n • P.map (𝟙 (multiplicativeSheaf.{u, v} Y))) ≫ c
@@ -733,7 +739,8 @@ theorem rootsOfUnityInverseImageComparison_comp_rootsOfUnityι {X Y : Scheme.{u}
     (n : ℕ) :
     rootsOfUnityInverseImageComparison.{u, v} π n ≫ rootsOfUnityι.{u, v} X n =
       (etaleAbelianInverseImage.{u, v} π).map (rootsOfUnityι.{u, v} Y n) ≫
-        multiplicativeInverseImageComparison.{u, v} π := by
+        multiplicativeInverseImageComparison.{u, v} π :=
+  by
   have h1 : kernel.map ((etaleAbelianInverseImage.{u, v} π).map (powMap.{u, v} Y n))
       (powMap.{u, v} X n) (multiplicativeInverseImageComparison.{u, v} π)
       (multiplicativeInverseImageComparison.{u, v} π)
@@ -762,7 +769,8 @@ universal root of unity on the base change. -/
 @[sga "4 XIX 3.3" "For S'→S, special case"]
 theorem isIso_rootsOfUnityInverseImageComparison {X Y : Scheme.{u}} (π : X ⟶ Y) (n : ℕ)
     (hn : IsUnit ((n : ℕ) : Γ(Y, ⊤))) :
-    IsIso (rootsOfUnityInverseImageComparison.{u, v} π n) := by
+    IsIso (rootsOfUnityInverseImageComparison.{u, v} π n) :=
+  by
   have hz := congrArg
     ((etaleAbelianInverseImageDirectImageAdj.{u, v} π).homEquiv
       (rootsOfUnitySheaf.{u, v} Y n) (multiplicativeSheaf.{u, v} X))
@@ -865,15 +873,20 @@ image of the coefficient sheaf, and the comparison morphisms move it to the coho
 Kummer sheaves of `X`. -/
 theorem etaleCohomologyRestrictionMap_kummerExtClass {X Y : Scheme.{u}} (π : X ⟶ Y) {n : ℕ}
     (hn0 : n ≠ 0) (hn : IsUnit ((n : ℕ) : Γ(Y, ⊤)))
-    [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    [HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
-    (q r : ℕ) (hqr : q + 1 = r) (x : Sheaf.H.{w} (multiplicativeSheaf.{u, v} Y) q) :
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X;
+      HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    [haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y;
+      HasExt.{w} (Sheaf Y.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})]
+    (q r : ℕ) (hqr : q + 1 = r)
+    (x : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} Y
+      Sheaf.H.{w} (multiplicativeSheaf.{u, v} Y) q) :
     Sheaf.H.map (rootsOfUnityInverseImageComparison.{u, v} π n) r
         (etaleCohomologyRestrictionMap.{u, v, w} π (rootsOfUnitySheaf.{u, v} Y n) r
           (x.comp (kummerSequence_shortExact.{u, v} Y hn0 hn).extClass hqr)) =
       (Sheaf.H.map (multiplicativeInverseImageComparison.{u, v} π) q
           (etaleCohomologyRestrictionMap.{u, v, w} π (multiplicativeSheaf.{u, v} Y) q x)).comp
-        (kummerSequence_shortExact.{u, v} X hn0 (isUnit_natCast_of_hom π hn)).extClass hqr := by
+        (kummerSequence_shortExact.{u, v} X hn0 (isUnit_natCast_of_hom π hn)).extClass hqr :=
+  by
   have h1 : etaleCohomologyRestrictionMap.{u, v, w} π (rootsOfUnitySheaf.{u, v} Y n) r
       (x.comp (kummerSequence_shortExact.{u, v} Y hn0 hn).extClass hqr) =
       (etaleCohomologyRestrictionMap.{u, v, w} π (multiplicativeSheaf.{u, v} Y) q x).comp

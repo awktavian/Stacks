@@ -84,43 +84,30 @@ section Zariski
 
 variable (B : BigZariskiSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The big Zariski site over `S` is essentially small in the universe of the schemes. -/
-public instance zariskiEssentiallySmall :
-    EssentiallySmall.{u} (bigZariskiOverRingedSite B S hS).C :=
-  Stacks.essentiallySmall_over.{u} _
-
-/-- Abelian presheaves with sections in the universe of the schemes sheafify on the big Zariski
-ringed site over `S`. -/
-public instance zariskiHasSheafify :
-    HasSheafify (bigZariskiOverRingedSite B S hS).J AddCommGrpCat.{u} :=
-  BigZariskiOver.hasSheafify' B S hS
-
-/-- Sheafification on the big Zariski ringed site over `S` inverts exactly the locally bijective
-morphisms of abelian presheaves. -/
-public instance zariskiWEqualsLocallyBijective :
-    (bigZariskiOverRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  BigZariskiOver.wEqualsLocallyBijective' B S hS
-
 /-- Abelian presheaves sheafify on every slice of the big Zariski ringed site over `S`. -/
-public instance zariskiHasSheafifyOver (U : (bigZariskiOverRingedSite B S hS).C) :
+public theorem zariskiHasSheafifyOver (U : (bigZariskiOverRingedSite B S hS).C) :
     HasSheafify ((bigZariskiOverRingedSite B S hS).J.over U) AddCommGrpCat.{u} :=
   hasSheafify_over_addCommGrp _ U
 
+attribute [local instance] Stacks.Picard.BigSites.zariskiHasSheafifyOver
+
 /-- Sheafification on every slice of the big Zariski ringed site over `S` inverts exactly the
 locally bijective morphisms of abelian presheaves. -/
-public instance zariskiWEqualsLocallyBijectiveOver (U : (bigZariskiOverRingedSite B S hS).C) :
+public theorem zariskiWEqualsLocallyBijectiveOver (U : (bigZariskiOverRingedSite B S hS).C) :
     ((bigZariskiOverRingedSite B S hS).J.over U).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   wEqualsLocallyBijective_over_addCommGrp _ U
+
+attribute [local instance] Stacks.Picard.BigSites.zariskiWEqualsLocallyBijectiveOver
 
 /-- The abelian group structure on the Picard group of the big Zariski ringed site, named
 because instance search does not find it through the universe constraints of a ringed site. -/
 local instance zariskiPicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup
       (bigZariskiOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup
     (bigZariskiOverRingedSite B S hS).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).property
 
 variable [HasExt.{t} (Sheaf (bigZariskiOverRingedSite B S hS).J AddCommGrpCat.{u})]
 
@@ -131,7 +118,7 @@ public def bigZariskiH1UnitsAddEquivPicardGroup :
     Sheaf.H (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
         (bigZariskiOverRingedSite B S hS)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (bigZariskiOverRingedSite B S hS).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup'
     (bigZariskiOverRingedSite B S hS) (bigZariskiOverRingedSite_isLocallyRinged B S hS)
 
@@ -141,10 +128,11 @@ public theorem bigZariskiH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O))
     (hL : Stacks.SheafOfModules.IsInvertible (bigZariskiOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).property L) :
     (bigZariskiH1UnitsAddEquivPicardGroup B S hS).symm
         (Stacks.SheafOfModules.Picard.classOf (bigZariskiOverRingedSite B S hS).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (bigZariskiOverRingedSite B S hS).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (bigZariskiOverRingedSite B S hS).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
           (bigZariskiOverRingedSite B S hS))
@@ -159,49 +147,40 @@ public theorem bigZariskiH1UnitsAddEquivPicardGroup_symm_classOf
 
 end Zariski
 
+attribute [local instance] Stacks.Picard.BigSites.zariskiHasSheafifyOver
+
+attribute [local instance] Stacks.Picard.BigSites.zariskiWEqualsLocallyBijectiveOver
+
 /-! ### The big étale site -/
 
 section Etale
 
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The big étale site over `S` is essentially small in the universe of the schemes. -/
-public instance etaleEssentiallySmall :
-    EssentiallySmall.{u} (bigEtaleOverRingedSite B S hS).C :=
-  Stacks.essentiallySmall_over.{u} _
-
-/-- Abelian presheaves with sections in the universe of the schemes sheafify on the big étale
-ringed site over `S`. -/
-public instance etaleHasSheafify :
-    HasSheafify (bigEtaleOverRingedSite B S hS).J AddCommGrpCat.{u} :=
-  BigEtaleOver.hasSheafify' B S hS
-
-/-- Sheafification on the big étale ringed site over `S` inverts exactly the locally bijective
-morphisms of abelian presheaves. -/
-public instance etaleWEqualsLocallyBijective :
-    (bigEtaleOverRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  BigEtaleOver.wEqualsLocallyBijective' B S hS
-
 /-- Abelian presheaves sheafify on every slice of the big étale ringed site over `S`. -/
-public instance etaleHasSheafifyOver (U : (bigEtaleOverRingedSite B S hS).C) :
+public theorem etaleHasSheafifyOver (U : (bigEtaleOverRingedSite B S hS).C) :
     HasSheafify ((bigEtaleOverRingedSite B S hS).J.over U) AddCommGrpCat.{u} :=
   hasSheafify_over_addCommGrp _ U
 
+attribute [local instance] Stacks.Picard.BigSites.etaleHasSheafifyOver
+
 /-- Sheafification on every slice of the big étale ringed site over `S` inverts exactly the
 locally bijective morphisms of abelian presheaves. -/
-public instance etaleWEqualsLocallyBijectiveOver (U : (bigEtaleOverRingedSite B S hS).C) :
+public theorem etaleWEqualsLocallyBijectiveOver (U : (bigEtaleOverRingedSite B S hS).C) :
     ((bigEtaleOverRingedSite B S hS).J.over U).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   wEqualsLocallyBijective_over_addCommGrp _ U
+
+attribute [local instance] Stacks.Picard.BigSites.etaleWEqualsLocallyBijectiveOver
 
 /-- The abelian group structure on the Picard group of the big étale ringed site, named because
 instance search does not find it through the universe constraints of a ringed site. -/
 local instance etalePicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup
       (bigEtaleOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup
     (bigEtaleOverRingedSite B S hS).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).property
 
 variable [HasExt.{t} (Sheaf (bigEtaleOverRingedSite B S hS).J AddCommGrpCat.{u})]
 
@@ -212,7 +191,7 @@ public def bigEtaleH1UnitsAddEquivPicardGroup :
     Sheaf.H (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
         (bigEtaleOverRingedSite B S hS)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (bigEtaleOverRingedSite B S hS).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup'
     (bigEtaleOverRingedSite B S hS) (bigEtaleOverRingedSite_isLocallyRinged B S hS)
 
@@ -222,10 +201,11 @@ public theorem bigEtaleH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O))
     (hL : Stacks.SheafOfModules.IsInvertible (bigEtaleOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).property L) :
     (bigEtaleH1UnitsAddEquivPicardGroup B S hS).symm
         (Stacks.SheafOfModules.Picard.classOf (bigEtaleOverRingedSite B S hS).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (bigEtaleOverRingedSite B S hS).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (bigEtaleOverRingedSite B S hS).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (bigEtaleOverRingedSite B S hS))
         (Quotient.mk (Stacks.Cohomology.Torsors.torsorSetoid
@@ -238,49 +218,40 @@ public theorem bigEtaleH1UnitsAddEquivPicardGroup_symm_classOf
 
 end Etale
 
+attribute [local instance] Stacks.Picard.BigSites.etaleHasSheafifyOver
+
+attribute [local instance] Stacks.Picard.BigSites.etaleWEqualsLocallyBijectiveOver
+
 /-! ### The big smooth site -/
 
 section Smooth
 
 variable (B : BigSmoothSite.{u}) (S : Scheme.{u}) (hS : S.size < B.cutoff)
 
-/-- The big smooth site over `S` is essentially small in the universe of the schemes. -/
-public instance smoothEssentiallySmall :
-    EssentiallySmall.{u} (bigSmoothOverRingedSite B S hS).C :=
-  Stacks.essentiallySmall_over.{u} _
-
-/-- Abelian presheaves with sections in the universe of the schemes sheafify on the big smooth
-ringed site over `S`. -/
-public instance smoothHasSheafify :
-    HasSheafify (bigSmoothOverRingedSite B S hS).J AddCommGrpCat.{u} :=
-  BigSmoothOver.hasSheafify' B S hS
-
-/-- Sheafification on the big smooth ringed site over `S` inverts exactly the locally bijective
-morphisms of abelian presheaves. -/
-public instance smoothWEqualsLocallyBijective :
-    (bigSmoothOverRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  BigSmoothOver.wEqualsLocallyBijective' B S hS
-
 /-- Abelian presheaves sheafify on every slice of the big smooth ringed site over `S`. -/
-public instance smoothHasSheafifyOver (U : (bigSmoothOverRingedSite B S hS).C) :
+public theorem smoothHasSheafifyOver (U : (bigSmoothOverRingedSite B S hS).C) :
     HasSheafify ((bigSmoothOverRingedSite B S hS).J.over U) AddCommGrpCat.{u} :=
   hasSheafify_over_addCommGrp _ U
 
+attribute [local instance] Stacks.Picard.BigSites.smoothHasSheafifyOver
+
 /-- Sheafification on every slice of the big smooth ringed site over `S` inverts exactly the
 locally bijective morphisms of abelian presheaves. -/
-public instance smoothWEqualsLocallyBijectiveOver (U : (bigSmoothOverRingedSite B S hS).C) :
+public theorem smoothWEqualsLocallyBijectiveOver (U : (bigSmoothOverRingedSite B S hS).C) :
     ((bigSmoothOverRingedSite B S hS).J.over U).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   wEqualsLocallyBijective_over_addCommGrp _ U
+
+attribute [local instance] Stacks.Picard.BigSites.smoothWEqualsLocallyBijectiveOver
 
 /-- The abelian group structure on the Picard group of the big smooth ringed site, named because
 instance search does not find it through the universe constraints of a ringed site. -/
 local instance smoothPicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup
       (bigSmoothOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup
     (bigSmoothOverRingedSite B S hS).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).property
 
 variable [HasExt.{t} (Sheaf (bigSmoothOverRingedSite B S hS).J AddCommGrpCat.{u})]
 
@@ -291,7 +262,7 @@ public def bigSmoothH1UnitsAddEquivPicardGroup :
     Sheaf.H (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
         (bigSmoothOverRingedSite B S hS)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (bigSmoothOverRingedSite B S hS).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup'
     (bigSmoothOverRingedSite B S hS) (bigSmoothOverRingedSite_isLocallyRinged B S hS)
 
@@ -301,10 +272,11 @@ public theorem bigSmoothH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O))
     (hL : Stacks.SheafOfModules.IsInvertible (bigSmoothOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).property L) :
     (bigSmoothH1UnitsAddEquivPicardGroup B S hS).symm
         (Stacks.SheafOfModules.Picard.classOf (bigSmoothOverRingedSite B S hS).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (bigSmoothOverRingedSite B S hS).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (bigSmoothOverRingedSite B S hS).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (bigSmoothOverRingedSite B S hS))
         (Quotient.mk (Stacks.Cohomology.Torsors.torsorSetoid
@@ -317,49 +289,40 @@ public theorem bigSmoothH1UnitsAddEquivPicardGroup_symm_classOf
 
 end Smooth
 
+attribute [local instance] Stacks.Picard.BigSites.smoothHasSheafifyOver
+
+attribute [local instance] Stacks.Picard.BigSites.smoothWEqualsLocallyBijectiveOver
+
 /-! ### The big syntomic site -/
 
 section Syntomic
 
 variable (B : BigSyntomicSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The big syntomic site over `S` is essentially small in the universe of the schemes. -/
-public instance syntomicEssentiallySmall :
-    EssentiallySmall.{u} (bigSyntomicOverRingedSite B S hS).C :=
-  Stacks.essentiallySmall_over.{u} _
-
-/-- Abelian presheaves with sections in the universe of the schemes sheafify on the big syntomic
-ringed site over `S`. -/
-public instance syntomicHasSheafify :
-    HasSheafify (bigSyntomicOverRingedSite B S hS).J AddCommGrpCat.{u} :=
-  BigSyntomicOver.hasSheafify' B S hS
-
-/-- Sheafification on the big syntomic ringed site over `S` inverts exactly the locally bijective
-morphisms of abelian presheaves. -/
-public instance syntomicWEqualsLocallyBijective :
-    (bigSyntomicOverRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  BigSyntomicOver.wEqualsLocallyBijective' B S hS
-
 /-- Abelian presheaves sheafify on every slice of the big syntomic ringed site over `S`. -/
-public instance syntomicHasSheafifyOver (U : (bigSyntomicOverRingedSite B S hS).C) :
+public theorem syntomicHasSheafifyOver (U : (bigSyntomicOverRingedSite B S hS).C) :
     HasSheafify ((bigSyntomicOverRingedSite B S hS).J.over U) AddCommGrpCat.{u} :=
   hasSheafify_over_addCommGrp _ U
 
+attribute [local instance] Stacks.Picard.BigSites.syntomicHasSheafifyOver
+
 /-- Sheafification on every slice of the big syntomic ringed site over `S` inverts exactly the
 locally bijective morphisms of abelian presheaves. -/
-public instance syntomicWEqualsLocallyBijectiveOver (U : (bigSyntomicOverRingedSite B S hS).C) :
+public theorem syntomicWEqualsLocallyBijectiveOver (U : (bigSyntomicOverRingedSite B S hS).C) :
     ((bigSyntomicOverRingedSite B S hS).J.over U).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   wEqualsLocallyBijective_over_addCommGrp _ U
+
+attribute [local instance] Stacks.Picard.BigSites.syntomicWEqualsLocallyBijectiveOver
 
 /-- The abelian group structure on the Picard group of the big syntomic ringed site, named
 because instance search does not find it through the universe constraints of a ringed site. -/
 local instance syntomicPicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup
       (bigSyntomicOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup
     (bigSyntomicOverRingedSite B S hS).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).property
 
 variable [HasExt.{t} (Sheaf (bigSyntomicOverRingedSite B S hS).J AddCommGrpCat.{u})]
 
@@ -370,7 +333,7 @@ public def bigSyntomicH1UnitsAddEquivPicardGroup :
     Sheaf.H (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
         (bigSyntomicOverRingedSite B S hS)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (bigSyntomicOverRingedSite B S hS).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup'
     (bigSyntomicOverRingedSite B S hS) (bigSyntomicOverRingedSite_isLocallyRinged B S hS)
 
@@ -380,10 +343,11 @@ public theorem bigSyntomicH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O))
     (hL : Stacks.SheafOfModules.IsInvertible (bigSyntomicOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).property L) :
     (bigSyntomicH1UnitsAddEquivPicardGroup B S hS).symm
         (Stacks.SheafOfModules.Picard.classOf (bigSyntomicOverRingedSite B S hS).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (bigSyntomicOverRingedSite B S hS).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf
+              (bigSyntomicOverRingedSite B S hS).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (bigSyntomicOverRingedSite B S hS))
         (Quotient.mk (Stacks.Cohomology.Torsors.torsorSetoid
@@ -397,49 +361,40 @@ public theorem bigSyntomicH1UnitsAddEquivPicardGroup_symm_classOf
 
 end Syntomic
 
+attribute [local instance] Stacks.Picard.BigSites.syntomicHasSheafifyOver
+
+attribute [local instance] Stacks.Picard.BigSites.syntomicWEqualsLocallyBijectiveOver
+
 /-! ### The big fppf site -/
 
 section Fppf
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
-/-- The big fppf site over `S` is essentially small in the universe of the schemes. -/
-public instance fppfEssentiallySmall :
-    EssentiallySmall.{u} (bigFppfOverRingedSite B S hS).C :=
-  Stacks.essentiallySmall_over.{u} _
-
-/-- Abelian presheaves with sections in the universe of the schemes sheafify on the big fppf
-ringed site over `S`. -/
-public instance fppfHasSheafify :
-    HasSheafify (bigFppfOverRingedSite B S hS).J AddCommGrpCat.{u} :=
-  BigFppfOver.hasSheafify' B S hS
-
-/-- Sheafification on the big fppf ringed site over `S` inverts exactly the locally bijective
-morphisms of abelian presheaves. -/
-public instance fppfWEqualsLocallyBijective :
-    (bigFppfOverRingedSite B S hS).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-  BigFppfOver.wEqualsLocallyBijective' B S hS
-
 /-- Abelian presheaves sheafify on every slice of the big fppf ringed site over `S`. -/
-public instance fppfHasSheafifyOver (U : (bigFppfOverRingedSite B S hS).C) :
+public theorem fppfHasSheafifyOver (U : (bigFppfOverRingedSite B S hS).C) :
     HasSheafify ((bigFppfOverRingedSite B S hS).J.over U) AddCommGrpCat.{u} :=
   hasSheafify_over_addCommGrp _ U
 
+attribute [local instance] Stacks.Picard.BigSites.fppfHasSheafifyOver
+
 /-- Sheafification on every slice of the big fppf ringed site over `S` inverts exactly the
 locally bijective morphisms of abelian presheaves. -/
-public instance fppfWEqualsLocallyBijectiveOver (U : (bigFppfOverRingedSite B S hS).C) :
+public theorem fppfWEqualsLocallyBijectiveOver (U : (bigFppfOverRingedSite B S hS).C) :
     ((bigFppfOverRingedSite B S hS).J.over U).WEqualsLocallyBijective AddCommGrpCat.{u} :=
   wEqualsLocallyBijective_over_addCommGrp _ U
+
+attribute [local instance] Stacks.Picard.BigSites.fppfWEqualsLocallyBijectiveOver
 
 /-- The abelian group structure on the Picard group of the big fppf ringed site, named because
 instance search does not find it through the universe constraints of a ringed site. -/
 local instance fppfPicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup
       (bigFppfOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup
     (bigFppfOverRingedSite B S hS).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).property
 
 variable [HasExt.{t} (Sheaf (bigFppfOverRingedSite B S hS).J AddCommGrpCat.{u})]
 
@@ -450,7 +405,7 @@ public def bigFppfH1UnitsAddEquivPicardGroup :
     Sheaf.H (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf
         (bigFppfOverRingedSite B S hS)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (bigFppfOverRingedSite B S hS).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup'
     (bigFppfOverRingedSite B S hS) (bigFppfOverRingedSite_isLocallyRinged B S hS)
 
@@ -460,10 +415,10 @@ public theorem bigFppfH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O))
     (hL : Stacks.SheafOfModules.IsInvertible (bigFppfOverRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).property L) :
     (bigFppfH1UnitsAddEquivPicardGroup B S hS).symm
         (Stacks.SheafOfModules.Picard.classOf (bigFppfOverRingedSite B S hS).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf (bigFppfOverRingedSite B S hS).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (bigFppfOverRingedSite B S hS))
         (Quotient.mk (Stacks.Cohomology.Torsors.torsorSetoid

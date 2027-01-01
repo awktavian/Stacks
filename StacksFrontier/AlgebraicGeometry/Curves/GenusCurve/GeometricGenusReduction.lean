@@ -70,8 +70,8 @@ private theorem contribution_image {k : Type u} [Field k] {A Y : Scheme.{u}}
     (hE : f.base '' (D : Set A) = E) :
     contribution k (f ≫ p) D = contribution k p E := by
   obtain ⟨e, he⟩ := exists_subschemeIso_image_eq f
-    ⟨D.1, isClosed_of_mem_irreducibleComponents _ D.2⟩
-    ⟨E.1, isClosed_of_mem_irreducibleComponents _ E.2⟩ hE
+    ⟨D.val, isClosed_of_mem_irreducibleComponents _ D.property⟩
+    ⟨E.val, isClosed_of_mem_irreducibleComponents _ E.property⟩ hE
   have hd := IsHomeomorph.topologicalKrullDim_eq _ (Scheme.homeoOfIso e).isHomeomorph
   dsimp [contribution]
   rw [hd]
@@ -97,7 +97,7 @@ private def componentsEquivOfHomeomorph {A : Type u} {B : Type v} [TopologicalSp
 
 private theorem componentsEquivOfHomeomorph_coe {A : Type u} {B : Type v} [TopologicalSpace A]
     [TopologicalSpace B] (e : A ≃ₜ B) (Z : irreducibleComponents A) :
-    (componentsEquivOfHomeomorph e Z).1 = e '' Z.1 := rfl
+    (componentsEquivOfHomeomorph e Z).val = e '' Z.val := rfl
 
 /-- The contributions of the irreducible components of the source and of the target of a
 surjective closed immersion have the same sum. -/

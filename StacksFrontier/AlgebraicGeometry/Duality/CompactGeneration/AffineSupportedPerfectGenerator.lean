@@ -268,7 +268,7 @@ theorem exists_isPerfect_detecting_of_isAffine (Y : Scheme.{u}) [IsAffine Y] (C 
         ⟨Stacks.Duality.OpenImmersion.derivedCategoryB_derivedRestrict φ.inv F hq, ?_⟩,
         ⟨(ED.counitIso.app F : _)⟩⟩
       refine isZero_derivedRestrict_of_derivedSupported W.ι (W : Set _)ᶜ
-        (fun x hx => hx x.2) _ ?_
+        (fun x hx => hx x.property) _ ?_
       refine derivedSupported_derivedRestrict φ.inv C (W : Set _)ᶜ ?_ F hsupp
       intro y hy
       simp only [Set.mem_compl_iff, not_not] at hy
@@ -328,7 +328,8 @@ theorem exists_isPerfect_bijective_restrict_of_isAffine (Y : Scheme.{u}) [IsAffi
   let adj := derivedRestrictPushforwardAdjunction O.ι
   obtain ⟨M, v, w, hTr⟩ := distinguished_cocone_triangle (adj.unit.app G)
   have hKO : IsZero ((derivedRestrict O.ι).obj K) :=
-    isZero_derivedRestrict_of_derivedSupported O.ι _ (fun x hx => hx.1 x.2) K hKs
+    isZero_derivedRestrict_of_derivedSupported O.ι ((O : Set Y)ᶜ ∩ T) (fun x hx =>
+        hx.1 x.property) K hKs
   have hMO : IsZero ((derivedRestrict O.ι).obj M) :=
     Triangle.isZero₃_of_isIso₁ _ ((derivedRestrict O.ι).map_distinguished _ hTr)
       (isIso_map_unit_of_isIso_counit adj G inferInstance)

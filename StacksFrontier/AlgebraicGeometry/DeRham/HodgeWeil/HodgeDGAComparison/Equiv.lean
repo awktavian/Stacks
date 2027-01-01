@@ -23,9 +23,8 @@ identification `hodgeDgaEquiv : H^n(X, ℋ) ≅ H^n_{Hodge}(X/S)`.
 
 @[expose] public noncomputable section
 
-attribute [local instance_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
   AlgebraicGeometry.SheafOfModules.baseRingedSpace
 
 open CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace AlgebraicGeometry ComplexShape
@@ -149,7 +148,7 @@ theorem hodgeTruncIdem_f_of_lt (n i : ℤ) (hi : n < i) : (hodgeTruncIdem B n).f
     change n + 1 + (((i - (n + 1)).toNat : ℕ) : ℤ) = i
     omega
   have h : ∃ k, (embeddingUpIntGE (n + 1)).f k = i := ⟨_, hk⟩
-  rw [HomologicalComplex.comp_f, HomologicalComplex.ιStupidTrunc_f _ _ h.choose_spec]
+  rw [HomologicalComplex.comp_f, HomologicalComplex.ιStupidTrunc_f_eq _ _ h.choose_spec]
   simp only [hodgeTruncπ, dite_eq_left h, Iso.inv_hom_id]
 
 /-- In degrees `≤ n` the idempotent attached to `σ^{≥ n + 1}ℋ` vanishes. -/
@@ -269,13 +268,13 @@ def hodgeBidegrees (n : ℤ) : Finset (HodgeBidegreeInt n) :=
 theorem mem_hodgeBidegrees {n : ℤ} (i : HodgeBidegreeInt n) : i ∈ hodgeBidegrees n := by
   rw [hodgeBidegrees, Finset.mem_subtype, Finset.mem_product, Finset.mem_range,
     Finset.mem_range]
-  have := i.2
+  have := i.property
   omega
 
 /-- The degree relation of a bidegree of total degree `n`. -/
 theorem HodgeBidegreeInt.neg_add_eq {n : ℤ} (i : HodgeBidegreeInt n) :
-    -((i.1.1 : ℕ) : ℤ) + n = ((i.1.2 : ℕ) : ℤ) := by
-  have := i.2
+    -((i.val.1 : ℕ) : ℤ) + n = ((i.val.2 : ℕ) : ℤ) := by
+  have := i.property
   push_cast at this
   omega
 
@@ -306,28 +305,29 @@ theorem cohomologyMap_id {S : RingedSpace.{u, u}}
 /-- **The inclusion of a class of pure bidegree**
 `H^q(X, Ω^p) ≅ H^n(X, Ω^p[-p]) ⟶ H^n(X, ℋ)`, for `p + q = n`, on cohomology modules. -/
 def hodgeInclHom {n : ℤ} (i : HodgeBidegreeInt n) :
-    hodgeComponentBase B i.1.1 (i.1.2 : ℤ) ⟶
+    hodgeComponentBase B i.val.1 (i.val.2 : ℤ) ⟶
       cohomologyModule (S := baseRingedSpace A)
         (DerivedCategory.Q.obj (hodgeComplexInt (A := A) B)) n :=
-  (hodgeSummandCohomologyIso B i.1.1 n i.1.2 i.neg_add_eq).inv ≫
-    cohomologyMap (S := baseRingedSpace A) (hodgeSummandι B i.1.1) n
+  (hodgeSummandCohomologyIso B i.val.1 n i.val.2 i.neg_add_eq).inv ≫
+    cohomologyMap (S := baseRingedSpace A) (hodgeSummandι B i.val.1) n
 
 /-- **The projection onto a pure bidegree**
 `H^n(X, ℋ) ⟶ H^n(X, Ω^p[-p]) ≅ H^q(X, Ω^p)`, for `p + q = n`, on cohomology modules. -/
 def hodgeProjHom {n : ℤ} (i : HodgeBidegreeInt n) :
     cohomologyModule (S := baseRingedSpace A)
         (DerivedCategory.Q.obj (hodgeComplexInt (A := A) B)) n ⟶
-      hodgeComponentBase B i.1.1 (i.1.2 : ℤ) :=
-  cohomologyMap (S := baseRingedSpace A) (hodgeSummandπ B i.1.1) n ≫
-    (hodgeSummandCohomologyIso B i.1.1 n i.1.2 i.neg_add_eq).hom
+      hodgeComponentBase B i.val.1 (i.val.2 : ℤ) :=
+  cohomologyMap (S := baseRingedSpace A) (hodgeSummandπ B i.val.1) n ≫
+    (hodgeSummandCohomologyIso B i.val.1 n i.val.2 i.neg_add_eq).hom
 
 /-- The composite of the inclusion of bidegree `i` and the projection onto bidegree `j` is induced
 by the composite `ι_i ≫ π_j` of maps of complexes. -/
 private theorem hodgeInclHom_hodgeProjHom_eq {n : ℤ} (i j : HodgeBidegreeInt n) :
     hodgeInclHom B i ≫ hodgeProjHom B j =
-      (hodgeSummandCohomologyIso B i.1.1 n i.1.2 i.neg_add_eq).inv ≫
-        cohomologyMap (S := baseRingedSpace A) (hodgeSummandι B i.1.1 ≫ hodgeSummandπ B j.1.1) n ≫
-          (hodgeSummandCohomologyIso B j.1.1 n j.1.2 j.neg_add_eq).hom := by
+      (hodgeSummandCohomologyIso B i.val.1 n i.val.2 i.neg_add_eq).inv ≫
+        cohomologyMap (S := baseRingedSpace A) (hodgeSummandι B i.val.1 ≫
+            hodgeSummandπ B j.val.1) n ≫
+          (hodgeSummandCohomologyIso B j.val.1 n j.val.2 j.neg_add_eq).hom := by
   rw [hodgeInclHom, hodgeProjHom, Category.assoc, ← Category.assoc (cohomologyMap _ n),
     ← cohomologyMap_comp]
 
@@ -340,11 +340,11 @@ theorem hodgeInclHom_hodgeProjHom {n : ℤ} (i : HodgeBidegreeInt n) :
 /-- The projection onto a pure bidegree kills the classes of the other bidegrees. -/
 theorem hodgeInclHom_hodgeProjHom_of_ne {n : ℤ} {i j : HodgeBidegreeInt n} (hij : i ≠ j) :
     hodgeInclHom B i ≫ hodgeProjHom B j = 0 := by
-  have hp : i.1.1 ≠ j.1.1 := by
+  have hp : i.val.1 ≠ j.val.1 := by
     intro hp
     refine hij (Subtype.ext (Prod.ext hp ?_))
-    have hi := i.2
-    have hj := j.2
+    have hi := i.property
+    have hj := j.property
     push_cast at hi hj
     omega
   rw [hodgeInclHom_hodgeProjHom_eq, hodgeSummandι_π_of_ne B hp, cohomologyMap_zero,
@@ -354,7 +354,7 @@ theorem hodgeInclHom_hodgeProjHom_of_ne {n : ℤ} {i j : HodgeBidegreeInt n} (hi
 of `ℋ` attached to the summand `Ω^p[-p]`. -/
 theorem hodgeProjHom_hodgeInclHom {n : ℤ} (i : HodgeBidegreeInt n) :
     hodgeProjHom B i ≫ hodgeInclHom B i = cohomologyMap (S := baseRingedSpace A)
-      (hodgeSummandπ B i.1.1 ≫ hodgeSummandι B i.1.1) n := by
+      (hodgeSummandπ B i.val.1 ≫ hodgeSummandι B i.val.1) n := by
   rw [hodgeInclHom, hodgeProjHom, Category.assoc, Iso.hom_inv_id_assoc, ← cohomologyMap_comp]
 
 /-- `H^n(X, -)` of a finite sum of maps of complexes. -/
@@ -374,19 +374,19 @@ theorem sum_hodgeProjHom_hodgeInclHom_eq (n : ℤ) :
     ∑ i ∈ hodgeBidegrees n, hodgeProjHom B i ≫ hodgeInclHom B i =
       ∑ p ∈ Finset.range (n + 1).toNat, cohomologyMap (S := baseRingedSpace A)
         (hodgeSummandπ B p ≫ hodgeSummandι B p) n := by
-  refine Finset.sum_bij' (fun i _ => i.1.1)
+  refine Finset.sum_bij' (fun i _ => i.val.1)
     (fun p hp => ⟨(p, (n - p).toNat), by
       have := Finset.mem_range.mp hp
       push_cast
       omega⟩) ?_ ?_ ?_ ?_ ?_
   · intro i _
-    have := i.2
+    have := i.property
     exact Finset.mem_range.mpr (by push_cast at this; omega)
   · intro p _
     exact mem_hodgeBidegrees _
   · intro i _
     refine Subtype.ext (Prod.ext rfl ?_)
-    have := i.2
+    have := i.property
     push_cast at this ⊢
     omega
   · intro p _
@@ -405,7 +405,7 @@ theorem sum_hodgeProjHom_hodgeInclHom (n : ℤ) :
 
 /-- **The inclusion of a class of pure bidegree** `H^q(X, Ω^p) ⟶ H^n(X, ℋ)`, `p + q = n`. -/
 abbrev hodgeIncl {n : ℤ} (i : HodgeBidegreeInt n) :
-    hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) →ₗ[
+    hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) →ₗ[
         (AlgebraicGeometry.SheafOfModules.underlyingRingSheaf A).obj.obj (op ⊤)]
       dgaCohomology (hodgeDGA B) n :=
   (baseHomToR (hodgeInclHom B i)).hom
@@ -414,17 +414,17 @@ abbrev hodgeIncl {n : ℤ} (i : HodgeBidegreeInt n) :
 abbrev hodgeProj {n : ℤ} (i : HodgeBidegreeInt n) :
     dgaCohomology (hodgeDGA B) n →ₗ[
         (AlgebraicGeometry.SheafOfModules.underlyingRingSheaf A).obj.obj (op ⊤)]
-      hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) :=
+      hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) :=
   (baseHomToR (hodgeProjHom B i)).hom
 
 /-- `hodgeInclHom_hodgeProjHom` on elements. -/
 theorem hodgeProj_hodgeIncl_self {n : ℤ} (i : HodgeBidegreeInt n)
-    (ξ : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)) : hodgeProj B i (hodgeIncl B i ξ) = ξ :=
+    (ξ : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)) : hodgeProj B i (hodgeIncl B i ξ) = ξ :=
   ConcreteCategory.congr_hom (hodgeInclHom_hodgeProjHom B i) ξ
 
 /-- `hodgeInclHom_hodgeProjHom_of_ne` on elements. -/
 theorem hodgeProj_hodgeIncl_of_ne {n : ℤ} {i j : HodgeBidegreeInt n} (hij : i ≠ j)
-    (ξ : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)) : hodgeProj B j (hodgeIncl B i ξ) = 0 :=
+    (ξ : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)) : hodgeProj B j (hodgeIncl B i ξ) = 0 :=
   ConcreteCategory.congr_hom (hodgeInclHom_hodgeProjHom_of_ne B hij) ξ
 
 /-- `sum_hodgeProjHom_hodgeInclHom` on elements. -/
@@ -455,7 +455,7 @@ def hodgeDgaEquiv (n : ℤ) :
       hodgePiece B n :=
   LinearEquiv.ofLinearMap
     (∑ i ∈ hodgeBidegrees n, (DirectSum.lof _ _ (fun i : HodgeBidegreeInt n =>
-      (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) i).comp (hodgeProj B i))
+      (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) i).comp (hodgeProj B i))
     (DirectSum.toModule _ _ _ fun i => hodgeIncl B i)
     (by
       refine DirectSum.linearMap_ext _ fun k => LinearMap.ext fun ξ => ?_
@@ -473,10 +473,10 @@ def hodgeDgaEquiv (n : ℤ) :
 
 /-- `hodgeDgaEquiv` on the image of a class of pure bidegree. -/
 theorem hodgeDgaEquiv_hodgeIncl {n : ℤ} (i : HodgeBidegreeInt n)
-    (ξ : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)) :
     hodgeDgaEquiv B n (hodgeIncl B i ξ) = DirectSum.of _ i ξ := by
   change (∑ j ∈ hodgeBidegrees n, (DirectSum.lof _ _ (fun i : HodgeBidegreeInt n =>
-      (hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ) : Type u)) j).comp (hodgeProj B j))
+      (hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ) : Type u)) j).comp (hodgeProj B j))
     (hodgeIncl B i ξ) = _
   rw [LinearMap.sum_apply, Finset.sum_eq_single i, LinearMap.comp_apply, hodgeProj_hodgeIncl_self]
   · rfl
@@ -487,7 +487,7 @@ theorem hodgeDgaEquiv_hodgeIncl {n : ℤ} (i : HodgeBidegreeInt n)
 /-- **The inverse of `hodgeDgaEquiv` on a class of pure bidegree `(p, q)`** is its image under
 the inclusion `Ω^p[-p] ⟶ ℋ`. -/
 theorem hodgeDgaEquiv_symm_of {n : ℤ} (i : HodgeBidegreeInt n)
-    (ξ : hodgeCohomologyComponent B i.1.1 (i.1.2 : ℤ)) :
+    (ξ : hodgeCohomologyComponent B i.val.1 (i.val.2 : ℤ)) :
     (hodgeDgaEquiv B n).symm (DirectSum.of _ i ξ) = hodgeIncl B i ξ := by
   rw [← (hodgeDgaEquiv B n).symm_apply_apply (hodgeIncl B i ξ), hodgeDgaEquiv_hodgeIncl]
 

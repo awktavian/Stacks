@@ -93,8 +93,8 @@ namespace Stacks.Discriminant
 def discriminantIdeal {X Y : Scheme.{u}} (f : X ⟶ Y)
     [Stacks.Morphisms.IsFiniteLocallyFree f] : Y.IdealSheafData :=
   Scheme.IdealSheafData.ofIdeals fun U ↦
-    letI : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-    algebraDiscriminantIdeal Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)
+    letI : Algebra Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+    algebraDiscriminantIdeal Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)
 
 /-- The discriminant closed subscheme of a finite locally free morphism. -/
 abbrev discriminant {X Y : Scheme.{u}} (f : X ⟶ Y)
@@ -108,23 +108,23 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteLocallyFree 
 /-- Over an affine open of the target, the sections of a finite locally free morphism form a
 finite projective algebra. -/
 private theorem affineSections_finite_projective (U : Y.affineOpens) :
-    letI : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-    Module.Finite Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) ∧
-      Module.Projective Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := by
-  have hV := IsAffineHom.isAffine_preimage (f := f) U.1 U.2
-  let R := Γ(Y, U.1)
-  let A := Γ(X, f ⁻¹ᵁ U.1)
-  let : Algebra R A := (f.app U.1).hom.toAlgebra
+    letI : Algebra Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+    Module.Finite Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) ∧
+      Module.Projective Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := by
+  have hV := IsAffineHom.isAffine_preimage (f := f) U.val U.property
+  let R := Γ(Y, U.val)
+  let A := Γ(X, f ⁻¹ᵁ U.val)
+  let : Algebra R A := (f.app U.val).hom.toAlgebra
   obtain ⟨_, _, _⟩ :=
     (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation f).mp
       inferInstance
-  have : Module.Finite R A := RingHom.finite_algebraMap.mp (f.finite_app U.1 U.2)
+  have : Module.Finite R A := RingHom.finite_algebraMap.mp (f.finite_app U.val U.property)
   have : Algebra.FinitePresentation R A := RingHom.finitePresentation_algebraMap.mp <| by
     rw [RingHom.algebraMap_toAlgebra, ← Scheme.Hom.appLE_eq_app]
-    exact f.finitePresentation_appLE U.2 hV le_rfl
+    exact f.finitePresentation_appLE U.property hV le_rfl
   have : Module.Flat R A := RingHom.flat_algebraMap_iff.mp <| by
     rw [RingHom.algebraMap_toAlgebra, ← Scheme.Hom.appLE_eq_app]
-    exact f.flat_appLE U.2 hV le_rfl
+    exact f.flat_appLE U.property hV le_rfl
   have : Module.FinitePresentation R A :=
     Module.FinitePresentation.of_finite_of_finitePresentation R A
   exact ⟨inferInstance, Module.Flat.projective_of_finitePresentation⟩
@@ -132,18 +132,18 @@ private theorem affineSections_finite_projective (U : Y.affineOpens) :
 /-- The sections of a finite locally free morphism over an affine open of the target are flat and
 of finite presentation. -/
 private theorem affineSections_flat_finitePresentation (U : Y.affineOpens) :
-    letI : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) :=
-      (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
-    Module.Flat Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) ∧
-      Algebra.FinitePresentation Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := by
-  have hV := IsAffineHom.isAffine_preimage (f := f) U.1 U.2
-  let : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) :=
-    (f.appLE U.1 (f ⁻¹ᵁ U.1) le_rfl).hom.toAlgebra
+    letI : Algebra Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) :=
+      (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
+    Module.Flat Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) ∧
+      Algebra.FinitePresentation Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := by
+  have hV := IsAffineHom.isAffine_preimage (f := f) U.val U.property
+  let : Algebra Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) :=
+    (f.appLE U.val (f ⁻¹ᵁ U.val) le_rfl).hom.toAlgebra
   obtain ⟨-, _, _⟩ :=
     (Stacks.Morphisms.isFiniteLocallyFree_iff_isFinite_flat_locallyOfFinitePresentation f).mp
       inferInstance
-  exact ⟨RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.2 hV le_rfl),
-    RingHom.finitePresentation_algebraMap.mp (f.finitePresentation_appLE U.2 hV le_rfl)⟩
+  exact ⟨RingHom.flat_algebraMap_iff.mp (f.flat_appLE U.property hV le_rfl),
+    RingHom.finitePresentation_algebraMap.mp (f.finitePresentation_appLE U.property hV le_rfl)⟩
 
 end Sections
 
@@ -153,23 +153,23 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteLocallyFree 
 
 /-- The sections of a finite locally free morphism over a principal affine open of the target are
 free whenever the corresponding localisation of the module of sections is. -/
-private theorem affinePreimage_basicOpen_free (V : Y.affineOpens) (a : Γ(Y, V.1))
-    (hfree : letI : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-      Module.Free (Localization.Away a) (LocalizedModule.Away a (Γ(X, f ⁻¹ᵁ V.1)))) :
-    letI : Algebra (Γ(Y, Y.basicOpen a)) (Γ(X, X.basicOpen (f.app V.1 a))) :=
-      (f.appLE (Y.basicOpen a) (X.basicOpen (f.app V.1 a))
+private theorem affinePreimage_basicOpen_free (V : Y.affineOpens) (a : Γ(Y, V.val))
+    (hfree : letI : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+      Module.Free (Localization.Away a) (LocalizedModule.Away a (Γ(X, f ⁻¹ᵁ V.val)))) :
+    letI : Algebra (Γ(Y, Y.basicOpen a)) (Γ(X, X.basicOpen (f.app V.val a))) :=
+      (f.appLE (Y.basicOpen a) (X.basicOpen (f.app V.val a))
         (by rw [Scheme.preimage_basicOpen])).hom.toAlgebra
-    Module.Free (Γ(Y, Y.basicOpen a)) (Γ(X, X.basicOpen (f.app V.1 a))) := by
+    Module.Free (Γ(Y, Y.basicOpen a)) (Γ(X, X.basicOpen (f.app V.val a))) := by
   classical
-  let R := Γ(Y, V.1)
-  let A := Γ(X, f ⁻¹ᵁ V.1)
+  let R := Γ(Y, V.val)
+  let A := Γ(X, f ⁻¹ᵁ V.val)
   let R' := Γ(Y, Y.basicOpen a)
-  let b := f.app V.1 a
+  let b := f.app V.val a
   let A' := Γ(X, X.basicOpen b)
-  have hU := IsAffineHom.isAffine_preimage (f := f) V.1 V.2
-  let : Algebra R A := (f.app V.1).hom.toAlgebra
+  have hU := IsAffineHom.isAffine_preimage (f := f) V.val V.property
+  let : Algebra R A := (f.app V.val).hom.toAlgebra
   let : Algebra R R' := (Y.presheaf.map (homOfLE (Y.basicOpen_le a)).op).hom.toAlgebra
-  have : IsLocalization (.powers a) R' := V.2.isLocalization_basicOpen a
+  have : IsLocalization (.powers a) R' := V.property.isLocalization_basicOpen a
   let : Algebra A A' := (X.presheaf.map (homOfLE (X.basicOpen_le b)).op).hom.toAlgebra
   let : Algebra R A' := ((algebraMap A A').comp (algebraMap R A)).toAlgebra
   have : IsScalarTower R A A' := IsScalarTower.of_algebraMap_eq' (by ext r; rfl)
@@ -179,12 +179,12 @@ private theorem affinePreimage_basicOpen_free (V : Y.affineOpens) (a : Γ(Y, V.1
     IsScalarTower.of_algebraMap_eq' (by
       let iY := (homOfLE (Y.basicOpen_le a)).op
       let iX := (homOfLE (X.basicOpen_le b)).op
-      have hX : f.app V.1 ≫ X.presheaf.map iX =
-          f.appLE V.1 (X.basicOpen b) (X.basicOpen_le b) := by
+      have hX : f.app V.val ≫ X.presheaf.map iX =
+          f.appLE V.val (X.basicOpen b) (X.basicOpen_le b) := by
         rw [f.app_eq_appLE, f.appLE_map]
       have hY : Y.presheaf.map iY ≫
           f.appLE (Y.basicOpen a) (X.basicOpen b) (by rw [Scheme.preimage_basicOpen]) =
-          f.appLE V.1 (X.basicOpen b) (X.basicOpen_le b) := by
+          f.appLE V.val (X.basicOpen b) (X.basicOpen_le b) := by
         rw [f.map_appLE]
       have h := congrArg CommRingCat.Hom.hom (hX.trans hY.symm)
       simpa only [CommRingCat.hom_comp, RingHom.algebraMap_toAlgebra] using h)
@@ -228,22 +228,22 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteLocallyFree 
 
 /-- The affine discriminant ideals of a finite locally free morphism are compatible with
 restriction to principal opens of the target. -/
-private theorem affineDiscriminantIdeal_map_basicOpen (V : Y.affineOpens) (a : Γ(Y, V.1)) :
-    letI : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
+private theorem affineDiscriminantIdeal_map_basicOpen (V : Y.affineOpens) (a : Γ(Y, V.val)) :
+    letI : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
     letI : Algebra Γ(Y, Y.basicOpen a) Γ(X, f ⁻¹ᵁ Y.basicOpen a) :=
       (f.app (Y.basicOpen a)).hom.toAlgebra
-    (algebraDiscriminantIdeal Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1)).map
+    (algebraDiscriminantIdeal Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val)).map
         (Y.presheaf.map (homOfLE (Y.basicOpen_le a)).op).hom =
       algebraDiscriminantIdeal Γ(Y, Y.basicOpen a) Γ(X, f ⁻¹ᵁ Y.basicOpen a) := by
-  let R := Γ(Y, V.1)
-  let A := Γ(X, f ⁻¹ᵁ V.1)
+  let R := Γ(Y, V.val)
+  let A := Γ(X, f ⁻¹ᵁ V.val)
   let R' := Γ(Y, Y.basicOpen a)
   let A' := Γ(X, f ⁻¹ᵁ Y.basicOpen a)
-  let : Algebra R A := (f.app V.1).hom.toAlgebra
+  let : Algebra R A := (f.app V.val).hom.toAlgebra
   have : Module.Finite R A := (affineSections_finite_projective f V).1
   have : Module.Projective R A := (affineSections_finite_projective f V).2
   let : Algebra R R' := (Y.presheaf.map (homOfLE (Y.basicOpen_le a)).op).hom.toAlgebra
-  have : IsLocalization (.powers a) R' := V.2.isLocalization_basicOpen a
+  have : IsLocalization (.powers a) R' := V.property.isLocalization_basicOpen a
   let : Algebra A A' :=
     (X.presheaf.map ((TopologicalSpace.Opens.map f.base).map
       (homOfLE (Y.basicOpen_le a))).op).hom.toAlgebra
@@ -252,21 +252,21 @@ private theorem affineDiscriminantIdeal_map_basicOpen (V : Y.affineOpens) (a : �
   let : Algebra R' A' := (f.app (Y.basicOpen a)).hom.toAlgebra
   have : IsScalarTower R R' A' := IsScalarTower.of_algebraMap_eq'
     (congrArg CommRingCat.Hom.hom (f.naturality (homOfLE (Y.basicOpen_le a)).op)).symm
-  have hU := IsAffineHom.isAffine_preimage (f := f) V.1 V.2
+  have hU := IsAffineHom.isAffine_preimage (f := f) V.val V.property
   have : IsLocalization.Away (algebraMap R A a) A' :=
-    isLocalization_basicOpen_of_eq hU (f.app V.1 a) (f.preimage_basicOpen a) _
+    isLocalization_basicOpen_of_eq hU (f.app V.val a) (f.preimage_basicOpen a) _
   exact algebraDiscriminantIdeal_map_localization R A R' A' a
 
 /-- On an affine open of the target, the discriminant ideal sheaf is the discriminant ideal of
 the algebra of sections. -/
 @[sga "1 I 4.10" "discriminant ideal sheaf"]
 theorem discriminantIdeal_ideal (V : Y.affineOpens) :
-    letI : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-    (discriminantIdeal f).ideal V = algebraDiscriminantIdeal Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := by
+    letI : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+    (discriminantIdeal f).ideal V = algebraDiscriminantIdeal Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := by
   let I : Y.IdealSheafData :=
     { ideal := fun U ↦
-        let := (f.app U.1).hom.toAlgebra
-        algebraDiscriminantIdeal Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1)
+        let := (f.app U.val).hom.toAlgebra
+        algebraDiscriminantIdeal Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val)
       map_ideal_basicOpen := affineDiscriminantIdeal_map_basicOpen f }
   exact congrArg (fun J : Y.IdealSheafData ↦ J.ideal V)
     (Scheme.IdealSheafData.ofIdeals_ideal I)
@@ -292,8 +292,8 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteLocallyFree 
 ideal is the unit ideal. -/
 private theorem discriminantIdeal_eq_top_iff_affineSections :
     discriminantIdeal f = ⊤ ↔ ∀ U : Y.affineOpens,
-      letI : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-      algebraDiscriminantIdeal Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) = ⊤ := by
+      letI : Algebra Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+      algebraDiscriminantIdeal Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) = ⊤ := by
   unfold discriminantIdeal
   rw [idealSheafData_ofIdeals_eq_top_iff]
 
@@ -302,18 +302,18 @@ target. -/
 @[sga "1 I 4.10" "partial"]
 private theorem algebraDiscriminantIdeal_eq_top_of_etale_affineSections [Etale f]
     (U : Y.affineOpens) :
-    letI : Algebra Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) := (f.app U.1).hom.toAlgebra
-    Module.Finite Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) →
-      Module.Projective Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) →
-        algebraDiscriminantIdeal Γ(Y, U.1) Γ(X, f ⁻¹ᵁ U.1) = ⊤ := by
+    letI : Algebra Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) := (f.app U.val).hom.toAlgebra
+    Module.Finite Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) →
+      Module.Projective Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) →
+        algebraDiscriminantIdeal Γ(Y, U.val) Γ(X, f ⁻¹ᵁ U.val) = ⊤ := by
   intro hfinite hprojective
-  let V := f ⁻¹ᵁ U.1
-  let : Algebra Γ(Y, U.1) Γ(X, V) := (f.app U.1).hom.toAlgebra
-  have hring : (algebraMap Γ(Y, U.1) Γ(X, V)).Etale := by
+  let V := f ⁻¹ᵁ U.val
+  let : Algebra Γ(Y, U.val) Γ(X, V) := (f.app U.val).hom.toAlgebra
+  have hring : (algebraMap Γ(Y, U.val) Γ(X, V)).Etale := by
     rw [RingHom.algebraMap_toAlgebra]
     simpa only [Scheme.Hom.appLE_eq_app] using
-      f.etale_appLE U.2 (IsAffineHom.isAffine_preimage U.1 U.2) le_rfl
-  exact algebraDiscriminantIdeal_eq_top_of_etale Γ(Y, U.1) Γ(X, V)
+      f.etale_appLE U.property (IsAffineHom.isAffine_preimage U.val U.property) le_rfl
+  exact algebraDiscriminantIdeal_eq_top_of_etale Γ(Y, U.val) Γ(X, V)
     (RingHom.etale_algebraMap.mp hring)
 
 end Main
@@ -374,12 +374,12 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteLocallyFree 
 a finite locally free morphism is étale. -/
 private theorem algebra_etale_of_discriminantIdeal_eq_top (V : Y.affineOpens)
     (h : (discriminantIdeal f).ideal V = ⊤) :
-    letI : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-    Algebra.Etale Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := by
-  let : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
+    letI : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+    Algebra.Etale Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := by
+  let : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
   obtain ⟨_, _⟩ := affineSections_finite_projective f V
   rw [discriminantIdeal_ideal] at h
-  exact etale_of_algebraDiscriminantIdeal_eq_top Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) h
+  exact etale_of_algebraDiscriminantIdeal_eq_top Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) h
 
 /-- A finite locally free morphism is étale exactly when its discriminant ideal sheaf is the unit
 ideal sheaf. -/
@@ -395,15 +395,15 @@ private theorem etale_iff_discriminantIdeal_eq_top_scheme :
     have hV₀ : IsAffineOpen V₀ := isAffineOpen_opensRange _
     have hxV : f x ∈ V₀ := Y.affineCover.covers (f x)
     let V : Y.affineOpens := ⟨V₀, hV₀⟩
-    let U : X.Opens := f ⁻¹ᵁ V.1
-    have hU : IsAffineOpen U := IsAffineHom.isAffine_preimage V.1 V.2
-    let : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-    have hEtAlg : Algebra.Etale Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) :=
+    let U : X.Opens := f ⁻¹ᵁ V.val
+    have hU : IsAffineOpen U := IsAffineHom.isAffine_preimage V.val V.property
+    let : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+    have hEtAlg : Algebra.Etale Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) :=
       algebra_etale_of_discriminantIdeal_eq_top f V (by simp [htop])
-    have hEtRing : (f.appLE V.1 U le_rfl).hom.Etale := by
+    have hEtRing : (f.appLE V.val U le_rfl).hom.Etale := by
       simpa [U, V, Scheme.Hom.appLE, RingHom.algebraMap_toAlgebra] using
         RingHom.etale_algebraMap.mpr hEtAlg
-    exact ⟨U, hU, hxV, V.1, V.2, le_rfl, hEtRing⟩
+    exact ⟨U, hU, hxV, V.val, V.property, le_rfl, hEtRing⟩
 
 /-- The discriminant ideal sheaf of a finite locally free morphism is locally principal. -/
 @[ega "IV 18.2.7" "partial"]
@@ -442,12 +442,13 @@ end Assembly
 
 /-- An ideal sheaf whose support misses an affine open is the unit ideal there. -/
 private theorem ideal_eq_top_of_disjoint_support {Y : Scheme.{u}}
-    (I : Y.IdealSheafData) (V : Y.affineOpens) (h : ∀ y ∈ V.1, y ∉ I.support) :
+    (I : Y.IdealSheafData) (V : Y.affineOpens) (h : ∀ y ∈ V.val, y ∉ I.support) :
     I.ideal V = ⊤ := by
   refine PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp (Set.eq_empty_iff_forall_notMem.mpr ?_)
   intro p hp
-  have hm : V.2.fromSpec p ∈ Y.zeroLocus (U := V.1) (I.ideal V : Set Γ(Y, V.1)) ∩ V.1 := by
-    rw [← V.2.fromSpec_image_zeroLocus]
+  have hm : V.property.fromSpec p ∈ Y.zeroLocus (U :=
+      V.val) (I.ideal V : Set Γ(Y, V.val)) ∩ V.val := by
+    rw [← V.property.fromSpec_image_zeroLocus]
     exact ⟨p, hp, rfl⟩
   exact h _ hm.2 ((Scheme.IdealSheafData.mem_support_iff_of_mem (U := V) hm.2).mpr hm.1)
 
@@ -457,26 +458,27 @@ variable {X Y : Scheme.{u}} (f : X ⟶ Y) [Stacks.Morphisms.IsFiniteLocallyFree 
 
 /-- A point over an affine open with unit discriminant ideal is a point of unramifiedness. -/
 private theorem unramifiedAt_of_discriminantIdeal_eq_top_on_affine (V : Y.affineOpens)
-    (h : (discriminantIdeal f).ideal V = ⊤) (x : X) (hx : f x ∈ V.1) : UnramifiedAt f x := by
-  let : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
+    (h : (discriminantIdeal f).ideal V = ⊤) (x : X) (hx : f x ∈ V.val) : UnramifiedAt f x := by
+  let : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
   have := algebra_etale_of_discriminantIdeal_eq_top f V h
-  refine ⟨f ⁻¹ᵁ V.1, IsAffineHom.isAffine_preimage V.1 V.2, hx, V.1, V.2, le_rfl, ?_⟩
+  refine ⟨f ⁻¹ᵁ V.val, IsAffineHom.isAffine_preimage V.val V.property, hx, V.val, V.property,
+      le_rfl, ?_⟩
   rw [Scheme.Hom.appLE_eq_app]
   exact ⟨inferInstance, inferInstance⟩
 
 /-- If every point of the source over an affine open of the target is a point of unramifiedness,
 then the discriminant ideal is the unit ideal on that affine open. -/
 private theorem discriminantIdeal_eq_top_of_unramifiedAt (V : Y.affineOpens)
-    (h : ∀ x : X, f x ∈ V.1 → UnramifiedAt f x) : (discriminantIdeal f).ideal V = ⊤ := by
-  let : Algebra Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (f.app V.1).hom.toAlgebra
-  have : Module.Finite Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (affineSections_finite_projective f V).1
-  have : Module.Projective Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) := (affineSections_finite_projective f V).2
+    (h : ∀ x : X, f x ∈ V.val → UnramifiedAt f x) : (discriminantIdeal f).ideal V = ⊤ := by
+  let : Algebra Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (f.app V.val).hom.toAlgebra
+  have : Module.Finite Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (affineSections_finite_projective f V).1
+  have : Module.Projective Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) := (affineSections_finite_projective f V).2
   obtain ⟨hflat, hfp⟩ := affineSections_flat_finitePresentation f V
-  have hetale := etale_sections_of_unramifiedAt f V.2
-    (IsAffineHom.isAffine_preimage V.1 V.2) h hflat hfp
+  have hetale := etale_sections_of_unramifiedAt f V.property
+    (IsAffineHom.isAffine_preimage V.val V.property) h hflat hfp
   rw [Scheme.Hom.appLE_eq_app] at hetale
   rw [discriminantIdeal_ideal]
-  exact algebraDiscriminantIdeal_eq_top_of_etale Γ(Y, V.1) Γ(X, f ⁻¹ᵁ V.1) hetale
+  exact algebraDiscriminantIdeal_eq_top_of_etale Γ(Y, V.val) Γ(X, f ⁻¹ᵁ V.val) hetale
 
 /-- The support of the discriminant ideal sheaf consists of the images of the ramified points. -/
 private theorem discriminantIdeal_support_iff (y : Y) :

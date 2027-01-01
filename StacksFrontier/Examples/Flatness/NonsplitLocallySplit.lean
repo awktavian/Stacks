@@ -62,7 +62,7 @@ private theorem int_factor_by_prime (P : Nat.Primes) {x : ℤ} (hx : x ≠ 0) :
     ∃ n : ℕ, ∃ y : ℤ, y ∉ primeIdeal P ∧ x = (P : ℤ) ^ n * y := by
   obtain ⟨n, hn⟩ : ∃ n, x.natAbs = n := ⟨_, rfl⟩
   induction n using Nat.strong_induction_on generalizing x with
-  | h n ih =>
+  | ind n ih =>
     by_cases hdiv : (P : ℤ) ∣ x
     · obtain ⟨y, rfl⟩ := hdiv
       have hy : y ≠ 0 := right_ne_zero_of_mul hx
@@ -101,7 +101,7 @@ private noncomputable def locLin (p : Nat.Primes) : primeLocalization p →ₗ[�
 private theorem fractionRing_powers_map_units (P : Nat.Primes)
     (s : Submonoid.powers (P : ℤ)) :
     IsUnit (algebraMap ℤ (Module.End ℤ (FractionRing ℤ)) s) := by
-  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).mp s.2
+  obtain ⟨n, hn⟩ := (Submonoid.mem_powers_iff _ _).mp s.property
   have hs : ((s : ℤ) : FractionRing ℤ) ≠ 0 := by
     rw [← hn, ← eq_intCast (algebraMap ℤ (FractionRing ℤ))]
     simpa using pow_ne_zero n (algebraMap_prime_ne_zero P)

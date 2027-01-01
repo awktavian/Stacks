@@ -325,7 +325,7 @@ theorem pushforwardCommRingFunctor_fSharp_comp_eqToHom {q q' : X₁ ⟶ X} (h : 
 /-- The same transport, with a trailing morphism, so that it applies inside a longer
 composite. -/
 theorem pushforwardCommRingFunctor_fSharp_comp_eqToHom_comp {q q' : X₁ ⟶ X} (h : q = q')
-    {T : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
+    {T : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
     (t : (pushforwardCommRingFunctor
             (smallEtaleRingedToposHom B S hS q').toToposHom).obj
           (smallEtaleRingedTopos B S hS X₁).O ⟶ T) :
@@ -346,7 +346,7 @@ images and the comparison of Stacks 03G8 compose to the structure map of `a ≫ 
 trailing morphism `t` fixes the intervening sheaves of commutative rings, so that the statement
 applies to a composite without any reassociation. -/
 theorem fSharp_comp_compRingIso (a : X₁ ⟶ X₂) (b : X₂ ⟶ X)
-    {T : Sheaf (SmallEtale.topology B S hS X.1) CommRingCat.{u}}
+    {T : Sheaf (SmallEtale.topology B S hS X.obj) CommRingCat.{u}}
     (t : (pushforwardCommRingFunctor
             (smallEtaleRingedToposHom B S hS (a ≫ b)).toToposHom).obj
           (smallEtaleRingedTopos B S hS X₁).O ⟶ T) :
@@ -489,7 +489,7 @@ theorem forgetRing_pushforwardAlgMap (a : A₁ ⟶ A₂) (y : A₂ ⟶ X) :
           (smallEtaleRingedToposHom B S hS a).fSharp) =
       (smallToposMorphismTypeU B S hS y).pushforward.map
         (structureSharpSet B S hS a) := by
-    refine (underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.1)
+    refine (underlyingRingSheaf_map_pullbackCommRingSheafMap (SmallEtale.topology B S hS X.obj)
       (Φ := (smallEtaleRingedToposHom B S hS y).toToposHom.pushforward)
       (smallEtaleRingedToposHom B S hS a).fSharp).trans ?_
     rw [forgetRing_map_fSharp B S hS a]
@@ -507,7 +507,7 @@ theorem forgetRing_pushforwardAlgMap (a : A₁ ⟶ A₂) (y : A₂ ⟶ X) :
           (smallEtaleRingedTopos B S hS A₁).O) =
       (smallToposMorphismTypeU_comp B S hS a y).hom.app (structureSetSheaf B S hS A₁) :=
     underlyingRingSheaf_map_pullbackCommRingSheafFunctorIsoOfNatIso_hom
-      (SmallEtale.topology B S hS X.1) _ (smallToposMorphismTypeU_comp B S hS a y)
+      (SmallEtale.topology B S hS X.obj) _ (smallToposMorphismTypeU_comp B S hS a y)
   simp only [pushforwardAlgMap, pushforwardSetMap]
   refine ((smallEtaleRingedTopos B S hS X).forgetRing.map_comp _ _).trans ?_
   refine (congrArg₂ (fun p q => p ≫ q) hmap
@@ -778,7 +778,7 @@ so restricting the codomain is not available.  It is *not* shown to be an anti-e
 the implementation notes of this file. -/
 @[stacks 081V "the direct image functor f ↦ f_* 𝒪_Y"]
 noncomputable def pushforwardAlgebraFunctor :
-    (Over X)ᵒᵖ ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2 where
+    (Over X)ᵒᵖ ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property where
   obj Y := pushforwardAlgebra B S hS Y.unop
   map f := pushforwardAlgebraMap B S hS f.unop
   map_id Y := pushforwardAlgebraMap_id B S hS Y.unop
@@ -787,7 +787,7 @@ noncomputable def pushforwardAlgebraFunctor :
 /-- The direct-image functor restricted to the algebraic spaces *affine* over `X`, which is the
 source category of the anti-equivalence asserted by Stacks 081V. -/
 noncomputable def affinePushforwardAlgebraFunctor :
-    (AffineOver B S hS X)ᵒᵖ ⥤ AlgebraSheaf.{u, u} B S hS X.1 X.2 :=
+    (AffineOver B S hS X)ᵒᵖ ⥤ AlgebraSheaf.{u, u} B S hS X.obj X.property :=
   (ObjectProperty.ι (fun f : Over X => IsAffineHom B S hS f.hom.hom)).op ⋙
     pushforwardAlgebraFunctor B S hS X
 
@@ -803,7 +803,8 @@ variable {X Y : AlgebraicSpaces B S hS}
 morphism of an algebraic space `W` over `Y`: the structure map of `g`, followed by the direct
 image along `g` of the structure map of `f'`.  This is the target of the comparison attached to
 a commutative square over `g`. -/
-def pushforwardSquareAlgebra (g : Y ⟶ X) (W : Over Y) : AlgebraSheaf.{u, u} B S hS X.1 X.2 :=
+def pushforwardSquareAlgebra (g : Y ⟶
+    X) (W : Over Y) : AlgebraSheaf.{u, u} B S hS X.obj X.property :=
   AlgebraSheaf.ofHom ((smallEtaleRingedToposHom B S hS g).fSharp ≫
     (pushforwardCommRingFunctor (smallEtaleRingedToposHom B S hS g).toToposHom).map
       (smallEtaleRingedToposHom B S hS W.hom).fSharp)

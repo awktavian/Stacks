@@ -166,16 +166,16 @@ pullback of `Ω_{X/Y}` along the chart as the sheaf of differentials of the morp
 Stacks 04CS identifies that with the small-étale module associated to `Ω_{U/V}`, and the
 restriction of such a module to the Zariski site of the chart scheme is `Ω_{U/V}` again. -/
 def restrictToChartSchemeSheafOfDifferentialsIso {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.1) (b : yoneda.obj V ⟶ Y.1) (α : U ⟶ V)
-    (ha : IsEtaleChart B S hS X.1 (CostructuredArrow.mk a))
+    (U V : BigFppfOver B S hS) (a : yoneda.obj U ⟶ X.obj) (b : yoneda.obj V ⟶ Y.obj) (α : U ⟶ V)
+    (ha : IsEtaleChart B S hS X.obj (CostructuredArrow.mk a))
     (hb : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf b)
     (hsq : yoneda.map α ≫ b = a ≫ f.hom) :
-    restrictToChartScheme B S hS X.1 X.2 (sheafOfDifferentials B S hS f)
+    restrictToChartScheme B S hS X.obj X.property (sheafOfDifferentials B S hS f)
         ⟨CostructuredArrow.mk a, ha⟩ ≅
       Scheme.Hom.relativeDifferentials ((BigFppfOver.toScheme B S hS).map α) := by
-  set A : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, ha⟩
+  set A : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, ha⟩
   set p : schemeSpace U ⟶ X := ObjectProperty.homMk a
   set q : schemeSpace V ⟶ Y := ObjectProperty.homMk b
   have hpE : IsEtale B S hS p.hom := isEtale_of_presheaf_etale B S hS ha
@@ -205,22 +205,22 @@ morphism `f : X ⟶ Y` of algebraic spaces over a scheme `S` is locally projecti
 @[stacks 061I]
 theorem isLocallyProjective_sheafOfDifferentials {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
     (hf : FormallySmooth f.hom) :
-    IsLocallyProjective B S hS X.2
+    IsLocallyProjective B S hS X.property
       ⟨sheafOfDifferentials B S hS f, isQuasicoherentOnSite_sheafOfDifferentials B S hS f⟩ := by
   obtain ⟨U, V, a, b, α, ha, hb, haS, hsq, hα⟩ :=
-    holdsOnSurjectiveEtaleChart_formallySmoothAffineLocally X.2 Y.2 hf
-  set A : SmallEtale B S hS X.1 := ⟨CostructuredArrow.mk a, ha⟩
+    holdsOnSurjectiveEtaleChart_formallySmoothAffineLocally X.property Y.property hf
+  set A : SmallEtale B S hS X.obj := ⟨CostructuredArrow.mk a, ha⟩
   have hchart : Scheme.Modules.IsLocallyProjective
-      (restrictToChartScheme B S hS X.1 X.2 (sheafOfDifferentials B S hS f) A) :=
+      (restrictToChartScheme B S hS X.obj X.property (sheafOfDifferentials B S hS f) A) :=
     Scheme.Modules.isLocallyProjective_of_iso
       (restrictToChartSchemeSheafOfDifferentialsIso B S hS f U V a b α ha hb hsq).symm
       (Stacks.Smooth.isLocallyProjective_relativeDifferentials_of_formallySmoothAffineLocally
         ((BigFppfOver.toScheme B S hS).map α) hα)
-  have hall := (exists_surjective_isLocallyProjective_iff_forall B S hS X.1 X.2
+  have hall := (exists_surjective_isLocallyProjective_iff_forall B S hS X.obj X.property
     (sheafOfDifferentials B S hS f) (isQuasicoherentOnSite_sheafOfDifferentials B S hS f)).1
     ⟨A, isSurjective_of_presheafSurjective B S hS a haS, hchart⟩
   exact fun W => Scheme.Modules.isLocallyProjective_of_iso
-    (restrictToChartIsoRestrictToChartScheme B S hS X.2 _ W).symm (hall W)
+    (restrictToChartIsoRestrictToChartScheme B S hS X.property _ W).symm (hall W)
 
 end AlgebraicGeometry.Space
 

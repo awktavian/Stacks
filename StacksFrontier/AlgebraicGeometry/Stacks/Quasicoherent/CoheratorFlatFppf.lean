@@ -55,15 +55,11 @@ detects quasi-coherence
 * [Stacks Project, Tag 0789](https://stacks.math.columbia.edu/tag/0789)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.isRightAdjoint_subsiteModulePullback
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-
-/- The global instances `Abelian (SheafOfModules.{max u v r w} O)` and its Grothendieck
-counterpart leave a stuck universe constraint against the modules of an algebraic stack, whose
-abelian structure is the one found through the sheafification instances below. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 universe u w
 
@@ -171,18 +167,23 @@ def fullyFaithfulQuasicoherentInclusionCompModulePullback :
       G.obj G.property
 
 /-- The restriction `QCoh(𝒪_𝒳) ⥤ Mod(𝒪_{𝒳_{flat,fppf}})` to the flat-fppf site is full. -/
-instance full_quasicoherentInclusion_comp_modulePullback :
+theorem full_quasicoherentInclusion_comp_modulePullback :
     ((SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (FibredSite.ringStructureSheafCore B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
         .fppf)).ι ⋙ FlatFppf.modulePullback B S hS 𝒳).Full :=
   (fullyFaithfulQuasicoherentInclusionCompModulePullback B S hS 𝒳).full
 
+attribute [local instance] AlgebraicGeometry.Stack.full_quasicoherentInclusion_comp_modulePullback
+
 /-- The restriction `QCoh(𝒪_𝒳) ⥤ Mod(𝒪_{𝒳_{flat,fppf}})` to the flat-fppf site is faithful. -/
-instance faithful_quasicoherentInclusion_comp_modulePullback :
+theorem faithful_quasicoherentInclusion_comp_modulePullback :
     ((SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       (FibredSite.ringStructureSheafCore B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
         .fppf)).ι ⋙ FlatFppf.modulePullback B S hS 𝒳).Faithful :=
   (fullyFaithfulQuasicoherentInclusionCompModulePullback B S hS 𝒳).faithful
+
+attribute [local instance]
+  AlgebraicGeometry.Stack.faithful_quasicoherentInclusion_comp_modulePullback
 
 variable {Q : fppfModules B S hS 𝒳 ⥤ (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
     (FibredSite.ringStructureSheafCore B S hS 𝒳.val.val.p 𝒳.val.isFiberedInGroupoids
@@ -255,6 +256,11 @@ theorem isIso_map_of_isIso_modulePullback_map {A A' : fppfModules B S hS 𝒳} (
 
 end Coherator
 
+attribute [local instance]
+  AlgebraicGeometry.Stack.faithful_quasicoherentInclusion_comp_modulePullback
+
+attribute [local instance] AlgebraicGeometry.Stack.full_quasicoherentInclusion_comp_modulePullback
+
 /-! ### Modules cartesian along flat arrows between affine objects -/
 
 /-- A sheaf of `𝒪_𝒳`-modules on `𝒳_fppf` is *cartesian along flat arrows between affine
@@ -280,21 +286,18 @@ theorem FlatFppf.isQuasicoherentOnSite_modulePullback_of_isCartesianAlongFlatAff
     fun _ _ f hy hy' => FlatFppf.isIso_restrictionBaseChange_modulePullback B S hS M hM f hy hy'
 
 /-- The pullback of sheaves of modules to the flat-fppf site preserves colimits. -/
-instance FlatFppf.preservesColimitsOfSize_modulePullback :
+theorem FlatFppf.preservesColimitsOfSize_modulePullback :
     PreservesColimitsOfSize.{u, u} (FlatFppf.modulePullback B S hS 𝒳) :=
   (RingedToposHom.pullbackAdjPushforwardModules (subsiteRingedToposHom B S hS 𝒳.val.val.p
     𝒳.val.isFiberedInGroupoids B.topology le_rfl
       (FlatFppf.objectProperty B S hS 𝒳))).leftAdjoint_preservesColimits
 
-/-- The pullback of sheaves of modules to the flat-fppf site preserves limits. -/
-instance FlatFppf.preservesLimitsOfSize_modulePullback :
-    PreservesLimitsOfSize.{u, u} (FlatFppf.modulePullback B S hS 𝒳) :=
-  (FlatFppf.moduleLowerShriekAdjunction B S hS 𝒳).rightAdjoint_preservesLimits
-
 /-- The pullback of sheaves of modules to the flat-fppf site is additive. -/
-instance FlatFppf.additive_modulePullback : (FlatFppf.modulePullback B S hS 𝒳).Additive :=
+theorem FlatFppf.additive_modulePullback : (FlatFppf.modulePullback B S hS 𝒳).Additive :=
   RingedToposHom.pullbackModules_additive (subsiteRingedToposHom B S hS 𝒳.val.val.p
     𝒳.val.isFiberedInGroupoids B.topology le_rfl (FlatFppf.objectProperty B S hS 𝒳))
+
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.additive_modulePullback
 
 /-! ### Stacks 0779 for modules cartesian along flat arrows between affine objects -/
 

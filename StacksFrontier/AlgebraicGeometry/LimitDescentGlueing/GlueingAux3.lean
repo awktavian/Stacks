@@ -151,7 +151,7 @@ private lemma preimage_opensRange_inf_le {X Y Z Z' : Scheme.{u}} {U V : X.Opens}
   have key : y ∈ h ⁻¹ᵁ W := by
     change h y ∈ W
     rw [← j.isOpenEmbedding.injective hz]
-    exact z.2
+    exact z.property
   rw [hW] at key
   exact key
 

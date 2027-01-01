@@ -41,7 +41,7 @@ theorem C1573.ker_affineSectionFunctor_map_completionProjection (X : Scheme.{u})
     (F : AlgebraicGeometry.SheafOfModules.CoherentModules X.ringCatSheaf) (n : ℕ)
     (U : X.affineOpens) :
     LinearMap.ker ((affineSectionFunctor U).map (completionProjection X I F n)).hom =
-      I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U.1) ((affineSectionFunctor U).obj F.obj)) := by
+      I.ideal U ^ (n + 1) • (⊤ : Submodule Γ(X, U.val) ((affineSectionFunctor U).obj F.obj)) := by
   ext x
   exact SetLike.ext_iff.mp (completionProjection_app_ker X I F n U) x
 

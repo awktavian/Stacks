@@ -69,8 +69,8 @@ noncomputable def deduplicateFamily
     {C : Type*} [Category C] {T : C} (E : PreZeroHypercover T) :
     PreZeroHypercover T := {
   I₀ := Set.range fun i => (⟨E.X i, E.f i⟩ : Σ Y : C, Y ⟶ T)
-  X p := p.1.1
-  f p := p.1.2
+  X p := p.val.1
+  f p := p.val.2
 }
 
 /-- Every index of the deduplicated family comes from an index of the original one. -/
@@ -127,10 +127,10 @@ theorem deduplicateFamily_card_le
     intro p q hpq
     apply Subtype.ext
     calc
-      p.1 = ⟨E.X (rep p), E.f (rep p)⟩ := (Classical.choose_spec p.property).symm
+      p.val = ⟨E.X (rep p), E.f (rep p)⟩ := (Classical.choose_spec p.property).symm
       _ = ⟨E.X (rep q), E.f (rep q)⟩ :=
         pair_eq_of_combIndex_eq α hX hf (rep p) (rep q) hpq
-      _ = q.1 := Classical.choose_spec q.property
+      _ = q.val := Classical.choose_spec q.property
   exact Cardinal.mk_le_of_injective hm
 
 /-! ### Finite affine refinements of an étale covering -/

@@ -130,6 +130,7 @@ open Stacks.Perfect.CechDerivedSupport (equationsClosedSet isClosed_equationsClo
 open Stacks.Perfect.ExtendedAlternatingCech (cplx)
 open Stacks.Perfect.SupportedFraction
 open scoped AlgebraicGeometry
+open ComplexShape (embeddingUpNat_f)
 
 universe u
 

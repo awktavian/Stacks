@@ -154,7 +154,7 @@ theorem exists_affineHullSiteObject_of_isPushout_appTop
       (Scheme.mk_sections_le_two_pow_size ((BigFppfOver.toScheme B S hS).obj v) ⊤)
   have hCsize : B.Contains (Spec C) :=
     (Scheme.size_Spec C).trans_lt
-      (max_lt B.aleph0_lt_cutoff (hmk.trans_lt (B.cutoff_isStrongPrelimit v.left.2)))
+      (max_lt B.aleph0_lt_cutoff (hmk.trans_lt (B.cutoff_isStrongPrelimit v.left.property)))
   have hsep : ∀ {Z : BigFppfOver B S hS} (g₁ g₂ : Z ⟶ v),
       p ≫ ((BigFppfOver.toScheme B S hS).map g₁).appTop =
         p ≫ ((BigFppfOver.toScheme B S hS).map g₂).appTop →

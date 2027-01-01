@@ -90,18 +90,18 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 `AlgebraicGeometry.Space.isQuasicoherentOnSite_of_isInvertible`, and a quasi-coherent module is
 cartesian on affine charts by Descent, Proposition 03DX(2). -/
 theorem isCartesianOnAffineCharts_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
     IsCartesianOnAffineCharts L :=
-  isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 L
+  isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property L
     (isQuasicoherentOnSite_of_isInvertible B S hS X L hL)
 
 /-- **An invertible `𝒪_X`-module is of finite presentation on the small étale site.**  It is
 finite locally free of rank one by Stacks 0B8Q, and a finite locally free module is of finite
 presentation. -/
 theorem isFinitePresentationOnSite_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L) :
     SheafOfModules.IsFinitePresentationOnSite L :=
@@ -111,13 +111,13 @@ theorem isFinitePresentationOnSite_of_isInvertible (X : AlgebraicSpaces B S hS)
 /-- **The sections of an invertible `𝒪_X`-module over an affine étale chart form a finitely
 presented module over the ring of regular functions on that chart.** -/
 theorem module_finitePresentation_sections_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2)
+    (L : Modules.{u, u} B S hS X.obj X.property)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (W : SmallEtale B S hS X.1)
+    (W : SmallEtale B S hS X.obj)
     (hW : IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W)) :
-    Module.FinitePresentation (chartRing B S hS X.1 X.2 W) (L.val.obj (op W)) :=
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W)) :
+    Module.FinitePresentation (chartRing B S hS X.obj X.property W) (L.val.obj (op W)) :=
   module_finitePresentation_sections_of_isCartesian_of_isFinitePresentationOnSite L
     (isCartesianOnAffineCharts_of_isInvertible B S hS X L hL)
     (isFinitePresentationOnSite_of_isInvertible B S hS X L hL) W hW
@@ -131,11 +131,11 @@ with its hypothesis discharged.  It is a statement about the generated *family*,
 sheaf of ideals that family generates, and so is not yet the defining ideal of the zero scheme
 of Stacks 0845. -/
 theorem sectionEvaluationSubmodule_obj_eq_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    (V : SmallEtale B S hS X.1)
-    (hV : IsAffine ((SmallEtale.toSchemes B S hS X.1).obj V).1) :
+    (V : SmallEtale B S hS X.obj)
+    (hV : IsAffine ((SmallEtale.toSchemes B S hS X.obj).obj V).obj) :
     (sectionEvaluationSubmodule B S hS X L s).obj (op V) =
       sectionEvaluationIdealAt B S hS X L s V :=
   sectionEvaluationSubmodule_obj_eq_of_isCartesianOnAffineCharts B S hS X L s
@@ -157,36 +157,37 @@ hypotheses are flatness of the chart restriction between affine charts and finit
 `AlgebraicGeometry.Space.module_finitePresentation_sections_of_isInvertible` above; no local
 triviality of `L` is used. -/
 theorem sectionEvaluationIdealAt_le_map_of_isInvertible (X : AlgebraicSpaces B S hS)
-    (L : Modules.{u, u} B S hS X.1 X.2) (s : L.sections)
+    (L : Modules.{u, u} B S hS X.obj X.property) (s : L.sections)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property L)
-    {U V : SmallEtale B S hS X.1} (f : V ⟶ U)
+    {U V : SmallEtale B S hS X.obj} (f : V ⟶ U)
     (hU : IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     (hV : IsAffine
-      ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V)) :
+      ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V)) :
     sectionEvaluationIdealAt B S hS X L s V ≤
-      Ideal.map (chartRestrict (hF := X.2) f) (sectionEvaluationIdealAt B S hS X L s U) := by
+      Ideal.map (chartRestrict (hF := X.property) f) (sectionEvaluationIdealAt B S hS X L s U) := by
   classical
-  let _ := chartAlgebra (hF := X.2) f
+  let _ := chartAlgebra (hF := X.property) f
   let _ := chartSectionsModule L f
   have _ := chartSections_isScalarTower L f
-  have hflat : Module.Flat (chartRing B S hS X.1 X.2 U) (chartRing B S hS X.1 X.2 V) :=
+  have hflat : Module.Flat (chartRing B S hS X.obj X.property U) (chartRing B S hS X.obj
+      X.property V) :=
     flat_chartRestrict_of_isAffine f hU hV
-  have hfp : Module.FinitePresentation (chartRing B S hS X.1 X.2 U) (L.val.obj (op U)) :=
+  have hfp : Module.FinitePresentation (chartRing B S hS X.obj X.property U) (L.val.obj (op U)) :=
     module_finitePresentation_sections_of_isInvertible B S hS X L hL U hU
   let e := LinearEquiv.ofBijective (sectionsBaseChange L f)
     (isCartesianOnAffineCharts_of_isInvertible B S hS X L hL U V hU hV f)
   refine Ideal.span_le.2 (Set.range_subset_iff.2 fun l' => ?_)
-  have hone : e (TensorProduct.tmul (chartRing B S hS X.1 X.2 U)
-      (1 : chartRing B S hS X.1 X.2 V) (s.eval (op U))) = s.eval (op V) :=
+  have hone : e (TensorProduct.tmul (chartRing B S hS X.obj X.property U)
+      (1 : chartRing B S hS X.obj X.property V) (s.eval (op U))) = s.eval (op V) :=
     (chartBaseChange_one_tmul L f (s.eval (op U))).trans
       (PresheafOfModules.sections_property s f.op)
   have hmem := Module.FinitePresentation.liftBaseChange_mem_ideal_map_span_dual
-    (A := chartRing B S hS X.1 X.2 U) (T := chartRing B S hS X.1 X.2 V)
+    (A := chartRing B S hS X.obj X.property U) (T := chartRing B S hS X.obj X.property V)
     (M := (L.val.obj (op U) : Type u)) (s.eval (op U)) (l' ∘ₗ e.toLinearMap)
-  rwa [show (l' ∘ₗ e.toLinearMap) (TensorProduct.tmul (chartRing B S hS X.1 X.2 U)
-      (1 : chartRing B S hS X.1 X.2 V) (s.eval (op U))) = l' (s.eval (op V)) from
+  rwa [show (l' ∘ₗ e.toLinearMap) (TensorProduct.tmul (chartRing B S hS X.obj X.property U)
+      (1 : chartRing B S hS X.obj X.property V) (s.eval (op U))) = l' (s.eval (op V)) from
     congrArg l' hone] at hmem
 
 end AlgebraicGeometry.Space

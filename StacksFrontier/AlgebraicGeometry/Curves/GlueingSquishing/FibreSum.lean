@@ -91,7 +91,7 @@ family: this is the hypothesis `hloc` of `Stacks.Chow.pushforwardStalkLinearEqui
 theorem locallyFinite_components_supp_of_finite (N : W.Modules)
     (hfin : (SheafOfModules.supp N : Set W).Finite) :
     LocallyFinite (fun C : irreducibleComponents (SheafOfModules.supp N : Set W) =>
-      (Subtype.val '' C.1 : Set W)) := by
+      (Subtype.val '' C.val : Set W)) := by
   have : Finite ↥(SheafOfModules.supp N : Set W) := hfin.to_subtype
   have : Finite ↥(irreducibleComponents (SheafOfModules.supp N : Set W)) := Subtype.finite
   exact locallyFinite_of_finite _
@@ -115,7 +115,7 @@ theorem isGenericPoint_component_supp_of_finite_of_forall_isClosed (N : W.Module
     (hcl : ∀ z ∈ SheafOfModules.supp N, IsClosed ({z} : Set W)) {z : W}
     (hz : z ∈ SheafOfModules.supp N) :
     ∃ C : irreducibleComponents (SheafOfModules.supp N : Set W),
-      IsGenericPoint z (Subtype.val '' C.1 : Set W) :=
+      IsGenericPoint z (Subtype.val '' C.val : Set W) :=
   isGenericPoint_component_supp_of_isClosed_of_forall_specializes_eq N
     (isClosed_supp_of_finite_of_forall_isClosed N hfin hcl) hz (hcl z hz)
     (forall_specializes_eq_of_forall_isClosed N hcl)
@@ -133,24 +133,24 @@ theorem length_stalk_pushforward_eq_sum (g : W ⟶ X) [UniversallyClosed g] (N :
     (hfin : (SheafOfModules.supp N : Set W).Finite)
     (hcl : ∀ z ∈ SheafOfModules.supp N, IsClosed ({z} : Set W)) (x : X) :
     letI : ∀ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-        Module (X.presheaf.stalk x) (N.presheaf.stalk z.1) :=
+        Module (X.presheaf.stalk x) (N.presheaf.stalk z.val) :=
       Stacks.Chow.supportFibreStalkModule g N x
     letI : Fintype ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} :=
-      (hfin.subset fun _ hz => hz.2).fintype
+      Set.Finite.fintype (hfin.subset fun _ hz => hz.2)
     Module.length (X.presheaf.stalk x)
         (((Scheme.Modules.pushforward g).obj N).presheaf.stalk x) =
       ∑ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-        Module.length (X.presheaf.stalk x) (N.presheaf.stalk z.1) := by
+        Module.length (X.presheaf.stalk x) (N.presheaf.stalk z.val) := by
   let : ∀ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-      Module (X.presheaf.stalk x) (N.presheaf.stalk z.1) :=
+      Module (X.presheaf.stalk x) (N.presheaf.stalk z.val) :=
     Stacks.Chow.supportFibreStalkModule g N x
   let : Fintype ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} :=
-    (hfin.subset fun _ hz => hz.2).fintype
+    Set.Finite.fintype (hfin.subset fun _ hz => hz.2)
   rw [(Stacks.Chow.pushforwardStalkLinearEquivPi g N
       (isClosed_supp_of_finite_of_forall_isClosed N hfin hcl) x
       (locallyFinite_components_supp_of_finite N hfin)
       fun z => isGenericPoint_component_supp_of_finite_of_forall_isClosed N hfin hcl
-        z.2.2).length_eq,
+        z.property.2).length_eq,
     Module.length_pi_of_fintype]
 
 /-! ### Discarding the residue degree -/
@@ -191,9 +191,9 @@ theorem sum_length_stalk_le_length_stalk_pushforward (g : W ⟶ X) [UniversallyC
     (N : W.Modules) (hfin : (SheafOfModules.supp N : Set W).Finite)
     (hcl : ∀ z ∈ SheafOfModules.supp N, IsClosed ({z} : Set W)) (x : X) :
     letI : Fintype ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} :=
-      (hfin.subset fun _ hz => hz.2).fintype
+      Set.Finite.fintype (hfin.subset fun _ hz => hz.2)
     ∑ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-        Module.length (W.presheaf.stalk z.1) (N.presheaf.stalk z.1) ≤
+        Module.length (W.presheaf.stalk z.val) (N.presheaf.stalk z.val) ≤
       Module.length (X.presheaf.stalk x)
         (((Scheme.Modules.pushforward g).obj N).presheaf.stalk x) := by
   rw [length_stalk_pushforward_eq_sum g N hfin hcl x]
@@ -216,25 +216,25 @@ theorem sum_sheafMultiplicity_le_sheafMultiplicity_pushforward (g : W ⟶ X)
     (hlen : IsFiniteLength (X.presheaf.stalk x)
       (((Scheme.Modules.pushforward g).obj N).presheaf.stalk x)) :
     letI : Fintype ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} :=
-      (hfin.subset fun _ hz => hz.2).fintype
+      Set.Finite.fintype (hfin.subset fun _ hz => hz.2)
     ∑ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-        Stacks.Chow.sheafMultiplicity N z.1 ≤
+        Stacks.Chow.sheafMultiplicity N z.val ≤
       Stacks.Chow.sheafMultiplicity ((Scheme.Modules.pushforward g).obj N) x := by
   let : Fintype ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} :=
-    (hfin.subset fun _ hz => hz.2).fintype
+    Set.Finite.fintype (hfin.subset fun _ hz => hz.2)
   have htot := Module.length_ne_top_iff.mpr hlen
   have hle := sum_length_stalk_le_length_stalk_pushforward g N hfin hcl x
   have hterm (z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N}) :
-      Module.length (W.presheaf.stalk z.1) (N.presheaf.stalk z.1) ≠ ⊤ :=
+      Module.length (W.presheaf.stalk z.val) (N.presheaf.stalk z.val) ≠ ⊤ :=
     ne_top_of_le_ne_top htot
       (le_trans (Finset.single_le_sum
         (f := fun z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N} =>
-          Module.length (W.presheaf.stalk z.1) (N.presheaf.stalk z.1))
+          Module.length (W.presheaf.stalk z.val) (N.presheaf.stalk z.val))
         (fun _ _ => zero_le) (Finset.mem_univ z)) hle)
   have hcast : ∑ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-      Stacks.Chow.sheafMultiplicity N z.1 =
+      Stacks.Chow.sheafMultiplicity N z.val =
       ((ENat.toNat (∑ z : ↥{z : W | g.base z = x ∧ z ∈ SheafOfModules.supp N},
-        Module.length (W.presheaf.stalk z.1) (N.presheaf.stalk z.1)) : ℕ) : ℤ) := by
+        Module.length (W.presheaf.stalk z.val) (N.presheaf.stalk z.val)) : ℕ) : ℤ) := by
     rw [ENat.toNat_sum (fun z _ => hterm z), Nat.cast_sum]
     rfl
   rw [hcast]

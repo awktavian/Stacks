@@ -69,7 +69,7 @@ public theorem etaleStalkSmallEtalePullObjIso_germ_openRestrictionIso {Y' Y : B.
     (y : GeometricPoint Y'.obj) (Q : SmallEtale B Y'.obj Y'.property)
     (q : (geometricPointFiber B Y'.obj Y'.property y).obj Q)
     (q' : (geometricPointFiber B Y.obj Y.property (y.map (B.inclusion.map jY))).obj
-      ((openPostcompose B jY).obj Q)) (hq : q'.1 = q.1)
+      ((openPostcompose B jY).obj Q)) (hq : q'.val = q.val)
     (t : G.obj.obj (op ((openPostcompose B jY).obj Q))) :
     (etaleStalkSmallEtalePullObjIso B jY y AddCommGrpCat.{max (u + 1) v} G).hom
         (etaleGerm B Y'.obj Y'.property y ((openRestriction.{u, v} B jY).obj G).obj Q q
@@ -81,7 +81,7 @@ public theorem etaleStalkSmallEtalePullObjIso_germ_openRestrictionIso {Y' Y : B.
   have h := (B.inclusion.map_comp _ _).symm.trans
     ((congrArg B.inclusion.map (openPostcomposeAdjunction_unit_left_fst B jY Q)).trans
       (B.inclusion.map_id _))
-  exact (congrArg (fun m => q.1 ≫ m) h).trans ((Category.comp_id _).trans hq.symm)
+  exact (congrArg (fun m => q.val ≫ m) h).trans ((Category.comp_id _).trans hq.symm)
 
 /-- The stalk decomposition of Stacks 0F5F on the germ of the sheafification of a colimit
 generator is the germ decomposition of the generator. -/
@@ -91,6 +91,8 @@ public theorem fShriekStalkIso_hom_germ_generator {X Y : B.Scheme} (f : X ⟶ Y)
     (s : GeometricPoint Y.obj) (V : SmallEtale B Y.obj Y.property)
     (w : (geometricPointFiber B Y.obj Y.property s).obj V) (E : FiniteSupport B f V)
     (a : (finiteSupportDiagram B f F V).obj E) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
     (fShriekStalkIso.{u, v} B f s F).hom
         (etaleGerm B Y.obj Y.property s ((fShriekFunctor.{u, v} B f).obj F).obj V w
           ((finiteSupportPushforwardGenerator B f F V E ≫
@@ -98,9 +100,11 @@ public theorem fShriekStalkIso_hom_germ_generator {X Y : B.Scheme} (f : X ⟶ Y)
               ((finiteSupportPushforward.{u, max (u + 1) v} B f
                 (fun _ => inferInstance)).val.obj F)).app (op V)) a)) =
       fiberStalkSum.{u, max (u + 1) v} B f s F V w E a := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   have h1 := ConcreteCategory.congr_hom (colimit_ι_comp_etaleStalkSheafificationMap B Y.obj
     Y.property s ((finiteSupportPushforward.{u, max (u + 1) v} B f
-      (fun _ => inferInstance)).val.obj F) (op ⟨V, w⟩))
+      (fun _ => inferInstance)).val.obj F) (op (Functor.elementsMk _ V w)))
     ((finiteSupportPushforwardGenerator B f F V E) a)
   have h2 := ConcreteCategory.congr_hom (fShriekStalkIso_comp_sheafification.{u, v} B f s F)
     (finiteSupportStalkGenerator.{u, v} B f F s
@@ -172,7 +176,7 @@ public theorem fiberPointLift_compChartInclusion (W : SmallEtale B Z.obj Z.prope
     (w : (geometricPointFiber B Z.obj Z.property s).obj W)
     (y : GeometricFiberPoint B (jY ≫ g) s)
     (x : GeometricFiberPoint B f ((openFiberPoint B jY g s y).toGeometricPoint B g s))
-    (x' : GeometricFiberPoint B (f ≫ g) s) (hx : x'.1 = x.1) :
+    (x' : GeometricFiberPoint B (f ≫ g) s) (hx : x'.val = x.val) :
     fiberPointLift B f _ (compChartBase B g jY W) (compChartBaseLift B g s W w y) x ≫
         (SmallEtale.toScheme B X.obj X.property).map (compChartInclusion B g sq hsq W) =
       fiberPointLift B (f ≫ g) s W w x' := by
@@ -191,7 +195,7 @@ public theorem fiberPointLift_compChartInclusion (W : SmallEtale B Z.obj Z.prope
           congrArg (· ≫ B.inclusion.map (fiberProjection B (jY ≫ g) W))
             (fiberPointLift_comp_fst B f _ (compChartBase B g jY W)
               (compChartBaseLift B g s W w y) x)
-      _ = w.1 := fiberPointLift_comp_fst B (jY ≫ g) s W w y
+      _ = w.val := fiberPointLift_comp_fst B (jY ≫ g) s W w y
       _ = fiberPointLift B (f ≫ g) s W w x' ≫
             B.inclusion.map (pullback.fst W.obj.hom (f ≫ g)) :=
           (fiberPointLift_comp_fst B (f ≫ g) s W w x').symm
@@ -199,7 +203,7 @@ public theorem fiberPointLift_compChartInclusion (W : SmallEtale B Z.obj Z.prope
         = lf ≫ (k ≫ B.inclusion.map (baseChange B (f ≫ g) W).obj.hom) := Category.assoc _ _ _
       _ = lf ≫ B.inclusion.map (pullback.snd (compChartBase B g jY W).obj.hom f) :=
           congrArg (lf ≫ ·) (compChartInclusion_hom B g sq hsq W)
-      _ = x.1 := fiberPointLift_comp_snd B f _ (compChartBase B g jY W)
+      _ = x.val := fiberPointLift_comp_snd B f _ (compChartBase B g jY W)
             (compChartBaseLift B g s W w y) x
       _ = fiberPointLift B (f ≫ g) s W w x' ≫
             B.inclusion.map (pullback.snd W.obj.hom (f ≫ g)) :=
@@ -223,21 +227,21 @@ variable (B : BigEtaleSite.{u}) {X Y Z X' Y' : B.Scheme}
 `jX ≫ f ≫ g`. -/
 public def compFiberBase (x : GeometricFiberPoint B (jX ≫ f ≫ g) s) :
     GeometricFiberPoint B (jY ≫ g) s :=
-  ⟨x.1 ≫ B.inclusion.map f', by
+  ⟨x.val ≫ B.inclusion.map f', by
     have h : B.inclusion.map f' ≫ B.inclusion.map (jY ≫ g) =
         B.inclusion.map (jX ≫ f ≫ g) := by
       rw [← Functor.map_comp, ← Category.assoc, sq, Category.assoc]
     rw [Category.assoc, h]
-    exact x.2⟩
+    exact x.property⟩
 
 /-- A point of the geometric fibre of `jX ≫ f ≫ g`, read in `X` as a point over the image of the
 point of the geometric fibre of `jY ≫ g` below it. -/
 public def compFiberTop (x : GeometricFiberPoint B (jX ≫ f ≫ g) s) :
     GeometricFiberPoint B f ((openFiberPoint B jY g s
       (compFiberBase B g sq s x)).toGeometricPoint B g s) :=
-  ⟨x.1 ≫ B.inclusion.map jX, by
-    change (x.1 ≫ B.inclusion.map jX) ≫ B.inclusion.map f =
-      (x.1 ≫ B.inclusion.map f') ≫ B.inclusion.map jY
+  ⟨x.val ≫ B.inclusion.map jX, by
+    change (x.val ≫ B.inclusion.map jX) ≫ B.inclusion.map f =
+      (x.val ≫ B.inclusion.map f') ≫ B.inclusion.map jY
     rw [Category.assoc, Category.assoc, ← Functor.map_comp, ← Functor.map_comp, sq]⟩
 
 /-- **The transported generator on a component.** At the point of `X` over the image of a point
@@ -247,7 +251,7 @@ public theorem fiberStalkComponent_compChartGenMap (W : SmallEtale B Z.obj Z.pro
     (w : (geometricPointFiber B Z.obj Z.property s).obj W)
     (T : FiniteSupport B (jX ≫ f ≫ g) W)
     (a : supportedSections B X'.obj X'.property ((openRestriction.{u, v} B jX).obj F)
-      (baseChange B (jX ≫ f ≫ g) W) T.1 (finiteSupport_isLocallyClosed B _ W T))
+      (baseChange B (jX ≫ f ≫ g) W) T.val (finiteSupport_isLocallyClosed B _ W T))
     (x : GeometricFiberPoint B (jX ≫ f ≫ g) s) :
     fiberStalkComponent.{u, max (u + 1) v} B f _ F (compChartBase B g jY W)
         (compChartBaseLift B g s W w (compFiberBase B g sq s x))
@@ -272,7 +276,7 @@ public theorem fiberStalkComponent_compChartGenMap (W : SmallEtale B Z.obj Z.pro
     exact k.isOpenEmbedding
   have hcob : (finiteSupportOpen B f _ E : Set _) =
       k.base ⁻¹' (finiteSupportOpen B (f ≫ g) W D : Set _) := by
-    change coborder E.1 = k.base ⁻¹' coborder D.1
+    change coborder E.val = k.base ⁻¹' coborder D.val
     rw [compChartSupport_coe]
     exact hk.coborder_preimage _
   have hpt : k.base (lf.base default) = lh.base default := by
@@ -288,13 +292,13 @@ public theorem fiberStalkComponent_compChartGenMap (W : SmallEtale B Z.obj Z.pro
   · rw [fiberStalkComponent_of_hasFiberLift _ _ _ _ _ _ _ _ _ (hiff.2 h),
       fiberStalkComponent_of_hasFiberLift _ _ _ _ _ _ _ _ _ h]
     refine etaleGerm_map B X.obj X.property _ F.obj
-      (supportOpenMap B X.obj X.property (compChartInclusion B g sq hsq W) D.1
-        (finiteSupport_isLocallyClosed B _ W D) E.1 (finiteSupport_isLocallyClosed B f _ E)
+      (supportOpenMap B X.obj X.property (compChartInclusion B g sq hsq W) D.val
+        (finiteSupport_isLocallyClosed B _ W D) E.val (finiteSupport_isLocallyClosed B f _ E)
         (compChartSupport_coe B g sq hsq W T)) _ _ ?_ c.val
     apply openObjectLift_ext
     refine (Category.assoc _ _ _).trans ?_
     refine (congrArg (_ ≫ ·) (supportOpenMap_map B X.obj X.property
-      (compChartInclusion B g sq hsq W) D.1 (finiteSupport_isLocallyClosed B _ W D) E.1
+      (compChartInclusion B g sq hsq W) D.val (finiteSupport_isLocallyClosed B _ W D) E.val
       (finiteSupport_isLocallyClosed B f _ E) (compChartSupport_coe B g sq hsq W T))).trans ?_
     refine (Category.assoc _ _ _).symm.trans ?_
     refine (congrArg (· ≫ k) (openObjectLift_comp_ι _ _ _ _ _ _ _ _)).trans ?_
@@ -353,17 +357,19 @@ public def compChartImageSupport (W : SmallEtale B Z.obj Z.property)
       Scheme.IdealSheafData.coe_support_vanishingIdeal]
     rfl⟩
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
+omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
+    [IsOpenImmersion (B.inclusion.map jX)] in
 /-- The underlying set of `compChartImageSupport` is the image `compChartImage`. -/
 public theorem compChartImageSupport_coe (W : SmallEtale B Z.obj Z.property)
     (T : FiniteSupport B (jX ≫ f ≫ g) W) :
-    (compChartImageSupport B g sq W T).1 = compChartImage B g sq W T := rfl
+    (compChartImageSupport B g sq W T).val = compChartImage B g sq W T := rfl
 
-omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)] in
+omit [LocallyOfFiniteType (B.inclusion.map f)] [LocallyQuasiFinite (B.inclusion.map f)]
+    [IsOpenImmersion (B.inclusion.map jX)] in
 /-- The image support is closed. -/
 public theorem isClosed_compChartImageSupport (W : SmallEtale B Z.obj Z.property)
     (T : FiniteSupport B (jX ≫ f ≫ g) W) :
-    IsClosed (compChartImageSupport B g sq W T).1 :=
+    IsClosed (compChartImageSupport B g sq W T).val :=
   (exists_isProperOver_compChartImage B g sq W T).1
 
 /-- The transported generator, restricted to the canonical open of the image support. -/
@@ -372,7 +378,7 @@ public def compChartImageSection (W : SmallEtale B Z.obj Z.property)
     (a : (finiteSupportDiagram B (jX ≫ f ≫ g) ((openRestriction.{u, v} B jX).obj F) W).obj T) :
     supportedSections B Y'.obj Y'.property
       ((openRestriction.{u, v} B jY).obj ((fShriekFunctor.{u, v} B f).obj F))
-      (baseChange B (jY ≫ g) W) (compChartImageSupport B g sq W T).1
+      (baseChange B (jY ≫ g) W) (compChartImageSupport B g sq W T).val
       (finiteSupport_isLocallyClosed B _ W _) :=
   ⟨((openRestriction.{u, v} B jY).obj ((fShriekFunctor.{u, v} B f).obj F)).obj.map
       (openObjectι B Y'.obj Y'.property (baseChange B (jY ≫ g) W)
@@ -534,11 +540,11 @@ variable (B : BigEtaleSite.{u}) {X Y Z X' Y' : B.Scheme}
 public theorem colim_map_etaleGerm {S : Scheme.{u}} {hS : B.Contains S} (t : GeometricPoint S)
     {P Q : (SmallEtale B S hS)ᵒᵖ ⥤ AddCommGrpCat.{max (u + 1) v}} (φ : P ⟶ Q)
     (W : SmallEtale B S hS) (q : (geometricPointFiber B S hS t).obj W) (a : P.obj (op W)) :
-    (colim.map (Functor.whiskerLeft (CategoryOfElements.π
+    (colim.map (Functor.whiskerLeft (Functor.Elements.π
         (geometricPointFiber B S hS t)).op φ)) (etaleGerm B S hS t P W q a) =
       etaleGerm B S hS t Q W q (φ.app (op W) a) :=
-  ConcreteCategory.congr_hom (colimit.ι_map (Functor.whiskerLeft (CategoryOfElements.π
-    (geometricPointFiber B S hS t)).op φ) (op ⟨W, q⟩)) a
+  ConcreteCategory.congr_hom (colimit.ι_map (Functor.whiskerLeft (Functor.Elements.π
+    (geometricPointFiber B S hS t)).op φ) (op (Functor.elementsMk _ W q))) a
 
 /-- The sheafified piece, before the covariance of Stacks 0F6S, on the germ of a generator: the
 germ of the generator of the image support carrying the restricted section. -/
@@ -546,10 +552,12 @@ public theorem sheafFiber_map_compPieceLift_germ (W : SmallEtale B Z.obj Z.prope
     (w : (geometricPointFiber B Z.obj Z.property s).obj W)
     (T : FiniteSupport B (jX ≫ f ≫ g) W)
     (a : (finiteSupportDiagram B (jX ≫ f ≫ g) ((openRestriction.{u, v} B jX).obj F) W).obj T) :
+    haveI :=
+      AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
     ((geometricPointSitePoint B Z.obj Z.property s).sheafFiber
         (A := AddCommGrpCat.{max (u + 1) v})).map
       (⟨sheafifyLift (SmallEtale.topology B Z.obj Z.property)
-        (compPiecePresheafMap B g sq hsq F) (Sheaf.cond _)⟩ :
+        (compPiecePresheafMap B g sq hsq F) (ObjectProperty.FullSubcategory.property _)⟩ :
         (openShriekPushforward.{u, v} B jX (f ≫ g)).obj F ⟶ _)
       (etaleGerm B Z.obj Z.property s
         ((fShriekFunctor.{u, v} B (jX ≫ f ≫ g)).obj ((openRestriction.{u, v} B jX).obj F)).obj
@@ -570,13 +578,15 @@ public theorem sheafFiber_map_compPieceLift_germ (W : SmallEtale B Z.obj Z.prope
               (fun _ => inferInstance)).val.obj
                 ((openRestriction.{u, v} B jY).obj ((fShriekFunctor.{u, v} B f).obj F)))).app
             (op W)) (compChartImageSection B g sq hsq F W T a)) := by
+  have :=
+    AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
   refine (colim_map_etaleGerm B s _ W w _).trans ?_
   refine congrArg (etaleGerm B Z.obj Z.property s _ W w) ?_
   have hL : toSheafify (SmallEtale.topology B Z.obj Z.property)
         ((finiteSupportPushforward.{u, max (u + 1) v} B (jX ≫ f ≫ g)
           (fun _ => inferInstance)).val.obj ((openRestriction.{u, v} B jX).obj F)) ≫
         sheafifyLift (SmallEtale.topology B Z.obj Z.property)
-          (compPiecePresheafMap B g sq hsq F) (Sheaf.cond _) =
+          (compPiecePresheafMap B g sq hsq F) (ObjectProperty.FullSubcategory.property _) =
       compPiecePresheafMap B g sq hsq F := by
     rw [toSheafify_sheafifyLift]
   refine (ConcreteCategory.congr_hom (NatTrans.congr_app hL (op W))
@@ -608,6 +618,7 @@ public theorem compPieceFiberStalksMap_fiberStalkSum (W : SmallEtale B Z.obj Z.p
       openCovarianceFiberStalksMap B jY g ((fShriekFunctor.{u, v} B f).obj F) s
         (fiberStalkSum.{u, max (u + 1) v} B (jY ≫ g) s _ W w (compChartImageSupport B g sq W T)
           (compChartImageSection B g sq hsq F W T a)) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Z.obj Z.property
   have h1 := fShriekStalkIso_hom_germ_generator B (jX ≫ f ≫ g)
     ((openRestriction.{u, v} B jX).obj F) s W w T a
   have h2 := fShriekStalkIso_hom_germ_generator B (jY ≫ g)
@@ -619,7 +630,7 @@ public theorem compPieceFiberStalksMap_fiberStalkSum (W : SmallEtale B Z.obj Z.p
   refine congrArg
     (fun z => (fShriekStalkIso.{u, v} B g s ((fShriekFunctor.{u, v} B f).obj F)).hom z) ?_
   have hc : compPieceMap B g sq hsq F = (⟨sheafifyLift (SmallEtale.topology B Z.obj Z.property)
-        (compPiecePresheafMap B g sq hsq F) (Sheaf.cond _)⟩ :
+        (compPiecePresheafMap B g sq hsq F) (ObjectProperty.FullSubcategory.property _)⟩ :
         (openShriekPushforward.{u, v} B jX (f ≫ g)).obj F ⟶ _) ≫
       (openCovarianceShriekMap.{u, v} B jY g).app ((fShriekFunctor.{u, v} B f).obj F) := rfl
   rw [hc, Functor.map_comp]
@@ -647,6 +658,7 @@ public theorem compPieceFiberStalksMap_fiberStalkSum_apply (W : SmallEtale B Z.o
       (openFiberStalkIso.{u, v} B jX (f ≫ g) F s x).hom
         (fiberStalkComponent.{u, max (u + 1) v} B (jX ≫ f ≫ g) s
           ((openRestriction.{u, v} B jX).obj F) W w T a x) := by
+  have := AlgebraicGeometry.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} B Y.obj Y.property
   rw [compPieceFiberStalksMap_fiberStalkSum, openCovarianceFiberStalksMap_apply,
     fiberStalkSum_apply]
   have hlift : HasFiberLift B (jY ≫ g) s W w (compChartImageSupport B g sq W T)

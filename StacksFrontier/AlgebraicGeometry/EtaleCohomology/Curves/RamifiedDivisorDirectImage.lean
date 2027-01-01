@@ -287,18 +287,18 @@ morphism `⨁_y i_{y,*} 𝐙 ⟶ π_* (⨁_x i_{x,*} 𝐙)`: `e` times
 `Stacks.EtaleCohomology.integerSkyscraperDirectImageMap` at `x`, followed by the inclusion of the
 summand at `x`. -/
 def weightedIntegerSkyscraperDirectImageMap (x : closedPoints X) (y : closedPoints Y)
-    (hxy : π.base x.1 = y.1) (e : ℤ) :
+    (hxy : π.base x.val = y.val) (e : ℤ) :
     closedPointSkyscraper.{u, v} Y y ⟶
       (etaleAbelianDirectImage.{u, v} π).obj (closedPointDivisorSheaf.{u, v} X) :=
   e • (eqToHom (by rw [closedPointSkyscraper, hxy]) ≫
-    integerSkyscraperDirectImageMap.{u, v} π x.1 ≫
+    integerSkyscraperDirectImageMap.{u, v} π x.val ≫
       (etaleAbelianDirectImage.{u, v} π).map (closedPointDivisorSheaf.ι.{u, v} X x))
 
 /-- **With weight one the contribution of a closed point is the summand at that point of the
 multiplicity-one map** `Stacks.EtaleCohomology.closedPointDivisorDirectImageMap`, which takes a
 choice of one closed point above each closed point of `Y`. -/
 theorem weightedIntegerSkyscraperDirectImageMap_one (σ : closedPoints Y → closedPoints X)
-    (hσ : ∀ y, π.base (σ y).1 = y.1) (y : closedPoints Y) :
+    (hσ : ∀ y, π.base (σ y).val = y.val) (y : closedPoints Y) :
     weightedIntegerSkyscraperDirectImageMap.{u, v} π (σ y) y (hσ y) 1 =
       closedPointDivisorSheaf.ι.{u, v} Y y ≫
         closedPointDivisorDirectImageMap.{u, v} π σ hσ := by
@@ -310,24 +310,24 @@ theorem weightedIntegerSkyscraperDirectImageMap_one (σ : closedPoints Y → clo
 to the sum over the closed points `x` in the finite family `F y` above `y` of
 `Scheme.Hom.ramificationLength` at `x` times the skyscraper direct image map at `x`. -/
 def ramifiedClosedPointDivisorDirectImageMap (F : closedPoints Y → Finset (closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1) :
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val) :
     closedPointDivisorSheaf.{u, v} Y ⟶
       (etaleAbelianDirectImage.{u, v} π).obj (closedPointDivisorSheaf.{u, v} X) :=
   Sigma.desc fun y => ∑ x ∈ (F y).attach,
-    weightedIntegerSkyscraperDirectImageMap.{u, v} π x.1 y (hF y x.1 x.2)
-      (π.ramificationLength x.1.1)
+    weightedIntegerSkyscraperDirectImageMap.{u, v} π x.val y (hF y x.val x.property)
+      (π.ramificationLength x.val.val)
 
 /-- **The weighted third component on the summand at a closed point of `Y`.** -/
 theorem ι_ramifiedClosedPointDivisorDirectImageMap
     (F : closedPoints Y → Finset (closedPoints X))
-    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.1 = y.1)
+    (hF : ∀ (y : closedPoints Y) (x : closedPoints X), x ∈ F y → π.base x.val = y.val)
     (y : closedPoints Y) :
     closedPointDivisorSheaf.ι.{u, v} Y y ≫
         ramifiedClosedPointDivisorDirectImageMap.{u, v} π F hF =
       ∑ x ∈ (F y).attach,
-        weightedIntegerSkyscraperDirectImageMap.{u, v} π x.1 y (hF y x.1 x.2)
-          (π.ramificationLength x.1.1) :=
-  Sigma.ι_desc _ y
+        weightedIntegerSkyscraperDirectImageMap.{u, v} π x.val y (hF y x.val x.property)
+          (π.ramificationLength x.val.val) :=
+  Sigma.ι_comp_desc _ y
 
 end Weighted
 

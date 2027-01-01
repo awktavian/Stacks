@@ -114,9 +114,11 @@ def Abelian.proetaleInverseImageIsoRestriction {U X : Scheme.{u}} (j : U ⟶ X) 
 /-- Inverse image of abelian pro-étale sheaves agrees with the chosen inverse image
 `CategoryTheory.Functor.sheafPullback`. -/
 def Abelian.proetaleInverseImageIsoSheafPullback {Z X : Scheme.{u}} (g : Z ⟶ X) :
+    haveI := hasSheafify_proetale.{u, v} Z
     Abelian.proetaleInverseImage.{u, v} g ≅
       (Scheme.proetaleBaseChange g).sheafPullback AddCommGrpCat.{max (u + 1) v}
         (Scheme.ProEt.topology X) (Scheme.ProEt.topology Z) :=
+  haveI := hasSheafify_proetale.{u, v} Z
   (Abelian.proetaleInverseImageDirectImageAdj.{u, v} g).leftAdjointUniq
     ((Scheme.proetaleBaseChange g).sheafAdjunctionContinuous AddCommGrpCat.{max (u + 1) v} _ _)
 
@@ -125,6 +127,8 @@ images. -/
 def Abelian.proetaleInverseImageCompIso {Y Z X : Scheme.{u}} (a : Y ⟶ Z) (b : Z ⟶ X) :
     Abelian.proetaleInverseImage.{u, v} b ⋙ Abelian.proetaleInverseImage.{u, v} a ≅
       Abelian.proetaleInverseImage.{u, v} (a ≫ b) :=
+  haveI := hasSheafify_proetale.{u, v} Y
+  haveI := hasSheafify_proetale.{u, v} Z
   Functor.isoWhiskerRight (Abelian.proetaleInverseImageIsoSheafPullback b) _ ≪≫
     Functor.isoWhiskerLeft _ (Abelian.proetaleInverseImageIsoSheafPullback a) ≪≫
     Functor.sheafPullbackComp' (Scheme.proetaleBaseChangeCompIso a b) _ _ _ _ ≪≫
@@ -138,7 +142,9 @@ def Abelian.forgetProetaleInverseImageIso {Z X : Scheme.{u}} (g : Z ⟶ X)
         ((Abelian.proetaleInverseImage.{u, v} g).obj G) ≅
       ((Scheme.proetaleBaseChange g).sheafPullback (Type (max (u + 1) v))
         (Scheme.ProEt.topology X) (Scheme.ProEt.topology Z)).obj
-        ((sheafCompose _ (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v})).obj G) := by
+        ((sheafCompose _ (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v})).obj G) :=
+  haveI := hasSheafify_proetale.{u, v} Z
+  by
   have (W : Z.ProEtᵒᵖ) : PreservesColimitsOfShape
       (CostructuredArrow (Scheme.proetaleBaseChange g).op W)
       (CategoryTheory.forget AddCommGrpCat.{max (u + 1) v}) := by
@@ -186,7 +192,10 @@ theorem epsilonInverseImage_essImage_of_restrictions [IsAffine X]
     (F : Sheaf (Scheme.ProEt.topology X) AddCommGrpCat.{max (u + 1) v})
     (hU : (epsilonInverseImage.{u, v} U).essImage ((Abelian.proetaleRestriction.{u, v} j).obj F))
     (hZ : (epsilonInverseImage.{u, v} Z).essImage ((Abelian.proetaleInverseImage.{u, v} i).obj F)) :
-    (epsilonInverseImage.{u, v} X).essImage F := by
+    (epsilonInverseImage.{u, v} X).essImage F :=
+  haveI := hasSheafify_proetale.{u, v} X
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  by
   have := isWeakSerreClass_epsilonInverseImage_essImage.{v} X
   refine (epsilonInverseImage.{u, v} X).essImage.prop_X₂_of_shortExact
     (shortExact_openClosedShortComplex i j hij F) ?_ ?_

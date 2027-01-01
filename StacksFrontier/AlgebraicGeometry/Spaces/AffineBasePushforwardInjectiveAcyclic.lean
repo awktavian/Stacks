@@ -34,13 +34,14 @@ cohomology of `f_*Z` on `Y` vanishes.
 * [Stacks Project, Lemma 69.4.1 (Tag 03G8)](https://stacks.math.columbia.edu/tag/03G8)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
 open Stacks.SheafOfModules.Tensor (ringSheaf)
 open Stacks.Cohomology.SiteModules
-
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 noncomputable section
 
@@ -54,26 +55,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 site's own morphism universe, at the spelling that goes through
 `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
 local instance hasExt_abelianSheafSite (W : AlgebraicSpaces B S hS) :
-    HasExt.{u + 1} (Sheaf (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}) :=
-  hasExt_sheaf_smallEtale B S hS W.1
+    HasExt.{u + 1} (Sheaf (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}) :=
+  hasExt_sheaf_smallEtale B S hS W.obj
 
 /-- Enough injective abelian sheaves on the small étale site of an algebraic space, at the
 spelling that goes through `AlgebraicGeometry.Space.smallEtaleRingedSite`. -/
 local instance enoughInjectives_abelianSheafSite (W : AlgebraicSpaces B S hS) :
-    EnoughInjectives (Sheaf (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}) :=
-  enoughInjectives_sheaf_smallEtale B S hS W.1
+    EnoughInjectives (Sheaf (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}) :=
+  enoughInjectives_sheaf_smallEtale B S hS W.obj
 
 /-- `Ext`-groups of the abelian sheaves on the small étale site, at the spelling that goes
 through `AlgebraicGeometry.Space.smallEtaleRingedTopos`. -/
 local instance hasExt_abelianSheafTopos (W : AlgebraicSpaces B S hS) :
     HasExt.{u + 1} (Sheaf (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u}) :=
-  hasExt_sheaf_smallEtale B S hS W.1
+  hasExt_sheaf_smallEtale B S hS W.obj
 
 /-- Enough injective abelian sheaves on the small étale site, at the spelling that goes through
 `AlgebraicGeometry.Space.smallEtaleRingedTopos`. -/
 local instance enoughInjectives_abelianSheafTopos (W : AlgebraicSpaces B S hS) :
     EnoughInjectives (Sheaf (smallEtaleRingedTopos B S hS W).J AddCommGrpCat.{u}) :=
-  enoughInjectives_sheaf_smallEtale B S hS W.1
+  enoughInjectives_sheaf_smallEtale B S hS W.obj
 
 variable {X Y : AlgebraicSpaces B S hS}
 
@@ -82,8 +83,8 @@ injective `𝒪_X`-module vanishes over every étale chart of `Y`, in every posi
 image is the one along the morphism `AlgebraicGeometry.Space.smallEtaleRingedToposModulesHom` of
 small étale ringed topoi. -/
 theorem isZero_sheafH'_ringedToposPushforward_of_injective (f : X ⟶ Y)
-    (Z : Modules.{u, u} B S hS X.1 X.2) (hZ : Injective Z)
-    (V : SmallEtale B S hS Y.1) (p : ℕ) (hp : 0 < p) :
+    (Z : Modules.{u, u} B S hS X.obj X.property) (hZ : Injective Z)
+    (V : SmallEtale B S hS Y.obj) (p : ℕ) (hp : 0 < p) :
     IsZero (Sheaf.H'.{u + 1} ((SheafOfModules.toSheaf
       (Stacks.SheafOfModules.Tensor.ringSheaf
         (smallEtaleRingedTopos B S hS Y).O)).obj
@@ -96,20 +97,20 @@ theorem isZero_sheafH'_ringedToposPushforward_of_injective (f : X ⟶ Y)
 /-- For an injective `𝒪_X`-module `Z`, a morphism `f : X ⟶ Y` of algebraic spaces and any étale
 chart `V` of `Y`, the positive-degree derived sections of `f_*Z` over `V` vanish. -/
 theorem isZero_rightDerived_evaluation_modulePushforward_of_injective (f : X ⟶ Y)
-    (Z : Modules.{u, u} B S hS X.1 X.2) (hZ : Injective Z)
-    (V : SmallEtale B S hS Y.1) (p : ℕ) (hp : 0 < p) :
-    have := enoughInjectives_modules B S hS Y.1 Y.2
+    (Z : Modules.{u, u} B S hS X.obj X.property) (hZ : Injective Z)
+    (V : SmallEtale B S hS Y.obj) (p : ℕ) (hp : 0 < p) :
+    have := enoughInjectives_modules B S hS Y.obj Y.property
     IsZero (((SheafOfModules.evaluation
-      (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+      (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
       (op V)).rightDerived p).obj ((modulePushforward B S hS f).obj Z)) := by
-  have := enoughInjectives_modules B S hS Y.1 Y.2
+  have := enoughInjectives_modules B S hS Y.obj Y.property
   obtain ⟨q, rfl⟩ : ∃ q, p = q + 1 := ⟨p - 1, (Nat.succ_pred_eq_of_pos hp).symm⟩
   exact IsZero.of_iso (SmallEtale.isZero_rightDerived_moduleEvaluation_of_isZero_H'_chgUniv
-      B S hS Y.1 Y.2 V q
+      B S hS Y.obj Y.property V q
       ((Stacks.Sheaves.RingedToposModules.pushforwardModules
         (smallEtaleRingedToposModulesHom B S hS f)).obj Z)
       (isZero_sheafH'_ringedToposPushforward_of_injective B S hS f Z hZ V (q + 1) hp))
-    (((SheafOfModules.evaluation (ringSheaf (smallEtaleRingedSite B S hS Y.1 Y.2).O)
+    (((SheafOfModules.evaluation (ringSheaf (smallEtaleRingedSite B S hS Y.obj Y.property).O)
       (op V)).rightDerived (q + 1)).mapIso ((modulePushforwardIso B S hS f).app Z).symm)
 
 /-- If `Y` is an affine algebraic space, the direct image along `f : X ⟶ Y` of an injective
@@ -118,7 +119,7 @@ theorem isZero_rightDerived_evaluation_modulePushforward_of_injective (f : X ⟶
 @[stacks 072Z "at the small étale seating of algebraic spaces, in the shape 0731(3) puts it in:
 acyclicity of the direct image of an injective for global sections over an affine base"]
 theorem acyclicPushforwardOfInjective_of_isAffineSpace (f : X ⟶ Y)
-    (hY : IsAffineSpace B S hS Y.1) : AcyclicPushforwardOfInjective B S hS f := by
+    (hY : IsAffineSpace B S hS Y.obj) : AcyclicPushforwardOfInjective B S hS f := by
   obtain ⟨V, ⟨hV⟩, -⟩ := exists_isTerminal_isAffine_chart B S hS Y hY
   intro Z hZ n hn
   exact isZero_rightDerived_globalSections_of_isTerminalChart B S hS Y hV _ n

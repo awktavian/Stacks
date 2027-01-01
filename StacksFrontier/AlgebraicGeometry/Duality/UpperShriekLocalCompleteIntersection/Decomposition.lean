@@ -48,16 +48,16 @@ theorem isClosedImmersion_morphismRestrict (O : P.Opens) (hO : O ≤ ι.coborder
   refine .of_isPreimmersion _ ?_
   have hc : IsClosed ((Subtype.val : coborder (Set.range ι) → P) ⁻¹' Set.range ι) :=
     isClosed_preimage_val_coborder
-  let incl : O → coborder (Set.range ι) := fun p ↦ ⟨p.1, hO p.2⟩
+  let incl : O → coborder (Set.range ι) := fun p ↦ ⟨p.val, hO p.property⟩
   have key : Set.range (ι ∣_ O) = incl ⁻¹' ((Subtype.val : coborder (Set.range ι) → P) ⁻¹'
       Set.range ι) := by
     ext p
     simp only [Set.mem_range, incl]
     constructor
     · rintro ⟨x, rfl⟩
-      exact ⟨x.1, (morphismRestrict_base_coe ι O x).symm⟩
+      exact ⟨x.val, (morphismRestrict_base_coe ι O x).symm⟩
     · rintro ⟨x, hx⟩
-      exact ⟨⟨x, show ι x ∈ O from hx ▸ p.2⟩,
+      exact ⟨⟨x, show ι x ∈ O from hx ▸ p.property⟩,
         Subtype.ext ((morphismRestrict_base_coe ι O _).trans hx)⟩
   rw [key]
   exact hc.preimage (by fun_prop)

@@ -83,6 +83,8 @@ Finiteness of the sections over the identity chart, which
 * [Stacks Project, Tag 03LW](https://stacks.math.columbia.edu/tag/03LW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.moduleChartSections
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -106,7 +108,7 @@ charts of `h_W` because `yoneda` is fully faithful, and the étale charts form a
 subcategory of it. -/
 noncomputable def chartToSelfChart (V : SmallEtale B S hS (yoneda.obj W)) :
     V ⟶ selfChart B S hS W :=
-  ObjectProperty.homMk (CostructuredArrow.mkIdTerminal.from V.1)
+  ObjectProperty.homMk (CostructuredArrow.mkIdTerminal.from V.obj)
 
 variable (hW : IsAlgebraicSpace B S hS (yoneda.obj W))
 
@@ -175,13 +177,13 @@ end ChartComparison
 /-- The sections over a chart of the module pullback along an étale morphism agree with those of
 the étale module pullback. -/
 private noncomputable def modulePullbackSectionsEquiv {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (G : Modules.{u, u} B S hS Y.1 Y.2)
-    (V : SmallEtale B S hS X.1) :
-    (((modulePullback B S hS f).obj G).val.obj (op V)) ≃ₗ[chartRing B S hS X.1 X.2 V]
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (G : Modules.{u, u} B S hS Y.obj Y.property)
+    (V : SmallEtale B S hS X.obj) :
+    (((modulePullback B S hS f).obj G).val.obj (op V)) ≃ₗ[chartRing B S hS X.obj X.property V]
       (((etaleModulePullback.{u, u} B S hS f hf).obj G).val.obj (op V)) :=
   ((SheafOfModules.evaluation
     (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS X.1 X.2).O) (op V)).mapIso
+      (smallEtaleRingedSite B S hS X.obj X.property).O) (op V)).mapIso
       ((modulePullbackIsoEtaleModulePullback B S hS f hf).app G)).toLinearEquiv
 
 /-- **A rank of the sections of a module over a composite chart is a rank of the sections of its
@@ -191,12 +193,12 @@ way: pullback along an étale morphism is étale restriction (Stacks 03LW,
 `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback`), and étale restriction leaves
 the sections over a chart alone. -/
 theorem isFiniteLocallyFreeOfRank_sections_modulePullback {X Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (G : Modules.{u, u} B S hS Y.1 Y.2) (k : ℕ)
-    (V : SmallEtale B S hS X.1)
+    (f : X ⟶ Y) (hf : IsEtale B S hS f.hom) (G : Modules.{u, u} B S hS Y.obj Y.property) (k : ℕ)
+    (V : SmallEtale B S hS X.obj)
     (hV : Module.IsFiniteLocallyFreeOfRank
-      (chartRing B S hS Y.1 Y.2 ((smallEtalePostcomp B S hS f hf).obj V))
+      (chartRing B S hS Y.obj Y.property ((smallEtalePostcomp B S hS f hf).obj V))
       (G.val.obj (op ((smallEtalePostcomp B S hS f hf).obj V))) k) :
-    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.1 X.2 V)
+    Module.IsFiniteLocallyFreeOfRank (chartRing B S hS X.obj X.property V)
       (((modulePullback B S hS f).obj G).val.obj (op V)) k :=
   Module.IsFiniteLocallyFreeOfRank.of_linearEquiv
     (modulePullbackSectionsEquiv B S hS f hf G V).symm hV
@@ -205,12 +207,12 @@ theorem isFiniteLocallyFreeOfRank_sections_modulePullback {X Y : AlgebraicSpaces
 the chart as soon as the sections of the module over the composite chart are.** -/
 theorem module_finite_sections_modulePullback_of_smallEtalePostcomp
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f.hom)
-    (G : Modules.{u, u} B S hS Y.1 Y.2) (V : SmallEtale B S hS X.1)
-    (hV : Module.Finite (chartRing B S hS Y.1 Y.2 ((smallEtalePostcomp B S hS f hf).obj V))
+    (G : Modules.{u, u} B S hS Y.obj Y.property) (V : SmallEtale B S hS X.obj)
+    (hV : Module.Finite (chartRing B S hS Y.obj Y.property ((smallEtalePostcomp B S hS f hf).obj V))
       (G.val.obj (op ((smallEtalePostcomp B S hS f hf).obj V)))) :
-    Module.Finite (chartRing B S hS X.1 X.2 V)
+    Module.Finite (chartRing B S hS X.obj X.property V)
       (((modulePullback B S hS f).obj G).val.obj (op V)) := by
-  have : Module.Finite (chartRing B S hS X.1 X.2 V)
+  have : Module.Finite (chartRing B S hS X.obj X.property V)
       (((etaleModulePullback.{u, u} B S hS f hf).obj G).val.obj (op V)) := hV
   exact Module.Finite.equiv (modulePullbackSectionsEquiv B S hS f hf G V).symm
 
@@ -243,11 +245,11 @@ theorem exists_basicOpen_chart_basis_of_isFiniteLocallyFree (H : Modules.{u, u} 
   obtain ⟨κ, gf, hspan, hloc⟩ := hfree
   have := hV
   have hle : (⊤ : (chartScheme V).Opens) ≤
-      ⨆ f : (Set.range gf), (chartScheme V).basicOpen f.1 :=
+      ⨆ f : (Set.range gf), (chartScheme V).basicOpen f.val :=
     (isAffineOpen_top (chartScheme V)).self_le_iSup_basicOpen_iff.mpr hspan
   obtain ⟨f, hzf⟩ := TopologicalSpace.Opens.mem_iSup.mp
     (hle (show z ∈ (⊤ : (chartScheme V).Opens) from trivial))
-  obtain ⟨i, hi⟩ := f.2
+  obtain ⟨i, hi⟩ := f.property
   have := (hloc i).1
   have := (hloc i).2
   have := Module.Free.ChooseBasisIndex.fintype (Localization.Away (gf i))
@@ -376,7 +378,7 @@ equivalence read in the other direction: the two sides differ by the identificat
 étale chart cut out by the whole of the chart's scheme with the chart itself
 (`AlgebraicGeometry.Space.isIso_chartOpensTopHom`) and by the universe lift. -/
 theorem flat_sections_of_flat_sections_chartRestrictionSheaf
-    (F : Modules.{u, u} B S hS X.1 X.2) (A : SmallEtale B S hS X.1)
+    (F : Modules.{u, u} B S hS X.obj X.property) (A : SmallEtale B S hS X.obj)
     (hflat : Module.Flat Γ(chartScheme A, ⊤)
       Γ(chartRestrictionSheaf B S hS X F A, ⊤)) :
     Module.Flat Γ(chartScheme A, ⊤) (F.val.obj (op A)) := by

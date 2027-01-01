@@ -82,8 +82,6 @@ open Stacks.SheafOfModules Stacks.ProjModuleComparison
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
-attribute [local instance_reducible] ProjectiveSpectrum.top
 attribute [local instance] Stacks.RelativeProj.Situation.sectionModuleDecomposition
 
 namespace Stacks.RelativeProj.Situation
@@ -116,15 +114,15 @@ public theorem pullbackIsoOfRestrictIso_comp_moduleMap {t : Situation.{u}}
     (𝒬 : SheafOfModules.LeftGradedModule.{u, u, u} t.algebra)
     [∀ n : ℤ, (𝒬.piece n).IsQuasicoherent] {W W' : t.base.affineOpens} (h : W ≤ W') :
     (Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart t W') (moduleSheafChartIso 𝒬 W')
-          (projInclusionMap t W.1 W'.1 h W.2 W'.2)
+          (projInclusionMap t W.val W'.val h W.property W'.property)
           (relativeProjChart_transition t h).symm).hom
-        ≫ moduleMap (gradedSectionRestriction t W.1 W'.1 h)
-            (irrelevant_le_map_gradedSectionRestriction t W.1 W'.1 h W.2 W'.2)
+        ≫ moduleMap (gradedSectionRestriction t W.val W'.val h)
+            (irrelevant_le_map_gradedSectionRestriction t W.val W'.val h W.property W'.property)
             (sectionModuleRestrictₛₗ 𝒬 h) (sectionModuleRestrictₛₗ_mem_grading 𝒬 h)
       = (((Scheme.Modules.restrictFunctorIsoPullback (relativeProjChart t W)).app
             (moduleSheaf 𝒬)).symm ≪≫ moduleSheafChartIso 𝒬 W).hom :=
   ((eq_whisker (Scheme.Modules.pullbackIsoOfRestrictIso_hom (relativeProjChart t W')
-        (moduleSheafChartIso 𝒬 W') (projInclusionMap t W.1 W'.1 h W.2 W'.2)
+        (moduleSheafChartIso 𝒬 W') (projInclusionMap t W.val W'.val h W.property W'.property)
         (relativeProjChart_transition t h).symm) _).trans
       (((Category.assoc _ _ _).trans (whisker_eq _ (Category.assoc _ _ _))).trans
         (eq_whisker (Scheme.Modules.pullbackCongr_symm_hom_app
@@ -138,7 +136,7 @@ inverse image of `ℳ̃` along the chart. True by unfolding the two definitions;
 the identities below can be rewritten into the spelling the generic lemmas are stated at, instead
 of leaving the kernel to check the whole identity up to definitional equality. -/
 public theorem moduleSheafPullbackChartIso_eq {T : Scheme.{u}} (W : s.base.affineOpens)
-    (b : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.1)) {hm : T ⟶ relativeProj s}
+    (b : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading W.val)) {hm : T ⟶ relativeProj s}
     (hfac : hm = b ≫ relativeProjChart s W) :
     moduleSheafPullbackChartIso ℳ W b hfac
       = Scheme.Modules.pullbackIsoOfRestrictIso (relativeProjChart s W)
@@ -150,12 +148,12 @@ omit [∀ n : ℤ, (ℳ.piece n).IsQuasicoherent] [∀ n : ℤ, (ℳ'.piece n).I
 `Stacks.ProjModuleComparison.moduleMap` of the base change of the graded modules of sections. True
 by unfolding the definition. -/
 public theorem moduleChartBaseChangeHom_eq (W : s.base.affineOpens) (W' : s'.base.affineOpens)
-    (h : W'.1 ≤ g ⁻¹ᵁ W.1) :
+    (h : W'.val ≤ g ⁻¹ᵁ W.val) :
     moduleChartBaseChangeHom g Φ hΦ Ψ hΨ W W' h
-      = moduleMap (gradedBaseChange g Φ W.1 W'.1 h)
+      = moduleMap (gradedBaseChange g Φ W.val W'.val h)
           (irrelevant_le_gradedBaseChange g Φ W W' h hΦ)
-          (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.1 W'.1 h)
-          (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W.1 W'.1 h i hz) :=
+          (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W.val W'.val h)
+          (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W.val W'.val h i hz) :=
   rfl
 
 /-! ### Shrinking the affine open of `S` -/
@@ -164,16 +162,16 @@ public theorem moduleChartBaseChangeHom_eq (W : s.base.affineOpens) (W' : s'.bas
 homogeneous spectra induced by the base change of the graded section rings. Named so that the
 statements below do not have to spell it out. -/
 public abbrev baseChangeChart (W : s.base.affineOpens) (W' : s'.base.affineOpens)
-    (h : W'.1 ≤ g ⁻¹ᵁ W.1) :
-    AlgebraicGeometry.Proj (s'.sectionRingGrading W'.1) ⟶
-      AlgebraicGeometry.Proj (s.sectionRingGrading W.1) :=
-  AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.1 W'.1 h)
+    (h : W'.val ≤ g ⁻¹ᵁ W.val) :
+    AlgebraicGeometry.Proj (s'.sectionRingGrading W'.val) ⟶
+      AlgebraicGeometry.Proj (s.sectionRingGrading W.val) :=
+  AlgebraicGeometry.Proj.map (gradedBaseChange g Φ W.val W'.val h)
     (irrelevant_le_gradedBaseChange g Φ W W' h hΦ)
 
 section TargetLe
 
 variable {W₁ W₂ : s.base.affineOpens} (h₁₂ : W₁ ≤ W₂) (W' : s'.base.affineOpens)
-  (h₁ : W'.1 ≤ g ⁻¹ᵁ W₁.1) (h₂ : W'.1 ≤ g ⁻¹ᵁ W₂.1)
+  (h₁ : W'.val ≤ g ⁻¹ᵁ W₁.val) (h₂ : W'.val ≤ g ⁻¹ᵁ W₂.val)
 
 omit [∀ n : ℤ, (ℳ'.piece n).IsQuasicoherent] in
 include hΨ h₁₂ in
@@ -193,7 +191,7 @@ The chart of `Proj_{S'}(𝒜')` does not enter: both sides are morphisms out of 
 `ℳ̃` along the one morphism `hm`, so this identity is between the chart members *themselves*, not
 merely between their actions on sections. -/
 public theorem moduleChartBaseChangeHom_comp_eq_of_target_le
-    {hm : AlgebraicGeometry.Proj (s'.sectionRingGrading W'.1) ⟶ relativeProj s}
+    {hm : AlgebraicGeometry.Proj (s'.sectionRingGrading W'.val) ⟶ relativeProj s}
     (hfac₁ : hm = baseChangeChart g Φ hΦ W₁ W' h₁ ≫ relativeProjChart s W₁)
     (hfac₂ : hm = baseChangeChart g Φ hΦ W₂ W' h₂ ≫ relativeProjChart s W₂) :
     (moduleSheafPullbackChartIso ℳ W₂ (baseChangeChart g Φ hΦ W₂ W' h₂) hfac₂).hom
@@ -202,20 +200,20 @@ public theorem moduleChartBaseChangeHom_comp_eq_of_target_le
         ≫ moduleChartBaseChangeHom g Φ hΦ Ψ hΨ W₁ W' h₁ := by
   rw [moduleSheafPullbackChartIso_eq _ _ hfac₁, moduleSheafPullbackChartIso_eq _ _ hfac₂,
     moduleChartBaseChangeHom_eq, moduleChartBaseChangeHom_eq]
-  exact moduleMap_comp_pullbackChartDesc (gradedSectionRestriction s W₁.1 W₂.1 h₁₂)
-    (irrelevant_le_map_gradedSectionRestriction s W₁.1 W₂.1 h₁₂ W₁.2 W₂.2)
+  exact moduleMap_comp_pullbackChartDesc (gradedSectionRestriction s W₁.val W₂.val h₁₂)
+    (irrelevant_le_map_gradedSectionRestriction s W₁.val W₂.val h₁₂ W₁.property W₂.property)
     (sectionModuleRestrictₛₗ ℳ h₁₂) (sectionModuleRestrictₛₗ_mem_grading ℳ h₁₂)
-    (gradedBaseChange g Φ W₁.1 W'.1 h₁) (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.1 W'.1 h₁)
-    (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₁.1 W'.1 h₁ i hz)
-    (gradedBaseChange g Φ W₂.1 W'.1 h₂) (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ)
-    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.1 W'.1 h₂)
-    (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₂.1 W'.1 h₂ i hz)
+    (gradedBaseChange g Φ W₁.val W'.val h₁) (irrelevant_le_gradedBaseChange g Φ W₁ W' h₁ hΦ)
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₁.val W'.val h₁)
+    (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₁.val W'.val h₁ i hz)
+    (gradedBaseChange g Φ W₂.val W'.val h₂) (irrelevant_le_gradedBaseChange g Φ W₂ W' h₂ hΦ)
+    (sectionModuleBaseChangeₛₗ g Φ Ψ hΨ W₂.val W'.val h₂)
+    (fun i {_} hz => sectionModuleBaseChange_mem_grading g Ψ W₂.val W'.val h₂ i hz)
     (relativeProjChart s W₂) (moduleSheafChartIso ℳ W₂)
     (relativeProjChart_transition s h₁₂).symm (moduleSheafChartIso ℳ W₁)
     (pullbackIsoOfRestrictIso_comp_moduleMap ℳ h₁₂) hfac₂ hfac₁
-    (gradedBaseChange_comp_gradedRestrict g Φ h₁₂ W'.1 h₁ h₂).symm
-    (fun m => (sectionModuleBaseChange_sectionModuleRestrict g Ψ h₁₂ W'.1 h₁ h₂ m).symm)
+    (gradedBaseChange_comp_gradedRestrict g Φ h₁₂ W'.val h₁ h₂).symm
+    (fun m => (sectionModuleBaseChange_sectionModuleRestrict g Ψ h₁₂ W'.val h₁ h₂ m).symm)
 
 end TargetLe
 
@@ -224,21 +222,21 @@ end TargetLe
 section SourceLe
 
 variable (W : s.base.affineOpens) {W₁' W₂' : s'.base.affineOpens} (h' : W₁' ≤ W₂')
-  (h₂ : W₂'.1 ≤ g ⁻¹ᵁ W.1) (h₁ : W₁'.1 ≤ g ⁻¹ᵁ W.1)
+  (h₂ : W₂'.val ≤ g ⁻¹ᵁ W.val) (h₁ : W₁'.val ≤ g ⁻¹ᵁ W.val)
 
 /-- **The base changes of charts over `(W, W₁')` and `(W, W₂')` are related by the chart comparison
 morphism of `s'`.** This is `Stacks.ProjModuleComparison.projMapComp` for
 `Stacks.RelativeProj.Situation.gradedRestrict_comp_gradedBaseChange`, and it is the square
 `hsq` that `AlgebraicGeometry.Scheme.Modules.chartMember_pullback_eq` takes. -/
 public theorem baseChangeChart_source_le :
-    projInclusionMap s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2 ≫ baseChangeChart g Φ hΦ W W₂' h₂
-      = baseChangeChart g Φ hΦ W W₁' h₁ :=
-  projMapComp (gradedBaseChange g Φ W.1 W₂'.1 h₂)
+    projInclusionMap s' W₁'.val W₂'.val h' W₁'.property W₂'.property ≫
+      baseChangeChart g Φ hΦ W W₂' h₂ = baseChangeChart g Φ hΦ W W₁' h₁ :=
+  projMapComp (gradedBaseChange g Φ W.val W₂'.val h₂)
     (irrelevant_le_gradedBaseChange g Φ W W₂' h₂ hΦ)
-    (gradedSectionRestriction s' W₁'.1 W₂'.1 h')
-    (irrelevant_le_map_gradedSectionRestriction s' W₁'.1 W₂'.1 h' W₁'.2 W₂'.2)
-    (gradedBaseChange g Φ W.1 W₁'.1 h₁) (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ)
-    (gradedRestrict_comp_gradedBaseChange g Φ W.1 h' h₂ h₁).symm
+    (gradedSectionRestriction s' W₁'.val W₂'.val h')
+    (irrelevant_le_map_gradedSectionRestriction s' W₁'.val W₂'.val h' W₁'.property W₂'.property)
+    (gradedBaseChange g Φ W.val W₁'.val h₁) (irrelevant_le_gradedBaseChange g Φ W W₁' h₁ hΦ)
+    (gradedRestrict_comp_gradedBaseChange g Φ W.val h' h₂ h₁).symm
 
 end SourceLe
 

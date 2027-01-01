@@ -462,15 +462,15 @@ variable (s : RelativeProjSituation.{u, m})
 `AlgebraicGeometry.Space.RelativeProjSituation.toRelativeProj`, spelled through the algebra of the
 scheme points of `P`. -/
 theorem twistPieceQcoh_eq_chartReflSourcePiece (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) :
+    (v : yoneda.obj V ⟶ s.space.obj) :
     s.twistPieceQcoh V v = RelativeProjHomPoints.chartReflSourcePiece (dP := s.relativeProjPoints)
-      V v (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).2) :=
+      V v (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).property) :=
   rfl
 
 /-- The identification of the twists with the inverse images of the twists of Tag 01NR is the
 identity. -/
 theorem twistPieceQcohObjIso_heq_refl (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (n : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (n : ℤ) :
     HEq (s.twistPieceQcohObjIso V v n)
       (Iso.refl ((Scheme.Modules.pullback (s.toRelativeProj V v)).obj
         ((Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra
@@ -480,18 +480,18 @@ theorem twistPieceQcohObjIso_heq_refl (V : BigFppfOver s.site s.base s.containsB
 /-- The multiplication of the twists on the scheme of `V ×_X P` is the multiplication of the
 inverse image of Tag 01NR's `⨁_n 𝒪(n)`, spelled through the algebra of the scheme points of `P`. -/
 theorem twistPieceMul_heq_homMk (V : BigFppfOver s.site s.base s.containsBase)
-    (v : yoneda.obj V ⟶ s.space.1) (i j : ℤ) :
+    (v : yoneda.obj V ⟶ s.space.obj) (i j : ℤ) :
     HEq (s.twistPieceMul V v i j) (ObjectProperty.homMk (SheafOfModules.GradedAlgebra.mulSheaf
         (Stacks.AlgebraicGeometry.RelativeProjBaseChangeTwist.pbAlgS (s.toRelativeProj V v)
           (Stacks.AlgebraicGeometry.Tag07ZGTwist.twistAlgebra (s.relativeProjPoints.algebra V v)))
         i j) :
       quasicoherentTensorObj s.site s.base s.containsBase (s.relativeProjPoints.fibre V v)
         (RelativeProjHomPoints.chartReflSourcePiece (dP := s.relativeProjPoints) V v
-          (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).2) i)
+          (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).property) i)
         (RelativeProjHomPoints.chartReflSourcePiece (dP := s.relativeProjPoints) V v
-          (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).2) j) ⟶
+          (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).property) j) ⟶
         RelativeProjHomPoints.chartReflSourcePiece (dP := s.relativeProjPoints) V v
-          (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).2) (i + j)) :=
+          (s.toRelativeProj V v) (fun n => (s.twistPieceQcoh V v n).property) (i + j)) :=
   HEq.rfl
 
 end Generic
@@ -500,20 +500,20 @@ section Map
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : AlgebraicSpaces B S hS}
   {𝒜₁ 𝒜₂ : SheafOfModules.GradedAlgebra.{u, m, u, u + 1} (structureRingSheaf B S hS X)}
-  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
+  (h₁c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₁.piece i).val.obj U)
     (b : (𝒜₁.piece j).val.obj U), HEq ((𝒜₁.mul i j).app U a b) ((𝒜₁.mul j i).app U b a))
   (h₁n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₁.piece n))
   (h₁q : ∀ n : ℤ, (𝒜₁.piece n).IsQuasicoherentOnSite)
-  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₁k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₁.piece n).val.obj U) B.cutoff)
-  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
+  (h₂c : ∀ (i j : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ) (a : (𝒜₂.piece i).val.obj U)
     (b : (𝒜₂.piece j).val.obj U), HEq ((𝒜₂.mul i j).app U a b) ((𝒜₂.mul j i).app U b a))
   (h₂n : ∀ n : ℤ, n < 0 → Limits.IsZero (𝒜₂.piece n))
   (h₂q : ∀ n : ℤ, (𝒜₂.piece n).IsQuasicoherentOnSite)
-  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.1)ᵒᵖ),
+  (h₂k : ∀ (n : ℤ) (U : (SmallEtale B S hS X.obj)ᵒᵖ),
     HasCardinalLT ↥((𝒜₂.piece n).val.obj U) B.cutoff)
   (ψ : SheafOfModules.GradedAlgebra.UnitalHom 𝒜₁ 𝒜₂)
-  (Px : Presentation B S hS X.1 X.2)
+  (Px : Presentation B S hS X.obj X.property)
 
 local notation "𝔰₁" => RelativeProjSituation.mk B S hS X 𝒜₁ h₁c h₁n h₁q h₁k
 local notation "𝔰₂" => RelativeProjSituation.mk B S hS X 𝒜₂ h₂c h₂n h₂q h₂k
@@ -522,12 +522,12 @@ local notation "𝒢" => relativeMapSpace h₁c h₁n h₁q h₁k h₂c h₂n h�
 
 /-- The chart map `θ_n` of Tag 07ZG on `U(ψ) ×_X U` is the chart map with the identity
 identifications of the twists. -/
-theorem twistChartMap_heq_chartTwistMapRefl (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.1)
+theorem twistChartMap_heq_chartTwistMapRefl (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.obj)
     (n : ℤ) :
     type_of% ((𝔥).chartTwistMap_heq_chartTwistMapRefl U u ((𝔰₁).toRelativeProj U u)
       ((𝔰₁).toRelativeProj_eq_fibreIso_hom U u) ((𝔰₂).toRelativeProj U u)
-      ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u) (fun n => ((𝔰₁).twistPieceQcoh U u n).2)
-      (fun n => ((𝔰₂).twistPieceQcoh U u n).2) n ((𝔰₁).twistPieceQcoh U u n)
+      ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u) (fun n => ((𝔰₁).twistPieceQcoh U u n).property)
+      (fun n => ((𝔰₂).twistPieceQcoh U u n).property) n ((𝔰₁).twistPieceQcoh U u n)
       (congrFun ((𝔰₁).twistPieceQcoh_eq_chartReflSourcePiece U u) n)
       ((𝔰₁).twistPieceQcohObjIso U u n) ((𝔰₁).twistPieceQcohObjIso_heq_refl U u n)
       ((𝔰₂).twistPieceQcoh U u n) (congrFun ((𝔰₂).twistPieceQcoh_eq_chartReflSourcePiece U u) n)
@@ -541,12 +541,12 @@ theorem twistChartMap_heq_chartTwistMapRefl (U : BigFppfOver B S hS) (u : yoneda
 
 /-- **The chart maps `θ_n` of Tag 07ZG carry the multiplication of the twists of `P ×_X U` to
 that of `Q ×_X U`**, on the chart `U(ψ) ×_X U`, with the twists spelled as on the presentation. -/
-theorem twistChartMap_mul_twistPieceMul (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.1)
+theorem twistChartMap_mul_twistPieceMul (U : BigFppfOver B S hS) (u : yoneda.obj U ⟶ X.obj)
     (i j : ℤ) :
     type_of% ((𝔥).chartTwistMap_mul_of_heq U u ((𝔰₁).toRelativeProj U u)
       ((𝔰₁).toRelativeProj_eq_fibreIso_hom U u) ((𝔰₂).toRelativeProj U u)
-      ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u) (fun n => ((𝔰₁).twistPieceQcoh U u n).2)
-      (fun n => ((𝔰₂).twistPieceQcoh U u n).2) ((𝔰₁).twistPieceQcoh U u)
+      ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u) (fun n => ((𝔰₁).twistPieceQcoh U u n).property)
+      (fun n => ((𝔰₂).twistPieceQcoh U u n).property) ((𝔰₁).twistPieceQcoh U u)
       ((𝔰₁).twistPieceQcoh_eq_chartReflSourcePiece U u) ((𝔰₂).twistPieceQcoh U u)
       ((𝔰₂).twistPieceQcoh_eq_chartReflSourcePiece U u)
       (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ U u)
@@ -555,8 +555,8 @@ theorem twistChartMap_mul_twistPieceMul (U : BigFppfOver B S hS) (u : yoneda.obj
       ((𝔰₂).twistPieceMul U u i j) ((𝔰₂).twistPieceMul_heq_homMk U u i j)) :=
   (𝔥).chartTwistMap_mul_of_heq U u ((𝔰₁).toRelativeProj U u)
     ((𝔰₁).toRelativeProj_eq_fibreIso_hom U u) ((𝔰₂).toRelativeProj U u)
-    ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u) (fun n => ((𝔰₁).twistPieceQcoh U u n).2)
-    (fun n => ((𝔰₂).twistPieceQcoh U u n).2) ((𝔰₁).twistPieceQcoh U u)
+    ((𝔰₂).toRelativeProj_eq_fibreIso_hom U u) (fun n => ((𝔰₁).twistPieceQcoh U u n).property)
+    (fun n => ((𝔰₂).twistPieceQcoh U u n).property) ((𝔰₁).twistPieceQcoh U u)
     ((𝔰₁).twistPieceQcoh_eq_chartReflSourcePiece U u) ((𝔰₂).twistPieceQcoh U u)
     ((𝔰₂).twistPieceQcoh_eq_chartReflSourcePiece U u)
     (twistChartMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ U u)
@@ -574,12 +574,12 @@ theorem twistMap_mul :
       (fun n => ((𝔰₁).twistModule Px n).obj) (fun n => ((𝔰₂).twistModule Px n).obj)
       (fun n => twistMap h₁c h₁n h₁q h₁k h₂c h₂n h₂q h₂k ψ Px n)
       (fun i j => (𝔰₁).twistAlgebraMul Px i j) (fun i j => (𝔰₂).twistAlgebraMul Px i j) :=
-  (𝔥).pullMulCompat_of_isDescendedChartHom_of_heq Px (𝒢).2
+  (𝔥).pullMulCompat_of_isDescendedChartHom_of_heq Px (𝒢).property
     (𝔰₁).isAlgebraicSpace_relativeProjFunctor (𝔰₂).isAlgebraicSpace_relativeProjFunctor
     ((𝔰₁).toRelativeProj Px.U Px.toSpace) ((𝔰₁).toRelativeProj_eq_fibreIso_hom Px.U Px.toSpace)
     ((𝔰₂).toRelativeProj Px.U Px.toSpace) ((𝔰₂).toRelativeProj_eq_fibreIso_hom Px.U Px.toSpace)
-    (fun n => ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n).2)
-    (fun n => ((𝔰₂).twistPieceQcoh Px.U Px.toSpace n).2)
+    (fun n => ((𝔰₁).twistPieceQcoh Px.U Px.toSpace n).property)
+    (fun n => ((𝔰₂).twistPieceQcoh Px.U Px.toSpace n).property)
     ((𝔰₁).twistPieceQcoh Px.U Px.toSpace)
     ((𝔰₁).twistPieceQcoh_eq_chartReflSourcePiece Px.U Px.toSpace)
     ((𝔰₂).twistPieceQcoh Px.U Px.toSpace)

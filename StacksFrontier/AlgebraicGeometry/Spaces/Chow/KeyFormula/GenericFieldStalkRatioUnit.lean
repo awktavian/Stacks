@@ -78,10 +78,10 @@ theorem PrimeDivisor.modulePullbackChartFMap_inclusionHom_eq
 /-- **The restricted generator over `W' = V ×_X Z` itself**, at the chart diagram `(W', V)` given
 by its components, along `Z.inclusion`. -/
 theorem PrimeDivisor.baseChangeChartGenerator_id_eq_modulePullbackChartFMap
-    (hb : (Z.baseChangeChart B S hS hX V).1.hom ≫ (Z.inclusion B S hS hX).hom =
+    (hb : (Z.baseChangeChart B S hS hX V).obj.hom ≫ (Z.inclusion B S hS hX).hom =
       yoneda.map ((SmallEtale.toOver B S hS Z.subspace.toFunctor).map
         (𝟙 (Z.baseChangeChart B S hS hX V)) ≫ (Z.baseChangeChartDiagram B S hS hX V).g) ≫
-          V.1.hom) :
+          V.obj.hom) :
     Z.baseChangeChartGenerator B S hS hX L V e (Z.baseChangeChart B S hS hX V)
         (𝟙 (Z.baseChangeChart B S hS hX V)) =
       (modulePullbackChartFMap B S hS (Z.inclusion B S hS hX) L).app
@@ -101,11 +101,11 @@ theorem PrimeDivisor.baseChangeChartGenerator_id_eq_modulePullbackChartFMap
 
 /-- The value of a chart section at a chart diagram given by its components. -/
 theorem modulePullbackChartValue_mk_eq {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (N : Modules.{u, u} B S hS X.1 X.2)
-    (τ : (modulePullback B S hS f).obj M ⟶ N) {U : SmallEtale B S hS X.1}
-    {V : SmallEtale B S hS Y.1}
-    (a : (SmallEtale.toOver B S hS X.1).obj U ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (ha : U.1.hom ≫ f.hom = yoneda.map a ≫ V.1.hom) (s : M.val.obj (op V)) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (N : Modules.{u, u} B S hS X.obj X.property)
+    (τ : (modulePullback B S hS f).obj M ⟶ N) {U : SmallEtale B S hS X.obj}
+    {V : SmallEtale B S hS Y.obj}
+    (a : (SmallEtale.toOver B S hS X.obj).obj U ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (ha : U.obj.hom ≫ f.hom = yoneda.map a ≫ V.obj.hom) (s : M.val.obj (op V)) :
     modulePullbackChartValue B S hS f M N τ ⟨U, V, a, ha⟩ s =
       (τ.val.app (op U)).hom ((modulePullbackChartFMap B S hS f M).app ⟨U, V, a, ha⟩ s) :=
   rfl
@@ -118,23 +118,23 @@ variable {X' Y₁ Y₂ T : AlgebraicSpaces B S hS}
 `I` given together with an equation identifying it with the composite. -/
 theorem modulePullbackCompIso_trans_eqToIso_hom_apply_of_eq
     (f₁ : X' ⟶ Y₁) (g₁ : Y₁ ⟶ T) (f₂ : X' ⟶ Y₂) (g₂ : Y₂ ⟶ T)
-    (M : Modules.{u, u} B S hS T.1 T.2)
+    (M : Modules.{u, u} B S hS T.obj T.property)
     (h : (modulePullback B S hS (f₂ ≫ g₂)).obj M = (modulePullback B S hS (f₁ ≫ g₁)).obj M)
     (I : (modulePullback B S hS f₂).obj ((modulePullback B S hS g₂).obj M) ≅
       (modulePullback B S hS f₁).obj ((modulePullback B S hS g₁).obj M))
     (hI : I = (modulePullbackCompIso B S hS f₂ g₂).app M ≪≫ eqToIso h ≪≫
         ((modulePullbackCompIso B S hS f₁ g₁).app M).symm)
     (hfg : f₂ ≫ g₂ = f₁ ≫ g₁)
-    {U : SmallEtale B S hS X'.1} {V₁ : SmallEtale B S hS Y₁.1} {V₂ : SmallEtale B S hS Y₂.1}
-    {W : SmallEtale B S hS T.1}
-    (a₁ : (SmallEtale.toOver B S hS X'.1).obj U ⟶ (SmallEtale.toOver B S hS Y₁.1).obj V₁)
-    (b₁ : (SmallEtale.toOver B S hS Y₁.1).obj V₁ ⟶ (SmallEtale.toOver B S hS T.1).obj W)
-    (a₂ : (SmallEtale.toOver B S hS X'.1).obj U ⟶ (SmallEtale.toOver B S hS Y₂.1).obj V₂)
-    (b₂ : (SmallEtale.toOver B S hS Y₂.1).obj V₂ ⟶ (SmallEtale.toOver B S hS T.1).obj W)
-    (ha₁ : U.1.hom ≫ f₁.hom = yoneda.map a₁ ≫ V₁.1.hom)
-    (hb₁ : V₁.1.hom ≫ g₁.hom = yoneda.map b₁ ≫ W.1.hom)
-    (ha₂ : U.1.hom ≫ f₂.hom = yoneda.map a₂ ≫ V₂.1.hom)
-    (hb₂ : V₂.1.hom ≫ g₂.hom = yoneda.map b₂ ≫ W.1.hom)
+    {U : SmallEtale B S hS X'.obj} {V₁ : SmallEtale B S hS Y₁.obj} {V₂ : SmallEtale B S hS Y₂.obj}
+    {W : SmallEtale B S hS T.obj}
+    (a₁ : (SmallEtale.toOver B S hS X'.obj).obj U ⟶ (SmallEtale.toOver B S hS Y₁.obj).obj V₁)
+    (b₁ : (SmallEtale.toOver B S hS Y₁.obj).obj V₁ ⟶ (SmallEtale.toOver B S hS T.obj).obj W)
+    (a₂ : (SmallEtale.toOver B S hS X'.obj).obj U ⟶ (SmallEtale.toOver B S hS Y₂.obj).obj V₂)
+    (b₂ : (SmallEtale.toOver B S hS Y₂.obj).obj V₂ ⟶ (SmallEtale.toOver B S hS T.obj).obj W)
+    (ha₁ : U.obj.hom ≫ f₁.hom = yoneda.map a₁ ≫ V₁.obj.hom)
+    (hb₁ : V₁.obj.hom ≫ g₁.hom = yoneda.map b₁ ≫ W.obj.hom)
+    (ha₂ : U.obj.hom ≫ f₂.hom = yoneda.map a₂ ≫ V₂.obj.hom)
+    (hb₂ : V₂.obj.hom ≫ g₂.hom = yoneda.map b₂ ≫ W.obj.hom)
     (hab : a₂ ≫ b₂ = a₁ ≫ b₁) (s : M.val.obj (op W)) :
     modulePullbackChartValue B S hS f₂ ((modulePullback B S hS g₂).obj M)
         ((modulePullback B S hS f₁).obj ((modulePullback B S hS g₁).obj M)) I.hom
@@ -160,24 +160,24 @@ theorem PrimeDivisor.genericFieldPullbackIso_eq :
         (Z.inclusion B S hS hX)).app L).symm :=
   rfl
 
-variable (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).1)
+variable (Q : SmallEtale B S hS (Z.genericStalkSpace B S hS hX hdec).obj)
     (ι : Q ⟶ Z.genericStalkBaseChangeChart B S hS hX hdec V)
 
 /-- **The two inverse images of `e` to `P = Spec κ(u) ×_{Spec 𝒪_{U, u}} Q`.**  Through
 `Spec 𝒪_{U, u}` and through `Z`, under `c^*(j^*ℒ) ≅ ρ_Z^*(ℒ|_Z)`, the inverse image of `e` to `P`
 is the inverse image of the restricted generator `e|_Z` along `P → W'`. -/
 theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseChange_aux
-    (hQ : Q.1.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
-      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
-        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.1.hom)
-    (hb : (Z.baseChangeChart B S hS hX V).1.hom ≫ (Z.inclusion B S hS hX).hom =
+    (hQ : Q.obj.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
+      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
+        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.obj.hom)
+    (hb : (Z.baseChangeChart B S hS hX V).obj.hom ≫ (Z.inclusion B S hS hX).hom =
       yoneda.map ((SmallEtale.toOver B S hS Z.subspace.toFunctor).map
         (𝟙 (Z.baseChangeChart B S hS hX V)) ≫ (Z.baseChangeChartDiagram B S hS hX V).g) ≫
-          V.1.hom)
-    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).1.hom ≫
+          V.obj.hom)
+    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
         (Z.genericFieldToStalk B S hS hX hdec).hom =
       yoneda.map ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom) ≫
-        Q.1.hom) :
+        Q.obj.hom) :
     modulePullbackChartValue B S hS (Z.genericFieldToStalk B S hS hX hdec)
         ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)
         ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
@@ -186,7 +186,7 @@ theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseC
         ⟨Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q, Q,
           (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom, hc⟩
         ((modulePullbackChartFMap B S hS (Z.genericStalkMorphism B S hS hX hdec) L).app
-          ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+          ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
             (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g, hQ⟩ (e V (𝟙 V))) =
       (modulePullbackChartFMap B S hS (Z.genericFieldMorphism B S hS hX hdec)
           ((modulePullback B S hS (Z.inclusion B S hS hX)).obj L)).app
@@ -199,7 +199,7 @@ theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseC
               (𝟙 (Z.baseChangeChart B S hS hX V)) ≫
               (Z.baseChangeChartDiagram B S hS hX V).g, hb⟩ (e V (𝟙 V))) := by
   have hab : (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom ≫
-      (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+      (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
         (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g =
       Z.genericFieldStalkBaseChangeToChart B S hS hX hdec V Q ι ≫
         (SmallEtale.toOver B S hS Z.subspace.toFunctor).map (𝟙 (Z.baseChangeChart B S hS hX V)) ≫
@@ -219,7 +219,7 @@ theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseC
     ((SmallEtale.toOver B S hS Z.subspace.toFunctor).map (𝟙 (Z.baseChangeChart B S hS hX V)) ≫
       (Z.baseChangeChartDiagram B S hS hX V).g)
     ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom)
-    ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+    ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
       (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g)
     (Z.genericFieldStalkBaseChangeToChart_comm B S hS hX hdec V Q ι) hb
     hc hQ hab
@@ -229,17 +229,17 @@ theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseC
 `Spec 𝒪_{U, u}` and through `Z`, under `c^*(j^*ℒ) ≅ ρ_Z^*(ℒ|_Z)`, the inverse image of `e` to `P`
 is the inverse image of the restricted generator `e|_Z` along `P → W'`. -/
 theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseChange
-    (hQ : Q.1.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
-      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
-        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.1.hom)
-    (hb : (Z.baseChangeChart B S hS hX V).1.hom ≫ (Z.inclusion B S hS hX).hom =
+    (hQ : Q.obj.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
+      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
+        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.obj.hom)
+    (hb : (Z.baseChangeChart B S hS hX V).obj.hom ≫ (Z.inclusion B S hS hX).hom =
       yoneda.map ((SmallEtale.toOver B S hS Z.subspace.toFunctor).map
         (𝟙 (Z.baseChangeChart B S hS hX V)) ≫ (Z.baseChangeChartDiagram B S hS hX V).g) ≫
-          V.1.hom)
-    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).1.hom ≫
+          V.obj.hom)
+    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
         (Z.genericFieldToStalk B S hS hX hdec).hom =
       yoneda.map ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom) ≫
-        Q.1.hom) :
+        Q.obj.hom) :
     modulePullbackChartValue B S hS (Z.genericFieldToStalk B S hS hX hdec)
         ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)
         ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
@@ -248,7 +248,7 @@ theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseC
         ⟨Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q, Q,
           (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom, hc⟩
         ((modulePullbackChartFMap B S hS (Z.genericStalkMorphism B S hS hX hdec) L).app
-          ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
+          ⟨Q, V, (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
             (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g, hQ⟩ (e V (𝟙 V))) =
       (modulePullbackChartFMap B S hS (Z.genericFieldMorphism B S hS hX hdec)
           (Z.restrictModule B S hS hX L)).app
@@ -264,15 +264,15 @@ theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_stalkBaseC
 
 /-- The square `(P, Spec κ(u)) → (Q, Spec 𝒪_{U, u})` of charts over the closed point. -/
 theorem PrimeDivisor.genericFieldStalkBaseChange_toId_comp
-    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).1.hom ≫
+    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
         (Z.genericFieldToStalk B S hS hX hdec).hom =
       yoneda.map ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom) ≫
-        Q.1.hom) :
-    (SmallEtale.toOver B S hS (Z.genericFieldSpace B S hS hX hdec).1).map
+        Q.obj.hom) :
+    (SmallEtale.toOver B S hS (Z.genericFieldSpace B S hS hX hdec).obj).map
         (chartToIdEtaleChart B S hS (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q)) ≫
         (Z.genericFieldToStalkChartDiagram B S hS hX hdec).g =
       (Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom ≫
-        (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map
+        (SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map
           (ι ≫ chartToIdEtaleChart B S hS (Z.genericStalkBaseChangeChart B S hS hX hdec V)) := by
   apply yoneda.map_injective
   refine (yoneda.map_comp _ _).trans ?_
@@ -289,7 +289,7 @@ theorem PrimeDivisor.genericFieldStalkBaseChange_toId_comp
 
 /-- The image of `s_ξ` on a chart over `Spec κ(u)`, unfolded. -/
 theorem PrimeDivisor.genericFieldGenerator_eq_modulePullbackChartValue
-    (W : SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).1)
+    (W : SmallEtale B S hS (Z.genericFieldSpace B S hS hX hdec).obj)
     (k : W ⟶ Z.genericFieldChart B S hS hX hdec) :
     Z.genericFieldGenerator B S hS hX hdec L hL W k =
       (((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
@@ -306,10 +306,10 @@ theorem PrimeDivisor.genericFieldGenerator_eq_modulePullbackChartValue
 /-- **The image of `s_ξ` on `P`**: through `c^*(j^*ℒ) ≅ ρ_Z^*(ℒ|_Z)`, the inverse image along the
 closed point of the generator `s_ξ` on `Q` is the image of `s_ξ` in the fibre restricted to `P`. -/
 theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_genericStalkGenerator
-    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).1.hom ≫
+    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
         (Z.genericFieldToStalk B S hS hX hdec).hom =
       yoneda.map ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom) ≫
-        Q.1.hom) :
+        Q.obj.hom) :
     modulePullbackChartValue B S hS (Z.genericFieldToStalk B S hS hX hdec)
         ((modulePullback B S hS (Z.genericStalkMorphism B S hS hX hdec)).obj L)
         ((modulePullback B S hS (Z.genericFieldMorphism B S hS hX hdec)).obj
@@ -341,28 +341,32 @@ theorem PrimeDivisor.modulePullbackChartValue_genericFieldPullbackIso_genericSta
           (𝟙 (Z.genericStalkChart B S hS hX hdec))) =
       Z.genericStalkGenerator B S hS hX hdec L hL Q
         (ι ≫ chartToIdEtaleChart B S hS (Z.genericStalkBaseChangeChart B S hS hX hdec V)) :=
-    (Z.genericStalkGenerator_compat B S hS hX hdec L hL _ Q _ _).trans
+    (Z.genericStalkGenerator_compat B S hS hX hdec L hL (Z.genericStalkChart B S hS hX hdec) Q
+        (𝟙 (Z.genericStalkChart B S hS hX hdec))
+        (ι ≫ chartToIdEtaleChart B S hS (Z.genericStalkBaseChangeChart B S hS hX hdec V))).trans
       (congrArg (Z.genericStalkGenerator B S hS hX hdec L hL Q) (Category.comp_id _))
   rw [← h2]
-  exact h1.trans (Z.genericFieldGenerator_eq_modulePullbackChartValue B S hS hX hdec L hL _ _).symm
+  exact h1.trans (Z.genericFieldGenerator_eq_modulePullbackChartValue B S hS hX hdec L hL
+    (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q)
+    (chartToIdEtaleChart B S hS (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q))).symm
 
 include hcompat in
 /-- **The ratio `w` of `e|_Z` to `s_ξ` on `P = Spec κ(u) ×_{Spec 𝒪_{U, u}} Q` is the pullback of
 the regular function `v` on `Q` with `e|_Q = v · s_ξ|_Q`.** -/
 theorem PrimeDivisor.genericFieldChartRatio_stalkBaseChange_eq
-    (hQ : Q.1.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
-      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).1).map ι ≫
-        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.1.hom)
-    (hb : (Z.baseChangeChart B S hS hX V).1.hom ≫ (Z.inclusion B S hS hX).hom =
+    (hQ : Q.obj.hom ≫ (Z.genericStalkMorphism B S hS hX hdec).hom =
+      yoneda.map ((SmallEtale.toOver B S hS (Z.genericStalkSpace B S hS hX hdec).obj).map ι ≫
+        (Z.genericStalkBaseChangeDiagram B S hS hX hdec V).g) ≫ V.obj.hom)
+    (hb : (Z.baseChangeChart B S hS hX V).obj.hom ≫ (Z.inclusion B S hS hX).hom =
       yoneda.map ((SmallEtale.toOver B S hS Z.subspace.toFunctor).map
         (𝟙 (Z.baseChangeChart B S hS hX V)) ≫ (Z.baseChangeChartDiagram B S hS hX V).g) ≫
-          V.1.hom)
-    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).1.hom ≫
+          V.obj.hom)
+    (hc : (Z.genericFieldStalkBaseChangeChart B S hS hX hdec Q).obj.hom ≫
         (Z.genericFieldToStalk B S hS hX hdec).hom =
       yoneda.map ((Z.representable_genericFieldToStalk B S hS hX hdec).snd Q.obj.hom) ≫
-        Q.1.hom)
-    (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).1
-      (Z.genericStalkSpace B S hS hX hdec).2 Q)
+        Q.obj.hom)
+    (v : chartRing B S hS (Z.genericStalkSpace B S hS hX hdec).obj
+      (Z.genericStalkSpace B S hS hX hdec).property Q)
     (hv : modulePullbackChartSectionRestrict B S hS (Z.genericStalkMorphism B S hS hX hdec) L
         (Z.genericStalkBaseChangeDiagram B S hS hX hdec V) (e V (𝟙 V)) (𝟙 Q ≫ ι) =
       v • Z.genericStalkGenerator B S hS hX hdec L hL Q

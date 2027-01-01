@@ -62,18 +62,18 @@ is the shape of the ring-level strict transform of [Stacks, Tag 053H]. -/
 def sectionsSheafEquivQuotientTorsionBaseChange (F : X.Modules) [F.IsQuasicoherent]
     [QuasiCompact (exceptionalComplement f b E).ι]
     {U : X.Opens} (hU : IsAffineOpen U) (V : (baseChange f b).affineOpens)
-    (hVU : (V.1 : (baseChange f b).Opens) ≤ pullback.fst f b ⁻¹ᵁ U)
-    (a : Γ(baseChange f b, V.1))
+    (hVU : (V.val : (baseChange f b).Opens) ≤ pullback.fst f b ⁻¹ᵁ U)
+    (a : Γ(baseChange f b, V.val))
     (ha : (E.comap (pullback.snd f b)).ideal V = Ideal.span {a}) :
-    ((ModuleCat.extendScalars ((pullback.fst f b).appLE U V.1 hVU).hom).obj
+    ((ModuleCat.extendScalars ((pullback.fst f b).appLE U V.val hVU).hom).obj
             (ModuleCat.of Γ(X, U) Γ(F, U)) ⧸
-          Submodule.torsion' Γ(baseChange f b, V.1)
-            ((ModuleCat.extendScalars ((pullback.fst f b).appLE U V.1 hVU).hom).obj
+          Submodule.torsion' Γ(baseChange f b, V.val)
+            ((ModuleCat.extendScalars ((pullback.fst f b).appLE U V.val hVU).hom).obj
               (ModuleCat.of Γ(X, U) Γ(F, U)))
             (Submonoid.powers a))
-        ≃ₗ[Γ(baseChange f b, V.1)] Γ(sheaf f b E F, V.1) :=
+        ≃ₗ[Γ(baseChange f b, V.val)] Γ(sheaf f b E F, V.val) :=
   Submodule.Quotient.equiv _ _
-      (affinePullbackSectionsBaseChangeIso (pullback.fst f b) F hU V.2 hVU).toLinearEquiv
+      (affinePullbackSectionsBaseChangeIso (pullback.fst f b) F hU V.property hVU).toLinearEquiv
       (Submodule.map_torsion'_powers a _) ≪≫ₗ
     sectionsSheafEquivQuotientTorsion f b E F V a ha
 

@@ -43,14 +43,25 @@ All in the namespace `AlgebraicGeometry.ProperFlatFibre`:
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.Sheaf Opposite
 
-universe u
+universe u v u' w
+
+/-- Products of presheaves of sets on the site of a ringed topos, given directly: instance search
+for them times out under Lean v4.35.0. -/
+local instance (priority := high)
+    hasLimitsOfShape_discrete_presheaf_SquareZeroTowerLimitKernelMapFunctions
+    {C : Type u'} [Category.{v} C] (K : Type u) :
+    HasLimitsOfShape (Discrete K) (Cᵒᵖ ⥤ Type u) :=
+  functorCategoryHasLimitsOfShape
+
+/-- The terminal sheaf of sets on a site, given directly: instance search for it times out under
+Lean v4.35.0. -/
+local instance (priority := high) hasTerminal_sheaf_SquareZeroTowerLimitKernelMapFunctions
+    {C : Type u'} [Category.{v} C] (J : GrothendieckTopology C) : HasTerminal (Sheaf J (Type w)) :=
+  haveI : HasLimitsOfShape (Discrete PEmpty.{1}) (Cᵒᵖ ⥤ Type w) :=
+    functorCategoryHasLimitsOfShape
+  hasLimitsOfShape_of_hasLimitsOfShape_createsLimitsOfShape (sheafToPresheaf J (Type w))
 
 attribute [local instance] MorphismOfTopoi.preservesFiniteLimits
-
-/- The global instance `Abelian (SheafOfModules.{max u v r w} O)` leaves a stuck universe
-constraint against the `𝒪_X`-modules at the universe of the schemes. -/
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.ProperFlatFibre
 
@@ -76,30 +87,33 @@ attribute [local instance] instIsContinuousSmallEtalePostcompTowerFibreIsoKernel
 `w'` whose source is spelled `AlgebraicGeometry.Space.unitModule`. -/
 theorem modulePullbackGlobalSection_comp_towerLimitKernelMap_π_of_sets_unitModule (n : ℕ)
     (σ : SheafOfModules.unit ((sheafCompose (Space.SmallEtale.topology B S hS (schemeSpace
-        (towerBase ξ 0)).1) (forget₂ CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos
+        (towerBase ξ 0)).obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+            (Space.smallEtaleRingedTopos
         B S hS (schemeSpace (towerBase ξ 0))).O) ⟶ limitBaseConormal ξ hsurj hsq e cR hcR c eLimit
         hc)
-    (w' : Space.unitModule B S hS (towerSpace ξ 0).2 ⟶ (towerIdealSystem ξ hsurj hsq e he).obj (op
+    (w' : Space.unitModule B S hS (towerSpace ξ 0).property ⟶
+        (towerIdealSystem ξ hsurj hsq e he).obj (op
         n))
     (hτ : (Space.smallEtaleRingedToposHom B S hS (towerStructureMap ξ
           0)).toToposHom.inverseImage.globalSectionMap
           ((ringOneHom ((sheafCompose (Space.SmallEtale.topology B S hS (schemeSpace (towerBase ξ
-              0)).1) (forget₂ CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS
+              0)).obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+                  (Space.smallEtaleRingedTopos B S hS
               (schemeSpace (towerBase ξ 0))).O) ≫ (moduleSheafFunctor ((sheafCompose
-              (Space.SmallEtale.topology B S hS (schemeSpace (towerBase ξ 0)).1) (forget₂
+              (Space.SmallEtale.topology B S hS (schemeSpace (towerBase ξ 0)).obj) (forget₂
               CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS (schemeSpace
               (towerBase ξ 0))).O)).map σ) ≫ (limitBaseExtension ξ hsurj hsq e cR hcR c eLimit
               hc).inclSheafSets) ≫
-        (sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (forget
+        (sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (forget
             RingCat.{u})).map
-          ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (forget₂
+          ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (forget₂
               CommRingCat.{u} RingCat.{u})).map
             (towerProblemLimitBaseMap ξ c hsurj hsq e cR hcR eLimit hc ≫
               limit.π (towerRingSystem ξ) (op n) ≫
               (towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _)).hom)) =
-      ringOneHom ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (forget₂
+      ringOneHom ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (forget₂
         CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS (towerSpace ξ 0)).O)
-        ≫ (moduleSheafFunctor ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
+        ≫ (moduleSheafFunctor ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS (towerSpace
         ξ 0)).O)).map w' ≫ (towerExtension ξ hsurj hsq e he n (𝟙 _)).inclSheafSets) :
     Space.modulePullbackGlobalSection B S hS (towerStructureMap ξ 0) σ ≫
@@ -113,7 +127,8 @@ equations. -/
 theorem baseRingTensorSection_comp_towerProblemKernelIso_inv_comp_towerLimitKernelMap_π_of_eq (n :
     ℕ) (m : ↑(limit (towerBaseKernelSystem ξ hsurj hsq e)))
     (σ σ' : SheafOfModules.unit ((sheafCompose (Space.SmallEtale.topology B S hS (schemeSpace
-        (towerBase ξ 0)).1) (forget₂ CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos
+        (towerBase ξ 0)).obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+            (Space.smallEtaleRingedTopos
         B S hS (schemeSpace (towerBase ξ 0))).O) ⟶ limitBaseConormal ξ hsurj hsq e cR hcR c eLimit
         hc)
     (hA : Space.baseRingTensorSection B S hS (towerSpace ξ 0)
@@ -123,7 +138,8 @@ theorem baseRingTensorSection_comp_towerProblemKernelIso_inv_comp_towerLimitKern
       Space.modulePullbackGlobalSection B S hS (towerStructureMap ξ 0)
         (M := limitBaseConormal ξ hsurj hsq e cR hcR c eLimit hc) σ)
     (hσ : σ = σ')
-    (w' : Space.unitModule B S hS (towerSpace ξ 0).2 ⟶ (towerIdealSystem ξ hsurj hsq e he).obj (op
+    (w' : Space.unitModule B S hS (towerSpace ξ 0).property ⟶
+        (towerIdealSystem ξ hsurj hsq e he).obj (op
         n))
     (hw : w' = Space.baseRingTensorSection B S hS (towerSpace ξ 0)
           (Space.baseRingHomOfMap (towerStructureMap ξ 0)) _
@@ -132,22 +148,23 @@ theorem baseRingTensorSection_comp_towerProblemKernelIso_inv_comp_towerLimitKern
     (hτ : (Space.smallEtaleRingedToposHom B S hS (towerStructureMap ξ
           0)).toToposHom.inverseImage.globalSectionMap
           ((ringOneHom ((sheafCompose (Space.SmallEtale.topology B S hS (schemeSpace (towerBase ξ
-              0)).1) (forget₂ CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS
+              0)).obj) (forget₂ CommRingCat.{u} RingCat.{u})).obj
+                  (Space.smallEtaleRingedTopos B S hS
               (schemeSpace (towerBase ξ 0))).O) ≫ (moduleSheafFunctor ((sheafCompose
-              (Space.SmallEtale.topology B S hS (schemeSpace (towerBase ξ 0)).1) (forget₂
+              (Space.SmallEtale.topology B S hS (schemeSpace (towerBase ξ 0)).obj) (forget₂
               CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS (schemeSpace
               (towerBase ξ 0))).O)).map σ') ≫ (limitBaseExtension ξ hsurj hsq e cR hcR c eLimit
               hc).inclSheafSets) ≫
-        (sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (forget
+        (sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (forget
             RingCat.{u})).map
-          ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (forget₂
+          ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (forget₂
               CommRingCat.{u} RingCat.{u})).map
             (towerProblemLimitBaseMap ξ c hsurj hsq e cR hcR eLimit hc ≫
               limit.π (towerRingSystem ξ) (op n) ≫
               (towerRingSystemExtensionIso ξ hsurj hsq e he n (𝟙 _)).hom)) =
-      ringOneHom ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1) (forget₂
+      ringOneHom ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj) (forget₂
         CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS (towerSpace ξ 0)).O)
-        ≫ (moduleSheafFunctor ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
+        ≫ (moduleSheafFunctor ((sheafCompose (Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj (Space.smallEtaleRingedTopos B S hS (towerSpace
         ξ 0)).O)).map w' ≫ (towerExtension ξ hsurj hsq e he n (𝟙 _)).inclSheafSets) :
       Space.baseRingTensorSection B S hS (towerSpace ξ 0)

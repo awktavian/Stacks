@@ -129,7 +129,7 @@ theorem isZero_moduleCohomology_of_isZero_rightDerived_sections
   have h₃ : IsZero (Fg.obj ((E.rightDerived p).obj N)) :=
     (hN.of_iso ((ModuleSheafCohomology.sectionsComparisonIso K R X p).app N)).of_iso
       ((Functor.rightDerivedCompIso E Fg p).app N).symm
-  show IsZero ((E.rightDerived p).obj N)
+  change IsZero ((E.rightDerived p).obj N)
   rw [IsZero.iff_id_eq_zero]
   exact Fg.zero_of_map_zero _ ((Fg.map_id _).trans (h₃.eq_of_src _ _))
 
@@ -185,21 +185,27 @@ instance modulesEquivalence_functor_additive (J : GrothendieckTopology C)
 def smallSet (B : Set C) : Set (SmallModel.{u} C) :=
   {Y | ∃ U ∈ B, Nonempty ((ι (C := C)).obj Y ≅ U)}
 
+/-- An object of the small model lies in `smallSet B` when its image in `C` is isomorphic to a
+member of `B`. -/
+theorem mem_smallSet {B : Set C} {Y : SmallModel.{u} C} :
+    Y ∈ smallSet B ↔ ∃ U ∈ B, Nonempty ((ι (C := C)).obj Y ≅ U) :=
+  Iff.rfl
+
 /-- **The covering hypothesis passes to the small model.** If every object of `C` has a
 `J'`-covering by members of `B`, every object of the small model has a covering, for the
 inherited topology, by objects whose image is isomorphic to a member of `B`: the family of all
 morphisms out of such objects. Its image covers the image of the object, since each member of a
 covering by members of `B` factors, through an isomorphism, through the image of one of them. -/
 theorem exists_covering_smallSet {J' : GrothendieckTopology C} (B : Set C)
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{w} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{w} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
     (X : SmallModel.{u} C) :
-    ∃ 𝒱 : PreZeroHypercover.{u} X, 𝒱.sieve₀ ∈ topology J' X ∧ ∀ i, smallSet B (𝒱.X i) := by
+    ∃ 𝒱 : PreZeroHypercover.{u} X, 𝒱.sieve₀ ∈ topology J' X ∧ ∀ i, 𝒱.X i ∈ smallSet B := by
   obtain ⟨𝒰, h𝒰, hB𝒰⟩ := hB ((ι (C := C)).obj X)
   let 𝒱 : PreZeroHypercover.{u} X :=
-    { I₀ := Σ Y : SmallModel.{u} C, {g : Y ⟶ X // smallSet B Y}
+    { I₀ := Σ Y : SmallModel.{u} C, {g : Y ⟶ X // Y ∈ smallSet B}
       X := fun i => i.1
-      f := fun i => i.2.1 }
-  refine ⟨𝒱, ?_, fun i => i.2.2⟩
+      f := fun i => i.2.val }
+  refine ⟨𝒱, ?_, fun i => i.2.property⟩
   rw [Functor.mem_inducedTopology_iff_of_isCoverDense]
   refine J'.superset_covering ?_ h𝒰
   rw [PreZeroHypercover.sieve₀, Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
@@ -207,8 +213,8 @@ theorem exists_covering_smallSet {J' : GrothendieckTopology C} (B : Set C)
   let e := equivSmallModel.{u} C
   let g : e.functor.obj (𝒰.X i) ⟶ X :=
     (ι (C := C)).preimage (e.unitInv.app (𝒰.X i) ≫ 𝒰.f i)
-  have hg : smallSet B (e.functor.obj (𝒰.X i)) :=
-    ⟨𝒰.X i, hB𝒰 i, ⟨e.unitIso.symm.app (𝒰.X i)⟩⟩
+  have hg : e.functor.obj (𝒰.X i) ∈ smallSet B :=
+    mem_smallSet.2 ⟨𝒰.X i, hB𝒰 i, ⟨e.unitIso.symm.app (𝒰.X i)⟩⟩
   exact ⟨e.functor.obj (𝒰.X i), g, e.unit.app (𝒰.X i),
     ⟨_, 𝟙 _, g, Presieve.ofArrows.mk (⟨_, g, hg⟩ : 𝒱.I₀), Category.id_comp _⟩, by simp [g]⟩
 
@@ -244,11 +250,14 @@ abbrev smallClass :
 
 /-- The class `A` read on the small model is a weak Serre subcategory, being the inverse image of
 one under an exact functor. -/
-instance isWeakSerreClass_smallClass : (smallClass O A).IsWeakSerreClass :=
+theorem isWeakSerreClass_smallClass : (smallClass O A).IsWeakSerreClass :=
   (ObjectProperty.isWeakSerreClass_inverseImage
     (C := SheafOfModules.{u} (Stacks.DenseSubsiteModules.ringRestriction (topology J) J ι
       (Stacks.SheafOfModules.Tensor.ringSheaf O))) A
     (modulesEquivalence J (Stacks.SheafOfModules.Tensor.ringSheaf O)).inverse :)
+
+attribute [local instance]
+  Stacks.Cohomology.CompareTopologies.EssentiallySmall.isWeakSerreClass_smallClass
 
 /-- The restriction of a sheaf of modules lies in the class `A` read on the small model exactly
 when the sheaf lies in `A`. -/
@@ -267,11 +276,11 @@ degrees over every object whose image is isomorphic to a member of `B`, on every
 class `A` read on the small model. -/
 theorem isZero_moduleCohomology_smallClass [EnoughInjectives (Sheaf J AddCommGrpCat.{u})]
     (B : Set C)
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p →
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O), A F →
         IsZero ((((sheafSections J AddCommGrpCat.{u}).obj (op U)).rightDerived p).obj
           ((SheafOfModules.toSheaf _).obj F)))
-    (Y : SmallModel.{u} C) (hY : smallSet B Y) (p : ℕ) (hp : 0 < p)
+    (Y : SmallModel.{u} C) (hY : Y ∈ smallSet B) (p : ℕ) (hp : 0 < p)
     (N : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (ringedSite O).O))
     (hN : smallClass O A N) :
     IsZero (Stacks.Cohomology.moduleCohomology
@@ -317,6 +326,9 @@ theorem imageOfLE_functor_obj_iff
 
 end Stacks.Cohomology.CompareTopologies.EssentiallySmall
 
+attribute [local instance]
+  Stacks.Cohomology.CompareTopologies.EssentiallySmall.isWeakSerreClass_smallClass
+
 /-! ### The equivalence -/
 
 namespace Stacks.Cohomology.CompareTopologies
@@ -355,8 +367,8 @@ two derived categories of `C` are compared with those of the small model by the 
 of the two equivalences of module categories, which match `A` and `A'` with their counterparts
 on the small model. -/
 def derivedEquivalenceImageOfLEOfEssentiallySmall
-    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{w} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, B (𝒰.X i))
-    (hvan : ∀ U : C, B U → ∀ p : ℕ, 0 < p →
+    (hB : ∀ U : C, ∃ 𝒰 : PreZeroHypercover.{w} U, 𝒰.sieve₀ ∈ J' U ∧ ∀ i, 𝒰.X i ∈ B)
+    (hvan : ∀ U : C, U ∈ B → ∀ p : ℕ, 0 < p →
       ∀ F : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf O), A F →
         IsZero ((((sheafSections J AddCommGrpCat.{u}).obj (op U)).rightDerived p).obj
           ((SheafOfModules.toSheaf _).obj F))) :

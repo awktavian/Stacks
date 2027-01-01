@@ -271,7 +271,7 @@ theorem exists_baseChangeFibreLocalizationAlgEquiv (q : MaximalSpectrum B)
     isLocalization_atPrime_of_eq _ h𝔭.symm
   have : IsScalarTower A' (A' ⊗[A] B) (Localization.AtPrime p.asIdeal) :=
     IsScalarTower.of_algebraMap_eq fun x => by
-      show algebraMap A' (Localization.AtPrime p.asIdeal) x =
+      change algebraMap A' (Localization.AtPrime p.asIdeal) x =
         algebraMap (A' ⊗[A] Localization.AtPrime q.asIdeal) (Localization.AtPrime p.asIdeal)
           (algebraMap (A' ⊗[A] B) (A' ⊗[A] Localization.AtPrime q.asIdeal)
             (algebraMap A' (A' ⊗[A] B) x))
@@ -283,11 +283,11 @@ theorem exists_baseChangeFibreLocalizationAlgEquiv (q : MaximalSpectrum B)
     (Localization.AtPrime 𝔭.asIdeal) (Localization.AtPrime p.asIdeal) with he₀
   refine ⟨AlgEquiv.ofRingEquiv (f := e₀.toRingEquiv) (fun x => ?_), fun z => ?_⟩
   · rw [IsScalarTower.algebraMap_apply A' (A' ⊗[A] B) (Localization.AtPrime 𝔭.asIdeal)]
-    show e₀ (algebraMap (A' ⊗[A] B) (Localization.AtPrime 𝔭.asIdeal)
+    change e₀ (algebraMap (A' ⊗[A] B) (Localization.AtPrime 𝔭.asIdeal)
       (algebraMap A' (A' ⊗[A] B) x)) = _
     rw [e₀.commutes, IsScalarTower.algebraMap_apply A' (A' ⊗[A] B)
       (Localization.AtPrime p.asIdeal)]
-  · show e₀ (algebraMap (A' ⊗[A] B) (Localization.AtPrime 𝔭.asIdeal) z) = _
+  · change e₀ (algebraMap (A' ⊗[A] B) (Localization.AtPrime 𝔭.asIdeal) z) = _
     rw [e₀.commutes]
     rfl
 
@@ -329,7 +329,7 @@ theorem units_map_norm_factorizationValue_baseChange
         (baseChangeLocalRingHom q 𝔭 hq)) ?_
     · exact DFunLike.congr_fun hring x
     · ext b
-      show baseChangeLocalizationHom A' p (algebraMap B (Localization.AtPrime q.asIdeal) b) =
+      change baseChangeLocalizationHom A' p (algebraMap B (Localization.AtPrime q.asIdeal) b) =
         e (baseChangeLocalRingHom q 𝔭 hq (algebraMap B (Localization.AtPrime q.asIdeal) b))
       rw [baseChangeLocalRingHom_algebraMap, he, algebraMap_right_eq_includeRight,
         baseChangeSemilocalization_includeRight, baseChangeLocalizationHom_apply]
@@ -352,6 +352,7 @@ variable {A : Type u} [CommRing A] [IsNoetherianRing A] [IsLocalRing A] [Ring.Kr
   [∀ q : MaximalSpectrum B, IsNoetherianRing (Localization.AtPrime q.asIdeal)]
   [∀ q : MaximalSpectrum B, Ring.KrullDimLE 1 (Localization.AtPrime q.asIdeal)]
 
+omit [IsNoetherianRing A] [Ring.KrullDimLE 1 A] in
 /-- **Stacks 0EPG for a general pair of nonzerodivisors, as a single product over the maximal
 ideals of the base change.** Let `(A, 𝔪, κ) → (A', 𝔪', κ')` be a flat local homomorphism of
 one-dimensional Noetherian local rings and let `m = length_{A'}(A' / 𝔪A')`. Let `A ⊆ B` be a
@@ -388,7 +389,7 @@ theorem map_symbolValue_pow_eq_prod_maximalSpectrum
     {m : ℕ} (hm : Module.length A' (A' ⧸ extendedMaximalIdeal A A') = m)
     {r : ℕ} {a : Fin r → A} (P : TameSymbolPreparation a B) (i j : Fin r)
     [∀ q : MaximalSpectrum B,
-      Fintype (Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal))] :
+      Finite (Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal))] :
     Units.map (ResidueField.map (algebraMap A A')).toMonoidHom (P.symbolValue i j) ^ m =
       ∏ 𝔭 : MaximalSpectrum (A' ⊗[A] B),
         Units.map (Algebra.norm (ResidueField A') :
@@ -400,6 +401,9 @@ theorem map_symbolValue_pow_eq_prod_maximalSpectrum
               (P.factorUnit (baseChangeUnder 𝔭).asIdeal j))
             (P.exponent (baseChangeUnder 𝔭).asIdeal i)
             (P.exponent (baseChangeUnder 𝔭).asIdeal j)) := by
+  have (q : MaximalSpectrum B) :
+      Fintype (Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal)) :=
+    Fintype.ofFinite _
   have hfin : Module.length A' (A' ⧸ extendedMaximalIdeal A A') ≠ ⊤ := by
     rw [hm]; exact ENat.natCast_ne_top m
   have hart : ∀ q : MaximalSpectrum B,
@@ -415,18 +419,18 @@ theorem map_symbolValue_pow_eq_prod_maximalSpectrum
       P.parameter q.asIdeal ∉ maximalIdeal (Localization.AtPrime q.asIdeal) →
         IsEmpty (Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal)) := by
     intro q hq
-    refine ⟨fun p => p.1.isMaximal.ne_top (Ideal.eq_top_of_isUnit_mem _ p.2 ?_)⟩
+    refine ⟨fun p => p.val.isMaximal.ne_top (Ideal.eq_top_of_isUnit_mem _ p.property ?_)⟩
     exact (IsLocalRing.notMem_maximalIdeal.mp hq).map
       (Algebra.TensorProduct.includeRight (R := A) (A := A')
         (B := Localization.AtPrime q.asIdeal))
   have hlocres : ∀ (q : MaximalSpectrum B)
       (p : Stacks.Length.tensorSupport A A' (P.parameter q.asIdeal)),
-      ∃ _ : IsLocalHom (algebraMap A' (Localization.AtPrime p.1.asIdeal)),
-        Module.Finite (ResidueField A') (ResidueField (Localization.AtPrime p.1.asIdeal)) := by
+      ∃ _ : IsLocalHom (algebraMap A' (Localization.AtPrime p.val.asIdeal)),
+        Module.Finite (ResidueField A') (ResidueField (Localization.AtPrime p.val.asIdeal)) := by
     intro q p
     by_cases hmem : P.parameter q.asIdeal ∈ maximalIdeal (Localization.AtPrime q.asIdeal)
     · obtain ⟨e, -⟩ := exists_baseChangeFibreLocalizationAlgEquiv A A' q
-        (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).1 p.1 rfl
+        (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).val p.val rfl
       have := isLocalHom_algebraMap_of_algEquiv e
       exact ⟨this, moduleFinite_residueField_of_algEquiv e⟩
     · exact ((hempty q hmem).false p).elim
@@ -438,17 +442,18 @@ theorem map_symbolValue_pow_eq_prod_maximalSpectrum
   by_cases hmem : P.parameter q.asIdeal ∈ maximalIdeal (Localization.AtPrime q.asIdeal)
   · refine Fintype.prod_equiv (baseChangeFibreEquiv A A' q hfin (hart q) hmem) _ _ fun p => ?_
     exact (units_map_norm_factorizationValue_baseChange A A' q
-        (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).1
-        (congrArg MaximalSpectrum.asIdeal (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).2)
-        p.1 rfl _ _ _ _ _).trans
+        (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).val
+        (congrArg MaximalSpectrum.asIdeal
+            (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).property)
+        p.val rfl _ _ _ _ _).trans
       (units_map_norm_factorizationValue_baseChangeFibreHom _ q
-        (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).2 P i j).symm
+        (baseChangeFibreEquiv A A' q hfin (hart q) hmem p).property P i j).symm
   · have := hempty q hmem
     rw [Finset.univ_eq_empty, Finset.prod_empty]
     refine (Finset.prod_eq_one fun 𝔭 _ => ?_).symm
     rw [factorizationValue_eq_one_of_isUnit
-      ((isUnit_parameter_baseChangeUnder 𝔭.1 q 𝔭.2 P
-        (IsLocalRing.notMem_maximalIdeal.mp hmem)).map (baseChangeFibreHom 𝔭.1)), map_one]
+      ((isUnit_parameter_baseChangeUnder 𝔭.val q 𝔭.property P
+        (IsLocalRing.notMem_maximalIdeal.mp hmem)).map (baseChangeFibreHom 𝔭.val)), map_one]
 
 end General
 

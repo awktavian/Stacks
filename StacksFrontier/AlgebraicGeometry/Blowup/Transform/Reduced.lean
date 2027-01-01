@@ -39,12 +39,12 @@ variable {X : Scheme.{u}} (I : X.IdealSheafData)
 /-- The affine blowup algebra of a reduced ring is reduced: it is a subring of a localization
 of that ring, and a localization of a reduced ring is reduced. -/
 theorem isReduced_blowUpAffineChartRing (U : X.affineOpens) (a : I.ideal U)
-    [_root_.IsReduced (X.presheaf.obj (.op U.1))] :
+    [_root_.IsReduced (X.presheaf.obj (.op U.val))] :
     _root_.IsReduced (blowUpAffineChartRing I U a) := by
-  have : _root_.IsReduced (Localization.Away (a : X.presheaf.obj (.op U.1))) := inferInstance
+  have : _root_.IsReduced (Localization.Away (a : X.presheaf.obj (.op U.val))) := inferInstance
   rw [isReduced_iff_forall_pow_eq_zero]
   intro z n hn hzn
-  exact Subtype.ext ((isReduced_iff_forall_pow_eq_zero.mp inferInstance) z.1 n hn
+  exact Subtype.ext ((isReduced_iff_forall_pow_eq_zero.mp inferInstance) z.val n hn
     (congrArg Subtype.val hzn))
 
 /-- **Stacks Project, Tag 0808.** The blowup of a reduced scheme in a quasi-coherent ideal is
@@ -53,9 +53,9 @@ reduced. -/
 theorem isReduced_blowUp [IsReduced X] : IsReduced (blowUp I) := by
   rw [IsReduced.iff_of_openCover _ (blowUpAffineChartCover I)]
   intro j
-  have hU : _root_.IsReduced (X.presheaf.obj (.op j.1.1)) :=
-    (affine_isReduced_iff (.of (X.presheaf.obj (.op j.1.1)))).mp
-      (isReduced_of_isOpenImmersion j.1.2.isoSpec.inv)
+  have hU : _root_.IsReduced (X.presheaf.obj (.op j.1.val)) :=
+    (affine_isReduced_iff (.of (X.presheaf.obj (.op j.1.val)))).mp
+      (isReduced_of_isOpenImmersion j.1.property.isoSpec.inv)
   exact (affine_isReduced_iff (.of (blowUpAffineChartRing I j.1 j.2))).mpr
     (isReduced_blowUpAffineChartRing I j.1 j.2)
 

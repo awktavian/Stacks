@@ -50,10 +50,10 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The underlying morphism of schemes of a chart diagram `W ⟶ V` over a surjective `f` whose
 cartesian form `W ⟶ V ×_Y X` is an isomorphism is surjective: it is a base change of `f`. -/
 theorem surjective_toScheme_map_of_isIso_chartLift (f : X ⟶ Y)
-    (hsurj : IsSurjective B S hS f.hom) (V : SmallEtale B S hS Y.1)
-    (W : SmallEtale B S hS X.1)
-    (b : (SmallEtale.toOver B S hS X.1).obj W ⟶ (SmallEtale.toOver B S hS Y.1).obj V)
-    (hb : W.1.hom ≫ f.hom = yoneda.map b ≫ V.1.hom)
+    (hsurj : IsSurjective B S hS f.hom) (V : SmallEtale B S hS Y.obj)
+    (W : SmallEtale B S hS X.obj)
+    (b : (SmallEtale.toOver B S hS X.obj).obj W ⟶ (SmallEtale.toOver B S hS Y.obj).obj V)
+    (hb : W.obj.hom ≫ f.hom = yoneda.map b ≫ V.obj.hom)
     (hiso : IsIso (chartLift B S hS f ⟨W, V, b, hb⟩)) :
     Surjective ((BigFppfOver.toScheme B S hS).map b) := by
   refine surjective_of_surjective_pointsMap_yoneda_map B S hS b ?_
@@ -82,9 +82,10 @@ faithfully flat, hence injective. -/
 theorem exists_mono_unit_pushforwardStructureModule (f : X ⟶ Y)
     (hsurj : IsSurjective B S hS f.hom) (hf : IsFiniteLocallyFree B S hS f) :
     ∃ m : SheafOfModules.unit (Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS Y.1 Y.2).O) ⟶ pushforwardStructureModule B S hS f, Mono m := by
+      (smallEtaleRingedSite B S hS Y.obj
+          Y.property).O) ⟶ pushforwardStructureModule B S hS f, Mono m := by
   let m := (modulePushforwardHomEquiv B S hS f _ _).symm (structureModuleFMap B S hS f)
-  have hinj : ∀ V : SmallEtale B S hS Y.1, IsAffine (chartScheme V) →
+  have hinj : ∀ V : SmallEtale B S hS Y.obj, IsAffine (chartScheme V) →
       Function.Injective (m.val.app (op V)) := by
     intro V hV
     obtain ⟨W, b, hb, hWa, hiso, hbij⟩ :=
@@ -97,14 +98,16 @@ theorem exists_mono_unit_pushforwardStructureModule (f : X ⟶ Y)
     let := (chartDiagramPullback B S hS f ⟨W, V, b, hb⟩).hom.toAlgebra
     obtain ⟨-, hproj⟩ := module_finite_projective_chartRing_of_isFiniteLocallyFree B S hS f hf
       ⟨W, V, b, hb⟩ hV (hbij _)
-    have : Module.Flat (chartRing B S hS Y.1 Y.2 V) (chartRing B S hS X.1 X.2 W) :=
+    have : Module.Flat (chartRing B S hS Y.obj Y.property V) (chartRing B S hS X.obj
+        X.property W) :=
       Module.Flat.of_projective
     have := surjective_toScheme_map_of_isIso_chartLift B S hS f hsurj V W b hb hiso
     have : IsAffine (chartScheme W) := hWa
     have hspec : Surjective (Spec.map ((BigFppfOver.toScheme B S hS).map b).appTop) :=
       (MorphismProperty.arrow_mk_iso_iff @Surjective
         (arrowIsoSpecΓOfIsAffine ((BigFppfOver.toScheme B S hS).map b))).mp inferInstance
-    have : Module.FaithfullyFlat (chartRing B S hS Y.1 Y.2 V) (chartRing B S hS X.1 X.2 W) :=
+    have : Module.FaithfullyFlat (chartRing B S hS Y.obj Y.property V) (chartRing B S hS X.obj
+        X.property W) :=
       Module.FaithfullyFlat.of_comap_surjective hspec.surj
     have hρ : Function.Injective (chartDiagramPullback B S hS f ⟨W, V, b, hb⟩).hom :=
       (RingHom.faithfullyFlat_algebraMap_iff.mpr inferInstance).injective

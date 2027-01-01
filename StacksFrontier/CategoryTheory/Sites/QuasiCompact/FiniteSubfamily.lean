@@ -61,7 +61,7 @@ theorem exists_finite_subfamily_sieve_mem_of_isQuasiCompactObject {U : C}
     (hU : J.IsQuasiCompactObject U) (𝒰 : PreZeroHypercover.{max u v} U)
     (h𝒰 : 𝒰.sieve₀ ∈ J U) :
     ∃ T : Set 𝒰.I₀, T.Finite ∧
-      Sieve.ofArrows (fun i : T => 𝒰.X i.1) (fun i : T => 𝒰.f i.1) ∈ J U := by
+      Sieve.ofArrows (fun i : T => 𝒰.X i.val) (fun i : T => 𝒰.f i.val) ∈ J U := by
   obtain ⟨𝒱, φ, hcov, hfin⟩ := hU 𝒰 h𝒰
   refine ⟨Set.range φ.s₀, hfin, J.superset_covering ?_ hcov⟩
   rw [Sieve.generate_le_iff, Presieve.ofArrows_le_iff]
@@ -78,15 +78,16 @@ theorem exists_finite_ofArrows_mem_of_isQuasiCompactObject {U : C}
       (∀ i, S (f i)) ∧ Sieve.ofArrows V f ∈ J U := by
   let 𝒰 : PreZeroHypercover.{max u v} U :=
     { I₀ := { x : Σ Z : C, Z ⟶ U // S x.2 }
-      X := fun x => x.1.1
-      f := fun x => x.1.2 }
+      X := fun x => x.val.1
+      f := fun x => x.val.2 }
   have hpre : Presieve.ofArrows 𝒰.X 𝒰.f = S :=
-    le_antisymm (fun _ _ h => by obtain ⟨x⟩ := h; exact x.2)
+    le_antisymm (fun _ _ h => by obtain ⟨x⟩ := h; exact x.property)
       (fun Z g hg => .mk (⟨⟨Z, g⟩, hg⟩ : 𝒰.I₀))
   obtain ⟨T, hTfin, hTcov⟩ :=
     exists_finite_subfamily_sieve_mem_of_isQuasiCompactObject hU 𝒰
       (by rwa [show 𝒰.sieve₀ = Sieve.generate S from congrArg Sieve.generate hpre])
-  exact ⟨T, hTfin.to_subtype, fun i => 𝒰.X i.1, fun i => 𝒰.f i.1, fun i => i.1.2, hTcov⟩
+  exact ⟨T, hTfin.to_subtype, fun i => 𝒰.X i.val, fun i => 𝒰.f i.val,
+      fun i => i.val.property, hTcov⟩
 
 end CategoryTheory.GrothendieckTopology
 

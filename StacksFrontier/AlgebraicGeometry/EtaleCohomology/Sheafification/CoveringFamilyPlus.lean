@@ -107,7 +107,7 @@ noncomputable def familyMatchingFamily
     (E : J.toPrecoverage.ZeroHypercover.{u} U)
     (s : PreZeroHypercover.H0 F E.toPreZeroHypercover) :
     Meq F (familyCover J U E) :=
-  let hs : Presieve.Arrows.Compatible F E.f s.1 := s.2
+  let hs : Presieve.Arrows.Compatible F E.f s.val := s.property
   ⟨fun I ↦ hs.familyOfElements.sieveExtend I.f I.hf,
     fun I ↦ hs.familyOfElements_compatible.sieveExtend
       I.r.g₁ I.r.g₂ I.fst.hf I.snd.hf I.r.w⟩
@@ -117,8 +117,8 @@ lemma family_matching_agrees_on_generator
     (s : PreZeroHypercover.H0 F E.toPreZeroHypercover) (i : E.I₀) :
     familyMatchingFamily (J := J) (F := F) (U := U) E s
       ⟨E.toPreZeroHypercover.X i, E.toPreZeroHypercover.f i,
-        PreZeroHypercover.sieve₀_f E.toPreZeroHypercover i⟩ = s.1 i := by
-  let hs : Presieve.Arrows.Compatible F E.toPreZeroHypercover.f s.1 := s.2
+        PreZeroHypercover.sieve₀_f E.toPreZeroHypercover i⟩ = s.val i := by
+  let hs : Presieve.Arrows.Compatible F E.toPreZeroHypercover.f s.val := s.property
   dsimp only [familyMatchingFamily]
   rw [Presieve.extend_agrees hs.familyOfElements_compatible (Presieve.ofArrows.mk i)]
   exact hs.familyOfElements_ofArrows_mk i
@@ -129,7 +129,7 @@ noncomputable def coverFamily (S : J.Cover U) :
       , X := fun i => i.obj.left
       , f := fun i => i.obj.hom }, by
     change Sieve.generate (Presieve.ofArrows _ _) ∈ J U
-    simpa only [Sieve.ofArrows_category] using S.2⟩
+    simpa only [Sieve.ofArrows_category] using S.property⟩
 
 lemma familyCover_coverFamily (S : J.Cover U) :
     familyCover J U (coverFamily (J := J) (U := U) S) = S :=
@@ -167,7 +167,7 @@ public lemma familyMatchingFamily_factor
       ⟨V, a ≫ E.toPreZeroHypercover.f i,
         E.toPreZeroHypercover.sieve₀.downward_closed
           (PreZeroHypercover.sieve₀_f E.toPreZeroHypercover i) a⟩ =
-      F.map a.op (s.1 i) := by
+      F.map a.op (s.val i) := by
   let I : (familyCover J U E).Arrow :=
     ⟨V, a ≫ E.toPreZeroHypercover.f i,
       E.toPreZeroHypercover.sieve₀.downward_closed
@@ -190,7 +190,7 @@ private lemma familyMatchingFamily_apply_of_eq
     (s : PreZeroHypercover.H0 F E.toPreZeroHypercover)
     (i : E.toPreZeroHypercover.I₀) {V : C} (a : V ⟶ E.toPreZeroHypercover.X i) (g : V ⟶ U)
     (hg : familyCover J U E g) (h : g = a ≫ E.toPreZeroHypercover.f i) :
-    familyMatchingFamily J F U E s ⟨V, g, hg⟩ = F.map a.op (s.1 i) := by
+    familyMatchingFamily J F U E s ⟨V, g, hg⟩ = F.map a.op (s.val i) := by
   subst h
   exact familyMatchingFamily_factor J F U E s i a
 

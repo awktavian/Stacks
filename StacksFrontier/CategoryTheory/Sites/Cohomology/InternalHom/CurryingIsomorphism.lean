@@ -202,7 +202,7 @@ variable [HasWeakSheafify X.J AddCommGrpCat.{u}]
   [∀ (K₁ K₂ : HomologicalComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, u,
     u} X.O))
       (ComplexShape.up ℤ)),
-    HomologicalComplex.HasMapBifunctorReg K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
+    HomologicalComplex.HasMapBifunctor K₁ K₂ (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
 
 /-! ## Currying commutes with the differentials -/

@@ -70,10 +70,10 @@ every point of that fibre, whose image is an effective Cartier divisor on `X_T`.
 gives the piece over `U` itself; the étale `ψ` serve to
 put finitely many pieces over one étale neighbourhood. -/
 theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
-    {X : AlgebraicSpaces B S hS} {S₀ W : BigFppfOver B S hS} (fX : X.1 ⟶ yoneda.obj S₀)
+    {X : AlgebraicSpaces B S hS} {S₀ W : BigFppfOver B S hS} (fX : X.obj ⟶ yoneda.obj S₀)
     (hsep : IsSeparated B S hS fX)
-    (e : yoneda.obj W ⟶ X.1) (he : (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e)
-    (w : W.left.1) (hw : B.Contains (Spec (.of (W.left.1.residueField w))))
+    (e : yoneda.obj W ⟶ X.obj) (he : (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e)
+    (w : W.left.obj) (hw : B.Contains (Spec (.of (W.left.obj.residueField w))))
     (hmono : Mono (yoneda.map (residueFieldMap B S hS W w hw) ≫ e))
     (gW : W ⟶ S₀) (hgW : e ≫ fX = yoneda.map gW)
     [Flat ((𝒯).map gW)] [LocallyOfFinitePresentation ((𝒯).map gW)] [IsAffine ((𝒯).obj W)]
@@ -88,9 +88,9 @@ theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
       Etale ((𝒯).map φ) ∧ IsAffine ((𝒯).obj U) ∧ (𝒯).map φ u = (𝒯).map gW w ∧
       IsIso (((𝒯).map φ).residueFieldMap u) ∧
       ∀ (T : BigFppfOver B S hS) (ψ : T ⟶ U), Etale ((𝒯).map ψ) →
-      ∀ (XU : AlgebraicSpaces B S hS) (qU : XU.1 ⟶ X.1) (fU : XU.1 ⟶ yoneda.obj T),
+      ∀ (XU : AlgebraicSpaces B S hS) (qU : XU.obj ⟶ X.obj) (fU : XU.obj ⟶ yoneda.obj T),
         IsPullback qU fU fX (yoneda.map (ψ ≫ φ)) →
-        ∃ (P : BigFppfOver B S hS) (π : yoneda.obj P ⟶ XU.1) (p : P ⟶ T) (r : P ⟶ W)
+        ∃ (P : BigFppfOver B S hS) (π : yoneda.obj P ⟶ XU.obj) (p : P ⟶ T) (r : P ⟶ W)
           (hπ : IsClosedImmersion B S hS π),
           π ≫ fU = yoneda.map p ∧ π ≫ qU = yoneda.map r ≫ e ∧
           _root_.AlgebraicGeometry.IsFinite ((𝒯).map p) ∧ Flat ((𝒯).map p) ∧
@@ -104,7 +104,7 @@ theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
     exists_etale_cartier_piece_of_chart gW Z w hwZ hprin hfib z hz hqf
   let XU₀ := pullback fX (yoneda.map φ)
   have hXU₀ : IsAlgebraicSpace B S hS XU₀ :=
-    isAlgebraicSpace_pullback B S hS fX (yoneda.map φ) X.2 (isAlgebraicSpace_yoneda B S hS U)
+    isAlgebraicSpace_pullback B S hS fX (yoneda.map φ) X.property (isAlgebraicSpace_yoneda B S hS U)
       (isAlgebraicSpace_yoneda B S hS S₀)
   have sq₀ : IsPullback (pullback.fst fX (yoneda.map φ)) (pullback.snd fX (yoneda.map φ)) fX
       (yoneda.map φ) := IsPullback.of_hasPullback _ _
@@ -149,7 +149,7 @@ theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
     rw [Functor.map_comp]
     exact MorphismProperty.comp_mem @Etale _ _ hκet hφ
   -- `X_{U'}` is the base change of `X_U` along `U' ⟶ U`
-  let q : XU.1 ⟶ XU₀ := pullback.lift qU (fU ≫ yoneda.map κ) (by
+  let q : XU.obj ⟶ XU₀ := pullback.lift qU (fU ≫ yoneda.map κ) (by
     rw [sqU.w, Functor.map_comp, Category.assoc])
   have hq₁ : q ≫ pullback.fst fX (yoneda.map φ) = qU := pullback.lift_fst _ _ _
   have hq₂ : q ≫ pullback.snd fX (yoneda.map φ) = fU ≫ yoneda.map κ := pullback.lift_snd _ _ _
@@ -174,7 +174,7 @@ theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
     rw [Category.assoc, Category.assoc, pullback.condition, reassoc_of% hN])
   have hm₁ : m ≫ pullback.fst gW (κ ≫ φ) = nN ≫ ι ≫ pullback.fst gW φ := pullback.lift_fst _ _ _
   have hm₂ : m ≫ pullback.snd gW (κ ≫ φ) = nU := pullback.lift_snd _ _ _
-  let eU : yoneda.obj (pullback gW (κ ≫ φ)) ⟶ XU.1 :=
+  let eU : yoneda.obj (pullback gW (κ ≫ φ)) ⟶ XU.obj :=
     sqU.lift (yoneda.map (pullback.fst gW (κ ≫ φ)) ≫ e) (yoneda.map (pullback.snd gW (κ ≫ φ)))
       (by rw [Category.assoc, hgW, ← Functor.map_comp, ← Functor.map_comp, pullback.condition])
   have heU₁ : eU ≫ qU = yoneda.map (pullback.fst gW (κ ≫ φ)) ≫ e := sqU.lift_fst _ _ _
@@ -200,7 +200,7 @@ theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
   have hmet : Etale ((𝒯).map m) := Etale.of_comp _ ((𝒯).map (pullback.fst gW (κ ≫ φ)))
   have : (MorphismProperty.inverseImage @Etale (𝒯)).IsStableUnderComposition :=
     MorphismProperty.IsStableUnderComposition.inverseImage _
-  let e' : yoneda.obj N' ⟶ XU.1 := yoneda.map m ≫ eU
+  let e' : yoneda.obj N' ⟶ XU.obj := yoneda.map m ≫ eU
   have he' : (MorphismProperty.inverseImage @Etale (𝒯)).presheaf e' :=
     MorphismProperty.comp_mem _ _ _
       ((BigFppfOver.presheaf_inverseImage_yoneda_map_iff B S hS @Etale m).2 hmet) heU
@@ -209,7 +209,7 @@ theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
   have he'₂ : e' ≫ fU = yoneda.map nU := by
     simp only [e', Category.assoc, heU₂, ← Functor.map_comp, hm₂]
   -- the piece `P' ⟶ X_{U'}` and its properties
-  let π : yoneda.obj P' ⟶ XU.1 := yoneda.map j' ≫ e'
+  let π : yoneda.obj P' ⟶ XU.obj := yoneda.map j' ≫ e'
   let r : P' ⟶ W := pP ≫ j ≫ ι ≫ pullback.fst gW φ
   have hπ₁ : π ≫ qU = yoneda.map r ≫ e := by
     simp only [π, r, Category.assoc, he'₁, ← Functor.map_comp_assoc, reassoc_of% hj'₁]
@@ -223,9 +223,9 @@ theorem exists_etale_isEffectiveCartierDivisor_range_of_chart
     · rw [Category.assoc, hq₂, reassoc_of% hπ₂, Category.assoc, Category.assoc, pullback.lift_snd,
         ← Functor.map_comp, ← Functor.map_comp, ← Functor.map_comp, ← sqP.w]
   have hπc : IsClosedImmersion B S hS π :=
-    hV XU.2 κ (fun t => by
+    hV XU.property κ (fun t => by
         rw [hκ, Functor.map_comp, Scheme.Hom.comp_apply]
-        exact hU₂V ((𝒯).map ψ t).2)
+        exact hU₂V ((𝒯).map ψ t).property)
       q fU sqq pP p' sqP π hπq hπ₂
   refine ⟨P', π, p', r, hπc, hπ₂, hπ₁, ?_, ?_, ?_, ?_, ?_⟩
   · exact MorphismProperty.of_isPullback (P := @_root_.AlgebraicGeometry.IsFinite) (sqP.map (𝒯))

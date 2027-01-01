@@ -82,8 +82,8 @@ public theorem exists_compatiblePairs_equiv
       s.pullbackCone.snd.hom f g
       (congrArg CommRingCat.Hom.hom s.pullbackCone.condition)).obj N ≅ X) :
     ∃ e : N ≃ MilnorPatching.CompatiblePairs f g X, ∀ n : N,
-      (e n).1.1 = i.hom.fst ((1 : A) ⊗ₜ[s.fibreProduct, s.pullbackCone.fst.hom] n) ∧
-      (e n).1.2 = i.hom.snd ((1 : B) ⊗ₜ[s.fibreProduct, s.pullbackCone.snd.hom] n) := by
+      (e n).val.1 = i.hom.fst ((1 : A) ⊗ₜ[s.fibreProduct, s.pullbackCone.fst.hom] n) ∧
+      (e n).val.2 = i.hom.snd ((1 : B) ⊗ₜ[s.fibreProduct, s.pullbackCone.snd.hom] n) := by
   obtain ⟨F, e, adj, he, hc, hf, hu, hq⟩ :=
     MilnorPatching.flatModulesEquivalenceOverFibreProduct f g (RingHom.ker g) s
   let := hu N inferInstance
@@ -163,8 +163,8 @@ public theorem exists_compatiblePairs_equiv_of_flat
         a ((1 : A) ⊗ₜ[s.fibreProduct, s.pullbackCone.fst.hom] n)) =
       (1 : C) ⊗ₜ[B, g] b ((1 : B) ⊗ₜ[s.fibreProduct, s.pullbackCone.snd.hom] n)) :
     ∃ e : N ≃ MilnorPatching.CompatiblePairs f g X, ∀ n : N,
-      (e n).1.1 = a ((1 : A) ⊗ₜ[s.fibreProduct, s.pullbackCone.fst.hom] n) ∧
-      (e n).1.2 = b ((1 : B) ⊗ₜ[s.fibreProduct, s.pullbackCone.snd.hom] n) := by
+      (e n).val.1 = a ((1 : A) ⊗ₜ[s.fibreProduct, s.pullbackCone.fst.hom] n) ∧
+      (e n).val.2 = b ((1 : B) ⊗ₜ[s.fibreProduct, s.pullbackCone.snd.hom] n) := by
   let : Algebra s.fibreProduct A := s.pullbackCone.fst.hom.toAlgebra
   let : Algebra s.fibreProduct B := s.pullbackCone.snd.hom.toAlgebra
   let N' := Shrink.{u} N
@@ -178,9 +178,9 @@ public theorem exists_compatiblePairs_equiv_of_flat
   refine ⟨en.symm.toEquiv.trans e, fun n => ?_⟩
   have hh := he (en.symm n)
   rw [hi₁, hi₂] at hh
-  change (e (en.symm n)).1.1 =
+  change (e (en.symm n)).val.1 =
       a ((1 : A) ⊗ₜ[s.fibreProduct, s.pullbackCone.fst.hom] en (en.symm n)) ∧
-    (e (en.symm n)).1.2 =
+    (e (en.symm n)).val.2 =
       b ((1 : B) ⊗ₜ[s.fibreProduct, s.pullbackCone.snd.hom] en (en.symm n)) at hh
   rw [en.apply_symm_apply] at hh
   exact hh
@@ -197,8 +197,8 @@ public theorem exists_linearEquiv_of_pair_equiv
     (b₁ : N →ₛₗ[f] M₁) (b₂ : N →ₛₗ[g] M₂)
     (S : M₁ × M₂ → Prop)
     (eM : M ≃ {x // S x}) (eN : N ≃ {x // S x})
-    (hM : ∀ m, (eM m).1 = (a₁ m, a₂ m))
-    (hN : ∀ n, (eN n).1 = (b₁ n, b₂ n)) :
+    (hM : ∀ m, (eM m).val = (a₁ m, a₂ m))
+    (hN : ∀ n, (eN n).val = (b₁ n, b₂ n)) :
     ∃ e : M ≃ₗ[R] N, ∀ m, b₁ (e m) = a₁ m ∧ b₂ (e m) = a₂ m := by
   let e := eM.trans eN.symm
   have he (m : M) : b₁ (e m) = a₁ m ∧ b₂ (e m) = a₂ m :=
@@ -226,7 +226,7 @@ public theorem small_ringHom_pullback
     {A B C : Type w} [CommRing A] [CommRing B] [CommRing C]
     (f : A →+* C) (g : B →+* C) [Small.{t, w} A] [Small.{t, w} B] :
     Small.{t, w} (RingHom.pullback f g) :=
-  small_of_injective (f := fun x : RingHom.pullback f g => x.1) Subtype.val_injective
+  small_of_injective (f := fun x : RingHom.pullback f g => x.val) Subtype.val_injective
 
 /-- A finite projective module over a local ring is trivial as soon as one of its extensions of
 scalars along a map to a nontrivial ring is. -/
@@ -252,8 +252,8 @@ public noncomputable def ringPullbackEquivAlgPullback
     [Algebra Λ A₁] [Algebra Λ A₂] [Algebra Λ A]
     (f₁ : A₁ →ₐ[Λ] A) (f₂ : A₂ →ₐ[Λ] A) :
     RingHom.pullback f₁.toRingHom f₂.toRingHom ≃+* AlgHom.pullback f₁ f₂ where
-  toFun x := ⟨x.1, by change f₁ x.1.1 = f₂ x.1.2; exact x.2⟩
-  invFun x := ⟨x.1, by change f₁.toRingHom x.1.1 = f₂.toRingHom x.1.2; exact x.2⟩
+  toFun x := ⟨x.val, by change f₁ x.val.1 = f₂ x.val.2; exact x.property⟩
+  invFun x := ⟨x.val, by change f₁.toRingHom x.val.1 = f₂.toRingHom x.val.2; exact x.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
@@ -419,9 +419,9 @@ public theorem exists_patch_universal
   let ε₁ : TensorProduct s.fibreProduct R₁ N ≃ₗ[R₁] M₁ := ep₁.trans sh₁
   let ε₂ : TensorProduct s.fibreProduct R₂ N ≃ₗ[R₂] M₂ := ep₂.trans sh₂
   obtain ⟨pairs, hpairs⟩ := exists_compatiblePairs_equiv f₁ f₂ s N X patchIso
-  have hep₁ (n : N) : (pairs n).1.1 = ep₁ (TensorProduct.tmul s.fibreProduct (1 : R₁) n) :=
+  have hep₁ (n : N) : (pairs n).val.1 = ep₁ (TensorProduct.tmul s.fibreProduct (1 : R₁) n) :=
     (hpairs n).1
-  have hep₂ (n : N) : (pairs n).1.2 = ep₂ (TensorProduct.tmul s.fibreProduct (1 : R₂) n) :=
+  have hep₂ (n : N) : (pairs n).val.2 = ep₂ (TensorProduct.tmul s.fibreProduct (1 : R₂) n) :=
     (hpairs n).2
   have hpair (n : N) :
       X.iso.hom ((1 : R) ⊗ₜ[R₁, f₁] ep₁ ((1 : R₁) ⊗ₜ[s.fibreProduct, toR₁] n)) =

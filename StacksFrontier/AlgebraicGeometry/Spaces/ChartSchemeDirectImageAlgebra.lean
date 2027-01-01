@@ -72,26 +72,26 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **The direct-image algebra `f_* 𝒪_Y` of an algebraic space `Y` over `X`, restricted to the
 Zariski site of the scheme of an étale chart `V` of `X`.** -/
-abbrev chartSchemeDirectImageAlgebra (Y : Over X) (V : SmallEtale B S hS X.1) :
+abbrev chartSchemeDirectImageAlgebra (Y : Over X) (V : SmallEtale B S hS X.obj) :
     Stacks.RelativeSpec.AlgebraSheaf (chartScheme V) :=
   chartSchemeAlgebra B S hS X (pushforwardAlgebra B S hS Y) V
 
 /-- **The sections of the chart restriction of `f_* 𝒪_Y` over a Zariski open of the chart's
 scheme are the sections of `f_* 𝒪_Y` over the étale chart that open cuts out.** -/
-theorem chartSchemeDirectImageAlgebra_sections (Y : Over X) (V : SmallEtale B S hS X.1)
+theorem chartSchemeDirectImageAlgebra_sections (Y : Over X) (V : SmallEtale B S hS X.obj)
     (O : (chartScheme V).Opens) :
     (chartSchemeDirectImageAlgebra B S hS X Y V).sections O =
-      (pushforwardAlgebra B S hS Y).right.obj.obj (op (openChart B S hS X.1 V O)) :=
+      (pushforwardAlgebra B S hS Y).right.obj.obj (op (openChart B S hS X.obj V O)) :=
   rfl
 
 /-- The structure morphism of the chart restriction of `f_* 𝒪_Y`, on sections over a Zariski open:
 restrict a regular function on that open to the étale chart it cuts out, then apply the structure
 map `f^♯` of Stacks 03G8 there. -/
-theorem chartSchemeDirectImageAlgebra_hom_app (Y : Over X) (V : SmallEtale B S hS X.1)
+theorem chartSchemeDirectImageAlgebra_hom_app (Y : Over X) (V : SmallEtale B S hS X.obj)
     (O : (chartScheme V).Opens) :
     (chartSchemeDirectImageAlgebra B S hS X Y V).hom.hom.app (op O) =
       (Scheme.restrictFunctorΓ (X := chartScheme V)).inv.app (op O) ≫
-        (pushforwardAlgebra B S hS Y).hom.hom.app (op (openChart B S hS X.1 V O)) :=
+        (pushforwardAlgebra B S hS Y).hom.hom.app (op (openChart B S hS X.obj V O)) :=
   rfl
 
 /-- **The chart restriction of the direct-image map, on sections over a Zariski open, is
@@ -101,10 +101,10 @@ This is the computation of `AlgebraicGeometry.Space.pushforwardRingMap` on secti
 read on the Zariski site of the chart's scheme: the scheme-level map one gets by restricting the
 direct-image map of Stacks 081V to a chart has the space-level map's own components. -/
 theorem chartSchemeDirectImageAlgebraMap_app {Y Z : Over X} (f : Y ⟶ Z)
-    (V : SmallEtale B S hS X.1) (O : (chartScheme V).Opens) :
+    (V : SmallEtale B S hS X.obj) (O : (chartScheme V).Opens) :
     ((chartSchemeAlgebraFunctor B S hS X V).map
         (pushforwardAlgebraMap B S hS f)).right.hom.app (op O) =
-      (pushforwardRingMap B S hS f).hom.app (op (openChart B S hS X.1 V O)) :=
+      (pushforwardRingMap B S hS f).hom.app (op (openChart B S hS X.obj V O)) :=
   rfl
 
 /-- The chart restriction of the direct-image algebra of a morphism *affine* over `X` is
@@ -114,7 +114,7 @@ The direct-image algebra of an affine morphism is quasi-coherent on the small é
 `AlgebraicGeometry.Space.isQuasicoherent_pushforwardAlgebra_of_isAffineHom`, and the chart
 restriction of a quasi-coherent algebra is quasi-coherent. -/
 theorem isQuasicoherent_chartSchemeDirectImageAlgebra (Y : AffineOver B S hS X)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     (chartSchemeDirectImageAlgebra B S hS X Y.obj V).IsQuasicoherent :=
   isQuasicoherent_chartSchemeAlgebra B S hS X (pushforwardAlgebra B S hS Y.obj)
     (isQuasicoherent_pushforwardAlgebra_of_isAffineHom B S hS Y.obj Y.property) V
@@ -126,7 +126,7 @@ restriction of `f_* 𝒪_Y`.
 
 This is the functor the scheme-level anti-equivalence of Stacks 01SA applies to: its target is a
 category of quasi-coherent algebras on a scheme. -/
-def chartSchemeAffineDirectImageAlgebraFunctor (V : SmallEtale B S hS X.1) :
+def chartSchemeAffineDirectImageAlgebraFunctor (V : SmallEtale B S hS X.obj) :
     (AffineOver B S hS X)ᵒᵖ ⥤
       Stacks.AffineAlgebraEquivalence.QuasicoherentAlgebra (chartScheme V) :=
   affinePushforwardQuasicoherentAlgebraFunctor B S hS X ⋙
@@ -134,7 +134,7 @@ def chartSchemeAffineDirectImageAlgebraFunctor (V : SmallEtale B S hS X.1) :
 
 /-- The composite functor restricts the direct-image algebras. -/
 @[simp]
-theorem chartSchemeAffineDirectImageAlgebraFunctor_obj (V : SmallEtale B S hS X.1)
+theorem chartSchemeAffineDirectImageAlgebraFunctor_obj (V : SmallEtale B S hS X.obj)
     (Y : (AffineOver B S hS X)ᵒᵖ) :
     ((chartSchemeAffineDirectImageAlgebraFunctor B S hS X V).obj Y).obj =
       chartSchemeDirectImageAlgebra B S hS X Y.unop.obj V :=

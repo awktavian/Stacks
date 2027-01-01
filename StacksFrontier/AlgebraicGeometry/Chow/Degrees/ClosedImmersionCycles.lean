@@ -57,7 +57,7 @@ variable (sZ : Z ⟶ C.S) [LocallyOfFiniteType sZ] (sX : X ⟶ C.S) [LocallyOfFi
 /-- The coefficient of the proper pushforward of a `k`-cycle along a closed immersion is the plain
 locally finite sum of the coefficients over the fibre. -/
 theorem properPushforward_apply_of_isClosedImmersion (c : CycleGroup C sZ k) (y : X) :
-    (properPushforward C sZ sX i hi k c).1 y = ∑ᶠ z ∈ i.base ⁻¹' {y}, c.1 z := by
+    (properPushforward C sZ sX i hi k c).val y = ∑ᶠ z ∈ i.base ⁻¹' {y}, c.val z := by
   rw [properPushforward_apply]
   simp_rw [← hi, relativeDimension_comp_closedImmersion C.dimensionFunction i sX,
     residueDegree_eq_one_of_isClosedImmersion i]
@@ -66,7 +66,7 @@ theorem properPushforward_apply_of_isClosedImmersion (c : CycleGroup C sZ k) (y 
 /-- Proper pushforward along a closed immersion `i` carries the coefficient at `z` to the
 coefficient at `i z`. -/
 theorem properPushforward_apply_image_of_isClosedImmersion (c : CycleGroup C sZ k) (z : Z) :
-    (properPushforward C sZ sX i hi k c).1 (i.base z) = c.1 z := by
+    (properPushforward C sZ sX i hi k c).val (i.base z) = c.val z := by
   have hfibre : i.base ⁻¹' {i.base z} = {z} := by
     ext w
     simp [i.isClosedEmbedding.injective.eq_iff]
@@ -74,17 +74,17 @@ theorem properPushforward_apply_image_of_isClosedImmersion (c : CycleGroup C sZ 
 
 /-- Proper pushforward along a closed immersion vanishes away from the image. -/
 theorem properPushforward_apply_of_notMem_range (c : CycleGroup C sZ k) {y : X}
-    (hy : y ∉ Set.range i.base) : (properPushforward C sZ sX i hi k c).1 y = 0 := by
+    (hy : y ∉ Set.range i.base) : (properPushforward C sZ sX i hi k c).val y = 0 := by
   rw [properPushforward_apply_of_isClosedImmersion, Set.preimage_singleton_eq_empty.2 hy,
     finsum_mem_empty]
 
 /-- The pullback of a `k`-cycle on `X` along a closed immersion `i : Z ⟶ X` over the base: the
 coefficient at `z` is the coefficient of the given cycle at `i z`. -/
 def cyclePullbackAlongClosedImmersion (c : CycleGroup C sX k) : CycleGroup C sZ k :=
-  ⟨{ toFun := fun z ↦ c.1 (i.base z)
+  ⟨{ toFun := fun z ↦ c.val (i.base z)
      supportWithinDomain' := by simp
      supportLocallyFiniteWithinDomain' := fun z _ ↦ by
-       obtain ⟨t, ht, hfin⟩ := c.1.locallyFiniteSupport (i.base z)
+       obtain ⟨t, ht, hfin⟩ := c.val.locallyFiniteSupport (i.base z)
        exact ⟨i.base ⁻¹' t, i.continuous.continuousAt.preimage_mem_nhds ht,
          (hfin.preimage fun _ _ _ _ hab ↦ i.isClosedEmbedding.injective hab).subset
            fun w hw ↦ ⟨hw.1, by simpa [Function.mem_support] using hw.2⟩⟩ },
@@ -92,13 +92,13 @@ def cyclePullbackAlongClosedImmersion (c : CycleGroup C sX k) : CycleGroup C sZ 
       rw [mem_cyclesOfDimension_iff_forall_point]
       intro z hz
       rw [← hi, relativeDimension_comp_closedImmersion]
-      exact (mem_cyclesOfDimension_iff_forall_point C sX k c.1).1 c.2 (i.base z)
+      exact (mem_cyclesOfDimension_iff_forall_point C sX k c.val).1 c.property (i.base z)
         (by simpa using hz)⟩
 
 /-- The coefficient of the pullback of `c` along `i` at `z` is the coefficient of `c` at `i z`. -/
 @[simp]
 theorem cyclePullbackAlongClosedImmersion_apply (c : CycleGroup C sX k) (z : Z) :
-    (cyclePullbackAlongClosedImmersion C sZ sX i hi k c).1 z = c.1 (i.base z) :=
+    (cyclePullbackAlongClosedImmersion C sZ sX i hi k c).val z = c.val (i.base z) :=
   rfl
 
 end ClosedImmersion
@@ -112,34 +112,34 @@ variable (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (k : ℤ)
 /-- The restriction of a `k`-cycle on `X` to a subset `s ⊆ X`: the coefficients inside `s` are
 kept and those outside are discarded. -/
 def cycleRestrict (c : CycleGroup C sX k) (s : Set X) : CycleGroup C sX k :=
-  ⟨{ toFun := s.indicator c.1
+  ⟨{ toFun := s.indicator c.val
      supportWithinDomain' := by simp
      supportLocallyFiniteWithinDomain' := fun x _ ↦ by
-       obtain ⟨t, ht, hfin⟩ := c.1.locallyFiniteSupport x
+       obtain ⟨t, ht, hfin⟩ := c.val.locallyFiniteSupport x
        refine ⟨t, ht, hfin.subset (Set.inter_subset_inter_right _ ?_)⟩
        rw [Set.support_indicator]
        exact Set.inter_subset_right },
     by
       rw [mem_cyclesOfDimension_iff_forall_point]
       intro x hx
-      refine (mem_cyclesOfDimension_iff_forall_point C sX k c.1).1 c.2 x fun h ↦ hx ?_
+      refine (mem_cyclesOfDimension_iff_forall_point C sX k c.val).1 c.property x fun h ↦ hx ?_
       simp [Set.indicator_apply_eq_zero, h]⟩
 
 /-- The coefficient of the restriction of `c` to `s` at `x` is the indicator of `s` applied to
 the coefficients of `c` at `x`. -/
 @[simp]
 theorem cycleRestrict_apply (c : CycleGroup C sX k) (s : Set X) (x : X) :
-    (cycleRestrict C sX k c s).1 x = s.indicator c.1 x :=
+    (cycleRestrict C sX k c s).val x = s.indicator c.val x :=
   rfl
 
 /-- Inside the subset the restriction keeps the coefficient. -/
 theorem cycleRestrict_apply_of_mem (c : CycleGroup C sX k) {s : Set X} {x : X} (hx : x ∈ s) :
-    (cycleRestrict C sX k c s).1 x = c.1 x := by
+    (cycleRestrict C sX k c s).val x = c.val x := by
   rw [cycleRestrict_apply, Set.indicator_of_mem hx]
 
 /-- Outside the subset the restriction has coefficient zero. -/
 theorem cycleRestrict_apply_of_notMem (c : CycleGroup C sX k) {s : Set X} {x : X} (hx : x ∉ s) :
-    (cycleRestrict C sX k c s).1 x = 0 := by
+    (cycleRestrict C sX k c s).val x = 0 := by
   rw [cycleRestrict_apply, Set.indicator_of_notMem hx]
 
 end Restrict
@@ -152,8 +152,8 @@ off the image it is zero. -/
 theorem properPushforward_cyclePullbackAlongClosedImmersion_apply (sZ : Z ⟶ C.S)
     [LocallyOfFiniteType sZ] (sX : X ⟶ C.S) [LocallyOfFiniteType sX] (i : Z ⟶ X)
     [IsClosedImmersion i] (hi : i ≫ sX = sZ) (k : ℤ) (c : CycleGroup C sX k) (y : X) :
-    (properPushforward C sZ sX i hi k (cyclePullbackAlongClosedImmersion C sZ sX i hi k c)).1 y =
-      (Set.range i.base).indicator c.1 y := by
+    (properPushforward C sZ sX i hi k (cyclePullbackAlongClosedImmersion C sZ sX i hi k c)).val y =
+      (Set.range i.base).indicator c.val y := by
   by_cases hy : y ∈ Set.range i.base
   · obtain ⟨z, rfl⟩ := hy
     rw [properPushforward_apply_image_of_isClosedImmersion,

@@ -139,7 +139,7 @@ namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u))
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u))
 
 /-- The sections identification of
 `AlgebraicGeometry.Space.directImageEtaleRestrictionSectionsIso`, at an étale scheme *chart* `W`
@@ -150,21 +150,21 @@ The declaration exists so that its *declared* type carries the fork's spelling
 `AlgebraicGeometry.Space.etaleOverObj_comparisonFunctor_obj` is `Eq.refl` to the
 `AlgebraicGeometry.Space.etaleOverObj` spelling that
 `AlgebraicGeometry.Space.directImageEtaleRestrictionSectionsIso` produces. -/
-noncomputable def chartDirectImageSectionsIso (W : SmallEtale B S hS X.1) :
-    ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj W).1.hom ≫ f)).obj
-        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj W).1.hom
-          ((comparisonFunctor B S hS X).obj W).2).obj G)).obj ≅
+noncomputable def chartDirectImageSectionsIso (W : SmallEtale B S hS X.obj) :
+    ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj W).obj.hom ≫ f)).obj
+        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj W).obj.hom
+          ((comparisonFunctor B S hS X).obj W).property).obj G)).obj ≅
       (chartBaseChangeFunctor B S hS f).op ⋙
         ((prod.functor.obj ((comparisonFunctor B S hS X).obj W)).op ⋙
           ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj G).obj) :=
-  directImageEtaleRestrictionSectionsIso B S hS ((comparisonFunctor B S hS X).obj W).1.hom
-    ((comparisonFunctor B S hS X).obj W).2 f G
+  directImageEtaleRestrictionSectionsIso B S hS ((comparisonFunctor B S hS X).obj W).obj.hom
+    ((comparisonFunctor B S hS X).obj W).property f G
 
-variable {U R : SmallEtale B S hS X.1}
+variable {U R : SmallEtale B S hS X.obj}
 
 /-- The first arrow of the fork of `AlgebraicGeometry.Space.isLimitForkDirectImage`, named:
 restriction along the counit of the product comonad of the chart `U`. -/
-noncomputable abbrev chartForkIota (U : SmallEtale B S hS X.1) :
+noncomputable abbrev chartForkIota (U : SmallEtale B S hS X.obj) :
     ((smallEtaleDirectImage B S hS f).obj G).obj ⟶
       (chartBaseChangeFunctor B S hS f).op ⋙
         ((prod.functor.obj ((comparisonFunctor B S hS X).obj U)).op ⋙
@@ -195,14 +195,14 @@ noncomputable abbrev chartForkParallel (t : R ⟶ U) :
 `AlgebraicGeometry.Space.directImageEtaleRestrictionParallel` attached to a morphism `t` of
 étale scheme charts of `X`. -/
 noncomputable def chartDirectImageGeometricParallel (t : R ⟶ U) :
-    ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).1.hom ≫ f)).obj
-        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).1.hom
-          ((comparisonFunctor B S hS X).obj U).2).obj G)).obj ⟶
-      ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj R).1.hom ≫ f)).obj
-        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj R).1.hom
-          ((comparisonFunctor B S hS X).obj R).2).obj G)).obj :=
-  directImageEtaleRestrictionParallel B S hS ((comparisonFunctor B S hS X).obj U).1.hom
-    ((comparisonFunctor B S hS X).obj U).2 ((comparisonFunctor B S hS X).obj R).2
+    ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).obj.hom ≫ f)).obj
+        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).obj.hom
+          ((comparisonFunctor B S hS X).obj U).property).obj G)).obj ⟶
+      ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj R).obj.hom ≫ f)).obj
+        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj R).obj.hom
+          ((comparisonFunctor B S hS X).obj R).property).obj G)).obj :=
+  directImageEtaleRestrictionParallel B S hS ((comparisonFunctor B S hS X).obj U).obj.hom
+    ((comparisonFunctor B S hS X).obj U).property ((comparisonFunctor B S hS X).obj R).property
     ((comparisonFunctor B S hS X).map t).hom.left
     (Over.w ((comparisonFunctor B S hS X).map t).hom) f G
 
@@ -214,8 +214,8 @@ theorem chartDirectImageSectionsIso_parallel (t : R ⟶ U) :
         (chartDirectImageSectionsIso B S hS f G R).hom =
       (chartDirectImageSectionsIso B S hS f G U).hom ≫ chartForkParallel B S hS f G t :=
   directImageEtaleRestrictionParallel_sectionsIso B S hS
-    ((comparisonFunctor B S hS X).obj U).1.hom ((comparisonFunctor B S hS X).obj U).2
-    ((comparisonFunctor B S hS X).obj R).2 ((comparisonFunctor B S hS X).map t).hom.left
+    ((comparisonFunctor B S hS X).obj U).obj.hom ((comparisonFunctor B S hS X).obj U).property
+    ((comparisonFunctor B S hS X).obj R).property ((comparisonFunctor B S hS X).map t).hom.left
     (Over.w ((comparisonFunctor B S hS X).map t).hom) f G
 
 /-- The previous statement with the identification moved to the other side: restriction along
@@ -232,11 +232,11 @@ theorem chartDirectImageSectionsIso_inv_parallel (t : R ⟶ U) :
 spelling, read off the fork of `AlgebraicGeometry.Space.isLimitForkDirectImage`: restriction
 along the counit of the product comonad, followed by the inverse of the sections
 identification. -/
-noncomputable def chartDirectImageGeometricUnit (U : SmallEtale B S hS X.1) :
+noncomputable def chartDirectImageGeometricUnit (U : SmallEtale B S hS X.obj) :
     ((smallEtaleDirectImage B S hS f).obj G).obj ⟶
-      ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).1.hom ≫ f)).obj
-        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).1.hom
-          ((comparisonFunctor B S hS X).obj U).2).obj G)).obj :=
+      ((smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).obj.hom ≫ f)).obj
+        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).obj.hom
+          ((comparisonFunctor B S hS X).obj U).property).obj G)).obj :=
   chartForkIota B S hS f G U ≫ (chartDirectImageSectionsIso B S hS f G U).inv
 
 /-- The fork condition in the `a_*`/`b_*` spelling: the first arrow followed by the two
@@ -267,7 +267,7 @@ presheaves.**  The fork of `AlgebraicGeometry.Space.isLimitForkDirectImage`, tra
 whose first arrow is `AlgebraicGeometry.Space.chartDirectImageGeometricUnit` and whose two
 parallel arrows are `AlgebraicGeometry.Space.chartDirectImageGeometricParallel` at `t` and at
 `s`, and it is a limit. -/
-noncomputable def isLimitForkChartDirectImageGeometric (hU : IsSurjective B S hS U.1.hom)
+noncomputable def isLimitForkChartDirectImageGeometric (hU : IsSurjective B S hS U.obj.hom)
     {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
@@ -288,23 +288,23 @@ noncomputable def isLimitForkChartDirectImageGeometric (hU : IsSurjective B S hS
 `AlgebraicGeometry.Space.chartDirectImageGeometricUnit` between the presheaves underlying two
 sheaves, read as a morphism of those sheaves.  Sheaves form a full subcategory of presheaves,
 so this is not a construction but a reading. -/
-noncomputable def sheafChartDirectImageUnit (U : SmallEtale B S hS X.1) :
+noncomputable def sheafChartDirectImageUnit (U : SmallEtale B S hS X.obj) :
     (smallEtaleDirectImage B S hS f).obj G ⟶
-      (smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).1.hom ≫ f)).obj
-        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).1.hom
-          ((comparisonFunctor B S hS X).obj U).2).obj G) :=
+      (smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).obj.hom ≫ f)).obj
+        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).obj.hom
+          ((comparisonFunctor B S hS X).obj U).property).obj G) :=
   ObjectProperty.homMk (chartDirectImageGeometricUnit B S hS f G U)
 
 /-- The parallel arrow `a_*(G|_U) ⟶ b_*(G|_R)` of the sequence of Stacks 03M8 attached to a
 morphism `t` of étale scheme charts of `X`, as a morphism of sheaves on the small étale site
 of `Y`. -/
 noncomputable def sheafChartDirectImageParallel (t : R ⟶ U) :
-    (smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).1.hom ≫ f)).obj
-        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).1.hom
-          ((comparisonFunctor B S hS X).obj U).2).obj G) ⟶
-      (smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj R).1.hom ≫ f)).obj
-        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj R).1.hom
-          ((comparisonFunctor B S hS X).obj R).2).obj G) :=
+    (smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj U).obj.hom ≫ f)).obj
+        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj U).obj.hom
+          ((comparisonFunctor B S hS X).obj U).property).obj G) ⟶
+      (smallEtaleDirectImage B S hS (((comparisonFunctor B S hS X).obj R).obj.hom ≫ f)).obj
+        ((smallEtaleSetRestriction B S hS ((comparisonFunctor B S hS X).obj R).obj.hom
+          ((comparisonFunctor B S hS X).obj R).property).obj G) :=
   ObjectProperty.homMk (chartDirectImageGeometricParallel B S hS f G t)
 
 /-- The fork condition of the sequence of Stacks 03M8 at the level of sheaves: it is the
@@ -345,7 +345,7 @@ arrows of `AlgebraicGeometry.Space.chartDirectImageUnitArrow` and
 `AlgebraicGeometry.Space.chartDirectImageParallelArrow` — built from the unit of
 `AlgebraicGeometry.Space.smallEtaleSetRestrictionAdjunction` and the composition comparison of
 direct images of Stacks 03G2, part (3) — is a separate matter and is not done here. -/
-noncomputable def isLimitForkSheafDirectImage (hU : IsSurjective B S hS U.1.hom) {t s : R ⟶ U}
+noncomputable def isLimitForkSheafDirectImage (hU : IsSurjective B S hS U.obj.hom) {t s : R ⟶ U}
     (hR : IsPullback ((comparisonFunctor B S hS X).map t) ((comparisonFunctor B S hS X).map s)
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))
       ((SpacesEtale.isTerminal_idObj B S hS X).from ((comparisonFunctor B S hS X).obj U))) :

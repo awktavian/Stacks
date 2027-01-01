@@ -93,7 +93,7 @@ theorem isFiniteTypeLocallyConstant_of_isConstructibleEtaleModule_specField (K :
     (isConstructibleEtaleModule_iff_isConstructibleModuleSheaf Λ B hKB _).1 hF
   have : IsReduced (B.obj _ hKB).obj := inferInstanceAs (IsReduced (Spec (.of K)))
   obtain ⟨η, hη⟩ : (genericPoints (Spec (.of K))).Nonempty :=
-    Set.nonempty_iff_ne_empty.2 fun he => Set.empty_ne_univ <| by
+    Set.ne_empty_iff_nonempty.1 fun he => Set.empty_ne_univ <| by
       simpa only [he, closure_empty] using genericPoints.closure (α := Spec (.of K))
   obtain ⟨O, o, ho, ⟨z, -⟩, hFO⟩ :=
     exists_isOpenImmersion_isFiniteTypeLocallyConstant_of_isConstructibleEtaleModule B

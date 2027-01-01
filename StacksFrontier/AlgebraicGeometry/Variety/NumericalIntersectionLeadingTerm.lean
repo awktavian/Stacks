@@ -100,8 +100,8 @@ attribute [local instance] twistedSheaf_isCoherent isCoherent_pushforward_of_isC
 /-- A subset of a space is homeomorphic to its preimage in any larger subspace. -/
 def subsetInclusionHomeomorph {T : Type*} [TopologicalSpace T] {A B : Set T}
     (hAB : A ⊆ B) : A ≃ₜ ((Subtype.val : B → T) ⁻¹' A) where
-  toFun x := ⟨⟨x.1, hAB x.2⟩, x.2⟩
-  invFun x := ⟨x.1.1, x.2⟩
+  toFun x := ⟨⟨x.val, hAB x.property⟩, x.property⟩
+  invFun x := ⟨x.val.val, x.property⟩
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop
 
@@ -115,17 +115,17 @@ theorem topologicalKrullDim_irreducibleCloseds {T : Type*} [TopologicalSpace T]
   · let e : IrreducibleCloseds (Z : Set T) ↪o Set.Iic Z :=
       OrderEmbedding.ofMapLEIff
         (fun W ↦ ⟨⟨Subtype.val '' (W : Set (Z : Set T)),
-          W.isIrreducible.image _ continuous_subtype_val.continuousOn,
+          W.isIrreducible.image _ continuous_subtypeVal.continuousOn,
           Z.isClosed.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed⟩,
-          by rintro _ ⟨x, _, rfl⟩; exact x.2⟩)
+          by rintro _ ⟨x, _, rfl⟩; exact x.property⟩)
         (fun A B ↦ Set.image_subset_image_iff Subtype.val_injective)
     exact Order.krullDim_le_of_strictMono e e.strictMono
   · let e : Set.Iic Z ↪o IrreducibleCloseds (Z : Set T) :=
       OrderEmbedding.ofMapLEIff
-        (fun W ↦ ⟨Subtype.val ⁻¹' (W.1 : Set T),
-          isIrreducible_preimage_subtypeVal W.1.isIrreducible W.2,
-          W.1.isClosed.preimage continuous_subtype_val⟩)
-        (fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.2 hx⟩ : (Z : Set T)) ∈ _ from hx),
+        (fun W ↦ ⟨Subtype.val ⁻¹' (W.val : Set T),
+          isIrreducible_preimage_subtypeVal W.val.isIrreducible W.property,
+          W.val.isClosed.preimage continuous_subtypeVal⟩)
+        (fun A B ↦ ⟨fun h x hx ↦ h (show (⟨x, A.property hx⟩ : (Z : Set T)) ∈ _ from hx),
           fun h _ hx ↦ h hx⟩)
     exact Order.krullDim_le_of_strictMono e e.strictMono
 
@@ -141,20 +141,20 @@ theorem topologicalKrullDim_lt_of_isClosed_ne_univ {T : Type*} [TopologicalSpace
   let : FiniteDimensionalOrder (IrreducibleCloseds T) :=
     Order.finiteDimensionalOrder_iff_krullDim_ne_bot_and_top.mpr
       ⟨Order.krullDim_ne_bot_iff.mpr inferInstance, ne_of_lt hfin⟩
-  show Order.krullDim (IrreducibleCloseds A) < Order.krullDim (IrreducibleCloseds T)
+  change Order.krullDim (IrreducibleCloseds A) < Order.krullDim (IrreducibleCloseds T)
   rw [Order.krullDim_eq_length_of_finiteDimensionalOrder (α := IrreducibleCloseds T)]
   refine Order.krullDim_lt_coe_iff.mpr fun l ↦ ?_
   let e : IrreducibleCloseds A ↪o IrreducibleCloseds T :=
     OrderEmbedding.ofMapLEIff
       (fun W ↦ ⟨Subtype.val '' (W : Set A),
-        W.isIrreducible.image _ continuous_subtype_val.continuousOn,
+        W.isIrreducible.image _ continuous_subtypeVal.continuousOn,
         hA.isClosedEmbedding_subtypeVal.isClosedMap _ W.isClosed⟩)
       (fun W V ↦ Set.image_subset_image_iff Subtype.val_injective)
   have hlt : (l.map e e.strictMono).last < topT := by
     refine lt_of_le_not_ge (Set.subset_univ _) fun h ↦ hne ?_
     refine Set.eq_univ_of_univ_subset fun x hx ↦ ?_
     obtain ⟨y, _, rfl⟩ := h hx
-    exact y.2
+    exact y.property
   exact Nat.lt_of_succ_le (LTSeries.longestOf_is_longest ((l.map e e.strictMono).snoc topT hlt))
 
 /-- An irreducible closed subset of finite Krull dimension equal to the Krull dimension of the
@@ -181,7 +181,9 @@ theorem mem_irreducibleComponents_of_topologicalKrullDim_eq {T : Type*}
 private theorem topologicalKrullDim_eq_bot_of_isEmpty {T : Type*} [TopologicalSpace T]
     {A : Set T} (hA : A = ∅) : topologicalKrullDim A = ⊥ := by
   let : IsEmpty (IrreducibleCloseds A) :=
-    ⟨fun Z ↦ by obtain ⟨x, _⟩ := Z.isIrreducible.nonempty; exact (hA ▸ x.2 : (x : T) ∈ (∅ : Set T))⟩
+    ⟨fun Z ↦
+        by obtain ⟨x,
+        _⟩ := Z.isIrreducible.nonempty; exact (hA ▸ x.property : (x : T) ∈ (∅ : Set T))⟩
   exact Order.krullDim_eq_bot
 
 /-! ### Closed subschemes and their generic points -/
@@ -315,45 +317,45 @@ variable {X : Scheme.{u}} {F : X.Modules}
 /-- The generic point of a top-dimensional integral component of `Supp ℱ`, read as a point of
 the ambient scheme. -/
 def genericPt (Z : TopDimIntegralSubscheme F) : X :=
-  have := Z.2.1
-  Z.1.subschemeι (genericPoint Z.1.subscheme)
+  have := Z.property.1
+  Z.val.subschemeι (genericPoint Z.val.subscheme)
 
 /-- The generic point of a top-dimensional integral component of `Supp ℱ` is a generic point of
 the support of that component. -/
 private theorem isGenericPoint_genericPt (Z : TopDimIntegralSubscheme F) :
-    IsGenericPoint Z.genericPt (Z.1.support : Set X) :=
-  have := Z.2.1
-  Stacks.AlgebraicGeometry.CoherentDevissageGlue.isGenericPoint_subschemeι_genericPoint Z.1
+    IsGenericPoint Z.genericPt (Z.val.support : Set X) :=
+  have := Z.property.1
+  Stacks.AlgebraicGeometry.CoherentDevissageGlue.isGenericPoint_subschemeι_genericPoint Z.val
 
 /-- If the generic point of a top-dimensional integral component lies in the support of a
 coherent module, the whole component does. -/
 private theorem support_subset_supp_of_genericPt_mem (Z : TopDimIntegralSubscheme F)
     (G : X.Modules) [G.IsCoherent] (h : Z.genericPt ∈ _root_.SheafOfModules.supp G) :
-    (Z.1.support : Set X) ⊆ _root_.SheafOfModules.supp G :=
+    (Z.val.support : Set X) ⊆ _root_.SheafOfModules.supp G :=
   have := Stacks.Chow.isFiniteType_of_isCoherent G
   ((isGenericPoint_genericPt Z).mem_closed_set_iff (_root_.SheafOfModules.isClosed_supp G)).mp h
 
 /-- A top-dimensional integral component of `Supp ℱ` is determined by its underlying closed
 set: the component is reduced, so it is the vanishing ideal of that set. -/
 theorem val_injective (F : X.Modules) :
-    Function.Injective fun Z : TopDimIntegralSubscheme F ↦ (Z.1.support : Set X) := by
+    Function.Injective fun Z : TopDimIntegralSubscheme F ↦ (Z.val.support : Set X) := by
   intro Z W h
   refine Subtype.ext ?_
-  have := Z.2.1
-  have := W.2.1
-  rw [Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme Z.1 Z.1.support rfl,
-    Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme W.1 W.1.support rfl]
+  have := Z.property.1
+  have := W.property.1
+  rw [Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme Z.val Z.val.support rfl,
+    Scheme.IdealSheafData.eq_vanishingIdeal_of_isReduced_subscheme W.val W.val.support rfl]
   exact congrArg Scheme.IdealSheafData.vanishingIdeal (Closeds.ext h)
 
 /-- Two top-dimensional integral components of `Supp ℱ` with the same preimage in `Supp ℱ` are
 equal. -/
 private theorem eq_of_preimage_support_eq {Z W : TopDimIntegralSubscheme F}
-    (h : (Subtype.val : _root_.SheafOfModules.supp F → X) ⁻¹' (Z.1.support : Set X) =
-      Subtype.val ⁻¹' (W.1.support : Set X)) : Z = W := by
+    (h : (Subtype.val : _root_.SheafOfModules.supp F → X) ⁻¹' (Z.val.support : Set X) =
+      Subtype.val ⁻¹' (W.val.support : Set X)) : Z = W := by
   refine val_injective F ?_
   ext x
-  exact ⟨fun hx ↦ (Set.ext_iff.mp h ⟨x, Z.2.2.1 hx⟩).mp hx,
-    fun hx ↦ (Set.ext_iff.mp h ⟨x, W.2.2.1 hx⟩).mpr hx⟩
+  exact ⟨fun hx ↦ (Set.ext_iff.mp h ⟨x, Z.property.2.1 hx⟩).mp hx,
+    fun hx ↦ (Set.ext_iff.mp h ⟨x, W.property.2.1 hx⟩).mpr hx⟩
 
 end TopDimIntegralSubscheme
 
@@ -361,24 +363,26 @@ end TopDimIntegralSubscheme
 component `Z` of `Supp ℱ` by the restrictions to `Z` of the invertible modules `𝓛_i`. -/
 def componentTwistEulerCharacteristic (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] {F : X.Modules} {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
     (Z : TopDimIntegralSubscheme F) (n : Fin r → ℤ) : ℤ :=
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : IsLocallyNoetherian Z.1.subscheme :=
-    isLocallyNoetherian_of_isClosedImmersion Z.1.subschemeι
-  have : ∀ i, SheafOfModules.IsInvertible Z.1.subscheme.presheaf Z.1.subscheme.ringCatSheaf.2
-      ((Scheme.Modules.pullback Z.1.subschemeι).obj (L i)) :=
-    fun i ↦ SheafOfModules.isInvertible_pullback Z.1.subschemeι (L i)
-  eulerCharacteristic k (Z.1.subschemeι ≫ f)
-    (twistedSheaf (Stacks.Ample.unitModule Z.1.subscheme)
-      (fun i ↦ (Scheme.Modules.pullback Z.1.subschemeι).obj (L i)) n)
+  have : IsLocallyNoetherian Z.val.subscheme :=
+    isLocallyNoetherian_of_isClosedImmersion Z.val.subschemeι
+  have : ∀ i, SheafOfModules.IsInvertible Z.val.subscheme.presheaf
+      Z.val.subscheme.ringCatSheaf.property
+      ((Scheme.Modules.pullback Z.val.subschemeι).obj (L i)) :=
+    fun i ↦ SheafOfModules.isInvertible_pullback Z.val.subschemeι (L i)
+  eulerCharacteristic k (Z.val.subschemeι ≫ f)
+    (twistedSheaf (Stacks.Ample.unitModule Z.val.subscheme)
+      (fun i ↦ (Scheme.Modules.pullback Z.val.subschemeι).obj (L i)) n)
 
 /-! ### The polynomial of [Stacks, Tag 0BEM] as a function of the module -/
 
 section EulerPolynomial
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ}
-  (L : Fin r → X.Modules) [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  (L : Fin r → X.Modules) [∀ i,
+      SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
 
 /-- The polynomial of [Stacks, Tag 0BEM] attached to a coherent module: its value at an integer
 vector `n` is the Euler characteristic of the `n`-th twist of that module. -/
@@ -471,30 +475,30 @@ theorem topologicalKrullDim_lt_top_of_isIntegral (k : Type u) [Field k]
 irreducible component of `S`, provided `S` has no larger dimension than the component. -/
 private theorem preimage_support_mem_irreducibleComponents (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] {F : X.Modules}
-    (Z : TopDimIntegralSubscheme F) {S : Set X} (hZS : (Z.1.support : Set X) ⊆ S)
-    (hS : topologicalKrullDim S ≤ topologicalKrullDim Z.1.subscheme) :
-    (Subtype.val : S → X) ⁻¹' (Z.1.support : Set X) ∈ irreducibleComponents S := by
-  have := Z.2.1
-  have hdim : topologicalKrullDim ((Subtype.val : S → X) ⁻¹' (Z.1.support : Set X)) =
-      topologicalKrullDim Z.1.subscheme := by
+    (Z : TopDimIntegralSubscheme F) {S : Set X} (hZS : (Z.val.support : Set X) ⊆ S)
+    (hS : topologicalKrullDim S ≤ topologicalKrullDim Z.val.subscheme) :
+    (Subtype.val : S → X) ⁻¹' (Z.val.support : Set X) ∈ irreducibleComponents S := by
+  have := Z.property.1
+  have hdim : topologicalKrullDim ((Subtype.val : S → X) ⁻¹' (Z.val.support : Set X)) =
+      topologicalKrullDim Z.val.subscheme := by
     rw [← topologicalKrullDim_support_eq]
     exact ((subsetInclusionHomeomorph hZS).isHomeomorph.topologicalKrullDim_eq _).symm
   refine mem_irreducibleComponents_of_topologicalKrullDim_eq
     (isIrreducible_preimage_subtypeVal
       (TopDimIntegralSubscheme.isGenericPoint_genericPt Z).isIrreducible hZS)
-    (Z.1.support.isClosed.preimage continuous_subtype_val) ?_
+    (Z.val.support.isClosed.preimage continuous_subtypeVal) ?_
     (le_antisymm (topologicalKrullDim_subspace_le _ _) (hS.trans_eq hdim.symm))
   rw [hdim]
-  exact topologicalKrullDim_lt_top_of_isIntegral k f Z.1.subschemeι
+  exact topologicalKrullDim_lt_top_of_isIntegral k f Z.val.subschemeι
 
 /-- The preimage in `Supp ℱ` of a top-dimensional integral component is an irreducible
 component of `Supp ℱ`: it is irreducible and closed of the full dimension. -/
 theorem mem_irreducibleComponents_preimage_support (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (F : X.Modules)
     (Z : TopDimIntegralSubscheme F) :
-    (Subtype.val : _root_.SheafOfModules.supp F → X) ⁻¹' (Z.1.support : Set X) ∈
+    (Subtype.val : _root_.SheafOfModules.supp F → X) ⁻¹' (Z.val.support : Set X) ∈
       irreducibleComponents (_root_.SheafOfModules.supp F) :=
-  preimage_support_mem_irreducibleComponents k f Z Z.2.2.1 Z.2.2.2.ge
+  preimage_support_mem_irreducibleComponents k f Z Z.property.2.1 Z.property.2.2.ge
 
 /-- A coherent module on a Noetherian scheme over a field has only finitely many
 top-dimensional integral components of its support. -/
@@ -513,10 +517,10 @@ theorem finite_topDimIntegralSubscheme (k : Type u) [Field k] {X : Scheme.{u}}
 first are equal: both are irreducible components of `Supp ℱ`, hence maximal. -/
 private theorem topDimIntegralSubscheme_eq_of_genericPt_mem (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [LocallyOfFiniteType f] (F : X.Modules)
-    (Z W : TopDimIntegralSubscheme F) (h : Z.genericPt ∈ (W.1.support : Set X)) : Z = W := by
-  have hZW : (Z.1.support : Set X) ⊆ (W.1.support : Set X) :=
+    (Z W : TopDimIntegralSubscheme F) (h : Z.genericPt ∈ (W.val.support : Set X)) : Z = W := by
+  have hZW : (Z.val.support : Set X) ⊆ (W.val.support : Set X) :=
     ((TopDimIntegralSubscheme.isGenericPoint_genericPt Z).mem_closed_set_iff
-      W.1.support.isClosed).mp h
+      W.val.support.isClosed).mp h
   have hZ := mem_irreducibleComponents_preimage_support k f F Z
   have hW := mem_irreducibleComponents_preimage_support k f F W
   have heq := Set.Subset.antisymm (Set.preimage_mono hZW)
@@ -536,11 +540,11 @@ private theorem isFiniteLength_stalk_genericPt (k : Type u) [Field k] {X : Schem
   by_cases hx : Z.genericPt ∈ _root_.SheafOfModules.supp G
   · have hZG := TopDimIntegralSubscheme.support_subset_supp_of_genericPt_mem Z G hx
     have himg : (Subtype.val : _root_.SheafOfModules.supp G → X) ''
-        (Subtype.val ⁻¹' (Z.1.support : Set X)) = (Z.1.support : Set X) := by
+        (Subtype.val ⁻¹' (Z.val.support : Set X)) = (Z.val.support : Set X) := by
       rw [Set.image_preimage_eq_inter_range, Subtype.range_coe_subtype]
       exact Set.inter_eq_left.mpr hZG
     have hC := preimage_support_mem_irreducibleComponents k f Z hZG
-      ((topologicalKrullDim_le_of_subset hGF).trans Z.2.2.2.ge)
+      ((topologicalKrullDim_le_of_subset hGF).trans Z.property.2.2.ge)
     refine Stacks.Chow.isFiniteLength_stalk_of_isGenericPoint_component_supp G ⟨_, hC⟩
       Z.genericPt ?_
     rw [himg]
@@ -561,7 +565,7 @@ private theorem sheafMultiplicity_genericPt_eq_zero {X : Scheme.{u}} {F : X.Modu
   have := Stacks.Chow.isFiniteType_of_isCoherent G
   have hle := topologicalKrullDim_le_of_subset
     (TopDimIntegralSubscheme.support_subset_supp_of_genericPt_mem Z G hmem)
-  rw [topologicalKrullDim_support_eq, Z.2.2.2] at hle
+  rw [topologicalKrullDim_support_eq, Z.property.2.2] at hle
   exact absurd hd (not_lt_of_ge hle)
 
 /-! ### Nonzero submodules of the structure sheaf of an integral scheme -/
@@ -602,7 +606,8 @@ private theorem shortExact_map_pushforward_cokernelSequence {X Y : Scheme.{u}} (
 Noetherian induction of [Stacks, Tag 01YF] in
 `StacksFrontier.AlgebraicGeometry.CoherentDevissage.StructureSheafCriterion` descends its property
 along exactly this sequence, from outside this file. -/
-public alias shortExact_map_pushforward_cokernelSequence_of_mono := shortExact_map_pushforward_cokernelSequence
+public alias shortExact_map_pushforward_cokernelSequence_of_mono :=
+  shortExact_map_pushforward_cokernelSequence
 
 /-- On an integral scheme the quotient of the structure sheaf by a submodule whose stalk at the
 generic point is nonzero vanishes at the generic point: that stalk is a nonzero submodule of a
@@ -684,7 +689,7 @@ private theorem isIso_unitToPushforwardObjUnit {Y Z : Scheme.{u}} (e : Y ⟶ Z) 
     IsIso (_root_.SheafOfModules.unitToPushforwardObjUnit e.toRingCatSheafHom) := by
   refine (Scheme.Modules.Hom.isIso_iff_isIso_app).2 fun V ↦ ?_
   rw [ConcreteCategory.isIso_iff_bijective]
-  show Function.Bijective (e.app V).hom
+  change Function.Bijective (e.app V).hom
   exact (ConcreteCategory.isIso_iff_bijective (e.app V)).mp inferInstance
 
 /-- The direct image of the structure sheaf along a closed immersion is the direct image of the
@@ -762,7 +767,8 @@ private theorem of_integral_ideal_pushforwards {X : Scheme.{u}} [IsNoetherian X]
 section Correction
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ}
-  (L : Fin r → X.Modules) [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  (L : Fin r → X.Modules) [∀ i,
+      SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
   (F : X.Modules) [Fintype (TopDimIntegralSubscheme F)]
   (Q : TopDimIntegralSubscheme F → MvPolynomial (Fin r) ℚ)
 
@@ -834,34 +840,36 @@ end Correction
 component of `Supp ℱ`, twisted by the restrictions of the invertible modules. -/
 private def componentEulerPolynomial (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] {F : X.Modules} {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
     (Z : TopDimIntegralSubscheme F) : MvPolynomial (Fin r) ℚ :=
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : IsLocallyNoetherian Z.1.subscheme :=
-    isLocallyNoetherian_of_isClosedImmersion Z.1.subschemeι
-  have : ∀ i, SheafOfModules.IsInvertible Z.1.subscheme.presheaf Z.1.subscheme.ringCatSheaf.2
-      ((Scheme.Modules.pullback Z.1.subschemeι).obj (L i)) :=
-    fun i ↦ SheafOfModules.isInvertible_pullback Z.1.subschemeι (L i)
-  eulerPolynomial k (Z.1.subschemeι ≫ f)
-    (fun i ↦ (Scheme.Modules.pullback Z.1.subschemeι).obj (L i))
-    (Stacks.Ample.unitModule Z.1.subscheme)
+  have : IsLocallyNoetherian Z.val.subscheme :=
+    isLocallyNoetherian_of_isClosedImmersion Z.val.subschemeι
+  have : ∀ i, SheafOfModules.IsInvertible Z.val.subscheme.presheaf
+      Z.val.subscheme.ringCatSheaf.property
+      ((Scheme.Modules.pullback Z.val.subschemeι).obj (L i)) :=
+    fun i ↦ SheafOfModules.isInvertible_pullback Z.val.subschemeι (L i)
+  eulerPolynomial k (Z.val.subschemeι ≫ f)
+    (fun i ↦ (Scheme.Modules.pullback Z.val.subschemeι).obj (L i))
+    (Stacks.Ample.unitModule Z.val.subscheme)
 
 /-- The component polynomial takes the component Euler characteristics as its values. -/
 private theorem componentEulerPolynomial_eval (k : Type u) [Field k] {X : Scheme.{u}}
     (f : X ⟶ Spec (.of k)) [IsProper f] {F : X.Modules} {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
     (Z : TopDimIntegralSubscheme F) (n : Fin r → ℤ) :
     MvPolynomial.eval (fun j ↦ (n j : ℚ)) (componentEulerPolynomial k f L Z) =
       (componentTwistEulerCharacteristic k f L Z n : ℚ) :=
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
-  have : IsLocallyNoetherian Z.1.subscheme :=
-    isLocallyNoetherian_of_isClosedImmersion Z.1.subschemeι
-  have : ∀ i, SheafOfModules.IsInvertible Z.1.subscheme.presheaf Z.1.subscheme.ringCatSheaf.2
-      ((Scheme.Modules.pullback Z.1.subschemeι).obj (L i)) :=
-    fun i ↦ SheafOfModules.isInvertible_pullback Z.1.subschemeι (L i)
-  eulerPolynomial_eval k (Z.1.subschemeι ≫ f)
-    (fun i ↦ (Scheme.Modules.pullback Z.1.subschemeι).obj (L i))
-    (Stacks.Ample.unitModule Z.1.subscheme) n
+  have : IsLocallyNoetherian Z.val.subscheme :=
+    isLocallyNoetherian_of_isClosedImmersion Z.val.subschemeι
+  have : ∀ i, SheafOfModules.IsInvertible Z.val.subscheme.presheaf
+      Z.val.subscheme.ringCatSheaf.property
+      ((Scheme.Modules.pullback Z.val.subschemeι).obj (L i)) :=
+    fun i ↦ SheafOfModules.isInvertible_pullback Z.val.subschemeι (L i)
+  eulerPolynomial_eval k (Z.val.subschemeι ≫ f)
+    (fun i ↦ (Scheme.Modules.pullback Z.val.subschemeι).obj (L i))
+    (Stacks.Ample.unitModule Z.val.subscheme) n
 
 /-! ### The ideal case of the dévissage -/
 
@@ -873,7 +881,7 @@ quotient `𝒪_Y / 𝒜` is supported in smaller dimension. -/
 private theorem correctionPolynomial_pushforward_totalDegree_lt (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] [IsLocallyNoetherian X] {r : ℕ}
     (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
     (F : X.Modules) [Fintype (TopDimIntegralSubscheme F)]
     {Y : Scheme.{u}} (i : Y ⟶ X) [IsClosedImmersion i] [IsIntegral Y]
     {A : Y.Modules} [A.IsCoherent] (φ : A ⟶ Stacks.Ample.unitModule Y) (hφ : Mono φ)
@@ -888,7 +896,7 @@ private theorem correctionPolynomial_pushforward_totalDegree_lt (k : Type u) [Fi
   have hYn : IsLocallyNoetherian Y := isLocallyNoetherian_of_isClosedImmersion i
   have hCcoh : (cokernel φ).IsCoherent := _root_.SheafOfModules.cokernel_isCoherent φ
   let Z₀ : TopDimIntegralSubscheme F := topDimIntegralSubschemeOfClosedImmersion F i hsup hdimY
-  have hZ₀supp : (Z₀.1.support : Set X) = Set.range i.base := ker_support_eq_range i
+  have hZ₀supp : (Z₀.val.support : Set X) = Set.range i.base := ker_support_eq_range i
   have hZ₀gen : Z₀.genericPt = i (genericPoint Y) := by
     refine IsGenericPoint.eq ?_ (isGenericPoint_range i)
     rw [← hZ₀supp]
@@ -901,20 +909,20 @@ private theorem correctionPolynomial_pushforward_totalDegree_lt (k : Type u) [Fi
       refine (eq_eulerPolynomial k f L _ (componentEulerPolynomial k f L Z₀) fun n ↦ ?_).symm
       rw [componentEulerPolynomial_eval]
       refine congrArg (fun m : ℤ ↦ (m : ℚ)) ?_
-      have hZ₀n : IsLocallyNoetherian Z₀.1.subscheme :=
-        isLocallyNoetherian_of_isClosedImmersion Z₀.1.subschemeι
-      have hZ₀inv : ∀ t, SheafOfModules.IsInvertible Z₀.1.subscheme.presheaf
-          Z₀.1.subscheme.ringCatSheaf.2
-          ((Scheme.Modules.pullback Z₀.1.subschemeι).obj (L t)) :=
-        fun t ↦ SheafOfModules.isInvertible_pullback Z₀.1.subschemeι (L t)
-      show eulerCharacteristic k (Z₀.1.subschemeι ≫ f)
-          (twistedSheaf (Stacks.Ample.unitModule Z₀.1.subscheme)
-            (fun t ↦ (Scheme.Modules.pullback Z₀.1.subschemeι).obj (L t)) n) = _
+      have hZ₀n : IsLocallyNoetherian Z₀.val.subscheme :=
+        isLocallyNoetherian_of_isClosedImmersion Z₀.val.subschemeι
+      have hZ₀inv : ∀ t, SheafOfModules.IsInvertible Z₀.val.subscheme.presheaf
+          Z₀.val.subscheme.ringCatSheaf.property
+          ((Scheme.Modules.pullback Z₀.val.subschemeι).obj (L t)) :=
+        fun t ↦ SheafOfModules.isInvertible_pullback Z₀.val.subschemeι (L t)
+      change eulerCharacteristic k (Z₀.val.subschemeι ≫ f)
+          (twistedSheaf (Stacks.Ample.unitModule Z₀.val.subscheme)
+            (fun t ↦ (Scheme.Modules.pullback Z₀.val.subschemeι).obj (L t)) n) = _
       rw [← eulerCharacteristic_twistedSheaf_pushforward_of_isClosedImmersion k
-        Z₀.1.subschemeι f L (Stacks.Ample.unitModule Z₀.1.subscheme) n inferInstance
+        Z₀.val.subschemeι f L (Stacks.Ample.unitModule Z₀.val.subscheme) n inferInstance
         inferInstance]
       exact (eulerCharacteristic_twistedSheaf_eq_of_iso k f L inferInstance inferInstance
-        (pushforwardUnitIsoImage i (I := Z₀.1) rfl) n).symm
+        (pushforwardUnitIsoImage i (I := Z₀.val) rfl) n).symm
     have hm₀ : Stacks.Chow.sheafMultiplicity
         ((Scheme.Modules.pushforward i).obj (Stacks.Ample.unitModule Y)) Z₀.genericPt = 1 := by
       rw [hZ₀gen]
@@ -980,7 +988,7 @@ total degree strictly less than `dim Supp ℱ`. -/
 top-dimensional components of the support is a numerical polynomial of lower total degree"]
 theorem exists_eulerPolynomial_sub_topDimComponents_totalDegree_lt (k : Type u) [Field k]
     {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ} (L : Fin r → X.Modules)
-    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+    [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
     (F : X.Modules) [F.IsCoherent] :
     ∃ P : MvPolynomial (Fin r) ℚ,
       (P = 0 ∨ ((P.totalDegree : ℕ) : WithBot ℕ∞) <

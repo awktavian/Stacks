@@ -35,14 +35,14 @@ Stacks 0CV9. Inside the size-bounded site the limit-descent route needs a cardin
 `AlgebraicGeometry.Space.SiteLimitBound`. The source's own bookkeeping, by the cofinality of the
 cutoff, is not available for this system, and its transition morphisms are not monomorphisms.
 What it does satisfy is the third package of that clause: the bounded family
-`AlgebraicGeometry.EtaleNeighborhoodBounded` of
-`StacksFrontier/AlgebraicGeometry/EtaleCohomology/HenselianRings/StrictHenselizationBoundedIndex.lean`
+`AlgebraicGeometry.EtaleNeighborhoodBounded` of the module
+`StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianRings.StrictHenselizationBoundedIndex`
 has fewer members than the cutoff, its morphism types and its stages are bounded by one cardinal
 below the cutoff, and it is initial among the étale neighbourhoods, so the strict henselization
 is still its limit.
 
-The realization of `Y^{sh}` is given as in the statement of Stacks 0CVB: a test scheme `T`, a morphism
-`ψ : T ⟶ V` of the site, and an isomorphism of the scheme underlying `T` with
+The realization of `Y^{sh}` is given as in the statement of Stacks 0CVB: a test scheme `T`,
+a morphism `ψ : T ⟶ V` of the site, and an isomorphism of the scheme underlying `T` with
 `AlgebraicGeometry.strictHenselization` under which `ψ` is
 `AlgebraicGeometry.strictHenselizationToBase`. The field of the geometric point is asked to be
 small for the site, as it is for the geometric point a geometric point of `Y` induces on a chart.
@@ -91,7 +91,7 @@ abbrev shSchemeDiagram : EtaleNeighborhoodBounded E hV v ι₀ ⥤ Scheme.{u} :=
 /-- The structure morphism of a member of the bounded family to the chart. -/
 abbrev shSchemeProj (j : EtaleNeighborhoodBounded E hV v ι₀) :
     (shSchemeDiagram V E hV v ι₀).obj j ⟶ (BigFppfOver.toScheme B S hS).obj V :=
-  E.inclusion.map ((etaleNeighborhoodBoundedFunctor E hV v ι₀).obj j).1.obj.hom
+  E.inclusion.map ((etaleNeighborhoodBoundedFunctor E hV v ι₀).obj j).obj.obj.hom
 
 /-- The structure morphisms to the chart are compatible with the transition morphisms. -/
 theorem shSchemeDiagram_map_comp_proj {j j' : EtaleNeighborhoodBounded E hV v ι₀}
@@ -100,12 +100,12 @@ theorem shSchemeDiagram_map_comp_proj {j j' : EtaleNeighborhoodBounded E hV v ι
       shSchemeProj V E hV v ι₀ j :=
   (E.inclusion.map_comp _ _).symm.trans (congrArg E.inclusion.map (Over.w
     ((_root_.AlgebraicGeometry.SmallEtale.inclusion E _ hV).map
-      ((etaleNeighborhoodBoundedFunctor E hV v ι₀).map f).1)))
+      ((etaleNeighborhoodBoundedFunctor E hV v ι₀).map f).hom)))
 
 /-- A member of the bounded family lies in the big fppf site. -/
 theorem contains_shSchemeDiagram_obj (j : EtaleNeighborhoodBounded E hV v ι₀) :
     B.Contains ((shSchemeDiagram V E hV v ι₀).obj j) :=
-  (size_spec_boundedPresRing_le ι₀ j.1.1).trans_lt V.left.property
+  (size_spec_boundedPresRing_le ι₀ j.val.1).trans_lt V.left.property
 
 /-- A member of the bounded family, as an object of the site. -/
 abbrev shStage (j : EtaleNeighborhoodBounded E hV v ι₀) : BigFppfOver B S hS :=
@@ -171,7 +171,7 @@ theorem shStageFunctor_map_comp_shStageHom {j j' : EtaleNeighborhoodBounded E hV
 theorem etale_toScheme_map_shStageHom (j : EtaleNeighborhoodBounded E hV v ι₀) :
     Etale ((BigFppfOver.toScheme B S hS).map (shStageHom V E hV v ι₀ j)) :=
   show Etale (shSchemeProj V E hV v ι₀ j) from
-    ((etaleNeighborhoodBoundedFunctor E hV v ι₀).obj j).1.property
+    ((etaleNeighborhoodBoundedFunctor E hV v ι₀).obj j).obj.property
 
 example : (strictHenselizationBoundedCone E hV v ι₀).pt =
     _root_.AlgebraicGeometry.strictHenselization E _ hV v := rfl
@@ -344,7 +344,7 @@ private theorem siteLimitBound_shStageFunctor (V : BigFppfOver B S hS) (E : BigE
     power_lt_of_isStrongPrelimit B.aleph0_lt_cutoff B.cutoff_isStrongPrelimit
       (max_aleph0_mk_lt_cutoff V ι₀) (max_aleph0_mk_lt_cutoff V ι₀),
     mk_hom_etaleNeighborhoodBounded_le E hV v ι₀,
-    _, V.left.property, fun j ↦ size_spec_boundedPresRing_le ι₀ j.1.1⟩)
+    _, V.left.property, fun j ↦ size_spec_boundedPresRing_le ι₀ j.val.1⟩)
 
 /-- **The strict henselization of an object of the site at a geometric point lies in the site**,
 provided the field of the point does: it is the limit of the bounded family of affine étale
@@ -362,9 +362,9 @@ theorem contains_strictHenselization (V : BigFppfOver B S hS) (E : BigEtaleSite.
   rw [BigFppfSite.Contains, ← hpt]
   exact Scheme.size_lt_of_isLimit_of_isAffine_of_size_le B.aleph0_lt_cutoff
     (shSchemeDiagram V E hV v ι₀)
-    (fun j ↦ inferInstanceAs (IsAffine (Spec (boundedPresRing j.1.1))))
+    (fun j ↦ inferInstanceAs (IsAffine (Spec (boundedPresRing j.val.1))))
     (mk_etaleNeighborhoodBounded_lt V E hV v hv ι₀) V.left.property
-    (fun j ↦ size_spec_boundedPresRing_le ι₀ j.1.1)
+    (fun j ↦ size_spec_boundedPresRing_le ι₀ j.val.1)
     (strictHenselizationBoundedConeIsLimit E hV s₀ hs₀)
 
 /-- **The strict henselization of an étale chart is the limit, inside the site, of a bounded
@@ -403,7 +403,7 @@ theorem exists_affineLimitPresentation_strictHenselization
   refine ⟨{ J := EtaleNeighborhoodBounded E hV v ι₀
             stage := shStageFunctor V E hV v ι₀
             bound := siteLimitBound_shStageFunctor V E hV v hv ι₀
-            isAffine := fun j ↦ inferInstanceAs (IsAffine (Spec (boundedPresRing j.1.1)))
+            isAffine := fun j ↦ inferInstanceAs (IsAffine (Spec (boundedPresRing j.val.1)))
             proj := shStageConeProj V E hV v ι₀ ψ e' he'
             proj_comp := shStageConeProj_comp_map V E hV v ι₀ ψ e' he'
             base := fun j ↦ yoneda.map (shStageHom V E hV v ι₀ j) ≫ a

@@ -54,7 +54,7 @@ weaker hypotheses: `AlgebraicGeometry.annihilatorIdeal` builds the same ideal sh
 and so asks for a coherent module on a locally Noetherian scheme. -/
 @[sga "4 XVII 6.3.4"]
 noncomputable def annihilatorIdeal' (F : X.Modules) : X.IdealSheafData :=
-  Scheme.IdealSheafData.ofIdeals fun U => Module.annihilator Γ(X, U.1) Γ(F, U.1)
+  Scheme.IdealSheafData.ofIdeals fun U => Module.annihilator Γ(X, U.val) Γ(F, U.val)
 
 /-- Annihilators of finite modules commute with localization: the extension of the annihilator
 of `M` along a localization `R → A` is the annihilator of the localized module. -/
@@ -70,22 +70,23 @@ private theorem annihilator_map_of_isLocalizedModule (R A M N : Type*) [CommRing
 passage to a basic open, so they assemble into an ideal sheaf. -/
 private noncomputable def annihilatorIdealData (F : X.Modules) [F.IsQuasicoherent]
     [F.IsFiniteType] : X.IdealSheafData where
-  ideal U := Module.annihilator Γ(X, U.1) Γ(F, U.1)
+  ideal U := Module.annihilator Γ(X, U.val) Γ(F, U.val)
   map_ideal_basicOpen U f := by
-    let R := Γ(X, U.1)
+    let R := Γ(X, U.val)
     let A := Γ(X, X.basicOpen f)
-    let M := Γ(F, U.1)
+    let M := Γ(F, U.val)
     let N := Γ(F, X.basicOpen f)
     let ρ := (X.presheaf.map (homOfLE (X.basicOpen_le f)).op).hom
-    let : Module.Finite R M := Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.2
+    let : Module.Finite R M := Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.property
     let : IsLocalization (Submonoid.powers f) A :=
-      AlgebraicGeometry.isLocalization_basicOpen_of_qcqs U.2.isCompact U.2.isQuasiSeparated f
+      AlgebraicGeometry.isLocalization_basicOpen_of_qcqs U.property.isCompact
+        U.property.isQuasiSeparated f
     let : Module.Flat R A := IsLocalization.flat A (Submonoid.powers f)
     let : Algebra R A := ρ.toAlgebra
     let : Module R N := Module.compHom (R := A) (S := R) N ρ
     let : IsScalarTower R A N := IsScalarTower.of_algebraMap_smul fun _ _ => rfl
     have hloc := AlgebraicGeometry.isLocalizedModule_restriction_basicOpen_of_qcqs F
-      U.2.isCompact U.2.isQuasiSeparated f
+      U.property.isCompact U.property.isQuasiSeparated f
     let : IsLocalizedModule (Submonoid.powers f)
         (AlgebraicGeometry.Scheme.Modules.restrictionLinearMap F
           (homOfLE (X.basicOpen_le f))) := hloc
@@ -100,7 +101,7 @@ private noncomputable def annihilatorIdealData (F : X.Modules) [F.IsQuasicoheren
 sections.** -/
 theorem annihilatorIdeal_ideal (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteType]
     (U : X.affineOpens) :
-    (annihilatorIdeal' F).ideal U = Module.annihilator Γ(X, U.1) Γ(F, U.1) := by
+    (annihilatorIdeal' F).ideal U = Module.annihilator Γ(X, U.val) Γ(F, U.val) := by
   have h : annihilatorIdeal' F = annihilatorIdealData F := by
     simpa [annihilatorIdeal', annihilatorIdealData] using
       (Scheme.IdealSheafData.ofIdeals_ideal (annihilatorIdealData F))
@@ -110,16 +111,16 @@ theorem annihilatorIdeal_ideal (F : X.Modules) [F.IsQuasicoherent] [F.IsFiniteTy
 /-- On an affine open, a point lies in the zero locus of the annihilator exactly when the
 corresponding prime lies in the support of the module of sections. -/
 private lemma zeroLocus_annihilator_iff_moduleSupport (F : X.Modules) [F.IsQuasicoherent]
-    [F.IsFiniteType] (U : X.affineOpens) {x : X} (hxU : x ∈ U.1) :
-    x ∈ X.zeroLocus (U := U.1) (Module.annihilator Γ(X, U.1) Γ(F, U.1)) ↔
-      U.2.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.1) Γ(F, U.1) := by
+    [F.IsFiniteType] (U : X.affineOpens) {x : X} (hxU : x ∈ U.val) :
+    x ∈ X.zeroLocus (U := U.val) (Module.annihilator Γ(X, U.val) Γ(F, U.val)) ↔
+      U.property.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U.val) Γ(F, U.val) := by
   classical
-  let : Module.Finite Γ(X, U.1) Γ(F, U.1) :=
-    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.2
-  set p := U.2.primeIdealOf ⟨x, hxU⟩ with hp
-  have hpoint : U.2.fromSpec p = x := U.2.fromSpec_primeIdealOf ⟨x, hxU⟩
-  have hbasic (s : Γ(X, U.1)) : x ∈ X.basicOpen s ↔ p ∈ PrimeSpectrum.basicOpen s := by
-    rw [← hpoint, ← U.2.fromSpec_preimage_basicOpen s]
+  let : Module.Finite Γ(X, U.val) Γ(F, U.val) :=
+    Stacks.AlgebraicGeometry.CoherentFinite.finite_sections F U.property
+  set p := U.property.primeIdealOf ⟨x, hxU⟩ with hp
+  have hpoint : U.property.fromSpec p = x := U.property.fromSpec_primeIdealOf ⟨x, hxU⟩
+  have hbasic (s : Γ(X, U.val)) : x ∈ X.basicOpen s ↔ p ∈ PrimeSpectrum.basicOpen s := by
+    rw [← hpoint, ← U.property.fromSpec_preimage_basicOpen s]
     rfl
   rw [Scheme.mem_zeroLocus_iff, Module.support_eq_zeroLocus, PrimeSpectrum.mem_zeroLocus]
   simp only [SetLike.mem_coe, Set.subset_def]
@@ -142,10 +143,10 @@ theorem supp_eq_annihilatorIdeal_support (F : X.Modules) [F.IsQuasicoherent] [F.
   let U' : X.affineOpens := ⟨U, hU⟩
   have hSupp : (SheafOfModules.moduleSheafOfModules F).supp = SheafOfModules.supp F :=
     SheafOfModules.supp_eq_moduleSheaf_supp F
-  have hsec : U'.2.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U'.1) Γ(F, U'.1) ↔
+  have hsec : U'.property.primeIdealOf ⟨x, hxU⟩ ∈ Module.support Γ(X, U'.val) Γ(F, U'.val) ↔
       x ∈ SheafOfModules.supp F :=
     (Scheme.Modules.mem_support_sections_iff_mem_supp F U' x hxU).trans (hSupp ▸ Iff.rfl)
-  show (x ∈ SheafOfModules.supp F) ↔ x ∈ (annihilatorIdeal' F).support
+  change (x ∈ SheafOfModules.supp F) ↔ x ∈ (annihilatorIdeal' F).support
   rw [(annihilatorIdeal' F).mem_support_iff_of_mem (U := U') hxU, annihilatorIdeal_ideal F U']
   exact hsec.symm.trans (zeroLocus_annihilator_iff_moduleSupport F U' hxU).symm
 

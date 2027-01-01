@@ -70,7 +70,7 @@ private theorem appTop_ΓSpecIso_inv_eq_zero_of_comp_specMap_eq {X : Scheme.{u}}
       ((Scheme.ΓSpecIso (CommRingCat.of R)).inv x) =
         (Scheme.ΓSpecIso (CommRingCat.of R')).inv (q x) :=
     (congrArg (fun f => f.hom x) (Scheme.ΓSpecIso_inv_naturality (CommRingCat.ofHom q))).symm
-  show g.appTop ((Spec.map (CommRingCat.ofHom q)).appTop
+  change g.appTop ((Spec.map (CommRingCat.ofHom q)).appTop
     ((Scheme.ΓSpecIso (CommRingCat.of R)).inv x)) = 0
   rw [key, RingHom.mem_ker.1 hx, map_zero]
   exact g.appTop.hom.map_zero
@@ -120,14 +120,14 @@ theorem exists_lift_iff_ker_le_of_stage {F Q V : FppfSheaf B S hS} {ι : F ⟶ Q
         formalSpectrumStageInclusion D J ≫ eV.inv ≫ b) ↔
       ∀ x ∈ RingHom.ker φ.toRingHom,
         ((BigFppfOver.toScheme B S hS).map v).appTop
-          ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ J.1))).inv (Ideal.Quotient.mk J.1 x)) = 0 := by
+          ((Scheme.ΓSpecIso (CommRingCat.of (A ⧸ J.val))).inv (Ideal.Quotient.mk J.val x)) = 0 := by
   let Y := Sheaf.sheafifiedYoneda (BigFppfOver.topology B S hS)
   have hsurj : Function.Surjective φ.toRingHom :=
     surjective_of_isClosedImmersion_chart B S hS hι hsq hAa hCa hAw eU eV φ hφ
   obtain ⟨K, hK, hJK, sqst⟩ := isPullback_formalSpectrumMap_stage_of_isTaut B S hS hAw
     (Rig.weaklyAdmissible_of_isAdicRing hCa) D E φ
     (isClosedImmersion_formalSpectrumMap_and_isTaut B S hS hι hsq hAa hCa hAw eU eV φ hφ).2 J
-  have hKeq : K.1 = J.1.map φ.toRingHom := by rw [hK, Ideal.closure_eq_of_isAdicRing hCa]
+  have hKeq : K.val = J.val.map φ.toRingHom := by rw [hK, Ideal.closure_eq_of_isAdicRing hCa]
   let st := φ.stageMap J K hJK
   have hU : eU.hom ≫ formalSpectrumMap hAw φ = t ≫ eV.hom := by
     rw [hφ]
@@ -146,15 +146,15 @@ theorem exists_lift_iff_ker_le_of_stage {F Q V : FppfSheaf B S hS} {ι : F ⟶ Q
     have hn₀ : n₀ ≫ (BigAffineFppf.inclusion B S hS).map st = v :=
       (Sheaf.fullyFaithfulSheafifiedYoneda (BigFppfOver.topology B S hS)).map_injective (by
         rw [Functor.map_comp]
-        show Y.map n₀ ≫ _ = _
+        change Y.map n₀ ≫ _ = _
         rw [hn₀']
         exact sqst.lift_snd _ _ _)
     exact fun x hx => appTop_ΓSpecIso_inv_eq_zero_of_comp_specMap_eq
-      (Ideal.quotientMap K.1 φ.toRingHom hJK) ((BigFppfOver.toScheme B S hS).map n₀)
+      (Ideal.quotientMap K.val φ.toRingHom hJK) ((BigFppfOver.toScheme B S hS).map n₀)
       (by rw [← hn₀]; rfl)
       (by rw [RingHom.mem_ker, Ideal.quotientMap_mk, RingHom.mem_ker.1 hx, map_zero])
   · intro hker
-    obtain ⟨g, hg⟩ := exists_comp_specMap_eq_of_ker_le (Ideal.quotientMap K.1 φ.toRingHom hJK)
+    obtain ⟨g, hg⟩ := exists_comp_specMap_eq_of_ker_le (Ideal.quotientMap K.val φ.toRingHom hJK)
       (Ideal.quotientMap_surjective hsurj) ((BigFppfOver.toScheme B S hS).map v)
       (Ideal.ker_quotientMap_le_of_eq_map hsurj hKeq hJK _ hker)
     let n₀ : T ⟶ (BigAffineFppf.inclusion B S hS).obj (E.stage K) :=

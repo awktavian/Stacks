@@ -56,9 +56,9 @@ namespace AlgebraicGeometry.LocallyTopologicallyRingedSpace.IdealSheaf
 /-- Restricting twice is restricting once. -/
 theorem presheaf_map_homOfLE_apply_apply {X : LTRS.{u}} {U V T : Opens X} (h₁ : V ≤ U)
     (h₂ : T ≤ V) (s : (X.presheaf.obj (op U)).α) :
-    (X.presheaf.map (homOfLE h₂).op).1 ((X.presheaf.map (homOfLE h₁).op).1 s) =
-      (X.presheaf.map (homOfLE (h₂.trans h₁)).op).1 s := by
-  show (X.presheaf.map (homOfLE h₁).op ≫ X.presheaf.map (homOfLE h₂).op).1 s = _
+    (X.presheaf.map (homOfLE h₂).op).val ((X.presheaf.map (homOfLE h₁).op).val s) =
+      (X.presheaf.map (homOfLE (h₂.trans h₁)).op).val s := by
+  change (X.presheaf.map (homOfLE h₁).op ≫ X.presheaf.map (homOfLE h₂).op).val s = _
   rw [← X.presheaf.map_comp]
   rfl
 
@@ -70,7 +70,7 @@ variable {X : LTRS.{u}} {ι : Type*} (D : ι → Opens X) (m : X → ι)
 neighbourhood `D (m x)` of every point `x ∈ U` lies in `K (m x)`. -/
 noncomputable def ofMinimalOpens : IdealSheaf X where
   ideal U := ⨅ (x : X) (hx : x ∈ U),
-    Ideal.comap (X.presheaf.map (homOfLE (hmin x U hx)).op).1 (K (m x))
+    Ideal.comap (X.presheaf.map (homOfLE (hmin x U hx)).op).val (K (m x))
   map_mem := by
     intro U V h s hs
     simp only [Submodule.mem_iInf, Ideal.mem_comap] at hs ⊢
@@ -90,13 +90,13 @@ noncomputable def ofMinimalOpens : IdealSheaf X where
 restriction to `D (m x)` lies in `K (m x)`. -/
 theorem mem_ofMinimalOpens {U : Opens X} {s : (X.presheaf.obj (op U)).α} :
     s ∈ (ofMinimalOpens D m hmin K).ideal U ↔
-      ∀ (x : X) (hx : x ∈ U), (X.presheaf.map (homOfLE (hmin x U hx)).op).1 s ∈ K (m x) := by
+      ∀ (x : X) (hx : x ∈ U), (X.presheaf.map (homOfLE (hmin x U hx)).op).val s ∈ K (m x) := by
   simp only [ofMinimalOpens, Submodule.mem_iInf, Ideal.mem_comap]
 
 /-- Over a smallest neighbourhood `D (m x₀)` the sections of `ofMinimalOpens` are `K (m x₀)`,
 when the ideals are compatible with restriction. -/
 theorem ofMinimalOpens_ideal
-    (hK : ∀ i j (h : D j ≤ D i), Ideal.map (X.presheaf.map (homOfLE h).op).1 (K i) ≤ K j)
+    (hK : ∀ i j (h : D j ≤ D i), Ideal.map (X.presheaf.map (homOfLE h).op).val (K i) ≤ K j)
     (x₀ : X) (hx₀ : x₀ ∈ D (m x₀)) :
     (ofMinimalOpens D m hmin K).ideal (D (m x₀)) = K (m x₀) := by
   ext s
@@ -113,7 +113,7 @@ quasi-compact opens. -/
 theorem isFundamentalSystemOfIdealsOfDefinitionOn_ofMinimalOpens
     (hmem : ∀ x : X, x ∈ D (m x))
     (K : ℕ → ∀ i, Ideal (X.presheaf.obj (op (D i))).α)
-    (hK : ∀ l i j (h : D j ≤ D i), Ideal.map (X.presheaf.map (homOfLE h).op).1 (K l i) ≤ K l j)
+    (hK : ∀ l i j (h : D j ≤ D i), Ideal.map (X.presheaf.map (homOfLE h).op).val (K l i) ≤ K l j)
     (hanti : ∀ l l' i, l ≤ l' → K l' i ≤ K l i)
     (hdef : ∀ l i, TopologicalRing.IsIdealOfDefinition (K l i))
     (hbasis : ∀ i, ∀ N ∈ nhds (0 : (X.presheaf.obj (op (D i))).α), ∃ l, (K l i : Set _) ⊆ N) :

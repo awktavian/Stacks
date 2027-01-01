@@ -375,7 +375,7 @@ theorem geometricGenus_specialFiberComponentToSpec (Z : irreducibleComponents S.
     congr 1
     refine SetLike.coe_injective ?_
     rw [Scheme.Hom.support_ker, range_specialFiberComponentι]
-    exact (isClosed_of_mem_irreducibleComponents _ Z.2).closure_eq
+    exact (isClosed_of_mem_irreducibleComponents _ Z.property).closure_eq
   obtain ⟨ψ, _, hψ⟩ := exists_isIso_comp_subschemeι_eq (S.specialFiberComponentι Z)
     (irreducibleComponentIdeal Z) hker
   have h : S.specialFiberComponentToSpec Z =
@@ -397,7 +397,7 @@ theorem geometricGenus_specialFiberToSpec_eq_sum :
 `k` (Tag 0CE8 (2)). -/
 theorem specialFiberComponentWeight_eq_one_of_isRationalPoint
     (Z : irreducibleComponents S.specialFiber) (x : S.specialFiber)
-    (hx : IsRationalPoint S.specialFiberToSpec x) (hxZ : x ∈ Z.1) :
+    (hx : IsRationalPoint S.specialFiberToSpec x) (hxZ : x ∈ Z.val) :
     S.specialFiberComponentWeight Z = 1 := by
   have hiso := S.isIso_globalSections_specialFiberComponent_of_isRationalPoint Z x hx hxZ
   let : Algebra S.k Γ((S.specialFiberComponentIdeal Z).subscheme, ⊤) :=

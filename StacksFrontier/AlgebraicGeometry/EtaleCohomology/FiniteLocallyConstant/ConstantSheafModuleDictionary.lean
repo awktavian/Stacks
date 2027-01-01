@@ -108,14 +108,14 @@ represented by a finite disjoint union of copies of `X`, which is Stacks 03RV fo
 constant sheaf, and a sheaf represented by a finite object of the small étale site is finite
 locally constant. -/
 public theorem isFiniteLocallyConstant_constantSheafType (E : Type (u + 1)) [Finite E] :
-    IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2)
-      ((constantSheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))).obj E) :=
+    IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property)
+      ((constantSheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))).obj E) :=
   Stacks.EtaleCohomology.isFiniteLocallyConstant_of_finiteEtaleRepresentable B X _
-    (Stacks.EtaleCohomology.exists_finiteEtaleRepresentable_constantSheaf B X.2 E)
+    (Stacks.EtaleCohomology.exists_finiteEtaleRepresentable_constantSheaf B X.property E)
 
 section SetsOfConstant
 
-variable [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
 
 /-- **Stacks Project, Tag 0DV5 (1) on a trivializable sheaf of sets: the action.** The finite
 continuous `π₁(X, x)`-set attached to a finite locally constant sheaf of sets which is isomorphic
@@ -126,17 +126,17 @@ value is taken in the universe of the schemes, transported along the isomorphism
 is matched with a `ULift` of a `Fin n` in that universe. -/
 public theorem rho_eq_one_finiteLocallyConstantSetsEquivalence_of_constant
     (F : FiniteLocallyConstantSheaf B X) (E : Type (u + 1)) [Finite E]
-    (e : (constantSheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))).obj E ≅ F.obj)
-    (σ : EtaleFundamentalGroup X.1 x) :
+    (e : (constantSheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))).obj E ≅ F.obj)
+    (σ : EtaleFundamentalGroup X.obj x) :
     ((finiteLocallyConstantSetsEquivalence B X x).functor.obj F).obj.ρ σ = 1 := by
   obtain ⟨n, ⟨e₀⟩⟩ := Finite.exists_equiv_fin E
   refine contAction_rho_eq_one_of_iso
     ((finiteLocallyConstantSetsEquivalence B X x).functor.mapIso
       (ObjectProperty.isoMk
-        (P := fun G : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ↦
-          IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) G)
+        (P := fun G : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ↦
+          IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) G)
         (X := constantSheafFiniteLocallyConstant B X (ULift.{u} (Fin n))) (Y := F)
-        ((constantSheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))).mapIso
+        ((constantSheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))).mapIso
             (Equiv.toIso ((Equiv.ulift.trans Equiv.ulift).trans e₀.symm)) ≪≫ e)))
     (fun τ ↦ rho_eq_one_finiteLocallyConstantSetsEquivalence_constantSheaf B X _ x τ) σ
 
@@ -145,16 +145,16 @@ finite continuous `π₁(X, x)`-set attached to a finite locally constant sheaf 
 isomorphic to the constant sheaf on a finite set `E` has `E` as its underlying set. -/
 public def finiteLocallyConstantSetsEquivalenceEquivOfConstant
     (F : FiniteLocallyConstantSheaf B X) (E : Type (u + 1)) [Finite E]
-    (e : (constantSheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))).obj E ≅ F.obj) :
+    (e : (constantSheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))).obj E ≅ F.obj) :
     ToType ((finiteLocallyConstantSetsEquivalence B X x).functor.obj F).obj.V ≃ E :=
   (FintypeCat.equivEquivIso.symm (contActionIsoV
       ((finiteLocallyConstantSetsEquivalence B X x).functor.mapIso
         (ObjectProperty.isoMk
-          (P := fun G : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ↦
-            IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) G)
+          (P := fun G : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ↦
+            IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) G)
           (X := constantSheafFiniteLocallyConstant B X (ULift.{u} (Fin (Nat.card E))))
           (Y := F)
-          ((constantSheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))).mapIso
+          ((constantSheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))).mapIso
               (Equiv.toIso ((Equiv.ulift.trans Equiv.ulift).trans
                 (Finite.equivFin E).symm)) ≪≫ e))))).symm.trans
     ((finiteLocallyConstantSetsEquivalenceConstantSheafEquiv B X
@@ -176,13 +176,13 @@ forgetful functor is `Stacks.ConstantSheaf.preservesSheafification_forget_module
 module universe. -/
 @[sga "4 II 6.4" "special case"]
 public def constantSheafModuleForgetIso (M : ModuleCat.{u + 1} Λ) :
-    (sheafCompose (SmallEtale.topology B X.1 X.2) (forget (ModuleCat.{u + 1} Λ))).obj
-        ((constantSheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)).obj M) ≅
-      (constantSheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))).obj (ToType M) :=
-  letI : (SmallEtale.topology B X.1 X.2).PreservesSheafification
+    (sheafCompose (SmallEtale.topology B X.obj X.property) (forget (ModuleCat.{u + 1} Λ))).obj
+        ((constantSheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)).obj M) ≅
+      (constantSheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))).obj (ToType M) :=
+  letI : (SmallEtale.topology B X.obj X.property).PreservesSheafification
       (forget (ModuleCat.{u + 1} Λ)) :=
     preservesSheafification_forget_moduleCat.{u, u + 1, u + 1} _ Λ
-  (constantCommuteCompose (SmallEtale.topology B X.1 X.2)
+  (constantCommuteCompose (SmallEtale.topology B X.obj X.property)
     (forget (ModuleCat.{u + 1} Λ))).app M
 
 /-- **The same identification, read through the two forgetful functors the dictionary passes
@@ -191,13 +191,13 @@ groups and then to sets; the two steps compose to the forgetful functor to sets 
 `Stacks.ConstantSheaf.sheafCompose_forget₂_forget`, so
 `AlgebraicGeometry.constantSheafModuleForgetIso` is the identification in that spelling too. -/
 public def constantSheafModuleForget₂ForgetIso (M : ModuleCat.{u + 1} Λ) :
-    (constantSheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1))).obj (ToType M) ≅
-      (sheafCompose (SmallEtale.topology B X.1 X.2) (forget AddCommGrpCat.{u + 1})).obj
-        ((sheafCompose (SmallEtale.topology B X.1 X.2)
+    (constantSheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1))).obj (ToType M) ≅
+      (sheafCompose (SmallEtale.topology B X.obj X.property) (forget AddCommGrpCat.{u + 1})).obj
+        ((sheafCompose (SmallEtale.topology B X.obj X.property)
             (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})).obj
-          ((constantSheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)).obj M)) :=
+          ((constantSheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)).obj M)) :=
   (constantSheafModuleForgetIso B X Λ M).symm ≪≫
-    eqToIso (sheafCompose_forget₂_forget (SmallEtale.topology B X.1 X.2) Λ _).symm
+    eqToIso (sheafCompose_forget₂_forget (SmallEtale.topology B X.obj X.property) Λ _).symm
 
 variable [Finite Λ]
 
@@ -207,18 +207,18 @@ underlying it, `Stacks.ConstantSheaf.isFiniteLocallyConstant_moduleSheaf_of_forg
 constant sheaf that is the constant sheaf on a finite set. -/
 public theorem isFiniteLocallyConstant_constantSheafModule (M : ModuleCat.{u + 1} Λ)
     [Finite (ToType M)] :
-    IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2)
-      ((constantSheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)).obj M) :=
+    IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property)
+      ((constantSheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)).obj M) :=
   isFiniteLocallyConstant_moduleSheaf_of_forget _ Λ _
     (ObjectProperty.prop_of_iso
-      (P := fun F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ↦
-        IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F)
+      (P := fun F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ↦
+        IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F)
       (constantSheafModuleForgetIso B X Λ M).symm
       (isFiniteLocallyConstant_constantSheafType B X (ToType M)))
 
 section Dictionary
 
-variable [ConnectedSpace X.1] (x : GeometricPoint X.1)
+variable [ConnectedSpace X.obj] (x : GeometricPoint X.obj)
 
 /-- The constant sheaf of `Λ`-modules on a finite `Λ`-module, as an object of the left-hand side
 of Stacks 0DV5 (3). Over a finite ring Tag 03RW's condition is finite local constancy,
@@ -226,9 +226,9 @@ of Stacks 0DV5 (3). Over a finite ring Tag 03RW's condition is finite local cons
 public def constantSheafFiniteTypeLocallyConstantModule (M : ModuleCat.{u + 1} Λ)
     [Finite (ToType M)] :
     ObjectProperty.FullSubcategory
-      (fun F : Sheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ) ↦
-        IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.1 X.2) F) :=
-  ⟨(constantSheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)).obj M, by
+      (fun F : Sheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ) ↦
+        IsFiniteTypeLocallyConstant Λ (SmallEtale.topology B X.obj X.property) F) :=
+  ⟨(constantSheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)).obj M, by
     rw [congrFun (isFiniteTypeLocallyConstant_eq_isFiniteLocallyConstant B X Λ)]
     exact isFiniteLocallyConstant_constantSheafModule B X Λ M⟩
 
@@ -236,13 +236,13 @@ public def constantSheafFiniteTypeLocallyConstantModule (M : ModuleCat.{u + 1} �
 through, as a finite locally constant sheaf of sets. -/
 public def constantSheafModuleUnderlyingFiniteLocallyConstant (M : ModuleCat.{u + 1} Λ)
     [Finite (ToType M)] : FiniteLocallyConstantSheaf B X :=
-  ⟨(sheafCompose (SmallEtale.topology B X.1 X.2) (forget AddCommGrpCat.{u + 1})).obj
-      ((sheafCompose (SmallEtale.topology B X.1 X.2)
+  ⟨(sheafCompose (SmallEtale.topology B X.obj X.property) (forget AddCommGrpCat.{u + 1})).obj
+      ((sheafCompose (SmallEtale.topology B X.obj X.property)
           (forget₂ (ModuleCat.{u + 1} Λ) AddCommGrpCat.{u + 1})).obj
-        ((constantSheaf (SmallEtale.topology B X.1 X.2) (ModuleCat.{u + 1} Λ)).obj M)),
+        ((constantSheaf (SmallEtale.topology B X.obj X.property) (ModuleCat.{u + 1} Λ)).obj M)),
     ObjectProperty.prop_of_iso
-      (P := fun F : Sheaf (SmallEtale.topology B X.1 X.2) (Type (u + 1)) ↦
-        IsFiniteLocallyConstant (SmallEtale.topology B X.1 X.2) F)
+      (P := fun F : Sheaf (SmallEtale.topology B X.obj X.property) (Type (u + 1)) ↦
+        IsFiniteLocallyConstant (SmallEtale.topology B X.obj X.property) F)
       (constantSheafModuleForget₂ForgetIso B X Λ M)
       (isFiniteLocallyConstant_constantSheafType B X (ToType M))⟩
 
@@ -257,15 +257,14 @@ underlying data. So this is
 sheaf of sets, which `AlgebraicGeometry.constantSheafModuleForget₂ForgetIso` identifies with the
 constant sheaf on the underlying set of the module. -/
 public theorem rho_eq_one_finiteTypeLocallyConstantModuleSheafEquivalence_constantSheaf
-    (M : ModuleCat.{u + 1} Λ) [Finite (ToType M)] (σ : EtaleFundamentalGroup X.1 x) :
+    (M : ModuleCat.{u + 1} Λ) [Finite (ToType M)] (σ : EtaleFundamentalGroup X.obj x) :
     ((finiteTypeLocallyConstantModuleSheafEquivalence B X x Λ).functor.obj
       (constantSheafFiniteTypeLocallyConstantModule B X Λ M)).obj.obj.obj.ρ σ = 1 := by
-  apply ModuleCat.hom_ext
-  ext v
-  exact ConcreteCategory.congr_hom
+  refine End.ext (ModuleCat.hom_ext (LinearMap.ext fun v ↦ ?_))
+  exact ConcreteCategory.congr_hom (congrArg End.asHom
     (rho_eq_one_finiteLocallyConstantSetsEquivalence_of_constant B X x
       (constantSheafModuleUnderlyingFiniteLocallyConstant B X Λ M) (ToType M)
-      (constantSheafModuleForget₂ForgetIso B X Λ M) σ) v
+      (constantSheafModuleForget₂ForgetIso B X Λ M) σ)) v
 
 /-- **Stacks Project, Tag 0DV5 (3) on a constant sheaf of modules: the underlying set.** The
 finite `Λ`-module with a commuting continuous `π₁(X, x)`-action attached to the constant sheaf of

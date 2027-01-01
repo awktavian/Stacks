@@ -146,19 +146,19 @@ then
 theorem PrimeDivisor.rationalFunctionsToGenericTotalFractionRing_eq_mk'_neighborhoodSections
     [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    [IsAffine U.scheme.left.1] [IsReduced U.scheme.left.1] [IsLocallyNoetherian U.scheme.left.1]
-    (hCof : IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)))
-    (a : Γ(U.scheme.left.1, ⊤)) (b : (Γ(U.scheme.left.1, ⊤))⁰)
+    [IsAffine U.scheme.left.obj] [IsReduced U.scheme.left.obj] [IsLocallyNoetherian
+        U.scheme.left.obj]
+    (a : Γ(U.scheme.left.obj, ⊤)) (b : (Γ(U.scheme.left.obj, ⊤))⁰)
     (r : rationalFunctions B S hS hX)
     (hr : rationalFunctionsToTotalFractionRing B S hS hX U.scheme U.toSpace U.etale_toSpace r =
-      IsLocalization.mk' (FractionRing Γ(U.scheme.left.1, ⊤)) a b)
+      IsLocalization.mk' (FractionRing Γ(U.scheme.left.obj, ⊤)) a b)
     (hb : Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U
-        (b : Γ(U.scheme.left.1, ⊤)) ∈
+        (b : Γ(U.scheme.left.obj, ⊤)) ∈
       (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰) :
     Z.rationalFunctionsToGenericTotalFractionRing B S hS hX hdec hInt hN r =
       IsLocalization.mk' (Z.genericTotalFractionRing B S hS hX hdec)
         (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U a) ⟨_, hb⟩ := by
-  rw [← Z.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdec hInt hN U hCof r, hr,
+  rw [← Z.neighborhoodTotalFractionRingToGeneric_pullback_eq B S hS hX hdec hInt hN U r, hr,
     PrimeDivisor.neighborhoodTotalFractionRingToGeneric, IsLocalization.map_mk']
 
 /-- **The order of vanishing of a rational function along a prime divisor, as a difference of
@@ -175,12 +175,12 @@ vanishing of Stacks 0ENL. -/
 theorem PrimeDivisor.ord_eq_sub_natCast_ord_neighborhoodSections
     [IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hX hdec)]
     (U : ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X))
-    [IsAffine U.scheme.left.1] [IsReduced U.scheme.left.1] [IsLocallyNoetherian U.scheme.left.1]
-    (hCof : IsCofiltered (ElementaryEtaleNeighborhood B S hS X hX (Z.genericPoint B S hS X)))
-    (a : Γ(U.scheme.left.1, ⊤)) (b : (Γ(U.scheme.left.1, ⊤))⁰)
+    [IsAffine U.scheme.left.obj] [IsReduced U.scheme.left.obj] [IsLocallyNoetherian
+        U.scheme.left.obj]
+    (a : Γ(U.scheme.left.obj, ⊤)) (b : (Γ(U.scheme.left.obj, ⊤))⁰)
     (r : rationalFunctions B S hS hX)
     (hr : rationalFunctionsToTotalFractionRing B S hS hX U.scheme U.toSpace U.etale_toSpace r =
-      IsLocalization.mk' (FractionRing Γ(U.scheme.left.1, ⊤)) a b) :
+      IsLocalization.mk' (FractionRing Γ(U.scheme.left.obj, ⊤)) a b) :
     letI := Z.nontrivial_genericHenselianLocalRing B S hS hX hdec hInt hN
     letI := Z.isNoetherianRing_genericHenselianLocalRing B S hS hX hdec hInt hN
     letI := Z.krullDimLE_genericHenselianLocalRing B S hS hX hdec hInt hN
@@ -191,17 +191,17 @@ theorem PrimeDivisor.ord_eq_sub_natCast_ord_neighborhoodSections
             (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U a)).toNat : ℤ) -
           ((Ring.ord ↥(Z.genericHenselianLocalRing B S hS hX hdec)
             (Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U
-              (b : Γ(U.scheme.left.1, ⊤)))).toNat : ℤ) := by
+              (b : Γ(U.scheme.left.obj, ⊤)))).toNat : ℤ) := by
   let := Z.nontrivial_genericHenselianLocalRing B S hS hX hdec hInt hN
   let := Z.isNoetherianRing_genericHenselianLocalRing B S hS hX hdec hInt hN
   let := Z.krullDimLE_genericHenselianLocalRing B S hS hX hdec hInt hN
   intro hu
   have hbnz : Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U
-      (b : Γ(U.scheme.left.1, ⊤)) ∈ (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰ :=
+      (b : Γ(U.scheme.left.obj, ⊤)) ∈ (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰ :=
     Z.nonZeroDivisors_le_comap_neighborhoodSectionsToGenericHenselianLocalRing B S hS
-      hX hdec U hCof b.2
+      hX hdec U b.property
   have heq := Z.rationalFunctionsToGenericTotalFractionRing_eq_mk'_neighborhoodSections B S hS hX
-    hdec hInt hN U hCof a b r hr hbnz
+    hdec hInt hN U a b r hr hbnz
   have hanz : Z.neighborhoodSectionsToGenericHenselianLocalRing B S hS hX hdec U a ∈
       (↥(Z.genericHenselianLocalRing B S hS hX hdec))⁰ :=
     mem_nonZeroDivisors_of_isUnit_mk' (K := Z.genericTotalFractionRing B S hS hX hdec) _
@@ -228,18 +228,14 @@ integral, and let `Z` be a prime divisor of a decent, locally Noetherian `Y` wit
 `ξ`; `Y` is not assumed integral.  A rational function of `T` is read on the generic chart `V`
 of `Z`, which is flat over `T` by composition, and the resulting fraction of global sections of
 `𝒪_V` is pushed into `Q(𝒪^h_{Y, ξ})` along the map on total rings of fractions induced by the
-canonical map of Stacks 0EMY.  The cofilteredness that map needs is Stacks 0BGV in the form
-`ElementaryEtaleNeighborhood.isCofiltered_of_nonempty`, the generic chart itself witnessing
-nonemptiness. -/
+canonical map of Stacks 0EMY. -/
 def PrimeDivisor.rationalFunctionsToGenericTotalFractionRingOfFlat (f : Y ⟶ T)
     (hf : IsFlat B S hS f) :
     rationalFunctions B S hS hT →+* Z.genericTotalFractionRing B S hS hY hYdec :=
   letI := Z.isLocallyNoetherian_genericChart B S hS hY hYdec hYN
   letI : IsLocalRing ↥(Z.genericHenselianLocalRing B S hS hY hYdec) :=
     henselianLocalRing_isLocalRing B S hS Y hY (Z.genericPoint B S hS Y) hYdec
-  (Z.chartTotalFractionRingToGeneric B S hS hY hYdec
-      (ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS Y hY
-        (Z.genericPoint B S hS Y) ⟨Z.genericChart B S hS hY hYdec⟩)).comp
+  (Z.chartTotalFractionRingToGeneric B S hS hY hYdec).comp
     (rationalFunctionsToTotalFractionRingOfFlat B S hS hT hintT
       (Z.genericChart B S hS hY hYdec).scheme
       ((Z.genericChart B S hS hY hYdec).toSpace ≫ f)
@@ -254,10 +250,10 @@ of the images of two global sections of the generic chart.** If `s / t` presents
 `σ_V s / σ_V t`, `σ_V` being the canonical map of Stacks 0EMY on global sections of `V`. -/
 theorem PrimeDivisor.rationalFunctionsToGenericTotalFractionRingOfFlat_eq_mk' (f : Y ⟶ T)
     (hf : IsFlat B S hS f) (g : rationalFunctions B S hS hT)
-    (s : Γ((Z.genericChart B S hS hY hYdec).scheme.left.1, ⊤))
-    (t : (Γ((Z.genericChart B S hS hY hYdec).scheme.left.1, ⊤))⁰)
+    (s : Γ((Z.genericChart B S hS hY hYdec).scheme.left.obj, ⊤))
+    (t : (Γ((Z.genericChart B S hS hY hYdec).scheme.left.obj, ⊤))⁰)
     (hst : letI := Z.isLocallyNoetherian_genericChart B S hS hY hYdec hYN
-      IsLocalization.mk' (FractionRing Γ((Z.genericChart B S hS hY hYdec).scheme.left.1, ⊤)) s t =
+      IsLocalization.mk' (FractionRing Γ((Z.genericChart B S hS hY hYdec).scheme.left.obj, ⊤)) s t =
         rationalFunctionsToTotalFractionRingOfFlat B S hS hT hintT
           (Z.genericChart B S hS hY hYdec).scheme
           ((Z.genericChart B S hS hY hYdec).toSpace ≫ f)
@@ -266,7 +262,7 @@ theorem PrimeDivisor.rationalFunctionsToGenericTotalFractionRingOfFlat_eq_mk' (f
             (Z.genericChart B S hS hY hYdec).toSpace f
             (isFlat_of_isEtale B S hS (Z.genericChart B S hS hY hYdec).etale_toSpace) hf) g)
     (ht : Z.chartSectionsToGenericHenselianLocalRing B S hS hY hYdec
-        (t : Γ((Z.genericChart B S hS hY hYdec).scheme.left.1, ⊤)) ∈
+        (t : Γ((Z.genericChart B S hS hY hYdec).scheme.left.obj, ⊤)) ∈
       (↥(Z.genericHenselianLocalRing B S hS hY hYdec))⁰) :
     Z.rationalFunctionsToGenericTotalFractionRingOfFlat B S hS hY hYdec hYN hT hintT f hf g =
       IsLocalization.mk' (Z.genericTotalFractionRing B S hS hY hYdec)
@@ -288,8 +284,8 @@ section ComponentReading
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {Y T : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hY : IsAlgebraicSpace B S hS Y)
     (hYdec : IsDecentSpace B S hS Y) {y : points B S hS Y}
-    (V : ElementaryEtaleNeighborhood B S hS Y hY y) [IsAffine V.scheme.left.1]
-    [IsLocallyNoetherian V.scheme.left.1]
+    (V : ElementaryEtaleNeighborhood B S hS Y hY y) [IsAffine V.scheme.left.obj]
+    [IsLocallyNoetherian V.scheme.left.obj]
     (hT : IsAlgebraicSpace B S hS T) (hintT : IsIntegralSpace B S hS T)
 
 include hY hYdec in
@@ -311,10 +307,10 @@ reading of `g` on `V` alone.  That is what
 `exists_natCast_ord_sub_eq_finsum_components_mul_sections` needs of them — it takes two global
 sections of one chart and reads them on every component — and it is why this statement takes
 them as arguments rather than producing them. -/
-theorem rationalFunctionsToGenericTotalFractionRing_rationalFunctionMap_eq_mk'_neighborhoodSections_of_isFlat
+theorem rationalFunctionsToGenericTotalFractionRing_rationalFunctionMap_eq_mk'_sections_of_isFlat
     (f : Y ⟶ T) (hcVf : IsFlat B S hS (V.toSpace ≫ f)) (g : rationalFunctions B S hS hT)
-    (s : Γ(V.scheme.left.1, ⊤)) (t : (Γ(V.scheme.left.1, ⊤))⁰)
-    (hst : IsLocalization.mk' (FractionRing Γ(V.scheme.left.1, ⊤)) s t =
+    (s : Γ(V.scheme.left.obj, ⊤)) (t : (Γ(V.scheme.left.obj, ⊤))⁰)
+    (hst : IsLocalization.mk' (FractionRing Γ(V.scheme.left.obj, ⊤)) s t =
       rationalFunctionsToTotalFractionRingOfFlat B S hS hT hintT V.scheme (V.toSpace ≫ f) hcVf g)
     (W : IntegralClosedSubspace B S hS Y)
     (hWcomp : subspacePointSet B S hS Y W.subspace ∈ irreducibleComponents (points B S hS Y))
@@ -327,11 +323,11 @@ theorem rationalFunctionsToGenericTotalFractionRing_rationalFunctionMap_eq_mk'_n
       _root_.AlgebraicGeometry.Space.genericPoint B S hS hT hintT)
     (U : ElementaryEtaleNeighborhood B S hS W.subspace.toFunctor W.isClosedSubspace.1
       (Z'.genericPoint B S hS W.subspace.toFunctor))
-    (hUaff : IsAffine U.scheme.left.1) (j : U.scheme ⟶ V.scheme)
+    (hUaff : IsAffine U.scheme.left.obj) (j : U.scheme ⟶ V.scheme)
     (hsq : yoneda.map j ≫ V.toSpace = U.toSpace ≫ W.subspace.ι)
     (ht : Z'.neighborhoodSectionsToGenericHenselianLocalRing B S hS W.isClosedSubspace.1
         W.isIntegralSpace.isDecentSpace U
-        ((j.left.1.appTop).hom (t : Γ(V.scheme.left.1, ⊤))) ∈
+        ((j.left.hom.appTop).hom (t : Γ(V.scheme.left.obj, ⊤))) ∈
       (↥(Z'.genericHenselianLocalRing B S hS W.isClosedSubspace.1
         W.isIntegralSpace.isDecentSpace))⁰) :
     Z'.rationalFunctionsToGenericTotalFractionRing B S hS W.isClosedSubspace.1
@@ -341,7 +337,7 @@ theorem rationalFunctionsToGenericTotalFractionRing_rationalFunctionMap_eq_mk'_n
       IsLocalization.mk' (Z'.genericTotalFractionRing B S hS W.isClosedSubspace.1
           W.isIntegralSpace.isDecentSpace)
         (Z'.neighborhoodSectionsToGenericHenselianLocalRing B S hS W.isClosedSubspace.1
-          W.isIntegralSpace.isDecentSpace U ((j.left.1.appTop).hom s)) ⟨_, ht⟩ := by
+          W.isIntegralSpace.isDecentSpace U ((j.left.hom.appTop).hom s)) ⟨_, ht⟩ := by
   let := hUaff
   let := Z'.isReduced_chart B S hS W.isClosedSubspace.1 W.isIntegralSpace U
   let := Z'.isLocallyNoetherian_chart B S hS W.isClosedSubspace.1 hWN U
@@ -354,13 +350,11 @@ theorem rationalFunctionsToGenericTotalFractionRing_rationalFunctionMap_eq_mk'_n
   have hr := rationalFunctionsToTotalFractionRing_rationalFunctionMap_eq_mk'_of_isFlat_of_eq
     B S hS W.isClosedSubspace.1 hT W.isIntegralSpace hintT (W.subspace.ι ≫ f) hgen U.toSpace
     U.etale_toSpace (V.toSpace ≫ f) hcVf j (by rw [← Category.assoc, hsq, Category.assoc]) hnzd
-    g s t (hnzd t.2) hst
+    g s t (hnzd t.property) hst
   exact Z'.rationalFunctionsToGenericTotalFractionRing_eq_mk'_neighborhoodSections B S hS
     W.isClosedSubspace.1 W.isIntegralSpace.isDecentSpace W.isIntegralSpace hWN U
-    (ElementaryEtaleNeighborhood.isCofiltered_of_nonempty B S hS W.subspace.toFunctor
-      W.isClosedSubspace.1 (Z'.genericPoint B S hS W.subspace.toFunctor) ⟨U⟩)
-    ((j.left.1.appTop).hom s)
-    ⟨(j.left.1.appTop).hom (t : Γ(V.scheme.left.1, ⊤)), hnzd t.2⟩ _ hr ht
+    ((j.left.hom.appTop).hom s)
+    ⟨(j.left.hom.appTop).hom (t : Γ(V.scheme.left.obj, ⊤)), hnzd t.property⟩ _ hr ht
 
 end ComponentReading
 
@@ -387,7 +381,7 @@ theorem PrimeDivisor.subspacePointSet_genericComponentSubspace_mem_irreducibleCo
         (Z.genericComponentSubspace D Y hY hYdec i).subspace ∈
       irreducibleComponents (points D.site D.base D.base_mem Y) :=
   (subspacePointSet_integralClosedSubspaceOfComponent D.site D.base D.base_mem hY hYdec
-    i.1) ▸ i.1.2
+    i.val) ▸ i.val.property
 
 include hY hYg hYdec in
 /-- **The component clause of Stacks 0EQA and Stacks 0EQQ, at one prime divisor.** In
@@ -454,7 +448,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_ordRationalFunction
               (b : ↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY
                 hYdec))).toNat : ℤ) =
           ∑ᶠ i : Z.genericComponentIndex D Y hY hYdec,
-            irreducibleComponentMultiplicity D Y hY hYdec i.1 *
+            irreducibleComponentMultiplicity D Y hY hYdec i.val *
               ordRationalFunction D.site D.base D.base_mem
                 (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
                 (Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace
@@ -477,9 +471,6 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_ordRationalFunction
     henselianLocalRing_isLocalRing D.site D.base D.base_mem Y hY
       (Z.genericPoint D.site D.base D.base_mem Y) hYdec
   let := Z.isLocallyNoetherian_genericChart D.site D.base D.base_mem hY hYdec hYN
-  have hCof := ElementaryEtaleNeighborhood.isCofiltered_of_nonempty D.site D.base D.base_mem
-    Y hY (Z.genericPoint D.site D.base D.base_mem Y)
-    ⟨Z.genericChart D.site D.base D.base_mem hY hYdec⟩
   have hcVf : IsFlat D.site D.base D.base_mem
       ((Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace ≫ f) :=
     isFlat_comp D.site D.base D.base_mem (isAlgebraicSpace_yoneda D.site D.base D.base_mem
@@ -488,16 +479,16 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_ordRationalFunction
       (isFlat_of_isEtale D.site D.base D.base_mem
         (Z.genericChart D.site D.base D.base_mem hY hYdec).etale_toSpace) hf
   obtain ⟨⟨s, t⟩, hst⟩ := IsLocalization.mk'_surjective
-    (Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.1, ⊤))⁰
+    (Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.obj, ⊤))⁰
     (rationalFunctionsToTotalFractionRingOfFlat D.site D.base D.base_mem hTg.1 hintT
       (Z.genericChart D.site D.base D.base_mem hY hYdec).scheme
       ((Z.genericChart D.site D.base D.base_mem hY hYdec).toSpace ≫ f) hcVf
       (g : rationalFunctions D.site D.base D.base_mem hTg.1))
   have ht : Z.chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem hY hYdec
-      (t : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.1, ⊤)) ∈
+      (t : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.obj, ⊤)) ∈
       (↥(Z.genericHenselianLocalRing D.site D.base D.base_mem hY hYdec))⁰ :=
     Z.nonZeroDivisors_le_comap_chartSectionsToGenericHenselianLocalRing D.site D.base D.base_mem
-      hY hYdec hCof t.2
+      hY hYdec t.property
   have heqA := Z.rationalFunctionsToGenericTotalFractionRingOfFlat_eq_mk' D.site D.base
     D.base_mem hY hYdec hYN hTg.1 hintT f hf (g : rationalFunctions D.site D.base D.base_mem
       hTg.1) s t hst ht
@@ -509,7 +500,7 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_ordRationalFunction
         D.base_mem hY hYdec hYN hTg.1 hintT f hf))
   obtain ⟨Zc, hZc, U, j, hj, hsurj, hsq, haff, hnzs, hnzt, hadd⟩ :=
     exists_natCast_ord_sub_eq_finsum_components_mul_sections D Y hY sY hYg hYdec Z hdim s
-      (t : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.1, ⊤)) hs ht
+      (t : Γ((Z.genericChart D.site D.base D.base_mem hY hYdec).scheme.left.obj, ⊤)) hs ht
   have hmem := Z.subspacePointSet_genericComponentSubspace_mem_irreducibleComponents D Y hY hYdec
   have hWN := fun i => hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D
     ((Z.genericComponentSubspace D Y hY hYdec i).subspace.ι ≫ sY)
@@ -518,12 +509,12 @@ theorem exists_natCast_ord_sub_eq_finsum_components_mul_ordRationalFunction
     pointsMap_genericPoint_eq_genericPoint_irreducibleComponentSubspace_of_isFlat D sY hYg sT
       hTg hf hintT (Z.genericComponentSubspace D Y hY hYdec i) (hmem i)
   refine ⟨⟨_, hs⟩, ⟨_, ht⟩, Zc, hZc, heqA.symm, hadd.trans (finsum_congr fun i => ?_)⟩
-  refine congrArg (fun k : ℤ => irreducibleComponentMultiplicity D Y hY hYdec i.1 * k) ?_
+  refine congrArg (fun k : ℤ => irreducibleComponentMultiplicity D Y hY hYdec i.val * k) ?_
   refine (ordRationalFunction_eq_length_sub_length D.site D.base D.base_mem
     (Z.genericComponentSubspace D Y hY hYdec i).isClosedSubspace.1
     (Z.genericComponentSubspace D Y hY hYdec i).isIntegralSpace (hWN i) _
     (Zc i) ⟨_, hnzs i⟩ ⟨_, hnzt i⟩ ?_).symm
-  exact rationalFunctionsToGenericTotalFractionRing_rationalFunctionMap_eq_mk'_neighborhoodSections_of_isFlat
+  exact rationalFunctionsToGenericTotalFractionRing_rationalFunctionMap_eq_mk'_sections_of_isFlat
     D.site D.base D.base_mem hY hYdec (Z.genericChart D.site D.base D.base_mem hY hYdec)
     hTg.1 hintT f hcVf (g : rationalFunctions D.site D.base D.base_mem hTg.1) s t hst
     (Z.genericComponentSubspace D Y hY hYdec i) (hmem i) (hWN i) (Zc i) (hgen i)

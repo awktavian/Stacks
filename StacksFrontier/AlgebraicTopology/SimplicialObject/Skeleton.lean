@@ -205,11 +205,11 @@ private lemma mono_of_injOn_nonDegenerate {X Y : SSet.{u}} (f : X ⟶ Y)
   obtain ⟨m₁, g₁, _, y₁, rfl⟩ := X.exists_nonDegenerate x₁
   obtain ⟨m₂, g₂, _, y₂, rfl⟩ := X.exists_nonDegenerate x₂
   rw [NatTrans.naturality_apply, NatTrans.naturality_apply] at h
-  have hy₁ : f.app _ y₁.1 ∈ Y.nonDegenerate m₁ := h₁ _ y₁.2
-  have hy₂ : f.app _ y₂.1 ∈ Y.nonDegenerate m₂ := h₁ _ y₂.2
+  have hy₁ : f.app _ y₁.val ∈ Y.nonDegenerate m₁ := h₁ _ y₁.property
+  have hy₂ : f.app _ y₂.val ∈ Y.nonDegenerate m₂ := h₁ _ y₂.property
   obtain rfl : m₁ = m₂ := Y.unique_nonDegenerate_dim _ g₁ ⟨_, hy₁⟩ rfl g₂ ⟨_, hy₂⟩ h
   obtain rfl : g₁ = g₂ := Y.unique_nonDegenerate_map _ g₁ ⟨_, hy₁⟩ rfl g₂ ⟨_, hy₂⟩ h
-  obtain rfl : y₁ = y₂ := Subtype.ext (h₂ m₁ y₁.2 y₂.2
+  obtain rfl : y₁ = y₂ := Subtype.ext (h₂ m₁ y₁.property y₂.property
     (Subtype.ext_iff.mp (Y.unique_nonDegenerate_simplex _ g₁ ⟨_, hy₁⟩ rfl g₁ ⟨_, hy₂⟩ h)))
   rfl
 
@@ -249,11 +249,12 @@ private lemma range_eq_skeleton_of_bijective_le :
     obtain ⟨y, rfl⟩ := hx
     obtain ⟨k, φ, _, z, rfl⟩ := X.exists_nonDegenerate y
     rw [NatTrans.naturality_apply]
-    exact Subcomplex.map_mem _ φ.op (Y.mem_skeleton (f.app _ z.1) (Nat.lt_succ_of_le (hX z.2)))
+    exact Subcomplex.map_mem _ φ.op (Y.mem_skeleton (f.app _ z.val)
+        (Nat.lt_succ_of_le (hX z.property)))
   · rw [Subcomplex.le_iff_contains_nonDegenerate]
     intro d x hx
     exact (hf (Nat.lt_succ_iff.mp
-      ((Y.mem_skeleton_obj_iff_of_nonDegenerate x (n + 1)).mp hx))).surjective x.1
+      ((Y.mem_skeleton_obj_iff_of_nonDegenerate x (n + 1)).mp hx))).surjective x.val
 
 /-- If `f : X ⟶ Y` is bijective in every degree `≤ n` and every nondegenerate simplex of `X`
 has dimension `≤ n`, then `f` factors as an isomorphism from `X` onto the subcomplex
@@ -312,7 +313,7 @@ private lemma isPullback_lift_ι (hle : Subcomplex.range (B.ι ≫ f) ≤ A)
   refine ⟨rfl, fun _ _ ⟨_, hs⟩ ↦ Subtype.ext hs,
     fun y s hys ↦ ⟨⟨s, ?_⟩, Subtype.ext hys.symm, rfl⟩⟩
   rw [← hpre, Subcomplex.preimage_obj, Set.mem_preimage, ← hys]
-  exact y.2
+  exact y.property
 
 /-- **Attaching a simplicial set along the preimage of a subcomplex.** If `B` is the preimage of
 a subcomplex `A` of `X` under `f : Y ⟶ X`, if `A` and the image of `f` cover `X`, and if `f` is
@@ -432,10 +433,10 @@ private lemma le_skeleton_of_hasDimensionLT {V : SSet.{u}} (A : V.Subcomplex) (n
     [HasDimensionLT A n] : A ≤ V.skeleton n := by
   rw [le_iff_contains_nonDegenerate]
   intro m z hz
-  obtain ⟨w, hw⟩ : ∃ w : (A : SSet) _⦋m⦌, A.ι.app _ w = z.1 := ⟨⟨z.1, hz⟩, rfl⟩
+  obtain ⟨w, hw⟩ : ∃ w : (A : SSet) _⦋m⦌, A.ι.app _ w = z.val := ⟨⟨z.val, hz⟩, rfl⟩
   have hw' : w ∈ (A : SSet).nonDegenerate m := by
     rw [← nonDegenerate_iff_of_mono A.ι, hw]
-    exact z.2
+    exact z.property
   exact V.mem_skeleton _ (dim_lt_of_nonDegenerate (X := A) ⟨w, hw'⟩ n)
 
 /-- A subcomplex containing every nondegenerate simplex is everything. -/
@@ -445,7 +446,7 @@ private lemma eq_top_of_isEmpty_N {V : SSet.{u}} {U : V.Subcomplex} (h : IsEmpty
   rw [le_iff_contains_nonDegenerate]
   intro n x _
   by_contra hx
-  exact h.elim (N.mk x.1 x.2 hx)
+  exact h.elim (N.mk x.val x.property hx)
 
 /-- A nondegenerate simplex outside a subcomplex `B` is outside any smaller subcomplex `A`:
 this gives an injection `B.N → A.N` over the identity of `V.N`. -/
@@ -490,7 +491,7 @@ private lemma exists_filtration (k : ℕ) : ∀ {V : SSet.{u}} (U : V.Subcomplex
         rw [le_iff_contains_nonDegenerate]
         intro m z hz
         by_contra hzU
-        have h₁ : s.dim ≤ m := by simpa using hs (N.mk z.1 z.2 hzU)
+        have h₁ : s.dim ≤ m := by simpa using hs (N.mk z.val z.property hzU)
         rw [V.mem_skeleton_obj_iff_of_nonDegenerate z s.dim] at hz
         omega
       have hbd : range (∂Δ[s.dim].ι ≫ yonedaEquiv.symm s.simplex) ≤ U :=

@@ -50,7 +50,7 @@ theorem isEquivalence_pushforward_smallEtaleRingedToposHom (i : Z ⟶ Z')
     (smallEtaleRingedToposHom B S hS i).toToposHom.pushforward.IsEquivalence := by
   let _ := (smallBaseChange_isMorphismOfSites B S hS i hci.rep).toIsContinuous
   let _ := smallBaseChange_isDenseSubsite_of_surjective B S hS i hci hsurj
-  let _ : ∀ Y : (SmallEtale B S hS Z.1)ᵒᵖ,
+  let _ : ∀ Y : (SmallEtale B S hS Z.obj)ᵒᵖ,
       HasLimitsOfShape (StructuredArrow Y (smallBaseChange B S hS i hci.rep).op) (Type u) :=
     fun _ ↦ hasLimitsOfShape_of_essentiallySmall _ _
   exact Functor.isEquivalence_of_iso

@@ -186,8 +186,7 @@ lemma pushforwardCommRingFunctor_isEquivalence (hf : f.pushforward.IsEquivalence
       inferInstance
     have : IsIso ((sheafCompose K (forget CommRingCat.{ww'})).map
         ((commRingImageAdjunction f).unit.app R)) := by
-      rw [commRingImageAdjunction_unit_forget]
-      assumption
+      rwa [commRingImageAdjunction_unit_forget]
     isIso_of_reflects_iso _ (sheafCompose K (forget CommRingCat.{ww'}))
   have : ∀ R : Sheaf J CommRingCat.{ww},
       IsIso ((commRingImageAdjunction f).counit.app R) := fun R ↦
@@ -195,8 +194,7 @@ lemma pushforwardCommRingFunctor_isEquivalence (hf : f.pushforward.IsEquivalence
       inferInstance
     have : IsIso ((sheafCompose J (forget CommRingCat.{ww})).map
         ((commRingImageAdjunction f).counit.app R)) := by
-      rw [commRingImageAdjunction_counit_forget]
-      assumption
+      rwa [commRingImageAdjunction_counit_forget]
     isIso_of_reflects_iso _ (sheafCompose J (forget CommRingCat.{ww}))
   exact (commRingImageAdjunction f).toEquivalence.isEquivalence_inverse
 
@@ -210,7 +208,7 @@ open Stacks.Sheaves.ToposPushforward Stacks.Sheaves.ToposPullback
 
 universe v u w v' u' w'
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})]
   [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

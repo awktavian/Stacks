@@ -89,7 +89,7 @@ private theorem t1Space_fiber_of_integral {Y Z : Scheme.{u}} (g : Z ⟶ Y) [IsIn
   have : Ring.KrullDimLE 0 Γ(g.fiber y, ⊤) :=
     Stacks.SteinFactorization.krullDimLE_zero_of_isIntegral _ hint hR
   have : T1Space (Spec Γ(g.fiber y, ⊤)) :=
-    ⟨fun p ↦ (PrimeSpectrum.isClosed_singleton_iff_isMaximal p).2 p.2.isMaximal'⟩
+    ⟨fun p ↦ (PrimeSpectrum.isClosed_singleton_iff_isMaximal p).2 p.isPrime.isMaximal'⟩
   exact (g.fiber y).isoSpec.inv.homeomorph.t1Space
 
 /-! ### The scheme-level core -/

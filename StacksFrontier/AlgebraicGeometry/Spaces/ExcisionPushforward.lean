@@ -101,7 +101,7 @@ theorem isSheaf_natTransEqualizer {J : GrothendieckTopology C}
     Presieve.IsSheaf J (natTransEqualizer α β).toFunctor := by
   rw [Subfunctor.isSheaf_iff _ hF]
   intro A s hs
-  show α.app A s = β.app A s
+  change α.app A s = β.app A s
   refine hG _ hs (fun T i _ => G.map i.op (α.app A s)) _ _ (fun T i _ => rfl)
     (fun T i hi => ?_)
   have hi' : α.app (op T) (F.map i.op s) = β.app (op T) (F.map i.op s) := hi
@@ -349,7 +349,7 @@ noncomputable def excisionProj : excisionSpace B S hS f h hV hW hY ⟶ W :=
 theorem excisionProj_app {A : (BigFppfOver B S hS)ᵒᵖ}
     (p : (excisionSpace B S hS f h hV hW hY).obj A) :
     (excisionProj B S hS f h hV hW hY).app A p =
-      yonedaEquiv (excisionBaseEquiv B S hS f h hV hW hY A p.1).base := rfl
+      yonedaEquiv (excisionBaseEquiv B S hS f h hV hW hY A p.val).base := rfl
 
 /-! ### Morphisms into the presheaf of pairs -/
 
@@ -410,7 +410,7 @@ noncomputable def excisionDesc : P ⟶ excisionSpace B S hS f h hV hW hY where
 `(a, b)`. -/
 theorem excisionBaseEquiv_excisionDesc {A : (BigFppfOver B S hS)ᵒᵖ} (t : P.obj A) :
     excisionBaseEquiv B S hS f h hV hW hY A
-        ((excisionDesc B S hS f h hV hW hY a b hb).app A t).1 =
+        ((excisionDesc B S hS f h hV hW hY a b hb).app A t).val =
       RelativeMorphism.restrict (yonedaEquiv.symm t) (excisionPairOf B S hS f h a b hb) :=
   Equiv.apply_symm_apply _ _
 

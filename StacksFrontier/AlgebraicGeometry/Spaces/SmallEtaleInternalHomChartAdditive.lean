@@ -31,6 +31,8 @@ module of linear maps — and this file proves that the identification is additi
 * [Stacks Project, Tag 061D](https://stacks.math.columbia.edu/tag/061D)
 * [Stacks Project, Tag 0GN7](https://stacks.math.columbia.edu/tag/0GN7)
 -/
+
+attribute [local instance] AlgebraicGeometry.Space.additive_representedAssociatedModule
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
@@ -92,23 +94,25 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- Reading a chart-level section of the internal Hom as a morphism on the slice at the chart is
 additive. -/
 theorem smallEtaleInternalHomChartHomEquiv_add
-    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1)
-    (α β : (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A)) :
-    smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A (α + β) =
-      smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A α +
-        smallEtaleInternalHomChartHomEquiv B S hS X.1 X.2 G G' A β :=
+    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj)
+    (α β : (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A)) :
+    smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A (α + β) =
+      smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A α +
+        smallEtaleInternalHomChartHomEquiv B S hS X.obj X.property G G' A β :=
   rfl
 
 /-- The functor of the comparison of [Stacks Project, Tag 04M0] at a chart, read on module
 categories, is additive. -/
-instance additive_chartModuleReindexEquivalence_functor (A : SmallEtale B S hS X.1) :
+theorem additive_chartModuleReindexEquivalence_functor (A : SmallEtale B S hS X.obj) :
     (chartModuleReindexEquivalence B S hS X A).functor.Additive where
   map_add := rfl
+
+attribute [local instance] AlgebraicGeometry.Space.additive_chartModuleReindexEquivalence_functor
 
 /-- Transporting a morphism on the slice at a chart to the small étale site of the chart space is
 additive. -/
 theorem chartSmallEtaleRestrictionHomEquiv_add
-    (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1)
+    (M N : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj)
     (f g : M.over A ⟶ N.over A) :
     chartSmallEtaleRestrictionHomEquiv B S hS X M N A (f + g) =
       chartSmallEtaleRestrictionHomEquiv B S hS X M N A f +
@@ -118,8 +122,8 @@ theorem chartSmallEtaleRestrictionHomEquiv_add
 /-- **Reading a chart-level section of the internal Hom as a morphism of the inverse images to
 the small étale site of the chart space is additive.** -/
 theorem smallEtaleInternalHomChartPullbackHomEquiv_add
-    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1)
-    (α β : (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A)) :
+    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj)
+    (α β : (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A)) :
     smallEtaleInternalHomChartPullbackHomEquiv B S hS X G G' A (α + β) =
       smallEtaleInternalHomChartPullbackHomEquiv B S hS X G G' A α +
         smallEtaleInternalHomChartPullbackHomEquiv B S hS X G G' A β :=
@@ -182,26 +186,26 @@ theorem homCongr_representedAssociatedModuleHomEquivLinearMap_add (U : BigFppfOv
 /-- **The identification of a chart-level section of an internal Hom with a linear map of Zariski
 global sections is additive.** -/
 theorem smallEtaleInternalHomChartAssociatedLinearEquiv_add
-    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.1)
+    (G G' : SheafOfModules.{u} (structureRingSheaf B S hS X)) (A : SmallEtale B S hS X.obj)
     [IsAffine (chartScheme A)]
     (M₀ N₀ : (chartScheme A).Modules) [M₀.IsQuasicoherent] [N₀.IsQuasicoherent]
     (eG : (modulePullback B S hS (chartToSpace B S hS X A)).obj G ≅
-      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj A)
-        (chartSpace B S hS X A).2).obj M₀)
+      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj A)
+        (chartSpace B S hS X A).property).obj M₀)
     (eG' : (modulePullback B S hS (chartToSpace B S hS X A)).obj G' ≅
-      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.1).obj A)
-        (chartSpace B S hS X A).2).obj N₀)
-    (α β : (smallEtaleInternalHom B S hS X.1 X.2 G G').val.obj (op A)) :
+      (representedAssociatedModule B S hS ((SmallEtale.toOver B S hS X.obj).obj A)
+        (chartSpace B S hS X A).property).obj N₀)
+    (α β : (smallEtaleInternalHom B S hS X.obj X.property G G').val.obj (op A)) :
     smallEtaleInternalHomChartAssociatedLinearEquiv B S hS X G G' A M₀ N₀ eG eG' (α + β) =
       smallEtaleInternalHomChartAssociatedLinearEquiv B S hS X G G' A M₀ N₀ eG eG' α +
         smallEtaleInternalHomChartAssociatedLinearEquiv B S hS X G G' A M₀ N₀ eG eG' β := by
-  show representedAssociatedModuleHomEquivLinearMap B S hS
-      ((SmallEtale.toOver B S hS X.1).obj A) (chartSpace B S hS X A).2 M₀ N₀
+  change representedAssociatedModuleHomEquivLinearMap B S hS
+      ((SmallEtale.toOver B S hS X.obj).obj A) (chartSpace B S hS X A).property M₀ N₀
       ((CategoryTheory.Iso.homCongr eG eG')
         (smallEtaleInternalHomChartPullbackHomEquiv B S hS X G G' A (α + β))) = _
   rw [smallEtaleInternalHomChartPullbackHomEquiv_add]
   exact homCongr_representedAssociatedModuleHomEquivLinearMap_add B S hS
-    ((SmallEtale.toOver B S hS X.1).obj A) (chartSpace B S hS X A).2 M₀ N₀ _ _ eG eG' _ _
+    ((SmallEtale.toOver B S hS X.obj).obj A) (chartSpace B S hS X A).property M₀ N₀ _ _ eG eG' _ _
 
 end AlgebraicGeometry.Space
 

@@ -109,7 +109,7 @@ by the coequalizer of the index maps, is the component at the class of `i`. -/
 theorem ι_comp_sigmaIndexCofork_π (i : ι) :
     Sigma.ι (fun _ : ι ↦ A) i ≫ Cofork.π (sigmaIndexCofork A σ τ) =
       Sigma.ι (fun _ : IndexCoeq σ τ ↦ A) (toIndexCoeq σ τ i) :=
-  Sigma.ι_desc _ _
+  Sigma.ι_comp_desc _ _
 
 /-- The image of the index-coequalizer cofork under a functor is again a cofork. -/
 theorem map_sigmaIndexCofork_condition :
@@ -172,6 +172,10 @@ end Preservation
 section Geometric
 
 universe u
+
+/- Instance search for finite coproducts in `FiniteEtaleOver Y` otherwise wanders through the
+`Over` instances and times out; route it through `HasFiniteCoproducts` first. -/
+attribute [local instance high] hasColimitsOfShape_discrete
 
 /-- **Base change preserves the étale-local coequalizers of Stacks 0BN9.** For a morphism
 `f : X ⟶ Y` of schemes, a finite étale cover `A` of `Y` and maps `σ τ : κ → ι` of finite index

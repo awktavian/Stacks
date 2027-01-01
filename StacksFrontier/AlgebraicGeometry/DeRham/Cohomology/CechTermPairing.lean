@@ -85,7 +85,7 @@ def cochainMap (p : ℕ) (V : X.Opens) (m : Γ(M, V))
     (cc : CechCochains.OrdCochain (fun i => V ⊓ X.basicOpen (f i))
       (Scheme.Modules.presheaf N) p) :
     CechCochains.OrdCochain (fun i => V ⊓ X.basicOpen (f i)) (Scheme.Modules.presheaf P) p :=
-  fun q => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1))
+  fun q => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val))
     (M.presheaf.map (homOfLE (interLe f p q V)).op m) (cc q)
 
 /-- **The pairing commutes with the ordered Čech differential.** The differential is the
@@ -99,29 +99,30 @@ theorem cochainMap_ordD (p : ℕ) (V : X.Opens) (m : Γ(M, V))
       CechCochains.ordD (fun i => V ⊓ X.basicOpen (f i)) (Scheme.Modules.presheaf P) p
         (cochainMap f μ p V m cc) := by
   funext t
-  show μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.1))
+  change μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.val))
       (M.presheaf.map (homOfLE (interLe f (p + 1) t V)).op m)
       (∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
         CechCochains.restr (Scheme.Modules.presheaf N)
-          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.1 j)
-          (cc ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩)) =
+          (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.val j)
+          (cc ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩)) =
     ∑ j : Fin (p + 2), ((-1 : ℤ) ^ (j : ℕ)) •
       CechCochains.restr (Scheme.Modules.presheaf P)
-        (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.1 j)
-        (cochainMap f μ p V m cc ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩)
+        (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.val j)
+        (cochainMap f μ p V m cc ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩)
   refine Eq.trans (map_sum_zsmul
-    (μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.1))
+    (μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) t.val))
       (M.presheaf.map (homOfLE (interLe f (p + 1) t V)).op m))
     (fun j : Fin (p + 2) => ((-1 : ℤ) ^ (j : ℕ)))
     (fun j : Fin (p + 2) => CechCochains.restr (Scheme.Modules.presheaf N)
-      (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.1 j)
-      (cc ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩))) ?_
+      (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.val j)
+      (cc ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩))) ?_
   refine Finset.sum_congr rfl fun j _ => ?_
   refine congrArg (fun z => ((-1 : ℤ) ^ (j : ℕ)) • z) ?_
   exact app_restrict_eq μ (homOfLE (CechCochains.inter_le_omit
-    (fun i => V ⊓ X.basicOpen (f i)) t.1 j)) _ _
-    (collapse2 M (homOfLE (interLe f p ⟨t.1 ∘ j.succAbove, CechCochains.strictMono_omit t.2 j⟩ V))
-      (homOfLE (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.1 j))
+    (fun i => V ⊓ X.basicOpen (f i)) t.val j)) _ _
+    (collapse2 M
+        (homOfLE (interLe f p ⟨t.val ∘ j.succAbove, CechCochains.strictMono_omit t.property j⟩ V))
+      (homOfLE (CechCochains.inter_le_omit (fun i => V ⊓ X.basicOpen (f i)) t.val j))
       (homOfLE (interLe f (p + 1) t V)) m) _
 
 /-- **The ordered Čech cochain of the pairing.** On the intersection belonging to an
@@ -136,7 +137,7 @@ the restriction of `m` and to the `q`-component of `x`. -/
 theorem pairCochain_apply (p : ℕ) (V : X.Opens) (m : Γ(M, V)) (x : Γ(prodTerm f N p, V))
     (q : CechCochains.OrdIndex (I := Fin c) p) :
     pairCochain f μ p V m x q =
-      μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.1))
+      μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) q.val))
         (M.presheaf.map (homOfLE (interLe f p q V)).op m) (secIso f N p V x q) := rfl
 
 /-- **The pairing on a positive-degree term, on sections.** -/
@@ -252,7 +253,7 @@ theorem pairVal_difZero (V : X.Opens) (m : Γ(M, V)) (y : Γ(N, V)) :
   refine Eq.trans (secIso_pairVal f μ 0 V m _) (funext fun s => ?_)
   refine Eq.trans ?_ (secIso_difZero f P V (μ.app (op V) m y) s).symm
   refine Eq.trans (congrArg
-    (fun z => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.1))
+    (fun z => μ.app (op (CechCochains.inter (fun i => V ⊓ X.basicOpen (f i)) s.val))
       (M.presheaf.map (homOfLE (interLe f 0 s V)).op m) z)
     (secIso_difZero f N V y s)) ?_
   exact (μ.naturality (homOfLE (interLe f 0 s V)).op m y).symm

@@ -80,19 +80,19 @@ noncomputable def conormalSourcePullbackTensor
         (letI := Q.invertible
          (((Stacks.SheafOfModules.Tensor.sheafTensor
             ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf)
-              (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
+              (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj
             (kernel Q.q)).obj
-            (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)))) ≅
+            (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)))) ≅
       (letI := Q.invertible
        (((Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨X'.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X'.presheaf)
-            (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.2)⟩).obj
+            (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.property)⟩).obj
           ((Scheme.Modules.pullback g).obj (kernel Q.q))).obj
           ((Scheme.Modules.pullback g).obj
-            (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))))) :=
+            (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))))) :=
   letI := Q.invertible
   (Stacks.RingedSpace.comparisonBifunctorIso g.toLRSHom.toShHom).app
-    (kernel Q.q, tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+    (kernel Q.q, tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
 
 /-- **The tensor product of Tag 0B3V's two base-change comparisons**: the kernel
 comparison `Stacks.Divisors.quotientKernelBaseChange` on the left factor and the inverse-line
@@ -107,20 +107,20 @@ noncomputable def conormalSourceFactors
     (letI := Q.invertible
      (((Stacks.SheafOfModules.Tensor.sheafTensor
         ⟨X'.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X'.presheaf)
-          (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.2)⟩).obj
+          (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.property)⟩).obj
         ((Scheme.Modules.pullback g).obj (kernel Q.q))).obj
         ((Scheme.Modules.pullback g).obj
-          (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))))) ≅
+          (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))))) ≅
       (letI := Q'.invertible
        (((Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨X'.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X'.presheaf)
-            (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.2)⟩).obj
+            (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.property)⟩).obj
           (kernel Q'.q)).obj
-          (tensorPower X'.presheaf X'.ringCatSheaf.2 Q'.L (-1)))) :=
+          (tensorPower X'.presheaf X'.ringCatSheaf.property Q'.L (-1)))) :=
   letI := Q.invertible
   letI := Q'.invertible
-  tensorProductIso X'.presheaf X'.ringCatSheaf.2
-    (quotientKernelBaseChange g E E' hE Q Q' hL hq).1
+  tensorProductIso X'.presheaf X'.ringCatSheaf.property
+    (quotientKernelBaseChange g E E' hE Q Q' hL hq).val
     (inverseQuotientBaseChange g E E' Q Q' hL)
 
 /-- **Tag 0B3V's base-change comparison of the conormal source `(\ker q) ⊗ L^{⊗ -1}`**, with no
@@ -138,15 +138,15 @@ noncomputable def conormalSourceBaseChange
         (letI := Q.invertible
          (((Stacks.SheafOfModules.Tensor.sheafTensor
             ⟨X.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf)
-              (forget₂ CommRingCat RingCat) (X.ringCatSheaf.2)⟩).obj
+              (forget₂ CommRingCat RingCat) (X.ringCatSheaf.property)⟩).obj
             (kernel Q.q)).obj
-            (tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)))) ≅
+            (tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)))) ≅
       (letI := Q'.invertible
        (((Stacks.SheafOfModules.Tensor.sheafTensor
           ⟨X'.presheaf, Presheaf.isSheaf_of_isSheaf_comp _ (X'.presheaf)
-            (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.2)⟩).obj
+            (forget₂ CommRingCat RingCat) (X'.ringCatSheaf.property)⟩).obj
           (kernel Q'.q)).obj
-          (tensorPower X'.presheaf X'.ringCatSheaf.2 Q'.L (-1)))) :=
+          (tensorPower X'.presheaf X'.ringCatSheaf.property Q'.L (-1)))) :=
   conormalSourcePullbackTensor g E Q ≪≫ conormalSourceFactors g E E' hE Q Q' hL hq
 
 /-- The forward map of `Stacks.Divisors.conormalSourceBaseChange`, named: the Tag 01CD

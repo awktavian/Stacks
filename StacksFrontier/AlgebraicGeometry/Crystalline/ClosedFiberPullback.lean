@@ -74,8 +74,8 @@ public structure ClosedFiberPresentation (X : DividedPowerScheme.{u}) where
   app_eq_zero_of_mem (V : X.scheme.Opens) (s : Γ(X.scheme, V))
     (hs : s ∈ sectionIdeal X.scheme.sheaf X.ideal (op V)) : (ι.app V).hom s = 0
   /-- Over an affine open, a section dying on the closed fibre lies in the divided power ideal. -/
-  mem_of_app_eq_zero (V : X.scheme.affineOpens) (s : Γ(X.scheme, V.1))
-    (hs : (ι.app V.1).hom s = 0) : s ∈ sectionIdeal X.scheme.sheaf X.ideal (op V.1)
+  mem_of_app_eq_zero (V : X.scheme.affineOpens) (s : Γ(X.scheme, V.val))
+    (hs : (ι.app V.val).hom s = 0) : s ∈ sectionIdeal X.scheme.sheaf X.ideal (op V.val)
 
 attribute [instance] ClosedFiberPresentation.isClosedImmersion
 
@@ -86,15 +86,15 @@ variable {X Y Z : DividedPowerScheme.{u}}
 /-- Over an affine open, the sections dying on the closed fibre are exactly the sections of the
 divided power ideal. -/
 public theorem app_eq_zero_iff (P : ClosedFiberPresentation X) (V : X.scheme.affineOpens)
-    (s : Γ(X.scheme, V.1)) :
-    (P.ι.app V.1).hom s = 0 ↔ s ∈ sectionIdeal X.scheme.sheaf X.ideal (op V.1) :=
-  ⟨P.mem_of_app_eq_zero V s, P.app_eq_zero_of_mem V.1 s⟩
+    (s : Γ(X.scheme, V.val)) :
+    (P.ι.app V.val).hom s = 0 ↔ s ∈ sectionIdeal X.scheme.sheaf X.ideal (op V.val) :=
+  ⟨P.mem_of_app_eq_zero V s, P.app_eq_zero_of_mem V.val s⟩
 
 /-- The ideal sheaf of a presentation of the closed fibre is the ideal sheaf determined by the
 divided power ideal; in particular it does not depend on the presentation. -/
 public theorem ker_eq_ofIdeals (P : ClosedFiberPresentation X) :
     P.ι.ker = Scheme.IdealSheafData.ofIdeals
-      (fun V : X.scheme.affineOpens => sectionIdeal X.scheme.sheaf X.ideal (op V.1)) := by
+      (fun V : X.scheme.affineOpens => sectionIdeal X.scheme.sheaf X.ideal (op V.val)) := by
   refine congrArg Scheme.IdealSheafData.ofIdeals (funext fun V => ?_)
   refine SetLike.ext fun s => ?_
   rw [RingHom.mem_ker]
@@ -110,12 +110,12 @@ is contained in the kernel of the composite `X₀ ⟶ X ⟶ Y`. -/
 public theorem ker_le_ker (P : ClosedFiberPresentation X) (Q : ClosedFiberPresentation Y)
     (f : X ⟶ Y) : Q.ι.ker ≤ (P.ι ≫ f.hom).ker := by
   rw [show (P.ι ≫ f.hom).ker = Scheme.IdealSheafData.ofIdeals
-        (fun V : Y.scheme.affineOpens => RingHom.ker ((P.ι ≫ f.hom).app V.1).hom) from rfl,
+        (fun V : Y.scheme.affineOpens => RingHom.ker ((P.ι ≫ f.hom).app V.val).hom) from rfl,
     Scheme.IdealSheafData.le_ofIdeals_iff]
   intro U s hs
   rw [RingHom.mem_ker, Scheme.Hom.comp_app]
   exact P.app_eq_zero_of_mem _ _
-    (DividedPowerScheme.Hom.ideal_comp f U.1
+    (DividedPowerScheme.Hom.ideal_comp f U.val
       (Ideal.mem_map_of_mem _ (Q.mem_of_app_eq_zero U s (Q.ι.ideal_ker_le U hs))))
 
 /-- The map on closed fibres induced by a morphism of divided power schemes, together with its
@@ -128,25 +128,25 @@ public def map (P : ClosedFiberPresentation X) (Q : ClosedFiberPresentation Y) (
 /-- The induced map on closed fibres commutes with the inclusions. -/
 @[reassoc (attr := simp)]
 public theorem map_comp_ι (P : ClosedFiberPresentation X) (Q : ClosedFiberPresentation Y)
-    (f : X ⟶ Y) : (P.map Q f).1 ≫ Q.ι = P.ι ≫ f.hom :=
-  (P.map Q f).2
+    (f : X ⟶ Y) : (P.map Q f).val ≫ Q.ι = P.ι ≫ f.hom :=
+  (P.map Q f).property
 
 /-- A factorization of `X₀ ⟶ X ⟶ Y` through the closed fibre of `Y` is unique. -/
 public theorem subsingleton_factorizations (P : ClosedFiberPresentation X)
     (Q : ClosedFiberPresentation Y) (f : X ⟶ Y) :
     Subsingleton {g : P.carrier ⟶ Q.carrier // g ≫ Q.ι = P.ι ≫ f.hom} :=
-  ⟨fun g g' => Subtype.ext ((cancel_mono Q.ι).mp (g.2.trans g'.2.symm))⟩
+  ⟨fun g g' => Subtype.ext ((cancel_mono Q.ι).mp (g.property.trans g'.property.symm))⟩
 
 /-- The identity of a divided power scheme induces the identity on a closed fibre. -/
 @[simp]
-public theorem map_id (P : ClosedFiberPresentation X) : (P.map P (𝟙 X)).1 = 𝟙 P.carrier := by
+public theorem map_id (P : ClosedFiberPresentation X) : (P.map P (𝟙 X)).val = 𝟙 P.carrier := by
   rw [← cancel_mono P.ι, map_comp_ι, DividedPowerScheme.Hom.id_hom, Category.comp_id,
     Category.id_comp]
 
 /-- The closed fibre is functorial in the divided power scheme. -/
 public theorem map_comp (P : ClosedFiberPresentation X) (Q : ClosedFiberPresentation Y)
     (R : ClosedFiberPresentation Z) (f : X ⟶ Y) (g : Y ⟶ Z) :
-    (P.map R (f ≫ g)).1 = (P.map Q f).1 ≫ (Q.map R g).1 := by
+    (P.map R (f ≫ g)).val = (P.map Q f).val ≫ (Q.map R g).val := by
   rw [← cancel_mono R.ι, Category.assoc, map_comp_ι, map_comp_ι, ← Category.assoc, map_comp_ι,
     DividedPowerScheme.Hom.comp_hom, Category.assoc]
 
@@ -173,10 +173,10 @@ to the fibre product of the closed fibres, characterized by its two projection e
 public def pullbackComparison (PS : ClosedFiberPresentation S) (PT : ClosedFiberPresentation T)
     (PT' : ClosedFiberPresentation T') (PW : ClosedFiberPresentation W)
     {f : T ⟶ S} {f' : T' ⟶ S} {p : W ⟶ T} {p' : W ⟶ T'} (hp : p ≫ f = p' ≫ f') :
-    {c : PW.carrier ⟶ Limits.pullback (PT.map PS f).1 (PT'.map PS f').1 //
-      c ≫ Limits.pullback.fst (PT.map PS f).1 (PT'.map PS f').1 = (PW.map PT p).1 ∧
-        c ≫ Limits.pullback.snd (PT.map PS f).1 (PT'.map PS f').1 = (PW.map PT' p').1} :=
-  ⟨Limits.pullback.lift (PW.map PT p).1 (PW.map PT' p').1
+    {c : PW.carrier ⟶ Limits.pullback (PT.map PS f).val (PT'.map PS f').val //
+      c ≫ Limits.pullback.fst (PT.map PS f).val (PT'.map PS f').val = (PW.map PT p).val ∧
+        c ≫ Limits.pullback.snd (PT.map PS f).val (PT'.map PS f').val = (PW.map PT' p').val} :=
+  ⟨Limits.pullback.lift (PW.map PT p).val (PW.map PT' p').val
       (by rw [← map_comp, ← map_comp, hp]),
     Limits.pullback.lift_fst _ _ _, Limits.pullback.lift_snd _ _ _⟩
 

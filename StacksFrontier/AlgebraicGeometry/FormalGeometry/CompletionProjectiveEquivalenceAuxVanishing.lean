@@ -56,7 +56,8 @@ that produces it. The induction itself is
 `StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProjectiveEquivalenceAuxDevissage.lean`,
 and its dévissage step — which cannot be taken over the associated graded algebra itself, the
 pieces of `𝓑` not being free — is run over an auxiliary graded algebra with free pieces in
-`StacksFrontier/AlgebraicGeometry/FormalGeometry/CompletionProjectiveEquivalenceAuxPresentation.lean`.
+the module
+`StacksFrontier.AlgebraicGeometry.FormalGeometry.CompletionProjectiveEquivalenceAuxPresentation`.
 That is why the finiteness of the pieces of the algebra enters
 `Stacks.Coherent.moduleFinite_piece` and `Stacks.Coherent.isCoherent_piece` as a hypothesis
 rather than through `D`: the induction is applied to graded modules over the auxiliary algebra,
@@ -123,18 +124,18 @@ variable {P : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
 algebra, read in degree `n = d + m`. It is `Γ(X, U)`-linear in the algebra variable by
 `SheafOfModules.GradedModule.smul_smul_right`. -/
 private def actLinear (M : SheafOfModules.GradedModule P) (U : X.affineOpens)
-    {d m n : ℤ} (h : d + m = n) (s : Γ(modPiece M d, U.1)) :
-    Γ(algPiece P m, U.1) →ₗ[Γ(X, U.1)] Γ(modPiece M n, U.1) := by
+    {d m n : ℤ} (h : d + m = n) (s : Γ(modPiece M d, U.val)) :
+    Γ(algPiece P m, U.val) →ₗ[Γ(X, U.val)] Γ(modPiece M n, U.val) := by
   subst h
   exact
-    { toFun := fun a => M.smul d m (op U.1) s a
-      map_add' := fun a b => map_add (M.smul d m (op U.1) s) a b
-      map_smul' := fun r a => M.smul_smul_right d m (op U.1) r s a }
+    { toFun := fun a => M.smul d m (op U.val) s a
+      map_add' := fun a b => map_add (M.smul d m (op U.val) s) a b
+      map_smul' := fun r a => M.smul_smul_right d m (op U.val) r s a }
 
 private theorem eqRec_smul_eq_actLinear (M : SheafOfModules.GradedModule P)
     (U : X.affineOpens) {d m n : ℤ} (h : d + m = n)
-    (s : (M.piece d).val.obj (op U.1)) (a : (P.piece m).val.obj (op U.1)) :
-    (h ▸ M.smul d m (op U.1) s a : (M.piece n).val.obj (op U.1)) = actLinear M U h s a := by
+    (s : (M.piece d).val.obj (op U.val)) (a : (P.piece m).val.obj (op U.val)) :
+    (h ▸ M.smul d m (op U.val) s a : (M.piece n).val.obj (op U.val)) = actLinear M U h s a := by
   subst h
   rfl
 
@@ -151,17 +152,17 @@ For the associated graded algebra of an ideal sheaf the hypothesis `hP` is
 `Stacks.Coherent.moduleFinite_algebraPiece`, and that is where the Noetherian hypothesis is
 spent. -/
 public theorem moduleFinite_piece
-    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1) Γ(algPiece P m, U.1))
+    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val) Γ(algPiece P m, U.val))
     (M : SheafOfModules.GradedModule P) (hft : IsFiniteTypeOnAffine M) (U : X.affineOpens)
     (n : ℤ) :
-    Module.Finite Γ(X, U.1) Γ(modPiece M n, U.1) := by
+    Module.Finite Γ(X, U.val) Γ(modPiece M n, U.val) := by
   classical
   obtain ⟨G, hG⟩ := hft U
-  have : ∀ s : {x // x ∈ G}, Module.Finite Γ(X, U.1) Γ(algPiece P (n - s.1.1), U.1) :=
+  have : ∀ s : {x // x ∈ G}, Module.Finite Γ(X, U.val) Γ(algPiece P (n - s.val.1), U.val) :=
     fun s => hP U _
-  let S : Submodule Γ(X, U.1) Γ(modPiece M n, U.1) :=
+  let S : Submodule Γ(X, U.val) Γ(modPiece M n, U.val) :=
     ⨆ s : {x // x ∈ G}, LinearMap.range
-      (actLinear M U (show s.1.1 + (n - s.1.1) = n by omega) s.1.2)
+      (actLinear M U (show s.val.1 + (n - s.val.1) = n by omega) s.val.2)
   have hSfg : S.FG :=
     Submodule.fg_iSup _ fun s => Submodule.fg_range _
   have htop : S = ⊤ := by
@@ -169,7 +170,7 @@ public theorem moduleFinite_piece
     refine (AddSubgroup.closure_le S.toAddSubgroup).mpr ?_ ((hG n).ge (AddSubgroup.mem_top t))
     rintro t' ⟨s, hsG, m, a, h, rfl⟩
     obtain rfl : m = n - s.1 := by omega
-    show _ ∈ S
+    change _ ∈ S
     rw [eqRec_smul_eq_actLinear M U h s.2 a]
     exact Submodule.mem_iSup_of_mem ⟨s, hsG⟩ ⟨a, rfl⟩
   exact Module.finite_def.mpr (htop ▸ hSfg)
@@ -179,7 +180,7 @@ over any sheaf of graded algebras whose own pieces have finite modules of sectio
 opens. This is (4) ⇒ (1) of [Stacks, Tag 01XZ]: the sections over every affine open form a finite
 module by `Stacks.Coherent.moduleFinite_piece`. -/
 public theorem isCoherent_piece [IsLocallyNoetherian X]
-    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1) Γ(algPiece P m, U.1))
+    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val) Γ(algPiece P m, U.val))
     (M : SheafOfModules.GradedModule P)
     (hqc : ∀ n : ℤ, (M.piece n).IsQuasicoherent) (hft : IsFiniteTypeOnAffine M) (n : ℤ) :
     (modPiece M n).IsCoherent := by
@@ -210,8 +211,8 @@ variable {I : X.IdealSheafData} [IsLocallyNoetherian X]
 sheaf is `…algebraPiece_smul`. -/
 private def algebraPieceLinearEquiv (D : AssociatedGradedAlgebraData I) (U : X.affineOpens)
     (m : ℕ) :
-    Γ(algPiece D.algebra (m : ℤ), U.1) ≃ₗ[Γ(X, U.1)]
-      AssociatedGraded.piece (M := Γ(X, U.1)) (I.ideal U) m where
+    Γ(algPiece D.algebra (m : ℤ), U.val) ≃ₗ[Γ(X, U.val)]
+      AssociatedGraded.piece (M := Γ(X, U.val)) (I.ideal U) m where
   toFun := D.algebraPiece m U
   map_add' := (D.algebraPiece m U).map_add
   map_smul' r a := D.algebraPiece_smul m U r a
@@ -225,12 +226,12 @@ Noetherian ring `Γ(X, U)`, transported along `D.algebraPiece`; in negative degr
 zero. -/
 public theorem moduleFinite_algebraPiece (D : AssociatedGradedAlgebraData I)
     (U : X.affineOpens) (m : ℤ) :
-    Module.Finite Γ(X, U.1) Γ(algPiece D.algebra m, U.1) := by
+    Module.Finite Γ(X, U.val) Γ(algPiece D.algebra m, U.val) := by
   rcases lt_or_ge m 0 with hm | hm
-  · exact moduleFinite_of_isZero _ (D.algebraNegative m hm) U.1
+  · exact moduleFinite_of_isZero _ (D.algebraNegative m hm) U.val
   · lift m to ℕ using hm
-    have : IsNoetherianRing Γ(X, U.1) := IsLocallyNoetherian.component_noetherian U
-    have := moduleFinite_associatedGraded_piece Γ(X, U.1) (I.ideal U) m
+    have : IsNoetherianRing Γ(X, U.val) := IsLocallyNoetherian.component_noetherian U
+    have := moduleFinite_associatedGraded_piece Γ(X, U.val) (I.ideal U) m
     exact Module.Finite.equiv (algebraPieceLinearEquiv D U m).symm
 
 end Stacks.Coherent
@@ -283,7 +284,7 @@ algebra and not the associated graded algebra. -/
 public theorem exists_isZero_Hgroup_piece_tensorPowModule_on_finset
     (A : Type u) [CommRing A] [IsNoetherianRing A] (f : X ⟶ Spec (.of A)) [IsProper f]
     {P : SheafOfModules.GradedAlgebra.{u, u} X.ringCatSheaf}
-    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.1) Γ(algPiece P m, U.1))
+    (hP : ∀ (U : X.affineOpens) (m : ℤ), Module.Finite Γ(X, U.val) Γ(algPiece P m, U.val))
     (M : SheafOfModules.GradedModule P)
     (hqc : ∀ n : ℤ, (M.piece n).IsQuasicoherent) (hft : IsFiniteTypeOnAffine M)
     (L : X.Modules) [IsInvertibleModule X L] (hL : IsAmple X L) (s : Finset ℤ) :
@@ -294,11 +295,11 @@ public theorem exists_isZero_Hgroup_piece_tensorPowModule_on_finset
   have : IsLocallyNoetherian X := LocallyOfFiniteType.isLocallyNoetherian f
   have key : ∀ n : {x // x ∈ s}, ∃ d₁ : ℕ, ∀ d p : ℕ, d₁ ≤ d → 0 < p →
       IsZero (Hgroup X.ringCatSheaf ⊤ p
-        (tensorModules X (modPiece M n.1) (tensorPowModule X L (d : ℤ)))) := by
+        (tensorModules X (modPiece M n.val) (tensorPowModule X L (d : ℤ)))) := by
     intro n
-    have := isCoherent_piece hP M hqc hft n.1
+    have := isCoherent_piece hP M hqc hft n.val
     exact Stacks.AlgebraicGeometry.ProperAmpleCohomology.exists_isZero_Hgroup_tensorPowTwist
-      f (modPiece M n.1) L hL
+      f (modPiece M n.val) L hL
   choose k hk using key
   exact ⟨Finset.univ.sup k, fun d hd p hp n hn =>
     hk ⟨n, hn⟩ d p ((Finset.le_sup (f := k) (Finset.mem_univ _)).trans hd) hp⟩

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Category.Grp.FilteredColimits
 public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 public import Mathlib.CategoryTheory.Sites.LeftExact
 public import Mathlib.CategoryTheory.Sites.LocallyBijective
@@ -42,9 +43,16 @@ presheaves is locally bijective, hence becomes an isomorphism after sheafificati
   formula: for every open `V` the canonical comparison from `Γ (V, ∐ i, (j i)_* (F i))` to
   `∏ i, (F i) (V ∩ U i)` is an isomorphism.
 * `Stacks.locallyFinite_iInter`: the family of the intersections of the tuples of a locally
-  finite family of sets is again locally finite. This is what makes the third displayed
-  formula of the remark, about the terms of the covering resolution of Tag 02FU, an instance
-  of the second one.
+  finite family of sets is again locally finite. This is the input that makes the third
+  displayed formula of the remark, about the terms of the covering resolution of Tag 02FU,
+  follow from the same argument as the second one.
+
+The third displayed formula of the remark, that the degree-`p` term of the covering resolution
+of Tag 02FU is the direct sum `⨁ (j_{i₀ … i_p})_* F_{i₀ … i_p}`, is
+`Stacks.CechTotalComplex.CoveringResolution.isColimitCoveringTermCofan` in
+`StacksFrontier/Topology/Sheaves/Cohomology/CechTotalComplex/CoveringResolutionLocallyFinite.lean`.
+It is stated there for sheaves of modules over a ringed space, as the source's Lemma 02FU is,
+and proved through `Stacks.SheafOfModules.LocallyFiniteProduct.isColimitCofanDeltaInj`.
 
 ## Implementation notes
 
@@ -52,13 +60,6 @@ The covering hypothesis `TopologicalSpace.IsOpenCover U` is carried by the tagge
 because the source states the remark for a covering of `X`, but it is not used: local
 finiteness of the family alone gives the conclusions, and the untagged lemmas below are
 stated without it.
-
-The remark also records a third formula, namely that the degree-`p` term of the covering
-resolution of Tag 02FU is the direct sum, and not merely the product, of the pushforwards
-from the `(p+1)`-fold intersections `U i₀ ∩ ⋯ ∩ U i_p`. That resolution is not available in
-this repository, so the formula is not stated here; `Stacks.locallyFinite_iInter` supplies
-the one input it needs beyond `isIso_coproductToProduct`, namely that the family of those
-intersections is again locally finite.
 
 Everything is for sheaves of abelian groups on a space `X : TopCat.{u}`, with the index type
 and the values of the sheaves in the same universe `u` as the space; this is the universe
@@ -198,7 +199,7 @@ theorem isZero_pushforwardOpen_obj (V : Opens X) (i : I)
     IsZero ((pushforwardOpen U F i).obj.obj (op V)) := by
   have hb : (Opens.map (U i).inclusion').obj V = ⊥ :=
     Opens.ext <| Set.eq_empty_iff_forall_notMem.mpr fun y hy =>
-      Set.eq_empty_iff_forall_notMem.mp h y.1 ⟨hy, y.2⟩
+      Set.eq_empty_iff_forall_notMem.mp h y.val ⟨hy, y.property⟩
   change IsZero ((F i).obj.obj (op ((Opens.map (U i).inclusion').obj V)))
   rw [hb]
   exact IsZero.of_iso (isZero_zero _)
@@ -330,7 +331,7 @@ the comparison map of presheaves. -/
 noncomputable def sheafifiedSumToProduct :
     (presheafToSheaf (site X) AddCommGrpCat.{u}).obj (sumPresheaf U F) ⟶
       (∏ᶜ fun i => pushforwardOpen U F i) :=
-  ⟨sheafifyLift (site X) (sumToProduct U F) (∏ᶜ fun i => pushforwardOpen U F i).2⟩
+  ⟨sheafifyLift (site X) (sumToProduct U F) (∏ᶜ fun i => pushforwardOpen U F i).property⟩
 
 /-- For a locally finite family the sheafification of the presheaf direct sum is the product
 sheaf: the induced map is an isomorphism, because both the comparison map of presheaves and
@@ -362,7 +363,7 @@ noncomputable def sheafifiedSumDesc (T : Sheaf (site X) AddCommGrpCat.{u})
     (g : ∀ i, pushforwardOpen U F i ⟶ T) :
     (presheafToSheaf (site X) AddCommGrpCat.{u}).obj (sumPresheaf U F) ⟶ T :=
   ⟨sheafifyLift (site X) (colimit.desc _
-    ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.2⟩
+    ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.property⟩
 
 /-- The defining property of `sheafifiedSumDesc`: it restricts to the given family along the
 canonical maps. -/
@@ -374,7 +375,8 @@ theorem toSheafifiedSum_comp_sheafifiedSumDesc (T : Sheaf (site X) AddCommGrpCat
         sheafToPresheaf (site X) AddCommGrpCat.{u}) ⟨i⟩ ≫
       toSheafify (site X) (sumPresheaf U F)) ≫
       sheafifyLift (site X) (colimit.desc _
-        ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.2 = (g i).hom
+        ((sheafToPresheaf (site X) AddCommGrpCat.{u}).mapCocone (Cofan.mk T g))) T.property =
+        (g i).hom
   rw [Category.assoc, toSheafify_sheafifyLift, colimit.ι_desc]
   rfl
 
@@ -407,10 +409,10 @@ noncomputable def isColimitCofanProduct (_hcov : IsOpenCover U)
   · have hm' : ∀ j, deltaInj U F j ≫ m = t.inj j := fun j => hm j
     have key : sheafifiedSumToProduct U F ≫ m = sheafifiedSumDesc U F t.pt t.inj := by
       apply Sheaf.hom_ext
-      refine sheafifyLift_unique (site X) _ t.pt.2 _ ?_
+      refine sheafifyLift_unique (site X) _ t.pt.property _ ?_
       change toSheafify (site X) (sumPresheaf U F) ≫
         sheafifyLift (site X) (sumToProduct U F)
-          (∏ᶜ fun i => pushforwardOpen U F i).2 ≫ m.hom = _
+          (∏ᶜ fun i => pushforwardOpen U F i).property ≫ m.hom = _
       rw [← Category.assoc, toSheafify_sheafifyLift]
       refine colimit.hom_ext fun j => ?_
       rw [← Category.assoc, ι_comp_sumToProduct, colimit.ι_desc]

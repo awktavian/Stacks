@@ -30,6 +30,12 @@ it being exact (`Stacks.Sheaves.DerivedPullback.derivedPullbackIsoMapDerived`).
   `D(X_étale, ℤ/mℤ)`.
 -/
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.preservesFiniteLimits_pullbackTopos
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.pullbackTopos_uliftZMod_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits

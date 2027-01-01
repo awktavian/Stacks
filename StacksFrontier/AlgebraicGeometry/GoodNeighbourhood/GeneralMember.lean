@@ -50,7 +50,7 @@ def coordPoint (a : Fin (Module.finrank k V) → k) :
 of `𝔸^{dim V}_k` and finitely many nonzero linear forms `ℓ` on `V` such that `P` holds at
 `Σ aⱼ bⱼ` whenever `a` is a `k`-point of `U` and no `ℓ` vanishes there. -/
 def GeneralIn (P : V → Prop) : Prop :=
-  ∃ U : (𝔸(ULift.{u} (Fin (Module.finrank k V)); Spec (.of k))).Opens, U.1.Nonempty ∧
+  ∃ U : (𝔸(ULift.{u} (Fin (Module.finrank k V)); Spec (.of k))).Opens, U.carrier.Nonempty ∧
     ∃ (ι : Type u) (_ : Finite ι) (ℓ : ι → V →ₗ[k] k), (∀ i, ℓ i ≠ 0) ∧
       ∀ a : Fin (Module.finrank k V) → k, (∀ pt, coordPoint k V a pt ∈ U) →
         (∀ i, ℓ i (∑ j, a j • Module.finBasis k V j) ≠ 0) →
@@ -89,7 +89,7 @@ theorem GeneralIn.and {P Q : V → Prop} (hP : GeneralIn k V P) (hQ : GeneralIn 
   obtain ⟨U, hU, ι, hι, ℓ, hℓ, hP⟩ := hP
   obtain ⟨U', hU', ι', hι', ℓ', hℓ', hQ⟩ := hQ
   have := irreducibleSpace_affineSpace (k := k) (V := V)
-  have hUU' : (U ⊓ U').1.Nonempty := by
+  have hUU' : (U ⊓ U').carrier.Nonempty := by
     obtain ⟨y, -, hy⟩ := (IrreducibleSpace.isIrreducible_univ
       (𝔸(ULift.{u} (Fin (Module.finrank k V)); Spec (.of k)))).2 (U : Set _) (U' : Set _)
       U.isOpen U'.isOpen (let ⟨y, hy⟩ := hU; ⟨y, trivial, hy⟩)
@@ -104,7 +104,7 @@ theorem GeneralIn.and {P Q : V → Prop} (hP : GeneralIn k V P) (hQ : GeneralIn 
 
 /-- The whole parameter space `𝔸^{dim V}_k` is a nonempty open. -/
 private theorem nonempty_top_opens :
-    (⊤ : (𝔸(ULift.{u} (Fin (Module.finrank k V)); Spec (.of k))).Opens).1.Nonempty := by
+    (⊤ : (𝔸(ULift.{u} (Fin (Module.finrank k V)); Spec (.of k))).Opens).carrier.Nonempty := by
   have := irreducibleSpace_affineSpace (k := k) (V := V)
   obtain ⟨y⟩ := (inferInstance : Nonempty (𝔸(ULift.{u} (Fin (Module.finrank k V));
     Spec (.of k))))

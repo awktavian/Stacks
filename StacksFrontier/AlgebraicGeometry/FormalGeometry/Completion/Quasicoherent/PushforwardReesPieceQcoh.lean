@@ -58,7 +58,7 @@ public theorem isZero_toSheafOfModules_bot {X : Scheme.{u}} (F : X.Modules) :
   apply ModuleCat.Hom.ext
   ext y
   have h : ∀ w : ((⊥ : F.Submodule).toSheafOfModules).val.obj U, w = 0 := fun w =>
-    Subtype.ext ((Submodule.mem_bot _).1 ((SheafOfModules.Submodule.bot_obj F U).le w.2))
+    Subtype.ext ((Submodule.mem_bot _).1 ((SheafOfModules.Submodule.bot_obj F U).le w.property))
   exact (h _).trans (h _).symm
 
 /-- **`ℐⁿℱ` is quasi-coherent in every integer degree** when `ℱ` is. In nonnegative degrees this
@@ -71,7 +71,7 @@ public theorem reesMultiple_isQuasicoherent' {X : Scheme.{u}} (I : X.IdealSheafD
   · obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le hn
     exact reesMultiple_isQuasicoherent I m F
   · have he : reesMultiple I n F = ⊥ := reesMultiple_eq_bot_of_neg I n F hn
-    show ((reesMultiple I n F).toSheafOfModules : X.Modules).IsQuasicoherent
+    change ((reesMultiple I n F).toSheafOfModules : X.Modules).IsQuasicoherent
     rw [he]
     exact Stacks.AlgebraicGeometry.HigherDirectImage.isQuasicoherent_of_isZero
       (R := X.ringCatSheaf) (isZero_toSheafOfModules_bot F)

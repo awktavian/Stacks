@@ -61,22 +61,22 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (s : PicardS
 /-- The module `N_U = (X_U ⟶ X_T)^*N` on the base change along a morphism of test schemes
 `m : U ⟶ T`. -/
 abbrev testModule {U T : s.SchemesOver} (m : U ⟶ T)
-    (N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2) :
-    Modules.{u, u} B S hS (s.baseChange U).1 (s.baseChange U).2 :=
+    (N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property) :
+    Modules.{u, u} B S hS (s.baseChange U).obj (s.baseChange U).property :=
   (modulePullback B S hS (baseChangeMap s.f m)).obj N
 
 /-- The global sections `Γ(X_U, F)` of an `𝒪_{X_U}`-module, as a module over `Γ(U, 𝒪_U)` through
 the projection `X_U ⟶ U`. -/
 abbrev testSections (U : s.SchemesOver)
-    (F : Modules.{u, u} B S hS (s.baseChange U).1 (s.baseChange U).2) :
+    (F : Modules.{u, u} B S hS (s.baseChange U).obj (s.baseChange U).property) :
     ModuleCat.{u} (baseRing B S hS U.left) :=
   (baseRingGlobalSectionsModule B S hS (s.baseChange U)
     (baseRingHomOfMap (baseChangeInclusion s.f U))).obj F
 
 /-- Global sections of an `𝒪_{X_U}`-module are the morphisms out of `𝒪_{X_U}`. -/
 abbrev testSectionsHomEquiv (U : s.SchemesOver)
-    (F : Modules.{u, u} B S hS (s.baseChange U).1 (s.baseChange U).2) :
-    s.testSections U F ≃ (unitModule B S hS (s.baseChange U).2 ⟶ F) :=
+    (F : Modules.{u, u} B S hS (s.baseChange U).obj (s.baseChange U).property) :
+    s.testSections U F ≃ (unitModule B S hS (s.baseChange U).property ⟶ F) :=
   modelSectionsHomEquiv B S hS (s.baseChange U) (baseRingHomOfMap (baseChangeInclusion s.f U)) F
 
 /-- **Restriction of a section along a morphism of test schemes**, for sections read as morphisms
@@ -84,9 +84,9 @@ out of the structure sheaf: for `g : U' ⟶ U` with `g ≫ m = m'`, the section 
 goes to `𝒪_{X_{U'}} ≅ g^*𝒪_{X_U} ⟶ g^*N_U ≅ N_{U'}`. The composite `m'` is a parameter so that
 equal composites need no rewriting. -/
 def restrictSectionHom {T U U' : s.SchemesOver} (m : U ⟶ T) (m' : U' ⟶ T) (g : U' ⟶ U)
-    (h : g ≫ m = m') (N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
-    (v : unitModule B S hS (s.baseChange U).2 ⟶ s.testModule m N) :
-    unitModule B S hS (s.baseChange U').2 ⟶ s.testModule m' N :=
+    (h : g ≫ m = m') (N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
+    (v : unitModule B S hS (s.baseChange U).property ⟶ s.testModule m N) :
+    unitModule B S hS (s.baseChange U').property ⟶ s.testModule m' N :=
   (modulePullbackUnitIso B S hS (baseChangeMap s.f g)).inv ≫
     (modulePullback B S hS (baseChangeMap s.f g)).map v ≫
       (modulePullbackTriangle B S hS
@@ -95,7 +95,7 @@ def restrictSectionHom {T U U' : s.SchemesOver} (m : U ⟶ T) (m' : U' ⟶ T) (g
 /-- **Restriction of global sections along a morphism of test schemes** `g : U' ⟶ U` with
 `g ≫ m = m'`. -/
 def restrictSection {T U U' : s.SchemesOver} (m : U ⟶ T) (m' : U' ⟶ T) (g : U' ⟶ U)
-    (h : g ≫ m = m') (N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
+    (h : g ≫ m = m') (N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
     (v : s.testSections U (s.testModule m N)) : s.testSections U' (s.testModule m' N) :=
   (s.testSectionsHomEquiv U' _).symm
     (s.restrictSectionHom m m' g h N (s.testSectionsHomEquiv U _ v))
@@ -103,8 +103,9 @@ def restrictSection {T U U' : s.SchemesOver} (m : U ⟶ T) (m' : U' ⟶ T) (g : 
 /-- The restriction of a section is an isomorphism exactly when the pullback of the section
 is. -/
 theorem isIso_restrictSectionHom_iff {T U U' : s.SchemesOver} (m : U ⟶ T) (m' : U' ⟶ T)
-    (g : U' ⟶ U) (h : g ≫ m = m') (N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2)
-    (v : unitModule B S hS (s.baseChange U).2 ⟶ s.testModule m N) :
+    (g : U' ⟶ U) (h : g ≫ m =
+        m') (N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property)
+    (v : unitModule B S hS (s.baseChange U).property ⟶ s.testModule m N) :
     IsIso (s.restrictSectionHom m m' g h N v) ↔
       IsIso ((modulePullback B S hS (baseChangeMap s.f g)).map v) := by
   constructor
@@ -169,7 +170,7 @@ of Tor amplitude in `[0, b]` (there is no cohomology in negative degrees) and it
 commutes with arbitrary base change, so it is represented by such a `P` (Stacks 0658) and its
 degree zero cohomology after base change to `U` is `Γ(X_U, N_U)`. -/
 structure GlobalSectionsBaseChangeModel (T : s.SchemesOver)
-    (N : Modules.{u, u} B S hS (s.baseChange T).1 (s.baseChange T).2) where
+    (N : Modules.{u, u} B S hS (s.baseChange T).obj (s.baseChange T).property) where
   /-- The representing complex. -/
   complex : CochainComplex (ModuleCat.{u} (baseRing B S hS T.left)) ℤ
   /-- The top degree of the complex. -/

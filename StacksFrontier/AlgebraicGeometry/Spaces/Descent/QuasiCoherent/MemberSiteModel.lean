@@ -94,7 +94,7 @@ whose morphisms lie one universe below its objects.  This is the size input of t
 Lemma for sheaves of abelian groups, and it holds because the site of the charts of the members
 is essentially small. -/
 instance hasLimitsOfShape_structuredArrow_memberFunctor
-    (W : (SmallEtale B S hS X.1)ᵒᵖ) (A : Type (u + 1)) [Category.{u} A] [HasLimits A] :
+    (W : (SmallEtale B S hS X.obj)ᵒᵖ) (A : Type (u + 1)) [Category.{u} A] [HasLimits A] :
     HasLimitsOfShape (StructuredArrow W (memberFunctor B S hS Yi f hf).op) A :=
   have : EssentiallySmall.{u} (StructuredArrow W (memberFunctor B S hS Yi f hf).op) :=
     inferInstance
@@ -104,29 +104,23 @@ instance hasLimitsOfShape_structuredArrow_memberFunctor
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- **Restriction of `𝒪_X`-modules to the charts of the members is an equivalence.** -/
 instance isEquivalence_memberRestriction :
     (memberRestriction B S hS Yi f hf).IsEquivalence :=
   (memberRestrictionEquivalence B S hS Yi f hf).isEquivalence_functor
 
-/-- Restriction of `𝒪_X`-modules to the charts of the members is essentially surjective: every
-module on the charts of the members comes from an `𝒪_X`-module. -/
-instance essSurj_memberRestriction :
-    (memberRestriction B S hS Yi f hf).EssSurj :=
-  inferInstance
+end CoverDense
 
 /-- **Restriction to the charts of an étale covering is an equivalence**, with the cover density
 supplied by the covering rather than assumed. -/
 theorem isEquivalence_memberRestriction_of_isEtaleCovering
-    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).1) (fun i => (f i).hom)) :
+    (hcov : IsEtaleCovering B S hS (fun i => (Yi i).obj) (fun i => (f i).hom)) :
     haveI := isCoverDense_memberFunctor B S hS Yi f hf hcov
     (memberRestriction B S hS Yi f hf).IsEquivalence :=
   have := isCoverDense_memberFunctor B S hS Yi f hf hcov
   isEquivalence_memberRestriction B S hS Yi f hf
-
-end CoverDense
 
 end AlgebraicGeometry.Space.QuasiCoherentDescent
 

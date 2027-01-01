@@ -141,15 +141,15 @@ private theorem hasFirstOrderObjectLifts_polarizedCurvesSmallToCurvesSmall :
   intro U U' i hU hU' hi x y' a ha
   let PC := (polarizedCurvesFiberedCategory B hZ h3Z).val.obj
   let a' : (CatFiberedInGroupoids.homFunctor (polarizedCurvesSquare B hZ h3Z).snd).obj
-      (ShrinkHoms.inverse.{u} PC |>.obj x.1) ⟶
-        ShrinkHoms.inverse.{u} (CurveFamily B hZ) |>.obj y'.1 :=
+      (ShrinkHoms.inverse.{u} PC |>.obj x.val) ⟶
+        ShrinkHoms.inverse.{u} (CurveFamily B hZ) |>.obj y'.val :=
     (ShrinkHoms.inverse.{u} (CurveFamily B hZ)).map a
   have ha' : (curvesFiberedCategory B hZ).val.p.IsHomLift i a' :=
     (isHomLift_shrinkHomsInverse_comp_iff (curvesProjectionOver B hZ) i a).1 ha
   obtain ⟨x'', b, c, hb, hc, hbc⟩ := hasFirstOrderObjectLifts_polarizedCurvesToCurves B hZ h3Z
-    U U' i hU hU' hi ⟨ShrinkHoms.inverse.{u} PC |>.obj x.1, x.2⟩
-    ⟨ShrinkHoms.inverse.{u} (CurveFamily B hZ) |>.obj y'.1, y'.2⟩ a' ha'
-  refine ⟨⟨ShrinkHoms.toShrinkHoms x''.1, x''.2⟩, (ShrinkHoms.functor.{u} PC).map b,
+    U U' i hU hU' hi ⟨ShrinkHoms.inverse.{u} PC |>.obj x.val, x.property⟩
+    ⟨ShrinkHoms.inverse.{u} (CurveFamily B hZ) |>.obj y'.val, y'.property⟩ a' ha'
+  refine ⟨⟨ShrinkHoms.toShrinkHoms x''.val, x''.property⟩, (ShrinkHoms.functor.{u} PC).map b,
     (ShrinkHoms.functor.{u} (CurveFamily B hZ)).map c, ?_, ?_, ?_⟩
   · exact isHomLift_shrinkHomsFunctor_map (polarizedCurvesFiberedCategory B hZ h3Z).val.p i b hb
   · exact isHomLift_shrinkHomsFunctor_map (curvesProjectionOver B hZ) _ c hc
@@ -164,7 +164,7 @@ from the first-order lift of the polarized curve, the identification with the po
 transported along the vertical comparison, which is an isomorphism. -/
 private theorem isFormallySmoothOnObjects_baseChange_polarizedCurvesSmall
     (Z : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ (curvesSmall B hZ).val.obj)
+    (z : BigFppfOver B Z.left.obj Z.left.property ⥤ (curvesSmall B hZ).val.obj)
     (hz : z ⋙ (curvesSmall B hZ).val.p = Over.map Z.hom) :
     Stack.IsFormallySmoothOnObjects B integerBase hZ
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}
@@ -175,7 +175,7 @@ private theorem isFormallySmoothOnObjects_baseChange_polarizedCurvesSmall
         (Stack.schemeSliceMap B integerBase hZ Z z hz)
         (polarizedCurvesSmallToCurvesSmall B hZ h3Z)).fst := by
   have : (Stack.schemeSlice B integerBase hZ Z).val.p.Faithful := by
-    show (Over.map Z.hom).Faithful
+    change (Over.map Z.hom).Faithful
     infer_instance
   refine Stack.isFormallySmoothOnObjects_of_faithful_of_exists_lift ?_
   intro U U' i hU hU' hi x hx y' hy' ψ hψ
@@ -209,12 +209,12 @@ private theorem isFormallySmoothOnObjects_baseChange_polarizedCurvesSmall
       (polarizedCurvesSmallToCurvesSmall B hZ h3Z)).pt.val.obj :=
     { base := (Stack.schemeSlice B integerBase hZ Z).val.p.obj y'
       x := y'
-      y := x''.1
+      y := x''.val
       hx := rfl
-      hy := x''.2
+      hy := x''.property
       iso := (asIso c).symm
       vertical := by
-        show (curvesSmall B hZ).val.p.IsHomLift _ (inv c)
+        change (curvesSmall B hZ).val.p.IsHomLift _ (inv c)
         have h := IsHomLift.inv (curvesSmall B hZ).val.p
           (𝟙 ((Stack.schemeSlice B integerBase hZ Z).val.p.obj y')) c
         rwa [IsIso.inv_id] at h }
@@ -244,7 +244,7 @@ theorem hasPropertyOnSomeSmoothDiagram_baseChange_polarizedCurvesSmall_of_isLimi
       (polarizedCurvesSmall B hZ h3Z) (curvesSmall B hZ)
       (polarizedCurvesSmallToCurvesSmall B hZ h3Z))
     (Z : BigFppfOver B integerBase hZ)
-    (z : BigFppfOver B Z.left.1 Z.left.2 ⥤ (curvesSmall B hZ).val.obj)
+    (z : BigFppfOver B Z.left.obj Z.left.property ⥤ (curvesSmall B hZ).val.obj)
     (hz : z ⋙ (curvesSmall B hZ).val.p = Over.map Z.hom)
     (halg : Stack.IsAlgebraicStack.{u, w₀} B integerBase hZ
       (CatFiberedInGroupoids.twoFibreProductSquare.{u, u, u + 1, u + 1}

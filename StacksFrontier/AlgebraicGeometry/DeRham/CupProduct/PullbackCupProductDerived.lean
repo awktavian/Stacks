@@ -42,6 +42,10 @@ canonical map is multiplicative by the complex-level statement of
 * [Stacks Project, Tag 0B68](https://stacks.math.columbia.edu/tag/0B68)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace
@@ -57,9 +61,8 @@ open Stacks.Cohomology.GlobalKunneth (baseSections baseRing)
 open Stacks.Cohomology.DerivedGlobalCupProduct (cupPairing cupProductOnSpace cohomologyModule)
 open scoped TensorProduct
 
-attribute [local implicit_reducible] TopCat.Sheaf StacksDraft.KFlat.modulePullback
-  StacksDraft.KFlat.modulePushforward CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] StacksDraft.KFlat.modulePullback
+  StacksDraft.KFlat.modulePushforward Stacks.SheafOfModules.Tensor.ringSheaf
 
 universe u
 
@@ -110,7 +113,7 @@ theorem deRhamComparisonQ_multiplicative :
   simp only [Functor.comp_map, Functor.prod_map] at h2
   simp only [deRhamComparisonQ]
   rw [reassoc_of% hM, h1, ← reassoc_of% h2, reassoc_of% h0]
-  simp only [Category.assoc, Functor.map_comp]
+  simp only [Functor.map_comp]
   rw [← Functor.map_comp_assoc]
   rfl
 

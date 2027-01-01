@@ -92,7 +92,7 @@ theorem isLocallySurjective_structureSharpSet (f : X ⟶ Y)
     Sheaf.IsLocallySurjective (structureSharpSet B S hS f) :=
   have := isLocallySurjective_structureSharp B S hS f hf
   { imageSieve_mem := fun {_V} y =>
-      Presheaf.imageSieve_mem (SmallEtale.topology B S hS Y.1)
+      Presheaf.imageSieve_mem (SmallEtale.topology B S hS Y.obj)
         (structureSharp B S hS f).hom y }
 
 /-- The direct-image form of the structure map of a closed immersion is an epimorphism of
@@ -144,11 +144,11 @@ This is the hypothesis `hsharp` of
 closed case. -/
 theorem isLocallySurjective_structureSharpInverseImage (f : X ⟶ Y)
     (hf : IsClosedImmersion B S hS f.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       (structureSharpInverseImage B S hS f).hom :=
   have := isLocallySurjective_structureSharpInverseImageSet B S hS f hf
   { imageSieve_mem := fun {_V} y =>
-      Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.1)
+      Presheaf.imageSieve_mem (SmallEtale.topology B S hS X.obj)
         (structureSharpInverseImageSet B S hS f).hom y }
 
 end AlgebraicGeometry.Space

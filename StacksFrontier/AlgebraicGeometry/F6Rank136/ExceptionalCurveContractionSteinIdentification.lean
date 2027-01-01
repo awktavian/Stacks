@@ -27,7 +27,7 @@ and the sharp form of the tag's conclusion is
 
 which asserts both conjuncts at once: a contraction exists (the witness being exhibited), and it
 is the first factor of the Stein factorization of `f` (the factorization itself being
-`Stacks.SteinFactorization.toNormalization_fromNormalization`). Accordingly every statement
+`AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization`). Accordingly every statement
 below carries the *morphism* through where its predecessor carried only an existential.
 
 For a reader who would rather not depend on the particular construction of the normalization,
@@ -175,7 +175,7 @@ the four steps of the source's proof that this development cannot yet perform.
 The conclusion is that the first factor `f.toNormalization` of the Stein factorization of `f` is
 a contraction of the exceptional curve. That is the tag's full conclusion: a contraction exists,
 and it is the Stein factorization of `f`, the factorization being
-`Stacks.SteinFactorization.toNormalization_fromNormalization`. Its predecessor
+`AlgebraicGeometry.Scheme.Hom.toNormalization_fromNormalization`. Its predecessor
 `AlgebraicGeometry.exists_isContractionOfExceptionalCurve_of_steinSetup` asserts only the first
 conjunct.
 
@@ -243,7 +243,7 @@ public theorem exists_isContractionOfExceptionalCurve_isSteinFactorization_of_st
     ∃ (Z : Scheme.{u}) (b : X ⟶ Z) (π : Z ⟶ Y), b ≫ π = f ∧ IsIso b.c ∧ IsIntegralHom π ∧
       IsContractionOfExceptionalCurve D b :=
   ⟨f.normalization, f.toNormalization, f.fromNormalization,
-    Stacks.SteinFactorization.toNormalization_fromNormalization f,
+    Scheme.Hom.toNormalization_fromNormalization f,
     Stacks.SteinFactorization.isIso_c_toNormalization_of_isProper f,
     inferInstance,
     isContractionOfExceptionalCurve_toNormalization_of_steinSetup hE f y hmaps hqf hreg hdim

@@ -24,6 +24,12 @@ for an open subscheme) are natural in the contravariant variable.
 * [Stacks Project, Tag 08DL](https://stacks.math.columbia.edu/tag/08DL)
 -/
 
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsContinuous
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmFunctorIsDenseSubsite
+attribute [local instance] Stacks.SheafOfModules.overEquivalenceSymmInverseIsDenseSubsite
+attribute [local instance] Stacks.SheafOfModules.schemeIsoFunctorIsContinuous
+attribute [local instance] Stacks.SheafOfModules.schemeIsoInverseIsContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits TopologicalSpace Opposite AlgebraicGeometry
@@ -94,9 +100,7 @@ private theorem bifunctor_square {C D E : Type*} [Category C] [Category D] [Cate
 
 section Restriction
 
-attribute [local implicit_reducible]
-  CategoryTheory.sheafCompose
-  CategoryTheory.Functor.sheafPushforwardContinuous
+attribute [local implicit_reducible] CategoryTheory.Functor.sheafPushforwardContinuous
   ModuleCat.restrictScalars
   ModuleCat.RestrictScalars.obj'
   PresheafOfModules.pushforward

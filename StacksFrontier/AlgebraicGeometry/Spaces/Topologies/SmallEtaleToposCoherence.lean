@@ -48,15 +48,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The category of sheaves of sets on the small étale site of an algebraic space, as an object
 of `Cat`. -/
 noncomputable abbrev smallEtaleSheafCat (X : AlgebraicSpaces B S hS) : Cat :=
-  Cat.of (Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+  Cat.of (Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
 
 /-- The comparison of Stacks 03G1 on sheaves: it identifies the spaces-étale topos of an
 algebraic space with its small étale topos. -/
 noncomputable abbrev smallEtaleComparison (X : AlgebraicSpaces B S hS) :
     Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)) ⥤
-      Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) :=
+      Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) :=
   (comparisonFunctor B S hS X).sheafPushforwardContinuous
-    (Type (u + 1)) (SmallEtale.topology B S hS X.1)
+    (Type (u + 1)) (SmallEtale.topology B S hS X.obj)
     (SpacesEtale.topology B S hS X)
 
 /-- The direct image of small étale sheaves along a morphism of algebraic spaces: the direct
@@ -104,7 +104,7 @@ theorem smallToposMorphism_pushforward_comp_assoc {X Y Z W : AlgebraicSpaces B S
     (fun X : AlgebraicSpaces B S hS =>
       Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
     (fun X : AlgebraicSpaces B S hS =>
-      Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
+      Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
     (fun {_ _} f => spacesEtaleSheafPushforward B S hS f)
     (fun {_ _} f => smallEtaleSheafPushforward B S hS f)
     (fun X => smallEtaleComparison B S hS X)
@@ -116,8 +116,8 @@ theorem smallToposMorphism_pushforward_comp_assoc {X Y Z W : AlgebraicSpaces B S
     f g h
   apply ((Functor.whiskeringLeft
     (Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1)))
-    (Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)))
-    (Sheaf (SmallEtale.topology B S hS W.1) (Type (u + 1)))).obj
+    (Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)))
+    (Sheaf (SmallEtale.topology B S hS W.obj) (Type (u + 1)))).obj
       (smallEtaleComparison B S hS X)).map_injective
   exact NatTrans.ext (funext key)
 

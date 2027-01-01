@@ -155,14 +155,14 @@ theorem isAffine_of_isZero_derivedTensor (A k : Type u) [CommRing A] [IsRegularL
   set K : DerivedCategory.Minus (ModuleCat.{u} A) := derivedSectionsMinus A f F a hvanish with hK
   let L : DerivedCategory.Minus (ModuleCat.{u} A) := ⟨residueFieldSingle A, ⟨0, inferInstance⟩⟩
   have hneg : ∀ q : ℤ, q < 0 →
-      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) q).obj K.1) := fun q hq =>
+      IsZero ((DerivedCategory.homologyFunctor (ModuleCat.{u} A) q).obj K.obj) := fun q hq =>
     isZero_homology_derivedSectionsOverBase_of_neg A f F q hq
   have hTor' : ∀ r : ℤ, 2 ≤ r →
-      IsZero (derivedTensorHomology A (singleHomology A K.1 (r - 1)) L.1 (-r)) := by
+      IsZero (derivedTensorHomology A (singleHomology A K.obj (r - 1)) L.obj (-r)) := by
     intro r hr
     rcases le_or_gt (r - 1) a with hle | hgt
     · exact hTor r hr hle
-    · refine isZero_derivedTensorHomology_singleHomology A K.1 L.1 (r - 1) ?_ (-r)
+    · refine isZero_derivedTensorHomology_singleHomology A K.obj L.obj (r - 1) ?_ (-r)
       obtain ⟨e⟩ := nonempty_homology_iso_cohomologyOverBase_toNat A f F (n := r - 1) (by omega)
       exact IsZero.of_iso (hvanish _ (by omega)) e
   have horigin := isZero_derivedTensorHomology_zero_singleHomology_zero A K L habut hneg hTor'

@@ -70,9 +70,9 @@ Quasi-coherence is a hypothesis of the mathematics here, not a convenience: the 
 offers one square of charts through each point and the conclusion demands all of them, so this
 is the chart independence of Stacks 05VU, which fails for a general `𝒪_X`-module. -/
 theorem isFlatOver_of_forall_isFlatOverAtPoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite)
-    (h : ∀ x : points B S hS X.1, IsFlatOverAtPoint B S hS X.2 f.hom F x) :
-    IsFlatOver B S hS X.2 f.hom F := fun d u =>
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite)
+    (h : ∀ x : points B S hS X.obj, IsFlatOverAtPoint B S hS X.property f.hom F x) :
+    IsFlatOver B S hS X.property f.hom F := fun d u =>
   (isFlatOverAtPoint_iff_isFlatOverAtOnChartDiagram B S hS f F hF d u).mp
     (h (pointOfEtaleChart B S hS d.U u))
 
@@ -87,12 +87,12 @@ The forward direction holds for an arbitrary `𝒪_X`-module; quasi-coherence is
 pointwise condition chart-independent and so is needed only for the converse. -/
 @[stacks 05VV "the all-x characterisation, for a quasi-coherent module"]
 theorem isFlatOver_iff_forall_isFlatOverAtPoint {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : F.IsQuasicoherentOnSite) :
-    IsFlatOver B S hS X.2 f.hom F ↔
-      ∀ x : points B S hS X.1, IsFlatOverAtPoint B S hS X.2 f.hom F x := by
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : F.IsQuasicoherentOnSite) :
+    IsFlatOver B S hS X.property f.hom F ↔
+      ∀ x : points B S hS X.obj, IsFlatOverAtPoint B S hS X.property f.hom F x := by
   refine ⟨fun hflat x => ?_, isFlatOver_of_forall_isFlatOverAtPoint B S hS f F hF⟩
-  obtain ⟨d, u, hu⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.2 Y.2 f.hom x
-  exact hu ▸ isFlatOverAtPoint_of_isFlatOver X.2 F hflat d u
+  obtain ⟨d, u, hu⟩ := exists_chartDiagram_pointOfEtaleChart B S hS X.property Y.property f.hom x
+  exact hu ▸ isFlatOverAtPoint_of_isFlatOver X.property F hflat d u
 
 end AlgebraicGeometry.Space
 

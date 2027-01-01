@@ -98,7 +98,7 @@ theorem bijective_kernelToPicardFunctor [IsCurve k f] [IsProjectiveVariety k f] 
   have hOiso := isIso_c_baseChangeProj B hX hk f σ hσ
   refine ⟨fun a b hab => Subtype.ext ?_, fun y => ?_⟩
   · exact Stacks.PicardFunctor.eq_of_schemePullbackClass_baseChangeSection_eq_zero B hX hk
-      (ObjectProperty.homMk f) σ hσ hOiso T a.1 b.1 a.2 b.2 hab
+      (ObjectProperty.homMk f) σ hσ hOiso T a.val b.val a.property b.property hab
   · obtain ⟨x, rfl⟩ := Stacks.PicardFunctor.surjective_toPicardFunctorHom B hX hk
       (ObjectProperty.homMk f) σ hσ hOiso T y
     refine ⟨⟨Stacks.PicardFunctor.normalizedClass B hX hk (ObjectProperty.homMk f) σ hσ T x,
@@ -114,7 +114,7 @@ theorem kernelToPicardFunctor_naturality {T U : BigFppfOver B (Spec (.of k)) hk}
         (kernelMap f σ hσ ((BigFppfOver.toOver B (Spec (.of k)) hk).map g) c) =
       (Stacks.PicardFunctor.picardFunctor B hX hk (ObjectProperty.homMk f)).map g.op
         (kernelToPicardFunctor B hX hk f σ hσ U c) :=
-  Stacks.PicardFunctor.toPicardFunctor_app_naturality B hX hk (ObjectProperty.homMk f) g c.1
+  Stacks.PicardFunctor.toPicardFunctor_app_naturality B hX hk (ObjectProperty.homMk f) g c.val
 
 /-- **`Pic_{X/k, σ}` is isomorphic to the Picard functor `Pic_{X/k}`** on the objects of the big
 fppf site, by [Stacks, Tag 0B9N] and [Stacks, Tag 0B9U]. -/
@@ -256,7 +256,7 @@ theorem isRepresentable_picardFunctor_of_isRepresentable_smallPicardFunctor [IsC
     (ObjectProperty.homMk f)) (fun T => (smallPicardFunctorEquiv B hk f σ hσ T.unop).trans
       ((bigSitePicardFunctorIso B hX hk f σ hσ).app T).toEquiv) ?_).isRepresentable
   intro T T' g a
-  show (bigSitePicardFunctorIso B hX hk f σ hσ).hom.app T'
+  change (bigSitePicardFunctorIso B hX hk f σ hσ).hom.app T'
       (smallPicardFunctorEquiv B hk f σ hσ T'.unop ((smallPicardFunctor B hk f σ hσ).map g a)) =
     (Stacks.PicardFunctor.picardFunctor B hX hk (ObjectProperty.homMk f)).map g
       ((bigSitePicardFunctorIso B hX hk f σ hσ).hom.app T

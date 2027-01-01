@@ -63,13 +63,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
 
--- the abelian structure and enough injectives of the library on sheaves of modules whose
--- sections contain the site would be met first by instance search here, with a universe
--- constraint it cannot solve
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
-
 attribute [local instance] isContinuous_inclusion_topology isCocontinuous_inclusion_topology
   Stacks.hasSheafCompose_forget₂_commRingCat preservesCoveringPullbacks_inclusion_topology
   essentiallySmall_obj_largeSections essentiallySmall_flatFppf_largeSections

@@ -55,6 +55,10 @@ universe-polymorphic ones leaving universe constraints unsolved.
 * [Stacks Project, Tag 0GYV](https://stacks.math.columbia.edu/tag/0GYV)
 -/
 
+attribute [local instance] AlgebraicGeometry.Stack.FlatFppf.additive_affineFppfModuleRestrictionSucc
+attribute [local instance]
+  AlgebraicGeometry.Stack.FlatFppf.isDenseSubsite_affineInclusion_fppfTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -146,10 +150,6 @@ namespace AlgebraicGeometry.Stack.FlatFppf
 
 attribute [local instance] hasSheafify_fppfAssociatedTopology_succ
   wEqualsLocallyBijective_fppfAssociatedTopology_succ
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.Cohomology.SiteModules.moduleSheavesEnoughInjectives
 
 attribute [local instance] Stacks.hasSheafCompose_forget₂_commRingCat
 

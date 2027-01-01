@@ -100,7 +100,7 @@ def BivariantClass.CapFundamentalFormula {p : ℤ} (c : BivariantClass C G sZ sX
   ∀ ⦃T : Scheme.{u}⦄ (t : T ⟶ X) [LocallyOfFiniteType t],
     (∀ W : irreducibleComponents T,
       deltaDimension C (t ≫ sX)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.2⟩ = n) →
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.property⟩ = n) →
     schemeDeltaDimension C (pullback.fst i t ≫ sZ) ≤ ((n - p : ℤ) : EInt) →
     (∀ ξ : (pullback i t : Scheme.{u}),
       relativeDimension C.dimensionFunction (pullback.fst i t ≫ sZ) ξ = n - p →
@@ -195,7 +195,8 @@ most `n`. -/
 private theorem schemeDeltaDimension_le_of_forall_deltaDimension_eq (C : ChowSituation.{u})
     {X : Scheme.{u}} (s : X ⟶ C.S) [LocallyOfFiniteType s] {n : ℤ}
     (h : ∀ W : irreducibleComponents X,
-      deltaDimension C s ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.2⟩ = n) :
+      deltaDimension C s
+          ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set X) W.property⟩ = n) :
     schemeDeltaDimension C s ≤ (n : EInt) :=
   iSup_le fun V ↦ (congrArg (fun z : ℤ ↦ (z : EInt)) (h V)).le
 
@@ -257,8 +258,8 @@ theorem BivariantClass.capFundamentalFormula_bivariantCompositeOfInvertible {p :
     pullbackSnd_comp_structureMorphism hg s
   have hpure : ∀ W : irreducibleComponents (pullback g s : Scheme.{u}),
       deltaDimension C (pullback.fst g s ≫ sP)
-        ⟨W, W.2.1,
-          isClosed_of_mem_irreducibleComponents (W : Set (pullback g s : Scheme.{u})) W.2⟩ =
+        ⟨W, W.property.1,
+          isClosed_of_mem_irreducibleComponents (W : Set (pullback g s : Scheme.{u})) W.property⟩ =
           n - -(d : ℤ) := by
     intro W
     obtain ⟨V, hV⟩ := exists_irreducibleComponent_map_genericPoint (pullback.snd g s) W
@@ -534,7 +535,7 @@ theorem chowGroupRestrict_cap_fundamentalChowClass_of_capFundamentalFormula {p :
     {T : Scheme.{u}} (t : T ⟶ Y) [LocallyOfFiniteType t]
     (hT : ∀ W : irreducibleComponents T,
       deltaDimension C (t ≫ sY)
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.2⟩ = n)
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents (W : Set T) W.property⟩ = n)
     (hdim : ∀ ξ : (pullback f t : Scheme.{u}), pullback.fst f t ξ ∈ X.connectedComponentOpens i →
       relativeDimension C.dimensionFunction (pullback.fst f t ≫ sX) ξ ≤ n - p)
     (hCM : ∀ ξ : (pullback f t : Scheme.{u}), pullback.fst f t ξ ∈ X.connectedComponentOpens i →
@@ -592,12 +593,12 @@ theorem chowGroupRestrict_cap_fundamentalChowClass_of_capFundamentalFormula {p :
       (pullback.fst f t ≫ sX) ζ]
   have hmem : ∀ ζ, pullback.fst f t (M ζ) ∈ X.connectedComponentOpens i := fun ζ ↦ by
     rw [← Scheme.Hom.comp_apply, hMfst, Scheme.Hom.comp_apply]
-    exact (pullback.fst φ g' ζ).2
+    exact (pullback.fst φ g' ζ).property
   -- the hypotheses of the formula over `T_V`
   have hpure : ∀ W : irreducibleComponents (pullback t V.ι : Scheme.{u}),
       deltaDimension C (g' ≫ (V.ι ≫ sY))
-        ⟨W, W.2.1, isClosed_of_mem_irreducibleComponents
-          (W : Set (pullback t V.ι : Scheme.{u})) W.2⟩ = n := fun W ↦ by
+        ⟨W, W.property.1, isClosed_of_mem_irreducibleComponents
+          (W : Set (pullback t V.ι : Scheme.{u})) W.property⟩ = n := fun W ↦ by
     simpa only [hmY, Category.assoc] using
       deltaDimension_irreducibleComponents_of_isOpenImmersion C (t ≫ sY) hT v W
   have hdimZ : ∀ ζ, relativeDimension C.dimensionFunction

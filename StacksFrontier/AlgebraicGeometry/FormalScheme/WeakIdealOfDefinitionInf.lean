@@ -122,7 +122,6 @@ theorem eq_zero_of_app_eq_zero_of_isAffine {X Y₁ Y₂ : Scheme.{u}} [IsAffine 
   obtain ⟨g, hgW, hpg⟩ := (isAffineOpen_top X).exists_basicOpen_le ⟨p, hp⟩ trivial
   refine (X.presheaf.germ_res_apply (homOfLE hgW) p hpg σ).symm.trans ?_
   rw [hloc g hgW, map_zero, map_zero]
-  rfl
 
 /-- **A section of `Spec R` vanishing along two closed subschemes with trivially intersecting
 ideals is zero**, in the generality of two ring homomorphisms `R → S₁`, `R → S₂` whose kernels
@@ -206,27 +205,27 @@ theorem isCutOutOn_inf {I J : IdealSheaf X}
       (hCJ U hU V hVU s).mpr fun T f hf hkill => hs T f hf fun t ht => hkill t ht.2⟩⟩
   set L : WeakIdealsOfDefinition hU.chart.ring.α :=
     spfIndexMeet _ (I.chartIdeal hI hU) (J.chartIdeal hJ hU)
-  have hLa : L.1 ≤ (I.chartIdeal hI hU).1 := inf_le_left
-  have hLb : L.1 ≤ (J.chartIdeal hJ hU).1 := inf_le_right
+  have hLa : L.val ≤ (I.chartIdeal hI hU).val := inf_le_left
+  have hLb : L.val ≤ (J.chartIdeal hJ hU).val := inf_le_right
   set qL := weakChartPoint _ hU.chart.admissible hU.chart.iso L
   obtain ⟨g, hg, -⟩ := existsUnique_weakChartPoint_factor _ hU.chart.admissible hU.chart.iso L f
     hf fun x hx => hkill _ ⟨hx.1, hx.2⟩
-  suffices hq : (qL.toHom.c.app (op V)).1 s = 0 by
+  suffices hq : (qL.toHom.c.app (op V)).val s = 0 by
     subst hg
     exact mem_ker_iff.mp (ker_le_ker_comp (schemeToLTRS.map g) qL V (mem_ker_iff.mpr hq))
   have key : ∀ (K : IdealSheaf X) (hK : K.IsWeakIdealOfDefinitionOn (IsWeakAffineFormalOpen X))
       (hCK : K.IsCutOutOn (IsWeakAffineFormalOpen X)) (hsK : s ∈ K.ideal V)
-      (hL : L.1 ≤ (K.chartIdeal hK hU).1),
+      (hL : L.val ≤ (K.chartIdeal hK hU).val),
       (Spec.map (CommRingCat.ofHom (Ideal.Quotient.factor hL))).app
-        ((Opens.map qL.toHom.base).obj V) ((qL.toHom.c.app (op V)).1 s) = 0 := by
+        ((Opens.map qL.toHom.base).obj V) ((qL.toHom.c.app (op V)).val s) = 0 := by
     intro K hK hCK hsK hL
     have hq : ((weakChartPoint _ hU.chart.admissible hU.chart.iso
-        (K.chartIdeal hK hU)).toHom.c.app (op V)).1 s = 0 :=
+        (K.chartIdeal hK hU)).toHom.c.app (op V)).val s = 0 :=
       (hCK U hU V hVU s).mp hsK _ _ (K.range_chartPoint_subset hK hU)
         fun _ ht => K.chartPoint_c_app_eq_zero hK hU ht
     rwa [← schemeToLTRS_map_comp_weakChartPoint _ hU.chart.admissible hU.chart.iso hL] at hq
-  have mem : ∀ {a : Ideal hU.chart.ring.α} (hL : L.1 ≤ a) (w : hU.chart.ring.α),
-      Ideal.Quotient.factor hL (Ideal.Quotient.mk L.1 w) = 0 → w ∈ a := fun hL w hw =>
+  have mem : ∀ {a : Ideal hU.chart.ring.α} (hL : L.val ≤ a) (w : hU.chart.ring.α),
+      Ideal.Quotient.factor hL (Ideal.Quotient.mk L.val w) = 0 → w ∈ a := fun hL w hw =>
     Ideal.Quotient.eq_zero_iff_mem.mp ((Ideal.Quotient.factor_mk hL w).symm.trans hw)
   refine eq_zero_of_spec_map_app_eq_zero _ _ (eq_bot_iff.mpr fun z hz => ?_)
       (key I hI hCI hs.1 hLa) (key J hJ hCJ hs.2 hLb)

@@ -72,6 +72,10 @@ it. This is what makes `deRhamAlgebras_exterior` and `deRhamComplex_X` hold by d
 * [Stacks Project, Section 50.2](https://stacks.math.columbia.edu/tag/0FL5)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public section
 
 open CategoryTheory TopologicalSpace

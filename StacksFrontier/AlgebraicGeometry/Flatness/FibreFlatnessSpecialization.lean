@@ -159,7 +159,7 @@ theorem exists_isLocalizedModule_stalkSpecializes {X : Scheme.{u}} (F : X.Module
     Module.compHom _ (X.presheaf.stalkSpecializes h).hom
   obtain ⟨_, ⟨U, hU, rfl⟩, hxU, -⟩ :=
     X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
-  have hwU : w ∈ U := h.mem_open U.2 hxU
+  have hwU : w ∈ U := h.mem_open U.is_open' hxU
   let : Algebra Γ(X, U) (X.presheaf.stalk x) := X.presheaf.algebra_section_stalk ⟨x, hxU⟩
   let : Algebra Γ(X, U) (X.presheaf.stalk w) := X.presheaf.algebra_section_stalk ⟨w, hwU⟩
   have : IsLocalization.AtPrime (X.presheaf.stalk x)

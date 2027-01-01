@@ -60,8 +60,8 @@ factoring as `t ≫ w` through an étale morphism `w : V ⟶ Y₀` from an affin
 is essentially surjective. -/
 def RelativelyPerfectAffineEssentiallySurjective : Prop :=
   ∀ F : SourceData B S hS D.Y D.limitCone D.i₀, IsAffineSpace B S hS F.X₀ →
-    ∀ {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : F.X₀ ⟶ V.1),
-      IsAffineSpace B S hS V.1 → IsEtale B S hS w.hom → F.p₀ = t ≫ w.hom →
+    ∀ {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : F.X₀ ⟶ V.obj),
+      IsAffineSpace B S hS V.obj → IsEtale B S hS w.hom → F.p₀ = t ≫ w.hom →
         (D.withSource F).RelativelyPerfectEssentiallySurjective
 
 /-- **The reduction of essential surjectivity in Stacks 0DKW to the affine case.**  If every
@@ -75,7 +75,7 @@ theorem relativelyPerfectEssentiallySurjective_of_affine
     (hff : ∀ D' : RelativeDescentSituation B S hS hZ I, D'.RelativelyPerfectFullyFaithful)
     (haff : D.RelativelyPerfectAffineEssentiallySurjective) :
     D.RelativelyPerfectEssentiallySurjective := by
-  suffices key : D.EssSurjOverTarget D.initialTarget.1 (𝟙 _) from
+  suffices key : D.EssSurjOverTarget D.initialTarget.obj (𝟙 _) from
     key D.sourceData D.p₀ (𝟙 D.X₀) (IsPullback.id_vert D.p₀) (Category.comp_id _).symm
   refine qcqs_induction_on_self B S hS hZ D.initialTarget (D.stage_isQuasiCompact D.i₀)
     (D.stage_isQuasiSeparated D.i₀) D.EssSurjOverTarget ?_ ?_
@@ -86,20 +86,22 @@ theorem relativelyPerfectEssentiallySurjective_of_affine
     refine D.essSurjOver_of_qcqs h0DKT hloc hff ⟨F.X₀, F.initial_isAlgebraicSpace⟩ hFqc
       (D.withSource F).initial_isAbsolutelyQuasiSeparated F.p₀ (fun F' hF' t ht ↦ ?_) F (𝟙 _)
       inferInstance (by simp)
-    refine haff F' hF' (V := V.1.left) (ObjectProperty.homMk V.1.hom.hom) (t ≫ v') hV V.2 ?_
+    refine haff F' hF' (V := V.obj.left) (ObjectProperty.homMk V.obj.hom.hom) (t ≫
+        v') hV V.property ?_
     rw [ht, hp, Category.assoc]
     rfl
   · intro W V U f hf hsq _ _ hUqc hVaff hPU hPV _ F v' v sq hp
     let D' := D.withSource F
     have hF₀ : IsAbsolutelyQuasiSeparated B S hS hZ F.X₀ := D'.initial_isAbsolutelyQuasiSeparated
-    have hsq' : IsElementaryDistinguishedSquare B S hS D'.initialSource.2 (U.preimage v')
+    have hsq' : IsElementaryDistinguishedSquare B S hS D'.initialSource.property (U.preimage v')
         (pullback.snd f v') :=
-      isElementaryDistinguishedSquare_preimage B S hS W.1.left.2 F.initial_isAlgebraicSpace U f
+      isElementaryDistinguishedSquare_preimage B S hS W.obj.left.property
+        F.initial_isAlgebraicSpace U f
         hsq v'
-    have sqU : IsPullback (U.fromPreimage v') ((U.preimage v').ι ≫ v) (U.ι ≫ W.1.hom.hom)
+    have sqU : IsPullback (U.fromPreimage v') ((U.preimage v').ι ≫ v) (U.ι ≫ W.obj.hom.hom)
         D.p₀ :=
       (Subfunctor.isPullback_preimage v' U).paste_vert sq
-    have sqV : IsPullback (pullback.fst f v') (pullback.snd f v' ≫ v) V.1.hom.hom D.p₀ := by
+    have sqV : IsPullback (pullback.fst f v') (pullback.snd f v' ≫ v) V.obj.hom.hom D.p₀ := by
       simpa only [hf] using (IsPullback.of_hasPullback f v').paste_vert sq
     have hfpp := D.initial_isFinitePresentation
     have hUqc' : IsQuasiCompactSpace B S hS (U.preimage v').toFunctor :=
@@ -121,7 +123,7 @@ theorem relativelyPerfectEssentiallySurjective_of_affine
       isFinitePresentation_of_isEtale_of_qcqs hsq'.isAlgebraicSpace F.initial_isAlgebraicSpace
         hF₀ (isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS _ hVaff hVqc')
         hVaqs hsq'.isEtale
-    have hPalg := (edsInter B S hS (W := D'.initialSource) hsq').2
+    have hPalg := (edsInter B S hS (W := D'.initialSource) hsq').property
     have hPqc : IsQuasiCompactSpace B S hS (pullback (U.preimage v').ι (pullback.snd f v')) :=
       isQuasiCompactSpace_of_isQuasiCompact_of_isAffineSpace B S hS
         (pullback.snd (U.preimage v').ι (pullback.snd f v') ≫ pullback.fst f v') hVaff

@@ -96,7 +96,7 @@ form really is a morphism of ringed topoi between the two thickenings is
 compatibilities read back off it — lying over `(Sh(ℬ), 𝒪_ℬ)`, lying over `g`, and inducing `c`.
 
 **Universes.**  Both `(Sh(𝒞), 𝒪_𝒞)` and `(Sh(𝒟), 𝒪_𝒟)` are
-`AlgebraicGeometry.RingedTopos.{u, u, u}`, as in
+`AlgebraicGeometry.RingedSite.{u, u, u}`, as in
 `Deformation.ToposThickening.RingedToposExtensionProblem.classesEquivExt`: the site-level machinery
 of **Stacks 0GQ2** is stated for a small site whose sheaves of commutative rings have sections in
 the universe of the site, and it is applied here on the site of `𝒟` while the inverse images come
@@ -117,7 +117,7 @@ from the site of `𝒞`.  The base ringed topos `(Sh(ℬ), 𝒪_ℬ)` is unconst
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.Differentials (underlyingRingSheaf)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor pushforwardCommRingFunctor
   commRingImageAdjunction)
@@ -130,7 +130,7 @@ universe u v' u' w'
 
 namespace Deformation.ToposThickening.InverseImageExtension
 
-variable {Y X : RingedTopos.{u, u, u}} {B : RingedTopos.{v', u', w'}}
+variable {Y X : RingedSite.{u, u, u}} {B : RingedSite.{u', v', w'}}
   [Y.J.HasSheafCompose (forget RingCat.{u})]
   [X.J.HasSheafCompose (forget RingCat.{u})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
@@ -254,10 +254,10 @@ def toData : Stacks.Deformation.InverseImageExtension.Data
 /-! ### The two thickened ringed topoi and the morphism between them -/
 
 /-- The thickened source ringed topos `(Sh(𝒟), 𝒪_{𝒟'})`. -/
-abbrev thickenedSource : RingedTopos.{u, u, u} := { C := Y.C, J := Y.J, O := d.OD' }
+abbrev thickenedSource : RingedSite.{u, u, u} := { C := Y.C, J := Y.J, O := d.OD' }
 
 /-- The thickened target ringed topos `(Sh(𝒞), 𝒪_{𝒞'})`. -/
-abbrev thickenedTarget : RingedTopos.{u, u, u} := { C := X.C, J := X.J, O := d.OC' }
+abbrev thickenedTarget : RingedSite.{u, u, u} := { C := X.C, J := X.J, O := d.OC' }
 
 /-- **A morphism of ringed topoi `(Sh(𝒟), 𝒪_{𝒟'}) ⟶ (Sh(𝒞), 𝒪_{𝒞'})` inducing `g` on the
 underlying topoi is the same datum as a comorphism `g⁻¹𝒪_{𝒞'} ⟶ 𝒪_{𝒟'}` of sheaves of

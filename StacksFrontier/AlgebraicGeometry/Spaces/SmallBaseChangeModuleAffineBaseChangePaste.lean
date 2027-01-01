@@ -107,7 +107,7 @@ private theorem moduleAffineBaseChangeIso_hom_paste
     {k : X₂ ⟶ X₀} {k' : Y₂ ⟶ Y₀} (hk : g₂ ≫ g₁ = k) (hk' : g₂' ≫ g₁' = k')
     (sq : IsPullback k' π₂ π₀ k)
     (hπa₀ : IsAffineHom B S hS π₀.hom) (hπa₁ : IsAffineHom B S hS π₁.hom)
-    (F : Modules.{u, u} B S hS Y₀.1 Y₀.2) (hF : F.IsQuasicoherentOnSite)
+    (F : Modules.{u, u} B S hS Y₀.obj Y₀.property) (hF : F.IsQuasicoherentOnSite)
     (hF' : ((modulePullback B S hS g₁').obj F).IsQuasicoherentOnSite) :
     (moduleAffineBaseChangeIso sq hπa₀ F hF).hom =
       (modulePullbackTriangle B S hS hk).hom.app ((modulePushforward B S hS π₀).obj F) ≫
@@ -125,7 +125,7 @@ that is a variable. -/
 private theorem smallBaseChangeModuleAffineBaseChangeIso_eq {X Y X' Y' : AlgebraicSpaces B S hS}
     {π : Y ⟶ X} {g : X' ⟶ X} {π' : Y' ⟶ X'} {g' : Y' ⟶ Y} (sq : IsPullback g' π' π g)
     (hπa : IsAffineHom B S hS π.hom) (hπ : yoneda.relativelyRepresentable π.hom)
-    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.1 Y.2)
+    (hπ' : yoneda.relativelyRepresentable π'.hom) (F : Modules.{u, u} B S hS Y.obj Y.property)
     (hF : F.IsQuasicoherentOnSite) :
     smallBaseChangeModuleAffineBaseChangeIso sq hπa hπ hπ' F hF =
       (modulePullback B S hS g).mapIso ((modulePushforwardChartIso B S hS π hπ).app F).symm ≪≫
@@ -146,7 +146,7 @@ theorem smallBaseChangeModuleAffineBaseChangeIso_hom_paste
     (sq : IsPullback k' π₂ π₀ k)
     (hπa₀ : IsAffineHom B S hS π₀.hom) (hπa₁ : IsAffineHom B S hS π₁.hom)
     (hπ₀ : yoneda.relativelyRepresentable π₀.hom) (hπ₁ : yoneda.relativelyRepresentable π₁.hom)
-    (hπ₂ : yoneda.relativelyRepresentable π₂.hom) (F : Modules.{u, u} B S hS Y₀.1 Y₀.2)
+    (hπ₂ : yoneda.relativelyRepresentable π₂.hom) (F : Modules.{u, u} B S hS Y₀.obj Y₀.property)
     (hF : F.IsQuasicoherentOnSite)
     (hF' : ((modulePullback B S hS g₁').obj F).IsQuasicoherentOnSite) :
     (smallBaseChangeModuleAffineBaseChangeIso sq hπa₀ hπ₀ hπ₂ F hF).hom =

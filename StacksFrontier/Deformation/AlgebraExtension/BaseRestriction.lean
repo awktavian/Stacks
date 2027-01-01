@@ -286,7 +286,7 @@ public theorem presentationBaseConormalMap_naturality :
       Stacks.SheafOfModules.presentationConormalMap J A₀ E₁ E₂ h O (g ≫ a) α₁ α₂ hα ≫
         presentationBaseConormalMap g E₂ α₂ := by
   refine Stacks.Sites.Conormal.conormal_hom_ext _ _ fun X x => ?_
-  have key := congrArg (fun m => m.hom.app X x.1) (baseChangeFreeMap_comp_freeAlgebraMap g h)
+  have key := congrArg (fun m => m.hom.app X x.val) (baseChangeFreeMap_comp_freeAlgebraMap g h)
   have e1 := Stacks.Sites.Conormal.conormalSheafMapOfSquare_conormalClass J A₀ A
     (freeAlgebraSheaf J A₀ E₁) (freeAlgebraSheaf J A E₁) O O
     (freeAlgebraSheafCoefficientMap J A₀ E₁) (freeAlgebraSheafCoefficientMap J A E₁)
@@ -298,10 +298,11 @@ public theorem presentationBaseConormalMap_naturality :
     (presentation J A O a E₁ α₁) (presentation J A O a E₂ α₂)
     (Stacks.SheafOfModules.freeAlgebraMap J A E₁ E₂ h)
     (Stacks.SheafOfModules.freeAlgebraMap_comp_presentation J A E₁ E₂ h O a α₁ α₂ hα) X
-    ⟨(baseChangeFreeMap g E₁).hom.app X x.1, Stacks.Sites.Conormal.kernelIdeal_le_comap_square
+    ⟨(baseChangeFreeMap g E₁).hom.app X x.val, Stacks.Sites.Conormal.kernelIdeal_le_comap_square
       (presentation J A₀ O (g ≫ a) E₁ α₁).hom (presentation J A O a E₁ α₁).hom
       (baseChangeFreeMap g E₁).hom (𝟙 O : O ⟶ O).hom
-      (Stacks.Sites.Conormal.hom_of_square (baseChangeFreeMap_comp_presentation g E₁ α₁)) X x.2⟩
+      (Stacks.Sites.Conormal.hom_of_square (baseChangeFreeMap_comp_presentation g E₁ α₁)) X
+          x.property⟩
   have e3 := Stacks.Sites.Conormal.conormalSheafMapOfFac_conormalClass J A₀ O
     (freeAlgebraSheaf J A₀ E₁) (freeAlgebraSheaf J A₀ E₂)
     (freeAlgebraSheafCoefficientMap J A₀ E₁) (freeAlgebraSheafCoefficientMap J A₀ E₂)
@@ -313,13 +314,13 @@ public theorem presentationBaseConormalMap_naturality :
     (freeAlgebraSheafCoefficientMap J A₀ E₂) (freeAlgebraSheafCoefficientMap J A E₂)
     (presentation J A₀ O (g ≫ a) E₂ α₂) (presentation J A O a E₂ α₂) (baseChangeFreeMap g E₂)
     (𝟙 O) (baseChangeFreeMap_comp_presentation g E₂ α₂) X
-    ⟨(Stacks.SheafOfModules.freeAlgebraMap J A₀ E₁ E₂ h).hom.app X x.1,
+    ⟨(Stacks.SheafOfModules.freeAlgebraMap J A₀ E₁ E₂ h).hom.app X x.val,
       Stacks.Sites.Conormal.kernelIdeal_le_comap (presentation J A₀ O (g ≫ a) E₁ α₁).hom
         (presentation J A₀ O (g ≫ a) E₂ α₂).hom
         (Stacks.SheafOfModules.freeAlgebraMap J A₀ E₁ E₂ h).hom
         (Stacks.Sites.Conormal.hom_of_comp_eq
           (Stacks.SheafOfModules.freeAlgebraMap_comp_presentation J A₀ E₁ E₂ h O (g ≫ a) α₁ α₂
-            hα)) X x.2⟩
+            hα)) X x.property⟩
   refine ((congrArg _ e1).trans e2).trans (Eq.trans ?_ ((congrArg _ e3).trans e4).symm)
   congr 1
   exact Subtype.ext key

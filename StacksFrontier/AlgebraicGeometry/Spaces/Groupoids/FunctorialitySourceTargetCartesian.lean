@@ -125,7 +125,7 @@ theorem inverseArrow_eq (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     (hx : K.source.app T a = x) (hy : K.target.app T a = y) :
     inverseArrow K T a =
       (K.evaluationArrowEquiv T y x
-        (Groupoid.inv ((K.evaluationArrowEquiv T x y).symm ⟨a, hx, hy⟩))).1 := by
+        (Groupoid.inv ((K.evaluationArrowEquiv T x y).symm ⟨a, hx, hy⟩))).val := by
   cases hx
   cases hy
   unfold inverseArrow
@@ -138,19 +138,20 @@ specialised, because an arbitrary point `a` occurs in the *type* of the arrow it
 cannot be substituted for. -/
 theorem inverseArrow_val (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : K.Evaluation T} (q : x ⟶ y) :
-    inverseArrow K T (K.evaluationArrowEquiv T x y q).1 =
-      (K.evaluationArrowEquiv T y x (Groupoid.inv q)).1 :=
-  (inverseArrow_eq K T (K.evaluationArrowEquiv T x y q).1
-        (K.evaluationArrowEquiv T x y q).2.1 (K.evaluationArrowEquiv T x y q).2.2).trans
-    (congrArg (fun r : x ⟶ y => (K.evaluationArrowEquiv T y x (Groupoid.inv r)).1)
+    inverseArrow K T (K.evaluationArrowEquiv T x y q).val =
+      (K.evaluationArrowEquiv T y x (Groupoid.inv q)).val :=
+  (inverseArrow_eq K T (K.evaluationArrowEquiv T x y q).val
+        (K.evaluationArrowEquiv T x y q).property.1
+            (K.evaluationArrowEquiv T x y q).property.2).trans
+    (congrArg (fun r : x ⟶ y => (K.evaluationArrowEquiv T y x (Groupoid.inv r)).val)
       ((Equiv.symm_apply_eq _).2 (Subtype.ext rfl)))
 
 /-- Inversion of the arrows of an evaluated groupoid is an involution, for an arrow named by a
 morphism of the evaluated groupoid. -/
 theorem inverseArrow_inverseArrow_val (K : GroupoidInFunctors.{u, v, w} D) (T : D)
     {x y : K.Evaluation T} (q : x ⟶ y) :
-    inverseArrow K T (inverseArrow K T (K.evaluationArrowEquiv T x y q).1) =
-      (K.evaluationArrowEquiv T x y q).1 := by
+    inverseArrow K T (inverseArrow K T (K.evaluationArrowEquiv T x y q).val) =
+      (K.evaluationArrowEquiv T x y q).val := by
   rw [inverseArrow_val, inverseArrow_val, Groupoid.inv_eq_inv, Groupoid.inv_eq_inv,
     IsIso.inv_inv]
 
@@ -158,7 +159,7 @@ theorem inverseArrow_inverseArrow_val (K : GroupoidInFunctors.{u, v, w} D) (T : 
 morphism of the evaluated groupoid holds for every arrow. -/
 private theorem forall_arrow_of_forall_evaluationArrowEquiv
     (K : GroupoidInFunctors.{u, v, w} D) (T : D) (P : K.arrows.obj T → Prop)
-    (h : ∀ {x y : K.Evaluation T} (q : x ⟶ y), P (K.evaluationArrowEquiv T x y q).1)
+    (h : ∀ {x y : K.Evaluation T} (q : x ⟶ y), P (K.evaluationArrowEquiv T x y q).val)
     (a : K.arrows.obj T) : P a := by
   simpa using
     h ((K.evaluationArrowEquiv T (K.source.app T a) (K.target.app T a)).symm ⟨a, rfl, rfl⟩)
@@ -175,8 +176,8 @@ functor preserves inverses. -/
 theorem GroupoidInFunctors.Hom.mapArrows_app_inverseArrow_val
     {K L : GroupoidInFunctors.{u, v, w} D} (F : GroupoidInFunctors.Hom K L) (T : D)
     {x y : K.Evaluation T} (q : x ⟶ y) :
-    F.mapArrows.app T (inverseArrow K T (K.evaluationArrowEquiv T x y q).1) =
-      inverseArrow L T (F.mapArrows.app T (K.evaluationArrowEquiv T x y q).1) := by
+    F.mapArrows.app T (inverseArrow K T (K.evaluationArrowEquiv T x y q).val) =
+      inverseArrow L T (F.mapArrows.app T (K.evaluationArrowEquiv T x y q).val) := by
   have hinv : (F.evaluation T).map (Groupoid.inv q) =
       Groupoid.inv ((F.evaluation T).map q) := by
     rw [Groupoid.inv_eq_inv, Groupoid.inv_eq_inv, Functor.map_inv]
@@ -205,7 +206,7 @@ variable {C : BigFppfSite.{u}} {S : Scheme.{u}} {hS : C.Contains S}
 theorem groupoidInverse_groupoidInverse (G : GroupoidInAlgebraicSpaces C S hS B) :
     groupoidInverse G ≫ groupoidInverse G = 𝟙 G.arrows.obj := by
   ext V a
-  show (groupoidInverse G).app V ((groupoidInverse G).app V a) = a
+  change (groupoidInverse G).app V ((groupoidInverse G).app V a) = a
   rw [groupoidInverse_app, groupoidInverse_app]
   exact Deformation.inverseArrow_inverseArrow G.toGroupoidInFunctors V a
 

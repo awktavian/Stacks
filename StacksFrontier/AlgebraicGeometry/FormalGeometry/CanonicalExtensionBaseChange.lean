@@ -64,8 +64,8 @@ of `𝒪`-modules to quasi-coherent modules. -/
 public def quasicoherentModulesPullback {X Y : Scheme.{u}} (f : X ⟶ Y) :
     Scheme.QuasicoherentModules Y ⥤ Scheme.QuasicoherentModules X :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ Scheme.Modules.pullback f) (fun M => by
-    have _ : (M.1).IsQuasicoherent := M.2
-    exact Stacks.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback f M.1)
+    have _ : (M.obj).IsQuasicoherent := M.property
+    exact Stacks.AlgebraicGeometry.AffineBaseChange.isQuasicoherent_pullback f M.obj)
 
 /-- An isomorphism of diagrams landing in a full subcategory, read in that subcategory. -/
 private def liftObjectPropertyIso {J : Type*} [Category J] {D : Type*} [Category D]
@@ -182,7 +182,7 @@ public instance [Module.Flat S.A A'] : Flat (S.baseChangeMap A') :=
 public theorem AlgebraizationSituation.baseChange_U_eq_preimage :
     (S.baseChange A').U = S.baseChangeMap A' ⁻¹ᵁ S.U := by
   ext x
-  show ¬(S.a.map (algebraMap S.A A') ≤ (x : PrimeSpectrum A').asIdeal) ↔
+  change ¬(S.a.map (algebraMap S.A A') ≤ (x : PrimeSpectrum A').asIdeal) ↔
     ¬(S.a ≤ (x : PrimeSpectrum A').asIdeal.comap (algebraMap S.A A'))
   exact not_congr Ideal.map_le_iff_le_comap
 

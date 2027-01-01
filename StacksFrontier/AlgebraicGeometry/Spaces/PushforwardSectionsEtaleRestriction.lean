@@ -168,7 +168,7 @@ Stacks 03G1, so the only step is
 `AlgebraicGeometry.Space.spacesEtaleExtensionRestrictionIso`; the three reindexings are
 `Eq.refl`. -/
 noncomputable def directImageEtaleRestrictionBaseChangeIso
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     ((smallEtaleDirectImage B S hS (τ ≫ f)).obj
         ((smallEtaleSetRestriction B S hS τ hτ).obj G)).obj ≅
       (comparisonFunctor B S hS Y).op ⋙
@@ -191,7 +191,7 @@ of `τ : U ⟶ X` it is the same statement for the right term `b_*(G|_R)`.
 It is `AlgebraicGeometry.Space.directImageEtaleRestrictionBaseChangeIso` followed by the
 geometric comparison `AlgebraicGeometry.Space.postcompBaseChangeCompSectionsIso`. -/
 noncomputable def directImageEtaleRestrictionSectionsIso
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     ((smallEtaleDirectImage B S hS (τ ≫ f)).obj
         ((smallEtaleSetRestriction B S hS τ hτ).obj G)).obj ≅
       (chartBaseChangeFunctor B S hS f).op ⋙
@@ -211,7 +211,7 @@ So `AlgebraicGeometry.Space.directImageEtaleRestrictionSectionsIso` reads the se
 `a_*(G|_U)` over `V` as `G^{ext}(U ⨯ (V ×_Y X))`, which is what the proof of Stacks 03M8
 displays. -/
 theorem directImageEtaleRestrictionSectionsIso_obj
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) (V : SmallEtale B S hS Y.1) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) (V : SmallEtale B S hS Y.obj) :
     ((chartBaseChangeFunctor B S hS f).op ⋙
         ((prod.functor.obj (etaleOverObj B S hS τ hτ)).op ⋙
           ((smallEtaleComparisonRestriction B S hS X).asEquivalence.inverse.obj
@@ -230,7 +230,7 @@ images along `a = τ ≫ f` and `b = ρ ≫ f` by
 With `R = U ×_X U` and `θ` one of its two projections `t, s : R ⟶ U` this is the source's `t^*`
 and `s^*` on sections. -/
 noncomputable def directImageEtaleRestrictionParallel
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     ((smallEtaleDirectImage B S hS (τ ≫ f)).obj
         ((smallEtaleSetRestriction B S hS τ hτ).obj G)).obj ⟶
       ((smallEtaleDirectImage B S hS (ρ ≫ f)).obj
@@ -256,7 +256,7 @@ geometric arrow with `prod.map θ (𝟙)` is
 `AlgebraicGeometry.Space.etaleOverMap_comparisonFunctor_map` writes the latter in the spelling
 `prod.functor.map ((comparisonFunctor X).map t)` the fork carries. -/
 theorem directImageEtaleRestrictionParallel_sectionsIso
-    (G : Sheaf (SmallEtale.topology B S hS X.1) (Type u)) :
+    (G : Sheaf (SmallEtale.topology B S hS X.obj) (Type u)) :
     directImageEtaleRestrictionParallel B S hS τ hτ hρ θ hθ f G ≫
         (directImageEtaleRestrictionSectionsIso B S hS ρ hρ f G).hom =
       (directImageEtaleRestrictionSectionsIso B S hS τ hτ f G).hom ≫

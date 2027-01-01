@@ -65,9 +65,10 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of_openAm
     (X : CurveFamily B hZ) (hX : IsPrestableCurveFamily B hZ X) (g : ℕ)
     (hgen : X.HasFibreGenus B hZ g) (hg : 2 ≤ g)
     (ω : Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
-    (hωinv : Stacks.SheafOfModules.IsInvertible (Space.structurePresheaf B integerBase hZ X.total.1)
+    (hωinv : Stacks.SheafOfModules.IsInvertible
+        (Space.structurePresheaf B integerBase hZ X.total.obj)
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (Space.smallEtaleRingedSite B integerBase hZ X.total.1 X.total.2).O)).property ω)
+        (Space.smallEtaleRingedSite B integerBase hZ X.total.obj X.total.property).O)).property ω)
     (hω : X.IsDualizingOnFibres B hZ ω)
     (s : (BigFppfOver.toScheme B integerBase hZ).obj X.base) :
     (∃ (V : BigFppfOver B integerBase hZ) (v : V ⟶ X.residuePoint B hZ s)
@@ -90,7 +91,7 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of_openAm
       (HasNoRationalTailNoRationalBridge
           (((BigFppfOver.toScheme B integerBase hZ).obj X.base).residueField s)
           (X.fibreMap B hZ s v) ↔
-        ∃ l : (schemeSpace K).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom) := by
+        ∃ l : (schemeSpace K).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom) := by
     intro V v q h
     let : ((BigFppfOver.toScheme B integerBase hZ).obj V).Over
         (Spec (.of (((BigFppfOver.toScheme B integerBase hZ).obj X.base).residueField s))) :=
@@ -118,7 +119,7 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of_openAm
       hgV).trans ⟨fun hamp => ⟨_, hamp⟩, fun ⟨_, hamp⟩ => hamp⟩)
     exact and_congr_right fun _ => ⟨fun hb => hb inferInstance, fun hb _ => hb⟩
   have hmem : ∀ {T : BigFppfOver B integerBase hZ} (x : T ⟶ X.base),
-      (∃ l : (schemeSpace T).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
+      (∃ l : (schemeSpace T).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap x).hom) ↔
         ∀ y, ((BigFppfOver.toScheme B integerBase hZ).map x) y ∈
           Space.opensOfOpenSubspace B integerBase hZ X.base W hW := by
     intro T x
@@ -149,7 +150,7 @@ theorem hasNoRationalTailNoRationalBridge_iff_exists_isRelativelyAmple_of_openAm
     have hsW : s ∈ Space.opensOfOpenSubspace B integerBase hZ X.base W hW := by
       simp only [Space.toScheme_map_openSubHom] at hUW
       exact hUW ⟨s, hsU⟩
-    have hrW : ∃ l : (schemeSpace K).1 ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom :=
+    have hrW : ∃ l : (schemeSpace K).obj ⟶ W.toFunctor, l ≫ W.ι = (schemeSpaceMap r).hom :=
       (hmem r).2 fun y => (hr y).symm ▸ hsW
     have sq₀ := AlgebraicSpaces.isPullback_fiberProduct B integerBase hZ X.toBase
       (schemeSpaceMap r)

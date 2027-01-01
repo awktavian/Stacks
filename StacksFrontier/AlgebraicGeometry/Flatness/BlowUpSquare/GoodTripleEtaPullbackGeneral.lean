@@ -68,6 +68,10 @@ a representative across, which is the same transport
 * [Stacks Project, Tag 0657](https://stacks.math.columbia.edu/tag/0657)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits StrictlyPerfect
@@ -158,7 +162,7 @@ theorem exists_affineOpen_stalk_goodModel (hgood : S.IsGoodTriple)
     obtain ⟨eC⟩ := C₀.nonempty_q_baseChange_iso_derivedStalk x hxC₀ S.situationRep
       S.nonempty_q_situationRep_iso
     refine ⟨?_ ≪≫ eK⟩
-    rw [← Stacks.Duality.affineGermRingHom_eq_germ C₀.U.2 x hxC₀]
+    rw [← Stacks.Duality.affineGermRingHom_eq_germ C₀.U.property x hxC₀]
     exact eC
   · obtain ⟨U, hU, hxU, f, hfreg, hfideal⟩ :=
       Stacks.Divisors.exists_affineOpen_ideal_eq_span_of_isEffectiveCartierDivisor

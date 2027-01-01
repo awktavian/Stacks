@@ -91,21 +91,21 @@ the base change to `Γ(X, V)` of the member at `W` being `TensorProduct`'s
 comparison `AlgebraicGeometry.DeterminantTwoTerm.chartDetSpecPullbackIso` on the spectra. -/
 theorem chartDetSpecPullbackIso_natural {L K : PerfectTwoTermAmplitude X}
     (e : ∀ V : X.affineOpens,
-      chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V)
+      chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V)
     {V W : X.affineOpens} (h : V ≤ W)
-    (he : letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+    (he : letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
             (affineRestriction X h).hom.toAlgebra
-          haveI : Module.Flat Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
-            V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h)
+          haveI : Module.Flat Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
+            V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h)
           (chartDetModuleIso K h).toLinearMap ∘ₗ
-              LinearMap.baseChange Γ(X, (V.1 : X.Opens)) (e W).toLinearMap =
+              LinearMap.baseChange Γ(X, (V.val : X.Opens)) (e W).toLinearMap =
             (e V).toLinearMap ∘ₗ (chartDetModuleIso L h).toLinearMap) :
     (Scheme.Modules.pullback (Spec.map (affineRestriction X h))).map
           (chartDetSpecOfEquiv W (e W)).hom ≫
         (chartDetSpecPullbackIso K h).hom =
       (chartDetSpecPullbackIso L h).hom ≫ (chartDetSpecOfEquiv V (e V)).hom :=
   tildeChase
-    (pullbackTildeIso Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) (affineRestriction X h))
+    (pullbackTildeIso Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) (affineRestriction X h))
     (e W).toModuleIso.hom (chartDetModuleIso L h).toModuleIso.hom
     (chartDetModuleIso K h).toModuleIso.hom (e V).toModuleIso.hom
     (ModuleCat.hom_ext he)
@@ -157,13 +157,13 @@ factors, as an equality of isomorphisms. -/
 private theorem chartDetRestrictIso_eq (L : PerfectTwoTermAmplitude X) {V W : X.affineOpens}
     (h : V ≤ W) :
     chartDetRestrictIso L h =
-      (Scheme.Modules.pullback V.2.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h).symm ≪≫
-        (Scheme.Modules.pullbackComp V.2.isoSpec.hom
+      (Scheme.Modules.pullback V.property.isoSpec.hom).mapIso (chartDetSpecPullbackIso L h).symm ≪≫
+        (Scheme.Modules.pullbackComp V.property.isoSpec.hom
             (Spec.map (affineRestriction X h))).app (chartDetSpec L W) ≪≫
           (Scheme.Modules.pullbackCongr
               (isoSpec_hom_specMap_chartRestriction h)).app (chartDetSpec L W) ≪≫
             ((Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h))
-                W.2.isoSpec.hom).app (chartDetSpec L W)).symm ≪≫
+                W.property.isoSpec.hom).app (chartDetSpec L W)).symm ≪≫
               ((Scheme.Modules.restrictFunctorIsoPullback
                   (X.homOfLE (AffineOpensGlue.coe_le_coe h))).app (chartDet L W)).symm :=
   rfl
@@ -178,7 +178,7 @@ commute with the chart comparison on the spectra — the hypothesis `hspec`, whi
 comparison `AlgebraicGeometry.DeterminantTwoTerm.chartDetRestrictIso` on the open subschemes. -/
 theorem chartDetRestrictIso_natural {L K : PerfectTwoTermAmplitude X}
     (e : ∀ V : X.affineOpens,
-      chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V)
+      chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V)
     {V W : X.affineOpens} (h : V ≤ W)
     (hspec : (Scheme.Modules.pullback (Spec.map (affineRestriction X h))).map
           (chartDetSpecOfEquiv W (e W)).hom ≫ (chartDetSpecPullbackIso K h).hom =
@@ -189,15 +189,15 @@ theorem chartDetRestrictIso_natural {L K : PerfectTwoTermAmplitude X}
       (chartDetOfEquiv V (e V)).hom ≫ (chartDetRestrictIso K h).hom := by
   rw [chartDetRestrictIso_eq L h, chartDetRestrictIso_eq K h]
   exact fiveChaseIso _ _ _ _ _ _ _ _ _ _
-    (mapIso_square (Scheme.Modules.pullback V.2.isoSpec.hom)
+    (mapIso_square (Scheme.Modules.pullback V.property.isoSpec.hom)
       (chartDetSpecPullbackIso L h).symm (chartDetSpecPullbackIso K h).symm
       (symm_square (chartDetSpecPullbackIso L h) (chartDetSpecPullbackIso K h) hspec))
-    (isoApp_square (Scheme.Modules.pullbackComp V.2.isoSpec.hom
+    (isoApp_square (Scheme.Modules.pullbackComp V.property.isoSpec.hom
       (Spec.map (affineRestriction X h))) (chartDetSpecOfEquiv W (e W)).hom)
     (isoApp_square (Scheme.Modules.pullbackCongr
       (isoSpec_hom_specMap_chartRestriction h)) (chartDetSpecOfEquiv W (e W)).hom)
     (isoApp_square (Scheme.Modules.pullbackComp (X.homOfLE (AffineOpensGlue.coe_le_coe h))
-      W.2.isoSpec.hom).symm (chartDetSpecOfEquiv W (e W)).hom)
+      W.property.isoSpec.hom).symm (chartDetSpecOfEquiv W (e W)).hom)
     (isoApp_square (Scheme.Modules.restrictFunctorIsoPullback
       (X.homOfLE (AffineOpensGlue.coe_le_coe h))).symm (chartDetOfEquiv W (e W)).hom)
 
@@ -208,14 +208,14 @@ then the isomorphisms `AlgebraicGeometry.DeterminantTwoTerm.chartDetOfEquiv` ind
 commute with `AlgebraicGeometry.DeterminantTwoTerm.chartDetRestrictIso`. -/
 theorem chartDetRestrictIso_natural' {L K : PerfectTwoTermAmplitude X}
     (e : ∀ V : X.affineOpens,
-      chartDetModule L V ≃ₗ[Γ(X, (V.1 : X.Opens))] chartDetModule K V)
+      chartDetModule L V ≃ₗ[Γ(X, (V.val : X.Opens))] chartDetModule K V)
     {V W : X.affineOpens} (h : V ≤ W)
-    (he : letI : Algebra Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
+    (he : letI : Algebra Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
             (affineRestriction X h).hom.toAlgebra
-          haveI : Module.Flat Γ(X, (W.1 : X.Opens)) Γ(X, (V.1 : X.Opens)) :=
-            V.2.moduleFlat_presheaf_map W.2 (AffineOpensGlue.coe_le_coe h)
+          haveI : Module.Flat Γ(X, (W.val : X.Opens)) Γ(X, (V.val : X.Opens)) :=
+            V.property.moduleFlat_presheaf_map W.property (AffineOpensGlue.coe_le_coe h)
           (chartDetModuleIso K h).toLinearMap ∘ₗ
-              LinearMap.baseChange Γ(X, (V.1 : X.Opens)) (e W).toLinearMap =
+              LinearMap.baseChange Γ(X, (V.val : X.Opens)) (e W).toLinearMap =
             (e V).toLinearMap ∘ₗ (chartDetModuleIso L h).toLinearMap) :
     (chartDetRestrictIso L h).hom ≫
         (Scheme.Modules.restrictFunctor (X.homOfLE (AffineOpensGlue.coe_le_coe h))).map

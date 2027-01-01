@@ -60,7 +60,7 @@ variable {T : Scheme.{u}}
 def cokernelMkArrowIso {A M : T.Modules} (f : A ⟶ M) [Mono f] :
     cokernel (Subobject.mk f).arrow ≅ cokernel f :=
   cokernelIsoOfEq (Subobject.underlyingIso_hom_comp_eq_mk f).symm ≪≫
-    cokernelEpiComp (Subobject.underlyingIso f).hom f
+    cokernelEpiComp f (Subobject.underlyingIso f).hom
 
 /-- Finite local freeness of a given rank of the cokernel of `Subobject.mk f` is that of the
 cokernel of `f`. -/
@@ -68,8 +68,9 @@ theorem rank_cokernel_mk_iff {A M : T.Modules} (f : A ⟶ M) [Mono f] (r : ℕ) 
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u}
         (cokernel (Subobject.mk f).arrow) r ↔
       AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} (cokernel f) r :=
-  ⟨AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso (cokernelMkArrowIso f),
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+  ⟨AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
+      (cokernelMkArrowIso f),
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
       (cokernelMkArrowIso f).symm⟩
 
 /-- **The cokernel of a composite of monomorphisms has the summed rank.** For monos
@@ -96,10 +97,11 @@ theorem rank_cokernel_of_comp {A B M : T.Modules} (a : A ⟶ B) (j : B ⟶ M) [M
   have hS := Stacks.Chow.GenuineChern.shortExact_cokernelCompSequence a j
   have h₂ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (cokernel (a ≫ j)) :=
     have := haj
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ (r + s)
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _
+      (r + s)
   have h₃ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (cokernel j) :=
     have := hj
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ s
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ s
   have h₁ : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} (cokernel a) :=
     Stacks.FiniteLocallyFree.isFiniteLocallyFree_X₁_of_shortExact _ hS
         h₂
@@ -116,9 +118,9 @@ theorem shortExact_arrow_cokernel {M : T.Modules} (S : Subobject M) :
 /-- A module finite locally free of some rank is locally free. -/
 theorem isLocallyFree_of_rank {M : T.Modules} {r : ℕ}
     (h : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} M r) :
-    _root_.SheafOfModules.IsLocallyFree M := by
+    _root_.SheafOfModules.IsLocallyFree.{u, u, u} M := by
   obtain ⟨q, hq, -⟩ := h.exists_isFiniteLocallyFreeOfRankData
-  exact ⟨q, hq⟩
+  exact q.isLocallyFree
 
 /-- **Pullback keeps the inclusion of a subobject with locally free cokernel a monomorphism.** -/
 theorem mono_pullback_map_arrow {T' : Scheme.{u}} (k : T' ⟶ T) {M : T.Modules}
@@ -255,13 +257,13 @@ def tail {m : ℕ} (G : Flag M (m + 1)) (hG : G.sub 0 = Subobject.mk j) : Flag A
 /-- **Flags of `M` starting at `mk j` are flags of `A`.** -/
 def consEquiv (m : ℕ) : Flag A m ≃ { G : Flag M (m + 1) // G.sub 0 = Subobject.mk j } where
   toFun F := ⟨cons j hj F, rfl⟩
-  invFun G := tail j hj G.1 G.2
+  invFun G := tail j hj G.val G.property
   left_inv F := Flag.ext (funext fun i => Subobject.pullback_map_self j (F.sub i))
   right_inv G := by
     refine Subtype.ext (Flag.ext (funext fun i => ?_))
     refine Fin.cases ?_ (fun i => ?_) i
-    · exact G.2.symm
-    · exact map_pullback_of_le j (le_mk_of_sub_zero j G.1 G.2 i.succ)
+    · exact G.property.symm
+    · exact map_pullback_of_le j (le_mk_of_sub_zero j G.val G.property i.succ)
 
 end Cons
 
@@ -291,7 +293,7 @@ def pullback {m : ℕ} (F : Flag M m) : Flag M' m where
   rank i := by
     have := mono_pullback_map_arrow k (F.sub i) _ (F.rank i)
     rw [rank_cokernel_mk_iff]
-    exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+    exact AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
       (cokernelPullbackIso k e (F.sub i)).symm
       (@AlgebraicGeometry.isFiniteLocallyFreeOfRank_pullback _ _ k _ _ (F.rank i))
 
@@ -307,14 +309,14 @@ variable {M : T.Modules}
 
 /-- An invertible module is finite locally free of rank one (Tag 0B8M). -/
 theorem rank_one_of_isInvertible {L : T.Modules}
-    (h : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L) :
+    (h : AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L) :
     AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1 :=
   Stacks.ProjectiveBundleSplitting.isFiniteLocallyFreeOfRank_one_of_isInvertible L h
 
 /-- A finite locally free module of rank one is invertible (Tag 0B8M). -/
 theorem isInvertible_of_rank_one {L : T.Modules}
     (h : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} L 1) :
-    AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.2 L :=
+    AlgebraicGeometry.SheafOfModules.IsInvertible T.presheaf T.ringCatSheaf.property L :=
   (Stacks.SheafOfModules.isInvertible_iff_algebraicGeometry _ _ _).mp
     ((Stacks.SheafOfModules.Scheme.isInvertible_iff_isFiniteLocallyFreeOfRank_one T L).mpr h)
 
@@ -323,7 +325,7 @@ of `M`. -/
 def kernelSubobjectCokernelIso {L : T.Modules} (q : M ⟶ L) [Epi q] :
     cokernel (kernelSubobject q).arrow ≅ L :=
   cokernelIsoOfEq (kernelSubobject_arrow q).symm ≪≫
-    cokernelEpiComp (kernelSubobjectIso q).hom (kernel.ι q) ≪≫
+    cokernelEpiComp (kernel.ι q) (kernelSubobjectIso q).hom ≪≫
     Stacks.Chow.GenuineChern.cokernelIsoOfShortExact
       (show (ShortComplex.mk (kernel.ι q) q (kernel.condition q)).ShortExact from
         { exact := ShortComplex.exact_kernel q })
@@ -357,7 +359,7 @@ def InvertibleQuotient.kernel (Q : Stacks.Divisors.InvertibleQuotient T M) :
         (cokernel S.arrow) 1 } :=
   haveI := Q.epi
   ⟨kernelSubobject Q.q,
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.of_iso.{u, u, u}
       (kernelSubobjectCokernelIso Q.q).symm (rank_one_of_isInvertible Q.invertible)⟩
 
 /-- **The isomorphism classes of invertible quotients of `M` are the subobjects of `M` whose

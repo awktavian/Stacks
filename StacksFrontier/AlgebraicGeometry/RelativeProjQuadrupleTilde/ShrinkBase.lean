@@ -44,28 +44,28 @@ variable {s : Stacks.RelativeProj.Situation.{u}}
 
 /-- A chart datum over `U` restricts to a smaller affine open `U'`, with the same comparison. -/
 theorem iso_hom_eq_restrict (D : ChartDatum f ψ h) (hπ : h ≫ relativeProjToBase s = f)
-    (U' : s.base.affineOpens) (hU : U'.1 ≤ D.U.1) (hf' : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U'.1)
-    (g' : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U'.1))
+    (U' : s.base.affineOpens) (hU : U'.val ≤ D.U.val) (hf' : (⊤ : T.Opens) ≤ f ⁻¹ᵁ U'.val)
+    (g' : T ⟶ AlgebraicGeometry.Proj (s.sectionRingGrading U'.val))
     (fac' : h = g' ≫ relativeProjChart s U') :
-    ∃ (hg' : (⊤ : T.Opens) ≤ g' ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U'.1)
-        (cHom U'.1 (resC hU D.c)))
-      (hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U'.1),
-        f.appLE U'.1 ⊤ hf' r = g'.appLE _ ⊤ hg'
+    ∃ (hg' : (⊤ : T.Opens) ≤ g' ⁻¹ᵁ Proj.basicOpen (s.sectionRingGrading U'.val)
+        (cHom U'.val (resC hU D.c)))
+      (hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U'.val),
+        f.appLE U'.val ⊤ hf' r = g'.appLE _ ⊤ hg'
           (Proj.awayToSection _ _ (baseFrac U' (resC hU D.c) r)))
-      (hCP' : ∀ (i : ℕ) (a : s.sectionPieces U'.1 (i * d)),
-        ((laurent L).piece i).val.map (homOfLE hf').op (ψ.sectionHom i (op U'.1) a) =
+      (hCP' : ∀ (i : ℕ) (a : s.sectionPieces U'.val (i * d)),
+        ((laurent L).piece i).val.map (homOfLE hf').op (ψ.sectionHom i (op U'.val) a) =
           (show (structureRingSheaf T.toRingedSpace).obj.obj (op ⊤) from
             kappaSec U' (resC hU D.c) g' hg' i a) • LaurentSections.pw D.w i),
       (D.iso ℳ hd).hom =
         (chartIso ℳ U' (resC hU D.c) f hf' g' hg' hgf' ψ D.w hCP' D.hw D.hw' hd).hom ≫
           (moduleSheafPullbackChartIso ℳ U' g' fac').inv := by
-  have hgg : g' ≫ projInclusionMap s U'.1 D.U.1 hU U'.2 D.U.2 = D.g := by
+  have hgg : g' ≫ projInclusionMap s U'.val D.U.val hU U'.property D.U.property = D.g := by
     refine (cancel_mono (relativeProjChart s D.U)).mp ?_
     rw [Category.assoc, relativeProjChart_transition s hU, ← fac']
     exact D.fac
   have hg' := hg_restrict hU D.c D.g D.hg g' hgg
-  have hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U'.1),
-      f.appLE U'.1 ⊤ hf' r = g'.appLE _ ⊤ hg'
+  have hgf' : ∀ r : s.base.ringCatSheaf.obj.obj (op U'.val),
+      f.appLE U'.val ⊤ hf' r = g'.appLE _ ⊤ hg'
         (Proj.awayToSection _ _ (baseFrac U' (resC hU D.c) r)) :=
     hgf_of_fac U' (resC hU D.c) hd f hπ g' fac' hf' hg'
   have hCP' := hCP_restrict hU D.c f D.hf hf' hgg D.hg hg' D.hgf hgf' ψ D.w D.hCP
@@ -76,7 +76,8 @@ theorem iso_hom_eq_restrict (D : ChartDatum f ψ h) (hπ : h ≫ relativeProjToB
   have hX : (moduleSheafPullbackChartIso ℳ D.U D.g D.fac).inv ≫
       (moduleSheafPullbackChartIso ℳ U' g' fac').hom =
         (Scheme.Modules.pullbackCongr hgg).inv.app (moduleChart ℳ D.U) ≫
-          (Scheme.Modules.pullbackComp g' (projInclusionMap s U'.1 D.U.1 hU U'.2 D.U.2)).inv.app
+          (Scheme.Modules.pullbackComp g'
+              (projInclusionMap s U'.val D.U.val hU U'.property D.U.property)).inv.app
             (moduleChart ℳ D.U) ≫ (Scheme.Modules.pullback g').map (chartMap ℳ hU) := by
     rw [hP2, Iso.inv_hom_id_assoc]
   rw [iso_hom, ← hC]

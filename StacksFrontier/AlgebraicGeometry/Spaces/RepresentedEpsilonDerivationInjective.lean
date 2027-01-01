@@ -83,12 +83,12 @@ theorem leibnizHom_comp_eq_of_formallyUnramified {A B₁ B₂ : CommRingCat.{u}}
     (δ₂.comp m.hom.toAddMonoidHom - ρ.comp δ₁) ?_ ?_ r
   · exact sub_eq_zero.mp key
   · intro x y
-    show δ₂ (m (x * y)) - ρ (δ₁ (x * y)) =
+    change δ₂ (m (x * y)) - ρ (δ₁ (x * y)) =
       m x • (δ₂ (m y) - ρ (δ₁ y)) + m y • (δ₂ (m x) - ρ (δ₁ x))
     rw [map_mul, h₂, h₁, map_add, hρ, hρ, smul_sub, smul_sub]
     abel
   · intro a
-    show δ₂ (m (g a)) - ρ (δ₁ (g a)) = 0
+    change δ₂ (m (g a)) - ρ (δ₁ (g a)) = 0
     rw [hA, sub_self]
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (U : BigFppfOver B S hS)
@@ -103,12 +103,12 @@ theorem formallyUnramified_representedStructureSheaf_map
       A)) :
     ((smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O.obj.map
       j.op).hom.FormallyUnramified := by
-  have hetA : Etale ((BigFppfOver.toScheme B S hS).map (yonedaEquiv A.1.hom)) :=
+  have hetA : Etale ((BigFppfOver.toScheme B S hS).map (yonedaEquiv A.obj.hom)) :=
     etale_toScheme_representedChartBase B S hS U A
   have hfac : (BigFppfOver.toScheme B S hS).map j.hom.left ≫
       (BigFppfOver.toScheme B S hS).map
-        (yonedaEquiv ((representedEpsilonFunctor B S hS U).obj Z).1.hom) =
-      (BigFppfOver.toScheme B S hS).map (yonedaEquiv A.1.hom) := by
+        (yonedaEquiv ((representedEpsilonFunctor B S hS U).obj Z).obj.hom) =
+      (BigFppfOver.toScheme B S hS).map (yonedaEquiv A.obj.hom) := by
     rw [← Functor.map_comp]
     congr 1
     apply yoneda.map_injective
@@ -116,17 +116,17 @@ theorem formallyUnramified_representedStructureSheaf_map
     exact j.hom.w
   have : _root_.AlgebraicGeometry.FormallyUnramified
       ((BigFppfOver.toScheme B S hS).map j.hom.left ≫ (BigFppfOver.toScheme B S hS).map
-        (yonedaEquiv ((representedEpsilonFunctor B S hS U).obj Z).1.hom)) := by
+        (yonedaEquiv ((representedEpsilonFunctor B S hS U).obj Z).obj.hom)) := by
     rw [hfac]
     infer_instance
   have : _root_.AlgebraicGeometry.FormallyUnramified
       ((BigFppfOver.toScheme B S hS).map j.hom.left) :=
     _root_.AlgebraicGeometry.FormallyUnramified.of_comp _ ((BigFppfOver.toScheme B S hS).map
-      (yonedaEquiv ((representedEpsilonFunctor B S hS U).obj Z).1.hom))
+      (yonedaEquiv ((representedEpsilonFunctor B S hS U).obj Z).obj.hom))
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj
-      ((representedEpsilonFunctor B S hS U).obj Z).1.left) :=
+      ((representedEpsilonFunctor B S hS U).obj Z).obj.left) :=
     isAffine_representedEpsilonFunctor_obj B S hS U hZ
-  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.1.left) := hA
+  have : IsAffine ((BigFppfOver.toScheme B S hS).obj A.obj.left) := hA
   have he : (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O.obj.map j.op
       = ((BigFppfOver.toScheme B S hS).map j.hom.left).appLE ⊤ ⊤ le_rfl :=
     (Scheme.Γ_map_op _).trans (Scheme.Hom.appLE_eq_app _).symm
@@ -140,7 +140,8 @@ variable {T : SheafOfModules.{w} (Stacks.SheafOfModules.Tensor.ringSheaf
   {R₁ R₂ : (SmallEtale B S hS (yoneda.obj U))ᵒᵖ ⥤ CommRingCat.{u}}
   {ψ₁ : R₁ ⟶ (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O.obj}
   {ψ₂ : R₂ ⟶ (smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O.obj}
-  (D₁ : T.val.Derivation' ψ₁) (D₂ : T.val.Derivation' ψ₂)
+  (D₁ : PresheafOfModulesOfCommRing.Derivation' T.val ψ₁)
+  (D₂ : PresheafOfModulesOfCommRing.Derivation' T.val ψ₂)
 
 /-- **Two derivations of `𝒪_X` agreeing over the charts `ε(Z)` agree over an affine chart
 mapping to the chart of an affine open.**  Their difference is a Leibniz map vanishing on the
@@ -195,18 +196,18 @@ theorem derivation_d_eq_of_forall_representedEpsilonFunctor
       (D₁.d a') (D₂.d a') ?_
     rintro Y g ⟨Y', h, k, ⟨O⟩, rfl⟩
     have hloc := derivation_d_eq_of_hom_representedEpsilonFunctor B S hS D₁ D₂ hagree
-      (openChartInclusion B S hS _ A' O.down.1 ≫ j) hZ
+      (openChartInclusion B S hS _ A' O.down.val ≫ j) hZ
       (isAffine_chartScheme_openChart B S hS _ A' O.down)
       ((smallEtaleRingedTopos B S hS (representedAlgebraicSpace B S hS U)).O.obj.map
-        (openChartInclusion B S hS _ A' O.down.1).op a')
-    have hstep := (D₁.d_map (openChartInclusion B S hS _ A' O.down.1).op a').symm.trans
-      (hloc.trans (D₂.d_map (openChartInclusion B S hS _ A' O.down.1).op a'))
+        (openChartInclusion B S hS _ A' O.down.val).op a')
+    have hstep := (D₁.d_map (openChartInclusion B S hS _ A' O.down.val).op a').symm.trans
+      (hloc.trans (D₂.d_map (openChartInclusion B S hS _ A' O.down.val).op a'))
     rw [op_comp, Functor.map_comp]
     exact congrArg (ConcreteCategory.hom (T.val.presheaf.map h.op)) hstep
   refine T.isSheaf.isSeparated A _ (coversTop_representedEpsilonFunctor_affineSquare B S hS φ A)
     (D₁.d a) (D₂.d a) ?_
   rintro Y g ⟨i, ⟨j⟩⟩
-  exact (D₁.d_map g.op a).symm.trans ((step1 Y i.1.1 i.2.1 j _).trans (D₂.d_map g.op a))
+  exact (D₁.d_map g.op a).symm.trans ((step1 Y i.val.1 i.property.1 j _).trans (D₂.d_map g.op a))
 
 attribute [local instance] isContinuous_representedToZariskiRingedToposSiteHom_u
 

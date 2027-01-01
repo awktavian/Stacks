@@ -108,7 +108,7 @@ def IsSubbundleDivisorModule {X : Scheme.{u}} (T : ShortComplex X.Modules) (hT :
     (L : (@Stacks.Chow.bundle X T.X₂ hE2).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible
       (@Stacks.Chow.bundle X T.X₂ hE2).presheaf
-      (@Stacks.Chow.bundle X T.X₂ hE2).ringCatSheaf.2 L) : Prop :=
+      (@Stacks.Chow.bundle X T.X₂ hE2).ringCatSheaf.property L) : Prop :=
   ∃ s : L.sections,
     Stacks.Divisors.IsRelativeEffectiveCartierDivisor (@Stacks.Chow.bundleProj X T.X₂ hE2)
         (@Stacks.Divisors.zeroScheme _ L hL (s.eval (.op ⊤))) ∧
@@ -127,7 +127,7 @@ the zero scheme of the section of `ℒ' = 𝒪(1) ⊗ (p^*ℒ)^{⊗ -1}` attache
 Nothing is re-proved; this only reshapes it so that the divisor module can be quantified over. -/
 theorem exists_isSubbundleDivisorModule {X : Scheme.{u}} (T : ShortComplex X.Modules)
     (hT : T.ShortExact)
-    (hX1 : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 T.X₁)
+    (hX1 : AlgebraicGeometry.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property T.X₁)
     (r : ℕ)
     (hF : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.{u, u, u} T.X₃ (r + 1))
     (hE2 : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u} T.X₂)
@@ -135,7 +135,7 @@ theorem exists_isSubbundleDivisorModule {X : Scheme.{u}} (T : ShortComplex X.Mod
     ∃ (L : (@Stacks.Chow.bundle X T.X₂ hE2).Modules)
       (hL : AlgebraicGeometry.SheafOfModules.IsInvertible
         (@Stacks.Chow.bundle X T.X₂ hE2).presheaf
-        (@Stacks.Chow.bundle X T.X₂ hE2).ringCatSheaf.2 L),
+        (@Stacks.Chow.bundle X T.X₂ hE2).ringCatSheaf.property L),
       IsSubbundleDivisorModule T hT hE2 hE3 L hL ∧
         Nonempty (Scheme.Modules.tensorObj
           ((Scheme.Modules.pullback (@Stacks.Chow.bundleProj X T.X₂ hE2)).obj T.X₁) L ≅
@@ -170,11 +170,11 @@ of the pullback class on a tensor product, and
 class of the pullback. -/
 theorem twistClass_eq_picardClassOf_add (B : BundleObject S X E r) (M : (S.obj X).Modules)
     (hM : AlgebraicGeometry.SheafOfModules.IsInvertible (S.obj X).presheaf
-      (S.obj X).ringCatSheaf.2 M)
+      (S.obj X).ringCatSheaf.property M)
     (L : (@Stacks.Chow.bundle (S.obj X) E B.isFiniteLocallyFree).Modules)
     (hL : AlgebraicGeometry.SheafOfModules.IsInvertible
       (@Stacks.Chow.bundle (S.obj X) E B.isFiniteLocallyFree).presheaf
-      (@Stacks.Chow.bundle (S.obj X) E B.isFiniteLocallyFree).ringCatSheaf.2 L)
+      (@Stacks.Chow.bundle (S.obj X) E B.isFiniteLocallyFree).ringCatSheaf.property L)
     (eT : Scheme.Modules.tensorObj
         ((Scheme.Modules.pullback
           (@Stacks.Chow.bundleProj (S.obj X) E B.isFiniteLocallyFree)).obj M) L ≅
@@ -187,18 +187,18 @@ theorem twistClass_eq_picardClassOf_add (B : BundleObject S X E r) (M : (S.obj X
   have hfl := B.isFiniteLocallyFree
   -- invertibility of `p^*ℳ` and of the tensor product (the two spellings agree by `Iff.rfl`)
   have hAag : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (Stacks.Chow.bundle E).presheaf (Stacks.Chow.bundle E).ringCatSheaf.2
+      (Stacks.Chow.bundle E).presheaf (Stacks.Chow.bundle E).ringCatSheaf.property
       ((Scheme.Modules.pullback (Stacks.Chow.bundleProj E)).obj M) :=
     isInvertible_pullback_obj _ M hM
   have hTag : AlgebraicGeometry.SheafOfModules.IsInvertible
-      (Stacks.Chow.bundle E).presheaf (Stacks.Chow.bundle E).ringCatSheaf.2
+      (Stacks.Chow.bundle E).presheaf (Stacks.Chow.bundle E).ringCatSheaf.property
       (Stacks.SheafOfModules.schemeTensor (Stacks.Chow.bundle E)
         ((Scheme.Modules.pullback (Stacks.Chow.bundleProj E)).obj M) L) :=
     Stacks.SheafOfModules.isInvertible_schemeTensor _ _ _ hAag hL
   -- the pullback class of an invertible module is the class of its pullback
   have hcls : ∀ (N : (Stacks.Chow.bundle E).Modules)
       (hN : AlgebraicGeometry.SheafOfModules.IsInvertible
-        (Stacks.Chow.bundle E).presheaf (Stacks.Chow.bundle E).ringCatSheaf.2 N),
+        (Stacks.Chow.bundle E).presheaf (Stacks.Chow.bundle E).ringCatSheaf.property N),
       Stacks.SheafOfModules.pullbackPicardClass B.iso.hom N hN =
         picardClassOf (S.obj B.bundle) ((Scheme.Modules.pullback B.iso.hom).obj N)
           (isInvertible_pullback_obj B.iso.hom N hN) :=

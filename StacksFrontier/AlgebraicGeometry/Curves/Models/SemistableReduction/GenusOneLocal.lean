@@ -62,6 +62,10 @@ the bound `h¹((X_k)_{red}) ≤ 1` (the surjectivity half of Tag 0CE9 together w
 * [Stacks Project, Tag 0CDN](https://stacks.math.columbia.edu/tag/0CDN)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -167,7 +171,7 @@ def picardTorsionToSpecialFiberRed (ℓ : ℕ) :
     (Submodule.torsionBy ℤ (ofScheme S.X) (ℓ : ℤ)).toAddSubgroup.subtype).codRestrict _
     fun x => by
       change (ℓ : ℤ) • schemePullbackClassHom S.specialFiberRedι (x : ofScheme S.X) = 0
-      rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2, map_zero]
+      rw [← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property, map_zero]
 
 open Stacks.Picard in
 /-- The restriction `Pic(X)[ℓ] ⟶ Pic((X_k)_{red})[ℓ]` is injective for `ℓ` invertible in `k`
@@ -177,8 +181,8 @@ theorem injective_picardTorsionToSpecialFiberRed (ℓ : ℕ) (hℓ : IsUnit ((�
   intro x y hxy
   apply Subtype.ext
   refine injOn_schemePullbackClass_specialFiberRedι_zsmulTorsion S hℓ
-    ((mem_torsionBy_iff_mem_zsmulTorsion _ _).1 x.2)
-    ((mem_torsionBy_iff_mem_zsmulTorsion _ _).1 y.2) ?_
+    ((mem_torsionBy_iff_mem_zsmulTorsion _ _).1 x.property)
+    ((mem_torsionBy_iff_mem_zsmulTorsion _ _).1 y.property) ?_
   exact congrArg Subtype.val hxy
 
 attribute [local instance] AddSubgroup.torsionBy.zmodModule in
@@ -203,7 +207,7 @@ theorem two_le_finrank_picardTorsion_specialFiberRed
     intro y
     have h0 : S.picardTorsionToNumericalType n e (ℓ : ℤ) y = 0 := by
       apply Subtype.ext
-      have hz := (S.picardTorsionToNumericalType n e (ℓ : ℤ) y).2
+      have hz := (S.picardTorsionToNumericalType n e (ℓ : ℤ) y).property
       generalize ((S.picardTorsionToNumericalType n e (ℓ : ℤ) y :
         picardGroup (S.associatedNumericalType n e))) = z at hz ⊢
       rw [hT] at hz
@@ -278,10 +282,10 @@ theorem exists_ne_zero_picardTorsion_specialFiber_baseChange [IsReduced S.specia
     intro h0
     have hz : S.picardTorsionToSpecialFiberRed ℓ x = 0 := by
       apply Subtype.ext
-      show schemePullbackClass S.specialFiberRedι (x : ofScheme S.X) = 0
+      change schemePullbackClass S.specialFiberRedι (x : ofScheme S.X) = 0
       have : S.specialFiberRedι = S.specialFiber.reductionι ≫ S.specialFiberι := rfl
       rw [this, ← schemePullbackClass_comp]
-      show schemePullbackClassHom S.specialFiber.reductionι M = 0
+      change schemePullbackClassHom S.specialFiber.reductionι M = 0
       rw [h0, map_zero]
     exact hx ((S.injective_picardTorsionToSpecialFiberRed ℓ hℓ).eq_iff.1
       (hz.trans (map_zero _).symm))
@@ -293,8 +297,8 @@ theorem exists_ne_zero_picardTorsion_specialFiber_baseChange [IsReduced S.specia
     S.specialFiber (algebraMap S.k K) S.specialFiberToSpec
   refine ⟨⟨schemePullbackClassHom (pullback.fst S.specialFiberToSpec
     (Spec.map (CommRingCat.ofHom (algebraMap S.k K)))) M, ?_⟩, ?_⟩
-  · show (ℓ : ℤ) • schemePullbackClassHom _ M = 0
-    rw [← map_zsmul, hM, ← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.2, map_zero,
+  · change (ℓ : ℤ) • schemePullbackClassHom _ M = 0
+    rw [← map_zsmul, hM, ← map_zsmul, (Submodule.mem_torsionBy_iff _ _).1 x.property, map_zero,
       map_zero]
   · intro h0
     apply hMne
@@ -520,7 +524,7 @@ private theorem isCoprime_natCast_of_pos_of_lt {ℓ : ℕ} (hℓ : ℓ.Prime) {z
   have hzabs : (z.natAbs : ℤ) = z := Int.natAbs_of_nonneg hz.le
   have hlt : z.natAbs < ℓ := by exact_mod_cast (hzabs ▸ hzℓ)
   have hpos : 0 < z.natAbs := Int.natAbs_pos.mpr hz.ne'
-  show Nat.Coprime ℓ z.natAbs
+  change Nat.Coprime ℓ z.natAbs
   exact (hℓ.coprime_iff_not_dvd).2 fun hdvd => absurd (Nat.le_of_dvd hpos hdvd) (by omega)
 
 attribute [local instance] AddSubgroup.torsionBy.zmodModule in

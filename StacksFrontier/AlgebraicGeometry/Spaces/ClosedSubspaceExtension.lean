@@ -164,7 +164,7 @@ private theorem preimage_inf_ι_eq (Ω A : Subfunctor F) :
 /-- The image of a subfunctor of `Ω` lies in `Ω`. -/
 theorem image_ι_le (Ω : Subfunctor F) (T : Subfunctor Ω.toFunctor) : T.image Ω.ι ≤ Ω := by
   rintro U _ ⟨y, -, rfl⟩
-  exact y.2
+  exact y.property
 
 /-- The image in the ambient functor of the restriction of `A` to `Ω` is `A ⊓ Ω`. -/
 theorem image_ι_preimage_ι (Ω A : Subfunctor F) : (A.preimage Ω.ι).image Ω.ι = A ⊓ Ω := by
@@ -173,7 +173,7 @@ theorem image_ι_preimage_ι (Ω A : Subfunctor F) : (A.preimage Ω.ι).image Ω
     Subfunctor.ι_app, Subfunctor.min_obj, Set.mem_inter_iff]
   refine ⟨?_, fun ⟨hA, hΩ⟩ => ⟨⟨x, hΩ⟩, hA, rfl⟩⟩
   rintro ⟨y, hy, rfl⟩
-  exact ⟨hy, y.2⟩
+  exact ⟨hy, y.property⟩
 
 /-- Intersecting inside `Ω` and then taking images is intersecting the images. -/
 theorem image_ι_inf_preimage_ι (Ω A : Subfunctor F) (T : Subfunctor Ω.toFunctor) :
@@ -192,8 +192,8 @@ theorem image_ι_inf_preimage_ι (Ω A : Subfunctor F) (T : Subfunctor Ω.toFunc
 def toFunctorIsoPreimageι {Ω A : Subfunctor F} (h : A ≤ Ω) :
     A.toFunctor ≅ (A.preimage Ω.ι).toFunctor :=
   NatIso.ofComponents (fun U => Equiv.toIso
-    { toFun := fun x => ⟨⟨x.1, h U x.2⟩, x.2⟩
-      invFun := fun x => ⟨x.1.1, x.2⟩
+    { toFun := fun x => ⟨⟨x.val, h U x.property⟩, x.property⟩
+      invFun := fun x => ⟨x.val.val, x.property⟩
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl })
 
@@ -317,7 +317,7 @@ theorem ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare
     intro Y a b hab
     have hbU : b ∈ (U₀.preimage f).obj (Opposite.op Y) := by
       change f.app _ b ∈ U₀.obj _
-      rw [← hab]; exact a.2
+      rw [← hab]; exact a.property
     have key : b ∈ (T₀'.preimage f).obj (Opposite.op Y) ↔ b ∈ T₂.obj (Opposite.op Y) := by
       have hn : T₂ ⊓ U₀.preimage f = T₀'.preimage f := hT₂ none
       rw [← hn]
@@ -356,15 +356,15 @@ to `AlgebraicGeometry.Space.ExtendsClosedSubspaces`: the affine case is
 an elementary distinguished square is
 `AlgebraicGeometry.Space.ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare`. -/
 theorem extendsClosedSubspaces_of_isQuasiCompactSpace (hZ : B.Contains (⊤_ Scheme.{u}))
-    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1) :
-    ExtendsClosedSubspaces B S hS X.1 :=
+    (X : AlgebraicSpaces B S hS) (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj) :
+    ExtendsClosedSubspaces B S hS X.obj :=
   qcqs_induction_on_self B S hS hZ X hXqc hXqs (fun Y _ => ExtendsClosedSubspaces B S hS Y)
     (fun V hV => fun _ _ U hU hUqc T hTU hTc hTf hcompat =>
-      exists_closedSubspace_extension_of_isAffineSpace B S hS V.1.left.property hV U hU hUqc T hTU
+      exists_closedSubspace_extension_of_isAffineSpace B S hS V.obj.left.property hV U hU hUqc T hTU
         hTc hTf hcompat)
     (fun W _ U f _ h _ hWqs hUqc hVa hPU _ _ =>
-      ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare hZ W.1.left.property hWqs U f h
+      ExtendsClosedSubspaces.of_isElementaryDistinguishedSquare hZ W.obj.left.property hWqs U f h
         hUqc hVa hPU)
 
 /-- **Extending a finitely presented closed subspace away from an open subspace.**  Let `X` be
@@ -378,32 +378,32 @@ source obtains from Stacks 0853.  Here `W` on `V` and the empty closed subspace 
 `U ∩ V`, because `W` has no points there, and
 `AlgebraicGeometry.Space.extendsClosedSubspaces_of_isQuasiCompactSpace` extends the pair. -/
 theorem exists_closedSubspace_extension_disjoint (hZ : B.Contains (⊤_ Scheme.{u}))
-    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.1)
-    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1)
-    (U V : Subfunctor X.1) (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V)
+    {X : AlgebraicSpaces B S hS} (hXqc : IsQuasiCompactSpace B S hS X.obj)
+    (hXqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj)
+    (U V : Subfunctor X.obj) (hU : IsOpenSubspace B S hS U) (hV : IsOpenSubspace B S hS V)
     (hUqc : IsQuasiCompactSpace B S hS U.toFunctor)
     (hVqc : IsQuasiCompactSpace B S hS V.toFunctor)
     (W : Subfunctor V.toFunctor) (hW : IsClosedSubspace B S hS W)
     (hWfp : IsFinitePresentation B S hS W.ι)
     (hWU : Disjoint (subspacePointSet B S hS V.toFunctor (U.preimage V.ι))
       (subspacePointSet B S hS V.toFunctor W)) :
-    ∃ Z : Subfunctor X.1, IsClosedSubspace B S hS Z ∧ IsFinitePresentation B S hS Z.ι ∧
-      Disjoint (subspacePointSet B S hS X.1 U) (subspacePointSet B S hS X.1 Z) ∧
+    ∃ Z : Subfunctor X.obj, IsClosedSubspace B S hS Z ∧ IsFinitePresentation B S hS Z.ι ∧
+      Disjoint (subspacePointSet B S hS X.obj U) (subspacePointSet B S hS X.obj Z) ∧
         Z.preimage V.ι = W := by
   classical
   -- the empty closed subspace of `X`
-  set E : Subfunctor X.1 := (⊥ : Subfunctor X.1).sheafify (BigFppfOver.topology B S hS)
+  set E : Subfunctor X.obj := (⊥ : Subfunctor X.obj).sheafify (BigFppfOver.topology B S hS)
     with hEdef
-  have hEo : IsOpenSubspace B S hS E := isOpenSubspace_sheafify_bot B S hS X.1 X.2
+  have hEo : IsOpenSubspace B S hS E := isOpenSubspace_sheafify_bot B S hS X.obj X.property
   have hEc : IsClosedSubspace B S hS E := by
-    rw [hEdef, ← openSubspaceOfPoints_empty B S hS X.1]
-    exact isClosedSubspace_openSubspaceOfPoints B S hS X.2 ∅ isOpen_empty isClosed_empty
+    rw [hEdef, ← openSubspaceOfPoints_empty B S hS X.obj]
+    exact isClosedSubspace_openSubspaceOfPoints B S hS X.property ∅ isOpen_empty isClosed_empty
   have hEfp : IsFinitePresentation B S hS E.ι :=
     ⟨isLocallyOfFinitePresentation_of_isOpenImmersion B S hS hEo.2,
       isQuasiCompact_of_isClosedImmersion' B S hS hEc.2,
       isQuasiSeparated_of_mono B S hS _ inferInstance⟩
   have hEpts : Set.range (pointsMap B S hS E.toFunctor E.ι) = ∅ :=
-    range_pointsMap_ι_sheafify_bot B S hS X.1
+    range_pointsMap_ι_sheafify_bot B S hS X.obj
   -- `W` meets `U` in the empty subspace
   have hWUE : W.image V.ι ⊓ U = E ⊓ U ⊓ V := by
     set EV : Subfunctor V.toFunctor :=
@@ -428,8 +428,8 @@ theorem exists_closedSubspace_extension_disjoint (hZ : B.Contains (⊤_ Scheme.{
     · rintro T x ⟨⟨hxE, -⟩, hxV⟩
       exact ⟨⟨x, hxV⟩, hEVW T (show _ ∈ EV.obj T from hxE), rfl⟩
   -- the compatible pair on `V` and `U`
-  let UU : Bool → Subfunctor X.1 := fun b => bif b then V else U
-  let TT : Bool → Subfunctor X.1 := fun b => bif b then W.image V.ι else E ⊓ U
+  let UU : Bool → Subfunctor X.obj := fun b => bif b then V else U
+  let TT : Bool → Subfunctor X.obj := fun b => bif b then W.image V.ι else E ⊓ U
   obtain ⟨Z, hZc, hZfp, hZ⟩ := extendsClosedSubspaces_of_isQuasiCompactSpace hZ X hXqc
     hXqs Bool UU (fun b => by cases b <;> assumption) (fun b => by cases b <;> assumption) TT
     (fun b => by cases b
@@ -439,7 +439,7 @@ theorem exists_closedSubspace_extension_disjoint (hZ : B.Contains (⊤_ Scheme.{
       cases b
       · change IsClosedSubspace B S hS ((E ⊓ U).preimage U.ι)
         rw [preimage_inf_ι_eq]
-        exact isClosedSubspace_preimage B S hS U.ι E X.2 hU.1 hEc
+        exact isClosedSubspace_preimage B S hS U.ι E X.property hU.1 hEc
       · change IsClosedSubspace B S hS ((W.image V.ι).preimage V.ι)
         rw [preimage_ι_image_ι]
         exact hW)
@@ -448,7 +448,7 @@ theorem exists_closedSubspace_extension_disjoint (hZ : B.Contains (⊤_ Scheme.{
       · change IsFinitePresentation B S hS ((E ⊓ U).preimage U.ι).ι
         rw [preimage_inf_ι_eq]
         exact isFinitePresentation_of_isPullback B S hS
-          (isClosedSubspace_preimage B S hS U.ι E X.2 hU.1 hEc).1 hEc.1 hU.1 X.2
+          (isClosedSubspace_preimage B S hS U.ι E X.property hU.1 hEc).1 hEc.1 hU.1 X.property
           (Subfunctor.isPullback_preimage U.ι E) hEfp
       · change IsFinitePresentation B S hS ((W.image V.ι).preimage V.ι).ι
         rw [preimage_ι_image_ι]

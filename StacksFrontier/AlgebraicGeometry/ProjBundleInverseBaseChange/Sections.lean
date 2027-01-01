@@ -962,7 +962,7 @@ public theorem inverseTwistBaseChangeIso_inv_val_app
     (V : (bundle E).scheme.Opens) (W : Y.Opens) (hWV : W ≤ σ ⁻¹ᵁ V)
     (w₀ : (inverseTautologicalTwist E).val.obj (op V))
     (b₀ : (tautologicalTwist E (symPieces E)).val.obj (op V))
-    (w : (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2
+    (w : (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.property
       Q.L (-1)).val.obj (op W))
     (hup : (sheafifyUnitIso (bundle E).scheme.presheaf
           (isSheaf_structureRingPresheaf (bundle E).scheme)).hom.val.app (op V)
@@ -981,10 +981,10 @@ public theorem inverseTwistBaseChangeIso_inv_val_app
     (hdown : (sheafifyUnitIso Y.presheaf (isSheaf_structureRingPresheaf Y)).hom.val.app (op W)
         ((negOneMulIso' Y.presheaf (isSheaf_structureRingPresheaf Y) Q.L).hom.val.app (op W)
           ((tensorObjIso Y.presheaf (isSheaf_structureRingPresheaf Y) Q.L
-              (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2
+              (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.property
                 Q.L (-1))).inv.val.app (op W)
             (tensorSectionsAt Y.presheaf (isSheaf_structureRingPresheaf Y) (op W) Q.L
-              (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.2
+              (Stacks.SheafOfModules.Invertible.tensorPower Y.presheaf Y.ringCatSheaf.property
                 Q.L (-1))
               (e.hom.val.app (op W)
                 (Scheme.Modules.pullbackSection σ (tautologicalTwist E (symPieces E))

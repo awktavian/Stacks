@@ -88,7 +88,7 @@ chart, is the kernel ideal sheaf of the morphism.**  The square with `𝟙`, `p`
 is cartesian because `j` is a monomorphism, and the kernel ideal sheaf commutes with étale
 localization of the target (`AlgebraicGeometry.Space.kernelIdealSheaf_baseChange_obj`). -/
 theorem kernelIdealSheaf_comp_obj_smallEtalePostcomp {R U X : AlgebraicSpaces B S hS}
-    (p : R ⟶ U) (j : U ⟶ X) [Mono j] (hj : IsEtale B S hS j.hom) (W : SmallEtale B S hS U.1) :
+    (p : R ⟶ U) (j : U ⟶ X) [Mono j] (hj : IsEtale B S hS j.hom) (W : SmallEtale B S hS U.obj) :
     (kernelIdealSheaf B S hS (p ≫ j)).obj (op ((smallEtalePostcomp B S hS j hj).obj W)) =
       (kernelIdealSheaf B S hS p).obj (op W) :=
   (kernelIdealSheaf_baseChange_obj B S hS (𝟙 R) p (p ≫ j) j
@@ -98,7 +98,7 @@ theorem kernelIdealSheaf_comp_obj_smallEtalePostcomp {R U X : AlgebraicSpaces B 
 monomorphism, on a postcomposed chart is the kernel ideal sheaf of `p`. -/
 private theorem kernelIdealSheaf_obj_postcomp_of_comp_eq {Z R U X : AlgebraicSpaces B S hS}
     (e : Z ⟶ R) [IsIso e] (p : R ⟶ U) (j : U ⟶ X) [Mono j] (hj : IsEtale B S hS j.hom)
-    (W : SmallEtale B S hS U.1) {k : Z ⟶ X} (h : e ≫ p ≫ j = k) :
+    (W : SmallEtale B S hS U.obj) {k : Z ⟶ X} (h : e ≫ p ≫ j = k) :
     (kernelIdealSheaf B S hS k).obj (op ((smallEtalePostcomp B S hS j hj).obj W)) =
       (kernelIdealSheaf B S hS p).obj (op W) := by
   rw [← h, ← Category.assoc, kernelIdealSheaf_comp_obj_smallEtalePostcomp B S hS _ j hj W,
@@ -117,16 +117,16 @@ include hi' in
 of `X'`. -/
 theorem isOpenSubspace_immersionAmbient :
     IsOpenSubspace B S hS
-      (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))) :=
-  isOpenSubspace_boundaryComplement B S hS X'.2
-    (isLocallyClosed_range_pointsMap_of_isImmersion B S hS X'.2 i'.hom hi')
+      (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))) :=
+  isOpenSubspace_boundaryComplement B S hS X'.property
+    (isLocallyClosed_range_pointsMap_of_isImmersion B S hS X'.property i'.hom hi')
 
 /-- **The inclusion of the complement of the boundary of an immersion**, as a morphism of
 algebraic spaces. -/
 noncomputable def immersionAmbientι :
-    immersionAmbient B S hS X'.2 Z'.2 i'.hom hi' ⟶ X' :=
+    immersionAmbient B S hS X'.property Z'.property i'.hom hi' ⟶ X' :=
   ObjectProperty.homMk
-    (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).ι
+    (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).ι
 
 /-- The inclusion of the complement of the boundary of an immersion is étale. -/
 theorem isEtale_immersionAmbientι : IsEtale B S hS (immersionAmbientι B S hS i' hi').hom :=
@@ -135,28 +135,30 @@ theorem isEtale_immersionAmbientι : IsEtale B S hS (immersionAmbientι B S hS i
 /-- The inclusion of the complement of the boundary of an immersion is a monomorphism. -/
 instance mono_immersionAmbientι : Mono (immersionAmbientι B S hS i' hi') :=
   (ObjectProperty.ι _).mono_of_mono_map
-    (show Mono (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).ι
+    (show Mono (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).ι
       from inferInstance)
 
 /-- The closed factorisation of an immersion followed by the inclusion of the complement of
 the boundary is the immersion. -/
 theorem immersionClosedFactorization_comp_immersionAmbientι :
-    immersionClosedFactorization B S hS X'.2 Z'.2 i'.hom hi' ≫ immersionAmbientι B S hS i' hi' =
+    immersionClosedFactorization B S hS X'.property Z'.property i'.hom hi' ≫
+      immersionAmbientι B S hS i' hi' =
       i' :=
-  ObjectProperty.hom_ext _ (boundaryComplementLift_comp_ι B S hS X'.2 Z'.2 i'.hom hi')
+  ObjectProperty.hom_ext _ (boundaryComplementLift_comp_ι B S hS X'.property Z'.property i'.hom hi')
 
 variable (g : X ⟶ X')
 
 /-- **The base change `g⁻¹(X' ∖ ∂Z')` of the complement of the boundary of an immersion**, as a
 subfunctor of `X`. -/
-noncomputable abbrev immersionAmbientPreimageSubfunctor : Subfunctor X.1 :=
-  (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).preimage g.hom
+noncomputable abbrev immersionAmbientPreimageSubfunctor : Subfunctor X.obj :=
+  (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).preimage g.hom
 
 include hi' in
 /-- The base change `g⁻¹(X' ∖ ∂Z')` is an open subspace of `X`. -/
 theorem isOpenSubspace_immersionAmbientPreimageSubfunctor :
     IsOpenSubspace B S hS (immersionAmbientPreimageSubfunctor B S hS i' g) :=
-  isOpenSubspace_preimage B S hS g.hom _ X'.2 X.2 (isOpenSubspace_immersionAmbient B S hS i' hi')
+  isOpenSubspace_preimage B S hS g.hom _ X'.property X.property (isOpenSubspace_immersionAmbient B S
+      hS i' hi')
 
 /-- **The base change `U = g⁻¹(X' ∖ ∂Z')`**, as an algebraic space. -/
 noncomputable def immersionAmbientPreimage : AlgebraicSpaces B S hS :=
@@ -179,9 +181,10 @@ instance mono_immersionAmbientPreimageι : Mono (immersionAmbientPreimageι B S 
 
 /-- The projection `g⁻¹(X' ∖ ∂Z') ⟶ X' ∖ ∂Z'`. -/
 noncomputable def immersionAmbientPreimageMap :
-    immersionAmbientPreimage B S hS i' hi' g ⟶ immersionAmbient B S hS X'.2 Z'.2 i'.hom hi' :=
+    immersionAmbientPreimage B S hS i' hi' g ⟶
+      immersionAmbient B S hS X'.property Z'.property i'.hom hi' :=
   ObjectProperty.homMk
-    ((boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).fromPreimage
+    ((boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).fromPreimage
       g.hom)
 
 /-- The square formed by the projection `g⁻¹(X' ∖ ∂Z') ⟶ X' ∖ ∂Z'`, the two inclusions and `g`
@@ -194,39 +197,41 @@ theorem immersionAmbientPreimageMap_comp_immersionAmbientι :
 /-- The inverse image in `g⁻¹(X' ∖ ∂Z')` of the image of an immersion in `X' ∖ ∂Z'`: the closed
 subspace through which the base change of the immersion factors. -/
 noncomputable abbrev immersionPreimageSubspace :
-    ClosedSubspaces B S hS (immersionAmbientPreimage B S hS i' hi' g).1 :=
+    ClosedSubspaces B S hS (immersionAmbientPreimage B S hS i' hi' g).obj :=
   preimageSubspace B S hS (immersionAmbientPreimageMap B S hS i' hi' g)
-    (immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi')
+    (immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi')
 
 /-! ### The kernel ideal sheaf near the image -/
 
 /-- The closed factorisation of an immersion is the isomorphism onto its range followed by the
 inclusion of the range. -/
 theorem toRange_comp_ι_immersionRangeSubspace :
-    Subfunctor.toRange (boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi') ≫
-        (immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi').1.ι =
-      boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi' :=
+    Subfunctor.toRange (boundaryComplementLift B S hS X'.property Z'.property i'.hom hi') ≫
+        (immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi').val.ι =
+      boundaryComplementLift B S hS X'.property Z'.property i'.hom hi' :=
   Subfunctor.toRange_ι _
 
 /-- The closed factorisation of an immersion through the complement of the boundary is a
 monomorphism. -/
 theorem mono_boundaryComplementLift :
-    Mono (boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi') :=
+    Mono (boundaryComplementLift B S hS X'.property Z'.property i'.hom hi') :=
   mono_of_isClosedImmersion B S hS _
-    (isClosedImmersion_boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi')
+    (isClosedImmersion_boundaryComplementLift B S hS X'.property Z'.property i'.hom hi')
 
 /-- The closed factorisation of an immersion is an isomorphism onto its range. -/
 instance isIso_toRange_boundaryComplementLift :
-    IsIso (Subfunctor.toRange (boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi')) :=
+    IsIso (Subfunctor.toRange (boundaryComplementLift B S hS X'.property Z'.property i'.hom hi')) :=
   haveI := mono_boundaryComplementLift B S hS i' hi'
   inferInstance
 
 /-- The isomorphism of `Z'` onto the image of the immersion, as a morphism of algebraic
 spaces. -/
 noncomputable def immersionToRange :
-    Z' ⟶ (⟨(immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi').1.toFunctor,
-      (immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi').2.1⟩ : AlgebraicSpaces B S hS) :=
-  ObjectProperty.homMk (Subfunctor.toRange (boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi'))
+    Z' ⟶ (⟨(immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi').val.toFunctor,
+      (immersionRangeSubspace B S hS X'.property Z'.property i'.hom
+          hi').property.1⟩ : AlgebraicSpaces B S hS) :=
+  ObjectProperty.homMk (Subfunctor.toRange
+      (boundaryComplementLift B S hS X'.property Z'.property i'.hom hi'))
 
 /-- The morphism of `Z'` onto the image of the immersion is an isomorphism. -/
 instance isIso_immersionToRange : IsIso (immersionToRange B S hS i' hi') := by
@@ -238,23 +243,25 @@ instance isIso_immersionToRange : IsIso (immersionToRange B S hS i' hi') := by
 image into `X' ∖ ∂Z'` and of `X' ∖ ∂Z'` into `X'`, is the immersion. -/
 theorem immersionToRange_comp :
     immersionToRange B S hS i' hi' ≫
-        (subspaceInclusion B S hS _ (immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi') ≫
+        (subspaceInclusion B S hS _
+            (immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi') ≫
           immersionAmbientι B S hS i' hi') = i' :=
   ObjectProperty.hom_ext _ (by
     rw [ObjectProperty.FullSubcategory.comp_hom, ObjectProperty.FullSubcategory.comp_hom]
     exact (Category.assoc _ _ _).symm.trans ((congrArg (· ≫ _)
       (toRange_comp_ι_immersionRangeSubspace B S hS i' hi')).trans
-        (boundaryComplementLift_comp_ι B S hS X'.2 Z'.2 i'.hom hi')))
+        (boundaryComplementLift_comp_ι B S hS X'.property Z'.property i'.hom hi')))
 
 /-- **The kernel ideal sheaf of an immersion near its image is the defining ideal sheaf of its
 image.**  On a chart of `X' ∖ ∂Z'`, read as a chart of `X'`, the kernel of `(i')^♯` is the
 defining ideal of the image of `i'` in `X' ∖ ∂Z'`. -/
 theorem kernelIdealSheaf_obj_immersionAmbient
-    (V : SmallEtale B S hS (immersionAmbient B S hS X'.2 Z'.2 i'.hom hi').1) :
+    (V : SmallEtale B S hS (immersionAmbient B S hS X'.property Z'.property i'.hom hi').obj) :
     (kernelIdealSheaf B S hS i').obj
         (op ((smallEtalePostcomp B S hS (immersionAmbientι B S hS i' hi')
           (isEtale_immersionAmbientι B S hS i' hi')).obj V)) =
-      definingIdealAt B S hS _ (immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi') (op V) :=
+      definingIdealAt B S hS _ (immersionRangeSubspace B S hS X'.property Z'.property i'.hom
+          hi') (op V) :=
   kernelIdealSheaf_obj_postcomp_of_comp_eq B S hS _ _ _ _ V
     (immersionToRange_comp B S hS i' hi')
 
@@ -262,12 +269,12 @@ theorem kernelIdealSheaf_obj_immersionAmbient
 is the fibre product of `g` with the image of `i'` in `X'`. -/
 private theorem isPullback_immersionPreimageSubspace :
     IsPullback
-      ((immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi').1.fromPreimage
+      ((immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi').val.fromPreimage
         (immersionAmbientPreimageMap B S hS i' hi' g).hom)
-      ((immersionPreimageSubspace B S hS i' hi' g).1.ι ≫
+      ((immersionPreimageSubspace B S hS i' hi' g).val.ι ≫
         (immersionAmbientPreimageSubfunctor B S hS i' g).ι)
-      ((immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi').1.ι ≫
-        (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).ι)
+      ((immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi').val.ι ≫
+        (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).ι)
       g.hom :=
   (Subfunctor.isPullback_preimage _ _).paste_vert (Subfunctor.isPullback_preimage g.hom _)
 
@@ -276,21 +283,23 @@ variable {Z : AlgebraicSpaces B S hS} {i : Z ⟶ X} {f : Z ⟶ Z'}
 /-- **The base change of an immersion along a cartesian square is, up to isomorphism, the
 inclusion of the inverse image of the image.** -/
 private theorem exists_iso_immersionPreimageSubspace (sq : IsPullback i f g i') :
-    ∃ e : Z ⟶ (⟨(immersionPreimageSubspace B S hS i' hi' g).1.toFunctor,
-        (immersionPreimageSubspace B S hS i' hi' g).2.1⟩ : AlgebraicSpaces B S hS),
+    ∃ e : Z ⟶ (⟨(immersionPreimageSubspace B S hS i' hi' g).val.toFunctor,
+        (immersionPreimageSubspace B S hS i' hi' g).property.1⟩ : AlgebraicSpaces B S hS),
       IsIso e ∧ e ≫ (subspaceInclusion B S hS _ (immersionPreimageSubspace B S hS i' hi' g) ≫
         immersionAmbientPreimageι B S hS i' hi' g) = i := by
   have h₁ : IsPullback f.hom i.hom i'.hom g.hom := (AlgebraicSpaces.isPullback_hom B S hS sq).flip
-  have hi'eq : i'.hom = Subfunctor.toRange (boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi') ≫
-      ((immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi').1.ι ≫
-        (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).ι) :=
+  have hi'eq : i'.hom = Subfunctor.toRange (boundaryComplementLift B S hS X'.property Z'.property
+      i'.hom hi') ≫
+      ((immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi').val.ι ≫
+        (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).ι) :=
     congrArg (fun k => k.hom) (immersionToRange_comp B S hS i' hi').symm
   have h₂ : IsPullback (f.hom ≫ Subfunctor.toRange
-        (boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi')) i.hom
-      ((immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi').1.ι ≫
-        (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).ι) g.hom :=
+        (boundaryComplementLift B S hS X'.property Z'.property i'.hom hi')) i.hom
+      ((immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi').val.ι ≫
+        (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).ι) g.hom :=
     h₁.of_iso (Iso.refl _)
-      (asIso (Subfunctor.toRange (boundaryComplementLift B S hS X'.2 Z'.2 i'.hom hi')))
+      (asIso (Subfunctor.toRange
+          (boundaryComplementLift B S hS X'.property Z'.property i'.hom hi')))
       (Iso.refl _) (Iso.refl _) (by simp) (by simp) (by simp [hi'eq]) (by simp)
   let e := h₂.isoIsPullback _ _ (isPullback_immersionPreimageSubspace B S hS i' hi' g)
   refine ⟨ObjectProperty.homMk e.hom,
@@ -307,11 +316,11 @@ theorem range_le_immersionAmbientPreimageSubfunctor (sq : IsPullback i f g i') :
   rintro T _ ⟨z, rfl⟩
   have hw : (i ≫ g).hom = (f ≫ i').hom := congrArg (fun k => k.hom) sq.w
   have h1 : g.hom.app T (i.hom.app T z) = i'.hom.app T (f.hom.app T z) :=
-    congrArg (fun k : Z.1 ⟶ X'.1 => k.app T z) hw
-  show g.hom.app T (i.hom.app T z) ∈
-    (boundaryComplement B S hS X'.1 (Set.range (pointsMap B S hS Z'.1 i'.hom))).obj T
+    congrArg (fun k : Z.obj ⟶ X'.obj => k.app T z) hw
+  change g.hom.app T (i.hom.app T z) ∈
+    (boundaryComplement B S hS X'.obj (Set.range (pointsMap B S hS Z'.obj i'.hom))).obj T
   rw [h1]
-  exact range_le_boundaryComplement B S hS X'.2 Z'.2 i'.hom hi' T ⟨f.hom.app T z, rfl⟩
+  exact range_le_boundaryComplement B S hS X'.property Z'.property i'.hom hi' T ⟨f.hom.app T z, rfl⟩
 
 /-- **The factorisation of the base change of an immersion through `g⁻¹(X' ∖ ∂Z')`.** -/
 noncomputable def immersionAmbientPreimageLift (sq : IsPullback i f g i') :
@@ -332,7 +341,7 @@ image, is the defining ideal sheaf of the inverse image of the image.**  On a ch
 `U = g⁻¹(X' ∖ ∂Z')`, read as a chart of `X`, the kernel of `i^♯` is the defining ideal of the
 inverse image in `U` of the image of `i'` in `X' ∖ ∂Z'`. -/
 theorem kernelIdealSheaf_obj_immersionAmbientPreimage (sq : IsPullback i f g i')
-    (W : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).1) :
+    (W : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).obj) :
     (kernelIdealSheaf B S hS i).obj
         (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
           (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W)) =
@@ -353,12 +362,12 @@ Both kernel ideals are defining ideals of closed subspaces there
 of the second, and the defining ideal of an inverse image is generated by the pullback of the
 defining ideal (`AlgebraicGeometry.Space.definingIdealAt_preimage_eq_map`). -/
 theorem kernelIdealSheaf_obj_eq_map_of_isPullback (sq : IsPullback i f g i')
-    (W : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).1)
-    (V : SmallEtale B S hS (immersionAmbient B S hS X'.2 Z'.2 i'.hom hi').1)
-    (p : W.1.left ⟶ V.1.left)
-    (hp : yoneda.map p ≫ V.1.hom = W.1.hom ≫ (immersionAmbientPreimageMap B S hS i' hi' g).hom)
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj V.1.left)]
-    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.1.left)] :
+    (W : SmallEtale B S hS (immersionAmbientPreimage B S hS i' hi' g).obj)
+    (V : SmallEtale B S hS (immersionAmbient B S hS X'.property Z'.property i'.hom hi').obj)
+    (p : W.obj.left ⟶ V.obj.left)
+    (hp : yoneda.map p ≫ V.obj.hom = W.obj.hom ≫ (immersionAmbientPreimageMap B S hS i' hi' g).hom)
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj V.obj.left)]
+    [IsAffine ((BigFppfOver.toScheme B S hS).obj W.obj.left)] :
     (kernelIdealSheaf B S hS i).obj
         (op ((smallEtalePostcomp B S hS (immersionAmbientPreimageι B S hS i' hi' g)
           (isEtale_immersionAmbientPreimageι B S hS i' hi' g)).obj W)) =
@@ -369,7 +378,7 @@ theorem kernelIdealSheaf_obj_eq_map_of_isPullback (sq : IsPullback i f g i')
   rw [kernelIdealSheaf_obj_immersionAmbientPreimage B S hS i' hi' g sq W,
     kernelIdealSheaf_obj_immersionAmbient B S hS i' hi' V]
   exact definingIdealAt_preimage_eq_map B S hS (immersionAmbientPreimageMap B S hS i' hi' g)
-    (immersionRangeSubspace B S hS X'.2 Z'.2 i'.hom hi') V W p hp
+    (immersionRangeSubspace B S hS X'.property Z'.property i'.hom hi') V W p hp
 
 end Immersion
 

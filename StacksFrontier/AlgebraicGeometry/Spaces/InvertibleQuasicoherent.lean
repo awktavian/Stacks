@@ -56,18 +56,20 @@ theorem isFiniteLocallyFreeOfRank_one_of_isInvertible
     (M : SheafOfModules.{u} (structureRingSheaf B S hS X))
     (h : AlgebraicGeometry.SheafOfModules.IsInvertible (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property M) :
-    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.1 X.2) M 1 := by
-  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS X.1 X.2).J AddCommGrpCat.{u} :=
-    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.1) AddCommGrpCat.{u})
-  have h₂ : (smallEtaleRingedSite B S hS X.1 X.2).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
-    inferInstanceAs ((SmallEtale.topology B S hS X.1).WEqualsLocallyBijective AddCommGrpCat.{u})
+    RingedSite.IsFiniteLocallyFreeOfRank (smallEtaleRingedSite B S hS X.obj X.property) M 1 := by
+  have h₁ : HasWeakSheafify (smallEtaleRingedSite B S hS X.obj X.property).J AddCommGrpCat.{u} :=
+    inferInstanceAs (HasWeakSheafify (SmallEtale.topology B S hS X.obj) AddCommGrpCat.{u})
+  have h₂ : (smallEtaleRingedSite B S hS X.obj
+      X.property).J.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+    inferInstanceAs ((SmallEtale.topology B S hS X.obj).WEqualsLocallyBijective AddCommGrpCat.{u})
   have h₃ : Stacks.SheafOfModules.IsInvertible
-      (smallEtaleRingedSite B S hS X.1 X.2).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O).property M :=
+      (smallEtaleRingedSite B S hS X.obj X.property).O.obj
+      (Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O).property M :=
     Stacks.SheafOfModules.IsInvertible.ofAlgebraicGeometry _ _ _ h
   exact RingedSite.isFiniteLocallyFreeOfRank_one_of_isInvertible'
-    (smallEtaleRingedSite B S hS X.1 X.2) _
-    (smallEtaleRingedSite_isLocallyRinged B S hS X.1 X.2)
+    (smallEtaleRingedSite B S hS X.obj X.property) _
+    (smallEtaleRingedSite_isLocallyRinged B S hS X.obj X.property)
 
 /-- **An invertible `𝒪_X`-module on an algebraic space is quasi-coherent.**  It is finite
 locally free of rank one, hence of finite presentation, hence quasi-coherent. -/

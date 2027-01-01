@@ -194,19 +194,19 @@ theorem IsStagesColimit.equalizer {I : Type v} [Preorder I]
     (hA : IsStagesColimit transA ιA) (hB : IsStagesColimit transB ιB) :
     IsStagesColimit
       (fun i j h (s : {a : A i // p i a = q i a}) =>
-        (⟨transA i j h s.1, by rw [hpt, hqt, s.2]⟩ : {a : A j // p j a = q j a}))
+        (⟨transA i j h s.val, by rw [hpt, hqt, s.property]⟩ : {a : A j // p j a = q j a}))
       (fun i (s : {a : A i // p i a = q i a}) =>
-        (⟨ιA i s.1, by rw [hpi, hqi, s.2]⟩ : {a : A' // p' a = q' a})) where
-  ι_trans i j h s := Subtype.ext (hA.ι_trans i j h s.1)
+        (⟨ιA i s.val, by rw [hpi, hqi, s.property]⟩ : {a : A' // p' a = q' a})) where
+  ι_trans i j h s := Subtype.ext (hA.ι_trans i j h s.val)
   exists_stage t := by
-    obtain ⟨i, a, ha⟩ := hA.exists_stage t.1
+    obtain ⟨i, a, ha⟩ := hA.exists_stage t.val
     have hb : ιB i (p i a) = ιB i (q i a) := by
-      rw [← hpi, ← hqi, ha]; exact t.2
+      rw [← hpi, ← hqi, ha]; exact t.property
     obtain ⟨j, hij, hj⟩ := hB.exists_trans_eq i (p i a) (q i a) hb
     refine ⟨j, ⟨transA i j hij a, ?_⟩, Subtype.ext ((hA.ι_trans i j hij a).trans ha)⟩
     rw [hpt, hqt]; exact hj
   exists_trans_eq i s s' hss := by
-    obtain ⟨j, hij, hj⟩ := hA.exists_trans_eq i s.1 s'.1 (congrArg Subtype.val hss)
+    obtain ⟨j, hij, hj⟩ := hA.exists_trans_eq i s.val s'.val (congrArg Subtype.val hss)
     exact ⟨j, hij, Subtype.ext hj⟩
 
 /-- **A colimit assertion transports along stagewise bijections.** If each stage `G' i` is in
@@ -344,8 +344,8 @@ instance : Nonempty A.Stages := ⟨⟨A.base, le_refl _⟩⟩
 /-- The stages of a limit situation at or beyond its chosen index are directed. -/
 instance : IsDirected A.Stages (· ≤ ·) where
   directed i j := by
-    obtain ⟨k, hik, hjk⟩ := A.isDirected.directed i.1 j.1
-    exact ⟨⟨k, i.2.trans hik⟩, hik, hjk⟩
+    obtain ⟨k, hik, hjk⟩ := A.isDirected.directed i.val j.val
+    exact ⟨⟨k, i.property.trans hik⟩, hik, hjk⟩
 
 /-- The stage `Xᵢ` of a limit situation, as an object of the category of algebraic spaces over
 the base. -/
@@ -370,7 +370,7 @@ def projection (hX : IsAlgebraicSpace B S hS X) (i : A.I) : A.limitSpace hX ⟶ 
 theorem transition_comp {i j k : A.I} (hij : i ≤ j) (hjk : j ≤ k) (hik : i ≤ k) :
     A.transition hjk ≫ A.transition hij = A.transition hik := by
   apply ObjectProperty.hom_ext
-  show A.system.map (homOfLE hjk).op ≫ A.system.map (homOfLE hij).op
+  change A.system.map (homOfLE hjk).op ≫ A.system.map (homOfLE hij).op
       = A.system.map (homOfLE hik).op
   rw [← A.system.map_comp]
   rfl
@@ -380,7 +380,7 @@ theorem transition_comp {i j k : A.I} (hij : i ≤ j) (hjk : j ≤ k) (hik : i �
 theorem projection_comp_transition (hX : IsAlgebraicSpace B S hS X) {i j : A.I} (h : i ≤ j) :
     A.projection hX j ≫ A.transition h = A.projection hX i := by
   apply ObjectProperty.hom_ext
-  show A.π.app (op j) ≫ A.system.map (homOfLE h).op = A.π.app (op i)
+  change A.π.app (op j) ≫ A.system.map (homOfLE h).op = A.π.app (op i)
   exact A.cone.w (homOfLE h).op
 
 /-! ### The modules and the groups of global sections of Stacks 07SI -/
@@ -390,8 +390,8 @@ variable (F₀ : Modules.{u, u} B S hS (A.stage A.base).obj (A.stage A.base).pro
 /-- **The module `ℱᵢ = f_{0i}^*ℱ₀` of Stacks 07SI**: the inverse image of a module on the chosen
 stage to a later stage. -/
 def stageModule (i : A.Stages) :
-    Modules.{u, u} B S hS (A.stage i.1).obj (A.stage i.1).property :=
-  (modulePullback B S hS (A.transition i.2)).obj F₀
+    Modules.{u, u} B S hS (A.stage i.val).obj (A.stage i.val).property :=
+  (modulePullback B S hS (A.transition i.property)).obj F₀
 
 /-- **The module `ℱ = f_0^*ℱ₀` of Stacks 07SI**: the inverse image to the limit of a module on
 the chosen stage. -/
@@ -410,8 +410,9 @@ abbrev limitSections (hX : IsAlgebraicSpace B S hS X) := (A.limitModule F₀ hX)
 image along the composite `f_{ji} ≫ f_{0i} = f_{0j}`. -/
 def stageTransitionComparison (i j : A.Stages) (h : i ≤ j) :
     (modulePullback B S hS (A.transition h)).obj (A.stageModule F₀ i) ⟶ A.stageModule F₀ j :=
-  modulePullbackCompComparison B S hS (A.transition h) (A.transition i.2) (A.transition j.2)
-    (A.transition_comp i.2 h j.2) F₀
+  modulePullbackCompComparison B S hS (A.transition h) (A.transition i.property) (A.transition
+      j.property)
+    (A.transition_comp i.property h j.property) F₀
 
 /-- **The transition map `Γ(Xᵢ, ℱᵢ) → Γ(Xⱼ, ℱⱼ)` of Stacks 07SI**: the inverse image of a global
 section along `f_{ji}`, read through the comparison
@@ -433,10 +434,10 @@ theorem stageTransition_eq (i j : A.Stages) (h : i ≤ j) (s : A.stageSections F
 `AlgebraicGeometry.Space.modulePullbackCompIso` of the iterated inverse image with the inverse
 image along the composite `fᵢ ≫ f_{0i} = f_0`. -/
 def stageProjectionComparison (hX : IsAlgebraicSpace B S hS X) (i : A.Stages) :
-    (modulePullback B S hS (A.projection hX i.1)).obj (A.stageModule F₀ i) ⟶
+    (modulePullback B S hS (A.projection hX i.val)).obj (A.stageModule F₀ i) ⟶
       A.limitModule F₀ hX :=
-  modulePullbackCompComparison B S hS (A.projection hX i.1) (A.transition i.2)
-    (A.projection hX A.base) (A.projection_comp_transition hX i.2) F₀
+  modulePullbackCompComparison B S hS (A.projection hX i.val) (A.transition i.property)
+    (A.projection hX A.base) (A.projection_comp_transition hX i.property) F₀
 
 /-- **The map `Γ(Xᵢ, ℱᵢ) → Γ(X, ℱ)` of Stacks 07SI**: the inverse image of a global section along
 the projection `fᵢ`, read through the comparison
@@ -445,14 +446,14 @@ image along the composite `fᵢ ≫ f_{0i} = f_0`. -/
 def stageProjection (hX : IsAlgebraicSpace B S hS X) (i : A.Stages) :
     A.stageSections F₀ i → A.limitSections F₀ hX := fun s =>
   SheafOfModules.sectionsMap (A.stageProjectionComparison F₀ hX i)
-    (modulePullbackSections B S hS (A.projection hX i.1) (A.stageModule F₀ i) s)
+    (modulePullbackSections B S hS (A.projection hX i.val) (A.stageModule F₀ i) s)
 
 /-- The map `Γ(Xᵢ, ℱᵢ) → Γ(X, ℱ)`, unfolded. -/
 theorem stageProjection_eq (hX : IsAlgebraicSpace B S hS X) (i : A.Stages)
     (s : A.stageSections F₀ i) :
     A.stageProjection F₀ hX i s
       = SheafOfModules.sectionsMap (A.stageProjectionComparison F₀ hX i)
-        (modulePullbackSections B S hS (A.projection hX i.1) (A.stageModule F₀ i) s) :=
+        (modulePullbackSections B S hS (A.projection hX i.val) (A.stageModule F₀ i) s) :=
   rfl
 
 /-- **The assertion of Stacks 07SI**: in Situation 084R, the global sections of the inverse image
@@ -504,9 +505,9 @@ theorem isSectionsColimit_of_equalizerPresentation (hX : IsAlgebraicSpace B S hS
     (e : ∀ i : A.Stages, A.stageSections F₀ i ≃ {x : CU i // p i x = q i x})
     (eT : A.limitSections F₀ hX ≃ {x : CU' // p' x = q' x})
     (he : ∀ (i j : A.Stages) (h : i ≤ j) (s : A.stageSections F₀ i),
-      (e j (A.stageTransition F₀ i j h s)).1 = transU i j h (e i s).1)
+      (e j (A.stageTransition F₀ i j h s)).val = transU i j h (e i s).val)
     (heT : ∀ (i : A.Stages) (s : A.stageSections F₀ i),
-      (eT (A.stageProjection F₀ hX i s)).1 = ιU i (e i s).1)
+      (eT (A.stageProjection F₀ hX i s)).val = ιU i (e i s).val)
     (hU : Stacks.IsStagesColimit transU ιU) (hR : Stacks.IsStagesColimit transR ιR) :
     A.IsSectionsColimit F₀ hX :=
   A.isSectionsColimit_of_equiv F₀ hX _ _ e eT
@@ -542,10 +543,10 @@ theorem isSectionsColimit_of_equalizerPresentation_of_isAffine
       A.stageSections F₀ i ≃ {x : Γ(EU.obj (op i), ⊤) // p i x = q i x})
     (eT : A.limitSections F₀ hX ≃ {x : Γ(cU.pt, ⊤) // p' x = q' x})
     (he : ∀ (i j : A.Stages) (h : i ≤ j) (s : A.stageSections F₀ i),
-      (e j (A.stageTransition F₀ i j h s)).1
-        = (EU.map (homOfLE h).op).appTop.hom (e i s).1)
+      (e j (A.stageTransition F₀ i j h s)).val
+        = (EU.map (homOfLE h).op).appTop.hom (e i s).val)
     (heT : ∀ (i : A.Stages) (s : A.stageSections F₀ i),
-      (eT (A.stageProjection F₀ hX i s)).1 = (cU.π.app (op i)).appTop.hom (e i s).1) :
+      (eT (A.stageProjection F₀ hX i s)).val = (cU.π.app (op i)).appTop.hom (e i s).val) :
     A.IsSectionsColimit F₀ hX :=
   A.isSectionsColimit_of_equalizerPresentation F₀ hX hpt hqt hpi hqi e eT he heT
     (isStagesColimit_appTop_of_isAffine_of_isLimit_of_directed EU cU hcU)
@@ -583,10 +584,10 @@ theorem isSectionsColimit_of_equalizerPresentation_of_qcqs
       A.stageSections F₀ i ≃ {x : Γ(EU.obj (op i), ⊤) // p i x = q i x})
     (eT : A.limitSections F₀ hX ≃ {x : Γ(cU.pt, ⊤) // p' x = q' x})
     (he : ∀ (i j : A.Stages) (h : i ≤ j) (s : A.stageSections F₀ i),
-      (e j (A.stageTransition F₀ i j h s)).1
-        = (EU.map (homOfLE h).op).appTop.hom (e i s).1)
+      (e j (A.stageTransition F₀ i j h s)).val
+        = (EU.map (homOfLE h).op).appTop.hom (e i s).val)
     (heT : ∀ (i : A.Stages) (s : A.stageSections F₀ i),
-      (eT (A.stageProjection F₀ hX i s)).1 = (cU.π.app (op i)).appTop.hom (e i s).1) :
+      (eT (A.stageProjection F₀ hX i s)).val = (cU.π.app (op i)).appTop.hom (e i s).val) :
     A.IsSectionsColimit F₀ hX :=
   A.isSectionsColimit_of_equalizerPresentation F₀ hX hpt hqt hpi hqi e eT he heT
     (isStagesColimit_appTop_of_isAffine_of_isLimit_of_directed EU cU hcU)

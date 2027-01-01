@@ -122,18 +122,18 @@ lemma exists_specializing_seqs_of_specializes {R U X : Type*} [TopologicalSpace 
     exact ⟨v_next, u_next, hv_π, hu_π, hv_spec, hu_spec⟩
   let S := { u : U // π u = π u₀ }
   let s₀ : S := ⟨u₀, rfl⟩
-  let next_v (a : S) : U := (step a.1 a.2).choose
-  let next_s (a : S) : S := ⟨(step a.1 a.2).choose_spec.choose,
-    (step a.1 a.2).choose_spec.choose_spec.2.1⟩
+  let next_v (a : S) : U := (step a.val a.property).choose
+  let next_s (a : S) : S := ⟨(step a.val a.property).choose_spec.choose,
+    (step a.val a.property).choose_spec.choose_spec.2.1⟩
   have hnv_fib (a : S) : π (next_v a) = π v₀ :=
-    (step a.1 a.2).choose_spec.choose_spec.1
-  have hnv_spec (a : S) : Specializes (next_v a) a.1 :=
-    (step a.1 a.2).choose_spec.choose_spec.2.2.1
-  have hns_spec (a : S) : Specializes (next_s a).1 (next_v a) :=
-    (step a.1 a.2).choose_spec.choose_spec.2.2.2
+    (step a.val a.property).choose_spec.choose_spec.1
+  have hnv_spec (a : S) : Specializes (next_v a) a.val :=
+    (step a.val a.property).choose_spec.choose_spec.2.2.1
+  have hns_spec (a : S) : Specializes (next_s a).val (next_v a) :=
+    (step a.val a.property).choose_spec.choose_spec.2.2.2
   let st : ℕ → S := fun n => Nat.rec s₀ (fun _ a => next_s a) n
-  refine ⟨fun n => (st n).1, fun n => match n with | 0 => v₀ | n + 1 => next_v (st n),
-    rfl, rfl, fun n => (st n).2, ?_, ?_, ?_⟩
+  refine ⟨fun n => (st n).val, fun n => match n with | 0 => v₀ | n + 1 => next_v (st n),
+    rfl, rfl, fun n => (st n).property, ?_, ?_, ?_⟩
   · intro n; match n with | 0 => rfl | n + 1 => exact hnv_fib (st n)
   · intro n; exact hns_spec (st n)
   · intro n; exact hnv_spec (st n)

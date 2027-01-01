@@ -83,7 +83,7 @@ private lemma finitePresentationRel_localized_of_isLocalized
   let : Module (Localization.Away g) N := Module.compHom N eA.toRingHom
   let : IsScalarTower A (Localization.Away g) N := ⟨fun a b n => by
     rw [Algebra.smul_def]
-    show eA (algebraMap A (Localization.Away g) a * b) • n = a • (eA b • n)
+    change eA (algebraMap A (Localization.Away g) a * b) • n = a • (eA b • n)
     rw [map_mul, eA.commutes a, mul_smul]
     exact IsScalarTower.algebraMap_smul B a (eA b • n)⟩
   let eM : LocalizedModule.Away g M ≃ₗ[A] N :=
@@ -93,7 +93,7 @@ private lemma finitePresentationRel_localized_of_isLocalized
     eM.extendScalarsOfIsLocalization (Submonoid.powers g) (Localization.Away g)
   let eAR : Localization.Away g ≃ₐ[R] B := eA.restrictScalars R
   refine finitePresentationRel_of_semilinearEquiv eAR.symm eML.symm.toAddEquiv (fun b n => ?_) h
-  show eML.symm (b • n) = eA.symm b • eML.symm n
+  change eML.symm (b • n) = eA.symm b • eML.symm n
   conv_lhs => rw [← eA.apply_symm_apply b]
   exact eML.symm.map_smul (eA.symm b) n
 
@@ -226,16 +226,16 @@ private lemma exists_standard_refinement_of_le_iSup
         ∀ j, X.basicOpen (f j) = X.basicOpen (g j) := by
   classical
   have hlocal : ∀ x : V, ∃ (i : ι) (f : Γ(X, V)) (g : Γ(X, U i)),
-      X.basicOpen f = X.basicOpen g ∧ x.1 ∈ X.basicOpen f := by
+      X.basicOpen f = X.basicOpen g ∧ x.val ∈ X.basicOpen f := by
     intro x
-    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcover x.2)
+    obtain ⟨i, hi⟩ := Opens.mem_iSup.mp (hcover x.property)
     obtain ⟨f, g, hfg, hx⟩ :=
-      exists_basicOpen_le_affine_inter hV (hU i) x.1 ⟨x.2, hi⟩
+      exists_basicOpen_le_affine_inter hV (hU i) x.val ⟨x.property, hi⟩
     exact ⟨i, f, g, hfg, hfg ▸ hx⟩
   choose i₀ f₀ g₀ hfg₀ hx₀ using hlocal
   obtain ⟨t, ht⟩ := hV.isCompact.elim_finite_subcover
     (fun x : V => (X.basicOpen (f₀ x) : Set X))
-    (fun x => (X.basicOpen (f₀ x)).2)
+    (fun x => (X.basicOpen (f₀ x)).is_open')
     (fun x hx => Set.mem_iUnion.mpr ⟨⟨x, hx⟩, hx₀ ⟨x, hx⟩⟩)
   let e : t ≃ Fin (Fintype.card t) := Fintype.equivFin t
   let f : Fin (Fintype.card t) → Γ(X, V) := fun j => f₀ (e.symm j)
@@ -248,7 +248,7 @@ private lemma exists_standard_refinement_of_le_iSup
     obtain ⟨hy, hxy⟩ := Set.mem_iUnion.mp hxy
     exact (le_iSup (fun j => X.basicOpen (f j)) (e ⟨y, hy⟩)) (by simpa [f] using hxy)
   refine ⟨Fintype.card t, f, i, g, ?_, hcover', fun j => hfg₀ (e.symm j)⟩
-  show (⨆ j, PrimeSpectrum.basicOpen (f j)) = PrimeSpectrum.basicOpen (1 : Γ(X, V))
+  change (⨆ j, PrimeSpectrum.basicOpen (f j)) = PrimeSpectrum.basicOpen (1 : Γ(X, V))
   rw [PrimeSpectrum.basicOpen_one]
   apply PrimeSpectrum.iSup_basicOpen_eq_top_iff.mpr
   apply (hV.iSup_basicOpen_eq_self_iff (s := Set.range f)).mp
@@ -369,17 +369,17 @@ private lemma of_affineSections
   refine ⟨S.affineOpens, fun V => (V : S.Opens), ?_, fun V => V.property, fun V => ?_⟩
   · simpa [TopologicalSpace.IsOpenCover] using iSup_affineOpens_eq_top S
   · let I := {U : X.affineOpens // (U : X.Opens) ≤ f ⁻¹ᵁ (V : S.Opens)}
-    let U : I → X.Opens := fun i => (i.1 : X.Opens)
+    let U : I → X.Opens := fun i => (i.val : X.Opens)
     have hU : (⨆ i, U i) = f ⁻¹ᵁ (V : S.Opens) := by
-      refine le_antisymm (iSup_le fun i => i.2) ?_
+      refine le_antisymm (iSup_le fun i => i.property) ?_
       rw [← SetLike.coe_subset_coe]
       intro x hx
       obtain ⟨W, hW, hxW, hWle⟩ :=
         exists_isAffineOpen_mem_and_subset (U := f ⁻¹ᵁ (V : S.Opens)) hx
       change (W : X.Opens) ≤ f ⁻¹ᵁ (V : S.Opens) at hWle
       exact Opens.mem_iSup.mpr ⟨⟨⟨W, hW⟩, hWle⟩, hxW⟩
-    exact ⟨I, U, hU, fun i => i.1.property,
-      fun i => h (U i) i.1.property (V : S.Opens) V.property i.2⟩
+    exact ⟨I, U, hU, fun i => i.val.property,
+      fun i => h (U i) i.val.property (V : S.Opens) V.property i.property⟩
 
 /-- **Stacks Project, Tag 09T7.** A quasi-coherent module on a scheme locally of finite type
 over a base is finitely presented relative to that base if and only if its sections over every
@@ -449,12 +449,12 @@ theorem isFinitelyPresentedRelative_resLE
     (U.ι ''ᵁ W) (hW.image_of_isOpenImmersion U.ι) (V.ι ''ᵁ T)
     (hT.image_of_isOpenImmersion V.ι) hWT'
   let : Module Γ(U, W) Γ(M, U.ι ''ᵁ W) := by
-    show Module Γ(X, U.ι ''ᵁ W) Γ(M, U.ι ''ᵁ W)
+    change Module Γ(X, U.ι ''ᵁ W) Γ(M, U.ι ''ᵁ W)
     infer_instance
   let e : Γ(M.restrict U.ι, W) ≃ₗ[Γ(U, W)] Γ(M, U.ι ''ᵁ W) :=
     { (M.restrictAppIso U.ι W).addCommGroupIsoToAddEquiv with
       map_smul' := fun r m => by
-        show (M.restrictAppIso U.ι W).hom (r • m) =
+        change (M.restrictAppIso U.ι W).hom (r • m) =
           r • (M.restrictAppIso U.ι W).hom m
         have hr : (U.ι.appIso W).inv r = r := by
           rw [Scheme.Opens.ι_appIso]

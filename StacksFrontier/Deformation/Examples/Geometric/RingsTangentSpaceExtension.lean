@@ -96,7 +96,7 @@ of `x` itself and reduction the structural map of the base-change square. This i
 extension. -/
 public noncomputable def fiberFirstOrderExtension
     (x : (ringDeformationProjection Λ k P).Fiber A)
-    (e : (x.1.left.base : Type w) ≃+* TrivSqZeroExt k V)
+    (e : (x.val.left.base : Type w) ≃+* TrivSqZeroExt k V)
     (hρ : ∀ r, fiberAug x r = (e r).fst) :
     (algebraExtensionProblem k P (P ⊗[k] V)).CompatibleExtension.{w} :=
   letI := fiberAugAlgebra x
@@ -105,26 +105,26 @@ public noncomputable def fiberFirstOrderExtension
   letI := fiber_isScalarTower_aug x
   letI := fiber_isScalarTower_red x
   letI := fiber_isPushout x
-  letI := algebraOfBaseEquiv x.1.left.fiber e
-  letI := baseAlgebraOfBaseEquiv x.1.left.fiber e
-  letI := isScalarTower_baseAlgebraOfBaseEquiv x.1.left.fiber e
-  letI := flat_algebraOfBaseEquiv x.1.left.fiber e
-    (algebraMap_algebraOfBaseEquiv x.1.left.fiber e)
+  letI := algebraOfBaseEquiv x.val.left.fiber e
+  letI := baseAlgebraOfBaseEquiv x.val.left.fiber e
+  letI := isScalarTower_baseAlgebraOfBaseEquiv x.val.left.fiber e
+  letI := flat_algebraOfBaseEquiv x.val.left.fiber e
+    (algebraMap_algebraOfBaseEquiv x.val.left.fiber e)
   firstOrderExtension (V := V)
-    (reductionOfBaseEquiv (P := P) x.1.left.fiber e
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber e) hρ)
-    (surjective_algebraMap_of_isPushout x.1.left.fiber (fiberAug_surjective x))
-    (isFirstOrderReduction_reductionOfBaseEquiv x.1.left.fiber e
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber e) hρ)
-    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.1.left.fiber e
-      (algebraMap_algebraOfBaseEquiv x.1.left.fiber e) hρ (fiberAug_surjective x))
+    (reductionOfBaseEquiv (P := P) x.val.left.fiber e
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber e) hρ)
+    (surjective_algebraMap_of_isPushout x.val.left.fiber (fiberAug_surjective x))
+    (isFirstOrderReduction_reductionOfBaseEquiv x.val.left.fiber e
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber e) hρ)
+    (mem_kerIdeal_smul_of_algebraMap_eq_zero x.val.left.fiber e
+      (algebraMap_algebraOfBaseEquiv x.val.left.fiber e) hρ (fiberAug_surjective x))
 
 /-- **The class of a point of a fibre is the class of the extension it determines.** The class
 of `Deformation.Examples.fiberExtClass` is the class of **Stacks 0GPT** of
 `Deformation.Examples.fiberFirstOrderExtension`. -/
 public theorem fiberExtClass_eq_extClass
     (x : (ringDeformationProjection Λ k P).Fiber A)
-    (e : (x.1.left.base : Type w) ≃+* TrivSqZeroExt k V)
+    (e : (x.val.left.base : Type w) ≃+* TrivSqZeroExt k V)
     (hρ : ∀ r, fiberAug x r = (e r).fst) :
     fiberExtClass x e hρ = extClass (fiberFirstOrderExtension x e hρ) := rfl
 
@@ -140,9 +140,9 @@ public theorem squareZeroFiberExtClass_eq_extClass (W : FGModuleCat.{w} k)
 that point. -/
 public theorem fiberFirstOrderExtension_B'
     (x : (ringDeformationProjection Λ k P).Fiber A)
-    (e : (x.1.left.base : Type w) ≃+* TrivSqZeroExt k V)
+    (e : (x.val.left.base : Type w) ≃+* TrivSqZeroExt k V)
     (hρ : ∀ r, fiberAug x r = (e r).fst) :
-    (fiberFirstOrderExtension x e hρ).B' = x.1.left.fiber := rfl
+    (fiberFirstOrderExtension x e hρ).B' = x.val.left.fiber := rfl
 
 end FiberExtension
 

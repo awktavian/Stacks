@@ -112,7 +112,7 @@ noncomputable def symmetricAlgebraPieceZeroEquiv (X : Cᵒᵖ) :
   invFun r := ⟨algebraMap _ _ r, SymmetricAlgebra.algebraMap_mem_symmetricPowerInt_zero _ _ r⟩
   left_inv x := Subtype.ext
     (SymmetricAlgebra.algebraMap_algebraMapInv_of_mem_symmetricPowerInt_zero _ _
-      (x : ↥(SymPow.symmetricPowerInt (0 : ℤ) _ _)).2)
+      (x : ↥(SymPow.symmetricPowerInt (0 : ℤ) _ _)).property)
   right_inv r := SymmetricAlgebra.algebraMap_leftInverse _ r
 
 /-- **The degree-zero piece of the sectionwise symmetric algebra is the structure presheaf.**
@@ -124,7 +124,7 @@ noncomputable def symmetricAlgebraPieceZeroIso :
   intro X Y f
   refine ModuleCat.hom_ext (LinearMap.ext fun x => ?_)
   exact SymmetricAlgebra.algebraMapInv_mapₛₗ_of_mem_symmetricPowerInt_zero _ _ _
-    (F.restrictₛₗ f) (x : ↥(SymPow.symmetricPowerInt (0 : ℤ) _ _)).2
+    (F.restrictₛₗ f) (x : ↥(SymPow.symmetricPowerInt (0 : ℤ) _ _)).property
 
 /-- The degree-zero identification of the sectionwise symmetric algebra, on sections. -/
 @[simp]

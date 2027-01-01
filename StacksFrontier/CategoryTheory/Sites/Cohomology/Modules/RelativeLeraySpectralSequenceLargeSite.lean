@@ -119,7 +119,6 @@ namespace Stacks.Cohomology
 universe x w w' w'' v u v' u' v'' u'' t t' t''
 
 attribute [local instance 2000] HomotopyCategory.Plus.instHasPointwiseRightDerivedFunctorQuasiIso
-attribute [local instance 5000] SheafOfModules.instAbelian
 
 /-! ### The class of totally acyclic modules, over a site with large objects -/
 
@@ -160,7 +159,7 @@ theorem isTotallyAcyclic_of_injective_largeSite
   have hTF : ∀ U, Module.IsTorsionFree ℤ
       (((Presheaf.freeAbelianSheaf J).obj K.obj).obj.obj U) := fun U ↦
     ModuleSheafCohomology.isTorsionFree_sheafify J (K.obj ⋙ AddCommGrpCat.free) (fun V ↦ by
-      change Module.IsTorsionFree ℤ (FreeAbelianGroup (K.obj.obj V))
+      change Module.IsTorsionFree ℤ (FreeAddCommGroup (K.obj.obj V))
       exact Module.Flat.isTorsionFree) U
   have h := ext_eq_zero_of_isTorsionFree_largeSite.{w} J R I _ hTF n
   exact ⟨fun a b ↦ (h a).trans (h b).symm⟩
@@ -206,7 +205,7 @@ end Devissage
 
 section DirectImage
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -312,8 +311,8 @@ namespace Leray
 
 section Relative
 
-variable {X : RingedTopos.{v, u, w}} {Y : RingedTopos.{v', u', w'}}
-  {Z : RingedTopos.{v'', u'', w''}}
+variable {X : RingedSite.{u, v, w}} {Y : RingedSite.{u', v', w'}}
+  {Z : RingedSite.{u'', v'', w''}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [Y.J.HasSheafCompose (forget RingCat.{w'})]
   [Z.J.HasSheafCompose (forget RingCat.{w''})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

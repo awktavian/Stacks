@@ -54,12 +54,16 @@ instance epsT_preservesFiniteColimits : PreservesFiniteColimits (epsT A B hX) :=
   exact comp_preservesFiniteColimits (tilde.functor A) (SmallEtale.associatedModule B (Spec A) hX)
 
 /-- The functor `M ↦ ε^* M̃` from `A`-modules to `𝒪_étale`-modules is additive. -/
-instance epsT_additive : (epsT A B hX).Additive :=
+theorem epsT_additive : (epsT A B hX).Additive :=
   Functor.additive_of_preserves_binary_products _
 
+attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.epsT_additive
+
 /-- The global sections functor from `𝒪_étale`-modules to `A`-modules is additive. -/
-instance gammaTop_additive : (gammaTop A B hX).Additive :=
+theorem gammaTop_additive : (gammaTop A B hX).Additive :=
   (epsTAdj A B hX).right_adjoint_additive
+
+attribute [local instance] AlgebraicGeometry.AffineEtaleDuality.gammaTop_additive
 
 /-- **Sections over an object of the small étale site preserve K-injectivity.** -/
 theorem isKInjective_secA (V : Site A B hX)

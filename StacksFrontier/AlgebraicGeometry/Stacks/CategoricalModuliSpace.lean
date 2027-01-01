@@ -64,7 +64,7 @@ abbrev IsCategoricalModuliSpace
   ∀ (W : AlgebraicSpaces B S hS)
     (g : 𝒳 ⟶ fibredCategory B S hS W.obj),
       ∃! h : Y ⟶ W,
-        Nonempty (f ≫ (associatedMap B S hS h.hom).1 ≅ g)
+        Nonempty (f ≫ (associatedMap B S hS h.hom).val ≅ g)
 
 /-- A categorical moduli space is *uniform* when every base change of it along a flat morphism
 of algebraic spaces, given by any 2-fibre product of the cospan, is again a categorical moduli
@@ -76,7 +76,7 @@ abbrev IsUniformCategoricalModuliSpace
     (f : 𝒳 ⟶ fibredCategory B S hS Y.obj) : Prop :=
   ∀ (Y' : AlgebraicSpaces B S hS) (a : Y' ⟶ Y),
     Space.IsFlat B S hS a.hom →
-      ∀ (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).1 f),
+      ∀ (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).val f),
         Bicategory.IsTwoFibreProduct P →
           IsCategoricalModuliSpace B S hS Y' P.fst
 
@@ -92,7 +92,7 @@ abbrev IsCategoricalModuliSpaceIn
     ∀ (W : AlgebraicSpaces B S hS), C W →
       ∀ (g : 𝒳 ⟶ fibredCategory B S hS W.obj),
         ∃! h : Y ⟶ W,
-          Nonempty (f ≫ (associatedMap B S hS h.hom).1 ≅ g)
+          Nonempty (f ≫ (associatedMap B S hS h.hom).val ≅ g)
 
 /-- A categorical moduli space in the full subcategory selected by
 `C` is *uniform in* `C` when its base change along every flat morphism of that subcategory is
@@ -106,7 +106,7 @@ abbrev IsUniformCategoricalModuliSpaceIn
   C Y ∧
     ∀ (Y' : AlgebraicSpaces B S hS), C Y' →
       ∀ (a : Y' ⟶ Y), Space.IsFlat B S hS a.hom →
-        ∀ (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).1 f),
+        ∀ (P : Bicategory.TwoCommSq (associatedMap B S hS a.hom).val f),
           Bicategory.IsTwoFibreProduct P →
             IsCategoricalModuliSpaceIn B S hS C Y' P.fst
 
@@ -129,8 +129,8 @@ theorem eq_of_isCategoricalModuliSpace {Y W : AlgebraicSpaces B S hS}
     {f : 𝒳 ⟶ fibredCategory B S hS Y.obj}
     (hf : IsCategoricalModuliSpace B S hS Y f)
     (g : 𝒳 ⟶ fibredCategory B S hS W.obj) (h₁ h₂ : Y ⟶ W)
-    (η₁ : Nonempty (f ≫ (associatedMap B S hS h₁.hom).1 ≅ g))
-    (η₂ : Nonempty (f ≫ (associatedMap B S hS h₂.hom).1 ≅ g)) : h₁ = h₂ := by
+    (η₁ : Nonempty (f ≫ (associatedMap B S hS h₁.hom).val ≅ g))
+    (η₂ : Nonempty (f ≫ (associatedMap B S hS h₂.hom).val ≅ g)) : h₁ = h₂ := by
   obtain ⟨h, -, hu⟩ := hf W g
   exact (hu h₁ η₁).trans (hu h₂ η₂).symm
 
@@ -144,12 +144,12 @@ theorem categoricalFactorization_comp {Y Y' W : AlgebraicSpaces B S hS}
     (hf' : IsCategoricalModuliSpace B S hS Y' f')
     (r : Y' ⟶ Y) (N : 𝒳' ⟶ 𝒳)
     (g : 𝒳 ⟶ fibredCategory B S hS W.obj) (g' : 𝒳' ⟶ fibredCategory B S hS W.obj)
-    (e : f' ≫ (associatedMap B S hS r.hom).1 ≅ N ≫ f) (eg : N ≫ g ≅ g')
+    (e : f' ≫ (associatedMap B S hS r.hom).val ≅ N ≫ f) (eg : N ≫ g ≅ g')
     (k : Y ⟶ W) (k' : Y' ⟶ W)
-    (hk : Nonempty (f ≫ (associatedMap B S hS k.hom).1 ≅ g))
-    (hk' : Nonempty (f' ≫ (associatedMap B S hS k'.hom).1 ≅ g')) : r ≫ k = k' := by
+    (hk : Nonempty (f ≫ (associatedMap B S hS k.hom).val ≅ g))
+    (hk' : Nonempty (f' ≫ (associatedMap B S hS k'.hom).val ≅ g')) : r ≫ k = k' := by
   refine eq_of_isCategoricalModuliSpace B S hS hf' g' _ _ ?_ hk'
-  change Nonempty (f' ≫ (associatedMap B S hS (r.hom ≫ k.hom)).1 ≅ g')
+  change Nonempty (f' ≫ (associatedMap B S hS (r.hom ≫ k.hom)).val ≅ g')
   rw [associatedMap_comp]
   exact (nonempty_iso_comp_of_iso B S hS e hk).map (· ≪≫ eg)
 

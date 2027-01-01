@@ -112,9 +112,9 @@ every section is outside the support.** This is
 `Stacks.AlgebraicGeometry.IdealPowerSmul.notMem_supp_of_smul_eq_zero` for the module itself rather
 than for a quasi-coherent submodule of a module. -/
 theorem notMem_supp_of_forall_smul_eq_zero (Q : X.Modules) (hQ : Q.IsQuasicoherent)
-    (U : X.affineOpens) (x : X) (hx : x ∈ U.1) (r : Γ(X, U.1))
-    (hr : r ∉ (U.2.primeIdealOf ⟨x, hx⟩).asIdeal)
-    (hzero : ∀ m : Γ(Q, U.1), r • m = 0) : x ∉ SheafOfModules.supp Q := by
+    (U : X.affineOpens) (x : X) (hx : x ∈ U.val) (r : Γ(X, U.val))
+    (hr : r ∉ (U.property.primeIdealOf ⟨x, hx⟩).asIdeal)
+    (hzero : ∀ m : Γ(Q, U.val), r • m = 0) : x ∉ SheafOfModules.supp Q := by
   have := hQ
   intro hmem
   obtain ⟨m, hm⟩ := Module.mem_support_iff'.mp
@@ -127,23 +127,23 @@ module is used. -/
 theorem supp_subset_of_smul_top_eq_bot (Z : Closeds X) (Q : X.Modules)
     (hQ : Q.IsQuasicoherent)
     (hkill : ∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-      (⊤ : Submodule Γ(X, U.1) Γ(Q, U.1)) = ⊥) :
+      (⊤ : Submodule Γ(X, U.val) Γ(Q, U.val)) = ⊥) :
     SheafOfModules.supp Q ⊆ (Z : Set X) := by
   intro x hx
   by_contra hxZ
-  obtain ⟨V, hxV⟩ : ∃ V : X.affineOpens, x ∈ V.1 := by
+  obtain ⟨V, hxV⟩ : ∃ V : X.affineOpens, x ∈ V.val := by
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, -⟩ :=
       X.isBasis_affineOpens.exists_subset_of_mem_open (Set.mem_univ x) isOpen_univ
     exact ⟨⟨V, hV⟩, hxV⟩
   obtain ⟨f, hf, hfp⟩ : ∃ f ∈ (IdealPowerSmul.closedIdeal Z).ideal V,
-      f ∉ (V.2.primeIdealOf ⟨x, hxV⟩).asIdeal := by
+      f ∉ (V.property.primeIdealOf ⟨x, hxV⟩).asIdeal := by
     by_contra hcon
     push Not at hcon
     exact hxZ
       ((IdealPowerSmul.mem_closed_iff_vanishingIdeal_le Z V x hxV).mpr fun g hg => hcon g hg)
   refine notMem_supp_of_forall_smul_eq_zero Q hQ V x hxV f hfp (fun m => ?_) hx
   have hmem : f • m ∈ (IdealPowerSmul.closedIdeal Z).ideal V •
-      (⊤ : Submodule Γ(X, V.1) Γ(Q, V.1)) := Submodule.smul_mem_smul hf Submodule.mem_top
+      (⊤ : Submodule Γ(X, V.val) Γ(Q, V.val)) := Submodule.smul_mem_smul hf Submodule.mem_top
   rw [hkill V, Submodule.mem_bot] at hmem
   exact hmem
 
@@ -157,7 +157,7 @@ assumed beyond what [Stacks, Tag 01YE] delivers and what step 4 of the proof of
 theorem supp_cokernel_ssubset_of_killed (Z : Closeds X) (Q : X.Modules)
     (hQ : Q.IsQuasicoherent)
     (hkill : ∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-      (⊤ : Submodule Γ(X, U.1) Γ(Q, U.1)) = ⊥)
+      (⊤ : Submodule Γ(X, U.val) Γ(Q, U.val)) = ⊥)
     {A : X.Modules} (φ : A ⟶ Q) (V : X.Opens)
     (hiso : IsIso ((Scheme.Modules.restrictFunctor V.ι).map φ))
     (ξ : X) (hξV : ξ ∈ V) (hξ : ξ ∈ (Z : Set X)) :
@@ -212,7 +212,7 @@ def HasKilledIdealGenericIsoSubIn (X : Scheme.{u}) : Prop :=
   ∀ Z : Closeds X, IsIrreducible (Z : Set X) →
     ∀ Q : X.Modules, Q.IsQuasicoherent → Q.IsCoherent →
       (∀ U : X.affineOpens, (IdealPowerSmul.closedIdeal Z).ideal U •
-          (⊤ : Submodule Γ(X, U.1) Γ(Q, U.1)) = ⊥) →
+          (⊤ : Submodule Γ(X, U.val) Γ(Q, U.val)) = ⊥) →
       ∃ (W : Scheme.{u}) (i : W ⟶ X) (_ : IsClosedImmersion i) (_ : IsIntegral W) (r : ℕ)
         (I : (SheafOfModules.unit W.ringCatSheaf).Submodule),
         I.toSheafOfModules.IsQuasicoherent ∧

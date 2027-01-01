@@ -82,7 +82,7 @@ field of the element `z / s` of the away-localization is the quotient of the ima
 public theorem awayToFractionField_mk (z : A) (s : Submonoid.powers x) :
     awayToFractionField (K := K) x haz (Localization.mk z s) =
       algebraMap A K z / algebraMap A K (s : A) := by
-  obtain ⟨n, hn⟩ := s.2
+  obtain ⟨n, hn⟩ := s.property
   have hs : algebraMap A K (s : A) ≠ 0 := by
     rw [← hn, map_pow]
     exact pow_ne_zero n haz

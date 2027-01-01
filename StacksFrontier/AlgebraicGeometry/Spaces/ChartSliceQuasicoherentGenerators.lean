@@ -78,32 +78,33 @@ those colimits on the slice is not what is being asserted.
 * [Stacks Project, Tag 08AI](https://stacks.math.columbia.edu/tag/08AI)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.hasCokernel_modules
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 universe u w
 
 open CategoryTheory CategoryTheory.Limits Opposite
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-
 namespace AlgebraicGeometry.Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.1)
+    (X : AlgebraicSpaces B S hS) (U : SmallEtale B S hS X.obj)
 
 /-- **The identity chart of the chart space of an étale chart.**  The object of the small étale
 site of `AlgebraicGeometry.Space.chartSpace B S hS X U` which the comparison equivalence of
 Stacks 04M0 matches with the final object `Over.mk (𝟙 U)` of the slice of the small étale site of
 `X` at `U`. -/
-noncomputable abbrev chartIdChart : SmallEtale B S hS (chartSpace B S hS X U).1 :=
-  (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse.obj (Over.mk (𝟙 U))
+noncomputable abbrev chartIdChart : SmallEtale B S hS (chartSpace B S hS X U).obj :=
+  (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse.obj (Over.mk (𝟙 U))
 
 /-- **The identity chart is a final object of the small étale site of the chart space.**  The
 comparison equivalence of Stacks 04M0 carries the final object `Over.mk (𝟙 U)` of the slice to
 it, and an equivalence of categories preserves final objects. -/
 noncomputable def isTerminal_chartIdChart : IsTerminal (chartIdChart B S hS X U) :=
-  IsTerminal.isTerminalObj (SmallEtale.chartLocalizationEquivalence B S hS X.1 U).inverse _
+  IsTerminal.isTerminalObj (SmallEtale.chartLocalizationEquivalence B S hS X.obj U).inverse _
     Over.mkIdTerminal
 
 /-- **The identity chart of the chart space has the same underlying scheme as the chart.**  In
@@ -113,14 +114,14 @@ particular it is affine as soon as `U` is, which is what
 The comparison equivalence of Stacks 04M0 leaves the underlying object of the big fppf site of
 `S` unchanged, and that is an equality of functors, not merely an isomorphism. -/
 theorem isAffine_chartIdChart
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U)) :
-    IsAffine ((SmallEtale.toOver B S hS (chartSpace B S hS X U).1 ⋙
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U)) :
+    IsAffine ((SmallEtale.toOver B S hS (chartSpace B S hS X U).obj ⋙
       BigFppfOver.toScheme B S hS).obj (chartIdChart B S hS X U)) := by
-  have h2 : (SmallEtale.toOver B S hS (chartSpace B S hS X U).1 ⋙
+  have h2 : (SmallEtale.toOver B S hS (chartSpace B S hS X U).obj ⋙
         BigFppfOver.toScheme B S hS).obj (chartIdChart B S hS X U) =
-      (SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U :=
+      (SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U :=
     congrArg (BigFppfOver.toScheme B S hS).obj (Functor.congr_obj
-      (SmallEtale.chartLocalizationInverse_comp_toOver B S hS X.1 U) (Over.mk (𝟙 U)))
+      (SmallEtale.chartLocalizationInverse_comp_toOver B S hS X.obj U) (Over.mk (𝟙 U)))
   rwa [h2]
 
 /-- **A quasi-coherent module on the slice of the small étale site at an affine chart is
@@ -138,31 +139,31 @@ It is the step that produces the *relations* in the hard direction of the quasi-
 criterion of Stacks 08AI, where the module in question is the kernel of the morphism from the
 free module on the generators and lives on the slice. -/
 noncomputable def chartSliceGeneratingSections
-    (hU : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj U))
+    (hU : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj U))
     (K : SheafOfModules.{u} ((structureRingSheaf B S hS X).over U))
     (hK : K.IsQuasicoherentOnSite) : K.GeneratingSections := by
-  letI e := SmallEtale.chartLocalizationEquivalence B S hS X.1 U
-  letI hc1 : e.functor.IsContinuous (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
-      ((SmallEtale.topology B S hS X.1).over U) :=
+  letI e := SmallEtale.chartLocalizationEquivalence B S hS X.obj U
+  letI hc1 : e.functor.IsContinuous (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
+      ((SmallEtale.topology B S hS X.obj).over U) :=
     isContinuous_chartLocalization_chartSpace B S hS X U
-  letI hc2 : e.inverse.IsContinuous ((SmallEtale.topology B S hS X.1).over U)
-      (SmallEtale.topology B S hS (chartSpace B S hS X U).1) :=
+  letI hc2 : e.inverse.IsContinuous ((SmallEtale.topology B S hS X.obj).over U)
+      (SmallEtale.topology B S hS (chartSpace B S hS X U).obj) :=
     isContinuous_chartLocalizationInverse_chartSpace B S hS X U
   let G : SheafOfModules.{u} (structureRingSheaf B S hS (chartSpace B S hS X U)) :=
     (chartModuleSliceReindex B S hS X U).obj K
   let σ₀ : (G.over (chartIdChart B S hS X U)).GeneratingSections :=
     chartGeneratingSections G
-      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS (chartSpace B S hS X U).1
-        (chartSpace B S hS X U).2 G
+      (isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS (chartSpace B S hS X U).obj
+        (chartSpace B S hS X U).property G
         ((isQuasicoherentOnSite_chartModuleSliceReindex_obj_iff B S hS X U K).2 hK))
       (chartIdChart B S hS X U) (isAffine_chartIdChart B S hS X U hU)
-  letI hws : HasWeakSheafify (SmallEtale.topology B S hS (chartSpace B S hS X U).1)
+  letI hws : HasWeakSheafify (SmallEtale.topology B S hS (chartSpace B S hS X U).obj)
       AddCommGrpCat.{u} := inferInstance
-  letI hwlb : (SmallEtale.topology B S hS (chartSpace B S hS X U).1).WEqualsLocallyBijective
+  letI hwlb : (SmallEtale.topology B S hS (chartSpace B S hS X U).obj).WEqualsLocallyBijective
       AddCommGrpCat.{u} := inferInstance
-  letI hwso : HasWeakSheafify ((SmallEtale.topology B S hS (chartSpace B S hS X U).1).over
+  letI hwso : HasWeakSheafify ((SmallEtale.topology B S hS (chartSpace B S hS X U).obj).over
       (chartIdChart B S hS X U)) AddCommGrpCat.{u} := inferInstance
-  letI hwlbo : ((SmallEtale.topology B S hS (chartSpace B S hS X U).1).over
+  letI hwlbo : ((SmallEtale.topology B S hS (chartSpace B S hS X U).obj).over
       (chartIdChart B S hS X U)).WEqualsLocallyBijective AddCommGrpCat.{u} := inferInstance
   let σ₁ : G.GeneratingSections :=
     Stacks.SheafOfModules.generatingSectionsOfOverTerminal
@@ -172,8 +173,10 @@ noncomputable def chartSliceGeneratingSections
     ((structureRingSheaf B S hS X).over U) _ _ hws hwlb _ σ₁
 
 /-- The comparison functor from the slice to the chart space preserves colimits. -/
-private instance preservesColimits_chartModuleSliceReindex :
+private theorem preservesColimits_chartModuleSliceReindex :
     PreservesColimitsOfSize.{u + 1, u + 1} (chartModuleSliceReindex B S hS X U) := inferInstance
+
+attribute [local instance] AlgebraicGeometry.Space.preservesColimits_chartModuleSliceReindex
 
 /-- **Clause (1) of Stacks 03M1 on the slice of the small étale site at a chart.**  The vertex of
 a colimiting cofan on a family of quasi-coherent `𝒪_X|_U`-modules on the slice at an étale chart
@@ -186,10 +189,13 @@ theorem isQuasicoherentOnSite_of_isColimit_cofan_over_chart {ι : Type w}
     (c : Cofan Gs) (hc : IsColimit c) (hGs : ∀ i, (Gs i).IsQuasicoherentOnSite) :
     c.pt.IsQuasicoherentOnSite := by
   let E := chartModuleSliceReindex B S hS X U
+  have hpres : PreservesColimit (Discrete.functor Gs) E :=
+    ((Adjunction.isEquivalence_preservesColimits.{w, w} E).preservesColimitsOfShape
+      (J := Discrete ι)).preservesColimit
   refine (isQuasicoherentOnSite_chartModuleSliceReindex_obj_iff B S hS X U c.pt).1 ?_
-  exact isQuasicoherentOnSite_of_isColimit_cofan B S hS (chartSpace B S hS X U).1
-    (chartSpace B S hS X U).2 (Cofan.mk (E.obj c.pt) fun i ↦ E.map (c.inj i))
-    ((Cofan.isColimitMapCoconeEquiv E _ c).toFun (isColimitOfPreserves E hc)) fun i ↦
+  exact isQuasicoherentOnSite_of_isColimit_cofan B S hS (chartSpace B S hS X U).obj
+    (chartSpace B S hS X U).property (Cofan.mk (E.obj c.pt) fun i ↦ E.map (c.inj i))
+    ((Cofan.isColimitMapCoconeEquiv E _ c).toFun (hpres.preserves hc).some) fun i ↦
       (isQuasicoherentOnSite_chartModuleSliceReindex_obj_iff B S hS X U (Gs i)).2 (hGs i)
 
 /-- **The cokernel half of clause (3) of Stacks 03M1 on the slice of the small étale site at a
@@ -211,8 +217,8 @@ theorem isQuasicoherentOnSite_of_isColimit_cokernelCofork_over_chart
   have hc' := isColimitCoforkMapOfIsColimit' E hfπ hπ
   exact SheafOfModules.IsQuasicoherentOnSite.of_iso
     ((colimit.isColimit _).coconePointUniqueUpToIso hc')
-    (isQuasicoherentOnSite_kernel_and_cokernel B S hS (chartSpace B S hS X U).1
-      (chartSpace B S hS X U).2 (E.map f)
+    (isQuasicoherentOnSite_kernel_and_cokernel B S hS (chartSpace B S hS X U).obj
+      (chartSpace B S hS X U).property (E.map f)
       ((isQuasicoherentOnSite_chartModuleSliceReindex_obj_iff B S hS X U K₁).2 h₁)
       ((isQuasicoherentOnSite_chartModuleSliceReindex_obj_iff B S hS X U K₂).2 h₂)).2
 

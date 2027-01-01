@@ -191,11 +191,11 @@ computes on sections. -/
 theorem tensorSectionsAt_tensorIso_inv {A A' B B' : X.Modules} (i : A ≅ A') (j : B ≅ B')
     (V : X.Opens) (z : A'.val.obj (op V)) (w : B'.val.obj (op V)) :
     (i ⊗ᵢ j).inv.val.app (op V)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) A' B' z w) =
-      tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) A B
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) A' B' z w) =
+      tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) A B
         (i.inv.val.app (op V) z) (j.inv.val.app (op V) w) := by
   refine Eq.trans (congrArg (fun φ : A' ⊗ B' ⟶ A ⊗ B =>
-      φ.val.app (op V) (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op V) A' B' z w))
+      φ.val.app (op V) (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op V) A' B' z w))
     ((rfl : (i ⊗ᵢ j).inv = i.inv ⊗ₘ j.inv).trans
       (MonoidalCategory.tensorHom_def i.inv j.inv))) ?_
   refine Eq.trans (SheafOfModules.comp_val_app_apply (i.inv ▷ B') (A ◁ j.inv) (op V) _) ?_
@@ -279,31 +279,31 @@ the tensor product of the two comparisons is
 theorem pullbackSourceIso_inv_tensorSectionsAt (W : X.Opens)
     (V : (bundle E).scheme.Opens) (hV : V ≤ (bundle E).toBase ⁻¹ᵁ W) (hWV : W ≤ σ ⁻¹ᵁ V)
     (κ : (kernel Q.q).val.obj (op W))
-    (w : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+    (w : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
       Q.L (-1)).val.obj (op W))
     (w₀ : (inverseTautologicalTwist E).val.obj (op V))
     (hw : (inverseTwistBaseChangeIso E Q e).inv.val.app (op W) w =
       Scheme.Modules.pullbackSection σ (inverseTautologicalTwist E) V W hWV w₀) :
     (pullbackSourceIso E Q hσ e).inv.val.app (op W)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
           κ w) =
       Scheme.Modules.pullbackSection σ
         ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q) ⊗
           inverseTautologicalTwist E) V W hWV
-        (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.2 (op V)
+        (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.property (op V)
           ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
           (inverseTautologicalTwist E)
           (((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)).val.map
             (homOfLE hV).op (unitSection (bundle E).toBase (kernel Q.q) W κ)) w₀) := by
   refine Eq.trans (congrArg (fun φ : kernel Q.q ⊗
-      Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1) ⟶
+      Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1) ⟶
         (Scheme.Modules.pullback σ).obj
           ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q) ⊗
             inverseTautologicalTwist E) =>
     φ.val.app (op W)
-      (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+      (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
         κ w))
     (pullbackSourceIso_inv E Q hσ e)) ?_
   refine Eq.trans (SheafOfModules.comp_val_app_apply
@@ -325,7 +325,7 @@ theorem pullbackSourceIso_inv_tensorSectionsAt (W : X.Opens)
       (pullbackTensorComparisonIso σ
           ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
           (inverseTautologicalTwist E)).inv.val.app (op W)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W)
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W)
           ((Scheme.Modules.pullback σ).obj
             ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)))
           ((Scheme.Modules.pullback σ).obj (inverseTautologicalTwist E)) y
@@ -336,7 +336,7 @@ theorem pullbackSourceIso_inv_tensorSectionsAt (W : X.Opens)
       (pullbackTensorComparisonIso σ
           ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
           (inverseTautologicalTwist E)).inv.val.app (op W)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W)
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W)
           ((Scheme.Modules.pullback σ).obj
             ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)))
           ((Scheme.Modules.pullback σ).obj (inverseTautologicalTwist E))
@@ -378,7 +378,7 @@ lift. -/
 theorem conormalCanonicalMap_val_app_tensorSectionsAt (W : X.Opens)
     (V : (bundle E).scheme.Opens) (hV : V ≤ (bundle E).toBase ⁻¹ᵁ W) (hWV : W ≤ σ ⁻¹ᵁ V)
     (κ : (kernel Q.q).val.obj (op W))
-    (w : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+    (w : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
       Q.L (-1)).val.obj (op W))
     (w₀ : (inverseTautologicalTwist E).val.obj (op V))
     (hw : (inverseTwistBaseChangeIso E Q e).inv.val.app (op W) w =
@@ -386,14 +386,14 @@ theorem conormalCanonicalMap_val_app_tensorSectionsAt (W : X.Opens)
     (y : (kernel (structureSheafUnit σ)).val.obj (op V))
     (hy : (kernel.ι (structureSheafUnit σ)).val.app (op V) y =
       (kernelTautologicalMapTwisted E Q).val.app (op V)
-        (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.2 (op V)
+        (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.property (op V)
           ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
           (inverseTautologicalTwist E)
           (((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)).val.map
             (homOfLE hV).op (unitSection (bundle E).toBase (kernel Q.q) W κ)) w₀)) :
     (conormalCanonicalMap E Q hσ e hqe).val.app (op W)
-        (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+        (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+          (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1))
           κ w) =
       (Stacks.CartierConormal.conormalSheafIsoPullbackSelf σ).inv.val.app (op W)
         (Scheme.Modules.pullbackSection σ (kernel (structureSheafUnit σ)) V W hWV y) := by
@@ -445,7 +445,7 @@ section, still carrying `hw`; the clause asserts that the map is an isomorphism,
 theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt (W : X.Opens)
     (V : (bundle E).scheme.Opens) (hV : V ≤ (bundle E).toBase ⁻¹ᵁ W) (hWV : W ≤ σ ⁻¹ᵁ V)
     (κ : (kernel Q.q).val.obj (op W))
-    (w : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+    (w : (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
       Q.L (-1)).val.obj (op W))
     (w₀ : (inverseTautologicalTwist E).val.obj (op V))
     (hw : (inverseTwistBaseChangeIso E Q e).inv.val.app (op W) w =
@@ -453,18 +453,19 @@ theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt (W : X.Opens)
     ∃ y : (kernel (structureSheafUnit σ)).val.obj (op V),
       (kernel.ι (structureSheafUnit σ)).val.app (op V) y =
           Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-            (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E)) (op V)
+            (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E)) (op V)
             ((kernelTautologicalMap E Q).val.app (op V)
               (((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)).val.map
                 (homOfLE hV).op (unitSection (bundle E).toBase (kernel Q.q) W κ))) w₀ ∧
         (conormalCanonicalMap E Q hσ e hqe).val.app (op W)
-            (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-              (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1))
+            (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+              (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
+                  Q.L (-1))
               κ w) =
           (Stacks.CartierConormal.conormalSheafIsoPullbackSelf σ).inv.val.app (op W)
             (Scheme.Modules.pullbackSection σ (kernel (structureSheafUnit σ)) V W hWV y) := by
   obtain ⟨y, hy⟩ := exists_idealSheaf_section_kernelTautologicalMapTwisted E Q hσ e hqe V
-    (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.2 (op V)
+    (tensorSectionsAt (bundle E).scheme.presheaf (bundle E).scheme.ringCatSheaf.property (op V)
       ((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q))
       (inverseTautologicalTwist E)
       (((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)).val.map
@@ -478,7 +479,8 @@ theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt (W : X.Opens)
 private theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_chart_of_exists
     (W : X.Opens) (s : Γ(E, W)) (hW : IsAffineOpen W) (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] Γ(X, W))
     (hs : chartLinearForm Q W eL s = 1) (κ : Γ(kernel Q.q, W))
-    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1), W))
+    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L
+        (-1), W))
     (h : ∃ w₀ : Γ(inverseTautologicalTwist E, tautologicalChart E W s),
       (inverseTwistBaseChangeIso E Q e).inv.val.app (op W) w =
         Scheme.Modules.pullbackSection σ (inverseTautologicalTwist E)
@@ -492,15 +494,15 @@ private theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_chart_of_ex
             (le_preimage_tautologicalChart E Q hσ e hqe W s hW eL hs) w₀ ∧
         (kernel.ι (structureSheafUnit σ)).val.app (op (tautologicalChart E W s)) y =
             Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-              (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E))
+              (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E))
               (op (tautologicalChart E W s))
               ((kernelTautologicalMap E Q).val.app (op (tautologicalChart E W s))
                 (((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)).val.map
                   (homOfLE (tautologicalChart_le E W s)).op
                   (unitSection (bundle E).toBase (kernel Q.q) W κ))) w₀ ∧
           (conormalCanonicalMap E Q hσ e hqe).val.app (op W)
-              (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-                (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+              (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+                (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
                   Q.L (-1)) κ w) =
             (Stacks.CartierConormal.conormalSheafIsoPullbackSelf σ).inv.val.app (op W)
               (Scheme.Modules.pullbackSection σ (kernel (structureSheafUnit σ))
@@ -543,10 +545,11 @@ halves then still need to meet is the equation recorded in the module's "Not don
 theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_chart (W : X.Opens) (s : Γ(E, W))
     (hW : IsAffineOpen W) (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] Γ(X, W))
     (hs : chartLinearForm Q W eL s = 1) (κ : Γ(kernel Q.q, W))
-    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1), W))
+    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L
+        (-1), W))
     (hgen : ∀ (V : X.Opens) (hVW : V ≤ W), Function.Bijective fun d : Γ(X, V) =>
       d • (show X.Modules from Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-        X.ringCatSheaf.2 Q.L (-1)).presheaf.map (homOfLE hVW).op w) :
+        X.ringCatSheaf.property Q.L (-1)).presheaf.map (homOfLE hVW).op w) :
     ∃ (w₀ : Γ(inverseTautologicalTwist E, tautologicalChart E W s))
       (y : Γ(kernel (structureSheafUnit σ), tautologicalChart E W s)),
       (inverseTwistBaseChangeIso E Q e).inv.val.app (op W) w =
@@ -555,15 +558,15 @@ theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_chart (W : X.Opens)
             (le_preimage_tautologicalChart E Q hσ e hqe W s hW eL hs) w₀ ∧
         (kernel.ι (structureSheafUnit σ)).val.app (op (tautologicalChart E W s)) y =
             Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-              (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E))
+              (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E))
               (op (tautologicalChart E W s))
               ((kernelTautologicalMap E Q).val.app (op (tautologicalChart E W s))
                 (((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)).val.map
                   (homOfLE (tautologicalChart_le E W s)).op
                   (unitSection (bundle E).toBase (kernel Q.q) W κ))) w₀ ∧
           (conormalCanonicalMap E Q hσ e hqe).val.app (op W)
-              (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-                (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+              (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+                (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
                   Q.L (-1)) κ w) =
             (Stacks.CartierConormal.conormalSheafIsoPullbackSelf σ).inv.val.app (op W)
               (Scheme.Modules.pullbackSection σ (kernel (structureSheafUnit σ))
@@ -597,12 +600,13 @@ theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_chart_unit (W : X.O
     (s : Γ(E, W)) (hW : IsAffineOpen W) (eL : Γ(Q.L, W) ≃ₗ[Γ(X, W)] Γ(X, W))
     (hs : chartLinearForm Q W eL s = 1) (κ : Γ(kernel Q.q, W))
     (θ : (Scheme.Modules.restrictFunctor W.ι).obj
-        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1)) ≅
+        (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L (-1)) ≅
       𝟙_ (↑W : Scheme.{u}).Modules)
     (hUW : W ≤ W.ι ''ᵁ (⊤ : (↑W : Scheme.{u}).Opens))
-    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2 Q.L (-1), W))
+    (w : Γ(Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property Q.L
+        (-1), W))
     (hwθ : w = (show X.Modules from Stacks.SheafOfModules.Invertible.tensorPower X.presheaf
-          X.ringCatSheaf.2 Q.L (-1)).presheaf.map (homOfLE hUW).op
+          X.ringCatSheaf.property Q.L (-1)).presheaf.map (homOfLE hUW).op
         (θ.inv.val.app (op (⊤ : (↑W : Scheme.{u}).Opens))
           (1 : Γ((↑W : Scheme.{u}), (⊤ : (↑W : Scheme.{u}).Opens))))) :
     ∃ (w₀ : Γ(inverseTautologicalTwist E, tautologicalChart E W s))
@@ -613,15 +617,15 @@ theorem exists_conormalCanonicalMap_val_app_tensorSectionsAt_chart_unit (W : X.O
             (le_preimage_tautologicalChart E Q hσ e hqe W s hW eL hs) w₀ ∧
         (kernel.ι (structureSheafUnit σ)).val.app (op (tautologicalChart E W s)) y =
             Stacks.SheafOfModules.Invertible.sectionMulNegOne (bundle E).scheme.presheaf
-              (bundle E).scheme.ringCatSheaf.2 (tautologicalTwist E (symPieces E))
+              (bundle E).scheme.ringCatSheaf.property (tautologicalTwist E (symPieces E))
               (op (tautologicalChart E W s))
               ((kernelTautologicalMap E Q).val.app (op (tautologicalChart E W s))
                 (((Scheme.Modules.pullback (bundle E).toBase).obj (kernel Q.q)).val.map
                   (homOfLE (tautologicalChart_le E W s)).op
                   (unitSection (bundle E).toBase (kernel Q.q) W κ))) w₀ ∧
           (conormalCanonicalMap E Q hσ e hqe).val.app (op W)
-              (tensorSectionsAt X.presheaf X.ringCatSheaf.2 (op W) (kernel Q.q)
-                (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.2
+              (tensorSectionsAt X.presheaf X.ringCatSheaf.property (op W) (kernel Q.q)
+                (Stacks.SheafOfModules.Invertible.tensorPower X.presheaf X.ringCatSheaf.property
                   Q.L (-1)) κ w) =
             (Stacks.CartierConormal.conormalSheafIsoPullbackSelf σ).inv.val.app (op W)
               (Scheme.Modules.pullbackSection σ (kernel (structureSheafUnit σ))

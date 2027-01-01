@@ -214,7 +214,7 @@ noncomputable abbrev toXSpace :
 
 /-- The pullback `F_T` to the base change `X_T` of the module of the situation. -/
 noncomputable abbrev baseChangeModule :
-    Modules.{u, u} B S hS D.baseChangeSpace.1 D.baseChangeSpace.2 :=
+    Modules.{u, u} B S hS D.baseChangeSpace.obj D.baseChangeSpace.property :=
   (modulePullback B S hS D.toXSpace).obj P.F
 
 /-- The fibre of `f_T : X_T ⟶ T` over a field-valued point of `T`, that is the base change of
@@ -238,8 +238,8 @@ representative carries a point above `x` which is weakly associated to the restr
 noncomputable def IsRelativeWeakAssassinPoint (x : points B S hS D.baseChange) : Prop :=
   ∃ p : FieldValuedPoint B S hS (yoneda.obj D.T),
     p.class B S hS (yoneda.obj D.T) = pointsMap B S hS D.baseChange D.toT x ∧
-      ∃ θ : points B S hS (D.fibreAt p).1,
-        pointsMap B S hS (D.fibreAt p).1 (D.fibreProjection p).hom θ = x ∧
+      ∃ θ : points B S hS (D.fibreAt p).obj,
+        pointsMap B S hS (D.fibreAt p).obj (D.fibreProjection p).hom θ = x ∧
           IsWeaklyAssociatedPoint B S hS (D.fibreAt p)
             ((modulePullback B S hS (D.fibreProjection p)).obj D.baseChangeModule) θ
 

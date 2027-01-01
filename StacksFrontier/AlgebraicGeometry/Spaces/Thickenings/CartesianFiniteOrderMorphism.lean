@@ -114,9 +114,9 @@ structure CartesianFiniteOrderMorphismOfThickenings
   /-- The ambient target algebraic space `Y'`. -/
   Y' : AlgebraicSpaces B S hS
   /-- The smaller source algebraic space `X ⊂ X'`. -/
-  X : Subfunctor X'.1
+  X : Subfunctor X'.obj
   /-- The smaller target algebraic space `Y ⊂ Y'`. -/
-  Y : Subfunctor Y'.1
+  Y : Subfunctor Y'.obj
   /-- The source inclusion is a thickening. -/
   sourceThickening : IsThickening B S hS X' X
   /-- The target inclusion is a thickening of finite order. -/
@@ -136,7 +136,7 @@ abbrev f (M : CartesianFiniteOrderMorphismOfThickenings B S hS) :
 
 /-- The map `f' : X' ⟶ Y'` between the ambient algebraic spaces. -/
 abbrev f' (M : CartesianFiniteOrderMorphismOfThickenings B S hS) :
-    M.X'.1 ⟶ M.Y'.1 := M.morphism.right
+    M.X'.obj ⟶ M.Y'.obj := M.morphism.right
 
 /-- The target inclusion is a thickening: a finite-order thickening is one. -/
 theorem targetThickening (M : CartesianFiniteOrderMorphismOfThickenings B S hS) :

@@ -91,7 +91,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 fibred categories over the big fppf category of `S`. -/
 theorem isFibredOneMorphism (f : 𝒳 ⟶ 𝒴) :
     Functor.IsFibredOneMorphism 𝒳.val.p 𝒴.val.p (CatFiberedInGroupoids.homFunctor f) :=
-  𝒴.2.isFibredOneMorphism (CatFiberedInGroupoids.homFunctor_comp_p f)
+  𝒴.property.isFibredOneMorphism (CatFiberedInGroupoids.homFunctor_comp_p f)
 
 /-- The functor on the strict split fibres of Stacks 004A induced by a 1-morphism of
 categories fibred in groupoids: an object of the split fibre of `𝒳` over `V` is an object of
@@ -99,11 +99,11 @@ categories fibred in groupoids: an object of the split fibre of `𝒳` over `V` 
 the same `W` with the same morphism. -/
 @[implicit_reducible]
 noncomputable def splitFiberMap (f : 𝒳 ⟶ 𝒴) (V : BigFppfOver B S hS) :
-    letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-    letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+    letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+    letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
     𝒳.val.p.SplitFiber V ⥤ 𝒴.val.p.SplitFiber V :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   let hF := isFibredOneMorphism B S hS f
   { obj := fun o => ⟨o.base,
       (Functor.fiberFunctorOfCompEq hF.comp_eq o.base).obj o.obj, o.hom⟩
@@ -136,8 +136,8 @@ filling 2-cell is, on every colimit generator, the canonical base-change compari
 fibred 1-morphism underlying `f`. -/
 @[stacks 0CMR]
 abbrev IsLimitPreserving (f : 𝒳 ⟶ 𝒴) : Prop :=
-  letI : 𝒳.val.p.IsFibered := 𝒳.2.isFibered
-  letI : 𝒴.val.p.IsFibered := 𝒴.2.isFibered
+  letI : 𝒳.val.p.IsFibered := 𝒳.property.isFibered
+  letI : 𝒴.val.p.IsFibered := 𝒴.property.isFibered
   ∀ (I : Type v) [Category.{w} I] [IsCofiltered I]
     (D : I ⥤ BigAffineFppf B S hS) (c : Cone D),
     IsLimit ((BigAffineFppf.toScheme B S hS).mapCone c) →

@@ -2,6 +2,8 @@ module
 
 public import Mathlib.CategoryTheory.Sites.EpiMono
 public import StacksFrontier.CategoryTheory.Sites.Cohomology.Torsion.DerivedCategoryOfTorsionSheaves
+public import Mathlib.Algebra.Category.Grp.EpiMono
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 
 /-!
 # Torsion abelian sheaves, orthogonality and adjoint functors
@@ -57,7 +59,7 @@ private lemma sheaf_section_eq_zero (F : Sheaf J AddCommGrpCat.{w}) {U : C}
     (x : F.obj.obj (op U)) {R : Sieve U} (hR : R ∈ J U)
     (hx : ∀ ⦃V : C⦄ (f : V ⟶ U), R f → F.obj.map f.op x = 0) : x = 0 := by
   have hF := (isSheaf_iff_isSheaf_of_type J _).mp
-    (GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.2
+    (GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.property
       (F := forget AddCommGrpCat.{w}))
   refine (hF.isSeparated _ hR).ext fun V f hf ↦ ?_
   change F.obj.map f.op x = F.obj.map f.op 0
@@ -187,7 +189,7 @@ private def localTorsionSheaf (F : Sheaf J AddCommGrpCat.{w}) : Sheaf J AddCommG
     change Presieve.IsSheaf J (localTorsionSubfunctor J F).toFunctor
     apply Subfunctor.sheafify_isSheaf
     rw [← isSheaf_iff_isSheaf_of_type]
-    exact GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.2
+    exact GrothendieckTopology.HasSheafCompose.isSheaf F.obj F.property
 
 /-- The inclusion `F_tors ⟶ F`. -/
 private def localTorsionSheafι (F : Sheaf J AddCommGrpCat.{w}) : localTorsionSheaf J F ⟶ F :=

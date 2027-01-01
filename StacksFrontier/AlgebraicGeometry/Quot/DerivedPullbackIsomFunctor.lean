@@ -77,6 +77,8 @@ mapped to the algebraic spaces over `X`, so the family of test objects is
 * [Stacks Project, Tag 08K9](https://stacks.math.columbia.edu/tag/08K9)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -136,13 +138,13 @@ object `i` to the isomorphisms `(π i)^*M ⟶ (π i)^*N`, and a transition morph
 of morphisms. -/
 def relIsoFunctor (M N : D a₀) : Iᵒᵖ ⥤ Type v₂ where
   obj i := {α : P.relHomObj κ M N i.unop // IsIso α}
-  map g := ↾fun α => ⟨P.relHomMap κ M N g.unop α.1, by
-    have := α.2
+  map g := ↾fun α => ⟨P.relHomMap κ M N g.unop α.val, by
+    have := α.property
     infer_instance⟩
   map_id i := congrArg TypeCat.ofHom
-    (funext fun α => Subtype.ext (P.relHomMap_id hP κ M N i.unop α.1))
+    (funext fun α => Subtype.ext (P.relHomMap_id hP κ M N i.unop α.val))
   map_comp g h := congrArg TypeCat.ofHom
-    (funext fun α => Subtype.ext (P.relHomMap_comp hP κ M N h.unop g.unop α.1))
+    (funext fun α => Subtype.ext (P.relHomMap_comp hP κ M N h.unop g.unop α.val))
 
 /-- **The composition morphism `c : H' × H ⟶ I × I'`**, `(u', u) ↦ (u ≫ u', u' ≫ u)`. -/
 def relHomComposition (M N : D a₀) :
@@ -165,10 +167,10 @@ def relHomIdentities (M N : D a₀) :
 def relIsoToPairs (M N : D a₀) :
     P.relIsoFunctor κ hP M N ⟶
       FunctorToTypes.prod (P.relHomFunctor hP κ N M) (P.relHomFunctor hP κ M N) where
-  app _ := ↾fun α => (@inv _ _ _ _ α.1 α.2, α.1)
+  app _ := ↾fun α => (@inv _ _ _ _ α.val α.property, α.val)
   naturality _ _ g := congrArg TypeCat.ofHom (funext fun α => by
-    have := α.2
-    exact _root_.Prod.ext (P.relHomMap_inv κ g.unop α.1).symm rfl)
+    have := α.property
+    exact _root_.Prod.ext (P.relHomMap_inv κ g.unop α.val).symm rfl)
 
 /-- The morphism from `Isom(M, N)` to the terminal functor. -/
 def relIsoToPUnit (M N : D a₀) :
@@ -186,10 +188,11 @@ theorem isPullback_relIsoFunctor (M N : D a₀) :
       (P.relHomComposition κ hP M N) (P.relHomIdentities κ hP M N) :=
   IsPullback.of_forall_isPullback_app fun _ => (Types.isPullback_iff _ _ _ _).2
     ⟨congrArg TypeCat.ofHom (funext fun α => by
-        have := α.2
-        exact _root_.Prod.ext (IsIso.hom_inv_id α.1) (IsIso.inv_hom_id α.1)),
+        have := α.property
+        exact _root_.Prod.ext (IsIso.hom_inv_id α.val) (IsIso.inv_hom_id α.val)),
       fun a b h => by
-        have h' : (@inv _ _ _ _ a.1 a.2, a.1) = (@inv _ _ _ _ b.1 b.2, b.1) := h.1
+        have h' : (@inv _ _ _ _ a.val a.property, a.val) =
+            (@inv _ _ _ _ b.val b.property, b.val) := h.1
         exact Subtype.ext (congrArg _root_.Prod.snd h'),
       fun x _ hx => by
         have hx' : (x.2 ≫ x.1, x.1 ≫ x.2) = ((𝟙 _, 𝟙 _) : _ × _) := hx
@@ -283,12 +286,12 @@ theorem hasNoNegativeFibreExtOver_of_relativeDerivedIsomFunctor (f : X ⟶ Y)
     HasNoNegativeFibreExtOver f M N T ∧ HasNoNegativeFibreExtOver f N M T := by
   constructor <;> intro T₀ hT₀ y i hi <;>
   · let β := (relativeDerivedIsomFunctor f M N).map y.op α
-    have : IsIso β.1 := β.2
+    have : IsIso β.val := β.property
     have hMs := hM T₀ hT₀ y i hi
     first
-    | exact ⟨fun u v => (cancel_mono ((shiftFunctor _ i).map (inv β.1)) (g := u) (h := v)).1
+    | exact ⟨fun u v => (cancel_mono ((shiftFunctor _ i).map (inv β.val)) (g := u) (h := v)).1
         (@Subsingleton.elim _ hMs _ _)⟩
-    | exact ⟨fun u v => (cancel_epi β.1 (g := u) (h := v)).1 (@Subsingleton.elim _ hMs _ _)⟩
+    | exact ⟨fun u v => (cancel_epi β.val (g := u) (h := v)).1 (@Subsingleton.elim _ hMs _ _)⟩
 
 end AlgebraicGeometry.Space
 

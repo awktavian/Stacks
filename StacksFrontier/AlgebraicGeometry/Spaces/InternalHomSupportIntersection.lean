@@ -48,12 +48,12 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The sections of `𝓗om(M, N)` over a chart `U` vanish when `M`, or `N`, has vanishing sections
 over every chart mapping to `U`: such a section is a morphism of modules on the slice over `U`,
 with zero source or zero target. -/
-theorem subsingleton_smallEtaleInternalHomSmall_obj (M N : Modules.{u, u} B S hS X.1 X.2)
-    (U : SmallEtale B S hS X.1)
-    (h : (∀ (V : SmallEtale B S hS X.1) (_ : V ⟶ U), Subsingleton (M.val.obj (op V))) ∨
-      (∀ (V : SmallEtale B S hS X.1) (_ : V ⟶ U), Subsingleton (N.val.obj (op V)))) :
-    Subsingleton ((smallEtaleInternalHomSmall B S hS X.1 X.2 M N).val.obj (op U)) := by
-  let R := smallEtaleRingedSite B S hS X.1 X.2
+theorem subsingleton_smallEtaleInternalHomSmall_obj (M N : Modules.{u, u} B S hS X.obj X.property)
+    (U : SmallEtale B S hS X.obj)
+    (h : (∀ (V : SmallEtale B S hS X.obj) (_ : V ⟶ U), Subsingleton (M.val.obj (op V))) ∨
+      (∀ (V : SmallEtale B S hS X.obj) (_ : V ⟶ U), Subsingleton (N.val.obj (op V)))) :
+    Subsingleton ((smallEtaleInternalHomSmall B S hS X.obj X.property M N).val.obj (op U)) := by
+  let R := smallEtaleRingedSite B S hS X.obj X.property
   have hT : Subsingleton ((_root_.internalHom R.O.obj (RingedSite.valOf R M)
       (RingedSite.valOf R N)).obj (op U)) := by
     refine ⟨fun α β => ?_⟩
@@ -70,95 +70,99 @@ theorem subsingleton_smallEtaleInternalHomSmall_obj (M N : Modules.{u, u} B S hS
 
 /-- A module whose sections vanish over every chart refining a neighbourhood of a geometric
 point has vanishing stalk there. -/
-theorem subsingleton_stalkSet_of_forall_subsingleton (K : Modules.{u, u} B S hS X.1 X.2)
-    {p : GeometricPoint B S hS X.1} (U : SmallEtaleNeighborhood p)
-    (hU : ∀ (V : SmallEtale B S hS X.1) (_ : V ⟶ U.chart), Subsingleton (K.val.obj (op V))) :
+theorem subsingleton_stalkSet_of_forall_subsingleton (K : Modules.{u, u} B S hS X.obj X.property)
+    {p : GeometricPoint B S hS X.obj} (U : SmallEtaleNeighborhood p)
+    (hU : ∀ (V : SmallEtale B S hS X.obj) (_ : V ⟶ U.chart), Subsingleton (K.val.obj (op V))) :
     Subsingleton (stalkSet p
       (((SheafOfModules.toSheaf _).obj K).obj ⋙ forget AddCommGrpCat)) := by
-  have := isCofiltered_smallEtaleNeighborhood B S hS X.1 X.2 p
-  refine (subsingleton_stalkSet_iff B S hS X.1 X.2 _ p).2 fun N σ => ?_
+  have := isCofiltered_smallEtaleNeighborhood B S hS X.obj X.property p
+  refine (subsingleton_stalkSet_iff B S hS X.obj X.property _ p).2 fun N σ => ?_
   obtain ⟨L, f, g, -⟩ := IsCofilteredOrEmpty.cone_objs N U
   have hsub : Subsingleton (K.val.obj (op L.chart)) := hU L.chart g.hom
   have hz : ((SheafOfModules.toSheaf _).obj K).obj.map f.hom.op σ = 0 :=
     Subsingleton.elim (α := K.val.obj (op L.chart)) _ _
-  have hm := (largestOpenZeroLocus_restrict_iff B S hS X.1 _ N.chart σ L.chart f.hom).mp hz
-    (neighborhoodPoint B S hS X.1 L).image
+  have hm := (largestOpenZeroLocus_restrict_iff B S hS X.obj _ N.chart σ L.chart f.hom).mp hz
+    (neighborhoodPoint B S hS X.obj L).image
   rwa [neighborhoodPoint_image_map] at hm
 
 /-- The support of a module `H` lies in the support of a module `K` of finite type, when the
 vanishing of `K` on every chart over `U` forces the sections of `H` over `U` to vanish. -/
-theorem supportOfSheaf_subset_of_forall_subsingleton (K H : Modules.{u, u} B S hS X.1 X.2)
+theorem supportOfSheaf_subset_of_forall_subsingleton (K H : Modules.{u, u} B S hS X.obj X.property)
     [SheafOfModules.IsFiniteTypeOnSite K]
-    (hKH : ∀ U : SmallEtale B S hS X.1,
-      (∀ (V : SmallEtale B S hS X.1) (_ : V ⟶ U), Subsingleton (K.val.obj (op V))) →
+    (hKH : ∀ U : SmallEtale B S hS X.obj,
+      (∀ (V : SmallEtale B S hS X.obj) (_ : V ⟶ U), Subsingleton (K.val.obj (op V))) →
         Subsingleton (H.val.obj (op U))) :
-    supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj H) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj K) := by
+    supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj H) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj K) := by
   rintro x ⟨p, hp, hH⟩
   by_contra hK
   have hsub : Subsingleton (stalkSet p
       (((SheafOfModules.toSheaf _).obj K).obj ⋙ forget AddCommGrpCat)) := by
     by_contra hc
     exact hK ⟨p, hp, hc⟩
-  obtain ⟨U, hU⟩ := exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.1 X.2 (𝟙 K) p hsub
+  obtain ⟨U, hU⟩ := exists_zero_neighborhood_of_isFiniteTypeOnSite B S hS X.obj X.property (𝟙
+      K) p hsub
   exact hH (subsingleton_stalkSet_of_forall_subsingleton B S hS X _ U fun V g =>
     hKH V fun W k => hU W (k ≫ g))
 
 /-- **The support of `𝓗om(M, N)` lies in the support of `M`**, for `M` of finite type: where the
 stalk of `M` vanishes, `M` vanishes on an étale neighbourhood, and so does `𝓗om(M, N)`. -/
-theorem supportOfSheaf_smallEtaleInternalHomSmall_subset_left (M N : Modules.{u, u} B S hS X.1 X.2)
+theorem supportOfSheaf_smallEtaleInternalHomSmall_subset_left (M N : Modules.{u, u} B S hS X.obj
+    X.property)
     [SheafOfModules.IsFiniteTypeOnSite M] :
-    supportOfSheaf B S hS X.1
-        ((SheafOfModules.toSheaf _).obj (smallEtaleInternalHomSmall B S hS X.1 X.2 M N)) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) :=
+    supportOfSheaf B S hS X.obj
+        ((SheafOfModules.toSheaf _).obj (smallEtaleInternalHomSmall B S hS X.obj X.property M N)) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) :=
   supportOfSheaf_subset_of_forall_subsingleton B S hS X M _ fun U hU =>
     subsingleton_smallEtaleInternalHomSmall_obj B S hS X M N U (Or.inl hU)
 
 /-- **The support of `𝓗om(M, N)` lies in the support of `N`**, for `N` of finite type. -/
 theorem supportOfSheaf_smallEtaleInternalHomSmall_subset_right
-    (M N : Modules.{u, u} B S hS X.1 X.2) [SheafOfModules.IsFiniteTypeOnSite N] :
-    supportOfSheaf B S hS X.1
-        ((SheafOfModules.toSheaf _).obj (smallEtaleInternalHomSmall B S hS X.1 X.2 M N)) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N) :=
+    (M N : Modules.{u, u} B S hS X.obj X.property) [SheafOfModules.IsFiniteTypeOnSite N] :
+    supportOfSheaf B S hS X.obj
+        ((SheafOfModules.toSheaf _).obj (smallEtaleInternalHomSmall B S hS X.obj X.property M N)) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N) :=
   supportOfSheaf_subset_of_forall_subsingleton B S hS X N _ fun U hU =>
     subsingleton_smallEtaleInternalHomSmall_obj B S hS X M N U (Or.inr hU)
 
 /-- **The support of `𝓗om(M, N)` lies in the intersection of the supports of `M` and `N`**, for
 `M` and `N` of finite type. -/
 theorem supportOfSheaf_smallEtaleInternalHomSmall_subset_inter
-    (M N : Modules.{u, u} B S hS X.1 X.2) [SheafOfModules.IsFiniteTypeOnSite M]
+    (M N : Modules.{u, u} B S hS X.obj X.property) [SheafOfModules.IsFiniteTypeOnSite M]
     [SheafOfModules.IsFiniteTypeOnSite N] :
-    supportOfSheaf B S hS X.1
-        ((SheafOfModules.toSheaf _).obj (smallEtaleInternalHomSmall B S hS X.1 X.2 M N)) ⊆
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ∩
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N) :=
+    supportOfSheaf B S hS X.obj
+        ((SheafOfModules.toSheaf _).obj (smallEtaleInternalHomSmall B S hS X.obj X.property M N)) ⊆
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ∩
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N) :=
   fun _ hx => ⟨supportOfSheaf_smallEtaleInternalHomSmall_subset_left B S hS X M N hx,
     supportOfSheaf_smallEtaleInternalHomSmall_subset_right B S hS X M N hx⟩
 
 /-- **`𝓗om(M, N)` has proper support** when the intersection of the supports of the coherent
 modules `M` and `N` is proper over the target of a morphism locally of finite type. -/
 theorem hasProperSupport_smallEtaleInternalHomSmall {Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-    (hY : IsAlgebraicSpace B S hS Y) (f : X.1 ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
-    (M N : Modules.{u, u} B S hS X.1 X.2) [IsCoherent B S hS X.1 X.2 M]
-    [IsCoherent B S hS X.1 X.2 N]
-    (hcl : IsClosed (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ∩
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N)))
-    (hMN : IsProperOver B S hS X.2 hY f hf
-      (supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj M) ∩
-        supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj N)) hcl) :
-    HasProperSupport B S hS X.2 hY f hf
-      ((SheafOfModules.toSheaf _).obj (smallEtaleInternalHomSmall B S hS X.1 X.2 M N)) := by
-  have : IsCoherent B S hS X.1 X.2 (smallEtaleInternalHomSmall B S hS X.1 X.2 M N) :=
-    isCoherent_smallEtaleInternalHomSmall B S hS X.1 X.2 M N
-  have hft : ∀ K : Modules.{u, u} B S hS X.1 X.2, IsCoherent B S hS X.1 X.2 K →
+    (hY : IsAlgebraicSpace B S hS Y) (f : X.obj ⟶ Y) (hf : IsLocallyOfFiniteType B S hS f)
+    (M N : Modules.{u, u} B S hS X.obj X.property) [IsCoherent B S hS X.obj X.property M]
+    [IsCoherent B S hS X.obj X.property N]
+    (hcl : IsClosed (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ∩
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N)))
+    (hMN : IsProperOver B S hS X.property hY f hf
+      (supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj M) ∩
+        supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj N)) hcl) :
+    HasProperSupport B S hS X.property hY f hf
+      ((SheafOfModules.toSheaf _).obj
+          (smallEtaleInternalHomSmall B S hS X.obj X.property M N)) := by
+  have : IsCoherent B S hS X.obj X.property (smallEtaleInternalHomSmall B S hS X.obj
+      X.property M N) :=
+    isCoherent_smallEtaleInternalHomSmall B S hS X.obj X.property M N
+  have hft : ∀ K : Modules.{u, u} B S hS X.obj X.property, IsCoherent B S hS X.obj X.property K →
       SheafOfModules.IsFiniteTypeOnSite K := fun K _ =>
     Stacks.SheafOfModules.isFiniteTypeOnSite_of_presheaf_isFiniteType K inferInstance
   have := hft M inferInstance
   have := hft N inferInstance
-  have := hft (smallEtaleInternalHomSmall B S hS X.1 X.2 M N) inferInstance
-  have hHcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.1 X.2
-    (smallEtaleInternalHomSmall B S hS X.1 X.2 M N)
-  exact ⟨hHcl, isProperOver_of_subset B S hS X.2 hY f hf _ _ hHcl hcl
+  have := hft (smallEtaleInternalHomSmall B S hS X.obj X.property M N) inferInstance
+  have hHcl := isClosed_supportOfSheaf_of_isFiniteTypeOnSite B S hS X.obj X.property
+    (smallEtaleInternalHomSmall B S hS X.obj X.property M N)
+  exact ⟨hHcl, isProperOver_of_subset B S hS X.property hY f hf _ _ hHcl hcl
     (supportOfSheaf_smallEtaleInternalHomSmall_subset_inter B S hS X M N) hMN⟩
 
 end AlgebraicGeometry.Space

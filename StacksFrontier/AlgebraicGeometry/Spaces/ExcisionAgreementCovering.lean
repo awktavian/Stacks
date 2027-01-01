@@ -202,7 +202,7 @@ variable {W X Y Z : AlgebraicSpaces B S hS} (f : X ⟶ Y) (hf : IsEtale B S hS f
 morphism of the site into `X` with `f`: that is what being a morphism over `Y` says. -/
 theorem toSpaces_map_comp_eq {V : SpacesEtale B S hS Y}
     (g : V ⟶ etaleObject B S hS f hf) :
-    (SpacesEtale.toSpaces B S hS Y).map g ≫ f = V.1.hom :=
+    (SpacesEtale.toSpaces B S hS Y).map g ≫ f = V.obj.hom :=
   Over.w ((SpacesEtale.inclusion B S hS Y).map g)
 
 /-- Two morphisms of the spaces-étale site of `Y` into `X` have the same composite with `f`,
@@ -218,7 +218,7 @@ variable (V : SpacesEtale B S hS Y) (g₁ g₂ : V ⟶ etaleObject B S hS f hf)
 /-- The agreement locus of two morphisms of the spaces-étale site of `Y` into `X`, as an object
 of the spaces-étale site of `Y`: it is étale over `V`, which is étale over `Y`. -/
 def agreementObj : SpacesEtale B S hS Y :=
-  ⟨Over.mk (agreementProj B S hS f (toSpaces_map_comp_eq_comp B S hS f hf g₁ g₂) ≫ V.1.hom),
+  ⟨Over.mk (agreementProj B S hS f (toSpaces_map_comp_eq_comp B S hS f hf g₁ g₂) ≫ V.obj.hom),
     isEtale_comp B S hS
       (isEtale_agreementProj B S hS f hf (toSpaces_map_comp_eq_comp B S hS f hf g₁ g₂))
       V.property⟩
@@ -236,21 +236,21 @@ theorem agreementObjHom_comp_eq :
 
 /-- The base change to `V` of the open complement of `Z`. -/
 def complementBase : AlgebraicSpaces B S hS :=
-  AlgebraicSpaces.fiberProduct B S hS V.1.hom (complementHom B S hS iY hiY)
+  AlgebraicSpaces.fiberProduct B S hS V.obj.hom (complementHom B S hS iY hiY)
 
 /-- The projection of the base change of the complement to `V`. -/
-def complementBaseProj : complementBase B S hS iY hiY V ⟶ V.1.left :=
-  ObjectProperty.homMk (pullback.fst V.1.hom.hom (complementHom B S hS iY hiY).hom)
+def complementBaseProj : complementBase B S hS iY hiY V ⟶ V.obj.left :=
+  ObjectProperty.homMk (pullback.fst V.obj.hom.hom (complementHom B S hS iY hiY).hom)
 
 /-- The projection of the base change of the complement to the complement. -/
 def complementBaseLift :
     complementBase B S hS iY hiY V ⟶ complementSpace B S hS iY hiY :=
-  ObjectProperty.homMk (pullback.snd V.1.hom.hom (complementHom B S hS iY hiY).hom)
+  ObjectProperty.homMk (pullback.snd V.obj.hom.hom (complementHom B S hS iY hiY).hom)
 
 /-- The base change of the complement is a fibre product. -/
 theorem isPullback_complementBase :
     IsPullback (complementBaseProj B S hS iY hiY V) (complementBaseLift B S hS iY hiY V)
-      V.1.hom (complementHom B S hS iY hiY) :=
+      V.obj.hom (complementHom B S hS iY hiY) :=
   AlgebraicSpaces.isPullback_fiberProduct B S hS _ _
 
 /-- The projection of the base change of the complement to `V` is étale, being a base change of
@@ -258,14 +258,14 @@ the open immersion of the complement. -/
 theorem isEtale_complementBaseProj :
     IsEtale B S hS (complementBaseProj B S hS iY hiY V).hom :=
   isEtale_of_isPullback B S hS (complementBaseLift B S hS iY hiY V)
-    (complementBaseProj B S hS iY hiY V) (complementHom B S hS iY hiY) V.1.hom
+    (complementBaseProj B S hS iY hiY V) (complementHom B S hS iY hiY) V.obj.hom
     (isPullback_complementBase B S hS iY hiY V).flip
     (isEtale_complementHom B S hS iY hiY)
 
 /-- The base change to `V` of the open complement of `Z`, as an object of the spaces-étale site
 of `Y`. -/
 def complementBaseObj : SpacesEtale B S hS Y :=
-  ⟨Over.mk (complementBaseProj B S hS iY hiY V ≫ V.1.hom),
+  ⟨Over.mk (complementBaseProj B S hS iY hiY V ≫ V.obj.hom),
     isEtale_comp B S hS (isEtale_complementBaseProj B S hS iY hiY V) V.property⟩
 
 /-- The projection of the base change of the complement, as a morphism of the spaces-étale site
@@ -275,8 +275,9 @@ def complementBaseObjHom : complementBaseObj B S hS iY hiY V ⟶ V :=
 
 /-- If `p ≫ q = r`, then `q` maps the image under `p` of a point to its image under `r`. -/
 private theorem pointsMap_comp_eq_apply {A A' A'' : AlgebraicSpaces B S hS}
-    (p : A ⟶ A') (q : A' ⟶ A'') (r : A ⟶ A'') (h : p ≫ q = r) (y : points B S hS A.1) :
-    pointsMap B S hS A'.1 q.hom (pointsMap B S hS A.1 p.hom y) = pointsMap B S hS A.1 r.hom y :=
+    (p : A ⟶ A') (q : A' ⟶ A'') (r : A ⟶ A'') (h : p ≫ q = r) (y : points B S hS A.obj) :
+    pointsMap B S hS A'.obj q.hom (pointsMap B S hS A.obj p.hom
+        y) = pointsMap B S hS A.obj r.hom y :=
   (pointsMap_comp_apply B S hS _ _ y).symm.trans (congrArg (fun t => pointsMap B S hS _ t.hom y) h)
 
 /-- **The base change of the complement misses `Z`.**  Its structure morphism to `Y` factors
@@ -284,9 +285,9 @@ through the inclusion of the open complement of `Z`, whose image is the compleme
 of `Z` by Stacks 03BZ. -/
 theorem range_pointsMap_complementBaseObj :
     Set.range (pointsMap B S hS
-        ((SpacesEtale.toSpaces B S hS Y).obj (complementBaseObj B S hS iY hiY V)).1
-        (complementBaseObj B S hS iY hiY V).1.hom.hom) ⊆
-      (Set.range (pointsMap B S hS Z.1 iY.hom))ᶜ := by
+        ((SpacesEtale.toSpaces B S hS Y).obj (complementBaseObj B S hS iY hiY V)).obj
+        (complementBaseObj B S hS iY hiY V).obj.hom.hom) ⊆
+      (Set.range (pointsMap B S hS Z.obj iY.hom))ᶜ := by
   rintro x ⟨y, rfl⟩
   rw [← range_pointsMap_complementHom B S hS iY hiY]
   refine ⟨pointsMap B S hS _ (complementBaseLift B S hS iY hiY V).hom y, ?_⟩
@@ -308,34 +309,34 @@ abbrev agreementCover : PreZeroHypercover.{u + 1} V where
 
 /-- The base change to `V` of the closed subspace `Z`. -/
 def subspaceBase : AlgebraicSpaces B S hS :=
-  AlgebraicSpaces.fiberProduct B S hS V.1.hom iY
+  AlgebraicSpaces.fiberProduct B S hS V.obj.hom iY
 
 /-- The projection of the base change of the subspace to `V`. -/
-def subspaceBaseProj : subspaceBase B S hS iY V ⟶ V.1.left :=
-  ObjectProperty.homMk (pullback.fst V.1.hom.hom iY.hom)
+def subspaceBaseProj : subspaceBase B S hS iY V ⟶ V.obj.left :=
+  ObjectProperty.homMk (pullback.fst V.obj.hom.hom iY.hom)
 
 /-- The projection of the base change of the subspace to `Z`. -/
 def subspaceBaseLift : subspaceBase B S hS iY V ⟶ Z :=
-  ObjectProperty.homMk (pullback.snd V.1.hom.hom iY.hom)
+  ObjectProperty.homMk (pullback.snd V.obj.hom.hom iY.hom)
 
 /-- The base change of the subspace is a fibre product. -/
 theorem isPullback_subspaceBase :
-    IsPullback (subspaceBaseProj B S hS iY V) (subspaceBaseLift B S hS iY V) V.1.hom iY :=
+    IsPullback (subspaceBaseProj B S hS iY V) (subspaceBaseLift B S hS iY V) V.obj.hom iY :=
   AlgebraicSpaces.isPullback_fiberProduct B S hS _ _
 
 /-- The base change of the subspace is a fibre product of the underlying presheaves. -/
 theorem isPullback_hom_subspaceBase :
     IsPullback (subspaceBaseProj B S hS iY V).hom (subspaceBaseLift B S hS iY V).hom
-      V.1.hom.hom iY.hom :=
+      V.obj.hom.hom iY.hom :=
   IsPullback.of_hasPullback _ _
 
 /-- **The image of the base change of the subspace is the part of `V` lying over `Z`**, by
 Stacks 03H4. -/
 theorem range_pointsMap_subspaceBaseProj :
-    Set.range (pointsMap B S hS (subspaceBase B S hS iY V).1
+    Set.range (pointsMap B S hS (subspaceBase B S hS iY V).obj
         (subspaceBaseProj B S hS iY V).hom) =
-      pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).1 V.1.hom.hom ⁻¹'
-        Set.range (pointsMap B S hS Z.1 iY.hom) := by
+      pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).obj V.obj.hom.hom ⁻¹'
+        Set.range (pointsMap B S hS Z.obj iY.hom) := by
   simpa [Set.image_univ] using (preimage_image_pointsMap_of_isPullback B S hS
     (isPullback_hom_subspaceBase B S hS iY V).flip Set.univ).symm
 
@@ -349,7 +350,7 @@ of the two uses the excision argument makes of the hypothesis that `f` is an iso
 theorem subspaceBaseProj_comp_eq (hk : IsPullback k.hom iX.hom iY.hom f.hom) :
     subspaceBaseProj B S hS iY V ≫ (SpacesEtale.toSpaces B S hS Y).map g₁ =
       subspaceBaseProj B S hS iY V ≫ (SpacesEtale.toSpaces B S hS Y).map g₂ := by
-  have hA : ∀ a : V.1.left ⟶ X, a ≫ f = V.1.hom →
+  have hA : ∀ a : V.obj.left ⟶ X, a ≫ f = V.obj.hom →
       (subspaceBaseProj B S hS iY V ≫ a).hom ≫ f.hom =
         (subspaceBaseLift B S hS iY V).hom ≫ iY.hom := by
     intro a hafa
@@ -368,10 +369,10 @@ morphisms `g₁` and `g₂` agree after base change to `V ×_Y Z`, so that base 
 through the agreement locus; its image on points is the part of `V` lying over `Z`. -/
 theorem preimage_subset_range_pointsMap_agreementProj
     (hk : IsPullback k.hom iX.hom iY.hom f.hom) :
-    pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).1 V.1.hom.hom ⁻¹'
-        Set.range (pointsMap B S hS Z.1 iY.hom) ⊆
+    pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).obj V.obj.hom.hom ⁻¹'
+        Set.range (pointsMap B S hS Z.obj iY.hom) ⊆
       Set.range (pointsMap B S hS (agreementLocus B S hS f
-        (toSpaces_map_comp_eq_comp B S hS f hf g₁ g₂)).1
+        (toSpaces_map_comp_eq_comp B S hS f hf g₁ g₂)).obj
         (agreementProj B S hS f (toSpaces_map_comp_eq_comp B S hS f hf g₁ g₂)).hom) := by
   rw [← range_pointsMap_subspaceBaseProj B S hS iY V]
   rintro x ⟨y, rfl⟩
@@ -389,8 +390,8 @@ theorem isCovering_agreementCover (hk : IsPullback k.hom iX.hom iY.hom f.hom) :
     SpacesEtale.IsCovering B S hS Y
       ⟨V, agreementCover B S hS f hf iY hiY V g₁ g₂⟩ := by
   intro x
-  by_cases hx : pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).1 V.1.hom.hom x ∈
-      Set.range (pointsMap B S hS Z.1 iY.hom)
+  by_cases hx : pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V).obj V.obj.hom.hom x ∈
+      Set.range (pointsMap B S hS Z.obj iY.hom)
   · obtain ⟨y, hy⟩ := preimage_subset_range_pointsMap_agreementProj B S hS f hf iY V g₁ g₂
       hk hx
     exact ⟨ULift.up true, y, hy⟩
@@ -421,8 +422,8 @@ and the other member of the covering misses `Z`, so `Q` vanishes there. -/
 theorem map_eq_of_hom_etaleObject {A : Type w} [Category.{w'} A]
     (Q : Sheaf (SpacesEtale.topology B S hS Y) A)
     (hzero : ∀ V' : SpacesEtale B S hS Y,
-      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V').1 V'.1.hom.hom) ⊆
-          (Set.range (pointsMap B S hS Z.1 iY.hom))ᶜ →
+      Set.range (pointsMap B S hS ((SpacesEtale.toSpaces B S hS Y).obj V').obj V'.obj.hom.hom) ⊆
+          (Set.range (pointsMap B S hS Z.obj iY.hom))ᶜ →
         IsZero (Q.obj.obj (op V')))
     (hk : IsPullback k.hom iX.hom iY.hom f.hom) :
     Q.obj.map g₁.op = Q.obj.map g₂.op := by

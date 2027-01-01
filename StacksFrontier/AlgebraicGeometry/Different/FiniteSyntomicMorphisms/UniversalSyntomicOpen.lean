@@ -70,7 +70,7 @@ theorem isOpen_setOf_syntomicAt {X S : Scheme.{u}} (f : X ⟶ S) :
   rw [isOpen_iff_forall_mem_open]
   intro x hx
   obtain ⟨U, hxU, V, hUV, hsyn⟩ := (syntomicAt_iff f x).mp hx
-  exact ⟨U.1, fun z hz ↦ (syntomicAt_iff f z).mpr ⟨U, hz, V, hUV, hsyn⟩, U.1.isOpen, hxU⟩
+  exact ⟨U.val, fun z hz ↦ (syntomicAt_iff f z).mpr ⟨U, hz, V, hUV, hsyn⟩, U.val.isOpen, hxU⟩
 
 variable (d : ℕ) [NeZero d]
 
@@ -138,7 +138,7 @@ theorem factorsThrough_universalSyntomicOpen_iff (T : Scheme.{u})
     simpa only [Scheme.Opens.range_ι] using ht
   have hRange : Set.range g.base ⊆ (U : Set _) ↔ Syntomic p := by
     rw [Set.range_subset_iff]
-    show (∀ t : T, g t ∈ (U : Set _)) ↔ ∀ z : (pullback π g : Scheme), SyntomicAt p z
+    change (∀ t : T, g t ∈ (U : Set _)) ↔ ∀ z : (pullback π g : Scheme), SyntomicAt p z
     rw [universalSyntomicOpen_coe_eq.{u} d]
     have hbaseAt (z : (pullback π g : Scheme)) :
         SyntomicAt p z ↔ SyntomicAt π ((pullback.fst π g).base z) := by

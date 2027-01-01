@@ -75,7 +75,7 @@ public theorem bijective_algebraMap_homogeneousSubmodule_zero
     exact MvPolynomial.C_injective ι R h
   · obtain ⟨y, hy⟩ : ∃ y, algebraMap R (MvPolynomial ι R) y = (x : MvPolynomial ι R) := by
       rw [← Submodule.mem_one, ← MvPolynomial.homogeneousSubmodule_zero]
-      exact x.2
+      exact x.property
     exact ⟨y, Subtype.ext (by rw [SetLike.GradeZero.coe_algebraMap]; exact hy)⟩
 
 /-- The degree-zero part of the total-degree grading of a polynomial ring is the coefficient

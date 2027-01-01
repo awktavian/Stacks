@@ -41,7 +41,7 @@ theorem small_of_small_submodule_quotient {R : Type u} {M : Type v} [Ring R]
   classical
   let rep : (M ⧸ N) → M := fun q => Quotient.out q
   have hrep (q : M ⧸ N) : Submodule.Quotient.mk (rep q) = q := Submodule.Quotient.mk_out q
-  let f : (M ⧸ N) × N → M := fun p => rep p.1 + p.2.1
+  let f : (M ⧸ N) × N → M := fun p => rep p.1 + p.2.val
   apply small_of_surjective (f := f)
   intro m
   have hm : m - rep (Submodule.Quotient.mk m) ∈ N := by

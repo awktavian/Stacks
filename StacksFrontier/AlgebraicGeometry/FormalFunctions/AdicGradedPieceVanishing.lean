@@ -324,8 +324,8 @@ section Adic
 variable {Y : Scheme.{u}} (J : Y.IdealSheafData) (F : Y.Modules)
 
 /-- **`H¹` of the diagonal graded piece `𝓘 ᵐ ℱ / 𝓘 ᵐ ℱ` vanishes**, that piece being the zero
-sheaf. The proof `h : m ≤ m` is an explicit argument because the induction's hypothesis supplies one;
-by proof irrelevance it does not matter which. -/
+sheaf. The proof `h : m ≤ m` is an explicit argument because the induction's hypothesis supplies
+one; by proof irrelevance it does not matter which. -/
 public theorem isZero_rightDerived_one_adicGradedPiece_self (m : ℕ) (h : m ≤ m) :
     IsZero (((moduleGlobalSections Y).rightDerived 1).obj
       (cokernel (C := Y.Modules) (submoduleInclusion (idealPowerMultiple_antitone J F h)))) :=
@@ -384,34 +384,35 @@ public theorem idealPowerMultiple_one_adicGradedPieceModule_eq_bot [F.IsQuasicoh
     Stacks.AlgebraicGeometry.QuasicoherentColimits.isQuasicoherent_cokernel _
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun V a ha x => ?_
   obtain ⟨y, hy⟩ := Stacks.SectionEpiAffine.surjective_app_of_isAffineOpen Y
-    (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)) V.1 V.2 x
-  obtain ⟨yg, hyg⟩ : ∃ z : Γ(Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul J k F, V.1),
-      (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.1 z = x := ⟨y, hy⟩
-  obtain ⟨yv, hyv⟩ : ∃ z : Γ(F, V.1), z = yg.1 := ⟨yg.1, rfl⟩
-  have hy1 : yv ∈ J.ideal V ^ k • (⊤ : Submodule Γ(Y, V.1) Γ(F, V.1)) := by
+    (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)) V.val V.property x
+  obtain ⟨yg, hyg⟩ : ∃ z : Γ(Stacks.AlgebraicGeometry.IdealPowerColimit.idealPowSmul J k F, V.val),
+      (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.val z = x := ⟨y, hy⟩
+  obtain ⟨yv, hyv⟩ : ∃ z : Γ(F, V.val), z = yg.val := ⟨yg.val, rfl⟩
+  have hy1 : yv ∈ J.ideal V ^ k • (⊤ : Submodule Γ(Y, V.val) Γ(F, V.val)) := by
     rw [hyv]
-    exact (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_affineOpen J k F V).le yg.2
+    exact (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_affineOpen J k F
+        V).le yg.property
   have ha1 : a ∈ J.ideal V := by simpa using ha
-  have hmem : a • yv ∈ (idealPowerMultiple J (k + 1) F).toSubmodule.obj (op V.1) := by
+  have hmem : a • yv ∈ (idealPowerMultiple J (k + 1) F).toSubmodule.obj (op V.val) := by
     refine (Stacks.AlgebraicGeometry.IdealPower.idealPowerMultiple_obj_affineOpen J (k + 1)
       F V).ge ?_
-    have h1 : a • yv ∈ J.ideal V • (J.ideal V ^ k • (⊤ : Submodule Γ(Y, V.1) Γ(F, V.1))) :=
+    have h1 : a • yv ∈ J.ideal V • (J.ideal V ^ k • (⊤ : Submodule Γ(Y, V.val) Γ(F, V.val))) :=
       Submodule.smul_mem_smul ha1 hy1
     rwa [← Submodule.mul_smul, ← pow_succ'] at h1
-  have hz : (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.1
-      ((adicGradedPieceInclusion J F k).app V.1 ⟨a • yv, hmem⟩) = 0 := by
+  have hz : (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.val
+      ((adicGradedPieceInclusion J F k).app V.val ⟨a • yv, hmem⟩) = 0 := by
     have h2 : (adicGradedPieceInclusion J F k ≫
-        cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.1
+        cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.val
           ⟨a • yv, hmem⟩ = 0 := by
       rw [cokernel.condition]
       rfl
     exact h2
-  have hincl : (adicGradedPieceInclusion J F k).app V.1 ⟨a • yv, hmem⟩ = a • yg :=
-    Subtype.ext (congrArg (fun z : Γ(F, V.1) => a • z) hyv)
-  have happ : (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.1
+  have hincl : (adicGradedPieceInclusion J F k).app V.val ⟨a • yv, hmem⟩ = a • yg :=
+    Subtype.ext (congrArg (fun z : Γ(F, V.val) => a • z) hyv)
+  have happ : (cokernel.π (C := Y.Modules) (adicGradedPieceInclusion J F k)).app V.val
       (a • yg) = 0 :=
     (congrArg (fun w => (cokernel.π (C := Y.Modules)
-      (adicGradedPieceInclusion J F k)).app V.1 w) hincl).symm.trans hz
+      (adicGradedPieceInclusion J F k)).app V.val w) hincl).symm.trans hz
   exact (congrArg (fun z => a • z) hyg.symm).trans
     ((Scheme.Modules.Hom.app_smul _ a yg).symm.trans happ)
 

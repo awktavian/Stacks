@@ -121,17 +121,17 @@ abbrev IsRelativelyEtale
     {𝒜 ℬ : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)} (g : 𝒜 ⟶ ℬ) : Prop :=
   ∃ _hg : IsRepresentableByAlgebraicSpaces B S hS g.hom,
     ∀ (U : BigFppfOver B S hS)
-      (y : BigFppfOver B U.left.1 U.left.2 ⥤ ℬ.val.obj)
+      (y : BigFppfOver B U.left.obj U.left.property ⥤ ℬ.val.obj)
       (_hy : y ⋙ ℬ.val.p = Over.map U.hom)
-      (F : (BigFppfOver B U.left.1 U.left.2)ᵒᵖ ⥤ Type u)
-      (hF : IsAlgebraicSpace B U.left.1 U.left.2 F),
+      (F : (BigFppfOver B U.left.obj U.left.property)ᵒᵖ ⥤ Type u)
+      (hF : IsAlgebraicSpace B U.left.obj U.left.property F),
       Nonempty (StacksRepresentableCFG.EquivalenceOver
         (TwoFibreProductOver.fst (Over.map U.hom) 𝒜.val.p ℬ.val.p y
           (CatFiberedInGroupoids.homFunctor g))
         (presheafOfCategories (F ⋙ typeToCat)).p) →
       Space.IsEtale B S hS
         (algebraicSpaceMap B S hS U
-          ((spacesOverSmallerBaseFunctor B U.left.1 S U.left.2 hS U.hom).obj ⟨F, hF⟩)).hom
+          ((spacesOverSmallerBaseFunctor B U.left.obj S U.left.property hS U.hom).obj ⟨F, hF⟩)).hom
 
 /-- **Condition (1) of Stacks 0CIF.** For every 2-commutative square of algebraic spaces over
 `f` whose right-hand vertical 1-morphism is smooth and whose every comparison 1-morphism to a
@@ -145,7 +145,7 @@ abbrev HasPropertyOnEveryEtaleSmoothDiagram
     (a : algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳)
     (b : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒴)
     (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom),
+    (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom),
       IsRelativelySmooth B S hS b.hom →
       (∀ (Q : Bicategory.TwoCommSq b.hom f.hom)
         (_hQ : Bicategory.IsTwoFibreProduct Q)
@@ -167,7 +167,7 @@ abbrev HasPropertyOnSomeEtaleSmoothDiagram
     (a : algebraicSpaceStack.{u, w} B S hS U hU ⟶ 𝒳)
     (b : algebraicSpaceStack.{u, w} B S hS V hV ⟶ 𝒴)
     (h : U ⟶ V)
-    (η : (associatedMap B S hS h).1 ≫ b.hom ≅ a.hom ≫ f.hom),
+    (η : (associatedMap B S hS h).val ≫ b.hom ≅ a.hom ≫ f.hom),
       IsSurjective B S hS a ∧
       IsRelativelySmooth B S hS b.hom ∧
       (∀ (Q : Bicategory.TwoCommSq b.hom f.hom)

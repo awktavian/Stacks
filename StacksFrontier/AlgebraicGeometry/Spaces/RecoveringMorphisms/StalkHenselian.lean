@@ -40,7 +40,7 @@ namespace AlgebraicGeometry.Space
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {X Y : AlgebraicSpaces B S hS}
   (g : RingedToposHom (smallEtaleRingedTopos B S hS X) (smallEtaleRingedTopos B S hS Y))
-  (x : GeometricPoint B S hS X.1)
+  (x : GeometricPoint B S hS X.obj)
 
 /-- The functor `F ↦ (g⁻¹F)_x̄` is a left adjoint. -/
 instance : (invStalk g x).IsLeftAdjoint := by
@@ -49,29 +49,23 @@ instance : (invStalk g x).IsLeftAdjoint := by
 
 /-- The category of sheaves of sets on the small étale site of `Z` has binary coproducts. -/
 instance (Z : AlgebraicSpaces B S hS) :
-    HasColimitsOfShape (Discrete WalkingPair) (Sheaf (SmallEtale.topology B S hS Z.1) (Type u)) :=
-  have : HasSheafify (SmallEtale.topology B S hS Z.1) (Type u) :=
-    SmallEtale.instHasSheafify B S hS Z.1 (Type u)
-  have : HasWeakSheafify (SmallEtale.topology B S hS Z.1) (Type u) := inferInstance
+    HasColimitsOfShape (Discrete WalkingPair) (Sheaf (SmallEtale.topology B S hS Z.obj) (Type u)) :=
+  have : HasSheafify (SmallEtale.topology B S hS Z.obj) (Type u) :=
+    SmallEtale.instHasSheafify B S hS Z.obj (Type u)
+  have : HasWeakSheafify (SmallEtale.topology B S hS Z.obj) (Type u) := inferInstance
   have : HasColimitsOfShape (Discrete WalkingPair) (Type u) := inferInstance
   Sheaf.instHasColimitsOfShape
-
-/-- The sheaf of units of the structure sheaf of `Z` has a binary coproduct with itself. -/
-instance (Z : AlgebraicSpaces B S hS) :
-    HasBinaryCoproduct (RingedTopos.units (smallEtaleRingedTopos B S hS Z))
-      (RingedTopos.units (smallEtaleRingedTopos B S hS Z)) :=
-  HasColimitsOfShape.has_colimit _
 
 /-- **`R = (g⁻¹𝒪_Y)_x̄` is a strictly henselian local ring.** -/
 instance strictlyHenselianLocalRing_invStalkRing :
     StrictlyHenselianLocalRing (invStalkRing g x) :=
-  RingedTopos.strictlyHenselianLocalRing_map (smallEtaleRingedTopos B S hS Y) (invStalk g x)
+  RingedSite.strictlyHenselianLocalRing_map (smallEtaleRingedTopos B S hS Y) (invStalk g x)
     (structureSheaf_locallyEitherUnit Y) (structureSheaf_exists_root Y)
 
 /-- **`𝒪_{X,x̄}` is a strictly henselian local ring.** -/
 instance strictlyHenselianLocalRing_structureStalk :
     StrictlyHenselianLocalRing (structureStalk x) :=
-  RingedTopos.strictlyHenselianLocalRing_map (smallEtaleRingedTopos B S hS X) (sitePt x).sheafFiber
+  RingedSite.strictlyHenselianLocalRing_map (smallEtaleRingedTopos B S hS X) (sitePt x).sheafFiber
     (structureSheaf_locallyEitherUnit X) (structureSheaf_exists_root X)
 
 end AlgebraicGeometry.Space

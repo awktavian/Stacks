@@ -125,7 +125,7 @@ morphism `A ⟶ k` of `𝒞_Λ`. -/
 def spaceBaseSpecialSubspace {A : ArtinianLocalAlgCat.{u, u, u} Λ k}
     (f : A ⟶ residueFieldBase Λ k) :
     ClosedSubspaces B (Spec (.of Λ)) hΛ (schemeSpace
-      (spaceBaseOver B hΛ hSpec A)).1 :=
+      (spaceBaseOver B hΛ hSpec A)).obj :=
   ⟨Subfunctor.range (yoneda.map (spaceBaseOverMap B hΛ hSpec f)),
     isClosedSubspace_range_yoneda_map B (Spec (.of Λ)) hΛ _ (by
       rw [toScheme_map_spaceBaseOverMap]
@@ -137,7 +137,7 @@ theorem isFirstOrderThickening_spaceBaseSpecialSubspace {A : ArtinianLocalAlgCat
     (f : A ⟶ residueFieldBase Λ k) (hA : IsLocalRing.maximalIdeal A ^ 2 = ⊥) :
     IsFirstOrderThickening B (Spec (.of Λ)) hΛ
       (schemeSpace (spaceBaseOver B hΛ hSpec A))
-      (spaceBaseSpecialSubspace B hΛ hSpec f).1 :=
+      (spaceBaseSpecialSubspace B hΛ hSpec f).val :=
   isFirstOrderThickening_range_yoneda_map B (Spec (.of Λ)) hΛ _
     (isSquareZeroClosedImmersion_spaceBaseOverMap B hΛ hSpec f hA)
 
@@ -157,7 +157,7 @@ abbrev spaceTotalToBase (P : FlatAlgebraicSpaceFamily B hΛ hSpec) :
 inverse image of `Spec k ⊂ Spec A`. -/
 abbrev spaceSpecialSubspace (P : FlatAlgebraicSpaceFamily B hΛ hSpec)
     (f : P.base ⟶ residueFieldBase Λ k) :
-    ClosedSubspaces B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P).1 :=
+    ClosedSubspaces B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P).obj :=
   preimageSubspace B (Spec (.of Λ)) hΛ (spaceTotalToBase B hΛ hSpec P)
     (spaceBaseSpecialSubspace B hΛ hSpec f)
 
@@ -166,7 +166,7 @@ order thickening of its total space** ([Stacks Project, Tag 09ZX]). -/
 theorem isFirstOrderThickening_spaceSpecialSubspace (P : FlatAlgebraicSpaceFamily B hΛ hSpec)
     (f : P.base ⟶ residueFieldBase Λ k) (hA : IsLocalRing.maximalIdeal P.base ^ 2 = ⊥) :
     IsFirstOrderThickening B (Spec (.of Λ)) hΛ (spaceTotalSpace B hΛ hSpec P)
-      (spaceSpecialSubspace B hΛ hSpec P f).1 :=
+      (spaceSpecialSubspace B hΛ hSpec P f).val :=
   isFirstOrderThickening_preimage B (Spec (.of Λ)) hΛ _ (spaceTotalToBase B hΛ hSpec P)
     (isFirstOrderThickening_spaceBaseSpecialSubspace B hΛ hSpec f hA)
 

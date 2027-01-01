@@ -141,9 +141,9 @@ instance preservesLimitsOfShape_walkingCospan_bigFppfOverPost (B : BigFppfSite.{
 section ChartRelation
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (X : AlgebraicSpaces B S hS) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
 
 include hsq in
 /-- **The relation of étale charts `V' ⇉ V₂` exhibiting `V'` as `V₂ ×_X V₂` is an equivalence
@@ -151,20 +151,20 @@ relation over `S`.**  It is the kernel pair of the chart `V₂ ⟶ X`, so this i
 part (1), `AlgebraicGeometry.Space.isEquivalenceRelation_of_isPullback`. -/
 theorem isEquivalenceRelation_chartRelation :
     IsEquivalenceRelation
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)).target
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)).source := by
-  rw [show (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-        ((SmallEtale.toOver B S hS X.1).map pr₁)).source =
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)).target
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)).source := by
+  rw [show (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+        ((SmallEtale.toOver B S hS X.obj).map pr₁)).source =
       (Over.post (X := B.obj hS) B.inclusion).map
-        ((SmallEtale.toOver B S hS X.1).map pr₂) from prod.lift_snd _ _,
-    show (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-        ((SmallEtale.toOver B S hS X.1).map pr₁)).target =
+        ((SmallEtale.toOver B S hS X.obj).map pr₂) from prod.lift_snd _ _,
+    show (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+        ((SmallEtale.toOver B S hS X.obj).map pr₁)).target =
       (Over.post (X := B.obj hS) B.inclusion).map
-        ((SmallEtale.toOver B S hS X.1).map pr₁) from prod.lift_fst _ _]
+        ((SmallEtale.toOver B S hS X.obj).map pr₁) from prod.lift_fst _ _]
   exact isEquivalenceRelation_of_isPullback B S hS V₂.obj.hom
-    ((SmallEtale.toOver B S hS X.1).map pr₁) ((SmallEtale.toOver B S hS X.1).map pr₂) hsq
+    ((SmallEtale.toOver B S hS X.obj).map pr₁) ((SmallEtale.toOver B S hS X.obj).map pr₂) hsq
 
 variable (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
@@ -179,17 +179,17 @@ part (3), `AlgebraicGeometry.existsUnique_desc_of_surjective_etale_atlas`, and f
 sheaf it is its universal property, which is how
 `Stacks.Groupoids.exists_iso_quotientSheaf_of_descent` compares the two. -/
 theorem exists_iso_chartQuotientSheaf :
-    ∃ e : X.1 ≅ (Stacks.Groupoids.quotientSheaf (BigFppfOver.topology B S hS)
+    ∃ e : X.obj ≅ (Stacks.Groupoids.quotientSheaf (BigFppfOver.topology B S hS)
         (Over.post (X := B.obj hS) B.inclusion)
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁))).obj,
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁))).obj,
       V₂.obj.hom ≫ e.hom = Stacks.Groupoids.quotientChart (BigFppfOver.topology B S hS)
-        (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.1).obj V₂)
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)) :=
+        (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.obj).obj V₂)
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)) :=
   Stacks.Groupoids.exists_iso_quotientSheaf_of_descent (BigFppfOver.topology B S hS)
-    (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.1).map pr₂)
-    ((SmallEtale.toOver B S hS X.1).map pr₁) (prod.lift_snd _ _) (prod.lift_fst _ _)
+    (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.obj).map pr₂)
+    ((SmallEtale.toOver B S hS X.obj).map pr₁) (prod.lift_snd _ _) (prod.lift_fst _ _)
     X.property.isSheaf V₂.obj.hom hsq.w.symm
     (fun A k hk => existsUnique_desc_of_surjective_etale_atlas B S hS X.property.isSheaf
       V₂.obj.hom hsq.flip hsurj V₂.property A.property k hk)
@@ -201,8 +201,8 @@ end ChartRelation
 section MorphismOfRelations
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
     (hV' : B.Contains (chartRelativeSpec B S hS X A hA V'))
     (hV₂ : B.Contains (chartRelativeSpec B S hS X A hA V₂))
 
@@ -211,16 +211,16 @@ source maps of the two relations: the compatibility `hs` that Stacks 07S3 consum
 theorem post_chartRelativeSpecSiteToChart_comp_source :
     (Over.post (X := B.obj hS) B.inclusion).map
           (chartRelativeSpecSiteToChart B S hS X A hA V' hV') ≫
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)).source =
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)).source =
       (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
           (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂)).source ≫
         (Over.post (X := B.obj hS) B.inclusion).map
           (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂) := by
-  rw [show (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-        ((SmallEtale.toOver B S hS X.1).map pr₁)).source =
+  rw [show (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+        ((SmallEtale.toOver B S hS X.obj).map pr₁)).source =
       (Over.post (X := B.obj hS) B.inclusion).map
-        ((SmallEtale.toOver B S hS X.1).map pr₂) from prod.lift_snd _ _,
+        ((SmallEtale.toOver B S hS X.obj).map pr₂) from prod.lift_snd _ _,
     show (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
         (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂)).source =
       (Over.post (X := B.obj hS) B.inclusion).map
@@ -233,16 +233,16 @@ target maps of the two relations: the compatibility `ht` that Stacks 07S3 consum
 theorem post_chartRelativeSpecSiteToChart_comp_target :
     (Over.post (X := B.obj hS) B.inclusion).map
           (chartRelativeSpecSiteToChart B S hS X A hA V' hV') ≫
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)).target =
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)).target =
       (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
           (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂)).target ≫
         (Over.post (X := B.obj hS) B.inclusion).map
           (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂) := by
-  rw [show (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-        ((SmallEtale.toOver B S hS X.1).map pr₁)).target =
+  rw [show (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+        ((SmallEtale.toOver B S hS X.obj).map pr₁)).target =
       (Over.post (X := B.obj hS) B.inclusion).map
-        ((SmallEtale.toOver B S hS X.1).map pr₁) from prod.lift_fst _ _,
+        ((SmallEtale.toOver B S hS X.obj).map pr₁) from prod.lift_fst _ _,
     show (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
         (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂)).target =
       (Over.post (X := B.obj hS) B.inclusion).map
@@ -259,18 +259,18 @@ theorem isPullback_post_chartRelativeSpecSiteToChart :
         (chartRelativeSpecSiteToChart B S hS X A hA V' hV'))
       (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
         (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂)).source
-      (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-        ((SmallEtale.toOver B S hS X.1).map pr₁)).source
+      (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+        ((SmallEtale.toOver B S hS X.obj).map pr₁)).source
       ((Over.post (X := B.obj hS) B.inclusion).map
         (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂)) := by
   rw [show (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
         (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂)).source =
       (Over.post (X := B.obj hS) B.inclusion).map
         (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂) from prod.lift_snd _ _,
-    show (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-        ((SmallEtale.toOver B S hS X.1).map pr₁)).source =
+    show (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+        ((SmallEtale.toOver B S hS X.obj).map pr₁)).source =
       (Over.post (X := B.obj hS) B.inclusion).map
-        ((SmallEtale.toOver B S hS X.1).map pr₂) from prod.lift_snd _ _]
+        ((SmallEtale.toOver B S hS X.obj).map pr₂) from prod.lift_snd _ _]
   exact ((isPullback_chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂).flip).map
     (Over.post (X := B.obj hS) B.inclusion)
 
@@ -281,10 +281,10 @@ end MorphismOfRelations
 section Square
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.1 X.2)
-    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.1} (pr₁ pr₂ : V' ⟶ V₂)
-    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₁))
-      (yoneda.map ((SmallEtale.toOver B S hS X.1).map pr₂)) V₂.obj.hom V₂.obj.hom)
+    (X : AlgebraicSpaces B S hS) (A : AlgebraSheaf.{u, u} B S hS X.obj X.property)
+    (hA : A.IsQuasicoherent) {V' V₂ : SmallEtale B S hS X.obj} (pr₁ pr₂ : V' ⟶ V₂)
+    (hsq : IsPullback (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₁))
+      (yoneda.map ((SmallEtale.toOver B S hS X.obj).map pr₂)) V₂.obj.hom V₂.obj.hom)
     (hsurj : MorphismProperty.presheaf (MorphismProperty.inverseImage
       (@Surjective.{u} : MorphismProperty Scheme.{u}) (BigFppfOver.toScheme B S hS))
       V₂.obj.hom)
@@ -318,21 +318,21 @@ theorem isPullback_chartRelativeSpecQuotientHom :
   obtain ⟨e, he⟩ := exists_iso_chartQuotientSheaf B S hS X pr₁ pr₂ hsq hsurj
   -- the identification of the base, read on the represented presheaf and on the points
   have hbase : Stacks.Groupoids.quotientChart (BigFppfOver.topology B S hS)
-        (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.1).obj V₂)
-        (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-          ((SmallEtale.toOver B S hS X.1).map pr₁)) ≫ e.inv = V₂.obj.hom := by
+        (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.obj).obj V₂)
+        (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+          ((SmallEtale.toOver B S hS X.obj).map pr₁)) ≫ e.inv = V₂.obj.hom := by
     rw [← he, Category.assoc, Iso.hom_inv_id, Category.comp_id]
   have htqs := toQuotientSheaf_comp_of_quotientChart_comp (BigFppfOver.topology B S hS)
-    (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.1).obj V₂)
-    (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-      ((SmallEtale.toOver B S hS X.1).map pr₁)) e.inv V₂.obj.hom hbase
+    (Over.post (X := B.obj hS) B.inclusion) ((SmallEtale.toOver B S hS X.obj).obj V₂)
+    (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+      ((SmallEtale.toOver B S hS X.obj).map pr₁)) e.inv V₂.obj.hom hbase
   -- Stacks 07S3 at the morphism of relations
   have h07S3 := Stacks.Groupoids.isPullback_toQuotientSheaf_of_subcanonical
     (BigFppfOver.topology B S hS) (Over.post (X := B.obj hS) B.inclusion)
     (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
       (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂))
-    (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-      ((SmallEtale.toOver B S hS X.1).map pr₁))
+    (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+      ((SmallEtale.toOver B S hS X.obj).map pr₁))
     ((Over.post (X := B.obj hS) B.inclusion).map
       (chartRelativeSpecSiteToChart B S hS X A hA V' hV'))
     ((Over.post (X := B.obj hS) B.inclusion).map
@@ -345,8 +345,8 @@ theorem isPullback_chartRelativeSpecQuotientHom :
           (Over.post (X := B.obj hS) B.inclusion)
           (relation B S hS (chartRelativeSpecSiteMap B S hS X A hA pr₂ hV' hV₂)
             (chartRelativeSpecSiteMap B S hS X A hA pr₁ hV' hV₂))
-          (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-            ((SmallEtale.toOver B S hS X.1).map pr₁))
+          (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+            ((SmallEtale.toOver B S hS X.obj).map pr₁))
           ((Over.post (X := B.obj hS) B.inclusion).map
             (chartRelativeSpecSiteToChart B S hS X A hA V' hV'))
           ((Over.post (X := B.obj hS) B.inclusion).map
@@ -382,19 +382,19 @@ theorem isPullback_chartRelativeSpecQuotientHom :
         ((Over.post (X := B.obj hS) B.inclusion).map
           (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂))))
       (Stacks.Groupoids.yonedaToPoints (Over.post (X := B.obj hS) B.inclusion)
-        ((SmallEtale.toOver B S hS X.1).obj V₂)) :=
+        ((SmallEtale.toOver B S hS X.obj).obj V₂)) :=
     IsPullback.of_horiz_isIso ⟨Stacks.Groupoids.yonedaToPoints_naturality
       (Over.post (X := B.obj hS) B.inclusion)
       (chartRelativeSpecSiteToChart B S hS X A hA V₂ hV₂)⟩
   -- the identification of the base, as a cartesian square
   have hbot : IsPullback
       (Stacks.Groupoids.yonedaToPoints (Over.post (X := B.obj hS) B.inclusion)
-          ((SmallEtale.toOver B S hS X.1).obj V₂) ≫
+          ((SmallEtale.toOver B S hS X.obj).obj V₂) ≫
         Stacks.Groupoids.toQuotientSheaf (BigFppfOver.topology B S hS)
           (Over.post (X := B.obj hS) B.inclusion)
-          (relation B S hS ((SmallEtale.toOver B S hS X.1).map pr₂)
-            ((SmallEtale.toOver B S hS X.1).map pr₁)))
-      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj V₂))) e.inv V₂.obj.hom :=
+          (relation B S hS ((SmallEtale.toOver B S hS X.obj).map pr₂)
+            ((SmallEtale.toOver B S hS X.obj).map pr₁)))
+      (𝟙 (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj V₂))) e.inv V₂.obj.hom :=
     IsPullback.of_vert_isIso ⟨by rw [Category.id_comp]; exact hbase⟩
   have hpaste := (hleft.paste_horiz h07S3).paste_vert hbot
   rw [Category.comp_id, hnu] at hpaste

@@ -58,7 +58,8 @@ separately and each point is handled on its own smaller open.
 
 The unit law is **not used**: the multiplication law together with condition (1) already forces
 the family, exactly as in the absolute rigidity statement. It is nevertheless carried in the
-statement, because the tagged statement states it and dropping a hypothesis from a `characterized by`
+statement, because the tagged statement states it and dropping a hypothesis from a
+`characterized by`
 assertion would change what is being claimed.
 
 ## References
@@ -91,9 +92,8 @@ variable {A B : Type u} {σ : Type w} {τ : Type w'}
   [SetLike τ B] [AddSubgroupClass τ B]
   {𝒜 : ℕ → σ} {ℬ : ℕ → τ} [GradedRing 𝒜] [GradedRing ℬ] {ψ : 𝒜 →+*ᵍ ℬ}
 
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
 
 /-! ### The two pointwise hypotheses -/
 
@@ -107,8 +107,8 @@ public def IsMultiplicativeOnValues
   ∀ (i j : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
     (a : (twistingSheaf 𝒜 i).val.obj (op V)) (b : (twistingSheaf 𝒜 j).val.obj (op V))
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V))),
-    (Hom.app (Dp (i + j)).val (op V) (absoluteTwistProduct 𝒜 i j V a b)).1 z =
-      (Hom.app (Dp i).val (op V) a).1 z * (Hom.app (Dp j).val (op V) b).1 z
+    (Hom.app (Dp (i + j)).val (op V) (absoluteTwistProduct 𝒜 i j V a b)).val z =
+      (Hom.app (Dp i).val (op V) a).val z * (Hom.app (Dp j).val (op V) b).val z
 
 /-- The pointwise form of Tag 01MY's condition (1) for a family of comparison maps written in
 adjoint form: the global section attached to a homogeneous `c` of degree `k` goes to the family
@@ -119,7 +119,7 @@ public def MapsDegreeSections
     Prop :=
   ∀ (k : ℕ) (c : 𝒜 k) (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ
       (mapHom 𝒜 ℬ ψ ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens)))),
-    (Hom.app (Dp (k : ℤ)).val (op ⊤) (degreeSection 𝒜 k c)).1 z =
+    (Hom.app (Dp (k : ℤ)).val (op ⊤) (degreeSection 𝒜 k c)).val z =
       LocalizedModule.mk ((ψ c : B)) 1
 
 variable {Dp : ∀ n : ℤ, twistingSheaf 𝒜 n ⟶ (Scheme.Modules.pushforward (mapHom 𝒜 ℬ ψ)).obj
@@ -133,8 +133,8 @@ private theorem val_map_restrict {n : ℤ} {V V' : (AlgebraicGeometry.Proj 𝒜)
     (t : (twistingSheaf 𝒜 n).val.obj (op V)) (p : AlgebraicGeometry.Proj ℬ)
     (hp' : p ∈ (mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V'))
     (hp : p ∈ (mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V)) :
-    (Hom.app (Dp n).val (op V') ((twistingSheaf 𝒜 n).val.map i.op t)).1 ⟨p, hp'⟩ =
-      (Hom.app (Dp n).val (op V) t).1 ⟨p, hp⟩ :=
+    (Hom.app (Dp n).val (op V') ((twistingSheaf 𝒜 n).val.map i.op t)).val ⟨p, hp'⟩ =
+      (Hom.app (Dp n).val (op V) t).val ⟨p, hp⟩ :=
   Stacks.AlgebraicGeometry.TwistRigidity.twist_val_congr ℬ
     (PresheafOfModules.naturality_apply (Dp n).val i.op t) ⟨p, hp'⟩
 
@@ -147,24 +147,24 @@ and the identification is made by substituting into the free integer index `m`. 
 public theorem val_of_values_mkOne (hfix : MapsDegreeSections Dp)
     {m : ℤ} {N : ℕ} (hm : (N : ℤ) = m) {a : A} (ha : a ∈ 𝒜 N)
     (V : (AlgebraicGeometry.Proj 𝒜).Opens) (s : (twistingSheaf 𝒜 m).val.obj (op V))
-    (hs : ∀ y : V, s.1 y = LocalizedModule.mk a 1)
+    (hs : ∀ y : V, s.val y = LocalizedModule.mk a 1)
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V))) :
-    (Hom.app (Dp m).val (op V) s).1 z = LocalizedModule.mk ((ψ a : B)) 1 := by
+    (Hom.app (Dp m).val (op V) s).val z = LocalizedModule.mk ((ψ a : B)) 1 := by
   subst hm
   have hres : (twistingSheaf 𝒜 (N : ℤ)).val.map (homOfLE (le_top : V ≤ ⊤)).op
       (degreeSection 𝒜 N ⟨a, ha⟩) = s :=
     Subtype.ext (funext fun y =>
-      (degreeSection_apply 𝒜 N ⟨a, ha⟩ ⟨y.1, trivial⟩).trans (hs y).symm)
-  have hz : (z.1 : AlgebraicGeometry.Proj ℬ) ∈ (mapDomain 𝒜 ℬ ψ).ι ''ᵁ
+      (degreeSection_apply 𝒜 N ⟨a, ha⟩ ⟨y.val, trivial⟩).trans (hs y).symm)
+  have hz : (z.val : AlgebraicGeometry.Proj ℬ) ∈ (mapDomain 𝒜 ℬ ψ).ι ''ᵁ
       (mapHom 𝒜 ℬ ψ ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens)) :=
     Scheme.Hom.image_mono (mapDomain 𝒜 ℬ ψ).ι
       (fun p _ => trivial : mapHom 𝒜 ℬ ψ ⁻¹ᵁ V ≤
-        mapHom 𝒜 ℬ ψ ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens)) z.2
+        mapHom 𝒜 ℬ ψ ⁻¹ᵁ (⊤ : (AlgebraicGeometry.Proj 𝒜).Opens)) z.property
   have hstep := val_map_restrict (Dp := Dp) (homOfLE (le_top : V ≤ ⊤))
-    (degreeSection 𝒜 N ⟨a, ha⟩) z.1 z.2 hz
+    (degreeSection 𝒜 N ⟨a, ha⟩) z.val z.property hz
   exact (Stacks.AlgebraicGeometry.TwistRigidity.twist_val_congr ℬ
     (congrArg (Hom.app (Dp (N : ℤ)).val (op V)) hres.symm) z).trans
-      (hstep.trans (hfix N ⟨a, ha⟩ ⟨z.1, hz⟩))
+      (hstep.trans (hfix N ⟨a, ha⟩ ⟨z.val, hz⟩))
 
 /-! ### One local fraction -/
 
@@ -176,14 +176,14 @@ public theorem val_of_isFraction_nonneg (hmul : IsMultiplicativeOnValues Dp)
     (hfix : MapsDegreeSections Dp) (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
     (t : (twistingSheaf 𝒜 n).val.obj (op V)) {K N : ℕ} {β c : A}
     (hN : (N : ℤ) = (K : ℤ) + n) (hβ : β ∈ 𝒜 N) (hc : c ∈ 𝒜 K)
-    (hnv : ∀ y : V, c ∉ y.1.asHomogeneousIdeal)
-    (hval : ∀ y : V, t.1 y = LocalizedModule.mk β ⟨c, hnv y⟩)
+    (hnv : ∀ y : V, c ∉ y.val.asHomogeneousIdeal)
+    (hval : ∀ y : V, t.val y = LocalizedModule.mk β ⟨c, hnv y⟩)
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V)))
-    (hψc : ψ c ∉ z.1.asHomogeneousIdeal.toIdeal) :
-    (Hom.app (Dp n).val (op V) t).1 z = LocalizedModule.mk (ψ β) ⟨ψ c, hψc⟩ := by
+    (hψc : ψ c ∉ z.val.asHomogeneousIdeal.toIdeal) :
+    (Hom.app (Dp n).val (op V) t).val z = LocalizedModule.mk (ψ β) ⟨ψ c, hψc⟩ := by
   refine Stacks.AlgebraicGeometry.TwistRigidity.eq_of_mkOne_mul_eq _ hψc ?_
   refine Eq.trans ?_ (Stacks.AlgebraicGeometry.TwistRigidity.mkOne_mul_mk _ (ψ β) hψc).symm
-  refine Eq.trans (congrArg (fun r => r * (Hom.app (Dp n).val (op V) t).1 z)
+  refine Eq.trans (congrArg (fun r => r * (Hom.app (Dp n).val (op V) t).val z)
     (val_of_values_mkOne hfix (rfl : ((K : ℕ) : ℤ) = (K : ℤ)) hc V
       (Stacks.AlgebraicGeometry.TwistRigidity.degreeSectionOn 𝒜 K hc V)
       (Stacks.AlgebraicGeometry.TwistRigidity.degreeSectionOn_apply 𝒜 K hc V) z).symm) ?_
@@ -203,12 +203,12 @@ public theorem val_of_isFraction (hmul : IsMultiplicativeOnValues Dp)
     (hfix : MapsDegreeSections Dp) (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
     (t : (twistingSheaf 𝒜 n).val.obj (op V)) {K : ℕ} {β c : A}
     (hβ : β ∈ twistGrading (S := A) 𝒜 n (K : ℤ)) (hc : c ∈ 𝒜 K)
-    (hnv : ∀ y : V, c ∉ y.1.asHomogeneousIdeal)
-    (hval : ∀ y : V, t.1 y = LocalizedModule.mk β ⟨c, hnv y⟩)
+    (hnv : ∀ y : V, c ∉ y.val.asHomogeneousIdeal)
+    (hval : ∀ y : V, t.val y = LocalizedModule.mk β ⟨c, hnv y⟩)
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V))) :
-    (Hom.app (Dp n).val (op V) t).1 z =
+    (Hom.app (Dp n).val (op V) t).val z =
       twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)
-        (t.1 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) := by
+        (t.val ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) := by
   have hx : c ∉ (basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal :=
     hnv ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩
   have hψc : ψ c ∉ (ambientPoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)).asHomogeneousIdeal.toIdeal :=
@@ -226,7 +226,7 @@ public theorem val_of_isFraction (hmul : IsMultiplicativeOnValues Dp)
           (hβ : β ∈ integerGrading (S := A) 𝒜 ((K : ℤ) + n))
       simpa using hb
     have ht0 : t = 0 :=
-      Subtype.ext (funext fun y => (by rw [hval y, hβ0]; simp : t.1 y = 0))
+      Subtype.ext (funext fun y => (by rw [hval y, hβ0]; simp : t.val y = 0))
     have hmapzero : Hom.app (Dp n).val (op V) t = 0 := by
       rw [ht0]; exact map_zero _
     refine Eq.trans (Stacks.AlgebraicGeometry.TwistRigidity.twist_val_congr ℬ hmapzero z) ?_
@@ -242,16 +242,17 @@ public theorem val_eq_twistFibreMap (hmul : IsMultiplicativeOnValues Dp)
     (hfix : MapsDegreeSections Dp) (n : ℤ) (V : (AlgebraicGeometry.Proj 𝒜).Opens)
     (t : (twistingSheaf 𝒜 n).val.obj (op V))
     (z : ↑((mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V))) :
-    (Hom.app (Dp n).val (op V) t).1 z =
+    (Hom.app (Dp n).val (op V) t).val z =
       twistFibreMap 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z)
-        (t.1 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) := by
+        (t.val ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩) := by
   obtain ⟨V', hxV', i, K, β, c, hβ, hc, hnv, heq⟩ :=
-    t.2 ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩
-  have hzV' : (z.1 : AlgebraicGeometry.Proj ℬ) ∈
+    t.property ⟨basePoint 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z), liftPt_mem 𝒜 ℬ ψ z⟩
+  have hzV' : (z.val : AlgebraicGeometry.Proj ℬ) ∈
       (mapDomain 𝒜 ℬ ψ).ι ''ᵁ (mapHom 𝒜 ℬ ψ ⁻¹ᵁ V') :=
     mem_image_of_mem 𝒜 ℬ ψ (liftPt 𝒜 ℬ ψ z) hxV'
-  exact (val_map_restrict (Dp := Dp) i t z.1 hzV' z.2).symm.trans (val_of_isFraction hmul hfix n V'
-    ((twistingSheaf 𝒜 n).val.map i.op t) hβ hc hnv heq ⟨z.1, hzV'⟩)
+  exact (val_map_restrict (Dp := Dp) i t z.val hzV' z.property).symm.trans (val_of_isFraction hmul
+      hfix n V'
+    ((twistingSheaf 𝒜 n).val.map i.op t) hβ hc hnv heq ⟨z.val, hzV'⟩)
 
 /-! ### Uniqueness -/
 
@@ -289,7 +290,7 @@ public theorem projMapData_twistMap_unique (𝒜 : ℕ → σ) (ℬ : ℕ → τ
             (degreeSection 𝒜 n a)) =
       ((Scheme.Modules.pullbackPushforwardAdjunction (mapDomain 𝒜 ℬ ψ).ι).unit.app
         (twistingSheaf ℬ (n : ℤ))).val.app (.op ⊤)
-          (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.2⟩))
+          (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.property⟩))
     (hmul : ∀ n m : ℤ,
       pullbackTwistMultiplication 𝒜 D.hom n m ≫ D.twistMap (n + m) =
       ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨(((mapDomain 𝒜 ℬ
@@ -333,7 +334,7 @@ example {A B : Type u} {σ : Type w} {τ : Type w'}
             (degreeSection 𝒜 n a)) =
       ((Scheme.Modules.pullbackPushforwardAdjunction (mapDomain 𝒜 ℬ ψ).ι).unit.app
         (twistingSheaf ℬ (n : ℤ))).val.app (.op ⊤)
-          (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.2⟩))
+          (degreeSection ℬ n ⟨ψ a, ψ.map_mem a.property⟩))
     (hmul : ∀ n m : ℤ,
       pullbackTwistMultiplication 𝒜 D.hom n m ≫ D.twistMap (n + m) =
       ((Functor.uncurry.obj (Stacks.SheafOfModules.Tensor.sheafTensor ⟨(((mapDomain 𝒜 ℬ

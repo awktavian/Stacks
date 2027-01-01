@@ -154,7 +154,7 @@ theorem cycleSupport_eq_biUnion_deltaDimension (C : ChowSituation.{u}) {X : Sche
       ⋃ Z ∈ {Z : IrreducibleCloseds X |
           (α : AlgebraicCycle X ℤ) Z.isIrreducible.genericPoint ≠ 0 ∧
             deltaDimension C f Z = k}, (Z : Set X) := by
-  have hmem := (mem_cyclesOfDimension C f k (α : AlgebraicCycle X ℤ)).mp α.2
+  have hmem := (mem_cyclesOfDimension C f k (α : AlgebraicCycle X ℤ)).mp α.property
   have hS : {Z : IrreducibleCloseds X |
         (α : AlgebraicCycle X ℤ) Z.isIrreducible.genericPoint ≠ 0} =
       {Z : IrreducibleCloseds X |

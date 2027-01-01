@@ -5,6 +5,7 @@ public import Mathlib.CategoryTheory.Monoidal.Cartesian.Mod
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.FibreProduct
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Group algebraic spaces and their actions

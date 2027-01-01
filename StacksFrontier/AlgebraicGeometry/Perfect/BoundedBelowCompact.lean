@@ -78,10 +78,10 @@ public theorem exists_isGE_of_isLocallyBoundedBelow (X : RingedSpace.{u, u})
     rw [dite_eq_left ⟨x, hx⟩]
     exact Finset.inf'_le _ hx
   intro i hi
-  refine isZero_of_restrictModules X _ (fun x : {x // x ∈ t} => U x.1) (fun x => ?_) fun x => ?_
+  refine isZero_of_restrictModules X _ (fun x : {x // x ∈ t} => U x.val) (fun x => ?_) fun x => ?_
   · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
     exact ⟨⟨y, hy⟩, hxy⟩
-  · exact hN x.1 i (lt_of_lt_of_le hi (hle x.1 x.2))
+  · exact hN x.val i (lt_of_lt_of_le hi (hle x.val x.property))
 
 end RingedSpace
 

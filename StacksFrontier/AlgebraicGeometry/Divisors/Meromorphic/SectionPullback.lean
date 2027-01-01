@@ -151,16 +151,16 @@ theorem toTotalQuotient_comp_totalQuotientRingCatSheafPullback
       (Stacks.Meromorphic.toTotalQuotientSheaf_comp_totalQuotientSheafPullback f hf)
 
 /-- Extension of scalars along `𝒪_Z ⟶ 𝒦_Z` is left adjoint to restriction of scalars; this is
-the adjunction at which the pullback of meromorphic sections is read. -/
+the adjunction at which the pullback of meromorphic sections is read. It is
+`Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction` along `𝒪_Z ⟶ 𝒦_Z`, whose left
+adjoint ends in Mathlib's sheafification of presheaves of modules. -/
 noncomputable abbrev LocallyRingedSpace.meromorphicExtendRestrictAdjunction
     (Z : LocallyRingedSpace.{u}) :
     Stacks.Sheaves.ChangeOfRings.changeOfRings
         (Opens.grothendieckTopology Z.toPresheafedSpace) (toTotalQuotientSheaf Z.sheaf) ⊣
       SheafOfModules.restrictScalars (LocallyRingedSpace.toTotalQuotientRingCatSheaf Z) :=
-  Stacks.Sheaves.RingedToposModules.extendRestrictScalarsAdjunction
-    (Opens.grothendieckTopology Z.toPresheafedSpace) (toTotalQuotientSheaf Z.sheaf).hom
-    (LocallyRingedSpace.ringCatSheaf Z).property
-    (LocallyRingedSpace.totalQuotientRingCatSheaf Z).property
+  Stacks.Sheaves.ChangeOfRings.changeOfRingsRestrictScalarsAdjunction
+    (Opens.grothendieckTopology Z.toPresheafedSpace) (toTotalQuotientSheaf Z.sheaf)
 
 variable (hf : PullbacksMeromorphicSections f)
   (F : SheafOfModules.{u} (LocallyRingedSpace.ringCatSheaf Y))
@@ -217,6 +217,6 @@ noncomputable def pullbackMeromorphicSection (s : MeromorphicSection Y.sheaf F) 
     MeromorphicSection X.sheaf
       ((RingedSpaceModuleAdjunction.modulePullback f.toShHom).obj F) :=
   PresheafOfModules.sectionsOfTop _ (W := (Opens.map f.base).obj ⊤) (fun _ _ => trivial)
-    ((SheafOfModules.sectionsMap (meromorphicSectionSheafPullback f hf F) s).1 (op ⊤))
+    ((SheafOfModules.sectionsMap (meromorphicSectionSheafPullback f hf F) s).val (op ⊤))
 
 end AlgebraicGeometry

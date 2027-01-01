@@ -3,6 +3,7 @@ module
 public import StacksCore.Tactic.StacksAttribute
 public import StacksFrontier.AlgebraicGeometry.Spaces.Category
 public import StacksFrontier.AlgebraicGeometry.Spaces.SectionFibre
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Fibre products of algebraic spaces

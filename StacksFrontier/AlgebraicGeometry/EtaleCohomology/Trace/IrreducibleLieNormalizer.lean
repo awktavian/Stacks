@@ -133,14 +133,15 @@ theorem exists_eq_smul_one_of_forall_commute (g : LieSubalgebra K (Module.End K 
         have hv' : (b - c • 1) v = 0 := hv
         change (b - c • 1) ((x : Module.End K V) v) = 0
         have e : (b - c • 1) * (x : Module.End K V) = (x : Module.End K V) * (b - c • 1) := by
-          rw [sub_mul, mul_sub, (hb x x.2).eq, smul_mul_assoc, mul_smul_comm, one_mul, mul_one]
-        rw [← Module.End.mul_apply, e, Module.End.mul_apply, hv', map_zero] }
+          rw [sub_mul, mul_sub, (hb x x.property).eq, smul_mul_assoc, mul_smul_comm, one_mul,
+            mul_one]
+        rw [← mul_apply_eq_comp, e, mul_apply_eq_comp, hv', map_zero] }
   obtain ⟨v, hv⟩ := hc.exists_hasEigenvector
   have hW : Nontrivial W := by
     refine nontrivial_of_ne ⟨v, ?_⟩ 0 ?_
     · change v ∈ LinearMap.ker (b - c • 1)
       rw [LinearMap.mem_ker, LinearMap.sub_apply, hv.apply_eq_smul, LinearMap.smul_apply,
-        Module.End.one_apply, sub_self]
+        one_apply_eq_self, sub_self]
     · intro h
       exact hv.2 (congrArg Subtype.val h)
   have htop : W = ⊤ := W.eq_top_of_isIrreducible K g V
@@ -171,7 +172,7 @@ theorem exists_sub_smul_one_mem_of_mem_normalizer (g : LieSubalgebra K (Module.E
     rw [sub_mul, map_sub, ha, sub_self]
   have hbnorm : ∀ y ∈ g, ⁅b, y⁆ ∈ g := fun y hy => by
     rw [sub_lie]
-    exact g.sub_mem (hn y hy) (g.lie_mem a.2 hy)
+    exact g.sub_mem (hn y hy) (g.lie_mem a.property hy)
   have hcomm : ∀ x ∈ g, Commute b x := by
     intro x hx
     have hc : (⟨⁅b, x⁆, hbnorm x hx⟩ : g) = 0 := by
@@ -179,7 +180,7 @@ theorem exists_sub_smul_one_mem_of_mem_normalizer (g : LieSubalgebra K (Module.E
       change LinearMap.trace K V ((y : Module.End K V) * (b * x - x * b)) = 0
       rw [LinearMap.trace_mul_comm, sub_mul, map_sub, mul_assoc, mul_assoc,
         LinearMap.trace_mul_comm K x, mul_assoc, ← map_sub, ← mul_sub]
-      exact hbperp ⟨⁅x, (y : Module.End K V)⁆, g.lie_mem hx y.2⟩
+      exact hbperp ⟨⁅x, (y : Module.End K V)⁆, g.lie_mem hx y.property⟩
     have hc' : ⁅b, x⁆ = 0 := congrArg Subtype.val hc
     rwa [LieRing.of_associative_ring_bracket, sub_eq_zero] at hc'
   obtain ⟨c, hc⟩ := exists_eq_smul_one_of_forall_commute g hcomm

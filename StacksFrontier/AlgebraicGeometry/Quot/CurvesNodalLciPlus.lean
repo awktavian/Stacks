@@ -106,7 +106,7 @@ theorem isSmoothAt_pointsMap_of_smoothAt {X : (BigFppfOver B S hS)ᵒᵖ ⥤ Typ
       point := IsLocalRing.closedPoint r.carrier
       maps_to := by rw [hr] }
   have hsrc : c.sourcePoint B S hS = x := by
-    show pointsToScheme B S hS U (r.class B S hS (yoneda.obj U)) = x
+    change pointsToScheme B S hS U (r.class B S hS (yoneda.obj U)) = x
     rw [hr, hp]
     exact pointsToScheme_pointsEquivScheme_symm B S hS U x
   have hY : IsAlgebraicSpace B S hS (yoneda.obj W) := isAlgebraicSpace_yoneda B S hS W
@@ -139,8 +139,8 @@ theorem isFiniteNonSmoothLocus_of_isAtWorstNodal (F : CurveFamily B hZ)
     IsFiniteNonSmoothLocus B hZ F := by
   classical
   let Tsch := BigFppfOver.toScheme B integerBase hZ
-  let X := F.total.1
-  have hX : IsAlgebraicSpace B integerBase hZ X := F.total.2
+  let X := F.total.obj
+  have hX : IsAlgebraicSpace B integerBase hZ X := F.total.property
   let f : X ⟶ yoneda.obj F.base := F.toBase.hom
   let T : Set (Space.points B integerBase hZ X) := {x | ¬ Space.IsSmoothAt B integerBase hZ f x}
   have hT : IsClosed T := (Space.isOpen_setOf_isSmoothAt B integerBase hZ hX f).isClosed_compl

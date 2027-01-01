@@ -150,7 +150,7 @@ Both composites send the terminal object `𝟙 U` of the slice over `U` to the e
 object equality into the 2-isomorphism. -/
 noncomputable def associatedMapSliceComparisonIso {U V : BigFppfOver B S hS} (q : U ⟶ V) :
     BasedFunctor.comp (sliceElementsComparison B S hS U)
-        (associatedMap B S hS (yoneda.map q)).1.hom ≅
+        (associatedMap B S hS (yoneda.map q)).val.hom ≅
       BasedFunctor.comp (overMapBased B S hS q) (sliceElementsComparison B S hS V) :=
   Functor.TwoYoneda.basedIsoOfEvaluationIso (fibredCategory B S hS (yoneda.obj V)).val.p
     (fibredCategory B S hS (yoneda.obj V)).isFiberedInGroupoids U
@@ -205,7 +205,7 @@ theorem exists_smoothSurjectivePresentation_lift
   obtain ⟨h𝒳fib, -, h𝒳diag, W, z, hzrep, hzproperties⟩ := h𝒳
   -- the composite point `z ≫ f` of `𝒴` over `W`, read on the big fppf site of `W`
   let zf : (schemeFibredCategory B S hS W).val ⥤ᵇ 𝒴.val := BasedFunctor.comp z f.hom
-  let G : BigFppfOver B W.left.1 W.left.2 ⥤ 𝒴.val.obj :=
+  let G : BigFppfOver B W.left.obj W.left.property ⥤ 𝒴.val.obj :=
     Over.iteratedSliceBackward W ⋙ zf.toFunctor
   have hG : G ⋙ 𝒴.val.p = Over.map W.hom :=
     (Functor.assoc _ _ _).trans
@@ -225,15 +225,15 @@ theorem exists_smoothSurjectivePresentation_lift
       W G hG
   -- a scheme atlas of `F`, read over `S`
   obtain ⟨T, b, hbSurj, hbEtale⟩ := Fy.property.exists_atlas
-  let ι := (spacesOverSmallerBaseFunctorForgetIso B W.left.1 S W.left.2 hS W.hom).app F
-  let t : Fy.1.left.obj (op T) := yonedaEquiv b
+  let ι := (spacesOverSmallerBaseFunctorForgetIso B W.left.obj S W.left.property hS W.hom).app F
+  let t : Fy.obj.left.obj (op T) := yonedaEquiv b
   let r := ι.hom.app (op T) t
-  have hr : r.1.1 ≫ W.hom = T.hom := r.2
+  have hr : r.val.1 ≫ W.hom = T.hom := r.property
   -- the section of `F` named by the atlas point, and the factorization of `T ⟶ W` it carries
-  let W₁ : BigFppfOver B W.left.1 W.left.2 := Over.mk r.1.1
-  let s : F.1.obj (op W₁) := r.1.2
-  let C := presheafOfCategories (F.1 ⋙ typeToCat)
-  let w : C.obj := (PresheafOfCategories.objEquiv (F.1 ⋙ typeToCat)).symm ⟨W₁, Discrete.mk s⟩
+  let W₁ : BigFppfOver B W.left.obj W.left.property := Over.mk r.val.1
+  let s : F.obj.obj (op W₁) := r.val.2
+  let C := presheafOfCategories (F.obj ⋙ typeToCat)
+  let w : C.obj := (PresheafOfCategories.objEquiv (F.obj ⋙ typeToCat)).symm ⟨W₁, Discrete.mk s⟩
   let z₀ : TwoFibreProductOver (Over.map W.hom) (schemeFibredCategory B S hS V).val.p 𝒴.val.p
       G y.hom.toFunctor := e.inv.functor.obj w
   have hxbase : z₀.x = W₁ := congrArg (fun H => H.obj w) e.inv.w
@@ -247,20 +247,21 @@ theorem exists_smoothSurjectivePresentation_lift
     dsimp [Wslice, W₁]
     simpa using hr
   let k : Wslice.left ⟶ T := eqToHom hTbase
-  let b' : yoneda.obj Wslice.left ⟶ Fy.1.left := yoneda.map k ≫ b
+  let b' : yoneda.obj Wslice.left ⟶ Fy.obj.left := yoneda.map k ≫ b
   -- the composite `U ⟶ F ⟶ W` is the structure morphism of `W₁`
-  have hschemeComp : b' ≫ Fy.1.hom = yoneda.map Wslice.hom := by
+  have hschemeComp : b' ≫ Fy.obj.hom = yoneda.map Wslice.hom := by
     apply yonedaEquiv.injective
     rw [yonedaEquiv_comp, yonedaEquiv_comp]
     simp only [yonedaEquiv_yoneda_map]
     apply Over.OverMorphism.ext
     rw [← map_yonedaEquiv b k]
-    rw [congrArg Over.Hom.left (NatTrans.naturality_apply Fy.1.hom k.op t)]
+    rw [congrArg Over.Hom.left (NatTrans.naturality_apply Fy.obj.hom k.op t)]
     have hkleft : k.left = 𝟙 T.left := Over.eqToHom_left hTbase
-    show k.left ≫ (Fy.1.hom.app (op T) t).left = Wslice.hom.left
+    change k.left ≫ (Fy.obj.hom.app (op T) t).left = Wslice.hom.left
     refine (congrArg (fun l : T.left ⟶ T.left =>
-      l ≫ (Fy.1.hom.app (op T) t).left) hkleft).trans ((Category.id_comp _).trans ?_)
-    exact spacesOverSmallerBaseFunctor_hom_app_left B W.left.1 S W.left.2 hS W.hom F (op T) t
+      l ≫ (Fy.obj.hom.app (op T) t).left) hkleft).trans ((Category.id_comp _).trans ?_)
+    exact spacesOverSmallerBaseFunctor_hom_app_left B W.left.obj S W.left.property hS W.hom
+      F (op T) t
   -- the second projection of the 2-fibre product point, as an object of the fibre of `(Sch/V)`
   let ypt : (schemeFibredCategory B S hS V).val.p.Fiber U :=
     Functor.Fiber.mk (z₀.hy.trans hWbase.symm)
@@ -280,7 +281,7 @@ theorem exists_smoothSurjectivePresentation_lift
       ((hasRepresentableDiagonal_iff_isAlgebraicSpaceIsomPresheaf B S hS 𝒳).mp h𝒳diag) U xBase
   -- the scheme map `U ⟶ W` is surjective and smooth, being the atlas followed by `F ⟶ W`
   have hb'Surj : Space.IsSurjective B S hS b' :=
-    (Space.surjective_iff_surjective_pointsMap B S hS Fy.1.left Fy.property U b').mp
+    (Space.surjective_iff_surjective_pointsMap B S hS Fy.obj.left Fy.property U b').mp
       (MorphismProperty.RespectsIso.precomp _ (yoneda.map k) b hbSurj)
   have hb'Etale : Space.IsEtale B S hS b' :=
     (Space.isEtale_iff_presheaf_of_yoneda B S hS b').2
@@ -292,7 +293,7 @@ theorem exists_smoothSurjectivePresentation_lift
   have hqSmooth : Space.IsSmooth B S hS (yoneda.map Wslice.hom) := by
     rw [← hschemeComp]
     exact Space.isSmooth_comp B S hS (isAlgebraicSpace_yoneda B S hS U) Fy.property
-      (isAlgebraicSpace_yoneda B S hS W) b' Fy.1.hom hb'Smooth hFySmooth
+      (isAlgebraicSpace_yoneda B S hS W) b' Fy.obj.hom hb'Smooth hFySmooth
   let z' : schemeFibredCategory B S hS W ⟶ 𝒳 := Bicategory.InducedBicategory.mkHom z
   have hzs : HasRelativeProperty.{u, u, u + 1, u} B S hS
       (Space.surjectiveMorphismProperty B S hS) z' hzrep :=
@@ -333,7 +334,7 @@ theorem exists_smoothSurjectivePresentation_lift
         inv_hom_id := Functor.Fiber.hom_ext (by simp [yFun]) }
     have hHval : evY.obj H = Functor.Fiber.mk hGbase := by
       apply Subtype.ext
-      show zf.toFunctor.obj ((Over.map Wslice.hom).obj (Over.mk (𝟙 U))) =
+      change zf.toFunctor.obj ((Over.map Wslice.hom).obj (Over.mk (𝟙 U))) =
         zf.toFunctor.obj ((Over.iteratedSliceBackward W).obj z₀.x)
       rw [hxbase]
       exact congrArg zf.toFunctor.obj (show Over.mk (𝟙 U ≫ Wslice.hom) = Wslice from rfl)

@@ -107,13 +107,13 @@ private theorem finrank_tensorPower_one_dualizingSheafOverField_eq_one
     haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
     Module.finrank k
-      (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf Y.ringCatSheaf.2
+      (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf Y.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 1) 0) = 1 := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
   let hω := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
   let S : CohenMacaulayCurveSituation.{u} := ⟨k, Y, Y ↘ Spec (.of k), hdim⟩
   refine (finrank_cohomologyOverField_zero_congr (Y ↘ Spec (.of k))
-    (Stacks.SheafOfModules.Invertible.tensorPowerOneIso Y.presheaf Y.ringCatSheaf.2
+    (Stacks.SheafOfModules.Invertible.tensorPowerOneIso Y.presheaf Y.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))))).trans ?_
   have h := S.finrank_cohomologyOverField_zero_dualizingSheaf_eq_finrank_unit_one
   change Module.finrank k (cohomologyOverField k (Y ↘ Spec (.of k))
@@ -124,19 +124,21 @@ private theorem finrank_tensorPower_one_dualizingSheafOverField_eq_one
 
 /-- Riemann-Roch for `ω_Y^{⊗ 2}`: `h⁰ - h¹ + 3 = 3g`. -/
 private theorem finrank_sub_finrank_tensorPower_two_dualizingSheafOverField
-    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2
+    [SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))] :
     (Module.finrank k (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf
-      Y.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 2) 0) : ℤ) -
+      Y.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 2)
+          0) : ℤ) -
       Module.finrank k (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf
-        Y.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 2) 1) + 3 =
+        Y.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))
+            2) 1) + 3 =
       3 * genus (Y ↘ Spec (.of k)) := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
   let hω := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
-  have := tensorPower_isInvertible Y.presheaf Y.ringCatSheaf.2
+  have := tensorPower_isInvertible Y.presheaf Y.ringCatSheaf.property
     (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 2
   have hrr := finrank_sub_finrank_eq_invertibleCurveDegree_add_genus k (Y ↘ Spec (.of k))
-    hdim.le (tensorPower Y.presheaf Y.ringCatSheaf.2
+    hdim.le (tensorPower Y.presheaf Y.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 2)
   rw [invertibleCurveDegree_tensorPower_eq_mul_of_topologicalKrullDim_le_one k
       (Y ↘ Spec (.of k)) hdim.le _ 2,
@@ -151,19 +153,19 @@ theorem semistableRank_le_finrank (hg : 1 ≤ genus (Y ↘ Spec (.of k))) :
     haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
     semistableRank (genus (Y ↘ Spec (.of k))) ≤ Module.finrank k
-      (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf Y.ringCatSheaf.2
+      (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf Y.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))
           (semistablePower (genus (Y ↘ Spec (.of k))))) 0) := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
   let hω := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
   by_cases h1 : genus (Y ↘ Spec (.of k)) = 1
-  · rw [show semistableRank (genus (Y ↘ Spec (.of k))) = 1 from if_pos h1,
-      show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from if_pos h1]
+  · rw [show semistableRank (genus (Y ↘ Spec (.of k))) = 1 from ite_eq_left h1,
+      show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from ite_eq_left h1]
     exact le_of_eq
       (finrank_tensorPower_one_dualizingSheafOverField_eq_one k hdim hnodal h1).symm
   · rw [show semistableRank (genus (Y ↘ Spec (.of k))) = 3 * genus (Y ↘ Spec (.of k)) - 3
-        from if_neg h1,
-      show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from if_neg h1]
+        from ite_eq_right h1,
+      show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from ite_eq_right h1]
     have := finrank_sub_finrank_tensorPower_two_dualizingSheafOverField k hdim hnodal
     omega
 
@@ -173,21 +175,22 @@ theorem isGeneratedByGlobalSections_of_noRationalTail (hg : 1 ≤ genus (Y ↘ S
     (htail : ∀ C : Y.IdealSheafData, ¬ IsRationalTail k Y C) :
     haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
-    SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.2
+    SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.property
       (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))
         (semistablePower (genus (Y ↘ Spec (.of k))))) := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
   let hω := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
   by_cases h1 : genus (Y ↘ Spec (.of k)) = 1
-  · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from if_pos h1]
+  · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from ite_eq_left h1]
     obtain ⟨φ⟩ := nonempty_dualizingSheafOverField_iso_unit_of_forall_not_isRationalTail hdim
       hnodal htail h1
-    have := AlgebraicGeometry.SheafOfModules.isInvertible_unit Y.presheaf Y.ringCatSheaf.2
-    let e := Stacks.SheafOfModules.Invertible.tensorPowerCongr Y.presheaf Y.ringCatSheaf.2 _ _
-      φ 1 ≪≫ Stacks.SheafOfModules.Invertible.tensorPowerUnitIso Y.presheaf Y.ringCatSheaf.2 1
+    have := AlgebraicGeometry.SheafOfModules.isInvertible_unit Y.presheaf Y.ringCatSheaf.property
+    let e := Stacks.SheafOfModules.Invertible.tensorPowerCongr Y.presheaf
+      Y.ringCatSheaf.property _ _ φ 1 ≪≫
+        Stacks.SheafOfModules.Invertible.tensorPowerUnitIso Y.presheaf Y.ringCatSheaf.property 1
     exact Stacks.SheafOfModules.Intrinsic.isGeneratedByGlobalSections_of_iso e.symm
       ⟨Stacks.AlgebraicGeometry.CoherenceCriteria.unitGeneratingSections⟩
-  · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from if_neg h1]
+  · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from ite_eq_right h1]
     exact
       isGeneratedByGlobalSections_tensorPower_dualizingSheafOverField_of_forall_not_isRationalTail
         hdim hnodal htail (by omega) 2 le_rfl
@@ -200,7 +203,7 @@ theorem finrank_le_semistableRank (hg : 1 ≤ genus (Y ↘ Spec (.of k)))
     haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
     letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
     Module.finrank k (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf
-      Y.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))
+      Y.ringCatSheaf.property (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))
         (semistablePower (genus (Y ↘ Spec (.of k))))) 0) ≤
       semistableRank (genus (Y ↘ Spec (.of k))) := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
@@ -208,13 +211,13 @@ theorem finrank_le_semistableRank (hg : 1 ≤ genus (Y ↘ Spec (.of k)))
   let S : CohenMacaulayCurveSituation.{u} := ⟨k, Y, Y ↘ Spec (.of k), hdim⟩
   have hgen := isGeneratedByGlobalSections_of_noRationalTail k hdim hnodal hg htail
   by_cases h1 : genus (Y ↘ Spec (.of k)) = 1
-  · rw [show semistableRank (genus (Y ↘ Spec (.of k))) = 1 from if_pos h1,
-      show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from if_pos h1]
+  · rw [show semistableRank (genus (Y ↘ Spec (.of k))) = 1 from ite_eq_left h1,
+      show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from ite_eq_left h1]
     exact le_of_eq
       (finrank_tensorPower_one_dualizingSheafOverField_eq_one k hdim hnodal h1)
-  · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from if_neg h1] at hgen ⊢
+  · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from ite_eq_right h1] at hgen ⊢
     rw [show semistableRank (genus (Y ↘ Spec (.of k))) = 3 * genus (Y ↘ Spec (.of k)) - 3
-        from if_neg h1]
+        from ite_eq_right h1]
     obtain ⟨σ⟩ := hgen
     have : IsReduced Y := Stacks.Curves.isReduced_of_hasAtWorstNodalSingularities k Y hnodal
     have hequi : TopologicalSpace.Equidimensional Y :=
@@ -229,8 +232,9 @@ theorem finrank_le_semistableRank (hg : 1 ≤ genus (Y ↘ Spec (.of k)))
     have hH1 := S.isZero_cohomologyOverField_one_dualizingSheafOverField_tensorPower hequi hpos
       (m := 2) le_rfl σ
     have hrr := finrank_sub_finrank_tensorPower_two_dualizingSheafOverField k hdim hnodal
-    have h0 : Module.finrank k (cohomologyOverField k (Y ↘ Spec (.of k)) (tensorPower Y.presheaf
-        Y.ringCatSheaf.2 (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 2) 1) = 0 :=
+    have h0 : Module.finrank k (cohomologyOverField k (Y ↘ Spec (.of k))
+        (tensorPower Y.presheaf Y.ringCatSheaf.property
+          (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) 2) 1) = 0 :=
       have := ModuleCat.subsingleton_of_isZero hH1
       Module.finrank_zero_of_subsingleton
     omega
@@ -241,19 +245,19 @@ positive power of `ω_Y` gives `ω_Y` nonnegative degree on every proper integra
 theorem noRationalTail_of_isGeneratedByGlobalSections
     (h : haveI := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
       letI := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
-      SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.2
+      SheafOfModules.IsGeneratedByGlobalSections (tensorPower Y.presheaf Y.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k)))
           (semistablePower (genus (Y ↘ Spec (.of k)))))) :
     ∀ C : Y.IdealSheafData, ¬ IsRationalTail k Y C := by
   have := connectedSpace_of_isIso_globalSections k (Y ↘ Spec (.of k))
   let hω := isInvertible_dualizingSheafOverField_of_hasAtWorstNodalSingularities k Y hdim hnodal
   obtain ⟨n, hn, hgen⟩ : ∃ n : ℕ, 0 < n ∧ SheafOfModules.IsGeneratedByGlobalSections
-      (tensorPower Y.presheaf Y.ringCatSheaf.2
+      (tensorPower Y.presheaf Y.ringCatSheaf.property
         (Stacks.Duality.dualizingSheafOverField (Y ↘ Spec (.of k))) n) := by
     by_cases h1 : genus (Y ↘ Spec (.of k)) = 1
-    · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from if_pos h1] at h
+    · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 1 from ite_eq_left h1] at h
       exact ⟨1, one_pos, h⟩
-    · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from if_neg h1] at h
+    · rw [show semistablePower (genus (Y ↘ Spec (.of k))) = 2 from ite_eq_right h1] at h
       exact ⟨2, two_pos, h⟩
   intro C hC
   have hneg := invertibleCurveDegree_pullback_dualizingSheafOverField_neg_of_isRationalTail

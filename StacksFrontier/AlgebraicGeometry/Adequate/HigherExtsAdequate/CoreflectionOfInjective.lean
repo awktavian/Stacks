@@ -81,7 +81,8 @@ private lemma moduleExtensionSelfAtBaseEquiv_one :
 /-- Every element of the value at the base algebra of a module-valued functor is the image of
 `1 ⊗ 1` under a morphism out of the module extension of the ring itself. -/
 private lemma exists_app_baseAlgebra_eq
-    (H : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) (y : H.obj (liftedBaseAlgebra.{v} A)) :
+    (H : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
+    (y : H.obj (liftedBaseAlgebra.{v} A)) :
     ∃ η : moduleExtension.{max (u + 1) (v + 1) w, v} A
         (ModuleCat.of A (ULift.{max (u + 1) (v + 1) w} A)) ⟶ H,
       η.app (liftedBaseAlgebra.{v} A)
@@ -90,13 +91,13 @@ private lemma exists_app_baseAlgebra_eq
     (moduleExtensionSelfAtBaseEquiv.{u, v, w} A).toLinearMap)
   refine ⟨homOfAppBase ψ, ?_⟩
   rw [homOfAppBase_app_baseAlgebra]
-  show (LinearMap.toSpanSingleton _ _ y) (moduleExtensionSelfAtBaseEquiv.{u, v, w} A _) = y
+  change (LinearMap.toSpanSingleton _ _ y) (moduleExtensionSelfAtBaseEquiv.{u, v, w} A _) = y
   rw [moduleExtensionSelfAtBaseEquiv_one, LinearMap.toSpanSingleton_apply, one_smul]
 
 /-- A morphism out of the module extension of the ring itself vanishes as soon as it kills
 `1 ⊗ 1` at the base algebra. -/
 private lemma eq_zero_of_app_baseAlgebra_one
-    {H : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A}
+    {H : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)}
     (η : moduleExtension.{max (u + 1) (v + 1) w, v} A
         (ModuleCat.of A (ULift.{max (u + 1) (v + 1) w} A)) ⟶ H)
     (hη : η.app (liftedBaseAlgebra.{v} A)
@@ -109,14 +110,14 @@ private lemma eq_zero_of_app_baseAlgebra_one
       ((1 : ULift.{v} A) ⊗ₜ[A] (1 : ULift.{max (u + 1) (v + 1) w} A)) := by
     apply (moduleExtensionSelfAtBaseEquiv.{u, v, w} A).injective
     rw [map_smul, moduleExtensionSelfAtBaseEquiv_one, smul_eq_mul, mul_one]
-  show η.app (liftedBaseAlgebra.{v} A) z = 0
+  change η.app (liftedBaseAlgebra.{v} A) z = 0
   rw [hz, map_smul, hη, smul_zero]
 
 /-- **The counit of the coreflection is bijective at the base algebra.** For every
 module-valued functor `G`, the counit `Q(G) ⟶ G` is a bijection `Q(G)(A) ≅ G(A)`: the functor
 `B ↦ B` is adequate and corepresents evaluation at `A`. -/
 public theorem bijective_counit_app_baseAlgebra
-    (G : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) :
+    (G : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)) :
     Function.Bijective (((adequateCoreflectionAdjunction.{u, v, w} A).counit.app G).app
       (liftedBaseAlgebra.{v} A)) := by
   let adj := adequateCoreflectionAdjunction.{u, v, w} A
@@ -130,7 +131,7 @@ public theorem bijective_counit_app_baseAlgebra
     have h1 : η ≫ adj.counit.app G = 0 := by
       refine eq_zero_of_app_baseAlgebra_one.{u, v, w} A _ ?_
       rw [PresheafOfModules.comp_app]
-      show (adj.counit.app G).app _ (η.app _ _) = 0
+      change (adj.counit.app G).app _ (η.app _ _) = 0
       rw [hη, hx]
     have h2 : (ObjectProperty.homMk η : O' ⟶ (adequateCoreflection.{u, v, w} A).obj G) = 0 := by
       apply (adj.homEquiv O' G).symm.injective
@@ -154,7 +155,7 @@ injective object `I` of the module-valued functors, `Q(I)` is the extension of s
 pure injective `A`-module `E`, and the composite `E̲ ≅ Q(I) ⟶ I` with the counit is bijective at
 the base algebra; so `E ≅ I(A)` and `Q(I) ≅ (I(A))̲`. -/
 public theorem exists_moduleExtension_iso_adequateCoreflection_of_injective
-    (I : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) [Injective I] :
+    (I : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)) [Injective I] :
     ∃ (E : ModuleCat.{max (u + 1) (v + 1) w} A)
       (e : moduleExtension.{max (u + 1) (v + 1) w, v} A E ≅
         ((adequateCoreflection.{u, v, w} A).obj I).obj),
@@ -176,7 +177,8 @@ public theorem exists_moduleExtension_iso_adequateCoreflection_of_injective
 
 /-- Evaluation at the base algebra, as a functor to `A`-modules. -/
 public noncomputable def baseEvaluation :
-    ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A ⥤ ModuleCat.{max (u + 1) (v + 1) w} A :=
+    PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v}
+        A) ⥤ ModuleCat.{max (u + 1) (v + 1) w} A :=
   PresheafOfModules.evaluation (algebraRingDiagram.{v} A) (liftedBaseAlgebra.{v} A) ⋙
     ModuleCat.restrictScalars (algebraMap A (liftedBaseAlgebra.{v} A).unop.unop)
 
@@ -189,7 +191,7 @@ public instance additive_baseEvaluation : (baseEvaluation.{u, v, w} A).Additive 
 the identification of `M̲(A)` with the extension of scalars of `M` and the extension-restriction
 adjunction of modules. -/
 public noncomputable def moduleExtensionHomEquiv (M : ModuleCat.{max (u + 1) (v + 1) w} A)
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) :
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)) :
     ((moduleExtensionFunctor.{max (u + 1) (v + 1) w, v} A).obj M ⟶ F) ≃
       (M ⟶ (baseEvaluation.{u, v, w} A).obj F) :=
   (Equiv.ofBijective _ (bijective_app_baseAlgebra.{v, u, max (u + 1) (v + 1) w} M F)).trans
@@ -200,7 +202,7 @@ public noncomputable def moduleExtensionHomEquiv (M : ModuleCat.{max (u + 1) (v 
           (F.obj (liftedBaseAlgebra.{v} A))))
 
 public lemma moduleExtensionHomEquiv_apply (M : ModuleCat.{max (u + 1) (v + 1) w} A)
-    (F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A)
+    (F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A))
     (η : (moduleExtensionFunctor.{max (u + 1) (v + 1) w, v} A).obj M ⟶ F) (m : M) :
     moduleExtensionHomEquiv.{u, v, w} A M F η m =
       η.app (liftedBaseAlgebra.{v} A) ((1 : ULift.{v} A) ⊗ₜ[A] m) :=
@@ -225,7 +227,8 @@ public noncomputable def moduleExtensionAdjunction :
 /-- The counit `(F(A))̲ ⟶ F` of the adjunction is an isomorphism at every functor isomorphic to
 an extended module. -/
 public lemma isIso_moduleExtensionAdjunction_counit_app
-    {F : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A} {E : ModuleCat.{max (u + 1) (v + 1) w} A}
+    {F : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)}
+    {E : ModuleCat.{max (u + 1) (v + 1) w} A}
     (e : (moduleExtensionFunctor.{max (u + 1) (v + 1) w, v} A).obj E ≅ F) :
     IsIso ((moduleExtensionAdjunction.{u, v, w} A).counit.app F) := by
   have h := (moduleExtensionAdjunction.{u, v, w} A).counit.naturality e.hom
@@ -263,7 +266,7 @@ public noncomputable def moduleExtensionToAdequateCoreflection :
 
 /-- At an injective functor `I` the comparison `(I(A))̲ ⟶ Q(I)` is an isomorphism. -/
 public instance isIso_moduleExtensionToAdequateCoreflection_app
-    (I : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A) [Injective I] :
+    (I : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)) [Injective I] :
     IsIso ((moduleExtensionToAdequateCoreflection.{u, v, w} A).app I) := by
   obtain ⟨E, e, -, -⟩ := exists_moduleExtension_iso_adequateCoreflection_of_injective.{u, v, w} A I
   have := isIso_moduleExtensionAdjunction_counit_app.{u, v, w} A e
@@ -274,7 +277,8 @@ public instance isIso_moduleExtensionToAdequateCoreflection_app
 an injective resolution `G ⟶ I ⁎` of a module-valued functor, the complex `Q(I ⁎)` is
 isomorphic to the complex of extended modules `B ↦ B ⊗[A] I ⁎(A)`. -/
 public noncomputable def coreflectionComplexIso
-    {G : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A} (R : InjectiveResolution G) :
+    {G : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)}
+    (R : InjectiveResolution G) :
     ((baseEvaluation.{u, v, w} A ⋙ moduleExtensionFunctor.{max (u + 1) (v + 1) w, v} A
       ).mapHomologicalComplex (ComplexShape.up ℕ)).obj R.cocomplex ≅
       ((adequateCoreflection.{u, v, w} A ⋙ (adequate.{u, v, max (u + 1) (v + 1) w} A).ι
@@ -294,7 +298,8 @@ public noncomputable def coreflectionComplexIso
 functors, viewed as a module-valued functor, is the `n`-th cohomology of the complex of extended
 modules `B ↦ B ⊗[A] I ⁎(A)`. -/
 public noncomputable def rightDerivedAdequateCoreflectionIso
-    {G : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A} (R : InjectiveResolution G) (n : ℕ) :
+    {G : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)}
+    (R : InjectiveResolution G) (n : ℕ) :
     (adequate.{u, v, max (u + 1) (v + 1) w} A).ι.obj
         (((adequateCoreflection.{u, v, w} A).rightDerived n).obj G) ≅
       (((baseEvaluation.{u, v, w} A ⋙ moduleExtensionFunctor.{max (u + 1) (v + 1) w, v} A
@@ -312,7 +317,8 @@ public noncomputable def rightDerivedAdequateCoreflectionIso
 the `n`-th cohomology of the complex of `B`-modules `B ⊗[A] I ⁎(A)`, the values at `B` of the
 extended modules of `I ⁎(A)`. -/
 public noncomputable def rightDerivedAdequateCoreflectionEvaluationIso
-    {G : ModuleValuedFunctor.{max (u + 1) (v + 1) w, v} A} (R : InjectiveResolution G) (n : ℕ)
+    {G : PresheafOfModules.{max (u + 1) (v + 1) w} (algebraRingDiagram.{v} A)}
+    (R : InjectiveResolution G) (n : ℕ)
     (X : ((CommAlgCat.{max u v} A)ᵒᵖ)ᵒᵖ) :
     ((adequate.{u, v, max (u + 1) (v + 1) w} A).ι.obj
         (((adequateCoreflection.{u, v, w} A).rightDerived n).obj G)).obj X ≅

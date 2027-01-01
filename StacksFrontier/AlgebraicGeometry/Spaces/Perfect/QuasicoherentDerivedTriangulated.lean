@@ -29,6 +29,9 @@ from Descent, Proposition 03DW.
 * [Stacks Project, Tag 03DW](https://stacks.math.columbia.edu/tag/03DW)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory
@@ -39,11 +42,6 @@ namespace AlgebraicGeometry.Space
 
 attribute [local instance] HasDerivedCategory.standard
 
--- A universe-polymorphic `Abelian` instance for sheaves of modules, in scope through the
--- import of the uniform form of Stacks 03DW, leaves the universe of the derived category
--- undetermined; the statements below are about the instance at the universe of the schemes.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- **`D_QCoh(𝒪_X)` is a strictly full saturated triangulated subcategory of `D(𝒪_X)`**, for every
@@ -53,17 +51,19 @@ theorem qcohDerivedProp_isTriangulated_saturated (X : AlgebraicSpaces B S hS) :
     (qcohDerivedProp B S hS X).IsClosedUnderIsomorphisms ∧
       (qcohDerivedProp B S hS X).IsTriangulated ∧
       (qcohDerivedProp B S hS X).IsStableUnderRetracts :=
-  quasicoherentDerivedCategory_isTriangulated_saturated_of_h03DW B S hS X.1 X.2
+  quasicoherentDerivedCategory_isTriangulated_saturated_of_h03DW B S hS X.obj X.property
     (fun q hq hk W hW =>
       surjective_val_app_of_epi_of_kernel_isCartesian_unconditional B S hS X q hq hk W hW)
 
 /-- `D_QCoh(𝒪_X)` is a triangulated subcategory of `D(𝒪_X)`. -/
-instance qcohDerivedProp_isTriangulated (X : AlgebraicSpaces B S hS) :
+theorem qcohDerivedProp_isTriangulated (X : AlgebraicSpaces B S hS) :
     (qcohDerivedProp B S hS X).IsTriangulated :=
   (qcohDerivedProp_isTriangulated_saturated B S hS X).2.1
 
+attribute [local instance] AlgebraicGeometry.Space.qcohDerivedProp_isTriangulated
+
 /-- `D_QCoh(𝒪_X)` is closed under isomorphisms in `D(𝒪_X)`. -/
-instance qcohDerivedProp_isClosedUnderIsomorphisms (X : AlgebraicSpaces B S hS) :
+theorem qcohDerivedProp_isClosedUnderIsomorphisms (X : AlgebraicSpaces B S hS) :
     (qcohDerivedProp B S hS X).IsClosedUnderIsomorphisms :=
   (qcohDerivedProp_isTriangulated_saturated B S hS X).1
 

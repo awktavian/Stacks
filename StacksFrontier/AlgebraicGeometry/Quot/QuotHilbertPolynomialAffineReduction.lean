@@ -38,17 +38,15 @@ proper over them is an algebraic space proper over `B`
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 universe u
 
 namespace AlgebraicGeometry.Space.QuotSituation
 
 variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} (D : QuotSituation B S hS)
-  (L : Modules.{u, u} B S hS D.X.1 D.X.2)
-  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.1)
+  (L : Modules.{u, u} B S hS D.X.obj D.X.property)
+  [hL : Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS D.X.obj)
     ((Stacks.SheafOfModules.Tensor.ringSheaf
-      (smallEtaleRingedSite B S hS D.X.1 D.X.2).O)).property L]
+      (smallEtaleRingedSite B S hS D.X.obj D.X.property).O)).property L]
   (P : ℤ → ℤ)
 
 /-- **The reduction of Stacks 0DPB and 0DPC to affine bases.**  `Quot^{P, L}_{F/X/B}` is an

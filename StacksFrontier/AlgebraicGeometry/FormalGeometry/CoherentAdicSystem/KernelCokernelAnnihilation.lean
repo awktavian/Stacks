@@ -81,10 +81,10 @@ public theorem idealPowerMultiple_eq_bot_of_mono (I : X.IdealSheafData) {M N : X
     (f : M ⟶ N) [Mono f] (n : ℕ) (h : idealPowerMultiple I n N = ⊥) :
     idealPowerMultiple I n M = ⊥ := by
   refine idealPowerMultiple_eq_bot_of_affine_sections_annihilated fun V a ha x => ?_
-  let E : X.Modules ⥤ ModuleCat.{u} Γ(X, V.1) :=
-    _root_.SheafOfModules.evaluation X.ringCatSheaf (op V.1)
+  let E : X.Modules ⥤ ModuleCat.{u} Γ(X, V.val) :=
+    _root_.SheafOfModules.evaluation X.ringCatSheaf (op V.val)
   have : PreservesFiniteLimits E :=
-    _root_.SheafOfModules.Finite.evaluationPreservesFiniteLimits X.ringCatSheaf (op V.1)
+    _root_.SheafOfModules.Finite.evaluationPreservesFiniteLimits X.ringCatSheaf (op V.val)
   have hinj : Function.Injective (E.map f).hom :=
     (ModuleCat.mono_iff_injective _).mp (E.map_mono f)
   refine hinj ?_

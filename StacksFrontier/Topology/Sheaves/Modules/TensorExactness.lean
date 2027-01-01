@@ -5,6 +5,7 @@ public import StacksCore.LinearAlgebra.TensorProduct.RightExactness
 public import StacksFrontier.Topology.Sheaves.Modules.Exactness
 public import StacksFrontier.Algebra.Category.ModuleCat.Sheaf.TensorStalkRingedSpace
 import StacksCore.Tactic.StacksAttribute
+public import Mathlib.Algebra.Homology.ShortComplex.Ab
 
 /-!
 # Right exactness of tensor products of modules on a ringed space
@@ -46,9 +47,6 @@ universe u
 namespace AlgebraicGeometry.SheafOfModules
 
 open Stacks.SheafOfModules.TensorStalkRingedSpace
-
-attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.sheafTensor
-  PresheafOfModules.tensorObj TopCat.Presheaf.IsSheaf
 
 variable {X : AlgebraicGeometry.RingedSpace.{u, u}}
 

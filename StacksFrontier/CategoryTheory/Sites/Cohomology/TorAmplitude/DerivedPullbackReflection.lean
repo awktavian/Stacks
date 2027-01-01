@@ -69,7 +69,7 @@ universe u
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]
@@ -78,12 +78,12 @@ variable {X Y : RingedTopos.{u, u, u}}
   [Y.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} X.O).obj M).Additive]
-  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} X.toRingedSite) ℤ),
+  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} X) ℤ),
     HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor X.O)
       (ComplexShape.up ℤ)]
   [(Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).Additive]
   [∀ M, ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u} Y.O).obj M).Additive]
-  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} Y.toRingedSite) ℤ),
+  [∀ (K L : CochainComplex (RingedSite.Modules.{u, u, u} Y) ℤ),
     HomologicalComplex.HasMapBifunctor K L (Stacks.SheafOfModules.Tensor.sheafTensor Y.O)
       (ComplexShape.up ℤ)]
   (f : RingedToposSiteHom X Y) (hmos : f.u.IsMorphismOfSites Y.J X.J)
@@ -99,10 +99,10 @@ degreewise pullback `f^*` of sheaves of modules along `f` reflects the zero obje
 has Tor amplitude in `[a, b]` for a derived tensor product datum `T'` on the source, then `E` has
 Tor amplitude in `[a, b]` for *any* derived tensor product datum `T` on the target. -/
 theorem hasTorAmplitude_of_hasTorAmplitude_derivedPullback
-    (hzero : ∀ M : RingedSite.Modules.{u, u, u} Y.toRingedSite,
+    (hzero : ∀ M : RingedSite.Modules.{u, u, u} Y,
       IsZero (f.pullbackTopos.obj M) → IsZero M)
-    (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
-    (E : RingedSite.DerivedModules Y.toRingedSite) (a b : ℤ)
+    (T : DerivedTensorProduct Y) (T' : DerivedTensorProduct X)
+    (E : RingedSite.DerivedModules Y) (a b : ℤ)
     (hamp : HasTorAmplitude T' ((derivedPullback f).obj E) a b) :
     HasTorAmplitude T E a b := by
   intro F i hi
@@ -117,10 +117,10 @@ theorem hasTorAmplitude_of_hasTorAmplitude_derivedPullback
   have eE : DerivedCategory.Q.obj K ≅ E :=
     asIso (DerivedCategory.Q.map g) ≪≫ DerivedCategory.Q.objObjPreimageIso E
   have eF : DerivedCategory.Q.obj L ≅
-      (DerivedCategory.singleFunctor (RingedSite.Modules Y.toRingedSite) 0).obj F :=
+      (DerivedCategory.singleFunctor (RingedSite.Modules Y) 0).obj F :=
     asIso (DerivedCategory.Q.map p)
   have eA : (T.tensor.obj E).obj
-        ((DerivedCategory.singleFunctor (RingedSite.Modules Y.toRingedSite) 0).obj F) ≅
+        ((DerivedCategory.singleFunctor (RingedSite.Modules Y) 0).obj F) ≅
       DerivedCategory.Q.obj
         (((Stacks.SheafOfModules.Tensor.tensorComplex Y.O).obj K).obj L) :=
     ((T.tensor.mapIso eE).app _).symm ≪≫
@@ -138,15 +138,15 @@ theorem hasTorAmplitude_of_hasTorAmplitude_derivedPullback
       (derivedPullbackObjIso f (DerivedCategory.Q.obj K)).symm ≪≫
       (derivedPullback f).mapIso eE
   have eF' : DerivedCategory.Q.obj ((pullbackComplex f).obj L) ≅
-      (DerivedCategory.singleFunctor (RingedSite.Modules X.toRingedSite) 0).obj
+      (DerivedCategory.singleFunctor (RingedSite.Modules X) 0).obj
         (f.pullbackTopos.obj F) :=
     ((f.pullbackTopos.mapDerivedCategoryFactors).app L).symm ≪≫
       (derivedPullbackObjIso f (DerivedCategory.Q.obj L)).symm ≪≫
       (derivedPullback f).mapIso eF ≪≫ derivedPullbackSingleFunctorObjIso f F
   have eBig : (derivedPullback f).obj ((T.tensor.obj E).obj
-        ((DerivedCategory.singleFunctor (RingedSite.Modules Y.toRingedSite) 0).obj F)) ≅
+        ((DerivedCategory.singleFunctor (RingedSite.Modules Y) 0).obj F)) ≅
       (T'.tensor.obj ((derivedPullback f).obj E)).obj
-        ((DerivedCategory.singleFunctor (RingedSite.Modules X.toRingedSite) 0).obj
+        ((DerivedCategory.singleFunctor (RingedSite.Modules X) 0).obj
           (f.pullbackTopos.obj F)) :=
     (derivedPullback f).mapIso eA ≪≫
       derivedPullbackObjIso f _ ≪≫
@@ -157,18 +157,18 @@ theorem hasTorAmplitude_of_hasTorAmplitude_derivedPullback
       (T'.tensor.mapIso eE').app _ ≪≫
       (T'.tensor.obj ((derivedPullback f).obj E)).mapIso eF'
   refine hzero _ (IsZero.of_iso ?_ (derivedPullbackHomologyObjIso f ((T.tensor.obj E).obj
-    ((DerivedCategory.singleFunctor (RingedSite.Modules Y.toRingedSite) 0).obj F)) i).symm)
+    ((DerivedCategory.singleFunctor (RingedSite.Modules Y) 0).obj F)) i).symm)
   exact (hamp (f.pullbackTopos.obj F) i hi).of_iso
-    ((DerivedCategory.homologyFunctor (RingedSite.Modules X.toRingedSite) i).mapIso eBig)
+    ((DerivedCategory.homologyFunctor (RingedSite.Modules X) i).mapIso eBig)
 
 include hmos in
 /-- Finite Tor dimension descends along an exact, zero-reflecting pullback: the interval in which
 `Lf^* E` has Tor amplitude is one in which `E` has it. -/
 theorem hasFiniteTorDimension_of_hasFiniteTorDimension_derivedPullback
-    (hzero : ∀ M : RingedSite.Modules.{u, u, u} Y.toRingedSite,
+    (hzero : ∀ M : RingedSite.Modules.{u, u, u} Y,
       IsZero (f.pullbackTopos.obj M) → IsZero M)
-    (T : DerivedTensorProduct Y.toRingedSite) (T' : DerivedTensorProduct X.toRingedSite)
-    (E : RingedSite.DerivedModules Y.toRingedSite)
+    (T : DerivedTensorProduct Y) (T' : DerivedTensorProduct X)
+    (E : RingedSite.DerivedModules Y)
     (h : HasFiniteTorDimension T' ((derivedPullback f).obj E)) :
     HasFiniteTorDimension T E := by
   obtain ⟨a, b, hamp⟩ := h

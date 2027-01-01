@@ -62,13 +62,13 @@ theorem small_val_obj_of_isFiniteType (M : _root_.SheafOfModules.{m} R)
   let e := equivSmallModel.{z} C
   let P : SmallModel.{z} C → Prop := fun W =>
     ∃ (n : ℕ) (s : Fin n → M.val.obj (op (e.inverse.obj W))), PresheafOfModules.Generates J M.val s
-  let n : ∀ W : {W // P W}, ℕ := fun W => W.2.choose
-  let s : ∀ W : {W // P W}, Fin (n W) → M.val.obj (op (e.inverse.obj W.1)) :=
-    fun W => W.2.choose_spec.choose
+  let n : ∀ W : {W // P W}, ℕ := fun W => W.property.choose
+  let s : ∀ W : {W // P W}, Fin (n W) → M.val.obj (op (e.inverse.obj W.val)) :=
+    fun W => W.property.choose_spec.choose
   have hs : ∀ W : {W // P W}, PresheafOfModules.Generates J M.val (s W) :=
-    fun W => W.2.choose_spec.choose_spec
+    fun W => W.property.choose_spec.choose_spec
   let ι : Cᵒᵖ → Type _ := fun Y =>
-    Σ W : {W // P W}, (Y.unop ⟶ e.inverse.obj W.1) × (Fin (n W) → R.obj.obj Y)
+    Σ W : {W // P W}, (Y.unop ⟶ e.inverse.obj W.val) × (Fin (n W) → R.obj.obj Y)
   let φ : ∀ Y : Cᵒᵖ, ι Y → M.val.obj Y := fun Y x =>
     ∑ i, x.2.2 i • M.val.restrictₛₗ x.2.1.op (s x.1 i)
   let G : Subfunctor (M.val.presheaf ⋙ forget _) :=

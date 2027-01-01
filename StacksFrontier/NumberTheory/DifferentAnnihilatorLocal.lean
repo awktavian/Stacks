@@ -172,7 +172,7 @@ theorem annihilator_map_atPrime_of_conductor_not_le
   have hlocq : IsLocalization q.primeCompl BP := by
     rw [_root_.isLocalization_iff]
     refine ⟨fun s ↦ ?_, fun z ↦ ?_, fun {a b} h ↦ ?_⟩
-    · have hs : algebraMap Rx (𝓞 L) (s : Rx) ∉ P := s.2
+    · have hs : algebraMap Rx (𝓞 L) (s : Rx) ∉ P := s.property
       exact IsLocalization.map_units BP (⟨algebraMap Rx (𝓞 L) (s : Rx), hs⟩ : P.primeCompl)
     · obtain ⟨⟨b, s⟩, hbs⟩ := IsLocalization.surj P.primeCompl z
       have hyb : y * b ∈ Rx := mem_conductor_iff.mp hyC b
@@ -183,7 +183,7 @@ theorem annihilator_map_atPrime_of_conductor_not_le
         have hmem' : y * (s : 𝓞 L) ∈ P := hmem
         rcases Ideal.IsPrime.mem_or_mem ‹P.IsPrime› hmem' with h | h
         · exact hyP h
-        · exact s.2 h
+        · exact s.property h
       refine ⟨(⟨y * b, hyb⟩, ⟨⟨y * (s : 𝓞 L), hys⟩, hysq⟩), ?_⟩
       change z * algebraMap (𝓞 L) BP (y * (s : 𝓞 L)) = algebraMap (𝓞 L) BP (y * b)
       rw [map_mul, map_mul,

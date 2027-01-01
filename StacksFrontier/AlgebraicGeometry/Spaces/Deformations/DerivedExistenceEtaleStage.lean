@@ -20,19 +20,21 @@ presentation over `Spec A` when it is quasi-compact and quasi-separated.
 
 ## Main definitions
 
-* `DerivedExistenceSystem.etaleStage`: the space `Uₙ = Xₙ ×_X U`.
-* `DerivedExistenceSystem.etaleStageToStage`, `DerivedExistenceSystem.etaleStageToSpace`,
-  `DerivedExistenceSystem.etaleStageBaseProjection`: its projections to `Xₙ`, to `U` and to
+* `SeparatedDerivedExistenceSystem.etaleStage`: the space `Uₙ = Xₙ ×_X U`.
+* `SeparatedDerivedExistenceSystem.etaleStageToStage`,
+  `SeparatedDerivedExistenceSystem.etaleStageToSpace`,
+  `SeparatedDerivedExistenceSystem.etaleStageBaseProjection`: its projections to `Xₙ`, to `U` and to
   `Spec Aₙ`.
 
 ## Main results
 
-* `DerivedExistenceSystem.isPullback_etaleStage`: `Uₙ` is the fibre product `Xₙ ×_X U`.
-* `DerivedExistenceSystem.isPullback_etaleStage_base`: `Uₙ` is also the fibre product
+* `SeparatedDerivedExistenceSystem.isPullback_etaleStage`: `Uₙ` is the fibre product `Xₙ ×_X U`.
+* `SeparatedDerivedExistenceSystem.isPullback_etaleStage_base`: `Uₙ` is also the fibre product
   `U ×_{Spec A} Spec Aₙ`.
-* `DerivedExistenceSystem.isEtale_etaleStageToStage`: `Uₙ ⟶ Xₙ` is étale.
-* `DerivedExistenceSystem.isFlat_structure_of_isEtale` and
-  `DerivedExistenceSystem.isFinitePresentation_structure_of_isEtale`: `U` is flat over `Spec A`,
+* `SeparatedDerivedExistenceSystem.isEtale_etaleStageToStage`: `Uₙ ⟶ Xₙ` is étale.
+* `SeparatedDerivedExistenceSystem.isFlat_structure_of_isEtale` and
+  `SeparatedDerivedExistenceSystem.isFinitePresentation_structure_of_isEtale`: `U` is flat over
+  `Spec A`,
   and of finite presentation over `Spec A` when it is quasi-compact and quasi-separated.
 
 ## References
@@ -49,9 +51,9 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
-namespace DerivedExistenceSystem
+namespace SeparatedDerivedExistenceSystem
 
-variable (D : DerivedExistenceSystem.{u})
+variable (D : SeparatedDerivedExistenceSystem.{u})
   {U : AlgebraicSpaces D.B (limitBase D.system) D.containsLimitBase} (j : U ⟶ D.X.left)
 
 /-- The `n`-th infinitesimal stage `Uₙ = Xₙ ×_X U` of a space `U` over `X`. -/
@@ -62,13 +64,17 @@ abbrev etaleStage (n : ℕ) : AlgebraicSpaces D.B (limitBase D.system) D.contain
 /-- The projection `Uₙ ⟶ Xₙ`. -/
 abbrev etaleStageToStage (n : ℕ) :
     D.etaleStage j n ⟶ spaceAt D.system D.B D.containsLimitBase D.containsBaseAt D.X n :=
-  ObjectProperty.homMk (pullback.fst
-    (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom j.hom)
+  ObjectProperty.homMk (@pullback.fst _ _ _ _ _
+    (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom j.hom
+    ((inferInstance : HasPullbacks
+      ((BigFppfOver D.B (limitBase D.system) D.containsLimitBase)ᵒᵖ ⥤ Type u)).has_limit _))
 
 /-- The projection `Uₙ ⟶ U`. -/
 abbrev etaleStageToSpace (n : ℕ) : D.etaleStage j n ⟶ U :=
-  ObjectProperty.homMk (pullback.snd
-    (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom j.hom)
+  ObjectProperty.homMk (@pullback.snd _ _ _ _ _
+    (spaceProjection D.system D.B D.containsLimitBase D.containsBaseAt D.X n).hom j.hom
+    ((inferInstance : HasPullbacks
+      ((BigFppfOver D.B (limitBase D.system) D.containsLimitBase)ᵒᵖ ⥤ Type u)).has_limit _))
 
 /-- The structure morphism `Uₙ ⟶ Spec Aₙ`, through `Xₙ`. -/
 abbrev etaleStageBaseProjection (n : ℕ) :
@@ -103,8 +109,8 @@ theorem isEtale_etaleStageToStage
 theorem isFlat_structure_of_isEtale
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom) :
     IsFlat D.B (limitBase D.system) D.containsLimitBase (j ≫ D.X.hom).hom :=
-  isFlat_comp D.B (limitBase D.system) D.containsLimitBase U.2 D.X.left.2
-    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2 j.hom D.X.hom.hom
+  isFlat_comp D.B (limitBase D.system) D.containsLimitBase U.property D.X.left.property
+    (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property j.hom D.X.hom.hom
     (isFlat_of_isEtale D.B (limitBase D.system) D.containsLimitBase hj) D.flat
 
 /-- If `U` is étale over `X`, then `U` is locally of finite presentation over `Spec A`. -/
@@ -112,8 +118,9 @@ theorem isLocallyOfFinitePresentation_structure_of_isEtale
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom) :
     IsLocallyOfFinitePresentation D.B (limitBase D.system) D.containsLimitBase
       (j ≫ D.X.hom).hom :=
-  isLocallyOfFinitePresentation_comp D.B (limitBase D.system) D.containsLimitBase U.2
-    D.X.left.2 (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2 j.hom D.X.hom.hom
+  isLocallyOfFinitePresentation_comp D.B (limitBase D.system) D.containsLimitBase U.property
+    D.X.left.property (schemeSpace
+        (limitBaseObject D.system D.B D.containsLimitBase)).property j.hom D.X.hom.hom
     (isLocallyOfFinitePresentation_of_isEtale D.B (limitBase D.system) D.containsLimitBase hj)
     D.finitePresentation.1
 
@@ -121,7 +128,7 @@ theorem isLocallyOfFinitePresentation_structure_of_isEtale
 theorem isAbsolutelyQuasiSeparated_limitBase :
     IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
       (BigFppfSite.contains_terminal D.B)
-      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).1 :=
+      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).obj :=
   have : IsAffine ((BigFppfOver.toScheme D.B (limitBase D.system) D.containsLimitBase).obj
       (limitBaseObject D.system D.B D.containsLimitBase)) :=
     inferInstanceAs (IsAffine (limitBase D.system))
@@ -132,19 +139,19 @@ theorem isAbsolutelyQuasiSeparated_limitBase :
 /-- A quasi-compact quasi-separated `U` étale over `X` is of finite presentation over `Spec A`. -/
 theorem isFinitePresentation_structure_of_isEtale
     (hj : IsEtale D.B (limitBase D.system) D.containsLimitBase j.hom)
-    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.1)
+    (hUqc : IsQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase U.obj)
     (hUqs : IsAbsolutelyQuasiSeparated D.B (limitBase D.system) D.containsLimitBase
-      (BigFppfSite.contains_terminal D.B) U.1) :
+      (BigFppfSite.contains_terminal D.B) U.obj) :
     IsFinitePresentation D.B (limitBase D.system) D.containsLimitBase (j ≫ D.X.hom).hom :=
   ⟨D.isLocallyOfFinitePresentation_structure_of_isEtale hj,
     isQuasiCompact_of_isQuasiCompactSpace D.B (limitBase D.system) D.containsLimitBase
       (BigFppfSite.contains_terminal D.B)
-      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).2
+      (schemeSpace (limitBaseObject D.system D.B D.containsLimitBase)).property
       D.isAbsolutelyQuasiSeparated_limitBase hUqc _,
     isQuasiSeparated_of_isAbsolutelyQuasiSeparated_source D.B (limitBase D.system)
-      D.containsLimitBase (BigFppfSite.contains_terminal D.B) U.2 hUqs _⟩
+      D.containsLimitBase (BigFppfSite.contains_terminal D.B) U.property hUqs _⟩
 
-end DerivedExistenceSystem
+end SeparatedDerivedExistenceSystem
 
 end AlgebraicGeometry.Space
 

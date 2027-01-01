@@ -78,8 +78,11 @@ representable underlying morphism preserves monomorphisms, being left exact. -/
 theorem preservesMonomorphisms_smallEtaleAbelianInverseImage (i : Z ⟶ X)
     (hr : yoneda.relativelyRepresentable i.hom) :
     (smallEtaleAbelianInverseImage B S hS i hr).PreservesMonomorphisms :=
-  have := preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS i hr
-  inferInstance
+  have : PreservesFiniteLimits (smallEtaleAbelianInverseImage B S hS i hr) :=
+    preservesFiniteLimits_smallEtaleAbelianInverseImage B S hS i hr
+  have : PreservesLimitsOfShape WalkingCospan (smallEtaleAbelianInverseImage B S hS i hr) :=
+    PreservesFiniteLimits.preservesFiniteLimits WalkingCospan
+  preservesMonomorphisms_of_preservesLimitsOfShape _
 
 /-- **Stacks 015Z for the small étale direct image.** The direct image of abelian sheaves along
 a morphism of algebraic spaces with representable underlying morphism carries injective abelian
@@ -96,7 +99,7 @@ theorem preservesInjectiveObjects_smallEtaleAbelianPushforward (i : Z ⟶ X)
 with representable underlying morphism is an injective abelian sheaf. -/
 theorem injective_smallEtaleAbelianPushforward_obj (i : Z ⟶ X)
     (hr : yoneda.relativelyRepresentable i.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1}) [Injective G] :
+    (G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1}) [Injective G] :
     Injective ((smallEtaleAbelianPushforward.{u + 1} B S hS i hr).obj G) :=
   have := preservesInjectiveObjects_smallEtaleAbelianPushforward B S hS i hr
   Functor.injective_obj_of_injective _ inferInstance
@@ -111,7 +114,7 @@ functors of an additive functor vanish on an injective object. -/
 @[stacks 0A4N]
 theorem isZero_rightDerivedPlus_sectionsWithSupportInClosedSubspace (i : Z ⟶ X)
     (hi : IsClosedImmersion B S hS i.hom)
-    (G : Sheaf (SmallEtale.topology B S hS Z.1) AddCommGrpCat.{u + 1}) [Injective G]
+    (G : Sheaf (SmallEtale.topology B S hS Z.obj) AddCommGrpCat.{u + 1}) [Injective G]
     (p : ℤ) (hp : 0 < p) :
     IsZero (((sectionsWithSupportInClosedSubspace B S hS i hi).rightDerivedPlus p).obj
       ((smallEtaleAbelianPushforward.{u + 1} B S hS i hi.rep).obj G)) :=

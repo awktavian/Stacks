@@ -108,7 +108,7 @@ theorem exists_mem_pullback_iso_free_of_fromSpecStalk {X Y : Scheme.{u}} (f : X 
   let c := specStalkCone Y s
   let hc : IsLimit c := isLimitSpecStalkCone Y s
   let W₀ : AffineOpenNhds Y s := Classical.arbitrary _
-  let ιW : D.obj W₀ ⟶ Y := Scheme.Opens.ι (X := Y) W₀.obj.1
+  let ιW : D.obj W₀ ⟶ Y := Scheme.Opens.ι (X := Y) W₀.obj.val
   let X₀ : Over (D.obj W₀) := Over.mk (pullback.snd f ιW)
   have : CompactSpace X₀.left := QuasiCompact.compactSpace_of_compactSpace (pullback.snd f ιW)
   have : QuasiSeparatedSpace X₀.left := quasiSeparatedSpace_of_quasiSeparated (pullback.snd f ιW)
@@ -139,11 +139,11 @@ theorem exists_mem_pullback_iso_free_of_fromSpecStalk {X Y : Scheme.{u}} (f : X 
     pullbackCompIsoOfEq hκ E ≪≫ (pullbackCompIsoOfEq rfl E).symm ≪≫ pullbackIsoFreeOfIso κ e
   obtain ⟨j, g, ⟨ej⟩⟩ := exists_pullback_iso_free_of_isLimit L cL hcL j₀ F₀ r e₀
   -- the open neighbourhood `W` of the stage `j`
-  let W : Y.Opens := j.left.obj.1
-  refine ⟨W, j.left.obj.2, ⟨?_⟩⟩
+  let W : Y.Opens := j.left.obj.val
+  refine ⟨W, j.left.obj.property, ⟨?_⟩⟩
   -- `X ×_Y W` maps to the stage `j` over `X`
   have hjW : D.map j.hom ≫ ιW = W.ι := by
-    show (affineOpenNhdsDiagram Y s).map j.hom ≫ Scheme.Opens.ι (X := Y) W₀.obj.1 = W.ι
+    change (affineOpenNhdsDiagram Y s).map j.hom ≫ Scheme.Opens.ι (X := Y) W₀.obj.val = W.ι
     rw [affineOpenNhdsDiagram_map]
     exact Scheme.homOfLE_ι _ _
   let σ₀ : pullback f W.ι ⟶ X₀.left :=

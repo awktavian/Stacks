@@ -91,8 +91,9 @@ closed quotient morphism in `RingedSpaceModuleAdjunction.ClosedQuotientMorphismO
   of that very complex**, not only of the complex `CategoryTheory.Functor.objPreimage` chooses.
   This is what makes the isomorphism of [Stacks, Tag 0E2I] computable at a *named* source, such
   as the structure sheaf of the closed subspace in degree zero.
-* `ClosedQuotientMorphismOfRingedSpaces.derivedSheafHomExactSupportPushforwardNatIso_app_isKInjective`:
-  the component of the isomorphism of [Stacks, Tag 0A77] at a K-injective class, written with
+* `derivedSheafHomExactSupportPushforwardNatIso_app_isKInjective` (in the namespace
+  `ClosedQuotientMorphismOfRingedSpaces`): the component of the isomorphism of
+  [Stacks, Tag 0A77] at a K-injective class, written with
   the identification on K-injective representatives of `RingedSite.structureSheafComplex` — no
   chosen representative anywhere in the formula.
 
@@ -163,8 +164,7 @@ open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
 
 attribute [local instance] HasDerivedCategory.standard
 
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local instance_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 universe u
 
@@ -557,7 +557,7 @@ def derivedSheafHomPushforwardObjModelIso
 of the derived pushforward `Ri_* M` is derived sheaf Hom with exact support, followed by the
 derived internal Hom out of `M` on `Z`, followed by derived pushforward:
 `R ℰom_X(Ri_* M, -) ≅ Ri_* R ℰom_Z(M, R ℰom(𝒪_Z, -))`. -/
-@[stacks 0E2I "the derived isomorphism, unconditionally"]
+@[stacks 0E2I "the derived isomorphism, as an isomorphism of functors on D(O_X)"]
 def derivedSheafHomPushforwardNatIso
     (M : DerivedCategory (SheafOfModules.{u} (structureSheafRing S.Z))) :
     (Stacks.SheafOfModules.derivedSheafHom S.X.sheaf).obj
@@ -622,8 +622,8 @@ private theorem derivedSheafHomPushforwardModelIso_natural_source_of_resolution
         (modulePushforward S.i).mapDerivedCategory.map
           (((Stacks.SheafOfModules.derivedSheafHom S.Z.sheaf).map α.op).app
             (S.derivedSheafHomExactSupport.obj (DerivedCategory.Q.obj I))) := by
-  haveI := hρ
-  haveI : IsIso (((Stacks.SheafOfModules.derivedSheafHom S.X.sheaf).map
+  have := hρ
+  have : IsIso (((Stacks.SheafOfModules.derivedSheafHom S.X.sheaf).map
       ((modulePushforward S.i).mapDerivedCategory.map (DerivedCategory.Q.map ρ)).op).app
         (DerivedCategory.Q.obj I)) :=
     (((Stacks.SheafOfModules.derivedSheafHom S.X.sheaf).mapIso
@@ -688,7 +688,7 @@ theorem derivedSheafHomPushforwardNatIso_app_cochain
     derivedSheafHomPushforwardModelIso_natural_source_derived S
       (DerivedCategory.Q.objObjPreimageIso (DerivedCategory.Q.obj M₀)).hom I
   rw [derivedSheafHomPushforwardNatIso_app]
-  show ((S.derivedSheafHomPushforwardRepresentative
+  change ((S.derivedSheafHomPushforwardRepresentative
           (DerivedCategory.Q.obj M₀)).app (DerivedCategory.Q.obj I)).hom ≫
       (derivedSheafHomPushforwardModelIso S
           (DerivedCategory.Q.objPreimage (DerivedCategory.Q.obj M₀)) I).hom ≫

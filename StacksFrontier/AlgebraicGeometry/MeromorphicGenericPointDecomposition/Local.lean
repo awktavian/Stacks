@@ -71,10 +71,10 @@ the discarded factors are trivial. -/
 noncomputable def piSubtypeAlgEquivOfSubsingleton {A : Type u} [CommRing A] {ι : Type v}
     (P : ι → Prop) (C : ι → Type w) [∀ i, CommRing (C i)] [∀ i, Algebra A (C i)]
     (h : ∀ i, ¬ P i → Subsingleton (C i)) :
-    (∀ i, C i) ≃ₐ[A] (∀ i : {i // P i}, C i.1) := by
+    (∀ i, C i) ≃ₐ[A] (∀ i : {i // P i}, C i.val) := by
   classical
   refine AlgEquiv.ofBijective
-    { toFun := fun f i => f i.1
+    { toFun := fun f i => f i.val
       map_one' := rfl
       map_mul' := fun _ _ => rfl
       map_zero' := rfl
@@ -88,8 +88,8 @@ noncomputable def piSubtypeAlgEquivOfSubsingleton {A : Type u} [CommRing A] {ι 
   · intro g
     refine ⟨fun i => if hi : P i then g ⟨i, hi⟩ else 0, ?_⟩
     funext i
-    change (if hi : P i.1 then g ⟨i.1, hi⟩ else 0) = g i
-    rw [dite_eq_left_of_eq_true (by simp [i.2])]
+    change (if hi : P i.val then g ⟨i.val, hi⟩ else 0) = g i
+    rw [dite_eq_left_of_eq_true (by simp [i.property])]
 
 /-- **Stacks 02LX, as an `IsLocalization` statement.** Let `A` be a commutative ring whose
 zerodivisors all lie in minimal primes, and let `q : ι → Ideal A` be a finite enumeration
@@ -152,7 +152,7 @@ namespace AlgebraicGeometry
 private lemma eq_of_specializes_genericPoint {T : Type*} [TopologicalSpace T] [T0Space T]
     {x : T} (hx : x ∈ genericPoints T) {x' : T} (h : x' ⤳ x) : x' = x := by
   have hback : closure ({x'} : Set T) ⊆ closure ({x} : Set T) :=
-    (genericPoints.component ⟨x, hx⟩).2.2 isIrreducible_singleton.closure
+    (genericPoints.component ⟨x, hx⟩).property.2 isIrreducible_singleton.closure
       (specializes_iff_closure_subset.mp h)
   exact (h.antisymm (specializes_iff_closure_subset.mpr hback)).eq
 
@@ -178,7 +178,7 @@ lemma fromSpecStalk_preimage_eq_top {X : Scheme.{u}} {x : X} (hx : x ∈ generic
     {U : X.Opens} (hxU : x ∈ U) : X.fromSpecStalk x ⁻¹ᵁ U = ⊤ := by
   apply Opens.ext
   refine Set.eq_univ_of_forall fun p ↦ ?_
-  show (X.fromSpecStalk x) p ∈ U
+  change (X.fromSpecStalk x) p ∈ U
   rw [fromSpecStalk_base_eq hx p]
   exact hxU
 
@@ -193,11 +193,11 @@ lemma fromSpecStalk_preimage_eq_bot {X : Scheme.{u}} {x : X} (hx : x ∈ generic
 /-- The spectrum of the local ring at a generic point of an irreducible component is a single
 point, so that local ring has a unique prime ideal. -/
 instance subsingleton_primeSpectrum_stalk_of_mem_genericPoints {X : Scheme.{u}}
-    (η : genericPoints X) : Subsingleton (PrimeSpectrum (X.presheaf.stalk η.1)) := by
+    (η : genericPoints X) : Subsingleton (PrimeSpectrum (X.presheaf.stalk η.val)) := by
   constructor
   intro p q
-  apply (X.fromSpecStalk η.1).isEmbedding.injective
-  rw [fromSpecStalk_base_eq η.2 p, fromSpecStalk_base_eq η.2 q]
+  apply (X.fromSpecStalk η.val).isEmbedding.injective
+  rw [fromSpecStalk_base_eq η.property p, fromSpecStalk_base_eq η.property q]
 
 /-- A nonzerodivisor in the local ring at a generic point of an irreducible component is a
 unit: that local ring has dimension zero. -/
@@ -229,15 +229,15 @@ lemma exists_minimalPrimes_mem_of_notMem_nonZeroDivisors
     hU.fromSpec.isOpenEmbedding.injective (hU.fromSpec_primeIdealOf y)
   have hw : Stacks.Divisors.IsWeaklyAssociatedPoint (SheafOfModules.unit X.ringCatSheaf) y := by
     apply (AlgebraicGeometry.isWeaklyAssociatedPrime_iff_isWeaklyAssociatedPoint
-      (SheafOfModules.unit X.ringCatSheaf) U hU y y.2).mp
-    show IsWeaklyAssociatedPrime Γ(X, U) Γ(X, U) (hU.primeIdealOf y).asIdeal
+      (SheafOfModules.unit X.ringCatSheaf) U hU y y.property).mp
+    change IsWeaklyAssociatedPrime Γ(X, U) Γ(X, U) (hU.primeIdealOf y).asIdeal
     rw [hyp]; exact ⟨z, hq⟩
   have hgen : (y : X) ∈ genericPoints X := hass hw
-  have hmin := (genericPointsInOpenEquivMinimalPrimes hU ⟨⟨(y : X), hgen⟩, y.2⟩).2
-  rw [genericPointsInOpenEquivMinimalPrimes_asIdeal hU ⟨⟨(y : X), hgen⟩, y.2⟩] at hmin
+  have hmin := (genericPointsInOpenEquivMinimalPrimes hU ⟨⟨(y : X), hgen⟩, y.property⟩).property
+  rw [genericPointsInOpenEquivMinimalPrimes_asIdeal hU ⟨⟨(y : X), hgen⟩, y.property⟩] at hmin
   refine ⟨q, ?_, ?_⟩
   · convert hmin using 1
-    rw [show (⟨(y : X), y.2⟩ : U) = y from rfl, hyp]
+    rw [show (⟨(y : X), y.property⟩ : U) = y from rfl, hyp]
   · exact hq.1.2 ((Submodule.mem_annihilator_span_singleton z x).mpr
       (by simpa [smul_eq_mul] using hxz))
 
@@ -246,7 +246,7 @@ open of `X` has finitely many irreducible components. -/
 lemma finite_genericPoints_mem_of_isCompact (X : Scheme.{u}) (U : X.Opens)
     (hUc : IsCompact (U : Set X))
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite) :
-    Finite {η : genericPoints X // η.1 ∈ U} :=
+    Finite {η : genericPoints X // η.val ∈ U} :=
   have : Finite (genericPoints (U : Set X)) := (genericPoints.finite (hfinite U hUc)).to_subtype
   Finite.of_injective (Scheme.genericPointsInOpenEquiv X U)
     (Scheme.genericPointsInOpenEquiv X U).injective
@@ -259,22 +259,22 @@ lemma isLocalization_pi_stalk_genericPoints {X : Scheme.{u}}
     (hass : Stacks.Divisors.schemeWeaklyAssociatedPoints X ⊆ genericPoints X)
     (hfinite : ∀ V : X.Opens, IsCompact (V : Set X) → (irreducibleComponents V).Finite)
     {U : X.Opens} (hU : IsAffineOpen U) :
-    letI : ∀ η : {η : genericPoints X // η.1 ∈ U},
-        Algebra Γ(X, U) (X.presheaf.stalk η.1.1) := fun η =>
-      X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
+    letI : ∀ η : {η : genericPoints X // η.val ∈ U},
+        Algebra Γ(X, U) (X.presheaf.stalk η.val.val) := fun η =>
+      X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
     IsLocalization (nonZeroDivisors Γ(X, U))
-      (∀ η : {η : genericPoints X // η.1 ∈ U}, X.presheaf.stalk η.1.1) := by
-  let _ : ∀ η : {η : genericPoints X // η.1 ∈ U},
-      Algebra Γ(X, U) (X.presheaf.stalk η.1.1) := fun η =>
-    X.presheaf.algebra_section_stalk ⟨η.1.1, η.2⟩
-  have hfinι : Finite {η : genericPoints X // η.1 ∈ U} :=
+      (∀ η : {η : genericPoints X // η.val ∈ U}, X.presheaf.stalk η.val.val) := by
+  let _ : ∀ η : {η : genericPoints X // η.val ∈ U},
+      Algebra Γ(X, U) (X.presheaf.stalk η.val.val) := fun η =>
+    X.presheaf.algebra_section_stalk ⟨η.val.val, η.property⟩
+  have hfinι : Finite {η : genericPoints X // η.val ∈ U} :=
     finite_genericPoints_mem_of_isCompact X U hU.isCompact hfinite
   let E := genericPointsInOpenEquivMinimalPrimes hU
-  let q : {η : genericPoints X // η.1 ∈ U} → Ideal Γ(X, U) :=
-    fun η => (hU.primeIdealOf ⟨η.1.1, η.2⟩).asIdeal
+  let q : {η : genericPoints X // η.val ∈ U} → Ideal Γ(X, U) :=
+    fun η => (hU.primeIdealOf ⟨η.val.val, η.property⟩).asIdeal
   have hqE : ∀ η, q η = ((E η : minimalPrimes Γ(X, U)) : Ideal Γ(X, U)) := fun η =>
     (genericPointsInOpenEquivMinimalPrimes_asIdeal hU η).symm
-  have hmem : ∀ η, q η ∈ minimalPrimes Γ(X, U) := fun η => hqE η ▸ (E η).2
+  have hmem : ∀ η, q η ∈ minimalPrimes Γ(X, U) := fun η => hqE η ▸ (E η).property
   have hinj : Function.Injective q := by
     intro a b hab
     apply E.injective
@@ -284,9 +284,9 @@ lemma isLocalization_pi_stalk_genericPoints {X : Scheme.{u}}
     intro p hp
     refine ⟨E.symm ⟨p, hp⟩, ?_⟩
     rw [hqE, E.apply_symm_apply]
-  have hlocstalk : ∀ η : {η : genericPoints X // η.1 ∈ U},
-      IsLocalization (q η).primeCompl (X.presheaf.stalk η.1.1) := fun η =>
-    hU.isLocalization_stalk ⟨η.1.1, η.2⟩
+  have hlocstalk : ∀ η : {η : genericPoints X // η.val ∈ U},
+      IsLocalization (q η).primeCompl (X.presheaf.stalk η.val.val) := fun η =>
+    hU.isLocalization_stalk ⟨η.val.val, η.property⟩
   exact isLocalization_pi_of_bijOn_minimalPrimes
     (fun x hx => exists_minimalPrimes_mem_of_notMem_nonZeroDivisors hass hU hx)
     q hmem hinj hsurj _

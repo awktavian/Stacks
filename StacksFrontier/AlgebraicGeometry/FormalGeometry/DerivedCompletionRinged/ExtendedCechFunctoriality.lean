@@ -78,22 +78,22 @@ variable {F F' F'' : Finset (Fin r) ⥤ 𝒜}
 /-- A map `F ⟶ F'` of systems, applied to the degree-`p` term of the extended alternating Čech
 complex: the product over the subsets of cardinality `p` of its components. -/
 def mapTerm (α : F ⟶ F') (p : ℤ) : term F p ⟶ term F' p :=
-  Pi.lift fun A : Idx r p => Pi.π (fun S : Idx r p => F.obj S.1) A ≫ α.app A.1
+  Pi.lift fun A : Idx r p => Pi.π (fun S : Idx r p => F.obj S.val) A ≫ α.app A.val
 
 omit [Preadditive 𝒜] in
 /-- The map of terms induced by `α`, followed by the projection to the factor indexed by `A`, is
 that projection followed by the component of `α` at `A`. -/
 @[simp]
 theorem mapTerm_comp_pi (α : F ⟶ F') (p : ℤ) (A : Idx r p) :
-    mapTerm α p ≫ Pi.π (fun S : Idx r p => F'.obj S.1) A =
-      Pi.π (fun S : Idx r p => F.obj S.1) A ≫ α.app A.1 :=
-  Pi.lift_π _ _
+    mapTerm α p ≫ Pi.π (fun S : Idx r p => F'.obj S.val) A =
+      Pi.π (fun S : Idx r p => F.obj S.val) A ≫ α.app A.val :=
+  Pi.lift_comp_π _ _
 
 omit [Preadditive 𝒜] in
 /-- The map of terms, followed by a transition map out of one factor, is that transition map
 followed by the component of `α`. -/
 theorem mapTerm_comp_proj (α : F ⟶ F') {p : ℤ} (A : Idx r p) {W : Finset (Fin r)}
-    (h : A.1 ⊆ W) : mapTerm α p ≫ proj F' A h = proj F A h ≫ α.app W := by
+    (h : A.val ⊆ W) : mapTerm α p ≫ proj F' A h = proj F A h ≫ α.app W := by
   rw [proj, proj, ← Category.assoc, mapTerm_comp_pi, Category.assoc, Category.assoc,
     α.naturality (homOfLE h)]
 
@@ -164,21 +164,21 @@ variable {ℬ : Type u'} [Category.{v'} ℬ] [Preadditive ℬ] [HasFiniteProduct
 /-- **A finite-product-preserving functor carries the degree-`p` term of the extended
 alternating Čech complex of `F` to that of `F ⋙ G`.** -/
 def mapTermIso (p : ℤ) : G.obj (term F p) ≅ term (F ⋙ G) p :=
-  PreservesProduct.iso G fun S : Idx r p => F.obj S.1
+  PreservesProduct.iso G fun S : Idx r p => F.obj S.val
 
 omit [Preadditive 𝒜] [Preadditive ℬ] [G.Additive] in
 /-- The comparison `mapTermIso G F p`, followed by the projection to the factor indexed by `A`,
 is the image under `G` of the corresponding projection out of `term F p`. -/
 theorem mapTermIso_hom_comp_pi (p : ℤ) (A : Idx r p) :
-    (mapTermIso G F p).hom ≫ Pi.π (fun S : Idx r p => (F ⋙ G).obj S.1) A =
-      G.map (Pi.π (fun S : Idx r p => F.obj S.1) A) := by
+    (mapTermIso G F p).hom ≫ Pi.π (fun S : Idx r p => (F ⋙ G).obj S.val) A =
+      G.map (Pi.π (fun S : Idx r p => F.obj S.val) A) := by
   rw [mapTermIso, PreservesProduct.iso_hom]
   exact piComparison_comp_π G _ A
 
 omit [Preadditive 𝒜] [Preadditive ℬ] [G.Additive] in
 /-- The comparison `mapTermIso G F p`, followed by a transition map out of the factor indexed by
 `A`, is the image under `G` of the corresponding transition map out of `term F p`. -/
-theorem mapTermIso_hom_comp_proj {p : ℤ} (A : Idx r p) {W : Finset (Fin r)} (h : A.1 ⊆ W) :
+theorem mapTermIso_hom_comp_proj {p : ℤ} (A : Idx r p) {W : Finset (Fin r)} (h : A.val ⊆ W) :
     (mapTermIso G F p).hom ≫ proj (F ⋙ G) A h = G.map (proj F A h) := by
   rw [proj, ← Category.assoc, mapTermIso_hom_comp_pi, proj, G.map_comp]
   rfl
@@ -220,13 +220,13 @@ theorem mapTermIso_hom_comp_mapTerm_comp_lift {F' : Finset (Fin r) ⥤ ℬ} (e :
     {Z : 𝒜} (a : ∀ S : Finset (Fin r), Z ⟶ F.obj S)
     (a' : ∀ S : Finset (Fin r), G.obj Z ⟶ F'.obj S)
     (ha : ∀ S : Finset (Fin r), G.map (a S) ≫ e.hom.app S = a' S) (p : ℤ) :
-    G.map (Pi.lift fun A : Idx r p => a A.1) ≫
+    G.map (Pi.lift fun A : Idx r p => a A.val) ≫
         (mapTermIso G F p).hom ≫ mapTerm e.hom p =
-      Pi.lift fun A : Idx r p => a' A.1 := by
+      Pi.lift fun A : Idx r p => a' A.val := by
   refine Pi.hom_ext _ _ fun A => ?_
-  rw [Pi.lift_π, ← ha, Category.assoc, Category.assoc, mapTerm_comp_pi,
+  rw [Pi.lift_comp_π, ← ha, Category.assoc, Category.assoc, mapTerm_comp_pi,
     ← Category.assoc (mapTermIso G F p).hom, mapTermIso_hom_comp_pi, ← Category.assoc,
-    ← G.map_comp, Pi.lift_π]
+    ← G.map_comp, Pi.lift_comp_π]
 
 end MapFunctor
 

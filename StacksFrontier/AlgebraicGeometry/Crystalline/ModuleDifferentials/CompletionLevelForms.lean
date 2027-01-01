@@ -316,7 +316,7 @@ identification.**  Its target is `Ω̂_{B/A,δ} / pᵏ`, and
 `k = N + e` — is the identification used. -/
 public noncomputable def completedDifferentialsLevelMap
     (cmp : DifferentialsCompletionComparison (A := A) J delta p hp) (e : ℕ) :
-    dividedPowerDifferentials (A := A) (DividedPowers.completedDividedPowers J delta p hp).1 →ₗ[
+    dividedPowerDifferentials (A := A) (DividedPowers.completedDividedPowers J delta p hp).val →ₗ[
         AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
       completionDifferentialsModPow (A := A) J delta p (cmp.quotientSystem.cutoff + e) :=
   (completedDifferentialsLevelLinearEquiv (A := A) J delta p hp cmp e).toLinearMap ∘ₗ
@@ -325,7 +325,7 @@ public noncomputable def completedDifferentialsLevelMap
           (cmp.quotientSystem.cutoff + e) •
         (⊤ : Submodule (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B)
           (dividedPowerDifferentials (A := A)
-            (DividedPowers.completedDividedPowers J delta p hp).1))).mkQ
+            (DividedPowers.completedDividedPowers J delta p hp).val))).mkQ
 
 /-- The level map sends a differential of `B̂` to the image of its class modulo `pᵏ` under the
 level identification. -/
@@ -333,7 +333,7 @@ level identification. -/
 public theorem completedDifferentialsLevelMap_apply
     (cmp : DifferentialsCompletionComparison (A := A) J delta p hp) (e : ℕ)
     (omega : dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).1) :
+      (DividedPowers.completedDividedPowers J delta p hp).val) :
     completedDifferentialsLevelMap (A := A) J delta p hp cmp e omega =
       completedDifferentialsLevelLinearEquiv (A := A) J delta p hp cmp e
         (Submodule.Quotient.mk omega) :=
@@ -384,7 +384,7 @@ ones, which is what the level-`e` step of the source's proof of [Stacks, Tag 07L
 public noncomputable def tensorFormsCompletionLevelEquiv (i : ℕ) :
     M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
         dividedPowerDifferentialForms (A := A)
-          (DividedPowers.completedDividedPowers J delta p hp).1 i ≃ₗ[
+          (DividedPowers.completedDividedPowers J delta p hp).val i ≃ₗ[
         AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B ⧸
           DividedPowers.pAdicIdeal
             (A := AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) p ^
@@ -408,7 +408,7 @@ target by `Crystalline.completionDifferentialsReductionMap`. -/
 public theorem tensorFormsCompletionLevelEquiv_apply (i : ℕ)
     (x : M ⊗[AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B]
       dividedPowerDifferentialForms (A := A)
-        (DividedPowers.completedDividedPowers J delta p hp).1 i) :
+        (DividedPowers.completedDividedPowers J delta p hp).val i) :
     tensorFormsCompletionLevelEquiv (A := A) J delta p hp cmp e M i x =
       tensorExteriorPowerEquivOfBaseChange
         (completionDifferentialsReductionMap (A := A) J delta p (cmp.quotientSystem.cutoff + e))
@@ -429,7 +429,7 @@ second identification satisfies the same equation. -/
 @[simp]
 public theorem tensorFormsCompletionLevelEquiv_tmul_ιMulti (i : ℕ) (m : M)
     (v : Fin i → dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).1) :
+      (DividedPowers.completedDividedPowers J delta p hp).val) :
     tensorFormsCompletionLevelEquiv (A := A) J delta p hp cmp e M i
         (m ⊗ₜ exteriorPower.ιMulti
           (AdicCompletion (DividedPowers.pAdicIdeal (A := B) p) B) i v) =
@@ -469,7 +469,7 @@ carries `m ⊗ ω₁ ∧ ⋯ ∧ ωᵢ` to `m ⊗ η₁ ∧ ⋯ ∧ ηᵢ`.  Suc
 being surjective, so this determines the identification on generators of its source. -/
 public theorem tensorFormsCompletionLevelEquiv_tmul_ιMulti_of_mk (i : ℕ) (m : M)
     (v : Fin i → dividedPowerDifferentials (A := A)
-      (DividedPowers.completedDividedPowers J delta p hp).1)
+      (DividedPowers.completedDividedPowers J delta p hp).val)
     (w : Fin i → AdicCompletion (DividedPowers.pAdicIdeal (A := B) p)
       (dividedPowerDifferentials (A := A) delta))
     (h : ∀ j, completedDifferentialsLevelLinearEquiv (A := A) J delta p hp cmp e

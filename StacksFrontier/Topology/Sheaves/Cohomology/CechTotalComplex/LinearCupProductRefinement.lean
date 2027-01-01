@@ -46,13 +46,6 @@ namespace Stacks.Cech.LinearCupProduct
 attribute [local instance] ModuleCat.hasLimitsOfSize ModuleCat.hasColimitsOfSize
 
 attribute [local implicit_reducible] CategoryTheory.cechComplexFunctor
-  HomologicalComplex₂.ofGradedObject
-  HomologicalComplex₂.flip
-  HomologicalComplex₂.flipFunctor
-  ComplexShape.Embedding.extendFunctor
-  CategoryTheory.Functor.mapBifunctorHomologicalComplex
-  CategoryTheory.Functor.mapBifunctorHomologicalComplexObj
-  CategoryTheory.GradedObject.mapBifunctor
   HomologicalComplex₂.totalFunctor
 
 section Tensor

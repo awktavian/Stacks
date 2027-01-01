@@ -63,7 +63,7 @@ spectrum is affine: it is `Spec (R ⧸ J)`. -/
 theorem isAffine_toScheme_stage (J : WeakIdeals R) :
     IsAffine ((BigFppfOver.toScheme 𝔅 S hS).obj
       ((BigAffineFppf.inclusion 𝔅 S hS).obj (D.diagram.obj J))) := by
-  show IsAffine (Spec (.of (R ⧸ (OrderDual.ofDual J).1)))
+  change IsAffine (Spec (.of (R ⧸ (OrderDual.ofDual J).val)))
   infer_instance
 
 variable (hY : IsAffineFormalAlgebraicSpace 𝔅 S hS (formalSpectrum D))
@@ -114,10 +114,10 @@ noncomputable def stageBaseChangeRing (J : WeakIdeals R) : CommRingCat.{u} :=
 /-- The ring map `R ⧸ J → \bar A_J` induced on global sections by the projection of the chosen
 affine model of `Spec (R ⧸ J) ×_{Spf R} V` to `Spec (R ⧸ J)`. -/
 noncomputable def stageBaseChangeRingHom (J : WeakIdeals R) :
-    (R ⧸ (OrderDual.ofDual J).1) →+* stageBaseChangeRing D v hY hV hv J :=
+    (R ⧸ (OrderDual.ofDual J).val) →+* stageBaseChangeRing D v hY hV hv J :=
   ((BigFppfOver.toScheme 𝔅 S hS).map
       (stageBaseChangeModel D v hY hV hv J).proj).appTop.hom.comp
-    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).1))).inv.hom
+    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).val))).inv.hom
 
 /-- **The chosen affine model of `Spec (R ⧸ J) ×_{Spf R} V` is étale over `Spec (R ⧸ J)`, as a
 ring map.** -/
@@ -129,11 +129,11 @@ theorem etale_stageBaseChangeRingHom (J : WeakIdeals R) :
     ((BigFppfOver.toScheme 𝔅 S hS).map (stageBaseChangeModel D v hY hV hv J).proj)
     (stageBaseChangeModel D v hY hV hv J).etale
   exact RingHom.Etale.stableUnderComposition
-    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).1))).inv.hom
+    (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).val))).inv.hom
     ((BigFppfOver.toScheme 𝔅 S hS).map
       (stageBaseChangeModel D v hY hV hv J).proj).appTop.hom
     (RingHom.Etale.of_bijective (ConcreteCategory.bijective_of_isIso
-      (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).1))).inv)) h
+      (Scheme.ΓSpecIso (.of (R ⧸ (OrderDual.ofDual J).val))).inv)) h
 
 /-- The transition morphism of the chosen affine models over an inclusion `K ⊆ J` of weak
 ideals of definition: the transition of the stage base changes, transported through

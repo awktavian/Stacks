@@ -93,7 +93,7 @@ theorem canonicalDivisorCycle_sectionsMap_of_iso
       canonicalDivisorCycle D sX hX hint L hL s hs hn := by
   obtain ⟨_, _, _⟩ := generic_henselian_local_rings D sX hX hint
   refine Subtype.ext (funext fun Z => ?_)
-  show divisorCycleCoefficients D sX hX _ L' _ _ Z = divisorCycleCoefficients D sX hX _ L s _ Z
+  change divisorCycleCoefficients D sX hX _ L' _ _ Z = divisorCycleCoefficients D sX hX _ L s _ Z
   unfold divisorCycleCoefficients
   split_ifs with h
   · exact PrimeDivisor.orderOfVanishingSection_canonicalLocalRatio_sectionsMap_of_iso
@@ -124,8 +124,8 @@ theorem cycleClosedPushforward_canonicalDivisorCycle_pullbackMeromorphicSection_
             (pullbacksMeromorphicSections_of_iso D.site D.base D.base_mem φ) s')
           (isRegularMeromorphicSection_pullbackMeromorphicSection D.site D.base D.base_mem φ.hom
             (pullbacksMeromorphicSections_of_iso D.site D.base D.base_mem φ) M'
-            (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hM') s' hs') hn).1 =
-      (canonicalDivisorCycle D sX' hX' hint' M' hM' s' hs' hn').1 := by
+            (Stacks.SheafOfModules.IsInvertible.toAlgebraicGeometry _ _ _ hM') s' hs') hn).val =
+      (canonicalDivisorCycle D sX' hX' hint' M' hM' s' hs' hn').val := by
   obtain ⟨_, _, _⟩ := generic_henselian_local_rings D sX hX hint
   obtain ⟨_, _, _⟩ := generic_henselian_local_rings D sX' hX' hint'
   let e : X ≅ X' := (ObjectProperty.ι _).mapIso φ

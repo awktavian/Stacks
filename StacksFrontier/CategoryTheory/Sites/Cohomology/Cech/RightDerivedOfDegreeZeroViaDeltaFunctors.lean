@@ -154,7 +154,7 @@ theorem presheafEnoughInjectives :
 degree-zero part of the cohomological δ-functor of Stacks 03AR. -/
 noncomputable abbrev cechCohomologyZeroFunctor :
     (Cᵒᵖ ⥤ AddCommGrpCat.{max w u v a}) ⥤ AddCommGrpCat.{max w u v a} :=
-  (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1.functor 0
+  (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val.functor 0
 
 /-- The `n`-th right derived functor of degree-zero Čech cohomology. -/
 noncomputable def cechCohomologyRightDerived (n : ℕ) :
@@ -189,11 +189,11 @@ theorem cechRightDerivedDeltaFunctor_functor (n : ℕ) :
 /-- **Stacks 03OR, 010T.** The Čech cohomology δ-functor is universal: its higher terms vanish
 on injective presheaves. -/
 theorem isUniversal_cechCohomologyDeltaFunctor :
-    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1.IsUniversal := by
+    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val.IsUniversal := by
   have : EnoughInjectives (Cᵒᵖ ⥤ AddCommGrpCat.{max w u v a}) :=
     presheafEnoughInjectives.{v, u, max w a} (C := C)
   refine DeltaFunctor.isUniversal_of_isZero_injective _ fun n I _ ↦ ?_
-  rw [(cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).2 (n + 1)]
+  rw [(cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).property (n + 1)]
   exact injective_presheaf_cechCohomology_isZero.{w, v, u, a} E I (n + 1) n.succ_pos
 
 /-- **Stacks 010T.** The δ-functor of the higher right derived functors of degree-zero Čech
@@ -209,7 +209,7 @@ theorem isUniversal_cechRightDerivedDeltaFunctor :
 part are isomorphic as cohomological δ-functors: both are universal (Stacks 010T) and their
 degree-zero parts agree, so Stacks 010U applies. -/
 noncomputable def cechCohomologyDeltaIsoRightDerived :
-    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1 ≅
+    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val ≅
       cechRightDerivedDeltaFunctor.{w, v, a, u} E := by
   letI : EnoughInjectives (Cᵒᵖ ⥤ AddCommGrpCat.{max w u v a}) :=
     presheafEnoughInjectives.{v, u, max w a} (C := C)
@@ -217,7 +217,7 @@ noncomputable def cechCohomologyDeltaIsoRightDerived :
   letI := isUniversal_cechRightDerivedDeltaFunctor.{w, v, a, u} E
   exact DeltaFunctor.IsUniversal.isoOfIso
     (Stacks.Cohomology.CechDerived.isoRightDerivedZero
-      (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1).symm
+      (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val).symm
 
 /-- **Stacks 03AU.** For each `n`, the natural isomorphism `ČH ⁿ(E, -) ≅ R ⁿ(ČH ⁰(E, -))` of
 functors on abelian presheaves.
@@ -230,7 +230,7 @@ noncomputable def cechCohomologyIsoRightDerived (n : ℕ) :
     cechComplexFunctor E ⋙
         HomologicalComplex.homologyFunctor AddCommGrpCat.{max w u v a} (ComplexShape.up ℕ) n ≅
       cechCohomologyRightDerived.{w, v, a, u} E n :=
-  eqToIso ((cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).2 n).symm ≪≫
+  eqToIso ((cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).property n).symm ≪≫
     DeltaFunctor.isoApp (cechCohomologyDeltaIsoRightDerived.{w, v, a, u} E) n ≪≫
     eqToIso (cechRightDerivedDeltaFunctor_functor.{w, v, a, u} E n)
 
@@ -256,7 +256,7 @@ unique δ-functor isomorphism between the two. -/
 local instance preservesFiniteLimits_cechCohomologyZeroFunctor :
     PreservesFiniteLimits (cechCohomologyZeroFunctor.{w, v, a, u} E) :=
   Stacks.Cohomology.CechDerived.preservesFiniteLimits_functor_zero
-    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1
+    (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val
 
 /-- The canonical comparison `R ⁰(ČH ⁰) ≅ ČH ⁰`: `H ⁰` of the unit of the right derived functor,
 invertible because `ČH ⁰` is left exact. -/
@@ -302,16 +302,16 @@ its prescribed degree-zero component. -/
 @[stacks 03AU "the canonical delta-functor isomorphism",
   stacks 03OS "the delta-functor isomorphism", sga "7 VI 3.1(b)" "H^p = R^p H^0 of cover"]
 theorem existsUnique_cechCohomologyDeltaFunctorIso :
-    ∃! e : (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).1 ≅
-        (rightDerivedCechDeltaFunctor.{w, v, a, u} E).1,
-      e.hom.app 0 = (cechH0IsoRightDerivedPlusZero.{w, v, a, u} E).1.hom ≫
-        eqToHom ((rightDerivedCechDeltaFunctor.{w, v, a, u} E).2.1 0).symm := by
+    ∃! e : (cechCohomologyDeltaFunctor.{w, v, max u v a, u} E).val ≅
+        (rightDerivedCechDeltaFunctor.{w, v, a, u} E).val,
+      e.hom.app 0 = (cechH0IsoRightDerivedPlusZero.{w, v, a, u} E).val.hom ≫
+        eqToHom ((rightDerivedCechDeltaFunctor.{w, v, a, u} E).property.1 0).symm := by
   have : EnoughInjectives (Cᵒᵖ ⥤ AddCommGrpCat.{max w u v a}) :=
     presheafEnoughInjectives.{v, u, max w a} (C := C)
   have := isUniversal_cechCohomologyDeltaFunctor.{w, v, a, u} E
-  have := (rightDerivedCechDeltaFunctor.{w, v, a, u} E).2.2
-  set e₀ := (cechH0IsoRightDerivedPlusZero.{w, v, a, u} E).1 ≪≫
-    eqToIso ((rightDerivedCechDeltaFunctor.{w, v, a, u} E).2.1 0).symm with he₀
+  have := (rightDerivedCechDeltaFunctor.{w, v, a, u} E).property.2
+  set e₀ := (cechH0IsoRightDerivedPlusZero.{w, v, a, u} E).val ≪≫
+    eqToIso ((rightDerivedCechDeltaFunctor.{w, v, a, u} E).property.1 0).symm with he₀
   refine ⟨DeltaFunctor.IsUniversal.isoOfIso e₀, ?_, fun e' he' ↦
     DeltaFunctor.IsUniversal.iso_ext (he'.trans ?_)⟩ <;> simp [he₀]
 

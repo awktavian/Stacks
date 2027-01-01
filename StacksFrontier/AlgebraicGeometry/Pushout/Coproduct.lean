@@ -68,7 +68,7 @@ private lemma range_pushoutInr_union_range_pushoutInl :
       ((pushoutInr s).isClosedMap.isClosed_range.union
         (pushoutInl s).isClosedMap.isClosed_range).isOpen_compl⟩
   obtain ⟨_, ⟨U : (pushoutScheme s).Opens, hU, rfl⟩, hpU, hUO⟩ :=
-    (pushoutScheme s).isBasis_affineOpens.exists_subset_of_mem_open (show p ∈ O from hp) O.2
+    (pushoutScheme s).isBasis_affineOpens.exists_subset_of_mem_open (show p ∈ O from hp) O.is_open'
   have hsub : ∀ {W : Scheme.{u}} (f : W ⟶ pushoutScheme s),
       Set.range f ⊆ Set.range (pushoutInr s) ∪ Set.range (pushoutInl s) →
         Subsingleton Γ(W, f ⁻¹ᵁ U) := fun f hf ↦ by

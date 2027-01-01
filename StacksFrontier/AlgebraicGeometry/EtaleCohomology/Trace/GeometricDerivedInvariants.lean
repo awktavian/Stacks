@@ -92,8 +92,8 @@ local instance (priority := 3000) enoughInjectives_etaleModules_zero (Λ : Type)
 
 section DegreeZero
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (Λ : Type) [Ring Λ]
-  [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (Λ : Type) [Ring Λ]
+  [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K]
   [Algebra k K] (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
   [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
   (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
@@ -102,7 +102,7 @@ variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (Λ : Type) 
 `AlgebraicGeometry.discreteRepresentationSheaf` restricted to the base change `X_K`. -/
 abbrev geometricDiscreteSheaf :
     Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-        (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⥤
+        (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⥤
       Stacks.EtaleCohomology.EtaleModules.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) :=
   discreteRepresentationSheaf B X (y.map (fieldBaseChangeObjProj B X f K hK).hom) Λ ⋙
@@ -112,7 +112,7 @@ abbrev geometricDiscreteSheaf :
 /-- The restriction of a discrete `π₁(X)`-module to `π₁(X_K)`. -/
 abbrev geometricRes :
     Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-        (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⥤
+        (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⥤
       Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
         (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y) :=
   continuousModuleRes.{0, u + 1, u + 1} Λ (geometricFundamentalGroupMap B X f K hK y)
@@ -120,7 +120,7 @@ abbrev geometricRes :
 /-- **`ℱ_N|_{X_K} = ℱ_ρ|_{X_K}` for a finite `N`**, without any choice. -/
 def geometricDiscreteSheafιIso :
     finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-        (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
+        (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
         geometricDiscreteSheaf B X Λ f K hK y ≅
       geometricRepresentationSheaf.{u, 0} B X (y.map (fieldBaseChangeObjProj B X f K hK).hom) Λ f
         K :=
@@ -131,7 +131,7 @@ def geometricDiscreteSheafιIso :
 /-- `Γ(X_K, ℱ_P) ⟶ Γ(X_K, ℱ_N)` for a finite `π₁(X)`-stable submodule `P` of `N`, induced by the
 inclusion `ℱ_P ⟶ ℱ_N`. -/
 def geometricSectionsIncl (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
     (P : FiniteStableSubmodule N) :
     (geometricRepresentationSheaf.{u, 0} B X (y.map (fieldBaseChangeObjProj B X f K hK).hom) Λ f K ⋙
       Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
@@ -149,7 +149,7 @@ omit [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)] in
 /-- The maps `Γ(X_K, ℱ_P) ⟶ Γ(X_K, ℱ_N)` are compatible with the inclusion `P ≤ P'` of finite
 stable submodules of `N`. -/
 lemma map_comp_geometricSectionsIncl (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
     (P P' : FiniteStableSubmodule N) (hPP' : P ≤ P') :
     (geometricRepresentationSheaf.{u, 0} B X (y.map (fieldBaseChangeObjProj B X f K hK).hom) Λ f K ⋙
       Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
@@ -173,7 +173,7 @@ variable (γ : finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap 
 /-- The maps `P^{π₁(X_K)} ⟶ Γ(X_K, ℱ_N)` through finite stable submodules are compatible with
 the inclusions. -/
 lemma geometricSectionsIncl_naturality (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
     (P P' : FiniteStableSubmodule N) (hPP' : P ≤ P') :
     γ.hom.app P.toFinite ≫ geometricSectionsIncl B X Λ f K hK y N P =
       (finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap B X f K hK y) ⋙
@@ -190,7 +190,7 @@ lemma geometricSectionsIncl_naturality (N : Stacks.Injectives.ContinuousModule.{
 
 /-- The invariants of the finite stable submodules of `N` map to those of `N`. -/
 def geometricInvariantsCocone (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     Cocone
       (finiteStableSubmoduleDiagram N ⋙
       (finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap B X f K hK y) ⋙
@@ -201,7 +201,7 @@ def geometricInvariantsCocone (N : Stacks.Injectives.ContinuousModule.{0, u + 1,
   ι :=
     { app P := (geometricRes B X Λ f K hK y ⋙ continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)).map
-        (stableSubmoduleι N P.1 P.2.1)
+        (stableSubmoduleι N P.val P.property.1)
       naturality _ _ _i :=
         (Functor.map_comp
         (geometricRes B X Λ f K hK y ⋙ continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
@@ -214,7 +214,7 @@ def geometricInvariantsCocone (N : Stacks.Injectives.ContinuousModule.{0, u + 1,
 /-- **`N^{π₁(X_K)}` is the filtered colimit of the invariants of the finite stable submodules
 of `N`**, the union of those submodules being `N`. -/
 def isColimitGeometricInvariantsCocone (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     IsColimit (geometricInvariantsCocone B X Λ f K hK y N) := by
   haveI : IsFiltered (FiniteStableSubmodule N) := isFiltered_of_directed_le_nonempty _
   haveI : PreservesColimitsOfSize.{u + 1, u + 1}
@@ -231,28 +231,28 @@ def isColimitGeometricInvariantsCocone (N : Stacks.Injectives.ContinuousModule.{
     reflectsColimit_of_reflectsIsomorphisms _ _
   refine isColimitOfReflects (forget (ModuleCat.{u + 1} Λ)) ?_
   refine Types.FilteredColimit.isColimitOf' _ _ (fun x ↦ ?_) (fun P a b h ↦ ?_)
-  · let P := FiniteStableSubmodule.orbitSpan N {x.1} (Set.finite_singleton _)
-    have hx : x.1 ∈ P.1 := FiniteStableSubmodule.subset_orbitSpan N _ _ (Set.mem_singleton _)
+  · let P := FiniteStableSubmodule.orbitSpan N {x.val} (Set.finite_singleton _)
+    have hx : x.val ∈ P.val := FiniteStableSubmodule.subset_orbitSpan N _ _ (Set.mem_singleton _)
     exact
       ⟨P,
-      (⟨⟨x.1, hx⟩, fun g ↦ Subtype.ext (x.2 g)⟩ :
+      (⟨⟨x.val, hx⟩, fun g ↦ Subtype.ext (x.property g)⟩ :
       (finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap B X f K hK y) ⋙
       continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
         (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)).obj P.toFinite),
       Subtype.ext rfl⟩
   · refine ⟨P, 𝟙 P, ?_⟩
-    have h' : (a.1.1 : N.obj.obj.V) = b.1.1 :=
+    have h' : (a.val.val : N.obj.obj.V) = b.val.val :=
       congrArg (fun z : ((geometricRes B X Λ f K hK y ⋙
         continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
           (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)).obj N) ↦
-        (z.1 : N.obj.obj.V)) h
+        (z.val : N.obj.obj.V)) h
     have hab : a = b := Subtype.ext (Subtype.ext h')
     rw [hab]
 
 /-- The sections of `ℱ_N|_{X_K}` attached to the invariants of the finite stable submodules of
 `N`: `P^{π₁(X_K)} = Γ(X_K, ℱ_P) ⟶ Γ(X_K, ℱ_N)`. -/
 def geometricSectionsCocone (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     Cocone
       (finiteStableSubmoduleDiagram N ⋙
       (finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap B X f K hK y) ⋙
@@ -271,9 +271,9 @@ omit [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)] in
 `Q`, the map through `P` followed by `h` is the map induced by `h` from `P` to `Q` followed by the
 map through `Q`. -/
 lemma geometricSectionsIncl_comp_map {N N' : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))} (h : N ⟶ N')
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))} (h : N ⟶ N')
     (P : FiniteStableSubmodule N) (Q : FiniteStableSubmodule N')
-    (hPQ : ∀ x ∈ P.1, h.hom.hom.hom.hom x ∈ Q.1) :
+    (hPQ : ∀ x ∈ P.val, h.hom.hom.hom.hom x ∈ Q.val) :
     geometricSectionsIncl B X Λ f K hK y N P ≫
       (geometricDiscreteSheaf B X Λ f K hK y ⋙
       Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0}
@@ -346,7 +346,7 @@ def geometricInvariantsToSections :
 `P^{π₁(X_K)} = Γ(X_K, ℱ_P)` followed by `Γ(X_K, ℱ_P) ⟶ Γ(X_K, ℱ_N)`. -/
 lemma geometricInvariantsCocone_ι_comp_geometricInvariantsToSections
     (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
     (P : FiniteStableSubmodule N) :
     (geometricInvariantsCocone B X Λ f K hK y N).ι.app P ≫
         (geometricInvariantsToSections B X Λ f K hK y γ).app N =
@@ -359,20 +359,20 @@ submodule `P` is sent to the image of `n ∈ P^{π₁(X_K)}` under `P^{π₁(X_K
 `ℱ_P ⟶ ℱ_N`. -/
 lemma geometricInvariantsToSections_app_apply
     (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
     (P : FiniteStableSubmodule N)
       (n : (geometricRes B X Λ f K hK y ⋙ continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)).obj N)
-        (hn : n.1 ∈ P.1) :
+        (hn : n.val ∈ P.val) :
     (geometricInvariantsToSections B X Λ f K hK y γ).app N n =
       (γ.hom.app P.toFinite ≫ geometricSectionsIncl B X Λ f K hK y N P)
-        (⟨⟨n.1, hn⟩, fun g ↦ Subtype.ext (n.2 g)⟩ :
+        (⟨⟨n.val, hn⟩, fun g ↦ Subtype.ext (n.property g)⟩ :
           (finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap B X f K hK y) ⋙
       continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
         (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)).obj
           P.toFinite) := by
   have hc : (geometricInvariantsCocone B X Λ f K hK y N).ι.app P
-      (⟨⟨n.1, hn⟩, fun g ↦ Subtype.ext (n.2 g)⟩ :
+      (⟨⟨n.val, hn⟩, fun g ↦ Subtype.ext (n.property g)⟩ :
         (finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap B X f K hK y) ⋙
       continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
         (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)).obj
@@ -386,7 +386,7 @@ lemma geometricInvariantsToSections_app_apply
 `M^{π₁(X_K)} = Γ(X_K, ℱ_ρ)` followed by `ℱ_ρ = ℱ_M` (`ℱ_M` the extension, `M` finite). -/
 lemma geometricInvariantsToSections_app_ι
     (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     (geometricInvariantsToSections B X Λ f K hK y γ).app M.obj =
       γ.hom.app M ≫ (Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
         (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)).map
@@ -413,7 +413,7 @@ lemma geometricInvariantsToSections_app_ι
 /-- The degree-zero comparison is an isomorphism on finite modules. -/
 instance isIso_geometricInvariantsToSections_app_ι
     (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     IsIso ((geometricInvariantsToSections B X Λ f K hK y γ).app M.obj) := by
   rw [geometricInvariantsToSections_app_ι]
   have : IsIso ((discreteRepresentationSheafιIso B X (y.map (fieldBaseChangeObjProj B X f K hK).hom)
@@ -492,18 +492,18 @@ theorem _root_.Stacks.DerivedIndexing.isIso_homologyFunctor_zero_map_rightDerive
     IsIso ((DerivedCategory.Plus.homologyFunctor D 0).map
       ((Stacks.DerivedIndexing.rightDerivedPlusUnitSingle F).app X)) := by
   have h := (Functor.isZero_and_preservesFiniteLimits_and_isIso_iff_preservesFiniteLimits
-    F F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnit).2.2.2 inferInstance X
-  show IsIso ((DerivedCategory.Plus.homologyFunctor D 0).map
+    F F.rightDerivedFunctorPlus F.rightDerivedFunctorPlusUnith).2.2.2 inferInstance X
+  change IsIso ((DerivedCategory.Plus.homologyFunctor D 0).map
     ((Functor.mapSingleFunctorCompQhIso F).inv.app X ≫
-      F.rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.singleFunctor C 0).obj X) ≫
+      F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.singleFunctor C 0).obj X) ≫
       F.rightDerivedFunctorPlus.map ((Functor.singleFunctorPlusIsoCompQh (A := C) 0).inv.app X)))
   rw [Functor.map_comp, Functor.map_comp]
   have : IsIso ((DerivedCategory.Plus.homologyFunctor D 0).map
-      (F.rightDerivedFunctorPlusUnit.app ((HomotopyCategory.Plus.singleFunctor C 0).obj X))) := h
+      (F.rightDerivedFunctorPlusUnith.app ((HomotopyCategory.Plus.singleFunctor C 0).obj X))) := h
   infer_instance
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.1] (Λ : Type) [Ring Λ]
-  [Finite Λ] {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k)) (K : Type u) [Field K]
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) [ConnectedSpace X.obj] (Λ : Type) [Ring Λ]
+  [Finite Λ] {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k)) (K : Type u) [Field K]
   [Algebra k K] (hK : B.Contains (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
   [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)]
   (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
@@ -550,7 +550,7 @@ instance preservesFiniteColimits_geometricDiscreteSheaf :
 instance additive_geometricDiscreteSheaf : (geometricDiscreteSheaf B X Λ f K hK y).Additive :=
   Functor.additive_of_preserves_binary_products _
 
-variable [IsAlgClosure k K] [CompactSpace X.1] [QuasiSeparatedSpace X.1]
+variable [IsAlgClosure k K] [CompactSpace X.obj] [QuasiSeparatedSpace X.obj]
 
 variable (γ : finiteTypeContinuousModuleToRes Λ (geometricFundamentalGroupMap B X f K hK y) ⋙
       continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
@@ -592,7 +592,7 @@ instance : NatTrans.CommShift (geometricDerivedTrans B X Λ f K hK y γ) ℤ := 
 `Λ`-`π₁(X)`-module `N`. -/
 def geometricDerivedComparisonApp
     (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)
         y)).rightDerivedFunctorPlus.obj
@@ -655,7 +655,7 @@ def geometricDerivedComparison :
 morphism from `M ↦ Hⁱ(π₁(X_K), res M)` to `M ↦ Hⁱ(X_K, ℱ_M|_{X_K})`. -/
 theorem canonicalδ_comp_geometricDerivedComparisonApp
     {S : ShortComplex (Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))}
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))}
     (hS : S.ShortExact) (q : ℕ) :
     Stacks.DerivedIndexing.canonicalδ (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y))
@@ -704,7 +704,7 @@ instance preservesFiniteColimits_finiteTypeContinuousModuleToRes_geometric :
 finite limits. -/
 instance preservesFiniteLimits_finiteTypeContinuousModuleι_geometric :
     PreservesFiniteLimits (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :=
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :=
   haveI : IsArtinianRing Λ := IsArtinianRing.of_finite Λ Λ
   preservesFiniteLimits_finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ _
 
@@ -712,41 +712,41 @@ instance preservesFiniteLimits_finiteTypeContinuousModuleι_geometric :
 finite colimits. -/
 instance preservesFiniteColimits_finiteTypeContinuousModuleι_geometric :
     PreservesFiniteColimits (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :=
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :=
   haveI : IsArtinianRing Λ := IsArtinianRing.of_finite Λ Λ
   preservesFiniteColimits_finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ _
 
 /-- `M ↦ ℱ_M|_{X_K}` on finite representations of `π₁(X)` preserves finite limits. -/
 instance preservesFiniteLimits_ι_comp_geometricDiscreteSheaf :
     PreservesFiniteLimits (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
         geometricDiscreteSheaf B X Λ f K hK y) :=
   haveI : IsArtinianRing Λ := IsArtinianRing.of_finite Λ Λ
   haveI := preservesFiniteLimits_finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-    (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))
+    (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))
   comp_preservesFiniteLimits _ _
 
 /-- `M ↦ ℱ_M|_{X_K}` on finite representations of `π₁(X)` preserves finite colimits. -/
 instance preservesFiniteColimits_ι_comp_geometricDiscreteSheaf :
     PreservesFiniteColimits (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
         geometricDiscreteSheaf B X Λ f K hK y) :=
   haveI : IsArtinianRing Λ := IsArtinianRing.of_finite Λ Λ
   haveI := preservesFiniteColimits_finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-    (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))
+    (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))
   comp_preservesFiniteColimits _ _
 
 /-- `M ↦ ℱ_M|_{X_K}` on finite representations of `π₁(X)` is additive. -/
 instance additive_ι_comp_geometricDiscreteSheaf :
     (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
         geometricDiscreteSheaf B X Λ f K hK y).Additive :=
   Functor.additive_of_preserves_binary_products _
 
 /-- The source δ-functor: `M ↦ Hⁱ(π₁(X_K), res M)` on finite representations, read in the
 bounded below derived category. -/
 abbrev geometricDerivedSourceDelta : DeltaFunctor (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
         (ModuleCat.{u + 1} Λ) :=
   (Stacks.DerivedIndexing.plusDelta (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y))).precomp
@@ -754,12 +754,12 @@ abbrev geometricDerivedSourceDelta : DeltaFunctor (FiniteTypeContinuousModule.{0
 
 /-- The target δ-functor: `M ↦ Hⁱ(X_K, ℱ_M|_{X_K})` on finite representations. -/
 abbrev geometricDerivedTargetDelta : DeltaFunctor (FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))
         (ModuleCat.{u + 1} Λ) :=
   (Stacks.DerivedIndexing.plusDelta (Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
       (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))).precomp
         (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)) ⋙
         geometricDiscreteSheaf B X Λ f K hK y)
 
 /-- **The derived comparison on cohomology**, as a morphism of δ-functors on finite
@@ -770,17 +770,17 @@ def geometricDerivedComparisonDelta :
     { app M := (DerivedCategory.Plus.homologyFunctor _ (n : ℤ)).map
         ((geometricDerivedComparison B X Λ f K hK y γ).app
           ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
       naturality _M _M' h :=
         ((DerivedCategory.Plus.homologyFunctor _ (n : ℤ)).map_comp _ _).symm.trans <|
           (congrArg (DerivedCategory.Plus.homologyFunctor _ (n : ℤ)).map
             ((geometricDerivedComparison B X Λ f K hK y γ).naturality
               ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).map h))).trans
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).map h))).trans
           ((DerivedCategory.Plus.homologyFunctor _ (n : ℤ)).map_comp _ _) }
   comm {_S} hS n := (canonicalδ_comp_geometricDerivedComparisonApp B X Λ f K hK y γ
     (hS.map_of_exact (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom)))) n).symm
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom)))) n).symm
 
 /-- The source δ-functor is universal: it is `M ↦ Hⁱ(π₁(X_K), res M)`, universal because
 `π₁(X_K) → π₁(X)` is an embedding (Tag 0BTX). -/
@@ -792,7 +792,7 @@ theorem isUniversal_geometricDerivedSourceDelta :
         (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)))
   have : ∀ n, IsIso (η.app n) := fun n ↦ by
-    show IsIso
+    change IsIso
       (Functor.whiskerLeft _
       (Stacks.DerivedIndexing.rightDerivedIso (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y)) n).hom)
@@ -800,7 +800,7 @@ theorem isUniversal_geometricDerivedSourceDelta :
   isUniversal_of_isIso_app η (isUniversal_geometricGroupCohomology B X Λ f K hK y)
 
 omit [ConnectedSpace (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)] [IsAlgClosure k K]
-  [CompactSpace X.1] [QuasiSeparatedSpace X.1] in
+  [CompactSpace X.obj] [QuasiSeparatedSpace X.obj] in
 /-- The target δ-functor is universal as soon as `M ↦ Hⁱ(X_K, ℱ_M)` is. -/
 theorem isUniversal_geometricDerivedTargetDelta
     (hT : (geometricRepresentationCohomology.{u, 0} B X
@@ -820,7 +820,7 @@ theorem isUniversal_geometricDerivedTargetDelta
       (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)))
       (geometricDiscreteSheafιIso B X Λ f K hK y).inv
   have : ∀ n, IsIso (η.app n) := fun n ↦ by
-    show IsIso
+    change IsIso
       (Functor.whiskerLeft _
       (Stacks.DerivedIndexing.rightDerivedIso
       (Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
@@ -834,7 +834,7 @@ theorem isUniversal_geometricDerivedTargetDelta
 comparison followed by the canonical map `Γ(X_K, ℱ_N)[0] ⟶ RΓ(X_K, ℱ_N)`. -/
 theorem rightDerivedPlusUnitSingle_comp_geometricDerivedComparisonApp
     (N : Stacks.Injectives.ContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     (Stacks.DerivedIndexing.rightDerivedPlusUnitSingle
       (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y))).app
@@ -894,34 +894,34 @@ theorem isIso_geometricDerivedComparisonDelta_app_zero :
   refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ _ (fun M ↦ ?_)
   have hfac := rightDerivedPlusUnitSingle_comp_geometricDerivedComparisonApp B X Λ f K hK y γ
     ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)
   have h1 := Stacks.DerivedIndexing.isIso_homologyFunctor_zero_map_rightDerivedPlusUnitSingle_app
     (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y))
         ((geometricRes B X Λ f K hK y).obj ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
   have h2 := Stacks.DerivedIndexing.isIso_homologyFunctor_zero_map_rightDerivedPlusUnitSingle_app
     (Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
       (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
         ((geometricDiscreteSheaf B X Λ f K hK y).obj
         ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
   have h3 : IsIso
     ((geometricInvariantsToSections B X Λ f K hK y γ).app
     ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)) :=
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)) :=
     isIso_geometricInvariantsToSections_app_ι B X Λ f K hK y γ M
   have h4 : IsIso ((DerivedCategory.Plus.homologyFunctor _ 0).map
       ((DerivedCategory.Plus.singleFunctor _ 0).map
           ((geometricInvariantsToSections B X Λ f K hK y γ).app
             ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)) ≫
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)) ≫
         (Stacks.DerivedIndexing.rightDerivedPlusUnitSingle
           (Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
       (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))).app
           ((geometricDiscreteSheaf B X Λ f K hK y).obj
             ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)))) := by
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)))) := by
     rw [Functor.map_comp]
     exact IsIso.comp_isIso' inferInstance h2
   rw [← hfac, Functor.map_comp] at h4
@@ -952,11 +952,11 @@ theorem isIso_geometricDerivedComparison_app
     (hT : (geometricRepresentationCohomology.{u, 0} B X
       (y.map (fieldBaseChangeObjProj B X f K hK).hom) Λ f K).IsUniversal)
         (M : FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))) :
     IsIso
       ((geometricDerivedComparison B X Λ f K hK y γ).app
       ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)) := by
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M)) := by
   rw [DerivedCategory.Plus.isIso_iff]
   intro n
   cases n with
@@ -968,13 +968,13 @@ theorem isIso_geometricDerivedComparison_app
       (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
       (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K) y))
       ((geometricRes B X Λ f K hK y).obj ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
         (Int.negSucc m) (Int.negSucc_lt_zero m)
     have h2 := Functor.isZero_rightDerivedPlus_of_neg
       (Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
       (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
       ((geometricDiscreteSheaf B X Λ f K hK y).obj ((finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1 (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
+      (EtaleFundamentalGroup X.obj (y.map (fieldBaseChangeObjProj B X f K hK).hom))).obj M))
         (Int.negSucc m) (Int.negSucc_lt_zero m)
     exact ⟨⟨0, h1.eq_of_src _ _, h2.eq_of_src _ _⟩⟩
 
@@ -984,7 +984,7 @@ section SourceHypotheses
 
 attribute [local instance] HasDerivedCategory.standard
 
-variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.1 ⟶ Spec (.of k))
+variable (B : BigEtaleSite.{u}) (X : B.Scheme) {k : Type u} [Field k] (f : X.obj ⟶ Spec (.of k))
   [IsCurve k f] [Smooth f] [GeometricallyConnected f] (K : Type u) [Field K] [Algebra k K]
   [IsAlgClosure k K] (Λ : Type) [Ring Λ] [Finite Λ]
 
@@ -1018,16 +1018,17 @@ def geometricInvariantsGlobalSectionsIsoCanonical
       (fun {_ρ _ρ'} φ ↦ ModuleCat.hom_ext (LinearMap.ext fun z ↦ Subtype.ext
         (geometricGlobalSectionsInvariantsEquiv_naturality B X f K Λ y φ z)))).symm
 
+omit [Smooth f] in
 /-- **The canonical identification is Galois-equivariant**: for `γ ∈ π₁(X)` with image `σ` in
 `Aut(k̄/k)`, the invariant attached to `σ` applied to a global section is `ρ(γ)` applied to the
 invariant attached to the section. -/
 theorem geometricInvariantsGlobalSectionsIsoCanonical_inv_galois
     (y : GeometricPoint (Stacks.Frobenius.fieldBaseChange (Over.mk f) K))
     (ρ : letI := connectedSpace_of_isCurve B X f
-      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.1
+      FiniteTypeContinuousModule.{0, u + 1, u + 1} Λ (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom)))
     (γ : letI := connectedSpace_of_isCurve B X f
-      EtaleFundamentalGroup X.1
+      EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom))
     (z : letI := connectedSpace_of_isCurve B X f
       ↑((Stacks.EtaleCohomology.etaleModuleGlobalSections.{u, 0} Λ
@@ -1046,9 +1047,9 @@ theorem geometricInvariantsGlobalSectionsIsoCanonical_inv_galois
           ((representationSheaf.{u, 0} B X
             (y.map
               (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom)
-              Λ).obj ρ)) z)).1 : ρ.obj.obj.obj.V) =
-      (ρ.obj.obj.obj.ρ γ).hom
-        ((geometricInvariantsGlobalSectionsIsoCanonical B X f K Λ y).inv.app ρ z).1 := by
+              Λ).obj ρ)) z)).val : ρ.obj.obj.obj.V) =
+      (ρ.obj.obj.obj.ρ γ).asHom.hom
+        ((geometricInvariantsGlobalSectionsIsoCanonical B X f K Λ y).inv.app ρ z).val := by
   let := connectedSpace_of_isCurve B X f
   let := connectedSpace_fieldBaseChange f K
   let : Fintype Λ := Fintype.ofFinite Λ
@@ -1099,7 +1100,7 @@ def geometricDerivedInvariantsIso
   have hT := isUniversal_geometricRepresentationCohomology_of_not_iso_projectiveLine B X f K Λ y
     hΛ hP
   haveI : IsIso (Functor.whiskerLeft (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1
+      (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom)))
       (geometricDerivedComparison B X Λ f K (contains_fieldBaseChange_of_isCurve B X f K) y
         (geometricInvariantsGlobalSectionsIsoCanonical B X f K Λ y))) :=
@@ -1107,7 +1108,7 @@ def geometricDerivedInvariantsIso
       (contains_fieldBaseChange_of_isCurve B X f K) y
         (geometricInvariantsGlobalSectionsIsoCanonical B X f K Λ y) hT M
   asIso (Functor.whiskerLeft (finiteTypeContinuousModuleι.{0, u + 1, u + 1} Λ
-      (EtaleFundamentalGroup X.1
+      (EtaleFundamentalGroup X.obj
         (y.map (fieldBaseChangeObjProj B X f K (contains_fieldBaseChange_of_isCurve B X f K)).hom)))
       (geometricDerivedComparison B X Λ f K (contains_fieldBaseChange_of_isCurve B X f K) y
         (geometricInvariantsGlobalSectionsIsoCanonical B X f K Λ y))) ≪≫
@@ -1159,7 +1160,7 @@ def geometricDerivedSectionsIsoRightDerived
       (Functor.rightDerivedUnique _ R
         (continuousModuleRingInvariants.{0, u + 1, u + 1} Λ
           (EtaleFundamentalGroup (Stacks.Frobenius.fieldBaseChange (Over.mk f) K)
-            y)).rightDerivedFunctorPlusUnit α (HomotopyCategory.Plus.quasiIso _)))
+            y)).rightDerivedFunctorPlusUnith α (HomotopyCategory.Plus.quasiIso _)))
 
 end SourceHypotheses
 

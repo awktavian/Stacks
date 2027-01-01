@@ -244,28 +244,28 @@ def baseChangeFunctor' (hst : ModulePullbackStabilityOfFinitePresentation B S hS
   letI : Category.{u + 1} (CoherentObject (D.baseChange g)) := cd'.category
   letI : Category.{u + 1} (CoherentObject D) := cd.category
   { obj := D.baseChangeObject' hst g
-    map := fun {A A'} m => (Equiv.cast (cd.hom_type _ _)).symm
-      (D.baseChangeHom' hst g ((Equiv.cast (cd'.hom_type A A')) m))
+    map := fun {A A'} m => cd.homEquiv.symm
+      (D.baseChangeHom' hst g (cd'.homEquiv m))
     map_id := fun A => by
-      refine (Equiv.cast (cd.hom_type _ _)).injective ?_
+      refine cd.homEquiv.injective ?_
       rw [Equiv.apply_symm_apply, cd'.identity, cd.identity]
       exact D.baseChangeHom_id' hc hst g A
     map_comp := fun {A A' A''} m n => by
-      refine (Equiv.cast (cd.hom_type _ _)).injective ?_
+      refine cd.homEquiv.injective ?_
       rw [Equiv.apply_symm_apply, cd.composition, Equiv.apply_symm_apply,
         Equiv.apply_symm_apply, cd'.composition]
       exact D.baseChangeHom_comp' hc hst g _ _ }
 
 /-- The morphism of `Coh_{X/Y}` underlying the value of the base-change functor. -/
-theorem baseChangeFunctor_cast' (hst : ModulePullbackStabilityOfFinitePresentation B S hS)
+theorem baseChangeFunctor_homEquiv' (hst : ModulePullbackStabilityOfFinitePresentation B S hS)
     (g : Y' ⟶ D.Y) (cd : CoherentCategoryData hc D)
     (cd' : CoherentCategoryData hc (D.baseChange g))
     {A A' : CoherentObject (D.baseChange g)} :
     letI : Category.{u + 1} (CoherentObject (D.baseChange g)) := cd'.category
     letI : Category.{u + 1} (CoherentObject D) := cd.category
     ∀ m : A ⟶ A',
-      (Equiv.cast (cd.hom_type _ _)) ((D.baseChangeFunctor' hc hst g cd cd').map m) =
-        D.baseChangeHom' hst g ((Equiv.cast (cd'.hom_type A A')) m) :=
+      cd.homEquiv ((D.baseChangeFunctor' hc hst g cd cd').map m) =
+        D.baseChangeHom' hst g (cd'.homEquiv m) :=
   fun _ => Equiv.apply_symm_apply _ _
 
 /-- The top row of the square of Stacks 08LP: the base-change functor as a 1-morphism
@@ -279,10 +279,10 @@ def coherentBaseChangeMap' (hst : ModulePullbackStabilityOfFinitePresentation B 
     let _ : Category.{u + 1} (CoherentObject (D.baseChange g)) := cd'.category
     let _ : Category.{u + 1} (CoherentObject D) := cd.category
     refine CategoryTheory.Functor.ext (fun A => rfl) (fun A A' m => ?_)
-    change ((Equiv.cast (cd.hom_type _ _))
+    change (cd.homEquiv
         ((D.baseChangeFunctor' hc hst g cd cd').map m)).base.left =
-      𝟙 _ ≫ ((Equiv.cast (cd'.hom_type A A')) m).base.left ≫ 𝟙 _
-    rw [Category.id_comp, Category.comp_id, D.baseChangeFunctor_cast' hc hst g cd cd' m]
+      𝟙 _ ≫ (cd'.homEquiv m).base.left ≫ 𝟙 _
+    rw [Category.id_comp, Category.comp_id, D.baseChangeFunctor_homEquiv' hc hst g cd cd' m]
     exact D.baseChangeHom_base_left' hst g _
 
 /-- The square of Stacks 08LP commutes on the nose. -/
@@ -299,10 +299,10 @@ theorem coherentBaseChangeMap_comp_toBase' (hst : ModulePullbackStabilityOfFinit
         (BasedFunctor.comp (coherentToBase cd') (baseBasedMap g)).obj A := fun _ => rfl
   refine BasedCategory.BasedFunctor.ext'
     (CategoryTheory.Functor.hext hobj (fun A A' m => heq_of_eq ?_))
-  show ULift.up ((Equiv.cast (cd.hom_type _ _))
+  change ULift.up (cd.homEquiv
       ((D.baseChangeFunctor' hc hst g cd cd').map m)).base =
-    ULift.up ((D.overBase g).map ((Equiv.cast (cd'.hom_type A A')) m).base)
-  rw [D.baseChangeFunctor_cast' hc hst g cd cd' m]
+    ULift.up ((D.overBase g).map (cd'.homEquiv m).base)
+  rw [D.baseChangeFunctor_homEquiv' hc hst g cd cd' m]
   exact congrArg ULift.up (D.baseChangeHom_base' hst g _)
 
 /-! ### Faithfulness of the top row -/
@@ -339,11 +339,11 @@ theorem baseChangeFunctor_faithful' (hst : ModulePullbackStabilityOfFinitePresen
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   constructor
   intro A A' m n h
-  refine (Equiv.cast (cd'.hom_type A A')).injective ?_
+  refine (cd'.homEquiv (A := A) (A' := A')).injective ?_
   refine D.baseChangeHom_injective' hc hst g ?_
-  rw [← D.baseChangeFunctor_cast' hc hst g cd cd' m,
-    ← D.baseChangeFunctor_cast' hc hst g cd cd' n]
-  exact congrArg (Equiv.cast (cd.hom_type _ _)) h
+  rw [← D.baseChangeFunctor_homEquiv' hc hst g cd cd' m,
+    ← D.baseChangeFunctor_homEquiv' hc hst g cd cd' n]
+  exact congrArg cd.homEquiv h
 
 include hc in
 /-- A morphism of `Coh_{X/Y}` between two transports whose base map comes from `Y'` is itself a
@@ -454,24 +454,25 @@ theorem baseChangeSquare_hlift' (hst : ModulePullbackStabilityOfFinitePresentati
   let _ : Category.{u + 1} (CoherentObject (D.baseChange g)) := cd'.category
   let _ : Category.{u + 1} (CoherentObject D) := cd.category
   intro A A' s t U V j hs ht
-  let ce := Equiv.cast (cd.hom_type (D.baseChangeObject' hst g A) (D.baseChangeObject' hst g A'))
+  let ce := cd.homEquiv (A := D.baseChangeObject' hst g A) (A' := D.baseChangeObject' hst g A')
   have e : (ce s).base.left = t.down.left := by
-    show (coherentBasedCategory cd).p.map s =
+    change (coherentBasedCategory cd).p.map s =
       (baseBasedCategory (D.baseChange g).Y).p.map t
     rw [IsHomLift.fac' (coherentBasedCategory cd).p j s,
       IsHomLift.fac' (baseBasedCategory (D.baseChange g).Y).p j t]
     rfl
   have hβ : (D.overBase g).map t.down = (ce s).base := CostructuredArrow.hom_ext _ _ e.symm
   obtain ⟨k, hkb, hks⟩ := D.exists_baseChangeHom' hc hst g t.down _ hβ
-  refine ⟨(Equiv.cast (cd'.hom_type A A')).symm k, ?_, ?_⟩
+  refine ⟨(cd'.homEquiv (A := A) (A' := A')).symm k, ?_, ?_⟩
   · refine ce.injective ?_
-    show ce ((D.baseChangeFunctor' hc hst g cd cd').map ((Equiv.cast (cd'.hom_type A A')).symm k)) =
+    change ce ((D.baseChangeFunctor' hc hst g cd cd').map
+        ((cd'.homEquiv (A := A) (A' := A')).symm k)) =
       ce s
-    refine (D.baseChangeFunctor_cast' hc hst g cd cd' _).trans ?_
+    refine (D.baseChangeFunctor_homEquiv' hc hst g cd cd' _).trans ?_
     exact (congrArg (D.baseChangeHom' hst g (A := A) (A' := A'))
-      (Equiv.apply_symm_apply (Equiv.cast (cd'.hom_type A A')) k)).trans hks
-  · show ULift.up ((Equiv.cast (cd'.hom_type A A'))
-      ((Equiv.cast (cd'.hom_type A A')).symm k)).base = t
+      (Equiv.apply_symm_apply cd'.homEquiv k)).trans hks
+  · change ULift.up ((cd'.homEquiv (A := A) (A' := A'))
+      ((cd'.homEquiv (A := A) (A' := A')).symm k)).base = t
     rw [Equiv.apply_symm_apply, hkb]
     rfl
 
@@ -504,23 +505,23 @@ def baseChangeSquareLiftedObject' (hst : ModulePullbackStabilityOfFinitePresenta
   have hb : (coherentSiteProjection cd).obj (T.fst.obj x) = T.pt.p.obj x := T.fst.w_obj x
   have ha : (coherentSiteProjection cd).obj (D.baseChangeObject' hst g L.obj) = T.pt.p.obj x :=
     (congrArg (fun W : SchemesOver D.Y => W.left) L.baseEq).trans hb
-  have hmap : (coherentSiteProjection cd).map ((Equiv.cast (cd.hom_type
-        (D.baseChangeObject' hst g L.obj) (T.fst.obj x))).symm L.hom) =
+  have hmap : (coherentSiteProjection cd).map
+      ((cd.homEquiv (A := D.baseChangeObject' hst g L.obj) (A' := T.fst.obj x)).symm L.hom) =
       eqToHom (congrArg (fun W : SchemesOver D.Y => W.left) L.baseEq) := by
-    change ((Equiv.cast (cd.hom_type (D.baseChangeObject' hst g L.obj) (T.fst.obj x)))
-      ((Equiv.cast (cd.hom_type (D.baseChangeObject' hst g L.obj)
-        (T.fst.obj x))).symm L.hom)).base.left = _
+    change (cd.homEquiv (A := D.baseChangeObject' hst g L.obj) (A' := T.fst.obj x)
+      ((cd.homEquiv (A := D.baseChangeObject' hst g L.obj) (A' := T.fst.obj x)).symm
+        L.hom)).base.left = _
     rw [Equiv.apply_symm_apply]
     exact L.hom_base_left
   have hvert : (coherentSiteProjection cd).IsHomLift (𝟙 (T.pt.p.obj x))
-      ((Equiv.cast (cd.hom_type (D.baseChangeObject' hst g L.obj)
-        (T.fst.obj x))).symm L.hom) := by
+      ((cd.homEquiv (A := D.baseChangeObject' hst g L.obj) (A' := T.fst.obj x)).symm
+        L.hom) := by
     refine IsHomLift.of_fac' _ _ _ ha hb ?_
     rw [hmap]
     simp only [Category.id_comp, eqToHom_trans]
     rfl
-  have hiso : IsIso ((Equiv.cast (cd.hom_type (D.baseChangeObject' hst g L.obj)
-      (T.fst.obj x))).symm L.hom) :=
+  have hiso : IsIso
+      ((cd.homEquiv (A := D.baseChangeObject' hst g L.obj) (A' := T.fst.obj x)).symm L.hom) :=
     Functor.isIso_of_isHomLift_id' (coherentSiteProjection cd) hfib _ hvert
   have hb' : (baseBasedCategory (D.baseChange g).Y).p.obj (T.snd.obj x) = T.pt.p.obj x :=
     T.snd.w_obj x
@@ -530,8 +531,9 @@ def baseChangeSquareLiftedObject' (hst : ModulePullbackStabilityOfFinitePresenta
       (congrArg ULiftHom.objUp.{u + 1, u + 1} L.objT)).trans hb'
   exact
     { obj := L.obj
-      fstIso := @asIso _ _ _ _ ((Equiv.cast (cd.hom_type (D.baseChangeObject' hst g L.obj)
-        (T.fst.obj x))).symm L.hom) hiso
+      fstIso := @asIso _ _ _ _
+        ((cd.homEquiv (A := D.baseChangeObject' hst g L.obj) (A' := T.fst.obj x)).symm L.hom)
+        hiso
       sndIso := eqToIso (congrArg ULiftHom.objUp.{u + 1, u + 1} L.objT)
       fst_vertical := hvert
       snd_vertical :=

@@ -54,8 +54,7 @@ namespace Stacks.AlgebraicGeometry.ProjLargeDegrees
 universe u w
 
 attribute [local instance] ProjectiveSpectrum.isPrime
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose AlgebraicGeometry.Proj
+attribute [local implicit_reducible] AlgebraicGeometry.Proj
   Stacks.SheafOfModules.TensorSheafification.structureSheaf
 
 variable {S M : Type u} {σ : Type w} [CommRing S] [AddCommGroup M] [Module S M]
@@ -66,10 +65,10 @@ variable {S M : Type u} {σ : Type w} [CommRing S] [AddCommGroup M] [Module S M]
 same set of elements of `M`. -/
 def veroneseGradingEquiv (d : ℕ) (n : ℤ) :
     veroneseModuleGrading 𝒮 𝒨 d n ≃ 𝒨 (n * d) where
-  toFun x := ⟨((x : veroneseSubmodule 𝒮 𝒨 d) : M), (mem_veroneseModuleGrading 𝒮 𝒨).mp x.2⟩
+  toFun x := ⟨((x : veroneseSubmodule 𝒮 𝒨 d) : M), (mem_veroneseModuleGrading 𝒮 𝒨).mp x.property⟩
   invFun z := ⟨⟨(z : M), (mem_veroneseSubmodule_iff 𝒮 𝒨 d).mpr
-      (AddSubgroup.subset_closure ((mem_veroneseModuleSet_iff 𝒨).mpr ⟨n, z.2⟩))⟩,
-    (mem_veroneseModuleGrading 𝒮 𝒨).mpr z.2⟩
+      (AddSubgroup.subset_closure ((mem_veroneseModuleSet_iff 𝒨).mpr ⟨n, z.property⟩))⟩,
+    (mem_veroneseModuleGrading 𝒮 𝒨).mpr z.property⟩
   left_inv _ := rfl
   right_inv _ := rfl
 
@@ -90,7 +89,7 @@ theorem veroneseShiftedModuleIso_degreeNToGlobalSections (d : ℕ) (hd : 0 < d) 
   let := veroneseGradingGradedRing 𝒮 d hd
   let := veroneseModuleGradingDecomposition 𝒮 𝒨 d hd
   have hk : ((x : veroneseSubmodule 𝒮 𝒨 d) : M) ∈ 𝒨 (n * d) :=
-    (mem_veroneseModuleGrading 𝒮 𝒨).mp x.2
+    (mem_veroneseModuleGrading 𝒮 𝒨).mp x.property
   have h1 : DirectSum.component ℤ ℤ (shiftedSectionsComponent 𝒮 𝒨) (n * d)
         ((globalSectionsModuleMap 𝒮 𝒨).hom ((x : veroneseSubmodule 𝒮 𝒨 d) : M)) =
       degreeNToGlobalSections 𝒮 𝒨 (n * d) (veroneseGradingEquiv 𝒮 𝒨 d n x) := by
@@ -104,10 +103,10 @@ theorem veroneseShiftedModuleIso_degreeNToGlobalSections (d : ℕ) (hd : 0 < d) 
       degreeNToGlobalSections (veroneseGrading 𝒮 d) (veroneseModuleGrading 𝒮 𝒨 d) n x := by
     rw [ProjCoherentII.globalSectionsModuleMap_hom_component]
     exact congrArg (degreeNToGlobalSections (veroneseGrading 𝒮 d) (veroneseModuleGrading 𝒮 𝒨 d) n)
-      (Subtype.ext (DirectSum.decompose_of_mem_same (veroneseModuleGrading 𝒮 𝒨 d) x.2))
+      (Subtype.ext (DirectSum.decompose_of_mem_same (veroneseModuleGrading 𝒮 𝒨 d) x.property))
   rw [← h1, ← h2]
   exact veroneseGlobalSectionsModuleMapCompatibility_homogeneous 𝒮 𝒨 d hd n n
-    ((x : veroneseSubmodule 𝒮 𝒨 d) : M) hk (x : veroneseSubmodule 𝒮 𝒨 d).2
+    ((x : veroneseSubmodule 𝒮 𝒨 d) : M) hk (x : veroneseSubmodule 𝒮 𝒨 d).property
 
 /-- If the comparison `M⁽ᵈ⁾_n ⟶ Γ(Proj S⁽ᵈ⁾, M⁽ᵈ⁾(n)~)` of Equation 01MR is bijective, so is
 `M_{nd} ⟶ Γ(Proj S, M(nd)~)`. -/

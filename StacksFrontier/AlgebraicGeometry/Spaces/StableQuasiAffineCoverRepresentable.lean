@@ -85,23 +85,23 @@ theorem isRepresentable_of_forall_mem_stable_isQuasiAffine
   have hsurj := surjective_pointsMap_of_isPullback_of_surjective B S hS sqg hqs
   -- the affine opens of the chart lying in a stable quasi-affine open
   let ι := {A : ((BigFppfOver.toScheme B S hS).obj U).affineOpens //
-    ∃ T : ((BigFppfOver.toScheme B S hS).obj U).Opens, A.1 ≤ T ∧
+    ∃ T : ((BigFppfOver.toScheme B S hS).obj U).Opens, A.val ≤ T ∧
       (BigFppfOver.toScheme B S hS).map π₂ ''
           ((BigFppfOver.toScheme B S hS).map π₁ ⁻¹' (T : Set _)) ⊆ (T : Set _) ∧
         T.toScheme.IsQuasiAffine}
   let Wp : ι → Set (points B S hS G) := fun A =>
     pointsMap B S hS (yoneda.obj U) g ''
-      (pointsToScheme B S hS U ⁻¹' (A.1.1 : Set _))
+      (pointsToScheme B S hS U ⁻¹' (A.val.val : Set _))
   have hWopen : ∀ A, IsOpen (Wp A) := fun A =>
-    isOpen_image_pointsMap_of_isOpen B S hS g hg A.1.1.isOpen
+    isOpen_image_pointsMap_of_isOpen B S hS g hg A.val.val.isOpen
   -- each piece is representable
   have hrep : ∀ A : ι, (openSubspaceOfPoints B S hS G (Wp A)).toFunctor.IsRepresentable := by
     intro A
-    obtain ⟨T, hAT, hTst, hTqa⟩ := A.2
+    obtain ⟨T, hAT, hTst, hTqa⟩ := A.property
     obtain ⟨b, i, k, hi, hirange, hsqb⟩ :=
-      exists_isPullback_ι_openSubspaceOfPoints_image B S hS g hg A.1.1.isOpen
-    have hcpt := isCompact_preimage_image_pointsMap B S hS g sqD hπ₁ A.1.1.isOpen
-      A.1.2.isCompact
+      exists_isPullback_ι_openSubspaceOfPoints_image B S hS g hg A.val.val.isOpen
+    have hcpt := isCompact_preimage_image_pointsMap B S hS g sqD hπ₁ A.val.val.isOpen
+      A.val.property.isCompact
     rw [← hirange] at hcpt
     rw [image_pointsToScheme_preimage_image_pointsMap B S hS g sqD] at hirange
     have hsub : Set.range ((BigFppfOver.toScheme B S hS).map i) ⊆ (T : Set _) := by
@@ -132,7 +132,7 @@ theorem isRepresentable_of_forall_mem_stable_isQuasiAffine
     (Cardinal.mk_subtype_le _).trans_lt
       (((BigFppfOver.toScheme B S hS).obj U).mk_affineOpens_le_size.trans_lt U.left.property)
   -- the affine pieces cover the chart
-  have hcovU : ⋃ A : ι, (A.1.1 : Set ((BigFppfOver.toScheme B S hS).obj U)) = Set.univ := by
+  have hcovU : ⋃ A : ι, (A.val.val : Set ((BigFppfOver.toScheme B S hS).obj U)) = Set.univ := by
     refine Set.eq_univ_of_forall fun y => ?_
     obtain ⟨T, hyT, hTst, hTqa⟩ := H y
     obtain ⟨A, hA, hyA, hAT⟩ :=

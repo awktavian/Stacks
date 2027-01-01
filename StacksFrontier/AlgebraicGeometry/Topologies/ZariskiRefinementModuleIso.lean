@@ -119,7 +119,7 @@ public theorem isIso_of_zariskiRefinement
       ((PresheafOfModules.toPresheaf O.obj).map α.val) :=
     isLocallyInjective_of_zariskiRefinement S toOver K hZariski _ hinj
   have := (Sheaf.isLocallyBijective_iff_isIso ((SheafOfModules.toSheaf O).map α)).1
-    ⟨⟨hi.1⟩, ⟨hs.1⟩⟩
+    ⟨⟨hi.equalizerSieve_mem⟩, ⟨hs.imageSieve_mem⟩⟩
   exact isIso_of_reflects_iso α (SheafOfModules.toSheaf O)
 
 end Stacks.Sites
@@ -143,7 +143,7 @@ public noncomputable def pullbackFreeSectionsEquiv {S X : Scheme.{u}} (g : X ⟶
 
 /-! ### Tautological sections of a pullback of a free module -/
 
-attribute [local implicit_reducible] TopCat.Sheaf AlgebraicGeometry.Scheme.Modules
+attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
   AlgebraicGeometry.Scheme.unitModule
 
 /-- On the `l`-th summand of a free module, the identification of the pullback of a free module

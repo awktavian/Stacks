@@ -104,7 +104,7 @@ section Summand
 
 variable {𝒴 : CatFiberedInGroupoids.{u, u, u + 1, u + 1} (BigFppfOver B S hS)}
   (W : BigFppfOver B S hS) (g : schemeFibredCategory B S hS W ⟶ 𝒴)
-  (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+  (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
   (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
   (Z : BigFppfOver B S hS) (j : Z ⟶ W)
 
@@ -328,7 +328,7 @@ private theorem prop_pointProjection_of_forall
     (hg : IsRepresentableByAlgebraicSpaces B S hS g.hom)
     (hf : ∀ i, RelativeProperty.{u, u, u + 1} B S hS P
       (schemeFibredCategoryMap B S hS (jj i) ≫ g))
-    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.1 U.left.2 ⥤ 𝒴.val.obj)
+    (U : BigFppfOver B S hS) (y : BigFppfOver B U.left.obj U.left.property ⥤ 𝒴.val.obj)
     (hy : y ⋙ 𝒴.val.p = Over.map U.hom)
     (Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hQ : IsAlgebraicSpace B S hS Q)
     (eQ : StacksRepresentableCFG.EquivalenceOver
@@ -416,7 +416,7 @@ theorem relativeProperty_of_isColimit_of_forall
   rw [← representingMap_relocalizeFibre B S hS U g y T e hy]
   exact prop_pointProjection_of_forall B S hS Z W jj g P hW hg hf U y hy
     ((OverShriek.relocalizePresheafFunctor U.hom).obj T)
-    (isAlgebraicSpace_viewOver B U.left.1 S U.left.2 hS U.hom T hT)
+    (isAlgebraicSpace_viewOver B U.left.obj S U.left.property hS U.hom T hT)
     (relocalizeFibreEquivalence B S hS U g y T e)
 
 end Descent

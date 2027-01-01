@@ -12,22 +12,27 @@ Noetherian; if moreover `f` is quasi-compact and `S` is Noetherian, then `X` is 
 
 ## Main results
 
+* Mathlib's `AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian`, tagged here — the source
+  of a morphism locally of finite type to a locally Noetherian scheme is locally Noetherian;
+  together with `AlgebraicGeometry.isNoetherian_of_locallyOfFiniteType` (the Noetherian case)
+  this is Tag 01T6.
 * `AlgebraicGeometry.isLocallyNoetherian_of_isFinite` and
-  `AlgebraicGeometry.isNoetherian_of_isFinite` — the two halves for a finite morphism.
+  `AlgebraicGeometry.isNoetherian_of_isFinite` — the two cases for a finite morphism.
 
 ## Implementation notes
 
-The locally Noetherian half is Mathlib's
-`AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian`, which is tagged below rather than
-restated. Compactness of the source is the only thing the
-Noetherian half adds: `IsNoetherian` is `IsLocallyNoetherian` together with `CompactSpace`, and the
+The locally Noetherian case is Mathlib's
+`AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian`, which carries the tag through
+`add_to_stacks` below. Compactness of the source is the only thing the
+Noetherian case adds: `IsNoetherian` is `IsLocallyNoetherian` together with `CompactSpace`, and the
 latter comes from quasi-compactness of `f` over a compact target, by Mathlib's
-`AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace`. The general Noetherian half is
-`AlgebraicGeometry.isNoetherian_of_locallyOfFiniteType`, stated in
+`AlgebraicGeometry.QuasiCompact.compactSpace_of_compactSpace`. The Noetherian case, with `f`
+quasi-compact and locally of finite type (that is, of finite type) and `S` Noetherian, is
+`AlgebraicGeometry.isNoetherian_of_locallyOfFiniteType`, stated and tagged in
 `StacksFrontier/AlgebraicGeometry/SchemeTheoreticImage/Basic.lean`; it is not restated here.
 
 A finite morphism is locally of finite type (`AlgebraicGeometry.IsFinite`'s instance of
-`LocallyOfFiniteType`) and quasi-compact, so both halves apply to it with no further argument.
+`LocallyOfFiniteType`) and quasi-compact, so both cases apply to it with no further argument.
 
 ## References
 
@@ -40,7 +45,7 @@ universe u
 
 namespace AlgebraicGeometry
 
-add_to_stacks 01T6 "the locally Noetherian half, with the morphism locally of finite type"
+add_to_stacks 01T6 "locally Noetherian case: `f` locally of finite type, `S` locally Noetherian"
   AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian
 add_to_ega "I 6.3.7" "more general" AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian
 add_to_ega "II 7.4.1" "partial" AlgebraicGeometry.LocallyOfFiniteType.isLocallyNoetherian

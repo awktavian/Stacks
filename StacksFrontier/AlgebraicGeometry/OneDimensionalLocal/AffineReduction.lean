@@ -96,7 +96,7 @@ two hypotheses of [Stacks, Tag 09N8] on the local rings from `X` to an open subs
 theorem isNoetherianRing_stalk_opens {X : Scheme.{u}} (W : X.Opens)
     (h : ∀ x : X, IsNoetherianRing (X.presheaf.stalk x)) (a : W.toScheme) :
     IsNoetherianRing (W.toScheme.presheaf.stalk a) :=
-  have := h a.1
+  have := h a.val
   isNoetherianRing_of_ringEquiv _ (W.stalkIso a).commRingCatIsoToRingEquiv.symm
 
 /-- **The local rings of an open subscheme have the dimensions of the local rings of the ambient
@@ -106,7 +106,7 @@ theorem krullDimLE_stalk_opens {X : Scheme.{u}} (W : X.Opens)
     Ring.KrullDimLE 1 (W.toScheme.presheaf.stalk a) := by
   rw [Ring.krullDimLE_iff,
     ringKrullDim_eq_of_ringEquiv (W.stalkIso a).commRingCatIsoToRingEquiv]
-  exact Ring.krullDimLE_iff.mp (h a.1)
+  exact Ring.krullDimLE_iff.mp (h a.val)
 
 /-! ### The absolute hypothesis -/
 

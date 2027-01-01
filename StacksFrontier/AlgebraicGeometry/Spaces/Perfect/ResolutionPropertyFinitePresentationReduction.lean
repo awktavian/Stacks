@@ -87,14 +87,19 @@ result is one step of the proof of Stacks 0GV1.
 * [Stacks Project, Tag 07U7](https://stacks.math.columbia.edu/tag/07U7)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.SheafOfModules
   Stacks.SheafOfModules.ImageSubsheaf
 
 universe u
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 namespace AlgebraicGeometry.Space
 
@@ -112,14 +117,14 @@ private theorem imageSubmodule_ι_comp_le (f : M ⟶ N) (g : N ⟶ L) {P : L.Sub
     ImageSubsheaf.imageSubmodule ((ImageSubsheaf.imageSubmodule f).ι ≫ g) ≤ P := by
   refine imageSubmodule_le _ fun X s => ?_
   refine P.isSheaf (((ImageSubsheaf.imageSubmodule f).ι ≫ g).val.app X s)
-    (J.superset_covering ?_ s.2)
+    (J.superset_covering ?_ s.property)
   intro V a ha
   obtain ⟨m, hm⟩ := ha
   have h2 := h _ (apply_mem_imageSubmodule (f ≫ g) m)
-  have h3 : (f ≫ g).val.app (op V) m = L.val.map a.op (g.val.app X s.1) := by
+  have h3 : (f ≫ g).val.app (op V) m = L.val.map a.op (g.val.app X s.val) := by
     change g.val.app (op V) (f.val.app (op V) m) = _
     rw [hm]
-    exact PresheafOfModules.naturality_apply g.val a.op s.1
+    exact PresheafOfModules.naturality_apply g.val a.op s.val
   rw [h3] at h2
   exact h2
 
@@ -138,7 +143,7 @@ private theorem imageSubmodule_ι_comp (f : M ⟶ N) (g : N ⟶ L) :
     ((toImage f).val.app X m)
   have h' : ((ImageSubsheaf.imageSubmodule f).ι ≫ g).val.app X ((toImage f).val.app X m) =
       (f ≫ g).val.app X m := by
-    change g.val.app X ((toImage f).val.app X m).1 = g.val.app X (f.val.app X m)
+    change g.val.app X ((toImage f).val.app X m).val = g.val.app X (f.val.app X m)
     rw [toImage_app_coe]
   rw [h'] at h
   exact h
@@ -238,7 +243,7 @@ private theorem exists_cokernelDiagram {K : Type*} [Category K] [HasColimitsOfSh
     simpa using (γ.naturality f).symm
   let Q : K ⥤ C :=
     { obj := fun k => cokernel (γ.app k)
-      map := fun {k l} f => cokernel.map (γ.app k) (γ.app l) (𝟙 E) (Ψ.map f) (hγ f)
+      map := fun {k l} f => cokernel.map (γ.app k) (γ.app l) (𝟙 E) (Ψ.map f) (hγ f).symm
       map_id := fun k => by ext; simp
       map_comp := fun f g => by ext; simp }
   let π : Ψ ⟶ Q :=
@@ -357,7 +362,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S} {X : Algebra
 
 /-- The legs of the cocone of chart modules are multiplicative on sections. -/
 private theorem chartStructureModuleCocone_ι_app_val_app_mul {K : Type*} [Category K]
-    {D : K ⥤ (AffineOver B S hS X)ᵒᵖ} (c : Cocone D) (k : K) (Q : SmallEtale B S hS X.1)
+    {D : K ⥤ (AffineOver B S hS X)ᵒᵖ} (c : Cocone D) (k : K) (Q : SmallEtale B S hS X.obj)
     (a b : chartSectionsRing B S hS (D.obj k).unop.obj.left
       ((smallBaseChange B S hS (D.obj k).unop.obj.hom
         (relativelyRepresentable_of_isAffineHom B S hS _ (D.obj k).unop.property)).obj Q)) :
@@ -380,9 +385,9 @@ private theorem chartStructureModuleCocone_ι_app_val_app_mul {K : Type*} [Categ
 functor of Stacks 081V to the plain one. -/
 private theorem isLocallySurjective_affinePushforwardAlgebraFunctor_map
     {Z₁ Z₂ : (AffineOver B S hS X)ᵒᵖ} (x : Z₁ ⟶ Z₂)
-    (h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (h : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       ((quasicoherentPushforwardAlgebraFunctor B S hS X).map x).hom.right.hom) :
-    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       ((affinePushforwardAlgebraFunctor B S hS X).map x).right.hom :=
   h
 
@@ -392,10 +397,10 @@ image of an ideal `𝒥 ⊆ 𝒪_{Y_k}` in the chart module of `Y_l` is the dire
 quasi-coherent ideal `ℐ_l ⊆ 𝒪_{Y_l}`, of finite type when the image is. -/
 private theorem exists_ideal_pushforwardSubmodule_eq_image_chartStructureModuleDiagram_map
     {K : Type*} [Category K] {D : K ⥤ (AffineOver B S hS X)ᵒᵖ} {k l : K} (f : k ⟶ l)
-    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.1)
+    (hα : Presheaf.IsLocallySurjective (SmallEtale.topology B S hS X.obj)
       ((affinePushforwardAlgebraFunctor B S hS X).map (D.map f)).right.hom)
-    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS (D.obj k).unop.obj.left.1
-      (D.obj k).unop.obj.left.2)).Submodule)
+    (J : (SheafOfModules.unit (smallEtaleRingSheaf B S hS (D.obj k).unop.obj.left.obj
+      (D.obj k).unop.obj.left.property)).Submodule)
     (hM : (ImageSubsheaf.imageSubmodule ((pushforwardSubmodule B S hS (D.obj k).unop.obj.hom
       (relativelyRepresentable_of_isAffineHom B S hS _ (D.obj k).unop.property) _ J).ι ≫
         (chartStructureModuleDiagram B S hS D).map f)).toSheafOfModules.IsQuasicoherentOnSite) :
@@ -405,9 +410,9 @@ private theorem exists_ideal_pushforwardSubmodule_eq_image_chartStructureModuleD
           ((ImageSubsheaf.imageSubmodule ((pushforwardSubmodule B S hS (D.obj k).unop.obj.hom
             (relativelyRepresentable_of_isAffineHom B S hS _ (D.obj k).unop.property) _ J).ι ≫
               (chartStructureModuleDiagram B S hS D).map f)).toSheafOfModules :
-            Modules.{u, u} B S hS X.1 X.2) →
+            Modules.{u, u} B S hS X.obj X.property) →
         SheafOfModules.IsFiniteTypeOnSite
-          (I.toSheafOfModules : Modules.{u, u} B S hS _ (D.obj l).unop.obj.left.2)) ∧
+          (I.toSheafOfModules : Modules.{u, u} B S hS _ (D.obj l).unop.obj.left.property)) ∧
       pushforwardSubmodule B S hS (D.obj l).unop.obj.hom
           (relativelyRepresentable_of_isAffineHom B S hS _ (D.obj l).unop.property) _ I =
         ImageSubsheaf.imageSubmodule ((pushforwardSubmodule B S hS (D.obj k).unop.obj.hom
@@ -433,14 +438,14 @@ private theorem val_app_eq_appTop_of_eq_pushforwardAlgebraChartMap
       (relativelyRepresentable_of_isAffineHom B S hS _ Z₁.property)
       (relativelyRepresentable_of_isAffineHom B S hS _ Z₂.property)
       ((affinePushforwardAlgebraFunctor B S hS X).map f.op))
-    (Q : SmallEtale B S hS X.1)
-    (cc : (relativelyRepresentable_of_isAffineHom B S hS _ Z₁.property).pullback Q.1.hom ⟶
-      (relativelyRepresentable_of_isAffineHom B S hS _ Z₂.property).pullback Q.1.hom)
-    (hsnd : cc ≫ (relativelyRepresentable_of_isAffineHom B S hS _ Z₂.property).snd Q.1.hom =
-      (relativelyRepresentable_of_isAffineHom B S hS _ Z₁.property).snd Q.1.hom)
+    (Q : SmallEtale B S hS X.obj)
+    (cc : (relativelyRepresentable_of_isAffineHom B S hS _ Z₁.property).pullback Q.obj.hom ⟶
+      (relativelyRepresentable_of_isAffineHom B S hS _ Z₂.property).pullback Q.obj.hom)
+    (hsnd : cc ≫ (relativelyRepresentable_of_isAffineHom B S hS _ Z₂.property).snd Q.obj.hom =
+      (relativelyRepresentable_of_isAffineHom B S hS _ Z₁.property).snd Q.obj.hom)
     (hfst : yoneda.map cc ≫
-        (relativelyRepresentable_of_isAffineHom B S hS _ Z₂.property).fst Q.1.hom =
-      (relativelyRepresentable_of_isAffineHom B S hS _ Z₁.property).fst Q.1.hom ≫
+        (relativelyRepresentable_of_isAffineHom B S hS _ Z₂.property).fst Q.obj.hom =
+      (relativelyRepresentable_of_isAffineHom B S hS _ Z₁.property).fst Q.obj.hom ≫
         f.hom.left.hom)
     (a : chartSectionsRing B S hS Z₂.obj.left
       ((smallBaseChange B S hS Z₂.obj.hom
@@ -477,7 +482,7 @@ private theorem chartStructureModuleDiagram_map_eq {K : Type*} [Category K]
 ideal `ℐ` of the cocone point is the image of the direct image of an ideal `ℐ'` of a stage, then
 `V(ℐ)` is the inverse image of `V(ℐ')`, both closed subspaces of finite presentation. -/
 private theorem exists_closedSubspace_preimage_eq_of_chartStructureModuleCocone
-    (hX : IsQuasiCompactSpace B S hS X.1) {K : Type*} [Category K]
+    (hX : IsQuasiCompactSpace B S hS X.obj) {K : Type*} [Category K]
     {D : K ⥤ (AffineOver B S hS X)ᵒᵖ} (c : Cocone D) (k : K)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS c.pt.unop.obj.left)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS c.pt.unop.obj.left I)
@@ -492,11 +497,11 @@ private theorem exists_closedSubspace_preimage_eq_of_chartStructureModuleCocone
     (hM : M = pushforwardSubmodule B S hS (D.obj k).unop.obj.hom
         (relativelyRepresentable_of_isAffineHom B S hS _ (D.obj k).unop.property) _ I')
     (h : P = ImageSubsheaf.imageSubmodule (M.ι ≫ (chartStructureModuleCocone B S hS c).ι.app k)) :
-    ∃ (Z : ClosedSubspaces B S hS c.pt.unop.obj.left.1)
-      (Z' : ClosedSubspaces B S hS (D.obj k).unop.obj.left.1),
+    ∃ (Z : ClosedSubspaces B S hS c.pt.unop.obj.left.obj)
+      (Z' : ClosedSubspaces B S hS (D.obj k).unop.obj.left.obj),
       definingIdealSheaf B S hS _ Z = I ∧ definingIdealSheaf B S hS _ Z' = I' ∧
-        IsFinitePresentation B S hS Z'.1.ι ∧
-        Z'.1.preimage ((c.ι.app k).unop : c.pt.unop ⟶ (D.obj k).unop).hom.left.hom = Z.1 := by
+        IsFinitePresentation B S hS Z'.val.ι ∧
+        Z'.val.preimage ((c.ι.app k).unop : c.pt.unop ⟶ (D.obj k).unop).hom.left.hom = Z.val := by
   subst hP hM
   have hlegw := Over.w ((c.ι.app k).unop : c.pt.unop ⟶ (D.obj k).unop).hom
   have htl := val_app_eq_appTop_of_eq_pushforwardAlgebraChartMap
@@ -512,7 +517,7 @@ private theorem exists_closedSubspace_preimage_eq_of_chartStructureModuleCocone
 
 /-- **Stacks 0GV1, the zero loci along a transition map of the chart diagram.** -/
 private theorem exists_closedSubspace_preimage_eq_of_chartStructureModuleDiagram
-    (hX : IsQuasiCompactSpace B S hS X.1) {K : Type*} [Category K]
+    (hX : IsQuasiCompactSpace B S hS X.obj) {K : Type*} [Category K]
     {D : K ⥤ (AffineOver B S hS X)ᵒᵖ} {k l : K} (f : k ⟶ l)
     (I : (SheafOfModules.unit (structureRingSheaf B S hS (D.obj l).unop.obj.left)).Submodule)
     (hI : IsFiniteTypeQuasicoherentIdeal B S hS (D.obj l).unop.obj.left I)
@@ -523,10 +528,10 @@ private theorem exists_closedSubspace_preimage_eq_of_chartStructureModuleDiagram
       ImageSubsheaf.imageSubmodule ((pushforwardSubmodule B S hS (D.obj k).unop.obj.hom
         (relativelyRepresentable_of_isAffineHom B S hS _ (D.obj k).unop.property) _ I').ι ≫
           (chartStructureModuleDiagram B S hS D).map f)) :
-    ∃ (Z : ClosedSubspaces B S hS (D.obj l).unop.obj.left.1)
-      (Z' : ClosedSubspaces B S hS (D.obj k).unop.obj.left.1),
+    ∃ (Z : ClosedSubspaces B S hS (D.obj l).unop.obj.left.obj)
+      (Z' : ClosedSubspaces B S hS (D.obj k).unop.obj.left.obj),
       definingIdealSheaf B S hS _ Z = I ∧ definingIdealSheaf B S hS _ Z' = I' ∧
-        Z'.1.preimage (D.map f).unop.hom.left.hom = Z.1 := by
+        Z'.val.preimage (D.map f).unop.hom.left.hom = Z.val := by
   have hw := Over.w (D.map f).unop.hom
   have ht := val_app_eq_appTop_of_eq_pushforwardAlgebraChartMap (D.map f).unop
     ((chartStructureModuleDiagram B S hS D).map f) (chartStructureModuleDiagram_map_eq f)
@@ -543,15 +548,18 @@ end ChartCocone
 /-- A situation of Stacks 0GUY over the space `⟨X.1, X.2⟩` is one over `X`. -/
 private theorem exists_of_exists_eta {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
     {hZ : B.Contains (⊤_ Scheme.{u})} {X : AlgebraicSpaces B S hS}
-    {hqc : IsQuasiCompactSpace B S hS X.1} {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1}
-    (sit : ResolutionPropertyDescentSituation B S hS hZ (⟨X.1, X.2⟩ : AlgebraicSpaces B S hS)
+    {hqc : IsQuasiCompactSpace B S hS X.obj} {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj}
+    (sit : ResolutionPropertyDescentSituation B S hS hZ
+        (⟨X.obj, X.property⟩ : AlgebraicSpaces B S hS)
       hqc hqs)
     (hfp : IsFinitePresentation B S hS sit.π)
-    (h : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (h : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ sit.idealDirectImage B S hS hZ), Epi p) :
     ∃ sit' : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs,
       IsFinitePresentation B S hS sit'.π ∧
-      ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+      ∃ (E : Modules.{u, u} B S hS X.obj
+          X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
         (p : E ⟶ sit'.idealDirectImage B S hS hZ), Epi p :=
   ⟨sit, hfp, h⟩
 
@@ -561,8 +569,8 @@ section Reduction
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (hZ : B.Contains (⊤_ Scheme.{u})) {X : AlgebraicSpaces B S hS}
-    {hqc : IsQuasiCompactSpace B S hS X.1}
-    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.1}
+    {hqc : IsQuasiCompactSpace B S hS X.obj}
+    {hqs : IsAbsolutelyQuasiSeparated B S hS hZ X.obj}
 
 /-- **The first paragraph of the proof of Stacks 0GV1: reduction to `π` of finite presentation.**
 In the situation of Stacks 0GUY over a quasi-compact quasi-separated algebraic space `X`, if `π_*ℐ`
@@ -575,15 +583,17 @@ presentation `Y = lim Y_k` of Stacks 07VR and `ℐ'` is the ideal `ℐ_k` whose 
 image of the direct image of the ideal generated by a lift of `ℰ ⟶ π_*𝒪_Y` to a stage. -/
 theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
     (sit : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs)
-    (h : ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+    (h : ∃ (E : Modules.{u, u} B S hS X.obj X.property)
+        (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
       (p : E ⟶ sit.idealDirectImage B S hS hZ), Epi p) :
     ∃ sit' : ResolutionPropertyDescentSituation B S hS hZ X hqc hqs,
       IsFinitePresentation B S hS sit'.π ∧
-      ∃ (E : Modules.{u, u} B S hS X.1 X.2) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
+      ∃ (E : Modules.{u, u} B S hS X.obj
+          X.property) (_ : SheafOfModules.IsFiniteLocallyFreeOnSite E)
         (p : E ⟶ sit'.idealDirectImage B S hS hZ), Epi p := by
   obtain ⟨E, hE, p, hp⟩ := h
   obtain ⟨I, _, _, _, DA, ι, -, ⟨hlimP⟩, hfin, -, hclt, ⟨hcolA⟩, hsurj⟩ :=
-    exists_affineOver_limit_pushforwardColimit_of_isFinite B S hS sit.π sit.Y.2 X.2
+    exists_affineOver_limit_pushforwardColimit_of_isFinite B S hS sit.π sit.Y.property X.property
       sit.isFinite_π hqc hqs
   -- the stages `π_k : Y_k ⟶ X`
   have haff : ∀ k : I, IsAffineHom B S hS (DA.rightOp.obj k).unop.obj.hom.hom :=
@@ -616,8 +626,9 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
   have hEfpo := SheafOfModules.isFinitePresentationOnSite_of_isFiniteLocallyFreeOnSite hE
   have : E.IsFinitePresentation :=
     _root_.SheafOfModules.isFinitePresentation_of_isFinitePresentationOnSite' E hEfpo
-  have := preservesColimitsOfShape_coyoneda_of_isFinitePresentation B S hS X.1 X.2 hZ hqc hqs
-    E I
+  have :=
+    preservesColimitsOfShape_coyoneda_of_isFinitePresentation B S hS X.obj X.property hZ hqc hqs
+      E I
   obtain ⟨k₀, φ₀, hφ₀⟩ := Types.jointly_surjective_of_isColimit
     (isColimitOfPreserves (coyoneda.obj (op E)) hcΦ) φ
   replace hφ₀ : φ₀ ≫ cΦ.ι.app k₀ = φ := hφ₀
@@ -629,7 +640,7 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
   have hMimqc : Mim.toSheafOfModules.IsQuasicoherentOnSite :=
     isQuasicoherentOnSite_imageSubmodule φ₀ hEqc (hΦqc k₀)
   have hMimft : SheafOfModules.IsFiniteTypeOnSite Mim.toSheafOfModules :=
-    isFiniteTypeOnSite_of_epi B S hS X.1 X.2 (toImage φ₀) hEft
+    isFiniteTypeOnSite_of_epi B S hS X.obj X.property (toImage φ₀) hEft
   let J := submoduleIdeal B S hS (DA.rightOp.obj k₀).unop.obj.hom (hrep k₀) Mim
   have hJqc := isQuasicoherentOnSite_submoduleIdeal B S hS _ (hrep k₀) Mim hMimqc
   have hJft := isFiniteTypeOnSite_submoduleIdeal B S hS _ (hrep k₀) Mim hMimft
@@ -639,7 +650,7 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
     SheafOfModules.IsQuasicoherentOnSite.of_iso eN.symm
       (isQuasicoherentOnSite_smallBaseChangeModulePushforward B S hS _ (hfin (op k₀)).1 _ hJqc)
   have hNft : SheafOfModules.IsFiniteTypeOnSite N.toSheafOfModules :=
-    @isFiniteTypeOnSite_of_epi B S hS X.1 X.2 _ _ eN.inv
+    @isFiniteTypeOnSite_of_epi B S hS X.obj X.property _ _ eN.inv
       (epi_hom_of_iso eN.symm)
       (Stacks.SheafOfModules.isFiniteTypeOnSite_of_isFiniteType _
         ((isFiniteType_iff_smallBaseChangePushforward_of_isQuasicoherentOnSite B S hS _
@@ -654,8 +665,8 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
   have hle := imageSubmodule_ι_comp_le φ₀ (cΦ.ι.app k₀) (P := P) (by rw [hφ₀]; exact hφP)
   have hmul₀ := chartStructureModuleCocone_ι_app_val_app_mul
     (coconeRightOpOfCone (Cone.mk _ ι)) k₀
-  have hMc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.1 X.2 _ hMimqc
-  have hM : ∀ (Q : SmallEtale B S hS X.1) (m : (Φ.obj k₀).val.obj (op Q)), m ∈ Mim.obj (op Q) →
+  have hMc := isCartesianOnAffineCharts_of_isQuasicoherentOnSite B S hS X.obj X.property _ hMimqc
+  have hM : ∀ (Q : SmallEtale B S hS X.obj) (m : (Φ.obj k₀).val.obj (op Q)), m ∈ Mim.obj (op Q) →
       (cΦ.ι.app k₀).val.app (op Q) m ∈ P.obj (op Q) :=
     fun Q m hm => mem_of_imageSubmodule_ι_comp_le hle hm
   have h₂ := imageSubmodule_pushforwardSubmodule_submoduleIdeal_le
@@ -673,7 +684,7 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
       (DA.rightOp.obj k).unop.obj.left)).Submodule,
       Ik.toSheafOfModules.IsQuasicoherentOnSite ∧
       SheafOfModules.IsFiniteTypeOnSite
-        (Ik.toSheafOfModules : Modules.{u, u} B S hS _ (DA.rightOp.obj k).unop.obj.left.2) ∧
+        (Ik.toSheafOfModules : Modules.{u, u} B S hS _ (DA.rightOp.obj k).unop.obj.left.property) ∧
       pushforwardSubmodule B S hS (DA.rightOp.obj k).unop.obj.hom
           (relativelyRepresentable_of_isAffineHom B S hS _ (DA.rightOp.obj k).unop.property) _ Ik =
         ImageSubsheaf.imageSubmodule (N.ι ≫ Φ.map (homOfLE hk)) := by
@@ -685,7 +696,8 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
           (hsurj (homOfLE hk).op)) J
         (isQuasicoherentOnSite_imageSubmodule _ hNqc (hΦqc k))
     exact ⟨Ik, hqcI,
-      hftI (@isFiniteTypeOnSite_of_epi B S hS X.1 X.2 _ _ (toImage _) (epi_toImage _) hNft), hI⟩
+      hftI (@isFiniteTypeOnSite_of_epi B S hS X.obj X.property _ _ (toImage _) (epi_toImage _)
+          hNft), hI⟩
   choose Ik hIkqc hIkft hIk using hc1
   -- `π_* ℐ` is the image of `π_{k₀,*} 𝒥`, hence of every `π_{k,*} ℐ_k`
   have hPN : P = ImageSubsheaf.imageSubmodule (N.ι ≫ cΦ.ι.app k₀) :=
@@ -705,41 +717,42 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
       ((Φ.map_comp _ _).symm.trans (congrArg Φ.map (Subsingleton.elim _ _))))).symm
   -- the leg `Y ⟶ Y_l`: `V(ℐ) = V(ℐ_l) ×_{Y_l} Y` (Stacks 0GV1, via the zero loci)
   obtain ⟨Zc, Z', hZc, hZ', hZ'fp, hZcZ'⟩ :=
-    exists_closedSubspace_preimage_eq_of_chartStructureModuleCocone (X := ⟨X.1, X.2⟩) hqc
+    exists_closedSubspace_preimage_eq_of_chartStructureModuleCocone (X := ⟨X.obj, X.property⟩) hqc
       (coconeRightOpOfCone (Cone.mk _ ι)) l sit.I sit.isFiniteTypeQuasicoherent_I (Ik l hk₀l)
       ⟨hIkqc l hk₀l, hIkft l hk₀l⟩ P rfl _ rfl (hleg l hk₀l)
   -- the open complement of `V(ℐ_l)` at a large stage `k` is the chart `V` (Stacks 07SQ/07SL/07SN)
-  have hpre : Z'.1.preimage (((affineOverToOver B S hS ⟨X.1, X.2⟩ ⋙ Over.forget X.1).mapCone
-      (Cone.mk _ ι)).π.app (op l)) = Zc.1 := hZcZ'
+  have hpre : Z'.val.preimage (((affineOverToOver B S hS ⟨X.obj, X.property⟩ ⋙ Over.forget
+      X.obj).mapCone
+      (Cone.mk _ ι)).π.app (op l)) = Zc.val := hZcZ'
   have hzl : idealZeroLocus B S hS (coconeRightOpOfCone (Cone.mk _ ι)).pt.unop.obj.left sit.I =
       (Set.range (pointsMap B S hS (yoneda.obj sit.V) sit.j))ᶜ := sit.idealZeroLocus_I
   have hjT : Set.range (pointsMap B S hS (yoneda.obj sit.V) sit.j) =
-      (Set.range (pointsMap B S hS (Z'.1.preimage
-        (((affineOverToOver B S hS ⟨X.1, X.2⟩ ⋙ Over.forget X.1).mapCone
-          (Cone.mk _ ι)).π.app (op l))).toFunctor (Z'.1.preimage
-        (((affineOverToOver B S hS ⟨X.1, X.2⟩ ⋙ Over.forget X.1).mapCone
+      (Set.range (pointsMap B S hS (Z'.val.preimage
+        (((affineOverToOver B S hS ⟨X.obj, X.property⟩ ⋙ Over.forget X.obj).mapCone
+          (Cone.mk _ ι)).π.app (op l))).toFunctor (Z'.val.preimage
+        (((affineOverToOver B S hS ⟨X.obj, X.property⟩ ⋙ Over.forget X.obj).mapCone
           (Cone.mk _ ι)).π.app (op l))).ι))ᶜ := by
     have h1 : Set.range (pointsMap B S hS (yoneda.obj sit.V) sit.j) =
-        (Set.range (pointsMap B S hS Zc.1.toFunctor Zc.1.ι))ᶜ := by
+        (Set.range (pointsMap B S hS Zc.val.toFunctor Zc.val.ι))ᶜ := by
       rw [range_pointsMap_ι_eq_idealZeroLocus B S hS _ Zc, hZc, hzl, compl_compl]
     rw [hpre]
     exact h1
-  have hcomp : ∀ k : I, ((affineOverToOver B S hS ⟨X.1, X.2⟩ ⋙ Over.forget X.1).mapCone
+  have hcomp : ∀ k : I, ((affineOverToOver B S hS ⟨X.obj, X.property⟩ ⋙ Over.forget X.obj).mapCone
       (Cone.mk _ ι)).π.app (op k) ≫ (DA.rightOp.obj k).unop.obj.hom.hom = sit.π := fun k =>
     congrArg (fun g => g.hom) (Over.w (((coconeRightOpOfCone (Cone.mk _ ι)).ι.app k).unop :
       (coconeRightOpOfCone (Cone.mk _ ι)).pt.unop ⟶ (DA.rightOp.obj k).unop).hom)
   have hlfp := (hfin (op l)).2.1
   obtain ⟨k, hlk, e, he, hjk, -, -⟩ :=
     exists_iso_openComplement_preimage_of_range_eq_compl_of_mono
-      (DA ⋙ (affineOverToOver B S hS ⟨X.1, X.2⟩ ⋙ Over.forget X.1)) l hZ _ hlimP
-      (fun a => (DA.obj a).obj.left.2)
+      (DA ⋙ (affineOverToOver B S hS ⟨X.obj, X.property⟩ ⋙ Over.forget X.obj)) l hZ _ hlimP
+      (fun a => (DA.obj a).obj.left.property)
       (fun f => isAffineHom_of_isClosedImmersion B S hS _ (hclt f))
       (fun a => isAbsolutelyQuasiSeparated_of_isFinitePresentation B S hS hZ
-        (DA.obj a).obj.left.2 hqs (hfin a).2)
-      (fun f => mono_of_isClosedImmersion B S hS _ (hclt f)) sit.Y.2
-      (qcqs_of_isFinitePresentation B S hS hZ (DA.obj (op l)).obj.left.2 X.2 hqc hqs
+        (DA.obj a).obj.left.property hqs (hfin a).2)
+      (fun f => mono_of_isClosedImmersion B S hS _ (hclt f)) sit.Y.property
+      (qcqs_of_isFinitePresentation B S hS hZ (DA.obj (op l)).obj.left.property X.property hqc hqs
         (hfin (op l)).2).1
-      Z'.1 Z'.2 hZ'fp X.2 _ hlfp sit.j sit.isOpenImmersion_j hjT
+      Z'.val Z'.property hZ'fp X.property _ hlfp sit.j sit.isOpenImmersion_j hjT
       (prop_comp_of_comp_eq (fun f => IsEtale B S hS f) sit.j _ _ (hcomp l) sit.comp_eq
         sit.isEtale_φ)
       (prop_comp_of_comp_eq (fun f => IsSurjective B S hS f) sit.j _ _ (hcomp l) sit.comp_eq
@@ -747,16 +760,17 @@ theorem exists_isFinitePresentation_of_exists_epi_idealDirectImage
   -- the transition `Y_k ⟶ Y_l`: `V(ℐ_k) = V(ℐ_l) ×_{Y_l} Y_k`
   have hk₀k : k₀ ≤ k := hk₀l.trans hlk
   obtain ⟨Zk, Zl, hZk, hZl, hZlk⟩ :=
-    exists_closedSubspace_preimage_eq_of_chartStructureModuleDiagram (X := ⟨X.1, X.2⟩) hqc
+    exists_closedSubspace_preimage_eq_of_chartStructureModuleDiagram (X := ⟨X.obj, X.property⟩) hqc
       (D := DA.rightOp) (homOfLE hlk) (Ik k hk₀k) ⟨hIkqc k hk₀k, hIkft k hk₀k⟩ (Ik l hk₀l)
       ⟨hIkqc l hk₀l, hIkft l hk₀l⟩ (htrans l k hk₀l hk₀k hlk)
   obtain rfl : Zl = Z' := definingIdealSheaf_injective B S hS _ (hZl.trans hZ'.symm)
-  have hZT : Zk.1 = Zl.1.preimage ((DA ⋙ (affineOverToOver B S hS ⟨X.1, X.2⟩ ⋙
-      Over.forget X.1)).map (homOfLE hlk).op) := hZlk.symm
+  have hZT : Zk.val = Zl.val.preimage ((DA ⋙ (affineOverToOver B S hS ⟨X.obj, X.property⟩ ⋙
+      Over.forget X.obj)).map (homOfLE hlk).op) := hZlk.symm
   have hIV := idealZeroLocus_eq_compl_range_of_iso_openComplement Zk hZT _ e he
   rw [hZk] at hIV
   -- the new situation `(V, Y_k, ℐ_k)` over `X`, with `π_k` finite and of finite presentation
-  let sit' : ResolutionPropertyDescentSituation B S hS hZ (⟨X.1, X.2⟩ : AlgebraicSpaces B S hS)
+  let sit' : ResolutionPropertyDescentSituation B S hS hZ (⟨X.obj,
+      X.property⟩ : AlgebraicSpaces B S hS)
       hqc hqs :=
     { V := sit.V, isAffine_V := sit.isAffine_V, φ := sit.φ, isSurjective_φ := sit.isSurjective_φ,
       isEtale_φ := sit.isEtale_φ, Y := (DA.rightOp.obj k).unop.obj.left, j := _,

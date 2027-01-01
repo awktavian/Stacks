@@ -50,7 +50,7 @@ theorem exists_local_unit {s s' : Γ(M, ⊤)} (hZ : zeroScheme X M s = zeroSchem
         r • M.presheaf.map (homOfLE (le_top : V ≤ ⊤)).op s := by
   obtain ⟨U, hxU⟩ := Stacks.Divisors.exists_affineOpens_mem x
   obtain ⟨g, hxg, -, ⟨e⟩⟩ := exists_basicOpen_linearEquiv M U x hxU
-  set V : X.affineOpens := ⟨X.basicOpen g, U.2.basicOpen g⟩
+  set V : X.affineOpens := ⟨X.basicOpen g, U.property.basicOpen g⟩
   have h1 := zeroScheme_ideal_of_trivialization X M s V e _ rfl
   have h2 := zeroScheme_ideal_of_trivialization X M s' V e _ rfl
   rw [hZ, h2] at h1
@@ -59,16 +59,16 @@ theorem exists_local_unit {s s' : Γ(M, ⊤)} (hZ : zeroScheme X M s = zeroSchem
   obtain ⟨r, hr⟩ : a ∣ a' := Ideal.mem_span_singleton.mp (h1 ▸ Ideal.mem_span_singleton_self a')
   obtain ⟨r', hr'⟩ : a' ∣ a :=
     Ideal.mem_span_singleton.mp (h1.symm ▸ Ideal.mem_span_singleton_self a)
-  have hareg : ∀ b b' : Γ(X, V.1), b * a = b' * a → b = b' := by
+  have hareg : ∀ b b' : Γ(X, V.val), b * a = b' * a → b = b' := by
     intro b b' hbb
-    refine smul_res_injective M hs V.1 ?_
+    refine smul_res_injective M hs V.val ?_
     apply e.injective
     rwa [map_smul, map_smul, smul_eq_mul, smul_eq_mul]
   have hrr : r * r' = 1 := hareg _ _ (by linear_combination (-r') * hr - hr')
-  refine ⟨V.1, r, hxg, IsUnit.of_mul_eq_one r' hrr, ?_⟩
+  refine ⟨V.val, r, hxg, IsUnit.of_mul_eq_one r' hrr, ?_⟩
   apply e.injective
   rw [map_smul, smul_eq_mul]
-  show a' = r * a
+  change a' = r * a
   rw [hr, mul_comm]
 
 /-- **Two sections of an invertible module with the same effective Cartier zero scheme differ by a
@@ -107,7 +107,7 @@ theorem exists_isUnit_smul_eq_of_zeroScheme_eq {s s' : Γ(M, ⊤)}
     exact this.2
   · refine TopCat.Sheaf.eq_of_locally_eq' (F := ⟨M.presheaf, M.isSheaf⟩) V ⊤
       (fun x => homOfLE le_top) hcov _ _ fun x => ?_
-    show M.presheaf.map (homOfLE (le_top : V x ≤ ⊤)).op s' =
+    change M.presheaf.map (homOfLE (le_top : V x ≤ ⊤)).op s' =
       M.presheaf.map (homOfLE (le_top : V x ≤ ⊤)).op (u' • s)
     rw [hV x, Scheme.Modules.map_smul, hu' x]
 

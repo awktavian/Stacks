@@ -78,7 +78,7 @@ instance hasCoproducts_zero_sheafOfModules {E : Type w} [SmallCategory E]
     {L : GrothendieckTopology E} (R : Sheaf L RingCat.{w})
     [HasWeakSheafify L AddCommGrpCat.{w}] [L.WEqualsLocallyBijective AddCommGrpCat.{w}] :
     HasCoproducts.{0} (SheafOfModules.{w} R) :=
-  fun ι => hasColimitsOfShape_discrete_type_sheafOfModules R ι
+  ⟨fun ι => hasColimitsOfShape_discrete_type_sheafOfModules R ι⟩
 
 /-- `(i_m)_!`, the lower-shriek functor of the fibre inclusion on sheaves of modules: the left
 adjoint of evaluation in degree `m`. Its structure map of sheaves of rings is the identity, by
@@ -155,7 +155,8 @@ def fibrewiseModExtensionByZeroUnitIso (W : SimplexCategory × C) :
 
 variable [HasColimitsOfShape SimplexCategoryᵒᵖ (SheafOfModules.{w} O)]
 
-omit [(SheafOfModules.pushforward.{w} (F := projection C)
+omit [Stacks.Sites.PreservesCoveringPullbacks (projectionTopology C J) (projection C)]
+  [(SheafOfModules.pushforward.{w} (F := projection C)
     (idRingMap (projectionTopology C J) J (projection C) O)).IsRightAdjoint]
   [HasColimitsOfShape SimplexCategoryᵒᵖ (SheafOfModules.{w} O)] in
 /-- **The Moore complex of the fibrewise reading of a direct sum of extensions by zero of the
@@ -188,7 +189,8 @@ theorem isZero_homology_alternatingFaceMapComplex_fibrewiseMod_succ
       ChaoticSite.SimplexValued.isZero_homology_alternatingFaceMapComplex_freeSimplicial_succ
         _ _ n) k
 
-omit [(SheafOfModules.pushforward.{w} (F := projection C)
+omit [Stacks.Sites.PreservesCoveringPullbacks (projectionTopology C J) (projection C)]
+  [(SheafOfModules.pushforward.{w} (F := projection C)
     (idRingMap (projectionTopology C J) J (projection C) O)).IsRightAdjoint] in
 /-- **The Moore augmentation of the fibrewise reading of a direct sum of extensions by zero of
 the structure sheaf is a quasi-isomorphism.** This is the hypothesis `haug` of

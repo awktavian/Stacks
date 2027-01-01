@@ -196,7 +196,7 @@ add_to_ega "IV 4.4.2" "connectedness clause" Quotient.instConnectedSpace
 add_to_ega "IV 4.4.2" "irreducibility clause"
   image_mem_irreducibleComponents_of_isPreirreducible_fiber
 add_to_ega "IV 4.4.2" "more general" irreducibleComponentsEquivOfIsPreirreducibleFiber
-add_to_ega "IV 4.4.2" "connectedness clause" preimage_connectedComponent_connected
+add_to_ega "IV 4.4.2" "connectedness clause" Topology.IsCoinducing.isConnected_preimage_of_isClosed
 add_to_ega "IV 4.4.2" "irreducibility clause"
   preimage_mem_irreducibleComponents_of_isPreirreducible_fiber
 add_to_ega "IV 4.5.2" "partial" AlgebraicGeometry.GeometricallyConnected
@@ -219,18 +219,24 @@ add_to_ega "IV 4.5.7" "special case" AlgebraicGeometry.GeometricallyConnected.co
 add_to_ega "IV 4.5.7" "special case" AlgebraicGeometry.GeometricallyIrreducible.irreducibleSpace
 add_to_ega "IV 4.5.7" "special case" AlgebraicGeometry.Scheme.Hom.isConnected_preimage
 add_to_ega "IV 4.5.7" "special case" AlgebraicGeometry.Scheme.Hom.isIrreducible_preimage
-add_to_ega "IV 4.5.7" "connected clause"
-  AlgebraicGeometry.instConnectedSpaceCarrierCarrierCommRingCatPullbackSchemeOfGeometricallyConnectedOfUniversallyOpen
-add_to_ega "IV 4.5.7" "connected clause"
-  AlgebraicGeometry.instConnectedSpaceCarrierCarrierCommRingCatPullbackSchemeOfGeometricallyConnectedOfUniversallyOpen_1
-add_to_ega "IV 4.5.7"
-  AlgebraicGeometry.instIrreducibleSpaceCarrierCarrierCommRingCatPullbackSchemeOfGeometricallyIrreducibleOfUniversallyOpen
-add_to_ega "IV 4.5.7"
-  AlgebraicGeometry.instIrreducibleSpaceCarrierCarrierCommRingCatPullbackSchemeOfGeometricallyIrreducibleOfUniversallyOpen_1
-add_to_ega "IV 4.5.8" "more general"
-  AlgebraicGeometry.instConnectedSpaceCarrierCarrierCommRingCatPullbackSchemeOfGeometricallyConnectedOfUniversallyOpen
-add_to_ega "IV 4.5.8" "more general"
-  AlgebraicGeometry.instConnectedSpaceCarrierCarrierCommRingCatPullbackSchemeOfGeometricallyConnectedOfUniversallyOpen_1
+-- The auto-generated instance names are longer than a line, so each identifier is assembled
+-- from pieces before being handed to `add_to_ega`.
+run_cmd do
+  let conn := "instConnectedSpaceCarrierCarrierCommRingCatPullbackScheme" ++
+    "OfGeometricallyConnectedOfUniversallyOpen"
+  let irr := "instIrreducibleSpaceCarrierCarrierCommRingCatPullbackScheme" ++
+    "OfGeometricallyIrreducibleOfUniversallyOpen"
+  let mk (s : String) : Lean.Ident := Lean.mkIdent <| .str `AlgebraicGeometry s
+  let c := mk conn
+  let c1 := mk (conn ++ "_1")
+  let i := mk irr
+  let i1 := mk (irr ++ "_1")
+  Lean.Elab.Command.elabCommand (← `(command| add_to_ega "IV 4.5.7" "connected clause" $c:ident))
+  Lean.Elab.Command.elabCommand (← `(command| add_to_ega "IV 4.5.7" "connected clause" $c1:ident))
+  Lean.Elab.Command.elabCommand (← `(command| add_to_ega "IV 4.5.7" $i:ident))
+  Lean.Elab.Command.elabCommand (← `(command| add_to_ega "IV 4.5.7" $i1:ident))
+  Lean.Elab.Command.elabCommand (← `(command| add_to_ega "IV 4.5.8" "more general" $c:ident))
+  Lean.Elab.Command.elabCommand (← `(command| add_to_ega "IV 4.5.8" "more general" $c1:ident))
 add_to_ega "IV 4.5.9" AlgebraicGeometry.GeometricallyIrreducible
 add_to_ega "IV 4.6.1" "(c) ⇒ (d)"
   Algebra.instIsReducedTensorProductOfIsAlgebraicOfIsGeometricallyReduced
@@ -353,7 +359,7 @@ add_to_ega "IV 5.6.11.1" conductor
 add_to_ega "IV 5.7.9" "special case" Algebra.QuasiFinite.finite_primesOver
 add_to_ega "IV 5.7.9" "special case" IsDedekindDomain.instFintypeElemIdealPrimesOver
 add_to_ega "IV 5.7.9" "special case" IsDedekindDomain.primesOver_finite
-add_to_ega "IV 5.7.9" "special case" primesOver_finite
+add_to_ega "IV 5.7.9" "special case" IsDedekindDomain.primesOver_finite
 add_to_ega "IV 5.8.4" "special case"
   AlgebraicGeometry.isField_stalk_of_closure_mem_irreducibleComponents
 add_to_ega "IV 5.8.4" "partial" Ring.KrullDimLE.isField_of_isReduced
@@ -396,8 +402,8 @@ add_to_ega "IV 6.7.1" "special case"
   AlgebraicGeometry.instIsLocallyNoetherianPullbackSchemeOfLocallyOfFiniteType_1
 add_to_ega "IV 6.7.5" "special case" WeierstrassCurve.Affine.CoordinateRing.instIsDomain
 add_to_ega "IV 6.7.5" "partial" X_pow_sub_C_irreducible_iff_of_prime
-add_to_ega "IV 6.7.5" "special case" X_pow_sub_C_irreducible_of_odd
-add_to_ega "IV 6.7.5" "partial" X_pow_sub_C_irreducible_of_prime
+add_to_ega "IV 6.7.5" "special case" irreducible_X_pow_sub_C_of_odd
+add_to_ega "IV 6.7.5" "partial" irreducible_X_pow_sub_C_of_prime
 add_to_ega "IV 6.7.5" "special case" X_pow_sub_C_irreducible_of_prime_pow
 add_to_ega "IV 6.7.5" "Affine case" instIsRegularRingOfIsDedekindDomain
 add_to_ega "IV 6.7.6" Algebra.IsGeometricallyReduced
@@ -530,8 +536,14 @@ add_to_ega "IV 8.5.4" "special case" AlgebraicGeometry.AffineScheme.Γ_preserves
 add_to_ega "IV 8.5.4" "partial" AlgebraicGeometry.exists_appTop_π_eq_of_isAffine_of_isLimit
 add_to_ega "IV 8.5.4" "partial" AlgebraicGeometry.exists_appTop_π_eq_of_isLimit
 add_to_ega "IV 8.5.4" "partial" AlgebraicGeometry.exists_app_map_eq_map_of_isLimit
-add_to_ega "IV 8.5.4" "structure sheaf"
-  AlgebraicGeometry.instPreservesLimitSchemeOppositeCommRingCatRightOpΓOfIsAffineHomMapOfCompactSpaceOfQuasiSeparatedSpaceCarrierCarrierObj
+-- The auto-generated instance name is longer than a line, so its identifier is assembled
+-- from two pieces before being handed to `add_to_ega`.
+run_cmd do
+  let decl := Lean.mkIdent <| .str `AlgebraicGeometry <|
+    "instPreservesLimitSchemeOppositeCommRingCatRightOpΓOfIsAffineHomMap" ++
+      "OfCompactSpaceOfQuasiSeparatedSpaceCarrierCarrierObj"
+  Lean.Elab.Command.elabCommand
+    (← `(command| add_to_ega "IV 8.5.4" "structure sheaf" $decl:ident))
 add_to_ega "IV 8.5.4" "structure sheaf" AlgebraicGeometry.nonempty_isColimit_Γ_mapCocone
 add_to_ega "IV 8.5.4" "special case" AlgebraicGeometry.preservesColimit_Γ
 add_to_ega "IV 8.5.5" "special case" Module.FinitePresentation.exists_free_localizedModule_powers
@@ -663,7 +675,7 @@ add_to_ega "IV 10.4.6" "B = A[X], special case"
 add_to_ega "IV 10.4.6" "B = A[X]" Polynomial.isMaximal_comap_C_of_isJacobsonRing
 add_to_ega "IV 10.4.6" RingHom.FiniteType.isJacobsonRing
 add_to_ega "IV 10.4.6" "quotient algebras" isJacobsonRing_of_surjective
-add_to_ega "IV 10.4.7" AlgebraicGeometry.Scheme.Hom.closePoints_subset_preimage_closedPoints
+add_to_ega "IV 10.4.7" AlgebraicGeometry.Scheme.Hom.closedPoints_subset_preimage_closedPoints
 add_to_ega "IV 10.4.7" "special case"
   AlgebraicGeometry.instJacobsonSpaceCarrierCarrierCommRingCatFiberOfLocallyOfFiniteType
 add_to_ega "IV 10.4.7" "closed immersions" JacobsonSpace.of_isClosedEmbedding
@@ -687,15 +699,15 @@ add_to_ega "IV 10.7.1" "1° for fibres"
 add_to_ega "IV 10.7.1" "special case" MvPolynomial.isJacobsonRing_MvPolynomial_fin
 add_to_ega "IV 10.7.1" "affine case" Ring.krullDimLE_one_iff
 add_to_ega "IV 10.7.1" "integral affine case" Ring.krullDimLE_one_iff_of_isPrime_bot
-add_to_ega "IV 10.7.3" "partial" AlgebraicGeometry.isIso_SpecMap_stakMap_localization
-add_to_ega "IV 10.7.3" "partial" Ideal.IsMaximal.of_isLocalization_of_disjoint
+add_to_ega "IV 10.7.3" "partial" AlgebraicGeometry.isIso_specMap_stalkMap_localization
+add_to_ega "IV 10.7.3" "partial" IsLocalization.isMaximal_of_isMaximal_under
 add_to_ega "IV 10.7.3" "partial" Ideal.map_addIdeal_le_ringJacobson
 add_to_ega "IV 10.7.3" "partial" Ideal.map_le_ringJacobson_of_add_mem
 add_to_ega "IV 10.7.3" "partial" IsLocalization.primeSpectrumOrderIso
 add_to_ega "IV 10.7.3" "partial" Polynomial.height_eq_height_add_one
 add_to_ega "IV 10.7.3" Submonoid.addIdeal
 add_to_ega "IV 10.9.2" "more general"
-  AlgebraicGeometry.Scheme.Hom.closePoints_subset_preimage_closedPoints
+  AlgebraicGeometry.Scheme.Hom.closedPoints_subset_preimage_closedPoints
 add_to_ega "IV 10.9.2" "open immersions" Topology.IsOpenEmbedding.preimage_closedPoints
 add_to_ega "IV 10.9.3" "underlying set" MaximalSpectrum
 add_to_ega "IV 10.9.3" "partial" MaximalSpectrum.toPrimeSpectrum_range

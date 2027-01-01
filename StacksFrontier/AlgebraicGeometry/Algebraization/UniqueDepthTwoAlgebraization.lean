@@ -191,7 +191,7 @@ public theorem existsUnique_completionCompatibleIso
 inclusion `\overline{\{x\}} ∩ Y ⊆ Z`, with `Y` and `Z` read as the zero loci of `I` and `𝔞`. -/
 public theorem mem_depthTwoLocus_of_closure_inter_subset (S : AlgebraizationSituation.{u})
     (x : S.U.toScheme)
-    (hx : closure ({(x.1 : PrimeSpectrum S.A)} : Set (PrimeSpectrum S.A)) ∩
+    (hx : closure ({(x.val : PrimeSpectrum S.A)} : Set (PrimeSpectrum S.A)) ∩
       PrimeSpectrum.zeroLocus (S.I : Set S.A) ⊆ PrimeSpectrum.zeroLocus (S.a : Set S.A)) :
     x ∈ depthTwoLocus S := by
   rw [mem_depthTwoLocus_iff, range_Yι_base, range_Zι_base]

@@ -74,10 +74,15 @@ attribute [local instance] HasDerivedCategory.standard
 
 variable (A : Type u) [CommRing A] (M P : ModuleCat.{max u v w} A)
 
+/-- A finite free module, placed in a larger universe, is projective. -/
+private instance projective_finiteFreeModule (k : ℕ) :
+    Module.Projective A (finiteFreeModule.{t} A k) :=
+  inferInstanceAs (Module.Projective A (ULift.{t, u} (Fin k → A)))
+
 /-- The finite free module of rank `n` at two universe annotations that produce the same
 universe of carriers. -/
 noncomputable def finiteFreeModuleUliftIso (n : ℕ) :
-    finiteFreeModule.{max v w} A n ≅ finiteFreeModule.{max u v w} A n :=
+    finiteFreeModule.{v} A n ≅ finiteFreeModule.{max u v} A n :=
   LinearEquiv.toModuleIso (ULift.moduleEquiv.trans ULift.moduleEquiv.symm)
 
 /-- The kernel of the base change of a map of finite free modules is linearly adequate. -/
@@ -85,8 +90,8 @@ lemma isLinearlyAdequate_kernel_moduleExtension {m n : ℕ}
     (d : finiteFreeModule.{max v w} A m ⟶ finiteFreeModule.{max v w} A n) :
     IsLinearlyAdequate (𝟭 _) (kernel ((moduleExtensionFunctor.{max u v w, v} A).map d)) := by
   let G := moduleExtensionFunctor.{max u v w, v} A
-  let em := G.mapIso (finiteFreeModuleUliftIso.{v, u, w} A m)
-  let en := G.mapIso (finiteFreeModuleUliftIso.{v, u, w} A n)
+  let em := G.mapIso (finiteFreeModuleUliftIso.{max v w, u} A m)
+  let en := G.mapIso (finiteFreeModuleUliftIso.{max v w, u} A n)
   exact (isLinearlyAdequate_iff _).2 ⟨m, n, em.inv ≫ G.map d ≫ en.hom,
     ⟨(kernelCompMono (G.map d) en.hom).symm ≪≫ (kernelIsIsoComp em.inv _).symm⟩⟩
 
@@ -94,13 +99,15 @@ lemma isLinearlyAdequate_kernel_moduleExtension {m n : ℕ}
 functors, by the dimension shift along a finite free presentation of `P`. -/
 private theorem subsingleton_zExt_moduleExtension_add_three [Module.FinitePresentation A P]
     (k : ℕ)
-    (hL : ∀ L : ModuleValuedFunctor.{max u v w, v} A, IsLinearlyAdequate (𝟭 _) L →
+    (hL : ∀ L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A),
+        IsLinearlyAdequate (𝟭 _) L →
       Subsingleton (Abelian.zExt L (moduleExtension.{max u v w, v} A M) ((k : ℤ) + 1))) :
     Subsingleton (Abelian.zExt (moduleExtension.{max u v w, v} A P)
       (moduleExtension.{max u v w, v} A M) ((k : ℤ) + 3)) := by
-  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)} (ModuleValuedFunctor.{max u v w, v} A) :=
-    HasExt.standard (ModuleValuedFunctor.{max u v w, v} A)
-  obtain ⟨n, m, d, p, hp, hdp⟩ := exists_finiteFree_presentation_large.{v} P
+  let _ : HasExt.{max (u + 1) (v + 1) (w + 1)}
+      (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A)) :=
+    HasExt.standard (PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
+  obtain ⟨n, m, d, p, hp, hdp⟩ := exists_finiteFree_presentation.{max v w} P
   have hker : Subsingleton (Abelian.Ext.{max (u + 1) (v + 1) (w + 1)}
       (kernel ((moduleExtensionFunctor.{max u v w, v} A).map d))
       (moduleExtension.{max u v w, v} A M) (k + 1)) :=
@@ -133,7 +140,8 @@ linearly adequate functors into `M̲`: degrees `1` and `2` are unconditional, an
 is degree `k + 1` out of the kernel of a finite free presentation, by
 `AdequateFunctor.subsingleton_ext_cokernel_of_kernel`. -/
 theorem subsingleton_zExt_moduleExtension_of_linearlyAdequate [Module.FinitePresentation A P]
-    (hL : ∀ L : ModuleValuedFunctor.{max u v w, v} A, IsLinearlyAdequate (𝟭 _) L →
+    (hL : ∀ L : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A),
+        IsLinearlyAdequate (𝟭 _) L →
       ∀ k : ℕ, Subsingleton (Abelian.zExt L (moduleExtension.{max u v w, v} A M) (k + 1)))
     (i : ℤ) (hi : 0 < i) :
     Subsingleton (Abelian.zExt (moduleExtension.{max u v w, v} A P)
@@ -174,8 +182,7 @@ lemma tensorUnitDualEquiv_naturality {N₀ : Type (max u v)} [AddCommGroup N₀]
     [Algebra A C] (f : B →ₐ[A] C) (t : TensorProduct A B (ULift.{max u v w} A)) :
     tensorUnitDualEquiv ε C (TensorProduct.map f.toLinearMap LinearMap.id t) =
       f.toLinearMap.comp (tensorUnitDualEquiv ε B t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp
+  induction t using TensorProduct.inductionOn with
   | tmul b x =>
     ext n
     rw [TensorProduct.map_tmul, LinearMap.comp_apply, tensorUnitDualEquiv_tmul,
@@ -186,7 +193,7 @@ lemma tensorUnitDualEquiv_naturality {N₀ : Type (max u v)} [AddCommGroup N₀]
 /-- A module-valued functor whose values are naturally `Hom_A(N₀, B)` for a module `N₀ ≅ A` is
 isomorphic to the functor of the free module of rank one, hence projective. -/
 lemma projective_of_linearEquiv_dual {N₀ : Type (max u v)} [AddCommGroup N₀] [Module A N₀]
-    (ε : N₀ ≃ₗ[A] A) (F : ModuleValuedFunctor.{max u v w, v} A)
+    (ε : N₀ ≃ₗ[A] A) (F : PresheafOfModules.{max u v w} (algebraRingDiagram.{v} A))
     (e : ∀ B : CommAlgCat.{max u v} A, algebraValueLarge F B ≃ₗ[B] (N₀ →ₗ[A] B))
     (he : ∀ (B C : CommAlgCat.{max u v} A) (f : B ⟶ C) (x : algebraValueLarge F B),
       e C (algebraMapValueLarge F f.hom x) = f.hom.toLinearMap.comp (e B x)) :
@@ -198,14 +205,14 @@ lemma projective_of_linearEquiv_dual {N₀ : Type (max u v)} [AddCommGroup N₀]
       (e X.unop.unop).symm).toModuleIso) ?_) inferInstance
   intro X Y f
   ext t
-  show (e Y.unop.unop).symm (tensorUnitDualEquiv ε Y.unop.unop
+  change (e Y.unop.unop).symm (tensorUnitDualEquiv ε Y.unop.unop
       ((moduleExtension.{max u v w, v} A Q).map f t)) =
     F.map f ((e X.unop.unop).symm (tensorUnitDualEquiv ε X.unop.unop t))
   apply (e Y.unop.unop).injective
   rw [LinearEquiv.apply_symm_apply]
   have h := he X.unop.unop Y.unop.unop f.unop.unop
     ((e X.unop.unop).symm (tensorUnitDualEquiv ε X.unop.unop t))
-  show _ = e Y.unop.unop (F.map f _)
+  change _ = e Y.unop.unop (F.map f _)
   refine Eq.trans ?_ h.symm
   rw [LinearEquiv.apply_symm_apply]
   exact tensorUnitDualEquiv_naturality ε f.unop.unop.hom t

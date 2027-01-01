@@ -51,8 +51,8 @@ the subscript `T` now meaning pullback to the algebraic space `X ×_{base, h} T`
   morphism of presheaves `T ⟶ Hom(F, G)`**, obtained by composing with the canonical morphism
   to the base.
 * `AlgebraicGeometry.Space.HomSituation.EtaleHomDescent`: the fullness clause of Stacks 04W8
-  for the relative Hom functor over the algebraic spaces over the base, carried as a
-  hypothesis.
+  for the relative Hom functor over the algebraic spaces over the base, proved for every Hom
+  situation by `AlgebraicGeometry.Space.HomSituation.etaleHomDescent`.
 * `AlgebraicGeometry.Space.HomSituation.morOver` and
   `AlgebraicGeometry.Space.HomSituation.morOverEquiv`: the morphism of presheaves over a fixed
   `h : T ⟶ base` determined by a homomorphism over `h`, and **the identification of
@@ -86,23 +86,24 @@ the subscript `T` now meaning pullback to the algebraic space `X ×_{base, h} T`
 
 ## Implementation notes
 
-**How Stacks 0D3S is split here.**  Stacks 0D3S asserts an identification
+**How Stacks 0D3S is assembled.**  Stacks 0D3S asserts an identification
 `Mor(T, Hom(F, G)) = {(h, u)}`.  This file supplies both sides of it — the morphisms of
 presheaves on the left, the pairs `SpaceHomPair` on the right — the map from right to left
-(`morOfSpaceHom`) and the map `baseOfMor` recovering the first component on the left.  The
-identification is then proved in two pieces, which together are its covering set and which
-carry the tag between them: `baseOfMor_morOfSpaceHom`, that the first component is recovered,
-and `bijective_morOver`, that for a fixed first component the second components correspond
-bijectively to the morphisms of presheaves lying over it.
+(`morOfSpaceHom`) and the map `baseOfMor` recovering the first component on the left, and
+proves the two steps the identification is made of: `baseOfMor_morOfSpaceHom`, that the first
+component is recovered, and `bijective_morOver`, that for a fixed first component the second
+components correspond bijectively to the morphisms of presheaves lying over it.  The
+identification itself, `AlgebraicGeometry.Space.HomSituation.bijective_morOfSpaceHom`, is in
+`StacksFrontier/AlgebraicGeometry/Hom/HomFunctorEtaleDescent.lean`.
 
-The second piece is the descent step of the source's proof.  Injectivity is faithfulness of
+The second step is the descent step of the source's proof.  Injectivity is faithfulness of
 descent of homomorphisms of modules along the covering `X_U ⟶ X_T` of base changes cut out by
-a scheme atlas `U ⟶ T` of Stacks 0262; it is unconditional here, being
+a scheme atlas `U ⟶ T` of Stacks 0262, which is
 `AlgebraicGeometry.Space.QuasiCoherentDescent.modulePullback_map_injective_of_isEtaleCovering`.
-Surjectivity is fullness of that descent, which is carried by the explicit hypothesis
-`AlgebraicGeometry.Space.HomSituation.EtaleHomDescent`; that hypothesis' own docstring says
-what of Stacks 04W8 it is and what remains between it and
-`AlgebraicGeometry.Space.QuasiCoherentDescent.exists_modulePullback_map_eq`.  The route takes
+Surjectivity is fullness of that descent, which is named here as
+`AlgebraicGeometry.Space.HomSituation.EtaleHomDescent` and proved for every Hom situation by
+`AlgebraicGeometry.Space.HomSituation.etaleHomDescent` in
+`StacksFrontier/AlgebraicGeometry/Hom/HomFunctorEtaleDescent.lean`.  The route takes
 the first component through the projection to the base rather than by descent, so it does not
 use the sheaf property of `Hom(F, G)` (Stacks 08JV).
 
@@ -211,12 +212,12 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 /-- The morphism of algebraic spaces `V ⟶ T` determined by a scheme-valued point of `T` at a
 scheme `V` of the big fppf site. -/
 def pointSpaceMap {T : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
-    (x : T.1.obj (Opposite.op V)) : (schemeSpaceFunctor B S hS).obj V ⟶ T :=
+    (x : T.obj.obj (Opposite.op V)) : (schemeSpaceFunctor B S hS).obj V ⟶ T :=
   ObjectProperty.homMk (yonedaEquiv.symm x)
 
 /-- The morphism of a point is the morphism it corresponds to under Yoneda. -/
 theorem pointSpaceMap_hom {T : AlgebraicSpaces B S hS} {V : BigFppfOver B S hS}
-    (x : T.1.obj (Opposite.op V)) :
+    (x : T.obj.obj (Opposite.op V)) :
     (pointSpaceMap (T := T) x).hom = yonedaEquiv.symm x := rfl
 
 /-- The point of an algebraic space underlying the morphism of a point is that point. -/
@@ -229,11 +230,11 @@ theorem pointSpaceMap_yonedaEquiv {T : AlgebraicSpaces B S hS} {V : BigFppfOver 
 /-- The morphism of a restricted point is the morphism of the point, precomposed with the
 morphism of schemes. -/
 theorem pointSpaceMap_naturality {T : AlgebraicSpaces B S hS} {V V' : (BigFppfOver B S hS)ᵒᵖ}
-    (g : V ⟶ V') (x : T.1.obj V) :
-    pointSpaceMap (T := T) (T.1.map g x) =
+    (g : V ⟶ V') (x : T.obj.obj V) :
+    pointSpaceMap (T := T) (T.obj.map g x) =
       (schemeSpaceFunctor B S hS).map g.unop ≫ pointSpaceMap (T := T) x := by
   refine ObjectProperty.hom_ext _ ?_
-  have h : T.1.map g (yonedaEquiv (yonedaEquiv.symm x)) =
+  have h : T.obj.map g (yonedaEquiv (yonedaEquiv.symm x)) =
       yonedaEquiv (yoneda.map g.unop ≫ yonedaEquiv.symm x) :=
     yonedaEquiv_naturality (yonedaEquiv.symm x) g.unop
   rw [Equiv.apply_symm_apply] at h
@@ -241,8 +242,8 @@ theorem pointSpaceMap_naturality {T : AlgebraicSpaces B S hS} {V V' : (BigFppfOv
 
 /-- A restricted scheme-valued point, read through Yoneda. -/
 theorem map_point_eq {T : AlgebraicSpaces B S hS} {V V' : BigFppfOver B S hS}
-    (x : T.1.obj (Opposite.op V)) (g : V' ⟶ V) :
-    T.1.map g.op x = yonedaEquiv (yoneda.map g ≫ yonedaEquiv.symm x) := by
+    (x : T.obj.obj (Opposite.op V)) (g : V' ⟶ V) :
+    T.obj.map g.op x = yonedaEquiv (yoneda.map g ≫ yonedaEquiv.symm x) := by
   rw [← yonedaEquiv_naturality (yonedaEquiv.symm x) g, Equiv.apply_symm_apply]
 
 /-- **A scheme-valued point of an algebraic space is covered by a surjective étale scheme
@@ -254,14 +255,14 @@ again surjective and étale, and `y` restricted to `P` factors through the atlas
 This is the form in which a statement proved at one chart of an algebraic space is transported
 to every scheme-valued point of it. -/
 theorem exists_pointCover {T : AlgebraicSpaces B S hS} {U : BigFppfOver B S hS}
-    {a : yoneda.obj U ⟶ T.1}
+    {a : yoneda.obj U ⟶ T.obj}
     (hsurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (hetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
-    {V : BigFppfOver B S hS} (y : yoneda.obj V ⟶ T.1) :
+    {V : BigFppfOver B S hS} (y : yoneda.obj V ⟶ T.obj) :
     ∃ (P : BigFppfOver B S hS) (π : P ⟶ V) (ρ : P ⟶ U),
       IsSurjective B S hS (yoneda.map π) ∧ IsEtale B S hS (yoneda.map π) ∧
         yoneda.map ρ ≫ a = yoneda.map π ≫ y := by
@@ -405,7 +406,7 @@ by `AlgebraicGeometry.Space.isPullback_overBaseChangeMap`, and both surjectivity
 (Stacks 03MH) and étaleness (Stacks 0466) are stable under base change. -/
 theorem isEtaleCovering_overBaseChangeMap {U T : Over s.base} (g : U ⟶ T)
     (hsurj : IsSurjective B S hS g.left.hom) (hetale : IsEtale B S hS g.left.hom) :
-    IsEtaleCovering B S hS (fun _ : PUnit.{u + 1} => (overBaseChange s.f U).1)
+    IsEtaleCovering B S hS (fun _ : PUnit.{u + 1} => (overBaseChange s.f U).obj)
       (fun _ => (overBaseChangeMap s.f g).hom) where
   target_isAlgebraicSpace := (overBaseChange s.f T).property
   source_isAlgebraicSpace _ := (overBaseChange s.f U).property
@@ -604,7 +605,7 @@ def homSitePresheaf (hc : ModulePushforwardCoherence B S hS) :
 the homomorphism and keeps the morphism to the base.  Its target is the universe lift of the
 base for the reason the sections live one universe up. -/
 def homSitePresheafToBase (hc : ModulePushforwardCoherence B S hS) :
-    s.homSitePresheaf hc ⟶ s.base.1 ⋙ uliftFunctor.{u + 1, u} where
+    s.homSitePresheaf hc ⟶ s.base.obj ⋙ uliftFunctor.{u + 1, u} where
   app V := TypeCat.ofHom fun x => ULift.up (yonedaEquiv x.toBase.hom)
   naturality := by
     intro V V' g
@@ -626,7 +627,7 @@ structure SpaceHomPair (T : AlgebraicSpaces B S hS) where
 /-- The morphism of algebraic spaces over the base given by a scheme-valued point of an
 algebraic space over the base. -/
 def pointOver {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base) {V : BigFppfOver B S hS}
-    (x : T.1.obj (Opposite.op V)) :
+    (x : T.obj.obj (Opposite.op V)) :
     (Over.mk (pointSpaceMap (T := T) x ≫ h) : Over s.base) ⟶ Over.mk h :=
   Over.homMk (pointSpaceMap (T := T) x) rfl
 
@@ -634,13 +635,13 @@ def pointOver {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base) {V : BigFppfOver B
 point `a` goes to `(h ∘ a, a^*u)`, which is the assignment the source gives for the inverse
 construction of Stacks 0D3S. -/
 def homOverOfPair {T : AlgebraicSpaces B S hS} (p : s.SpaceHomPair T)
-    {V : BigFppfOver B S hS} (x : T.1.obj (Opposite.op V)) : s.HomOver V :=
+    {V : BigFppfOver B S hS} (x : T.obj.obj (Opposite.op V)) : s.HomOver V :=
   ⟨pointSpaceMap (T := T) x ≫ p.toBase, s.homOverSpaceMap (s.pointOver p.toBase x) p.hom⟩
 
 /-- The pair cut out at a scheme-valued point, written out as a pair, for a pair at the
 algebraic space given in explicit form. -/
 theorem homOverOfPair_eq_mk {T : AlgebraicSpaces B S hS} (b : T ⟶ s.base)
-    (α : s.spaceHomAt (Over.mk b)) {V : BigFppfOver B S hS} (x : T.1.obj (Opposite.op V)) :
+    (α : s.spaceHomAt (Over.mk b)) {V : BigFppfOver B S hS} (x : T.obj.obj (Opposite.op V)) :
     s.homOverOfPair ⟨b, α⟩ x =
       ⟨pointSpaceMap (T := T) x ≫ b, s.homOverSpaceMap (s.pointOver b x) α⟩ :=
   rfl
@@ -649,25 +650,25 @@ theorem homOverOfPair_eq_mk {T : AlgebraicSpaces B S hS} (b : T ⟶ s.base)
 commute. -/
 theorem homOverOfPair_restrict (hc : ModulePushforwardCoherence B S hS)
     {T : AlgebraicSpaces B S hS} (p : s.SpaceHomPair T) {V V' : (BigFppfOver B S hS)ᵒᵖ}
-    (g : V ⟶ V') (x : T.1.obj V) :
-    (⟨pointSpaceMap (T := T) (T.1.map g x) ≫ p.toBase,
-        s.homOverSpaceMap (s.pointOver p.toBase (T.1.map g x)) p.hom⟩ : s.HomOver V'.unop) =
+    (g : V ⟶ V') (x : T.obj.obj V) :
+    (⟨pointSpaceMap (T := T) (T.obj.map g x) ≫ p.toBase,
+        s.homOverSpaceMap (s.pointOver p.toBase (T.obj.map g x)) p.hom⟩ : s.HomOver V'.unop) =
       HomOver.restrict s ⟨pointSpaceMap (T := T) x ≫ p.toBase,
         s.homOverSpaceMap (s.pointOver p.toBase x) p.hom⟩ g.unop := by
-  have hb : pointSpaceMap (T := T) (T.1.map g x) ≫ p.toBase =
+  have hb : pointSpaceMap (T := T) (T.obj.map g x) ≫ p.toBase =
       (schemeSpaceFunctor B S hS).map g.unop ≫ pointSpaceMap (T := T) x ≫ p.toBase := by
     rw [pointSpaceMap_naturality g x, Category.assoc]
-  have hU : (Over.mk (pointSpaceMap (T := T) (T.1.map g x) ≫ p.toBase) : Over s.base) =
+  have hU : (Over.mk (pointSpaceMap (T := T) (T.obj.map g x) ≫ p.toBase) : Over s.base) =
       Over.mk ((schemeSpaceFunctor B S hS).map g.unop ≫ pointSpaceMap (T := T) x ≫ p.toBase) :=
     congrArg Over.mk hb
-  have hg : s.pointOver p.toBase (T.1.map g x) =
+  have hg : s.pointOver p.toBase (T.obj.map g x) =
       eqToHom hU ≫ (HomOver.restrictMap s g.unop (pointSpaceMap (T := T) x ≫ p.toBase) ≫
         s.pointOver p.toBase x) := by
     refine Over.OverMorphism.ext ?_
     simp only [Over.comp_left, HomOver.restrictMap, pointOver, Over.homMk_left,
       Over.eqToHom_left, eqToHom_refl, Category.id_comp]
     exact pointSpaceMap_naturality g x
-  have h1 := homOverSpaceMap_heq_left s (s.pointOver p.toBase (T.1.map g x))
+  have h1 := homOverSpaceMap_heq_left s (s.pointOver p.toBase (T.obj.map g x))
     (HomOver.restrictMap s g.unop (pointSpaceMap (T := T) x ≫ p.toBase) ≫
       s.pointOver p.toBase x) hU hg p.hom
   refine HomOver.ext s hb ?_
@@ -680,14 +681,14 @@ theorem homOverOfPair_restrict (hc : ModulePushforwardCoherence B S hS)
 schemes of the site rather than for its opposite. -/
 theorem homOverOfPair_map_eq_restrict (hc : ModulePushforwardCoherence B S hS)
     {T : AlgebraicSpaces B S hS} (p : s.SpaceHomPair T) {V V' : BigFppfOver B S hS}
-    (g : V' ⟶ V) (x : T.1.obj (Opposite.op V)) :
-    s.homOverOfPair p (T.1.map g.op x) = HomOver.restrict s (s.homOverOfPair p x) g :=
+    (g : V' ⟶ V) (x : T.obj.obj (Opposite.op V)) :
+    s.homOverOfPair p (T.obj.map g.op x) = HomOver.restrict s (s.homOverOfPair p x) g :=
   s.homOverOfPair_restrict hc p g.op x
 
 /-- **The morphism of presheaves `T ⟶ Hom(F, G)` determined by a pair `(h, u)` at an algebraic
 space.**  A scheme-valued point `a` of `T` is sent to the pair `(h ∘ a, a^*u)`. -/
 def morOfSpaceHom (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
-    (p : s.SpaceHomPair T) : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc where
+    (p : s.SpaceHomPair T) : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc where
   app V := TypeCat.ofHom fun x => s.homOverOfPair p x.down
   naturality := fun V V' g => by
     apply ConcreteCategory.hom_ext
@@ -700,17 +701,17 @@ def morOfSpaceHom (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces 
 /-- The pair at a scheme-valued point of `T` cut out by a morphism of presheaves into the Hom
 presheaf. -/
 def morApp (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
-    (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
-    {V : (BigFppfOver B S hS)ᵒᵖ} (x : T.1.obj V) : s.HomOver V.unop :=
+    (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
+    {V : (BigFppfOver B S hS)ᵒᵖ} (x : T.obj.obj V) : s.HomOver V.unop :=
   ConcreteCategory.hom (v.app V) (ULift.up x)
 
 /-- Restriction commutes with taking the pair at a scheme-valued point. -/
 theorem morApp_restrict (hc : ModulePushforwardCoherence B S hS)
-    {T : AlgebraicSpaces B S hS} (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
-    {V V' : (BigFppfOver B S hS)ᵒᵖ} (g : V ⟶ V') (x : T.1.obj V) :
-    s.morApp hc v (T.1.map g x) = HomOver.restrict s (s.morApp hc v x) g.unop := by
+    {T : AlgebraicSpaces B S hS} (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
+    {V V' : (BigFppfOver B S hS)ᵒᵖ} (g : V ⟶ V') (x : T.obj.obj V) :
+    s.morApp hc v (T.obj.map g x) = HomOver.restrict s (s.morApp hc v x) g.unop := by
   have h : ConcreteCategory.hom
-        ((T.1 ⋙ uliftFunctor.{u + 1, u}).map g ≫ v.app V') (ULift.up x) =
+        ((T.obj ⋙ uliftFunctor.{u + 1, u}).map g ≫ v.app V') (ULift.up x) =
       ConcreteCategory.hom (v.app V ≫ (s.homSitePresheaf hc).map g) (ULift.up x) := by
     rw [v.naturality g]
   exact h
@@ -718,23 +719,23 @@ theorem morApp_restrict (hc : ModulePushforwardCoherence B S hS)
 /-- Restriction commutes with taking the pair at a scheme-valued point, stated for a morphism
 of schemes of the site rather than for its opposite. -/
 theorem morApp_map_eq_restrict (hc : ModulePushforwardCoherence B S hS)
-    {T : AlgebraicSpaces B S hS} (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
-    {V V' : BigFppfOver B S hS} (g : V' ⟶ V) (x : T.1.obj (Opposite.op V)) :
-    s.morApp hc v (T.1.map g.op x) = HomOver.restrict s (s.morApp hc v x) g :=
+    {T : AlgebraicSpaces B S hS} (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
+    {V V' : BigFppfOver B S hS} (g : V' ⟶ V) (x : T.obj.obj (Opposite.op V)) :
+    s.morApp hc v (T.obj.map g.op x) = HomOver.restrict s (s.morApp hc v x) g :=
   s.morApp_restrict hc v g.op x
 
 /-- The pair that the morphism of presheaves of a pair at the algebraic space cuts out at a
 scheme-valued point is the pair at that point. -/
 theorem morApp_morOfSpaceHom (hc : ModulePushforwardCoherence B S hS)
     {T : AlgebraicSpaces B S hS} (p : s.SpaceHomPair T) {V : (BigFppfOver B S hS)ᵒᵖ}
-    (x : T.1.obj V) : s.morApp hc (s.morOfSpaceHom hc p) x = s.homOverOfPair p x :=
+    (x : T.obj.obj V) : s.morApp hc (s.morOfSpaceHom hc p) x = s.homOverOfPair p x :=
   rfl
 
 /-- **Two morphisms of presheaves into the Hom presheaf agree as soon as they cut out the same
 pair at every scheme-valued point.** -/
 theorem mor_ext (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
-    {v v' : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc}
-    (h : ∀ (V : BigFppfOver B S hS) (x : T.1.obj (Opposite.op V)),
+    {v v' : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc}
+    (h : ∀ (V : BigFppfOver B S hS) (x : T.obj.obj (Opposite.op V)),
       s.morApp hc v x = s.morApp hc v' x) :
     v = v' :=
   NatTrans.ext (funext fun V => ConcreteCategory.hom_ext _ _ fun y => by
@@ -745,25 +746,25 @@ theorem mor_ext (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B 
 is the composite with `AlgebraicGeometry.Space.HomSituation.homSitePresheafToBase`, read as a
 morphism of algebraic spaces; no descent is involved. -/
 def baseOfMor (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
-    (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc) : T ⟶ s.base :=
+    (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc) : T ⟶ s.base :=
   ObjectProperty.homMk
     { app := fun V => TypeCat.ofHom fun x => yonedaEquiv (s.morApp hc v x).toBase.hom
       naturality := fun V V' g => by
         apply ConcreteCategory.hom_ext
         intro x
-        change yonedaEquiv (s.morApp hc v (T.1.map g x)).toBase.hom =
-          ConcreteCategory.hom (s.base.1.map g) (yonedaEquiv (s.morApp hc v x).toBase.hom)
+        change yonedaEquiv (s.morApp hc v (T.obj.map g x)).toBase.hom =
+          ConcreteCategory.hom (s.base.obj.map g) (yonedaEquiv (s.morApp hc v x).toBase.hom)
         rw [morApp_restrict s hc v g x]
         change yonedaEquiv
             ((schemeSpaceFunctor B S hS).map g.unop ≫ (s.morApp hc v x).toBase).hom =
-          ConcreteCategory.hom (s.base.1.map g) (yonedaEquiv (s.morApp hc v x).toBase.hom)
+          ConcreteCategory.hom (s.base.obj.map g) (yonedaEquiv (s.morApp hc v x).toBase.hom)
         exact (yonedaEquiv_naturality (s.morApp hc v x).toBase.hom g.unop).symm }
 
 /-- The pair at a scheme-valued point lies over the morphism to the base that the morphism of
 presheaves determines. -/
 theorem morApp_toBase (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
-    (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
-    {V : (BigFppfOver B S hS)ᵒᵖ} (x : T.1.obj V) :
+    (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc)
+    {V : (BigFppfOver B S hS)ᵒᵖ} (x : T.obj.obj V) :
     (s.morApp hc v x).toBase = pointSpaceMap (T := T) x ≫ s.baseOfMor hc v := by
   refine ObjectProperty.hom_ext _ (yonedaEquiv.injective ?_)
   rw [show (pointSpaceMap (T := T) x ≫ s.baseOfMor hc v).hom =
@@ -772,10 +773,9 @@ theorem morApp_toBase (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpa
     (Equiv.apply_symm_apply yonedaEquiv x).symm
 
 /-- **The morphism to the base is recovered from the morphism of presheaves**: for a pair
-`(h, u)` the morphism underlying `morOfSpaceHom (h, u)` is `h`.  This is the half of
-Stacks 0D3S that needs no descent. -/
-@[stacks 0D3S "the first component of the pair is recovered from the morphism of sheaves, \
-conditional on the pseudofunctoriality of the direct images of Stacks 03LU"]
+`(h, u)` the morphism underlying `morOfSpaceHom (h, u)` is `h`, for any inhabitant `hc` of the
+coherence data.  This is the step of Stacks 0D3S that needs no descent; the identification
+itself is `AlgebraicGeometry.Space.HomSituation.bijective_morOfSpaceHom`. -/
 theorem baseOfMor_morOfSpaceHom (hc : ModulePushforwardCoherence B S hS)
     {T : AlgebraicSpaces B S hS} (p : s.SpaceHomPair T) :
     s.baseOfMor hc (s.morOfSpaceHom hc p) = p.toBase := by
@@ -795,16 +795,13 @@ spaces over the base.**  Along a surjective étale morphism `g : U ⟶ T` of alg
 over the base, a homomorphism `w : F_U ⟶ G_U` whose two restrictions along a kernel pair of
 `g` agree is the restriction of a homomorphism `F_T ⟶ G_T`.
 
-This is descent of homomorphisms of quasi-coherent modules along the one-member étale covering
-`X_U ⟶ X_T` of base changes, which is the fullness half of Stacks 04W8 for that covering; the
-faithfulness half is `AlgebraicGeometry.Space.HomSituation.homOverSpaceMap_injective` and needs
-no hypothesis.  In this development the fullness half is available for an étale covering as
-`AlgebraicGeometry.Space.QuasiCoherentDescent.exists_modulePullback_map_eq`, granted the
-coherence `AlgebraicGeometry.Space.QuasiCoherentDescent.ModulePullbackCompIsoEtaleRestriction`;
-what is not carried out here is the identification of the kernel pair of `g` with the fibre
-product of that covering with itself, which is what turns the condition below into the pairwise
-condition of Stacks 04W3 that lemma asks for.  It is therefore a hypothesis, named and
-quantified over all data, and not an assumption about the situation `s`. -/
+This is descent of homomorphisms of modules along the one-member étale covering `X_U ⟶ X_T` of
+base changes, which is the fullness half of Stacks 04W8 for that covering; the faithfulness half
+is `AlgebraicGeometry.Space.HomSituation.homOverSpaceMap_injective`.  Every Hom situation
+satisfies it: `AlgebraicGeometry.Space.HomSituation.etaleHomDescent`, in
+`StacksFrontier/AlgebraicGeometry/Hom/HomFunctorEtaleDescent.lean`, proves it by identifying the
+kernel pair of `g` with the fibre product of the covering with itself.  It is named here so that
+the descent step below can be stated in this file, before that proof. -/
 structure EtaleHomDescent : Prop where
   /-- Descent of a homomorphism over a chart which is invariant under a kernel pair. -/
   exists_homOverSpaceMap_eq : ∀ {U T : Over s.base} (g : U ⟶ T),
@@ -820,19 +817,19 @@ the pair `(h, u)`, together with the proof that it lies over `h`; that proof is
 `AlgebraicGeometry.Space.HomSituation.baseOfMor_morOfSpaceHom`. -/
 def morOver (hc : ModulePushforwardCoherence B S hS) {T : AlgebraicSpaces B S hS}
     (h : T ⟶ s.base) (u : s.spaceHomAt (Over.mk h)) :
-    {v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc // s.baseOfMor hc v = h} :=
+    {v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc // s.baseOfMor hc v = h} :=
   ⟨s.morOfSpaceHom hc ⟨h, u⟩, s.baseOfMor_morOfSpaceHom hc ⟨h, u⟩⟩
 
 /-- The point-morphism of an atlas point is surjective and étale when the atlas is. -/
 private theorem pointOver_surjective_and_etale {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base)
-    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ T.1}
+    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ T.obj}
     (hasurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (haetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
-    {x : T.1.obj (Opposite.op U)} (hx : yonedaEquiv.symm x = a) :
+    {x : T.obj.obj (Opposite.op U)} (hx : yonedaEquiv.symm x = a) :
     IsSurjective B S hS (s.pointOver h x).left.hom ∧ IsEtale B S hS (s.pointOver h x).left.hom := by
   have hL : (s.pointOver h x).left.hom = a := hx
   rw [hL]
@@ -864,15 +861,15 @@ agree, that kernel pair being supplied by Stacks 0262; descent of homomorphisms 
 resulting covering of base changes then produces the homomorphism over `h`. -/
 theorem exists_spaceHom_of_chart (hc : ModulePushforwardCoherence B S hS)
     (hd : s.EtaleHomDescent) {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base)
-    (v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc) (hv : s.baseOfMor hc v = h)
-    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ T.1}
+    (v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc) (hv : s.baseOfMor hc v = h)
+    {U : BigFppfOver B S hS} {a : yoneda.obj U ⟶ T.obj}
     (hasurj : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Surjective.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
     (haetale : (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf a)
-    {x : T.1.obj (Opposite.op U)} (hx : yonedaEquiv.symm x = a) :
+    {x : T.obj.obj (Opposite.op U)} (hx : yonedaEquiv.symm x = a) :
     ∃ u : s.spaceHomAt (Over.mk h),
       s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) x = s.morApp hc v x := by
   have hae := s.pointOver_surjective_and_etale h hasurj haetale hx
@@ -880,7 +877,7 @@ theorem exists_spaceHom_of_chart (hc : ModulePushforwardCoherence B S hS)
     rw [s.morApp_toBase hc v x, hv]
   obtain ⟨w, hw⟩ := HomOver.exists_mk_eq s (s.morApp hc v x) hbase
   obtain ⟨R, σ, τ, hR⟩ := exists_kernelPair_of_etale_atlas B S hS a haetale
-  have hστ : T.1.map σ.op x = T.1.map τ.op x := by
+  have hστ : T.obj.map σ.op x = T.obj.map τ.op x := by
     rw [map_point_eq, map_point_eq, hx, hR.w]
   have hστ' : (schemeSpaceFunctor B S hS).map τ ≫ pointSpaceMap (T := T) x =
       (schemeSpaceFunctor B S hS).map σ ≫ pointSpaceMap (T := T) x := by
@@ -941,39 +938,35 @@ theorem surjective_morOver (hc : ModulePushforwardCoherence B S hS) (hd : s.Etal
   rw [s.morApp_morOfSpaceHom hc ⟨h, u⟩ z]
   obtain ⟨P, π, ρ, hπsurj, hπetale, hcomm⟩ :=
     exists_pointCover hasurj haetale (yonedaEquiv.symm z)
-  have hptz : T.1.map π.op z = T.1.map ρ.op x := by
+  have hptz : T.obj.map π.op z = T.obj.map ρ.op x := by
     rw [map_point_eq, map_point_eq, hx]
     exact congrArg yonedaEquiv hcomm.symm
   refine s.homOver_eq_of_restrict_eq π hπsurj hπetale ?_ ?_
   · rw [s.morApp_toBase hc v z, hv]
     rfl
   · calc HomOver.restrict s (s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) z) π
-        = s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) (T.1.map π.op z) :=
+        = s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) (T.obj.map π.op z) :=
           (s.homOverOfPair_map_eq_restrict hc _ π z).symm
-      _ = s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) (T.1.map ρ.op x) := by rw [hptz]
+      _ = s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) (T.obj.map ρ.op x) := by rw [hptz]
       _ = HomOver.restrict s (s.homOverOfPair (⟨h, u⟩ : s.SpaceHomPair T) x) ρ :=
           s.homOverOfPair_map_eq_restrict hc _ ρ x
       _ = HomOver.restrict s (s.morApp hc v x) ρ := by rw [hstep1]
-      _ = s.morApp hc v (T.1.map ρ.op x) := (s.morApp_map_eq_restrict hc v ρ x).symm
-      _ = s.morApp hc v (T.1.map π.op z) := by rw [hptz]
+      _ = s.morApp hc v (T.obj.map ρ.op x) := (s.morApp_map_eq_restrict hc v ρ x).symm
+      _ = s.morApp hc v (T.obj.map π.op z) := by rw [hptz]
       _ = HomOver.restrict s (s.morApp hc v z) π := s.morApp_map_eq_restrict hc v π z
 
-/-- **Stacks 0D3S, the fibres of the identification.**  For a fixed morphism `h : T ⟶ base` of
-algebraic spaces over `S`, the assignment `u ↦ morOfSpaceHom (h, u)` is a *bijection* from the
-homomorphisms `u : F_T ⟶ G_T` of the two modules pulled back to `X ×_{base, h} T` onto the
+/-- **The fibres of the identification of Stacks 0D3S.**  For a fixed morphism `h : T ⟶ base`
+of algebraic spaces over `S`, the assignment `u ↦ morOfSpaceHom (h, u)` is a *bijection* from
+the homomorphisms `u : F_T ⟶ G_T` of the two modules pulled back to `X ×_{base, h} T` onto the
 morphisms of presheaves `T ⟶ Hom(F, G)` lying over `h`.
 
-Together with `AlgebraicGeometry.Space.HomSituation.baseOfMor_morOfSpaceHom`, which recovers
-the first component, this is the identification
-`Mor(T, Hom(F, G)) = {(h, u) | h : T ⟶ base, u : F_T ⟶ G_T}` of Stacks 0D3S.
-
 Injectivity is faithfulness of descent of homomorphisms of modules along the étale covering
-`X_U ⟶ X_T` cut out by a scheme atlas `U ⟶ T` of Stacks 0262, and is unconditional here.
-Surjectivity is fullness of that descent, carried by the hypothesis `hd`. -/
-@[stacks 0D3S "the identification is a bijection on the fibres over a fixed morphism to the \
-base; carries two hypotheses: `hc`, the pseudofunctoriality of the direct images of \
-Stacks 03LU, and `hd`, the fullness clause of Stacks 04W8 for a one-member etale covering \
-(the faithfulness clause of Stacks 04W8 is proved here and not assumed)"]
+`X_U ⟶ X_T` cut out by a scheme atlas `U ⟶ T` of Stacks 0262.  Surjectivity is fullness of that
+descent, stated here for any proof `hd` of it; every Hom situation has one,
+`AlgebraicGeometry.Space.HomSituation.etaleHomDescent`.  The identification
+`Mor(T, Hom(F, G)) = {(h, u) | h : T ⟶ base, u : F_T ⟶ G_T}` of Stacks 0D3S that this gives is
+`AlgebraicGeometry.Space.HomSituation.bijective_morOfSpaceHom`, in
+`StacksFrontier/AlgebraicGeometry/Hom/HomFunctorEtaleDescent.lean`. -/
 theorem bijective_morOver (hc : ModulePushforwardCoherence B S hS) (hd : s.EtaleHomDescent)
     {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base) : Function.Bijective (s.morOver hc h) :=
   ⟨s.injective_morOver hc h, s.surjective_morOver hc hd h⟩
@@ -986,7 +979,7 @@ Its forward direction is the source's construction
 def morOverEquiv (hc : ModulePushforwardCoherence B S hS) (hd : s.EtaleHomDescent)
     {T : AlgebraicSpaces B S hS} (h : T ⟶ s.base) :
     s.spaceHomAt (Over.mk h) ≃
-      {v : T.1 ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc // s.baseOfMor hc v = h} :=
+      {v : T.obj ⋙ uliftFunctor.{u + 1, u} ⟶ s.homSitePresheaf hc // s.baseOfMor hc v = h} :=
   Equiv.ofBijective (s.morOver hc h) (s.bijective_morOver hc hd h)
 
 end HomSituation

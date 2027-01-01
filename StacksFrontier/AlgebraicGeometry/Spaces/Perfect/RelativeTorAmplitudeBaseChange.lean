@@ -75,8 +75,8 @@ cartesian input is a theorem,
 `AlgebraicGeometry.BaseChangeStalk.cartesian_stalk_tensor_flat`: the local ring of the
 upper-left corner is a localization of the tensor product.  For algebraic spaces it is
 `AlgebraicGeometry.Space.cartesian_etaleStalk_tensor_flat`
-(`StacksFrontier/AlgebraicGeometry/Spaces/EtaleLocalRingFibreProduct.lean`): `IsEtaleStalkTensorFlat`
-holds at every geometric point of every cartesian square.
+(`StacksFrontier/AlgebraicGeometry/Spaces/EtaleLocalRingFibreProduct.lean`):
+`IsEtaleStalkTensorFlat` holds at every geometric point of every cartesian square.
 
 The equality of the two images of `x̄'` in `Y` is `IsPullback.w` transported by
 `congrArg`: `AlgebraicGeometry.Space.geometricPointMap` is functorial by `rfl`, and the
@@ -123,21 +123,21 @@ The definition of `AlgebraicGeometry.Space.TorIndependent` quantifies over the e
 germ-compatible homomorphisms; Stacks 04NG says such a homomorphism is unique, so the
 witnesses are the canonical maps. -/
 theorem torIndependent_etaleLocalRing {X G Y : AlgebraicSpaces B S hS}
-    (f : X ⟶ Y) (g : G ⟶ Y) (htor : TorIndependent X.2 G.2 Y.2 f.hom g.hom)
-    (x : GeometricPoint B S hS X.1) (y : GeometricPoint B S hS G.1)
+    (f : X ⟶ Y) (g : G ⟶ Y) (htor : TorIndependent X.property G.property Y.property f.hom g.hom)
+    (x : GeometricPoint B S hS X.obj) (y : GeometricPoint B S hS G.obj)
     (h : geometricPointMap f.hom x = geometricPointMap g.hom y) :
-    letI : Algebra ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
-        ↥(etaleLocalRing B S hS X.1 x) := (etaleLocalRingMap X.2 f.hom x).toAlgebra
-    letI : Algebra ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
-        ↥(etaleLocalRing B S hS G.1 y) :=
-      ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫
-        CommRingCat.ofHom (etaleLocalRingMap G.2 g.hom y)).hom).toAlgebra
+    letI : Algebra ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
+        ↥(etaleLocalRing B S hS X.obj x) := (etaleLocalRingMap X.property f.hom x).toAlgebra
+    letI : Algebra ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
+        ↥(etaleLocalRing B S hS G.obj y) :=
+      ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫
+        CommRingCat.ofHom (etaleLocalRingMap G.property g.hom y)).hom).toAlgebra
     RingTheory.TorIndependence.TorIndependent
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom x))
-      ↥(etaleLocalRing B S hS X.1 x) ↥(etaleLocalRing B S hS G.1 y) := by
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom x))
+      ↥(etaleLocalRing B S hS X.obj x) ↥(etaleLocalRing B S hS G.obj y) := by
   obtain ⟨φ, ψ, hφ, hψ, hti⟩ := htor x y h
-  obtain rfl := eq_etaleLocalRingMap X.2 f.hom x hφ
-  obtain rfl := eq_etaleLocalRingMap G.2 g.hom y hψ
+  obtain rfl := eq_etaleLocalRingMap X.property f.hom x hφ
+  obtain rfl := eq_etaleLocalRingMap G.property g.hom y hψ
   exact hti
 
 /-! ### The cartesian input -/
@@ -154,28 +154,28 @@ spaces it holds at every geometric point of every cartesian square, by
 `AlgebraicGeometry.Space.cartesian_etaleStalk_tensor_flat`. -/
 def IsEtaleStalkTensorFlat {X' X Y' Y : AlgebraicSpaces B S hS}
     (g' : X' ⟶ X) (f' : X' ⟶ Y') (f : X ⟶ Y) (g : Y' ⟶ Y)
-    (hpb : IsPullback g' f' f g) (x' : GeometricPoint B S hS X'.1) : Prop :=
+    (hpb : IsPullback g' f' f g) (x' : GeometricPoint B S hS X'.obj) : Prop :=
   let h : geometricPointMap f.hom (geometricPointMap g'.hom x') =
       geometricPointMap g.hom (geometricPointMap f'.hom x') :=
     congrArg (fun k : X' ⟶ Y => geometricPointMap k.hom x') hpb.w
   letI : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x')) :=
-    (etaleLocalRingMap X.2 f.hom (geometricPointMap g'.hom x')).toAlgebra
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x')) :=
+    (etaleLocalRingMap X.property f.hom (geometricPointMap g'.hom x')).toAlgebra
   letI : Algebra
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) :=
-    ((eqToHom (congrArg (etaleLocalRing B S hS Y.1) h) ≫
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) :=
+    ((eqToHom (congrArg (etaleLocalRing B S hS Y.obj) h) ≫
       CommRingCat.ofHom
-        (etaleLocalRingMap Y'.2 g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
+        (etaleLocalRingMap Y'.property g.hom (geometricPointMap f'.hom x'))).hom).toAlgebra
   ∃ φ : TensorProduct
-      ↥(etaleLocalRing B S hS Y.1 (geometricPointMap f.hom (geometricPointMap g'.hom x')))
-      ↥(etaleLocalRing B S hS X.1 (geometricPointMap g'.hom x'))
-      ↥(etaleLocalRing B S hS Y'.1 (geometricPointMap f'.hom x')) →+*
-      ↥(etaleLocalRing B S hS X'.1 x'),
-    φ.comp Algebra.TensorProduct.includeLeftRingHom = etaleLocalRingMap X'.2 g'.hom x' ∧
+      ↥(etaleLocalRing B S hS Y.obj (geometricPointMap f.hom (geometricPointMap g'.hom x')))
+      ↥(etaleLocalRing B S hS X.obj (geometricPointMap g'.hom x'))
+      ↥(etaleLocalRing B S hS Y'.obj (geometricPointMap f'.hom x')) →+*
+      ↥(etaleLocalRing B S hS X'.obj x'),
+    φ.comp Algebra.TensorProduct.includeLeftRingHom = etaleLocalRingMap X'.property g'.hom x' ∧
       φ.comp Algebra.TensorProduct.includeRight.toRingHom =
-        etaleLocalRingMap X'.2 f'.hom x' ∧ φ.Flat
+        etaleLocalRingMap X'.property f'.hom x' ∧ φ.Flat
 
 end AlgebraicGeometry.Space
 

@@ -84,7 +84,7 @@ theorem preimage_le_preimage_of_comp_eq {f : X ⟶ Y} {f' : X' ⟶ Y'} {g' : X' 
     (w : g' ≫ f = f' ≫ g) {U : Y.Opens} {A : Y'.Opens} (hA : A ≤ g ⁻¹ᵁ U) :
     f' ⁻¹ᵁ A ≤ g' ⁻¹ᵁ (f ⁻¹ᵁ U) := by
   intro x hx
-  show f (g' x) ∈ U
+  change f (g' x) ∈ U
   rw [← Scheme.Hom.comp_apply, w, Scheme.Hom.comp_apply]
   exact hA hx
 
@@ -235,11 +235,11 @@ theorem pullbackPicardClass_normInvertible_baseChange (f : X ⟶ Y) (f' : X' ⟶
     haveI := Morphisms.isFinite_of_isFiniteLocallyFreeOfRank f' d
     haveI := hL
     pullbackPicardClass g
-        (normInvertible f (finiteLocallyFreeNormOfRank f d hd).1.toMorphismNormMap L)
+        (normInvertible f (finiteLocallyFreeNormOfRank f d hd).val.toMorphismNormMap L)
         (isInvertible_normInvertible f _ L
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible f L hL)) =
       Y'.picardClass
-        (normInvertible f' (finiteLocallyFreeNormOfRank f' d hd).1.toMorphismNormMap
+        (normInvertible f' (finiteLocallyFreeNormOfRank f' d hd).val.toMorphismNormMap
           ((modulePullback g'.toLRSHom.toShHom).obj L))
         (isInvertible_normInvertible f' _ _
           (hasTrivializingTargetCover_of_isFinite_of_isInvertible f' _

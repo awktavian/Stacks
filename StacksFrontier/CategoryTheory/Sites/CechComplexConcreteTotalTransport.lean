@@ -122,11 +122,11 @@ theorem overCochain_cochainMap (b b' p : ℕ) (c : Cochain U (P.X b) p) :
 
 /-- The comparison on the total complexes, lattice to slice. -/
 def overTot (n : ℤ) : TotX U P n →ₗ[R] TotX (overFamily U hU) (overComplex P) n :=
-  LinearMap.pi fun i => overCochain U hU P i.1.2 i.1.1 ∘ₗ LinearMap.proj i
+  LinearMap.pi fun i => overCochain U hU P i.val.2 i.val.1 ∘ₗ LinearMap.proj i
 
 /-- The comparison on the total complexes, slice to lattice. -/
 def overTotInv (n : ℤ) : TotX (overFamily U hU) (overComplex P) n →ₗ[R] TotX U P n :=
-  LinearMap.pi fun i => overCochainInv U hU P i.1.2 i.1.1 ∘ₗ LinearMap.proj i
+  LinearMap.pi fun i => overCochainInv U hU P i.val.2 i.val.1 ∘ₗ LinearMap.proj i
 
 /-- `overTot` commutes with the differentials of the total complexes. -/
 theorem overTot_totDTo (n m : ℤ) (hm : n + 1 = m) (x : TotX U P n) :

@@ -92,14 +92,14 @@ theorem exists_affine_etale_charts {G : FppfSheaf B S hS}
   set J := BigFppfOver.topology B S hS with hJ
   obtain ⟨U, f, hfS, hfE⟩ := hG.exists_atlas
   set Uc : Scheme.{u} := F.obj U with hUc
-  let hU (i : Uc.affineOpens) : B.Contains (i.1 : Scheme.{u}) :=
-    Scheme.size_lt_of_isOpenImmersion i.1.ι U.left.property
+  let hU (i : Uc.affineOpens) : B.Contains (i.val : Scheme.{u}) :=
+    Scheme.size_lt_of_isOpenImmersion i.val.ι U.left.property
   let fO (i : Uc.affineOpens) : B.obj (hU i) ⟶ U.left :=
     B.inclusion.preimage
-      (show B.inclusion.obj (B.obj (hU i)) ⟶ B.inclusion.obj U.left from i.1.ι)
+      (show B.inclusion.obj (B.obj (hU i)) ⟶ B.inclusion.obj U.left from i.val.ι)
   let W (i : Uc.affineOpens) : BigFppfOver B S hS := Over.mk (fO i ≫ U.hom)
   let gW (i : Uc.affineOpens) : W i ⟶ U := Over.homMk (fO i) rfl
-  have hgW (i : Uc.affineOpens) : F.map (gW i) = i.1.ι := B.inclusion.map_preimage _
+  have hgW (i : Uc.affineOpens) : F.map (gW i) = i.val.ι := B.inclusion.map_preimage _
   have hgWopen (i : Uc.affineOpens) : IsOpenImmersion (F.map (gW i)) := by
     rw [hgW i]; infer_instance
   let c (i : Uc.affineOpens) : J.uliftYoneda.{u + 1}.obj (W i) ⟶ G :=
@@ -115,7 +115,7 @@ theorem exists_affine_etale_charts {G : FppfSheaf B S hS}
         F).relative (uliftYoneda.{u + 1} (C := BigFppfOver B S hS))).IsStableUnderComposition :=
       MorphismProperty.relative_isStableUnderComposition _
     exact MorphismProperty.comp_mem _ _ _ h1 hfE
-  refine ⟨Uc.affineOpens, W, c, fun i ↦ i.2, hEc, ?_⟩
+  refine ⟨Uc.affineOpens, W, c, fun i ↦ i.property, hEc, ?_⟩
   intro T x t
   have := hasPullbacks_bigFppfOver B S hS
   have := Space.preservesLimitsOfShape_walkingCospan_toScheme B S hS

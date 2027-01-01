@@ -67,7 +67,7 @@ theorem laumonFourierLineLatticeInput : LaumonFourierLineLatticeInput.{u} := by
   -- the model
   let R := Polynomial (Polynomial (Polynomial k))
   let Xm := Stacks.ArtinSchreier.specObject R B hS₀
-  let pUm : Spec (.of R) ⟶ U.1 := laumonModelPr₁ k ≫ inv e
+  let pUm : Spec (.of R) ⟶ U.obj := laumonModelPr₁ k ≫ inv e
   let wm : GeometricPoint (Spec (.of R)) := (x.map e).map
     (Spec.map (CommRingCat.ofHom ((mapRingHom (evalRingHom (0 : k))).comp
       (evalRingHom (0 : Polynomial (Polynomial k))))))
@@ -106,7 +106,7 @@ theorem laumonFourierLineLatticeInput : LaumonFourierLineLatticeInput.{u} := by
   have hσc : ∀ g, (σ.comp π.toMonoidHom) (φ g) =
       σ γ * (σ₁.comp (etaleFundamentalGroupMap (laumonFamilyPr₁ k') z).toMonoidHom) g *
         (σ γ)⁻¹ := fun g => by
-    show σ (π (φ g)) = _
+    change σ (π (φ g)) = _
     rw [show π (φ g) = _ from hγ g, map_mul, map_mul, map_inv]
     rfl
   have hχ : ∀ g, χm (φ g) = artinSchreierCharacter k' (Polynomial (Polynomial k'))
@@ -122,16 +122,16 @@ theorem laumonFourierLineLatticeInput : LaumonFourierLineLatticeInput.{u} := by
   have : N.Normal := MonoidHom.normal_ker _
   have hN : ∀ g ∈ N, ρ₀ g = σ (π g) := fun g hg => by
     have h1 : χm g = 1 := by
-      show ψ.toMonoidHom.toHomUnits
+      change ψ.toMonoidHom.toHomUnits
         (((torsorCover k R (laumonModelKernel k n)).character wm pm)⁻¹ g) = 1
       rw [MonoidHom.inv_apply, MonoidHom.mem_ker.1 hg, inv_one, map_one]
-    show σ (π g) * Units.map (Matrix.scalar (Fin m) : E →+* Matrix (Fin m) (Fin m) E).toMonoidHom
+    change σ (π g) * Units.map (Matrix.scalar (Fin m) : E →+* Matrix (Fin m) (Fin m) E).toMonoidHom
       (χm g) = σ (π g)
     rw [h1, map_one, mul_one]
   have hfac : ∀ n₁ ∈ N, ∀ n₂ ∈ N, π.toMonoidHom n₁ = π.toMonoidHom n₂ → ρm n₁ = ρm n₂ := by
     intro n₁ h₁ n₂ h₂ he
     refine integralModel_eq_of_eq _ hρ₀ ?_
-    show Units.map (restrictScalarsMonoidHom b m) (ρ₀ n₁) =
+    change Units.map (restrictScalarsMonoidHom b m) (ρ₀ n₁) =
       Units.map (restrictScalarsMonoidHom b m) (ρ₀ n₂)
     rw [hN n₁ h₁, hN n₂ h₂]
     exact congrArg (fun g => Units.map (restrictScalarsMonoidHom b m) (σ g)) he
@@ -175,12 +175,12 @@ variable (B : BigEtaleSite.{u}) (ℓ : ℕ) [Fact ℓ.Prime]
   [∀ (n : ℕ) (S T : B.Scheme) (g : T ⟶ S),
     ((AlgebraicGeometry.smallEtaleBaseChange B g).sheafPushforwardContinuous
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))
-      (SmallEtale.topology B S.1 S.property)
-      (SmallEtale.topology B T.1 T.property)).IsRightAdjoint]
-  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.1 T.property),
-    HasWeakSheafify ((SmallEtale.topology B T.1 T.property).over V)
+      (SmallEtale.topology B S.obj S.property)
+      (SmallEtale.topology B T.obj T.property)).IsRightAdjoint]
+  [∀ (n : ℕ) (T : B.Scheme) (V : SmallEtale B T.obj T.property),
+    HasWeakSheafify ((SmallEtale.topology B T.obj T.property).over V)
       (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
-  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.1 T.property)
+  [∀ (n : ℕ) (T : B.Scheme), HasWeakSheafify (SmallEtale.topology B T.obj T.property)
     (ModuleCat.{u + 1} (ZMod (ℓ ^ (n + 1))))]
 
 /-- **[Tag 03VH](https://stacks.math.columbia.edu/tag/03VH) from the leaf inputs, with the lattice
@@ -206,9 +206,10 @@ theorem LAdicSheaf.weightBound_of_leaves''
     (he : ∀ (K : Type u) [Field K] [IsAlgClosed K], ProperCurveRelativeDualityInput ℓ K)
     {k : Type u} [Field k] [Fintype k] (kbar : Type u) [Field kbar] [Algebra k kbar]
     [IsAlgClosure k kbar] (p q : ℕ) [Fact p.Prime] [CharP k p] (hcard : Fintype.card k = p ^ q)
-    (hℓ : ℓ ≠ p) (X : B.Scheme) [IsNoetherian X.1] [ConnectedSpace X.1] (f : X.1 ⟶ Spec (.of k))
+    (hℓ : ℓ ≠ p) (X : B.Scheme) [IsNoetherian X.obj] [ConnectedSpace X.obj] (f : X.obj ⟶
+        Spec (.of k))
     [LocallyOfFiniteType f] [QuasiCompact f] [IsSeparated f] (j : CompactificationOf (Over.mk f))
-    (x : GeometricPoint X.1) {r : ℕ} (ρ : EtaleFundamentalGroup X.1 x →* GL (Fin r) ℚ_[ℓ])
+    (x : GeometricPoint X.obj) {r : ℕ} (ρ : EtaleFundamentalGroup X.obj x →* GL (Fin r) ℚ_[ℓ])
     (hρ : Continuous ρ)
     (hD : ∀ ι : ℚ_[ℓ] →+* ℂ, HasDeligneConclusions (geometricFrobeniusFamily f x) p ι ρ) :
     (∀ (i : ℤ) (ι : ℚ_[ℓ] →+* ℂ),

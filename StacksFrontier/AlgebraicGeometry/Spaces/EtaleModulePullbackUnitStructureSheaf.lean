@@ -131,9 +131,9 @@ variable {X X' : AlgebraicSpaces B S hS} (g : X ⟶ X')
 /-- **A linear map of sections out of the unit module is determined by its value on the unit
 section.**  Over a chart diagram `d` every section of `𝒪_{X'}` is its own multiple of the unit
 section, and a linear map of sections is semilinear over pullback of regular functions. -/
-theorem moduleFMap_unit_ext (F : Modules.{u, u} B S hS X.1 X.2)
+theorem moduleFMap_unit_ext (F : Modules.{u, u} B S hS X.obj X.property)
     (ξ ζ : ModuleFMap B S hS g F (SheafOfModules.unit (structureRingSheaf B S hS X')))
-    (h : ∀ d : ChartDiagram B S hS X.1 X'.1 g.hom,
+    (h : ∀ d : ChartDiagram B S hS X.obj X'.obj g.hom,
       ξ.app d (1 : (structureRingSheaf B S hS X').obj.obj (op d.V)) =
         ζ.app d (1 : (structureRingSheaf B S hS X').obj.obj (op d.V))) :
     ξ = ζ := by
@@ -150,7 +150,7 @@ theorem moduleFMap_unit_ext (F : Modules.{u, u} B S hS X.1 X.2)
 
 /-- The linear map of sections of the structure map, on a section over a chart diagram, is
 pullback of regular functions along the vertical morphism of the diagram. -/
-theorem structureModuleFMap_app (d : ChartDiagram B S hS X.1 X'.1 g.hom)
+theorem structureModuleFMap_app (d : ChartDiagram B S hS X.obj X'.obj g.hom)
     (s : (structureRingSheaf B S hS X').obj.obj (op d.V)) :
     (structureModuleFMap B S hS g).app d s = chartDiagramPullback B S hS g d s :=
   rfl
@@ -214,7 +214,7 @@ restriction acts on underlying sheaves of sets as the comparison of Stacks 03LQ:
 transport along a natural isomorphism of the transporting functors is that isomorphism on the
 underlying sheaves of sets. -/
 theorem moduleSheafFunctor_map_etaleModuleInverseImageIsoRestrictionTransport
-    (G : Modules.{u, u} B S hS X.1 X.2) :
+    (G : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS φ).toToposHom (structureRingSheaf B S hS X))).map
         ((etaleModuleInverseImageIsoRestrictionTransport B S hS φ hφ).hom.app G) =
@@ -230,7 +230,7 @@ comparison, which is what
 `AlgebraicGeometry.Space.modulePullbackIsoEtaleModulePullback_unit_app` describes on sections:
 it is the transport comparison, and that is the comparison of Stacks 03LQ on sheaves of sets. -/
 theorem moduleSheafFunctor_map_homEquiv_modulePullbackIsoEtaleModulePullback
-    (G : Modules.{u, u} B S hS X.1 X.2) :
+    (G : Modules.{u, u} B S hS X.obj X.property) :
     (Sheaf.moduleSheafFunctor (inverseImageRingSheaf.{u, u, u, u + 1, u, u + 1}
           (smallEtaleRingedToposHom B S hS φ).toToposHom (structureRingSheaf B S hS X))).map
         ((extendScalarsFSharpAdjunction B S hS φ).homEquiv _ _

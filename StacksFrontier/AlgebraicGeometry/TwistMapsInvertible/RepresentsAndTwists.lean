@@ -96,7 +96,7 @@ def f1Bundle_and_twists {S : Scheme.{u}} (A : SheafGradedAlgebra.{u} S) (TA : Te
     (hgen : IsGeneratedInDegreeOne A) :
     PProd (F1Bundle A TA (tensorAlgebraPullbackIsos TA))
       ((∀ n : ℤ, AlgebraicGeometry.SheafOfModules.IsInvertible (relativeProj A).scheme.presheaf
-            (relativeProj A).scheme.ringCatSheaf.2
+            (relativeProj A).scheme.ringCatSheaf.property
             ((twistDataOfGradedAlgebra A).algebra.piece n)) ∧
         ∀ n m : ℤ, IsIso (_root_.SheafOfModules.GradedAlgebra.mulSheaf
           (twistDataOfGradedAlgebra A).algebra n m)) :=

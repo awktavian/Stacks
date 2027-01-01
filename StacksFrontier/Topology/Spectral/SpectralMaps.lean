@@ -343,7 +343,7 @@ lemma maximal_goodFilter_is_prime
   push Not at hcontr
   obtain ⟨hUF, hVF⟩ := hcontr
   have h_int : ∀ W : Set X, IsOpen W → IsCompact W → W ∉ F → (extF F W ∩ idealOf A).Nonempty :=
-    fun W hWo hWc hWF => Set.nonempty_iff_ne_empty.mpr fun hempty => hWF <|
+    fun W hWo hWc hWF => Set.ne_empty_iff_nonempty.mp fun hempty => hWF <|
       hMax _ (extF_goodFilter_of_disjoint A B F hF W hempty)
         (subset_extF A B F hF W) ▸ mem_extF_self A B F hF W hWo hWc
   have h_int_U := h_int U hUo hUc hUF
@@ -604,7 +604,7 @@ lemma exists_uncovered_point_of_no_finite_subcover
   obtain ⟨F, _, hB_F, hA_F, hF_univ, hF_empty, hF_inter, hF_up, hF_prime⟩ :=
     exists_prime_filter_isOpen_isCompact A B hB_sub
       (fun a b ha hb haf hbf =>
-        fip_of_no_finite_subcover P hnf (fun _ hU => hU.1) hB_compl a b ha hb haf hbf)
+        fip_of_no_finite_subcover P hnf (Set.sep_subset _ _) hB_compl a b ha hb haf hbf)
   obtain ⟨x, hx⟩ := exists_realizing_point_of_prime_filter_isOpen_isCompact F
     hF_univ hF_empty hF_inter hF_up hF_prime
   refine ⟨x, fun V hVP => ?_⟩

@@ -198,16 +198,16 @@ public theorem cechCriterion_of_essentiallySmall
     (hBsIso : ∀ {X Y : D}, (X ≅ Y) → X ∈ Bs → Y ∈ Bs)
     (Cov : ∀ V : D, Set { E : PreZeroHypercover.{0} V // E.sieve₀ ∈ J V })
     (hCovIso : ∀ {V : D} (E E' : { E : PreZeroHypercover.{0} V // E.sieve₀ ∈ J V }),
-      (E.1 ≅ E'.1) → E ∈ Cov V → E' ∈ Cov V)
+      (E.val ≅ E'.val) → E ∈ Cov V → E' ∈ Cov V)
     (hCovObjects : ∀ {V : D} (E : { E : PreZeroHypercover.{0} V // E.sieve₀ ∈ J V }),
-      E ∈ Cov V → V ∈ Bs ∧ (∀ i, E.1.X i ∈ Bs) ∧
-        ∀ (k : ℕ) (i : Fin (k + 1) → E.1.I₀),
-          (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ Bs)
+      E ∈ Cov V → V ∈ Bs ∧ (∀ i, E.val.X i ∈ Bs) ∧
+        ∀ (k : ℕ) (i : Fin (k + 1) → E.val.I₀),
+          (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ Bs)
     (hCovCofinal : ∀ V ∈ Bs, ∀ R ∈ J V,
-      ∃ E : { E : PreZeroHypercover.{0} V // E.sieve₀ ∈ J V }, E ∈ Cov V ∧ E.1.sieve₀ ≤ R)
+      ∃ E : { E : PreZeroHypercover.{0} V // E.sieve₀ ∈ J V }, E ∈ Cov V ∧ E.val.sieve₀ ≤ R)
     (F : Sheaf J AddCommGrpCat.{ℓ})
     (hCech : ∀ {V : D} (E : { E : PreZeroHypercover.{0} V // E.sieve₀ ∈ J V }),
-      E ∈ Cov V → ∀ k : ℕ, 0 < k → IsZero (Stacks.CechSite.cechCohomology E.1 F.obj k))
+      E ∈ Cov V → ∀ k : ℕ, 0 < k → IsZero (Stacks.CechSite.cechCohomology E.val F.obj k))
     (V : D) (hV : V ∈ Bs) (k : ℕ) (hk : 0 < k) :
     IsZero ((((sheafSections J AddCommGrpCat.{ℓ}).obj (op V)).rightDerived k).obj F) := by
   let e : D ≌ SmallModel.{ℓ} D := equivSmallModel.{ℓ} D
@@ -219,12 +219,12 @@ public theorem cechCriterion_of_essentiallySmall
     EnoughInjectives.of_equivalence Φ.inverse
   have : HasExt.{ℓ} (Sheaf K AddCommGrpCat.{ℓ}) :=
     hasExt_of_enoughInjectives (Sheaf K AddCommGrpCat.{ℓ})
-  let Bs' : Set (SmallModel.{ℓ} D) := fun Y ↦ e.inverse.obj Y ∈ Bs
+  let Bs' : Set (SmallModel.{ℓ} D) := {Y | e.inverse.obj Y ∈ Bs}
   let Cov' : ∀ Y : SmallModel.{ℓ} D, Set { E : PreZeroHypercover.{0} Y // E.sieve₀ ∈ K Y } :=
-    fun Y E' ↦ ∃ h : (E'.1.map e.inverse).sieve₀ ∈ J (e.inverse.obj Y),
-      (⟨E'.1.map e.inverse, h⟩ :
+    fun Y ↦ {E' | ∃ h : (E'.val.map e.inverse).sieve₀ ∈ J (e.inverse.obj Y),
+      (⟨E'.val.map e.inverse, h⟩ :
         { E : PreZeroHypercover.{0} (e.inverse.obj Y) // E.sieve₀ ∈ J (e.inverse.obj Y) }) ∈
-        Cov (e.inverse.obj Y)
+        Cov (e.inverse.obj Y)}
   have key : IsZero ((((sheafSections K AddCommGrpCat.{ℓ}).obj
       (op (e.functor.obj V))).rightDerived k).obj (Φ.functor.obj F)) := by
     refine (Stacks.CechSite.sheafCohomology_isZero_of_cechCohomology_isZero
@@ -233,23 +233,23 @@ public theorem cechCriterion_of_essentiallySmall
       (Stacks.Cohomology.SiteSections.cohomologyIsoRightDerivedSections K
         (Φ.functor.obj F) k (e.functor.obj V)).symm
     · rintro Y E' ⟨h, hmem⟩
-      obtain ⟨h1, h2, h3⟩ := hCovObjects ⟨E'.1.map e.inverse, h⟩ hmem
+      obtain ⟨h1, h2, h3⟩ := hCovObjects ⟨E'.val.map e.inverse, h⟩ hmem
       refine ⟨h1, h2, fun q i ↦ hBsIso ?_ (h3 q i)⟩
       exact ((Over.forget _).mapIso (PreservesProduct.iso (Over.post e.inverse)
-        (fun a ↦ Over.mk (E'.1.f (i a))))).symm
+        (fun a ↦ Over.mk (E'.val.f (i a))))).symm
     · intro Y hY R hR
       obtain ⟨E, hEcov, hER⟩ := hCovCofinal (e.inverse.obj Y) hY _
         ((Functor.mem_inducedTopology_iff_of_isCoverDense e.inverse J R).1 hR)
-      have hpull : ((transportHypercover e E.1).map e.inverse).sieve₀ ∈ J (e.inverse.obj Y) := by
-        rw [← PreZeroHypercover.sieve₀_eq_of_iso (transportHypercoverIso e E.1)]
-        exact E.2
-      exact ⟨⟨transportHypercover e E.1, (sieve₀_mem_inducedTopology_iff e J _).2 hpull⟩,
-        ⟨hpull, hCovIso E ⟨_, hpull⟩ (transportHypercoverIso e E.1) hEcov⟩,
-        transportHypercover_sieve₀_le e E.1 hER⟩
+      have hpull : ((transportHypercover e E.val).map e.inverse).sieve₀ ∈ J (e.inverse.obj Y) := by
+        rw [← PreZeroHypercover.sieve₀_eq_of_iso (transportHypercoverIso e E.val)]
+        exact E.property
+      exact ⟨⟨transportHypercover e E.val, (sieve₀_mem_inducedTopology_iff e J _).2 hpull⟩,
+        ⟨hpull, hCovIso E ⟨_, hpull⟩ (transportHypercoverIso e E.val) hEcov⟩,
+        transportHypercover_sieve₀_le e E.val hER⟩
     · rintro Y E' ⟨h, hmem⟩ q hq
-      exact (hCech ⟨E'.1.map e.inverse, h⟩ hmem q hq).of_iso
-        (Stacks.CechSite.cechCohomologyIsoOfFunctor e.inverse E'.1 F.obj
-          (fun n i ↦ Stacks.CechSite.isIso_cechProductMapOfFunctor e.inverse E'.1 n i) q).symm
+      exact (hCech ⟨E'.val.map e.inverse, h⟩ hmem q hq).of_iso
+        (Stacks.CechSite.cechCohomologyIsoOfFunctor e.inverse E'.val F.obj
+          (fun n i ↦ Stacks.CechSite.isIso_cechProductMapOfFunctor e.inverse E'.val n i) q).symm
   let Γ := (sheafSections K AddCommGrpCat.{ℓ}).obj (op (e.functor.obj V))
   have : Φ.functor.Additive := ⟨by intros; rfl⟩
   let α : Φ.functor ⋙ Γ ≅ (sheafSections J AddCommGrpCat.{ℓ}).obj (op V) :=
@@ -357,9 +357,9 @@ morphism property of `τ` and are jointly surjective. This is the collection `Co
 [Stacks, Tag 03F9] is applied. -/
 public def BigSite.affineCov {τ : CoveringTopology} {S : Scheme.{u}} (B : BigSite τ S)
     (U : B.category) : Set { E : PreZeroHypercover.{0} U // E.sieve₀ ∈ B.topology U } :=
-  { E | U ∈ B.affineObjects ∧ Finite E.1.I₀ ∧ (∀ i, E.1.X i ∈ B.affineObjects) ∧
-      (∀ i, coveringMorphismProperty τ (B.toOver.map (E.1.f i)).left) ∧
-      ∀ x : U.left.obj, ∃ i, x ∈ Set.range (B.toOver.map (E.1.f i)).left }
+  { E | U ∈ B.affineObjects ∧ Finite E.val.I₀ ∧ (∀ i, E.val.X i ∈ B.affineObjects) ∧
+      (∀ i, coveringMorphismProperty τ (B.toOver.map (E.val.f i)).left) ∧
+      ∀ x : U.left.obj, ∃ i, x ∈ Set.range (B.toOver.map (E.val.f i)).left }
 
 /-- The affine objects of a chosen big site are closed under isomorphism. -/
 public theorem BigSite.mem_affineObjects_of_iso {τ : CoveringTopology} {S : Scheme.{u}}
@@ -374,9 +374,9 @@ public theorem BigSite.mem_affineObjects_of_iso {τ : CoveringTopology} {S : Sch
 public theorem BigSite.mem_affineCov_of_iso {τ : CoveringTopology} {S : Scheme.{u}}
     (B : BigSite τ S)
     {U : B.category} (E E' : { E : PreZeroHypercover.{0} U // E.sieve₀ ∈ B.topology U })
-    (θ : E.1 ≅ E'.1) (hE : E ∈ B.affineCov U) : E' ∈ B.affineCov U := by
+    (θ : E.val ≅ E'.val) (hE : E ∈ B.affineCov U) : E' ∈ B.affineCov U := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := hE
-  have : Finite E.1.I₀ := h2
+  have : Finite E.val.I₀ := h2
   have hfac : ∀ {E₁ E₂ : PreZeroHypercover.{0} U} (φ : E₁ ⟶ E₂) (j : E₁.I₀),
       (B.toOver.map (E₁.f j)).left =
         (B.toOver.map (φ.h₀ j)).left ≫ (B.toOver.map (E₂.f (φ.s₀ j))).left := by
@@ -403,7 +403,7 @@ public abbrev BigSite.AffineCovCofinal {τ : CoveringTopology} {S : Scheme.{u}}
     (B : BigSite τ S) : Prop :=
   ∀ U ∈ B.affineObjects, ∀ R ∈ B.topology U,
     ∃ E ∈ B.affineCov U,
-      (E : { E : PreZeroHypercover.{0} U // E.sieve₀ ∈ B.topology U }).1.sieve₀ ≤ R
+      (E : { E : PreZeroHypercover.{0} U // E.sieve₀ ∈ B.topology U }).val.sieve₀ ≤ R
 
 /-- **[Stacks, Tag 06VL].** For a surjective flat morphism `Spec B' → Spec A` of affine objects
 of the site over `S` the extended Čech complex
@@ -448,13 +448,13 @@ public theorem BigSite.isAffine_product_of_mem_affineCov {τ : CoveringTopology}
     (E : { E : PreZeroHypercover.{0} U // E.sieve₀ ∈ B.topology U })
     (hE : E ∈ B.affineCov U) :
     letI : HasFiniteLimits B.category := B.hasFiniteLimits_category
-    ∀ (p : ℕ) (i : Fin (p + 1) → E.1.I₀),
-      (∏ᶜ (fun a ↦ Over.mk (E.1.f (i a)))).left ∈ B.affineObjects := by
+    ∀ (p : ℕ) (i : Fin (p + 1) → E.val.I₀),
+      (∏ᶜ (fun a ↦ Over.mk (E.val.f (i a)))).left ∈ B.affineObjects := by
   have : HasFiniteLimits B.category := B.hasFiniteLimits_category
   intro p i
   have hincl : PreservesFiniteLimits (ObjectProperty.ι (schemeSizeBelow B.cutoff)) :=
     schemeBelowInclusion_preservesFiniteLimits B.cutoff B.aleph0_lt_cutoff
-  let Z : Fin (p + 1) → Over U := fun a ↦ Over.mk (E.1.f (i a))
+  let Z : Fin (p + 1) → Over U := fun a ↦ Over.mk (E.val.f (i a))
   let Fd := Discrete.functor Z
   let W := (Over.ConstructProducts.conesEquivInverse U Fd).obj (limit.cone Fd)
   have hW : IsLimit W :=
@@ -515,7 +515,7 @@ public theorem BigSite.exists_affine_coproduct_morphism {τ : CoveringTopology} 
     obtain ⟨i, y, hy⟩ := hS x
     refine ⟨(Sigma.ι E'.X i).left y, ?_⟩
     change ((Sigma.ι E'.X i).left ≫ g.left) y = x
-    rwa [← Over.comp_left, show Sigma.ι E'.X i ≫ g = E'.f i from Sigma.ι_desc E'.f i]
+    rwa [← Over.comp_left, show Sigma.ι E'.X i ≫ g = E'.f i from Sigma.ι_comp_desc E'.f i]
   have hT : T.left.size < B.cutoff :=
     (Scheme.size_le_of_locallyOfFiniteType g.left).trans_lt X.left.property
   let Y : B.category :=

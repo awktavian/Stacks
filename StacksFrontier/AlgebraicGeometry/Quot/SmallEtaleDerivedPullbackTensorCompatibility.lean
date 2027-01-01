@@ -43,8 +43,6 @@ the datum compatible with the derived tensor products in the sense of
 
 open CategoryTheory
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-
 namespace CategoryTheory.PullbackData
 
 /-- **A composition law of tensor comparisons, read through the inverse compositor.** Let

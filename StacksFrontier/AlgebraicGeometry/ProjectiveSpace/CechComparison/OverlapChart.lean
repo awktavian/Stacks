@@ -114,11 +114,11 @@ exponent at `T₀` is then forced by the total degree, and no regularity conditi
 either, so the overlap chart is indexed by `ℤ`. -/
 def laurentMonomialsUnivFinTwoEquiv (d : ℤ) :
     laurentMonomials 1 d (Set.univ : Set (Fin 2)) ≃ ℤ where
-  toFun e := e.1 1
+  toFun e := e.val 1
   invFun a := ⟨lineOverlapExponents d a, lineOverlapExponents_mem d a⟩
   left_inv e := Subtype.ext (funext fun j => by
-    have hsum := add_eq_of_mem_laurentMonomials_univ e.2
-    change lineOverlapExponents d (e.1 1) j = e.1 j
+    have hsum := add_eq_of_mem_laurentMonomials_univ e.property
+    change lineOverlapExponents d (e.val 1) j = e.val j
     rcases eq_or_ne j 0 with rfl | hj
     · rw [lineOverlapExponents_zero]; omega
     · rw [eq_one_of_ne_zero_fin_two hj, lineOverlapExponents_one])

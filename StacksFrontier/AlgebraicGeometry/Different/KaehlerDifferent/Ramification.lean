@@ -228,8 +228,8 @@ theorem span_D_eq_top_of_isSeparable {π : C} (hπ : maximalIdeal C = Ideal.span
     rw [← KaehlerDifferential.span_range_derivation, Submodule.span_le]
     rintro _ ⟨x, rfl⟩
     exact hrange x
-  exact top_le_iff.mp (Submodule.le_of_le_smul_of_le_jacobson_bot Module.Finite.fg_top
-    (IsLocalRing.maximalIdeal_le_jacobson ⊥) htop)
+  exact top_le_iff.mp (Submodule.le_of_le_smul_of_le_jacobson Module.Finite.fg_top
+    (IsLocalRing.ringJacobson_eq_maximalIdeal _).ge htop)
 
 /-- **With tame residue data the Kähler different is nonzero.** Let `C` be a finite local
 `κ`-algebra with `m_C = (π)`, `π ^ e = 0`, `π ^ (e - 1) ≠ 0`, residue field separable over `κ`

@@ -83,7 +83,7 @@ noncomputable def finiteTypeApproximationOfScheme {X : Scheme.{u}}
   let D : PUnit.{u + 1}ᵒᵈ ⥤ Scheme.{u} :=
     (Functor.const PUnit.{u + 1}ᵒᵈ).obj ((⊥ : X.Opens) : Scheme.{u})
   let c : Cone D := Cone.mk ((⊥ : X.Opens) : Scheme.{u}) (𝟙 _)
-  letI : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.2⟩
+  letI : IsEmpty ((⊥ : X.Opens) : Scheme.{u}) := ⟨fun x => x.property⟩
   have : IsEmpty (D.obj PUnit.unit) := by
     change IsEmpty ((⊥ : X.Opens) : Scheme.{u})
     infer_instance

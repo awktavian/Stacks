@@ -58,8 +58,8 @@ public theorem isOpen_regularLocus_spec_iff (R : Type u) [CommRing R] :
   have h : regularLocus (Spec (.of R)) =
       {p : PrimeSpectrum R | IsRegularLocalRing (Localization.AtPrime p.asIdeal)} := by
     ext p
-    let : p.asIdeal.IsPrime := p.2
-    show IsRegularLocalRing ((Spec (.of R)).presheaf.stalk p) ↔
+    let : p.asIdeal.IsPrime := p.isPrime
+    change IsRegularLocalRing ((Spec (.of R)).presheaf.stalk p) ↔
       IsRegularLocalRing (Localization.AtPrime p.asIdeal)
     let e := (Spec.stalkIso (.of R) p).commRingCatIsoToRingEquiv
     exact ⟨fun _ => .of_ringEquiv e, fun _ => .of_ringEquiv e.symm⟩
@@ -79,48 +79,49 @@ public theorem isJ2_of_locallyOfFiniteType_of_isLocallyNoetherian {X Y : Scheme.
 /-- If an affine open of a locally Noetherian scheme is J-2 as a scheme, its section ring is J-2
 as a ring. -/
 public theorem isJ2_sectionRing_of_isJ2_affineOpen {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (U : X.affineOpens) (hU : IsJ2 U.1.toScheme) : _root_.IsJ2 Γ(X, U.1) := by
+    (U : X.affineOpens) (hU : IsJ2 U.val.toScheme) : _root_.IsJ2 Γ(X, U.val) := by
   intro A hA hAlg hFinite
   let : CommRing A := hA
-  let : Algebra Γ(X, U.1) A := hAlg
-  let : Algebra.FiniteType Γ(X, U.1) A := hFinite
-  let φ : CommRingCat.of Γ(X, U.1) ⟶ CommRingCat.of A :=
-    CommRingCat.ofHom (algebraMap Γ(X, U.1) A)
+  let : Algebra Γ(X, U.val) A := hAlg
+  let : Algebra.FiniteType Γ(X, U.val) A := hFinite
+  let φ : CommRingCat.of Γ(X, U.val) ⟶ CommRingCat.of A :=
+    CommRingCat.ofHom (algebraMap Γ(X, U.val) A)
   have : LocallyOfFiniteType (Spec.map φ) := by
     rw [HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType)]
     exact RingHom.finiteType_algebraMap.mpr inferInstance
-  let g : Spec (.of A) ⟶ U.1.toScheme := Spec.map φ ≫ U.2.isoSpec.inv
-  have : IsOpenImmersion U.2.isoSpec.inv := by infer_instance
-  have : LocallyOfFiniteType U.2.isoSpec.inv := inferInstance
+  let g : Spec (.of A) ⟶ U.val.toScheme := Spec.map φ ≫ U.property.isoSpec.inv
+  have : IsOpenImmersion U.property.isoSpec.inv := by infer_instance
+  have : LocallyOfFiniteType U.property.isoSpec.inv := inferInstance
   have : LocallyOfFiniteType g := locallyOfFiniteType_comp _ _
   exact (isOpen_regularLocus_spec_iff A).mp (hU.isOpen_regularLocus g)
 
 /-- The section ring of every affine open of a J-2 scheme is J-2. -/
 public theorem isJ2_sectionRing_of_isJ2 {X : Scheme.{u}} [IsLocallyNoetherian X]
-    (hX : IsJ2 X) (U : X.affineOpens) : _root_.IsJ2 Γ(X, U.1) :=
+    (hX : IsJ2 X) (U : X.affineOpens) : _root_.IsJ2 Γ(X, U.val) :=
   isJ2_sectionRing_of_isJ2_affineOpen U
-    (isJ2_of_locallyOfFiniteType_of_isLocallyNoetherian hX U.1.ι)
+    (isJ2_of_locallyOfFiniteType_of_isLocallyNoetherian hX U.val.ι)
 
 /-- If a locally Noetherian scheme `X` has an affine open covering whose section rings are J-2,
 then the regular locus of any scheme locally of finite type over `X` is open. -/
 @[ega "IV 7.8.6" "more general"]
 public theorem isOpen_regularLocus_of_affineJ2_cover {X Y : Scheme.{u}}
     [IsLocallyNoetherian X] {ι : Type u} (U : ι → X.affineOpens)
-    (hU : (⨆ i, (U i).1) = ⊤) (hJ2 : ∀ i, _root_.IsJ2 Γ(X, (U i).1))
+    (hU : (⨆ i, (U i).val) = ⊤) (hJ2 : ∀ i, _root_.IsJ2 Γ(X, (U i).val))
     (f : Y ⟶ X) [LocallyOfFiniteType f] : IsOpen (regularLocus Y) := by
-  have hJ1 : ∀ (i : ι) (W : Y.affineOpens), W.1 ≤ f ⁻¹ᵁ (U i).1 → _root_.IsJ1 Γ(Y, W.1) := by
+  have hJ1 : ∀ (i : ι) (W : Y.affineOpens), W.val ≤ f ⁻¹ᵁ (U i).val → _root_.IsJ1 Γ(Y, W.val) := by
     intro i W e
-    let : Algebra Γ(X, (U i).1) Γ(Y, W.1) := (f.appLE (U i).1 W.1 e).hom.toAlgebra
-    let : Algebra.FiniteType Γ(X, (U i).1) Γ(Y, W.1) := f.finiteType_appLE (U i).2 W.2 e
-    exact hJ2 i Γ(Y, W.1)
-  have hmem : ∀ y : Y, ∃ W : Y.affineOpens, y ∈ W.1 ∧ _root_.IsJ1 Γ(Y, W.1) := by
+    let : Algebra Γ(X, (U i).val) Γ(Y, W.val) := (f.appLE (U i).val W.val e).hom.toAlgebra
+    let : Algebra.FiniteType Γ(X, (U i).val) Γ(Y,
+        W.val) := f.finiteType_appLE (U i).property W.property e
+    exact hJ2 i Γ(Y, W.val)
+  have hmem : ∀ y : Y, ∃ W : Y.affineOpens, y ∈ W.val ∧ _root_.IsJ1 Γ(Y, W.val) := by
     intro y
     obtain ⟨i, hi⟩ := (IsOpenCover.mk hU).exists_mem (f.base y)
     obtain ⟨_, ⟨W : Y.Opens, hW, rfl⟩, hyW, hWf⟩ :=
-      Y.isBasis_affineOpens.exists_subset_of_mem_open hi (f ⁻¹ᵁ (U i).1).2
+      Y.isBasis_affineOpens.exists_subset_of_mem_open hi (f ⁻¹ᵁ (U i).val).is_open'
     exact ⟨⟨W, hW⟩, hyW, hJ1 i ⟨W, hW⟩ hWf⟩
   have hcover : regularLocus Y =
-      ⋃ y : Y, regularLocus Y ∩ (((hmem y).choose.1 : Y.Opens) : Set Y) := by
+      ⋃ y : Y, regularLocus Y ∩ (((hmem y).choose.val : Y.Opens) : Set Y) := by
     refine Set.eq_of_subset_of_subset (fun z hz => ?_)
       (Set.iUnion_subset fun _ => Set.inter_subset_left)
     exact Set.mem_iUnion.mpr ⟨z, hz, (hmem z).choose_spec.1⟩
@@ -138,26 +139,26 @@ public theorem isJ2_tfae (X : Scheme.{u}) [IsLocallyNoetherian X] :
       IsJ2 X,
       ∃ (I : Type u) (U : I → X.Opens),
         (⨆ i, U i) = ⊤ ∧ ∀ i, IsJ2 (U i).toScheme,
-      ∀ U : X.affineOpens, _root_.IsJ2 Γ(X, U.1),
+      ∀ U : X.affineOpens, _root_.IsJ2 Γ(X, U.val),
       ∃ (I : Type u) (U : I → X.affineOpens),
-        (⨆ i, (U i).1) = ⊤ ∧ ∀ i, _root_.IsJ2 Γ(X, (U i).1)] := by
+        (⨆ i, (U i).val) = ⊤ ∧ ∀ i, _root_.IsJ2 Γ(X, (U i).val)] := by
   tfae_have 1 → 2 := fun hX => ⟨PUnit.{u + 1}, fun _ => ⊤, by simp,
     fun _ => isJ2_of_locallyOfFiniteType_of_isLocallyNoetherian hX (⊤ : X.Opens).ι⟩
   tfae_have 2 → 4 := by
     rintro ⟨I, U, hU, hJ⟩
-    let J := Σ i : I, {V : X.affineOpens // V.1 ≤ U i}
-    refine ⟨J, fun j => j.2.1, ?_, ?_⟩
+    let J := Σ i : I, {V : X.affineOpens // V.val ≤ U i}
+    refine ⟨J, fun j => j.2.val, ?_, ?_⟩
     · apply Opens.ext
       ext x
       simp only [Opens.coe_iSup, Set.mem_iUnion]
       refine ⟨fun _ => trivial, fun _ => ?_⟩
       obtain ⟨i, hi⟩ := (IsOpenCover.mk hU).exists_mem x
       obtain ⟨_, ⟨W : X.Opens, hW, rfl⟩, hxW, hWU⟩ :=
-        X.isBasis_affineOpens.exists_subset_of_mem_open hi (U i).2
+        X.isBasis_affineOpens.exists_subset_of_mem_open hi (U i).is_open'
       exact ⟨⟨i, ⟨⟨W, hW⟩, hWU⟩⟩, hxW⟩
     · intro j
-      exact isJ2_sectionRing_of_isJ2_affineOpen j.2.1
-        (isJ2_of_locallyOfFiniteType_of_isLocallyNoetherian (hJ j.1) (X.homOfLE j.2.2))
+      exact isJ2_sectionRing_of_isJ2_affineOpen j.2.val
+        (isJ2_of_locallyOfFiniteType_of_isLocallyNoetherian (hJ j.1) (X.homOfLE j.2.property))
   tfae_have 4 → 1 := by
     rintro ⟨I, U, hU, hJ⟩
     refine IsJ2.mk fun Y f hf => ?_

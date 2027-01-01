@@ -167,29 +167,29 @@ def laurentMonomialsEmptyEquiv (n : ℕ) {d : ℤ} (hd : 0 ≤ d) :
     laurentMonomials n d (∅ : Set (Fin (n + 1))) ≃
       {m : Fin (n + 1) →₀ ℕ | m.degree = d.toNat} where
   toFun e :=
-    ⟨Finsupp.equivFunOnFinite.symm fun i => (e.1 i).toNat, by
-      change (Finsupp.equivFunOnFinite.symm fun i => (e.1 i).toNat).degree = d.toNat
+    ⟨Finsupp.equivFunOnFinite.symm fun i => (e.val i).toNat, by
+      change (Finsupp.equivFunOnFinite.symm fun i => (e.val i).toNat).degree = d.toNat
       rw [Finsupp.degree_eq_sum]
-      change (∑ i, (e.1 i).toNat) = d.toNat
-      have he := mem_laurentMonomials.1 e.2
-      have key : ((∑ i, (e.1 i).toNat : ℕ) : ℤ) = d := by
+      change (∑ i, (e.val i).toNat) = d.toNat
+      have he := mem_laurentMonomials.1 e.property
+      have key : ((∑ i, (e.val i).toNat : ℕ) : ℤ) = d := by
         rw [Nat.cast_sum]
         exact Eq.trans
           (Finset.sum_congr rfl fun i _ => Int.toNat_of_nonneg (he.2 i (by simp))) he.1
       omega⟩
   invFun m :=
-    ⟨fun i => ((m.1 i : ℕ) : ℤ), by
+    ⟨fun i => ((m.val i : ℕ) : ℤ), by
       refine ⟨?_, fun i _ => Int.natCast_nonneg _⟩
-      change (∑ i, ((m.1 i : ℕ) : ℤ)) = d
+      change (∑ i, ((m.val i : ℕ) : ℤ)) = d
       rw [← Nat.cast_sum]
-      have hm' : m.1.degree = d.toNat := m.2
+      have hm' : m.val.degree = d.toNat := m.property
       rw [Finsupp.degree_eq_sum] at hm'
       rw [hm', Int.toNat_of_nonneg hd]⟩
   left_inv e :=
     Subtype.ext (funext fun i =>
-      Int.toNat_of_nonneg ((mem_laurentMonomials.1 e.2).2 i (by simp)))
+      Int.toNat_of_nonneg ((mem_laurentMonomials.1 e.property).2 i (by simp)))
   right_inv m := Subtype.ext (Finsupp.ext fun i => by
-    change (((m.1 i : ℕ) : ℤ)).toNat = m.1 i
+    change (((m.val i : ℕ) : ℤ)).toNat = m.val i
     simp)
 
 /-- **Stacks 01XT, the monomial basis of the polynomial chart.** For `0 ≤ d` the chart with no

@@ -201,10 +201,10 @@ theorem IsProjectiveTower.bundleProjection_self (C : ChowSituation.{u}) {n : ℕ
     obtain ⟨a, rfl⟩ := exists_base_eq_of_isIso π z
     rw [properPushforward_apply_of_isIso C sP sU π hsP k _ a, val_cycleGroup_cast,
       flatPullback_apply]
-    by_cases hb : b.1 (π.base a) = 0
+    by_cases hb : b.val (π.base a) = 0
     · rw [hb, zero_mul]
     · have hdim : relativeDimension C.dimensionFunction sU (π.base a) = k :=
-        (mem_cyclesOfDimension_iff_forall_point C sU k b.1).1 b.2 _ hb
+        (mem_cyclesOfDimension_iff_forall_point C sU k b.val).1 b.property _ hb
       have hdim' : relativeDimension C.dimensionFunction sP a = k + ((0 : ℕ) : ℤ) := by
         rw [← hsP, relativeDimension_comp_closedImmersion, hdim]
         simp
@@ -246,10 +246,10 @@ theorem flatPullback_properPushforward_self_of_isIso (C : ChowSituation.{u}) {P 
   refine Subtype.ext (Function.locallyFinsuppWithin.ext fun a ↦ ?_)
   rw [flatPullback_apply, properPushforward_apply_of_isIso C sP sU π hsP k _ a,
     val_cycleGroup_cast]
-  by_cases hc : c.1 a = 0
+  by_cases hc : c.val a = 0
   · rw [hc, zero_mul]
   · have hdim : relativeDimension C.dimensionFunction sP a = k + ((0 : ℕ) : ℤ) :=
-      (mem_cyclesOfDimension_iff_forall_point C sP _ c.1).1 c.2 _ hc
+      (mem_cyclesOfDimension_iff_forall_point C sP _ c.val).1 c.property _ hc
     rw [flatPullbackWeight_of_isOpenImmersion C sP π _ a hdim, mul_one]
 
 /-- Flat pullback along `π` commutes with transport along an equality of degrees. -/

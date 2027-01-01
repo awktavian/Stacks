@@ -41,7 +41,7 @@ variable {C : Type uC} [Category.{vC} C] (P : Cᵒᵖ ⥤ Type vC)
 /-- Isomorphic objects of the fibre over `V` name the same element of `P(V)`. -/
 theorem discreteFiberEquiv_eq_of_iso {V : C} {x y : (discreteProjection P).Fiber V} (e : x ≅ y) :
     discreteFiberEquiv P V x = discreteFiberEquiv P V y := by
-  simpa using discreteFiberEquiv_eq_map_of_isHomLift P (𝟙 V) y x e.hom.1 e.hom.2
+  simpa using discreteFiberEquiv_eq_map_of_isHomLift P (𝟙 V) y x e.hom.val e.hom.property
 
 /-- The chosen pullback along `f : V ⟶ U` of an object `x'` over `U` names the restriction
 along `f` of the element named by `x'`. -/
@@ -53,8 +53,8 @@ theorem discreteFiberEquiv_pullbackFunctor_obj {V U : C} (f : V ⟶ U)
       P.map f.op (discreteFiberEquiv P U x') :=
   discreteFiberEquiv_eq_map_of_isHomLift P f x'
     (Functor.pullbackFiber (discreteProjection P) x' f)
-    (Functor.IsPreFibered.pullbackMap x'.2 f)
-    (Functor.IsPreFibered.pullbackMap.IsCartesian x'.2 f).toIsHomLift
+    (Functor.IsPreFibered.pullbackMap x'.property f)
+    (Functor.IsPreFibered.pullbackMap.IsCartesian x'.property f).toIsHomLift
 
 /-- An object `x` of the fibre over `V` is the chosen pullback, up to isomorphism, of an object
 over `U` if and only if the element of `P(V)` it names is the restriction along `f` of an element

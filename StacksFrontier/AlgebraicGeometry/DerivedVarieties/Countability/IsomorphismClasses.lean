@@ -492,20 +492,20 @@ private abbrev finiteTypeOver (R : Type u) [CommRing R] :=
 /-- The codes that arise from an actual finite atlas. -/
 private def realizableFiniteGluing (R : Type u) [CommRing R] :=
   {c : finiteGluingAll R //
-    ∃ X : finiteTypeOver R, ∃ A : finiteModelAtlas R X.1 c.1 c.2.1,
+    ∃ X : finiteTypeOver R, ∃ A : finiteModelAtlas R X.obj c.1 c.2.1,
       A.code = c.2.2}
 
 /-- A scheme realising a given realizable gluing code. -/
 private noncomputable def realizableFiniteGluing.target
     (R : Type u) [CommRing R] (c : realizableFiniteGluing R) : finiteTypeOver R :=
-  Classical.choose c.2
+  Classical.choose c.property
 
 /-- The chosen realising scheme carries an atlas with the given code. -/
 private theorem realizableFiniteGluing.exists_atlas
     (R : Type u) [CommRing R] (c : realizableFiniteGluing R) :
-    ∃ A : finiteModelAtlas R (c.target R).1 c.1.1 c.1.2.1,
-      A.code = c.1.2.2 :=
-  Classical.choose_spec c.2
+    ∃ A : finiteModelAtlas R (c.target R).obj c.val.1 c.val.2.1,
+      A.code = c.val.2.2 :=
+  Classical.choose_spec c.property
 
 /-- The isomorphism class of the scheme realising a gluing code. -/
 private noncomputable def realizableFiniteGluing.toIsoClass
@@ -520,9 +520,9 @@ private theorem surjective_toIsoClass
   classical
   intro q
   refine Quotient.inductionOn q fun X => ?_
-  have : LocallyOfFiniteType X.1.hom := X.2.1
-  have : QuasiCompact X.1.hom := X.2.2
-  obtain ⟨n, P, ⟨A⟩⟩ := exists_finiteModelAtlas R X.1
+  have : LocallyOfFiniteType X.obj.hom := X.property.1
+  have : QuasiCompact X.obj.hom := X.property.2
+  obtain ⟨n, P, ⟨A⟩⟩ := exists_finiteModelAtlas R X.obj
   let code : finiteGluingAll R := ⟨n, P, A.code⟩
   let c : realizableFiniteGluing R := ⟨code, X, A, rfl⟩
   refine ⟨c, ?_⟩

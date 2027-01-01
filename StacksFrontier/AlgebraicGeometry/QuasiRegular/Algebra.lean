@@ -269,7 +269,7 @@ theorem gradedPartOn_eq_sum (f : Fin c → R) (p : MvPolynomial (Fin c) R)
 /-- The degree-`d` part of `p` evaluated at `f` lies in `J^d`. -/
 theorem gradedPartOn_mem (f : Fin c → R) (p : MvPolynomial (Fin c) R)
     (S : Finset (Fin c →₀ ℕ)) (d : ℕ) : gradedPartOn f p S d ∈ JpowM R f d :=
-  (gradedPartSub f p S d).2
+  (gradedPartSub f p S d).property
 
 /-- **The degreewise vanishing criterion.**  For a polynomial `p` with coefficients in `R`, the
 reduction of `p` modulo `J` is killed by the quasi-regularity map exactly when every degree-`d`

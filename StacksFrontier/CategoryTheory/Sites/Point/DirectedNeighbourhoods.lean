@@ -90,8 +90,8 @@ theorem isDirectedColimitOfTypes_toPresheafFiber {α : Type w} [Preorder α]
     [IsDirected α (· ≤ ·)] [Nonempty α] (F : α ⥤ (Φ.fiber.Elements)ᵒᵖ) [F.Final]
     (P : Cᵒᵖ ⥤ Type w) :
     IsDirectedColimitOfTypes
-      (fun _ _ h a => P.map (F.map (homOfLE h)).unop.1.op a)
-      (fun i a => Φ.toPresheafFiber (F.obj i).unop.1 (F.obj i).unop.2 P a) :=
+      (fun _ _ h a => P.map (F.map (homOfLE h)).unop.hom.op a)
+      (fun i a => Φ.toPresheafFiber (F.obj i).unop.obj (F.obj i).unop.val P a) :=
   IsDirectedColimitOfTypes.of_isColimit
     ((Functor.Final.isColimitWhiskerEquiv F _).symm (Φ.isColimitPresheafFiberCocone P))
 
@@ -104,8 +104,8 @@ theorem isDirectedColimitOfTypes_toPresheafFiber_commRingCat {α : Type w} [Preo
     [IsDirected α (· ≤ ·)] [Nonempty α] (F : α ⥤ (Φ.fiber.Elements)ᵒᵖ) [F.Final]
     (R : Cᵒᵖ ⥤ CommRingCat.{w}) :
     IsDirectedColimitOfTypes
-      (fun _ _ h a => (R.map (F.map (homOfLE h)).unop.1.op).hom a)
-      (fun i a => (Φ.toPresheafFiber (F.obj i).unop.1 (F.obj i).unop.2 R).hom a) :=
+      (fun _ _ h a => (R.map (F.map (homOfLE h)).unop.hom.op).hom a)
+      (fun i a => (Φ.toPresheafFiber (F.obj i).unop.obj (F.obj i).unop.val R).hom a) :=
   CommRingCat.isDirectedColimitOfTypes_of_isColimit (F ⋙ (Functor.Elements.π Φ.fiber).op ⋙ R) _
     ((Functor.Final.isColimitWhiskerEquiv F _).symm (Φ.isColimitPresheafFiberCocone R))
 

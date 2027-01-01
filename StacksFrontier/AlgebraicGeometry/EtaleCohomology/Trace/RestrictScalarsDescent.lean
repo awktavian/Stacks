@@ -87,7 +87,7 @@ private theorem exists_conj_centralizer_hom {r : ℕ}
           map_add' := Matrix.mulVec_add _
           map_smul' := fun x v => by
             simp only [RingHom.id_apply, hsmul, Matrix.mulVec_mulVec,
-              Submonoid.mem_centralizer_iff.1 M.2 _ ⟨x, rfl⟩] }
+              Submonoid.mem_centralizer_iff.1 M.property _ ⟨x, rfl⟩] }
       map_one' := LinearMap.ext fun v => Matrix.one_mulVec v
       map_mul' := fun M N => LinearMap.ext fun v => (Matrix.mulVec_mulVec v _ _).symm }
   have hlin : ∀ M, (lin M).restrictScalars F = Matrix.toLin' M.val := fun _ => rfl

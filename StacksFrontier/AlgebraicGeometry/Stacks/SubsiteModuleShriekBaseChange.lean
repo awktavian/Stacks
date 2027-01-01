@@ -78,7 +78,7 @@ variable {X : Type v} [Category.{w} X] (p : X ⥤ BigFppfOver B S hS) (hp : p.Is
 /-- The pullback of sheaves of modules along a four-field morphism of ringed topoi depends only on
 its morphism of topoi and its inverse-image structure map. -/
 theorem _root_.Stacks.Sheaves.RingedToposModules.RingedToposHom.pullbackModules_congr
-    {X : RingedTopos.{w, v, u}} {Y : RingedTopos.{w, v, u}}
+    {X : RingedSite.{v, w, u}} {Y : RingedSite.{v, w, u}}
     [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
     [X.J.HasSheafCompose (forget RingCat.{u})] [Y.J.HasSheafCompose (forget RingCat.{u})]

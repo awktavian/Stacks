@@ -322,7 +322,7 @@ theorem isAlgebraicSpace_total_of_isEquivalenceOver
     (⟨T, rfl⟩ : (SheafTorsors.projection G.obj).Fiber T.base)
   exact isAlgebraicSpace_of_iso 𝒞 S hS
     (totalIsoOfIso (hB := hB) (G := G) (Functor.Fiber.fiberInclusion.mapIso e))
-    X.1.isAlgebraicSpace
+    X.val.isAlgebraicSpace
 
 /-- If every descent datum of fppf torsors of algebraic spaces along a covering sieve of the big
 fppf site of `S` is effective, then every torsor of sheaves has an algebraic space as total

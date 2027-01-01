@@ -387,7 +387,7 @@ def componentPresheafTwoFibreProductHom :
 lemma componentPresheafTwoFibreProductHom_mk {y : 𝒳}
     (ξ : TwoFibreProductOver pA pB pS eA eB) (φ : y ⟶ zS.obj (eA.obj ξ.x)) :
     ((componentPresheafTwoFibreProductHom zS pA pB pS eA eB).app (op y)
-      (componentMk (TwoFibreProductOver.fst pA pB pS eA eB ⋙ eA ⋙ zS) φ)).1 =
+      (componentMk (TwoFibreProductOver.fst pA pB pS eA eB ⋙ eA ⋙ zS) φ)).val =
       (componentMk (eA ⋙ zS) φ, componentMk (eB ⋙ zS) (φ ≫ zS.map ξ.iso.hom)) := rfl
 
 /-- **The presheaf of components of a 2-fibre product of categories fibred in groupoids is the

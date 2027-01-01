@@ -90,9 +90,9 @@ fundamental system of neighbourhoods of zero, indexed by their own subtype. -/
 public theorem hasBasis_nhds_zero_weakIdealOfDefinitionIndex
     (hA : TopologicalRing.IsWeaklyAdmissible A) :
     (nhds (0 : A)).HasBasis (fun _ : TopologicalRing.WeakIdealOfDefinitionIndex A => True)
-      (fun i => (i.1 : Set A)) :=
+      (fun i => (i.val : Set A)) :=
   (TopologicalRing.hasBasis_nhds_zero_isWeakIdealOfDefinition hA).to_hasBasis
-    (fun I hI => ⟨⟨I, hI⟩, trivial, subset_rfl⟩) (fun i _ => ⟨i.1, i.2, subset_rfl⟩)
+    (fun I hI => ⟨⟨I, hI⟩, trivial, subset_rfl⟩) (fun i _ => ⟨i.val, i.property, subset_rfl⟩)
 
 end
 
@@ -109,10 +109,10 @@ variable (hA : TopologicalRing.IsWeaklyAdmissible A) (hB : TopologicalRing.IsWea
 public def stageProjection (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B) →+*
-      (A ⧸ i.1) ⊗[C] (B ⧸ j.1) :=
+      (A ⧸ i.val) ⊗[C] (B ⧸ j.val) :=
   TopologicalRing.projectionRingHom (B := C) (A := A) (C := B)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.val)
     (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hA)
     (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hB) i j
 
@@ -128,8 +128,8 @@ public theorem stageIdeal_eq_projectionKernel
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     stageIdeal C hA hB i j =
       TopologicalRing.projectionKernel (B := C) (A := A) (C := B)
-        (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-        (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.1)
+        (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+        (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.val)
         (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hA)
         (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hB) i j := rfl
 
@@ -138,11 +138,11 @@ public theorem stageProjection_coe (i : TopologicalRing.WeakIdealOfDefinitionInd
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) (z : A ⊗[C] B) :
     stageProjection C hA hB i j
         (z : TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B)) =
-      Algebra.TensorProduct.map (Ideal.Quotient.mkₐ C i.1) (Ideal.Quotient.mkₐ C j.1) z :=
+      Algebra.TensorProduct.map (Ideal.Quotient.mkₐ C i.val) (Ideal.Quotient.mkₐ C j.val) z :=
   (Classical.choose_spec (TopologicalRing.exists_completedTensorProductRingEquivQuotientLimit
     (B := C) (A := A) (C := B)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.val)
     (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hA)
     (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hB))).2.2 z i j
 
@@ -152,7 +152,7 @@ public theorem stageProjection_coe_left (i : TopologicalRing.WeakIdealOfDefiniti
     stageProjection C hA hB i j
         (((a ⊗ₜ[C] (1 : B) : A ⊗[C] B) :
           TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B))) =
-      Ideal.Quotient.mk i.1 a ⊗ₜ[C] (1 : B ⧸ j.1) := by
+      Ideal.Quotient.mk i.val a ⊗ₜ[C] (1 : B ⧸ j.val) := by
   rw [stageProjection_coe]
   simp
 
@@ -162,7 +162,7 @@ public theorem stageProjection_coe_right (i : TopologicalRing.WeakIdealOfDefinit
     stageProjection C hA hB i j
         ((((1 : A) ⊗ₜ[C] b : A ⊗[C] B) :
           TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B))) =
-      (1 : A ⧸ i.1) ⊗ₜ[C] Ideal.Quotient.mk j.1 b := by
+      (1 : A ⧸ i.val) ⊗ₜ[C] Ideal.Quotient.mk j.val b := by
   rw [stageProjection_coe]
   simp
 
@@ -172,8 +172,8 @@ public theorem stageProjection_surjective (i : TopologicalRing.WeakIdealOfDefini
     Function.Surjective (stageProjection C hA hB i j) := by
   intro y
   obtain ⟨z, hz⟩ := Algebra.TensorProduct.map_surjective (R := C) (S := C)
-    (f := Ideal.Quotient.mkₐ C i.1) (g := Ideal.Quotient.mkₐ C j.1)
-    (Ideal.Quotient.mkₐ_surjective C i.1) (Ideal.Quotient.mkₐ_surjective C j.1) y
+    (f := Ideal.Quotient.mkₐ C i.val) (g := Ideal.Quotient.mkₐ C j.val)
+    (Ideal.Quotient.mkₐ_surjective C i.val) (Ideal.Quotient.mkₐ_surjective C j.val) y
   exact ⟨(z : TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B)),
     (stageProjection_coe C hA hB i j z).trans hz⟩
 
@@ -181,7 +181,7 @@ public theorem stageProjection_surjective (i : TopologicalRing.WeakIdealOfDefini
 public def stageQuotientEquiv (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
     (j : TopologicalRing.WeakIdealOfDefinitionIndex B) :
     (TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B) ⧸
-        stageIdeal C hA hB i j) ≃+* (A ⧸ i.1) ⊗[C] (B ⧸ j.1) :=
+        stageIdeal C hA hB i j) ≃+* (A ⧸ i.val) ⊗[C] (B ⧸ j.val) :=
   RingHom.quotientKerEquivOfSurjective (stageProjection_surjective C hA hB i j)
 
 /-- Shrinking the two ideals refines the stage projection along the evident map of quotient
@@ -189,22 +189,22 @@ tensor products. -/
 public theorem stageProjection_naturality
     {i i' : TopologicalRing.WeakIdealOfDefinitionIndex A}
     {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B}
-    (hi : (i.1 : Ideal A) ≤ i'.1) (hj : (j.1 : Ideal B) ≤ j'.1)
+    (hi : (i.val : Ideal A) ≤ i'.val) (hj : (j.val : Ideal B) ≤ j'.val)
     (z : TopologicalRing.CompletedTensorProduct (R := C) (M := A) (N := B)) :
     Algebra.TensorProduct.map (R := C) (S := C)
           (Ideal.Quotient.factorₐ C hi) (Ideal.Quotient.factorₐ C hj)
         (stageProjection C hA hB i j z) =
       stageProjection C hA hB i' j' z :=
   (TopologicalRing.completedTensorProductRingEquivQuotientLimit (B := C) (A := A) (C := B)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.val)
     (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hA)
-    (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hB) z).2 (i, j) (i', j') hi hj
+    (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hB) z).property (i, j) (i', j') hi hj
 
 /-- Shrinking the two ideals shrinks the stage ideal. -/
 public theorem stageIdeal_mono {i i' : TopologicalRing.WeakIdealOfDefinitionIndex A}
     {j j' : TopologicalRing.WeakIdealOfDefinitionIndex B}
-    (hi : (i.1 : Ideal A) ≤ i'.1) (hj : (j.1 : Ideal B) ≤ j'.1) :
+    (hi : (i.val : Ideal A) ≤ i'.val) (hj : (j.val : Ideal B) ≤ j'.val) :
     stageIdeal C hA hB i j ≤ stageIdeal C hA hB i' j' := by
   intro z hz
   have h : stageProjection C hA hB i j z = 0 := hz
@@ -225,9 +225,9 @@ private theorem map_weakIdeal_le_topologicalNilradical {R S : Type*}
     [CommRing R] [TopologicalSpace R] [IsLinearTopology R R]
     [CommRing S] [TopologicalSpace S] [IsTopologicalRing S] [IsLinearTopology S S]
     (φ : R →+* S) (hφ : Continuous φ) (I : TopologicalRing.WeakIdealOfDefinitionIndex R) :
-    (I.1.map φ : Ideal S) ≤ topologicalNilradical S := fun _ hz =>
-  TopologicalRing.closure_map_le_topologicalNilradical φ hφ I.1
-    (fun x hx => IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mpr (I.2.2 x hx))
+    (I.val.map φ : Ideal S) ≤ topologicalNilradical S := fun _ hz =>
+  TopologicalRing.closure_map_le_topologicalNilradical φ hφ I.val
+    (fun x hx => IsTopologicallyNilpotent.mem_topologicalNilradical_iff.mpr (I.property.2 x hx))
     (subset_closure hz)
 
 /-- A stage ideal consists of topologically nilpotent elements: it is the closure of the ideal
@@ -250,19 +250,19 @@ public theorem stageIdeal_le_topologicalNilradical
     (UniformSpace.Completion.coeRingHom : (A ⊗[C] B) →+* T).comp
       (Algebra.TensorProduct.includeRight : B →ₐ[C] A ⊗[C] B).toRingHom
   have hφA : Continuous φA := by
-    show Continuous (fun a : A => ((a ⊗ₜ[C] (1 : B) : A ⊗[C] B) : T))
+    change Continuous (fun a : A => ((a ⊗ₜ[C] (1 : B) : A ⊗[C] B) : T))
     exact (UniformSpace.Completion.continuous_coe (A ⊗[C] B)).comp
       (TopologicalRing.continuous_tmul_const (R := C) (M := A) (N := B) (1 : B))
   have hφB : Continuous φB := by
-    show Continuous (fun b : B => (((1 : A) ⊗ₜ[C] b : A ⊗[C] B) : T))
+    change Continuous (fun b : B => (((1 : A) ⊗ₜ[C] b : A ⊗[C] B) : T))
     exact (UniformSpace.Completion.continuous_coe (A ⊗[C] B)).comp
       (TopologicalRing.continuous_const_tmul (R := C) (M := A) (N := B) (1 : A))
   intro x hx
   change x ∈ (SetLike.coe (stageIdeal C hA hB i j) : Set T) at hx
   rw [stageIdeal_eq_projectionKernel, TopologicalRing.projectionKernel_eq_closure] at hx
-  change x ∈ closure ((i.1.map φA + j.1.map φB : Ideal T) : Set T) at hx
+  change x ∈ closure ((i.val.map φA + j.val.map φB : Ideal T) : Set T) at hx
   exact closure_minimal
-    (show (i.1.map φA + j.1.map φB : Ideal T) ≤ topologicalNilradical T from
+    (show (i.val.map φA + j.val.map φB : Ideal T) ≤ topologicalNilradical T from
       sup_le (map_weakIdeal_le_topologicalNilradical φA hφA i)
         (map_weakIdeal_le_topologicalNilradical φB hφB j))
     (TopologicalRing.isClosed_topologicalNilradical (B := T)) hx
@@ -284,8 +284,8 @@ public theorem exists_stageIdeal_le
     ∃ (i : TopologicalRing.WeakIdealOfDefinitionIndex A)
       (j : TopologicalRing.WeakIdealOfDefinitionIndex B), stageIdeal C hA hB i j ≤ L := by
   obtain ⟨p, -, hp⟩ := (TopologicalRing.hasBasis_projectionKernel (B := C) (A := A) (C := B)
-    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.1)
-    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.1)
+    (fun i : TopologicalRing.WeakIdealOfDefinitionIndex A => i.val)
+    (fun j : TopologicalRing.WeakIdealOfDefinitionIndex B => j.val)
     (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hA)
     (hasBasis_nhds_zero_weakIdealOfDefinitionIndex hB)).mem_iff.mp (hL.mem_nhds L.zero_mem)
   exact ⟨p.1, p.2, hp⟩

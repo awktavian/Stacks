@@ -114,7 +114,7 @@ lemma freeYonedaFreeHomAddEquiv_eq (U : C) (Q : Cᵒᵖ ⥤ AddCommGrpCat.{u})
 group on `yoneda.obj U` which corresponds to the identity of `U`. -/
 lemma freeYonedaFreeHomAddEquiv_apply (U : C) (Q : Cᵒᵖ ⥤ AddCommGrpCat.{u})
     (α : yoneda.obj U ⋙ AddCommGrpCat.free ⟶ Q) :
-    freeYonedaFreeHomAddEquiv U Q α = (α.app (op U)) (FreeAbelianGroup.of (𝟙 U)) :=
+    freeYonedaFreeHomAddEquiv U Q α = (α.app (op U)) (FreeAddCommGroup.of (𝟙 U)) :=
   rfl
 
 /-- `freeYonedaFreeHomAddEquiv` is natural in the target presheaf. -/

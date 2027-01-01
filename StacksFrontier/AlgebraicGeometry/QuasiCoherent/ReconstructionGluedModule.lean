@@ -197,7 +197,7 @@ transition data for the modules. -/
 theorem exists_invertibleModule_of_isOpenCover_of_overlapCompatible {Y : Scheme.{u}} {ι : Type u}
     (V : ι → Y.Opens) (hV : IsOpenCover V) (L : ∀ i, (V i).toScheme.Modules)
     (hL : ∀ i, Stacks.SheafOfModules.IsInvertible (V i).toScheme.presheaf
-      (V i).toScheme.ringCatSheaf.2 (L i))
+      (V i).toScheme.ringCatSheaf.property (L i))
     (φ : ∀ (i j : ι) {W : Y.Opens}, W ≤ V i → W ≤ V j →
       overlapChartSections (V i) (L i) W ≃ₗ[Y.ringCatSheaf.obj.obj (op W)]
         overlapChartSections (V j) (L j) W)
@@ -210,12 +210,12 @@ theorem exists_invertibleModule_of_isOpenCover_of_overlapCompatible {Y : Scheme.
       (s : overlapChartSections (V i) (L i) W),
       φ j k hj hk (φ i j hi hj s) = φ i k hi hk s) :
     ∃ M : Y.Modules, (∀ i, Nonempty (Scheme.Modules.restrict M (V i).ι ≅ L i)) ∧
-      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 M := by
+      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property M := by
   obtain ⟨M, hM⟩ := exists_module_of_overlapCompatible V L φ φ_map φ_trans
   refine ⟨M, hM, Stacks.Modules.isInvertible_of_isInvertible_restrict_isOpenCover M V hV
     fun i => ?_⟩
   have : Stacks.SheafOfModules.IsInvertible (V i).toScheme.presheaf
-    (V i).toScheme.ringCatSheaf.2 (L i) := hL i
+    (V i).toScheme.ringCatSheaf.property (L i) := hL i
   exact Stacks.SheafOfModules.isInvertible_of_iso _ _ (hM i).some.symm
 
 /-! ### The sections comparison for a restriction -/

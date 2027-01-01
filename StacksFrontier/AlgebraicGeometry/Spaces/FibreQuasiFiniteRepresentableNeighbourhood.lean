@@ -83,7 +83,7 @@ change `X_V = X ×_Y V` is representable. -/
 theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
     {Y : BigFppfOver B S hS} {X : AlgebraicSpaces B S hS}
     (f : X ⟶ representedAlgebraicSpace B S hS Y) (hf : IsProper B S hS f.hom)
-    {O : Subfunctor X.1} (hO : IsOpenSubspace B S hS O)
+    {O : Subfunctor X.obj} (hO : IsOpenSubspace B S hS O)
     {P : BigFppfOver B S hS} (π : P ⟶ Y)
     (φ : O.toFunctor ⟶ yoneda.obj P) (hφ : φ ≫ yoneda.map π = O.ι ≫ f.hom)
     {K PK U : BigFppfOver B S hS} (κ : K ⟶ Y) (πK : PK ⟶ K) (ι : PK ⟶ P)
@@ -98,7 +98,7 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
       ∀ ⦃XV : AlgebraicSpaces B S hS⦄ (pV : XV ⟶ X)
         (fV : XV ⟶ representedAlgebraicSpace B S hS (openSub Y V)),
         IsPullback pV fV f (ObjectProperty.homMk (yoneda.map (openSubHom Y V))) →
-        XV.1.IsRepresentable := by
+        XV.obj.IsRepresentable := by
   classical
   have hOsp : IsAlgebraicSpace B S hS O.toFunctor := hO.1
   have hYsp := isAlgebraicSpace_yoneda B S hS Y
@@ -111,8 +111,8 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
     IsPullback.of_bot hout (by rw [← Functor.map_comp, hψι]) (hPK.map yoneda)
   -- `φ` is locally of finite type
   have hlftOf : IsLocallyOfFiniteType B S hS (O.ι ≫ f.hom) :=
-    isLocallyOfFiniteType_comp B S hS hOsp X.2 hYsp O.ι f.hom
-      (isLocallyOfFiniteType_of_isEtale B S hS X.2 (isEtale_ι_of_isOpenSubspace hO))
+    isLocallyOfFiniteType_comp B S hS hOsp X.property hYsp O.ι f.hom
+      (isLocallyOfFiniteType_of_isEtale B S hS X.property (isEtale_ι_of_isOpenSubspace hO))
       hf.2.1.1
   have hlftφ : IsLocallyOfFiniteType B S hS φ :=
     isLocallyOfFiniteType_of_comp B S hS hOsp hPsp hYsp φ (yoneda.map π) (by rw [hφ]; exact hlftOf)
@@ -125,7 +125,7 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
   -- the quasi-finite locus, its image in `|X|`, and the closed image of its complement
   let Q : Set (points B S hS O.toFunctor) := {o | IsQuasiFiniteAt B S hS φ o}
   have hQ : IsOpen Q := isOpen_setOf_isQuasiFiniteAt B S hS φ
-  let Qx : Set (points B S hS X.1) := pointsMap B S hS _ O.ι '' Q
+  let Qx : Set (points B S hS X.obj) := pointsMap B S hS _ O.ι '' Q
   have hQx : IsOpen Qx := isOpenMap_pointsMap_of_isOpenImmersion B S hS O.ι hO.2 Q hQ
   let C : Set (points B S hS (yoneda.obj Y)) := pointsMap B S hS _ f.hom '' Qxᶜ
   have hC : IsClosed C :=
@@ -145,7 +145,7 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
     rw [← hw, pointsMap_comp_apply]
   · have hV' := AlgebraicSpaces.isPullback_hom B S hS hV
     -- every point of `X_V` lies over the quasi-finite locus
-    have hmem : ∀ xv : points B S hS XV.1, pointsMap B S hS _ pV.hom xv ∈ Qx := by
+    have hmem : ∀ xv : points B S hS XV.obj, pointsMap B S hS _ pV.hom xv ∈ Qx := by
       intro xv
       by_contra hxv
       have hc : pointsMap B S hS _ f.hom (pointsMap B S hS _ pV.hom xv) ∈ C := ⟨_, hxv, rfl⟩
@@ -167,8 +167,8 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
       have h2 : (yonedaEquiv.symm z ≫ pV.hom).app T (𝟙 T.unop) = pV.hom.app T z :=
         (yonedaEquiv_comp _ _).trans (congrArg _ (Equiv.apply_symm_apply _ _))
       rw [← h2, ← h1]
-      exact (τ'.app T (𝟙 T.unop)).2
-    let τ : XV.1 ⟶ O.toFunctor := Subfunctor.lift pV.hom hrange
+      exact (τ'.app T (𝟙 T.unop)).property
+    let τ : XV.obj ⟶ O.toFunctor := Subfunctor.lift pV.hom hrange
     have hτ : τ ≫ O.ι = pV.hom := Subfunctor.lift_ι _ _
     -- the base change `P_V` of `P` and the base change `φ_V` of `φ`
     let PV := openSub P ((BigFppfOver.toScheme B S hS).map π ⁻¹ᵁ V)
@@ -176,7 +176,7 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
     have hw : (τ ≫ φ) ≫ yoneda.map π = fV.hom ≫ yoneda.map (openSubHom Y V) := by
       rw [Category.assoc, hφ, ← Category.assoc, hτ]
       exact hV'.w
-    let φV : XV.1 ⟶ yoneda.obj PV := hbot.lift (τ ≫ φ) fV.hom hw
+    let φV : XV.obj ⟶ yoneda.obj PV := hbot.lift (τ ≫ φ) fV.hom hw
     have hs : IsPullback τ (φV ≫ yoneda.map (openSubHomOfRestrict π V)) (φ ≫ yoneda.map π)
         (yoneda.map (openSubHom Y V)) := by
       rw [hbot.lift_snd, hφ]
@@ -186,7 +186,7 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
     have hPVsp := isAlgebraicSpace_yoneda B S hS PV
     -- `φ_V` is locally quasi-finite
     have hlqf : IsLocallyQuasiFinite B S hS φV := by
-      rw [isLocallyQuasiFinite_iff_forall_isQuasiFiniteAt B S hS XV.2 hPVsp]
+      rw [isLocallyQuasiFinite_iff_forall_isQuasiFiniteAt B S hS XV.property hPVsp]
       intro xv
       refine (isQuasiFiniteAt_iff_of_isPullback B S hS htop'.flip hOsp hPsp hPVsp hlftφ xv).mpr ?_
       obtain ⟨o, ho, hox⟩ := hmem xv
@@ -196,12 +196,12 @@ theorem exists_mem_isRepresentable_of_isLocallyQuasiFinite_fibre
       rwa [← this]
     -- `φ_V` is separated, its composite with `P_V ⟶ V` being the base change of `f`
     have hsepf : IsSeparated B S hS fV.hom :=
-      (isProper_of_isPullback B S hS XV.2 X.2
+      (isProper_of_isPullback B S hS XV.property X.property
         (isAlgebraicSpace_yoneda B S hS (openSub Y V)) hYsp hV' hf).1
     have hsep : IsSeparated B S hS φV :=
       isSeparated_of_comp B S hS φV (yoneda.map (openSubHomOfRestrict π V)) (by
         rwa [hbot.lift_snd])
-    exact isRepresentable_of_locallyQuasiFinite_separated B S hS XV.1 (yoneda.obj PV) XV.2
+    exact isRepresentable_of_locallyQuasiFinite_separated B S hS XV.obj (yoneda.obj PV) XV.property
       hPVsp φV inferInstance hlqf hsep
 
 end AlgebraicGeometry.Space

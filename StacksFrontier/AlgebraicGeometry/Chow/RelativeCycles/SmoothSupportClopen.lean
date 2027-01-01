@@ -110,9 +110,9 @@ theorem isOpen_of_specializes_iff {X : Type u} [TopologicalSpace X] [QuasiSober 
   let _ : NoetherianSpace W := hWnoeth
   let _ : QuasiSober W := hWopen.isOpenEmbedding_subtypeVal.quasiSober
   have hspec : StableUnderSpecialization (Subtype.val ⁻¹' A : Set W) := fun a b hab ha ↦
-    (hA a.1 b.1 ((subtype_specializes_iff a b).mp hab)).mp ha
+    (hA a.val b.val ((subtype_specializes_iff a b).mp hab)).mp ha
   have hgen : StableUnderGeneralization (Subtype.val ⁻¹' A : Set W) := fun a b hab ha ↦
-    (hA b.1 a.1 ((subtype_specializes_iff b a).mp hab)).mpr ha
+    (hA b.val a.val ((subtype_specializes_iff b a).mp hab)).mpr ha
   exact ⟨Subtype.val '' (Subtype.val ⁻¹' A : Set W), Set.image_preimage_subset _ _,
     hWopen.isOpenEmbedding_subtypeVal.isOpenMap _ (hspec.isOpen_of_stableUnderGeneralization hgen
       (NoetherianSpace.finite_irreducibleComponents (α := W))), ⟨⟨u, huW⟩, hu, rfl⟩⟩
@@ -145,7 +145,7 @@ theorem flatPullbackWeight_eq_one_of_reduced (C : ChowSituation.{u}) {T Y : Sche
     (ξ : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({h.base x} : Set Y))).comap h).subscheme))
     (hξ : (((Scheme.IdealSheafData.vanishingIdeal
-      (Closeds.closure ({h.base x} : Set Y))).comap h).subschemeι) ξ.1 = x)
+      (Closeds.closure ({h.base x} : Set Y))).comap h).subschemeι) ξ.val = x)
     (hdim : relativeDimension C.dimensionFunction sT x = j) :
     flatPullbackWeight C sT h j x = 1 := by
   classical
@@ -154,7 +154,7 @@ theorem flatPullbackWeight_eq_one_of_reduced (C : ChowSituation.{u}) {T Y : Sche
   have H : ∃ η : genericPoints (((Scheme.IdealSheafData.vanishingIdeal
       (Closeds.closure ({h.base x} : Set Y))).comap h).subscheme),
       (((Scheme.IdealSheafData.vanishingIdeal
-        (Closeds.closure ({h.base x} : Set Y))).comap h).subschemeι) η.1 = x ∧
+        (Closeds.closure ({h.base x} : Set Y))).comap h).subschemeι) η.val = x ∧
         relativeDimension C.dimensionFunction sT x = j :=
     ⟨ξ, hξ, hdim⟩
   rw [dite_eq_left H]
@@ -171,30 +171,30 @@ theorem cycle_eq_smul_fundamentalCycle_of_unique_top_point (C : ChowSituation.{u
     (hgen : relativeDimension C.dimensionFunction p (genericPoint Y) = k)
     (hlt : ∀ x : Y, x ≠ genericPoint Y → relativeDimension C.dimensionFunction p x < k)
     (c : CycleGroup C p k) :
-    c = c.1 (genericPoint Y) • cycleAssociatedToClosedSubscheme C p (𝟙 Y) k := by
+    c = c.val (genericPoint Y) • cycleAssociatedToClosedSubscheme C p (𝟙 Y) k := by
   have hmem : genericPoint Y ∈ genericPoints Y := genericPoint_mem_genericPoints Y
   apply Subtype.ext
   apply Function.locallyFinsuppWithin.ext
   intro x
   by_cases hx : x = genericPoint Y
   · subst x
-    have hone : (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).1 (genericPoint Y) = 1 := by
+    have hone : (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).val (genericPoint Y) = 1 := by
       have h := cycleAssociatedToClosedSubscheme_apply C p (𝟙 Y) k ⟨genericPoint Y, hmem⟩ hgen
       rwa [componentMultiplicity_eq_one (𝟙 Y) hmem] at h
-    change c.1 (genericPoint Y) = c.1 (genericPoint Y) *
-      (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).1 (genericPoint Y)
+    change c.val (genericPoint Y) = c.val (genericPoint Y) *
+      (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).val (genericPoint Y)
     rw [hone, mul_one]
-  · have hc : c.1 x = 0 := by
+  · have hc : c.val x = 0 := by
       by_contra hne
-      exact (hlt x hx).ne ((mem_cyclesOfDimension_iff_forall_point C p k c.1).mp c.2 x hne)
-    have hF : (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).1 x = 0 := by
+      exact (hlt x hx).ne ((mem_cyclesOfDimension_iff_forall_point C p k c.val).mp c.property x hne)
+    have hF : (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).val x = 0 := by
       refine cycleAssociatedToClosedSubscheme_apply_eq_zero C p (𝟙 Y) k x ?_
       rintro ⟨ζ, hζ, -⟩
       have hmemζ : (ζ : Y) ∈ ({genericPoint Y} : Set Y) := by
         rw [← genericPoints_eq_singleton]
-        exact ζ.2
+        exact ζ.property
       exact hx (hζ.symm.trans (Set.mem_singleton_iff.mp hmemζ))
-    change c.1 x = c.1 (genericPoint Y) * (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).1 x
+    change c.val x = c.val (genericPoint Y) * (cycleAssociatedToClosedSubscheme C p (𝟙 Y) k).val x
     rw [hc, hF, mul_zero]
 
 /-- On an integral scheme whose generic point is the only point of relative dimension `k`, a
@@ -206,12 +206,12 @@ theorem mem_tsupport_iff_genericPoint_coeff_ne_zero (C : ChowSituation.{u}) {Y :
     (hgen : relativeDimension C.dimensionFunction p (genericPoint Y) = k)
     (hlt : ∀ x : Y, x ≠ genericPoint Y → relativeDimension C.dimensionFunction p x < k)
     (c : CycleGroup C p k) (x : Y) :
-    x ∈ tsupport (c.1 : AlgebraicCycle Y ℤ) ↔ c.1 (genericPoint Y) ≠ 0 := by
+    x ∈ tsupport (c.val : AlgebraicCycle Y ℤ) ↔ c.val (genericPoint Y) ≠ 0 := by
   refine ⟨fun hx hzero ↦ ?_, fun hne ↦ ?_⟩
   · have hc : c = 0 := by
       rw [cycle_eq_smul_fundamentalCycle_of_unique_top_point C p k hgen hlt c, hzero]
       simp
-    rw [show (c.1 : AlgebraicCycle Y ℤ) = 0 from congrArg Subtype.val hc] at hx
+    rw [show (c.val : AlgebraicCycle Y ℤ) = 0 from congrArg Subtype.val hc] at hx
     simp at hx
   · refine closure_mono (Set.singleton_subset_iff.mpr ?_)
       (specializes_iff_mem_closure.mp (genericPoint_specializes x))
@@ -237,7 +237,7 @@ theorem isIntegral_of_connectedSpace_of_smooth {k : Type u} [Field k] {Y : Schem
     isClopen_range_sigmaMk.preimage h.continuous
   have huniv (i : ι) (x : Z i) : (h ⁻¹' Set.range (Sigma.mk i) : Set Y) = Set.univ :=
     ((isClopen_iff.mp (hclopen i)).resolve_left
-      (Set.nonempty_iff_ne_empty.mp ⟨h.symm ⟨i, x⟩, by simp⟩))
+      (Set.ne_empty_iff_nonempty.mpr ⟨h.symm ⟨i, x⟩, by simp⟩))
   obtain ⟨y⟩ := (inferInstance : Nonempty Y)
   have hfst (i : ι) (x : Z i) : (h y).1 = i := by
     obtain ⟨a, ha⟩ := Set.eq_univ_iff_forall.mp (huniv i x) y
@@ -422,14 +422,15 @@ theorem support_subset_genericPoints_of_relativeDimension_eq (C : ChowSituation.
     {Y : Scheme.{u}} (p : Y ⟶ C.S) [LocallyOfFiniteType p] (k : ℤ)
     (hgen : ∀ ξ ∈ genericPoints ↥Y, relativeDimension C.dimensionFunction p ξ = k)
     (c : CycleGroup C p k) :
-    Function.support (c.1 : AlgebraicCycle Y ℤ) ⊆ genericPoints ↥Y := by
+    Function.support (c.val : AlgebraicCycle Y ℤ) ⊆ genericPoints ↥Y := by
   intro x hx
   have hdimx : relativeDimension C.dimensionFunction p x = k :=
-    (mem_cyclesOfDimension_iff_forall_point C p k c.1).mp c.2 x (Function.mem_support.mp hx)
+    (mem_cyclesOfDimension_iff_forall_point C p k c.val).mp c.property x
+        (Function.mem_support.mp hx)
   obtain ⟨ξ, hξmem, hspec⟩ : ∃ ξ ∈ genericPoints ↥Y, ξ ⤳ x := by
     refine ⟨(genericPoints.ofComponent
-        ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).1,
-      (genericPoints.ofComponent _).2, ?_⟩
+        ⟨irreducibleComponent x, irreducibleComponent_mem_irreducibleComponents x⟩).val,
+      (genericPoints.ofComponent _).property, ?_⟩
     rw [specializes_iff_mem_closure, genericPoints.isGenericPoint_ofComponent]
     exact mem_irreducibleComponent
   by_cases hxξ : x = ξ
@@ -452,7 +453,7 @@ theorem isClopen_tsupport_of_smooth {k : Type u} [Field k] {Y : Scheme.{u}}
     (hgen : ∀ ξ ∈ genericPoints ↥Y,
       relativeDimension (fieldChowSituation k).dimensionFunction p ξ = j)
     (c : CycleGroup (fieldChowSituation k) p j) :
-    IsClopen (tsupport (c.1 : AlgebraicCycle Y ℤ)) :=
+    IsClopen (tsupport (c.val : AlgebraicCycle Y ℤ)) :=
   isClopen_closure_of_subset_genericPoints_of_smooth p
     (support_subset_genericPoints_of_relativeDimension_eq (fieldChowSituation k) p j hgen c)
 

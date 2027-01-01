@@ -100,7 +100,7 @@ theorem isJointlyLocallyEssSurj_of_isGerbeOver {𝒳 𝒴 : Stack.AlgebraicStack
     (f : 𝒳 ⟶ 𝒴) (hf : IsGerbeOver B S hS f) :
     IsJointlyLocallyEssSurj B S hS (fun _ : PUnit.{u + 2} => f.hom) := by
   intro U y
-  obtain ⟨R', hR', hR'l⟩ := hf.locally_essSurj y.1 y.2
+  obtain ⟨R', hR', hR'l⟩ := hf.locally_essSurj y.val y.property
   exact ⟨R', hR', fun V l hl => by
     obtain ⟨x, ψ, hψ⟩ := hR'l l hl
     exact ⟨PUnit.unit, x, ψ, hψ⟩⟩
@@ -111,9 +111,9 @@ theorem isJointlyLocallyEssSurj_of_isGerbeOver {𝒳 𝒴 : Stack.AlgebraicStack
 theorem nonempty_iso_schemeStackMap_comp_of_isHomLift
     {𝒲 𝒵 : Stack.AlgebraicStacks.{u, w} B S hS} (π : 𝒲 ⟶ 𝒵) (s : 𝒵 ⟶ 𝒲)
     {V W : BigFppfOver B S hS} (k : V ⟶ W) (p : Stack.schemeStack.{u, w} B S hS W ⟶ 𝒲)
-    {x₁ x₁' : 𝒲.val.val.obj} (ξ : x₁ ⟶ (stackMapFibreObject B S hS W p).1)
+    {x₁ x₁' : 𝒲.val.val.obj} (ξ : x₁ ⟶ (stackMapFibreObject B S hS W p).val)
     (ξ' : x₁' ⟶ (CatFiberedInGroupoids.homFunctor s.hom).obj
-      ((CatFiberedInGroupoids.homFunctor π.hom).obj (stackMapFibreObject B S hS W p).1))
+      ((CatFiberedInGroupoids.homFunctor π.hom).obj (stackMapFibreObject B S hS W p).val))
     (c : x₁ ⟶ x₁') (hξX : 𝒲.val.val.p.IsHomLift k ξ) (hξ'X : 𝒲.val.val.p.IsHomLift k ξ')
     (hcX : 𝒲.val.val.p.IsHomLift (𝟙 V) c) :
     Nonempty ((Stack.schemeStackMap B S hS k ≫ p ≫ π) ≫ s ≅
@@ -126,7 +126,7 @@ theorem nonempty_iso_schemeStackMap_comp_of_isHomLift
       (CatFiberedInGroupoids.homFunctor_comp_p πs.hom) k ξ hξX
   have := 𝒲.val.isFiberedInGroupoids.isStronglyCartesian_homLift k
     ((CatFiberedInGroupoids.homFunctor πs.hom).map ξ)
-  let cξ' : x₁ ⟶ (CatFiberedInGroupoids.homFunctor πs.hom).obj w₀.1 := c ≫ ξ'
+  let cξ' : x₁ ⟶ (CatFiberedInGroupoids.homFunctor πs.hom).obj w₀.val := c ≫ ξ'
   have : 𝒲.val.val.p.IsHomLift k cξ' :=
     @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒲.val.val.p _ _ _ _ _ hcX _ _ k ξ' hξ'X
   let ν := Functor.IsStronglyCartesian.map 𝒲.val.val.p k
@@ -156,12 +156,12 @@ theorem exists_mem_topology_nonempty_iso_of_section_of_isGerbeOver
       Nonempty ((Stack.schemeStackMap B S hS k ≫ p ≫ π) ≫ s ≅
         Stack.schemeStackMap B S hS k ≫ p) := by
   let w₀ : 𝒲.val.val.p.Fiber W := stackMapFibreObject B S hS W p
-  let y₀ : 𝒵.val.val.obj := (CatFiberedInGroupoids.homFunctor π.hom).obj w₀.1
+  let y₀ : 𝒵.val.val.obj := (CatFiberedInGroupoids.homFunctor π.hom).obj w₀.val
   have hy₀ : 𝒵.val.val.p.obj y₀ = W :=
-    (Functor.congr_obj (CatFiberedInGroupoids.homFunctor_comp_p π.hom) w₀.1).trans w₀.2
+    (Functor.congr_obj (CatFiberedInGroupoids.homFunctor_comp_p π.hom) w₀.val).trans w₀.property
   let w₁ : 𝒲.val.val.obj := (CatFiberedInGroupoids.homFunctor s.hom).obj y₀
   -- the vertical comparison `π p ⟶ π s π p` given by the section
-  let b : (CatFiberedInGroupoids.homFunctor π.hom).obj w₀.1 ⟶
+  let b : (CatFiberedInGroupoids.homFunctor π.hom).obj w₀.val ⟶
       (CatFiberedInGroupoids.homFunctor π.hom).obj w₁ := e.inv.hom.hom.toNatTrans.app y₀
   have hb : 𝒵.val.val.p.IsHomLift (𝟙 W) b := by
     have h := e.inv.hom.hom.isHomLift' y₀
@@ -249,7 +249,7 @@ theorem localEssSurj_relativeDiagonal_of_isGerbeOver
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : 𝒳.val.val.obj, ∃ φ : (CatFiberedInGroupoids.homFunctor
-              (Stack.relativeDiagonalAlgebraicStacks B S hS f).hom).obj z ⟶ y.1,
+              (Stack.relativeDiagonalAlgebraicStacks B S hS f).hom).obj z ⟶ y.val,
             (Stack.twoFibreProductAlgebraicStack B S hS f f).val.val.p.IsHomLift k φ := by
   rintro U ⟨P, hP⟩
   subst hP
@@ -289,7 +289,7 @@ private theorem hasPropertyOnSomeSmoothDiagram_of_twoFibreProductSquare_fst
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : 𝒲.val.val.obj,
-            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.1,
+            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.val,
               𝒴.val.val.p.IsHomLift k φ)
     (hQ : Stack.HasPropertyOnSomeSmoothDiagram B S hS P
       (Stack.twoFibreProductSquareAlgebraicStacks B S hS g g).fst.hom) :
@@ -320,7 +320,7 @@ theorem isFlat_of_twoFibreProductSquare_fst {𝒲 𝒴 : Stack.AlgebraicStacks.{
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : 𝒲.val.val.obj,
-            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.1,
+            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.val,
               𝒴.val.val.p.IsHomLift k φ)
     (hQ : IsFlat B S hS (Stack.twoFibreProductSquareAlgebraicStacks B S hS g g).fst) :
     IsFlat B S hS g := by
@@ -344,7 +344,7 @@ theorem isLocallyOfFinitePresentation_of_twoFibreProductSquare_fst
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : 𝒲.val.val.obj,
-            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.1,
+            ∃ φ : (CatFiberedInGroupoids.homFunctor g.hom).obj z ⟶ y.val,
               𝒴.val.val.p.IsHomLift k φ)
     (hQ : IsLocallyOfFinitePresentation B S hS
       (Stack.twoFibreProductSquareAlgebraicStacks B S hS g g).fst) :
@@ -394,7 +394,7 @@ theorem isFlat_and_isLocallyOfFinitePresentation_of_isGerbeOver
       ∃ R ∈ BigFppfOver.topology B S hS U,
         ∀ ⦃V : BigFppfOver B S hS⦄ ⦃k : V ⟶ U⦄, R.arrows k →
           ∃ z : 𝒲.val.val.obj,
-            ∃ φ : (CatFiberedInGroupoids.homFunctor (p ≫ f).hom).obj z ⟶ y.1,
+            ∃ φ : (CatFiberedInGroupoids.homFunctor (p ≫ f).hom).obj z ⟶ y.val,
               𝒴.val.val.p.IsHomLift k φ := by
     intro U y
     obtain ⟨R, hR, hRl⟩ :=

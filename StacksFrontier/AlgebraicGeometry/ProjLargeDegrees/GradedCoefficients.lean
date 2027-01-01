@@ -139,8 +139,8 @@ theorem coe_decompose_smul_of_left_mem {i : ℕ} {a : A} (ha : a ∈ 𝒜 i) (y 
   | homogeneous y =>
       rename_i j
       have hay : a • (y : W) ∈ ℳ ((i : ℤ) + j) :=
-        SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) ha y.2
-      rw [gradedProj_of_mem ℳ hay, gradedProj_of_mem ℳ y.2]
+        SetLike.GradedSMul.smul_mem (A := 𝒜) (B := ℳ) ha y.property
+      rw [gradedProj_of_mem ℳ hay, gradedProj_of_mem ℳ y.property]
       simp only [sub_eq_iff_eq_add']
       split_ifs <;> simp
   | add y y' hy hy' =>
@@ -156,13 +156,13 @@ theorem coe_decompose_smul_add_of_right_mem {e : ℤ} {y : W} (hy : y ∈ ℳ e)
   | zero => simp
   | homogeneous c =>
       rename_i j
-      rw [coe_decompose_smul_of_left_mem 𝒜 ℳ c.2 y ((i : ℤ) + e)]
+      rw [coe_decompose_smul_of_left_mem 𝒜 ℳ c.property y ((i : ℤ) + e)]
       rw [gradedProj_of_mem ℳ hy]
       by_cases hij : j = i
       · subst hij
-        rw [DirectSum.decompose_of_mem_same 𝒜 c.2]
+        rw [DirectSum.decompose_of_mem_same 𝒜 c.property]
         simp
-      · rw [DirectSum.decompose_of_mem_ne 𝒜 c.2 hij]
+      · rw [DirectSum.decompose_of_mem_ne 𝒜 c.property hij]
         simp [sub_eq_iff_eq_add', Ne.symm hij]
   | add c c' hc hc' =>
       rw [add_smul, map_add, hc, hc', DirectSum.decompose_add, DFinsupp.add_apply,

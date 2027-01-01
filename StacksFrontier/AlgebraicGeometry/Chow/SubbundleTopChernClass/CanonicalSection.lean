@@ -271,7 +271,7 @@ theorem pullbackGlobalSections_subbundleSection_eq_zero_iff (pr : N ⟶ E) {T : 
           ((subbundleCosectionAdj N E pr).val.app (op W) m) = 0 := by
   have hM : AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFree.{u, u, u}
       (subbundleDualPullback N E) :=
-    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree _ e
+    AlgebraicGeometry.SheafOfModules.IsFiniteLocallyFreeOfRank.isFiniteLocallyFree.{u, u, u} _ e
   let D := Stacks.FundamentalGroup.dualNeighborhoodEquiv g (subbundleDualPullback N E) hM
   let H := (Scheme.Modules.pullbackPushforwardAdjunction (dualVectorBundleToBase N)).homEquiv
     (dualSheaf E) ((Scheme.Modules.pushforward g).obj (SheafOfModules.unit T.ringCatSheaf))

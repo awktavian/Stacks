@@ -33,6 +33,10 @@ by Stacks 0D0W, `AlgebraicGeometry.Space.naiveCotangentEtaleRestrictionIso`.
 * [Stacks Project, Tag 0D12](https://stacks.math.columbia.edu/tag/0D12)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.etaleModuleRestriction_additive
+attribute [local instance] AlgebraicGeometry.Space.hasSheafify_smallEtaleRingedTopos
+attribute [local instance] AlgebraicGeometry.Space.wEqualsLocallyBijective_smallEtaleRingedTopos
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -76,15 +80,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 over any sheaf of rings, along a morphism of étale charts whose underlying morphism of schemes
 is surjective and étale is injective: such a morphism generates a covering sieve. -/
 theorem injective_sheafOfModules_val_map_of_etale_surjective (X : AlgebraicSpaces B S hS)
-    {R : Sheaf (SmallEtale.topology B S hS X.1) RingCat.{w}}
-    (G : _root_.SheafOfModules.{m} R) {V W : SmallEtale B S hS X.1} (k : W ⟶ V)
-    (hk : Etale ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map k))
-    (hs : Surjective ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map k)) :
+    {R : Sheaf (SmallEtale.topology B S hS X.obj) RingCat.{w}}
+    (G : _root_.SheafOfModules.{m} R) {V W : SmallEtale B S hS X.obj} (k : W ⟶ V)
+    (hk : Etale ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map k))
+    (hs : Surjective ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map k)) :
     Function.Injective (G.val.map k.op) := by
-  have hpre : Presieve.singleton k ∈ SmallEtale.precoverage B S hS X.1 V := by
+  have hpre : Presieve.singleton k ∈ SmallEtale.precoverage B S hS X.obj V := by
     rw [SmallEtale.precoverage_eq_comap, Precoverage.mem_comap_iff, Presieve.map_singleton]
     exact B.singleton_mem_etalePrecoverage _ hs hk
-  have hcov : Sieve.generate (Presieve.singleton k) ∈ SmallEtale.topology B S hS X.1 V :=
+  have hcov : Sieve.generate (Presieve.singleton k) ∈ SmallEtale.topology B S hS X.obj V :=
     Precoverage.generate_mem_toGrothendieck hpre
   intro x y h
   refine G.isSheaf.isSeparated V _ hcov x y ?_
@@ -100,7 +104,7 @@ theorem etaleModuleRestriction_map_val_app {X U : AlgebraicSpaces B S hS} (i : U
     (hi : IsEtale B S hS i.hom)
     {F G : _root_.SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, u} (smallEtaleRingedTopos B S hS X).O)}
-    (d : F ⟶ G) (W : (SmallEtale B S hS U.1)ᵒᵖ)
+    (d : F ⟶ G) (W : (SmallEtale B S hS U.obj)ᵒᵖ)
     (x : F.val.obj (op ((smallEtalePostcomp B S hS i hi).obj W.unop))) :
     ((etaleModuleRestriction B S hS i hi).map d).val.app W x =
       d.val.app (op ((smallEtalePostcomp B S hS i hi).obj W.unop)) x := rfl
@@ -112,10 +116,10 @@ theorem injective_val_app_of_etaleModuleRestriction {X U : AlgebraicSpaces B S h
     (hi : IsEtale B S hS i.hom)
     {F G : _root_.SheafOfModules.{u + 1}
       (Stacks.SheafOfModules.Tensor.ringSheaf.{u + 1, u, u} (smallEtaleRingedTopos B S hS X).O)}
-    (d : F ⟶ G) (W : SmallEtale B S hS U.1) (V : SmallEtale B S hS X.1)
+    (d : F ⟶ G) (W : SmallEtale B S hS U.obj) (V : SmallEtale B S hS X.obj)
     (k : (smallEtalePostcomp B S hS i hi).obj W ⟶ V)
-    (hk : Etale ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map k))
-    (hs : Surjective ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).map k))
+    (hk : Etale ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map k))
+    (hs : Surjective ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).map k))
     (h : Function.Injective (((etaleModuleRestriction B S hS i hi).map d).val.app (op W))) :
     Function.Injective (d.val.app (op V)) := by
   intro s t hst
@@ -143,13 +147,13 @@ theorem mono_iff_mono_etaleModuleRestriction_map {X : AlgebraicSpaces B S hS}
   let P := MorphismProperty.inverseImage (@AlgebraicGeometry.Etale.{u}) T
   have hi' : P.presheaf i.hom := (isEtale_iff_presheaf_of_yoneda B S hS i.hom).1 hi
   let r := hs.rep
-  let p := r.fst' V.unop.1.hom
-  let q := r.snd V.unop.1.hom
-  have sq := r.isPullback' V.unop.1.hom
-  have hp : P p := V.unop.2.property i.hom (yoneda.map q) p sq.flip
-  have hq : Etale (T.map q) := hi'.property V.unop.1.hom (yoneda.map p) q sq
-  have hqs : Surjective (T.map q) := hs.property V.unop.1.hom (yoneda.map p) q sq
-  let W : SmallEtale B S hS (schemeSpace U).1 :=
+  let p := r.fst' V.unop.obj.hom
+  let q := r.snd V.unop.obj.hom
+  have sq := r.isPullback' V.unop.obj.hom
+  have hp : P p := V.unop.property.property i.hom (yoneda.map q) p sq.flip
+  have hq : Etale (T.map q) := hi'.property V.unop.obj.hom (yoneda.map p) q sq
+  have hqs : Surjective (T.map q) := hs.property V.unop.obj.hom (yoneda.map p) q sq
+  let W : SmallEtale B S hS (schemeSpace U).obj :=
     ⟨CostructuredArrow.mk (yoneda.map p), (presheaf_yoneda_map_etale_iff B S hS p).2 hp⟩
   let k : (smallEtalePostcomp B S hS i hi).obj W ⟶ V.unop := ⟨CostructuredArrow.homMk q sq.w.symm⟩
   exact injective_val_app_of_etaleModuleRestriction B S hS i hi d W V.unop k hq hqs (h (op W))

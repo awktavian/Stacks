@@ -106,23 +106,23 @@ of `β` and whose other coefficients vanish. -/
 def cycleComponent (C : ChowSituation.{u}) {Y : Scheme.{u}} (sY : Y ⟶ C.S)
     [LocallyOfFiniteType sY] {e : ℤ} (β : CycleGroup C sY e) (y : Y) : CycleGroup C sY e := by
   classical
-  exact ⟨Function.locallyFinsuppWithin.single y (β.1 y), by
+  exact ⟨Function.locallyFinsuppWithin.single y (β.val y), by
     intro Z hZ
     by_cases h : Z.isIrreducible.genericPoint = y
-    · exact β.2 Z (by simpa [Function.locallyFinsuppWithin.single_apply, h] using hZ)
+    · exact β.property Z (by simpa [Function.locallyFinsuppWithin.single_apply, h] using hZ)
     · simp [Function.locallyFinsuppWithin.single_apply, h] at hZ⟩
 
 open Classical in
 /-- The coefficients of a one-point piece of a cycle. -/
 theorem cycleComponent_apply (C : ChowSituation.{u}) {Y : Scheme.{u}} (sY : Y ⟶ C.S)
     [LocallyOfFiniteType sY] {e : ℤ} (β : CycleGroup C sY e) (y z : Y) :
-    (cycleComponent C sY β y).1 z = if z = y then β.1 y else 0 :=
+    (cycleComponent C sY β y).val z = if z = y then β.val y else 0 :=
   Function.locallyFinsuppWithin.single_apply
 
 /-- Reading off the coefficient of a cycle at a point, as a homomorphism of abelian groups. -/
 def cycleEvaluation (C : ChowSituation.{u}) {Y : Scheme.{u}} (sY : Y ⟶ C.S)
     [LocallyOfFiniteType sY] (e : ℤ) (y : Y) : CycleGroup C sY e →+ ℤ where
-  toFun β := β.1 y
+  toFun β := β.val y
   map_zero' := rfl
   map_add' _ _ := rfl
 
@@ -131,20 +131,20 @@ its coefficients on a set `K` meeting the support of `β` in a finite set, and t
 the one-point pieces of `β` at the points of `K`. -/
 theorem eq_of_eq_on_cycleComponents (C : ChowSituation.{u}) {Y : Scheme.{u}} (sY : Y ⟶ C.S)
     [LocallyOfFiniteType sY] {e : ℤ} (β : CycleGroup C sY e) (K : Set Y)
-    (hK : (K ∩ Function.support β.1).Finite) (L R : CycleGroup C sY e →+ ℤ)
-    (hL : ∀ γ, (∀ y ∈ K, γ.1 y = β.1 y) → L γ = L β)
-    (hR : ∀ γ, (∀ y ∈ K, γ.1 y = β.1 y) → R γ = R β)
+    (hK : (K ∩ Function.support β.val).Finite) (L R : CycleGroup C sY e →+ ℤ)
+    (hL : ∀ γ, (∀ y ∈ K, γ.val y = β.val y) → L γ = L β)
+    (hR : ∀ γ, (∀ y ∈ K, γ.val y = β.val y) → R γ = R β)
     (h : ∀ y ∈ K, L (cycleComponent C sY β y) = R (cycleComponent C sY β y)) : L β = R β := by
   classical
   let γ := ∑ y ∈ hK.toFinset, cycleComponent C sY β y
-  have hγ : ∀ y ∈ K, γ.1 y = β.1 y := by
+  have hγ : ∀ y ∈ K, γ.val y = β.val y := by
     intro y hy
-    change (cycleEvaluation C sY e y) γ = β.1 y
+    change (cycleEvaluation C sY e y) γ = β.val y
     dsimp only [γ]
     rw [map_sum]
-    change (∑ z ∈ hK.toFinset, (cycleComponent C sY β z).1 y) = β.1 y
+    change (∑ z ∈ hK.toFinset, (cycleComponent C sY β z).val y) = β.val y
     simp only [cycleComponent_apply]
-    by_cases hβ : β.1 y = 0
+    by_cases hβ : β.val y = 0
     · simp [hβ]
     · simp [Set.Finite.mem_toFinset, hy, Function.mem_support, hβ]
   rw [← hL γ hγ, ← hR γ hγ]
@@ -207,11 +207,11 @@ theorem properPushforward_cap_eq_of_cycleComponents (C : ChowSituation.{u})
     (capHom C sY p r e α)).comp (properPushforwardHom C (g ≫ sY) sY g rfl e)
   change L β = R β
   apply eq_of_eq_on_cycleComponents C (g ≫ sY) β (g ⁻¹' {p x})
-    (β.1.locallyFiniteSupport.finite_inter_support_of_isCompact
+    (β.val.locallyFiniteSupport.finite_inter_support_of_isCompact
       (g.isCompact_preimage_singleton (p x))) L R
   · intro γ hγ
-    change (properPushforward C _ _ _ (pullbackFst_comp_eq g rfl) _ (cap C _ _ α' γ)).1 x =
-      (properPushforward C _ _ _ (pullbackFst_comp_eq g rfl) _ (cap C _ _ α' β)).1 x
+    change (properPushforward C _ _ _ (pullbackFst_comp_eq g rfl) _ (cap C _ _ α' γ)).val x =
+      (properPushforward C _ _ _ (pullbackFst_comp_eq g rfl) _ (cap C _ _ α' β)).val x
     simp only [properPushforward_apply, cap_apply, capCoeff]
     apply finsum_mem_congr rfl
     intro z hz
@@ -219,14 +219,14 @@ theorem properPushforward_cap_eq_of_cycleComponents (C : ChowSituation.{u})
     rw [hγ ((pullback.snd p g) z) 
       (by change g _ = p x; rw [← apply_fst_eq_apply_snd p g z, hz'])]
   · intro γ hγ
-    change capCoeff p α (properPushforward C (g ≫ sY) sY g rfl e γ).1 x =
-      capCoeff p α (properPushforward C (g ≫ sY) sY g rfl e β).1 x
+    change capCoeff p α (properPushforward C (g ≫ sY) sY g rfl e γ).val x =
+      capCoeff p α (properPushforward C (g ≫ sY) sY g rfl e β).val x
     unfold capCoeff
     congr 1
     simp only [properPushforward_apply]
     exact finsum_mem_congr rfl fun y hy ↦ by rw [hγ y hy]
   · intro y _
-    exact congrArg (fun z : CycleGroup C (p ≫ sY) ((r : ℤ) + e) => z.1 x) (h y)
+    exact congrArg (fun z : CycleGroup C (p ≫ sY) ((r : ℤ) + e) => z.val x) (h y)
 
 /-! ### Coefficients, dimensions and degrees -/
 
@@ -234,10 +234,10 @@ theorem properPushforward_cap_eq_of_cycleComponents (C : ChowSituation.{u})
 the canonical fibre point of the image of that point in the total space. -/
 theorem familyOfCycles_apply_of_fiberι {X Y : Scheme.{u}} (p : X ⟶ Y) [LocallyOfFiniteType p]
     {r : ℕ} (α : FamilyOfCycles p r) (y : Y) (z : p.fiber y) (x : X) (hz : p.fiberι y z = x) :
-    (α y).1 z = (α (p x)).1 (p.asFiber x) := by
+    (α y).val z = (α (p x)).val (p.asFiber x) := by
   have hy : p x = y := by
     simpa only [Set.mem_preimage, Set.mem_singleton_iff, Scheme.Hom.fiberHomeo_apply,
-      hz] using (p.fiberHomeo y z).2
+      hz] using (p.fiberHomeo y z).property
   subst y
   congr 1
   exact (p.fiberι (p x)).isEmbedding.injective (hz.trans (p.fiberι_asFiber x).symm)
@@ -247,8 +247,8 @@ coefficient of the original family. -/
 theorem baseChangeFamily_apply_eq_zero {X Y Y' : Scheme.{u}} (p : X ⟶ Y)
     [LocallyOfFiniteType p] (g : Y' ⟶ Y) (r : ℕ) (α : FamilyOfCycles p r)
     (z : (pullback p g : Scheme.{u}))
-    (hα : (α (p ((pullback.fst p g) z))).1 (p.asFiber ((pullback.fst p g) z)) = 0) :
-    ((baseChangeFamily p g r α) ((pullback.snd p g) z)).1 ((pullback.snd p g).asFiber z) = 0 := by
+    (hα : (α (p ((pullback.fst p g) z))).val (p.asFiber ((pullback.fst p g) z)) = 0) :
+    ((baseChangeFamily p g r α) ((pullback.snd p g) z)).val ((pullback.snd p g).asFiber z) = 0 := by
   rw [baseChangeFamily_apply]
   let m := restrictedFiberMap p (pullback.snd p g) (pullback.fst p g) g pullback.condition
     ((pullback.snd p g) z)
@@ -278,7 +278,7 @@ relative dimension over the base equal to `r` plus the relative dimension of its
 theorem relativeDimension_eq_add_of_familyOfCycles_apply_ne_zero (C : ChowSituation.{u})
     {X Y : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] (p : X ⟶ Y)
     [LocallyOfFiniteType p] {r : ℕ} (α : FamilyOfCycles p r) (x : X)
-    (hx : (α (p x)).1 (p.asFiber x) ≠ 0) :
+    (hx : (α (p x)).val (p.asFiber x) ≠ 0) :
     relativeDimension C.dimensionFunction (p ≫ sY) x =
       (r : ℤ) + relativeDimension C.dimensionFunction sY (p x) := by
   classical
@@ -286,7 +286,7 @@ theorem relativeDimension_eq_add_of_familyOfCycles_apply_ne_zero (C : ChowSituat
     ⟨closure ({x} : Set X), isIrreducible_singleton.closure, isClosed_closure⟩
   have hZ : Z.isIrreducible.genericPoint = x :=
     (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed).eq (isGenericPoint_closure (x := x))
-  have hne : capCoeff p α (singleCycle C sY (p x)).1 Z.isIrreducible.genericPoint ≠ 0 := by
+  have hne : capCoeff p α (singleCycle C sY (p x)).val Z.isIrreducible.genericPoint ≠ 0 := by
     rw [hZ]
     simpa [capCoeff, singleCycle] using hx
   simpa only [deltaDimension, hZ] using
@@ -296,12 +296,12 @@ theorem relativeDimension_eq_add_of_familyOfCycles_apply_ne_zero (C : ChowSituat
 dimension `e`. -/
 theorem relativeDimension_eq_of_cycleGroup_apply_ne_zero (C : ChowSituation.{u})
     {Y : Scheme.{u}} (sY : Y ⟶ C.S) [LocallyOfFiniteType sY] {e : ℤ} (β : CycleGroup C sY e)
-    (y : Y) (hy : β.1 y ≠ 0) : relativeDimension C.dimensionFunction sY y = e := by
+    (y : Y) (hy : β.val y ≠ 0) : relativeDimension C.dimensionFunction sY y = e := by
   let Z : IrreducibleCloseds Y :=
     ⟨closure ({y} : Set Y), isIrreducible_singleton.closure, isClosed_closure⟩
   have hZ : Z.isIrreducible.genericPoint = y :=
     (Z.isIrreducible.isGenericPoint_genericPoint Z.isClosed).eq (isGenericPoint_closure (x := y))
-  simpa only [deltaDimension, hZ] using β.2 Z (hZ.symm ▸ hy)
+  simpa only [deltaDimension, hZ] using β.property Z (hZ.symm ▸ hy)
 
 /-! ### Vanishing away from the right delta-dimension -/
 
@@ -321,7 +321,7 @@ theorem properPushforward_cycleComponent_eq_zero (C : ChowSituation.{u}) {Y Y' :
   by_cases hz : z = y
   · subst z
     rw [cycleComponent_apply, ite_eq_left rfl]
-    by_cases hβ : β.1 y = 0
+    by_cases hβ : β.val y = 0
     · simp [hβ]
     · rw [ite_eq_right (by
         rw [relativeDimension_eq_of_cycleGroup_apply_ne_zero C (g ≫ sY) β y hβ]
@@ -336,17 +336,17 @@ private theorem snd_eq_and_relativeDimension_of_cap_cycleComponent_ne_zero
     (α : FamilyOfCycles p r) (β : CycleGroup C (g ≫ sY) e) (y : Y')
     (z : ↥(pullback p g : Scheme.{u}))
     (hz : (cap C (g ≫ sY) (pullback.snd p g) (baseChangeFamily p g r α)
-      (cycleComponent C (g ≫ sY) β y)).1 z ≠ 0) :
+      (cycleComponent C (g ≫ sY) β y)).val z ≠ 0) :
     (pullback.snd p g) z = y ∧
       relativeDimension C.dimensionFunction (pullback.snd p g ≫ g ≫ sY) z = (r : ℤ) + e ∧
       relativeDimension C.dimensionFunction (p ≫ sY) ((pullback.fst p g) z) =
         (r : ℤ) + relativeDimension C.dimensionFunction sY (g y) := by
-  have hcoeff : (cycleComponent C (g ≫ sY) β y).1 ((pullback.snd p g) z) *
-      (baseChangeFamily p g r α ((pullback.snd p g) z)).1 ((pullback.snd p g).asFiber z) ≠ 0 := hz
+  have hcoeff : (cycleComponent C (g ≫ sY) β y).val ((pullback.snd p g) z) *
+      (baseChangeFamily p g r α ((pullback.snd p g) z)).val ((pullback.snd p g).asFiber z) ≠ 0 := hz
   have hsnd : (pullback.snd p g) z = y := by
     by_contra hsnd
     simp [cycleComponent_apply, hsnd] at hcoeff
-  have hα : (α (p ((pullback.fst p g) z))).1 (p.asFiber ((pullback.fst p g) z)) ≠ 0 := fun ha ↦
+  have hα : (α (p ((pullback.fst p g) z))).val (p.asFiber ((pullback.fst p g) z)) ≠ 0 := fun ha ↦
     (mul_ne_zero_iff.mp hcoeff).2 (baseChangeFamily_apply_eq_zero p g r α z ha)
   refine ⟨hsnd, relativeDimension_eq_of_cycleGroup_apply_ne_zero C _ _ z hz, ?_⟩
   rw [relativeDimension_eq_add_of_familyOfCycles_apply_ne_zero C sY p α _ hα,
@@ -371,8 +371,8 @@ theorem properPushforward_cap_cycleComponent_eq_zero (C : ChowSituation.{u})
   rw [properPushforward_apply]
   apply finsum_mem_eq_zero_of_forall_eq_zero
   intro z _
-  change γ.1 z * _ = 0
-  by_cases hγ : γ.1 z = 0
+  change γ.val z * _ = 0
+  by_cases hγ : γ.val z = 0
   · rw [hγ, zero_mul]
   · obtain ⟨-, hdimZ, hdimX⟩ :=
       snd_eq_and_relativeDimension_of_cap_cycleComponent_ne_zero C sY p g r e α β y z hγ
@@ -454,7 +454,7 @@ theorem finsum_restrictedFiberMap_eq (y : Y') (q : p.fiber (g y)) {M : Type*} [A
   apply finsum_mem_eq_of_bijOn ((pullback.snd p g).fiberι y)
   · refine ⟨?_, (pullback.snd p g).fiberι y |>.isEmbedding.injective.injOn, ?_⟩
     · intro z hz
-      refine ⟨?_, ((pullback.snd p g).fiberHomeo y z).2⟩
+      refine ⟨?_, ((pullback.snd p g).fiberHomeo y z).property⟩
       change (pullback.fst p g) ((pullback.snd p g).fiberι y z) = p.fiberι (g y) q
       change m z = q at hz
       simpa only [Scheme.Hom.comp_apply, hz] using (congrArg (fun k ↦ k z) hm).symm
@@ -486,11 +486,11 @@ theorem closedSubschemeCycleCoeff_eq_of_relativeDimension_iff (C D : ChowSituati
   classical
   unfold closedSubschemeCycleCoeff
   have hiff : (∃ ξ : genericPoints Z,
-      i ξ.1 = x ∧ relativeDimension C.dimensionFunction s x = k) ↔
-      ∃ ξ : genericPoints Z, i ξ.1 = x ∧ relativeDimension D.dimensionFunction t x = l := by
+      i ξ.val = x ∧ relativeDimension C.dimensionFunction s x = k) ↔
+      ∃ ξ : genericPoints Z, i ξ.val = x ∧ relativeDimension D.dimensionFunction t x = l := by
     simp only [h]
   by_cases hc : ∃ ξ : genericPoints Z,
-      i ξ.1 = x ∧ relativeDimension C.dimensionFunction s x = k
+      i ξ.val = x ∧ relativeDimension C.dimensionFunction s x = k
   · have hd := hiff.mp hc
     rw [dite_eq_left hc, dite_eq_left hd]
     congr 1
@@ -549,7 +549,7 @@ theorem baseChangeFamily_eq_flatPullbackCoeff {X Y Y' : Scheme.{u}} (p : X ⟶ Y
       inferInstanceAs (LocallyOfFiniteType (pullback.snd p (Y.fromSpecResidueField (g y))))
     letI : IsFinite m := restrictedFiberMap_isFinite p g y hfinite
     letI : LocallyOfFiniteType (m ≫ p.fiberToSpecResidueField (g y)) := inferInstance
-    ((baseChangeFamily p g r α y).1) z =
+    ((baseChangeFamily p g r α y).val) z =
       flatPullbackCoeff (fieldChowSituation (Y.residueField (g y)))
         (m ≫ p.fiberToSpecResidueField (g y)) (p.fiberToSpecResidueField (g y)) m 0 (r : ℤ)
         (α (g y)) z := by
@@ -583,8 +583,8 @@ theorem finsum_baseChangeFamily_residueDegree {X Y Y' : Scheme.{u}} (p : X ⟶ Y
       FiniteDimensional (Y.residueField (g y)) (Y'.residueField y))
     (q : p.fiber (g y)) :
     letI m := restrictedFiberMap p (pullback.snd p g) (pullback.fst p g) g pullback.condition y
-    (∑ᶠ z ∈ m ⁻¹' {q}, ((baseChangeFamily p g r α y).1) z * (m.residueDegree z : ℤ)) =
-      (g.residueDegree y : ℤ) * (α (g y)).1 q := by
+    (∑ᶠ z ∈ m ⁻¹' {q}, ((baseChangeFamily p g r α y).val) z * (m.residueDegree z : ℤ)) =
+      (g.residueDegree y : ℤ) * (α (g y)).val q := by
   let m := restrictedFiberMap p (pullback.snd p g) (pullback.fst p g) g pullback.condition y
   let C := fieldChowSituation (Y.residueField (g y))
   let s := p.fiberToSpecResidueField (g y)
@@ -601,21 +601,21 @@ theorem finsum_baseChangeFamily_residueDegree {X Y Y' : Scheme.{u}} (p : X ⟶ Y
   have : LocallyOfFiniteType (m ≫ s) := inferInstance
   let hm : AlgebraicGeometry.RelativeDimension m 0 :=
     Stacks.Morphisms.relativeDimension_zero_of_isFiniteLocallyFreeOfRank m (g.residueDegree y)
-  have hpush := congrArg (fun c : CycleGroup C s (r : ℤ) ↦ c.1 q)
+  have hpush := congrArg (fun c : CycleGroup C s (r : ℤ) ↦ c.val q)
     (properPushforward_flatPullback_of_isFiniteLocallyFreeOfRank C (m ≫ s) s m
       (g.residueDegree y) rfl (r : ℤ) (by simp) (α (g y)))
   simp only [properPushforward_apply] at hpush
-  change (∑ᶠ z ∈ m ⁻¹' {q}, α'.1 z * (m.residueDegree z : ℤ)) = _
-  rw [show ((g.residueDegree y : ℤ) * (α (g y)).1 q) =
-    (((g.residueDegree y : ℤ) • α (g y) : CycleGroup C s (r : ℤ)).1 q) from rfl, ← hpush]
+  change (∑ᶠ z ∈ m ⁻¹' {q}, α'.val z * (m.residueDegree z : ℤ)) = _
+  rw [show ((g.residueDegree y : ℤ) * (α (g y)).val q) =
+    (((g.residueDegree y : ℤ) • α (g y) : CycleGroup C s (r : ℤ)).val q) from rfl, ← hpush]
   refine finsum_mem_congr rfl fun z _ => ?_
-  have hval : α'.1 z = (flatPullback C (m ≫ s) s m rfl 0 hm (r : ℤ) (α (g y))).1 z := by
+  have hval : α'.val z = (flatPullback C (m ≫ s) s m rfl 0 hm (r : ℤ) (α (g y))).val z := by
     rw [flatPullback_apply]
     exact baseChangeFamily_eq_flatPullbackCoeff p g r α y hfinite z
   rw [hval]
-  by_cases ha : (flatPullback C (m ≫ s) s m rfl 0 hm (r : ℤ) (α (g y))).1 z = 0
+  by_cases ha : (flatPullback C (m ≫ s) s m rfl 0 hm (r : ℤ) (α (g y))).val z = 0
   · rw [ha, zero_mul, zero_mul]
-  · have ha₀ : (α (g y)).1 (m z) ≠ 0 := fun h0 =>
+  · have ha₀ : (α (g y)).val (m z) ≠ 0 := fun h0 =>
       ha (by rw [flatPullback_apply, h0, zero_mul])
     have h₁ := relativeDimension_eq_of_cycleGroup_apply_ne_zero C (m ≫ s)
       (flatPullback C (m ≫ s) s m rfl 0 hm (r : ℤ) (α (g y))) z ha
@@ -690,7 +690,7 @@ theorem properPushforward_cap_baseChangeFamily (C : ChowSituation.{u}) {X Y Y' :
   apply properPushforward_cap_eq_of_cycleComponents C sY p g r e α β'
   intro y
   by_cases hy : relativeDimension C.dimensionFunction sY (g y) = e
-  · by_cases hβ : β'.1 y = 0
+  · by_cases hβ : β'.val y = 0
     · have hc : cycleComponent C (g ≫ sY) β' y = 0 := by
         apply Subtype.ext
         ext z
@@ -713,23 +713,23 @@ theorem properPushforward_cap_baseChangeFamily (C : ChowSituation.{u}) {X Y Y' :
         let α' := baseChangeFamily p g r α
         let γ := cap C (g ≫ sY) (pullback.snd p g) α' (cycleComponent C (g ≫ sY) β' y)
         let w (z : ↥(pullback p g : Scheme.{u})) :=
-          γ.1 z * ((pullback.fst p g).residueDegree z : ℤ)
+          γ.val z * ((pullback.fst p g).residueDegree z : ℤ)
         have hzero (z : ↥(pullback p g : Scheme.{u})) (hz : (pullback.snd p g) z ≠ y) :
-            γ.1 z = 0 := by
+            γ.val z = 0 := by
           simp [γ, cap_apply, capCoeff, cycleComponent_apply, hz]
         have hweight (z : ↥(pullback p g : Scheme.{u})) :
-            γ.1 z * (if relativeDimension C.dimensionFunction (pullback.snd p g ≫ g ≫ sY) z =
+            γ.val z * (if relativeDimension C.dimensionFunction (pullback.snd p g ≫ g ≫ sY) z =
                 relativeDimension C.dimensionFunction (p ≫ sY) ((pullback.fst p g) z)
               then ((pullback.fst p g).residueDegree z : ℤ) else 0) = w z := by
-          by_cases hz : γ.1 z = 0
+          by_cases hz : γ.val z = 0
           · simp [w, hz]
           · obtain ⟨-, h₁, h₂⟩ :=
               snd_eq_and_relativeDimension_of_cap_cycleComponent_ne_zero C sY p g r e α β' y z hz
             rw [h₁, h₂, hy, ite_eq_left rfl]
         have hsum := finsum_baseChangeFamily_residueDegree p g r α y hfinite q
         have hleft : (properPushforward C (pullback.snd p g ≫ g ≫ sY) (p ≫ sY)
-              (pullback.fst p g) (pullbackFst_comp_eq g rfl) ((r : ℤ) + e) γ).1 x =
-            β'.1 y * ((g.residueDegree y : ℤ) * (α (g y)).1 q) := by
+              (pullback.fst p g) (pullbackFst_comp_eq g rfl) ((r : ℤ) + e) γ).val x =
+            β'.val y * ((g.residueDegree y : ℤ) * (α (g y)).val q) := by
           rw [properPushforward_apply]
           simp_rw [hweight]
           calc
@@ -745,12 +745,12 @@ theorem properPushforward_cap_baseChangeFamily (C : ChowSituation.{u}) {X Y Y' :
                 simp [Set.indicator_apply, hwz]
             _ = ∑ᶠ z ∈ m ⁻¹' {q}, w ((pullback.snd p g).fiberι y z) := by
               simpa only [hq] using (finsum_restrictedFiberMap_eq p g y q w).symm
-            _ = β'.1 y * (∑ᶠ z ∈ m ⁻¹' {q}, (α' y).1 z * (m.residueDegree z : ℤ)) := by
+            _ = β'.val y * (∑ᶠ z ∈ m ⁻¹' {q}, (α' y).val z * (m.residueDegree z : ℤ)) := by
               rw [mul_finsum_mem]
               apply finsum_mem_congr rfl
               intro z _
               have hz : (pullback.snd p g) ((pullback.snd p g).fiberι y z) = y :=
-                ((pullback.snd p g).fiberHomeo y z).2
+                ((pullback.snd p g).fiberHomeo y z).property
               have hfam := familyOfCycles_apply_of_fiberι (pullback.snd p g) α' y z
                 ((pullback.snd p g).fiberι y z) rfl
               change _ * _ = _
@@ -759,22 +759,22 @@ theorem properPushforward_cap_baseChangeFamily (C : ChowSituation.{u}) {X Y Y' :
               unfold capCoeff
               rw [← hfam, cycleComponent_apply, ite_eq_left hz, ← restrictedFiberMap_residueDegree]
               ring
-            _ = β'.1 y * ((g.residueDegree y : ℤ) * (α (g y)).1 q) := by rw [hsum]
+            _ = β'.val y * ((g.residueDegree y : ℤ) * (α (g y)).val q) := by rw [hsum]
         have hright : (properPushforward C (g ≫ sY) sY g rfl e
-              (cycleComponent C (g ≫ sY) β' y)).1 (p x) =
-            β'.1 y * (g.residueDegree y : ℤ) := by
+              (cycleComponent C (g ≫ sY) β' y)).val (p x) =
+            β'.val y * (g.residueDegree y : ℤ) := by
           rw [properPushforward_apply, finsum_mem_def]
           rw [finsum_eq_single _ y (by
             intro z hz
             simp [Set.indicator_apply, cycleComponent_apply, hz])]
           simp [cycleComponent_apply, hx, hdim, hy]
-        change (properPushforward C _ _ _ _ _ γ).1 x = _
+        change (properPushforward C _ _ _ _ _ γ).val x = _
         rw [hleft, cap_apply]
         unfold capCoeff
         rw [hright, ← familyOfCycles_apply_of_fiberι p α (g y) q x hq]
         ring
       · have hright : (properPushforward C (g ≫ sY) sY g rfl e
-            (cycleComponent C (g ≫ sY) β' y)).1 (p x) = 0 := by
+            (cycleComponent C (g ≫ sY) β' y)).val (p x) = 0 := by
           rw [properPushforward_apply]
           apply finsum_mem_eq_zero_of_forall_eq_zero
           intro z hz

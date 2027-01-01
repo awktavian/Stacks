@@ -51,7 +51,7 @@ pullback that Stacks 03D6 part (2) constructs, and the two Stacks 0G7E consequen
 stated under instance hypotheses on `Stacks.SheafOfModules.Tensor.sheafTensor` that the source
 does not carry.  So none of them is a new assertion of the source.
 
-*Universes.*  Everything is at `AlgebraicGeometry.RingedTopos.{u, u, u}`.  The narrowing is
+*Universes.*  Everything is at `AlgebraicGeometry.RingedSite.{u, u, u}`.  The narrowing is
 inherited from the results applied, not chosen here; its four independent forcings on this chain
 are recorded in the implementation notes of
 `Stacks.Sheaves.DerivedPullback.FlatExtendScalars.pullbackPreservesIsFlat_of_auxHomG`'s module
@@ -75,7 +75,7 @@ namespace AlgebraicGeometry.RingedToposSiteHom
 
 noncomputable section
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}]

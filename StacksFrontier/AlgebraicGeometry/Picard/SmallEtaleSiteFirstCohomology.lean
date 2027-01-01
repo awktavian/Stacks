@@ -70,9 +70,9 @@ named because instance search does not find it through the universe constraints 
 site. -/
 local instance etalePicardGroupAddCommGroup :
     AddCommGroup (Stacks.SheafOfModules.Picard.PicardGroup (smallEtaleRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).2) :=
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property) :=
   Stacks.SheafOfModules.Picard.instAddCommGroupPicardGroup (smallEtaleRingedSite B S hS).O.obj
-    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).2
+    (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property
 
 variable [HasExt.{t} (Sheaf (smallEtaleRingedSite B S hS).J AddCommGrpCat.{u})]
 
@@ -84,7 +84,7 @@ def etaleH1UnitsAddEquivPicardGroup :
     Sheaf.H
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (smallEtaleRingedSite B S hS)) 1 ≃+
       Stacks.SheafOfModules.Picard.PicardGroup (smallEtaleRingedSite B S hS).O.obj
-        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).2 :=
+        (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property :=
   Stacks.Cohomology.Torsors.Generators.h1UnitsAddEquivPicardGroup'
     (smallEtaleRingedSite B S hS) (smallEtaleRingedSite_isLocallyRinged B S hS)
 
@@ -96,10 +96,10 @@ theorem etaleH1UnitsAddEquivPicardGroup_symm_classOf
     (L : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O))
     (hL : Stacks.SheafOfModules.IsInvertible (smallEtaleRingedSite B S hS).O.obj
-      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).2 L) :
+      (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property L) :
     (etaleH1UnitsAddEquivPicardGroup B S hS).symm
         (Stacks.SheafOfModules.Picard.classOf (smallEtaleRingedSite B S hS).O.obj
-          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).2 L hL) =
+          (Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS).O).property L hL) =
       Stacks.Cohomology.Torsors.torsorIsoClassesEquivH1
         (Stacks.Cohomology.Torsors.Generators.unitsAddSheaf (smallEtaleRingedSite B S hS))
         (Quotient.mk (Stacks.Cohomology.Torsors.torsorSetoid

@@ -129,15 +129,15 @@ theorem isCoverDense_spacesEtalePostcomp {Y' Y : AlgebraicSpaces B S hS} (g : Y'
     (hg : IsEtale B S hS g.hom) (hgs : IsSurjective B S hS g.hom) :
     (spacesEtalePostcomp B S hS g hg).IsCoverDense (SpacesEtale.topology B S hS Y) := by
   refine Functor.isCoverDense_of_generate_singleton_functor_π_mem _ _ fun U => ?_
-  have sq : IsPullback (pullback.fst U.1.hom g) (pullback.snd U.1.hom g) U.1.hom g :=
-    IsPullback.of_hasPullback U.1.hom g
-  have hsnd : IsEtale B S hS (pullback.snd U.1.hom g).hom :=
-    isEtale_of_isPullback B S hS (pullback.fst U.1.hom g) (pullback.snd U.1.hom g)
-      U.1.hom g sq U.2
-  refine ⟨⟨Over.mk (pullback.snd U.1.hom g), hsnd⟩,
-    ObjectProperty.homMk (Over.homMk (pullback.fst U.1.hom g) sq.w), ?_⟩
+  have sq : IsPullback (pullback.fst U.obj.hom g) (pullback.snd U.obj.hom g) U.obj.hom g :=
+    IsPullback.of_hasPullback U.obj.hom g
+  have hsnd : IsEtale B S hS (pullback.snd U.obj.hom g).hom :=
+    isEtale_of_isPullback B S hS (pullback.fst U.obj.hom g) (pullback.snd U.obj.hom g)
+      U.obj.hom g sq U.property
+  refine ⟨⟨Over.mk (pullback.snd U.obj.hom g), hsnd⟩,
+    ObjectProperty.homMk (Over.homMk (pullback.fst U.obj.hom g) sq.w), ?_⟩
   have hfst : Function.Surjective
-      (pointsMap B S hS (Limits.pullback U.1.hom g).1 (pullback.fst U.1.hom g).hom) :=
+      (pointsMap B S hS (Limits.pullback U.obj.hom g).obj (pullback.fst U.obj.hom g).hom) :=
     surjective_pointsMap_of_isPullback B S hS
       (AlgebraicSpaces.isPullback_hom B S hS sq).flip hgs
   rw [← PreZeroHypercover.presieve₀_singleton.{u + 1}]
@@ -236,7 +236,7 @@ theorem smallEtalePushforward_preservesEpimorphisms {X Y : AlgebraicSpaces B S h
   let g : Y' ⟶ Y := ObjectProperty.homMk a
   have hg : IsEtale B S hS g.hom := isEtale_of_presheaf_etale B S hS haetale
   have hgs : IsSurjective B S hS g.hom :=
-    (presheafSurjective_iff_isSurjective_yoneda B S hS Y.1 Y.property T a).mp hasurj
+    (presheafSurjective_iff_isSurjective_yoneda B S hS Y.obj Y.property T a).mp hasurj
   have sq : IsPullback (pullback.fst f g) (pullback.snd f g) f g := IsPullback.of_hasPullback f g
   have hf' : IsIntegralHom B S hS (pullback.snd f g).hom :=
     HoldsOnAffineBaseChange.of_isPullback (AlgebraicSpaces.isPullback_hom B S hS sq) hf

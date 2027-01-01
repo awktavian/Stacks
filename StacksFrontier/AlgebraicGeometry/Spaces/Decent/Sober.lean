@@ -25,8 +25,8 @@ and every irreducible closed subset of it has a generic point. This is **Stacks 
 * `AlgebraicGeometry.Space.t0Space_points_of_isDecentSpace`: `|X|` is Kolmogorov.
 * `AlgebraicGeometry.Space.quasiSober_points_of_isDecentSpace`: every irreducible closed
   subset of `|X|` has a generic point.
-* `AlgebraicGeometry.Space.stacksSober_points_of_isDecentSpace`: **Stacks 03K6**, soberness in
-  the sense of Stacks 004X.
+* `AlgebraicGeometry.Space.t0Space_and_quasiSober_points_of_isDecentSpace`: **Stacks 03K6**,
+  soberness in the sense of Stacks 004X.
 
 ## Implementation notes
 
@@ -82,11 +82,11 @@ private theorem exists_isGenericPoint_of_quasiSober_of_closure_eq {α : Type*}
   have hsub : R ⊆ closure ({(genericPoint R : α)} : Set α) := by
     have h1 : (Subtype.val : R → α) '' closure ({genericPoint R} : Set R) ⊆
         closure ((Subtype.val : R → α) '' ({genericPoint R} : Set R)) :=
-      image_closure_subset_closure_image continuous_subtype_val
+      image_closure_subset_closure_image continuous_subtypeVal
     rwa [genericPoint_closure, Set.image_univ, Subtype.range_coe, Set.image_singleton] at h1
   refine ⟨(genericPoint R : α), subset_antisymm ?_ ?_⟩
   · rw [← hRT]
-    exact closure_mono (Set.singleton_subset_iff.mpr (genericPoint R).2)
+    exact closure_mono (Set.singleton_subset_iff.mpr (genericPoint R).property)
   · rw [← hRT]
     exact closure_minimal hsub isClosed_closure
 
@@ -152,11 +152,10 @@ theorem quasiSober_points_of_isDecentSpace (hX : IsAlgebraicSpace B S hS X)
 of Stacks 004X: it is Kolmogorov, and every irreducible closed subset of it has a unique
 generic point. -/
 @[stacks 03K6]
-theorem stacksSober_points_of_isDecentSpace (hX : IsAlgebraicSpace B S hS X)
-    (hdec : IsDecentSpace B S hS X) : StacksSober (points B S hS X) :=
-  stacksSober_iff_t0_and_quasiSober.mpr
-    ⟨t0Space_points_of_isDecentSpace B S hS hX hdec,
-      quasiSober_points_of_isDecentSpace B S hS hX hdec⟩
+theorem t0Space_and_quasiSober_points_of_isDecentSpace (hX : IsAlgebraicSpace B S hS X)
+    (hdec : IsDecentSpace B S hS X) : T0Space (points B S hS X) ∧ QuasiSober (points B S hS X) :=
+  ⟨t0Space_points_of_isDecentSpace B S hS hX hdec,
+    quasiSober_points_of_isDecentSpace B S hS hX hdec⟩
 
 end AlgebraicGeometry.Space
 

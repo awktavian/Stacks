@@ -170,7 +170,7 @@ theorem exists_lof_eq_smul_of_finrank_eq_one (P : ℤ → ModuleCat.{u} K) (n : 
     ∃ c : K, DirectSum.lof K ℤ (fun k => P k) j x = c • DirectSum.lof K ℤ (fun k => P k) n v := by
   by_cases hj : j = n
   · subst hj
-    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_nonzero' v hv).1 hrank x
+    obtain ⟨c, hc⟩ := (finrank_eq_one_iff_of_ne_zero' v hv).1 hrank x
     exact ⟨c, by rw [← hc, map_smul]⟩
   · have := hz j hj
     exact ⟨0, by rw [Subsingleton.elim x 0, map_zero, zero_smul]⟩

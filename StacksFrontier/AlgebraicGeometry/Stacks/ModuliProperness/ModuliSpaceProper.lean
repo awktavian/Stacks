@@ -80,8 +80,8 @@ theorem isProper_of_isCategoricalModuliSpace_of_isFinite_inertia
     (hp : AlgebraicStacks.IsProper B S hS p)
     (M : AlgebraicSpaces B S hS) (f : 𝒳 ⟶ algebraicSpaceStack.{u, w} B S hS M.obj M.property)
     (hf : IsCategoricalModuliSpace B S hS M f.hom) :
-    (∃! g : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS g.hom).1 ≅ p.hom)) ∧
-      ∀ g : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS g.hom).1 ≅ p.hom) →
+    (∃! g : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS g.hom).val ≅ p.hom)) ∧
+      ∀ g : M ⟶ Y, Nonempty (f.hom ≫ (associatedMap B S hS g.hom).val ≅ p.hom) →
         Space.IsProper B S hS g.hom := by
   refine ⟨hf Y p.hom, fun g hg => ?_⟩
   obtain ⟨M₀, f₀, hf₀, -, -, hUH⟩ :=

@@ -167,13 +167,13 @@ projection, so the lift of a pullback cone is immediate — and it is kept; this
 one Stacks 0AER needs, where neither vertical map is a monomorphism. -/
 theorem isPullback_of_isIso_kernelMap_of_mono_cokernelMap {A A' C C' : 𝒜} {u : A ⟶ C}
     {u' : A' ⟶ C'} {φ : A ⟶ A'} {ψ : C ⟶ C'} (w : u ≫ ψ = φ ≫ u')
-    (hker : IsIso (kernel.map u u' φ ψ w)) (hcok : Mono (cokernel.map u u' φ ψ w)) :
+    (hker : IsIso (kernel.map u u' φ ψ w)) (hcok : Mono (cokernel.map u u' φ ψ w.symm)) :
     IsPullback φ u u' ψ := by
   have := hker
   have := hcok
   -- The two identities of the induced maps on the kernel and on the cokernel.
   have hmapι : kernel.ι u ≫ φ = kernel.map u u' φ ψ w ≫ kernel.ι u' := by simp
-  have hmapπ : cokernel.π u ≫ cokernel.map u u' φ ψ w = ψ ≫ cokernel.π u' := by simp
+  have hmapπ : cokernel.π u ≫ cokernel.map u u' φ ψ w.symm = ψ ≫ cokernel.π u' := by simp
   have hkermono : Mono (kernel.ι u ≫ φ) := by rw [hmapι]; infer_instance
   -- The comparison into the pullback, as a variable carrying its two defining equations.
   obtain ⟨θ, hθfst, hθsnd⟩ : ∃ θ : A ⟶ Limits.pullback u' ψ,
@@ -192,7 +192,7 @@ theorem isPullback_of_isIso_kernelMap_of_mono_cokernelMap {A A' C C' : 𝒜} {u 
   -- The projection to `C` kills `Coker u`, because the induced map on cokernels is a
   -- monomorphism and the square of the pullback cone kills it after that map.
   have hzero : pullback.snd u' ψ ≫ cokernel.π u = 0 := by
-    refine (cancel_mono (cokernel.map u u' φ ψ w)).mp ?_
+    refine (cancel_mono (cokernel.map u u' φ ψ w.symm)).mp ?_
     rw [zero_comp, Category.assoc, hmapπ, ← Category.assoc, ← pullback.condition,
       Category.assoc, cokernel.condition, comp_zero]
   -- So the projection factors through the image of `u`.
@@ -270,10 +270,10 @@ source marks "(omitted)" pastes this square onto the pullback square of Stacks 0
 pasting of cartesian squares is cartesian.  That the two conclusions of Stacks 0AER — an
 isomorphism on kernels and an injection on cokernels — say exactly that the square is cartesian
 is `CategoryTheory.Limits.isPullback_of_isIso_kernelMap_of_mono_cokernelMap`. -/
-theorem isPullback_directImageStalkMap (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.1)
-    (hint : IsIntegralHom B S hS (Z.1.fromPreimage f.hom))
-    (hinj : UniversallyInjective B S hS (Z.1.fromPreimage f.hom))
-    (y : GeometricPoint B S hS Y.1) (G : abelianSheaves.{u + 1} B S hS Y) :
+theorem isPullback_directImageStalkMap (f : Y ⟶ X) (Z : ClosedSubspaces B S hS X.obj)
+    (hint : IsIntegralHom B S hS (Z.val.fromPreimage f.hom))
+    (hinj : UniversallyInjective B S hS (Z.val.fromPreimage f.hom))
+    (y : GeometricPoint B S hS Y.obj) (G : abelianSheaves.{u + 1} B S hS Y) :
     IsPullback
       ((smallEtaleAbelianDirectImageStalkMap B S hS f y).app G)
       ((smallEtaleAbelianDirectImage B S hS f ⋙
@@ -323,7 +323,7 @@ still owed to complete that chase is the transport of this square from the geome
 geometric *module* stalks at `u`, where the functors of Stacks 0AEW and Stacks 0AEX live; see the
 implementation notes. -/
 theorem isPullback_directImageStalkMap_ambientMorphism
-    (y : GeometricPoint B S hS D.spaceY.1)
+    (y : GeometricPoint B S hS D.spaceY.obj)
     (G : abelianSheaves.{u + 1} B S hS D.spaceY) :
     IsPullback
       ((smallEtaleAbelianDirectImageStalkMap B S hS D.ambientMorphism y).app G)

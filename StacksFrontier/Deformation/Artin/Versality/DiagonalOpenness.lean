@@ -56,17 +56,17 @@ universe u
 affine open of `S`. -/
 theorem exists_isAffineOpenOverAffineOpen (B : AlgebraicGeometry.BigFppfSite.{u})
     (S : Scheme.{u}) (hS : B.Contains S) (V : AlgebraicGeometry.BigFppfOver B S hS)
-    (v : V.left.1) :
-    ∃ W : V.left.1.Opens, IsAffineOpenOverAffineOpen B S hS V W ∧ IsAffineOpen W ∧ v ∈ W := by
-  let f : V.left.1 ⟶ S := B.inclusion.map V.hom
+    (v : V.left.obj) :
+    ∃ W : V.left.obj.Opens, IsAffineOpenOverAffineOpen B S hS V W ∧ IsAffineOpen W ∧ v ∈ W := by
+  let f : V.left.obj ⟶ S := B.inclusion.map V.hom
   obtain ⟨G, hG, hfv, -⟩ := exists_isAffineOpen_mem_and_subset (X := S) (U := ⊤)
     (x := f.base v) trivial
-  obtain ⟨W, hW, hvW, hWG⟩ := exists_isAffineOpen_mem_and_subset (X := V.left.1)
+  obtain ⟨W, hW, hvW, hWG⟩ := exists_isAffineOpen_mem_and_subset (X := V.left.obj)
     (U := f ⁻¹ᵁ G) (x := v) hfv
   refine ⟨W, ⟨hW, G, hG, ?_⟩, hW, hvW⟩
   rintro _ ⟨w, rfl⟩
   rw [Scheme.Hom.comp_apply]
-  exact hWG w.2
+  exact hWG w.property
 
 /-- Let `S` be a locally Noetherian scheme and `𝒳` a category fibred in groupoids over the big fppf
 site of `S` whose second diagonal is representable by algebraic spaces, which satisfies (RS*),
@@ -90,26 +90,26 @@ theorem isOpenVersality_diagonal_of_isFullyFaithfulOnSquareZeroTowers
     (h3 : IsLimitPreserving.{u, u, u, u + 1, u} B S hS 𝒳)
     (h4 : IsFullyFaithfulOnSquareZeroTowers B S hS 𝒳.val.p) :
     ∀ (V : AlgebraicGeometry.BigFppfOver B S hS), LocallyOfFiniteType (B.inclusion.map V.hom) →
-      ∀ (y : AlgebraicGeometry.BigFppfOver B V.left.1 V.left.2 ⥤
+      ∀ (y : AlgebraicGeometry.BigFppfOver B V.left.obj V.left.property ⥤
           (CatFiberedInGroupoids.product 𝒳 𝒳).val.obj),
         y ⋙ (CatFiberedInGroupoids.product 𝒳 𝒳).val.p = Over.map V.hom →
         let q := TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
           (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
           (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).toFunctor ⋙
             Over.post B.inclusion
-        ∀ (U : Over V.left.1), LocallyOfFiniteType U.hom →
+        ∀ (U : Over V.left.obj), LocallyOfFiniteType U.hom →
           ∀ (x : TwoFibreProductOver (Over.map V.hom) 𝒳.val.p
               (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
               (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).toFunctor)
             (hx : q.obj x = U) (u₀ : U.left),
             IsFiniteTypePoint u₀ →
             IsVersalAt U q u₀ x hx →
-            ∃ W : U.left.Opens, u₀ ∈ W.1 ∧
-              ∀ u ∈ W.1, IsFiniteTypePoint u → IsVersalAt U q u x hx := by
+            ∃ W : U.left.Opens, u₀ ∈ W.carrier ∧
+              ∀ u ∈ W.carrier, IsFiniteTypePoint u → IsVersalAt U q u x hx := by
   intro V hV y hy
   have : IsLocallyNoetherian (B.inclusion.obj (B.obj hS)) := ‹IsLocallyNoetherian S›
   have : LocallyOfFiniteType (B.inclusion.map V.hom) := hV
-  have : IsLocallyNoetherian V.left.1 :=
+  have : IsLocallyNoetherian V.left.obj :=
     LocallyOfFiniteType.isLocallyNoetherian (B.inclusion.map V.hom)
   let p := TwoFibreProductOver.fst (Over.map V.hom) 𝒳.val.p
     (CatFiberedInGroupoids.product 𝒳 𝒳).val.p y
@@ -121,7 +121,7 @@ theorem isOpenVersality_diagonal_of_isFullyFaithfulOnSquareZeroTowers
       𝒳.isFiberedInGroupoids (CatFiberedInGroupoids.product 𝒳 𝒳).isFiberedInGroupoids hy
       (AlgebraicGeometry.Stack.diagonalBasedFunctor B S hS 𝒳).w
   have : p.Faithful := faithful_fst
-  exact isOpenVersality_of_faithful B V.left.1 V.left.2 p hp
+  exact isOpenVersality_of_faithful B V.left.obj V.left.property p hp
     (satisfiesRSStar_diagonalFibre B S hS 𝒳 V y hy h2)
     (hasAgreementLoci_diagonalFibre B S hS 𝒳 V y hy h1 h3)
     (hasThickeningDescent_diagonalFibre B S hS 𝒳 V y hy h3)

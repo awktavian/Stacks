@@ -65,7 +65,7 @@ variable (X) in
 /-- The sections of the structure sheaf of a ringed site form a sheaf of sets. -/
 theorem isSheaf_types : Presieve.IsSheaf X.J (X.O.obj ⋙ forget CommRingCat.{u}) :=
   (isSheaf_iff_isSheaf_of_type _ _).1
-    ((Presheaf.isSheaf_iff_isSheaf_forget X.J X.O.obj (forget CommRingCat.{u})).1 X.O.cond)
+    ((Presheaf.isSheaf_iff_isSheaf_forget X.J X.O.obj (forget CommRingCat.{u})).1 X.O.property)
 
 /-- Two sections of `O` which agree on the members of a covering sieve agree. -/
 theorem eq_of_locally_eq {U : X.C} {S : Sieve U} (hS : S ∈ X.J U)
@@ -202,16 +202,16 @@ theorem eq_of_mul_eq {U : X.C} {s t : (X.O.obj.obj (op U) : Type u)}
 abbrev Corner (n : ℤ) (U : X.Cᵒᵖ) : Type u := (E.idem n U).Corner
 
 /-- An element of the corner `e_n O(U)` is fixed by multiplication by `e_n`. -/
-theorem mem_corner (n : ℤ) {U : X.Cᵒᵖ} (a : E.Corner n U) : (E.e n).val U * a.1 = a.1 :=
-  (mem_corner_iff_of_comm (E.idem n U)).mp a.2
+theorem mem_corner (n : ℤ) {U : X.Cᵒᵖ} (a : E.Corner n U) : (E.e n).val U * a.val = a.val :=
+  (mem_corner_iff_of_comm (E.idem n U)).mp a.property
 
 /-- Where `e_n` vanishes, so does its corner. -/
 theorem corner_val_eq_zero {n : ℤ} {U : X.Cᵒᵖ} (h : (E.e n).val U = 0) (a : E.Corner n U) :
-    a.1 = 0 :=
+    a.val = 0 :=
   (E.mem_corner n a).symm.trans (by simp only [h, zero_mul])
 
 /-- Two elements of a corner ring with the same underlying section are equal. -/
-theorem Corner.ext {n : ℤ} {U : X.Cᵒᵖ} {a b : E.Corner n U} (h : a.1 = b.1) : a = b :=
+theorem Corner.ext {n : ℤ} {U : X.Cᵒᵖ} {a b : E.Corner n U} (h : a.val = b.val) : a = b :=
   Subtype.ext h
 
 /-- The element `e_n s` of the corner, for a section `s` of `O`. -/
@@ -221,20 +221,20 @@ def toCorner (n : ℤ) {U : X.Cᵒᵖ} (s : (X.O.obj.obj U : Type u)) : E.Corner
 
 /-- The underlying section of `toCorner n s` is `e_n s`. -/
 theorem toCorner_val (n : ℤ) {U : X.Cᵒᵖ} (s : (X.O.obj.obj U : Type u)) :
-    (E.toCorner n s).1 = (E.e n).val U * s := rfl
+    (E.toCorner n s).val = (E.e n).val U * s := rfl
 
 /-- Restriction of sections of the corner rings. -/
 def cornerMap (n : ℤ) {U V : X.Cᵒᵖ} (f : U ⟶ V) : E.Corner n U →+* E.Corner n V where
-  toFun a := ⟨X.O.obj.map f a.1, (mem_corner_iff_of_comm (E.idem n V)).mpr (by
+  toFun a := ⟨X.O.obj.map f a.val, (mem_corner_iff_of_comm (E.idem n V)).mpr (by
     rw [← (E.e n).map_val f, ← map_mul, E.mem_corner n a])⟩
   map_one' := Corner.ext E ((E.e n).map_val f)
-  map_mul' a b := Corner.ext E (map_mul _ a.1 b.1)
+  map_mul' a b := Corner.ext E (map_mul _ a.val b.val)
   map_zero' := Corner.ext E (map_zero (X.O.obj.map f).hom)
-  map_add' a b := Corner.ext E (map_add _ a.1 b.1)
+  map_add' a b := Corner.ext E (map_add _ a.val b.val)
 
 /-- Restriction in the corner rings is restriction of the underlying sections of `O`. -/
 theorem cornerMap_val (n : ℤ) {U V : X.Cᵒᵖ} (f : U ⟶ V) (a : E.Corner n U) :
-    (E.cornerMap n f a).1 = X.O.obj.map f a.1 := rfl
+    (E.cornerMap n f a).val = X.O.obj.map f a.val := rfl
 
 /-- The presheaf of corner rings `U ↦ e_n O(U)`. -/
 def factorPresheaf (n : ℤ) : X.Cᵒᵖ ⥤ CommRingCat.{u} where
@@ -242,10 +242,10 @@ def factorPresheaf (n : ℤ) : X.Cᵒᵖ ⥤ CommRingCat.{u} where
   map f := CommRingCat.ofHom (E.cornerMap n f)
   map_id U := by
     ext a
-    exact Corner.ext E (ConcreteCategory.congr_hom (X.O.obj.map_id U) a.1)
+    exact Corner.ext E (ConcreteCategory.congr_hom (X.O.obj.map_id U) a.val)
   map_comp f g := by
     ext a
-    exact Corner.ext E (ConcreteCategory.congr_hom (X.O.obj.map_comp f g) a.1)
+    exact Corner.ext E (ConcreteCategory.congr_hom (X.O.obj.map_comp f g) a.val)
 
 /-- The presheaf of corner rings is a sheaf: a compatible family of sections of the corners
 glues in `O`, and the gluing lies in the corner because that is checked on the covering. -/
@@ -253,7 +253,7 @@ theorem isSheaf_factorPresheaf (n : ℤ) : Presheaf.IsSheaf X.J (E.factorPreshea
   refine (Presheaf.isSheaf_iff_isSheaf_forget X.J _ (forget CommRingCat.{u})).2
     ((isSheaf_iff_isSheaf_of_type _ _).2 fun U S hS x hx => ?_)
   obtain ⟨t, ht, htu⟩ := isSheaf_types X S hS
-    (fun V f hf => ((x f hf).1 : (X.O.obj.obj (op V) : Type u)))
+    (fun V f hf => ((x f hf).val : (X.O.obj.obj (op V) : Type u)))
     (fun _ _ _ g₁ g₂ f₁ f₂ h₁ h₂ w => congrArg Subtype.val (hx g₁ g₂ h₁ h₂ w))
   change (X.O.obj.obj (op U) : Type u) at t
   have hmem : (E.e n).val (op U) * t = t := by
@@ -262,7 +262,7 @@ theorem isSheaf_factorPresheaf (n : ℤ) : Presheaf.IsSheaf X.J (E.factorPreshea
     exact (congrArg _ (ht f hf)).trans ((E.mem_corner n (x f hf)).trans (ht f hf).symm)
   exact ⟨⟨t, (mem_corner_iff_of_comm (E.idem n _)).mpr hmem⟩,
     fun V f hf => Corner.ext E (ht f hf),
-    fun t' ht' => Corner.ext E (htu t'.1 fun V f hf => congrArg Subtype.val (ht' f hf))⟩
+    fun t' ht' => Corner.ext E (htu t'.val fun V f hf => congrArg Subtype.val (ht' f hf))⟩
 
 /-- **The `n`-th factor**: the sheaf of corner rings `U ↦ e_n O(U)`. -/
 def factor (n : ℤ) : Sheaf X.J CommRingCat.{u} :=
@@ -283,7 +283,7 @@ def toCornerHom (n : ℤ) (U : X.Cᵒᵖ) : (X.O.obj.obj U : Type u) →+* E.Cor
 
 /-- The projection `O ⟶ O_n` onto the `n`-th factor, as a morphism of sheaves of rings. -/
 def proj (n : ℤ) : X.O ⟶ E.factor n :=
-  Sheaf.Hom.mk
+  ObjectProperty.homMk
     { app := fun U => CommRingCat.ofHom (E.toCornerHom n U)
       naturality := fun U V f => by
         ext s
@@ -291,7 +291,7 @@ def proj (n : ℤ) : X.O ⟶ E.factor n :=
 
 /-- The projection `O ⟶ O_n` sends a section `s` to `e_n s`. -/
 theorem proj_app_val (n : ℤ) (U : X.Cᵒᵖ) (s : (X.O.obj.obj U : Type u)) :
-    ((E.proj n).hom.app U s).1 = (E.e n).val U * s := rfl
+    ((E.proj n).hom.app U s).val = (E.e n).val U * s := rfl
 
 /-- **The sections of `O` are the products of the sections of the factors**: the projections
 `O ⟶ O_n` exhibit `O` as the product of the corner sheaves. -/
@@ -307,16 +307,16 @@ def productPresentation :
     | op U =>
     choose T hT using fun (V : X.C) (f : V ⟶ U) (hf : E.splitSieve U f) => hf
     let x : ∀ ⦃V : X.C⦄ (f : V ⟶ U), E.splitSieve U f → (X.O.obj.obj (op V) : Type u) :=
-      fun V f hf => ∑ n ∈ T V f hf, X.O.obj.map f.op (a n).1
+      fun V f hf => ∑ n ∈ T V f hf, X.O.obj.map f.op (a n).val
     have hcomp : ∀ ⦃V : X.C⦄ (f : V ⟶ U) (hf : E.splitSieve U f) (m : ℤ) {W : X.C}
         (g : W ⟶ V), (E.e m).val (op W) * X.O.obj.map g.op (x f hf) =
-          X.O.obj.map (g ≫ f).op (a m).1 := by
+          X.O.obj.map (g ≫ f).op (a m).val := by
       intro V f hf m W g
       have hsW : E.IsSplitOn W (T V f hf) := (hT V f hf).map E g
       simp only [x, map_sum, Finset.mul_sum]
       simp_rw [← ConcreteCategory.comp_apply, ← X.O.obj.map_comp, ← op_comp]
-      have hterm : ∀ n, (E.e m).val (op W) * X.O.obj.map (g ≫ f).op (a n).1 =
-          if n = m then X.O.obj.map (g ≫ f).op (a m).1 else 0 := by
+      have hterm : ∀ n, (E.e m).val (op W) * X.O.obj.map (g ≫ f).op (a n).val =
+          if n = m then X.O.obj.map (g ≫ f).op (a m).val else 0 := by
         intro n
         have han := E.mem_corner n (a n)
         split_ifs with hnm
@@ -334,7 +334,7 @@ def productPresentation :
         rw [hcomp f₁ h₁ m g₁, hcomp f₂ h₂ m g₂, w])
     refine ⟨s, fun m => Corner.ext E ?_⟩
     refine eq_of_locally_eq (E.splitSieve_mem U) _ _ fun V f hf => ?_
-    change X.O.obj.map f.op ((E.e m).val (op U) * s) = X.O.obj.map f.op (a m).1
+    change X.O.obj.map f.op ((E.e m).val (op U) * s) = X.O.obj.map f.op (a m).val
     rw [map_mul, (E.e m).map_val, hs f hf]
     have := hcomp f hf m (𝟙 V)
     rwa [op_id, X.O.obj.map_id, ConcreteCategory.id_apply, Category.id_comp] at this
@@ -368,13 +368,13 @@ acts as the identity. -/
 abbrev cornerModuleStruct (U : X.Cᵒᵖ) :
     Module ((Stacks.SheafOfModules.Tensor.ringSheaf (E.factor n)).obj.obj U)
       (F.val.presheaf.obj U) where
-  smul c m := (ringSec (X := X) (U := U) c.1 • (m : F.val.obj U) : F.val.obj U)
+  smul c m := (ringSec (X := X) (U := U) c.val • (m : F.val.obj U) : F.val.obj U)
   one_smul m := hF U m
-  mul_smul a b m := mul_smul (ringSec (X := X) (U := U) a.1) (ringSec (X := X) (U := U) b.1)
+  mul_smul a b m := mul_smul (ringSec (X := X) (U := U) a.val) (ringSec (X := X) (U := U) b.val)
     (m : F.val.obj U)
-  smul_zero a := smul_zero (A := F.val.obj U) (ringSec (X := X) (U := U) a.1)
-  smul_add a m m' := smul_add (ringSec (X := X) (U := U) a.1) (m : F.val.obj U) m'
-  add_smul a b m := add_smul (ringSec (X := X) (U := U) a.1) (ringSec (X := X) (U := U) b.1)
+  smul_zero a := smul_zero (A := F.val.obj U) (ringSec (X := X) (U := U) a.val)
+  smul_add a m m' := smul_add (ringSec (X := X) (U := U) a.val) (m : F.val.obj U) m'
+  add_smul a b m := add_smul (ringSec (X := X) (U := U) a.val) (ringSec (X := X) (U := U) b.val)
     (m : F.val.obj U)
   zero_smul m := zero_smul _ (m : F.val.obj U)
 
@@ -382,7 +382,7 @@ abbrev cornerModuleStruct (U : X.Cᵒᵖ) :
 def factorModule : SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf (E.factor n)) :=
   letI := cornerModuleStruct hF
   { val := PresheafOfModules.ofPresheaf F.val.presheaf fun {U _V} f c m =>
-      F.val.map_smul f (ringSec (X := X) (U := U) c.1) (m : F.val.obj U)
+      F.val.map_smul f (ringSec (X := X) (U := U) c.val) (m : F.val.obj U)
     isSheaf := F.isSheaf }
 
 include hF in

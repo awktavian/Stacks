@@ -51,16 +51,12 @@ open Stacks.Cohomology.CechDerived (cechComplexNatFunctor cechComplexIntFunctor
   cechTotalAugmentation_f)
 open RingedSpaceModuleAdjunction (modulePushforward modulePullback homEquiv)
 
-attribute [local implicit_reducible] TopCat.Sheaf
 attribute [local implicit_reducible] structureSheafRing
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.sectionsPresheaf
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.cechComplexFunctorOfCover
 attribute [local implicit_reducible] Stacks.Cohomology.CechDerived.cechComplexNatFunctor
 attribute [local implicit_reducible] Stacks.Cohomology.CechDerived.cechComplexIntFunctor
 attribute [local implicit_reducible] Stacks.Cohomology.CechSheaf.sectionsTerminalFunctor
-attribute [local implicit_reducible] ComplexShape.Embedding.extendFunctor
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
 
 universe u
 

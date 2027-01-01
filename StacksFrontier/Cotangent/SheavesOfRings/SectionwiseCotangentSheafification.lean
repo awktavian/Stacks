@@ -202,6 +202,8 @@ theorem existsUnique_resolutionDerivation (n : ℕ) (M : targetModules J B)
     ∃! D : resolutionDerivations J f (op ⦋n⦌) M,
       ∀ (U : Cᵒᵖ) (p : (sectionsResolutionPresheaf J f (op ⦋n⦌)).obj U),
         D.d (((sectionsResolutionComparison J f (op ⦋n⦌)).app U).hom p) = d.d p := by
+  have := hasSheafifyAddCommGrpCat.{u, v, w} J
+  have := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   have : Presheaf.IsLocallySurjective J (𝟙 A.obj) :=
     Presheaf.isLocallySurjective_of_surjective J _ fun _ x => ⟨x, rfl⟩
   exact AlgebraicGeometry.SheafOfModules.existsUnique_derivation_extension.{max u v w} J
@@ -215,7 +217,7 @@ theorem existsUnique_resolutionDerivation (n : ℕ) (M : targetModules J B)
     ((SheafOfModules.restrictScalars (resolutionAugmentationRing J f (op ⦋n⦌))).obj M).isSheaf
     (fun {_} => d.d)
     (fun {U} x y => by
-      show d.d (x * y) =
+      change d.d (x * y) =
         (resolutionAugmentation J f (op ⦋n⦌)).hom.app U
             (((sectionsResolutionComparison J f (op ⦋n⦌)).app U).hom x) •
           (show M.val.obj U from d.d y) +
@@ -238,7 +240,7 @@ noncomputable def resolutionDerivationsEquiv (n : ℕ) (M : targetModules J B) :
     ((existsUnique_resolutionDerivation J f n M
       (restrictResolutionDerivation J f n M D)).choose_spec.2 D fun _ _ => rfl).symm
   right_inv d :=
-    PresheafOfModules.Derivation.ext (funext fun U => AddMonoidHom.ext fun p =>
+    PresheafOfModulesOfCommRing.Derivation.ext (funext fun U => AddMonoidHom.ext fun p =>
       (existsUnique_resolutionDerivation J f n M d).choose_spec.1 U p)
 
 /-! ## The sheafification of the sectionwise base-changed differentials -/
@@ -247,6 +249,8 @@ noncomputable def resolutionDerivationsEquiv (n : ℕ) (M : targetModules J B) :
 noncomputable abbrev moduleSheafification :
     PresheafOfModules.{max u v w} (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj ⥤
       targetModules J B :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   PresheafOfModules.sheafification
     (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)
 
@@ -259,7 +263,9 @@ noncomputable abbrev sheafifiedSectionwiseModules (n : ℕ) : targetModules J B 
 complex are the `A`-derivations of the presheaf `P'_n`. -/
 noncomputable def sheafifiedSectionwiseModulesHomEquiv (n : ℕ) (M : targetModules J B) :
     (sheafifiedSectionwiseModules J f n ⟶ M) ≃ sectionsResolutionDerivations J f (op ⦋n⦌) M :=
-  ((PresheafOfModules.sheafificationAdjunction
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
+  ((PresheafOfModules.sheafificationAdjunction.{max u v w}
       (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)).homEquiv
     (sectionwiseCotangentModules J f (-(n : ℤ))) M).trans
     (sectionwiseCotangentModulesHomEquiv J f n M)
@@ -271,9 +277,11 @@ theorem sheafifiedSectionwiseModulesHomEquiv_d (n : ℕ) {M N : targetModules J 
     (p : (sectionsResolutionPresheaf J f (op ⦋n⦌)).obj U) :
     (sheafifiedSectionwiseModulesHomEquiv J f n N (k ≫ h)).d p =
       h.val.app U ((sheafifiedSectionwiseModulesHomEquiv J f n M k).d p) :=
+  haveI := hasSheafifyAddCommGrpCat.{u, v, w} J
+  haveI := wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} J
   congrArg (fun φ => (φ.app U).hom (sectionwiseDifferential J f n U p))
     (Adjunction.homEquiv_naturality_right
-      (PresheafOfModules.sheafificationAdjunction
+      (PresheafOfModules.sheafificationAdjunction.{max u v w}
         (𝟙 (Stacks.SheafOfModules.Tensor.ringSheaf.{u, v, max u v w} B).obj)) k h)
 
 /-- Morphisms out of the base-changed differentials `Ω_{P_n/A} ⊗_{P_n} B` of `A ⟶ B` correspond to
@@ -300,7 +308,7 @@ theorem cotangentTermSheafifiedHomEquiv_comp (n : ℕ) {M N : targetModules J B}
   apply (sheafifiedSectionwiseModulesHomEquiv J f n N).injective
   dsimp only [cotangentTermSheafifiedHomEquiv, Equiv.trans_apply]
   rw [Equiv.apply_symm_apply]
-  refine PresheafOfModules.Derivation.ext (funext fun U => AddMonoidHom.ext fun p => ?_)
+  refine PresheafOfModulesOfCommRing.Derivation.ext (funext fun U => AddMonoidHom.ext fun p => ?_)
   rw [sheafifiedSectionwiseModulesHomEquiv_d, Equiv.apply_symm_apply]
   exact congrArg (fun D : resolutionDerivations J f (op ⦋n⦌) N =>
       D.d (((sectionsResolutionComparison J f (op ⦋n⦌)).app U).hom p))

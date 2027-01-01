@@ -150,7 +150,7 @@ a geometric point: the object is étale over `Spec K`, the spectrum of a field h
 point and the residue field of a geometric point is separably closed. -/
 theorem exists_geometricPointFiber_apply_eq (X : SmallEtale B (Spec (.of K)) hK)
     (x : (SmallEtale.toScheme B (Spec (.of K)) hK).obj X) :
-    ∃ p : (geometricPointFiber B (Spec (.of K)) hK s).obj X, p.1 default = x := by
+    ∃ p : (geometricPointFiber B (Spec (.of K)) hK s).obj X, p.val default = x := by
   have : Subsingleton ↥(B.inclusion.obj (B.obj (Spec (.of K)) hK)) :=
     inferInstanceAs (Subsingleton ↥(Spec (CommRingCat.of K)))
   obtain ⟨l, hl, hld⟩ := Scheme.exists_fac_of_etale_of_isSepClosed
@@ -169,8 +169,8 @@ theorem isConservativeFamilyOfPoints_geometricPointSitePoint :
   refine SmallEtale.mem_topology_of_jointly_surjective B _ hK fun x ↦ ?_
   obtain ⟨p, hp⟩ := exists_geometricPointFiber_apply_eq B K hK s X x
   obtain ⟨Y, g, hg, q, hq⟩ := hR p
-  refine ⟨Y, g, hg, q.1 default, ?_⟩
-  have hqp : q.1 ≫ (SmallEtale.toScheme B (Spec (.of K)) hK).map g = p.1 :=
+  refine ⟨Y, g, hg, q.val default, ?_⟩
+  have hqp : q.val ≫ (SmallEtale.toScheme B (Spec (.of K)) hK).map g = p.val :=
     congrArg Subtype.val hq
   rw [← hp, ← hqp]
   simp

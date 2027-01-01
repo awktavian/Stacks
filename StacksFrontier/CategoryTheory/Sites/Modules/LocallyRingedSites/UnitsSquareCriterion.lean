@@ -34,39 +34,39 @@ rings, which is why that is the shape the hypothesis is given.
 
 ## Main definitions
 
-* `AlgebraicGeometry.RingedTopos.unitsMapOf`: the map of units subsheaves induced by a morphism
+* `AlgebraicGeometry.RingedSite.unitsMapOf`: the map of units subsheaves induced by a morphism
   of sheaves of commutative rings.
-* `AlgebraicGeometry.RingedTopos.ReflectsUnitsObj`: reflection of units read through a functor
+* `AlgebraicGeometry.RingedSite.ReflectsUnitsObj`: reflection of units read through a functor
   to sets, with no reference to a ring structure on its values.
 
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.unitsMapOf_comp_unitsιOf`: the units square commutes.
-* `AlgebraicGeometry.RingedTopos.isPullback_map_unitsSquare`: a left exact functor to sets which
+* `AlgebraicGeometry.RingedSite.unitsMapOf_comp_unitsιOf`: the units square commutes.
+* `AlgebraicGeometry.RingedSite.isPullback_map_unitsSquare`: a left exact functor to sets which
   reflects units carries the units square to a cartesian square of sets.
-* `AlgebraicGeometry.RingedTopos.reflectsUnitsObj_of_isPullback`: conversely, if the units
+* `AlgebraicGeometry.RingedSite.reflectsUnitsObj_of_isPullback`: conversely, if the units
   square is cartesian then every left exact functor to sets reflects units.
-* `AlgebraicGeometry.RingedTopos.reflectsUnitsObj_of_comp`: reflection of units for a composite
+* `AlgebraicGeometry.RingedSite.reflectsUnitsObj_of_comp`: reflection of units for a composite
   gives reflection of units for its left factor.
-* `AlgebraicGeometry.RingedTopos.isPullback_unitsSquare_of_family`: if a family of left exact
+* `AlgebraicGeometry.RingedSite.isPullback_unitsSquare_of_family`: if a family of left exact
   functors to sets detects isomorphisms and each member reflects units, the units square is
   cartesian.
 
 ## Implementation notes
 
-`AlgebraicGeometry.RingedTopos.ReflectsUnitsObj` is stated with no ring structure on the values
+`AlgebraicGeometry.RingedSite.ReflectsUnitsObj` is stated with no ring structure on the values
 of the functor: it says that a value of `P` on the underlying sheaf of sets of `O₁` lifts
 through the units subsheaf of `O₁` as soon as its image lifts through the units subsheaf of
 `O₂`.  For a left exact `P` this is equivalent to reflection of units for the transported ring
-structures, by `AlgebraicGeometry.RingedTopos.isUnit_iff_exists_map_unitsIncl`; stating it
+structures, by `AlgebraicGeometry.RingedSite.isUnit_iff_exists_map_unitsIncl`; stating it
 without them keeps the proof below free of any ring-structure transport and keeps the statement
 usable before the transport has been identified with whatever concrete ring the application has
 in hand.
 
 The family is not required to be small, and conservativity is taken as a hypothesis in the form
 it is used — the implication from pointwise isomorphism to isomorphism — rather than as
-`CategoryTheory.GrothendieckTopology.IsConservativeFamily`, whose index type is forced into the
-universe of the sheaves of sets.
+`CategoryTheory.ObjectProperty.IsConservativeFamilyOfPoints` of the family's image, whose points
+are forced into the universe of the sheaves of sets.
 
 ## References
 
@@ -79,7 +79,7 @@ universe of the sheaves of sets.
 
 open CategoryTheory CategoryTheory.Limits
 
-namespace AlgebraicGeometry.RingedTopos
+namespace AlgebraicGeometry.RingedSite
 
 universe t w v u
 
@@ -88,7 +88,7 @@ variable {C : Type u} [Category.{v} C]
 /-- The site `(C, J)` with a chosen sheaf of commutative rings on it, read as a ringed topos.
 This is the ringed topos whose units subsheaf the square below is about. -/
 abbrev ofStructureSheaf (J : GrothendieckTopology C) (O : Sheaf J CommRingCat.{w}) :
-    RingedTopos.{v, u, w} :=
+    RingedSite.{u, v, w} :=
   { C := C, J := J, O := O }
 
 variable {J : GrothendieckTopology C}
@@ -189,7 +189,7 @@ variable (P : Sheaf J (Type w) ⥤ Type t) [PreservesFiniteLimits P] (φ : O₁ 
 /-- A left exact functor to sets carries the inclusion of a units subsheaf to an injection. -/
 theorem injective_map_unitsιOf (O : Sheaf J CommRingCat.{w}) :
     Function.Injective (P.map (unitsιOf O)) := by
-  have : Mono (unitsιOf O) := unitsι_mono (ofStructureSheaf J O)
+  have : Mono (unitsιOf O) := RingedSite.unitsSheafι_mono (ofStructureSheaf J O)
   have : Mono (P.map (unitsιOf O)) := P.map_mono _
   rwa [← CategoryTheory.mono_iff_injective]
 
@@ -235,10 +235,10 @@ omit [PreservesFiniteLimits P] in
 /-- **Reflection of units passes to a left factor.** If a functor to sets reflects units for a
 composite `φ ≫ ψ` of morphisms of sheaves of commutative rings, it reflects units for `φ`.
 
-Read through `AlgebraicGeometry.RingedTopos.isUnit_iff_exists_map_unitsIncl` this is the
+Read through `AlgebraicGeometry.RingedSite.isUnit_iff_exists_map_unitsIncl` this is the
 elementary fact that `IsLocalHom (ψ.comp φ)` implies `IsLocalHom φ`: a section whose image under
 `φ` is invertible has its image under `φ ≫ ψ` invertible too, because a ring homomorphism
-carries units to units — which here is `AlgebraicGeometry.RingedTopos.unitsMapOf ψ`.  No left
+carries units to units — which here is `AlgebraicGeometry.RingedSite.unitsMapOf ψ`.  No left
 exactness and no ring structure on the values of `P` are used.
 
 This is what makes the units square of a morphism of ringed topoi whose source has a square-zero
@@ -284,6 +284,6 @@ theorem isPullback_unitsSquare_of_family (φ : O₁ ⟶ O₂) {ι : Type*}
   · rw [asIso_hom, pullback.lift_fst]
   · rw [asIso_hom, pullback.lift_snd]
 
-end AlgebraicGeometry.RingedTopos
+end AlgebraicGeometry.RingedSite
 
 end

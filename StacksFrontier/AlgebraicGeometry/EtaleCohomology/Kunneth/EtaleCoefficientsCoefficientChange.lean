@@ -36,6 +36,14 @@ at `(Lc_X^*A, N)` is and the projection maps of the coefficient changes at `(A, 
 * [Stacks Project, Tag 0B56](https://stacks.math.columbia.edu/tag/0B56)
 -/
 
+attribute [local instance]
+  Stacks.Cohomology.hasLeftDerivedFunctor_pullbackOnHomotopy_coefficientChange
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.hasMapBifunctor_sheafTensor
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_additive
+attribute [local instance] Stacks.EtaleCohomology.EtaleCoefficients.sheafTensor_obj_additive
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -53,6 +61,12 @@ variable {Λ Λ' : Type (u + 1)} [CommRing Λ] [CommRing Λ'] (φ : Λ →+* Λ'
 
 section Hom
 
+/-- Sheafification of presheaves of commutative rings on the small model of the small étale site,
+with its universes pinned. -/
+instance (priority := high) hasSheafify_topology_coefficientChange (Z : Scheme.{u}) :
+    HasSheafify (topology Z) CommRingCat.{u + 1} :=
+  Stacks.SheafifyCommRing.hasSheafifyCommRingCat.{0, u + 1, u + 1} (topology Z)
+
 /-- **The map of constant sheaves of rings `Λ̲ ⟶ Λ̲'`** induced by `φ` on the small model of the
 small étale site of `Z`. -/
 def coefficientMap (Z : Scheme.{u}) : (ringedTopos Λ Z).O ⟶ (ringedTopos Λ' Z).O :=
@@ -68,14 +82,6 @@ abbrev coefficientHom (Z : Scheme.{u}) :
 theorem isMorphismOfSites_coefficientHom (Z : Scheme.{u}) :
     (coefficientHom φ Z).u.IsMorphismOfSites (ringedTopos Λ Z).J (ringedTopos Λ' Z).J :=
   Functor.isMorphismOfSites_id _
-
-/-- The derived pullback along a change of coefficients exists (Stacks 06YY). -/
-instance hasLeftDerivedFunctor_coefficientHom (Z : Scheme.{u}) :
-    (pullbackOnHomotopy (coefficientHom φ Z)).HasLeftDerivedFunctor
-      (HomotopyCategory.quasiIso (SheafOfModules.{u + 1}
-        (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ Z).O)) (ComplexShape.up ℤ)) :=
-  Stacks.Cohomology.DerivedPullbackOnRingedTopoi.hasLeftDerivedFunctor_pullbackOnHomotopy
-    (X := ringedTopos Λ' Z) (Y := ringedTopos Λ Z) _ (isMorphismOfSites_coefficientHom φ Z)
 
 /-- **The derived change of coefficients** `Lc_Z^* : D(Z_étale, Λ) ⥤ D(Z_étale, Λ')`. -/
 abbrev coefficientPullback (Z : Scheme.{u}) : DerivedModules Λ Z ⥤ DerivedModules Λ' Z :=
@@ -152,7 +158,7 @@ theorem fSharpCompatible_coefficientHom_square :
   unfold RingedToposSiteHom.FSharpCompatible
   rw [c₂]
   refine (Category.comp_id _).trans ?_
-  show structureMap Λ h ≫
+  change structureMap Λ h ≫
       ((baseChange h).sheafPushforwardContinuous CommRingCat.{u + 1} (topology X) (topology Y)).map
         (coefficientMap φ Y) ≫ 𝟙 _ =
     coefficientMap φ X ≫ structureMap Λ' h ≫ 𝟙 _
@@ -164,7 +170,7 @@ theorem fSharpCompatible_coefficientHom_square :
     (Opposite.op ((baseChange h).obj V.unop))
   have h₃ := toSheafify_app_comp_coefficientMap_app φ X V
   have h₄ := toSheafify_app_comp_structureMap_app Λ' h V
-  show (toSheafify (topology X) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫
+  change (toSheafify (topology X) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫
       (structureMap Λ h).hom.app V ≫ (coefficientMap φ Y).hom.app
         (Opposite.op ((baseChange h).obj V.unop)) =
     (toSheafify (topology X) ((Functor.const _).obj (CommRingCat.of Λ))).app V ≫
@@ -174,7 +180,7 @@ theorem fSharpCompatible_coefficientHom_square :
       ((Category.assoc _ _ _).trans (_ ≫= h₄)))).symm
 
 /-- The derived pullback along `h` after the change of coefficients on `Y` exists. -/
-instance hasLeftDerivedFunctor_ringedToposHom_comp_coefficientHom :
+theorem hasLeftDerivedFunctor_ringedToposHom_comp_coefficientHom :
     (pullbackOnHomotopy ((ringedToposHom Λ h).comp (coefficientHom φ Y))).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O)) (ComplexShape.up ℤ)) :=
@@ -183,8 +189,11 @@ instance hasLeftDerivedFunctor_ringedToposHom_comp_coefficientHom :
     (RingedToposSiteHom.isMorphismOfSites_comp_u _ _ (isMorphismOfSites_coefficientHom φ Y)
       (isMorphismOfSites_ringedToposHom Λ h))
 
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom_comp_coefficientHom
+
 /-- The derived pullback along the change of coefficients on `X` after `h` exists. -/
-instance hasLeftDerivedFunctor_coefficientHom_comp_ringedToposHom :
+theorem hasLeftDerivedFunctor_coefficientHom_comp_ringedToposHom :
     (pullbackOnHomotopy ((coefficientHom φ X).comp (ringedToposHom Λ' h))).HasLeftDerivedFunctor
       (HomotopyCategory.quasiIso (SheafOfModules.{u + 1}
         (Stacks.SheafOfModules.Tensor.ringSheaf (ringedTopos Λ X).O)) (ComplexShape.up ℤ)) :=
@@ -192,6 +201,9 @@ instance hasLeftDerivedFunctor_coefficientHom_comp_ringedToposHom :
     (X := ringedTopos Λ' Y) (Y := ringedTopos Λ X) _
     (RingedToposSiteHom.isMorphismOfSites_comp_u _ _ (isMorphismOfSites_ringedToposHom Λ' h)
       (isMorphismOfSites_coefficientHom φ X))
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_coefficientHom_comp_ringedToposHom
 
 /-- **Change of coefficients commutes with inverse images**, `h⁻¹ ⋙ Lc_Y^* ≅ Lc_X^* ⋙ h⁻¹`:
 Stacks 0D6D for the two factorizations of `(Y_étale, Λ̲') ⟶ (X_étale, Λ̲)`, which agree by
@@ -250,6 +262,12 @@ theorem tensorCompat_coefficientPullbackSquareIso :
   exact t₁.comp ((TensorCompat.of_eq h₂).comp t₃.symm)
 
 end Square
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_coefficientHom_comp_ringedToposHom
+
+attribute [local instance]
+  Stacks.EtaleCohomology.EtaleCoefficients.hasLeftDerivedFunctor_ringedToposHom_comp_coefficientHom
 
 section Reduction
 

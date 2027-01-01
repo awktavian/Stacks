@@ -364,7 +364,8 @@ theorem isNormal_of_singularLociMatch {S X Z : Scheme.{u}} {f : X ⟶ S} {g : Z 
     have : IsIntegrallyClosed (Z.presheaf.stalk (j w)) := IsNormal.stalk_normal _
     exact exists_isDomain_isIntegrallyClosed_of_ringEquiv ε
   · have : IsRegularLocalRing (X.presheaf.stalk x) := not_not.mp hx
-    exact ⟨(isNormalDomain_of_isRegularLocalRing _).1, (isNormalDomain_of_isRegularLocalRing _).2⟩
+    exact ⟨(isNormalDomain_of_isRegularLocalRing _).isDomain,
+        (isNormalDomain_of_isRegularLocalRing _).isIntegrallyClosed⟩
 
 /-- **An ideal principal at all points of `Z` is principal at the singular points of a scheme
 matching `Z` along the singular loci over `Spec(A)`**: at such a point the local ring is that of

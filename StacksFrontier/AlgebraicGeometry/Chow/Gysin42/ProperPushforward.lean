@@ -102,10 +102,10 @@ fibres of `g`. Those are `Stacks.Chow.ComponentRule.extendCoeff_map_apply` and
 The declarations below quantify over the two component rules `chern` and `chern'`, so they are
 statements about arbitrary rules on integral components rather than about `L` and `s`. Stacks 02TA
 is carried one step further on, in
-`StacksFrontier.AlgebraicGeometry.Chow.Gysin42.ProperPushforwardInvertible`, where both rules are the
-first Chern class of an invertible module, the morphism `g` of Remark 0B6Y is constructed and the
-Stacks 02S2 hypothesis along it is discharged, leaving the integral-component compatibility as the
-one grant.
+`StacksFrontier.AlgebraicGeometry.Chow.Gysin42.ProperPushforwardInvertible`, where both rules are
+the first Chern class of an invertible module, the morphism `g` of Remark 0B6Y is constructed and
+the Stacks 02S2 hypothesis along it is discharged, leaving the integral-component compatibility as
+the one grant.
 
 Stacks 0B79, that the degree-1 Gysin rule of a triple `(ℒ, s, i : D ⟶ X)` is a bivariant class,
 is `Stacks.Chow.gysinBivariantClass` in
@@ -199,8 +199,8 @@ def GysinCompatibleWithPushforward : Prop :=
       (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hg k
           (gysinComponentCycleAt C p' k ((Scheme.Modules.pullback f).obj L)
-            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x')).1 y =
-        pushforwardWeight C p' p f x' * (gysinComponentCycleAt C p k L s chern (f.base x')).1 y
+            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x')).val y =
+        pushforwardWeight C p' p f x' * (gysinComponentCycleAt C p k L s chern (f.base x')).val y
 
 omit [IsProper f] in
 /-- The compatibility of the Gysin component rules along `f`, restated on integral closed
@@ -213,9 +213,9 @@ theorem gysinCompatibleWithPushforward_of_components
       (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hg k
           (gysinComponentCycle C p' k ((Scheme.Modules.pullback f).obj L)
-            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' W hW hDim)).1 y =
+            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' W hW hDim)).val y =
         pushforwardWeight C p' p f (genericPointOf W hW) *
-          (gysinComponentCycleAt C p k L s chern (f.base (genericPointOf W hW))).1 y) :
+          (gysinComponentCycleAt C p k L s chern (f.base (genericPointOf W hW))).val y) :
     GysinCompatibleWithPushforward C p k L s chern p' f chern' g hg := by
   intro x' hdim y
   have hW : IsIntegral (integralComponentAt x').subscheme := isIntegral_integralComponentAt x'
@@ -253,34 +253,34 @@ theorem properPushforward_gysinRule_extendCycleGroup
     h.isProperMap.isCompact_preimage isCompact_singleton
   -- the left hand side: extending the Gysin rule of `X` over a pushforward along `f`
   have hLHS : ((gysinRule C p k L s chern).extendCycleGroup
-      (properPushforward C p' p f hf (k + 1) α)).1 y =
-      ∑ᶠ x' : X', α.1 x' * pushforwardWeight C p' p f x' *
-        (gysinComponentCycleAt C p k L s chern (f.base x')).1 y :=
+      (properPushforward C p' p f hf (k + 1) α)).val y =
+      ∑ᶠ x' : X', α.val x' * pushforwardWeight C p' p f x' *
+        (gysinComponentCycleAt C p k L s chern (f.base x')).val y :=
     (ComponentRule.extendCoeff_map_apply _ f.isSpectralMap f.isProperMap.isClosedMap _ _ y
       (hcpt f _)).trans (finsum_congr fun _ ↦ rfl)
   -- the right hand side: pushing the Gysin cycle of `X'` forward along `g`
   have hRHS : (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
       ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hg k
       ((gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
-        (AlgebraicGeometry.pullbackGlobalSections f L s) chern').extendCycleGroup α)).1 y =
-      ∑ᶠ x' : X', α.1 x' *
+        (AlgebraicGeometry.pullbackGlobalSections f L s) chern').extendCycleGroup α)).val y =
+      ∑ᶠ x' : X', α.val x' *
         (properPushforward C ((pullbackZeroScheme f L s).subschemeι ≫ p')
           ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hg k
           (gysinComponentCycleAt C p' k ((Scheme.Modules.pullback f).obj L)
-            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x')).1 y := by
+            (AlgebraicGeometry.pullbackGlobalSections f L s) chern' x')).val y := by
     rw [properPushforward_apply_eq_map,
       show ((gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
-          (AlgebraicGeometry.pullbackGlobalSections f L s) chern').extendCycleGroup α).1 =
+          (AlgebraicGeometry.pullbackGlobalSections f L s) chern').extendCycleGroup α).val =
         (gysinRule C p' k ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s) chern').toComponentRule.extendCycle
-          (pullbackZeroScheme f L s).subschemeι.continuous α.1 from rfl,
+          (pullbackZeroScheme f L s).subschemeι.continuous α.val from rfl,
       ComponentRule.map_extendCycle_apply _ _ _ _ _ (hcpt g y)]
     exact finsum_congr fun _ ↦ rfl
   rw [hLHS, hRHS]
   refine finsum_congr fun x' ↦ ?_
-  by_cases hx : α.1 x' = 0
+  by_cases hx : α.val x' = 0
   · rw [hx, zero_mul, zero_mul, zero_mul]
-  · rw [hcomp x' ((mem_cyclesOfDimension_iff_forall_point C p' (k + 1) α.1).1 α.2 x' hx) y]
+  · rw [hcomp x' ((mem_cyclesOfDimension_iff_forall_point C p' (k + 1) α.val).1 α.property x' hx) y]
     ring
 
 /-- **Stacks 02TA.** Gysin pullback through the zero scheme of a section commutes with proper
@@ -302,7 +302,7 @@ theorem gysinHomomorphism_properPushforward
         ((Stacks.Divisors.zeroScheme X L s).subschemeι ≫ p) g hg k hfac
         (gysinHomomorphism C p' k ((Scheme.Modules.pullback f).obj L)
           (AlgebraicGeometry.pullbackGlobalSections f L s) chern' α) := by
-  show QuotientAddGroup.mk ((gysinRule C p k L s chern).extendCycleGroup
+  change QuotientAddGroup.mk ((gysinRule C p k L s chern).extendCycleGroup
     (properPushforward C p' p f hf (k + 1) α)) = _
   rw [properPushforward_gysinRule_extendCycleGroup C p k L s chern p' f hf chern' g hg hcomp α]
   rfl

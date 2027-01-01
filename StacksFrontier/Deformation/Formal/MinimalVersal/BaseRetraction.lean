@@ -178,7 +178,7 @@ public theorem exists_formalObject_isoCompletionMap
           (eqToHom (completionMap_obj_level φ X n).symm)
         refine IsHomLift.of_fac q ((AdicTruncation.functor n).map baseMap)
           (appMap n) hA hB ?_
-        show (AdicTruncation.functor n).map baseMap =
+        change (AdicTruncation.functor n).map baseMap =
           eqToHom hA.symm ≫ q.map (appMap n) ≫ eqToHom hB
         dsimp only [appMap]
         calc
@@ -290,11 +290,11 @@ private theorem comp_factor_eq_id
     (hp : IsCofiberedInGroupoids p) (ξ : FormalObject p) (P : ChosenPushforwards p)
     (α : (restrictedCoyoneda ξ.base).Elements)
     (hlevel : (associatedMorphism hp ξ P).level α = 0)
-    (g : α.1 ⟶ AdicTruncation.obj ξ.base 0) [IsIso g]
+    (g : α.obj ⟶ AdicTruncation.obj ξ.base 0) [IsIso g]
     (hg : ∀ x : ξ.base,
-      (inv g).hom (Ideal.Quotient.mk (AdicTruncation.ideal ξ.base 0) x) = α.2.hom x) :
+      (inv g).hom (Ideal.Quotient.mk (AdicTruncation.ideal ξ.base 0) x) = α.val.hom x) :
     (g ≫ eqToHom (congrArg (AdicTruncation.obj ξ.base) hlevel.symm)) ≫
-        (associatedMorphism hp ξ P).factor α = 𝟙 α.1 := by
+        (associatedMorphism hp ξ P).factor α = 𝟙 α.obj := by
   have hfactor : eqToHom (congrArg (AdicTruncation.obj ξ.base) hlevel.symm) ≫
       (associatedMorphism hp ξ P).factor α = inv g := by
     refine ArtinianLocalAlgCat.hom_ext (AlgHom.ext fun x => ?_)
@@ -305,7 +305,7 @@ private theorem comp_factor_eq_id
               (Ideal.Quotient.mk _ x)) := rfl
       _ = ((associatedMorphism hp ξ P).factor α).hom (Ideal.Quotient.mk _ x) := by
         rw [adicTruncation_cast_mk ξ.base hlevel.symm x]
-      _ = α.2.hom x := DFunLike.congr_fun ((associatedMorphism hp ξ P).factor_spec α).2.2 x
+      _ = α.val.hom x := DFunLike.congr_fun ((associatedMorphism hp ξ P).factor_spec α).2.2 x
       _ = (inv g).hom (Ideal.Quotient.mk _ x) := (hg x).symm
   rw [Category.assoc, hfactor]
   exact IsIso.hom_inv_id g
@@ -317,11 +317,11 @@ private theorem isHomLift_comp_pointInclusion
     (hp : IsCofiberedInGroupoids p) (ξ : FormalObject p) (P : ChosenPushforwards p)
     (α : (restrictedCoyoneda ξ.base).Elements)
     (hlevel : (associatedMorphism hp ξ P).level α = 0)
-    {Y : F} (φ : Y ⟶ ξ.level 0) (g : α.1 ⟶ AdicTruncation.obj ξ.base 0)
+    {Y : F} (φ : Y ⟶ ξ.level 0) (g : α.obj ⟶ AdicTruncation.obj ξ.base 0)
     (hφ : p.IsHomLift g φ)
     (hbase : (g ≫ eqToHom (congrArg (AdicTruncation.obj ξ.base) hlevel.symm)) ≫
-      (associatedMorphism hp ξ P).factor α = 𝟙 α.1) :
-    p.IsHomLift (𝟙 α.1) (φ ≫ eqToHom (congrArg ξ.level hlevel.symm) ≫
+      (associatedMorphism hp ξ P).factor α = 𝟙 α.obj) :
+    p.IsHomLift (𝟙 α.obj) (φ ≫ eqToHom (congrArg ξ.level hlevel.symm) ≫
       (associatedMorphism hp ξ P).pointInclusion α) := by
   have hpin : p.IsHomLift ((associatedMorphism hp ξ P).factor α)
       ((associatedMorphism hp ξ P).pointInclusion α) := by
@@ -359,7 +359,8 @@ private noncomputable def formalLiftZeroOfSmallestDescent
   let g : B ⟶ AdicTruncation.obj ξ.base 0 := AdicTruncation.map d.inclusion.base 0
   letI : IsIso g := isIso_adicTruncation_map_zero d.inclusion.base
   let α : (restrictedCoyoneda ξ.base).Elements :=
-    ⟨B, quotientProjection ξ.base 0 ≫ artinianToComplete.map (inv g)⟩
+    (restrictedCoyoneda ξ.base).elementsMk B
+      (quotientProjection ξ.base 0 ≫ artinianToComplete.map (inv g))
   have hpow : maximalIdeal B ^ (0 + 1) = (⊥ : Ideal B) := by
     rw [Nat.zero_add, pow_one]
     exact adicTruncation_zero_maximalIdeal_eq_bot d.object.base
@@ -413,7 +414,7 @@ public theorem exists_ideal_prodAddEquiv_of_smallestDescent
     { toFun := fun x => d.inclusion.base.hom x.1 + (x.2 : ξ.base)
       map_zero' := by simp
       map_add' := fun x y => by
-        show d.inclusion.base.hom (x.1 + y.1) + ((x.2 + y.2 : I) : ξ.base) =
+        change d.inclusion.base.hom (x.1 + y.1) + ((x.2 + y.2 : I) : ξ.base) =
           (d.inclusion.base.hom x.1 + (x.2 : ξ.base)) +
             (d.inclusion.base.hom y.1 + (y.2 : ξ.base))
         rw [map_add, Submodule.coe_add]
@@ -436,9 +437,9 @@ public theorem exists_ideal_prodAddEquiv_of_smallestDescent
     · intro z
       refine ⟨(r.hom z, ⟨z - d.inclusion.base.hom (r.hom z), ?_⟩), ?_⟩
       · refine RingHom.mem_ker.mpr ?_
-        show r.hom (z - d.inclusion.base.hom (r.hom z)) = 0
+        change r.hom (z - d.inclusion.base.hom (r.hom z)) = 0
         rw [map_sub, hsection, sub_self]
-      · show d.inclusion.base.hom (r.hom z) + (z - d.inclusion.base.hom (r.hom z)) = z
+      · change d.inclusion.base.hom (r.hom z) + (z - d.inclusion.base.hom (r.hom z)) = z
         abel
   exact ⟨I, AddEquiv.ofBijective f hbij, fun _ _ => rfl⟩
 

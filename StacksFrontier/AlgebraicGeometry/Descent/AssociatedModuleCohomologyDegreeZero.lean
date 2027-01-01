@@ -125,12 +125,14 @@ namespace AlgebraicGeometry.BigFppfOver
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-- Abelian presheaves on each of the five big sites over `S` have a left exact sheafification:
-`AlgebraicGeometry.BigFppfOver.hasSheafify_baseOverTopology`, under its older name.  It stays an
-instance so that the statements below elaborate to the same terms as before. -/
+`AlgebraicGeometry.BigFppfOver.hasSheafify_baseOverTopology`, under its older name.
+
+Not a global instance: this file installs it with `attribute [local instance]`, so that the
+statements below elaborate to the same terms as before. -/
 alias hasSheafify_baseOverTopology_addCommGrpCat :=
   AlgebraicGeometry.BigFppfOver.hasSheafify_baseOverTopology
 
-attribute [instance] hasSheafify_baseOverTopology_addCommGrpCat
+attribute [local instance] hasSheafify_baseOverTopology_addCommGrpCat
 
 /-- **The restriction of `𝓕^a` to the small Zariski site of `S` is `𝓕`, as abelian sheaves.**
 

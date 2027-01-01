@@ -157,7 +157,7 @@ def inv (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Surjective f) :
         Ideal.Quotient.mk (homogeneousKer 𝒜 ℬ f).toIdeal (a : A) := by
       rw [← hay, ← descRingHom_mk 𝒜 ℬ f (a : A),
         ← descRingEquiv_apply 𝒜 ℬ f hf, RingEquiv.symm_apply_apply]
-    exact hmk ▸ mk_mem_quotientGrading _ a.2
+    exact hmk ▸ mk_mem_quotientGrading _ a.property
 
 /-- The graded inverse acts as the inverse of `descRingEquiv`. -/
 theorem inv_apply (f : 𝒜 →+*ᵍ ℬ) (hf : Function.Surjective f) (y : B) :

@@ -73,7 +73,7 @@ universe u
 
 namespace Stacks.AlgebraicGeometry.CoherentDevissage
 
-attribute [local implicit_reducible] TopCat.Sheaf AlgebraicGeometry.Scheme.Modules
+attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules
 attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules.instCategory
 attribute [local implicit_reducible] AlgebraicGeometry.Scheme.Modules.pushforward
 /-- **The test family of [Stacks, Tag 01YG] in the Noetherian induction.** Let `T` be a closed

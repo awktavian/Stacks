@@ -54,7 +54,7 @@ theorem pullbackFromSpecStalkDetectsStalk : PullbackFromSpecStalkDetectsStalk.{u
   set S := Spec (.of (X.presheaf.stalk x))
   set g := X.fromSpecStalk x
   let z : S := ⟨IsLocalRing.closedPoint (X.presheaf.stalk x),
-    (IsLocalRing.closedPoint (X.presheaf.stalk x)).2⟩
+    (IsLocalRing.closedPoint (X.presheaf.stalk x)).isPrime⟩
   -- The underlying abelian sheaf of `g^* M` has vanishing stalk at `z`, for trivial reasons.
   have hNz : IsZero ((TopCat.Presheaf.stalkFunctor Ab.{u} z).obj
       ((Scheme.Modules.toPresheaf S).obj ((Scheme.Modules.pullback g).obj M))) :=

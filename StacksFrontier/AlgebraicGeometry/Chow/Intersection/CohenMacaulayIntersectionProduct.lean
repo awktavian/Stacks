@@ -261,7 +261,7 @@ itself, every component of which has dimension `n` (Stacks 02QO). -/
 theorem relativeDimension_toNat_of_forall_deltaDimension_eq {T : Scheme.{u}}
     (q : T ⟶ Spec (.of k)) [LocallyOfFiniteType q] {n : ℤ}
     (hT : ∀ V : irreducibleComponents T, deltaDimension (fieldChowSituation k) q
-      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = n) :
+      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = n) :
     RelativeDimension q n.toNat := by
   have hcomp : ∀ V ∈ irreducibleComponents T,
       topologicalKrullDim V = (n.toNat : WithBot ℕ∞) := by
@@ -273,7 +273,7 @@ theorem relativeDimension_toNat_of_forall_deltaDimension_eq {T : Scheme.{u}}
   have hequi : TopologicalSpace.Equidimensional T := fun V hV V' hV' => by
     rw [hcomp V hV, hcomp V' hV']
   have : Subsingleton (Spec (.of k)) := by
-    show Subsingleton (PrimeSpectrum k)
+    change Subsingleton (PrimeSpectrum k)
     infer_instance
   intro s hs
   have hpre : q.base ⁻¹' {s} = (Set.univ : Set T) := by
@@ -293,7 +293,8 @@ theorem relativeDimension_toNat_of_forall_deltaDimension_eq {T : Scheme.{u}}
 theorem nonneg_of_forall_deltaDimension_eq {T : Scheme.{u}} (q : T ⟶ Spec (.of k))
     [LocallyOfFiniteType q] {n : ℤ}
     (hT : ∀ V : irreducibleComponents T, deltaDimension (fieldChowSituation k) q
-      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = n) (t : T) : 0 ≤ n := by
+      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ =
+          n) (t : T) : 0 ≤ n := by
   rw [← hT ⟨irreducibleComponent t, irreducibleComponent_mem_irreducibleComponents t⟩]
   exact relativeDimension_fieldChowSituation_nonneg k q _
 
@@ -306,25 +307,25 @@ theorem deltaDimension_irreducibleComponent_pullback {Y Z : Scheme.{u}}
     (p : Y ⟶ Spec (.of k)) [LocallyOfFiniteType p] (q : Z ⟶ Spec (.of k))
     [LocallyOfFiniteType q] {n m : ℤ}
     (hY : ∀ V : irreducibleComponents Y, deltaDimension (fieldChowSituation k) p
-      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = n)
+      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = n)
     (hZ : ∀ V : irreducibleComponents Z, deltaDimension (fieldChowSituation k) q
-      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = m)
+      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = m)
     (T : irreducibleComponents (pullback p q : Scheme.{u})) :
     deltaDimension (fieldChowSituation k) (pullback.fst p q ≫ p)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n + m := by
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n + m := by
   have hrel : RelativeDimension (pullback.snd p q) n.toNat :=
     RelativeDimension.of_isPullback (IsPullback.of_hasPullback p q)
       (relativeDimension_toNat_of_forall_deltaDimension_eq k p hY)
   obtain ⟨V, hV⟩ := exists_irreducibleComponent_map_genericPoint (pullback.snd p q) T
   have h := deltaDimension_irreducibleComponent_eq_add (fieldChowSituation k) (pullback.snd p q) q
     n.toNat hrel T V hV
-  obtain ⟨t, -⟩ := T.2.1.nonempty
+  obtain ⟨t, -⟩ := T.property.1.nonempty
   have hn := nonneg_of_forall_deltaDimension_eq k p hY ((pullback.fst p q).base t)
   have hswap : deltaDimension (fieldChowSituation k) (pullback.fst p q ≫ p)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ =
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ =
       deltaDimension (fieldChowSituation k) (pullback.snd p q ≫ q)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ := by
-    show relativeDimension _ _ _ = relativeDimension _ _ _
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ := by
+    change relativeDimension _ _ _ = relativeDimension _ _ _
     rw [pullback.condition]
   rw [hswap, h, hZ V, Int.toNat_of_nonneg hn, add_comm]
 
@@ -451,7 +452,7 @@ theorem exteriorProduct_cycleAssociatedToClosedSubscheme_subschemeι {X Y : Sche
   apply Function.locallyFinsuppWithin.ext
   intro z
   rw [exteriorProduct_apply]
-  show closedSubschemeCycleCoeff _ sX I.subschemeι r ((pullback.fst sX sY).base z) *
+  change closedSubschemeCycleCoeff _ sX I.subschemeι r ((pullback.fst sX sY).base z) *
       closedSubschemeCycleCoeff _ sY J.subschemeι m ((pullback.snd sX sY).base z) *
       exteriorProductWeight _ sX sY (r + m) ((pullback.fst sX sY).base z)
         ((pullback.snd sX sY).base z) z =
@@ -465,16 +466,16 @@ theorem exteriorProduct_cycleAssociatedToClosedSubscheme_subschemeι {X Y : Sche
     have hδ : relativeDimension (fieldChowSituation k).dimensionFunction sY
         ((pullback.snd sX sY).base z) = m :=
       (mem_cyclesOfDimension_iff_forall_point _ sY m _).1
-        (cycleAssociatedToClosedSubscheme _ sY J.subschemeι m).2 _ hy
+        (cycleAssociatedToClosedSubscheme _ sY J.subschemeι m).property _ hy
     obtain ⟨hm, hK⟩ := pointClosure_relativeDimension k sY _ m hδ
     have hIr : schemeDeltaDimension (fieldChowSituation k) (I.subschemeι ≫ sX) ≤
         ((r : ℤ) : EInt) :=
       iSup_le fun V ↦ (congrArg (fun z : ℤ ↦ (z : EInt))
         (Stacks.WeilCohomology.relativeDimension_of_mem_irreducibleComponents_of_relativeDimension
           k _ r hI _ (by
-          rw [(V.2.1.isGenericPoint_genericPoint
-            (isClosed_of_mem_irreducibleComponents _ V.2)).def]
-          exact V.2))).le
+          rw [(V.property.1.isGenericPoint_genericPoint
+            (isClosed_of_mem_irreducibleComponents _ V.property)).def]
+          exact V.property))).le
     have H := closedSubschemeCycleCoeff_product_right _ sX sY I _ m.toNat hK r hIr z
       (mem_support_vanishingIdeal_closure_self _)
     rw [hm] at H
@@ -513,7 +514,7 @@ theorem exteriorProduct_cycleAssociatedToClosedSubscheme {X Y A B : Scheme.{u}}
     (sB : B ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType sB]
     (hA : a ≫ sX = sA) (hB : b ≫ sY = sB) {n m : ℤ}
     (hAn : ∀ V : irreducibleComponents A, deltaDimension (fieldChowSituation k) sA
-      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = n)
+      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = n)
     (hBm : schemeDeltaDimension (fieldChowSituation k) sB ≤ (m : EInt)) :
     exteriorProduct (fieldChowSituation k) sX sY n m
         (cycleAssociatedToClosedSubscheme (fieldChowSituation k) sX a n)
@@ -661,9 +662,9 @@ theorem cap_fundamentalChowClass_exteriorToSelfProduct {N : ℕ}
       (pullback.diagonal sW) (diagonal_comp_selfProductStructure _ sW) N (n₁ + n₂))
     (i₁ : V₁ ⟶ W) [IsClosedImmersion i₁] (i₂ : V₂ ⟶ W) [IsClosedImmersion i₂]
     (h₁ : ∀ T : irreducibleComponents V₁, deltaDimension (fieldChowSituation k) (i₁ ≫ sW)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₁)
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₁)
     (h₂ : ∀ T : irreducibleComponents V₂, deltaDimension (fieldChowSituation k) (i₂ ≫ sW)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₂)
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₂)
     (hdim : schemeDeltaDimension (fieldChowSituation k) (pullback.fst i₁ i₂ ≫ i₁ ≫ sW) ≤
       ((n₁ + n₂ - N : ℤ) : EInt))
     (hCM : CohenMacaulayAtIntersection k sW i₁ i₂ (n₁ + n₂ - N)) :
@@ -691,7 +692,7 @@ theorem cap_fundamentalChowClass_exteriorToSelfProduct {N : ℕ}
       (diagonalPullbackIso_hom_fst_comp_assoc sW i₁ i₂ sW) ξ).symm
   refine hD _ ?_ ?_ ?_
   · intro T
-    show relativeDimension _ _ _ = _
+    change relativeDimension _ _ _ = _
     rw [exteriorToSelfProduct_comp_selfProductStructure]
     exact deltaDimension_irreducibleComponent_pullback k (i₁ ≫ sW) (i₂ ≫ sW) h₁ h₂ T
   · have hpt : ∀ ξ, relativeDimension (fieldChowSituation k).dimensionFunction
@@ -721,9 +722,9 @@ private theorem cap_fundamentalChowClass_of_eq_exteriorToSelfProduct {N : ℕ}
       (pullback.diagonal sW) (diagonal_comp_selfProductStructure _ sW) N (n₁ + n₂))
     (i₁ : V₁ ⟶ W) [IsClosedImmersion i₁] (i₂ : V₂ ⟶ W) [IsClosedImmersion i₂]
     (h₁ : ∀ T : irreducibleComponents V₁, deltaDimension (fieldChowSituation k) (i₁ ≫ sW)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₁)
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₁)
     (h₂ : ∀ T : irreducibleComponents V₂, deltaDimension (fieldChowSituation k) (i₂ ≫ sW)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₂)
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₂)
     (hdim : schemeDeltaDimension (fieldChowSituation k) (pullback.fst i₁ i₂ ≫ i₁ ≫ sW) ≤
       ((n₁ + n₂ - N : ℤ) : EInt))
     (hCM : CohenMacaulayAtIntersection k sW i₁ i₂ (n₁ + n₂ - N))
@@ -779,9 +780,9 @@ theorem selfIntersectionProduct_mk_cycleAssociatedToClosedSubscheme (N : ℕ)
     (hD : D.CapCohenMacaulayFormula (fieldChowSituation k) G sW (selfProductStructure _ sW)
       (pullback.diagonal sW) (diagonal_comp_selfProductStructure _ sW) N (n₁ + n₂))
     (h₁ : ∀ T : irreducibleComponents V₁, deltaDimension (fieldChowSituation k) (i₁ ≫ sW)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₁)
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₁)
     (h₂ : ∀ T : irreducibleComponents V₂, deltaDimension (fieldChowSituation k) (i₂ ≫ sW)
-      ⟨T, T.2.1, isClosed_of_mem_irreducibleComponents _ T.2⟩ = n₂)
+      ⟨T, T.property.1, isClosed_of_mem_irreducibleComponents _ T.property⟩ = n₂)
     (hdim : schemeDeltaDimension (fieldChowSituation k) (pullback.fst i₁ i₂ ≫ i₁ ≫ sW) ≤
       (d : EInt))
     (hCM : CohenMacaulayAtIntersection k sW i₁ i₂ d) :
@@ -905,13 +906,14 @@ theorem deltaDimension_eq_of_isIntegral {T : Scheme.{u}} [IsIntegral T] (q : T �
     [LocallyOfFiniteType q] {e : ℕ} (hT : topologicalKrullDim T = (e : WithBot ℕ∞))
     (V : irreducibleComponents T) :
     deltaDimension (fieldChowSituation k) q
-      ⟨V, V.2.1, isClosed_of_mem_irreducibleComponents _ V.2⟩ = e := by
+      ⟨V, V.property.1, isClosed_of_mem_irreducibleComponents _ V.property⟩ = e := by
   have hV : (V : Set T) = Set.univ :=
-    V.2.eq_of_le (IrreducibleSpace.isIrreducible_univ T) (Set.subset_univ _)
-  have hgen : V.2.1.genericPoint = genericPoint T :=
-    (V.2.1.isGenericPoint_genericPoint (isClosed_of_mem_irreducibleComponents _ V.2)).eq
+    V.property.eq_of_le (IrreducibleSpace.isIrreducible_univ T) (Set.subset_univ _)
+  have hgen : V.property.1.genericPoint = genericPoint T :=
+    (V.property.1.isGenericPoint_genericPoint
+        (isClosed_of_mem_irreducibleComponents _ V.property)).eq
       (by rw [hV]; exact genericPoint_spec T)
-  show relativeDimension _ q V.2.1.genericPoint = _
+  change relativeDimension _ q V.property.1.genericPoint = _
   rw [hgen]
   exact relativeDimension_genericPoint_eq_of_topologicalKrullDim_eq k q hT
 
@@ -940,7 +942,6 @@ theorem selfIntersectionProduct_mk_of_cohenMacaulayAtIntersection
     (p : X ⟶ (fieldChowSituation k).S) [LocallyOfFiniteType p] [Smooth p]
     [IsIntegral X] (i : Y ⟶ X) [IsClosedImmersion i] [IsIntegral Y] (j : Z ⟶ X)
     [IsClosedImmersion j] [IsIntegral Z] (dX dY dZ : ℕ) (d : ℤ)
-    (hXdim : topologicalKrullDim X = (dX : WithBot ℕ∞))
     (hYdim : topologicalKrullDim Y = (dY : WithBot ℕ∞))
     (hZdim : topologicalKrullDim Z = (dZ : WithBot ℕ∞)) (hd : (dY : ℤ) + dZ - dX = d)
     (D : BivariantClass (fieldChowSituation k) G p (selfProductStructure _ p)
@@ -962,20 +963,20 @@ theorem selfIntersectionProduct_mk_of_cohenMacaulayAtIntersection
     hD (deltaDimension_eq_of_isIntegral k (i ≫ p) hYdim)
     (deltaDimension_eq_of_isIntegral k (j ≫ p) hZdim) ?_ hCM
   refine iSup_le fun V ↦ WithBotTop.coe_le_coe.mpr ?_
-  have h := topologicalKrullDim_irreducibleComponent_eq k (pullback.fst i j ≫ i ≫ p) V.2
+  have h := topologicalKrullDim_irreducibleComponent_eq k (pullback.fst i j ≫ i ≫ p) V.property
   have hle := (h ▸ topologicalKrullDim_subspace_le _ (V : Set ↑(pullback i j)) :
     (((relativeDimension (fieldChowSituation k).dimensionFunction (pullback.fst i j ≫ i ≫ p)
-      V.2.1.genericPoint).toNat : ℕ) : WithBot ℕ∞) ≤ topologicalKrullDim ↑(pullback i j))
+      V.property.1.genericPoint).toNat : ℕ) : WithBot ℕ∞) ≤ topologicalKrullDim ↑(pullback i j))
   have hsum : (((relativeDimension (fieldChowSituation k).dimensionFunction
-      (pullback.fst i j ≫ i ≫ p) V.2.1.genericPoint).toNat + dX : ℕ) : WithBot ℕ∞) ≤
+      (pullback.fst i j ≫ i ≫ p) V.property.1.genericPoint).toNat + dX : ℕ) : WithBot ℕ∞) ≤
       ((dY + dZ : ℕ) : WithBot ℕ∞) := by
     push_cast
     exact (add_le_add hle le_rfl).trans hIntDim
   have h0 := relativeDimension_fieldChowSituation_nonneg k (pullback.fst i j ≫ i ≫ p)
-    V.2.1.genericPoint
-  show relativeDimension _ _ V.2.1.genericPoint ≤ d
+    V.property.1.genericPoint
+  change relativeDimension _ _ V.property.1.genericPoint ≤ d
   have : (relativeDimension (fieldChowSituation k).dimensionFunction (pullback.fst i j ≫ i ≫ p)
-      V.2.1.genericPoint).toNat + dX ≤ dY + dZ := by exact_mod_cast hsum
+      V.property.1.genericPoint).toNat + dX ≤ dY + dZ := by exact_mod_cast hsum
   omega
 
 /-- An integral scheme of dimension `dX` locally of finite type over `k` has relative dimension
@@ -1054,7 +1055,7 @@ theorem selfIntersectionProduct_diagonalGysinClass_mk_of_cohenMacaulayAtIntersec
             (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p j dZ))) =
       QuotientAddGroup.mk (cycleAssociatedToClosedSubscheme (fieldChowSituation k) p
         (pullback.fst i j ≫ i) d) :=
-  selfIntersectionProduct_mk_of_cohenMacaulayAtIntersection k _ p i j dX dY dZ d hXdim hYdim
+  selfIntersectionProduct_mk_of_cohenMacaulayAtIntersection k _ p i j dX dY dZ d hYdim
     hZdim hd _ (diagonalGysinClassOverField_capCohenMacaulayFormula k p _ _) hIntDim hCM
 
 end Source

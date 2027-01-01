@@ -38,6 +38,10 @@ cup powers of the image of `γ₁(L)` in `H²(X, Ω¹[-1])`, which is the Hodge 
 * [Stacks Project, Section 0FM7](https://stacks.math.columbia.edu/tag/0FM7)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits ComplexShape Opposite TopologicalSpace
@@ -46,8 +50,7 @@ open Stacks.Cech.Hypercohomology
 
 universe u
 
-attribute [local implicit_reducible] TopCat.Sheaf CategoryTheory.sheafCompose
-  Stacks.SheafOfModules.Tensor.ringSheaf
+attribute [local implicit_reducible] Stacks.SheafOfModules.Tensor.ringSheaf
 
 namespace AlgebraicGeometry.SheafOfModules
 
@@ -156,6 +159,7 @@ theorem hypercohomologyMap_ιTruncPlus_filteredChernPow (i : ℕ) :
     exact cup_natural A _ _ _ _ _ _ _ _ _
       (pairingHom_ιTruncPlus (deRhamCechPairing B D) (k : ℤ) 1) _ _ _ _ _ _
 
+omit [∀ x : X, IsLocalRing (X.presheaf.stalk x)] in
 include hT in
 /-- Čech cohomology computes the cohomology of a term of the de Rham complex placed in any
 degree. -/

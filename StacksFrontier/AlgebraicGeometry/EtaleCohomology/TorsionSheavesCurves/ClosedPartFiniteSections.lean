@@ -62,6 +62,10 @@ many, and there are finitely many `x`. No hypothesis on `i` is needed beyond fin
 * [Stacks Project, Tag 03Q1](https://stacks.math.columbia.edu/tag/03Q1)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -119,7 +123,7 @@ public theorem finite_etaleStalk_of_isConstructibleAbelianSheaf (X : B.Scheme)
     (F : Sheaf (SmallEtale.topology B X.obj X.property) AddCommGrpCat.{max (u + 1) v})
     (hF : IsConstructibleAbelianSheaf B X F) (t : GeometricPoint X.obj) :
     Finite ↑(etaleStalk B X.obj X.property t F.obj) := by
-  obtain ⟨U, hU⟩ : ∃ U : X.obj.affineOpens, t.hom default ∈ (U.1 : Set X.obj) := by
+  obtain ⟨U, hU⟩ : ∃ U : X.obj.affineOpens, t.hom default ∈ (U.val : Set X.obj) := by
     have h : t.hom default ∈ (⊤ : X.obj.Opens) := trivial
     rw [← iSup_affineOpens_eq_top X.obj] at h
     exact TopologicalSpace.Opens.mem_iSup.mp h
@@ -131,7 +135,7 @@ public theorem finite_etaleStalk_of_isConstructibleAbelianSheaf (X : B.Scheme)
     exact Set.mem_iUnion.mp hx
   set t' := GeometricPoint.ofPoint (s.piece i).obj z
   have hbase : (t'.map (B.inclusion.map (s.inclusion i))).hom default = t.hom default := by
-    show (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
+    change (B.inclusion.map (s.inclusion i)).base (t'.hom default) = t.hom default
     rw [show t'.hom default = z from GeometricPoint.ofPoint_liesOver (s.piece i).obj z]
     exact hz
   have := finite_etaleStalk_of_isFiniteLocallyConstant.{u, v} B (s.piece i).obj

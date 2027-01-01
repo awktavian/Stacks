@@ -49,15 +49,16 @@ terminal object of the small étale site, and those of a coherent module are fin
 * [Stacks Project, Tag 0CTM](https://stacks.math.columbia.edu/tag/0CTM)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.modulePushforward_additive
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite Stacks.Cohomology.SiteModules
 
 universe u
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 namespace AlgebraicGeometry.Space
 
@@ -72,12 +73,14 @@ variable (T) in
 /-- Global sections of an `𝒪_T`-module, read as `Γ(T, 𝒪_T)`-modules on the model of the small
 étale site. -/
 abbrev terminalGlobalSections :
-    Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2 ⥤ ModuleCat.{u} (baseRing B S hS T) :=
+    Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property ⥤ ModuleCat.{u} (baseRing B
+        S hS T) :=
   baseRingGlobalSectionsModule B S hS (schemeSpace T) (baseRingHomOfMap (𝟙 (schemeSpace T)))
 
 /-- A global section of an `𝒪_T`-module is its value at the identity chart of `T`, the unit
 function being sent along the corresponding morphism `𝒪_T ⟶ M`. -/
-def terminalChartSectionsEquiv (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2) :
+def terminalChartSectionsEquiv (M : Modules.{u, u} B S hS (schemeSpace T).obj
+    (schemeSpace T).property) :
     (terminalGlobalSections B S hS T).obj M ≃ M.val.obj (op (idEtaleChart B S hS T)) :=
   (modelSectionsHomEquiv B S hS (schemeSpace T) (baseRingHomOfMap (𝟙 (schemeSpace T))) M).trans
     ((SheafOfModules.unitHomEquiv M).trans
@@ -87,17 +90,18 @@ def terminalChartSectionsEquiv (M : Modules.{u, u} B S hS (schemeSpace T).1 (sch
 /-- `terminalChartSectionsEquiv` sends a global section to the value at the unit function of the
 corresponding morphism `𝒪_T ⟶ M` over the identity chart. -/
 theorem terminalChartSectionsEquiv_apply
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
     (s : (terminalGlobalSections B S hS T).obj M) :
     terminalChartSectionsEquiv B S hS M s =
       (modelSectionsHomEquiv B S hS (schemeSpace T) (baseRingHomOfMap (𝟙 (schemeSpace T))) M
         s).val.app (op (idEtaleChart B S hS T))
-          (1 : chartRing B S hS (schemeSpace T).1 (schemeSpace T).2 (idEtaleChart B S hS T)) :=
+          (1 : chartRing B S hS (schemeSpace T).obj (schemeSpace T).property
+              (idEtaleChart B S hS T)) :=
   rfl
 
 /-- `terminalChartSectionsEquiv` is additive. -/
 theorem terminalChartSectionsEquiv_add
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
     (s t : (terminalGlobalSections B S hS T).obj M) :
     terminalChartSectionsEquiv B S hS M (s + t) =
       terminalChartSectionsEquiv B S hS M s + terminalChartSectionsEquiv B S hS M t := by
@@ -111,7 +115,8 @@ def terminalChartSectionsIso :
     terminalGlobalSections B S hS T ⋙
         forget₂ (ModuleCat.{u} (baseRing B S hS T)) AddCommGrpCat.{u} ≅
       Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-        (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2) (idEtaleChart B S hS T) :=
+        (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property) (idEtaleChart B
+            S hS T) :=
   NatIso.ofComponents
     (fun M => (AddEquiv.mk (terminalChartSectionsEquiv B S hS M)
       (terminalChartSectionsEquiv_add B S hS M)).toAddCommGrpIso)
@@ -134,22 +139,22 @@ variable (T) in
 /-- The ring map `Γ(T, 𝒪_T) ⟶ 𝒪_T(T)` to the functions at the identity chart: the pullback of
 global functions along the identity of `T`. It is the identity. -/
 def terminalChartRingHom :
-    baseRing B S hS T →+* chartRing B S hS (schemeSpace T).1 (schemeSpace T).2
+    baseRing B S hS T →+* chartRing B S hS (schemeSpace T).obj (schemeSpace T).property
       (idEtaleChart B S hS T) where
-  toFun r := (globalFunctionsOfMap (𝟙 (schemeSpace T)) r).1 (op (idEtaleChart B S hS T))
-  map_one' := congrArg (fun a => a.1 (op (idEtaleChart B S hS T)))
+  toFun r := (globalFunctionsOfMap (𝟙 (schemeSpace T)) r).val (op (idEtaleChart B S hS T))
+  map_one' := congrArg (fun a => a.val (op (idEtaleChart B S hS T)))
     (map_one (globalFunctionsOfMap (𝟙 (schemeSpace T))))
-  map_mul' r s := congrArg (fun a => a.1 (op (idEtaleChart B S hS T)))
+  map_mul' r s := congrArg (fun a => a.val (op (idEtaleChart B S hS T)))
     (map_mul (globalFunctionsOfMap (𝟙 (schemeSpace T))) r s)
-  map_zero' := congrArg (fun a => a.1 (op (idEtaleChart B S hS T)))
+  map_zero' := congrArg (fun a => a.val (op (idEtaleChart B S hS T)))
     (map_zero (globalFunctionsOfMap (𝟙 (schemeSpace T))))
-  map_add' r s := congrArg (fun a => a.1 (op (idEtaleChart B S hS T)))
+  map_add' r s := congrArg (fun a => a.val (op (idEtaleChart B S hS T)))
     (map_add (globalFunctionsOfMap (𝟙 (schemeSpace T))) r s)
 
 /-- `terminalChartRingHom` is the identity of `Γ(T, 𝒪_T)`. -/
 theorem terminalChartRingHom_apply (r : baseRing B S hS T) :
     terminalChartRingHom B S hS T r = r := by
-  show (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
+  change (Scheme.Γ.map ((BigFppfOver.toScheme B S hS).map
     (chartToBaseOfMap (𝟙 (schemeSpace T)) (idEtaleChart B S hS T))).op).hom r = r
   have h2 : (BigFppfOver.toScheme B S hS).map
       (chartToBaseOfMap (𝟙 (schemeSpace T)) (idEtaleChart B S hS T)) = 𝟙 _ :=
@@ -164,24 +169,25 @@ theorem surjective_terminalChartRingHom : Function.Surjective (terminalChartRing
 
 /-- Multiplication by a global function `a`, followed by `g : 𝒪_X ⟶ M`, sends the unit function
 at a chart `W` to `a(W)` times the value of `g` there. -/
-theorem unitModuleMul_comp_val_app_one (a : GlobalFunctionRing (structureSheaf B S hS X.1 X.2))
-    {M : Modules.{u, u} B S hS X.1 X.2} (g : unitModule B S hS X.2 ⟶ M)
-    (W : SmallEtale B S hS X.1) :
-    (unitModuleMul B S hS X a ≫ g).val.app (op W) (1 : chartRing B S hS X.1 X.2 W) =
-      (show chartRing B S hS X.1 X.2 W from a.1 (op W)) •
-        g.val.app (op W) (1 : chartRing B S hS X.1 X.2 W) := by
-  show (g.val.app (op W)).hom ((unitModuleMul B S hS X a).val.app (op W)
-    (1 : chartRing B S hS X.1 X.2 W)) = _
+theorem unitModuleMul_comp_val_app_one (a : GlobalFunctionRing
+    (structureSheaf B S hS X.obj X.property))
+    {M : Modules.{u, u} B S hS X.obj X.property} (g : unitModule B S hS X.property ⟶ M)
+    (W : SmallEtale B S hS X.obj) :
+    (unitModuleMul B S hS X a ≫ g).val.app (op W) (1 : chartRing B S hS X.obj X.property W) =
+      (show chartRing B S hS X.obj X.property W from a.val (op W)) •
+        g.val.app (op W) (1 : chartRing B S hS X.obj X.property W) := by
+  change (g.val.app (op W)).hom ((unitModuleMul B S hS X a).val.app (op W)
+    (1 : chartRing B S hS X.obj X.property W)) = _
   rw [unitModuleMul_val_app_one]
   refine (congrArg (g.val.app (op W)).hom (mul_one
-    (show chartRing B S hS X.1 X.2 W from a.1 (op W))).symm).trans ?_
+    (show chartRing B S hS X.obj X.property W from a.val (op W))).symm).trans ?_
   exact (g.val.app (op W)).hom.map_smul _ _
 
 /-- **Global sections on `T` are the sections over the identity chart**, semilinearly along
 `Γ(T, 𝒪_T) ⟶ 𝒪_T(T)`: multiplication by `r` is precomposition with multiplication by `r` on
 `𝒪_T`, which at the identity chart is multiplication by `r`. -/
 def terminalChartSectionsSemilinearMap
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2) :
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property) :
     (terminalGlobalSections B S hS T).obj M →ₛₗ[terminalChartRingHom B S hS T]
       M.val.obj (op (idEtaleChart B S hS T)) where
   toFun := terminalChartSectionsEquiv B S hS M
@@ -193,15 +199,15 @@ def terminalChartSectionsSemilinearMap
 
 /-- `terminalChartSectionsSemilinearMap` is bijective. -/
 theorem bijective_terminalChartSectionsSemilinearMap
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2) :
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property) :
     Function.Bijective (terminalChartSectionsSemilinearMap B S hS M) :=
   (terminalChartSectionsEquiv B S hS M).bijective
 
 /-- **Global sections on `T` of a module are finite over `Γ(T, 𝒪_T)`** as soon as its sections
 over the identity chart are finite over the functions there. -/
 theorem moduleFinite_terminalGlobalSections
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
-    (hM : Module.Finite (chartRing B S hS (schemeSpace T).1 (schemeSpace T).2
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
+    (hM : Module.Finite (chartRing B S hS (schemeSpace T).obj (schemeSpace T).property
       (idEtaleChart B S hS T)) (M.val.obj (op (idEtaleChart B S hS T)))) :
     Module.Finite (baseRing B S hS T) ((terminalGlobalSections B S hS T).obj M) := by
   have : RingHomSurjective (terminalChartRingHom B S hS T) :=
@@ -213,10 +219,10 @@ theorem moduleFinite_terminalGlobalSections
 sections over the identity chart: the two agree as abelian groups, and forgetting the module
 structure is exact and detects zero objects. -/
 theorem isZero_rightDerived_terminalGlobalSections
-    [EnoughInjectives (Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)]
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2) (p : ℕ)
+    [EnoughInjectives (Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)]
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property) (p : ℕ)
     (h : IsZero (((Stacks.Cohomology.SiteInverseLimits.sectionsFunctor
-      (smallEtaleRingedSite B S hS (schemeSpace T).1 (schemeSpace T).2)
+      (smallEtaleRingedSite B S hS (schemeSpace T).obj (schemeSpace T).property)
         (idEtaleChart B S hS T)).rightDerived p).obj M)) :
     IsZero (((terminalGlobalSections B S hS T).rightDerived p).obj M) := by
   let e := terminalChartSectionsIso B S hS (T := T)
@@ -249,9 +255,9 @@ section Acyclic
 functors on quasi-coherent modules. -/
 theorem acyclic_terminalGlobalSections_of_isQuasicoherentOnSite
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T))
-    (M : Modules.{u, u} B S hS (schemeSpace T).1 (schemeSpace T).2)
+    (M : Modules.{u, u} B S hS (schemeSpace T).obj (schemeSpace T).property)
     (hM : M.IsQuasicoherentOnSite) :
-    have := enoughInjectives_modules B S hS (schemeSpace T).1 (schemeSpace T).2
+    have := enoughInjectives_modules B S hS (schemeSpace T).obj (schemeSpace T).property
     Stacks.RightDerivedComp.acyclic (terminalGlobalSections B S hS T) M := by
   intro _ p hp
   exact @isZero_rightDerived_terminalGlobalSections B S hS T
@@ -263,8 +269,8 @@ theorem acyclic_terminalGlobalSections_of_isQuasicoherentOnSite
 `R`-modules** (Stacks 072Z): its underlying abelian sheaf is totally acyclic, so it has no higher
 cohomology over the identity chart. -/
 theorem acyclic_terminalGlobalSections_modulePushforward_of_injective (f : X ⟶ schemeSpace T)
-    (I : Modules.{u, u} B S hS X.1 X.2) (hI : Injective I) :
-    have := enoughInjectives_modules B S hS (schemeSpace T).1 (schemeSpace T).2
+    (I : Modules.{u, u} B S hS X.obj X.property) (hI : Injective I) :
+    have := enoughInjectives_modules B S hS (schemeSpace T).obj (schemeSpace T).property
     Stacks.RightDerivedComp.acyclic (terminalGlobalSections B S hS T)
       ((modulePushforward B S hS f).obj I) := by
   intro _ p hp
@@ -292,11 +298,11 @@ theorem acyclic_terminalGlobalSections_modulePushforward_of_injective (f : X ⟶
     (idEtaleChart B S hS T) p hp
   obtain ⟨e⟩ := Stacks.Cohomology.rightDerived_comp_iso_of_preservesHomology
     (SheafOfModules.evaluation
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).1
-        (schemeSpace T).2).O)) (op (idEtaleChart B S hS T)))
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).obj
+        (schemeSpace T).property).O)) (op (idEtaleChart B S hS T)))
     (forget₂ (ModuleCat.{u, u}
-      (((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).1
-        (schemeSpace T).2).O)).obj.obj (op (idEtaleChart B S hS T)))) AddCommGrpCat.{u}) p
+      (((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace T).obj
+        (schemeSpace T).property).O)).obj.obj (op (idEtaleChart B S hS T)))) AddCommGrpCat.{u}) p
     ((modulePushforward B S hS f).obj I)
   exact (@AddCommGrpCat.isZero_of_subsingleton _ (ModuleCat.isZero_iff_subsingleton.1 h0)).of_iso
     e.symm
@@ -313,18 +319,18 @@ for global sections on `T`, then `Rⁿ(Γ(T, f_* −))(𝓕) = Γ(T, Rⁿf_*𝓕
 injective resolution of `𝓕` is a complex of acyclic objects (Stacks 072Z) whose cohomology is the
 higher direct images. -/
 def rightDerivedPushforwardTerminalGlobalSectionsIso (f : X ⟶ schemeSpace T)
-    (F : Modules.{u, u} B S hS X.1 X.2)
+    (F : Modules.{u, u} B S hS X.obj X.property)
     (hcoh : ∀ q : ℕ,
-      have := hasInjectiveResolutions_modules B S hS X.1 X.2
-      have := enoughInjectives_modules B S hS (schemeSpace T).1 (schemeSpace T).2
+      have := hasInjectiveResolutions_modules B S hS X.obj X.property
+      have := enoughInjectives_modules B S hS (schemeSpace T).obj (schemeSpace T).property
       Stacks.RightDerivedComp.acyclic (terminalGlobalSections B S hS T)
         (((modulePushforward B S hS f).rightDerived q).obj F)) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     ((modulePushforward B S hS f ⋙ terminalGlobalSections B S hS T).rightDerived n).obj F ≅
       (terminalGlobalSections B S hS T).obj (((modulePushforward B S hS f).rightDerived n).obj F) :=
-  have := enoughInjectives_modules B S hS X.1 X.2
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS (schemeSpace T).1 (schemeSpace T).2
+  have := enoughInjectives_modules B S hS X.obj X.property
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS (schemeSpace T).obj (schemeSpace T).property
   have := (baseRingTensorModuleAdjunction B S hS (schemeSpace T)
     (baseRingHomOfMap (𝟙 (schemeSpace T)))).isRightAdjoint
   (injectiveResolution F).isoRightDerivedObj
@@ -344,7 +350,7 @@ def rightDerivedPushforwardTerminalGlobalSectionsIso (f : X ⟶ schemeSpace T)
 algebraic space through its étale charts. -/
 theorem hasEtaleLocalProperty_isLocallyNoetherian_schemeSpace
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) [IsNoetherianRing (baseRing B S hS T)] :
-    HasEtaleLocalProperty B S hS (schemeSpace T).1
+    HasEtaleLocalProperty B S hS (schemeSpace T).obj
       (fun V : Scheme.{u} ↦ IsLocallyNoetherian V) := by
   have hTN : IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj T) := by
     have : IsNoetherianRing Γ((BigFppfOver.toScheme B S hS).obj T, ⊤) :=
@@ -366,15 +372,16 @@ coherent module on `T` are its sections over the affine identity chart, which ar
 theorem moduleFinite_rightDerived_baseRingGlobalSectionsModule_of_isProper
     (hT : IsAffine ((BigFppfOver.toScheme B S hS).obj T)) [IsNoetherianRing (baseRing B S hS T)]
     (f : X ⟶ schemeSpace T) (hf : IsProper B S hS f.hom)
-    (F : Modules.{u, u} B S hS X.1 X.2) (hF : IsCoherent B S hS X.1 X.2 F) (n : ℕ) :
-    have := hasInjectiveResolutions_modules B S hS X.1 X.2
+    (F : Modules.{u, u} B S hS X.obj X.property) (hF : IsCoherent B S hS X.obj X.property
+        F) (n : ℕ) :
+    have := hasInjectiveResolutions_modules B S hS X.obj X.property
     Module.Finite (baseRing B S hS T)
       (((baseRingGlobalSectionsModule B S hS X (baseRingHomOfMap f)).rightDerived n).obj F) := by
-  have := hasInjectiveResolutions_modules B S hS X.1 X.2
-  have := enoughInjectives_modules B S hS (schemeSpace T).1 (schemeSpace T).2
+  have := hasInjectiveResolutions_modules B S hS X.obj X.property
+  have := enoughInjectives_modules B S hS (schemeSpace T).obj (schemeSpace T).property
   have := modulePushforward_additive B S hS f
   have hY := hasEtaleLocalProperty_isLocallyNoetherian_schemeSpace B S hS hT
-  have hcohR : ∀ q, IsCoherent B S hS (schemeSpace T).1 (schemeSpace T).2
+  have hcohR : ∀ q, IsCoherent B S hS (schemeSpace T).obj (schemeSpace T).property
       (((modulePushforward B S hS f).rightDerived q).obj F) :=
     fun q => isCoherent_rightDerived_of_isProper B S hS f hf hY F hF q
   have e :=

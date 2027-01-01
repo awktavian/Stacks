@@ -160,7 +160,7 @@ theorem cycleClassPushforward : T.toWeilData.CycleClassPushforward T.perfectPair
     toWeilData_pairingTw, toWeilData_pairingTw, twistCoord_pullTw, coe_pullDeg,
     coe_twistCoord_cycleClass, coe_twistCoord_cycleClass]
   exact T.extTraceUntw_mul_extCycleClassUntw_pushforward f hX hY p q h α _
-    (T.twCoord Y (2 * d - 2 * p) (d - p) b).2
+    (T.twCoord Y (2 * d - 2 * p) (d - p) b).property
 
 /-- **Axiom (C), compatibility with cycle classes**, for the extension. -/
 theorem cycleClassAxiom : T.toWeilData.CycleClassAxiom T.perfectPairing :=

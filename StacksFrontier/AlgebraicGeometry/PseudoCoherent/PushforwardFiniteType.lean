@@ -87,7 +87,8 @@ public theorem isLocallySurjective_c {Z X : Scheme.{u}} (i : Z ⟶ X) [IsClosedI
   have h : TopCat.Presheaf.IsLocallySurjective i.toLRSHom.c := by
     rw [TopCat.Presheaf.isLocallySurjective_iff]
     intro U t x hx
-    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ := X.isBasis_affineOpens.exists_subset_of_mem_open hx U.2
+    obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVU⟩ :=
+      X.isBasis_affineOpens.exists_subset_of_mem_open hx U.is_open'
     exact ⟨V, hVU, i.app_surjective V hV _, hxV⟩
   exact h
 

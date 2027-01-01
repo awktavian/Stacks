@@ -94,13 +94,13 @@ lemma sieve_transfer (p : 𝒳 ⥤ 𝒞) [p.IsFibered] {J : GrothendieckTopology
   let I : Type (max u₂ v₂) :=
     Σ c : 𝒳, { h : c ⟶ a // p.IsStronglyCartesian (p.map h) h ∧ R.arrows (p.map h) }
   let Y' : I → 𝒳 := fun i => i.1
-  let g : ∀ i, Y' i ⟶ a := fun i => i.2.1
-  have hgc : ∀ i, p.IsStronglyCartesian (p.map (g i)) (g i) := fun i => i.2.2.1
+  let g : ∀ i, Y' i ⟶ a := fun i => i.2.val
+  have hgc : ∀ i, p.IsStronglyCartesian (p.map (g i)) (g i) := fun i => i.2.property.1
   have himg : Sieve.ofArrows (fun i => p.obj (Y' i)) (fun i => p.map (g i)) = R := by
     apply le_antisymm
     · rw [Sieve.generate_le_iff]
       rintro W u ⟨i⟩
-      exact i.2.2.2
+      exact i.2.property.2
     · intro V f hf
       obtain ⟨c, h, _, _⟩ := exists_isStronglyCartesian_isHomLift p f
       obtain rfl : p.obj c = V := IsHomLift.domain_eq p f h
@@ -109,7 +109,7 @@ lemma sieve_transfer (p : 𝒳 ⥤ 𝒞) [p.IsFibered] {J : GrothendieckTopology
   refine J𝒳.superset_covering ?_ ((hJ𝒳 Y' g hgc).2 (by rwa [himg]))
   rw [Sieve.generate_le_iff]
   rintro W u ⟨i⟩
-  exact i.2.2.2
+  exact i.2.property.2
 
 /-- For `a` over `V` and `R` a `J`-covering sieve of `V`, the sieve of morphisms of `𝒳` into `a`
 whose image lies in `R` is `J𝒳`-covering. -/

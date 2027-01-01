@@ -167,8 +167,8 @@ theorem isFinite_subschemeι_comp_snd
   classical
   choose V hV hVfin using fun y : {y : ↥X // IsClosed ({y} : Set ↥X)} =>
     exists_isFinite_morphismRestrict_of_finite_preimage_singleton
-      ((Scheme.Modules.annihilatorIdeal 𝒦).subschemeι ≫ Limits.pullback.snd f f) y.1
-      (finite_preimage_singleton_subschemeι_comp_snd f K hΦ 𝒦 eK y.2)
+      ((Scheme.Modules.annihilatorIdeal 𝒦).subschemeι ≫ Limits.pullback.snd f f) y.val
+      (finite_preimage_singleton_subschemeι_comp_snd f K hΦ 𝒦 eK y.property)
   have hloc : IsZariskiLocalAtTarget (@IsFinite) :=
     Morphisms.isFinite_isZariskiLocalAtTarget
   refine IsZariskiLocalAtTarget.of_iSup_eq_top V ?_ hVfin

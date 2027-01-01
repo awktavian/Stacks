@@ -67,8 +67,8 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 section Trans
 
-variable {X X' C C₀ C₁ : AlgebraicSpaces B S hS} (ν : X' ⟶ X) (V : SmallEtale B S hS X.1)
-  (W : SmallEtale B S hS X'.1)
+variable {X X' C C₀ C₁ : AlgebraicSpaces B S hS} (ν : X' ⟶ X) (V : SmallEtale B S hS X.obj)
+  (W : SmallEtale B S hS X'.obj)
   (θ : (SpacesEtale.toSpaces B S hS X').obj ((comparisonFunctor B S hS X').obj W) ≅
     chartBaseChangeSpace B S hS ν V)
   (hθ : θ.hom ≫ chartBaseChangeInclusion B S hS ν V = chartToSpace B S hS X' W)
@@ -157,12 +157,13 @@ abbrev kernelPairSndOverMk : Over.mk (kernelPairOver g).hom ⟶ Over.mk g :=
 /-- On sections over `V`, the morphism `𝒜 ≅ ν_* 𝒪_{X'} ⟶ g_* 𝒪_Y` attached to `π : Y ⟶ X'` is the
 inclusion of `𝒜`. -/
 theorem pushforwardAlgebraMap_kernelPairSpecπOver_apply (hg : IsProper B S hS g.hom)
-    (V : SmallEtale B S hS X.1)
+    (V : SmallEtale B S hS X.obj)
     (r : (pushforwardAlgebra B S hS (kernelPairSpec hg).obj).right.obj.obj (op V)) :
     ((pushforwardAlgebraMap B S hS (kernelPairSpecπOver hg)).right.hom.app (op V)).hom r =
       ((((kernelPairSpecIso hg).hom.right.hom.app (op V)).hom r :
         (kernelPairAlgebra g).right.obj.obj (op V)) :
-          (AlgebraSheaf.equalizerSections (kernelPairFstMap g) (kernelPairSndMap g) (op V))).1 := by
+          (AlgebraSheaf.equalizerSections (kernelPairFstMap g) (kernelPairSndMap g)
+              (op V))).val := by
   rw [pushforwardAlgebraMap_kernelPairSpecπOver]
   rfl
 
@@ -170,7 +171,7 @@ theorem pushforwardAlgebraMap_kernelPairSpecπOver_apply (hg : IsProper B S hS g
 `ν_* 𝒪_{X'} ⟶ g_* 𝒪_Y` attached to `π : Y ⟶ X'` is injective on sections over `V`, with image
 the equalizer of `s♯` and `t♯`. -/
 theorem isEqualizer_pushforwardAlgebraMap_kernelPairSpecπOver (hg : IsProper B S hS g.hom)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     Function.Injective
         ((pushforwardAlgebraMap B S hS (kernelPairSpecπOver hg)).right.hom.app (op V)).hom ∧
       ∀ a, ((pushforwardAlgebraMap B S hS (kernelPairFstOver g)).right.hom.app (op V)).hom a =
@@ -188,7 +189,7 @@ theorem isEqualizer_pushforwardAlgebraMap_kernelPairSpecπOver (hg : IsProper B 
     rw [← hinv r₁, ← hinv r₂, Subtype.ext h]
   · have ha' : a ∈ AlgebraSheaf.equalizerSections (kernelPairFstMap g) (kernelPairSndMap g)
         (op V) := by
-      show ((kernelPairFstMap g).right.hom.app (op V)).hom a =
+      change ((kernelPairFstMap g).right.hom.app (op V)).hom a =
         ((kernelPairSndMap g).right.hom.app (op V)).hom a
       rwa [kernelPairFstMap_def, kernelPairSndMap_def]
     refine ⟨(e.inv.right.hom.app (op V)).hom ⟨a, ha'⟩, ?_⟩
@@ -210,7 +211,7 @@ theorem pushforwardAlgebraMap_kernelPairSndOver_eq_mk :
 
 /-- The map `s♯` on sections over `V`, read on global functions of the fibres, is pullback along
 `s : Y ×_X Y ×_X V ⟶ Y ×_X V`. -/
-theorem directImageSectionsToGlobalFunctions_kernelPairFstOver (V : SmallEtale B S hS X.1)
+theorem directImageSectionsToGlobalFunctions_kernelPairFstOver (V : SmallEtale B S hS X.obj)
     (a : (pushforwardAlgebra B S hS (Over.mk g)).right.obj.obj (op V)) :
     directImageSectionsToGlobalFunctions B S hS (kernelPairOver g).hom V
         (((pushforwardAlgebraMap B S hS (kernelPairFstOver g)).right.hom.app (op V)).hom a) =
@@ -221,7 +222,7 @@ theorem directImageSectionsToGlobalFunctions_kernelPairFstOver (V : SmallEtale B
 
 /-- The map `t♯` on sections over `V`, read on global functions of the fibres, is pullback along
 `t : Y ×_X Y ×_X V ⟶ Y ×_X V`. -/
-theorem directImageSectionsToGlobalFunctions_kernelPairSndOver (V : SmallEtale B S hS X.1)
+theorem directImageSectionsToGlobalFunctions_kernelPairSndOver (V : SmallEtale B S hS X.obj)
     (a : (pushforwardAlgebra B S hS (Over.mk g)).right.obj.obj (op V)) :
     directImageSectionsToGlobalFunctions B S hS (kernelPairOver g).hom V
         (((pushforwardAlgebraMap B S hS (kernelPairSndOver g)).right.hom.app (op V)).hom a) =
@@ -235,7 +236,7 @@ of `X`: on the sections over `V` of the direct images, `𝒪_{X'}` maps isomorph
 equalizer of `s♯, t♯ : g_* 𝒪_Y ⇉ h_* 𝒪_R`, and the sections of the direct images are the global
 functions of the fibres, naturally. -/
 theorem globalFunctionsEqualizer_kernelPairSpec (hg : IsProper B S hS g.hom)
-    (V : SmallEtale B S hS X.1) :
+    (V : SmallEtale B S hS X.obj) :
     GlobalFunctionsEqualizer
       (chartBaseChangeSpaceMap B S hS (kernelPairSpecπOver hg).left
         (Over.w (kernelPairSpecπOver hg)) V)
@@ -329,7 +330,7 @@ def cechOneIso : (cechNerveSpace (kernelPairSpecπ hg)).obj (op ⦋1⦌) ≅ (ke
 the terms `C₀ = Y` and `C₁ = Y ×_{X'} Y` of the Čech nerve of `π` and its two face maps: this is
 `AlgebraicGeometry.Space.globalFunctionsEqualizer_kernelPairSpec` across `C₀ ≅ Y` and
 `C₁ ≅ Y ×_X Y`. -/
-theorem globalFunctionsEqualizer_cech (V : SmallEtale B S hS X.1) :
+theorem globalFunctionsEqualizer_cech (V : SmallEtale B S hS X.obj) :
     GlobalFunctionsEqualizer
       (chartBaseChangeSpaceMap B S hS (cechBase (kernelPairSpecπ hg) (op ⦋0⦌)) rfl V)
       (chartBaseChangeSpaceMap B S hS
@@ -351,7 +352,7 @@ theorem globalFunctionsEqualizer_cech (V : SmallEtale B S hS X.1) :
     rfl
   have hα₁ : (cechOneIso hg).hom ≫ (kernelPairOver g).hom =
       cechBase (kernelPairSpecπ hg) (op ⦋1⦌) ≫ kernelPairSpecToTarget hg := by
-    show cechOneHom hg ≫ (kernelPairFstOver g).left ≫ g = _
+    change cechOneHom hg ≫ (kernelPairFstOver g).left ≫ g = _
     rw [cechOneHom_fst_assoc, ← cechProj_comp (kernelPairSpecπ hg) (n := op ⦋1⦌) 0,
       Category.assoc, e]
   refine GlobalFunctionsEqualizer.of_iso (Iso.refl _) (chartBaseChangeSpaceIso B S hS α₀ hα₀ V)
@@ -375,7 +376,7 @@ theorem globalFunctionsEqualizer_cech (V : SmallEtale B S hS X.1) :
 
 /-- The structure morphism of the degree-zero term of the Čech nerve of `π` to `X'` is proper. -/
 theorem isProper_cechBase_zero
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     IsProper B S hS (cechBase (kernelPairSpecπ hg) (op ⦋0⦌)).hom := by
   have : IsIso (cechProj (kernelPairSpecπ hg) (n := op ⦋0⦌) 0).hom :=
     inferInstanceAs (IsIso ((ObjectProperty.ι _).map (cechProj (kernelPairSpecπ hg) 0)))
@@ -384,14 +385,14 @@ theorem isProper_cechBase_zero
 
 /-- The structure morphism of the degree-one term of the Čech nerve of `π` to `X'` is proper. -/
 theorem isProper_cechBase_one
-    (hX : HasEtaleLocalProperty B S hS X.1 (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
+    (hX : HasEtaleLocalProperty B S hS X.obj (fun V : Scheme.{u} ↦ IsLocallyNoetherian V)) :
     IsProper B S hS (cechBase (kernelPairSpecπ hg) (op ⦋1⦌)).hom := by
   have : IsIso (cechOneIso hg).hom.hom :=
     inferInstanceAs (IsIso ((ObjectProperty.ι _).map (cechOneIso hg).hom))
   have hfst : IsProper B S hS (kernelPairFstOver g).left.hom :=
     (isProper_isStableUnderBaseChange B S hS).of_isPullback (isPullback_kernelPairOver g).flip hg
   rw [← cechProj_comp (kernelPairSpecπ hg) (n := op ⦋1⦌) 0, ← cechOneHom_fst hg]
-  show IsProper B S hS ((cechOneIso hg).hom.hom ≫ (kernelPairFstOver g).left.hom ≫
+  change IsProper B S hS ((cechOneIso hg).hom.hom ≫ (kernelPairFstOver g).left.hom ≫
     (kernelPairSpecπ hg).hom)
   exact (isProper_isIso_comp_iff B S hS _ _).2 (isProper_comp B S hS
     (kernelPairOver g).left.property Y.property (kernelPairSpec hg).obj.left.property _ _ hfst
@@ -408,7 +409,7 @@ variable {X' : AlgebraicSpaces B S hS} {I : Type*} [Category I] {D : I ⥤ Over 
   {T : BigFppfOver B S hS} (e : r.U.obj ≅ yoneda.obj T)
 
 /-- The étale chart of the vertex attached to a realization whose total space is represented. -/
-def realizationChart : SmallEtale B S hS c.pt.left.1 :=
+def realizationChart : SmallEtale B S hS c.pt.left.obj :=
   ⟨CostructuredArrow.mk (e.inv ≫ r.toX.hom),
     presheaf_etale_of_isEtale B S hS (isEtale_comp B S hS (isEtale_of_isIso B S hS e.inv) r.etale)⟩
 
@@ -494,8 +495,8 @@ variable {X Y : AlgebraicSpaces B S hS} {g : Y ⟶ X} (hg : IsProper B S hS g.ho
 
 /-- **Over a chart `W₀ = X' ×_X V` of `X'`, the global functions are an equalizer**:
 `AlgebraicGeometry.Space.globalFunctionsEqualizer_cech` read over `W₀`. -/
-theorem chartGlobalFunctionsEqualizer_of_isPullback (Vc : SmallEtale B S hS X.1)
-    (W₀ : SmallEtale B S hS (kernelPairSpec hg).obj.left.1) (q₀ : W₀.obj.left ⟶ Vc.obj.left)
+theorem chartGlobalFunctionsEqualizer_of_isPullback (Vc : SmallEtale B S hS X.obj)
+    (W₀ : SmallEtale B S hS (kernelPairSpec hg).obj.left.obj) (q₀ : W₀.obj.left ⟶ Vc.obj.left)
     (hW : IsPullback W₀.obj.hom (yoneda.map q₀) (kernelPairSpecToTarget hg).hom Vc.obj.hom) :
     ChartGlobalFunctionsEqualizer (cechFace hg 0) (cechFace hg 1) W₀ := by
   have hWsp : IsPullback (chartToSpace B S hS (kernelPairSpec hg).obj.left W₀)
@@ -556,7 +557,7 @@ theorem kernelPairSpecGlobalFunctionsEqualizer : KernelPairSpecGlobalFunctionsEq
   have hbV : IsEtale B S hS (eB.inv ≫ b.hom) :=
     isEtale_comp B S hS (isEtale_of_isIso B S hS eB.inv) hb
   obtain ⟨W, p₀, q₀, hW⟩ := (kernelPairSpec hg).property ⟨V₀, hV₀⟩ (eB.inv ≫ b.hom)
-  let W₀ : SmallEtale B S hS (kernelPairSpec hg).obj.left.1 :=
+  let W₀ : SmallEtale B S hS (kernelPairSpec hg).obj.left.obj :=
     ⟨CostructuredArrow.mk p₀,
       presheaf_etale_of_isEtale B S hS (isEtale_of_isPullback_yoneda B S hS hW.flip hbV)⟩
   have hℓ : (eU.inv ≫ r.toX.hom) ≫ (kernelPairSpec hg).obj.hom.hom =

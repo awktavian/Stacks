@@ -131,7 +131,7 @@ The multiplication `ℒ^{⊗ -1} ⊗ ℒ ≅ 𝒪_X` exhibits `ℒ` as a tensor 
 tensor inverse is the dual sheaf by the last clause of [Stacks, Tag 0B8K]. -/
 @[sga "6 VIII 3.5" "Sheaf-level clause"]
 public def isoDualSheafTensorPowerModuleNegOne (X : Scheme.{u}) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     L ≅ dualSheaf X.presheaf X.ringCatSheaf.property (tensorPowerModule L (-1)) :=
   Stacks.SheafOfModules.Invertible.tensorInverseIsoDualSheaf X.presheaf
     X.ringCatSheaf.property (tensorPowerModule L (-1)) L
@@ -142,7 +142,7 @@ public def isoDualSheafTensorPowerModuleNegOne (X : Scheme.{u}) (L : X.Modules)
 the dual of `ℒ^{⊗ -1}` is `ℒ` by `AlgebraicGeometry.isoDualSheafTensorPowerModuleNegOne`, and the
 braiding of the tensor product sheaf exchanges the two factors. -/
 public def tensorSheafDualSheafTensorPowerModuleNegOneIso (X : Scheme.{u}) (L M : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
           Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
             (X.ringCatSheaf.property)⟩).obj
@@ -168,7 +168,7 @@ twist `(ℒ^{⊗ -1})^∨ ⊗ ω_X` identified with `ω_X ⊗ ℒ` by
 public theorem finrank_cohomologyOverField_zero_tensorSheaf_dualizing_eq_one_tensorPowerModule
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ (1 : WithBot ℕ∞)) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     Module.finrank k (cohomologyOverField k f
         ((((Stacks.SheafOfModules.Tensor.sheafTensor ⟨X.presheaf,
               Presheaf.isSheaf_of_isSheaf_comp _ (X.presheaf) (forget₂ CommRingCat RingCat)
@@ -189,7 +189,7 @@ most one over a field, with no `AlgebraicGeometry.IsCurve` hypothesis. -/
 public theorem invertibleCurveDegree_tensorPowerModule_neg_one_of_topologicalKrullDim_le_one
     (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f]
     (hdim : topologicalKrullDim X ≤ 1) (L : X.Modules)
-    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 L] :
+    [SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property L] :
     invertibleCurveDegree k f hdim (tensorPowerModule L (-1)) =
       -invertibleCurveDegree k f hdim L := by
   have hT : SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property
@@ -246,7 +246,7 @@ invertible module is its Euler characteristic minus that of `𝒪_X`, and
 `χ(X, ω_X) = -χ(X, 𝒪_X)`. -/
 public theorem eulerCharacteristic_tensorSheaf_dualizing_sub_eq_invertibleCurveDegree
     {S : CohenMacaulayCurveSituation.{u}} (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     [(Stacks.Duality.dualizingSheafOverField S.f).IsCoherent]
     (F : S.X.Modules) [F.IsCoherent]
     (hF : F = (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
@@ -322,7 +322,7 @@ The three terms of the sequence are taken as modules on `X` together with equati
 the first two with `ω_X` and with `ω_X ⊗ ℒ`; see the module documentation for why. -/
 public theorem finrank_cohomologyOverField_zero_eq_invertibleCurveDegree
     {S : CohenMacaulayCurveSituation.{u}} (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     (W F Q : S.X.Modules) [W.IsCoherent] [F.IsCoherent] [Q.IsCoherent]
     (i : W ⟶ F) (p : F ⟶ Q) (hzero : i ≫ p = 0)
     (hT : (ShortComplex.mk i p hzero).ShortExact)
@@ -350,7 +350,7 @@ This is
 monomorphism and its cokernel form (`CategoryTheory.ShortComplex.shortExact_mk_cokernel_π`). -/
 public theorem finrank_cohomologyOverField_zero_cokernel_eq_invertibleCurveDegree
     {S : CohenMacaulayCurveSituation.{u}} (L : S.X.Modules)
-    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.2 L]
+    [SheafOfModules.IsInvertible S.X.presheaf S.X.ringCatSheaf.property L]
     [(Stacks.Duality.dualizingSheafOverField S.f).IsCoherent] (F : S.X.Modules) [F.IsCoherent]
     (hF : F = (((Stacks.SheafOfModules.Tensor.sheafTensor ⟨S.X.presheaf,
         Presheaf.isSheaf_of_isSheaf_comp _ (S.X.presheaf) (forget₂ CommRingCat RingCat)

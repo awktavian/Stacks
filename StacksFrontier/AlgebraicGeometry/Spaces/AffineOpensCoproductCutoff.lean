@@ -48,9 +48,9 @@ namespace AlgebraicGeometry
 scheme.** Both inputs of the open-cover bound are `X.size` itself: the affine opens are at
 most `X.size` in number, and each is an open subscheme of `X`. -/
 theorem schemeSize_sigma_affineOpens_le (X : Scheme.{u}) :
-    Scheme.size (∐ fun V : X.affineOpens => (V.1 : Scheme.{u})) ≤ X.size :=
+    Scheme.size (∐ fun V : X.affineOpens => (V.val : Scheme.{u})) ≤ X.size :=
   schemeSize_coproduct_le _ X.size X.aleph0_le_size X.mk_affineOpens_le_size
-    fun V => X.size_coe_opens_le V.1
+    fun V => X.size_coe_opens_le V.val
 
 namespace BigFppfSite
 
@@ -60,7 +60,7 @@ hypothesis relating the index type to the cofinality of the cutoff, the sizes of
 being bounded by the size of `X` itself. -/
 theorem contains_sigma_affineOpens (B : BigFppfSite.{u}) {X : Scheme.{u}}
     (hX : B.Contains X) :
-    B.Contains (∐ fun V : X.affineOpens => (V.1 : Scheme.{u})) :=
+    B.Contains (∐ fun V : X.affineOpens => (V.val : Scheme.{u})) :=
   (schemeSize_sigma_affineOpens_le X).trans_lt hX
 
 end BigFppfSite

@@ -42,7 +42,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) (X : Algebra
 objects of the small étale model, read in the structure sheaf of the small étale model. -/
 def spacesEtaleModelTerminalRestrict
     (x : (spacesEtaleModelStructureSheaf B S hS X).obj.obj (op (spacesEtaleModelTerminal B S hS X)))
-    (V : (SmallModel.{u} (SmallEtale B S hS X.1))ᵒᵖ) :
+    (V : (SmallModel.{u} (SmallEtale B S hS X.obj))ᵒᵖ) :
     (smallEtaleModelStructureSheaf B S hS X).obj.obj V :=
   (spacesEtaleModelStructureRestrictionIso B S hS X).hom.hom.app V
     ((spacesEtaleModelStructureSheaf B S hS X).obj.map
@@ -74,9 +74,9 @@ def spacesEtaleModelGlobalFunctionsEquiv :
         (congrArg (e.hom.hom.app V).hom (RingHom.map_zero _)).trans (RingHom.map_zero _))
       map_add' x y := Subtype.ext (funext fun V =>
         (congrArg (e.hom.hom.app V).hom (RingHom.map_add _ x y)).trans (RingHom.map_add _ _ _)) }
-  haveI := Functor.IsDenseSubsite.isCoverDense (smallEtaleModelTopology B S hS X.1)
+  haveI := Functor.IsDenseSubsite.isCoverDense (smallEtaleModelTopology B S hS X.obj)
     (smallModelTopology B S hS X) (spacesEtaleModelComparison B S hS X)
-  haveI := Functor.IsDenseSubsite.isLocallyFull (smallEtaleModelTopology B S hS X.1)
+  haveI := Functor.IsDenseSubsite.isLocallyFull (smallEtaleModelTopology B S hS X.obj)
     (smallModelTopology B S hS X) (spacesEtaleModelComparison B S hS X)
   have hb := Functor.IsCoverDense.bijective_terminalSectionsRestrict
     (spacesEtaleModelComparison B S hS X) (smallModelTopology B S hS X)

@@ -122,7 +122,7 @@ theorem exists_of_eq_of_map_eq_zero {n₀ : ℕ}
     rw [← LinearMap.comp_apply, map_comp, LinearMap.subtype_comp_rangeRestrict, hx, _root_.map_zero]
   obtain ⟨z, rfl⟩ := (hex x).1 hx'
   obtain ⟨k, rfl⟩ := of_surjective I _ z
-  exact ⟨k, k.2, by rw [map_of]; rfl⟩
+  exact ⟨k, k.property, by rw [map_of]; rfl⟩
 
 /-- Artin–Rees: for a submodule `P` of `L` there is `k` with `Iⁿ⁺ᵏ L ⊓ P ≤ Iⁿ • P` for all `n`. -/
 private theorem exists_pow_add_smul_inf_le {L : Type u} [AddCommGroup L] [Module A L]

@@ -80,7 +80,7 @@ theorem smoothOfRelativeDimension_of_fiberDimensionAt_closedFibre {R : Type u} [
     (f.isClosedMap _ isClosed_closure).stableUnderSpecialization
       (IsLocalRing.specializes_closedPoint _) ⟨y, subset_closure rfl, rfl⟩
   obtain ⟨V, hy'V, m, hm⟩ := exists_isOpen_fiberDimensionAt_eq_of_smooth f y'
-  have hyV : y ∈ V := (specializes_iff_mem_closure.2 hy'cl).mem_open V.2 hy'V
+  have hyV : y ∈ V := (specializes_iff_mem_closure.2 hy'cl).mem_open V.is_open' hy'V
   rw [hm y hyV, ← hm y' hy'V]
   exact h y' hy'
 

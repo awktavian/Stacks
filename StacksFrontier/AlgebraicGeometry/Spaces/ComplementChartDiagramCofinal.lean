@@ -113,46 +113,46 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The open complement `X ∖ Z` of a closed subspace of an algebraic space over `S`, as an
 algebraic space over `S`.  It is an open subspace by
 `AlgebraicGeometry.Space.isOpenSubspace_openComplement`. -/
-def openComplementSpace (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) :
+def openComplementSpace (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) :
     AlgebraicSpaces B S hS :=
-  ⟨(openComplement B S hS Z.1).toFunctor,
-    (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).1⟩
+  ⟨(openComplement B S hS Z.val).toFunctor,
+    (isOpenSubspace_openComplement B S hS X.property Z.val Z.property).1⟩
 
 /-- The inclusion `X ∖ Z ⟶ X` of the open complement of a closed subspace. -/
-def openComplementHom (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.1) :
+def openComplementHom (X : AlgebraicSpaces B S hS) (Z : ClosedSubspaces B S hS X.obj) :
     openComplementSpace B S hS X Z ⟶ X :=
-  ObjectProperty.homMk (openComplement B S hS Z.1).ι
+  ObjectProperty.homMk (openComplement B S hS Z.val).ι
 
 /-- The inclusion of the open complement of a closed subspace is étale after every representable
 base change, being an open immersion. -/
 theorem presheaf_etale_openComplementHom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     (MorphismProperty.inverseImage
       (@AlgebraicGeometry.Etale.{u} : MorphismProperty Scheme.{u})
       (BigFppfOver.toScheme B S hS)).presheaf (openComplementHom B S hS X Z).hom :=
   presheaf_etale_of_isOpenImmersion B S hS
-    (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2).2
+    (isOpenSubspace_openComplement B S hS X.property Z.val Z.property).2
 
 /-- The inclusion of the open complement of a closed subspace is étale: the open complement is
 an open subspace, and the inclusion of an open subspace is étale. -/
 theorem isEtale_openComplementHom (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
+    (Z : ClosedSubspaces B S hS X.obj) :
     IsEtale B S hS (openComplementHom B S hS X Z).hom :=
-  isEtale_ι_of_isOpenSubspace (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2)
+  isEtale_ι_of_isOpenSubspace (isOpenSubspace_openComplement B S hS X.property Z.val Z.property)
 
 /-- An étale chart of the open complement, read as an étale chart of the ambient space by
 composing its structure morphism with the inclusion. -/
 noncomputable abbrev complementChart (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    SmallEtale B S hS (openComplementSpace B S hS X Z).1 ⥤ SmallEtale B S hS X.1 :=
+    (Z : ClosedSubspaces B S hS X.obj) :
+    SmallEtale B S hS (openComplementSpace B S hS X Z).obj ⥤ SmallEtale B S hS X.obj :=
   smallEtalePostcomp B S hS (openComplementHom B S hS X Z) (isEtale_openComplementHom B S hS X Z)
 
 /-- The point set of the open complement of a closed subspace is the unit locus of its defining
 ideal sheaf. -/
 theorem range_pointsMap_ι_openComplement_eq_idealUnitLocus (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) :
-    Set.range (pointsMap B S hS (openComplement B S hS Z.1).toFunctor
-        (openComplement B S hS Z.1).ι) =
+    (Z : ClosedSubspaces B S hS X.obj) :
+    Set.range (pointsMap B S hS (openComplement B S hS Z.val).toFunctor
+        (openComplement B S hS Z.val).ι) =
       idealUnitLocus B S hS X (definingIdealSheaf B S hS X Z) := by
   rw [openComplement_eq_openSubspaceOfPoints_idealUnitLocus B S hS X Z]
   exact range_pointsMap_ι_openSubspaceOfPoints B S hS _
@@ -193,16 +193,16 @@ base change by cancellation, `AlgebraicGeometry.Space.presheaf_etale_of_postcomp
 of the small étale site is a costructured arrow together with a proposition, so the chart built
 from it has the given chart's structure morphism *as* its structure morphism. -/
 theorem exists_complementChart_eq (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (T : SmallEtale B S hS X.1)
-    (hT : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj T)),
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj T)) T.1.hom y ∈
+    (Z : ClosedSubspaces B S hS X.obj) (T : SmallEtale B S hS X.obj)
+    (hT : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj T)),
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj T)) T.obj.hom y ∈
         idealUnitLocus B S hS X (definingIdealSheaf B S hS X Z)) :
-    ∃ U₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).1,
+    ∃ U₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).obj,
       (complementChart B S hS X Z).obj U₀ = T := by
-  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS X.2
+  obtain ⟨g, hg⟩ := (factorsThrough_openSubspace_iff_points B S hS X.property
     (AlgebraicGeometry.isAlgebraicSpace_yoneda B S hS _)
-    (openComplement B S hS Z.1) (isOpenSubspace_openComplement B S hS X.2 Z.1 Z.2)
-    T.1.hom).2 (by
+    (openComplement B S hS Z.val) (isOpenSubspace_openComplement B S hS X.property Z.val Z.property)
+    T.obj.hom).2 (by
       rintro _ ⟨y, rfl⟩
       rw [range_pointsMap_ι_openComplement_eq_idealUnitLocus B S hS X Z]
       exact hT y)
@@ -210,8 +210,8 @@ theorem exists_complementChart_eq (X : AlgebraicSpaces B S hS)
   · exact presheaf_etale_of_postcomp B S hS
       (presheaf_etale_openComplementHom B S hS X Z) T.property hg
   · exact ObjectProperty.FullSubcategory.ext
-      (congrArg (fun α : yoneda.obj ((SmallEtale.toOver B S hS X.1).obj T) ⟶ X.1 =>
-        (CostructuredArrow.mk α : CostructuredArrow yoneda X.1)) hg)
+      (congrArg (fun α : yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj T) ⟶ X.obj =>
+        (CostructuredArrow.mk α : CostructuredArrow yoneda X.obj)) hg)
 
 /-- **A chart of `X` lying over the open complement is refined at each of its points by a chart
 satisfying a property which holds on a covering of every chart of `X ∖ Z`.**
@@ -222,22 +222,22 @@ site is jointly surjective on the points of the chart scheme, so some member of 
 point in its image, and postcomposition carries that member to a morphism of charts of `X`
 without changing the underlying scheme morphism. -/
 theorem exists_hom_of_forall_mem_idealUnitLocus (X : AlgebraicSpaces B S hS)
-    (Z : ClosedSubspaces B S hS X.1) (T : SmallEtale B S hS X.1)
-    (hT : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj T)),
-      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj T)) T.1.hom y ∈
+    (Z : ClosedSubspaces B S hS X.obj) (T : SmallEtale B S hS X.obj)
+    (hT : ∀ y : points B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj T)),
+      pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.obj).obj T)) T.obj.hom y ∈
         idealUnitLocus B S hS X (definingIdealSheaf B S hS X Z))
-    (Q : SmallEtale B S hS X.1 → Prop)
-    (hQ : ∀ U₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).1,
-      Sieve.generate (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).1) _ =>
+    (Q : SmallEtale B S hS X.obj → Prop)
+    (hQ : ∀ U₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).obj,
+      Sieve.generate (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS X Z).obj) _ =>
         Q ((complementChart B S hS X Z).obj V₀)) ∈
-          SmallEtale.topology B S hS (openComplementSpace B S hS X Z).1 U₀)
+          SmallEtale.topology B S hS (openComplementSpace B S hS X Z).obj U₀)
     (t : chartScheme T) :
-    ∃ (T' : SmallEtale B S hS X.1) (m : T' ⟶ T), Q T' ∧
+    ∃ (T' : SmallEtale B S hS X.obj) (m : T' ⟶ T), Q T' ∧
       ∃ t' : chartScheme T', chartSchemeMap m t' = t := by
   obtain ⟨U₀, hU₀⟩ := exists_complementChart_eq B S hS X Z T hT
   subst hU₀
   obtain ⟨V₀, j, hj, hjt⟩ := SmallEtale.exists_mem_arrows_mem_range B S hS
-    (openComplementSpace B S hS X Z).1 (hQ U₀) t
+    (openComplementSpace B S hS X Z).obj (hQ U₀) t
   obtain ⟨V₁, a₁, b₁, hQ₁, hfac⟩ := hj
   obtain ⟨v, hv⟩ := hjt
   refine ⟨(complementChart B S hS X Z).obj V₁, (complementChart B S hS X Z).map b₁, hQ₁,
@@ -266,62 +266,64 @@ This is the chart existence of Stacks 03G2(4), with Stacks 03H5, read relative t
 subspace of the target, together with the factorization of the basic open through that open
 subspace; the three steps are described in the module docstring. -/
 theorem generate_complementChartDiagram_mem_topology (f : X ⟶ Y)
-    (Z : ClosedSubspaces B S hS Y.1) (G : Modules.{u, u} B S hS Y.1 Y.2) (k : ℕ)
+    (Z : ClosedSubspaces B S hS Y.obj) (G : Modules.{u, u} B S hS Y.obj Y.property) (k : ℕ)
     (hGcart : IsCartesianOnAffineCharts G)
-    (hGfin : ∀ W : SmallEtale B S hS Y.1, IsAffine (chartScheme W) →
-      Module.Finite (chartRing B S hS Y.1 Y.2 W) (G.val.obj (op W)))
+    (hGfin : ∀ W : SmallEtale B S hS Y.obj, IsAffine (chartScheme W) →
+      Module.Finite (chartRing B S hS Y.obj Y.property W) (G.val.obj (op W)))
     (hdiag : IsCartesianOnAffineChartDiagrams B S hS f G)
     (hpbcart : IsCartesianOnAffineCharts ((modulePullback B S hS f).obj G))
-    (hZ : definingIdealSheaf B S hS Y Z = fittingIdeal B S hS Y.1 Y.2 G k)
-    (V : SmallEtale B S hS X.1) (hVaff : IsAffine (chartScheme V))
-    (hfin : Module.Finite (chartRing B S hS X.1 X.2 V)
+    (hZ : definingIdealSheaf B S hS Y Z = fittingIdeal B S hS Y.obj Y.property G k)
+    (V : SmallEtale B S hS X.obj) (hVaff : IsAffine (chartScheme V))
+    (hfin : Module.Finite (chartRing B S hS X.obj X.property V)
       (((modulePullback B S hS f).obj G).val.obj (op V)))
-    (g : chartRing B S hS X.1 X.2 V)
-    (hfit : @fittingIdealOnChart B S hS X.1 X.2 ((modulePullback B S hS f).obj G) k V hfin =
+    (g : chartRing B S hS X.obj X.property V)
+    (hfit : @fittingIdealOnChart B S hS X.obj X.property ((modulePullback B S hS f).obj G)
+        k V hfin =
       Ideal.span {g})
-    (Q : SmallEtale B S hS Y.1 → Prop)
-    (hQaff : ∀ W : SmallEtale B S hS Y.1, Q W → IsAffine (chartScheme W))
-    (hQ : ∀ U₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).1,
-      Sieve.generate (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).1) _ =>
+    (Q : SmallEtale B S hS Y.obj → Prop)
+    (hQaff : ∀ W : SmallEtale B S hS Y.obj, Q W → IsAffine (chartScheme W))
+    (hQ : ∀ U₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).obj,
+      Sieve.generate (fun (V₀ : SmallEtale B S hS (openComplementSpace B S hS Y Z).obj) _ =>
         Q ((complementChart B S hS Y Z).obj V₀)) ∈
-          SmallEtale.topology B S hS (openComplementSpace B S hS Y Z).1 U₀) :
-    Sieve.generate (fun (U : SmallEtale B S hS X.1)
-        (_ : U ⟶ openChart B S hS X.1 V ((chartScheme V).basicOpen g)) =>
-      ∃ (d : ChartDiagram B S hS X.1 Y.1 f.hom) (_ : d.U = U),
+          SmallEtale.topology B S hS (openComplementSpace B S hS Y Z).obj U₀) :
+    Sieve.generate (fun (U : SmallEtale B S hS X.obj)
+        (_ : U ⟶ openChart B S hS X.obj V ((chartScheme V).basicOpen g)) =>
+      ∃ (d : ChartDiagram B S hS X.obj Y.obj f.hom) (_ : d.U = U),
         IsAffine (chartScheme d.U) ∧ IsAffine (chartScheme d.V) ∧ Q d.V) ∈
-      SmallEtale.topology B S hS X.1
-        (openChart B S hS X.1 V ((chartScheme V).basicOpen g)) := by
+      SmallEtale.topology B S hS X.obj
+        (openChart B S hS X.obj V ((chartScheme V).basicOpen g)) := by
   classical
   have := hfin
   -- the `k`-th Fitting ideal of `f^*G` is the unit ideal on the basic open of `g`
-  have hVaff' : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj V) :=
+  have hVaff' : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj V) :=
     hVaff
-  have hVgaff : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS X.1 V ((chartScheme V).basicOpen g))) :=
-    isAffine_chartScheme_openChart_basicOpen B S hS X.1 V hVaff g
+  have hVgaff : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj
+      (openChart B S hS X.obj V ((chartScheme V).basicOpen g))) :=
+    isAffine_chartScheme_openChart_basicOpen B S hS X.obj V hVaff g
   have hfinVg := module_finite_sections_of_bijective_chartBaseChange
     ((modulePullback B S hS f).obj G)
-    (openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g))
+    (openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g))
     (hpbcart V _ hVaff' hVgaff _)
-  have htopVg : fittingIdealOnChart B S hS X.1 X.2 ((modulePullback B S hS f).obj G) k
-      (openChart B S hS X.1 V ((chartScheme V).basicOpen g)) = ⊤ := by
+  have htopVg : fittingIdealOnChart B S hS X.obj X.property ((modulePullback B S hS f).obj G) k
+      (openChart B S hS X.obj V ((chartScheme V).basicOpen g)) = ⊤ := by
     rw [fittingIdealOnChart_baseChange_of_isCartesianOnAffineCharts
       ((modulePullback B S hS f).obj G) hpbcart k hVaff' hVgaff
-      (openChartInclusion B S hS X.1 V ((chartScheme V).basicOpen g)), hfit,
+      (openChartInclusion B S hS X.obj V ((chartScheme V).basicOpen g)), hfit,
       Ideal.map_span, Set.image_singleton]
     exact Ideal.span_singleton_eq_top.mpr
-      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS X.2 V hVaff g)
+      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS X.property V hVaff g)
   -- it is enough to produce one such chart diagram above every point of the basic open
-  refine smallEtale_sieve_of_pointwise_covering B S hS X.1 _ _ fun z => ?_
+  refine smallEtale_sieve_of_pointwise_covering B S hS X.obj _ _ fun z => ?_
   obtain ⟨W, a, ⟨hWaff, V', q, hq, hV'aff⟩, w, hwz⟩ := exists_hasAffineChartDiagram B S hS f
-    (openChart B S hS X.1 V ((chartScheme V).basicOpen g)) z
-  have hWaff' : IsAffine ((SmallEtale.toOver B S hS X.1 ⋙ BigFppfOver.toScheme B S hS).obj W) :=
+    (openChart B S hS X.obj V ((chartScheme V).basicOpen g)) z
+  have hWaff' : IsAffine ((SmallEtale.toOver B S hS X.obj ⋙ BigFppfOver.toScheme B S hS).obj W) :=
     hWaff
-  have hV'aff' : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj V') :=
+  have hV'aff' : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj V') :=
     hV'aff
   have hfinW := module_finite_sections_of_bijective_chartBaseChange
     ((modulePullback B S hS f).obj G) a (hpbcart _ W hVgaff hWaff' a)
-  have htopW : fittingIdealOnChart B S hS X.1 X.2 ((modulePullback B S hS f).obj G) k W = ⊤ := by
+  have htopW : fittingIdealOnChart B S hS X.obj X.property ((modulePullback B S hS f).obj
+      G) k W = ⊤ := by
     rw [fittingIdealOnChart_baseChange_of_isCartesianOnAffineCharts
       ((modulePullback B S hS f).obj G) hpbcart k hVgaff hWaff' a, htopVg, Ideal.map_top]
   -- Stacks 0CZ4 on the chart diagram: the unit ideal is generated by the image downstairs
@@ -330,42 +332,42 @@ theorem generate_complementChartDiagram_mem_topology (f : X ⟶ Y)
   have hfinW' := module_finite_sections_modulePullback
     (f := f) (G := G) (d := ⟨W, V', q, hq.symm⟩) e
   have hmap : Ideal.map (chartDiagramRestrict B S hS f ⟨W, V', q, hq.symm⟩)
-      (fittingIdealOnChart B S hS Y.1 Y.2 G k V') = ⊤ := by
+      (fittingIdealOnChart B S hS Y.obj Y.property G k V') = ⊤ := by
     rw [← fittingIdealOnChart_modulePullback k e]
     exact htopW
   -- a member of the Fitting ideal downstairs which is invertible at the image point
   obtain ⟨b, hbI, hb⟩ := exists_mem_basicOpen_of_map_appTop_eq_top
     ((BigFppfOver.toScheme B S hS).map q) _ hmap w
-  have hTaff : IsAffine ((SmallEtale.toOver B S hS Y.1 ⋙ BigFppfOver.toScheme B S hS).obj
-      (openChart B S hS Y.1 V' ((chartScheme V').basicOpen b))) :=
-    isAffine_chartScheme_openChart_basicOpen B S hS Y.1 V' hV'aff' b
+  have hTaff : IsAffine ((SmallEtale.toOver B S hS Y.obj ⋙ BigFppfOver.toScheme B S hS).obj
+      (openChart B S hS Y.obj V' ((chartScheme V').basicOpen b))) :=
+    isAffine_chartScheme_openChart_basicOpen B S hS Y.obj V' hV'aff' b
   have hGfinT := hGfin _ hTaff
-  have htopT : fittingIdealOnChart B S hS Y.1 Y.2 G k
-      (openChart B S hS Y.1 V' ((chartScheme V').basicOpen b)) = ⊤ := by
+  have htopT : fittingIdealOnChart B S hS Y.obj Y.property G k
+      (openChart B S hS Y.obj V' ((chartScheme V').basicOpen b)) = ⊤ := by
     rw [fittingIdealOnChart_baseChange_of_isCartesianOnAffineCharts G hGcart k hV'aff' hTaff
-      (openChartInclusion B S hS Y.1 V' ((chartScheme V').basicOpen b))]
+      (openChartInclusion B S hS Y.obj V' ((chartScheme V').basicOpen b))]
     exact Ideal.eq_top_of_isUnit_mem _ (Ideal.mem_map_of_mem _ hbI)
-      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS Y.2 V' hV'aff' b)
+      (isUnit_chartRestrict_openChartInclusion_basicOpen B S hS Y.property V' hV'aff' b)
   -- that chart lies over the open complement, and is refined there by a chart satisfying `Q`
   obtain ⟨T', mq, hQT', t', ht'⟩ := exists_hom_of_forall_mem_idealUnitLocus B S hS Y Z
-    (openChart B S hS Y.1 V' ((chartScheme V').basicOpen b))
-    (fun y => ⟨openChart B S hS Y.1 V' ((chartScheme V').basicOpen b),
+    (openChart B S hS Y.obj V' ((chartScheme V').basicOpen b))
+    (fun y => ⟨openChart B S hS Y.obj V' ((chartScheme V').basicOpen b),
       hZ ▸ fittingIdeal_obj_eq_top_of_fittingIdealOnChart_eq_top G k _ hTaff htopT, y, rfl⟩)
     Q hQ ⟨_, hb⟩
   -- carry the refinement back to the source
   have hwy : ((BigFppfOver.toScheme B S hS).map q) w =
-      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map
-        (mq ≫ openChartInclusion B S hS Y.1 V' ((chartScheme V').basicOpen b)))) t' := by
+      ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map
+        (mq ≫ openChartInclusion B S hS Y.obj V' ((chartScheme V').basicOpen b)))) t' := by
     rw [Functor.map_comp, Functor.map_comp, Scheme.Hom.comp_apply,
-      show ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.1).map mq)) t' =
+      show ((BigFppfOver.toScheme B S hS).map ((SmallEtale.toOver B S hS Y.obj).map mq)) t' =
         chartSchemeMap mq t' from rfl, ht',
-      toScheme_map_toOver_map_openChartInclusion B S hS Y.1 V' ((chartScheme V').basicOpen b)]
+      toScheme_map_toOver_map_openChartInclusion B S hS Y.obj V' ((chartScheme V').basicOpen b)]
     rfl
   obtain ⟨W₂, π, p', hp'comm, -, w₂, hw₂, -⟩ := exists_chart_pullback B S hS f W q hq
-    (mq ≫ openChartInclusion B S hS Y.1 V' ((chartScheme V').basicOpen b)) w t' hwy
-  obtain ⟨W₃, ι₃, hW₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS X.1 W₂ w₂
+    (mq ≫ openChartInclusion B S hS Y.obj V' ((chartScheme V').basicOpen b)) w t' hwy
+  obtain ⟨W₃, ι₃, hW₃aff, w₃, hw₃⟩ := exists_affine_chart_at B S hS X.obj W₂ w₂
   refine ⟨W₃, ι₃ ≫ π ≫ a, ⟨W₃, 𝟙 _, ι₃ ≫ π ≫ a,
-    ⟨⟨W₃, T', (SmallEtale.toOver B S hS X.1).map ι₃ ≫ p', ?_⟩, rfl, hW₃aff,
+    ⟨⟨W₃, T', (SmallEtale.toOver B S hS X.obj).map ι₃ ≫ p', ?_⟩, rfl, hW₃aff,
       hQaff T' hQT', hQT'⟩, Category.id_comp _⟩, w₃, ?_⟩
   · rw [Functor.map_comp, Category.assoc, hp'comm, ← Category.assoc]
     exact (congrArg (fun φ => φ ≫ f.hom) (CostructuredArrow.w ι₃.hom)).symm

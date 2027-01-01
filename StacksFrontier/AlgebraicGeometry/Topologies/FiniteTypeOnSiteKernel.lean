@@ -170,7 +170,7 @@ theorem isFiniteTypeOnSite_kernel_of_isFinitePresentationOnSite_of_small
     (kernel θ).IsFiniteTypeOnSite := by
   have h1 : ∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{max u v w} := hasSheafify_over_lift
   have h1' : ∀ X : C, HasWeakSheafify (J.over X) AddCommGrpCat.{max u v w} :=
-    fun X => (h1 X).1
+    fun X => (h1 X).isRightAdjoint
   have h2 : ∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{max u v w} :=
     wEqualsLocallyBijective_over_lift
   have := hF
@@ -190,7 +190,7 @@ theorem isFiniteTypeOnSite_X₁_of_shortExact_of_small
     S.X₁.IsFiniteTypeOnSite := by
   have h1 : ∀ X : C, HasSheafify (J.over X) AddCommGrpCat.{max u v w} := hasSheafify_over_lift
   have h1' : ∀ X : C, HasWeakSheafify (J.over X) AddCommGrpCat.{max u v w} :=
-    fun X => (h1 X).1
+    fun X => (h1 X).isRightAdjoint
   have h2 : ∀ X : C, (J.over X).WEqualsLocallyBijective AddCommGrpCat.{max u v w} :=
     wEqualsLocallyBijective_over_lift
   have hmono : Mono S.f := hS.mono_f

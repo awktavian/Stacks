@@ -150,7 +150,7 @@ theorem exists_finite_jointlySurjective_smallAffineEtale [CompactSpace S] :
   obtain ⟨t, ht⟩ := isCompact_univ.elim_finite_subcover (fun x : S => (U x : Set S))
     (fun x => (U x).isOpen) fun x _ => Set.mem_iUnion.2 ⟨x, hUmem x⟩
   refine ⟨{x : S // x ∈ t}, inferInstance,
-    fun k => objOfAffineOpen B S hS (U k.1) (hUaff k.1), fun x => ?_⟩
+    fun k => objOfAffineOpen B S hS (U k.val) (hUaff k.val), fun x => ?_⟩
   obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.1 (ht (Set.mem_univ x))
   refine ⟨⟨y, hy⟩, ⟨x, hxy⟩, ?_⟩
   exact congrArg (fun f : (U y : Scheme.{u}) ⟶ S => f.base ⟨x, hxy⟩)

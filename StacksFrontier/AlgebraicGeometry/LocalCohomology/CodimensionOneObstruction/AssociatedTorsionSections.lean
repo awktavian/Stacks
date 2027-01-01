@@ -229,7 +229,7 @@ theorem exists_section_smul_eq_smul_of_notMem_primeIdealOf [IsLocallyNoetherian 
   have hDV : X.basicOpen (X.presheaf.map (homOfLE hSV).op g) ≤ V₀ := hDS.trans hSV
   let U : Option {a : Γ(X, V₀) // a ∈ T} → X.Opens := fun i =>
     Option.rec (X.basicOpen (X.presheaf.map (homOfLE hSV).op g) ⊓ X.basicOpen s)
-      (fun a => X.basicOpen (X.presheaf.map (homOfLE hSV).op g) ⊓ X.basicOpen a.1) i
+      (fun a => X.basicOpen (X.presheaf.map (homOfLE hSV).op g) ⊓ X.basicOpen a.val) i
   have hUD : ∀ i, U i ≤ X.basicOpen (X.presheaf.map (homOfLE hSV).op g) := by
     intro i; cases i <;> exact inf_le_left
   have hUS : ∀ i, U i ≤ S := fun i => (hUD i).trans hDS
@@ -238,7 +238,7 @@ theorem exists_section_smul_eq_smul_of_notMem_primeIdealOf [IsLocallyNoetherian 
     intro y hy
     have hyV : y ∈ V₀ := hDV hy
     rw [Opens.mem_iSup]
-    by_cases hex : ∃ a : {a : Γ(X, V₀) // a ∈ T}, y ∈ X.basicOpen a.1
+    by_cases hex : ∃ a : {a : Γ(X, V₀) // a ∈ T}, y ∈ X.basicOpen a.val
     · obtain ⟨a, ha⟩ := hex
       exact ⟨some a, ⟨hy, ha⟩⟩
     · push Not at hex
@@ -273,10 +273,10 @@ theorem exists_section_smul_eq_smul_of_notMem_primeIdealOf [IsLocallyNoetherian 
     have h3 : F.presheaf.map (homOfLE hWS).op w = 0 :=
       res_eq_zero_of_le_basicOpen F hSV hWS hWa (hw a (hTp a haT))
     rw [Subsingleton.elim f (homOfLE hWn)]
-    show F.presheaf.map (homOfLE hWn).op (c • F.presheaf.map (homOfLE (hUS none)).op w) = 0
+    change F.presheaf.map (homOfLE hWn).op (c • F.presheaf.map (homOfLE (hUS none)).op w) = 0
     rw [h1, h2, h3, smul_zero]
-  have hcompat : TopCat.Presheaf.IsCompatible (abSheaf F).1 U sf := by
-    show ∀ i j, F.presheaf.map (Opens.infLELeft (U i) (U j)).op (sf i)
+  have hcompat : TopCat.Presheaf.IsCompatible (abSheaf F).obj U sf := by
+    change ∀ i j, F.presheaf.map (Opens.infLELeft (U i) (U j)).op (sf i)
         = F.presheaf.map (Opens.infLERight (U i) (U j)).op (sf j)
     intro i j
     cases i with
@@ -286,12 +286,12 @@ theorem exists_section_smul_eq_smul_of_notMem_primeIdealOf [IsLocallyNoetherian 
         rw [Subsingleton.elim (Opens.infLELeft (U none) (U none))
           (Opens.infLERight (U none) (U none))]
       | some a =>
-        rw [hkey _ (Opens.infLELeft (U none) (U (some a))) a.1 a.2
+        rw [hkey _ (Opens.infLELeft (U none) (U (some a))) a.val a.property
           (inf_le_right.trans inf_le_right), hsfsome a, map_zero]
     | some a =>
       cases j with
       | none =>
-        rw [hkey _ (Opens.infLERight (U (some a)) (U none)) a.1 a.2
+        rw [hkey _ (Opens.infLERight (U (some a)) (U none)) a.val a.property
           (inf_le_left.trans inf_le_right), hsfsome a, map_zero]
       | some b => rw [hsfsome a, hsfsome b, map_zero, map_zero]
   obtain ⟨ν, hν⟩ : ∃ ν : Γ(F, X.basicOpen (X.presheaf.map (homOfLE hSV).op g)),
@@ -312,7 +312,7 @@ theorem exists_section_smul_eq_smul_of_notMem_primeIdealOf [IsLocallyNoetherian 
       | none => rw [hνnone, smul_smul, mul_comm, hcs, one_smul]
       | some a =>
         rw [hνsome a, smul_zero, res_eq_zero_of_le_basicOpen F hSV (hUS (some a))
-          (inf_le_right : U (some a) ≤ X.basicOpen a.1) (hw a.1 (hTp a.1 a.2))]
+          (inf_le_right : U (some a) ≤ X.basicOpen a.val) (hw a.val (hTp a.val a.property))]
     exact key
   have haν : ∀ a : Γ(X, V₀), a ∈ T → X.presheaf.map (homOfLE hDV).op a • ν = 0 := by
     intro a haT

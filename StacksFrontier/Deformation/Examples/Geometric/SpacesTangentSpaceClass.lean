@@ -90,38 +90,38 @@ variable {V : FGModuleCat.{u} k}
     ((squareZeroExtensionArtinian Λ k).obj V))
 
 /-- The coefficient algebra of a point of the fibre over `k[V]` is `k[V]`. -/
-theorem spaceFiber_base_eq : x.1.left.base = (squareZeroExtensionArtinian Λ k).obj V := x.2
+theorem spaceFiber_base_eq : x.val.left.base = (squareZeroExtensionArtinian Λ k).obj V := x.property
 
 /-- The maximal ideal of the coefficient algebra of a point over `k[V]` squares to zero. -/
-theorem spaceFiber_maximalIdeal_sq : IsLocalRing.maximalIdeal x.1.left.base ^ 2 = ⊥ := by
+theorem spaceFiber_maximalIdeal_sq : IsLocalRing.maximalIdeal x.val.left.base ^ 2 = ⊥ := by
   rw [spaceFiber_base_eq B hΛ hSpec X hX toK x]
   exact maximalIdeal_sq_squareZeroExtensionArtinian V
 
 /-- The constants of the coefficient algebra of a point over `k[V]`. -/
-abbrev spaceFiberConstants : residueFieldBase Λ k ⟶ x.1.left.base :=
+abbrev spaceFiberConstants : residueFieldBase Λ k ⟶ x.val.left.base :=
   spaceConstants Λ V ≫ eqToHom (spaceFiber_base_eq B hΛ hSpec X hX toK x).symm
 
 /-- **The retraction `Spec k[V] ⟶ Spec k` of the constants.** -/
 abbrev spaceTangentRetraction :
-    spaceBaseOver B hΛ hSpec x.1.left.base ⟶ spaceBaseOver B hΛ hSpec (residueFieldBase Λ k) :=
+    spaceBaseOver B hΛ hSpec x.val.left.base ⟶ spaceBaseOver B hΛ hSpec (residueFieldBase Λ k) :=
   spaceBaseOverMap B hΛ hSpec (spaceFiberConstants B hΛ hSpec X hX toK x)
 
 /-- The retraction of the constants is a retraction of `Spec k ⟶ Spec k[V]`. -/
 theorem spaceDefoBaseImmersion_comp_spaceTangentRetraction :
-    spaceDefoBaseImmersion B hΛ hSpec X hX toK x.1 ≫ spaceTangentRetraction B hΛ hSpec X hX toK x =
-      𝟙 _ := by
-  have h : spaceFiberConstants B hΛ hSpec X hX toK x ≫ x.1.hom.base = 𝟙 (residueFieldBase Λ k) :=
+    spaceDefoBaseImmersion B hΛ hSpec X hX toK x.val ≫
+      spaceTangentRetraction B hΛ hSpec X hX toK x = 𝟙 _ := by
+  have h : spaceFiberConstants B hΛ hSpec X hX toK x ≫ x.val.hom.base = 𝟙 (residueFieldBase Λ k) :=
     isTerminal_residueFieldBase.hom_ext _ _
   refine (spaceBaseOverMap_comp B hΛ hSpec (spaceFiberConstants B hΛ hSpec X hX toK x)
-    x.1.hom.base).symm.trans ?_
+    x.val.hom.base).symm.trans ?_
   exact (congrArg (spaceBaseOverMap B hΛ hSpec) h).trans (spaceBaseOverMap_id B hΛ hSpec _)
 
 /-- The kernel `𝔪_{k[V]}` of a point over `k[V]` is `V`. -/
 def spaceTangentKernelIso :
-    RingHom.squareZeroKer (residueMap x.1.left.base) (residueMap_surjective' x.1.left.base)
+    RingHom.squareZeroKer (residueMap x.val.left.base) (residueMap_surjective' x.val.left.base)
         (ker_residueMap_sq_of_maximalIdeal_sq (spaceFiber_maximalIdeal_sq B hΛ hSpec X hX toK x)) ≅
       (forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k)).obj V :=
-  squareZeroKerOfEqIso Λ x.1.left.base V (spaceFiber_base_eq B hΛ hSpec X hX toK x) _
+  squareZeroKerOfEqIso Λ x.val.left.base V (spaceFiber_base_eq B hΛ hSpec X hX toK x) _
 
 /-- **The extension of a deformation over `k[V]`, with ideal `𝒪_X ⊗_k V`**: the extension of
 `Deformation.Examples.spaceDefoKernelExtension` for the retraction of the constants, its ideal
@@ -149,13 +149,13 @@ abbrev spaceDefoClassFunctor :=
       (spaceDefoFieldHom B hΛ hSpec X hX toK) ⋙
     moduleRes (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
       (modelEquiv B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).inverse
-      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).2) ⋙
+      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).property) ⋙
     DerivedCategory.singleFunctor (SheafOfModules.{u}
       ((sheafCompose (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((ringRes (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
           (modelEquiv B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).inverse).obj
-          (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).2)))) 0 ⋙
+          (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).property)))) 0 ⋙
     shiftFunctor _ (1 : ℤ)
 
 /-- The functor `M ↦ (𝒪_X ⊗_k M)[1]` is additive. -/
@@ -164,20 +164,20 @@ instance : (spaceDefoClassFunctor B hΛ hSpec X hX toK).Additive := by
     (spaceDefoFieldHom B hΛ hSpec X hX toK)
   have : (moduleRes (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
       (modelEquiv B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).inverse
-      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).2)).Additive := ⟨rfl⟩
+      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).property)).Additive := ⟨rfl⟩
   have h4 : (moduleRes (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
       (modelEquiv B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).inverse
-      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).2) ⋙
+      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).property) ⋙
     DerivedCategory.singleFunctor (SheafOfModules.{u}
       ((sheafCompose (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
         (forget₂ CommRingCat.{u} RingCat.{u})).obj
         ((ringRes (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
           (modelEquiv B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).inverse).obj
-          (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).2)))) 0 ⋙
+          (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).property)))) 0 ⋙
     shiftFunctor _ (1 : ℤ)).Additive := inferInstance
   exact ⟨fun {M N f g} => (congrArg (moduleRes (smallEtaleModelTopology B (Spec (.of Λ)) hΛ X)
       (modelEquiv B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)).inverse
-      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).2) ⋙
+      (structureSheaf B (Spec (.of Λ)) hΛ X (spaceOf B hΛ X hX).property) ⋙
     DerivedCategory.singleFunctor _ 0 ⋙ shiftFunctor _ (1 : ℤ)).map
       ((baseRingTensorModule B (Spec (.of Λ)) hΛ (spaceOf B hΛ X hX)
           (spaceDefoFieldHom B hΛ hSpec X hX toK)).map_add
@@ -191,10 +191,6 @@ instance : (spaceDefoClassFunctor B hΛ hSpec X hX toK).Additive := by
 modules on the model of the small étale site of `X`. -/
 abbrev spaceTangentCoefficientFunctor :=
   forget₂ (FGModuleCat.{u} k) (ModuleCat.{u} k) ⋙ spaceDefoClassFunctor B hΛ hSpec X hX toK
-
-/-- The functor `V ↦ (𝒪_X ⊗_k V)[1]` is additive. -/
-instance : (spaceTangentCoefficientFunctor B hΛ hSpec X hX toK).Additive :=
-  inferInstance
 
 /-- **The receptacle `V ↦ Ext¹(NL_{X/k}, 𝒪_X ⊗_k V)`**, an additive `k`-linear functor of the
 finite-dimensional `k`-vector space `V`: `Ext¹` is computed on the model of the small étale site of

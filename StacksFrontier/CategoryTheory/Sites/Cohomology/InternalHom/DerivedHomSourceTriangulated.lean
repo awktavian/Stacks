@@ -350,7 +350,7 @@ lemma homOfDegreewiseSplit_shift_f (p : ℤ) :
         (shiftFunctorCompIsoId (CochainComplex
           (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) 1 (-1)
           (by omega)).hom.app S.X₁).f p =
-      (cocycleOfDegreewiseSplit S σ).1.v (p + (-1)) p (by omega) := by
+      (cocycleOfDegreewiseSplit S σ).val.v (p + (-1)) p (by omega) := by
   have hre : ∀ (A B : CochainComplex
       (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ) (k a b b' : ℤ)
       (hb : b = b') (z : Cochain A B k) (hab : a + k = b) (hbb : B.X b = B.X b'),
@@ -368,7 +368,7 @@ lemma homOfDegreewiseSplit_shift_f (p : ℤ) :
 omit [HasWeakSheafify X.J AddCommGrpCat.{u}] in
 /-- The cocycle of a degreewise split short complex, in each degree. -/
 lemma cocycleOfDegreewiseSplit_v (p q : ℤ) (hpq : p + 1 = q) :
-    (cocycleOfDegreewiseSplit S σ).1.v p q hpq =
+    (cocycleOfDegreewiseSplit S σ).val.v p q hpq =
       ((σ p).s : S.X₃.X p ⟶ S.X₂.X p) ≫ S.X₂.d p q ≫ ((σ q).r : S.X₂.X q ⟶ S.X₁.X q) :=
   rfl
 
@@ -380,7 +380,7 @@ lemma cocycle_internalHomShortComplex_v
     (N : CochainComplex (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)) ℤ)
     (a b : ℤ) (hab : a + 1 = b) :
     (cocycleOfDegreewiseSplit (internalHomShortComplex X S N)
-        (internalHomTermwiseSplitting X S N σ)).1.v a b hab =
+        (internalHomTermwiseSplitting X S N σ)).val.v a b hab =
       homDegreeFamilyMap X (fun p => (σ p).r) N a ≫
         (sheafHomComplex X S.X₂ N).obj.d a b ≫
         homDegreeFamilyMap X (fun p => (σ p).s) N b :=

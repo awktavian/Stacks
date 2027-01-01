@@ -62,6 +62,8 @@ reason.
 * [Stacks Project, Tag 08PF](https://stacks.math.columbia.edu/tag/08PF)
 -/
 
+attribute [local instance] CommAlgCat.polynomialStar_isContinuous
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Opposite
@@ -175,7 +177,7 @@ theorem polynomialAbelianLowerShriek_preservesFiniteLimits (hB : IsPolynomialAlg
 /-- **Stacks 08QG.** `π_!` preserves all colimits, being a left adjoint; no hypothesis on `B` is
 needed for this half of exactness. -/
 @[stacks 08QG "π_! is exact: colimits"]
-instance polynomialAbelianLowerShriek_preservesColimitsOfShape {K : Type*} [Category* K] :
+theorem polynomialAbelianLowerShriek_preservesColimitsOfShape {K : Type*} [Category* K] :
     PreservesColimitsOfShape K (polynomialAbelianLowerShriek.{m} A B) :=
   Stacks.ChaoticSite.lowerShriek_preservesColimitsOfShape AddCommGrpCat.{max (u + 1) m}
     (polynomialTopology A B)

@@ -19,7 +19,11 @@ H₂(C_{B/A}, 𝒥/𝒥²) ⟶ H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲))
 of the spectral sequence of Remark 08R7 is an isomorphism, and, combining with the isomorphism
 `H₂(C_{B/A}, 𝒥/𝒥²) ≅ H₂(L_{B/A})` (registered in
 `StacksFrontier/Cotangent/SurjectivePresentationHigherHomology.lean`), that
-`H₂(L_{B/A}) = H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲))`. This file proves both.
+`H₂(L_{B/A}) = H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲))`. The spectral sequence of Remark 08R7 is not
+constructed here: its differential `d₂` is modelled as the composite of two connecting maps
+(see the implementation notes for why this composite is `d₂` up to the sign convention; that
+identification is argued in prose, not proved in Lean). This file proves that the composite is an
+isomorphism, and the resulting formula for `H₂(L_{B/A})`.
 
 As in the other registrations of Tag 09D5, homology on `C_{B/A}` is read on the standard
 resolution `P_• → B` (Tag 08PS): the homology `H_n(C_{B/A}, ℱ)` of a sheaf of `𝒪`-modules `ℱ`
@@ -54,7 +58,9 @@ the sheaves of the source.
 
 ## Implementation notes
 
-**The differential, and why it is the one of the spectral sequence.** The spectral sequence of
+**The differential, and why it models the one of the spectral sequence.** The following is
+an informal argument; the spectral sequence is not built in Lean, so the identification below is
+not a formal theorem. The spectral sequence of
 Remark 08R7 is the hyperhomology spectral sequence of `Lπ_!` for `K = 𝒥 ⊗^L_𝒪 B̲` and the
 filtration of `K` by its canonical truncations, `E²_{p,q} = H_p(C_{B/A}, H_q(K))` with
 `H_q(K) = Tor_q^𝒪(𝒥, B̲)`. For such a spectral sequence the differential
@@ -134,11 +140,11 @@ over the standard resolution: in degree `n` it is `Jₙ = ker(Pₙ → B)`. -/
 abbrev augmentationIdealModule : SimplicialModuleOver (standardResolution A B).left where
   obj n := augmentationIdeal A B n
   map f :=
-    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.1,
-        map_mem_augmentationIdeal.{u, v} A B f x.1 x.2⟩
+    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.val,
+        map_mem_augmentationIdeal.{u, v} A B f x.val x.property⟩
       map_zero' := Subtype.ext (map_zero _)
-      map_add' := fun x y => Subtype.ext (map_add _ x.1 y.1) }
-  map_smul f p x := Subtype.ext (map_mul _ p x.1)
+      map_add' := fun x y => Subtype.ext (map_add _ x.val y.val) }
+  map_smul f p x := Subtype.ext (map_mul _ p x.val)
   map_id n x := Subtype.ext (by simp)
   map_comp f g x := Subtype.ext (by simp)
 
@@ -146,8 +152,8 @@ abbrev augmentationIdealModule : SimplicialModuleOver (standardResolution A B).l
 @[simp]
 theorem augmentationIdealModule_map_val {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m)
     (x : (augmentationIdealModule.{u, v} A B).obj n) :
-    ((augmentationIdealModule.{u, v} A B).map f x).1 =
-      ((standardResolution A B).left.map f).hom x.1 :=
+    ((augmentationIdealModule.{u, v} A B).map f x).val =
+      ((standardResolution A B).left.map f).hom x.val :=
   rfl
 
 /-- The forgetful functor from commutative `A`-algebras to `A`-modules. -/
@@ -168,7 +174,7 @@ def augmentationIdealShortComplex : ShortComplex (SimplicialObject (ModuleCat.{m
   zero := by
     refine NatTrans.ext (funext fun n => ?_)
     ext x
-    exact x.2
+    exact x.property
 
 /-- `0 → Jₙ → Pₙ → B → 0` is exact in every degree, the augmentation being surjective. -/
 theorem augmentationIdealShortComplex_shortExact_app (n : SimplexCategoryᵒᵖ) :
@@ -259,20 +265,17 @@ abbrev coverModule : SimplicialModuleOver (standardResolution A B).left where
   map f := (TensorProduct.map ((standardResolution A B).left.map f).hom.toLinearMap
     ((augmentationIdealDecRed.{u, v} A B).map f).hom).toAddMonoidHom
   map_smul f p t := by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul q l =>
       simp only [LinearMap.toAddMonoidHom_coe, TensorProduct.smul_tmul', smul_eq_mul,
         TensorProduct.map_tmul, AlgHom.toLinearMap_apply, map_mul]
     | add s t hs ht => simp only [smul_add, map_add, hs, ht]
   map_id n t := by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul q l => simp
     | add s t hs ht => simp only [map_add, hs, ht]
   map_comp f g t := by
-    induction t using TensorProduct.induction_on with
-    | zero => simp
+    induction t using TensorProduct.inductionOn with
     | tmul q l => simp
     | add s t hs ht => simp only [map_add, hs, ht]
 
@@ -306,8 +309,7 @@ theorem coverHomApp_tmul (n : SimplexCategoryᵒᵖ) (p : (standardResolution A 
 def coverHom : (coverModule.{u, v} A B).Hom (augmentationIdealModule.{u, v} A B) where
   app n := coverHomApp.{u, v} A B n
   naturality f t := by
-    induction t using TensorProduct.induction_on with
-    | zero => simp only [map_zero]; try rfl
+    induction t using TensorProduct.inductionOn with
     | tmul q l =>
       change coverHomApp.{u, v} A B _ (((standardResolution A B).left.map f).hom q ⊗ₜ
           ((augmentationIdealDecRed.{u, v} A B).map f).hom l) = _
@@ -356,11 +358,9 @@ theorem idealTensorCoverEquiv_naturality {n m : SimplexCategoryᵒᵖ} (f : n �
       TensorProduct.map ((augmentationIdealModule.{u, v} A B).mapLinear f)
         ((augmentationIdealDecRed.{u, v} A B).map f).hom
           (idealTensorCoverEquiv.{u, v} A B n t) := by
-  induction t using TensorProduct.induction_on with
-  | zero => simp only [map_zero]
+  induction t using TensorProduct.inductionOn with
   | tmul y k =>
-    induction k using TensorProduct.induction_on with
-    | zero => simp only [TensorProduct.tmul_zero, map_zero]
+    induction k using TensorProduct.inductionOn with
     | tmul p l =>
       change idealTensorCoverEquiv.{u, v} A B m ((augmentationIdealModule.{u, v} A B).map f y ⊗ₜ
         (((standardResolution A B).left.map f).hom p ⊗ₜ
@@ -457,17 +457,16 @@ theorem exists_coverKernel_lift
         SimplicialModuleOver.tensorMap (augmentationIdealModule.{u, v} A B)
           (coverModule.{u, v} A B) (SimplexCategory.δ (n := 0) 1).op w =
         LinearMap.lTensor _ (LinearMap.ker (coverHomApp.{u, v} A B (op ⦋0⦌))).subtype z := by
-  induction z using TensorProduct.induction_on with
-  | zero => exact ⟨0, by simp⟩
+  induction z using TensorProduct.inductionOn with
   | tmul y k =>
     obtain ⟨u, hu⟩ := augmentationIdeal_exists_δ_sub_δ.{u, v} A B y
-    refine ⟨u ⊗ₜ (coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.1, ?_, ?_⟩
+    refine ⟨u ⊗ₜ (coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.val, ?_, ?_⟩
     · rw [LinearMap.lTensor_tmul]
       have hk : coverHomApp.{u, v} A B (op ⦋0 + 1⦌)
-          ((coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.1) = 0 := by
-        have h := (coverHom.{u, v} A B).naturality (SimplexCategory.σ (0 : Fin 1)).op k.1
+          ((coverModule.{u, v} A B).map (SimplexCategory.σ (0 : Fin 1)).op k.val) = 0 := by
+        have h := (coverHom.{u, v} A B).naturality (SimplexCategory.σ (0 : Fin 1)).op k.val
         change coverHomApp.{u, v} A B _ _ = _ at h
-        rw [h, show (coverHom.{u, v} A B).app (op ⦋0⦌) k.1 = 0 from k.2, map_zero]
+        rw [h, show (coverHom.{u, v} A B).app (op ⦋0⦌) k.val = 0 from k.property, map_zero]
       rw [hk, TensorProduct.tmul_zero]
     · rw [SimplicialModuleOver.tensorMap_tmul, SimplicialModuleOver.tensorMap_tmul,
         SimplicialModuleOver.map_δ_map_σ_zero, SimplicialModuleOver.map_δ_map_σ_zero,
@@ -489,7 +488,7 @@ theorem isZero_homology_zero_coverKernel :
   have hex := lTensor_exact (augmentationIdeal A B (op ⦋0⦌))
     (LinearMap.exact_subtype_ker_map (coverHomApp.{u, v} A B (op ⦋0⦌)))
     (surjective_coverHom_app.{u, v} A B (op ⦋0⦌))
-  obtain ⟨z, hz⟩ := (hex x.1).1 (LinearMap.mem_ker.1 x.2)
+  obtain ⟨z, hz⟩ := (hex x.val).1 (LinearMap.mem_ker.1 x.property)
   obtain ⟨w, hw0, hw⟩ := exists_coverKernel_lift.{u, v} A B z
   exact ⟨⟨w, hw0⟩, Subtype.ext (hw.trans hz)⟩
 
@@ -521,11 +520,11 @@ theorem map_mem_augmentationIdeal_mul {n m : SimplexCategoryᵒᵖ} (f : n ⟶ m
 abbrev augmentationIdealSqModule : SimplicialModuleOver (standardResolution A B).left where
   obj n := ↥(augmentationIdeal A B n * augmentationIdeal A B n)
   map f :=
-    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.1,
-        map_mem_augmentationIdeal_mul.{u, v} A B f x.1 x.2⟩
+    { toFun := fun x => ⟨((standardResolution A B).left.map f).hom x.val,
+        map_mem_augmentationIdeal_mul.{u, v} A B f x.val x.property⟩
       map_zero' := Subtype.ext (map_zero _)
-      map_add' := fun x y => Subtype.ext (map_add _ x.1 y.1) }
-  map_smul f p x := Subtype.ext (map_mul _ p x.1)
+      map_add' := fun x y => Subtype.ext (map_add _ x.val y.val) }
+  map_smul f p x := Subtype.ext (map_mul _ p x.val)
   map_id n x := Subtype.ext (by simp)
   map_comp f g x := Subtype.ext (by simp)
 
@@ -533,13 +532,12 @@ abbrev augmentationIdealSqModule : SimplicialModuleOver (standardResolution A B)
 def idealMulHom : (idealTensorIdeal.{u, v} A B).Hom (augmentationIdealSqModule.{u, v} A B) where
   app n := Submodule.mulMap' (augmentationIdeal A B n) (augmentationIdeal A B n)
   naturality f t := by
-    induction t using TensorProduct.induction_on with
-    | zero => simp only [map_zero]; try rfl
+    induction t using TensorProduct.inductionOn with
     | tmul x y =>
       apply Subtype.ext
-      change ((standardResolution A B).left.map f).hom x.1 *
-          ((standardResolution A B).left.map f).hom y.1 =
-        ((standardResolution A B).left.map f).hom (x.1 * y.1)
+      change ((standardResolution A B).left.map f).hom x.val *
+          ((standardResolution A B).left.map f).hom y.val =
+        ((standardResolution A B).left.map f).hom (x.val * y.val)
       rw [map_mul]
     | add s t hs ht => simp only [map_add, hs, ht]
 
@@ -570,12 +568,12 @@ def mulMapKerRestrictIso (n : SimplexCategoryᵒᵖ) :
     (show ↥(LinearMap.ker (Submodule.mulMap' (augmentationIdeal A B n)
         (augmentationIdeal A B n))) ≃ₗ[A]
         ↥(LinearMap.ker (((idealMulHom.{u, v} A B).toSimplicial.app n).hom)) from
-    { toFun := fun x => ⟨x.1, x.2⟩
-      invFun := fun x => ⟨x.1, x.2⟩
+    { toFun := fun x => ⟨x.val, x.property⟩
+      invFun := fun x => ⟨x.val, x.property⟩
       map_add' := fun _ _ => rfl
       map_smul' := fun a x => Subtype.ext
         (algebraMap_smul ((standardResolution A B).left.obj n) a
-          (x.1 : augmentationIdeal A B n ⊗[(standardResolution A B).left.obj n]
+          (x.val : augmentationIdeal A B n ⊗[(standardResolution A B).left.obj n]
             augmentationIdeal A B n))
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl })
@@ -655,7 +653,7 @@ abbrev conormalShortComplexRestrict : ShortComplex (SimplicialObject (ModuleCat.
     refine NatTrans.ext (funext fun n => ?_)
     ext x
     exact (Algebra.Extension.Cotangent.mk_eq_zero_iff (P := conormalExtension.{u, v} A B n)
-      ⟨x.1, Ideal.mul_le_left x.2⟩).2 (by rw [sq]; exact x.2)
+      ⟨x.val, Ideal.mul_le_left x.property⟩).2 (by rw [sq]; exact x.property)
 
 /-- `0 → Jₙ² → Jₙ → Jₙ/Jₙ² → 0` is exact in every degree. -/
 theorem conormalShortComplexRestrict_shortExact_app (n : SimplexCategoryᵒᵖ) :
@@ -667,7 +665,7 @@ theorem conormalShortComplexRestrict_shortExact_app (n : SimplexCategoryᵒᵖ) 
     let y : (conormalExtension.{u, v} A B n).ker := x
     have hx' := (Algebra.Extension.Cotangent.mk_eq_zero_iff y).1 hx
     rw [sq] at hx'
-    exact ⟨(⟨y.1, hx'⟩ : ↥(augmentationIdeal A B n * augmentationIdeal A B n)), rfl⟩
+    exact ⟨(⟨y.val, hx'⟩ : ↥(augmentationIdeal A B n * augmentationIdeal A B n)), rfl⟩
   mono_f := (ModuleCat.mono_iff_injective _).2 fun x y h =>
     Subtype.ext (by have h' := congrArg Subtype.val h; exact h')
   epi_g := (ModuleCat.epi_iff_surjective _).2 Algebra.Extension.Cotangent.mk_surjective
@@ -725,8 +723,9 @@ def conormalHomologyRestrictIso (n : ℕ) :
 
 /-- **The differential `H₂(C_{B/A}, 𝒥/𝒥²) → H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲))` of Stacks 09D5**: the
 composite of the connecting maps of `0 → 𝒥² → 𝒥 → 𝒥/𝒥² → 0` and
-`0 → Tor₁^𝒪(𝒥, B̲) → 𝒥 ⊗_𝒪 𝒥 → 𝒥² → 0`, which is the differential `d₂` of the spectral sequence
-of Remark 08R7 (module docstring). -/
+`0 → Tor₁^𝒪(𝒥, B̲) → 𝒥 ⊗_𝒪 𝒥 → 𝒥² → 0`. This composite models the differential `d₂` of the
+spectral sequence of Remark 08R7, up to the sign convention; the spectral sequence is not built in
+Lean and that identification is the informal argument of the module docstring, not a theorem. -/
 def conormalTorOneDifferential :
     (ModuleCat.restrictScalars (algebraMap A B)).obj
         ((conormalMooreComplex.{u, v} A B).homology 2) ⟶
@@ -735,11 +734,15 @@ def conormalTorOneDifferential :
     sqToTorOneδ.{u, v} A B
 
 /-- **Stacks 09D5: the differential `H₂(C_{B/A}, 𝒥/𝒥²) → H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲))` of the
-spectral sequence of Remark 08R7 is an isomorphism.** The differential is the composite of the two
-connecting maps, which is `d₂` of that spectral sequence (see the module docstring); each is an
-isomorphism because `H₁` and `H₂` of `𝒥`, and `H₀` and `H₁` of `𝒥 ⊗_𝒪 𝒥`, vanish. -/
-@[stacks 09D5 "the differential H₂(C_{B/A}, 𝒥/𝒥²) → H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲)) of the spectral \
-  sequence of Remark 08R7 is an isomorphism, read on the standard resolution"]
+spectral sequence of Remark 08R7 is an isomorphism.** The differential is modelled as the
+composite of the two connecting maps, which is `d₂` of that spectral sequence up to sign by the
+informal argument of the module docstring (the spectral sequence is not built in Lean, so this
+identification is not proved); each connecting map is an isomorphism because `H₁` and `H₂` of
+`𝒥`, and `H₀` and `H₁` of `𝒥 ⊗_𝒪 𝒥`, vanish. -/
+@[stacks 09D5 "the differential H₂(C_{B/A}, 𝒥/𝒥²) → H₀(C_{B/A}, Tor₁^𝒪(𝒥, B̲)) is an \
+  isomorphism, read on the standard resolution; the differential is modelled as the composite of \
+  the two connecting maps, which is d₂ of the spectral sequence of Remark 08R7 up to sign (not \
+  proved, the spectral sequence is not built)"]
 theorem isIso_conormalTorOneDifferential : IsIso (conormalTorOneDifferential.{u, v} A B) := by
   unfold conormalTorOneDifferential
   infer_instance

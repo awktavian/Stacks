@@ -127,7 +127,7 @@ theorem flat_toSpecZero_comp_of_flat_away_forall {R : CommRingCat.{u}}
       ((fromZeroRingHom 𝒜 (Submonoid.powers (f : A))).comp b.hom)) :
     Flat (Proj.toSpecZero 𝒜 ≫ Spec.map b) :=
   flat_toSpecZero_comp_of_flat_away' 𝒜 b (ι := Σ i : ℕ+, 𝒜 (i : ℕ))
-    (fun i ↦ (i.2 : A)) (fun i ↦ (i.1 : ℕ)) (fun i ↦ i.1.2) (fun i ↦ i.2.2)
+    (fun i ↦ (i.2 : A)) (fun i ↦ (i.1 : ℕ)) (fun i ↦ i.1.property) (fun i ↦ i.2.property)
     (irrelevant_le_span_homogeneous 𝒜) fun i ↦ hflat i.1 i.2
 
 end AlgebraicGeometry.Proj

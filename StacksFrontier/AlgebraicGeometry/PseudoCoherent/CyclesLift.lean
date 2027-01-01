@@ -214,7 +214,7 @@ public theorem exists_local_epi_comp_homologyπ_of_isFiniteType_homology
   have hU₁U₀ : (U₀.overEquivalence.inverse.obj V).left ≤ U₀ :=
     leOfHom (U₀.overEquivalence.inverse.obj V).hom
   have hxU₁ : x ∈ (U₀.overEquivalence.inverse.obj V).left := ⟨⟨x, hxU₀⟩, hxV, rfl⟩
-  have hU₁V : ∀ y : U₀, y.1 ∈ (U₀.overEquivalence.inverse.obj V).left → y ∈ V := by
+  have hU₁V : ∀ y : U₀, y.val ∈ (U₀.overEquivalence.inverse.obj V).left → y ∈ V := by
     intro y hy
     obtain ⟨w, hw, hyw⟩ := hy
     obtain rfl : w = y := Subtype.ext hyw

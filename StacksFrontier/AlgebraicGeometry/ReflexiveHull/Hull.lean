@@ -78,7 +78,7 @@ public noncomputable def toReflexiveHull (F : X.Modules) :
 /-- The underlying morphism of the bundled canonical map is `toDoubleDual`. -/
 @[simp]
 public theorem toReflexiveHull_val (F : X.Modules) :
-    (toReflexiveHull F).1 = toDoubleDual F :=
+    (toReflexiveHull F).val = toDoubleDual F :=
   rfl
 
 /-- One section at a time: a morphism to the reflexive hull satisfying the defining formula
@@ -131,7 +131,7 @@ public theorem isReflexive_iff_isIso (F : X.Modules) (j : F ⟶ reflexiveHull F)
 
 /-- Reflexivity is invertibility of the bundled canonical map `toReflexiveHull`. -/
 public theorem isReflexive_iff_isIso_toReflexiveHull (F : X.Modules) :
-    IsReflexive F ↔ IsIso (toReflexiveHull F).1 :=
+    IsReflexive F ↔ IsIso (toReflexiveHull F).val :=
   Iff.rfl
 
 end Stacks.AlgebraicGeometry.ReflexiveModules

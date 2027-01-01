@@ -50,10 +50,10 @@ subspace of `W` is at most `δ(W) = k`, with equality only for `W` itself:
   proper pushforward and the powers of the cap product are cycle maps of kernels.
 * `AlgebraicGeometry.Space.properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_eq_zero`:
   `f_*(c₁(ℒ)^s ∩ f^*α) = 0` for `s` below the relative dimension.
-* `AlgebraicGeometry.Space.properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_eq_self_iff`:
+* `Space.properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_eq_self_iff`:
   the identity `f_*(c₁(ℒ)^n ∩ f^*α) = α` reduced to the coefficient of `f_*(c₁(ℒ)^n ∩ f^*[T])` at
   `T`.
-* `AlgebraicGeometry.Space.properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projectiveBundle_eq_zero`:
+* `Space.properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projectiveBundle_eq_zero`:
   **Stacks 0ERU for `s < n`**, at the level of cycles.
 
 ## Implementation notes
@@ -138,7 +138,7 @@ def cycleGroupCast {a b : ℤ} (h : a = b) : CycleGroup D sX a →+ CycleGroup D
 /-- The cycle `cycleGroupCast h α` has the same coefficients as `α`. -/
 @[simp]
 theorem cycleGroupCast_coe {a b : ℤ} (h : a = b) (α : CycleGroup D sX a) :
-    (cycleGroupCast D sX h α).1 = α.1 :=
+    (cycleGroupCast D sX h α).val = α.val :=
   rfl
 
 /-- The kernel of the identity of `Z_b(X)`: the cycle `[W]` of an integral closed subspace of
@@ -152,8 +152,8 @@ coefficient of `Z` in `[W]`. -/
 theorem integralCycleOrZero_coe_apply {b : ℤ}
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D sX W = b) (Z : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (integralCycleOrZero D sX b W).1 Z = integralCycleCoeff D W Z := by
-  rw [integralCycleOrZero, dif_pos hW, integralCycle_coe]
+    (integralCycleOrZero D sX b W).val Z = integralCycleCoeff D W Z := by
+  rw [integralCycleOrZero, dite_eq_left hW, integralCycle_coe]
 
 /-- The identification `Z_a(X) = Z_b(X)` is the cycle map of the kernel `W ↦ [W]` over the
 identity. -/
@@ -161,13 +161,14 @@ theorem isCycleMapOfKernel_cycleGroupCast {a b : ℤ} (h : a = b) :
     IsCycleMapOfKernel D sX sX id (cycleGroupCast D sX h) (integralCycleOrZero D sX b) where
   apply α Z := by
     rw [cycleGroupCast_coe, finsum_eq_single _ Z fun W hW => ?_]
-    · by_cases hZ : α.1 Z = 0
+    · by_cases hZ : α.val Z = 0
       · rw [hZ, zero_mul]
-      · rw [integralCycleOrZero_coe_apply D sX ((α.2.2 Z hZ).trans h), integralCycleCoeff_self,
+      · rw [integralCycleOrZero_coe_apply D sX ((α.property.2 Z hZ).trans h),
+          integralCycleCoeff_self,
           mul_one]
-    · by_cases hαW : α.1 W = 0
+    · by_cases hαW : α.val W = 0
       · rw [hαW, zero_mul]
-      · rw [integralCycleOrZero_coe_apply D sX ((α.2.2 W hαW).trans h),
+      · rw [integralCycleOrZero_coe_apply D sX ((α.property.2 W hαW).trans h),
           integralCycleCoeff_eq_zero D W (Ne.symm hW), mul_zero]
   support W Z hZ := by
     by_cases hW : deltaDimension D sX W = b
@@ -176,7 +177,7 @@ theorem isCycleMapOfKernel_cycleGroupCast {a b : ℤ} (h : a = b) :
       · subst hZW
         exact subset_rfl
       · exact absurd (integralCycleCoeff_eq_zero D W hZW) hZ
-    · rw [integralCycleOrZero, dif_neg hW] at hZ
+    · rw [integralCycleOrZero, dite_eq_right hW] at hZ
       exact absurd rfl hZ
 
 variable {D sX} in
@@ -191,14 +192,14 @@ theorem IsCycleMapOfKernel.eq_zero_of_lt (hX : D.IsGood sX) {a b : ℤ} (hab : a
   refine Subtype.ext (funext fun T => ?_)
   rw [h.apply]
   refine finsum_eq_zero_of_forall_eq_zero fun W => ?_
-  by_cases hW : α.1 W = 0
+  by_cases hW : α.val W = 0
   · rw [hW, zero_mul]
-  by_cases hT : (φ W).1 T = 0
+  by_cases hT : (φ W).val T = 0
   · rw [hT, mul_zero]
   have hle := (deltaDimension_le_and_eq_of_subspacePointSet_subset D sX hX
     (h.support W T hT)).1
-  have hTd := (φ W).2.2 T hT
-  have hWd := α.2.2 W hW
+  have hTd := (φ W).property.2 T hT
+  have hWd := α.property.2 W hW
   omega
 
 variable {D sX} in
@@ -210,14 +211,14 @@ theorem IsCycleMapOfKernel.apply_eq_mul (hX : D.IsGood sX) {a : ℤ}
     {φ : IntegralClosedSubspace D.site D.base D.base_mem X → CycleGroup D sX a}
     (h : IsCycleMapOfKernel D sX sX id Φ φ) (α : CycleGroup D sX a)
     (T : IntegralClosedSubspace D.site D.base D.base_mem X) :
-    (Φ α).1 T = α.1 T * (φ T).1 T := by
+    (Φ α).val T = α.val T * (φ T).val T := by
   rw [h.apply, finsum_eq_single _ T fun W hWT => ?_]
-  by_cases hW : α.1 W = 0
+  by_cases hW : α.val W = 0
   · rw [hW, zero_mul]
-  by_cases hT : (φ W).1 T = 0
+  by_cases hT : (φ W).val T = 0
   · rw [hT, mul_zero]
   have h' := deltaDimension_le_and_eq_of_subspacePointSet_subset D sX hX (h.support W T hT)
-  exact absurd (h'.2 (((φ W).2.2 T hT).trans (α.2.2 W hW).symm)) (Ne.symm hWT)
+  exact absurd (h'.2 (((φ W).property.2 T hT).trans (α.property.2 W hW).symm)) (Ne.symm hWT)
 
 variable {D sX} in
 /-- On an integral closed subspace `T` of δ-dimension `a`, the kernel of a cycle map over the
@@ -227,16 +228,16 @@ theorem IsCycleMapOfKernel.kernel_eq_zsmul (hX : D.IsGood sX) {a : ℤ}
     {φ : IntegralClosedSubspace D.site D.base D.base_mem X → CycleGroup D sX a}
     (h : IsCycleMapOfKernel D sX sX id Φ φ) {T : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hT : deltaDimension D sX T = a) :
-    φ T = (φ T).1 T • integralCycle D sX a T hT := by
+    φ T = (φ T).val T • integralCycle D sX a T hT := by
   refine Subtype.ext (funext fun Z => ?_)
-  show (φ T).1 Z = (φ T).1 T * integralCycleCoeff D T Z
+  change (φ T).val Z = (φ T).val T * integralCycleCoeff D T Z
   by_cases hZT : Z = T
   · subst hZT
     rw [integralCycleCoeff_self, mul_one]
   · rw [integralCycleCoeff_eq_zero D T hZT, mul_zero]
     by_contra hZ
     have h' := deltaDimension_le_and_eq_of_subspacePointSet_subset D sX hX (h.support T Z hZ)
-    exact hZT (h'.2 (((φ T).2.2 Z hZ).trans hT.symm))
+    exact hZT (h'.2 (((φ T).property.2 Z hZ).trans hT.symm))
 
 end Kernels
 
@@ -266,16 +267,16 @@ theorem isCycleMapOfKernel_flatPullbackMap (m n : ℤ) (hmn : m + (r : ℤ) = n)
   apply α T := by
     rw [flatPullbackMap_apply]
     refine finsum_congr fun W => ?_
-    by_cases hW : α.1 W = 0
+    by_cases hW : α.val W = 0
     · rw [hW, zero_mul, zero_mul]
-    · rw [flatPullbackKernel, dif_pos (α.2.2 W hW), cycleGroupCast_coe]
+    · rw [flatPullbackKernel, dite_eq_left (α.property.2 W hW), cycleGroupCast_coe]
       rfl
   support W T hT := by
     by_cases hW : deltaDimension D sY W = m
-    · rw [flatPullbackKernel, dif_pos hW, cycleGroupCast_coe] at hT
+    · rw [flatPullbackKernel, dite_eq_left hW, cycleGroupCast_coe] at hT
       exact subspacePointSet_subset_of_flatPullbackMult_ne_zero D sX hX sY hY f hbase r hflat hr
         W T hT
-    · rw [flatPullbackKernel, dif_neg hW] at hT
+    · rw [flatPullbackKernel, dite_eq_right hW] at hT
       exact absurd rfl hT
 
 end FlatPullbackKernel
@@ -303,7 +304,7 @@ theorem IsCycleMapOfKernel.properPushforward {a b : ℤ} {Φ : CycleGroup D sX a
     IsCycleMapOfKernel D sX sX id ((properCyclePushforward D sY hY sX hX hfB hf b).comp Φ)
       fun W => properCyclePushforward D sY hY sX hX hfB hf b (φ W) := by
   have hsupp : ∀ (W T : IntegralClosedSubspace D.site D.base D.base_mem X)
-      (V : IntegralClosedSubspace D.site D.base D.base_mem Y), (φ W).1 V ≠ 0 →
+      (V : IntegralClosedSubspace D.site D.base D.base_mem Y), (φ W).val V ≠ 0 →
       properCycleMult D sY hY sX hX f V T ≠ 0 →
         subspacePointSet D.site D.base D.base_mem X T.subspace ⊆
           subspacePointSet D.site D.base D.base_mem X W.subspace := by
@@ -317,13 +318,13 @@ theorem IsCycleMapOfKernel.properPushforward {a b : ℤ} {Φ : CycleGroup D sX a
   refine ⟨fun α T => ?_, fun W T hT => ?_⟩
   · have hfin : {WV : IntegralClosedSubspace D.site D.base D.base_mem X ×
         IntegralClosedSubspace D.site D.base D.base_mem Y |
-          α.1 WV.1 * (φ WV.1).1 WV.2 * properCycleMult D sY hY sX hX f WV.2 T ≠ 0}.Finite := by
+          α.val WV.1 * (φ WV.1).val WV.2 * properCycleMult D sY hY sX hX f WV.2 T ≠ 0}.Finite := by
       refine ((finite_setOf_ne_zero_mem_subspacePointSet D sX α
         (T.ambientGenericPoint D.site D.base D.base_mem)).biUnion fun W _ =>
           (Set.finite_singleton W).prod
-            (finite_properCycleFibre D sY hY sX hX hfB hf (φ W).1 (φ W).2.1 T)).subset ?_
+            (finite_properCycleFibre D sY hY sX hX hfB hf (φ W).val (φ W).property.1 T)).subset ?_
       rintro ⟨W, V⟩ hWV
-      have hWV' : α.1 W * (φ W).1 V * properCycleMult D sY hY sX hX f V T ≠ 0 := hWV
+      have hWV' : α.val W * (φ W).val V * properCycleMult D sY hY sX hX f V T ≠ 0 := hWV
       have h3 := right_ne_zero_of_mul hWV'
       have h12 := left_ne_zero_of_mul hWV'
       have hTW := hsupp W T V (right_ne_zero_of_mul h12) h3
@@ -331,16 +332,17 @@ theorem IsCycleMapOfKernel.properPushforward {a b : ℤ} {Φ : CycleGroup D sX a
         hTW (T.isGenericPoint_ambientGenericPoint D.site D.base D.base_mem hX.1).mem⟩
         ⟨rfl, right_ne_zero_of_mul h12,
           ((properCycleMult_ne_zero_iff D sY hY sX hX f V T).1 h3).1⟩
-    show (properCyclePushforward D sY hY sX hX hfB hf b (Φ α)).1 T = _
+    change (properCyclePushforward D sY hY sX hX hfB hf b (Φ α)).val T = _
     rw [properPushforward_apply]
     simp_rw [h.apply, finsum_mul]
-    rw [finsum_comm_of_finite (fun W V => α.1 W * (φ W).1 V * properCycleMult D sY hY sX hX f V T)
+    rw [finsum_comm_of_finite
+        (fun W V => α.val W * (φ W).val V * properCycleMult D sY hY sX hX f V T)
       hfin]
     refine finsum_congr fun W => ?_
     rw [properPushforward_apply, mul_finsum]
     exact finsum_congr fun V => mul_assoc _ _ _
   · rw [properPushforward_apply] at hT
-    obtain ⟨V, hV⟩ : ∃ V, (φ W).1 V * properCycleMult D sY hY sX hX f V T ≠ 0 := by
+    obtain ⟨V, hV⟩ : ∃ V, (φ W).val V * properCycleMult D sY hY sX hX f V T ≠ 0 := by
       by_contra hall
       exact hT (finsum_eq_zero_of_forall_eq_zero fun V => not_not.1 (not_exists.1 hall V))
     have hVT := right_ne_zero_of_mul hV
@@ -423,11 +425,11 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply (k
     (hT : deltaDimension D sX T = k) :
     (properCyclePushforward D sY hY sX hX hfB hf k
         (firstChernCapPowCycleMap D sY hY L hL n k
-          (flatPullbackMap D sY hY sX hX f hfB n hflat hrel k (k + n) rfl α))).1 T =
-      α.1 T * (properCyclePushforward D sY hY sX hX hfB hf k
+          (flatPullbackMap D sY hY sX hX f hfB n hflat hrel k (k + n) rfl α))).val T =
+      α.val T * (properCyclePushforward D sY hY sX hX hfB hf k
         (firstChernCapPowCycleMap D sY hY L hL n k
           (flatPullbackMap D sY hY sX hX f hfB n hflat hrel k (k + n) rfl
-            (integralCycle D sX k T hT)))).1 T := by
+            (integralCycle D sX k T hT)))).val T := by
   obtain ⟨ψ, hψ⟩ :=
     exists_isCycleMapOfKernel_properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap
       D sX hX sY hY f hfB hf n hflat hrel L hL n k k rfl
@@ -444,7 +446,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_integral
       (properCyclePushforward D sY hY sX hX hfB hf k
         (firstChernCapPowCycleMap D sY hY L hL n k
           (flatPullbackMap D sY hY sX hX f hfB n hflat hrel k (k + n) rfl
-            (integralCycle D sX k T hT)))).1 T • integralCycle D sX k T hT := by
+            (integralCycle D sX k T hT)))).val T • integralCycle D sX k T hT := by
   obtain ⟨ψ, hψ⟩ :=
     exists_isCycleMapOfKernel_properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap
       D sX hX sY hY f hfB hf n hflat hrel L hL n k k rfl
@@ -463,19 +465,19 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_eq_self_
         (properCyclePushforward D sY hY sX hX hfB hf k
           (firstChernCapPowCycleMap D sY hY L hL n k
             (flatPullbackMap D sY hY sX hX f hfB n hflat hrel k (k + n) rfl
-              (integralCycle D sX k T hT)))).1 T = 1 := by
+              (integralCycle D sX k T hT)))).val T = 1 := by
   refine ⟨fun h T hT => by rw [h, integralCycle_coe, integralCycleCoeff_self], fun h α => ?_⟩
   refine Subtype.ext (funext fun T => ?_)
-  by_cases hα : α.1 T = 0
+  by_cases hα : α.val T = 0
   · by_cases hT : deltaDimension D sX T = k
     · rw [properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply D sX hX sY hY f
         hfB hf n hflat hrel L hL k α T hT, hα, zero_mul]
     · by_contra hne
       exact hT ((properCyclePushforward D sY hY sX hX hfB hf k
         (firstChernCapPowCycleMap D sY hY L hL n k
-          (flatPullbackMap D sY hY sX hX f hfB n hflat hrel k (k + n) rfl α))).2.2 T
+          (flatPullbackMap D sY hY sX hX f hfB n hflat hrel k (k + n) rfl α))).property.2 T
             (fun h0 => hne (h0.trans hα.symm)))
-  · have hT := α.2.2 T hα
+  · have hT := α.property.2 T hα
     rw [properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_apply D sX hX sY hY f
       hfB hf n hflat hrel L hL k α T hT, h T hT, mul_one]
 
@@ -540,7 +542,7 @@ theorem chowClass_properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMa
 of rank `n + 1`, the identity `π_*(c₁(𝒪_P(1))^n ∩ π^*α) = α` of `k`-cycles holds for every `α` if
 and only if, for every integral closed subspace `T ⊆ X` of δ-dimension `k`, the coefficient of
 `π_*(c₁(𝒪_P(1))^n ∩ π^*[T])` at `T` is `1`. That cycle is a multiple of `[T]`
-(`AlgebraicGeometry.Space.properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_integralCycle`).
+(`Space.properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_integralCycle`).
 -/
 theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projectiveBundle_eq_self_iff
     (k : ℤ) :
@@ -566,7 +568,7 @@ theorem properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_projecti
               (projectiveBundleProj (X := ⟨X, hX.1⟩) E hfree).hom rfl n
               (isFlat_projectiveBundleProj (X := ⟨X, hX.1⟩) E n hr hfree)
               (hasRelativeDimension_projectiveBundleProj (X := ⟨X, hX.1⟩) E n hr hfree) k
-              (k + n) rfl (integralCycle D sX k T hT)))).1 T = 1 :=
+              (k + n) rfl (integralCycle D sX k T hT)))).val T = 1 :=
   properCyclePushforward_firstChernCapPowCycleMap_flatPullbackMap_eq_self_iff D sX hX _
     (isGood_projectiveBundleProj_comp D sX hX E hfree) _ rfl _ n _ _ _
     (isInvertibleModule_projectiveBundleTwist (X := ⟨X, hX.1⟩) E hfree) k

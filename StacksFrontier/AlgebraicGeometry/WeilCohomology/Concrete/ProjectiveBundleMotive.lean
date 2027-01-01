@@ -76,10 +76,11 @@ theorem isPullback_of_eq_preimage {X P : Scheme.{u}} (p : P ⟶ X) (U : X.Opens)
 /-- **Bijectivity passes to rational coefficients.** If `(α_i) ↦ ∑_i T_i α_i` is bijective for
 `ℤ`-linear maps `T_i : M_i ⟶ N` indexed by a finite type, so is
 `(x_i) ↦ ∑_i (ℚ ⊗ T_i)(x_i)`. -/
-theorem bijective_sum_baseChange {ι : Type*} [Fintype ι] [DecidableEq ι] {M : ι → Type*}
+theorem bijective_sum_baseChange {ι : Type*} [Fintype ι] {M : ι → Type*}
     [∀ i, AddCommGroup (M i)] {N : Type*} [AddCommGroup N] (T : ∀ i, M i →ₗ[ℤ] N)
     (hT : Function.Bijective fun α : (∀ i, M i) ↦ ∑ i, T i (α i)) :
     Function.Bijective fun x : (∀ i, TensorProduct ℤ ℚ (M i)) ↦ ∑ i, (T i).baseChange ℚ (x i) := by
+  classical
   set Tsum : (∀ i, M i) →ₗ[ℤ] N := ∑ i, (T i).comp (LinearMap.proj i) with hTsum
   have hTsum' : ∀ α, Tsum α = ∑ i, T i (α i) := fun α ↦ by simp [Tsum]
   have hbij : Function.Bijective Tsum := by
@@ -89,8 +90,7 @@ theorem bijective_sum_baseChange {ι : Type*} [Fintype ι] [DecidableEq ι] {M :
   have hbc : Function.Bijective (Tsum.baseChange ℚ) := by
     have : ⇑(Tsum.baseChange ℚ) = ⇑(e.baseChange ℤ ℚ _ _) := by
       funext x
-      induction x using TensorProduct.induction_on with
-      | zero => simp
+      induction x using TensorProduct.inductionOn with
       | add a b ha hb => rw [map_add, map_add, ha, hb]
       | tmul q m => rfl
     rw [this]
@@ -102,8 +102,7 @@ theorem bijective_sum_baseChange {ι : Type*} [Fintype ι] [DecidableEq ι] {M :
         (∀ i, TensorProduct ℤ ℚ (M i)) →ₗ[ℚ] TensorProduct ℤ ℚ N) =
         (Tsum.baseChange ℚ).comp (TensorProduct.piRight ℤ ℚ ℚ M).symm.toLinearMap := by
       refine LinearMap.pi_ext fun i x ↦ ?_
-      induction x using TensorProduct.induction_on with
-      | zero => simp
+      induction x using TensorProduct.inductionOn with
       | add a b ha hb => rw [Pi.single_add, map_add, map_add, ha, hb]
       | tmul q m =>
         rw [LinearMap.sum_apply, LinearMap.comp_apply, LinearEquiv.coe_coe,
@@ -202,8 +201,7 @@ theorem bijective_projectiveBundleBlockSum (f d : ℕ) (r : Fin (n + 1) → ℤ)
         (partBase (projectiveBundle X E n).obj.hom (d + n)) (hrs i)
         (projectiveBundleBlockMap X E n f d i (r i) x) = (T i).baseChange ℚ x := by
     intro i x
-    induction x using TensorProduct.induction_on with
-    | zero => simp
+    induction x using TensorProduct.inductionOn with
     | add a b ha hb => rw [map_add, map_add, ha, hb, map_add]
     | tmul q' y => rfl
   have hfun : (fun x : (∀ i : Fin (n + 1),
@@ -450,7 +448,7 @@ private theorem subsingleton_correspondence_projectiveBundle_of_lt (f e : ℕ) (
     Subsingleton (Correspondence (fieldChowSituation k) (partBase Z.obj.hom f)
       (partBase (projectiveBundle X E n).obj.hom e) e s) := by
   have : IsEmpty (dimPart (projectiveBundle X E n).obj.hom e).toScheme :=
-    ⟨fun x ↦ not_mem_dimPart_projectiveBundle_of_lt X E n (by omega) x.1 x.2⟩
+    ⟨fun x ↦ not_mem_dimPart_projectiveBundle_of_lt X E n (by omega) x.val x.property⟩
   exact subsingleton_correspondence_of_isEmpty_right _ _ _ e s
 
 /-- `∑_i c_i ∘ u_i` for `u_i` supported on the single block `(f, d)`. -/
@@ -598,7 +596,7 @@ theorem bijective_component_val {Y : (SmoothProjectiveScheme k).FullSubcategory}
     Function.Bijective fun u : twistedMotive Z m ⟶ twistedMotive Y m' ↦
       ChowMotiveCat.component (m' - m) u.val := by
   refine ⟨fun u v huv ↦ TwistedKaroubi.hom_ext ?_, fun x ↦ ?_⟩
-  · rw [← ChowMotiveCat.homOf_component u.2.1, ← ChowMotiveCat.homOf_component v.2.1]
+  · rw [← ChowMotiveCat.homOf_component u.property.1, ← ChowMotiveCat.homOf_component v.property.1]
     exact congrArg _ huv
   · exact ⟨TwistedKaroubi.Hom.mk (ChowMotiveCat.homOf _ x)
       ⟨ChowMotiveCat.homOf_mem_grade x, Category.id_comp _, Category.comp_id _⟩,
@@ -619,6 +617,8 @@ theorem homOf_corrCongr_comp_projectiveBundleCorr {Z : (SmoothProjectiveScheme k
     ← toCorr_correspondenceCompositionData_comp]
   exact of_toCorr_symm_corrCongr h _
 
+set_option synthInstance.maxHeartbeats 200000 in
+-- instance search in the `map_sum`/`Finset.sum` rewrites over twisted-motive morphisms
 /-- **The key identity**: on correspondences, `(u_i) ↦ ∑_i c_i ∘ u_i` is
 `Stacks.WeilCohomology.projectiveBundleCompSum`. -/
 theorem homOf_projectiveBundleCompSum
@@ -697,7 +697,7 @@ variable {k : Type u} [Field k]
 /-- **The motive of the empty scheme is zero**: correspondences between empty schemes vanish. -/
 theorem isZero_twistedMotive_of_isEmpty (Y : (SmoothProjectiveScheme k).FullSubcategory)
     [IsEmpty Y.obj.left] (m : ℤ) : IsZero (twistedMotive Y m) := by
-  have : ∀ d, IsEmpty (dimPart Y.obj.hom d).toScheme := fun d ↦ ⟨fun x ↦ isEmptyElim x.1⟩
+  have : ∀ d, IsEmpty (dimPart Y.obj.hom d).toScheme := fun d ↦ ⟨fun x ↦ isEmptyElim x.val⟩
   have : ∀ (r : ℤ) (d e : ℕ), Subsingleton (Correspondence (fieldChowSituation k)
       (partBase Y.obj.hom d) (partBase Y.obj.hom e) e r) := fun r d e ↦
     subsingleton_correspondence_of_isEmpty_left _ _ _ e r

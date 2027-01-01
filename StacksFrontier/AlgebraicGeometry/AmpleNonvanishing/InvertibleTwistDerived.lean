@@ -121,11 +121,13 @@ instance sheafTensor_additive (X : Scheme.{u}) :
       X.toRingedSpace.sheaf).Additive :=
   AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.sheafTensor_additive X.toRingedSpace
 
-/-- `M ⊗_{𝒪_X} -` is additive, at the scheme spelling. -/
+/-- `M ⊗_{𝒪_X} -` is additive, at the scheme spelling. The universes are written out as in
+`sheafTensor_additive`: the module universe of the second variable is not determined by `N`. -/
 instance sheafTensor_obj_additive (X : Scheme.{u})
     (N : _root_.SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf X.toRingedSpace.sheaf)) :
-    ((Stacks.SheafOfModules.Tensor.sheafTensor X.toRingedSpace.sheaf).obj N).Additive :=
+    ((Stacks.SheafOfModules.Tensor.sheafTensor.{u, u, u, u, u}
+      X.toRingedSpace.sheaf).obj N).Additive :=
   AlgebraicGeometry.RingedSpace.KFlatDerivedPullback.sheafTensor_obj_additive
     X.toRingedSpace N
 

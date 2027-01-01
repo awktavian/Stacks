@@ -8,8 +8,6 @@ import StacksCore.Tactic.EgaSgaAttribute
 
 @[expose] public section
 
-set_option backward.isDefEq.respectTransparency false
-
 /-!
 # A torsor is trivial if and only if it has a global section
 

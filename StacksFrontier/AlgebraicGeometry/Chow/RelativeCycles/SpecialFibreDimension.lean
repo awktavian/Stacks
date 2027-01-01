@@ -140,12 +140,12 @@ private theorem topologicalKrullDim_eq_of_mem_irreducibleComponents (k : Type u)
     obtain ⟨V, hV, -, hdim⟩ :=
       exists_mem_irreducibleComponents_topologicalKrullDim_eq_topologicalKrullDimAt k Y p x
     rw [← hdim]
-    exact hEq V hV W W.2
+    exact hEq V hV W W.property
   have hdimY : topologicalKrullDim Y = topologicalKrullDim (W : Set Y) := by
     rw [TopologicalSpace.topologicalKrullDim_eq_iSup_localKrullDim]
     simp only [← TopologicalSpace.topologicalKrullDimAt_eq_localKrullDim]
     simp [hlocal]
-  exact (hEq Z hZ W W.2).trans hdimY.symm
+  exact (hEq Z hZ W W.property).trans hdimY.symm
 
 /-! ### Dimensions in a scheme-theoretic fibre -/
 
@@ -171,25 +171,25 @@ private theorem fiberPointDimension_eq_of_equidimensional {Y S : Scheme.{u}} (p 
     (hEq : TopologicalSpace.Equidimensional W.subscheme) (hne : Nonempty W.subscheme)
     (hdim : topologicalKrullDim W.subscheme = (n : WithBot ℕ∞))
     (ζ : genericPoints W.subscheme) :
-    fiberPointDimension p s (W.subschemeι ζ.1) = (n : ℤ) := by
+    fiberPointDimension p s (W.subschemeι ζ.val) = (n : ℤ) := by
   have hlft : LocallyOfFiniteType (W.subschemeι ≫ p.fiberToSpecResidueField s) := inferInstance
   have hcomp := topologicalKrullDim_eq_of_mem_irreducibleComponents (S.residueField s)
     (W.subschemeι ≫ p.fiberToSpecResidueField s) hEq hne
-    (Z := closure ({ζ.1} : Set W.subscheme)) ζ.2
+    (Z := closure ({ζ.val} : Set W.subscheme)) ζ.property
   rw [hdim] at hcomp
   have hrelTop := topologicalKrullDim_closure_singleton_eq (S.residueField s)
-    (W.subschemeι ≫ p.fiberToSpecResidueField s) ζ.1
+    (W.subschemeι ≫ p.fiberToSpecResidueField s) ζ.val
   rw [hcomp] at hrelTop
   have hnat : (relativeDimension (fieldChowSituation (S.residueField s)).dimensionFunction
-      (W.subschemeι ≫ p.fiberToSpecResidueField s) ζ.1).toNat = n := by
+      (W.subschemeι ≫ p.fiberToSpecResidueField s) ζ.val).toNat = n := by
     exact_mod_cast hrelTop.symm
   have hval : relativeDimension (fieldChowSituation (S.residueField s)).dimensionFunction
-      (W.subschemeι ≫ p.fiberToSpecResidueField s) ζ.1 = (n : ℤ) := by
+      (W.subschemeι ≫ p.fiberToSpecResidueField s) ζ.val = (n : ℤ) := by
     rw [← Int.toNat_of_nonneg (relativeDimension_fieldChowSituation_nonneg
-      (S.residueField s) _ ζ.1), hnat]
+      (S.residueField s) _ ζ.val), hnat]
   exact (relativeDimension_comp_closedImmersion
     (fieldChowSituation (S.residueField s)).dimensionFunction W.subschemeι
-    (p.fiberToSpecResidueField s) ζ.1).symm.trans hval
+    (p.fiberToSpecResidueField s) ζ.val).symm.trans hval
 
 /-! ### The spectrum of a discrete valuation ring -/
 
@@ -202,7 +202,7 @@ private theorem eq_bot_or_eq_maximalIdeal (P : Ideal R) (hP : P.IsPrime) :
     P = ⊥ ∨ P = IsLocalRing.maximalIdeal R := by
   by_cases h0 : P = ⊥
   · exact Or.inl h0
-  obtain ⟨a, ha⟩ := (IsPrincipalIdealRing.principal P).1
+  obtain ⟨a, ha⟩ := (IsPrincipalIdealRing.principal P).principal
   have ha0 : a ≠ 0 := by
     intro h
     exact h0 (by rw [ha, h]; simp)
@@ -396,7 +396,7 @@ theorem fiberPointDimension_specializationSpecialFibre
       f.fiberι (IsLocalRing.closedPoint R) x)
     (ζ : genericPoints (specializationSpecialFibre f ξ).subscheme) :
     fiberPointDimension f (IsLocalRing.closedPoint R)
-      ((specializationSpecialFibre f ξ).subschemeι ζ.1) = (r : ℤ) :=
+      ((specializationSpecialFibre f ξ).subschemeι ζ.val) = (r : ℤ) :=
   fiberPointDimension_eq_of_equidimensional f (IsLocalRing.closedPoint R) r
     (specializationSpecialFibre f ξ)
     (equidimensional_and_topologicalKrullDim_specializationSpecialFibre f r ξ hξ x hξx).1

@@ -155,7 +155,7 @@ universe u
 
 variable (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k)) [IsProper f] {r : ℕ}
   (L : Fin r → X.Modules)
-  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 (L i)]
+  [∀ i, SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property (L i)]
 
 /-- **Stacks Tag 0BEM from its two geometric inputs.** Let `dim` be any natural-number bound for
 the dimension of the support of a coherent sheaf on `X`. Suppose
@@ -204,12 +204,12 @@ theorem exists_eulerPolynomial_twistedSheaf_of_dimension_descent (dim : X.Module
             (@twistedSheaf_isCoherent X r F L _ hF n) : ℚ) := by
   obtain ⟨P, hdeg, hP⟩ :=
     MvPolynomial.exists_totalDegree_le_of_dimension_descent
-      (S := {G : X.Modules // SheafOfModules.IsCoherent G}) (fun G => dim G.1)
-      (fun G n => (@eulerCharacteristic k _ X f _ (twistedSheaf G.1 L n)
-        (@twistedSheaf_isCoherent X r G.1 L _ G.2 n) : ℚ))
-      (fun G hG => hbase G.1 G.2 hG)
+      (S := {G : X.Modules // SheafOfModules.IsCoherent G}) (fun G => dim G.val)
+      (fun G n => (@eulerCharacteristic k _ X f _ (twistedSheaf G.val L n)
+        (@twistedSheaf_isCoherent X r G.val L _ G.property n) : ℚ))
+      (fun G hG => hbase G.val G.property hG)
       (fun G hG i => by
-        obtain ⟨G₁, G₂, hG₁, hG₂, h₁, h₂, h⟩ := hstep G.1 G.2 hG i
+        obtain ⟨G₁, G₂, hG₁, hG₂, h₁, h₂, h⟩ := hstep G.val G.property hG i
         exact ⟨⟨G₁, hG₁⟩, ⟨G₂, hG₂⟩, h₁, h₂, h⟩)
       ⟨F, hF⟩
   exact ⟨P, Or.inr (MvPolynomial.coe_totalDegree_le_of_totalDegree_le hdeg hdim), hP⟩

@@ -66,15 +66,15 @@ theorem charZero_residueField_base [CharZero k] (s : base k) :
 
 /-- In characteristic zero, the counterexample satisfies the separability hypothesis of Tag 0BRS:
 the residue fields of the base are perfect. -/
-theorem isSeparableExtension_residueField_totalMap [CharZero k] (x : total k) :
+theorem isTranscendentalSeparable_residueField_totalMap [CharZero k] (x : total k) :
     letI : Algebra ((base k).residueField (totalMap k x)) ((total k).residueField x) :=
       ((totalMap k).residueFieldMap x).hom.toAlgebra
-    Algebra.IsSeparableExtension ((base k).residueField (totalMap k x))
+    Algebra.IsTranscendentalSeparable ((base k).residueField (totalMap k x))
       ((total k).residueField x) := by
   let : Algebra ((base k).residueField (totalMap k x)) ((total k).residueField x) :=
     ((totalMap k).residueFieldMap x).hom.toAlgebra
   have := charZero_residueField_base k (totalMap k x)
-  exact Algebra.isSeparableExtension_of_perfectField _ _
+  exact Algebra.isTranscendentalSeparable_of_perfectField _ _
 
 /-- The ring `ULift ℚ` has characteristic zero. -/
 instance : CharZero (ULift.{u} ℚ) :=
@@ -138,7 +138,7 @@ theorem not_forall_exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_
       (∀ x : X, x ∈ genericPoints X →
         letI : Algebra (S.residueField (f.base x)) (X.residueField x) :=
           (f.residueFieldMap x).hom.toAlgebra
-        Algebra.IsSeparableExtension (S.residueField (f.base x)) (X.residueField x)) →
+        Algebra.IsTranscendentalSeparable (S.residueField (f.base x)) (X.residueField x)) →
       ∃ (L : Type u) (_ : Field L) (_ : Algebra S.functionField L)
         (_ : FiniteDimensional S.functionField L) (_ : Algebra.IsSeparable S.functionField L),
         ∃ hW : ∀ V : (pullback f (S.genericExtensionHom L).fromNormalization : Scheme.{u}).Opens,
@@ -156,7 +156,7 @@ theorem not_forall_exists_finiteSeparableExtension_smoothAt_genericPoints_fiber_
   intro H
   obtain ⟨L, _, _, _, _, hW, hsm⟩ := H (totalMap (ULift.{u} ℚ)) (isNagataScheme_base _)
     (isRegular_base _) (topologicalKrullDim_base _)
-    (fun x _ ↦ isSeparableExtension_residueField_totalMap _ x)
+    (fun x _ ↦ isTranscendentalSeparable_residueField_totalMap _ x)
   obtain ⟨b, y, hy, hns⟩ := exists_not_smoothAt (ULift.{u} ℚ) L hW
   exact hns (hsm b y hy)
 

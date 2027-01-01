@@ -84,9 +84,9 @@ def StrictObj.ofSpacesEtale {n : SimplexCategory} (V : SpacesEtale B S hS (X.obj
 /-- The first projection of the base change along `X(𝟙) = 𝟙` is an isomorphism. -/
 theorem StrictObj.isIso_pullback_fst_map_id {n : SimplexCategory}
     (V : SpacesEtale B S hS (X.obj (op n))) :
-    IsIso (pullback.fst V.1.hom (X.map (𝟙 n).op)) := by
+    IsIso (pullback.fst V.obj.hom (X.map (𝟙 n).op)) := by
   have : IsIso (X.map (𝟙 n).op) := by rw [op_id, X.map_id]; infer_instance
-  exact (IsPullback.of_hasPullback V.1.hom (X.map (𝟙 n).op)).isIso_fst_of_isIso
+  exact (IsPullback.of_hasPullback V.obj.hom (X.map (𝟙 n).op)).isIso_fst_of_isIso
 
 /-- The realization of `(n, V, 𝟙)` is `V`: base change along `X(𝟙) = 𝟙` is the identity, by its
 first projection. -/
@@ -94,9 +94,9 @@ def StrictObj.realizeOfSpacesEtaleIso {n : SimplexCategory}
     (V : SpacesEtale B S hS (X.obj (op n))) :
     (StrictObj.ofSpacesEtale V).realize ≅ V :=
   (IsEtaleOver B S hS (X.obj (op n))).isoMk (Over.isoMk
-    (@asIso _ _ _ _ (pullback.fst V.1.hom (X.map (𝟙 n).op))
+    (@asIso _ _ _ _ (pullback.fst V.obj.hom (X.map (𝟙 n).op))
       (StrictObj.isIso_pullback_fst_map_id V)) (by
-      change pullback.fst _ _ ≫ V.1.hom = pullback.snd _ _
+      change pullback.fst _ _ ≫ V.obj.hom = pullback.snd _ _
       rw [pullback.condition, op_id, X.map_id, Category.comp_id]))
 
 /-- The realization functor of the strict degree-`n` component is essentially surjective. -/
@@ -130,8 +130,8 @@ def StrictObj.transition {m n : SimplexCategory} (φ : m ⟶ n) (x : StrictObj X
 `X(ψ ≫ φ)` and along `X(ψ)` then `X(φ)`. -/
 def StrictObj.realizeCompHom {k m n : SimplexCategory} (V : SpacesEtale B S hS (X.obj (op k)))
     (ψ : k ⟶ m) (φ : m ⟶ n) :
-    pullback V.1.hom (X.map (ψ ≫ φ).op) ⟶
-      pullback (pullback.snd V.1.hom (X.map ψ.op)) (X.map φ.op) :=
+    pullback V.obj.hom (X.map (ψ ≫ φ).op) ⟶
+      pullback (pullback.snd V.obj.hom (X.map ψ.op)) (X.map φ.op) :=
   pullback.lift (pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ X.map φ.op) (by
       rw [pullback.condition, op_comp, X.map_comp, Category.assoc]))
     (pullback.snd _ _) (pullback.lift_snd _ _ _)
@@ -140,7 +140,8 @@ def StrictObj.realizeCompHom {k m n : SimplexCategory} (V : SpacesEtale B S hS (
 `V ×_{X_k} X_n ⟶ V ×_{X_k} X_m` induced by the first projection and `X(φ)`. -/
 theorem StrictObj.realizeCompHom_fst {k m n : SimplexCategory}
     (V : SpacesEtale B S hS (X.obj (op k))) (ψ : k ⟶ m) (φ : m ⟶ n) :
-    StrictObj.realizeCompHom V ψ φ ≫ pullback.fst (pullback.snd V.1.hom (X.map ψ.op)) (X.map φ.op) =
+    StrictObj.realizeCompHom V ψ φ ≫ pullback.fst (pullback.snd V.obj.hom
+        (X.map ψ.op)) (X.map φ.op) =
       pullback.lift (pullback.fst _ _) (pullback.snd _ _ ≫ X.map φ.op) (by
         rw [pullback.condition, op_comp, X.map_comp, Category.assoc]) :=
   pullback.lift_fst _ _ _
@@ -150,11 +151,11 @@ projections. -/
 theorem StrictObj.realizeCompHom_comp_fst {k l m n : SimplexCategory}
     (V : SpacesEtale B S hS (X.obj (op k))) (ψ : k ⟶ l) (φ : l ⟶ m) (φ' : m ⟶ n) :
     StrictObj.realizeCompHom V ψ (φ ≫ φ') ≫
-        pullback.fst (pullback.snd V.1.hom (X.map ψ.op)) (X.map (φ ≫ φ').op) =
+        pullback.fst (pullback.snd V.obj.hom (X.map ψ.op)) (X.map (φ ≫ φ').op) =
       StrictObj.realizeCompHom V (ψ ≫ φ) φ' ≫
-        pullback.fst (pullback.snd V.1.hom (X.map (ψ ≫ φ).op)) (X.map φ'.op) ≫
+        pullback.fst (pullback.snd V.obj.hom (X.map (ψ ≫ φ).op)) (X.map φ'.op) ≫
           StrictObj.realizeCompHom V ψ φ ≫
-            pullback.fst (pullback.snd V.1.hom (X.map ψ.op)) (X.map φ.op) := by
+            pullback.fst (pullback.snd V.obj.hom (X.map ψ.op)) (X.map φ.op) := by
   have e : X.map (φ ≫ φ').op = X.map φ'.op ≫ X.map φ.op := by rw [op_comp, X.map_comp]
   rw [StrictObj.realizeCompHom_fst, StrictObj.realizeCompHom_fst,
     reassoc_of% (StrictObj.realizeCompHom_fst V (ψ ≫ φ) φ')]
@@ -169,14 +170,14 @@ theorem StrictObj.realizeCompHom_comp_fst {k l m n : SimplexCategory}
 /-- The comparison `V ×_{X_k} X_n ⟶ (V ×_{X_k} X_m) ×_{X_m} X_n` underlying
 `StrictObj.transitionRealizeIso`. -/
 abbrev StrictObj.transitionRealizeHom {m n : SimplexCategory} (φ : m ⟶ n) (x : StrictObj X m) :
-    pullback x.obj.1.hom (X.map (x.simplex ≫ φ).op) ⟶
-      pullback (pullback.snd x.obj.1.hom (X.map x.simplex.op)) (X.map φ.op) :=
+    pullback x.obj.obj.hom (X.map (x.simplex ≫ φ).op) ⟶
+      pullback (pullback.snd x.obj.obj.hom (X.map x.simplex.op)) (X.map φ.op) :=
   StrictObj.realizeCompHom x.obj x.simplex φ
 
 /-- The inverse comparison `(V ×_{X_k} X_m) ×_{X_m} X_n ⟶ V ×_{X_k} X_n`. -/
 def StrictObj.transitionRealizeInv {m n : SimplexCategory} (φ : m ⟶ n) (x : StrictObj X m) :
-    pullback (pullback.snd x.obj.1.hom (X.map x.simplex.op)) (X.map φ.op) ⟶
-      pullback x.obj.1.hom (X.map (x.simplex ≫ φ).op) :=
+    pullback (pullback.snd x.obj.obj.hom (X.map x.simplex.op)) (X.map φ.op) ⟶
+      pullback x.obj.obj.hom (X.map (x.simplex ≫ φ).op) :=
   pullback.lift (pullback.fst _ _ ≫ pullback.fst _ _) (pullback.snd _ _) (by
     rw [Category.assoc, pullback.condition, ← Category.assoc, pullback.condition,
       Category.assoc, op_comp, X.map_comp])
@@ -278,30 +279,30 @@ theorem StrictObj.transitionRealizeInv_snd {m n : SimplexCategory} (φ : m ⟶ n
 first projection, is the first projection followed by `k`. -/
 theorem spacesBaseChange_map_fst {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
     {V W : SpacesEtale B S hS Z} (k : V ⟶ W) :
-    ((spacesBaseChange B S hS f).functor.map k).hom.left ≫ pullback.fst W.1.hom f =
-      pullback.fst V.1.hom f ≫ k.hom.left :=
+    ((spacesBaseChange B S hS f).functor.map k).hom.left ≫ pullback.fst W.obj.hom f =
+      pullback.fst V.obj.hom f ≫ k.hom.left :=
   pullback.lift_fst _ _ _
 
 /-- The base change of a morphism of `(X_m)_{spaces,étale}` along `f` commutes with the second
 projections. -/
 theorem spacesBaseChange_map_snd {Y Z : AlgebraicSpaces B S hS} (f : Y ⟶ Z)
     {V W : SpacesEtale B S hS Z} (k : V ⟶ W) :
-    ((spacesBaseChange B S hS f).functor.map k).hom.left ≫ pullback.snd W.1.hom f =
-      pullback.snd V.1.hom f :=
+    ((spacesBaseChange B S hS f).functor.map k).hom.left ≫ pullback.snd W.obj.hom f =
+      pullback.snd V.obj.hom f :=
   Over.w ((spacesBaseChange B S hS f).functor.map k).hom
 
 /-- The underlying morphism of a map of strict components, followed by the second projection
 of the target realization, is the second projection of the source realization. -/
 theorem StrictObj.hom_snd {n : SimplexCategory} {x y : StrictComponent X n} (g : x ⟶ y) :
-    g.hom.hom.left ≫ pullback.snd y.obj.1.hom (X.map y.simplex.op) =
-      pullback.snd x.obj.1.hom (X.map x.simplex.op) :=
+    g.hom.hom.left ≫ pullback.snd y.obj.obj.hom (X.map y.simplex.op) =
+      pullback.snd x.obj.obj.hom (X.map x.simplex.op) :=
   Over.w g.hom.hom
 
 /-- Two maps of strict components agree when they agree after the first projection of the
 target realization. -/
 theorem StrictObj.hom_ext {n : SimplexCategory} {x y : StrictComponent X n} {g g' : x ⟶ y}
-    (h : g.hom.hom.left ≫ pullback.fst y.obj.1.hom (X.map y.simplex.op) =
-      g'.hom.hom.left ≫ pullback.fst y.obj.1.hom (X.map y.simplex.op)) : g = g' :=
+    (h : g.hom.hom.left ≫ pullback.fst y.obj.obj.hom (X.map y.simplex.op) =
+      g'.hom.hom.left ≫ pullback.fst y.obj.obj.hom (X.map y.simplex.op)) : g = g' :=
   InducedCategory.hom_ext (ObjectProperty.hom_ext _ (Over.OverMorphism.ext
     (pullback.hom_ext h ((StrictObj.hom_snd g).trans (StrictObj.hom_snd g').symm))))
 
@@ -313,20 +314,20 @@ theorem strictTransition_map_hom_left_fst {m n : SimplexCategory} (φ : m ⟶ n)
     ((strictTransition X φ).map g).hom.hom.left ≫ pullback.fst _ _ =
       StrictObj.transitionRealizeHom φ x ≫ pullback.fst _ _ ≫ g.hom.hom.left ≫
         pullback.fst _ _ := by
-  show (StrictObj.transitionRealizeHom φ x ≫
+  change (StrictObj.transitionRealizeHom φ x ≫
       ((spacesBaseChange B S hS (X.map φ.op)).functor.map g.hom).hom.left ≫
         StrictObj.transitionRealizeInv φ y) ≫ pullback.fst _ _ = _
   exact (Category.assoc _ _ _).trans (congrArg (StrictObj.transitionRealizeHom φ x ≫ ·)
     ((Category.assoc _ _ _).trans ((congrArg (_ ≫ ·) (StrictObj.transitionRealizeInv_fst φ y)).trans
       ((Category.assoc _ _ _).symm.trans ((spacesBaseChange_map_fst (X.map φ.op) g.hom =≫
-        pullback.fst y.obj.1.hom (X.map y.simplex.op)).trans (Category.assoc _ _ _))))))
+        pullback.fst y.obj.obj.hom (X.map y.simplex.op)).trans (Category.assoc _ _ _))))))
 
 /-- For `φ = 𝟙`, `StrictObj.transitionRealizeHom` followed by the first projection is the
 identity. -/
 theorem StrictObj.transitionRealizeHom_id_fst {n : SimplexCategory} (x : StrictObj X n) :
     StrictObj.transitionRealizeHom (𝟙 n) x ≫
-        pullback.fst (pullback.snd x.obj.1.hom (X.map x.simplex.op)) (X.map (𝟙 n).op) =
-      𝟙 (pullback x.obj.1.hom (X.map x.simplex.op)) := by
+        pullback.fst (pullback.snd x.obj.obj.hom (X.map x.simplex.op)) (X.map (𝟙 n).op) =
+      𝟙 (pullback x.obj.obj.hom (X.map x.simplex.op)) := by
   refine (StrictObj.transitionRealizeHom_fst (𝟙 n) x).trans (pullback.hom_ext ?_ ?_)
   · exact (pullback.lift_fst _ _ _).trans (Category.id_comp _).symm
   · refine (pullback.lift_snd _ _ _).trans ((congrArg (pullback.snd _ _ ≫ ·)
@@ -338,7 +339,7 @@ theorem strictTransition_map_id {n : SimplexCategory} {x y : StrictComponent X n
     (strictTransition X (𝟙 n)).map g = g :=
   StrictObj.hom_ext (x := x) (y := y) ((strictTransition_map_hom_left_fst (𝟙 n) g).trans
     (((Category.assoc _ _ _).symm.trans (congrArg (· ≫ g.hom.hom.left ≫
-      pullback.fst y.obj.1.hom (X.map y.simplex.op))
+      pullback.fst y.obj.obj.hom (X.map y.simplex.op))
         (StrictObj.transitionRealizeHom_id_fst x))).trans (Category.id_comp _)))
 
 /-- On morphisms, `u_{φ ≫ φ'}` is `u_φ` followed by `u_{φ'}`. -/
@@ -350,7 +351,7 @@ theorem strictTransition_map_comp {l m n : SimplexCategory} (φ : l ⟶ m) (φ' 
     ((strictTransition_map_hom_left_fst (φ ≫ φ') g).trans
       (((reassoc_of% (StrictObj.realizeCompHom_comp_fst x.obj x.simplex φ φ')) _).trans
         ((congrArg (StrictObj.transitionRealizeHom φ' (x.transition φ) ≫
-          pullback.fst (pullback.snd x.obj.1.hom (X.map (x.simplex ≫ φ).op)) (X.map φ'.op) ≫ ·)
+          pullback.fst (pullback.snd x.obj.obj.hom (X.map (x.simplex ≫ φ).op)) (X.map φ'.op) ≫ ·)
             (strictTransition_map_hom_left_fst φ g).symm).trans
           (strictTransition_map_hom_left_fst φ' ((strictTransition X φ).map g)).symm)))
 

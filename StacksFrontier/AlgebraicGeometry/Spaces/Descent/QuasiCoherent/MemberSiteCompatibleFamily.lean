@@ -7,7 +7,8 @@ public import StacksFrontier.AlgebraicGeometry.Spaces.Descent.QuasiCoherent.Memb
 
 Let `X` be an algebraic space over a scheme `S`, let `(f i : Y i ⟶ X)` be a family of algebraic
 spaces étale over `X` and let `D` be a descent datum for quasi-coherent modules relative to that
-family. `StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberSiteInducedCovering.lean`
+family.
+`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberSiteInducedCovering.lean`
 shows that the charts of `Y i` induced by the arrows of a covering sieve `T` of the object `(i, V)`
 of the site of the charts of the members cover `V`, so that a sheaf on the small étale site of
 `Y i` glues uniquely over them.
@@ -115,8 +116,8 @@ Nothing here inspects a transition, and the statements about an arbitrary sheaf 
 site of the member therefore mention no descent datum.  The component forms instantiate them at
 `D.F i`, whose sheaf condition is `CategoryTheory.SheafOfModules.isSheaf` of that component and
 whose sections are read through `CategoryTheory.coyoneda`, as the implementation notes of
-`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberSiteSheafCondition.lean` explain:
-the element-level form of the sheaf condition is not available at these universes.
+`StacksFrontier/AlgebraicGeometry/Spaces/Descent/QuasiCoherent/MemberSiteSheafCondition.lean`
+explain: the element-level form of the sheaf condition is not available at these universes.
 
 ## References
 
@@ -143,14 +144,14 @@ variable {I : Type v} {X : AlgebraicSpaces B S hS} (Yi : I → AlgebraicSpaces B
 /-- **A morphism of charts of a member, read as a morphism of the site of the charts of the
 members.**  The morphisms of that site are the morphisms of the induced charts of `X`, so this is
 the given morphism pushed forward along the member morphism. -/
-def memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).1} (g : W ⟶ V) :
+def memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).obj} (g : W ⟶ V) :
     memberPair B S hS Yi f hf i W ⟶ memberPair B S hS Yi f hf i V :=
   InducedCategory.homMk ((smallEtalePostcomp B S hS (f i) (hf i)).map g)
 
 /-- Reading morphisms of charts of a member as morphisms of the site of the charts of the members
 preserves composition: the site is an induced category, so composition is composition of the
 induced morphisms of charts of `X`. -/
-theorem memberDiagHom_comp {i : I} {W' W V : SmallEtale B S hS (Yi i).1} (h : W' ⟶ W)
+theorem memberDiagHom_comp {i : I} {W' W V : SmallEtale B S hS (Yi i).obj} (h : W' ⟶ W)
     (g : W ⟶ V) :
     memberDiagHom B S hS Yi f hf (h ≫ g) =
       memberDiagHom B S hS Yi f hf h ≫ memberDiagHom B S hS Yi f hf g :=
@@ -166,7 +167,7 @@ So the transition of a descent datum attached to such an arrow is a transition f
 `AlgebraicGeometry.Space.QuasiCoherentDescent.transitionEtaleForm_id_apply`.  The identity
 morphism of the site is carried as a variable `k'` with `hk' : k' = 𝟙 _`, as in
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberChartPair_snd'`. -/
-theorem memberChartMap_memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).1} (g : W ⟶ V)
+theorem memberChartMap_memberDiagHom {i : I} {W V : SmallEtale B S hS (Yi i).obj} (g : W ⟶ V)
     (k' : (smallEtalePostcomp B S hS (f i) (hf i)).obj W ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj W)
     (hk' : k' = 𝟙 ((smallEtalePostcomp B S hS (f i) (hf i)).obj W)) :
@@ -183,8 +184,8 @@ the site onto the source chart of that arrow.** Its underlying morphism of the b
 identity — the induced chart is the identity chart of the chart space of the source chart pushed
 forward, so the two charts have the same underlying object — and the triangle over `X` is the
 triangle of the given arrow, reassociated. -/
-def memberTransitionConnect {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+def memberTransitionConnect {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     memberPair B S hS Yi f hf i (memberTransitionChart B S hS Yi f hf V V' k) ⟶
@@ -198,7 +199,7 @@ members factors that arrow**: read as a morphism of the site it is the connectin
 the arrow itself.  Both sides are morphisms of the site, so the equation is the equation of the
 underlying morphisms of the big fppf site, where it is
 `CategoryTheory.Category.id_comp`: the connecting arrow carries an identity. -/
-theorem memberTransitionConnect_comp {i : I} (V : SmallEtale B S hS (Yi i).1)
+theorem memberTransitionConnect_comp {i : I} (V : SmallEtale B S hS (Yi i).obj)
     {q : MemberSite B S hS Yi f hf} (k : q ⟶ memberPair B S hS Yi f hf i V) :
     memberTransitionConnect B S hS Yi f hf V q.2 k.hom ≫ k =
       memberDiagHom B S hS Yi f hf
@@ -212,7 +213,7 @@ theorem memberTransitionConnect_comp {i : I} (V : SmallEtale B S hS (Yi i).1)
 the member**: the morphisms of charts of `Y i` into `V` whose morphism of the site lies in the
 sieve.  It is a sieve because reading morphisms of charts of the member as morphisms of the site
 preserves composition. -/
-def memberDiagSieve {i : I} (V : SmallEtale B S hS (Yi i).1)
+def memberDiagSieve {i : I} (V : SmallEtale B S hS (Yi i).obj)
     (T : Sieve (memberPair B S hS Yi f hf i V)) : Sieve V where
   arrows _ g := T.arrows (memberDiagHom B S hS Yi f hf g)
   downward_closed hg h := by
@@ -223,7 +224,7 @@ def memberDiagSieve {i : I} (V : SmallEtale B S hS (Yi i).1)
 the charts of the members lies in the part of that sieve living inside the member.**  The arrow of
 the site it induces factors through the inducing arrow by `.memberTransitionConnect_comp`, and a
 sieve is closed under precomposition. -/
-theorem memberDiagSieve_memberTransitionHom {i : I} {V : SmallEtale B S hS (Yi i).1}
+theorem memberDiagSieve_memberTransitionHom {i : I} {V : SmallEtale B S hS (Yi i).obj}
     {T : Sieve (memberPair B S hS Yi f hf i V)} {q : MemberSite B S hS Yi f hf}
     {k : q ⟶ memberPair B S hS Yi f hf i V} (hk : T.arrows k) :
     (memberDiagSieve B S hS Yi f hf V T).arrows
@@ -234,36 +235,36 @@ theorem memberDiagSieve_memberTransitionHom {i : I} {V : SmallEtale B S hS (Yi i
 
 /-- **The charts of a member induced by the arrows of a sieve of the site of the charts of the
 members are charts of that member lying in the sieve.** -/
-theorem memberTransitionPresieve_le_memberDiagSieve {i : I} (V : SmallEtale B S hS (Yi i).1)
+theorem memberTransitionPresieve_le_memberDiagSieve {i : I} (V : SmallEtale B S hS (Yi i).obj)
     (T : Sieve (memberPair B S hS Yi f hf i V)) :
     memberTransitionPresieve B S hS Yi f hf V T ≤
       (memberDiagSieve B S hS Yi f hf V T).arrows := by
   rintro W g ⟨c⟩
-  exact memberDiagSieve_memberTransitionHom B S hS Yi f hf c.2.2
+  exact memberDiagSieve_memberTransitionHom B S hS Yi f hf c.2.property
 
 /-- **The part of a covering sieve of an object of the site of the charts of the members living
 inside the member is a covering sieve of the chart.**  It contains the sieve generated by the
 induced charts, which covers by
 `AlgebraicGeometry.Space.QuasiCoherentDescent.memberTransitionPresieve_generate_mem_topology`. -/
-theorem memberDiagSieve_mem_topology {i : I} (V : SmallEtale B S hS (Yi i).1)
+theorem memberDiagSieve_mem_topology {i : I} (V : SmallEtale B S hS (Yi i).obj)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V))) :
-    memberDiagSieve B S hS Yi f hf V T ∈ SmallEtale.topology B S hS (Yi i).1 V :=
-  (SmallEtale.topology B S hS (Yi i).1).superset_covering
+    memberDiagSieve B S hS Yi f hf V T ∈ SmallEtale.topology B S hS (Yi i).obj V :=
+  (SmallEtale.topology B S hS (Yi i).obj).superset_covering
     ((Sieve.generate_le_iff _ _).2
       (memberTransitionPresieve_le_memberDiagSieve B S hS Yi f hf V T))
     (memberTransitionPresieve_generate_mem_topology B S hS Yi f hf V T hT)
 
 /-- **A sheaf on the small étale site of a member glues uniquely over the charts of that member
 lying in a covering sieve of the charts of the members.** -/
-theorem isSheafFor_memberDiagSieve {i : I} {V : SmallEtale B S hS (Yi i).1}
-    {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
+theorem isSheafFor_memberDiagSieve {i : I} {V : SmallEtale B S hS (Yi i).obj}
+    {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V))) :
     Presieve.IsSheafFor P (memberDiagSieve B S hS Yi f hf V T).arrows :=
   hP _ (memberDiagSieve_mem_topology B S hS Yi f hf V T hT)
@@ -277,19 +278,19 @@ of the site of the charts of the members whose image covers has a unique amalgam
 `CategoryTheory.Presieve.ofArrows` indexed by the arrows of the sieve, so the sheaf condition for
 it is exactly unique gluing of a family indexed by those arrows, with no transport in between. -/
 theorem exists_unique_amalgamation_memberTransitionChart {i : I}
-    {V : SmallEtale B S hS (Yi i).1} {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
+    {V : SmallEtale B S hS (Yi i).obj} {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V)))
     (y : ∀ c : memberSieveArrows B S hS Yi f hf V T,
-      P.obj (Opposite.op (memberTransitionChart B S hS Yi f hf V c.1.2 c.2.1.hom)))
+      P.obj (Opposite.op (memberTransitionChart B S hS Yi f hf V c.1.2 c.2.val.hom)))
     (hy : Presieve.Arrows.Compatible P
       (fun c : memberSieveArrows B S hS Yi f hf V T =>
-        memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom) y) :
+        memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom) y) :
     ∃! t : P.obj (Opposite.op V), ∀ c : memberSieveArrows B S hS Yi f hf V T,
-      P.map (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom).op t = y c :=
+      P.map (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom).op t = y c :=
   (Presieve.isSheafFor_arrows_iff _ _).1
     (isSheafFor_memberTransitionPresieve B S hS Yi f hf hP T hT) y hy
 
@@ -298,27 +299,27 @@ charts of the members, read as a family indexed by the arrows of that sieve**, t
 of sections over the induced charts.  Nothing is transported: the structure morphism of an induced
 chart *is* one of the morphisms of charts of the member in the sieve, by
 `.memberDiagSieve_memberTransitionHom`. -/
-def memberTransitionArrowsFamily {i : I} {V : SmallEtale B S hS (Yi i).1}
+def memberTransitionArrowsFamily {i : I} {V : SmallEtale B S hS (Yi i).obj}
     {T : Sieve (memberPair B S hS Yi f hf i V)}
-    {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
+    {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
     (x : Presieve.FamilyOfElements P (memberDiagSieve B S hS Yi f hf V T).arrows)
     (c : memberSieveArrows B S hS Yi f hf V T) :
-    P.obj (Opposite.op (memberTransitionChart B S hS Yi f hf V c.1.2 c.2.1.hom)) :=
-  x (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom)
-    (memberDiagSieve_memberTransitionHom B S hS Yi f hf c.2.2)
+    P.obj (Opposite.op (memberTransitionChart B S hS Yi f hf V c.1.2 c.2.val.hom)) :=
+  x (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom)
+    (memberDiagSieve_memberTransitionHom B S hS Yi f hf c.2.property)
 
 /-- **The family over the induced charts obtained from a compatible family indexed by the charts of
 the member in the sieve is compatible for the presieve of the induced charts.** Compatibility for a
 `CategoryTheory.Presieve.ofArrows` is the compatibility of the underlying family at the arrows the
 index produces, so this is the given compatibility with its two memberships supplied. -/
-theorem memberTransitionArrowsFamily_compatible {i : I} {V : SmallEtale B S hS (Yi i).1}
+theorem memberTransitionArrowsFamily_compatible {i : I} {V : SmallEtale B S hS (Yi i).obj}
     {T : Sieve (memberPair B S hS Yi f hf i V)}
-    {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
+    {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
     {x : Presieve.FamilyOfElements P (memberDiagSieve B S hS Yi f hf V T).arrows}
     (hx : x.Compatible) :
     Presieve.Arrows.Compatible P
       (fun c : memberSieveArrows B S hS Yi f hf V T =>
-        memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom)
+        memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom)
       (memberTransitionArrowsFamily B S hS Yi f hf x) :=
   fun _ _ _ gi gj h => hx gi gj _ _ h
 
@@ -326,12 +327,12 @@ theorem memberTransitionArrowsFamily_compatible {i : I} {V : SmallEtale B S hS (
 of the charts of the members has a unique amalgamation.** This is `.isSheafFor_memberDiagSieve`
 with its definition unwound: the part of the sieve living inside the member is covering, so a sheaf
 on the small étale site of the member glues over it. -/
-theorem exists_unique_isAmalgamation_memberDiagSieve {i : I} {V : SmallEtale B S hS (Yi i).1}
-    {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
+theorem exists_unique_isAmalgamation_memberDiagSieve {i : I} {V : SmallEtale B S hS (Yi i).obj}
+    {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V)))
     (x : Presieve.FamilyOfElements P (memberDiagSieve B S hS Yi f hf V T).arrows)
     (hx : x.Compatible) :
@@ -344,16 +345,16 @@ Both the part of the sieve living inside the member and the presieve of the indu
 covering, so each admits a unique amalgamation; the amalgamation over the first restricts correctly
 over the induced charts, hence is the amalgamation over the second, hence is the given section. -/
 theorem isAmalgamation_of_memberTransitionArrowsFamily {i : I}
-    {V : SmallEtale B S hS (Yi i).1} {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
+    {V : SmallEtale B S hS (Yi i).obj} {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V)))
     {x : Presieve.FamilyOfElements P (memberDiagSieve B S hS Yi f hf V T).arrows}
     (hx : x.Compatible) (t : P.obj (Opposite.op V))
     (ht : ∀ c : memberSieveArrows B S hS Yi f hf V T,
-      P.map (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom).op t =
+      P.map (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom).op t =
         memberTransitionArrowsFamily B S hS Yi f hf x c) :
     x.IsAmalgamation t := by
   obtain ⟨t', ht', -⟩ :=
@@ -362,7 +363,7 @@ theorem isAmalgamation_of_memberTransitionArrowsFamily {i : I}
     (exists_unique_amalgamation_memberTransitionChart B S hS Yi f hf hP T hT
         (memberTransitionArrowsFamily B S hS Yi f hf x)
         (memberTransitionArrowsFamily_compatible B S hS Yi f hf hx)).unique ht
-      (fun c => ht' _ (memberDiagSieve_memberTransitionHom B S hS Yi f hf c.2.2))
+      (fun c => ht' _ (memberDiagSieve_memberTransitionHom B S hS Yi f hf c.2.property))
   exact h ▸ ht'
 
 /-! ### The component module of a descent datum -/
@@ -372,9 +373,9 @@ that member lying in a covering sieve of the charts of the members has a unique 
 sheaf condition used is the one the component module carries, read through
 `CategoryTheory.coyoneda`. -/
 theorem exists_unique_isAmalgamation_memberDiagSieve_component (D : DescentDatum B S hS Yi f)
-    (i : I) {V : SmallEtale B S hS (Yi i).1} (T : Sieve (memberPair B S hS Yi f hf i V))
+    (i : I) {V : SmallEtale B S hS (Yi i).obj} (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V)))
     (E : AddCommGrpCat.{u})
     (x : Presieve.FamilyOfElements ((D.F i).val.presheaf ⋙ coyoneda.obj (Opposite.op E))
@@ -388,21 +389,21 @@ theorem exists_unique_isAmalgamation_memberDiagSieve_component (D : DescentDatum
 that member induced by the arrows of a covering sieve of the charts of the members has a unique
 amalgamation.** -/
 theorem exists_unique_amalgamation_memberTransitionChart_component (D : DescentDatum B S hS Yi f)
-    (i : I) {V : SmallEtale B S hS (Yi i).1} (T : Sieve (memberPair B S hS Yi f hf i V))
+    (i : I) {V : SmallEtale B S hS (Yi i).obj} (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-      SmallEtale.topology B S hS X.1
+      SmallEtale.topology B S hS X.obj
         ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V)))
     (E : AddCommGrpCat.{u})
     (y : ∀ c : memberSieveArrows B S hS Yi f hf V T,
       ((D.F i).val.presheaf ⋙ coyoneda.obj (Opposite.op E)).obj
-        (Opposite.op (memberTransitionChart B S hS Yi f hf V c.1.2 c.2.1.hom)))
+        (Opposite.op (memberTransitionChart B S hS Yi f hf V c.1.2 c.2.val.hom)))
     (hy : Presieve.Arrows.Compatible ((D.F i).val.presheaf ⋙ coyoneda.obj (Opposite.op E))
       (fun c : memberSieveArrows B S hS Yi f hf V T =>
-        memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom) y) :
+        memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom) y) :
     ∃! t : ((D.F i).val.presheaf ⋙ coyoneda.obj (Opposite.op E)).obj (Opposite.op V),
       ∀ c : memberSieveArrows B S hS Yi f hf V T,
         ((D.F i).val.presheaf ⋙ coyoneda.obj (Opposite.op E)).map
-          (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom).op t = y c :=
+          (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom).op t = y c :=
   exists_unique_amalgamation_memberTransitionChart B S hS Yi f hf ((D.F i).isSheaf E) T hT y hy
 
 /-! ### The connecting arrow of an induced chart is an isomorphism -/
@@ -420,8 +421,8 @@ theorem isIso_of_isIso_hom {p q : MemberSite B S hS Yi f hf} (k : p ⟶ q) [IsIs
 identity.**  The induced chart is the identity chart of the chart space of the source chart pushed
 forward, so the two charts have the same underlying object, and the connecting arrow carries the
 identity of it. -/
-theorem memberTransitionConnect_hom_hom_left {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem memberTransitionConnect_hom_hom_left {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     (memberTransitionConnect B S hS Yi f hf V V' k).hom.hom.left = 𝟙 _ :=
@@ -430,18 +431,19 @@ theorem memberTransitionConnect_hom_hom_left {i j : I} (V : SmallEtale B S hS (Y
 /-- **The connecting arrow of an induced chart is an isomorphism of the site of the charts of the
 members**: its underlying morphism of the big fppf site is the identity
 (`.memberTransitionConnect_hom_hom_left`). -/
-theorem isIso_memberTransitionConnect {i j : I} (V : SmallEtale B S hS (Yi i).1)
-    (V' : SmallEtale B S hS (Yi j).1)
+theorem isIso_memberTransitionConnect {i j : I} (V : SmallEtale B S hS (Yi i).obj)
+    (V' : SmallEtale B S hS (Yi j).obj)
     (k : (smallEtalePostcomp B S hS (f j) (hf j)).obj V' ⟶
       (smallEtalePostcomp B S hS (f i) (hf i)).obj V) :
     IsIso (memberTransitionConnect B S hS Yi f hf V V' k) := by
-  have hleft : IsIso ((CostructuredArrow.proj yoneda X.1).map
+  have hleft : IsIso ((CostructuredArrow.proj yoneda X.obj).map
       (memberTransitionConnect B S hS Yi f hf V V' k).hom.hom) := by
     change IsIso ((memberTransitionConnect B S hS Yi f hf V V' k).hom.hom.left)
     rw [memberTransitionConnect_hom_hom_left]
     exact IsIso.id _
   have hfull : IsIso (memberTransitionConnect B S hS Yi f hf V V' k).hom :=
-    (ObjectProperty.isIso_hom_iff _).1 (isIso_of_reflects_iso _ (CostructuredArrow.proj yoneda X.1))
+    (ObjectProperty.isIso_hom_iff _).1 (isIso_of_reflects_iso _
+        (CostructuredArrow.proj yoneda X.obj))
   exact isIso_of_isIso_hom B S hS Yi f hf _
 
 /-! ### The gluing obligation reduced to the arrows inside one member -/
@@ -452,10 +454,10 @@ the site of the charts of the members restricts correctly along every arrow of t
 The statement is for an arbitrary presheaf of types on the site, and the hypothesis is only about
 the arrows coming from morphisms of charts of the one member. -/
 theorem isAmalgamation_of_memberDiagHom {P : (MemberSite B S hS Yi f hf)ᵒᵖ ⥤ Type w} {i : I}
-    {V : SmallEtale B S hS (Yi i).1} {T : Sieve (memberPair B S hS Yi f hf i V)}
+    {V : SmallEtale B S hS (Yi i).obj} {T : Sieve (memberPair B S hS Yi f hf i V)}
     {x : Presieve.FamilyOfElements P T.arrows} (hx : x.Compatible)
     (t : P.obj (Opposite.op (memberPair B S hS Yi f hf i V)))
-    (ht : ∀ {W : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+    (ht : ∀ {W : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
       (ha : T.arrows (memberDiagHom B S hS Yi f hf a)),
       P.map (memberDiagHom B S hS Yi f hf a).op t = x (memberDiagHom B S hS Yi f hf a) ha) :
     x.IsAmalgamation t := by
@@ -488,10 +490,10 @@ obligation over the morphisms of charts of the one member in it.**  Existence is
 `.isAmalgamation_of_memberDiagHom`, and uniqueness is immediate: an amalgamation over the whole
 sieve is in particular one over the arrows coming from morphisms of charts of the member. -/
 theorem isSheafFor_of_existsUnique_memberDiagHom {P : (MemberSite B S hS Yi f hf)ᵒᵖ ⥤ Type w}
-    {i : I} {V : SmallEtale B S hS (Yi i).1} (T : Sieve (memberPair B S hS Yi f hf i V))
+    {i : I} {V : SmallEtale B S hS (Yi i).obj} (T : Sieve (memberPair B S hS Yi f hf i V))
     (h : ∀ x : Presieve.FamilyOfElements P T.arrows, x.Compatible →
       ∃! t : P.obj (Opposite.op (memberPair B S hS Yi f hf i V)),
-        ∀ {W : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+        ∀ {W : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
           (ha : T.arrows (memberDiagHom B S hS Yi f hf a)),
           P.map (memberDiagHom B S hS Yi f hf a).op t =
             x (memberDiagHom B S hS Yi f hf a) ha) :
@@ -505,23 +507,23 @@ theorem isSheafFor_of_existsUnique_memberDiagHom {P : (MemberSite B S hS Yi f hf
 
 section CoverDense
 
-variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.1)]
+variable [(memberFunctor B S hS Yi f hf).IsCoverDense (SmallEtale.topology B S hS X.obj)]
 
 /-- `.memberDiagSieve_mem_topology` with its hypothesis read in the topology of the charts of the
 members itself, by
 `AlgebraicGeometry.Space.QuasiCoherentDescent.mem_memberTopology_iff`. -/
 theorem memberDiagSieve_mem_topology_of_mem_memberTopology {i : I}
-    (V : SmallEtale B S hS (Yi i).1) (T : Sieve (memberPair B S hS Yi f hf i V))
+    (V : SmallEtale B S hS (Yi i).obj) (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T ∈ memberTopology B S hS Yi f hf (memberPair B S hS Yi f hf i V)) :
-    memberDiagSieve B S hS Yi f hf V T ∈ SmallEtale.topology B S hS (Yi i).1 V :=
+    memberDiagSieve B S hS Yi f hf V T ∈ SmallEtale.topology B S hS (Yi i).obj V :=
   memberDiagSieve_mem_topology B S hS Yi f hf V T
     (mem_memberTopology_iff B S hS Yi f hf |>.1 hT)
 
 /-- `.exists_unique_isAmalgamation_memberDiagSieve` with its hypothesis read in the topology of the
 charts of the members itself. -/
 theorem exists_unique_isAmalgamation_memberDiagSieve_of_mem_memberTopology {i : I}
-    {V : SmallEtale B S hS (Yi i).1} {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
+    {V : SmallEtale B S hS (Yi i).obj} {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T ∈ memberTopology B S hS Yi f hf (memberPair B S hS Yi f hf i V))
     (x : Presieve.FamilyOfElements P (memberDiagSieve B S hS Yi f hf V T).arrows)
@@ -533,14 +535,14 @@ theorem exists_unique_isAmalgamation_memberDiagSieve_of_mem_memberTopology {i : 
 /-- `.isAmalgamation_of_memberTransitionArrowsFamily` with its hypothesis read in the topology of
 the charts of the members itself. -/
 theorem isAmalgamation_of_memberTransitionArrowsFamily_of_mem_memberTopology {i : I}
-    {V : SmallEtale B S hS (Yi i).1} {P : (SmallEtale B S hS (Yi i).1)ᵒᵖ ⥤ Type w}
-    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).1) P)
+    {V : SmallEtale B S hS (Yi i).obj} {P : (SmallEtale B S hS (Yi i).obj)ᵒᵖ ⥤ Type w}
+    (hP : Presieve.IsSheaf (SmallEtale.topology B S hS (Yi i).obj) P)
     (T : Sieve (memberPair B S hS Yi f hf i V))
     (hT : T ∈ memberTopology B S hS Yi f hf (memberPair B S hS Yi f hf i V))
     {x : Presieve.FamilyOfElements P (memberDiagSieve B S hS Yi f hf V T).arrows}
     (hx : x.Compatible) (t : P.obj (Opposite.op V))
     (ht : ∀ c : memberSieveArrows B S hS Yi f hf V T,
-      P.map (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.1.hom).op t =
+      P.map (memberTransitionHom B S hS Yi f hf V c.1.2 c.2.val.hom).op t =
         memberTransitionArrowsFamily B S hS Yi f hf x c) :
     x.IsAmalgamation t :=
   isAmalgamation_of_memberTransitionArrowsFamily B S hS Yi f hf hP T
@@ -556,16 +558,16 @@ The statement is for an arbitrary presheaf of abelian groups on the site: nothin
 descent datum. -/
 theorem isSheaf_memberTopology_of_memberDiagHom
     (P : (MemberSite B S hS Yi f hf)ᵒᵖ ⥤ AddCommGrpCat.{u})
-    (h : ∀ (E : AddCommGrpCat.{u}) (i : I) (V : SmallEtale B S hS (Yi i).1)
+    (h : ∀ (E : AddCommGrpCat.{u}) (i : I) (V : SmallEtale B S hS (Yi i).obj)
       (T : Sieve (memberPair B S hS Yi f hf i V)),
       T.functorPushforward (memberFunctor B S hS Yi f hf) ∈
-          SmallEtale.topology B S hS X.1
+          SmallEtale.topology B S hS X.obj
             ((memberFunctor B S hS Yi f hf).obj (memberPair B S hS Yi f hf i V)) →
         ∀ x : Presieve.FamilyOfElements (P ⋙ coyoneda.obj (Opposite.op E)) T.arrows,
           x.Compatible →
           ∃! t : (P ⋙ coyoneda.obj (Opposite.op E)).obj
               (Opposite.op (memberPair B S hS Yi f hf i V)),
-            ∀ {W : SmallEtale B S hS (Yi i).1} (a : W ⟶ V)
+            ∀ {W : SmallEtale B S hS (Yi i).obj} (a : W ⟶ V)
               (ha : T.arrows (memberDiagHom B S hS Yi f hf a)),
               (P ⋙ coyoneda.obj (Opposite.op E)).map (memberDiagHom B S hS Yi f hf a).op t =
                 x (memberDiagHom B S hS Yi f hf a) ha) :

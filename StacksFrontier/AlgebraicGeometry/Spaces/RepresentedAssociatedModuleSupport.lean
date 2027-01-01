@@ -67,7 +67,7 @@ theorem mem_supportOfSheaf_representedAssociatedModule_iff
       ¬ IsZero (TopCat.Presheaf.stalk (X := (BigFppfOver.toScheme B S hS).obj U)
           G₀.val.presheaf (schemePointsHomeomorph B S hS U p)) := by
   let X : AlgebraicSpaces B S hS := ⟨yoneda.obj U, isAlgebraicSpace_yoneda B S hS U⟩
-  let F : Modules.{u, u} B S hS X.1 X.2 :=
+  let F : Modules.{u, u} B S hS X.obj X.property :=
     ((representedQuasicoherentSchemeEquivalence B S hS U).functor.obj ⟨G₀, hG₀⟩).obj
   have hF : F.IsQuasicoherentOnSite :=
     ((representedQuasicoherentSchemeEquivalence B S hS U).functor.obj ⟨G₀, hG₀⟩).property
@@ -75,16 +75,17 @@ theorem mem_supportOfSheaf_representedAssociatedModule_iff
     (selfChart B S hS U) F
   rw [SheafOfModules.supp_eq_of_iso
     (restrictToChart_selfChart_representedQuasicoherentIso B S hS U G₀ hG₀)] at hsupp
-  have hp : pointsMap B S hS (yoneda.obj ((SmallEtale.toOver B S hS X.1).obj (selfChart B S hS U)))
+  have hp : pointsMap B S hS (yoneda.obj
+      ((SmallEtale.toOver B S hS X.obj).obj (selfChart B S hS U)))
       (selfChart B S hS U).obj.hom
-      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.1).obj (selfChart B S hS U))).symm
+      ((pointsEquivScheme B S hS ((SmallEtale.toOver B S hS X.obj).obj (selfChart B S hS U))).symm
         (schemePointsHomeomorph B S hS U p)) = p := by
-    show pointsMap B S hS (yoneda.obj U) (𝟙 _)
+    change pointsMap B S hS (yoneda.obj U) (𝟙 _)
       ((pointsEquivScheme B S hS U).symm (pointsEquivScheme B S hS U p)) = p
     rw [Equiv.symm_apply_apply, pointsMap_id, id_eq]
   have hpt := Set.ext_iff.1 hsupp (schemePointsHomeomorph B S hS U p)
   refine (hpt.trans (iff_of_eq (congrArg
-    (· ∈ supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F)) hp))).symm.trans ?_
+    (· ∈ supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F)) hp))).symm.trans ?_
   refine (SheafOfModules.mem_supp_iff_nontrivial_stalk G₀ _).trans ?_
   rw [AddCommGrpCat.isZero_iff_subsingleton, not_subsingleton_iff_nontrivial]
 

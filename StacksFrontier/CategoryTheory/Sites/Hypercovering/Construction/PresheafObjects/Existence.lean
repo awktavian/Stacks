@@ -1,6 +1,7 @@
 module
 
 public import StacksFrontier.CategoryTheory.Sites.Hypercovering.Construction.PresheafObjects.Descent
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Existence of hypercoverings of the final presheaf by objects in a collection
@@ -63,10 +64,10 @@ theorem isCovering_toPretopology_over_of_isCoveringOver (J : Pretopology C) {X :
   change Sieve.generate (Presieve.ofArrows _ _) ∈ (J.toGrothendieck.over X) _
   rw [← Sieve.ofArrows, GrothendieckTopology.mem_over_iff, Sieve.overEquiv_ofArrows]
   have harr : (fun i : { i : U.I // f.f i = j } ↦
-        (f.φ i.1 ≫ eqToHom (congrArg V.obj i.2)).left) =
-      fun i : { i : U.I // f.f i = j } ↦ (f.φ i.1).left ≫
-        eqToHom (congrArg (fun k ↦ (V.obj k).left) i.2) :=
-    funext fun i ↦ congrArg (fun m ↦ (f.φ i.1).left ≫ m) (Over.eqToHom_left _)
+        (f.φ i.val ≫ eqToHom (congrArg V.obj i.property)).left) =
+      fun i : { i : U.I // f.f i = j } ↦ (f.φ i.val).left ≫
+        eqToHom (congrArg (fun k ↦ (V.obj k).left) i.property) :=
+    funext fun i ↦ congrArg (fun m ↦ (f.φ i.val).left ≫ m) (Over.eqToHom_left _)
   rw [harr, Sieve.ofArrows]
   exact (Pretopology.mem_toGrothendieck _ _ _).2 ⟨_, hf j, Sieve.le_generate _⟩
 

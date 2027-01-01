@@ -27,17 +27,23 @@ stages.
 
 ## Main results
 
-* `AlgebraicGeometry.Space.integralFiniteSystem_of_isFinite`: **Stacks 07VR**, the inverse
-  system, in the shape `AlgebraicGeometry.Space.IntegralFiniteSystem` in which Stacks 07VS
-  consumes it.
+* `AlgebraicGeometry.Space.integralFiniteSystem_of_isFinite`: the argument of Stacks 07VR over
+  carried inputs, the inverse system in the shape `AlgebraicGeometry.Space.IntegralFiniteSystem`.
+  Stacks 07VR itself, with no carried input, is
+  `AlgebraicGeometry.Space.exists_integralFiniteSystem_of_isFinite` in
+  `StacksFrontier.AlgebraicGeometry.Spaces.FiniteMorphismLimitSystem`.
 
 ## Implementation notes
 
-The two inputs of the source proof are carried, because neither is available: the
-anti-equivalence of Stacks 081V between the algebraic spaces affine over a base and the
-quasi-coherent algebras on it is the structure
-`AlgebraicGeometry.Space.AffineAlgebraAntiEquivalence`, which this library deliberately leaves
-uninhabited, and the colimit presentation of Stacks 086Z is stated nowhere.  A third hypothesis
+The two inputs of the source proof are carried here: the anti-equivalence of Stacks 081V
+between the algebraic spaces affine over a base and the quasi-coherent algebras on it, as the
+structure `AlgebraicGeometry.Space.AffineAlgebraAntiEquivalence`, and the colimit presentation of
+Stacks 086Z.  The library now proves Stacks 086Z
+(`Space.exists_directed_isFinite_isFinitePresentation_locallySurjective_of_isFinite`)
+and inhabits the bounded form of the anti-equivalence
+(`AlgebraicGeometry.Space.boundedAffineAlgebraAntiEquivalence`), and
+`StacksFrontier.AlgebraicGeometry.Spaces.FiniteMorphismLimitSystem` runs the same argument through
+them with no carried input.  A third hypothesis
 is the affine-chart comparison between finiteness of a morphism and finiteness of its
 direct-image algebra, in the three instances in which the proof uses it; Stacks 07VR takes that
 comparison as immediate from the construction of the relative spectrum of Stacks 081W, which
@@ -86,6 +92,16 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-! ### Finiteness and monomorphisms in the affine slice -/
 
 variable {B S hS}
+
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+local instance hasPullbacks_presheaf_FiniteMorphismLimitPresentation :
+    HasPullbacks ((BigFppfOver B S hS)ᵒᵖ ⥤ Type u) := inferInstance
+
+local instance (priority := high) hasPullback_presheaf_FiniteMorphismLimitPresentation
+    {X Y Z : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  HasLimitsOfShape.has_limit _
 
 private lemma affineOverToOver_map_left {Y : AlgebraicSpaces B S hS}
     {X Z : AffineOver B S hS Y} (g : X ⟶ Z) :
@@ -155,7 +171,7 @@ private theorem mono_hom_left_hom {Y : AlgebraicSpaces B S hS}
   set b' : W' ⟶ X := ObjectProperty.homMk (Over.homMk b) with hb'
   have he : a' = b' := by
     refine (cancel_mono g).mp (affineOver_hom_ext ?_)
-    show pullback.fst k k ≫ k = pullback.snd k k ≫ k
+    change pullback.fst k k ≫ k = pullback.snd k k ≫ k
     exact pullback.condition
   have he' : pullback.fst k k = pullback.snd k k :=
     congrArg (fun t : W' ⟶ X => t.hom.left.hom) he
@@ -230,7 +246,9 @@ private theorem exists_lift_of_isTerminal {Y : AlgebraicSpaces B S hS}
   have ha : ∀ i : J, (a.app i).left ≫ r i = (a.app i₀).left := fun i => by
     simp only [hr]
     have h2 : a.app i ≫ (affineOverToOver B S hS Y).map (D.map (hi₀.from i)) = a.app i₀ := by
-      simpa using (a.naturality (hi₀.from i)).symm
+      have h1 := a.naturality (hi₀.from i)
+      simp only [Functor.const_obj_map, Functor.comp_map] at h1
+      exact h1.symm
     have h3 := congrArg (fun t => t.left) h2
     rw [Over.comp_left] at h3
     exact h3
@@ -269,12 +287,12 @@ private theorem exists_lift_of_isTerminal {Y : AlgebraicSpaces B S hS}
         (by apply ObjectProperty.hom_ext; exact hbY i))
       naturality := fun i j g => by
         refine affineOver_hom_ext ?_
-        show b j = b i ≫ (D.map g).hom.left.hom
+        change b j = b i ≫ (D.map g).hom.left.hom
         have := hmono j
         apply (cancel_mono (r j)).mp
         rw [hbr j, Category.assoc]
         have hrj : (D.map g).hom.left.hom ≫ r j = r i := by
-          show (D.map g ≫ D.map (hi₀.from j)).hom.left.hom = r i
+          change (D.map g ≫ D.map (hi₀.from j)).hom.left.hom = r i
           rw [← D.map_comp, hi₀.hom_ext (g ≫ hi₀.from j) (hi₀.from i)]
         rw [hrj, hbr i] } with hb'
   set L : W ⟶ c.pt := hc.lift (Cone.mk W b') with hL
@@ -287,13 +305,13 @@ private theorem exists_lift_of_isTerminal {Y : AlgebraicSpaces B S hS}
     rw [Category.assoc, hbr i, hpι]
     exact (ha i).symm
   refine ⟨Over.homMk (p ≫ L.hom.left.hom) ?_, fun i => ?_⟩
-  · show (p ≫ L.hom.left.hom) ≫ (c.pt).obj.hom.hom = q
+  · change (p ≫ L.hom.left.hom) ≫ (c.pt).obj.hom.hom = q
     have hw : L.hom.left.hom ≫ (c.pt).obj.hom.hom = M.ι ≫ (D.obj i₀).obj.hom.hom :=
       affineOver_hom_left_hom_comp L
     rw [Category.assoc, hw, ← Category.assoc, hpι]
     exact Over.w (a.app i₀)
   · apply Over.OverMorphism.ext
-    show (p ≫ L.hom.left.hom) ≫ (c.π.app i).hom.left.hom = (a.app i).left
+    change (p ≫ L.hom.left.hom) ≫ (c.π.app i).hom.left.hom = (a.app i).left
     have hl : L.hom.left.hom ≫ (c.π.app i).hom.left.hom = b i :=
       congrArg (fun t : W ⟶ D.obj i => t.hom.left.hom) (hc.fac (Cone.mk W b') i)
     rw [Category.assoc, hl]
@@ -373,7 +391,7 @@ private theorem isLimit_affineOverToOver_of_isTerminal {Y : AlgebraicSpaces B S 
       (G := (D.obj i).obj.left.obj) l.left (c.π.app i).hom.left.hom
     exact h2.symm.trans h3
   refine ⟨yonedaEquiv l.left, fun i => ?_, fun y hy => ?_⟩
-  · show ((c.π.app i).hom.left.hom.app (op U)) (yonedaEquiv l.left) = s i
+  · change ((c.π.app i).hom.left.hom.app (op U)) (yonedaEquiv l.left) = s i
     exact hx' i
   · have hy' : ∀ i : J, ((c.π.app i).hom.left.hom.app (op U)) y = s i := fun i => hy i
     have hm : Mono ((c.π.app i₀).hom.left.hom.app (op U)) := inferInstance
@@ -437,9 +455,12 @@ private theorem epi_of_isLocallySurjective {Y : AlgebraicSpaces B S hS}
 
 variable (B S hS)
 
-/-- **Stacks 07VR.** A finite morphism `f : X ⟶ Y` of algebraic spaces over `S` with `Y`
-quasi-compact and quasi-separated presents `X` as a directed inverse limit of algebraic spaces
-finite and of finite presentation over `Y`.
+/-- The argument of Stacks 07VR over a carried anti-equivalence `E` and a carried Stacks 086Z:
+a finite morphism `f : X ⟶ Y` of algebraic spaces over `S` with `Y` quasi-compact and
+quasi-separated presents `X` as a directed inverse limit of algebraic spaces finite and of
+finite presentation over `Y`.  Stacks 07VR itself is the unconditional
+`AlgebraicGeometry.Space.exists_integralFiniteSystem_of_isFinite`, which also records that the
+transition morphisms are closed immersions.
 
 The direct-image algebra `f_* 𝒪_X` is a finite quasi-coherent `𝒪_Y`-algebra, so `h086Z` writes
 it as a directed colimit of finite algebras of finite presentation with surjective transition
@@ -447,18 +468,7 @@ maps.  Applying the anti-equivalence `E` turns that colimit into a limit of the 
 `X_i = \underline{Spec}_Y(𝒜_i)`; the surjections become monomorphisms, hence closed immersions
 between spaces finite over `Y`, and the limit is computed in presheaves by
 `AlgebraicGeometry.Space.isLimit_affineOverToOver`. -/
-@[no_expose, stacks 07VR "granted `E`, the anti-equivalence of Stacks 081V between the \
-algebraic spaces affine over a base and the quasi-coherent algebras on it, which this \
-library states as a \
-structure with no inhabitant; `h086Z`, the conclusion of Stacks 086Z that a finite \
-quasi-coherent algebra on a quasi-compact quasi-separated algebraic space is a directed \
-colimit of finite algebras of finite presentation with locally surjective transition maps; and \
-`hPushforwardIsFinite`, `hRelativeSpecIsFinite`, `hRelativeSpecIsFinitePresentation`, the \
-affine-chart comparison between finiteness of a morphism and finiteness of its direct-image \
-algebra, which the source takes as immediate from the construction of the relative spectrum of \
-Stacks 081W. `E` and `h086Z` conclude about categories and about algebras, and the comparison \
-is about a single morphism, so none of them is the universally quantified form of this \
-conclusion"]
+@[no_expose]
 def integralFiniteSystem_of_isFinite {X Y : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Y)
     (hX : IsAlgebraicSpace B S hS X) (hY : IsAlgebraicSpace B S hS Y)
     (hfin : IsFinite B S hS f)

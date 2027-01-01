@@ -80,7 +80,7 @@ instance : SetLike.GradedMonoid (grading 𝒜 I) where
 
 /-- The quotient map from the degree `d` piece of `𝒜` onto its image in `A ⧸ I`. -/
 def componentHom (d : ι) : 𝒜 d →+ grading 𝒜 I d where
-  toFun a := ⟨Ideal.Quotient.mk I a.1, mk_mem_grading 𝒜 I a.2⟩
+  toFun a := ⟨Ideal.Quotient.mk I a.val, mk_mem_grading 𝒜 I a.property⟩
   map_zero' := by ext; simp
   map_add' a b := by ext; simp
 
@@ -88,7 +88,7 @@ omit [DecidableEq ι] [AddMonoid ι] [GradedRing 𝒜] in
 /-- The image of `a : 𝒜 d` under `componentHom 𝒜 I d` is the class of `a` in `A ⧸ I`. -/
 @[simp]
 theorem coe_componentHom (d : ι) (a : 𝒜 d) :
-    (componentHom 𝒜 I d a : A ⧸ I) = Ideal.Quotient.mk I a.1 := rfl
+    (componentHom 𝒜 I d a : A ⧸ I) = Ideal.Quotient.mk I a.val := rfl
 
 /-- The composite `A → ⨁ d, 𝒜 d → ⨁ d, grading 𝒜 I d`, which descends to the quotient when `I`
 is homogeneous. -/
@@ -141,7 +141,7 @@ def decomposition (hI : I.IsHomogeneous 𝒜) : DirectSum.Decomposition (grading
       obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
       simpa using coe_preDecompose 𝒜 I a)
     (DirectSum.addHom_ext fun d x => by
-      obtain ⟨a, ha, hax⟩ := x.2
+      obtain ⟨a, ha, hax⟩ := x.property
       have hx : x = componentHom 𝒜 I d ⟨a, ha⟩ := Subtype.ext hax.symm
       simp [DirectSum.coeAddMonoidHom_of, preDecompose,
         DirectSum.decompose_of_mem 𝒜 ha, hx])

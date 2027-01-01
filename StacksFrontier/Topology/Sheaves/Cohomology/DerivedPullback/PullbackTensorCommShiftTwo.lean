@@ -128,8 +128,7 @@ all, their two sides being separated by exactly this definition — clear togeth
 
 /-- **The derived pullback is additive.**  Found by instance search here, before the local
 reducibility attribute below changes the keys under `structureSheafRing`. -/
-@[instance_reducible]
-def derivedPullbackAdditive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
+theorem derivedPullbackAdditive {X Y : RingedSpace.{u, u}} (f : X ⟶ Y) :
     (Stacks.Cohomology.DerivedAdjunctionOnRingedSpaces.derivedPullback f).Additive :=
   inferInstance
 
@@ -146,8 +145,8 @@ def derivedTensorCommShift₂Int (Z : RingedSpace.{u, u})
   Stacks.SheafOfModules.DerivedMonoidal.canonicalTensor_commShift₂Int Z.sheaf
 
 attribute [local implicit_reducible] structureSheafRing
-  StacksDraft.KFlat.modulePullback TopCat.Sheaf CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf Stacks.SheafOfModules.Tensor.ringSheaf
+  StacksDraft.KFlat.modulePullback
+  Stacks.SheafOfModules.Tensor.ringSheaf
 
 variable {X Y : RingedSpace.{u, u}} (f : X ⟶ Y)
   [HasSheafify (Opens.grothendieckTopology X.carrier) AddCommGrpCat.{u}]

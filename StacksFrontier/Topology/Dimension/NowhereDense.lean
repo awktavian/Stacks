@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.ENat.SuccOrder
+public import Mathlib.Order.SuccPred.ENat
 public import Mathlib.Topology.GDelta.Basic
 public import Mathlib.Topology.NoetherianSpace
 public import StacksCore.Topology.NowhereDense.Defs
@@ -104,7 +104,7 @@ theorem IsClosed.isNowhereDense_iff_forall_irreducibleComponents_not_subset [Noe
   · intro h
     rw [IsNowhereDense, hclosed.closure_eq]
     by_contra hne
-    obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hne
+    obtain ⟨x, hx⟩ := Set.ne_empty_iff_nonempty.mp hne
     refine h (irreducibleComponent x) (irreducibleComponent_mem_irreducibleComponents x) ?_
     have hmeet : (irreducibleComponent x ∩ interior S).Nonempty :=
       ⟨x, mem_irreducibleComponent, hx⟩
@@ -149,7 +149,7 @@ theorem IsNowhereDense.topologicalKrullDim_add_one_le [NoetherianSpace X] {S : S
     with hFdef
   have hlast : (F p.last : Set X) ⊆ S := by
     rw [hFdef, IrreducibleCloseds.coe_map]
-    exact hclosed.closure_subset_iff.mpr (by rintro x ⟨y, -, rfl⟩; exact y.2)
+    exact hclosed.closure_subset_iff.mpr (by rintro x ⟨y, -, rfl⟩; exact y.property)
   obtain ⟨Z, hZ⟩ := not_isMax_iff.mp (hnd.not_isMax_of_subset hclosed (F p.last) hlast)
   have hheight : (n : ℕ∞) ≤ height (F p.last) := by
     have hq := length_le_height_last (p := p.map F hstrict)
@@ -242,7 +242,7 @@ theorem toNat_unbotD_topologicalKrullDim_lt_of_isNowhereDense_subspace {Y A : Se
     (hpos : ((topologicalKrullDim Y).unbotD 0).toNat ≠ 0) :
     ((topologicalKrullDim A).unbotD 0).toNat < ((topologicalKrullDim Y).unbotD 0).toNat := by
   rw [← topologicalKrullDim_preimage_val Y A hA]
-  exact hnd.toNat_unbotD_topologicalKrullDim_lt (hclosed.preimage continuous_subtype_val) hfin hpos
+  exact hnd.toNat_unbotD_topologicalKrullDim_lt (hclosed.preimage continuous_subtypeVal) hfin hpos
 
 /-- **Nowhere density inside a subspace, as a condition on that subspace's irreducible
 components.** A nowhere-density hypothesis has an ambient space, and this is where the choice of
@@ -256,7 +256,7 @@ theorem isNowhereDense_preimage_val_iff_forall_irreducibleComponents [Noetherian
     IsNowhereDense ((Subtype.val : Y → X) ⁻¹' A) ↔
       ∀ Z ∈ irreducibleComponents Y, ¬ (Subtype.val '' Z ⊆ A) := by
   have hpre : IsClosed ((Subtype.val : Y → X) ⁻¹' A) :=
-    hA.preimage (continuous_subtype_val (p := fun x => x ∈ Y))
+    hA.preimage (continuous_subtypeVal (p := fun x => x ∈ Y))
   rw [hpre.isNowhereDense_iff_forall_irreducibleComponents_not_subset]
   simp only [Set.image_subset_iff]
 

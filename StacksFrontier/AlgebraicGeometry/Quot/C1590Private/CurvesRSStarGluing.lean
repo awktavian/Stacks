@@ -239,7 +239,9 @@ theorem exists_hasRelativeDimensionAt_of_isPullback_of_isThickeningHom
   intro y
   obtain ⟨x, rfl⟩ := hc.surjective_pointsMap y
   obtain ⟨e, he, hx⟩ := hp x
-  exact ⟨e, he, (hasRelativeDimensionAt_iff_of_isPullback B S hS sqh E.2 W.2 T.2 hg x _).2 hx⟩
+  exact ⟨e, he,
+      (hasRelativeDimensionAt_iff_of_isPullback B S hS sqh E.property W.property T.property hg
+      x _).2 hx⟩
 
 end Thickening
 
@@ -343,7 +345,7 @@ theorem isPushout_totalMap (σ : CU ⟶ CY) (τ : CU ⟶ CX') (ξ : CY ⟶ C) (�
     (schemeSpaceMap τ.baseMap) (schemeSpaceMap σ.baseMap) hi hf hin
   obtain ⟨Epo, aY₀, bY₀, qm, hpush, hqm, hqmS, hqmE, haX', hbYc⟩ :=
     exists_pushout_chart_of_thickeningAffineAtlas B integerBase hZ A hi
-  let eP : Epo.1 ≅ (schemeSpace C.base).1 :=
+  let eP : Epo.obj ≅ (schemeSpace C.base).obj :=
     (ObjectProperty.ι _).mapIso (hpush.isoIsPushout _ _ hE)
   have hinl : aY₀.hom ≫ eP.hom = (schemeSpaceMap η.baseMap).hom :=
     congrArg (fun φ => φ.hom) (hpush.inl_isoIsPushout_hom _ _ hE)

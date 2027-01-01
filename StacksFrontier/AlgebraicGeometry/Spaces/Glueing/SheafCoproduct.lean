@@ -51,7 +51,7 @@ noncomputable def otherSubfunctor
     {C : Type (u + 1)} [Category.{u} C] {I : Type v}
     {G : I → Cᵒᵖ ⥤ Type u} {F : Cᵒᵖ ⥤ Type u}
     (f : ∀ j, G j ⟶ F) (i : I) : Subfunctor F :=
-  ⨆ j : {j : I // j ≠ i}, Subfunctor.range (f j.1)
+  ⨆ j : {j : I // j ≠ i}, Subfunctor.range (f j.val)
 
 /-- The sheaf of sets cut out of `F` by the summands of `f` other than the one at index `i`,
 obtained by sheafifying `AlgebraicGeometry.Space.otherSubfunctor` inside `F`. -/
@@ -81,7 +81,7 @@ noncomputable def otherMap
   let T := otherSubfunctor (fun k => (f k).hom) i
   ⟨Subfunctor.toRange (f j).hom ≫
     Subfunctor.homOfLe (show Subfunctor.range (f j).hom ≤ T from
-      le_iSup (fun k : {k : I // k ≠ i} => Subfunctor.range (f k.1).hom) ⟨j, hji⟩) ≫
+      le_iSup (fun k : {k : I // k ≠ i} => Subfunctor.range (f k.val).hom) ⟨j, hji⟩) ≫
     Subfunctor.homOfLe (T.le_sheafify J)⟩
 
 /-- The factorization of `AlgebraicGeometry.Space.otherMap` is compatible with the
@@ -125,7 +125,7 @@ noncomputable def splitColimit
     apply Subfunctor.to_sheafify_lift_unique T
       ((isSheaf_iff_isSheaf_of_type J s.pt.obj).mp s.pt.property)
     ext U x
-    have hx : x.1 ∈ (⨆ j : {j : I // j ≠ i}, Subfunctor.range (f j.1).hom).obj U := x.2
+    have hx : x.val ∈ (⨆ j : {j : I // j ≠ i}, Subfunctor.range (f j.val).hom).obj U := x.property
     rw [Subfunctor.iSup_obj] at hx
     simp only [Set.mem_iUnion, Subfunctor.range_obj, Set.mem_range] at hx
     obtain ⟨⟨j, hj⟩, y, hy⟩ := hx

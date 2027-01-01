@@ -137,7 +137,7 @@ variable (D : BaseSpaceDimensionSituation.{u})
 section TrivialRestriction
 
 variable (p : X ⟶ D.space) (E : ClosedSubspaces D.site D.base D.base_mem X)
-    (hE : D.IsGood (E.1.ι ≫ p)) (k : ℤ) (rule : GysinComponentRule D p E k)
+    (hE : D.IsGood (E.val.ι ≫ p)) (k : ℤ) (rule : GysinComponentRule D p E k)
 
 /-- The component rule of Stacks 0ER1 with the case `W ⊆ E` replaced by the zero cycle, which is
 the prescription `i^*[W] = 0` of Stacks 0ER2.  The case `W ⊄ E` is unchanged, Stacks 0ER1(1)(a)
@@ -150,7 +150,7 @@ def trivialRestrictionRule : GysinComponentRule D p E k where
 @[simp]
 theorem trivialRestrictionRule_intersectionCycle
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
     (trivialRestrictionRule D p E k rule).intersectionCycle W hW hWE =
       rule.intersectionCycle W hW hWE :=
   rfl
@@ -158,7 +158,7 @@ theorem trivialRestrictionRule_intersectionCycle
 @[simp]
 theorem trivialRestrictionRule_chernCycle
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.val) :
     (trivialRestrictionRule D p E k rule).chernCycle W hW hWE = 0 :=
   rfl
 
@@ -166,7 +166,7 @@ theorem trivialRestrictionRule_chernCycle
 the divisor. -/
 theorem gysinComponentCycle_trivialRestrictionRule_of_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.val) :
     gysinComponentCycle D p E hE k (trivialRestrictionRule D p E k rule) W = 0 := by
   rw [gysinComponentCycle_of_le D p E hE k _ hW hWE, trivialRestrictionRule_chernCycle,
     map_zero]
@@ -174,14 +174,14 @@ theorem gysinComponentCycle_trivialRestrictionRule_of_le
 /-- **Stacks 0ER2.** The canonical map `i^* : Z_{k+1}(X) ⟶ Z_k(E)` on cycles: the additive
 extension of the component rule of Stacks 0ER1 whose `W ⊆ E` case is zero. -/
 def trivialRestrictionGysinCycleMap :
-    CycleGroup D p (k + 1) →+ CycleGroup D (E.1.ι ≫ p) k :=
+    CycleGroup D p (k + 1) →+ CycleGroup D (E.val.ι ≫ p) k :=
   gysinCycleMap D p E hE k (trivialRestrictionRule D p E k rule)
 
 /-- **Stacks 0ER2.** The defining requirement: the map vanishes on the cycle of an integral
 closed subspace of δ-dimension `k + 1` contained in the divisor. -/
 theorem trivialRestrictionGysinCycleMap_integralCycle_of_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.val) :
     trivialRestrictionGysinCycleMap D p E hE k rule (integralCycle D p (k + 1) W hW) = 0 := by
   rw [trivialRestrictionGysinCycleMap, gysinCycleMap_integralCycle,
     gysinComponentCycle_trivialRestrictionRule_of_le D p E hE k rule hW hWE]
@@ -190,7 +190,7 @@ theorem trivialRestrictionGysinCycleMap_integralCycle_of_le
 not contained in the divisor the map is `[E ∩ W]_k`, as in Stacks 0ER1. -/
 theorem trivialRestrictionGysinCycleMap_integralCycle_of_not_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
     trivialRestrictionGysinCycleMap D p E hE k rule (integralCycle D p (k + 1) W hW) =
       rule.intersectionCycle W hW hWE := by
   rw [trivialRestrictionGysinCycleMap, gysinCycleMap_integralCycle,
@@ -209,18 +209,18 @@ theorem gysinCycleMap_congr (rule' : GysinComponentRule D p E k)
 Stacks 0ER2 as soon as it vanishes on its `W ⊆ E` components and takes the values of `rule` on
 the others. -/
 private theorem map_gysinComponentCycle_trivialRestrictionRule {β : Type*} [AddCommGroup β]
-    (F : CycleGroup D (E.1.ι ≫ p) k →+ β) (rule' : GysinComponentRule D p E k)
+    (F : CycleGroup D (E.val.ι ≫ p) k →+ β) (rule' : GysinComponentRule D p E k)
     (hle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X),
-      deltaDimension D p W = k + 1 → W.subspace ≤ E.1 →
+      deltaDimension D p W = k + 1 → W.subspace ≤ E.val →
       F (gysinComponentCycle D p E hE k rule' W) = 0)
     (hnotle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-      (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1),
+      (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val),
       F (gysinComponentCycle D p E hE k rule' W) = F (rule.intersectionCycle W hW hWE))
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
     F (gysinComponentCycle D p E hE k rule' W) =
       F (gysinComponentCycle D p E hE k (trivialRestrictionRule D p E k rule) W) := by
   by_cases hW : deltaDimension D p W = k + 1
-  · by_cases hWE : W.subspace ≤ E.1
+  · by_cases hWE : W.subspace ≤ E.val
     · rw [hle W hW hWE, gysinComponentCycle_trivialRestrictionRule_of_le D p E hE k rule hW hWE,
         map_zero]
     · rw [hnotle W hW hWE, gysinComponentCycle_of_not_le D p E hE k _ hW hWE,
@@ -234,10 +234,10 @@ contained in the divisor, and is `[E ∩ W]_k` on the cycle of every other one, 
 of Stacks 0ER2. -/
 theorem gysinCycleMap_eq_trivialRestriction (rule' : GysinComponentRule D p E k)
     (hle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-      (hW : deltaDimension D p W = k + 1), W.subspace ≤ E.1 →
+      (hW : deltaDimension D p W = k + 1), W.subspace ≤ E.val →
       gysinCycleMap D p E hE k rule' (integralCycle D p (k + 1) W hW) = 0)
     (hnotle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-      (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1),
+      (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val),
       gysinCycleMap D p E hE k rule' (integralCycle D p (k + 1) W hW) =
         rule.intersectionCycle W hW hWE) :
     gysinCycleMap D p E hE k rule' = trivialRestrictionGysinCycleMap D p E hE k rule := by
@@ -252,9 +252,9 @@ theorem gysinCycleMap_eq_trivialRestriction (rule' : GysinComponentRule D p E k)
 /-- The class of the component cycle of Stacks 0ER1 agrees with the class of the component cycle
 of Stacks 0ER2 as soon as the class of `i'_*(c₁(ℒ|_W) ∩ [W])` vanishes for `W ⊆ E`. -/
 theorem cls_gysinComponentCycle_eq_of_cls_chernCycle_eq_zero {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D (E.1.ι ≫ p) hE k CH)
+    (chow : ChowTarget.{u, w, v} D (E.val.ι ≫ p) hE k CH)
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-      (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.1),
+      (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.val),
       chow.cls (containedPushforward D p E hE k hWE (rule.chernCycle W hW hWE)) = 0)
     (W : IntegralClosedSubspace D.site D.base D.base_mem X) :
     chow.cls (gysinComponentCycle D p E hE k rule W) =
@@ -276,12 +276,12 @@ variable (p : X ⟶ D.space) (hp : D.IsGood p)
 
 include hp in
 /-- A closed subspace of a good algebraic space over the base is again good over the base. -/
-theorem isGood_closedSubspace : D.IsGood (E.1.ι ≫ p) :=
-  ⟨E.2.1,
-    isQuasiSeparated_comp D.site D.base D.base_mem E.2.1 hp.1 _ _
-      (isQuasiSeparated_of_isClosedImmersion D.site D.base D.base_mem E.2.2) hp.2.1,
-    isLocallyOfFiniteType_comp D.site D.base D.base_mem E.2.1 hp.1 D.isAlgebraicSpace _ _
-      (isLocallyOfFiniteType_of_isClosedImmersion D.site D.base D.base_mem _ E.2.2) hp.2.2⟩
+theorem isGood_closedSubspace : D.IsGood (E.val.ι ≫ p) :=
+  ⟨E.property.1,
+    isQuasiSeparated_comp D.site D.base D.base_mem E.property.1 hp.1 _ _
+      (isQuasiSeparated_of_isClosedImmersion D.site D.base D.base_mem E.property.2) hp.2.1,
+    isLocallyOfFiniteType_comp D.site D.base D.base_mem E.property.1 hp.1 D.isAlgebraicSpace _ _
+      (isLocallyOfFiniteType_of_isClosedImmersion D.site D.base D.base_mem _ E.property.2) hp.2.2⟩
 
 /-- **The component rule of Stacks 0ER2.** Clause (1)(a) of Stacks 0ER1 is the cycle
 `[E ∩ W]_k` of Stacks 0EE9 of the scheme-theoretic intersection, as in
@@ -298,7 +298,7 @@ def canonicalTrivialRestrictionRule : GysinComponentRule D p E k :=
 @[simp]
 theorem canonicalTrivialRestrictionRule_intersectionCycle
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val) :
     (canonicalTrivialRestrictionRule D p hp E k).intersectionCycle W hW hWE =
       gysinIntersectionCycle D p hp E (isGood_closedSubspace D p hp E) k W hW hWE :=
   rfl
@@ -306,7 +306,7 @@ theorem canonicalTrivialRestrictionRule_intersectionCycle
 @[simp]
 theorem canonicalTrivialRestrictionRule_chernCycle
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.1) :
+    (hW : deltaDimension D p W = k + 1) (hWE : W.subspace ≤ E.val) :
     (canonicalTrivialRestrictionRule D p hp E k).chernCycle W hW hWE = 0 :=
   rfl
 
@@ -332,9 +332,9 @@ variable (p : X ⟶ D.space) (hp : D.IsGood p)
 /-- The closed immersion `i : E → X` of the vanishing locus of `s`, as a morphism of algebraic
 spaces over the base scheme. -/
 def vanishingLocusInclusion :
-    (⟨(vanishingLocus D p hp L s).1.toFunctor, (vanishingLocus D p hp L s).2.1⟩ :
+    (⟨(vanishingLocus D p hp L s).val.toFunctor, (vanishingLocus D p hp L s).property.1⟩ :
       AlgebraicSpaces D.site D.base D.base_mem) ⟶ ⟨X, hp.1⟩ :=
-  ObjectProperty.homMk (vanishingLocus D p hp L s).1.ι
+  ObjectProperty.homMk (vanishingLocus D p hp L s).val.ι
 
 /-- The restriction `ℒ|_E` of a sheaf of modules on `X` to the vanishing locus `E = Z(s)`, that
 is, its inverse image along the closed immersion `i : E → X`. -/
@@ -345,18 +345,18 @@ abbrev restrictToVanishingLocus :=
 `s` is isomorphic, as a module over the structure sheaf of `E`, to that structure sheaf. -/
 abbrev IsTrivialOnVanishingLocus : Prop :=
   Stacks.SheafOfModules.IsTrivial
-    (smallEtaleRingedSite D.site D.base D.base_mem (vanishingLocus D p hp L s).1.toFunctor
-      (vanishingLocus D p hp L s).2.1).O.obj
+    (smallEtaleRingedSite D.site D.base D.base_mem (vanishingLocus D p hp L s).val.toFunctor
+      (vanishingLocus D p hp L s).property.1).O.obj
     (structureRingSheaf D.site D.base D.base_mem
-      ⟨(vanishingLocus D p hp L s).1.toFunctor, (vanishingLocus D p hp L s).2.1⟩).property
+      ⟨(vanishingLocus D p hp L s).val.toFunctor, (vanishingLocus D p hp L s).property.1⟩).property
     (restrictToVanishingLocus D p hp L s)
 
 /-- The vanishing locus `E = Z(s)` of a global section of a sheaf of modules on a good algebraic
 space over the base is itself good over the base, being a closed subspace. -/
-theorem isGood_vanishingLocus : D.IsGood ((vanishingLocus D p hp L s).1.ι ≫ p) :=
+theorem isGood_vanishingLocus : D.IsGood ((vanishingLocus D p hp L s).val.ι ≫ p) :=
   isGood_closedSubspace D p hp (vanishingLocus D p hp L s)
 
-variable (hE : D.IsGood ((vanishingLocus D p hp L s).1.ι ≫ p))
+variable (hE : D.IsGood ((vanishingLocus D p hp L s).val.ι ≫ p))
 
 /-- The map `i^* : Z_{k+1}(X) ⟶ Z_k(E)` of Stacks 0ER2 for a triple `(ℒ, s, i : E → X)` of
 Stacks 0ER1, in the form which takes the component rule of Stacks 0ER1 as a parameter: the
@@ -364,7 +364,7 @@ additive extension of that rule with its `W ⊆ E` clause replaced by the zero c
 def trivialRestrictionGysin (_hL : IsInvertibleSheaf D p hp L)
     (_hTriv : IsTrivialOnVanishingLocus D p hp L s)
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k) :
-    CycleGroup D p (k + 1) →+ CycleGroup D ((vanishingLocus D p hp L s).1.ι ≫ p) k :=
+    CycleGroup D p (k + 1) →+ CycleGroup D ((vanishingLocus D p hp L s).val.ι ≫ p) k :=
   trivialRestrictionGysinCycleMap D p (vanishingLocus D p hp L s) hE k rule
 
 /-- **Stacks 0ER2.** The defining requirement for the triple of Stacks 0ER1: the canonical map
@@ -374,7 +374,7 @@ theorem trivialRestrictionGysin_integralCycle_of_le (hL : IsInvertibleSheaf D p 
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val) :
     trivialRestrictionGysin D p hp L s k hE hL hTriv rule (integralCycle D p (k + 1) W hW) = 0 :=
   trivialRestrictionGysinCycleMap_integralCycle_of_le D p (vanishingLocus D p hp L s) hE k rule
     hW hWE
@@ -386,7 +386,7 @@ theorem trivialRestrictionGysin_integralCycle_of_not_le (hL : IsInvertibleSheaf 
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     trivialRestrictionGysin D p hp L s k hE hL hTriv rule (integralCycle D p (k + 1) W hW) =
       rule.intersectionCycle W hW hWE :=
   trivialRestrictionGysinCycleMap_integralCycle_of_not_le D p (vanishingLocus D p hp L s) hE k
@@ -399,12 +399,12 @@ theorem gysinCycleMap_eq_trivialRestrictionGysin (hL : IsInvertibleSheaf D p hp 
     (hTriv : IsTrivialOnVanishingLocus D p hp L s)
     (rule rule' : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     (hle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-      (hW : deltaDimension D p W = k + 1), W.subspace ≤ (vanishingLocus D p hp L s).1 →
+      (hW : deltaDimension D p W = k + 1), W.subspace ≤ (vanishingLocus D p hp L s).val →
       gysinCycleMap D p (vanishingLocus D p hp L s) hE k rule'
         (integralCycle D p (k + 1) W hW) = 0)
     (hnotle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1)
-      (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1),
+      (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val),
       gysinCycleMap D p (vanishingLocus D p hp L s) hE k rule'
         (integralCycle D p (k + 1) W hW) = rule.intersectionCycle W hW hWE) :
     gysinCycleMap D p (vanishingLocus D p hp L s) hE k rule' =
@@ -418,10 +418,10 @@ private theorem refinedGysin_integralCycle_eq_cls_trivialRestrictionGysinCycleMa
     (hL : IsInvertibleSheaf D p hp L)
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k CH)
+    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k CH)
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1)
-      (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1),
+      (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val),
       chow.cls (containedPushforward D p (vanishingLocus D p hp L s) hE k hWE
         (rule.chernCycle W hW hWE)) = 0)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
@@ -443,10 +443,10 @@ theorem refinedGysin_integralCycle_eq_trivialRestriction (hL : IsInvertibleSheaf
     (hTriv : IsTrivialOnVanishingLocus D p hp L s)
     (rule : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).1.ι ≫ p) hE k CH)
+    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).val.ι ≫ p) hE k CH)
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1)
-      (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1),
+      (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val),
       chow.cls (containedPushforward D p (vanishingLocus D p hp L s) hE k hWE
         (rule.chernCycle W hW hWE)) = 0)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
@@ -481,7 +481,7 @@ canonicalTrivialRestrictionGysin_integralCycle_of_not_le and
 canonicalTrivialRestrictionGysin_integralCycle_of_le, and determine it, in
 gysinCycleMap_eq_canonicalTrivialRestrictionGysin"]
 def canonicalTrivialRestrictionGysin :
-    CycleGroup D p (k + 1) →+ CycleGroup D ((vanishingLocus D p hp L s).1.ι ≫ p) k :=
+    CycleGroup D p (k + 1) →+ CycleGroup D ((vanishingLocus D p hp L s).val.ι ≫ p) k :=
   trivialRestrictionGysinCycleMap D p (vanishingLocus D p hp L s)
     (isGood_vanishingLocus D p hp L s) k
     (canonicalTrivialRestrictionRule D p hp (vanishingLocus D p hp L s) k)
@@ -493,7 +493,7 @@ cycles of the pair of Definition 0ER1"]
 theorem canonicalTrivialRestrictionGysin_integralCycle_of_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val) :
     canonicalTrivialRestrictionGysin D p hp L s k (integralCycle D p (k + 1) W hW) = 0 :=
   trivialRestrictionGysinCycleMap_integralCycle_of_le D p (vanishingLocus D p hp L s)
     (isGood_vanishingLocus D p hp L s) k _ hW hWE
@@ -507,7 +507,7 @@ scheme-theoretic intersection"]
 theorem canonicalTrivialRestrictionGysin_integralCycle_of_not_le
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     canonicalTrivialRestrictionGysin D p hp L s k (integralCycle D p (k + 1) W hW) =
       gysinIntersectionCycle D p hp (vanishingLocus D p hp L s)
         (isGood_vanishingLocus D p hp L s) k W hW hWE :=
@@ -523,12 +523,12 @@ remaining integral closed subspaces, determines the map on cycles"]
 theorem gysinCycleMap_eq_canonicalTrivialRestrictionGysin
     (rule' : GysinComponentRule D p (vanishingLocus D p hp L s) k)
     (hle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-      (hW : deltaDimension D p W = k + 1), W.subspace ≤ (vanishingLocus D p hp L s).1 →
+      (hW : deltaDimension D p W = k + 1), W.subspace ≤ (vanishingLocus D p hp L s).val →
       gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k rule'
         (integralCycle D p (k + 1) W hW) = 0)
     (hnotle : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1)
-      (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1),
+      (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val),
       gysinCycleMap D p (vanishingLocus D p hp L s) (isGood_vanishingLocus D p hp L s) k rule'
           (integralCycle D p (k + 1) W hW) =
         gysinIntersectionCycle D p hp (vanishingLocus D p hp L s)
@@ -545,11 +545,11 @@ intersection. -/
 theorem refinedGysin_integralCycle_eq_canonicalTrivialRestriction_of_not_le
     (hL : IsInvertibleSheaf D p hp L) (chern : FirstChernComponentCycleRule D p k)
     {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).val.ι ≫ p)
       (isGood_vanishingLocus D p hp L s) k CH)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
     (hW : deltaDimension D p W = k + 1)
-    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).1) :
+    (hWE : ¬ W.subspace ≤ (vanishingLocus D p hp L s).val) :
     refinedGysin D p hp L s k (isGood_vanishingLocus D p hp L s) hL
         (canonicalGysinComponentRule D p hp (vanishingLocus D p hp L s)
           (isGood_vanishingLocus D p hp L s) k chern) chow
@@ -571,11 +571,11 @@ Stacks 0EQK. -/
 theorem refinedGysin_integralCycle_eq_canonicalTrivialRestriction
     (hL : IsInvertibleSheaf D p hp L) (chern : FirstChernComponentCycleRule D p k)
     {CH : Type w} [AddCommGroup CH]
-    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).1.ι ≫ p)
+    (chow : ChowTarget.{u, w, v} D ((vanishingLocus D p hp L s).val.ι ≫ p)
       (isGood_vanishingLocus D p hp L s) k CH)
     (hchern : ∀ (W : IntegralClosedSubspace D.site D.base D.base_mem X)
       (hW : deltaDimension D p W = k + 1)
-      (hWE : W.subspace ≤ (vanishingLocus D p hp L s).1),
+      (hWE : W.subspace ≤ (vanishingLocus D p hp L s).val),
       chow.cls (containedPushforward D p (vanishingLocus D p hp L s)
         (isGood_vanishingLocus D p hp L s) k hWE (chern W hW)) = 0)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}

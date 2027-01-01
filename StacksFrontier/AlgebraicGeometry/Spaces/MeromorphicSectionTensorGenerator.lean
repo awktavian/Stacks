@@ -57,6 +57,8 @@ uses of `IsUnit c`.
 * [Stacks Project, Tag 02SL](https://stacks.math.columbia.edu/tag/02SL)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_commRingCat
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite TensorProduct

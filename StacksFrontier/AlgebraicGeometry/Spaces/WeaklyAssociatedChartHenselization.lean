@@ -36,12 +36,12 @@ space, where the Zariski restriction along the identity chart is quasi-coherent 
   is the shape in which Stacks 0CTU consumes a strict henselization.
 * `AlgebraicGeometry.isWeaklyAssociatedPoint_of_isWeaklyAssociatedPrime_strictHenselization`:
   the descent clause of Stacks 0CTU over a chosen henselization tower.
-* `AlgebraicGeometry.Space.isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime_of_isQuasicoherent`
+* `Space.isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime_of_isQuasicoherent`
   and `AlgebraicGeometry.Space.isWeaklyAssociatedPoint_restrictToChart_iff_of_isQuasicoherent`:
   **Stacks 0CTW, (1) ⟺ (3)** with the finite-generation hypothesis of
   `AlgebraicGeometry.Space.isWeaklyAssociatedPoint_restrictToChart_iff` replaced by
   quasi-coherence of the Zariski chart restriction.
-* `AlgebraicGeometry.Space.isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint_of_isQuasicoherent`:
+* `Space.isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint_of_isQuasicoherent`:
   the same trade in **Stacks 0CTW, (1) ⟺ (2) at a point of a chart scheme**.
 * `AlgebraicGeometry.Space.isWeaklyAssociatedPoint_restrictToChart_idEtaleChart_iff`:
   **Stacks 0CTW on a represented algebraic space, with no hypothesis beyond quasi-coherence of
@@ -187,7 +187,7 @@ theorem isWeaklyAssociatedPoint_of_isWeaklyAssociatedPrime_strictHenselization
 namespace Space
 
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
-  {Z : AlgebraicSpaces B S hS} {xbar : GeometricPoint B S hS Z.1}
+  {Z : AlgebraicSpaces B S hS} {xbar : GeometricPoint B S hS Z.obj}
 
 /-- **Stacks 0CTW, (3) ⟹ (1), granted quasi-coherence of the Zariski chart restriction.** If
 the maximal ideal of `𝒪_{X, x̄}` is a weakly associated prime of the geometric stalk `F_{x̄}`,
@@ -199,84 +199,85 @@ this carries no finite-generation hypothesis on the maximal ideal of the chart's
 the descent is Stacks 0CTU along the strict henselization of Stacks 04KF, which asks instead
 that the Zariski restriction be a quasi-coherent `𝒪_U`-module. -/
 theorem isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime_of_isQuasicoherent
-    (W : SmallEtaleNeighborhood xbar) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (W : SmallEtaleNeighborhood xbar) (G : Modules.{u, u} B S hS Z.obj Z.property)
     [G.IsQuasicoherentOnSite]
-    (hqc : (restrictToChart B S hS Z.2 G W.chart).IsQuasicoherent)
-    (h : letI : IsLocalRing (etaleLocalRing B S hS Z.1 xbar) :=
-          isLocalRing_etaleLocalRing B S hS Z.1 Z.2 xbar
-        letI : Module (etaleLocalRing B S hS Z.1 xbar)
+    (hqc : (restrictToChart B S hS Z.property G W.chart).IsQuasicoherent)
+    (h : letI : IsLocalRing (etaleLocalRing B S hS Z.obj xbar) :=
+          isLocalRing_etaleLocalRing B S hS Z.obj Z.property xbar
+        letI : Module (etaleLocalRing B S hS Z.obj xbar)
             (geometricModuleStalk B S hS Z xbar G) :=
           (geometricModuleStalk B S hS Z xbar G).isModule
-        IsWeaklyAssociatedPrime (etaleLocalRing B S hS Z.1 xbar)
+        IsWeaklyAssociatedPrime (etaleLocalRing B S hS Z.obj xbar)
           (geometricModuleStalk B S hS Z xbar G)
-          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.1 xbar))) :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS Z.2 G W.chart)
-      (chartPoint B S hS Z.1 W) := by
-  have : IsLocalRing (etaleLocalRing B S hS Z.1 xbar) :=
-    isLocalRing_etaleLocalRing B S hS Z.1 Z.2 xbar
-  have := isIso_chartStalkTensorComparison B S hS Z.2 W G
+          (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.obj xbar))) :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS Z.property G W.chart)
+      (chartPoint B S hS Z.obj W) := by
+  have : IsLocalRing (etaleLocalRing B S hS Z.obj xbar) :=
+    isLocalRing_etaleLocalRing B S hS Z.obj Z.property xbar
+  have := isIso_chartStalkTensorComparison B S hS Z.property W G
   have := hqc
-  let : Module ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.1 W))
+  let : Module ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.obj W))
       ↥(TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-        (chartRestrictionPresheafOfModules B S hS Z.2 W G).presheaf
-        (chartPoint B S hS Z.1 W)) :=
+        (chartRestrictionPresheafOfModules B S hS Z.property W G).presheaf
+        (chartPoint B S hS Z.obj W)) :=
     PresheafOfModules.instModuleCarrierStalkCommRingCatCarrierAbPresheafOpensCarrier
-      (chartRestrictionPresheafOfModules B S hS Z.2 W G) (chartPoint B S hS Z.1 W)
-  let : Algebra ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.1 W))
-      ↥(etaleLocalRing B S hS Z.1 xbar) :=
-    (chartLocalRingToEtaleLocalRing B S hS Z.1 Z.2 W).toAlgebra
-  let : IsScalarTower ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.1 W))
-      ↥(etaleLocalRing B S hS Z.1 xbar) ↥(etaleLocalRing B S hS Z.1 xbar) :=
+      (chartRestrictionPresheafOfModules B S hS Z.property W G) (chartPoint B S hS Z.obj W)
+  let : Algebra ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.obj W))
+      ↥(etaleLocalRing B S hS Z.obj xbar) :=
+    (chartLocalRingToEtaleLocalRing B S hS Z.obj Z.property W).toAlgebra
+  let : IsScalarTower ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.obj W))
+      ↥(etaleLocalRing B S hS Z.obj xbar) ↥(etaleLocalRing B S hS Z.obj xbar) :=
     IsScalarTower.right
   have h2 := IsWeaklyAssociatedPrime.of_linearEquiv
-    (asIso (chartStalkTensorComparison B S hS Z.2 W G)).toLinearEquiv.symm h
+    (asIso (chartStalkTensorComparison B S hS Z.property W G)).toLinearEquiv.symm h
   have h3 := (LinearEquiv.isWeaklyAssociatedPrime_iff
     (TensorProduct.AlgebraTensorModule.congr
-      (LinearEquiv.refl ↥(etaleLocalRing B S hS Z.1 xbar)
-        ↥(etaleLocalRing B S hS Z.1 xbar))
-      (chartZariskiModuleStalkStalkEquiv B S hS Z.2 W G))
-    (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS Z.1 xbar))).mp h2
-  let algk : Algebra (ResidueField ↥(chartLocalRing B S hS Z.1 W))
-      ↥(separableClosure (ResidueField ↥(chartLocalRing B S hS Z.1 W))
+      (LinearEquiv.refl ↥(etaleLocalRing B S hS Z.obj xbar)
+        ↥(etaleLocalRing B S hS Z.obj xbar))
+      (chartZariskiModuleStalkStalkEquiv B S hS Z.property W G))
+    (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS Z.obj xbar))).mp h2
+  let algk : Algebra (ResidueField ↥(chartLocalRing B S hS Z.obj W))
+      ↥(separableClosure (ResidueField ↥(chartLocalRing B S hS Z.obj W))
         (chartGeometricPoint W).residueField) := inferInstance
-  have sepk : IsSepClosure (ResidueField ↥(chartLocalRing B S hS Z.1 W))
-      ↥(separableClosure (ResidueField ↥(chartLocalRing B S hS Z.1 W))
+  have sepk : IsSepClosure (ResidueField ↥(chartLocalRing B S hS Z.obj W))
+      ↥(separableClosure (ResidueField ↥(chartLocalRing B S hS Z.obj W))
         (chartGeometricPoint W).residueField) := inferInstance
   refine @isWeaklyAssociatedPoint_of_isWeaklyAssociatedPrime_strictHenselization
-    (chartScheme W.chart) (restrictToChart B S hS Z.2 G W.chart) hqc (chartPoint B S hS Z.1 W)
-    ↥(separableClosure (ResidueField ↥(chartLocalRing B S hS Z.1 W))
+    (chartScheme W.chart) (restrictToChart B S hS Z.property G W.chart) hqc (chartPoint B S
+        hS Z.obj W)
+    ↥(separableClosure (ResidueField ↥(chartLocalRing B S hS Z.obj W))
       (chartGeometricPoint W).residueField) inferInstance algk sepk
-    (chartHenselizationTower B S hS Z.1 W) ?_
-  let e : (chartHenselizationTower B S hS Z.1 W).strictHenselization ≃+*
-      ↥(etaleLocalRing B S hS Z.1 xbar) := chartStrictHenselizationEquiv B S hS Z.1 Z.2 W
-  let e' : (chartHenselizationTower B S hS Z.1 W).strictHenselization ≃ₐ[
-      ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.1 W))]
-      ↥(etaleLocalRing B S hS Z.1 xbar) :=
+    (chartHenselizationTower B S hS Z.obj W) ?_
+  let e : (chartHenselizationTower B S hS Z.obj W).strictHenselization ≃+*
+      ↥(etaleLocalRing B S hS Z.obj xbar) := chartStrictHenselizationEquiv B S hS Z.obj Z.property W
+  let e' : (chartHenselizationTower B S hS Z.obj W).strictHenselization ≃ₐ[
+      ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.obj W))]
+      ↥(etaleLocalRing B S hS Z.obj xbar) :=
     { e with commutes' := fun _ => rfl }
   let φ := TensorProduct.congr e'.toLinearEquiv
-    (LinearEquiv.refl ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.1 W))
+    (LinearEquiv.refl ↥((chartScheme W.chart).presheaf.stalk (chartPoint B S hS Z.obj W))
       ↥(TopCat.Presheaf.stalk (C := AddCommGrpCat.{u})
-        (chartRestrictionPresheafOfModules B S hS Z.2 W G).presheaf (chartPoint B S hS Z.1 W)))
+        (chartRestrictionPresheafOfModules B S hS Z.property W G).presheaf
+            (chartPoint B S hS Z.obj W)))
   have hφ : ∀ a z, φ.toAddEquiv (a • z) = e a • φ.toAddEquiv z := by
     intro a z
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul b m =>
         rw [TensorProduct.smul_tmul']
-        show φ ((a * b) ⊗ₜ m) = e a • φ (b ⊗ₜ m)
-        show (e (a * b)) ⊗ₜ m = e a • ((e b) ⊗ₜ m)
+        change φ ((a * b) ⊗ₜ m) = e a • φ (b ⊗ₜ m)
+        change (e (a * b)) ⊗ₜ m = e a • ((e b) ⊗ₜ m)
         rw [map_mul, TensorProduct.smul_tmul', smul_eq_mul]
     | add z z' hz hz' => simp only [smul_add, map_add, hz, hz']
   have h4 := Stacks.WeaklyAssociatedPrimes.isWeaklyAssociatedPrime_comap_of_ringEquiv e
     φ.toAddEquiv hφ h3
-  have hmax : (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS Z.1 xbar)).comap
-      (e : (chartHenselizationTower B S hS Z.1 W).strictHenselization →+*
-        ↥(etaleLocalRing B S hS Z.1 xbar)) =
-      IsLocalRing.maximalIdeal (chartHenselizationTower B S hS Z.1 W).strictHenselization :=
+  have hmax : (IsLocalRing.maximalIdeal ↥(etaleLocalRing B S hS Z.obj xbar)).comap
+      (e : (chartHenselizationTower B S hS Z.obj W).strictHenselization →+*
+        ↥(etaleLocalRing B S hS Z.obj xbar)) =
+      IsLocalRing.maximalIdeal (chartHenselizationTower B S hS Z.obj W).strictHenselization :=
     IsLocalRing.eq_maximalIdeal
       (Ideal.comap_isMaximal_of_surjective
-        (f := (e : (chartHenselizationTower B S hS Z.1 W).strictHenselization →+*
-          ↥(etaleLocalRing B S hS Z.1 xbar)))
+        (f := (e : (chartHenselizationTower B S hS Z.obj W).strictHenselization →+*
+          ↥(etaleLocalRing B S hS Z.obj xbar)))
         e.surjective)
   rwa [hmax] at h4
 
@@ -285,19 +286,19 @@ point of an étale scheme chart under a geometric point `x̄` is weakly associat
 restriction of `F` there exactly when the maximal ideal of `𝒪_{X, x̄}` is a weakly associated
 prime of the geometric stalk `F_{x̄}`. -/
 theorem isWeaklyAssociatedPoint_restrictToChart_iff_of_isQuasicoherent
-    (W : SmallEtaleNeighborhood xbar) (G : Modules.{u, u} B S hS Z.1 Z.2)
+    (W : SmallEtaleNeighborhood xbar) (G : Modules.{u, u} B S hS Z.obj Z.property)
     [G.IsQuasicoherentOnSite]
-    (hqc : (restrictToChart B S hS Z.2 G W.chart).IsQuasicoherent) :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS Z.2 G W.chart)
-        (chartPoint B S hS Z.1 W) ↔
-      letI : IsLocalRing (etaleLocalRing B S hS Z.1 xbar) :=
-        isLocalRing_etaleLocalRing B S hS Z.1 Z.2 xbar
-      letI : Module (etaleLocalRing B S hS Z.1 xbar)
+    (hqc : (restrictToChart B S hS Z.property G W.chart).IsQuasicoherent) :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS Z.property G W.chart)
+        (chartPoint B S hS Z.obj W) ↔
+      letI : IsLocalRing (etaleLocalRing B S hS Z.obj xbar) :=
+        isLocalRing_etaleLocalRing B S hS Z.obj Z.property xbar
+      letI : Module (etaleLocalRing B S hS Z.obj xbar)
           (geometricModuleStalk B S hS Z xbar G) :=
         (geometricModuleStalk B S hS Z xbar G).isModule
-      IsWeaklyAssociatedPrime (etaleLocalRing B S hS Z.1 xbar)
+      IsWeaklyAssociatedPrime (etaleLocalRing B S hS Z.obj xbar)
         (geometricModuleStalk B S hS Z xbar G)
-        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.1 xbar)) :=
+        (IsLocalRing.maximalIdeal (etaleLocalRing B S hS Z.obj xbar)) :=
   ⟨isWeaklyAssociatedPrime_maximalIdeal_geometricModuleStalk_of_chart B S hS Z W G,
     isWeaklyAssociatedPoint_restrictToChart_of_isWeaklyAssociatedPrime_of_isQuasicoherent
       B S hS W G hqc⟩
@@ -312,19 +313,19 @@ This is
 `AlgebraicGeometry.Space.isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint`
 with its finite-generation hypothesis traded for quasi-coherence of the restriction. -/
 theorem isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint_of_isQuasicoherent
-    (F : Modules.{u, u} B S hS Z.1 Z.2) [F.IsQuasicoherentOnSite]
-    (W : SmallEtale B S hS Z.1) (w : chartScheme W)
-    (hqc : (restrictToChart B S hS Z.2 F W).IsQuasicoherent) :
-    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS Z.2 F W) w ↔
-      IsWeaklyAssociatedPoint B S hS Z F (chartSchemeToPoints B S hS Z.1 W w) := by
-  set W₀ := (SmallEtale.toOver B S hS Z.1).obj W
-  have hchart : chartSchemeToPoints B S hS Z.1 W w =
+    (F : Modules.{u, u} B S hS Z.obj Z.property) [F.IsQuasicoherentOnSite]
+    (W : SmallEtale B S hS Z.obj) (w : chartScheme W)
+    (hqc : (restrictToChart B S hS Z.property F W).IsQuasicoherent) :
+    Stacks.Divisors.IsWeaklyAssociatedPoint (restrictToChart B S hS Z.property F W) w ↔
+      IsWeaklyAssociatedPoint B S hS Z F (chartSchemeToPoints B S hS Z.obj W w) := by
+  set W₀ := (SmallEtale.toOver B S hS Z.obj).obj W
+  have hchart : chartSchemeToPoints B S hS Z.obj W w =
       pointsMap B S hS (yoneda.obj W₀) W.obj.hom
         ((pointsEquivScheme B S hS W₀).symm w) :=
-    chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS Z.1 W w
+    chartSchemeToPoints_eq_pointsMap_pointsEquivScheme_symm B S hS Z.obj W w
   have hchartPoint : ∀ ybar : GeometricPoint B S hS (yoneda.obj W₀),
       ybar.image = (pointsEquivScheme B S hS W₀).symm w →
-      chartPoint B S hS Z.1 (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS Z W ybar) = w :=
+      chartPoint B S hS Z.obj (SmallEtaleNeighborhood.ofChartGeometricPoint B S hS Z W ybar) = w :=
     fun ybar hy => (congrArg _ hy).trans ((pointsEquivScheme B S hS W₀).apply_symm_apply w)
   constructor
   · intro h
@@ -337,7 +338,7 @@ theorem isWeaklyAssociatedPoint_restrictToChart_iff_isWeaklyAssociatedPoint_of_i
     exact (geometricPointMap_image W.obj.hom ybar).trans (congrArg _ hybar)
   · rintro ⟨xbar, hlies, h3⟩
     obtain ⟨ybar, hyb, hval⟩ := exists_geometricPoint_lift_of_isEtale B S hS
-      (isAlgebraicSpace_yoneda B S hS W₀) Z.2 W.obj.hom (isEtale_chartToSpace B S hS Z W)
+      (isAlgebraicSpace_yoneda B S hS W₀) Z.property W.obj.hom (isEtale_chartToSpace B S hS Z W)
       xbar ((pointsEquivScheme B S hS W₀).symm w) (by rw [← hchart]; exact hlies.symm)
     have hxy : geometricPointMap W.obj.hom ybar = xbar := Subtype.ext hval
     obtain rfl := hchartPoint ybar hyb

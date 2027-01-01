@@ -134,7 +134,7 @@ public theorem isKernelCokernelAnnihilatedByPower_comp_iso {Y : Scheme.{u}}
     IsKernelCokernelAnnihilatedByPower J (α ≫ e.hom) := by
   exact isKernelCokernelAnnihilatedByPower_of_iso J hα
     (fun k => kernelCompMono (α.app (op k)) (e.hom.app (op k)))
-    (fun k => cokernelCompIsIso (α.app (op k)) (e.hom.app (op k)))
+    (fun k => cokernelCompIsIso (e.hom.app (op k)) (α.app (op k)))
 
 /-! ### Transporting membership in the essential image -/
 
@@ -235,7 +235,7 @@ public theorem isKernelCokernelAnnihilatedByPower_iso_comp {Y : Scheme.{u}}
     IsKernelCokernelAnnihilatedByPower J (e.hom ≫ α) := by
   exact isKernelCokernelAnnihilatedByPower_of_iso J hα
     (fun k => kernelIsIsoComp (e.hom.app (op k)) (α.app (op k)))
-    (fun k => cokernelEpiComp (e.hom.app (op k)) (α.app (op k)))
+    (fun k => cokernelEpiComp (α.app (op k)) (e.hom.app (op k)))
 
 /-- **The essential-image clause of Stacks 0EIU on an arbitrary Noetherian scheme.** Let
 `α : (F_n) ⟶ (G_n)` be a morphism of `Coh(Y, 𝒥)` whose levelwise kernels and cokernels are

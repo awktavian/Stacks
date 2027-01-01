@@ -47,7 +47,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 sheaf of ideals `K` on its underlying scheme: the range of the inclusion `V(K) ⟶ T`. -/
 def closedSubspaceOfIdeal (T : BigFppfOver B S hS)
     (K : ((BigFppfOver.toScheme B S hS).obj T).IdealSheafData) :
-    ClosedSubspaces B S hS (schemeSpace T).1 :=
+    ClosedSubspaces B S hS (schemeSpace T).obj :=
   ⟨Subfunctor.range (yoneda.map (closedSubschemeOverι B S hS T K)),
     isClosedSubspace_range_yoneda_map B S hS _
       (inferInstanceAs (AlgebraicGeometry.IsClosedImmersion K.subschemeι))⟩
@@ -56,7 +56,7 @@ def closedSubspaceOfIdeal (T : BigFppfOver B S hS)
 theorem ker_rep_snd_closedSubspaceOfIdeal (T : BigFppfOver B S hS)
     (K : ((BigFppfOver.toScheme B S hS).obj T).IdealSheafData) :
     ((BigFppfOver.toScheme B S hS).map
-      ((closedSubspaceOfIdeal T K).2.2.rep.snd (𝟙 (yoneda.obj T)))).ker = K := by
+      ((closedSubspaceOfIdeal T K).property.2.rep.snd (𝟙 (yoneda.obj T)))).ker = K := by
   have : AlgebraicGeometry.IsClosedImmersion ((BigFppfOver.toScheme B S hS).map
       (closedSubschemeOverι B S hS T K)) :=
     inferInstanceAs (AlgebraicGeometry.IsClosedImmersion K.subschemeι)
@@ -79,12 +79,12 @@ theorem presheaf_inverseImage_id (P : MorphismProperty Scheme.{u}) [P.IsStableUn
 theorem isFinitePresentation_closedSubspaceOfIdeal (T : BigFppfOver B S hS)
     (K : ((BigFppfOver.toScheme B S hS).obj T).IdealSheafData)
     (hK : FinitePresentation K.subschemeι) :
-    IsFinitePresentation B S hS (closedSubspaceOfIdeal T K).1.ι := by
+    IsFinitePresentation B S hS (closedSubspaceOfIdeal T K).val.ι := by
   have hft := (finitePresentation_subschemeι_iff_isFiniteType K).1 hK
   refine (isFinitePresentation_iff_fg_ker_of_surjectiveEtaleChart B S hS
-    (Z := ⟨(closedSubspaceOfIdeal T K).1.toFunctor, (closedSubspaceOfIdeal T K).2.1⟩)
-    (X := schemeSpace T) (ObjectProperty.homMk (closedSubspaceOfIdeal T K).1.ι)
-    (closedSubspaceOfIdeal T K).2.2 (b := 𝟙 _)
+    (Z := ⟨(closedSubspaceOfIdeal T K).val.toFunctor, (closedSubspaceOfIdeal T K).property.1⟩)
+    (X := schemeSpace T) (ObjectProperty.homMk (closedSubspaceOfIdeal T K).val.ι)
+    (closedSubspaceOfIdeal T K).property.2 (b := 𝟙 _)
     (presheaf_inverseImage_id _ T inferInstance)
     (presheaf_inverseImage_id _ T inferInstance)).2 fun A => ?_
   rw [ker_rep_snd_closedSubspaceOfIdeal]

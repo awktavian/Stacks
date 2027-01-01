@@ -53,6 +53,10 @@ derived category, with no boundedness or torsion condition.
 * [Stacks Project, Tag 0A4A](https://stacks.math.columbia.edu/tag/0A4A)
 -/
 
+attribute [local instance high]
+  AlgebraicGeometry.Scheme.hasSheafify_smallEtaleTopology
+  AlgebraicGeometry.Scheme.wEqualsLocallyBijective_smallEtaleTopology
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -166,8 +170,9 @@ public def etaleAbelianDerivedBaseChange :
     (etaleAbelianDerivedInverseImage.{u, v} g' ⋙ etaleAbelianDerivedDirectImage.{u, v} f')
     (bcBeta.{u, v} f g g' f' h)
 
-variable (K : HomotopyCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
-  (ComplexShape.up ℤ))
+variable (K : haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} X
+  HomotopyCategory (Sheaf X.smallEtaleTopology AddCommGrpCat.{max (u + 1) v})
+    (ComplexShape.up ℤ))
 
 /-- The degreewise base change comparison at a complex is the degreewise action of
 `Stacks.EtaleCohomology.etaleAbelianBaseChange` on the representing complex, read between the two
@@ -182,7 +187,8 @@ public theorem etaleAbelianHomotopyBaseChange_app :
             (ComplexShape.up ℤ)).app K ≫
           (Functor.mapHomotopyCategoryCompIso
             (Iso.refl (etaleAbelianInverseImage.{u, v} g' ⋙ etaleAbelianDirectImage.{u, v} f'))
-            (ComplexShape.up ℤ)).inv.app K := by
+            (ComplexShape.up ℤ)).inv.app K :=
+  by
   have hdef : etaleAbelianHomotopyBaseChange.{u, v} f g g' f' h =
       (Functor.mapHomotopyCategoryCompIso
             (Iso.refl (etaleAbelianDirectImage.{u, v} f ⋙ etaleAbelianInverseImage.{u, v} g))
@@ -204,7 +210,8 @@ applied to the component of the unit of `Rf_*`. -/
 private theorem bcUnit_app :
     (bcUnit.{u, v} f g).app K =
       (etaleAbelianDerivedInverseImage.{u, v} g).map
-        ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app K) := by
+        ((etaleAbelianDerivedDirectImageUnit.{u, v} f).app K) :=
+  by
   simp [bcUnit]
 
 /-- The component of the source identification is the exactness comparison for `g^{-1}` at the
@@ -213,13 +220,15 @@ private theorem bcSourceIso_hom_app :
     (bcSourceIso.{u, v} f g).hom.app K =
       (etaleAbelianInverseImage.{u, v} g).mapDerivedCategoryFactorsh.inv.app
         (((etaleAbelianDirectImage.{u, v} f).mapHomotopyCategory
-          (ComplexShape.up ℤ)).obj K) := by
+          (ComplexShape.up ℤ)).obj K) :=
+  by
   simp [bcSourceIso]
 
 /-- Undoing the source identification recovers the degreewise comparison. -/
 private theorem bcSourceIso_hom_app_comp_bcBeta :
     (bcSourceIso.{u, v} f g).hom.app K ≫ (bcBeta.{u, v} f g g' f' h).app K =
-      (bcBetaOrig.{u, v} f g g' f' h).app K := by
+      (bcBetaOrig.{u, v} f g g' f' h).app K :=
+  by
   simp [bcBeta]
 
 /-- The component of the transformation being descended, written out. -/
@@ -230,7 +239,8 @@ private theorem bcBetaOrig_app :
           (((etaleAbelianInverseImage.{u, v} g').mapHomotopyCategory
             (ComplexShape.up ℤ)).obj K) ≫
         (etaleAbelianDerivedDirectImage.{u, v} f').map
-          ((etaleAbelianInverseImage.{u, v} g').mapDerivedCategoryFactorsh.inv.app K) := by
+          ((etaleAbelianInverseImage.{u, v} g').mapDerivedCategoryFactorsh.inv.app K) :=
+  by
   simp [bcBetaOrig]
 
 /-- For every complex `K` of abelian sheaves on `X_étale`, the base change map at the object it
@@ -250,7 +260,8 @@ public theorem etaleAbelianDerivedBaseChange_fac :
         (((etaleAbelianInverseImage.{u, v} g').mapHomotopyCategory
           (ComplexShape.up ℤ)).obj K) ≫
       (etaleAbelianDerivedDirectImage.{u, v} f').map
-        ((etaleAbelianInverseImage.{u, v} g').mapDerivedCategoryFactorsh.inv.app K) := by
+        ((etaleAbelianInverseImage.{u, v} g').mapDerivedCategoryFactorsh.inv.app K) :=
+  by
   have hfac := (etaleAbelianDerivedDirectImage.{u, v} f ⋙
       etaleAbelianDerivedInverseImage.{u, v} g).rightDerived_fac_app
     (bcUnit.{u, v} f g)

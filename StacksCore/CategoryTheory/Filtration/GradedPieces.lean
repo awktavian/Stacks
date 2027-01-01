@@ -69,7 +69,7 @@ objects; Stacks' `gr^p` is the case `f : op (p+1) ⟶ op p` of `ℤᵒᵖ` (`Fil
 noncomputable def grMap {i j : I} (f : i ⟶ j) : FilteredObject C I ⥤ C where
   obj A := cokernel (A.filtration.step f)
   map {A B} φ := cokernel.map (A.filtration.step f) (B.filtration.step f)
-    (φ.natTrans.app i) (φ.natTrans.app j) (step_natTrans_app φ f)
+    (φ.natTrans.app i) (φ.natTrans.app j) (step_natTrans_app φ f).symm
   map_id A := by ext; simp
   map_comp φ ψ := by ext; simp
 
@@ -153,7 +153,7 @@ objects. -/
 noncomputable def quot (i : I) : FilteredObject C I ⥤ C where
   obj X := cokernel (X.filtration.ι.app i)
   map {X Y} u := cokernel.map (X.filtration.ι.app i) (Y.filtration.ι.app i) (u.natTrans.app i)
-    u.hom (u.comm i).symm
+    u.hom (u.comm i)
   map_id X := by ext; simp
   map_comp u v := by ext; simp
 

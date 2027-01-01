@@ -92,8 +92,6 @@ open Stacks.AlgebraicGeometry.ProjStalkGlobalSections
 
 universe u v w t
 
-attribute [local instance_reducible] ProjectiveSpectrum.top
-attribute [local implicit_reducible] TopCat.Sheaf sheafCompose
 
 namespace Stacks.Blowup
 
@@ -179,7 +177,7 @@ theorem divX_iterate_mul_of_X_pow_dvd (k : ℕ) (c : A[X]) {p : A[X]}
 /-- Iterated division by `X`, as a map of the Rees algebra to itself. It is additive always, and
 `S`-linear on the truncations below. -/
 def reesDivXIter (k : ℕ) (f : reesAlgebra I) : reesAlgebra I :=
-  ⟨divX^[k] ((f : A[X])), divX_iterate_mem_reesAlgebra I k f.2⟩
+  ⟨divX^[k] ((f : A[X])), divX_iterate_mem_reesAlgebra I k f.property⟩
 
 /-- The underlying polynomial of `reesDivXIter I k f` is `divX^{k}` applied to that of `f`. -/
 @[simp]
@@ -247,10 +245,10 @@ theorem X_pow_dvd_of_mem_reesTruncationDown {f : reesAlgebra I}
     exact X_pow_dvd_iff.mpr fun d hd => hzj' d (by omega)
   | zero => simp
   | add x y _ _ hx hy =>
-    show (X : A[X]) ^ (q - q').toNat ∣ ((x : A[X]) + (y : A[X]))
+    change (X : A[X]) ^ (q - q').toNat ∣ ((x : A[X]) + (y : A[X]))
     exact dvd_add hx hy
   | smul c x _ hx =>
-    show (X : A[X]) ^ (q - q').toNat ∣ ((c : A[X]) * (x : A[X]))
+    change (X : A[X]) ^ (q - q').toNat ∣ ((c : A[X]) * (x : A[X]))
     exact hx.mul_left _
 
 /-- Below the cut `-q''` the truncation of `S(q)` is cut off at `q'`: `X^{q-q'}` still divides. -/
@@ -267,9 +265,9 @@ because its source consists of the multiples of `X^{q-q'}`.
 At `q = t + 1`, `q' = t` it is `Stacks.Blowup.reesShift I t`. -/
 def reesShiftDown : reesTruncationDown I q q' →ₗ[reesAlgebra I] reesAlgebra I where
   toFun f := reesDivXIter I (q - q').toNat (f : reesAlgebra I)
-  map_add' f g := Subtype.ext (divX_iterate_add _ _ _)
-  map_smul' c f := Subtype.ext
-    (divX_iterate_mul_of_X_pow_dvd _ _ (X_pow_dvd_of_mem_reesTruncationDown I q q' f.2))
+  map_add' _ _ := Subtype.ext (divX_iterate_add _ _ _)
+  map_smul' _ f := Subtype.ext
+    (divX_iterate_mul_of_X_pow_dvd _ _ (X_pow_dvd_of_mem_reesTruncationDown I q q' f.property))
 
 /-- The underlying polynomial of `reesShiftDown I q q' f` is `divX^{(q - q').toNat}` applied to
 that of `f`. -/
@@ -282,7 +280,7 @@ theorem coe_reesShiftDown (f : reesTruncationDown I q q') :
 division by `X` that `Stacks.Blowup.reesShift I t` is. -/
 theorem reesShiftDown_succ (t : ℤ) : reesShiftDown I (t + 1) t = reesShift I t := by
   refine LinearMap.ext fun f => Subtype.ext ?_
-  show divX^[((t + 1) - t).toNat] (((f : reesAlgebra I) : A[X])) =
+  change divX^[((t + 1) - t).toNat] (((f : reesAlgebra I) : A[X])) =
     divX (((f : reesAlgebra I) : A[X]))
   rw [show ((t + 1) - t).toNat = 1 by omega]
   rfl
@@ -477,11 +475,11 @@ def reesTruncationDownInclusion (hq'' : q'' ≤ q') :
 def reesShiftDownRestrict (hq'' : q'' ≤ q') (hq : q' ≤ q) :
     reesTruncationDown I q q'' →ₗ[reesAlgebra I] reesTruncationDown I q' q'' where
   toFun f := ⟨reesDivXIter I (q - q').toNat (f : reesAlgebra I),
-    reesDivXIter_mem_reesTruncationDown I q q' q'' hq'' hq f.2⟩
+    reesDivXIter_mem_reesTruncationDown I q q' q'' hq'' hq f.property⟩
   map_add' f g := Subtype.ext (Subtype.ext (divX_iterate_add _ _ _))
   map_smul' c f := Subtype.ext (Subtype.ext (divX_iterate_mul_of_X_pow_dvd _ _
     (dvd_trans (pow_dvd_pow (X : A[X]) (by omega))
-      (X_pow_dvd_of_mem_reesTruncationDown I q q'' f.2))))
+      (X_pow_dvd_of_mem_reesTruncationDown I q q'' f.property))))
 
 /-- The inclusion of the smaller truncation is degree-preserving: both gradings are membership of
 the coercion in the grading of `S(q)`. -/
@@ -515,7 +513,7 @@ theorem reesShiftDown_comp_restrict (hq'' : q'' ≤ q') (hq : q' ≤ q) :
     (reesShiftDown I q' q'').comp (reesShiftDownRestrict I q q' q'' hq'' hq) =
       reesShiftDown I q q'' := by
   refine LinearMap.ext fun f => Subtype.ext ?_
-  show divX^[(q' - q'').toNat] (divX^[(q - q').toNat] (((f : reesAlgebra I) : A[X]))) =
+  change divX^[(q' - q'').toNat] (divX^[(q - q').toNat] (((f : reesAlgebra I) : A[X]))) =
     divX^[(q - q'').toNat] (((f : reesAlgebra I) : A[X]))
   rw [← Function.iterate_add_apply, show (q' - q'').toNat + (q - q').toNat = (q - q'').toNat by
     omega]

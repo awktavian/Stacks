@@ -66,7 +66,7 @@ public theorem kernelModule_finite
     Module.Finite k (RingHom.ker f.hom.toRingHom) := by
   let I := RingHom.ker f.hom.toRingHom
   let hTors : Module.IsTorsionBySet A' I (maximalIdeal A') := fun i a =>
-    Subtype.ext (hann a.1 a.2 i)
+    Subtype.ext (hann a.val a.property i)
   let : Module (ResidueField A') I := hTors.module
   let : Module k I := kernelModule f hann
   let : Module A' I := inferInstance
@@ -118,7 +118,7 @@ public noncomputable def infinitesimalDifferenceMap
   letI : Module k I := kernelModule f hann
   letI : Module.Finite k I := kernelModule_finite f hann
   let hTors : Module.IsTorsionBySet A' I (maximalIdeal A') := fun i a =>
-    Subtype.ext (hann a.1 a.2 i)
+    Subtype.ext (hann a.val a.property i)
   letI : Module (ResidueField A') I := hTors.module
   letI : Module kᵐᵒᵖ I := Module.compHom I {
     toFun := MulOpposite.unop
@@ -267,9 +267,9 @@ public noncomputable def infinitesimalDifferenceMap
         intro y
         let yc := coordinate y
         obtain ⟨a, ha⟩ := residue_surjective (A'.residueEquiv.symm yc.1)
-        let b : A' := a + yc.2.1
+        let b : A' := a + yc.2.val
         have hb : f.hom a = f.hom b := by
-          have hi : f.hom yc.2.1 = 0 := yc.2.2
+          have hi : f.hom yc.2.val = 0 := yc.2.property
           dsimp [b]
           rw [map_add, hi, add_zero]
         refine ⟨⟨(a, b), hb⟩, ?_⟩

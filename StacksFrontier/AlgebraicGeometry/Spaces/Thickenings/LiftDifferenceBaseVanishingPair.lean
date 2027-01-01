@@ -74,15 +74,15 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The descended difference of two morphisms over a base -/
 
-variable {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.1)
-  (W₀ : ClosedSubspaces B S hS W.1) (hZ : IsFirstOrderThickening B S hS X Z.1)
-  (e₀ : (⟨Z.1.toFunctor, Z.2.1⟩ : AlgebraicSpaces B S hS) ⟶
-    (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS))
+variable {X W Bas : AlgebraicSpaces B S hS} (Z : ClosedSubspaces B S hS X.obj)
+  (W₀ : ClosedSubspaces B S hS W.obj) (hZ : IsFirstOrderThickening B S hS X Z.val)
+  (e₀ : (⟨Z.val.toFunctor, Z.property.1⟩ : AlgebraicSpaces B S hS) ⟶
+    (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS))
   (c c' : X ⟶ W)
   (h : subspaceInclusion B S hS X Z ≫ c = e₀ ≫ subspaceInclusion B S hS W W₀)
   (h' : subspaceInclusion B S hS X Z ≫ c' = e₀ ≫ subspaceInclusion B S hS W W₀)
   (hker : ∀ (V : (SmallEtale B S hS
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : (structureRingSheafInverseImage B S hS
       (subspaceInclusion B S hS W W₀)).obj.obj V),
     (structureSharpRingInverseImage B S hS
@@ -105,13 +105,11 @@ sheaf of rings descends to one vanishing on the sections that morphism accounts 
 
 This is the pair-of-morphisms counterpart of
 `AlgebraicGeometry.Space.derivationFamilyOfHom_app_inverseImage_eq_zero`. -/
-@[stacks 0618 "the descended difference of two morphisms over a base kills the functions read \
-from that base, which is what makes it a derivation over the base"]
 theorem descend_restrictedLiftDifferenceData_app_inverseImage_eq_zero
     [HasSheafify (SmallEtale.topology B S hS
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1) AddCommGrpCat.{u}]
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj) AddCommGrpCat.{u}]
     (A : (SmallEtale B S hS
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (x : ToType (((smallEtaleInverseImageRing B S hS
       (subspaceInclusion B S hS W W₀)).obj
       (inverseImageStructureSheaf B S hS qb)).obj.obj A)) :
@@ -147,13 +145,11 @@ Taking `b := j ≫ qb` for the base datum of
 `AlgebraicGeometry.Space.liftDifferenceDifferentialsHom`, this is the hypothesis `hz` of that
 descent — the second of the two vanishing conditions, the first being hypothesis (2) of
 [Stacks Project, Tag 0618]. -/
-@[stacks 0618 "the hypothesis hz of the descent, discharged: the descended difference of two \
-morphisms over a base kills the sections read from that base along the composite"]
 theorem descend_restrictedLiftDifferenceData_structureSharpInverseImage_eq_zero
     [HasSheafify (SmallEtale.topology B S hS
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1) AddCommGrpCat.{u}]
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj) AddCommGrpCat.{u}]
     (V : (SmallEtale B S hS
-      (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS).1)ᵒᵖ)
+      (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS).obj)ᵒᵖ)
     (s : ToType ((inverseImageStructureSheaf B S hS
       (subspaceInclusion B S hS W W₀ ≫ qb)).obj.obj V)) :
     (restrictedLiftDifferenceData B S hS Z W₀ e₀ hZ c c' h h' hker).toQuotientDerivation.descend
@@ -180,7 +176,7 @@ theorem descend_restrictedLiftDifferenceData_structureSharpInverseImage_eq_zero
   exact Eq.trans
     (congrArg
       (fun z : (structureRingSheaf B S hS
-          (⟨W₀.1.toFunctor, W₀.2.1⟩ : AlgebraicSpaces B S hS)).obj.obj V ↦
+          (⟨W₀.val.toFunctor, W₀.property.1⟩ : AlgebraicSpaces B S hS)).obj.obj V ↦
         (restrictedLiftDifferenceData B S hS Z W₀ e₀ hZ c c'
           h h' hker).toQuotientDerivation.descend z)
       harg)

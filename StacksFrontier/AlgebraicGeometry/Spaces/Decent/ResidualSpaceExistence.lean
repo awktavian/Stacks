@@ -101,20 +101,20 @@ theorem etale_of_mono_of_etale_to_spec_field
     infer_instance
   obtain ⟨J, isoY, hfac⟩ := exists_iso_coproduct_spec_of_mono K (Y := Y) g
   apply (etale_iff_iso_coproduct_spectra_finite_separable k (m ≫ e)).2
-  refine ⟨J, fun j => K j.1, fun j => hK j.1, fun j => hAlg j.1,
-    fun j => hFin j.1, fun j => hSep j.1, isoY, ?_⟩
+  refine ⟨J, fun j => K j.val, fun j => hK j.val, fun j => hAlg j.val,
+    fun j => hFin j.val, fun j => hSep j.val, isoY, ?_⟩
   let fI : (i : I) → Spec (.of (K i)) ⟶ Spec (.of k) :=
     fun i => Spec.map (CommRingCat.ofHom (algebraMap k (K i)))
-  let incl : (j : J) → Spec (.of (K j.1)) ⟶ (∐ fun i : I => Spec (.of (K i))) :=
-    fun j => Sigma.ι (fun i : I => Spec (.of (K i))) j.1
-  have hdesc : (Sigma.desc fun j : J => Spec.map (CommRingCat.ofHom (algebraMap k (K j.1)))) =
+  let incl : (j : J) → Spec (.of (K j.val)) ⟶ (∐ fun i : I => Spec (.of (K i))) :=
+    fun j => Sigma.ι (fun i : I => Spec (.of (K i))) j.val
+  have hdesc : (Sigma.desc fun j : J => Spec.map (CommRingCat.ofHom (algebraMap k (K j.val)))) =
       Sigma.desc incl ≫ Sigma.desc fI := by
     apply Sigma.hom_ext
     intro j
     simp [incl, fI]
   calc
     isoY.hom ≫ (Sigma.desc fun j : J =>
-        Spec.map (CommRingCat.ofHom (algebraMap k (K j.1)))) =
+        Spec.map (CommRingCat.ofHom (algebraMap k (K j.val)))) =
         (isoY.hom ≫ Sigma.desc incl) ≫ Sigma.desc fI := by
       rw [hdesc, Category.assoc]
     _ = g ≫ Sigma.desc fI := by rw [hfac]
@@ -164,19 +164,19 @@ theorem etale_of_mono_of_etale_to_coproduct_spec_fields
 fields at the points of a subset of `X` is a monomorphism: it is injective and surjective on
 stalks. -/
 theorem mono_sigmaDesc_fromSpecResidueField (X : Scheme.{u}) (E : Set X) :
-    Mono (Sigma.desc (fun y : E ↦ X.fromSpecResidueField y.1)) := by
-  let i := Sigma.desc (fun y : E ↦ X.fromSpecResidueField y.1)
-  let e := sigmaMk (fun y : E ↦ Spec (.of (X.residueField y.1)) : E → Scheme)
+    Mono (Sigma.desc (fun y : E ↦ X.fromSpecResidueField y.val)) := by
+  let i := Sigma.desc (fun y : E ↦ X.fromSpecResidueField y.val)
+  let e := sigmaMk (fun y : E ↦ Spec (.of (X.residueField y.val)) : E → Scheme)
   have hcomponent (y : E) :
-      Sigma.ι (fun y : E ↦ Spec (.of (X.residueField y.1))) y ≫ i =
-        X.fromSpecResidueField y.1 := Sigma.ι_desc _ _
-  have hbase (p : Σ y : E, Spec (.of (X.residueField y.1))) : i (e p) = p.1.1 := by
+      Sigma.ι (fun y : E ↦ Spec (.of (X.residueField y.val))) y ≫ i =
+        X.fromSpecResidueField y.val := Sigma.ι_comp_desc _ _
+  have hbase (p : Σ y : E, Spec (.of (X.residueField y.val))) : i (e p) = p.1.val := by
     obtain ⟨y, a⟩ := p
     rw [sigmaMk_mk]
-    show (Sigma.ι (fun y : E ↦ Spec (.of (X.residueField y.1))) y ≫ i) a = y.1
+    change (Sigma.ι (fun y : E ↦ Spec (.of (X.residueField y.val))) y ≫ i) a = y.val
     rw [hcomponent]
     exact Scheme.fromSpecResidueField_apply _ _
-  have hfib : ∀ p q : Σ y : E, Spec (.of (X.residueField y.1)),
+  have hfib : ∀ p q : Σ y : E, Spec (.of (X.residueField y.val)),
       (p.1 : X) = (q.1 : X) → p = q := by
     rintro ⟨y, a⟩ ⟨y', b⟩ hval
     obtain rfl : y = y' := Subtype.ext hval
@@ -191,10 +191,10 @@ theorem mono_sigmaDesc_fromSpecResidueField (X : Scheme.{u}) (E : Set X) :
     exact e.symm.injective (hfib _ _ hval)
   have hsurj : SurjectiveOnStalks i := by
     rw [IsZariskiLocalAtSource.iff_of_openCover (P := @SurjectiveOnStalks)
-      (sigmaOpenCover (fun y : E ↦ Spec (.of (X.residueField y.1))))]
+      (sigmaOpenCover (fun y : E ↦ Spec (.of (X.residueField y.val))))]
     intro y
-    show SurjectiveOnStalks
-      (Sigma.ι (fun y : E ↦ Spec (.of (X.residueField y.1))) y ≫ i)
+    change SurjectiveOnStalks
+      (Sigma.ι (fun y : E ↦ Spec (.of (X.residueField y.val))) y ≫ i)
     rw [hcomponent y]
     infer_instance
   let _ : SurjectiveOnStalks i := hsurj
@@ -282,13 +282,13 @@ def atlasFibre (P : Presentation B S hS X hX) (x : points B S hS X) :
 noncomputable def residueCoproduct (P : Presentation B S hS X hX)
     (x : points B S hS X) : Scheme.{u} :=
   ∐ fun y : atlasFibre B S hS P x =>
-    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1))
+    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val))
 
 /-- The canonical morphism from the residue-field coproduct to the presenting scheme. -/
 noncomputable def residueCoproductHom (P : Presentation B S hS X hX)
     (x : points B S hS X) :
     residueCoproduct B S hS P x ⟶ (BigFppfOver.toScheme B S hS).obj P.U :=
-  Sigma.desc fun y => ((BigFppfOver.toScheme B S hS).obj P.U).fromSpecResidueField y.1
+  Sigma.desc fun y => ((BigFppfOver.toScheme B S hS).obj P.U).fromSpecResidueField y.val
 
 /-- The residue-field coproduct lies in the chosen big fppf site. There are at most `2 ^ size`
 points of the presenting scheme, each contributing a spectrum of size at most `size`, so the
@@ -302,7 +302,7 @@ theorem contains_residueCoproduct (P : Presentation B S hS X hX)
   have hsum : (residueCoproduct B S hS P x).size ≤ 2 ^ T.size := by
     refine schemeSize_coproduct_le _ (2 ^ T.size)
       (T.aleph0_le_size.trans (Cardinal.cantor T.size).le) hI fun y => ?_
-    exact (Scheme.size_le_of_mono_quasiCompact (T.fromSpecResidueField y.1)).trans
+    exact (Scheme.size_le_of_mono_quasiCompact (T.fromSpecResidueField y.val)).trans
       (Cardinal.cantor T.size).le
   exact hsum.trans_lt (B.cutoff_isStrongPrelimit P.U.left.property)
 
@@ -466,12 +466,12 @@ theorem etale_residueRelationLeg (P : Presentation B S hS X hX)
       (pullback.snd c (residueSiteHom B S hS P x))) := etale_residueLeg B S hS P x c hc
   have hU : (BigFppfOver.toScheme B S hS).obj (residueSite B S hS P x) =
       ∐ fun y : atlasFibre B S hS P x =>
-        Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1)) := rfl
+        Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val)) := rfl
   have he : Etale ((BigFppfOver.toScheme B S hS).map
       (pullback.snd c (residueSiteHom B S hS P x)) ≫ eqToHom hU) := inferInstance
   have hcomp := @etale_of_mono_of_etale_to_coproduct_spec_fields
     (atlasFibre B S hS P x)
-    (fun y => ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1)) _ _ _
+    (fun y => ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val)) _ _ _
     ((BigFppfOver.toScheme B S hS).map (residueRelationToLeg B S hS P x c π π' hπ hd))
     ((BigFppfOver.toScheme B S hS).map
       (pullback.snd c (residueSiteHom B S hS P x)) ≫ eqToHom hU) hm he
@@ -814,7 +814,7 @@ theorem mono_quotientSheafMap_of_isPullback {R U R' U' : Over T}
   have hmap : Stacks.Groupoids.quotientSheafMap J F j' j r g hs ht =
       (presheafToSheaf J (Type u)).map (quotientPresheafMapOfIso F e he) ≫
         Stacks.Groupoids.restrictQuotientSheafMap J F j g := by
-    show (presheafToSheaf J (Type u)).map
+    change (presheafToSheaf J (Type u)).map
       (Stacks.Groupoids.quotientPresheafMap F j' j r g hs ht) = _
     rw [hfac, Functor.map_comp]
     rfl
@@ -946,11 +946,11 @@ theorem exists_quotientSheaf_iso (a : yoneda.obj U ⟶ X) (s t : R ⟶ U)
       (Cofork.IsColimit.π_desc' hc (⟨q⟩ : UF ⟶ _) _)
   have hcd : c ≫ d = 𝟙 XF := by
     refine Cofork.IsColimit.hom_ext hc (Sheaf.hom_ext ?_)
-    show a ≫ c.hom ≫ d.hom = a ≫ 𝟙 X
+    change a ≫ c.hom ≫ d.hom = a ≫ 𝟙 X
     rw [← Category.assoc, hac, hqd, Category.comp_id]
   have hdc : d ≫ c = 𝟙 (Stacks.Groupoids.quotientSheaf J H j) := by
     refine quotientSheaf_hom_ext B S hS j ?_
-    show p ≫ d.hom ≫ c.hom =
+    change p ≫ d.hom ≫ c.hom =
       p ≫ (𝟙 (Stacks.Groupoids.quotientSheaf J H j) :
         Stacks.Groupoids.quotientSheaf J H j ⟶
           Stacks.Groupoids.quotientSheaf J H j).hom
@@ -971,12 +971,12 @@ theorem residueCoproductHom_mem_atlasFibre (P : Presentation B S hS X hX)
     (x : points B S hS X) (z : residueCoproduct B S hS P x) :
     residueCoproductHom B S hS P x z ∈ atlasFibre B S hS P x := by
   obtain ⟨⟨i, w⟩, rfl⟩ := (sigmaMk fun y : atlasFibre B S hS P x =>
-    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1))).surjective z
+    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val))).surjective z
   rw [sigmaMk_mk]
-  show (Sigma.ι _ i ≫ residueCoproductHom B S hS P x) w ∈ atlasFibre B S hS P x
-  rw [residueCoproductHom, Sigma.ι_desc]
+  change (Sigma.ι _ i ≫ residueCoproductHom B S hS P x) w ∈ atlasFibre B S hS P x
+  rw [residueCoproductHom, Sigma.ι_comp_desc]
   rw [Scheme.fromSpecResidueField_apply]
-  exact i.2
+  exact i.property
 
 /-- Every point of the residue-field cover maps to `x` in the algebraic space. -/
 theorem pointsMap_residueSiteHom_eq (P : Presentation B S hS X hX)
@@ -1006,7 +1006,7 @@ theorem nonempty_atlasFibre (P : Presentation B S hS X hX) (x : points B S hS X)
     Nonempty (atlasFibre B S hS P x) := by
   obtain ⟨w, hw⟩ := P.pointsMap_surjective x
   refine ⟨⟨pointsToScheme B S hS P.U w, ?_⟩⟩
-  show pointsMap B S hS (yoneda.obj P.U) P.toSpace
+  change pointsMap B S hS (yoneda.obj P.U) P.toSpace
     ((pointsEquivScheme B S hS P.U).symm (pointsToScheme B S hS P.U w)) = x
   rw [show (pointsEquivScheme B S hS P.U).symm (pointsToScheme B S hS P.U w) = w from
     (pointsEquivScheme B S hS P.U).symm_apply_apply w]
@@ -1017,29 +1017,29 @@ theorem nonempty_residueSite (P : Presentation B S hS X hX) (x : points B S hS X
     Nonempty ((BigFppfOver.toScheme B S hS).obj (residueSite B S hS P x)) := by
   obtain ⟨y⟩ := nonempty_atlasFibre B S hS P x
   exact ⟨Sigma.ι (fun y : atlasFibre B S hS P x =>
-    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1))) y
-      (IsLocalRing.closedPoint ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1))⟩
+    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val))) y
+      (IsLocalRing.closedPoint ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val))⟩
 
 /-- The residue-field cover is reduced, being a disjoint union of spectra of fields. -/
 theorem isReduced_residueSite (P : Presentation B S hS X hX) (x : points B S hS X) :
     IsReduced ((BigFppfOver.toScheme B S hS).obj (residueSite B S hS P x)) := by
-  show IsReduced (∐ fun y : atlasFibre B S hS P x =>
-    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1)))
+  change IsReduced (∐ fun y : atlasFibre B S hS P x =>
+    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val)))
   rw [IsReduced.iff_of_openCover _ (sigmaOpenCover _)]
   intro y
-  show IsReduced (Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1)))
+  change IsReduced (Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val)))
   infer_instance
 
 /-- The residue-field cover is locally Noetherian, being a disjoint union of spectra of fields. -/
 theorem isLocallyNoetherian_residueSite (P : Presentation B S hS X hX)
     (x : points B S hS X) :
     IsLocallyNoetherian ((BigFppfOver.toScheme B S hS).obj (residueSite B S hS P x)) := by
-  show IsLocallyNoetherian (∐ fun y : atlasFibre B S hS P x =>
-    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1)))
+  change IsLocallyNoetherian (∐ fun y : atlasFibre B S hS P x =>
+    Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val)))
   rw [isLocallyNoetherian_iff_openCover (sigmaOpenCover _)]
   intro y
-  show IsLocallyNoetherian
-    (Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.1)))
+  change IsLocallyNoetherian
+    (Spec (.of ↥(((BigFppfOver.toScheme B S hS).obj P.U).residueField y.val)))
   infer_instance
 
 end Points
@@ -1111,11 +1111,8 @@ theorem exists_mono_to_space (P : Presentation B S hS X hX) (x : points B S hS X
           rw [yonedaIsoRestrict_naturality]
       _ = yoneda.map g ≫ quotientMap B S hS P.source P.target := by
           rw [quotientMap_eq, Category.assoc]
-  have hem : Mono e.hom := inferInstance
-  have hdmono : Mono (m.hom ≫ e.hom) := by
-    have h1 : Mono m.hom := hmh
-    have h2 : Mono e.hom := hem
-    infer_instance
+  have hem : Mono e.hom := IsIso.mono_of_iso e.hom
+  have hdmono : Mono (m.hom ≫ e.hom) := @mono_comp _ _ _ _ _ m.hom hmh e.hom hem
   refine ⟨m.hom ≫ e.hom, hdmono, ?_⟩
   calc quotientMap B S hS s' t' ≫ (m.hom ≫ e.hom)
       = (quotientMap B S hS s' t' ≫ m.hom) ≫ e.hom := (Category.assoc _ _ _).symm

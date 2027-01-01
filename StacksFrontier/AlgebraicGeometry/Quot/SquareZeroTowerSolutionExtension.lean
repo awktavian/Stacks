@@ -123,7 +123,7 @@ theorem isQuasicoherentOnSite_towerProblem_G :
 by `f^*𝒞_{Y₀/Y}`. -/
 abbrev towerSolutionAlgebraExtension
     (P' : (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).CompatibleFirstOrderThickening) :
-    Deformation.AlgebraExtension (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).1)
+    Deformation.AlgebraExtension (J := Space.SmallEtale.topology B S hS (towerSpace ξ 0).obj)
       (Space.structureSharpInverseImage B S hS (towerLimitStructureMap ξ c 0))
       (towerProblem ξ hsurj hsq e cR hcR c eLimit hc).G :=
   RingedToposExtensionProblem.toAlgebraExtension.{u, u + 1, u, u, u + 1, u}

@@ -56,7 +56,7 @@ lemma topologicalKrullDim_le_of_isIntegralHom {X Y : Scheme.{u}} (f : X ⟶ Y)
   let V : X.Opens := f ⁻¹ᵁ U
   calc
     TopologicalSpace.localKrullDim X x ≤ topologicalKrullDim (↥V) :=
-      iInf_le_of_le V (iInf_le_of_le V.2 (iInf_le _ hxU))
+      iInf_le_of_le V (iInf_le_of_le V.is_open' (iInf_le _ hxU))
     _ ≤ topologicalKrullDim (↥U) := by
       rw [topologicalKrullDim_affineOpen_eq_ringKrullDim V (hU.preimage f),
         topologicalKrullDim_affineOpen_eq_ringKrullDim U hU]

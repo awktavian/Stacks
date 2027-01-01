@@ -175,7 +175,7 @@ theorem coe_add_neg_one (k : ℤ) : ((k + 1 : ℤ) : EInt) + (-1 : ℤ) = (k : E
 delta-dimension at most `k`, when `W` has relative dimension `k + 1`. -/
 private theorem schemeDeltaDimension_le_of_eq_cartierDivisor [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (D : W.subscheme.IdealSheafData) (hD : Stacks.Divisors.IsEffectiveCartierDivisor D)
     {F : Scheme.{u}} (g : F ⟶ C.S) [LocallyOfFiniteType g]
     (h : schemeDeltaDimension C g = schemeDeltaDimension C (D.subschemeι ≫ familyBase f W)) :
@@ -193,7 +193,7 @@ delta-dimension at most `dim_δ(W) - 1 = k` by Stacks 02RK, and the zero fibre h
 delta-dimension because it has the same image in `X ×_S 𝐏¹_S`. -/
 theorem schemeDeltaDimension_zeroFiber_le [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (h₀ : ¬ Set.range W.subschemeι ⊆ Set.range (zeroSection f)) :
     schemeDeltaDimension C ((zeroFiber f W).subschemeι ≫ f) ≤ (k : EInt) := by
   exact schemeDeltaDimension_le_of_eq_cartierDivisor C f W hDim _
@@ -204,7 +204,7 @@ theorem schemeDeltaDimension_zeroFiber_le [IsIntegral W.subscheme] {k : ℤ}
 `Stacks.Chow.schemeDeltaDimension_zeroFiber_le`. -/
 theorem schemeDeltaDimension_infinityFiber_le [IsIntegral W.subscheme] {k : ℤ}
     (hDim : ∀ ξ : genericPoints W.subscheme,
-      relativeDimension C.dimensionFunction (familyBase f W) ξ.1 = k + 1)
+      relativeDimension C.dimensionFunction (familyBase f W) ξ.val = k + 1)
     (hInf : ¬ Set.range W.subschemeι ⊆ Set.range (infinitySection f)) :
     schemeDeltaDimension C ((infinityFiber f W).subschemeι ≫ f) ≤ (k : EInt) := by
   exact schemeDeltaDimension_le_of_eq_cartierDivisor C f W hDim _

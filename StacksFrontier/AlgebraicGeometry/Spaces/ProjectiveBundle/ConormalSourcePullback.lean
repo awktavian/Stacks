@@ -44,7 +44,7 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
 
 /-- The inverse image is compatible with tensoring by a fixed module (Stacks 03EL), in the shape
 the transport of integral tensor powers consumes. -/
-def modulePullbackTensorComparison (L : Modules.{u, u} B S hS Y.1 Y.2) :
+def modulePullbackTensorComparison (L : Modules.{u, u} B S hS Y.obj Y.property) :
     Stacks.SheafOfModules.TensorPower.TensorComparison (structureCommRings B S hS Y)
       (structureRingSheaf B S hS Y).property (structureCommRings B S hS X)
       (structureRingSheaf B S hS X).property (modulePullback B S hS f) L :=
@@ -53,7 +53,7 @@ def modulePullbackTensorComparison (L : Modules.{u, u} B S hS Y.1 Y.2) :
 
 /-- **The inverse image of an integral tensor power of an invertible module is the tensor power
 of the inverse image**: `f^*(ℒ^{⊗ n}) ≅ (f^*ℒ)^{⊗ n}` for every `n : ℤ`. -/
-def modulePullbackTensorPowerIso (L : Modules.{u, u} B S hS Y.1 Y.2)
+def modulePullbackTensorPowerIso (L : Modules.{u, u} B S hS Y.obj Y.property)
     [hL : IsInvertible (structureCommRings B S hS Y) (structureRingSheaf B S hS Y).property L]
     (n : ℤ) :
     haveI := isInvertible_modulePullback_obj B S hS f L hL
@@ -74,7 +74,7 @@ def modulePullbackTensorPowerIso (L : Modules.{u, u} B S hS Y.1 Y.2)
 
 /-- **The inverse image along a flat morphism carries kernels to kernels.** -/
 def modulePullbackKernelIso (hf : (smallEtaleRingedToposHom B S hS f).IsFlat)
-    {M N : Modules.{u, u} B S hS Y.1 Y.2} (q : M ⟶ N) :
+    {M N : Modules.{u, u} B S hS Y.obj Y.property} (q : M ⟶ N) :
     (modulePullback B S hS f).obj (kernel q) ≅ kernel ((modulePullback B S hS f).map q) :=
   haveI : PreservesFiniteLimits (modulePullback B S hS f) :=
     ((exactFunctor_iff _).mp (exactFunctor_modulePullback_of_isFlat B S hS f hf)).1
@@ -88,7 +88,7 @@ def modulePullbackKernelIso (hf : (smallEtaleRingedToposHom B S hS f).IsFlat)
 `q : ℰ ⟶ ℒ` into an invertible module. -/
 def modulePullbackKernelTensorInverseIso
     (hf : (smallEtaleRingedToposHom B S hS f).IsFlat)
-    {M L : Modules.{u, u} B S hS Y.1 Y.2} (q : M ⟶ L)
+    {M L : Modules.{u, u} B S hS Y.obj Y.property} (q : M ⟶ L)
     [hL : IsInvertible (structureCommRings B S hS Y) (structureRingSheaf B S hS Y).property L] :
     haveI := isInvertible_modulePullback_obj B S hS f L hL
     (modulePullback B S hS f).obj (kernel q ⊗ Stacks.SheafOfModules.Invertible.tensorPower

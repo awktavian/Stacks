@@ -137,15 +137,15 @@ def koszulGlobalGenerator (i : Fin r) : Γ(Y, ⊤) :=
 
 /-- Restricting the `i`-th generator from `Γ(Y, ⊤)` to an affine open is its value there. -/
 theorem globalRes_koszulGlobalGenerator (U : Y.affineOpens) (i : Fin r) :
-    globalRes U (koszulGlobalGenerator Y f i) = globalSectionOver Y (f i) U.1 :=
-  RingedSite.globalSectionVal_map (f i) (homOfLE (le_top (a := U.1))).op
+    globalRes U (koszulGlobalGenerator Y f i) = globalSectionOver Y (f i) U.val :=
+  RingedSite.globalSectionVal_map (f i) (homOfLE (le_top (a := U.val))).op
 
 /-- The value over an affine open of the monomial of the `i`-th generator is the `(n+1)`-st power
 of the restriction of that generator. -/
 theorem koszulValueOver_eq_globalRes_pow (U : Y.affineOpens) (n : ℕ) (i : Fin r) :
-    koszulValueOver Y f (RingedSite.koszulGenExp n i) U.1 =
+    koszulValueOver Y f (RingedSite.koszulGenExp n i) U.val =
       globalRes U (koszulGlobalGenerator Y f i) ^ (n + 1) :=
-  (koszulValueOver_koszulGenExp Y f n U.1 i).trans
+  (koszulValueOver_koszulGenExp Y f n U.val i).trans
     (congrArg (fun c => c ^ (n + 1)) (globalRes_koszulGlobalGenerator Y f U i).symm)
 
 /-- The `(n+1)`-st power of the restriction of the `i`-th generator is one of the generators of
@@ -190,12 +190,12 @@ theorem koszulQuotientπ_comp_map {m n : ℕ} (h : n ≤ m) :
 /-- Over an affine open, multiplication by `f_i^{n+1}` acts on sections as the `(n+1)`-st power
 of the restricted generator. -/
 private theorem koszulGenMul_app_apply (U : Y.affineOpens) (n : ℕ) (i : Fin r)
-    (x : ℱ.val.obj (op U.1)) :
-    ((koszulGenMul Y f ℱ n i).val.app (op U.1)).hom x =
+    (x : ℱ.val.obj (op U.val)) :
+    ((koszulGenMul Y f ℱ n i).val.app (op U.val)).hom x =
       globalRes U (koszulGlobalGenerator Y f i) ^ (n + 1) • x :=
   (RingedSite.koszulScalarOn_app (Stacks.SheafOfModules.opensRingedSite Y.sheaf) f
-      (RingedSite.koszulGenExp n i) ℱ (op U.1) x).trans
-    (congrArg (fun c : Γ(Y, U.1) => c • x) (koszulValueOver_eq_globalRes_pow Y f U n i))
+      (RingedSite.koszulGenExp n i) ℱ (op U.val) x).trans
+    (congrArg (fun c : Γ(Y, U.val) => c • x) (koszulValueOver_eq_globalRes_pow Y f U n i))
 
 /-- **Multiplication by `f_i^{n+1}` carries a section over an arbitrary open into the subsheaf
 `(f_1^{n+1}, …, f_r^{n+1})ℱ`.**
@@ -209,20 +209,20 @@ theorem koszulGenMul_app_mem_globalSpanMultiple (n : ℕ) (i : Fin r)
     ((koszulGenMul Y f ℱ n i).val.app (op U)).hom x ∈
       (globalSpanMultiple (koszulGlobalGenerator Y f) (n + 1) ℱ).toSubmodule.obj (op U) := by
   refine mem_submodule_of_affine _ U _ fun V ι => ?_
-  have hnat : (show ℱ.val.obj (op V.1) from (ℱ.val.map ι.op).hom
+  have hnat : (show ℱ.val.obj (op V.val) from (ℱ.val.map ι.op).hom
         (((koszulGenMul Y f ℱ n i).val.app (op U)).hom x)) =
       globalRes V (koszulGlobalGenerator Y f i) ^ (n + 1) •
-        (show ℱ.val.obj (op V.1) from (ℱ.val.map ι.op).hom x) :=
+        (show ℱ.val.obj (op V.val) from (ℱ.val.map ι.op).hom x) :=
     (congrArg (fun k => k x)
         (PresheafOfModules.Hom.naturality (koszulGenMul Y f ℱ n i).val ι.op)).symm.trans
       (koszulGenMul_app_apply Y f ℱ V n i _)
   exact Eq.mpr
     (congrArg (· ∈ (globalSpanMultiple (koszulGlobalGenerator Y f) (n + 1) ℱ).toSubmodule.obj
-      (op V.1)) hnat)
+      (op V.val)) hnat)
     ((affineLocalMultiple_le_iff (globalSpanIdeals (koszulGlobalGenerator Y f) (n + 1)) ℱ _).1
       le_rfl V
       (Submodule.smul_mem_smul (globalRes_pow_mem_globalSpanIdeals Y f V n i)
-        (Submodule.mem_top (x := (show ℱ.val.obj (op V.1) from (ℱ.val.map ι.op).hom x)))))
+        (Submodule.mem_top (x := (show ℱ.val.obj (op V.val) from (ℱ.val.map ι.op).hom x)))))
 
 /-! ## The Koszul data, read in the scheme's own presentation of its modules -/
 
@@ -266,17 +266,17 @@ theorem globalSpanMultiple_le_kernelSubmodule_koszulGenMap (n : ℕ) :
   rw [kernelSubmodule_toSubmodule_obj]
   have hgen : ∀ j : Fin r,
       globalRes U (koszulGlobalGenerator Y f j) ^ (n + 1) •
-          (show ℱ.val.obj (op U.1) from x) ∈
+          (show ℱ.val.obj (op U.val) from x) ∈
         LinearMap.ker ((cokernel.π (C := Y.Modules)
-          (koszulGenMap Y f ℱ n)).val.app (op U.1)).hom := by
+          (koszulGenMap Y f ℱ n)).val.app (op U.val)).hom := by
     intro j
     have happ := koszulGenMul_app_apply Y f ℱ U n j x
-    have hzero : ((cokernel.π (C := Y.Modules) (koszulGenMap Y f ℱ n)).val.app (op U.1)).hom
-        (((koszulGenMul Y f ℱ n j).val.app (op U.1)).hom x) = 0 :=
+    have hzero : ((cokernel.π (C := Y.Modules) (koszulGenMap Y f ℱ n)).val.app (op U.val)).hom
+        (((koszulGenMul Y f ℱ n j).val.app (op U.val)).hom x) = 0 :=
       congrArg (fun k : ℱ ⟶ cokernel (C := Y.Modules) (koszulGenMap Y f ℱ n) =>
-        (k.val.app (op U.1)).hom x) (koszulGenMul_comp_cokernel_π Y f ℱ n j)
+        (k.val.app (op U.val)).hom x) (koszulGenMul_comp_cokernel_π Y f ℱ n j)
     exact LinearMap.mem_ker.2 (Eq.mp (congrArg (fun y =>
-      ((cokernel.π (C := Y.Modules) (koszulGenMap Y f ℱ n)).val.app (op U.1)).hom y = 0)
+      ((cokernel.π (C := Y.Modules) (koszulGenMap Y f ℱ n)).val.app (op U.val)).hom y = 0)
         happ) hzero)
   obtain ⟨d, hd⟩ := Ideal.mem_span_range_iff_exists_fun.1 hc
   rw [← hd, Finset.sum_smul]
@@ -500,7 +500,7 @@ theorem koszulDualMapOn_f_top_comp_koszulTopProjOn (m : ℕ) :
       koszulTopProjOn Y f ℱ (m + 1) :=
   have hone : (RingedSite.koszulDualTransOn
         (Stacks.SheafOfModules.opensRingedSite Y.sheaf) f ℱ m).app
-      (AlternatingCech.topIdx r).1 = 𝟙 ℱ :=
+      (AlternatingCech.topIdx r).val = 𝟙 ℱ :=
     (RingedSite.koszulScalarOn_congr (Stacks.SheafOfModules.opensRingedSite Y.sheaf) f
       (e' := 0) (fun i => by simp) ℱ).trans
         (RingedSite.koszulScalarOn_zero (Stacks.SheafOfModules.opensRingedSite Y.sheaf) f ℱ)

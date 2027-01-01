@@ -189,9 +189,9 @@ theorem baseChangeGeometricPointFiberEquivSolutions_comparisonSheafHom
           ((smallEtaleBaseChange B f).obj V)).obj).hom
         (CategoryStruct.id ((smallEtaleBaseChange B f).obj V))))
     (i : Fin n) :
-    (baseChangeGeometricPointFiberEquivSolutions B f V pres x v).1 i =
+    (baseChangeGeometricPointFiberEquivSolutions B f V pres x v).val i =
       etaleLocalRingHomOfSheafFiberIso B g x y e
-        ((geometricPointFiberEquivEtaleLocalSolutions B Y.obj Y.property y V pres u).1 i) := by
+        ((geometricPointFiberEquivEtaleLocalSolutions B Y.obj Y.property y V pres u).val i) := by
   rw [baseChangeGeometricPointFiberEquivSolutions_coe B f V pres x v i,
     geometricPointFiberEquivEtaleLocalSolutions_coe B Y.obj Y.property y V pres u i]
   refine (etaleLocalRingHomOfSheafFiberIso_toPresheafFiber_of_type B g x y e V u
@@ -276,9 +276,9 @@ theorem baseChangeGeometricPointFiberEquivSolutions_comparisonSheafHom_apply
             (e.hom.app ((SmallEtale.topology B Y.obj Y.property).yoneda.obj V)
               (((geometricPointSitePoint B Y.obj Y.property y).toPresheafFiber V u
                 ((SmallEtale.topology B Y.obj Y.property).yoneda.obj V).obj).hom
-                (CategoryStruct.id V)))))).1 i =
+                (CategoryStruct.id V)))))).val i =
       etaleLocalRingHomOfSheafFiberIso B g x y e
-        ((geometricPointFiberEquivEtaleLocalSolutions B Y.obj Y.property y V pres u).1 i) :=
+        ((geometricPointFiberEquivEtaleLocalSolutions B Y.obj Y.property y V pres u).val i) :=
   baseChangeGeometricPointFiberEquivSolutions_comparisonSheafHom B g x y e f hf V pres u _
     ((((yonedaCompEtaleStalkPresheafFunctorIso B X.obj X.property x).app
         ((smallEtaleBaseChange B f).obj V)).toEquiv.symm_apply_apply _).symm.trans

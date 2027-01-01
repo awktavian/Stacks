@@ -124,7 +124,7 @@ theorem modificationPowerSum_succ (q : ℕ) :
     modificationPowerSum C f b hA z t hQ (q + 1) hT hzero =
       ∑ j ∈ (Finset.range q).attach, ((-1 : ℤ) ^ (j : ℕ)) •
           bivariantClassDegreeCongr C _ (z ≫ f) f z rfl
-            (newton_degree_eq (Finset.mem_range.mp j.2))
+            (newton_degree_eq (Finset.mem_range.mp j.property))
             (supportedMul C (z ≫ f) f z rfl
               (modificationChernClassOfIsZero C f b hA z t hQ hT hzero ((j : ℕ) + 1)
                 (Nat.succ_pos _))

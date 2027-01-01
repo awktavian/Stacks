@@ -84,6 +84,12 @@ each topology. The equivalence is one of categories, which is the assertion of t
 * [Stacks Project, Tag 021N](https://stacks.math.columbia.edu/tag/021N)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public noncomputable section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite
@@ -191,14 +197,29 @@ variable {B : BigSite τ S} (c : B.Coarsening τ')
 
 /-- Abelian presheaves on the category of a chosen big site admit sheafification for the
 coarser topology of a coarsening, that topology being the one of a chosen big site. -/
-instance hasSheafify_addCommGrpCat : HasSheafify c.topology AddCommGrpCat.{max u m} :=
+theorem hasSheafify_addCommGrpCat : HasSheafify c.topology AddCommGrpCat.{max u m} :=
   BigSite.hasSheafify_addCommGrpCat.{u, m} c.site
+
+/-- `Coarsening.hasSheafify_addCommGrpCat` at `m := u`: the monomorphic statement, the local
+instance where the coefficients live in the universe of the schemes. -/
+theorem hasSheafify_addCommGrpCat_self : HasSheafify c.topology AddCommGrpCat.{u} :=
+  hasSheafify_addCommGrpCat.{u, u} c
+
+attribute [local instance] Stacks.Adequate.BigSite.Coarsening.hasSheafify_addCommGrpCat
 
 /-- Sheafification of abelian presheaves for the coarser topology of a coarsening inverts
 exactly the locally bijective morphisms. -/
-instance wEqualsLocallyBijective_addCommGrpCat :
+theorem wEqualsLocallyBijective_addCommGrpCat :
     c.topology.WEqualsLocallyBijective AddCommGrpCat.{max u m} :=
   BigSite.wEqualsLocallyBijective_addCommGrpCat.{u, m} c.site
+
+/-- `Coarsening.wEqualsLocallyBijective_addCommGrpCat` at `m := u`: the monomorphic statement, the
+local instance where the coefficients live in the universe of the schemes. -/
+theorem wEqualsLocallyBijective_addCommGrpCat_self :
+    c.topology.WEqualsLocallyBijective AddCommGrpCat.{u} :=
+  wEqualsLocallyBijective_addCommGrpCat.{u, u} c
+
+attribute [local instance] Stacks.Adequate.BigSite.Coarsening.wEqualsLocallyBijective_addCommGrpCat
 
 /-- **Assumption (1) of [Stacks, Tag 07A8] for the adequate modules.** An adequate `𝒪`-module
 for the coarser topology is a sheaf for the finer one: it satisfies the sheaf condition for the
@@ -219,8 +240,8 @@ theorem affineCoarseCovering : AffineCoarseCovering.{u} c := by
   let 𝒰 : PreZeroHypercover.{u + 1} U :=
     { I₀ := Σ W : B.category, {g : W ⟶ U // IsAffine W.left.obj}
       X := fun i => i.1
-      f := fun i => i.2.1 }
-  refine ⟨𝒰, c.topology.superset_covering ?_ hT, fun i => i.2.2⟩
+      f := fun i => i.2.val }
+  refine ⟨𝒰, c.topology.superset_covering ?_ hT, fun i => i.2.property⟩
   intro Y f hf
   obtain ⟨W, g, k, hW, rfl⟩ := hfac f hf
   exact ⟨W, g, k, Presieve.ofArrows.mk (⟨W, k, hW⟩ : 𝒰.I₀), rfl⟩
@@ -273,6 +294,10 @@ def derivedAdequateCoarseningEquivalence
         (c.adequate_site_eq_imageOfLE (adequateIsFineSheaf.{u, u} c))))
 
 end BigSite.Coarsening
+
+attribute [local instance] Stacks.Adequate.BigSite.Coarsening.hasSheafify_addCommGrpCat
+
+attribute [local instance] Stacks.Adequate.BigSite.Coarsening.wEqualsLocallyBijective_addCommGrpCat
 
 /-! ### Any two of the five topologies on one category of schemes -/
 

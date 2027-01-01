@@ -5,8 +5,7 @@ public import StacksFrontier.Algebra.Homology.DerivedCategory.AcyclicObjects
 public import StacksFrontier.AlgebraicGeometry.AffineVanishing.Basic
 public import StacksFrontier.AlgebraicGeometry.AmplePowers.ModuleStalk
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.AdditiveSheaf
-public import
-  StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.ConstantCoefficientVanishing
+public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.ConstantCoefficientVanishing
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.ConstantKernel
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.ArtinSchreierSequence.FrobeniusComparisonUnconditional
 public import StacksFrontier.AlgebraicGeometry.EtaleCohomology.HenselianPairRestriction
@@ -90,9 +89,9 @@ public theorem finite_fixedPoints_of_addEquiv {p : ℕ} [Fact p.Prime] (k : Type
   have := fixedPoints_finiteDimensional_of_frobenius_semilinear p k W F hF
   have : Finite (AddMonoidHom.ker (F - AddMonoidHom.id W)) := Module.finite_of_finite (ZMod p)
   refine Finite.of_injective (fun v : {v : V // Φ v = v} =>
-    (⟨E.symm v.1, ?_⟩ : AddMonoidHom.ker (F - AddMonoidHom.id W)))
+    (⟨E.symm v.val, ?_⟩ : AddMonoidHom.ker (F - AddMonoidHom.id W)))
     fun a b hab => Subtype.ext (E.symm.injective (congrArg Subtype.val hab))
-  simp [F, v.2]
+  simp [F, v.property]
 
 variable {p : ℕ} (k : Type u) [Field k] {X : Scheme.{u}} (f : X ⟶ Spec (.of k))
   (hX : (p : Γ(X, ⊤)) = 0)
@@ -170,7 +169,7 @@ public theorem exists_sheafH_map_zmodSheafHom_eq (hp : p.Prime) (q : ℕ)
 
 /-- Let `X` be a scheme proper over an algebraically closed field `k` of characteristic `p > 0`.
 Then `H ^ q (X_étale, 𝐙/p𝐙)` is finite for every `q`. -/
-@[stacks 0A3P "(1)"]
+@[stacks 0A3P "part (1): H^q(X_et, Z/pZ) is finite"]
 public theorem finite_etaleH_constantZMod_of_isProper_unconditional (hp : 0 < p) [IsAlgClosed k]
     [CharP k p] [IsProper f] (q : ℕ) :
     Finite (Sheaf.H.{w, u + 1} (etaleConstantZMod X p) q) := by
@@ -298,7 +297,8 @@ public theorem scalarExtensionFst_appTop_algebraMap (a : k) :
 `k'/k` be an extension of algebraically closed fields. Then the restriction map
 `H ^ q (X_étale, 𝐙/p𝐙) ⟶ H ^ q (X_{k'}, 𝐙/p𝐙)` to the scalar extension
 `X_{k'} = X ×_{Spec k} Spec k'` is bijective. -/
-@[stacks 0A3P "(2)"]
+@[stacks 0A3P "part (2): restriction to the scalar extension X_{k'} is bijective on \
+  H^q(X_et, Z/pZ)"]
 public theorem bijective_etaleCohomologyBaseChangeMap_constantZMod {p : ℕ} (hp : 0 < p)
     [IsAlgClosed k] [IsAlgClosed k'] [CharP k p] [IsProper f]
     [HasExt.{w} (Sheaf X.smallEtaleTopology AddCommGrpCat.{u + 1})]

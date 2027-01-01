@@ -217,19 +217,21 @@ theorem isFlatOver_homology_of_isCohenMacaulay (hchart : UpperShriekStructureShe
   let F := (DerivedCategory.homologyFunctor X.left.Modules i).obj (relativeDualizingComplexObj f j)
   have : F.IsQuasicoherent :=
     ((upperShriek f j).obj (DerivedPushforward.derivedStructureSheaf Y.left)).property i
-  have key : ∀ (V : Y.left.affineOpens) (z : {z : X.left // f.left z ∈ V.1}),
-      ∃ (U : X.left.Opens) (_ : IsAffineOpen U) (hUV : U ≤ f.left ⁻¹ᵁ V.1), z.1 ∈ U ∧
-        (let : Module Γ(Y.left, V.1) Γ(F, U) := Module.compHom Γ(F, U) (f.left.appLE V.1 U hUV).hom
-        Module.Flat Γ(Y.left, V.1) Γ(F, U)) := by
+  have key : ∀ (V : Y.left.affineOpens) (z : {z : X.left // f.left z ∈ V.val}),
+      ∃ (U : X.left.Opens) (_ : IsAffineOpen U) (hUV : U ≤ f.left ⁻¹ᵁ V.val), z.val ∈ U ∧
+        (let : Module Γ(Y.left, V.val) Γ(F, U) :=
+            Module.compHom Γ(F, U) (f.left.appLE V.val U hUV).hom
+        Module.Flat Γ(Y.left, V.val) Γ(F, U)) := by
     intro V z
-    obtain ⟨n, hn⟩ := exists_nat_topologicalKrullDimAt_fiber f.left z.1
+    obtain ⟨n, hn⟩ := exists_nat_topologicalKrullDimAt_fiber f.left z.val
     obtain ⟨U, hU, hUV, hzU, -, N, -, hNfl, -, -, he⟩ :=
-      exists_chart_homology_of_isCohenMacaulayAt hchart z.1 (hCM z.1) n hn ⊤ trivial V.1 V.2 z.2
+      exists_chart_homology_of_isCohenMacaulayAt hchart z.val (hCM
+          z.val) n hn ⊤ trivial V.val V.property z.property
     exact ⟨U, hU, hUV, hzU, flat_sections_of_iso_tilde f.left F hU hUV (N i) (hNfl i) (he i).some⟩
   choose U hU hUV hzU hflat using key
   have h41 := ((isFlatOver_tfae f.left F).out 1 4).2
-  refine h41 ⟨Y.left.affineOpens, fun V => V.1,
-    iSup_affineOpens_eq_top Y.left, fun V => V.2, fun V => ⟨_, U V,
+  refine h41 ⟨Y.left.affineOpens, fun V => V.val,
+    iSup_affineOpens_eq_top Y.left, fun V => V.property, fun V => ⟨_, U V,
       le_antisymm (iSup_le fun z => hUV V z)
         (fun x hx => Opens.mem_iSup.2 ⟨⟨x, hx⟩, hzU V ⟨x, hx⟩⟩), fun z => hU V z,
       fun z => hflat V z⟩⟩
@@ -249,7 +251,7 @@ theorem isZero_restrict_homology_relativeDimensionOpen
   have hn : topologicalKrullDimAt (f.left.fiber (f.left x)) (f.left.asFiber x) =
       (d : WithBot ℕ∞) := by
     rw [relativeDimensionFunction_apply f.left hfib x,
-      (mem_relativeDimensionOpen f.left hfib d x).1 y.2]
+      (mem_relativeDimensionOpen f.left hfib d x).1 y.property]
   obtain ⟨V, hV, hxV, -⟩ := exists_isAffineOpen_mem_and_subset (x := f.left x) (U := ⊤) trivial
   obtain ⟨U, hU, hUV, hxU, -, N, -, -, hNz, -, he⟩ :=
     exists_chart_homology_of_isCohenMacaulayAt hchart x (hCM x) d hn ⊤ trivial V hV hxV
@@ -330,7 +332,7 @@ private theorem nonempty_restrict_biproduct_homology_iso
     exact ⟨R.mapBiproduct _ ≪≫ asIso (biproduct.π (fun k : Fin (N + 1) => R.obj (G k)) k₀)⟩
   · have hempty : ∀ M : (relativeDimensionOpen f.left hfib d).toScheme.Modules, IsZero M :=
       fun M => AlgebraicGeometry.isZero_of_forall_isZero_stalk M fun y => by
-        have hy := (mem_relativeDimensionOpen f.left hfib d _).1 y.2
+        have hy := (mem_relativeDimensionOpen f.left hfib d _).1 y.property
         exact absurd (hy ▸ hN ⟨_, rfl⟩) hd
     exact ⟨(hempty _).iso (hempty _)⟩
 
@@ -457,7 +459,7 @@ theorem isZero_restrict_of_le {Z : Scheme.{u}} (G : Z.Modules) {U W : Z.Opens} (
     IsZero ((Scheme.Modules.restrictFunctor U.ι).obj G) :=
   AlgebraicGeometry.isZero_of_forall_isZero_stalk _ fun y =>
     (Stacks.AlgebraicGeometry.SchemeHigherDirectImage.isZero_stalk_of_isZero_restrict W G _
-      (hUW y.2) h).of_iso ((Scheme.Modules.restrictStalkNatIso U.ι y).app _)
+      (hUW y.property) h).of_iso ((Scheme.Modules.restrictStalkNatIso U.ι y).app _)
 
 /-- **A Cohen–Macaulay point of at least the fibre dimension nearby.** Every neighbourhood `W` of
 `x` contains a point `ξ` at which the flat morphism `f` is Cohen–Macaulay and whose fibre

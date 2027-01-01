@@ -82,7 +82,7 @@ theorem relocalizeRestrict_obj_comp {U₀ U₁ U₂ : C} (g₁ : U₂ ⟶ U₁) 
     (relocalizeRestrict g₁).obj ((relocalizeRestrict g₂).obj F) =
       (relocalizeRestrict g).obj F := by
   subst h
-  show (Over.map g₁).op ⋙ (Over.map g₂).op ⋙ F = (Over.map (g₁ ≫ g₂)).op ⋙ F
+  change (Over.map g₁).op ⋙ (Over.map g₂).op ⋙ F = (Over.map (g₁ ≫ g₂)).op ⋙ F
   rw [Over.mapComp_eq]
   rfl
 
@@ -130,7 +130,7 @@ image of a morphism. -/
 theorem yoneda_map_comp_app_id {D : Type u} [Category.{v} D] {G : Dᵒᵖ ⥤ Type v} {T W : D}
     (m : T ⟶ W) (β : yoneda.obj W ⟶ G) :
     (yoneda.map m ≫ β).app (op T) (𝟙 T) = β.app (op T) m := by
-  show β.app (op T) (𝟙 T ≫ m) = _
+  change β.app (op T) (𝟙 T ≫ m) = _
   rw [Category.id_comp]
 
 /-! ### Membership in the image of a relocalized subfunctor -/
@@ -172,7 +172,7 @@ private theorem mem_range_relocalize_congr {S T U : C} (g : U ⟶ S) (p : U ⟶ 
   simp only [eqToHom_refl, Subfunctor.preimage_id] at hV
   subst hV
   rw [mem_range_relocalizePresheafFunctor_map_ι, mem_range_relocalizePresheafFunctor_map_ι]
-  show x.val.snd ∈ A.obj (op (Over.mk (x.val.fst ≫ p))) ↔
+  change x.val.snd ∈ A.obj (op (Over.mk (x.val.fst ≫ p))) ↔
     y.val.snd ∈ A.obj (op (Over.mk (y.val.fst ≫ p)))
   exact mem_heq A (congrArg (fun q ↦ op (Over.mk q)) hbase) hsection
 
@@ -220,14 +220,14 @@ theorem siteMapAlgAut_comp_fieldExtensionMap_of_mem_fixingSubgroup (B : BigFppfS
   rw [IntermediateField.mem_fixingSubgroup_iff] at hσ
   refine CommRingCat.hom_ext ?_
   ext x
-  exact hσ x.1 x.2
+  exact hσ x.val x.property
 
 /-- A morphism of the big fppf category over `S` commutes with the structure morphisms to the base,
 read on underlying schemes. -/
 private theorem toScheme_map_comp_hom (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     {W W' : BigFppfOver B S hS} (m : W ⟶ W') :
     (BigFppfOver.toScheme B S hS).map m ≫ B.inclusion.map W'.hom = B.inclusion.map W.hom := by
-  show B.inclusion.map m.left ≫ _ = _
+  change B.inclusion.map m.left ≫ _ = _
   rw [← B.inclusion.map_comp]
   exact congrArg B.inclusion.map (Over.w m)
 
@@ -287,20 +287,20 @@ private theorem exists_isCompact_isOpen_image_eq {A P F : Type*} [TopologicalSpa
     ∃ W : Set A, IsOpen W ∧ IsCompact W ∧ m '' (e ⁻¹' W) = Z := by
   classical
   have himage (i : {W : Set A // IsOpen W ∧ IsCompact W ∧ W ⊆ O}) :
-      IsOpen (m '' (e ⁻¹' i.1)) := hm _ (i.2.1.preimage e.continuous)
-  have hcover : Z ⊆ ⋃ i : {W : Set A // IsOpen W ∧ IsCompact W ∧ W ⊆ O}, m '' (e ⁻¹' i.1) := by
+      IsOpen (m '' (e ⁻¹' i.val)) := hm _ (i.property.1.preimage e.continuous)
+  have hcover : Z ⊆ ⋃ i : {W : Set A // IsOpen W ∧ IsCompact W ∧ W ⊆ O}, m '' (e ⁻¹' i.val) := by
     intro y hy
     obtain ⟨p, rfl⟩ := hsurj y
     obtain ⟨W, hWo, hWc, hpW, hWO⟩ := hbasis (e p) ((hchar p).mp hy)
     exact Set.mem_iUnion.mpr ⟨⟨W, hWo, hWc, hWO⟩, p, hpW, rfl⟩
   obtain ⟨t, ht⟩ := hZ.elim_finite_subcover _ himage hcover
-  refine ⟨⋃ i ∈ (t : Set {W : Set A // IsOpen W ∧ IsCompact W ∧ W ⊆ O}), (i.1 : Set A),
-    isOpen_biUnion fun i _ ↦ i.2.1,
-    t.finite_toSet.isCompact_biUnion fun i _ ↦ i.2.2.1, Set.Subset.antisymm ?_ ?_⟩
+  refine ⟨⋃ i ∈ (t : Set {W : Set A // IsOpen W ∧ IsCompact W ∧ W ⊆ O}), (i.val : Set A),
+    isOpen_biUnion fun i _ ↦ i.property.1,
+    t.finite_toSet.isCompact_biUnion fun i _ ↦ i.property.2.1, Set.Subset.antisymm ?_ ?_⟩
   · rintro y ⟨p, hp, rfl⟩
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hp
     obtain ⟨hit, hmem⟩ := Set.mem_iUnion.mp hi
-    exact (hchar p).mpr (i.2.2.2 hmem)
+    exact (hchar p).mpr (i.property.2.2 hmem)
   · intro y hy
     obtain ⟨i, hi⟩ := Set.mem_iUnion.mp (ht hy)
     obtain ⟨hit, q, hq, hqy⟩ := Set.mem_iUnion.mp hi
@@ -312,7 +312,7 @@ private theorem exists_isOpen_isCompact_mem_subset {Y : Scheme.{u}} {O : Set Y} 
     ∃ W : Set Y, IsOpen W ∧ IsCompact W ∧ a ∈ W ∧ W ⊆ O := by
   obtain ⟨W, hWaff, haW, hWO⟩ :=
     AlgebraicGeometry.exists_isAffineOpen_mem_and_subset (U := ⟨O, hO⟩) ha
-  exact ⟨(W : Set Y), W.2, hWaff.isCompact, haW, hWO⟩
+  exact ⟨(W : Set Y), W.is_open', hWaff.isCompact, haW, hWO⟩
 
 /-- The underlying set of the preimage of an open set along a morphism of schemes. -/
 private theorem coe_preimage_opens {Y Z : Scheme.{u}} (f : Y ⟶ Z) (W : Z.Opens) :
@@ -501,7 +501,7 @@ private theorem exists_isIso_relocalizeRestrictYoneda (B : BigFppfSite.{u}) (S S
   have _ : IsIso ((Over.forget (B.obj hS)).map n) := hleft
   have _ : IsIso n := isIso_of_reflects_iso n (Over.forget (B.obj hS))
   refine ⟨yoneda.mapIso (asIso n) ≪≫ OverShriek.restrictYonedaIso g U, fun T t ↦ ?_⟩
-  show ((OverShriek.restrictYonedaIso g U).hom.app (op T) (t ≫ n)).left = _
+  change ((OverShriek.restrictYonedaIso g U).hom.app (op T) (t ≫ n)).left = _
   rw [OverShriek.restrictYonedaIso_hom_app_left, Over.comp_left, Category.assoc, hfst]
 
 /-! ### The descent criterion -/
@@ -573,7 +573,7 @@ private theorem subfunctor_eq_relocalizeRestrictSubfunctor (B : BigFppfSite.{u})
       congrArg (fun Φ : Over (B.obj hK) ⥤ Over (B.obj hk) ↦ Φ.obj UWK) hTfun
     have hstep : fVK ≫ Vbase.ι = jIso.hom ≫ (OverShriek.relocalizeRestrict gEK).map
         (yoneda.map iW ≫ isoE.hom ≫ (OverShriek.relocalizeRestrict gE).map q0) := by
-      show (jIso.hom ≫ (OverShriek.relocalizeRestrict gEK).map factorVE) ≫
+      change (jIso.hom ≫ (OverShriek.relocalizeRestrict gEK).map factorVE) ≫
         (OverShriek.relocalizeRestrict gEK).map VE.ι = _
       rw [Category.assoc, ← Functor.map_comp, hfactorVE]
     have hkey : (jIso.hom ≫ (OverShriek.relocalizeRestrict gEK).map
@@ -711,7 +711,7 @@ theorem exists_finite_subextension_descending_isQuasiCompact_open (B : BigFppfSi
     hiWKrange
   obtain ⟨VE, hVE, hVEqc, factorVE, hfactorVE, hfactorVEpresheaf⟩ :=
     exists_isOpenSubspace_isQuasiCompact_image B (Spec (.of E)) hE hXE UE
-      (isoE.hom ≫ (OverShriek.relocalizeRestrict gE).map q0) hqEE WE.2 hWEcompact UW iW
+      (isoE.hom ≫ (OverShriek.relocalizeRestrict gE).map q0) hqEE WE.is_open' hWEcompact UW iW
       hiWrange'
   refine ⟨VE, hVE, hVEqc, ?_⟩
   obtain ⟨rSite, hrSiteScheme⟩ : ∃ rSite : (Over.map gEK).obj UK ⟶ UE,
@@ -804,7 +804,7 @@ theorem exists_open_subgroup_fixing_isQuasiCompact_open [IsGalois k K]
     ∃ H : Subgroup Gal(K/k), IsOpen (H : Set Gal(K/k)) ∧
       ∀ σ : Gal(K/k), σ ∈ H →
         Subfunctor.preimage (galoisOpenSubfunctor B k K hk hK X V)
-            ((galoisActionOnBaseChange B k K hk hK X).ρ (MulOpposite.op σ)) =
+            ((galoisActionOnBaseChange B k K hk hK X).ρ (MulOpposite.op σ)).asHom =
           galoisOpenSubfunctor B k K hk hK X V := by
   classical
   have _ : Algebra.IsAlgebraic k K := inferInstance
@@ -816,7 +816,7 @@ theorem exists_open_subgroup_fixing_isQuasiCompact_open [IsGalois k K]
     (fieldExtensionMap B E K hE hK)
     (relocalizeRestrict_fieldExtensionMap_comp B k E K hk hE hK X) V' V hdesc
   refine Subfunctor.ext (funext fun W ↦ ?_)
-  show ((galoisActionOnBaseChange B k K hk hK X).ρ (MulOpposite.op σ)).app W ⁻¹'
+  change ((galoisActionOnBaseChange B k K hk hK X).ρ (MulOpposite.op σ)).asHom.app W ⁻¹'
       (Subfunctor.range ((OverShriek.relocalizePresheafFunctor
         (fieldExtensionMap B k K hk hK)).map V.ι)).obj W =
     (Subfunctor.range ((OverShriek.relocalizePresheafFunctor

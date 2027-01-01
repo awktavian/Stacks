@@ -73,12 +73,12 @@ a monomial in the generators acts on `G` through its reduction, which is the sam
 `α` for both solutions. The descent to `ℐ` is done section by section, gluing the values on
 local lifts in the sheaf `G`.
 
-**Universes.** Everything is stated for `X : RingedTopos.{v, u, max u v w}`, with the conormal
+**Universes.** Everything is stated for `X : RingedSite.{u, v, max u v w}`, with the conormal
 sheaves and the naive cotangent complex at the module universe `max u v w` written with the
 auxiliary universe `w`, which is the spelling `Stacks.SheafOfModules.presentationConormalExtClass`
 uses. `AlgebraicGeometry.RingedToposHom.naiveCotangentExt` writes the same module universe with
 the auxiliary universe `u`; the two spellings of `NL_{𝒪/A}` are isomorphic but not equal, so
-`pairObstruction` is stated for `X : RingedTopos.{v, u, max u v}`, where they coincide, and
+`pairObstruction` is stated for `X : RingedSite.{u, v, max u v}`, where they coincide, and
 `pairDatumObstruction` is the class in full generality.
 
 ## References
@@ -133,12 +133,12 @@ theorem polynomialUnit_comp_baseChange (U : Cᵒᵖ) :
   apply MvPolynomial.ringHom_ext
   · intro a
     refine (polynomialEvaluation_app_C J A₁ E _ _ _ U a).trans ?_
-    show (polynomialUnit J A₂ E).app U (MvPolynomial.C (r.hom.app U a)) =
+    change (polynomialUnit J A₂ E).app U (MvPolynomial.C (r.hom.app U a)) =
       (polynomialUnit J A₂ E).app U (MvPolynomial.map (r.hom.app U).hom (MvPolynomial.C a))
     rw [MvPolynomial.map_C]
   · intro x
     refine (polynomialEvaluation_app_X J A₁ E _ _ _ U x).trans ?_
-    show (polynomialUnit J A₂ E).app U (MvPolynomial.X x) =
+    change (polynomialUnit J A₂ E).app U (MvPolynomial.X x) =
       (polynomialUnit J A₂ E).app U (MvPolynomial.map (r.hom.app U).hom (MvPolynomial.X x))
     rw [MvPolynomial.map_X]
 
@@ -235,7 +235,7 @@ image under `ψ`. -/
 theorem app_congr_of_kernel {U : Cᵒᵖ} (k k' : kernelIdeal (ψ ≫ φ).hom U)
     (h : ψ.hom.app U k = ψ.hom.app U k') : ρ.app U k = ρ.app U k' := by
   have h0 : ρ.app U (k - k') = 0 := hρ U _ (by
-    show ψ.hom.app U ((k : A₁.obj.obj U) - k') = 0
+    change ψ.hom.app U ((k : A₁.obj.obj U) - k') = 0
     rw [map_sub, h, sub_self])
   rw [map_sub] at h0
   exact sub_eq_zero.mp h0
@@ -255,7 +255,7 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 theorem lift_mem_kernelIdeal {U : Cᵒᵖ} (p : kernelIdeal φ.hom U) {Y : C} (f : Y ⟶ U.unop)
     (k : A₁.obj.obj (op Y)) (hk : ψ.hom.app (op Y) k = A₂.obj.map f.op p) :
     k ∈ kernelIdeal (ψ ≫ φ).hom (op Y) := by
-  exact mem_kernelIdeal_comp k (by rw [hk]; exact map_kernel φ.hom f.op p.2)
+  exact mem_kernelIdeal_comp k (by rw [hk]; exact map_kernel φ.hom f.op p.property)
 
 variable [Presheaf.IsLocallySurjective J ψ.hom]
 
@@ -271,10 +271,10 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [Presheaf.IsLocallySurj
 theorem descendFamily_compatible {U : Cᵒᵖ} (p : kernelIdeal φ.hom U) :
     (descendFamily ρ p).Compatible := by
   intro Y₁ Y₂ Z g₁ g₂ f₁ f₂ h₁ h₂ hcomm
-  show G.val.map g₁.op (ρ.app _ _) = G.val.map g₂.op (ρ.app _ _)
+  change G.val.map g₁.op (ρ.app _ _) = G.val.map g₂.op (ρ.app _ _)
   rw [← ρ.app_map, ← ρ.app_map]
   apply app_congr_of_kernel ρ hρ
-  show ψ.hom.app _ (A₁.obj.map g₁.op h₁.choose) = ψ.hom.app _ (A₁.obj.map g₂.op h₂.choose)
+  change ψ.hom.app _ (A₁.obj.map g₁.op h₁.choose) = ψ.hom.app _ (A₁.obj.map g₂.op h₂.choose)
   rw [NatTrans.naturality_apply, NatTrans.naturality_apply, h₁.choose_spec, h₂.choose_spec,
     ← Functor.map_comp_apply, ← Functor.map_comp_apply, ← op_comp, ← op_comp, hcomm]
 
@@ -314,13 +314,13 @@ theorem descendApp_mk {U : Cᵒᵖ} (k : kernelIdeal (ψ ≫ φ).hom U)
     (hk : ψ.hom.app U k ∈ kernelIdeal φ.hom U) :
     descendApp ρ hρ ⟨ψ.hom.app U k, hk⟩ = ρ.app U k := by
   refine descendApp_eq ρ hρ _ _ ⊤ (J.top_mem _) fun Y f _ ↦
-    ⟨⟨A₁.obj.map f.op k, map_kernel _ f.op k.2⟩, ?_, (ρ.app_map f.op k).symm⟩
+    ⟨⟨A₁.obj.map f.op k, map_kernel _ f.op k.property⟩, ?_, (ρ.app_map f.op k).symm⟩
   exact NatTrans.naturality_apply ψ.hom f.op (k : A₁.obj.obj U)
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The descended values commute with the restriction maps. -/
 theorem descendApp_map {U V : Cᵒᵖ} (g : U ⟶ V) (p : kernelIdeal φ.hom U) :
-    descendApp ρ hρ ⟨A₂.obj.map g p, map_kernel φ.hom g p.2⟩ =
+    descendApp ρ hρ ⟨A₂.obj.map g p, map_kernel φ.hom g p.property⟩ =
       G.val.map g (descendApp ρ hρ p) := by
   refine descendApp_eq ρ hρ _ _
     ((Presheaf.imageSieve ψ.hom (U := U.unop) (p : A₂.obj.obj U)).pullback g.unop)
@@ -331,7 +331,7 @@ theorem descendApp_map {U V : Cᵒᵖ} (g : U ⟶ V) (p : kernelIdeal φ.hom U) 
     rw [op_comp, Functor.map_comp_apply]
     rfl
   · refine Eq.trans ?_ (map_descendApp ρ hρ p (f ≫ g.unop) _ hk)
-    exact (FunctorToTypes.map_comp_apply (typeSheaf (G := G)).obj g f.op _).symm
+    exact (((typeSheaf (G := G)).obj).map_comp_apply g f.op _).symm
 
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
 /-- The descended values are additive. -/
@@ -346,7 +346,7 @@ theorem descendApp_add {U : Cᵒᵖ} (p p' : kernelIdeal φ.hom U) :
   let K : kernelIdeal (ψ ≫ φ).hom (op Y) := ⟨k, lift_mem_kernelIdeal p f k hk⟩
   let K' : kernelIdeal (ψ ≫ φ).hom (op Y) := ⟨k', lift_mem_kernelIdeal p' f k' hk'⟩
   refine ⟨K + K', ?_, ?_⟩
-  · show ψ.hom.app (op Y) (k + k') = A₂.obj.map f.op ((p : A₂.obj.obj U) + p')
+  · change ψ.hom.app (op Y) (k + k') = A₂.obj.map f.op ((p : A₂.obj.obj U) + p')
     rw [map_add, hk, hk', map_add]
   · rw [map_add, map_add, map_descendApp ρ hρ p f K hk, map_descendApp ρ hρ p' f K' hk']
     rfl
@@ -363,11 +363,11 @@ theorem descendApp_smul {U : Cᵒᵖ} (a : A₂.obj.obj U) (p : kernelIdeal φ.h
   obtain ⟨⟨s, hs⟩, ⟨k, hk⟩⟩ := hf
   let K : kernelIdeal (ψ ≫ φ).hom (op Y) := ⟨k, lift_mem_kernelIdeal p f k hk⟩
   refine ⟨s • K, ?_, ?_⟩
-  · show ψ.hom.app (op Y) (s * k) = A₂.obj.map f.op (a * (p : A₂.obj.obj U))
+  · change ψ.hom.app (op Y) (s * k) = A₂.obj.map f.op (a * (p : A₂.obj.obj U))
     rw [map_mul, hs, hk, map_mul]
   · rw [PresheafOfModules.map_smul, map_descendApp ρ hρ p f K hk, ρ.app_smul]
     congr 1
-    show B.obj.map f.op (φ.hom.app U a) = φ.hom.app (op Y) (ψ.hom.app (op Y) s)
+    change B.obj.map f.op (φ.hom.app U a) = φ.hom.app (op Y) (ψ.hom.app (op Y) s)
     rw [hs]
     exact (NatTrans.naturality_apply φ.hom f.op a).symm
 
@@ -402,16 +402,17 @@ omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [Presheaf.IsLocallySurj
 theorem map_mem_kernelIdeal {U : Cᵒᵖ} (k : kernelIdeal (ψ ≫ φ).hom U) :
     Φ₁.hom.app U k ∈ kernelIdeal (ψ' ≫ φ').hom U := by
   exact Stacks.Sites.Conormal.kernelIdeal_le_comap _ _ Φ₁.hom
-    (Stacks.Sites.Conormal.hom_of_comp_eq (by rw [← Category.assoc, hΦ, Category.assoc, hφ])) U k.2
+    (Stacks.Sites.Conormal.hom_of_comp_eq
+        (by rw [← Category.assoc, hΦ, Category.assoc, hφ])) U k.property
 
-include hΦ hφ in
+include hφ in
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] [Presheaf.IsLocallySurjective J ψ.hom]
   [Presheaf.IsLocallySurjective J ψ'.hom] in
 /-- A local section of `Ker φ` is carried by `Φ₂` into `Ker φ'`. -/
 theorem map_mem_kernelIdeal' {U : Cᵒᵖ} (p : kernelIdeal φ.hom U) :
     Φ₂.hom.app U p ∈ kernelIdeal φ'.hom U := by
   exact Stacks.Sites.Conormal.kernelIdeal_le_comap _ _ Φ₂.hom
-    (Stacks.Sites.Conormal.hom_of_comp_eq hφ) U p.2
+    (Stacks.Sites.Conormal.hom_of_comp_eq hφ) U p.property
 
 include hρ hρ' in
 omit [J.HasSheafCompose (forget₂ CommRingCat RingCat)] in
@@ -421,16 +422,16 @@ theorem descend_app_map
     (hρρ' : ∀ (U : Cᵒᵖ) (k : kernelIdeal (ψ ≫ φ).hom U),
       ρ'.app U ⟨Φ₁.hom.app U k, map_mem_kernelIdeal Φ₁ Φ₂ hΦ hφ k⟩ = ρ.app U k)
     {U : Cᵒᵖ} (p : kernelIdeal φ.hom U) :
-    (descend ρ' hρ').app U ⟨Φ₂.hom.app U p, map_mem_kernelIdeal' Φ₁ Φ₂ hΦ hφ p⟩ =
+    (descend ρ' hρ').app U ⟨Φ₂.hom.app U p, map_mem_kernelIdeal' Φ₂ hφ p⟩ =
       (descend ρ hρ).app U p := by
   refine descendApp_eq ρ' hρ' _ _ (Presheaf.imageSieve ψ.hom (U := U.unop) (p : A₂.obj.obj U))
     (Presheaf.imageSieve_mem J ψ.hom _) fun Y f hf ↦ ?_
   obtain ⟨k, hk⟩ := hf
   let K : kernelIdeal (ψ ≫ φ).hom (op Y) := ⟨k, lift_mem_kernelIdeal p f k hk⟩
   refine ⟨⟨Φ₁.hom.app (op Y) k, map_mem_kernelIdeal Φ₁ Φ₂ hΦ hφ K⟩, ?_, ?_⟩
-  · show (Φ₁ ≫ ψ').hom.app (op Y) k = A₂'.obj.map f.op (Φ₂.hom.app U p)
+  · change (Φ₁ ≫ ψ').hom.app (op Y) k = A₂'.obj.map f.op (Φ₂.hom.app U p)
     rw [hΦ]
-    show Φ₂.hom.app (op Y) (ψ.hom.app (op Y) k) = _
+    change Φ₂.hom.app (op Y) (ψ.hom.app (op Y) k) = _
     rw [hk]
     exact NatTrans.naturality_apply Φ₂.hom f.op (p : A₂.obj.obj U)
   · exact (map_descendApp ρ hρ p f K hk).trans (hρρ' (op Y) K).symm
@@ -447,7 +448,6 @@ open Stacks.Sites.FreeAlgebra
 
 variable {C : Type u} [Category.{v} C] (J : GrothendieckTopology C)
   [HasWeakSheafify J CommRingCat.{max w u v}]
-  [J.HasSheafCompose (forget₂ CommRingCat.{max w u v} RingCat.{max w u v})]
   (A B : Sheaf J CommRingCat.{max w u v}) (a : A ⟶ B)
   (E₁ E₂ : Cᵒᵖ ⥤ Type (max w u v)) (h : E₁ ⟶ E₂)
   (α₁ : E₁ ⟶ underlyingPresheaf J B) (α₂ : E₂ ⟶ underlyingPresheaf J B)
@@ -485,14 +485,14 @@ end Stacks.SheafOfModules
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 open Stacks.Sites.FreeAlgebra (underlyingPresheaf freeAlgebraSheaf freeAlgebraSheafDesc
   freeAlgebraSheafCoefficientMap freeAlgebraSheafVariable baseChange polynomialUnit
   polynomialPresheaf polynomialEvaluation)
 open Stacks.Sites.Conormal (IdealRestriction kernelIdeal conormalDesc presentationScalar)
 
-variable {X : RingedTopos.{v, u, max u v w}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v w}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v w})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})]
@@ -507,6 +507,8 @@ base reduction is locally surjective. -/
 instance isLocallySurjective_baseChange_inverseImage (E : X.Cᵒᵖ ⥤ Type (max u v w)) :
     Presheaf.IsLocallySurjective X.J
       (baseChange X.J ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction) E).hom :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   haveI : Presheaf.IsLocallySurjective X.J
       ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction).hom :=
     Stacks.Sheaves.ToposPushforward.isLocallySurjective_inverseImageCommRingFunctor_map
@@ -543,7 +545,7 @@ theorem coeff_eq_zero_of_map_eq_zero {E : X.Cᵒᵖ ⥤ Type (max u v w)} {Z : X
     (m : E.obj Z →₀ ℕ) :
     ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction).hom.app Z
       (q.coeff m) = 0 :=
-  (MvPolynomial.coeff_map _ q m).symm.trans (congrArg (fun q ↦ MvPolynomial.coeff m q) hq)
+  (MvPolynomial.coeff_map _ q m).symm.trans (congrArg (fun q ↦ q.coeff m) hq)
 
 namespace CompatibleFirstOrderThickening
 
@@ -606,7 +608,7 @@ theorem desc_polynomialUnit_eq_incl (Q : S.CompatibleFirstOrderThickening)
   refine (congrArg (fun k ↦ k.app Z q) (Stacks.Sites.FreeAlgebra.polynomialUnit_comp_desc X.J
     ((inverseImageCommRingFunctor S.f.toToposHom).obj S.baseExtension) Q.extension E Q.baseMap
       β)).trans ?_
-  show MvPolynomial.eval₂ (Q.baseMap.hom.app Z).hom (β.app Z) q = _
+  change MvPolynomial.eval₂ (Q.baseMap.hom.app Z).hom (β.app Z) q = _
   refine (MvPolynomial.eval₂_eq _ _ q).trans ?_
   rw [idealPolynomialSection, incl_sum]
   refine Finset.sum_congr rfl fun m _ ↦ ?_
@@ -661,8 +663,8 @@ theorem reduction_desc_eq_zero {U : X.Cᵒᵖ}
       ((inverseImageCommRingFunctor S.f.toToposHom).obj S.baseExtension) Q.extension E Q.baseMap
         β).hom.app U p) = 0 :=
   (congrArg (fun t : freeAlgebraSheaf X.J
-    ((inverseImageCommRingFunctor S.f.toToposHom).obj S.baseExtension) E ⟶ X.O ↦ t.hom.app U p.1)
-      (desc_comp_reduction Q α β hβ)).trans p.2
+    ((inverseImageCommRingFunctor S.f.toToposHom).obj S.baseExtension) E ⟶ X.O ↦ t.hom.app U p.val)
+      (desc_comp_reduction Q α β hβ)).trans p.property
 
 /-- The local section of `G` that a local section `p` of `ℐ'` is carried to by the map
 `f⁻¹𝒪_{B'}[ℰ] ⟶ 𝒪'` of a solution. -/
@@ -695,7 +697,7 @@ theorem liftSection_add {U : X.Cᵒᵖ}
   Q.incl_injective (by
     rw [Q.incl_add, incl_liftSection, incl_liftSection, incl_liftSection]
     exact map_add (ConcreteCategory.hom ((freeAlgebraSheafDesc X.J _ Q.extension E Q.baseMap
-      β).hom.app U)) p.1 p'.1)
+      β).hom.app U)) p.val p'.val)
 
 /-- `liftSection` is linear over `f⁻¹𝒪_{B'}[ℰ]` acting on `G` through the presentation. -/
 theorem liftSection_smul {U : X.Cᵒᵖ}
@@ -714,7 +716,7 @@ theorem liftSection_smul {U : X.Cᵒᵖ}
   Q.incl_injective (by
     rw [incl_liftSection]
     refine (map_mul (ConcreteCategory.hom ((freeAlgebraSheafDesc X.J _ Q.extension E Q.baseMap
-      β).hom.app U)) r p.1).trans ?_
+      β).hom.app U)) r p.val).trans ?_
     rw [← incl_liftSection Q α β hβ p, Q.mul_incl]
     exact congrArg (fun s : ↥(((sheafCompose X.J
       (forget₂ CommRingCat.{max u v w} RingCat.{max u v w})).obj X.O).obj.obj U) ↦
@@ -727,12 +729,12 @@ theorem liftSection_map {U V : X.Cᵒᵖ} (g : U ⟶ V)
       S.baseReduction) E ≫ Stacks.SheafOfModules.presentation X.J
         ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage E
           α).hom U) :
-    liftSection Q α β hβ ⟨_, Stacks.Sites.Conormal.map_kernel _ g p.2⟩ =
+    liftSection Q α β hβ ⟨_, Stacks.Sites.Conormal.map_kernel _ g p.property⟩ =
       S.G.val.map g (liftSection Q α β hβ p) :=
   Q.incl_injective (by
     rw [incl_liftSection, Q.incl_naturality, incl_liftSection]
     exact NatTrans.naturality_apply (freeAlgebraSheafDesc X.J _ Q.extension E Q.baseMap β).hom g
-      p.1)
+      p.val)
 
 end LiftSection
 
@@ -842,7 +844,7 @@ theorem difference_app_eq {U : X.Cᵒᵖ} (p : kernelIdeal d.restrictedPresentat
     (g₁ g₂ : S.G.val.obj U) (h₁ : Q₁.incl g₁ = d.lift₁.hom.app U p)
     (h₂ : Q₂.incl g₂ = d.lift₂.hom.app U p) :
     d.difference.app U p = g₂ - g₁ := by
-  show liftSection Q₂ d.generatorsMap d.β₂ d.β₂_comp_reduction p -
+  change liftSection Q₂ d.generatorsMap d.β₂ d.β₂_comp_reduction p -
     liftSection Q₁ d.generatorsMap d.β₁ d.β₁_comp_reduction p = g₂ - g₁
   rw [Q₂.incl_injective ((incl_liftSection Q₂ d.generatorsMap d.β₂ d.β₂_comp_reduction
       p).trans h₂.symm),
@@ -859,11 +861,11 @@ theorem difference_eq_zero_of_baseChange {U : X.Cᵒᵖ}
     d.difference.app U k = 0 := by
   obtain ⟨T, hT, hq⟩ := Stacks.Sites.FreeAlgebra.exists_covering_polynomial_of_baseChange_eq_zero
     X.J ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction) d.E (X := U.unop)
-      k.1 hk
+      k.val hk
   refine (Stacks.Sites.Conormal.IdealRestriction.isSheaf_typeSheaf (G := targetG S) T
     hT).isSeparatedFor.ext fun Y f hf ↦ ?_
   obtain ⟨q, hq0, hqk⟩ := hq Y f hf
-  show (targetG S).val.map f.op (d.difference.app U k) = (targetG S).val.map f.op 0
+  change (targetG S).val.map f.op (d.difference.app U k) = (targetG S).val.map f.op 0
   rw [← d.difference.app_map, map_zero]
   refine (d.difference_app_eq _ (idealPolynomialSection S d.generatorsMap q hq0)
     (idealPolynomialSection S d.generatorsMap q hq0) ?_ ?_).trans (sub_self _)
@@ -899,26 +901,32 @@ theorem conormalMap_conormalClass {U : X.Cᵒᵖ} (p : kernelIdeal d.restrictedP
       (freeAlgebraSheaf X.J ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) d.E) X.O
       (freeAlgebraSheafCoefficientMap X.J _ d.E) d.presentation U
         ⟨(baseChange X.J ((inverseImageCommRingFunctor S.f.toToposHom).map S.baseReduction)
-          d.E).hom.app U p, p.2⟩) = g₂ - g₁ :=
+          d.E).hom.app U p, p.property⟩) = g₂ - g₁ :=
   (Stacks.Sites.Conormal.conormalDesc_conormalClass d.presentation (targetG S) _ _
     d.descendedDifference U _).trans
-    ((Stacks.Sites.Conormal.IdealRestriction.descend_app_mk d.difference _ p p.2).trans
+    ((Stacks.Sites.Conormal.IdealRestriction.descend_app_mk d.difference _ p p.property).trans
       (d.difference_app_eq p g₁ g₂ h₁ h₂))
 
 /-! ### The class of a pair datum -/
 
 section Class
 
-variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
 
 /-- The first Ext class of `D̄₁₂` in `Ext¹_𝒪(NL(α), G)`, for the presentation `α` of the
 datum. -/
 noncomputable def extClass :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     DerivedCategory.Ext (DerivedCategory.Q.obj
         (Stacks.SheafOfModules.presentationNaiveCotangentComplex.{v, u, max u v w, w} X.J
           ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
           d.generatorsMap))
       ((DerivedCategory.singleFunctor _ 0).obj (targetG S)) 1 :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   Stacks.SheafOfModules.presentationConormalExtClass.{v, u, w, t} X.J
     ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
     d.generatorsMap (targetG S) d.conormalMap
@@ -926,10 +934,14 @@ noncomputable def extClass :
 /-- The canonical comparison `NL(α) ⟶ NL_{𝒪/f⁻¹𝒪_B}` of the presentation of the datum becomes an
 isomorphism in `D(𝒪)`, by [Stacks Project, Tag 08TY]. -/
 instance isIso_Q_map_naiveCotangentComplexComparison :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     IsIso (DerivedCategory.Q.map
       (Stacks.SheafOfModules.naiveCotangentComplexComparison.{v, u, max u v w, w} X.J
         ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
         d.generatorsMap)) :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   (DerivedCategory.isIso_Q_map_iff_quasiIso _ _).2
     (Stacks.SheafOfModules.quasiIso_naiveCotangentComplexComparison_site.{v, u, max u v w, w}
       X.J _ X.O S.f.fSharpInverseImage d.E d.generatorsMap)
@@ -938,10 +950,14 @@ instance isIso_Q_map_naiveCotangentComplexComparison :
 `D̄₁₂` in `Ext¹_𝒪(NL(α), G)`, transported along the inverse of the isomorphism
 `NL(α) ≅ NL_{𝒪/f⁻¹𝒪_B}` of [Stacks Project, Tag 08TY]. -/
 noncomputable def obstruction :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     DerivedCategory.Ext (DerivedCategory.Q.obj
         (Stacks.SheafOfModules.naiveCotangentComplex.{v, u, max u v w, w} X.J
           ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage))
       ((DerivedCategory.singleFunctor _ 0).obj (targetG S)) 1 :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   inv (DerivedCategory.Q.map
       (Stacks.SheafOfModules.naiveCotangentComplexComparison.{v, u, max u v w, w} X.J
         ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
@@ -950,10 +966,14 @@ noncomputable def obstruction :
 /-- The obstruction class of a pair datum, pulled back along the comparison
 `NL(α) ⟶ NL_{𝒪/f⁻¹𝒪_B}`, is the class of `D̄₁₂`. -/
 theorem Q_map_comparison_comp_obstruction :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     DerivedCategory.Q.map
         (Stacks.SheafOfModules.naiveCotangentComplexComparison.{v, u, max u v w, w} X.J
           ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
           d.generatorsMap) ≫ d.obstruction = d.extClass :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   IsIso.hom_inv_id_assoc _ _
 
 end Class
@@ -1006,9 +1026,9 @@ theorem difference_app_freeAlgebraMap {U : X.Cᵒᵖ}
     (liftSection Q₁ d.generatorsMap d.β₁ d.β₁_comp_reduction k)
     (liftSection Q₂ d.generatorsMap d.β₂ d.β₂_comp_reduction k) ?_ ?_).trans rfl
   · refine (incl_liftSection Q₁ d.generatorsMap d.β₁ d.β₁_comp_reduction k).trans ?_
-    exact (congrArg (fun t ↦ t.hom.app U k.1) e.freeAlgebraMap_comp_lift₁).symm
+    exact (congrArg (fun t ↦ t.hom.app U k.val) e.freeAlgebraMap_comp_lift₁).symm
   · refine (incl_liftSection Q₂ d.generatorsMap d.β₂ d.β₂_comp_reduction k).trans ?_
-    exact (congrArg (fun t ↦ t.hom.app U k.1) e.freeAlgebraMap_comp_lift₂).symm
+    exact (congrArg (fun t ↦ t.hom.app U k.val) e.freeAlgebraMap_comp_lift₂).symm
 
 /-- **`D̄₁₂` is natural in the pair datum**: precomposed with the map of conormal sheaves of a
 morphism of pair data, the difference map of the target is that of the source. -/
@@ -1030,10 +1050,11 @@ theorem presentationConormalMap_comp_conormalMap :
   have h2 := Stacks.Sites.Conormal.conormalDesc_conormalClass d'.presentation (targetG S)
     ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O)
     (freeAlgebraSheafCoefficientMap X.J _ d'.E) d'.descendedDifference U
-    ⟨(Stacks.SheafOfModules.freeAlgebraMap X.J _ d.E d'.E e.hom).hom.app U x.1,
+    ⟨(Stacks.SheafOfModules.freeAlgebraMap X.J _ d.E d'.E e.hom).hom.app U x.val,
       Stacks.Sites.Conormal.kernelIdeal_le_comap _ _ _ (Stacks.Sites.Conormal.hom_of_comp_eq
         (Stacks.SheafOfModules.freeAlgebraMap_comp_presentation X.J _ d.E d'.E e.hom X.O
-          S.f.fSharpInverseImage d.generatorsMap d'.generatorsMap e.comp_generatorsMap)) U x.2⟩
+          S.f.fSharpInverseImage d.generatorsMap d'.generatorsMap e.comp_generatorsMap)) U
+              x.property⟩
   have h3 := Stacks.Sites.Conormal.IdealRestriction.descend_app_map d.difference
     (fun _ k hk ↦ d.difference_eq_zero_of_baseChange k hk) d'.difference
     (fun _ k hk ↦ d'.difference_eq_zero_of_baseChange k hk)
@@ -1048,15 +1069,21 @@ theorem presentationConormalMap_comp_conormalMap :
     (freeAlgebraSheafCoefficientMap X.J _ d.E) d.descendedDifference U x
   exact ((congrArg (d'.conormalMap.val.app U) h1).trans (h2.trans h3)).trans h4.symm
 
-variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
 
 /-- The class of `D̄₁₂` is natural in the pair datum. -/
 theorem Q_map_comp_extClass :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     DerivedCategory.Q.map
         (Stacks.SheafOfModules.presentationNaiveCotangentComplexMap.{v, u, max u v w, w} X.J
           ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) d.E d'.E e.hom X.O
           S.f.fSharpInverseImage d.generatorsMap d'.generatorsMap e.comp_generatorsMap) ≫
       d'.extClass = d.extClass := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   rw [extClass, extClass,
     Stacks.SheafOfModules.presentationNaiveCotangentComplexMap_comp_conormalExtClass,
     e.presentationConormalMap_comp_conormalMap]
@@ -1066,6 +1093,8 @@ include e in
 preserves it. This is where [Stacks Project, Tag 08TY] enters, through the compatibility of the
 comparison maps with morphisms of presentations. -/
 theorem obstruction_eq : d.obstruction = d'.obstruction := by
+  have := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  have := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   rw [← cancel_epi (DerivedCategory.Q.map
       (Stacks.SheafOfModules.naiveCotangentComplexComparison.{v, u, max u v w, w} X.J
         ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage d.E
@@ -1088,26 +1117,26 @@ structure sheaves over `𝒪`. -/
 def pairGenerators : X.Cᵒᵖ ⥤ Type (max u v w) where
   obj U := {x : Q₁.extension.obj.obj U × Q₂.extension.obj.obj U //
     Q₁.reduction.hom.app U x.1 = Q₂.reduction.hom.app U x.2}
-  map {U V} g := TypeCat.ofHom fun x ↦ ⟨(Q₁.extension.obj.map g x.1.1,
-    Q₂.extension.obj.map g x.1.2), by
-      rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.2]⟩
+  map {U V} g := TypeCat.ofHom fun x ↦ ⟨(Q₁.extension.obj.map g x.val.1,
+    Q₂.extension.obj.map g x.val.2), by
+      rw [NatTrans.naturality_apply, NatTrans.naturality_apply, x.property]⟩
   map_id U := by
     ext x
-    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_id U) x.1.1
-    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_id U) x.1.2
+    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_id U) x.val.1
+    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_id U) x.val.2
   map_comp f g := by
     ext x
-    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_comp f g) x.1.1
-    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_comp f g) x.1.2
+    · exact CategoryTheory.congr_fun (Q₁.extension.obj.map_comp f g) x.val.1
+    · exact CategoryTheory.congr_fun (Q₂.extension.obj.map_comp f g) x.val.2
 
 /-- The first projection `𝒪'₁ ×_𝒪 𝒪'₂ ⟶ 𝒪'₁`. -/
 def pairFst : pairGenerators Q₁ Q₂ ⟶ underlyingPresheaf X.J Q₁.extension where
-  app _ := TypeCat.ofHom fun x ↦ x.1.1
+  app _ := TypeCat.ofHom fun x ↦ x.val.1
   naturality _ _ _ := rfl
 
 /-- The second projection `𝒪'₁ ×_𝒪 𝒪'₂ ⟶ 𝒪'₂`. -/
 def pairSnd : pairGenerators Q₁ Q₂ ⟶ underlyingPresheaf X.J Q₂.extension where
-  app _ := TypeCat.ofHom fun x ↦ x.1.2
+  app _ := TypeCat.ofHom fun x ↦ x.val.2
   naturality _ _ _ := rfl
 
 /-- The two projections lie over the same map to `𝒪`. -/
@@ -1115,7 +1144,7 @@ theorem pairFst_comp_reduction :
     pairFst Q₁ Q₂ ≫ Functor.whiskerRight Q₁.reduction.hom (forget CommRingCat.{max u v w}) =
       pairSnd Q₁ Q₂ ≫ Functor.whiskerRight Q₂.reduction.hom (forget CommRingCat.{max u v w}) := by
   ext U x
-  exact x.2
+  exact x.property
 
 /-- The map `𝒪'₁ ×_𝒪 𝒪'₂ ⟶ 𝒪` is locally surjective, both reductions being so. -/
 theorem isLocallySurjective_pairFst_comp_reduction :
@@ -1176,17 +1205,23 @@ def PairDatum.toPairDatum (d : PairDatum Q₁ Q₂) : PairDatum.Hom d (pairDatum
   comm₁ := rfl
   comm₂ := rfl
 
-variable [HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
+variable [haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J;
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J;
+    HasDerivedCategory.{t} (Sheaf.targetModules.{u, v, w} X.J X.O)]
 
 /-- **The obstruction class `o(𝒪'₁, 𝒪'₂)` of two solutions** of the square-zero extension problem,
 in `Ext¹_𝒪(NL_{𝒪/f⁻¹𝒪_B}, G)`: the class of the difference map `D̄₁₂ : ℐ/ℐ² ⟶ G` of the
 canonical pair datum, transported to the naive cotangent complex. By
 `PairDatum.obstruction_eq_pairDatumObstruction` every pair datum gives the same class. -/
 noncomputable def pairDatumObstruction (Q₁ Q₂ : S.CompatibleFirstOrderThickening) :
+    haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+    haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
     DerivedCategory.Ext (DerivedCategory.Q.obj
         (Stacks.SheafOfModules.naiveCotangentComplex.{v, u, max u v w, w} X.J
           ((inverseImageCommRingFunctor S.f.toToposHom).obj B.O) X.O S.f.fSharpInverseImage))
       ((DerivedCategory.singleFunctor _ 0).obj (targetG S)) 1 :=
+  haveI := Sheaf.hasSheafifyAddCommGrpCat.{u, v, w} X.J
+  haveI := Sheaf.wEqualsLocallyBijectiveAddCommGrpCat.{u, v, w} X.J
   (pairDatum Q₁ Q₂).obstruction
 
 /-- **The obstruction class does not depend on the family of generators**: the class of the
@@ -1203,10 +1238,10 @@ end Deformation.ToposThickening.RingedToposExtensionProblem
 
 namespace Deformation.ToposThickening.RingedToposExtensionProblem.CompatibleFirstOrderThickening
 
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
-variable {X : RingedTopos.{v, u, max u v}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, max u v}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{max u v})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{max u v} RingCat.{max u v})]

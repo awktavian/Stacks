@@ -107,7 +107,7 @@ public theorem residueDegree_comp_of_bijective {k : Type u} [Field k] {X X' : Sc
     AlgEquiv.ofBijective
       { toRingHom := (g.residueFieldMap x').hom
         commutes' := fun c => by
-          show _ = (fieldToResidue (g ≫ h) x').hom c
+          change _ = (fieldToResidue (g ≫ h) x').hom c
           rw [fieldToResidue_comp]
           rfl } hbij
   exact e.toLinearEquiv.finrank_eq.symm
@@ -173,61 +173,61 @@ public theorem charSeries_closedPointFrobenius_smallEtalePullObj
       Module.Projective Λ ((etaleModuleStalkFunctor.{u, max (u + 1) r, r} B S Λ s).obj F))
     {k : Type u} [Field k] [Finite k] (gS : S.obj ⟶ Spec (.of k)) [LocallyOfFiniteType gS]
     (gT : T.obj ⟶ Spec (.of k)) [LocallyOfFiniteType gT] (t : closedPoints T.obj)
-    (ht : (fS B q) t.1 ∈ closedPoints S.obj)
-    (hbij : Function.Bijective ((fS B q).residueFieldMap t.1).hom) (n : ℕ) :
-    haveI := finite_sheafFiber_sheafEquiv B T Λ (geometricPointAt T.obj t.1)
+    (ht : (fS B q) t.val ∈ closedPoints S.obj)
+    (hbij : Function.Bijective ((fS B q).residueFieldMap t.val).hom) (n : ℕ) :
+    haveI := finite_sheafFiber_sheafEquiv B T Λ (geometricPointAt T.obj t.val)
       (smallEtalePullObj B q F) (finite_etaleModuleStalk_smallEtalePullObj B q Λ F hfin _)
     haveI := projective_sheafFiber_sheafEquiv B T Λ (smallEtalePullObj B q F)
-      (geometricPointAt T.obj t.1) (projective_etaleModuleStalk_smallEtalePullObj B q Λ F hproj _)
-    haveI := finite_sheafFiber_sheafEquiv B S Λ (geometricPointAt S.obj ((fS B q) t.1))
+      (geometricPointAt T.obj t.val) (projective_etaleModuleStalk_smallEtalePullObj B q Λ F hproj _)
+    haveI := finite_sheafFiber_sheafEquiv B S Λ (geometricPointAt S.obj ((fS B q) t.val))
       F (hfin _)
     haveI := projective_sheafFiber_sheafEquiv B S Λ F
-      (geometricPointAt S.obj ((fS B q) t.1)) (hproj _)
+      (geometricPointAt S.obj ((fS B q) t.val)) (hproj _)
     ProjectiveDeterminant.charSeries
         (closedPointFrobenius.{u, max (u + 1) r, r} B T Λ (smallEtalePullObj B q F) gT t) n =
       ProjectiveDeterminant.charSeries
         (closedPointFrobenius.{u, max (u + 1) r, r} B S Λ F gS ⟨_, ht⟩) n := by
-  have := finite_sheafFiber_sheafEquiv B T Λ (geometricPointAt T.obj t.1)
+  have := finite_sheafFiber_sheafEquiv B T Λ (geometricPointAt T.obj t.val)
     (smallEtalePullObj B q F) (finite_etaleModuleStalk_smallEtalePullObj B q Λ F hfin _)
   have := projective_sheafFiber_sheafEquiv B T Λ (smallEtalePullObj B q F)
-    (geometricPointAt T.obj t.1) (projective_etaleModuleStalk_smallEtalePullObj B q Λ F hproj _)
-  have := finite_sheafFiber_sheafEquiv B S Λ (geometricPointAt S.obj ((fS B q) t.1))
+    (geometricPointAt T.obj t.val) (projective_etaleModuleStalk_smallEtalePullObj B q Λ F hproj _)
+  have := finite_sheafFiber_sheafEquiv B S Λ (geometricPointAt S.obj ((fS B q) t.val))
     F (hfin _)
   have := projective_sheafFiber_sheafEquiv B S Λ F
-    (geometricPointAt S.obj ((fS B q) t.1)) (hproj _)
-  have := finite_residueField gT t.1 t.2
+    (geometricPointAt S.obj ((fS B q) t.val)) (hproj _)
+  have := finite_residueField gT t.val t.property
   have := finite_residueField gS _ ht
-  let φ := (Scheme.pointSmallEtale (geometricPointAt T.obj t.1).hom).sheafFiber
+  let φ := (Scheme.pointSmallEtale (geometricPointAt T.obj t.val).hom).sheafFiber
     (A := ModuleCat.{max (u + 1) r} Λ) |>.mapIso (sheafEquivSmallEtalePullObjIso B q Λ F)
-  have : Module.Finite Λ ((Scheme.pointSmallEtale (geometricPointAt T.obj t.1).hom).sheafFiber
+  have : Module.Finite Λ ((Scheme.pointSmallEtale (geometricPointAt T.obj t.val).hom).sheafFiber
       (A := ModuleCat.{max (u + 1) r} Λ) |>.obj ((etaleModuleInverseImage.{u, r} Λ
         (fS B q)).obj ((SmallEtale.sheafEquiv B S.obj S.property
           (ModuleCat.{max (u + 1) r} Λ)).functor.obj F))) :=
     Module.Finite.equiv φ.toLinearEquiv
-  have : Module.Projective Λ ((Scheme.pointSmallEtale (geometricPointAt T.obj t.1).hom).sheafFiber
+  have : Module.Projective Λ ((Scheme.pointSmallEtale (geometricPointAt T.obj t.val).hom).sheafFiber
       (A := ModuleCat.{max (u + 1) r} Λ) |>.obj ((etaleModuleInverseImage.{u, r} Λ
         (fS B q)).obj ((SmallEtale.sheafEquiv B S.obj S.property
           (ModuleCat.{max (u + 1) r} Λ)).functor.obj F))) :=
     Module.Projective.of_equiv φ.toLinearEquiv
-  have hnat := frobeniusStalk_naturality (ModuleCat.{max (u + 1) r} Λ) T.obj t.1
+  have hnat := frobeniusStalk_naturality (ModuleCat.{max (u + 1) r} Λ) T.obj t.val
     (sheafEquivSmallEtalePullObjIso B q Λ F).hom
   have h : closedPointFrobenius.{u, max (u + 1) r, r} B T Λ (smallEtalePullObj B q F) gT t =
-      φ.toLinearEquiv.symm.conj (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) T.obj t.1
+      φ.toLinearEquiv.symm.conj (frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) T.obj t.val
         ((etaleModuleInverseImage.{u, r} Λ (fS B q)).obj
           ((SmallEtale.sheafEquiv B S.obj S.property
             (ModuleCat.{max (u + 1) r} Λ)).functor.obj F))).hom := by
-    have h' : frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) T.obj t.1
+    have h' : frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) T.obj t.val
         ((SmallEtale.sheafEquiv B T.obj T.property (ModuleCat.{max (u + 1) r} Λ)).functor.obj
           (smallEtalePullObj B q F)) = φ.hom ≫ frobeniusStalk (ModuleCat.{max (u + 1) r} Λ) T.obj
-            t.1 _ ≫ φ.inv := by
-      show _ = (Scheme.pointSmallEtale (geometricPointAt T.obj t.1).hom).sheafFiber.map
+            t.val _ ≫ φ.inv := by
+      change _ = (Scheme.pointSmallEtale (geometricPointAt T.obj t.val).hom).sheafFiber.map
         (sheafEquivSmallEtalePullObjIso B q Λ F).hom ≫ _ ≫ φ.inv
       rw [reassoc_of% hnat]
-      show _ = _ ≫ φ.hom ≫ φ.inv
+      change _ = _ ≫ φ.hom ≫ φ.inv
       rw [φ.hom_inv_id, Category.comp_id]
     exact LinearMap.ext fun v => congrArg (fun g => g.hom v) h'
   rw [h, ProjectiveDeterminant.charSeries_conj]
-  exact charSeries_frobeniusStalk_inverseImage (fS B q) t.1 Λ hbij _ n
+  exact charSeries_frobeniusStalk_inverseImage (fS B q) t.val Λ hbij _ n
 
 end Pullback
 
@@ -257,7 +257,7 @@ public theorem isClosed_singleton_stratum_iff (i : Fin s.n) (z : (s.piece i).obj
   have : IsImmersion (fS B (s.inclusion i)) := s.isImmersion i
   have : JacobsonSpace X.obj := LocallyOfFiniteType.jacobsonSpace f
   constructor
-  · exact fun hz => (fS B (s.inclusion i)).closePoints_subset_preimage_closedPoints hz
+  · exact fun hz => (fS B (s.inclusion i)).closedPoints_subset_preimage_closedPoints hz
   · intro hz
     have h : (fS B (s.inclusion i)) ⁻¹' {(fS B (s.inclusion i)) z} = {z} := by
       ext w
@@ -269,27 +269,27 @@ public theorem isClosed_singleton_stratum_iff (i : Fin s.n) (z : (s.piece i).obj
 /-- The closed points of `X` are the closed points of the strata. -/
 public def stratificationClosedPointsEquiv :
     (Σ i : Fin s.n, closedPoints (s.piece i).obj) ≃ closedPoints X.obj :=
-  Equiv.ofBijective (fun p => ⟨(fS B (s.inclusion p.1)) p.2.1,
-      (isClosed_singleton_stratum_iff B X f s p.1 p.2.1).1 p.2.2⟩) (by
+  Equiv.ofBijective (fun p => ⟨(fS B (s.inclusion p.1)) p.2.val,
+      (isClosed_singleton_stratum_iff B X f s p.1 p.2.val).1 p.2.property⟩) (by
     constructor
     · rintro ⟨i, z⟩ ⟨j, z'⟩ h
       have h' := congrArg Subtype.val h
       dsimp only at h'
       obtain rfl : i = j := by
         by_contra hij
-        exact Set.disjoint_left.1 (s.pairwise_disjoint i j hij) ⟨z.1, rfl⟩ ⟨z'.1, h'.symm⟩
+        exact Set.disjoint_left.1 (s.pairwise_disjoint i j hij) ⟨z.val, rfl⟩ ⟨z'.val, h'.symm⟩
       have : IsImmersion (fS B (s.inclusion i)) := s.isImmersion i
       obtain rfl : z = z' := Subtype.ext ((fS B (s.inclusion i)).isEmbedding.injective h')
       rfl
     · intro x
-      have hx : x.1 ∈ ⋃ i, Set.range (B.inclusion.map (s.inclusion i)).base := by
+      have hx : x.val ∈ ⋃ i, Set.range (B.inclusion.map (s.inclusion i)).base := by
         rw [← s.covers, TopologicalSpace.Opens.coe_top]
         trivial
       obtain ⟨i, z, hz⟩ := Set.mem_iUnion.1 hx
       have hzc : IsClosed ({z} : Set (s.piece i).obj) :=
         (isClosed_singleton_stratum_iff B X f s i z).2 (by
-          rw [show (fS B (s.inclusion i)) z = x.1 from hz]
-          exact x.2)
+          rw [show (fS B (s.inclusion i)) z = x.val from hz]
+          exact x.property)
       exact ⟨⟨i, ⟨z, hzc⟩⟩, Subtype.ext hz⟩)
 
 variable [QuasiCompact f]
@@ -323,11 +323,11 @@ public theorem lFunctionOfFiniteProjectiveStalks_eq_prod_stratification :
     (stratificationClosedPointsEquiv B X f s) (fun p => ?_) (fun p => ?_)
   all_goals
     have : IsImmersion (fS B (s.inclusion p.1)) := s.isImmersion p.1
-    have hbij := residueFieldMap_bijective_of_isPreimmersion (fS B (s.inclusion p.1)) p.2.1
+    have hbij := residueFieldMap_bijective_of_isPreimmersion (fS B (s.inclusion p.1)) p.2.val
     have hdeg := residueDegree_comp_of_bijective _ f _ hbij
   · exact hdeg.symm
   · have := noetherianSpace_stratum B X f s p.1
-    show PowerSeries.invOfUnit _ 1 = PowerSeries.invOfUnit _ 1
+    change PowerSeries.invOfUnit _ 1 = PowerSeries.invOfUnit _ 1
     congr 1
     rw [finiteProjectiveLocalCharSeries, finiteProjectiveLocalCharSeries, hdeg]
     exact (charSeries_closedPointFrobenius_smallEtalePullObj B (s.inclusion p.1) Λ F hfin hproj f

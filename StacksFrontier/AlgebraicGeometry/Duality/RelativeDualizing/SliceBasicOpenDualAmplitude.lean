@@ -269,24 +269,25 @@ being a basis of `V`, this is the form in which a dévissage can fix its truncat
 pseudo-coherence levels before choosing the open it works over. -/
 theorem exists_forall_basicOpen_isLE_derivedSheafHomSlice (V : X.affineOpens)
     {K : DerivedCategory X.Modules} (hK : IsDualizingComplex K) :
-    ∃ b : ℤ, ∀ (f : Γ(X, V.1))
+    ∃ b : ℤ, ∀ (f : Γ(X, V.val))
       (A : DerivedCategory (SheafOfModules.{u} (X.ringCatSheaf.over (X.basicOpen f)))) (q : ℤ),
       (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Spec Γ(X, X.basicOpen f)).Modules i).obj
-        ((sliceSpecFunctor (X.basicOpen f) (V.2.basicOpen f)).obj A)).IsCoherent) →
+        ((sliceSpecFunctor (X.basicOpen f) (V.property.basicOpen f)).obj A)).IsCoherent) →
       A.IsGE q →
       ((((Stacks.SheafOfModules.ringedSite X.sheaf).over
         (X.basicOpen f)).derivedSheafHomBifunctor.obj (op A)).obj
           ((SheafOfModules.overFunctor.{u} X.ringCatSheaf
             (X.basicOpen f)).mapDerivedCategory.obj K)).IsLE (b - q) := by
-  let : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
-  obtain ⟨ω, hω, ⟨e⟩⟩ := hK V.1 V.2
+  let : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+  obtain ⟨ω, hω, ⟨e⟩⟩ := hK V.val V.property
   obtain ⟨a, b, hab⟩ := hω.finiteInjectiveDimension
   refine ⟨b, fun f A q hAcoh hAq => ?_⟩
   let := preservesFiniteLimits_extendScalars_basicOpen V f
-  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.2.isLocalization_basicOpen f
-  exact isLE_derivedSheafHomSlice_of_hasInjectiveAmplitude (X.basicOpen f) (V.2.basicOpen f) _ a b
+  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.property.isLocalization_basicOpen f
+  exact isLE_derivedSheafHomSlice_of_hasInjectiveAmplitude (X.basicOpen
+      f) (V.property.basicOpen f) _ a b
     (hasInjectiveAmplitude_extendScalars_of_isLocalization (Submonoid.powers f) ω a b hab)
-    (sliceSpecFunctorRestrictTildeIso (X.basicOpen f) (V.2.basicOpen f) _
+    (sliceSpecFunctorRestrictTildeIso (X.basicOpen f) (V.property.basicOpen f) _
       (nonempty_iso_extendScalars_basicOpen V f ω e).some) A q hAcoh hAq
 
 /-- **Duality against a dualizing complex carries `D^{≤q}` into `D^{≥a-q}` on the slice site over
@@ -295,24 +296,25 @@ every basic open of a fixed affine open, with one `a`.** The companion of
 amplitude interval of the dualizing model over `Γ(X, V)`. -/
 theorem exists_forall_basicOpen_isGE_derivedSheafHomSlice (V : X.affineOpens)
     {K : DerivedCategory X.Modules} (hK : IsDualizingComplex K) :
-    ∃ a : ℤ, ∀ (f : Γ(X, V.1))
+    ∃ a : ℤ, ∀ (f : Γ(X, V.val))
       (A : DerivedCategory (SheafOfModules.{u} (X.ringCatSheaf.over (X.basicOpen f)))) (q : ℤ),
       (∀ i : ℤ, ((DerivedCategory.homologyFunctor (Spec Γ(X, X.basicOpen f)).Modules i).obj
-        ((sliceSpecFunctor (X.basicOpen f) (V.2.basicOpen f)).obj A)).IsCoherent) →
+        ((sliceSpecFunctor (X.basicOpen f) (V.property.basicOpen f)).obj A)).IsCoherent) →
       A.IsLE q →
       ((((Stacks.SheafOfModules.ringedSite X.sheaf).over
         (X.basicOpen f)).derivedSheafHomBifunctor.obj (op A)).obj
           ((SheafOfModules.overFunctor.{u} X.ringCatSheaf
             (X.basicOpen f)).mapDerivedCategory.obj K)).IsGE (a - q) := by
-  let : IsNoetherianRing Γ(X, V.1) := IsLocallyNoetherian.component_noetherian V
-  obtain ⟨ω, hω, ⟨e⟩⟩ := hK V.1 V.2
+  let : IsNoetherianRing Γ(X, V.val) := IsLocallyNoetherian.component_noetherian V
+  obtain ⟨ω, hω, ⟨e⟩⟩ := hK V.val V.property
   obtain ⟨a, b, hab⟩ := hω.finiteInjectiveDimension
   refine ⟨a, fun f A q hAcoh hAq => ?_⟩
   let := preservesFiniteLimits_extendScalars_basicOpen V f
-  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.2.isLocalization_basicOpen f
-  exact isGE_derivedSheafHomSlice_of_hasInjectiveAmplitude (X.basicOpen f) (V.2.basicOpen f) _ a b
+  have : IsLocalization.Away f Γ(X, X.basicOpen f) := V.property.isLocalization_basicOpen f
+  exact isGE_derivedSheafHomSlice_of_hasInjectiveAmplitude (X.basicOpen
+      f) (V.property.basicOpen f) _ a b
     (hasInjectiveAmplitude_extendScalars_of_isLocalization (Submonoid.powers f) ω a b hab)
-    (sliceSpecFunctorRestrictTildeIso (X.basicOpen f) (V.2.basicOpen f) _
+    (sliceSpecFunctorRestrictTildeIso (X.basicOpen f) (V.property.basicOpen f) _
       (nonempty_iso_extendScalars_basicOpen V f ω e).some) A q hAcoh hAq
 
 /-- **The restriction of a dualizing complex to an affine open is bounded below.** For `X`

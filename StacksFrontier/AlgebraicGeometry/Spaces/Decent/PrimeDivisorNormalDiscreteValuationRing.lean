@@ -60,17 +60,17 @@ theorem PrimeDivisor.isDomain_and_isIntegrallyClosed_genericHenselianLocalRing
     (exists_atlas_iff_forall_etale B S hS X
       (fun T : Scheme.{u} ↦ _root_.AlgebraicGeometry.IsNormal T) hX).mp hNormal
       E.scheme E.toSpace hEetale
-  let : _root_.AlgebraicGeometry.IsNormal E.scheme.left.1 := hENormal
-  let : IsDomain (E.scheme.left.1.presheaf.stalk E.point) :=
+  let : _root_.AlgebraicGeometry.IsNormal E.scheme.left.obj := hENormal
+  let : IsDomain (E.scheme.left.obj.presheaf.stalk E.point) :=
     _root_.AlgebraicGeometry.IsNormal.stalk_isDomain E.point
-  let : IsIntegrallyClosed (E.scheme.left.1.presheaf.stalk E.point) :=
+  let : IsIntegrallyClosed (E.scheme.left.obj.presheaf.stalk E.point) :=
     _root_.AlgebraicGeometry.IsNormal.stalk_normal E.point
   let : IsLocalRing (henselianLocalRing B S hS X hX ξ hdec : Type (u + 1)) :=
     henselianLocalRing_isLocalRing B S hS X hX ξ hdec
   let := stalkAlgebra B S hS X hX ξ hdec E
   let := henselianLocalRing_isHenselization B S hS X hX ξ hdec E
   exact StacksDraft.isDomain_and_isIntegrallyClosed_of_isHenselization
-    (R := E.scheme.left.1.presheaf.stalk E.point)
+    (R := E.scheme.left.obj.presheaf.stalk E.point)
     (H := (henselianLocalRing B S hS X hX ξ hdec : Type (u + 1)))
 
 /-- **The henselian local ring at the generic point of a prime divisor of a normal space is a

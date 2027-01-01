@@ -172,10 +172,10 @@ morphism the construction of relative Proj attaches to the restricted pair. -/
 public theorem comp_classifyingMorphism (R : F1Representation A TA ι D) {T T' : Scheme.{u}}
     {f : T ⟶ S} (g : T' ⟶ T) (P : F1Pair A TA f) (Q : F1Pair A TA (g ≫ f))
     (hQ : IsPullbackPair A TA ι g P Q) :
-    g ≫ (R.classifyingMorphism f P).1 = (R.classifyingMorphism (g ≫ f) Q).1 := by
+    g ≫ (R.classifyingMorphism f P).val = (R.classifyingMorphism (g ≫ f) Q).val := by
   refine congrArg Subtype.val
-    ((eq_classifyingMorphism_iff A TA R (g ≫ f) Q ⟨g ≫ (R.classifyingMorphism f P).1, ?_⟩).mpr ?_)
-  · rw [Category.assoc, (R.classifyingMorphism f P).2]
+    ((eq_classifyingMorphism_iff A TA R (g ≫ f) Q ⟨g ≫ (R.classifyingMorphism f P).val, ?_⟩).mpr ?_)
+  · rw [Category.assoc, (R.classifyingMorphism f P).property]
   · rw [R.homEquiv_natural g (R.classifyingMorphism f P), R.classifyingMorphism_spec]
     exact pullbackClass_quot_mk A TA R g P Q hQ
 
@@ -183,7 +183,7 @@ public theorem comp_classifyingMorphism (R : F1Representation A TA ι D) {T T' :
 morphism. -/
 public theorem classifyingMorphism_congr (R : F1Representation A TA ι D) {T : Scheme.{u}}
     {f f' : T ⟶ S} (e : f = f') (P : F1Pair A TA f) :
-    (R.classifyingMorphism f P).1 = (R.classifyingMorphism f' (e ▸ P)).1 := by
+    (R.classifyingMorphism f P).val = (R.classifyingMorphism f' (e ▸ P)).val := by
   subst e
   rfl
 
@@ -195,7 +195,7 @@ public theorem comp_classifyingMorphism_eq_comp (R : F1Representation A TA ι D)
     (e : k₁ ≫ f₁ = k₂ ≫ f₂) (P₁ : F1Pair A TA f₁) (P₂ : F1Pair A TA f₂)
     (Q : F1Pair A TA (k₁ ≫ f₁)) (h₁ : IsPullbackPair A TA ι k₁ P₁ Q)
     (h₂ : IsPullbackPair A TA ι k₂ P₂ (e ▸ Q)) :
-    k₁ ≫ (R.classifyingMorphism f₁ P₁).1 = k₂ ≫ (R.classifyingMorphism f₂ P₂).1 := by
+    k₁ ≫ (R.classifyingMorphism f₁ P₁).val = k₂ ≫ (R.classifyingMorphism f₂ P₂).val := by
   rw [comp_classifyingMorphism A TA R k₁ P₁ Q h₁,
     comp_classifyingMorphism A TA R k₂ P₂ (e ▸ Q) h₂]
   exact classifyingMorphism_congr A TA R e Q
@@ -212,38 +212,38 @@ one — whose classifying morphisms agree on the overlaps, the glued morphism
 In Tag 01O9 and Tag 0D2Z the scheme `U` is `U(ψ)`, the cover is by the opens on which `ψ` is
 surjective in a positive degree, and the pair on each member is the restriction of `(ℒ, ψ)`. -/
 public def ofOpenCover (P : ∀ i, F1Pair A TA (𝒰.f i ≫ f))
-    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).1 =
-      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).1) :
+    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).val =
+      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).val) :
     U ⟶ (relativeProj A).scheme :=
-  𝒰.glueMorphisms (fun i => (R.classifyingMorphism _ (P i)).1) hP
+  𝒰.glueMorphisms (fun i => (R.classifyingMorphism _ (P i)).val) hP
 
 /-- **Characterizing property (2) for the glued morphism.**  It restricts on each member of the
 cover to the morphism classified by the pair there. -/
 public theorem ofOpenCover_restrict (P : ∀ i, F1Pair A TA (𝒰.f i ≫ f))
-    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).1 =
-      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).1) (i : 𝒰.I₀) :
-    𝒰.f i ≫ ofOpenCover A TA R f 𝒰 P hP = (R.classifyingMorphism _ (P i)).1 :=
+    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).val =
+      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).val) (i : 𝒰.I₀) :
+    𝒰.f i ≫ ofOpenCover A TA R f 𝒰 P hP = (R.classifyingMorphism _ (P i)).val :=
   Scheme.Cover.ι_glueMorphisms 𝒰 _ hP i
 
 /-- **The glued morphism lies over the base.**  This is the clause of Tag 01O9 and Tag 0D2Z that
 `r_{ℒ,ψ}` is a morphism *over* the base. -/
 public theorem ofOpenCover_comp_toBase (P : ∀ i, F1Pair A TA (𝒰.f i ≫ f))
-    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).1 =
-      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).1) :
+    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).val =
+      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).val) :
     ofOpenCover A TA R f 𝒰 P hP ≫ (relativeProj A).toBase = f :=
   𝒰.hom_ext _ _ fun i =>
     Eq.trans (Category.assoc _ _ _).symm
       (Eq.trans (congrArg (· ≫ (relativeProj A).toBase)
-        (ofOpenCover_restrict A TA R f 𝒰 P hP i)) (R.classifyingMorphism _ (P i)).2)
+        (ofOpenCover_restrict A TA R f 𝒰 P hP i)) (R.classifyingMorphism _ (P i)).property)
 
 /-- **The glued morphism is the only one with those restrictions.**  Together with
 `ofOpenCover_restrict` this is the "characterized by" of Tag 01O9 and Tag 0D2Z for the data
 presented by a cover. -/
 public theorem eq_ofOpenCover (P : ∀ i, F1Pair A TA (𝒰.f i ≫ f))
-    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).1 =
-      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).1)
+    (hP : ∀ i j, pullback.fst (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P i)).val =
+      pullback.snd (𝒰.f i) (𝒰.f j) ≫ (R.classifyingMorphism _ (P j)).val)
     (g : U ⟶ (relativeProj A).scheme)
-    (hg : ∀ i, 𝒰.f i ≫ g = (R.classifyingMorphism _ (P i)).1) :
+    (hg : ∀ i, 𝒰.f i ≫ g = (R.classifyingMorphism _ (P i)).val) :
     g = ofOpenCover A TA R f 𝒰 P hP :=
   𝒰.hom_ext _ _ fun i =>
     (hg i).trans (ofOpenCover_restrict A TA R f 𝒰 P hP i).symm
@@ -275,7 +275,7 @@ public theorem ofOpenCover_of_isPullbackPair_restrict (P : ∀ i, F1Pair A TA (�
     (hQ₂ : ∀ i j, IsPullbackPair A TA ι (pullback.snd (𝒰.f i) (𝒰.f j)) (P j)
       (overlap_comp f 𝒰 i j ▸ Q i j)) (i : 𝒰.I₀) :
     𝒰.f i ≫ ofOpenCover_of_isPullbackPair A TA R f 𝒰 P Q hQ₁ hQ₂ =
-      (R.classifyingMorphism _ (P i)).1 :=
+      (R.classifyingMorphism _ (P i)).val :=
   ofOpenCover_restrict A TA R f 𝒰 P _ i
 
 end Stacks.AlgebraicGeometry.RelativeProjInvertibleMorphism

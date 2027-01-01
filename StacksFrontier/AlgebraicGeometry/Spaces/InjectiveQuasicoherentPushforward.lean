@@ -55,6 +55,9 @@ morphism of small étale ringed topoi.  Then the direct image carries injective 
 * [Stacks Project, Tag 04JC](https://stacks.math.columbia.edu/tag/04JC)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -71,7 +74,7 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 /-- The direct image `f_*` along `f : X ⟶ Y` carries quasi-coherent `𝒪_X`-modules to
 quasi-coherent `𝒪_Y`-modules. -/
 def PushforwardPreservesQuasicoherence (f : X ⟶ Y) : Prop :=
-  ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite →
+  ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite →
     ((modulePushforward B S hS f).obj F).IsQuasicoherentOnSite
 
 /-- A quasi-compact, quasi-separated morphism of algebraic spaces has a direct image preserving
@@ -79,9 +82,9 @@ quasi-coherence, granted `haffine`: the same conclusion for the base change of `
 affine étale scheme chart of `Y`. -/
 theorem pushforwardPreservesQuasicoherence_of_forall_affine (f : X ⟶ Y)
     (hfqc : IsQuasiCompact B S hS f.hom) (hfqs : IsQuasiSeparated B S hS f.hom)
-    (haffine : ∀ F : Modules.{u, u} B S hS X.1 X.2, F.IsQuasicoherentOnSite →
-      ∀ V : SmallEtale B S hS Y.1,
-        IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.1).obj V)) →
+    (haffine : ∀ F : Modules.{u, u} B S hS X.obj X.property, F.IsQuasicoherentOnSite →
+      ∀ V : SmallEtale B S hS Y.obj,
+        IsAffine ((BigFppfOver.toScheme B S hS).obj ((SmallEtale.toOver B S hS Y.obj).obj V)) →
         IsQuasiCompact B S hS (chartBaseChangeProjection B S hS f V).hom →
         IsQuasiSeparated B S hS (chartBaseChangeProjection B S hS f V).hom →
         ((chartLocalizedModulePushforward B S hS f V).obj
@@ -94,7 +97,8 @@ modules, the corestriction of `AlgebraicGeometry.Space.modulePushforward`, for a
 direct image preserves quasi-coherence. -/
 noncomputable def quasicoherentPushforward (f : X ⟶ Y)
     (hf : PushforwardPreservesQuasicoherence B S hS f) :
-    QuasicoherentSheaves.{u, u} B S hS X.1 X.2 ⥤ QuasicoherentSheaves.{u, u} B S hS Y.1 Y.2 :=
+    QuasicoherentSheaves.{u, u} B S hS X.obj X.property ⥤
+      QuasicoherentSheaves.{u, u} B S hS Y.obj Y.property :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ modulePushforward B S hS f)
     fun F => hf F.obj F.property
 
@@ -140,26 +144,31 @@ theorem preservesMonomorphisms_modulePullback_of_isFlat (f : X ⟶ Y)
 
 /-- Quasi-coherence of `𝒪_Z`-modules on the small étale site of an algebraic space `Z` is closed
 under kernels. -/
-instance isClosedUnderKernels_quasicoherentSheaves_algebraicSpace (Z : AlgebraicSpaces B S hS) :
+theorem isClosedUnderKernels_quasicoherentSheaves_algebraicSpace (Z : AlgebraicSpaces B S hS) :
     (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf
-        (smallEtaleRingedSite B S hS Z.1 Z.2).O))).IsClosedUnderKernels :=
-  isClosedUnderKernels_quasicoherentSheaves B S hS Z.1 Z.2
-    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Z.1 Z.2)
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O))).IsClosedUnderKernels :=
+  isClosedUnderKernels_quasicoherentSheaves B S hS Z.obj Z.property
+    (isQuasicoherentOnSite_iff_isCartesianOnAffineCharts B S hS Z.obj Z.property)
+
+attribute [local instance]
+  AlgebraicGeometry.Space.isClosedUnderKernels_quasicoherentSheaves_algebraicSpace
 
 /-- A monomorphism of quasi-coherent `𝒪_Z`-modules is a monomorphism of all `𝒪_Z`-modules. -/
 theorem mono_hom_of_mono_quasicoherentSheaves (Z : AlgebraicSpaces B S hS)
-    {A C : QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2} (a : A ⟶ C) [Mono a] : Mono a.hom := by
+    {A C : QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property} (a : A ⟶
+        C) [Mono a] : Mono a.hom := by
   have hK := ObjectProperty.prop_kernel (SheafOfModules.isQuasicoherentOnSite.{u + 1, u, u, u}
-    ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS Z.1 Z.2).O))) a.hom
+    ((Stacks.SheafOfModules.Tensor.ringSheaf
+        (smallEtaleRingedSite B S hS Z.obj Z.property).O))) a.hom
     A.property C.property
   have hzero : (ObjectProperty.homMk (kernel.ι a.hom) :
-      (⟨kernel a.hom, hK⟩ : QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) ⟶ A) = 0 :=
+      (⟨kernel a.hom, hK⟩ : QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property) ⟶ A) = 0 :=
     zero_of_comp_mono a (ObjectProperty.hom_ext _ (by
       rw [ObjectProperty.zero_hom]
       exact kernel.condition a.hom))
   have hι : (ObjectProperty.homMk (kernel.ι a.hom) :
-      (⟨kernel a.hom, hK⟩ : QuasicoherentSheaves.{u, u} B S hS Z.1 Z.2) ⟶ A).hom = 0 := by
+      (⟨kernel a.hom, hK⟩ : QuasicoherentSheaves.{u, u} B S hS Z.obj Z.property) ⟶ A).hom = 0 := by
     rw [hzero, ObjectProperty.zero_hom]
   exact Preadditive.mono_of_kernel_zero hι
 
@@ -184,7 +193,7 @@ theorem injective_quasicoherentPushforward_obj (f : X ⟶ Y)
     (hflat : (smallEtaleRingedToposHom B S hS f).IsFlat)
     (hpull : HasLocalInverseImagePresentations B S hS f)
     (hpush : PushforwardPreservesQuasicoherence B S hS f)
-    (J : QuasicoherentSheaves.{u, u} B S hS X.1 X.2) [Injective J] :
+    (J : QuasicoherentSheaves.{u, u} B S hS X.obj X.property) [Injective J] :
     Injective ((quasicoherentPushforward B S hS f hpush).obj J) :=
   have := preservesMonomorphisms_quasicoherentPullback_of_isFlat B S hS f hpull hflat
   have := Functor.preservesInjectiveObjects_of_adjunction_of_preservesMonomorphisms

@@ -108,24 +108,24 @@ theorem exists_common_degree_affine_subcover (hX : CompactSpace X)
   have hrefine : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ IsAffineOpen V ∧ V ≤ nvOpen L (b x) := by
     intro x
     obtain ⟨-, ⟨V, hV, rfl⟩, hxV, hVle⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open (hmem x) (nvOpen L (b x)).2
+      X.isBasis_affineOpens.exists_subset_of_mem_open (hmem x) (nvOpen L (b x)).is_open'
     exact ⟨V, hxV, hV, hVle⟩
   choose V hxV hVaff hVle using hrefine
   obtain ⟨T, hT⟩ := isCompact_univ.elim_finite_subcover (fun y : X => ((V y : X.Opens) : Set X))
-    (fun y => (V y).2) fun x _ => Set.mem_iUnion.mpr ⟨x, hxV x⟩
+    (fun y => (V y).is_open') fun x _ => Set.mem_iUnion.mpr ⟨x, hxV x⟩
   obtain ⟨N₀, b', hN₀, hb'⟩ :=
     Stacks.FinGenFromCover.exists_common_degree_family L (ι := {y : X // y ∈ T})
-      (fun i => d i.1) (fun i => hd i.1) fun i => b i.1
+      (fun i => d i.val) (fun i => hd i.val) fun i => b i.val
   have hN : 1 ≤ n * N₀ :=
     Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
   obtain ⟨a', ha'⟩ := Stacks.AmpleAffineAvoidance.exists_pow_of_dvd L a (dvd_mul_right n N₀) hN
   choose c hc using fun i =>
     Stacks.AmpleAffineAvoidance.exists_pow_of_dvd L (b' i) (dvd_mul_left N₀ n) hN
-  have hcoe : ∀ i, nvOpen L (c i) = nvOpen L (b i.1) := fun i =>
+  have hcoe : ∀ i, nvOpen L (c i) = nvOpen L (b i.val) := fun i =>
     TopologicalSpace.Opens.ext (by rw [coe_nvOpen, coe_nvOpen, hc i, hb' i])
-  refine ⟨n * N₀, a', {y : X // y ∈ T}, inferInstance, c, fun i => V i.1, hN,
-    dvd_mul_right n N₀, ha', fun i => hVaff i.1, fun i => ?_, fun x _ => ?_⟩
-  · rw [hcoe i]; exact hVle i.1
+  refine ⟨n * N₀, a', {y : X // y ∈ T}, inferInstance, c, fun i => V i.val, hN,
+    dvd_mul_right n N₀, ha', fun i => hVaff i.val, fun i => ?_, fun x _ => ?_⟩
+  · rw [hcoe i]; exact hVle i.val
   · obtain ⟨y, hy, hxy⟩ := Set.mem_iUnion₂.mp (hT (Set.mem_univ x))
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨y, hy⟩, hxy⟩
 

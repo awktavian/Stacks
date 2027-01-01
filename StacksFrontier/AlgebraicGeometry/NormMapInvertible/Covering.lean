@@ -129,7 +129,7 @@ def generatorSectionsImage {X : Scheme.{u}} (L : X.Modules) {P : X.Opens}
     · rintro ⟨z, hz, rfl⟩
       exact hz
     · obtain ⟨z, -, rfl⟩ := h hx
-      exact z.2
+      exact z.property
   have hle : P.ι ⁻¹ᵁ V ≤ W := by
     intro z hz
     obtain ⟨z', hz'W, hzz'⟩ := h hz
@@ -214,7 +214,7 @@ theorem exists_generatorSections_preimage {X Y : Scheme.{u}} (f : X ⟶ Y) [IsFi
     exact ⟨⟨x, hxB⟩, hEW hz, rfl⟩
   -- A finite morphism is closed, so the complement of the image of the complement of `P` is open.
   have hclosed : IsClosed (f.base '' (P : Set X)ᶜ) :=
-    f.isClosedMap _ P.2.isClosed_compl
+    f.isClosedMap _ P.is_open'.isClosed_compl
   refine ⟨⟨(f.base '' (P : Set X)ᶜ)ᶜ, hclosed.isOpen_compl⟩, ?_, ?_⟩
   · rintro ⟨x, hxP, hxy⟩
     exact hxP (hfib hxy)

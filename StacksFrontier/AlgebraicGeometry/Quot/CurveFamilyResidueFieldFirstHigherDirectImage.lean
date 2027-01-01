@@ -66,44 +66,44 @@ theorem hasBijectiveFieldFibreGlobalFunctions_of_hasResidueFieldGlobalFunctions
     Space.HasBijectiveFieldFibreGlobalFunctions B integerBase hZ X.toBase := by
   intro p
   obtain ⟨k, hk, toBase, value⟩ := p
-  let T := X.base.left.1
+  let T := X.base.left.obj
   let φ : Spec (.of k) ⟶ T := value.left.hom
   let s : T := φ.base (IsLocalRing.closedPoint k)
   let σ : T.residueField s ⟶ CommRingCat.of k := T.descResidueField (Scheme.stalkClosedPointTo φ)
   let : Algebra (T.residueField s) k := σ.hom.toAlgebra
   have hs : B.Contains (Spec (.of (T.residueField s))) :=
     B.residueField_spec_contains X.base.left.property s
-  let r : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).1 :=
+  let r : Space.FieldValuedPoint B integerBase hZ (schemeSpace X.base).obj :=
     { carrier := T.residueField s
       contained := hs
-      toBase := T.fromSpecResidueField s ≫ X.base.hom.1
+      toBase := T.fromSpecResidueField s ≫ X.base.hom.hom
       value := Space.residueFieldMap B integerBase hZ X.base s hs }
   -- the residue-field point
   have hr : Function.Bijective (algebraMap r.carrier (Space.globalFunctions B
       (Spec (.of r.carrier)) r.contained
         (Space.fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom r))) :=
     Space.bijective_algebraMap_fibreOverFieldValuedPoint_of_bijective B integerBase hZ
-      X.toBase.hom r X.total.2 (schemeSpace X.base).2 (hX s)
+      X.toBase.hom r X.total.property (schemeSpace X.base).property (hX s)
   -- the given point is the extension of the residue-field point along `k/κ(s)`
   have hp : (⟨k, hk, toBase, value⟩ : Space.FieldValuedPoint B integerBase hZ
-      (schemeSpace X.base).1) = r.extend B integerBase hZ k hk :=
+      (schemeSpace X.base).obj) = r.extend B integerBase hZ k hk :=
     fieldValuedPoint_yoneda_ext _ _ _ _ (ObjectProperty.hom_ext _
       (Scheme.descResidueField_stalkClosedPointTo_fromSpecResidueField k T φ).symm)
   rw [hp]
   have hF := Space.isAlgebraicSpace_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom
-    X.total.2 (schemeSpace X.base).2 r
+    X.total.property (schemeSpace X.base).property r
   refine (Space.bijective_algebraMap_globalFunctions_congr B
     (Space.isAlgebraicSpace_fibreOverFieldValuedPoint B integerBase hZ X.toBase.hom
-      X.total.2 (schemeSpace X.base).2 _)
+      X.total.property (schemeSpace X.base).property _)
     (isAlgebraicSpace_relocalizeRestrict B _ _ hk r.contained _ _ hF)
     (Space.fibreOverFieldValuedPointExtendIso B integerBase hZ X.toBase.hom r k hk)).mpr ?_
   exact Space.bijective_algebraMap_globalFunctions_fieldBaseChange B hF _
-    (Space.isProper_restrictedFibre B integerBase hZ X.toBase.hom r.contained _ _ X.total.2
-      (schemeSpace X.base).2 X.proper).1
-    (Space.isFlat_restrictedFibre B integerBase hZ X.toBase.hom r.contained _ _ X.total.2
-      (schemeSpace X.base).2 X.flat)
+    (Space.isProper_restrictedFibre B integerBase hZ X.toBase.hom r.contained _ _ X.total.property
+      (schemeSpace X.base).property X.proper).1
+    (Space.isFlat_restrictedFibre B integerBase hZ X.toBase.hom r.contained _ _ X.total.property
+      (schemeSpace X.base).property X.flat)
     (Space.isFinitePresentation_restrictedFibre B integerBase hZ X.toBase.hom r.contained _ _
-      X.total.2 (schemeSpace X.base).2 X.finitePresentation) hr k hk
+      X.total.property (schemeSpace X.base).property X.finitePresentation) hr k hk
 
 /-- **Part (2) of Stacks 0E1J.** For a family of curves `f : X → S` with
 `κ(s) = H⁰(X_s, 𝒪_{X_s})` for all `s ∈ S`, `R¹f_*𝒪_X` is a finite locally free `𝒪_S`-module. -/

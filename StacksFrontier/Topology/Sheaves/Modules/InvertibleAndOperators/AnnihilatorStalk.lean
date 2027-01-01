@@ -70,16 +70,6 @@ namespace Stacks.SheafOfModules
 
 open SheafHomStalk
 
-attribute [local implicit_reducible] structureSheafRing PresheafOfModules.presheaf TopCat.Sheaf
-  SheafOfModules.unit PresheafOfModules.unit
-
--- `structureSheafRing X` reduces to `X.presheaf ⋙ forget₂ _ _`, while the `SheafHom`/`germAt`
--- interface used below is stated at `structureSheaf X.sheaf`, that is at
--- `(sheafCompose _ (forget₂ _ _)).obj X.sheaf`; unfolding `sheafCompose` and `SheafedSpace.sheaf`
--- is what identifies the two.
-attribute [local instance_reducible] CategoryTheory.sheafCompose
-  AlgebraicGeometry.SheafedSpace.sheaf
-
 /-- The internal hom of two sheaves of modules on a topological space, packaged as a `SheafHom`
 (Stacks 01CO): its underlying sheaf is the internal-hom presheaf of Stacks 03EM. -/
 @[ega "0 4.1.5" "special case"]

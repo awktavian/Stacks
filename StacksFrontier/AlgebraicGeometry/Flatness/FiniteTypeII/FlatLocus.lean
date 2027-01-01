@@ -88,9 +88,9 @@ theorem locallyOfFinitePresentation_of_flat_of_locally_finite_weakAss
   intro x
   obtain ⟨W₀, hxW₀, hW₀fin⟩ := hS (f x)
   obtain ⟨_, ⟨W, hW, rfl⟩, hxW, hWW₀⟩ :=
-    S.isBasis_affineOpens.exists_subset_of_mem_open hxW₀ W₀.2
+    S.isBasis_affineOpens.exists_subset_of_mem_open hxW₀ W₀.is_open'
   obtain ⟨_, ⟨V, hV, rfl⟩, hxV, hVW⟩ :=
-    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (f ⁻¹ᵁ W).2
+    X.isBasis_affineOpens.exists_subset_of_mem_open hxW (f ⁻¹ᵁ W).is_open'
   refine ⟨⟨W, hW⟩, ⟨V, hV⟩, hxV, hVW, ?_⟩
   let _ : Algebra Γ(S, W) Γ(X, V) := (f.appLE W V hVW).hom.toAlgebra
   have : Algebra.FiniteType Γ(S, W) Γ(X, V) := f.finiteType_appLE hW hV hVW

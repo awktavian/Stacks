@@ -178,9 +178,9 @@ variable (D : BaseSpaceDimensionSituation.{u})
     {X X' : (BigFppfOver D.site D.base D.base_mem)ᵒᵖ ⥤ Type u}
     (p : X ⟶ D.space) (hp : D.IsGood p) (p' : X' ⟶ D.space) (hp' : D.IsGood p')
     (f : X' ⟶ X)
-    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.1.ι ≫ p))
-    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.1.ι ≫ p'))
-    (g : E'.1.toFunctor ⟶ E.1.toFunctor) (k : ℤ)
+    (E : ClosedSubspaces D.site D.base D.base_mem X) (hE : D.IsGood (E.val.ι ≫ p))
+    (E' : ClosedSubspaces D.site D.base D.base_mem X') (hE' : D.IsGood (E'.val.ι ≫ p'))
+    (g : E'.val.toFunctor ⟶ E.val.toFunctor) (k : ℤ)
 
 /-! ### The multiplicity of clause (1)(a) of Stacks 0ER1 -/
 
@@ -196,20 +196,20 @@ The geometric representative is the canonical one: Stacks 0EE1 makes the multipl
 independent of the choice, so no choice is carried here, matching
 `AlgebraicGeometry.Space.gysinIntersectionCycle`. -/
 def gysinIntersectionMult (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) : ℤ :=
-  cycleCoeffOfClosedSubspace D (E.1.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).1
-    (gysinIntersectionSubspace D p hp E hE W).2 k
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) : ℤ :=
+  cycleCoeffOfClosedSubspace D (E.val.ι ≫ p) hE (gysinIntersectionSubspace D p hp E hE W).val
+    (gysinIntersectionSubspace D p hp E hE W).property k
     (canonicalGeometricPoint D.site D.base D.base_mem
-      (gysinIntersectionSubspace D p hp E hE W).1.toFunctor) T
+      (gysinIntersectionSubspace D p hp E hE W).val.toFunctor) T
 
 /-- The multiplicity of `T` in `E ∩ W` is the coefficient of `T` in the cycle `[E ∩ W]_k` of
 clause (1)(a) of Stacks 0ER1, wherever that cycle is defined. -/
 theorem gysinIntersectionMult_eq_coe
     (W : IntegralClosedSubspace D.site D.base D.base_mem X)
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val)
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
     gysinIntersectionMult D p hp E hE k W T =
-      (gysinIntersectionCycle D p hp E hE k W hW hWE).1 T :=
+      (gysinIntersectionCycle D p hp E hE k W hW hWE).val T :=
   rfl
 
 /-- The coefficient at `T` of the component cycle of Stacks 0ER1 at the canonical component rule
@@ -218,9 +218,9 @@ is the multiplicity of `T` in `E ∩ W`, for an integral closed subspace `W` of 
 theorem gysinComponentCycle_canonical_coe_eq_gysinIntersectionMult
     (chern : FirstChernComponentCycleRule D p k)
     {W : IntegralClosedSubspace D.site D.base D.base_mem X}
-    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.1)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) :
-    (gysinComponentCycle D p E hE k (canonicalGysinComponentRule D p hp E hE k chern) W).1 T =
+    (hW : deltaDimension D p W = k + 1) (hWE : ¬ W.subspace ≤ E.val)
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) :
+    (gysinComponentCycle D p E hE k (canonicalGysinComponentRule D p hp E hE k chern) W).val T =
       gysinIntersectionMult D p hp E hE k W T := by
   rw [gysinComponentCycle_of_not_le D p E hE k
     (canonicalGysinComponentRule D p hp E hE k chern) hW hWE,
@@ -241,15 +241,15 @@ every point of `|W'|` maps into `|W| ⊆ |E|`, so `|W'| ⊆ |f|^{-1}|E| = |E'|`,
 containment upgrades to a containment of subspaces because `W'` is integral — Stacks 03JJ,
 through `AlgebraicGeometry.Space.le_of_subspacePointSet_subset_of_integral`. -/
 theorem not_le_closureImage_of_not_le
-    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.1 =
+    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.val =
       pointsMap D.site D.base D.base_mem X' f ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X E.1)
+        subspacePointSet D.site D.base D.base_mem X E.val)
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-    (hW'E' : ¬ W'.subspace ≤ E'.1) :
+    (hW'E' : ¬ W'.subspace ≤ E'.val) :
     ¬ (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
-        (D.isDecentSpace_of_isGood p hp) f W').subspace ≤ E.1 := by
+        (D.isDecentSpace_of_isGood p hp) f W').subspace ≤ E.val := by
   intro hle
-  refine hW'E' (le_of_subspacePointSet_subset_of_integral D hp'.1 E'.1 E'.2 W' ?_)
+  refine hW'E' (le_of_subspacePointSet_subset_of_integral D hp'.1 E'.val E'.property W' ?_)
   rw [hpt]
   intro x hx
   refine subspacePointSet_mono_of_le D hle ?_
@@ -288,7 +288,7 @@ Stacks 0EP3(1), 073K(1) in degree zero and 02M1. The
 same route may discharge the datum below. -/
 structure GysinProperPushforwardGenericPointDatum
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor) where
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor) where
   /-- The local ring of `E ∩ W` at the generic point of `T`. -/
   base : Type v
   [commRingBase : CommRing base]
@@ -305,7 +305,7 @@ structure GysinProperPushforwardGenericPointDatum
     IsLocalHom (algebraMap base (Localization.AtPrime q.asIdeal))]
   /-- The integral closed subspace of `E'` at the maximal ideal `q` of `fibre`. -/
   component : MaximalSpectrum fibre →
-    IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor
+    IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor
   /-- Distinct maximal ideals name distinct subspaces. -/
   injective_component : Function.Injective component
   /-- The multiplicity `m_T(E ∩ W)`, as a natural number. -/
@@ -329,15 +329,15 @@ structure GysinProperPushforwardGenericPointDatum
     gysinIntersectionMult D p' hp' E' hE' k  W' (component q) = (componentMult q : ℤ)
   /-- The degree of `component q` over `T` is the residue degree at `q`. -/
   componentDegree_eq : ∀ q : MaximalSpectrum fibre,
-    properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g (component q) T =
+    properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g (component q) T =
       (Module.finrank (IsLocalRing.ResidueField base)
         (IsLocalRing.ResidueField (Localization.AtPrime q.asIdeal)) : ℤ)
   /-- An integral closed subspace of `E'` which is not one of the `component q` contributes
   nothing to the right-hand side of the degree count. -/
-  vanishing : ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+  vanishing : ∀ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
     (∀ q : MaximalSpectrum fibre, component q ≠ T') →
       gysinIntersectionMult D p' hp' E' hE' k  W' T' *
-        properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T = 0
+        properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T = 0
 
 /-! ### The degree count -/
 
@@ -359,23 +359,23 @@ to a finite sum over `MaximalSpectrum fibre`.  There the identity is
 `length_{base}(fibre)` computed by freeness on one side and by Stacks 02M0 on the other. -/
 theorem properCycleDegree_mul_gysinIntersectionMult_eq_finsum
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor)
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor)
     (data : GysinProperPushforwardGenericPointDatum.{u, v} D p hp p' hp' f E hE E' hE' g k W' T) :
     properCycleDegree D p' hp' p hp f W' *
         gysinIntersectionMult D p hp E hE k
           (IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
             (D.isDecentSpace_of_isGood p hp) f W') T =
-      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
         gysinIntersectionMult D p' hp' E' hE' k  W' T' *
-          properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T := by
+          properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T := by
   classical
   obtain ⟨A, B, comp, hcomp, m, hlenA, cm, hlenB, hdeg, hmult, hcm, hcd, hvan⟩ := data
   have hsub : (Function.support
-      fun T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor =>
+      fun T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor =>
         gysinIntersectionMult D p' hp' E' hE' k  W' T' *
-          properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T) ⊆
+          properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T) ⊆
       ((Finset.univ.image comp :
-        Finset (IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor)) : Set _) := by
+        Finset (IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor)) : Set _) := by
     intro T' hT'
     simp only [Finset.coe_image, Finset.coe_univ, Set.image_univ, Set.mem_range]
     by_contra hc
@@ -418,31 +418,31 @@ Stacks 0EP1 vanishing elsewhere; `W` is not contained in `E` by
 the degree is nonzero, so both sides are the two sides of the degree count
 `AlgebraicGeometry.Space.properCycleDegree_mul_gysinIntersectionMult_eq_finsum`. -/
 theorem gysinCoeff_comm_of_genericPointData_of_not_le
-    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.1 =
+    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.val =
       pointsMap D.site D.base D.base_mem X' f ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X E.1)
+        subspacePointSet D.site D.base D.base_mem X E.val)
     (chern : FirstChernComponentCycleRule D p k)
     (chern' : FirstChernComponentCycleRule D p' k)
     (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-    (hW' : deltaDimension D p' W' = k + 1) (hW'E' : ¬ W'.subspace ≤ E'.1)
-    (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor)
+    (hW' : deltaDimension D p' W' = k + 1) (hW'E' : ¬ W'.subspace ≤ E'.val)
+    (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor)
     (data : GysinProperPushforwardGenericPointDatum.{u, v} D p hp p' hp' f E hE E' hE' g k W' T) :
     (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
         properCycleMult D p' hp' p hp f W' W *
           (gysinComponentCycle D p E hE k
-            (canonicalGysinComponentRule D p hp E hE k chern) W).1 T) =
-      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+            (canonicalGysinComponentRule D p hp E hE k chern) W).val T) =
+      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
         (gysinComponentCycle D p' E' hE' k
-            (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').1 T' *
-          properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T := by
+            (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').val T' *
+          properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T := by
   set W := IntegralClosedSubspace.closureImage D.site D.base D.base_mem hp.1
     (D.isDecentSpace_of_isGood p hp) f W' with hWdef
-  have hWE : ¬ W.subspace ≤ E.1 :=
+  have hWE : ¬ W.subspace ≤ E.val :=
     not_le_closureImage_of_not_le D p hp p' hp' f E E' hpt W' hW'E'
   have hleft : (∑ᶠ V : IntegralClosedSubspace D.site D.base D.base_mem X,
       properCycleMult D p' hp' p hp f W' V *
         (gysinComponentCycle D p E hE k
-          (canonicalGysinComponentRule D p hp E hE k chern) V).1 T) =
+          (canonicalGysinComponentRule D p hp E hE k chern) V).val T) =
       properCycleDegree D p' hp' p hp f W' *
         gysinIntersectionMult D p hp E hE k  W T := by
     rw [finsum_eq_single _ W fun V hV => by
@@ -455,13 +455,13 @@ theorem gysinCoeff_comm_of_genericPointData_of_not_le
         exact hW'
       rw [gysinComponentCycle_canonical_coe_eq_gysinIntersectionMult D p hp E hE k chern
         hWdim hWE T]
-  have hright : (∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+  have hright : (∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
       (gysinComponentCycle D p' E' hE' k
-          (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').1 T' *
-        properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T) =
-      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+          (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').val T' *
+        properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T) =
+      ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
         gysinIntersectionMult D p' hp' E' hE' k  W' T' *
-          properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T :=
+          properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T :=
     finsum_congr fun T' => by
       rw [gysinComponentCycle_canonical_coe_eq_gysinIntersectionMult D p' hp' E' hE' k chern'
         hW' hW'E' T']
@@ -475,32 +475,32 @@ branch of the single field that structure carries; the contained branch, which i
 assertion of Stacks 0EQS for the free parameter
 `AlgebraicGeometry.Space.GysinComponentRule.chernCycle`, stays the hypothesis `hchern`. -/
 theorem gysinProperPushforwardComparison_of_genericPointData
-    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.1 =
+    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.val =
       pointsMap D.site D.base D.base_mem X' f ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X E.1)
+        subspacePointSet D.site D.base D.base_mem X E.val)
     (chern : FirstChernComponentCycleRule D p k)
     (chern' : FirstChernComponentCycleRule D p' k)
     (hdata : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-        (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor),
-      ¬ W'.subspace ≤ E'.1 →
+        (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor),
+      ¬ W'.subspace ≤ E'.val →
         Nonempty (GysinProperPushforwardGenericPointDatum.{u, v} D p hp p' hp' f E hE E' hE' g k
             W' T))
     (hchern : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X'),
-      deltaDimension D p' W' = k + 1 → W'.subspace ≤ E'.1 →
-      ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
+      deltaDimension D p' W' = k + 1 → W'.subspace ≤ E'.val →
+      ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
         (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
             properCycleMult D p' hp' p hp f W' W *
               (gysinComponentCycle D p E hE k
-                (canonicalGysinComponentRule D p hp E hE k chern) W).1 T) =
-          ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+                (canonicalGysinComponentRule D p hp E hE k chern) W).val T) =
+          ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
             (gysinComponentCycle D p' E' hE' k
-                (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').1 T' *
-              properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T) :
+                (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').val T' *
+              properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T) :
     GysinProperPushforwardComparison D p hp p' hp' f E hE E' hE' g k
       (canonicalGysinComponentRule D p hp E hE k chern)
       (canonicalGysinComponentRule D p' hp' E' hE' k chern') where
   gysinCoeff_comm W' hW' T := by
-    by_cases hle : W'.subspace ≤ E'.1
+    by_cases hle : W'.subspace ≤ E'.val
     · exact hchern W' hW' hle T
     · exact gysinCoeff_comm_of_genericPointData_of_not_le D p hp p' hp' f E hE E' hE' g k
         hpt chern chern' W' hW' hle T (hdata W' T hle).some
@@ -531,34 +531,34 @@ data and no relation between them is derivable here.  See the implementation not
   only the W' ⊆ E' branch, the chern comparison of Stacks 0EQS(2), is carried"]
 theorem gysinCycleMap_properPushforward_eq_of_genericPointData
     (hfbase : f ≫ p = p') (hfqc : IsQuasiCompact D.site D.base D.base_mem f)
-    (hgbase : g ≫ (E.1.ι ≫ p) = E'.1.ι ≫ p')
+    (hgbase : g ≫ (E.val.ι ≫ p) = E'.val.ι ≫ p')
     (hgqc : IsQuasiCompact D.site D.base D.base_mem g)
-    (hsq : IsPullback g E'.1.ι E.1.ι f)
-    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.1 =
+    (hsq : IsPullback g E'.val.ι E.val.ι f)
+    (hpt : subspacePointSet D.site D.base D.base_mem X' E'.val =
       pointsMap D.site D.base D.base_mem X' f ⁻¹'
-        subspacePointSet D.site D.base D.base_mem X E.1)
+        subspacePointSet D.site D.base D.base_mem X E.val)
     (chern : FirstChernComponentCycleRule D p k)
     (chern' : FirstChernComponentCycleRule D p' k)
     (hdata : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X')
-        (T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor),
-      ¬ W'.subspace ≤ E'.1 →
+        (T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor),
+      ¬ W'.subspace ≤ E'.val →
         Nonempty (GysinProperPushforwardGenericPointDatum.{u, v} D p hp p' hp' f E hE E' hE' g k
             W' T))
     (hchern : ∀ (W' : IntegralClosedSubspace D.site D.base D.base_mem X'),
-      deltaDimension D p' W' = k + 1 → W'.subspace ≤ E'.1 →
-      ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.1.toFunctor,
+      deltaDimension D p' W' = k + 1 → W'.subspace ≤ E'.val →
+      ∀ T : IntegralClosedSubspace D.site D.base D.base_mem E.val.toFunctor,
         (∑ᶠ W : IntegralClosedSubspace D.site D.base D.base_mem X,
             properCycleMult D p' hp' p hp f W' W *
               (gysinComponentCycle D p E hE k
-                (canonicalGysinComponentRule D p hp E hE k chern) W).1 T) =
-          ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.1.toFunctor,
+                (canonicalGysinComponentRule D p hp E hE k chern) W).val T) =
+          ∑ᶠ T' : IntegralClosedSubspace D.site D.base D.base_mem E'.val.toFunctor,
             (gysinComponentCycle D p' E' hE' k
-                (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').1 T' *
-              properCycleMult D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE g T' T)
+                (canonicalGysinComponentRule D p' hp' E' hE' k chern') W').val T' *
+              properCycleMult D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE g T' T)
     (α' : CycleGroup D p' (k + 1)) :
     gysinCycleMap D p E hE k (canonicalGysinComponentRule D p hp E hE k chern)
         (properCyclePushforward D p' hp' p hp hfbase hfqc (k + 1) α') =
-      properCyclePushforward D (E'.1.ι ≫ p') hE' (E.1.ι ≫ p) hE hgbase hgqc k
+      properCyclePushforward D (E'.val.ι ≫ p') hE' (E.val.ι ≫ p) hE hgbase hgqc k
         (gysinCycleMap D p' E' hE' k
           (canonicalGysinComponentRule D p' hp' E' hE' k chern') α') :=
   gysinCycleMap_properPushforward_eq_of_comparison D p hp p' hp' hfbase hfqc E hE E' hE' hgbase

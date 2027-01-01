@@ -2,7 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Action
 public import Mathlib.RingTheory.Morita.Matrix
-public import StacksCore.RingTheory.SimpleRing.DivisionRing
+public import Mathlib.RingTheory.SimpleRing.DivisionRing
 
 /-!
 ## The transfer of simple modules along the wedderburn isomorphism
@@ -13,13 +13,13 @@ public import StacksCore.RingTheory.SimpleRing.DivisionRing
 universe u v w
 
 instance {n : ℕ} [NeZero n] (D : Type v) [DivisionRing D] :
-  IsSimpleModule (Matrix (Fin n) (Fin n) D) (Fin n → D) := IsSimpleModule.functor D
-    (Matrix (Fin n) (Fin n) D) (ModuleCat.matrixEquivalence D (ι := Fin n) 0) (ModuleCat.of D D)
+  IsSimpleModule (Matrix (Fin n) (Fin n) D) (Fin n → D) := IsSimpleModule.obj_of_isEquivalence
+    (ModuleCat.matrixEquivalence D (ι := Fin n) 0).functor (ModuleCat.of D D)
 
 @[stacks 074E "(4) first part"]
 lemma simple_mod_of_wedderburn (k A : Type*) [Field k] [Ring A] [Algebra k A] {n : ℕ} [NeZero n]
     (D : Type w) [DivisionRing D] [Algebra k D] (wdb : A ≃ₐ[k] Matrix (Fin n) (Fin n) D) :
     let : Module A (Fin n → D) := Module.compHom _ wdb.toRingEquiv.toRingHom
-    IsSimpleModule A (Fin n → D) := IsSimpleModule.functor (Matrix (Fin n) (Fin n) D) A
-  (ModuleCat.restrictScalarsEquivalenceOfRingEquiv wdb.toRingEquiv)
+    IsSimpleModule A (Fin n → D) := IsSimpleModule.obj_of_isEquivalence
+  (ModuleCat.restrictScalarsEquivalenceOfRingEquiv wdb.toRingEquiv).functor
   (ModuleCat.of (Matrix (Fin n) (Fin n) D) (Fin n → D))

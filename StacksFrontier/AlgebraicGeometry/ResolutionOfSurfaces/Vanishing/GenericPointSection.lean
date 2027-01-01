@@ -84,7 +84,7 @@ namespace AlgebraicGeometry
 /-- The union of the opens on which a global function restricts to zero. -/
 def vanishingOpen (X : Scheme.{u}) (s : Γ(X, ⊤)) : X.Opens :=
   ⨆ V : {V : X.Opens //
-    (ConcreteCategory.hom (X.presheaf.map (homOfLE le_top : V ⟶ ⊤).op)) s = 0}, V.1
+    (ConcreteCategory.hom (X.presheaf.map (homOfLE le_top : V ⟶ ⊤).op)) s = 0}, V.val
 
 /-- A global function restricts to zero on the union of the opens on which it restricts to
 zero: the restrictions agree locally, so the sheaf axiom identifies them. -/
@@ -96,12 +96,12 @@ theorem res_vanishingOpen (X : Scheme.{u}) (s : Γ(X, ⊤)) :
   intro x hx
   obtain ⟨V, hxV⟩ := Opens.mem_iSup.mp hx
   have key : (ConcreteCategory.hom (X.presheaf.map
-        (homOfLE (le_iSup _ V) : V.1 ⟶ vanishingOpen X s).op))
+        (homOfLE (le_iSup _ V) : V.val ⟶ vanishingOpen X s).op))
       ((ConcreteCategory.hom (X.presheaf.map
         (homOfLE le_top : vanishingOpen X s ⟶ ⊤).op)) s) = 0 := by
     rw [← ConcreteCategory.comp_apply, ← Functor.map_comp, ← op_comp]
-    exact V.2
-  exact ⟨V.1, le_iSup _ V, hxV, key.trans (map_zero _).symm⟩
+    exact V.property
+  exact ⟨V.val, le_iSup _ V, hxV, key.trans (map_zero _).symm⟩
 
 /-- A point at which the germ of a global function is zero lies in the open on which the
 function vanishes: the germ of a section of a presheaf is zero only if the section restricts to
@@ -116,7 +116,7 @@ theorem mem_vanishingOpen (X : Scheme.{u}) (s : Γ(X, ⊤)) {x : X}
     have hiU : (homOfLE le_top : W ⟶ ⊤) = iU := Subsingleton.elim _ _
     rw [hiU, e, map_zero]
   exact le_iSup (fun V : {V : X.Opens //
-    (ConcreteCategory.hom (X.presheaf.map (homOfLE le_top : V ⟶ ⊤).op)) s = 0} => V.1)
+    (ConcreteCategory.hom (X.presheaf.map (homOfLE le_top : V ⟶ ⊤).op)) s = 0} => V.val)
     ⟨W, hW⟩ hxW
 
 /-! ### Vanishing at the generic points -/

@@ -107,6 +107,8 @@ theorem pullback_compatibility_of_adjoint (φ : (Scheme.Modules.pullback t).obj 
   let adj₁ := (Scheme.Modules.pullbackPushforwardAdjunction i').comp
     (Scheme.Modules.pullbackPushforwardAdjunction t)
   let adj₂ := Scheme.Modules.pullbackPushforwardAdjunction (t ≫ i')
+  have : Epi ((Scheme.Modules.pullbackComp t i').inv.app F) :=
+    inferInstanceAs (Epi ((Scheme.Modules.pullbackComp t i').app F).inv)
   rw [← cancel_epi ((Scheme.Modules.pullbackComp t i').inv.app F), ← Category.assoc,
     ← NatTrans.comp_app, Iso.inv_hom_id, NatTrans.id_app, Category.id_comp]
   apply (adj₂.homEquiv _ _).injective
@@ -379,18 +381,18 @@ theorem exists_algebraization_of_open (W : S.X.left.Opens)
     isProperOver_image (W.ι ≫ S.X.hom) S.X.hom W.ι rfl Z hprop
   have hZ'W : (Z' : Set S.X.left) ⊆ W := by
     rintro _ ⟨x, -, rfl⟩
-    exact x.2
+    exact x.property
   have hsuppG : W.ι.base '' SheafOfModules.supp G' ⊆ Z' := by
     rw [← hZ]
     exact subset_rfl
   have hFfp : F.IsFinitePresentation :=
-    isFinitePresentation_pushforward_ι_of_supp_subset W G' Z' Z'.2 hZ'W hsuppG
+    isFinitePresentation_pushforward_ι_of_supp_subset W G' Z' Z'.isClosed' hZ'W hsuppG
   obtain ⟨_, _⟩ :=
     Stacks.AlgebraicGeometry.CoherentTFAE.isQuasicoherent_isFiniteType_of_isFinitePresentation F
       hFfp
   have hFprop : IsProperOver S.X.hom ⟨SheafOfModules.supp F, SheafOfModules.isClosed_supp F⟩ :=
     isProperOver_of_le S.X.hom
-      (Stacks.Algebraization.supp_pushforward_subset_of_isClosed W Z' Z'.2 G' hsuppG) hZ'p
+      (Stacks.Algebraization.supp_pushforward_subset_of_isClosed W Z' Z'.isClosed' G' hsuppG) hZ'p
   obtain ⟨e, he⟩ := S.exists_pullback_iso_pushforward_of_isIso_adjoint W hW G d hd hiso
   exact ⟨F, hFfp, S.isFlatOver_of_forall_pullback_iso F hFprop e,
     ⟨⟨SheafOfModules.supp F, SheafOfModules.isClosed_supp F⟩, rfl, hFprop⟩, e, he⟩

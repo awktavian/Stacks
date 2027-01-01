@@ -135,10 +135,6 @@ namespace AlgebraicGeometry.Space
 variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
   {T₁ T₂ : BigFppfOver B S hS} (h : T₁ ⟶ T₂)
 
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  CategoryTheory.Sheaf.hasSheafifyAddCommGrpCat
-  CategoryTheory.Sheaf.wEqualsLocallyBijectiveAddCommGrpCat
-
 /-- `H⁻¹` of the cotangent complex of a morphism of represented algebraic spaces is `H⁻¹` of
 `ε^*L_{X₀/Y₀} = L_{ε⁻¹𝒪_{X₀}/ε⁻¹f₀⁻¹𝒪_{Y₀}} ⊗ 𝒪_X`. -/
 theorem isZero_homology_negOne_cotangentComplex_representedSpaceMap_iff_baseChanged :

@@ -632,17 +632,17 @@ theorem small_nonzero_summands {I : Type*} (E : I → D) [HasCoproduct E]
   classical
   refine small_of_injective
     (f := fun i : {i : I // ¬ IsZero (E i)} ↦
-      Limits.Sigma.desc (Pi.single i.1 (𝟙 (E i.1))) ≫ Limits.Sigma.ι E i.1) ?_
+      Limits.Sigma.desc (Pi.single i.val (𝟙 (E i.val))) ≫ Limits.Sigma.ι E i.val) ?_
   intro i j hij
   refine Subtype.ext ?_
   by_contra h
-  have hh := congrArg (fun t ↦ Limits.Sigma.ι E i.1 ≫ t ≫
-    Limits.Sigma.desc (Pi.single i.1 (𝟙 (E i.1)))) hij
+  have hh := congrArg (fun t ↦ Limits.Sigma.ι E i.val ≫ t ≫
+    Limits.Sigma.desc (Pi.single i.val (𝟙 (E i.val)))) hij
   exact i.property ((IsZero.iff_id_eq_zero _).2 (by simpa [Category.assoc, h, Ne.symm h] using hh))
 
 /-- **The nonzero summands of a direct sum already form a colimit cofan.** -/
 def nonzeroSummandsIsColimit {I : Type*} (E : I → D) [HasCoproduct E] :
-    IsColimit (Cofan.mk (∐ E) fun i : {i : I // ¬ IsZero (E i)} => Limits.Sigma.ι E i.1) := by
+    IsColimit (Cofan.mk (∐ E) fun i : {i : I // ¬ IsZero (E i)} => Limits.Sigma.ι E i.val) := by
   classical
   refine Cofan.IsColimit.mk _
     (fun c ↦ Limits.Sigma.desc fun i ↦ if hi : ¬ IsZero (E i) then c.inj ⟨i, hi⟩ else 0) ?_ ?_
@@ -735,7 +735,7 @@ theorem exists_finsum_derived
         (PreservesCoproduct.iso DerivedCategory.Q L).hom =
           Limits.Sigma.ι (fun k ↦ DerivedCategory.Q.obj (L k)) i := by
       refine (cancel_mono (PreservesCoproduct.iso DerivedCategory.Q L).inv).1 ?_
-      rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, PreservesCoproduct.inv_hom,
+      rw [Category.assoc, Iso.hom_inv_id, Category.comp_id, PreservesCoproduct.iso_inv,
         Limits.ι_comp_sigmaComparison]
     dsimp only [e, Iso.trans_hom]
     rw [← Category.assoc, hiota]
@@ -791,9 +791,9 @@ theorem isCompactObject_singleFunctor_extensionByZeroUnit
   have hsmall : Small.{u} {i : I // ¬ IsZero (Mfam i)} := small_nonzero_summands Mfam
   refine ⟨injective_cofanMap _ (Limits.Sigma.ι Mfam) (coproductIsCoproduct Mfam), fun f ↦ ?_⟩
   obtain ⟨s, g, hg⟩ := exists_finsum_derived X U n hn hsums
-    {i : I // ¬ IsZero (Mfam i)} (fun i ↦ Mfam i.1) (∐ Mfam)
-    (fun i ↦ Limits.Sigma.ι Mfam i.1) (nonzeroSummandsIsColimit Mfam) f
-  exact ⟨∑ i ∈ s, DirectSum.of _ i.1 (g i), by
+    {i : I // ¬ IsZero (Mfam i)} (fun i ↦ Mfam i.val) (∐ Mfam)
+    (fun i ↦ Limits.Sigma.ι Mfam i.val) (nonzeroSummandsIsColimit Mfam) f
+  exact ⟨∑ i ∈ s, DirectSum.of _ i.val (g i), by
     simpa only [map_sum, DirectSum.toAddMonoid_of, Preadditive.rightComp,
       AddMonoidHom.mk'_apply] using hg⟩
 

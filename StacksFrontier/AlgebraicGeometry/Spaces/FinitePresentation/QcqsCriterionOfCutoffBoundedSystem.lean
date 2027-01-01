@@ -7,7 +7,8 @@ import all StacksFrontier.AlgebraicGeometry.Spaces.FinitePresentation.QcqsCriter
 /-!
 # Stacks 0CP4 for an inverse system bounded by the cutoff
 
-`AlgebraicGeometry.Space.qcqsLimitSquare_of_relativelyLimitPreserving` proves Stacks 0CP4: a
+`AlgebraicGeometry.Space.qcqsLimitSquare_of_relativelyLimitPreserving` proves the implication
+(2) ⇒ (3) of Stacks 0CP4 for size-bounded systems: a
 relatively limit preserving morphism `f : X ⟶ Y` of algebraic spaces over `S` sees the inverse
 limit of a cofiltered system of quasi-compact and quasi-separated algebraic spaces with affine
 transition morphisms as the filtered colimit of its stages, stagewise. It asks the index category
@@ -42,7 +43,7 @@ The elementwise description of the comparison square, its Yoneda transport, the 
 stage and the descent along the atlas are private in
 `StacksFrontier/AlgebraicGeometry/Spaces/FinitePresentation/QcqsCriterion.lean`, which is imported
 with `import all` so that they are used as they stand. Nothing here is registered: Stacks 0CP4 is
-registered on the base.
+registered on `AlgebraicGeometry.Space.isLocallyOfFinitePresentation_tfae_qcqsLimitSquare`.
 
 ## References
 
@@ -310,7 +311,7 @@ theorem exists_stage_eq_of_relativelyLimitPreserving_of_isCutoffBoundedSystem
   obtain ⟨e, he⟩ : ∃ e : c.pt ≅ limit D, ∀ m : I, e.hom ≫ limit.π D m = c.π.app m :=
     ⟨hc.conePointUniqueUpToIso (limit.isLimit D), fun m => by simp⟩
   have hx' : limit.π D i₀ ≫ x₁ = limit.π D i₀ ≫ x₂ := by
-    rw [← cancel_epi e.hom, ← Category.assoc, ← Category.assoc, he i₀]
+    rw [← Iso.cancel_iso_hom_left e, ← Category.assoc, ← Category.assoc, he i₀]
     exact hx
   exact colimInj_limit_of_baseChangeSizeBounded B S hS hZ hf hX.isSheaf D hSize hν hHomSize hB
     hD hqc hqs hAffine i₀ x₁ x₂ hx' j g hg

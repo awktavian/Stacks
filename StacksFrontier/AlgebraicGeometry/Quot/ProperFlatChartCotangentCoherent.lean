@@ -25,11 +25,18 @@ this morphism.
 * [Stacks Project, Tag 08JR](https://stacks.math.columbia.edu/tag/08JR)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
+attribute [local instance] AlgebraicGeometry.Space.modelModulesEquiv_functor_additive
+
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory Opposite
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
 
 universe t t' u
 
@@ -41,17 +48,17 @@ variable {B : BigFppfSite.{u}} {S : Scheme.{u}} {hS : B.Contains S}
   {A : Type u} [CommRing A] {toS : Spec (.of A) ⟶ S} {hA : B.Contains (Spec (.of A))}
   (x : CartesianProperFlatSpaces B S hS)
   (hx : (cartesianProperFlatProjection B S hS).obj x = algebraOver A B S hS toS hA)
-  [HasDerivedCategory.{t} (Modules.{u, u} B S hS x.obj.obj.left.1 x.obj.obj.left.2)]
+  [HasDerivedCategory.{t} (Modules.{u, u} B S hS x.obj.obj.left.obj x.obj.obj.left.property)]
   [HasDerivedCategory.{t'} (modelModules x.obj.obj.left)]
 
 /-- If `X → Spec A` is locally of finite type and `A` is Noetherian, then `L_{X/A}` is the image
 of an object of `D^-_{Coh}(𝒪_X)`: one with coherent cohomology sheaves which is bounded above. -/
 theorem exists_isCoherent_homology_isBoundedAbove_cotangentComplexDerived_chartStructureMap
     [IsNoetherianRing A] (hf : IsLocallyOfFiniteType B S hS (chartStructureMap x hx).hom) :
-    ∃ (E : DerivedCategory (Modules.{u, u} B S hS x.obj.obj.left.1 x.obj.obj.left.2))
+    ∃ (E : DerivedCategory (Modules.{u, u} B S hS x.obj.obj.left.obj x.obj.obj.left.property))
       (_ : (modelModulesEquiv B S hS x.obj.obj.left).functor.mapDerivedCategory.obj E ≅
         (modelRingedToposHom (chartStructureMap x hx)).cotangentComplexDerived),
-      (∀ q : ℤ, IsCoherent B S hS x.obj.obj.left.1 x.obj.obj.left.2
+      (∀ q : ℤ, IsCoherent B S hS x.obj.obj.left.obj x.obj.obj.left.property
         ((DerivedCategory.homologyFunctor _ q).obj E)) ∧
         DerivedCategoryB.IsBoundedAbove E := by
   have : IsAffine ((BigFppfOver.toScheme B S hS).obj (algebraOver A B S hS toS hA)) :=

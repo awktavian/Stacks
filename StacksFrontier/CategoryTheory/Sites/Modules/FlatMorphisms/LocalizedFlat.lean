@@ -343,11 +343,12 @@ theorem isFlatMapULift_localizedRingedToposHom_fSharpInverseImage
   -- Abelian sheaves at the site universe are sheafifiable on these three sites, and the maps
   -- sheafification inverts are the locally bijective ones; both are needed to read the unlifted
   -- flatness predicate, which `AlgebraicGeometry.SheafOfModules.IsFlatMapULift` builds internally.
-  have := (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} X.J).1
+  have := (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} X.J).isRightAdjoint
   have := SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u, u, u} X.J
-  have := (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} Y.J).1
+  have := (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} Y.J).isRightAdjoint
   have := SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u, u, u} Y.J
-  have := (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u} (X.J.over (f.u.obj V))).1
+  have := (GrothendieckTopology.hasSheafify_addCommGrpCat.{u, u, u}
+      (X.J.over (f.u.obj V))).isRightAdjoint
   have := SheafOfModules.wEqualsLocallyBijective_addCommGrpCat.{u, u, u} (X.J.over (f.u.obj V))
   have hjU : (X.J.overPullback (Type u) (f.u.obj V)).IsLeftAdjoint :=
     ⟨_, ⟨(X.overMorphismOfTopoi (f.u.obj V)).adj⟩⟩

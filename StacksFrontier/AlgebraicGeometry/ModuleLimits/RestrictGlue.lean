@@ -88,10 +88,6 @@ section
 
 variable {X : Scheme.{u}} {M N : X.Modules}
 
-/-- The image of an open of an open subscheme is contained in that open subscheme. -/
-theorem image_ι_le {W : X.Opens} (V : W.toScheme.Opens) : W.ι ''ᵁ V ≤ W := by
-  simpa using W.ι.image_le_opensRange V
-
 /-- The action, on the sections over an open `U` contained in `W`, of a morphism between the
 restrictions of `M` and `N` to `W`. -/
 noncomputable def restrictHomSection {W : X.Opens}
@@ -185,9 +181,9 @@ theorem restrictFunctor_map_eq_of_restrictHomSection {W : X.Opens}
     χ₁ = χ₂ := by
   refine Scheme.Modules.hom_ext _ _ fun V => ?_
   ext x
-  have key := (restrictHomSection_image χ₁ V (image_ι_le V)
+  have key := (restrictHomSection_image χ₁ V (W.ι_image_le V)
       ((M.restrictAppIso W.ι V).hom x)).symm.trans
-    ((h _ (image_ι_le V) _).trans (restrictHomSection_image χ₂ V (image_ι_le V) _))
+    ((h _ (W.ι_image_le V) _).trans (restrictHomSection_image χ₂ V (W.ι_image_le V) _))
   simp only [Iso.hom_inv_id_apply] at key
   simpa using congrArg (fun z => (N.restrictAppIso W.ι V).inv z) key
 

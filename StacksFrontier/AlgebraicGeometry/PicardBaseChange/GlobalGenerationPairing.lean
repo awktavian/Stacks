@@ -79,8 +79,8 @@ theorem exists_globalSectionsMulNegOne_ne_zero (L : X.Modules)
         X.ringCatSheaf.property L (op ⊤) ((σ.s i).eval (op ⊤)) t).trans (hcon _)
     have hres := Stacks.SheafOfModules.tensorPairing_res ψ hinc ((σ.s i).eval (op ⊤)) t
     rw [htop, map_zero] at hres
-    have hSV : (σ.s i).eval (op V) = (L.val.map hinc.op).hom ((σ.s i).eval (op ⊤)) := by
-      simp [PresheafOfModules.sections.eval]
+    have hSV : (σ.s i).eval (op V) = (L.val.map hinc.op).hom ((σ.s i).eval (op ⊤)) :=
+      (PresheafOfModules.sections_property (σ.s i) hinc.op).symm
     have h0 : tensorPairing ψ V ((σ.s i).eval (op V))
         (((tensorPowerModule L (-1)).val.map hinc.op).hom t) = 0 := hSV ▸ hres.symm
     exact Stacks.SheafOfModules.tensorPairing_left_injective ψ (σ.s i) V hV

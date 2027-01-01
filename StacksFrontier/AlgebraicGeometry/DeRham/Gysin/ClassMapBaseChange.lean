@@ -70,6 +70,10 @@ No `@[stacks]` attribute is attached here.
 * [Stacks Project, Tag 0EX3](https://stacks.math.columbia.edu/tag/0EX3)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits AlgebraicGeometry
@@ -141,12 +145,6 @@ private lemma head_cancel_formal {E : Type*} [Category E] {A B C₀ C₁ D₀ : 
     i.inv ≫ i.hom ≫ x ≫ m₁ ≫ m₂ ≫ y = x ≫ y := by
   rw [reassoc_of% hm, Iso.inv_hom_id_assoc]
 
-/-- Cancelling an isomorphism at the tail of a composite, at an abstract category. -/
-private lemma tail_cancel_formal {E : Type*} [Category E] {A₀ A₁ A₂ A₃ A₄ A₅ A₆ : E}
-    (a : A₀ ⟶ A₁) (b : A₁ ⟶ A₂) (c : A₂ ⟶ A₃) (d : A₃ ⟶ A₄) (e : A₄ ⟶ A₅) (i : A₆ ≅ A₅) :
-    a ≫ b ≫ c ≫ (d ≫ e ≫ i.inv) ≫ i.hom = a ≫ b ≫ c ≫ d ≫ e := by
-  simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
-
 /-- `Stacks.RepresentativeHomology.classOfRepresentative` at the representative `Qh(P) ≅ Q(P) ≅ K`
 given by an isomorphism `φ : Q(P) ⟶ K`: it is the identification of `Hᵃ(P)` with `Hᵃ(Q P)`
 followed by `Hᵃ(φ)`. -/
@@ -174,11 +172,7 @@ theorem comparisonOfRepresentative_quotientCompQhIso (G : C ⥤ D) [G.Additive]
       (homologyFunctor D a).map (L.map (asIso φ).inv ≫ L.map ((quotientCompQhIso C).inv.app P) ≫
           cmp P ≫ (quotientCompQhIso D).hom.app ((G.mapHomologicalComplex _).obj P)) ≫
         (homologyFunctorFactors D a).hom.app ((G.mapHomologicalComplex _).obj P) := by
-  simp only [comparisonOfRepresentative, homologyFunctorFactorsh_hom_app_quotient_obj,
-    Iso.trans_inv, Iso.app_inv, Functor.map_comp, Category.assoc]
-  exact tail_cancel_formal _ _ _ _ _
-    ((HomotopyCategory.homologyFunctorFactors D (ComplexShape.up ℤ) a).app
-      ((G.mapHomologicalComplex (ComplexShape.up ℤ)).obj P))
+  simp [comparisonOfRepresentative, homologyFunctorFactorsh_hom_app_quotient_obj]
 
 end Representative
 
@@ -198,12 +192,12 @@ fraction to the fraction of the pulled-back equations.  This is
 extensions. -/
 theorem pullback_fracTermTop_comp_extendBaseChange_f :
     (Scheme.Modules.pullback g).map (fracTermTop f F ≫ ((cplx f F).extendXIso
-        ComplexShape.embeddingUpNat (Stacks.Perfect.SupportedFraction.embeddingUpNat_f c)).inv) ≫
+        ComplexShape.embeddingUpNat (ComplexShape.embeddingUpNat_f c)).inv) ≫
       (extendBaseChange g f F).f (c : ℤ) =
     fracTermTop (fun j => g.appTop (f j)) ((Scheme.Modules.pullback g).obj F) ≫
       ((cplx (fun j => g.appTop (f j)) ((Scheme.Modules.pullback g).obj F)).extendXIso
-        ComplexShape.embeddingUpNat (Stacks.Perfect.SupportedFraction.embeddingUpNat_f c)).inv := by
-  have hc := Stacks.Perfect.SupportedFraction.embeddingUpNat_f c
+        ComplexShape.embeddingUpNat (ComplexShape.embeddingUpNat_f c)).inv := by
+  have hc := ComplexShape.embeddingUpNat_f c
   have hinv : (Scheme.Modules.pullback g).map
         ((cplx f F).extendXIso ComplexShape.embeddingUpNat hc).inv =
       ((((Scheme.Modules.pullback g).mapHomologicalComplex (ComplexShape.up ℕ)).obj
@@ -243,13 +237,13 @@ fraction of the pulled-back equations. -/
 theorem pullback_classMap_comp_mapHomology_comp_homologyMap :
     (Scheme.Modules.pullback g).map (classMap f F ≫
         ((cplx f F).extendHomologyIso ComplexShape.embeddingUpNat
-          (Stacks.Perfect.SupportedFraction.embeddingUpNat_f c)).inv) ≫
+          (ComplexShape.embeddingUpNat_f c)).inv) ≫
       Stacks.MapHomologyCycles.mapHomology (Scheme.Modules.pullback g)
         ((cplx f F).extend ComplexShape.embeddingUpNat) (c : ℤ) ≫
       HomologicalComplex.homologyMap (extendBaseChange g f F) (c : ℤ) =
     classMap (fun j => g.appTop (f j)) ((Scheme.Modules.pullback g).obj F) ≫
       ((cplx (fun j => g.appTop (f j)) ((Scheme.Modules.pullback g).obj F)).extendHomologyIso
-        ComplexShape.embeddingUpNat (Stacks.Perfect.SupportedFraction.embeddingUpNat_f c)).inv := by
+        ComplexShape.embeddingUpNat (ComplexShape.embeddingUpNat_f c)).inv := by
   have : PreservesColimitsOfSize.{0, 0} (Scheme.Modules.pullback g) :=
     (Scheme.Modules.pullbackPushforwardAdjunction g).leftAdjoint_preservesColimits
   rw [← classExtendHomology, ← classExtendHomology, classExtendHomology_eq,

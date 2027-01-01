@@ -313,7 +313,7 @@ variable (X : AlgebraicSpaces B S hS)
 morphism of charts.**  The complement of the support of
 `AlgebraicGeometry.Space.idealSheafDataOfChart` at the smaller chart is the preimage of the one
 at the larger chart. -/
-theorem support_compl_idealSheafDataOfChart {A A' : SmallEtale B S hS X.1} (m : A' ⟶ A) :
+theorem support_compl_idealSheafDataOfChart {A A' : SmallEtale B S hS X.obj} (m : A' ⟶ A) :
     ((idealSheafDataOfChart B S hS X I hI A').support.compl : (chartScheme A').Opens) =
       chartSchemeMap m ⁻¹ᵁ
         ((idealSheafDataOfChart B S hS X I hI A).support.compl : (chartScheme A).Opens) := by
@@ -322,7 +322,7 @@ theorem support_compl_idealSheafDataOfChart {A A' : SmallEtale B S hS X.1} (m : 
 
 /-- **A Zariski open of a chart's scheme off the support of the chartwise sheaf of ideals lies
 over the complement of the support at any larger chart.** -/
-theorem le_preimage_support_compl_idealSheafDataOfChart {A A' : SmallEtale B S hS X.1}
+theorem le_preimage_support_compl_idealSheafDataOfChart {A A' : SmallEtale B S hS X.obj}
     (m : A' ⟶ A) {U : (chartScheme A').Opens}
     (hU : U ≤ ((idealSheafDataOfChart B S hS X I hI A').support.compl :
       (chartScheme A').Opens)) :

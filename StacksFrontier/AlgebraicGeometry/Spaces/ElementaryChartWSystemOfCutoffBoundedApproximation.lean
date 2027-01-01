@@ -128,9 +128,9 @@ theorem map_eq_map_of_preorder {a b : Iᵒᵖ} (x x' : a ⟶ b) : D.map x = D.ma
 preorder, an index `i₀` and `y : Y₀ ⟶ D i₀`, the system `j ↦ D_j ×_{D_{i₀}} Y₀` over the tail
 `j ≥ i₀`, with the transition morphisms induced by those of `D`. -/
 abbrev tailBaseChange : {j : I // i₀ ≤ j}ᵒᵖ ⥤ C where
-  obj j := pullback (D.map (homOfLE j.unop.2).op) y
+  obj j := pullback (D.map (homOfLE j.unop.property).op) y
   map {a b} g := pullback.lift
-    (pullback.fst _ _ ≫ D.map (homOfLE (show b.unop.1 ≤ a.unop.1 from leOfHom g.unop)).op)
+    (pullback.fst _ _ ≫ D.map (homOfLE (show b.unop.val ≤ a.unop.val from leOfHom g.unop)).op)
     (pullback.snd _ _) (by
       rw [Category.assoc, ← D.map_comp, ← pullback.condition]
       exact congrArg (pullback.fst _ _ ≫ ·) (map_eq_map_of_preorder D _ _))
@@ -147,15 +147,15 @@ abbrev tailBaseChange : {j : I // i₀ ≤ j}ᵒᵖ ⥤ C where
 /-- The transition morphisms of the base changes over a tail commute with the second
 projections to `Y₀`. -/
 theorem tailBaseChange_map_snd {a b : {j : I // i₀ ≤ j}ᵒᵖ} (g : a ⟶ b) :
-    (tailBaseChange D i₀ y).map g ≫ pullback.snd (D.map (homOfLE b.unop.2).op) y =
-      pullback.snd (D.map (homOfLE a.unop.2).op) y :=
+    (tailBaseChange D i₀ y).map g ≫ pullback.snd (D.map (homOfLE b.unop.property).op) y =
+      pullback.snd (D.map (homOfLE a.unop.property).op) y :=
   pullback.lift_snd _ _ _
 
 /-- The transition morphisms of the base changes over a tail lie over those of `D`. -/
 theorem tailBaseChange_map_fst {a b : {j : I // i₀ ≤ j}ᵒᵖ} (g : a ⟶ b) :
-    (tailBaseChange D i₀ y).map g ≫ pullback.fst (D.map (homOfLE b.unop.2).op) y =
-      pullback.fst (D.map (homOfLE a.unop.2).op) y ≫
-        D.map (homOfLE (show b.unop.1 ≤ a.unop.1 from leOfHom g.unop)).op :=
+    (tailBaseChange D i₀ y).map g ≫ pullback.fst (D.map (homOfLE b.unop.property).op) y =
+      pullback.fst (D.map (homOfLE a.unop.property).op) y ≫
+        D.map (homOfLE (show b.unop.val ≤ a.unop.val from leOfHom g.unop)).op :=
   pullback.lift_fst _ _ _
 
 /-- The first projections `D_j ×_{D_{i₀}} Y₀ ⟶ D_j`. -/
@@ -167,20 +167,20 @@ abbrev tailBaseChangeFst : tailBaseChange D i₀ y ⟶ (tailInclusion i₀).op �
 theorem isPullback_tailBaseChange_map {a b : {j : I // i₀ ≤ j}ᵒᵖ} (g : a ⟶ b) :
     IsPullback ((tailBaseChange D i₀ y).map g) ((tailBaseChangeFst D i₀ y).app a)
       ((tailBaseChangeFst D i₀ y).app b)
-      (D.map (homOfLE (show b.unop.1 ≤ a.unop.1 from leOfHom g.unop)).op) := by
-  have h2 : D.map (homOfLE (show b.unop.1 ≤ a.unop.1 from leOfHom g.unop)).op ≫
-      D.map (homOfLE b.unop.2).op = D.map (homOfLE a.unop.2).op := by
+      (D.map (homOfLE (show b.unop.val ≤ a.unop.val from leOfHom g.unop)).op) := by
+  have h2 : D.map (homOfLE (show b.unop.val ≤ a.unop.val from leOfHom g.unop)).op ≫
+      D.map (homOfLE b.unop.property).op = D.map (homOfLE a.unop.property).op := by
     rw [← D.map_comp]
     exact map_eq_map_of_preorder D _ _
   have s : IsPullback
-      ((tailBaseChange D i₀ y).map g ≫ pullback.snd (D.map (homOfLE b.unop.2).op) y)
-      (pullback.fst (D.map (homOfLE a.unop.2).op) y) y
-      (D.map (homOfLE (show b.unop.1 ≤ a.unop.1 from leOfHom g.unop)).op ≫
-        D.map (homOfLE b.unop.2).op) := by
+      ((tailBaseChange D i₀ y).map g ≫ pullback.snd (D.map (homOfLE b.unop.property).op) y)
+      (pullback.fst (D.map (homOfLE a.unop.property).op) y) y
+      (D.map (homOfLE (show b.unop.val ≤ a.unop.val from leOfHom g.unop)).op ≫
+        D.map (homOfLE b.unop.property).op) := by
     rw [tailBaseChange_map_snd, h2]
-    exact (IsPullback.of_hasPullback (D.map (homOfLE a.unop.2).op) y).flip
+    exact (IsPullback.of_hasPullback (D.map (homOfLE a.unop.property).op) y).flip
   exact IsPullback.of_right s (tailBaseChange_map_fst D i₀ y g)
-    (IsPullback.of_hasPullback (D.map (homOfLE b.unop.2).op) y).flip
+    (IsPullback.of_hasPullback (D.map (homOfLE b.unop.property).op) y).flip
 
 variable {D i₀ y}
 
@@ -189,7 +189,7 @@ point and one into `Y₀` agreeing over the stage `i₀`. -/
 abbrev tailBaseChangeLift (c : Cone D) {P : C} (m : P ⟶ c.pt) (q : P ⟶ Y₀)
     (h : q ≫ y = m ≫ c.π.app (op i₀)) :
     (Functor.const _).obj P ⟶ tailBaseChange D i₀ y where
-  app j := pullback.lift (m ≫ c.π.app (op j.unop.1)) q (by rw [Category.assoc, c.w, h])
+  app j := pullback.lift (m ≫ c.π.app (op j.unop.val)) q (by rw [Category.assoc, c.w, h])
   naturality a b g := pullback.hom_ext (by
       simp only [Functor.const_obj_map, Category.assoc, pullback.lift_fst,
         pullback.lift_fst_assoc]
@@ -202,16 +202,16 @@ abbrev tailBaseChangeLift (c : Cone D) {P : C} (m : P ⟶ c.pt) (q : P ⟶ Y₀)
 theorem isPullback_tailBaseChangeLift (c : Cone D) {P : C} (m : P ⟶ c.pt) (q : P ⟶ Y₀)
     (hpb : IsPullback q m y (c.π.app (op i₀))) (j : {j : I // i₀ ≤ j}ᵒᵖ) :
     IsPullback ((tailBaseChangeLift c m q hpb.w).app j) m ((tailBaseChangeFst D i₀ y).app j)
-      (c.π.app (op j.unop.1)) := by
+      (c.π.app (op j.unop.val)) := by
   have h1 : (tailBaseChangeLift c m q hpb.w).app j ≫
-      pullback.snd (D.map (homOfLE j.unop.2).op) y = q := pullback.lift_snd _ _ _
+      pullback.snd (D.map (homOfLE j.unop.property).op) y = q := pullback.lift_snd _ _ _
   have s : IsPullback ((tailBaseChangeLift c m q hpb.w).app j ≫
-      pullback.snd (D.map (homOfLE j.unop.2).op) y) m y
-      (c.π.app (op j.unop.1) ≫ D.map (homOfLE j.unop.2).op) := by
+      pullback.snd (D.map (homOfLE j.unop.property).op) y) m y
+      (c.π.app (op j.unop.val) ≫ D.map (homOfLE j.unop.property).op) := by
     rw [h1, c.w]
     exact hpb
   exact IsPullback.of_right s (pullback.lift_fst _ _ _)
-    (IsPullback.of_hasPullback (D.map (homOfLE j.unop.2).op) y).flip
+    (IsPullback.of_hasPullback (D.map (homOfLE j.unop.property).op) y).flip
 
 end TailBaseChange
 
@@ -442,10 +442,11 @@ theorem hasCutoffBoundedWSystems : HasCutoffBoundedWSystems B hZ := by
     isAbsolutelyQuasiSeparated_pullback B _ hZ hZ _ _ (A₀.isAlgebraicSpace _) hY₀
       (A₀.isAlgebraicSpace _) (A₀.isAbsolutelyQuasiSeparated _) hY₀qs
   have hEfp : ∀ a : A₁.Iᵒᵖ, IsFinitePresentation B _ hZ (pE₁.app a) := fun a =>
-    isFinitePresentation_of_arrowIso B _ hZ (pullback.snd Y₀.hom (D.map (homOfLE a.unop.2).op))
-      (pullback.fst (D.map (homOfLE a.unop.2).op) Y₀.hom) (pullbackSymmetry _ _).hom (𝟙 _)
+    isFinitePresentation_of_arrowIso B _ hZ (pullback.snd Y₀.hom
+        (D.map (homOfLE a.unop.property).op))
+      (pullback.fst (D.map (homOfLE a.unop.property).op) Y₀.hom) (pullbackSymmetry _ _).hom (𝟙 _)
       (by rw [Category.comp_id]; exact pullbackSymmetry_hom_comp_fst _ _)
-      (isFinitePresentation_pullback_snd B _ hZ Y₀.hom (D.map (homOfLE a.unop.2).op) hY₀
+      (isFinitePresentation_pullback_snd B _ hZ Y₀.hom (D.map (homOfLE a.unop.property).op) hY₀
         (A₀.isAlgebraicSpace _) (A₀.isAlgebraicSpace _) hY₀fp)
   have hEqc : ∀ a : A₁.Iᵒᵖ, IsQuasiCompactSpace B _ hZ (E₁.obj a) := fun a =>
     isQuasiCompactSpace_of_isFinitePresentation B _ hZ (pE₁.app a) (A₀.isAlgebraicSpace _)
@@ -477,10 +478,11 @@ theorem hasCutoffBoundedWSystems : HasCutoffBoundedWSystems B hZ := by
   have : (E₁.obj (op i₂)).IsRepresentable := hi₂
   obtain ⟨WS⟩ := nonempty_wSystem_of_isRepresentable C A₂ hA₂ ((tailInclusion i₃).op ⋙ E₁)
     (Functor.whiskerLeft (tailInclusion i₃).op pE₁) (Functor.whiskerLeft (tailInclusion i₃).op wE₁)
-    (fun a => isRepresentable_of_isAffineHom B _ hZ (E₁.map (homOfLE (h₂₃.trans a.unop.2)).op)
+    (fun a =>
+        isRepresentable_of_isAffineHom B _ hZ (E₁.map (homOfLE (h₂₃.trans a.unop.property)).op)
       (hEalg _) (hEalg _) (hEaff _))
     (fun a => isEtale_of_isPullback_of_isAlgebraicSpace B _ hZ
-      (hmap₁ (homOfLE (h₁₃.trans a.unop.2)).op).flip (hEalg _) (A₀.isAlgebraicSpace _)
+      (hmap₁ (homOfLE (h₁₃.trans a.unop.property)).op).flip (hEalg _) (A₀.isAlgebraicSpace _)
       (hEalg _) (A₀.isAlgebraicSpace _) hfst₁)
     (fun _ _ g => hmap₁ _) (fun a => hw₁ _) (fun a => hEqc _)
   exact ⟨A₂, hA₂, ⟨WS⟩⟩
@@ -620,7 +622,7 @@ theorem exists_descentSituation_arrow_isCutoffBoundedSystem
         (f' : X' ⟶ representedAlgebraicSpace B _ hZ U), IsProper B _ hZ f'.hom →
       ∃ (I : Type u) (_ : Preorder I) (_ : IsDirected I (· ≤ ·))
         (DX DY : DescentSituation B (⊤_ Scheme.{u}) hZ hZ I) (φ : DX.system ⟶ DY.system)
-        (eX : DX.limitCone.pt ≅ X'.1) (eY : DY.limitCone.pt ≅ yoneda.obj U),
+        (eX : DX.limitCone.pt ≅ X'.obj) (eY : DY.limitCone.pt ≅ yoneda.obj U),
         (∀ i : I, DX.limitCone.π.app (op i) ≫ φ.app (op i) =
           eX.hom ≫ f'.hom ≫ eY.inv ≫ DY.limitCone.π.app (op i)) ∧
         (∀ i : I, IsProper B _ hZ (φ.app (op i)) ∧ IsFinitePresentation B _ hZ (φ.app (op i))) ∧

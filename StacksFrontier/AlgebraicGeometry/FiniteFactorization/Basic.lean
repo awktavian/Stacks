@@ -147,7 +147,7 @@ comparison functors are mutually inverse and every coherence is a proof of a pro
 noncomputable def opIciEquivOver {P : Type v} [Preorder P] (i : Pᵒᵖ) :
     {a : P // i.unop ≤ a}ᵒᵖ ≌ Over i where
   functor :=
-    { obj a := Over.mk (homOfLE a.unop.2).op
+    { obj a := Over.mk (homOfLE a.unop.property).op
       map f := Over.homMk (homOfLE (leOfHom f.unop)).op (Subsingleton.elim _ _)
       map_id _ := Over.OverMorphism.ext (Subsingleton.elim _ _)
       map_comp _ _ := Over.OverMorphism.ext (Subsingleton.elim _ _) }
@@ -212,8 +212,8 @@ theorem exists_isOpenImmersion_isFinite_finitePresentation_factorization
   have : Nonempty J := ⟨⟨i.unop, le_rfl⟩⟩
   have : IsDirected J (· ≤ ·) :=
     ⟨fun a b => by
-      obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.1 b.1
-      exact ⟨⟨k, a.2.trans hak⟩, hak, hbk⟩⟩
+      obtain ⟨k, hak, hbk⟩ := directed_of (· ≤ ·) a.val b.val
+      exact ⟨⟨k, a.property.trans hak⟩, hak, hbk⟩⟩
   let e : Jᵒᵖ ≌ Over i := opIciEquivOver i
   let D' : Jᵒᵖ ⥤ Scheme.{u} := e.functor ⋙ preimageDiagram L.diagram i V
   let tOver : preimageDiagram L.diagram i V ⟶ (Functor.const (Over i)).obj S :=

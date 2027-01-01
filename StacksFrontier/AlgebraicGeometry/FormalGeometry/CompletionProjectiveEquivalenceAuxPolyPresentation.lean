@@ -157,9 +157,9 @@ same term: both are `SheafOfModules.sheafifiedSymmetricAlgebra` of the free shea
 `ι`, the second through the abbreviation `Stacks.SymGraded.freeModule`. -/
 public theorem isNoetherianRing_total_polyAlgebra {X : Scheme.{u}} [IsLocallyNoetherian X]
     (ι : Type u) [Finite ι] (U : X.affineOpens) :
-    IsNoetherianRing ((polyAlgebra X ι).toPresheafGradedAlgebra.Total (op U.1)) := by
+    IsNoetherianRing ((polyAlgebra X ι).toPresheafGradedAlgebra.Total (op U.val)) := by
   have := IsLocallyNoetherian.component_noetherian (X := X) U
-  exact Stacks.SymmetricFree.isNoetherianRing_total_symmetricAlgebraFree (ι := ι) U.2
+  exact Stacks.SymmetricFree.isNoetherianRing_total_symmetricAlgebraFree (ι := ι) U.property
 
 /-- **Every homogeneous piece of `𝒪_X[x_i : i ∈ ι]` is free of finite rank**, for a finite family
 of variables. In degree `n ≥ 0` the basis is the set of degree-`n` monomials, which is finite by

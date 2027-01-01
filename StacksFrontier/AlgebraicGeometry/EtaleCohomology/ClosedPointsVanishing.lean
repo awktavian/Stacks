@@ -156,9 +156,9 @@ private theorem henselian_atPrime_of_isMaximal {R : Type u} [CommRing R]
   let : IsLocalRing L := Localization.AtPrime.isLocalRing p.asIdeal
   have hprime : ∀ q : PrimeSpectrum L, q.asIdeal = IsLocalRing.maximalIdeal L := by
     intro q
-    let qR := IsLocalization.AtPrime.orderIsoOfPrime L p.asIdeal ⟨q.asIdeal, q.2⟩
-    have hqeq : qR.1 = p.asIdeal :=
-      (hall ⟨qR.1, qR.2.1⟩).eq_of_le (hall p).ne_top qR.2.2
+    let qR := IsLocalization.AtPrime.orderIsoOfPrime L p.asIdeal ⟨q.asIdeal, q.isPrime⟩
+    have hqeq : qR.val = p.asIdeal :=
+      (hall ⟨qR.val, qR.property.1⟩).eq_of_le (hall p).ne_top qR.property.2
     exact (Localization.AtPrime.eq_maximalIdeal_iff_under_eq (I := p.asIdeal)).1 hqeq
   have : Ring.KrullDimLE 0 L := Ring.krullDimLE_zero_iff.mpr <| by
     intro I hI

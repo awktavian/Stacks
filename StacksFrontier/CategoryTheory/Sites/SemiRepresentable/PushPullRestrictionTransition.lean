@@ -374,39 +374,39 @@ theorem pushPullProductIso_mate (M : FormalCoproduct.{u} C) (X : Sheaf J (Type u
           ((pushPullProductIso J M (componentwiseTopology J M) rfl).hom.app X) ≫
         (componentLocalizationAdjunction J M).counit.app
           ((Functor.pi' fun i : M.I => localizationPullback (M.obj i) J).obj X) =
-      (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map
+      (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map
         (((componentOverForget M).sheafAdjunctionCocontinuous (Type u)
             (componentwiseTopology J M) J).counit.app
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
             (componentwiseTopology J M) J).obj X)) := by
-  change (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map
+  change (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map
         (((componentOverForget M).sheafPushforwardContinuous (Type u)
           (componentwiseTopology J M) J).map
           ((pushPullProductIso J M (componentwiseTopology J M) rfl).hom.app X)) ≫
       (componentLocalizationAdjunction J M).counit.app
-        ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+        ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
             (componentwiseTopology J M) J).obj X)) = _
-  have hkey : (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map
+  have hkey : (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
               (componentwiseTopology J M) J).map
             ((componentPushforwardSliceIso J M).inv.app
-              ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+              ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
                 (((componentOverForget M).sheafPushforwardContinuous (Type u)
                   (componentwiseTopology J M) J).obj X)))) ≫
         (componentLocalizationAdjunction J M).counit.app
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
             (((componentOverForget M).sheafPushforwardContinuous (Type u)
               (componentwiseTopology J M) J).obj X)) =
-      (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map
+      (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map
           (((componentOverForget M).sheafAdjunctionCocontinuous (Type u)
               (componentwiseTopology J M) J).counit.app
-            ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.inverse.obj
-              ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+            ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.inverse.obj
+              ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
                 (((componentOverForget M).sheafPushforwardContinuous (Type u)
                   (componentwiseTopology J M) J).obj X)))) ≫
-        (formalCoproductSliceSheavesEquivalence J M (Type u)).1.counit.app
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+        (formalCoproductSliceSheavesEquivalence J M (Type u)).val.counit.app
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
             (((componentOverForget M).sheafPushforwardContinuous (Type u)
               (componentwiseTopology J M) J).obj X)) :=
     componentPushforwardSliceIso_inv_app_counit J M _
@@ -414,58 +414,58 @@ theorem pushPullProductIso_mate (M : FormalCoproduct.{u} C) (X : Sheaf J (Type u
             (componentwiseTopology J M) J).map
           (((componentOverForget M).sheafPushforwardCocontinuous (Type u)
               (componentwiseTopology J M) J).map
-            ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.unitIso.hom.app
+            ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.unitIso.hom.app
               (((componentOverForget M).sheafPushforwardContinuous (Type u)
                 (componentwiseTopology J M) J).obj X))) ≫
         ((componentOverForget M).sheafAdjunctionCocontinuous (Type u)
             (componentwiseTopology J M) J).counit.app
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.inverse.obj
-            ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.inverse.obj
+            ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
               (((componentOverForget M).sheafPushforwardContinuous (Type u)
                 (componentwiseTopology J M) J).obj X))) =
       ((componentOverForget M).sheafAdjunctionCocontinuous (Type u)
             (componentwiseTopology J M) J).counit.app
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
             (componentwiseTopology J M) J).obj X) ≫
-        (formalCoproductSliceSheavesEquivalence J M (Type u)).1.unitIso.hom.app
+        (formalCoproductSliceSheavesEquivalence J M (Type u)).val.unitIso.hom.app
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
             (componentwiseTopology J M) J).obj X) :=
     Adjunction.counit_naturality _ _
-  have htri : (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map
-        ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.unitIso.hom.app
+  have htri : (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map
+        ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.unitIso.hom.app
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
             (componentwiseTopology J M) J).obj X)) ≫
-      (formalCoproductSliceSheavesEquivalence J M (Type u)).1.counit.app
-        ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.obj
+      (formalCoproductSliceSheavesEquivalence J M (Type u)).val.counit.app
+        ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.obj
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
             (componentwiseTopology J M) J).obj X)) = 𝟙 _ :=
-    (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor_unit_comp _
+    (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor_unit_comp _
   calc _ = _ :=
-        congrArg (fun m => (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map
+        congrArg (fun m => (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map
             (((componentOverForget M).sheafPushforwardContinuous (Type u)
               (componentwiseTopology J M) J).map m) ≫ _)
           (pushPullProductIso_hom_app J M X)
     _ = _ :=
         congrArg
-          (fun m => (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map m ≫ _)
+          (fun m => (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map m ≫ _)
           (((componentOverForget M).sheafPushforwardContinuous (Type u)
             (componentwiseTopology J M) J).map_comp _ _)
     _ = _ :=
         congrArg (· ≫ _)
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map_comp _ _)
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map_comp _ _)
     _ = _ := Category.assoc _ _ _
     _ = _ := congrArg (_ ≫ ·) hkey
     _ = _ := (Category.assoc _ _ _).symm
     _ = _ :=
         congrArg (· ≫ _)
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map_comp _ _).symm
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map_comp _ _).symm
     _ = _ :=
         congrArg
-          (fun m => (formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map m ≫ _)
+          (fun m => (formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map m ≫ _)
           hnat
     _ = _ :=
         congrArg (· ≫ _)
-          ((formalCoproductSliceSheavesEquivalence J M (Type u)).1.functor.map_comp _ _)
+          ((formalCoproductSliceSheavesEquivalence J M (Type u)).val.functor.map_comp _ _)
     _ = _ := Category.assoc _ _ _
     _ = _ := congrArg (_ ≫ ·) htri
     _ = _ := Category.comp_id _

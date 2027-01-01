@@ -75,7 +75,7 @@ theorem exists_isAffineOpen_germ_eq {Y : Scheme.{u}} (y : Y) {r : ℕ}
     (hV.primeIdealOf ⟨y, hyV⟩).asIdeal.primeCompl (t i)
   set P : Γ(Y, V) := ∏ i, (d i : Γ(Y, V)) with hP
   have hPcompl : P ∈ (hV.primeIdealOf ⟨y, hyV⟩).asIdeal.primeCompl :=
-    Submonoid.prod_mem _ fun i _ => (d i).2
+    Submonoid.prod_mem _ fun i _ => (d i).property
   have hyP : y ∈ Y.basicOpen P := by
     rw [Y.mem_basicOpen P y hyV, ← halg]
     exact (IsLocalization.AtPrime.isUnit_to_map_iff (Y.presheaf.stalk y) _ P).2 hPcompl
@@ -99,7 +99,7 @@ theorem exists_isAffineOpen_germ_eq {Y : Scheme.{u}} (y : Y) {r : ℕ}
       ↑((hdunit i).unit⁻¹), fun i => ?_⟩
   have hdU : IsUnit (Y.presheaf.germ V y hyV (d i : Γ(Y, V))) := by
     rw [← halg]
-    exact (IsLocalization.AtPrime.isUnit_to_map_iff (Y.presheaf.stalk y) _ _).2 (d i).2
+    exact (IsLocalization.AtPrime.isUnit_to_map_iff (Y.presheaf.stalk y) _ _).2 (d i).property
   refine hdU.mul_right_cancel ?_
   have hspec : t i * Y.presheaf.germ V y hyV (d i : Γ(Y, V))
       = Y.presheaf.germ V y hyV (n i) := by

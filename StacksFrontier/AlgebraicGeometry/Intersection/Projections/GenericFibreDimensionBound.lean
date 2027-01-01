@@ -100,13 +100,14 @@ private lemma topologicalKrullDim_le_of_forall_irreducibleComponents_inter
   rw [topologicalKrullDim_eq_iSup_irreducibleComponents ↥F]
   refine iSup_le fun W => iSup_le fun hW => ?_
   have hirr : IsIrreducible ((Subtype.val : ↥F → X) '' W) :=
-    hW.1.image _ continuous_subtype_val.continuousOn
+    hW.1.image _ continuous_subtypeVal.continuousOn
   obtain ⟨C, hC, hWC⟩ := exists_mem_irreducibleComponents_subset_of_isIrreducible _ hirr
   refine le_trans ?_ (h C hC)
   have hm : Topology.IsInducing
-      (fun w : ↥W => (⟨((w : ↥F) : X), hWC ⟨(w : ↥F), w.2, rfl⟩, (w : ↥F).2⟩ : ↥(C ∩ F))) := by
+      (fun w : ↥W =>
+          (⟨((w : ↥F) : X), hWC ⟨(w : ↥F), w.property, rfl⟩, (w : ↥F).property⟩ : ↥(C ∩ F))) := by
     refine Topology.IsInducing.subtypeVal.of_comp_iff.mp ?_
-    show Topology.IsInducing ((Subtype.val : ↥F → X) ∘ (Subtype.val : ↥W → ↥F))
+    change Topology.IsInducing ((Subtype.val : ↥F → X) ∘ (Subtype.val : ↥W → ↥F))
     exact Topology.IsInducing.subtypeVal.comp Topology.IsInducing.subtypeVal
   exact hm.topologicalKrullDim_le
 
@@ -116,12 +117,12 @@ private lemma topologicalKrullDim_preimage_eq_range_inter {W X : Type*} [Topolog
     [TopologicalSpace X] {g : W → X} (hg : Topology.IsEmbedding g) (A : Set X) :
     topologicalKrullDim (g ⁻¹' A) = topologicalKrullDim (Set.range g ∩ A : Set X) := by
   have hm : Topology.IsEmbedding
-      (fun w : ↥(g ⁻¹' A) => (⟨g w, ⟨w, rfl⟩, w.2⟩ : ↥(Set.range g ∩ A))) := by
+      (fun w : ↥(g ⁻¹' A) => (⟨g w, ⟨w, rfl⟩, w.property⟩ : ↥(Set.range g ∩ A))) := by
     refine Topology.IsEmbedding.subtypeVal.of_comp_iff.mp ?_
-    show Topology.IsEmbedding (g ∘ (Subtype.val : ↥(g ⁻¹' A) → W))
+    change Topology.IsEmbedding (g ∘ (Subtype.val : ↥(g ⁻¹' A) → W))
     exact hg.comp Topology.IsEmbedding.subtypeVal
   have hsurj : Function.Surjective
-      (fun w : ↥(g ⁻¹' A) => (⟨g w, ⟨w, rfl⟩, w.2⟩ : ↥(Set.range g ∩ A))) := by
+      (fun w : ↥(g ⁻¹' A) => (⟨g w, ⟨w, rfl⟩, w.property⟩ : ↥(Set.range g ∩ A))) := by
     rintro ⟨x, ⟨w, rfl⟩, hxA⟩
     exact ⟨⟨w, hxA⟩, rfl⟩
   exact (hm.toHomeomorphOfSurjective hsurj).isHomeomorph.topologicalKrullDim_eq
@@ -235,7 +236,7 @@ public theorem exists_isOpen_forall_topologicalKrullDim_fiber_add_le
       hgen
     obtain ⟨V, hVne, hV⟩ := exists_nonempty_open_fiberDimension_eq f m (genericPoint S)
       (genericPoint_spec S) hm
-    refine ⟨(V : Set S), V.2, hVne, fun p hp => ?_⟩
+    refine ⟨(V : Set S), V.is_open', hVne, fun p hp => ?_⟩
     rw [show topologicalKrullDim (f.fiber p) = (m : WithBot ℕ∞) from hV p hp]
     exact_mod_cast (by omega : m + n ≤ D)
   · -- `f` is not dominant: the fibres over the complement of the closure of its image are empty.

@@ -52,6 +52,10 @@ subcategory inherits. The abelian structure on `QCoh(𝒪_S)` is the instance
 * [Stacks Project, Tag 06VQ](https://stacks.math.columbia.edu/tag/06VQ)
 -/
 
+attribute [local instance] Stacks.Adequate.BigSite.enoughInjectives_sheaf_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.hasSheafify_addCommGrpCat_self
+attribute [local instance] Stacks.Adequate.BigSite.wEqualsLocallyBijective_addCommGrpCat_self
+
 @[expose] public section
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite

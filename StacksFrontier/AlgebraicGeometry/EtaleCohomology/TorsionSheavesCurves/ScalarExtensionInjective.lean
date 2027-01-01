@@ -103,6 +103,9 @@ theorem injective_scalarExtension_of_fg [IsAlgClosed k] {X : Scheme.{u}}
     Algebra.FiniteType.of_surjective (Ideal.Quotient.mkₐ k m) Ideal.Quotient.mk_surjective
   let : IsJacobsonRing A := isJacobsonRing_of_finiteType (A := k) (B := A)
   let : Module.Finite k (A ⧸ m) := finite_of_finite_type_of_isJacobsonRing k (A ⧸ m)
+  -- instance search for `Algebra.IsIntegral k (A ⧸ m)` times out on this pin: give it from
+  -- the `Module.Finite` instance above
+  have := Algebra.IsIntegral.of_finite k (A ⧸ m)
   have hbij : Function.Bijective (algebraMap k (A ⧸ m)) :=
     IsAlgClosed.algebraMap_bijective_of_isIntegral (k := k) (K := A ⧸ m)
   let φ : A →ₐ[k] k := (AlgEquiv.ofBijective (Algebra.ofId k (A ⧸ m)) hbij).symm.toAlgHom.comp

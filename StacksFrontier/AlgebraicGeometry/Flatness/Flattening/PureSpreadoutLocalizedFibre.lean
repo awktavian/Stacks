@@ -94,7 +94,7 @@ theorem IsLocalizedModule.of_comp_of_le {B : Type u} [CommRing B] {T S : Submono
     obtain ⟨c, hc⟩ := IsLocalizedModule.exists_of_eq (S := S) hgf
     have hthis : (c : B) • (a₂ : B) • f n₁ = (c : B) • (a₁ : B) • f n₂ := by
       simpa only [Submonoid.smul_def, map_smul] using congrArg f hc
-    refine ⟨c * ⟨(a₂ : B) * a₁, S.mul_mem (hTS a₂.2) (hTS a₁.2)⟩, ?_⟩
+    refine ⟨c * ⟨(a₂ : B) * a₁, S.mul_mem (hTS a₂.property) (hTS a₁.property)⟩, ?_⟩
     simp only [Submonoid.smul_def, mul_smul]
     rwa [h1, smul_comm (a₂ : B) (a₁ : B), h1]
 
@@ -149,7 +149,7 @@ theorem fibre_smul_mem_of_absorbing {B : Type u} [CommRing B] (S : Submonoid B) 
     rw [mul_smul, mul_smul, hc']
     exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ hz)
   have hmem : (c : B) * (t' : B) * u ∈ S :=
-    S.mul_mem (S.mul_mem (hpow c.2) (hpow t'.2)) hu
+    S.mul_mem (S.mul_mem (hpow c.property) (hpow t'.property)) hu
   rw [Submodule.mem_smul_top_isLocalizedModule_iff (Submonoid.powers s) f]
   exact ⟨s • n, habs _ hmem n key, ⟨s, Submonoid.mem_powers s⟩ * t,
     IsLocalizedModule.mk'_cancel_left f n ⟨s, Submonoid.mem_powers s⟩ t⟩

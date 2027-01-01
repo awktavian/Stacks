@@ -38,11 +38,11 @@ noncomputable def yonedaRelocalizedRepresentableBy
       { toFun := fun g => ⟨⟨g.left ≫ U.hom, Over.homMk g.left rfl⟩, by
           change g.left ≫ U.hom ≫ f = W.hom
           simpa [Category.assoc] using g.w⟩
-        invFun := fun x => Over.homMk x.1.2.left (by
+        invFun := fun x => Over.homMk x.val.2.left (by
           calc
-            x.1.2.left ≫ U.hom ≫ f = x.1.1 ≫ f :=
-              congrArg (fun t => t ≫ f) x.1.2.w
-            _ = W.hom := x.2)
+            x.val.2.left ≫ U.hom ≫ f = x.val.1 ≫ f :=
+              congrArg (fun t => t ≫ f) x.val.2.w
+            _ = W.hom := x.property)
         left_inv := fun g => by ext; rfl
         right_inv := by
           rintro ⟨⟨ψ, g⟩, hψ⟩
@@ -212,6 +212,8 @@ private theorem isQuasiSeparated_yoneda_iff
   let : PreservesLimitsOfShape (Discrete WalkingPair) q :=
     preservesBinaryProducts_of_preservesTerminal_and_pullbacks q
   let : PreservesLimit (pair T T) yoneda := inferInstance
+  let : HasBinaryProducts ((BigFppfOver B Z hZ)ᵒᵖ ⥤ Type u) :=
+    functorCategoryHasLimitsOfShape
   rw [quasiSeparatedSpace_iff_quasiCompact_prod_lift]
   change P.presheaf (diag (yoneda.obj T)) ↔ Q (diag (q.obj T))
   rw [← map_diag_iff yoneda T P.presheaf]

@@ -70,7 +70,7 @@ private lemma factorProjection_natural (n : ℕ) (A : Fin n → Type u)
 
 /-- The unit comparing a module-valued functor with the assembly of its restrictions. -/
 private noncomputable def productRestrictionUnit (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (F : ModuleValuedFunctor.{w, v} (∀ i, A i)) :
+    [∀ i, CommRing (A i)] (F : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i))) :
     F ⟶ (familyToProductFunctor n A).obj (fun i => (restrictModuleFunctor n A i).obj F) where
   app X := ModuleCat.ofHom (X := F.obj X)
     (Y := ((familyToProductFunctor n A).obj (fun i => (restrictModuleFunctor n A i).obj F)).obj X) {
@@ -98,7 +98,7 @@ private noncomputable def productRestrictionUnit (n : ℕ) (A : Fin n → Type u
 
 /-- The restriction unit is natural. -/
 private lemma productRestrictionUnit_natural (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] {F G : ModuleValuedFunctor.{w, v} (∀ i, A i)}
+    [∀ i, CommRing (A i)] {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i))}
     (η : F ⟶ G) (B : CommAlgCat.{max u v} (∀ i, A i)) (x : F.obj (Opposite.op (Opposite.op B)))
     (i : Fin n) :
     (productRestrictionUnit n A G).app _ (η.app _ x) i =
@@ -132,8 +132,7 @@ private lemma productRestrictionUnit_extension_bijective (n : ℕ) (A : Fin n �
       (moduleExtension.{max u v w, v} R M)).app
         (Opposite.op (Opposite.op B))) = e := by
     funext x
-    induction x using TensorProduct.induction_on with
-    | zero => exact (map_zero _).trans (map_zero e).symm
+    induction x using TensorProduct.inductionOn with
     | tmul b m =>
       funext i
       rfl
@@ -145,7 +144,7 @@ private lemma productRestrictionUnit_extension_bijective (n : ℕ) (A : Fin n �
 
 /-- The restriction unit of a source is injective if that of the target is and the map is mono. -/
 private lemma productRestrictionUnit_injective_of_mono (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] {F G : ModuleValuedFunctor.{w, v} (∀ i, A i)}
+    [∀ i, CommRing (A i)] {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i))}
     (f : F ⟶ G) [Mono f] (B : CommAlgCat.{max u v} (∀ i, A i))
     (hG : Function.Injective ((productRestrictionUnit n A G).app (Opposite.op (Opposite.op B)))) :
     Function.Injective ((productRestrictionUnit n A F).app (Opposite.op (Opposite.op B))) := by
@@ -158,7 +157,7 @@ private lemma productRestrictionUnit_injective_of_mono (n : ℕ) (A : Fin n → 
 
 /-- The restriction unit is bijective on a kernel of module extensions. -/
 private lemma productRestrictionUnit_kernel_bijective (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] {F G : ModuleValuedFunctor.{w, v} (∀ i, A i)}
+    [∀ i, CommRing (A i)] {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i))}
     (f : F ⟶ G) (B : CommAlgCat.{max u v} (∀ i, A i))
     (hF : Function.Bijective ((productRestrictionUnit n A F).app (Opposite.op (Opposite.op B))))
     (hG : Function.Injective ((productRestrictionUnit n A G).app (Opposite.op (Opposite.op B)))) :
@@ -174,7 +173,7 @@ private lemma productRestrictionUnit_kernel_bijective (n : ℕ) (A : Fin n → T
       apply hG
       funext i
       rw [productRestrictionUnit_natural, map_zero]
-      show f.app (Xi i) ((productRestrictionUnit n A F).app X z i) = 0
+      change f.app (Xi i) ((productRestrictionUnit n A F).app X z i) = 0
       rw [congrFun hz i]
       exact congrArg (fun q => q.app (Xi i) (y i)) (kernel.condition f)
     obtain ⟨x, hx⟩ := (kernelApp_exact f X z).mp hzero
@@ -187,7 +186,7 @@ private lemma productRestrictionUnit_kernel_bijective (n : ℕ) (A : Fin n → T
 
 /-- Bijectivity of the restriction unit transports along an isomorphism of functors. -/
 private lemma productRestrictionUnit_bijective_of_iso (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] {F G : ModuleValuedFunctor.{w, v} (∀ i, A i)}
+    [∀ i, CommRing (A i)] {F G : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i))}
     (e : F ≅ G) (B : CommAlgCat.{max u v} (∀ i, A i))
     (hG : Function.Bijective ((productRestrictionUnit n A G).app (Opposite.op (Opposite.op B)))) :
     Function.Bijective ((productRestrictionUnit n A F).app (Opposite.op (Opposite.op B))) := by
@@ -203,7 +202,7 @@ private lemma productRestrictionUnit_bijective_of_iso (n : ℕ) (A : Fin n → T
 
 /-- The restriction unit is bijective on an adequate functor. -/
 private lemma productRestrictionUnit_adequate_bijective (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (F : ModuleValuedFunctor.{w, v} (∀ i, A i))
+    [∀ i, CommRing (A i)] (F : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)))
     (hF : IsAdequate (𝟭 _) F) (B : CommAlgCat.{max u v} (∀ i, A i)) :
     Function.Bijective ((productRestrictionUnit n A F).app (Opposite.op (Opposite.op B))) := by
   obtain ⟨M, N, f, ⟨e⟩⟩ := hF
@@ -251,10 +250,7 @@ private noncomputable def factorEvalIso (n : ℕ) (A : Fin n → Type u)
   -- scalar structure of `B` itself.
   have hinv (x : TensorProduct R (B : Type (max u v)) (A i)) :
       f x ⊗ₜ[R] (1 : A i) = x := by
-    induction x using TensorProduct.induction_on with
-    | zero =>
-      change t 0 ⊗ₜ[R] (1 : A i) = 0
-      rw [map_zero, TensorProduct.zero_tmul]
+    induction x using TensorProduct.inductionOn with
     | tmul b a =>
       change t (b ⊗ₜ[R] a) ⊗ₜ[R] (1 : A i) = _
       have he : t (b ⊗ₜ[R] a) = Mul.mul (α := B) b (algebraMap (A i) B a) :=
@@ -292,10 +288,9 @@ private lemma factorEvalIso_natural (n : ℕ) (A : Fin n → Type u)
   apply CommAlgCat.hom_ext
   apply AlgHom.ext
   intro x
-  induction x using TensorProduct.induction_on with
-  | zero => simp
+  induction x using TensorProduct.inductionOn with
   | tmul b a =>
-    show (factorEvalIso n A i C).hom (f.hom b ⊗ₜ[∀ j, A j] a) =
+    change (factorEvalIso n A i C).hom (f.hom b ⊗ₜ[∀ j, A j] a) =
       f.hom ((factorEvalIso n A i B).hom (b ⊗ₜ[∀ j, A j] a))
     exact (factorEvalIso_hom_tmul n A i C (f.hom b) a).trans
       (((congrArg (fun c : C => f.hom b * c) (f.hom.commutes a).symm).trans
@@ -310,7 +305,7 @@ private lemma factorEval_subsingleton (n : ℕ) (A : Fin n → Type u)
     Subsingleton (factorAlg n A ((evalAlgFunctor n A i).obj B) j) := by
   let : Algebra (∀ j, A j) B := Algebra.compHom B (Pi.evalRingHom A i)
   apply subsingleton_of_zero_eq_one
-  show (0 : TensorProduct (∀ j, A j) (B : Type (max u v)) (A j)) =
+  change (0 : TensorProduct (∀ j, A j) (B : Type (max u v)) (A j)) =
     (1 : B) ⊗ₜ[∀ j, A j] (1 : A j)
   have ht := TensorProduct.smul_tmul (R := ∀ j, A j) (Pi.single i (1 : A i)) (1 : B) (1 : A j)
   simp only [Algebra.smul_def] at ht
@@ -335,7 +330,7 @@ private lemma factorEvalIso_hom_piAlgFactorAlgEquiv (n : ℕ) (A : Fin n → Typ
 functor with the `i`-th member of the family: project onto the `i`-th coordinate and transport
 along `AdequateFunctor.factorEvalIso`. -/
 private noncomputable def productRestrictionCounitApp (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
+    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
     (i : Fin n) (X : ((CommAlgCat.{max u v} (A i))ᵒᵖ)ᵒᵖ) :
     ((restrictModuleFunctor n A i).obj ((familyToProductFunctor n A).obj G)).obj X ⟶
       (G i).obj X :=
@@ -355,7 +350,7 @@ private noncomputable def productRestrictionCounitApp (n : ℕ) (A : Fin n → T
 
 /-- `AdequateFunctor.productRestrictionCounitApp` is natural in the algebra. -/
 private lemma productRestrictionCounitApp_naturality (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
+    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
     (i : Fin n) {X Y : ((CommAlgCat.{max u v} (A i))ᵒᵖ)ᵒᵖ} (f : X ⟶ Y) :
     ((restrictModuleFunctor n A i).obj ((familyToProductFunctor n A).obj G)).map f ≫
         (ModuleCat.restrictScalars
@@ -365,7 +360,7 @@ private lemma productRestrictionCounitApp_naturality (n : ℕ) (A : Fin n → Ty
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro x
-  show (G i).map (factorEvalIso n A i Y.unop.unop).hom.op.op
+  change (G i).map (factorEvalIso n A i Y.unop.unop).hom.op.op
     ((G i).map (factorAlgMap n A _ _ ((evalAlgFunctor n A i).map f.unop.unop) i).op.op
       (x i)) =
     (G i).map f ((G i).map (factorEvalIso n A i X.unop.unop).hom.op.op (x i))
@@ -376,7 +371,7 @@ private lemma productRestrictionCounitApp_naturality (n : ℕ) (A : Fin n → Ty
 /-- The counit comparing the `i`-th restriction of an assembled functor with the `i`-th member
 of the family. -/
 private noncomputable def productRestrictionCounitHom (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
+    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
     (i : Fin n) :
     (restrictModuleFunctor n A i).obj ((familyToProductFunctor n A).obj G) ⟶ G i where
   app X := productRestrictionCounitApp n A G i X
@@ -384,7 +379,7 @@ private noncomputable def productRestrictionCounitHom (n : ℕ) (A : Fin n → T
 
 /-- The `i`-th restriction of an assembled functor is the `i`-th member of the family. -/
 private noncomputable def productRestrictionCounitIso (n : ℕ) (A : Fin n → Type u)
-    [∀ i, CommRing (A i)] (G : ∀ i, ModuleValuedFunctor.{w, v} (A i))
+    [∀ i, CommRing (A i)] (G : ∀ i, PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)))
     (i : Fin n) :
     (restrictModuleFunctor n A i).obj ((familyToProductFunctor n A).obj G) ≅ G i := by
   classical
@@ -425,10 +420,10 @@ the product ring. -/
 private noncomputable def adequateAssemblyFunctor (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)] :
     (∀ i : Fin n, ObjectProperty.FullSubcategory
-        (fun F : ModuleValuedFunctor.{w, v} (A i) =>
+        (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) =>
           IsAdequate (𝟭 _) F)) ⥤
     (ObjectProperty.FullSubcategory
-      (fun F : ModuleValuedFunctor.{w, v} (∀ i, A i) =>
+      (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)) =>
         IsAdequate (𝟭 _) F)) where
   obj G := ⟨(familyToProductFunctor n A).obj (fun i => (G i).obj),
     isAdequate_familyToProduct n A _ (fun i => (G i).property)⟩
@@ -492,15 +487,15 @@ the family of functors. -/
 public def ProductEquivalenceSpecification (n : ℕ) (A : Fin n → Type u)
     [∀ i, CommRing (A i)]
     (e : (ObjectProperty.FullSubcategory
-        (fun F : ModuleValuedFunctor.{w, v} (∀ i, A i) =>
+        (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)) =>
           IsAdequate (𝟭 _) F)) ≌
         (∀ i : Fin n,
           ObjectProperty.FullSubcategory
-            (fun F : ModuleValuedFunctor.{w, v} (A i) =>
+            (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) =>
               IsAdequate (𝟭 _) F))) : Prop :=
   ∃ (φ : ∀ (G : ∀ i : Fin n,
         ObjectProperty.FullSubcategory
-          (fun F : ModuleValuedFunctor.{w, v} (A i) =>
+          (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) =>
             IsAdequate (𝟭 _) F))
       (B : ∀ i, CommAlgCat.{max u v} (A i)),
       ((e.inverse.obj G).obj.obj
@@ -511,7 +506,7 @@ public def ProductEquivalenceSpecification (n : ℕ) (A : Fin n → Type u)
           (Opposite.op (Opposite.op (B i))) : Type w))),
     (∀ (G : ∀ i : Fin n,
         ObjectProperty.FullSubcategory
-          (fun F : ModuleValuedFunctor.{w, v} (A i) =>
+          (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) =>
             IsAdequate (𝟭 _) F))
       (B C : ∀ i, CommAlgCat.{max u v} (A i)) (f : ∀ i, B i ⟶ C i)
       (x : (e.inverse.obj G).obj.obj
@@ -524,7 +519,7 @@ public def ProductEquivalenceSpecification (n : ℕ) (A : Fin n → Type u)
       (G i).obj.map (f i).op.op ((φ G B).hom x i)) ∧
     (∀ (G H : ∀ i : Fin n,
         ObjectProperty.FullSubcategory
-          (fun F : ModuleValuedFunctor.{w, v} (A i) =>
+          (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) =>
             IsAdequate (𝟭 _) F)) (η : G ⟶ H)
       (B : ∀ i, CommAlgCat.{max u v} (A i))
       (x : (e.inverse.obj G).obj.obj
@@ -544,11 +539,11 @@ comparison natural in both the algebra and the family of factors. -/
 public noncomputable def adequateFunctorProductEquivalence (n : ℕ)
     (A : Fin n → Type u) [∀ i, CommRing (A i)] :
     { e : (ObjectProperty.FullSubcategory
-        (fun F : ModuleValuedFunctor.{w, v} (∀ i, A i) =>
+        (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (∀ i, A i)) =>
           IsAdequate (𝟭 _) F)) ≌
         (∀ i : Fin n,
           ObjectProperty.FullSubcategory
-            (fun F : ModuleValuedFunctor.{w, v} (A i) =>
+            (fun F : PresheafOfModules.{w} (algebraRingDiagram.{v} (A i)) =>
               IsAdequate (𝟭 _) F)) //
       ProductEquivalenceSpecification n A e } :=
   Classical.choice (by

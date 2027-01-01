@@ -222,7 +222,7 @@ theorem mem_distTriang_biprod_of_natural_shortExact [Ψ.Additive] [PreservesFini
     Functor.biprodIsoOfAdditive_inv_map_desc _ _ _ _ _
   have hz' : biprod.lift a' (-b') ≫ biprod.desc cU' cV' = 0 := by
     ext n
-    show (ev n).map (biprod.lift a' (-b') ≫ biprod.desc cU' cV') = 0
+    change (ev n).map (biprod.lift a' (-b') ≫ biprod.desc cU' cV') = 0
     rw [(ev n).map_comp, e1 n, assoc, e2 n, hzero (K.X n)]
   have hS : (ShortComplex.mk _ _ hz').ShortExact := by
     refine HomologicalComplex.shortExact_of_degreewise_shortExact _ (fun n => ?_)
@@ -310,12 +310,12 @@ theorem mem_distTriang_biprod_of_natural_shortExact_id {ΨP ΨU ΨV : C₁ ⥤ C
           (-((NatTrans.mapDerivedCategory b).app E)))
         (biprod.desc ((NatTrans.mapDerivedCategory cU).app E)
             ((NatTrans.mapDerivedCategory cV).app E) ≫
-          (Functor.mapDerivedCategoryIdIso (C := C₁)).hom.app E) δ ∈
+          (Functor.mapDerivedCategoryIdIso C₁).hom.app E) δ ∈
       distTriang (DerivedCategory C₁) := by
   obtain ⟨δ, hδ⟩ := mem_distTriang_biprod_of_natural_shortExact a b cU cV hzero hex E
-  refine ⟨(Functor.mapDerivedCategoryIdIso (C := C₁)).inv.app E ≫ δ, ?_⟩
+  refine ⟨(Functor.mapDerivedCategoryIdIso C₁).inv.app E ≫ δ, ?_⟩
   refine isomorphic_distinguished _ hδ _ (Triangle.isoMk _ _ (Iso.refl _) (Iso.refl _)
-    ((Functor.mapDerivedCategoryIdIso (C := C₁)).app E).symm ?_ ?_ ?_)
+    ((Functor.mapDerivedCategoryIdIso C₁).app E).symm ?_ ?_ ?_)
   · simp
   · simp
   · simp
@@ -331,8 +331,8 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 section Square
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
 
 /-- The open subspace of an elementary distinguished square, as an algebraic space over the
 base scheme. -/
@@ -406,16 +406,16 @@ attribute [local instance] HasDerivedCategory.standard etaleModulePullback_addit
   preservesFiniteLimits_etaleModulePullback preservesFiniteColimits_etaleModulePullback
 
 variable {W : AlgebraicSpaces B S hS} {V : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u}
-  {Uo : Subfunctor W.1} {fV : V ⟶ W.1}
-  (hsq : IsElementaryDistinguishedSquare B S hS W.2 Uo fV)
-  [HasSheafify (smallEtaleRingedSite B S hS W.1 W.2).J AddCommGrpCat.{u}]
-  [(smallEtaleRingedSite B S hS W.1 W.2).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
-  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).1 (edsOpen B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).1 (edsEtale B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
-  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).1 (edsInter B S hS hsq).2 ⥤
-    Modules.{u, u} B S hS W.1 W.2}
+  {Uo : Subfunctor W.obj} {fV : V ⟶ W.obj}
+  (hsq : IsElementaryDistinguishedSquare B S hS W.property Uo fV)
+  [HasSheafify (smallEtaleRingedSite B S hS W.obj W.property).J AddCommGrpCat.{u}]
+  [(smallEtaleRingedSite B S hS W.obj W.property).J.WEqualsLocallyBijective AddCommGrpCat.{u}]
+  {shriekU : Modules.{u, u} B S hS (edsOpen B S hS hsq).obj (edsOpen B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekV : Modules.{u, u} B S hS (edsEtale B S hS hsq).obj (edsEtale B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
+  {shriekP : Modules.{u, u} B S hS (edsInter B S hS hsq).obj (edsInter B S hS hsq).property ⥤
+    Modules.{u, u} B S hS W.obj W.property}
   (adjU : shriekU ⊣ etaleModulePullback.{u, u} B S hS (edsOpenHom B S hS hsq)
     (isEtale_edsOpenHom B S hS hsq))
   (adjV : shriekV ⊣ etaleModulePullback.{u, u} B S hS (edsEtaleHom B S hS hsq)
@@ -459,15 +459,15 @@ theorem mem_distTriang_mayerVietoris
       biprod.desc (adjU.counit.app F) (adjV.counit.app F) = 0)
     (hMV : ∀ F, (ShortComplex.mk (biprod.lift (a.app F) (-(b.app F)))
       (biprod.desc (adjU.counit.app F) (adjV.counit.app F)) (hzero F)).ShortExact)
-    (E : DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :
+    (E : DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :
     ∃ δ, Triangle.mk
         (biprod.lift ((NatTrans.mapDerivedCategory a).app E)
           (-((NatTrans.mapDerivedCategory b).app E)))
         (biprod.desc ((NatTrans.mapDerivedCategory adjU.counit).app E)
             ((NatTrans.mapDerivedCategory adjV.counit).app E) ≫
           (Functor.mapDerivedCategoryIdIso
-            (C := Modules.{u, u} B S hS W.1 W.2)).hom.app E) δ ∈
-      distTriang (DerivedCategory (Modules.{u, u} B S hS W.1 W.2)) :=
+            (Modules.{u, u} B S hS W.obj W.property)).hom.app E) δ ∈
+      distTriang (DerivedCategory (Modules.{u, u} B S hS W.obj W.property)) :=
   mem_distTriang_biprod_of_natural_shortExact_id a b adjU.counit adjV.counit hzero hMV E
 
 end Triangle

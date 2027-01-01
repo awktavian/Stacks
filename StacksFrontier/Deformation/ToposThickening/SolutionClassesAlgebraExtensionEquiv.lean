@@ -42,7 +42,7 @@ and the resulting comparison of isomorphism classes.
 @[expose] public noncomputable section
 
 open CategoryTheory
-open AlgebraicGeometry (RingedTopos RingedToposHom)
+open AlgebraicGeometry (RingedSite RingedToposHom)
 open Stacks.Sheaves.ToposPushforward (inverseImageCommRingFunctor)
 
 universe v u w v' u' w' v₂ u₂ v₃ u₃
@@ -53,7 +53,7 @@ open CompatibleFirstOrderThickening AlgebraExtension
 
 section Compatible
 
-variable {X : RingedTopos.{v, u, w}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]
   [B.J.HasSheafCompose (forget₂ CommRingCat.{w'} RingCat.{w'})]
@@ -105,7 +105,7 @@ end Compatible
 
 section Transport
 
-variable {X : RingedTopos.{v, u, w}} {X' : RingedTopos.{v₂, u₂, w}} {B : RingedTopos.{v', u', w'}}
+variable {X : RingedSite.{u, v, w}} {X' : RingedSite.{u₂, v₂, w}} {B : RingedSite.{u', v', w'}}
   [X.J.HasSheafCompose (forget RingCat.{w})] [X'.J.HasSheafCompose (forget RingCat.{w})]
   [B.J.HasSheafCompose (forget RingCat.{w'})]
   [X.J.HasSheafCompose (forget₂ CommRingCat.{w} RingCat.{w})]

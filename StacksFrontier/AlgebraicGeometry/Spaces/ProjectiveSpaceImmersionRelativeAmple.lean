@@ -56,9 +56,9 @@ theorem isInvertible_representedAssociatedModule (U : BigFppfOver B S hS)
     (hF : Stacks.SheafOfModules.IsInvertible ((BigFppfOver.toScheme B S hS).obj U).presheaf
       (_root_.AlgebraicGeometry.SmallEtale.zariskiStructureIsSheaf
         ((BigFppfOver.toScheme B S hS).obj U)) F) :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (schemeSpace U).1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace U).1
-          (schemeSpace U).2).O)).property ((representedAssociatedModule B S hS U
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS (schemeSpace U).obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS (schemeSpace U).obj
+          (schemeSpace U).property).O)).property ((representedAssociatedModule B S hS U
           (isAlgebraicSpace_yoneda B S hS U)).obj F) := by
   have h₀ := _root_.AlgebraicGeometry.SmallEtale.isInvertible_associatedModule
     (associatedBigEtaleSite B) ((BigFppfOver.toScheme B S hS).obj U) U.left.property F hF
@@ -100,8 +100,9 @@ variable {n : ℕ} {hP : B.Contains (projectiveSpaceOver n S)} {X Y : AlgebraicS
 
 /-- The twist `L = i^* 𝒪_{ℙⁿ_Y}(1)` of a closed immersion into projective space is invertible. -/
 theorem isInvertible_twist (D : ProjectiveSpaceImmersion B S hS n hP X Y) :
-    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.1)
-      ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS X.1 X.2).O)).property
+    Stacks.SheafOfModules.IsInvertible (structurePresheaf B S hS X.obj)
+      ((Stacks.SheafOfModules.Tensor.ringSheaf
+          (smallEtaleRingedSite B S hS X.obj X.property).O)).property
           D.twist :=
   isInvertible_modulePullback B S hS D.imm _ (hL := isInvertible_modulePullback B S hS D.coord _
     (hL := isInvertible_representedAssociatedModule (projectiveSpaceSiteObj B S hS n hP) _
@@ -127,7 +128,7 @@ theorem isRelativelyAmple_twist (D : ProjectiveSpaceImmersion B S hS n hP X Y) :
   have hφ : yoneda.map φ = p ≫ D.imm.hom ≫ D.coord.hom := yoneda.map_preimage _
   have hQ : IsPullback (prod.fst : P ⨯ T ⟶ P) (prod.snd : P ⨯ T ⟶ T) (hT₀.from P)
       (hT₀.from T) := IsPullback.of_is_product (prodIsProd P T) hT₀
-  set g : yoneda.obj (P ⨯ T) ⟶ D.projSpace.1 :=
+  set g : yoneda.obj (P ⨯ T) ⟶ D.projSpace.obj :=
     D.isPullback.lift (yoneda.map prod.snd ≫ gT) (yoneda.map prod.fst) (hterm _ _)
   have hg₁ : g ≫ D.proj.hom = yoneda.map prod.snd ≫ gT := D.isPullback.lift_fst _ _ _
   have hg₂ : g ≫ D.coord.hom = yoneda.map prod.fst := D.isPullback.lift_snd _ _ _

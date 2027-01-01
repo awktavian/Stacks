@@ -99,8 +99,8 @@ finite limits. -/
 public theorem bigZariskiLowerShriek_preservesFiniteLimits
     (B : BigZariskiSite.{u}) (T S : B.Schemes) (f : T ⟶ S) :
     PreservesFiniteLimits ((Over.map f).sheafPullback Ab.{u + 1}
-      (BigZariskiOver.topology B T.1 T.property)
-      (BigZariskiOver.topology B S.1 S.property)) :=
+      (BigZariskiOver.topology B T.obj T.property)
+      (BigZariskiOver.topology B S.obj S.property)) :=
   sheafPullback_preservesFiniteLimits
 
 /-- **Stacks 04CC(1), Zariski case.** Lower shriek on big Zariski abelian sheaves preserves
@@ -109,8 +109,8 @@ finite colimits. -/
 public theorem bigZariskiLowerShriek_preservesFiniteColimits
     (B : BigZariskiSite.{u}) (T S : B.Schemes) (f : T ⟶ S) :
     PreservesFiniteColimits ((Over.map f).sheafPullback Ab.{u + 1}
-      (BigZariskiOver.topology B T.1 T.property)
-      (BigZariskiOver.topology B S.1 S.property)) :=
+      (BigZariskiOver.topology B T.obj T.property)
+      (BigZariskiOver.topology B S.obj S.property)) :=
   sheafPullback_preservesFiniteColimits
 
 /-- **Stacks 04CC(1), étale case.** Lower shriek on big étale abelian sheaves preserves
@@ -157,8 +157,8 @@ finite limits. -/
 public theorem bigSmoothLowerShriek_preservesFiniteLimits
     (B : BigSmoothSite.{u}) {T S : B.category} (f : T ⟶ S) :
     PreservesFiniteLimits ((Over.map f).sheafPullback Ab.{u + 1}
-      (BigSmoothOver.topology B T.1 T.2)
-      (BigSmoothOver.topology B S.1 S.2)) :=
+      (BigSmoothOver.topology B T.obj T.property)
+      (BigSmoothOver.topology B S.obj S.property)) :=
   sheafPullback_preservesFiniteLimits
 
 /-- **Stacks 04CC(1), smooth case.** Lower shriek on big smooth abelian sheaves preserves
@@ -167,8 +167,8 @@ finite colimits. -/
 public theorem bigSmoothLowerShriek_preservesFiniteColimits
     (B : BigSmoothSite.{u}) {T S : B.category} (f : T ⟶ S) :
     PreservesFiniteColimits ((Over.map f).sheafPullback Ab.{u + 1}
-      (BigSmoothOver.topology B T.1 T.2)
-      (BigSmoothOver.topology B S.1 S.2)) :=
+      (BigSmoothOver.topology B T.obj T.property)
+      (BigSmoothOver.topology B S.obj S.property)) :=
   sheafPullback_preservesFiniteColimits
 
 /-- **Stacks 04CC(1), syntomic case.** Lower shriek on big syntomic abelian sheaves preserves
@@ -177,8 +177,8 @@ finite limits. -/
 public theorem bigSyntomicLowerShriek_preservesFiniteLimits
     (B : BigSyntomicSite.{u}) {T S : B.category} (f : T ⟶ S) :
     PreservesFiniteLimits ((Over.map f).sheafPullback Ab.{u + 1}
-      (BigSyntomicOver.topology B T.1 T.2)
-      (BigSyntomicOver.topology B S.1 S.2)) :=
+      (BigSyntomicOver.topology B T.obj T.property)
+      (BigSyntomicOver.topology B S.obj S.property)) :=
   sheafPullback_preservesFiniteLimits
 
 /-- **Stacks 04CC(1), syntomic case.** Lower shriek on big syntomic abelian sheaves preserves
@@ -187,8 +187,8 @@ finite colimits. -/
 public theorem bigSyntomicLowerShriek_preservesFiniteColimits
     (B : BigSyntomicSite.{u}) {T S : B.category} (f : T ⟶ S) :
     PreservesFiniteColimits ((Over.map f).sheafPullback Ab.{u + 1}
-      (BigSyntomicOver.topology B T.1 T.2)
-      (BigSyntomicOver.topology B S.1 S.2)) :=
+      (BigSyntomicOver.topology B T.obj T.property)
+      (BigSyntomicOver.topology B S.obj S.property)) :=
   sheafPullback_preservesFiniteColimits
 
 end AlgebraicGeometry

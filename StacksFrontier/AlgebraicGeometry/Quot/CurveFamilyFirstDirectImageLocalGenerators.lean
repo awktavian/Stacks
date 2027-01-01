@@ -45,20 +45,21 @@ theorem CurveFamily.hasFiniteLocallyFreeFirstHigherDirectImage_of_isFiniteLocall
     (X : CurveFamily B hZ)
     (h : _root_.SheafOfModules.IsFiniteLocallyFreeOnSite (X.firstDirectImage B hZ)) :
     X.HasFiniteLocallyFreeFirstHigherDirectImage :=
-  have hsh : ∀ Y : (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).1
-        (schemeSpace X.base).2).C,
-      HasWeakSheafify ((Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).1
-        (schemeSpace X.base).2).J.over Y) AddCommGrpCat.{u} := fun Y =>
+  have hsh : ∀ Y : (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).obj
+        (schemeSpace X.base).property).C,
+      HasWeakSheafify ((Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).obj
+        (schemeSpace X.base).property).J.over Y) AddCommGrpCat.{u} := fun Y =>
     inferInstanceAs (HasWeakSheafify ((Space.SmallEtale.topology B integerBase hZ
-      (schemeSpace X.base).1).over
-        (show Space.SmallEtale B integerBase hZ (schemeSpace X.base).1 from Y)) AddCommGrpCat.{u})
-  have hlb : ∀ Y : (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).1
-        (schemeSpace X.base).2).C,
-      ((Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).1
-        (schemeSpace X.base).2).J.over Y).WEqualsLocallyBijective AddCommGrpCat.{u} := fun Y =>
+      (schemeSpace X.base).obj).over
+        (show Space.SmallEtale B integerBase hZ (schemeSpace X.base).obj from Y)) AddCommGrpCat.{u})
+  have hlb : ∀ Y : (Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).obj
+        (schemeSpace X.base).property).C,
+      ((Space.smallEtaleRingedSite B integerBase hZ (schemeSpace X.base).obj
+        (schemeSpace X.base).property).J.over
+            Y).WEqualsLocallyBijective AddCommGrpCat.{u} := fun Y =>
     inferInstanceAs (GrothendieckTopology.WEqualsLocallyBijective
-      ((Space.SmallEtale.topology B integerBase hZ (schemeSpace X.base).1).over
-        (show Space.SmallEtale B integerBase hZ (schemeSpace X.base).1 from Y)) AddCommGrpCat.{u})
+      ((Space.SmallEtale.topology B integerBase hZ (schemeSpace X.base).obj).over
+        (show Space.SmallEtale B integerBase hZ (schemeSpace X.base).obj from Y)) AddCommGrpCat.{u})
   Stacks.SheafOfModules.isFiniteLocallyFree_of_isFiniteLocallyFreeOnSite (hsh := hsh) (hlb := hlb)
     (Space.isTerminal_selfChart B integerBase hZ X.base) (X.firstDirectImage B hZ) h
 

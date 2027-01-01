@@ -206,12 +206,12 @@ theorem map_awayToSection_under_eq_ker [IsNoetherianRing A]
       = RingHom.ker (i.app (Proj.basicOpen 𝒜 f)).hom := by
   obtain ⟨t, ht1, hcov⟩ := exists_finite_degreeOne_cover 𝒜 hgen
   have hiff := mem_ker_app_basicOpen_iff 𝒜 Nat.one_pos
-    (fun j : {x : A // x ∈ t} => (j : A)) (fun j => ht1 _ j.2) hcov hf i
+    (fun j : {x : A // x ∈ t} => (j : A)) (fun j => ht1 _ j.property) hcov hf i
   refine le_antisymm (Ideal.map_le_iff_le_comap.mpr fun x hx => ?_) fun s hs => ?_
   · obtain ⟨n, b, hb, hbI, rfl⟩ := (mem_under_map_iff 𝒜 hf x).mp hx
     exact (hiff _).mpr ⟨n, ⟨b, hb⟩, hbI, rfl⟩
   · obtain ⟨m, c, hc, rfl⟩ := (hiff s).mp hs
-    exact Ideal.mem_map_of_mem _ ((mem_under_map_iff 𝒜 hf _).mpr ⟨m, (c : A), c.2, hc, rfl⟩)
+    exact Ideal.mem_map_of_mem _ ((mem_under_map_iff 𝒜 hf _).mpr ⟨m, (c : A), c.property, hc, rfl⟩)
 
 /-! ### The height statement -/
 
@@ -231,7 +231,7 @@ theorem height_eq_one_of_mem_associatedPrimes_idealOfClosedSubscheme [IsNoetheri
       IsGenericPoint x W → codimension (IrreducibleCloseds.closureSingleton (i.base x)) = 1)
     {p : Ideal A} (hp : p ∈ Submodule.associatedPrimes (idealOfClosedSubscheme 𝒜 i)) :
     p.height = 1 := by
-  have hprime : p.IsPrime := hp.1
+  have hprime : p.IsPrime := hp.toIsPrime
   obtain ⟨hhom, hirr⟩ :=
     isHomogeneous_and_not_irrelevant_le_of_mem_associatedPrimes_idealOfClosedSubscheme 𝒜 hgen i hp
   obtain ⟨f, hf, hfp⟩ := exists_mem_degreeOne_notMem 𝒜 hgen hirr

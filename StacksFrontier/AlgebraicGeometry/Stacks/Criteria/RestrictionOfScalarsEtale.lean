@@ -8,6 +8,7 @@ public import StacksFrontier.AlgebraicGeometry.Stacks.Criteria.RestrictionOfScal
 public import StacksFrontier.AlgebraicGeometry.Stacks.Criteria.RestrictionOfScalarsCartesian
 public import StacksFrontier.AlgebraicGeometry.Stacks.Criteria.RestrictionOfScalarsHom
 public import StacksFrontier.CategoryTheory.Sites.YonedaRepresentableMorphism
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Finite
 
 /-!
 # Étale coverings and restriction of scalars (Stacks 05YD)
@@ -465,13 +466,13 @@ map of `g`. -/
 theorem restrictionOfScalarsFibreMap_comp (g : X' ⟶ X) (hg : g ≫ x = x')
     (p : RestrictionPair B S hS x z (yoneda.obj U)) :
     (p.fibreSections g).projection ≫ p.point =
-      restrictionOfScalarsFibreMap g hg p ≫ (restrictionOfScalarsMap g hg z).1 := by
+      restrictionOfScalarsFibreMap g hg p ≫ (restrictionOfScalarsMap g hg z).val := by
   ext T v
   refine ((restrictionOfScalars B S hS x z).pairEquiv T.unop).injective ?_
-  show (restrictionOfScalars B S hS x z).pairEquiv T.unop
+  change (restrictionOfScalars B S hS x z).pairEquiv T.unop
       (p.point.app T ((p.fibreSections g).projection.app T v)) =
     (restrictionOfScalars B S hS x z).pairEquiv T.unop
-      ((restrictionOfScalarsMap g hg z).1.app T ((restrictionOfScalarsFibreMap g hg p).app T v))
+      ((restrictionOfScalarsMap g hg z).val.app T ((restrictionOfScalarsFibreMap g hg p).app T v))
   have hl : (restrictionOfScalars B S hS x z).pairEquiv T.unop
       (p.point.app T ((p.fibreSections g).projection.app T v)) =
         RestrictionPair.restrict ((p.fibreSections g).pairEquiv T.unop v).base p := by
@@ -479,7 +480,7 @@ theorem restrictionOfScalarsFibreMap_comp (g : X' ⟶ X) (hg : g ≫ x = x')
       (restrictionOfScalars B S hS x z).pairEquiv_app p.point
         (yonedaEquiv ((p.fibreSections g).pairEquiv T.unop v).base),
       yoneda_map_yonedaEquiv, RestrictionPair.pairEquiv_point]
-  rw [hl, (restrictionOfScalarsMap g hg z).2 T.unop
+  rw [hl, (restrictionOfScalarsMap g hg z).property T.unop
       ((restrictionOfScalarsFibreMap g hg p).app T v),
     pairEquiv_restrictionOfScalarsFibreMap, RestrictionPair.postcomp_ofFibrePair]
 
@@ -557,7 +558,7 @@ theorem RestrictionPair.ofFibrePair_toFibrePair (g : X' ⟶ X) (hg : g ≫ x = x
     (h : RestrictionPair.postcomp g hg r = RestrictionPair.restrict c p) :
     r = p.ofFibrePair g hg (p.toFibrePair g hg c r h) := by
   refine RestrictionPair.ext_of_base_eq (p.base_eq_of_postcomp_eq g hg c r h) ?_
-  show r.lift = (pullback.congrHom (p.base_eq_of_postcomp_eq g hg c r h) rfl).hom ≫
+  change r.lift = (pullback.congrHom (p.base_eq_of_postcomp_eq g hg c r h) rfl).hom ≫
       (pullbackBaseChangeIso p.base z.hom c).inv ≫
         pullback.lift (pullback.snd c (pullback.fst p.base z.hom))
             ((pullbackBaseChangeIso p.base z.hom c).hom ≫
@@ -588,7 +589,7 @@ theorem RestrictionPair.toFibrePair_ofFibrePair (g : X' ⟶ X) (hg : g ≫ x = x
 `U` over `Res_{Z/Q}(X)`.** -/
 noncomputable def fibreComparison (g : X' ⟶ X) (hg : g ≫ x = x')
     (p : RestrictionPair B S hS x z (yoneda.obj U)) :
-    (p.fibreSections g).presheaf ⟶ pullback p.point (restrictionOfScalarsMap g hg z).1 :=
+    (p.fibreSections g).presheaf ⟶ pullback p.point (restrictionOfScalarsMap g hg z).val :=
   pullback.lift (p.fibreSections g).projection (restrictionOfScalarsFibreMap g hg p)
     (restrictionOfScalarsFibreMap_comp g hg p)
 
@@ -596,7 +597,7 @@ noncomputable def fibreComparison (g : X' ⟶ X) (hg : g ≫ x = x')
 @[reassoc (attr := simp)]
 theorem fibreComparison_fst (g : X' ⟶ X) (hg : g ≫ x = x')
     (p : RestrictionPair B S hS x z (yoneda.obj U)) :
-    fibreComparison g hg p ≫ pullback.fst p.point (restrictionOfScalarsMap g hg z).1 =
+    fibreComparison g hg p ≫ pullback.fst p.point (restrictionOfScalarsMap g hg z).val =
       (p.fibreSections g).projection :=
   pullback.lift_fst _ _ _
 
@@ -604,7 +605,7 @@ theorem fibreComparison_fst (g : X' ⟶ X) (hg : g ≫ x = x')
 @[reassoc (attr := simp)]
 theorem fibreComparison_snd (g : X' ⟶ X) (hg : g ≫ x = x')
     (p : RestrictionPair B S hS x z (yoneda.obj U)) :
-    fibreComparison g hg p ≫ pullback.snd p.point (restrictionOfScalarsMap g hg z).1 =
+    fibreComparison g hg p ≫ pullback.snd p.point (restrictionOfScalarsMap g hg z).val =
       restrictionOfScalarsFibreMap g hg p :=
   pullback.lift_snd _ _ _
 
@@ -631,11 +632,11 @@ instance isIso_fibreComparison (g : X' ⟶ X) (hg : g ≫ x = x')
   have happ : ∀ T, IsIso ((fibreComparison g hg p).app T) := by
     intro T
     obtain ⟨T⟩ := T
-    have hfst : ∀ v, (pullback.fst p.point (restrictionOfScalarsMap g hg z).1).app (op T)
+    have hfst : ∀ v, (pullback.fst p.point (restrictionOfScalarsMap g hg z).val).app (op T)
         ((fibreComparison g hg p).app (op T) v) =
           (p.fibreSections g).projection.app (op T) v :=
       fun v => congrArg (fun k => (k.app (op T)) v) (fibreComparison_fst g hg p)
-    have hsnd : ∀ v, (pullback.snd p.point (restrictionOfScalarsMap g hg z).1).app (op T)
+    have hsnd : ∀ v, (pullback.snd p.point (restrictionOfScalarsMap g hg z).val).app (op T)
         ((fibreComparison g hg p).app (op T) v) =
           (restrictionOfScalarsFibreMap g hg p).app (op T) v :=
       fun v => congrArg (fun k => (k.app (op T)) v) (fibreComparison_snd g hg p)
@@ -656,22 +657,22 @@ instance isIso_fibreComparison (g : X' ⟶ X) (hg : g ≫ x = x')
       exact (RestrictionPair.toFibrePair_congr g hg p _ _ hb hr).trans
         (RestrictionPair.toFibrePair_ofFibrePair g hg p ((p.fibreSections g).pairEquiv T v₂))
     · have hc : p.point.app (op T)
-            ((pullback.fst p.point (restrictionOfScalarsMap g hg z).1).app (op T) y) =
-          (restrictionOfScalarsMap g hg z).1.app (op T)
-            ((pullback.snd p.point (restrictionOfScalarsMap g hg z).1).app (op T) y) :=
+            ((pullback.fst p.point (restrictionOfScalarsMap g hg z).val).app (op T) y) =
+          (restrictionOfScalarsMap g hg z).val.app (op T)
+            ((pullback.snd p.point (restrictionOfScalarsMap g hg z).val).app (op T) y) :=
         congrArg (fun k => (k.app (op T)) y) (pullback.condition (f := p.point)
-          (g := (restrictionOfScalarsMap g hg z).1))
+          (g := (restrictionOfScalarsMap g hg z).val))
       have hpair : RestrictionPair.postcomp g hg
           ((restrictionOfScalars B S hS x' z).pairEquiv T
-            ((pullback.snd p.point (restrictionOfScalarsMap g hg z).1).app (op T) y)) =
+            ((pullback.snd p.point (restrictionOfScalarsMap g hg z).val).app (op T) y)) =
           RestrictionPair.restrict
-            (yoneda.map ((pullback.fst p.point (restrictionOfScalarsMap g hg z).1).app (op T) y))
+            (yoneda.map ((pullback.fst p.point (restrictionOfScalarsMap g hg z).val).app (op T) y))
             p := by
-        rw [← (restrictionOfScalarsMap g hg z).2 T _, ← hc,
+        rw [← (restrictionOfScalarsMap g hg z).property T _, ← hc,
           (restrictionOfScalars B S hS x z).pairEquiv_app p.point _,
           RestrictionPair.pairEquiv_point]
       refine ⟨((p.fibreSections g).pairEquiv T).symm (p.toFibrePair g hg _ _ hpair), ?_⟩
-      refine pullbackObj_ext p.point (restrictionOfScalarsMap g hg z).1 _ y ?_ ?_
+      refine pullbackObj_ext p.point (restrictionOfScalarsMap g hg z).val _ y ?_ ?_
       · rw [hfst, (p.fibreSections g).projection_pairEquiv, Equiv.apply_symm_apply,
           RestrictionPair.toFibrePair_base, yonedaEquiv_yoneda_map]
       · rw [hsnd]
@@ -684,7 +685,7 @@ instance isIso_fibreComparison (g : X' ⟶ X) (hg : g ≫ x = x')
 the functor of sections of `W ⟶ Z_U` over `U` of Stacks 05XR. -/
 noncomputable def fibreIso (g : X' ⟶ X) (hg : g ≫ x = x')
     (p : RestrictionPair B S hS x z (yoneda.obj U)) :
-    (p.fibreSections g).presheaf ≅ pullback p.point (restrictionOfScalarsMap g hg z).1 :=
+    (p.fibreSections g).presheaf ≅ pullback p.point (restrictionOfScalarsMap g hg z).val :=
   asIso (fibreComparison g hg p)
 
 end Fibre
@@ -822,7 +823,7 @@ proves the same conclusion at the hypotheses of the source, with nothing carried
 theorem isRepresentableByAlgebraicSpaces_restrictionOfScalarsMap
     (hg_etale : IsEtale B S hS g.hom) (hz : IsFiniteLocallyFree B S hS z)
     (h05XR : IsFibreSectionsAlgebraicEtale B S hS g z) :
-    IsRepresentableByAlgebraicSpaces B S hS (restrictionOfScalarsMap g hg z).1 := by
+    IsRepresentableByAlgebraicSpaces B S hS (restrictionOfScalarsMap g hg z).val := by
   intro U ξ
   rw [← point_pairEquiv z ξ]
   exact (fibreSections_algebraic_etale g z h05XR hg_etale hz
@@ -841,14 +842,14 @@ which proves the same conclusion at the hypotheses of the source, with nothing c
 theorem hasProperty_isEtale_restrictionOfScalarsMap
     (hg_etale : IsEtale B S hS g.hom) (hz : IsFiniteLocallyFree B S hS z)
     (h05XR : IsFibreSectionsAlgebraicEtale B S hS g z) :
-    HasProperty B S hS (fun _ _ f => IsEtale B S hS f.hom) (restrictionOfScalarsMap g hg z).1
+    HasProperty B S hS (fun _ _ f => IsEtale B S hS f.hom) (restrictionOfScalarsMap g hg z).val
       (isRepresentableByAlgebraicSpaces_restrictionOfScalarsMap g hg z hg_etale hz h05XR) := by
   intro U ξ
   have he := (fibreSections_algebraic_etale g z h05XR hg_etale hz
     ((restrictionOfScalars B S hS x z).pairEquiv U (yonedaEquiv ξ))).2
   have hp : ((restrictionOfScalars B S hS x z).pairEquiv U (yonedaEquiv ξ)).point = ξ :=
     point_pairEquiv z ξ
-  show IsEtale B S hS (pullback.fst ξ (restrictionOfScalarsMap g hg z).1)
+  change IsEtale B S hS (pullback.fst ξ (restrictionOfScalarsMap g hg z).val)
   rw [← hp]
   refine IsEtale.of_iso_comp
     (fibreIso g hg ((restrictionOfScalars B S hS x z).pairEquiv U (yonedaEquiv ξ))) ?_
@@ -872,7 +873,7 @@ theorem isSurjective_restrictionOfScalarsMap
     (hg_etale : IsEtale B S hS g.hom) (hg_surjective : IsSurjective B S hS g.hom)
     (hz : IsFiniteLocallyFree B S hS z)
     (h05XQ : IsFibreSectionsSurjective B S hS g z) :
-    IsSurjective B S hS (restrictionOfScalarsMap g hg z).1 := by
+    IsSurjective B S hS (restrictionOfScalarsMap g hg z).val := by
   intro P
   induction P using Quot.ind with
   | _ p₀ =>
@@ -898,18 +899,18 @@ theorem isSurjective_restrictionOfScalarsMap
       refine Quot.sound ⟨p₀, ⟨𝟙 U, ?_⟩,
         FieldValuedPoint.dominates_refl B S hS
           (restrictionOfScalars B S hS x z).presheaf p₀⟩
-      show (restrictionOfScalars B S hS x z).presheaf.map (𝟙 (op U))
+      change (restrictionOfScalars B S hS x z).presheaf.map (𝟙 (op U))
         ((FieldValuedPoint.map B S hS (yoneda.obj U) ξ e).value) = p₀.value
       rw [CategoryTheory.Functor.map_id]
       exact hval
     calc pointsMap B S hS (restrictionOfScalars B S hS x' z).presheaf
-            (restrictionOfScalarsMap g hg z).1
+            (restrictionOfScalarsMap g hg z).val
             (pointsMap B S hS (p.fibreSections g).presheaf
               (restrictionOfScalarsFibreMap g hg p) ρ)
         = pointsMap B S hS (p.fibreSections g).presheaf
-            (restrictionOfScalarsFibreMap g hg p ≫ (restrictionOfScalarsMap g hg z).1) ρ :=
+            (restrictionOfScalarsFibreMap g hg p ≫ (restrictionOfScalarsMap g hg z).val) ρ :=
           (congrFun (pointsMap_comp B S hS (p.fibreSections g).presheaf
-            (restrictionOfScalarsFibreMap g hg p) (restrictionOfScalarsMap g hg z).1) ρ).symm
+            (restrictionOfScalarsFibreMap g hg p) (restrictionOfScalarsMap g hg z).val) ρ).symm
       _ = pointsMap B S hS (p.fibreSections g).presheaf
             ((p.fibreSections g).projection ≫ p.point) ρ := by
           rw [restrictionOfScalarsFibreMap_comp g hg p]

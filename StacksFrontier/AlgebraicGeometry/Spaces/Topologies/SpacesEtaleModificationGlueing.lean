@@ -213,9 +213,10 @@ theorem isIso_spacesInverseImage_map_counit_of_isPullback {X Y U V : AlgebraicSp
 /-- A sheaf of sets all of whose values are terminal is terminal. -/
 def _root_.CategoryTheory.Sheaf.isTerminalOfIsTerminalVal {C : Type*} [Category C]
     {J : GrothendieckTopology C} {A : Type*} [Category A] (F : Sheaf J A)
-    (h : ∀ W, IsTerminal (F.val.obj W)) : IsTerminal F :=
+    (h : ∀ W, IsTerminal (F.obj.obj W)) : IsTerminal F :=
   IsTerminal.ofUniqueHom
-    (fun _ => ⟨{ app := fun W => (h W).from _, naturality := fun _ _ _ => (h _).hom_ext _ _ }⟩)
+    (fun _ => ObjectProperty.homMk
+      { app := fun W => (h W).from _, naturality := fun _ _ _ => (h _).hom_ext _ _ })
     (fun _ _ => Sheaf.hom_ext (NatTrans.ext (funext fun W => (h W).hom_ext _ _)))
 
 section OpenComplement
@@ -238,15 +239,15 @@ theorem isEmpty_points_spacesBaseChange_spacesEtalePostcomp
   refine ⟨fun x => ?_⟩
   let P := (spacesEtalePostcomp B S hS (closedImmersionComplementHom B S hS i hi)
     (isEtale_closedImmersionComplementHom B S hS i hi)).obj W
-  change points B S hS (pullback P.1.hom i).1 at x
-  have hw : pointsMap B S hS _ ((pullback.fst P.1.hom i).hom ≫ P.1.hom.hom) x =
-      pointsMap B S hS _ ((pullback.snd P.1.hom i).hom ≫ i.hom) x :=
-    congrArg (fun k => pointsMap B S hS _ k.hom x) (pullback.condition (f := P.1.hom) (g := i))
+  change points B S hS (pullback P.obj.hom i).obj at x
+  have hw : pointsMap B S hS _ ((pullback.fst P.obj.hom i).hom ≫ P.obj.hom.hom) x =
+      pointsMap B S hS _ ((pullback.snd P.obj.hom i).hom ≫ i.hom) x :=
+    congrArg (fun k => pointsMap B S hS _ k.hom x) (pullback.condition (f := P.obj.hom) (g := i))
   rw [pointsMap_comp_apply, pointsMap_comp_apply] at hw
-  have hu : pointsMap B S hS _ P.1.hom.hom (pointsMap B S hS _ (pullback.fst P.1.hom i).hom x) ∈
-      Set.range (pointsMap B S hS (closedImmersionComplement B S hS i hi).1
+  have hu : pointsMap B S hS _ P.obj.hom.hom (pointsMap B S hS _ (pullback.fst P.obj.hom i).hom x) ∈
+      Set.range (pointsMap B S hS (closedImmersionComplement B S hS i hi).obj
         (closedImmersionComplementHom B S hS i hi).hom) :=
-    ⟨_, (pointsMap_comp_apply B S hS W.1.hom.hom
+    ⟨_, (pointsMap_comp_apply B S hS W.obj.hom.hom
       (closedImmersionComplementHom B S hS i hi).hom _).symm⟩
   rw [range_pointsMap_closedImmersionComplementHom, hw] at hu
   exact hu ⟨_, rfl⟩
@@ -276,11 +277,11 @@ section Conservativity
 /-- If the small étale inverse image along `f` inverts `a`, then `a` is a bijection on the stalk
 at the image of every geometric point of the source (Stacks 04K2, part (4)). -/
 theorem bijective_stalkSetMap_of_isIso_map {X Y : AlgebraicSpaces B S hS} (f : X ⟶ Y)
-    (x : GeometricPoint B S hS X.1)
-    {F G : Sheaf (SmallEtale.topology B S hS Y.1) (Type (u + 1))} (a : F ⟶ G)
+    (x : GeometricPoint B S hS X.obj)
+    {F G : Sheaf (SmallEtale.topology B S hS Y.obj) (Type (u + 1))} (a : F ⟶ G)
     (ha : IsIso ((smallToposMorphism B S hS f).inverseImage.map a)) :
     Function.Bijective (stalkSetMap (geometricPointMap f.hom x) a.hom) := by
-  have h₁ : IsIso ((sheafToPresheaf (SmallEtale.topology B S hS X.1) (Type (u + 1)) ⋙
+  have h₁ : IsIso ((sheafToPresheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1)) ⋙
       stalkSetFunctor x).map ((smallToposMorphism B S hS f).inverseImage.map a)) :=
     Functor.map_isIso _ _
   exact (isIso_iff_bijective _).mp
@@ -290,9 +291,9 @@ theorem bijective_stalkSetMap_of_isIso_map {X Y : AlgebraicSpaces B S hS} (f : X
 isomorphisms**, for small étale sheaves of sets. -/
 theorem isIso_of_isIso_smallInverseImage_map {X O Z : AlgebraicSpaces B S hS} (o : O ⟶ X)
     (i : Z ⟶ X) (ho : IsOpenImmersion B S hS o.hom) (hi : IsClosedImmersion B S hS i.hom)
-    (hcover : ∀ x : points B S hS X.1, x ∈ Set.range (pointsMap B S hS O.1 o.hom) ∨
-      x ∈ Set.range (pointsMap B S hS Z.1 i.hom))
-    {F G : Sheaf (SmallEtale.topology B S hS X.1) (Type (u + 1))} (a : F ⟶ G)
+    (hcover : ∀ x : points B S hS X.obj, x ∈ Set.range (pointsMap B S hS O.obj o.hom) ∨
+      x ∈ Set.range (pointsMap B S hS Z.obj i.hom))
+    {F G : Sheaf (SmallEtale.topology B S hS X.obj) (Type (u + 1))} (a : F ⟶ G)
     (h₁ : IsIso ((smallToposMorphism B S hS o).inverseImage.map a))
     (h₂ : IsIso ((smallToposMorphism B S hS i).inverseImage.map a)) : IsIso a := by
   refine isIso_of_bijective_stalkSetMap B S hS X.property a fun x => ?_
@@ -307,8 +308,8 @@ theorem isIso_of_isIso_smallInverseImage_map {X O Z : AlgebraicSpaces B S hS} (o
 isomorphisms**, for spaces-étale sheaves of sets. -/
 theorem isIso_of_isIso_spacesInverseImage_map {X O Z : AlgebraicSpaces B S hS} (o : O ⟶ X)
     (i : Z ⟶ X) (ho : IsOpenImmersion B S hS o.hom) (hi : IsClosedImmersion B S hS i.hom)
-    (hcover : ∀ x : points B S hS X.1, x ∈ Set.range (pointsMap B S hS O.1 o.hom) ∨
-      x ∈ Set.range (pointsMap B S hS Z.1 i.hom))
+    (hcover : ∀ x : points B S hS X.obj, x ∈ Set.range (pointsMap B S hS O.obj o.hom) ∨
+      x ∈ Set.range (pointsMap B S hS Z.obj i.hom))
     {F F' : Sheaf (SpacesEtale.topology B S hS X) (Type (u + 1))} (φ : F ⟶ F')
     (h₁ : IsIso
       (((spacesBaseChange_isMorphismOfSites B S hS o).morphismOfTopoi).inverseImage.map φ))
@@ -371,15 +372,15 @@ theorem isEquivalence_spacesModificationRestriction (sq : IsPullback j g f i)
     (sqU : IsPullback w' fU f (closedImmersionComplementHom B S hS i hi)) :
     (spacesModificationRestriction B S hS f i j g sq.w).IsEquivalence := by
   have ho := isOpenImmersion_closedImmersionComplementHom B S hS i hi
-  have hcoverX : ∀ x : points B S hS X.1,
-      x ∈ Set.range (pointsMap B S hS (closedImmersionComplement B S hS i hi).1
+  have hcoverX : ∀ x : points B S hS X.obj,
+      x ∈ Set.range (pointsMap B S hS (closedImmersionComplement B S hS i hi).obj
         (closedImmersionComplementHom B S hS i hi).hom) ∨
-      x ∈ Set.range (pointsMap B S hS Z.1 i.hom) := fun x => by
+      x ∈ Set.range (pointsMap B S hS Z.obj i.hom) := fun x => by
     rw [range_pointsMap_closedImmersionComplementHom]
     exact (em _).symm
-  have hcoverY : ∀ y : points B S hS Y.1, y ∈ Set.range (pointsMap B S hS V.1 w'.hom) ∨
-      y ∈ Set.range (pointsMap B S hS E.1 j.hom) := fun y => by
-    rcases hcoverX (pointsMap B S hS Y.1 f.hom y) with ⟨v, hv⟩ | ⟨z, hz⟩
+  have hcoverY : ∀ y : points B S hS Y.obj, y ∈ Set.range (pointsMap B S hS V.obj w'.hom) ∨
+      y ∈ Set.range (pointsMap B S hS E.obj j.hom) := fun y => by
+    rcases hcoverX (pointsMap B S hS Y.obj f.hom y) with ⟨v, hv⟩ | ⟨z, hz⟩
     · obtain ⟨e, -, he⟩ := exists_point_of_isPullback B S hS sqU.flip v y hv
       exact Or.inl ⟨e, he⟩
     · obtain ⟨e, -, he⟩ := exists_point_of_isPullback B S hS sq.flip z y hz

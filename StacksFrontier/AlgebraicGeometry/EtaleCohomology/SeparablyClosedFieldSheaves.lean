@@ -194,8 +194,11 @@ public theorem isEquivalence_etaleAbelianDirectImage_of_isSepClosed :
 /-- **For an extension `K/k` of separably closed fields, inverse image of abelian sheaves along
 `Spec K ⟶ Spec k` is an equivalence**, being left adjoint to the direct image, which is one. -/
 public theorem isEquivalence_etaleAbelianInverseImage_of_isSepClosed :
+    haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
     (etaleAbelianInverseImage.{u, v}
-      (Spec.map (CommRingCat.ofHom (algebraMap k K)))).IsEquivalence := by
+      (Spec.map (CommRingCat.ofHom (algebraMap k K)))).IsEquivalence :=
+  haveI := Scheme.hasSheafify_smallEtaleTopology.{u, max (u + 1) v} (Spec (.of K))
+  by
   have := isEquivalence_etaleAbelianDirectImage_of_isSepClosed.{u, v} k K
   exact (etaleAbelianInverseImageDirectImageAdj.{u, v}
     (Spec.map (CommRingCat.ofHom (algebraMap k K)))).isEquivalence_left_of_isEquivalence_right

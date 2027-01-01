@@ -127,10 +127,10 @@ theorem submonoidPresheafOfStalk_obj_eq_nonZeroDivisors
         show iV = homOfLE iU.le from Subsingleton.elim _ _] using hloc
   · intro hr x
     let : Algebra Γ(Y, U) (Y.presheaf.stalk x) :=
-      Y.presheaf.algebra_section_stalk ⟨x, x.2⟩
+      Y.presheaf.algebra_section_stalk ⟨x, x.property⟩
     let : IsLocalization (hU.primeIdealOf x).asIdeal.primeCompl
         (Y.presheaf.stalk x) := hU.isLocalization_stalk x
-    change Y.presheaf.germ U x.1 x.2 r ∈ nonZeroDivisors (Y.presheaf.stalk x)
+    change Y.presheaf.germ U x.val x.property r ∈ nonZeroDivisors (Y.presheaf.stalk x)
     exact (IsLocalization.nonZeroDivisors_le_comap
       (M := (hU.primeIdealOf x).asIdeal.primeCompl)
       (S := Y.presheaf.stalk x)) hr

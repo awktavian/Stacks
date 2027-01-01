@@ -139,7 +139,7 @@ theorem isFinitePresentation_rightDerived_of_forall_isAffineOpen {X Y : Scheme.{
     (((Scheme.Modules.pushforward f).rightDerived d).obj F).IsFinitePresentation := by
   refine isFinitePresentation_of_affineCover_restrict _
     (fun V : Y.affineOpens => (V : Y.Opens)) (IsOpenCover.mk (iSup_affineOpens_eq_top Y))
-    (fun V => V.2) fun V => ?_
+    (fun V => V.property) fun V => ?_
   refine (_root_.SheafOfModules.isFinitePresentation.{u, u, u}
     (V : Y.Opens).toScheme.ringCatSheaf).prop_of_iso ?_ (h V)
   exact (Stacks.DerivedIndexing.rightDerivedIso
@@ -265,7 +265,7 @@ theorem isFinitePresentation_rightDerived_of_forall_topologicalKrullDim_fiber_le
   have := hfp.locallyOfFinitePresentation
   have : F.IsQuasicoherent := Stacks.Modules.isQuasicoherent_of_isFinitePresentation F
   refine isFinitePresentation_rightDerived_of_forall_isAffineOpen f F d fun V => ?_
-  have hVaff : IsAffine (V : Y.Opens).toScheme := V.2
+  have hVaff : IsAffine (V : Y.Opens).toScheme := V.property
   exact haff _ _ (f ∣_ (V : Y.Opens)) inferInstance
     (AlgebraicGeometry.FinitePresentation.mk inferInstance inferInstance inferInstance) hVaff
     (topologicalKrullDim_fiber_morphismRestrict_le f (V : Y.Opens) d (fun y _ => hdim y))

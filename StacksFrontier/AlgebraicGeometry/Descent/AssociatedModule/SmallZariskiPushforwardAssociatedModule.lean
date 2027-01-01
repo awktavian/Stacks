@@ -103,18 +103,18 @@ direct image**, for an arbitrary morphism of schemes of a big Zariski site and a
 `f_{small, *} (𝓕^a) ≅ (f_* 𝓕)^a`.
 
 This is the degree-zero comparison of Stacks 071N at `τ = Zariski`. -/
-public noncomputable def pushforwardAssociatedModuleIso (𝓕 : T.1.Modules) :
+public noncomputable def pushforwardAssociatedModuleIso (𝓕 : T.obj.Modules) :
     (SheafOfModules.pushforward.{u} (structureMapRing B f)).obj
-        ((associatedModule B T.1 T.property).obj 𝓕) ≅
-      (associatedModule B S.1 S.property).obj
+        ((associatedModule B T.obj T.property).obj 𝓕) ≅
+      (associatedModule B S.obj S.property).obj
         ((Scheme.Modules.pushforward (schemeHom B f)).obj 𝓕) :=
-  (asIso ((associatedModuleAdjunction B S.1 S.property).counit.app
+  (asIso ((associatedModuleAdjunction B S.obj S.property).counit.app
       ((SheafOfModules.pushforward.{u} (structureMapRing B f)).obj
-        ((associatedModule B T.1 T.property).obj 𝓕)))).symm ≪≫
-    (associatedModule B S.1 S.property).mapIso
-      (restrictModulePushforwardObjIso B f ((associatedModule B T.1 T.property).obj 𝓕) ≪≫
+        ((associatedModule B T.obj T.property).obj 𝓕)))).symm ≪≫
+    (associatedModule B S.obj S.property).mapIso
+      (restrictModulePushforwardObjIso B f ((associatedModule B T.obj T.property).obj 𝓕) ≪≫
         (Scheme.Modules.pushforward (schemeHom B f)).mapIso
-          (asIso ((associatedModuleAdjunction B T.1 T.property).unit.app 𝓕)).symm)
+          (asIso ((associatedModuleAdjunction B T.obj T.property).unit.app 𝓕)).symm)
 
 end AlgebraicGeometry.SmallZariski
 

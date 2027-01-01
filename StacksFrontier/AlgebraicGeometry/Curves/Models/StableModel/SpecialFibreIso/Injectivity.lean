@@ -116,35 +116,36 @@ are unique, `π` being a nonzerodivisor, so they glue. -/
 theorem exists_eq_chartHom_uniformizer_mul {W : S.X.Opens} (s : Γ(S.X, W))
     (hs : S.specialFiberι.app W s = 0) :
     ∃ b : Γ(S.X, W), s = (chartHom S.X_to_R W).hom S.π * b := by
-  have hloc : ∀ V : S.X.affineOpens, ∀ hVW : V.1 ≤ W, ∃ b : Γ(S.X, V.1),
-      S.X.presheaf.map (homOfLE hVW).op s = (chartHom S.X_to_R V.1).hom S.π * b := by
+  have hloc : ∀ V : S.X.affineOpens, ∀ hVW : V.val ≤ W, ∃ b : Γ(S.X, V.val),
+      S.X.presheaf.map (homOfLE hVW).op s = (chartHom S.X_to_R V.val).hom S.π * b := by
     intro V hVW
     have hker : S.X.presheaf.map (homOfLE hVW).op s ∈
-        RingHom.ker (S.specialFiberι.app V.1).hom := by
+        RingHom.ker (S.specialFiberι.app V.val).hom := by
       rw [RingHom.mem_ker]
       refine (congrArg (fun φ => φ.hom s) (S.specialFiberι.naturality (homOfLE hVW).op)).trans ?_
       change S.specialFiber.presheaf.map _ (S.specialFiberι.app W s) = 0
       rw [hs, map_zero]
     rw [← Scheme.Hom.ker_apply, specialFiberIdeal_ideal_eq_span S.residueEquiv S.X_to_R
-      S.uniformizer V.1 V.2] at hker
+      S.uniformizer V.val V.property] at hker
     obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.mp hker
     exact ⟨a, by rw [← ha, mul_comm]⟩
   choose b hb using hloc
-  let ι := {V : S.X.affineOpens // V.1 ≤ W}
-  let U : ι → S.X.Opens := fun i => i.1.1
-  let sf : ∀ i : ι, Γ(S.X, U i) := fun i => b i.1 i.2
+  let ι := {V : S.X.affineOpens // V.val ≤ W}
+  let U : ι → S.X.Opens := fun i => i.val.val
+  let sf : ∀ i : ι, Γ(S.X, U i) := fun i => b i.val i.property
   have hcover : W ≤ iSup U := by
     intro x hx
     obtain ⟨V, hV, hxV, hVW⟩ := exists_isAffineOpen_mem_and_subset (U := W) hx
     exact TopologicalSpace.Opens.mem_iSup.mpr ⟨⟨⟨V, hV⟩, hVW⟩, hxV⟩
   have hrestr : ∀ (i : ι) {V' : S.X.Opens} (h : V' ≤ U i),
       (chartHom S.X_to_R V').hom S.π * S.X.presheaf.map (homOfLE h).op (sf i) =
-        S.X.presheaf.map (homOfLE (h.trans i.2)).op s := by
+        S.X.presheaf.map (homOfLE (h.trans i.property)).op s := by
     intro i V' h
     rw [← S.map_chartHom_uniformizer h, ← map_mul]
-    change S.X.presheaf.map (homOfLE h).op ((chartHom S.X_to_R (U i)).hom S.π * b i.1 i.2) = _
-    rw [← hb i.1 i.2, S.map_map_apply]
-  have hcompat : TopCat.Presheaf.IsCompatible S.X.sheaf.1 U sf := by
+    change S.X.presheaf.map (homOfLE h).op ((chartHom S.X_to_R (U i)).hom S.π *
+        b i.val i.property) = _
+    rw [← hb i.val i.property, S.map_map_apply]
+  have hcompat : TopCat.Presheaf.IsCompatible S.X.sheaf.obj U sf := by
     intro i j
     have key : S.X.presheaf.map (homOfLE (inf_le_left : U i ⊓ U j ≤ U i)).op (sf i) =
         S.X.presheaf.map (homOfLE (inf_le_right : U i ⊓ U j ≤ U j)).op (sf j) :=
@@ -152,15 +153,15 @@ theorem exists_eq_chartHom_uniformizer_mul {W : S.X.Opens} (s : Γ(S.X, W))
         rw [mul_sub, sub_eq_zero]
         exact (hrestr i inf_le_left).trans (hrestr j inf_le_right).symm
     exact key
-  obtain ⟨g, hg, -⟩ := S.X.sheaf.existsUnique_gluing' U W (fun i => homOfLE i.2) hcover sf
+  obtain ⟨g, hg, -⟩ := S.X.sheaf.existsUnique_gluing' U W (fun i => homOfLE i.property) hcover sf
     hcompat
   let g' : Γ(S.X, W) := g
-  have hg' : ∀ i : ι, S.X.presheaf.map (homOfLE i.2).op g' = sf i := hg
-  refine ⟨g', S.X.sheaf.eq_of_locally_eq' U W (fun i => homOfLE i.2) hcover s
+  have hg' : ∀ i : ι, S.X.presheaf.map (homOfLE i.property).op g' = sf i := hg
+  refine ⟨g', S.X.sheaf.eq_of_locally_eq' U W (fun i => homOfLE i.property) hcover s
     ((chartHom S.X_to_R W).hom S.π * g') fun i => ?_⟩
-  change S.X.presheaf.map (homOfLE i.2).op s =
-    S.X.presheaf.map (homOfLE i.2).op ((chartHom S.X_to_R W).hom S.π * g')
-  rw [map_mul, S.map_chartHom_uniformizer, hg' i, hb i.1 i.2]
+  change S.X.presheaf.map (homOfLE i.property).op s =
+    S.X.presheaf.map (homOfLE i.property).op ((chartHom S.X_to_R W).hom S.π * g')
+  rw [map_mul, S.map_chartHom_uniformizer, hg' i, hb i.val i.property]
 
 /-- The uniformizer vanishes on the special fibre of any scheme over `Spec R`. -/
 theorem chartHom_uniformizer_comp_app_pullbackFst {Y : Scheme.{u}} (pY : Y ⟶ Spec (.of S.R))
@@ -215,8 +216,9 @@ theorem mono_unitToPushforwardUnit_specialFiberMap {Y : Scheme.{u}} (pY : Y ⟶ 
     IsClosedImmersion.spec_of_surjective _ S.surjective_algebraMap_residueField
   set j := pullback.fst pY (Spec.map (CommRingCat.ofHom (algebraMap S.R S.k)))
   refine SheafOfModules.mono_of_injective_app_of_cover _ fun W => ?_
-  refine ⟨{U : Y.affineOpens // j ⁻¹ᵁ U.1 ≤ W}, fun i => j ⁻¹ᵁ i.1.1, fun i => homOfLE i.2,
-    ?_, fun i => S.injective_app_specialFiberMap pY c hc hO i.1.1 i.1.2⟩
+  refine ⟨{U : Y.affineOpens // j ⁻¹ᵁ U.val ≤ W}, fun i => j ⁻¹ᵁ i.val.val,
+      fun i => homOfLE i.property,
+    ?_, fun i => S.injective_app_specialFiberMap pY c hc hO i.val.val i.val.property⟩
   intro x hx
   obtain ⟨W', hW', hWW'⟩ := (j.isEmbedding.isInducing.isOpen_iff).mp W.isOpen
   have hjx : j x ∈ W' := show x ∈ j ⁻¹' W' by rwa [hWW']
@@ -224,8 +226,8 @@ theorem mono_unitToPushforwardUnit_specialFiberMap {Y : Scheme.{u}} (pY : Y ⟶ 
   have hle : j ⁻¹ᵁ U ≤ W := fun z hz => by
     have : z ∈ j ⁻¹' W' := hUW' hz
     rwa [hWW'] at this
-  exact ⟨j ⁻¹ᵁ U, homOfLE hle, Sieve.ofArrows_mk (I := {U : Y.affineOpens // j ⁻¹ᵁ U.1 ≤ W})
-    (fun i => j ⁻¹ᵁ i.1.1) (fun i => homOfLE i.2) ⟨⟨U, hU⟩, hle⟩, hxU⟩
+  exact ⟨j ⁻¹ᵁ U, homOfLE hle, Sieve.ofArrows_mk (I := {U : Y.affineOpens // j ⁻¹ᵁ U.val ≤ W})
+    (fun i => j ⁻¹ᵁ i.val.val) (fun i => homOfLE i.property) ⟨⟨U, hU⟩, hle⟩, hxU⟩
 
 end RegularProperModelSituation
 

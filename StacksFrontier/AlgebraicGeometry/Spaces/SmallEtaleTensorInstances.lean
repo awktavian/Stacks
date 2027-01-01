@@ -29,6 +29,14 @@ no hypothesis.
 * [Stacks Project, Tag 06YU](https://stacks.math.columbia.edu/tag/06YU)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify_over
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_addCommGrpCat
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify_over
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective_over
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -44,26 +52,32 @@ variable (B : BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
     (F : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u) (hF : IsAlgebraicSpace B S hS F)
 
 /-- The modules on the small étale site of an algebraic space have binary biproducts. -/
-instance smallEtaleRingedSite_hasBinaryBiproducts_modules :
+theorem smallEtaleRingedSite_hasBinaryBiproducts_modules :
     HasBinaryBiproducts (Modules.{u, u} B S hS F hF) :=
   @Abelian.hasBinaryBiproducts _ _ (SheafOfModules.instAbelian _)
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasBinaryBiproducts_modules
+
 /-- The tensor product of modules on the small étale site is additive in its first variable. -/
-instance smallEtaleRingedSite_sheafTensor_additive :
+theorem smallEtaleRingedSite_sheafTensor_additive :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       (smallEtaleRingedSite B S hS F hF).O).Additive :=
   Stacks.SheafOfModules.Tensor.sheafTensor_additive.{u + 1, u, u, u, u}
     (J := (smallEtaleRingedSite B S hS F hF).J) (smallEtaleRingedSite B S hS F hF).O
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_additive
+
 /-- The tensor product of modules on the small étale site is additive in its second variable. -/
-instance smallEtaleRingedSite_sheafTensor_obj_additive (M : Modules.{u, u} B S hS F hF) :
+theorem smallEtaleRingedSite_sheafTensor_obj_additive (M : Modules.{u, u} B S hS F hF) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       (smallEtaleRingedSite B S hS F hF).O).obj M).Additive :=
   Stacks.SheafOfModules.Tensor.sheafTensor_obj_additive.{u + 1, u, u, u, u}
     (J := (smallEtaleRingedSite B S hS F hF).J) (smallEtaleRingedSite B S hS F hF).O M
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_sheafTensor_obj_additive
+
 /-- The total tensor complexes of complexes of modules on the small étale site exist. -/
-instance smallEtaleRingedSite_hasMapBifunctor_sheafTensor
+theorem smallEtaleRingedSite_hasMapBifunctor_sheafTensor
     (K L : CochainComplex (Modules.{u, u} B S hS F hF) ℤ) :
     HomologicalComplex.HasMapBifunctor K L
       (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
@@ -71,39 +85,43 @@ instance smallEtaleRingedSite_hasMapBifunctor_sheafTensor
   Stacks.SheafOfModules.Tensor.hasMapBifunctor_sheafTensor
     (J := (smallEtaleRingedSite B S hS F hF).J) (smallEtaleRingedSite B S hS F hF).O K L
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasMapBifunctor_sheafTensor
+
 /-- The modules on a slice of the small étale site form an abelian category, at the spelling of
 the localized ringed site. -/
-instance (priority := high) smallEtaleRingedSite_over_abelian
+@[instance_reducible]
+def smallEtaleRingedSite_over_abelian
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     Abelian (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS F hF).over U)) :=
   SheafOfModules.instAbelian _
 
+attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian
+
 /-- The modules on a slice of the small étale site form an abelian category, at the spelling
 `(ringSheaf 𝒪).over U` of the slice of the structure sheaf. -/
-instance (priority := high) smallEtaleRingedSite_over_abelian'
+@[instance_reducible]
+def smallEtaleRingedSite_over_abelian'
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     Abelian (SheafOfModules.{u}
       ((Stacks.SheafOfModules.Tensor.ringSheaf (smallEtaleRingedSite B S hS F hF).O).over U)) :=
   SheafOfModules.instAbelian _
 
+attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian'
+
 /-- The modules on a slice of the small étale site form an abelian category, at the spelling
 `ringSheaf (𝒪.over U)` of the slice of the structure sheaf. -/
-instance (priority := high) smallEtaleRingedSite_over_abelian''
+@[instance_reducible]
+def smallEtaleRingedSite_over_abelian''
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     Abelian (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS F hF).O.over U))) :=
   SheafOfModules.instAbelian _
 
-/-- The modules on a slice of the small étale site have binary biproducts. -/
-instance smallEtaleRingedSite_over_hasBinaryBiproducts_modules
-    (U : (smallEtaleRingedSite B S hS F hF).C) :
-    HasBinaryBiproducts
-      (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS F hF).over U)) :=
-  @Abelian.hasBinaryBiproducts _ _ (SheafOfModules.instAbelian _)
+attribute [local instance 10000] AlgebraicGeometry.Space.smallEtaleRingedSite_over_abelian''
 
 /-- The tensor product of modules on a slice of the small étale site is additive in its first
 variable. -/
-instance smallEtaleRingedSite_over_sheafTensor_additive
+theorem smallEtaleRingedSite_over_sheafTensor_additive
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       ((smallEtaleRingedSite B S hS F hF).over U).O).Additive :=
@@ -113,7 +131,7 @@ instance smallEtaleRingedSite_over_sheafTensor_additive
 
 /-- The tensor product of modules on a slice of the small étale site is additive in its second
 variable. -/
-instance smallEtaleRingedSite_over_sheafTensor_obj_additive
+theorem smallEtaleRingedSite_over_sheafTensor_obj_additive
     (U : (smallEtaleRingedSite B S hS F hF).C)
     (M : RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS F hF).over U)) :
     ((Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
@@ -124,7 +142,7 @@ instance smallEtaleRingedSite_over_sheafTensor_obj_additive
 
 /-- The total tensor complexes of complexes of modules on a slice of the small étale site
 exist. -/
-instance smallEtaleRingedSite_over_hasMapBifunctor_sheafTensor
+theorem smallEtaleRingedSite_over_hasMapBifunctor_sheafTensor
     (U : (smallEtaleRingedSite B S hS F hF).C)
     (K L : CochainComplex
       (RingedSite.Modules.{u + 1, u, u} ((smallEtaleRingedSite B S hS F hF).over U)) ℤ) :
@@ -137,15 +155,17 @@ instance smallEtaleRingedSite_over_hasMapBifunctor_sheafTensor
 
 /-- The tensor product of modules on a slice of the small étale site is additive in its first
 variable, at the spelling `𝒪.over U` of the slice of the structure sheaf. -/
-instance smallEtaleRingedSite_O_over_sheafTensor_additive
+theorem smallEtaleRingedSite_O_over_sheafTensor_additive
     (U : (smallEtaleRingedSite B S hS F hF).C) :
     (Stacks.SheafOfModules.Tensor.sheafTensor.{u + 1, u, u, u, u}
       ((smallEtaleRingedSite B S hS F hF).O.over U)).Additive :=
   smallEtaleRingedSite_over_sheafTensor_additive B S hS F hF U
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_O_over_sheafTensor_additive
+
 /-- The tensor product of modules on a slice of the small étale site is additive in its second
 variable, at the spelling `𝒪.over U`. -/
-instance smallEtaleRingedSite_O_over_sheafTensor_obj_additive
+theorem smallEtaleRingedSite_O_over_sheafTensor_obj_additive
     (U : (smallEtaleRingedSite B S hS F hF).C)
     (M : SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS F hF).O.over U))) :
@@ -153,9 +173,12 @@ instance smallEtaleRingedSite_O_over_sheafTensor_obj_additive
       ((smallEtaleRingedSite B S hS F hF).O.over U)).obj M).Additive :=
   smallEtaleRingedSite_over_sheafTensor_obj_additive B S hS F hF U M
 
+attribute [local instance]
+  AlgebraicGeometry.Space.smallEtaleRingedSite_O_over_sheafTensor_obj_additive
+
 /-- The total tensor complexes on a slice of the small étale site exist, at the spelling
 `𝒪.over U`. -/
-instance smallEtaleRingedSite_O_over_hasMapBifunctor_sheafTensor
+theorem smallEtaleRingedSite_O_over_hasMapBifunctor_sheafTensor
     (U : (smallEtaleRingedSite B S hS F hF).C)
     (K L : CochainComplex (SheafOfModules.{u}
       (Stacks.SheafOfModules.Tensor.ringSheaf ((smallEtaleRingedSite B S hS F hF).O.over U))) ℤ) :

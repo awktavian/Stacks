@@ -370,14 +370,14 @@ theorem totMap_pushSectionsIso_naturality
         (show TotX (coverObject U hU) (natSections A M) n from
           totMap (pushSectionsIso h hh M).hom n y) :=
   funext fun i => funext fun t => by
-    change ((M'.X i.1.2).val.map
+    change ((M'.X i.val.2).val.map
         (eqToHom (map_obj_eq h hh (inter (coverObject U hU) t).left).symm).op).hom
-        (((j.f i.1.2).val.app
+        (((j.f i.val.2).val.app
           (op ((Opens.map h.hom.base).obj (inter (coverObject U hU) t).left))).hom (y i t)) =
-      ((j.f i.1.2).val.app (op (inter (coverObject U hU) t).left)).hom
-        (((M.X i.1.2).val.map
+      ((j.f i.val.2).val.app (op (inter (coverObject U hU) t).left)).hom
+        (((M.X i.val.2).val.map
           (eqToHom (map_obj_eq h hh (inter (coverObject U hU) t).left).symm).op).hom (y i t))
-    exact (PresheafOfModules.naturality_apply (j.f i.1.2).val
+    exact (PresheafOfModules.naturality_apply (j.f i.val.2).val
       (eqToHom (map_obj_eq h hh (inter (coverObject U hU) t).left).symm).op (y i t)).symm
 
 /-- The comparison `ecl` is natural in the complex `M`. -/

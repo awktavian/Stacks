@@ -201,7 +201,7 @@ variable (hsq : RingHom.ker (residueMap x.algebra) ^ 2 = ⊥)
 /-- **The closed fibre of a deformation, as a closed subspace of its total space.** For a
 deformation `X' ⟶ Spec A` over an algebra whose residue kernel squares to zero, the inverse
 image `X' ×_{Spec A} Spec k` of the closed point `Spec k ⊆ Spec A`. -/
-abbrev deformationThickening : ClosedSubspaces B S hS (deformationSpace B S hS x).1 :=
+abbrev deformationThickening : ClosedSubspaces B S hS (deformationSpace B S hS x).obj :=
   preimageSubspace B S hS (deformationStructureMap B S hS x)
     (squareZeroSubspace B S hS _
       (isSquareZeroClosedImmersion_map_arrow (cartesianProperFlatProjection B S hS) x hsq))
@@ -210,7 +210,7 @@ abbrev deformationThickening : ClosedSubspaces B S hS (deformationSpace B S hS x
 first-order thickening of its total space. -/
 theorem isFirstOrderThickening_deformationThickening :
     IsFirstOrderThickening B S hS (deformationSpace B S hS x)
-      (deformationThickening B S hS x hsq).1 :=
+      (deformationThickening B S hS x hsq).val :=
   isFirstOrderThickening_preimage_squareZeroSubspace B S hS _
     (isSquareZeroClosedImmersion_map_arrow (cartesianProperFlatProjection B S hS) x hsq)
     (deformationStructureMap B S hS x)
@@ -224,7 +224,7 @@ and the flat clause of Stacks 04CQ, with the pullback of the conormal module of 
 def deformationAlgebraExtension {Y : AlgebraicSpaces B S hS}
     (g : deformationSpace B S hS x ⟶ Y) :
     Deformation.AlgebraExtension
-      (J := SmallEtale.topology B S hS (deformationThickening B S hS x hsq).1.toFunctor)
+      (J := SmallEtale.topology B S hS (deformationThickening B S hS x hsq).val.toFunctor)
       (structureSharpInverseImage B S hS
         (subspaceInclusion B S hS _ (deformationThickening B S hS x hsq) ≫ g))
       ((modulePullback B S hS (preimageProjection B S hS (deformationStructureMap B S hS x)
@@ -246,20 +246,20 @@ def deformationAlgebraExtension {Y : AlgebraicSpaces B S hS}
 /-- The underlying comma morphism `x₀ ⟶ x` of the arrow of a deformation, and the space map
 `X₀ ⟶ X'` it carries. -/
 abbrev deformationArrow : y₀.obj.obj ⟶ x.point.obj.obj :=
-  x.arrow.1.hom
+  x.arrow.hom.hom
 
 /-- The arrow of a deformation is strongly cartesian over the base. -/
 theorem isStronglyCartesian_deformationArrow :
     (spacesProjection B S hS).IsStronglyCartesian (deformationArrow B S hS x).right
       (deformationArrow B S hS x) :=
-  x.arrow.2
+  x.arrow.property
 
 /-- **The closed fibre of a deformation is the space it deforms.** The fibre square of the arrow
 `x₀ ⟶ x` and the inverse-image square of the closed fibre are both fibre products of
 `X' ⟶ Spec A` and `Spec k ⟶ Spec A`, so the space `X₀` of `x₀` is identified with the closed
 fibre, compatibly with the maps into `X'`. -/
 def deformationThickeningIsoPresheaf :
-    y₀.obj.obj.left.obj ≅ (deformationThickening B S hS x hsq).1.toFunctor := by
+    y₀.obj.obj.left.obj ≅ (deformationThickening B S hS x hsq).val.toFunctor := by
   let i := (cartesianProperFlatProjection B S hS).map x.arrow
   have hi := isSquareZeroClosedImmersion_map_arrow (cartesianProperFlatProjection B S hS) x hsq
   have hA := (isPullback_hom_of_isStronglyCartesian B S hS (deformationArrow B S hS x)
@@ -269,7 +269,7 @@ def deformationThickeningIsoPresheaf :
   have key : (rangeIsoPresheaf B S hS i hi.1).inv ≫ yoneda.map i =
       (Subfunctor.range (yoneda.map i)).ι := by
     rw [Iso.inv_comp_eq, rangeIsoPresheaf_hom, Subfunctor.toRange_ι]
-  have hB' : IsPullback (deformationThickening B S hS x hsq).1.ι
+  have hB' : IsPullback (deformationThickening B S hS x hsq).val.ι
       ((preimageProjection B S hS (deformationStructureMap B S hS x)
         (squareZeroSubspace B S hS i hi)).hom ≫ (rangeIsoPresheaf B S hS i hi.1).inv)
       (deformationStructureMap B S hS x).hom (yoneda.map i) :=
@@ -282,15 +282,16 @@ def deformationThickeningIsoPresheaf :
 /-- The identification of the space of `x₀` with the closed fibre of a deformation is
 compatible with the maps into the total space `X'`. -/
 theorem deformationThickeningIsoPresheaf_hom_ι :
-    (deformationThickeningIsoPresheaf B S hS x hsq).hom ≫ (deformationThickening B S hS x hsq).1.ι =
+    (deformationThickeningIsoPresheaf B S hS x hsq).hom ≫ (deformationThickening B S hS x
+        hsq).val.ι =
       (deformationArrow B S hS x).left.hom :=
   IsPullback.isoIsPullback_hom_fst _ _ _ _
 
 /-- **The closed fibre of a deformation is the space it deforms**, as an isomorphism of algebraic
 spaces. -/
 def deformationThickeningIso :
-    y₀.obj.obj.left ≅ (⟨(deformationThickening B S hS x hsq).1.toFunctor,
-      (deformationThickening B S hS x hsq).2.1⟩ : AlgebraicSpaces B S hS) :=
+    y₀.obj.obj.left ≅ (⟨(deformationThickening B S hS x hsq).val.toFunctor,
+      (deformationThickening B S hS x hsq).property.1⟩ : AlgebraicSpaces B S hS) :=
   (ObjectProperty.fullyFaithfulι _).preimageIso (deformationThickeningIsoPresheaf B S hS x hsq)
 
 /-- The identification of the space of `x₀` with the closed fibre, followed by the inclusion of
@@ -306,7 +307,8 @@ theorem deformationThickeningIso_hom_comp_subspaceInclusion :
 
 /-- The structure morphism `X₀ ⟶ Spec k` of the object `x₀` being deformed. -/
 abbrev baseStructureMap :
-    y₀.obj.obj.left ⟶ (schemeSpaceFunctor B S hS).obj ((cartesianProperFlatProjection B S hS).obj y₀) :=
+    y₀.obj.obj.left ⟶
+      (schemeSpaceFunctor B S hS).obj ((cartesianProperFlatProjection B S hS).obj y₀) :=
   commaHomAsSpaceMap y₀.obj.obj
 
 variable {x} (r : (cartesianProperFlatProjection B S hS).obj x.point ⟶
@@ -344,7 +346,7 @@ closed fibre `Z ≅ X₀`) is an extension of `f₀⁻¹𝒪_{Spec k}`-algebras 
 structure morphism of `x₀`; its ideal is the restriction to `X₀` of the pullback of the conormal
 module of `Spec k ⊆ Spec A`. -/
 def deformationBaseExtension :
-    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.1)
+    Deformation.AlgebraExtension (J := SmallEtale.topology B S hS y₀.obj.obj.left.obj)
       (structureSharpInverseImage B S hS (baseStructureMap B S hS (y₀ := y₀)))
       ((etaleRestrictionModule B S hS (deformationThickeningIso B S hS x hsq).hom
         (isEtale_hom_of_iso B S hS _)).obj

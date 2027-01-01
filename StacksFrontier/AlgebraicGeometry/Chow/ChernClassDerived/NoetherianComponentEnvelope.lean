@@ -83,11 +83,11 @@ theorem exists_isEnvelope_isClopenDecomposition_isNoetherian {X : Scheme.{u}}
         ∀ k, IsNoetherian (U k : Scheme.{u}) ∧ HasResolutionProperty (U k : Scheme.{u}) := by
   classical
   let I := irreducibleComponents X
-  let Zc : I → Closeds X := fun Z => ⟨Z.1, isClosed_of_mem_irreducibleComponents _ Z.2⟩
+  let Zc : I → Closeds X := fun Z => ⟨Z.val, isClosed_of_mem_irreducibleComponents _ Z.property⟩
   let Zs : I → Scheme.{u} := fun Z => (Scheme.IdealSheafData.vanishingIdeal (Zc Z)).subscheme
   let ι : ∀ Z, Zs Z ⟶ X := fun Z => (Scheme.IdealSheafData.vanishingIdeal (Zc Z)).subschemeι
   have hZs : ∀ Z, IsNoetherian (Zs Z) := fun Z =>
-    isNoetherian_subscheme_vanishingIdeal (Zc Z) (hX Z.1 Z.2)
+    isNoetherian_subscheme_vanishingIdeal (Zc Z) (hX Z.val Z.property)
   choose T g hgfp hgp hgcd J N hN using fun Z =>
     have := hZs Z
     Stacks.BlowupAmpleFamily.exists_finitePresentation_proper_completelyDecomposed_isAmpleFamily

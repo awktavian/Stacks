@@ -104,9 +104,9 @@ invertible quasi-coherent module on `Y`. -/
 theorem exists_isInvertible_pullback_iso_of_galoisDescentData
     [IsFinite f] [Etale f] [Surjective f] [IsIso (galoisCoverComparison f a)]
     (A : GaloisDescentData G f a)
-    (hA : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.2 A.module) :
+    (hA : Stacks.SheafOfModules.IsInvertible X.presheaf X.ringCatSheaf.property A.module) :
     ∃ N : Y.Modules, N.IsQuasicoherent ∧
-      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.2 N ∧
+      Stacks.SheafOfModules.IsInvertible Y.presheaf Y.ringCatSheaf.property N ∧
         Nonempty ((Scheme.Modules.pullback f).obj N ≅ A.module) := by
   obtain ⟨N, hN, ⟨e⟩⟩ := exists_isQuasicoherent_pullback_iso_of_galoisDescentData f a A
   exact ⟨N, hN, Stacks.Picard.isInvertible_of_pullback_fpqcCover N hN (galoisFpqcCover f)
@@ -120,9 +120,9 @@ theorem exists_isInvertible_pullback_iso_of_galoisDescentData_baseChange (k K : 
     (A : GaloisDescentData (K ≃ₐ[k] K) (baseChangeProjection k K Z)
       (baseChangeOverAction k K Z))
     (hA : Stacks.SheafOfModules.IsInvertible (SchemeOver.baseChange k K Z).presheaf
-      (SchemeOver.baseChange k K Z).ringCatSheaf.2 A.module) :
+      (SchemeOver.baseChange k K Z).ringCatSheaf.property A.module) :
     ∃ N : Z.left.Modules, N.IsQuasicoherent ∧
-      Stacks.SheafOfModules.IsInvertible Z.left.presheaf Z.left.ringCatSheaf.2 N ∧
+      Stacks.SheafOfModules.IsInvertible Z.left.presheaf Z.left.ringCatSheaf.property N ∧
         Nonempty ((Scheme.Modules.pullback (baseChangeProjection k K Z)).obj N ≅ A.module) := by
   have := isFinite_baseChangeProjection k K Z
   have := etale_baseChangeProjection k K Z

@@ -162,7 +162,7 @@ theorem moduleSpecΓ_pushforward_specMap {R S : CommRingCat.{u}} (φ : R ⟶ S)
   have h : ((Spec.map φ).appTop).hom.comp (Scheme.ΓSpecIso R).inv.hom
       = (Scheme.ΓSpecIso S).inv.hom.comp φ.hom :=
     congrArg CommRingCat.Hom.hom (Scheme.ΓSpecIso_inv_naturality φ).symm
-  show (ModuleCat.restrictScalars
+  change (ModuleCat.restrictScalars
       (((Spec.map φ).appTop).hom.comp (Scheme.ΓSpecIso R).inv.hom)).obj
         (N.val.obj (op (⊤ : (Spec S).Opens)))
     = (ModuleCat.restrictScalars
@@ -243,14 +243,17 @@ private theorem isFiniteType_of_isFiniteType_pushforward_aux {Z X : Scheme.{u}}
     (f : Z ⟶ X) [IsAffineHom f] (G : Z.Modules) [G.IsQuasicoherent]
     [((Scheme.Modules.pushforward f).obj G).IsFiniteType] : G.IsFiniteType := by
   refine isFiniteType_of_cover_isFiniteTildeOn G (fun V : X.affineOpens => f ⁻¹ᵁ (V : X.Opens))
-    (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top X)) (fun V => V.2.preimage f) fun V => ?_
-  refine isFiniteTildeOn_of_finite_specModule G _ (V.2.preimage f) ?_
+    (f.iSup_preimage_eq_top (iSup_affineOpens_eq_top X)) (fun V => V.property.preimage f)
+        fun V => ?_
+  refine isFiniteTildeOn_of_finite_specModule G _ (V.property.preimage f) ?_
   have h2 : Module.Finite Γ(X, (V : X.Opens))
       ((ModuleCat.restrictScalars (f.app (V : X.Opens)).hom).obj
-        (specModule G (V.2.preimage f))) :=
+        (specModule G (V.property.preimage f))) :=
     have : Module.Finite Γ(X, (V : X.Opens))
-        (specModule ((Scheme.Modules.pushforward f).obj G) V.2) := finite_specModule _ V.2
-    Module.Finite.equiv (specModulePushforwardIso f G V.2 (V.2.preimage f)).toLinearEquiv
+        (specModule ((Scheme.Modules.pushforward f).obj G) V.property) :=
+            finite_specModule _ V.property
+    Module.Finite.equiv
+        (specModulePushforwardIso f G V.property (V.property.preimage f)).toLinearEquiv
   exact finite_of_finite_restrictScalars _ _ h2
 
 /-- **Finite type descends along an affine morphism.** If the direct image of a quasi-coherent
@@ -280,13 +283,13 @@ theorem isFiniteType_pushforward {Z X : Scheme.{u}} [IsLocallyNoetherian X]
     [G.IsQuasicoherent] [G.IsFiniteType] :
     ((Scheme.Modules.pushforward f).obj G).IsFiniteType := by
   refine isFiniteType_of_cover_isFiniteTildeOn _ (fun V : X.affineOpens => (V : X.Opens))
-    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.2) fun V => ?_
-  refine isFiniteTildeOn_of_finite_specModule _ _ V.2 ?_
+    (IsOpenCover.mk (iSup_affineOpens_eq_top X)) (fun V => V.property) fun V => ?_
+  refine isFiniteTildeOn_of_finite_specModule _ _ V.property ?_
   have h2 := finite_restrictScalars_of_finite (f.app (V : X.Opens)).hom
-    (Scheme.Hom.app_surjective f _ V.2) (specModule G (V.2.preimage f))
-    (finite_specModule G (V.2.preimage f))
+    (Scheme.Hom.app_surjective f _ V.property) (specModule G (V.property.preimage f))
+    (finite_specModule G (V.property.preimage f))
   exact Module.Finite.equiv
-    (specModulePushforwardIso f G V.2 (V.2.preimage f)).symm.toLinearEquiv
+    (specModulePushforwardIso f G V.property (V.property.preimage f)).symm.toLinearEquiv
 
 /-- **Finite type is tested on the direct image along a closed immersion.** -/
 theorem isFiniteType_pushforward_iff {Z X : Scheme.{u}} [IsLocallyNoetherian X]

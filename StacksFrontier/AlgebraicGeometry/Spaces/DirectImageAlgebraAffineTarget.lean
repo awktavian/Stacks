@@ -113,6 +113,9 @@ objects of the site and of its slices both lie in `Type (u + 1)`, which is what
 * [Stacks Project, Tag 03D4](https://stacks.math.columbia.edu/tag/03D4)
 -/
 
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasWeakSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public section
 
 open CategoryTheory CategoryTheory.Limits
@@ -259,10 +262,10 @@ object. -/
 theorem nonempty_presentation_of_isAffineHom_of_isAffine (V : BigFppfOver B S hS)
     (hV : IsAffine ((BigFppfOver.toScheme B S hS).obj V))
     (f : Y ⟶ schemeSpace V) (hf : IsAffineHom B S hS f.hom)
-    (M : Modules.{u, u} B S hS Y.1 Y.2) (hM : M.IsQuasicoherentOnSite) :
+    (M : Modules.{u, u} B S hS Y.obj Y.property) (hM : M.IsQuasicoherentOnSite) :
     Nonempty M.Presentation := by
   obtain ⟨W, e, P, -, hP⟩ :=
-    exists_representing_over_of_isAffineHom B S hS Y.2 f.hom hf
+    exists_representing_over_of_isAffineHom B S hS Y.property f.hom hf
   have : _root_.AlgebraicGeometry.IsAffineHom ((BigFppfOver.toScheme B S hS).map P) := hP
   have hW : IsAffine ((BigFppfOver.toScheme B S hS).obj W) :=
     isAffine_of_isAffineHom ((BigFppfOver.toScheme B S hS).map P)

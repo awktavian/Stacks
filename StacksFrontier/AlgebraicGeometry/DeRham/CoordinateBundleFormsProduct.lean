@@ -127,8 +127,8 @@ variable {X Y S : Scheme.{u}} (a : X ⟶ S) (b : Y ⟶ S)
 `Ω^{r+s}_{X ×_S Y/S}`: the external tensor product `Ω^r_{X/S} ⊠ Ω^s_{Y/S}` of
 [Stacks, Tag 0G46]. -/
 abbrev relativeFormsProductSummand (d : ℕ) (j : deRhamBoxIndex d) : (pullback a b).Modules :=
-  externalTensorProduct a b (relativeDifferentialForms a (j.1.1 : ℤ))
-    (relativeDifferentialForms b (j.1.2 : ℤ))
+  externalTensorProduct a b (relativeDifferentialForms a (j.val.1 : ℤ))
+    (relativeDifferentialForms b (j.val.2 : ℤ))
 
 /-- **The product decomposition of the sheaves of relative differential forms:**
 

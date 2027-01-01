@@ -178,7 +178,7 @@ public theorem IsPseudoCoherentFrom.of_iso {X S : Scheme.{u}} (f : X ⟶ S)
   refine ⟨κ, U, hUcover, fun k => ?_⟩
   obtain ⟨hle, n, g, hg, hcomm, hpc⟩ := hUloc k
   exact ⟨hle, n, g, hg, hcomm,
-    hpc.of_iso g ((Scheme.Modules.restrictFunctor (U k).1.ι).mapDerivedCategory.mapIso e)⟩
+    hpc.of_iso g ((Scheme.Modules.restrictFunctor (U k).val.ι).mapDerivedCategory.mapIso e)⟩
 
 /-- Relative pseudo-coherence of an object of the derived category of `𝒪_X`-modules only depends
 on its isomorphism class. -/

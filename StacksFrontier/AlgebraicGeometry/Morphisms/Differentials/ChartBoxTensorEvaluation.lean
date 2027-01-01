@@ -51,7 +51,7 @@ variable {R S M M' N N' : Type*} [CommSemiring R] [Semiring S] [Algebra R S]
 induced by two linear equivalences is `D` conjugated by them. -/
 theorem orderEquivConj_coe (e : M ≃ₗ[S] N) (e' : M' ≃ₗ[S] N') (k : ℕ)
     (D : {D : M →ₗ[R] M' // D.IsDifferentialOperatorOfOrderLE S k}) :
-    ((orderEquivConj e e' k D).1 : N →ₗ[R] N') = conj e e' D.1 := rfl
+    ((orderEquivConj e e' k D).val : N →ₗ[R] N') = conj e e' D.val := rfl
 
 /-- The conjugate of an operator by two linear equivalences, as a composite of three linear maps
 over the ring of scalars of the order predicate. -/
@@ -112,12 +112,12 @@ variable (E : {E : DiffOp.RawOp (externalTensorProduct a b F G)
 chart is the operator on the sections of `F ⊠ G` over the chart attached to the same differential
 operator, conjugated by the identification of those sections with the tensor product. -/
 theorem boxDiffOpTensorEquiv_coe :
-    (c.boxDiffOpTensorEquiv hl hr F G F' k E).1 =
+    (c.boxDiffOpTensorEquiv hl hr F G F' k E).val =
       Stacks.DifferentialOperator.conj (c.boxSectionsEquiv hl hr F G)
         (c.boxSectionsEquiv hl hr F' G)
         (c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-          (externalTensorProduct a b F' G) k E).1 :=
-  (congrArg (fun q ↦ (q E).1) (c.boxDiffOpTensorEquiv_eq hl hr F G F' k)).trans
+          (externalTensorProduct a b F' G) k E).val :=
+  (congrArg (fun q ↦ (q E).val) (c.boxDiffOpTensorEquiv_eq hl hr F G F' k)).trans
     ((congrArg Subtype.val (Equiv.trans_apply
         (c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
           (externalTensorProduct a b F' G) k)
@@ -129,16 +129,16 @@ theorem boxDiffOpTensorEquiv_coe :
 /-- The operator on `Γ(Spec A, F) ⊗_R Γ(Spec B, G)` attached to a differential operator on a
 chart, written as a composite of three linear maps over `B`. -/
 theorem boxDiffOpTensorEquiv_coe_comp :
-    (c.boxDiffOpTensorEquiv hl hr F G F' k E).1 =
+    (c.boxDiffOpTensorEquiv hl hr F G F' k E).val =
       (c.boxSectionsEquiv hl hr F' G).toLinearMap.restrictScalars Γ(Y, c.right) ∘ₗ
         ((c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-            (externalTensorProduct a b F' G) k E).1 ∘ₗ
+            (externalTensorProduct a b F' G) k E).val ∘ₗ
           (c.boxSectionsEquiv hl hr F G).symm.toLinearMap.restrictScalars Γ(Y, c.right)) :=
   (c.boxDiffOpTensorEquiv_coe hl hr F G F' k E).trans
     (Stacks.DifferentialOperator.conj_eq_comp (c.boxSectionsEquiv hl hr F G)
       (c.boxSectionsEquiv hl hr F' G)
       (c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-        (externalTensorProduct a b F' G) k E).1)
+        (externalTensorProduct a b F' G) k E).val)
 
 /-- The operator on `Γ(Spec A, F) ⊗_R Γ(Spec B, G)` attached to a differential operator on a
 chart, evaluated at `z`, is the operator on the sections of `F ⊠ G` over the chart evaluated at the
@@ -146,16 +146,16 @@ section corresponding to `z`, carried back to the tensor product. -/
 theorem boxDiffOpTensorEquiv_coe_apply
     (z : Γ((Scheme.Modules.pullback c.fromSpecLeft).obj F, ⊤) ⊗[Γ(S, c.base)]
       Γ((Scheme.Modules.pullback c.fromSpecRight).obj G, ⊤)) :
-    (c.boxDiffOpTensorEquiv hl hr F G F' k E).1 z =
+    (c.boxDiffOpTensorEquiv hl hr F G F' k E).val z =
       c.boxSectionsEquiv hl hr F' G
         ((c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-          (externalTensorProduct a b F' G) k E).1
+          (externalTensorProduct a b F' G) k E).val
           ((c.boxSectionsEquiv hl hr F G).symm z)) :=
   (LinearMap.congr_fun (c.boxDiffOpTensorEquiv_coe_comp hl hr F G F' k E) z).trans
     ((LinearMap.comp_apply
         ((c.boxSectionsEquiv hl hr F' G).toLinearMap.restrictScalars Γ(Y, c.right))
         ((c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-            (externalTensorProduct a b F' G) k E).1 ∘ₗ
+            (externalTensorProduct a b F' G) k E).val ∘ₗ
           (c.boxSectionsEquiv hl hr F G).symm.toLinearMap.restrictScalars Γ(Y, c.right))
         z).trans
       ((Stacks.DifferentialOperator.restrictScalars_toLinearMap_apply
@@ -163,12 +163,12 @@ theorem boxDiffOpTensorEquiv_coe_apply
         (congrArg (fun y ↦ c.boxSectionsEquiv hl hr F' G y)
           ((LinearMap.comp_apply
               (c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-                (externalTensorProduct a b F' G) k E).1
+                (externalTensorProduct a b F' G) k E).val
               ((c.boxSectionsEquiv hl hr F G).symm.toLinearMap.restrictScalars
                 Γ(Y, c.right)) z).trans
             (congrArg
               (fun y ↦ (c.boxDiffOpEquiv hl hr (externalTensorProduct a b F G)
-                (externalTensorProduct a b F' G) k E).1 y)
+                (externalTensorProduct a b F' G) k E).val y)
               (Stacks.DifferentialOperator.restrictScalars_toLinearMap_apply
                 (R := Γ(Y, c.right)) (c.boxSectionsEquiv hl hr F G).symm z))))))
 

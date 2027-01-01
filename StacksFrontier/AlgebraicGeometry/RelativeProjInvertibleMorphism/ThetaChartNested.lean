@@ -82,7 +82,7 @@ namespace GradedPowerMap
 variable {S : Scheme.{u}} {A : SheafGradedAlgebra.{u} S} {T : Scheme.{u}} {f : T ⟶ S}
   (P : GradedPowerMap A f)
 
-variable {Z V : S.affineOpens} (h : (Z.1 : S.Opens) ≤ (V.1 : S.Opens))
+variable {Z V : S.affineOpens} (h : (Z.val : S.Opens) ≤ (V.val : S.Opens))
 
 /-- **The leg out of the smaller piece, followed by [Stacks, Tag 01NP]'s transition, is the
 inclusion of the smaller piece into the larger followed by the leg out of the larger.** Appending
@@ -90,12 +90,12 @@ the chart over `V` makes both composites the inclusion of the smaller piece foll
 `r_{ℒ,ψ}` — by `…GradedPowerMap.pieceLeg_comp_chart` on each side and the compatibility of the
 charts with the transitions — and that chart is a monomorphism. -/
 public theorem pieceLeg_comp_projInclusionMap :
-    P.pieceLeg (Z.1 : S.Opens) Z.2
-        ≫ projInclusionMap A (Z.1 : S.Opens) (V.1 : S.Opens) h Z.2 V.2
+    P.pieceLeg (Z.val : S.Opens) Z.property
+        ≫ projInclusionMap A (Z.val : S.Opens) (V.val : S.Opens) h Z.property V.property
       = P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h)
-          ≫ P.pieceLeg (V.1 : S.Opens) V.2 := by
-  rw [← cancel_mono ((relativeProj A).chart (V.1 : S.Opens) V.2), Category.assoc,
-    (relativeProj A).chart_transition (Z.1 : S.Opens) (V.1 : S.Opens) h Z.2 V.2,
+          ≫ P.pieceLeg (V.val : S.Opens) V.property := by
+  rw [← cancel_mono ((relativeProj A).chart (V.val : S.Opens) V.property), Category.assoc,
+    (relativeProj A).chart_transition (Z.val : S.Opens) (V.val : S.Opens) h Z.property V.property,
     P.pieceLeg_comp_chart (relativeProj A) Z, Category.assoc,
     P.pieceLeg_comp_chart (relativeProj A) V, ← Category.assoc,
     P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h)]
@@ -110,41 +110,43 @@ This is for the target of the chart datum what `…GradedPowerMap.pieceLeg_comp_
 for its source: the identification of the two legs along which the nested comparison of the
 targets is taken. -/
 public theorem pieceTargetLeg_comp_homOfLE :
-    P.pieceTargetLeg (Z.1 : S.Opens) Z.2 ≫ T.homOfLE (f.preimage_mono h)
+    P.pieceTargetLeg (Z.val : S.Opens) Z.property ≫ T.homOfLE (f.preimage_mono h)
       = P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h)
-          ≫ P.pieceTargetLeg (V.1 : S.Opens) V.2 := by
-  rw [← cancel_mono (f ⁻¹ᵁ (V.1 : S.Opens)).ι, Category.assoc,
-    T.homOfLE_ι (f.preimage_mono h), P.pieceTargetLeg_comp_ι (Z.1 : S.Opens) Z.2,
-    Category.assoc, P.pieceTargetLeg_comp_ι (V.1 : S.Opens) V.2, ← Category.assoc,
+          ≫ P.pieceTargetLeg (V.val : S.Opens) V.property := by
+  rw [← cancel_mono (f ⁻¹ᵁ (V.val : S.Opens)).ι, Category.assoc,
+    T.homOfLE_ι (f.preimage_mono h), P.pieceTargetLeg_comp_ι (Z.val : S.Opens) Z.property,
+    Category.assoc, P.pieceTargetLeg_comp_ι (V.val : S.Opens) V.property, ← Category.assoc,
     P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h)]
 
 /-- **The leg presenting the smaller piece inside the domain of definition of the restriction
 `𝒜(V) → 𝒜(Z)`.** This is the `p` of `…Tag07ZGTwist.chartTwistIso_hom_nested`: the leg out of the
 smaller piece followed by [Stacks, Tag 01NO]'s identification of `Proj 𝒜(Z)` with that domain. -/
-public def nestedPresent : (P.toBase ⁻¹ᵁ (Z.1 : S.Opens)).toScheme
-    ⟶ (mapDomain (A.grading (V.1 : S.Opens)) (A.grading (Z.1 : S.Opens)) (A.res h)).toScheme :=
-  P.pieceLeg (Z.1 : S.Opens) Z.2
-    ≫ projInclusionTopSection A (Z.1 : S.Opens) (V.1 : S.Opens) h Z.2 V.2
+public def nestedPresent : (P.toBase ⁻¹ᵁ (Z.val : S.Opens)).toScheme
+    ⟶ (mapDomain (A.grading (V.val : S.Opens)) (A.grading (Z.val : S.Opens)) (A.res h)).toScheme :=
+  P.pieceLeg (Z.val : S.Opens) Z.property
+    ≫ projInclusionTopSection A (Z.val : S.Opens) (V.val : S.Opens) h Z.property V.property
 
 /-- The presenting leg composed with [Stacks, Tag 01MY]'s morphism is the inclusion of the smaller
 piece followed by the leg out of the larger. -/
 public theorem nestedPresent_comp_mapHom :
     P.nestedPresent h
-        ≫ mapHom (A.grading (V.1 : S.Opens)) (A.grading (Z.1 : S.Opens)) (A.res h)
+        ≫ mapHom (A.grading (V.val : S.Opens)) (A.grading (Z.val : S.Opens)) (A.res h)
       = P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h)
-          ≫ P.pieceLeg (V.1 : S.Opens) V.2 :=
+          ≫ P.pieceLeg (V.val : S.Opens) V.property :=
   by rw [nestedPresent, Category.assoc,
-    projInclusionTopSection_comp_mapHom A (Z.1 : S.Opens) (V.1 : S.Opens) h Z.2 V.2]
+    projInclusionTopSection_comp_mapHom A (Z.val : S.Opens) (V.val : S.Opens) h Z.property
+      V.property]
      exact P.pieceLeg_comp_projInclusionMap h
 
 /-- The presenting leg composed with the inclusion of the domain of definition is the leg out of
 the smaller piece. -/
 public theorem nestedPresent_comp_ι :
     P.nestedPresent h
-        ≫ (mapDomain (A.grading (V.1 : S.Opens)) (A.grading (Z.1 : S.Opens)) (A.res h)).ι
-      = P.pieceLeg (Z.1 : S.Opens) Z.2 :=
+        ≫ (mapDomain (A.grading (V.val : S.Opens)) (A.grading (Z.val : S.Opens)) (A.res h)).ι
+      = P.pieceLeg (Z.val : S.Opens) Z.property :=
   by rw [nestedPresent, Category.assoc,
-    projInclusionTopSection_ι A (Z.1 : S.Opens) (V.1 : S.Opens) h Z.2 V.2, Category.comp_id]
+    projInclusionTopSection_ι A (Z.val : S.Opens) (V.val : S.Opens) h Z.property V.property,
+      Category.comp_id]
 
 /-- **The source identifications over a nested pair of affine opens of the base are compatible**,
 with [Stacks, Tag 01MY]'s comparison map for the restriction `𝒜(V) → 𝒜(Z)`, read at the presenting
@@ -162,7 +164,7 @@ public theorem chartSourceLegIso_hom_nested (n : ℤ) :
             (relativeTwist A n))
         ≫ (Scheme.Modules.pullbackComp
               (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
-              (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι).inv.app
+              (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι).inv.app
             ((Scheme.Modules.pullback (P.globalMorphism (relativeProj A))).obj
               (relativeTwist A n))
         ≫ (Scheme.Modules.pullback
@@ -170,13 +172,13 @@ public theorem chartSourceLegIso_hom_nested (n : ℤ) :
             ((P.chartSourceLegIso V n).hom)
         ≫ (Scheme.Modules.pullbackComp
               (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
-              (P.pieceLeg (V.1 : S.Opens) V.2)).hom.app
-            (twistM (A.grading (V.1 : S.Opens)) n)
-        ≫ twistMapAt (A.grading (V.1 : S.Opens)) (A.grading (Z.1 : S.Opens)) (A.res h) n
+              (P.pieceLeg (V.val : S.Opens) V.property)).hom.app
+            (twistM (A.grading (V.val : S.Opens)) n)
+        ≫ twistMapAt (A.grading (V.val : S.Opens)) (A.grading (Z.val : S.Opens)) (A.res h) n
             (P.nestedPresent h) (P.nestedPresent_comp_mapHom h) (P.nestedPresent_comp_ι h) := by
   have hkc : P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h)
-        ≫ (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι ≫ P.globalMorphism (relativeProj A)
-      = (P.toBase ⁻¹ᵁ (Z.1 : S.Opens)).ι ≫ P.globalMorphism (relativeProj A) :=
+        ≫ (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι ≫ P.globalMorphism (relativeProj A)
+      = (P.toBase ⁻¹ᵁ (Z.val : S.Opens)).ι ≫ P.globalMorphism (relativeProj A) :=
     by rw [← Category.assoc, P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h)]
   rw [P.chartSourceLegIso_hom V n]
   refine Eq.trans ((P.chartSourceLegIso_hom Z n).trans (comp_congr_right _
@@ -186,7 +188,7 @@ public theorem chartSourceLegIso_hom_nested (n : ℤ) :
       hkc (P.nestedPresent h) rfl
       (P.nestedPresent_comp_mapHom h) (P.nestedPresent_comp_ι h)))) ?_
   exact prefix_nested_rearrange (P.coveringOpen.toScheme.homOfLE (P.toBase.preimage_mono h))
-    (P.toBase ⁻¹ᵁ (V.1 : S.Opens)).ι (P.globalMorphism (relativeProj A))
+    (P.toBase ⁻¹ᵁ (V.val : S.Opens)).ι (P.globalMorphism (relativeProj A))
     (P.coveringOpen.toScheme.homOfLE_ι (P.toBase.preimage_mono h)) hkc (relativeTwist A n) _ _
 
 end GradedPowerMap

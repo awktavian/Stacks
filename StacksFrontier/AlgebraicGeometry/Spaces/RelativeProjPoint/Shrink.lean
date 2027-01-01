@@ -51,7 +51,7 @@ variable (s : RelativeProjSituation.{u, m})
 
 /-- The homogeneous sections of the algebra are `u`-small: they are bounded by the cutoff of
 the site, a cardinal of the universe `u`. -/
-instance small_sections (n : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ) :
+instance small_sections (n : ℤ) (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ) :
     Small.{u} ((s.algebra.piece n).val.obj U) :=
   (s.sections_hasCardinalLT n U).small
 
@@ -71,7 +71,7 @@ def smallAlgebraEquiv : SheafOfModules.GradedAlgebra.PieceEquiv s.algebra s.smal
 
 /-- The comparison carries the multiplication of `smallAlgebra` to that of the algebra. -/
 theorem smallAlgebraEquiv_mul_app (i j : ℤ)
-    (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ)
+    (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ)
     (x : (s.smallAlgebra.piece i).val.obj U) (y : (s.smallAlgebra.piece j).val.obj U) :
     s.smallAlgebraEquiv.equiv (i + j) U ((s.smallAlgebra.mul i j).app U x y) =
       (s.algebra.mul i j).app U (s.smallAlgebraEquiv.equiv i U x)
@@ -79,7 +79,7 @@ theorem smallAlgebraEquiv_mul_app (i j : ℤ)
   SheafOfModules.GradedAlgebra.smallPresentation_equiv_mul_app s.algebra i j U x y
 
 /-- The comparison carries the unit of `smallAlgebra` to that of the algebra. -/
-theorem smallAlgebraEquiv_one_eval (U : (SmallEtale s.site s.base s.containsBase s.space.1)ᵒᵖ) :
+theorem smallAlgebraEquiv_one_eval (U : (SmallEtale s.site s.base s.containsBase s.space.obj)ᵒᵖ) :
     s.smallAlgebraEquiv.equiv 0 U (s.smallAlgebra.one.eval U) = s.algebra.one.eval U :=
   SheafOfModules.GradedAlgebra.smallPresentation_equiv_one_eval s.algebra U
 

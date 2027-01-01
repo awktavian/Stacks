@@ -39,10 +39,11 @@ the tensor product (Stacks 01CU); Tor tests cross it by
 and `ε` read on the model is `ε` followed by it
 (`AlgebraicGeometry.SmallEtale.pullbackToposIsoAssociatedModel`).
 
-The comparison of sites is continuous and cocontinuous in both directions; the instances are
-restated here at the spelling `(smallModelEquiv B S hS).symm`, the one the reindexing is formed
-at, because Mathlib's instances for an equivalence of sites are keyed at
-`(smallModelEquiv B S hS).inverse` and `.functor`.
+The comparison of sites is continuous and cocontinuous in both directions. Mathlib's instances
+for an equivalence of sites are keyed at `(smallModelEquiv B S hS).inverse` and `.functor`, so
+they are restated at the spelling `(smallModelEquiv B S hS).symm`, the one the reindexing is
+formed at: the cocontinuity instance here, the two continuity instances in
+`StacksFrontier/AlgebraicGeometry/Descent/AssociatedModule/SmallEtaleSmallModel.lean`.
 
 All derived categories carry `CategoryTheory.HasDerivedCategory.standard`, the instance at which
 Stacks 08HF and 08EA are stated.
@@ -63,6 +64,8 @@ between the two spellings.
 * [Stacks Project, Tag 01CU](https://stacks.math.columbia.edu/tag/01CU)
 -/
 
+attribute [local instance] AlgebraicGeometry.SmallEtale.hasLeftDerivedFunctor_toZariskiSmallModel
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -76,32 +79,9 @@ open Stacks.SheafOfModules Stacks.SheafOfModules.DerivedTensorProduct
 
 attribute [local instance 20000] HasDerivedCategory.standard
 
--- `moduleSheavesAbelian` is stated at a module universe `max u v w` that elaboration cannot solve
--- for at the small étale site, and `ResolutionByExtensionsByZero.instAbelian` names the abelian
--- structure of `Mod(𝒪_S)` a second way, after which the derived categories of the two spellings of
--- `Mod(𝒪_S)` (Stacks 071Q's and Stacks 08HF's) are compared by unfolding the abelian structures,
--- which does not terminate in budget.  The abelian structure meant is Mathlib's.
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
-  Stacks.DerivedTensor.ResolutionByExtensionsByZero.instAbelian
-
 variable (B : BigEtaleSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
 
 /-! ### The comparison with the model, at the spelling of the reindexing -/
-
-/-- The comparison of the model with the small étale site, read from the model, is continuous. -/
-instance isContinuous_smallModelEquiv_symm_functor_smallModelTopology :
-    (smallModelEquiv B S hS).symm.functor.IsContinuous
-      (smallModelTopology B S hS) (topology B S hS) :=
-  inferInstanceAs ((smallModelEquiv B S hS).inverse.IsContinuous
-    (smallModelTopology B S hS) (topology B S hS))
-
-/-- The comparison of the small étale site with the model is continuous. -/
-instance isContinuous_smallModelEquiv_symm_inverse_smallModelTopology :
-    (smallModelEquiv B S hS).symm.inverse.IsContinuous
-      (topology B S hS) (smallModelTopology B S hS) :=
-  inferInstanceAs ((smallModelEquiv B S hS).functor.IsContinuous
-    (topology B S hS) (smallModelTopology B S hS))
 
 /-- The comparison of the model with the small étale site, read from the model, is
 cocontinuous: its quasi-inverse is cover preserving. -/
@@ -127,20 +107,10 @@ theorem modelModulesReindex_functor :
 /-! ### `Lε^*` on the model is `ε^*` followed by the transport to the model -/
 
 /-- Transport of sheaves of modules to the model is additive, being a left adjoint. -/
-instance additive_modelModulesEquiv_functor : (modelModulesEquiv B S hS).functor.Additive :=
+theorem additive_modelModulesEquiv_functor : (modelModulesEquiv B S hS).functor.Additive :=
   Functor.additive_of_preserves_binary_products _
 
-/-- Transport of sheaves of modules to the model is left exact, being a right adjoint. -/
-instance preservesFiniteLimits_modelModulesEquiv_functor :
-    PreservesFiniteLimits (modelModulesEquiv B S hS).functor :=
-  @PreservesLimitsOfSize.preservesFiniteLimits _ _ _ _ _
-    (Adjunction.rightAdjoint_preservesLimits.{0, 0} (modelModulesEquiv B S hS).symm.toAdjunction)
-
-/-- Transport of sheaves of modules to the model is right exact, being a left adjoint. -/
-instance preservesFiniteColimits_modelModulesEquiv_functor :
-    PreservesFiniteColimits (modelModulesEquiv B S hS).functor :=
-  @PreservesColimitsOfSize.preservesFiniteColimits _ _ _ _ _
-    (Adjunction.leftAdjoint_preservesColimits.{0, 0} (modelModulesEquiv B S hS).toAdjunction)
+attribute [local instance] AlgebraicGeometry.SmallEtale.additive_modelModulesEquiv_functor
 
 /-- **`Lε^*` read on the model is `ε^*` followed by the transport to the model**, on derived
 categories: `Lε_model^* E ≅ (ε^* E)|_model`.  All three functors are exact, `Lε_model^*` is then
@@ -189,7 +159,7 @@ theorem hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent [QuasiSeparatedSpace S
               G)))) :
     HasTorAmplitude T E a b := by
   let X := _root_.AlgebraicGeometry.smallEtaleRingedSite B S hS
-  let X' := (smallModelRingedTopos B S hS).toRingedSite
+  let X' := (smallModelRingedTopos B S hS)
   let e : RingedSite.Modules X ≌ RingedSite.Modules X' := modelModulesReindex B S hS
   have : e.functor.Additive := e.functor.additive_of_preserves_binary_products
   let ε : ∀ a b : RingedSite.Modules X,
@@ -211,6 +181,11 @@ theorem hasTorAmplitude_of_hasTorAmplitudeOnQuasicoherent [QuasiSeparatedSpace S
     fun a _ _ g => SiteEquivalenceDerivedTensor.reindexTensorIso_naturality_right
       (smallModelTopology B S hS) (smallModelEquiv B S hS).symm (commRingStructureSheaf B S hS)
       a g
+  -- The model is a ringed site at its diagonal universe, where Mathlib's plus construction
+  -- applies: its two hypotheses are named here, so that the instance arguments of the tensor
+  -- product on the model are found in one step.
+  have := GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal X'.J
+  have := GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal X'.J
   let T' := canonicalDerivedTensorProduct X'
   -- A K-flat representative of `E`.
   obtain ⟨K, pr, hK, hqi⟩ := Stacks.SheafOfModules.KFlatResolution.exists_kFlat_quasiIso_ofSize

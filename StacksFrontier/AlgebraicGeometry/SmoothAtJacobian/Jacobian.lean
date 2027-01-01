@@ -83,15 +83,15 @@ public theorem condition1_iff_condition5 : Condition1 f x ↔ Condition5 f x := 
       (InfinitesimalLifting.smoothAt_iff_exists_affine_isStandardSmooth f x V hV hxV).1 hf
     exact ⟨⟨U, hU⟩, ⟨V, hV⟩, hxU, hUV, hs⟩
   · rintro ⟨U, V, hxU, hUV, hs⟩
-    exact (InfinitesimalLifting.smoothAt_iff_exists_affine_isStandardSmooth f x V.1 V.2
-      (hUV hxU)).2 ⟨U.1, U.2, hxU, hUV, hs⟩
+    exact (InfinitesimalLifting.smoothAt_iff_exists_affine_isStandardSmooth f x V.val V.property
+      (hUV hxU)).2 ⟨U.val, U.property, hxU, hUV, hs⟩
 
 /-- Standardly smooth restriction of a morphism is the same as standard smoothness of the induced
 map on sections. -/
 private theorem isStandardSmooth_resLE_iff {V : S.affineOpens} {U : X.affineOpens}
-    (hUV : U.1 ≤ f ⁻¹ᵁ V.1) :
-    IsStandardSmooth (f.resLE V.1 U.1 hUV) ↔ (f.appLE V.1 U.1 hUV).hom.IsStandardSmooth :=
-  RingHom.isStandardSmooth_respectsIso.arrow_mk_iso_iff (arrowResLEAppIso f V.1 U.1 hUV)
+    (hUV : U.val ≤ f ⁻¹ᵁ V.val) :
+    IsStandardSmooth (f.resLE V.val U.val hUV) ↔ (f.appLE V.val U.val hUV).hom.IsStandardSmooth :=
+  RingHom.isStandardSmooth_respectsIso.arrow_mk_iso_iff (arrowResLEAppIso f V.val U.val hUV)
 
 /-- **Condition (5) of Tag 01V9 implies condition (6).** A standard smooth restriction is given
 by a submersive presentation, whose Jacobian is a unit and therefore lies in no prime ideal, in
@@ -99,12 +99,12 @@ particular not in the prime of the point. -/
 public theorem condition5_imp_condition6 : Condition5 f x → Condition6 f x := by
   rintro ⟨U, V, hxU, hUV, hs⟩
   have hstd := (isStandardSmooth_resLE_iff f hUV).mp hs
-  let : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+  let : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
   obtain ⟨ι, σ, hσ, hι, ⟨P⟩⟩ := hstd.out
   set Q := P.reindex (Fintype.equivFin ι).symm (Fintype.equivFin σ).symm
   refine ⟨U, V, hxU, hUV, Fintype.card ι, Fintype.card σ,
     Q.toPreSubmersivePresentation, fun hmem => ?_⟩
-  exact (U.2.primeIdealOf ⟨x, hxU⟩).isPrime.ne_top
+  exact (U.property.primeIdealOf ⟨x, hxU⟩).isPrime.ne_top
     (Ideal.eq_top_of_isUnit_mem _ hmem Q.jacobian_isUnit)
 
 /-- **Condition (6) of Tag 01V9 implies condition (1).** On the basic open of the Jacobian the
@@ -112,42 +112,42 @@ given presentation becomes submersive, so the morphism is standard smooth there;
 lies in that basic open because the Jacobian does not vanish at it. -/
 public theorem condition6_imp_condition1 : Condition6 f x → Condition1 f x := by
   rintro ⟨U, V, hxU, hUV, n, c, P, hr⟩
-  let : Algebra Γ(S, V.1) Γ(X, U.1) := (f.appLE V.1 U.1 hUV).hom.toAlgebra
+  let : Algebra Γ(S, V.val) Γ(X, U.val) := (f.appLE V.val U.val hUV).hom.toAlgebra
   set r := P.jacobian
   set W : X.Opens := X.basicOpen r
   have hxW : x ∈ W := by
-    show x ∈ X.basicOpen r
-    have hp : U.2.isoSpec.hom ⟨x, hxU⟩ ∈ PrimeSpectrum.basicOpen r := hr
-    rw [← U.2.fromSpec_preimage_basicOpen] at hp
-    change U.2.fromSpec (U.2.isoSpec.hom ⟨x, hxU⟩) ∈ X.basicOpen r at hp
-    have heq : U.2.fromSpec (U.2.isoSpec.hom ⟨x, hxU⟩) = x := by
-      show (U.2.isoSpec.hom ≫ U.2.fromSpec) ⟨x, hxU⟩ = x
-      rw [U.2.isoSpec_hom_fromSpec]
+    change x ∈ X.basicOpen r
+    have hp : U.property.isoSpec.hom ⟨x, hxU⟩ ∈ PrimeSpectrum.basicOpen r := hr
+    rw [← U.property.fromSpec_preimage_basicOpen] at hp
+    change U.property.fromSpec (U.property.isoSpec.hom ⟨x, hxU⟩) ∈ X.basicOpen r at hp
+    have heq : U.property.fromSpec (U.property.isoSpec.hom ⟨x, hxU⟩) = x := by
+      change (U.property.isoSpec.hom ≫ U.property.fromSpec) ⟨x, hxU⟩ = x
+      rw [U.property.isoSpec_hom_fromSpec]
       rfl
     rwa [heq] at hp
-  have hWV : W ≤ f ⁻¹ᵁ V.1 := (X.basicOpen_le r).trans hUV
-  let : IsLocalization.Away r Γ(X, W) := U.2.isLocalization_basicOpen r
-  let : Algebra Γ(X, U.1) Γ(X, W) :=
+  have hWV : W ≤ f ⁻¹ᵁ V.val := (X.basicOpen_le r).trans hUV
+  let : IsLocalization.Away r Γ(X, W) := U.property.isLocalization_basicOpen r
+  let : Algebra Γ(X, U.val) Γ(X, W) :=
     (X.presheaf.map (homOfLE (X.basicOpen_le r)).op).hom.toAlgebra
-  have happ : f.appLE V.1 W hWV =
-      f.appLE V.1 U.1 hUV ≫ X.presheaf.map (homOfLE (X.basicOpen_le r)).op := by
+  have happ : f.appLE V.val W hWV =
+      f.appLE V.val U.val hUV ≫ X.presheaf.map (homOfLE (X.basicOpen_le r)).op := by
     rw [← f.appLE_map hUV (homOfLE (X.basicOpen_le r)).op]
-  let : Algebra Γ(S, V.1) Γ(X, W) := (f.appLE V.1 W hWV).hom.toAlgebra
-  let : IsScalarTower Γ(S, V.1) Γ(X, U.1) Γ(X, W) :=
+  let : Algebra Γ(S, V.val) Γ(X, W) := (f.appLE V.val W hWV).hom.toAlgebra
+  let : IsScalarTower Γ(S, V.val) Γ(X, U.val) Γ(X, W) :=
     IsScalarTower.of_algebraMap_eq' (congrArg CommRingCat.Hom.hom happ)
   set Q := Algebra.PreSubmersivePresentation.localizationAway
-    (R := Γ(X, U.1)) (Γ(X, W)) r
-  have hru : IsUnit (algebraMap Γ(X, U.1) Γ(X, W) r) :=
+    (R := Γ(X, U.val)) (Γ(X, W)) r
+  have hru : IsUnit (algebraMap Γ(X, U.val) Γ(X, W) r) :=
     IsLocalization.map_units (M := Submonoid.powers r) Γ(X, W) ⟨r, Submonoid.mem_powers r⟩
   have hunit : IsUnit (Q.comp P).jacobian := by
     rw [Algebra.PreSubmersivePresentation.comp_jacobian_eq_jacobian_smul_jacobian Q P,
       Algebra.PreSubmersivePresentation.localizationAway_jacobian, Algebra.smul_def]
     exact hru.mul hru
-  let QP : Algebra.SubmersivePresentation Γ(S, V.1) Γ(X, W) (Unit ⊕ Fin n) (Unit ⊕ Fin c) :=
+  let QP : Algebra.SubmersivePresentation Γ(S, V.val) Γ(X, W) (Unit ⊕ Fin n) (Unit ⊕ Fin c) :=
     ⟨Q.comp P, hunit⟩
-  have hstdW : (f.appLE V.1 W hWV).hom.IsStandardSmooth := QP.isStandardSmooth
+  have hstdW : (f.appLE V.val W hWV).hom.IsStandardSmooth := QP.isStandardSmooth
   exact (condition1_iff_condition5 f x).2
-    ⟨⟨W, U.2.basicOpen r⟩, V, hxW, hWV, (isStandardSmooth_resLE_iff f hWV).mpr hstdW⟩
+    ⟨⟨W, U.property.basicOpen r⟩, V, hxW, hWV, (isStandardSmooth_resLE_iff f hWV).mpr hstdW⟩
 
 /-- **Three of the six conditions of Tag 01V9 are equivalent**, with no finiteness hypothesis on
 the morphism: smoothness at the point, condition (1); a standard smooth affine neighbourhood,

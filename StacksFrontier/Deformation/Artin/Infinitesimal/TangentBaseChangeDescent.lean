@@ -65,8 +65,7 @@ private theorem linearMap_ext_of_one_tmul {A A' P N' : Type*} [CommRing A] [Comm
     [Algebra A A'] [AddCommGroup P] [Module A P] [AddCommGroup N'] [Module A' N']
     (f g : A' ⊗[A] P →ₗ[A'] N') (h : ∀ p, f (1 ⊗ₜ p) = g (1 ⊗ₜ p)) : f = g :=
   LinearMap.ext fun z => by
-    induction z using TensorProduct.induction_on with
-    | zero => simp
+    induction z using TensorProduct.inductionOn with
     | tmul r p =>
       rw [show r ⊗ₜ[A] p = r • (1 ⊗ₜ[A] p) by rw [TensorProduct.smul_tmul', smul_eq_mul, mul_one],
         map_smul, map_smul, h]
@@ -437,10 +436,10 @@ public theorem exists_linearEquiv_of_equalizer_of_isPushout [Module.Flat A C]
   have : IsScalarTower C C₁ U₁ := .of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A₁ C₁ U₁ := .of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A A₁ U₁ := .of_algebraMap_smul fun r t => by
-    show algebraMap A₁ C₁ (algebraMap A A₁ r) • t = algebraMap A C₁ r • t
+    change algebraMap A₁ C₁ (algebraMap A A₁ r) • t = algebraMap A C₁ r • t
     rw [← IsScalarTower.algebraMap_apply]
   have : IsScalarTower A C U₁ := .of_algebraMap_smul fun r t => by
-    show algebraMap C C₁ (algebraMap A C r) • t = algebraMap A C₁ r • t
+    change algebraMap C C₁ (algebraMap A C r) • t = algebraMap A C₁ r • t
     rw [← IsScalarTower.algebraMap_apply]
   let : Module C U₂ := .compHom U₂ (algebraMap C C₂)
   let : Module A₂ U₂ := .compHom U₂ (algebraMap A₂ C₂)
@@ -448,10 +447,10 @@ public theorem exists_linearEquiv_of_equalizer_of_isPushout [Module.Flat A C]
   have : IsScalarTower C C₂ U₂ := .of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A₂ C₂ U₂ := .of_algebraMap_smul fun _ _ => rfl
   have : IsScalarTower A A₂ U₂ := .of_algebraMap_smul fun r t => by
-    show algebraMap A₂ C₂ (algebraMap A A₂ r) • t = algebraMap A C₂ r • t
+    change algebraMap A₂ C₂ (algebraMap A A₂ r) • t = algebraMap A C₂ r • t
     rw [← IsScalarTower.algebraMap_apply]
   have : IsScalarTower A C U₂ := .of_algebraMap_smul fun r t => by
-    show algebraMap C C₂ (algebraMap A C r) • t = algebraMap A C₂ r • t
+    change algebraMap C C₂ (algebraMap A C r) • t = algebraMap A C₂ r • t
     rw [← IsScalarTower.algebraMap_apply]
   obtain ⟨e₁, he₁⟩ := h₁
   obtain ⟨e₂, he₂⟩ := h₂
@@ -571,21 +570,21 @@ public theorem liftClassOfOneMorphism_liftClassPullback {M : SiteModule A B}
   induction a using Quotient.ind with
   | _ u =>
     obtain ⟨ρ, hρ, hw⟩ := (underFiberPullback p hp (tangentPullbackBase f hf ψ)
-      (tangentPullbackBase_square f hf ψ) φ hφ (hy := hy) u).2
+      (tangentPullbackBase_square f hf ψ) φ hφ (hy := hy) u).property
     refine eq_underFiberClassPullback_of_cartesian q hq (tangentPullbackBase f hf ψ)
       (tangentPullbackBase_square f hf ψ) (Φ.map φ) _
       ((squareZeroLiftPost A B S hS toS hA p q Φ hΦ x hx M).obj u)
       ((squareZeroLiftPost C B S hS toSC hC p q Φ hΦ y hy N).obj
         (underFiberPullback p hp (tangentPullbackBase f hf ψ)
-          (tangentPullbackBase_square f hf ψ) φ hφ (hy := hy) u).1) rfl rfl (Φ.map ρ) ?_ ?_
+          (tangentPullbackBase_square f hf ψ) φ hφ (hy := hy) u).val) rfl rfl (Φ.map ρ) ?_ ?_
     · have hρ' : p.IsHomLift (tangentPullbackBase f hf ψ) ρ := hρ.toIsHomLift
       have h₁ : q.IsHomLift (tangentPullbackBase f hf ψ) (Φ.map ρ) :=
         lift_map_isHomLift p q Φ hΦ _
           (underFiber_right_obj p hy _ (underFiberPullback p hp (tangentPullbackBase f hf ψ)
-            (tangentPullbackBase_square f hf ψ) φ hφ (hy := hy) u).1)
+            (tangentPullbackBase_square f hf ψ) φ hφ (hy := hy) u).val)
           (underFiber_right_obj p hx _ u) ρ hρ'
       exact @Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift _ _ _ _ q hq _ _ _ _ _ _ h₁
-    · show Φ.map _ ≫ Φ.map ρ = Φ.map φ ≫ Φ.map u.1.hom
+    · change Φ.map _ ≫ Φ.map ρ = Φ.map φ ≫ Φ.map u.val.hom
       rw [← Φ.map_comp, ← Φ.map_comp, hw]
 
 variable {F : TangentFunctorData A B S hS toS hA p x hx}
@@ -722,24 +721,24 @@ public theorem fiberSquare_fac {𝒮 : Type*} [Category 𝒮] {X : Type*} [Categ
     {cmp : Functor.pullbackFiber q ((Functor.Fiber.mapOfComp p q Φ hΦ U').obj x') i ≅
       (Functor.Fiber.mapOfComp p q Φ hΦ U).obj (Functor.pullbackFiber p x' i)}
     (hcmp : Functor.Fiber.fiberInclusion.map cmp.hom ≫
-        Φ.map (Functor.IsPreFibered.pullbackMap x'.2 i) =
-      Functor.IsPreFibered.pullbackMap ((Functor.Fiber.mapOfComp p q Φ hΦ U').obj x').2 i)
+        Φ.map (Functor.IsPreFibered.pullbackMap x'.property i) =
+      Functor.IsPreFibered.pullbackMap ((Functor.Fiber.mapOfComp p q Φ hΦ U').obj x').property i)
     (hsq : (cmp.hom ≫ (Functor.Fiber.mapOfComp p q Φ hΦ U).map β.hom) ≫ γ.hom =
       Functor.pullbackFiberHom (p := q) γ'.hom i) :
-    Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.2 i =
+    Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.property i =
       Φ.map (Functor.Fiber.fiberInclusion.map β.inv ≫
-          Functor.IsPreFibered.pullbackMap x'.2 i) ≫
+          Functor.IsPreFibered.pullbackMap x'.property i) ≫
         Functor.Fiber.fiberInclusion.map γ'.hom := by
   have hsqMap := congrArg Functor.Fiber.fiberInclusion.map hsq
   rw [Functor.Fiber.fiberInclusion.map_comp, Functor.Fiber.fiberInclusion.map_comp,
     Functor.Fiber.fiberInclusion_map_mapOfComp_map p q Φ hΦ U β.hom] at hsqMap
-  have h := congrArg (fun t => t ≫ Functor.IsPreFibered.pullbackMap y'.2 i) hsqMap
+  have h := congrArg (fun t => t ≫ Functor.IsPreFibered.pullbackMap y'.property i) hsqMap
   have e₂ := Functor.pullbackFiberHom_fac γ'.hom i
   have k₁ : Functor.Fiber.fiberInclusion.map cmp.hom ≫
       (Φ.map (Functor.Fiber.fiberInclusion.map β.hom) ≫
-        (Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.2 i)) =
+        (Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.property i)) =
       Functor.Fiber.fiberInclusion.map cmp.hom ≫
-        (Φ.map (Functor.IsPreFibered.pullbackMap x'.2 i) ≫
+        (Φ.map (Functor.IsPreFibered.pullbackMap x'.property i) ≫
           Functor.Fiber.fiberInclusion.map γ'.hom) :=
     ((Category.assoc _ _ _).symm.trans (Category.assoc _ _ _).symm).trans
       (h.trans (e₂.trans ((congrArg (· ≫ Functor.Fiber.fiberInclusion.map γ'.hom)
@@ -772,21 +771,22 @@ public theorem surjective_liftClassOfOneMorphism_of_isFormallySmoothOnObjects
   have hFx : 𝒴.val.p.obj (Φ.obj x) = algebraOver A B S hS toS hA :=
     oneMorphism_obj_eq A B S hS toS hA 𝒳.val.p 𝒴.val.p Φ
       (CatFiberedInGroupoids.homFunctor_comp_p P) x hx
-  have : 𝒴.val.p.IsHomLift i t.1.hom := underFiber_isHomLift 𝒴.val.p hFx i t
+  have : 𝒴.val.p.IsHomLift i t.val.hom := underFiber_isHomLift 𝒴.val.p hFx i t
   let x₀ : 𝒳.val.p.Fiber (algebraOver A B S hS toS hA) := ⟨x, hx⟩
   let y' : 𝒴.val.p.Fiber (squareZeroOver A B S hS toS M) :=
-    ⟨t.1.right, underFiber_right_obj 𝒴.val.p hFx i t⟩
+    ⟨t.val.right, underFiber_right_obj 𝒴.val.p hFx i t⟩
   let pU := Functor.Fiber.mapOfComp 𝒳.val.p 𝒴.val.p Φ
     (CatFiberedInGroupoids.homFunctor_comp_p P) (algebraOver A B S hS toS hA)
-  have htc : 𝒴.val.p.IsCartesian i t.1.hom :=
+  have htc : 𝒴.val.p.IsCartesian i t.val.hom :=
     @Functor.IsStronglyCartesian.isCartesian_of_isStronglyCartesian _ _ _ _ _ _ _ _ _ _ _
-      (𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift i t.1.hom)
+      (𝒴.isFiberedInGroupoids.isStronglyCartesian_homLift i t.val.hom)
   let γ : pU.obj x₀ ≅ Functor.pullbackFiber 𝒴.val.p y' i :=
-    Functor.fiberIsoOfCartesian (z := pU.obj x₀) i t.1.hom
-      (Functor.IsPreFibered.pullbackMap y'.2 i) htc
+    Functor.fiberIsoOfCartesian (z := pU.obj x₀) i t.val.hom
+      (Functor.IsPreFibered.pullbackMap y'.property i) htc
       (Functor.IsPreFibered.pullbackMap.IsCartesian _ _)
-  have hγ : Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.2 i =
-      t.1.hom := Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _
+  have hγ :
+      Functor.Fiber.fiberInclusion.map γ.hom ≫ Functor.IsPreFibered.pullbackMap y'.property i =
+      t.val.hom := Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _
   obtain ⟨x', β, γ', hsq⟩ := hP _ _ i (show IsAffine (Spec (.of A)) from inferInstance)
     (show IsAffine (Spec (squareZeroRing A M.obj)) from inferInstance)
     (isFirstOrderThickening_squareZeroArrow A toS hA M) x₀ y' γ
@@ -794,20 +794,21 @@ public theorem surjective_liftClassOfOneMorphism_of_isFormallySmoothOnObjects
     (Functor.fiberIsoOfCartesian_hom_fac _ _ _ _ _) hsq
   rw [hγ] at hfac
   -- The lift of `x` produced by formal smoothness.
-  let ℓ : x ⟶ x'.1 :=
-    Functor.Fiber.fiberInclusion.map β.inv ≫ Functor.IsPreFibered.pullbackMap x'.2 i
+  let ℓ : x ⟶ x'.val :=
+    Functor.Fiber.fiberInclusion.map β.inv ≫ Functor.IsPreFibered.pullbackMap x'.property i
   have hℓ : 𝒳.val.p.IsHomLift i ℓ :=
-    @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒳.val.p _ _ _ (algebraOver A B S hS toS hA) _ β.inv.2
-      _ _ i (Functor.IsPreFibered.pullbackMap x'.2 i)
-      (Functor.IsPreFibered.pullbackMap.IsCartesian x'.2 i).toIsHomLift
+    @IsHomLift.comp_lift_id_left' _ _ _ _ 𝒳.val.p _ _ _ (algebraOver A B S hS toS
+        hA) _ β.inv.property
+      _ _ i (Functor.IsPreFibered.pullbackMap x'.property i)
+      (Functor.IsPreFibered.pullbackMap.IsCartesian x'.property i).toIsHomLift
   let l := underFiberObjMk 𝒳.val.p hx i ℓ hℓ
   refine ⟨Quotient.mk _ l, ?_⟩
-  show Quotient.mk _ ((squareZeroLiftPost A B S hS toS hA 𝒳.val.p 𝒴.val.p Φ
+  change Quotient.mk _ ((squareZeroLiftPost A B S hS toS hA 𝒳.val.p 𝒴.val.p Φ
     (CatFiberedInGroupoids.homFunctor_comp_p P) x hx M).obj l) = Quotient.mk _ t
   exact underFiberClass_eq_of_cartesian 𝒴.val.p (𝟙 _) (𝟙 (Φ.obj x)) (u₁ := t) (u₂ := t) rfl
-    (Functor.Fiber.fiberInclusion.map γ'.hom) (𝟙 t.1.right)
+    (Functor.Fiber.fiberInclusion.map γ'.hom) (𝟙 t.val.right)
     (@Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift _ _ _ _ 𝒴.val.p
-      𝒴.isFiberedInGroupoids _ _ _ _ _ _ γ'.hom.2)
+      𝒴.isFiberedInGroupoids _ _ _ _ _ _ γ'.hom.property)
     (@Functor.IsFiberedInGroupoids.isStronglyCartesian_homLift _ _ _ _ 𝒴.val.p
       𝒴.isFiberedInGroupoids _ _ _ _ _ _ (IsHomLift.id (underFiber_right_obj 𝒴.val.p hFx i t)))
     (by rw [Category.id_comp]; exact hfac.symm) (by rw [Category.id_comp, Category.comp_id])

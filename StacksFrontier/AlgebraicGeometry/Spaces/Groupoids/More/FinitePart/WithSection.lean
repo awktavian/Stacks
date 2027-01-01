@@ -70,6 +70,19 @@ universe u
 
 namespace AlgebraicGeometry.Space
 
+/-- Pullbacks of presheaves on the big fppf site (instance search times out without this
+shortcut). -/
+private instance (priority := high) hasPullbacks_presheaf_finitePartWithSection
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S) :
+    HasPullbacks ((AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u) :=
+  Limits.functorCategoryHasLimitsOfShape
+
+private instance (priority := high) hasPullback_presheaf_finitePartWithSection
+    (B : AlgebraicGeometry.BigFppfSite.{u}) (S : Scheme.{u}) (hS : B.Contains S)
+    {X Y Z : (AlgebraicGeometry.BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (f : X ⟶ Z) (g : Y ⟶ Z) :
+    HasLimit (cospan f g) :=
+  (hasPullbacks_presheaf_finitePartWithSection B S hS).has_limit _
+
 private theorem yoneda_subfunctor_lift_iff
     {C : Type*} [Category C] {F : Cᵒᵖ ⥤ Type u} (Z : Subfunctor F)
     (U : C) (α : yoneda.obj U ⟶ F) :
@@ -178,7 +191,7 @@ public theorem containsSection_restrict_iff_factor
               simpa [Category.assoc] using congrArg
                 (fun k => k ≫ p.subspace.ι ≫ pullback.snd p.toBase.hom f.hom) h₂
         _ = hmap ≫ sP ≫ pullback.snd p.toBase.hom f.hom := by
-              simpa [sP, Category.assoc] using hsnd
+              simpa only [Category.assoc] using hsnd
         _ = hmap ≫ (p.toBase.hom ≫ σ.hom) := by rw [hsPsnd]
         _ = q.toBase.hom ≫ σ.hom := by rw [hbase', Category.assoc]
         _ = sQ ≫ pullback.snd q.toBase.hom f.hom := hsQsnd.symm
@@ -209,8 +222,8 @@ public noncomputable def finitePartWithSection
     FinitePartWithSection B S hS f σ hσ := by
   classical
   let P := Space.finiteOpenSubspacePresheaf B S hS f
-  refine ⟨Subfunctor.mk (fun T x =>
-      ContainsSection B S hS f σ hσ (P.sections (Opposite.unop T) x)) ?_, ?_⟩
+  refine ⟨Subfunctor.mk (fun T =>
+      {x | ContainsSection B S hS f σ hσ (P.sections (Opposite.unop T) x)}) ?_, ?_⟩
   · intro A A' g x hx
     obtain ⟨l, hl⟩ : ContainsSection B S hS f σ hσ (P.sections A.unop x) := hx
     exact (containsSection_restrict_iff_factor B S hS f σ hσ P g.unop x).2
@@ -243,12 +256,12 @@ private theorem preimage_finitePartWithSection
     rw [← hg]
     exact (yonedaEquiv_symm_app_apply x V z).symm
   ext V z
-  show g.app V z ∈ H.obj V ↔ s.app V z ∈ p.subspace.obj V
+  change g.app V z ∈ H.obj V ↔ s.app V z ∈ p.subspace.obj V
   let h : V.unop ⟶ U := z
   have heval : yonedaEquiv ((schemeSpaceMap h).hom ≫ s) = s.app V z := by
     rw [yonedaEquiv_apply]
     dsimp [schemeSpaceMap, schemeSpace]
-    show s.app V ((yoneda.map h).app V (𝟙 (V.unop))) = s.app V z
+    change s.app V ((yoneda.map h).app V (𝟙 (V.unop))) = s.app V z
     simp [h]
   rw [← hsectionmap]
   calc

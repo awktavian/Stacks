@@ -10,7 +10,10 @@ head 2f4d873c95, not yet merged; Copyright (c) 2025 Joël Riou, released under t
 license); delete when the pin includes it. Names, statements and namespace are upstream's;
 proofs may differ (the upstream `set_option` workarounds are not used).
 **Everything in this file is temporary and is expected to be deleted** when the pin includes
-mathlib#25848.
+mathlib#25848. The same file is now also proposed on its own in mathlib#46171 (open at Mathlib
+6c9a0a07), whose version renames several lemmas (for example `edgeMonoStepShortComplex_exact`
+becomes `exact_edgeMonoStepShortComplex` and `isIso_hom_of_GE` becomes `isIso_hom_of_ge`) and
+leaves out `hasEdgeMonoSet`/`hasEdgeEpiSet`; whichever of the two lands first retires this file.
 
 For a spectral sequence `E : SpectralSequence C c r₀` (Mathlib, any index type, shape family and
 starting page) and a position `pq` on the page `r`, `E.HasEdgeMonoAt pq r` says that every
@@ -36,14 +39,8 @@ instance (`IsIso (homologyMap φ i)`), so the `have` is dropped.
 Two of the compatibility lemmas (`leftHomologyData_π_edgeMonoStep_compatibility`,
 `rightHomologyData_ι_edgeEpiStep_compatibility`) are used by upstream's spectral objects
 (`Mathlib/Algebra/Homology/SpectralObject/PageInfinity.lean` of the same pull request), the
-route planned for Stacks §12.24–12.25; that is why the whole file is ported. One attribute
-differs from upstream: `rightHomologyData_p_edgeMonoStep_compatibility` and
-`leftHomologyData_i_edgeEpiStep_compatibility` carry `@[simp]` instead of
-`@[reassoc (attr := simp)]`. Their left-hand sides `edgeMonoStep ≫ right.p`, `left.i ≫ edgeEpiStep`
-compose across the defeq boundary `(sc' …).X₂ ≡ (E.page r _).X pq'` (unfolding `sc'`), so
-without upstream's `set_option backward.isDefEq.respectTransparency false` `reassoc` cannot
-re-associate them: the generated `_assoc` variants stay left-associated (never match a goal)
-and the `simpNF` linter rejects them as `simp`-provable. The statements are upstream's.
+route planned for Stacks §12.24–12.25; that is why the whole file is ported. The statements and
+the attributes are upstream's.
 
 In the language of the towers `B_r ⊆ Z_r ⊆ E_{r₀}` of Stacks 011N
 (`StacksCore.Algebra.Homology.SpectralSequence.Tower`), `HasEdgeMonoAt pq r` gives `B_{r+1} = B_r`
@@ -270,7 +267,7 @@ lemma leftHomologyData_π_edgeMonoStep_compatibility [E.HasEdgeMonoAt pq' r]
 
 /-- Through a right homology data of `E_r^{pq} ⟶ E_r^{pq'} ⟶ E_r^{pq''}`, `E.edgeMonoStep`
 followed by the projection to opcycles is the inclusion of the homology. -/
-@[simp]
+@[reassoc (attr := simp)]
 lemma rightHomologyData_p_edgeMonoStep_compatibility [E.HasEdgeMonoAt pq' r]
     (hrr' : r + 1 = r' := by lia) :
       E.edgeMonoStep pq' r r' hrr' ≫ right.p =
@@ -283,7 +280,7 @@ lemma rightHomologyData_p_edgeMonoStep_compatibility [E.HasEdgeMonoAt pq' r]
 
 /-- Through a left homology data of `E_r^{pq} ⟶ E_r^{pq'} ⟶ E_r^{pq''}`, the inclusion of
 cycles followed by `E.edgeEpiStep` is the projection to the homology. -/
-@[simp]
+@[reassoc (attr := simp)]
 lemma leftHomologyData_i_edgeEpiStep_compatibility [E.HasEdgeEpiAt pq' r]
     (hrr' : r + 1 = r' := by lia) :
     left.i ≫ E.edgeEpiStep pq' r r' hrr' =
@@ -315,12 +312,12 @@ lemma rightHomologyData_ι_edgeEpiStep_compatibility [E.HasEdgeEpiAt pq' r]
 end
 
 /-- The set of pages `r` from which all differentials into `pq` vanish. -/
-def hasEdgeMonoSet (pq : ι) : Set ℤ  :=
-  fun r => r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeMonoAt pq r'
+def hasEdgeMonoSet (pq : ι) : Set ℤ :=
+  {r | r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeMonoAt pq r'}
 
 /-- The set of pages `r` from which all differentials out of `pq` vanish. -/
 def hasEdgeEpiSet (pq : ι) : Set ℤ :=
-  fun r => r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeEpiAt pq r'
+  {r | r₀ ≤ r ∧ ∀ (r' : ℤ) (_ : r ≤ r'), E.HasEdgeEpiAt pq r'}
 
 section
 

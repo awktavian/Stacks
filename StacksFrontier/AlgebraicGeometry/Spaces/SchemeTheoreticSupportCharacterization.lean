@@ -69,24 +69,25 @@ which `F` is a direct image. Moreover:
 3. such a `G` is of finite type;
 4. the support of `F` is `|Z|`, and the support of such a `G` is all of `|Z|`. -/
 @[stacks 07U0]
-theorem schemeTheoreticSupport_isSmallest_and_properties (F : Modules.{u, u} B S hS X.1 X.2)
+theorem schemeTheoreticSupport_isSmallest_and_properties (F : Modules.{u, u} B S hS X.obj
+    X.property)
     (hF : F.IsQuasicoherentOnSite) (hFft : SheafOfModules.IsFiniteTypeOnSite F) :
     ∃ hZ : IsClosedSubspace B S hS (schemeTheoreticSupport B S hS X F),
       -- existence of a quasi-coherent module on `Z` whose direct image is `F`
       (∃ G : Modules.{u, u} B S hS
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).1
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).2,
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).obj
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).property,
         G.IsQuasicoherentOnSite ∧ Nonempty ((modulePushforward B S hS
           (closedSubspaceInclusion B S hS X
             ⟨schemeTheoreticSupport B S hS X F, hZ⟩)).obj G ≅ F)) ∧
       -- minimality
-      (∀ (Z' : ClosedSubspaces B S hS X.1)
-        (G' : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z').1
-          (closedSubspaceToSpace B S hS X Z').2),
+      (∀ (Z' : ClosedSubspaces B S hS X.obj)
+        (G' : Modules.{u, u} B S hS (closedSubspaceToSpace B S hS X Z').obj
+          (closedSubspaceToSpace B S hS X Z').property),
         ((modulePushforward B S hS (closedSubspaceInclusion B S hS X Z')).obj G' ≅ F) →
-          schemeTheoreticSupport B S hS X F ≤ Z'.1) ∧
+          schemeTheoreticSupport B S hS X F ≤ Z'.val) ∧
       -- part (1)
-      (∀ A : SmallEtale B S hS X.1,
+      (∀ A : SmallEtale B S hS X.obj,
         letI : (chartRestrictionSheaf B S hS X F A).IsQuasicoherent :=
           isQuasicoherent_chartRestrictionSheaf B S hS X F hF A
         letI : (chartRestrictionSheaf B S hS X F A).IsFiniteType :=
@@ -100,8 +101,8 @@ theorem schemeTheoreticSupport_isSmallest_and_properties (F : Modules.{u, u} B S
               ⟨schemeTheoreticSupport B S hS X F, hZ⟩) A) ∧
       -- part (2)
       (∀ (G H : Modules.{u, u} B S hS
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).1
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).2)
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).obj
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).property)
         (eG : (modulePushforward B S hS (closedSubspaceInclusion B S hS X
           ⟨schemeTheoreticSupport B S hS X F, hZ⟩)).obj G ≅ F)
         (eH : (modulePushforward B S hS (closedSubspaceInclusion B S hS X
@@ -110,22 +111,22 @@ theorem schemeTheoreticSupport_isSmallest_and_properties (F : Modules.{u, u} B S
           ⟨schemeTheoreticSupport B S hS X F, hZ⟩)).map φ.hom ≫ eH.hom = eG.hom) ∧
       -- part (3)
       (∀ (G : Modules.{u, u} B S hS
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).1
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).2),
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).obj
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).property),
         ((modulePushforward B S hS (closedSubspaceInclusion B S hS X
           ⟨schemeTheoreticSupport B S hS X F, hZ⟩)).obj G ≅ F) →
           SheafOfModules.IsFiniteTypeOnSite G) ∧
       -- part (4)
-      supportOfSheaf B S hS X.1 ((SheafOfModules.toSheaf _).obj F) =
+      supportOfSheaf B S hS X.obj ((SheafOfModules.toSheaf _).obj F) =
           Set.range (pointsMap B S hS (schemeTheoreticSupport B S hS X F).toFunctor
             (schemeTheoreticSupport B S hS X F).ι) ∧
       (∀ (G : Modules.{u, u} B S hS
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).1
-          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).2),
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).obj
+          (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).property),
         ((modulePushforward B S hS (closedSubspaceInclusion B S hS X
           ⟨schemeTheoreticSupport B S hS X F, hZ⟩)).obj G ≅ F) →
           supportOfSheaf B S hS
-            (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).1
+            (closedSubspaceToSpace B S hS X ⟨schemeTheoreticSupport B S hS X F, hZ⟩).obj
             ((SheafOfModules.toSheaf _).obj G) = Set.univ) := by
   have hft := Stacks.SheafOfModules.presheaf_isFiniteType_of_isFiniteTypeOnSite F hFft
   obtain ⟨hZ, hG⟩ := exists_module_on_schemeTheoreticSupport B S hS X F hF hft

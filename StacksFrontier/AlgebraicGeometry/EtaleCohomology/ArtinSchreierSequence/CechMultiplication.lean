@@ -96,7 +96,7 @@ private theorem coefficients_hom_ext {T T' : Scheme.{u}}
     {g₁ g₂ : (Scheme.Γ ⋙ additiveCoefficients.{u, 0}).obj (op T) ⟶
       (Scheme.Γ ⋙ additiveCoefficients.{u, 0}).obj (op T')}
     (h : ∀ b : Γ(T, ⊤), (g₁ (ULift.up b)).down = (g₂ (ULift.up b)).down) : g₁ = g₂ :=
-  AddCommGrpCat.hom_ext (AddMonoidHom.ext fun b => ULift.ext _ _ (h b.down))
+  AddCommGrpCat.hom_ext (AddMonoidHom.ext fun b => ULift.ext (h b.down))
 
 /-- Two morphisms of sheaves on the small étale site of `S` agree if they agree on all objects. -/
 private theorem sheaf_hom_ext_of_app {F G : Sheaf S.smallEtaleTopology AddCommGrpCat.{u + 1}}
@@ -153,7 +153,7 @@ end General
 def multMap (c : Γ(pullback (pullback.snd (𝟙 S) f) V.ι, ⊤)) :
     additiveSheaf.{u, 0} S ⟶ (etaleAbelianDirectImage.{u, 0} f).obj (openDirectImage X V) :=
   ⟨{ app T := multMapApp f V c T.unop.hom
-     naturality T₁ T₂ α :=
+     naturality _ _ α :=
        multMapApp_naturality f V α.unop.left (MorphismProperty.Over.w α.unop)
          ((smallEtaleBaseChange f).map α.unop).left (smallEtaleBaseChange_map_left_fst f α.unop)
          (smallEtaleBaseChange_w f ((smallEtaleBaseChange f).map α.unop))

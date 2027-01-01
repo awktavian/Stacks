@@ -81,7 +81,8 @@ private theorem complexTensorSplitHom_injective :
   have hcoords : complexTensorSplitHom (x - y) =
       (c₀ - c₁ * Complex.I, c₀ + c₁ * Complex.I) := by
     rw [hrepr, map_add, map_smul, map_smul, hb₀, hb₁]
-    ext <;> (simp; try ring_nf)
+    ext <;> simp
+    ring_nf
   have hh : (c₀ - c₁ * Complex.I, c₀ + c₁ * Complex.I) = (0, 0) :=
     hcoords.symm.trans hx
   have h₀ := congrArg Prod.fst hh

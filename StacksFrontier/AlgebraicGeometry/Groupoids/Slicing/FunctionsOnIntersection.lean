@@ -92,7 +92,7 @@ def Scheme.stageToSubset (X : Scheme.{u}) {I : Type u} (U : I → X.Opens) (E : 
       X.toSheafedSpace.sheaf).obj.map
         (homOfLE (by
           intro x hx
-          exact hE i.val x.2)).op
+          exact hE i.val x.property)).op
 
 
 /-- The inverse diagram of affine spectra associated to a decreasing family of opens. -/
@@ -245,15 +245,16 @@ theorem exists_directed_quasiCompact_open_presentation {X : Scheme.{u}} {I : Typ
   refine ⟨J, ?_, Subtype.val, ?_, ?_, ?_⟩
   · obtain ⟨i⟩ := ‹Nonempty I›
     exact ⟨⟨V i, hV i, ⟨i, le_rfl⟩, hE ▸ Set.iInter_subset _ i⟩⟩
-  · exact fun j ↦ j.2.1
+  · exact fun j ↦ j.property.1
   · intro i j
-    refine ⟨⟨i.1 ⊓ j.1, ?_, ?_, ?_⟩, ?_⟩
-    · exact i.2.1.inter_of_isOpen j.2.1 i.1.isOpen j.1.isOpen
-    · obtain ⟨k, hk⟩ := i.2.2.1
+    refine ⟨⟨i.val ⊓ j.val, ?_, ?_, ?_⟩, ?_⟩
+    · exact i.property.1.inter_of_isOpen j.property.1 i.val.isOpen j.val.isOpen
+    · obtain ⟨k, hk⟩ := i.property.2.1
       exact ⟨k, le_trans inf_le_left hk⟩
-    · exact Set.subset_inter i.2.2.2 j.2.2.2
+    · exact Set.subset_inter i.property.2.2 j.property.2.2
     · exact fun _ hx ↦ hx
-  · refine Set.Subset.antisymm (fun x hx ↦ Set.mem_iInter.mpr fun j ↦ j.2.2.2 hx) fun x hx ↦ ?_
+  · refine Set.Subset.antisymm (fun x hx ↦ Set.mem_iInter.mpr fun j ↦
+      j.property.2.2 hx) fun x hx ↦ ?_
     rw [hE]
     exact Set.mem_iInter.mpr fun i ↦
       Set.mem_iInter.mp hx ⟨V i, hV i, ⟨i, le_rfl⟩, hE ▸ Set.iInter_subset _ i⟩
@@ -327,7 +328,7 @@ private lemma presheafPullbackForgetIso_hom_app_leftKanExtensionUnit
   simp only [Functor.whiskerRight_app, NatTrans.comp_app,
     Functor.associator_hom_app, Category.assoc] at hfac'
   convert hfac' using 1
-  all_goals rfl
+  rfl
 
 /-- The comparison between the inverse image of the structure sheaf and the inverse image of
 the associated sheaf of sets matches the units of the two inverse-image adjunctions. -/
@@ -574,7 +575,7 @@ private lemma pullbackSheafForgetIso_hom_stageToSubset (X : Scheme.{u}) {I : Typ
   dsimp [Scheme.stageToSubset, stageToSubset,
     sectionsOnSubset]
   let a : ⊤ ⟶ (Opens.map (Stacks.subsetInclusion (TopCat.of X) E)).obj (U i.val) :=
-    homOfLE (fun x _ ↦ hE' i.val x.2)
+    homOfLE (fun x _ ↦ hE' i.val x.property)
   have hNatVal := congrArg
     (fun f ↦ f (ConcreteCategory.hom
       (((TopCat.Sheaf.pullbackPushforwardAdjunction CommRingCat

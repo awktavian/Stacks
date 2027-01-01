@@ -59,7 +59,7 @@ theorem isIso_app_third_of_all_shifts {𝒞 𝒟 : Type*} [Category* 𝒞] [Cate
     ((α.isIso_app_iff_of_iso ((shiftFunctorAdd 𝒞 n 1).app T.obj₁)).1 (h₁ (n + 1)))
     ((α.isIso_app_iff_of_iso ((shiftFunctorAdd 𝒞 n 1).app T.obj₂)).1 (h₂ (n + 1)))
 
-variable {X Y : RingedTopos.{u, u, u}}
+variable {X Y : RingedSite.{u, u, u}}
   [X.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [Y.J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
   [HasSheafify X.J AddCommGrpCat.{u}] [X.J.WEqualsLocallyBijective AddCommGrpCat.{u}]
@@ -113,7 +113,7 @@ theorem isIso_projectionFormulaMap_of_generatedOn
       (∀ Δ ∈ distTriang (DerivedCategory
           (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))),
         (T Δ.obj₁ → T Δ.obj₂ → T Δ.obj₃) ∧ (T Δ.obj₁ → T Δ.obj₃ → T Δ.obj₂)) →
-      (∀ k : ℤ, T ((unitObject ⟨Y.C, Y.J, Y.O⟩)⟦k⟧)) → ∀ K, P K → T K)
+      (∀ k : ℤ, T ((unitObject Y)⟦k⟧)) → ∀ K, P K → T K)
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hE : Q E)
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O)))
@@ -144,7 +144,7 @@ theorem isIso_projectionFormulaMap_of_generatedOn
   have hG₀ : PreservesColimitsOfSize.{u, u} G₀ := by
     have : PreservesColimitsOfSize.{u, u} (derivedPullback f) :=
       (DerivedPullbackOnRingedTopoi.derivedAdjunction f hmos).leftAdjoint_preservesColimits
-    have := ProjectionFormulaCoproducts.preservesColimitsOfSize_tensor_obj ⟨X.C, X.J, X.O⟩ E
+    have := ProjectionFormulaCoproducts.preservesColimitsOfSize_tensor_obj X E
     infer_instance
   have hQshift : ∀ (A) (n : ℤ), Q A → Q (A⟦n⟧) := fun A n hA => Q.le_shift n A hA
   -- the property to propagate
@@ -182,12 +182,12 @@ theorem isIso_projectionFormulaMap_of_generatedOn
         Q.ext_of_isTriangulatedClosed₃ _ hΔ' h₁.2 h₂.2⟩,
       fun h₁ h₃ => ⟨isIso_app_middle_of_all_shifts _ _ α Δ hΔ h₁.1 h₃.1,
         Q.ext_of_isTriangulatedClosed₂ _ hΔ' h₁.2 h₃.2⟩⟩
-  have hunit : ∀ k : ℤ, T ((unitObject ⟨Y.C, Y.J, Y.O⟩)⟦k⟧) := by
+  have hunit : ∀ k : ℤ, T ((unitObject Y)⟦k⟧) := by
     intro k
     refine ⟨fun n => ProjectionFormulaUnitInvertible.isIso_projectionFormulaMap_of_iso_shift_unit
       f hmos E (k + n) ((shiftFunctorAdd _ k n).app _).symm, ?_⟩
-    let e : E ≅ G₀.obj (unitObject ⟨Y.C, Y.J, Y.O⟩) :=
-      (((canonicalDerivedTensorProduct X.O).rightUnitorNatIso ⟨X.C, X.J, X.O⟩).app E).symm ≪≫
+    let e : E ≅ G₀.obj (unitObject Y) :=
+      (((canonicalDerivedTensorProduct X.O).rightUnitorNatIso X).app E).symm ≪≫
         ((derivedTensorProductFunctor X.O).obj E).mapIso
           (Stacks.Sheaves.DerivedPullback.derivedPullbackUnitIso f hmos).symm
     exact Q.prop_of_iso ((shiftFunctor _ k).mapIso e ≪≫ ((G₀.commShiftIso k).app _).symm)
@@ -224,7 +224,7 @@ theorem isIso_projectionFormulaMap_of_generated
       (∀ Δ ∈ distTriang (DerivedCategory
           (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))),
         (T Δ.obj₁ → T Δ.obj₂ → T Δ.obj₃) ∧ (T Δ.obj₁ → T Δ.obj₃ → T Δ.obj₂)) →
-      (∀ k : ℤ, T ((unitObject ⟨Y.C, Y.J, Y.O⟩)⟦k⟧)) → ∀ K, T K)
+      (∀ k : ℤ, T ((unitObject Y)⟦k⟧)) → ∀ K, T K)
     (E : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf X.O)))
     (hE : Q E)
     (K : DerivedCategory (SheafOfModules.{u} (Stacks.SheafOfModules.Tensor.ringSheaf Y.O))) :

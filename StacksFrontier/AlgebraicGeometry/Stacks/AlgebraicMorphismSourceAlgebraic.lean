@@ -110,7 +110,7 @@ theorem isAlgebraicStack_of_isAlgebraicMorphism
   let ξ' : schemeFibredCategory B S hS T ⟶ Y := Bicategory.InducedBicategory.mkHom ξ
   let ya : A ⟶ Y := Bicategory.InducedBicategory.mkHom (BasedFunctor.comp back ξ)
   have he := fun (V : BigFppfOver B S hS)
-      (y : BigFppfOver B V.left.1 V.left.2 ⥤ Y.val.obj)
+      (y : BigFppfOver B V.left.obj V.left.property ⥤ Y.val.obj)
       (hy : y ⋙ Y.val.p = Over.map V.hom) =>
     nonempty_equivalenceOver_fst_of_equivalence_source B S hS
       (𝒳' := A) (𝒳 := schemeFibredCategory B S hS T) (𝒴 := Y) back ξ V y hy

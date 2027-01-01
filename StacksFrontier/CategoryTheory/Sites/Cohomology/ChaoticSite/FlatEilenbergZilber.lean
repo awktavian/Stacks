@@ -113,8 +113,8 @@ public lemma simpKerι_app_comp_decKerRetract (q : ℕ) :
     (simpKerι (decδ₀ N)).app (op ⦋q⦌) ≫ decKerRetract N q = 𝟙 _ := by
   refine ModuleCat.hom_ext (LinearMap.ext fun w => ?_)
   refine Subtype.ext ?_
-  have hw : (((decδ₀ N).app (op ⦋q⦌)).hom) w.1 = 0 := w.2
-  change (decKerRetractAux N q).hom w.1 = w.1
+  have hw : (((decδ₀ N).app (op ⦋q⦌)).hom) w.val = 0 := w.property
+  change (decKerRetractAux N q).hom w.val = w.val
   rw [decKerRetractAux]
   simp only [ModuleCat.hom_sub, ModuleCat.hom_id, ModuleCat.hom_comp, LinearMap.sub_apply,
     LinearMap.id_coe, id_eq, LinearMap.coe_comp, Function.comp_apply, hw, map_zero, sub_zero]

@@ -43,6 +43,10 @@ proved in this development.
 * [Stacks Project, Tag 0CTM](https://stacks.math.columbia.edu/tag/0CTM)
 -/
 
+attribute [local instance 10000] AlgebraicGeometry.Space.modules_abelian
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_hasSheafify
+attribute [local instance] AlgebraicGeometry.Space.smallEtaleRingedSite_wEqualsLocallyBijective
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits
@@ -50,11 +54,6 @@ open CategoryTheory CategoryTheory.Limits
 universe u
 
 namespace AlgebraicGeometry
-
-attribute [local instance 5000] SheafOfModules.instAbelian
-
-attribute [-instance] Stacks.Cohomology.SiteModules.moduleSheavesAbelian
-  Stacks.Cohomology.SiteModules.moduleSheavesGrothendieck
 
 variable {B : BigFppfSite.{u}} {hZ : B.Contains integerBase}
 
@@ -79,23 +78,24 @@ theorem hasDerivedStructureSheafPushforwardIsLEOne_of_localSplitting {X : CurveF
     (h : X.HasLocalDerivedPushforwardSplitting) :
     X.HasDerivedStructureSheafPushforwardIsLEOne := by
   let := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ X.total.1 X.total.2)
+    (Space.Modules.{u, u} B integerBase hZ X.total.obj X.total.property)
   let := HasDerivedCategory.standard
-    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).1 (schemeSpace X.base).2)
+    (Space.Modules.{u, u} B integerBase hZ (schemeSpace X.base).obj (schemeSpace X.base).property)
   obtain ⟨ι, V, hV, hk⟩ := h
   refine Space.isLE_of_isLE_smallEtaleDerivedModulePullback_chartToSpace B integerBase hZ hV _ 1
     fun k => ?_
   let := HasDerivedCategory.standard
     (Space.Modules.{u, u} B integerBase hZ
-      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).1
-      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).2)
+      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).obj
+      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).property)
   obtain ⟨I, -, ⟨e⟩⟩ := hk k
   have := DerivedCategory.isLE_one_biprod_singleFunctor_zero_one
     (C := Space.Modules.{u, u} B integerBase hZ
-      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).1
-      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).2) (SheafOfModules.unit _)
+      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).obj
+      (Space.chartSpace B integerBase hZ (schemeSpace X.base)
+          (V k)).property) (SheafOfModules.unit _)
     (SheafOfModules.free (R := Space.ringStructureSheaf B integerBase hZ
-      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).1) I)
+      (Space.chartSpace B integerBase hZ (schemeSpace X.base) (V k)).obj) I)
   exact DerivedCategory.TStructure.t.isLE_of_iso
     (((Space.smallEtaleDerivedModulePullbackIsoEtale B integerBase hZ
       (Space.chartToSpace B integerBase hZ (schemeSpace X.base) (V k))

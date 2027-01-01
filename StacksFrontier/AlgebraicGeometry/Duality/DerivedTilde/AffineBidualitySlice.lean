@@ -26,6 +26,10 @@ isomorphism exactly when the biduality morphism of `ω̃`, `M̃` on `Spec Γ(X, 
 * [Stacks Project, Tag 0A89](https://stacks.math.columbia.edu/tag/0A89)
 -/
 
+attribute [local instance high]
+  CategoryTheory.GrothendieckTopology.hasSheafify_addCommGrpCat_diagonal
+  CategoryTheory.GrothendieckTopology.wEqualsLocallyBijective_addCommGrpCat_diagonal
+
 @[expose] public noncomputable section
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory Opposite
@@ -223,7 +227,7 @@ theorem isIso_derivedBiduality_of_affineModels {X : Scheme.{u}} (K L : DerivedCa
     (Opens.coversTop_iff _ _).2 (TopologicalSpace.IsOpenCover.mk (iSup_affineOpens_eq_top X))
   refine Stacks.Cohomology.SliceDerivedSheafHom.isIso_derivedBiduality_of_cover _ hY K L
     fun V => ?_
-  obtain ⟨ω, M, ⟨iK⟩, ⟨iL⟩, hb⟩ := h V V.2
-  exact (isIso_derivedBiduality_restrictD_iff_of_models (V : X.Opens) V.2 K L iK iL).2 hb
+  obtain ⟨ω, M, ⟨iK⟩, ⟨iL⟩, hb⟩ := h V V.property
+  exact (isIso_derivedBiduality_restrictD_iff_of_models (V : X.Opens) V.property K L iK iL).2 hb
 
 end Stacks.Duality

@@ -64,15 +64,15 @@ theorem transitionCommutes_canonicalComparison_trans_of_square
     {X Y U U' R R' : AlgebraicSpaces B S hS}
     (f : Y ⟶ X) (φ : U ⟶ X) (φ' : U' ⟶ Y) (fU : U' ⟶ U) (t s : R ⟶ U) (t' s' : R' ⟶ U')
     (ρ : R' ⟶ R) (hsq : φ' ≫ f = fU ≫ φ) (ht : t' ≫ fU = ρ ≫ t) (hs : ρ ≫ s = s' ≫ fU)
-    (hw : t ≫ φ = s ≫ φ) (hw' : t' ≫ φ' = s' ≫ φ') (D : Modules.{u, u} B S hS X.1 X.2)
-    {C : Modules.{u, u} B S hS U.1 U.2} (c : (modulePullback B S hS φ).obj D ≅ C)
+    (hw : t ≫ φ = s ≫ φ) (hw' : t' ≫ φ' = s' ≫ φ') (D : Modules.{u, u} B S hS X.obj X.property)
+    {C : Modules.{u, u} B S hS U.obj U.property} (c : (modulePullback B S hS φ).obj D ≅ C)
     (αX : (modulePullback B S hS t).obj ((modulePullback B S hS φ).obj D) ⟶
       (modulePullback B S hS s).obj ((modulePullback B S hS φ).obj D))
     (hα : (canonicalComparison (ρ ≫ t) (ρ ≫ s) φ φ
         (by rw [Category.assoc, Category.assoc, hw]) D).hom = modulePullbackReindex ρ αX)
     (β : (modulePullback B S hS t).obj C ⟶ (modulePullback B S hS s).obj C)
     (hcomm : TransitionCommutes B S hS αX β c.hom)
-    {C' : Modules.{u, u} B S hS U'.1 U'.2} (ε : (modulePullback B S hS fU).obj C ≅ C')
+    {C' : Modules.{u, u} B S hS U'.obj U'.property} (ε : (modulePullback B S hS fU).obj C ≅ C')
     (β' : (modulePullback B S hS t').obj C' ⟶ (modulePullback B S hS s').obj C')
     (hC : TransitionCommutes B S hS ((canonicalComparison t' ρ fU t ht C).hom ≫
       (modulePullback B S hS ρ).map β ≫ (canonicalComparison ρ s' s fU hs C).hom) β' ε.hom) :
@@ -84,8 +84,9 @@ theorem transitionCommutes_canonicalComparison_trans_of_square
 
 /-- A morphism `χ : M ⟶ N` whose inverse image along the atlas of a presentation, followed by a
 chart identification `e_N`, is `κ_M ≫ θ`. -/
-def Presentation.IsAtlasMapComp {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.1 X.2)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+def Presentation.IsAtlasMapComp {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.obj
+    X.property)
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     {C D : Modules.{u, u} B S hS (yoneda.obj P.U) (isAlgebraicSpace_yoneda B S hS P.U)}
     (eN : Iso.{u + 1} ((modulePullback B S hS
       (X := ⟨yoneda.obj P.U, isAlgebraicSpace_yoneda B S hS P.U⟩) P.atlas).obj N) D)
@@ -100,8 +101,8 @@ the chart of the presentation and the projections of the relation written as rep
 and the chart identification of the target an isomorphism: the glued morphism `χ` satisfies
 `φ^*χ ≫ e_N = κ_M ≫ θ`. -/
 theorem Presentation.existsUnique_modulePullback_atlas_map_comp_eq_of_transitionCommutes
-    {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.1 X.2)
-    {M N : Modules.{u, u} B S hS X.1 X.2}
+    {X : AlgebraicSpaces B S hS} (P : Presentation B S hS X.obj X.property)
+    {M N : Modules.{u, u} B S hS X.obj X.property}
     {C D : Modules.{u, u} B S hS (yoneda.obj P.U) (isAlgebraicSpace_yoneda B S hS P.U)}
     {βM : (modulePullback B S hS (representedSpaceMap B S hS P.target)).obj C ⟶
       (modulePullback B S hS (representedSpaceMap B S hS P.source)).obj C}
@@ -126,7 +127,7 @@ theorem Presentation.existsUnique_modulePullback_atlas_map_comp_eq_of_transition
     ((isEtale_iff_presheaf_of_yoneda B S hS P.toSpace).2 P.etale)
     (relativelyRepresentable_of_representableSource B S hS
       (P := ⟨yoneda.obj P.U, isAlgebraicSpace_yoneda B S hS P.U⟩) P.atlas P.U (Iso.refl _))
-    (isEtaleCovering_atlas B S hS X.2 P.surjective P.etale)
+    (isEtaleCovering_atlas B S hS X.property P.surjective P.etale)
     (representedSpaceMap B S hS P.target) (representedSpaceMap B S hS P.source)
     P.isPullback P.relationTarget_comp_atlas (κM ≫ θ ≫ eN.inv)
     (hM.trans (hθ.trans hN.inv)).symm
@@ -200,7 +201,7 @@ section ChartPullbackIso
 variable {X : AlgebraicSpaces B S hS} {P : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} {π : P ⟶ X.obj}
   (d : RelativeProjPoints B S hS π) (Px : Presentation B S hS X.obj X.property)
   (hP : IsAlgebraicSpace B S hS P)
-  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ ⟨P, hP⟩) (P' : Presentation B S hS Y.1 Y.2)
+  {Y : AlgebraicSpaces B S hS} (f : Y ⟶ ⟨P, hP⟩) (P' : Presentation B S hS Y.obj Y.property)
   (fU : P'.U ⟶ d.fibre Px.U Px.toSpace) (fR : P'.R ⟶ d.fibre Px.R (relationPoint Px))
   (hsq : P'.atlas ≫ f = representedSpaceMap B S hS fU ≫
     presentationAtlas (d.spacePresentation Px hP))
@@ -275,7 +276,7 @@ variable {X : AlgebraicSpaces B S hS} {P Q : (BigFppfOver B S hS)ᵒᵖ ⥤ Type
   {πQ : Q ⟶ X.obj} (dP : RelativeProjPoints B S hS πP) (dQ : RelativeProjPoints B S hS πQ)
   (Px : Presentation B S hS X.obj X.property)
   (hP : IsAlgebraicSpace B S hS P) (hQ : IsAlgebraicSpace B S hS Q)
-  {Y : AlgebraicSpaces B S hS} (P' : Presentation B S hS Y.1 Y.2)
+  {Y : AlgebraicSpaces B S hS} (P' : Presentation B S hS Y.obj Y.property)
   (f₁ : Y ⟶ ⟨P, hP⟩) (fU₁ : P'.U ⟶ dP.fibre Px.U Px.toSpace)
   (fR₁ : P'.R ⟶ dP.fibre Px.R (relationPoint Px))
   (hsq₁ : P'.atlas ≫ f₁ = representedSpaceMap B S hS fU₁ ≫

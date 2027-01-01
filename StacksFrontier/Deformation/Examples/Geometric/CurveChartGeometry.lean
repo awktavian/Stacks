@@ -105,7 +105,7 @@ theorem exists_affineOpen_cover_avoiding_of_topologicalKrullDim_le_one' [IsSepar
       fun _ _ => trivial
   have hEU₂' : E ⊆ (U₂ : Set X) := fun x hx => hEU₂ (Set.mem_union_left _ hx)
   have hCfin : ((U₂ : Set X)ᶜ).Finite :=
-    finite_of_isClosed_disjoint_genericPoints hdim U₂.2.isClosed_compl
+    finite_of_isClosed_disjoint_genericPoints hdim U₂.is_open'.isClosed_compl
       (Set.disjoint_left.mpr fun x hx hgx => hx (hEU₂ (Set.mem_union_right _ hgx)))
   obtain ⟨U₁, hU₁, hCU₁, hU₁E⟩ :=
     exists_isAffineOpen_subset_le_of_topologicalKrullDim_le_one f hdim hCfin
@@ -148,7 +148,7 @@ theorem isSmoothAt_primeIdealOf [LocallyOfFinitePresentation f] {U : X.Opens}
   let : Algebra k A := sectionsAlgebra f U
   have : Algebra.IsSmoothAt K (hU.primeIdealOf x).asIdeal :=
     (formallySmooth_stalkMap_iff (f := f) (x := (x : X)) ⊤ (isAffineOpen_top _) U hU
-      (by simp) x.2).mp hx
+      (by simp) x.property).mp hx
   let : Algebra k K := (Scheme.ΓSpecIso (CommRingCat.of k)).inv.hom.toAlgebra
   have : IsScalarTower k K A := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have : Algebra.FormallySmooth k K := .of_equiv (AlgEquiv.ofBijective (Algebra.ofId k K)
@@ -167,6 +167,6 @@ theorem smooth_sectionsAlgebra_of_le_smoothLocus [LocallyOfFinitePresentation f]
   rw [← Algebra.smoothLocus_eq_univ_iff]
   refine Set.eq_univ_iff_forall.mpr fun q => ?_
   obtain ⟨x, rfl⟩ := exists_primeIdealOf_eq hU q
-  exact isSmoothAt_primeIdealOf f hU x (hle x.2)
+  exact isSmoothAt_primeIdealOf f hU x (hle x.property)
 
 end Deformation.Examples

@@ -103,7 +103,7 @@ abbrev idealSubsheaf (I : X.IdealSheafData) :
 
 /-- On an affine open the sections of the sheaf of ideals of `I` are `I`'s own ideal there. -/
 theorem idealSubsheaf_obj_affine (I : X.IdealSheafData) (U : X.affineOpens) :
-    (idealSubsheaf I).toSubmodule.obj (op U.1) = I.ideal U :=
+    (idealSubsheaf I).toSubmodule.obj (op U.val) = I.ideal U :=
   Stacks.Algebraization.kernelSubmodule_obj_affine I U
 
 /-! ### The tail of a locally finite family of divisors -/
@@ -119,7 +119,7 @@ def divisorTail (D : ℕ → X.IdealSheafData) (i : ℕ) : X.IdealSheafData :=
 `D_j` is cut out by `e_{j+1}` for `j + 1 ≤ N` and is empty from `N` on, then the tail from
 `i + 1` is the ideal `(e_{i+1}) ⋯ (e_N)`. -/
 theorem divisorTail_ideal_eq_equationTail {D : ℕ → X.IdealSheafData}
-    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.1)}
+    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.val)}
     (hlow : ∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)})
     (htop : ∀ j, N ≤ j → (D j).ideal V = ⊤) (i : ℕ) :
     (divisorTail D (i + 1)).ideal V = equationTail e N i := by
@@ -135,8 +135,8 @@ theorem divisorTail_ideal_eq_equationTail {D : ℕ → X.IdealSheafData}
     simp only [Finset.mem_range] at hj
     rw [ideal_pow_apply, hlow j (by omega)]
     rcases le_or_gt i j with hij | hij
-    · rw [if_pos (by omega), if_pos hij, pow_one]
-    · rw [if_neg (by omega), if_neg (by omega), pow_zero]
+    · rw [ite_eq_left (by omega), ite_eq_left hij, pow_one]
+    · rw [ite_eq_right (by omega), ite_eq_right (by omega), pow_zero]
   rw [hfac, ← Finset.prod_filter]
   -- The surviving factors are indexed by `Ico i N`, which is `Icc (i+1) N` shifted by one.
   have hfilter : (Finset.range N).filter (fun j => i ≤ j) = Finset.Ico i N := by
@@ -256,11 +256,11 @@ theorem fittingDecr_antitone : Antitone (fittingDecr D F) := by
 over `V` lies in `Fⁱ` exactly when it is `(e_{i+1} ⋯ e_N)` times a section of `ℱ` over `V`. This
 is `Stacks.FittingFiltration.incr`, which is the image of multiplication by that product. -/
 theorem mem_fittingIncr_iff [F.IsQuasicoherent] {D : ℕ → X.IdealSheafData}
-    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.1)}
+    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.val)}
     (hlow : ∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)})
-    (htop : ∀ j, N ≤ j → (D j).ideal V = ⊤) (i : ℕ) (s : Γ(F, V.1)) :
-    s ∈ (fittingIncr D F i).toSubmodule.obj (op V.1) ↔
-      ∃ t : Γ(F, V.1), (∏ j ∈ Finset.Icc (i + 1) N, e j) • t = s := by
+    (htop : ∀ j, N ≤ j → (D j).ideal V = ⊤) (i : ℕ) (s : Γ(F, V.val)) :
+    s ∈ (fittingIncr D F i).toSubmodule.obj (op V.val) ↔
+      ∃ t : Γ(F, V.val), (∏ j ∈ Finset.Icc (i + 1) N, e j) • t = s := by
   rw [fittingIncr, obj_idealPowSmul, pow_one,
     divisorTail_ideal_eq_equationTail hD V hlow htop i, equationTail_eq_span]
   set g := ∏ j ∈ Finset.Icc (i + 1) N, e j with hg
@@ -283,15 +283,15 @@ The annihilator subsheaf asks for the vanishing of `a • s|_W` for every `W ≤
 section `a` of the ideal over `W`; [Stacks, Tag 01PO] part (2) collapses that to the single
 condition over `V` itself, and the ideal of the tail is principal there. -/
 theorem mem_fittingDecr_iff [F.IsQuasicoherent] {D : ℕ → X.IdealSheafData}
-    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.1)}
+    (hD : IsLocallyFiniteFamily D) (V : X.affineOpens) {N : ℕ} {e : ℕ → Γ(X, V.val)}
     (hlow : ∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)})
-    (htop : ∀ j, N ≤ j → (D j).ideal V = ⊤) (i : ℕ) (s : Γ(F, V.1)) :
-    s ∈ (fittingDecr D F (i + 1)).toSubmodule.obj (op V.1) ↔
+    (htop : ∀ j, N ≤ j → (D j).ideal V = ⊤) (i : ℕ) (s : Γ(F, V.val)) :
+    s ∈ (fittingDecr D F (i + 1)).toSubmodule.obj (op V.val) ↔
       (∏ j ∈ Finset.Icc (i + 1) N, e j) • s = 0 := by
   have := Stacks.Algebraization.idealKernel_isQuasicoherent (divisorTail D (i + 1))
   rw [fittingDecr,
     (isAnnihilatorSubsheaf_annihilatorSubmodule
-      (idealSubsheaf (divisorTail D (i + 1))) F).mem_iff_of_isAffineOpen V.2 s,
+      (idealSubsheaf (divisorTail D (i + 1))) F).mem_iff_of_isAffineOpen V.property s,
     idealSubsheaf_obj_affine, divisorTail_ideal_eq_equationTail hD V hlow htop i,
     equationTail_eq_span]
   set g := ∏ j ∈ Finset.Icc (i + 1) N, e j with hg
@@ -323,21 +323,21 @@ theorem exists_isAdmissibleBlowup_divisors_filtrations [F.IsFinitePresentation] 
       IsLocallyFiniteFamily D ∧
       (∀ k : ℕ, fittingIdeal ((Scheme.Modules.pullback b).obj F) (k : ℤ) =
         locallyFiniteSum D fun j => (j + 1) - k) ∧
-      ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.1 : Set X') ∧
-        ∃ (N : ℕ) (e : ℕ → Γ(X', V.1)),
+      ∀ x : X', ∃ V : X'.affineOpens, x ∈ (V.val : Set X') ∧
+        ∃ (N : ℕ) (e : ℕ → Γ(X', V.val)),
           (∀ j, j + 1 ≤ N → (D j).ideal V = Ideal.span {e (j + 1)}) ∧
           (∀ j, N ≤ j → (D j).ideal V = ⊤) ∧
-          (∀ j, e j ∈ nonZeroDivisors Γ(X', V.1)) ∧
+          (∀ j, e j ∈ nonZeroDivisors Γ(X', V.val)) ∧
           (∀ j, N < j → IsUnit (e j)) ∧
           (∀ k : ℕ, (fittingIdeal ((Scheme.Modules.pullback b).obj F) (k : ℤ)).ideal V =
             ∏ j ∈ Finset.Icc (k + 1) N, Ideal.span {e j} ^ (j - k)) ∧
-          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.1)),
-            s ∈ (fittingIncr D ((Scheme.Modules.pullback b).obj F) i).toSubmodule.obj (op V.1) ↔
-              ∃ t : Γ((Scheme.Modules.pullback b).obj F, V.1),
+          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.val)),
+            s ∈ (fittingIncr D ((Scheme.Modules.pullback b).obj F) i).toSubmodule.obj (op V.val) ↔
+              ∃ t : Γ((Scheme.Modules.pullback b).obj F, V.val),
                 (∏ j ∈ Finset.Icc (i + 1) N, e j) • t = s) ∧
-          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.1)),
+          (∀ (i : ℕ) (s : Γ((Scheme.Modules.pullback b).obj F, V.val)),
             s ∈ (fittingDecr D ((Scheme.Modules.pullback b).obj F)
-                (i + 1)).toSubmodule.obj (op V.1) ↔
+                (i + 1)).toSubmodule.obj (op V.val) ↔
               (∏ j ∈ Finset.Icc (i + 1) N, e j) • s = 0) := by
   obtain ⟨X', b, hb, D, hDcart, hlf, hsum, hchart⟩ :=
     exists_isAdmissibleBlowup_divisors F U hzero

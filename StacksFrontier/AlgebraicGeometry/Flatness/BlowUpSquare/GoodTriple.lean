@@ -106,15 +106,15 @@ structure AffineChart (S : ComplexAndDivisorSituation.{u, d}) where
   with `M^•`. -/
   represents : ∃ E : CochainComplex (OXMod.{u, u} S.X.toRingedSpace) ℤ,
     Nonempty ((@DerivedCategory.Q _ _ _ S.hasDerivedCategory).obj E ≅ S.M) ∧
-      letI : HasDerivedCategory.{u + 1} U.1.toScheme.Modules :=
+      letI : HasDerivedCategory.{u + 1} U.val.toScheme.Modules :=
         HasDerivedCategory.standard _
       Nonempty
         (DerivedCategory.Q.obj
-          (((Scheme.Modules.restrictFunctor U.1.ι).mapHomologicalComplex
+          (((Scheme.Modules.restrictFunctor U.val.ι).mapHomologicalComplex
             (ComplexShape.up ℤ)).obj E) ≅
           DerivedCategory.Q.obj
             (((tilde.functor Γ(S.X, U) ⋙
-              Scheme.Modules.restrictFunctor U.2.isoSpec.hom).mapHomologicalComplex
+              Scheme.Modules.restrictFunctor U.property.isoSpec.hom).mapHomologicalComplex
                 (ComplexShape.up ℤ)).obj complex.toCochainComplex))
 
 namespace AffineChart

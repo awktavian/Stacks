@@ -266,24 +266,24 @@ theorem isBaseChange_of_span
     (s : Set B) (hs : Ideal.span s = ⊤)
     (T : s → Type u) [∀ r : s, CommRing (T r)] [∀ r : s, Algebra A (T r)]
     [∀ r : s, Algebra B (T r)] [∀ r : s, IsScalarTower A B (T r)]
-    [∀ r : s, IsLocalization.Away r.1 (T r)]
+    [∀ r : s, IsLocalization.Away r.val (T r)]
     (Q : s → Type u) [∀ r : s, AddCommGroup (Q r)] [∀ r : s, Module A (Q r)]
     [∀ r : s, Module B (Q r)] [∀ r : s, Module (T r) (Q r)]
     [∀ r : s, IsScalarTower A (T r) (Q r)] [∀ r : s, IsScalarTower B (T r) (Q r)]
     (n : ∀ r : s, N →ₗ[A] Q r) (p : ∀ r : s, P →ₗ[B] Q r)
     (hn : ∀ r : s, IsBaseChange (T r) (n r))
-    [∀ r : s, IsLocalizedModule.Away r.1 (p r)]
+    [∀ r : s, IsLocalizedModule.Away r.val (p r)]
     (hcomp : ∀ (r : s) (x : N), p r (res x) = n r x) :
     IsBaseChange B res := by
   refine IsBaseChange.of_equiv (LinearEquiv.ofBijective (res.liftBaseChange B) ?_) (fun x ↦ ?_)
   · refine bijective_of_isLocalized_span s hs (fun r ↦ TensorProduct A (T r) N)
       (fun r ↦ TensorProduct.AlgebraTensorModule.rTensor A N (Algebra.linearMap B (T r))) Q p
       (res.liftBaseChange B) (fun r ↦ ?_)
-    have key : IsLocalizedModule.map (Submonoid.powers r.1)
+    have key : IsLocalizedModule.map (Submonoid.powers r.val)
         (TensorProduct.AlgebraTensorModule.rTensor A N (Algebra.linearMap B (T r))) (p r)
         (res.liftBaseChange B)
         = LinearMap.restrictScalars B (hn r).equiv.toLinearMap := by
-      refine IsLocalizedModule.linearMap_ext (Submonoid.powers r.1)
+      refine IsLocalizedModule.linearMap_ext (Submonoid.powers r.val)
         (TensorProduct.AlgebraTensorModule.rTensor A N (Algebra.linearMap B (T r))) (p r) ?_
       rw [IsLocalizedModule.map_comp]
       refine LinearMap.ext fun z ↦ ?_
@@ -317,7 +317,7 @@ theorem isBaseChange_restrictₗ (M : X.Modules) [M.IsQuasicoherent] {U U' : X.O
   set s : Set Γ(X, U) :=
     {r | ∃ a : Γ(X, U'), X.basicOpen a ≤ U ∧ r = X.presheaf.map (homOfLE h).op a} with hsdef
   have hex : ∀ r : s, ∃ a : Γ(X, U'),
-      X.basicOpen a ≤ U ∧ (r : Γ(X, U)) = X.presheaf.map (homOfLE h).op a := fun r ↦ r.2
+      X.basicOpen a ≤ U ∧ (r : Γ(X, U)) = X.presheaf.map (homOfLE h).op a := fun r ↦ r.property
   choose aa haa1 haa2 using hex
   have hbasic : ∀ r : s, X.basicOpen (r : Γ(X, U)) = X.basicOpen (aa r) := fun r ↦ by
     rw [haa2 r, Scheme.basicOpen_res, inf_eq_right.mpr (haa1 r)]

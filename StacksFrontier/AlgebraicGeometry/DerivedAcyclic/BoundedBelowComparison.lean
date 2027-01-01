@@ -8,7 +8,7 @@ public import Mathlib.CategoryTheory.Functor.Derived.RightDerivedTriangulated
 public import StacksFrontier.Algebra.Homology.DerivedCategory.AcyclicObjects
 public import StacksFrontier.Algebra.Homology.DerivedCategory.KInjective
 public import StacksFrontier.Algebra.Homology.DerivedCategory.RightDerivedFunctorInjective
-public import StacksFrontier.Algebra.Homology.Embedding.StupidTrunc
+public import StacksFrontier.Algebra.Homology.Embedding.StupidTruncHomology
 public import StacksFrontier.Homology.Injectives.KInjective.FunctorialResolution
 import StacksCore.Tactic.EgaSgaAttribute
 
@@ -59,21 +59,10 @@ section Truncations
 
 variable {A : Type*} [Category* A] [Preadditive A] [HasZeroObject A]
 
-/-- Above the truncation level the inclusion of a stupid truncation is a degreewise
-isomorphism. -/
-lemma isIso_ιStupidTrunc_f (K : CochainComplex A ℤ) (a i : ℤ) (hi : a ≤ i) :
-    IsIso ((K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a)).f i) :=
-  K.isIso_ιStupidTrunc_f (ComplexShape.embeddingUpIntGE a)
-    (i := (i - a).toNat) (by change a + ((i - a).toNat : ℤ) = i; omega)
-
 /-- A stupid truncation in degrees `≥ a` is bounded below. -/
 lemma plus_stupidTruncGE (K : CochainComplex A ℤ) (a : ℤ) :
-    CochainComplex.plus A (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)) := by
-  refine ⟨a, ?_⟩
-  rw [CochainComplex.isStrictlyGE_iff]
-  intro i hi
-  exact K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntGE a) i
-    (by rw [ComplexShape.notMem_range_embeddingUpIntGE_iff]; omega)
+    CochainComplex.plus A (K.stupidTrunc (ComplexShape.embeddingUpIntGE a)) :=
+  ⟨a, inferInstance⟩
 
 end Truncations
 
@@ -81,13 +70,8 @@ end Truncations
 lemma isLE_stupidTruncLE {A : Type*} [Category* A] [Abelian A]
     [HasDerivedCategory A] (K : CochainComplex A ℤ) (a : ℤ) :
     (DerivedCategory.Q.obj
-      (K.stupidTrunc (ComplexShape.embeddingUpIntLE a))).IsLE a := by
-  show DerivedCategory.TStructure.t.IsLE _ a
-  refine ⟨K.stupidTrunc (ComplexShape.embeddingUpIntLE a), Iso.refl _, ?_⟩
-  rw [CochainComplex.isStrictlyLE_iff]
-  intro i hi
-  exact K.isZero_stupidTrunc_X (ComplexShape.embeddingUpIntLE a) i
-    (by rw [ComplexShape.notMem_range_embeddingUpIntLE_iff]; omega)
+      (K.stupidTrunc (ComplexShape.embeddingUpIntLE a))).IsLE a :=
+  inferInstance
 
 /-- Shifting a cohomology vanishing statement: if `H^i(K[a]) = 0` then `H^{a+i}(K) = 0`. -/
 lemma isZero_homology_shift_of_isZero
@@ -206,19 +190,19 @@ lemma isIso_homologyMap_map_ιStupidTrunc
         (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a))) q) := by
   let g := (F.mapHomologicalComplex (ComplexShape.up ℤ)).map
     (K.ιStupidTrunc (ComplexShape.embeddingUpIntGE a))
-  show IsIso (ShortComplex.homologyMap
+  change IsIso (ShortComplex.homologyMap
     ((HomologicalComplex.shortComplexFunctor B (ComplexShape.up ℤ) q).map g))
   have key (i : ℤ) (hi : a ≤ i) : IsIso (g.f i) := by
-    have := isIso_ιStupidTrunc_f K a i hi
+    have := K.isIso_ιStupidTrunc_embeddingUpIntGE_f a i hi
     dsimp [g]
     infer_instance
   apply ShortComplex.isIso_homologyMap_of_epi_of_isIso_of_mono'
-  · show Epi (g.f ((ComplexShape.up ℤ).prev q))
+  · change Epi (g.f ((ComplexShape.up ℤ).prev q))
     rw [CochainComplex.prev]
     have := key (q - 1) (by omega)
     infer_instance
   · exact key q (by omega)
-  · show Mono (g.f ((ComplexShape.up ℤ).next q))
+  · change Mono (g.f ((ComplexShape.up ℤ).next q))
     rw [CochainComplex.next]
     have := key (q + 1) (by omega)
     infer_instance
@@ -365,7 +349,7 @@ theorem isIso_app_of_plus_of_rightAcyclic
     dsimp
     infer_instance
   have hβQ : IsIso (β.app Q) := by
-    show IsIso (e₁.hom.app Q ≫
+    change IsIso (e₁.hom.app Q ≫
       (Functor.whiskerLeft (HomotopyCategory.Plus.ι A) α).app Q ≫ e₂.inv.app Q)
     have : Ip.obj.IsKInjective := isKInjective_of_injective_of_plus Ip.property
     have h : IsIso (α.app ((HomotopyCategory.quotient A (ComplexShape.up ℤ)).obj Ip.obj)) := by

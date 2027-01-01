@@ -70,32 +70,32 @@ def relocalizeDescendPointsEquiv (T : SchemesOver ((schemeSpaceFunctor B W hW).o
     spacePointsOverObj ((schemeSpaceFunctor B W hW).map (relocalizeDescendHom h w')) T ≃
       spacePointsOverObj ((schemeSpaceFunctor B S hS).map w')
         ((relocalizeSchemeTests h Z).obj T) where
-  toFun x := ⟨Over.homMk (x.1 : T.left ⟶ relocalizeDescend h w').left (by
-      have e := Over.w (x.1 : T.left ⟶ relocalizeDescend h w')
-      change (x.1 : T.left ⟶ relocalizeDescend h w').left ≫ V'.hom = T.left.hom ≫ h
+  toFun x := ⟨Over.homMk (x.val : T.left ⟶ relocalizeDescend h w').left (by
+      have e := Over.w (x.val : T.left ⟶ relocalizeDescend h w')
+      change (x.val : T.left ⟶ relocalizeDescend h w').left ≫ V'.hom = T.left.hom ≫ h
       rw [← Over.w w', ← Category.assoc, ← e]
       rfl), by
-      have hx : (x.1 : T.left ⟶ relocalizeDescend h w') ≫ relocalizeDescendHom h w' =
-          (testPoint T : T.left ⟶ Z) := x.2
-      have hl : (x.1 : T.left ⟶ relocalizeDescend h w').left ≫ w'.left =
+      have hx : (x.val : T.left ⟶ relocalizeDescend h w') ≫ relocalizeDescendHom h w' =
+          (testPoint T : T.left ⟶ Z) := x.property
+      have hl : (x.val : T.left ⟶ relocalizeDescend h w').left ≫ w'.left =
           (testPoint T : T.left ⟶ Z).left :=
         congrArg (fun k : T.left ⟶ Z => k.left) hx
       refine Eq.trans ?_ (testPoint_relocalizeSchemeTests h T).symm
       exact Over.OverMorphism.ext hl⟩
-  invFun y := ⟨Over.homMk (y.1 : (Over.map h).obj T.left ⟶ V').left (by
-      have hy : (y.1 : (Over.map h).obj T.left ⟶ V') ≫ w' =
+  invFun y := ⟨Over.homMk (y.val : (Over.map h).obj T.left ⟶ V').left (by
+      have hy : (y.val : (Over.map h).obj T.left ⟶ V') ≫ w' =
           (Over.map h).map (testPoint T : T.left ⟶ Z) :=
-        y.2.trans (testPoint_relocalizeSchemeTests h T)
-      have hl : (y.1 : (Over.map h).obj T.left ⟶ V').left ≫ w'.left =
+        y.property.trans (testPoint_relocalizeSchemeTests h T)
+      have hl : (y.val : (Over.map h).obj T.left ⟶ V').left ≫ w'.left =
           (testPoint T : T.left ⟶ Z).left :=
         congrArg (fun k : (Over.map h).obj T.left ⟶ (Over.map h).obj Z => k.left) hy
-      change (y.1 : (Over.map h).obj T.left ⟶ V').left ≫ w'.left ≫ Z.hom = T.left.hom
+      change (y.val : (Over.map h).obj T.left ⟶ V').left ≫ w'.left ≫ Z.hom = T.left.hom
       rw [← Category.assoc, hl]
       exact Over.w (testPoint T : T.left ⟶ Z)), by
-      have hy : (y.1 : (Over.map h).obj T.left ⟶ V') ≫ w' =
+      have hy : (y.val : (Over.map h).obj T.left ⟶ V') ≫ w' =
           (Over.map h).map (testPoint T : T.left ⟶ Z) :=
-        y.2.trans (testPoint_relocalizeSchemeTests h T)
-      have hl : (y.1 : (Over.map h).obj T.left ⟶ V').left ≫ w'.left =
+        y.property.trans (testPoint_relocalizeSchemeTests h T)
+      have hl : (y.val : (Over.map h).obj T.left ⟶ V').left ≫ w'.left =
           (testPoint T : T.left ⟶ Z).left :=
         congrArg (fun k : (Over.map h).obj T.left ⟶ (Over.map h).obj Z => k.left) hy
       exact Over.OverMorphism.ext hl⟩

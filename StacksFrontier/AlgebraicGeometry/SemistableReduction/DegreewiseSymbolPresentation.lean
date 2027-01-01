@@ -125,7 +125,7 @@ public def ofGradedPresentation (ideal : ℕ → Ideal A) (scalar : A →+* k) (
     mul_le := mul_le
     ker_scalar := ker_scalar
     surjective_scalar := surjective_scalar
-    symbol_mem := fun n {a} _ => (ε n (σ n a)).2
+    symbol_mem := fun n {a} _ => (ε n (σ n a)).property
     symbol_add := fun n {a b} ha hb => by
       rw [σ_add n ha hb, (ε n).map_add, Submodule.coe_add]
     symbol_smul := fun n c {a} ha => by

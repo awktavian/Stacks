@@ -82,8 +82,8 @@ holds for `(K₀, L₀)` at every shift. -/
 theorem shiftedHomDescent_of_restrict_affine (K₀ L₀ : D.InitialDerived)
     (hleaf : ∀ {U₀ : (BigFppfOver B S hS)ᵒᵖ ⥤ Type u} (hU₀ : IsAffineSpace B S hS U₀)
       (g : U₀ ⟶ D.X₀) (hg : IsEtale B S hS g)
-      {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.1),
-        IsAffineSpace B S hS V.1 → IsEtale B S hS w.hom → t ≫ w.hom = g ≫ D.p₀ →
+      {V : AlgebraicSpaces B S hS} (w : V ⟶ D.initialTarget) (t : U₀ ⟶ V.obj),
+        IsAffineSpace B S hS V.obj → IsEtale B S hS w.hom → t ≫ w.hom = g ≫ D.p₀ →
         (∀ (i : D.LaterIndex) (A : (D.restrict hU₀.isAlgebraicSpace g
             (D.isFlat_of_isEtale_affine hg)
             (D.isFinitePresentation_of_isEtale_affine hU₀ hg)).InitialDerived),

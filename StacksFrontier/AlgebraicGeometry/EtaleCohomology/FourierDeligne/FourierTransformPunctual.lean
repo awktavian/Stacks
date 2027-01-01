@@ -117,6 +117,7 @@ variable (k : Type u) [Field k] [Fintype k] (Λ : Type) [CommRing Λ] [Finite Λ
 
 local notation "𝔸f" => affineLineStructureMap k
 
+omit [Finite Λ] in
 /-- `a⁻¹(p⁻¹ P ⊗ N)` vanishes on an open `W` that `a ≫ p` maps into an open on which `P`
 vanishes, for `N` locally free. -/
 private theorem isZero_restriction_inverseImage_tensor_of_range_subset {V Q Y U : Scheme.{u}}
@@ -207,7 +208,7 @@ private theorem isZero_homology_derivedLowerShriek_affineLineFibre
   exact isZero_homology_derivedLowerShriek_of_isZero_restriction Λ Ω f'
     (topologicalKrullDim_affineLineFibre_le_one k Ω s) _ U' hU' _
     (isZero_restriction_inverseImage_tensor_of_range_subset Λ u' pr₁ jU U'
-      (by rintro _ ⟨z, rfl⟩; exact z.2) P hP N hN) i hi
+      (by rintro _ ⟨z, rfl⟩; exact z.property) P hP N hN) i hi
 
 /-- **(L5, amplitude) `Hⁱ(Φ(P[0])) = 0` for `i ≠ 0`**, for a sheaf `P` of `Λ`-modules on `𝔸¹_k`
 vanishing on a nonempty open `U`: on a geometric fibre of `pr₂` the integrand is supported on a

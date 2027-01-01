@@ -156,12 +156,12 @@ include hX in
 (Stacks 0EE5). -/
 theorem locallyFinite_topDimensionalComponents (k : ℤ) :
     LocallyFinite fun j : topDimensionalComponents D sX k =>
-      subspacePointSet D.site D.base D.base_mem X j.1.subspace := by
+      subspacePointSet D.site D.base D.base_mem X j.val.subspace := by
   have hN := hasEtaleLocalProperty_isLocallyNoetherian_of_isGood D sX hX
   have hlf := (isLocallyNoetherianSpace_of_isLocallyNoetherian D.site D.base D.base_mem X hX.1
     hN).locallyFinite_image_irreducibleComponents Topology.IsClosedEmbedding.id
   have hinj : Function.Injective fun j : topDimensionalComponents D sX k =>
-      (⟨subspacePointSet D.site D.base D.base_mem X j.1.subspace, j.2.1⟩ :
+      (⟨subspacePointSet D.site D.base D.base_mem X j.val.subspace, j.property.1⟩ :
         irreducibleComponents (points D.site D.base D.base_mem X)) := by
     intro j j' h
     exact Subtype.ext (injective_integralClosedSubspaceSupport D.site D.base D.base_mem hX.1
@@ -174,10 +174,10 @@ theorem locallyFinite_topDimensionalComponents (k : ℤ) :
 `X_i` of `X` of δ-dimension `n + r` (a locally finite family, so that the sum is a cycle by
 Stacks 0EQ6, part (1)). -/
 def componentDivisorSum : CycleGroup D sX (n + r - 1) :=
-  cycleFamilySum D sX hX (fun j : topDimensionalComponents D sX (n + r) => j.1)
+  cycleFamilySum D sX hX (fun j : topDimensionalComponents D sX (n + r) => j.val)
     (locallyFinite_topDimensionalComponents D sX hX (n + r)) (n + r - 1)
-    fun j => spaceMultiplicity D X hX.1 j.1 •
-      componentDivisor D sX hX sY hY f r hflat hintY L hL s hs j.1 j.2.1 j.2.2
+    fun j => spaceMultiplicity D X hX.1 j.val •
+      componentDivisor D sX hX sY hY f r hflat hintY L hL s hs j.val j.property.1 j.property.2
 
 end AlgebraicGeometry.Space
 

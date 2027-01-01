@@ -47,10 +47,25 @@ sheaves of `A₁`-modules out of the extension of scalars of `M` is a morphism o
 of `A₂ ⊗_{A₁} M`, because the sheafification unit is locally bijective and the target is a
 sheaf.
 
-Two defeq identifications carry the argument and are used silently, both checked by `rfl`:
+One defeq identification carries the argument and is used silently, checked by `rfl`:
 restricting the sectionwise tensor product `A₂ ⊗_{A₁} M` back along `θ` is the monoidal
-product of `A₂` with `M` in presheaves of `A₁`-modules, on objects and on morphisms alike; and
-`PresheafOfModules.restrictScalars` along an identity is the identity functor.
+product of `A₂` with `M` in presheaves of `A₁`-modules, on objects and on morphisms alike.
+
+Extension of scalars ends in the sealed sheafification
+`Stacks.SheafOfModules.Tensor.sheafification`, through its spelling
+`Stacks.Sheaves.RingedToposModules.commRingSheafification`, so the unit in `tensorToExtendScalars`
+is the unit of the sealed sheafification. It is taken from
+`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction`, whose target is the underlying
+presheaf of modules of the sheafification itself rather than its restriction of scalars along the
+identity, so that matching the target of `tensorToExtendScalars` with its declared target does not
+unfold `PresheafOfModules.restrictScalars` along the identity over the sealed sections. Its local
+bijectivity is the pair of instances
+`Stacks.SheafOfModules.Tensor.isLocallyInjective_sheafificationForgetAdjunction_unit_app` and
+`Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationForgetAdjunction_unit_app`.
+`Stacks.Sheaves.ChangeOfRings.changeOfRings` ends in Mathlib's sheafification instead;
+`changeOfRingsCompRestrictScalarsIso` passes between the two by
+`Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification`, the comparison of the two
+sheafifications.
 
 The module tensored by, `A₂` read as a sheaf of `A₁`-modules, is spelled out as the restriction
 of scalars of the unit sheaf of `A₂`-modules along `θ`.
@@ -99,9 +114,11 @@ noncomputable local instance :
 
 /-- The canonical map from the sectionwise tensor product `A₂ ⊗_{A₁} M` into the sections of the
 extension of scalars of `M`, as a natural transformation of functors into presheaves of
-`A₁`-modules. It is the unit of the sheafification of presheaves of `A₂`-modules, read along
-`θ`; the source is the monoidal product of `A₂` with `M`, which is that sectionwise tensor
-product read along `θ`. -/
+`A₁`-modules. It is the unit of the sealed sheafification of presheaves of `A₂`-modules, the
+sheafification extension of scalars ends with, in the form
+`Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction` whose target is the underlying
+presheaf of modules of the sheafification, read along `θ`; the source is the monoidal product of
+`A₂` with `M`, which is that sectionwise tensor product read along `θ`. -/
 noncomputable def tensorToExtendScalars :
     SheafOfModules.forget (Stacks.SheafOfModules.TensorSheafification.structureSheaf A₁ h₁) ⋙
         tensorLeft ((SheafOfModules.restrictScalars (commRingSheafMap J θ h₁ h₂)).obj
@@ -113,29 +130,27 @@ noncomputable def tensorToExtendScalars :
     (Functor.whiskerLeft
       (SheafOfModules.forget (commRingSheaf J A₁ h₁) ⋙
         Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ)
-      (PresheafOfModules.sheafificationAdjunction
-        (R := commRingSheaf J A₂ h₂) (𝟙 _)).unit)
+      (Stacks.SheafOfModules.Tensor.sheafificationForgetAdjunction
+        ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩).unit)
     (Stacks.PresheafOfModules.ChangeOfRings.restrictScalars θ)
 
 /-- The component of `tensorToExtendScalars` at a sheaf of `A₁`-modules `M` is locally
 injective. -/
 instance isLocallyInjective_tensorToExtendScalars
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf A₁ h₁)) :
-    PresheafOfModules.IsLocallyInjective J ((tensorToExtendScalars J θ h₁ h₂).app M) := by
-  change Presheaf.IsLocallyInjective J
-    (CategoryTheory.toSheafify J ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj
-      M.val).presheaf)
-  infer_instance
+    PresheafOfModules.IsLocallyInjective J ((tensorToExtendScalars J θ h₁ h₂).app M) :=
+  Stacks.SheafOfModules.Tensor.isLocallyInjective_sheafificationForgetAdjunction_unit_app
+    ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩
+    ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)
 
 /-- The component of `tensorToExtendScalars` at a sheaf of `A₁`-modules `M` is locally
 surjective. -/
 instance isLocallySurjective_tensorToExtendScalars
     (M : SheafOfModules.{u} (Stacks.SheafOfModules.TensorSheafification.structureSheaf A₁ h₁)) :
-    PresheafOfModules.IsLocallySurjective J ((tensorToExtendScalars J θ h₁ h₂).app M) := by
-  change Presheaf.IsLocallySurjective J
-    (CategoryTheory.toSheafify J ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj
-      M.val).presheaf)
-  infer_instance
+    PresheafOfModules.IsLocallySurjective J ((tensorToExtendScalars J θ h₁ h₂).app M) :=
+  Stacks.SheafOfModules.Tensor.isLocallySurjective_sheafificationForgetAdjunction_unit_app
+    ⟨A₂, Presheaf.isSheaf_of_isSheaf_comp _ A₂ (forget₂ CommRingCat RingCat) h₂⟩
+    ((Stacks.PresheafOfModules.ChangeOfRings.changeOfRings θ).obj M.val)
 
 /-- Extension of scalars along `θ`, followed by restriction of scalars, has the universal
 property of tensoring by `A₂`: every map of presheaves of `A₁`-modules out of `A₂ ⊗_{A₁} M`
@@ -174,8 +189,10 @@ variable [J.HasSheafCompose (forget₂ CommRingCat.{u} RingCat.{u})]
 /-- Extension of scalars along a morphism `φ` of sheaves of commutative rings, read back as a
 functor on sheaves of `O₁`-modules, is the sheafified tensor product by `O₂`. This is
 `Stacks.Sheaves.ChangeOfRings.extendScalarsCompRestrictScalarsIso` at the spelling in which
-`AlgebraicGeometry.meromorphicSectionSheaf` is defined, the two extension-of-scalars functors
-agreeing on the nose. -/
+`AlgebraicGeometry.meromorphicSectionSheaf` is defined. The two extension-of-scalars functors are
+the same sectionwise tensor product, sheafified by Mathlib's sheafification here and by the
+sealed one in `Stacks.Sheaves.RingedToposModules.extendScalars`; they are compared by
+`Stacks.Sheaves.RingedToposModules.extendScalarsIsoSheafification`. -/
 noncomputable def changeOfRingsCompRestrictScalarsIso :
     changeOfRings.{u, v, u} J φ ⋙
         SheafOfModules.restrictScalars
@@ -186,9 +203,10 @@ noncomputable def changeOfRingsCompRestrictScalarsIso :
         ((SheafOfModules.restrictScalars
             ((sheafCompose J (forget₂ CommRingCat.{u} RingCat.{u})).map φ)).obj
           (SheafOfModules.unit (Stacks.Sheaves.Differentials.ringSheaf O₂))) :=
-  extendScalarsCompRestrictScalarsIso J φ.hom
-    (Stacks.Sheaves.Differentials.ringSheaf O₁).property (Stacks.Sheaves.Differentials.ringSheaf
-      O₂).property
+  Functor.isoWhiskerRight (extendScalarsIsoSheafification φ.hom J _ _).symm _ ≪≫
+    extendScalarsCompRestrictScalarsIso J φ.hom
+      (Stacks.Sheaves.Differentials.ringSheaf O₁).property (Stacks.Sheaves.Differentials.ringSheaf
+        O₂).property
 
 end SheafOfCommRings
 

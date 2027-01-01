@@ -112,7 +112,7 @@ theorem wLocalSpace_of_isClosed {X : Type*} [TopologicalSpace X] [WLocalSpace X]
     {Y : Set X} (hY : IsClosed Y) : WLocalSpace Y :=
   have : SpectralSpace Y :=
     spectralSpace_of_isClosed_constructibleTopology Y hY.isClosed_constructibleTopology
-  wLocalSpace_of_injective continuous_subtype_val Subtype.val_injective
+  wLocalSpace_of_injective continuous_subtypeVal Subtype.val_injective
     hY.isClosedEmbedding_subtypeVal.preimage_closedPoints
 
 /-- A space homeomorphic to a w-local space is w-local. -/

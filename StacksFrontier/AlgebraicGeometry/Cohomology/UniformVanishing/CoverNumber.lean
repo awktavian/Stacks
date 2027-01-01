@@ -56,11 +56,11 @@ theorem exists_finite_affineOpen_cover {X : Scheme.{u}} (U : X.Opens)
   have hnbhd : ∀ x : U, ∃ W : X.Opens, IsAffineOpen W ∧ (x : X) ∈ W ∧ W ≤ U := by
     intro x
     obtain ⟨-, ⟨W, hW, rfl⟩, hxW, hWU⟩ :=
-      X.isBasis_affineOpens.exists_subset_of_mem_open x.2 U.2
+      X.isBasis_affineOpens.exists_subset_of_mem_open x.property U.is_open'
     exact ⟨W, hW, hxW, hWU⟩
   choose W hWaff hxW hWU using hnbhd
   obtain ⟨s, hs⟩ := hU.elim_finite_subcover (fun x : U ↦ (W x : Set X))
-    (fun x ↦ (W x).2) fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩
+    (fun x ↦ (W x).is_open') fun x hx ↦ Set.mem_iUnion.2 ⟨⟨x, hx⟩, hxW ⟨x, hx⟩⟩
   refine ⟨s.card, fun i ↦ W ((s.equivFin.symm i : U)), fun i ↦ hWaff _, le_antisymm ?_ ?_⟩
   · exact iSup_le fun i ↦ hWU _
   · intro x hx
@@ -118,6 +118,6 @@ theorem isCompact_finsetInf {X : Scheme.{u}} [QuasiSeparatedSpace X] {ι : Type*
       have hsets : ((U i ⊓ s.inf U : X.Opens) : Set X) = (U i : Set X) ∩ (s.inf U : X.Opens) :=
         rfl
       rw [hsets]
-      exact (hU i).inter_of_isOpen ih (U i).2 (s.inf U : X.Opens).2
+      exact (hU i).inter_of_isOpen ih (U i).is_open' (s.inf U : X.Opens).is_open'
 
 end AlgebraicGeometry

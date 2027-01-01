@@ -80,7 +80,7 @@ theorem isRegular_ι_of_eq_one (t : N) (l : N →ₗ[R] R) (ht : l t = 1) :
   have hX : IsRegular (splitHom t l (SymmetricAlgebra.ι R N t)) := by
     rw [splitHom_ι_self t l ht]
     exact isRegular_X
-  refine ⟨fun x y hxy => hinj (hX.1 ?_), fun x y hxy => hinj (hX.2 ?_)⟩
+  refine ⟨fun x y hxy => hinj (hX.left ?_), fun x y hxy => hinj (hX.right ?_)⟩
   · simpa only [map_mul] using congrArg (splitHom t l) hxy
   · simpa only [map_mul] using congrArg (splitHom t l) hxy
 

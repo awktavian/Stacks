@@ -16,27 +16,20 @@ The notion is well posed, in that it is a property of the ringed topos rather th
 presentation, because local ringedness of the presenting ringed site is invariant under an
 equivalence of ringed topoi.
 
-## Main definitions
-
-* `AlgebraicGeometry.RingedTopos.IsLocallyRinged`: a locally ringed topos.
-
 ## Main results
 
-* `AlgebraicGeometry.RingedTopos.isLocallyRinged_iff_of_equivalence`: an equivalence of ringed
+* `AlgebraicGeometry.RingedSite.isLocallyRinged_iff_of_equivalence`: an equivalence of ringed
   topoi preserves and reflects local ringedness.
-* `AlgebraicGeometry.RingedSite.isLocallyRinged_toRingedTopos`: the ringed topos presented by a
-  ringed site is locally ringed exactly when that ringed site is.
 
 ## Implementation notes
 
-`AlgebraicGeometry.RingedTopos` and `AlgebraicGeometry.RingedSite` carry the same data, so the
-definition is the site-level predicate read along `AlgebraicGeometry.RingedTopos.toRingedSite`,
-and `isLocallyRinged_toRingedTopos` is a reassociation of fields. What has content is
-`isLocallyRinged_iff_of_equivalence`, which is Stacks 04H7 part (2) restated for the predicate
-and is the statement that makes the definition legitimate.
+A ringed topos is the ringed site presenting it, so the predicate of Stacks 04H8 is
+`AlgebraicGeometry.RingedSite.IsLocallyRinged` itself, which carries that tag. What has content
+is `isLocallyRinged_iff_of_equivalence`, which is Stacks 04H7 part (2) restated for the
+predicate and is the statement that makes the definition legitimate.
 
-The definition has the three independent universes of `AlgebraicGeometry.RingedTopos`: the
-morphisms of the site, its objects, and the sections of the structure sheaf. The invariance
+The predicate has the three independent universes of `AlgebraicGeometry.RingedSite`: the
+objects of the site, its morphisms, and the sections of the structure sheaf. The invariance
 statement inherits from Stacks 04H7 part (2) the restriction that the three universes of each
 of the two ringed topoi agree.
 
@@ -51,30 +44,16 @@ of the two ringed topoi agree.
 
 open CategoryTheory CategoryTheory.Limits
 
-attribute [local instance] CategoryTheory.hasInitialSheafOfTypes
-
-universe v u w
+universe v u
 
 namespace AlgebraicGeometry
-
-/-- **Stacks Project, Tag 04H8.** A ringed topos is locally ringed when the ringed site
-presenting it is a locally ringed site. -/
-@[stacks 04H8]
-abbrev RingedTopos.IsLocallyRinged (X : RingedTopos.{v, u, w}) : Prop :=
-  RingedSite.IsLocallyRinged X.toRingedSite
-
-/-- The ringed topos presented by a ringed site is locally ringed exactly when the ringed site
-is locally ringed. -/
-theorem RingedSite.isLocallyRinged_toRingedTopos (X : RingedSite.{u, u, u}) :
-    X.toRingedTopos.IsLocallyRinged ↔ X.IsLocallyRinged :=
-  Iff.rfl
 
 /-- **Stacks Project, Tag 04H8**, well-posedness. Being locally ringed is a property of a ringed
 topos and not of a site presenting it: by Stacks 04H7 part (2) an equivalence of ringed topoi
 preserves and reflects it. -/
 @[stacks 04H8 "well-posedness: invariance under an equivalence of ringed topoi"]
-theorem RingedTopos.isLocallyRinged_iff_of_equivalence {X : RingedTopos.{u, u, u}}
-    {Y : RingedTopos.{v, v, v}} (f : RingedToposHom X Y)
+theorem RingedSite.isLocallyRinged_iff_of_equivalence {X : RingedSite.{u, u, u}}
+    {Y : RingedSite.{v, v, v}} (f : RingedToposHom X Y)
     [f.toToposHom.inverseImage.IsEquivalence] [IsIso f.fSharp] :
     Y.IsLocallyRinged ↔ X.IsLocallyRinged :=
   RingedToposHom.isLocallyRinged_iff_of_ringedToposEquivalence X Y f
